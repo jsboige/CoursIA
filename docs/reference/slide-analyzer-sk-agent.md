@@ -62,5 +62,6 @@ Decris les visuels de cette slide et note la lisibilite /10.
 ## File Locations
 - PPTX reference renders: `slides/01-introduction/public/pptx-reference/slide-NN.png` (ce deck les porte sous `public/` ; les 11 autres decks : `slides/<deck>/pptx-reference/`)
 - Marp renders: disparus de l'arbre (0 `marp_renders`) — historique
-- Extracted text: `slides/01-introduction/extracted/content.md`
+- Extracted text: retire du depot le 2026-11-20 (preuve d'absorption issue #11508) ;
+  baseline PPTX committée = `pptx-reference/` (regeneration locale possible via `slides/_tools/`)
 - Analysis output: `slides/01-introduction/analysis/visual_review.md`
