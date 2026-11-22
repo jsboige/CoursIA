@@ -174,9 +174,12 @@ def test_deja_repare_nouveau_chemin_non_signale(tmp_path, monkeypatch):
     assert rc == 0, out["findings"]
 
 
-def test_mention_nue_malgre_chemin_neuf(tmp_path, monkeypatch):
-    """Le nouveau chemin couvre SES occurrences, pas une mention nue
-    distincte ailleurs dans le fichier : celle-ci reste un orphelin."""
+def test_mention_prose_non_signalee(tmp_path, monkeypatch):
+    """Un bare basename dans la prose est un NOM, pas une reference : seule
+    une CIBLE de lien `](basename)` compte pour la forme basename. Le fichier
+    porte un lien valide vers le nouveau chemin ET une mention de nom -- rc 0
+    (classe des mentions de nom mesuree sur #27119 tete reparee : README
+    consommateurs du lake, material-map)."""
     repo = tmp_path / "r8"
     repo.mkdir()
     _git(repo, "init", "-q")
@@ -184,15 +187,13 @@ def test_mention_nue_malgre_chemin_neuf(tmp_path, monkeypatch):
     (repo / "serie" / "A.ipynb").write_text("{}", encoding="utf-8")
     (repo / "other").mkdir()
     (repo / "other" / "page.md").write_text(
-        "[a](../serie/new/A.ipynb) -- ancienne adresse : A.ipynb", encoding="utf-8")
+        "[a](../serie/new/A.ipynb) et le carnet A.ipynb", encoding="utf-8")
     _commit_all(repo, "base")
     (repo / "serie" / "new").mkdir()
     _git(repo, "mv", "serie/A.ipynb", "serie/new/A.ipynb")
     _commit_all(repo, "move")
     rc, out = _run(repo, monkeypatch)
-    assert rc == 1
-    hits = [f for f in out["findings"] if f["consumer"].endswith("page.md")]
-    assert hits and "basename" in hits[0]["form"]
+    assert rc == 0, out["findings"]
 
 
 def test_historique_non_signale(tmp_path, monkeypatch):

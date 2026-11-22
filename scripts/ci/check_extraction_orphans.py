@@ -29,6 +29,9 @@ YAML) :
                                `](X.ipynb)` dont la cible disparait est un
                                orphelin certain, un basename qui resolve
                                (voisin deplace ensemble) n'en est pas un.
+                               Une mention de NOM (bare basename hors cible
+                               de lien) n'est pas une reference : seule une
+                               cible `](basename)` compte.
 
 Couverture par occurrence : pour CHAQUE forme, une occurrence n'est signalee
 que si son token -- etendu vers la gauche sur les caracteres valides d'un
@@ -162,7 +165,7 @@ def needles_for(removed: str, consumer: str, resolver) -> list[tuple[str, str]]:
 
 
 def occurrence_uncovered(blob: str, needle: str, consumer_dir: str,
-                         tree_files: set[str]) -> bool:
+                         tree_files: set[str], require_link: bool = False) -> bool:
     """Vrai si AU MOINS une occurrence de `needle` n'est pas couverte.
 
     Une occurrence est COUVERTE quand son token -- l'aiguille etendue vers
@@ -172,6 +175,14 @@ def occurrence_uncovered(blob: str, needle: str, consumer_dir: str,
     basename comme suffixe, il ne doit pas etre re-signe. Strictement plus
     etroit qu'un test de sous-chaine : aucune occurrence couverte n'ajoute
     de finding, seules les occurrences non couvertes comptent.
+
+    require_link (forme basename seule) : une occurrence ne compte que si elle
+    est une CIBLE de lien markdown (precedee de `](`). Un bare basename dans
+    la prose est un NOM, pas une reference qui puisse pendre -- ferme la classe
+    des mentions de nom mesuree sur #27119 tete reparee (README consommateurs
+    du lake, material-map). Limitation declaree : une reference basename hors
+    contexte markdown (un open() en Python) est hors scope ; elle est couverte
+    par les formes path/relpath/tail des qu'elle porte un chemin.
     """
     start = 0
     while True:
@@ -179,6 +190,9 @@ def occurrence_uncovered(blob: str, needle: str, consumer_dir: str,
         if i < 0:
             return False
         j = i + len(needle)
+        if require_link and blob[max(0, i - 2):i] != "](":
+            start = j
+            continue
         k = i
         while k > 0 and blob[k - 1] in _PATH_CHARS:
             k -= 1
@@ -251,6 +265,13 @@ def self_test() -> int:
     if not occurrence_uncovered(
             "[x](old/x.txt)", "old/x.txt", "a/b", tree):
         failures.append("occurrence sur ancien chemin non signalee")
+    # forme basename : seule une CIBLE de lien `](basename)` compte
+    if not occurrence_uncovered("[s](x.txt)", "x.txt", "a/b", tree,
+                                require_link=True):
+        failures.append("cible de lien basename non signalee")
+    if occurrence_uncovered("voir x.txt ici", "x.txt", "a/b", tree,
+                            require_link=True):
+        failures.append("mention de nom basename signalee a tort")
 
     for f in failures:
         print(f"SELF-TEST FAIL: {f}")
@@ -359,7 +380,9 @@ def main(argv: list[str] | None = None) -> int:
             if posixpath.basename(rem) not in blob:
                 continue
             forms = [form for form, needle in needles_for(rem, path, resolver)
-                     if occurrence_uncovered(blob, needle, cdir, tree_files)]
+                     if occurrence_uncovered(
+                         blob, needle, cdir, tree_files,
+                         require_link=(form == "basename"))]
             if forms:
                 findings.append({
                     "consumer": path, "removed": rem,
