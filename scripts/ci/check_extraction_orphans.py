@@ -30,6 +30,14 @@ YAML) :
                                orphelin certain, un basename qui resolve
                                (voisin deplace ensemble) n'en est pas un.
 
+Couverture par occurrence : pour CHAQUE forme, une occurrence n'est signalee
+que si son token -- etendu vers la gauche sur les caracteres valides d'un
+chemin -- ne RESOUT PAS (repo-relative ou relative a C) vers un fichier blob
+de l'arbre. Ceci ferme la classe de faux positif mesuree en re-jouant la
+garde sur la tete REPAREE de #27119 : un consommateur corrige qui porte le
+nouveau chemin (`.../GameTheory-17-MultiAgent-RL/GameTheory-17b-....ipynb`)
+contient le basename comme suffixe et etait re-signalé a tort.
+
 Limites documentees : une mention de PROSE sans extension (le stem du
 fichier) n'est pas attrapee ; les formes en backslash ne sont pas cherchees
 (le depot ecrit ses chemins en slashs) ; les artefacts derives regeneres par
@@ -69,6 +77,12 @@ BINARY_SUFFIXES = {
 }
 
 MAX_CONSUMER_BYTES = 10 * 1024 * 1024
+
+# Caracteres sur lesquels un token-chemin s'etend vers la gauche depuis une
+# occurrence d'aiguille. Tout caractere hors de ce set (guillemets,
+# espaces, parentheses...) borne le token : c'est un delimiteur de contexte.
+_PATH_CHARS = set(
+    "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789._-/:~")
 
 
 def git(*args: str) -> str:
@@ -129,6 +143,36 @@ def needles_for(removed: str, consumer: str, resolver) -> list[tuple[str, str]]:
     return [(f, n) for f, n in out if n]
 
 
+def occurrence_uncovered(blob: str, needle: str, consumer_dir: str,
+                         tree_files: set[str]) -> bool:
+    """Vrai si AU MOINS une occurrence de `needle` n'est pas couverte.
+
+    Une occurrence est COUVERTE quand son token -- l'aiguille etendue vers
+    la gauche sur les caracteres de chemin -- resolve (repo-relative ou
+    relative au consommateur) vers un blob vivant de l'arbre. Ferme le faux
+    positif mesure sur #27119 tete reparee : le nouveau chemin contient le
+    basename comme suffixe, il ne doit pas etre re-signe. Strictement plus
+    etroit qu'un test de sous-chaine : aucune occurrence couverte n'ajoute
+    de finding, seules les occurrences non couvertes comptent.
+    """
+    start = 0
+    while True:
+        i = blob.find(needle, start)
+        if i < 0:
+            return False
+        j = i + len(needle)
+        k = i
+        while k > 0 and blob[k - 1] in _PATH_CHARS:
+            k -= 1
+        token = blob[k:j]
+        resolved = (posixpath.normpath(token) in tree_files
+                    or posixpath.normpath(
+                        posixpath.join(consumer_dir, token)) in tree_files)
+        if not resolved:
+            return True
+        start = j
+
+
 def self_test() -> int:
     """Pre-controle du moteur, sans depot (pattern pre_argv TRANCHE54)."""
     failures = []
@@ -168,6 +212,17 @@ def self_test() -> int:
         failures.append("COURSE_CATALOG.generated non exclu")
     if is_derived("docs/curriculum/symbolic-formalization.md"):
         failures.append("exclusion trop large")
+    # couverture par occurrence : le nouveau chemin couvre le basename
+    tree = {"new/x.txt", "other/keep.txt"}
+    if occurrence_uncovered("voir [x](new/x.txt)", "x.txt", "", tree):
+        failures.append("occurrence couverte par chemin neuf signalee (repo)")
+    if occurrence_uncovered("[x](../new/x.txt)", "x.txt", "src", tree):
+        failures.append("occurrence couverte par chemin neuf signalee (relatif)")
+    if not occurrence_uncovered("voir x.txt ici", "x.txt", "a/b", tree):
+        failures.append("occurrence nue non signalee")
+    if not occurrence_uncovered(
+            "[x](old/x.txt)", "old/x.txt", "a/b", tree):
+        failures.append("occurrence sur ancien chemin non signalee")
 
     for f in failures:
         print(f"SELF-TEST FAIL: {f}")
@@ -270,11 +325,12 @@ def main(argv: list[str] | None = None) -> int:
         scanned += 1
         if not any(b in blob for b in basenames):
             continue
+        cdir = posixpath.dirname(path)
         for rem in sorted(removed):
             if posixpath.basename(rem) not in blob:
                 continue
             forms = [form for form, needle in needles_for(rem, path, resolver)
-                     if needle in blob]
+                     if occurrence_uncovered(blob, needle, cdir, tree_files)]
             if forms:
                 findings.append({
                     "consumer": path, "removed": rem,

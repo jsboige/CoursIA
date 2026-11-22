@@ -147,5 +147,53 @@ def test_aucune_suppression_verte(tmp_path, monkeypatch):
     assert rc == 0 and out["removed"] == []
 
 
+def test_deja_repare_nouveau_chemin_non_signale(tmp_path, monkeypatch):
+    """Consommateur CORRIGE qui porte le nouveau chemin (le basename y est
+    suffixe) : la couverture par occurrence ne doit pas le re-signaler.
+
+    Forme mesuree sur #27119 tete reparee : pedagogy_density_baseline.json
+    et le README Actuariat portent GameTheory-17-MultiAgent-RL/<basename>.
+    """
+    repo = tmp_path / "r7"
+    repo.mkdir()
+    _git(repo, "init", "-q")
+    (repo / "serie").mkdir()
+    (repo / "tools").mkdir()
+    (repo / "serie" / "A.ipynb").write_text("{}", encoding="utf-8")
+    (repo / "tools" / "base.json").write_text('{"serie/A.ipynb": 1}', encoding="utf-8")
+    (repo / "other").mkdir()
+    (repo / "other" / "page.md").write_text(
+        "[a](../serie/new/A.ipynb) et cle new/serie", encoding="utf-8")
+    _commit_all(repo, "base")
+    (repo / "serie" / "new").mkdir()
+    _git(repo, "mv", "serie/A.ipynb", "serie/new/A.ipynb")
+    (repo / "tools" / "base.json").write_text(
+        '{"serie/new/A.ipynb": 1}', encoding="utf-8")
+    _commit_all(repo, "move + liens realignes")
+    rc, out = _run(repo, monkeypatch)
+    assert rc == 0, out["findings"]
+
+
+def test_mention_nue_malgre_chemin_neuf(tmp_path, monkeypatch):
+    """Le nouveau chemin couvre SES occurrences, pas une mention nue
+    distincte ailleurs dans le fichier : celle-ci reste un orphelin."""
+    repo = tmp_path / "r8"
+    repo.mkdir()
+    _git(repo, "init", "-q")
+    (repo / "serie").mkdir()
+    (repo / "serie" / "A.ipynb").write_text("{}", encoding="utf-8")
+    (repo / "other").mkdir()
+    (repo / "other" / "page.md").write_text(
+        "[a](../serie/new/A.ipynb) -- ancienne adresse : A.ipynb", encoding="utf-8")
+    _commit_all(repo, "base")
+    (repo / "serie" / "new").mkdir()
+    _git(repo, "mv", "serie/A.ipynb", "serie/new/A.ipynb")
+    _commit_all(repo, "move")
+    rc, out = _run(repo, monkeypatch)
+    assert rc == 1
+    hits = [f for f in out["findings"] if f["consumer"].endswith("page.md")]
+    assert hits and "basename" in hits[0]["form"]
+
+
 def test_self_test_zero_echec():
     assert mod.self_test() == 0
