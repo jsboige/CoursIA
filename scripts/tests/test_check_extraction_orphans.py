@@ -195,5 +195,38 @@ def test_mention_nue_malgre_chemin_neuf(tmp_path, monkeypatch):
     assert hits and "basename" in hits[0]["form"]
 
 
+def test_historique_non_signale(tmp_path, monkeypatch):
+    """Un rename-ledger et un snapshot de PRs fermees portent les anciens
+    chemins PAR NATURE (registre d'historique) : ils ne sont pas des
+    consommateurs vivants et ne doivent pas etre signales. Un consommateur
+    vivant (baseline) sur le meme chemin reste signale dans la meme PR."""
+    repo = tmp_path / "r9"
+    repo.mkdir()
+    _git(repo, "init", "-q")
+    (repo / "serie").mkdir()
+    (repo / "serie" / "A.ipynb").write_text("{}", encoding="utf-8")
+    (repo / "tools").mkdir()
+    (repo / "tools" / "base.json").write_text('{"serie/A.ipynb": 1}', encoding="utf-8")
+    (repo / "docs").mkdir()
+    (repo / "docs" / "reference").mkdir()
+    (repo / "docs" / "reference" / "rename-ledger.tsv").write_text(
+        "serie/A.ipynb\tserie/old-A.ipynb\t2026-01-01\tlane", encoding="utf-8")
+    (repo / "scripts").mkdir()
+    (repo / "scripts" / "ci" / "tests" / "fixtures").mkdir(parents=True)
+    (repo / "scripts" / "ci" / "tests" / "fixtures" /
+     "list_closed_unmerged_prs_snapshot.json").write_text(
+        '{"x": {"files": [{"path": "serie/A.ipynb"}]}}', encoding="utf-8")
+    _commit_all(repo, "base")
+    (repo / "serie" / "new").mkdir()
+    _git(repo, "mv", "serie/A.ipynb", "serie/new/A.ipynb")
+    _commit_all(repo, "move")
+    rc, out = _run(repo, monkeypatch)
+    # seul le consommateur vivant (base.json) est signale ; ledger + snapshot non
+    consumers = {f["consumer"] for f in out["findings"]}
+    assert any(c.endswith("base.json") for c in consumers), out["findings"]
+    assert not any("rename-ledger" in c for c in consumers), out["findings"]
+    assert not any("snapshot" in c for c in consumers), out["findings"]
+
+
 def test_self_test_zero_echec():
     assert mod.self_test() == 0

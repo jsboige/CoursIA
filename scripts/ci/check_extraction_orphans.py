@@ -103,6 +103,24 @@ def is_derived(path: str) -> bool:
             or any(name.startswith(b) for b in DERIVED_BASENAME_PREFIXES))
 
 
+def is_historical_record(path: str) -> bool:
+    """Vrai pour un registre d'HISTORIQUE, qui n'est pas un consommateur vivant.
+
+    Un rename-ledger enregistre PAR DEFINITION les anciens chemins (c'est son
+    objet), un snapshot de PRs fermées capture un état passé : leurs references
+    a un chemin retire ne sont pas des liens morts. Les signaler bloquerait
+    tout deplacement (le ledger existe precisement pour garder la trace du
+    deplace) -- faux positif mesure en re-jouant la garde sur la tete reparee
+    de #27119 : `rename-ledger.tsv` et le snapshot `list_closed_unmerged_prs`.
+    Les exclure ne falsifie rien : on ne reecrit pas l'historique pour apaiser
+    un linter, on declare qu'un registre n'est pas un consommateur.
+    """
+    name = posixpath.basename(path)
+    if "rename-ledger" in name:
+        return True
+    return "fixtures" in path.split("/") and "snapshot" in name
+
+
 def parse_name_status(out: str) -> tuple[set[str], dict[str, str]]:
     """Extrait (supprimes, renommages old->new) d'un `diff --name-status`."""
     removed: set[str] = set()
@@ -212,6 +230,16 @@ def self_test() -> int:
         failures.append("COURSE_CATALOG.generated non exclu")
     if is_derived("docs/curriculum/symbolic-formalization.md"):
         failures.append("exclusion trop large")
+    # registres d'historique : pas des consommateurs vivants
+    if not is_historical_record("docs/reference/rename-ledger.tsv"):
+        failures.append("rename-ledger non exclu (historique)")
+    if not is_historical_record(
+            "scripts/ci/tests/fixtures/list_closed_unmerged_prs_snapshot.json"):
+        failures.append("snapshot fixtures non exclu (historique)")
+    if is_historical_record("docs/curriculum/actuariat.json"):
+        failures.append("consommateur vivant confondu avec un registre")
+    if is_historical_record("scripts/tests/fixtures_x/notasnapshot.json"):
+        failures.append("fixture non-snapshot confondu avec un registre")
     # couverture par occurrence : le nouveau chemin couvre le basename
     tree = {"new/x.txt", "other/keep.txt"}
     if occurrence_uncovered("voir [x](new/x.txt)", "x.txt", "", tree):
@@ -300,6 +328,7 @@ def main(argv: list[str] | None = None) -> int:
                   if ln.startswith(prefix)]
     consumers = [p for p in candidates
                  if p not in new_sides and p not in removed and not is_derived(p)
+                 and not is_historical_record(p)
                  and os.path.splitext(p)[1].lower() not in BINARY_SUFFIXES]
 
     # Lecture des contenus candidats. La pres election git grep rend le lot
