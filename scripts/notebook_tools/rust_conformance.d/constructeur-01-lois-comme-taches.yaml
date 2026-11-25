@@ -1,0 +1,134 @@
+# Conformite differentielle de Constructeur-01-Lois-Comme-Taches (portage Rust, spec #28018).
+#
+# Ecrit a la livraison depuis les sorties COMMITTEES des trois carnets. Les
+# jumeaux ont la meme structure de 20 cellules (memes indices de cellules code :
+# 2, 5, 7, 10, 12, 13, 14) : les cotes se correspondent donc par index. Une
+# mesure par cellule de code, egalite stricte du texte integral de la cellule,
+# reference Python. Cote Rust = evcxr, bibliotheque standard seule (aucune
+# crate, aucun :dep).
+# Cote C# : compare en strict sur les cellules 12, 13 et 14 ; declare absent sur
+# les cellules 2, 5, 7 et 10, au motif mesure ci-dessous. La spec disait « pas
+# de jumeau C# dans le depot » : ce jumeau est arrive depuis (PR #28203), les
+# trois cotes sont donc declares.
+# Timeout d'execution (spec #28018) : min(15 x duree du bloc commite, 300 s) --
+# duree mesuree 56.758335 s -> timeout 300 s (kernel rust ; journal papermill :
+# 46 s avant la premiere cellule, 9,43 s pour les sept cellules de code).
+# A corriger A LA MAIN si une divergence est un ecart documente : le fichier
+# n'est jamais reecrit par l'outil une fois present.
+- name: "Constructeur-01-Lois-Comme-Taches"
+  family: "Physique/Constructeur"
+  python: MyIA.AI.Notebooks/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-Python.ipynb
+  csharp: MyIA.AI.Notebooks/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-Rust.ipynb
+  measures:
+    - id: c2_text
+      description: "Sortie de la cellule 2, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 2
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 2
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 2 diffère du texte Python (ligne 1 : « Tache : 3 -> 4 » contre « Tâche : 3 -> 4 » côté Python ; ligne 4, absente côté Python : « Substrat : 6 etats possibles ») : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c5_text
+      description: "Sortie de la cellule 5, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 5 diffère du texte Python (ligne 1 : « Un moteur qui rend 10 J sans en recevoir est-il un perpetuum mobile ? True » contre « Un moteur qui rend 10 J sans en recevoir est-il un perpétuum mobile ? True » côté Python ; ligne 2 : « -> False » précédé d'un espace contre deux ; ligne 3, absente côté Python : « Un moteur alimente de 10 J rendant 8 J est-il un perpetuum mobile ? False ») : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c7_text
+      description: "Sortie de la cellule 7, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 7
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 7 diffère du texte Python (ligne 1 : « Bit classique (2 etats, on peut tout permuter et copier) : True » contre « Bit classique (2 états, on peut tout permuter et copier) : True » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c10_text
+      description: "Sortie de la cellule 10 (témoin de non-classicité et transition qubit vers bit), texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 10
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 10 ne diffère du texte Python que par ses fins de ligne : chaque ligne des sorties committées se termine par un retour chariot suivi d'un saut de ligne, contre un saut de ligne seul côté Python (ligne 1 : « Temoin de non-classicite (2606.07352) : le mediateur intrique-t-il les sondes ? » des deux côtés) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c12_text
+      description: "Sortie de la cellule 12 (énoncé de l'exercice 1), texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 12
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          cell: 12
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c13_text
+      description: "Sortie de la cellule 13 (énoncé de l'exercice 2), texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 13
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          cell: 13
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c14_text
+      description: "Sortie de la cellule 14 (énoncé de l'exercice 3), texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 14
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 14
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          cell: 14
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
