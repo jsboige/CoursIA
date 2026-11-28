@@ -26,9 +26,9 @@ prérequis) se propage au prochain rendu du site, sans retouche de cette page.
 - L'arête est **dérivée, pas déclarée** : elle existe parce qu'une notion citée
   dans B référence comme prérequis une notion citée dans A. Les références non
   résolues sont comptées sous la carte plutôt que silencieusement ignorées.
-- La série pilote est **Z3-Linq2Z3**, la seule dont la taxonomie couvre
-  aujourd'hui l'inventaire réel de ses carnets — la table « Couverture des
-  séries » mesure l'état des autres contre le disque.
+- La série pilote est **Z3-Linq2Z3**. La table « Couverture des séries »,
+  plus bas, mesure chaque série — la pilote comprise — contre l'inventaire
+  réel du disque.
 
 ## Carte — Z3-Linq2Z3 (série pilote)
 
@@ -198,14 +198,17 @@ site, et la garde de fraîcheur de la PR compare le reste de la page.
 |---|---|---|---|
 | BioMedecine | 17 / 17 | 1 / 1 | complète |
 | Compression | 136 / 136 | 21 / 23 | 91 % |
-| GameTheory | 182 / 182 | 50 / 226 | 22 % |
-| IIT | 28 / 28 | 10 / 128 | 7 % |
-| Planners | 111 / 111 | 26 / 30 | 86 % |
+| GameTheory | 182 / 182 | 50 / 232 | 21 % |
+| IIT | 28 / 28 | 10 / 129 | 7 % |
+| Planners | 111 / 111 | 26 / 31 | 83 % |
 | Probas | 135 / 135 | 32 / 99 | 32 % |
-| Search | 121 / 121 | 26 / 207 | 12 % |
-| SymbolicAI (`semanticweb`) | 23 / 23 | 8 / 32 | 25 % |
+| Search | 121 / 121 | 26 / 209 | 12 % |
+| SymbolicAI (`semanticweb`) | 23 / 23 | 8 / 33 | 24 % |
 | SymbolicAI (`tweety`) | 21 / 21 | 5 / 39 | 12 % |
-| Z3-Linq2Z3 *(pilote)* | 21 / 21 | 20 / 72 | 27 % |
+| Z3-Linq2Z3 *(pilote)* | 21 / 21 | 20 / 20 | complète |
+
+
+Notes de mesure : `z3-linq2z3` : 1 carnet(s) cité(s) rangé(s) hors du dossier de la série (`MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API`), compté(s) à part — le dossier hôte n'entre pas dans l'inventaire.
 
 <!-- COVERAGE-INVENTAIRE-DISQUE:END -->
 

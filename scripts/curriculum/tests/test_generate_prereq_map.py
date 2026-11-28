@@ -4,7 +4,9 @@
 `derive_edges`, `dec_key` et `flowchart_direction` sont pures : les tests les
 exercent sur une taxonomie MINIATURE construite a la main, dans la forme exacte
 que `load_series` produit (dicts simples, cles identiques) -- aucune lecture
-disque, aucun reseau, aucune dependance a l'etat de `main`.
+disque, aucun reseau, aucune dependance a l'etat de `main`. `real_inventory`
+lit un disque FACTICE monte sous `tmp_path` : ecritures jetables, jamais l'etat
+de `main`.
 
 Ce que chaque temoin protege :
 - **derive_edges** : le sens de l'arete (A -> B = A enseigne un prerequis de
@@ -14,7 +16,11 @@ Ce que chaque temoin protege :
 - **dec_key** : le tri NUMERQUE des chemis decimaux (1.10 apres 1.2), la
   robustesse au vide ;
 - **flowchart_direction** : l'orientation choisie selon la largeur du rang le
-  plus large (LR au-dela de 3, TB sinon -- frontiere incluse).
+  plus large (LR au-dela de 3, TB sinon -- frontiere incluse) ;
+- **real_inventory** : un carnet range hors du dossier de sa sous-serie compte
+  pour LUI-MEME -- son dossier hote n'entre pas dans l'inventaire ; une serie
+  a plusieurs sous-dossiers declares garde tout son arbre ; une egalite ne
+  deplace personne ; sans arbre, comportement inchange (#27556).
 
 Run: python -m pytest scripts/curriculum/tests/test_generate_prereq_map.py -q
 """
@@ -76,6 +82,35 @@ def _index(series_list: list[dict]) -> tuple[dict, dict]:
             if concept.get("path"):
                 by_path[concept["path"]] = (series, concept)
     return by_id, by_path
+
+
+def _series_for_disk(key: str, entries: list[tuple[str, str]]) -> dict:
+    """Serie minimale de load_series avec un arbre : couples (repo_path, path declare)."""
+    return {
+        "key": key,
+        "name": key,
+        "notebooks": [repo for repo, _declared in entries],
+        "tree": [
+            {
+                "level": "notebook",
+                "repository_path": repo,
+                "path": declared,
+                "label_fr": repo.rsplit("/", 1)[-1],
+            }
+            for repo, declared in entries
+        ],
+        "concepts": [],
+        "taught": {},
+        "concepts_in_nb": {},
+    }
+
+
+def _touch(root: Path, *paths: str) -> None:
+    """Cree les carnets factices sous `root` (un disque jetable de tmp_path)."""
+    for rel in paths:
+        target = root / rel
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text("{}", encoding="utf-8")
 
 
 class TestDeriveEdges:
@@ -222,3 +257,104 @@ class TestStripDiskMeasured:
         """Un fichier tamponne (fin avant debut) se compare en entier, jamais tronque."""
         page = f"{gpm.COVERAGE_END}\ncarte\n{gpm.COVERAGE_BEGIN}\n"
         assert gpm.strip_disk_measured(page) == page
+
+
+class TestRealInventory:
+    """Inventaire disque : un carnet deplace compte pour lui-meme (#27556).
+
+    Le dossier commun des carnets cites remontait au parent commun des qu'UN
+    seul carnet etait range dans un dossier frere : la serie avalait alors la
+    serie voisine tout entiere (table commise : pilote a 20 / 72). Chaque
+    temoin monte un disque factice sous `tmp_path`, racine passe a
+    `real_inventory` -- aucune lecture de l'etat de `main`.
+    """
+
+    HOME = "SMT/Z3-Linq2Z3"
+    SISTER = "SMT/Z3-API"
+
+    def test_carnet_range_dans_un_dossier_frere_n_avale_pas_ce_dossier(self, tmp_path):
+        """Le carnet deplace entre ; les autres carnets de son dossier hote, non."""
+        series = _series_for_disk("z3", [
+            (f"{self.HOME}/nb01.ipynb", "Z3-Linq2Z3/nb01"),
+            (f"{self.HOME}/nb02.ipynb", "Z3-Linq2Z3/nb02"),
+            (f"{self.SISTER}/nb07.ipynb", "Z3-Linq2Z3/nb07"),
+        ])
+        _touch(
+            tmp_path,
+            f"{self.HOME}/nb01.ipynb", f"{self.HOME}/nb02.ipynb", f"{self.HOME}/nb03.ipynb",
+            f"{self.SISTER}/nb07.ipynb", f"{self.SISTER}/api01.ipynb", f"{self.SISTER}/api02.ipynb",
+        )
+        assert gpm.relocated_notebooks(series) == {f"{self.SISTER}/nb07.ipynb"}
+        assert gpm.real_inventory(series, root=tmp_path) == {
+            f"{self.HOME}/nb01.ipynb",
+            f"{self.HOME}/nb02.ipynb",
+            f"{self.HOME}/nb03.ipynb",  # non cite, dans le dossier de la serie : compte
+            f"{self.SISTER}/nb07.ipynb",  # cite, deplace : compte pour lui-meme
+        }
+
+    def test_sous_serie_a_plusieurs_dossiers_declares_garde_son_arbre(self, tmp_path):
+        """Une serie qui declare plusieurs sous-dossiers n'est pas amputee d'aucun."""
+        series = _series_for_disk("planners", [
+            ("Planners/01-Foundation/f1.ipynb", "Planners/01-Foundation/f1"),
+            ("Planners/01-Foundation/f2.ipynb", "Planners/01-Foundation/f2"),
+            ("Planners/02-Classical/c1.ipynb", "Planners/02-Classical/c1"),
+            ("Planners/02-Classical/c2.ipynb", "Planners/02-Classical/c2"),
+        ])
+        _touch(
+            tmp_path,
+            "Planners/01-Foundation/f1.ipynb", "Planners/01-Foundation/f2.ipynb",
+            "Planners/01-Foundation/f3.ipynb", "Planners/02-Classical/c1.ipynb",
+            "Planners/02-Classical/c2.ipynb", "Planners/root.ipynb",
+        )
+        assert gpm.relocated_notebooks(series) == set()
+        # Comportement d'avant la regle, inchange : dossier commun = le dossier de la serie.
+        assert gpm.real_inventory(series, root=tmp_path) == {
+            "Planners/01-Foundation/f1.ipynb",
+            "Planners/01-Foundation/f2.ipynb",
+            "Planners/01-Foundation/f3.ipynb",  # trou reel de couverture : compte
+            "Planners/02-Classical/c1.ipynb",
+            "Planners/02-Classical/c2.ipynb",
+            "Planners/root.ipynb",
+        }
+
+    def test_egalite_dans_une_sous_serie_ne_deplace_personne(self, tmp_path):
+        """Sans majorite, rien ne dit quel dossier est le bon : on mesure en largeur."""
+        series = _series_for_disk("mini", [
+            ("Serie/X/a.ipynb", "S/Sous/a"),
+            ("Serie/Y/b.ipynb", "S/Sous/b"),
+        ])
+        _touch(
+            tmp_path,
+            "Serie/X/a.ipynb", "Serie/X/c.ipynb", "Serie/Y/b.ipynb", "Serie/Y/d.ipynb",
+        )
+        assert gpm.relocated_notebooks(series) == set()
+        assert gpm.real_inventory(series, root=tmp_path) == {
+            "Serie/X/a.ipynb", "Serie/X/c.ipynb", "Serie/Y/b.ipynb", "Serie/Y/d.ipynb",
+        }
+
+    def test_sans_arbre_comportement_inchange(self, tmp_path):
+        """Le repli sur la liste `notebooks` ne deplace jamais personne."""
+        series = {
+            "key": "mini", "name": "mini",
+            "notebooks": ["Serie/nb01.ipynb", "Ailleurs/nb02.ipynb"],
+            "tree": [], "concepts": [], "taught": {}, "concepts_in_nb": {},
+        }
+        _touch(tmp_path, "Serie/nb01.ipynb", "Serie/nb03.ipynb", "Ailleurs/nb02.ipynb")
+        assert gpm.relocated_notebooks(series) == set()
+        assert gpm.real_inventory(series, root=tmp_path) == {
+            "Serie/nb01.ipynb", "Serie/nb03.ipynb", "Ailleurs/nb02.ipynb",
+        }
+
+    def test_carnet_deplace_absent_du_disque_n_entre_pas(self, tmp_path):
+        """Un carnet declare mais inexistant n'est pas un carnet reel."""
+        series = _series_for_disk("z3", [
+            (f"{self.HOME}/nb01.ipynb", "Z3-Linq2Z3/nb01"),
+            (f"{self.SISTER}/nb07.ipynb", "Z3-Linq2Z3/nb07"),
+        ])
+        _touch(tmp_path, f"{self.HOME}/nb01.ipynb")
+        assert gpm.real_inventory(series, root=tmp_path) == {f"{self.HOME}/nb01.ipynb"}
+
+    def test_dossier_de_la_serie_absent_inventaire_vide(self, tmp_path):
+        """Dossier introuvable : inventaire vide, la serie est « non mesuree »."""
+        series = _series_for_disk("mini", [("Absent/nb01.ipynb", "Absent/nb01")])
+        assert gpm.real_inventory(series, root=tmp_path) == set()

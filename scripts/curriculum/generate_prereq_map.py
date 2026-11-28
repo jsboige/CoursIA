@@ -18,7 +18,8 @@ Usage :
 La couverture de chaque série est mesurée contre l'inventaire RÉEL du disque
 (*.ipynb sous le dossier de la série), jamais contre la liste auto-déclarée par
 la taxonomie : une série qui ne cite qu'une partie de ses carnets est partielle
-même si sa liste `notebooks` est courte.
+même si sa liste `notebooks` est courte. Un carnet rangé hors du dossier de sa
+série compte pour lui-même, jamais pour son dossier hôte (`real_inventory`).
 
 `--check` compare UNIQUEMENT la partie dérivée de la taxonomie (#27657, DM
 coordinateur 2026-11-24) : le bloc « Couverture des séries » est mesuré contre
@@ -194,25 +195,62 @@ def tree_notebooks(series: dict) -> list[dict]:
     ]
 
 
-def real_inventory(series: dict) -> set[str]:
-    """Carnets RÉELS sur le disque, sous le dossier commun de la série.
+def relocated_notebooks(series: dict) -> set[str]:
+    """Carnets de l'arbre rangés hors du dossier où vit le reste de leur sous-série.
+
+    Une sous-série est le dossier DÉCLARÉ par l'arbre (dossier du champ `path` de
+    ses carnets) ; son dossier réel est celui où la majorité d'entre eux se
+    trouve. Un carnet minoritaire dans un autre dossier est « déplacé ». Une
+    égalité ne déplace personne : sans majorité, rien ne dit quel dossier est le
+    bon, et l'inventaire se mesure alors en largeur, jamais en moins. Sans arbre,
+    aucun carnet n'est déplacé.
+    """
+    entries: list[tuple[str, str, str]] = []
+    homes: dict[str, dict[str, int]] = {}
+    for entry in tree_notebooks(series):
+        repo = entry["repository_path"].replace("\\", "/")
+        declared = (entry.get("path") or "").replace("\\", "/")
+        declared_dir = declared.rsplit("/", 1)[0] if "/" in declared else ""
+        physical = repo.rsplit("/", 1)[0] if "/" in repo else ""
+        entries.append((repo, declared_dir, physical))
+        if declared_dir:
+            counts = homes.setdefault(declared_dir, {})
+            counts[physical] = counts.get(physical, 0) + 1
+    return {
+        repo
+        for repo, declared_dir, physical in entries
+        if declared_dir and homes[declared_dir][physical] < max(homes[declared_dir].values())
+    }
+
+
+def real_inventory(series: dict, root: Path = REPO_ROOT) -> set[str]:
+    """Carnets RÉELS sur le disque, sous le dossier de la série.
 
     Dénominateur honnête de la couverture : la liste `notebooks` de la taxonomie
     dit ce qu'elle couvre, pas ce qui existe.
+
+    Un carnet déplacé (`relocated_notebooks`) compte pour LUI-MÊME, jamais pour
+    son dossier hôte : il n'entre pas dans le calcul du dossier commun. Sinon la
+    racine remonte au parent commun des deux dossiers et avale la série voisine
+    tout entière — un seul carnet de la série pilote rangé dans le dossier frère
+    `Z3-API` suffisait à la faire passer pour quasi vide.
     """
+    relocated = relocated_notebooks(series)
     notebooks = [n.replace("\\", "/") for n in series["notebooks"]]
-    dirs = sorted({n.rsplit("/", 1)[0] for n in notebooks if "/" in n})
+    dirs = sorted({n.rsplit("/", 1)[0] for n in notebooks if "/" in n and n not in relocated})
     if not dirs:
         return set()
     common = dirs[0] if len(dirs) == 1 else os.path.commonpath(dirs)
-    root = REPO_ROOT / common
-    if not root.is_dir():
+    home = root / common
+    if not home.is_dir():
         return set()
-    return {
-        p.relative_to(REPO_ROOT).as_posix()
-        for p in root.rglob("*.ipynb")
+    real = {
+        p.relative_to(root).as_posix()
+        for p in home.rglob("*.ipynb")
         if ".ipynb_checkpoints" not in p.parts and not p.name.endswith("_output.ipynb")
     }
+    real |= {n for n in relocated if (root / n).is_file()}
+    return real
 
 
 # --------------------------------------------------------------------- sortie --
@@ -394,6 +432,17 @@ def coverage_table(series_list: list[dict], pilot: dict | None) -> tuple[str, li
         if not real_set:
             mark = "non mesurée"
             notes.append(f"`{series['key']}` : aucun carnet réel trouvé sous le dossier de la série")
+        else:
+            relocated = sorted(relocated_notebooks(series))
+            if relocated:
+                hosts = sorted({nb.rsplit("/", 1)[0] for nb in relocated})
+                notes.append(
+                    f"`{series['key']}` : {len(relocated)} carnet(s) cité(s) rangé(s) hors du dossier "
+                    f"de la série ({', '.join(f'`{h}`' for h in hosts)}), compté(s) à part — "
+                    "le dossier hôte n'entre pas dans l'inventaire"
+                )
+        if not real_set:
+            mark = "non mesurée"
         elif len(cited_real) == len(real_set):
             mark = "complète"
         else:
@@ -462,9 +511,9 @@ def render_page(
         "- L'arête est **dérivée, pas déclarée** : elle existe parce qu'une notion citée\n"
         "  dans B référence comme prérequis une notion citée dans A. Les références non\n"
         "  résolues sont comptées sous la carte plutôt que silencieusement ignorées.\n"
-        "- La série pilote est **Z3-Linq2Z3**, la seule dont la taxonomie couvre\n"
-        "  aujourd'hui l'inventaire réel de ses carnets — la table « Couverture des\n"
-        "  séries » mesure l'état des autres contre le disque.\n"
+        f"- La série pilote est **{pilot['name']}**. La table « Couverture des séries »,\n"
+        "  plus bas, mesure chaque série — la pilote comprise — contre l'inventaire\n"
+        "  réel du disque.\n"
     )
     parts.append(f"## Carte — {pilot['name']} (série pilote)\n")
     parts.append(
