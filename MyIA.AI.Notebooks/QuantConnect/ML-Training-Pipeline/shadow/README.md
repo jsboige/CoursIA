@@ -168,13 +168,25 @@ Fonctionnement de `etf_rotation` :
 
 Fonctionnement de `emu_small_momentum` :
 
-- l'univers est une liste de symboles Yahoo figée au gel, dans un fichier CSV passé en paramètre ; la procédure qui la constitue est écrite dans #28996 ;
+- l'univers est une liste de symboles Yahoo figée au gel, dans un fichier CSV passé en paramètre. `scripts/shadow_emu_universe.py` la constitue selon la procédure écrite dans #28996 (voir ci-dessous) ;
 - à chaque fin de mois, il classe les actions par leur momentum 12-1, de la fin de mois t-12 à la fin de mois t-1. Une action est classée si elle a ses deux clôtures d'ancrage et si elle cote encore à la fin de mois du signal ; une clôture de plus de cinq séances ne compte pas ;
 - les 20 premières reçoivent chacune 5 %, l'ordre alphabétique des symboles départageant les égalités ;
 - le filtre de tendance lit le momentum 12-1 de la courbe papier du panier non filtré, qui enchaîne hors frais le rendement à parts égales du panier choisi le mois précédent. S'il n'est pas strictement positif, tout va à la ligne d'attente ;
 - le calendrier est l'union des séances des actions : un jour où sa place est fermée, une action garde sa dernière clôture. Une action dont la série s'arrête rapporte ensuite le rendement de la ligne d'attente jusqu'à la rotation suivante, où sa sortie est traitée ;
 - ouverture, fenêtre, bande et frais suivent la mécanique d'`etf_rotation`, au moteur de simulation d'`inverse_vol_currency.py` ;
 - moins de 20 actions classables, ou une courbe papier sans ses 13 fins de mois, arrêtent le passage en erreur : la règle ne se replie jamais sur un panier plus petit.
+
+Constitution de l'univers à D (`scripts/shadow_emu_universe.py`) :
+
+```bash
+python scripts/shadow_emu_universe.py --d <D> --out shadow/emu-small-universe-<D>.csv
+```
+
+- la source est le fichier des positions de l'iShares MSCI EMU Small Cap UCITS ETF, lu sur l'API de l'émetteur, qui publie la dernière version et quelques versions de fin de mois. L'outil prend la plus récente strictement avant D, et refuse une version de plus de sept jours avant D ;
+- il applique ensuite les étapes de #28996 dans l'ordre : lignes d'actions seules, place de cotation principale (champ `exchange` du fichier) traduite en suffixe Yahoo, série Yahoo existante, 13 fins de mois de clôtures avant D, puis les 150 actions de plus forte valeur échangée médiane sur les 63 séances avant D. S'il en reste moins de 60, il s'arrête en erreur et n'écrit rien ;
+- une action cotée hors des places de la procédure n'a pas de suffixe et sort à l'étape de la place ; une seconde ligne qui donne le même symbole Yahoo sort aussi à cette étape ;
+- il écrit le CSV de l'univers (colonne `symbol`, lue par `emu_small_momentum`) et, à côté, `<fichier>.report.json` : date du fichier source, puis, pour chaque étape, les comptes gardés et écartés avec les titres écartés. Ce rapport va au registre de l'ombre avec le gel ;
+- `--holdings` rejoue la constitution sur un fichier de positions déjà téléchargé.
 
 ## Corrélation hebdomadaire de la ligue
 
