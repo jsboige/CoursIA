@@ -100,6 +100,10 @@
     "scripts/tests/test_tapis_leger.py": {
       "lines": 813,
       "note": "Test du tirage leger : epingle au passage du plafond des scripts neufs (800) sur l'arbre fusionne (cette PR + origin/main du 24/11) -- la taille reelle est 810 lignes = 778 (base de la branche) + 10 (cette PR : la qualification precede le service) + 22 (main : l'occupation de l'urne et l'ordre d'age). La croissance vient de main ET de cette PR ; epingler la taille mesuree evite de scinder un fichier de tests dans une PR de correction. +3 lignes le 25/11 : isolement du magasin d'ancres local (`COURSIA_TAPIS_ANCRE_DIR`) dans les 3 tests qui appellent `tapis_leger.tirage` -- ces tests lisaient l'ancre REELLE de la machine (lane `myia-ai-01:CoursIA-2`) et le lot depends de son etat (faux rouge mesure : `assert 2 == 3` sur `test_un_conteneur_ne_deplace_aucun_grain` apres un passage reel du tapis)."
+    },
+    "scripts/notebook_tools/fix_epic_refs.py": {
+      "lines": 835,
+      "note": "Organe de la phase 3 de l'EPIC #20250 : le retrait des clauses de coordination des en-tetes de carnets. Epingle ici le 28/11 dans cette PR (#29034) : le module passe sous le cliquet des scripts neufs -- le modele de couture (nettoyage des residus de ponctuation, refus motive des retraits qui tronqueraient une phrase), la lecture par fichiers suivis (`git ls-files`) et l'ecriture par l'ecrivain canonique (`notebook_helpers.write_notebook`) le portent de 768 a 835 lignes. Releve du 2026-11-28 dans cette PR (#29034) : +67 lignes -- couture du retrait (les deux familles de refus de l'issue #29034), lecture des carnets suivis et des carnets illisibles, ecrivain canonique."
     }
   },
   "known_large": [

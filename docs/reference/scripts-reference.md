@@ -1,5 +1,7 @@
 # Scripts du dépôt — référence maintenance & alignement d'environnement
 
+> REFERENCE — vivante — dernière révision 2026-11-28
+
 Référence des scripts réutilisables du dépôt CoursIA. **Règle générale (CLAUDE.md)** : ne jamais écrire un script ad-hoc d'exécution / validation / maintenance — il existe presque toujours un outil dédié ici. Si manquant, l'ajouter dans `scripts/notebook_tools/` (pas à la racine `scripts/`).
 
 Les scripts `scripts/fix_*.py` / `scripts/recycle_*.py` à la racine sont des one-offs **historiques** (corrections ponctuelles déjà appliquées) — ne pas les réutiliser comme outils génériques.
@@ -13,6 +15,7 @@ Les scripts `scripts/fix_*.py` / `scripts/recycle_*.py` à la racine sont des on
 | `notebook_helpers.py` | Helpers partagés (import, pas d'exécution directe) |
 | `extract_notebook_skeleton.py` | Extraire le squelette (structure cellules) d'un notebook |
 | `notebook_lint.py` | Lint structurel notebooks (+ `test_notebook_lint.py`) |
+| `fix_epic_refs.py` | Retrait des clauses de coordination (« EPIC #N, Prong B. ») des en-tetes de carnets (phase 3 de l'Epic #20250). `--scan` mesure sans ecrire, `--apply` repare ; la couture du retrait se nettoie (residu de ponctuation, ponctuation orpheline a la couture de deux lignes), un retrait qui tronquerait une phrase reste refuse, un carnet non canonique est reecrit par l'ecrivain canonique (`notebook_helpers.write_notebook`) et un carnet illisible est signale sans interrompre le balayage |
 | `build_jupyterlite_site.py` | Construit le site JupyterLite du lot de carnets Python (pli 2.2 de l'Epic #27543) : **recalcule** le lot depuis le critere d'eligibilite (pli 2.1, aucune liste tenue a la main), pose les carnets dans `files/` par nom de fichier, lance `jupyter lite build --lite-dir`, verifie que le site construit publie **exactement** le lot (ni manquant, ni en trop) et ecrit `manifest.json` (chemin d'origine, serie, URLs `files` et `lab`). Reference : `docs/reference/jupyterlite-deploy.md` |
 | `pyodide_eligibility.py` | Eligibilite Pyodide/JupyterLite des carnets Python : critere en quatre conditions (aucun GPU, aucune cle, aucun service reseau, tous les imports resolus), famille Python lue sur `language_info.name` (le nom du kernelspec nomme un env, pas une langue), recensement par serie, sortie Markdown / JSON. Reference : `docs/reference/pyodide-eligibilite.md` |
 | `pyodide_eligibility_report.py` | Moitie « rendus » du precedent : tableau par serie, Markdown, TSV des refus, selection du lot. Separation calcule / met en forme (testee separement) |
