@@ -2949,17 +2949,72 @@ def test_publish_commit_touches_only_the_machine_file(tmp_path, capsys):
     assert touched == ["gpu-reservation/myia-ai-01.jsonl"]
 
 
-def test_publish_refusal_names_the_retained_observations(tmp_path, capsys, monkeypatch):
-    """T3 : un push refuse deux fois ne perd rien : l'echec nomme les
-    observations RETENUES (`published=false`) et le spool les conserve."""
+def test_publish_refus_fatal_nest_pas_une_concurrence(tmp_path, capsys, monkeypatch):
+    """Un refus FATAL de poussee ne doit pas etre annonce comme une concurrence.
+
+    Mesure du 2026-11-28 (lane `myia-ai-01:CoursIA-2`) : la publication du
+    registre GPU sur le depot PRIVE a echoue trois fois de suite avec
+    `GIT_PUSH_REJECTED ... rejete deux fois (concurrence)`. La cause reelle
+    etait une AUTHENTIFICATION refusee : `git push` sortait en rc 128 avec
+    « Repository not found » parce que le jeton n'etait pas dans
+    l'environnement du processus. Le message annoncait une course et
+    prescrivait « relancer publish --git --emit » -- un remede qui ne pouvait
+    jamais aboutir, et qui a fait perdre trois cycles de fenetre GPU.
+
+    Le refus se distingue par son CODE DE SORTIE : rc 1 = refus de contenu
+    (non-fast-forward, rejouable) ; rc 128 = erreur fatale du transport ou
+    des identifiants (irrejouable). Le message doit nommer la cause REELLE
+    et ne pas prescrire de rejeu pour une erreur qu'un rejeu ne repare pas.
+    """
     remote, work = _git_sandbox(tmp_path)
     state_dir = _gpu_state(tmp_path)
     assert _append_hold(state_dir) == 0
 
     vrai_git = dl._git
+    pushes = {"n": 0}
+
+    def git_push_refus_fatal(args, *, cwd):
+        if args and args[0] == "push":
+            pushes["n"] += 1
+            return 128, "", "remote: Repository not found."
+        return vrai_git(args, cwd=cwd)
+
+    monkeypatch.setattr(dl, "_git", git_push_refus_fatal)
+    capsys.readouterr()
+    rc = _publish(state_dir, work, "myia-ai-01", emit=True)
+    err = capsys.readouterr().err
+    assert rc != 0
+    # La cause est nommee : un defaut d'identite, pas une course.
+    assert "GIT_PUSH_FATAL" in err
+    # Ni l'affirmation fausse (« rejete deux fois (concurrence) ») ni le remede
+    # qui ne peut pas aboutir (« relancer publish ») ne doivent apparaitre.
+    assert "(concurrence)" not in err
+    assert "relancer publish" not in err
+    # Un refus fatal ne se REJOUE pas : un second essai ne le reparerait pas.
+    assert pushes["n"] == 1
+    # Et rien n'est perdu : l'observation reste dans le spool local.
+    assert _spool_pending_count(state_dir) == 1
+
+
+def test_publish_refusal_names_the_retained_observations(tmp_path, capsys, monkeypatch):
+    """T3 : un push refuse deux fois ne perd rien : l'echec nomme les
+    observations RETENUES (`published=false`) et le spool les conserve.
+
+    Le refus de CONTENU (rc 1, non-fast-forward) reste, lui, une course :
+    il se REJOUE une fois, et le message dit pourquoi le rejeu peut
+    reussir. C'est le pendant exact du refus fatal (rc 128), qui ne se
+    rejoue pas.
+    """
+    remote, work = _git_sandbox(tmp_path)
+    state_dir = _gpu_state(tmp_path)
+    assert _append_hold(state_dir) == 0
+
+    vrai_git = dl._git
+    pushes = {"n": 0}
 
     def git_push_refuse(args, *, cwd):
         if args and args[0] == "push":
+            pushes["n"] += 1
             return 1, "", "rejected (test)"
         return vrai_git(args, cwd=cwd)
 
@@ -2971,6 +3026,8 @@ def test_publish_refusal_names_the_retained_observations(tmp_path, capsys, monke
     assert "GIT_PUSH_REJECTED" in err
     assert "published=false" in err
     assert "obs-" in err
+    # Un refus de contenu se rejoue : deux tentatives, puis abandon nomme.
+    assert pushes["n"] == 2
     # le fantome est detectable et rien n'est perdu
     assert _spool_pending_count(state_dir) == 1
 
