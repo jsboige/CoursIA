@@ -53,7 +53,7 @@ Les numéros nus constituent le parcours principal. Les liens de la dernière co
 
 | # | Notebook | Kernel | Ce qu'on y apprend | Durée | Approfondissements |
 |---|----------|--------|---------|-------|---------------------|
-| 01 | [RL-01-Premiers-Pas-Stable-Baselines3-Python](RL-01-Premiers-Pas-Stable-Baselines3-Python.ipynb) | python3 | Premier agent PPO sur CartPole avec Stable Baselines3 : boucle reset/step, évaluation avant/après, sauvegarde du modèle. L'usage avant la théorie | 25-30 min | [Autour de 01](#autour-de-01) |
+| 01 | [RL-01-Premiers-Pas-Stable-Baselines3-Python](RL-01-Premiers-Pas-Stable-Baselines3-Python.ipynb) · [C#](RL-01-Premiers-Pas-Stable-Baselines3-CSharp.ipynb) | python3 / .net-csharp | Premier agent PPO sur CartPole avec Stable Baselines3 : boucle reset/step, évaluation avant/après, sauvegarde du modèle. L'usage avant la théorie ; le jumeau C# pilote le même moteur par un pont Python.NET et mesure la parité | 25-30 min | [Autour de 01](#autour-de-01) |
 | 02 | [RL-02-Wrappers-Sauvegarde-Callbacks-Python](RL-02-Wrappers-Sauvegarde-Callbacks-Python.ipynb) | python3 | Outils de production : wrappers Gym, sauvegarde et chargement de modèles, multiprocessing, callbacks de suivi, environnement personnalisé | 35-40 min | |
 | 03 | [RL-03-Experience-Replay-HER-Python](RL-03-Experience-Replay-HER-Python.ipynb) | python3 | Hindsight Experience Replay sur `parking-v0` : ré-étiqueter des échecs en succès par changement d'objectif, avec SAC et DDPG comme moteurs off-policy | 40-45 min | |
 | 04 | [RL-04-Bandits-Manchots-Python](RL-04-Bandits-Manchots-Python.ipynb) | python3 | Bandit à K bras Bernoulli : epsilon-greedy et ses décroissances, UCB, regret cumulé comparé au tirage uniforme ; Thompson Sampling proposé en exercice | 30-35 min | |
@@ -112,6 +112,8 @@ Les anciens carnets `RL-17` et `RL-18` — `k_server_wfa` et le secrétaire matr
 
 Les carnets du socle numérotés de 01 à 13 sont détaillés ci-dessous, section par section, avec les figures extraites de leurs sorties réelles — la provenance exacte de chaque figure (cellule source, poids, alt-text) est consignée dans [`assets/readme/MANIFEST.md`](assets/readme/MANIFEST.md). Les sections 6b à 6f détaillent séparément les approfondissements de leur parent. Les carnets 14 à 19 sont décrits dans la table ci-dessus, et le capstone `RL-20`, à la racine de la série, dans la section PostTraining ; la sous-série `PostTraining/` est décrite dans son [README](PostTraining/README.md).
 ### Notebook 1 - Introduction avec PPO et CartPole
+
+Le [jumeau C#](RL-01-Premiers-Pas-Stable-Baselines3-CSharp.ipynb) pilote le vrai moteur Stable-Baselines3 depuis .NET par un pont Python.NET : la boucle d'évaluation, le suivi des épisodes, les mesures et les figures SVG sont écrits en C#, l'algorithme et l'environnement restent ceux de la bibliothèque. Il mesure l'écart entre sa propre boucle et `evaluate_policy`, vérifie qu'un entraînement découpé en tranches donne les mêmes poids qu'un appel unique, et propose trois exercices non résolus sur l'algorithme, le taux d'apprentissage et le budget.
 
 | Section | Contenu |
 |---------|---------|
