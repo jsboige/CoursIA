@@ -162,8 +162,8 @@ sont purement numeriques.
 
 | Fil | Où continuer | Ce qu'on y apprend |
 |---|---|---|
-| La preuve par la concavité | [Jalon ouvert](#jalon-ouvert-non-sorry-backed), `Kelly/Growth.lean` | la voie écartée — `StrictConcaveOn` puis le maximiseur unique de Mathlib — et pourquoi la tangente du log atteint le même résultat plus elementairement |
+| La preuve par la concavité | [Jalon ouvert](#jalon-ouvert-non-sorry-backed), `Kelly/Growth.lean` | la voie écartée — `StrictConcaveOn` puis le maximiseur unique de Mathlib — et pourquoi la tangente du log atteint le même résultat plus élémentairement |
 | Au-delà du pari de Bernoulli | [Jalon ouvert](#jalon-ouvert-non-sorry-backed), module [`Kelly/Bet.lean`](Kelly/Bet.lean) | ce que le cadre canonique suppose (deux issues, cote connue) et ce qu'une distribution continue ou multi-issues demanderait en plus |
-| Le position sizing en pratique | [`Kelly_companion-Fractional-Python.ipynb`](Kelly_companion-Fractional-Python.ipynb), [`Kelly_companion-Optimist-Bias-Python.ipynb`](Kelly_companion-Optimist-Bias-Python.ipynb) | pourquoi on joue une fraction de `f*` plutot que `f*`, et pourquoi un `p` estimé surexpose meme quand la formule est juste |
-| La reference et la feuille de route | Kelly (1956), *A New Interpretation of Information Rate*, BSTJ ; [#4052](https://github.com/jsboige/CoursIA/issues/4052), [#4038](https://github.com/jsboige/CoursIA/issues/4038) | l'article d'origine, et la place de ce lake dans la roadmap Lean du depot (Tier 2) |
-| La serie qui consomme ce theoreme | [QuantConnect](../README.md) | comment le position sizing demontre ici innerve les strategies de la serie trading, du sizing d'un pari au vol-targeting |
+| Le position sizing en pratique | [`Kelly_companion-Fractional-Python.ipynb`](Kelly_companion-Fractional-Python.ipynb), [`Kelly_companion-Optimist-Bias-Python.ipynb`](Kelly_companion-Optimist-Bias-Python.ipynb) | pourquoi on joue une fraction de `f*` plutôt que `f*`, et pourquoi un `p` estimé surexpose même quand la formule est juste |
+| La référence et la feuille de route | Kelly (1956), *A New Interpretation of Information Rate*, BSTJ ; [#4052](https://github.com/jsboige/CoursIA/issues/4052), [#4038](https://github.com/jsboige/CoursIA/issues/4038) | l'article d'origine, et la place de ce lake dans la roadmap Lean du dépôt (Tier 2) |
+| La série qui consomme ce théorème | [QuantConnect](../README.md) | comment le position sizing démontré ici innerve les stratégies de la série trading, du sizing d'un pari au vol-targeting |

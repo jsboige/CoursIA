@@ -27,7 +27,7 @@ le porter dans un `main.py`.
 | Notebook | Ce qu'on y apprend | Companion de |
 |---|---|---|
 | [`research_classification.ipynb`](research_classification.ipynb) | Charger SPY et QQQ sur QuantBook, construire des features techniques (RSI, EMA, MACD) et une cible de direction, entraîner un `RandomForestClassifier` sous validation temporelle, lire le `classification_report`, puis persister le modèle dans l'ObjectStore pour `main.py` | [QC-Py-19-ML-Supervised-Classification](../QC-Py-19-ML-Supervised-Classification.ipynb) — support de recherche du projet [`projects/ML-Classification/`](../../projects/ML-Classification/README.md) |
-| [`research_lstm.ipynb`](research_lstm.ipynb) | Normaliser des séries de prix, découper des séquences temporelles, définir et entraîner un LSTM PyTorch, suivre la perte, comparer prédictions et réalisé, sauvegarder le modèle dans l'ObjectStore pour l'integration dans `main.py` | [QC-Py-22-Deep-Learning-LSTM](../QC-Py-22-Deep-Learning-LSTM.ipynb) — support de recherche du projet [`projects/DL-LSTM/`](../../projects/DL-LSTM/README.md) |
+| [`research_lstm.ipynb`](research_lstm.ipynb) | Normaliser des séries de prix, découper des séquences temporelles, définir et entraîner un LSTM PyTorch, suivre la perte, comparer prédictions et réalisé, sauvegarder le modèle dans l'ObjectStore pour l'intégration dans `main.py` | [QC-Py-22-Deep-Learning-LSTM](../QC-Py-22-Deep-Learning-LSTM.ipynb) — support de recherche du projet [`projects/DL-LSTM/`](../../projects/DL-LSTM/README.md) |
 
 **Exécution** : notebooks QuantBook — exécution via QuantConnect Cloud (voir
 [GETTING-STARTED](../../GETTING-STARTED.md)), pas d'exécution locale fictive. Les fenêtres
@@ -54,5 +54,5 @@ de la série.
 |---|---|---|
 | Du carnet au projet | [`projects/ML-Classification/`](../../projects/ML-Classification/README.md), [`projects/DL-LSTM/`](../../projects/DL-LSTM/README.md) | comment un modèle persisté sur QuantBook devient un algorithme qui passe des ordres — ré-entraînement, période d'échauffement, décision |
 | La même question hors QuantBook | [`QuantConnect/research/`](../../research/README.md) | la recherche sur données locales (yfinance, tick), avec coûts de transaction et verdicts mesurés — l'autre façon de faire de la recherche |
-| La theorie des deux chapitres | [QC-Py-19](../QC-Py-19-ML-Supervised-Classification.ipynb), [QC-Py-22](../QC-Py-22-Deep-Learning-LSTM.ipynb) | le cours que ces carnets appliquent plutôt qu'ils ne le repetent |
-| L'API de recherche elle-même | [GETTING-STARTED](../../GETTING-STARTED.md) | lancer l'environnement Research, et ce qui ne s'y execute pas |
+| La théorie des deux chapitres | [QC-Py-19](../QC-Py-19-ML-Supervised-Classification.ipynb), [QC-Py-22](../QC-Py-22-Deep-Learning-LSTM.ipynb) | le cours que ces carnets appliquent plutôt qu'ils ne le répètent |
+| L'API de recherche elle-même | [GETTING-STARTED](../../GETTING-STARTED.md) | lancer l'environnement Research, et ce qui ne s'y exécute pas |

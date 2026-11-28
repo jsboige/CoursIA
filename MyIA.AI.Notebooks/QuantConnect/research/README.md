@@ -21,7 +21,7 @@ Recherche indépendante utilisant des données locales (yfinance, pandas, sklear
 - **Vous voulez la famille volatilité haute fréquence** : les carnets M12 forment une paire —
   l'estimation, puis le test qui la valide.
 - **Vous devez choisir votre environnement** : la colonne « Type » sépare les carnets locaux des
-  carnets QuantBook ; la [Conclusion](#conclusion--prochaines-etapes) donne la commande
+  carnets QuantBook ; la [Conclusion](#conclusion--prochaines-étapes) donne la commande
   d'installation locale.
 - Les nombres d'inventaire vivent dans le bloc `CATALOG-STATUS` et le catalogue généré ; ce README
   ne les recopie pas.
