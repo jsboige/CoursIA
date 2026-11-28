@@ -35,16 +35,16 @@ Le carnet part d'une équation d'une ligne : un refroidissement dont le coeffici
 python -m venv .venv
 source .venv/bin/activate     # ou .venv\Scripts\activate sous Windows
 pip install numpy scipy sympy matplotlib
-jupyter notebook MyIA.AI.Notebooks/CalculScientifique/
+jupyter notebook MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/CalculScientifique/
 ```
 
 ## Ressources complémentaires
 
-- **README de série** : [CalculScientifique/README.md](README.md) — objectifs, parcours, installation.
+- **README de série** : [Mathematiques/CalculScientifique/README.md](README.md) — objectifs, parcours, installation.
 - **Catalogue** : `COURSE_CATALOG.generated.md` — inventaire de la série avec noyaux et besoins matériels.
 - **Séries connexes** :
-  - [Physique/Numerique](../Physique/Numerique/README.md) — la même discipline de la mesure contre une solution exacte, et des lacunes rangées une à une, sur des lois de conservation.
-  - [ML/learning_theory_lean](../ML/learning_theory_lean/README.md) — les énoncés formels du dépôt, dont celui que cite le carnet ; [SymbolicAI/Lean](../SymbolicAI/Lean/README.md) pour apprendre à les lire.
+  - [Physique/Numerique](../../../Physique/Numerique/README.md) — la même discipline de la mesure contre une solution exacte, et des lacunes rangées une à une, sur des lois de conservation.
+  - [ML/learning_theory_lean](../../../ML/learning_theory_lean/README.md) — les énoncés formels du dépôt, dont celui que cite le carnet ; [SymbolicAI/Lean](../../../SymbolicAI/Lean/README.md) pour apprendre à les lire.
 
 ## Note sur le rendu Quarto
 
