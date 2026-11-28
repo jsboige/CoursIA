@@ -155,6 +155,11 @@ from collections import Counter
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _markdown_headings import (  # noqa: E402
+    HTML_ANCHOR_ONLY_RE,
+    HORIZONTAL_RULE_RE,
+    first_title_line,
+)
 from check_credited_examples import is_credited_example_header  # noqa: E402
 from detect_repeated_prose import content_words, markdown_cells  # noqa: E402
 
@@ -218,10 +223,12 @@ EXERCISE_STATEMENT_TITLE_RE = re.compile(
 # Le principe du carve-out (« le discriminant est le TITRE ») vaut quelle que
 # soit la position de l'ancre : on saute donc les lignes d'ancre seules
 # avant de tester le titre.
-HTML_ANCHOR_ONLY_RE = re.compile(
-    r"^<a\s+(?:id|name)\s*=\s*[\"'][^\"']*[\"']\s*>\s*</a>\s*$",
-    re.IGNORECASE,
-)
+#
+# La DEFINITION vit desormais dans `_markdown_headings.py`, partagee avec
+# `check_credited_examples.py` : les deux organes lisaient l'ancre et le
+# separateur de section differemment, et l'angle mort qui en resultait
+# rendait invisibles des exemples guides credites (#29112). L'import est
+# ci-dessus ; le nom reste resolvable ici pour les appelants externes.
 # Les DEUX titres canoniques de la spec « finition de serie » (#19297,
 # 2026-10-05) sont structurels au meme titre que « conclusion » ou « synthese »
 # : ce sont des blocs de CLOTURE de carnet (recapitulatif, questions de
@@ -507,7 +514,10 @@ def looks_like_reading_after_exercise(cell: dict) -> bool:
 # comprise, `* * *`). Une cellule markdown peut OUVRIR sur un tel separateur
 # avant son titre -- c'est le cas des titres d'exercice poses juste apres la
 # section precedante. (#23397)
-_HORIZONTAL_RULE_RE = re.compile(r"^(?:\*\s*){3,}$|^(?:-\s*){3,}$|^(?:_\s*){3,}$")
+# La definition du separateur et la lecture du titre sont desormais celles de
+# `_markdown_headings.py`, partagees avec `check_credited_examples.py`
+# (#29112) : deux definitions divergentes d'un meme concept etaient la cause
+# de l'angle mort sur les exemples guides credites.
 
 
 def _first_title_line(src: str) -> str:
@@ -520,18 +530,11 @@ def _first_title_line(src: str) -> str:
     pas le separateur. Sans ce geste, la remontee de `_section_header` passait
     au-dessus du titre d'exercice et rattachait son stub a l'en-tete credite
     deux cellules plus haut, blanchissant un vrai exercice. (#23397)
+
+    Implementation : `first_title_line` de `_markdown_headings.py` -- la
+    definition partagee (cf. le commentaire de rappel plus haut).
     """
-    for line in src.split("\n"):
-        line = line.strip()
-        if not line:
-            continue
-        if _HORIZONTAL_RULE_RE.match(line):
-            continue
-        if HTML_ANCHOR_ONLY_RE.match(line):
-            # #26602 : une ancre HTML seule ne porte pas de titre.
-            continue
-        return line
-    return ""
+    return first_title_line(src)
 
 
 def _governing_header(cells: list[dict], idx: int) -> dict | None:

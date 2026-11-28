@@ -77,6 +77,79 @@ def test_is_example_header_other_heading_first():
     assert _is_example_header(src) is False
 
 
+# --- 1bis. separateur de section et ancre HTML avant le titre (#29112) --------
+
+def test_is_example_header_after_horizontal_rule():
+    """TEMOIN (#29112) : un separateur de section qui ouvre la cellule ne
+    masque pas le titre qui suit.
+
+    AVANT le correctif, cet en-tete etait invisible a l'organe : l'exemple
+    guide credite qu'il porte n'etait compte ni en base ni en tete, et sa
+    disparition entre les deux n'etait donc jamais signalee.
+    """
+    assert _is_example_header("***\n\n### Exemple : truc\n\nfoo") is True
+
+
+def test_is_example_header_after_horizontal_rule_variants():
+    """Les trois separateurs canoniques, forme espacee comprise."""
+    for rule in ("***", "---", "___", "* * *"):
+        src = f"{rule}\n\n### Exemple : truc\n"
+        assert _is_example_header(src) is True, rule
+
+
+def test_is_example_header_after_html_anchor():
+    """Une ancre HTML seule ne porte pas de titre (#26602) : elle ne doit
+    pas non plus masquer le titre qui suit."""
+    src = '<a id="exemple-1"></a>\n\n### Exemple : truc\n'
+    assert _is_example_header(src) is True
+
+
+def test_is_example_header_prose_before_title_still_rejected():
+    """NEGATIF : le correctif n'ouvre pas la porte a un en-tete arbitraire.
+    Une PROSE qui precede le titre arrete toujours la recherche."""
+    assert _is_example_header("Voici une phrase\n\n### Exemple : truc\n") is False
+
+
+def test_is_example_header_exercice_after_horizontal_rule_still_rejected():
+    """NEGATIF : un separateur ne promeut pas un Exercice en Exemple."""
+    assert _is_example_header("***\n\n### Exercice 1\n") is False
+
+
+def test_cell_title_after_horizontal_rule():
+    """TEMOIN (#29112) : le titre retenu est le vrai titre de l'exemple,
+    pas le separateur. Sans cela, le marqueur d'exemption
+    `exemples-loss: ... section : <titre>` ne pouvait plus s'y accrocher."""
+    c = _mk_md_cell("***\n\n### Exemple : guidé 1 : Analyseur\n\ncrédité #1\n", "c1")
+    assert _cell_title(c) == "guidé 1 : Analyseur"
+
+
+def test_count_credited_examples_sees_rule_prefixed_example():
+    """TEMOIN de bout en bout (#29112) : l'exemple credite dont l'en-tete
+    s'ouvre sur un separateur est desormais compte."""
+    nb = _mk_nb([
+        _mk_md_cell("***\n\n### Exemple : truc\n\ncrédité #1\n", "a"),
+        _mk_md_cell("### Exercice 1\n\ncrédité #2\n", "b"),  # Exercice -> ignore
+    ])
+    counted = count_credited_examples(nb)
+    assert len(counted) == 1
+    assert counted[0]["credit"] == "#1"
+    assert counted[0]["title"] == "truc"
+
+
+def test_lost_credited_example_with_rule_prefix_is_detected():
+    """TEMOIN de l'effet vise (#29112) : la suppression d'un exemple credite
+    dont l'en-tete s'ouvre sur un separateur est signalee comme perte.
+
+    AVANT le correctif, l'exemple etait invisible des deux cotes : la perte
+    passait inapercue -- un angle mort fail-open de l'anti-regression.
+    """
+    base = _mk_nb([_mk_md_cell("***\n\n### Exemple : truc\n\ncrédité #1\n", "a")])
+    head = _mk_nb([_mk_md_cell("### Exemple : autre\n\ncrédité #2\n", "b")])
+    diff = diff_examples(count_credited_examples(base), count_credited_examples(head))
+    assert len(diff["lost"]) == 1
+    assert diff["lost"][0]["credit"] == "#1"
+
+
 # --- 2. _extract_credit ------------------------------------------------------
 
 def test_extract_credit_metadata_explicit():
