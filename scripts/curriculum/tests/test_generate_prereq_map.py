@@ -1,18 +1,26 @@
 #!/usr/bin/env python3
 """Temoins des fonctions pures du generateur de carte des prerequis (#27657).
 
-`derive_edges`, `dec_key` et `flowchart_direction` sont pures : les tests les
-exercent sur une taxonomie MINIATURE construite a la main, dans la forme exacte
-que `load_series` produit (dicts simples, cles identiques) -- aucune lecture
-disque, aucun reseau, aucune dependance a l'etat de `main`. `real_inventory`
-lit un disque FACTICE monte sous `tmp_path` : ecritures jetables, jamais l'etat
-de `main`.
+`derive_edges`, `derive_notion_bridges`, `dec_key` et `flowchart_direction` sont
+pures : les tests les exercent sur une taxonomie MINIATURE construite a la main,
+dans la forme exacte que `load_series` produit (dicts simples, cles identiques) --
+aucune lecture disque, aucun reseau, aucune dependance a l'etat de `main`.
+`real_inventory` lit un disque FACTICE monte sous `tmp_path` : ecritures jetables,
+jamais l'etat de `main`. Seul `TestCorpusActuel` lit la taxonomie commitée, et
+delibereeent : il tient le critere d'acceptance de #27556.
 
 Ce que chaque temoin protege :
 - **derive_edges** : le sens de l'arete (A -> B = A enseigne un prerequis de
   B), le poids, les references non resolues (comptees, pas jetees), les aretes
   inter-series, et l'absence d'arete quand les deux notions vivent dans le
   meme carnet ;
+- **derive_notion_bridges** : une notion citee dans un carnet d'une AUTRE serie
+  est un pont (et non une arete de prerequis) ; un alignement declare en est un
+  aussi ; une citation dans sa propre serie n'en est pas ; deux series de MEME
+  nom sont departagees par leur cle de fichier ;
+- **group_citation_bridges** : deux cellules du meme carnet font UN pont ;
+- **inter_series_section** : la page publie le pont (notion, les deux series,
+  le carnet, les cellules) et ne pretend rien quand il n'y en a pas ;
 - **dec_key** : le tri NUMERQUE des chemis decimaux (1.10 apres 1.2), la
   robustesse au vide ;
 - **flowchart_direction** : l'orientation choisie selon la largeur du rang le
@@ -26,6 +34,7 @@ Run: python -m pytest scripts/curriculum/tests/test_generate_prereq_map.py -q
 """
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 
@@ -46,6 +55,18 @@ def _concept(cid: str, prereqs: list[str], nbs: list[str]) -> dict:
     }
 
 
+def _cited(cid: str, label: str, citations: list[tuple[str, str]], matches: list[dict] | None = None) -> dict:
+    """Concept miniature cite : (notebook, cell_id) par citation, alignements."""
+    return {
+        "id": cid,
+        "path": f"mini.{cid}",
+        "label_fr": label,
+        "prerequisites": [],
+        "citations": [{"notebook": nb, "cell_id": cell} for nb, cell in citations],
+        "matches": matches or [],
+    }
+
+
 def _series(key: str, concepts: list[dict]) -> dict:
     """Serie miniature dans la forme EXACTE de load_series (memes cles)."""
     series = {
@@ -56,6 +77,7 @@ def _series(key: str, concepts: list[dict]) -> dict:
         "concepts": concepts,
         "taught": {},
         "concepts_in_nb": {},
+        "citations": {},
     }
     for concept in concepts:
         seen: set[str] = set()
@@ -65,9 +87,24 @@ def _series(key: str, concepts: list[dict]) -> dict:
                 continue
             nb = nb.replace("\\", "/")
             series["taught"].setdefault(concept["id"], {})[nb] = True
+            series["citations"].setdefault(concept["id"], []).append(
+                {"notebook": nb, "cell_id": citation.get("cell_id") or ""}
+            )
             if nb not in seen:
                 seen.add(nb)
                 series["concepts_in_nb"].setdefault(nb, []).append(concept["label_fr"])
+    return series
+
+
+def _series_declaring(key: str, concepts: list[dict], notebooks: list[str], name: str | None = None) -> dict:
+    """Serie miniature qui DECLARE ses carnets : la forme exacte de load_series.
+
+    Le nom d'affichage peut differer de la cle (deux taxonomies portent le
+    meme nom « SymbolicAI ») : c'est la cle qui identifie la serie.
+    """
+    series = _series(key, concepts)
+    series["name"] = name or key
+    series["notebooks"] = list(notebooks)
     return series
 
 
@@ -358,3 +395,246 @@ class TestRealInventory:
         """Dossier introuvable : inventaire vide, la serie est « non mesuree »."""
         series = _series_for_disk("mini", [("Absent/nb01.ipynb", "Absent/nb01")])
         assert gpm.real_inventory(series, root=tmp_path) == set()
+
+
+class TestDeriveNotionBridges:
+    """Les ponts de NOTION : ce qui relie deux series sans etre un prerequis.
+
+    Une citation croisee (notion de X citee dans un carnet que Y declare) et un
+    alignement declare (`matches`) sont deux relations distinctes de l'arete de
+    prerequis : elles ont chacune leur ligne dans la page, jamais fusionnees.
+    """
+
+    def test_citation_croisee_est_un_pont(self):
+        search = _series_declaring(
+            "search",
+            [_cited("bfs", "Recherche en largeur (BFS)", [("Planners/nb03.ipynb", "cell-10")])],
+            ["Search/nb01.ipynb"],
+        )
+        planners = _series_declaring("planners", [_concept("p1", [], [])], ["Planners/nb03.ipynb"])
+        by_id, _by_path = _index([search, planners])
+        bridges = gpm.derive_notion_bridges([search, planners], by_id)
+        assert len(bridges) == 1
+        pont = bridges[0]
+        assert pont["kind"] == "citation"
+        assert pont["from_key"] == "search"
+        assert pont["to_key"] == "planners"
+        assert pont["notion"] == "Recherche en largeur (BFS)"
+        assert pont["notebook"] == "Planners/nb03.ipynb"
+        assert pont["cell_id"] == "cell-10"
+
+    def test_citation_dans_sa_propre_serie_nest_pas_un_pont(self):
+        search = _series_declaring(
+            "search",
+            [_cited("bfs", "Recherche en largeur (BFS)", [("Search/nb01.ipynb", "cell-1")])],
+            ["Search/nb01.ipynb"],
+        )
+        by_id, _by_path = _index([search])
+        assert gpm.derive_notion_bridges([search], by_id) == []
+
+    def test_alignement_declare_est_un_pont(self):
+        planners = _series_declaring(
+            "planners", [_cited("p-bfs", "Recherche en largeur (BFS)", [])], ["Planners/nb03.ipynb"]
+        )
+        search = _series_declaring(
+            "search",
+            [_cited("s-bfs", "BFS", [], matches=[{"concept": "p-bfs", "kind": "exact"}])],
+            ["Search/nb01.ipynb"],
+        )
+        by_id, _by_path = _index([search, planners])
+        alignements = [
+            pont
+            for pont in gpm.derive_notion_bridges([search, planners], by_id)
+            if pont["kind"] == "alignement"
+        ]
+        assert len(alignements) == 1
+        pont = alignements[0]
+        assert pont["from_key"] == "search"
+        assert pont["to_key"] == "planners"
+        assert pont["target_notion"] == "Recherche en largeur (BFS)"
+        assert pont["match_kind"] == "exact"
+
+    def test_alignement_vers_id_inconnu_est_ignore(self):
+        search = _series_declaring(
+            "search",
+            [_cited("s-bfs", "BFS", [], matches=[{"concept": "fantome", "kind": "exact"}])],
+            ["Search/nb01.ipynb"],
+        )
+        by_id, _by_path = _index([search])
+        assert gpm.derive_notion_bridges([search], by_id) == []
+
+    def test_serie_identifiee_par_sa_cle_pas_par_son_nom(self):
+        """Deux taxonomies nomment « SymbolicAI » : la CLE departage les series."""
+        tweety = _series_declaring(
+            "tweety", [_cited("t", "Notion T", [("SymbolicAI/sw/nb01.ipynb", "cell-1")])],
+            ["SymbolicAI/tw/nb01.ipynb"], name="SymbolicAI",
+        )
+        semanticweb = _series_declaring(
+            "semanticweb", [_concept("s1", [], [])],
+            ["SymbolicAI/sw/nb01.ipynb"], name="SymbolicAI",
+        )
+        by_id, _by_path = _index([tweety, semanticweb])
+        bridges = gpm.derive_notion_bridges([tweety, semanticweb], by_id)
+        assert len(bridges) == 1
+        assert bridges[0]["from_key"] == "tweety"
+        assert bridges[0]["to_key"] == "semanticweb"
+        display = gpm.series_display([tweety, semanticweb])
+        assert display["tweety"] == "SymbolicAI (`tweety`)"
+        assert display["semanticweb"] == "SymbolicAI (`semanticweb`)"
+
+
+class TestGroupCitationBridges:
+    """Une notion citee dans deux cellules du meme carnet fait UN pont."""
+
+    @staticmethod
+    def _pont(cell_id: str) -> dict:
+        return {
+            "kind": "citation",
+            "notion": "Recherche en largeur (BFS)",
+            "notion_id": "bfs",
+            "from_key": "search",
+            "from_name": "Search",
+            "to_key": "planners",
+            "to_name": "Planners",
+            "notebook": "Planners/nb03.ipynb",
+            "cell_id": cell_id,
+        }
+
+    def test_deux_cellules_d_un_meme_carnet_font_un_pont(self):
+        rows = gpm.group_citation_bridges([self._pont("cell-10"), self._pont("cell-11")])
+        assert len(rows) == 1
+        assert rows[0]["cells"] == ["cell-10", "cell-11"]
+
+    def test_cellule_repetee_ne_doublonne_pas(self):
+        rows = gpm.group_citation_bridges([self._pont("cell-10"), self._pont("cell-10")])
+        assert len(rows) == 1
+        assert rows[0]["cells"] == ["cell-10"]
+
+    def test_les_alignements_ne_sont_pas_des_ponts_de_citation(self):
+        alignement = dict(self._pont(""))
+        alignement["kind"] = "alignement"
+        assert gpm.group_citation_bridges([alignement]) == []
+
+
+class TestInterSeriesSection:
+    """La section publiee : elle dit ce qui relie les series, ou elle dit rien."""
+
+    @staticmethod
+    def _taxonomie():
+        search = _series_declaring(
+            "search",
+            [_cited("bfs", "Recherche en largeur (BFS)", [("Planners/nb03.ipynb", "cell-10")])],
+            ["Search/nb01.ipynb"],
+            name="Search",
+        )
+        planners = _series_declaring(
+            "planners", [_concept("p1", [], [])], ["Planners/nb03.ipynb"], name="Planners"
+        )
+        return [search, planners]
+
+    def test_la_section_publie_le_pont(self):
+        series_list = self._taxonomie()
+        by_id, _by_path = _index(series_list)
+        bridges = gpm.derive_notion_bridges(series_list, by_id)
+        section = gpm.inter_series_section(series_list, [], bridges, 0, 10)
+        assert "### Notions qui relient les séries" in section
+        assert "Recherche en largeur (BFS)" in section
+        assert "Search" in section
+        assert "Planners" in section
+        assert "cell-10" in section
+        # Le carnet se publie par son nom, relie a sa page de site.
+        assert "[nb03.ipynb](../../Planners/nb03.html)" in section
+
+    def test_la_section_dit_aucune_arete_sans_arete(self):
+        series_list = self._taxonomie()
+        section = gpm.inter_series_section(series_list, [], [], 0, 10)
+        assert "Aucune : sur 10 référence(s)" in section
+        assert "Aucune : aucune notion d'une série n'est citée" in section
+
+    def test_les_deux_frontieres_sont_publiees_separement(self):
+        series_list = self._taxonomie()
+        section = gpm.inter_series_section(series_list, [], [], 0, 10)
+        assert "### Arêtes de prérequis inter-séries" in section
+        assert "### Notions qui relient les séries" in section
+
+
+class TestCorpusActuel:
+    """Le corpus commite : le critere d'acceptance de #27556, lu sur la donnee.
+
+    Ce temoin relit les fichiers JSON de la taxonomie et RECOMPTE, sans passer
+    par le generateur, les relations inter-series : une notion citee dans un
+    carnet qu'une autre serie declare, et un alignement declare vers une notion
+    d'une autre serie. Le compte du generateur doit egaler ce recomptage, et la
+    page commisee doit montrer au moins un lien inter-series.
+
+    Dependance d'etat assumee : quand la taxonomie gagne un pont, ce temoin
+    change avec elle. C'est le but -- le critere se lit sur la donnee, jamais sur
+    une promesse de code.
+    """
+
+    @staticmethod
+    def _recompte() -> tuple[int, int]:
+        """(citations croisees, alignements) relus dans les JSON bruts."""
+        dossier = ROOT / "docs" / "curriculum" / "taxonomy"
+        series_chargees: dict[str, dict] = {}
+        declaring: dict[str, set[str]] = {}
+        for path in sorted(dossier.glob("*.json")):
+            if path.name == "schema.json":
+                continue
+            data = json.loads(path.read_text(encoding="utf-8"))
+            if not data.get("concepts"):
+                continue
+            key = path.stem
+            series_chargees[key] = data
+            for nb in data.get("notebooks") or []:
+                declaring.setdefault(nb.replace("\\", "/"), set()).add(key)
+        proprietaire = {
+            concept["id"]: key
+            for key, data in series_chargees.items()
+            for concept in data["concepts"]
+            if concept.get("id")
+        }
+        citations = 0
+        alignements = 0
+        for key, data in series_chargees.items():
+            for concept in data["concepts"]:
+                if not concept.get("id"):
+                    continue
+                for citation in concept.get("citations") or []:
+                    nb = (citation.get("notebook") or "").replace("\\", "/")
+                    if not nb:
+                        continue
+                    citations += len([host for host in declaring.get(nb, set()) if host != key])
+                for match in concept.get("matches") or []:
+                    cible = proprietaire.get(match.get("concept"))
+                    if cible is not None and cible != key:
+                        alignements += 1
+        return citations, alignements
+
+    def test_le_compte_du_generateur_egale_le_recomptage_independant(self):
+        series_list, by_id, _by_path = gpm.load_series()
+        bridges = gpm.derive_notion_bridges(series_list, by_id)
+        citations, alignements = self._recompte()
+        assert len([p for p in bridges if p["kind"] == "citation"]) == citations
+        assert len([p for p in bridges if p["kind"] == "alignement"]) == alignements
+
+    def test_la_taxonomie_carry_au_moins_un_pont(self):
+        citations, alignements = self._recompte()
+        assert citations + alignements >= 1, (
+            "aucune relation inter-series dans la taxonomie : le critere « liens vers "
+            "les autres series » de #27556 n'a rien a publier"
+        )
+
+    def test_la_carte_publiee_montre_un_lien_inter_series(self):
+        page = (ROOT / "docs" / "curriculum" / "prerequis.qmd").read_text(encoding="utf-8")
+        morceaux = page.split("### Notions qui relient les séries", 1)
+        assert len(morceaux) == 2, "la section des ponts de notion est absente de la page"
+        corps = morceaux[1]
+        assert "Aucune : aucune notion" not in corps
+        lignes = [
+            ligne
+            for ligne in corps.splitlines()
+            if ligne.startswith("|") and not ligne.startswith("|---")
+        ]
+        assert len(lignes) >= 2, "la table des ponts est vide : la page publie un en-tete seul"
+

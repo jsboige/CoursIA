@@ -214,7 +214,27 @@ Notes de mesure : `z3-linq2z3` : 1 carnet(s) cité(s) rangé(s) hors du dossier 
 
 ## Liens inter-séries
 
-Aucune arête inter-séries dans la taxonomie aujourd'hui : les prérequis
-référencés résolvent tous dans leur série d'origine. Dès que la densification
-conceptuelle (#26646) croise les séries, les liens apparaissent ici
-automatiquement — cette section, comme la carte, est régénérée.
+Deux relations franchissent une frontière de série, et la carte publie les
+deux, mesurées à la génération : un **prérequis** dont la notion appartient à
+une autre série (une arête), ou une **notion** enseignée ou alignée de part et
+d'autre (un pont de notion). Le compte suit la taxonomie, pas un dessin.
+
+### Arêtes de prérequis inter-séries
+
+Aucune : sur 1093 référence(s) de prérequis lue(s), 0 non résolue(s), aucune ne résout dans une autre série —
+les prérequis référencés restent tous dans leur série d'origine.
+
+### Notions qui relient les séries
+
+1 pont(s) de notion mesuré(s) à la génération : une notion
+citée dans un carnet d'une autre série.
+
+| Notion | Série de la notion | Série du carnet | Carnet | Cellules |
+|---|---|---|---|---|
+| Recherche en largeur (BFS) | Search | Planners | [Planners-03-State-Space-Python.ipynb](../../MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-Python.html) | `cell-10`, `cell-11` |
+
+1 alignement(s) déclaré(s) entre séries :
+
+| Notion | Série | Notion alignée | Série | Alignement |
+|---|---|---|---|---|
+| Recherche en largeur (BFS) | Search | Recherche en largeur (BFS) | Planners | exact |
