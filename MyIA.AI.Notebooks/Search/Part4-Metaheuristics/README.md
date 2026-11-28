@@ -63,7 +63,7 @@ Un README de série se lit à plusieurs vitesses : le parcours principal par les
 - **Vous creusez un palier** : la section [Approfondissements](#approfondissements-découverte) — un carnet à lettre ajoute un angle à son numéro d'ancrage et n'est pas nécessaire au fil.
 - **Vous cherchez la recherche en cours** : la [sous-série MGS vs mealpy](#sous-séries-découverte), puis [« Pour aller plus loin »](#pour-aller-plus-loin--niveau-recherche).
 
-Cette partie se compose de carnets .NET Interactive (C#), hébergés dans ce répertoire et consommant le sous-module voisin [`MetaGeneticSharp/`](../MetaGeneticSharp/). Trois exceptions : le carnet MGS-17b tourne sous un noyau Python ; MGS-20 existe en deux jumeaux — le Python d'origine et son portage C#, liés depuis la même ligne ; et la sous-série `MGS-vs-mealpy/` compte un portage Rust de MGS-29, exécuté par le noyau `evcxr`. Les comptes sont délégués au [catalogue vivant](../../../COURSE_CATALOG.generated.md).
+Cette partie se compose de carnets .NET Interactive (C#), hébergés dans ce répertoire et consommant le sous-module voisin [`MetaGeneticSharp/`](../MetaGeneticSharp/). Trois exceptions : le carnet MGS-17b tourne sous un noyau Python ; MGS-20 existe en deux jumeaux — le Python d'origine et son portage C#, liés depuis la même ligne ; et la sous-série `MGS-vs-mealpy/` compte deux portages Rust, de MGS-28 et de MGS-29, exécutés par le noyau `evcxr`. Les comptes sont délégués au [catalogue vivant](../../../COURSE_CATALOG.generated.md).
 
 ## Parcours principal (Découverte)
 
