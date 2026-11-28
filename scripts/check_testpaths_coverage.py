@@ -261,6 +261,17 @@ WORKFLOW_COVERAGE: dict[str, list[str]] = {
         "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_prover_guards.py",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_lean_utils.py",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_provider_gate_18709.py",
+        # #29123 : les deux fichiers de temoin du refus d'organe
+        # (test_prover_organ_refused.py, test_prover_reverify_forces_compile.py)
+        # sont des cibles-fichier jouees par le run pytest partage ; le
+        # ratchet inventaire #25366 T4 les signalait « non collectes » tant
+        # qu'ils n'etaient pas dans le bloc pytest litteral du workflow.
+        # Cables des deux cotes (bloc pytest + ce dict), jamais ajoutes a la
+        # baseline de dette : un test ajoute pour prouver un correctif doit
+        # tourner. Hermetiques (tmp_path, monkeypatch, zero reseau) : 5 tests
+        # verts mesures en local (Python 3.13, 1,91 s).
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_prover_organ_refused.py",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_prover_reverify_forces_compile.py",
         # Tests co-localises avec du code (gateway), motif test-cwd sans
         # testpath : ni dans pytest.ini ni dir, cibles-fichier seules.
         "MyIA.AI.Notebooks/GameTheory/gateway/test_openspiel_cfr_core.py",
