@@ -1156,7 +1156,7 @@ project:
     - "MyIA.AI.Notebooks/GameTheory/GameTheory-21-Capstone-Choix-Social-Rust.ipynb"
     - "MyIA.AI.Notebooks/GameTheory/GameTheory-22-Jeux-Stochastiques-Shapley-CSharp.ipynb"
     - "MyIA.AI.Notebooks/GameTheory/GameTheory-22-Jeux-Stochastiques-Shapley-Python.ipynb"
-    - "MyIA.AI.Notebooks/GameTheory/GameTheory-23-Loopholes-Fiscaux-Python-Lean.ipynb"
+    - "MyIA.AI.Notebooks/GameTheory/GameTheory-23-Loopholes-Fiscaux-Lean-Python.ipynb"
     - "MyIA.AI.Notebooks/GameTheory/gateway/openspiel-cfr-service.ipynb"
     - "MyIA.AI.Notebooks/GameTheory/Metajeux/Metajeux-01-Open-Games-Lentilles-CSharp.ipynb"
     - "MyIA.AI.Notebooks/GameTheory/Metajeux/Metajeux-01-Open-Games-Lentilles-Python.ipynb"
