@@ -6,9 +6,9 @@ pagetitle: "Théorie des Jeux - Game Theory"
 
 <!-- CATALOG-STATUS
 series: GameTheory
-pedagogical_count: 209
-breakdown: root=139, Dynamics=26, SocialChoice=25, Metajeux=13, Coalitions=5, gateway=1
-maturity: BETA=201, DRAFT=5, ALPHA=3
+pedagogical_count: 232
+breakdown: root=153, Dynamics=27, SocialChoice=27, Metajeux=17, Coalitions=7, gateway=1
+maturity: BETA=223, DRAFT=6, ALPHA=3
 -->
 
 La théorie des jeux est le langage mathématique de la stratégie. Elle modélise les situations où des agents rationnels prennent des décisions dont le résultat dépend des choix des autres : enchères, négociations, élections, poker, allocation de ressources. Cette tension entre coopération et compétition traverse l'économie, les sciences politiques et l'informatique (mécanismes de vote, contrats, réseaux), et le prix Nobel d'économie a récompensé des théoriciens des jeux à sept reprises entre 1994 et 2020.
@@ -430,7 +430,7 @@ change de substrat en lisant le lake [`assignment_lean/`](assignment_lean/).
 | # | Notebook | Noyau | Public |
 |---|----------|-------|--------|
 | 01 | [Pouvoir coalitionnel et SMT](Coalitions/Coalitions-01-Pouvoir-Coalitionnel-SMT-Python.ipynb) | Python | Recherche |
-| 02 | [Assistance Games (résultat 2026)](Coalitions/Coalitions-02-Assistance-Games-Python.ipynb) | Python | Recherche |
+| 02 | [Assistance Games (résultat 2026)](Coalitions/Coalitions-02-Assistance-Games-Python.ipynb) · [C#](Coalitions/Coalitions-02-Assistance-Games-CSharp.ipynb) | Python · C# | Recherche |
 | 03 | [Échange de reins](Coalitions/Coalitions-03-Echange-de-Reins-Lean-Python.ipynb) | Python | Licence |
 | 04 | [Affectation de Kuhn-Munkres](Coalitions/Coalitions-04-Munkres-Affectation-Python.ipynb) | Python | Licence |
 | 05 | [Affectation en Lean](Coalitions/Coalitions-05-Lean-Affectation-Lean.ipynb) | Lean | Recherche |
