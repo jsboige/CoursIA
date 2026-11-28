@@ -303,7 +303,13 @@ CLOSING_NAV_TITLE_RE = re.compile(
 # Les garde-fous sont ceux des autres carve-outs : une lecture TITREE reste une
 # lecture, un titre d'interpretation dissimule dans le corps et une citation de
 # sortie (`OUTPUT_CITATION_RE`) disqualifient le carve-out.
-HORIZONTAL_RULE_RE = re.compile(r"^(?:\*{3,}|-{3,}|_{3,})\s*$")
+# Le separateur de section n'est plus redefini ici : la definition vient du
+# module partage `_markdown_headings.py` (importe en haut de fichier, ligne
+# 160). Deux definitions du meme concept divergeaient — la locale n'acceptait
+# pas la forme espacee (`* * *`) que la lecture de titre accepte deja depuis
+# #23397. Unification mesuree SANS EFFET sur le corpus : 2 257 carnets,
+# 48 546 cellules markdown, 0 ligne dont le classement change et 0 verdict de
+# `is_exercise_statement` inverse (#29112).
 STEP_BOLD_LABEL_RE = re.compile(r"^\*\*[^*]+\*\*\s*$")
 STEP_LABEL_WORD_RE = re.compile(r"\b(?:etape|étape|step|partie)\b", re.IGNORECASE)
 # Miroir anglais des deux garde-fous du carve-out (#20777) : le titre s'est

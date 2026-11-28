@@ -16,6 +16,10 @@ import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
+from _markdown_headings import (  # noqa: E402
+    first_attribution_title_line,
+    first_title_line,
+)
 from check_credited_examples import (  # noqa: E402
     _CREDIT_INLINE_RE,
     _EXEMPTION_LINE_PREFIX_RE,
@@ -97,11 +101,46 @@ def test_is_example_header_after_horizontal_rule_variants():
         assert _is_example_header(src) is True, rule
 
 
-def test_is_example_header_after_html_anchor():
-    """Une ancre HTML seule ne porte pas de titre (#26602) : elle ne doit
-    pas non plus masquer le titre qui suit."""
+def test_is_example_header_after_html_anchor_conserve_la_convention():
+    """NEGATIF (#26851) : l'ancre HTML seule **arrete** la lecture de l'en-tete.
+
+    La convention d'attribution -- dont ce module est le proprietaire --
+    reconnait un en-tete d'exemple guide credited dont la cellule OUVRE sur le
+    titre, pas sur une ancre. Cette convention est ecrite et testee depuis
+    #26851 (`test_ancre_avant_titre_credite_conserve_convention_attribution`,
+    dans `test_count_exercises_examples.py`) : la corriger ici aurait
+    inverse un contrat volontaire.
+
+    Le separateur et l'ancre ne sont donc PAS traites pareil : le separateur
+    est ignore (#29112), l'ancre arrete la lecture. Le lecteur de sections
+    (`check_split_reading_cells.py`) pose, lui, l'autre question -- « ou est
+    le titre de section ? » -- et saute l'ancre pour la trouver (#26602).
+    """
     src = '<a id="exemple-1"></a>\n\n### Exemple : truc\n'
-    assert _is_example_header(src) is True
+    assert _is_example_header(src) is False
+
+
+def test_les_deux_lectures_du_module_partage_sont_explicitement_differentes():
+    """Les deux lectures du module partage ne sont pas la meme lecture.
+
+    Le lecteur de sections cherche le TITRE de section et saute l'ancre
+    (#26602) ; le proprietaire de la convention d'attribution cherche un
+    en-tete d'exemple credited et s'arrete sur l'ancre (#26851). La
+    difference est ecrite ici pour qu'elle soit VOLONTAIRE, et non un effet
+    de bord de deux regex qui divergent.
+    """
+    src = '<a id="exemple-1"></a>\n\n### Exemple : truc\n'
+    assert first_title_line(src) == "### Exemple : truc"
+    assert first_attribution_title_line(src) == '<a id="exemple-1"></a>'
+
+
+def test_exemple_credite_apres_ancre_nentre_pas_dans_le_compte():
+    """NEGATIF de bout en bout (#26851) : l'ancre ne fait pas entrer
+    l'exemple credite dans le compte de l'organe."""
+    nb = _mk_nb([
+        _mk_md_cell('<a id="exemple-1"></a>\n\n### Exemple : truc\n\ncrédité #1\n', "a"),
+    ])
+    assert count_credited_examples(nb) == []
 
 
 def test_is_example_header_prose_before_title_still_rejected():

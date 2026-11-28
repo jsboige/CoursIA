@@ -22,10 +22,27 @@ pas signalee (#29112).
 La definition vit ici, une seule fois : la duplication etant precisement la
 cause de la derive constatee.
 
+**Deux lectures, deux questions.** Les deux lignes qui peuvent ouvrir une
+cellule sans porter de titre ne sont pas traitees de la meme facon par les
+deux organes, et c'est **deliberé** :
+
+- le **lecteur de sections** (`check_split_reading_cells.py`) cherche « ou est
+  le titre de section ? » : il saute le separateur *et* l'ancre (#23397,
+  #26602) ;
+- le **proprietaire de la convention d'attribution**
+  (`check_credited_examples.py`) cherche « cette cellule ouvre-t-elle sur le
+  titre d'un exemple guide credited ? » : il saute le separateur (#29112) mais
+  l'ancre **arrete** la lecture — la convention d'attribution reconnait un
+  en-tete dont la cellule OUVRE sur le titre, pas sur une ancre (#26851,
+  convention ecrite et testee).
+
 API publique :
   - ``HTML_ANCHOR_ONLY_RE`` : ancre HTML seule.
   - ``HORIZONTAL_RULE_RE`` : separateur de section.
-  - ``first_title_line(src)`` : premiere ligne porteuse de titre.
+  - ``first_title_line(src)`` : premiere ligne porteuse de titre (separateurs
+    ET ancres ignoreses) — la lecture de titre de section.
+  - ``first_attribution_title_line(src)`` : premiere ligne d'en-tete selon la
+    convention d'attribution (separateur ignore, ancre **arrete** la lecture).
 """
 from __future__ import annotations
 
@@ -51,6 +68,8 @@ def first_title_line(src: str) -> str:
     premiere ligne restante est le titre -- qu'elle commence ou non par des
     diises (`###`).
 
+    Lecture du **lecteur de sections** (#23397, #26602).
+
     Retourne `""` si la cellule ne porte aucun titre.
     """
     for line in src.split("\n"):
@@ -60,6 +79,31 @@ def first_title_line(src: str) -> str:
         if HORIZONTAL_RULE_RE.match(line):
             continue
         if HTML_ANCHOR_ONLY_RE.match(line):
+            continue
+        return line
+    return ""
+
+
+def first_attribution_title_line(src: str) -> str:
+    """Premiere ligne d'en-tete selon la CONVENTION D'ATTRIBUTION (#26851).
+
+    Le separateur de section n'est pas un titre : il est ignore (#29112, sur
+    le contrat #23397). L'ancre HTML seule, elle, **arrete** la lecture : la
+    convention d'attribution reconnait un en-tete d'exemple guide credited
+    dont la cellule OUVRE sur le titre, pas sur une ancre (#26851 -- convention
+    ecrite et testee, `test_ancre_avant_titre_credite_conserve_convention_
+    attribution`). Le lecteur de sections pose une autre question — « ou est le
+    titre de section ? » — et saute donc l'ancre pour la trouver (#26602) ;
+    les deux lectures sont ici, cote a cote, pour que la difference soit
+    explicite plutot que subie.
+
+    Retourne `""` si la cellule ne porte aucune ligne d'en-tete.
+    """
+    for line in src.split("\n"):
+        line = line.strip()
+        if not line:
+            continue
+        if HORIZONTAL_RULE_RE.match(line):
             continue
         return line
     return ""
