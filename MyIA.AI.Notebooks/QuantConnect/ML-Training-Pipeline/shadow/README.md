@@ -121,6 +121,8 @@ Une candidate QC ne se gèle qu'après un backtest de contrôle sur son projet, 
 
 `freeze --kind qc` refuse le gel sans `--control-dir`, et aussi quand le contrôle n'est pas terminé, a échoué, ne porte pas ce nom, quand son graphique `Benchmark` vaut 0.0 partout (le projet n'appelle pas `set_benchmark`) ou quand ce graphique s'arrête plus de `QC_MAX_END_GAP_DAYS` jours avant D, la borne de `ingest-qc`. Ce dernier cas est celui de l'espace QC sponsorisé, qui arrête un backtest à J-90 sans erreur (#28997) : sans ce contrôle, le défaut ne se verrait qu'au premier passage, un mois après le gel, et tous les passages seraient refusés.
 
+Le projet QC d'une candidate d'ombre vit donc sur le compte perso, jamais dans l'espace sponsorisé. Les quatre candidates gelées là en novembre (`halloween`, `halloween-v2`, `drk-kernel`, `drk-kernel-v2`) restent au registre, que le protocole ne vide jamais ; elles sont remplacées par des versions nouvelles gelées sur le compte perso.
+
 ```bash
 # Candidate QC : geler avec son contrôle, puis préparer le passage (fichiers gelés + plan.json par candidate)
 python scripts/shadow_replay.py --registry shadow/registry.json --csv shadow/passes.csv \
