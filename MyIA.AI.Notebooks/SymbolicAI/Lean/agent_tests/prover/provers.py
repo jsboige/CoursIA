@@ -842,6 +842,38 @@ def _unknown_outcome_message(patch, restored, timeout_s,
     )
 
 
+def _apply_refusal_leg(trace, filepath: str, original_content: str,
+                       patch_name: str, reason: str,
+                       pending_regression: bool,
+                       timeout_s=None) -> dict:
+    """#1453 iteration-2 write-guard, applied to a REFUSED final verify.
+
+    ``_archive_and_restore_unknown`` restores the original only when the
+    scaffold patch could be written (#18432 keeps the candidate on disk
+    otherwise, so the only copy of the work is never destroyed). That is the
+    right contract for a candidate that may hold real progress -- but a
+    REGRESSED, unproven candidate (more ``sorry`` than at the start, nothing
+    proved) carries no work worth saving: on main the iteration-2 guard
+    discarded it unconditionally, so a refusal must not leave it on disk
+    either (the L2551 4->8 case). The original is therefore restored whatever
+    the archive outcome, and the run is reported ``regressed``.
+    """
+    out = _archive_and_restore_unknown(
+        trace, filepath, original_content, patch_name, timeout_s, reason=reason)
+    restored = bool(out["restored"])
+    regressed = False
+    if pending_regression:
+        if not restored:
+            Path(filepath).write_text(original_content, encoding="utf-8")
+            restored = True
+        regressed = True
+    msg = _unknown_outcome_message(out["patch"], restored, timeout_s, reason=reason)
+    print(f"  {msg}")
+    _trace_verdict_safe(trace, msg)
+    return {"patch": out["patch"], "restored": restored, "regressed": regressed,
+            "message": msg}
+
+
 def _consume_reverify_tri_state(filepath: str, tactic_tools, trace,
                                 original_content: str,
                                 original_sorry_count: int,
@@ -1416,22 +1448,24 @@ class MultiAgentSorryProver:
             reverify_patch: Optional[str] = None
             reverify_restore_skipped = False
             if final_verify.get("organ_refused"):
-                out = _archive_and_restore_unknown(
+                # #1453 iteration-2 guard: a REGRESSED, unproven candidate is
+                # restored even when the scaffold archive failed -- otherwise
+                # the aggravated file stays on disk (L2551 4->8).
+                _res = _apply_refusal_leg(
                     self.trace, filepath, original_content,
                     f"multi_{demo['name']}_{self.provider}_reverify_unknown.patch",
-                    None, reason="organ_refused")
-                msg = _unknown_outcome_message(out["patch"], out["restored"], None,
-                                               reason="organ_refused")
-                print(f"  {msg}")
-                _trace_verdict_safe(self.trace, msg)
+                    reason="organ_refused",
+                    pending_regression=_pending_regression,
+                    timeout_s=None)
                 tactic_tools._best_content = None
                 tactic_tools._best_sorry_count = original_sorry_count
                 final_build_ok = False
                 final_sorry = original_sorry_count
                 structural_progress = False
                 reverify_unknown = True
-                reverify_patch = out["patch"]
-                reverify_restore_skipped = not out["restored"]
+                reverify_patch = _res["patch"]
+                reverify_restore_skipped = not _res["restored"]
+                regressed = _res["regressed"]
             elif _pending_regression:
                 print(f"  REGRESSED: sorry {original_sorry_count} -> {final_sorry}; "
                       "restoring the original (#1453).")

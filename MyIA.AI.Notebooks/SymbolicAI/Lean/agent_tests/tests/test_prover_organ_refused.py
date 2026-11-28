@@ -18,7 +18,7 @@ from prover.tools import TacticTools
 def _fonctions():
     source = (ROOT / "prover" / "provers.py").read_text(encoding="utf-8")
     tree = ast.parse(source)
-    noms = {"_ReverifyUnknown", "_reverify_compiles_clean", "_final_verify_is_false_negative", "_normalized_diff_lines", "_write_verified_archive", "_write_unknown_scaffold_patch", "_trace_verdict_safe", "_archive_and_restore_unknown", "_unknown_outcome_message", "_consume_reverify_tri_state"}
+    noms = {"_ReverifyUnknown", "_reverify_compiles_clean", "_final_verify_is_false_negative", "_normalized_diff_lines", "_write_verified_archive", "_write_unknown_scaffold_patch", "_trace_verdict_safe", "_archive_and_restore_unknown", "_unknown_outcome_message", "_apply_refusal_leg", "_consume_reverify_tri_state"}
     module = ast.Module(body=[n for n in tree.body if isinstance(n, (ast.FunctionDef, ast.ClassDef)) and n.name in noms], type_ignores=[])
     env = {"__name__": "prover.provers", "__package__": "prover", "Path": Path, "Optional": __import__("typing").Optional, "json": json, "base64": base64, "difflib": difflib, "_NOEOL_CANONICAL": "\\ No newline at end of file\n", "_NOEOL_SENTINEL_A": "\\1 No newline at end of file\n", "_NOEOL_SENTINEL_B": "\\2 No newline at end of file\n"}
     exec(compile(module, source, "exec"), env)
@@ -63,3 +63,60 @@ def test_refus_propage_et_archive_avant_restauration(tmp_path, monkeypatch, caps
     assert base64.b64encode(candidate.encode()).decode() in Path(sortie["patch"]).read_text(encoding="utf-8")
     assert cible.read_text(encoding="utf-8") == original
     assert "ORGAN_REFUSED" in capsys.readouterr().out
+
+
+def test_candidate_aggravee_restauree_meme_si_l_archive_echoue(tmp_path, capsys):
+    """#1453 iteration-2 : un refus d'organe ne doit jamais laisser sur le
+    disque une candidate AGGRAVEE (plus de ``sorry``, rien de prouve).
+
+    Scenario : l'organe refuse la verification finale, la candidate est
+    regressee (regression en attente), ET l'archive du patch echoue. Avant le
+    correctif, ``_archive_and_restore_unknown`` ne restaure que si le patch
+    a pu etre ecrit : la candidate aggravee restait sur le disque.
+    """
+    env = _fonctions()
+    cible = tmp_path / "Demo.lean"
+    original = "theorem demo : True := by sorry\n"
+    candidate = "theorem demo : True := by\n  sorry\n  sorry\n"
+    cible.write_text(candidate, encoding="utf-8")
+    trace = SimpleNamespace(output_dir=str(tmp_path), log=lambda *a: None)
+    # L'archive du patch scaffold echoue : rien n'est ecrit, rien n'est archive.
+    env["_write_unknown_scaffold_patch"] = lambda *a, **k: None
+    resultat = env["_apply_refusal_leg"](
+        trace, str(cible), original, "demo_organ_refused.patch",
+        reason="organ_refused", pending_regression=True)
+    assert resultat["patch"] is None
+    assert resultat["regressed"] is True
+    assert resultat["restored"] is True
+    assert cible.read_text(encoding="utf-8") == original
+    assert "ORGAN_REFUSED" in capsys.readouterr().out
+
+
+def test_candidate_non_regressee_conserve_le_contrat_18432(tmp_path):
+    """Le contrat #18432 ne bouge pas : une candidate qui n'est pas regressee
+    reste sur le disque quand l'archive est impossible (on ne detruit jamais
+    la seule copie du travail)."""
+    env = _fonctions()
+    cible = tmp_path / "Demo.lean"
+    original = "theorem demo : True := by sorry\n"
+    candidate = "theorem demo : True := by trivial\n"
+    cible.write_text(candidate, encoding="utf-8")
+    trace = SimpleNamespace(output_dir=str(tmp_path), log=lambda *a: None)
+    env["_write_unknown_scaffold_patch"] = lambda *a, **k: None
+    resultat = env["_apply_refusal_leg"](
+        trace, str(cible), original, "demo_organ_refused.patch",
+        reason="organ_refused", pending_regression=False)
+    assert resultat["restored"] is False
+    assert resultat["regressed"] is False
+    assert cible.read_text(encoding="utf-8") == candidate
+
+
+def test_branche_organ_refused_passe_la_regression_au_garde():
+    """La branche ``organ_refused`` du multi-agent doit transmettre
+    ``_pending_regression`` au garde et reporter son verdict ``regressed``."""
+    source = (ROOT / "prover" / "provers.py").read_text(encoding="utf-8")
+    depart = source.index("_apply_refusal_leg(")
+    fin = source.index("elif _pending_regression:", depart)
+    bloc = source[depart:fin]
+    assert "pending_regression=_pending_regression" in bloc
+    assert 'regressed = _res["regressed"]' in bloc
