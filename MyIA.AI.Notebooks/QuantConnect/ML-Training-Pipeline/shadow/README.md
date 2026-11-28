@@ -148,6 +148,7 @@ Un backtest à la fois, annoncé sur le tableau de bord de coordination : le quo
 |---|---|---|
 | `MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/scripts/shadow_inverse_vol.py:inverse_vol` | la règle à inverse de la volatilité du harnais papier, sur SPY, QQQ, IEF et GLD, telle que l'expérience #19072 l'a mesurée ; rendements d'un investisseur en euros | `convention` : `"U"` (volatilité des cours en dollars) ou `"F"` (volatilité des cours convertis en euros) ; `target` : la cible de `inverse_vol_weights` (0,025 dans le verdict de #19072) |
 | `MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/scripts/shadow_etf_rotation.py:etf_rotation` | la rotation mensuelle par momentum entre six poches d'actions UCITS cotées en euros, pré-inscrite dans #28992, avec repli sur une ligne d'attente monétaire | `top` : nombre de poches choisies (2) ; `look` et `skip` : fenêtre du momentum en fins de mois (9 et 1) ; `band` : écart de poids qui déclenche un ordre (0,02) ; `fee` : frais par unité de poids échangée (0,001) |
+| `MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/scripts/shadow_emu_small_momentum.py:emu_small_momentum` | la sélection mensuelle par momentum 12-1 de petites capitalisations de la zone euro, pré-inscrite dans #28996, avec un filtre de tendance sur sa propre courbe et un repli sur la ligne d'attente | `universe` : fichier CSV des symboles figés au gel (colonne `symbol`) ; `top` : taille du panier (20) ; `look` et `skip` : fenêtre du momentum en fins de mois (12 et 1) ; `trend_filter` : filtre de tendance (vrai) ; `band` : écart de poids qui déclenche un ordre (0,01) ; `fee` : frais par unité de poids échangée (0,0025) |
 
 Fonctionnement de `inverse_vol` :
 
@@ -164,6 +165,16 @@ Fonctionnement de `etf_rotation` :
 - ouverture, fenêtre et calendrier des rotations sont ceux d'`inverse_vol` ; une ligne n'est retraitée que si son écart au poids cible atteint la bande ;
 - le calendrier est celui des séances communes aux six poches, et la ligne d'attente, cotée sur une autre place, y est reportée à sa dernière clôture ;
 - une poche sans ses neuf fins de mois d'historique arrête le passage en erreur : la règle ne se replie jamais sur moins de poches.
+
+Fonctionnement de `emu_small_momentum` :
+
+- l'univers est une liste de symboles Yahoo figée au gel, dans un fichier CSV passé en paramètre ; la procédure qui la constitue est écrite dans #28996 ;
+- à chaque fin de mois, il classe les actions par leur momentum 12-1, de la fin de mois t-12 à la fin de mois t-1. Une action est classée si elle a ses deux clôtures d'ancrage et si elle cote encore à la fin de mois du signal ; une clôture de plus de cinq séances ne compte pas ;
+- les 20 premières reçoivent chacune 5 %, l'ordre alphabétique des symboles départageant les égalités ;
+- le filtre de tendance lit le momentum 12-1 de la courbe papier du panier non filtré, qui enchaîne hors frais le rendement à parts égales du panier choisi le mois précédent. S'il n'est pas strictement positif, tout va à la ligne d'attente ;
+- le calendrier est l'union des séances des actions : un jour où sa place est fermée, une action garde sa dernière clôture. Une action dont la série s'arrête rapporte ensuite le rendement de la ligne d'attente jusqu'à la rotation suivante, où sa sortie est traitée ;
+- ouverture, fenêtre, bande et frais suivent la mécanique d'`etf_rotation`, au moteur de simulation d'`inverse_vol_currency.py` ;
+- moins de 20 actions classables, ou une courbe papier sans ses 13 fins de mois, arrêtent le passage en erreur : la règle ne se replie jamais sur un panier plus petit.
 
 ## Corrélation hebdomadaire de la ligue
 
