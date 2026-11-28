@@ -533,3 +533,19 @@ TRANCHE54: list[Guard] = _LOADED["TRANCHE54"]
 TRANCHE55: list[Guard] = _LOADED["TRANCHE55"]
 TRANCHE56: list[Guard] = _LOADED["TRANCHE56"]
 
+
+if __name__ == "__main__":
+    # Releve du registre (#29036) : une ligne par porte, sans charger le
+    # moteur de la voie rapide. La colonne de milieu se lit `bloquant` ou
+    # `conseil` (un garde non bloquant rend une conclusion neutre, jamais un
+    # rouge) ; le nom est celui du check-run emis.
+    _total = 0
+    for _groupe in _REQUIRED_GROUPS:
+        for _garde in _LOADED[_groupe]:
+            _total += 1
+            print("%-26s %-9s %s" % (
+                _groupe,
+                "bloquant" if _garde.blocking else "conseil",
+                _garde.name))
+    print("%d porte(s) dans %d groupe(s)" % (_total, len(_REQUIRED_GROUPS)))
+

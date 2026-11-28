@@ -3572,6 +3572,39 @@
     "--self-test"
    ],
    "commenters": []
+  },
+  {
+   "name": "Prose walls census (per-notebook, advisory)",
+   "argv": [
+    "python",
+    "scripts/notebook_tools/check_prose_walls.py",
+    "--fail"
+   ],
+   "source": "(garde natif de la voie rapide : aucun workflow d'origine)",
+   "paths": [
+    "MyIA.AI.Notebooks/**/*.ipynb",
+    "scripts/notebook_tools/check_prose_walls.py",
+    "scripts/notebook_tools/tests/test_check_prose_walls.py",
+    "scripts/ci/fast_lane.py",
+    "scripts/ci/fast_lane_registry.py"
+   ],
+   "blocking": false,
+   "needs_base": false,
+   "diff_bounded": false,
+   "delta_argv": [],
+   "swap_paths": [],
+   "iterates_paths": false,
+   "absorbed": true,
+   "shadow_reason": "",
+   "warn_rc": [],
+   "fail_on_all_warn": false,
+   "iterate_paths": [],
+   "pre_argv": [
+    "python",
+    "scripts/notebook_tools/check_prose_walls.py",
+    "--self-test"
+   ],
+   "commenters": []
   }
  ],
  "TRANCHE55": [

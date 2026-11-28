@@ -9,3 +9,25 @@ guards:
     blocking: false
     absorbed: true
     pre_argv: ["python", "scripts/notebook_tools/check_end_block_answers.py", "--self-test"]
+  -
+    # #29036 (Epic #18703) -- census rejouable des carnets « compliques » :
+    # murs de prose (> 4 000 caracteres par cellule markdown), payoff tardif
+    # (premiere sortie image a 40 % du carnet ou plus) et volume (60 000
+    # caracteres de source ou plus).
+    #
+    # Conseil NON BLOQUANT : le stock mesure au 28/11 sur `main` est de 41
+    # carnets a deux murs et 60 000 caracteres -- un garde bloquant rougirait
+    # chaque PR qui touche un carnet, sur une dette que l'Epic traite par
+    # tranches. Le garde SIGNALE (conclusion `neutral`), comme le voisin
+    # ci-dessus.
+    #
+    # `pre_argv` fait prouver l'organe avant de lui faire rendre un verdict :
+    # un detecteur qui ne peut pas prouver qu'il tire est indiscernable d'un
+    # detecteur debranche (lecon #11685/#12817).
+    name: "Prose walls census (per-notebook, advisory)"
+    argv: ["python", "scripts/notebook_tools/check_prose_walls.py", "--fail"]
+    source: "native"
+    paths: ["MyIA.AI.Notebooks/**/*.ipynb", "scripts/notebook_tools/check_prose_walls.py", "scripts/notebook_tools/tests/test_check_prose_walls.py", "scripts/ci/fast_lane.py", "scripts/ci/fast_lane_registry.py"]
+    blocking: false
+    absorbed: true
+    pre_argv: ["python", "scripts/notebook_tools/check_prose_walls.py", "--self-test"]
