@@ -134,6 +134,24 @@ Ces écarts ne se corrigent par aucune prescription. Chacun porte son remède et
 | MCP absents : `jupyter-papermill` non installé sur po-2024 et po-2026 alors que `NotebookEdit` est interdit ; un seul serveur papermill par session, partagé par tous les sous-agents. | `global` 28/11 ; mémoire dédiée | Provisionner le repli (décision par workspace) ; en attendant, exécution asynchrone et `log_output: false`, jamais un `mode: "sync"` long quand plusieurs agents touchent des carnets. | Le user pour le provisionnement ; la lane pour la règle d'usage. |
 | Recherche sémantique en panne sur plusieurs sièges (`embedding_unreachable`) : outils de découverte indisponibles. | `global` 28/11 ; `machine-myia-po-2026` | `roosync_search` en mode `text` en repli borné ; corriger la variable de poste. | Propriétaire de la configuration ; jamais la lane. |
 
+## 5. Passages déplacés de `model-delegation.md`
+
+Déplacés mot pour mot de la règle le 2026-11-28, pour qu'elle ne grossisse pas (cliquet de poids du harnais). La règle garde la prescription ; ce qui suit en est l'historique et le détail.
+
+**`swift-reader` (point 2, suspendu par le mandat user du 2026-11-05)** : lecture en volume a critere objectif (fils de PR, dossiers, logs, recensements, verification de references). L'agent est en lecture seule, et son fichier fixe le modele local Swift (`qwen3.6-35b-a3b`, alias que claudish route vers le vLLM). C'etait le seul gratuit. Il portait tout le harnais dans son prompt (~100k tokens, ~50 s par tour) et Swift ne servait que **2 requetes paralleles** : au plus deux agents Swift a la fois. Si l'alias de Swift n'est pas route sur la machine, l'appel `swift-reader` echoue : retomber sur `sonnet`, et le signaler sur le dashboard de la lane.
+
+Angle mort connu de la lecture par Swift : juge le texte, pas le code ; a pris un renvoi « a l'autre PR » pour une reponse (#21892) ; a invente l'amendement d'un critere d'acceptance (pilote de l'adjoint, 2026-10-27). Ce que l'appelant re-verifie : recouper chaque verdict a la tete (`git grep`, `git show`) avant une levee ou une fermeture.
+
+**Origine du point 3 (mesure, 10/10)** : 6 requetes sous-agent Opus parties de po-2027 entre 10:54 et 11:08Z, toutes avec le parametre `model` explicite — l'ordre de resolution (`model` de l'appel > `model:` du fichier agent > env > modele de session) fait que la justification ecrite n'etait pas un detournement de la regle, c'etait la regle ; le user l'a retiree (« Pas du tout »). Sur ai-01, la justification ecrite reste requise ; les cas typiques (decision architecturale cross-fichier, synthese multi-sources, investigation de regression profonde) ne changent pas de threshold, seulement de siege.
+
+**Point 5, forme longue** : le prompt se suffit a lui-meme : il nomme ses **sources par chemin absolu**, l'**ancre de tete** (tete, SHA, `rev-parse`) et le **chemin du fichier de sortie**. Pour une vague, les regles communes vivent dans un **brief unique** que chaque appel cite, et l'appel ne porte que son lot. Un agent d'audit **herite de tous les outils de la session**, y compris ceux qui ecrivent : son prompt porte la ligne « lecture seule » et l'**interdit d'execution de carnet**. Aucun champ de verdict dans un livrable de sous-agent : l'agent rend des faits (comptes, SHA, sorties) ; le verdict se deduit du code retour d'un organe, chez l'appelant.
+
+**Point 8, forme longue** : un appel `Agent()` ne porte **jamais** le parametre `isolation` (ni `"worktree"`, ni `"remote"`, qui cree le meme worktree local et echoue pareil) : sur ce depot il est refuse avant tout travail. Un sous-agent qui ecrit recoit un worktree cree **a la main**, hors du clone principal, dont le chemin est nomme dans le prompt. Un refus au lancement **arrete la vague** : on relit les parametres de l'appel, pas le prompt, et on sonde par un appel minimal avant de relancer. Chaque refus laisse un worktree verrouille et une branche `worktree-agent-<id>` : on les retire apres preuve d'arbre propre (`git worktree unlock`, `git worktree remove` sans `--force`, `git branch -d`).
+
+**Point 9, forme longue** : toute lecture de plus d'un lot part en arriere-plan (`run_in_background: true`). Le client limite a **20 sous-agents simultanes** : au-dela il refuse l'appel sans le mettre en file ; la vague se bride.
+
+**Capacité vision, phrase retirée** : la formulation precedente routait « vers les lanes CoursIA-2 ou ai-01 » : c'est faux, et c'est faux d'une maniere qui coute.
+
 ## Voir aussi
 
 - [`.claude/rules/model-delegation.md`](../../.claude/rules/model-delegation.md) — la règle : modèle explicite, prompt autoportant, lancement (point 8), arrière-plan et plafond (point 9)
