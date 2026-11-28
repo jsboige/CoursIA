@@ -6,7 +6,7 @@ Un schéma numérique pour une loi de conservation peut être juste sur le papie
 
 Numérique-01 s'adresse à un étudiant de licence qui connaît Python, les dérivées partielles et l'intégration ; son jumeau C# rejoue les mêmes mesures et s'arrête si l'une d'elles s'écarte du carnet Python. Le palier `01b` l'approfondit avec des schémas d'ordre deux, et suppose Numérique-01 lu. Numérique-02 change d'objet : piloté depuis Python, il compile et mesure un fichier C venu d'un dépôt amont, et suppose quelques notions sur les équations hyperboliques linéaires. Le pilote C y est fourni et commenté.
 
-Les trois carnets partagent une discipline : un instrument de mesure est d'abord confronté à une valeur fermée, et un contre-témoin volontairement faux vérifie qu'il sait échouer. Le palier `01b` en tire une conséquence qui dépasse la sous-série : il mesure la prédiction que ce README faisait pour le carnet 01, et la réfute.
+Le palier `01b` durcit cette discipline : il valide ses instruments contre des valeurs fermées avant de mesurer, avec un contre-témoin construit pour échouer. Il en tire une conséquence qui dépasse la sous-série : il mesure la prédiction que ce README faisait pour le carnet 01, et la réfute.
 
 ## Comment lire ce README — Découverte
 
