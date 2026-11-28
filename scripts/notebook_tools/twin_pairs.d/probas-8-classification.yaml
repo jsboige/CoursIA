@@ -6,6 +6,21 @@
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Modele nominal lib-vs-lib cite par owner #10382 (\"PyMC vs Infer, 2 moteurs qui brillent\") : C# = Microsoft Infer.NET (Microsoft.ML.Probabilistic, NuGet officiel, native .NET, inférence variationnelle EP/VMP) et Python = PyMC (pip pymc, native Python, NUTS/HMC + ADVI). Chaque cote atteint le moteur SOTA de son ecosysteme probabiliste -- ni pont intermediaire ni reimplementation. Aucune asymetrie de machinerie a corriger. Verifie firsthand : C# Microsoft.ML.Probabilistic refs + execution_count, Python pymc imports."
   known_differences:
+  - '2026-11-28 (PR #28455, lane myia-po-2024:CoursIA) : RE-ATTESTATION apres la remontee -1 de la
+    famille Probas (07..19 -> 06..18), les deux carnets passant de 09 a 08. Re-audit firsthand,
+    cellule par cellule, contre origin/main (Probas/PyMC/PyMC-09-Classification ->
+    PyMC-08-Classification ; Probas/Infer/Infer-09-Classification -> Infer-08-Classification).
+    Cote Python (36 cellules) : 4 sources differentes, toutes par renumero -- cellule 0 (titre,
+    liens de navigation, lien de la variante jumelle), cellules 23 et 29 (mention du jumeau),
+    cellule 24 (commentaire du protocole commun). Cote C# (61 cellules) : 4 sources differentes,
+    toutes par renumero -- cellule 0 (titre, rang dans la serie 9/19 -> 8/18, prerequis, table de
+    navigation, lien de la variante jumelle), cellule 33 (mention du jumeau), cellule 34
+    (commentaire du protocole commun), cellule 57 (lien vers le carnet suivant). Des deux cotes :
+    0 sortie differente, 0 execution_count different, 0 identifiant de cellule different. Cote
+    Python, seuls metadata.papermill input_path/output_path changent, renommes avec le fichier ;
+    cote C#, les metadonnees du carnet sont egales. L attestation 0028 (lane
+    myia-po-2026:CoursIA-2, PR #28815) atteste les blobs d origine. Parite semantique inchangee ;
+    --update en DERNIERE operation (cf #8957).'
   - '2026-10-08 (myia-po-2027:CoursIA) #19782 (2e temps) : csharp_sha rebaseline apres merge de
     origin/main -- la ligne de navigation du jumeau C# passe de `[Infer-8-TrueSkill]` a
     `[Infer-07b-TrueSkill-Formules-Fermees-CSharp]`, apportee par #19684 (tranche nav, deja mergee
