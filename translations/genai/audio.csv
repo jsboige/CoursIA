@@ -852,7 +852,7 @@ MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python
 - Notebook 01-1 (TTS) recommande mais pas obligatoire
 
 **Navigation :** [Index](../README.md) | [<< Précédent](Audio-01-1-OpenAI-TTS-Intro-Python.ipynb) | [Suivant >>](Audio-01-3-Basic-Audio-Operations-Python.ipynb)",,,,,,,,d3ed5b2229c3bbc7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb,cell-params,code,fr,041f7eb72fd0194c,"# Parametres Papermill - JAMAIS modifier ce commentaire
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb,cell-params,code,fr,525f4c29b0ad8e70,"# Parametres Papermill - JAMAIS modifier ce commentaire
 
 # Configuration notebook
 notebook_mode = ""interactive""        # ""interactive"" ou ""batch""
@@ -860,16 +860,16 @@ skip_widgets = False               # True pour mode batch MCP
 debug_level = ""INFO""
 
 # Parametres STT
-stt_model = ""whisper-1""            # ""whisper-1"" ou ""gpt-4o-transcribe""
+stt_model = ""whisper-1""            # ""whisper-1"" ou ""gpt-transcribe""
 language = None                    # Code langue ISO 639-1 (None = auto-detection)
 response_format = ""verbose_json""   # ""json"", ""text"", ""srt"", ""vtt"", ""verbose_json""
 
 # Configuration
 generate_test_audio = True         # Generer un fichier audio de test via TTS
 test_translation = True            # Tester l'endpoint de traduction
-compare_models = True              # Comparer whisper-1 et gpt-4o-transcribe
+compare_models = True              # Comparer whisper-1 et gpt-transcribe
 save_results = True                # Sauvegarder les resultats de transcription
-",,,,,,,,041f7eb72fd0194c,,,,,,,,,,,,,,,
+",,,,,,,,525f4c29b0ad8e70,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb,azuifendbh,markdown,fr,9341b08a313a9c9a,"Les paramètres Papermill etant définis, nous configurons l'environnement Python et importons les bibliotheques necessaires pour la reconnaissance vocale et la gestion des fichiers audio.",,,,,,,,9341b08a313a9c9a,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb,cell-setup,code,fr,d8e7751ca881247f,"# Setup environnement et imports
 import os
@@ -1034,17 +1034,18 @@ MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python
 3. La taille du fichier MP3 depend de la duree et de la complexite du texte
 
 > **Note technique** : La voix ""nova"" du modèle tts-1 est optimisee pour les textes courts et la conversation. Pour des textes plus longs, considerer tts-1-hd pour une meilleure qualite audio.",,,,,,,,b20940cf01970ee6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb,cell-section2-intro,markdown,fr,407efcae6576ed07,"## Section 2 : Transcription avec Whisper API
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb,cell-section2-intro,markdown,fr,0bed7c1b87e42dbc,"## Section 2 : Transcription avec Whisper API
 
 L'API Whisper accepte un fichier audio et retourne la transcription. Les paramètres principaux :
 
 | Paramètre | Description | Valeurs |
 |-----------|-------------|--------|
-| `model` | Modèle STT | `whisper-1`, `gpt-4o-transcribe` |
+| `model` | Modèle STT | `whisper-1`, `gpt-transcribe` |
 | `file` | Fichier audio | MP3, MP4, WAV, FLAC, etc. (max 25 MB) |
 | `language` | Langue source | Code ISO 639-1 (`fr`, `en`, etc.) ou None |
 | `response_format` | Format de sortie | `json`, `text`, `srt`, `vtt`, `verbose_json` |
-| `timestamp_granularities` | Precision timestamps | `[""word""]`, `[""segment""]`, `[""word"", ""segment""]` |",,,,,,,,407efcae6576ed07,,,,,,,,,,,,,,,
+| `timestamp_granularities` | Precision timestamps | `[""word""]`, `[""segment""]`, `[""word"", ""segment""]` |
+",,,,,,,,0bed7c1b87e42dbc,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb,2f2757c2,markdown,fr,ec494eabe3e8255e,"### Synthese de la Section 1
 
 Cette section a initialise notre environnement de test en generant des echantillons audio contrôles via l'API TTS.
@@ -1400,15 +1401,18 @@ MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python
 | Code-switching | Gere partiellement | Le melange de langues peut reduire la precision |
 
 > **Note technique** : L'endpoint `translations` ne supporte que la traduction vers l'anglais. Pour d'autres langues cibles, combiner Whisper STT + un LLM de traduction.",,,,,,,,1e6f72f80e6f2e37,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb,cell-section5-intro,markdown,fr,22ff178acc253106,"## Section 5 : Comparaison Whisper-1 vs GPT-4o-Transcribe
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb,cell-section5-intro,markdown,fr,e2a66290756207b8,"## Section 5 : Comparaison Whisper-1 vs GPT-Transcribe
 
-OpenAI propose deux modèles de transcription :
+OpenAI propose deux familles de modèles de transcription :
 
 | Modèle | Architecture | Forces | Limitations |
 |--------|-------------|--------|-------------|
 | `whisper-1` | Whisper V2 | Rapide, stable, multilingue | Precision moderee sur accents forts |
-| `gpt-4o-transcribe` | GPT-4o | Meilleure comprehension contextuelle | Refuse `verbose_json` (pas de timestamps) |",,,,,,,,22ff178acc253106,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb,5d4d5534,markdown,fr,74a945bc5b441c5e,"### Synthese de la Section 4
+| `gpt-transcribe` | Famille GPT | Meilleure comprehension contextuelle | Refuse `verbose_json` (pas de timestamps) |
+
+`gpt-transcribe` est l'identifiant courant de la famille GPT : il remplace `gpt-4o-transcribe`, dont le comportement est identique sur les deux formats testés ici — `json` accepté, `verbose_json` refusé par une erreur 400 dans les deux cas (mesure du 27/11/2026 sur l'API du fournisseur).
+",,,,,,,,e2a66290756207b8,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb,5d4d5534,markdown,fr,96bf3ba9de30615d,"### Synthese de la Section 4
 
 Cette section a explore les capacites de traduction et de detection multilingue de Whisper.
 
@@ -1426,14 +1430,15 @@ Cette section a explore les capacites de traduction et de detection multilingue 
 - L'endpoint `translations` ne supporte que l'anglais comme langue cible
 - Pour d'autres langues cibles, combiner Whisper STT + un LLM de traduction
 
-**Transition** : Après avoir explore les fonctionnalites de traduction, nous allons comparer les deux modèles STT disponibles (whisper-1 vs gpt-4o-transcribe) pour comprendre leurs différences de performance et de compatibilite.",,,,,,,,74a945bc5b441c5e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb,cell-model-comparison,code,fr,ff9f11a59b57b3f7,"# Comparaison des modeles STT
+**Transition** : Après avoir explore les fonctionnalites de traduction, nous allons comparer les deux familles de modèles STT disponibles (whisper-1 vs gpt-transcribe) pour comprendre leurs différences de performance et de compatibilite.
+",,,,,,,,96bf3ba9de30615d,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb,cell-model-comparison,code,fr,4fe59a0a9bd553ce,"# Comparaison des modeles STT
 print(""COMPARAISON MODELES STT"")
 print(""="" * 45)
 
 stt_models_to_test = [""whisper-1""]
 if compare_models:
-    stt_models_to_test.append(""gpt-4o-transcribe"")
+    stt_models_to_test.append(""gpt-transcribe"")
 
 comparison_results = {}
 
@@ -1480,25 +1485,26 @@ if ""fr"" in audio_samples:
                 print(f""{model:<25} {'ERREUR':<12} {'-':<10}"")
 else:
     print(""Aucun echantillon audio disponible"")
-",,,,,,,,ff9f11a59b57b3f7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb,a851d984,markdown,fr,98f17989e9c43600,"### Interpretation : Comparaison des modèles
+",,,,,,,,4fe59a0a9bd553ce,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb,a851d984,markdown,fr,a0e3233ccf0aa8e4,"### Interpretation : Comparaison des modèles
 
-*Correction de @pierre-ingrachen (PR #18569) : la cellule demandait le format `verbose_json`, que `gpt-4o-transcribe` refuse (erreur 400). Elle utilise désormais `json`, accepté par les deux modèles, et compte les mots au lieu d'afficher la langue et la durée, que seul `verbose_json` fournit.*
+*Correction de @pierre-ingrachen (PR #18569) : la cellule demandait le format `verbose_json`, que la famille GPT refuse (erreur 400, vérifiée sur `gpt-4o-transcribe` puis sur `gpt-transcribe`). Elle utilise désormais `json`, accepté par les deux modèles, et compte les mots au lieu d'afficher la langue et la durée, que seul `verbose_json` fournit.*
 
-| Aspect | whisper-1 | gpt-4o-transcribe |
-|--------|-----------|-------------------|
-| Fin de la seconde phrase | `mots-prononces` | `mots prononcés` |
-| Nombre de mots | 27 | 28 |
-| Temps d'appel (cette exécution) | 1.63 s | 0.81 s |
+Résultat de **cette** exécution :
+
+| Aspect | whisper-1 | gpt-transcribe |
+|--------|-----------|----------------|
+| Fin de la seconde phrase | `mots prononces` | `mots prononcés` |
+| Nombre de mots | 28 | 28 |
+| Temps d'appel | 5.69 s | 7.12 s |
 
 **Points clés** :
-1. Les deux transcriptions sont identiques, sauf sur les deux derniers mots.
-2. **Le texte source contient lui-même une coquille** : la cellule de génération des échantillons écrit « les mots prononces », sans accent, et la synthèse vocale a pu le lire autrement que « prononcés ». `whisper-1` rend « mots-prononces » ; `gpt-4o-transcribe` écrit « mots prononcés », la forme que la phrase appelle. C'est la « compréhension contextuelle » annoncée : le modèle corrige vers le sens. C'est un avantage pour la lecture, mais un risque quand on attend une transcription fidèle à ce qui a été dit.
-3. **L'écart de 27 à 28 mots vient du tiret**, pas d'un mot manquant : compter les mots mesure le découpage, pas la justesse. Le taux d'erreur par mot contre le texte de référence (exercice 1) est une mesure plus sûre.
-4. **Une seule mesure ne départage pas les deux modèles** : les temps d'appel incluent le réseau et varient d'une exécution à l'autre (de 0.81 à 1.65 s selon les exécutions).
-5. `gpt-4o-transcribe` refuse `verbose_json` : pour les timestamps et les sous-titres, `whisper-1` reste nécessaire.
+1. **La différence stable entre les deux modèles est l'accent**, pas le découpage. `gpt-transcribe` écrit « prononcés », la forme correcte, là où `whisper-1` restitue « prononces », exactement ce que contient le texte source : la cellule de génération des échantillons écrit « les mots prononces », sans accent. Le premier corrige vers le sens, le second transcrit ce qui a été dit — un avantage pour la lecture, un risque quand on attend une transcription fidèle.
+2. **Ni le nombre de mots ni le temps d'appel ne départagent les modèles.** Sur deux exécutions successives de ce carnet, `whisper-1` a rendu une fois « mots-prononces » (27 mots) et une fois « mots prononces » (28 mots) : la segmentation du dernier groupe varie. Les temps d'appel incluent le réseau et se sont inversés d'une passe à l'autre (9.37 s et 5.39 s à la première, 5.69 s et 7.12 s à la seconde). Une mesure unique ne classe pas les modèles ; le taux d'erreur par mot contre le texte de référence (exercice 1) est la mesure qui le peut.
+3. `gpt-transcribe` refuse `verbose_json` : pour les timestamps et les sous-titres, `whisper-1` reste nécessaire.
 
-> **Note technique** : l'exemple guidé 3 fait lire la même phrase, **avec** l'accent, par la même voix, et `whisper-1` y écrit correctement « mots prononcés ». L'écart observé ici tient donc plus probablement au texte source qu'au modèle. Les deux modèles ont le même tarif ($0.006/minute) ; le choix se fait sur le besoin : formats et timestamps (`whisper-1`) ou compréhension contextuelle (`gpt-4o-transcribe`).",,,,,,,,98f17989e9c43600,,,,,,,,,,,,,,,
+> **Note technique** : l'exemple guidé 3 fait lire la même phrase, **avec** l'accent, par la même voix, et `whisper-1` y écrit correctement « mots prononcés ». L'écart observé ici tient donc au texte source, pas au modèle. Le tarif, en revanche, diffère : `gpt-transcribe` est à $0.0045/minute contre $0.006/minute pour `whisper-1` (grille du fournisseur relevée le 27/11/2026). Le choix se fait donc sur le besoin — formats et timestamps (`whisper-1`), ou compréhension contextuelle et coût à la minute (`gpt-transcribe`).
+",,,,,,,,a0e3233ccf0aa8e4,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb,qpnrjon30ij,markdown,fr,d8c019c3912afb8c,"La comparaison des modèles etant complete, le mode interactif permet d'experimenter librement la transcription sur vos propres fichiers audio en ajustant les paramètres en temps reel.",,,,,,,,d8c019c3912afb8c,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb,cell-interactive,code,fr,e76769c542e940d7,"# Mode interactif
 if notebook_mode == ""interactive"" and not skip_widgets:
@@ -1572,7 +1578,7 @@ Le mode interactif permet d'explorer le pipeline TTS→STT en temps reel. Cette 
 - Experimentation : tester différents accents ou langues
 
 > **Note technique** : En mode batch (Papermill, MCP), l'interface interactive est desactivee automatiquement via le paramètre `skip_widgets=True`. Cela evite les blocages lors de l'exécution automatisee.",,,,,,,,35282d4c6c575919,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb,cell-practices,markdown,fr,5f7cee641372299b,"## Bonnes pratiques et analyse des couts
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb,cell-practices,markdown,fr,bb5336f62036b465,"## Bonnes pratiques et analyse des couts
 
 ### Optimisation de la transcription
 
@@ -1583,33 +1589,37 @@ MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python
 | Segmenter les longs fichiers | Decouper en segments < 25 MB | Evite les timeouts |
 | Utiliser verbose_json | Exploiter les timestamps | Utile pour le sous-titrage |
 
-### Grille tarifaire (Janvier 2025)
+### Grille tarifaire (relevée le 27/11/2026)
 
-| Modèle | Cout | Equivalent |
-|--------|------|------------|
+| Modèle | Cout estime | Equivalent |
+|--------|-------------|------------|
 | `whisper-1` | $0.006 / minute | ~$0.36 / heure |
-| `gpt-4o-transcribe` | $0.006 / minute | ~$0.36 / heure |",,,,,,,,5f7cee641372299b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb,fb5f063f,markdown,fr,4ad72832645bd5db,"### Synthese de la Section 5
+| `gpt-transcribe` | $0.0045 / minute | ~$0.27 / heure |
 
-Cette section a compare les deux modèles STT disponibles dans l'API OpenAI.
+La generation GPT actuelle est donc environ 25 % moins chere que `whisper-1` a la minute. Le choix ne se resume pas au prix : la famille GPT refuse `verbose_json`, indispensable au sous-titrage, et c'est `whisper-1` qui reste le seul modele testé ici a fournir des timestamps.
+",,,,,,,,bb5336f62036b465,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb,fb5f063f,markdown,fr,242f37a5f89dd949,"### Synthese de la Section 5
+
+Cette section a compare les deux familles de modèles STT disponibles dans l'API OpenAI.
 
 **Résultats obtenus** :
 - `whisper-1` : Modèle polyvalent, stable, compatible avec tous les formats
-- `gpt-4o-transcribe` : Meilleure comprehension contextuelle mais restrictions de format
-- Temps d'appel : de 0.81 à 1.65 s selon le modèle et l'exécution, réseau compris ; une seule mesure ne départage pas les deux modèles
-- Cout identique : $0.006/minute pour les deux modèles
+- `gpt-transcribe` : Meilleure comprehension contextuelle mais restrictions de format
+- Temps d'appel : mesuré à chaque execution, réseau compris ; une seule mesure ne départage pas les deux modèles
+- Cout : `gpt-transcribe` $0.0045/minute, `whisper-1` $0.006/minute (grille du fournisseur relevée le 27/11/2026)
 
 **Critères de choix** :
 
 | Scénario | Modèle recommande |
 |----------|-------------------|
 | Sous-titrage, timestamps | whisper-1 |
-| Audio avec bruit de fond | gpt-4o-transcribe |
+| Audio avec bruit de fond | gpt-transcribe |
 | Formats sorties multiples | whisper-1 |
-| Comprehension contextuelle | gpt-4o-transcribe |
+| Comprehension contextuelle | gpt-transcribe |
 
-**Transition** : Après avoir explore toutes les fonctionnalites de l'API Whisper, nous allons maintenant examiner les bonnes pratiques, les couts et les prochaines étapes pour approfondir vos connaissances en reconnaissance vocale.",,,,,,,,4ad72832645bd5db,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb,cell-stats,code,fr,3eb277e94c22ae21,"# Statistiques de session et prochaines etapes
+**Transition** : Après avoir explore toutes les fonctionnalites de l'API Whisper, nous allons maintenant examiner les bonnes pratiques, les couts et les prochaines étapes pour approfondir vos connaissances en reconnaissance vocale.
+",,,,,,,,242f37a5f89dd949,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb,cell-stats,code,fr,97fe85c20e53c775,"# Statistiques de session et prochaines etapes
 print(""STATISTIQUES DE SESSION"")
 print(""="" * 45)
 
@@ -1629,10 +1639,10 @@ print(f""\nPROCHAINES ETAPES"")
 print(f""1. Decouvrir les operations audio de base (Audio-01-3-Basic-Audio-Operations-Python)"")
 print(f""2. Tester Whisper en local avec GPU (Audio-01-4-Whisper-Local-Python)"")
 print(f""3. Essayer le TTS local avec Kokoro (Audio-01-5-TTS-Local-ONNX-Python)"")
-print(f""4. Explorer la comparaison multi-modeles (03-1)"")
+print(f""4. Explorer la comparaison multi-modeles (Audio-03-1-Multi-Model-Audio-Comparison-Python)"")
 
 print(f""\nNotebook Whisper STT termine - {datetime.now().strftime('%H:%M:%S')}"")
-",,,,,,,,3eb277e94c22ae21,,,,,,,,,,,,,,,
+",,,,,,,,97fe85c20e53c775,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb,dd2e18ba,markdown,fr,21a3c414c37c587e,"### Exemple guidé 3 : Pipeline de traduction et comparaison multilingue
 
 *Contribution étudiante de @pierre-ingrachen (PR #18569), intégrée comme exemple guidé.*
@@ -1732,7 +1742,7 @@ Ce notebook montre:
 
 **Soumission** : PR avec titre ""Challenge #9 - [Votre Nom]"", fichier SRT et extrait audio
 ",,,,,,,,1b1b49a866205720,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb,a01bd307,markdown,fr,2ce3ef198dc3d331,"***
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb,a01bd307,markdown,fr,343ec7982ec41128,"***
 
 ## Conclusion : Whisper STT - Synthese
 
@@ -1742,7 +1752,7 @@ Ce notebook a explore l'API OpenAI Whisper pour la reconnaissance vocale, de la 
 - Transcription d'audio avec Whisper API (formats json, verbose_json, text, srt, vtt)
 - Utilisation des timestamps (segments et mots) pour le sous-titrage
 - Detection automatique de langue et traduction vers l'anglais
-- Comparaison des modèles whisper-1 et gpt-4o-transcribe
+- Comparaison des modèles whisper-1 et gpt-transcribe
 - Bonnes pratiques pour l'optimisation des couts et de la qualite
 
 **Points cles a retenir** :
@@ -1750,20 +1760,19 @@ Ce notebook a explore l'API OpenAI Whisper pour la reconnaissance vocale, de la 
 2. Le format `verbose_json` avec `timestamp_granularities=[""word""]` est ideal pour le sous-titrage précis
 3. La detection de langue automatique est fiable pour les langues courantes
 4. L'endpoint `translations` traduit directement vers l'anglais (pas d'autres langues cibles)
-5. `whisper-1` est plus polyvalent, `gpt-4o-transcribe` offre une meilleure comprehension contextuelle
+5. `whisper-1` reste le plus polyvalent (formats et timestamps) ; `gpt-transcribe` offre une meilleure comprehension contextuelle pour un cout a la minute inferieur
 
 **Prochaines étapes** :
-- Explorer les opérations audio de base (01-3-Basic-Audio-Opérations)
+- Explorer les opérations audio de base (Audio-01-3-Basic-Audio-Operations-Python)
 - Tester Whisper en local avec GPU (Audio-01-4-Whisper-Local-Python)
 - Decouvrir le TTS local avec Kokoro (Audio-01-5-TTS-Local-ONNX-Python)
-- Comparer les modèles STT/LLM multi-fournisseurs (03-1)
+- Comparer les modèles STT/LLM multi-fournisseurs (Audio-03-1-Multi-Model-Audio-Comparison-Python)
 
 **Ressources** :
 - Documentation OpenAI Audio API : https://platform.openai.com/docs/guides/speech-to-text
 - Modèle Whisper original (OpenAI) : https://github.com/openai/whisper
 - Grille tarifaire a jour : https://openai.com/pricing
-
-",,,,,,,,2ce3ef198dc3d331,,,,,,,,,,,,,,,
+",,,,,,,,343ec7982ec41128,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-3-Basic-Audio-Operations-Python.ipynb,cell-header,markdown,fr,62370b8034cfec7c,"# Opérations de Base sur l'Audio
 
 **Module :** 01-Audio-Foundation  
