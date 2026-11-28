@@ -295,7 +295,7 @@ des sorties ceux de l'autre poste : c'est falsifier la preuve d'exécution.
 La présence de la section dans le corps de la PR n'est **pas vérifiée
 mécaniquement** par cette version de l'organe — l'entrée de registre qui
 l'exécute ne lui fournit pas le corps de la PR — elle se lit à la review. Son
-contrôle mécanique est un suivi nommé dans #29157.
+contrôle mécanique est un suivi ouvert : #29222.
 
 ## Le classement du corpus — il se lit dans l'organe, pas dans cette page
 
@@ -458,6 +458,7 @@ bloque rien par lui-meme, il dit que la mesure est a refaire.
 
 - #23073 — l'issue de cadrage (constat, table de dispersion, criteres).
 - #29157 — le verrou de siège d'exécution : manifeste des versions attendues par les carnets .NET, organes et règle de ré-exécution.
+- #29222 — suivi du verrou de siège : contrôle mécanique de la section `## Diagnostic derive` dans le corps de la PR.
 - #23941 — le recul que l'organe laissait passer (RL-01c re-execute sous torch 2.9.0) : la cause est que torch n'etait pas au manifeste.
 - #23047 — le cas declencheur (re-execution de l'archive Tweety).
 - #12789 — le passage de `builds/` (404) vers Maven Central.
