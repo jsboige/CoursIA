@@ -2,7 +2,9 @@
 
 Lake Lean 4 (Mathlib) dédié de la série **Compression** — jumeau formel des
 carnets Python `Compression-01-ShannonFano-Prefixe-Python.ipynb` (pli 1,
-Shannon–Fano) et `Compression-02-HuffmanCanonique` (pli 2, Huffman canonique).
+Shannon–Fano) et `Compression-02-HuffmanCanonique` (pli 2, Huffman canonique),
+puis, par le module `Kolmogorov`, du cœur combinatoire de
+`Compression-06-MDL-Kolmogorov`.
 Décision **D4** de l'EPIC [#18706](https://github.com/jsboige/CoursIA/issues/18706) :
 lake dédié `Compression_lean/`, mathlib seule.
 
@@ -133,7 +135,7 @@ du lake (`papermill -k lean4-wsl`).
 ## Build
 
 ```bash
-lake build   # tous les modules du lake : PrefixCodes FR + EN, Decode, McMillan, l'arc Huffman (Huffman ... HuffmanOptimal) et SymbolCodec, 0 sorry
+lake build   # tous les modules du lake : PrefixCodes FR + EN, Decode, McMillan, l'arc Huffman (Huffman ... HuffmanOptimal), SymbolCodec FR + EN et Kolmogorov, 0 sorry
 ```
 
 ## i18n (convention #4980, pattern A)
