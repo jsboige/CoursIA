@@ -116,7 +116,7 @@
       "etats_dates_portes": 0,
       "cout_mots": 35960,
       "cout_octets": 262856,
-      "temps_s": 3.221319800002675,
+      "temps_s": 3.0861753999924986,
       "dans_le_plafond": null
     },
     "B": {
@@ -387,7 +387,6 @@
       "duree_s": 13.374,
       "prompt_sha256": "2854e0d77c902b48910a37ee103be856dbecf9ac45f9f2c0d13e6c5f3f0cf46b",
       "requete": {
-        "base_url": "http://127.0.0.1:3000",
         "messages": 1,
         "system": null,
         "tools": null,
@@ -412,7 +411,6 @@
       "duree_s": 69.004,
       "prompt_sha256": "5f8d5fac74a4ef641449c0be14bbd37369fbcf58219d5ae92023a4f689f8b90b",
       "requete": {
-        "base_url": "http://127.0.0.1:3000",
         "messages": 1,
         "system": null,
         "tools": null,
@@ -436,7 +434,6 @@
       "duree_s": 97.789,
       "prompt_sha256": "9d8b862ad25c9368c1ef38d5e22ef0d741bea2735a07dcb1beb30839dbe3bacc",
       "requete": {
-        "base_url": "http://127.0.0.1:3000",
         "messages": 1,
         "system": null,
         "tools": null,
@@ -540,7 +537,7 @@
     "plafond de sortie (900 mots) depasse par le bras B, C"
   ],
   "passe_valide": false,
-  "genere_le": "2026-11-28T16:46:16.652073+00:00",
+  "genere_le": "2026-11-28T20:21:41.448076+00:00",
   "doc": "D:\\dev\\CoursIA-27376b\\docs\\genai\\pt16-sleep-dreaming-memoire-pre-enregistrement.md",
   "doc_sha256": "2035c76884dd14ee83515a42dde1b3f8e26a55188aecbb0167fa88bdcb984490",
   "temoin_non_ecriture": {
@@ -549,7 +546,7 @@
     "statut_change": [],
     "contenu_change": [],
     "indetermines": [],
-    "surveilles": 0,
+    "surveilles": 1,
     "non_emprientes": [],
     "conforme": true
   }

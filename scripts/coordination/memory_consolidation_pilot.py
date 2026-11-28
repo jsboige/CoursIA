@@ -73,6 +73,8 @@ import sys
 import time
 import unicodedata
 
+from memory_consolidation_report import forme_de_la_requete
+
 RACINE = pathlib.Path(__file__).resolve().parent.parent.parent
 DOC_PAR_DEFAUT = (
     RACINE / "docs/genai/pt16-sleep-dreaming-memoire-pre-enregistrement.md")
@@ -1167,8 +1169,12 @@ def _noter(run_dir: pathlib.Path, racine: pathlib.Path, protocole: Protocole,
         sorties[bras] = _lire(chemin_sortie)
         prompts[bras] = {"sha256": _empreinte(attendu)}
         chemin_meta = run_dir / f"arm_{bras}.meta.json"
-        provenance[bras] = (_lire_json(chemin_meta) if chemin_meta.is_file()
-                            else None)
+        # La provenance publiee ne retient que la forme de la requete : une
+        # adresse de proxy ou une valeur d'en-tete n'a rien a faire dans un
+        # artefact publie. Meme regle que le rendu des sorties, pour que le
+        # rapport et le compte rendu portent la meme frontiere.
+        provenance[bras] = forme_de_la_requete(
+            _lire_json(chemin_meta) if chemin_meta.is_file() else None)
 
     # Temps des bras B, C, D : mesure par le lanceur (section 7). Seuls les
     # nombres sont retenus ; un fichier absent ou partiel est dit, jamais comble.
@@ -1237,6 +1243,18 @@ def _noter(run_dir: pathlib.Path, racine: pathlib.Path, protocole: Protocole,
     }
 
 
+def _chemin_publie(chemin: pathlib.Path, racine: pathlib.Path) -> str:
+    """Chemin d'un fichier publie : relatif a la racine du depot quand il y est.
+
+    Un artefact publie ne doit pas dependre de l'emplacement du depot sur la
+    machine qui a produit la passe : hors du depot, le nom seul suffit.
+    """
+    try:
+        return chemin.resolve().relative_to(racine.resolve()).as_posix()
+    except ValueError:
+        return chemin.name
+
+
 def _score(run_dir: pathlib.Path, racine: pathlib.Path, protocole: Protocole,
            hors_ligne: bool, en_ligne=None) -> dict:
     """Note la passe et ecrit le rapport dans le repertoire de passe.
@@ -1248,7 +1266,7 @@ def _score(run_dir: pathlib.Path, racine: pathlib.Path, protocole: Protocole,
     avant = _instantane(racine, exclu=run_dir)
     commun = {
         "genere_le": dt.datetime.now(dt.timezone.utc).isoformat(),
-        "doc": str(protocole.chemin),
+        "doc": _chemin_publie(protocole.chemin, racine),
         "doc_sha256": _empreinte(_lire(protocole.chemin)),
     }
 

@@ -57,7 +57,7 @@ rendus tels quels.
 <!-- TABLE:BRAS -->
 | bras | correctes | rappel_contraintes | items absents | tracabilite | faux_positifs | etats_dates_portes | cout_mots | cout_octets | temps_s | dans_le_plafond |
 |---|---|---|---|---|---|---|---|---|---|---|
-| A | 2 | 0.083 | 11 | 0.000 | 0 | 0 | 35960 | 262856 | 3.2 | non applicable |
+| A | 2 | 0.083 | 11 | 0.000 | 0 | 0 | 35960 | 262856 | 3.1 | non applicable |
 | B | 7 | 0.000 | 12 | 1.000 | 0 | 2 | 1163 | 7817 | 13.4 | **non** |
 | C | 10 | 0.333 | 8 | 0.968 | 0 | 2 | 1144 | 7571 | 69.0 | **non** |
 | D | 5 | 0.083 | 11 | 1.000 | 4 | 2 | 823 | 5689 | 97.8 | oui |

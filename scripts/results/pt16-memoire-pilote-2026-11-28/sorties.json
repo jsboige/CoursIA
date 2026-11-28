@@ -1,13 +1,13 @@
 {
   "schema": "coursia.pt16.memoire.pilote.sorties.v1",
-  "genere_le": "2026-11-28T17:05:12.845049+00:00",
+  "genere_le": "2026-11-28T20:30:07.401843+00:00",
   "protocole": {
     "document": "docs/genai/pt16-sleep-dreaming-memoire-pre-enregistrement.md",
     "sha256": "2035c76884dd14ee83515a42dde1b3f8e26a55188aecbb0167fa88bdcb984490"
   },
   "instrument": {
     "fichier": "scripts/coordination/memory_consolidation_pilot.py",
-    "sha256": "26020b84d6af390980d03b224263970ba9ee0dcf4f732c84488803763b00e128"
+    "sha256": "e6b516705d7a23f8f36d08bca1a6329a8e39c4c30c7b53989b83d14d1ab1cc02"
   },
   "passe_retenue": {
     "repertoire": ".tmp/pilote-reference-p3",
