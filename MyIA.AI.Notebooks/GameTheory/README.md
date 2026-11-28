@@ -6,9 +6,9 @@ pagetitle: "Théorie des Jeux - Game Theory"
 
 <!-- CATALOG-STATUS
 series: GameTheory
-pedagogical_count: 209
-breakdown: root=139, Dynamics=26, SocialChoice=25, Metajeux=13, Coalitions=5, gateway=1
-maturity: BETA=201, DRAFT=5, ALPHA=3
+pedagogical_count: 232
+breakdown: root=153, Dynamics=27, SocialChoice=27, Metajeux=17, Coalitions=7, gateway=1
+maturity: BETA=223, DRAFT=6, ALPHA=3
 -->
 
 La théorie des jeux est le langage mathématique de la stratégie. Elle modélise les situations où des agents rationnels prennent des décisions dont le résultat dépend des choix des autres : enchères, négociations, élections, poker, allocation de ressources. Cette tension entre coopération et compétition traverse l'économie, les sciences politiques et l'informatique (mécanismes de vote, contrats, réseaux), et le prix Nobel d'économie a récompensé des théoriciens des jeux à sept reprises entre 1994 et 2020.
@@ -309,7 +309,7 @@ Le [carnet Python](GameTheory-04h-Routing-PriceOfAnarchy-Python.ipynb) et son [j
 |--------|----------|-----------------|-------|--------|
 | 15b | [Jeux coopératifs en Lean](GameTheory-15b-Lean-CooperativeGames-Lean.ipynb) | Axiomes de Shapley, Core et Bondareva-Shapley formels (lake `game_theory_lean/CooperativeGames`) | Lean | Licence |
 | 15c | Exemples avancés — [Python](GameTheory-15c-CooperativeGames-Python.ipynb) · [C#](GameTheory-15c-CooperativeGames-CSharp.ipynb) | Jeu des gants, Core vide en majorité simple, indices de pouvoir | Python · C# | Licence |
-| 15d | [Shapley de groupe](GameTheory-15d-Shapley-Groupes-Python.ipynb) | Évaluer une équipe comme une unité : le meilleur binôme n'est pas celui des deux meilleurs individus | Python | Recherche |
+| 15d | Shapley de groupe — [Python](GameTheory-15d-Shapley-Groupes-Python.ipynb) · [C#](GameTheory-15d-Shapley-Groupes-CSharp.ipynb) | Évaluer une équipe comme une unité : le meilleur binôme n'est pas celui des deux meilleurs individus | Python · C# | Recherche |
 
 15e et 15g ont rejoint la [sous-série Coalitions](Coalitions/README.md), où ils sont les carnets 01 et 02 : le pouvoir coalitionnel borné SMT et les jeux d'assistance s'y lisent après GT-15.
 15d a rejoint la [sous-série SocialChoice](SocialChoice/README.md) comme carnet SC-06b : la décomposition de Möbius sur le treillis des coalitions, volet Lean.
@@ -322,7 +322,7 @@ Le [carnet Python](GameTheory-04h-Routing-PriceOfAnarchy-Python.ipynb) et son [j
 | 16b | [Conception automatique de mécanismes](GameTheory-16b-Automated-Mechanism-Design-Python.ipynb) · [C#](GameTheory-16b-Automated-Mechanism-Design-CSharp.ipynb) · [Rust](GameTheory-16b-Automated-Mechanism-Design-Rust.ipynb) | Synthétiser un mécanisme sous contraintes, puis vérifier ses propriétés | Python · C# · Rust | Recherche |
 | 16d | [Joueurs LLM](GameTheory-16d-LLM-Players-Othman-Sandholm-Python.ipynb) | Pilote : des agents de langage hétérogènes joueurs d'un mécanisme d'Othman-Sandholm | Python | Recherche |
 | 16e | [Populations Othman-Sandholm](GameTheory-16e-Populations-Othman-Sandholm-Python.ipynb) · [jumeau C#](GameTheory-16e-Populations-Othman-Sandholm-CSharp.ipynb) | Généralisation du pilote 16d : un échantillon de N paires (row, col) tirées d'une distribution sur les politiques, quatre populations scriptées, multi-seed, modèle nul | Python | Recherche |
-| 16h | [Coopération LLM](GameTheory-16h-Cooperation-LLM-Python.ipynb) | Populations hétérogènes d'agents de langage au dilemme du prisonnier itéré : protocole multi-seed pré-enregistré (5 graines), politiques TFT scriptées, modèle nul uniforme, contrôle négatif `always_defect`, verdict H0/H1 par hétérogénéité (Vallinder–Hughes 2024, Payne–Alloui–Cros 2025) | Python | Recherche |
+| 16h | [Coopération LLM](GameTheory-16h-Cooperation-LLM-Python.ipynb) · [C#](GameTheory-16h-Cooperation-LLM-CSharp.ipynb) | Populations hétérogènes d'agents de langage au dilemme du prisonnier itéré : protocole multi-seed pré-enregistré (5 graines), politiques TFT scriptées, modèle nul uniforme, contrôle négatif `always_defect`, verdict H0/H1 par hétérogénéité (Vallinder–Hughes 2024, Payne–Alloui–Cros 2025) | Python / C# | Recherche |
 | 16i | [Appariage stable & stratégie](GameTheory-16i-Appariage-Stable-Gale-Shapley-Python.ipynb) · [C#](GameTheory-16i-Appariage-Stable-Gale-Shapley-CSharp.ipynb) · [Rust](GameTheory-16i-Appariage-Stable-Gale-Shapley-Rust.ipynb) | Gale–Shapley, certificat de stabilité, deux instances et énumération bornée des déclarations ; les mesures ne généralisent pas les théorèmes | Python / C# / Rust | Licence |
 | 16k | [Théorie des enchères](GameTheory-16k-Theorie-des-Encheres-Myerson-Python.ipynb) | Le prix mesuré de l'information : vrais-facité de Vickrey, réserve optimale de Myerson, saut de revenu et équivalence de revenu | Python | Recherche |
 
