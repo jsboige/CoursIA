@@ -77,9 +77,13 @@ def test_inventory_json_origin_main():
              "--base", "origin/main", "--json"])
     assert r.returncode == 0
     inv = json.loads(r.stdout)
-    for key in ("ref", "denominator", "baseline", "by_classification", "entries"):
+    for key in ("ref", "denominator", "baseline", "by_classification", "entries",
+                "instrument"):  # instrument : #29039, identite de la mesure
         assert key in inv, "missing key '%s' in inventory" % key
     assert isinstance(inv["entries"], list)
+    for e in inv["entries"][:20]:  # spot-check 20
+        for champ in ("reason", "kernel_family", "kernel_lu"):
+            assert champ in e, "entry missing '%s': %s" % (champ, e["path"])
     assert inv["denominator"] == inv["baseline"], (
         "denominator %d != baseline %d (delta=%+d) — documenter l'écart"
         % (inv["denominator"], inv["baseline"],
@@ -352,9 +356,10 @@ def test_kernel_env_named_coursia_py313_is_known():
     d'artefact que le bloc #23193 (`.net-csharp`, `coursia-ml-training`,
     `pyphi`).
 
-    Controle negatif : un kernel d'env HORS liste (`gametheory-wsl`, reel
-    dans le depot mais pas encore measure/publie) reste `ambigu` — la liste
-    ne s'elargit pas par sympathie, seulement par mesure publiee.
+    Controle negatif : un kernel d'env HORS liste (nom reel mais non
+    publie) reste `ambigu` — la liste ne s'elargit pas par sympathie,
+    seulement par mesure publiee. Avant #29039 le contre-exemple etait
+    `gametheory-wsl` ; son nom est depuis publie dans kernels-runtime.md.
     """
     mod = _load_inventory_module()
     #idx=None (base implicite), kernel d'env connu, suffixe reconnu -> conforme.
@@ -368,7 +373,11 @@ def test_kernel_env_named_coursia_py313_is_known():
     #Prefixe nu, meme famille : connu lui aussi.
     assert mod._kernel_known("coursia-py313")
     #Controle negatif : kernel env-nomme hors liste reste inconnu.
-    assert not mod._kernel_known("gametheory-wsl")
+    #29039 : `gametheory-wsl` n'est plus le contre-exemple — son nom est
+    # PUBLIE dans `docs/reference/kernels-runtime.md` (mesure du 2026-11-28),
+    # donc il est connu. Le contre-exemple devient un nom qui n'existe nulle
+    # part dans le depot.
+    assert not mod._kernel_known("noyau-fantome-xyz")
     #Et None reste inconnu (jamais enregistre).
     assert not mod._kernel_known(None)
 
@@ -448,6 +457,168 @@ def test_kernelspecs_at_zero_blob_read_still_raises():
             os.chdir(old)
     finally:
         shutil.rmtree(repo, ignore_errors=True)
+
+
+def test_chaque_noyau_local_est_publie_dans_sa_source():
+    """#29039 — la table des noyaux d'environnement cite une SOURCE PUBLIEE.
+
+    La table ne s'elargit pas par sympathie : un nom n'y entre que si le
+    document cite le publie. Ce test relit chaque source — une source
+    renommee ou amputee fait rougir l'instrument au lieu de laisser une
+    table fantome.
+    """
+    mod = _load_inventory_module()
+    assert mod._KERNEL_LOCAL, "table des noyaux locaux vide"
+    for nom, famille, source in mod._KERNEL_LOCAL:
+        chemin = os.path.join(REPO_ROOT, source)
+        assert os.path.exists(chemin), \
+            "source citee absente du depot : %s (noyau %s)" % (source, nom)
+        with open(chemin, encoding="utf-8", errors="replace") as f:
+            txt = f.read()
+        assert nom in txt, "noyau %s absent de sa source %s" % (nom, source)
+        assert mod._kernel_family(nom) == famille, \
+            "famille mesuree != famille declaree pour %s" % nom
+
+
+def test_le_prefixe_le_plus_long_gagne():
+    """#29039 — l'appariement se fait par prefixe le plus long.
+
+    `leandojo-v2` est un noyau PYTHON (language_info lue dans son carnet
+    porteur) malgre un nom qui commence par `lean` ; `javascript` l'emporte
+    sur `java`.
+    """
+    mod = _load_inventory_module()
+    assert mod._kernel_family("leandojo-v2") == "python"
+    assert mod._kernel_family("lean4-wsl-conway") == "lean"
+    assert mod._kernel_family("javascript") == "javascript"
+    assert mod._kernel_family("java") == "java"
+    assert mod._kernel_family("python3-lean") == "python"
+    assert mod._kernel_family("dotnet-interactive") == "csharp"
+    assert mod._kernel_family(".net-csharp") == "csharp"
+
+
+def test_classify_ex_et_classify_rendent_la_meme_classe():
+    """#29039 — la raison ne deraille pas la classe.
+
+    `_classify` (6 arguments, lue par `scripts/ci/creation_budget.py`) rend
+    la meme classe que `_classify_ex`, et la raison rendue nomme la cause
+    de SA classe. La classe ne depend pas de `kernel_lu` : seul le code de
+    la raison distingue « blob lu sans noyau » de « lecture inconnue ».
+    """
+    mod = _load_inventory_module()
+    cas = [
+        ("MyIA.AI.Notebooks/GameTheory/GameTheory-13-ImperfectInfo-CFR-Python.ipynb",
+         "GameTheory-13-ImperfectInfo-CFR-Python", None, "gametheory-wsl",
+         "-python", None),
+        ("MyIA.AI.Notebooks/Search/Search-08-JumpPointSearch-Python.ipynb",
+         "Search-08-JumpPointSearch-Python", None, "noyau-fantome-xyz",
+         "-python", None),
+        ("MyIA.AI.Notebooks/SymbolicAI/SmartContracts/02-Solidity-Advanced/"
+         "SC-7b-ERC20-Lean-Verification-Companion.ipynb",
+         "SC-7b-ERC20-Lean-Verification-Companion", "7b", "python3", "", False),
+        ("docker-configurations/notebook-runner/witness/witness-rust.ipynb",
+         "witness-rust", None, "rust", "", None),
+        ("MyIA.AI.Notebooks/IIT/ICT-Series/ICT-38-SLens-SelfLocation-Python.ipynb",
+         "ICT-38-SLens-SelfLocation-Python", None, None, "-python", None),
+    ]
+    for path, stem, idx, kernel, suffix, zp in cas:
+        cls = mod._classify(path, stem, idx, kernel, suffix, zp)
+        cls_ex, raison = mod._classify_ex(path, stem, idx, kernel, suffix, zp, True)
+        assert cls == cls_ex, \
+            "classe divergente pour %s : %s vs %s" % (path, cls, cls_ex)
+        code = raison.partition(":")[0]
+        assert code in mod._REASON_CODES[cls], \
+            "raison %r hors code admis pour la classe %s (%s)" % (raison, cls, path)
+        assert raison.isascii(), "raison non ASCII : %r" % raison
+        assert ": " in raison, "raison sans separateur : %r" % raison
+
+
+def _inventaire_origin_main():
+    """Inventaire JSON d'origin/main — un seul tir par test qui en a besoin."""
+    r = run([sys.executable,
+             "scripts/notebook_tools/inventory_notebook_names.py",
+             "--base", "origin/main", "--json"])
+    assert r.returncode == 0, r.stderr
+    return json.loads(r.stdout)
+
+
+def test_les_temoins_du_notebook_runner_sortent_du_corpus():
+    """#29039 — les temoins Docker sortent par une REGLE DE CHEMIN.
+
+    Ils temoignent d'un noyau, ils ne sont pas des carnets de cours : le
+    corpus pedagogique ne les compte pas, quel que soit leur noyau (connu
+    ou non). Regle explicite, pas deduction.
+    """
+    inv = _inventaire_origin_main()
+    temoins = [e for e in inv["entries"]
+               if "docker-configurations/notebook-runner/witness/" in e["path"]]
+    assert temoins, "aucun temoin trouve sur origin/main — la regle a change ?"
+    for e in temoins:
+        assert e["classification"] == "exception", \
+            "temoin hors corpus attendu en exception : %s" % e["path"]
+        assert e["reason"].partition(":")[0] == "temoin", \
+            "raison attendue 'temoin', obtenu %r (%s)" % (e["reason"], e["path"])
+
+
+def test_aucun_noyau_lu_n_est_absent_de_la_table():
+    """#29039 — la table des familles couvre tous les noyaux lus du corpus.
+
+    Un carnet dont le noyau est LU mais absent de la table reste `ambigu`
+    (controle negatif conserve de #15488) : l'etat est legitime, c'est la
+    TABLE qui serait alors en dette. Ce test dit si elle l'est.
+    """
+    inv = _inventaire_origin_main()
+    inconnus = [e for e in inv["entries"]
+                if e["reason"].partition(":")[0] == "noyau-inconnu"]
+    assert not inconnus, \
+        "noyau lu et absent de la table : %s" % [
+            (e["path"], e["kernelspec"]) for e in inconnus][:10]
+
+
+def test_chaque_entree_nomme_sa_raison():
+    """#29039 — toute entree porte une raison lisible de sa classe.
+
+    L'acceptation du grain demande que chaque `ambigu` restant soit NOMME
+    avec sa raison ; la regle tenue ici est plus large : toute entree.
+    """
+    inv = _inventaire_origin_main()
+    mod = _load_inventory_module()
+    assert inv["entries"], "inventaire vide"
+    for e in inv["entries"]:
+        raison = e.get("reason") or ""
+        assert raison, "entree sans raison : %s" % e["path"]
+        assert raison.isascii(), "raison non ASCII : %r (%s)" % (raison, e["path"])
+        assert ": " in raison, "raison sans separateur : %r" % raison
+        code = raison.partition(":")[0]
+        assert code in mod._REASON_CODES[e["classification"]], \
+            "raison %r hors code admis pour %s (%s)" \
+            % (raison, e["classification"], e["path"])
+        assert e["kernel_lu"] is True, \
+            "blob non lu dans la revision mesuree : %s" % e["path"]
+
+
+def test_l_instrument_publie_son_identite():
+    """#29039 — la mesure porte l'identite de l'instrument qui l'a produite.
+
+    Une mesure ne se compare a une autre qu'a instrument identique. Un
+    script MODIFIE non commite n'est pas le script de son commit :
+    l'identite est alors inconnue (`None`), jamais celle d'un commit dont
+    le code n'est pas celui qui tourne.
+    """
+    inst = _inventaire_origin_main()["instrument"]
+    assert inst["path"] == "scripts/notebook_tools/inventory_notebook_names.py"
+    assert inst["commit"], "aucun commit d'identite porte"
+    assert inst["blob"], "aucune empreinte de contenu portee"
+    assert inst["grammar"]["path"] == "scripts/notebook_tools/naming_canon.py"
+    if inst["dirty"]:
+        assert inst["identity"] is None, \
+            "un instrument modifie non commite ne peut pas porter d'identite"
+    else:
+        assert inst["identity"] == "%s@%s" % (inst["path"], inst["commit"])
+        blob_commite = _git(REPO_ROOT, "rev-parse",
+                            "%s:%s" % (inst["commit"], inst["path"])).stdout.strip()
+        assert inst["blob"] == blob_commite, \
+            "l'empreinte du contenu ne correspond pas au blob committe"
 
 
 if __name__ == "__main__":
