@@ -3,6 +3,14 @@
 
 Deux modes, tous deux en lecture seule et sans reseau :
 
+Le "sans reseau" est un contrat, pas une intention : chaque appel git passe par
+`GIT_NO_LAZY_FETCH=1` (git >= 2.45) et par un delai maximal. Sans cela, une
+lecture d'objets dans un clone partiel (`--filter=blob:none`) declenche un
+**fetch paresseux** des objets manquants : l'organe sortait en reseau et
+pouvait rester bloque (mesure le 28/11 sur ce siege : 5 h 40 sans sortie).
+Sur un clone partiel, l'organe le dit et renonce a mesurer l'historique
+complet du distant, qui n'est pas mesurable hors-ligne.
+
 - mode clone (defaut) : mesure, sur un clone local, du poids qu'un job
   telemetry doit telecharger pour un checkout, puis derive le tableau
   avant/apres des octets recus par job (regime `fetch-depth: 0` sans filtre
@@ -28,6 +36,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -37,23 +46,70 @@ BIG_BLOB_DEFAULT_MIB = 5.0
 MIB = 1024 * 1024
 GIB = 1024 * MIB
 
+# Delai maximal d'un appel git : un blocage devient une erreur lisible au lieu
+# de figer l'organe (mesure le 28/11 sur ce siege : 5 h 40 sans sortie).
+GIT_TIMEOUT_S = 120
+
 # Chemins d'outillage : ce qu'un garde CI materialise reellement (scripts de
 # validation, workflows, documentation referencee, configuration du harnais).
 OUTILLAGE_PATHS = ("scripts/", ".github/", "docs/", ".claude/", "docker-configurations/")
 
 
+def _git_env() -> dict[str, str]:
+    """Environnement des appels git : le fetch paresseux y est coupe.
+
+    Dans un clone partiel (`--filter=blob:none`), git peut aller chercher les
+    objets manquants sur le distant pendant une simple lecture d'objets : le
+    contrat « hors-ligne » de l'organe etait donc rompu, et l'appel pouvait
+    rester bloque sur le reseau. `GIT_NO_LAZY_FETCH=1` (git >= 2.45) interdit
+    ce fetch ; sur un git plus ancien la variable est ignoree, et le delai
+    maximal prend le relais.
+    """
+    env = dict(os.environ)
+    env["GIT_NO_LAZY_FETCH"] = "1"
+    return env
+
+
 def _git(repo: Path, *args: str) -> str:
-    proc = subprocess.run(
-        ["git", "-c", "safe.directory=*", "-C", str(repo), *args],
-        capture_output=True,
-        text=True,
-        check=False,
-        encoding="utf-8",
-        errors="replace",
-    )
+    try:
+        proc = subprocess.run(
+            ["git", "-c", "safe.directory=*", "-C", str(repo), *args],
+            capture_output=True,
+            text=True,
+            check=False,
+            encoding="utf-8",
+            errors="replace",
+            env=_git_env(),
+            timeout=GIT_TIMEOUT_S,
+        )
+    except subprocess.TimeoutExpired as exc:
+        raise RuntimeError(
+            f"git {' '.join(args)} a depasse {GIT_TIMEOUT_S} s : lecture bloquee "
+            "(clone partiel et fetch paresseux ?)"
+        ) from exc
     if proc.returncode != 0:
         raise RuntimeError(f"git {' '.join(args)} a echoue : {proc.stderr.strip()}")
     return proc.stdout
+
+
+def _config_get(repo: Path, key: str) -> str | None:
+    """Valeur d'une cle de configuration git, ou None si elle est absente."""
+    try:
+        proc = subprocess.run(
+            ["git", "-c", "safe.directory=*", "-C", str(repo), "config", "--get", key],
+            capture_output=True,
+            text=True,
+            check=False,
+            encoding="utf-8",
+            errors="replace",
+            env=_git_env(),
+            timeout=GIT_TIMEOUT_S,
+        )
+    except subprocess.TimeoutExpired:
+        return None
+    if proc.returncode != 0:
+        return None
+    return proc.stdout.strip() or None
 
 
 def _parse_human_size(text: str) -> int:
@@ -115,16 +171,24 @@ def head_blobs(repo: Path) -> list[tuple[str, int, int]]:
         return []
 
     payload = "\n".join(paths) + "\n"
-    proc = subprocess.run(
-        ["git", "-c", "safe.directory=*", "-C", str(repo), "cat-file",
-         "--batch-check=%(objectname) %(objectsize) %(objectsize:disk)"],
-        input=payload,
-        capture_output=True,
-        text=True,
-        check=False,
-        encoding="utf-8",
-        errors="replace",
-    )
+    try:
+        proc = subprocess.run(
+            ["git", "-c", "safe.directory=*", "-C", str(repo), "cat-file",
+             "--batch-check=%(objectname) %(objectsize) %(objectsize:disk)"],
+            input=payload,
+            capture_output=True,
+            text=True,
+            check=False,
+            encoding="utf-8",
+            errors="replace",
+            env=_git_env(),
+            timeout=GIT_TIMEOUT_S,
+        )
+    except subprocess.TimeoutExpired as exc:
+        raise RuntimeError(
+            f"cat-file --batch-check a depasse {GIT_TIMEOUT_S} s : lecture bloquee "
+            "(clone partiel et fetch paresseux ?)"
+        ) from exc
     if proc.returncode != 0:
         raise RuntimeError(f"cat-file --batch-check a echoue : {proc.stderr.strip()}")
 
@@ -148,9 +212,36 @@ def _top_level(path: str) -> str:
     return head if "/" in path else "(racine)"
 
 
+def _count_refs(repo: Path, prefix: str) -> int:
+    """Nombre de refs sous un prefixe (`refs/heads`, `refs/remotes`, ...)."""
+    out = _git(repo, "for-each-ref", "--format=%(refname)", prefix)
+    return len([line for line in out.splitlines() if line])
+
+
 def measure_clone(repo: Path, big_blob_mib: float = BIG_BLOB_DEFAULT_MIB) -> dict[str, Any]:
     """Mesure le poids d'un checkout et derive le tableau avant/apres."""
     head = _git(repo, "rev-parse", "HEAD").strip()
+    partial = _config_get(repo, "remote.origin.promisor") or _config_get(repo, "extensions.partialclone")
+    filtre = _config_get(repo, "remote.origin.partialclonefilter")
+    refs_total = _count_refs(repo, "refs")
+    refs_remotes = _count_refs(repo, "refs/remotes")
+    avertissements: list[str] = []
+    if partial:
+        avertissements.append(
+            f"clone partiel (promisor={partial}, filtre {filtre or 'inconnu'}) : "
+            "les objets absents du magasin local ne sont pas comptes et ne sont pas "
+            "telecharges (lecture hors-ligne imposee), donc le chiffre 'avant' couvre les "
+            "seuls objets presents sur ce disque -- l'historique complet du distant n'est "
+            "pas mesurable ici"
+        )
+    if refs_remotes:
+        avertissements.append(
+            f"clone de travail : {refs_remotes} branches distantes suivies (refs/remotes), "
+            f"{refs_total} refs au total -- la masse 'avant' est celle de CE magasin, "
+            "branches comprises ; ce n'est pas le volume d'un job qui ne clone qu'une "
+            "branche. Pour le regime 'fetch-depth: 0' (toutes les branches), la reference "
+            "est le miroir de l'hote, mesure a part (mode --mirror)"
+        )
     breakdown = history_breakdown(repo)
     blobs = head_blobs(repo)
 
@@ -179,6 +270,10 @@ def measure_clone(repo: Path, big_blob_mib: float = BIG_BLOB_DEFAULT_MIB) -> dic
     return {
         "repo": str(repo),
         "head": head,
+        "clone_partiel": bool(partial),
+        "filtre_partiel": filtre,
+        "refs": {"total": refs_total, "distantes": refs_remotes},
+        "avertissements": avertissements,
         "history": {
             "total_bytes": history_bytes,
             "by_type": breakdown,
@@ -197,7 +292,12 @@ def measure_clone(repo: Path, big_blob_mib: float = BIG_BLOB_DEFAULT_MIB) -> dic
         },
         "before_after": {
             "avant_octets_par_job": history_bytes,
-            "avant_libelle": "historique complet (fetch-depth: 0 sans filtre)",
+            "avant_libelle": (
+                "objets presents localement (clone partiel : l'historique complet du "
+                "distant n'est pas mesurable hors-ligne)"
+                if partial
+                else "historique complet (fetch-depth: 0 sans filtre)"
+            ),
             "apres_blob_none_octets": sans_blobs_bytes + head_blobs_disk,
             "apres_blob_none_libelle": "historique sans blobs (filter: blob:none) + blobs de HEAD telecharges",
             "apres_outillage_octets": sans_blobs_bytes + outillage_bytes,
@@ -289,6 +389,11 @@ def render_clone(report: dict[str, Any]) -> str:
     lines = [
         f"Depot   : {report['repo']}",
         f"HEAD    : {report['head']}",
+        f"Refs    : {report['refs']['total']} au total ({report['refs']['distantes']} distantes)",
+    ]
+    for avertissement in report.get("avertissements", []):
+        lines.append(f"ATTENTION : {avertissement}")
+    lines += [
         "",
         "Octets recus par job (mesure locale, hors-ligne)",
         f"  avant  (historique complet, sans filtre)          : {_fmt_bytes(ba['avant_octets_par_job'])}",

@@ -33,6 +33,7 @@ sys.path.insert(0, os.path.join(
 
 from measure_checkout_volume import (  # noqa: E402
     BIG_BLOB_DEFAULT_MIB,
+    _git_env,
     measure_clone,
     measure_mirror,
 )
@@ -96,6 +97,107 @@ def test_big_blob_detection_uses_the_threshold(tmp_path):
 
     lenient = measure_clone(repo, big_blob_mib=100.0)["big_blobs"]
     assert lenient["count"] == 0
+
+
+def _blob_is_missing(repo, path):
+    """Le blob est-il absent du magasin local ? (lecture sans fetch paresseux)"""
+    sha = _run_output(repo, "rev-parse", f"HEAD:{path}")
+    env = dict(os.environ)
+    env["GIT_NO_LAZY_FETCH"] = "1"
+    listing = subprocess.run(
+        ["git", "-C", str(repo), "cat-file", "--batch-check"],
+        input=f"{sha}\n".encode(),
+        capture_output=True,
+        check=False,
+        env=env,
+    )
+    return b"missing" in listing.stdout
+
+
+def test_partial_clone_is_flagged_and_stays_offline(tmp_path):
+    """Un clone partiel ne doit ni sortir en reseau, ni rester bloque.
+
+    Dans un clone partiel (`--filter=blob:none`), une lecture d'objets peut
+    declencher un fetch paresseux des objets manquants : l'organe a alors
+    rompu son contrat « hors-ligne » et pouvait se figer (mesure le 28/11 sur
+    ce siege : 5 h 40 sans sortie). Le test rejoue la mesure sur un vrai
+    clone partiel et verifie qu'elle aboutit, qu'elle signale l'etat du
+    clone, et surtout qu'**aucun objet manquant n'a ete telecharge**.
+    """
+    source = _make_repo(tmp_path / "source")
+    # Le serveur local doit accepter le filtre, sinon le clone n'est pas partiel
+    # ("filtering not recognized by server, ignoring") et le test ne testerait rien.
+    _run(source, "config", "uploadpack.allowfilter", "true")
+    partiel = tmp_path / "partiel"
+    subprocess.run(
+        ["git", "clone", "--filter=blob:none", "--no-checkout",
+         source.resolve().as_uri(), str(partiel)],
+        check=True,
+        capture_output=True,
+    )
+
+    # Precondition : le blob n'est pas dans le magasin local.
+    assert _blob_is_missing(partiel, "big.bin")
+
+    report = measure_clone(partiel, big_blob_mib=BIG_BLOB_DEFAULT_MIB)
+
+    assert report["clone_partiel"] is True
+    assert report["filtre_partiel"] == "blob:none"
+    assert report["avertissements"], "un clone partiel doit porter un avertissement"
+    assert "historique complet" in report["avertissements"][0]
+    # La mesure aboutit : les objets presents localement sont comptes.
+    assert report["history"]["total_bytes"] > 0
+    # Et surtout : l'organe n'a rien telecharge.
+    assert _blob_is_missing(partiel, "big.bin"), "l'organe a declenche un fetch paresseux"
+
+
+def test_working_clone_reports_its_refs_and_warns(tmp_path):
+    """Un clone de travail n'est pas un job : la masse mesuree n'est pas celle d'un job.
+
+    Le clone de travail suit N branches distantes : sa masse de magasin n'est
+    pas le volume telecharge par un job qui ne clone qu'une branche. L'organe
+    doit donc compter les refs et le dire, plutot que de laisser le lecteur
+    lire un chiffre qui n'a pas le sens qu'il lui prête.
+    """
+    source = _make_repo(tmp_path / "source")
+    _run(source, "config", "uploadpack.allowfilter", "true")
+    travail = tmp_path / "travail"
+    subprocess.run(
+        ["git", "clone", "--filter=blob:none", source.resolve().as_uri(), str(travail)],
+        check=True,
+        capture_output=True,
+    )
+
+    report = measure_clone(travail)
+    assert report["refs"]["total"] >= 1
+    assert report["refs"]["distantes"] >= 1
+    assert any("clone de travail" in avert for avert in report["avertissements"])
+
+    # Un depot sans remote suivi ne porte pas cet avertissement.
+    nu = _make_repo(tmp_path / "nu")
+    rapport_nu = measure_clone(nu)
+    assert rapport_nu["refs"]["distantes"] == 0
+    assert not any("clone de travail" in avert for avert in rapport_nu["avertissements"])
+
+
+def test_git_calls_forbid_the_lazy_fetch(tmp_path):
+    """Le contrat « hors-ligne » est porte par l'environnement des appels git."""
+    repo = _make_repo(tmp_path / "repo")
+    env = _git_env()
+    assert env["GIT_NO_LAZY_FETCH"] == "1"
+    assert measure_clone(repo)["head"] == _run_output(repo, "rev-parse", "HEAD")
+
+
+def _run_output(repo, *args):
+    proc = subprocess.run(
+        ["git", "-c", "safe.directory=*", "-C", str(repo), *args],
+        check=True,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+    )
+    return proc.stdout.strip()
 
 
 def test_mirror_mode_reports_wiring_state(tmp_path):
