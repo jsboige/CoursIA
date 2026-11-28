@@ -341,10 +341,9 @@ of the twelve modules of the survey, cited from both sides (`file:line` of the l
 **partial**: same content, other setting or other route; **absent**: no named statement in
 Stacks; **divergent**: same word, two objects.
 
-**Method.** Stacks paths are relative to `StacksFrontier/Topology/Sheaves/`; `Basic.lean`,
-`Stalk.lean` and `StalkHomotopy.lean` written without a directory designate
-`Cohomology/GodementResolution/`. The first measurements were taken file by file, through
-the `contents` API — the recursive GitHub tree is truncated and `Topology/Sheaves` does not
+**Method.** Stacks paths are relative to `StacksFrontier/Topology/Sheaves/`; `Basic.lean` and
+`StalkHomotopy.lean` written without a directory designate `Cohomology/GodementResolution/`.
+The first measurements were taken file by file, through the `contents` API — the recursive GitHub tree is truncated and `Topology/Sheaves` does not
 appear in it. An "absent" verdict is the absence of a **named statement** in the Stacks
 files cited for its group, not an absence of content. Every anchor given in this section was
 verified in a local clone of the repository, at commit `f56a316d` (2026-11-18).
@@ -376,7 +375,7 @@ verified in a local clone of the repository, at commit `f56a316d` (2026-11-18).
 
 | # | Lake module | Main Stacks anchor | Gap of setting |
 |---|---|---|---|
-| 1 | `GodementComplex.lean` | `StalkHomotopy.lean:558` `quasiIso_godementAugmentation` (0FKS); `StalkHomotopy.lean:520` `homotopyEquivalences_stalk_godementAugmentation` (0FKS); `Stalk.lean:156` `singleConstantHomotopyEquiv` | Stacks: `SheafOfModules` on a ringed space; here: presheaves of abelian groups, term by term and without sheafification |
+| 1 | `GodementComplex.lean` | `StalkHomotopy.lean:558` `quasiIso_godementAugmentation` (0FKS); `StalkHomotopy.lean:520` `homotopyEquivalences_stalk_godementAugmentation` (0FKS) | Stacks: `SheafOfModules` on a ringed space; here: presheaves of abelian groups, term by term and without sheafification |
 | 2 | `Godement.lean` | `Basic.lean:499` `isFlasque_godementComplex` (0FKS); `Sheaf/Abelian.lean:149` `restrict_eq_zero_of_germ_eq_zero` | Stacks: sheaves of modules on a ringed space; here: presheaves of abelian groups on a topological space |
 | 3 | `GodementResolution.lean` | `Basic.lean:429` `godementSimplicial_left_obj` (0G5N); `StalkHomotopy.lean:558` `quasiIso_godementAugmentation` | there the iteration goes through the standard resolution of the comonad, not through the unit of our construction |
 | 4 | `GodementExactness.lean` | `StalkHomotopy.lean:558` `quasiIso_godementAugmentation` (0FKS); `Modules/Exactness.lean:77` `exact_iff_stalkShortComplex_exact` (01AG); `Stalk/Separated.lean:78` `IsSeparated'` (007A) | the two "Godement complexes" are not the same object: the iterate `(f_* f^*)^{n+1}` at Stacks, the canonical step `godementStep` here |

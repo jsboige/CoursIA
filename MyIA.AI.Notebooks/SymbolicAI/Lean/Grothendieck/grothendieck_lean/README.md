@@ -351,7 +351,7 @@ contenu, autre cadre ou autre route ; **absent** : aucun énoncé nommé chez St
 **divergent** : même mot, deux objets.
 
 **Méthode.** Les chemins Stacks sont relatifs à `StacksFrontier/Topology/Sheaves/` ;
-`Basic.lean`, `Stalk.lean` et `StalkHomotopy.lean` écrits sans répertoire désignent
+`Basic.lean` et `StalkHomotopy.lean` écrits sans répertoire désignent
 `Cohomology/GodementResolution/`. Les premières mesures ont été prises fichier par fichier,
 par l'API `contents` — l'arbre récursif de GitHub est tronqué et `Topology/Sheaves` n'y
 apparaît pas. Un verdict « absent » est l'absence d'**énoncé nommé** dans les fichiers Stacks
@@ -385,7 +385,7 @@ section ont été vérifiées dans un clone local du dépôt, au commit `f56a316
 
 | # | Module du lac | Ancre Stacks principale | Écart de cadre |
 |---|---|---|---|
-| 1 | `GodementComplex.lean` | `StalkHomotopy.lean:558` `quasiIso_godementAugmentation` (0FKS) ; `StalkHomotopy.lean:520` `homotopyEquivalences_stalk_godementAugmentation` (0FKS) ; `Stalk.lean:156` `singleConstantHomotopyEquiv` | Stacks : `SheafOfModules` sur un espace annelé ; ici : préfaisceau de groupes abéliens, étage par étage et sans faisceification |
+| 1 | `GodementComplex.lean` | `StalkHomotopy.lean:558` `quasiIso_godementAugmentation` (0FKS) ; `StalkHomotopy.lean:520` `homotopyEquivalences_stalk_godementAugmentation` (0FKS) | Stacks : `SheafOfModules` sur un espace annelé ; ici : préfaisceau de groupes abéliens, étage par étage et sans faisceification |
 | 2 | `Godement.lean` | `Basic.lean:499` `isFlasque_godementComplex` (0FKS) ; `Sheaf/Abelian.lean:149` `restrict_eq_zero_of_germ_eq_zero` | Stacks : faisceaux de modules sur espace annelé ; ici : préfaisceaux de groupes abéliens sur espace topologique |
 | 3 | `GodementResolution.lean` | `Basic.lean:429` `godementSimplicial_left_obj` (0G5N) ; `StalkHomotopy.lean:558` `quasiIso_godementAugmentation` | l'itération y passe par la résolution standard de la comonade, pas par l'unité de notre construction |
 | 4 | `GodementExactness.lean` | `StalkHomotopy.lean:558` `quasiIso_godementAugmentation` (0FKS) ; `Modules/Exactness.lean:77` `exact_iff_stalkShortComplex_exact` (01AG) ; `Stalk/Separated.lean:78` `IsSeparated'` (007A) | les deux « complexes de Godement » ne sont pas le même objet : l'itérée `(f_* f^*)^{n+1}` chez Stacks, le pas canonique `godementStep` ici |
