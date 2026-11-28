@@ -593,11 +593,11 @@ Les trajectoires et retours mesurés diffèrent entre langages, car NumPy et .NE
 
 [RL-05 en Python](RL-05-MDP-Programmation-Dynamique-Q-Learning-Python.ipynb) a maintenant un [jumeau C#](RL-05-MDP-Programmation-Dynamique-Q-Learning-CSharp.ipynb). Les deux carnets suivent le même plan — MDP, itération de valeur, itération de politique, Q-Learning tabulaire, CliffWalking, SARSA, Expected SARSA, n-step TD — mais le port C# **reconstruit FrozenLake et CliffWalking à la main**, sans Gymnasium et sans NuGet : il n'invoque que la BCL .NET.
 
-La reconstruction est fidèle sur un point mesurable : sur FrozenLake glissant à $\gamma = 0{,}99$, le carnet C# obtient $V^*(\text{départ}) = 0{,}542$, la valeur publiée de `FrozenLake-v1` 4x4 `is_slippery=True`. Les deux implémentations partagent ensuite le même protocole sur CliffWalking (10 000 épisodes, $\alpha = 0{,}1$, $\gamma = 0{,}99$, $\varepsilon$ de $1{,}0$ à $0{,}01$, quatre graines) et les mêmes retours gloutons : Q-Learning $-13{,}0$, Expected SARSA $-15{,}0$, SARSA $-17{,}0$.
+La reconstruction est fidèle sur un point mesurable : sur FrozenLake glissant à $\gamma = 0{,}99$, le carnet C# obtient $V^*(\text{départ}) = 0{,}542$, la même valeur que rend une itération de valeur sur la dynamique de `FrozenLake-v1` 4x4 `is_slippery=True`. Les deux implémentations partagent ensuite le même protocole sur CliffWalking (10 000 épisodes, $\alpha = 0{,}1$, $\gamma = 0{,}99$, $\varepsilon$ de $1{,}0$ à $0{,}01$, quatre graines) et les mêmes retours gloutons : Q-Learning $-13{,}0$, Expected SARSA $-15{,}0$, SARSA $-17{,}0$.
 
 L'ablation n-step, elle, **diverge** entre les deux carnets, et le carnet C# nomme la divergence au lieu de la lisser : le `n_step_sarsa` du carnet Python amorce sur `argmax(Q[s'])`, donc il calcule ce que le port C# appelle « n-step Q ». Le port C# implémente les **deux** variantes derrière un même drapeau, ce qui donne deux contrôles exacts — à $n = 1$, l'amorçage sur l'action jouée reproduit SARSA ($-17{,}0$) et l'amorçage glouton reproduit Q-Learning ($-13{,}0$). L'écart résiduel du carnet Python (écart-type $0{,}87$ et une graine à $-19$ sur $n = 5$) n'est pas reproduit par la mesure C#, et **cette mesure n'établit pas la cause** de cet écart.
 
-Les sept exercices du port C# restent volontairement non résolus — contrairement à ceux du carnet Python, dont deux squilibres livrent la solution.
+Les sept exercices du port C# restent volontairement non résolus — contrairement à ceux du carnet Python, dont deux squelettes livrent la solution.
 
 ## Licence
 
