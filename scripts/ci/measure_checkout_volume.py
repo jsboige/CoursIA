@@ -236,11 +236,11 @@ def measure_clone(repo: Path, big_blob_mib: float = BIG_BLOB_DEFAULT_MIB) -> dic
         )
     if refs_remotes:
         avertissements.append(
-            f"clone de travail : {refs_remotes} branches distantes suivies (refs/remotes), "
-            f"{refs_total} refs au total -- la masse 'avant' est celle de CE magasin, "
-            "branches comprises ; ce n'est pas le volume d'un job qui ne clone qu'une "
-            "branche. Pour le regime 'fetch-depth: 0' (toutes les branches), la reference "
-            "est le miroir de l'hote, mesure a part (mode --mirror)"
+            f"magasin multi-branches : {refs_remotes} branches distantes suivies "
+            f"(refs/remotes), {refs_total} refs au total -- la masse 'avant' est celle "
+            "de CE magasin, branches comprise ; elle ne vaut pas le volume d'un job qui "
+            "ne clone qu'une branche. Pour le regime 'fetch-depth: 0' (toutes les "
+            "branches), la reference est le magasin complet de l'hote (mode --mirror)"
         )
     breakdown = history_breakdown(repo)
     blobs = head_blobs(repo)

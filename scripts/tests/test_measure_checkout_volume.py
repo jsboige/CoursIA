@@ -171,13 +171,13 @@ def test_working_clone_reports_its_refs_and_warns(tmp_path):
     report = measure_clone(travail)
     assert report["refs"]["total"] >= 1
     assert report["refs"]["distantes"] >= 1
-    assert any("clone de travail" in avert for avert in report["avertissements"])
+    assert any("magasin multi-branches" in avert for avert in report["avertissements"])
 
     # Un depot sans remote suivi ne porte pas cet avertissement.
     nu = _make_repo(tmp_path / "nu")
     rapport_nu = measure_clone(nu)
     assert rapport_nu["refs"]["distantes"] == 0
-    assert not any("clone de travail" in avert for avert in rapport_nu["avertissements"])
+    assert not any("magasin multi-branches" in avert for avert in rapport_nu["avertissements"])
 
 
 def test_git_calls_forbid_the_lazy_fetch(tmp_path):
