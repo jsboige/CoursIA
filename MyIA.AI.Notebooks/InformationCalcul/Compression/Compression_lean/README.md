@@ -12,7 +12,7 @@ lake dédié `Compression_lean/`, mathlib seule.
 
 ## Comment lire ce README — Licence et Recherche
 
-- **Vous venez des carnets Python** : commencez par les deux carnets compagnons
+- **Vous venez des carnets Python** : commencez par les carnets compagnons
   ci-dessous. Ils importent les modules réels du lake et les font travailler par
   des `#eval` ; aucune définition n'y est recopiée.
 - **Vous voulez les énoncés** : les sections « Module » décrivent chaque fichier
