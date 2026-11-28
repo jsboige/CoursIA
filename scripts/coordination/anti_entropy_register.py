@@ -332,13 +332,41 @@ REGISTRE: tuple[Entree, ...] = (
         # 23/11) ne tenaient, et `test_la_reference_du_padding_est_celle_de_l_issue`
         # rougissait `Scripts Tests (CPU)` sur toutes les PRs. La mesure 28
         # reste celle du 22/11 : le code de l'instrument est identique.
-        reference=Reference(28.0, "2026-11-22",
-                            "issue #23175, visite du 2026-11-22 -- re-mesure "
-                            "sur l'arbre aligne origin/main = cd62365c02, "
-                            "instrument corrige (kernel rust)",
+        #
+        # DIXIEME rebasage (2026-11-28, #29039, canon #5081) -- et le
+        # quatrieme qui change la GRANDEUR : la connaissance d'un kernel ne
+        # se deduit plus d'une liste de prefixes, elle se lit dans une TABLE
+        # DE FAMILLES (langues du depot + noyaux d'environnement declares,
+        # chacun avec sa source publiee) ; et les carnets temoins du
+        # notebook-runner Docker sortent du corpus pedagogique par une
+        # regle de chemin explicite. Sur le meme arbre aligne (origin/main =
+        # 8c1391e8b7d), l'instrument d'avant rend 31 et l'instrument corrige
+        # 5 : 23 carnets au nom canonique y etaient `ambigu` pour un noyau
+        # mesure et publie mais absent de la liste, et 3 temoins pour un
+        # chemin jamais declare ; les 5 qui restent nomment leur raison
+        # (`noyau-absent` : le carnet ne porte pas de `metadata.kernelspec`).
+        # Quatre autres temoins, deja classes `conforme`, sortent du corpus
+        # en `exception` sans toucher a cette grandeur. Comparer 5 a 28
+        # fabriquerait un verdict sur deux grandeurs : la reference repart
+        # NEUVE, comme le demande le critere 2 de l'issue, et la reference
+        # precedente (28) rejoint l'historique.
+        #
+        # L'instrument declare est le commit de branche du correctif
+        # (ba4592df110) : il ne survivra pas au squash, et c'est prevu --
+        # meme mecanique que les rebasages precedents. Apres la fusion, la
+        # comparaison tient par l'identite derivee a la fin du 2026-11-28
+        # si le squash est date de ce jour-la ; sinon l'instrument se
+        # re-declare sur le commit de squash, comme le 2026-11-23 pour
+        # #28037.
+        reference=Reference(5.0, "2026-11-28",
+                            "issue #29039 (canon #5081), visite du 2026-11-28 "
+                            "-- re-mesure sur l'arbre aligne origin/main = "
+                            "d4f9ee1a7e9 (meme valeur 5 sur 8c1391e8b7d), "
+                            "instrument corrige (table des familles de "
+                            "noyaux, temoins du notebook-runner hors corpus)",
                             instrument=("scripts/notebook_tools/"
                                         "inventory_notebook_names.py"
-                                        "@19644801035d0fcd2085f399898033d5ca6ec362")),
+                                        "@ba4592df1107dd7e03ddd9925e28f3812bf8ee8d")),
         # Les points anterieurs de la serie, avec leur SOURCE et
         # l'IDENTITE de l'instrument qui les a produits. L'identite
         # declaree est celle du PRODUISANT : c'est elle qui fait le
@@ -483,6 +511,24 @@ REGISTRE: tuple[Entree, ...] = (
                       instrument=("scripts/notebook_tools/"
                                   "inventory_notebook_names.py"
                                   "@27e3e88afb76b73335b7651e064629573c96ec45")),
+            # Reference rebassee precedente (neuvieme rebasage, #23175) :
+            # la mesure 28 du 2026-11-22 sur l'arbre aligne cd62365c02,
+            # reference vivante jusqu'au dixieme rebasage (#29039). Le sha
+            # de branche (60e0bd6f) est mort au squash de #28037 ; comme
+            # pour les points 25, 21 et 46 ci-dessus, le point declare
+            # l'identite RESOLVABLE de main -- le squash 19644801
+            # (2026-11-23T05:48+01:00, meme code que la branche, diff de
+            # commentaire seul) -- et date le point du jour ou cette
+            # identite est devenue derivable : a la fin du 22/11
+            # l'instrument de main est encore 27e3e88afb, et 19644801 n'y
+            # est l'ancetre de rien.
+            Reference(28.0, "2026-11-23",
+                      "issue #23175, reference rebassee precedente (mesuree "
+                      "le 2026-11-22 sur l'arbre aligne cd62365c02 ; "
+                      "identite resoluble = squash 19644801 de #28037)",
+                      instrument=("scripts/notebook_tools/"
+                                  "inventory_notebook_names.py"
+                                  "@19644801035d0fcd2085f399898033d5ca6ec362")),
         ),
         note="`ambigu` = nom non parsé ou kernel non verifie.",
         # L'instrument prend sa LISTE de carnets dans `origin/main` et lit
