@@ -33,6 +33,11 @@ Ce script est cet organe.
   # applique les retraits ; les refus restent dans le rapport (exit 0,
   # cf #3895 : un refus est une decision de l'outil, pas une panne)
 
+  $ python scripts/ci/prune_merged_worktrees.py --apply --max-removals 20
+  # borne la passe a 20 retraits : les verdicts REMOVE au-dela restent en
+  # place, signales DEFERRED / max-removals-reached:20 (la campagne de purge
+  # devient bornable en CLI -- protocole "lot <= 20", #DISK 28/11)
+
   $ python scripts/ci/prune_merged_worktrees.py --json
   {"scanned": 4, "removable": 1, "refused": 3, "actions": [...]}
 
@@ -211,6 +216,13 @@ disques dessus). Les refus sont donc un RAPPORT, pas un echec :
 7. **Worktree courant exclu.** On ne tente jamais `git worktree remove` sur
    le worktree depuis lequel le script est lance -- un retrait du repertoire
    de travail serait fatal.
+8. **`--max-removals N` borne une passe `--apply`.** Sans ce drapeau,
+   `--apply` retire TOUS les verdicts REMOVE d'un coup ; la borne limite la
+   passe a N retraits (les N premiers dans l'ordre du rapport) et laisse les
+   autres en place, signales `max-removals-reached:N` (DEFERRED dans le rendu
+   texte, `max_removals_deferred` dans le JSON). C'est ce qui rend la campagne
+   de purge bornable en CLI (protocole "lot <= 20") sans manipulation interne.
+   Defaut None = comportement inchange.
 
 ## Run locally
 
@@ -1295,15 +1307,23 @@ def quarantine_worktree_modules(
     if refusal is not None:
         return False, refusal, None
 
+    # La propriete de la racine se prouve AVANT toute ecriture. Cette voie
+    # creait la racine, puis posait le marqueur s'il manquait : une racine
+    # preexistante sans marqueur etait donc ADOPTEE, et `purge_quarantine`
+    # (fail-closed sur ce seul temoin) aurait ensuite retire ses enfants,
+    # qui ne sont pas ceux de l'organe. La voie archives de HEAD porte ce
+    # controle depuis #28687 ; celle-ci le portait pas (#28833).
+    ownership = quarantine_root_ownership_refusal(quarantine_root)
+    if ownership is not None:
+        return False, ownership, None
+    # `claim_quarantine_root` cree la racine marqueur en premier, et
+    # n'adopte pas une racine nee entre le controle et cet appel.
+    claimed = claim_quarantine_root(quarantine_root)
+    if claimed is not None:
+        return False, claimed, None
+
     dest_root = quarantine_root / dest_name
     try:
-        quarantine_root.mkdir(parents=True, exist_ok=True)
-        marker = quarantine_root / QUARANTINE_MARKER
-        if not marker.exists():
-            marker.write_text(
-                "racine de quarantaine du pruneur de worktrees\n",
-                encoding="utf-8",
-            )
         if dest_root.exists():
             return False, "quarantine-destination-exists", None
         dest_root.mkdir(parents=True)
@@ -3719,7 +3739,10 @@ def render_text(
             f"{degraded_n} worktrees in degraded mode "
             f"({gh_unavailable_reason})"
         )
-    counts = {"REMOVE": 0, "REFUSE": 0, "SKIP_CURRENT": 0, "FAILED": 0}
+    counts = {
+        "REMOVE": 0, "REFUSE": 0, "SKIP_CURRENT": 0, "FAILED": 0,
+        "DEFERRED": 0,
+    }
     for s in statuses:
         counts[s.decision] = counts.get(s.decision, 0) + 1
         branch_part = f"branch={s.branch}" if s.branch else "no_branch"
@@ -3776,6 +3799,18 @@ def render_text(
                         f"REMOVED     {s.path}  {branch_part}  {pr_part}"
                         f"{arch_part}{ignored_part}{lock_part}".rstrip()
                     )
+                elif (result.get("stderr") or "").startswith(
+                        "max-removals-reached:"):
+                    # #DISK 28/11 : `--max-removals N` a borne la passe a N
+                    # retraits ; ce verdict REMOVE est au-dela de la borne.
+                    # Ni retire ni un echec : il reste en place pour la passe
+                    # suivante. DEFERRED est une etiquette a part -- le compte
+                    # FAILED (echec d'application reel) reste propre.
+                    lines.append(
+                        f"DEFERRED    {s.path}  {branch_part}  {pr_part}"
+                        f"{ignored_part}  max-removals-reached"
+                    )
+                    counts["DEFERRED"] = counts.get("DEFERRED", 0) + 1
                 else:
                     # `git worktree remove` a echoue : on dit FAILED + cause.
                     # Counts['FAILED'] n'est pas une decision de WorktreeStatus,
@@ -3797,13 +3832,18 @@ def render_text(
         elif s.decision == "SKIP_CURRENT":
             lines.append(f"SKIP        {s.path}  reason=current_worktree")
     lines.append("---")
-    lines.append(
+    summary = (
         f"total={len(statuses)}  "
         f"removable={counts.get('REMOVE', 0)}  "
         f"refused={counts.get('REFUSE', 0)}  "
         f"failed={counts.get('FAILED', 0)}  "
         f"skipped={counts.get('SKIP_CURRENT', 0)}"
     )
+    # Le terme deferred n'apparait que quand la borne a deferre un verdict :
+    # sans `--max-removals`, la ligne de resume est byte-identique a l'avant.
+    if counts.get("DEFERRED"):
+        summary += f"  deferred={counts['DEFERRED']}"
+    lines.append(summary)
     # Decompte par classe de refus (#3895) : la donnee qui rend un taux de
     # refus actionnable (quelle classe domine, par lane attribuee).
     refused_classes = refusal_reason_breakdown(statuses)
@@ -3993,6 +4033,19 @@ def main() -> int:
              "inchange. Ne force JAMAIS le retrait et ne supprime JAMAIS la "
              "branche.",
     )
+    p.add_argument(
+        "--max-removals",
+        type=int,
+        default=None,
+        metavar="N",
+        help="Borne la passe --apply a N retraits (#DISK Maintenance 28/11) : "
+             "les N premiers verdicts REMOVE (dans l'ordre du rapport) sont "
+             "retires, les suivants restent en place, signales "
+             "max-removals-reached:N (DEFERRED). Rend la campagne de purge "
+             "bornable en CLI (protocole 'lot <= 20') sans manipulation "
+             "interne. Defaut None = retrait de tous les REMOVE, comportement "
+             "inchange.",
+    )
     args = p.parse_args()
 
     # #21743 : la decontamination par quarantaine est OPT-IN (un drapeau
@@ -4144,12 +4197,36 @@ def main() -> int:
     quarantine_refused_count = 0
     archive_refused_count = 0
     error_count = 0
+    max_removals_deferred = 0
+    removals_scheduled = 0
     if args.apply:
         for s in statuses:
             if s.decision != "REMOVE":
                 if s.decision == "REFUSE":
                     refused_count += 1
                 continue
+            # #DISK 28/11 : `--max-removals N` borne la passe a N retraits.
+            # Les N premiers verdicts REMOVE (dans l'ordre du rapport) sont
+            # retires, les suivants restent en place, signales
+            # max-removals-reached:N (DEFERRED) -- ni nettoies ni retires.
+            # Sans le drapeau (None), le comportement est inchange.
+            if (
+                args.max_removals is not None
+                and removals_scheduled >= args.max_removals
+            ):
+                apply_results.append({
+                    "path": s.path,
+                    "branch": s.branch,
+                    "pr_number": s.pr_number,
+                    "applied": False,
+                    "stderr": f"max-removals-reached:{args.max_removals}",
+                    "cleaned_artifacts": [],
+                    "quarantine": None,
+                    "pr_open_archive": None,
+                })
+                max_removals_deferred += 1
+                continue
+            removals_scheduled += 1
             # #14619 : nettoyer exactement les artefacts tolérés AVANT le
             # retrait sans force, sinon git refuse sur tout untracked.
             cleaned = clean_tolerated_artifacts(s)
@@ -4266,6 +4343,10 @@ def main() -> int:
                 1 for s in statuses if s.decision == "SKIP_CURRENT"
             ),
             "dry_run": not args.apply,
+            # #DISK 28/11 : la borne de la passe --apply (None = pas de
+            # borne, comportement inchange). Toujours present : un champ
+            # absent se lirait "non mesure".
+            "max_removals": args.max_removals,
             "degraded": gh_unavailable_reason is not None,
             "gh_unavailable_reason": gh_unavailable_reason,
             "api_stats": get_pr_resolution().stats,
@@ -4295,6 +4376,9 @@ def main() -> int:
             out["apply_errors"] = error_count
             out["apply_quarantine_refusals"] = quarantine_refused_count
             out["apply_archive_refusals"] = archive_refused_count
+            # #DISK 28/11 : nombre de verdicts REMOVE au-dela de la borne
+            # --max-removals (deferres, non retires, non des echecs).
+            out["max_removals_deferred"] = max_removals_deferred
         print(json.dumps(out, indent=2, ensure_ascii=False))
     else:
         # Texte
@@ -4310,6 +4394,12 @@ def main() -> int:
             # `--max-pr-open-days`, la sortie texte est inchangee.
             if archive_refused_count:
                 print(f"  archive_refusals={archive_refused_count}", end="")
+            # #DISK 28/11 : la borne a deferre des retraits -- ne s'affiche
+            # que quand `--max-removals` est en jeu, sinon la ligne est
+            # inchangee.
+            if max_removals_deferred:
+                print(f"  max_removals_deferred={max_removals_deferred}",
+                      end="")
             print()
         else:
             print(render_text(statuses, dry_run=True,
