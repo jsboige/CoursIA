@@ -4,7 +4,7 @@
 
 La **Journée 2** opère le basculement central du workshop : de l'écriture du code data science à l'**orchestration d'un LLM**. On y traite deux tâches documentaires — l'analyse d'un appel d'offres et le pré-screening de CVs fictifs — où le modèle extrait une information structurée à partir d'un texte libre, tout en gardant l'humain dans la boucle pour la validation.
 
-Le mot « agent » du titre est à prendre au sens large. Les deux labs construisent des **chaînes LCEL** (`prompt | llm`) : le chemin est écrit d'avance, le modèle remplit chaque étape mais ne choisit pas ses actions. Ce choix appartient à l'agent au sens strict, que le [Lab 6](../Day3-Data-Agents/Labs/Lab6-First-Agent/README.md) construit à la Journée 3.
+Le mot « agent » du titre est à prendre au sens large. Les Labs 2 et 3 construisent des **chaînes LCEL** (`prompt | llm`) : le chemin est écrit d'avance, le modèle remplit chaque étape mais ne choisit pas ses actions. Ce choix appartient à l'agent au sens strict, que le [Lab 6](../Day3-Data-Agents/Labs/Lab6-First-Agent/README.md) construit à la Journée 3.
 
 ## Labs
 

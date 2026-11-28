@@ -15,7 +15,7 @@ La **Journée 3** clôt le track LangChain en deux temps. D'abord les données, 
 
 ## Enchaînement
 
-Les quatre labs de la journée se suivent, et chacun part de ce que le précédent a construit :
+Les labs de la journée se suivent, et chacun part de ce que le précédent a construit :
 
 | Depuis | Vers | Ce qui est repris |
 |---|---|---|
