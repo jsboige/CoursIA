@@ -361,7 +361,7 @@ L'intuition de départ : cette course ressemble à l'époque où de petits incr�
 grignotaient les limites de la logique dans le Jeu de la Vie, jusqu'à culminer avec le programme
 **Gemini** (Wade, 2010). Le dépôt a ce récit, et le cite plutôt que de le paraphraser.
 
-`GOL-04-Canons` ouvre sur une échelle de quatre barreaux — `| Barreau | Demande | État |`, où le
+`GOL-04-Canons-Python` ouvre sur une échelle de quatre barreaux — `| Barreau | Demande | État |`, où le
 barreau 2 est « **ce notebook** » et les barreaux 3 et 4 « hors d'atteinte, nommé tel quel » — et
 la referme sur un tableau de bilan, reproduit ici verbatim (un seul `[…]` : il retire la taille
 de départ que le carnet donne en chiffre, laissée à sa source) :
@@ -390,7 +390,7 @@ Et la phrase que `GOL-04` formule pour lui-même, et qui vaut mot pour mot des d
 building block of Spartan logic gates. », puis, en tête d'une liste : « In Spartan logic
 (Rendell 2000, Goucher 2014), eaters serve as: » — suivie de « Signal sinks at gate outputs »,
 « Boundary stabilisers in metapixel construction », « Absorbers at wire terminations ». Il l'est
-aussi dans `GOL-01-Regles-Vie-Lean`, dont une annexe s'intitule « ### Annexe B — Spartan logic +
+aussi dans `GOL-01-Regles-Vie-Lean-Python`, dont une annexe s'intitule « ### Annexe B — Spartan logic +
 flux de gliders = logique constructive », et dans `scripts/hashlife/k_trajectory.py`, qui nomme
 un « Spartan computronium » comme corpus d'une tranche suivante. En revanche, **`GOL-04` ne
 prononce pas le mot** : le vocabulaire de l'échelle des témoins y est « quasi-particule »,
@@ -453,8 +453,8 @@ Independent of Set Theory*, arXiv:1605.04343v1 (13 mai 2016), lu dans la copie a
 (SHA-256 `84f4075a00b838205e145c43d0ff12a811059530bc8be4020822a6af03b963b7`).
 
 **Jeu de la Vie** — lus sur `origin/main` au commit de rédaction :
-`MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-04-Canons.ipynb`,
-`…/GOL-01-Regles-Vie-Lean.ipynb`, `…/conway_lean/Conway/Life/Computation_en.lean`,
+`MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-04-Canons-Python.ipynb`,
+`…/GOL-01-Regles-Vie-Lean-Python.ipynb`, `…/conway_lean/Conway/Life/Computation_en.lean`,
 `scripts/hashlife/k_trajectory.py`.
 
 **Autre programme** — pièces du programme NF citées au §5 : voir

@@ -128,18 +128,18 @@ Preuves formelles en Lean 4, logique probabiliste avec Tweety, web sémantique, 
 | 37 | [GROTH-03 : Grothendieck en Lean -- Atelier pratique](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/GROTH-03-Atelier-Python.ipynb) | BETA | Non |
 | 38 | [GROTH-05 : séries formelles multivariées en Mathlib —…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/GROTH-05-MvPowerSeries-Lean.ipynb) | BETA | Non |
 | 39 | [GROTH-06 : groupes formels multivariés — compagnon…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/GROTH-06-FormalGroups-Lean.ipynb) | BETA | Non |
-| 40 | [GOL-01 : Hommage a John Conway — Game of Life as…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean.ipynb) | BETA | Non |
-| 41 | [GOL-02 - Conway Game of Life : les 3 piliers, en images…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-02-Golly.ipynb) | BETA | Non |
-| 42 | [GOL-03 : Game of Life sur kernel Lean natif](../../MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-03-Vie-Native.ipynb) | BETA | Non |
-| 43 | [GOL-04 — Canons : le barreau 2 de l'échelle des témoins…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-04-Canons.ipynb) | BETA | Non |
-| 44 | [GOL-05 : la tournée des motifs du Jeu de la Vie —…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-05-Pattern-Tour.ipynb) | BETA | Non |
-| 45 | [GOL-06 — Synthèse d'un translateur sur grille bornée](../../MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-06-Translateur-Life.ipynb) | BETA | Non |
-| 46 | [GOL-07 : la preuve de correction Hashlife — compagnon…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-07-Hashlife-Correctness.ipynb) | BETA | Non |
-| 47 | [GOL-08 — Loi II, seconde jambe : synthétiser un…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-08-Loi-II-Translateur-Life.ipynb) | BETA | Non |
+| 40 | [GOL-01 : Hommage a John Conway — Game of Life as…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb) | BETA | Non |
+| 41 | [GOL-02 - Conway Game of Life : les 3 piliers, en images…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-02-Golly-Python.ipynb) | BETA | Non |
+| 42 | [GOL-03 : Game of Life sur kernel Lean natif](../../MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-03-Vie-Lean.ipynb) | BETA | Non |
+| 43 | [GOL-04 — Canons : le barreau 2 de l'échelle des témoins…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-04-Canons-Python.ipynb) | BETA | Non |
+| 44 | [GOL-05 : la tournée des motifs du Jeu de la Vie —…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-05-Pattern-Tour-Lean.ipynb) | BETA | Non |
+| 45 | [GOL-06 — Synthèse d'un translateur sur grille bornée](../../MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-06-Translateur-Life-Python.ipynb) | BETA | Non |
+| 46 | [GOL-07 : la preuve de correction Hashlife — compagnon…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-07-Hashlife-Correctness-Lean.ipynb) | BETA | Non |
+| 47 | [GOL-08 — Loi II, seconde jambe : synthétiser un…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-08-Loi-II-Translateur-Life-Python.ipynb) | BETA | Non |
 | 48 | [GOL-08b : le certificat d'impossibilite du translateur,…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-08b-Certificat-Translateur-Lean.ipynb) | BETA | Non |
-| 49 | [GOL-09 — Perplexité structurelle Hashlife : instrument,…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-09-Perplexite-Structurelle-Hashlife.ipynb) | BETA | Non |
-| 50 | [GOL-10 — FRACTRAN : calculer avec des fractions](../../MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-10-Fractran.ipynb) | BETA | Non |
-| 51 | [GOL-11 : Vie dans la vie — l'émergence mesurée du Jeu…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-11-Vie-dans-la-vie.ipynb) | BETA | Non |
+| 49 | [GOL-09 — Perplexité structurelle Hashlife : instrument,…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-09-Perplexite-Structurelle-Hashlife-Python.ipynb) | BETA | Non |
+| 50 | [GOL-10 — FRACTRAN : calculer avec des fractions](../../MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-10-Fractran-Python.ipynb) | BETA | Non |
+| 51 | [GOL-11 : Vie dans la vie — l'émergence mesurée du Jeu…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-11-Vie-dans-la-vie-Python.ipynb) | BETA | Non |
 | 52 | [Langlands 01 : formes modulaires — de SL₂(ℤ) aux…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Langlands/01-formes-modulaires-sl2z-hecke.ipynb) | BETA | Non |
 | 53 | [Monstrous Moonshine : l'invariant $j$ et le monstre](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Langlands/02-monstrous-moonshine-invariant-j.ipynb) | BETA | Non |
 | 54 | [Langlands 03 : la chaîne de modularité — de l'équation…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Langlands/03-chaine-de-modularite-vers-fermat.ipynb) | BETA | Non |
@@ -256,13 +256,13 @@ Preuves formelles en Lean 4, logique probabiliste avec Tweety, web sémantique, 
 | 165 | [29 - Réciprocité quadratique et symbole de Legendre](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/29-reciprocite-quadratique-legendre.ipynb) | BETA | Non |
 | 166 | [Serre 100 — Carnet 30 : la fonction de partition p(n)…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/30-fonction-partition-nombres-pentagonaux.ipynb) | BETA | Non |
 | 167 | [31 — Le squelette de Soulé : de l'arbre de Farey à…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/31-squelette-soule-sl3.ipynb) | BETA | Non |
-| 168 | [Lean-24b : Confiance et preuves — quand un certificat…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/VERIF/VERIF-01-Confiance-Preuves-Native.ipynb) | BETA | Non |
-| 169 | [Lean-23 : ERC-20 sous Lean 4 — l'invariant de…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/VERIF/VERIF-02-ERC20-Invariant-Companion.ipynb) | BETA | Non |
+| 168 | [Lean-24b : Confiance et preuves — quand un certificat…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/VERIF/VERIF-01-Confiance-Preuves-Lean.ipynb) | BETA | Non |
+| 169 | [Lean-23 : ERC-20 sous Lean 4 — l'invariant de…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/VERIF/VERIF-02-ERC20-Invariant-Lean-Python.ipynb) | BETA | Non |
 | 170 | [Lean-23b — ERC-20 natif : l'invariant de conservation…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/VERIF/VERIF-03-Lean-ERC20-Native-Companion.ipynb) | BETA | Non |
-| 171 | [Lean-24 : le lake calibration_lean par ses énoncés —…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/VERIF/VERIF-04-Calibration-Native-Companion.ipynb) | BETA | Non |
-| 172 | [Lean-25 — Cohérence et témoin : de Finetti construit le…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/VERIF/VERIF-05-Coherence-et-Temoin.ipynb) | BETA | Non |
-| 173 | [Lean-34 — Calculabilité et limites : de l'arrêt aux…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/VERIF/VERIF-06-Calculabilite-et-Limites.ipynb) | BETA | Non |
-| 174 | [Lean-34b — FairBot par le théorème de Löb : coopérer…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/VERIF/VERIF-07-FairBot-Loeb.ipynb) | BETA | Non |
+| 171 | [Lean-24 : le lake calibration_lean par ses énoncés —…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/VERIF/VERIF-04-Calibration-Lean.ipynb) | BETA | Non |
+| 172 | [Lean-25 — Cohérence et témoin : de Finetti construit le…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/VERIF/VERIF-05-Coherence-et-Temoin-Python.ipynb) | BETA | Non |
+| 173 | [Lean-34 — Calculabilité et limites : de l'arrêt aux…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/VERIF/VERIF-06-Calculabilite-et-Limites-Lean-Python.ipynb) | BETA | Non |
+| 174 | [Lean-34b — FairBot par le théorème de Löb : coopérer…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/VERIF/VERIF-07-FairBot-Loeb-Lean-Python.ipynb) | BETA | Non |
 
 ## SymbolicAI/Planners (26 notebooks)
 

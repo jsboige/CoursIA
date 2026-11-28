@@ -42,14 +42,14 @@
     "class": "KEEP"
   },
   {
-    "path": "MyIA.AI.Notebooks\\SymbolicAI\\Lean\\JeuDeLaVie\\GOL-02-Golly.ipynb",
+    "path": "MyIA.AI.Notebooks\\SymbolicAI\\Lean\\JeuDeLaVie\\GOL-02-Golly-Python.ipynb",
     "cell_index": 25,
     "line_no": 37,
     "text": "# Temps par generation ~ O(W x H) : pour le gun (50x120=6000 cells), 1000 gens a pris gun_time",
     "class": "KEEP"
   },
   {
-    "path": "MyIA.AI.Notebooks\\SymbolicAI\\Lean\\VERIF-02-ERC20-Invariant-Companion.ipynb",
+    "path": "MyIA.AI.Notebooks\\SymbolicAI\\Lean\\VERIF-02-ERC20-Invariant-Lean-Python.ipynb",
     "cell_index": 14,
     "line_no": 9,
     "text": "# Etape 3 : collecter l'invariant Σ=totalSupply a chaque etape (200 lignes).",
