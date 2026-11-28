@@ -1073,6 +1073,18 @@ def test_qc_freeze_control_admits_the_same_gap_as_ingest_qc():
         qc_freeze_control("qc-demo", str(day), _control(str(day)), _published_until(late))
 
 
+def test_qc_freeze_control_refuses_a_chart_past_the_freeze_date():
+    # Un controle lance avec `end` apres D, contre son nom : la borne est bilaterale. Un
+    # graphique qui finit a D meme est accepte.
+    assert qc_freeze_control("qc-demo", "2026-11-28", _control("2026-11-28"),
+                             _published_until("2026-11-28")) == "2026-11-28"
+    with pytest.raises(ValueError, match=r"^qc-demo: chart 'Benchmark' of the control ends on "
+                                         r"2026-11-29, after the freeze date 2026-11-28 -- "
+                                         r"the control must be run with `end` = 2026-11-28"):
+        qc_freeze_control("qc-demo", "2026-11-28", _control("2026-11-28"),
+                          _published_until("2026-11-29"))
+
+
 def test_qc_freeze_control_refuses_a_project_without_benchmark():
     # fs774, splits-lo, levetf-base, levetf-postfix : IB sans `set_benchmark`, graphique a 0.0.
     with pytest.raises(ValueError, match=r"^qc-demo: chart 'Benchmark' of the control is 0\.0 "

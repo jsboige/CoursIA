@@ -564,8 +564,10 @@ def qc_benchmark_absent(benchmark: dict) -> bool:
 # refuse alors la fin tronquee (`QC_MAX_END_GAP_DAYS`). Un projet sans `set_benchmark` cote
 # un graphique `Benchmark` a 0.0 partout, et chaque passage demande un temoin. Le controle
 # lit un backtest du projet lance avec `end` = D et nomme `control-<id>-<D>` : son graphique
-# `Benchmark` doit coter un marche et finir a moins de `QC_MAX_END_GAP_DAYS` de D. Il ne
-# demande pas de lire de quel espace depend le projet, et attrape toute autre troncature.
+# `Benchmark` doit coter un marche et finir au plus tard a D, a moins de
+# `QC_MAX_END_GAP_DAYS` de D. Il ne demande pas de lire de quel espace depend le projet, et
+# attrape toute autre troncature. Un graphique qui finit apres D vient d'un controle lance
+# avec `end` apres D, contre le nom qu'il porte : il est refuse aussi.
 QC_CONTROL_PREFIX = "control"
 
 
@@ -597,6 +599,10 @@ def qc_freeze_control(candidate_id: str, frozen_on: str, backtest: dict,
                          f"pass would need a witness; call `set_benchmark` before freezing")
     last = _session(points[-1][0])
     gap = day - dt.date.fromisoformat(last)
+    if gap < dt.timedelta(0):
+        raise ValueError(f"{candidate_id}: chart {QC_BENCHMARK_CHART!r} of the control ends on "
+                         f"{last}, after the freeze date {frozen_on} -- the control must be "
+                         f"run with `end` = {frozen_on}")
     if gap > dt.timedelta(days=QC_MAX_END_GAP_DAYS):
         raise ValueError(f"{candidate_id}: chart {QC_BENCHMARK_CHART!r} of the control ends on "
                          f"{last}, {gap.days} days before the freeze date {frozen_on} -- the "
