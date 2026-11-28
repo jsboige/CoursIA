@@ -1,476 +1,240 @@
-# DataScienceWithAgents - Data Science Python avec Agents IA
+# DataScienceWithAgents — de la data science en Python aux agents qui la font
 
-[← ML (série parente)](../README.md) | [ML.NET (C#) →](../ML.Net/README.md) | [07-Orchestration-d-Agents (Google ADK) →](07-Orchestration-d-Agents/README.md)
+[← ML (série parente)](../README.md) | [ML.NET (C#) →](../ML.Net/README.md) | [Entrée : 01-Python-For-Data-Science →](01-Python-For-Data-Science/README.md)
 
-Formation complète en Data Science Python avec intégration d'agents IA. Combine les fondamentaux NumPy/Pandas avec deux tracks complémentaires : LangChain (3 jours) et Google ADK (4 jours).
+Cette série mène de la manipulation de données en Python à l'orchestration d'**agents LLM** qui écrivent et exécutent eux-mêmes le code d'analyse. Elle tient en une thèse : on ne juge ce qu'un agent produit que si l'on sait faire soi-même ce qu'on lui délègue. Les sous-séries 01 à 05 construisent ce référent à la main — les données, l'apprentissage automatique, les réseaux de neurones, la vision, le signal. Les sous-séries 06 et 07 s'en servent pour encadrer des agents, d'un agent outillé avec LangChain jusqu'aux systèmes multi-agents de Google ADK.
 
-Au-delà des bibliothèques classiques, cette formation explore un changement de paradigme : passer de *l'écriture* de code data science à *l'orchestration* d'**agents LLM** qui le produisent et l'exécutent. Après les fondations NumPy/Pandas, le track **LangChain** apprend à construire des agents capables d'interroger un DataFrame, de nettoyer un jeu de données ou de scorer des candidatures ; le track **Google ADK** monte en puissance avec des systèmes multi-agents (boucles planner-coder, frameworks DS-STAR / MLE-STAR) jusqu'à concourir sur des compétitions Kaggle. L'enjeu pédagogique n'est pas seulement technique : il s'agit de comprendre *quand* un agent autonome accélère réellement le travail d'analyse, et *comment* l'encadrer (outils, validation, garde-fous).
+## Pourquoi cette série — découverte
 
-## Pourquoi cette série
+La data science traditionnelle suit un workflow manuel : charger, nettoyer, transformer, modéliser, évaluer. Cette série introduit un **changement de paradigme** : orchestrer des agents LLM qui automatisent ce workflow. L'objectif n'est pas de remplacer le data scientist, mais de comprendre *quand* un agent accélère réellement le travail et *comment* l'encadrer.
 
-Le Data Science traditionnel suit un workflow manuel : charger, nettoyer, transformer, modéliser, évaluer. Cette série introduit un **changement de paradigme** : orchestrer des agents LLM qui automatisent ce workflow. L'objectif n'est pas de remplacer le data scientist, mais de comprendre *quand* un agent accélère réellement le travail et *comment* l'encadrer.
+Les fondations sont donc volontairement manuelles, et elles suivent toutes la même discipline : écrire le mécanisme, le vérifier contre une référence — une bibliothèque, un gradient numérique, une preuve Lean —, puis seulement l'utiliser comme une boîte. Le socle scikit-learn ouvre `fit()` avant de l'appeler ; le deep learning écrit la rétropropagation en NumPy avant PyTorch ; la vision écrit la convolution et la détection avant `torchvision` ; les ondelettes construisent la transformée avant PyWavelets et kymatio. C'est ce référent qui rend *jugeable* le travail d'un agent : la règle des 80/20 qui ouvre le Lab 4 le rappelle, la préparation des données reste le cœur du métier, l'agent l'accélère sans l'effacer.
 
-La formation couvre deux stacks complémentaires :
+Côté agents, chaque lab pose la question du cadre plutôt que de vendre l'autonomie. La trace d'un agent Pandas montre que sa réponse habille un calcul et non un chiffre deviné (Lab 7). La description qu'un modèle donne de son propre framework est générique : une réponse de modèle n'est pas une source (Lab 8). L'importance qu'un LLM attribue à un bloc de code est une estimation, pas une ablation mesurée (Lab 14). Sans identifiants cloud, l'agent BigQuery le dit au lieu de fabriquer des données (Lab 16). Et un rapport qui ne reçoit pas les résultats de l'exécution reste générique ou invente ses chiffres : le projet final le répare en exercice, en injectant ces résultats (Lab 17).
 
-| Aspect | Track LangChain (Days 1-3) | Track Google ADK (Days 4-7) |
-|--------|---------------------------|----------------------------|
-| **Approche** | Agent unique avec tools | Systèmes multi-agents |
-| **Framework** | LangChain + OpenAI | Google ADK + LiteLLM |
-| **Complexité** | Chains, outils simples | Boucles planner-coder, DS-STAR |
-| **Application** | RFP, CV screening, data wrangling | Kaggle, BigQuery, déploiement |
-| **Providers** | OpenAI uniquement | Multi-provider (Gemini, vLLM, OpenAI) |
+## Comment lire ce README — découverte
 
-## Vue d'ensemble
+Le principe [« Choisir sa vitesse de lecture »](../../../README.md#choisir-sa-vitesse-de-lecture) distingue trois vitesses, qui suivent le même fil : le parcours principal, les approfondissements et la recherche.
 
-| Statistique | Valeur |
-|-------------|--------|
-| Kernel | Python 3.11+ |
-| Durée totale | ~7 jours |
+- **Vous découvrez** : le parcours principal donne une ligne par sous-série, dans l'ordre. Chaque sous-série a son propre README, dont le parcours principal se lit par numéros nus, sans ouvrir une lettre.
+- **Vous creusez** : « Ce que chaque sous-série apporte » résume le fil de chacune et ce qu'il est devenu ; « Approfondissements » rassemble les carnets lettrés, les jumeaux de langage, les compagnons formels et l'auto-évaluation.
+- **Vous enseignez ou cherchez un itinéraire** : « Parcours de lecture » propose des itinéraires par objectif, à travers les sous-séries ; « Prérequis » et « Installation » disent ce qu'il faut avant d'ouvrir un carnet.
 
-## Public cible
+Chaque section annonce son public dans son titre. Les décomptes (carnets, cellules, maturité) vivent dans le [catalogue généré du dépôt](../../../COURSE_CATALOG.generated.md), pas dans ce README.
 
-- Analystes de données souhaitant intégrer l'IA
-- Data scientists intéressés par les agents
-- Développeurs Python intermédiaires
+## Parcours principal — découverte et Licence
 
-## Objectifs d'apprentissage
+Le fil va des données aux agents. Une seule bifurcation : après le socle 02, la branche 03 → 04 → 05 (réseaux, vision, signal) est un approfondissement, pas un passage obligé avant les agents. La sous-série 06 suppose 01 et gagne à suivre 02, dont elle réutilise les gestes d'évaluation.
 
-À l'issue de cette série, vous serez capable de :
+| # | Sous-série | Ce qu'on y apprend | Public et prérequis | Suite naturelle |
+|---|---|---|---|---|
+| 01 | [Python pour la data science](01-Python-For-Data-Science/README.md) | Le strict nécessaire de Python, puis NumPy et Pandas, une visualisation qui répond à une question, l'audit et le nettoyage d'un jeu réel (manchots de Palmer) tenu dans un journal de décisions, les statistiques descriptives jusqu'au paradoxe de Simpson mesuré. Des tests unitaires accompagnent NumPy, Pandas et le nettoyage. | Découverte. Bases de programmation ; aucune connaissance préalable de NumPy ou Pandas. | 02, ou directement 06 |
+| 02 | [Socle de machine learning](02-ML-Cours/README.md) | Le machine learning avec scikit-learn, posé à la main : workflow et surapprentissage, descente de gradient, régressions, arbres et ensembles, biais-variance et ROC, non supervisé, SVM et k plus proches voisins, théorie PAC, grokking ; puis les gestes du praticien — réglage d'hyperparamètres, régularisation sparse, classes déséquilibrées, analyse d'erreurs, explicabilité, et la donnée comme responsabilité. | Licence. Après 01 ; dérivées et probabilités introduites au fil des paliers. | 03, ou 06 et 07 pour juger ce que les agents produisent |
+| 03 | [Deep learning](03-Deep-Learning/README.md) | Le deep learning ouvert couche par couche : théorie de l'information, rétropropagation et optimiseurs écrits en NumPy puis vérifiés contre PyTorch, régularisation, attention jusqu'à un mini-GPT, grokking et double descente, modèles génératifs, distillation, apprentissage contrastif, quantification ; puis le passage à l'échelle — `diffusers`, budget mémoire d'un entraînement, collectives, découpage DDP / ZeRO / FSDP — et le diagnostic d'un entraînement qui n'apprend pas. | Licence. Après 02 (descente de gradient, grokking). | 04 |
+| 04 | [Vision](04-Vision/README.md) | Le neurone convolutif écrit à la main, la ConvNet profonde et ce que la connexion résiduelle répare, le transfer learning sur un ResNet18 pré-entraîné ; puis la détection d'objets, d'une grille d'anchors écrite à la main aux détecteurs de `torchvision` et d'`ultralytics`, jusqu'aux scènes difficiles. | Licence. Après 03 ; entraînements de détection mesurés sur GPU. | 05, ou les agents |
+| 05 | [Ondelettes et scattering](05-Wavelet-Scattering/README.md) | Construire à la main la transformée en ondelettes (une puis deux dimensions) et la transformée de scattering, les confronter aux bibliothèques de référence sur les mêmes bancs, puis comparer cette représentation construite aux caractéristiques apprises d'un ResNet18. | Licence à recherche. Algèbre linéaire et transformée de Fourier discrète ; 04 éclaire l'étape de synthèse. | 06 |
+| 06 | [Agents de données — LangChain / LangGraph](06-Agents-de-Donnees/README.md) | Des chaînes LCEL sur des documents (appel d'offres, CVs fictifs), le nettoyage et la modélisation écrits à la main, puis un agent ReAct et un agent qui écrit et exécute son propre code Pandas, dont la trace se vérifie. | Découverte et Licence. Après 01 ; 02 conseillé pour juger les résultats ; clé API OpenAI. | 07 |
+| 07 | [Orchestration d'agents — Google ADK](07-Orchestration-d-Agents/README.md) | Des agents multi-fournisseurs à outils typés, la boucle planificateur-codeur-vérificateur et le pipeline DS-STAR, la recherche de solutions MLE-STAR (ablation, simulateur de compétition Kaggle), un agent BigQuery et un projet final ; des carnets d'approfondissement mesurent orchestration, transfert entre agents, persistance de session et consommation de jetons. | Licence. Après 06 et le socle 02 ; clé d'un fournisseur ou modèle local. | les autres séries du dépôt (voir la conclusion) |
 
-1. **Construire** un agent LLM avec LangChain (tools, chains, memory) et l'appliquer à des tâches data science concrètes
-2. **Évaluer** quand un agent autonome accélère le travail d'analyse vs une approche manuelle
-3. **Orchestrer** des systèmes multi-agents avec Google ADK (planner-coder, DS-STAR, MLE-STAR)
-4. **Configurer** un pipeline multi-provider (Gemini, OpenAI, vLLM local) via LiteLLM
-5. **Déployer** un agent data science en production (BigQuery, BQML, GCP)
-
-## Quel parcours choisir
-
-### Parcours analyste data science (~3 jours)
-
-Labs 1-7 en séquence. Acquérir les bases Pandas, puis construire des agents LangChain pour automatiser l'analyse de données.
-
-1. Lab 1 -> révision Pandas/Matplotlib/Scikit-Learn
-2. Labs 2-3 -> agents documentaires (RFP, CV)
-3. Labs 4-7 -> data wrangling + agents d'analyse
-
-### Parcours ingénieur ML agentique (~4 jours)
-
-Labs 8-17 en séquence. Monter en complexité avec les frameworks Google ADK et les systèmes multi-agents.
-
-1. Labs 8-9 -> architecture ADK, premier agent
-2. Labs 10-12 -> DS-STAR (data science autonome)
-3. Labs 13-15 -> MLE-STAR (Kaggle, optimisation)
-4. Labs 16-17 -> production (BigQuery, projet final)
-
-### Parcours complet (~7 jours)
-
-Tous les labs en séquence, des fondations NumPy/Pandas jusqu'au déploiement GCP.
-
-### Parcours rapide (~1 jour)
-
-Labs 1 + 6 + 8. Découvrir le pipeline data science, construire un premier agent LangChain, puis un premier agent ADK. Les trois labs les plus représentatifs pour une première prise en main.
-
-## Structure
-
-```
-DataScienceWithAgents/
-├── 01-Python-For-Data-Science/    # Fondations Python
-│   └── notebooks/
-│       ├── PyDS-01-Python_pour_la_Data_Science-Python.ipynb
-│       ├── PyDS-02-Manipulation_de_Donnees_avec_NumPy-Python.ipynb
-│       ├── PyDS-03-Analyse_de_Donnees_avec_Pandas-Python.ipynb
-│       ├── PyDS-04-Visualisation_Matplotlib_Seaborn-Python.ipynb
-│       ├── PyDS-05-Exploration_Nettoyage_Donnees_Reelles-Python.ipynb
-│       └── PyDS-06-Statistiques_Descriptives-Python.ipynb
-│
-├── 02-ML-Cours/                # Fondations ML canoniques
-│   ├── 2.1-Workflow-ML.ipynb
-│   ├── 2.2-Descente-de-gradient.ipynb
-│   ├── 2.3-Regression-lineaire-logistique.ipynb
-│   ├── 2.3b-Naive-Bayes-Generatif.ipynb
-│   ├── 2.3c-Regression-Grande-Dimension.ipynb
-│   ├── 2.3d-Modele-Gaussien-LDA-QDA.ipynb
-│   ├── 2.4-Arbres-Forets-Ensembles.ipynb
-│   ├── 2.5-Biais-Variance-CV-ROC.ipynb
-│   ├── 2.5b-Calibration-Probabilites.ipynb
-│   ├── 2.5c-Equite-Sous-Groupes.ipynb
-│   ├── 2.6-Clustering-KMeans-PCA.ipynb
-│   ├── 2.7-Modeles-Non-Parametriques.ipynb
-│   ├── 2.7b-SMO-From-Scratch.ipynb
-│   ├── 2.8-Theorie-PAC.ipynb
-│   ├── 2.8b-Theorie-PAC-Lean.ipynb
-│   ├── 2.8c-Borne-Temoin-Concentration.ipynb
-│   ├── 2.8d-Lean-Novikoff-Convergence.ipynb
-│   ├── 2.9-Grokking-Generalisation.ipynb
-│   ├── 2.10-Optimisation-Hyperparametres.ipynb
-│   ├── 2.11-Regularisation-Sparse-LASSO.ipynb
-│   ├── 2.12-Donnees-Desequilibrees.ipynb
-│   ├── 2.13-Analyse-Erreurs.ipynb
-│   └── 2.14-Explicabilite-SHAP-LIME-Contrefactuels.ipynb
-│
-├── 03-Deep-Learning/            # Deep learning from scratch
-│   ├── 3.0-Theorie-Information.ipynb
-│   ├── 3.0b-Tenseurs-Strides-Vues-Python.ipynb
-│   ├── 3.1-Retropropagation.ipynb
-│   ├── 3.2-Optimisateurs.ipynb
-│   ├── 3.3-Regularisation.ipynb
-│   ├── 3.4-Attention-Transformer-From-Scratch.ipynb
-│   ├── 3.5-Phenomenes-de-Generalisation.ipynb
-│   ├── 3.6-Modeles-Generatifs.ipynb
-│   ├── 3.6b-Modeles-Generatifs-PyTorch.ipynb
-│   ├── 3.7-Distillation-Maitre-Eleve.ipynb
-│   └── 3.8-Representations-Contrastives.ipynb
-│
-│
-├── 04-Vision/                # Vision par ordinateur : du neurone convolutif au transfer learning
-│   ├── 4.1-Conv-NumPy-Torch-Allclose.ipynb
-│   ├── 4.2-ConvNet-Profonde-Residuelles.ipynb
-│   ├── 4.2b-Lean-GradientFlow-Vanishing.ipynb
-│   └── 4.3-TransferLearning-ResNet.ipynb
-│
-├── 05-Wavelet-Scattering/   # Ondelettes et scattering : analyse multi-résolution
-│   ├── WS-00a-Ondelettes-1D-from-scratch.ipynb
-│   ├── WS-00b-Ondelettes-2D-from-scratch.ipynb
-│   └── WS-01-Denoising-SOTA.ipynb
-│
-├── 06-Agents-de-Donnees/ # Track LangChain
-│   ├── Day1-Foundations/Labs/              # Revision
-│   ├── Day2-Document-Agents/Labs/              # Agents RFP et CV
-│   └── Day3-Data-Agents/Labs/              # Data + Agents
-│
-└── 07-Orchestration-d-Agents/         # Track Google ADK
-    ├── Day4-Foundations/       # Introduction ADK
-    ├── Day5-DS-Star/           # Data Science autonome
-    ├── Day6-MLE-Star/          # ML Engineering
-    └── Day7-Production/        # Integration GCP
+```mermaid
+flowchart LR
+    P01["01 Python pour la data science"] --> P02["02 Socle ML"]
+    P01 --> P06["06 Agents de données - LangChain"]
+    P02 --> P06
+    P06 --> P07["07 Orchestration - Google ADK"]
+    P02 --> P03["03 Deep learning"]
+    P03 --> P04["04 Vision"]
+    P02 --> P05["05 Ondelettes et scattering"]
+    P04 -.-> P05
 ```
 
-## Fondations (01-Python-For-Data-Science)
-
-La porte d'entrée de la série, en amont de NumPy et Pandas : le strict minimum de Python pour lire la suite, puis les gestes que la data science suppose acquis — visualiser une question, nettoyer un jeu sale, décrire une distribution.
-
-| Notebook | Contenu | Durée |
-|----------|---------|-------|
-| [1.1-Python](01-Python-For-Data-Science/notebooks/PyDS-01-Python_pour_la_Data_Science-Python.ipynb) | types et conversions (`float()` d'import), structures (`list`/`dict`/`tuple`/`set`), fonctions et docstring, compréhensions, fichiers en `with` + encodage explicite, traceback lu de bas en haut | 60-75 min |
-| [1.2-NumPy](01-Python-For-Data-Science/notebooks/PyDS-02-Manipulation_de_Donnees_avec_NumPy-Python.ipynb) | Arrays, opérations, vectorisation | 45 min |
-| [1.3-Pandas](01-Python-For-Data-Science/notebooks/PyDS-03-Analyse_de_Donnees_avec_Pandas-Python.ipynb) | DataFrames, filtrage, groupby | 60 min |
-| [1.4-Visualisation](01-Python-For-Data-Science/notebooks/PyDS-04-Visualisation_Matplotlib_Seaborn-Python.ipynb) | matplotlib d'abord (figure/axes, une question → un graphique), erreurs classiques (axe tronqué, surcharge), puis seaborn (`hue`, `pairplot`, heatmap de corrélation) — manchots de Palmer | 60 min |
-| [1.5-Exploration](01-Python-For-Data-Science/notebooks/PyDS-05-Exploration_Nettoyage_Donnees_Reelles-Python.ipynb) | audit (dimensions/types/manquants/doublons), journal des décisions de nettoyage, quasi-doublon instruit, référence auteur reproduite à zéro divergence — sur `penguins_raw.csv` | 75 min |
-| [1.6-Statistiques](01-Python-For-Data-Science/notebooks/PyDS-06-Statistiques_Descriptives-Python.ipynb) | tendance centrale, dispersion et coefficient de variation, asymétrie par sous-groupe, corrélation de Pearson et paradoxe de Simpson mesuré — renvoi vers [`Probas/`](../../Probas/README.md) | 60 min |
-
-> **Numérotation (règle d'accrétion).** La série commence à `1.1` — les notebooks `1.2` et `1.3` d'origine sont inchangés, et les prérequis s'insèrent autour d'eux. Continuité : `1.1` (Python) → `1.2` (NumPy) → `1.3` (Pandas) → `1.4` (Visualisation) → `1.5` (Exploration) → `1.6` (Statistiques) → [02-ML-Cours](02-ML-Cours/README.md).
-
-Documentation complète : [01-Python-For-Data-Science/README.md](01-Python-For-Data-Science/README.md)
-
-## Fondations ML (02-ML-Cours)
-
-Le socle machine learning canonique avec scikit-learn, posé à la main entre les fondations NumPy/Pandas et les labs agentic — là où scikit-learn n'apparaissait jusqu'ici que comme une séquence magique non expliquée. Vingt-deux notebooks (workflow, descente de gradient, régression linéaire/logistique complétée par le pont génératif Naive Bayes et la régression en grande dimension PCR/PLS/Ridge, arbres et ensembles, biais-variance/CV/ROC, calibration des probabilités, équité par sous-groupes, clustering/ACP, SVM à noyau/k-NN puis l'accrétion 2.7b qui ouvre le solveur (SMO de Platt) et chiffre son écart à l'optimum par le gap de dualité, théorie PAC/dimension VC et ses trois compagnons formel/concentration/Perceptron, un épilogue 2.9 grokking, puis trois chapitres de praticien — optimisation d'hyperparamètres, régularisation sparse LASSO/ElasticNet, classes déséquilibrées, et analyse d'erreurs), chacun rendant visible un concept-phare et ancrant les articles fondateurs.
-
-| Notebook | Sujet | Concept-phare |
-|----------|-------|---------------|
-| [2.1-Workflow-ML](02-ML-Cours/2.1-Workflow-ML.ipynb) | split → fit → predict → évaluer | surapprentissage rendu visible |
-| [2.2-Descente-de-gradient](02-ML-Cours/2.2-Descente-de-gradient.ipynb) | ouvrir la boîte noire de `fit()` | 3 learning rates (lent / bon / divergeant) |
-| [2.3-Regression-lineaire-logistique](02-ML-Cours/2.3-Regression-lineaire-logistique.ipynb) | OLS vs MLE | droite vs sigmoïde |
-| [2.3b-Naive-Bayes-Generatif](02-ML-Cours/2.3b-Naive-Bayes-Generatif.ipynb) | *Pont génératif* — classifieur naïf de Bayes (Bernoulli, multinomial, Gaussien), hypothèse d'indépendance conditionnelle | **L'indépendance qui décide** : la frontière est inherited du modèle conjoint, pas apprise |
-| [2.3c-Regression-Grande-Dimension](02-ML-Cours/2.3c-Regression-Grande-Dimension.ipynb) | p >> n : Ridge (L2), PCR (ACP) et PLS (supervisée) | **Var ≠ valeur prédictive** : la PLS trouve en 5 composantes ce que la PCR paie à 44 |
-| [2.3d-Modele-Gaussien-LDA-QDA](02-ML-Cours/2.3d-Modele-Gaussien-LDA-QDA.ipynb) | Analyse discriminante linéaire vs quadratique | **L'hypothèse de covariance décide la frontière** : partagée → droite (LDA), propre → conique (QDA) |
-| [2.4-Arbres-Forets-Ensembles](02-ML-Cours/2.4-Arbres-Forets-Ensembles.ipynb) | DecisionTree, RandomForest, GradientBoosting | réduction de variance |
-| [2.5-Biais-Variance-CV-ROC](02-ML-Cours/2.5-Biais-Variance-CV-ROC.ipynb) | biais-variance, validation croisée, ROC/AUC | coût du seuil de décision |
-| [2.5b-Calibration-Probabilites](02-ML-Cours/2.5b-Calibration-Probabilites.ipynb) | calibration des probabilités : reliability diagram, ECE | pourquoi 0.87 n'est pas 87 % de chances |
-| [2.5c-Equite-Sous-Groupes](02-ML-Cours/2.5c-Equite-Sous-Groupes.ipynb) | équité par sous-groupe : parité démographique, equalized odds, post-traitement par seuils (Hardt) | **L'accuracy globale ne suffit pas** : 96,4 % global coexiste avec des écarts de groupe [0,92–1,00] |
-| [2.6-Clustering-KMeans-PCA](02-ML-Cours/2.6-Clustering-KMeans-PCA.ipynb) | non supervisé : KMeans + ACP | structure retrouvée sans étiquettes |
-| [2.7-Modeles-Non-Parametriques](02-ML-Cours/2.7-Modeles-Non-Parametriques.ipynb) | SVM à noyau et k plus proches voisins | kernel trick (linéaire vs RBF) |
-| [2.7b-SMO-From-Scratch](02-ML-Cours/2.7b-SMO-From-Scratch.ipynb) | *Accrétion de 2.7* — SMO (Platt) écrit à la main : sous-problème 2D (dont la branche dégénérée `η ≤ 0`), cascade de working set, KKT et gap de dualité | **Le solveur écrit à la main retrouve sklearn** : même biais à 4·10⁻⁴ près, gap de dualité ≈ 3·10⁻³, pire violation KKT ponctuelle ≈ 10⁻³ |
-| [2.8-Theorie-PAC](02-ML-Cours/2.8-Theorie-PAC.ipynb) | théorie PAC : sample complexity, dimension VC | la borne PAC prédit l'empirique |
-| [2.8b-Theorie-PAC-Lean](02-ML-Cours/2.8b-Theorie-PAC-Lean.ipynb) | *Compagnon Lean* (kernel `lean4-wsl`) — la même borne PAC, démontrée | ce que 2.8 constate, le lake le prouve |
-| [2.8c-Borne-Temoin-Concentration](02-ML-Cours/2.8c-Borne-Temoin-Concentration.ipynb) | *Carte transversale + illustrations Python* — Sections 1--3 (reconstruction de la borne, témoin extrémal, Hoeffding bilatérale) sous kernel `coursia-ml-training` | qui porte quoi, et la mesure numérique Python exécutée |
-| [2.8d-Lean-Novikoff-Convergence](02-ML-Cours/2.8d-Lean-Novikoff-Convergence.ipynb) | *Compagnon Lean* (kernel `lean4-wsl`) — la moitié Perceptron du lake : Novikoff `n·γ² ≤ R²`, ses deux lemmes, son témoin de saturation | **Le théorème interrogé en direct** : `#check` + `#print axioms` depuis le lake, dynamique rejouée sur entiers |
-| [2.9-Grokking-Generalisation](02-ML-Cours/2.9-Grokking-Generalisation.ipynb) | *Épilogue* — grokking : la généralisation qui arrive en retard (premier réseau de neurones) | **L'horloge cachée** : embeddings rangés en cercle après le grok (ACP + Fourier) |
-| [2.10-Optimisation-Hyperparametres](02-ML-Cours/2.10-Optimisation-Hyperparametres.ipynb) | méthodologie du réglage : grille, hasard, bayésien (TPE) — et quand s'arrêter | le critère d'arrêt économise la moitié des essais |
-| [2.11-Regularisation-Sparse-LASSO](02-ML-Cours/2.11-Regularisation-Sparse-LASSO.ipynb) | *Régularisation sparse* — LASSO (L1, polyèdre) vs Ridge (L2, boule), coord descent, sélection de λ, ElasticNet sur features corrélées | **la géométrie décide** : polyèdre L1 → sparsity, boule L2 → shrink ; sur ρ > 0.7, ElasticNet stabilise |
-| [2.12-Donnees-Desequilibrees](02-ML-Cours/2.12-Donnees-Desequilibrees.ipynb) | *Classes déséquilibrées* — la métrique qui ment (accuracy vs PR), rééchantillonnage, seuillage par coût | **La courbe PR dit la vérité** : sur ~3 % de positifs, la ROC flatte — seule l'average precision rend l'arbitrage visible |
-| [2.13-Analyse-Erreurs](02-ML-Cours/2.13-Analyse-Erreurs.ipynb) | le geste du praticien : diagnostiquer un modèle entraîné (tranches, worst-k) | la poche invisible : 67.6% d'erreur sous un score global correct |
-| [2.14-Explicabilite-SHAP-LIME-Contrefactuels](02-ML-Cours/2.14-Explicabilite-SHAP-LIME-Contrefactuels.ipynb) | *Explicabilité XAI* — expliquer une décision individuelle : SHAP (arbre exact + kernel), LIME, contrefactuels DiCE, et leurs limites communes | **additivité exacte vs récits instables** : Tree SHAP vérifié à 1e-16, LIME instable de seed en seed |
-
-Documentation complète : [02-ML-Cours/README.md](02-ML-Cours/README.md)
+## Ce que chaque sous-série apporte — Licence
 
-## Deep Learning (03-Deep-Learning)
+### 01 — Python pour la data science
 
-Le prolongement direct du socle : là où [2.2](02-ML-Cours/2.2-Descente-de-gradient.ipynb) ouvre `fit()` sur une droite et [2.9](02-ML-Cours/2.9-Grokking-Generalisation.ipynb) entraîne un réseau PyTorch en boîte noire, cette série écrit la mécanique intermédiaire **à la main** — chaque mécanisme implémenté en NumPy pur, vérifié (gradient numérique, parité pas-à-pas avec PyTorch), puis relié à l'API `torch` que consomment les séries RL/PostTraining.
+La porte d'entrée, en amont de NumPy et Pandas : le Python nécessaire pour lire la suite (types, structures, fonctions, fichiers, lecture d'une trace d'erreur), puis les gestes que la data science suppose acquis. NumPy y est abordé par la vectorisation et par les contrats de forme des tableaux, Pandas par les jointures et les valeurs manquantes. La visualisation part d'une question et choisit le graphique qui y répond, Matplotlib d'abord, Seaborn ensuite. Le nettoyage d'un jeu réel, les manchots de Palmer dans leur version brute, consigne chaque décision dans un journal et reproduit la référence publiée. Les statistiques descriptives vont jusqu'au paradoxe de Simpson, mesuré sur les données. La provenance des données est documentée dans `data/PROVENANCE.md`, et des tests unitaires (`tests/`) couvrent NumPy, Pandas et le nettoyage. Le [Lab 1](06-Agents-de-Donnees/Day1-Foundations/Labs/Lab1-PythonForDataScience.ipynb) de la sous-série 06 met ces gestes en pratique sur des ventes synthétiques.
 
-| Notebook | Sujet | Concept-phare |
-|----------|-------|---------------|
-| [3.0-Theorie-Information](03-Deep-Learning/3.0-Theorie-Information.ipynb) | Entropie, cross-entropy et KL from scratch sur texte français, MSE vs CE sur classifieur, température softmax, pont DPO/GRPO | **La loss qui fait apprendre** : pourquoi la CE et pas la MSE ; KL comme mesure de décalage entre distributions |
-| [3.0b-Tenseurs-Strides-Vues](03-Deep-Learning/3.0b-Tenseurs-Strides-Vues-Python.ipynb) | Le support mémoire du tenseur à la main : buffer, offset, forme et strides en NumPy pur, parité mesurée avec PyTorch (vues, `expand`, `view`, gradient), fenêtres glissantes et im2col | **L'adresse comme formule** : toute opération « sans copie » ne fait que réécrire les pas |
-| [3.1-Retropropagation](03-Deep-Learning/3.1-Retropropagation.ipynb) | Le MLP et la rétropropagation à la main (NumPy pur, sans autograd) | **Le gradient vérifié** (différence finie 1,3e-11 ; parité exacte avec PyTorch ; init nulle = gradient nul) |
-| [3.2-Optimisateurs](03-Deep-Learning/3.2-Optimisateurs.ipynb) | Momentum, Adagrad, RMSProp, Adam et schedules, écrits puis validés pas à pas contre `torch.optim` | **La parité exacte** (5 mises à jour identiques à ≤2,2e-16 ; Beale 5 trajectoires ; MLP 3 graines ; schedules : coût en déterministe, gain en bruité) |
-| [3.3-Regularisation](03-Deep-Learning/3.3-Regularisation.ipynb) | Dropout, weight decay et early stopping écrits à la main sur un MLP construit pour surapprendre (17 000 paramètres, 100 points, 12 étiquettes fausses) | **Corriger la variance sans changer le modèle** : trois remèdes appliqués au même surapprentissage fabriqué |
-| [3.4-Attention-Transformer-From-Scratch](03-Deep-Learning/3.4-Attention-Transformer-From-Scratch.ipynb) | De l'attention mono-tête lisible sur l'inversion de séquence au mini-GPT de 1,25 M entraîné dans le notebook | **L'attention jusqu'au bout, sur CPU** : attention + masque causal + multi-têtes + bloc pré-norme, mini-GPT char-level (117 s, *Le Horla*) |
-| [3.5-Phenomenes-de-Generalisation](03-Deep-Learning/3.5-Phenomenes-de-Generalisation.ipynb) | Grokking et double descente reproduits en NumPy pur (MLP à embeddings + Adam à la main), confrontés à la borne PAC du 2.8 | **Le phénomène sans la boîte noire** : mémorisation → transition abrupte, et le W de la double descente (pic au seuil M ≈ n, 20 graines) |
-| [3.6-Modeles-Generatifs](03-Deep-Learning/3.6-Modeles-Generatifs.ipynb) | VAE, GAN et diffusion (DDPM) écrits en NumPy pur, même cible (huit modes sur un cercle), même budget, face à une baseline GMM | **Trois objectifs, trois échecs** : VAE couvre mais moyenne, GAN s'effondre, diffusion raffine au prix de 100 passes |
-| [3.6b-Modeles-Generatifs-PyTorch](03-Deep-Learning/3.6b-Modeles-Generatifs-PyTorch.ipynb) | *Versant framework* du 3.6 : VAE, GAN et DDPM entraînés sur cible 2D à 4 modes (PyTorch CPU) | **Le compromis qualité/diversité** : 4 mécanismes sur mêmes métriques, verdict nuancé, pas de « gagnant » unique |
-| [3.7-Distillation-Maitre-Eleve](03-Deep-Learning/3.7-Distillation-Maitre-Eleve.ipynb) | Distillation teacher/student : maître entraîné distille son savoir vers un élève ~9× plus petit | **Le facteur T² vérifié** : la KL brute chute en ~1/T², la KL scalée reste constante ; verdict INCONCLUSIVE au seuil strict |
-| [3.8-Representations-Contrastives](03-Deep-Learning/3.8-Representations-Contrastives.ipynb) | Pré-entraînement contrastif moderne : vues continues, encodeur MLP et loss InfoNCE from scratch, pont vers skip-gram | **Apprendre des représentations sans étiquettes** : deux vues attirent leurs embeddings, les autres repoussent |
+### 02 — Socle de machine learning
 
-Documentation complète : [03-Deep-Learning/README.md](03-Deep-Learning/README.md)
+Le maillon qui manquait entre NumPy/Pandas et les labs agents : un socle qui pose le workflow, un modèle ou une métrique comme un sujet en soi, avec les vraies API scikit-learn exécutées. Les numéros nus suivent l'arc classique — workflow (2.1), optimisation (2.2), famille de modèles (2.3, 2.4, 2.7), évaluation (2.5), non supervisé (2.6), cadre théorique (2.8) et épilogue sur le grokking (2.9). Le parcours se prolonge par les gestes du praticien : réglage d'hyperparamètres par grille, hasard et TPE (2.10), régularisation sparse (2.11), classes déséquilibrées où la précision ment (2.12), diagnostic d'un modèle entraîné par tranches (2.13), explication d'une décision individuelle par SHAP, LIME et contrefactuels (2.14). Il se clôt sur la donnée comme responsabilité (2.15) : une inférence d'appartenance menée pour de vrai, la confidentialité différentielle écrite à la main puis confrontée à `diffprivlib`, une datasheet et une model card. Les premiers carnets intègrent des questions d'auto-évaluation (voir « Approfondissements »). Les jeux réels viennent de scikit-learn (`load_breast_cancer`, `load_digits`) ou sont fournis avec la série (German Credit pour 2.14).
 
-## Vision par ordinateur (04-Vision)
-
-[`03-Deep-Learning`](#deep-learning-03-deeplearning) a ouvert la rétropropagation sur des **vecteurs** tabulaires (MLP, gradient vérifié, parité NumPy ↔ torch). Le passage à l'image demande une primitive nouvelle : le neurone **convolutif**, qui partage ses poids spatialement. Cette série reprend la **même discipline** (from scratch PUIS framework, parité epsilon machine) et l'applique à la convolution, l'empilement profond, et au skip-connection qui rend les réseaux entraînables.
+### 03 — Deep learning
 
-| Notebook | Sujet | Concept-phare |
-|----------|-------|---------------|
-| [4.1-Conv-NumPy-Torch-Allclose](04-Vision/4.1-Conv-NumPy-Torch-Allclose.ipynb) | Conv2d NumPy pur (single + multi-canal), gradient vérifié par différence finie, parité epsilon machine avec `torch.nn.Conv2d`, pooling et invariance par translation | **La convolution n'est pas magique** : un produit scalaire local, partagé spatialement, parité NumPy/torch à epsilon machine |
-| [4.2-ConvNet-Profonde-Residuelles](04-Vision/4.2-ConvNet-Profonde-Residuelles.ipynb) | 20 conv2d empilées nues (effondrement du gradient), skip naïf (gradient réparé mais passe avant qui dérive), bloc pré-norme (les deux réparés), même protocole transposé à 20 blocs d'attention, puis accuracy CIFAR-10 sur 3 graines | **Le skip-connection n'est pas un détail architectural** : c'est le mécanisme qui rend les réseaux profonds entraînables |
-| [4.3-TransferLearning-ResNet](04-Vision/4.3-TransferLearning-ResNet.ipynb) | ResNet18 pré-entraîné ImageNet, tête greffée (5 130 params entraînables sur 11,18 M), gelé vs fine-tuné sur EuroSAT (Sentinel-2, 10 classes, 3 graines appariées + test de permutation des signes) | **Le feature extractor pré-entraîné est réutilisable — et le prix de ne pas l'adapter se mesure** : gelé ~89 % ; fine-tuné +6,2 pts appariés, mais seulement à taux différencié décroissant (à taux constants, l'optimiseur finit sous le gelé) |
+Le chaînon entre le gradient ouvert sur une droite (2.2) et le premier réseau entraîné en boîte noire (2.9) : la rétropropagation écrite à la main. Chaque mécanisme est implémenté en NumPy pur, vérifié par différence finie et par parité pas à pas avec PyTorch, puis relié à l'API que consomment les autres séries du dépôt. Le parcours va de la théorie de l'information (3.0) aux optimiseurs, à la régularisation et à l'attention jusqu'à un mini-GPT entraîné dans le carnet (3.1 à 3.4). Suivent les phénomènes de généralisation, les modèles génératifs (VAE, GAN, diffusion), la distillation, l'apprentissage contrastif et la quantification écrite bit à bit (3.5 à 3.9). Le fil s'étend ensuite au passage à l'échelle. La bibliothèque `diffusers` est confrontée aux implémentations maison (3.10). Le budget mémoire d'un entraînement est calculé à la main puis mesuré (3.11). L'anneau `all-reduce` est écrit contre l'appel natif (3.12). DDP, ZeRO et FSDP sont mesurés à plusieurs rangs, avec le parallélisme de pipeline (3.13). Le parcours se termine par une méthode pour diagnostiquer un entraînement qui n'apprend pas (3.14). Les carnets qui exigent un noyau dédié ou un matériel particulier, jusqu'aux deux cartes réelles de 3.13b, le disent dans le README de la sous-série.
 
-Documentation complète : [04-Vision/README.md](04-Vision/README.md)
+### 04 — Vision
 
-## Ondelettes et scattering (05-Wavelet-Scattering)
+La même discipline appliquée à l'image. Le neurone convolutif est écrit à la main, avec parité NumPy ↔ torch (4.1). La pile profonde montre pourquoi le gradient meurt sans connexion résiduelle (4.2). Le transfer learning greffe une tête sur un ResNet18 pré-entraîné et compare les régimes gelé et fine-tuné (4.3). La série s'est ensuite étendue à la détection d'objets. Une grille d'anchors, une loss, un décodage par NMS et un mAP sont d'abord calculés à la main (4.4). Les détecteurs pré-entraînés de `torchvision` sont ensuite fine-tunés sur le même terrain (4.5). YOLO sous `ultralytics` affronte enfin un générateur de scènes difficiles, et l'on y lit un protocole de mesure qui peut masquer la dégradation (4.6).
 
-Série d'analyse multi-résolution dans la même discipline from scratch : la transformée en ondelettes 1D écrite à la main (synthèse = adjoint exact de l'analyse), validée coefficient par coefficient contre PyWavelets, puis mise au travail sur le débruitage — seuillage sans oracle contre passe-bas Fourier avec oracle — avant son extension 2D séparable aux bandes orientées et à la compression d'image.
+### 05 — Ondelettes et scattering
 
-| Notebook | Sujet | Concept-phare |
-|----------|-------|---------------|
-| [WS-00a-Ondelettes-1D-from-scratch](05-Wavelet-Scattering/WS-00a-Ondelettes-1D-from-scratch.ipynb) | DWT orthonormale à la main (Haar, D4, db4), profil d'énergie par échelle, débruitage par seuillage dur/doux (seuil universel, sans oracle) contre passe-bas Fourier (cutoffs garde-tout/étroit/libre, avec oracle), banc Donoho-Johnstone (Doppler, HeaviSine, Stationnaire+burst) | **Aucune base n'est universellement parcimonieuse** : ondelette +4,5 dB sur le chirp sans oracle, Fourier +4,8 dB sur le stationnaire avec oracle, mixte serré |
-| [WS-00b-Ondelettes-2D-from-scratch](05-Wavelet-Scattering/WS-00b-Ondelettes-2D-from-scratch.ipynb) | Transformée 2D séparable = produit tensoriel du moteur 1D de WS-00a, pyramide de Mallat, contrôle d'orientation sur motifs à orientation connue, reconstruction parfaite + `allclose` bande par bande contre PyWavelets, duel de compression à budget apparié contre une DCT 8×8 | **Le pouvoir de parcimonie est conditionnel au budget** : db4 écrase la DCT 8×8 de +16,4 dB à 0,2 % de coefficients retenus, mais l'écart tombe à ~0,2 dB dès 5 % |
-| [WS-01-Denoising-SOTA](05-Wavelet-Scattering/WS-01-Denoising-SOTA.ipynb) | Bloc B : duel débruitage d'images (4 images × 3 sigmas × 3 graines) entre la baseline from scratch (moteur WS-00b, seuil universel de WS-00a) et les estimateurs SOTA — VisuShrink/BayesShrink (`skimage`), SureShrink écrit à la main (SURE validé contre force brute) sur coefficients `pywt` | **À transformée identique, l'écart vient du seuil, pas du moteur** : BayesShrink adaptatif par sous-bande gagne +2,2 à +3,0 dB sur le seuil universel global à chaque régime de bruit |
+Comment représenter un signal pour que l'essentiel tienne en peu de nombres, puis pour que deux images décalées se ressemblent encore ? La sous-série construit d'abord à la main l'ondelette 1D, l'ondelette 2D et la cascade de scattering, en mesurant son invariance par translation (étape 00). Elle confronte ensuite ces moteurs aux bibliothèques de référence : débruitage par estimateurs adaptatifs (WS-01), puis kymatio contre le moteur maison : l'implémentation vectorisée achète la vitesse et la mémoire, mais ne garantit pas la précision, qui dépend des filtres (WS-02). Elle referme l'arc sur la question de synthèse (WS-03). Le scattering, construit, gagne le test propre ; le ResNet18, appris, gagne la robustesse au décalage. Aucune des deux représentations ne domine tous les axes.
 
-Documentation complète : [05-Wavelet-Scattering/README.md](05-Wavelet-Scattering/README.md)
+### 06 — Agents de données (LangChain)
 
-## Workshop 3 Jours (06-Agents-de-Donnees)
+Le track LangChain laisse au modèle un peu plus de liberté à chaque palier, et montre chaque fois comment le contrôler. Les chaînes LCEL `prompt | llm` des Labs 2 et 3 suivent un chemin écrit d'avance, et leur sortie structurée se relit. L'agent du Lab 6 choisit son outil dans le graphe ReAct de `create_react_agent`, autour d'un outil volontairement minimal. L'agent du Lab 7 écrit et exécute son propre code Pandas (motif CodeAct), et sa trace prouve que la réponse vient du calcul. Entre les deux, les Labs 1, 4 et 5 restent écrits à la main. Le Lab 5 change de jeu de données pour sa classification et dit pourquoi : le fichier nettoyé au Lab 4 est trop petit pour qu'un modèle s'y évalue.
 
-### Day 1 - Révision Python
+### 07 — Orchestration d'agents (Google ADK)
 
-| Lab | Notebook | Contenu |
-|-----|----------|---------|
-| 1 | [Lab1-PythonForDataScience](06-Agents-de-Donnees/Day1-Foundations/Labs/Lab1-PythonForDataScience.ipynb) | Pandas, Matplotlib, Scikit-Learn |
+Le track Google ADK, organisé en journées, passe de l'agent unique au système d'agents.
 
-### Day 2 - Agents Documentaires
+- **Fondations (Labs 8 et 9)** : le fournisseur se choisit par configuration, la session garde l'historique, et une réponse de modèle sur ADK lui-même n'est pas une source. Le premier agent ADK appelle des outils Pandas typés, dont chaque appel est observable et chaque résultat recalculable ; le carnet le compare explicitement à l'agent LangChain du Lab 7.
+- **DS-STAR (Labs 10 à 12)** : le profil d'un fichier est calculé de façon déterministe et reste la source des chiffres ; l'agent ADK l'interprète en appelant un outil, ce que sa trace permet de compter. Dans la boucle planificateur-codeur-exécuteur-vérificateur, la version pilotée par le seul texte du modèle échoue sur une colonne mal nommée, tandis que la boucle ADK, dont le planificateur lit le schéma par l'outil `get_dataset_schema`, réussit. Le pipeline complet juge chaque analyse par double ancrage : le verdict du vérificateur, et le même calcul refait en Pandas hors LLM.
+- **MLE-STAR (Labs 13 à 15)** : la recherche d'articles est réelle et bruitée, et le squelette de code proposé reste plausible mais non validé. L'importance des blocs de code est une estimation du LLM, pas une ablation mesurée, et le code raffiné ajoute une validation croisée imbriquée. Un simulateur de compétition Kaggle exécute le code évalué et rapporte aussi un cas faible.
+- **Production (Labs 16 et 17)** : un agent route une question vers SQL (BigQuery) ou vers Python et, sans identifiants, renvoie `BQ_CREDENTIALS_MISSING` au lieu d'inventer des données. Le projet final assemble agents ADK et composants déterministes ; il montre une boucle qui ne converge pas en un seul passage, et un rapport qui, privé des résultats de l'exécution, reste générique — l'exercice le corrige en les lui injectant.
 
-| Lab | Notebook | Contenu |
-|-----|----------|---------|
-| 2 | [Lab2-RFP-Analysis](06-Agents-de-Donnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/Lab2-RFP-Analysis.ipynb) | Parser des appels d'offres avec LLM |
-| 3 | [Lab3-CV-Screening](06-Agents-de-Donnees/Day2-Document-Agents/Labs/Lab3-CV-Screening/Lab3-CV-Screening.ipynb) | Scoring CV avec agents IA |
+Le code partagé vit à côté des labs : `config/providers.py` lit le fichier `.env` du dossier, et `utils/` porte le runtime ADK, l'orchestrateur et le `ConversationRunner`, avec leurs tests.
 
-### Day 3 - Data + Agents
+## Approfondissements — Licence et lectures avancées
 
-| Lab | Notebook | Contenu |
-|-----|----------|---------|
-| 4 | [Lab4-DataWrangling](06-Agents-de-Donnees/Day3-Data-Agents/Labs/Lab4-DataWrangling/Lab4-DataWrangling.ipynb) | Nettoyage et transformation |
-| 5 | [Lab5-Viz-ML](06-Agents-de-Donnees/Day3-Data-Agents/Labs/Lab5-Viz-ML/Lab5-Viz-ML.ipynb) | Visualisation et intro ML |
-| 6 | [Lab6-First-Agent](06-Agents-de-Donnees/Day3-Data-Agents/Labs/Lab6-First-Agent/Lab6-First-Agent.ipynb) | Construction d'un agent simple |
-| 7 | [Lab7-Data-Analysis-Agent](06-Agents-de-Donnees/Day3-Data-Agents/Labs/Lab7-Data-Analysis-Agent/Lab7-Data-Analysis-Agent.ipynb) | Agent pour DataFrames |
+Les carnets lettrés ne sont pas des étapes : chacun approfondit un palier et se lit après lui. Le README de chaque sous-série les présente palier par palier, avec leurs mesures ; voici la carte.
 
-## Track 07-Orchestration-d-Agents (Days 4-7)
+### Autour du socle ML (02)
 
-Track avancé intégrant les frameworks Google ADK (DS-STAR, MLE-STAR) avec support multi-provider.
+- **Autour de 2.3** : [2.3b](02-ML-Cours/2.3b-Naive-Bayes-Generatif.ipynb), le pont génératif par le classifieur naïf de Bayes ; [2.3c](02-ML-Cours/2.3c-Regression-Grande-Dimension.ipynb), la régression quand p > n (ridge, PCR, PLS) ; [2.3d](02-ML-Cours/2.3d-Modele-Gaussien-LDA-QDA.ipynb), l'analyse discriminante linéaire et quadratique.
+- **Autour de 2.4** : [2.4b](02-ML-Cours/2.4b-AdaBoost-From-Scratch.ipynb), AdaBoost écrit à la main, borne d'erreur vérifiée.
+- **Autour de 2.5** : [2.5b](02-ML-Cours/2.5b-Calibration-Probabilites.ipynb), la calibration des probabilités ; [2.5c](02-ML-Cours/2.5c-Equite-Sous-Groupes.ipynb), l'équité par sous-groupe ; [2.5d](02-ML-Cours/2.5d-Derive-Distribution-Deploiement.ipynb), la dérive de distribution au déploiement, avec des détecteurs réimplémentés puis confrontés à `alibi-detect`.
+- **Autour de 2.7** : [2.7b](02-ML-Cours/2.7b-SMO-From-Scratch.ipynb), le solveur SMO écrit à la main (conditions KKT, gap de dualité) ; [2.7c](02-ML-Cours/2.7c-SVM-SOTA-Comparison.ipynb), LIBSVM lu sous le capot de `sklearn.svm.SVC`.
+- **Autour de 2.8** : [2.8b](02-ML-Cours/2.8b-Theorie-PAC-Lean.ipynb), la borne PAC démontrée en Lean ; [2.8c](02-ML-Cours/2.8c-Borne-Temoin-Concentration.ipynb), la carte transversale et son compagnon numérique (témoin extrémal, inégalité de Hoeffding) ; [2.8d](02-ML-Cours/2.8d-Lean-Novikoff-Convergence.ipynb), la convergence du Perceptron démontrée en Lean.
+- **Autour de 2.9** : la famille du grokking et de l'interprétabilité — [2.9b](02-ML-Cours/2.9b-GenEFT-Theorie-Effective.ipynb) théorie effective, [2.9c](02-ML-Cours/2.9c-Grokking-Diagrammes-Phases.ipynb) diagrammes de phases, [2.9d](02-ML-Cours/2.9d-Features-Circulaires-Helice-Nombres.ipynb) features circulaires et hélice des nombres, [2.9e](02-ML-Cours/2.9e-MIPS-Extraction-Programme.ipynb) extraction du programme qu'un réseau implémente, [2.9f](02-ML-Cours/2.9f-Grokking-Theorie-Effective-Lean.ipynb) le théorème démontré en Lean, [2.9g](02-ML-Cours/2.9g-Geometrie-de-la-Verite.ipynb) la vérité comme direction géométrique, [2.9h](02-ML-Cours/2.9h-Grokking-Theoreme-Checkpoints-SAE-Python.ipynb) ce théorème mis à l'épreuve sur un réseau entraîné.
+- **Autour de 2.11** : la chaîne de l'optimisation convexe — [2.11b](02-ML-Cours/2.11b-Proximal-Operators-From-Scratch.ipynb) opérateurs proximaux (ISTA, FISTA), [2.11c](02-ML-Cours/2.11c-Lasso-SOTA-Comparison.ipynb) le LASSO de scikit-learn et `LassoCV`, [2.11d](02-ML-Cours/2.11d-Optimisation-ADMM-From-Scratch.ipynb) ADMM, [2.11e](02-ML-Cours/2.11e-CVXPY-Optimisation.ipynb) CVXPY, [2.11f](02-ML-Cours/2.11f-Comparaison-Optimisation-Convexe.ipynb) le tableau croisé de tous les solveurs.
+- **Autour de 2.14** : [2.14b](02-ML-Cours/2.14b-XAI-Shap-Attribution-Causal-Bridge.ipynb), le pont entre attribution et causalité, SHAP marginal contre SHAP conditionnel sur un graphe causal explicite.
 
-### Day 4 - ADK Foundations (Labs 8-9)
+### Autour du deep learning (03)
 
-| Lab | Notebook | Objectif |
-|-----|----------|----------|
-| 8 | [ADK-Introduction](07-Orchestration-d-Agents/Day4-Foundations/Lab8-ADK-Introduction.ipynb) | Architecture ADK, configuration providers |
-| 9 | [First-ADK-Agent](07-Orchestration-d-Agents/Day4-Foundations/Lab9-First-ADK-Agent.ipynb) | Premier agent pour Data Science |
+- [3.0b](03-Deep-Learning/3.0b-Tenseurs-Strides-Vues-Python.ipynb) : le support mémoire d'un tenseur, strides et vues, avec parité PyTorch.
+- [3.4c](03-Deep-Learning/3.4c-MoE-from-scratch.ipynb) : la couche Mixture of Experts écrite à la main ; [3.4d](03-Deep-Learning/3.4d-Fourier-Features-Biais-Spectral-Python.ipynb) : les Fourier features et le biais spectral.
+- [3.6b](03-Deep-Learning/3.6b-Modeles-Generatifs-PyTorch.ipynb) à [3.6e](03-Deep-Learning/3.6e-Modeles-Generatifs-Conditionnels-from-scratch.ipynb) : les génératifs en PyTorch, la diffusion, le score-SDE, puis la génération conditionnelle et le classifier-free guidance.
+- [3.9b](03-Deep-Learning/3.9b-Compression-Pruning-from-scratch.ipynb) et son compagnon CPU [3.9c](03-Deep-Learning/3.9c-Pruning-From-Scratch.ipynb) : l'élagage construit à la main ; [3.9e](03-Deep-Learning/3.9e-Compression-SOTA.ipynb) : la compression par l'écosystème `torch.ao` ; [3.9g](03-Deep-Learning/3.9g-Compression-Comparatif-A-vs-B.ipynb) : le comparatif de toutes les méthodes sur le même ResNet-20.
+- [3.13b](03-Deep-Learning/3.13b-Deux-Cartes-Reelles-DDP-FSDP-nccl.ipynb) : le dispositif de 3.13 sur deux vraies cartes sous `nccl`, dans un conteneur Linux.
 
-### Day 5 - DS-STAR (Labs 10-12, puis approfondissements)
+### Autour de la vision (04)
 
-| Lab | Notebook | Objectif | Pour approfondir |
-|-----|----------|----------|------------------|
-| 10 | [File-Analyzer](07-Orchestration-d-Agents/Day5-DS-Star/Lab10-File-Analyzer.ipynb) | Analyse de fichiers hétérogènes | |
-| 11 | [Planner-Coder-Loop](07-Orchestration-d-Agents/Day5-DS-Star/Lab11-Planner-Coder-Loop.ipynb) | Boucle itérative multi-agents | |
-| 12 | [DS-Star-Workshop](07-Orchestration-d-Agents/Day5-DS-Star/Lab12-DS-Star-Workshop.ipynb) | Application complète | [12b–12e](#approfondissements-autour-de-12) |
+- [4.2b](04-Vision/4.2b-Lean-GradientFlow-Vanishing.ipynb) : l'évanouissement du gradient formalisé en Lean.
+- [4.4b](04-Vision/4.4b-Detection-AnchorFree-From-Scratch.ipynb) et [4.4c](04-Vision/4.4c-Detection-FocalLoss-From-Scratch.ipynb) : la détection sans anchors et la focal loss, écrites à la main.
+- [4.5b](04-Vision/4.5b-Detection-SOTA-Ultralytics.ipynb), [4.5c](04-Vision/4.5c-YOLOv5-Bench-Ultralytics.ipynb) et [4.5d](04-Vision/4.5d-Detection-SOTA-LibreYOLO.ipynb) : les détecteurs d'`ultralytics`, un banc YOLOv5, puis LibreYOLO.
+- [4.6b](04-Vision/4.6b-Detection-Adversarial-Camouflage.ipynb) et [4.6c](04-Vision/4.6c-Detection-Dazzle-Garment-StyleTransfer.ipynb) : le camouflage adversarial, puis un vêtement « dazzle » obtenu par transfert de style.
 
-#### Approfondissements autour de 12
+### Autour des ondelettes (05)
 
-Ces notebooks prolongent l'atelier DS-STAR par des contrats distincts. Le Lab 12e établit d'abord la persistance C1b, qui éclaire la mesure des usages sur une conversation ; les Labs 12b et 12c mettent en regard deux façons distinctes de choisir l'agent actif (stratégie déclarée par l'orchestrateur ou transfert décidé par l'agent). Ils ne sont pas des jumeaux de langage. Le Lab 12d rend ensuite la consommation observable. Les prérequis explicites de chaque notebook restent indiqués dans celui-ci.
+L'étape 00 n'a pas de carnet unique : [00a](05-Wavelet-Scattering/WS-00a-Ondelettes-1D-from-scratch.ipynb) (une dimension), [00b](05-Wavelet-Scattering/WS-00b-Ondelettes-2D-from-scratch.ipynb) (deux dimensions) et [00c](05-Wavelet-Scattering/WS-00c-Scattering-from-scratch.ipynb) (scattering) se lisent dans l'ordre.
 
-| Lab | Notebook | Ce qu'il ajoute et provenance |
-|-----|----------|------------------------------|
-| 12e | [Session-Persistence](07-Orchestration-d-Agents/Day5-DS-Star/Lab12e-Session-Persistence.ipynb) | Persistance d'état de session : une conversation qui se souvient. Contrat comportemental C1b du corpus EPITA (#14058). |
-| 12b | [Sequential-Orchestration](07-Orchestration-d-Agents/Day5-DS-Star/Lab12b-Sequential-Orchestration.ipynb) | Contrat C4 : désignation séquentielle, l'orchestrateur explicite au-dessus d'ADK. Portage livré par #14685, contrat du registre EPITA #14058. |
-| 12c | [Agent-Handoff](07-Orchestration-d-Agents/Day5-DS-Star/Lab12c-Agent-Handoff.ipynb) | Contrat C5 : handoff inter-agents natif câblé et observable. Câblage livré par #14686, contrat du registre EPITA #14058. |
-| 12d | [Token-Usage](07-Orchestration-d-Agents/Day5-DS-Star/Lab12d-Token-Usage.ipynb) | Contrat C6 : traçabilité de la consommation LLM. Grain #14687, registre EPITA #14058. |
+### Autour de l'orchestration (07)
 
-### Day 6 - MLE-STAR (Labs 13-15)
+Les carnets lettrés du Lab 12 prolongent DS-STAR par des contrats de comportement du registre EPITA (#14058). Ce ne sont pas des jumeaux de langage.
 
-| Lab | Notebook | Objectif |
-|-----|----------|----------|
-| 13 | [Web-Search-SOTA](07-Orchestration-d-Agents/Day6-MLE-Star/Lab13-Web-Search-SOTA.ipynb) | Recherche de modèles SOTA |
-| 14 | [Ablation-Refinement](07-Orchestration-d-Agents/Day6-MLE-Star/Lab14-Ablation-Refinement.ipynb) | Optimisation ciblée |
-| 15 | [Kaggle-Challenge](07-Orchestration-d-Agents/Day6-MLE-Star/Lab15-Kaggle-Challenge.ipynb) | Compétition Kaggle |
+- [12e](07-Orchestration-d-Agents/Day5-DS-Star/Lab12e-Session-Persistence.ipynb) (C1b) : des tours isolés oublient, une conversation persistée par `ConversationRunner` se souvient.
+- [12b](07-Orchestration-d-Agents/Day5-DS-Star/Lab12b-Sequential-Orchestration.ipynb) (C4) : un orchestrateur explicite, au-dessus d'ADK, pose le plan avant l'exécution.
+- [12c](07-Orchestration-d-Agents/Day5-DS-Star/Lab12c-Agent-Handoff.ipynb) (C5) : le transfert natif `transfer_to_agent`, décidé par l'agent lui-même.
+- [12d](07-Orchestration-d-Agents/Day5-DS-Star/Lab12d-Token-Usage.ipynb) (C6) : la consommation de jetons, mesurée appel par appel, et un budget appliqué au-dessus d'ADK, qui n'en fournit pas.
 
-### Day 7 - Production (Labs 16-17)
+### Jumeaux de langage et compagnons formels
 
-| Lab | Notebook | Objectif |
-|-----|----------|----------|
-| 16 | [Data-Science-Agent](07-Orchestration-d-Agents/Day7-Production/Lab16-Data-Science-Agent.ipynb) | Agent BigQuery/BQML |
-| 17 | [Final-Project](07-Orchestration-d-Agents/Day7-Production/Lab17-Final-Project.ipynb) | Projet intégré |
+Un **jumeau** partage le numéro et le contenu d'un carnet Python : on choisit l'implémentation, pas le contenu.
 
-### Technologies 07-Orchestration-d-Agents
+- **C#** (noyau `.net-csharp`, .NET Interactive ; MathNet et TorchSharp selon les carnets) : 2.2, 2.3b, 2.3c, 2.3d, 2.5, 2.5b, 2.5c, 2.7b, 2.7c, 2.11b, 2.11d, 2.13, 3.0, 3.0b, 3.1, 3.2, 3.4d, 4.1.
+- **Rust** (noyau `rust`, crate `smartcore`) : 2.3b, 2.3c, 2.6, 2.7.
 
-| Catégorie | Technologies |
-|-----------|--------------|
-| **Abstraction** | LiteLLM (multi-provider) |
-| **Google ADK** | google-adk, google-generativeai |
-| **Providers** | Gemini 3.1, vLLM, OpenAI, OpenRouter |
-| **Cloud (Day 7)** | BigQuery, Vertex AI, BQML |
+Un **compagnon formel** est un carnet lettré à part entière, sous le noyau `lean4-wsl`, qui démontre en Lean ce que le carnet du palier constate : [2.8b](02-ML-Cours/2.8b-Theorie-PAC-Lean.ipynb), [2.8d](02-ML-Cours/2.8d-Lean-Novikoff-Convergence.ipynb), [2.9f](02-ML-Cours/2.9f-Grokking-Theorie-Effective-Lean.ipynb) et [4.2b](04-Vision/4.2b-Lean-GradientFlow-Vanishing.ipynb).
 
-Documentation complète : [07-Orchestration-d-Agents/README.md](07-Orchestration-d-Agents/README.md)
+### L'auto-évaluation formative
 
-## Technologies
+Le module [`auto_evaluation.py`](auto_evaluation.py), à la racine de la série (#18207), pose des questions à trois moments d'un carnet : un diagnostic de prérequis avant, des vérifications pendant, des questions de transfert après. Il est formatif : aucune note, et rien n'est conservé au-delà de la session (`bilan_session()` en rend le décompte). La cellule s'exécute sans erreur tant que l'apprenant n'a pas répondu ; la correction ne s'affiche qu'une fois `reponse=None` remplacé par une lettre. Il est utilisé par les carnets 2.1 à 2.6 et par 2.4b.
 
-| Catégorie | Technologies |
-|-----------|--------------|
-| **Data Science** | NumPy, Pandas, Matplotlib, Seaborn, Pillow, PyTorch (parité 04-Vision) |
-| **Machine Learning** | Scikit-Learn |
-| **Agents IA** | LangChain, OpenAI GPT |
-| **Orchestration** | python-dotenv |
+## Parcours de lecture — découverte et Licence
 
-## Installation
+| Objectif | Itinéraire | Ce qu'on sait expliquer à la fin |
+|---|---|---|
+| Déléguer une analyse de données à un agent | [1.3 Pandas](01-Python-For-Data-Science/notebooks/PyDS-03-Analyse_de_Donnees_avec_Pandas-Python.ipynb) → [1.5 nettoyage](01-Python-For-Data-Science/notebooks/PyDS-05-Exploration_Nettoyage_Donnees_Reelles-Python.ipynb) → [Labs 1 à 7](06-Agents-de-Donnees/README.md) → [Lab 9](07-Orchestration-d-Agents/Day4-Foundations/Lab9-First-ADK-Agent.ipynb) → [Lab 11](07-Orchestration-d-Agents/Day5-DS-Star/Lab11-Planner-Coder-Loop.ipynb) | Ce qu'un agent a calculé, avec quel outil, et comment le vérifier |
+| Comprendre un modèle avant de le confier à un agent | [2.1](02-ML-Cours/2.1-Workflow-ML.ipynb) → [2.3](02-ML-Cours/2.3-Regression-lineaire-logistique.ipynb) → [2.5](02-ML-Cours/2.5-Biais-Variance-CV-ROC.ipynb) → [2.12](02-ML-Cours/2.12-Donnees-Desequilibrees.ipynb) → [2.13](02-ML-Cours/2.13-Analyse-Erreurs.ipynb) → [2.14](02-ML-Cours/2.14-Explicabilite-SHAP-LIME-Contrefactuels.ipynb) | Ce que mesure une métrique, quand elle ment, et où un modèle se trompe |
+| Ouvrir les réseaux de neurones | [2.2](02-ML-Cours/2.2-Descente-de-gradient.ipynb) → [2.9](02-ML-Cours/2.9-Grokking-Generalisation.ipynb) → [3.1](03-Deep-Learning/3.1-Retropropagation.ipynb) → [3.2](03-Deep-Learning/3.2-Optimisateurs.ipynb) → [3.4](03-Deep-Learning/3.4-Attention-Transformer-From-Scratch.ipynb) → [4.1](04-Vision/4.1-Conv-NumPy-Torch-Allclose.ipynb) → [4.2](04-Vision/4.2-ConvNet-Profonde-Residuelles.ipynb) → [4.3](04-Vision/4.3-TransferLearning-ResNet.ipynb) | Pourquoi un réseau apprend, et ce que `loss.backward()` calcule |
+| Passer un entraînement à l'échelle | [3.11](03-Deep-Learning/3.11-Budget-Memoire-Entrainement.ipynb) → [3.12](03-Deep-Learning/3.12-Les-Collectives.ipynb) → [3.13](03-Deep-Learning/3.13-Decouper-le-Modele-DDP-ZeRO-FSDP.ipynb) → [3.14](03-Deep-Learning/3.14-Debug-Entrainement-N-Apprend-Pas-Python.ipynb) | Où va la mémoire, ce qui circule entre rangs, et quoi vérifier quand la perte ne baisse pas |
+| Représenter un signal ou une image | [WS-00a](05-Wavelet-Scattering/WS-00a-Ondelettes-1D-from-scratch.ipynb) → [WS-00b](05-Wavelet-Scattering/WS-00b-Ondelettes-2D-from-scratch.ipynb) → [WS-00c](05-Wavelet-Scattering/WS-00c-Scattering-from-scratch.ipynb) → [WS-01](05-Wavelet-Scattering/WS-01-Denoising-SOTA.ipynb) → [WS-02](05-Wavelet-Scattering/WS-02-Scattering-SOTA.ipynb) → [WS-03](05-Wavelet-Scattering/WS-03-Synthese-Scattering-vs-ResNet.ipynb) | Ce qu'une invariance construite garantit, et ce qu'elle ne garantit pas face à une représentation apprise |
+| Concevoir un système d'agents data science | [Lab 8](07-Orchestration-d-Agents/Day4-Foundations/Lab8-ADK-Introduction.ipynb) → [Labs 9 à 12](07-Orchestration-d-Agents/Day5-DS-Star/Lab12-DS-Star-Workshop.ipynb) → [Labs 13 à 15](07-Orchestration-d-Agents/Day6-MLE-Star/Lab15-Kaggle-Challenge.ipynb) → [Labs 16 et 17](07-Orchestration-d-Agents/Day7-Production/Lab17-Final-Project.ipynb) | Comment découper planification, code, exécution et vérification |
+| Évaluer un agent sans le croire sur parole | [2.5](02-ML-Cours/2.5-Biais-Variance-CV-ROC.ipynb) → [2.13](02-ML-Cours/2.13-Analyse-Erreurs.ipynb) → [Lab 7](06-Agents-de-Donnees/Day3-Data-Agents/Labs/Lab7-Data-Analysis-Agent/Lab7-Data-Analysis-Agent.ipynb) → [Lab 11](07-Orchestration-d-Agents/Day5-DS-Star/Lab11-Planner-Coder-Loop.ipynb) → [Lab 14](07-Orchestration-d-Agents/Day6-MLE-Star/Lab14-Ablation-Refinement.ipynb) → [Lab 17](07-Orchestration-d-Agents/Day7-Production/Lab17-Final-Project.ipynb) | La différence entre une trace, un verdict de vérificateur, une estimation de LLM et une mesure |
 
-```bash
-# Environnement Python
-python -m venv venv
-venv\Scripts\activate  # Windows
-source venv/bin/activate  # Linux/Mac
+## Prérequis — découverte
 
-# Labs 1 et 4-5 (Data Science de base)
-pip install pandas numpy matplotlib seaborn scikit-learn ipywidgets
+- **Programmation** : des bases de Python suffisent ; le carnet 1.1 couvre le nécessaire pour lire la suite.
+- **Mathématiques** : le socle 02 introduit dérivées, probabilités et algèbre linéaire au fil des paliers ; la sous-série 05 suppose l'algèbre linéaire et la transformée de Fourier discrète.
+- **Agents** : une clé API OpenAI pour la sous-série 06 ; une clé d'un fournisseur, ou un modèle local, pour la sous-série 07.
 
-# Labs 2-3 et 6-7 (Agents LangChain)
-pip install langchain langchain-openai langchain-experimental python-dotenv
-```
+## Installation — pratique, tous niveaux
 
-### Configuration API (Labs 2-3, 6-7)
+**Dépendances.** Chaque sous-série déclare les siennes, là où elles sont :
 
-```bash
-# Créer un fichier .env à la racine du projet
-OPENAI_API_KEY=sk-...
-```
+| Sous-série | Où trouver les dépendances |
+|---|---|
+| 01 | NumPy, Pandas, Matplotlib, Seaborn (pas de manifeste propre) |
+| 02 | [`02-ML-Cours/requirements.txt`](02-ML-Cours/requirements.txt) |
+| 03 | la section « Installation » de [son README](03-Deep-Learning/README.md) (NumPy, Matplotlib, PyTorch, torchvision, `diffusers`) |
+| 04 | [`04-Vision/requirements.txt`](04-Vision/requirements.txt) |
+| 05 | la section « Installation » de [son README](05-Wavelet-Scattering/README.md), carnet par carnet |
+| 06 | [`06-Agents-de-Donnees/requirements.txt`](06-Agents-de-Donnees/requirements.txt) |
+| 07 | [`07-Orchestration-d-Agents/requirements.txt`](07-Orchestration-d-Agents/requirements.txt) (`google-adk` épinglé, LiteLLM) |
 
-## Concepts clés
+**Noyaux.** Les carnets Python tournent sous `python3`, sauf mention contraire dans leur README. Les autres noyaux de la série sont les suivants. `.net-csharp` sert aux jumeaux C# (.NET Interactive), `rust` aux jumeaux Rust et `lean4-wsl` aux compagnons Lean. `coursia-ml-training` sert à plusieurs carnets de 02, 03 et 04, que leur README nomme. `coursia-drift` sert à 2.5d, et `py310-gpu` à 4.6c. Installation et versions : [kernels-runtime.md](../../../docs/reference/kernels-runtime.md).
 
-| Concept | Description |
-|---------|-------------|
-| **Agent** | LLM + Outils + Prompt + Exécuteur |
-| **Tool** | Fonction appelable par l'agent |
-| **Chain** | Séquence d'opérations LLM |
-| **Memory** | Contexte conversationnel |
+**Clés API.**
 
-## FAQ / Troubleshooting
+- **06** : les labs qui appellent un LLM lisent la variable d'environnement `OPENAI_API_KEY`. Définissez-la avant de lancer Jupyter ; aucun lab ne la charge depuis un fichier.
+- **07** : copiez `07-Orchestration-d-Agents/.env.example` en `.env` dans le même dossier, choisissez `ACTIVE_PROVIDER` parmi `gemini`, `openai`, `openrouter`, `qwen`, `vllm` et `lmstudio`, puis renseignez la clé du fournisseur choisi (`<votre clé>`). Les fournisseurs locaux (`vllm`, `lmstudio`) se configurent par une URL.
+- Le `.env` de 07 est ignoré par Git. N'écrivez jamais une clé dans un carnet, et ne la committez pas.
 
-### `langchain` ou `langchain-openai` échoue à l'import
+## FAQ / Dépannage — tous niveaux
 
-Vérifier que le bon environnement est activé :
+**`ImportError` sur `langchain`, `langchain_openai` ou `langgraph`.** L'environnement actif n'a pas les dépendances du track : `pip install -r 06-Agents-de-Donnees/requirements.txt`, puis vérifiez que le noyau Jupyter pointe vers ce même environnement.
 
-```bash
-# vérifier l'environnement
-which python  # Linux/Mac
-where python  # Windows
-# doit pointer vers votre venv, pas le système
+**« OPENAI_API_KEY » introuvable dans un lab de 06.** La clé est lue dans l'environnement du processus Jupyter. Un fichier `.env` posé à côté du carnet n'est pas chargé : définissez la variable, puis relancez Jupyter.
 
-# ré-installer si nécessaire
-pip install langchain langchain-openai langchain-experimental
-```
+**`google.adk` introuvable, ou un agent ADK qui ne répond pas.** Installez `07-Orchestration-d-Agents/requirements.txt`, vérifiez `ACTIVE_PROVIDER` et la clé correspondante dans le `.env` de 07. La section 4 du [Lab 8](07-Orchestration-d-Agents/Day4-Foundations/Lab8-ADK-Introduction.ipynb) liste les fournisseurs disponibles et teste le fournisseur actif.
 
-Si l'erreur persiste, vérifier la version Python (3.10+ requis) : `python --version`.
+**Pas de compte Google Cloud.** Seul le [Lab 16](07-Orchestration-d-Agents/Day7-Production/Lab16-Data-Science-Agent.ipynb) interroge BigQuery ; sans identifiants, il renvoie `BQ_CREDENTIALS_MISSING` plutôt que des données fabriquées, et le carnet dit ce qu'il faut configurer.
 
-### Erreur "OPENAI_API_KEY not found" dans les Labs 2-3 et 6-7
+**Comment passer de LangChain à Google ADK ?** Les correspondances se lisent dans les labs eux-mêmes :
 
-Ces labs nécessitent une clé API OpenAI. Créer un fichier `.env` à la racine du projet :
+| Dans 06 (LangChain) | Dans 07 (Google ADK) | Où le voir |
+|---|---|---|
+| un outil `@tool` dont la docstring guide le modèle (Lab 6) | une fonction Python typée et documentée, déclarée comme outil d'un agent ADK | Lab 9 |
+| `create_pandas_dataframe_agent` et son interpréteur `python_repl_ast` (Lab 7) | des outils Pandas typés, surface bornée aux fonctions déclarées ; ou du code généré puis exécuté localement par un exécuteur | Lab 9 (section « Comparaison avec LangChain »), Lab 11 |
+| le graphe ReAct de `create_react_agent` (Lab 6) | un `Runner` ADK qui exécute un agent dans une session | Labs 8 et 11 |
+| l'historique des messages | la session ADK, puis la conversation persistée par `ConversationRunner` | Labs 8 et 12e |
 
-```bash
-# À la racine du repo ou à côté des notebooks
-echo 'OPENAI_API_KEY=sk-...' > .env
-```
+## Technologies — tous niveaux
 
-Le package `python-dotenv` charge automatiquement ce fichier. Ne JAMAIS committer le fichier `.env` (il est dans `.gitignore`).
+| Domaine | Bibliothèques | Sous-séries |
+|---|---|---|
+| Données et visualisation | NumPy, Pandas, Matplotlib, Seaborn | 01, 06 |
+| Machine learning | scikit-learn ; Optuna (2.10), imbalanced-learn (2.12), SHAP, LIME et DiCE (2.14), diffprivlib (2.15), CVXPY (2.11e), alibi-detect (2.5d) | 02, 06 |
+| Deep learning | PyTorch, torchvision, `diffusers` (3.10) | 03, 04 |
+| Détection d'objets | détecteurs `torchvision`, `ultralytics`, LibreYOLO | 04 |
+| Signal | PyWavelets, scikit-image, kymatio | 05 |
+| Agents | LangChain, LangGraph, `langchain-experimental` ; Google ADK, LiteLLM | 06, 07 |
+| Autres langages | .NET (MathNet, TorchSharp), Rust (`smartcore`), Lean 4 | jumeaux et compagnons |
 
-### Les agents ADK ne se connectent pas au provider (Labs 8+)
+## Ressources — tous niveaux
 
-Vérifier la configuration dans le fichier `.env` d'07-Orchestration-d-Agents :
+- [Documentation Pandas](https://pandas.pydata.org/docs/) · [scikit-learn](https://scikit-learn.org/stable/) · [PyTorch](https://pytorch.org/docs/stable/)
+- [LangChain](https://python.langchain.com/) · [LangGraph](https://langchain-ai.github.io/langgraph/)
+- [Google ADK](https://google.github.io/adk-docs/) · [LiteLLM](https://docs.litellm.ai/)
 
-```bash
-# Provider recommandé (clé gratuite)
-ACTIVE_PROVIDER=gemini
-GEMINI_API_KEY=AIza...
+## Conclusion — ce que vous emportez — découverte
 
-# Ou provider local (pas de clé requise)
-ACTIVE_PROVIDER=vllm
-VLLM_BASE_URL=http://localhost:8000/v1
-```
+La série fait traverser un **changement de posture** : passer de *l'écriture* du code d'analyse à *l'orchestration* d'agents qui le produisent et l'exécutent, sans perdre la capacité de le juger.
 
-Si vous utilisez Gemini, obtenir une clé gratuite sur [aistudio.google.com](https://aistudio.google.com).
+- **Les fondations, volontairement manuelles** : NumPy, Pandas, scikit-learn, la rétropropagation, la convolution, l'ondelette — chaque mécanisme écrit puis vérifié contre une référence. C'est le référent qui rend le travail de l'agent jugeable.
+- **L'agent unique outillé** (06) : la chaîne LCEL, puis l'agent ReAct, puis l'agent qui écrit son code (CodeAct). L'enjeu n'est pas la magie du modèle mais le cadre : quels outils exposer, quelle sortie exiger, quelle trace relire.
+- **Le système d'agents** (07) : planificateur, codeur, exécuteur et vérificateur, puis DS-STAR et MLE-STAR, jusqu'au projet final. La question devient « comment concevoir un système qui exécute l'analyse, la valide et la raffine ? », et chaque lab montre aussi où ce système se trompe.
 
-### `ModuleNotFoundError` pour un package dans un lab
-
-Chaque lab a des dépendances spécifiques. Installer les packages au fur et à mesure :
-
-```bash
-# Labs 1, 4-5 (data science classique)
-pip install pandas numpy matplotlib seaborn scikit-learn ipywidgets
-
-# Labs 2-3, 6-7 (agents LangChain)
-pip install langchain langchain-openai langchain-experimental python-dotenv
-
-# Labs 8-17 (ADK)
-pip install -r 07-Orchestration-d-Agents/requirements.txt
-```
-
-### Comment passer de LangChain a Google ADK ?
-
-Les concepts se correspondent :
-
-| Concept LangChain | Équivalent ADK |
-|-------------------|----------------|
-| `LLMChain` | ADK Agent avec instruction |
-| `Tool` | ADK FunctionTool |
-| `AgentExecutor` | ADK Runner |
-| `ConversationBufferMemory` | ADK Session |
-| `SequentialChain` | Boucle Planner-Coder |
-
-Le passage se fait naturellement au Lab 8 qui reprend les mêmes concepts avec l'API ADK.
-
-### Le kernel Jupyter n'affiche pas les outputs des agents
-
-Certains agents produisent des outputs longs. Vérifier :
-
-1. La cellule n'est pas en timeout (augmenter le timeout du kernel)
-2. Le provider répond (tester avec un appel simple : `client.chat.completions.create(...)`)
-3. Les prints intermédiaires sont flushés : `print(..., flush=True)`
-
-## Ressources
-
-- [Pandas Documentation](https://pandas.pydata.org/docs/)
-- [LangChain Documentation](https://python.langchain.com/)
-- [OpenAI Cookbook](https://cookbook.openai.com/)
-
-## Conclusion / Prochaines étapes
-
-### Ce que vous avez appris
-
-Cette série vous a fait traverser un **changement de posture** en data science : passer de *l'écriture* du code d'analyse à *l'orchestration* d'agents LLM qui le produisent et l'exécutent. L'arc pédagogique :
-
-- **Les fondations, volontairement manuelles** — NumPy (vectorisation) et Pandas (DataFrame, groupby, nettoyage) d'abord pratiqués à la main. Cette base n'est pas un préalable accessoire : c'est le référent qui rend *jugeable* le travail de l'agent. On ne peut évaluer ce qu'un agent produit sur un DataFrame que si l'on sait soi-même le manipuler — d'où la règle des 80/20 (CrowdFlower, 2016) qui ouvre le Lab 4 : la préparation reste le cœur du métier, l'agent l'accélère sans l'effacer.
-- **Le track LangChain — l'agent unique outillé (Days 1-3)** — on assemble les quatre composants d'un agent (LLM + outils + prompt + orchestrateur), puis on l'applique à des tâches documentaires (parsing d'appel d'offre, scoring de CV) et d'analyse (wrangling, classification, agent DataFrame). Deux paradigmes canoniques structurent cette track : **LCEL** (composition par tube `prompt | llm`) pour les chaînes, et **ReAct** (boucle Pensée→Action→Observation) couplée au **tool-calling** pour le premier agent ; le `create_pandas_dataframe_agent` concrétise **CodeAct** (l'agent écrit et exécute lui-même son Python). L'enjeu n'est pas la magie du LLM mais la *qualité du prompt* et du *schéma de sortie* (JSON structuré).
-
-- **Le track Google ADK — les systèmes multi-agents (Days 4-7)** — on monte en abstraction : du single-agent on passe à des *systèmes* (boucles planner-coder-verifier), puis aux architectures SOTA (DS-STAR pour la data science, MLE-STAR pour l'ingénierie ML), jusqu'à concourir sur Kaggle (MLE-bench) et déployer en production (BigQuery, Vertex AI, BQML). La question bascule : ce n'est plus « comment coder cette analyse ? » mais « comment concevoir un *système d'agents* qui l'exécute, la valide et la raffine ? ».
-- **La finesse** — la série ne vend pas l'agent autonome comme une solution universelle. Chaque lab pose la question du *cadre* : quels outils exposer, comment valider la sortie, quand l'agent accélère réellement *vs* quand il hallucine ou dérive. Le survey sur l'hallucination (Lab 17) et la méthodologie d'ablation (Lab 14) ancrent cette lucidité.
-
-La thèse est honnête : les agents LLM ne remplacent pas le data scientist, ils *reconfigurent* son métier — de l'exécution vers l'orchestration, la spécification et la validation. Le savoir-faire Pandas/scikit-learn reste le socle ; ce qui change, c'est la *granularité* à laquelle on pilote l'analyse.
+La thèse est honnête : les agents LLM ne remplacent pas le data scientist, ils *reconfigurent* son métier, de l'exécution vers la spécification et la validation. La valeur d'un agent se mesure moins à ce qu'il *produit* qu'à la *qualité du cadre* dans lequel il opère.
 
 ### Prochaines étapes
 
-- **Approfondir le ML sous-jacent** : la série [ML](../README.md) (et son pendant C# [ML.Net](../ML.Net/README.md)) reprend les algorithmes (LightGBM, SSA, évaluation PFI/ROC) sous l'angle de l'implémentation — utile pour comprendre ce que l'agent exécute quand il génère du code scikit-learn.
-- **Démarrer par les fondations visuelles** : la sous-série [`04-Vision`](04-Vision/README.md) prolonge [03-Deep-Learning](03-Deep-Learning/README.md) sur les images (Conv2d from scratch + ConvNet profonde + résiduelles, parité NumPy/torch à epsilon machine, puis transfer learning ResNet gelé vs fine-tuné). Prérequis utile avant d'orchestrer un agent sur des données image.
-- **Aller vers l'évaluation et la robustesse** : les Labs 13-15 (Web-Search-SOTA, Ablation-Refinement, Kaggle-Challenge) introduisent l'évaluation rigoureuse des agents ML (MLE-bench, métriques cross-compétition) ; le prolongement naturel est la **robustesse multi-seed** et la **walk-forward validation**, traitées dans le pipeline [QuantConnect](../../QuantConnect/README.md).
-- **Franchir le cap production** : le Day 7 (BigQuery, BQML, Vertex AI) ouvre sur le déploiement réel. Le pont vers [GenAI](../../GenAI/README.md) relie ces agents data aux pipelines de génération (image, audio, texte) et aux architectures Qwen/Lumina auto-hébergées.
-- Pour la pratique : reprenez le Lab 7 (agent DataFrame) et posez-lui une question qu'il *ne peut pas* répondre avec les seules colonnes présentes — comment réagit-il ? Confrontez cette limite au Lab 11 (boucle planner-coder) : qu'apporte vraiment le multi-agent ? C'est la tension vivante de la série : la puissance de l'agent *vs* la nécessité de l'encadrer.
-
-### Le fil rouge
-
-Le data science agentique propose un changement de regard : ne plus demander « comment coder cette analyse ? » mais **« comment la spécifier assez clairement pour qu'un agent LLM la code, l'exécute et la valide à ma place ? »**. La série vous a donné les fondations (NumPy/Pandas), l'agent unique outillé (LangChain, ReAct, tool-calling, CodeAct) et les systèmes multi-agents (ADK, DS-STAR/MLE-STAR, production GCP) — en gardant à l'esprit que la valeur d'un agent se mesure moins à ce qu'il *produit* qu'à la *qualité du cadre* (outils, prompts, validation) dans lequel il opère.
+- **Le même apprentissage automatique en C#** : la série parente [ML](../README.md) et son pendant [ML.Net](../ML.Net/README.md).
+- **Les probabilités et la causalité** : [Probas](../../Probas/README.md), vers laquelle renvoient les statistiques descriptives de 1.6 et le pont attribution ↔ causalité de 2.14b.
+- **Les modèles appliqués au trading algorithmique** : [QuantConnect](../../QuantConnect/README.md).
+- **L'IA générative** (image, voix, musique, vidéo, agents) : [GenAI](../../GenAI/README.md).
+- **Pour la pratique** : reprenez l'agent du Lab 7 et posez-lui une question que les colonnes du DataFrame ne permettent pas de résoudre. Comment réagit-il ? Confrontez sa réponse à la boucle vérifiée du Lab 11 : c'est la tension vivante de la série, la puissance de l'agent face à la nécessité de l'encadrer.
 
 ---
 
