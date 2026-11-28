@@ -20,7 +20,7 @@ Le principe [« Choisir sa vitesse de lecture »](../../../../README.md#choisir-
 
 - **Vous découvrez** : lisez les numéros nus du parcours principal, de 1.1 à 1.6, dans l'ordre, sans ouvrir une seule lettre. Ils forment à eux seuls le fil du socle : le langage strict-minimum, le tableau NumPy, la table Pandas, la figure, l'audit des données réelles et les statistiques descriptives.
 - **Vous creusez un palier** : la section « Approfondissements » présente palier par palier ce que le carnet du palier montre et mesure — son noyau, son jeu de données et la mesure qui atteste le propos. Cette série ne compte **aucun carnet lettré** : les numéros nus sont tout le chemin, et la profondeur se prend dans le carnet lui-même.
-- **Vous cherchez la recherche ou l'outillage** : « Références transverses » donne les travaux canoniques ancrés dans la série, « Pour aller plus loin » (au bas de ce README) donne les prolongements ; « Prérequis » et « Installation » donnent les prérequis et les noyaux.
+- **Vous cherchez la recherche ou l'outillage** : « Références transverses » donne les travaux canoniques ancrés dans la série, « Pour prolonger » (en conclusion) donne les prolongements ; « Prérequis » et « Installation » donnent les prérequis et les noyaux.
 
 Chaque section annonce son public dans son titre : découverte, Licence, recherche ou tous niveaux.
 
@@ -31,11 +31,11 @@ Les numéros nus forment le fil de la sous-série : le Python strict-minimum d'a
 | # | Notebook | Ce qu'on y apprend | Public et prérequis | Pour approfondir |
 |---|---|---|---|---|
 | 1.1 | [1.1-Python pour la data science](notebooks/PyDS-01-Python_pour_la_Data_Science-Python.ipynb) | Le strict-minimum de Python : types et conversions, structures (`list`/`tuple`/`dict`/`set`), fonctions et `return`, compréhensions, lecture-écriture de fichiers, lecture d'un *traceback* | Licence. Noyau `python3`, bibliothèque standard seule. Aucune connaissance préalable de NumPy ou Pandas. | [Autour de 1.1](#autour-de-11) : le carnet en détail. |
-| 1.2 | [1.2-Manipulation de données avec NumPy](notebooks/PyDS-02-Manipulation_de_Donnees_avec_NumPy-Python.ipynb) | Le `ndarray` : forme (`shape`) et type (`dtype`), vectorisation contre boucle, broadcasting et son message d'erreur, masques booléens, sémantique de `axis`, tirage reproductible par graine | Licence. Noyau `python3`, NumPy. Pose sur 1.1 (listes, indexation, comprehensions). | [Autour de 1.2](#autour-de-12) : le carnet en détail. |
-| 1.3 | [1.3-Analyse de données avec Pandas](notebooks/PyDS-03-Analyse_de_Donnees_avec_Pandas-Python.ipynb) | Le `DataFrame` : sélection et filtrage, jointures selon `how`, valeurs manquantes (`isna`/`dropna`/`fillna`), séries temporelles (`to_datetime`, `resample`), `read_csv` et ses arguments décisifs | Licence. Noyau `python3`, Pandas. Pose sur 1.2 (tableau, masque, indexation). | [Autour de 1.3](#autour-de-13) : le carnet en détail. |
-| 1.4 | [1.4-Visualisation Matplotlib / Seaborn](notebooks/PyDS-04-Visualisation_Matplotlib_Seaborn-Python.ipynb) | Choisir le graphique selon la question posée ; construire une figure lisible ; reconnaître les erreurs classiques (axe tronqué, surcharge) ; passer à seaborn (`hue`, `pairplot`, heatmap) | Licence. Noyau `python3`, matplotlib et seaborn. Pose sur 1.3 (tables et colonnes). | [Autour de 1.4](#autour-de-14) : le carnet en détail. |
-| 1.5 | [1.5-Exploration et nettoyage de données réelles](notebooks/PyDS-05-Exploration_Nettoyage_Donnees_Reelles-Python.ipynb) | L'audit de première rencontre (dimensions, types, manquants, doublons, plages), le nettoyage consigné dans un journal des décisions, la différence entre faux doublon et quasi-doublon, nettoyer sans supprimer | Licence. Noyau `python3`, Pandas. Pose sur 1.3 et sur le jeu brut `penguins_raw.csv`. | [Autour de 1.5](#autour-de-15) : le carnet en détail. |
-| 1.6 | [1.6-Statistiques descriptives](notebooks/PyDS-06-Statistiques_Descriptives-Python.ipynb) | Résumer une série (tendance centrale, dispersion, quartiles), reconnaître une distribution (skewness), calculer une corrélation et la tenir à distance de la causalité — le paradoxe de Simpson, mesuré ici | Licence. Noyau `python3`, Pandas. Pose sur la table propre de 1.5 ; la suite (inférence, modèles) est dans [`Probas/`](../../../Probas/README.md). | [Autour de 1.6](#autour-de-16) : le carnet en détail. |
+| 1.2 | [1.2-Manipulation de données avec NumPy](notebooks/PyDS-02-Manipulation_de_Donnees_avec_NumPy-Python.ipynb) | Le `ndarray` : forme (`shape`) et type (`dtype`), vectorisation contre boucle, broadcasting et son message d'erreur, masques booléens, sémantique de `axis`, tirage reproductible par graine | Licence. Noyau `python3`, NumPy. S'appuie sur 1.1 (listes, indexation, compréhensions). | [Autour de 1.2](#autour-de-12) : le carnet en détail. |
+| 1.3 | [1.3-Analyse de données avec Pandas](notebooks/PyDS-03-Analyse_de_Donnees_avec_Pandas-Python.ipynb) | Le `DataFrame` : sélection et filtrage, jointures selon `how`, valeurs manquantes (`isna`/`dropna`/`fillna`), séries temporelles (`to_datetime`, `resample`), `read_csv` et ses arguments décisifs | Licence. Noyau `python3`, Pandas. S'appuie sur 1.2 (tableau, masque, indexation). | [Autour de 1.3](#autour-de-13) : le carnet en détail. |
+| 1.4 | [1.4-Visualisation Matplotlib / Seaborn](notebooks/PyDS-04-Visualisation_Matplotlib_Seaborn-Python.ipynb) | Choisir le graphique selon la question posée ; construire une figure lisible ; reconnaître les erreurs classiques (axe tronqué, surcharge) ; passer à seaborn (`hue`, `pairplot`, heatmap) | Licence. Noyau `python3`, matplotlib et seaborn. S'appuie sur 1.3 (tables et colonnes). | [Autour de 1.4](#autour-de-14) : le carnet en détail. |
+| 1.5 | [1.5-Exploration et nettoyage de données réelles](notebooks/PyDS-05-Exploration_Nettoyage_Donnees_Reelles-Python.ipynb) | L'audit de première rencontre (dimensions, types, manquants, doublons, plages), le nettoyage consigné dans un journal des décisions, la différence entre faux doublon et quasi-doublon, nettoyer sans supprimer | Licence. Noyau `python3`, Pandas. S'appuie sur 1.3 et sur le jeu brut `penguins_raw.csv`. | [Autour de 1.5](#autour-de-15) : le carnet en détail. |
+| 1.6 | [1.6-Statistiques descriptives](notebooks/PyDS-06-Statistiques_Descriptives-Python.ipynb) | Résumer une série (tendance centrale, dispersion, quartiles), reconnaître une distribution (skewness), calculer une corrélation et la tenir à distance de la causalité — le paradoxe de Simpson, mesuré ici | Licence. Noyau `python3`, Pandas. S'appuie sur la table propre de 1.5 ; la suite (inférence, modèles) est dans [`Probas/`](../../../Probas/README.md). | [Autour de 1.6](#autour-de-16) : le carnet en détail. |
 
 > **Numérotation.** La série commence à `1.1` (Python strict-minimum pour lire 1.2). La continuité logique est `1.1` (Python) → `1.2` (NumPy) → `1.3` (Pandas) → `1.4` (Visualisation) → `1.5` (Exploration) → `1.6` (Statistiques) → [Lab 1](../06-Agents-de-Donnees/Day1-Foundations/Labs/Lab1-PythonForDataScience.ipynb) (mise en pratique) → [02-ML-Cours 2.1](../02-ML-Cours/2.1-Workflow-ML.ipynb).
 
@@ -50,7 +50,7 @@ Le strict-minimum, et le geste de lire ses propres sorties.
 **1.1** — [1.1-Python pour la data science](notebooks/PyDS-01-Python_pour_la_Data_Science-Python.ipynb)
 
 - *Ce qu'on y apprend* : les types de base et leurs conversions, le choix de la bonne structure, la fonction qui **rend** (`return`) au lieu d'afficher, la compréhension de liste, la lecture-écriture d'un fichier avec ses fins de ligne, et le déchiffrement d'un *traceback*.
-- *Noyau* : python3 (bibliothèque standard). *Dataset* : séries de températures et de ventes hebdomadaires, écrite à la main.
+- *Noyau* : python3 (bibliothèque standard). *Dataset* : des relevés de température (Fahrenheit convertis en Celsius), un point, des ventes de la semaine, des espèces — des données écrites à la main dans le carnet.
 - *Mesure* : `0.1 + 0.2` rend `0.30000000000000004` — l'arithmétique flottante n'est pas exacte ; `int(7.9)` rend `7`, convertir n'est pas arrondir ; la compréhension et la boucle donnent la même liste `[37.0, 37.3, 36.6, 38.0]`, et un filtre strict (`> 38`) rend une liste vide ; `readlines()` rend `'lundi,3\n'` — il faut `strip()` avant de convertir ; une fonction qui se termine par un `print` rend `None`.
 
 ### Autour de 1.2
@@ -70,8 +70,8 @@ La table : chaque choix se juge sur la statistique aval.
 **1.3** — [1.3-Analyse de données avec Pandas](notebooks/PyDS-03-Analyse_de_Donnees_avec_Pandas-Python.ipynb)
 
 - *Ce qu'on y apprend* : la `Series` et la sélection par étiquette, le filtrage booléen, la jointure et le rôle de `how`, le diagnostic des manquants avant leur traitement, le typage et l'agrégation du temps, et les deux arguments qui font de `read_csv` un vrai parseur.
-- *Noyau* : python3 (Pandas). *Dataset* : tables de clients et de commandes, transactions datées.
-- *Mesure* : la jointure rend 2 appariements en `inner`, 3 en `left`, 3 en `right`, 4 en `outer` ; `dropna` garde les notes observées et tire la moyenne à 17,33 quand `fillna` à la médiane (12,0) l'abaisse à 15,20 ; `resample('ME')` agrège les transactions en 200, 200 puis 240.
+- *Noyau* : python3 (Pandas). *Dataset* : les clients et leurs commandes, des notes d'élèves, puis des ventes datées.
+- *Mesure* : la jointure rend 2 appariements en `inner`, 3 en `left`, 3 en `right`, 4 en `outer` ; `dropna` garde les notes observées et tire la moyenne à 17,33 quand `fillna` à la médiane (12,0) l'abaisse à 15,20 ; `resample('ME')` agrège les ventes mensuelles en 200, 200 puis 240.
 
 ### Autour de 1.4
 
@@ -81,7 +81,7 @@ La figure : une question, un graphique, des unités dans les libellés.
 
 - *Ce qu'on y apprend* : construire une figure matplotlib et la lire, associer chaque question à son graphique, vérifier un axe de barres à ses deux bouts, connaître les deux erreurs classiques démontrées ici (axe tronqué, surcharge), et passer à seaborn — la couche statistique de matplotlib.
 - *Noyau* : python3 (matplotlib, seaborn). *Dataset* : manchots de Palmer (`data/penguins.csv`).
-- *Mesure* : la heatmap de corrélation donne +0,87 pour les ailes et la masse, mais −0,24 pour la longueur et la profondeur du bec sur l'ensemble — alors que les valeurs montent à +0,39, +0,65 et +0,64 au sein de chaque espèce ; la démonstration du plafond d'axe coupe 12 bandes alors que la plus peuplée en atteint 39.
+- *Mesure* : la heatmap de corrélation donne +0,87 pour les ailes et la masse, mais −0,24 pour la longueur et la profondeur du bec sur l'ensemble — alors qu'elles montent à +0,39…+0,65 au sein de chaque espèce ; la démonstration du plafond d'axe coupe 12 bandes alors que la plus peuplée atteint 39.
 
 ### Autour de 1.5
 
@@ -89,9 +89,9 @@ Le terrain réel : quatre verbes — auditer, statuer, consigner, comparer.
 
 **1.5** — [1.5-Exploration et nettoyage de données réelles](notebooks/PyDS-05-Exploration_Nettoyage_Donnees_Reelles-Python.ipynb)
 
-- *Ce qu'on y apprend* : l'audit de première rencontre, la distinction entre problème structurel, de saisie et d'observation, la différence entre faux doublon (collision de clé) et quasi-doublon (mesures identiques), et le principe que la table propre **conserve** ce que l'analyse **filtre**.
+- *Ce qu'on y apprend* : l'audit de première rencontre, la distinction entre problème structurel, de saisie et d'observation, la différence entre faux doublon (collision de clé) et quasi-doublon (mesures identiques), et le principe que la table propre **garde** ce que l'analyse **filtre**.
 - *Noyau* : python3 (Pandas). *Dataset* : `data/penguins_raw.csv`, le jeu brut de terrain.
-- *Mesure* : le brut arrive en `(344, 17)` et ressort en `(344, 16)` après retrait de la colonne quasi vide ; 11 sexes inconnus et deux individus sans aucune mesure morphologique sont **conservés**, pas supprimés ; les doublons exacts sont 0, les doublons de clé 124 (légitimes : un numéro par campagne), les quasi-doublons 1 paire, instruit comme **deux** individus distincts ; la règle IQR sur la masse donne les bornes `[1750, 6550]` et ne retire personne (plage observée 2700 à 6300 g) ; la table reconstruite `(344, 8)` rejoint la référence, effectifs par espèce 152, 124 et 68, aucune divergente sur les quatre mesures.
+- *Mesure* : le brut arrive en `(344, 17)` et ressort en `(344, 16)` après retrait de la colonne quasi vide ; 11 sexes inconnus et deux individus sans aucune mesure morphologique sont **conservés**, pas supprimés ; les doublons exacts sont 0, les doublons de clé 124 (légitimes : `Sample Number` se remet à zéro à chaque campagne), les doublons de mesures 1 paire, instruite → **deux individus distincts**, toutes deux conservées ; la règle IQR sur la masse donne les bornes `[1750, 6550]` et ne retire personne (plage observée 2700 à 6300 g) ; la table reconstruite `(344, 8)` rejoint la référence, effectifs par espèce 152, 124 et 68, aucune divergente sur les quatre mesures.
 
 ### Autour de 1.6
 
@@ -127,9 +127,9 @@ flowchart TD
 Chaque carnet suit les mêmes conventions :
 
 - **Concept-phare rendu visible.** Chaque carnet pose une démonstration non triviale qui exerce la capacité distinctive de l'outil — le refus du broadcasting, la lecture d'un axe tronqué, le quasi-doublon instruit, le signe de la corrélation inversé par le mélange des espèces.
-- **Exemples résolus et exercices cohabitent.** Les cellules d'exemple (solutions complètes) ne sont jamais stubbées ; les cellules d'exercice sont laissées à compléter (`# TODO etudiant`), avec indices et `# Etape N`. Le carnet s'exécute de bout en bout même exercices non complétés (jamais d'erreur volontaire).
-- **Les sorties sont lues, pas seulement produites.** Chaque carnet s'interrompt sur ses propres mesures (`0.30000000000000004`, `Identiques ? True`, `febriles : []`, `outer : 4`, `[3550, 4750]`, `-0.235`) et les met en discussion dans les sections qui suivent.
-- **Citations ancrées.** Chaque concept fondateur renvoie à son article canonique (blocknote `> **Référence.**` et cellule `## References` finale avec glose en français) ; la provenance des données de terrain est dans [`data/PROVENANCE.md`](data/PROVENANCE.md).
+- **Exemples résolus et exercices cohabitent.** Les cellules d'exemple (solutions complètes) ne sont jamais stubbées ; les cellules d'exercice sont laissées à compléter (`# TODO etudiant`, `# Etape N`, `# Indice` selon le carnet), avec au moins trois exercices par carnet, groupés dans un bloc d'exercices en fin de carnet. Le carnet s'exécute de bout en bout même exercices non complétés (jamais d'erreur volontaire).
+- **Les sorties sont lues, pas seulement produites.** Chaque carnet s'arrête sur ses propres mesures (`0.30000000000000004`, `Identiques ? True`, `febriles : []`, `how=outer : 4 lignes`, `IQR masse : [3550, 4750]`, `correlation (ensemble) : -0.235`) et les met en discussion dans les sections qui suivent.
+- **Citations ancrées.** Chaque carnet se clôt sur une cellule `## Références` qui reprend ses sources canoniques avec une glose en français ; les carnets 1.2 et 1.3 y insèrent en cours de route un repère en ligne (`> **Repère bibliographique.**`). La provenance des données de terrain est dans [`data/PROVENANCE.md`](data/PROVENANCE.md).
 - **Sorties réelles committées.** Les carnets sont exécutés (kernel `python3`), outputs et `execution_count` inclus — la preuve d'exécution fait partie du livrable.
 
 ## Objectifs d'apprentissage (série) — découverte
@@ -156,7 +156,7 @@ Chaque carnet suit les mêmes conventions :
 Un seul noyau porte la série : **`python3`**. Aucune installation n'est optionnelle pour les carnets qui la déclarent.
 
 - **`python3`** : tous les carnets. Le 1.1 n'utilise que la bibliothèque standard ; les suivants importent leurs dépendances au fur et à mesure.
-- **Dépendances** : `pip install numpy pandas matplotlib seaborn` installe ce que les carnets importent. Sans elles, 1.2 lève une `ImportError` dès la première cellule.
+- **Dépendances** : `pip install numpy pandas matplotlib seaborn` installe ce que les carnets importent. Sans elles, la première cellule de code de 1.2 (`import numpy as np`) échoue avant tout calcul.
 
 ## Suite logique — découverte
 
@@ -165,11 +165,11 @@ Ces fondations posées, la formation se poursuit sur deux axes complémentaires 
 - **[02-ML-Cours](../02-ML-Cours/README.md)** — le socle scikit-learn canonique (workflow ML, descente de gradient, régression, arbres, biais-variance, clustering) qui ouvre la boîte noire de `fit()`.
 - **[06-Agents-de-Donnees](../06-Agents-de-Donnees/README.md)** — le track LangChain (labs) qui passe « de la data aux agents IA » : on y interroge un `DataFrame` et on y entraîne un modèle.
 
-Le [Lab 1](../06-Agents-de-Donnees/Day1-Foundations/Labs/Lab1-PythonForDataScience.ipynb) fait le pont : il met en pratique, sur des données de ventes, exactement les gestes posés ici.
+Le [Lab 1](../06-Agents-de-Donnees/Day1-Foundations/Labs/Lab1-PythonForDataScience.ipynb) fait le pont : il met en pratique, sur des ventes synthétiques, exactement les gestes posés ici.
 
 ## Références transverses — recherche
 
-Les citations canoniques ancrées dans la série (cellule `## References` de chaque carnet) incluent : Van Rossum 1995 (*Python reference manual* — la syntaxe et la sémantique du langage, cadre du 1.1) ; Peters, Harvey & Dehghani 2021 (*Python tutorial*) ; Harris et al. 2020 (*Array programming with NumPy*, Nature 585) ; Oliphant 2006 (*Array programming with NumPy*, *Computing in Science & Engineering* 8) ; van der Walt et al. 2011 (*The NumPy array: a structure for efficient numerical computation*, *Computing in Science & Engineering* 13) ; McKinney 2010 (*Data structures for statistical computing in Python*, *Science in Python Conference*) et 2022 (*pandas 1.5.3*, *Zenodo*) ; Hunter 2007 (*Matplotlib: A 2D graphics environment*, *Computing in Science & Engineering* 9) ; Waskom 2021 (*seaborn: statistical data visualization*, *Journal of Open Source Software* 6) ; Wickham 2014 (*Tidy data*, *Journal of Statistical Software* 59) ; Pearson 1920 (*On a new form of the correlation between two variables*, *Biometrika* 15) ; Simpson 1951 (*The interpretation of interaction in contingency tables*, *JRSS* 15) ; Gorman, Williams & Fraser 2014 (*Ecological sexual dimorphism and environmental variability within a community of Antarctic penguins*, *PLoS ONE* 9) ; VanderPlas 2016 (*Python Data Science Handbook*, O'Reilly) ; Géron 2022 (*Hands-On Machine Learning with Scikit-Learn, Keras and TensorFlow*, 3ᵉ éd.).
+Les citations canoniques ancrées dans la série (cellule `## Références` de chaque carnet) incluent : Rossum, *The Python Tutorial* (chapitres 3 et 5, docs.python.org) et la documentation officielle « Reading and Writing Files » (le gestionnaire `with`, 1.1) ; Peters, *The Zen of Python* (`import this`, 1.1) ; Harris et al. 2020 (*Array programming with NumPy*, Nature 585) ; van der Walt, Colbert & Varoquaux 2011 (*The NumPy Array: A Structure for Efficient Numerical Computation*, *Computing in Science & Engineering* 13) ; Oliphant 2006 (*A Guide to NumPy*, Trelgol Publishing) — les trois du 1.2 ; McKinney 2010 (*Data Structures for Statistical Computing in Python*, SciPy 2010) et McKinney 2011 (*pandas: a Foundational Python Library for Data Analysis and Statistics*) — le 1.3 ; Hunter 2007 (« Matplotlib: A 2D Graphics Environment », *Computing in Science & Engineering* 9) et Waskom (*seaborn: statistical data visualization*) — le 1.4 ; Wickham 2014 (« Tidy Data », *Journal of Statistical Software* 59) — le 1.5 ; Pearson 1920 (« Notes on the History of Correlation », *Biometrika* 13) et Simpson 1951 (« The Interpretation of Interaction in Contingency Tables », *JRSS-B* 13) — le 1.6. McKinney, *Python for Data Analysis* (3ᵉ éd.) est cité par le 1.2, le 1.3 et le 1.6 ; VanderPlas 2016 (*Python Data Science Handbook*, O'Reilly) et Géron 2022 (*Hands-On Machine Learning with Scikit-Learn, Keras, and TensorFlow*, 3ᵉ éd.) par le 1.2. Les données de terrain viennent de la station Palmer LTER / K. Gorman (*Penguin size clutches*, 2007-2009) : voir [`data/PROVENANCE.md`](data/PROVENANCE.md).
 
 ## Conclusion — ce que vous emportez — découverte
 
@@ -181,8 +181,8 @@ Le geste du 1.1 — exécuter, puis **lire** la sortie — est le fil qui traver
 
 ### Pour prolonger
 
-- **Formaliser la suite** : [`Probas/`](../../../Probas/README.md) prend la suite — échantillonnage, tests, estimation et modèles probabilistes. Le 1.6 envoie vers cette suite explicitement : les statistiques descriptives répondent « que voit-on », pas « est-ce réel ».
-- **Monter d'un cran** : [`02-ML-Cours`](../02-ML-Cours/README.md) applique le vocabulaire de cette série à des modèles — le `DataFrame` devient matrice de conception, la graine du 1.2 devient protocole multi-seed.
+- **Formaliser la suite** : [`Probas/`](../../../Probas/README.md) prend la suite — « des observations à la décision » : inférence, théorie de la décision, modèles probabilistes sous PyMC, causalité. Le 1.6 envoie vers cette suite explicitement : les statistiques descriptives répondent « que voit-on », pas « est-ce réel ».
+- **Monter d'un cran** : [`02-ML-Cours`](../02-ML-Cours/README.md) applique le vocabulaire de cette série à des modèles — la table devient l'entrée du workflow ML, et la graine du 1.2 trouve sa suite dans la robustesse mesurée sur plusieurs graines (multi-seed).
 - **Réviser par la lecture** : les sections « À retenir » et « Vérifiez votre compréhension » de chaque carnet se relisent comme des fiches ; les exercices de fin sont le vrai travail, la relecture n'est que la correction.
 
 ---
