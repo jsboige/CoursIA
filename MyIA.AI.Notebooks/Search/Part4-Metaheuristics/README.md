@@ -63,7 +63,7 @@ Un README de série se lit à plusieurs vitesses : le parcours principal par les
 - **Vous creusez un palier** : la section [Approfondissements](#approfondissements-découverte) — un carnet à lettre ajoute un angle à son numéro d'ancrage et n'est pas nécessaire au fil.
 - **Vous cherchez la recherche en cours** : la [sous-série MGS vs mealpy](#sous-séries-découverte), puis [« Pour aller plus loin »](#pour-aller-plus-loin--niveau-recherche).
 
-Cette partie se compose de carnets .NET Interactive (C#), hébergés dans ce répertoire et consommant le sous-module voisin [`MetaGeneticSharp/`](../MetaGeneticSharp/). Deux exceptions : le carnet MGS-17b tourne sous un noyau Python, et MGS-20 existe en deux jumeaux — le Python d'origine et son portage C#, liés depuis la même ligne. Les comptes sont délégués au [catalogue vivant](../../../COURSE_CATALOG.generated.md).
+Cette partie se compose de carnets .NET Interactive (C#), hébergés dans ce répertoire et consommant le sous-module voisin [`MetaGeneticSharp/`](../MetaGeneticSharp/). Trois exceptions : le carnet MGS-17b tourne sous un noyau Python ; MGS-20 existe en deux jumeaux — le Python d'origine et son portage C#, liés depuis la même ligne ; et la sous-série `MGS-vs-mealpy/` compte un portage Rust de MGS-29, exécuté par le noyau `evcxr`. Les comptes sont délégués au [catalogue vivant](../../../COURSE_CATALOG.generated.md).
 
 ## Parcours principal (Découverte)
 
@@ -93,14 +93,6 @@ Cette partie se compose de carnets .NET Interactive (C#), hébergés dans ce ré
 
 Les jumeaux partagent la ligne de leur numéro : MGS-20 existe en Python (le carnet d'origine) et en C# (son portage). **Numérotation :** MGS-21 a été livré avant MGS-20, car le plan croisé ne dépend pas du langage de composition.
 
-**Ce que vous saurez faire à l'issue de cette partie :**
-
-1. **Reconstruire** une métaheuristique publiée (WOA, EO) à partir de primitives composables plutôt que d'en importer une boîte noire ;
-2. **Composer** des métaheuristiques via la grammaire fluente (`Match`, `Container`, `Scoped`) pour assembler des configurations hybrides ;
-3. **Structurer** une recherche par partition du génome en chromosomes composites (Eukaryote) ou par partition de la population en îles migratoires (Islands) ;
-4. **Évaluer** quand une composition custom bat une métaheuristique monolithique sur un paysage de fitness donné ;
-5. **Raisonner sur le problème avant l'algorithme** — puis sur le paramètre, puis sur la représentation : les trois réponses au No-Free-Lunch, et leurs limites mesurées.
-
 ## Objectifs d'apprentissage
 
 À l'issue de cette partie, vous serez capable de :
@@ -109,6 +101,7 @@ Les jumeaux partagent la ligne de leur numéro : MGS-20 existe en Python (le car
 2. **Composer** des métaheuristiques via la grammaire fluente (`Match`, `Container`, `Scoped`) pour assembler des configurations hybrides
 3. **Structurer** une recherche par partition du génome en chromosomes composites (Eukaryote — chaque sous-chromosome porte sa métaheuristique) ou par partition de la population en îles migratoires (Islands)
 4. **Évaluer** quand une composition custom bat une métaheuristique monolithique sur un paysage de fitness donné
+5. **Raisonner sur le problème avant l'algorithme** — puis sur le paramètre, puis sur la représentation : les trois réponses au No-Free-Lunch, et leurs limites mesurées
 
 ## Approfondissements (Découverte)
 
@@ -130,7 +123,7 @@ La trilogie 7b-7d couvre ainsi les huit fonctions canoniques du banc en projecti
 
 MGS-17 contrôle les paramètres d'un algorithme fixé ; sa lettre aborde la question en amont, par la **sélection** de l'algorithme à partir de mesures.
 
-- **[17b Empirical Algorithm Selection](MGS-17b-Empirical-Algorithm-Selection.ipynb)** — la sélection empirique d'algorithmes : cadre théorique (Rice 1976, Wolpert 1996, Smith-Miles 2009), protocole sur trois terrains, front de Pareto qualité-coût et discriminant, ponts entre séries. Le carnet est une **distillation d'un travail étudiant** (Theodore Deguest, L4 EPITA SCIA 2026) : le squelette livré — cadre théorique, plan en quatre tranches et environnement exécuté — est repris ici dans le parcours de la partie. Le noyau s'exécute via le kernel `coursia-ml-training` ; ce carnet est le seul de la partie en Python. *Prérequis en plus* : MGS-16 (sélection d'algorithme).
+- **[17b Empirical Algorithm Selection](MGS-17b-Empirical-Algorithm-Selection.ipynb)** — la sélection empirique d'algorithmes : cadre théorique (Rice 1976, Wolpert 1996, Smith-Miles 2009), protocole sur trois terrains, front de Pareto qualité-coût et discriminant, ponts entre séries. Le carnet est une **distillation d'un travail étudiant** (Theodore Deguest, L4 EPITA SCIA 2026) : le squelette livré — cadre théorique, plan en quatre tranches et environnement exécuté — est repris ici dans le parcours de la partie. Le noyau s'exécute via le kernel `coursia-ml-training`. *Prérequis en plus* : MGS-16 (sélection d'algorithme).
 
 ## Sous-séries (Découverte)
 
