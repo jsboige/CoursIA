@@ -116,7 +116,7 @@
       "etats_dates_portes": 0,
       "cout_mots": 35960,
       "cout_octets": 262856,
-      "temps_s": 3.0861753999924986,
+      "temps_s": 3.052691799995955,
       "dans_le_plafond": null
     },
     "B": {
@@ -537,8 +537,8 @@
     "plafond de sortie (900 mots) depasse par le bras B, C"
   ],
   "passe_valide": false,
-  "genere_le": "2026-11-28T20:21:41.448076+00:00",
-  "doc": "D:\\dev\\CoursIA-27376b\\docs\\genai\\pt16-sleep-dreaming-memoire-pre-enregistrement.md",
+  "genere_le": "2026-11-28T20:37:55.674437+00:00",
+  "doc": "docs/genai/pt16-sleep-dreaming-memoire-pre-enregistrement.md",
   "doc_sha256": "2035c76884dd14ee83515a42dde1b3f8e26a55188aecbb0167fa88bdcb984490",
   "temoin_non_ecriture": {
     "portee": "fichiers suivis (par leur statut git) et fichiers deja sales ou non suivis (par leur empreinte sha256) ; fichiers ignores non couverts ; le repertoire de passe est exclu, c'est le seul lieu ou la passe ecrit",
@@ -546,7 +546,7 @@
     "statut_change": [],
     "contenu_change": [],
     "indetermines": [],
-    "surveilles": 1,
+    "surveilles": 0,
     "non_emprientes": [],
     "conforme": true
   }

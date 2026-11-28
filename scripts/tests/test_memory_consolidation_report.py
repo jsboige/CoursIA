@@ -27,6 +27,7 @@ import importlib.util
 import inspect
 import json
 import pathlib
+import re
 import sys
 
 import pytest
@@ -366,6 +367,32 @@ def test_les_textes_publies_sont_ceux_que_l_instrument_a_notes():
         assert mesure["mots"] == note["sortie_mots"]
         # le prompt envoye est celui que l'organe rend depuis le scelle
         assert mesure["meta"]["prompt_sha256"] == rapport["prompts"][bras]["sha256"]
+
+
+@pytest.mark.skipif(not ARTEFACTS.is_dir(),
+                    reason="artefact de la passe de reference absent du depot")
+def test_l_artefact_publie_ne_porte_ni_adresse_ni_chemin_machine():
+    """La frontiere de publication se lit sur l'artefact, pas seulement sur
+    le code qui le produit : une regeneration faite avec un instrument
+    anterieur remettrait l'adresse du siege ou le chemin du poste dans le
+    fichier livre, alors que les tests de fonction, eux, resteraient verts.
+    """
+    rapport, sorties = _artefacts()
+    publie = json.dumps({"report": rapport, "sorties": sorties},
+                        ensure_ascii=False)
+    # ni adresse de proxy, ni reseau local
+    assert "base_url" not in publie
+    for adresse in ("127.0.0.1", "localhost:", "0.0.0.0"):
+        assert adresse not in publie, f"adresse de siege publiee : {adresse}"
+    # ni chemin absolu de machine (lettre de lecteur Windows ou racine POSIX)
+    chemins = re.findall(r"[A-Za-z]:[\\/][^\s\"']*", publie)
+    assert chemins == [], f"chemin machine publie : {chemins}"
+    # la provenance des trois bras ne retient que la forme de la requete
+    for bras in ("B", "C", "D"):
+        requete = rapport["provenance"][bras]["requete"]
+        assert set(requete) == {"messages", "system", "tools", "max_tokens"}
+    # le document scelle est cite relativement a la racine du depot
+    assert rapport["doc"] == "docs/genai/pt16-sleep-dreaming-memoire-pre-enregistrement.md"
 
 
 @pytest.mark.skipif(not ARTEFACTS.is_dir(),
