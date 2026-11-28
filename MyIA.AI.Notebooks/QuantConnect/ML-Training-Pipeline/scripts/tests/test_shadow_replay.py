@@ -29,7 +29,10 @@ from shadow_replay import (
     metrics,
     plan_qc,
     qc_benchmark_absent,
+    qc_control_name,
+    qc_freeze_control,
     QC_FROZEN_SESSIONS,
+    QC_MAX_END_GAP_DAYS,
     qc_daily_equity,
     qc_entrypoint,
     qc_frozen_sessions,
@@ -816,7 +819,8 @@ def test_cli_plan_qc_then_ingest_qc(qc_repo, tmp_path, capsys):
     assert main(base + ["freeze", "--id", "qc-demo", "--kind", "qc", "--sha", "HEAD",
                         "--entrypoint", "qcproj:4242", "--params", '{"weight": 0.6}',
                         "--fee-model", "QC default", "--frozen-on", "2025-10-01",
-                        "--repo", str(qc_repo)]) == 0
+                        "--repo", str(qc_repo), "--control-dir",
+                        str(_control_dir(tmp_path, "qc-demo", "2025-10-01"))]) == 0
     capsys.readouterr()
 
     # The local replay leaves QC candidates to plan-qc / ingest-qc.
@@ -1011,3 +1015,132 @@ def test_cli_ingest_qc_reads_the_witness_dir(tmp_path, capsys):
     assert printed[0] == "WITNESS qc-demo: publication read on the chart 'Benchmark' of other-v1"
     rows = load_rows(out)
     assert len(rows) == 1 and rows[0]["candidate"] == "qc-demo"
+
+
+# ---------------------------------------------------------------- garde au gel (#28997)
+
+def _control(frozen_on: str, cid: str = "qc-demo", **overrides) -> dict:
+    """Sortie de `read_backtest` du backtest de controle, lance avec `end` = D."""
+    return {"backtestId": "c0ffee", "name": qc_control_name(cid, frozen_on), "completed": True,
+            "error": "", **overrides}
+
+
+def _published_until(last: str, n_days: int = 89) -> dict:
+    """Graphique `Benchmark` qui cote un marche, un point par jour jusqu'a `last` compris."""
+    start = dt.date.fromisoformat(last) - dt.timedelta(days=n_days - 1)
+    return _live_benchmark(str(start), n_days)
+
+
+def _control_dir(tmp_path: Path, cid: str, frozen_on: str, backtest: dict | None = None,
+                 benchmark: dict | None = None) -> Path:
+    """Ce que l'operateur enregistre apres le backtest de controle, passe en `--control-dir`."""
+    d = tmp_path / f"control-{cid}"
+    d.mkdir(exist_ok=True)
+    last = str(dt.date.fromisoformat(frozen_on) - dt.timedelta(days=1))
+    (d / "backtest.json").write_text(json.dumps(backtest or _control(frozen_on, cid)),
+                                     encoding="utf-8")
+    (d / "benchmark.json").write_text(json.dumps(benchmark or _published_until(last)),
+                                      encoding="utf-8")
+    return d
+
+
+def test_qc_freeze_control_accepts_the_measured_control():
+    # Controle de drk-kernel-v3 sur le compte perso (backtest b42d4a11, 2026-11-28) : le
+    # dernier point du graphique `Benchmark` tombe le 27, la derniere seance publiee.
+    assert qc_freeze_control("qc-demo", "2026-11-28", _control("2026-11-28"),
+                             _published_until("2026-11-27")) == "2026-11-27"
+
+
+def test_qc_freeze_control_refuses_the_sponsored_space_truncation():
+    # Projet 40085065 de l'espace sponsorise, 2026-11-27 : un backtest demande jusqu'au 27/11
+    # s'arrete le 28/08, sans erreur. Chaque passage serait refuse par `ingest-qc`.
+    with pytest.raises(ValueError, match=r"^qc-demo: chart 'Benchmark' of the control ends on "
+                                         r"2026-08-28, 91 days before the freeze date "
+                                         r"2026-11-27 -- the backtest end is cut short"):
+        qc_freeze_control("qc-demo", "2026-11-27", _control("2026-11-27"),
+                          _published_until("2026-08-28"))
+
+
+def test_qc_freeze_control_admits_the_same_gap_as_ingest_qc():
+    # La borne est celle d'`ingest-qc` : un gel accepte ne doit pas produire un passage
+    # refuse pour la meme raison, et inversement.
+    day = dt.date(2026, 11, 28)
+    edge = str(day - dt.timedelta(days=QC_MAX_END_GAP_DAYS))
+    late = str(day - dt.timedelta(days=QC_MAX_END_GAP_DAYS + 1))
+    assert qc_freeze_control("qc-demo", str(day), _control(str(day)),
+                             _published_until(edge)) == edge
+    with pytest.raises(ValueError, match=f"ends on {late}, {QC_MAX_END_GAP_DAYS + 1} days"):
+        qc_freeze_control("qc-demo", str(day), _control(str(day)), _published_until(late))
+
+
+def test_qc_freeze_control_refuses_a_project_without_benchmark():
+    # fs774, splits-lo, levetf-base, levetf-postfix : IB sans `set_benchmark`, graphique a 0.0.
+    with pytest.raises(ValueError, match=r"^qc-demo: chart 'Benchmark' of the control is 0\.0 "
+                                         r"on its 89 points -- the project sets no benchmark"):
+        qc_freeze_control("qc-demo", "2026-11-28", _control("2026-11-28"),
+                          _zero_benchmark("2026-09-01", 89))
+
+
+@pytest.mark.parametrize("change, message", [
+    ({"completed": False}, "control backtest not completed"),
+    ({"error": "Runtime Error: boom"}, "control backtest failed: Runtime Error: boom"),
+    ({"name": "shadow-qc-demo-2026-11-28"},
+     "control backtest 'shadow-qc-demo-2026-11-28' is not 'control-qc-demo-2026-11-28'"),
+    ({"name": "control-qc-demo-2026-11-20"}, "is not 'control-qc-demo-2026-11-28'"),
+])
+def test_qc_freeze_control_refuses_the_backtest(change, message):
+    with pytest.raises(ValueError, match=message):
+        qc_freeze_control("qc-demo", "2026-11-28", _control("2026-11-28", **change),
+                          _published_until("2026-11-27"))
+
+
+def test_qc_freeze_control_refuses_an_empty_chart():
+    # Un backtest dont la fenetre tombe entierement apres la fin tronquee ne trace rien.
+    with pytest.raises(ValueError, match="missing series 'Benchmark'"):
+        qc_freeze_control("qc-demo", "2026-11-28", _control("2026-11-28"),
+                          {"name": "Benchmark", "series": {}})
+
+
+def test_cli_freeze_qc_requires_a_passed_control(qc_repo, tmp_path, capsys):
+    reg, out = tmp_path / "registry.json", tmp_path / "passes.csv"
+    args = ["--registry", str(reg), "--csv", str(out), "freeze", "--id", "qc-demo", "--kind",
+            "qc", "--sha", "HEAD", "--entrypoint", "qcproj:4242", "--fee-model", "QC default",
+            "--frozen-on", "2026-11-28", "--repo", str(qc_repo)]
+
+    assert main(args) == 1
+    assert ("INVALID qc-demo: a qc candidate is frozen after a control backtest only -- run "
+            "'control-qc-demo-2026-11-28' on its project with end = 2026-11-28") in \
+        capsys.readouterr().out
+    assert not reg.exists()
+
+    control = tmp_path / "control"
+    control.mkdir()
+    (control / "backtest.json").write_text(json.dumps(_control("2026-11-28")), encoding="utf-8")
+    assert main(args + ["--control-dir", str(control)]) == 1
+    assert "INVALID qc-demo: control dir lacks benchmark.json" in capsys.readouterr().out
+
+    truncated = _control_dir(tmp_path, "qc-demo", "2026-11-28",
+                             benchmark=_published_until("2026-08-28"))
+    assert main(args + ["--control-dir", str(truncated)]) == 1
+    assert "92 days before the freeze date 2026-11-28" in capsys.readouterr().out
+    assert not reg.exists()
+
+    passed = _control_dir(tmp_path, "qc-demo", "2026-11-28",
+                          benchmark=_published_until("2026-11-27"))
+    assert main(args + ["--control-dir", str(passed)]) == 0
+    printed = capsys.readouterr().out.splitlines()
+    assert printed[0] == ("CONTROL qc-demo: backtest c0ffee, chart 'Benchmark' published up to "
+                          "2026-11-27")
+    assert json.loads(printed[1])["id"] == "qc-demo"
+    assert [c["id"] for c in load_registry(reg)] == ["qc-demo"]
+
+
+def test_cli_freeze_local_refuses_a_control_dir(repo, tmp_path, capsys):
+    reg, out = tmp_path / "registry.json", tmp_path / "passes.csv"
+    assert main(["--registry", str(reg), "--csv", str(out), "freeze", "--id", "demo-v1",
+                 "--kind", "local", "--sha", "HEAD", "--entrypoint", "strats/strat.py:run",
+                 "--fee-model", "5bps notional", "--repo", str(repo), "--control-dir",
+                 str(_control_dir(tmp_path, "demo-v1", "2026-11-28"))]) == 1
+    assert "INVALID demo-v1: --control-dir applies to qc candidates only" in \
+        capsys.readouterr().out
+    assert not reg.exists()

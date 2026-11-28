@@ -110,10 +110,23 @@ python scripts/shadow_replay.py --registry shadow/registry.json --csv shadow/pas
 python scripts/shadow_replay.py --registry shadow/registry.json --csv shadow/passes.csv \
   replay-local --series-dir <dossier hors dépôt>
 
-# Candidate QC : geler, puis préparer le passage (fichiers gelés + plan.json par candidate)
+```
+
+Une candidate QC ne se gèle qu'après un backtest de contrôle sur son projet, lancé avant le gel par le MCP QuantConnect :
+
+1. pousser dans le projet QC du point d'entrée les fichiers du projet au SHA à geler, puis compiler ;
+2. `create_backtest` nommé `control-<identifiant>-<D>`, avec les paramètres `end` = D et `start` quelques mois plus tôt ;
+3. relire `read_backtest` jusqu'à `completed: true` et enregistrer sa sortie dans `backtest.json`, dans un dossier de contrôle hors dépôt ;
+4. `read_backtest_chart` avec `name` = `Benchmark`, sur la fenêtre du backtest, et `out_path` = `<dossier de contrôle>/benchmark.json`.
+
+`freeze --kind qc` refuse le gel sans `--control-dir`, et aussi quand le contrôle n'est pas terminé, a échoué, ne porte pas ce nom, quand son graphique `Benchmark` vaut 0.0 partout (le projet n'appelle pas `set_benchmark`) ou quand ce graphique s'arrête plus de `QC_MAX_END_GAP_DAYS` jours avant D, la borne de `ingest-qc`. Ce dernier cas est celui de l'espace QC sponsorisé, qui arrête un backtest à J-90 sans erreur (#28997) : sans ce contrôle, le défaut ne se verrait qu'au premier passage, un mois après le gel, et tous les passages seraient refusés.
+
+```bash
+# Candidate QC : geler avec son contrôle, puis préparer le passage (fichiers gelés + plan.json par candidate)
 python scripts/shadow_replay.py --registry shadow/registry.json --csv shadow/passes.csv \
   freeze --id <identifiant> --kind qc --sha <commit> \
-  --entrypoint <chemin/du/projet>:<identifiant QC> --fee-model "modèle de frais par défaut de QC"
+  --entrypoint <chemin/du/projet>:<identifiant QC> --fee-model "modèle de frais par défaut de QC" \
+  --control-dir <dossier de contrôle>
 python scripts/shadow_replay.py --registry shadow/registry.json --csv shadow/passes.csv \
   plan-qc --out-dir <dossier hors dépôt>
 ```
