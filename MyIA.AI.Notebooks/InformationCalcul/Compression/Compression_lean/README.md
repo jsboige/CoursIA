@@ -8,6 +8,24 @@ puis, par le module `Kolmogorov`, du cœur combinatoire de
 Décision **D4** de l'EPIC [#18706](https://github.com/jsboige/CoursIA/issues/18706) :
 lake dédié `Compression_lean/`, mathlib seule.
 
+[↑ Série Compression](../README.md) · [Hub Information et calcul](../../README.md)
+
+## Comment lire ce README — Licence et Recherche
+
+- **Vous venez des carnets Python** : commencez par les deux carnets compagnons
+  ci-dessous. Ils importent les modules réels du lake et les font travailler par
+  des `#eval` ; aucune définition n'y est recopiée.
+- **Vous voulez les énoncés** : les sections « Module » décrivent chaque fichier
+  du lake, du code préfixe (`PrefixCodes`) à la complexité de Kolmogorov
+  (`Kolmogorov`), avec les théorèmes qu'il établit.
+- **Vous voulez compiler** : la section « Build » donne la commande, la section
+  « i18n » la convention des jumeaux FR et EN.
+
+| Carnet | Ce qu'on y apprend | Public | Pour approfondir |
+| --- | --- | --- | --- |
+| [01b — Kraft et McMillan en Lean 4](Compression-01b-Kraft-McMillan-Lean.ipynb) | La somme de Kraft d'un arbre de code, saturée par le code `(1, 2, 3, 3)` du carnet 02 ; le décodage préfixe et son aller-retour exact ; la réciproque de McMillan, construite par le code canonique à partir de la seule bande de longueurs ; en annexe, l'arc Huffman du lake jusqu'à `huffman_optimal`. Les axiomes de chaque pilier sont imprimés, et un encart dit ce que Mathlib fournit déjà (l'inégalité) et ce que le lake ajoute (la direction constructive). | Licence ; après les carnets Python 01 et 02, kernel `lean4-wsl`. | Les exercices du carnet : prédire la somme de Kraft d'un arbre complet, décoder un flux tronqué, réaliser une bande de longueurs libre. |
+| [06b — MDL et Kolmogorov en Lean 4](Compression-06b-MDLKolmogorov-Lean.ipynb) | Le cœur combinatoire du carnet Python 06, sans machine de Turing : l'inégalité de Kraft force une borne de comptage des mots courts, donc des données nommables, donc l'incompressibilité ; à modèle fixé, la part du modèle dans la facture MDL tend vers zéro. | Recherche ; après 01b et le carnet Python 06. | Les exercices du carnet : compter les données nommées en peu de bits, appliquer la borne d'incompressibilité, voir décroître la part du modèle quand les données grossissent. |
+
 ## Module `PrefixCodes` (pli 1/2)
 
 1. **Arbres de codes** (`CodeTree`, `leafWords`) — un code binaire est vu
