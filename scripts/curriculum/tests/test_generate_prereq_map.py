@@ -383,13 +383,25 @@ class TestRealInventory:
         }
 
     def test_carnet_deplace_absent_du_disque_n_entre_pas(self, tmp_path):
-        """Un carnet declare mais inexistant n'est pas un carnet reel."""
+        """Un carnet declare mais inexistant n'est pas un carnet reel.
+
+        La serie porte DEUX carnets dans `HOME` pour UN dans `SISTER` : sans
+        majorite, l'egalite ne deplacerait personne, la garde `is_file()` ne
+        serait jamais atteinte, et le temoin passerait avec ou sans elle. Avec
+        la majorite, `nb07` est vraiment deplace -- et son absence du disque se
+        voit.
+        """
         series = _series_for_disk("z3", [
             (f"{self.HOME}/nb01.ipynb", "Z3-Linq2Z3/nb01"),
+            (f"{self.HOME}/nb02.ipynb", "Z3-Linq2Z3/nb02"),
             (f"{self.SISTER}/nb07.ipynb", "Z3-Linq2Z3/nb07"),
         ])
-        _touch(tmp_path, f"{self.HOME}/nb01.ipynb")
-        assert gpm.real_inventory(series, root=tmp_path) == {f"{self.HOME}/nb01.ipynb"}
+        _touch(tmp_path, f"{self.HOME}/nb01.ipynb", f"{self.HOME}/nb02.ipynb")
+        assert gpm.relocated_notebooks(series) == {f"{self.SISTER}/nb07.ipynb"}
+        assert gpm.real_inventory(series, root=tmp_path) == {
+            f"{self.HOME}/nb01.ipynb",
+            f"{self.HOME}/nb02.ipynb",
+        }
 
     def test_dossier_de_la_serie_absent_inventaire_vide(self, tmp_path):
         """Dossier introuvable : inventaire vide, la serie est « non mesuree »."""
