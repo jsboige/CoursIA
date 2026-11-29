@@ -27,9 +27,11 @@ predicate and logs one ``guard-fx13`` event per evaluation.
 
 These tests load ``prover/p4_final_verify.py`` by file path -- the module is
 stdlib-only by design and importing ``prover/__init__.py`` would drag the
-LLM stack -- and import the provers helpers through ``prover.provers``, the
-same way ``test_prover_guards.py`` does. No Lean build is run here: the
-native half is exercised through stub probes.
+LLM stack -- and import the provers helpers through ``prover.provers``.
+That module needs the LLM stack, which the CI leg collecting this file does
+not install: its absence is tolerated at import and skips only the tests
+that use it (18 of 36 on a bare runner). The text half runs there. No Lean
+build is run here: the native half is exercised through stub probes.
 """
 
 from __future__ import annotations
@@ -37,6 +39,8 @@ from __future__ import annotations
 import importlib.util
 import sys
 from pathlib import Path
+
+import pytest
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -55,16 +59,51 @@ _declaration_count = _p4._declaration_count
 _expected_bare_name = _p4._expected_bare_name
 _namespace_path = _p4._namespace_path
 
-import prover.provers as pv  # noqa: E402
-from prover.provers import (  # noqa: E402
-    _autonomous_success_gate,
-    _axiom_resolution,
-    _demo_target_name,
-    _stmt_mutation_guard,
-    _structural_proof_decision,
-    _structural_proof_eligible,
-    _structural_proof_verdict,
-)
+#: The stack packages whose absence makes ``prover.provers`` unimportable --
+#: the same pair ``tests/conftest.py`` reclassifies at RUN time (#21331).
+_STACK_PACKAGES = ("agent_framework", "agent_framework_openai")
+
+try:
+    import prover.provers as pv  # noqa: E402
+    from prover.provers import (  # noqa: E402
+        _autonomous_success_gate,
+        _axiom_resolution,
+        _demo_target_name,
+        _stmt_mutation_guard,
+        _structural_proof_decision,
+        _structural_proof_eligible,
+        _structural_proof_verdict,
+    )
+except ModuleNotFoundError as _exc:  # bare runner (#21331)
+    if _exc.name not in _STACK_PACKAGES:
+        raise
+    pv = None
+
+#: Names bound by the block above. The conftest of this directory turns a
+#: stack absence into a SKIP at RUN time only: a module-level import that
+#: fails kills the COLLECTION of the whole leg. The import is therefore
+#: tolerated here, and a test that mentions one of these names is skipped on
+#: a bare runner -- the text half of the gate, stdlib-only, keeps running.
+_PROVERS_NAMES = frozenset({
+    "pv",
+    "_autonomous_success_gate",
+    "_axiom_resolution",
+    "_demo_target_name",
+    "_stmt_mutation_guard",
+    "_structural_proof_decision",
+    "_structural_proof_eligible",
+    "_structural_proof_verdict",
+})
+
+
+@pytest.fixture(autouse=True)
+def _skip_the_provers_half_on_a_bare_runner(request):
+    if pv is not None:
+        return
+    if _PROVERS_NAMES.intersection(request.function.__code__.co_names):
+        pytest.skip(
+            "prover.provers needs the LLM stack -- skipped on bare runner (#21331)"
+        )
 
 
 # --- the DEMO 55 shape (CooperativeGames/Basic.lean, header line 278) -----
