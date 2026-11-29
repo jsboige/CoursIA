@@ -1506,6 +1506,75 @@ def splice_sorry_replacement(lines: List[str], sorry_line: int,
     return new_lines, len(replacement_lines), line_shift
 
 
+def build_verdict_absence(result: dict) -> Tuple[Optional[str], str]:
+    """Rend la raison pour laquelle ``result`` ne porte AUCUN verdict de build.
+
+    Le build passe par l'organe confine (``scripts/lean/lean_exec.py``,
+    #15666), qui peut le REFUSER -- ``organ_refused`` (admission saturee, lake
+    sans backend epingle, rc -2) -- ou le tuer a son budget horloge
+    (``wall_clock_timeout``). Sa sortie est alors vide ou tronquee : aucun
+    ``error:`` n'y est parsable, et une decision prise sur la seule sortie lit
+    « zero erreur » comme « compile ». Mesure fondatrice (banc #24581, passe
+    c6d du 29/11, DEMO 55) : sonde dite compilante sur la tactique
+    ``exact hb.core_nonempty`` alors qu'aucun build n'avait tourne.
+
+    Returns:
+        ``(None, "")`` quand le build a produit un verdict, sinon
+        ``(kind, detail)`` avec ``kind`` parmi ``organ_refused``,
+        ``wall_clock_timeout`` et ``no_verdict`` (echec declare sans sortie :
+        absence de verdict, jamais preuve d'echec).
+    """
+    if result.get("organ_refused"):
+        return ("organ_refused",
+                str(result.get("organ_refused_reason") or "(no reason given)"))
+    if result.get("wall_clock_timeout"):
+        return ("wall_clock_timeout",
+                f"wall-clock budget exhausted (timeout_s={result.get('timeout_s')})")
+    if result.get("success") is False and not str(
+            result.get("raw_output", "") or "").strip():
+        return ("no_verdict", "build reported failure with an empty output")
+    return (None, "")
+
+
+def _absent_verdict_result(stage: str, absence: str, detail: str,
+                           source: dict, sorry_line: int) -> dict:
+    """Payload uniforme d'une absence de verdict (sonde ou rebuild reel).
+
+    ``stage`` vaut ``probe`` ou ``persist`` ; ``error_type`` devient
+    ``<stage>_<absence>``. Le contrat est le meme que celui d'un echec
+    ordinaire -- plus ``verdict_absent`` et les champs d'organe -- pour que
+    l'appelant n'ait pas a distinguer deux formes.
+    """
+    where = "isolated probe build" if stage == "probe" else "real-module rebuild"
+    refused = absence == "organ_refused"
+    error_msg = (
+        f"NO COMPILE VERDICT: the {where} did not run to a verdict "
+        f"({absence}: {detail}). The tactic is neither confirmed nor "
+        f"refuted -- this is NOT a tactic failure. See #15666."
+    )
+    return {
+        "success": False,
+        "errors": error_msg,
+        "raw_error": error_msg[:500],
+        "error_type": f"{stage}_{absence}",
+        "residual_goals": [],
+        "distant_errors": [],
+        "all_errors": source.get("errors", ""),
+        "time_s": source.get("time_s", 0),
+        "backend": source.get("backend", ""),
+        "persisted": False,
+        "real_build_ok": False if stage == "persist" else None,
+        "resolved_sorry_line": sorry_line,
+        "statement_sorry_defs": [],
+        "axiom_probe": None,
+        "verdict_absent": absence,
+        "organ_refused": refused,
+        "organ_refused_reason": (
+            str(source.get("organ_refused_reason") or "") or None
+            if refused else None),
+    }
+
+
 def verify_sorry_replacement(filepath: str, sorry_line: int, replacement: str,
                              imports: Optional[str] = None,
                              persist_on_success: bool = False) -> dict:
@@ -1530,6 +1599,13 @@ def verify_sorry_replacement(filepath: str, sorry_line: int, replacement: str,
         ``persisted`` (bool: the real file now holds the replacement) and
         ``real_build_ok`` (bool|None: real-module rebuild verdict, None if not
         attempted).
+
+    Fail closed: when either build returns NO verdict (organ refusal, wall-clock
+    kill, failure with an empty output) the result is ``success=False`` with
+    ``error_type`` ``<stage>_<organ_refused|wall_clock_timeout|no_verdict>``,
+    ``verdict_absent`` naming the cause and ``organ_refused``/``
+    organ_refused_reason`` mirrored -- the tactic is neither confirmed nor
+    refuted, and the real file is restored untouched (#24581).
     """
     filepath = _require_str("filepath", filepath)
     replacement = _require_str("replacement", replacement, allow_empty=True)
@@ -1599,6 +1675,15 @@ def verify_sorry_replacement(filepath: str, sorry_line: int, replacement: str,
     # Filter errors to only those near the target sorry line
     # (``line_shift`` comes from splice_sorry_replacement above).
     raw_output = result.get("raw_output", "")
+
+    # Fail closed when the build produced NO verdict (#24581, banc c6d du
+    # 29/11): an organ refusal or a wall-clock kill leaves an empty output,
+    # whose absence of ``error:`` lines the parsing below would read as
+    # "compiles". The probe file is already removed at this point.
+    absence, absence_detail = build_verdict_absence(result)
+    if absence:
+        return _absent_verdict_result("probe", absence, absence_detail,
+                                      result, sorry_line)
 
     # Collect ALL error locations first
     all_error_lines = []
@@ -1788,6 +1873,10 @@ def verify_sorry_replacement(filepath: str, sorry_line: int, replacement: str,
     # broken or with a regressed proof.
     persisted = False
     real_build_ok = None
+    # Champs d'absence de verdict (None / False quand un verdict a eu lieu).
+    verdict_absent = None
+    organ_refused = False
+    organ_refused_reason = None
     if is_success and persist_on_success:
         original_content = content
         try:
@@ -1813,7 +1902,27 @@ def verify_sorry_replacement(filepath: str, sorry_line: int, replacement: str,
             implicit_sorry = count_implicit_sorries(real_output) > 0
             sorry_dropped = (count_real_sorries(new_content)
                              < count_real_sorries(original_content))
-            if real_has_error or implicit_sorry or not sorry_dropped:
+            # Fail closed on a rebuild that produced NO verdict (#24581):
+            # the three checks above read an empty output as "clean" -- an
+            # organ refusal would otherwise be written back as a proven
+            # replacement. Restore the original and report the cause.
+            real_absence, real_detail = build_verdict_absence(real_result)
+            if real_absence:
+                Path(filepath).write_text(original_content, encoding="utf-8", newline="")
+                is_success = False
+                real_build_ok = False
+                error_type = f"persist_{real_absence}"
+                error_msg = (
+                    "Replacement compiled in isolation but the real module "
+                    f"rebuild produced NO VERDICT ({real_absence}: "
+                    f"{real_detail}). Original restored."
+                )
+                verdict_absent = real_absence
+                organ_refused = bool(real_result.get("organ_refused"))
+                organ_refused_reason = (
+                    str(real_result.get("organ_refused_reason") or "") or None
+                    if organ_refused else None)
+            elif real_has_error or implicit_sorry or not sorry_dropped:
                 Path(filepath).write_text(original_content, encoding="utf-8", newline="")
                 is_success = False
                 real_build_ok = False
@@ -1872,6 +1981,10 @@ def verify_sorry_replacement(filepath: str, sorry_line: int, replacement: str,
         # axiom probe) evidence, for caller-side reporting/telemetry.
         "statement_sorry_defs": statement_sorry_defs,
         "axiom_probe": axiom_probe_note or None,
+        # #24581: absence de verdict (sonde OU rebuild reel) et cause d'organe.
+        "verdict_absent": verdict_absent,
+        "organ_refused": organ_refused,
+        "organ_refused_reason": organ_refused_reason,
     }
 
 
