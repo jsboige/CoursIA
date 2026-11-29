@@ -1,0 +1,597 @@
+# SW-08 SHACL : validation de donnees RDF avec trois moteurs.
+#
+#   Python : pySHACL + rdflib  |  C# : dotNetRDF  |  Rust : crate `shacl` du
+#   projet rudof, sur la famille oxigraph (`oxrdf`, `oxttl`).
+#
+# Les cellules du carnet Rust portent le meme rang que celles du carnet Python
+# (portage cellule a cellule). Le jumeau C# a sa propre structure (14 cellules
+# de code) et ne porte que cinq des neuf validations : personnes, article,
+# demonstration des severites, contact (`sh:or`) et livre.
+#
+# Deux conventions de lecture, propres a ce fichier :
+#
+# - `*_paires` : le groupe capture est la valeur de conformite ou la premiere
+#   ligne attendue ; des assertions (lookaheads) exigent que chacune des
+#   lignes attendues figure dans la cellule. Une ligne absente fait echouer
+#   l'extraction (fail-CLOSED). Le compte des resultats etant mesure par
+#   ailleurs, la presence de toutes les lignes attendues identifie l'ensemble
+#   exact des noeuds signales.
+# - `*_severites` : le groupe capture est la ligne de conformite ; des
+#   assertions bornent le nombre de lignes `Severity: sh:<niveau>` de la
+#   cellule (au moins N, au plus N).
+#
+# Les messages des resultats ne sont pas compares. Le moteur `shacl` n'imprime
+# le `sh:message` d'une forme que sur la contrainte qui le porte : une forme
+# `sh:or` rend `OR not satisfied`, et une contrainte sans message rend le
+# message par defaut du moteur (`MinCount(1) not satisfied`). Ces ecarts sont
+# declares dans `twin_pairs.d/sw-8-shacl.yaml`.
+- name: "SW-08 SHACL"
+  family: SemanticWeb
+  python: MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-08-SHACL-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-08-SHACL-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-08-SHACL-Rust.ipynb
+  measures:
+    - id: formes_total
+      description: "Graphe des formes person-shape.ttl : nombre de triplets charges"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: "Graphe des formes charge : (\\d+) triples"
+          transform: digits
+        rust:
+          cell: 9
+          pattern: "Graphe des formes charge : (\\d+) triples"
+          transform: digits
+        csharp:
+          cell: 7
+          pattern: "Graphe des formes charge : (\\d+) triplets"
+          transform: digits
+    - id: donnees_total
+      description: "Graphe de donnees person-data.ttl : nombre de triplets charges"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: "Graphe de donnees charge : (\\d+) triples"
+          transform: digits
+        rust:
+          cell: 15
+          pattern: "Graphe de donnees charge : (\\d+) triples"
+          transform: digits
+        csharp:
+          cell: 12
+          pattern: "Graphe de donnees charge : (\\d+) triplets"
+          transform: digits
+    - id: personne_conforme
+      description: "PersonShape sur les sept personnes : conformite du graphe de donnees"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "Les donnees sont conformes : (\\w+)"
+          transform: text
+        rust:
+          cell: 18
+          pattern: "Les donnees sont conformes : (\\w+)"
+          transform: text
+        csharp:
+          cell: 14
+          pattern: "Les donnees sont conformes : (\\w+)"
+          transform: text
+    - id: personne_resultats
+      description: "PersonShape : nombre de resultats du rapport de validation"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "Results \\((\\d+)\\)"
+          transform: digits
+        rust:
+          cell: 18
+          pattern: "Results \\((\\d+)\\)"
+          transform: digits
+        csharp:
+          cell: 14
+          pattern: "Nombre de resultats \\(violations \\+ warnings \\+ infos\\) : (\\d+)"
+          transform: digits
+    - id: personne_violations
+      description: "PersonShape : nombre total de violations du tableau synthetique"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "Nombre total de violations : (\\d+)"
+          transform: digits
+        rust:
+          cell: 20
+          pattern: "Nombre total de violations : (\\d+)"
+          transform: digits
+        csharp:
+          cell: 15
+          pattern: "Nombre total de violations : (\\d+)"
+          transform: digits
+    # Les cinq lignes attendues du tableau (noeud, propriete, severite). Le
+    # groupe capture la premiere ; les assertions exigent les quatre autres.
+    - id: personne_paires
+      description: "PersonShape : les cinq noeuds signales (charlie/name, diana/age, eve/mbox, frank/name, grace/knows), tous en Violation"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "(charlie\\s+name)(?=\\s+Violation)(?=[\\s\\S]*diana\\s+age\\s+Violation)(?=[\\s\\S]*eve\\s+mbox\\s+Violation)(?=[\\s\\S]*frank\\s+name\\s+Violation)(?=[\\s\\S]*grace\\s+knows\\s+Violation)"
+          transform: labels
+        rust:
+          cell: 20
+          pattern: "(charlie\\s+name)(?=\\s+Violation)(?=[\\s\\S]*diana\\s+age\\s+Violation)(?=[\\s\\S]*eve\\s+mbox\\s+Violation)(?=[\\s\\S]*frank\\s+name\\s+Violation)(?=[\\s\\S]*grace\\s+knows\\s+Violation)"
+          transform: labels
+        csharp:
+          cell: 15
+          pattern: "(charlie\\s+name)(?=\\s+\\w+\\s+Violation)(?=[\\s\\S]*diana\\s+age\\s+\\w+\\s+Violation)(?=[\\s\\S]*eve\\s+mbox\\s+\\w+\\s+Violation)(?=[\\s\\S]*frank\\s+name\\s+\\w+\\s+Violation)(?=[\\s\\S]*grace\\s+knows\\s+\\w+\\s+Violation)"
+          transform: labels
+    - id: article_conforme
+      description: "ArticleShape sur les quatre articles : conformite"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 27
+          pattern: "Conforme : (\\w+)"
+          transform: text
+        rust:
+          cell: 27
+          pattern: "Conforme : (\\w+)"
+          transform: text
+        csharp:
+          cell: 18
+          pattern: "Conforme : (\\w+)"
+          transform: text
+    - id: article_resultats
+      description: "ArticleShape : nombre de resultats du rapport de validation"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 27
+          pattern: "Results \\((\\d+)\\)"
+          transform: digits
+        rust:
+          cell: 27
+          pattern: "Results \\((\\d+)\\)"
+          transform: digits
+        csharp:
+          cell: 18
+          pattern: "Violations : (\\d+)"
+          transform: digits
+    # L'ecart tempere ((?:(?!Focus Node:)[\\s\\S]){0,300}?) empeche une
+    # assertion de passer d'un resultat au suivant : le chemin cherche
+    # appartient au noeud focus de l'assertion.
+    - id: article_paires
+      description: "ArticleShape : les quatre resultats attendus (article2/headline, article3/author, article3/headline, article4/wordCount)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 27
+          pattern: "(Conforme : \\w+)(?=[\\s\\S]*Focus Node: ex:article2(?:(?!Focus Node:)[\\s\\S]){0,300}?Result Path: schema1:headline)(?=[\\s\\S]*Focus Node: ex:article3(?:(?!Focus Node:)[\\s\\S]){0,300}?Result Path: schema1:author)(?=[\\s\\S]*Focus Node: ex:article3(?:(?!Focus Node:)[\\s\\S]){0,300}?Result Path: schema1:headline)(?=[\\s\\S]*Focus Node: ex:article4(?:(?!Focus Node:)[\\s\\S]){0,300}?Result Path: schema1:wordCount)"
+          transform: text
+        rust:
+          cell: 27
+          pattern: "(Conforme : \\w+)(?=[\\s\\S]*Focus Node: ex:article2(?:(?!Focus Node:)[\\s\\S]){0,300}?Result Path: schema:headline)(?=[\\s\\S]*Focus Node: ex:article3(?:(?!Focus Node:)[\\s\\S]){0,300}?Result Path: schema:author)(?=[\\s\\S]*Focus Node: ex:article3(?:(?!Focus Node:)[\\s\\S]){0,300}?Result Path: schema:headline)(?=[\\s\\S]*Focus Node: ex:article4(?:(?!Focus Node:)[\\s\\S]){0,300}?Result Path: schema:wordCount)"
+          transform: text
+        csharp:
+          cell: 18
+          pattern: "(Conforme : \\w+)(?=[\\s\\S]*article2 / headline -> )(?=[\\s\\S]*article3 / author -> )(?=[\\s\\S]*article3 / headline -> )(?=[\\s\\S]*article4 / wordCount -> )"
+          transform: text
+    - id: severite_conforme
+      description: "EmployeeShape sur un employe sans nom, sans email, sans telephone : conformite"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 30
+          pattern: "Conforme : (\\w+)"
+          transform: text
+        rust:
+          cell: 30
+          pattern: "Conforme : (\\w+)"
+          transform: text
+        csharp:
+          cell: 23
+          pattern: "Conforme \\(Conforms\\) : (\\w+)"
+          transform: text
+    # Une ligne par niveau, dans l'ordre Violation, Warning, Info. Les trois
+    # lignes doivent se suivre : le groupe capture l'etiquette de la premiere
+    # et le motif consomme les deux suivantes. La cellule 30 imprime un second
+    # bloc (la contre-epreuve : le moteur repond False sans Violation) ; une
+    # assertion non contigue s'y satisferait a tort.
+    - id: severite_lignes
+      description: "Severites : trois lignes consecutives, une par niveau (Violation, Warning, Info), chacune avec son message"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 30
+          pattern: "(\\[Violation \\])[^\\n]*Le nom est obligatoire[^\\n]*\\n\\s*\\[Warning   \\][^\\n]*L'email est recommande[^\\n]*\\n\\s*\\[Info      \\][^\\n]*Le telephone est souhaitable"
+          transform: text
+        rust:
+          cell: 30
+          pattern: "(\\[Violation \\])[^\\n]*Le nom est obligatoire[^\\n]*\\n\\s*\\[Warning   \\][^\\n]*L'email est recommande[^\\n]*\\n\\s*\\[Info      \\][^\\n]*Le telephone est souhaitable"
+          transform: text
+        csharp:
+          cell: 23
+          pattern: "(\\[Violation \\])[^\\n]*Le nom est obligatoire[^\\n]*\\n\\s*\\[Warning   \\][^\\n]*L'email est recommande[^\\n]*\\n\\s*\\[Info      \\][^\\n]*Le telephone est souhaitable"
+          transform: text
+    - id: contact_conforme
+      description: "ContactShape (sh:or email ou telephone) sur les quatre contacts : conformite"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 36
+          pattern: "Conforme : (\\w+)"
+          transform: text
+        rust:
+          cell: 36
+          pattern: "Conforme : (\\w+)"
+          transform: text
+        csharp:
+          cell: 28
+          pattern: "Conforme : (\\w+)"
+          transform: text
+    - id: contact_resultats
+      description: "ContactShape : nombre de resultats (le contact sans email ni telephone)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 36
+          pattern: "Results \\((\\d+)\\)"
+          transform: digits
+        rust:
+          cell: 36
+          pattern: "Results \\((\\d+)\\)"
+          transform: digits
+        csharp:
+          cell: 28
+          pattern: "Nombre de violations : (\\d+)"
+          transform: digits
+    - id: corrections_conforme
+      description: "PersonShape apres correction du graphe de donnees : conformite"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 40
+          pattern: "Conforme apres corrections : (\\w+)"
+          transform: text
+        rust:
+          cell: 40
+          pattern: "Conforme apres corrections : (\\w+)"
+          transform: text
+        csharp:
+          absent: >-
+            Le jumeau C# ne comporte pas l'etape de correction du graphe de
+            donnees : il passe des formes personnalisees aux exercices sans
+            revalider les personnes.
+    # Le carnet Python et le carnet Rust impriment le booleen de conformite
+    # seul, juste avant le rapport.
+    - id: livre_conforme
+      description: "BookShape sur les quatre livres : conformite"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 43
+          pattern: "(False)(?=\\s*\\n\\s*Validation Report)"
+          transform: text
+        rust:
+          cell: 43
+          pattern: "(False)(?=\\s*\\n\\s*Validation Report)"
+          transform: text
+        csharp:
+          cell: 33
+          pattern: "(False)(?=\\s*\\r?\\nViolations : )"
+          transform: text
+    - id: livre_resultats
+      description: "BookShape : nombre de resultats du rapport de validation"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 43
+          pattern: "Results \\((\\d+)\\)"
+          transform: digits
+        rust:
+          cell: 43
+          pattern: "Results \\((\\d+)\\)"
+          transform: digits
+        csharp:
+          cell: 33
+          pattern: "Violations : (\\d+)"
+          transform: digits
+    - id: livre_paires
+      description: "BookShape : les cinq resultats attendus (book3/author, book3/isbn, book3/name, book4/author, book4/datePublished)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 43
+          pattern: "(False)(?=\\s*\\n\\s*Validation Report)(?=[\\s\\S]*Focus Node: <http://example.org/book3>(?:(?!Focus Node:)[\\s\\S]){0,300}?Result Path: schema1:author)(?=[\\s\\S]*Focus Node: <http://example.org/book3>(?:(?!Focus Node:)[\\s\\S]){0,300}?Result Path: schema1:isbn)(?=[\\s\\S]*Focus Node: <http://example.org/book3>(?:(?!Focus Node:)[\\s\\S]){0,300}?Result Path: schema1:name)(?=[\\s\\S]*Focus Node: <http://example.org/book4>(?:(?!Focus Node:)[\\s\\S]){0,300}?Result Path: schema1:author)(?=[\\s\\S]*Focus Node: <http://example.org/book4>(?:(?!Focus Node:)[\\s\\S]){0,300}?Result Path: schema1:datePublished)"
+          transform: text
+        rust:
+          cell: 43
+          pattern: "(False)(?=\\s*\\n\\s*Validation Report)(?=[\\s\\S]*Focus Node: ex:book3(?:(?!Focus Node:)[\\s\\S]){0,300}?Result Path: schema:author)(?=[\\s\\S]*Focus Node: ex:book3(?:(?!Focus Node:)[\\s\\S]){0,300}?Result Path: schema:isbn)(?=[\\s\\S]*Focus Node: ex:book3(?:(?!Focus Node:)[\\s\\S]){0,300}?Result Path: schema:name)(?=[\\s\\S]*Focus Node: ex:book4(?:(?!Focus Node:)[\\s\\S]){0,300}?Result Path: schema:author)(?=[\\s\\S]*Focus Node: ex:book4(?:(?!Focus Node:)[\\s\\S]){0,300}?Result Path: schema:datePublished)"
+          transform: text
+        csharp:
+          cell: 33
+          pattern: "(False)(?=\\s*\\r?\\nViolations : )(?=[\\s\\S]*book3 / author -> )(?=[\\s\\S]*book3 / isbn -> )(?=[\\s\\S]*book3 / name -> )(?=[\\s\\S]*book4 / author -> )(?=[\\s\\S]*book4 / datePublished -> )"
+          transform: text
+    - id: etudiant_conforme
+      description: "StudentShape (severites mixtes) sur les etudiants : conformite"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 46
+          pattern: "Conforme :\\s*(\\w+)"
+          transform: text
+        rust:
+          cell: 46
+          pattern: "Conforme :\\s*(\\w+)"
+          transform: text
+        csharp:
+          absent: >-
+            Le jumeau C# ne porte pas l'exemple des severites mixtes sur un
+            groupe d'etudiants : son exercice 2 (cellule 26) demande une autre
+            forme et reste en stub.
+    - id: etudiant_resultats
+      description: "StudentShape : nombre de resultats du rapport de validation"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 46
+          pattern: "Results \\((\\d+)\\)"
+          transform: digits
+        rust:
+          cell: 46
+          pattern: "Results \\((\\d+)\\)"
+          transform: digits
+        csharp:
+          absent: "Meme raison que etudiant_conforme : l'exemple n'est pas porte par le jumeau C#."
+    # Le compte de resultats etant mesure a cote, 1 + 2 + 2 = 5 fixe la
+    # repartition exacte.
+    - id: etudiant_severites
+      description: "StudentShape : repartition des cinq resultats par severite (1 Violation, 2 Warning, 2 Info)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 46
+          pattern: "(Conforme[\\s\\S]*?False)(?=[\\s\\S]*Severity: sh:Violation)(?![\\s\\S]*Severity: sh:Violation[\\s\\S]*Severity: sh:Violation)(?=[\\s\\S]*Severity: sh:Info[\\s\\S]*Severity: sh:Info)(?![\\s\\S]*Severity: sh:Info[\\s\\S]*Severity: sh:Info[\\s\\S]*Severity: sh:Info)(?=[\\s\\S]*Severity: sh:Warning[\\s\\S]*Severity: sh:Warning)(?![\\s\\S]*Severity: sh:Warning[\\s\\S]*Severity: sh:Warning[\\s\\S]*Severity: sh:Warning)"
+          transform: labels
+        rust:
+          cell: 46
+          pattern: "(Conforme[\\s\\S]*?False)(?=[\\s\\S]*Severity: sh:Violation)(?![\\s\\S]*Severity: sh:Violation[\\s\\S]*Severity: sh:Violation)(?=[\\s\\S]*Severity: sh:Info[\\s\\S]*Severity: sh:Info)(?![\\s\\S]*Severity: sh:Info[\\s\\S]*Severity: sh:Info[\\s\\S]*Severity: sh:Info)(?=[\\s\\S]*Severity: sh:Warning[\\s\\S]*Severity: sh:Warning)(?![\\s\\S]*Severity: sh:Warning[\\s\\S]*Severity: sh:Warning[\\s\\S]*Severity: sh:Warning)"
+          transform: labels
+        csharp:
+          absent: "Meme raison que etudiant_conforme : l'exemple n'est pas porte par le jumeau C#."
+    - id: film_conforme
+      description: "MovieShape sur les cinq films : conformite"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 50
+          pattern: "Conforme : (\\w+)"
+          transform: text
+        rust:
+          cell: 50
+          pattern: "Conforme : (\\w+)"
+          transform: text
+        csharp:
+          absent: >-
+            Le jumeau C# ne porte pas l'exemple guide MovieShape : son
+            exercice 1 (cellule 21) porte sur les films et reste en stub.
+    - id: film_resultats
+      description: "MovieShape : nombre de resultats du rapport de validation"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 50
+          pattern: "Results \\((\\d+)\\)"
+          transform: digits
+        rust:
+          cell: 50
+          pattern: "Results \\((\\d+)\\)"
+          transform: digits
+        csharp:
+          absent: "Meme raison que film_conforme : l'exemple n'est pas porte par le jumeau C#."
+    - id: evenement_conforme
+      description: "EventShape sur les evenements : conformite"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 52
+          pattern: "Conforme : (\\w+)"
+          transform: text
+        rust:
+          cell: 52
+          pattern: "Conforme : (\\w+)"
+          transform: text
+        csharp:
+          absent: "Le jumeau C# ne porte pas l'exemple guide EventShape."
+    - id: evenement_resultats
+      description: "EventShape : nombre de resultats du rapport de validation"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 52
+          pattern: "Results \\((\\d+)\\)"
+          transform: digits
+        rust:
+          cell: 52
+          pattern: "Results \\((\\d+)\\)"
+          transform: digits
+        csharp:
+          absent: "Meme raison que evenement_conforme : l'exemple n'est pas porte par le jumeau C#."
+    - id: produit_conforme
+      description: "ProductShape (sh:or et severites mixtes) sur les produits : conformite"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 54
+          pattern: "Conforme : (\\w+)"
+          transform: text
+        rust:
+          cell: 54
+          pattern: "Conforme : (\\w+)"
+          transform: text
+        csharp:
+          absent: "Le jumeau C# ne porte pas l'exemple guide ProductShape."
+    - id: produit_resultats
+      description: "ProductShape : nombre de resultats du rapport de validation"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 54
+          pattern: "Results \\((\\d+)\\)"
+          transform: digits
+        rust:
+          cell: 54
+          pattern: "Results \\((\\d+)\\)"
+          transform: digits
+        csharp:
+          absent: "Meme raison que produit_conforme : l'exemple n'est pas porte par le jumeau C#."
+    # 3 + 1 + 1 = 5 resultats.
+    - id: produit_severites
+      description: "ProductShape : repartition des cinq resultats par severite (3 Violation, 1 Warning, 1 Info)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 54
+          pattern: "(Conforme[\\s\\S]*?False)(?=[\\s\\S]*Severity: sh:Violation[\\s\\S]*Severity: sh:Violation[\\s\\S]*Severity: sh:Violation)(?![\\s\\S]*Severity: sh:Violation[\\s\\S]*Severity: sh:Violation[\\s\\S]*Severity: sh:Violation[\\s\\S]*Severity: sh:Violation)(?=[\\s\\S]*Severity: sh:Warning)(?![\\s\\S]*Severity: sh:Warning[\\s\\S]*Severity: sh:Warning)(?=[\\s\\S]*Severity: sh:Info)(?![\\s\\S]*Severity: sh:Info[\\s\\S]*Severity: sh:Info)"
+          transform: labels
+        rust:
+          cell: 54
+          pattern: "(Conforme[\\s\\S]*?False)(?=[\\s\\S]*Severity: sh:Violation[\\s\\S]*Severity: sh:Violation[\\s\\S]*Severity: sh:Violation)(?![\\s\\S]*Severity: sh:Violation[\\s\\S]*Severity: sh:Violation[\\s\\S]*Severity: sh:Violation[\\s\\S]*Severity: sh:Violation)(?=[\\s\\S]*Severity: sh:Warning)(?![\\s\\S]*Severity: sh:Warning[\\s\\S]*Severity: sh:Warning)(?=[\\s\\S]*Severity: sh:Info)(?![\\s\\S]*Severity: sh:Info[\\s\\S]*Severity: sh:Info)"
+          transform: labels
+        csharp:
+          absent: "Meme raison que produit_conforme : l'exemple n'est pas porte par le jumeau C#."
+    - id: biblio_conforme
+      description: "Forme de notice bibliographique sur les notices : conformite"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 57
+          pattern: "Conforme : (\\w+)"
+          transform: text
+        rust:
+          cell: 57
+          pattern: "Conforme : (\\w+)"
+          transform: text
+        csharp:
+          absent: "Le jumeau C# ne porte pas l'exemple guide de la notice bibliographique."
+    - id: biblio_resultats
+      description: "Notice bibliographique : nombre de resultats du rapport de validation"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 57
+          pattern: "Results \\((\\d+)\\)"
+          transform: digits
+        rust:
+          cell: 57
+          pattern: "Results \\((\\d+)\\)"
+          transform: digits
+        csharp:
+          absent: "Meme raison que biblio_conforme : l'exemple n'est pas porte par le jumeau C#."
+    # Les exercices du jumeau C# portent sur d'autres formes que ceux du
+    # carnet Python : seule l'execution de leur stub est verifiee.
+    - id: stub_exercice_1
+      description: "Exercice 1 : le stub s'execute sans erreur volontaire et imprime sa ligne (exercice 1 du jumeau C# en cellule 21)"
+      tolerance: 0
+      reference: python
+      case_insensitive: true
+      sides:
+        python:
+          cell: 60
+          pattern: "(Exercice a completer)"
+          transform: text
+        rust:
+          cell: 60
+          pattern: "(Exercice a completer)"
+          transform: text
+        csharp:
+          cell: 21
+          pattern: "(Exercice a completer)"
+          transform: text
+    - id: stub_exercice_2
+      description: "Exercice 2 : le stub s'execute sans erreur volontaire et imprime sa ligne (exercice 2 du jumeau C# en cellule 26)"
+      tolerance: 0
+      reference: python
+      case_insensitive: true
+      sides:
+        python:
+          cell: 62
+          pattern: "(Exercice a completer)"
+          transform: text
+        rust:
+          cell: 62
+          pattern: "(Exercice a completer)"
+          transform: text
+        csharp:
+          cell: 26
+          pattern: "(Exercice a completer)"
+          transform: text
+    - id: stub_exercice_3
+      description: "Exercice 3 : le stub s'execute sans erreur volontaire et imprime sa ligne (exercice 3 du jumeau C# en cellule 31)"
+      tolerance: 0
+      reference: python
+      case_insensitive: true
+      sides:
+        python:
+          cell: 64
+          pattern: "(Exercice a completer)"
+          transform: text
+        rust:
+          cell: 64
+          pattern: "(Exercice a completer)"
+          transform: text
+        csharp:
+          cell: 31
+          pattern: "(Exercice a completer)"
+          transform: text
+    - id: stub_exercice_4
+      description: "Exercice final : le stub s'execute sans erreur volontaire et imprime sa ligne"
+      tolerance: 0
+      reference: python
+      case_insensitive: true
+      sides:
+        python:
+          cell: 66
+          pattern: "(Exercice a completer)"
+          transform: text
+        rust:
+          cell: 66
+          pattern: "(Exercice a completer)"
+          transform: text
+        csharp:
+          absent: >-
+            Le jumeau C# ne compte que trois exercices : l'exercice final
+            (notice bibliographique) n'y a pas d'equivalent.
