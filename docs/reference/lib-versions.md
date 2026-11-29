@@ -294,10 +294,18 @@ poste de référence.** Trois sorties, jamais une quatrième.
 règle 6). Une bannière éditée ferait passer le verrou en laissant les nombres
 des sorties ceux de l'autre poste : c'est falsifier la preuve d'exécution.
 
-La présence de la section dans le corps de la PR n'est **pas vérifiée
-mécaniquement** par cette version de l'organe — l'entrée de registre qui
-l'exécute ne lui fournit pas le corps de la PR — elle se lit à la review. Son
-contrôle mécanique est un suivi ouvert : #29222.
+La présence de cette section dans le corps de la PR est **vérifiée
+mécaniquement** dès que l'organe reçoit ce corps (`--pr-body <fichier>`). Une
+entrée d'allowlist qui couvre l'écart **n'éteint plus le constat** quand le
+corps ne porte pas la section : le fait reste signalé, et sa raison dit que
+l'allowlist ne le qualifie pas. La qualification lue à la review devient donc
+un contrôle.
+
+Sans `--pr-body`, l'entrée d'allowlist éteint le constat comme auparavant : le
+drapeau est porté par l'appel qui dispose du corps — la garde de PR — et non
+par les appels de recensement, qui ne l'ont pas. Un corps **illisible**
+(fichier absent) rend `rc 2` en nommant l'erreur : ce n'est ni un acquittement
+silencieux ni une absence de section.
 
 ## Le classement du corpus — il se lit dans l'organe, pas dans cette page
 
@@ -460,7 +468,7 @@ bloque rien par lui-meme, il dit que la mesure est a refaire.
 
 - #23073 — l'issue de cadrage (constat, table de dispersion, criteres).
 - #29157 — le verrou de siège d'exécution : manifeste des versions attendues par les carnets .NET, organes et règle de ré-exécution.
-- #29222 — suivi du verrou de siège : contrôle mécanique de la section `## Diagnostic derive` dans le corps de la PR.
+- #29222 — suivi du verrou de siège : le contrôle mécanique de la section `## Diagnostic derive` dans le corps de la PR, porté par `--pr-body`.
 - #23941 — le recul que l'organe laissait passer (RL-01c re-execute sous torch 2.9.0) : la cause est que torch n'etait pas au manifeste.
 - #23047 — le cas declencheur (re-execution de l'archive Tweety).
 - #12789 — le passage de `builds/` (404) vers Maven Central.

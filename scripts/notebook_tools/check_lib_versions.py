@@ -117,6 +117,12 @@ from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
 
+# Le detecteur de la section `## Diagnostic derive` est celui de l'organe
+# voisin (`check_kernel_drift.py`) : une seule definition de la forme du
+# de-tete, pas deux qui divergent (#29222).
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from check_kernel_drift import body_has_derive_exemption  # noqa: E402
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_MANIFEST = Path(__file__).resolve().parent / "lib_versions_manifest.json"
 
@@ -1961,6 +1967,13 @@ SEAT_DRIFT_REASON = (
     "section Verrou de siege d'execution)"
 )
 
+SEAT_UNQUALIFIED_REASON = (
+    "l'ecart est etouffe par une entree d'allowlist, mais le corps de la PR "
+    "ne le qualifie pas : la section `## Diagnostic derive` (cause a -- "
+    "environnement) y est absente. Sans elle, l'entree d'allowlist n'eteint "
+    "pas le constat et le constat reste bloquant (#29222)"
+)
+
 SEAT_REMOVED_REASON = (
     "verrou de siege : la base portait le fait `{library}` dans la banniere "
     "de sortie, la tete ne le porte plus. La preuve du siege disparait avec "
@@ -2321,12 +2334,20 @@ def seat_findings(
     payload: dict,
     manifest: Manifest,
     resolver: CanonicalResolver,
+    pr_body: str | None = None,
 ) -> list[dict]:
     """Constats sur l'ETAT du siege d'un carnet : un fait observe hors de son verrou.
 
     Le verrou est une **egalite** : la version attendue est celle du poste de
     reference, ni un plancher ni une fourchette. Le fait est compare la ou il
     est observe ; un fait que la banniere ne porte pas n'est pas un constat.
+
+    `pr_body` est le corps de la PR, quand la garde l'a. Une entree
+    d'allowlist n'eteint le constat que si la PR **qualifie** l'ecart (section
+    `## Diagnostic derive`, cause a) : sans cette section, l'entree n'eteint
+    rien et le constat reste bloque (#29222). Sans `pr_body`, l'organe ne peut
+    pas juger la qualification : il ne pretend pas que l'ecart est qualifie,
+    il ne pretend rien non plus.
     """
     findings: list[dict] = []
     for seat in seats_for_notebook(manifest, notebook, payload):
@@ -2342,26 +2363,35 @@ def seat_findings(
                 continue
             if compare_versions(observation.version, expected) == 0:
                 continue
-            if _allowlisted(manifest, fact.id, observation.version, notebook):
-                continue
-            findings.append(
-                {
-                    "notebook": notebook,
-                    "library": fact.id,
-                    "kind": "seat_drift",
-                    "version": observation.version,
-                    "canonical": expected,
-                    "cell": observation.cell,
-                    "line": observation.line,
-                    "reason": SEAT_DRIFT_REASON.format(
-                        label=observation.label,
-                        version=observation.version,
-                        expected=expected,
-                    ),
-                    "seat": seat.id,
-                    "label": observation.label,
-                }
-            )
+            motif = _allowlisted(manifest, fact.id, observation.version, notebook)
+            unqualified = False
+            if motif is not None:
+                if pr_body is None or body_has_derive_exemption(pr_body):
+                    continue
+                # L'ecart est couvert par une entree d'allowlist, mais la PR
+                # ne le qualifie pas : le constat n'est pas etouffe.
+                unqualified = True
+            finding = {
+                "notebook": notebook,
+                "library": fact.id,
+                "kind": "seat_drift",
+                "version": observation.version,
+                "canonical": expected,
+                "cell": observation.cell,
+                "line": observation.line,
+                "reason": SEAT_DRIFT_REASON.format(
+                    label=observation.label,
+                    version=observation.version,
+                    expected=expected,
+                ),
+                "seat": seat.id,
+                "label": observation.label,
+            }
+            if unqualified:
+                finding["reason"] = f"{finding['reason']} ; {SEAT_UNQUALIFIED_REASON}"
+                finding["unqualified"] = True
+                finding["allowlist_reason"] = motif
+            findings.append(finding)
     return findings
 
 
@@ -2371,6 +2401,7 @@ def delta_seat_findings(
     head_payload: dict,
     manifest: Manifest,
     resolver: CanonicalResolver,
+    pr_body: str | None = None,
 ) -> list[dict]:
     """Faits de siege **introduits** ou **retires** par la PR.
 
@@ -2378,9 +2409,14 @@ def delta_seat_findings(
     rapporte, la convergence la traite, la PR ne la porte pas. Deux constats
     restent a la PR : une version qu'elle introduit dans la banniere, et un
     fait que sa banniere ne porte plus.
+
+    `pr_body` est le corps de la PR : c'est lui qui qualifie un ecart etouffe
+    par une entree d'allowlist (#29222).
     """
     seats = seats_for_notebook(manifest, notebook, head_payload)
-    head_findings = seat_findings(notebook, head_payload, manifest, resolver)
+    head_findings = seat_findings(
+        notebook, head_payload, manifest, resolver, pr_body=pr_body
+    )
     if base_payload is None:
         return head_findings
     base_observed = [
@@ -2988,6 +3024,17 @@ def main(argv: list[str] | None = None) -> int:
         help="chemin du manifeste des versions canoniques",
     )
     parser.add_argument(
+        "--pr-body",
+        metavar="FICHIER",
+        help=(
+            "chemin du corps de la PR : une entree d'allowlist qui etouffe un "
+            "constat de siege n'eteint le constat que si le corps porte la "
+            "section `## Diagnostic derive` (cause a) (#29222) ; a defaut, la "
+            "variable d'environnement LIB_VERSIONS_PR_BODY (canal du workflow "
+            "de garde)"
+        ),
+    )
+    parser.add_argument(
         "--repo-root",
         default=str(REPO_ROOT),
         help="racine du depot (defaut : racine du script)",
@@ -3014,6 +3061,34 @@ def main(argv: list[str] | None = None) -> int:
     except ValueError as exc:
         print(f"ERREUR : {exc}", file=sys.stderr)
         return 2
+
+    # Corps de la PR : il qualifie un ecart etouffe par une entree d'allowlist
+    # (#29222). Un corps **illisible** est une erreur nommee, pas une absence
+    # silencieuse : une garde qui croit ne pas avoir de corps ne doit pas
+    # valider une PR qui en a un.
+    pr_body: str | None = None
+    if args.pr_body:
+        body_path = Path(args.pr_body)
+        if not body_path.is_file():
+            print(
+                f"ERREUR : corps de PR introuvable : {args.pr_body}",
+                file=sys.stderr,
+            )
+            return 2
+        pr_body = body_path.read_text(encoding="utf-8", errors="replace")
+    else:
+        # Canal en memoire du workflow de garde (#29222) : dans la voie rapide,
+        # cette garde est une garde SIMPLE, pas un commenteur -- le jeton
+        # `{pr_body_file}` n'y est jamais substitue. Le corps voyage donc par
+        # l'environnement, sans fichier sur le runner, comme
+        # `COLLAPSE_PR_BODY` (#21552) et `PLAN_LOSS_PR_BODY` (#22209).
+        # Priorite : `--pr-body` > `LIB_VERSIONS_PR_BODY`. La variable
+        # PRESENCE, meme vide, est un corps lu (une PR sans corps ne qualifie
+        # rien) ; absente, l'organe n'a pas de corps a lire. Seul le mode
+        # `--changed` lit `pr_body` : le recensement et le mode etat ne
+        # changent pas.
+        if "LIB_VERSIONS_PR_BODY" in os.environ:
+            pr_body = os.environ["LIB_VERSIONS_PR_BODY"]
 
     if args.census:
         report = run_census(repo_root, manifest)
@@ -3168,7 +3243,8 @@ def main(argv: list[str] | None = None) -> int:
                 # c'est l'ecart que #29157 a laisse passer.
                 findings.extend(
                     delta_seat_findings(
-                        relative, base_payload, head_payload, manifest, resolver
+                        relative, base_payload, head_payload, manifest, resolver,
+                        pr_body=pr_body,
                     )
                 )
                 # Carnet neuf sans banniere de siege : un avis -- le verrou ne
