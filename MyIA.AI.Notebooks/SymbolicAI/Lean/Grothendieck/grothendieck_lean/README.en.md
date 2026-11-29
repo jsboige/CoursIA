@@ -332,40 +332,73 @@ Four real frictions, documented at source:
 ### Point 7 — discovery path (fill)
 
 The path is not a reconstruction — it is an **indexed tour**, and this fact is the central discovery: "the Grothendieckian language already lives in Mathlib 4". The pedagogical order (sites → sieves/topologies → sheaves → sheafification → cohomology, anchored by Spec/Zariski and by the `#check` index) is a **reading path**, not the trace of a development. A learner's entry point: README → companions (`GROTH-02` to `GROTH-04`) → modules, with Mac Lane–Moerdijk and SGA 4 as background reading. What was **discarded** and why (the "hommage, not an EGA/SGA formalisation" choice) is explicit in §The spirit of the tour and §Scope, honestly — but the trace of the real development (which attempts were abandoned) is not recorded per `Partie`; that is this digestion's limit, to be completed by a grain that interviews the authors.
+
 ## State of the art — Stacks correspondence (measured statement by statement)
 
-Survey for issue #28537: for every statement of the Godent family, the position of Stacks
-(`AxiomMath/Stacks`), cited from both sides (`file:line` of the lake, `file:line` of
-Stacks). Stacks was read through the `contents` API — the recursive GitHub tree is truncated
-and `Topology/Sheaves` does not appear in it — over
-`StacksFrontier/Topology/Sheaves/Cohomology/GodementResolution/{Basic,Stalk,StalkHomotopy}.lean`,
-`Topology/Sheaves/Sheaf/Abelian.lean`, `Topology/Sheaves/Modules/Exactness.lean`,
-`Topology/Sheaves/Stalk/{Product,Separated}.lean` and
-`Topology/Sheaves/Cohomology/CechDerivedEffaceability/GodementResolution.lean`. An "absent"
-verdict is the absence of a **named statement** in those files, not an absence of content.
+Survey for issue #28537: the position of Stacks (`AxiomMath/Stacks`) towards the statements
+of the twelve modules of the survey, cited from both sides (`file:line` of the lake,
+`file:line` of Stacks), in four classes — **covered**: Stacks states the same fact;
+**partial**: same content, other setting or other route; **absent**: no named statement in
+Stacks; **divergent**: same word, two objects.
 
-| Lake module | Statements | Covered | Partial | Absent | Main Stacks anchor | Gap of setting |
-|---|---|---|---|---|---|---|
-| `Godement.lean` | 10 | 2 | 6 | 2 | `Basic.lean:499` `isFlasque_godementComplex` (0FKS); `Sheaf/Abelian.lean:149` `restrict_eq_zero_of_germ_eq_zero` | Stacks: sheaves of modules on a ringed space; here: presheaves of abelian groups on a topological space |
-| `GodementResolution.lean` | 3 | 0 | 3 | 0 | `Basic.lean:429` `godementSimplicial_left_obj` (0G5N); `StalkHomotopy.lean:558` `quasiIso_godementAugmentation` | there the iteration goes through the standard resolution of the comonad, not through the unit of our construction |
-| `GodementFunctor.lean` | 11 | 1 | 3 | 7 | `Basic.lean:416` `godementComonad`; `Basic.lean:475` `godementAugmentation` | the action of `C⁰` on **germs** has no named statement; Stacks has it on sections |
-| `GodementMono.lean` | 4 | 0 | 0 | 4 | — | "`C⁰` preserves monomorphisms" is not stated in Stacks; nor is the neighbouring fact (`f_*` is right exact) |
-| `GodementAcyclicity.lean` | 3 | 0 | 2 | 1 | `StalkHomotopy.lean:558` `quasiIso_godementAugmentation`; `StalkHomotopy.lean:370` `hasNaturalStalkHomotopy_godementAugmentation` | Stacks carries the acyclicity on the **complex**, not on the sequence of units |
-| `GodementCanonicalDiff.lean` | 4 | 0 | 4 | 0 | `Basic.lean:329` `resolutionComplex`; `Basic.lean:337` `resolutionAugmentationCondition` | Stacks builds the differential through the alternating coface-map complex, we do it through the cokernel of the unit |
-| **Total** | **35** | **3** | **18** | **14** | | |
+**Method.** Stacks paths are relative to `StacksFrontier/Topology/Sheaves/`; `Basic.lean` and
+`StalkHomotopy.lean` written without a directory designate `Cohomology/GodementResolution/`.
+The first measurements were taken file by file, through the `contents` API — the recursive GitHub tree is truncated and `Topology/Sheaves` does not
+appear in it. An "absent" verdict is the absence of a **named statement** in the Stacks
+files cited for its group, not an absence of content. Every anchor given in this section was
+verified in a local clone of the repository, at commit `f56a316d` (2026-11-18).
 
-The statement-by-statement verdict is written in the docstring of each declaration, with the
-name of the Stacks theorem and the gap — not only in this table.
+### Ranking of the statements
 
-### Remaining modules of the survey
+| # | Lake module | Statements | Covered | Partial | Absent | Divergent | Statement-level references |
+|---|---|---|---|---|---|---|---|
+| 1 | `GodementComplex.lean` | not classified | — | — | — | — | five references in prose (#27153), none in the format of the four classes |
+| 2 | `Godement.lean` | 10 | 2 | 7 | 1 | 0 | #28700 |
+| 3 | `GodementResolution.lean` | 3 | 0 | 3 | 0 | 0 | #28700 |
+| 4 | `GodementExactness.lean` | 23 | 4 | 13 | 6 | 0 | #28792 |
+| 5 | `GodementFunctor.lean` | 11 | 1 | 3 | 7 | 0 | #28700 |
+| 6 | `GodementMono.lean` | 4 | 0 | 0 | 4 | 0 | #28700 |
+| 7 | `GodementAcyclicity.lean` | 3 | 0 | 1 | 2 | 0 | #28700 |
+| 8 | `GodementCanonicalDiff.lean` | 4 | 0 | 4 | 0 | 0 | #28700 |
+| 9 | `Flasque.lean` | 7 | 1 | 2 | 4 | 0 | #28714 |
+| 10 | `FlasqueAcyclic.lean` | 5 | 0 | 2 | 3 | 0 | #28714 |
+| 11 | `Stalks.lean` | 3 | 0 | 0 | 3 | 0 | #28717 |
+| 11 | `StalkSeparated.lean` | 3 | 2 | 1 | 0 | 0 | #28717 |
+| 11 | `StalkGluing.lean` | 6 | 1 | 1 | 4 | 0 | #28717 |
+| 12 | `SheafCohomology/Basic.lean` | 12 | 9 | 1 | 2 | 0 | #28711 |
+| 12 | `SheafCohomology/Cech.lean` | 8 | 5 | 2 | 1 | 0 | #28711 |
+| 12 | `SheafCohomology/Godement.lean` | 7 | 0 | 1 | 4 | 2 | #28711 |
+| 12 | `SheafCohomology/MayerVietoris.lean` | 8 | 8 | 0 | 0 | 0 | #28711 |
+| **Total of classified statements (rows 2 to 12)** | | **117** | **33** | **41** | **41** | **2** | |
 
-| # | Module | Survey status | Where |
+### Anchors and gaps of setting
+
+| # | Lake module | Main Stacks anchor | Gap of setting |
 |---|---|---|---|
-| 1 | `GodementComplex.lean` | in progress | PR #27153 (open) — pedagogical bridge and README head |
-| 9-10 | `Flasque.lean`, `FlasqueAcyclic.lean` | measured (covered / absent depending on the statement) | comment of 25/11 on #28537 (`myia-po-2024:CoursIA`) |
-| 11 | `Stalks.lean`, `StalkSeparated.lean`, `StalkGluing.lean` | measured (absent / partial) | comment of 25/11 on #28537 (`myia-po-2026:CoursIA-2`) |
-| 12 | `SheafCohomology/` | not measured | a separate group |
+| 1 | `GodementComplex.lean` | `StalkHomotopy.lean:558` `quasiIso_godementAugmentation` (0FKS); `StalkHomotopy.lean:520` `homotopyEquivalences_stalk_godementAugmentation` (0FKS) | Stacks: `SheafOfModules` on a ringed space; here: presheaves of abelian groups, term by term and without sheafification |
+| 2 | `Godement.lean` | `Basic.lean:499` `isFlasque_godementComplex` (0FKS); `Sheaf/Abelian.lean:149` `restrict_eq_zero_of_germ_eq_zero` | Stacks: sheaves of modules on a ringed space; here: presheaves of abelian groups on a topological space |
+| 3 | `GodementResolution.lean` | `Basic.lean:429` `godementSimplicial_left_obj` (0G5N); `StalkHomotopy.lean:558` `quasiIso_godementAugmentation` | there the iteration goes through the standard resolution of the comonad, not through the unit of our construction |
+| 4 | `GodementExactness.lean` | `StalkHomotopy.lean:558` `quasiIso_godementAugmentation` (0FKS); `Modules/Exactness.lean:77` `exact_iff_stalkShortComplex_exact` (01AG); `Stalk/Separated.lean:78` `IsSeparated'` (007A) | the two "Godement complexes" are not the same object: the iterate `(f_* f^*)^{n+1}` at Stacks, the canonical step `godementStep` here |
+| 5 | `GodementFunctor.lean` | `Basic.lean:416` `godementComonad`; `Basic.lean:475` `godementAugmentation` | the action of `C⁰` on **germs** has no named statement; Stacks has it on sections |
+| 6 | `GodementMono.lean` | — | "`C⁰` preserves monomorphisms" is not stated in Stacks; nor is the neighbouring fact (`f_*` is right exact) |
+| 7 | `GodementAcyclicity.lean` | `StalkHomotopy.lean:558` `quasiIso_godementAugmentation`; `StalkHomotopy.lean:370` `hasNaturalStalkHomotopy_godementAugmentation` | Stacks carries the acyclicity on the **complex**, not on the sequence of units |
+| 8 | `GodementCanonicalDiff.lean` | `Basic.lean:329` `resolutionComplex`; `Basic.lean:337` `resolutionAugmentationCondition` | Stacks builds the differential through the alternating coface-map complex, we do it through the cokernel of the unit |
+| 9 | `Flasque.lean` | `Basic.lean:291` (use of `pushforward_isFlasque`); `Cohomology/CechToCohomology/DegreeOneFlasqueVanishing.lean:211` `isFlasque_of_injective` | Stacks only has `TopCat.Sheaf.IsFlasque`, for a sheaf on a topological space; flaqueness by sieves, on a site, belongs to this lake |
+| 10 | `FlasqueAcyclic.lean` | `Cohomology/CechToCohomology/DegreeOneFlasqueVanishing.lean:167` `exists_cechD_eq_of_isFlasque`; `:230` `cls_eq_zero_of_isFlasque` (tag 09SZ cited at the head of the file) | same content — degree 1 of a flasque sheaf vanishes — by the Čech route at Stacks, by Ext and an injective presentation here; acyclicity is unconditional there, here under the hypothesis `hInjFlasque` |
+| 11 | `Stalks.lean` | `Skyscraper/Stalk.lean:36` `skyscraperPresheafStalkOfSpecializes` (009B); `:41` `skyscraperPresheafStalkOfNotSpecializes` (009B) | the nearest statement at Stacks computes the stalk of the skyscraper sheaf according to specialisation; our version adds the uniqueness and the description of the element — the germ of the identity of `U` |
+| 11 | `StalkSeparated.lean` | `Stalk/Separated.lean:78` `IsSeparated'` (007A); `:86` `isSeparated'_iff` | Stacks reads separatedness on the germs of a presheaf of sets on a space; our corollary "sheaf ⇒ separated" requires no limit hypothesis |
+| 11 | `StalkGluing.lean` | `Stalk/Separated.lean:65` `toStalkProduct`; `Glueing/Sheaf.lean:240` `gluedPresheaf_isSheaf`; `:278` `glued` (00AL) | Stacks glues sections; here a family of germs, from which the section is rebuilt |
+| 12 | `SheafCohomology/Basic.lean` | `Cohomology/MayerVietoris/LongExactSequence.lean:120` `cohomology_map_app`; `Cohomology/CechDegreeZero/Evaluation.lean:136` `existsUnique_cechRestrictionHomologyMap` (01EP) | the same Mathlib base on both sides, cohomology by Ext; the `H⁰` at Stacks is that of the Čech complex of a covering, described compatibly with restrictions, ours is the `H⁰` by Ext, without that compatibility |
+| 12 | `SheafCohomology/Cech.lean` | `Cohomology/CechDerivedEffaceability/GodementAtFourUniverses.lean:43` (01EJ); `Cohomology/Cech/DegreeZeroAndTheSheafCondition.lean:237` `cech_d01`; `Cohomology/CechDegreeZero/Augmentation.lean:126` `existsUnique_augHomologyMap` | Stacks identifies its Čech complex (01EJ) with the functor of Mathlib: the bridge is a reference, not a construction; it does not name the cochain complex, and its degree 0 is a result, a `rfl` here |
+| 12 | `SheafCohomology/Godement.lean` | `Cohomology/CechDerivedEffaceability/GodementResolution.lean:149` `god`; `:594` `isZero_cechCohomology_god` | same word, two objects: at Stacks `god R M (V) = ∏_{W ≤ V} M(W)`, a product of sections over the sub-opens; here degree 0 is the product of the stalks |
+| 12 | `SheafCohomology/MayerVietoris.lean` | `Cohomology/MayerVietoris/LongExactSequence.lean:141` (01EB) | the same Mathlib statement, `MayerVietorisSquare.sequence_exact`, to which Stacks attaches tag 01EB |
 
-The statement-by-statement "renvois" of these modules still have to be written in their
-docstrings: the measurements are in the thread of #28537, the renvois in the lake are the
-work of one group per PR.
+The verdict of every classified statement is written in the docstring of its declaration, with
+the name of the Stacks theorem and the gap — the two tables give only the count and the
+leading anchor.
+
+**What remains to classify.** The pedagogical bridge of #27153 wrote five "Rapport à Stacks"
+references in `GodementComplex.lean`. They state the position of Stacks in prose — one reads
+"couvert plus fort", another "les cadres diffèrent" — but none carries a verdict in the four
+classes, in the format of the other modules: the statement-by-statement classification of
+this module remains to be written.
