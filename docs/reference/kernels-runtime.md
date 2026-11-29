@@ -22,14 +22,14 @@ décision #18766) dans la section suivante.
 
 | Famille | Pin d'acquisition | Verification |
 |---------|--------------------|--------------|
-| Python 3.13 (`global-3.13`) | **Miniforge — dernière release** (`conda-forge/miniforge`, `releases/latest/download/Miniforge3-Linux-x86_64.sh`, canal conda-forge) | `conda create -n global-3.13 python=3.13 ipykernel` puis `python -m ipykernel install --name global-3.13` |
-| Lean 4 | **elan-init — branche `master`** (`leanprover/elan`, `elan/master/elan-init.sh`), toolchain `stable` | `elan --version`, `elan toolchain list` |
-| Rust (evcxr) | **toolchain rustup `stable` = rustc 1.100.0** (mesuré sur le poste) | `rustc --version` — détail et pièges dans la section Rust plus bas |
+| Python 3.13 (`global-3.13`) | **Miniforge `26.9.4-2`** (`conda-forge/miniforge`, `releases/download/26.9.4-2/Miniforge3-Linux-x86_64.sh`, canal conda-forge) | `conda create -n global-3.13 python=3.13 ipykernel` puis `python -m ipykernel install --name global-3.13` |
+| Lean 4 | **elan-init — tag `v4.4.0`** (`leanprover/elan`, `elan/v4.4.0/elan-init.sh`), toolchain `leanprover/lean4:v4.33.0` | `elan --version`, `elan toolchain list` |
+| Rust (evcxr) | **toolchain rustup `1.100.0`** (`rustup --default-toolchain 1.100.0`) | `rustc --version` — détail et pièges dans la section Rust plus bas |
 
-Les trois pins correspondent à ce que l'image `docker-configurations/notebook-runner`
-fait déjà (`releases/latest/...` pour Miniforge, `elan/master/elan-init.sh` pour
-elan) ; Rust n'y est pas encore installé — c'est le manque que le pli 1.2 doit
-couvrir, et son pin est donc fixé ici avant que l'image ne le consomme.
+Les trois pins sont consommés par l'image `docker-configurations/notebook-runner`
+en `ARG` documentés (épinglage #29336, pli 1) : Miniforge `26.9.4-2`, elan-init
+`v4.4.0` + toolchain Lean `v4.33.0`, toolchain Rust `1.100.0`. La table reste la
+source unique : l'image et le manifeste du pli 1.1 y lisent la même valeur.
 
 ## .NET Interactive (C# notebooks)
 

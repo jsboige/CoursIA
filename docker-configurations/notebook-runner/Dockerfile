@@ -62,7 +62,11 @@ RUN python3 -m pip install --break-system-packages --no-cache-dir \
 # que les env des machines de la flotte, puis enregistree en kernelspec.
 FROM python-env AS global-313
 
-RUN wget -q https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-Linux-x86_64.sh -O /tmp/miniforge.sh \
+# Miniforge epingle (releve #29336, pli 1 de l'EPIC #27543) : l'URL d'installateur
+# suivait le canal `latest` ; version fixee a la sortie stable en vigueur a
+# l'epinglage (mesure 2026-11-29 : tag `26.9.4-2`).
+ARG MINIFORGE_VERSION=26.9.4-2
+RUN wget -q https://github.com/conda-forge/miniforge/releases/download/${MINIFORGE_VERSION}/Miniforge3-Linux-x86_64.sh -O /tmp/miniforge.sh \
     && bash /tmp/miniforge.sh -b -p /opt/miniforge \
     && /opt/miniforge/bin/conda create -y -n global-3.13 python=3.13 ipykernel \
     && /opt/miniforge/envs/global-3.13/bin/python -m ipykernel install --name global-3.13 --user \
@@ -81,8 +85,14 @@ RUN dotnet tool install --global Microsoft.dotnet-interactive --version 1.0.7120
 # Stage 4: Lean 4 toolchain (elan)
 FROM dotnet-interactive AS lean-env
 
-RUN curl -sL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
-    | sh -s -- -y --default-toolchain stable \
+# elan-init epingle (releve #29336, pli 1 de l'EPIC #27543) : `master` suivait
+# le canal mouvant ; tag fixe. Le toolchain Lean par defaut est aussi epingle
+# (la toolchain du depot, cf ARG LEAN_TOOLCHAIN du stage learning) au lieu de
+# `stable` qui bouge.
+ARG ELAN_INIT_REF=v4.4.0
+ARG LEAN_TOOLCHAIN=leanprover/lean4:v4.33.0
+RUN curl -sL https://raw.githubusercontent.com/leanprover/elan/${ELAN_INIT_REF}/elan-init.sh \
+    | sh -s -- -y --default-toolchain ${LEAN_TOOLCHAIN} \
     && echo 'export PATH="$HOME/.elan/bin:$PATH"' >> ~/.bashrc
 
 # Set environment
@@ -129,6 +139,10 @@ FROM lean-env AS learning
 ARG EVCXR_VERSION=0.22.0
 ARG LEAN_TOOLCHAIN=leanprover/lean4:v4.33.0
 ARG LEAN4_JUPYTER_SPEC=lean4_jupyter @ git+https://github.com/jsboige/lean4_jupyter.git@v0.0.3-launch-errors
+# Toolchain Rust epingle (releve #29336, pli 1 de l'EPIC #27543) : `stable`
+# suivait la derniere stable au build ; version consigne dans le fil de l'EPIC
+# le 2026-11-21 (dispatch du 20/11).
+ARG RUST_TOOLCHAIN=1.100.0
 
 # --- 1) JupyterLab + paquets du manifeste 1.1 -------------------------------
 # L'image installe le VERROU (`requirements-learning.lock.txt`) : versions
@@ -164,7 +178,7 @@ RUN set -eux; \
 # notebooks, et `rust-src` est requis par evcxr pour compiler incrementally).
 RUN set -eux; \
     curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \
-        | sh -s -- -y --profile minimal --default-toolchain stable --no-modify-path; \
+        | sh -s -- -y --profile minimal --default-toolchain ${RUST_TOOLCHAIN} --no-modify-path; \
     . "$HOME/.cargo/env"; \
     rustup component add rust-src; \
     curl -sSfL -o /tmp/evcxr.tar.gz \
