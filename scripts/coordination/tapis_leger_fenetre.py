@@ -237,9 +237,15 @@ def servir(classe: dict, file: list, fenetre: dict, origami: dict, lane: str,
                                             f"{cause} ; repli : {exc.cause}") from exc
         q = dict(r.get("qualification") or {})
         q.update(qualif or {})
+        # Seuls les REFUS EXPLICITES (code + motif) sont filtres : un grain
+        # refuse est HORS du pool (ex. « hors flotte »), il ne doit jamais etre
+        # servi. Un grain NON QUALIFIE n'est pas refuse : il n'a pas ete
+        # DECIDE (le mur a ete atteint avant le verdict), il reste CANDIDAT --
+        # c'est precisement ce que le repli sert. Filtrer les deux ensemble
+        # vidait la file du repli des que la qualification ne confirmait rien
+        # (#29288) : le tirage de secours ne rendait plus la main.
         refuses = {e["numero"] for e in q.get("ecartees", [])
                    if isinstance(e, dict) and e.get("numero") is not None}
-        refuses.update(q.get("non_qualifies", []))
         if refuses:
             candidats = r.get("grains") or []
             r["grains"] = [g for g in candidats if g.get("numero") not in refuses]

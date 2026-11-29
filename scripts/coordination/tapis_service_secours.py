@@ -2,23 +2,21 @@
 
 Le repli chronologique sert le cache local quand la lecture reseau echoue.
 Avant #29256, il le servait en SILENCE : ni la cause de l'echec, ni l'age du
-cache, ni sa date de lecture ne paraissaient -- et la voie legere pouvait
-servir un instantane de SEPT JOURS (mesure du 29/11 : 37,6 h, un fil de PRs
-qui listait des PRs fusionnees).
+cache, ni sa date ne paraissaient -- et la voie legere pouvait servir un
+instantane de SEPT JOURS (mesure du 29/11 : 37,6 h, un fil de PRs mergees).
 
 Ce module porte les quatre mesures du coordinateur :
 
 1. tout repli annonce sur stderr sa cause, l'age du cache et son ``lu_a`` ;
 2. au-dela de ``SECOURS_MAX_S`` (12 h), le repli est REFUSE : rien n'est
    servi, et le rapport dit « re-tirez » ;
-3. la voie legere ecrit, apres une lecture complete, le cache qu'elle lit ;
+3. la voie legere ecrit le cache qu'elle lit -- jamais un cache VIDE (il detruit le repli) ;
 4. un tirage rendu en repli ne consomme pas le tirage unique de la session.
 
 La borne est PARTAGEE : `tapis_service.lecture_de_secours` (voie lourde) et
-`tapis_repli` (voie legere) portent la meme limite, et l'ecriture du cache
-porte sa FORME : un cache de forme « metadonnees » est refuse par le lecteur
-qui attend les corps et les commentaires -- il relit le reseau, il ne sert
-jamais une lecture amputee.
+`tapis_repli` (voie legere) portent la meme limite ; l'ecriture porte sa FORME :
+un cache « metadonnees » est refuse par le lecteur qui attend les corps et les
+commentaires -- il relit le reseau, il ne sert jamais une lecture amputee.
 
 Un module du tirage entre dans `main_freshness.ORGANES` avec sa premiere
 livraison ; son plafond de lignes est verifie par son propre fichier de tests.
@@ -31,7 +29,7 @@ import time
 from datetime import UTC, datetime
 from pathlib import Path
 
-from coordination import gh_bulk
+from coordination import gh_bulk, gh_cache_fichier
 
 #: La borne du secours : au-dela, le cache ne vaut plus rien pour un tirage.
 SECOURS_MAX_S = 12 * 3600
@@ -71,9 +69,10 @@ def ecrire_lecture(metas: list[dict], prs: list[dict], citations: dict,
 
     Sans elle, la voie legere ne peut que servir un instantane de plus en
     plus vieux : elle lit un cache qu'aucune de ses lectures ne rafraichit.
-    L'ecriture porte sa forme : ``metadonnees``.
+    L'ecriture porte sa forme : ``metadonnees`` ; une lecture VIDE n'ecrit rien.
     """
-    from coordination import gh_cache_fichier
+    if not metas:
+        return
     lecture = gh_bulk.Lecture(issues=metas, prs=prs, citations=citations,
                                lu_a=datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
                                secondes=round(secondes, 1))

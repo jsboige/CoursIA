@@ -13,7 +13,11 @@ Ces tests prouvent les quatre mesures du coordinateur :
 2. un repli de **13 h** est REFUSE : rien n'est servi, et le rapport dit
    « re-tirez » ;
 3. la voie legere ecrit, apres une lecture complete, le cache qu'elle lit ;
-4. un tirage rendu en repli ne consomme pas le tirage unique de la session.
+4. un tirage rendu en repli ne consume pas le tirage unique de la session.
+
+Deux temoins de plus pinnent les DEUX defauts de composition mesures le
+29/11 (#29288) : une lecture VIDE ne doit pas detruire un cache utilisable,
+et un grain NON QUALIFIE (non decide) reste un candidat que le repli sert.
 
 Aucun test ne touche le reseau : le `run` de la commande est un faux, et la
 garde de fraicheur est forcee (`MAIN_FRESHNESS_FORCE`).
@@ -36,7 +40,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from coordination import gh_bulk, main_freshness, tapis_acceptance  # noqa: E402
-from coordination import tapis_leger, tapis_rapide, tapis_service_secours  # noqa: E402
+from coordination import tapis_leger, tapis_leger_fenetre as fenetre  # noqa: E402
+from coordination import tapis_rapide, tapis_service_secours  # noqa: E402
 from test_tapis_cap_borne import _cache_repli, _run  # noqa: E402
 
 LANE = "myia-ai-01:CoursIA-2"
@@ -211,6 +216,77 @@ def test_un_tirage_normal_se_journalise_toujours():
                                             "consolidation": False}]}
     out = tapis_acceptance.journaliser_service(rapport, LANE)
     assert out["enregistres"] == 1, out
+
+
+# --- 5. les deux defauts de composition (#29288) -----------------------------
+
+def test_une_lecture_vide_n_ecrase_pas_un_cache_utilisable(monkeypatch, tmp_path):
+    """F1 : le cache n'est ecrit que sur une lecture NON VIDE.
+
+    Une lecture vide -- pool vide, ou lecture coupee qui n'a rien rendu --
+    ecrivait un cache VIDE et detruisait le repli chronologique : celui-ci
+    n'avait plus rien a servir (« cache local vide »), et le tirage de
+    secours disparaissait au moment precis ou il etait appele.
+
+    On ne remplace jamais un cache UTILISABLE par un cache vide.
+    """
+    monkeypatch.setattr(gh_bulk, "dossier_cache_defaut", lambda: tmp_path)
+    pool = [{"number": 9303, "title": "Grain 9303",
+             "created_at": "2026-11-20T00:00:00Z",
+             "updated_at": "2026-11-20T00:00:00Z", "labels": []}]
+    tapis_leger.classer(LANE, NOW, JOURS, "graine", Path("."), _run(pool),
+                        budget_s=5.0)
+    chemin = tmp_path / f"lecture-{JOURS}j.json"
+    avant = json.loads(chemin.read_text(encoding="utf-8"))
+    assert [i["number"] for i in avant["issues"]] == [9303], \
+        "le cache ecrit par la voie legere est utilisable"
+
+    # La lecture suivante ne rend RIEN : le pool est vide.
+    tapis_leger.classer(LANE, NOW, JOURS, "graine", Path("."), _run([]),
+                        budget_s=5.0)
+    apres = json.loads(chemin.read_text(encoding="utf-8"))
+    assert [i["number"] for i in apres["issues"]] == [9303], \
+        "une lecture vide ne doit pas detruire un cache utilisable"
+
+
+def test_le_repli_sert_le_grain_non_qualifie_mais_pas_le_grain_refuse(monkeypatch):
+    """F2 : un grain NON QUALIFIE reste un CANDIDAT ; un grain REFUSE sort du pool.
+
+    Les deux etats etaient filtres ensemble : des que la qualification ne
+    confirmait rien -- le mur atteint avant tout verdict -- la file du repli
+    etait vidait, et le tirage de secours ne rendait plus la main (#29288).
+
+    Le refus explicite (code + motif, ex. « hors flotte ») reste exclu ; un
+    grain non qualifie n'a pas ete DECIDE : c'est precisement ce que le
+    repli sert.
+    """
+    monkeypatch.setattr(fenetre, "passer_et_replir",
+                        lambda *a, **k: ([], [], False, None))
+    monkeypatch.setattr(fenetre, "qualifier",
+                        lambda *a, **k: ([], {"candidats": 2, "servis": 0,
+                                              "ecartees": [{"numero": 9101,
+                                                            "code": "HORSFLOTTE",
+                                                            "motif": "hors flotte"}],
+                                              "non_qualifies": [9102]}, None))
+
+    def repli(*args, **kwargs):
+        return ({"voie": "repli",
+                 "grains": [{"numero": 9101}, {"numero": 9102}]}, 0)
+
+    monkeypatch.setattr(fenetre.tapis_service_secours, "repli_borne", repli)
+    classe = {"grains": [], "conteneurs": [], "prs": []}
+    rapport, code = fenetre.servir(classe, [], {}, {}, LANE, 8, NOW, JOURS,
+                                   "graine", Path("."), None, {}, 0, 30,
+                                   echeance=100)
+    assert code == 0
+    servis = [g["numero"] for g in rapport["grains"]]
+    assert 9102 in servis, \
+        "un grain non qualifie reste un candidat : le repli doit le servir"
+    assert 9101 not in servis, \
+        "un grain REFUSE est hors du pool : il ne doit pas etre servi"
+    assert rapport["qualification"]["repli_filtres"] == 1
+    assert rapport["qualification"]["non_qualifies"] == [9102], \
+        "le grain non qualifie reste DECLARE dans le rapport"
 
 
 # --- le plafond du module livre ici ------------------------------------------
