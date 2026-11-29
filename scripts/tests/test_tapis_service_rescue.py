@@ -1,0 +1,240 @@
+"""#29256 -- le repli du tapis est ANNONCE, borne a 12 h, et il ne consomme
+pas le tirage unique de la session.
+
+Le defaut mesure (29/11, 02:19Z) : la voie legere servait un cache de
+**37,6 h** en SILENCE -- ni la cause de l'echec reseau, ni l'age du cache, ni
+sa date de lecture ne paraissaient ; la liste servie listait des PRs fusionnees
+comme ouvertes, et le fichier d'erreur standard du tirage etait vide.
+
+Ces tests prouvent les quatre mesures du coordinateur :
+
+1. un repli de **11 h** est servi, et il ANNONCE sa cause, son age et son
+   ``lu_a`` sur stderr ;
+2. un repli de **13 h** est REFUSE : rien n'est servi, et le rapport dit
+   « re-tirez » ;
+3. la voie legere ecrit, apres une lecture complete, le cache qu'elle lit ;
+4. un tirage rendu en repli ne consomme pas le tirage unique de la session.
+
+Aucun test ne touche le reseau : le `run` de la commande est un faux, et la
+garde de fraicheur est forcee (`MAIN_FRESHNESS_FORCE`).
+
+Ce fichier porte aussi le plafond de lignes du module qu'il livre
+(`tapis_service_secours.py`) : le module est NEUF, il n'entre donc pas dans
+la liste des plafonds du `test_tapis_rapide.py` (celle des modules deja
+livres) -- son plafond vit avec son temoin.
+"""
+import json
+import subprocess
+import sys
+import time
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from coordination import gh_bulk, main_freshness, tapis_acceptance  # noqa: E402
+from coordination import tapis_leger, tapis_rapide, tapis_service_secours  # noqa: E402
+from test_tapis_cap_borne import _cache_repli, _run  # noqa: E402
+
+LANE = "myia-ai-01:CoursIA-2"
+NOW = datetime(2026, 11, 29, 2, 19, tzinfo=UTC)
+JOURS = 45
+#: Le plafond du module livre ici (lignes) : le module NEUF entre avec sa
+#: premiere livraison, et son plafond est verifie par son propre temoin.
+PLAFOND_SECOURS = 168
+
+
+def _panne_502():
+    """Le faux `run` d'une panne transitoire : le bucket REST est epuise.
+
+    Le motif est celui du 29/11 (502 sur la lecture des metadonnees) : la
+    cause doit ressortir telle quelle dans l'avertissement du repli.
+    """
+    def run(argv, timeout):
+        raise subprocess.CalledProcessError(1, argv[0],
+                                            stderr="HTTP 502: Bad Gateway")
+    return run
+
+
+def _vieillir(monkeypatch, tmp_path, heures: float) -> str:
+    """Ecrit un cache de secours, puis le vieilli de `heures` heures.
+
+    Le `lu_a` du cache est celui de la lecture ecrite : il doit ressortir
+    dans l'avertissement, avec l'age du cache.
+    """
+    _cache_repli(tmp_path, monkeypatch, [9201, 9202, 9203], jours=JOURS)
+    chemin = tmp_path / f"lecture-{JOURS}j.json"
+    brut = json.loads(chemin.read_text(encoding="utf-8"))
+    brut["_epoch"] = time.time() - heures * 3600
+    chemin.write_text(json.dumps(brut), encoding="utf-8")
+    return str(brut.get("lu_a") or "")
+
+
+@pytest.fixture(autouse=True)
+def _etat_neutre(monkeypatch):
+    """Aucun etat de lane : ni ancre, ni visitation, ni ecriture."""
+    from coordination import tapis_ancre, tapis_etat
+    monkeypatch.setattr(tapis_ancre, "lire", lambda lane: tapis_etat.vide())
+    monkeypatch.setattr(tapis_ancre, "proposer", lambda *a, **k: {})
+    monkeypatch.setattr(tapis_ancre, "ecrire", lambda lane, etat: etat)
+    monkeypatch.setenv("MAIN_FRESHNESS_FORCE", "1")
+
+
+# --- 1. le repli de 11 h est servi, et il ANNONCE -----------------------------
+
+def test_le_repli_de_11_h_est_servi_avec_son_avertissement(monkeypatch, tmp_path,
+                                                             capsys):
+    """Sous la borne, le repli est servi -- et il dit ce qu'il sert.
+
+    C'etait le trou : la cause de l'echec reseau, l'age du cache et sa date de
+    lecture ne paraissaient nulle part (stderr vide au 29/11).
+    """
+    lu_a = _vieillir(monkeypatch, tmp_path, 11.0)
+    code = tapis_rapide.main(["--lane", LANE, "--grains", "3", "--json"],
+                              run=_panne_502())
+    capture = capsys.readouterr()
+    assert code == 0, "un repli de 11 h doit rester servi"
+    rapport = json.loads(capture.out)
+    assert rapport["voie"] == "repli"
+    assert rapport["grains"], "le repli doit rendre une file"
+    # L'avertissement porte la CAUSE, l'AGE et le `lu_a`.
+    assert "502/504 ou timeout" in capture.err, capture.err
+    assert "cache_age=11.0 h" in capture.err, capture.err
+    assert lu_a in capture.err, capture.err
+    assert rapport["repli"]["cache_age_h"] == pytest.approx(11.0, abs=0.2)
+    assert rapport["repli"]["lu_a"] == lu_a
+
+
+# --- 2. le repli de 13 h est REFUSE -------------------------------------------
+
+def test_le_repli_de_13_h_est_refuse(monkeypatch, tmp_path, capsys):
+    """Au-dela de 12 h, RIEN n'est servi : le rapport dit « re-tirez ».
+
+    Servir un instantane de 13 h quand la voie lourde refuse des 12 h, c'est
+    la deux phrases qui se contredisent -- et c'est ce qui a produit la liste
+    de 37,6 h.
+    """
+    _vieillir(monkeypatch, tmp_path, 13.0)
+    code = tapis_rapide.main(["--lane", LANE, "--grains", "3", "--json"],
+                              run=_panne_502())
+    capture = capsys.readouterr()
+    assert code == 3, "un repli perime doit rendre la main par l'echec"
+    assert "re-tirez" in capture.err, capture.err
+    assert "cache_age=13.0 h" in capture.err, capture.err
+    assert '"grains"' not in capture.out or not json.loads(capture.out).get("grains"), \
+        "rien ne doit etre servi"
+
+
+def test_la_borne_de_12_h_est_la_meme_dans_les_deux_voies():
+    """La borne est PARTAGEE : la voie lourde et la voie legere.
+
+    Deux phrases du meme contrat ne doivent pas dire deux bornes.
+    """
+    from coordination import tapis_repli, tapis_service
+    assert tapis_service.SECOURS_MAX_S == 12 * 3600
+    assert tapis_repli.TTL_S == tapis_service.SECOURS_MAX_S
+    assert tapis_service_secours.SECOURS_MAX_S == tapis_service.SECOURS_MAX_S
+
+
+# --- 3. la voie legere ecrit le cache qu'elle lit -----------------------------
+
+def test_la_voie_legere_ecrit_le_cache_quelle_lit(monkeypatch, tmp_path):
+    """Apres une lecture complete, la voie legere ecrit le cache qu'elle lit.
+
+    Sans elle, elle ne peut que servir un instantane de plus en plus vieux :
+    elle lit un cache qu'aucune de ses lectures ne rafraichit (la mesure du
+    29/11 : 37,6 h).
+    """
+    monkeypatch.setattr(gh_bulk, "dossier_cache_defaut", lambda: tmp_path)
+    pool = [{"number": 9301, "title": "Grain 9301",
+             "created_at": "2026-11-20T00:00:00Z",
+             "updated_at": "2026-11-20T00:00:00Z", "labels": []}]
+    tapis_leger.classer(LANE, NOW, JOURS, "graine", Path("."), _run(pool),
+                        budget_s=5.0)
+    chemin = tmp_path / f"lecture-{JOURS}j.json"
+    assert chemin.is_file(), "la voie legere doit ecrire le cache qu'elle lit"
+    brut = json.loads(chemin.read_text(encoding="utf-8"))
+    assert brut["forme"] == "metadonnees", "le cache porte sa forme"
+    assert brut["lu_a"], "le cache porte la date de sa lecture"
+    assert brut["_epoch"] > time.time() - 600, "le cache ecrit est frais"
+    assert [i["number"] for i in brut["issues"]] == [9301]
+
+
+def test_le_cache_de_la_voie_legere_est_refuse_par_la_voie_lourde(monkeypatch,
+                                                                   tmp_path):
+    """Un cache de forme « metadonnees » ne sert pas la lecture complete.
+
+    La voie lourde veut les corps et les commentaires : si elle acceptait ce
+    cache, elle mesurerait un fil « complet » sur des issues sans corps --
+    une mesure fausse, silencieuse.
+    """
+    from coordination import gh_cache_fichier
+    monkeypatch.setattr(gh_bulk, "dossier_cache_defaut", lambda: tmp_path)
+    pool = [{"number": 9302, "title": "Grain 9302",
+             "created_at": "2026-11-20T00:00:00Z",
+             "updated_at": "2026-11-20T00:00:00Z", "labels": []}]
+    tapis_leger.classer(LANE, NOW, JOURS, "graine", Path("."), _run(pool),
+                        budget_s=5.0)
+    # La voie lourde part sur le reseau : le faux `run` tombe en panne, et
+    # l'exception le prouve. Si le cache de forme « metadonnees » avait ete
+    # servi, aucune exception ne serait levee.
+    with pytest.raises(gh_bulk.LectureIncomplete):
+        gh_bulk.lire_tout(Path("."), cache_s=300, run=_panne_502(), jours=JOURS)
+
+
+# --- 4. le repli ne consomme pas le tirage unique de la session ---------------
+
+def test_un_tirage_en_repli_ne_consomme_pas_le_tirage_de_la_session(monkeypatch,
+                                                                    tmp_path):
+    """Un tirage rendu en repli n'est PAS journalise comme un tirage servi.
+
+    Il est degrade : son etat est celui du cache, pas celui du fil. Le
+    compter comme un tirage du service effectif consommerait le tirage
+    unique de la session pour une liste perimee.
+    """
+    _vieillir(monkeypatch, tmp_path, 11.0)
+    rapport, _ = tapis_service_secours.repli_borne(
+        LANE, 3, NOW, JOURS, "graine", Path("."), "panne reseau")
+    assert rapport["repli"]["tirage_session"] is False
+    out = tapis_acceptance.journaliser_service(rapport, LANE)
+    assert out["enregistres"] == 0, "un tirage en repli ne se journalise pas"
+    assert "repli" in out["motif"]
+
+
+def test_un_tirage_normal_se_journalise_toujours():
+    """Le refus ne mord que le repli : un tirage normal se journalise."""
+    rapport = {"voie": "leger", "grains": [{"numero": 9401, "famille": "f",
+                                            "rang": 1, "conteneur": False,
+                                            "consolidation": False}]}
+    out = tapis_acceptance.journaliser_service(rapport, LANE)
+    assert out["enregistres"] == 1, out
+
+
+# --- le plafond du module livre ici ------------------------------------------
+
+def test_plafond_de_lignes_du_module_de_secours():
+    """Le module NEUF entre avec sa premiere livraison : son plafond aussi.
+
+    Le module des organes est verifie comme les autres (une fonction, 60
+    lignes) -- le depassement se paie en extraction, jamais en relevant le
+    plafond.
+    """
+    import ast
+    chemin = (Path(__file__).resolve().parents[1] / "coordination"
+              / "tapis_service_secours.py")
+    texte = chemin.read_text(encoding="utf-8")
+    assert len(texte.splitlines()) <= PLAFOND_SECOURS, \
+        f"{len(texte.splitlines())} lignes > {PLAFOND_SECOURS}"
+    for noeud in ast.walk(ast.parse(texte)):
+        if isinstance(noeud, ast.FunctionDef | ast.AsyncFunctionDef):
+            assert noeud.end_lineno - noeud.lineno + 1 <= 60, noeud.name
+
+
+def test_le_module_de_secours_est_un_organe_du_tirage():
+    """Un module du tirage entre dans `main_freshness.ORGANES` avec sa
+    premiere livraison -- sans quoi la garde de fraicheur ne le verrait pas.
+    """
+    assert "scripts/coordination/tapis_service_secours.py" in main_freshness.ORGANES
