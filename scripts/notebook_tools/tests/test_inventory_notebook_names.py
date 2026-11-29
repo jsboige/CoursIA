@@ -7,6 +7,7 @@ Couvre les 7 cas demandés par le body #15488 :
 
 Plus : tests de cohérence de dénombrement et de partage de grammaire.
 """
+import functools
 import json
 import os
 import shutil
@@ -533,26 +534,84 @@ def test_classify_ex_et_classify_rendent_la_meme_classe():
         assert ": " in raison, "raison sans separateur : %r" % raison
 
 
-def _inventaire_origin_main():
-    """Inventaire JSON d'origin/main — un seul tir par test qui en a besoin."""
-    r = run([sys.executable,
-             "scripts/notebook_tools/inventory_notebook_names.py",
-             "--base", "origin/main", "--json"])
-    assert r.returncode == 0, r.stderr
-    return json.loads(r.stdout)
+def _carnet_sans_kernelspec():
+    """Carnet sans `metadata.kernelspec` : le noyau est ABSENT, pas inconnu."""
+    return json.dumps({
+        "cells": [],
+        "metadata": {},
+        "nbformat": 4,
+        "nbformat_minor": 5,
+    }, ensure_ascii=False, indent=1)
+
+
+@functools.lru_cache(maxsize=1)
+def _inventaire_du_corpus_fige():
+    """Inventaire d'un corpus FIGÉ, construit une fois par processus.
+
+    #29039 mesurait `origin/main` au moment du test : une PR sans rapport qui
+    ajoutait un nom de noyau changeait le résultat et faisait rougir les PRs
+    SUIVANTES, jamais celle qui avait introduit le noyau (revue de #29127).
+    Le corpus ci-dessous fige les cas que les règles doivent tenir :
+
+      * trois témoins du notebook-runner — noyaux `python3`, `rust`, et aucun
+        (`metadata.kernelspec` absent du carnet) — `exception` par chemin ;
+      * un noyau de la table (`pyphi`, famille python) — reconnu, `conforme` ;
+      * un noyau HORS table, sur nom canonique et sur nom sans index —
+        `noyau-inconnu`, le contrôle négatif conservé de #15488.
+
+    Le dépôt jetable est retiré dès la mesure faite : l'inventaire est une
+    fonction de la révision (`build_inventory`), rien n'a à le relire.
+    """
+    carnets = {
+        "docker-configurations/notebook-runner/witness/00_Witness-Python.ipynb":
+            _notebook_json("python3"),
+        "docker-configurations/notebook-runner/witness/01_Witness-Rust.ipynb":
+            _notebook_json("rust"),
+        "docker-configurations/notebook-runner/witness/02_Witness-SansSpec.ipynb":
+            _carnet_sans_kernelspec(),
+        "MyIA.AI.Notebooks/GenAI/Texte/00_Noyau-De-La-Table.ipynb":
+            _notebook_json("pyphi"),
+        "MyIA.AI.Notebooks/GenAI/Texte/10_Noyau-Hors-Table.ipynb":
+            _notebook_json("noyau-de-fixture"),
+        "MyIA.AI.Notebooks/GenAI/Texte/Noyau-Hors-Table-SansIndex.ipynb":
+            _notebook_json("noyau-de-fixture"),
+    }
+    repo = tempfile.mkdtemp(prefix="inv-corpus-")
+    try:
+        _git(repo, "init", "-q")
+        _git(repo, "config", "user.email", "test@example.invalid")
+        _git(repo, "config", "user.name", "test")
+        for rel, contenu in carnets.items():
+            chemin = os.path.join(repo, *rel.split("/"))
+            os.makedirs(os.path.dirname(chemin), exist_ok=True)
+            with open(chemin, "w", encoding="utf-8") as f:
+                f.write(contenu)
+        _git(repo, "add", "-A")
+        commit = _git(repo, "commit", "-qm", "corpus fige")
+        assert commit.returncode == 0, "commit du corpus fige : %s" % commit.stderr
+        return _inventory_at(repo, "HEAD")
+    finally:
+        shutil.rmtree(repo, ignore_errors=True)
 
 
 def test_les_temoins_du_notebook_runner_sortent_du_corpus():
     """#29039 — les temoins Docker sortent par une REGLE DE CHEMIN.
 
-    Ils temoignent d'un noyau, ils ne sont pas des carnets de cours : le
-    corpus pedagogique ne les compte pas, quel que soit leur noyau (connu
-    ou non). Regle explicite, pas deduction.
+    Ils témoignent d'un noyau, ils ne sont pas des carnets de cours : le
+    corpus pédagogique ne les compte pas, quel que soit leur noyau (connu,
+    d'une autre famille, ou absent). Règle explicite, pas déduction.
+
+    Corpus FIGÉ (revue de #29127) : la règle se vérifie sur ses trois cas,
+    jamais sur l'état d'`origin/main` au moment du test.
     """
-    inv = _inventaire_origin_main()
+    inv = _inventaire_du_corpus_fige()
     temoins = [e for e in inv["entries"]
                if "docker-configurations/notebook-runner/witness/" in e["path"]]
-    assert temoins, "aucun temoin trouve sur origin/main — la regle a change ?"
+    assert len(temoins) == 3, \
+        "les trois témoins du corpus figé : %r" % [e["path"] for e in temoins]
+    assert {e["kernelspec"] for e in temoins} == {"python3", "rust", None}, \
+        "les témoins couvrent noyau connu, autre famille et noyau absent : %r" % [
+            (e["path"], e["kernelspec"]) for e in temoins]
     for e in temoins:
         assert e["classification"] == "exception", \
             "temoin hors corpus attendu en exception : %s" % e["path"]
@@ -560,30 +619,53 @@ def test_les_temoins_du_notebook_runner_sortent_du_corpus():
             "raison attendue 'temoin', obtenu %r (%s)" % (e["reason"], e["path"])
 
 
-def test_aucun_noyau_lu_n_est_absent_de_la_table():
-    """#29039 — la table des familles couvre tous les noyaux lus du corpus.
+def test_la_table_reconnait_ses_noyaux_et_rejette_les_autres():
+    """#29039 — la table dit le noyau : connu, ou nommément inconnu.
 
     Un carnet dont le noyau est LU mais absent de la table reste `ambigu`
-    (controle negatif conserve de #15488) : l'etat est legitime, c'est la
-    TABLE qui serait alors en dette. Ce test dit si elle l'est.
+    (contrôle négatif conservé de #15488) : l'état est légitime, c'est la
+    TABLE qui serait alors en dette. Le corpus figé porte les deux côtés —
+    un noyau de la table reconnu avec sa famille, un noyau hors table laissé
+    `noyau-inconnu` sur nom canonique ET sur nom sans index.
+
+    La dette de la table sur l'arbre vivant ne se lit plus ici (revue de
+    #29127 : mesurer `origin/main` au moment du test faisait tomber le rouge
+    sur des PRs sans rapport) mais au registre anti-entropie, entrée
+    `padding-nommage`, dont la référence compte les `ambigu` en sens
+    descendant.
     """
-    inv = _inventaire_origin_main()
-    inconnus = [e for e in inv["entries"]
-                if e["reason"].partition(":")[0] == "noyau-inconnu"]
-    assert not inconnus, \
-        "noyau lu et absent de la table : %s" % [
-            (e["path"], e["kernelspec"]) for e in inconnus][:10]
+    inv = _inventaire_du_corpus_fige()
+    par_chemin = {e["path"]: e for e in inv["entries"]}
+    connu = par_chemin["MyIA.AI.Notebooks/GenAI/Texte/00_Noyau-De-La-Table.ipynb"]
+    assert connu["classification"] == "conforme", connu
+    assert connu["kernel_family"] == "python", connu
+    assert connu["reason"].partition(":")[0] == "nom-canonique", connu
+    inconnus = sorted(e["path"] for e in inv["entries"]
+                      if e["reason"].partition(":")[0] == "noyau-inconnu")
+    assert inconnus == [
+        "MyIA.AI.Notebooks/GenAI/Texte/10_Noyau-Hors-Table.ipynb",
+        "MyIA.AI.Notebooks/GenAI/Texte/Noyau-Hors-Table-SansIndex.ipynb",
+    ], "seuls les noyaux hors table restent inconnus : %r" % inconnus
+    for e in inv["entries"]:
+        if e["path"] in inconnus:
+            assert e["classification"] == "ambigu", e
+            assert e["kernel_lu"] is True, \
+                "le contrôle négatif suppose le blob LU : %s" % e["path"]
 
 
 def test_chaque_entree_nomme_sa_raison():
-    """#29039 — toute entree porte une raison lisible de sa classe.
+    """#29039 — toute entrée porte une raison lisible de sa classe.
 
-    L'acceptation du grain demande que chaque `ambigu` restant soit NOMME
-    avec sa raison ; la regle tenue ici est plus large : toute entree.
+    L'acceptation du grain demande que chaque `ambigu` restant soit NOMMÉ
+    avec sa raison ; la règle tenue ici est plus large : toute entrée. Le
+    corpus figé en porte dans trois classes (`conforme`, `exception`,
+    `ambigu`), chacune avec son code de raison.
     """
-    inv = _inventaire_origin_main()
+    inv = _inventaire_du_corpus_fige()
     mod = _load_inventory_module()
     assert inv["entries"], "inventaire vide"
+    classes = {e["classification"] for e in inv["entries"]}
+    assert classes == {"conforme", "exception", "ambigu"}, classes
     for e in inv["entries"]:
         raison = e.get("reason") or ""
         assert raison, "entree sans raison : %s" % e["path"]
@@ -604,8 +686,14 @@ def test_l_instrument_publie_son_identite():
     script MODIFIE non commite n'est pas le script de son commit :
     l'identite est alors inconnue (`None`), jamais celle d'un commit dont
     le code n'est pas celui qui tourne.
+
+    L'identite est celle du checkout qui EXECUTE l'instrument (resolue par
+    `git -C <racine du depot>`), pas de la revision mesurée : la mesure
+    porte donc sur le corpus figé (six carnets). Même identité publiée, sans
+    lire mille carnets ni dépendre d'une reference absente de certains
+    clones (revue de #29127).
     """
-    inst = _inventaire_origin_main()["instrument"]
+    inst = _inventaire_du_corpus_fige()["instrument"]
     assert inst["path"] == "scripts/notebook_tools/inventory_notebook_names.py"
     assert inst["commit"], "aucun commit d'identite porte"
     assert inst["blob"], "aucune empreinte de contenu portee"

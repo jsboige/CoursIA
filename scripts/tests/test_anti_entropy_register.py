@@ -24,7 +24,9 @@ et la mesure de l'organe dans la meme journee).
 
 import datetime as dt
 import importlib.util
+import os
 import pathlib
+import subprocess
 import sys
 
 import pytest
@@ -451,6 +453,15 @@ def test_la_reference_du_padding_est_celle_de_l_issue():
     # toucher au contenu, c'est le cas qui rendait la comparaison morte).
     assert aer.reference_comparable(
         e.commande, aer.identite_instrument(e.commande), e.reference)
+    # Elle declare l'EMPREINTE de son instrument, et c'est celle de
+    # l'instrument de l'arbre courant. Sur `main`, le sha de branche
+    # n'existera plus, et la voie de la date ne tient que si le squash tombe
+    # le jour de la mesure (mesure du 2026-11-29, revue de #29127) :
+    # l'empreinte est la voie qui tient dans tous les cas, a condition
+    # d'etre celle du code que la fusion posera.
+    assert e.reference.empreinte, "la reference ne declare pas d empreinte"
+    assert e.reference.empreinte == aer.empreinte_du_script(
+        aer.identite_instrument(e.commande))
 
 
 def test_le_cliquet_lit_l_etat_des_verdicts():
@@ -1659,6 +1670,177 @@ def test_reference_comparable_par_la_fin_du_jour_de_la_reference(monkeypatch):
                         lambda identite, ref: identite == "a@fusion")
     assert aer.reference_comparable(("python", "x.py"), "a@fusion", reference) is True
     assert aer.reference_comparable(("python", "x.py"), "a@autre", reference) is False
+
+
+# ---------------------------------------------------------------------------
+# Comparabilite par EMPREINTE du code : la reference survit au squash (#29127)
+# ---------------------------------------------------------------------------
+#
+# Les voies du sha et de la SOURCE supposent l'une et l'autre que l'objet du
+# sha de branche est encore dans le clone ; la voie de la date suppose que le
+# squash tombe le jour de la mesure. Mesure du coordinateur (2026-11-29,
+# revue de #29127) : sur un arbre ou le squash est date du 29 pour une
+# reference mesuree le 28, aucune des trois ne tient, et l'entree
+# `padding-nommage` rend `INSTRUMENT ILLEGIBLE` sur `main`. Troisieme
+# occurrence de la classe (#24678 le 05/11, #28257 le 23/11). La reference
+# declare donc l'EMPREINTE du code de son instrument, qui ne nomme aucun
+# commit.
+
+def test_l_empreinte_est_celle_du_code_pas_du_blob(monkeypatch):
+    """L'empreinte suit le CODE, comme `instrument_inchange`.
+
+    Un commentaire retouche apres la declaration ne doit pas l'orpheliner
+    au squash suivant (#28257) ; une ligne de code changee doit la changer ;
+    un code illisible n'a pas d'empreinte.
+    """
+    _faux_blobs(monkeypatch, {"blob-1": _SOURCE_A, "blob-2": _SOURCE_COMMENTAIRE,
+                              "blob-3": _SOURCE_CODE})
+    assert len(aer.empreinte_du_script("s.py@blob-1")) == 64
+    assert aer.empreinte_du_script("s.py@blob-1") \
+        == aer.empreinte_du_script("s.py@blob-2"), \
+        "un commentaire retouche ne change pas l instrument"
+    assert aer.empreinte_du_script("s.py@blob-1") \
+        != aer.empreinte_du_script("s.py@blob-3"), \
+        "une ligne de code changee change l instrument"
+    assert aer.empreinte_du_script("s.py@blob-inconnu") == ""
+    assert aer.empreinte_du_script("") == ""
+
+
+def test_reference_comparable_par_l_empreinte_du_contenu(monkeypatch):
+    """Le sha de branche a disparu du clone : seule l'empreinte parle.
+
+    Sans empreinte declaree, la reference n'est plus comparable une fois
+    l'objet de la branche absent -- c'est la mesure du 2026-11-29. Avec
+    elle, elle l'est ; et elle ne l'est pas pour un instrument qui a
+    change : l'empreinte n'est pas un passe-droit.
+    """
+    _faux_blobs(monkeypatch, {"blob-1": _SOURCE_A, "blob-2": _SOURCE_COMMENTAIRE,
+                              "blob-3": _SOURCE_CODE})
+    reference = aer.Reference(5.0, "", "test", instrument="s.py@blob-1",
+                              empreinte=aer.empreinte_du_script("s.py@blob-1"))
+
+    # L'objet du sha de branche n'est plus dans le clone : la voie de la
+    # SOURCE ne parle plus, seule l'empreinte peut dire « meme code ».
+    blob_present = aer._blob_du_script
+    monkeypatch.setattr(aer, "_blob_du_script",
+                        lambda identite: "" if identite == "s.py@blob-1"
+                        else blob_present(identite))
+    assert aer.instrument_inchange("s.py@blob-2", "s.py@blob-1") is False
+    assert aer.reference_comparable(("python", "s.py"), "s.py@blob-2", reference) is True
+    sans_emp = aer.Reference(5.0, "", "test", instrument="s.py@blob-1")
+    assert aer.reference_comparable(("python", "s.py"), "s.py@blob-2", sans_emp) is False
+    assert aer.reference_comparable(("python", "s.py"), "s.py@blob-3", reference) is False
+
+
+_SCRIPT_AVANT = 'VALEUR = 1\n'
+_SCRIPT_CORRIGE = "# correctif de l'instrument\nVALEUR = 2\n"
+_SCRIPT_AUTRE = "VALEUR = 3\n"
+_CHEMIN_INSTRUMENT = "scripts/outil/mesure.py"
+
+
+def _git_dans(depot, *args, date=None):
+    """git dans un depot jetable ; `date` fixe auteur ET committer (UTC)."""
+    env = dict(os.environ)
+    if date:
+        env["GIT_AUTHOR_DATE"] = date
+        env["GIT_COMMITTER_DATE"] = date
+    r = subprocess.run(["git", *args], cwd=str(depot), capture_output=True,
+                       text=True, encoding="utf-8", errors="replace", env=env)
+    assert r.returncode == 0, "git %s -> %s" % (" ".join(args), r.stderr.strip())
+    return r.stdout.strip()
+
+
+def _poser(depot, source, message, date):
+    """Commite l'instrument `source` dans `depot`, date du `date`."""
+    chemin = depot / _CHEMIN_INSTRUMENT
+    chemin.parent.mkdir(parents=True, exist_ok=True)
+    chemin.write_text(source, encoding="utf-8", newline="\n")
+    _git_dans(depot, "add", "-A")
+    _git_dans(depot, "commit", "-qm", message, date=date)
+
+
+def _depots_de_la_fusion_en_squash(monkeypatch, tmp_path):
+    """Deux depots jetables : celui de la BRANCHE, ou la reference est
+    mesuree, et celui de `main` APRES LE SQUASH.
+
+    Le deuxieme ne connait que `main` : le commit de branche n'y a jamais
+    existe, comme dans un clone frais apres la fusion. Le squash y porte le
+    code de la branche et il est date du LENDEMAIN de la mesure -- le cas ou
+    aucune des trois voies d'avant l'empreinte ne tient.
+
+    Rend `(branche, main, commande, reference)`, le registre pointant sur
+    `main`.
+    """
+    branche = tmp_path / "branche"
+    main = tmp_path / "main"
+    for depot in (branche, main):
+        depot.mkdir()
+        _git_dans(depot, "init", "-q")
+        _git_dans(depot, "config", "user.email", "test@example.invalid")
+        _git_dans(depot, "config", "user.name", "test")
+        _git_dans(depot, "config", "core.autocrlf", "false")
+
+    # La mesure, sur la branche, le 28 : l'instrument corrige.
+    _poser(branche, _SCRIPT_CORRIGE, "correctif de l'instrument",
+           "2026-11-28T10:00:00+00:00")
+    commande = ("python", _CHEMIN_INSTRUMENT)
+    monkeypatch.setattr(aer, "RACINE", branche)
+    identite = aer.identite_instrument(commande)
+    assert identite == "%s@%s" % (_CHEMIN_INSTRUMENT,
+                                  _git_dans(branche, "rev-parse", "HEAD"))
+    reference = aer.Reference(5.0, "2026-11-28", "mesuree sur la branche",
+                              instrument=identite,
+                              empreinte=aer.empreinte_du_script(identite))
+
+    # `main` : l'instrument d'avant la veille, puis le squash du correctif,
+    # date du lendemain de la mesure.
+    _poser(main, _SCRIPT_AVANT, "instrument d'avant", "2026-11-27T10:00:00+00:00")
+    _poser(main, _SCRIPT_CORRIGE, "fusion en squash du correctif",
+           "2026-11-29T10:00:00+00:00")
+    monkeypatch.setattr(aer, "RACINE", main)
+    return branche, main, commande, reference
+
+
+def test_la_reference_survit_a_un_squash_date_du_lendemain(monkeypatch, tmp_path):
+    """Sur un arbre SQUASHE dont la fusion est datee apres la mesure, la
+    reference declaree avec l'empreinte de son instrument reste comparable.
+
+    C'est l'arbre de `main` apres la fusion de la PR : le sha de branche
+    n'y existe pas, et l'instrument de la fin du jour de la mesure est
+    celui d'avant le correctif.
+    """
+    _branche, main, commande, reference = _depots_de_la_fusion_en_squash(
+        monkeypatch, tmp_path)
+
+    # Le temoin ne prouve rien si le commit de branche est encore la.
+    sha_branche = reference.instrument.rpartition("@")[2]
+    present = subprocess.run(["git", "cat-file", "-e", sha_branche], cwd=str(main),
+                             capture_output=True)
+    assert present.returncode != 0, \
+        "le commit de branche existe encore dans main : temoin non demontratif"
+
+    identite = aer.identite_instrument(commande)
+    assert identite.endswith("@" + _git_dans(main, "rev-parse", "HEAD"))
+    # Les trois voies d'avant l'empreinte echouent, chacune pour sa raison.
+    assert aer.comparables(identite, reference.instrument) is False
+    assert aer._blob_du_script(reference.instrument) == ""
+    assert aer.instrument_inchange(identite, reference.instrument) is False
+    derivee = aer.identite_instrument_a(commande, "2026-11-28T23:59:59")
+    assert derivee.endswith("@" + _git_dans(main, "rev-parse", "HEAD~1")), \
+        "a la fin du jour de la mesure, l'instrument de main est celui d'avant"
+    assert aer.instrument_inchange(identite, derivee) is False
+
+    # La mesure du coordinateur : sans empreinte, la reference est morte.
+    sans_emp = aer.Reference(reference.valeur, reference.mesure_le,
+                             reference.source, instrument=reference.instrument)
+    assert aer.reference_comparable(commande, identite, sans_emp) is False
+    # Le correctif : avec elle, elle tient.
+    assert aer.reference_comparable(commande, identite, reference) is True
+
+    # Un instrument qui a CHANGE n'est pas comparable, empreinte ou pas.
+    _poser(main, _SCRIPT_AUTRE, "autre correctif", "2026-11-30T10:00:00+00:00")
+    autre = aer.identite_instrument(commande)
+    assert aer.reference_comparable(commande, autre, reference) is False
 
 
 def test_un_instrument_modifie_dans_l_arbre_de_travail_est_d_identite_inconnue(monkeypatch):
