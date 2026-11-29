@@ -2393,7 +2393,7 @@ class TacticTools:
             self._probe_goal_cache[cache_key] = result
         return result
 
-    def compile(self, check_axioms: bool = False) -> str:
+    def compile(self, check_axioms: bool = False, *, force: bool = False) -> str:
         """3-level verification: build SUCCESS + sorry count delta + axiom whitelist.
 
         Level 1: lake build succeeds (no errors)
@@ -2402,6 +2402,7 @@ class TacticTools:
 
         Args:
             check_axioms: If True, run Level 3 axiom check after successful build
+            force: Recompile même à contenu identique pour une vérification indépendante.
         """
         from .verifier import get_verifier
         if not self._filepath:
@@ -2439,7 +2440,7 @@ class TacticTools:
             and not getattr(self, "_last_compile_timed_out", False)
         )
         result = verifier.verify_project_file(
-            relative_path, force=not _content_unchanged
+            relative_path, force=(force or not _content_unchanged)
         )
         if _target_sha is not None:
             self._last_compile_sha = _target_sha
@@ -2644,6 +2645,8 @@ class TacticTools:
             # never via error_count alone.
             "wall_clock_timeout": wall_clock_timeout,
             "timeout_s": timeout_s,
+            "organ_refused": bool(result.get("organ_refused", False)),
+            "organ_refused_reason": result.get("organ_refused_reason"),
         }, ensure_ascii=False)
 
     def verify_sorry_replacement(self, tactic: str) -> str:
