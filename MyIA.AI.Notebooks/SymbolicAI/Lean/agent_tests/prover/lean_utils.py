@@ -1889,6 +1889,16 @@ def verify_sorry_replacement(filepath: str, sorry_line: int, replacement: str,
                              .relative_to(Path(project_dir).resolve()).as_posix())
             Path(filepath).write_text(new_content, encoding="utf-8", newline="")
             real_result = verifier.verify_project_file(real_relative, force=True)
+            # #1453 (passe 27) : un REFUS d'admission de l'organe (rc == -2)
+            # ne veut pas dire « le module compile » — AUCUN build n'a tourne.
+            # La sortie brute est alors vide (ou sans diagnostic Lean), donc
+            # les trois tests ci-dessous (real_has_error / implicit_sorry /
+            # sorry_dropped) passeraient tous, et la substitution serait
+            # persistee comme verifiee alors que rien n'a ete compile. Le
+            # re-verify finale traite deja ce cas comme un refus
+            # (_ReverifyUnknown("organ_refused"), provers.py) : le chemin de
+            # persistance doit rendre la meme decision.
+            organ_refused = bool(real_result.get("organ_refused"))
             real_output = real_result.get("raw_output", "") or ""
             # Real module must be error-free, carry no implicit-sorry warning,
             # and the textual sorry count must strictly drop (the replacement
@@ -1912,13 +1922,22 @@ def verify_sorry_replacement(filepath: str, sorry_line: int, replacement: str,
                 is_success = False
                 real_build_ok = False
                 error_type = f"persist_{real_absence}"
-                error_msg = (
-                    "Replacement compiled in isolation but the real module "
-                    f"rebuild produced NO VERDICT ({real_absence}: "
-                    f"{real_detail}). Original restored."
-                )
+                if organ_refused:
+                    error_msg = (
+                        "Replacement compiled in isolation but the real module "
+                        "rebuild was REFUSED by the organ (no build ran): "
+                        f"{real_result.get('organ_refused_reason') or '(no reason)'}. "
+                        "Original restored — an absent build is not a clean build."
+                    )
+                    if real_output:
+                        error_msg += "\n" + real_output[:400]
+                else:
+                    error_msg = (
+                        "Replacement compiled in isolation but the real module "
+                        f"rebuild produced NO VERDICT ({real_absence}: "
+                        f"{real_detail}). Original restored."
+                    )
                 verdict_absent = real_absence
-                organ_refused = bool(real_result.get("organ_refused"))
                 organ_refused_reason = (
                     str(real_result.get("organ_refused_reason") or "") or None
                     if organ_refused else None)
