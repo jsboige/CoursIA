@@ -84,6 +84,15 @@ construction — il lance l'image sans surcharge de commande et exige une
 reponse HTTP sur le port 8888 ; c'est le temoin de la commande par defaut
 (#27547).
 
+**Le shell de l'apprenant tourne en root.** Le devcontainer declare
+`"remoteUser": "root"` : l'image n'a pas de `USER` (elle tourne en uid 0) et
+les 7 kernelspecs sont sous `/root/.local/share/jupyter/kernels`, donc sans
+cette declaration la recherche de noyau etait indeterminate. La consequence
+est **assumee**, pas un effet de bord : dans Codespaces, le shell de
+l'apprenant est root dans le conteneur, et le `postCreateCommand`
+(`jupyter kernelspec list`, deja present sur `main`) s'execute donc lui aussi
+en root — ce qui est coherent avec l'emplacement des kernelspecs.
+
 **Le jeton** : JupyterLab en demande un, tire au hasard a chaque demarrage et
 affiche dans le journal du conteneur (`docker logs <conteneur>`) ; sans lui,
 `/lab` redirige vers la page de connexion. Le jeton n'est ni fixe ni desactive
@@ -95,6 +104,13 @@ du devcontainer) : **4,3 s** entre le lancement du conteneur et la reponse de
 JupyterLab, puis **8,1 s** pour le carnet temoin Python et **10,1 s** pour le
 carnet temoin C# (`witness-net-csharp`). Ces trois durees dependent de la
 machine hote ; le workflow en releve une a chaque build.
+
+Cette duree de demarrage n'est **pas un plancher** : le pas de verification
+attend au plus **120 s** (une iteration par seconde) avant de conclure que
+l'image ne repond pas — la boucle sort des que `GET /api` renvoie 200. La
+duree publiee dans le resume du job est la duree mesuree, **tronquee a la
+seconde** : d'ou **3 s** en CI contre **4,28 s** en local pour la meme maniere
+de demarrer. Les deux mesures sont coherentes.
 
 La premiere publication et la visibilite publique du paquet dependent du
 reglage du paquet GHCR cote mainteneur ; les etiquettes datees
