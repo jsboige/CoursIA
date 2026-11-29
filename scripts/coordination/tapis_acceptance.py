@@ -51,7 +51,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from coordination import gh_bulk, tirage_journal
+from coordination import gh_bulk, tapis_service_secours, tirage_journal
 
 MODE = "tapis_rapide"
 """Mode des enregistrements du journal : le service effectif, pas le diagnostic."""
@@ -128,16 +128,19 @@ def journaliser_service(r: dict, lane: str, replay: bool = False,
                        run: object = None, path: Path | str | None = None) -> dict:
     """Journalise le tirage rendu par le service, sans jamais casser le service.
 
-    Trois refus, tous motives : un rejeu (``--lecture``) n'est pas un tirage
+    Quatre refus, tous motives : un rejeu (``--lecture``) n'est pas un tirage
     servi ; une lecture injectee (les tests appellent ``main()`` avec une
-    lecture factice) n'est pas non plus un tirage servi ; et une panne de
-    telemetry se dit sur stderr sans interrompre le tirage -- fail-OPEN, comme
-    le parcage Origami dans le meme organe.
+    lecture factice) n'est pas non plus un tirage servi ; un tirage rendu en
+    repli est degrade et ne consomme pas le tirage unique de la session ; une
+    panne de telemetry se dit sur stderr sans interrompre le tirage (#29256).
     """
     if replay:
         return {"enregistres": 0, "motif": "rejeu hors ligne : pas un tirage servi"}
     if run is not None and run is not gh_bulk.run_defaut:
         return {"enregistres": 0, "motif": "lecture injectee : pas un tirage servi"}
+    if tapis_service_secours.est_repli(r):
+        # Un tirage rendu en repli est degrade : il ne consomme pas le tirage unique de la session.
+        return {"enregistres": 0, "motif": "tirage rendu en repli : pas un tirage servi"}
     try:
         ecrits = journaliser(grains_de_tirage(r), lane, path=path)
     except Exception as exc:  # noqa: BLE001 - une telemetry muette = une mesure absente
