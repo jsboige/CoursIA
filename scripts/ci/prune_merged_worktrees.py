@@ -967,13 +967,60 @@ def _submodule_gitdirs(modules_dir: Path) -> list[Path]:
     return sorted(found)
 
 
-def _gitdir_is_readable(gitdir: Path) -> tuple[bool, str]:
+def _gitdir_object_count(gitdir: Path) -> int | None:
+    """Nombre d'objets du magasin (`in_pack + loose`), ou `None` si le
+    comptage est impossible (pas de `objects/`, alternates, ou
+    `count-objects` en erreur).
+
+    Sert au RELEVE AVANT deplacement : le compte apres deplacement ne
+    prouve un perte que s'il est compare a un compte d'avant (#28755).
+    `None` = « on ne sait pas » : l'appelant garde alors le contrat
+    strict (pas de comparaison possible, pas de faux positif de perte).
+    """
+    if not (gitdir / "objects").is_dir():
+        return None
+    if (gitdir / "objects" / "info" / "alternates").exists():
+        return None
+    env = dict(os.environ)
+    env["GIT_WORK_TREE"] = str(gitdir)
+    proc = subprocess.run(
+        ["git", "--git-dir", str(gitdir), "count-objects", "-v"],
+        capture_output=True, text=True, encoding="utf-8", errors="replace",
+        env=env,
+    )
+    if proc.returncode != 0:
+        return None
+    in_pack = 0
+    loose = 0
+    for line in proc.stdout.splitlines():
+        if line.startswith("in-pack:"):
+            in_pack = int(line.split(":", 1)[1].strip() or 0)
+        elif line.startswith("count:"):
+            loose = int(line.split(":", 1)[1].strip() or 0)
+    return in_pack + loose
+
+
+def _gitdir_is_readable(gitdir: Path, before: int | None = None) -> tuple[bool, str]:
     """Le depot de/gitdir est-il lisible, et porte-t-il des objets ?
 
     `count-objects -v` ouvre le magasin d'objets : c'est la lecture la plus
     directe de « les objets sont encore lisibles ». Un magasin vide (0
     objet) n'est pas une preservation : la deplacement aurait vide la
     copie, c'est exactement ce qu'on cherche a empecher.
+
+    `before` est le nombre d'objets releve AVANT le deplacement (par
+    `quarantine_worktree_modules`). AVEC `before`, le test n'est plus
+    « le magasin est-il vide » -- qui refute aussi un magasin deja vide
+    AVANT le deplacement, d'ou la recopie de ~2 Gio a chaque passe
+    (#28755) -- mais « le deplacement a-t-il RETRECI le magasin » :
+      - `avant == apres == 0` : le magasin etait deja vide, rien n'est
+        perdu ; on accepte, nomme `already-empty-before-move` ;
+      - `apres < avant` : des objets ont disparu dans le mouvement ;
+        on refuse, `objects-shrank` ;
+      - `apres >= avant` : tout est la ; on accepte.
+    SANS `before` (aucun rele), le contrat strict historique tient : un
+    magasin vide reste un refus `objects-empty` (on ne peut pas distinguer
+    « deja vide » de « vide par le deplacement »).
 
     `GIT_WORK_TREE` est impose au gitdir lui-meme : le `core.worktree`
     d'un gitdir de sous-module est un chemin RELATIF vers l'arborescence
@@ -1005,8 +1052,21 @@ def _gitdir_is_readable(gitdir: Path) -> tuple[bool, str]:
             in_pack = int(line.split(":", 1)[1].strip() or 0)
         elif line.startswith("count:"):
             loose = int(line.split(":", 1)[1].strip() or 0)
-    if in_pack + loose == 0:
-        return False, "objects-empty"
+    after = in_pack + loose
+    if before is None:
+        # Contrat strict historique : sans rele avant, un magasin vide est
+        # un refus (on ne sait pas s'il l'etait deja).
+        if after == 0:
+            return False, "objects-empty"
+        return True, ""
+    # Avec rele avant : le deplacement est un MOUVEMENT, pas une creation.
+    # On refuse seulement s'il a RETRECI le magasin ; un magasin deja vide
+    # avant le deplacement n'a perdu rien -- on l'accepte et on le nomme,
+    # au lieu de le refuser a chaque passe (#28755).
+    if after < before:
+        return False, "objects-shrank"
+    if before == 0 and after == 0:
+        return True, "already-empty-before-move"
     return True, ""
 
 
@@ -1177,13 +1237,35 @@ def _decontaminate_marker(marker: Path, dest_root: Path, rel: Path) -> bool:
     scratch, etat de production replique -- marqueur repointe = refus,
     marqueur pendant = "not a git repository", marqueur deplace = retrait
     reussi).
+
+    Deux proprietes du deplacement (#28755) :
+      - un marqueur REPERTOIRE (packs en lecture seule) ne passe pas par
+        `shutil.move`, qui echoue sur le changement de volume (EXDEV) puis
+        sur les fichiers en lecture seule ; il passe par
+        `_move_tree_readonly_safe`, le meme deplaceur que `modules/` ;
+      - le reessai CONVERGE : si le marqueur n'est plus la mais que la
+        destination porte deja ce qui a ete deplace par une passe
+        precedente, le geste est deja fait -- on renvoie `True` au lieu de
+        recopier la charge utile (~2,4 Gio) a chaque passe.
     """
-    if not marker.exists():
-        return False
     dest = dest_root / "gitfiles" / rel / ".git"
+    # Convergence du reessai : le marqueur est deja absent ET la destination
+    # porte deja ce qui a ete deplace -> le geste est fait, on ne recopie
+    # pas la charge utile a chaque passe (#28755).
+    if not marker.exists():
+        return dest.exists()
+    if dest.exists():
+        # Deux sources vers la meme destination : on ne devine pas, on
+        # refuse avec un motif nomme (fail-closed).
+        raise DecontaminationFailed(rel, "destination-exists")
     try:
         dest.parent.mkdir(parents=True, exist_ok=True)
-        shutil.move(str(marker), str(dest))
+        if marker.is_dir():
+            # Marqueur REPERTOIRE : deplaceur resistant a la lecture seule
+            # et au changement de volume, comme pour `modules/` (#28755).
+            _move_tree_readonly_safe(marker, dest)
+        else:
+            shutil.move(str(marker), str(dest))
     except (OSError, shutil.Error) as exc:
         raise DecontaminationFailed(rel, str(exc))
     return True
@@ -1334,6 +1416,20 @@ def quarantine_worktree_modules(
     # garde de git ET preserve les objets. Le deplacement tolere le
     # lecture-seule ET le changement de volume (#25838).
     dest_modules = dest_root / "modules"
+    # Releve AVANT le deplacement : le comptage APRES ne prouve rien si le
+    # magasin etait deja vide -- deplacer un magasin vide ne vide rien. On
+    # releve l'etat de chaque gitdir de sous-module AVANT, et on ne refusera
+    # le deplacement que s'il a RETRECI un magasin (#28755). Cle = chemin
+    # RELATIF du gitdir (l'absolu change avec le deplacement).
+    before_counts: dict[str, int] = {}
+    for sub in _submodule_gitdirs(modules_dir):
+        try:
+            rel = sub.relative_to(modules_dir)
+        except ValueError:
+            continue
+        count = _gitdir_object_count(sub)
+        if count is not None:
+            before_counts[str(rel)] = count
     try:
         _move_tree_readonly_safe(modules_dir, dest_modules)
     except (OSError, shutil.Error) as exc:
@@ -1363,7 +1459,12 @@ def quarantine_worktree_modules(
         }
     proofs: list[dict] = []
     for sub in moved:
-        ok, why = _gitdir_is_readable(sub)
+        try:
+            rel = sub.relative_to(dest_modules)
+        except ValueError:
+            rel = None
+        before = before_counts.get(str(rel)) if rel is not None else None
+        ok, why = _gitdir_is_readable(sub, before)
         proofs.append({"gitdir": str(sub), "readable": ok, "reason": why})
         if not ok:
             # Preuve non tenue : le retrait n'aura pas lieu ET le modules/
