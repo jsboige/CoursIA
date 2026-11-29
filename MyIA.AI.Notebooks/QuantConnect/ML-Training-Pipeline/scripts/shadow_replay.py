@@ -45,6 +45,11 @@ Rejeu QuantConnect, en deux temps autour du MCP (l'API QC ne s'appelle que par l
    qui temoigne de la publication des seances (#27482) ;
 3. `ingest-qc` relit ces fichiers et rend la meme ligne de CSV que le rejeu local.
 
+Une candidate QC ne se gele qu'apres un backtest de controle sur son projet, termine a la date
+du gel (`qc_freeze_control`) : un projet dont le backtest s'arrete avant ce jour ou ne cote
+aucun benchmark produirait des passages tous refuses, et le defaut ne se verrait qu'au premier
+passage, un mois apres le gel (#28997).
+
 Point d'entree d'une candidate QC : `chemin/du/projet:identifiant_du_projet_QC`. Contrat de la
 candidate : voir `shadow/qc_example/main.py` et `shadow/README.md`.
 """
@@ -552,6 +557,60 @@ def qc_benchmark_absent(benchmark: dict) -> bool:
     return all(float(v) == 0.0 for _, v in _chart_points(benchmark, QC_BENCHMARK_CHART))
 
 
+# Garde au gel (#28997) : deux defauts de projet rendent tous les passages d'une candidate
+# QC refuses, et ne se voient qu'au premier passage, un mois apres le gel. L'espace QC
+# sponsorise de l'ecole ramene la fin d'un backtest a J-90 sans erreur ni avertissement
+# (projet 40085065, 2026-11-27 : demande jusqu'au 27/11, arrete au 28/08) : `ingest-qc`
+# refuse alors la fin tronquee (`QC_MAX_END_GAP_DAYS`). Un projet sans `set_benchmark` cote
+# un graphique `Benchmark` a 0.0 partout, et chaque passage demande un temoin. Le controle
+# lit un backtest du projet lance avec `end` = D et nomme `control-<id>-<D>` : son graphique
+# `Benchmark` doit coter un marche et finir au plus tard a D, a moins de
+# `QC_MAX_END_GAP_DAYS` de D. Il ne demande pas de lire de quel espace depend le projet, et
+# attrape toute autre troncature. Un graphique qui finit apres D vient d'un controle lance
+# avec `end` apres D, contre le nom qu'il porte : il est refuse aussi.
+QC_CONTROL_PREFIX = "control"
+
+
+def qc_control_name(candidate_id: str, frozen_on: str) -> str:
+    """Nom du backtest de controle d'une candidate QC gelee a la date `frozen_on`."""
+    return f"{QC_CONTROL_PREFIX}-{candidate_id}-{frozen_on}"
+
+
+def qc_freeze_control(candidate_id: str, frozen_on: str, backtest: dict,
+                      benchmark: dict) -> str:
+    """Derniere seance publiee du backtest de controle qui autorise le gel, ou refus.
+
+    `backtest` est la sortie de `read_backtest` et `benchmark` le graphique `Benchmark` du
+    meme backtest, lance sur le projet du point d'entree avec `end` = `frozen_on`.
+    """
+    day = dt.date.fromisoformat(frozen_on)
+    name = qc_control_name(candidate_id, frozen_on)
+    if backtest.get("error"):
+        raise ValueError(f"{candidate_id}: control backtest failed: {backtest['error']}")
+    if backtest.get("completed") is not True:
+        raise ValueError(f"{candidate_id}: control backtest not completed, read it again later")
+    if backtest.get("name") != name:
+        raise ValueError(f"{candidate_id}: control backtest {backtest.get('name')!r} is not "
+                         f"{name!r}")
+    points = _chart_points(benchmark, QC_BENCHMARK_CHART)
+    if qc_benchmark_absent(benchmark):
+        raise ValueError(f"{candidate_id}: chart {QC_BENCHMARK_CHART!r} of the control is 0.0 "
+                         f"on its {len(points)} points -- the project sets no benchmark, every "
+                         f"pass would need a witness; call `set_benchmark` before freezing")
+    last = _session(points[-1][0])
+    gap = day - dt.date.fromisoformat(last)
+    if gap < dt.timedelta(0):
+        raise ValueError(f"{candidate_id}: chart {QC_BENCHMARK_CHART!r} of the control ends on "
+                         f"{last}, after the freeze date {frozen_on} -- the control must be "
+                         f"run with `end` = {frozen_on}")
+    if gap > dt.timedelta(days=QC_MAX_END_GAP_DAYS):
+        raise ValueError(f"{candidate_id}: chart {QC_BENCHMARK_CHART!r} of the control ends on "
+                         f"{last}, {gap.days} days before the freeze date {frozen_on} -- the "
+                         f"backtest end is cut short (sponsored QC space: J-90, #28997), every "
+                         f"pass would be refused")
+    return last
+
+
 def _created(backtest: dict, who: str) -> dt.datetime:
     """Heure de lancement d'un backtest (`created` de `read_backtest`, UTC)."""
     created = backtest.get("created")
@@ -716,6 +775,10 @@ def main(argv: list[str] | None = None) -> int:
     f.add_argument("--fee-model", required=True, help="hypothese de frais, ex. '5bps notional'")
     f.add_argument("--frozen-on", default=dt.date.today().isoformat())
     f.add_argument("--repo", type=Path, default=Path("."))
+    f.add_argument("--control-dir", type=Path, default=None,
+                   help="qc, obligatoire : dossier du backtest de controle (backtest.json, "
+                        "benchmark.json), lance sur le projet du point d'entree avec end = D "
+                        "et nomme control-<id>-<D>")
 
     sub.add_parser("validate", help="verifier registre et CSV")
 
@@ -758,11 +821,37 @@ def main(argv: list[str] | None = None) -> int:
         return 1 if problems else 0
 
     if a.cmd == "freeze":
+        control = None
+        if a.kind == "qc":
+            if a.control_dir is None:
+                print(f"INVALID {a.id}: a qc candidate is frozen after a control backtest "
+                      f"only -- run {qc_control_name(a.id, a.frozen_on)!r} on its project "
+                      f"with end = {a.frozen_on}, then give its dir as --control-dir")
+                return 1
+            missing = [n for n in ("backtest.json", "benchmark.json")
+                       if not (a.control_dir / n).is_file()]
+            if missing:
+                print(f"INVALID {a.id}: control dir lacks {', '.join(missing)}")
+                return 1
+            control = json.loads((a.control_dir / "backtest.json").read_text(encoding="utf-8"))
+            try:
+                published = qc_freeze_control(
+                    a.id, a.frozen_on, control,
+                    json.loads((a.control_dir / "benchmark.json").read_text(encoding="utf-8")))
+            except ValueError as exc:
+                print(f"INVALID {exc}")
+                return 1
+        elif a.control_dir is not None:
+            print(f"INVALID {a.id}: --control-dir applies to qc candidates only")
+            return 1
         sha = _git(a.repo, "rev-parse", "--verify", f"{a.sha}^{{commit}}")
         entry = freeze(candidates, id=a.id, kind=a.kind, sha=sha, frozen_on=a.frozen_on,
                        entrypoint=a.entrypoint, params=json.loads(a.params),
                        fee_model=a.fee_model)
         save_registry(a.registry, candidates)
+        if control is not None:
+            print(f"CONTROL {a.id}: backtest {control.get('backtestId')}, chart "
+                  f"{QC_BENCHMARK_CHART!r} published up to {published}")
         print(json.dumps(entry, ensure_ascii=False))
         return 0
 
