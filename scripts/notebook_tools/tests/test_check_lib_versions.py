@@ -2428,6 +2428,97 @@ def test_un_corps_de_pr_introuvable_rend_rc_2(tmp_path, capsys):
     assert "corps de PR introuvable" in capsys.readouterr().err
 
 
+@pytest.fixture(autouse=True)
+def _sans_corps_de_pr_dans_l_environnement(monkeypatch):
+    """Aucun test ne depend du poste : le canal `LIB_VERSIONS_PR_BODY` part vide."""
+    monkeypatch.delenv("LIB_VERSIONS_PR_BODY", raising=False)
+
+
+def _garde_allowlistee(tmp_path, monkeypatch):
+    """Arguments d'une PR qui introduit un ecart de siege couvert par une allowlist."""
+    _seat_manifest(
+        tmp_path,
+        _runtime_facts(),
+        languages=["C#"],
+        allowlist=[
+            {
+                "library": "dotnet-runtime",
+                "version": "10.0.15",
+                "notebooks": [CSHARP_NB],
+                "reason": "Re-execution sur le poste de secours.",
+            }
+        ],
+    )
+    notebook = _write(
+        tmp_path, CSHARP_NB, _csharp([BANNER.replace(".NET 10.0.14", ".NET 10.0.15")])
+    )
+    monkeypatch.setattr(clv, "changed_notebooks", lambda root, revision: ([notebook], "base"))
+    monkeypatch.setattr(
+        clv, "notebook_at", lambda root, revision, relative: _csharp([BANNER])
+    )
+    return [
+        "--changed", "base...HEAD", "--json", "--manifest",
+        str(tmp_path / "manifest.json"), "--repo-root", str(tmp_path),
+    ]
+
+
+def test_la_garde_lit_le_corps_de_pr_dans_son_canal_environnement(
+    tmp_path, capsys, monkeypatch
+):
+    """Le cablage CI (#29222) : la garde simple recoit le corps par l'env.
+
+    Dans la voie rapide, cette garde n'est pas un commenteur : le jeton
+    `{pr_body_file}` n'y est pas substitue, le corps arrive par
+    `LIB_VERSIONS_PR_BODY`. Variable absente, l'allowlist etouffe le constat
+    (comportement d'origine) ; presente et vide, le corps ne qualifie rien ;
+    avec un corps sans la section attendue, le constat reste ; avec la
+    section, il est etouffe.
+    """
+    args = _garde_allowlistee(tmp_path, monkeypatch)
+
+    assert clv.main(args) == 0
+    capsys.readouterr()
+
+    # Un corps PRESENT et vide ne qualifie rien : le constat reste.
+    monkeypatch.setenv("LIB_VERSIONS_PR_BODY", "")
+    assert clv.main(args) == 1
+    capsys.readouterr()
+
+    monkeypatch.setenv("LIB_VERSIONS_PR_BODY", "## Summary\n\nUn correctif.\n")
+    assert clv.main(args) == 1
+    report = json.loads(capsys.readouterr().out)
+    assert [item["kind"] for item in report["findings"]] == ["seat_drift"]
+    assert report["findings"][0]["unqualified"] is True
+    assert report["findings"][0]["allowlist_reason"] == (
+        "Re-execution sur le poste de secours."
+    )
+
+    monkeypatch.setenv(
+        "LIB_VERSIONS_PR_BODY",
+        "## Summary\n\nUn correctif.\n\n## Diagnostic derive\n\ncause a -- environnement.\n",
+    )
+    assert clv.main(args) == 0
+
+
+def test_l_option_pr_body_prend_la_priorite_sur_le_canal_environnement(
+    tmp_path, capsys, monkeypatch
+):
+    """`--pr-body` l'emporte sur `LIB_VERSIONS_PR_BODY` : le fichier nomme decide."""
+    args = _garde_allowlistee(tmp_path, monkeypatch)
+    # L'env ne qualifie pas, le fichier qualifie : le constat est etouffe.
+    monkeypatch.setenv("LIB_VERSIONS_PR_BODY", "## Summary\n\nUn correctif.\n")
+    qualifie = tmp_path / "qualifie.md"
+    qualifie.write_text("## Diagnostic derive\n\ncause a -- environnement.\n", encoding="utf-8")
+    assert clv.main(args + ["--pr-body", str(qualifie)]) == 0
+    capsys.readouterr()
+    # L'env qualifie, le fichier ne qualifie pas : le constat reste.
+    monkeypatch.setenv("LIB_VERSIONS_PR_BODY", "## Diagnostic derive\n\ncause a.\n")
+    sans_section = tmp_path / "sans-section.md"
+    sans_section.write_text("## Summary\n\nUn correctif.\n", encoding="utf-8")
+    assert clv.main(args + ["--pr-body", str(sans_section)]) == 1
+
+
+# --- Recensement : le manifeste est valide avant d'etre lu (#29242) --------
 def test_le_recensement_refuse_une_allowlist_sans_motif(tmp_path, capsys):
     """Recenser sur un manifeste casse rendrait rc 0 et etoufferait la panne
     (#29242) : le mode recensement valide le manifeste avant de lire."""

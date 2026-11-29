@@ -3029,7 +3029,9 @@ def main(argv: list[str] | None = None) -> int:
         help=(
             "chemin du corps de la PR : une entree d'allowlist qui etouffe un "
             "constat de siege n'eteint le constat que si le corps porte la "
-            "section `## Diagnostic derive` (cause a) (#29222)"
+            "section `## Diagnostic derive` (cause a) (#29222) ; a defaut, la "
+            "variable d'environnement LIB_VERSIONS_PR_BODY (canal du workflow "
+            "de garde)"
         ),
     )
     parser.add_argument(
@@ -3074,6 +3076,19 @@ def main(argv: list[str] | None = None) -> int:
             )
             return 2
         pr_body = body_path.read_text(encoding="utf-8", errors="replace")
+    else:
+        # Canal en memoire du workflow de garde (#29222) : dans la voie rapide,
+        # cette garde est une garde SIMPLE, pas un commenteur -- le jeton
+        # `{pr_body_file}` n'y est jamais substitue. Le corps voyage donc par
+        # l'environnement, sans fichier sur le runner, comme
+        # `COLLAPSE_PR_BODY` (#21552) et `PLAN_LOSS_PR_BODY` (#22209).
+        # Priorite : `--pr-body` > `LIB_VERSIONS_PR_BODY`. La variable
+        # PRESENCE, meme vide, est un corps lu (une PR sans corps ne qualifie
+        # rien) ; absente, l'organe n'a pas de corps a lire. Seul le mode
+        # `--changed` lit `pr_body` : le recensement et le mode etat ne
+        # changent pas.
+        if "LIB_VERSIONS_PR_BODY" in os.environ:
+            pr_body = os.environ["LIB_VERSIONS_PR_BODY"]
 
     # Le manifeste se valide AVANT toute lecture, quel que soit le mode
     # (#29242). Un mode qui rend un recensement sur un manifeste casse rend un
