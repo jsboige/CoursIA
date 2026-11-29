@@ -10,7 +10,7 @@ Comment passer d'une question scientifique à un calcul que l'on peut contrôler
 
 ## Comment lire ce README
 
-Choisissez une discipline et ouvrez sa première étape. Les parcours sont indépendants : revenez ensuite aux rapprochements proposés dans les approfondissements.
+Choisissez une discipline et ouvrez sa première étape. Les parcours sont indépendants : revenez ensuite aux rapprochements proposés dans les approfondissements. La [carte Sciences et calcul](../../sciences-et-calcul.qmd) présente les quatre entrées et leurs prérequis.
 
 ## Choisir son entrée
 
