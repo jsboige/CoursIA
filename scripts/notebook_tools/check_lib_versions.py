@@ -46,6 +46,40 @@ Ce que fait cet organe
    un `except` Python. Il ne prouve pas que ce repli a ete execute ; les
    cellules non analysables et les messages calcules ne sont pas couverts.
 
+3. **Verrou de siege** (section `seats` du manifeste) : une serie de carnets
+   s'execute sur un **siege** -- un poste dont l'empreinte (runtime .NET,
+   CPython, NumPy, Pillow, Python.NET) s'inscrit dans la banniere de sortie
+   des carnets. Une re-execution sur un autre poste change les nombres des
+   sorties (cas fondateur : #29157) sans que rien ne le signale. Le siege
+   declare la version **verrouillee** de chaque fait ; l'organe lit la
+   banniere et signale l'ecart au lieu de le laisser passer.
+
+   Le verrou est une **egalite**, pas un plancher : la version attendue est
+   celle du poste de reference de la serie. Un carnet qui porte une autre
+   version est signale ; la levee est un acte relu (mise a jour du verrou
+   dans le manifeste, ou entree d'allowlist avec son motif ecrit), jamais un
+   silence.
+
+   Comme pour les epinglages, la garde de PR compare un **delta base -> tete**
+   : une derive que la base portait deja n'est pas imputee a la PR, le
+   recensement la rapporte. Un fait est verrouille LA OU il est observe : un
+   carnet sans banniere n'est pas un carnet hors verrou, il est un carnet
+   que le verrou ne peut pas lire (avis non bloquant : en mode etat, et en
+   garde de PR pour un carnet neuf).
+
+   Un siege est borne par sa serie et, quand il le declare, par le langage
+   du kernel (`languages`) : une serie peut melanger des kernels, executes
+   sur des postes dont les versions ne sont pas celles du siege. Sans cette
+   borne, le verrou ferait des constats sur un poste qu'il ne decrit pas.
+   Un carnet de la serie qui ne declare aucun langage est nomme par le
+   recensement : il est hors de portee du verrou.
+
+   La valeur verrouillee n'est **jamais recopiee** quand le manifeste des
+   bibliotheques la possede deja : le fait porte l'`id` de la bibliotheque,
+   sans `expected`, et l'organe lit la canonique la-bas. Recopier une valeur
+   deja posee ailleurs est refuse (rc 2), comme un fait qui ne resoud aucune
+   version verrouillee.
+
 Ce que cet organe ne fait pas
 -----------------------------
 
@@ -375,12 +409,56 @@ class Library:
 
 
 @dataclass
+class SeatFact:
+    """Un fait de siege : une version lue dans la banniere de sortie d'un carnet.
+
+    `labels` portent les libelles de banniere qui designent le fait (`.NET`,
+    `CPython`, `NumPy`...). La comparaison d'un libelle est **exacte** : un
+    alias `Python` ne lit jamais un segment `Python.NET 3.1.0.0`.
+
+    La version verrouillee vient de l'un ou l'autre, jamais des deux :
+
+    - `expected` : la valeur est ecrite au siege, legitimement seulement si le
+      manifeste des bibliotheques ne la possede pas pour cette serie ;
+    - sans `expected` : l'`id` nomme une bibliotheque du manifeste, et la
+      valeur verrouillee est sa canonique pour la serie -- elle est **lue**,
+      jamais recopiee.
+    """
+
+    id: str
+    labels: list[str]
+    expected: str | None = None
+    note: str = ""
+
+
+@dataclass
+class Seat:
+    """Un siege d'execution : les carnets qu'il verrouille, et les faits qui les decrivent.
+
+    `languages` borne le siege aux carnets dont le kernel est de l'un de ces
+    langages (`metadata.kernelspec.language`, normalise). Une meme serie
+    melange plusieurs sieges : ses carnets C# tournent sous .NET Interactive,
+    ses carnets Python sous un environnement dont les versions ne sont pas
+    les siennes -- sans cette borne, le verrou de l'un fait des constats
+    sur l'autre. Vide : le siege couvre la serie entiere.
+    """
+
+    id: str
+    series: str
+    facts: list[SeatFact]
+    label: str = ""
+    note: str = ""
+    languages: list[str] = field(default_factory=list)
+
+
+@dataclass
 class Manifest:
     """Le manifeste des versions canoniques."""
 
     libraries: dict[str, Library]
     allowlist: list[dict]
     path: Path
+    seats: list[Seat] = field(default_factory=list)
 
 
 def load_manifest(path: Path) -> Manifest:
@@ -428,10 +506,58 @@ def load_manifest(path: Path) -> Manifest:
                 for d in entry.get("divergences", [])
             },
         )
+    # Sieges d'execution : la structure est lue ici, sa validite (un fait
+    # qui ne resout aucune version verrouillee, une valeur recopiee) se
+    # juge avec le resolveur -- `seat_errors`, fail-closed.
+    seats: list[Seat] = []
+    raw_seats = raw.get("seats", [])
+    if not isinstance(raw_seats, list) or any(
+        not isinstance(entry, dict) for entry in raw_seats
+    ):
+        raise ValueError(
+            f"section `seats` invalide ({path}) : une liste de sieges est attendue"
+        )
+    for entry in raw_seats:
+        raw_facts = entry.get("facts", []) or []
+        if not isinstance(raw_facts, list) or any(
+            not isinstance(fact, dict) for fact in raw_facts
+        ):
+            raise ValueError(
+                f"section `seats` invalide ({path}) : siege "
+                f"`{entry.get('id', '(sans id)')}` -- une liste de faits est attendue"
+            )
+        raw_languages = entry.get("languages", []) or []
+        if not isinstance(raw_languages, list) or any(
+            not isinstance(item, str) or not item.strip() for item in raw_languages
+        ):
+            raise ValueError(
+                f"section `seats` invalide ({path}) : siege "
+                f"`{entry.get('id', '(sans id)')}` -- `languages` est une liste "
+                f"de langages de kernel non vides"
+            )
+        seats.append(
+            Seat(
+                id=str(entry.get("id", "")),
+                series=str(entry.get("series", "")),
+                label=str(entry.get("label", "")),
+                note=str(entry.get("note", "")),
+                languages=list(raw_languages),
+                facts=[
+                    SeatFact(
+                        id=str(fact.get("id", "")),
+                        labels=[str(label) for label in fact.get("labels", []) or []],
+                        expected=fact.get("expected"),
+                        note=str(fact.get("note", "")),
+                    )
+                    for fact in raw_facts
+                ],
+            )
+        )
     return Manifest(
         libraries=libraries,
         allowlist=list(raw.get("allowlist", [])),
         path=path,
+        seats=seats,
     )
 
 
@@ -1785,6 +1911,312 @@ class CanonicalResolver:
         return best
 
 
+# --------------------------------------------------------------------------
+# Verrou de siege
+# --------------------------------------------------------------------------
+#
+# La banniere de siege est une ligne de sortie composee de segments
+# `Libelle version` separes par le tube :
+#
+#     .NET 10.0.14 | CPython 3.13.16 (...) | NumPy 2.4.4 | Python.NET 3.0.5.0
+#
+# Trois proprietes du corpus dictent la grammaire :
+#
+# - l'ordre des segments n'est pas fixe, et l'ensemble des faits portes
+#   varie d'un carnet a l'autre : un fait est verrouille LA OU il est
+#   observe, jamais par son absence ;
+# - certains segments ne portent pas de version (`packaged by conda-forge`,
+#   la ligne de compilation de CPython) : ils sont ignores ;
+# - la prose cite elle aussi ces libelles : seule une ligne qui porte le
+#   separateur de segment et un libelle declare est une banniere.
+
+#: Separateur des segments d'une banniere de siege.
+BANNER_SEPARATOR = " | "
+
+#: Version d'un segment : au moins deux composantes numeriques (`10.0.14`,
+#: `3.1.0.0`), avec un eventuel marqueur de build local (`2.14.1+cpu`,
+#: `2.4.4-local`). Les DEUX formes de marqueur sont lues : un build local
+#: ecrit avec un tiret passait le verrou en silence (angle mort mesure par
+#: la revue Hermes sur #29223, cycle 23 du 28/11).
+#: Un nombre isole (`64 bit`, `1944`) n'en est pas une.
+BANNER_VERSION_RE = re.compile(
+    r"\d+(?:\.\d+)+(?:[-+][0-9A-Za-z]+(?:\.[0-9A-Za-z]+)*)?"
+)
+
+#: Motif d'un constat de siege. Il porte la REGLE de re-execution, entiere
+#: (trois sorties, pas une de plus -- docs/reference/lib-versions.md) : la
+#: sortie ne se reecrit jamais a la main ; l'ecart se repare par une
+#: re-execution sur le poste de reference, se qualifie dans le corps de la
+#: PR, ou se leve en relevant le verrou quand le poste de reference change
+#: durablement. Le lecteur du rouge est l'auteur d'une PR d'une autre lane :
+#: il tient la regle sans avoir a chercher la page.
+SEAT_DRIFT_REASON = (
+    "verrou de siege : la banniere de sortie porte {label} {version}, le "
+    "siege attend {expected}. Cette sortie n'est pas celle du poste de "
+    "reference : la re-executer sur le poste de reference, ou qualifier "
+    "l'ecart dans le corps de la PR (section `## Diagnostic derive`, cause "
+    "a -- environnement) ; si le poste de reference change durablement, "
+    "relever le verrou dans le manifeste en ecrivant son motif ; la sortie "
+    "commitee ne se reecrit jamais a la main (docs/reference/lib-versions.md, "
+    "section Verrou de siege d'execution)"
+)
+
+SEAT_REMOVED_REASON = (
+    "verrou de siege : la base portait le fait `{library}` dans la banniere "
+    "de sortie, la tete ne le porte plus. La preuve du siege disparait avec "
+    "ce segment : le restaurer, ou declarer son retrait dans le corps de la "
+    "PR (docs/reference/lib-versions.md, section Verrou de siege d'execution)"
+)
+
+BANNER_ABSENT_MESSAGE = (
+    "aucune banniere de siege dans les sorties commitees : la version du "
+    "poste qui a produit ces sorties n'est pas verifiable"
+)
+
+
+def _banner_facts(raw: str) -> list[tuple[str, str]]:
+    """Faits `(libelle, version)` d'un segment de banniere.
+
+    Le libelle est le MOT qui precede immediatement la version, pas tout ce
+    qui precede le segment : `C# / .NET 10.0.15` porte le fait `.NET
+    10.0.15`, et `Configuration 2.2 : Python 3.13.16` porte le fait `Python
+    3.13.16` -- le mot colle a la version, lui. Un segment peut donc porter
+    plusieurs faits ; une version sans mot devant elle (`10.0.14` seul) n'en
+    porte aucun.
+    """
+    facts: list[tuple[str, str]] = []
+    for match in BANNER_VERSION_RE.finditer(raw):
+        before = raw[: match.start()]
+        if not before.endswith(" "):
+            # `v1.2.3`, `x64` : la version n'est pas annoncee par un libelle.
+            continue
+        label = before.rstrip(" ").rsplit(" ", 1)[-1].strip("([{\"'")
+        if label:
+            facts.append((label, match.group(0)))
+    return facts
+
+
+def banner_segments(line: str) -> list[tuple[str, str]]:
+    """Faits `(libelle, version)` d'une ligne ; vide si ce n'est pas une banniere.
+
+    Un segment sans version n'est pas un fait ; un libelle n'est retenu que
+    s'il est colle a sa version (cf `_banner_facts`).
+    """
+    if BANNER_SEPARATOR not in line:
+        return []
+    facts: list[tuple[str, str]] = []
+    for raw in line.split(BANNER_SEPARATOR):
+        facts.extend(_banner_facts(raw))
+    return facts
+
+
+@dataclass
+class SeatObservation:
+    """Un fait de siege lu dans une banniere de sortie commitee."""
+
+    seat: str
+    fact: str
+    label: str
+    version: str
+    cell: int
+    line: str
+
+
+def _normalize_language(value: str) -> str:
+    """Normalise un langage de kernel : `C#`, `csharp`, `CSharp` -> `c#`."""
+    return value.strip().lower().replace("sharp", "#")
+
+
+def kernel_language(payload: dict) -> str:
+    """Langage de kernel d'un carnet, normalise (`c#`, `python`, `rust`).
+
+    Lu sur `metadata.kernelspec.language` ; a defaut sur le nom du kernel
+    (`.net-csharp` -> `c#`). Vide si le carnet ne declare aucun kernel : le
+    carnet ne peut alors etre rattache a aucun siege de langage, et le
+    recensement le nomme (le verrou ne devine pas).
+    """
+    spec = (payload.get("metadata") or {}).get("kernelspec") or {}
+    language = spec.get("language")
+    if isinstance(language, str) and language.strip():
+        return _normalize_language(language)
+    name = spec.get("name")
+    if isinstance(name, str):
+        lowered = name.strip().lower()
+        for token, normalized in (("csharp", "c#"), ("fsharp", "f#")):
+            if token in lowered:
+                return normalized
+    return ""
+
+
+def seats_for_notebook(
+    manifest: Manifest, notebook: str, payload: dict
+) -> list[Seat]:
+    """Sieges dont la serie ET le langage de kernel couvrent le carnet.
+
+    Une serie melange plusieurs sieges : ses carnets C# et ses carnets
+    Python ne tournent pas sur le meme poste. Un siege qui declare
+    `languages` ne couvre donc que les carnets de ce langage ; un siege qui
+    n'en declare pas couvre la serie entiere.
+    """
+    language = kernel_language(payload)
+    seats: list[Seat] = []
+    for seat in manifest.seats:
+        if not _series_covers(seat.series, notebook):
+            continue
+        if seat.languages:
+            wanted = {_normalize_language(item) for item in seat.languages}
+            if language not in wanted:
+                continue
+        seats.append(seat)
+    return seats
+
+
+def _seat_probe(seat: Seat) -> str:
+    """Chemin fictif d'un carnet de la serie, pour resoudre une canonique."""
+    return series_path(seat.series).strip("/") + "/__siege__.ipynb"
+
+
+def seat_expected(
+    seat: Seat, fact: SeatFact, resolver: CanonicalResolver
+) -> str | None:
+    """Version verrouillee d'un fait ; `None` si le manifeste n'en resout aucune.
+
+    Sans `expected`, la valeur est la canonique de la bibliotheque pour la
+    serie du siege -- elle est **lue**, jamais recopiee.
+    """
+    if fact.expected is not None:
+        return fact.expected
+    if fact.id not in resolver.manifest.libraries:
+        return None
+    return resolver.for_notebook(fact.id, _seat_probe(seat))
+
+
+def read_seat_banner(
+    notebook: str, payload: dict, seat: Seat
+) -> tuple[list[SeatObservation], dict[str, list[str]]]:
+    """Faits observes et segments hors verrou que la banniere d'un carnet porte.
+
+    Retourne `(observations, hors_verrou)`. `hors_verrou` range par
+    `libelle version` les segments qu'aucun fait du siege ne designe : ils
+    sont la matiere du recensement, pas un constat -- le siege verrouille ce
+    qu'il declare, il decrit le reste.
+    """
+    by_label = {
+        label.lower(): fact for fact in seat.facts for label in fact.labels
+    }
+    observed: list[SeatObservation] = []
+    unlocked: dict[str, list[str]] = {}
+    for index, cell in enumerate(payload.get("cells", []) or []):
+        for text in _output_texts(cell):
+            for line in text.splitlines():
+                segments = banner_segments(line)
+                if not segments:
+                    continue
+                if not any(label.lower() in by_label for label, _v in segments):
+                    # Ce n'est pas une banniere du siege : un tableau de
+                    # resultats separe par des tubes n'est pas une empreinte.
+                    continue
+                for label, version in segments:
+                    fact = by_label.get(label.lower())
+                    if fact is None:
+                        bucket = unlocked.setdefault(f"{label} {version}", [])
+                        if notebook not in bucket:
+                            bucket.append(notebook)
+                        continue
+                    observed.append(
+                        SeatObservation(
+                            seat=seat.id,
+                            fact=fact.id,
+                            label=label,
+                            version=version,
+                            cell=index,
+                            line=line.strip()[:200],
+                        )
+                    )
+    return observed, unlocked
+
+
+def seat_errors(manifest: Manifest, resolver: CanonicalResolver) -> list[str]:
+    """Erreurs de la section `seats` (fail-closed : la famille rend rc 2).
+
+    Un verrou qui ne dit pas quelle version il attend ne verrouille rien ; un
+    verrou qui recopie une canonique divergera d'elle. Les deux sont des
+    erreurs du manifeste, pas des constats sur un carnet.
+    """
+    errors: list[str] = []
+    seen_seats: set[str] = set()
+    for seat in manifest.seats:
+        where = f"section `seats`, siege `{seat.id or '(sans id)'}`"
+        if not seat.id:
+            errors.append("section `seats` : un siege n'a pas d'`id`")
+        elif seat.id in seen_seats:
+            errors.append(f"{where} : deux sieges portent l'id `{seat.id}`")
+        seen_seats.add(seat.id)
+        series = series_path(seat.series).strip("/")
+        if not series:
+            errors.append(f"{where} : aucune `series` declaree")
+        if not seat.facts:
+            errors.append(f"{where} : aucun fait declare -- le verrou ne verrouille rien")
+        seen_facts: set[str] = set()
+        seen_labels: dict[str, str] = {}
+        for fact in seat.facts:
+            here = f"{where}, fait `{fact.id or '(sans id)'}`"
+            if not fact.id:
+                errors.append(f"{where} : un fait n'a pas d'`id`")
+            elif fact.id in seen_facts:
+                errors.append(f"{where} : deux faits portent l'id `{fact.id}`")
+            seen_facts.add(fact.id)
+            if not fact.labels or any(not label.strip() for label in fact.labels):
+                errors.append(f"{here} : aucun libelle de banniere declare")
+            for label in fact.labels:
+                owner = seen_labels.get(label.lower())
+                if owner is not None:
+                    errors.append(
+                        f"{here} : le libelle `{label}` designe deja le fait `{owner}`"
+                    )
+                seen_labels[label.lower()] = fact.id
+            library = resolver.manifest.libraries.get(fact.id)
+            if fact.expected is not None:
+                if not BANNER_VERSION_RE.fullmatch(fact.expected):
+                    errors.append(
+                        f"{here} : `expected` n'est pas une version (`{fact.expected}`)"
+                    )
+                elif library is not None and library.ecosystem != "observed":
+                    # Copie refusee : une bibliotheque a canonique EXACTE (NuGet,
+                    # pip) porte deja la valeur pour cette serie, et deux surfaces
+                    # qui recopient la meme valeur finissent par diverger. Une
+                    # bibliotheque `observed` ne porte qu'un plancher : la
+                    # verrouiller en egalite est bien le role du siege.
+                    if resolver.for_notebook(fact.id, _seat_probe(seat)) is not None:
+                        errors.append(
+                            f"{here} : `expected` recopie la canonique de la "
+                            f"bibliotheque `{fact.id}` pour cette serie -- retirer "
+                            f"`expected`, la valeur est lue la-bas"
+                        )
+                continue
+            if library is None:
+                errors.append(
+                    f"{here} : aucune version verrouillee -- ni `expected`, ni "
+                    f"bibliotheque `{fact.id}` au manifeste"
+                )
+            elif library.ecosystem == "observed":
+                # La canonique d'une bibliotheque `observed` est un PLANCHER :
+                # la prendre pour un verrou d'egalite figerait une serie qui
+                # tourne legitimement sous plusieurs versions voisines.
+                errors.append(
+                    f"{here} : la bibliotheque `{fact.id}` est `observed` -- sa "
+                    f"canonique est un plancher, pas une version verrouillee ; "
+                    f"declarer `expected` au siege"
+                )
+            elif seat_expected(seat, fact, resolver) is None:
+                errors.append(
+                    f"{here} : aucune version verrouillee -- ni `expected`, ni "
+                    f"canonique de la bibliotheque `{fact.id}` pour la serie "
+                    f"`{series}`"
+                )
+    return errors
+
+
 def observed_findings(
     notebook: str,
     payload: dict,
@@ -1877,10 +2309,237 @@ def delta_observed_findings(
     ]
 
 
+def _seat_fact(seat: Seat, fact_id: str) -> SeatFact | None:
+    for fact in seat.facts:
+        if fact.id == fact_id:
+            return fact
+    return None
+
+
+def seat_findings(
+    notebook: str,
+    payload: dict,
+    manifest: Manifest,
+    resolver: CanonicalResolver,
+) -> list[dict]:
+    """Constats sur l'ETAT du siege d'un carnet : un fait observe hors de son verrou.
+
+    Le verrou est une **egalite** : la version attendue est celle du poste de
+    reference, ni un plancher ni une fourchette. Le fait est compare la ou il
+    est observe ; un fait que la banniere ne porte pas n'est pas un constat.
+    """
+    findings: list[dict] = []
+    for seat in seats_for_notebook(manifest, notebook, payload):
+        observed, _unlocked = read_seat_banner(notebook, payload, seat)
+        for observation in observed:
+            fact = _seat_fact(seat, observation.fact)
+            if fact is None:
+                continue
+            expected = seat_expected(seat, fact, resolver)
+            if expected is None:
+                # Le manifeste est fail-closed (`seat_errors`, rc 2) : un fait
+                # sans version verrouillee n'a rien a comparer.
+                continue
+            if compare_versions(observation.version, expected) == 0:
+                continue
+            if _allowlisted(manifest, fact.id, observation.version, notebook):
+                continue
+            findings.append(
+                {
+                    "notebook": notebook,
+                    "library": fact.id,
+                    "kind": "seat_drift",
+                    "version": observation.version,
+                    "canonical": expected,
+                    "cell": observation.cell,
+                    "line": observation.line,
+                    "reason": SEAT_DRIFT_REASON.format(
+                        label=observation.label,
+                        version=observation.version,
+                        expected=expected,
+                    ),
+                    "seat": seat.id,
+                    "label": observation.label,
+                }
+            )
+    return findings
+
+
+def delta_seat_findings(
+    notebook: str,
+    base_payload: dict | None,
+    head_payload: dict,
+    manifest: Manifest,
+    resolver: CanonicalResolver,
+) -> list[dict]:
+    """Faits de siege **introduits** ou **retires** par la PR.
+
+    Une derive que la base portait deja est historique : le recensement la
+    rapporte, la convergence la traite, la PR ne la porte pas. Deux constats
+    restent a la PR : une version qu'elle introduit dans la banniere, et un
+    fait que sa banniere ne porte plus.
+    """
+    seats = seats_for_notebook(manifest, notebook, head_payload)
+    head_findings = seat_findings(notebook, head_payload, manifest, resolver)
+    if base_payload is None:
+        return head_findings
+    base_observed = [
+        observation
+        for seat in seats
+        for observation in read_seat_banner(notebook, base_payload, seat)[0]
+    ]
+    base_pairs = {
+        (observation.seat, observation.fact, observation.version)
+        for observation in base_observed
+    }
+    findings = [
+        finding
+        for finding in head_findings
+        if (finding["seat"], finding["library"], finding["version"])
+        not in base_pairs
+    ]
+    head_pairs = {
+        (observation.seat, observation.fact)
+        for seat in seats
+        for observation in read_seat_banner(notebook, head_payload, seat)[0]
+    }
+    removed: dict[tuple[str, str], str] = {}
+    for observation in base_observed:
+        pair = (observation.seat, observation.fact)
+        if pair not in head_pairs:
+            removed.setdefault(pair, observation.version)
+    for (seat_id, fact_id), version in sorted(removed.items()):
+        seat = next((item for item in seats if item.id == seat_id), None)
+        fact = _seat_fact(seat, fact_id) if seat is not None else None
+        expected = (
+            seat_expected(seat, fact, resolver)
+            if seat is not None and fact is not None
+            else None
+        )
+        findings.append(
+            {
+                "notebook": notebook,
+                "library": fact_id,
+                "kind": "banner_removed",
+                "version": f"absente (base : {version})",
+                "canonical": expected or "",
+                "cell": -1,
+                "line": "",
+                "reason": SEAT_REMOVED_REASON.format(library=fact_id),
+                "seat": seat_id,
+                "label": "",
+            }
+        )
+    return findings
+
+
+def seat_advisories(notebook: str, payload: dict, manifest: Manifest) -> list[dict]:
+    """Avis non bloquant : carnet d'une serie a siege sans banniere lisible.
+
+    Ce n'est pas un constat -- le carnet n'est pas hors verrou, le verrou ne
+    peut pas le lire. L'avis sert au recensement d'un carnet donne.
+    """
+    advisories: list[dict] = []
+    for seat in seats_for_notebook(manifest, notebook, payload):
+        observed, _unlocked = read_seat_banner(notebook, payload, seat)
+        if observed:
+            continue
+        advisories.append(
+            {
+                "notebook": notebook,
+                "seat": seat.id,
+                "cell": -1,
+                "line": 0,
+                "kind": "banner_absent",
+                "message": BANNER_ABSENT_MESSAGE,
+            }
+        )
+    return advisories
+
+
+def empty_seat_report(
+    manifest: Manifest, resolver: CanonicalResolver
+) -> dict[str, dict]:
+    """Squelette du recensement des sieges : une entree par siege."""
+    report: dict[str, dict] = {}
+    for seat in manifest.seats:
+        report[seat.id] = {
+            "id": seat.id,
+            "series": series_path(seat.series).strip("/"),
+            "label": seat.label,
+            "note": seat.note,
+            "languages": list(seat.languages),
+            "facts": [
+                {
+                    "id": fact.id,
+                    "labels": list(fact.labels),
+                    "expected": seat_expected(seat, fact, resolver),
+                    "note": fact.note,
+                    "observed": {},
+                }
+                for fact in seat.facts
+            ],
+            "notebooks": [],
+            "without_banner": [],
+            "without_language": [],
+            "unlocked": {},
+        }
+    return report
+
+
+def collect_seat(
+    report: dict[str, dict],
+    notebook: str,
+    payload: dict,
+    manifest: Manifest,
+) -> None:
+    """Range un carnet dans le recensement des sieges (la mesure, jamais un jugement)."""
+    for seat in manifest.seats:
+        if not _series_covers(seat.series, notebook):
+            continue
+        entry = report[seat.id]
+        if seat.languages:
+            wanted = {_normalize_language(item) for item in seat.languages}
+            language = kernel_language(payload)
+            if not language:
+                # Trou de mesure : le carnet ne declare aucun kernel, il ne
+                # peut etre rattache a aucun siege de langage. Il est **nomme**,
+                # pas passe sous silence.
+                if notebook not in entry["without_language"]:
+                    entry["without_language"].append(notebook)
+                continue
+            if language not in wanted:
+                # Un autre siege de la serie porte ce carnet (les carnets
+                # Python d'une serie qui compte aussi des carnets C#) : il
+                # n'appartient pas a celui-ci.
+                continue
+        if notebook not in entry["notebooks"]:
+            entry["notebooks"].append(notebook)
+        observed, unlocked = read_seat_banner(notebook, payload, seat)
+        if not observed:
+            entry["without_banner"].append(notebook)
+        for observation in observed:
+            for fact in entry["facts"]:
+                if fact["id"] != observation.fact:
+                    continue
+                bucket = fact["observed"].setdefault(observation.version, [])
+                if notebook not in bucket:
+                    bucket.append(notebook)
+        for label_version, notebooks in unlocked.items():
+            bucket = entry["unlocked"].setdefault(label_version, [])
+            for item in notebooks:
+                if item not in bucket:
+                    bucket.append(item)
+
+
 def run_census(repo_root: Path, manifest: Manifest) -> dict:
     """Recensement repo-wide : table de dispersion + classement des ecarts."""
     resolver = CanonicalResolver(manifest, repo_root)
-    canonicals, errors = resolver.flat, resolver.errors
+    canonicals, errors = resolver.flat, list(resolver.errors)
+    # Le recensement decrit l'etat d'un verrou qui dit quelle version il
+    # attend : un siege mal declare est nomme, pas passe sous silence.
+    errors.extend(seat_errors(manifest, resolver))
+    seat_report = empty_seat_report(manifest, resolver)
     dispersion: dict[str, dict[str, list[str]]] = {}
     floating: dict[str, list[str]] = {}
     observed_dispersion: dict[str, dict[str, list[str]]] = {}
@@ -1901,6 +2560,10 @@ def run_census(repo_root: Path, manifest: Manifest) -> dict:
         # est le seul endroit ou la mesure porte sur TOUT le corpus, et c'est
         # cette mesure que l'issue demande.
         binaries.extend(binary_findings(relative, payload, repo_root))
+        # Sieges d'execution : la mesure porte ici sur TOUTE la serie du
+        # siege, y compris les carnets qu'aucune PR ne touche.
+        if manifest.seats:
+            collect_seat(seat_report, relative, payload, manifest)
         for pin in pins_from_payload(payload, manifest):
             if pin.ecosystem == "provisioning":
                 continue
@@ -2029,6 +2692,7 @@ def run_census(repo_root: Path, manifest: Manifest) -> dict:
         "unreadable_notebooks": sorted(unreadable),
         "binary_findings": binaries,
         "below_canonical": below_canonical,
+        "seats": list(seat_report.values()),
     }
 
 
@@ -2091,6 +2755,95 @@ def render_census(report: dict) -> str:
                 lines.append(
                     f"- **{row['version']}** : " + ", ".join(row["notebooks"])
                 )
+            lines.append("")
+    for seat in report.get("seats") or []:
+        if not seat["notebooks"] and not seat.get("without_language"):
+            continue
+        title = seat.get("label") or seat["id"]
+        lines.append(f"## Verrou de siege : {title} (serie `{seat['series']}`)")
+        lines.append("")
+        if seat.get("note"):
+            lines.append(seat["note"])
+            lines.append("")
+        lines.append(
+            "Le verrou est une egalite : un fait observe hors de sa version "
+            "verrouillee est un constat en mode etat ; la garde de PR ne "
+            "signale que ce qu'une PR introduit ou retire."
+        )
+        lines.append("")
+        if seat.get("languages"):
+            languages = ", ".join(f"`{item}`" for item in seat["languages"])
+            lines.append(
+                f"Le siege couvre les carnets de kernel {languages} de la "
+                f"serie ({len(seat['notebooks'])} carnets) : les carnets "
+                f"d'un autre langage de kernel tournent sur un autre poste, "
+                f"le verrou de celui-ci ne les juge pas."
+            )
+            lines.append("")
+        lines.append(
+            "| fait | libelles de banniere | version verrouillee | "
+            "versions lues (carnets) | carnets hors verrou |"
+        )
+        lines.append("|---|---|---|---|---|")
+        off_lock: list[str] = []
+        for fact in seat["facts"]:
+            labels = ", ".join(f"`{label}`" for label in fact["labels"])
+            expected = fact["expected"]
+            locked = f"`{expected}`" if expected else "(non resolue)"
+            readings: list[str] = []
+            count_off = 0
+            for version, notebooks in sorted(
+                fact["observed"].items(), key=lambda item: version_key(item[0])
+            ):
+                readings.append(f"`{version}` ({len(notebooks)})")
+                if expected is None or compare_versions(version, expected) == 0:
+                    continue
+                count_off += len(notebooks)
+                off_lock.append(
+                    f"- **hors verrou** : {', '.join(notebooks)} porte "
+                    f"`{fact['id']}` `{version}` (verrou : `{expected}`)"
+                )
+            lines.append(
+                f"| `{fact['id']}` | {labels} | {locked} | "
+                f"{' ; '.join(readings) or '(aucune)'} | {count_off} |"
+            )
+        lines.append("")
+        for item in off_lock:
+            lines.append(item)
+        if off_lock:
+            lines.append("")
+        unlocked = seat.get("unlocked") or {}
+        if unlocked:
+            lines.append(
+                "Faits lus dans les bannieres que le siege ne verrouille pas "
+                "(rapportes, non verrouilles) :"
+            )
+            lines.append("")
+            for label_version, notebooks in sorted(
+                unlocked.items(), key=lambda item: (-len(item[1]), item[0])
+            ):
+                lines.append(f"- `{label_version}` : {', '.join(notebooks)}")
+            lines.append("")
+        without = seat.get("without_banner") or []
+        if without:
+            lines.append(
+                f"Carnets de la serie sans banniere de siege dans leurs sorties "
+                f"({len(without)}) -- le verrou ne peut pas les lire :"
+            )
+            lines.append("")
+            for notebook in without:
+                lines.append(f"- `{notebook}`")
+            lines.append("")
+        without_language = seat.get("without_language") or []
+        if without_language:
+            lines.append(
+                f"Carnets de la serie sans langage de kernel declare "
+                f"({len(without_language)}) -- hors de portee du verrou, a "
+                f"corriger :"
+            )
+            lines.append("")
+            for notebook in without_language:
+                lines.append(f"- `{notebook}`")
             lines.append("")
     below = report.get("below_canonical") or []
     if below:
@@ -2177,7 +2930,16 @@ def render_findings(findings: list[dict]) -> str:
     if not findings:
         lines.append("Aucun constat : les carnets examines sont alignes sur le manifeste.")
         return "\n".join(lines)
-    lines.append("| carnet | bibliotheque | ecart | version pinsee | canonique | cellule |")
+    # Un constat de siege ne lit aucun epinglage : la version est celle que
+    # la banniere de sortie porte, l'attendue celle du poste de reference.
+    only_seat = all(
+        finding["kind"] in ("seat_drift", "banner_removed") for finding in findings
+    )
+    lines.append(
+        "| carnet | bibliotheque | ecart | "
+        + ("version lue | attendue" if only_seat else "version pinsee | canonique")
+        + " | cellule |"
+    )
     lines.append("|---|---|---|---|---|---|")
     for finding in findings:
         lines.append(
@@ -2198,7 +2960,8 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description=(
             "Versions canoniques des bibliotheques chargees par les carnets "
-            "(#23073) : recensement (rc 0) et garde de PR sur les carnets modifies."
+            "(#23073) : recensement (rc 0) et garde de PR sur les carnets "
+            "modifies ; verrou de siege des carnets .NET (#29157)."
         )
     )
     parser.add_argument(
@@ -2263,6 +3026,7 @@ def main(argv: list[str] | None = None) -> int:
     resolver = CanonicalResolver(manifest, repo_root)
     canonicals, errors = resolver.flat, list(resolver.errors)
     errors.extend(allowlist_errors(manifest))
+    errors.extend(seat_errors(manifest, resolver))
     if errors:
         for error in errors:
             print(f"ERREUR : {error}", file=sys.stderr)
@@ -2310,6 +3074,10 @@ def main(argv: list[str] | None = None) -> int:
             findings.extend(
                 observed_findings(relative, payload, manifest, resolver)
             )
+            # Siege d'execution : les faits observes hors de leur verrou sont
+            # des constats ; un carnet sans banniere est un avis.
+            findings.extend(seat_findings(relative, payload, manifest, resolver))
+            advisories.extend(seat_advisories(relative, payload, manifest))
             # Le chargement hors depot est signale sur l'ETAT : son dommage se
             # produit a l'execution, pas a l'edition (meme regle que le
             # provisionnement etranger).
@@ -2354,6 +3122,10 @@ def main(argv: list[str] | None = None) -> int:
                 findings.extend(
                     observed_findings(relative, head_payload, manifest, resolver)
                 )
+                findings.extend(
+                    seat_findings(relative, head_payload, manifest, resolver)
+                )
+                advisories.extend(seat_advisories(relative, head_payload, manifest))
                 if not args.no_mentions:
                     findings.extend(
                         mention_findings(
@@ -2391,6 +3163,20 @@ def main(argv: list[str] | None = None) -> int:
                         relative, base_payload, head_payload, repo_root
                     )
                 )
+                # Siege d'execution : la version du poste qui a produit les
+                # sorties se lit dans la banniere, pas dans un epinglage --
+                # c'est l'ecart que #29157 a laisse passer.
+                findings.extend(
+                    delta_seat_findings(
+                        relative, base_payload, head_payload, manifest, resolver
+                    )
+                )
+                # Carnet neuf sans banniere de siege : un avis -- le verrou ne
+                # l'atteint pas. Sur un carnet existant, une banniere absente
+                # des deux cotes n'est pas un changement de la PR, et une
+                # banniere qui disparait est deja un constat ci-dessus.
+                if base_payload is None:
+                    advisories.extend(seat_advisories(relative, head_payload, manifest))
                 if not args.no_mentions and head_payload is not None:
                     findings.extend(
                         delta_mention_findings(
@@ -2416,11 +3202,26 @@ def main(argv: list[str] | None = None) -> int:
         )
     else:
         print(render_findings(findings))
-        if advisories:
+        fallbacks = [
+            advisory
+            for advisory in advisories
+            if advisory.get("kind") != "banner_absent"
+        ]
+        if fallbacks:
             print("\nAvis non bloquants : replis versionnes (source, pas execution)")
-            for advisory in advisories:
+            for advisory in fallbacks:
                 print(f"- {advisory['notebook']} cellule {advisory['cell']} "
                       f"ligne {advisory['line']} : {advisory['message']}")
+        unreadable_seats = [
+            advisory
+            for advisory in advisories
+            if advisory.get("kind") == "banner_absent"
+        ]
+        if unreadable_seats:
+            print("\nAvis non bloquants : siege sans banniere (etat, pas execution)")
+            for advisory in unreadable_seats:
+                print(f"- {advisory['notebook']} (siege {advisory['seat']}) : "
+                      f"{advisory['message']}")
     return 1 if findings else 0
 
 
