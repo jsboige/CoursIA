@@ -2,6 +2,14 @@
 
 Cette série de notebooks Jupyter permet d'apprendre et d'expérimenter avec Claude Code en ligne de commande (`claude -p "..."`).
 
+## Comment lire ce README (Découverte)
+
+- **Vous n'avez jamais lancé la CLI** : commencez par le carnet des bases — il vérifie l'installation, lance une première commande et montre les deux formats de sortie.
+- **Vous voulez de la mémoire entre deux appels** : le carnet sur les sessions explique pourquoi `claude -p` est sans état et comment reprendre une conversation par son identifiant.
+- **Vous voulez brancher votre contexte** : le carnet sur les références montre les `@-mentions`, les plages de lignes et le rôle de `CLAUDE.md`.
+- **Vous industrialisez** : les deux derniers carnets couvrent les agents intégrés et les sous-agents, puis l'automatisation par scripts, commandes slash et hooks.
+- **Vous n'avez pas de clé API** : le mode simulation décrit plus bas permet de rédiger et de relire les carnets sans consommer de quota.
+
 ## Prérequis
 
 Avant d'exécuter ces notebooks, assurez-vous d'avoir :
@@ -21,17 +29,26 @@ Avant d'exécuter ces notebooks, assurez-vous d'avoir :
    pip install jupyter ipykernel
    ```
 
-## Notebooks Disponibles
+## Parcours principal (Découverte)
 
-| Notebook | Durée | Niveau | Description |
-|----------|-------|--------|-------------|
-| [01-Claude-CLI-Bases](01-Claude-CLI-Bases.ipynb) | 20 min | Débutant | Installation, première commande, formats de sortie |
-| [02-Claude-CLI-Sessions](02-Claude-CLI-Sessions.ipynb) | 25 min | Débutant | Gestion des conversations et sessions |
-| [03-Claude-CLI-References](03-Claude-CLI-References.ipynb) | 25 min | Intermédiaire | @-mentions, contexte fichiers, CLAUDE.md |
-| [04-Claude-CLI-Agents](04-Claude-CLI-Agents.ipynb) | 30 min | Intermédiaire | Agents Explore, Plan, subagents |
-| [05-Claude-CLI-Automatisation](05-Claude-CLI-Automatisation.ipynb) | 30 min | Avancé | Pipelines, scripts, hooks |
+| # | Notebook | Ce qu'on y apprend | Public | Durée | Pour approfondir |
+|---|---|---|---|---|---|
+| 01 | [Claude CLI — Les Bases](01-Claude-CLI-Bases.ipynb) | Vérifier que la CLI est bien installée et présente dans le `PATH`, lancer une première commande `claude -p`, lire les deux formats de sortie (texte et JSON), choisir un modèle, faire analyser du code. | Découverte | 20 min | [Guide d'installation](../docs/INSTALLATION-CLAUDE-CODE.md) |
+| 02 | [Claude CLI — Gestion des Sessions](02-Claude-CLI-Sessions.ipynb) | Pourquoi `claude -p` est sans état, comment continuer une conversation avec `-c`, comment reprendre une session précise par son identifiant, et comment le contexte conversationnel s'accumule. | Découverte | 25 min | [Guide d'installation](../docs/INSTALLATION-CLAUDE-CODE.md) |
+| 03 | [Claude CLI — Références et Contexte](03-Claude-CLI-References.ipynb) | Référencer un fichier par `@-mention`, borner une plage de lignes (`@fichier:10-20`), viser un répertoire entier, et comprendre ce que change un `CLAUDE.md` dans le contexte injecté — sur un mini-projet complet. | Licence | 25 min | [Cheat sheet](../docs/CHEAT-SHEET.md) |
+| 04 | [Claude CLI — Agents et Sous-agents](04-Claude-CLI-Agents.ipynb) | Les agents intégrés : `Explore` pour la recherche de code, `Plan` pour la planification, la création de sous-agents personnalisés et la parallélisation de tâches — et ce que le mode `-p` refuse d'approuver, donc quels outils leur donner. | Licence | 30 min | [Cheat sheet](../docs/CHEAT-SHEET.md) |
+| 05 | [Claude CLI — Automatisation avancée](05-Claude-CLI-Automatisation.ipynb) | Construire un pipeline d'automatisation : `subprocess` vers la CLI, intégration dans des scripts Bash ou PowerShell, commandes slash (`/commit`, `/review`), hooks `PreToolUse`/`PostToolUse`, et une revue de code automatisée. | Recherche | 30 min | [Documentation officielle](https://docs.claude.com/code) |
 
-**Durée totale estimée : 2h10**
+Les durées sont indicatives et valent pour une lecture active ; le mode simulation décrit plus bas permet de parcourir les carnets sans clé API.
+
+## Approfondissements (Découverte)
+
+Cette série ne porte aucun palier lettré : la gradation est portée par la numérotation du parcours principal. Les prolongements sont dans les documents voisins :
+
+- **le guide d'installation** de la CLI et les modèles alternatifs : [INSTALLATION-CLAUDE-CODE.md](../docs/INSTALLATION-CLAUDE-CODE.md) ;
+- **la cheat sheet** des commandes et raccourcis : [CHEAT-SHEET.md](../docs/CHEAT-SHEET.md) ;
+- **l'index de la série Claude Code**, qui liste les autres livrables du module : [../../README.md](../../README.md) ;
+- **la règle de lecture** des README de série, exposée à la racine du dépôt, dans [« Choisir sa vitesse de lecture »](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
 
 ## Structure du Répertoire
 
