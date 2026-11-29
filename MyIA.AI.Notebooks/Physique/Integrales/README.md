@@ -2,7 +2,7 @@
 
 [↑ Physique](../README.md)
 
-Les corrections radiatives de la physique des particules se ramènent à des intégrales à boucles. Cette sous-série en calcule plusieurs, des plus simples aux premières qui résistent : le triangle scalaire à une boucle, le diagramme « sunrise » à deux boucles, la bulle qui diverge, puis la courbe elliptique cachée dans le sunrise. Chaque intégrale est calculée par plusieurs voies, en haute précision, et chaque voie est contrôlée contre les autres.
+Les corrections radiatives de la physique des particules se ramènent à des intégrales à boucles. Cette sous-série en calcule plusieurs, des plus simples aux premières qui résistent : le triangle scalaire à une boucle, le diagramme « sunrise » à deux boucles, la bulle qui diverge, puis la courbe elliptique cachée dans le sunrise. Chaque intégrale est calculée par plusieurs voies, en haute précision, et chaque voie est contrôlée contre les autres. Chaque carnet a un jumeau C# qui refait le parcours sans précision arbitraire, et dit ce que la méthode tient encore quand la précision baisse.
 
 L'enjeu est autant la méthode que le résultat. Les carnets pratiquent trois règles. Un outil se valide contre une valeur connue avant de servir : c'est la « vérité plantée ». Une constante ne se cherche que dans un ensemble déclaré à l'avance, et un échec s'écrit « pas de forme fermée identifiée ». Un contrôle doit prouver qu'il sait échouer. Aucun bagage en théorie quantique des champs n'est requis : la représentation paramétrique est dérivée dans le premier carnet. Il faut être à l'aise avec les intégrales multiples et les changements de variables.
 
@@ -11,7 +11,7 @@ L'enjeu est autant la méthode que le résultat. Les carnets pratiquent trois r�
 Le principe [« Choisir sa vitesse de lecture »](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture) distingue le parcours principal, les approfondissements et les prolongements de recherche.
 
 - **Vous découvrez** : suivez le parcours principal dans l'ordre des numéros. Intégrales-01 pose le vocabulaire et les trois règles de méthode.
-- **Vous creusez un palier** : la section « Approfondissements » décrit, carnet par carnet, les contrôles, les refus documentés et les exercices.
+- **Vous creusez un palier** : la section « Approfondissements » décrit, carnet par carnet, les contrôles, les refus documentés, l'arithmétique des jumeaux C# et les exercices.
 - **Vous cherchez la recherche en cours** : « Pour aller plus loin » dit ce qui est identifié sans être dérivé, ce qui est cité sans être reproduit, et où la série s'arrête.
 
 ## Parcours principal — Licence avancée et Master
@@ -53,6 +53,16 @@ Deux limites bornent la famille de courbes. Quand $s$ tend vers 0, une racine s'
 
 Le module testé au carnet 02 est mesuré comme différent de celui de la quartique. Le carnet le présente comme une mesure sur deux courbes apparentées, pas comme une correction. La forme fermée de la littérature, en dilogarithmes elliptiques, est citée sans être reproduite.
 
+### Les jumeaux C# : la même méthode sans précision arbitraire
+
+Chaque carnet a un jumeau C# qui n'utilise que la bibliothèque de base .NET. Sans `mpmath`, le jumeau doit choisir son arithmétique, et il déclare ce que ce choix lui permet encore d'affirmer.
+
+- **Intégrales-01** travaille sur des entiers `BigInteger` à une échelle fixe de 112 décimales : les entrées décimales y sont exactes, les divisions et les fonctions sont ramenées à cette échelle. Le carnet précise que les écarts observés ne sont pas des bornes rigoureuses.
+- **Intégrales-02** et **Intégrales-04** passent en double précision. Les valeurs `mpmath` du carnet Python y servent de références déclarées, et l'écart mesuré côté double figure dans les sorties. Au carnet 04, les deux voies du rapport des périodes s'accordent à $4{,}3 \times 10^{-15}$ près, et le carnet écrit que cet accord n'est pas une égalité à tous les chiffres du jumeau Python.
+- **Intégrales-03** combine les deux : formes fermées sur `BigInteger` à échelle fixe, quadratures en double comparées à un seuil absolu déclaré. Le carnet signale qu'un test en double ne mesure pas un écart de l'ordre de $10^{-29}$, celui que le carnet Python obtient sur la constante finie.
+
+Les jumeaux des carnets 01, 03 et 04 se terminent par une attestation de parité, section par section ; celui du carnet 02 affiche ses écarts aux références au fil des sections. Un jumeau ne refait donc pas le calcul à l'identique : il montre ce que la méthode de la sous-série tient encore quand la précision baisse, et il nomme ce qu'elle ne tient plus.
+
 ### Exercices des carnets
 
 - **Intégrales-01** : l'inégalité de Cauchy–Schwarz et les cinématiques réalisables, les deux limites dégénérées de la famille isocèle, le protocole complet d'identification sur la constante 2.
@@ -64,11 +74,19 @@ Les cellules d'exercice s'exécutent sans erreur tant qu'elles ne sont pas compl
 
 ## Installation — pratique, tous niveaux
 
-Les carnets tournent sur le noyau `python3`, sans GPU. Le calcul repose sur `mpmath`, en précision arbitraire. `numpy` et `matplotlib` servent au carnet 01, `pandas` au carnet 03.
+Les carnets Python tournent sur le noyau `python3`, sans GPU. Le calcul repose sur `mpmath`, en précision arbitraire. `numpy` et `matplotlib` servent au carnet 01, `pandas` au carnet 03.
 
 ```bash
 python -m pip install jupyterlab ipykernel mpmath numpy matplotlib pandas
 jupyter lab MyIA.AI.Notebooks/Physique/Integrales/Integrales-01-Triangle-Scalaire-Python.ipynb
+```
+
+Les jumeaux C# tournent sur le noyau `.net-csharp` (.NET Interactive). Ils n'utilisent que la bibliothèque de base .NET, sans paquet NuGet.
+
+```bash
+dotnet tool install --global Microsoft.dotnet-interactive
+dotnet interactive jupyter install
+jupyter lab MyIA.AI.Notebooks/Physique/Integrales/Integrales-01-Triangle-Scalaire-CSharp.ipynb
 ```
 
 Les carnets sont déterministes : aucun tirage aléatoire. L'environnement commun aux sous-séries est décrit dans la section « Installation » de [Physique](../README.md).
