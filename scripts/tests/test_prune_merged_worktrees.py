@@ -236,6 +236,10 @@ class TestParsePorcelain:
             "!! node_modules/x\n!! .pytest_cache/v/cache/lastfailed\n"
         )
         assert out["ignored_extra"] == []
+        # #29365 : ils sont nappes du RAPPORT, mais l'organe doit les
+        # connaitre -- une jonction parmi eux est suivie par le retrait.
+        assert out["ignored_cache"] == [
+            "node_modules/x", ".pytest_cache/v/cache/lastfailed"]
 
     def test_untracked_artifact_and_ignored_cache_are_disjoint(self):
         # Un artefact UNTRACKED bloque (git le refusera) ; le meme
@@ -4294,6 +4298,172 @@ class TestWindowsJunctionIsLinkLike:
         # Garde de surete : on retire le LIEN, jamais la cible.
         assert target.is_dir(), "la cible de la jonction doit survivre"
         assert (target / "marker.txt").read_text(encoding="utf-8") == "x"
+
+
+# ---------------------------------------------------------------------------
+# #29365 -- jonction IGNOREE : `git worktree remove` suit le lien et vide
+# sa cible (rc 0, aucun stderr). Le meme geste que #20007, mais IGNORE.
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="#29365 : jonction NTFS")
+class TestIgnoredJunction29365:
+    """#29365 : une jonction GITIGNOREE n'est pas un untracked.
+
+    `clean_tolerated_artifacts` (#20007) ne detache que les liens
+    *untracked*. Une jonction ignoree (`node_modules/` dans le
+    `.gitignore`) sort en `!!` : l'organe la CONNAIT -- et, avant ce
+    correctif, la laissait en place -- et `git worktree remove`, nu, SUIT
+    le lien en effacant le repertoire recursivement : sa CIBLE part
+    VIDE, rc 0, aucun stderr (mesure de po-2023 sur la ferme `claudish`).
+
+    Le test rejoue #20007 avec la jonction IGNOREE : il doit tuer le
+    mutant -- rouge sur la base (cible videe apres le retrait), vert sur
+    la PR (cible intacte, lien detache).
+    """
+
+    def _farm_with_ignored_junction(self, tmp_path):
+        """Depot temoin + worktree + jonction IGNOREE + cible hors worktree.
+
+        La cible porte 3 fichiers : c'est elle que le defaut vidait.
+        """
+        super, wt = _make_repo_with_feature_worktree(tmp_path)
+        # Le `.gitignore` est pose DANS le worktree (sa branche) : c'est
+        # la que la jonction doit etre IGNOREE -- une jonction non
+        # ignoree serait un untracked, deja couvert par #20007.
+        (wt / ".gitignore").write_text("node_modules/\n", encoding="utf-8")
+        _git_ok(str(wt), "add", ".gitignore")
+        _git_ok(str(wt), "commit", "-m", "ignore node_modules")
+        cible = tmp_path / "shared_node_modules"
+        cible.mkdir()
+        for i in range(3):
+            (cible / f"pkg{i}.js").write_text(f"p{i}", encoding="utf-8")
+        _make_junction(wt / "node_modules", cible)
+        return super, wt, cible
+
+    def test_ignored_junction_is_detached_by_the_cleanup_alone(self, tmp_path):
+        """Le jumeau EXACT du test de #20007, mais la jonction est IGNOREE.
+
+        Meme geste, meme assertion : le lien part, la CIBLE survit. Sur la
+        base, `clean_tolerated_artifacts` ne regarde que `untracked_paths`
+        -- une jonction ignoree n'y est pas : le lien reste et la cible
+        partira avec le worktree. Ce test est le tueur de mutant.
+        """
+        target = tmp_path / "real"
+        target.mkdir()
+        (target / "marker.txt").write_text("x", encoding="utf-8")
+        link = tmp_path / "node_modules"
+        _make_junction(link, target)
+
+        wt = _make_status(path=str(tmp_path),
+                          ignored_extra=["node_modules/"])
+        removed = pmw.clean_tolerated_artifacts(wt)
+
+        assert "node_modules/" in removed, \
+            "la jonction ignoree doit etre detachee ET listee (#29365)"
+        assert not link.exists()
+        # Garde de surete : on retire le LIEN, jamais la cible.
+        assert target.is_dir(), "la cible de la jonction doit survivre"
+        assert (target / "marker.txt").read_text(encoding="utf-8") == "x"
+
+    def test_ignored_junction_is_detached_and_its_target_survives(
+            self, tmp_path, monkeypatch):
+        """Le chemin nominal : le lien est detache, la CIBLE SURVIT."""
+        super, wt, cible = self._farm_with_ignored_junction(tmp_path)
+        monkeypatch.setattr(
+            pmw, "lookup_pr_for_branch",
+            lambda branch, head_sha=None: {
+                "number": 424243, "state": "MERGED",
+                "url": "https://example/pr/424243",
+                "headRefName": branch,
+            },
+        )
+        monkeypatch.chdir(super)
+
+        s = pmw.diagnose_worktree(str(wt), str(super))
+        assert s.decision == "REMOVE", (
+            f"un lien ignore ne doit pas bloquer le retrait : "
+            f"{s.refusal_reason}")
+
+        # La sequence exacte de l'apply de main() : detacher les liens
+        # ignores, nettoyer les toleres, retirer.
+        liens, refus = pmw.unlink_ignored_links(s)
+        assert not refus, refus
+        assert [lien["chemin"] for lien in liens] == ["node_modules/"]
+        pmw.clean_tolerated_artifacts(s)
+        ok, stderr = pmw.apply_removal(s)
+        assert ok, f"retrait echoue : {stderr}"
+        assert not wt.exists(), "le worktree doit avoir quitté le disque"
+
+        # LA CIBLE : c'est elle que le defaut vidait.
+        assert cible.is_dir(), "la cible de la jonction doit survivre"
+        assert sorted(p.name for p in cible.iterdir()) == [
+            "pkg0.js", "pkg1.js", "pkg2.js"], "la cible a perdu des fichiers"
+        assert not pmw.verifier_cible_lien(liens), (
+            "la verification d'apres-retrait doit passer")
+
+    def test_ignored_junction_is_invisible_to_the_report_but_not_to_the_fix(
+            self, tmp_path, monkeypatch):
+        """Le lien ignore ne doit PAS inonder le rapport (`ignored_extra`),
+        mais l'organe doit malgre tout le connaitre : c'est le registre
+        `ignored_cache` qui porte ce cas (#29365)."""
+        super, wt, cible = self._farm_with_ignored_junction(tmp_path)
+        monkeypatch.setattr(
+            pmw, "lookup_pr_for_branch",
+            lambda branch, head_sha=None: {
+                "number": 424244, "state": "MERGED",
+                "url": "https://example/pr/424244",
+                "headRefName": branch,
+            },
+        )
+        monkeypatch.chdir(super)
+
+        s = pmw.diagnose_worktree(str(wt), str(super))
+        assert "node_modules/" not in s.ignored_extra, (
+            "le rapport ne doit pas inonder les artefacts de cache")
+        assert "node_modules/" in s.ignored_cache, (
+            "le lien ignore doit rester connu de l'organe (#29365)")
+
+    def test_dangling_junction_refuses_with_a_named_reason(self, tmp_path):
+        """Fail-closed : une cible absente = motif nomme, aucun retrait.
+
+        La cible a disparu (partage reseau, montage retire) : on ne peut
+        pas prouver sa preservation, donc le retrait est refuse et le
+        motif nomme -- jamais un retrait silencieux.
+        """
+        def _fixture(base):
+            cible = base / "partage"
+            cible.mkdir()
+            (cible / "pkg.js").write_text("p", encoding="utf-8")
+            link = base / "node_modules"
+            _make_junction(link, cible)
+            import shutil as _shutil
+            _shutil.rmtree(cible)
+            return link
+
+        # (1) le geste de l'organe : le nettoyage REFUSE, motif nomme.
+        base1 = tmp_path / "a"
+        base1.mkdir()
+        _fixture(base1)
+        wt = _make_status(path=str(base1),
+                          ignored_cache=["node_modules/"])
+        with pytest.raises(pmw.LienIgnoreRefuse) as exc:
+            pmw.clean_tolerated_artifacts(wt)
+        assert "cible-absente" in exc.value.motif, exc.value.motif
+        assert exc.value.motif.startswith("reparse_point:node_modules/"), \
+            exc.value.motif
+
+        # (2) le meme cas, vu par le geste bas niveau : un refus nomme.
+        base2 = tmp_path / "b"
+        base2.mkdir()
+        _fixture(base2)
+        wt2 = _make_status(path=str(base2),
+                           ignored_cache=["node_modules/"])
+        liens, refus = pmw.unlink_ignored_links(wt2)
+        assert not liens, "aucun lien ne peut etre declare detache"
+        assert len(refus) == 1, refus
+        assert refus[0].startswith("reparse_point:node_modules/"), refus[0]
+        assert "cible-absente" in refus[0], refus[0]
 
 
 class TestBranchPatchIdOnRealGit:
