@@ -272,6 +272,14 @@ WORKFLOW_COVERAGE: dict[str, list[str]] = {
         # verts mesures en local (Python 3.13, 1,91 s).
         "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_prover_organ_refused.py",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_prover_reverify_forces_compile.py",
+        # #1453 (passe 27) : le chemin de PERSISTANCE de
+        # verify_sorry_replacement -- celui qui ecrit la substitution sur le
+        # vrai fichier -- ne traitait pas le refus d'admission de l'organe
+        # comme un refus : la substitution etait persistee comme verifiee
+        # alors qu'aucun build n'avait tourne. Temoin du refus et temoin du
+        # build propre (2 tests), hermetiques (lac factice en tmp_path,
+        # verificateur substitute, zero reseau).
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_prover_persist_organ_refused.py",
         # Tests co-localises avec du code (gateway), motif test-cwd sans
         # testpath : ni dans pytest.ini ni dir, cibles-fichier seules.
         "MyIA.AI.Notebooks/GameTheory/gateway/test_openspiel_cfr_core.py",

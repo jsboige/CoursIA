@@ -36,6 +36,12 @@ def texte(r: dict) -> str:
                for p in r["vos_prs"]]
     lignes.append(tapis_universel_rapport.bandeau(
         r.get("provenance", r.get("fil_lu", True))))
+    if r.get("voie") == "repli":
+        repli = r.get("repli") or {}
+        lignes.append(f"REPLI CHRONOLOGIQUE : cache_age={repli.get('cache_age_h', '?')} h ; "
+                      f"lu_a={repli.get('lu_a', '?')} ; cause : {repli.get('cause', '?')} ; "
+                      f"ce tirage NE consomme pas le tirage unique de la session -- "
+                      f"re-tirez quand le reseau est revenu.")
     for g in r["grains"]:
         lignes.append(f"  #{g['numero']}  {g['titre'][:80]}")
         lignes.append(f"      {g['action']}")
