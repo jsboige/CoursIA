@@ -331,9 +331,9 @@
           "mesures": {
             "exercices": 3,
             "cellules_code": 11,
-            "cellules_md": 18,
-            "prose_chars": 9556,
-            "densite": 868,
+            "cellules_md": 20,
+            "prose_chars": 10254,
+            "densite": 932,
             "densite_plancher": 1200,
             "kernel": ".NET (C#)",
             "exigences": {
@@ -410,8 +410,8 @@
             "exercices": 3,
             "cellules_code": 10,
             "cellules_md": 20,
-            "prose_chars": 9285,
-            "densite": 928,
+            "prose_chars": 9673,
+            "densite": 967,
             "densite_plancher": 1200,
             "kernel": "Python 3",
             "exigences": {
