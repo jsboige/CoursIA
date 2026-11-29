@@ -55,10 +55,15 @@ les premiers ou ``8^n = 1 (mod p)``, et fausse partout ailleurs. Le script
 verifie cette equivalence par le **comptage** (les deux populations sont
 egales), et ne la postule pas.
 
-L'enonce corrige, lui, tient partout : la trace est l'unique entier de
-l'intervalle de Hasse de residu ``C(2n,n)`` — la premiere moitie de (37) —
-et il est pair, comme l'annonce le manuscrit pour toute courbe de
-``j = 1728`` a 2-torsion rationnelle non nulle.
+L'enonce corrige, lui, tient partout : la trace est l'unique entier **pair**
+de l'intervalle de Hasse de residu ``C(2n,n)`` — la premiere moitie de (37) —
+comme l'annonce le manuscrit pour toute courbe de ``j = 1728`` a 2-torsion
+rationnelle non nulle. La qualite « pair » n'est pas decorative : l'intervalle
+de Hasse peut contenir **deux** representants d'une meme classe (``p = 13`` :
+``-6`` et ``7`` pour la classe de ``7``), dont un seul est pair ; et il en
+contient **moins** que le nombre de classes a partir de ``p = 29`` (``p = 29`` :
+21 entiers pour 29 classes, soit 8 classes absentes de l'intervalle), si bien
+qu'une classe donnee peut ne pas le rencontrer du tout.
 
 Le statut du manuscrit (preprint non refere, assiste IA) reste ce qu'il est :
 cette brique ne change pas sa nature, elle mesure une phrase.
@@ -170,18 +175,38 @@ def gauss_coordinate(p: int) -> tuple:
 
 
 def hasse_representative(residue: int, p: int) -> int:
-    """Le representant du residu de plus petite valeur absolue.
+    """Le representant du residu de plus petite valeur absolue dans l'intervalle de Hasse.
 
-    Comme ``2 sqrt(p) < p``, l'intervalle de Hasse contient exactement un
-    representant de chaque classe de residu : le plus petit en valeur
-    absolue est donc celui de l'intervalle de Hasse. La fonction ne filtre
-    pas la parite — c'est l'appelant qui la verifie.
+    L'intervalle de Hasse est ``[-2 sqrt(p), 2 sqrt(p)]`` ; ses entiers sont
+    exactement ``[-isqrt(4p), +isqrt(4p)]``, car ``isqrt(4p) = floor(2 sqrt(p))``
+    — un calcul entier, sans flottant.
+
+    Une classe de residu peut avoir **deux** representants dans cet intervalle
+    (``p = 13`` : la classe de ``7`` contient ``-6`` et ``7``), ou **aucun**
+    (``p = 29`` : l'intervalle ne contient que 21 entiers pour 29 classes).
+    Le representant de l'intervalle de Hasse est celui de **plus petite valeur
+    absolue** ; s'il n'y en a pas, la classe ne rencontre pas l'intervalle et
+    la fonction le dit.
+
+    La fonction ne filtre pas la parite — c'est l'appelant qui la verifie.
     """
-    bound = int(2 * isqrt(p)) + 3
-    for k in range(-bound, bound + 1):
-        if k % p == residue % p:
-            return k
-    raise ValueError(f"pas de representant dans l'intervalle de Hasse pour p = {p}")
+    limit = isqrt(4 * p)
+    best = None
+    for k in range(-limit, limit + 1):
+        if k % p == residue % p and (best is None or abs(k) < abs(best)):
+            best = k
+    if best is None:
+        raise ValueError(f"pas de representant dans l'intervalle de Hasse pour p = {p}")
+    return best
+
+
+def minimal_nonnegative_representative(residue: int, p: int) -> int:
+    """Le representant minimal non negatif d'une classe de residu.
+
+    Variante employee par le controle negatif ``NC4``, qui evalue l'enonce
+    corrige avec ce representant au lieu de celui de l'intervalle de Hasse.
+    """
+    return residue % p
 
 
 def manuscript_recipe(residue: int, p: int) -> int:
@@ -296,7 +321,7 @@ def check_prime(p: int) -> dict:
         counters["nc2"] += 1
     if trace_minus == corrected_candidate:
         counters["nc3"] += 1
-    if trace == choose:
+    if trace == minimal_nonnegative_representative(choose, p):
         counters["nc4"] += 1
 
     # Controle positif : le cas chiffre du manuscrit.

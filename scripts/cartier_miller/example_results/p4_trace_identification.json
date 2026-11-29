@@ -1,6 +1,6 @@
 {
   "pin": "37a9b727dfd5034af0b8aa8185246d58008b9e5c",
-  "generated_at": "2026-11-29T07:51:44+00:00",
+  "generated_at": "2026-11-29T10:49:53+00:00",
   "primes_tested": 43,
   "primes": [
     13,
@@ -57,7 +57,7 @@
     "corrected_rule": 43,
     "manuscript_recipe": 8,
     "eight_to_n_is_one": 8,
-    "ms_object_exists": 42,
+    "ms_object_exists": 43,
     "nc1": 20,
     "nc2": 20,
     "nc3": 20,
@@ -84,7 +84,7 @@
       "a_n": 4,
       "eight_to_n": 5,
       "manuscript_candidate": 4,
-      "manuscript_hasse_object": -9,
+      "manuscript_hasse_object": 4,
       "corrected_candidate": -6,
       "counters": {
         "cross_sum": 1,
@@ -96,7 +96,7 @@
         "corrected_rule": 1,
         "manuscript_recipe": 0,
         "eight_to_n_is_one": 0,
-        "ms_object_exists": 0,
+        "ms_object_exists": 1,
         "nc1": 0,
         "nc2": 0,
         "nc3": 0,

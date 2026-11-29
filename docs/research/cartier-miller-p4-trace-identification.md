@@ -49,8 +49,9 @@ premiers, `range(7,500) ∩ is_prime`), pour lesquels le point de quart `n = (p�
 | (37) `C(2n,n) ≡ 2u (mod p)` | 43 | **0** |
 | (37) `a_n ≡ 2u·8⁻ⁿ (mod p)` | 43 | **0** |
 | `a_n` cohérent avec la récurrence P3 | 43 | **0** |
-| **Énoncé corrigé** — `τ` = unique entier de l'intervalle de Hasse de résidu `C(2n,n)` | 43 | **0** |
+| **Énoncé corrigé** — `τ` = unique entier **pair** de l'intervalle de Hasse de résidu `C(2n,n)` | 43 | **0** |
 | **Phrase du manuscrit** — `τ` = unique entier pair de l'intervalle de Hasse de résidu `a_n` | **8** | **35** |
+| L'objet **désigné** par la phrase existe (entier pair de l'intervalle de Hasse de résidu `a_n`) | 43 | **0** |
 
 `status: passed`. La borne de Hasse est respectée partout (max `|τ|/√p` = 1,9863 < 2).
 
@@ -98,20 +99,38 @@ sont **identiques** — 8 et 8 :
 | 29 | 7 | 4 | 4 | **10** | 10 | 17 |
 | 97 *(cas du papier)* | 24 | 79 | **−18** | **+18** | 18 | 38 |
 
-### Un cas plus net encore : l'objet de la phrase n'existe pas
+### L'objet de la phrase existe : c'est l'identification qui échoue
 
-Comme `2√p < p`, l'intervalle de Hasse contient exactement un représentant de chaque classe de
-résidu. L'objet « entier **pair** de l'intervalle de Hasse de résidu `a_n` » **n'existe donc pas**
-lorsque ce représentant est impair — c'est le cas de `p = 13`, où le représentant de `a_n = 4`
-est `−9`, impair. La phrase y désigne un objet inexistant (42/43 en présence de l'objet).
+L'intervalle de Hasse est `[−2√p, 2√p]`, c'est-à-dire exactement les entiers
+`[−isqrt(4p), +isqrt(4p)]` — un calcul entier, sans flottant. Il ne contient **pas** un
+représentant de chaque classe de résidu : mesuré sur le corpus, la classe de `C(2n,n)` a **un**
+représentant dans l'intervalle sur 42 premiers sur 43, et **deux** sur `p = 13` (`−6` et `7`, de
+parités opposées — donc un seul d'entre eux est pair) ; la classe de `a_n` en a **un** sur 43/43,
+et il est pair. **L'objet que la phrase désigne existe donc partout (43/43).**
+
+Ce qui échoue n'est pas l'existence de l'objet, c'est son **identification** : l'objet désigné
+n'est la trace que sur **8 des 43** premiers — exactement l'ensemble où `8ⁿ ≡ 1 (mod p)`.
+
+Et l'intervalle ne rencontre même pas toutes les classes : pour `p = 29` il ne contient que 21
+entiers pour 29 classes (8 classes absentes), pour `p = 41` que 25 pour 41 (16 absentes).
+
+> **Note de correction.** Une version antérieure de l'instrument balayait **au-delà** de
+> l'intervalle (`2·isqrt(p)+3`) et rendait `−9` pour `p = 13` — hors de `[−7, 7]`. De là venait le
+> « 42/43 en présence de l'objet » que portait la version précédente de ce document. Le défaut était
+> dans l'instrument, pas dans la phrase : l'assertion est **republiée** ci-dessus, et le test
+> correspondant couvre désormais la **propriété** (`|k| ≤ 2√p`), pas la valeur `−9`.
 
 ## L'énoncé corrigé
 
 Ce qui tient partout, et qui se lit directement dans la **première moitié** de (37) :
 
-> **La trace est l'unique entier de l'intervalle de Hasse de résidu `C(2n,n)` — et cet entier est
-> pair**, comme l'annonce le manuscrit pour toute courbe de `j = 1728` à 2-torsion rationnelle
-> non nulle.
+> **La trace est l'unique entier pair de l'intervalle de Hasse de résidu `C(2n,n)`**, comme l'annonce
+> le manuscrit pour toute courbe de `j = 1728` à 2-torsion rationnelle non nulle.
+
+« Unique » y est bien défini : la classe de `C(2n,n)` porte **au plus deux** représentants dans
+l'intervalle (deux seulement pour `p = 13` : `−6` et `7`), et deux représentants d'une même classe
+ont toujours des parités opposées (`p` impair) — donc **exactement un** est pair. Mesuré : 43/43,
+le cas `p = 13` compris.
 
 Autrement dit : `a_n` **ne suffit pas** à déterminer la trace ; il faut `a_n·8ⁿ ≡ C(2n,n)`, ou
 la coordonnée de Gauss. La phrase du manuscrit **efface le facteur `8ⁿ`**.

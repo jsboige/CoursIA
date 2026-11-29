@@ -13,8 +13,10 @@ Couverture :
   interval with residue a_n ») est REFUTEE, y compris au premier meme du
   manuscrit (p = 97), et l'equivalence mesuree « phrase vraie ssi 8^n = 1
   (mod p) » est verifiee premier par premier ;
-- au plus petit premier applicable, l'objet meme de la phrase (« un entier
-  pair de l'intervalle de Hasse de residu a_n ») n'existe pas ;
+- l'objet que la phrase désigne (« un entier pair de l'intervalle de Hasse
+  de residu a_n ») EXISTE partout, et le representent rendu respecte
+  l'intervalle de Hasse (|k| <= 2 sqrt(p)) — c'est l'identification qui
+  echoue, pas l'existence ;
 - les quatre controles negatifs divergent (l'instrument discrimine) ;
 - le script entier sort en code 0 et rend status passed.
 """
@@ -26,7 +28,10 @@ import importlib.util
 import io
 import json
 import sys
+from math import isqrt
 from pathlib import Path
+
+import pytest
 
 _SCRIPT = (
     Path(__file__).resolve().parents[1]
@@ -110,12 +115,55 @@ def test_the_rule_is_refuted_on_the_majority_of_the_ground_truth():
     assert holds < len(primes) // 2
 
 
-def test_at_p13_the_even_object_of_the_sentence_does_not_exist():
-    """Le representant de Hasse de a_n est impair : l'objet n'existe pas."""
+def test_at_p13_the_even_object_of_the_sentence_exists():
+    """p = 13 : le representant de Hasse de a_n = 4 vaut 4 — l'objet existe.
+
+    Il est pair, et il est DANS l'intervalle de Hasse (|4| <= 2 sqrt(13)).
+    Une version anterieure de cet instrument prenait -9, qui est hors de
+    l'intervalle : le compteur « objet pair » comptait alors 42/43.
+    """
     res = vt.check_prime(13)
-    assert res["manuscript_hasse_object"] == -9
-    assert res["manuscript_hasse_object"] % 2 != 0
-    assert res["counters"]["ms_object_exists"] == 0
+    assert res["manuscript_hasse_object"] == 4
+    assert res["manuscript_hasse_object"] % 2 == 0
+    assert res["manuscript_hasse_object"] ** 2 <= 4 * 13
+    assert res["counters"]["ms_object_exists"] == 1
+
+
+def test_hasse_representative_stays_inside_the_hasse_interval():
+    """Le representant rendu respecte |k| <= 2 sqrt(p) — la propriete, pas une valeur.
+
+    C'est la propriete qui est couverte : un representant hors de l'intervalle
+    (comme -9 pour p = 13) faisait dire au document une chose fausse.
+    """
+    for p in (13, 17, 29, 41, 97, 449):
+        res = vt.check_prime(p)
+        for residue in (res["choose"], res["a_n"]):
+            rep = vt.hasse_representative(residue, p)
+            assert rep % p == residue % p
+            assert rep * rep <= 4 * p, f"p={p}: representant {rep} hors intervalle"
+
+
+def test_hasse_representative_is_the_smallest_in_absolute_value():
+    """Aucun autre representant de la classe n'a une valeur absolue plus petite."""
+    for p in (13, 17, 29, 41, 97, 449):
+        res = vt.check_prime(p)
+        limit = isqrt(4 * p)
+        for residue in (res["choose"], res["a_n"]):
+            rep = vt.hasse_representative(residue, p)
+            for k in range(-limit, limit + 1):
+                if k % p == residue % p:
+                    assert abs(k) >= abs(rep), f"p={p}: {k} est plus petit que {rep}"
+
+
+def test_hasse_representative_declares_a_class_that_misses_the_interval():
+    """Une classe qui ne rencontre pas l'intervalle est signalee, pas devinee.
+
+    Pour p = 29, l'intervalle de Hasse [-10, 10] ne contient aucun
+    representant de la classe de 11 : l'instrument doit le dire, pas rendre
+    un entier hors intervalle.
+    """
+    with pytest.raises(ValueError):
+        vt.hasse_representative(11, 29)
 
 
 def test_negative_controls_all_diverge():
@@ -173,3 +221,6 @@ def test_full_run_passes(tmp_path):
     assert report["totals"]["nc2"] == 20
     assert report["totals"]["nc3"] == 20
     assert report["totals"]["nc4"] == 25
+    # L'objet pair de l'intervalle de Hasse existe partout (le representant
+    # anterieur -9 pour p = 13 etait hors intervalle : 42/43).
+    assert report["totals"]["ms_object_exists"] == 43
