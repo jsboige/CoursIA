@@ -46,7 +46,11 @@ SHA_RE = re.compile(r"^[0-9a-f]{40}$")
 # d'audit n'est pas liste ici : depuis #9399 volet (a) il peut prendre deux formes
 # -- le singleton legacy `last_audit:` ou la liste append-only `audits:` -- et une
 # entree valide possede l'UN des deux (cf `_has_audit_record` / `test_has_audit_record`).
-REQUIRED_KEYS = {"name", "family", "python", "csharp", "parity_level"}
+# `csharp` n'y figure plus (#27098) : le second cote est `csharp` OU `rust`, et
+# l'invariant « python + au moins un second cote » se verifie par `_has_second_side`
+# -- la meme regle fail-closed que l'organe applique (`cotes_declarees`).
+REQUIRED_KEYS = {"name", "family", "python", "parity_level"}
+SECOND_SIDES = ("csharp", "rust")
 ALLOWED_KEYS = {
     "name", "family", "python", "csharp", "parity_level",
     "last_audit", "audits", "known_differences",
@@ -96,6 +100,15 @@ def _all_audit_records(entry: dict) -> list:
         if isinstance(a, dict):
             records.append(a)
     return records
+
+
+def _has_second_side(entry: dict) -> bool:
+    """Le second cote d'une paire de jumeaux (#27098) : `csharp` ou `rust`.
+
+    Un carnet seul n'est pas une paire : l'organe refuse une telle entree en
+    fail-closed (`cotes_declarees`), le registre ne doit pas en porter.
+    """
+    return any(entry.get(side) for side in SECOND_SIDES)
 
 
 def _pair_files() -> list[Path]:
@@ -175,6 +188,17 @@ def test_required_keys_present():
     assert not missing, f"entrees incompletes : {missing}"
 
 
+def test_every_entry_has_a_second_side():
+    """`python` + AU MOINS UN second cote : `csharp` ou `rust` (#27098).
+
+    Fail-closed au meme titre que l'organe : une entree qui ne declare qu'un
+    carnet python n'est pas une paire de jumeaux.
+    """
+    orphans = [e.get("name", "?") for e in _entries()
+               if not e.get("python") or not _has_second_side(e)]
+    assert not orphans, f"entrees sans second cote declare : {orphans}"
+
+
 def test_has_audit_record():
     """Chaque entree porte un enregistrement d'audit (last_audit OU audits:, #9399).
 
@@ -227,12 +251,14 @@ def test_entries_have_exact_key_set():
         keys = set(entry.keys())
         extra = keys - ALLOWED_KEYS
         missing = REQUIRED_KEYS - keys
-        if extra or missing:
+        if extra or missing or not _has_second_side(entry):
             name = entry.get("name", "?")
             if extra:
                 bad.append(f"{name} -> cles inattendues: {sorted(extra)}")
             if missing:
                 bad.append(f"{name} -> cles manquantes: {sorted(missing)}")
+            if not _has_second_side(entry):
+                bad.append(f"{name} -> aucun second cote (ni `csharp`, ni `rust`)")
     assert not bad, "entrees au schema corrompu : " + "; ".join(bad)
 
 
@@ -274,8 +300,15 @@ def test_latest_audit_resolves_for_every_entry():
     unresolved = []
     for entry in _entries():
         latest = _latest_audit(entry)
-        if not isinstance(latest, dict) or not latest.get("python_sha") or not latest.get("csharp_sha"):
+        if not isinstance(latest, dict) or not latest.get("python_sha"):
             unresolved.append(entry.get("name", "?"))
+            continue
+        # Second cote DECLARE (#27098) : son empreinte doit etre resolue. Une
+        # paire Python+Rust n'a pas de csharp_sha -- exiger la cle la
+        # declarerait non resolue a tort. Pour un triplet, c'est `csharp`.
+        side = "csharp" if entry.get("csharp") else "rust"
+        if not latest.get(f"{side}_sha"):
+            unresolved.append(f"{entry.get('name', '?')} ({side}_sha)")
     assert not unresolved, f"entrees sans dernier audit resolu : {unresolved}"
 
 
@@ -295,7 +328,11 @@ def test_append_only_entries_well_formed():
             if not isinstance(rec, dict):
                 bad.append(f"{entry.get('name', '?')}[{idx}] n'est pas un dict")
                 continue
-            for key in ("python_sha", "csharp_sha"):
+            # Second cote DECLARE (#27098) : les audits d'une paire Python+Rust
+            # ne portent jamais csharp_sha. Pour un triplet, c'est `csharp` --
+            # les audits anterieurs a l'ajout du cote rust restent valides.
+            second = "csharp" if entry.get("csharp") else "rust"
+            for key in ("python_sha", f"{second}_sha"):
                 sha = rec.get(key)
                 if not isinstance(sha, str) or not SHA_RE.match(sha):
                     bad.append(f"{entry.get('name', '?')}[{idx}].{key} = {sha!r}")

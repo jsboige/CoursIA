@@ -306,13 +306,89 @@ def get_revisions(notebook: str, repo: str) -> list[tuple[str, str]]:
     return revs
 
 
-def read_notebook_at_revision(notebook: str, sha: str, repo: str) -> str:
+class BlobReader:
+    """Lecteur de blobs git adosse a un unique `git cat-file --batch`.
+
+    `git show <sha>:<chemin>` lance un processus git par revision lue. Sur une
+    famille de quelques centaines de carnets, ce sont des milliers de
+    lancements qui dominent le cout du scan : mesure du 2026-11-26 sur les
+    quatre familles de l'inventaire D4 (#24292) = `rc=124` (timeout), l'organe
+    n'ayant rien arbitre. `git cat-file --batch` sert **exactement les memes
+    blobs** depuis un seul processus ; le travail d'extraction est inchange,
+    seule la maniere de le demander a git change.
+
+    Le lecteur n'est pas thread-safe et ne se partage pas entre depots : un
+    lecteur par `--repo`, referme par `close()`.
+    """
+
+    def __init__(self, cwd: str) -> None:
+        self.cwd = cwd
+        self._proc = subprocess.Popen(
+            ["git", "cat-file", "--batch"],
+            cwd=cwd,
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+        )
+
+    def read(self, spec: str) -> str:
+        """Retourne le contenu texte de `spec` (`<sha>:<chemin>` ou `HEAD:<chemin>`).
+
+        Leve `RuntimeError` si git ne connait pas l'objet -- meme contrat que
+        `_run_git`, dont les appelants actuels dependent (un carnet absent a
+        une revision donnee est un cas normal, pas une panne).
+        """
+        stdin, stdout = self._proc.stdin, self._proc.stdout
+        if stdin is None or stdout is None:
+            raise RuntimeError("git cat-file --batch : flux indisponible")
+        stdin.write((spec + "\n").encode("utf-8"))
+        stdin.flush()
+        header = stdout.readline()
+        if not header:
+            raise RuntimeError(f"git cat-file --batch : flux ferme sur {spec}")
+        tokens = header.decode("utf-8", errors="replace").rstrip("\n").split(" ")
+        if len(tokens) != 3:
+            # `<spec> missing` / `<spec> ambiguous` : l'objet n'existe pas.
+            raise RuntimeError(
+                f"git cat-file --batch : {' '.join(tokens)} ({spec})"
+            )
+        size = int(tokens[2])
+        data = stdout.read(size)
+        stdout.read(1)  # saut de ligne de fin d'objet
+        return data.decode("utf-8", errors="replace")
+
+    def close(self) -> None:
+        stdin, stdout = self._proc.stdin, self._proc.stdout
+        try:
+            if stdin is not None:
+                stdin.close()
+        finally:
+            if stdout is not None:
+                stdout.close()
+            self._proc.wait(timeout=30)
+
+    def __enter__(self) -> "BlobReader":
+        return self
+
+    def __exit__(self, *_exc) -> None:
+        self.close()
+
+
+def read_notebook_at_revision(
+    notebook: str, sha: str, repo: str, reader: BlobReader | None = None
+) -> str:
     """Retourne le contenu JSON d'un notebook a une revision donnee."""
+    if reader is not None:
+        return reader.read(f"{sha}:{notebook}")
     return _run_git(["show", f"{sha}:{notebook}"], cwd=repo)
 
 
-def get_current_outputs(notebook: str, repo: str) -> str:
+def get_current_outputs(
+    notebook: str, repo: str, reader: BlobReader | None = None
+) -> str:
     """Retourne le contenu brut de la version actuelle (HEAD) du notebook."""
+    if reader is not None:
+        return reader.read(f"HEAD:{notebook}")
     return _run_git(["show", f"HEAD:{notebook}"], cwd=repo)
 
 
@@ -498,7 +574,9 @@ def _documents_reexecution(subject: str) -> bool:
 # --------------------------------------------------------------------------- #
 
 
-def detect_d1(notebook: str, repo: str) -> list[ForensicFinding]:
+def detect_d1(
+    notebook: str, repo: str, reader: BlobReader | None = None
+) -> list[ForensicFinding]:
     """D1 : provenance orpheline.
 
     Un nombre publie dans la prose (cellule markdown) n'est PAS present dans
@@ -509,7 +587,7 @@ def detect_d1(notebook: str, repo: str) -> list[ForensicFinding]:
     """
     findings: list[ForensicFinding] = []
     try:
-        head_json = get_current_outputs(notebook, repo)
+        head_json = get_current_outputs(notebook, repo, reader)
     except RuntimeError:
         return findings
 
@@ -695,7 +773,9 @@ def detect_d5(revisions: list[NotebookRevision]) -> list[ForensicFinding]:
 # --------------------------------------------------------------------------- #
 
 
-def _build_revisions(notebook: str, repo: str) -> list[NotebookRevision]:
+def _build_revisions(
+    notebook: str, repo: str, reader: BlobReader | None = None
+) -> list[NotebookRevision]:
     """Construit la liste des NotebookRevision pour un notebook (chrono, ancien->recent).
 
     ``get_revisions`` reflete l'ordre natif de ``git log`` (recent -> ancien),
@@ -713,7 +793,7 @@ def _build_revisions(notebook: str, repo: str) -> list[NotebookRevision]:
     revs: list[NotebookRevision] = []
     for sha, subject in revs_meta:
         try:
-            nb_json = read_notebook_at_revision(notebook, sha, repo)
+            nb_json = read_notebook_at_revision(notebook, sha, repo, reader)
             cells_count, nums = extract_output_numbers(nb_json)
         except RuntimeError:
             cells_count, nums = 0, []
@@ -729,11 +809,13 @@ def _build_revisions(notebook: str, repo: str) -> list[NotebookRevision]:
     return revs
 
 
-def forensic_scan(notebook: str, repo: str) -> NotebookForensic:
+def forensic_scan(
+    notebook: str, repo: str, reader: BlobReader | None = None
+) -> NotebookForensic:
     """Verdict complet pour un notebook : D1 + D3 + D4 + D5."""
-    revs = _build_revisions(notebook, repo)
+    revs = _build_revisions(notebook, repo, reader)
     findings: list[ForensicFinding] = []
-    findings.extend(detect_d1(notebook, repo))
+    findings.extend(detect_d1(notebook, repo, reader))
     findings.extend(detect_d3(revs))
     findings.extend(detect_d4(revs))
     findings.extend(detect_d5(revs))
@@ -768,12 +850,16 @@ def forensic_scan(notebook: str, repo: str) -> NotebookForensic:
     )
 
 
-def forensic_scan_paths(notebooks: Iterable[str], repo: str) -> list[NotebookForensic]:
+def forensic_scan_paths(
+    notebooks: Iterable[str], repo: str, reader: BlobReader | None = None
+) -> list[NotebookForensic]:
     """Verdict pour une liste de notebooks."""
-    return [forensic_scan(nb, repo) for nb in notebooks]
+    return [forensic_scan(nb, repo, reader) for nb in notebooks]
 
 
-def forensic_scan_directory(directory: str, repo: str) -> list[NotebookForensic]:
+def forensic_scan_directory(
+    directory: str, repo: str, reader: BlobReader | None = None
+) -> list[NotebookForensic]:
     """Verdict pour tous les notebooks d'un repertoire (recursive).
 
     Couvre les fichiers *.ipynb. Les sous-repertoires archives (commencant
@@ -788,7 +874,7 @@ def forensic_scan_directory(directory: str, repo: str) -> list[NotebookForensic]
         if not any(part.startswith("_") or part in ("archive", "node_modules")
                    for part in p.relative_to(base).parts)
     )
-    return forensic_scan_paths(notebooks, repo)
+    return forensic_scan_paths(notebooks, repo, reader)
 
 
 # --------------------------------------------------------------------------- #
@@ -866,15 +952,18 @@ def main(argv: Iterable[str] | None = None) -> int:
 
     repo = args.repo
     all_results: list[NotebookForensic] = []
-    for target in args.targets:
-        target_path = Path(repo) / target
-        if target_path.is_dir():
-            all_results.extend(forensic_scan_directory(target, repo))
-        elif target_path.is_file() and target.endswith(".ipynb"):
-            all_results.append(forensic_scan(target, repo))
-        else:
-            print(f"[warn] cible ignoree (pas un .ipynb ni repertoire) : {target}",
-                  file=sys.stderr)
+    # Un seul `git cat-file --batch` pour tout le run : c'est ce qui remplace
+    # le lancement d'un processus git par revision lue (cf. BlobReader).
+    with BlobReader(repo) as reader:
+        for target in args.targets:
+            target_path = Path(repo) / target
+            if target_path.is_dir():
+                all_results.extend(forensic_scan_directory(target, repo, reader))
+            elif target_path.is_file() and target.endswith(".ipynb"):
+                all_results.append(forensic_scan(target, repo, reader))
+            else:
+                print(f"[warn] cible ignoree (pas un .ipynb ni repertoire) : {target}",
+                      file=sys.stderr)
 
     if args.format == "json":
         out = json.dumps(

@@ -43,6 +43,8 @@ import sys
 import unittest
 from pathlib import Path
 
+import pytest
+
 _HERE = Path(__file__).resolve()
 _SPEC = importlib.util.spec_from_file_location(
     "check_issue_concerns", _HERE.parent.parent / "ci" / "check_issue_concerns.py"
@@ -53,6 +55,19 @@ sys.modules[_SPEC.name] = mod
 _SPEC.loader.exec_module(mod)
 
 Comment = mod.Comment
+
+
+@pytest.fixture(autouse=True)
+def _cache_local(tmp_path, monkeypatch):
+    """Le cache local de l'organe est **isole** dans un dossier jetable.
+
+    Sans cela, un test qui passe par la recherche GraphQL lirait le cache
+    laisse par une autre passe sur la machine — le verdict du test dependrait
+    de l'etat du disque du poste.
+    """
+    monkeypatch.setenv(mod.CACHE_DIR_ENV, str(tmp_path / "cache")) if hasattr(
+        mod, "CACHE_DIR_ENV"
+    ) else None
 
 
 def c(cid: int, created_at: str, body: str, author: str = "jsboige") -> Comment:
@@ -728,8 +743,15 @@ class ListIssueNumbersTests(unittest.TestCase):
         # #26791 : ``search`` rend une union. Sans le fragment PullRequest, un
         # noeud PR revient sans ``number`` — le smoke test du correctif a rendu
         # un KeyError avant que le fragment soit ajoute.
-        self.assertIn("... on Issue { number }", mod.GRAPHQL_SEARCH)
-        self.assertIn("... on PullRequest { number }", mod.GRAPHQL_SEARCH)
+        self.assertIn("... on Issue {", mod.GRAPHQL_SEARCH)
+        self.assertIn("... on PullRequest {", mod.GRAPHQL_SEARCH)
+        self.assertIn("number", mod.GRAPHQL_SEARCH)
+
+    def test_graphql_document_carries_the_issue_state(self):
+        # #29333 : l'etat de l'issue descend AVEC la liste — plus de lecture
+        # REST par issue pour savoir si elle est fermee.
+        for champ in ("updatedAt", "state", "closedAt", "comments { totalCount }"):
+            self.assertIn(champ, mod.GRAPHQL_SEARCH)
 
     def test_state_filter_is_appended_per_kind(self):
         base = f"repo:{mod.REPO}"
@@ -1874,6 +1896,176 @@ def test_cli_open_issue_skips_state_noise(monkeypatch, capsys):
     mod.main(["--issues", "30", "--classes", "ask-unanswered", "--json"])
     capsys.readouterr()
     assert calls == []
+
+
+# --------------------------------------------------------------------------- #
+# #29333 — robustesse et cout de la passe
+# --------------------------------------------------------------------------- #
+
+
+def _fake_gh_json(calls, node, comments):
+    """Un ``gh_json`` factice : GraphQL (la liste) et REST (le fil).
+
+    Les appels REST sont **comptes** : c'est la mesure du cout de la passe.
+    """
+    def fake(args):
+        if len(args) >= 2 and args[0] == "api" and args[1] == "graphql":
+            return {
+                "data": {
+                    "search": {
+                        "nodes": [node],
+                        "pageInfo": {"hasNextPage": False, "endCursor": None},
+                    }
+                }
+            }
+        calls.append(args[1])
+        return comments
+
+    return fake
+
+
+#: Un noeud de recherche : issue ouverte, un commentaire, empreinte donnee.
+NODE_11 = {
+    "number": 11,
+    "updatedAt": "2026-11-29T10:00:00Z",
+    "state": "OPEN",
+    "closedAt": None,
+    "comments": {"totalCount": 1},
+}
+
+#: Un fil d'issue : un Concern du mainteneur, sans reponse.
+COMMENTS_11 = [
+    {
+        "id": 1,
+        "user": {"login": "jsboige"},
+        "created_at": "2026-11-01T10:00:00Z",
+        "body": "Concern: un point a lever.",
+    }
+]
+
+
+def test_a_failed_read_becomes_unknown_and_never_falls_the_pass(monkeypatch, capsys):
+    # #29333 — incident mesure : un 502 sur #29277 faisait remonter
+    # l'exception jusqu'a ``pool.map`` : la passe entiere tombait, et l'issue
+    # non lue disparut du recensement **sans trace** (un « zero Concern » sur
+    # une fenetre jamais lue).
+    def boom(number):
+        raise RuntimeError("gh api repos/jsboige/CoursIA/issues/30 -> rc=1: 502")
+
+    monkeypatch.setattr(mod, "fetch_comments", boom)
+    rc = mod.main(["--issues", "30", "--json"])
+    payload = json.loads(capsys.readouterr().out)
+    assert rc == 0
+    assert payload["issues_unknown"] == 1
+    assert payload["unknown"][0]["number"] == 30
+    assert "502" in payload["unknown"][0]["reason"]
+    # l'issue illisible n'est jamais publiee comme un fil propre
+    assert payload["issues"] == []
+
+
+def test_the_text_render_names_the_unreadable_issues(monkeypatch, capsys):
+    def boom(number):
+        raise RuntimeError("gh api repos/jsboige/CoursIA/issues/30 -> rc=1: 502")
+
+    monkeypatch.setattr(mod, "fetch_comments", boom)
+    mod.main(["--issues", "30"])
+    out = capsys.readouterr().out
+    assert "INCONNUE" in out
+    assert "#30" in out
+
+
+def test_fail_on_open_turns_an_unreadable_issue_into_a_failure(monkeypatch, capsys):
+    def boom(number):
+        raise RuntimeError("502")
+
+    monkeypatch.setattr(mod, "fetch_comments", boom)
+    rc = mod.main(["--issues", "30", "--fail-on-open"])
+    capsys.readouterr()
+    assert rc == 1
+
+
+def test_the_api_usage_counter_classifies_graphql_and_rest():
+    # #17315 : le compte est le meme que celui de B.0.
+    avant = dict(mod.API_USAGE)
+    try:
+        mod.API_USAGE.update({"rest": 0, "graphql": 0, "rest_304": 0})
+        mod._count_api_call(["api", "graphql", "-f", "q=x"])
+        mod._count_api_call(["api", "repos/jsboige/CoursIA/issues/30"])
+        assert mod.API_USAGE["graphql"] == 1
+        assert mod.API_USAGE["rest"] == 1
+    finally:
+        mod.API_USAGE.update(avant)
+
+
+def test_the_api_usage_line_is_published_on_stderr(monkeypatch, capsys):
+    monkeypatch.setattr(mod, "fetch_comments", lambda number: [])
+    mod.main(["--issues", "30"])
+    err = capsys.readouterr().err
+    assert "API-USAGE (#17315)" in err
+    assert "rest=" in err and "graphql=" in err and "rest_304=" in err
+
+
+def test_the_json_payload_carries_the_api_usage(monkeypatch, capsys):
+    monkeypatch.setattr(mod, "fetch_comments", lambda number: [])
+    mod.main(["--issues", "30", "--json"])
+    payload = json.loads(capsys.readouterr().out)
+    assert set(payload["api_usage"]) == {"rest", "graphql", "rest_304"}
+
+
+def test_the_issue_state_descends_with_the_list(monkeypatch, capsys):
+    # #29333 : plus de lecture REST par issue pour l'etat de l'issue — il
+    # descend par lots GraphQL avec la liste.
+    calls = []
+    monkeypatch.setattr(mod, "gh_json", _fake_gh_json(calls, dict(NODE_11), COMMENTS_11))
+    mod.main(["--since", "2026-09-25", "--state", "open", "--classes",
+              "closed-over-remark", "--json"])
+    capsys.readouterr()
+    # une seule lecture REST : le fil. L'etat est venu par lots.
+    assert len(calls) == 1
+
+
+def test_a_second_pass_costs_no_rest_read(monkeypatch, capsys, tmp_path):
+    # #29333 : un fil **inchange** est servi par le cache local — la seconde
+    # passe ne consomme aucun appel REST.
+    monkeypatch.setenv(mod.CACHE_DIR_ENV, str(tmp_path))
+    calls = []
+    monkeypatch.setattr(mod, "gh_json", _fake_gh_json(calls, dict(NODE_11), COMMENTS_11))
+    mod.main(["--since", "2026-09-25", "--state", "open", "--json"])
+    capsys.readouterr()
+    assert len(calls) == 1
+    mod.main(["--since", "2026-09-25", "--state", "open", "--json"])
+    capsys.readouterr()
+    assert len(calls) == 1
+
+
+def test_a_changed_thread_is_read_again(monkeypatch, capsys, tmp_path):
+    # #29333 : un fil qui a bouge est relu — le cache ne sert jamais un fil
+    # perime.
+    monkeypatch.setenv(mod.CACHE_DIR_ENV, str(tmp_path))
+    calls = []
+    node = dict(NODE_11)
+    monkeypatch.setattr(mod, "gh_json", _fake_gh_json(calls, node, COMMENTS_11))
+    mod.main(["--since", "2026-09-25", "--state", "open", "--json"])
+    capsys.readouterr()
+    assert len(calls) == 1
+    node["updatedAt"] = "2026-11-29T12:00:00Z"
+    mod.main(["--since", "2026-09-25", "--state", "open", "--json"])
+    capsys.readouterr()
+    assert len(calls) == 2
+
+
+def test_a_corrupt_cache_is_never_a_verdict(monkeypatch, capsys, tmp_path):
+    # #29333 : un cache illisible relit le reseau — il ne fabrique jamais un
+    # verdict.
+    monkeypatch.setenv(mod.CACHE_DIR_ENV, str(tmp_path))
+    chemin = tmp_path / "issues" / "11.json"
+    chemin.parent.mkdir(parents=True, exist_ok=True)
+    chemin.write_text("{pas du json", encoding="utf-8")
+    calls = []
+    monkeypatch.setattr(mod, "gh_json", _fake_gh_json(calls, dict(NODE_11), COMMENTS_11))
+    mod.main(["--since", "2026-09-25", "--state", "open", "--json"])
+    capsys.readouterr()
+    assert len(calls) == 1
 
 
 if __name__ == "__main__":
