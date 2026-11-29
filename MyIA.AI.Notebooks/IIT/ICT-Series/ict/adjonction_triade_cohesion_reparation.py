@@ -88,15 +88,42 @@ aux definitions donnees plus haut) et place son amorce la ou **sa propre
 porte** est la plus elevee (ex aequo : la premiere cellule en ordre de ligne).
 Le controle advers ``const``, dont la porte est constante, n'a aucune
 information : il depose son amorce en une cellule **tiree au hasard dans le
-champ** (le choix d'entropie maximale d'un agent aveugle). Les deux ont donc
-**exactement la meme capacite d'agir** -- un site, une dose -- et la seule
-difference est l'information dont ils disposent. C'est ce qui decide si
-l'absorption de la dette de cohesion tient au **canal** ou a la seule
-**capacite**.
+champ** (le choix d'entropie maximale d'un agent aveugle).
+
+Le **budget nominal** est identique d'un bras a l'autre -- **un site, une
+dose** -- et c'est la seule difference annoncee entre le canal et la seule
+capacite. Mais le budget **effectif** ne l'est pas, et la mesure le dit
+clairement : la porte du controle advers vaut ``0.5`` (constante), sa
+nucléation est donc un tirage de pile ou face, la ou la porte du bras couple
+est **saturee** (~1) au site de son propre maximum. Mesure sur les neuf
+graines : le couple nuclee sur **9/9** graines, ``null_s`` sur 9/9,
+``additive`` et ``null_pi`` sur 8/9, le controle advers ``const`` sur **6/9**
+seulement (graines 0, 99 et 400 sans nucleation). Sur ces trois graines, la
+reparation du controle est **exactement** celle du substrat seul (ecart nul
+au dernier chiffre) ; l'egalite des **medianes** des deux cotes masque des
+ecarts par graine qui vont jusqu'a ``+0.0876`` (graine 100) et ``+0.0556``
+(graine 1).
+
+C'est donc l'absence d'information -- et non une difference de budget
+nominal -- qui decide si l'absorption de la dette de cohesion tient au
+**canal** ou a la seule **capacite**. La lecture a budget egal (controle
+advers a nucleation forcee) est **rapportee** par un tiers : Hermes, review
+de PR #29263 du 2026-11-29 (commentaire 6101380650) -- ``G6`` y passe a
+**1/9** contre 0/9 pour le controle tel que mesure ici. Ce rejeu n'est pas
+produit par cet organe ; le JSON committe reste celui de la configuration
+d'origine.
 
 Le budget est identique (**une seule amorce** -- voir la calibration) : la
-difference entre le bras couple et le controle n'est donc **pas** une
-difference de budget, mais l'absence d'information.
+difference mesuree entre le bras couple et le controle n'est donc **pas** une
+difference de budget, mais l'absence d'information -- et l'**effet** de cette
+difference, la nucleation effective par bras, est publie avec les resultats.
+
+Deux details de mesure, pour qu'un lecteur ne les prenne pas pour des
+bugs : les deux blessures (rayons ``10`` et ``12``) sont **concentriques** --
+la grande contient la petite -- et la graine RNG du bras derive de son indice
+(``seed * 1000 + index_du_bras + 5000``), de sorte que ``const`` et
+``substrate`` partagent le meme tirage ``rng.random()`` ; sans effet ici,
+``substrate`` n'ayant pas de placement.
 
 Pourquoi une batterie synthetique, et non un echantillon du champ
 -----------------------------------------------------------------
