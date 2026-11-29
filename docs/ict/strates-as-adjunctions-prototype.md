@@ -211,7 +211,7 @@ Le protocole, les tests et le résultat reproductible vivent dans `ict/adjonctio
 
 ### 4.5 Bras Solidité — troisième et dernier bras de la triade de substrats (#8182)
 
-> Le § 4.4 (bras Cohésion) est livré par la PR #29263 ; l'ordre final des sections est 4.3 → 4.4 → 4.5.
+> Ce § 4.5 (bras Solidité) est livré par la PR #29387 ; le § 4.4 (bras Cohésion) par la PR #29263. L'ordre final des sections est 4.3 → 4.4 → 4.5.
 
 Le premier bras (§ 4.3) a tranché **contre** l'hypothèse, le deuxième (§ 4.4) a produit son contrepoint. Le troisième repose la **même question** sur le seul substrat de la triade qui porte la porte de Schreiber elle-même : l'**obstruction**, c'est-à-dire ce qui empêche le recollement — le `S⊥` du prototype (§ 2.3). La question n'est plus « l'action fait-elle quelque chose ? » mais « **une action locale annule-t-elle l'obstruction ?** ».
 
@@ -275,7 +275,7 @@ C'est la raison pour laquelle la spécification de la triade est `FALSIFIED_SPEC
 
 Le protocole, les tests et le résultat reproductible vivent dans `ict/adjonction_triade_solidite.py`, `ict/tests/test_adjonction_triade_solidite.py` et `ict/results/adjonction_triade_solidite_results.json` ; le JSON committé est vérifié contre une ré-exécution fraîche par le test automatisé (égalité exacte des champs discrets, tolérance `1e-12` sur les flottants).
 
-— myia-po-2026:CoursIA-3, c.771, bras Solidité de la triade
+— myia-po-2026:CoursIA-3, c.771, bras Solidité de la triade (PR #29387)
 
 ## 5. Honnêteté grade C
 
