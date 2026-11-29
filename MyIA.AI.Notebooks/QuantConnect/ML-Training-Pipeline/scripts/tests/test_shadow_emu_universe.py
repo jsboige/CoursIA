@@ -97,6 +97,43 @@ def test_month_ends_before_counts_only_months_ended_before_d():
     assert eu.month_ends_before(pd.bdate_range("2025-12-01", "2026-12-15"), D) == 12
 
 
+def test_month_ends_before_ignores_the_month_of_d_when_d_is_mid_month():
+    # D on the 15th: December 2026 has closes before D but has not ended, it does not count
+    idx = pd.bdate_range("2025-12-01", "2026-12-31")
+    assert eu.month_ends_before(idx, "2026-12-15") == 12
+    # a series that stops on the 10th of the month of D: same count
+    assert eu.month_ends_before(idx[idx <= pd.Timestamp("2026-12-10")], "2026-12-15") == 12
+
+
+def _ramp_bars(first: str = "2026-06-01", end: str = "2026-12-31") -> pd.DataFrame:
+    """Traded value strictly increasing and convex in time: mean above median, every session distinct."""
+    idx = pd.bdate_range(first, end)
+    step = np.arange(len(idx), dtype=float)
+    return pd.DataFrame({"Close": 10.0 + step / 100, "Volume": 1e3 * (1.0 + step) ** 2}, index=idx)
+
+
+def test_median_traded_value_is_the_median_of_the_63_sessions_strictly_before_d():
+    bars = _ramp_bars()
+    value = bars["Close"] * bars["Volume"]
+    sessions = bars.index[bars.index < pd.Timestamp(D)][-eu.LIQUIDITY_SESSIONS:]
+    window = value.loc[sessions]
+    # the witnesses discriminate: mean differs from median, and adding D shifts the window
+    assert window.mean() > window.median() * 1.001
+    with_d = value.loc[bars.index[bars.index <= pd.Timestamp(D)][-eu.LIQUIDITY_SESSIONS:]]
+    assert with_d.median() > window.median() * 1.001
+    assert eu.median_traded_value(bars, D) == pytest.approx(window.median(), rel=1e-12)
+
+
+@pytest.mark.parametrize("volume_on_d", [1.0, 1e15])
+def test_median_traded_value_ignores_the_volume_of_session_d_alone(volume_on_d):
+    # D is the largest value of the ramp: a slump on D would move it to the bottom of a window
+    # that included D, a spike would leave it on top; both must leave the median unchanged
+    bars = _ramp_bars()
+    before = eu.median_traded_value(bars, D)
+    bars.loc[pd.Timestamp(D), "Volume"] = volume_on_d               # session D only
+    assert eu.median_traded_value(bars, D) == pytest.approx(before, rel=1e-12)
+
+
 def test_median_traded_value_reads_the_sessions_before_d():
     bars = _bars(first="2026-06-01", value=1e6)
     bars.loc[bars.index >= pd.Timestamp(D), "Volume"] = 1e9     # after D: never read
