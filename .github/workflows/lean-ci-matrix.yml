@@ -111,7 +111,13 @@ on:
       - 'MyIA.AI.Notebooks/GameTheory/game_theory_lean/lean-toolchain'
       # Contrat certifie SocialChoice (herite du wrapper lean-social-choice.yml
       # supprime, #17374) : le manifeste certifie est un declencheur du lake.
-      - 'MyIA.AI.Notebooks/GameTheory/game_theory_lean/SocialChoice/CERTIFIED.txt'
+      # T3 #24183 : lib descendue vers SocialChoice/social_choice_core_lean.
+      - 'MyIA.AI.Notebooks/GameTheory/SocialChoice/social_choice_core_lean/**.lean'
+      - 'MyIA.AI.Notebooks/GameTheory/SocialChoice/social_choice_core_lean/lakefile.lean'
+      - 'MyIA.AI.Notebooks/GameTheory/SocialChoice/social_choice_core_lean/lean-toolchain'
+      - 'MyIA.AI.Notebooks/GameTheory/SocialChoice/social_choice_core_lean/lake-manifest.json'
+      - 'MyIA.AI.Notebooks/GameTheory/SocialChoice/social_choice_core_lean/SocialChoice/CERTIFIED.txt'
+      - 'MyIA.AI.Notebooks/GameTheory/SocialChoice/social_choice_core_lean/SocialChoice/NOTICE.md'
       - 'MyIA.AI.Notebooks/SymbolicAI/Lean/mathlib_examples/**.lean'
       - 'MyIA.AI.Notebooks/SymbolicAI/Lean/mathlib_examples/lakefile.lean'
       - 'MyIA.AI.Notebooks/SymbolicAI/Lean/mathlib_examples/lean-toolchain'
@@ -156,6 +162,13 @@ on:
       - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/formal_groups_lean/**.lean'
       - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/formal_groups_lean/lakefile.lean'
       - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/formal_groups_lean/lean-toolchain'
+      # gkdim_lean (lac dedie de l'EPIC #27589 : premier jalon formel de la
+      # dimension de Gelfand-Kirillov -- 0 sorry de naissance, axiom
+      # target-modules "*" -- parametres au manifeste)
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/gkdim_lean/**.lean'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/gkdim_lean/lakefile.lean'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/gkdim_lean/lean-toolchain'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/gkdim_lean/lake-manifest.json'
       # sensitivity_lean (herite du wrapper lean-sensitivity.yml supprime, #13751 :
       # 0 sorry verifie, axiom target-modules "*" + allow-axioms vide,
       # fail-on-sorry true par defaut -- parametres reportes au manifeste)
@@ -394,7 +407,13 @@ on:
       - 'MyIA.AI.Notebooks/GameTheory/game_theory_lean/lean-toolchain'
       # Contrat certifie SocialChoice (herite du wrapper lean-social-choice.yml
       # supprime, #17374) : le manifeste certifie est un declencheur du lake.
-      - 'MyIA.AI.Notebooks/GameTheory/game_theory_lean/SocialChoice/CERTIFIED.txt'
+      # T3 #24183 : lib descendue vers SocialChoice/social_choice_core_lean.
+      - 'MyIA.AI.Notebooks/GameTheory/SocialChoice/social_choice_core_lean/**.lean'
+      - 'MyIA.AI.Notebooks/GameTheory/SocialChoice/social_choice_core_lean/lakefile.lean'
+      - 'MyIA.AI.Notebooks/GameTheory/SocialChoice/social_choice_core_lean/lean-toolchain'
+      - 'MyIA.AI.Notebooks/GameTheory/SocialChoice/social_choice_core_lean/lake-manifest.json'
+      - 'MyIA.AI.Notebooks/GameTheory/SocialChoice/social_choice_core_lean/SocialChoice/CERTIFIED.txt'
+      - 'MyIA.AI.Notebooks/GameTheory/SocialChoice/social_choice_core_lean/SocialChoice/NOTICE.md'
       - 'MyIA.AI.Notebooks/SymbolicAI/Lean/mathlib_examples/**.lean'
       - 'MyIA.AI.Notebooks/SymbolicAI/Lean/mathlib_examples/lakefile.lean'
       - 'MyIA.AI.Notebooks/SymbolicAI/Lean/mathlib_examples/lean-toolchain'
@@ -439,6 +458,13 @@ on:
       - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/formal_groups_lean/**.lean'
       - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/formal_groups_lean/lakefile.lean'
       - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/formal_groups_lean/lean-toolchain'
+      # gkdim_lean (lac dedie de l'EPIC #27589 : premier jalon formel de la
+      # dimension de Gelfand-Kirillov -- 0 sorry de naissance, axiom
+      # target-modules "*" -- parametres au manifeste)
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/gkdim_lean/**.lean'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/gkdim_lean/lakefile.lean'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/gkdim_lean/lean-toolchain'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/gkdim_lean/lake-manifest.json'
       # sensitivity_lean (herite du wrapper lean-sensitivity.yml supprime, #13751 :
       # 0 sorry verifie, axiom target-modules "*" + allow-axioms vide,
       # fail-on-sorry true par defaut -- parametres reportes au manifeste)
