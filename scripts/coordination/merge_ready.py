@@ -247,6 +247,7 @@ import pool_review_verdicts as review_canon  # noqa: E402
 # pour que « la lecture du coordinateur couvre-t-elle encore cette tete ? » et
 # « depuis quand le contenu n'a-t-il pas bouge ? » ne divergent jamais.
 import merge_dwell  # noqa: E402
+import session_hygiene  # noqa: E402 -- pid_etat fail-closed, partage avec l'organe de session
 # Le format de l'attestation de build Lean local (#24989) : un seul lecteur,
 # partage avec l'organe qui ecrit l'attestation.
 import lean_build_attestation  # noqa: E402
@@ -3277,6 +3278,49 @@ class CombinedPassContext:
 COMBINED_CTX: CombinedPassContext | None = None
 
 
+def purger_worktrees_passe_orphelins(
+    runner: Runner, gh_env: dict[str, str]
+) -> None:
+    """Retire les residus de passes dont le PID est mesure mort.
+
+    PID insondable = vivant par prudence. Un worktree refuse par Git reste
+    en place et est nomme au journal ; cette purge ne force jamais le retrait.
+    """
+    racine = REPO_ROOT / ".tmp"
+    if not racine.is_dir():
+        return
+    for candidat in sorted(racine.glob("premerge-passe-*")):
+        suffixe = candidat.name.removeprefix("premerge-passe-")
+        if not suffixe.isdecimal() or candidat == racine / f"premerge-passe-{os.getpid()}":
+            continue
+        pid = int(suffixe)
+        vivant, _ = session_hygiene.pid_etat(pid)
+        if vivant:
+            continue
+        res = runner.run(
+            ["git", "-C", str(REPO_ROOT), "worktree", "remove",
+             _repo_relative(candidat)],
+            env=gh_env,
+        )
+        if res.returncode == 0:
+            print(f"premerge-passe worktree orphelin retire : {candidat.name}")
+            continue
+        # Git a refuse : soit le worktree est sale (arbre non vide), soit le
+        # dossier n'est PLUS dans le registre (worktree retire a la main, le
+        # dossier vide qui reste). Dans ce dernier cas, le dossier vide part
+        # seul -- mais seulement apres l'echec du retrait par l'organe.
+        if candidat.is_dir() and not any(candidat.iterdir()):
+            try:
+                candidat.rmdir()
+            except OSError as exc:
+                print(f"premerge-passe residu vide non retire : {candidat.name} ({exc})")
+                continue
+            print(f"premerge-passe residu vide retire : {candidat.name}")
+            continue
+        detail = (res.stderr or res.stdout or "git worktree remove refuse").strip()
+        print(f"premerge-passe worktree orphelin refuse : {candidat.name} -- {detail}")
+
+
 def combined_pass_context() -> CombinedPassContext | None:
     """Prepare le contexte de passe ; ``None`` si l'etape est indisponible.
 
@@ -4510,6 +4554,11 @@ def run(argv: list[str] | None = None, runner: Runner | None = None) -> int:
     # contexte echoue sans rien casse : `combined_pass_context` rend `None`
     # et l'etape retombe sur son comportement d'avant.
     global COMBINED_CTX
+    # Au DEBUT de la passe, avant de poser son propre worktree : les residus
+    # de passes tuees (PID mesure mort) sont retires. Un worktree de PID
+    # VIVANT n'est jamais touche (deux passes concurrentes) ; un refus de git
+    # est RAPPORTE, jamais force.
+    purger_worktrees_passe_orphelins(active_runner, gh_env)
     COMBINED_CTX = combined_pass_context()
 
     def _budget_depasse() -> bool:
