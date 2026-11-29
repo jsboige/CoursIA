@@ -11,9 +11,9 @@ maturity: BETA=30
 
 La planification automatique répond à une question différente de celle de l'apprentissage : non pas « que prédire ? » mais « **que faire ?** ». À partir d'un modèle du monde — un état initial, des actions avec leurs préconditions et leurs effets, un but — un planificateur cherche une suite d'actions qui mène au but. C'est une technologie éprouvée : elle pilote des robots, ordonnance la logistique et a dirigé des engins spatiaux autonomes.
 
-La série part du modèle STRIPS et du langage PDDL, puis descend l'arc des paradigmes : recherche heuristique avec Fast Downward, contraintes avec CP-SAT, temps avec PDDL 2.1, hiérarchie avec les réseaux de tâches, et enfin la frontière neuro-symbolique, où un modèle de langage ou une politique apprise remplacent la règle écrite à la main.
+La série part du modèle STRIPS et du langage PDDL, puis descend l'arc des paradigmes : recherche heuristique avec Fast Downward, contraintes avec CP-SAT, temps avec PDDL 2.1, hiérarchie avec les réseaux de tâches, et enfin la frontière neuro-symbolique, où un modèle de langage ou une politique apprise remplacent la règle écrite à la main. En chemin, elle prouve en Lean ce que la théorie des heuristiques affirme — la relaxation sans delete ne surestime jamais le coût réel — et consomme ce théorème pour mesurer ce que l'ajout d'une primitive rend atteignable.
 
-**À qui elle s'adresse.** Un lecteur qui sait programmer — Python, ou C# pour les jumeaux — et qui n'a jamais fait de planification. Les carnets introduisent le vocabulaire depuis zéro ; le carnet de mise en route installe l'environnement avant le premier concept.
+**À qui elle s'adresse.** Un lecteur qui sait programmer — Python, ou C# pour les jumeaux, Rust pour le jumeau du palier 5c — et qui n'a jamais fait de planification. Les carnets introduisent le vocabulaire depuis zéro ; le carnet de mise en route installe l'environnement avant le premier concept.
 
 ## Objectifs d'apprentissage
 
@@ -39,7 +39,7 @@ Les figures ci-dessous sont extraites des sorties réelles des carnets, une par 
 
 Le parcours suit le principe [« Choisir sa vitesse de lecture »](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture) : les numéros nus donnent la progression, les lettres approfondissent un palier.
 
-- **Vous découvrez** : suivez la table du parcours principal, de haut en bas. Les jumeaux Python et C# d'un même numéro partagent une ligne.
+- **Vous découvrez** : suivez la table du parcours principal, de haut en bas. Les jumeaux Python et C# d'un même numéro partagent une ligne ; le palier 5c a en plus un jumeau Rust, sur sa ligne de la table des approfondissements.
 - **Vous creusez un palier** : ouvrez l'approfondissement correspondant — 5b et 5c autour de 05, 10b autour de 10. Chacun dit ce qu'il ajoute et le prérequis qu'il suppose en plus.
 - **Vous cherchez la recherche en cours** : « Pour aller plus loin » porte les formalisations Lean, les mesures qui restent ouvertes et les ponts avec les autres séries.
 
@@ -62,9 +62,9 @@ Les durées ci-dessous sont les estimations pédagogiques de l'ancien parcours, 
 | 08 | Python / .NET (C#) — 40 min | [Planners-08-Temporal-Python](03-Advanced/Planners-08-Temporal-Python.ipynb) · [C#](03-Advanced/Planners-08-Temporal-CSharp.ipynb) | PDDL 2.1 : actions duratives, parallélisme, contraintes temporelles simples et denses, ordonnancement. Le jumeau C# construit l'algèbre d'Allen, un réseau temporel simple et un RCPSP allégé, puis résout le RCPSP par CP-SAT | Après 07, ou 06 avec PDDL | 09 |
 | 09 | Python — 45 min / .NET (C#) — 40 min | [Planners-09-HTN-Python](03-Advanced/Planners-09-HTN-Python.ipynb) · [C#](03-Advanced/Planners-09-HTN-CSharp.ipynb) | Planification hiérarchique : tâches primitives et abstraites, méthodes de décomposition, HDDL, solveur inspiré de SHOP2. Le jumeau C# réécrit SHOP2, puis attaque le même problème par `unified-planning` et `aries` par pont .NET vers CPython | Après 06 ; récursivité | [Partie 4](04-NeuroSymbolic/README.md) |
 | 10 | Python — 50 min | [Planners-10-LLM-Planning](04-NeuroSymbolic/Planners-10-LLM-Planning-Python.ipynb) | Le LLM comme planificateur direct : état, actions et prompt ; chaîne de raisonnement ; arbre de pensée, qui retient un plan sur les branches explorées ; traduction du langage naturel vers PDDL et validation du domaine généré ; réparation de plan ; le LLM employé comme heuristique plutôt que comme solveur | Une clé d'API de modèle de langage | [Palier 10b](#autour-de-10--le-llm-réducteur-despace) |
-| 11 | Python — 40 min | [Planners-11-Unified-Planning](04-NeuroSymbolic/Planners-11-Unified-Planning-Python.ipynb) | Un problème décrit une fois, résolu par plusieurs moteurs : sur le même modèle, `pyperplan` et `fast-downward` rendent le même plan à des vitesses différentes. Actions duratives, fluents numériques et coûts — version optimisante contre version satisfaisante —, export et import PDDL | Après 04 ; `unified-planning` avec au moins deux moteurs | [Partie 3](03-Advanced/README.md) : les paradigmes que ces moteurs implémentent |
+| 11 | Python / .NET (C#) — 40 min | [Planners-11-Unified-Planning](04-NeuroSymbolic/Planners-11-Unified-Planning-Python.ipynb) · [C#](04-NeuroSymbolic/Planners-11-Unified-Planning-CSharp.ipynb) | Un problème décrit une fois, résolu par plusieurs moteurs : sur le même modèle, `pyperplan` et `fast-downward` rendent le même plan à des vitesses différentes. Actions duratives, fluents numériques et coûts — version optimisante contre version satisfaisante —, export et import PDDL. Le jumeau C# pilote la même bibliothèque Python depuis .NET et rejoue le labyrinthe, le graphe de livraison et l'exemple numérique, sur lequel Fast Downward rend `INTERNAL_ERROR` | Après 04 ; `unified-planning` avec au moins deux moteurs | [Partie 3](03-Advanced/README.md) : les paradigmes que ces moteurs implémentent |
 | 12 | Python — 45 min | [Planners-12-LOOP](04-NeuroSymbolic/Planners-12-LOOP-Python.ipynb) | *Learning to Plan* : encoder un état PDDL, réseaux de politique et de valeur, boucle d'entraînement, puis un banc jouet mesuré à l'exécution — l'imitation apprise couvre 60,0 % de 15 instances inédites, contre 33,3 % pour une politique aléatoire et 100 % pour le BFS exact. Encodage par graphe (GNN) et fonctions de noyau (KRCL) en complément | Après 05 ; PyTorch et notions de réseau de neurones | [Partie 2](02-Classical/README.md) : les heuristiques que l'on cherche ici à apprendre |
-| 13 | Python — 40 min | [Planners-13-Mesure-Qualite-Plans](03-Advanced/Planners-13-Mesure-Qualite-Plans-Python.ipynb) | Mesurer ce que la qualité d'un plan doit à son heuristique : sur une tour de quatre blocs, cinq configurations de Fast Downward trouvent le plan optimal de six actions en évaluant de 22 à 121 états selon l'heuristique, une recherche gloutonne s'en écarte, et un BFS naïf en Python sert de contrepoint | Après 04 et 05 | [Partie 2](02-Classical/README.md) : la théorie des heuristiques |
+| 13 | Python / .NET (C#) — 40 min | [Planners-13-Mesure-Qualite-Plans](03-Advanced/Planners-13-Mesure-Qualite-Plans-Python.ipynb) · [C#](03-Advanced/Planners-13-Mesure-Qualite-Plans-CSharp.ipynb) | Mesurer ce que la qualité d'un plan doit à son heuristique : sur une tour de quatre blocs, cinq configurations de Fast Downward trouvent le plan optimal de six actions en évaluant de 22 à 121 états selon l'heuristique, une recherche gloutonne s'en écarte, et un BFS naïf en Python sert de contrepoint. Le jumeau C# appelle le même Fast Downward, par le pilote du paquet `up-fast-downward` ou par le service, et réécrit la recherche naïve en C# | Après 04 et 05 | [Partie 2](02-Classical/README.md) : la théorie des heuristiques |
 
 ### Repères PDDL et planification hiérarchique
 
@@ -74,14 +74,14 @@ En **HTN**, une tâche primitive est une action exécutable ; une tâche abstrai
 
 ## Approfondissements — Recherche
 
-Chaque palier lettré ajoute une dimension à son numéro porteur et suppose un prérequis de plus que le parcours principal. Les jumeaux C# ne sont pas des approfondissements : ce sont les mêmes numéros dans un autre langage, et ils figurent sur la ligne de leur numéro.
+Chaque palier lettré ajoute une dimension à son numéro porteur et suppose un prérequis de plus que le parcours principal. Les jumeaux C# et Rust ne sont pas des approfondissements : ce sont les mêmes numéros dans un autre langage, et ils figurent sur la ligne de leur numéro.
 
 ### Autour de 05 — prouver l'admissibilité, mesurer une primitive
 
 | Lettre | Notebook | Ce qu'elle ajoute | Prérequis en plus |
 |---|---|---|---|
 | 5b | [Planners-05b-Lean-Relaxation-Lean](02-Classical/Planners-05b-Lean-Relaxation-Lean.ipynb) | Companion natif à noyau Lean 4 : la preuve sans `sorry` de $h^{+} \leq h^{*}$ dans le lake `planning_lean`, vérifiée par `#check` et `#print axioms` dans le noyau, avec les lemmes de monotonie sur un domaine jouet exécutable | Noyau Lean 4 sous WSL, et le lake construit |
-| 5c | [Planners-05c-Differentiel-Atteignabilite-Python](02-Classical/Planners-05c-Differentiel-Atteignabilite-Python.ipynb) | Différentiel d'atteignabilité : un protocole en quatre pas — inatteignabilité prouvée par énumération exhaustive, contrôle d'effort, primitive nommée et payante, delta mesuré — qui consomme les théorèmes du lake, dont la chaîne $h_{max} \leq h^{+} \leq h^{*}$ | Python standard, sans Docker |
+| 5c | [Planners-05c-Differentiel-Atteignabilite-Python](02-Classical/Planners-05c-Differentiel-Atteignabilite-Python.ipynb) · [C#](02-Classical/Planners-05c-Differentiel-Atteignabilite-CSharp.ipynb) · [Rust](02-Classical/Planners-05c-Differentiel-Atteignabilite-Rust.ipynb) | Différentiel d'atteignabilité : un protocole en quatre pas — inatteignabilité prouvée par énumération exhaustive, contrôle d'effort, primitive nommée et payante, delta mesuré — qui consomme les théorèmes du lake, dont la chaîne $h_{max} \leq h^{+} \leq h^{*}$. Les jumeaux C# et Rust réécrivent le même moteur STRIPS minimal et déterministe, citent le lake sans l'exécuter et retrouvent les mêmes verdicts d'atteignabilité | Python standard, sans Docker ; pour les jumeaux, .NET Interactive ou le noyau Rust |
 
 ### Autour de 10 — le LLM réducteur d'espace
 
@@ -108,7 +108,8 @@ Ouvrir les carnets depuis un clone du dépôt : ils lisent `fast_downward_backen
 - **Vérification** : `python -c "import unified_planning, up_fast_downward; from ortools.sat.python import cp_model; print('OK')"`.
 - **Modèle de langage** : les carnets 10 et 10b interrogent un service externe et demandent une clé d'API dans l'environnement. Sans clé, les cellules d'appel échouent proprement : la lecture du raisonnement reste possible, l'exécution des appels non.
 - **Lean** : le palier 5b demande un noyau Lean 4 sous WSL et le lake [`planning_lean`](planning_lean/README.md) construit avec sa toolchain.
-- **.NET 9 Interactive** (jumeaux C#) : les tranches from-scratch s'exécutent seules ; les tranches moteur tirent des paquets NuGet — `QuikGraph` pour le jumeau 3, `Google.OrTools` pour 7 et 8, `pythonnet` pour 9, qui demande en plus un Python avec `unified-planning` et `up-aries`.
+- **.NET 9 Interactive** (jumeaux C#) : les tranches from-scratch s'exécutent seules ; les tranches moteur tirent des paquets NuGet — `QuikGraph` pour le jumeau 3, `Google.OrTools` pour 7 et 8, `pythonnet` pour 9 et 11, qui demandent en plus un Python avec `unified-planning` (et `up-aries` pour 9, `up-pyperplan` et `up-fast-downward` pour 11). Le jumeau 13 lit `FastDownwardBackend.cs` et appelle Fast Downward par le pilote de `up-fast-downward` ou par le service du port 8200 ; le jumeau 5c n'a besoin que de la bibliothèque standard.
+- **Rust** (jumeau 5c) : le noyau evcxr, installé comme le décrit [la référence des noyaux](../../../docs/reference/kernels-runtime.md#rust-notebooks-rust-via-evcxr) ; le carnet n'emploie que la bibliothèque standard.
 
 ## FAQ — installation et diagnostic
 
@@ -153,6 +154,7 @@ Une version antérieure du carnet 4 est conservée dans [`_archive/`](_archive/F
 | Série | Ce que le pont apporte |
 |---|---|
 | [Search](../../Search/README.md) | BFS, DFS et A* de Search sont les briques des planificateurs classiques ; le CSP de Search est le même moteur que le CP-SAT du carnet 7 |
+| [SMT](../SMT/README.md) | Le job-shop du carnet 7 est aussi résolu par Z3, en Python avec ses jumeaux C# et Rust ([Z3-API 08](../SMT/Z3-API/Z3-08-Ordonnancement-Python.ipynb)) et en C# déclaratif ([Z3-Linq2Z3 11](../SMT/Z3-Linq2Z3/11_Job_Shop_Scheduling.ipynb)) : un même problème, deux familles de solveurs |
 | [Lean](../Lean/README.md) | La vérification formelle certifie ce que la planification calcule ; le lake `planning_lean` en est l'application intra-série |
 | [SmartContracts](../SmartContracts/README.md) | Les liquidations et l'arbitrage sont des problèmes de planification sous contraintes temporelles et de coût |
 | [GameTheory](../../GameTheory/README.md) | A* en planification et minimax en jeux partagent la même structure de graphe d'états ; la recherche adverse s'ajoute à la recherche mono-agent |
