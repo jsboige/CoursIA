@@ -203,6 +203,11 @@ WORKFLOW_COVERAGE: dict[str, list[str]] = {
         # n'importe pas hypothesis (maquette AlgorithmImports, stdlib + pytest)
         # et passe depuis la racine sous PYTHONNOUSERSITE=1 (36 tests, 0,2 s).
         "MyIA.AI.Notebooks/QuantConnect/projects/BitcoinRegimeGate-QC/tests",
+        # paper_harness/tests (#25366) : marqueur CI-EXCLUDED leve. Le tri T1
+        # l'avait range en « classe hypothesis » ; aucun de ses fichiers
+        # n'importe hypothesis, et la suite passe depuis la racine dans un
+        # venv nu (155 tests, 1,9 s ; ib_insync installe par le job).
+        "MyIA.AI.Notebooks/QuantConnect/projects/Portfolio-IBKR-Coinbase-Hybrid/paper_harness/tests",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_bg_tree_lock.py",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_prover_forensic_guards.py",
         "MyIA.AI.Notebooks/ML/DataScienceWithAgents/01-Python-For-Data-Science/tests",
@@ -425,7 +430,6 @@ CI_EXCLUDED_PLAN: dict[str, str] = {
     "MyIA.AI.Notebooks/QuantConnect/projects/MacroFactorRotation-QC/tests": "quotidien",
     "MyIA.AI.Notebooks/QuantConnect/projects/MomentumStrategy/tests": "quotidien",
     "MyIA.AI.Notebooks/QuantConnect/projects/Paradox46Benchmarks/tests": "quotidien",
-    "MyIA.AI.Notebooks/QuantConnect/projects/Portfolio-IBKR-Coinbase-Hybrid/paper_harness/tests": "quotidien",
     "MyIA.AI.Notebooks/SymbolicAI/Lean/scripts/tests": "quotidien",
     # --- fixture de demonstration (T1 #25366) ---
     # Joue depuis sa propre racine (import src.*) : l'exclusion reste.
@@ -477,7 +481,11 @@ CI_EXCLUDED_PLAN: dict[str, str] = {
 # ce relevement ne pretend pas ajouter une couverture CI : la suite se rejoue
 # depuis le dossier du projet (155 tests verts en local). Le plan declare du
 # dossier dans CI_EXCLUDED_PLAN reste `quotidien`.
-CI_EXCLUDED_BASELINE = {"marqueurs": 24, "fichiers": 68, "items": 1138}
+# #25366 (demande ai-01 du 29/11) : paper_harness/tests quitte la population
+# (marqueur leve, dossier cable des trois cotes, ib_insync installe par le
+# job pour que l'adaptateur d'ordres ne soit pas saute) : 23 marqueurs,
+# 60 fichiers, 1138 - 112 = 1026 items, re-mesure par cet organe.
+CI_EXCLUDED_BASELINE = {"marqueurs": 23, "fichiers": 60, "items": 1026}
 
 # Une suite de tests de la famille `scripts/**/tests/` : le repertoire doit
 # porter au moins un `test_*.py` pour compter comme suite (#22735).

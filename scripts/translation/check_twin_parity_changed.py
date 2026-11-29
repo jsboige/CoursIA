@@ -160,7 +160,7 @@ def derive_registry_pairs(registry_dir: Path,
         if not isinstance(pair, dict):
             continue
         members = {str(pair.get(k, "")).replace("\\", "/")
-                   for k in ("python", "csharp")}
+                   for k in ("python", "csharp", "rust")}
         if members & changed_set:
             matches.append(pair)
     return matches, None
