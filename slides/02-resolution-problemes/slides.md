@@ -392,7 +392,15 @@ while frontier:
 <img src="./images/img_bfs_arbre.png" style="width:46%; max-height:175px; object-fit:contain;" alt="Expansion BFS : noeuds developpes (plein) et frontiere en file FIFO (tirets verts)" />
 </div>
 
-<img src="./images/img_012.png" style="display:block; margin:10px auto 0; max-width:50%; max-height:23vh;" alt="Pseudocode BFS" />
+<div style="margin:10px auto 0; max-width:78%; padding:8px 14px; background:#f1f5f9; border-left:4px solid #2563EB; font-size:0.62em; line-height:1.35;">
+<strong>Pseudocode BFS</strong>
+<pre style="margin:4px 0 0; background:transparent; color:#1e293b; font-family:monospace; white-space:pre-wrap;">frontiere ← file FIFO contenant le noeud initial
+explore ← ensemble vide
+tant que frontiere non vide :
+    noeud ← defiler(frontiere)
+    si but(noeud) : retourner solution(noeud)
+    ajouter les fils non explores a la fin de frontiere</pre>
+</div>
 
 ---
 
@@ -1154,7 +1162,7 @@ $$
 
 # Algorithme Minimax
 
-<img src="./images/img_039.png" style="position:absolute; top:120px; right:20px; width:420px;" alt="Pseudocode Minimax: DECISION-MINIMAX, VALEUR-MAX, VALEUR-MIN" />
+<img src="./images/img_minimax_arbre.png" style="position:absolute; top:120px; right:20px; width:420px;" alt="Arbre Minimax illustratif de profondeur deux : MAX choisit le maximum des valeurs MIN" />
 
 <div class="dense-list">
 

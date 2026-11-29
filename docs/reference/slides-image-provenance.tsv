@@ -47,7 +47,6 @@ deck	image	porteur	diapositive_slidev	diapositive_pptx	origine	licence_etablie	r
 02-resolution-problemes	images/img_008.png	PPTX-media	18	18	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule
 02-resolution-problemes	images/img_009.png	PPTX-media	19	19	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule
 02-resolution-problemes	images/img_010.png	PPTX-media	19	19	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule
-02-resolution-problemes	images/img_012.png	PPTX-media	23	22	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule
 02-resolution-problemes	images/img_013.png	PPTX-media	24	23	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule
 02-resolution-problemes	images/img_014.png	PPTX-media	26	25	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule
 02-resolution-problemes	images/img_015.png	PPTX-media	27	26	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule
@@ -73,7 +72,6 @@ deck	image	porteur	diapositive_slidev	diapositive_pptx	origine	licence_etablie	r
 02-resolution-problemes	images/img_036.png	PPTX-media	52	54	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule
 02-resolution-problemes	images/img_037.png	PPTX-media	57	59	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule
 02-resolution-problemes	images/img_038.png	PPTX-media	58	60	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule
-02-resolution-problemes	images/img_039.png	PPTX-media	59	61	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule
 02-resolution-problemes	images/img_040.png	PPTX-media	60	62	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule
 02-resolution-problemes	images/img_042.png	PPTX-media	61		-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; reconstitution arretee au rang 41 (55 presents pour 56 a l'inventaire)
 02-resolution-problemes	images/img_043.png	PPTX-media	64		-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; reconstitution arretee au rang 41 (55 presents pour 56 a l'inventaire)
@@ -91,8 +89,9 @@ deck	image	porteur	diapositive_slidev	diapositive_pptx	origine	licence_etablie	r
 02-resolution-problemes	images/img_054.png	PPTX-media	72		-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; reconstitution arretee au rang 41 (55 presents pour 56 a l'inventaire)
 02-resolution-problemes	images/img_055.png	PPTX-media	73		-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; reconstitution arretee au rang 41 (55 presents pour 56 a l'inventaire)
 02-resolution-problemes	images/img_056.png	PPTX-media	74		-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; reconstitution arretee au rang 41 (55 presents pour 56 a l'inventaire)
-02-resolution-problemes	images/img_bfs_arbre.png	genere	23		figure generee par slides/02-resolution-problemes/images/gen_img_bfs_arbre.py (BFS du carnet Search-02)	oui	nc	hors-EPIC	generateur voisin gen_img_bfs_arbre.py ; declaration : #28906 (T3 de #28828) : arbre d'exploration BFS, frontiere file FIFO ; remplace img_011.png (origine non etablie, census #28877)
+02-resolution-problemes	images/img_bfs_arbre.png	genere	23		figure generee par slides/02-resolution-problemes/images/gen_img_bfs_arbre.py (BFS du carnet Search-02)	oui	nc	hors-EPIC	generateur voisin gen_img_bfs_arbre.py ; declaration : #28906 (T3 de #28828) : arbre d'exploration BFS, frontiere file FIFO ; remplace les illustrations BFS non etablies du perimetre (census #28877)
 02-resolution-problemes	images/img_ga_8queens_solution.png	nomme	46		-	non	nc	origine-non-etablie	nom pose a la main (voie d'entree non etablie)
+02-resolution-problemes	images/img_minimax_arbre.png	genere	59		figure generee par slides/02-resolution-problemes/images/gen_img_minimax_arbre.py (arbre Minimax, valeurs d'exemple)	oui	nc	hors-EPIC	generateur voisin gen_img_minimax_arbre.py ; declaration : #28906 (T3 de #28828) : arbre MAX/MIN a profondeur deux, valeurs terminales illustratives ; remplace img_039.png (origine non etablie, census #28877)
 02-resolution-problemes	images/img_pptx_52_aspirateur.png	nomme	50		-	non	nc	origine-non-etablie	nom pose a la main (voie d'entree non etablie)
 02-resolution-problemes	images/img_pptx_53_belief.png	nomme	51		-	non	nc	origine-non-etablie	nom pose a la main (voie d'entree non etablie)
 03-logique	images/argumentum_qrcode.png	nomme	143		QR code encodant https://www.argumentum.games/fallacies_fr.html	oui	nc	hors-EPIC	nom pose a la main (voie d'entree non etablie) ; declaration : decode au cv2.QRCodeDetector ; ajoute en 4d4937c8e0a (#1244)

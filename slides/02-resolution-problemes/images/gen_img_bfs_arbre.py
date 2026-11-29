@@ -4,7 +4,7 @@ Figure tiree de l'implémentation ``breadth_first_search`` du carnet
 ``Search-02-Uninformed.ipynb`` : noeuds developpes en trait plein (bleu),
 frontiere (noeuds generes, non encore developpes) en tirets verts.
 
-Elle remplace ``img_011.png`` dont l'origine n'est pas etablie (census
+Elle remplace l'illustration BFS d'origine non etablie (census
 #28877 : 58/58 images du deck, médias embarqués PPTX sans auteur ni licence).
 Generee par la tranche T3 de l'EPIC #28828 (#28906).
 
