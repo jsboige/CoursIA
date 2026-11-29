@@ -104,6 +104,25 @@ def test_les_sept_motifs_d_echec_d_outil_sont_recus():
             f"[RELEASED] lane X -- motif: {motif}"), motif
 
 
+def test_le_vocabulaire_des_motifs_d_echec_d_outil_est_ferme_a_sept_codes():
+    """Le vocabulaire est **ferme** : un huitieme code n'y entre pas.
+
+    Le test precedent verifie qu'un code connu est reconnu -- une implication.
+    Celui-ci epingle le **cardinal** du vocabulaire, c'est-a-dire la
+    reciproque : un code ajoute par erreur y serait accepte sans qu'aucun test
+    ne rougisse. Mesure de la review Hermes 6102814044 (29/11) : le mutant
+    « code invente » (`stage9-inconnu` ajoute au vocabulaire) survivait aux
+    30 tests ; cette assertion le fait rougir.
+    """
+    from coordination import tapis_relache_motif
+    assert tapis_relache_motif.MOTIFS_ECHEC_OUTIL == {
+        "stage2-call-failed", "verify-reject",
+        "refused-revise-trace-mismatch", "built-structure-mismatch",
+        "stage2-unparsed", "stage1-unaddressable-creation-plan",
+        "built-execution-failed",
+    }
+
+
 RENDU_29145 = (
     "[RELEASED] lane myia-po-2028:claudish -- nb_coder: grain ended without a PR "
     "(stage1-unaddressable-creation-plan); motif: stage1-unaddressable-creation-plan "
