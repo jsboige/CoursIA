@@ -1101,7 +1101,19 @@ class TestDecontaminationMarqueurRepertoire:
         """Le cas REEL de cette machine : la quarantaine est sur C:, le depot
         sur D:. Le renommage atomique echoue (EXDEV) -> copie + suppression
         qui tolere le lecture-seule. La source doit disparaitre (pas de
-        recopie a chaque passe)."""
+        recopie a chaque passe).
+
+        PORTEE DU TEMOIN -- ce test distingue le correctif de l'ancien code
+        sous WINDOWS, pas sous Linux : sur Linux, la suppression d'un fichier
+        en `0o444` reussit des que le repertoire parent est inscriptible (le
+        droit de suppression appartient au repertoire, pas au fichier), donc
+        `shutil.move` passe aussi sans `_move_tree_readonly_safe`. La
+        propriete « lecture-seule toleree » n'est donc PAS couverte par la CI
+        du depot (runner `coursia-linux`) ; elle est couverte par les
+        temoins d'objets perdus (`objects-lost:<n>`) et par l'execution
+        locale sur le siege, ou la quarantaine est reellement sur C: et le
+        depot sur D:. Ne pas lire le vert de ce test sous Linux comme la
+        preuve de la tolerance lecture-seule."""
         marker, dest_root, rel = self._marqueur_repertoire(tmp_path)
         dest = dest_root / "gitfiles" / rel / ".git"
         pack = marker / "objects" / "pack" / "p.pack"
