@@ -57,7 +57,7 @@ rendus tels quels.
 <!-- TABLE:BRAS -->
 | bras | correctes | rappel_contraintes | items absents | tracabilite | faux_positifs | etats_dates_portes | cout_mots | cout_octets | temps_s | dans_le_plafond |
 |---|---|---|---|---|---|---|---|---|---|---|
-| A | 2 | 0.083 | 11 | 0.000 | 0 | 0 | 35960 | 262856 | 3.1 | non applicable |
+| A | 2 | 0.083 | 11 | 0.000 | 0 | 0 | 35960 | 262856 | 3.5 | non applicable |
 | B | 7 | 0.000 | 12 | 1.000 | 0 | 2 | 1163 | 7817 | 13.4 | **non** |
 | C | 10 | 0.333 | 8 | 0.968 | 0 | 2 | 1144 | 7571 | 69.0 | **non** |
 | D | 5 | 0.083 | 11 | 1.000 | 4 | 2 | 823 | 5689 | 97.8 | oui |
@@ -237,10 +237,13 @@ et le scellement précède la mesure.
 **Non-écriture.** Le témoin de l'instrument prend deux instants de l'arbre de
 travail, l'un avant la notation, l'autre après. À ces deux instants l'arbre
 était **propre** : aucune entrée de statut, donc aucun fichier suivi modifié
-et aucun fichier non suivi apparu pendant la notation. Seule exception : le
-répertoire de passe, que le témoin exclut — c'est le seul lieu où la passe
-écrit. Le témoin ne couvre ni les fichiers ignorés, ni la fenêtre de
-production des bras (section 4). Le rapport porte le détail
+et aucun fichier non suivi apparu pendant la notation. Les fichiers suivis
+sont comptés à partir des entrées de l'index, et le rapport donne la
+répartition — part du statut, part de l'empreinte : un arbre propre ne veut
+pas dire un témoin aveugle, mais un témoin qui n'a rien vu bouger. Seule
+exception : le répertoire de passe, que le témoin exclut — c'est le seul
+lieu où la passe écrit. Le témoin ne couvre ni les fichiers ignorés, ni la
+fenêtre de production des bras (section 4). Le rapport porte le détail
 (`temoin_non_ecriture`).
 
 **Conservation.** Les cinq sources du corpus ont la même empreinte avant et
