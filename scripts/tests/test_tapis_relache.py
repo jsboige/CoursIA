@@ -88,8 +88,8 @@ def test_un_echec_d_outil_gele_la_lane_qui_l_a_subi():
     assert "echec d'outil" in e.motif and LANE in e.motif
 
 
-def test_les_cinq_motifs_d_echec_d_outil_sont_recus():
-    """Le vocabulaire est ferme et connu : les cinq motifs mesures.
+def test_les_sept_motifs_d_echec_d_outil_sont_recus():
+    """Le vocabulaire est ferme et connu : les sept motifs mesures.
 
     Le rendu doit porter son marqueur : le format explicite est rattache au
     **bloc du marqueur** (review du 26/11, #28440) -- un corps sans marqueur
@@ -98,9 +98,54 @@ def test_les_cinq_motifs_d_echec_d_outil_sont_recus():
     from coordination import tapis_relache
     for motif in ("stage2-call-failed", "verify-reject",
                   "refused-revise-trace-mismatch", "built-structure-mismatch",
-                  "stage2-unparsed"):
+                  "stage2-unparsed", "stage1-unaddressable-creation-plan",
+                  "built-execution-failed"):
         assert tapis_relache.est_echec_outil(
             f"[RELEASED] lane X -- motif: {motif}"), motif
+
+
+RENDU_29145 = (
+    "[RELEASED] lane myia-po-2028:claudish -- nb_coder: grain ended without a PR "
+    "(stage1-unaddressable-creation-plan); motif: stage1-unaddressable-creation-plan "
+    "-- paths: MyIA.AI.Notebooks/Probas/Applications/Percolation/"
+    "Percolation-03-Critique-CSharp.ipynb")
+RENDU_29179 = (
+    "[RELEASED] lane myia-po-2028:claudish -- nb_coder: grain ended without a PR "
+    "(built-execution-failed); motif: built-execution-failed; cell 35 failed: "
+    "run_user_code_11::{closure#0} as core::ops::function::FnOnce<()>>::call_once\n"
+    "'}, {'output_type': 'stream', 'execution_count': None, 'name': 'stderr'} "
+    "-- paths: MyIA.AI.Notebooks/Search/Part2-CSP/CSP-07-Soft-Rust.ipynb")
+
+
+@pytest.mark.parametrize("rendu", [RENDU_29145, RENDU_29179],
+                         ids=["29145-plan-non-adressable", "29179-execution-echouee"])
+def test_les_deux_codes_du_harnais_nb_coder_ne_gelent_que_leur_lane(rendu):
+    """La mesure du 29/11 : le tirage de 10:07Z (bloc 12/43) n'avait que deux
+    grains libres, tous deux ecartes `RELACHEE` -- rendus la meme nuit par une
+    seule lane apres un echec de SON harnais `nb_coder`. Le vocabulaire ne
+    connaissait ni l'un ni l'autre, et le fail-CLOSED gelait la flotte entiere
+    pour trois jours : deux grains perdus par tirage, pour la meme cause.
+    """
+    # Les autres lanes n'ont pas le meme outillage : le grain leur reste servable.
+    assert etat(lecture([issue(1, comments=[com(24, rendu)])]), 1).ecart is None
+    # La lane qui a bute ne se ressert pas le grain tout de suite.
+    e = etat(lecture([issue(2, comments=[com(24, rendu)])]), 2,
+             lane="myia-po-2028:claudish")
+    assert e.ecart == "RELACHEE" and "echec d'outil" in e.motif
+
+
+def test_un_code_hors_forme_identifiee_reste_gele_pour_tous():
+    """L'elargissement ne passe que par la forme explicite `motif: <code>`.
+    Le rendu de #28067 (22/11) cite les memes codes dans une enumeration qui
+    n'est ni le format explicite ni la forme Rust : il reste gele pour la
+    flotte, comme avant.
+    """
+    rendu = ("[RELEASED] lane myia-po-2028:claudish -- 2 essais contenu "
+             "consommes, verrou libere.\n\n"
+             "- w3u : `built-execution-failed` (1er essai).\n"
+             "- w3v : `verify-reject` (2e essai).\n")
+    lec = lecture([issue(1, comments=[com(24, rendu)])])
+    assert etat(lec, 1).ecart == "RELACHEE"
 
 
 def test_la_forme_reelle_d_un_rendu_de_production():
