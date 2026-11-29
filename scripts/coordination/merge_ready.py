@@ -247,6 +247,7 @@ import pool_review_verdicts as review_canon  # noqa: E402
 # pour que « la lecture du coordinateur couvre-t-elle encore cette tete ? » et
 # « depuis quand le contenu n'a-t-il pas bouge ? » ne divergent jamais.
 import merge_dwell  # noqa: E402
+import session_hygiene  # noqa: E402 -- pid_etat fail-closed, partage avec l'organe de session
 # Le format de l'attestation de build Lean local (#24989) : un seul lecteur,
 # partage avec l'organe qui ecrit l'attestation.
 import lean_build_attestation  # noqa: E402
@@ -466,6 +467,53 @@ PASS_BUDGET_S = 2700.0
 #: une mesure expiree.
 CMD_TIMEOUT_S = 300.0
 
+#: Delai PROPRE de l'etape 5quinquies (arbre combine), en secondes.
+#:
+#: Mesure du 28/11 (c0181, #29100) : l'etape herite du delai commun et
+#: saute des PRs approuvees a leur tete et `clean`, avec le motif
+#: `combined-tree-timeout` -- six sauts a 305-311 s dans le journal du
+#: 28/11 (#28770, #28981, #28986, #28560, #28930, #28970), dont trois
+#: fusionnees ensuite a la main. La meme suite, lancee a la main SANS ce
+#: delai (`--timeout-s 1500`), rend GREEN en 246 s (#28930) et 327 s
+#: (#28815) : la duree reelle est de part et d'autre de 300 s.
+#:
+#: Le delai n'est pas un rouge : une mesure expiree reste une MESURE
+#: IMPOSSIBLE (fail-closed, rien n'est fusionne sur une mesure expiree --
+#: ce contrat est conserve). Mais il retire de la file des PRs mergeables,
+#: qui attendent alors une autre passe, ou un geste manuel.
+#:
+#: L'etape a donc SON propre delai, borne et nomme : 900 s, soit le double
+#: de la mesure haute (327 s) -- une marge qui absorbe la variation de
+#: charge des 27 runners sans laisser l'etape trainer indefiniment.
+COMBINED_TREE_TIMEOUT_S = 900.0
+
+#: Surcharge operationnelle du delai ci-dessus (``--combined-tree-timeout-s``).
+#:
+#: `None` = le delai nomme ci-dessus s'applique. Ce n'est pas une constante
+#: modifiee sur place : la constante reste la reference, la surcharge n'est
+#: qu'un etat de passage, remis a zero a chaque passe.
+_COMBINED_TREE_TIMEOUT_S: float | None = None
+
+
+def _combined_timeout_s() -> float:
+    """Delai effectif de l'etape arbre combine."""
+    if _COMBINED_TREE_TIMEOUT_S is None:
+        return COMBINED_TREE_TIMEOUT_S
+    return _COMBINED_TREE_TIMEOUT_S
+
+
+def _reinitialiser_delai_etape() -> None:
+    """Rend le delai de l'etape a son etat de REFERENCE.
+
+    Le reglage est un etat de PASSE : il ne doit pas survivre a une passe,
+    quelle qu'en soit la sortie -- y compris une sortie TOTALE (garde
+    « impossible de demarrer », lecture de la file en echec). Sans cette
+    remise a zero, un appel ulterieur a `_combined_tree` heriterait du
+    reglage d'une passe terminee.
+    """
+    global _COMBINED_TREE_TIMEOUT_S
+    _COMBINED_TREE_TIMEOUT_S = None
+
 #: Echeance d'EVALUATION d'UNE PR (s), portee par le runner.
 #:
 #: Elle couvre la lecture ET l'evaluation de la PR, et elle est posee par
@@ -480,13 +528,40 @@ CMD_TIMEOUT_S = 300.0
 #: son propre budget, et la construction ne retient une passe que jusqu'a
 #: l'echeance de ce budget-la.
 #:
+#: Elle doit aussi depasser le delai de l'etape arbre combine
+#: (`COMBINED_TREE_TIMEOUT_S`, 900 s) : sinon l'echeance de la PR couperait
+#: l'etape avant son propre delai, et le regain de `combined-tree-timeout`
+#: que le delai propre supprime reviendrait par l'autre porte -- le motif
+#: changeant, pas la mesure. D'ou 1 200 s = 900 s (l'etape) + 300 s (le
+#: reste de l'evaluation).
+#:
 #: Le merge reste HORS echeance : une echeance atteinte au milieu d'un
 #: merge laisserait l'etat de la fusion inconnu (le merge a un
 #: disjoncteur propre, `MergeFailedError`).
-PR_DEADLINE_S = 600.0
+PR_DEADLINE_S = 1200.0
+
+#: Plafond du TEMPS CUMULE perdu en timeouts dans UNE passe (s).
+#: Apres une echeance complete de PR perdue en timeout, la passe entre en
+#: mode degrade. Les evaluations suivantes utilisent l'echeance courte
+#: `PR_EVALUATION_FLOOR_S`, ce qui borne le cout avant l'arret de passe.
+PASS_TIMEOUT_BUDGET_S = 600.0
+
+#: Echeance d'evaluation d'UNE PR en MODE DEGRADE (s).
+#: Une PR expiree reste saisie, jamais rougie, et sera retentee au cycle suivant.
+PR_DEADLINE_DEGRADED_S = 120.0
+
+#: Nombre minimal d'evaluations vise par passe meme si les PRs expirent.
+MIN_EVALUATIONS_PER_PASS = 20
+#: Duree maximale de l'evaluation d'une PR en mode degrade.
+PR_EVALUATION_FLOOR_S = min(20.0, PASS_BUDGET_S / MIN_EVALUATIONS_PER_PASS)
 
 #: rc d'un delai depasse -- convention `timeout(1)` (124).
 TIMEOUT_RC = 124
+
+
+def _est_un_timeout(motif: str | None) -> bool:
+    """Indique si un motif de verdict nomme un delai expire."""
+    return bool(motif) and "timeout" in motif
 
 #: Verdict d'une PR que la passe n'a pas EVALUEE (arret sur le budget de
 #: duree, #28009).
@@ -651,6 +726,10 @@ class SubprocessRunner:
     def __init__(self) -> None:
         self._pr_budget_s: float | None = None
         self._pr_deadline: float | None = None
+        self.timeout_observer = None
+        self.timeout_elapsed_s = 0.0
+        self.pr_timeout_elapsed_s = 0.0
+        self._cmd_timeout_s: float | None = None
 
     def set_pr_budget(self, budget_s: float | None) -> None:
         """Pose (ou leve) l'echeance de l'evaluation de la PR en cours.
@@ -661,6 +740,19 @@ class SubprocessRunner:
         """
         self._pr_budget_s = budget_s
         self._pr_deadline = None
+        if budget_s is not None:
+            self.timeout_elapsed_s = 0.0
+            self.pr_timeout_elapsed_s = 0.0
+
+    def set_cmd_timeout(self, timeout_s: float | None) -> None:
+        """Pose (ou leve) le delai du prochain sous-processus.
+
+        `None` = le delai commun (`CMD_TIMEOUT_S`) s'applique. Un delai
+        pose s'applique au prochain `run` seulement si l'appelant le
+        repose : c'est ce qui permet a une etape d'avoir SON delai sans
+        que les autres sous-processus de la meme PR en heredent.
+        """
+        self._cmd_timeout_s = timeout_s
 
     def _remaining_s(self) -> float | None:
         """Reste avant l'echeance de la PR, ou None s'il n'y en a pas."""
@@ -675,16 +767,21 @@ class SubprocessRunner:
         # (cf. ``_repo_relative``) -- c'est ce qui les rend resolus ici, et le
         # journal independant du chemin du worktree de la machine.
         timeout = CMD_TIMEOUT_S
+        if self._cmd_timeout_s is not None:
+            timeout = self._cmd_timeout_s
         remaining = self._remaining_s()
         if remaining is not None:
             if remaining <= 0:
                 # Echeance de la PR passee : rien ne part. La mesure est
                 # IMPOSSIBLE, pas negative -- d'ou le meme rc qu'un delai
                 # de sous-processus.
-                return RunResult(
+                res = RunResult(
                     TIMEOUT_RC, "",
                     f"echeance de PR atteinte avant {cmd[0] if cmd else '?'}",
                 )
+                if callable(self.timeout_observer):
+                    self.timeout_observer(cmd, res.returncode, 0.0)
+                return res
             timeout = min(timeout, remaining)
         try:
             proc = subprocess.run(
@@ -698,10 +795,15 @@ class SubprocessRunner:
                 timeout=timeout,
             )
         except subprocess.TimeoutExpired:
-            return RunResult(
+            res = RunResult(
                 TIMEOUT_RC, "",
                 f"delai depasse ({timeout:.0f} s) sur {cmd[0] if cmd else '?'}",
             )
+            self.timeout_elapsed_s += timeout
+            self.pr_timeout_elapsed_s += timeout
+            if callable(self.timeout_observer):
+                self.timeout_observer(cmd, res.returncode, timeout)
+            return res
         return RunResult(proc.returncode, proc.stdout or "", proc.stderr or "")
 
     def run_many(
@@ -738,6 +840,20 @@ def _set_pr_budget(runner: Runner, budget_s: float | None) -> None:
     setter = getattr(runner, "set_pr_budget", None)
     if callable(setter):
         setter(budget_s)
+
+
+def _set_cmd_timeout(runner: Runner, timeout_s: float | None) -> None:
+    """Pose le delai du prochain sous-processus -- s'il sait le porter.
+
+    Meme convention que `_set_pr_budget` : un runner qui n'expose pas
+    `set_cmd_timeout` (les fakes de test, la plupart) est traite comme un
+    runner sans delai propre, et le delai commun `CMD_TIMEOUT_S` s'applique
+    -- c'est-a-dire le comportement d'AVANT, inchange. Le contrat `Runner`
+    n'est donc pas etendu : aucun fake n'a a changer.
+    """
+    setter = getattr(runner, "set_cmd_timeout", None)
+    if callable(setter):
+        setter(timeout_s)
 
 
 def run_reads(
@@ -3196,6 +3312,49 @@ class CombinedPassContext:
 COMBINED_CTX: CombinedPassContext | None = None
 
 
+def purger_worktrees_passe_orphelins(
+    runner: Runner, gh_env: dict[str, str]
+) -> None:
+    """Retire les residus de passes dont le PID est mesure mort.
+
+    PID insondable = vivant par prudence. Un worktree refuse par Git reste
+    en place et est nomme au journal ; cette purge ne force jamais le retrait.
+    """
+    racine = REPO_ROOT / ".tmp"
+    if not racine.is_dir():
+        return
+    for candidat in sorted(racine.glob("premerge-passe-*")):
+        suffixe = candidat.name.removeprefix("premerge-passe-")
+        if not suffixe.isdecimal() or candidat == racine / f"premerge-passe-{os.getpid()}":
+            continue
+        pid = int(suffixe)
+        vivant, _ = session_hygiene.pid_etat(pid)
+        if vivant:
+            continue
+        res = runner.run(
+            ["git", "-C", str(REPO_ROOT), "worktree", "remove",
+             _repo_relative(candidat)],
+            env=gh_env,
+        )
+        if res.returncode == 0:
+            print(f"premerge-passe worktree orphelin retire : {candidat.name}")
+            continue
+        # Git a refuse : soit le worktree est sale (arbre non vide), soit le
+        # dossier n'est PLUS dans le registre (worktree retire a la main, le
+        # dossier vide qui reste). Dans ce dernier cas, le dossier vide part
+        # seul -- mais seulement apres l'echec du retrait par l'organe.
+        if candidat.is_dir() and not any(candidat.iterdir()):
+            try:
+                candidat.rmdir()
+            except OSError as exc:
+                print(f"premerge-passe residu vide non retire : {candidat.name} ({exc})")
+                continue
+            print(f"premerge-passe residu vide retire : {candidat.name}")
+            continue
+        detail = (res.stderr or res.stdout or "git worktree remove refuse").strip()
+        print(f"premerge-passe worktree orphelin refuse : {candidat.name} -- {detail}")
+
+
 def combined_pass_context() -> CombinedPassContext | None:
     """Prepare le contexte de passe ; ``None`` si l'etape est indisponible.
 
@@ -3241,6 +3400,12 @@ def _combined_tree(
     force le lecteur a DEVINER pourquoi une PR approuvee a ete sautee
     (22/11 : deux PRs approuvees sautees sur `test_guard_gauntlet`, aucune
     ne touchant le gauntlet).
+
+    L'etape a son PROPRE delai (`COMBINED_TREE_TIMEOUT_S`, 900 s) : le
+    delai commun de 300 s produisait `combined-tree-timeout` sur des PRs
+    approuvees dont l'arbre combine rend GREEN en 246-327 s (#29100). Le
+    fail-closed est intact -- un delai depasse reste
+    `combined-tree-timeout`, et rien n'est fusionne.
     """
     if os.environ.get(COMBINED_DISABLE_ENV, "1").strip() == "0":
         return None, None
@@ -3251,7 +3416,17 @@ def _combined_tree(
         argv += ["--worktree", _repo_relative(ctx.worktree),
                  "--reuse-worktree"]
         ctx.used = True
-    res = runner.run(argv, env=gh_env)
+    # Delai PROPRE de l'etape (#29100) : l'arbre combine est le seul
+    # sous-processus dont la duree reelle est mesuree (246-327 s sous
+    # charge des 27 runners) -- le delai commun de 300 s le coupait au
+    # milieu et transformait une mesure reussie en MESURE IMPOSSIBLE.
+    # Le delai est repose a `None` juste apres : les sous-processus
+    # suivants de la meme PR gardent le delai commun.
+    _set_cmd_timeout(runner, _combined_timeout_s())
+    try:
+        res = runner.run(argv, env=gh_env)
+    finally:
+        _set_cmd_timeout(runner, None)
     payload: dict = {}
     lines = (res.stdout or "").strip().splitlines()
     if lines:
@@ -4135,6 +4310,7 @@ def emit_output(
     exit_code: int,
     warmup: dict | None = None,
     not_evaluated: list[PRVerdict] | None = None,
+    timeouts: dict | None = None,
     priority: dict | None = None,
 ) -> None:
     """Resume humain sur stdout, ou payload machine unique en --json."""
@@ -4154,6 +4330,8 @@ def emit_output(
         }
         if warmup:
             payload["warmup"] = warmup
+        if timeouts:
+            payload["timeouts"] = timeouts
         if priority is not None:
             payload["priority"] = _priorite_resume(priority)
         print(json.dumps(payload, ensure_ascii=False))
@@ -4233,6 +4411,24 @@ def emit_output(
                 int(warmup.get("pool") or 0),
             )
         )
+    if timeouts:
+        # Le temps perdu en timeouts est nomme : c'est lui qui affame une
+        # passe (28/11).
+        print(
+            "timeouts : %s s cumule(s) sur un plafond de %s s%s"
+            % (
+                timeouts.get("cumul_s"),
+                timeouts.get("plafond_s"),
+                " -- MODE DEGRADE (echeance max %s s, plancher %s s, minimum %s PRs)"
+                % (
+                    timeouts.get("echeance_degradee_s"),
+                    timeouts.get("plancher_evaluation_s"),
+                    timeouts.get("minimum_prs"),
+                )
+                if timeouts.get("degrade")
+                else "",
+            )
+        )
 
 
 # --- boucle de run ---------------------------------------------------------------
@@ -4291,6 +4487,12 @@ def merge_verdict(
 def run(argv: list[str] | None = None, runner: Runner | None = None) -> int:
     """Point d'entree testable : parse les arguments, execute un run complet."""
     args = _parse_args(argv)
+    # Delai de l'etape arbre combine : la surcharge operationnelle, le cas
+    # echeant, sinon le delai nomme. Global de passage, remis a zero a la
+    # fin de la passe -- une passe suivante ne doit pas heriter du reglage
+    # d'une autre.
+    global _COMBINED_TREE_TIMEOUT_S
+    _COMBINED_TREE_TIMEOUT_S = args.combined_tree_timeout_s
     # Une passe nouvelle ne reutilise pas le resultat d'une passe precedente.
     # Un fil encore actif reste partage pour eviter deux constructions en vol.
     with _PILE_VERROU:
@@ -4317,6 +4519,7 @@ def run(argv: list[str] | None = None, runner: Runner | None = None) -> int:
                 f"merge_ready : fichier de retenues {hold_path} illisible -- {exc}",
                 file=sys.stderr,
             )
+            _reinitialiser_delai_etape()
             return 2
         if args.json:
             emit_output(
@@ -4328,6 +4531,7 @@ def run(argv: list[str] | None = None, runner: Runner | None = None) -> int:
                 if removed else
                 "merge_ready : aucune ligne de la sentinelle a retirer"
             )
+        _reinitialiser_delai_etape()
         return 0
     try:
         holds = load_holds(hold_path)
@@ -4336,6 +4540,7 @@ def run(argv: list[str] | None = None, runner: Runner | None = None) -> int:
         holds = load_holds(hold_path)
     except CannotRunError as exc:
         print(f"merge_ready : impossible de demarrer -- {exc}", file=sys.stderr)
+        _reinitialiser_delai_etape()
         return 2
     gh_env = {**os.environ, "GH_TOKEN": token}
 
@@ -4353,6 +4558,7 @@ def run(argv: list[str] | None = None, runner: Runner | None = None) -> int:
         # Echec avant la boucle : aucune PR evaluee, rien a journeler.
         print(f"merge_ready : ARRET sur erreur inattendue -- {exc}", file=sys.stderr)
         emit_output(args, results, f"unexpected-error:{exc}", 1)
+        _reinitialiser_delai_etape()
         return 1
 
     # Curseur de reprise (revue du 22/11) : la passe continue apres la
@@ -4403,18 +4609,62 @@ def run(argv: list[str] | None = None, runner: Runner | None = None) -> int:
     # contexte echoue sans rien casse : `combined_pass_context` rend `None`
     # et l'etape retombe sur son comportement d'avant.
     global COMBINED_CTX
+    # Au DEBUT de la passe, avant de poser son propre worktree : les residus
+    # de passes tuees (PID mesure mort) sont retires. Un worktree de PID
+    # VIVANT n'est jamais touche (deux passes concurrentes) ; un refus de git
+    # est RAPPORTE, jamais force.
+    purger_worktrees_passe_orphelins(active_runner, gh_env)
     COMBINED_CTX = combined_pass_context()
 
-    def _budget_depasse() -> bool:
+    def _budget_depasse(maintenant: float | None = None) -> bool:
         if args.pass_budget_s <= 0:
             return False
-        return (_clock() - pass_started) >= args.pass_budget_s
+        if maintenant is None:
+            maintenant = _clock()
+        return (maintenant - pass_started) >= args.pass_budget_s
+
+    #: Chaque PR comptabilise son cout cumule de commandes expirees. Quand
+    #: le total atteint le budget timeout, les evaluations suivantes recoivent
+    #: une echeance courte.
+    temps_timeout_cumule = 0.0
+    mode_degrade = False
+    temps_timeout_par_pr: dict[int, float] = {}
+    evaluation_min_s = min(
+        PR_EVALUATION_FLOOR_S, args.pass_budget_s / MIN_EVALUATIONS_PER_PASS
+    )
+    echeance_en_cours = args.pr_deadline_s
+    pr_en_cours: int | None = None
+
+    def _echeance_de_pr() -> float:
+        if not mode_degrade:
+            return args.pr_deadline_s
+        return min(args.pr_deadline_degraded_s, evaluation_min_s)
+
+    def _compter_timeout(pr_num: int, motif: str | None) -> None:
+        nonlocal temps_timeout_cumule, mode_degrade
+        if not _est_un_timeout(motif):
+            return
+        elapsed = getattr(active_runner, "pr_timeout_elapsed_s", 0.0)
+        cout = elapsed or echeance_en_cours
+        precedent = temps_timeout_par_pr.get(pr_num, 0.0)
+        temps_timeout_par_pr[pr_num] = max(precedent, cout)
+        temps_timeout_cumule = sum(temps_timeout_par_pr.values())
+        if hasattr(active_runner, "pr_timeout_elapsed_s"):
+            active_runner.pr_timeout_elapsed_s = 0.0
+        if temps_timeout_cumule >= args.timeout_budget_s:
+            mode_degrade = True
+
+    def _observer_timeout_commande(
+        cmd: list[str], rc: int, timeout_s: float
+    ) -> None:
+        if pr_en_cours is not None and rc == TIMEOUT_RC:
+            _compter_timeout(pr_en_cours, f"timeout:{timeout_s}")
+
+    if isinstance(active_runner, SubprocessRunner):
+        active_runner.timeout_observer = _observer_timeout_commande
 
     for pr in prs:
-        # Disjoncteur --max : plafond de DECISIONS de merge du run (merges
-        # reels en --apply, would-merge en dry-run : le dry-run doit refléter
-        # ce que --apply ferait). Une fois le plafond atteint, les PRs
-        # restantes ne sont pas evaluees (le journal ne couvre que l'evalue).
+        # Disjoncteur --max : plafond de DECISIONS de merge du run.
         if merged_count >= args.max:
             stopped_reason = "max-merges-reached"
             break
@@ -4434,19 +4684,19 @@ def run(argv: list[str] | None = None, runner: Runner | None = None) -> int:
             dernier_evalue = pr
             continue
         try:
-            # Cette PR est EVALUEEe : le curseur de reprise doit le dire.
             dernier_evalue = pr
-            # Echeance de la PR : portee par le runner, chaque
-            # sous-processus de cette PR recoit `min(CMD_TIMEOUT_S,
-            # reste)`. Elle couvre la lecture ET l'evaluation ; le merge
-            # reste hors echeance (une echeance atteinte au milieu d'un
-            # merge laisserait l'etat de la fusion inconnu).
-            _set_pr_budget(active_runner, args.pr_deadline_s)
+            pr_en_cours = pr
+            echeance_en_cours = _echeance_de_pr()
+            if isinstance(active_runner, SubprocessRunner):
+                active_runner.timeout_observer = _observer_timeout_commande
+            _set_pr_budget(active_runner, echeance_en_cours)
             try:
                 view = fetch_pr_view(active_runner, pr, gh_env)
                 decision = evaluate_pr(view, pr, active_runner, gh_env)
             finally:
                 _set_pr_budget(active_runner, None)
+            _compter_timeout(pr, decision.reason)
+            pr_en_cours = None
             if decision.verdict == "would-merge":
                 if args.apply:
                     decision, stop, code = merge_verdict(
@@ -4486,14 +4736,17 @@ def run(argv: list[str] | None = None, runner: Runner | None = None) -> int:
             results.append(decision)
             append_journal(journal_path, decision)
         except PrTimeout as exc:
-            # Delai depasse : la PR est SAISIE, jamais ROUGIE. Le motif
-            # nomme le delai, le bilan ne compte ni erreur ni rouge, et la
-            # passe continue (le passage suivant reessaie).
+            # Delai depasse : la PR est SAISIE, jamais ROUGIE. L'observateur
+            # du runner compte les timeouts de commande ; le timeout composite
+            # est compte via la duree de son echeance de PR.
+            _compter_timeout(pr, f"timeout:{exc}")
+            pr_en_cours = None
             timed_out = PRVerdict(pr, None, "skipped", f"timeout:{exc}", False)
             results.append(timed_out)
             append_journal(journal_path, timed_out)
             continue
         except UnexpectedError as exc:
+            pr_en_cours = None
             errored = PRVerdict(pr, None, "run-error", str(exc), False)
             results.append(errored)
             append_journal(journal_path, errored)
@@ -4567,7 +4820,11 @@ def run(argv: list[str] | None = None, runner: Runner | None = None) -> int:
                     append_journal(journal_path, parked)
                     break
                 try:
-                    _set_pr_budget(active_runner, args.pr_deadline_s)
+                    pr_en_cours = pr
+                    echeance_en_cours = _echeance_de_pr()
+                    if isinstance(active_runner, SubprocessRunner):
+                        active_runner.timeout_observer = _observer_timeout_commande
+                    _set_pr_budget(active_runner, echeance_en_cours)
                     try:
                         view = fetch_pr_view(active_runner, pr, gh_env)
                         decision = evaluate_pr(
@@ -4576,6 +4833,8 @@ def run(argv: list[str] | None = None, runner: Runner | None = None) -> int:
                         )
                     finally:
                         _set_pr_budget(active_runner, None)
+                    _compter_timeout(pr, decision.reason)
+                    pr_en_cours = None
                     if decision.verdict == "would-merge":
                         if args.apply:
                             # Meme gestion du merge que la boucle principale
@@ -4599,6 +4858,8 @@ def run(argv: list[str] | None = None, runner: Runner | None = None) -> int:
                     results.append(decision)
                     append_journal(journal_path, decision)
                 except PrTimeout as exc:
+                    _compter_timeout(pr, f"timeout:{exc}")
+                    pr_en_cours = None
                     timed_out = PRVerdict(pr, None, "skipped", f"timeout:{exc}", False)
                     results.append(timed_out)
                     append_journal(journal_path, timed_out)
@@ -4625,8 +4886,20 @@ def run(argv: list[str] | None = None, runner: Runner | None = None) -> int:
             "pool": len(prs),
         },
         not_evaluated=not_evaluated,
+        timeouts={
+            "cumul_s": round(temps_timeout_cumule, 1),
+            "plafond_s": args.timeout_budget_s,
+            "degrade": mode_degrade,
+            "echeance_degradee_s": args.pr_deadline_degraded_s,
+            "plancher_evaluation_s": evaluation_min_s,
+            "minimum_prs": MIN_EVALUATIONS_PER_PASS,
+        },
         priority=priorite,
     )
+    # La surcharge du delai de l'etape est un etat de PASSE : une passe
+    # suivante (ou un appel direct a `_combined_tree`) ne doit pas en
+    # heriter.
+    _reinitialiser_delai_etape()
     return exit_code
 
 
@@ -4703,6 +4976,44 @@ def _parse_args(argv: list[str] | None) -> argparse.Namespace:
         ),
     )
     parser.add_argument(
+        "--timeout-budget-s",
+        type=float,
+        default=PASS_TIMEOUT_BUDGET_S,
+        metavar="S",
+        help=(
+            "plafond du temps CUMULE perdu en timeouts dans une passe, en "
+            f"secondes (defaut {int(PASS_TIMEOUT_BUDGET_S)} s). Depasse, la "
+            "passe bascule en mode degrade : l'echeance par PR tombe a "
+            f"`--pr-deadline-degraded-s` (defaut {int(PR_DEADLINE_DEGRADED_S)} s)."
+        ),
+    )
+    parser.add_argument(
+        "--pr-deadline-degraded-s",
+        type=float,
+        default=PR_DEADLINE_DEGRADED_S,
+        metavar="S",
+        help=(
+            "echeance d'evaluation d'UNE PR en mode degrade, en secondes "
+            f"(defaut {int(PR_DEADLINE_DEGRADED_S)} s). Elle est plafonnee "
+            "par le plancher derive du budget de passe / "
+            f"{MIN_EVALUATIONS_PER_PASS} evaluations."
+        ),
+    )
+    parser.add_argument(
+        "--combined-tree-timeout-s",
+        type=float,
+        default=None,
+        metavar="S",
+        help=(
+            "delai propre de l'etape arbre combine, en secondes (defaut "
+            f"{int(COMBINED_TREE_TIMEOUT_S)} s). Cette etape seule sache "
+            "reellement combien de temps elle prend (246-327 s mesures sous "
+            "charge) ; le delai commun la coupait au milieu et transformait "
+            "une mesure reussie en MESURE IMPOSSIBLE (#29100). Depasse, le "
+            "motif reste `combined-tree-timeout` et rien n'est fusionne."
+        ),
+    )
+    parser.add_argument(
         "--json",
         action="store_true",
         help="sortie machine (un seul objet JSON) sur stdout",
@@ -4714,6 +5025,30 @@ def _parse_args(argv: list[str] | None) -> argparse.Namespace:
         parser.error("--pass-budget-s doit etre >= 0")
     if args.pr_deadline_s < 0:
         parser.error("--pr-deadline-s doit etre >= 0")
+    if args.timeout_budget_s < 0:
+        parser.error("--timeout-budget-s doit etre >= 0")
+    if args.pr_deadline_degraded_s < 0:
+        parser.error("--pr-deadline-degraded-s doit etre >= 0")
+    if args.combined_tree_timeout_s is not None and args.combined_tree_timeout_s < 0:
+        parser.error("--combined-tree-timeout-s doit etre >= 0")
+    delai_etape = (COMBINED_TREE_TIMEOUT_S if args.combined_tree_timeout_s is None
+                   else args.combined_tree_timeout_s)
+    if args.pr_deadline_s <= delai_etape:
+        # L'echeance de PR est la borne EXTERIEURE de l'evaluation de la PR :
+        # plus courte que le delai de l'etape, elle COUPE l'etape avant son
+        # propre delai, et le regain de `combined-tree-timeout` revient par
+        # l'autre porte -- le motif changeant, pas la mesure.
+        #
+        # Ce n'est pas une erreur d'argument : le bouton de l'echeance sert
+        # aussi aux passes de test (42 s). C'est un AVERTISSEMENT -- et les
+        # valeurs PAR DEFAUT (1 200 s > 900 s) garantissent la non-troncature.
+        print(
+            f"merge_ready : ATTENTION -- echeance de PR "
+            f"({args.pr_deadline_s:g} s) plus courte que le delai de l'etape "
+            f"arbre combine ({delai_etape:g} s) : l'etape sera tronquee a "
+            "l'echeance de la PR",
+            file=sys.stderr,
+        )
     return args
 
 
