@@ -11,16 +11,25 @@ formel de la borne inferieure `C(24,14,4) >= 20` (et de sa consequence
 | Commit epingle | `e28962cff844f155ca5a5cfb22563083369b490e` |
 | Sous-repertoire charge | racine du depot (le paquet amont est a la racine) |
 | Toolchain | `leanprover/lean4:v4.35.0-rc3` (celui du paquet amont) |
+| Mathlib | balise `v4.35.0-rc3`, rev `c55e6e786f49471c72fbddbec5415808896aec1e` |
 | Licence amont | Apache-2.0 |
 
 ## Pourquoi un lake separe
 
 La serie compte trois lakes a trois toolchains : `formal_logic_lean` en 4.33.1
 (son manifeste Mathlib), `busybeaver_lean` en v4.35.0 (PA196), et
-`covering_lean` en v4.35.0-rc3 (Mathlib y est epingle sur la meme balise que le
-paquet amont). Un lake par toolchain est la forme prevue par Lake : ramener le
-corpus amont a la version du lake voisin demanderait de le porter entierement.
-Les trois lakes vivent cote a cote, sans dependance entre eux.
+`covering_lean` en v4.35.0-rc3. Un lake par toolchain est la forme prevue par
+Lake : ramener le corpus amont a la version du lake voisin demanderait de le
+porter entierement. Les trois lakes vivent cote a cote, sans dependance entre
+eux.
+
+Le `rc3` de `covering_lean` n'est pas un choix : il est **impose par la
+revision Mathlib visee**. Le paquet amont epingle Mathlib sur la balise
+`v4.35.0-rc3` (rev `c55e6e786f49471c72fbddbec5415808896aec1e`), et cette
+balise de mathlib4 declare elle-meme `leanprover/lean4:v4.35.0-rc3` dans son
+`lean-toolchain`. Revenir a la stable `v4.35.0` exigerait de re-epingler
+Mathlib sur sa balise stable -- donc de ne plus consommer l'amont tel quel,
+puisque son propre manifeste fait foi. C'est un fork, pas une adaptation.
 
 ## Ce que consomme le paquet amont
 
@@ -63,9 +72,7 @@ re-demontrer.
 
 ## Reference
 
-Le papier *A structural lower bound for C(24,14,4)* est archive au gisement
-bibliographique
-`G:\Mon Drive\MyIA\IA\Bibliographie IA\Automata\Complexity Theory and Hardness\2026 - Chang - A structural lower bound for C(24,14,4) (github jamesyc-covering, Apache-2.0, Lean formalise).pdf`
-(Apache-2.0, identite verifiee sur la premiere page). Site annexe :
-<https://jamesyc.com/covering/> — registre Palomar `PALOMAR-2026-10-04-000003`.
-Voir l'issue #27477 (jalon 3, Greffe B).
+Le papier *A structural lower bound for C(24,14,4)* de Chang (2026),
+Apache-2.0, est publie sur le site de l'auteur <https://jamesyc.com/covering/>
+(code source Lean : `jamesyc/covering` sur GitHub) — registre Palomar
+`PALOMAR-2026-10-04-000003`. Voir l'issue #27477 (jalon 3, Greffe B).

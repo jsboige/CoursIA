@@ -5,8 +5,13 @@ open Lake DSL
 -- de jamesyc/covering. Lake lit le paquet dans la racine du depot amont, au
 -- commit epingle : aucun module amont n'est copie ni adapte.
 --
--- Le toolchain suit le paquet amont (v4.35.0-rc3, qui epingle Mathlib au
--- meme tag). C'est une decision mesuree, pas un contournement : notre lac
+-- Le toolchain suit le paquet amont, et la revision Mathlib visee l'impose :
+-- le paquet `covering` epingle Mathlib sur la balise `v4.35.0-rc3` (rev
+-- `c55e6e786f49471c72fbddbec5415808896aec1e`), et cette balise de mathlib4
+-- declare elle-meme `leanprover/lean4:v4.35.0-rc3` dans son `lean-toolchain`.
+-- Revenir a la stable `v4.35.0` exigerait de re-epingler Mathlib sur sa
+-- balise stable, donc de ne plus consommer l'amont tel quel : ce serait un
+-- fork. C'est une decision mesuree, pas un contournement : notre lac
 -- `formal_logic_lean` est en 4.33.x, et un retour a 4.33.x pour ce seul
 -- besoin demanderait de porter tout le corpus amont (le meme raisonnement que
 -- pour le lac `busybeaver_lean`, jalon 2). Les deux lakes restent donc
