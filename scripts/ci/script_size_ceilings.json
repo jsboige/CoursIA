@@ -112,6 +112,10 @@
     "scripts/tests/test_memory_consolidation_pilot.py": {
       "lines": 879,
       "note": "Test de l'instrument du pilote de consolidation des memoires (volet B de #27376) : epingle au passage du plafond des scripts neufs (800), dans la PR qui cree le fichier (#29118) -- la taille reelle est 879 lignes = 771 (livraison initiale) + 108 (les tests ajoutes par la relecture de cette PR : trois sur le temoin de non-ecriture, deux sur le chemin publie du document, deux sur le nom de sortie du rapport et un sur la portee publiee du temoin). Epingler la taille mesuree evite de scinder un fichier de tests dans une PR de correction ; la scission de l'instrument, quand elle aura lieu, emportera celle de ses tests."
+    },
+    "scripts/notebook_tools/inventory_notebook_names.py": {
+      "lines": 1012,
+      "note": "Inventaire canonique des noms de carnets (canon #5081, W0 #15488) : instrument de resultat du registre anti-entropie (#23175). 704 lignes sur main ; 1012 apres #29039 (+308 en net, 400 inserees et 92 retirees : table des familles de noyaux avec la source publiee de chacune et la raison de chaque entree, carnets temoins du notebook-runner par regle de chemin, lecture des noyaux a la revision mesuree, identite de l'instrument, cas du self-test). Depasse le plafond des scripts neufs (800) : epingle ici avec son motif, pour que le cliquet le fasse BAISSER. Epinglage plutot que scission : le registre designe l'instrument par `path@commit`, et `instrument_inchange` compare le code du SEUL fichier que ce chemin designe (commentaires et lignes vides retires) ; or la table des familles de noyaux decide de la valeur mesuree (31 -> 5 `ambigu` sur le meme arbre). Sortie du fichier, elle serait invisible a cette identite. La scission attend une identite d'instrument a plusieurs fichiers dans le registre ; d'ici la, toute ligne ajoutee a ce fichier releve ce plafond, dans la PR qui l'ajoute."
     }
   },
   "known_large": [
