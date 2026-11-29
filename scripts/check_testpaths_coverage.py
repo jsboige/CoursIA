@@ -188,12 +188,21 @@ WORKFLOW_COVERAGE: dict[str, list[str]] = {
         # (pytest.ini testpaths, liste pytest de ce workflow, ce dict).
         "MyIA.AI.Notebooks/IIT/ICT-Series/scripts/tests",
         "MyIA.AI.Notebooks/QuantConnect/scripts/tests",
+        # HalloweenIndicator-QC/tests (#27482) : dossier neuf apporté avec son
+        # test (trace d'ombre, AlgorithmImports maquetté, 13 tests en 0,1 s),
+        # câblé des trois côtés dans la même PR.
+        "MyIA.AI.Notebooks/QuantConnect/projects/HalloweenIndicator-QC/tests",
         # Option-Wheel/tests (#28618) : dossier neuf apporte avec son test,
         # hermétique (AlgorithmImports maquetté, zéro réseau ; 8 tests en
         # 0,12 s en local). Cablé des trois côtés dans la même PR — testpaths,
         # bloc pytest littéral de ce workflow, ce dict — plutôt que déclaré en
         # dette tolérée : un test ajouté pour prouver un plafond doit tourner.
         "MyIA.AI.Notebooks/QuantConnect/projects/Option-Wheel/tests",
+        # BitcoinRegimeGate-QC/tests (#27482) : marqueur CI-EXCLUDED leve. Le
+        # tri T1 l'avait range en « classe hypothesis » ; son fichier unique
+        # n'importe pas hypothesis (maquette AlgorithmImports, stdlib + pytest)
+        # et passe depuis la racine sous PYTHONNOUSERSITE=1 (36 tests, 0,2 s).
+        "MyIA.AI.Notebooks/QuantConnect/projects/BitcoinRegimeGate-QC/tests",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_bg_tree_lock.py",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_prover_forensic_guards.py",
         "MyIA.AI.Notebooks/ML/DataScienceWithAgents/01-Python-For-Data-Science/tests",
@@ -252,6 +261,17 @@ WORKFLOW_COVERAGE: dict[str, list[str]] = {
         "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_prover_guards.py",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_lean_utils.py",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_provider_gate_18709.py",
+        # #29123 : les deux fichiers de temoin du refus d'organe
+        # (test_prover_organ_refused.py, test_prover_reverify_forces_compile.py)
+        # sont des cibles-fichier jouees par le run pytest partage ; le
+        # ratchet inventaire #25366 T4 les signalait « non collectes » tant
+        # qu'ils n'etaient pas dans le bloc pytest litteral du workflow.
+        # Cables des deux cotes (bloc pytest + ce dict), jamais ajoutes a la
+        # baseline de dette : un test ajoute pour prouver un correctif doit
+        # tourner. Hermetiques (tmp_path, monkeypatch, zero reseau) : 5 tests
+        # verts mesures en local (Python 3.13, 1,91 s).
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_prover_organ_refused.py",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_prover_reverify_forces_compile.py",
         # Tests co-localises avec du code (gateway), motif test-cwd sans
         # testpath : ni dans pytest.ini ni dir, cibles-fichier seules.
         "MyIA.AI.Notebooks/GameTheory/gateway/test_openspiel_cfr_core.py",
@@ -390,7 +410,6 @@ CI_EXCLUDED_PLAN: dict[str, str] = {
     # dossier cable dans scripts-tests.yml et pytest.ini (#25366).
     "MyIA.AI.Notebooks/Probas/DecisionTheory/voi/tests": "quotidien",
     "MyIA.AI.Notebooks/QuantConnect/projects/AdaptiveAssetAllocation/tests": "quotidien",
-    "MyIA.AI.Notebooks/QuantConnect/projects/BitcoinRegimeGate-QC/tests": "quotidien",
     "MyIA.AI.Notebooks/QuantConnect/projects/Crypto-MultiCanal/tests": "quotidien",
     "MyIA.AI.Notebooks/QuantConnect/projects/Filing-Language-Stability/tests": "quotidien",
     "MyIA.AI.Notebooks/QuantConnect/projects/FuturesTrend/tests": "quotidien",
@@ -425,7 +444,32 @@ CI_EXCLUDED_PLAN: dict[str, str] = {
 # mort n'excluait plus rien depuis le rename #26392) : 25 marqueurs. Les
 # fichiers et items ne bougent pas (67 / 1110) : l'orphelin ne comptait
 # pour aucun fichier, le dossier Causalite n'a jamais ete dans la population.
-CI_EXCLUDED_BASELINE = {"marqueurs": 25, "fichiers": 67, "items": 1110}
+# #27482 : BitcoinRegimeGate-QC/tests quitte la population (marqueur leve,
+# dossier cable des trois cotes) : 24 marqueurs, 66 fichiers, 1083 items.
+# #25835 : la suite zonos3 de `v4/tests` grandit de 29 a 53 items (24
+# fonctions de test ajoutees, mesurees par collectible_item_count — pas des
+# cas parametres). Le repertoire est sous exclusion motivee (`quotidien`
+# dans CI_EXCLUDED_PLAN), donc sa croissance est declaree ici plutot que
+# silencieuse : marqueurs et fichiers ne bougent pas, seuls les items
+# suivent la suite (1083 + 24 = 1107, mesure sur l'arbre fusionne).
+# #19694 : le marqueur de 04-Applications/v4/tests est au niveau du DOSSIER,
+# donc tout test ajoute dans ses limites compte dans la population meme
+# lorsqu'une jambe le joue. `test_p5_audiocpp_fish_route.py` (21 tests
+# hermetiques, monkeypatch et tmp_path seulement, 2,7 s en local) y entre et
+# est cable dans scripts-tests.yml comme ses cinq voisins : 67 fichiers,
+# 1104 items. L'exclusion du dossier n'est pas levee pour autant (les tests
+# restants du dossier ne sont toujours pas joues par la CI).
+# Les deux croissances se composent sur l'arbre fusionne avec main le 28/11
+# (fusion de #25835) : 67 fichiers, 1083 + 24 + 21 = 1128 items — valeur
+# re-mesuree par cet organe sur l'arbre fusionne, pas recopiee d'un cote.
+# #29295 : `paper_harness/tests/test_breaker.py` (10 tests, tmp_path et
+# capsys seulement, zero reseau) entre sous le marqueur de dossier du harness
+# paper, comme ses voisins depuis #27201 : 68 fichiers, 1128 + 10 = 1138
+# items, re-mesure sur l'arbre fusionne avec main le 29/11. Comme en #27201,
+# ce relevement ne pretend pas ajouter une couverture CI : la suite se rejoue
+# depuis le dossier du projet (155 tests verts en local). Le plan declare du
+# dossier dans CI_EXCLUDED_PLAN reste `quotidien`.
+CI_EXCLUDED_BASELINE = {"marqueurs": 24, "fichiers": 68, "items": 1138}
 
 # Une suite de tests de la famille `scripts/**/tests/` : le repertoire doit
 # porter au moins un `test_*.py` pour compter comme suite (#22735).

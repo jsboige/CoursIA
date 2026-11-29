@@ -84,6 +84,7 @@ QC ne garde que dix séries tracées par backtest, tous graphiques confondus, et
 - le graphique porte plus de points d'équité que le backtest n'a de dates de données (`tradeableDates`) : une barre recopiée par remplissage vers l'avant en est une cause mesurée (#24153) ;
 - le dernier point de `fees` ou de `turnover` n'est pas sur la dernière séance ;
 - le dossier du plan n'a pas de `benchmark.json`, ou son graphique `Benchmark` s'arrête avant la dernière clôture d'équité : sans ce témoin entier, la publication des dernières séances ne se lit pas ;
+- le graphique `Benchmark` vaut 0.0 sur tous ses points et aucun témoin n'est donné. C'est le graphique de tout projet qui fixe le modèle de courtage IB sans appeler `set_benchmark` : mesure du 2026-11-27 sur `fs774`, `splits-lo`, `levetf-base`, `levetf-postfix` et `x775-lev1` ; `halloween-v2`, gelée avant #28893, est dans le même cas. Sans cotation, chaque séance se lirait figée. Le témoin est alors le dossier d'une autre candidate de la même passe (`--witness-dir`), dont le graphique `Benchmark` cote le marché. Son backtest est terminé, porte le nom prévu par son plan et a été lancé au plus tard en même temps que celui de la candidate (champ `created` de `read_backtest`) : une barre publiée quand le témoin l'a lue l'était encore pour la candidate lancée après lui. Les deux contrôles suivants se lisent alors sur le graphique du témoin. Un témoin donné à une candidate qui cote elle-même le marché est refusé : il n'y a qu'une lecture par passage ;
 - les barres du benchmark des dernières séances n'étaient pas publiées au passage (à partir de deux séances de suite). Chaque point du graphique `Benchmark` porte la clôture de la séance de la veille, un point par jour de calendrier ; un point de jour de semaine qui répète celui de la veille dit que cette barre n'est pas arrivée et que Lean l'a recopiée. L'équité, elle, ne distingue pas une séance plate d'un portefeuille en liquidités. Une seule séance répétée reste admise : c'est aussi la forme d'un jour de marché fermé la veille du passage (backtest `273d04de`, #27482) ;
 - le témoin de ces barres est incomplet. Un jour de semaine sans point autour des dernières séances est une rupture de couverture, pas un week-end : un écart qui ne laisse passer que des samedis et des dimanches garde la suite. De part et d'autre d'un trou, le graphique ne lit que le groupe — clôtures égales, toutes les séances du trou étaient figées ; clôtures différentes, au moins une était publiée, sans dire laquelle. Les séances du trou ne se comptent jamais avec celles d'avant. Le passage est refusé quand un scénario possible atteint deux séances de suite ; un graphique `Benchmark` qui s'arrête avant la date du passage laisse de même sa dernière séance sans lecture.
 
@@ -109,10 +110,25 @@ python scripts/shadow_replay.py --registry shadow/registry.json --csv shadow/pas
 python scripts/shadow_replay.py --registry shadow/registry.json --csv shadow/passes.csv \
   replay-local --series-dir <dossier hors dépôt>
 
-# Candidate QC : geler, puis préparer le passage (fichiers gelés + plan.json par candidate)
+```
+
+Une candidate QC ne se gèle qu'après un backtest de contrôle sur son projet, lancé avant le gel par le MCP QuantConnect :
+
+1. pousser dans le projet QC du point d'entrée les fichiers du projet au SHA à geler, puis compiler ;
+2. `create_backtest` nommé `control-<identifiant>-<D>`, avec les paramètres `end` = D et `start` quelques mois plus tôt ;
+3. relire `read_backtest` jusqu'à `completed: true` et enregistrer sa sortie dans `backtest.json`, dans un dossier de contrôle hors dépôt ;
+4. `read_backtest_chart` avec `name` = `Benchmark`, sur la fenêtre du backtest, et `out_path` = `<dossier de contrôle>/benchmark.json`.
+
+`freeze --kind qc` refuse le gel sans `--control-dir`, et aussi quand le contrôle n'est pas terminé, a échoué, ne porte pas ce nom, quand son graphique `Benchmark` vaut 0.0 partout (le projet n'appelle pas `set_benchmark`), quand ce graphique s'arrête après D (contrôle lancé avec `end` après D, contre son nom), ou quand il s'arrête plus de `QC_MAX_END_GAP_DAYS` jours avant D, la borne de `ingest-qc`. Ce dernier cas est celui de l'espace QC sponsorisé, qui arrête un backtest à J-90 sans erreur (#28997) : sans ce contrôle, le défaut ne se verrait qu'au premier passage, un mois après le gel, et tous les passages seraient refusés.
+
+Le projet QC d'une candidate d'ombre vit donc sur le compte perso, jamais dans l'espace sponsorisé. Les quatre candidates gelées là en novembre (`halloween`, `halloween-v2`, `drk-kernel`, `drk-kernel-v2`) restent au registre, que le protocole ne vide jamais ; elles sont remplacées par des versions nouvelles gelées sur le compte perso.
+
+```bash
+# Candidate QC : geler avec son contrôle, puis préparer le passage (fichiers gelés + plan.json par candidate)
 python scripts/shadow_replay.py --registry shadow/registry.json --csv shadow/passes.csv \
   freeze --id <identifiant> --kind qc --sha <commit> \
-  --entrypoint <chemin/du/projet>:<identifiant QC> --fee-model "modèle de frais par défaut de QC"
+  --entrypoint <chemin/du/projet>:<identifiant QC> --fee-model "modèle de frais par défaut de QC" \
+  --control-dir <dossier de contrôle>
 python scripts/shadow_replay.py --registry shadow/registry.json --csv shadow/passes.csv \
   plan-qc --out-dir <dossier hors dépôt>
 ```
@@ -131,6 +147,14 @@ python scripts/shadow_replay.py --registry shadow/registry.json --csv shadow/pas
   ingest-qc --plan-dir <dossier hors dépôt>/<identifiant> --series-dir <dossier hors dépôt>
 ```
 
+Une candidate dont le graphique `Benchmark` vaut 0.0 partout se rejoue **après** une candidate de la même passe qui cote le marché. Son passage se relit avec le dossier de celle-ci en témoin :
+
+```bash
+python scripts/shadow_replay.py --registry shadow/registry.json --csv shadow/passes.csv \
+  ingest-qc --plan-dir <dossier hors dépôt>/<identifiant> \
+  --witness-dir <dossier hors dépôt>/<témoin> --series-dir <dossier hors dépôt>
+```
+
 Un backtest à la fois, annoncé sur le tableau de bord de coordination : le quota d'appels QC est partagé par toute la flotte.
 
 ## Points d'entrée disponibles
@@ -138,6 +162,8 @@ Un backtest à la fois, annoncé sur le tableau de bord de coordination : le quo
 | Point d'entrée | Ce qu'il rejoue | Paramètres |
 |---|---|---|
 | `MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/scripts/shadow_inverse_vol.py:inverse_vol` | la règle à inverse de la volatilité du harnais papier, sur SPY, QQQ, IEF et GLD, telle que l'expérience #19072 l'a mesurée ; rendements d'un investisseur en euros | `convention` : `"U"` (volatilité des cours en dollars) ou `"F"` (volatilité des cours convertis en euros) ; `target` : la cible de `inverse_vol_weights` (0,025 dans le verdict de #19072) |
+| `MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/scripts/shadow_etf_rotation.py:etf_rotation` | la rotation mensuelle par momentum entre six poches d'actions UCITS cotées en euros, pré-inscrite dans #28992, avec repli sur une ligne d'attente monétaire | `top` : nombre de poches choisies (2) ; `look` et `skip` : fenêtre du momentum en fins de mois (9 et 1) ; `band` : écart de poids qui déclenche un ordre (0,02) ; `fee` : frais par unité de poids échangée (0,001) |
+| `MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/scripts/shadow_emu_small_momentum.py:emu_small_momentum` | la sélection mensuelle par momentum 12-1 de petites capitalisations de la zone euro, pré-inscrite dans #28996, avec un filtre de tendance sur sa propre courbe et un repli sur la ligne d'attente | `universe` : fichier CSV des symboles figés au gel (colonne `symbol`) ; `top` : taille du panier (20) ; `look` et `skip` : fenêtre du momentum en fins de mois (12 et 1) ; `trend_filter` : filtre de tendance (vrai) ; `band` : écart de poids qui déclenche un ordre (0,01) ; `fee` : frais par unité de poids échangée (0,0025) |
 
 Fonctionnement de `inverse_vol` :
 
@@ -146,6 +172,36 @@ Fonctionnement de `inverse_vol` :
 - les séances rejouées vont de D inclus à la date du passage exclue : la séance du jour peut être encore ouverte quand le passage tourne ;
 - fenêtre de volatilité, plafond par ligne, bande et frais sont ceux de #19072 ;
 - les cours (Yahoo, ajustés des dividendes) sont téléchargés à chaque passage dans un dossier temporaire.
+
+Fonctionnement de `etf_rotation` :
+
+- à chaque fin de mois, il classe six poches d'actions cotées à Paris (petites capitalisations de la zone euro, valeur, qualité, croissance, émergents, Japon) par leur momentum 9-1, le rendement de la fin de mois t-9 à la fin de mois t-1 ;
+- les deux premières reçoivent chacune la moitié. Une poche choisie dont le momentum n'est pas strictement positif laisse sa moitié à la ligne d'attente (taux au jour le jour en euros) ;
+- ouverture, fenêtre et calendrier des rotations sont ceux d'`inverse_vol` ; une ligne n'est retraitée que si son écart au poids cible atteint la bande ;
+- le calendrier est celui des séances communes aux six poches, et la ligne d'attente, cotée sur une autre place, y est reportée à sa dernière clôture ;
+- une poche sans ses neuf fins de mois d'historique arrête le passage en erreur : la règle ne se replie jamais sur moins de poches.
+
+Fonctionnement de `emu_small_momentum` :
+
+- l'univers est une liste de symboles Yahoo figée au gel, dans un fichier CSV passé en paramètre. `scripts/shadow_emu_universe.py` la constitue selon la procédure écrite dans #28996 (voir ci-dessous) ;
+- à chaque fin de mois, il classe les actions par leur momentum 12-1, de la fin de mois t-12 à la fin de mois t-1. Une action est classée si elle a ses deux clôtures d'ancrage et si elle cote encore à la fin de mois du signal ; une clôture de plus de cinq séances ne compte pas ;
+- les 20 premières reçoivent chacune 5 %, l'ordre alphabétique des symboles départageant les égalités ;
+- le filtre de tendance lit le momentum 12-1 de la courbe papier du panier non filtré, qui enchaîne hors frais le rendement à parts égales du panier choisi le mois précédent. S'il n'est pas strictement positif, tout va à la ligne d'attente ;
+- le calendrier est l'union des séances des actions : un jour où sa place est fermée, une action garde sa dernière clôture. Une action dont la série s'arrête rapporte ensuite le rendement de la ligne d'attente jusqu'à la rotation suivante, où sa sortie est traitée ;
+- ouverture, fenêtre, bande et frais suivent la mécanique d'`etf_rotation`, au moteur de simulation d'`inverse_vol_currency.py` ;
+- moins de 20 actions classables, ou une courbe papier sans ses 13 fins de mois, arrêtent le passage en erreur : la règle ne se replie jamais sur un panier plus petit.
+
+Constitution de l'univers à D (`scripts/shadow_emu_universe.py`) :
+
+```bash
+python scripts/shadow_emu_universe.py --d <D> --out shadow/emu-small-universe-<D>.csv
+```
+
+- la source est le fichier des positions de l'iShares MSCI EMU Small Cap UCITS ETF, lu sur l'API de l'émetteur, qui publie la dernière version et quelques versions de fin de mois. L'outil prend la plus récente strictement avant D, et refuse une version de plus de sept jours avant D ;
+- il applique ensuite les étapes de #28996 dans l'ordre : lignes d'actions seules, place de cotation principale (champ `exchange` du fichier) traduite en suffixe Yahoo, série Yahoo existante, 13 fins de mois de clôtures avant D, puis les 150 actions de plus forte valeur échangée médiane sur les 63 séances avant D. S'il en reste moins de 60, il s'arrête en erreur et n'écrit rien ;
+- une action cotée hors des places de la procédure n'a pas de suffixe et sort à l'étape de la place ; une seconde ligne qui donne le même symbole Yahoo sort aussi à cette étape ;
+- il écrit le CSV de l'univers (colonne `symbol`, lue par `emu_small_momentum`) et, à côté, `<fichier>.report.json` : date du fichier source, puis, pour chaque étape, les comptes gardés et écartés avec les titres écartés. Ce rapport va au registre de l'ombre avec le gel ;
+- `--holdings` rejoue la constitution sur un fichier de positions déjà téléchargé.
 
 ## Corrélation hebdomadaire de la ligue
 

@@ -47,7 +47,7 @@ itére le pas **à tous les degrés** et assemble le résultat en un objet
 5. `toGodement_comp_godementCanonicalD` : le début du complexe augmenté —
    `μ ≫ d⁰ = 0`, réénoncé de la Partie 89 dans les notations itérées.
 
-## La fonctorialité en `F` (Partie 96)
+## La fonctorialité en `F` (Parties 96-97)
 
 `godementCanonicalComplexMap` : pour un morphisme de préfaisceaux `η : F ⟶ G`,
 le morphisme de complexes canoniques — la frontière nommée par la Partie 95
@@ -55,9 +55,10 @@ le morphisme de complexes canoniques — la frontière nommée par la Partie 95
 récurrence porte l'état complet du carré (morphisme de `Arrow` : les deux
 verticales et leur commutation), car `cokernel.map` exige la verticale
 droite **en donnée** — la récurrence naïve est circulaire. L'identité est
-respectée (`godementCanonicalComplexMap_id`). **Non posé** : la composition
-(frontière nommée, avec la suite exacte longue, pour la fonctorialité de la
-cohomologie de Godement).
+respectée (`godementCanonicalComplexMap_id`). La composition l'est depuis la
+Partie 97 (`godementCanonicalComplexMap_comp`). **Non posé** : la suite
+exacte longue (frontière nommée par la Partie 95), pour la fonctorialité de
+la cohomologie de Godement.
 
 ## Ce que cette Partie pose vs. ce qu'elle laisse ouvert
 
@@ -78,6 +79,167 @@ Le complexe augmenté `F ⟶ C⁰F ⟶ C⁰(coker μ) ⟶ ⋯` comme **résoluti
 
 * [God58] R. Godement, *Topologie algébrique et théorie des faisceaux*,
   Hermann, 1958, chap. II §4.1.
+
+## Correspondance Stacks (groupe « le complexe » — #29220)
+
+Lecture de `AxiomMath/Stacks` au commit `f56a316d` (2026-11-18), sur
+l'**arborescence locale** `StacksFrontier/Topology/Sheaves/` — 1 756
+fichiers `.lean`, tous présents sur le disque — et sur les sept fichiers
+nommés d'après Godement ou les faisceaux flasques qui vivent hors de ce
+dossier (2 934 lignes, lues par `git show` sur un clone partiel). Les
+chemins de la table sont relatifs à `StacksFrontier/Topology/Sheaves/` :
+`Basic.lean`, `Stalk.lean` et `StalkHomotopy.lean` sont ceux de
+`Cohomology/GodementResolution`, et `GodementBoundedBelowResolution.lean` se
+lit depuis `StacksFrontier/`. Dans les deux paragraphes qui suivent la
+table, les chemins sont écrits en entier, depuis
+`StacksFrontier/Topology/Sheaves/` ou, pour les deux fichiers hors dossier,
+depuis `StacksFrontier/`. Le critère de classement est le **contenu**,
+jamais le seul nom : « couvert » — Stacks énonce le même fait, un écart de
+cadre ne déclasse pas ; « partiel » — même contenu, autre forme ou autre
+route ; « absent » — aucun énoncé nommé dans le périmètre lu, le pendant
+cité entre parenthèses ; « divergent » — même mot, deux objets (aucun ici).
+
+Les **68 énoncés publics** du module sont classés un par un ; le lemme
+`private` `jointlyReflectIsomorphisms_evaluationPresheaf` est une brique
+d'implémentation, sans contrepartie à classer chez Stacks.
+
+| Énoncé | Classe | Référent Stacks | Ce que notre version ajoute |
+|---|---|---|---|
+| `godementDChain` | partiel | `Cohomology/GodementResolution/Basic.lean:329` `resolutionComplex` ; `Cohomology/GodementResolution/Basic.lean:429` `godementSimplicial_left_obj` | chez Stacks, le complexe est le complexe de Moore (faces alternées) de l'objet cosimplicial de Godement et le terme de degré `n` est l'itérée `(f_* f^*)^{n+1}` (`Basic.lean:482` `godementComplexEvalIso`) ; ici la chaîne est une suite de flèches (`Arrow`) définie par récurrence sur le degré, chaque flèche passant par le conoyau de la précédente (`d^{n+1} = godementStep dⁿ`) |
+| `godementCanonicalObj` | partiel | `Basic.lean:482` `godementComplexEvalIso` | le terme de degré `n` est l'itérée `(f_* f^*)^{n+1} F` chez Stacks ; ici c'est `C⁰` du conoyau de la différentielle précédente — même contenu, autre route, sans comonade ni espace annelé |
+| `godementCanonicalD` | partiel | `Basic.lean:329` `resolutionComplex` | la différentielle du complexe de Godement est chez Stacks une face alternée du complexe de Moore ; ici c'est le **pas canonique** appliqué à la différentielle précédente |
+| `godementCanonicalObj_zero` | absent | — (aucun pendant : recalage `rfl` entre deux notations du lac) | le lemme `rfl` qui identifie l'étage de degré 0 au préfaisceau de Godement de `F` ; chez Stacks le terme de degré 0 n'est pas défini par récurrence, l'égalité n'a pas d'objet |
+| `godementCanonicalObj_succ` | absent | — (idem) | le lemme `rfl` de la récurrence des termes ; l'itérée de Stacks n'a pas d'égalité à recaler |
+| `godementCanonicalD_zero` | absent | — (idem) | le recalage `rfl` entre la différentielle de la chaîne et la notation `d⁰` de la Partie 89 ; Stacks n'a pas de double notation à réconcilier |
+| `godementCanonicalD_one` | absent | — (idem) | le recalage `rfl` entre la différentielle de la chaîne et la notation `d¹` de la Partie 90 ; Stacks n'a pas de double notation à réconcilier |
+| `godementCanonicalD_succ` | absent | — (le pendant le plus proche : `StalkHomotopy.lean:155` `godementSimplicial_δ`) | la formule de récurrence `d^{n+1} = godementStep dⁿ` ; chez Stacks les différentielles sont les faces `δ` de l'objet cosimplicial, données d'un seul trait |
+| `godementCanonicalD_comp_zero` | partiel | `Basic.lean:466` `godementComplex` (la null-composition est portée par le type `CochainComplex`) | la null-composition **prouvée** à chaque degré, pour la récurrence `d^{n+1} = godementStep dⁿ` |
+| `toGodement_comp_godementCanonicalD` | partiel | `Basic.lean:337` `resolutionAugmentationCondition` ; `Basic.lean:475` `godementAugmentation` | chez Stacks, la null-composition de l'augmentation avec `d⁰` est une condition **posée** sur un objet cosimplicial augmenté quelconque d'endofoncteurs ; ici elle est **prouvée** pour l'unité `μ = toGodement F`, sur des préfaisceaux de groupes abéliens |
+| `godementCanonicalComplex` | partiel | `Basic.lean:466` `godementComplex` ; `Basic.lean:329` `resolutionComplex` | l'assemblage en `CochainComplex` indexé par `ℕ`, au niveau **préfaisceau** de groupes abéliens, sans espace annelé ni faisceau de modules — la forme que les tranches suivantes consomment (tiges, flascuité) sans faisceification |
+| `godementCanonicalComplex_X` | absent | — (le pendant le plus proche : `Basic.lean:482` `godementComplexEvalIso`) | l'interface `rfl` entre le complexe assemblé et la chaîne des termes ; chez Stacks le terme est l'itérée, l'égalité n'a pas d'objet |
+| `godementCanonicalComplex_X_zero` | absent | — (idem) | l'interface `rfl` qui identifie l'étage 0 du complexe assemblé au préfaisceau de Godement de `F` |
+| `godementCanonicalComplex_d` | absent | — (idem) | l'interface `rfl` qui identifie la différentielle du complexe assemblé à celle de la chaîne |
+| `godementCanonicalComplex_d_zero` | absent | — (idem) | l'interface `rfl` du degré 0 de l'assemblage |
+| `godementCanonicalComplex_d_one` | absent | — (idem) | l'interface `rfl` du degré 1 de l'assemblage |
+| `stalk_exact_godementCanonicalD` | **couvert** | `StalkHomotopy.lean:520` `homotopyEquivalences_stalk_godementAugmentation` (0FKS clause (5)) ; `StalkHomotopy.lean:558` `quasiIso_godementAugmentation` (clause (3)) | le degré `n` **isolé** — la suite courte des images de `dⁿ` en tige est exacte — sans hypothèse de faisceau, sur des préfaisceaux de groupes abéliens |
+| `isZero_stalk_homology_godementCanonicalComplex` | **couvert** | `StalkHomotopy.lean:520` `homotopyEquivalences_stalk_godementAugmentation` (0FKS clause (5)) ; `StalkHomotopy.lean:558` `quasiIso_godementAugmentation` (clause (3)) | la lecture isolée `Hⁿ = 0` degré par degré, dans la forme inconditionnelle que les tranches suivantes réutilisent ; l'énoncé de Stacks porte sur le complexe augmenté d'un seul faisceau |
+| `isFlasque_godementCanonicalComplex` | **couvert** | `Basic.lean:499` `isFlasque_godementComplex` ; `Basic.lean:276` `isFlasque_iterate_modulePullbackPushforward` (0FKS : chaque terme est un module flasque) | la flascuité **étage par étage** au niveau préfaisceau (`TopCat.Presheaf.IsFlasque`), pour la construction par pas canoniques, sans faisceification |
+| `godementStep_map` | partiel | `StalkHomotopy.lean:155` `godementSimplicial_δ` ; `StalkHomotopy.lean:165` `godementSimplicial_σ` | la naturalité du pas canonique pour un **carré commutatif quelconque** de préfaisceaux, obtenue par `cokernel.map` ; chez Stacks elle vient de ce que les faces et les dégénérescences sont des transformations naturelles de la comonade de Godement (`Basic.lean:416` `godementComonad`, `:422` `godementSimplicial`) |
+| `cokernel_map_self_id` | absent | — (aucun pendant : brique de la route par conoyaux) | une brique de la route par conoyaux — l'identité du morphisme induit sur le conoyau d'un carré identité, prouvée par `cokernel.map_id` ; Stacks ne construit pas par conoyaux |
+| `godementDChainMap` | partiel | `Basic.lean:466` `godementComplex` (l'action sur les morphismes est portée par la structure de foncteur) ; `Basic.lean:518` `exists_functorial_flasque_godementComplex` | l'action sur les flèches **écrite** : un morphisme de `Arrow` à chaque degré, dont la récurrence porte les deux verticales et leur commutation en donnée (sans autoréférence) |
+| `godementDChainMap_zero_right` | absent | — (aucun pendant : lecture de la définition récursive) | la verticale droite de l'action au degré 0, lue sur la définition ; Stacks tient l'action de la structure de foncteur |
+| `godementDChainMap_succ_right` | absent | — (idem) | la verticale droite de l'action au degré `n + 1`, lue sur la définition récursive |
+| `godementCanonicalMap` | partiel | `Basic.lean:466` `godementComplex` (l'action sur les morphismes est portée par la structure de foncteur) | le morphisme de chaque terme, **défini explicitement** degré par degré par la récurrence, là où Stacks le tient de la fonctorialité de l'itérée |
+| `godementCanonicalMap_zero` | absent | — (aucun pendant : lecture de la définition) | la flèche de l'action au degré 0, lue sur la définition (`rfl`) |
+| `godementCanonicalD_map` | partiel | `Basic.lean:466` `godementComplex` (la commutation avec la différentielle est portée par le type `CochainComplex`) | la commutation avec la différentielle **prouvée** degré par degré, pour la définition explicite du lac |
+| `godementCokernelMap` | absent | — (aucun pendant : brique de la route par conoyaux) | le morphisme induit sur les conoyaux des différentielles — intermédiaire de la récurrence par pas canoniques, sans objet chez Stacks |
+| `godementCanonicalMap_succ_two` | absent | — (aucun pendant : lecture de la définition) | la flèche de l'action au degré `n + 2`, lue sur la définition (`rfl`) |
+| `godementCanonicalMap_one` | absent | — (idem) | la flèche de l'action au degré 1, lue sur la définition |
+| `godementCanonicalComplexMap` | partiel | `Basic.lean:466` `godementComplex` ; `Basic.lean:518` `exists_functorial_flasque_godementComplex` (0FKS : le complexe fonctoriel à termes flasques) | le morphisme de complexes **assemblé** à partir des flèches de termes, en préfaisceaux de groupes abéliens |
+| `godementCanonicalComplexMap_f` | absent | — (aucun pendant : lecture de la définition) | la composante en degré `n` du morphisme de complexes, lue sur l'assemblage (`rfl`) |
+| `godementCanonicalMap_id` | partiel | `Basic.lean:466` `godementComplex` (l'identité est portée par la structure de foncteur) | la loi d'identité **prouvée** par récurrence sur le degré, pour la définition explicite du lac |
+| `godementCanonicalComplexMap_id` | partiel | `Basic.lean:466` `godementComplex` (l'identité est portée par la structure de foncteur) | la loi d'identité au niveau des complexes assemblés |
+| `cokernel_map_comp` | absent | — (aucun pendant : brique de la route par conoyaux) | la composition des morphismes induits sur les conoyaux de deux carrés composables, prouvée par la propriété universelle du conoyau (`Cofork.IsColimit.hom_ext`) ; sans objet chez Stacks |
+| `godementCanonicalMap_comp` | partiel | `Basic.lean:466` `godementComplex` (la composition est portée par la structure de foncteur) | la loi de composition **prouvée** degré par degré, la récurrence appariée de celle de l'identité |
+| `godementCanonicalComplexMap_comp` | partiel | `Basic.lean:466` `godementComplex` (la composition est portée par la structure de foncteur) | la loi de composition au niveau des complexes assemblés |
+| `godementHomApp_zero_mor` | absent | — (le pendant le plus proche : `AlgebraicGeometry/Cohomology/GodementBoundedBelowResolution.lean:64` `preservesZeroMorphisms_godementComplex`) | la forme **appliquée** — sur une section, en un ouvert, par le foncteur tige ; Stacks énonce la préservation des morphismes nuls pour le foncteur complexe de Godement, sans la couche des sections |
+| `godementMapHom_zero` | **couvert** | `AlgebraicGeometry/Cohomology/GodementBoundedBelowResolution.lean:64` `preservesZeroMorphisms_godementComplex` (hors de `Topology/Sheaves/`) | le degré 0 seul, isolé, sur des préfaisceaux de groupes abéliens |
+| `godementFunctor_preservesZeroMorphisms` | **couvert** | `AlgebraicGeometry/Cohomology/GodementBoundedBelowResolution.lean:64` `preservesZeroMorphisms_godementComplex` (hors de `Topology/Sheaves/`) | l'instance pour le seul foncteur `C⁰` (degré 0), sans hypothèse de faisceau |
+| `godementHomApp_surjective_of_epi` | absent | — (aucun énoncé nommé chez Stacks ne dit que `f_* f^*` préserve les épimorphismes ; le pendant le plus proche, autre contenu : `StalkHomotopy.lean:558` `quasiIso_godementAugmentation`) | la surjectivité **sur les sections** : chaque composante est surjective sur la tige et une préimage par composante est une section de Godement — la liberté du produit des germes |
+| `epi_godementMapHom_of_epi` | absent | — (idem) | la montée catégorielle : `C⁰ φ` est un épimorphisme pour tout épimorphisme `φ` de préfaisceaux |
+| `comp_app_godementMapHom` | absent | — (le pendant le plus proche : `AlgebraicGeometry/Cohomology/GodementBoundedBelowResolution.lean:64` `preservesZeroMorphisms_godementComplex`) | la null-composition de l'image `C⁰` d'un complexe court, **lue sur les sections** — conséquence de la préservation des morphismes nuls et de la composition, que Stacks n'écrit pas à ce niveau |
+| `exact_godementHomApp` | absent | — (aucun énoncé nommé chez Stacks ne dit que `f_* f^*` préserve l'exactitude à travers un complexe court ; le pendant le plus proche, autre contenu : `StalkHomotopy.lean:558` `quasiIso_godementAugmentation`) | l'exactitude de l'image `C⁰` d'un complexe court de préfaisceaux, **sur les sections** : toute section dont l'image s'annule admet une préimage |
+| `exact_app_godementMapHom` | absent | — (idem) | la même exactitude, en complexe court de groupes abéliens évalué en un ouvert |
+| `shortExact_app_godementMapHom` | absent | — (idem) | la suite courte exacte des sections de l'image `C⁰`, en un ouvert |
+| `shortComplex_app_zero` | absent | — (aucun énoncé nommé chez Stacks sur l'évaluation d'un complexe court de préfaisceaux en un ouvert) | l'évaluation en un ouvert d'un complexe court de préfaisceaux est un complexe court : brique de calcul du lac |
+| `parallelPair_comp_zero_eval` | absent | — (le pendant le plus proche : `Cohomology/MayerVietoris/ColimitDescent.lean:64` `jointlyFaithful_evaluation`) | l'évaluation en un ouvert de la paire parallèle `(g, 0)` : brique de transport des limites, sans énoncé correspondant chez Stacks |
+| `parallelPair_zero_comp_eval` | absent | — (idem) | l'évaluation en un ouvert de la paire parallèle `(0, f)` : la même brique, pour l'autre orientation |
+| `kernel_ι_app` | absent | — (idem) | l'injection du noyau, transportée par l'isomorphisme `limitObjIsoLimitCompEvaluation` : brique de calcul |
+| `cokernel_π_app` | absent | — (idem) | la projection du conoyau de la paire `(0, f)`, transportée par `colimitObjIsoColimitCompEvaluation` : brique de calcul |
+| `cokernel_π_app'` | absent | — (idem) | la projection du conoyau de la paire `(f, 0)` : la même brique, pour l'autre orientation |
+| `shortComplex_exact_iff_app` | partiel | `Cohomology/MayerVietoris/ColimitDescent.lean:71` `shortComplex_exact_of_pointwise` ; `Cohomology/MayerVietoris/ColimitDescent.lean:64` `jointlyFaithful_evaluation` | l'**équivalence** entre l'exactitude et l'exactitude en chaque ouvert, pour un complexe court de préfaisceaux de groupes abéliens — Stacks énonce le sens suffisant, déduit de la même équivalence générique des foncteurs d'évaluation |
+| `shortExact_map_godementFunctor` | absent | — (aucun énoncé nommé chez Stacks ne dit que `f_* f^*` préserve les suites exactes courtes ; le pendant le plus proche, autre contenu : `StalkHomotopy.lean:558` `quasiIso_godementAugmentation` (0FKS clause (3))) | la suite courte exacte image par `ShortComplex.map godementFunctor`, au niveau des préfaisceaux |
+| `godementCanonicalMap_comp_zero_zero` | absent | — (le pendant le plus proche : `AlgebraicGeometry/Cohomology/GodementBoundedBelowResolution.lean:64` `preservesZeroMorphisms_godementComplex`) | la nullité des flèches d'étages en degré 0, dans la construction par pas canoniques : l'image `C⁰` d'un complexe court est un complexe court |
+| `godementDChainMap_succ_left` | absent | — (aucun pendant : lecture de la définition récursive) | la verticale gauche de l'action au degré `n + 1`, lue sur la définition |
+| `godementCokernelMap_comp` | absent | — (aucun pendant : brique de la route par conoyaux) | la nullité des flèches induites sur les conoyaux, sous l'hypothèse de nullité au degré suivant — le chaînon de la récurrence dans la route par pas canoniques |
+| `godementCokernelMap_comp_rank_one` | absent | — (idem) | le cas de rang 1 de la même nullité, écrit sur `cokernel.map` |
+| `godementCanonicalMap_comp_zero_one` | absent | — (le pendant le plus proche : `AlgebraicGeometry/Cohomology/GodementBoundedBelowResolution.lean:64` `preservesZeroMorphisms_godementComplex`) | la nullité des flèches d'étages en degré 1 |
+| `godementCanonicalMap_comp_zero` | absent | — (idem) | la nullité des flèches d'étages à tout degré `n` |
+| `shortExact_godementMapHom` | absent | — (aucun énoncé nommé chez Stacks ne dit que `f_* f^*` préserve les suites exactes courtes ; le pendant le plus proche, autre contenu : `StalkHomotopy.lean:558` `quasiIso_godementAugmentation` (0FKS clause (3))) | la suite courte exacte des images `C⁰`, au niveau préfaisceau, sans hypothèse de faisceau |
+| `shortExact_stalk_godementMapHom` | absent | — (aucun énoncé nommé chez Stacks ne dit que `f_* f^*` préserve les suites exactes courtes ; le pendant le plus proche, autre contenu : `StalkHomotopy.lean:558` `quasiIso_godementAugmentation` (0FKS clause (3)) ; le transport de l'exactitude en tige est `Modules/Exactness.lean:77` `exact_iff_stalkShortComplex_exact` et `Sheaf/Abelian.lean:75` `shortExact_of_stalk`) | la suite courte exacte des images `C⁰`, **lue en tige** |
+| `shortExact_stalk_godementCanonicalMap_zero` | absent | — (aucun énoncé nommé chez Stacks ne dit que `f_* f^*` préserve les suites exactes courtes ; le pendant le plus proche, autre contenu : `StalkHomotopy.lean:558` `quasiIso_godementAugmentation` (0FKS clause (3)) ; le calcul `Stalk.lean:156` `singleConstantHomotopyEquiv` porte sur le complexe de Moore d'un objet cosimplicial **constant**, ramené au complexe concentré en degré `0` — non sur l'image `C⁰` d'une suite exacte courte) | la rangée de degré 0 des complexes canoniques, lue en tige — le même énoncé que le précédent, dans les notations des complexes assemblés |
+| `shortExact_godementCanonicalObj_zero` | absent | — (aucun énoncé nommé chez Stacks ne dit que `f_* f^*` préserve les suites exactes courtes ; le pendant le plus proche, autre contenu : `StalkHomotopy.lean:558` `quasiIso_godementAugmentation` (0FKS clause (3))) | la rangée de degré 0 des complexes canoniques, au niveau des préfaisceaux |
+| `godementUnits_pullback` | absent | — (le pendant le plus proche : `Basic.lean:475` `godementAugmentation`, l'unité de Godement) | le **carré des unités** est un carré cartésien, sur les sections : sous `Mono (toGodement S.X₃)`, toute section de `S.X₂` dont l'unité est l'image d'une section de Godement de `S.X₁` se relève |
+| `godementUnits_pullback_unique` | absent | — (idem) | l'unicité du relèvement — l'injectivité de `S.f` **sur les sections**, qui ne demande que la monicité de `f` |
+| `godementUnits_pullback_res` | absent | — (idem) | la compatibilité du carré des unités avec la **restriction** à un ouvert plus petit : le couple (relèvement, unité) se restreint au couple attendu |
+| `godementUnits_pullback_res_unique` | absent | — (idem) | l'unicité du relèvement restreint, parmi les sections qui vérifient la première équation |
+
+**Décompte** : 5 couverts, 16 partiels, 47 absents — sur 68 énoncés publics.
+
+**Écarts de cadre, énoncés.** Stacks travaille en **faisceaux de modules sur
+un espace annelé** (`X : RingedSpace`,
+`Cohomology/GodementResolution/Basic.lean:411` ;
+`SheafOfModules (structureSheafRing X)`) ; le lac travaille en
+**préfaisceaux de groupes abéliens** sur la topologie des ouverts. Les deux
+« complexes de Godement » ne sont pas le même objet : chez Stacks, le
+complexe `godementComplex` est le complexe de Moore de l'objet cosimplicial
+de la comonade de Godement (`Cohomology/GodementResolution/Basic.lean:466`),
+de terme de degré `n` l'itérée `(f_* f^*)^{n+1}`
+(`Cohomology/GodementResolution/Basic.lean:482`) ; ici, chaque
+différentielle est le **pas canonique** `godementStep` de la précédente. Les
+clauses (3) et (5) du tag 0FKS portent sur le complexe augmenté **d'un seul
+faisceau** : elles ne disent rien d'une suite exacte courte de faisceaux et
+de ses images. Le verdict dit « couvert / partiel / absent » **avec cette
+ligne** ; il ne dit pas « équivalent importable » — l'import de
+`StacksFrontier` reste hors périmètre.
+
+**Ce que Stacks n'énonce pas, mesuré.** Aucune ligne des 13 fichiers de
+`Topology/Sheaves/` qui mentionnent Godement, ni des sept fichiers hors de
+ce dossier, ne combine « godement » avec un épimorphisme, une suite exacte
+courte ou un complexe court. Au niveau des énoncés, quatre blocs de
+déclaration mélangent les deux vocabulaires ; lus un par un, aucun ne dit
+que `C⁰` préserve les épimorphismes : `derivedδ_eq`
+(`Cohomology/CechDerivedComparison/Assembled.lean:433`) identifie le
+morphisme de raccordement du foncteur dérivé de Čech à celui de la catégorie
+dérivée, pour un complexe court exact muni d'une résolution ; `mono_godUnit`
+(`Cohomology/CechDerivedEffaceability/GodementResolution.lean:200`) dit que
+l'unité `godUnit R M` du préfaisceau `god R M` est un monomorphisme ;
+`hypotheses_godementRowAugmentation`
+(`AlgebraicGeometry/Cohomology/GodementBoundedBelowResolution.lean:196`)
+vérifie les hypothèses `Hypotheses` du complexe double de Godement d'un
+complexe de faisceaux borné inférieurement, augmentation comprise ;
+`augTrans_leftOp_app`
+(`AlgebraicTopology/StandardResolution/Godement.lean:596`) est un lemme
+`rfl` de la résolution standard augmentée d'une comonade. Trois lignes du
+corpus écrivent la classe `Mono` : les deux instances `mono_godUnit`
+(`Cohomology/CechDerivedEffaceability/GodementResolution.lean:200`,
+`Cohomology/CechDerivedEffaceability/GodementAtFourUniverses.lean:230`) et
+le lemme générique `rightDerivedPlus_deltaAxioms`
+(`Cohomology/CechDerived/DerivedDeltaFunctor.lean:221`), qui énonce les
+axiomes de δ-foncteur d'un foncteur dérivé droit — dont « `R⁰ F` préserve le
+monomorphisme d'une suite exacte courte ». Sur 446 déclarations de
+`Topology/Sheaves/` dont le nom contient `preserves`, six portent
+`preservesEpimorphisms` dans leur nom, et aucune n'a pour foncteur
+`f_* f^*` : `closedPushforward_preservesEpimorphisms`,
+`sheafCompose_ulift_preservesEpimorphisms`,
+`liftSheafOfModulesFunctor_preservesEpimorphisms`,
+`preservesEpimorphisms_evaluation_of_subsingleton`,
+`openClassifierSections_preservesEpimorphisms` et
+`preservesEpimorphisms_globalSections_of_isProfiniteStacks`. Aucune des 446
+ne nomme Godement. 69 déclarations de ce dossier nomment à la fois un
+pullback et un pushforward ; 4 portent en plus `Exact`, `injective`,
+`surjective` ou `mono` dans leur nom, et aucune ne nomme Godement. Hors de
+ce dossier, les cinq déclarations dont le nom contient `preserves` portent
+toutes un nom `preservesZeroMorphisms…`, dans
+`AlgebraicGeometry/Cohomology/GodementBoundedBelowResolution.lean`
+(`AlgebraicGeometry/Cohomology/GodementBoundedBelowResolution.lean:64`,
+`AlgebraicGeometry/Cohomology/GodementBoundedBelowResolution.lean:455`,
+`AlgebraicGeometry/Cohomology/GodementBoundedBelowResolution.lean:462`,
+`AlgebraicGeometry/Cohomology/GodementBoundedBelowResolution.lean:514`,
+`AlgebraicGeometry/Cohomology/GodementBoundedBelowResolution.lean:521`) : la
+préservation du morphisme nul, jamais celle d'un épimorphisme. La
+préservation des épimorphismes et des suites exactes courtes par `C⁰` est
+donc classée « absent » : ce n'est pas une lacune de lecture.
 -/
 
 universe u
@@ -92,45 +254,101 @@ variable {X : TopCat.{u}}
 flèches : le degré 0 est la différentielle `d⁰` de la Partie 89, et chaque
 degré suivant est le **pas canonique** (Partie 89) de la flèche précédente —
 `d^{n+1} = godementStep dⁿ`, chaque flèche passant par le conoyau de la
-précédente. -/
+précédente.
+
+**Renvoi Stacks** — *partiel* :
+`Cohomology/GodementResolution/Basic.lean:329` `resolutionComplex` ;
+`Cohomology/GodementResolution/Basic.lean:429`
+`godementSimplicial_left_obj`. Chez Stacks, le complexe est le complexe de
+Moore (faces alternées) de l'objet cosimplicial de Godement et le terme de
+degré `n` est l'itérée `(f_* f^*)^{n+1}`
+(`Cohomology/GodementResolution/Basic.lean:482` `godementComplexEvalIso`) ;
+ici la chaîne est une suite de flèches (`Arrow`) définie par récurrence sur
+le degré, chaque flèche passant par le conoyau de la précédente
+(`d^{n+1} = godementStep dⁿ`) -/
 noncomputable def godementDChain (F : X.Presheaf AddCommGrpCat.{u}) :
     ℕ → Arrow (X.Presheaf AddCommGrpCat.{u})
   | 0 => Arrow.mk (godementCanonicalDZero F)
   | n + 1 => Arrow.mk (godementStep (godementDChain F n).hom)
 
 /-- Le terme de degré `n` de la résolution canonique : le but de la flèche de
-degré `n - 1`, c'est-à-dire `C⁰` du conoyau de la différentielle précédente. -/
+degré `n - 1`, c'est-à-dire `C⁰` du conoyau de la différentielle précédente.
+
+**Renvoi Stacks** — *partiel* :
+`Cohomology/GodementResolution/Basic.lean:482` `godementComplexEvalIso`. Le
+terme de degré `n` est l'itérée `(f_* f^*)^{n+1} F` chez Stacks ; ici c'est
+`C⁰` du conoyau de la différentielle précédente — même contenu, autre route,
+sans comonade ni espace annelé -/
 noncomputable def godementCanonicalObj (F : X.Presheaf AddCommGrpCat.{u}) (n : ℕ) :
     X.Presheaf AddCommGrpCat.{u} :=
   (godementDChain F n).left
 
 /-- La différentielle de degré `n` de la résolution canonique, du terme `n` au
 terme `n + 1` — par construction le pas canonique de la différentielle de
-degré `n - 1`. -/
+degré `n - 1`.
+
+**Renvoi Stacks** — *partiel* :
+`Cohomology/GodementResolution/Basic.lean:329` `resolutionComplex`. La
+différentielle du complexe de Godement est chez Stacks une face alternée du
+complexe de Moore ; ici c'est le **pas canonique** appliqué à la
+différentielle précédente -/
 noncomputable def godementCanonicalD (F : X.Presheaf AddCommGrpCat.{u}) (n : ℕ) :
     godementCanonicalObj F n ⟶ godementCanonicalObj F (n + 1) :=
   (godementDChain F n).hom
 
+/-- L'étage de degré `0` de la résolution canonique est le préfaisceau de
+Godement de `F` (lecture de la chaîne).
+
+**Renvoi Stacks** — *absent* : aucun pendant — recalage `rfl` entre deux
+notations du lac. Le lemme `rfl` qui identifie l'étage de degré 0 au
+préfaisceau de Godement de `F` ; chez Stacks le terme de degré 0 n'est pas
+défini par récurrence, l'égalité n'a pas d'objet -/
 @[simp]
 theorem godementCanonicalObj_zero (F : X.Presheaf AddCommGrpCat.{u}) :
     godementCanonicalObj F 0 = godementPresheaf F :=
   rfl
 
+/-- L'étage de degré `n + 2` est `C⁰` du conoyau de la différentielle de
+degré `n`.
+
+**Renvoi Stacks** — *absent* : aucun pendant — recalage `rfl` entre deux
+notations du lac. Le lemme `rfl` de la récurrence des termes ; l'itérée de
+Stacks n'a pas d'égalité à recaler -/
 theorem godementCanonicalObj_succ (F : X.Presheaf AddCommGrpCat.{u}) (n : ℕ) :
     godementCanonicalObj F (n + 2) =
       godementPresheaf (cokernel (godementCanonicalD F n)) :=
   rfl
 
+/-- La différentielle de degré `0` de la chaîne est `d⁰` (Partie 89).
+
+**Renvoi Stacks** — *absent* : aucun pendant — recalage `rfl` entre deux
+notations du lac. Le recalage `rfl` entre la différentielle de la chaîne et
+la notation `d⁰` de la Partie 89 ; Stacks n'a pas de double notation à
+réconcilier -/
 @[simp]
 theorem godementCanonicalD_zero (F : X.Presheaf AddCommGrpCat.{u}) :
     godementCanonicalD F 0 = godementCanonicalDZero F :=
   rfl
 
+/-- La différentielle de degré `1` de la chaîne est `d¹` (Partie 90).
+
+**Renvoi Stacks** — *absent* : aucun pendant — recalage `rfl` entre deux
+notations du lac. Le recalage `rfl` entre la différentielle de la chaîne et
+la notation `d¹` de la Partie 90 ; Stacks n'a pas de double notation à
+réconcilier -/
 @[simp]
 theorem godementCanonicalD_one (F : X.Presheaf AddCommGrpCat.{u}) :
     godementCanonicalD F 1 = godementCanonicalDOne F :=
   rfl
 
+/-- La récurrence des différentielles : `d^{n+1}` est le pas canonique de
+`dⁿ`.
+
+**Renvoi Stacks** — *absent* : le pendant le plus proche —
+`Cohomology/GodementResolution/StalkHomotopy.lean:155`
+`godementSimplicial_δ`. La formule de récurrence
+`d^{n+1} = godementStep dⁿ` ; chez Stacks les différentielles sont les faces
+`δ` de l'objet cosimplicial, données d'un seul trait -/
 @[simp]
 theorem godementCanonicalD_succ (F : X.Presheaf AddCommGrpCat.{u}) (n : ℕ) :
     godementCanonicalD F (n + 1) = godementStep (godementCanonicalD F n) :=
@@ -140,14 +358,29 @@ theorem godementCanonicalD_succ (F : X.Presheaf AddCommGrpCat.{u}) (n : ℕ) :
 la suivante est nulle, par la null-composition du pas canonique (Partie 89)
 appliquée à la différentielle de degré `n`. C'est ce qui fait de la suite des
 pas canoniques un complexe — là où la suite des unités itérées de la Partie 87
-échouait (témoin injectif). -/
+échouait (témoin injectif).
+
+**Renvoi Stacks** — *partiel* :
+`Cohomology/GodementResolution/Basic.lean:466` `godementComplex` (la
+null-composition est portée par le type `CochainComplex`). La
+null-composition **prouvée** à chaque degré, pour la récurrence
+`d^{n+1} = godementStep dⁿ` -/
 theorem godementCanonicalD_comp_zero (F : X.Presheaf AddCommGrpCat.{u}) (n : ℕ) :
     godementCanonicalD F n ≫ godementCanonicalD F (n + 1) = 0 :=
   comp_godementStep_zero _
 
 /-- Le début du complexe augmenté est un complexe : l'unité de Godement
 composée avec la différentielle de degré 0 est nulle (réénoncé itératif de la
-Partie 89). -/
+Partie 89).
+
+**Renvoi Stacks** — *partiel* :
+`Cohomology/GodementResolution/Basic.lean:337`
+`resolutionAugmentationCondition` ;
+`Cohomology/GodementResolution/Basic.lean:475` `godementAugmentation`. Chez
+Stacks, la null-composition de l'augmentation avec `d⁰` est une condition
+**posée** sur un objet cosimplicial augmenté quelconque d'endofoncteurs ;
+ici elle est **prouvée** pour l'unité `μ = toGodement F`, sur des
+préfaisceaux de groupes abéliens -/
 theorem toGodement_comp_godementCanonicalD (F : X.Presheaf AddCommGrpCat.{u}) :
     toGodement F ≫ godementCanonicalD F 0 = 0 :=
   toGodement_comp_godementCanonicalDZero F
@@ -157,35 +390,65 @@ en objet `CochainComplex` indexé par `ℕ` — termes `C⁰` des conoyaux
 successifs, différentielles données par la récursion
 `d^{n+1} = godementStep dⁿ`, null-composition à tout degré.
 
-Rapport à Stacks : c'est le complexe `F[0] ⟶ f_* f^* F ⟶ f_* f^* f_* f^* F ⟶ ⋯`
-du tag [Stacks 0FKS], formalisé dans `AxiomMath/Stacks` comme le complexe de
-Moore de l'objet cosimplicial de Godement
-(`StacksFrontier/Topology/Sheaves/Cohomology/GodementResolution/Stalk.lean`).
-Notre version l'assemble au niveau **préfaisceau** de groupes abéliens, sans
-espace annelé ni faisceau de modules : c'est la forme que les Parties
-suivantes consomment (tiges, flascuité) sans faisceification. -/
+**Renvoi Stacks** — *partiel* :
+`Cohomology/GodementResolution/Basic.lean:466` `godementComplex` ;
+`Cohomology/GodementResolution/Basic.lean:329` `resolutionComplex`.
+L'assemblage en `CochainComplex` indexé par `ℕ`, au niveau **préfaisceau**
+de groupes abéliens, sans espace annelé ni faisceau de modules — la forme
+que les tranches suivantes consomment (tiges, flascuité) sans
+faisceification -/
 noncomputable def godementCanonicalComplex (F : X.Presheaf AddCommGrpCat.{u}) :
     CochainComplex (X.Presheaf AddCommGrpCat.{u}) ℕ :=
   CochainComplex.of (godementCanonicalObj F) (godementCanonicalD F)
     (godementCanonicalD_comp_zero F)
 
+/-- Les termes du complexe assemblé sont ceux de la chaîne.
+
+**Renvoi Stacks** — *absent* : le pendant le plus proche —
+`Cohomology/GodementResolution/Basic.lean:482` `godementComplexEvalIso`.
+L'interface `rfl` entre le complexe assemblé et la chaîne des termes ; chez
+Stacks le terme est l'itérée, l'égalité n'a pas d'objet -/
 theorem godementCanonicalComplex_X (F : X.Presheaf AddCommGrpCat.{u}) :
     (godementCanonicalComplex F).X = godementCanonicalObj F :=
   rfl
 
+/-- L'étage de degré `0` du complexe assemblé est le préfaisceau de Godement
+de `F`.
+
+**Renvoi Stacks** — *absent* : le pendant le plus proche —
+`Cohomology/GodementResolution/Basic.lean:482` `godementComplexEvalIso`.
+L'interface `rfl` qui identifie l'étage 0 du complexe assemblé au
+préfaisceau de Godement de `F` -/
 theorem godementCanonicalComplex_X_zero (F : X.Presheaf AddCommGrpCat.{u}) :
     (godementCanonicalComplex F).X 0 = godementPresheaf F :=
   rfl
 
+/-- La différentielle du complexe assemblé en degré `n` est celle de la
+chaîne.
+
+**Renvoi Stacks** — *absent* : le pendant le plus proche —
+`Cohomology/GodementResolution/Basic.lean:482` `godementComplexEvalIso`.
+L'interface `rfl` qui identifie la différentielle du complexe assemblé à
+celle de la chaîne -/
 @[simp]
 theorem godementCanonicalComplex_d (F : X.Presheaf AddCommGrpCat.{u}) (n : ℕ) :
     (godementCanonicalComplex F).d n (n + 1) = godementCanonicalD F n :=
   CochainComplex.of_d _ _ _
 
+/-- La différentielle du complexe assemblé en degré `0` est `d⁰`.
+
+**Renvoi Stacks** — *absent* : le pendant le plus proche —
+`Cohomology/GodementResolution/Basic.lean:482` `godementComplexEvalIso`.
+L'interface `rfl` du degré 0 de l'assemblage -/
 theorem godementCanonicalComplex_d_zero (F : X.Presheaf AddCommGrpCat.{u}) :
     (godementCanonicalComplex F).d 0 1 = godementCanonicalDZero F := by
   rw [godementCanonicalComplex_d, godementCanonicalD_zero]
 
+/-- La différentielle du complexe assemblé en degré `1` est `d¹`.
+
+**Renvoi Stacks** — *absent* : le pendant le plus proche —
+`Cohomology/GodementResolution/Basic.lean:482` `godementComplexEvalIso`.
+L'interface `rfl` du degré 1 de l'assemblage -/
 theorem godementCanonicalComplex_d_one (F : X.Presheaf AddCommGrpCat.{u}) :
     (godementCanonicalComplex F).d 1 2 = godementCanonicalDOne F := by
   rw [godementCanonicalComplex_d, godementCanonicalD_one]
@@ -203,7 +466,15 @@ en 93(a) sont les instances `n = 0` du présent énoncé
 augmenté `Fₓ₀ ⟶ (C⁰F)ₓ₀ ⟶ (C¹F)ₓ₀` en `f = μ`
 (`stalk_exact_toGodement_godementCanonicalDZero`). La lecture homologique —
 l'acyclicité `Hⁿ(C⁰F) = 0` pour `n ≥ 1` — est livrée ci-dessous
-(`isZero_stalk_homology_godementCanonicalComplex`). -/
+(`isZero_stalk_homology_godementCanonicalComplex`).
+
+**Renvoi Stacks** — *couvert* :
+`Cohomology/GodementResolution/StalkHomotopy.lean:520`
+`homotopyEquivalences_stalk_godementAugmentation` (0FKS clause (5)) ;
+`Cohomology/GodementResolution/StalkHomotopy.lean:558`
+`quasiIso_godementAugmentation` (clause (3)). Le degré `n` **isolé** — la
+suite courte des images de `dⁿ` en tige est exacte — sans hypothèse de
+faisceau, sur des préfaisceaux de groupes abéliens -/
 theorem stalk_exact_godementCanonicalD (F : X.Presheaf AddCommGrpCat.{u})
     (x₀ : X) (n : ℕ) :
     (ShortComplex.mk
@@ -247,17 +518,14 @@ nul — l'exactitude en `C⁰F` est celle du complexe augmenté
 `F ⟶ C⁰F ⟶ ⋯` (flèche entrante `μ`), déjà établie en chaque tige par
 `stalk_exact_toGodement_godementCanonicalDZero` (Partie 93(a)).
 
-Rapport à Stacks : `AxiomMath/Stacks` couvre cet énoncé, dans une forme plus
-forte, par la clause (5) du tag [Stacks 0FKS]
-(`homotopyEquivalences_stalk_godementAugmentation`, `StalkHomotopy.lean:520`)
-et la clause (3) (`quasiIso_godementAugmentation`, `StalkHomotopy.lean:558`) :
-équivalence d'homotopie des tiges du complexe augmenté, puis exactitude de
-celui-ci et caractère résolution flasque, dans `SheafOfModules`. Les cadres
-diffèrent (faisceau de modules sur un espace annelé là-bas, préfaisceau de
-groupes abéliens quelconque ici) : notre énoncé n'est pas une spécialisation
-du leur, et rien n'est reprouvé ici qu'ils établissent déjà. Ce que notre
-version ajoute est la lecture isolée `Hⁿ = 0` degré par degré, dans la forme
-inconditionnelle que les Parties suivantes réutilisent. -/
+**Renvoi Stacks** — *couvert* :
+`Cohomology/GodementResolution/StalkHomotopy.lean:520`
+`homotopyEquivalences_stalk_godementAugmentation` (0FKS clause (5)) ;
+`Cohomology/GodementResolution/StalkHomotopy.lean:558`
+`quasiIso_godementAugmentation` (clause (3)). La lecture isolée `Hⁿ = 0`
+degré par degré, dans la forme inconditionnelle que les tranches suivantes
+réutilisent ; l'énoncé de Stacks porte sur le complexe augmenté d'un seul
+faisceau -/
 theorem isZero_stalk_homology_godementCanonicalComplex
     (F : X.Presheaf AddCommGrpCat.{u}) (x₀ : X) {n : ℕ} (hn : 1 ≤ n) :
     IsZero ((TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} x₀).obj
@@ -324,14 +592,13 @@ définition du chaînon `godementDChain` en 1), degré `n+2`
 L'assemblage est un tri-cas `exact` — aucune récurrence à écrire, la
 flascuité de chaque étage est celle du préfaisceau de Godement qu'il est.
 
-Rapport à Stacks : la clause (3) du tag [Stacks 0FKS]
-(`quasiIso_godementAugmentation`, `StalkHomotopy.lean:558`) énonce, dans
-`SheafOfModules` sur un espace annelé, que le complexe de Godement est une
-résolution flasque de `F` — la flascuité y est portée par le cadre des
-faisceaux de modules. Notre énoncé est celui du niveau préfaisceau
-(`TopCat.Presheaf.IsFlasque`), étage par étage et sans faisceification :
-c'est ce qui le rend disponible au pin Mathlib actuel (voir la note
-ci-dessous).
+**Renvoi Stacks** — *couvert* :
+`Cohomology/GodementResolution/Basic.lean:499` `isFlasque_godementComplex` ;
+`Cohomology/GodementResolution/Basic.lean:276`
+`isFlasque_iterate_modulePullbackPushforward` (0FKS : chaque terme est un
+module flasque). La flascuité **étage par étage** au niveau préfaisceau
+(`TopCat.Presheaf.IsFlasque`), pour la construction par pas canoniques, sans
+faisceification. Voir la note de cadrage ci-dessous.
 
 Note de cadrage (2026-10-18) : `TopCat.Presheaf.IsFlasque` existe bien dans
 Mathlib (Topology/Sheaves/Flasque.lean) — l'addendum c.6242821964 sur #2159
@@ -389,7 +656,18 @@ de pas canoniques — la verticale droite du carré de conoyaux étant
 `cokernel.map`. Ce lemme générique couvre le carré de base de la
 fonctorialité (`u` l'unité de Godement, verticales `α` et `C⁰α`,
 commutation `toGodement_naturality`) et chacun des carrés itérés
-(`u = dⁿ`, verticales `f n` et `f (n + 1)`). -/
+(`u = dⁿ`, verticales `f n` et `f (n + 1)`).
+
+**Renvoi Stacks** — *partiel* :
+`Cohomology/GodementResolution/StalkHomotopy.lean:155`
+`godementSimplicial_δ` ;
+`Cohomology/GodementResolution/StalkHomotopy.lean:165`
+`godementSimplicial_σ`. La naturalité du pas canonique pour un **carré
+commutatif quelconque** de préfaisceaux, obtenue par `cokernel.map` ; chez
+Stacks elle vient de ce que les faces et les dégénérescences sont des
+transformations naturelles de la comonade de Godement
+(`Cohomology/GodementResolution/Basic.lean:416` `godementComonad`,
+`Cohomology/GodementResolution/Basic.lean:422` `godementSimplicial`) -/
 theorem godementStep_map {A B A' B' : X.Presheaf AddCommGrpCat.{u}}
     (u : A ⟶ B) (u' : A' ⟶ B') (α : A ⟶ A') (β : B ⟶ B') (w : u ≫ β = α ≫ u') :
     godementStep u ≫ godementMapHom (cokernel.map u u' α β w) = β ≫ godementStep u' := by
@@ -412,7 +690,12 @@ theorem godementStep_map {A B A' B' : X.Presheaf AddCommGrpCat.{u}}
 /-- **Le carré identité du conoyau** : une flèche de conoyaux `cokernel.map`
 dont les verticales sont des identités (à équation près) est l'identité.
 Les équations `hα`, `hβ` sont substituées dans le témoin de commutation par
-`subst`, ce qui évite toute réécriture dépendante dans le terme. -/
+`subst`, ce qui évite toute réécriture dépendante dans le terme.
+
+**Renvoi Stacks** — *absent* : aucun pendant — brique de la route par
+conoyaux. Une brique de la route par conoyaux — l'identité du morphisme
+induit sur le conoyau d'un carré identité, prouvée par `cokernel.map_id` ;
+Stacks ne construit pas par conoyaux -/
 theorem cokernel_map_self_id {A B : X.Presheaf AddCommGrpCat.{u}} (u : A ⟶ B)
     (α : A ⟶ A) (β : B ⟶ B) (w : u ≫ β = α ≫ u) (hα : α = 𝟙 A) (hβ : β = 𝟙 B) :
     cokernel.map u u α β w = 𝟙 (cokernel u) := by
@@ -428,7 +711,15 @@ s'obtient en passant au conoyau par `cokernel.map`, la nouvelle verticale
 droite étant alors `C⁰` de la flèche de conoyaux — **sans autoréférence**,
 la donnée du carré courant suffit à construire le suivant. Le carré de base
 est le carré de l'unité (verticales `η` et `C⁰η`, commutation
-`toGodement_naturality`). -/
+`toGodement_naturality`).
+
+**Renvoi Stacks** — *partiel* :
+`Cohomology/GodementResolution/Basic.lean:466` `godementComplex` (l'action
+sur les morphismes est portée par la structure de foncteur) ;
+`Cohomology/GodementResolution/Basic.lean:518`
+`exists_functorial_flasque_godementComplex`. L'action sur les flèches
+**écrite** : un morphisme de `Arrow` à chaque degré, dont la récurrence
+porte les deux verticales et leur commutation en donnée (sans autoréférence) -/
 noncomputable def godementDChainMap (F G : X.Presheaf AddCommGrpCat.{u}) (η : F ⟶ G) :
     ∀ n, godementDChain F n ⟶ godementDChain G n
   | 0 =>
@@ -446,12 +737,25 @@ noncomputable def godementDChainMap (F G : X.Presheaf AddCommGrpCat.{u}) (η : F
             (godementDChainMap F G η n).left (godementDChainMap F G η n).right
             (godementDChainMap F G η n).w.symm).symm)
 
+/-- La verticale droite du morphisme de flèches de degré `0` est `C⁰` de la
+flèche de conoyaux induite par `η` entre le conoyau de `toGodement F` et
+celui de `toGodement G`.
+
+**Renvoi Stacks** — *absent* : aucun pendant — lecture de la définition
+récursive. La verticale droite de l'action au degré 0, lue sur la
+définition ; Stacks tient l'action de la structure de foncteur -/
 theorem godementDChainMap_zero_right (F G : X.Presheaf AddCommGrpCat.{u}) (η : F ⟶ G) :
     (godementDChainMap F G η 0).right =
       godementMapHom (cokernel.map (toGodement F) (toGodement G) η (godementMapHom η)
         (toGodement_naturality η)) :=
   rfl
 
+/-- La verticale droite du morphisme de flèches de degré `n + 1` est `C⁰` de
+la flèche de conoyaux induite par les verticales du degré `n`.
+
+**Renvoi Stacks** — *absent* : aucun pendant — lecture de la définition
+récursive. La verticale droite de l'action au degré `n + 1`, lue sur la
+définition récursive -/
 theorem godementDChainMap_succ_right (F G : X.Presheaf AddCommGrpCat.{u}) (η : F ⟶ G)
     (n : ℕ) :
     (godementDChainMap F G η (n + 1)).right =
@@ -461,11 +765,21 @@ theorem godementDChainMap_succ_right (F G : X.Presheaf AddCommGrpCat.{u}) (η : 
   rfl
 
 /-- **La flèche de degré `n` du morphisme de complexes canoniques** :
-la composante gauche du morphisme de flèches de degré `n`. -/
+la composante gauche du morphisme de flèches de degré `n`.
+
+**Renvoi Stacks** — *partiel* :
+`Cohomology/GodementResolution/Basic.lean:466` `godementComplex` (l'action
+sur les morphismes est portée par la structure de foncteur). Le morphisme de
+chaque terme, **défini explicitement** degré par degré par la récurrence, là
+où Stacks le tient de la fonctorialité de l'itérée -/
 noncomputable def godementCanonicalMap (F G : X.Presheaf AddCommGrpCat.{u}) (η : F ⟶ G)
     (n : ℕ) : godementCanonicalObj F n ⟶ godementCanonicalObj G n :=
   (godementDChainMap F G η n).left
 
+/-- La flèche canonique en degré `0` est `C⁰ η`.
+
+**Renvoi Stacks** — *absent* : aucun pendant — lecture de la définition. La
+flèche de l'action au degré 0, lue sur la définition (`rfl`) -/
 @[simp]
 theorem godementCanonicalMap_zero (F G : X.Presheaf AddCommGrpCat.{u}) (η : F ⟶ G) :
     godementCanonicalMap F G η 0 = godementMapHom η :=
@@ -474,7 +788,13 @@ theorem godementCanonicalMap_zero (F G : X.Presheaf AddCommGrpCat.{u}) (η : F �
 /-- **La commutation du carré de degré `n`** : la flèche de degré `n` suivie
 de la différentielle de `G` égale la différentielle de `F` suivie de la
 flèche de degré `n + 1` — le carré porté par l'état de récurrence, dans
-l'orientation qu'exige l'assemblage `CochainComplex.ofHom`. -/
+l'orientation qu'exige l'assemblage `CochainComplex.ofHom`.
+
+**Renvoi Stacks** — *partiel* :
+`Cohomology/GodementResolution/Basic.lean:466` `godementComplex` (la
+commutation avec la différentielle est portée par le type `CochainComplex`).
+La commutation avec la différentielle **prouvée** degré par degré, pour la
+définition explicite du lac -/
 theorem godementCanonicalD_map (F G : X.Presheaf AddCommGrpCat.{u}) (η : F ⟶ G)
     (n : ℕ) :
     godementCanonicalMap F G η n ≫ godementCanonicalD G n =
@@ -486,7 +806,11 @@ la flèche `coker dⁿ_F ⟶ coker dⁿ_G` induite par le carré commutatif du
 morphisme de flèches de degré `n` — verticales `f n` (gauche) et `f (n + 1)`
 (droite), commutation `(godementDChainMap F G η n).w`. C'est le maillon par
 lequel la nullité des flèches d'étages doit se transporter de degré en
-degré. -/
+degré.
+
+**Renvoi Stacks** — *absent* : aucun pendant — brique de la route par
+conoyaux. Le morphisme induit sur les conoyaux des différentielles —
+intermédiaire de la récurrence par pas canoniques, sans objet chez Stacks -/
 noncomputable def godementCokernelMap (F G : X.Presheaf AddCommGrpCat.{u}) (η : F ⟶ G)
     (n : ℕ) : cokernel (godementCanonicalD F n) ⟶ cokernel (godementCanonicalD G n) :=
   cokernel.map (godementCanonicalD F n) (godementCanonicalD G n)
@@ -498,7 +822,10 @@ le `godementMapHom` de la flèche de conoyaux de degré `n` — la verticale
 droite du carré de degré `n + 1` est `C⁰` de la flèche de conoyaux de degré
 `n`, et la flèche de degré `n + 2` est cette verticale droite. Lecture `rfl`
 de `godementDChainMap_succ_right` composée à la définition de
-`godementCanonicalMap`. -/
+`godementCanonicalMap`.
+
+**Renvoi Stacks** — *absent* : aucun pendant — lecture de la définition. La
+flèche de l'action au degré `n + 2`, lue sur la définition (`rfl`) -/
 theorem godementCanonicalMap_succ_two (F G : X.Presheaf AddCommGrpCat.{u}) (η : F ⟶ G)
     (n : ℕ) :
     godementCanonicalMap F G η (n + 2) =
@@ -509,7 +836,10 @@ theorem godementCanonicalMap_succ_two (F G : X.Presheaf AddCommGrpCat.{u}) (η :
 `godementMapHom` de la flèche de conoyaux de l'unité — le cran `0` de la
 récursion de `godementDChainMap` porte la forme `μ` (l'unité, différentielle
 de degré « -1 »), pas encore la forme `dⁿ`. Lecture `rfl` de
-`godementDChainMap_zero_right`. -/
+`godementDChainMap_zero_right`.
+
+**Renvoi Stacks** — *absent* : aucun pendant — lecture de la définition. La
+flèche de l'action au degré 1, lue sur la définition -/
 theorem godementCanonicalMap_one (F G : X.Presheaf AddCommGrpCat.{u}) (η : F ⟶ G) :
     godementCanonicalMap F G η 1 =
       godementMapHom (cokernel.map (toGodement F) (toGodement G) η (godementMapHom η)
@@ -522,7 +852,14 @@ préfaisceaux `η : F ⟶ G` induit un morphisme de complexes de cochaînes
 `n` la `godementCanonicalMap` ci-dessus, commutation celle de
 `godementCanonicalD_map`. La frontière nommée par la Partie 95 est fermée :
 la Partie 92 avait posé l'objet, le voici doté de son action sur les
-morphismes [God58, Chap. II §4.1]. -/
+morphismes [God58, Chap. II §4.1].
+
+**Renvoi Stacks** — *partiel* :
+`Cohomology/GodementResolution/Basic.lean:466` `godementComplex` ;
+`Cohomology/GodementResolution/Basic.lean:518`
+`exists_functorial_flasque_godementComplex` (0FKS : le complexe fonctoriel à
+termes flasques). Le morphisme de complexes **assemblé** à partir des
+flèches de termes, en préfaisceaux de groupes abéliens -/
 noncomputable def godementCanonicalComplexMap (F G : X.Presheaf AddCommGrpCat.{u})
     (η : F ⟶ G) :
     godementCanonicalComplex F ⟶ godementCanonicalComplex G :=
@@ -533,6 +870,12 @@ noncomputable def godementCanonicalComplexMap (F G : X.Presheaf AddCommGrpCat.{u
       rw [godementCanonicalComplex_d, godementCanonicalComplex_d]
       exact godementCanonicalD_map F G η n)
 
+/-- La composante en degré `n` du morphisme de complexes est la flèche
+canonique de degré `n`.
+
+**Renvoi Stacks** — *absent* : aucun pendant — lecture de la définition. La
+composante en degré `n` du morphisme de complexes, lue sur l'assemblage
+(`rfl`) -/
 @[simp]
 theorem godementCanonicalComplexMap_f (F G : X.Presheaf AddCommGrpCat.{u}) (η : F ⟶ G)
     (n : ℕ) :
@@ -542,7 +885,12 @@ theorem godementCanonicalComplexMap_f (F G : X.Presheaf AddCommGrpCat.{u}) (η :
 /-- **La fonctorialité respecte l'identité, flèche de degré par flèche de
 degré** : la récurrence porte les deux verticales, et l'hypothèse
 d'induction aussi — c'est elle qui permet d'appliquer le carré identité du
-conoyau à chaque étage, sans réécriture dépendante dans le terme. -/
+conoyau à chaque étage, sans réécriture dépendante dans le terme.
+
+**Renvoi Stacks** — *partiel* :
+`Cohomology/GodementResolution/Basic.lean:466` `godementComplex` (l'identité
+est portée par la structure de foncteur). La loi d'identité **prouvée** par
+récurrence sur le degré, pour la définition explicite du lac -/
 theorem godementCanonicalMap_id (F : X.Presheaf AddCommGrpCat.{u}) :
     ∀ n, godementCanonicalMap F F (𝟙 F) n = 𝟙 (godementCanonicalObj F n) := by
   intro n
@@ -566,7 +914,12 @@ theorem godementCanonicalMap_id (F : X.Presheaf AddCommGrpCat.{u}) :
   exact (key n).1
 
 /-- **Le morphisme de complexes induit par l'identité est l'identité** :
-composante par composante, `godementCanonicalComplexMap (𝟙 F) = 𝟙`. -/
+composante par composante, `godementCanonicalComplexMap (𝟙 F) = 𝟙`.
+
+**Renvoi Stacks** — *partiel* :
+`Cohomology/GodementResolution/Basic.lean:466` `godementComplex` (l'identité
+est portée par la structure de foncteur). La loi d'identité au niveau des
+complexes assemblés -/
 theorem godementCanonicalComplexMap_id (F : X.Presheaf AddCommGrpCat.{u}) :
     godementCanonicalComplexMap F F (𝟙 F) = 𝟙 (godementCanonicalComplex F) := by
   ext n
@@ -607,7 +960,12 @@ témoin `w2` — induisent le carré composé de verticales `γ = α ≫ α'` et
 flèches de conoyaux. Les verticales composées sont des **données**
 accompagnées de leurs équations de définition `hγ`, `hδ` (schéma de
 `cokernel_map_self_id` : la substitution évite toute réécriture
-dépendante dans le terme). -/
+dépendante dans le terme).
+
+**Renvoi Stacks** — *absent* : aucun pendant — brique de la route par
+conoyaux. La composition des morphismes induits sur les conoyaux de deux
+carrés composables, prouvée par la propriété universelle du conoyau
+(`Cofork.IsColimit.hom_ext`) ; sans objet chez Stacks -/
 theorem cokernel_map_comp {A B A' B' A'' B'' : X.Presheaf AddCommGrpCat.{u}}
     (u : A ⟶ B) (u' : A' ⟶ B') (u'' : A'' ⟶ B'')
     (α : A ⟶ A') (β : B ⟶ B') (α' : A' ⟶ A'') (β' : B' ⟶ B'')
@@ -641,7 +999,12 @@ l'action de `η ≫ θ` est le composé des actions — la récurrence appariée
 `godementCanonicalMap_id`, avec `cokernel_map_comp` dans le rôle que
 `cokernel_map_self_id` tient pour l'identité : l'hypothèse d'induction
 fournit les équations des deux verticales composées, le lemme générique
-les substitue dans la flèche de conoyaux du carré composé. -/
+les substitue dans la flèche de conoyaux du carré composé.
+
+**Renvoi Stacks** — *partiel* :
+`Cohomology/GodementResolution/Basic.lean:466` `godementComplex` (la
+composition est portée par la structure de foncteur). La loi de composition
+**prouvée** degré par degré, la récurrence appariée de celle de l'identité -/
 theorem godementCanonicalMap_comp (F G H : X.Presheaf AddCommGrpCat.{u})
     (η : F ⟶ G) (θ : G ⟶ H) :
     ∀ n, godementCanonicalMap F H (η ≫ θ) n =
@@ -683,7 +1046,12 @@ en `F` de la résolution canonique est complète — avec
 `η ↦ godementCanonicalComplexMap η` est un foncteur de
 `X.Presheaf AddCommGrpCat` dans les complexes de cochaînes. Reste, pour la
 cohomologie de Godement, la suite exacte longue (brique 3 de la Partie
-95). -/
+95).
+
+**Renvoi Stacks** — *partiel* :
+`Cohomology/GodementResolution/Basic.lean:466` `godementComplex` (la
+composition est portée par la structure de foncteur). La loi de composition
+au niveau des complexes assemblés -/
 theorem godementCanonicalComplexMap_comp (F G H : X.Presheaf AddCommGrpCat.{u})
     (η : F ⟶ G) (θ : G ⟶ H) :
     godementCanonicalComplexMap F H (η ≫ θ) =
@@ -716,12 +1084,19 @@ godementFunctor` (tranche 2).
 
 La **frontière nommée** reste la SES degreewise des complexes canoniques
 eux-mêmes (`ShortExact` de complexes, pas de préfaisceaux en un ouvert) : elle
-exige le relèvement flasque (`epi_of_shortExact_of_isFlasqueSieves`, Partie 94)
+exige le relèvement flasque (`epi_of_shortExact_of_isFlasqueSieves`, Partie 82)
 ou l'échelle de séparabilité — c'est la tranche 2, pour la Partie 99.
 -/
 
 /-- `C⁰` envoie le morphisme nul sur le morphisme nul : point par point, le
-foncteur tige est additif (instance `Presheaf.stalkFunctor.Additive`). -/
+foncteur tige est additif (instance `Presheaf.stalkFunctor.Additive`).
+
+**Renvoi Stacks** — *absent* : le pendant le plus proche —
+`AlgebraicGeometry/Cohomology/GodementBoundedBelowResolution.lean:64`
+`preservesZeroMorphisms_godementComplex`. La forme **appliquée** — sur une
+section, en un ouvert, par le foncteur tige ; Stacks énonce la préservation
+des morphismes nuls pour le foncteur complexe de Godement, sans la couche
+des sections -/
 theorem godementHomApp_zero_mor {F G : X.Presheaf AddCommGrpCat.{u}}
     (U : Opens X) (s : godementSection F U) :
     godementHomApp (0 : F ⟶ G) U s = 0 := by
@@ -732,13 +1107,24 @@ theorem godementHomApp_zero_mor {F G : X.Presheaf AddCommGrpCat.{u}}
   rfl
 
 /-- **`C⁰` préserve les morphismes nuls** — le prérequis pour que
-`ShortComplex.map godementFunctor` ait un sens (tranche 2). -/
+`ShortComplex.map godementFunctor` ait un sens (tranche 2).
+
+**Renvoi Stacks** — *couvert* :
+`AlgebraicGeometry/Cohomology/GodementBoundedBelowResolution.lean:64`
+`preservesZeroMorphisms_godementComplex` (hors de `Topology/Sheaves/`). Le
+degré 0 seul, isolé, sur des préfaisceaux de groupes abéliens -/
 theorem godementMapHom_zero {F G : X.Presheaf AddCommGrpCat.{u}} :
     godementMapHom (0 : F ⟶ G) = 0 := by
   ext U s
   funext x
   exact congrFun (godementHomApp_zero_mor U s) x
 
+/-- `C⁰` préserve les morphismes nuls (instance de foncteur).
+
+**Renvoi Stacks** — *couvert* :
+`AlgebraicGeometry/Cohomology/GodementBoundedBelowResolution.lean:64`
+`preservesZeroMorphisms_godementComplex` (hors de `Topology/Sheaves/`).
+L'instance pour le seul foncteur `C⁰` (degré 0), sans hypothèse de faisceau -/
 instance godementFunctor_preservesZeroMorphisms :
     (godementFunctor (X := X)).PreservesZeroMorphisms where
   map_zero _ _ := godementMapHom_zero
@@ -746,7 +1132,14 @@ instance godementFunctor_preservesZeroMorphisms :
 /-- **Surjectivité point par point** : si `φ` est épi, l'action de `C⁰φ` sur les
 sections est surjective en chaque ouvert — chaque composante est surjective sur
 la tige (`epi_stalkFunctor_map_of_epi`, P93), et une préimage par composante
-est une section de Godement : c'est exactement la liberté du produit. -/
+est une section de Godement : c'est exactement la liberté du produit.
+
+**Renvoi Stacks** — *absent* : aucun énoncé nommé chez Stacks ne dit que
+`f_* f^*` préserve les épimorphismes ; le pendant le plus proche, autre
+contenu : `Cohomology/GodementResolution/StalkHomotopy.lean:558`
+`quasiIso_godementAugmentation`. La surjectivité **sur les sections** :
+chaque composante est surjective sur la tige et une préimage par composante
+est une section de Godement — la liberté du produit des germes -/
 theorem godementHomApp_surjective_of_epi {F G : X.Presheaf AddCommGrpCat.{u}}
     (φ : F ⟶ G) [Epi φ] (U : Opens X) :
     Function.Surjective (godementHomApp φ U) := by
@@ -758,7 +1151,13 @@ theorem godementHomApp_surjective_of_epi {F G : X.Presheaf AddCommGrpCat.{u}}
   exact ⟨s, funext hs⟩
 
 /-- **`C⁰` préserve les épimorphismes** : composante par composante dans les
-ouverts, via `NatTrans.epi_iff_epi_app`. -/
+ouverts, via `NatTrans.epi_iff_epi_app`.
+
+**Renvoi Stacks** — *absent* : aucun énoncé nommé chez Stacks ne dit que
+`f_* f^*` préserve les épimorphismes ; le pendant le plus proche, autre
+contenu : `Cohomology/GodementResolution/StalkHomotopy.lean:558`
+`quasiIso_godementAugmentation`. La montée catégorielle : `C⁰ φ` est un
+épimorphisme pour tout épimorphisme `φ` de préfaisceaux -/
 theorem epi_godementMapHom_of_epi {F G : X.Presheaf AddCommGrpCat.{u}}
     (φ : F ⟶ G) [Epi φ] : Epi (godementMapHom φ) :=
   (NatTrans.epi_iff_epi_app _).mpr fun U =>
@@ -766,7 +1165,14 @@ theorem epi_godementMapHom_of_epi {F G : X.Presheaf AddCommGrpCat.{u}}
       (godementHomApp_surjective_of_epi φ U.unop)
 
 /-- Le composant en un ouvert de `C⁰(S.f) ≫ C⁰(S.g)` est nul : fonctorialité +
-nullité de `S.f ≫ S.g`. -/
+nullité de `S.f ≫ S.g`.
+
+**Renvoi Stacks** — *absent* : le pendant le plus proche —
+`AlgebraicGeometry/Cohomology/GodementBoundedBelowResolution.lean:64`
+`preservesZeroMorphisms_godementComplex`. La null-composition de l'image
+`C⁰` d'un complexe court, **lue sur les sections** — conséquence de la
+préservation des morphismes nuls et de la composition, que Stacks n'écrit
+pas à ce niveau -/
 theorem comp_app_godementMapHom {S : ShortComplex (X.Presheaf AddCommGrpCat.{u})}
     (U : Opens X) :
     (godementMapHom S.f).app (op U) ≫ (godementMapHom S.g).app (op U) = 0 := by
@@ -776,7 +1182,15 @@ theorem comp_app_godementMapHom {S : ShortComplex (X.Presheaf AddCommGrpCat.{u})
 /-- **Exactitude de `C⁰` en chaque ouvert, forme elementwise** : si `F₁ → F₂ → F₃`
 est exacte, toute section de Godement de `F₂` annulée par `C⁰g` se relève en une
 section de Godement de `F₁` — germe par germe, via `stalkFunctor_map_exact`
-(P93) et un choix de préimages composante par composante. -/
+(P93) et un choix de préimages composante par composante.
+
+**Renvoi Stacks** — *absent* : aucun énoncé nommé chez Stacks ne dit que
+`f_* f^*` préserve l'exactitude à travers un complexe court ; le pendant le
+plus proche, autre contenu :
+`Cohomology/GodementResolution/StalkHomotopy.lean:558`
+`quasiIso_godementAugmentation`. L'exactitude de l'image `C⁰` d'un complexe
+court de préfaisceaux, **sur les sections** : toute section dont l'image
+s'annule admet une préimage -/
 theorem exact_godementHomApp {S : ShortComplex (X.Presheaf AddCommGrpCat.{u})}
     (hS : S.Exact) (U : Opens X) (y : godementSection S.X₂ U)
     (hy : godementHomApp S.g U y = 0) :
@@ -791,7 +1205,14 @@ theorem exact_godementHomApp {S : ShortComplex (X.Presheaf AddCommGrpCat.{u})}
 /-- **L'exactitude se transporte en chaque ouvert** : si `F₁ → F₂ → F₃` est
 exacte, la suite de groupes abéliens `C⁰F₁(U) → C⁰F₂(U) → C⁰F₃(U)` est exacte.
 C'est la forme évaluée que consomment la tranche 2 (SES degreewise) et la
-Partie 99 (LES). -/
+Partie 99 (LES).
+
+**Renvoi Stacks** — *absent* : aucun énoncé nommé chez Stacks ne dit que
+`f_* f^*` préserve l'exactitude à travers un complexe court ; le pendant le
+plus proche, autre contenu :
+`Cohomology/GodementResolution/StalkHomotopy.lean:558`
+`quasiIso_godementAugmentation`. La même exactitude, en complexe court de
+groupes abéliens évalué en un ouvert -/
 theorem exact_app_godementMapHom {S : ShortComplex (X.Presheaf AddCommGrpCat.{u})}
     (hS : S.Exact) (U : Opens X) :
     (ShortComplex.mk ((godementMapHom S.f).app (op U)) ((godementMapHom S.g).app (op U))
@@ -805,7 +1226,14 @@ préserve les courtes exactes, évalué en chaque ouvert — le mono vient de la
 Partie 86 (`godementMapHom_mono`), l'épi et l'exactitude de cette Partie.
 Tranche 1 de la brique 3 de la Partie 95 — la tranche 2 (SES degreewise des
 complexes canoniques, qui exige le relèvement flasque) et la Partie 99
-(assemblage de la LES) la consommeront. -/
+(assemblage de la LES) la consommeront.
+
+**Renvoi Stacks** — *absent* : aucun énoncé nommé chez Stacks ne dit que
+`f_* f^*` préserve l'exactitude à travers un complexe court ; le pendant le
+plus proche, autre contenu :
+`Cohomology/GodementResolution/StalkHomotopy.lean:558`
+`quasiIso_godementAugmentation`. La suite courte exacte des sections de
+l'image `C⁰`, en un ouvert -/
 theorem shortExact_app_godementMapHom {S : ShortComplex (X.Presheaf AddCommGrpCat.{u})}
     (hS : S.ShortExact) (U : Opens X) :
     (ShortComplex.mk ((godementMapHom S.f).app (op U)) ((godementMapHom S.g).app (op U))
@@ -838,12 +1266,17 @@ Partie 86, l'épi et l'exactitude pointwise la Partie 98.
 La **frontière nommée** reste le rang `n + 1` : les étages du complexe
 canonique sont `C^{n+2} = C⁰(coker dⁿ)` (P92), donc l'itération exige la SES
 des conoyaux, dont le connecteur serpent `δ = -kernel.ι ≫ cokernel.π`
-(`kernelCokernelCompSequence`) doit s'annuler — relèvement flasque (Partie 94)
+(`kernelCokernelCompSequence`) doit s'annuler — relèvement flasque (Partie 82)
 ou échelle de séparabilité. C'est la tranche suivante.
 -/
 
 /-- Le composant en un ouvert d'une composition nulle de transformations
-naturelles est nul : le champ `zero` du short complexe, évalué. -/
+naturelles est nul : le champ `zero` du short complexe, évalué.
+
+**Renvoi Stacks** — *absent* : aucun énoncé nommé chez Stacks sur
+l'évaluation d'un complexe court de préfaisceaux en un ouvert. L'évaluation
+en un ouvert d'un complexe court de préfaisceaux est un complexe court :
+brique de calcul du lac -/
 theorem shortComplex_app_zero {S : ShortComplex (X.Presheaf AddCommGrpCat.{u})}
     (U : Opens X) :
     S.f.app (op U) ≫ S.g.app (op U) = 0 := by
@@ -858,7 +1291,13 @@ composante et de zéro. Pont de transport entre (co)limites de préfaisceaux et
 (`parallelPair (g.app _) 0`) ne sont même pas le même foncteur au sens
 syntaxique, et les `limit.π` des deux mondes ne s'apparient pas. La preuve
 est un `Functor.ext` : les trois morphismes de l'index (`left`, `right`,
-`id`) se vérifient par réduction définitionnelle. -/
+`id`) se vérifient par réduction définitionnelle.
+
+**Renvoi Stacks** — *absent* : le pendant le plus proche —
+`Cohomology/MayerVietoris/ColimitDescent.lean:64`
+`jointlyFaithful_evaluation`. L'évaluation en un ouvert de la paire
+parallèle `(g, 0)` : brique de transport des limites, sans énoncé
+correspondant chez Stacks -/
 theorem parallelPair_comp_zero_eval {F G : X.Presheaf AddCommGrpCat.{u}} (g : F ⟶ G)
     (U : Opens X) :
     parallelPair g 0 ⋙ (evaluation (Opens X)ᵒᵖ AddCommGrpCat.{u}).obj (op U) =
@@ -874,7 +1313,12 @@ theorem parallelPair_comp_zero_eval {F G : X.Presheaf AddCommGrpCat.{u}} (g : F 
       rfl
 
 /-- **Le `parallelPair` du conoyau s'évalue composante par composante** : le
-jumeau du lemme précédent pour la forme `parallelPair 0 f` du conoyau. -/
+jumeau du lemme précédent pour la forme `parallelPair 0 f` du conoyau.
+
+**Renvoi Stacks** — *absent* : le pendant le plus proche —
+`Cohomology/MayerVietoris/ColimitDescent.lean:64`
+`jointlyFaithful_evaluation`. L'évaluation en un ouvert de la paire
+parallèle `(0, f)` : la même brique, pour l'autre orientation -/
 theorem parallelPair_zero_comp_eval {F G : X.Presheaf AddCommGrpCat.{u}} (f : F ⟶ G)
     (U : Opens X) :
     parallelPair 0 f ⋙ (evaluation (Opens X)ᵒᵖ AddCommGrpCat.{u}).obj (op U) =
@@ -892,7 +1336,12 @@ theorem parallelPair_zero_comp_eval {F G : X.Presheaf AddCommGrpCat.{u}} (f : F 
 /-- **Le composant en `U` du `kernel.ι` de la catégorie de foncteurs** : le
 `limit.π` du foncteur évalué, l'isomorphisme `limitObjIsoLimitCompEvaluation`
 étant consommé côté gauche. Brique Mathlib (`FunctorCategory`) reposée ici
-avec le `parallelPair g 0` du noyau, pour l'interface de cette Partie. -/
+avec le `parallelPair g 0` du noyau, pour l'interface de cette Partie.
+
+**Renvoi Stacks** — *absent* : le pendant le plus proche —
+`Cohomology/MayerVietoris/ColimitDescent.lean:64`
+`jointlyFaithful_evaluation`. L'injection du noyau, transportée par
+l'isomorphisme `limitObjIsoLimitCompEvaluation` : brique de calcul -/
 theorem kernel_ι_app {F G : X.Presheaf AddCommGrpCat.{u}} (g : F ⟶ G) (U : Opens X) :
     (limitObjIsoLimitCompEvaluation (parallelPair g 0) (op U)).hom ≫
       limit.π (parallelPair g 0 ⋙ (evaluation (Opens X)ᵒᵖ AddCommGrpCat.{u}).obj (op U))
@@ -902,7 +1351,12 @@ theorem kernel_ι_app {F G : X.Presheaf AddCommGrpCat.{u}} (g : F ⟶ G) (U : Op
 
 /-- **Le composant en `U` du `cokernel.π` de la catégorie de foncteurs** : le
 `colimit.ι` du foncteur évalué, l'isomorphisme
-`colimitObjIsoColimitCompEvaluation` étant consommé côté droit. -/
+`colimitObjIsoColimitCompEvaluation` étant consommé côté droit.
+
+**Renvoi Stacks** — *absent* : le pendant le plus proche —
+`Cohomology/MayerVietoris/ColimitDescent.lean:64`
+`jointlyFaithful_evaluation`. La projection du conoyau de la paire `(0, f)`,
+transportée par `colimitObjIsoColimitCompEvaluation` : brique de calcul -/
 theorem cokernel_π_app {F G : X.Presheaf AddCommGrpCat.{u}} (f : F ⟶ G) (U : Opens X) :
     (colimit.ι (parallelPair 0 f) WalkingParallelPair.one).app (op U) ≫
       (colimitObjIsoColimitCompEvaluation (parallelPair 0 f) (op U)).hom =
@@ -914,7 +1368,12 @@ theorem cokernel_π_app {F G : X.Presheaf AddCommGrpCat.{u}} (f : F ⟶ G) (U : 
 f-first du précédent — la forme sous laquelle `cokernel.π` se déplie
 réellement (`cokernel.π f = coequalizer.π f 0 = colimit.ι (parallelPair f 0)
 one`, par `rfl` au pin Mathlib), utilisée quand le but vit déjà côté
-catégorie de foncteurs. -/
+catégorie de foncteurs.
+
+**Renvoi Stacks** — *absent* : le pendant le plus proche —
+`Cohomology/MayerVietoris/ColimitDescent.lean:64`
+`jointlyFaithful_evaluation`. La projection du conoyau de la paire
+`(f, 0)` : la même brique, pour l'autre orientation -/
 theorem cokernel_π_app' {F G : X.Presheaf AddCommGrpCat.{u}} (f : F ⟶ G) (U : Opens X) :
     (colimit.ι (parallelPair f 0) WalkingParallelPair.one).app (op U) ≫
       (colimitObjIsoColimitCompEvaluation (parallelPair f 0) (op U)).hom =
@@ -932,7 +1391,16 @@ par composante (`S.map (eval U)` a pour homologie `(eval U).obj S.homology`
 via `mapHomologyIso`, l'évaluation préservant limites et colimites finies), et
 un foncteur est nul ssi il l'est en chaque objet (`Functor.isZero_iff`). On
 évite ainsi tout transport de diagramme (le `rw` d'un `parallelPair` à
-l'intérieur d'un `limit.π` casse le motive dépendant). -/
+l'intérieur d'un `limit.π` casse le motive dépendant).
+
+**Renvoi Stacks** — *partiel* :
+`Cohomology/MayerVietoris/ColimitDescent.lean:71`
+`shortComplex_exact_of_pointwise` ;
+`Cohomology/MayerVietoris/ColimitDescent.lean:64`
+`jointlyFaithful_evaluation`. L'**équivalence** entre l'exactitude et
+l'exactitude en chaque ouvert, pour un complexe court de préfaisceaux de
+groupes abéliens — Stacks énonce le sens suffisant, déduit de la même
+équivalence générique des foncteurs d'évaluation -/
 theorem shortComplex_exact_iff_app {S : ShortComplex (X.Presheaf AddCommGrpCat.{u})}
     [S.HasHomology] :
     S.Exact ↔ ∀ U : Opens X,
@@ -976,8 +1444,14 @@ l'épi (`epi_godementMapHom_of_epi`) et l'exactitude pointwise (`exact_app_`
 `godementMapHom`) la Partie 98, l'assemblage par le pont
 `shortComplex_exact_iff_app` de cette Partie. C'est la fondation rang 0 de
 l'itération ; le rang `n + 1` (étages `C^{n+2} = C⁰(coker dⁿ)`, P92) exige en
-plus l'annulation du connecteur serpent — relèvement flasque (P94) ou échelle
-de séparabilité, tranche suivante. -/
+plus l'annulation du connecteur serpent — relèvement flasque (P82) ou échelle
+de séparabilité, tranche suivante.
+
+**Renvoi Stacks** — *absent* : aucun énoncé nommé chez Stacks ne dit que
+`f_* f^*` préserve les suites exactes courtes ; le pendant le plus proche,
+autre contenu : `Cohomology/GodementResolution/StalkHomotopy.lean:558`
+`quasiIso_godementAugmentation` (0FKS clause (3)). La suite courte exacte
+image par `ShortComplex.map godementFunctor`, au niveau des préfaisceaux -/
 theorem shortExact_map_godementFunctor {S : ShortComplex (X.Presheaf AddCommGrpCat.{u})}
     (hS : S.ShortExact) : (S.map godementFunctor).ShortExact := by
   have : Mono S.f := hS.mono_f
@@ -1035,7 +1509,13 @@ ressuscitation verbatim ; le module est à `sorry` nul et la
 /-- **Le degré 0 de la nullité des flèches d'étages** (Partie 100, cran
 d'amorçage, PROUVÉ) : `C⁰` d'un composé nul est nul — la fonctorialité de
 `godementMapHom` (P96) transporte le champ `zero` du short complexe `S` au
-degré `0`. -/
+degré `0`.
+
+**Renvoi Stacks** — *absent* : le pendant le plus proche —
+`AlgebraicGeometry/Cohomology/GodementBoundedBelowResolution.lean:64`
+`preservesZeroMorphisms_godementComplex`. La nullité des flèches d'étages en
+degré 0, dans la construction par pas canoniques : l'image `C⁰` d'un
+complexe court est un complexe court -/
 theorem godementCanonicalMap_comp_zero_zero {S : ShortComplex (X.Presheaf AddCommGrpCat.{u})} :
     godementCanonicalMap S.X₁ S.X₂ S.f 0 ≫ godementCanonicalMap S.X₂ S.X₃ S.g 0 = 0 := by
   rw [godementCanonicalMap_zero, godementCanonicalMap_zero]
@@ -1047,6 +1527,12 @@ theorem godementCanonicalMap_comp_zero_zero {S : ShortComplex (X.Presheaf AddCom
   show godementMapHom S.f ≫ godementMapHom S.g = 0
   rw [← godementMapHom_comp, S.zero, godementMapHom_zero]
 
+/-- La verticale gauche du morphisme de flèches de degré `n + 1` est la
+verticale droite du degré `n`.
+
+**Renvoi Stacks** — *absent* : aucun pendant — lecture de la définition
+récursive. La verticale gauche de l'action au degré `n + 1`, lue sur la
+définition -/
 theorem godementDChainMap_succ_left (F G : X.Presheaf AddCommGrpCat.{u}) (η : F ⟶ G)
     (n : ℕ) :
     (godementDChainMap F G η (n + 1)).left = (godementDChainMap F G η n).right :=
@@ -1065,7 +1551,12 @@ pour tout `n ≥ 0` — donc tous les crans `≥ 2` une fois `P 1` acquis. Le
 cran `1` (forme `μ`) n'est PAS une instance de ce maillon (son analogue
 `Q_μ` se réduit circulairement à `P 1`) : il est fermé à part, **sans
 hypothèse**, par `godementCokernelMap_comp_rank_one` — le serpent de rang
-`0` reste réservé à la cible hard (`hsep` sur le connecteur `δ`). -/
+`0` reste réservé à la cible hard (`hsep` sur le connecteur `δ`).
+
+**Renvoi Stacks** — *absent* : aucun pendant — brique de la route par
+conoyaux. La nullité des flèches induites sur les conoyaux, sous l'hypothèse
+de nullité au degré suivant — le chaînon de la récurrence dans la route par
+pas canoniques -/
 theorem godementCokernelMap_comp {S : ShortComplex (X.Presheaf AddCommGrpCat.{u})}
     (n : ℕ)
     (h : godementCanonicalMap S.X₁ S.X₂ S.f (n + 1) ≫
@@ -1097,7 +1588,10 @@ par `godementMapHom_comp`, `S.zero` et `godementMapHom_zero` ; la projection
 étant un épi, `cancel_epi` conclut. C'est la pièce qui manquait au plancher de
 l'induction `P (n+1) → Q n → P (n+2)` : le cran `1` ne relève donc **pas** du
 connecteur du serpent de rang 0 — celui-ci reste l'organe de la cible hard
-(mono/épi des étages et annihilation du connecteur par `hsep`/`hres`). -/
+(mono/épi des étages et annihilation du connecteur par `hsep`/`hres`).
+
+**Renvoi Stacks** — *absent* : aucun pendant — brique de la route par
+conoyaux. Le cas de rang 1 de la même nullité, écrit sur `cokernel.map` -/
 theorem godementCokernelMap_comp_rank_one
     {S : ShortComplex (X.Presheaf AddCommGrpCat.{u})} :
     cokernel.map (toGodement S.X₁) (toGodement S.X₂) S.f (godementMapHom S.f)
@@ -1123,7 +1617,12 @@ theorem godementCokernelMap_comp_rank_one
 degré `1`. Par `godementCanonicalMap_one` aux deux facteurs il ne dépend que
 des deux flèches de conoyaux des unités, et `← godementMapHom_comp` le ramène
 au maillon de base `godementCokernelMap_comp_rank_one`, dont la nullité donne
-`C⁰ 0 = 0`. Aucune hypothèse n'entre ici : le rang `1` est fermé. -/
+`C⁰ 0 = 0`. Aucune hypothèse n'entre ici : le rang `1` est fermé.
+
+**Renvoi Stacks** — *absent* : le pendant le plus proche —
+`AlgebraicGeometry/Cohomology/GodementBoundedBelowResolution.lean:64`
+`preservesZeroMorphisms_godementComplex`. La nullité des flèches d'étages en
+degré 1 -/
 theorem godementCanonicalMap_comp_zero_one
     {S : ShortComplex (X.Presheaf AddCommGrpCat.{u})} :
     godementCanonicalMap S.X₁ S.X₂ S.f 1 ≫ godementCanonicalMap S.X₂ S.X₃ S.g 1 = 0 := by
@@ -1157,7 +1656,12 @@ codomaine) — RÉSORBÉ, c'était la mauvaise route, pas une hypothèse
 manquante ; (b) sortir le cran `1` par le **serpent de rang 0** (`L₃_exact`
 de `SnakeInput`) — inutile : le serpent reste l'organe de la cible **hard**
 (mono/épi des étages et annihilation du connecteur `δ` par `hsep`/`hres`),
-pas celui de la nullité du composé. -/
+pas celui de la nullité du composé.
+
+**Renvoi Stacks** — *absent* : le pendant le plus proche —
+`AlgebraicGeometry/Cohomology/GodementBoundedBelowResolution.lean:64`
+`preservesZeroMorphisms_godementComplex`. La nullité des flèches d'étages à
+tout degré `n` -/
 theorem godementCanonicalMap_comp_zero {S : ShortComplex (X.Presheaf AddCommGrpCat.{u})}
     (n : ℕ) :
     godementCanonicalMap S.X₁ S.X₂ S.f n ≫ godementCanonicalMap S.X₂ S.X₃ S.g n = 0 := by
@@ -1173,40 +1677,6 @@ theorem godementCanonicalMap_comp_zero {S : ShortComplex (X.Presheaf AddCommGrpC
       rw [← godementMapHom_comp,
         godementCokernelMap_comp m (ih (m + 1) (Nat.lt_succ_self (m + 1))),
         godementMapHom_zero]
-
-/- **Cible prover : hard — la SES des étages à tout degré, par récursion**
-(P99 rang `n + 1`). Pour une SES `S` de préfaisceaux dont le terme droit est
-**séparé** (`hsep : Mono (toGodement S.X₃)` : tue le connecteur à
-l'amorçage, `ker μ_{X₃} = 0` sur les verticales `μ = toGodement`) et dont la
-résolution canonique est exacte en chaque degré (`hres` : tue le connecteur
-aux crans suivants, `ker dⁿ = im d^{n-1}`), la suite des étages
-`0 → Cⁿ(S.X₁) → Cⁿ(S.X₂) → Cⁿ(S.X₃) → 0` est courte exacte à tout degré `n`.
-Le rang 0 est `shortExact_map_godementFunctor` ; le cran `n + 1` exige la SES
-des conoyaux (serpent, `δ = 0`), que le rang 0 itère ensuite — c'est le
-théorème d'exactitude degreewise du foncteur « complexe canonique de
-Godement » [God58, Chap. II §4.1]. Ce qui a été tenté : architecture
-consignée (instance `SnakeInput` sur les SES d'étages `n`/`n+1` — dix champs,
-`h₀`/`h₃` par `kernel.isLimit`/`cokernel.isColimit` — puis annulation de
-`S.δ` par remontée le long de `im d^{n-1}` et lecture de `L₃_exact`).
-
-**Énoncé retiré du code compilé** (arbitrage ai-01 du 2026-11-19 sur #25661) :
-l'acceptance des issues mères #25599/#25605 exige `distinct_code_sorry` 0 → 0 ;
-tant que la preuve n'est pas livrée, l'énoncé reste documenté ici, hors
-compilation, et la garde bloquante (`axiom-fail-on-sorry`) reste armée —
-`sorry-baseline` du lake inchangée à 0. À ressusciter verbatim lorsque la
-preuve sera prête (organe : lemme du serpent, instance `SnakeInput` des SES
-d'étages, `δ` annulé par `hsep`/`hres`) :
-
-    theorem shortExact_godementCanonicalObj {S : ShortComplex (X.Presheaf AddCommGrpCat.{u})}
-        (hS : S.ShortExact) (hsep : Mono (toGodement S.X₃))
-        (hres : ∀ m : ℕ, (ShortComplex.mk (godementCanonicalD S.X₃ m)
-            (godementCanonicalD S.X₃ (m + 1)) (godementCanonicalD_comp_zero S.X₃ m)).Exact)
-        (n : ℕ) :
-        (ShortComplex.mk (godementCanonicalMap S.X₁ S.X₂ S.f n)
-          (godementCanonicalMap S.X₂ S.X₃ S.g n)
-          (godementCanonicalMap_comp_zero n)).ShortExact := by
-      -- preuve attendue : serpent (SnakeInput des SES d'étages), cran n+1 par
-      -- SES des conoyaux puis itération du rang 0. -/
 
 /-! ### Partie 101 - SES des images `C⁰` au niveau préfaisceau, degré zéro aux tiges
 
@@ -1243,11 +1713,11 @@ reflètent conjointement les isomorphismes — transportent l'énoncé évalué 
 énoncé catégorique. Forme catégorique de la tranche 1 de la brique 3 de la
 Partie 95.
 
-Rapport à Stacks : la clause (3) du tag [Stacks 0FKS]
-(`quasiIso_godementAugmentation`, `StalkHomotopy.lean:558`) établit
-l'exactitude du complexe augmenté d'un bloc ; notre énoncé isole la rangée
-de degré 0 en suite courte exacte au niveau préfaisceau — la forme dont la
-tranche degreewise a besoin, et que Stacks n'énonce pas séparément. -/
+**Renvoi Stacks** — *absent* : aucun énoncé nommé chez Stacks ne dit que
+`f_* f^*` préserve les suites exactes courtes ; le pendant le plus proche,
+autre contenu : `Cohomology/GodementResolution/StalkHomotopy.lean:558`
+`quasiIso_godementAugmentation` (0FKS clause (3)). La suite courte exacte
+des images `C⁰`, au niveau préfaisceau, sans hypothèse de faisceau -/
 theorem shortExact_godementMapHom {S : ShortComplex (X.Presheaf AddCommGrpCat.{u})}
     (hS : S.ShortExact) :
     (ShortComplex.mk (godementMapHom S.f) (godementMapHom S.g)
@@ -1260,11 +1730,14 @@ theorem shortExact_godementMapHom {S : ShortComplex (X.Presheaf AddCommGrpCat.{u
 précédente en une SES de groupes abéliens en chaque point. C'est la rangée
 de base, « degré zéro », de la SES degreewise des complexes canoniques.
 
-Rapport à Stacks : couvert plus fort par la clause (5) du tag [Stacks 0FKS]
-(`homotopyEquivalences_stalk_godementAugmentation`, `StalkHomotopy.lean:520`) —
-une équivalence d'homotopie des tiges du complexe augmenté implique la suite
-courte exacte des images `C⁰` en tige. Nous rendons cette SES explicite,
-forme consommée par la lecture degré par degré. -/
+**Renvoi Stacks** — *absent* : aucun énoncé nommé chez Stacks ne dit que
+`f_* f^*` préserve les suites exactes courtes ; le pendant le plus proche,
+autre contenu : `Cohomology/GodementResolution/StalkHomotopy.lean:558`
+`quasiIso_godementAugmentation` (0FKS clause (3)) ; le transport de
+l'exactitude en tige est `Modules/Exactness.lean:77`
+`exact_iff_stalkShortComplex_exact` et `Sheaf/Abelian.lean:75`
+`shortExact_of_stalk`. La suite courte exacte des images `C⁰`, **lue en
+tige** -/
 theorem shortExact_stalk_godementMapHom {S : ShortComplex (X.Presheaf AddCommGrpCat.{u})}
     (hS : S.ShortExact) (x₀ : X) :
     ((ShortComplex.mk (godementMapHom S.f) (godementMapHom S.g)
@@ -1279,12 +1752,15 @@ C'est le cas de base `n = 0` de la SES degreewise nommée par la Partie 98 ;
 les degrés suivants exigent le lemme du serpent aux tiges (tranche
 suivante).
 
-Ancre Stacks du degré 0 : `singleConstantHomotopyEquiv` (`Stalk.lean:156`,
-tag [Stacks 0FKS]) établit que le complexe de Moore d'un objet cosimplicial
-constant est homotopiquement équivalent au complexe concentré en degré 0 —
-c'est le calcul qui dégénère l'augmentation en degré 0. Ici, la rangée de
-degré 0 se lit directement : `godementCanonicalMap … 0` est la rangée des
-images `C⁰`. Nous ne reprouvons pas ce calcul, nous l'utilisons. -/
+**Renvoi Stacks** — *absent* : aucun énoncé nommé chez Stacks ne dit que
+`f_* f^*` préserve les suites exactes courtes ; le pendant le plus proche,
+autre contenu : `Cohomology/GodementResolution/StalkHomotopy.lean:558`
+`quasiIso_godementAugmentation` (0FKS clause (3)) ; le calcul
+`Cohomology/GodementResolution/Stalk.lean:156` `singleConstantHomotopyEquiv`
+porte sur le complexe de Moore d'un objet cosimplicial **constant**, ramené
+au complexe concentré en degré `0` — non sur l'image `C⁰` d'une suite exacte
+courte. La rangée de degré 0 des complexes canoniques, lue en tige — le même
+énoncé que le précédent, dans les notations des complexes assemblés -/
 theorem shortExact_stalk_godementCanonicalMap_zero
     {S : ShortComplex (X.Presheaf AddCommGrpCat.{u})} (hS : S.ShortExact) (x₀ : X) :
     (ShortComplex.mk
@@ -1296,5 +1772,359 @@ theorem shortExact_stalk_godementCanonicalMap_zero
         (by rw [← godementMapHom_comp, S.zero, godementMapHom_zero])).map
         (TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} x₀)).zero)).ShortExact :=
   shortExact_stalk_godementMapHom hS x₀
+/-- **Partie 103 — la tranche degré 0 de la cible hard** : la SES des étages au
+cran `0`, dans la forme exacte de l'énoncé retiré.
+
+Au cran `0`, l'étage du complexe canonique est `C⁰` du terme
+(`godementCanonicalObj_zero`) et la flèche d'étage est `C⁰` de la flèche du
+short complexe (`godementCanonicalMap_zero`) : la SES des étages au cran `0`
+est donc la SES `C⁰`-image de la SES `S` — c'est `shortExact_map_godementFunctor`
+(Partie 99, rang 0), dont le champ `exact` est transporté jusqu'à la forme de
+l'énoncé retiré. Le mono vient de la Partie 86 (`godementMapHom_mono`), l'épi
+de la Partie 98 (`epi_godementMapHom_of_epi`).
+
+Ce que la tranche laisse ouvert — et c'est l'essentiel : les crans `n ≥ 1`. Là,
+l'étage est `C⁰(coker dⁿ)` et la flèche d'étage est `C⁰` de la flèche de
+conoyaux (`godementCanonicalMap_succ_two`) : la SES des étages exige la SES
+des conoyaux `0 → coker dⁿ_{X₁} → coker dⁿ_{X₂} → coker dⁿ_{X₃} → 0`, donc
+(a) l'annulation du connecteur `δ` par le lemme du serpent (`SnakeInput`) —
+`hsep` tuant `ker μ_{X₃}` au cran d'amorçage, `hres` tuant `ker dⁿ` aux crans
+suivants —, et (b) la monicité des flèches de conoyaux, qui passe par
+`mono_cokernel_map_of_isPullback` : le carré des unités doit être un pullback.
+`hsep` ne porte que sur le terme **droit** ; la séparéité du terme gauche est
+une hypothèse à établir (ou à ajouter à l'énoncé) avant même le cran `1`.
+**Réfutée par la Partie 104 ci-dessous** : la séparéité du terme gauche n'est
+pas requise.
+
+**Renvoi Stacks** — *absent* : aucun énoncé nommé chez Stacks ne dit que
+`f_* f^*` préserve les suites exactes courtes ; le pendant le plus proche,
+autre contenu : `Cohomology/GodementResolution/StalkHomotopy.lean:558`
+`quasiIso_godementAugmentation` (0FKS clause (3)). La rangée de degré 0 des
+complexes canoniques, au niveau des préfaisceaux -/
+theorem shortExact_godementCanonicalObj_zero
+    {S : ShortComplex (X.Presheaf AddCommGrpCat.{u})} (hS : S.ShortExact) :
+    (ShortComplex.mk (godementCanonicalMap S.X₁ S.X₂ S.f 0)
+      (godementCanonicalMap S.X₂ S.X₃ S.g 0)
+      (godementCanonicalMap_comp_zero 0)).ShortExact := by
+  have : Mono S.f := hS.mono_f
+  have : Epi S.g := hS.epi_g
+  refine ShortComplex.ShortExact.mk' ?_ (godementMapHom_mono S.f)
+    (epi_godementMapHom_of_epi S.g)
+  exact (shortExact_map_godementFunctor hS).exact
+
+/- **Cible prover : hard — la SES des étages à tout degré, par récursion**
+(P99 rang `n + 1`). Pour une SES `S` de préfaisceaux dont le terme droit est
+**séparé** (`hsep : Mono (toGodement S.X₃)` : tue le connecteur à
+l'amorçage, `ker μ_{X₃} = 0` sur les verticales `μ = toGodement`) et dont la
+résolution canonique est exacte en chaque degré (`hres` : tue le connecteur
+aux crans suivants, `ker dⁿ = im d^{n-1}`), la suite des étages
+`0 → Cⁿ(S.X₁) → Cⁿ(S.X₂) → Cⁿ(S.X₃) → 0` est courte exacte à tout degré `n`.
+Le rang 0 est `shortExact_map_godementFunctor` ; le cran `n + 1` exige la SES
+des conoyaux (serpent, `δ = 0`), que le rang 0 itère ensuite — c'est le
+théorème d'exactitude degreewise du foncteur « complexe canonique de
+Godement » [God58, Chap. II §4.1]. Ce qui a été tenté : architecture
+consignée (instance `SnakeInput` sur les SES d'étages `n`/`n+1` — dix champs,
+`h₀`/`h₃` par `kernel.isLimit`/`cokernel.isColimit` — puis annulation de
+`S.δ` par remontée le long de `im d^{n-1}` et lecture de `L₃_exact`).
+
+**Tranche livrée (Partie 103)** : le cran `n = 0` est PROUVÉ et COMPILÉ —
+`shortExact_godementCanonicalObj_zero` : la SES des étages au degré `0`, dans
+la forme exacte de l'énoncé ci-dessous. Les crans `n ≥ 1` restent ouverts :
+ils exigent la SES des conoyaux, donc l'annulation du connecteur `δ` par le
+serpent **et** la monicité des flèches de conoyaux (pullback des carrés des
+unités) — le détail est dans la Partie 103.
+
+**Énoncé retiré du code compilé** (arbitrage ai-01 du 2026-11-19 sur #25661) :
+l'acceptance des issues mères #25599/#25605 exige `distinct_code_sorry` 0 → 0 ;
+tant que la preuve n'est pas livrée, l'énoncé reste documenté ici, hors
+compilation, et la garde bloquante (`axiom-fail-on-sorry`) reste armée —
+`sorry-baseline` du lake inchangée à 0. **Le cran `n = 0` de cet énoncé est
+désormais compilé** (`shortExact_godementCanonicalObj_zero`, Partie 103) ; les
+crans `n ≥ 1` restent à ressusciter verbatim lorsque la preuve sera prête
+(organe : lemme du serpent, instance `SnakeInput` des SES d'étages, `δ` annulé
+par `hsep`/`hres`, monicité des flèches de conoyaux) :
+
+    theorem shortExact_godementCanonicalObj {S : ShortComplex (X.Presheaf AddCommGrpCat.{u})}
+        (hS : S.ShortExact) (hsep : Mono (toGodement S.X₃))
+        (hres : ∀ m : ℕ, (ShortComplex.mk (godementCanonicalD S.X₃ m)
+            (godementCanonicalD S.X₃ (m + 1)) (godementCanonicalD_comp_zero S.X₃ m)).Exact)
+        (n : ℕ) :
+        (ShortComplex.mk (godementCanonicalMap S.X₁ S.X₂ S.f n)
+          (godementCanonicalMap S.X₂ S.X₃ S.g n)
+          (godementCanonicalMap_comp_zero n)).ShortExact := by
+      -- preuve attendue : serpent (SnakeInput des SES d'étages), cran n+1 par
+      -- SES des conoyaux puis itération du rang 0. -/
+
+/-!
+### Partie 104 — le carré des unités est un pullback : la séparéité du terme
+gauche n'est pas requise
+
+La Partie 103 a livré le cran `n = 0` de `shortExact_godementCanonicalObj` et
+a nommé la frontière du cran `1` : la séparéité du terme **gauche** (`X₁`)
+y paraissait requise — le commentaire de la Partie 103 l'écrit : « `hsep` ne
+porte que sur le terme **droit** ; la séparéité du terme gauche est une
+hypothèse à établir (ou à ajouter à l'énoncé) avant même le cran `1` ».
+
+**Elle ne l'est pas.** Le lemme ci-dessous montre que le carré des unités
+
+    X₁ ──f──▶ X₂        C⁰X₁ ──C⁰f──▶ C⁰X₂
+    │         │          │            │
+   μ₁        μ₂         μ₁           μ₂
+
+est un **pullback** dès que le terme **droit** est séparé (`Mono (toGodement
+S.X₃)`) et que la suite `0 → X₁ → X₂ → X₃ → 0` est courte exacte : la fibre du
+carré est **bijective** — existence par `godementUnits_pullback`, unicité par
+`godementUnits_pullback_unique`. C'est la brique qui débloque le cran `1` : la
+forme `IsPullback` du même carré, obtenue par `mono_cokernel_map_of_isPullback`,
+donnera la monicité de la flèche de conoyaux `coker μ₁ → coker μ₂` **sans
+aucune hypothèse sur `X₁`**.
+
+L'argument est **local** et ne mobilise que des faits de tige :
+
+1. `C⁰f(z) = μ₂(y)` donne composante par composante `fₓ(z x) = germ_x(y)` ;
+2. en composant par `gₓ` et en utilisant `g ∘ f = 0`, les germes de `g(y)` sont
+   nuls — donc `g(y) = 0`, par **injectivité de l'unité de `X₃`** (c'est la
+   seule séparéité employée, et elle porte sur le terme droit) ;
+3. l'exactitude `ker g = im f` donne alors `x₀ ∈ X₁(U)` avec `f(x₀) = y` ;
+4. `fₓ` injectif (mono de `S.f` transporté à la tige par AB5) donne
+   `germ_x(x₀) = z x` ;
+5. l'**unicité** ne demande que la monicité de `f` : deux sections de `X₁` sur
+   `U` dont l'image par `f` est la même sont égales.
+
+Aucun passage par le lemme du serpent n'est requis à ce niveau : la rigidité
+des produits de tiges (`C⁰F(U) = ∏_{x ∈ U} Fₓ`) suffit.
+-/
+
+/-- **Le carré des unités est un pullback** : si la suite `0 → X₁ → X₂ → X₃ → 0`
+est courte exacte et si `X₃` est **séparé** (`Mono (toGodement S.X₃)`), alors
+toute section de Godement `z` de `C⁰X₁` dont l'image par `C⁰f` est une unité
+de `C⁰X₂` provient d'une section de `X₁`.
+
+La séparéité du terme **gauche** n'est pas requise : c'est le contenu de la
+Partie 104. L'**unicité** de la section est le lemme
+`godementUnits_pullback_unique` : elle ne demande que la monicité de `f`.
+
+**Renvoi Stacks** — *absent* : le pendant le plus proche —
+`Cohomology/GodementResolution/Basic.lean:475` `godementAugmentation`,
+l'unité de Godement. Le **carré des unités** est un carré cartésien, sur les
+sections : sous `Mono (toGodement S.X₃)`, toute section de `S.X₂` dont
+l'unité est l'image d'une section de Godement de `S.X₁` se relève -/
+theorem godementUnits_pullback {S : ShortComplex (X.Presheaf AddCommGrpCat.{u})}
+    (hS : S.ShortExact) (hsep : Mono (toGodement S.X₃)) (U : Opens X)
+    (y : ↥(S.X₂.obj (op U))) (z : godementSection S.X₁ U)
+    (h : godementHomApp S.f U z = (toGodement S.X₂).app (op U) y) :
+    ∃ x : ↥(S.X₁.obj (op U)),
+      S.f.app (op U) x = y ∧ (toGodement S.X₁).app (op U) x = z := by
+  -- L'unité de `X₃` est injective sur l'ouvert `U` : c'est la séparéité du
+  -- terme droit, et la seule séparéité employée.
+  have hinj : Function.Injective ((toGodement S.X₃).app (op U)) :=
+    (AddCommGrpCat.mono_iff_injective _).mp ((NatTrans.mono_iff_mono_app _).mp hsep (op U))
+  -- Les germes de `g(y)` sont nuls, composante par composante.
+  have hgerm : ∀ x : U, S.X₃.germ U (x : X) x.2 (S.g.app (op U) y) = 0 := by
+    intro x
+    have hx := congrFun h x
+    change (TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} (x : X)).map S.f (z x)
+      = S.X₂.germ U (x : X) x.2 y at hx
+    have hmg : (TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} (x : X)).map S.g
+        (S.X₂.germ U (x : X) x.2 y)
+        = S.X₃.germ U (x : X) x.2 (S.g.app (op U) y) :=
+      TopCat.Presheaf.stalkFunctor_map_germ_apply U (x : X) x.2 S.g y
+    have hzf : (TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} (x : X)).map S.g
+        ((TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} (x : X)).map S.f (z x)) = 0 := by
+      have happ : ((TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} (x : X)).map S.f
+          ≫ (TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} (x : X)).map S.g) (z x)
+          = (TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} (x : X)).map S.g
+            ((TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} (x : X)).map S.f (z x)) :=
+        CategoryTheory.comp_apply _ _ _
+      rw [← happ]
+      have hcomp : (TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} (x : X)).map S.f
+          ≫ (TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} (x : X)).map S.g
+          = (TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} (x : X)).map (S.f ≫ S.g) :=
+        (CategoryTheory.Functor.map_comp _ _ _).symm
+      rw [hcomp, S.zero, CategoryTheory.Functor.map_zero]
+      rfl
+    have hgm2 : S.X₃.germ U (x : X) x.2 (S.g.app (op U) y)
+        = (TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} (x : X)).map S.g
+            (S.X₂.germ U (x : X) x.2 y) := hmg.symm
+    rw [hgm2, ← hx]
+    exact hzf
+  -- L'unité de `X₃` étant injective, `g(y)` est nul.
+  have hunit : (toGodement S.X₃).app (op U) (S.g.app (op U) y)
+      = (toGodement S.X₃).app (op U) 0 := by
+    funext x
+    change S.X₃.germ U (x : X) x.2 (S.g.app (op U) y) = S.X₃.germ U (x : X) x.2 0
+    rw [hgerm x]
+    exact (map_zero (ConcreteCategory.hom (S.X₃.germ U (x : X) x.2))).symm
+  have hgzero : S.g.app (op U) y = 0 := hinj hunit
+  -- L'exactitude de la suite donne `x₀ ∈ X₁(U)` avec `f(x₀) = y`.
+  have hx0 : ∃ x : ↥(S.X₁.obj (op U)), S.f.app (op U) x = y := by
+    have hU : (ShortComplex.mk (S.f.app (op U)) (S.g.app (op U))
+        (shortComplex_app_zero U)).Exact :=
+      (shortComplex_exact_iff_app (S := S)).mp hS.exact U
+    rw [ShortComplex.ab_exact_iff] at hU
+    exact hU y hgzero
+  obtain ⟨x₀, hfx₀⟩ := hx0
+  refine ⟨x₀, hfx₀, ?_⟩
+  funext x
+  change S.X₁.germ U (x : X) x.2 x₀ = z x
+  have hgm : (TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} (x : X)).map S.f
+      (S.X₁.germ U (x : X) x.2 x₀)
+      = S.X₂.germ U (x : X) x.2 (S.f.app (op U) x₀) :=
+    TopCat.Presheaf.stalkFunctor_map_germ_apply U (x : X) x.2 S.f x₀
+  have hx := congrFun h x
+  change (TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} (x : X)).map S.f (z x)
+    = S.X₂.germ U (x : X) x.2 y at hx
+  have hzf : (TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} (x : X)).map S.f (z x)
+      = (TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} (x : X)).map S.f
+          (S.X₁.germ U (x : X) x.2 x₀) := by
+    rw [← hfx₀] at hx
+    rw [← hgm] at hx
+    exact hx
+  have hinjst : Function.Injective
+      ((TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} (x : X)).map S.f) := by
+    refine TopCat.Presheaf.stalkFunctor_map_injective_of_app_injective (fun U => ?_) (x : X)
+    exact (AddCommGrpCat.mono_iff_injective (S.f.app (op U))).mp
+      ((NatTrans.mono_iff_mono_app S.f).mp hS.mono_f (op U))
+  exact hinjst hzf.symm
+
+/-- **Unicité de la section du carré des unités** : deux sections de `X₁` sur
+`U` dont l'image par `f` est la même sont égales. Seule la **monicité de
+`f`** est employée — ni la séparéité de `X₁`, ni celle de `X₃`.
+
+C'est le complément de `godementUnits_pullback` : la fibre du carré des unités
+est donc **bijective**, ce qui donne le pullback annoncé au cran `1`.
+
+**Renvoi Stacks** — *absent* : le pendant le plus proche —
+`Cohomology/GodementResolution/Basic.lean:475` `godementAugmentation`,
+l'unité de Godement. L'unicité du relèvement — l'injectivité de `S.f` **sur
+les sections**, qui ne demande que la monicité de `f` -/
+theorem godementUnits_pullback_unique {S : ShortComplex (X.Presheaf AddCommGrpCat.{u})}
+    (hS : S.ShortExact) (U : Opens X) (y : ↥(S.X₂.obj (op U)))
+    (x x' : ↥(S.X₁.obj (op U))) (hx : S.f.app (op U) x = y) (hx' : S.f.app (op U) x' = y) :
+    x = x' := by
+  have hinjf : Function.Injective (S.f.app (op U)) :=
+    (AddCommGrpCat.mono_iff_injective _).mp
+      ((NatTrans.mono_iff_mono_app _).mp hS.mono_f (op U))
+  exact hinjf (hx.trans hx'.symm)
+
+/-!
+### Partie 105 — la fibre du carré des unités est compatible avec la restriction
+
+La Partie 104 a établi que la fibre du carré des unités est **bijective** —
+existence par `godementUnits_pullback`, unicité par
+`godementUnits_pullback_unique`. Mais une bijection **point par point** n'est
+pas encore une construction **globale** : pour poser la forme `IsPullback` du
+carré des unités — et tirer de là la monicité de la flèche de conoyaux
+`coker μ₁ → coker μ₂` par `mono_cokernel_map_of_isPullback` — il faut que les
+fibres se **recollent** en un morphisme de préfaisceaux, c'est-à-dire que la
+bijection de fibre **respecte les restrictions**.
+
+C'est ce que prouve la Partie 105 :
+
+1. **Préservation** (`godementUnits_pullback_res`) : si `x` est un élément de
+   fibre au-dessus de `V` (c'est-à-dire `f(x) = y` et `unit(x) = z`), alors la
+   restriction de `x` à `U ⊆ V` est encore un élément de fibre au-dessus de
+   `U` : les **deux** équations de fibre y sont transportées. La première
+   vient de la **naturalité** de `S.f` (le morphisme de préfaisceaux commute
+   aux restrictions) ; la seconde du fait que **le germe commute à la
+   restriction** (`TopCat.Presheaf.germ_res_apply`).
+2. **Unicité restreinte** (`godementUnits_pullback_res_unique`) : l'élément de
+   fibre au-dessus de `U` n'est pas *un* élément de fibre, c'est **le**
+   restreint de celui au-dessus de `V` — l'unicité de la Partie 104 appliquée
+   en `U` identifie toute section de `X₁` dont l'image par `f` vaut
+   `S.X₂.map i.op y` à la restriction de `x`.
+
+Le premier lemme n'emploie **aucune hypothèse de short-exactitude** : c'est un
+fait de naturalité. Le second en employe une (l'unicité de la Partie 104 en
+dépend), mais **aucune** sur `X₁` : la séparéité du terme gauche reste
+inutilisée, comme en Partie 104.
+
+Ce qui manque encore, et que la Partie 105 ne fait pas : la moitié **existence**
+du recollement — garantir que la donnée restreinte `(y', z')` relève bien, au
+niveau de `U`, de la forme que la Partie 104 consomme (une section de Godement
+de `C⁰X₁(U)`), de sorte que l'unicité restreinte puisse s'appliquer à un
+élément qui **existe**. La Partie 105 fournit la moitié **unicité** ; la
+question laissée ouverte est une **descente sur les tiges**, non une
+difficulté d'algèbre.
+-/
+
+/-- **La fibre du carré des unités se restreint** : les deux équations de la
+fibre — `f(x) = y` et `unit(x) = z` — sont **préservées par la restriction** à
+un sous-ouvert `U ⊆ V`, et l'élément de fibre restreint est exactement
+l'élément de `X₁(U)` obtenu par restriction de `x`.
+
+C'est la **compatibilité par restriction** de la bijection de fibre de la
+Partie 104, et c'est l'une des deux briques qui manquent pour la
+**globaliser** : sans elle, la construction du pullback global du carré des
+unités ne peut pas passer du point (`godementUnits_pullback`) au global — les
+fibres ne se recollent pas en morphisme de préfaisceaux. Avec elle, la
+compatibilité des fibres est acquise ; il reste la moitié **existence** du
+recollement (la Partie 105 le dit en clair), et la forme `IsPullback` du même
+carré, puis la monicité de la flèche de conoyaux `coker μ₁ → coker μ₂` par
+`mono_cokernel_map_of_isPullback`, **sans aucune hypothèse sur `X₁`**.
+
+L'argument est **local** et n'emploie **aucune hypothèse de short-exactitude**
+— c'est un fait de naturalité, pas d'algèbre :
+
+1. la première équation vient de la **naturalité** de `S.f` : le morphisme de
+   préfaisceaux commute aux restrictions, donc `f` transporte l'image par
+   restriction de `V` à l'image par restriction de `U` ;
+2. la seconde vient du fait que **le germe commute à la restriction**
+   (`TopCat.Presheaf.germ_res_apply`) : le germe en `x` de la section
+   restreinte est le germe en `x` de la section d'origine.
+
+**Renvoi Stacks** — *absent* : le pendant le plus proche —
+`Cohomology/GodementResolution/Basic.lean:475` `godementAugmentation`,
+l'unité de Godement. La compatibilité du carré des unités avec la
+**restriction** à un ouvert plus petit : le couple (relèvement, unité) se
+restreint au couple attendu -/
+theorem godementUnits_pullback_res {S : ShortComplex (X.Presheaf AddCommGrpCat.{u})}
+    {U V : Opens X} (i : U ⟶ V) (y : ↥(S.X₂.obj (op V))) (z : godementSection S.X₁ V)
+    (x : ↥(S.X₁.obj (op V))) (hx1 : S.f.app (op V) x = y)
+    (hx2 : (toGodement S.X₁).app (op V) x = z) :
+    S.f.app (op U) (S.X₁.map i.op x) = S.X₂.map i.op y ∧
+      (toGodement S.X₁).app (op U) (S.X₁.map i.op x) = (godementPresheaf S.X₁).map i.op z := by
+  refine ⟨?_, ?_⟩
+  · have hnat : S.X₁.map i.op ≫ S.f.app (op U) = S.f.app (op V) ≫ S.X₂.map i.op :=
+      S.f.naturality i.op
+    have happ := congrArg
+      (fun m : S.X₁.obj (op V) ⟶ S.X₂.obj (op U) => m x) hnat
+    rw [CategoryTheory.comp_apply, CategoryTheory.comp_apply] at happ
+    rw [hx1] at happ
+    exact happ
+  · funext xU
+    change S.X₁.germ U (xU : X) xU.2 (S.X₁.map i.op x) = _
+    rw [godementPresheaf_map_apply]
+    rw [← hx2]
+    rw [TopCat.Presheaf.germ_res_apply]
+    rfl
+
+/-- **L'élément de fibre sur `U` est la restriction de l'élément de fibre sur
+`V`** : l'unicité de la Partie 104 (`godementUnits_pullback_unique`),
+appliquée en `U`, identifie toute section de `X₁` dont l'image par `f` est
+`S.X₂.map i.op y` à la restriction de `x`.
+
+C'est la **compatibilité de la bijection de fibre avec la restriction** : la
+bijection `fibre ↦ section` de la Partie 104 respecte les restrictions, et
+c'est la condition pour que les fibres se recollent point par point en un
+morphisme de préfheaux — le geste qui manque encore pour poser la forme
+`IsPullback` du carré des unités, et par là la monicité de la flèche de
+conoyaux au cran `1`.
+
+**Renvoi Stacks** — *absent* : le pendant le plus proche —
+`Cohomology/GodementResolution/Basic.lean:475` `godementAugmentation`,
+l'unité de Godement. L'unicité du relèvement restreint, parmi les sections
+qui vérifient la première équation -/
+theorem godementUnits_pullback_res_unique {S : ShortComplex (X.Presheaf AddCommGrpCat.{u})}
+    (hS : S.ShortExact) {U V : Opens X} (i : U ⟶ V)
+    (y : ↥(S.X₂.obj (op V))) (z : godementSection S.X₁ V)
+    (x : ↥(S.X₁.obj (op V))) (hx1 : S.f.app (op V) x = y)
+    (hx2 : (toGodement S.X₁).app (op V) x = z)
+    (x' : ↥(S.X₁.obj (op U)))
+    (hx'1 : S.f.app (op U) x' = S.X₂.map i.op y)
+    (_hx'2 : (toGodement S.X₁).app (op U) x' = (godementPresheaf S.X₁).map i.op z) :
+    x' = S.X₁.map i.op x := by
+  exact godementUnits_pullback_unique (S := S) hS U (S.X₂.map i.op y) x'
+    (S.X₁.map i.op x) hx'1 (godementUnits_pullback_res (S := S) i y z x hx1 hx2).1
 
 end Grothendieck
