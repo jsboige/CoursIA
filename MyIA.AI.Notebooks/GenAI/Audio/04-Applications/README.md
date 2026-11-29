@@ -85,7 +85,7 @@ Pipeline complet pour générer un audiobook à partir d'un texte littéraire, a
 
 ### Famille YuE2 — compréhension et transcription musicales
 
-Trois satellites : la **compréhension** (MERT2, 04-15), la **génération** ([YuE2, 02-7](../02-Advanced/Audio-02-7-YuE2-Song-Generation-Python.ipynb)) et la **transcription** (SheetSage2, 04-16).
+Trois satellites : la **compréhension** (MERT2, 04-15), la **génération** ([YuE2, 02-7](../02-Advanced/Audio-02-7-Generation-Chanson-Complete-Python.ipynb)) et la **transcription** (SheetSage2, 04-16).
 
 | # | Notebook | Contenu | Service | VRAM |
 |---|----------|---------|---------|------|

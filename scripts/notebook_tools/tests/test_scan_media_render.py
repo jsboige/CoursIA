@@ -49,7 +49,7 @@ TRIAGE_30 = [
     "MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/01-2-OpenAI-Whisper-STT.ipynb",
     "MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/01-4-Whisper-Local.ipynb",
     "MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/01-5-TTS-Local-ONNX.ipynb",
-    "MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-1-Chatterbox-TTS-Python.ipynb",
+    "MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-1-TTS-Expressif-Controle-Emotion-Python.ipynb",
     "MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/02-2-XTTS-Voice-Cloning.ipynb",
     "MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/02-3-MusicGen-Generation.ipynb",
     "MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-5-Multi-Model-TTS-Gateway-Python.ipynb",
@@ -69,7 +69,7 @@ TRIAGE_30 = [
     "MyIA.AI.Notebooks/GenAI/Image/04-Applications/04-1-Educational-Content-Generation.ipynb",
     "MyIA.AI.Notebooks/GenAI/Image/04-Applications/04-3-Production-Integration.ipynb",
     "MyIA.AI.Notebooks/GenAI/Video/02-Advanced/02-5-Video-Audio-Conjoint.ipynb",
-    "MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-9-AceStep-Music-Generation-Python.ipynb",
+    "MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-9-Text-to-Song-Multilingue-Python.ipynb",
     # Tranche D — hors serie media (7)
     "MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/00-2-Docker-Services-Management.ipynb",
     "MyIA.AI.Notebooks/GenAI/PostTraining/PT_06_eval_comparative.ipynb",

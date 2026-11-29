@@ -933,7 +933,7 @@
           }
         },
         {
-          "path": "GenAI/Audio/02-Advanced/Audio-02-9-AceStep-Music-Generation-Python.ipynb",
+          "path": "GenAI/Audio/02-Advanced/Audio-02-9-Text-to-Song-Multilingue-Python.ipynb",
           "title": "Ace-Step v1.5 - Generation Musicale avec Paroles",
           "duration_minutes": 45,
           "kernel": "Python 3",
