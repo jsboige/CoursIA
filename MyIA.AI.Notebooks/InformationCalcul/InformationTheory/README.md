@@ -4,7 +4,17 @@
 
 Combien d'information transporte une source, combien un canal bruité peut-il en transmettre, et comment approche-t-on cette borne en pratique ? La série fait des questions de Shannon des **objets calculables** : d'abord la mesure (entropie, information mutuelle, capacité d'un canal), puis la correction (distance de Hamming, décodage par syndrome), enfin le réseau, où un seul émetteur vers un seul récepteur ne suffit plus. Tous les calculs s'exécutent sur CPU avec numpy, sans GPU.
 
-L'entrée est accessible avec Python et les probabilités discrètes : l'entropie se construit dès le carnet 01, et chaque carnet suivant introduit les outils qu'il emploie. La série est en cours de constitution : les carnets publiés couvrent trois paliers — mesure (01), correction (03), réseaux (08) — et la numération laisse les places des carnets suivants.
+L'entrée est accessible avec Python et les probabilités discrètes : l'entropie se construit dès le carnet 01, et chaque carnet suivant introduit les outils qu'il emploie. La série est en cours de constitution : les carnets publiés couvrent la mesure (01), la correction (03) et les réseaux (08), et la numération laisse les places des carnets suivants.
+
+## Objectifs
+
+À l'issue du parcours, en exécutant les carnets publiés, vous saurez :
+
+- **Mesurer l'information** (carnet 01) : calculer l'entropie de Shannon, l'entropie conditionnelle, l'information mutuelle, la divergence de Kullback-Leibler, l'inégalité de traitement de l'information et la capacité d'un canal binaire symétrique, sur des distributions concrètes.
+- **Corriger les erreurs** (carnet 03) : construire la distance de Hamming, la distance minimale d'un code et le budget de détection/correction qu'elle achète, le code de parité, le code de Hamming (7,4) avec décodage par syndrome, et la borne de Hamming qui rend le (7,4) parfait.
+- **Raisonner sur les réseaux** (carnet 08) : calculer les régions de capacité au-delà du canal unique — le canal à accès multiple (pentagone), le canal de diffusion dégradé (codage par superposition), le codage de Slepian-Wolf pour des sources corrélées, et le codage réseau par coupe minimale.
+
+Chaque objectif se vérifie par le calcul dans le carnet correspondant (CPU, numpy, sans clé d'API). Les carnets sont autonomes ; la sous-série n'appelle pas de capstone.
 
 ## Comment lire ce README — Découverte
 
@@ -20,7 +30,7 @@ Le principe [« Choisir sa vitesse de lecture »](https://github.com/jsboige/Cou
 
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|
-| 01 | [Entropie et information mutuelle](InformationTheory-01-Entropie-Et-Information-Mutuelle.ipynb) | Calculer l'entropie de Shannon, l'entropie conditionnelle, l'information mutuelle, la divergence de Kullback-Leibler, l'inégalité de traitement de l'information et la capacité d'un canal bruité, sur des exemples exécutables. | Découverte ; Python et probabilités discrètes. | Les trois exercices du carnet : le théorème du codage de canal en régime asymptotique, l'entropie de taux d'une source avec mémoire, l'entropie différentielle. |
+| 01 | [Entropie et information mutuelle](InformationTheory-01-Entropie-Et-Information-Mutuelle.ipynb) | Calculer l'entropie de Shannon, l'entropie conditionnelle, l'information mutuelle, la divergence de Kullback-Leibler, l'inégalité de traitement de l'information et la capacité d'un canal bruité, sur des exemples exécutables. | Découverte ; Python et probabilités discrètes. | Les exercices du carnet : le théorème du codage de canal en régime asymptotique, l'entropie de taux d'une source avec mémoire, l'entropie différentielle. |
 | 03 | [Code de Hamming et décodage par syndrome](InformationTheory-03-Code-de-Hamming-Et-Decodage-Par-Syndrome.ipynb) | Construire en numpy pur la distance de Hamming, la distance minimale et ce qu'elle achète en détection et correction, le code de parité, le code de Hamming (7,4) avec décodage par syndrome, et la borne de Hamming qui le rend parfait. | Licence ; après 01, numpy. | Dans le carnet, le budget d'une distance minimale 3 sur un code de 16 mots, et le pavage exact 16 × 8 = 128 = 2⁷. |
 | 08 | [Théorie de l'information des réseaux](InformationTheory-08-Theorie-De-L-Information-Des-Reseaux.ipynb) | Calculer les bornes de capacité de quatre situations au-delà du canal unique : le canal à accès multiple, le canal de diffusion dégradé, le codage de Slepian-Wolf pour des sources corrélées, le codage réseau et la coupe minimale. | Recherche ; après 01, numpy. | Dans le carnet, le pentagone du MAC binaire, le contrôle de puissance qui atteint la capacité somme du MAC gaussien, et l'XOR du réseau papillon. |
 
@@ -32,13 +42,13 @@ Le 01 pose la mesure : l'entropie est le nombre de bits qu'une source produit r�
 
 Les approfondissements de ce parcours vivent dans les carnets eux-mêmes : chaque palier s'achève sur des exercices dont les énoncements portent la question suivante.
 
-- **01** ouvre trois fronts : pourquoi la capacité est une borne de régime asymptotique, pourquoi les corrélations font baisser l'entropie par symbole (entropie de taux), et pourquoi l'entropie différentielle peut être négative.
+- **01** ouvre plusieurs fronts : pourquoi la capacité est une borne de régime asymptotique, pourquoi les corrélations font baisser l'entropie par symbole (entropie de taux), et pourquoi l'entropie différentielle peut être négative.
 - **03** prépare les codes réels : les codes cycliques, Reed-Solomon et BCH (ceux des disques, des QR et de la 5G), puis les LDPC et turbo qui approchent la capacité de Shannon — la direction que la série annonce pour ses carnets suivants.
-- **08** s'achève sur deux exercices sur les régions MAC (atteignabilité d'un point du pentagone, choix du coefficient de contrôle de puissance) et annonce un carnet sur la sécurité au sens de l'information (canal wiretap, accord de clé secrète).
+- **08** s'achève sur des exercices sur les régions MAC (atteignabilité d'un point du pentagone, choix du coefficient de contrôle de puissance) et annonce un carnet sur la sécurité au sens de l'information (canal wiretap, accord de clé secrète).
 
 ## Installation — Découverte et pratique
 
-Utiliser un noyau Python 3.10 ou ultérieur dans un environnement virtuel, avec NumPy. Les trois carnets n'emploient que numpy et la bibliothèque standard ; les expériences tournent sur CPU, sans clé d'API. Les instructions générales sont dans les [commandes de référence](../../../docs/reference/common-commands.md).
+Utiliser un noyau Python 3.10 ou ultérieur dans un environnement virtuel, avec NumPy. Les carnets n'emploient que numpy et la bibliothèque standard ; les expériences tournent sur CPU, sans clé d'API. Les instructions générales sont dans les [commandes de référence](../../../docs/reference/common-commands.md).
 
 Commencer par [01](InformationTheory-01-Entropie-Et-Information-Mutuelle.ipynb), puis recalculer l'entropie d'une distribution de son choix. Le [08](InformationTheory-08-Theorie-De-L-Information-Des-Reseaux.ipynb) est autonome : il redéfinit les fonctions qu'il emprunte au 01 pour s'exécuter seul.
 
@@ -46,6 +56,8 @@ Commencer par [01](InformationTheory-01-Entropie-Et-Information-Mutuelle.ipynb),
 
 - [Compression](../Compression/README.md) partage la même mesure : les codes préfixes s'y construisent contre l'entropie que le 01 calcule, et le critère MDL y paie le modèle en plus des données.
 - [Complexity](../Complexity/README.md) mesure le coût de **calculer** les objets que cette série mesure — la complexité de Kolmogorov y apparaît comme miroir de la compression.
+- [SignalProcessing](../SignalProcessing/README.md) calcule la capacité du canal **continu** : son carnet 04 mesure la bande passante et le rapport signal sur bruit d'un canal simulé et vérifie la formule de Shannon-Hartley, `C = B·log₂(1 + S/N)`, là où le 01 d'ici calcule celle du canal binaire symétrique, `C = 1 − H_b(δ)`. Le même carnet mesure aussi l'écart entre la capacité et le débit d'une transmission sans codage, l'écart que les codes du 03 viennent combler.
+- [Cryptography](../Cryptography/README.md) change la nature du canal : le tiers ne dégrade plus le message, il l'observe. Son carnet sur le post-quantique y construit un chiffrement à base de codes (McEliece), qui renvoie au code de Hamming du 03 ; la sécurité au sens de l'information qu'annonce le 08 (canal *wiretap*) est le pont entre les deux séries.
 - [Information quantique](../../Physique/InformationQuantique/README.md) transporte l'entropie et le codage aux états quantiques.
 
 ## Ressources — tous niveaux

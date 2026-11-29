@@ -365,6 +365,36 @@ Les 4 carnets non couverts, recalculés — **tous sous occupation vive mesurée
 
 La projection du strand 15 s'est vérifiée au pair près (« si le Move merge, le recompte passe à 90/99 — un ICT-48 reste à traiter ») : aux arrivées près, la série est exactement dans l'état prédit. **La couverture est au plafond atteignable sans merger de PR** : chaque non couvert restant attend la résolution d'une PR ouverte, et le dénominateur continue de bouger (deux arrivées en trois jours) — le recompte se rejoue à chaque strand, il ne se recopie pas.
 
+### Recompte du 2026-11-23 (péremption du strand 20)
+
+Même méthode, rejouée à la tête `7cefe662ff85` de `origin/main`. Le strand 20 (tête `e3170e1b9595`, 2026-11-21) est périmé : entre les deux têtes, **quatre carnets sont arrivés** sur `main` — tous des ports (trois jumeaux C# + un jumeau Rust), zéro départ :
+
+- **ICT-15-IntegratedComplexity-CSharp** (portage C#) — **couvert**, porté par la section de base `ICT-15-IntegratedComplexity` ;
+- **ICT-15h-Bridge1bis-AsymmetricFamily-CSharp** (portage C#) — **couvert**, porté par la section de base `ICT-15h-Bridge1bis-AsymmetricFamily` ;
+- **ICT-Argumentation-QBFAcceptance-CSharp** (portage C#) — **couvert**, porté par la section de base `ICT-Argumentation-QBFAcceptance-Python` ;
+- **ICT-Greffe2-EspaceAtteignable-Rust** (portage Rust, #27956, commit `78f74ea6d87e`) — **non couvert** : la famille Greffe2 est suivie par sections distinctes (Python + C#), il n'y a pas de section Rust.
+
+Le dénominateur passe de 101 à **105** ; les sections restent à **98** (aucune section ajoutée : les trois C# chevauchent des bases existantes, le Rust n'en a pas).
+
+| Mesure | 2026-11-18 (s19) | 2026-11-21 (s20) | **2026-11-23 (s21)** |
+|---|---|---|---|
+| Carnets ICT sur `main` | 101 | 101 | **105** |
+| Sections de carnet au ledger | 97 | 98 | **98** |
+| Non couverts | 4 | 4 | **5** |
+| Taux de couverture (sections / carnets) | 96 % | 97 % | **93 %** |
+
+**Lecture du taux** : la chute 97 % → 93 % est un **effet de dénominateur**, pas une perte de couverture réelle. Trois des quatre arrivées sont des jumeaux C# portés par une section de base existante ; le seul écart neuf est le jumeau Rust Greffe2. La réconciliation complète tient ainsi : **105 carnets = 97 carnets à section vivante propre + 3 jumeaux C# portés par une base + 5 non couverts** ; et **98 sections = 97 vivantes + 1 fantôme** (`ICT-47b-PainAxisInstrument`, hors périmètre depuis le Move #26757).
+
+Les **5 carnets non couverts**, recalculés — les 4 du strand 20 inchangés, plus le Rust Greffe2 :
+
+- **ICT-33** SoupCollisions (reporté : PR #26864 ouverte le réécrit)
+- **ICT-40b** AnalogCognitionWaves (reporté : PR #26584 ouverte retire son activité de développement)
+- **ICT-48-WolframClasses-ThermoSignature** (reporté : PR #27783 ouverte, « blocs de fin »)
+- **ICT-49-JLensFideliteCrossTaille** (reporté : PR #27783 ouverte, « blocs de fin »)
+- **ICT-Greffe2-EspaceAtteignable-Rust** (nouveau : portage Rust du Python, #27956 — la famille est suivie par sections distinctes Python + C#, pas de section Rust)
+
+La vague de portages C#/Rust tend la convention « un carnet = une section » : trois ports s'accontentent d'une section de base, le quatrième (Rust Greffe2) laisse un écart visible. Le dénominateur continue de bouger — le recompte se rejoue à chaque strand, il ne se recopie pas.
+
 ## Passe d'arbitrage du mainteneur — séance du 2026-10-11 (case 3 de l'acceptance)
 
 Séance de relecture tenue avec le mainteneur le 2026-10-11 ; décisions consignées par la lane `myia-ai-01:CoursIA` ([#11690 c.6103450933](https://github.com/jsboige/CoursIA/issues/11690#issuecomment-6103450933)). Le mainteneur a accepté les recommandations du dossier de séance et posé un cadre élargi pour la suite (#20298–#20301, #17545, #5081). Conformément à la réserve 2 (péremption), chaque correction décidée invalide la ligne correspondante au moment de son exécution.
@@ -516,7 +546,8 @@ Lecture complète (contenu ET `outputs`) des cinq notebooks, 2026-09-19, par `my
 | **Contenu réel** | 4 sections à double étage (expérience + « lecture du verdict avec son chiffre » 1b/2a/3a) : transmission au-delà des graines ; biais de confirmation ; survie post-instigateur ; contrôle négatif sans transmission ; synthèse ; 3 exercices C.1 **avec caveats mesurés pré-écrits** (5a saturation de la transition de phase, 5b la baseline du stub mesure une adoption toutes précoces, 5c l'assortativité dégénère à saturation). |
 | **Résultat** | Transmission réelle mais **partielle** (le concept dépasse les graines) ; biais de confirmation : fraction finale 1.000 (bias=0) → **0.335** (bias=0.9) — un frein, pas une extinction ; survie post-instigateur : 1.000 (persistant) → **0.725** (retiré), déclin mesuré 0.275 — endémie réelle mais érodée ; contrôle : **0.0 converti au-delà de la graine** sans transmission. |
 | **Critique** | Aucune. Le double étage (verdict + lecture chiffrée sous chaque section) est le meilleur format de lecture du moule — et les exercices portent leurs propres caveats MESURÉS (5a/5b/5c) au lieu d'un énoncé naïf : culture méthodologique exemplaire, même geste que ICT-31/ICT-25 (strand 1/4). |
-| **Verdict + action** | **SOLIDE, mature**. Candidat de référence pour le format « verdict + lecture chiffrée » si le user veut l'étendre au reste de la série (arbitrage). |
+| **Jouet (#20300)** | Section « Portes de dégénérescence » ajoutée (quatre portes, chacune imprimant son verdict, aucun agrégat). Critère 1 (témoin positif) : **SAIN** — le facteur de survie `1 - f + beta` tient à 0.0071 près (écart maximal, 10 réglages) et le seuil endémique suit l'oubli en convergent vers `f` (0.119/0.244 à N = 40, 0.104/0.220 à N = 160 ; glissement +0.126/+0.116 quand f passe de 0.1 à 0.2) ; le témoin `transmits` est un détecteur sain (0/20 à beta = 0, 20/20 à beta = 0.2) mais il déclenche déjà à beta = 0.01 (0.45 ; convertis moyens 0.60 contre 10.00 à beta = 0.2) — il mesure la détection, pas l'ampleur. Critère 2 (témoin négatif) : **À INSTRUMENTER** — la nulle d'assortativité est exacte par construction (écart −0.00004 ± 0.00108, z = −0.03, 20 graines ; témoin +0.1955 sous appariement trié), mais la composition observée est mesurée **après** transition contre une référence conditionnée **avant** l'appariement, et le profil d'adoption à deux agents ne caractérise pas la population (tous |z| ≤ 2.10 contre `beta (1 - b)^(k-1)` ; `adoption_age` : 431 événements / 34 porteurs avec oubli). Critère 3 (échelle non jouet) : non couvert par ce carnet — résidu nommé. |
+| **Verdict + action** | **SOLIDE, mature**. Candidat de référence pour le format « verdict + lecture chiffrée » si le user veut l'étendre au reste de la série (arbitrage). Jouet : **SAIN** (critère 1), **À INSTRUMENTER** (critères 2 et 3). |
 
 ### `ICT-30-InhibitedInvention.ipynb` (numéroté) — 22 cellules (14 md, 8 code, 8/8 exécutées)
 
