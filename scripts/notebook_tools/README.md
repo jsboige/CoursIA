@@ -318,8 +318,8 @@ la OU `detect_accent_stripping.py` est aveugle. Le registre #2876 a
 restaure les accents dans le texte mais la cure regex `\b(mot)\b`
 touche aussi les cibles de liens, ce qui casse silencieusement le
 lien resolu (exemple canonique : un lien markdown vers un notebook
-de la serie `Infer-10-Model-Selection.ipynb` perd son `e` majuscule
-en cure, devient `Infer-10-Model-sélection.ipynb`, et le lien ne
+de la serie `Infer-09-Model-Selection.ipynb` perd son `e` majuscule
+en cure, devient `Infer-09-Model-sélection.ipynb`, et le lien ne
 resout plus sur disque).
 
 Methode (deterministe, zero ML) :
@@ -765,6 +765,16 @@ ressource est requise, sans identifier un fournisseur ou une clé API. Les
 prérequis pédagogiques ne sont affichés que s'ils existent explicitement dans
 l'export ; l'absence de déclaration est rendue comme « non renseignée », pas
 comme un graphe complet sans prérequis.
+
+Les deux axes de qualification du cursus suivent la même règle (#29007) :
+`difficulte` (`D1` à `D4`) et `recherche` (`R0` à `R3`) sont deux échelles
+indépendantes, donc deux prédicats (`cursus:difficulte`,
+`cursus:dimensionRecherche`), jamais une note unique qui les fondrait. Un carnet
+non qualifié n'émet aucun des deux, et aucun niveau n'est déduit du titre, de la
+maturité ou du chemin ; un niveau hors échelle est refusé par les formes SHACL,
+qui portent l'énumération. Les valeurs et leur justification vivent dans
+[`docs/curriculum/qualification/`](../../docs/curriculum/qualification/README.md) ;
+le graphe ne porte que les niveaux, jamais le pourquoi.
 
 Installer la pile RDF utilisée par le générateur et les tests, puis générer
 l'export hors du dépôt :
