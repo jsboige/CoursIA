@@ -308,15 +308,27 @@ def test_named_deviation_is_the_left_to_right_grouping() -> None:
 
     # le regroupement illustré par le scellé n'est PAS l'opérateur de l'organe au bit près
     rng = np.random.default_rng(7)
-    field = rng.random((96, 96))
-    flat = field.reshape(96 * 96)
+    drawn = rng.random((96, 96))
     sources = atc.neighbour_sources(96)
+
+    def gap_and_scale(field: np.ndarray) -> tuple[float, float]:
+        """Écart max au `laplacian` de l'organe, et valeur absolue max du champ."""
+        flat = field.reshape(96 * 96)
+        a, b, c, d = (flat[sources[:, :, index]] for index in range(4))
+        illustrated = ((a + b) + (c + d)) - 4.0 * field
+        gap = np.max(np.abs(illustrated - rd.laplacian(field)))
+        return float(gap), float(np.max(np.abs(field)))
+
+    flat = drawn.reshape(96 * 96)
     a, b, c, d = (flat[sources[:, :, index]] for index in range(4))
-    illustrated = ((a + b) + (c + d)) - 4.0 * field
-    reference = rd.laplacian(field)
-    assert not np.array_equal(illustrated, reference)
-    # il n'en diffère que par l'arrondi des additions (six demi-ulp au plus)
-    assert float(np.max(np.abs(illustrated - reference))) <= 8.0 * np.finfo(float).eps
+    assert not np.array_equal(((a + b) + (c + d)) - 4.0 * drawn, rd.laplacian(drawn))
+    # il n'en diffère que par l'arrondi des additions, et l'écart grandit avec l'échelle
+    # du champ : la borne est relative à cette échelle. Mesuré : 2·eps à l'échelle 1,
+    # 6,4·eps à l'échelle 10 ; une borne absolue de 8·eps est fausse dès l'échelle 3.
+    eps = np.finfo(float).eps
+    for scale in (1.0, 3.0, 10.0, 1000.0):
+        gap, field_max = gap_and_scale(np.asarray(drawn * scale, dtype=np.float64))
+        assert gap <= 8.0 * field_max * eps
 
 
 @pytest.mark.parametrize("constant", [0.1, 0.2, 0.37, 0.5, 0.9])

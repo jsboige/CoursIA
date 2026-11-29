@@ -241,8 +241,10 @@ quand les sources tombent sur les quatre voisins. `laplacian` additionne de gauc
 les deux clauses ne peuvent pas tenir ensemble. L'organe écrit donc `(((a + b) + c) + d)` —
 somme explicite de quatre termes, ordre entièrement spécifié, comme le veut le scellé — et
 c'est le contrôle bit-à-bit qui est tenu. Un test vérifie, sur un champ tiré au hasard, que le
-parenthésage prescrit n'est pas `laplacian` au bit près, et borne leur écart par huit fois
-l'epsilon de la double précision.
+parenthésage prescrit n'est pas `laplacian` au bit près, et borne leur écart par huit fois le
+produit de l'epsilon de la double précision et de la valeur absolue maximale du champ. La borne
+est relative à l'échelle du champ : l'écart mesuré vaut `2` fois l'epsilon à l'échelle `1` et
+`6,4` fois à l'échelle `10`, et une borne absolue de huit epsilons est fausse dès l'échelle `3`.
 
 **Second écart — une phrase de conséquence du certificat** (écart d'observation). Le scellé
 annonce (§ 4, conséquence (4.2)) : « Le bras `s1_uncoupled`, qui décroît vite, en profite ;
