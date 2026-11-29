@@ -6,7 +6,38 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from prover import verifier as verifier_mod
+
+def _charger_verifier():
+    """Charge ``prover.verifier`` sans trainer la stack LLM (#29123).
+
+    Meme procede que ``test_prover_organ_refused.py`` : ``prover/verifier.py``
+    tire ``LEAN_PROJECT_DIR`` de ``prover.config``, qui importe
+    ``agent_framework_openai`` au top-level ; sur un runner CI nu, l'import
+    du module de test meurt a la COLLECTE (le garde-fou de
+    ``tests/conftest.py`` ne reclasse que les erreurs survenues dans un test).
+    Un ``prover.config`` minimal est installe le temps de l'import, puis
+    retire -- la session reste dans l'etat d'un runner nu.
+    """
+    try:
+        from prover import verifier
+        return verifier
+    except ModuleNotFoundError as exc:
+        if exc.name not in ("agent_framework", "agent_framework_openai"):
+            raise
+    import os
+    import types
+
+    config = types.ModuleType("prover.config")
+    config.LEAN_PROJECT_DIR = os.getenv("LEAN_PROJECT_DIR")
+    sys.modules["prover.config"] = config
+    try:
+        from prover import verifier
+        return verifier
+    finally:
+        del sys.modules["prover.config"]
+
+
+verifier_mod = _charger_verifier()
 from prover.state import ProofState, SorryContext
 from prover.tools import TacticTools
 
