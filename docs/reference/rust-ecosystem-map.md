@@ -1,6 +1,6 @@
 # Carte de l'écosystème Rust — correspondance bibliothèques → crates, série par série
 
-> REFERENCE — vivante — dernière révision 2026-11-14
+> REFERENCE — vivante — dernière révision 2026-11-29
 >
 > **Provenance** : [Epic #26510](https://github.com/jsboige/CoursIA/issues/26510) (Parité Rust), **Pli 1** [#26513](https://github.com/jsboige/CoursIA/issues/26513). Ce document est la table de correspondance que le pli 1 doit livrer. Il rend possibles le choix des carnets (pli 2) et le gabarit de portage (pli 3).
 
@@ -149,17 +149,18 @@ Le noyau commun à tous les carnets Rust : **evcxr** v0.22.0 (publié 2025-08-18
 
 ## Qualification de licence
 
-Règle du pli 1 (reprise du mandat) : **MIT et Apache-2.0 passent**. **LGPL, MPL et EUPL se jugent au cas par cas**, selon l'usage (dépendance d'un carnet vs outil de la flotte). **Toute clause additionnelle** à une licence standard se lit **en entier** avant adoption et se recopie dans la table.
+Règle du pli 1 (reprise du mandat), alignée sur la décision du mainteneur du 29/11 (#29310) : **MIT et Apache-2.0 passent**. **LGPL, MPL et EUPL passent aussi**, comme **dépendance crates.io sans vendoring**, avec une ligne dans `THIRD_PARTY_NOTICES.md`. **Toute clause additionnelle** à une licence standard se lit **en entier** avant adoption et se recopie dans la table.
 
-Crates candidats touchés par une licence non libre sous cette règle :
+Crates candidats hors du couple MIT / Apache-2.0 :
 
 | Crate | Licence | Conséquence |
 |---|---|---|
-| `horned-owl` (OWL) | LGPL-3.0 | à juger au cas par cas |
-| `miniplan` (PDDL) | EUPL-1.2 | à juger au cas par cas |
-| dépôts `franken_numpy` / `frankenscipy` / `franken_networkx` (J. Emanuel) | MIT + **clause additionnelle** | **adoption suspendue** — la clause se lit en entier avant adoption, arbitrage mainteneur |
+| `horned-owl` (OWL) | LGPL-3.0 | **adoption levée** (#27135) — dépendance crates.io, sans vendoring, ligne dans `THIRD_PARTY_NOTICES.md` |
+| `pddl` (PDDL) | EUPL-1.2 ou MPL-2.0 | **adoption levée** (#27136) — branche MPL-2.0 retenue, dépendance crates.io, sans vendoring, ligne dans `THIRD_PARTY_NOTICES.md` |
+| `miniplan` (PDDL) | EUPL-1.2 | **adoption levée** (#27136) — dépendance crates.io, sans vendoring, ligne dans `THIRD_PARTY_NOTICES.md` |
+| dépôts `franken_numpy` / `frankenscipy` / `franken_networkx` (J. Emanuel) | MIT + **clause additionnelle** | la clause **ne suspend pas l'adoption** (arbitrage du mainteneur du 15/11, #26513) — elle se lit en entier, et le crate s'adopte au cas par cas sur cette lecture |
 
-**Un crate sous une clause additionnelle (ou LGPL/MPL/EUPL non jugé) reste « adoption suspendue » et part au registre des questions user** : cette lane n'arbitre pas l'adoption de licence.
+**Une licence sans interdiction écrite ne suspend pas l'adoption** : une exclusion de territoire, une interdiction de redistribuer ou un dépôt sans licence en sont une, et le crate reste alors écarté.
 
 ## Ponts
 

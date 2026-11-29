@@ -59,6 +59,7 @@ flowchart BT
 | SW-07 (Py) | [SW-07-OWL-Python](SW-07-OWL-Python.ipynb) | Les ontologies OWL avec OWLReady2 | 50 min | MIROIR |
 | SW-08 | [SW-08-SHACL-Python](SW-08-SHACL-Python.ipynb) | SHACL : NodeShapes, PropertyShapes, contraintes de cardinalité et de type, validation avec pySHACL | 45 min | STANDARD |
 | SW-08 (C#) | [SW-08-SHACL-CSharp](SW-08-SHACL-CSharp.ipynb) | La validation SHACL avec dotNetRDF | 45 min | JUMEAU |
+| SW-08 (Rust) | [SW-08-SHACL-Rust](SW-08-SHACL-Rust.ipynb) | Le même contrat SHACL avec un second moteur indépendant, `rudof` (crates `shacl` et `rudof_rdf`) : les 33 mesures du jumeau Python concordent à tolérance 0, et six écarts sont documentés — lecteur Turtle strict, absence d'inférence RDFS, messages rédigés par le moteur, réponse brute fausse dès qu'un résultat existe, ordre des résultats, sérialisations non déterministes | 45 min | MIROIR |
 | SW-09 | [SW-09-JSONLD-Python](SW-09-JSONLD-Python.ipynb) | JSON-LD : @context, @id, @type, Schema.org, les formes compactée / étendue / aplatie | 40 min | STANDARD |
 | SW-09 (C#) | [SW-09-JSONLD-CSharp](SW-09-JSONLD-CSharp.ipynb) | Le parsing / l'écriture JSON-LD avec dotNetRDF | 40 min | JUMEAU |
 | SW-10 | [SW-10-RDFStar-Python](SW-10-RDFStar-Python.ipynb) | RDF-Star : quoted triples, provenance, confiance — et la réification classique qui la remplace sous rdflib | 45 min | STANDARD |
