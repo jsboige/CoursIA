@@ -82,7 +82,7 @@ Le corps de #18204 demande de relever « la licence, y compris celle du modèle 
 
 | Ce que les sections ci-dessous avaient retenu | Ce qui est mesuré au 2026-10-10 |
 |---|---|
-| `JPT-9B` (46,9) et `JPT-4B` (43,0), « shortlistoire candidat » | Les deux sont **`cc-by-nc-4.0`** : non commercial. Contrainte réelle pour l'usage CI/coordination visé au Pli 4. |
+| `JPT-9B` (46,9) et `JPT-4B` (43,0), « shortlistoire candidat » | Les deux sont **`cc-by-nc-4.0`** : non commercial. Pas une contrainte pour la CI d'un dépôt d'enseignement, qui n'est pas un usage commercial (#18204). |
 | `Jet v6.2` (42,6), candidat n°3 | `michaljach/jet` rend **HTTP 401** — accès public refusé dans cette sonde ; le service sous autorisation n'est pas testé, et la colonne poids ouverts de l'index l'atteste malgré tout (limite §0.5). |
 | `Surogate Rune 26B-A4B` (57,4) | `apache-2.0` mais dépôt **`gated: auto`** : l'accès demande une acceptation, donc une étape manuelle en CI. |
 | absent de la shortlistoire | **`Perplexity Decider v1.1 (27B)` — 62,75, `apache-2.0`, non gated** : tête de l'index *et* permissive. |
@@ -270,7 +270,7 @@ Les modèles de décision posés sur un encodeur (famille `laya`, `Lavoir`, `GLi
 |---:|---|---|---|---|---|---:|---|---|---|
 | 1 | **Surogate Rune 26B-A4B v3** | `surogate/rune-26b-a4b-GGUF` | `apache-2.0` | **`auto`** (étape manuelle d'acceptation, y compris en CI) | OUI (`.gguf`) | 56,42 (~~57,4~~) | oui (**GGUF → llama.cpp**, pas vLLM) | Pli 2 | **candidat confirmé** |
 | 2 | **Winnow-12B** (Q8_0) | `EldanRing/Winnow-12B` | `apache-2.0` | non | OUI | 46,57 (~~50,0~~) | oui (vLLM quantisé, base `gemma-4-12B`) | Pli 2 | **candidat confirmé** |
-| 3 | **JPT-9B** | `kirp/jpt-9b` | `cc-by-nc-4.0` | non | OUI | 44,08 (~~46,9~~) | oui (vLLM, LoRA sur `Qwen3.5-9B-Base`) | Pli 2 | candidat confirmé — **NC** : contrainte réelle pour l'usage CI/coordination visé au Pli 4 |
+| 3 | **JPT-9B** | `kirp/jpt-9b` | `cc-by-nc-4.0` | non | OUI | 44,08 (~~46,9~~) | oui (vLLM, LoRA sur `Qwen3.5-9B-Base`) | Pli 2 | candidat confirmé — **NC** : pas une contrainte pour la CI d'un dépôt d'enseignement, qui n'est pas un usage commercial (#18204) |
 | 4 | ~~**JPT-4B**~~ | `kirp/jpt-4b` | `cc-by-nc-4.0` | non | OUI | **39,56** (~~43,0~~) | oui | — | **ne qualifie plus** : score courant sous le seuil ≥ 40 |
 | 5 | ~~**Jet v6.2**~~ | — (repo sondé `michaljach/jet` : HTTP 401 dès la 0.2.1) | — | — | — | **absent** de l'édition courante | — | — | **sorti** : l'entrée n'existe plus dans l'index régénéré |
 
