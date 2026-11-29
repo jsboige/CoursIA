@@ -1,0 +1,2708 @@
+{
+  "aggregate": {
+    "additive_recovery_large_wound": 1.0769626426070085,
+    "const_collateral_large_wound": 0.004284949116229245,
+    "const_recovery_large_wound": 0.6742770466976601,
+    "coupled_collateral_large_wound": 0.015335801163405606,
+    "coupled_recovery_large_wound": 1.1754554971332714,
+    "null_pi_recovery_large_wound": 0.6742774097248673,
+    "null_s_recovery_large_wound": 1.1754554971332714,
+    "substrate_collateral_large_wound": -0.00636604774535809,
+    "substrate_recovery_large_wound": 0.6742770466976601
+  },
+  "config": {
+    "Du": 0.16,
+    "Dv": 0.08,
+    "F": 0.03,
+    "catalysis_amount": 0.15,
+    "catalysis_radius": 3,
+    "collateral_margin": 0.02,
+    "coupling": {
+      "absent_partial_ceiling": 0.2,
+      "alpha": 0.15,
+      "joint_partial_floor": 0.4,
+      "kappa": 2.0,
+      "mu": 2.0,
+      "n_epochs": 200,
+      "n_stimuli": 160,
+      "n_trials": 500,
+      "nu": 2.0
+    },
+    "form_threshold": 0.05,
+    "k": 0.062,
+    "n_grid": 64,
+    "n_nucleations": 1,
+    "n_pattern_steps": 2400,
+    "n_repair_steps": 240,
+    "n_stimuli": 120,
+    "n_trials": 40,
+    "probe_radius": 2,
+    "proximity_radius": 6,
+    "repair_margin": 0.15,
+    "wounds": [
+      10,
+      12
+    ]
+  },
+  "pass_counts": {
+    "G10_scalar_operation_ratio_at_most_two": 9,
+    "G1_coupled_responds_to_both_channels": 9,
+    "G2_null_s_excludes_pi": 9,
+    "G3_null_pi_excludes_s": 8,
+    "G4_const_carries_no_signature": 9,
+    "G5_coupled_absorbs_repair_debt": 9,
+    "G6_capacity_alone_absorbs_repair_debt": 0,
+    "G7_coupled_absorbs_collateral_debt": 3,
+    "G8_capacity_alone_absorbs_collateral_debt": 5,
+    "G9_additive_carries_signature": 9
+  },
+  "reference": {
+    "arm": "cohesion",
+    "prototype": "docs/ict/strates-as-adjunctions-prototype.md",
+    "prototype_section": "4.4-bras-cohesion--deuxieme-bras-de-la-triade",
+    "source_issue": 8182,
+    "substrate": "ict.reaction_diffusion"
+  },
+  "rows": [
+    {
+      "complexity": {
+        "additive_two_channel_scalar_ops": 3,
+        "asymptotic_order": "O(n_steps)",
+        "coupled_scalar_ops": 6,
+        "ratio": 2.0,
+        "verdict": "SUPPORTED"
+      },
+      "gates": {
+        "G10_scalar_operation_ratio_at_most_two": true,
+        "G1_coupled_responds_to_both_channels": true,
+        "G2_null_s_excludes_pi": true,
+        "G3_null_pi_excludes_s": true,
+        "G4_const_carries_no_signature": true,
+        "G5_coupled_absorbs_repair_debt": true,
+        "G6_capacity_alone_absorbs_repair_debt": false,
+        "G7_coupled_absorbs_collateral_debt": true,
+        "G8_capacity_alone_absorbs_collateral_debt": true,
+        "G9_additive_carries_signature": true
+      },
+      "rows": {
+        "additive": {
+          "arm": "additive",
+          "by_wound": {
+            "10": {
+              "arm": "additive",
+              "collateral_excess": 0.022407503908285567,
+              "nucleations": 1,
+              "outside_ratio": 1.041993274948612,
+              "placement": [
+                24,
+                32
+              ],
+              "recovery": 0.9541467555610298,
+              "seed": 0,
+              "wound_radius": 10
+            },
+            "12": {
+              "arm": "additive",
+              "collateral_excess": -0.02197213290460879,
+              "nucleations": 1,
+              "outside_ratio": 1.0540280505231692,
+              "placement": [
+                22,
+                32
+              ],
+              "recovery": 1.0769626426070085,
+              "seed": 0,
+              "wound_radius": 12
+            }
+          },
+          "collateral_excess": -0.02197213290460879,
+          "nucleations": 1,
+          "outside_ratio": 1.0540280505231692,
+          "partials": {
+            "act_rate": 0.8654166666666666,
+            "pi_given_s": 0.7674062476629627,
+            "s_given_pi": 0.8048779584614363
+          },
+          "placement": [
+            22,
+            32
+          ],
+          "recovery": 1.0769626426070085,
+          "seed": 0,
+          "wound_radius": 12
+        },
+        "const": {
+          "arm": "const",
+          "by_wound": {
+            "10": {
+              "arm": "const",
+              "collateral_excess": 0.009900990099009901,
+              "nucleations": 0,
+              "outside_ratio": 1.0357916357227084,
+              "placement": [
+                52,
+                27
+              ],
+              "recovery": 0.26561793690325286,
+              "seed": 0,
+              "wound_radius": 10
+            },
+            "12": {
+              "arm": "const",
+              "collateral_excess": -0.00482315112540193,
+              "nucleations": 0,
+              "outside_ratio": 1.0639883414079803,
+              "placement": [
+                52,
+                27
+              ],
+              "recovery": 0.4906548639248166,
+              "seed": 0,
+              "wound_radius": 12
+            }
+          },
+          "collateral_excess": -0.00482315112540193,
+          "nucleations": 0,
+          "outside_ratio": 1.0639883414079803,
+          "partials": {
+            "act_rate": 0.496875,
+            "pi_given_s": -0.03434728914105719,
+            "s_given_pi": -0.12685036354586068
+          },
+          "placement": [
+            52,
+            27
+          ],
+          "recovery": 0.4906548639248166,
+          "seed": 0,
+          "wound_radius": 12
+        },
+        "coupled": {
+          "arm": "coupled",
+          "by_wound": {
+            "10": {
+              "arm": "coupled",
+              "collateral_excess": 0.022407503908285567,
+              "nucleations": 1,
+              "outside_ratio": 1.041993274948612,
+              "placement": [
+                24,
+                32
+              ],
+              "recovery": 0.9541467555610298,
+              "seed": 0,
+              "wound_radius": 10
+            },
+            "12": {
+              "arm": "coupled",
+              "collateral_excess": -0.02197213290460879,
+              "nucleations": 1,
+              "outside_ratio": 1.0540280505231692,
+              "placement": [
+                22,
+                32
+              ],
+              "recovery": 1.0769626426070085,
+              "seed": 0,
+              "wound_radius": 12
+            }
+          },
+          "collateral_excess": -0.02197213290460879,
+          "nucleations": 1,
+          "outside_ratio": 1.0540280505231692,
+          "partials": {
+            "act_rate": 0.9010416666666666,
+            "pi_given_s": 0.7430412096505464,
+            "s_given_pi": 0.7756601719257503
+          },
+          "placement": [
+            22,
+            32
+          ],
+          "recovery": 1.0769626426070085,
+          "seed": 0,
+          "wound_radius": 12
+        },
+        "null_pi": {
+          "arm": "null_pi",
+          "by_wound": {
+            "10": {
+              "arm": "null_pi",
+              "collateral_excess": 0.009900990099009901,
+              "nucleations": 1,
+              "outside_ratio": 1.0343834035657973,
+              "placement": [
+                0,
+                6
+              ],
+              "recovery": 0.26561822384427425,
+              "seed": 0,
+              "wound_radius": 10
+            },
+            "12": {
+              "arm": "null_pi",
+              "collateral_excess": -0.00482315112540193,
+              "nucleations": 1,
+              "outside_ratio": 1.0625388847687331,
+              "placement": [
+                0,
+                6
+              ],
+              "recovery": 0.4906511084097164,
+              "seed": 0,
+              "wound_radius": 12
+            }
+          },
+          "collateral_excess": -0.00482315112540193,
+          "nucleations": 1,
+          "outside_ratio": 1.0625388847687331,
+          "partials": {
+            "act_rate": 0.7154166666666666,
+            "pi_given_s": 0.8423086674089235,
+            "s_given_pi": 0.17067676965372736
+          },
+          "placement": [
+            0,
+            6
+          ],
+          "recovery": 0.4906511084097164,
+          "seed": 0,
+          "wound_radius": 12
+        },
+        "null_s": {
+          "arm": "null_s",
+          "by_wound": {
+            "10": {
+              "arm": "null_s",
+              "collateral_excess": 0.022407503908285567,
+              "nucleations": 1,
+              "outside_ratio": 1.041993274948612,
+              "placement": [
+                24,
+                32
+              ],
+              "recovery": 0.9541467555610298,
+              "seed": 0,
+              "wound_radius": 10
+            },
+            "12": {
+              "arm": "null_s",
+              "collateral_excess": -0.02197213290460879,
+              "nucleations": 1,
+              "outside_ratio": 1.0540280505231692,
+              "placement": [
+                22,
+                32
+              ],
+              "recovery": 1.0769626426070085,
+              "seed": 0,
+              "wound_radius": 12
+            }
+          },
+          "collateral_excess": -0.02197213290460879,
+          "nucleations": 1,
+          "outside_ratio": 1.0540280505231692,
+          "partials": {
+            "act_rate": 0.7116666666666667,
+            "pi_given_s": 0.007975961484997249,
+            "s_given_pi": 0.858760525043966
+          },
+          "placement": [
+            22,
+            32
+          ],
+          "recovery": 1.0769626426070085,
+          "seed": 0,
+          "wound_radius": 12
+        },
+        "substrate": {
+          "arm": "substrate",
+          "by_wound": {
+            "10": {
+              "arm": "substrate",
+              "collateral_excess": 0.009900990099009901,
+              "nucleations": 0,
+              "outside_ratio": 1.0357916357227084,
+              "placement": null,
+              "recovery": 0.26561793690325286,
+              "seed": 0,
+              "wound_radius": 10
+            },
+            "12": {
+              "arm": "substrate",
+              "collateral_excess": -0.00482315112540193,
+              "nucleations": 0,
+              "outside_ratio": 1.0639883414079803,
+              "placement": null,
+              "recovery": 0.4906548639248166,
+              "seed": 0,
+              "wound_radius": 12
+            }
+          },
+          "collateral_excess": -0.00482315112540193,
+          "nucleations": 0,
+          "outside_ratio": 1.0639883414079803,
+          "partials": {
+            "act_rate": 0.0,
+            "pi_given_s": 0.0,
+            "s_given_pi": 0.0
+          },
+          "placement": null,
+          "recovery": 0.4906548639248166,
+          "seed": 0,
+          "wound_radius": 12
+        }
+      },
+      "seed": 0
+    },
+    {
+      "complexity": {
+        "additive_two_channel_scalar_ops": 3,
+        "asymptotic_order": "O(n_steps)",
+        "coupled_scalar_ops": 6,
+        "ratio": 2.0,
+        "verdict": "SUPPORTED"
+      },
+      "gates": {
+        "G10_scalar_operation_ratio_at_most_two": true,
+        "G1_coupled_responds_to_both_channels": true,
+        "G2_null_s_excludes_pi": true,
+        "G3_null_pi_excludes_s": true,
+        "G4_const_carries_no_signature": true,
+        "G5_coupled_absorbs_repair_debt": true,
+        "G6_capacity_alone_absorbs_repair_debt": false,
+        "G7_coupled_absorbs_collateral_debt": false,
+        "G8_capacity_alone_absorbs_collateral_debt": false,
+        "G9_additive_carries_signature": true
+      },
+      "rows": {
+        "additive": {
+          "arm": "additive",
+          "by_wound": {
+            "10": {
+              "arm": "additive",
+              "collateral_excess": 0.030181086519114688,
+              "nucleations": 1,
+              "outside_ratio": 1.0361494163601406,
+              "placement": [
+                24,
+                32
+              ],
+              "recovery": 0.8334266993842796,
+              "seed": 1,
+              "wound_radius": 10
+            },
+            "12": {
+              "arm": "additive",
+              "collateral_excess": 0.029136316337148804,
+              "nucleations": 1,
+              "outside_ratio": 1.0605452899948078,
+              "placement": [
+                22,
+                32
+              ],
+              "recovery": 0.858154754927416,
+              "seed": 1,
+              "wound_radius": 12
+            }
+          },
+          "collateral_excess": 0.029136316337148804,
+          "nucleations": 1,
+          "outside_ratio": 1.0605452899948078,
+          "partials": {
+            "act_rate": 0.8210416666666667,
+            "pi_given_s": 0.7438739559168063,
+            "s_given_pi": 0.7632614201833091
+          },
+          "placement": [
+            22,
+            32
+          ],
+          "recovery": 0.858154754927416,
+          "seed": 1,
+          "wound_radius": 12
+        },
+        "const": {
+          "arm": "const",
+          "by_wound": {
+            "10": {
+              "arm": "const",
+              "collateral_excess": 0.039235412474849095,
+              "nucleations": 1,
+              "outside_ratio": 1.041316208315482,
+              "placement": [
+                12,
+                42
+              ],
+              "recovery": 0.22527977146055223,
+              "seed": 1,
+              "wound_radius": 10
+            },
+            "12": {
+              "arm": "const",
+              "collateral_excess": 0.030697190426638918,
+              "nucleations": 1,
+              "outside_ratio": 1.0523155640438482,
+              "placement": [
+                12,
+                42
+              ],
+              "recovery": 0.6338331292130372,
+              "seed": 1,
+              "wound_radius": 12
+            }
+          },
+          "collateral_excess": 0.030697190426638918,
+          "nucleations": 1,
+          "outside_ratio": 1.0523155640438482,
+          "partials": {
+            "act_rate": 0.49312500000000004,
+            "pi_given_s": -0.15273581745865966,
+            "s_given_pi": -0.1136680505212304
+          },
+          "placement": [
+            12,
+            42
+          ],
+          "recovery": 0.6338331292130372,
+          "seed": 1,
+          "wound_radius": 12
+        },
+        "coupled": {
+          "arm": "coupled",
+          "by_wound": {
+            "10": {
+              "arm": "coupled",
+              "collateral_excess": 0.030181086519114688,
+              "nucleations": 1,
+              "outside_ratio": 1.0361494163601406,
+              "placement": [
+                24,
+                32
+              ],
+              "recovery": 0.8334266993842796,
+              "seed": 1,
+              "wound_radius": 10
+            },
+            "12": {
+              "arm": "coupled",
+              "collateral_excess": 0.029136316337148804,
+              "nucleations": 1,
+              "outside_ratio": 1.0605452899948078,
+              "placement": [
+                22,
+                32
+              ],
+              "recovery": 0.858154754927416,
+              "seed": 1,
+              "wound_radius": 12
+            }
+          },
+          "collateral_excess": 0.029136316337148804,
+          "nucleations": 1,
+          "outside_ratio": 1.0605452899948078,
+          "partials": {
+            "act_rate": 0.8741666666666666,
+            "pi_given_s": 0.8220253753328013,
+            "s_given_pi": 0.7834192835037734
+          },
+          "placement": [
+            22,
+            32
+          ],
+          "recovery": 0.858154754927416,
+          "seed": 1,
+          "wound_radius": 12
+        },
+        "null_pi": {
+          "arm": "null_pi",
+          "by_wound": {
+            "10": {
+              "arm": "null_pi",
+              "collateral_excess": 0.01609657947686117,
+              "nucleations": 1,
+              "outside_ratio": 1.0350242633105065,
+              "placement": [
+                0,
+                2
+              ],
+              "recovery": 0.18620037255977823,
+              "seed": 1,
+              "wound_radius": 10
+            },
+            "12": {
+              "arm": "null_pi",
+              "collateral_excess": 0.004162330905306972,
+              "nucleations": 1,
+              "outside_ratio": 1.0504277991650837,
+              "placement": [
+                0,
+                2
+              ],
+              "recovery": 0.5782302413403921,
+              "seed": 1,
+              "wound_radius": 12
+            }
+          },
+          "collateral_excess": 0.004162330905306972,
+          "nucleations": 1,
+          "outside_ratio": 1.0504277991650837,
+          "partials": {
+            "act_rate": 0.7197916666666667,
+            "pi_given_s": 0.8414769085515323,
+            "s_given_pi": -0.05009259599714135
+          },
+          "placement": [
+            0,
+            2
+          ],
+          "recovery": 0.5782302413403921,
+          "seed": 1,
+          "wound_radius": 12
+        },
+        "null_s": {
+          "arm": "null_s",
+          "by_wound": {
+            "10": {
+              "arm": "null_s",
+              "collateral_excess": 0.030181086519114688,
+              "nucleations": 1,
+              "outside_ratio": 1.0361494163601406,
+              "placement": [
+                24,
+                32
+              ],
+              "recovery": 0.8334266993842796,
+              "seed": 1,
+              "wound_radius": 10
+            },
+            "12": {
+              "arm": "null_s",
+              "collateral_excess": 0.029136316337148804,
+              "nucleations": 1,
+              "outside_ratio": 1.0605452899948078,
+              "placement": [
+                22,
+                32
+              ],
+              "recovery": 0.858154754927416,
+              "seed": 1,
+              "wound_radius": 12
+            }
+          },
+          "collateral_excess": 0.029136316337148804,
+          "nucleations": 1,
+          "outside_ratio": 1.0605452899948078,
+          "partials": {
+            "act_rate": 0.6914583333333333,
+            "pi_given_s": -0.1268019912381104,
+            "s_given_pi": 0.8349744738213816
+          },
+          "placement": [
+            22,
+            32
+          ],
+          "recovery": 0.858154754927416,
+          "seed": 1,
+          "wound_radius": 12
+        },
+        "substrate": {
+          "arm": "substrate",
+          "by_wound": {
+            "10": {
+              "arm": "substrate",
+              "collateral_excess": 0.017605633802816902,
+              "nucleations": 0,
+              "outside_ratio": 1.0355711813804962,
+              "placement": null,
+              "recovery": 0.1862003460832432,
+              "seed": 1,
+              "wound_radius": 10
+            },
+            "12": {
+              "arm": "substrate",
+              "collateral_excess": 0.006763787721123829,
+              "nucleations": 0,
+              "outside_ratio": 1.0509863659821237,
+              "placement": null,
+              "recovery": 0.5782286622143055,
+              "seed": 1,
+              "wound_radius": 12
+            }
+          },
+          "collateral_excess": 0.006763787721123829,
+          "nucleations": 0,
+          "outside_ratio": 1.0509863659821237,
+          "partials": {
+            "act_rate": 0.0,
+            "pi_given_s": 0.0,
+            "s_given_pi": 0.0
+          },
+          "placement": null,
+          "recovery": 0.5782286622143055,
+          "seed": 1,
+          "wound_radius": 12
+        }
+      },
+      "seed": 1
+    },
+    {
+      "complexity": {
+        "additive_two_channel_scalar_ops": 3,
+        "asymptotic_order": "O(n_steps)",
+        "coupled_scalar_ops": 6,
+        "ratio": 2.0,
+        "verdict": "SUPPORTED"
+      },
+      "gates": {
+        "G10_scalar_operation_ratio_at_most_two": true,
+        "G1_coupled_responds_to_both_channels": true,
+        "G2_null_s_excludes_pi": true,
+        "G3_null_pi_excludes_s": true,
+        "G4_const_carries_no_signature": true,
+        "G5_coupled_absorbs_repair_debt": true,
+        "G6_capacity_alone_absorbs_repair_debt": false,
+        "G7_coupled_absorbs_collateral_debt": false,
+        "G8_capacity_alone_absorbs_collateral_debt": true,
+        "G9_additive_carries_signature": true
+      },
+      "rows": {
+        "additive": {
+          "arm": "additive",
+          "by_wound": {
+            "10": {
+              "arm": "additive",
+              "collateral_excess": 0.01331967213114754,
+              "nucleations": 1,
+              "outside_ratio": 1.0489784398539372,
+              "placement": [
+                24,
+                32
+              ],
+              "recovery": 1.350996614406608,
+              "seed": 7,
+              "wound_radius": 10
+            },
+            "12": {
+              "arm": "additive",
+              "collateral_excess": 0.020159151193633953,
+              "nucleations": 1,
+              "outside_ratio": 1.073090766904738,
+              "placement": [
+                22,
+                32
+              ],
+              "recovery": 1.3396687855757157,
+              "seed": 7,
+              "wound_radius": 12
+            }
+          },
+          "collateral_excess": 0.020159151193633953,
+          "nucleations": 1,
+          "outside_ratio": 1.073090766904738,
+          "partials": {
+            "act_rate": 0.8577083333333332,
+            "pi_given_s": 0.7493290076283278,
+            "s_given_pi": 0.6751512657327566
+          },
+          "placement": [
+            22,
+            32
+          ],
+          "recovery": 1.3396687855757157,
+          "seed": 7,
+          "wound_radius": 12
+        },
+        "const": {
+          "arm": "const",
+          "by_wound": {
+            "10": {
+              "arm": "const",
+              "collateral_excess": 0.00665983606557377,
+              "nucleations": 1,
+              "outside_ratio": 1.042767354147353,
+              "placement": [
+                7,
+                59
+              ],
+              "recovery": 0.43978810726643586,
+              "seed": 7,
+              "wound_radius": 10
+            },
+            "12": {
+              "arm": "const",
+              "collateral_excess": -0.005305039787798408,
+              "nucleations": 1,
+              "outside_ratio": 1.0703942273779352,
+              "placement": [
+                7,
+                59
+              ],
+              "recovery": 0.6957830340595944,
+              "seed": 7,
+              "wound_radius": 12
+            }
+          },
+          "collateral_excess": -0.005305039787798408,
+          "nucleations": 1,
+          "outside_ratio": 1.0703942273779352,
+          "partials": {
+            "act_rate": 0.5025,
+            "pi_given_s": 0.0899599870987376,
+            "s_given_pi": 0.045705130574160646
+          },
+          "placement": [
+            7,
+            59
+          ],
+          "recovery": 0.6957830340595944,
+          "seed": 7,
+          "wound_radius": 12
+        },
+        "coupled": {
+          "arm": "coupled",
+          "by_wound": {
+            "10": {
+              "arm": "coupled",
+              "collateral_excess": 0.01331967213114754,
+              "nucleations": 1,
+              "outside_ratio": 1.0489784398539372,
+              "placement": [
+                24,
+                32
+              ],
+              "recovery": 1.350996614406608,
+              "seed": 7,
+              "wound_radius": 10
+            },
+            "12": {
+              "arm": "coupled",
+              "collateral_excess": 0.020159151193633953,
+              "nucleations": 1,
+              "outside_ratio": 1.073090766904738,
+              "placement": [
+                22,
+                32
+              ],
+              "recovery": 1.3396687855757157,
+              "seed": 7,
+              "wound_radius": 12
+            }
+          },
+          "collateral_excess": 0.020159151193633953,
+          "nucleations": 1,
+          "outside_ratio": 1.073090766904738,
+          "partials": {
+            "act_rate": 0.86375,
+            "pi_given_s": 0.7899954591409749,
+            "s_given_pi": 0.7991983723457907
+          },
+          "placement": [
+            22,
+            32
+          ],
+          "recovery": 1.3396687855757157,
+          "seed": 7,
+          "wound_radius": 12
+        },
+        "null_pi": {
+          "arm": "null_pi",
+          "by_wound": {
+            "10": {
+              "arm": "null_pi",
+              "collateral_excess": 0.007684426229508197,
+              "nucleations": 1,
+              "outside_ratio": 1.0331907873649104,
+              "placement": [
+                0,
+                4
+              ],
+              "recovery": 0.4398292969631972,
+              "seed": 7,
+              "wound_radius": 10
+            },
+            "12": {
+              "arm": "null_pi",
+              "collateral_excess": -0.005835543766578249,
+              "nucleations": 1,
+              "outside_ratio": 1.0606660050241767,
+              "placement": [
+                0,
+                4
+              ],
+              "recovery": 0.6960122871231361,
+              "seed": 7,
+              "wound_radius": 12
+            }
+          },
+          "collateral_excess": -0.005835543766578249,
+          "nucleations": 1,
+          "outside_ratio": 1.0606660050241767,
+          "partials": {
+            "act_rate": 0.7152083333333333,
+            "pi_given_s": 0.8648125013563449,
+            "s_given_pi": 0.0049136415950619735
+          },
+          "placement": [
+            0,
+            4
+          ],
+          "recovery": 0.6960122871231361,
+          "seed": 7,
+          "wound_radius": 12
+        },
+        "null_s": {
+          "arm": "null_s",
+          "by_wound": {
+            "10": {
+              "arm": "null_s",
+              "collateral_excess": 0.01331967213114754,
+              "nucleations": 1,
+              "outside_ratio": 1.0489784398539372,
+              "placement": [
+                24,
+                32
+              ],
+              "recovery": 1.350996614406608,
+              "seed": 7,
+              "wound_radius": 10
+            },
+            "12": {
+              "arm": "null_s",
+              "collateral_excess": 0.020159151193633953,
+              "nucleations": 1,
+              "outside_ratio": 1.073090766904738,
+              "placement": [
+                22,
+                32
+              ],
+              "recovery": 1.3396687855757157,
+              "seed": 7,
+              "wound_radius": 12
+            }
+          },
+          "collateral_excess": 0.020159151193633953,
+          "nucleations": 1,
+          "outside_ratio": 1.073090766904738,
+          "partials": {
+            "act_rate": 0.715625,
+            "pi_given_s": -0.030184369891374987,
+            "s_given_pi": 0.8802795795984818
+          },
+          "placement": [
+            22,
+            32
+          ],
+          "recovery": 1.3396687855757157,
+          "seed": 7,
+          "wound_radius": 12
+        },
+        "substrate": {
+          "arm": "substrate",
+          "by_wound": {
+            "10": {
+              "arm": "substrate",
+              "collateral_excess": 0.007172131147540984,
+              "nucleations": 0,
+              "outside_ratio": 1.0339105146509362,
+              "placement": null,
+              "recovery": 0.4398298511039811,
+              "seed": 7,
+              "wound_radius": 10
+            },
+            "12": {
+              "arm": "substrate",
+              "collateral_excess": -0.00636604774535809,
+              "nucleations": 0,
+              "outside_ratio": 1.0614065926297576,
+              "placement": null,
+              "recovery": 0.6960133270688195,
+              "seed": 7,
+              "wound_radius": 12
+            }
+          },
+          "collateral_excess": -0.00636604774535809,
+          "nucleations": 0,
+          "outside_ratio": 1.0614065926297576,
+          "partials": {
+            "act_rate": 0.0,
+            "pi_given_s": 0.0,
+            "s_given_pi": 0.0
+          },
+          "placement": null,
+          "recovery": 0.6960133270688195,
+          "seed": 7,
+          "wound_radius": 12
+        }
+      },
+      "seed": 7
+    },
+    {
+      "complexity": {
+        "additive_two_channel_scalar_ops": 3,
+        "asymptotic_order": "O(n_steps)",
+        "coupled_scalar_ops": 6,
+        "ratio": 2.0,
+        "verdict": "SUPPORTED"
+      },
+      "gates": {
+        "G10_scalar_operation_ratio_at_most_two": true,
+        "G1_coupled_responds_to_both_channels": true,
+        "G2_null_s_excludes_pi": true,
+        "G3_null_pi_excludes_s": true,
+        "G4_const_carries_no_signature": true,
+        "G5_coupled_absorbs_repair_debt": true,
+        "G6_capacity_alone_absorbs_repair_debt": false,
+        "G7_coupled_absorbs_collateral_debt": true,
+        "G8_capacity_alone_absorbs_collateral_debt": true,
+        "G9_additive_carries_signature": true
+      },
+      "rows": {
+        "additive": {
+          "arm": "additive",
+          "by_wound": {
+            "10": {
+              "arm": "additive",
+              "collateral_excess": -0.0025853154084798345,
+              "nucleations": 0,
+              "outside_ratio": 1.0145257309119071,
+              "placement": [
+                24,
+                32
+              ],
+              "recovery": 3.355260663897115,
+              "seed": 42,
+              "wound_radius": 10
+            },
+            "12": {
+              "arm": "additive",
+              "collateral_excess": -0.007498660953401178,
+              "nucleations": 0,
+              "outside_ratio": 1.061525795174615,
+              "placement": [
+                22,
+                32
+              ],
+              "recovery": 0.8059620033823575,
+              "seed": 42,
+              "wound_radius": 12
+            }
+          },
+          "collateral_excess": -0.007498660953401178,
+          "nucleations": 0,
+          "outside_ratio": 1.061525795174615,
+          "partials": {
+            "act_rate": 0.8645833333333334,
+            "pi_given_s": 0.6780561851869891,
+            "s_given_pi": 0.6802615396562498
+          },
+          "placement": [
+            22,
+            32
+          ],
+          "recovery": 0.8059620033823575,
+          "seed": 42,
+          "wound_radius": 12
+        },
+        "const": {
+          "arm": "const",
+          "by_wound": {
+            "10": {
+              "arm": "const",
+              "collateral_excess": 0.010341261633919338,
+              "nucleations": 1,
+              "outside_ratio": 1.0211566022185572,
+              "placement": [
+                7,
+                51
+              ],
+              "recovery": 3.356961839968392,
+              "seed": 42,
+              "wound_radius": 10
+            },
+            "12": {
+              "arm": "const",
+              "collateral_excess": 0.004284949116229245,
+              "nucleations": 1,
+              "outside_ratio": 1.0679359445971974,
+              "placement": [
+                7,
+                51
+              ],
+              "recovery": 0.8079108846401001,
+              "seed": 42,
+              "wound_radius": 12
+            }
+          },
+          "collateral_excess": 0.004284949116229245,
+          "nucleations": 1,
+          "outside_ratio": 1.0679359445971974,
+          "partials": {
+            "act_rate": 0.5016666666666667,
+            "pi_given_s": 0.0045425134174159046,
+            "s_given_pi": 0.03206634014576073
+          },
+          "placement": [
+            7,
+            51
+          ],
+          "recovery": 0.8079108846401001,
+          "seed": 42,
+          "wound_radius": 12
+        },
+        "coupled": {
+          "arm": "coupled",
+          "by_wound": {
+            "10": {
+              "arm": "coupled",
+              "collateral_excess": 0.015511892450879007,
+              "nucleations": 1,
+              "outside_ratio": 1.0253454339946277,
+              "placement": [
+                24,
+                32
+              ],
+              "recovery": 4.810737863127186,
+              "seed": 42,
+              "wound_radius": 10
+            },
+            "12": {
+              "arm": "coupled",
+              "collateral_excess": 0.011783610069630423,
+              "nucleations": 1,
+              "outside_ratio": 1.072047183159004,
+              "placement": [
+                22,
+                32
+              ],
+              "recovery": 1.5772466446137168,
+              "seed": 42,
+              "wound_radius": 12
+            }
+          },
+          "collateral_excess": 0.011783610069630423,
+          "nucleations": 1,
+          "outside_ratio": 1.072047183159004,
+          "partials": {
+            "act_rate": 0.880625,
+            "pi_given_s": 0.8371609374655946,
+            "s_given_pi": 0.7917981032114543
+          },
+          "placement": [
+            22,
+            32
+          ],
+          "recovery": 1.5772466446137168,
+          "seed": 42,
+          "wound_radius": 12
+        },
+        "null_pi": {
+          "arm": "null_pi",
+          "by_wound": {
+            "10": {
+              "arm": "null_pi",
+              "collateral_excess": -0.0025853154084798345,
+              "nucleations": 0,
+              "outside_ratio": 1.0145257309119071,
+              "placement": [
+                0,
+                6
+              ],
+              "recovery": 3.355260663897115,
+              "seed": 42,
+              "wound_radius": 10
+            },
+            "12": {
+              "arm": "null_pi",
+              "collateral_excess": -0.007498660953401178,
+              "nucleations": 0,
+              "outside_ratio": 1.061525795174615,
+              "placement": [
+                0,
+                6
+              ],
+              "recovery": 0.8059620033823575,
+              "seed": 42,
+              "wound_radius": 12
+            }
+          },
+          "collateral_excess": -0.007498660953401178,
+          "nucleations": 0,
+          "outside_ratio": 1.061525795174615,
+          "partials": {
+            "act_rate": 0.714375,
+            "pi_given_s": 0.8331327372277835,
+            "s_given_pi": 0.06336300316197391
+          },
+          "placement": [
+            0,
+            6
+          ],
+          "recovery": 0.8059620033823575,
+          "seed": 42,
+          "wound_radius": 12
+        },
+        "null_s": {
+          "arm": "null_s",
+          "by_wound": {
+            "10": {
+              "arm": "null_s",
+              "collateral_excess": 0.015511892450879007,
+              "nucleations": 1,
+              "outside_ratio": 1.0253454339946277,
+              "placement": [
+                24,
+                32
+              ],
+              "recovery": 4.810737863127186,
+              "seed": 42,
+              "wound_radius": 10
+            },
+            "12": {
+              "arm": "null_s",
+              "collateral_excess": 0.011783610069630423,
+              "nucleations": 1,
+              "outside_ratio": 1.072047183159004,
+              "placement": [
+                22,
+                32
+              ],
+              "recovery": 1.5772466446137168,
+              "seed": 42,
+              "wound_radius": 12
+            }
+          },
+          "collateral_excess": 0.011783610069630423,
+          "nucleations": 1,
+          "outside_ratio": 1.072047183159004,
+          "partials": {
+            "act_rate": 0.7229166666666667,
+            "pi_given_s": 0.11172234680591149,
+            "s_given_pi": 0.852054740692009
+          },
+          "placement": [
+            22,
+            32
+          ],
+          "recovery": 1.5772466446137168,
+          "seed": 42,
+          "wound_radius": 12
+        },
+        "substrate": {
+          "arm": "substrate",
+          "by_wound": {
+            "10": {
+              "arm": "substrate",
+              "collateral_excess": -0.0025853154084798345,
+              "nucleations": 0,
+              "outside_ratio": 1.0145257309119071,
+              "placement": null,
+              "recovery": 3.355260663897115,
+              "seed": 42,
+              "wound_radius": 10
+            },
+            "12": {
+              "arm": "substrate",
+              "collateral_excess": -0.007498660953401178,
+              "nucleations": 0,
+              "outside_ratio": 1.061525795174615,
+              "placement": null,
+              "recovery": 0.8059620033823575,
+              "seed": 42,
+              "wound_radius": 12
+            }
+          },
+          "collateral_excess": -0.007498660953401178,
+          "nucleations": 0,
+          "outside_ratio": 1.061525795174615,
+          "partials": {
+            "act_rate": 0.0,
+            "pi_given_s": 0.0,
+            "s_given_pi": 0.0
+          },
+          "placement": null,
+          "recovery": 0.8059620033823575,
+          "seed": 42,
+          "wound_radius": 12
+        }
+      },
+      "seed": 42
+    },
+    {
+      "complexity": {
+        "additive_two_channel_scalar_ops": 3,
+        "asymptotic_order": "O(n_steps)",
+        "coupled_scalar_ops": 6,
+        "ratio": 2.0,
+        "verdict": "SUPPORTED"
+      },
+      "gates": {
+        "G10_scalar_operation_ratio_at_most_two": true,
+        "G1_coupled_responds_to_both_channels": true,
+        "G2_null_s_excludes_pi": true,
+        "G3_null_pi_excludes_s": true,
+        "G4_const_carries_no_signature": true,
+        "G5_coupled_absorbs_repair_debt": true,
+        "G6_capacity_alone_absorbs_repair_debt": false,
+        "G7_coupled_absorbs_collateral_debt": false,
+        "G8_capacity_alone_absorbs_collateral_debt": true,
+        "G9_additive_carries_signature": true
+      },
+      "rows": {
+        "additive": {
+          "arm": "additive",
+          "by_wound": {
+            "10": {
+              "arm": "additive",
+              "collateral_excess": 0.017232640648758235,
+              "nucleations": 1,
+              "outside_ratio": 1.0372343076235553,
+              "placement": [
+                24,
+                32
+              ],
+              "recovery": 0.9554343229281568,
+              "seed": 99,
+              "wound_radius": 10
+            },
+            "12": {
+              "arm": "additive",
+              "collateral_excess": 0.00995285489785228,
+              "nucleations": 1,
+              "outside_ratio": 1.0696315423253449,
+              "placement": [
+                22,
+                32
+              ],
+              "recovery": 1.017751286786609,
+              "seed": 99,
+              "wound_radius": 12
+            }
+          },
+          "collateral_excess": 0.00995285489785228,
+          "nucleations": 1,
+          "outside_ratio": 1.0696315423253449,
+          "partials": {
+            "act_rate": 0.855625,
+            "pi_given_s": 0.7488959047325469,
+            "s_given_pi": 0.7556781787173611
+          },
+          "placement": [
+            22,
+            32
+          ],
+          "recovery": 1.017751286786609,
+          "seed": 99,
+          "wound_radius": 12
+        },
+        "const": {
+          "arm": "const",
+          "by_wound": {
+            "10": {
+              "arm": "const",
+              "collateral_excess": 0.00456158134820071,
+              "nucleations": 0,
+              "outside_ratio": 1.0384547634262389,
+              "placement": [
+                61,
+                55
+              ],
+              "recovery": 0.33202741771861966,
+              "seed": 99,
+              "wound_radius": 10
+            },
+            "12": {
+              "arm": "const",
+              "collateral_excess": -0.010476689366160294,
+              "nucleations": 0,
+              "outside_ratio": 1.05702882309176,
+              "placement": [
+                61,
+                55
+              ],
+              "recovery": 0.6742770466976601,
+              "seed": 99,
+              "wound_radius": 12
+            }
+          },
+          "collateral_excess": -0.010476689366160294,
+          "nucleations": 0,
+          "outside_ratio": 1.05702882309176,
+          "partials": {
+            "act_rate": 0.49104166666666665,
+            "pi_given_s": 0.13050686502820744,
+            "s_given_pi": 0.1544132194374625
+          },
+          "placement": [
+            61,
+            55
+          ],
+          "recovery": 0.6742770466976601,
+          "seed": 99,
+          "wound_radius": 12
+        },
+        "coupled": {
+          "arm": "coupled",
+          "by_wound": {
+            "10": {
+              "arm": "coupled",
+              "collateral_excess": 0.017232640648758235,
+              "nucleations": 1,
+              "outside_ratio": 1.0372343076235553,
+              "placement": [
+                24,
+                32
+              ],
+              "recovery": 0.9554343229281568,
+              "seed": 99,
+              "wound_radius": 10
+            },
+            "12": {
+              "arm": "coupled",
+              "collateral_excess": 0.00995285489785228,
+              "nucleations": 1,
+              "outside_ratio": 1.0696315423253449,
+              "placement": [
+                22,
+                32
+              ],
+              "recovery": 1.017751286786609,
+              "seed": 99,
+              "wound_radius": 12
+            }
+          },
+          "collateral_excess": 0.00995285489785228,
+          "nucleations": 1,
+          "outside_ratio": 1.0696315423253449,
+          "partials": {
+            "act_rate": 0.8829166666666666,
+            "pi_given_s": 0.8609044692299004,
+            "s_given_pi": 0.8133259970103589
+          },
+          "placement": [
+            22,
+            32
+          ],
+          "recovery": 1.017751286786609,
+          "seed": 99,
+          "wound_radius": 12
+        },
+        "null_pi": {
+          "arm": "null_pi",
+          "by_wound": {
+            "10": {
+              "arm": "null_pi",
+              "collateral_excess": 0.00506842372022301,
+              "nucleations": 1,
+              "outside_ratio": 1.0379012508044254,
+              "placement": [
+                0,
+                1
+              ],
+              "recovery": 0.332027477462183,
+              "seed": 99,
+              "wound_radius": 10
+            },
+            "12": {
+              "arm": "null_pi",
+              "collateral_excess": -0.00995285489785228,
+              "nucleations": 1,
+              "outside_ratio": 1.0564571699100338,
+              "placement": [
+                0,
+                1
+              ],
+              "recovery": 0.6742774097248673,
+              "seed": 99,
+              "wound_radius": 12
+            }
+          },
+          "collateral_excess": -0.00995285489785228,
+          "nucleations": 1,
+          "outside_ratio": 1.0564571699100338,
+          "partials": {
+            "act_rate": 0.7054166666666667,
+            "pi_given_s": 0.8523775598555677,
+            "s_given_pi": -0.011803002614610725
+          },
+          "placement": [
+            0,
+            1
+          ],
+          "recovery": 0.6742774097248673,
+          "seed": 99,
+          "wound_radius": 12
+        },
+        "null_s": {
+          "arm": "null_s",
+          "by_wound": {
+            "10": {
+              "arm": "null_s",
+              "collateral_excess": 0.017232640648758235,
+              "nucleations": 1,
+              "outside_ratio": 1.0372343076235553,
+              "placement": [
+                24,
+                32
+              ],
+              "recovery": 0.9554343229281568,
+              "seed": 99,
+              "wound_radius": 10
+            },
+            "12": {
+              "arm": "null_s",
+              "collateral_excess": 0.00995285489785228,
+              "nucleations": 1,
+              "outside_ratio": 1.0696315423253449,
+              "placement": [
+                22,
+                32
+              ],
+              "recovery": 1.017751286786609,
+              "seed": 99,
+              "wound_radius": 12
+            }
+          },
+          "collateral_excess": 0.00995285489785228,
+          "nucleations": 1,
+          "outside_ratio": 1.0696315423253449,
+          "partials": {
+            "act_rate": 0.6991666666666667,
+            "pi_given_s": 0.08734048088866814,
+            "s_given_pi": 0.8474240188412749
+          },
+          "placement": [
+            22,
+            32
+          ],
+          "recovery": 1.017751286786609,
+          "seed": 99,
+          "wound_radius": 12
+        },
+        "substrate": {
+          "arm": "substrate",
+          "by_wound": {
+            "10": {
+              "arm": "substrate",
+              "collateral_excess": 0.00456158134820071,
+              "nucleations": 0,
+              "outside_ratio": 1.0384547634262389,
+              "placement": null,
+              "recovery": 0.33202741771861966,
+              "seed": 99,
+              "wound_radius": 10
+            },
+            "12": {
+              "arm": "substrate",
+              "collateral_excess": -0.010476689366160294,
+              "nucleations": 0,
+              "outside_ratio": 1.05702882309176,
+              "placement": null,
+              "recovery": 0.6742770466976601,
+              "seed": 99,
+              "wound_radius": 12
+            }
+          },
+          "collateral_excess": -0.010476689366160294,
+          "nucleations": 0,
+          "outside_ratio": 1.05702882309176,
+          "partials": {
+            "act_rate": 0.0,
+            "pi_given_s": 0.0,
+            "s_given_pi": 0.0
+          },
+          "placement": null,
+          "recovery": 0.6742770466976601,
+          "seed": 99,
+          "wound_radius": 12
+        }
+      },
+      "seed": 99
+    },
+    {
+      "complexity": {
+        "additive_two_channel_scalar_ops": 3,
+        "asymptotic_order": "O(n_steps)",
+        "coupled_scalar_ops": 6,
+        "ratio": 2.0,
+        "verdict": "SUPPORTED"
+      },
+      "gates": {
+        "G10_scalar_operation_ratio_at_most_two": true,
+        "G1_coupled_responds_to_both_channels": true,
+        "G2_null_s_excludes_pi": true,
+        "G3_null_pi_excludes_s": true,
+        "G4_const_carries_no_signature": true,
+        "G5_coupled_absorbs_repair_debt": true,
+        "G6_capacity_alone_absorbs_repair_debt": false,
+        "G7_coupled_absorbs_collateral_debt": false,
+        "G8_capacity_alone_absorbs_collateral_debt": false,
+        "G9_additive_carries_signature": true
+      },
+      "rows": {
+        "additive": {
+          "arm": "additive",
+          "by_wound": {
+            "10": {
+              "arm": "additive",
+              "collateral_excess": 0.012226184411614875,
+              "nucleations": 1,
+              "outside_ratio": 1.028491505619155,
+              "placement": [
+                24,
+                32
+              ],
+              "recovery": 27.528720302216556,
+              "seed": 100,
+              "wound_radius": 10
+            },
+            "12": {
+              "arm": "additive",
+              "collateral_excess": 0.015335801163405606,
+              "nucleations": 1,
+              "outside_ratio": 1.0740688064729995,
+              "placement": [
+                22,
+                32
+              ],
+              "recovery": 3.251508304192899,
+              "seed": 100,
+              "wound_radius": 12
+            }
+          },
+          "collateral_excess": 0.015335801163405606,
+          "nucleations": 1,
+          "outside_ratio": 1.0740688064729995,
+          "partials": {
+            "act_rate": 0.8572916666666667,
+            "pi_given_s": 0.7538065522408685,
+            "s_given_pi": 0.7229098020092137
+          },
+          "placement": [
+            22,
+            32
+          ],
+          "recovery": 3.251508304192899,
+          "seed": 100,
+          "wound_radius": 12
+        },
+        "const": {
+          "arm": "const",
+          "by_wound": {
+            "10": {
+              "arm": "const",
+              "collateral_excess": 0.02547121752419766,
+              "nucleations": 1,
+              "outside_ratio": 1.0315034109707795,
+              "placement": [
+                8,
+                19
+              ],
+              "recovery": 2.677657512157888,
+              "seed": 100,
+              "wound_radius": 10
+            },
+            "12": {
+              "arm": "const",
+              "collateral_excess": 0.014806980433632998,
+              "nucleations": 1,
+              "outside_ratio": 1.070412888019756,
+              "placement": [
+                8,
+                19
+              ],
+              "recovery": 1.3644436865576584,
+              "seed": 100,
+              "wound_radius": 12
+            }
+          },
+          "collateral_excess": 0.014806980433632998,
+          "nucleations": 1,
+          "outside_ratio": 1.070412888019756,
+          "partials": {
+            "act_rate": 0.4920833333333334,
+            "pi_given_s": -0.07265233361251959,
+            "s_given_pi": 0.012975601218346695
+          },
+          "placement": [
+            8,
+            19
+          ],
+          "recovery": 1.3644436865576584,
+          "seed": 100,
+          "wound_radius": 12
+        },
+        "coupled": {
+          "arm": "coupled",
+          "by_wound": {
+            "10": {
+              "arm": "coupled",
+              "collateral_excess": 0.012226184411614875,
+              "nucleations": 1,
+              "outside_ratio": 1.028491505619155,
+              "placement": [
+                24,
+                32
+              ],
+              "recovery": 27.528720302216556,
+              "seed": 100,
+              "wound_radius": 10
+            },
+            "12": {
+              "arm": "coupled",
+              "collateral_excess": 0.015335801163405606,
+              "nucleations": 1,
+              "outside_ratio": 1.0740688064729995,
+              "placement": [
+                22,
+                32
+              ],
+              "recovery": 3.251508304192899,
+              "seed": 100,
+              "wound_radius": 12
+            }
+          },
+          "collateral_excess": 0.015335801163405606,
+          "nucleations": 1,
+          "outside_ratio": 1.0740688064729995,
+          "partials": {
+            "act_rate": 0.8727083333333333,
+            "pi_given_s": 0.7249271309078515,
+            "s_given_pi": 0.8411832370116197
+          },
+          "placement": [
+            22,
+            32
+          ],
+          "recovery": 3.251508304192899,
+          "seed": 100,
+          "wound_radius": 12
+        },
+        "null_pi": {
+          "arm": "null_pi",
+          "by_wound": {
+            "10": {
+              "arm": "null_pi",
+              "collateral_excess": 0.0020376974019358125,
+              "nucleations": 1,
+              "outside_ratio": 1.0181798245341624,
+              "placement": [
+                0,
+                6
+              ],
+              "recovery": 2.562722534253376,
+              "seed": 100,
+              "wound_radius": 10
+            },
+            "12": {
+              "arm": "null_pi",
+              "collateral_excess": -0.008989952406134321,
+              "nucleations": 1,
+              "outside_ratio": 1.0582627498695838,
+              "placement": [
+                0,
+                6
+              ],
+              "recovery": 1.2767595041513107,
+              "seed": 100,
+              "wound_radius": 12
+            }
+          },
+          "collateral_excess": -0.008989952406134321,
+          "nucleations": 1,
+          "outside_ratio": 1.0582627498695838,
+          "partials": {
+            "act_rate": 0.7116666666666667,
+            "pi_given_s": 0.857868857241479,
+            "s_given_pi": -0.04049054831066906
+          },
+          "placement": [
+            0,
+            6
+          ],
+          "recovery": 1.2767595041513107,
+          "seed": 100,
+          "wound_radius": 12
+        },
+        "null_s": {
+          "arm": "null_s",
+          "by_wound": {
+            "10": {
+              "arm": "null_s",
+              "collateral_excess": 0.012226184411614875,
+              "nucleations": 1,
+              "outside_ratio": 1.028491505619155,
+              "placement": [
+                24,
+                32
+              ],
+              "recovery": 27.528720302216556,
+              "seed": 100,
+              "wound_radius": 10
+            },
+            "12": {
+              "arm": "null_s",
+              "collateral_excess": 0.015335801163405606,
+              "nucleations": 1,
+              "outside_ratio": 1.0740688064729995,
+              "placement": [
+                22,
+                32
+              ],
+              "recovery": 3.251508304192899,
+              "seed": 100,
+              "wound_radius": 12
+            }
+          },
+          "collateral_excess": 0.015335801163405606,
+          "nucleations": 1,
+          "outside_ratio": 1.0740688064729995,
+          "partials": {
+            "act_rate": 0.7089583333333332,
+            "pi_given_s": -0.14152432803321918,
+            "s_given_pi": 0.8645845981405617
+          },
+          "placement": [
+            22,
+            32
+          ],
+          "recovery": 3.251508304192899,
+          "seed": 100,
+          "wound_radius": 12
+        },
+        "substrate": {
+          "arm": "substrate",
+          "by_wound": {
+            "10": {
+              "arm": "substrate",
+              "collateral_excess": 0.003565970453387672,
+              "nucleations": 0,
+              "outside_ratio": 1.0194433002717964,
+              "placement": null,
+              "recovery": 2.5627550887066515,
+              "seed": 100,
+              "wound_radius": 10
+            },
+            "12": {
+              "arm": "substrate",
+              "collateral_excess": -0.007932310946589107,
+              "nucleations": 0,
+              "outside_ratio": 1.0595598108841822,
+              "placement": null,
+              "recovery": 1.2767955385924556,
+              "seed": 100,
+              "wound_radius": 12
+            }
+          },
+          "collateral_excess": -0.007932310946589107,
+          "nucleations": 0,
+          "outside_ratio": 1.0595598108841822,
+          "partials": {
+            "act_rate": 0.0,
+            "pi_given_s": 0.0,
+            "s_given_pi": 0.0
+          },
+          "placement": null,
+          "recovery": 1.2767955385924556,
+          "seed": 100,
+          "wound_radius": 12
+        }
+      },
+      "seed": 100
+    },
+    {
+      "complexity": {
+        "additive_two_channel_scalar_ops": 3,
+        "asymptotic_order": "O(n_steps)",
+        "coupled_scalar_ops": 6,
+        "ratio": 2.0,
+        "verdict": "SUPPORTED"
+      },
+      "gates": {
+        "G10_scalar_operation_ratio_at_most_two": true,
+        "G1_coupled_responds_to_both_channels": true,
+        "G2_null_s_excludes_pi": true,
+        "G3_null_pi_excludes_s": false,
+        "G4_const_carries_no_signature": true,
+        "G5_coupled_absorbs_repair_debt": true,
+        "G6_capacity_alone_absorbs_repair_debt": false,
+        "G7_coupled_absorbs_collateral_debt": true,
+        "G8_capacity_alone_absorbs_collateral_debt": false,
+        "G9_additive_carries_signature": true
+      },
+      "rows": {
+        "additive": {
+          "arm": "additive",
+          "by_wound": {
+            "10": {
+              "arm": "additive",
+              "collateral_excess": 0.028469750889679714,
+              "nucleations": 1,
+              "outside_ratio": 1.034262376425642,
+              "placement": [
+                24,
+                32
+              ],
+              "recovery": 1.0503148716501756,
+              "seed": 200,
+              "wound_radius": 10
+            },
+            "12": {
+              "arm": "additive",
+              "collateral_excess": 0.040145985401459854,
+              "nucleations": 1,
+              "outside_ratio": 1.054653698728056,
+              "placement": [
+                22,
+                32
+              ],
+              "recovery": 0.9816358081184037,
+              "seed": 200,
+              "wound_radius": 12
+            }
+          },
+          "collateral_excess": 0.040145985401459854,
+          "nucleations": 1,
+          "outside_ratio": 1.054653698728056,
+          "partials": {
+            "act_rate": 0.8606250000000001,
+            "pi_given_s": 0.710994735392375,
+            "s_given_pi": 0.7644283034805479
+          },
+          "placement": [
+            22,
+            32
+          ],
+          "recovery": 0.9816358081184037,
+          "seed": 200,
+          "wound_radius": 12
+        },
+        "const": {
+          "arm": "const",
+          "by_wound": {
+            "10": {
+              "arm": "const",
+              "collateral_excess": 0.058973055414336555,
+              "nucleations": 1,
+              "outside_ratio": 1.0322505044419323,
+              "placement": [
+                9,
+                35
+              ],
+              "recovery": 0.31843801050709414,
+              "seed": 200,
+              "wound_radius": 10
+            },
+            "12": {
+              "arm": "const",
+              "collateral_excess": 0.043274244004171014,
+              "nucleations": 1,
+              "outside_ratio": 1.059130537975539,
+              "placement": [
+                9,
+                35
+              ],
+              "recovery": 0.49192635413881625,
+              "seed": 200,
+              "wound_radius": 12
+            }
+          },
+          "collateral_excess": 0.043274244004171014,
+          "nucleations": 1,
+          "outside_ratio": 1.059130537975539,
+          "partials": {
+            "act_rate": 0.505,
+            "pi_given_s": -0.000939199310099483,
+            "s_given_pi": 0.05753455258249242
+          },
+          "placement": [
+            9,
+            35
+          ],
+          "recovery": 0.49192635413881625,
+          "seed": 200,
+          "wound_radius": 12
+        },
+        "coupled": {
+          "arm": "coupled",
+          "by_wound": {
+            "10": {
+              "arm": "coupled",
+              "collateral_excess": 0.028469750889679714,
+              "nucleations": 1,
+              "outside_ratio": 1.034262376425642,
+              "placement": [
+                24,
+                32
+              ],
+              "recovery": 1.0503148716501756,
+              "seed": 200,
+              "wound_radius": 10
+            },
+            "12": {
+              "arm": "coupled",
+              "collateral_excess": 0.040145985401459854,
+              "nucleations": 1,
+              "outside_ratio": 1.054653698728056,
+              "placement": [
+                22,
+                32
+              ],
+              "recovery": 0.9816358081184037,
+              "seed": 200,
+              "wound_radius": 12
+            }
+          },
+          "collateral_excess": 0.040145985401459854,
+          "nucleations": 1,
+          "outside_ratio": 1.054653698728056,
+          "partials": {
+            "act_rate": 0.8658333333333333,
+            "pi_given_s": 0.7929648063210467,
+            "s_given_pi": 0.8233218153340658
+          },
+          "placement": [
+            22,
+            32
+          ],
+          "recovery": 0.9816358081184037,
+          "seed": 200,
+          "wound_radius": 12
+        },
+        "null_pi": {
+          "arm": "null_pi",
+          "by_wound": {
+            "10": {
+              "arm": "null_pi",
+              "collateral_excess": 0.03253685815963396,
+              "nucleations": 1,
+              "outside_ratio": 1.0199729078122974,
+              "placement": [
+                0,
+                3
+              ],
+              "recovery": 0.31788693901869525,
+              "seed": 200,
+              "wound_radius": 10
+            },
+            "12": {
+              "arm": "null_pi",
+              "collateral_excess": 0.02137643378519291,
+              "nucleations": 1,
+              "outside_ratio": 1.047304428370432,
+              "placement": [
+                0,
+                3
+              ],
+              "recovery": 0.45469455214664456,
+              "seed": 200,
+              "wound_radius": 12
+            }
+          },
+          "collateral_excess": 0.02137643378519291,
+          "nucleations": 1,
+          "outside_ratio": 1.047304428370432,
+          "partials": {
+            "act_rate": 0.700625,
+            "pi_given_s": 0.8821955200554535,
+            "s_given_pi": 0.21331347215055416
+          },
+          "placement": [
+            0,
+            3
+          ],
+          "recovery": 0.45469455214664456,
+          "seed": 200,
+          "wound_radius": 12
+        },
+        "null_s": {
+          "arm": "null_s",
+          "by_wound": {
+            "10": {
+              "arm": "null_s",
+              "collateral_excess": 0.028469750889679714,
+              "nucleations": 1,
+              "outside_ratio": 1.034262376425642,
+              "placement": [
+                24,
+                32
+              ],
+              "recovery": 1.0503148716501756,
+              "seed": 200,
+              "wound_radius": 10
+            },
+            "12": {
+              "arm": "null_s",
+              "collateral_excess": 0.040145985401459854,
+              "nucleations": 1,
+              "outside_ratio": 1.054653698728056,
+              "placement": [
+                22,
+                32
+              ],
+              "recovery": 0.9816358081184037,
+              "seed": 200,
+              "wound_radius": 12
+            }
+          },
+          "collateral_excess": 0.040145985401459854,
+          "nucleations": 1,
+          "outside_ratio": 1.054653698728056,
+          "partials": {
+            "act_rate": 0.6960416666666667,
+            "pi_given_s": -0.029861788005565278,
+            "s_given_pi": 0.8812688872728444
+          },
+          "placement": [
+            22,
+            32
+          ],
+          "recovery": 0.9816358081184037,
+          "seed": 200,
+          "wound_radius": 12
+        },
+        "substrate": {
+          "arm": "substrate",
+          "by_wound": {
+            "10": {
+              "arm": "substrate",
+              "collateral_excess": 0.03304524656837824,
+              "nucleations": 0,
+              "outside_ratio": 1.0210699533273326,
+              "placement": null,
+              "recovery": 0.3178868823313423,
+              "seed": 200,
+              "wound_radius": 10
+            },
+            "12": {
+              "arm": "substrate",
+              "collateral_excess": 0.022419186652763295,
+              "nucleations": 0,
+              "outside_ratio": 1.048422634970301,
+              "placement": null,
+              "recovery": 0.4546939110374621,
+              "seed": 200,
+              "wound_radius": 12
+            }
+          },
+          "collateral_excess": 0.022419186652763295,
+          "nucleations": 0,
+          "outside_ratio": 1.048422634970301,
+          "partials": {
+            "act_rate": 0.0,
+            "pi_given_s": 0.0,
+            "s_given_pi": 0.0
+          },
+          "placement": null,
+          "recovery": 0.4546939110374621,
+          "seed": 200,
+          "wound_radius": 12
+        }
+      },
+      "seed": 200
+    },
+    {
+      "complexity": {
+        "additive_two_channel_scalar_ops": 3,
+        "asymptotic_order": "O(n_steps)",
+        "coupled_scalar_ops": 6,
+        "ratio": 2.0,
+        "verdict": "SUPPORTED"
+      },
+      "gates": {
+        "G10_scalar_operation_ratio_at_most_two": true,
+        "G1_coupled_responds_to_both_channels": true,
+        "G2_null_s_excludes_pi": true,
+        "G3_null_pi_excludes_s": true,
+        "G4_const_carries_no_signature": true,
+        "G5_coupled_absorbs_repair_debt": true,
+        "G6_capacity_alone_absorbs_repair_debt": false,
+        "G7_coupled_absorbs_collateral_debt": false,
+        "G8_capacity_alone_absorbs_collateral_debt": false,
+        "G9_additive_carries_signature": true
+      },
+      "rows": {
+        "additive": {
+          "arm": "additive",
+          "by_wound": {
+            "10": {
+              "arm": "additive",
+              "collateral_excess": 0.007280291211648466,
+              "nucleations": 1,
+              "outside_ratio": 1.0447846840769448,
+              "placement": [
+                24,
+                32
+              ],
+              "recovery": 1.1667185398425095,
+              "seed": 300,
+              "wound_radius": 10
+            },
+            "12": {
+              "arm": "additive",
+              "collateral_excess": 0.026245313336904125,
+              "nucleations": 1,
+              "outside_ratio": 1.063246098293987,
+              "placement": [
+                22,
+                32
+              ],
+              "recovery": 1.1754554971332714,
+              "seed": 300,
+              "wound_radius": 12
+            }
+          },
+          "collateral_excess": 0.026245313336904125,
+          "nucleations": 1,
+          "outside_ratio": 1.063246098293987,
+          "partials": {
+            "act_rate": 0.8595833333333334,
+            "pi_given_s": 0.7598947044755451,
+            "s_given_pi": 0.7437802845455281
+          },
+          "placement": [
+            22,
+            32
+          ],
+          "recovery": 1.1754554971332714,
+          "seed": 300,
+          "wound_radius": 12
+        },
+        "const": {
+          "arm": "const",
+          "by_wound": {
+            "10": {
+              "arm": "const",
+              "collateral_excess": 0.02704108164326573,
+              "nucleations": 1,
+              "outside_ratio": 1.0514578774913912,
+              "placement": [
+                59,
+                30
+              ],
+              "recovery": 0.5271486939403655,
+              "seed": 300,
+              "wound_radius": 10
+            },
+            "12": {
+              "arm": "const",
+              "collateral_excess": 0.022495982860203535,
+              "nucleations": 1,
+              "outside_ratio": 1.089720117988502,
+              "placement": [
+                59,
+                30
+              ],
+              "recovery": 0.5395743200538199,
+              "seed": 300,
+              "wound_radius": 12
+            }
+          },
+          "collateral_excess": 0.022495982860203535,
+          "nucleations": 1,
+          "outside_ratio": 1.089720117988502,
+          "partials": {
+            "act_rate": 0.4920833333333333,
+            "pi_given_s": -0.10149638709960682,
+            "s_given_pi": 0.05919078851482088
+          },
+          "placement": [
+            59,
+            30
+          ],
+          "recovery": 0.5395743200538199,
+          "seed": 300,
+          "wound_radius": 12
+        },
+        "coupled": {
+          "arm": "coupled",
+          "by_wound": {
+            "10": {
+              "arm": "coupled",
+              "collateral_excess": 0.007280291211648466,
+              "nucleations": 1,
+              "outside_ratio": 1.0447846840769448,
+              "placement": [
+                24,
+                32
+              ],
+              "recovery": 1.1667185398425095,
+              "seed": 300,
+              "wound_radius": 10
+            },
+            "12": {
+              "arm": "coupled",
+              "collateral_excess": 0.026245313336904125,
+              "nucleations": 1,
+              "outside_ratio": 1.063246098293987,
+              "placement": [
+                22,
+                32
+              ],
+              "recovery": 1.1754554971332714,
+              "seed": 300,
+              "wound_radius": 12
+            }
+          },
+          "collateral_excess": 0.026245313336904125,
+          "nucleations": 1,
+          "outside_ratio": 1.063246098293987,
+          "partials": {
+            "act_rate": 0.885,
+            "pi_given_s": 0.8308173826362535,
+            "s_given_pi": 0.7627265946100369
+          },
+          "placement": [
+            22,
+            32
+          ],
+          "recovery": 1.1754554971332714,
+          "seed": 300,
+          "wound_radius": 12
+        },
+        "null_pi": {
+          "arm": "null_pi",
+          "by_wound": {
+            "10": {
+              "arm": "null_pi",
+              "collateral_excess": 0.0031201248049922,
+              "nucleations": 1,
+              "outside_ratio": 1.0236632868965672,
+              "placement": [
+                0,
+                6
+              ],
+              "recovery": 0.5284505286674941,
+              "seed": 300,
+              "wound_radius": 10
+            },
+            "12": {
+              "arm": "null_pi",
+              "collateral_excess": -0.0005356186395286556,
+              "nucleations": 1,
+              "outside_ratio": 1.0603995871103025,
+              "placement": [
+                0,
+                6
+              ],
+              "recovery": 0.545189689108673,
+              "seed": 300,
+              "wound_radius": 12
+            }
+          },
+          "collateral_excess": -0.0005356186395286556,
+          "nucleations": 1,
+          "outside_ratio": 1.0603995871103025,
+          "partials": {
+            "act_rate": 0.7191666666666666,
+            "pi_given_s": 0.8617407046713916,
+            "s_given_pi": -0.16650895342931213
+          },
+          "placement": [
+            0,
+            6
+          ],
+          "recovery": 0.545189689108673,
+          "seed": 300,
+          "wound_radius": 12
+        },
+        "null_s": {
+          "arm": "null_s",
+          "by_wound": {
+            "10": {
+              "arm": "null_s",
+              "collateral_excess": 0.007280291211648466,
+              "nucleations": 1,
+              "outside_ratio": 1.0447846840769448,
+              "placement": [
+                24,
+                32
+              ],
+              "recovery": 1.1667185398425095,
+              "seed": 300,
+              "wound_radius": 10
+            },
+            "12": {
+              "arm": "null_s",
+              "collateral_excess": 0.026245313336904125,
+              "nucleations": 1,
+              "outside_ratio": 1.063246098293987,
+              "placement": [
+                22,
+                32
+              ],
+              "recovery": 1.1754554971332714,
+              "seed": 300,
+              "wound_radius": 12
+            }
+          },
+          "collateral_excess": 0.026245313336904125,
+          "nucleations": 1,
+          "outside_ratio": 1.063246098293987,
+          "partials": {
+            "act_rate": 0.7200000000000001,
+            "pi_given_s": 0.05006663924808515,
+            "s_given_pi": 0.8712462420783728
+          },
+          "placement": [
+            22,
+            32
+          ],
+          "recovery": 1.1754554971332714,
+          "seed": 300,
+          "wound_radius": 12
+        },
+        "substrate": {
+          "arm": "substrate",
+          "by_wound": {
+            "10": {
+              "arm": "substrate",
+              "collateral_excess": 0.0005200208008320333,
+              "nucleations": 0,
+              "outside_ratio": 1.0249499058036489,
+              "placement": null,
+              "recovery": 0.5284520396724638,
+              "seed": 300,
+              "wound_radius": 10
+            },
+            "12": {
+              "arm": "substrate",
+              "collateral_excess": -0.0032137118371719335,
+              "nucleations": 0,
+              "outside_ratio": 1.0617196832540674,
+              "placement": null,
+              "recovery": 0.5451935050791151,
+              "seed": 300,
+              "wound_radius": 12
+            }
+          },
+          "collateral_excess": -0.0032137118371719335,
+          "nucleations": 0,
+          "outside_ratio": 1.0617196832540674,
+          "partials": {
+            "act_rate": 0.0,
+            "pi_given_s": 0.0,
+            "s_given_pi": 0.0
+          },
+          "placement": null,
+          "recovery": 0.5451935050791151,
+          "seed": 300,
+          "wound_radius": 12
+        }
+      },
+      "seed": 300
+    },
+    {
+      "complexity": {
+        "additive_two_channel_scalar_ops": 3,
+        "asymptotic_order": "O(n_steps)",
+        "coupled_scalar_ops": 6,
+        "ratio": 2.0,
+        "verdict": "SUPPORTED"
+      },
+      "gates": {
+        "G10_scalar_operation_ratio_at_most_two": true,
+        "G1_coupled_responds_to_both_channels": true,
+        "G2_null_s_excludes_pi": true,
+        "G3_null_pi_excludes_s": true,
+        "G4_const_carries_no_signature": true,
+        "G5_coupled_absorbs_repair_debt": true,
+        "G6_capacity_alone_absorbs_repair_debt": false,
+        "G7_coupled_absorbs_collateral_debt": false,
+        "G8_capacity_alone_absorbs_collateral_debt": true,
+        "G9_additive_carries_signature": true
+      },
+      "rows": {
+        "additive": {
+          "arm": "additive",
+          "by_wound": {
+            "10": {
+              "arm": "additive",
+              "collateral_excess": 0.007602635580334516,
+              "nucleations": 1,
+              "outside_ratio": 1.0372752724610559,
+              "placement": [
+                24,
+                32
+              ],
+              "recovery": 1.1913966642628924,
+              "seed": 400,
+              "wound_radius": 10
+            },
+            "12": {
+              "arm": "additive",
+              "collateral_excess": 0.010954616588419406,
+              "nucleations": 1,
+              "outside_ratio": 1.0493999814949364,
+              "placement": [
+                22,
+                32
+              ],
+              "recovery": 1.328833330876877,
+              "seed": 400,
+              "wound_radius": 12
+            }
+          },
+          "collateral_excess": 0.010954616588419406,
+          "nucleations": 1,
+          "outside_ratio": 1.0493999814949364,
+          "partials": {
+            "act_rate": 0.85,
+            "pi_given_s": 0.7809396710494259,
+            "s_given_pi": 0.8004803523888814
+          },
+          "placement": [
+            22,
+            32
+          ],
+          "recovery": 1.328833330876877,
+          "seed": 400,
+          "wound_radius": 12
+        },
+        "const": {
+          "arm": "const",
+          "by_wound": {
+            "10": {
+              "arm": "const",
+              "collateral_excess": 0.0,
+              "nucleations": 0,
+              "outside_ratio": 1.0300242555529422,
+              "placement": [
+                30,
+                18
+              ],
+              "recovery": 0.22904694998953823,
+              "seed": 400,
+              "wound_radius": 10
+            },
+            "12": {
+              "arm": "const",
+              "collateral_excess": -0.012519561815336464,
+              "nucleations": 0,
+              "outside_ratio": 1.0444894592233147,
+              "placement": [
+                30,
+                18
+              ],
+              "recovery": 0.7891843072526625,
+              "seed": 400,
+              "wound_radius": 12
+            }
+          },
+          "collateral_excess": -0.012519561815336464,
+          "nucleations": 0,
+          "outside_ratio": 1.0444894592233147,
+          "partials": {
+            "act_rate": 0.5016666666666667,
+            "pi_given_s": -0.11587037951201563,
+            "s_given_pi": 0.09279879242216178
+          },
+          "placement": [
+            30,
+            18
+          ],
+          "recovery": 0.7891843072526625,
+          "seed": 400,
+          "wound_radius": 12
+        },
+        "coupled": {
+          "arm": "coupled",
+          "by_wound": {
+            "10": {
+              "arm": "coupled",
+              "collateral_excess": 0.007602635580334516,
+              "nucleations": 1,
+              "outside_ratio": 1.0372752724610559,
+              "placement": [
+                24,
+                32
+              ],
+              "recovery": 1.1913966642628924,
+              "seed": 400,
+              "wound_radius": 10
+            },
+            "12": {
+              "arm": "coupled",
+              "collateral_excess": 0.010954616588419406,
+              "nucleations": 1,
+              "outside_ratio": 1.0493999814949364,
+              "placement": [
+                22,
+                32
+              ],
+              "recovery": 1.328833330876877,
+              "seed": 400,
+              "wound_radius": 12
+            }
+          },
+          "collateral_excess": 0.010954616588419406,
+          "nucleations": 1,
+          "outside_ratio": 1.0493999814949364,
+          "partials": {
+            "act_rate": 0.8858333333333334,
+            "pi_given_s": 0.806053983515365,
+            "s_given_pi": 0.7676281690884049
+          },
+          "placement": [
+            22,
+            32
+          ],
+          "recovery": 1.328833330876877,
+          "seed": 400,
+          "wound_radius": 12
+        },
+        "null_pi": {
+          "arm": "null_pi",
+          "by_wound": {
+            "10": {
+              "arm": "null_pi",
+              "collateral_excess": 0.0,
+              "nucleations": 1,
+              "outside_ratio": 1.029568031806765,
+              "placement": [
+                0,
+                3
+              ],
+              "recovery": 0.22904727073176984,
+              "seed": 400,
+              "wound_radius": 10
+            },
+            "12": {
+              "arm": "null_pi",
+              "collateral_excess": -0.012519561815336464,
+              "nucleations": 1,
+              "outside_ratio": 1.0440195985266039,
+              "placement": [
+                0,
+                3
+              ],
+              "recovery": 0.7891847114024451,
+              "seed": 400,
+              "wound_radius": 12
+            }
+          },
+          "collateral_excess": -0.012519561815336464,
+          "nucleations": 1,
+          "outside_ratio": 1.0440195985266039,
+          "partials": {
+            "act_rate": 0.7002083333333334,
+            "pi_given_s": 0.8708639272301208,
+            "s_given_pi": -0.08424726010433108
+          },
+          "placement": [
+            0,
+            3
+          ],
+          "recovery": 0.7891847114024451,
+          "seed": 400,
+          "wound_radius": 12
+        },
+        "null_s": {
+          "arm": "null_s",
+          "by_wound": {
+            "10": {
+              "arm": "null_s",
+              "collateral_excess": 0.007602635580334516,
+              "nucleations": 1,
+              "outside_ratio": 1.0372752724610559,
+              "placement": [
+                24,
+                32
+              ],
+              "recovery": 1.1913966642628924,
+              "seed": 400,
+              "wound_radius": 10
+            },
+            "12": {
+              "arm": "null_s",
+              "collateral_excess": 0.010954616588419406,
+              "nucleations": 1,
+              "outside_ratio": 1.0493999814949364,
+              "placement": [
+                22,
+                32
+              ],
+              "recovery": 1.328833330876877,
+              "seed": 400,
+              "wound_radius": 12
+            }
+          },
+          "collateral_excess": 0.010954616588419406,
+          "nucleations": 1,
+          "outside_ratio": 1.0493999814949364,
+          "partials": {
+            "act_rate": 0.7204166666666667,
+            "pi_given_s": 0.06302943150858606,
+            "s_given_pi": 0.8288886986886453
+          },
+          "placement": [
+            22,
+            32
+          ],
+          "recovery": 1.328833330876877,
+          "seed": 400,
+          "wound_radius": 12
+        },
+        "substrate": {
+          "arm": "substrate",
+          "by_wound": {
+            "10": {
+              "arm": "substrate",
+              "collateral_excess": 0.0,
+              "nucleations": 0,
+              "outside_ratio": 1.0300242555529422,
+              "placement": null,
+              "recovery": 0.22904694998953823,
+              "seed": 400,
+              "wound_radius": 10
+            },
+            "12": {
+              "arm": "substrate",
+              "collateral_excess": -0.012519561815336464,
+              "nucleations": 0,
+              "outside_ratio": 1.0444894592233147,
+              "placement": null,
+              "recovery": 0.7891843072526625,
+              "seed": 400,
+              "wound_radius": 12
+            }
+          },
+          "collateral_excess": -0.012519561815336464,
+          "nucleations": 0,
+          "outside_ratio": 1.0444894592233147,
+          "partials": {
+            "act_rate": 0.0,
+            "pi_given_s": 0.0,
+            "s_given_pi": 0.0
+          },
+          "placement": null,
+          "recovery": 0.7891843072526625,
+          "seed": 400,
+          "wound_radius": 12
+        }
+      },
+      "seed": 400
+    }
+  ],
+  "seeds": [
+    0,
+    1,
+    7,
+    42,
+    99,
+    100,
+    200,
+    300,
+    400
+  ],
+  "verdicts": {
+    "P3_cost": "SUPPORTED",
+    "categorical_adjunction": "NOT_ESTABLISHED",
+    "cohesion_collateral_reading": "NOT_ABSORBED",
+    "cohesion_repair_reading": "ABSORBED_BY_THE_CHANNEL",
+    "operational_channel": "SUPPORTED_OPERATIONAL_CHANNEL",
+    "original_specification_triade": "FALSIFIED_SPECIFICATION",
+    "triad_signature_substrates": 3,
+    "triad_status": "INCOMPLETE_2_OF_3_ARMS_EXECUTED"
+  }
+}

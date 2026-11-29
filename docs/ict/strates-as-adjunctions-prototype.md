@@ -2,7 +2,7 @@
 
 > **Grade C explicite.** Ce document est un **prototype** de la conjecture posée en jalon 3 de [#8182](https://github.com/jsboige/CoursIA/issues/8182) (TOE ↔ conscience, carrefour Jaimungal) : *chaque strate ICT = acquisition d'une adjonction que la précédente n'a pas*. **Gated sur [#7738](https://github.com/jsboige/CoursIA/issues/7738) (tresse conceptuelle, CLOSED 2026-08-06)** — c'est-à-dire que la tresse a livré son cadrage (Thom/Grothendieck/Schmidhuber/Friston) au point où poser la conjecture est légitime. **Ce prototype n'est pas une preuve**, c'est une **forme** qui se laisse réfuter empiriquement sur substrat.
 >
-> **Cycle c.1331p258**, lane `myia-po-2027:CoursIA-2`. Issue de veille : [#8182](https://github.com/jsboige/CoursIA/issues/8182). PR : à ouvrir (`feature/8182-strates-adjunctions-prototype`).
+> **Cycle c.1331p258**, lane `myia-po-2027:CoursIA-2`. Issue de veille : [#8182](https://github.com/jsboige/CoursIA/issues/8182). PR du prototype : [#13580](https://github.com/jsboige/CoursIA/pull/13580) ; bras Elasticité § 4.3 : PR [#29214](https://github.com/jsboige/CoursIA/pull/29214) ; bras Cohésion § 4.4 : PR à ouvrir (`feature/8182-triade-cohesion-reparation`).
 
 ## 1. La conjecture, en une phrase
 
@@ -100,11 +100,68 @@ Les médianes du traitement sont `|ρ(dec, π | s)| = 0,9803` et `|ρ(dec, s | �
 
 Le JSON committé est vérifié contre une ré-exécution fraîche par le test automatisé, avec égalité exacte des champs discrets et tolérance numérique `1e-12` sur les flottants.
 
+### 4.4 Bras Cohésion — deuxième bras de la triade de substrats (#8182)
+
+Le premier bras (§ 4.3) a tranché **contre** l'hypothèse : l'absorption de la dette y était un effet de **quantité d'action**, pas d'information de canal — le contrôle advers `const`, qui ne porte aucune signature, absorbait aussi bien. Le deuxième bras repose la **même question** sur un substrat **morphogénétique**, où la capacité que la conjecture nomme est la **localité** — la « forme » qui se ramasse depuis le diffus (`∮ ⊣ ♭ ⊣ ♯`).
+
+**Substrat** : la réaction-diffusion de Gray-Scott (`ict/reaction_diffusion.py`) — grille `64 × 64`, `Du = 0.16`, `Dv = 0.08`. Le régime **vivant** est `F = 0.030`, `k = 0.062` : après `2400` pas, la variance du champ `V` vaut `0.01251` et l'autocorrélation spatiale `+0.92`. *Le régime par défaut de l'organe (`F = 0.0367`, `k = 0.0649`) est mort sur cette grille* — variance nulle après `9600` pas ; il a été écarté au calage, et le régime retenu est celui qui porte un motif de Turing.
+
+**La blessure** : l'ablation de `ict/agency.py` (`U = 1`, `V = 0` dans un disque) ouvre deux plaies, de rayon `10` et `12`. Le substrat seul **ne referme pas** la plaie : sa récupération (`recovery_score` de l'organe d'agence) reste à `0.674` (grande plaie) et `0.332` (petite).
+
+**Deux expériences, pas une.** Ce bras a été rejoué après une première version qui disait tout à partir du champ, et le champ s'est révélé **structurellement inidentifiable** : sur ce substrat, « déficit de forme » (`s`) et « proximité de forme » (`π`) sont **le même opérateur** (pas de forme à portée ⇒ région plate ⇒ `s ≈ 1`), si bien que les corrélations partielles lues sur le champ ne sont pas estimables — le null `π` y vaut `ρ(s | π) = 0.232` quelle que soit la force du couplage, et seules `3` sites sur `120` ont `π = 0`. Les deux canaux sont donc **indépendants par construction** dans la batterie de signature (tirages uniformes séparés, `|corr(s, π)| < 0.05` sur `4000` tirages), et l'expérience de réparation se joue sur le champ réel. **Ce découpage est une décision de mesure, annoncée avant exécution** : la signature mesure le *canal* (l'organe), la réparation mesure l'*effet* (le substrat) ; les deux ne sont jamais fusionnés en une corrélation unique.
+
+**Six bras**, qui ne diffèrent que par la **porte** qui choisit où poser l'amorce de guérison :
+
+| Bras | Porte | Rôle |
+|---|---|---|
+| `substrate` | **aucune action** | le substrat seul (sa cicatrisation spontanée) : la référence des lectures de dette |
+| `coupled` | `p = σ(κs + μπ + νsπ)` | le canal couplé d'ICT-12c, appliqué au champ |
+| `additive` | `p = σ(κs + μπ)` | les deux canaux, sans interaction |
+| `null_s` | `p = σ(κs)` | le canal `π` est absent |
+| `null_pi` | `p = σ(μπ)` | le canal `s` est absent |
+| `const` | `p = 0.5` | **contrôle advers** : aucun canal ; l'amorce part d'une cellule du champ tirée au hasard |
+
+**Budget et dose de l'amorce, scellés au calage** : une **seule** germination par essai (le validateur de configuration refuse `n_nucleations ≠ 1` ; au calage, la germination multiple annulait la récolte), et une dose de `0.15` sur un disque de rayon `3`. La dose a été abaissée de `0.30` après mesure : à `0.30`, le contrôle **aveugle** progresse (`0.634` → `0.673` contre `0.578` pour le substrat seul) tandis que le couplé **recule** (`1.077` → `1.034`) — surdoser la catalyse n'aide que la main aveugle et resserre l'écart entre le canal et l'aveugle.
+
+**Portes scellées avant exécution** (aucune bande recalibrée après mesure) : `G1` le couplé répond aux deux canaux (`|ρ| ≥ 0.40` dans les deux sens) ; `G2`/`G3` chaque null exclut son canal absent (`≤ 0.20`) tout en conservant le présent (`≥ 0.40`) ; `G4` `const` ne porte **aucune** signature (les deux `≤ 0.20`) ; `G5`/`G6` le couplé — puis `const` — absorbant la dette de réparation (marge `0.15`) ; `G7`/`G8` le couplé — puis `const` — absorbant la dette collatérale (marge `0.02`, juste au-dessus de la dérive propre du substrat entre régimes, mesurée à `1.5 %`) ; `G9` le bras additif porte lui aussi la signature ; `G10` ratio d'opérations scalaires `≤ 2`.
+
+**Résultats** (graines `(0, 1, 7, 42, 99, 100, 200, 300, 400)`, médianes) :
+
+| Porte | Passage | Mesure |
+|---|---:|---|
+| `G1` couplé répond aux deux canaux | **9/9** | `ρ(π\|s) = +0.806`, `ρ(s\|π) = +0.792` |
+| `G2` null `s` exclut `π` | **9/9** | `ρ(π\|s) = +0.008`, `ρ(s\|π) = +0.859` |
+| `G3` null `π` exclut `s` | **8/9** | `ρ(π\|s) = +0.858`, `ρ(s\|π) = −0.012` |
+| `G4` `const` sans signature | **9/9** | `ρ(π\|s) = −0.034`, `ρ(s\|π) = +0.046` |
+| `G5` couplé absorbe la dette de réparation | **9/9** | récupération `1.175` contre `0.674` pour le substrat seul |
+| `G6` **la seule capacité absorbe aussi** | **0/9** | `const` : `0.674`, identique au substrat |
+| `G7` couplé absorbe la dette collatérale | **3/9** | excédent `+0.0153` contre `−0.0064`, soit `+0.0224` pour une marge de `0.02` |
+| `G8` **la seule capacité absorbe aussi** | **5/9** | `const` : `+0.0043`, soit `+0.0107` pour une marge de `0.02` |
+| `G9` l'additif porte la signature | **9/9** | `ρ(π\|s) = +0.749`, `ρ(s\|π) = +0.756` |
+| `G10` ratio d'opérations ≤ 2 | **9/9** | ratio `2.0` |
+
+La graine `200` échoue `G3` (`ρ(s | π) = +0.213 > 0.20`) : elle est conservée comme échec, sans exclusion ni recalibrage.
+
+**Le mécanisme, lisible dans les positions.** L'amorce n'est pas tirée au hasard : la porte place le couplé, l'additif et le null `s` **au même point, `(22, 32)`, à distance `10.0` du centre** — la lèvre de la plaie, dans toutes les graines — parce que le déficit de forme est maximal dans la région plate du bord. Le null `π` part à l'opposé (coin du champ, distance `41`–`45`), là où il n'y a aucune forme à portée, et le `const` part dans une cellule quelconque (`14`–`37`). **La cicatrisation suit donc l'information, pas la main** : le couplé guérit là où l'aveugle ne guérit pas.
+
+**Verdicts** (deux niveaux, jamais de requalification) :
+
+- **Signature opérationnelle : `SUPPORTED_OPERATIONAL_CHANNEL`.** Le canal couplé répond aux deux canaux, les nulls mono-canal discriminent l'effet, et le bras `const` ne porte **aucune** signature.
+- **Lecture de la réparation : `ABSORBED_BY_THE_CHANNEL`.** Le couplé guérit (`1.175` contre `0.674`), et le contrôle advers `const` ne guérit **pas** (aucune graine ne franchit la marge `0.15`). Contrairement au bras Elasticité, l'absorption ici **n'est pas** imputable à la seule quantité d'action.
+- **Lecture du collatéral : `NOT_ABSORBED`.** Ni le canal (`3/9`) ni la seule capacité (`5/9`) n'atteignent la majorité de `6/9`. **Cette lecture est marginale et le reste** : l'écart mesuré (`0.0224`) ne dépasse la marge (`0.02`) que de `0.0024`, et la dérive propre du substrat entre deux régimes vaut `1.5 %`. Le collatéral n'est donc **pas** absorbé, mais l'écart est de l'ordre du bruit de mesure ; sur la petite plaie l'excédent tombe à `0.0087`, sous la marge.
+- **Spécification originale de la triade : `FALSIFIED_SPECIFICATION`.** **Coût : `SUPPORTED`** (ratio `2.0`). **Adjonction catégorielle : `NOT_ESTABLISHED`.**
+
+**Ce que ce bras ajoute à la conjecture** : il produit le **contrepoint** du bras Elasticité. Là-bas, l'absorption était un effet de quantité d'action ; ici, elle est un effet d'**information de canal** — le contrôle advers n'a aucun canal et ne guérit pas. Mais le gain est **limité** : le null `s` (un seul canal) guérit **aussi bien** que le couplé (`1.175` contre `1.175`, même placement). Ce n'est donc **pas l'interaction** entre les deux canaux qui produit l'effet, mais le seul fait que le placement soit **informé** ; et la porte `null_pi` échoue parce que, près de la plaie, la forme est absente par construction. Le triade tranche donc en faveur de la **forme faible** de l'hypothèse (« un canal n'est pas une simple augmentation de capacité ») et **contre** sa forme forte (« l'adjonction vient de l'interaction des canaux ») — ce qui reste cohérent avec `NOT_ESTABLISHED` sur le plan catégoriel.
+
+Le protocole, les tests et le résultat reproductible vivent dans `ict/adjonction_triade_cohesion_reparation.py`, `ict/tests/test_adjonction_triade_cohesion_reparation.py` et `ict/results/adjonction_triade_cohesion_reparation_results.json` ; le JSON committé est vérifié contre une ré-exécution fraîche par le test automatisé (égalité exacte des champs discrets, tolérance `1e-12` sur les flottants).
+
+— myia-po-2026:CoursIA-3, c.773, bras Cohésion de la triade
+
 ## 5. Honnêteté grade C
 
 - **(a)** La transposition Schreiber ↔ ICT est une **lecture** du substrat ICT à travers le vocabulaire modal de Schreiber, pas une validation de la thèse « la physique catégorielle est l'articulation du réel ». Schreiber est grade A (SUGRA dérivée) ; ICT reste grade C documentaire.
 - **(b)** Les adjonctions proposées (Forgetful ⊣ Free sur S1→S2, S3→S4, Global sections ⊣ Const sur S⊥) sont des **candidates plausibles** : elles rendent la conjecture non-vide, mais leur caractère « minimal » ou « canonique » n'est pas démontré. D'autres adjonctions candidates (par exemple `Tensor ⊣ Hom`, `Left adjoint ⊣ Right adjoint` au sens de Day/Kan) pourraient également capturer la transition S_k → S_{k+1}.
-- **(c)** Le test chiffré § 4 utilise ICT-12c comme substrat — un choix **arbitraire** parmi ~30 substrats ICT candidats. La conjecture « adjonction = capacité cognitive » est **invérifiable** sur un seul substrat : une **triade de substrats** (S1+S2+S3 ou S2+S3+S4 ou S⊥+S2+S5) serait nécessaire pour discriminer « adjonction » de « simple augmentation de capacité ».
+- **(c)** Le test chiffré § 4 utilise ICT-12c comme substrat — un choix **arbitraire** parmi ~30 substrats ICT candidats. La conjecture « adjonction = capacité cognitive » est **invérifiable** sur un seul substrat : une **triade de substrats** (S1+S2+S3 ou S2+S3+S4 ou S⊥+S2+S5) serait nécessaire pour discriminer « adjonction » de « simple augmentation de capacité ». **§ 4.3 et § 4.4 en exécutent deux des trois bras (Elasticité sur ICT-30, Cohésion sur Gray-Scott) : la triade est à deux bras sur trois.** Sur le bras Elasticité, la discrimination fonctionne et tranche **contre** l'hypothèse : l'absorption de la dette d'inhibition est un effet de **quantité d'action**, pas d'information de canal (le contrôle advers `const` absorbe aussi bien, sans porter de signature). Sur le bras Cohésion, elle tranche **en faveur de la forme faible** de l'hypothèse : le contrôle advers ne guérit pas, l'absorption y est imputable à l'information de canal — mais **pas** à l'interaction des canaux, puisqu'un canal seul y suffit.
 - **(d)** La conjecture forte § 3 (« les trois triplets de Schreiber **sont** les adjonctions ») est **disproportionnée** à la base grade C documentaire. À étiqueter explicitement comme **spéculative**, jamais à présenter au-dessus de son grade.
 - **(e)** Aucune **preuve formelle** (Lean, Coq) n'est fournie — Schreiber lui-même travaille en homotopie type theory au grade A, ICT n'a pas (encore) cette capacité. La formalisation Lean d'ICT en adjoint est un **chantier à part** (cf. `grothendieck_lean/` lake, qui porte déjà les concepts `SheafCohomology` au grade A ; l'extension aux adjonctions Cohesion/Elasticity/Solidity est faisable mais non livrée).
 
@@ -119,10 +176,11 @@ Le JSON committé est vérifié contre une ré-exécution fraîche par le test a
 
 ## 7. Suite (hors scope PR)
 
-- **(a)** Pré-enregistrement chiffré ICT-12c § 4 à pousser dans `docs/ict/dissociations-matrix.md` (case supplémentaire, gated sur pré-enregistrement — pas une livraison immédiate).
+- **(a)** Pré-enregistrement chiffré ICT-12c § 4 à pousser dans `docs/ict/dissociations-matrix.md` (case supplémentaire, gated sur pré-enregistrement — pas une livraison immédiate). **Idem pour le bras Cohésion § 4.4** : ses portes `G1`–`G10` (marges de réparation `0.15` et de collatéral `0.02`) en sont le pré-enregistrement.
 - **(b)** Test d'exécution : créer `MyIA.AI.Notebooks/IIT/ICT-Series/ict/adjonction_saillance_pregnance.py` (canal `f_aj` adjoint + 5 seeds + verdict honnête). **Une PR séparée** (chantier exécution), ce prototype ne fait que poser la conjecture.
 - **(c)** Formalisation Lean des adjonctions S1→S2 et S3→S4 (chantier `grothendieck_lean/` à étendre). Faisable mais demande un lake grade A — pas une livraison de ce cycle.
-- **(d)** Discussion sur l'invariant catégoriel minimal : Forgetful ⊣ Free, Tensor ⊣ Hom, ou une adjonction non-standard ? Hors scope, à débattre en `tresse-cartographie.md` si la case § 4 livre `CONFIRMED` ou `PARTIEL`.
+- **(d)** Discussion sur l'invariant catégoriel minimal : Forgetful ⊣ Free, Tensor ⊣ Hom, ou une adjonction non-standard ? Hors scope, à débattre en `tresse-cartographie.md` si la case § 4 livre `CONFIRMED` ou `PARTIEL`. **Le bras Elasticité § 4.3 ne livre ni l'un ni l'autre** (`FALSIFIED_SPECIFICATION` au niveau P2, `NOT_ESTABLISHED` au niveau catégoriel) : la discussion sur l'invariant minimal reste ouverte. **Le bras Cohésion § 4.4 ne la tranche pas non plus** (`NOT_ESTABLISHED` au niveau catégoriel) ; il livre `ABSORBED_BY_THE_CHANNEL` sur la lecture de la réparation et `NOT_ABSORBED` sur le collatéral. Seul le bras **Solidité** reste à exécuter.
+- **(e)** Exécuter le **dernier** bras de la triade — **Solidité** (obstruction au recollement) — sur un substrat qui porte sa porte (ICT-15d, obstruction de Čech). C’est la condition pour que la triade de § 5(c) soit complète, et pour que le verdict « canal ≠ simple quantité d’action » — que le bras Cohésion nuance (un canal seul suffit) — soit généralisé plutôt qu’établi sur deux bras.
 
 ## 8. Index
 
