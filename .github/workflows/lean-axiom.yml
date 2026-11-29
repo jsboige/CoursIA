@@ -408,9 +408,12 @@ jobs:
         # deja retire les oleans du staging A TRAVERS le lien). Sinon (miss
         # partage = copie d'origine) : sur main, un premier peuplement du
         # staging a lieu, puis la source est ecartee de l'archive per-lake.
+        # Un lake SANS dependance Mathlib n'a ni source a peupler ni source a
+        # ecarter : le repertoire n'existe pas, le bloc ne fait rien (course
+        # 46202663452 : `cp: cannot stat '.lake/packages/mathlib/.'`).
         if [ -L .lake/packages/mathlib ]; then
           rm .lake/packages/mathlib
-        else
+        elif [ -d .lake/packages/mathlib ]; then
           if [ "${{ github.ref }}" = "refs/heads/main" ] \
              && [ "${{ steps.mathlib-src-cache.outputs.cache-hit }}" != "true" ]; then
             mkdir -p "${RUNNER_TEMP}/mathlib-src"
