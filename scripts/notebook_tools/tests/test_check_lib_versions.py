@@ -2334,6 +2334,190 @@ def test_une_entree_d_allowlist_sans_motif_n_eteint_rien(tmp_path):
     assert len(clv.seat_findings(CSHARP_NB, payload, manifest, resolver)) == 1
 
 
+# --- Qualification de l'ecart par le corps de la PR (#29222) ---------------
+def _siege_allowliste(tmp_path):
+    """Un siege dont l'ecart de runtime est couvert par une allowlist."""
+    manifest, resolver = _seat(
+        tmp_path,
+        allowlist=[
+            {
+                "library": "dotnet-runtime",
+                "version": "10.0.15",
+                "notebooks": [CSHARP_NB],
+                "reason": "Re-execution sur le poste de secours.",
+            }
+        ],
+    )
+    payload = _csharp([BANNER.replace(".NET 10.0.14", ".NET 10.0.15")])
+    return manifest, resolver, payload
+
+
+def test_sans_corps_de_pr_l_allowlist_eteint_le_constat(tmp_path):
+    """Comportement inchange quand la garde n'a pas de corps a lire.
+
+    L'organe ne pretend pas que l'ecart est qualifie : il ne pretend rien.
+    """
+    manifest, resolver, payload = _siege_allowliste(tmp_path)
+    assert clv.seat_findings(CSHARP_NB, payload, manifest, resolver) == []
+
+
+def test_un_corps_de_pr_sans_diagnostic_derive_ne_laisse_pas_etouffer_le_constat(tmp_path):
+    """Cas negatif du controle : une allowlist non qualifiee n'eteint rien.
+
+    L'entree d'allowlist existe, son motif est ecrit, mais la PR ne dit pas
+    que sa sortie est issue d'un poste different : le constat reste bloque.
+    """
+    manifest, resolver, payload = _siege_allowliste(tmp_path)
+    findings = clv.seat_findings(
+        CSHARP_NB,
+        payload,
+        manifest,
+        resolver,
+        pr_body="## Summary\n\nUn correctif.\n",
+    )
+    assert [(item["kind"], item["library"]) for item in findings] == [
+        ("seat_drift", "dotnet-runtime")
+    ]
+    assert findings[0]["unqualified"] is True
+    assert findings[0]["allowlist_reason"] == "Re-execution sur le poste de secours."
+    assert "Diagnostic derive" in findings[0]["reason"]
+
+
+def test_un_corps_de_pr_qui_qualifie_l_ecart_laisse_l_allowlist_etouffer_le_constat(tmp_path):
+    """Cas positif du controle : la section attendue eteint le constat."""
+    manifest, resolver, payload = _siege_allowliste(tmp_path)
+    body = (
+        "## Summary\n\nUn correctif.\n\n"
+        "## Diagnostic derive\n\ncause a -- environnement : poste de secours.\n"
+    )
+    assert clv.seat_findings(CSHARP_NB, payload, manifest, resolver, pr_body=body) == []
+
+
+def test_le_delta_de_siege_transmet_le_corps_de_pr(tmp_path):
+    """La garde de PR est le mode qui qualifie : le delta voit le corps."""
+    manifest, resolver, payload = _siege_allowliste(tmp_path)
+    base = _csharp([BANNER])
+    findings = clv.delta_seat_findings(
+        CSHARP_NB,
+        base,
+        payload,
+        manifest,
+        resolver,
+        pr_body="## Summary\n\nUn correctif.\n",
+    )
+    assert [item["library"] for item in findings] == ["dotnet-runtime"]
+    qualified = (
+        "## Summary\n\nUn correctif.\n\n"
+        "## Diagnostic derive (C.4)\n\ncause a -- environnement.\n"
+    )
+    assert clv.delta_seat_findings(
+        CSHARP_NB, base, payload, manifest, resolver, pr_body=qualified
+    ) == []
+
+
+def test_un_corps_de_pr_introuvable_rend_rc_2(tmp_path, capsys):
+    """Un corps illisible est une erreur nommee, jamais un silence."""
+    _seat_manifest(tmp_path, facts=_runtime_facts())
+    notebook = _write(tmp_path, CSHARP_NB, _csharp([BANNER]))
+    rc = clv.main([
+        "--manifest", str(tmp_path / "manifest.json"), "--repo-root", str(tmp_path),
+        "--pr-body", str(tmp_path / "corps-absent.md"),
+        str(notebook),
+    ])
+    assert rc == 2
+    assert "corps de PR introuvable" in capsys.readouterr().err
+
+
+@pytest.fixture(autouse=True)
+def _sans_corps_de_pr_dans_l_environnement(monkeypatch):
+    """Aucun test ne depend du poste : le canal `LIB_VERSIONS_PR_BODY` part vide."""
+    monkeypatch.delenv("LIB_VERSIONS_PR_BODY", raising=False)
+
+
+def _garde_allowlistee(tmp_path, monkeypatch):
+    """Arguments d'une PR qui introduit un ecart de siege couvert par une allowlist."""
+    _seat_manifest(
+        tmp_path,
+        _runtime_facts(),
+        languages=["C#"],
+        allowlist=[
+            {
+                "library": "dotnet-runtime",
+                "version": "10.0.15",
+                "notebooks": [CSHARP_NB],
+                "reason": "Re-execution sur le poste de secours.",
+            }
+        ],
+    )
+    notebook = _write(
+        tmp_path, CSHARP_NB, _csharp([BANNER.replace(".NET 10.0.14", ".NET 10.0.15")])
+    )
+    monkeypatch.setattr(clv, "changed_notebooks", lambda root, revision: ([notebook], "base"))
+    monkeypatch.setattr(
+        clv, "notebook_at", lambda root, revision, relative: _csharp([BANNER])
+    )
+    return [
+        "--changed", "base...HEAD", "--json", "--manifest",
+        str(tmp_path / "manifest.json"), "--repo-root", str(tmp_path),
+    ]
+
+
+def test_la_garde_lit_le_corps_de_pr_dans_son_canal_environnement(
+    tmp_path, capsys, monkeypatch
+):
+    """Le cablage CI (#29222) : la garde simple recoit le corps par l'env.
+
+    Dans la voie rapide, cette garde n'est pas un commenteur : le jeton
+    `{pr_body_file}` n'y est pas substitue, le corps arrive par
+    `LIB_VERSIONS_PR_BODY`. Variable absente, l'allowlist etouffe le constat
+    (comportement d'origine) ; presente et vide, le corps ne qualifie rien ;
+    avec un corps sans la section attendue, le constat reste ; avec la
+    section, il est etouffe.
+    """
+    args = _garde_allowlistee(tmp_path, monkeypatch)
+
+    assert clv.main(args) == 0
+    capsys.readouterr()
+
+    # Un corps PRESENT et vide ne qualifie rien : le constat reste.
+    monkeypatch.setenv("LIB_VERSIONS_PR_BODY", "")
+    assert clv.main(args) == 1
+    capsys.readouterr()
+
+    monkeypatch.setenv("LIB_VERSIONS_PR_BODY", "## Summary\n\nUn correctif.\n")
+    assert clv.main(args) == 1
+    report = json.loads(capsys.readouterr().out)
+    assert [item["kind"] for item in report["findings"]] == ["seat_drift"]
+    assert report["findings"][0]["unqualified"] is True
+    assert report["findings"][0]["allowlist_reason"] == (
+        "Re-execution sur le poste de secours."
+    )
+
+    monkeypatch.setenv(
+        "LIB_VERSIONS_PR_BODY",
+        "## Summary\n\nUn correctif.\n\n## Diagnostic derive\n\ncause a -- environnement.\n",
+    )
+    assert clv.main(args) == 0
+
+
+def test_l_option_pr_body_prend_la_priorite_sur_le_canal_environnement(
+    tmp_path, capsys, monkeypatch
+):
+    """`--pr-body` l'emporte sur `LIB_VERSIONS_PR_BODY` : le fichier nomme decide."""
+    args = _garde_allowlistee(tmp_path, monkeypatch)
+    # L'env ne qualifie pas, le fichier qualifie : le constat est etouffe.
+    monkeypatch.setenv("LIB_VERSIONS_PR_BODY", "## Summary\n\nUn correctif.\n")
+    qualifie = tmp_path / "qualifie.md"
+    qualifie.write_text("## Diagnostic derive\n\ncause a -- environnement.\n", encoding="utf-8")
+    assert clv.main(args + ["--pr-body", str(qualifie)]) == 0
+    capsys.readouterr()
+    # L'env qualifie, le fichier ne qualifie pas : le constat reste.
+    monkeypatch.setenv("LIB_VERSIONS_PR_BODY", "## Diagnostic derive\n\ncause a.\n")
+    sans_section = tmp_path / "sans-section.md"
+    sans_section.write_text("## Summary\n\nUn correctif.\n", encoding="utf-8")
+    assert clv.main(args + ["--pr-body", str(sans_section)]) == 1
+
+
 def test_un_carnet_du_siege_sans_banniere_est_un_avis_pas_un_constat(tmp_path):
     manifest, resolver = _seat(tmp_path, languages=["C#"])
     advisories = clv.seat_advisories(CSHARP_NB, _csharp([]), manifest)
