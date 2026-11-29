@@ -30,7 +30,7 @@ Les carnets se lisent dans l'ordre : le carnet 2 annonce le carnet 1 comme prér
 
 ## Approfondissements
 
-Aucun carnet de cette sous-série ne porte de niveau lettré : la progression se lit dans le numéro. Les valeurs citées ci-dessous sont celles des sorties enregistrées dans chaque carnet lors de son exécution ; elles dépendent de la machine, du réseau et des versions qui les ont produites, et se re-mesurent en relançant le carnet.
+Aucun carnet de cette sous-série ne porte de niveau lettré : la progression se lit dans le numéro. Les montants cités sont calculés à partir de tarifs publiés et des hypothèses de chaque carnet : ils se recalculent à volonté. Les choix d'outil, eux, se lisent dans les sorties de chaque carnet ; ils dépendent de la machine, du réseau et des versions qui les ont produits, et se re-mesurent en relançant le carnet.
 
 ### Comparer les moteurs (carnet 1)
 
@@ -38,8 +38,8 @@ Le carnet mesure chaque moteur sur le même extrait audio et le même texte, ave
 
 Ce que les sorties mesurent, et ce qu'elles ne mesurent pas :
 
-- la latence moyenne par moteur est mesurée — 1,61 s et 1,07 s pour les deux moteurs de transcription, 1,79 s, 14,27 s et 4,72 s pour les trois moteurs de synthèse ;
-- la qualité de transcription est un taux d'erreur sur les mots, calculé contre une référence : 0,00 pour les deux moteurs sur l'extrait de test, qui ne les départage donc pas ;
+- la latence moyenne par moteur est mesurée, sur trois exécutions par moteur ;
+- la qualité de transcription est un taux d'erreur sur les mots, calculé contre une référence : nul pour les deux moteurs sur l'extrait de test, qui ne les départage donc pas ;
 - la qualité de synthèse n'est pas mesurée : les notes 4,5, 4,2 et 4,0 sont des estimations saisies dans le code, à remplacer par votre propre écoute.
 
 La seconde partie estime le coût mensuel d'un scénario donné — un service client téléphonique, avec trois heures d'appels par jour, vingt-deux jours par mois et huit cents caractères par minute — pour chaque combinaison de moteurs. Sur ces hypothèses, la combinaison la moins chère est faster-whisper + Kokoro à 7,92 $ par mois — à égalité avec faster-whisper + Chatterbox, les deux modèles locaux ayant le même prix unitaire à la minute — contre 71,28 $ pour Whisper API + OpenAI TTS. Le carnet fournit ensuite un arbre de décision (budget, qualité, temps réel, hors-ligne, émotions, clonage de voix, grande échelle) et quatre exercices : évaluer la précision de la transcription sur ses propres données, estimer le coût d'un cas d'usage réel, calculer un point mort, analyser le rapport coût-qualité.
@@ -50,7 +50,7 @@ Prérequis annoncés par le carnet : GPU NVIDIA avec au moins 12 Go de VRAM, `OP
 
 Le carnet définit un cadre de pipeline dont chaque étape — transcription, modèle de langage, synthèse — est un service interchangeable, chronométré et remplaçable. Trois pipelines sont exécutés : voix, texte, réponse, voix ; traduction du français vers l'anglais ; génération d'un podcast à plusieurs voix.
 
-Dans l'exécution enregistrée, les trois aboutissent. Le temps de chaque étape est affiché, et la durée d'un pipeline est la somme de ses étapes : le premier met 61,77 s, dont 56,55 s de transcription ; le troisième met 16,16 s, dont 12,84 s de synthèse multi-voix. C'est l'enseignement central du carnet : une chaîne de services se pilote en mesurant ses étapes, pas seulement son total.
+Dans l'exécution enregistrée, les trois aboutissent. Le temps de chaque étape est affiché, et la durée d'un pipeline est la somme de ses étapes : dans le premier pipeline, la transcription occupe l'essentiel du temps ; dans le troisième, c'est la synthèse multi-voix. C'est l'enseignement central du carnet : une chaîne de services se pilote en mesurant ses étapes, pas seulement son total.
 
 Le carnet présente ensuite les patterns de fiabilité — nouvelle tentative avec délai exponentiel, repli sur un service local, disjoncteur, file des erreurs non récupérables — et laisse quatre exercices : un pipeline de traduction bidirectionnel, l'évaluation d'un podcast multi-voix, un pipeline robuste qui bascule sur un service de repli, le profilage de la fiabilité d'un enchaînement.
 
@@ -72,10 +72,10 @@ Un assistant vocal qui attend la fin d'une phrase pour parler donne l'impression
 
 Deux grandeurs sont mesurées : le facteur temps réel, c'est-à-dire les secondes de calcul pour une seconde d'audio produite, et le temps avant le premier son.
 
-- En une passe, le moteur calcule plus vite que la lecture : 16,98 s de calcul pour 22,68 s d'audio, soit un facteur de 0,75.
-- Sur le texte court, le streaming ne gagne rien : le texte tient dans un seul lot de phonèmes, le premier son arrive à la fin de la synthèse (22,02 s, soit 5,04 s de plus qu'en une passe).
-- Sur un texte long, le premier son arrive à 24,74 s pour une synthèse totale de 61,52 s, soit environ 40 % du temps : c'est là que le streaming paie.
-- À travers le service pipecat, le temps avant le premier son (20,44 s) est du même ordre que celui du moteur brut : le service délègue au même moteur, et l'écart constaté tient au bruit de mesure du CPU.
+- En une passe, le facteur temps réel est inférieur à 1 : le moteur calcule plus vite que la lecture.
+- Sur le texte court, le streaming ne gagne rien : le texte tient dans un seul lot de phonèmes, le premier son arrive à la fin de la synthèse.
+- Sur un texte long, le premier son arrive bien avant la fin de la synthèse : c'est là que le streaming paie.
+- À travers pipecat, le temps avant le premier son reste du même ordre que celui du moteur brut : le service délègue au même moteur, et l'écart constaté tient au bruit de mesure du CPU.
 
 Les rendus audio des trois démonstrations sont enregistrés avec le carnet, dans son dossier `audio/` : ils s'écoutent, ils ne se lisent pas. Le carnet discute enfin les compromis — voix plus naturelle en anglais, français porté par espeak-ng avec un accent plus marqué, tout en local sans clé d'API, et bénéfice du streaming réservé aux réponses longues.
 
@@ -87,11 +87,11 @@ Le carnet écrit un serveur MCP avec FastMCP — le fichier [serveur_mcp_audio.p
 
 Trois mesures, chacune avec sa limite :
 
-- le coût de l'aller-retour, mesuré sur l'outil le moins coûteux : 7,2 ms par appel en médiane sur cinq appels, dont 1 ms de calcul et 6,2 ms de transport MCP en stdio et JSON-RPC ;
-- le même moteur de transcription appelé directement puis par l'outil : 5,20 s contre 5,75 s ; l'écart de 0,55 s est une variation du moteur, pas un coût du protocole ;
-- le choix d'outil par le modèle : quatorze choix corrects sur quatorze, soit un taux de 100 % avec un intervalle de confiance à 95 % de [78,5 % ; 100 %] — l'intervalle reste large, et quatorze essais ne prouvent pas un taux parfait.
+- le coût de l'aller-retour, mesuré sur l'outil le moins coûteux : le transport MCP pèse plus que le calcul de l'outil ;
+- le même moteur de transcription appelé directement puis par l'outil donne des temps du même ordre : l'écart observé est une variation du moteur, pas un coût du protocole ;
+- le choix d'outil par le modèle : il choisit le bon outil sur les quatorze consignes de l'essai. L'intervalle de confiance se déduit de ce nombre d'essais, qui reste un paramètre du carnet ; quatorze essais ne prouvent pas un taux parfait.
 
-Le temps de bout en bout est très supérieur au temps de l'outil : une exécution mesurée à 7,12 s au total pour 0,01 s d'analyse, l'ensemble des appels du carnet donnant une médiane de 11,38 s, un minimum de 5,14 s et un maximum de 34,72 s. À cette échelle, c'est le modèle de langage qui pèse, pas le moteur audio — d'où l'intérêt de mesurer les deux séparément. Le carnet termine par trois exercices : un routeur qui associe une consigne à un outil, un calcul de taux de bon choix avec son intervalle de confiance, et un enchaînement de deux outils qui transcrit puis résume un audio.
+Le temps de bout en bout est très supérieur au temps de l'outil : à cette échelle, c'est le modèle de langage qui domine le temps, pas le moteur audio — d'où l'intérêt de mesurer les deux séparément. Le carnet termine par trois exercices : un routeur qui associe une consigne à un outil, un calcul de taux de bon choix avec son intervalle de confiance, et un enchaînement de deux outils qui transcrit puis résume un audio.
 
 Prérequis annoncés par le carnet : les carnets [01-4](../01-Foundation/01-4-Whisper-Local.ipynb) et [01-5](../01-Foundation/01-5-TTS-Local-ONNX.ipynb) — les moteurs sont réutilisés, pas réécrits — un moteur de chat compatible OpenAI avec appel d'outils (le carnet utilise le vLLM local du cluster, avec la variable `VLLM_API_KEY` dans `GenAI/.env`), aucun GPU, et `pip install mcp faster-whisper kokoro-onnx openai`.
 
