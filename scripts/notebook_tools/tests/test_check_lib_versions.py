@@ -2428,6 +2428,39 @@ def test_un_corps_de_pr_introuvable_rend_rc_2(tmp_path, capsys):
     assert "corps de PR introuvable" in capsys.readouterr().err
 
 
+def test_le_recensement_refuse_une_allowlist_sans_motif(tmp_path, capsys):
+    """Recenser sur un manifeste casse rendrait rc 0 et etoufferait la panne
+    (#29242) : le mode recensement valide le manifeste avant de lire."""
+    _seat_manifest(
+        tmp_path,
+        facts=_runtime_facts(),
+        allowlist=[{
+            "library": "dotnet-runtime",
+            "version": "10.0.15",
+            "notebooks": [CSHARP_NB],
+        }],
+    )
+    rc = clv.main([
+        "--manifest", str(tmp_path / "manifest.json"),
+        "--repo-root", str(tmp_path),
+        "--census",
+    ])
+    assert rc == 2
+    assert "motif absent ou vide" in capsys.readouterr().err
+
+
+def test_le_recensement_refuse_un_verrou_sans_fait(tmp_path, capsys):
+    """Le meme fail-closed vaut pour la section `seats`."""
+    _seat_manifest(tmp_path, facts=[])
+    rc = clv.main([
+        "--manifest", str(tmp_path / "manifest.json"),
+        "--repo-root", str(tmp_path),
+        "--census",
+    ])
+    assert rc == 2
+    assert "aucun fait declare" in capsys.readouterr().err
+
+
 def test_un_carnet_du_siege_sans_banniere_est_un_avis_pas_un_constat(tmp_path):
     manifest, resolver = _seat(tmp_path, languages=["C#"])
     advisories = clv.seat_advisories(CSHARP_NB, _csharp([]), manifest)

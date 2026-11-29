@@ -3075,14 +3075,11 @@ def main(argv: list[str] | None = None) -> int:
             return 2
         pr_body = body_path.read_text(encoding="utf-8", errors="replace")
 
-    if args.census:
-        report = run_census(repo_root, manifest)
-        if args.json:
-            print(json.dumps(report, indent=2, ensure_ascii=False))
-        else:
-            print(render_census(report))
-        return 0
-
+    # Le manifeste se valide AVANT toute lecture, quel que soit le mode
+    # (#29242). Un mode qui rend un recensement sur un manifeste casse rend un
+    # rc 0 et etouffe la panne : l'allowlist sans motif ou le verrou vide
+    # passeraient pour un corpus sain. Une seule definition de « manifeste
+    # casse », partagee par le recensement et par la garde.
     resolver = CanonicalResolver(manifest, repo_root)
     canonicals, errors = resolver.flat, list(resolver.errors)
     errors.extend(allowlist_errors(manifest))
@@ -3091,6 +3088,14 @@ def main(argv: list[str] | None = None) -> int:
         for error in errors:
             print(f"ERREUR : {error}", file=sys.stderr)
         return 2
+
+    if args.census:
+        report = run_census(repo_root, manifest)
+        if args.json:
+            print(json.dumps(report, indent=2, ensure_ascii=False))
+        else:
+            print(render_census(report))
+        return 0
 
     findings: list[dict] = []
     advisories: list[dict] = []
