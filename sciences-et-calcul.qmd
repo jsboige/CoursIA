@@ -3,15 +3,15 @@ title: "Sciences et calcul"
 subtitle: "Quatre portes d'entrée pour explorer, calculer et vérifier"
 ---
 
-Cette carte présente quatre entrées complémentaires. Choisissez une question plutôt qu'un outil : les séries restent à leur place et vous pouvez passer de l'une à l'autre selon vos besoins.
+Cette carte présente quatre entrées complémentaires. Choisissez une question plutôt qu'un outil : les séries restent à leur place et vous pouvez passer de l'une à l'autre selon vos besoins. Le [hub Sciences et calcul](MyIA.AI.Notebooks/SciencesCalcul/README.md) rassemble leurs parcours.
 
 ## Mathématiques
 
-**Notions.** Logique et démonstration, géométrie, théorie des nœuds : ces sujets sont explorés par des calculs et, pour certains, des preuves formelles.
+**Notions.** Calcul symbolique et numérique, équations différentielles : comparer une solution exacte, une approximation et un énoncé formel.
 
-**Prérequis.** Pour commencer, être à l'aise avec les propositions et le raisonnement mathématique ; les carnets Lean demandent aussi l'environnement de preuve indiqué dans leur série.
+**Prérequis.** Dérivées et intégration ; Python pour les exemples numériques.
 
-**Points d'entrée.** [De la figure à l'équation](MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation.ipynb) introduit un parcours géométrique ; [Propositions et preuves](MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-03-Propositions-Proofs-Lean.ipynb) présente la logique en Lean.
+**Points d'entrée.** Le [parcours Calcul scientifique](MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/CalculScientifique/README.md) commence par une équation différentielle linéaire ; le [triangle scalaire](MyIA.AI.Notebooks/Physique/Integrales/Integrales-01-Triangle-Scalaire-Python.ipynb) présente des intégrales et plusieurs voies de calcul.
 
 **Pour continuer.** Le [parcours Lean](MyIA.AI.Notebooks/SymbolicAI/Lean/README.md) rassemble les outils de preuve et leurs applications ; la [carte des prérequis](docs/curriculum/prerequis.qmd) relie les notions entre séries.
 
