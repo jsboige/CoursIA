@@ -398,7 +398,7 @@ jobs:
           # 13 factor_geometry (cette PR, mesure isolee re-verifiee : 13) +
           # drift ascendant main post-972 (humor_typology et suivants,
           # non decompose -- la mesure fait foi) = 1039.
-          - suite-name: "ict/tests/ (69 package)"
+          - suite-name: "ict/tests/ (97 package)"
             test-cwd: MyIA.AI.Notebooks/IIT/ICT-Series/ict/tests
             test-args: .
             test-parallel: ""
@@ -445,7 +445,21 @@ jobs:
             # NOTE dep : cette PR ajoute cryptography>=3.4,<44 aux deps coeur
             # du pyproject (contrat .json.gz.enc) -- les tests chiffres
             # s'executent reellement en CI, pas en skip.
-            test-floor: 1137
+            # Floor 1137 -> 1823 (2026-11-29, bras Cohesion de la triade,
+            # #8182) : +105 items ict/tests/test_adjonction_triade_cohesion.py
+            # (cette PR) + rattrapage du drift ascendant main -- le floor
+            # 1137 datait de l'arbre a 69 fichiers et la jambe ict/tests/ de
+            # la CI affichait Collected: 1718 tests (floor: 1137) sur main.
+            # Decomposition : 1718 (main pur @323929d375f) + 105 (collecte
+            # isolee du fichier, verifiee) = 1823. Mesure : pytest
+            # --collect-only -qq depuis ict/tests/, venv ict-py39 (py3.9,
+            # sans torch -- la forme de l'env CI), 97 modules collectes,
+            # 1823 items, 0 erreur de collection.
+            # Label 69 -> 97 : modules collectes (96 sur main pur + 1). Il y
+            # a 98 fichiers test_*.py sur disque : test_factor_geometry_regimes.py
+            # se saute lui-meme a la collecte sans torch
+            # (pytest.skip allow_module_level), il n'entre pas dans le compte.
+            test-floor: 1823
 
     steps:
       - uses: actions/checkout@v4
