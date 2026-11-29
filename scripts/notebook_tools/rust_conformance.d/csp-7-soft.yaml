@@ -13,12 +13,12 @@
 #     port émet du SVG (`image/svg+xml`), le jumeau Python du PNG. La porte
 #     ne mesure pas les cellules Python qui portent une figure ; le
 #     vérificateur lit le texte de la cellule 35, qui reste strict.
-#   - cellule 43 : les profils d'équité diffèrent à valeur d'objectif égale
-#     (70, 220, 670) — chaque solveur garde son profil. La grandeur
-#     réellement commune est la VALEUR D'OBJECTIF (70 pour les trois poids
-#     d'équité des deux côtés) : c'est elle qui est mesurée, en trois
-#     mesures, une par poids d'équité, l'organe comparant une valeur extraite
-#     par mesure.
+#   - cellule 43 : les profils d'équité diffèrent à objectif TOTAL égal
+#     (70 pour les trois poids d'équité, des deux côtés) — chaque solveur
+#     garde son profil. La grandeur réellement commune est la VALEUR
+#     D'OBJECTIF (70 pour fw = 0, 5, 20 des deux côtés) : c'est elle qui est
+#     mesurée, en trois mesures, une par poids d'équité, l'organe comparant
+#     une valeur extraite par mesure.
 #
 # Le côté C# est déclaré absent sur chaque mesure, avec l'écart mesuré : sa
 # structure de cellules diffère (47 cellules dont 17 de code, index 1, 3, 5,
