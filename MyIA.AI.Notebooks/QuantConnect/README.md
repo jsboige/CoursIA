@@ -4,9 +4,9 @@ pagetitle: "QuantConnect AI Trading - Série Éducative CoursIA"
 
 <!-- CATALOG-STATUS
 series: QuantConnect
-pedagogical_count: 125
-breakdown: Python=66, projects=49, kelly_lean=6, ML-Training-Pipeline=4
-maturity: BETA=85, DRAFT=32, ALPHA=7, TEMPLATE=1
+pedagogical_count: 126
+breakdown: Python=66, projects=49, kelly_lean=6, ML-Training-Pipeline=4, CSharp=1
+maturity: BETA=85, DRAFT=33, ALPHA=7, TEMPLATE=1
 -->
 
 [← Notebooks](../README.md) | [↑ ..](../README.md) | [→ CaseStudies](../CaseStudies/README.md)
@@ -89,6 +89,7 @@ Ces carnets approfondissent un palier du parcours principal. Ils se lisent aprè
 | [06b — Valorisation from scratch](Python/QC-Py-06b-Derivatives-Valuation-From-Scratch.ipynb) | Palier 06 | Les trois moteurs de valorisation reconstruits à la main, put américain, asiatique arithmétique, variables de contrôle |
 | [06b C# — Valorisation from scratch (jumeau .NET)](CSharp/QC-06b-Valorisation-Derives-CSharp.ipynb) | Palier 06 | Les mêmes trois moteurs de valorisation en C#/.NET — Black-Scholes à fonction normale implémentée depuis le bas, arbre CRR, Monte-Carlo — et les mêmes chiffres, en BCL pur sans package |
 | [12b — Backtest Validity](Python/QC-Py-12b-Backtest-Validity.ipynb) | Palier 12 | Erreur-type du Sharpe (Lo 2002), PSR (Bailey et López de Prado 2012) et ses pièges de saisie, signification statistique d'un backtest |
+| [12b C# — Validité du backtest (jumeau .NET)](CSharp/QC-12b-Validite-Backtests-CSharp.ipynb) | Palier 12 | Les mêmes tests de validité en C#/.NET — erreur-type du Sharpe, PSR et ses pièges de saisie, surapprentissage, fenêtre ouverte — avec les mêmes chiffres analytiques, en BCL pur sans package ; le carnet lit en plus dans la source de LEAN le seuil de référence que le moteur applique réellement |
 | [14b — Liquidité et coûts d'exécution](Python/QC-Py-14b-Liquidity-Execution-Costs.ipynb) | Palier 14 | Impact de la liquidité sur l'exécution, modélisation des coûts |
 | [23b — PatchTST et iTransformer](Python/QC-Py-23b-PatchTST-iTransformer.ipynb) | Palier 23 | Patching de PatchTST, axes inversés d'iTransformer, prévision financière |
 | [23c — TimesFM foundation models](Python/QC-Py-23c-TimesFM-Foundation-Models.ipynb) | Palier 23 | Modèle de fondation zéro-shot (TimesFM), univarié/multivarié/covariables, quantiles |
@@ -165,10 +166,13 @@ Le matériel QuantConnect se répartit en zones, chacune avec son README feuille
 |------|---------|--------|
 | **`Python/`** | Le parcours pédagogique et ses compléments, détaillés ci-dessus — parcourus en Python (kernel Jupyter), exécutables sur QC Cloud ou en local selon le carnet | [README Python](Python/README.md) |
 | **`projects/`** | Les stratégies prêtes à backtester (`main.py`), classées par robustesse ; l'inventaire et le statut de chaque entrée vivent dans le doc canonique | [README projects](projects/README.md) · [statut des stratégies](../../docs/qc/qc-strategies-status.md) |
-| **`research/`** | Recherche autonome sur données locales (yfinance, sklearn) : effets calendaires, anomalie IVOL, composites, volatilité HAR-RV-J | [README research](research/README.md) |
+| **`Python/research/`** | Les notebooks de recherche **compagnons** du parcours : chacun approfondit sur QuantBook le notebook de cours auquel il est apparié (catégorie (b), exécution QC Cloud) | [README Python research](Python/research/README.md) |
+| **`research/`** | Le hub de recherche autonome sur données locales (yfinance, sklearn) : effets calendaires, anomalie IVOL, composites, volatilité HAR-RV-J, reinforcement learning, écriture d'options | [README research](research/README.md) |
 | **`ML-Training-Pipeline/`** | Campagnes d'entraînement systématiques (échelle de complexité des modèles, curriculum, registre des runs et checkpoints) | [README ML pipeline](ML-Training-Pipeline/README.md) |
 | **`partner-course-quant-trading/`** | Exemples de recherche avancée du cours partenaire, kit de transition et templates de projets étudiants | [README cours partenaire](partner-course-quant-trading/README.md) |
 | **`examens/`** | Sujets de rattrapage 2024 et 2025 avec corrigés et sources LaTeX, rattachés notion par notion aux notebooks | [README examens](examens/README.md) |
+
+Les deux zones « research » de la série ne sont pas la même chose : `research/` est le hub de recherche autonome (données locales, hors QC Cloud), `Python/research/` regroupe les companions du parcours, exécutés sur QuantConnect Cloud. Chaque zone porte son README feuille.
 
 Une particularité de cette famille : le parcours et la recherche sont en **Python**, tandis que la preuve formelle du dimensionnement de position (critère de Kelly) vit dans le lake **Lean 4** [`kelly_lean/`](kelly_lean/README.md) — présenté sous [Pour aller plus loin](#pour-aller-plus-loin), car il formalise le parcours sans en être une étape.
 
