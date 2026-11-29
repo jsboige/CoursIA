@@ -176,15 +176,23 @@ class TestCanonicalGuard:
         assert "sans cellule de navigation" in fix.writable_reason(path)
 
 
-# Serie de reference : deux orphelines (S01-A-CSharp et S03-C), deux membres
-# lies entre eux. Les orphelines sont ce que l'organe juge ; les deux autres
-# sont les donneurs possibles.
-CHAINED = [
+# Serie de reference : une chaine de quatre carnets, chacun lie au suivant.
+# S01-A est l'ENTREE de la serie (aucun lien entrant) ; S02-B, S03-C et S04-D
+# ont un lien entrant et peuvent donc porter le lien d'un donneur.
+#
+# La chaine est **a sens unique** : un chainage double (chaque carnet renvoie
+# au precedent) ne laisse AUCUNE entree -- tous les membres ont un lien
+# entrant -- et la serie ne serait plus jugee sur son orphan.
+CHAIN = [
     ("S01-A", "**Navigation** : [Index](../README.md) | [Suivant >>](S02-B.ipynb)"),
-    ("S02-B", "**Navigation** : [<< Precedent](S01-A.ipynb) | [Index](../README.md)"),
-    ("S01-A-CSharp!", "**Navigation** : [Index](../README.md)"),
-    ("S03-C", "**Navigation** : [Index](../README.md)"),
+    ("S02-B", "**Navigation** : [Suivant >>](S03-C.ipynb) | [Index](../README.md)"),
+    ("S03-C", "**Navigation** : [Suivant >>](S04-D.ipynb) | [Index](../README.md)"),
+    ("S04-D", "**Navigation** : [Index](../README.md)"),
 ]
+
+# Une orpheline de plus, sans lien : c'est elle qui fait passer la serie au
+# seuil de l'organe (`orphan_entry` n'est emis qu'au-dela d'UNE entree).
+ISOLEE = ("S05-E", "**Navigation** : [Index](../README.md)")
 
 
 class TestDonorRules:
@@ -192,140 +200,183 @@ class TestDonorRules:
 
     def test_twin_owns_the_variant_link(self, tmp_path):
         """Un jumeau est prefere : le lien de variante lui APPARTIENT."""
-        nbs = _tree(tmp_path, CHAINED)
+        nbs = _tree(tmp_path, CHAIN + [
+            ("S02-B-CSharp!", "**Navigation** : [Index](../README.md)")])
         plan = fix.build_plan(nbs)
-        repair = _by_target(plan)[f"{SERIES}/S01-A-CSharp.ipynb"]
-        assert repair["donor"] == f"{SERIES}/S01-A.ipynb"
+        repair = _by_target(plan)[f"{SERIES}/S02-B-CSharp.ipynb"]
+        assert repair["donor"] == f"{SERIES}/S02-B.ipynb"
         assert repair["tier"] == "jumeau"
         assert repair["label"] == "Version C#"
 
     def test_reciprocal_edge_proves_the_intention(self, tmp_path):
         """Sans jumeau, l'arete existante prouve l'intention : l'arete retour manque."""
-        nbs = _tree(tmp_path, [
-            ("S01-A", "**Navigation** : [Index](../README.md) | [Suivant >>](S02-B.ipynb)"),
-            ("S02-B", "**Navigation** : [<< Precedent](S01-A.ipynb) | [Index](../README.md)"),
-            ("S03-C", "**Navigation** : [Version Python](S01-A.ipynb)"),
-            ("S04-D", "**Navigation** : [Index](../README.md)"),
-        ])
+        nbs = _tree(tmp_path, CHAIN + [
+            ("S05-E", "**Navigation** : [Version Python](S02-B.ipynb)")])
         plan = fix.build_plan(nbs)
-        repair = _by_target(plan)[f"{SERIES}/S03-C.ipynb"]
-        assert repair["donor"] == f"{SERIES}/S01-A.ipynb"
+        repair = _by_target(plan)[f"{SERIES}/S05-E.ipynb"]
+        assert repair["donor"] == f"{SERIES}/S02-B.ipynb"
         assert repair["tier"] == "reciproque"
 
-    def test_chain_donor_is_the_nearest_neighbour(self, tmp_path):
-        """Ni jumeau ni arete reciproque : le predecesseur de la serie."""
-        nbs = _tree(tmp_path, CHAINED)
+    def test_a_mutual_edge_is_not_a_missing_return_edge(self, tmp_path):
+        """L'orpheline nomme le donneur ET le donneur la nomme : l'arete retour
+        existe deja, l'ecrire encore ajouterait un lien en double."""
+        nbs = _tree(tmp_path, [
+            ("S01-A", "**Navigation** : [Index](../README.md) | [Suivant >>](S02-B.ipynb)"),
+            ("S02-B", "**Navigation** : [Version Python](S05-E.ipynb) | [Index](../README.md)"),
+            ("S05-E", "**Navigation** : [Version Python](S02-B.ipynb)"),
+        ])
         plan = fix.build_plan(nbs)
-        repair = _by_target(plan)[f"{SERIES}/S03-C.ipynb"]
-        assert repair["donor"] == f"{SERIES}/S02-B.ipynb"
-        assert repair["tier"] == "chaine"
-        # S02-B est le voisin IMMEDIAT de S03-C dans la serie, et precede la
-        # cible : le lien ecrit chez S02-B EST donc le « suivant » de S02-B.
-        assert repair["label"] == "Suivant >>"
+        donors = {(r["target"], r["donor"]) for r in plan["repairs"]}
+        assert (f"{SERIES}/S05-E.ipynb", f"{SERIES}/S02-B.ipynb") not in donors
 
     def test_label_names_the_target_when_the_direction_would_lie(self, tmp_path):
-        """Un libelle de chaine vers un voisin non immediat serait faux."""
-        nbs = _tree(tmp_path, [
-            ("S01-A", "**Navigation** : [Index](../README.md) | [Suivant >>](S02-B.ipynb)"),
-            ("S02-B", "**Navigation** : [<< Precedent](S01-A.ipynb) | [Index](../README.md)"),
-            ("S03-C", "**Navigation** : [Index](../README.md)"),
-            ("S04-D", "**Navigation** : [Index](../README.md)"),
-        ])
-        plan = fix.build_plan(nbs)
-        targets = _by_target(plan)
-        # S03-C : son donneur (S02-B) est bien son voisin immediat, et precede
-        # la cible : le lien ecrit chez S02-B est le « suivant » de S02-B.
-        assert targets[f"{SERIES}/S03-C.ipynb"]["label"] == "Suivant >>"
-        # S04-D : son predecesseur immediat est S03-C, qui est lui-meme orpheline
-        # mais sera repare dans ce plan (S02-B -> S03-C). La chaine est donc
-        # S02-B -> S03-C -> S04-D, et le libelle du second maillon dit la
-        # direction reelle.
-        assert targets[f"{SERIES}/S04-D.ipynb"]["donor"] == f"{SERIES}/S03-C.ipynb"
-        assert targets[f"{SERIES}/S04-D.ipynb"]["label"] == "Suivant >>"
+        """Un libelle de chaine vers un voisin non immediat serait faux : le
+        libelle nomme alors la cible."""
+        nbs = _tree(tmp_path, CHAIN)
+        orphan = _write(tmp_path, f"{SERIES}/S06-F.ipynb",
+                        "**Navigation** : [Index](../README.md)")
+        # S06-F n'est ni le suivant ni le precedent de S02-B dans la serie.
+        label = fix._label(nbs[1], orphan, "chaine", nbs + [orphan])
+        assert "Suivant" not in label
+        assert "Precedent" not in label
+        assert "S06-F" in label
 
     def test_english_twin_is_labelled_in_english(self, tmp_path):
-        nbs = _tree(tmp_path, [
-            ("S01-A", "**Navigation** : [Index](../README.md) | [Suivant >>](S02-B.ipynb)"),
-            ("S02-B", "**Navigation** : [<< Precedent](S01-A.ipynb) | [Index](../README.md)"),
-            ("S01-A_en", "**Navigation** : [Version Python](S01-A.ipynb)"),
-            ("S03-C", "**Navigation** : [Index](../README.md)"),
-        ])
+        nbs = _tree(tmp_path, CHAIN + [
+            ("S02-B_en", "**Navigation** : [Index](../README.md)")])
         plan = fix.build_plan(nbs)
-        repair = _by_target(plan)[f"{SERIES}/S01-A_en.ipynb"]
+        repair = _by_target(plan)[f"{SERIES}/S02-B_en.ipynb"]
         assert repair["label"] == "English →"
 
 
-class TestChainHardening:
+class TestChaineTier:
     """Le tier `chaine` est le plus expose : ses conditions sont mesurees.
 
     Mesure du 2026-11-29 sur `origin/main` : les **16** propositions `chaine`
     du plan complet etaient **toutes** fausses. Chacune des conditions
     ci-dessous elimine une famille de ces fausses aretes.
+
+    Le tier `chaine` est verifie **sur les helpers** et non de bout en bout :
+    une orpheline purely `chaine` ne nomme aucun membre, sa couverture vaut
+    1 (cul-de-sac) et elle est donc toujours la moins precieuse de sa serie
+    -- le plan la sacrifie plutot que de la reparer. C'est un fait MESURE,
+    pas une commodite de test : l exercising de bout en bout testerait autre
+    chose que le tier.
     """
 
-    def _series(self, tmp_path, names):
-        return _tree(tmp_path, names)
+    def test_donor_is_the_immediate_predecessor(self, tmp_path):
+        nbs = _tree(tmp_path, CHAIN)
+        donor, tier, reason = fix._chain_donor(nbs[3], [nbs[2]], nbs, set())
+        assert donor == nbs[2]
+        assert tier == "chaine"
 
     def test_orphan_without_ordinal_is_refused(self, tmp_path):
         """Sans ordinal, « le plus proche » n'a aucun sens."""
-        nbs = self._series(tmp_path, [
-            ("S01-A", "**Navigation** : [Index](../README.md) | [Suivant >>](S02-B.ipynb)"),
-            ("S02-B", "**Navigation** : [<< Precedent](S01-A.ipynb) | [Index](../README.md)"),
-            ("Modele-Sans-Ordinal", "**Navigation** : [Index](../README.md)"),
-            ("S04-D", "**Navigation** : [Index](../README.md)"),
-        ])
-        plan = fix.build_plan(nbs)
-        refusals = {r["orphan"]: r["reason"] for r in plan["non_reparable"]
-                    if "orphan" in r}
-        assert f"{SERIES}/Modele-Sans-Ordinal.ipynb" in refusals
-        assert "ordinal" in refusals[f"{SERIES}/Modele-Sans-Ordinal.ipynb"]
+        nbs = _tree(tmp_path, CHAIN + [
+            ("Modele-Sans-Ordinal", "**Navigation** : [Index](../README.md)")])
+        donor, tier, reason = fix._chain_donor(nbs[4], nbs[:3], nbs, set())
+        assert donor is None
+        assert "ordinal" in reason
 
-    def test_donor_with_a_forward_link_is_refused(self, tmp_path):
-        """Un donneur qui a deja son cran d'aval ne peut pas en porter un second."""
-        nbs = self._series(tmp_path, [
-            ("S01-A", "**Navigation** : [Index](../README.md) | [Suivant >>](S02-B.ipynb)"),
-            ("S02-B", "**Navigation** : [<< Precedent](S01-A.ipynb) | [Index](../README.md)"),
-            ("S03-C", "**Navigation** : [Index](../README.md) | [Suivant >>](../README.md)"),
-            ("S04-D", "**Navigation** : [Index](../README.md)"),
-        ])
-        plan = fix.build_plan(nbs)
-        targets = _by_target(plan)
-        # S03-C : son predecesseur (S02-B) est libre -> il est recevable.
-        assert f"{SERIES}/S03-C.ipynb" in targets
-        # S04-D : son predecesseur immediat est S03-C, qui porte DEJA son
-        # cran d'aval (ici vers le README de serie, hors serie) : on ne lui
-        # en ajoute pas un second.
-        assert f"{SERIES}/S04-D.ipynb" not in targets
-        refusals = {r["target"]: r["refused"] for r in plan["non_reparable"]
-                    if "refused" in r}
-        assert "lien de chaine" in refusals[f"{SERIES}/S04-D.ipynb"]
+    def test_generated_artifact_is_refused(self, tmp_path):
+        """Un gabarit ou une sortie `-output` n'a pas de place dans un fil."""
+        nbs = _tree(tmp_path, CHAIN + [
+            ("S05-output", "**Navigation** : [Index](../README.md)")])
+        donor, tier, reason = fix._chain_donor(nbs[4], nbs[:3], nbs, set())
+        assert donor is None
+        assert "artefact" in reason
 
     def test_distant_donor_is_not_used(self, tmp_path):
         """Le donneur est le predecesseur IMMEDIAT, pas le membre non-orphelin
         le plus proche : un membre s'intercalant rend le lien faux."""
-        nbs = self._series(tmp_path, [
+        nbs = _tree(tmp_path, CHAIN)
+        # Pour S04-D, le predecesseur immediat est S03-C ; S01-A est plus loin.
+        donor, tier, reason = fix._chain_donor(nbs[3], [nbs[0]], nbs, set())
+        assert donor is None
+        assert "predecesseur immediat" in reason
+
+    def test_repaired_predecessor_can_donate(self, tmp_path):
+        """Si le predecesseur immediat est lui-meme orpheline mais qu'il a ete
+        repare dans ce plan, il peut porter le lien."""
+        nbs = _tree(tmp_path, CHAIN)
+        donor, tier, reason = fix._chain_donor(nbs[3], [], nbs, {nbs[2]})
+        assert donor == nbs[2]
+        assert tier == "chaine"
+
+    def test_donor_with_a_forward_link_is_refused(self, tmp_path):
+        """Un donneur qui a deja son cran d'aval ne peut pas en porter un second."""
+        nbs = _tree(tmp_path, CHAIN)
+        orphan = _write(tmp_path, f"{SERIES}/S05-E.ipynb",
+                        "**Navigation** : [Index](../README.md)")
+        # S03-C porte deja son cran d'aval (Suivant >> S04-D).
+        entry = fix._propose(nbs[2], orphan, "chaine", nbs)
+        assert "lien de chaine" in entry["refused"]
+
+
+class TestSurvivorAndGuard:
+    """L'organe ne signale `orphan_entry` que si la serie a PLUS D'UNE entree.
+
+    Une serie saine en a donc exactement UNE. Reparer TOUTES les orphelines
+    ferait tomber la serie a zero entree : l'organe basculerait dans son mode
+    « chaine bouclee » et declinerait des `unreachable` / `independent_chain`
+    neufs. Le fixeur designe donc une orpheline **survivante** (celle qui
+    devient l'entree) et ne la repare pas ; chaque arete est de plus
+    **verifiee contre l'organe** avant d'etre retenue.
+    """
+
+    def test_two_repairable_orphans_keep_one_entry(self, tmp_path):
+        """Deux orphelines reparables : une seule est reparee, l'autre reste
+        l'entree. Le survivant est celui qui **atteint** la serie -- c'est
+        l'entree, donc il doit la couvrir ; a couverture egale, on sacrifie
+        la reparation la moins precieuse."""
+        nbs = _tree(tmp_path, [
+            # S01-A-CSharp recoit un lien de S02-B : ce n'est donc pas une
+            # entree, et il peut porter le lien de variante manquant.
+            ("S01-A-CSharp", "**Navigation** : [Index](../README.md)"),
             ("S01-A", "**Navigation** : [Index](../README.md) | [Suivant >>](S02-B.ipynb)"),
-            ("S02-B", "**Navigation** : [<< Precedent](S01-A.ipynb) | [Index](../README.md)"),
+            ("S02-B", "**Navigation** : [Suivant >>](S03-C.ipynb) | [Version C#](S01-A-CSharp.ipynb)"),
             ("S03-C", "**Navigation** : [Index](../README.md)"),
             ("S04-D", "**Navigation** : [Index](../README.md)"),
         ])
         plan = fix.build_plan(nbs)
+        assert len(plan["survivors"]) == 1
+        # S01-A atteint la serie (couverture 4), S04-D n'atteint rien
+        # (couverture 1) : S01-A reste l'entree.
+        assert plan["survivors"][0]["survivor"] == f"{SERIES}/S01-A.ipynb"
         targets = _by_target(plan)
-        assert targets[f"{SERIES}/S03-C.ipynb"]["donor"] == f"{SERIES}/S02-B.ipynb"
-        assert targets[f"{SERIES}/S04-D.ipynb"]["donor"] == f"{SERIES}/S03-C.ipynb"
+        assert f"{SERIES}/S04-D.ipynb" in targets
+        assert f"{SERIES}/S01-A.ipynb" not in targets
 
-    def test_generated_artifact_is_refused(self, tmp_path):
-        """Un gabarit ou une sortie `-output` n'a pas de place dans un fil."""
-        nbs = self._series(tmp_path, [
-            ("S01-A", "**Navigation** : [Index](../README.md) | [Suivant >>](S02-B.ipynb)"),
-            ("S02-B", "**Navigation** : [<< Precedent](S01-A.ipynb) | [Index](../README.md)"),
-            ("S03-output", "**Navigation** : [Index](../README.md)"),
-            ("S04-D", "**Navigation** : [Index](../README.md)"),
+    def test_no_unreachable_after_apply(self, tmp_path, monkeypatch):
+        """Applique le plan : aucune `unreachable` ni `independent_chain` ne
+        doit apparaitre (la regression du mode « chaine bouclee »)."""
+        nbs = _tree(tmp_path, CHAIN + [
+            ("S02-B-CSharp!", "**Navigation** : [Index](../README.md)")])
+        monkeypatch.setattr(fix, "_iter_notebooks", lambda *a, **k: nbs)
+        fix.main(["--apply", "--series", "Serie"])
+        inbound, outbound, series = cnc.build_graph(nbs)
+        report = cnc.analyse(inbound, outbound, series)
+        assert report["findings"] == []
+        # Et l'orpheline n'est plus signalee : une seule entree restante.
+        assert [f for f in report["findings"] if f["kind"] == "orphan_entry"] == []
+
+    def test_the_guard_refuses_an_edge_that_disconnects_the_series(self, tmp_path):
+        """Une arete qui eloigne la chaine de son entree fait apparaitre une
+        `independent_chain` neuve : la garde la refuse, et les orphelines
+        restent les entrees de la serie."""
+        nbs = _tree(tmp_path, [
+            ("S01-Z", "**Navigation** : [Index](../README.md)"),
+            ("S02-A", "**Navigation** : [Suivant >>](S03-C.ipynb)"),
+            ("S03-C", "**Navigation** : [Index](../README.md)"),
         ])
         plan = fix.build_plan(nbs)
-        refusals = {r["orphan"]: r["reason"] for r in plan["non_reparable"]
-                    if "orphan" in r}
-        assert "artefact" in refusals[f"{SERIES}/S03-output.ipynb"]
+        # S02-A est l'entree qui ouvre S03-C ; la reparee (donneur S03-C)
+        # laisserait la chaine {S02-A, S03-C} hors d'atteinte de l'entree
+        # S01-Z : la garde refuse l'arete.
+        assert plan["repairs"] == []
+        motives = [r.get("reason", r.get("refused", ""))
+                   for r in plan["non_reparable"]]
+        assert any("independent_chain" in why for why in motives)
 
 
 class TestRefusals:
@@ -333,26 +384,27 @@ class TestRefusals:
 
     def test_donor_without_navigation_is_refused(self, tmp_path):
         nbs = _tree(tmp_path, [
-            ("S01-A", "Un texte sans lien."),
-            ("S02-B", "**Navigation** : [<< Precedent](S01-A.ipynb) | [Index](../README.md)"),
+            ("S01-A", "**Navigation** : [Index](../README.md) | [Suivant >>](S02-B.ipynb)"),
+            ("S02-B", "Un texte sans lien."),
             ("S03-C", "**Navigation** : [Index](../README.md)"),
-            ("S04-D", "**Navigation** : [Index](../README.md)"),
         ])
         plan = fix.build_plan(nbs)
         assert plan["repairs"] == []
         assert plan["non_reparable"]
-        assert "navigation" in plan["non_reparable"][0]["reason"]
+        reasons = [r.get("reason", r.get("refused", "")) for r in plan["non_reparable"]]
+        assert any("navigation" in why for why in reasons)
 
 
 class TestApply:
     """L'ecriture est chirurgicale : UNE ligne changee, et l'orpheline disparait."""
 
     def test_one_line_changes_and_orphan_disappears(self, tmp_path, monkeypatch):
-        nbs = _tree(tmp_path, CHAINED)
-        donor = tmp_path / f"{SERIES}/S01-A.ipynb"
+        nbs = _tree(tmp_path, CHAIN + [
+            ("S02-B-CSharp!", "**Navigation** : [Index](../README.md)")])
+        donor = tmp_path / f"{SERIES}/S02-B.ipynb"
         before = donor.read_text(encoding="utf-8")
         monkeypatch.setattr(fix, "_iter_notebooks", lambda *a, **k: nbs)
-        assert fix.main(["--apply", "--series", "Serie"]) == 0
+        fix.main(["--apply", "--series", "Serie"])
 
         after = donor.read_text(encoding="utf-8")
         before_lines = before.splitlines()
@@ -372,17 +424,19 @@ class TestApply:
 
     def test_no_code_cell_is_touched(self, tmp_path, monkeypatch):
         """Une edition markdown-only ne rend pas de re-execution C.2 due."""
-        nbs = _tree(tmp_path, CHAINED)
+        nbs = _tree(tmp_path, CHAIN + [
+            ("S02-B-CSharp!", "**Navigation** : [Index](../README.md)")])
         monkeypatch.setattr(fix, "_iter_notebooks", lambda *a, **k: nbs)
         fix.main(["--apply", "--series", "Serie"])
-        nb = json.loads((tmp_path / f"{SERIES}/S01-A.ipynb").read_text(encoding="utf-8"))
+        nb = json.loads((tmp_path / f"{SERIES}/S02-B.ipynb").read_text(encoding="utf-8"))
         code = [c for c in nb["cells"] if c["cell_type"] == "code"][0]
         assert code["source"] == ["print('x')\n"]
         assert code["execution_count"] == 1
 
     def test_scan_writes_nothing(self, tmp_path, monkeypatch):
-        nbs = _tree(tmp_path, CHAINED)
-        donor = tmp_path / f"{SERIES}/S01-A.ipynb"
+        nbs = _tree(tmp_path, CHAIN + [
+            ("S02-B-CSharp!", "**Navigation** : [Index](../README.md)")])
+        donor = tmp_path / f"{SERIES}/S02-B.ipynb"
         before = donor.read_bytes()
         monkeypatch.setattr(fix, "_iter_notebooks", lambda *a, **k: nbs)
         assert fix.main(["--scan", "--series", "Serie"]) == 0

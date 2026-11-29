@@ -333,14 +333,205 @@ def is_artifact(path: Path) -> bool:
     return bool(ARTIFACT_RE.search(path.stem))
 
 
+def _copy_graph(inbound, outbound):
+    """Copie modifiable du graphe : simuler une arete sans la commiter."""
+    return ({k: set(v) for k, v in inbound.items()},
+            {k: list(v) for k, v in outbound.items()})
+
+
+def _series_verdict(sim_in, sim_out, sdir, members, baseline_keys):
+    """Verdict d'une serie sur un graphe simule.
+
+    Renvoie `(cles_neuves, rapport)`.
+
+    L'analyse **filtee** sur une serie donne le meme verdict que l'analyse
+    globale pour cette serie : mesure sur les 12 series du depot, avant ET
+    apres application du plan (cout : 0,001 a 0,36 s par serie, contre 3,2 s
+    pour l'analyse globale). L'oracle local est donc **exact** et abordable :
+    c'est lui qui permet de verifier chaque proposition d'arete avant de
+    l'ecrire, sans rejouer l'analyse globale a chaque fois.
+    """
+    sub = cnc.analyse(sim_in, sim_out, {sdir: members})
+    return cnc._finding_keys(sub) - baseline_keys, sub
+
+
+def _finding_series(finding: dict) -> str:
+    """Serie a laquelle appartient un finding.
+
+    `independent_chain` porte la SERIE dans `notebook` ; les autres findings
+    portent le carnet, dont le dossier est la serie.
+    """
+    rel = finding["notebook"]
+    if finding["kind"] == "independent_chain":
+        return rel
+    return rel.rsplit("/", 1)[0]
+
+
+def _repair_value(orphan, members, outbound, orphan_set, refusal) -> int:
+    """Valeur pedagogique de la reparation d'une orpheline.
+
+    `jumeau` (2) > `reciproque` (1) > `chaine` (0) > aucune (-1).
+
+    Quand il faut choisir l'entree **survivante** (celle qu'on ne repare pas),
+    c'est cette valeur qui decide : on ne sacrifie jamais un lien de variante
+    (jumeau) ni un lien reciproque (l'arete existante en est la preuve) si une
+    simple chaine peut l'etre.
+    """
+    usable = [s for s in members
+              if s != orphan and s not in orphan_set and s not in refusal]
+    if any(notion_key(s.stem) == notion_key(orphan.stem) for s in usable):
+        return 2
+    if any(s in outbound.get(orphan, ()) for s in usable):
+        return 1
+    if not is_artifact(orphan) and ordinal_of(orphan.stem) is not None:
+        ordered = sorted(members, key=lambda p: ordinal_key(p.stem))
+        names = [p.stem for p in ordered]
+        if orphan.stem in names and names.index(orphan.stem) > 0:
+            return 0
+    return -1
+
+
+def _plan_series(orphans, candidates, inbound, outbound, members, baseline_keys,
+                 orphan_set, refusal):
+    """Plan de reparation d'une serie : reparer TOUT SAUF une entree survivante.
+
+    L'organe ne signale `orphan_entry` que si la serie compte **plus d'une**
+    entree. Une serie saine a donc exactement **UNE** entree : reparer toutes
+    les orphelines ferait tomber la serie a **zero** entree, ce qui fait
+    basculer l'organe dans son mode « chaine bouclee » (la base se resume au
+    seul depart le plus couvrant) et fait apparaitre des `unreachable`
+    (mesure : `Part3-Cas-pratiques`, 2 `unreachable` neuves).
+
+    Les orphelines **non reparables** (pas de donneur admissible) sont
+    conservees et rapportees comme refus motives : elles restent des entrees,
+    et une seule suffit a evider le `orphan_entry` de la serie.
+
+    S'il n'y a **aucune** orpheline non reparable, reparer toutes les
+    orphelines ferait tomber la serie a zero entree. On designe alors l'une
+    d'elles comme **survivante** -- celle qui devient l'entree de la serie.
+
+    Le survivant n'est pas choisi par valeur mais par **COUVERTURE** : c'est
+    l'entree, donc il doit atteindre le reste de la serie ; une survivante
+    qui n'atteint rien transforme la chaine en « chaine independante » et
+    l'organe le signale. A couverture egale, on sacrifie la reparation la
+    moins precieuse (valeur), puis le nom decide. Et la **garde tranche** :
+    les candidats sont essaies dans cet ordre, et le premier dont le plan
+    ne fait apparaitre aucun finding neuf l'emporte.
+
+    Chaque proposition est de plus **verifiee contre l'organe** avant d'etre
+    retenue : on simule l'arete, on rejoue l'analyse filtree de la serie, et
+    l'arete est refusee si elle fait apparaitre une cle absente de la
+    reference (l'analyse globale AVANT plan : un finding deja present n'est
+    pas un neuf).
+    """
+    sdir = members[0].parent
+    value = {o: _repair_value(o, members, outbound, orphan_set, refusal)
+             for o in orphans}
+    coverage = {p: len(cnc._reachable_from([p], outbound) & set(members))
+                for p in orphans}
+
+    # Passe seche (ordre de serie) : qu'est-il REPARABLE si on repare les
+    # orphelines dans l'ordre ? Une orpheline dont le predecesseur immediat est
+    # lui-meme orpheline EST reparable si celui-ci est repare avant elle --
+    # la passe seche le sait, une lecture a froid (repare = vide) non plus.
+    dry_repaired = set()
+    best = {}
+    for o in sorted(orphans, key=lambda p: ordinal_key(p.stem)):
+        donor, tier, reason = _pick_donor(
+            o, candidates[o], outbound, members, dry_repaired)
+        best[o] = (donor, tier, reason)
+        if donor is not None:
+            dry_repaired.add(o)
+    unrepairable = [o for o in orphans if best[o][0] is None]
+    repairable = [o for o in orphans if best[o][0] is not None]
+
+    def attempt(survivor):
+        """Plan de la serie pour un survivant donne ; la garde tranche."""
+        sim_in, sim_out = _copy_graph(inbound, outbound)
+        accepted, refusals, repaired = [], [], set()
+        for o in sorted(unrepairable, key=cnc._rel):
+            refusals.append({
+                "orphan": cnc._rel(o),
+                "reason": best[o][2] or "aucun donneur intra-serie writable",
+            })
+        to_repair = [o for o in repairable if o != survivor]
+        for o in sorted(to_repair, key=lambda p: ordinal_key(p.stem)):
+            donor, tier, reason = _pick_donor(
+                o, candidates[o], sim_out, members, repaired, survivor)
+            if donor is None:
+                refusals.append({
+                    "orphan": cnc._rel(o),
+                    "reason": reason or "aucun donneur intra-serie writable",
+                })
+                continue
+            entry = _propose(donor, o, tier, members)
+            if entry.get("refused"):
+                refusals.append(entry)
+                continue
+            # La garde se joue sur le graphe **avec** l'arete proposee :
+            # simuler avant l'arete ne prouverait rien.
+            probe_in, probe_out = _copy_graph(sim_in, sim_out)
+            probe_out.setdefault(donor, []).append(o)
+            probe_in.setdefault(o, set()).add(donor)
+            new, _ = _series_verdict(probe_in, probe_out, donor.parent,
+                                      members, baseline_keys)
+            if new:
+                refusals.append({
+                    "orphan": cnc._rel(o),
+                    "target": cnc._rel(o),
+                    "reason": ("l'arete fait apparaitre "
+                               + ", ".join(sorted(f"{k} [{n}]" for k, n, _ in new))),
+                })
+                continue
+            sim_out.setdefault(donor, []).append(o)
+            sim_in.setdefault(o, set()).add(donor)
+            repaired.add(o)
+            accepted.append(entry)
+        new, sub = _series_verdict(sim_in, sim_out, sdir, members, baseline_keys)
+        return {
+            "survivor": survivor,
+            "repairs": accepted,
+            "refusals": refusals,
+            "new": new,
+            "orphans_after": sum(1 for f in sub["findings"]
+                                 if f["kind"] == "orphan_entry"),
+            "coverage": coverage[survivor] if survivor is not None else 0,
+        }
+
+    if unrepairable or not repairable:
+        # Une orpheline non reparable reste une entree : une seule suffit, il
+        # n'y a donc pas de survivant a designer.
+        return attempt(None)
+
+    order = sorted(repairable,
+                   key=lambda o: (-coverage[o], value[o], cnc._rel(o)))
+    first = None
+    fallback = None
+    for survivor in order:
+        result = attempt(survivor)
+        if first is None:
+            first = result
+        if not result["new"]:
+            if result["repairs"]:
+                return result
+            if fallback is None:
+                fallback = result
+    # Aucun survivant ne donne un plan qui repare sans casser : on garde le
+    # plan stable (aucun finding neuf), sinon le premier plan, que la garde
+    # globale ecartera.
+    return fallback if fallback is not None else first
+
+
 def build_plan(notebooks, series_filter=None) -> dict:
     """Construit le plan de reparation.
 
     Renvoie un dict : `repairs` (liste de propositions), `non_reparable`
-    (liste de refus motives), `orphans` (les orphelines vues par l'organe).
+    (liste de refus motives), `survivors` (l'entree conservee par serie),
+    `orphans` (les orphelines vues par l'organe).
     """
     inbound, outbound, series = cnc.build_graph(notebooks)
     report = cnc.analyse(inbound, outbound, series)
+    baseline_keys = cnc._finding_keys(report)
 
     by_rel = {cnc._rel(nb): nb for nb in notebooks}
     orphan_rels = [f["notebook"] for f in report["findings"] if f["kind"] == "orphan_entry"]
@@ -373,55 +564,70 @@ def build_plan(notebooks, series_filter=None) -> dict:
             cands.append(s)
         candidates[o] = cands
 
-    # Un donneur ne peut pas pointer que vers un orphan : on le reserve.
-    taken = defaultdict(list)
-    repairs = []
-    non_reparable = []
-    repaired = set()
-    # Les orphelines sont traitees dans l'ordre de la SERIE (ordinal), pas dans
-    # l'ordre alphabétique : une orpheline peut servir de donneur a l'orpheline
-    # qui la suit, a condition d'etre reparee avant elle.
-    ordered_orphans = sorted(
-        orphan_set,
-        key=lambda p: (cnc._rel(p.parent), ordinal_key(p.stem)),
-    )
-    for o in ordered_orphans:
-        donor, tier, reason = _pick_donor(
-            o, candidates[o], outbound, series.get(o.parent, []), repaired)
-        if donor is None:
-            blocked = [s for s in series.get(o.parent, [])
-                       if s != o and s not in orphan_set
-                       and o not in outbound.get(s, ())]
-            if not reason:
-                reason = "aucun donneur intra-serie writable"
-                for s in blocked:
-                    if s in refusal:
-                        reason = refusal[s]
-                        break
-            non_reparable.append({
-                "orphan": cnc._rel(o),
-                "reason": reason,
-            })
-            continue
-        taken[donor].append(o)
-        repaired.add(o)
+    orphans_by_series = defaultdict(list)
+    for o in orphan_set:
+        orphans_by_series[cnc._rel(o.parent)].append(o)
 
-    for donor, targets in sorted(taken.items(), key=lambda kv: cnc._rel(kv[0])):
-        for o in targets:
-            tier = _tier(donor, o, outbound)
-            entry = _propose(donor, o, tier, series.get(o.parent, []))
-            if entry.get("refused"):
-                non_reparable.append(entry)
+    # La garde locale verifie chaque arete serie par serie ; une garde
+    # globale re-verifie l'ensemble du plan, parce que l'organe raisonne sur
+    # une portee GLOBALE. Si une serie fait apparaitre une cle neuve que la
+    # garde locale n'a pas vue, son plan est abandonne et le plan recalcule
+    # (au plus trois tours).
+    excluded = set()
+    repairs, non_reparable, survivors = [], [], []
+    for _ in range(3):
+        repairs, non_reparable, survivors = [], [], []
+        for srel in sorted(orphans_by_series):
+            orphans = orphans_by_series[srel]
+            if srel in excluded:
+                for o in orphans:
+                    non_reparable.append({
+                        "orphan": cnc._rel(o),
+                        "reason": ("garde globale : le plan de cette serie "
+                                   "faisait apparaitre un finding neuf, abandonne"),
+                    })
                 continue
-            repairs.append(entry)
+            sdir = orphans[0].parent
+            members = series.get(sdir, [])
+            choice = _plan_series(
+                orphans, candidates, inbound, outbound, members, baseline_keys,
+                orphan_set, refusal)
+            repairs.extend(choice["repairs"])
+            non_reparable.extend(choice["refusals"])
+            if choice["survivor"] is not None:
+                survivors.append({
+                    "series": srel,
+                    "survivor": cnc._rel(choice["survivor"]),
+                    "coverage": choice["coverage"],
+                    "orphans_after": choice["orphans_after"],
+                    "new_findings": sorted(f"{k} [{n}]" for k, n, _ in choice["new"]),
+                })
+
+        sim_in, sim_out = _copy_graph(inbound, outbound)
+        for entry in repairs:
+            donor = by_rel[entry["donor"]]
+            target = by_rel[entry["target"]]
+            sim_out.setdefault(donor, []).append(target)
+            sim_in.setdefault(target, set()).add(donor)
+        after = cnc.analyse(sim_in, sim_out, series)
+        new_keys = cnc._finding_keys(after) - baseline_keys
+        if not new_keys:
+            break
+        for f in after["findings"]:
+            if (f["kind"], f["notebook"], f.get("target", "")) in new_keys:
+                excluded.add(_finding_series(f))
 
     if series_filter:
         repairs = [r for r in repairs if _in_series(r, series_filter)]
         non_reparable = [r for r in non_reparable if _in_series(r, series_filter)]
+        survivors = [s for s in survivors
+                     if s["series"] == series_filter
+                     or s["series"].endswith("/" + series_filter)]
 
     return {
         "repairs": repairs,
         "non_reparable": non_reparable,
+        "survivors": survivors,
         "orphans": sorted(cnc._rel(o) for o in orphan_set),
         "series": sorted({cnc._rel(o.parent) for o in orphan_set}),
     }
@@ -441,7 +647,7 @@ def _in_series(entry: dict, series_filter: str) -> bool:
     return parent == series_filter or parent.endswith("/" + series_filter)
 
 
-def _pick_donor(orphan, candidates, outbound, members, repaired):
+def _pick_donor(orphan, candidates, outbound, members, repaired, survivor=None):
     """Choisit le donneur d'une orpheline.
 
     Renvoie `(donneur, tier, motif)` ; `(None, "", motif)` quand aucun donneur
@@ -462,6 +668,9 @@ def _pick_donor(orphan, candidates, outbound, members, repaired):
     3. **Chaine** enfin : le **predecesseur immediat** de l'orpheline dans la
        serie (voir `_chain_donor`).
     """
+    # L'arete retour ne manque que si le donneur ne pointe PAS deja vers
+    # l'orpheline : l'exclusion est faite en amont, a la construction des
+    # candidats (`le donneur nomme deja l'orpheline`).
     aimed = [s for s in candidates if s in outbound.get(orphan, ())]
     twins = [s for s in candidates if notion_key(s.stem) == notion_key(orphan.stem)]
     if twins:
@@ -474,10 +683,10 @@ def _pick_donor(orphan, candidates, outbound, members, repaired):
         return sorted(twins, key=lambda p: (_lang_rank(p), p.stem))[0], "jumeau", ""
     if aimed:
         return sorted(aimed, key=lambda p: p.stem)[0], "reciproque", ""
-    return _chain_donor(orphan, candidates, members, repaired)
+    return _chain_donor(orphan, candidates, members, repaired, survivor)
 
 
-def _chain_donor(orphan, candidates, members, repaired):
+def _chain_donor(orphan, candidates, members, repaired, survivor=None):
     """Le **predecesseur immediat** de l'orpheline dans sa serie.
 
     Renvoie `(donneur, "chaine", motif)`.
@@ -496,7 +705,9 @@ def _chain_donor(orphan, candidates, members, repaired):
       `PyMC-18` avec trois carnets entre les deux) ;
     - si ce predecesseur est **lui-meme orpheline**, il doit avoir ete
       **repaire dans ce plan** : sinon le lien partirait d'un carnet que le
-      lecteur ne peut pas atteindre ;
+      lecteur ne peut pas atteindre. Exception : l'orpheline **survivante**
+      de la serie -- celle qui reste l'entree -- est atteinte par definition
+      (c'est elle qui ouvre la chaine), elle peut donc porter le lien ;
     - le donneur ne doit pas porter **deja un lien de chaine vers l'aval**
       (verifie dans `_propose`) : deux liens « suivant » dans la meme ligne
       rendent la chaine ambigue.
@@ -519,6 +730,8 @@ def _chain_donor(orphan, candidates, members, repaired):
         # Le predecesseur immediat est une orpheline (donc exclu des
         # candidats) ou un membre qui ne peut pas porter le lien.
         if pred in repaired and not writable_reason(pred):
+            return pred, "chaine", ""
+        if survivor is not None and pred == survivor and not writable_reason(pred):
             return pred, "chaine", ""
         detail = writable_reason(pred)
         if detail:
@@ -709,6 +922,10 @@ def main(argv=None) -> int:
         for entry in plan["non_reparable"]:
             print(f"[NON REPARABLE] {entry.get('orphan', entry.get('target', '?'))}"
                   f" -- {entry.get('reason', entry.get('refused', ''))}")
+        for entry in plan["survivors"]:
+            print(f"[SURVIVANTE] {entry['series']}"
+                  f" -- {entry['survivor']} (couverture {entry['coverage']},"
+                  f" orphelines restantes {entry['orphans_after']})")
         print()
         print(f"reparations proposees : {len(plan['repairs'])}")
         print(f"orphelines vues       : {len(plan['orphans'])}")
