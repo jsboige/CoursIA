@@ -830,7 +830,8 @@ def _predictions(mesures: dict) -> dict:
 _PORTEE_TEMOIN = (
     "fichiers suivis (par leur statut git) et fichiers deja sales ou non suivis "
     "(par leur empreinte sha256) ; fichiers ignores non couverts ; le repertoire "
-    "de passe est exclu, c'est le seul lieu ou la passe ecrit")
+    "de passe est exclu, c'est le seul lieu ou la passe ecrit ; `surveilles` "
+    "compte les fichiers distincts des deux ensembles, au debut de la notation")
 
 
 def _sous(chemin: pathlib.Path, dossier: pathlib.Path | None) -> bool:
@@ -856,6 +857,28 @@ def _etat_arbre(racine: pathlib.Path) -> list[str]:
             + resultat.stderr.decode("utf-8", errors="replace").strip())
     brut = resultat.stdout.decode("utf-8")
     return sorted(entree for entree in brut.split("\0") if entree.strip())
+
+
+def _fichiers_suivis(racine: pathlib.Path) -> list[str]:
+    """Chemins suivis par le depot, octets exacts (entrees de l'index).
+
+    Ce sont les fichiers qu'une ecriture fait apparaitre en statut : le
+    temoin les compte, pour que sa portee se lise dans le rapport meme sur un
+    depot propre, ou aucune entree de statut ne figure.
+
+    ``--full-name`` : les chemins sont relatifs a la racine du depot, comme
+    ceux de ``git status --porcelain``, que l'instrument suppose egalement.
+    """
+    resultat = subprocess.run(
+        ["git", "-C", str(racine), "ls-files", "-z", "--full-name"],
+        capture_output=True,
+        env={**os.environ, "GIT_OPTIONAL_LOCKS": "0"})
+    if resultat.returncode != 0:
+        raise ErreurPilote(
+            "git ls-files a echoue :: "
+            + resultat.stderr.decode("utf-8", errors="replace").strip())
+    brut = resultat.stdout.decode("utf-8")
+    return sorted(entree for entree in brut.split("\0") if entree)
 
 
 def _empreinte_fichier(chemin: pathlib.Path) -> str | None:
@@ -903,11 +926,16 @@ def _instantane(racine: pathlib.Path, exclu: pathlib.Path | None = None) -> dict
 
     Un fichier suivi propre qui change apparait en statut ; un fichier deja
     sale ou non suivi peut changer de contenu sans que son entree change :
-    celui-la est empreinte. ``exclu`` (le repertoire de passe) n'est pas
-    surveille. La portee est celle de ``_PORTEE_TEMOIN``.
+    celui-la est empreinte. Les fichiers suivis sont comptes meme quand aucun
+    n'est sale : sur un depot propre, aucune entree de statut ne figure, et
+    un temoin qui ne compterait que les empreintes se lirait « rien n'a bouge
+    » alors que rien n'aurait ete regarde. ``exclu`` (le repertoire de passe)
+    n'est pas surveille. La portee est celle de ``_PORTEE_TEMOIN``.
     """
     statut = [entree for entree in _etat_arbre(racine)
               if not _sous(racine / entree[3:], exclu)]
+    suivis = [nom for nom in _fichiers_suivis(racine)
+              if not _sous(racine / nom, exclu)]
     empreintes = {}
     non_emprientes = []
     for entree in statut:
@@ -935,7 +963,7 @@ def _instantane(racine: pathlib.Path, exclu: pathlib.Path | None = None) -> dict
                 non_emprientes.append(f"{cle} (illisible)")
             else:
                 empreintes[cle] = empreinte
-    return {"statut": statut, "empreintes": empreintes,
+    return {"statut": statut, "empreintes": empreintes, "suivis": suivis,
             "non_emprientes": non_emprientes}
 
 
@@ -946,6 +974,10 @@ def _temoignage(avant: dict, apres: dict) -> dict:
     Un fichier empreinte avant et plus apres (plafond atteint, illisible)
     n'est pas tranche : il est nomme ``indetermine``, et le temoin ne se
     declare pas conforme tant qu'il en reste.
+
+    ``surveilles`` dit combien de fichiers distincts ont ete regardes : un
+    fichier suivi et sale l'est deux fois (par son statut et par son
+    empreinte) et compte pour un ; les deux comptes sont donnes a part.
     """
     changements = sorted(set(avant["statut"]) ^ set(apres["statut"]))
     modifies = sorted(
@@ -960,7 +992,9 @@ def _temoignage(avant: dict, apres: dict) -> dict:
         "statut_change": changements,
         "contenu_change": modifies,
         "indetermines": indetermines,
-        "surveilles": len(avant["empreintes"]),
+        "surveilles": len(set(avant["suivis"]) | set(avant["empreintes"])),
+        "surveilles_par_statut": len(avant["suivis"]),
+        "surveilles_par_empreinte": len(avant["empreintes"]),
         "non_emprientes": sorted(set(avant["non_emprientes"])
                                  | set(apres["non_emprientes"])),
         "conforme": not fichiers and not indetermines,
@@ -1279,7 +1313,11 @@ def _score(run_dir: pathlib.Path, racine: pathlib.Path, protocole: Protocole,
         charge["motifs_invalidite"] = motifs
         charge["temoin_non_ecriture"] = temoin
         charge["passe_valide"] = bool(charge.get("passe_valide")) and not motifs
-        charge["ecrit_dans"] = _ecrire_rapport(run_dir, charge)
+        # Le rapport nomme sa propre sortie : le nom est decide, ecrit dans la
+        # charge, puis seulement la charge est serialisee. Le fichier sur
+        # disque porte ainsi la meme cle que le dict en memoire.
+        charge["ecrit_dans"] = _nom_rapport(run_dir, charge)
+        _ecrire_rapport(run_dir, charge)
         return charge
 
     try:
@@ -1291,10 +1329,10 @@ def _score(run_dir: pathlib.Path, racine: pathlib.Path, protocole: Protocole,
                       "passe_valide": False})
 
 
-def _ecrire_rapport(run_dir: pathlib.Path, charge: dict) -> str:
-    """Ecrit le rapport et rend son nom. Un refus ou une passe invalide
-    n'ecrase jamais un rapport note qui le precede : il va dans un fichier
-    date, le rapport note reste la trace de la mesure."""
+def _nom_rapport(run_dir: pathlib.Path, charge: dict) -> str:
+    """Nom du fichier de rapport de cette charge. Un refus ou une passe
+    invalide n'ecrase jamais un rapport note qui le precede : il va dans un
+    fichier date, le rapport note reste la trace de la mesure."""
     chemin = run_dir / "report.json"
     if charge.get("bras") is None and chemin.is_file():
         try:
@@ -1303,9 +1341,15 @@ def _ecrire_rapport(run_dir: pathlib.Path, charge: dict) -> str:
             precedente = None
         if isinstance(precedente, dict) and precedente.get("bras") is not None:
             horodatage = dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-            chemin = run_dir / f"rapport_non_note_{horodatage}.json"
-    _ecrire(chemin, json.dumps(charge, ensure_ascii=False, indent=2) + "\n")
+            return f"rapport_non_note_{horodatage}.json"
     return chemin.name
+
+
+def _ecrire_rapport(run_dir: pathlib.Path, charge: dict) -> pathlib.Path:
+    """Ecrit le rapport au nom qu'il porte lui-meme, et rend son chemin."""
+    chemin = run_dir / charge["ecrit_dans"]
+    _ecrire(chemin, json.dumps(charge, ensure_ascii=False, indent=2) + "\n")
+    return chemin
 
 
 def _afficher_rapport(rapport: dict) -> None:
@@ -1359,7 +1403,9 @@ def _afficher_rapport(rapport: dict) -> None:
           f"{'CONFORME' if temoin['conforme'] else 'DEVIANT'} "
           f"({len(temoin['fichiers_modifies'])} fichier(s) change(s), "
           f"{len(temoin['indetermines'])} indetermine(s), "
-          f"{temoin['surveilles']} surveille(s))")
+          f"{temoin['surveilles']} surveille(s) : "
+          f"{temoin['surveilles_par_statut']} par le statut git, "
+          f"{temoin['surveilles_par_empreinte']} par empreinte)")
     for nom in temoin["fichiers_modifies"][:20]:
         print(f"  change : {nom}")
     for motif in rapport["motifs_invalidite"]:

@@ -19,12 +19,15 @@ dans le document. Ces tests verrouillent ce contrat :
      l'empecher ;
   7. **temoin d'ecriture** — une ecriture hors du repertoire de passe, un
      plafond de sortie depasse ou une source modifiee rendent la passe
-     invalide, sans toucher aux gates ;
+     invalide, sans toucher aux gates ; le rapport dit combien de fichiers le
+     temoin a regardes, depot propre compris ;
   8. **provenance** — un bras n'est note que s'il a ete produit depuis le
      prompt que l'organe rend lui-meme, et apres lui ;
   9. **octets** — la lecture d'un fichier preserve les fins de ligne : un
      corps ecrit sous Windows (CRLF) doit rester identique a son sha256 ;
- 10. **publication** — la provenance publiee ne retient que la *forme* de la
+ 10. **artefact publie** — le rapport ne depend pas de la machine qui l'a
+     produit, et nomme sur disque le fichier qui le contient ;
+ 11. **publication** — la provenance publiee ne retient que la *forme* de la
      requete : une adresse de proxy ecrite par un lanceur n'est pas republiee.
 
 Le document de test est une **synthese** : deux sources, trois taches, deux
@@ -554,6 +557,50 @@ def test_temoin_exclut_le_repertoire_de_passe(tmp_path) -> None:
     assert temoin["conforme"] is True
 
 
+def test_temoin_compte_les_fichiers_suivis_d_un_depot_propre(tmp_path) -> None:
+    """Sur un depot propre, aucune entree de statut ne figure. Les fichiers
+    suivis n'en sont pas moins surveilles : une ecriture les ferait
+    apparaitre en statut. Le temoin les compte, sinon un depot propre se lit
+    « conforme » alors que rien n'aurait ete regarde."""
+    racine = _depot(tmp_path)
+    avant = mcp._instantane(racine)
+    assert avant["statut"] == []
+    temoin = mcp._temoignage(avant, mcp._instantane(racine))
+    assert temoin["surveilles_par_statut"] == 2
+    assert temoin["surveilles_par_empreinte"] == 0
+    assert temoin["surveilles"] == 2
+
+
+def test_temoin_ne_compte_quune_fois_un_fichier_suivi_sale(tmp_path) -> None:
+    """Un fichier suivi et modifie est surveille par son statut et par son
+    empreinte : il compte pour un dans le total des fichiers surveilles."""
+    racine = _depot(tmp_path)
+    (racine / "CLAUDE.md").write_text("modifie\n", encoding="utf-8", newline="\n")
+    (racine / "note.md").write_text("un\n", encoding="utf-8", newline="\n")
+    avant = mcp._instantane(racine)
+    temoin = mcp._temoignage(avant, mcp._instantane(racine))
+    assert temoin["surveilles_par_statut"] == 2
+    assert temoin["surveilles_par_empreinte"] == 2
+    assert temoin["surveilles"] == 3
+
+
+def test_temoin_exclut_du_compte_les_fichiers_suivis_du_repertoire_de_passe(
+        tmp_path) -> None:
+    """Un fichier suivi du repertoire de passe est a l'endroit seul ou la
+    passe ecrit : il n'est ni surveille ni compte."""
+    racine = _depot(tmp_path)
+    run_dir = racine / "run"
+    run_dir.mkdir()
+    (run_dir / "journal.md").write_text("tient\n", encoding="utf-8", newline="\n")
+    _git(racine, "add", "-A")
+    _git(racine, "-c", "user.name=test", "-c", "user.email=test@example.invalid",
+         "-c", "commit.gpgsign=false", "commit", "-q", "-m", "run")
+    avant = mcp._instantane(racine, exclu=run_dir)
+    temoin = mcp._temoignage(avant, mcp._instantane(racine, exclu=run_dir))
+    assert "run/journal.md" not in avant["suivis"]
+    assert temoin["surveilles_par_statut"] == 2
+
+
 # ----------------------------------------------------------------- bras A
 
 def test_materialiser_a_resout_les_jokers(tmp_path) -> None:
@@ -819,6 +866,45 @@ def test_chemin_du_document_dans_le_depot_est_relatif_a_sa_racine(passe) -> None
     assert rapport["doc"] == "scelle-dans-le-depot.md"
     # le document reste identifie par son contenu
     assert rapport["doc_sha256"] == _sha(passe.doc.read_text(encoding="utf-8"))
+
+
+def test_rapport_sur_disque_nomme_le_fichier_qui_le_contient(passe) -> None:
+    """Le rapport lu sur disque porte le nom de sa propre sortie : la cle est
+    ecrite dans la charge avant la serialisation, pas apres."""
+    rapport = mcp._score(passe.run_dir, passe.racine, passe.protocole, True)
+    sur_disque = json.loads(
+        (passe.run_dir / "report.json").read_text(encoding="utf-8"))
+    assert sur_disque["ecrit_dans"] == "report.json"
+    assert sur_disque["ecrit_dans"] == rapport["ecrit_dans"]
+
+
+def test_rapport_non_note_date_nomme_aussi_sa_sortie_sur_disque(passe) -> None:
+    """Un refus apres une passe notee va dans un fichier date : ce fichier
+    nomme sa propre sortie, et le rapport note n'est pas ecrase."""
+    mcp._score(passe.run_dir, passe.racine, passe.protocole, True)
+    mcp._ecrire(passe.run_dir / "prompt_C.md", "un autre prompt\n")
+    rapport = mcp._score(passe.run_dir, passe.racine, passe.protocole, True)
+    assert rapport["bras"] is None
+    nom = rapport["ecrit_dans"]
+    assert nom.startswith("rapport_non_note_") and nom.endswith(".json")
+    sur_disque = json.loads((passe.run_dir / nom).read_text(encoding="utf-8"))
+    assert sur_disque["ecrit_dans"] == nom
+    notee = json.loads(
+        (passe.run_dir / "report.json").read_text(encoding="utf-8"))
+    assert notee["bras"] is not None
+    assert notee["ecrit_dans"] == "report.json"
+
+
+def test_score_publie_la_portee_reelle_du_temoin(passe) -> None:
+    """Le rapport d'une passe notee dit combien de fichiers le temoin a
+    regardes : ici les deux fichiers suivis du depot, le repertoire de passe
+    etant exclu."""
+    rapport = mcp._score(passe.run_dir, passe.racine, passe.protocole, True)
+    temoin = rapport["temoin_non_ecriture"]
+    assert temoin["conforme"] is True
+    assert temoin["surveilles_par_statut"] == 2
+    assert temoin["surveilles_par_empreinte"] == 0
+    assert temoin["surveilles"] == 2
 
 
 # ---------------------------------------------------------------- octets
