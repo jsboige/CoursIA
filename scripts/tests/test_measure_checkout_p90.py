@@ -522,6 +522,40 @@ def test_un_job_avec_checkout_sans_duree_de_job_est_compte_a_part(monkeypatch, c
     assert parts["jobs_mesures_par_conclusion"] == {}
 
 
+def test_un_job_annule_avec_checkout_est_compte_a_l_etat_reel(monkeypatch, capsys):
+    """Le cas reel de #26468 : un checkout accroche jusqu'au timeout, le job est
+    `cancelled`. L'etat rendu est alors `completed:cancelled` (PAS le marqueur
+    d'absence `?:?` du test ci-dessus), le job est exclu du p90 (aucune duree
+    mesurable) mais compte dans le compteur dedie. Le contraste est avec un job
+    mesure du meme run : lui, il est mesure, pas compte comme sans duree."""
+    import json
+    from datetime import datetime, timezone
+
+    run = {"id": 1, "name": "A", "created_at": datetime.now(timezone.utc).strftime(mcp.FMT)}
+
+    def api(url):
+        if "/jobs?" in url:
+            annule = _job(7, 2.0, 10.0)
+            annule["completed_at"] = None  # accroche : demarre, ne termine jamais
+            annule["status"] = "completed"
+            annule["conclusion"] = "cancelled"
+            mesure = _job(8, 1.0, 5.0)  # checkout 1 min dans un job de 5 min
+            mesure["conclusion"] = "success"
+            return {"total_count": 2, "jobs": [annule, mesure]}
+        return {"total_count": 1, "workflow_runs": [run]}
+
+    monkeypatch.setattr(mcp, "gh", api)
+    monkeypatch.setattr(sys, "argv", ["measure", "--hours", "1", "--runs", "5"])
+    assert mcp.main() == 0
+    parts = json.loads(capsys.readouterr().out)["part_du_checkout"]
+    # L'etat rendu est le reel, pas le marqueur d'absence `?:?` :
+    assert parts["jobs_sans_duree_par_etat"] == {"completed:cancelled": 1}
+    assert parts["jobs_avec_checkout_sans_duree_de_job"] == 1
+    assert parts["jobs_sans_duree_valide"] == 1
+    # Le contraste : le job mesure du meme run est mesure, pas compte comme sans duree.
+    assert parts["jobs_mesures_par_conclusion"] == {"success": 1}
+
+
 def test_checkout_inacheve_n_est_pas_compte_comme_zero(monkeypatch, capsys):
     import json
     from datetime import datetime, timezone
