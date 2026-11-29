@@ -384,8 +384,8 @@
             "exercices": 3,
             "cellules_code": 14,
             "cellules_md": 24,
-            "prose_chars": 14291,
-            "densite": 1020,
+            "prose_chars": 15243,
+            "densite": 1088,
             "densite_plancher": 1200,
             "kernel": ".NET (C#)",
             "exigences": {
