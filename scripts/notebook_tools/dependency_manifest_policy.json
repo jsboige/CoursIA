@@ -45,7 +45,12 @@
   "optional_file_markers": {
     "origin": "declaration",
     "source": "Fragments de nom de fichier qui marquent un jeu de dependances optionnel (extras, audio, video) : la serie devient un « service optionnel » plutot qu'une exclusion.",
-    "markers": ["optional", "audio", "video", "extras"]
+    "markers": [
+      "optional",
+      "audio",
+      "video",
+      "extras"
+    ]
   },
   "canonical_python_by_kernelspec": {
     "origin": "declaration",
@@ -96,7 +101,7 @@
   },
   "conflict_resolutions": {
     "origin": "declaration",
-    "source": "Arbitrages declares des conflits de versions que l'organe ne sait pas resoudre : lorsque les bornes declarees par le corpus n'ont AUCUNE version commune (intersection vide), le calcul s'arrete et la decision est ecrite ici, avec son motif et sa source. Un arbitrage declare ne s'applique qu'a ces conflits-la : il n'ecrase jamais une resolution que l'organe sait calculer, et il est trace comme tel dans le manifeste (resolution.origin = « declaration »).",
+    "source": "Arbitrages declares des conflits de versions que l'organe ne sait pas resoudre : lorsque les bornes declarees par le corpus n'ont AUCUNE version commune (intersection vide), le calcul s'arrete et la decision est ecrite ici, avec son motif et sa source. Un arbitrage declare ne s'applique qu'a ces conflits-la : il n'ecrase jamais une resolution que l'organe sait calculer, et il est trace comme tel dans le manifeste (resolution.origin = « declaration »). TABLE VIDE au 2026-11-29 : la divergence numpy de KNOTS-05 et KNOTS-07, seule intersection vide du corpus, a ete RESOLUE A LA SOURCE (#29054) — les deux carnets portent desormais la borne `>=1.24,<2.0` de l'image d'apprentissage, et l'intersection vide a disparu du corpus. Toute divergence future s'y arbitrage avec son motif et sa source.",
     "entries": {
       "numpy": {
         "spec": ">=1.24,<2.0",
