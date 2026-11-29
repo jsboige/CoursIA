@@ -945,6 +945,14 @@ jobs:
           # comptee comme une regression. Le canal est donc declare ici,
           # comme pour les quatre autres gardes qui lisent un body.
           ENRICH_QUALITY_PR_BODY: ${{ github.event.pull_request.body }}
+          # #29222 (TRANCHE31) : meme canal in-memory pour la qualification de
+          # l'ecart de siege par le corps de la PR (check_lib_versions.py).
+          # Une entree d'allowlist n'eteint un constat que si le corps porte
+          # la section `## Diagnostic derive`. La garde de la voie rapide est
+          # une garde simple, pas un commenteur : `{pr_body_file}` n'y est pas
+          # substitue, et sans ce canal elle ne recevait jamais le corps -- le
+          # constat d'un siege allowliste restait etouffe sur toute PR.
+          LIB_VERSIONS_PR_BODY: ${{ github.event.pull_request.body }}
         run: |
           # #23146 : les canaux ci-dessus portent la PHOTOGRAPHIE du
           # payload, figee a l'evenement declencheur. Une PR dont le body est
@@ -973,8 +981,10 @@ jobs:
           LEAN_CLIQUET_PR_BODY="${PR_BODY:-$LEAN_CLIQUET_PR_BODY}"
           PLAN_LOSS_PR_BODY="${PR_BODY:-$PLAN_LOSS_PR_BODY}"
           ENRICH_QUALITY_PR_BODY="${PR_BODY:-$ENRICH_QUALITY_PR_BODY}"
+          LIB_VERSIONS_PR_BODY="${PR_BODY:-$LIB_VERSIONS_PR_BODY}"
           export MD_CONTENT_LOSS_PR_BODY COLLAPSE_PR_BODY LEAN_CLIQUET_PR_BODY PLAN_LOSS_PR_BODY
           export ENRICH_QUALITY_PR_BODY
+          export LIB_VERSIONS_PR_BODY
           git fetch origin "${{ github.base_ref }}" -q
           python scripts/ci/fast_lane.py --shadow
 
@@ -1001,6 +1011,37 @@ jobs:
         if: github.event_name == 'pull_request'
         continue-on-error: true
         run: python scripts/ci/check_grothendieck_umbrella.py --check
+
+      # #28721 :: la table des Parties du README Grothendieck contre le disque.
+      # L'organe existait depuis la tranche 1, mais AUCUNE jambe ne l'executait :
+      # deux modules (`FlasqueAcyclic`, `Monodromie`) sont restes hors du
+      # tableau et le numero 94 etait porte par deux tranches a la fois. Le
+      # point 3 de l'issue -- quelle numerotation fait foi -- est tranche dans
+      # la PR de cablage : la colonne Partie est un numero de TRANCHE, valide
+      # par les chemins `.lean` entre backticks seulement ; la decision est
+      # consignee dans les README eux-memes, la ou l'organe la lit.
+      #
+      # Portee : la PR qui touche le lake Grothendieck. Ce workflow n'a pas de
+      # `paths:` (canari), donc un garde non filtre rougirait sur toutes les
+      # PRs de la flotte pour une derive qu'elles n'ont pas introduite ; le
+      # filtre de diff donne la meme protection sans ce bruit. A l'interieur
+      # de sa portee, le garde est BLOQUANT : un organe cable en advertissement
+      # qui ne rougit jamais reproduit exactement le defaut que l'issue decrit.
+      - name: "Table des Parties Grothendieck vs disque (#28721)"
+        id: grothendieck_parts_table
+        if: github.event_name == 'pull_request'
+        run: |
+          set -euo pipefail
+          BASE="origin/${{ github.base_ref }}"
+          git fetch origin "${{ github.base_ref }}" -q
+          CHANGED="$(git diff --no-renames --name-only "${BASE}...HEAD" \
+            -- MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean || true)"
+          if [ -z "$CHANGED" ]; then
+            echo "Lake Grothendieck inchange sur cette PR : rien a verifier."
+            exit 0
+          fi
+          printf 'Fichiers du lake touches :\n%s\n' "$CHANGED" | head -40
+          python scripts/lean/check_grothendieck_readme.py --strict
 
       # Porte du cliquet hot-subset traduction (#15196, 5e occurrence du motif
       # #10416 -- un garde aveugle a son SUJET). Le cliquet SRC_DRIFT +

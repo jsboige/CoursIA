@@ -171,6 +171,19 @@ FIXTURES_DECLARED: tuple[str, ...] = (
 )
 
 STEM_RE = re.compile(r"^(?P<prefix>[A-Za-z][A-Za-z0-9]*)-(?P<num>\d+)(?P<accr>[a-z]?)(?P<sep>[-_])(?P<title>.+)$")
+
+# Forme d'ACCRETION : `Prefix-NN-NN-Titre` (DEUX niveaux numeriques). Elle
+# est lue AVANT `STEM_RE` : sinon le premier niveau est pris pour l'ordinal de
+# serie et le second -- l'ordinal REEL -- passe dans le titre, ou il ne
+# serait jamais paddé. La famille `GenAI/Audio` (`Audio-02-1-...`) est de
+# cette forme (mesure #28827, 29/11/2026).
+#
+# `dir` est le numero de DOSSIER (`02`, `04`) : il est conserve tel quel,
+# avec le meme zero-pad que `STEM_RE` en applique au premier niveau, pour que
+# la forme lue ici redonne EXACTEMENT la cible d'aujourd'hui.
+ACCR_RE = re.compile(
+    r"^(?P<prefix>[A-Za-z][A-Za-z0-9]*)-(?P<dir>\d+)-(?P<num>\d+)"
+    r"(?P<accr>[a-z]?)(?P<sep>[-_])(?P<title>.+)$")
 PART_RE = re.compile(r"[-_]Part(\d+)$", re.I)
 
 _CAP_MAP = {"python": "Python", "csharp": "CSharp", "lean": "Lean",
@@ -280,24 +293,44 @@ def _strip_final_kernel(title: str) -> str:
         title = reduit
 
 
-def canonical_target(filename: str, kernel_suffix: str) -> str:
+def canonical_target(filename: str, kernel_suffix: str,
+                     pad_ordinal: bool = False) -> str:
     """Nom canonique d'un fichier pour un suffixe de noyau donne.
 
     Ne renumerote JAMAIS : numero et lettre traversent tels quels, seul le
     zero-pad du numero est applique (mise en forme, pas choix d'index).
+
+    `pad_ordinal` ne concerne que la forme d'acccretion
+    (`Prefix-NN-NN-Titre`) : il demande le zero-pad de l'ORDINAL DE SERIE
+    (le second niveau), celui dont le tri lexicographique casse au-dela de 9.
+    Par defaut il est FAUX : la forme d'acccretion rend alors EXACTEMENT la
+    cible d'aujourd'hui (le dossier garde son propre zero-pad, l'ordinal
+    traverse tel quel).
     """
     stem = re.sub(r"\.ipynb$", "", filename, flags=re.I)
-    m = STEM_RE.match(stem)
-    if not m:
-        # Nom hors grammaire de serie (index nu, prefixe absent) : on se borne
-        # a apposer le suffixe de noyau, acte minimal sans risque -- mais en
-        # retirant d'abord un suffixe DEJA present, sinon la cible en empile un
-        # second a chaque passage (`Diagnostic-Medical` -> `-Python-Python`,
-        # mesure #19157 : 2824 cas d'idempotence sur l'arbre).
-        stem = _strip_final_kernel(stem)
-        return f"{stem}-{_cap(kernel_suffix)}.ipynb"
-    prefix, num, accr = m.group("prefix"), m.group("num"), m.group("accr")
-    title = m.group("title")
+    accr_m = ACCR_RE.match(stem)
+    if accr_m:
+        # Le dossier garde le zero-pad du premier niveau -- celui que
+        # `STEM_RE` appliquait -- pour que la cible soit inchangee.
+        prefix = "%s-%s" % (accr_m.group("prefix"), accr_m.group("dir").zfill(2))
+        num = accr_m.group("num")
+        accr = accr_m.group("accr")
+        title = accr_m.group("title")
+        num_out = num.zfill(2) if pad_ordinal else num
+    else:
+        m = STEM_RE.match(stem)
+        if not m:
+            # Nom hors grammaire de serie (index nu, prefixe absent) : on se
+            # borne a apposer le suffixe de noyau, acte minimal sans risque --
+            # mais en retirant d'abord un suffixe DEJA present, sinon la cible
+            # en empile un second a chaque passage (`Diagnostic-Medical` ->
+            # `-Python-Python`, mesure #19157 : 2824 cas d'idempotence sur
+            # l'arbre).
+            stem = _strip_final_kernel(stem)
+            return f"{stem}-{_cap(kernel_suffix)}.ipynb"
+        prefix, num, accr = m.group("prefix"), m.group("num"), m.group("accr")
+        title = m.group("title")
+        num_out = num.zfill(2)
 
     part = ""
     pm = PART_RE.search(title)
@@ -328,7 +361,7 @@ def canonical_target(filename: str, kernel_suffix: str) -> str:
 
     title = title.strip("-_ ")
     body = f"{title}{part}" if title else part.lstrip("-")
-    return f"{prefix}-{num.zfill(2)}{accr}-{body}-{_cap(kernel_suffix)}.ipynb"
+    return f"{prefix}-{num_out}{accr}-{body}-{_cap(kernel_suffix)}.ipynb"
 
 
 def target_violation(new_name: str) -> str | None:
@@ -404,6 +437,7 @@ def propose(series_dir: str, repo: Path | None = None) -> str:
     repo = repo or repo_root()
     root = repo / series_dir
     rows: list[Row] = []
+    accr_info: dict[str, dict] = {}
     for p in sorted(root.rglob("*.ipynb")):
         rel = p.relative_to(repo).as_posix()
         if is_excluded(rel):
@@ -428,6 +462,15 @@ def propose(series_dir: str, repo: Path | None = None) -> str:
                 proof = f"cell {d[0]} : `{d[1]}`"
         parent, name = rel.rsplit("/", 1) if "/" in rel else ("", rel)
         stem = re.sub(r"\.ipynb$", "", name, flags=re.I)
+        accr_m = ACCR_RE.match(stem)
+        if accr_m:
+            accr_info[rel] = {
+                "parent": parent,
+                "serie": "%s-%s" % (accr_m.group("prefix"),
+                                    accr_m.group("dir").zfill(2)),
+                "ordinal": int(accr_m.group("num")),
+                "digits": len(accr_m.group("num")),
+            }
         if suffix == "python" and final == "python" \
                 and stem.lower().endswith(LEAN_CLAIM_TAILS):
             # Le nom ACTUEL pretend piloter Lean ; sans preuve citee, apposer
@@ -449,6 +492,42 @@ def propose(series_dir: str, repo: Path | None = None) -> str:
         verdict = "CONFORME" if new_rel == rel else "RENOMMAGE"
         rows.append(Row(rel, new_rel, ks, final, verdict, proof))
 
+    # --- Padding de l'ordinal de serie, CONNAISSANCE DE SERIE -------------
+    # Le defaut du grain #28827 n'est REEL que si la serie franchit 9 dans
+    # le MEME DOSSIER : sinon le tri lexicographique reste correct et le
+    # renommage serait du churn sans benefice. La regle est donc appliquee
+    # par serie et par dossier, jamais carnet par carnet.
+    series_max: dict[tuple[str, str], int] = {}
+    for info in accr_info.values():
+        key = (info["parent"], info["serie"])
+        series_max[key] = max(series_max.get(key, 0), info["ordinal"])
+    for r in rows:
+        info = accr_info.get(r.old)
+        if not info or r.verdict not in ("CONFORME", "RENOMMAGE") \
+                or info["digits"] != 1:
+            continue
+        mx = series_max.get((info["parent"], info["serie"]), 0)
+        if mx <= 9:
+            continue
+        name = r.old.rsplit("/", 1)[-1]
+        new_name = canonical_target(name, r.suffix, pad_ordinal=True)
+        current = r.new.rsplit("/", 1)[-1]
+        if new_name == current:
+            continue
+        viol = target_violation(new_name)
+        if viol:
+            r.verdict = "A TRANCHER"
+            r.proof = f"cible non canonique : {viol}"
+            continue
+        new_rel = f"{info['parent']}/{new_name}" if info["parent"] else new_name
+        r.new = new_rel
+        r.verdict = "RENOMMAGE"
+        # La preuve deja portee (preuve de pilotage Lean) n'est jamais
+        # perdue : le padding s'y AJOUTE, il ne la remplace pas.
+        note = (f"padding d'ordinal : ordinal a un chiffre, "
+                f"serie max = {mx} (> 9)")
+        r.proof = note if r.proof in ("", "—") else f"{r.proof} ; {note}"
+
     seen: dict[str, str] = {}
     for r in rows:
         if r.verdict in ("CONFORME", "EXCLU"):
@@ -458,7 +537,7 @@ def propose(series_dir: str, repo: Path | None = None) -> str:
             r.proof = f"collision avec {seen[r.new]}"
         seen[r.new] = r.old
 
-    lines = ["| Actuel | Cible | Noyau | Verdict | Preuve -Lean-Python |",
+    lines = ["| Actuel | Cible | Noyau | Verdict | Preuve / note |",
              "|---|---|---|---|---|"]
     for r in rows:
         lines.append(f"| `{r.old}` | `{r.new}` | {r.kernel} | {r.verdict} | {r.proof} |")
