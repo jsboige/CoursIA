@@ -1,6 +1,6 @@
 # Tapis rapide — la voie légère du tirage des grains
 
-> REFERENCE — vivante — dernière révision 2026-11-24
+> REFERENCE — vivante — dernière révision 2026-11-29
 
 Issue : [#22983](https://github.com/jsboige/CoursIA/issues/22983). Code : `scripts/coordination/tapis_rapide.py`
 (fonctions pures et CLI), `scripts/coordination/tapis_marqueurs.py` (lecture des marqueurs de fil, extraite
@@ -13,7 +13,13 @@ commande, procédure de conteneur, lecture de secours, sortie texte), `scripts/c
 (les séances de marqueurs : une livraison en ouvre une neuve, #27338),
 `scripts/coordination/tapis_citations.py` (les citations des PRs ouvertes : le travail en cours compte
 comme une visite, #27338), `scripts/coordination/belt_equite.py` (l'équité du dispatch : un grain déjà
-servi ne passe pas devant les premières visites, #27338)
+servi ne passe pas devant les premières visites, #27338),
+`scripts/coordination/tapis_ecarts_fond.py` (les deux écarteurs de fond : la
+re-décision sur fil complet #27179 et la saturation des conteneurs éteints
+#26973, extrait le 2026-11-21), `scripts/coordination/tapis_voie_leger.py`
+(le service de la voie légère, extrait le 2026-11-21),
+`scripts/coordination/tapis_citations_merges.py` (la lecture des citations des
+commits mergers : le lien canonique qui couvre un grain, extrait le 2026-11-25)
 et `scripts/coordination/gh_bulk.py` (seul module qui lance `gh` ou `git`).
 
 Le lot public livré par #27368 est porté par des modules dédiés, extraits pour que les tests visent le
@@ -99,7 +105,7 @@ groupée, sans sonde par issue.
 | `MERGEE` | hors conteneur et hors consolidation : un commit de `origin/main` la **ferme** depuis moins de `--jours` jours (mot de fermeture devant `#N`, ou `#N` dans la portée du sujet `type(zone,#N):` ; un `See #N` ou `Part of #N` compte comme une visite, pas comme une livraison), et aucun `[NOT-DELIVERED]`, `[RELEASED]`, `[CLAIMED]`, `[CLAIMED-AMEND]` ou `[CLOSURE REVIEW] verdict: KEEP` postérieur ne la rouvre |
 | `COUVERTE` | hors conteneur : une PR ouverte (brouillons compris) cite `#N` ; si la PR porte `lane <votre lane>`, le motif dit « votre PR » |
 | `PAUSE` | le **dernier** marqueur du fil est un `[RELEASED]` qui porte une **condition** `attend: #N` (issue ou PR visée) ou `attend: Q<id>` (question user). L'écart ne porte **aucun délai** : il tient jusqu'à la levée de la condition — la cible visée fermée, ou un marqueur postérieur. Un `[RELEASED]` qui porte `attend:` n'est jamais un `RELACHEE` (voir [la pause explicite](#la-pause-explicite--attend-n-27726)) |
-| `RELACHEE` | le **dernier** marqueur du fil est un `[RELEASED]` de moins de 3 jours (`RELACHE_J`), quelle que soit la lane, la vôtre comprise. Son motif (barrière mesurée, siège trop petit) vaut encore : sans cet écart, chaque lane re-mesurait la même barrière (mesure po-2023 du 13/11 : 38 cycles sans grain servable, 23 issues concernées). Un `[CLAIMED]` ou un `[NOT-DELIVERED]` postérieur lève l'écart |
+| `RELACHEE` | le **dernier** marqueur du fil est un `[RELEASED]` de moins de 3 jours (`RELACHE_J`), quelle que soit la lane, la vôtre comprise. Son motif (barrière mesurée, siège trop petit) vaut encore : sans cet écart, chaque lane re-mesurait la même barrière (mesure po-2023 du 13/11 : 38 cycles sans grain servable, 23 issues concernées). Un `[CLAIMED]` ou un `[NOT-DELIVERED]` postérieur lève l'écart. **Servie avec `--paths`, la porte lit la remise à la portée qu'elle déclare** : en remontant le fil, le premier marqueur qui concerne **vos** chemins décide — un `[RELEASED] -- paths: A` ne refuse donc plus B, et un `[CLAIMED]` sur B n'efface plus la remise de A (#28899) |
 | `PLAFOND` | conteneur hors `consolidation` : une visite d'une **autre** lane de moins de 7 jours (`PLAFOND_EPIC_J`, même fenêtre que l'organe `check_lane_claim.py epic_visit_cap`, #22500) — un marqueur `[CLAIMED]`/`[CLAIMED-AMEND]`/`[DELIVERED]` dans son fil ou la création d'une de ses filles ouvertes. Le tapis ne sert pas un EPIC que le gate L898 refuserait ; les visites de **votre** lane n'arment rien (#25443) |
 | `RECLAMEE` | claim ouvert d'une autre lane de moins de 48 h ; sur un conteneur, un claim récent d'une autre lane écarte déjà via `PLAFOND` (une remise de main `[OVERRIDE]` bornée `paths:` reste une note) |
 | `ORIGAMI` | EPIC Origami dont **tous les plis matérialisés sont terminés** et dont le pli suivant n'est pas annoncé : le dépliage est réservé au coordinateur, aucune lane worker ne peut le lever. Le motif dit quel pli attend. Comme sur le tapis lourd, l'écart est appliqué **après** les autres : un EPIC déjà livré reste `LIVREE` |
@@ -126,6 +132,16 @@ tranche ; il ne passe donc jamais devant un grain (vos claims restent en tête).
   vérifier par `--paths`, poser `[CLAIMED] … -- paths: …`) ;
 - les **chemins occupés**, en entier, lane par lane (`chemins_occupes` en JSON), et les PRs ouvertes qui le
   citent (`prs_ouvertes`).
+
+**L'exception de couverture** (#27590, mandat du 16/11). Un conteneur **jamais visité** passe avant un grain
+**déjà visité** : « toute issue doit être visitée au moins une fois avant qu'une autre le soit deux fois »
+prime sur l'ordre de service des conteneurs, qui reste inchangé entre deux issues jamais visitées (le
+conteneur y passe après les grains). Mesure du 2026-11-25 sur le pool vivant : six issues en violation du
+mandat, toutes au dernier tour — le conteneur jamais visité était servi **après** des grains déjà visités.
+Après correction, l'organe `visit_coverage.py` rend `atteignable.equite = []`, à tours et débit constants
+(3 tours, 17 issues servies, 8 grains par tour). L'autre option mesurée — ne servir aucune issue déjà visitée
+dans un tour qui sert une issue jamais visitée — tient les deux règles mais rend 19 grains au lieu de 24 sur
+le même pool (−21 %) : elle est écartée, le débit du tapis primant.
 
 ## La pause explicite — `attend: #N` (#27726)
 
@@ -543,20 +559,65 @@ curseur passe par-dessus lui, faute de quoi il serait perdu pour la rotation ; e
 pas le curseur : une primaire étrangère déjà parquée ne fait pas avancer une tranche que le lot ne touche
 pas.
 
-**Le mur global** (`--budget-s`, 60 s par défaut) couvre la lecture de sélection ; son dépassement lève
-`LectureIncomplete` et l'appelant le dit (code de sortie 3) — jamais une liste à moitié. La qualification
-a son propre mur : dépassée, elle rend ce qu'elle a et le dit (`budget_epuise`).
+**Le mur global** (`--budget-s`, 30 s par défaut — `gh_selection.MUR_GLOBAL_S`) couvre la lecture de
+sélection ; son dépassement lève `LectureIncomplete` et l'appelant le dit (code de sortie 3) — jamais une
+liste à moitié. La qualification a son propre mur : dépassée, elle rend ce qu'elle a et le dit
+(`budget_epuise`).
+
+**L'échéance de commande** (invariant I6 de #28114). Le point d'entrée `tapis_rapide.main` pose **une
+seule** échéance, partagée par tous les étages : la garde de fraîcheur, la sélection, la qualification, le
+cap de livraisons et le repli. Aucun étage ne s'attribue un budget neuf : chacun reçoit le **temps
+restant**, et une lecture qui ignore son timeout est **abandonnée** au passage de l'échéance. La borne
+de la commande est le **contrat** lui-même : `tapis_borne.BUDGET_S` = **55 s**, strictement sous les 60 s
+d'I6 (marge 5 s). Les parts des étages — 30 s pour le tirage (`gh_selection.MUR_GLOBAL_S`) et 30 s pour
+la garde de fraîcheur (`tapis_borne.FRAICHEUR_S`, mesuré sur ce dépôt le 26/11 : `git fetch origin main`
+20,4 s + `git rev-list` ×2 2,2 s + `git diff --name-only origin/main` des organes 1,1 s, soit 23,7 s) —
+sont **volontairement supérieures à cette enveloppe** : elles ne s'additionnent pas, elles se **partagent**
+(chaque étage prend `min(échéance, maintenant + sa part)`). La commande ne peut donc pas dépasser
+l'enveloppe : elle est **coupée**, pas attendue. Le pire cas est assumé ainsi : l'étage **dégradable**
+(la garde de fraîcheur) encaisse la coupe, l'étage **décisionnel** (la sélection) garde son budget dans
+le cas normal — 23,7 s mesurées laissent 31,3 s pour un tirage qui en demande 30. Deux conséquences en
+découlent : une fraîcheur **coupée** par la borne est une **dégradation**
+(`FRAICHEUR_BORNEE` : le tirage rend sa file avec l'avertissement), pas un refus — seule une mesure
+impossible reste un refus ; et un **repli** lancé après l'échéance ne sert **rien** (fail-CLOSED), il
+rendrait la main hors contrat. Les primitives vivent dans `scripts/coordination/tapis_borne.py`, sans
+réseau.
+
+**Ce que l'enveloppe ne couvre pas.** La voie **lourde** (`--voie lourd`) et le rejeu `--lecture` sont des
+**diagnostics** : ils lisent le pool entier (ou rejouent une lecture) et gardent leurs budgets propres, ils
+ne sont pas sous l'enveloppe I6. Le contrat I6 borne le **tirage par défaut** — la voie légère, celle que
+la lane lance. Une lecture qui ignore son timeout est abandonnée au passage de l'échéance **dans la voie
+légère** ; dans la voie lourde, le même abandonment se fait au timeout de la lecture, pas à l'échéance.
+
+**La borne est vérifiée, pas seulement énoncée.** Les témoins sont dans
+`scripts/tests/test_tapis_borne_entree.py` : la borne du CLI par défaut est **strictement** sous les 60 s
+du contrat (mesure à l'instant, pas une constante citée) ; et le **pire cas** — chaque étage consomme
+toute sa part — est tenu à l'**horloge réelle** : le runner git dort tout le timeout qu'il reçoit, la
+sélection dort de même, et la commande rend un verdict **dans** l'enveloppe qu'on lui donne (l'échéance
+y est mise à l'échelle : ce qui est prouvé est la forme, la borne réelle est celle du contrat).
 
 **Les organes du chemin de tirage sont dans la garde de fraîcheur.** `main_freshness.ORGANES` porte
 désormais le chemin complet du tirage (sélection, lecture ciblée, snapshot, rotation, fenêtre, avantages,
-qualification légère, re-vérif, parcage) : un tirage refuse (sortie `4`) si l'un d'eux diffère
-d'`origin/main`. Un nouveau module du tirage entre dans cette liste **avec** sa première livraison.
+qualification légère, re-vérif, parcage) : sous `ORGANE_DIVERGENT` — un module qui diffère d'`origin/main` — le tirage **dégrade** (invariant I4 : sortie `0` et avertissement `TIRAGE DEGRADE` sur stderr) au lieu de refuser ; la sortie `4` ne reste que pour la **mesure impossible**. Le code exécuté n'est alors **pas** identique à `origin/main` : l'avertissement le dit. Un nouveau module du tirage entre dans cette liste **avec** sa première livraison.
+
+**Cette prescription est vérifiée, plus seulement énoncée.** La liste est contrôlée par
+`scripts/tests/test_main_freshness_organes.py`, sur deux sources : la **fermeture d'import statique** des
+points d'entrée du tirage (`tapis_rapide`, `tapis_leger`, `tapis_voie_leger`, `tapis_prise_en_charge`,
+`pick_idle_grain` — analysée par `ast`, jamais importée : `main_freshness` est lui-même dans la liste,
+l'import serait circulaire) et le **tableau « Les modules »** ci-dessous. Un module livré hors liste
+n'est donc pas un trou silencieux : la PR qui le livre porte **son propre rouge**, et le rouge se lève en
+déclarant le module — dans la PR, pas plus tard. Mesure du 24/11 : la liste ne portait qu'une **partie**
+du chemin du tirage ; l'écart était invisible, la garde refusait donc des tirages pour une raison que
+personne ne pouvait nommer, et laissait passer des modules du chemin qui ne l'étaient pas.
 
 ### Les modules
 
 | Module | Rôle |
 | --- | --- |
 | `scripts/coordination/tapis_leger.py` | la voie légère : rotation universelle sur les métadonnées, file de grains avec état et action |
+| `scripts/coordination/tapis_leger_rapport.py` | le **rapport** du tirage léger : l'état de chaque grain et l'action à faire — extrait de `tapis_leger.py` |
+| `scripts/coordination/tapis_leger_texte_occupation.py` | la section **occupation** de la sortie texte du tirage léger — extraite de `tapis_leger_texte.py` |
+| `scripts/coordination/tapis_occupation.py` | l'**occupation** d'un grain : l'urne de clôture (`candidate-delivered`) et la PR qui le tient — les deux marques, une seule décision, sur métadonnées seules (#28090) |
 | `scripts/coordination/tapis_public.py` | le **lot public** : la proposition comprise (la tranche, les ancres) — la voie que les tests rejouent |
 | `scripts/coordination/tapis_avance.py` | l'**avance** du curseur, bornée au lot : les trois états (décidé / parqué / sauté) |
 | `scripts/coordination/tapis_non_tente.py` | le grain **non tenté** : proposé, jamais qualifié — son code propre, et il ne fige pas le curseur |
@@ -566,12 +627,18 @@ d'`origin/main`. Un nouveau module du tirage entre dans cette liste **avec** sa 
 | `scripts/coordination/tapis_prise_en_charge.py` | le CLI de la **prise en charge** : qualifier un grain avant d'agir (le corps, le fil complet, les neuf règles) |
 | `scripts/coordination/tapis_qualification.py` | la qualification elle-même : le corps, la fenêtre, la re-décision des neuf règles |
 | `scripts/coordination/tapis_qualification_fil.py` | la qualification **côté consommateur** : le fil complet déjà lu, rejoué sans appel réseau (`tapis_rapide.etats`) — extrait de `check_lane_claim.py` (#27242) |
+| `scripts/coordination/tapis_reprise_livree.py` | la **reprise** d'un grain dont la livraison n'est pas prouvée : les règles sont rejouées avec `LIVREE` muet, puis l'occupation s'applique — un marqueur non prouvé ne rend pas le grain plus servable que son absence (#28114) |
 | `scripts/coordination/tapis_fil_complet.py` | le **fil complet** des seuls candidats retenus : lever le doute de la fenêtre (`gh_snapshot`, REST paginé) |
 | `scripts/coordination/gh_issues.py` | la lecture **ciblée** des issues nommées, aux champs demandés — une porte pour tous les lecteurs ciblés (`gh_selection.qualifier`) |
 | `scripts/coordination/gh_selection.py` | le classement sur métadonnées (pagination complète, budget global) |
 | `scripts/coordination/tapis_universel.py` | la rotation universelle sur les métadonnées |
 | `scripts/coordination/gh_snapshot.py` | le **fil complet** (REST paginé) — l'organe de la qualification |
 | `scripts/coordination/tapis_labels.py` | les **exclusions en données** : la table des labels qui écartent un grain (`candidate-delivered`, `pause`) — #28114 |
+| `scripts/coordination/tapis_canon.py` | la **forme canonique** d'un lien vers une issue (`See #N`, `Closes #N`, `Fix(portée,#N)`) — la clé de service ne court que sur elle (19/11) |
+| `scripts/coordination/tapis_citations_merges.py` | les **citations des commits mergés** : le lien canonique qui couvre un grain, lu dans le `git log` d'`origin/main` — extrait de `gh_bulk.py` pour tenir son plafond (25/11) |
+| `scripts/coordination/tapis_cle.py` | la **clé de service** : la date de la dernière PR qui couvre le grain, et sa propagation au hub (19/11) |
+| `scripts/coordination/tapis_compte.py` | le **compte historique** des visites — extrait de `tapis_equilibre.py` pour tenir son plafond (19/11) |
+| `scripts/coordination/tapis_etat_issue.py` | le dataclass `Etat` de l'issue servie — extrait de `tapis_rapide.py` (19/11) |
 
 ### Ce qui déclenche le repli, et ce que le cap y devient
 
@@ -653,17 +720,20 @@ de 72 h. Dans l'état réel de la lane (`myia-ai-01:CoursIA-2`, ancre à 10) les
 numéro et l'âge y désignent les mêmes issues — l'écart n'apparaît que lorsque l'ancre a avancé, ce qui est le
 cas de toute lane qui tourne.
 
-**La clé porte la DATE DE CRÉATION, pas la dernière visite.** La dernière visite change à chaque tour : une
+**La clé porte une DATE IMMUABLE : la création, ou le service.** La dernière visite change à chaque tour : une
 visite en ouvre une autre, et un ordre construit sur une clé qui bouge ne se ferme pas — c'est l'échec mesuré
 le 19/11 (380 issues sur 440 atteintes en un tour, sans jamais fermer le tour). La date de création est
-**immuable** : elle dit depuis quand l'issue attend. La clé, dans l'ordre :
+**immuable** : elle dit depuis quand l'issue attend. Depuis le 19/11, la clé porte la **date de service** —
+la date de la dernière PR qui **couvre** le grain — quand il y en a une ; la création n'en est plus que le
+repli. La date d'une PR est elle aussi immuable (sa **création** : une correction poussée dans une PR
+existante ne la recrée pas). La clé, dans l'ordre :
 
 | Composante | Rôle |
 | --- | --- |
 | bande de fraîcheur | une issue de moins de `SEUIL_FRAICHES_H` = **72 h** va en **queue** (« on mettra les nouvelles issues en fin de tapis ») — **sauf** si elle est une consolidation |
 | consolidation | la consolidation passe devant la non-consolidation de même bande (revue ai-01 du 22/11) |
 | jamais visitée | l'équité du 16/11 : une issue jamais visitée passe devant une issue déjà servie |
-| date de création | les anciennes d'abord |
+| **date de service** | la dernière PR qui **couvre** le grain ; la **création** n'en est que le repli (aucune PR ne le couvre) |
 | numéro | le désempilement, stable et reproductible |
 
 **La consolidation est dans la clé, pas à côté** (revue ai-01 du 22/11). Le mandat du cycle veut « un picker
@@ -716,8 +786,57 @@ sont laissés de côté, la vague suivante prend le bloc suivant, les numéros s
 la consolidation passe devant, échappe à la bande fraîche, et s'hérite de sa famille.
 `scripts/tests/test_tapis_vagues.py` (3 tests) suit la même sélection pour les vagues.
 
-Le module : `scripts/coordination/tapis_age.py` — clé, tri, bandes, sélection, tour. Il lit `cree_le`,
-`visites_total`, `consolidation` et `famille` des états, n'écrit rien et ne lit pas le réseau.
+Le module : `scripts/coordination/tapis_age.py` — clé, tri, bandes, sélection, tour. Il lit `cle_service` (la
+CLÉ DE SERVICE, 19/11), `cree_le`, `visites_total`, `consolidation` et `famille` des états, n'écrit rien et ne lit
+pas le réseau.
+
+## La clé de SERVICE : la dernière PR qui couvre le grain (19/11)
+
+Mandat du coordinateur (19/11) : « Remplacer poids/bonus/seances par une voix par issue, ordre de la dernière
+PR dont le diff couvre le grain, départage uniforme à égalité ; sans PR, vieillissement depuis la création (pas
+d'ancienneté héritée). Une PR enfant remet aussi le hub en queue, pas les frères ; pas de nouveau service sur
+correction de PR existante. »
+
+**Ce que la clé est.** Une date par grain : celle de la dernière PR qui le **couvre**. Le lien se lit dans le
+**corps** de la PR, et seulement sous une forme **canonique** — `See #N`, `Part of #N`, `Closes #N`,
+`Fix(portée,#N)` (`tapis_canon`) ; une mention en prose (`cf. #N`, le numéro de la PR du squash, la portée
+`(zone)`) ne prouve rien. Deux sources : les **commits mergés** qui citent l'issue (le corps du squash porte le
+body de la PR) et les **PRs ouvertes** qui la couvrent. La date d'une PR est sa **création** : une correction
+poussée dans une PR existante ne la recrée pas — elle ne remet donc pas le grain en tête.
+
+**Le hub suit son enfant.** Une PR qui couvre un enfant couvre aussi le **hub**, et **seulement** lui : les
+frères gardent leur propre clé. Un pli **neuf** n'hérite pas de l'âge du hub : sans PR, la clé est vide et
+l'ancienneté retombe sur la création.
+
+**Ce que la clé n'est pas.** Elle ne **primarise** pas l'ordre. La **classe** reste le premier critère — le
+niveau de visite (`tapis_equilibre.niveau`) dans la voie universelle, la bande / la consolidation / la jamais
+visitée dans la voie légère — parce que l'**invariant de couverture** du 16/11 (#27590) est mergé et exécuté :
+une issue jamais servie ne cède jamais sa place à une issue déjà servie. La variante « clé primaire » rend ce
+modèle impossible : les deux tests de propriété de `scripts/tests/test_visit_coverage.py` échouent (une issue
+servie passe devant une issue jamais servie). La clé est donc le **départage à classe égale**, et c'est là
+qu'elle agit :
+
+| Voie | Classe (premier critère) | Départage à classe égale |
+| --- | --- | --- |
+| universelle (`tapis_equilibre.ordre`) | le niveau de visite | la **clé de service** remplace la création dans le tri |
+| légère (`tapis_age.cle`) | bande, consolidation, jamais visitée | la **clé de service** remplace la date de création |
+
+**La bande change de mesure.** La fraîcheur se mesure depuis le **service** : un grain dont la dernière PR est
+d'il y a deux jours n'est pas un grain ancien, même si l'issue est vieille de six mois. Sans PR, la fraîcheur
+retombe sur la création, comme avant.
+
+**Ce qui est annoncé.** Le rapport (`tapis_equilibre.raisons`) nomme la clé et sa source : « clé de service :
+2026-11-20T10:00:00Z (PR #28451) » — ou « clé de service : aucune PR — création 2026-06-01T00:00:00Z ».
+
+**Ce qui n'est pas livré ici.** Le lien canonique est un **candidat** : la **confirmation par le diff** (une
+livraison dont le diff couvre le périmètre) et le **relevé persistant** font l'objet d'une PR distincte ; la clé
+d'ici s'en tient au candidat.
+
+Les modules : `scripts/coordination/tapis_canon.py` (la forme canonique),
+`scripts/coordination/tapis_cle.py` (la clé et sa propagation),
+`scripts/coordination/tapis_compte.py` (le compte historique des visites, extrait pour tenir le plafond du
+classement). L'état porte la clé : `scripts/coordination/tapis_etat_issue.py` (le dataclass `Etat`, extrait de
+`tapis_rapide.py`). Les tests : `scripts/tests/test_tapis_cle.py`.
 
 ## La qualification, côté consommateur (#27225, suite du 18/11)
 
