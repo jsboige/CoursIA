@@ -400,7 +400,7 @@ Quatre itinéraires qui traversent paliers et lettres pour un public précis.
 
 Le dossier [SocialChoice/](SocialChoice/README.md) traite l'agrégation des préférences : Arrow, Sen, méthodes de vote, encodage SAT/Z3, manipulation, comités. Son README porte son propre parcours et ses propres approfondissements.
 
-Depuis le parcours principal, on y entre après le palier 16 : le [capstone 21](GameTheory-21-Capstone-Choix-Social-Python.ipynb) présente la sous-série depuis la série mère — témoins d'Arrow et cycle de Condorcet par le code, appariement stable de Gale-Shapley vérifié, lecture mesurée du lake. Ses formalisations vivent pour l'instant dans `game_theory_lean/SocialChoice` et le lake de référence `SocialChoice/social_choice_lean_peters` (descendu au sein de la sous-série, #4362).
+Depuis le parcours principal, on y entre après le palier 16 : le [capstone 21](GameTheory-21-Capstone-Choix-Social-Python.ipynb) présente la sous-série depuis la série mère — témoins d'Arrow et cycle de Condorcet par le code, appariement stable de Gale-Shapley vérifié, lecture mesurée du lake. Ses formalisations vivent pour l'instant dans le lake autonome `SocialChoice/social_choice_core_lean` (descendu au sein de la sous-série, #24183 T3) et le lake de référence `SocialChoice/social_choice_lean_peters` (descendu au sein de la sous-série, #4362).
 
 | # | Notebook | Ce qu'on y apprend | Noyau | Public |
 |---|----------|--------------------|-------|--------|
@@ -589,10 +589,10 @@ Si l'encodage SAT d'Arrow (SocialChoice 04) semble trivial, vérifiez le nombre 
 
 ### Un lake Lean ne se construit pas
 
-Chaque lake du dossier est un projet Lake indépendant, avec sa propre toolchain (`lean-toolchain`). Pour construire le module SocialChoice :
+Chaque lake du dossier est un projet Lake indépendant, avec sa propre toolchain (`lean-toolchain`). Pour construire le module SocialChoice, allez dans son lake — `SocialChoice/social_choice_core_lean/` depuis la descente T3 de #24183, le site d'un lake suivant ses carnets consommateurs :
 
 ```bash
-cd MyIA.AI.Notebooks/GameTheory/game_theory_lean
+cd MyIA.AI.Notebooks/GameTheory/SocialChoice/social_choice_core_lean
 lake build SocialChoice
 ```
 
@@ -655,7 +655,7 @@ La série aligne simulation numérique et preuve formelle : les notebooks motive
 
 | Lake | Ce qu'il prouve | Carnets | Pourquoi il est séparé |
 |------|-----------------|---------|------------------------|
-| `game_theory_lean` (module SocialChoice) | Impossibilité d'Arrow, caractérisation de Sen | SocialChoice 01b | **R1** — le site suit les carnets : son consommateur est la sous-série `SocialChoice/`, vers laquelle il descend (T3 de #24183) |
+| `SocialChoice/social_choice_core_lean` (module SocialChoice) | Impossibilité d'Arrow, caractérisation de Sen | SocialChoice 01b | **R1** — le site suit les carnets : son consommateur est la sous-série `SocialChoice/`, où il a descendu (T3 de #24183, 2026-11-08) |
 | `game_theory_lean` (module CooperativeGames) | Bondareva-Shapley sans `sorry` (#3954), Core non vide sous équilibrage | 15, 15b | Mathlib (`Finset`, cône dual) ; tous ses carnets vivent à la racine de la série, aucune sous-série ne le réclame |
 | `game_theory_lean` (module StableMarriage) | Gale-Shapley : existence et optimalité côté proposant | 15b, SocialChoice 02 | Mathlib ; consommé depuis la racine **et** depuis `SocialChoice/02`, aucun site unique ne s'impose |
 | `game_theory_lean` (module RepeatedGames) | Grim trigger certifié sans `sorry` (#4880) ; le Folk Theorem complet reste ouvert (`Folk.lean`) | 06b, 06c | couplage d'import : `ProgramGames` importe `RepeatedGames.Stage`, les deux modules ne descendent pas l'un sans l'autre |
@@ -688,7 +688,7 @@ Les anciens lakes autonomes du choix social, des jeux coopératifs, du mariage s
 ```
 GameTheory/
 ├── GameTheory-*.ipynb             # parcours principal, approfondissements, extensions
-├── SocialChoice/                  # sous-série Choix social (son propre README, lake social_choice_lean_peters/)
+├── SocialChoice/                  # sous-série Choix social (son propre README ; lakes social_choice_core_lean/ et social_choice_lean_peters/)
 ├── assets/readme/                 # figures du README et leur MANIFEST
 ├── game_theory_utils.py           # utilitaires partagés
 ├── limit_sets.py                  # détecteur d'ensembles limites (extension 22)
@@ -742,6 +742,34 @@ Le bloc `CATALOG-STATUS` en tête de ce fichier fait foi pour le nombre de noteb
 | Roth (dir.), *The Shapley Value* (1988) | Jeux coopératifs |
 | Geanakoplos, « Three Brief Proofs of Arrow's Impossibility Theorem » (2005) | SocialChoice 01, `Arrow.lean` |
 | Sen, *Collective Choice and Social Welfare* (1970) | SocialChoice 01b, `Sen.lean` |
+
+### Mapping carnet ↔ manuel (BOOK_MAPPING)
+
+Chaque carnet du parcours principal porte, dans sa cellule de références, l'ancrage chapitre vérifié sur les PDF du gisement ; le jumeau C# reprend l'ancre de son carnet Python. La table en donne la carte d'ensemble, et le carnet reste la source : c'est lui qui cite la page quand il la connaît.
+
+Abréviations : **OR94** Osborne & Rubinstein, *A Course in Game Theory* (1994) · **LBS** Leyton-Brown & Shoham, *Essentials of Game Theory* (2008) · **SLB** Shoham & Leyton-Brown, *Multiagent Systems* (2009) · **Brandt et al.** *Handbook of Computational Social Choice* (2016).
+
+| Palier | Carnet | Manuel et chapitre |
+|--------|--------|--------------------|
+| 01 | [Setup](GameTheory-01-Setup-Python.ipynb) | OR94 ch. 1 « Introduction » (§1.4 *Rational Behavior*) ; LBS ch. 1 « Games in Normal Form » |
+| 02 | [NormalForm](GameTheory-02-NormalForm-Python.ipynb) | OR94 ch. 2 §2.1-2.2 et §2.4, ch. 3 §3.1 ; LBS ch. 1-3 ; SLB ch. 3-4 |
+| 03 | [Topology2x2](GameTheory-03-Topology2x2-Python.ipynb) | OR94 ch. 2 §2.1-2.3 ; LBS ch. 1 §1.3 et ch. 2 |
+| 04 | [NashEquilibrium](GameTheory-04-NashEquilibrium-Python.ipynb) | OR94 ch. 2 §2.1 (p. 11), §2.2, §2.4 et §2.5 ; LBS ch. 2 |
+| 05 | [ZeroSum-Minimax](GameTheory-05-ZeroSum-Minimax-Python.ipynb) | OR94 ch. 2 §2.5 (p. 21-23) ; LBS §1.3.3 (p. 5) et ch. 3 §3.1 (p. 15) |
+| 06 | [EvolutionTrust](GameTheory-06-EvolutionTrust-Python.ipynb) | OR94 §3.4 « Evolutionary Equilibrium » ; LBS §3.8 « Evolutionarily Stable Strategies » |
+| 07 | [ExtensiveForm](GameTheory-07-ExtensiveForm-Python.ipynb) | OR94 ch. 6 « Extensive Games with Perfect Information » ; LBS ch. 4 |
+| 08 | [CombinatorialGames](GameTheory-08-CombinatorialGames-Python.ipynb) | aucun chapitre : la théorie des jeux combinatoires n'est traitée par aucun des manuels archivés ; le carnet s'appuie sur ses références propres (Bouton 1902, Sprague 1935, Grundy 1939, Berlekamp-Conway-Guy 1982) |
+| 09 | [BackwardInduction](GameTheory-09-BackwardInduction-Python.ipynb) | OR94 §6.1 ; LBS ch. 4 |
+| 10 | [ForwardInduction-SPE](GameTheory-10-ForwardInduction-SPE-Python.ipynb) | OR94 §6.2 « Subgame Perfect Equilibrium », puis ch. 6 (pp. 110-114) ; LBS ch. 4 |
+| 11 | [BayesianGames](GameTheory-11-BayesianGames-Python.ipynb) | OR94 §2.6 et ch. 12 §12.3 ; LBS ch. 7 (§7.1.3 *Epistemic Types*) ; SLB ch. 6 |
+| 12 | [ReputationGames](GameTheory-12-ReputationGames-Python.ipynb) | LBS ch. 6 « Repeated and Stochastic Games » et ch. 7 ; SLB ch. 6 |
+| 13 | [ImperfectInfo-CFR](GameTheory-13-ImperfectInfo-CFR-Python.ipynb) | OR94 ch. 11-12 ; SLB ch. 5 |
+| 14 | [DifferentialGames](GameTheory-14-DifferentialGames-Python.ipynb) | aucun chapitre : les jeux différentiels sont hors du champ des manuels archivés ; référence du carnet, Isaacs (1965) |
+| 15 | [CooperativeGames](GameTheory-15-CooperativeGames-Python.ipynb) | OR94 ch. 13 « The Core » et ch. 14 ; Brandt et al. ch. 16 ; SLB ch. 12 |
+| 16 | [MechanismDesign](GameTheory-16-MechanismDesign-Python.ipynb) | SLB ch. 10-11 ; Brandt et al. ch. 14 |
+| 17 | [MultiAgent-RL](GameTheory-17-MultiAgent-RL-Python.ipynb) | SLB ch. 7 « Learning and Teaching » |
+
+Les paliers à variantes (approfondissements `0Nb`, `0Nc`, jumeaux Rust, formalisations Lean) se rattachent au chapitre du palier dont ils dépendent.
 
 ### En ligne
 
