@@ -168,6 +168,11 @@ FIXTURES_DECLARED: tuple[str, ...] = (
     # documente le renvoi tel qu'il s'appelait alors -- elle reste telle
     # quelle (le renvoi pointe le README du dossier, pas le carnet).
     "scripts/notebook_tools/twin_pairs.d/search-02b-networkx.yaml",
+    # Citation d'incident dans une docstring (#15917, fonction
+    # `_keys_lost_by_rename`) : le nom d'arrivee y est celui du renommage
+    # d'alors -- le reecrire a une vague ulterieuse date l'incident d'un nom
+    # qui n'existait pas encore (#29328).
+    "scripts/notebook_tools/pedagogy_density.py",
 )
 
 STEM_RE = re.compile(r"^(?P<prefix>[A-Za-z][A-Za-z0-9]*)-(?P<num>\d+)(?P<accr>[a-z]?)(?P<sep>[-_])(?P<title>.+)$")
