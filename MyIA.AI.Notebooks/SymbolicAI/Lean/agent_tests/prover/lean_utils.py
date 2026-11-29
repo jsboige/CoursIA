@@ -1800,6 +1800,16 @@ def verify_sorry_replacement(filepath: str, sorry_line: int, replacement: str,
                              .relative_to(Path(project_dir).resolve()).as_posix())
             Path(filepath).write_text(new_content, encoding="utf-8", newline="")
             real_result = verifier.verify_project_file(real_relative, force=True)
+            # #1453 (passe 27) : un REFUS d'admission de l'organe (rc == -2)
+            # ne veut pas dire « le module compile » — AUCUN build n'a tourne.
+            # La sortie brute est alors vide (ou sans diagnostic Lean), donc
+            # les trois tests ci-dessous (real_has_error / implicit_sorry /
+            # sorry_dropped) passeraient tous, et la substitution serait
+            # persistee comme verifiee alors que rien n'a ete compile. Le
+            # re-verify finale traite deja ce cas comme un refus
+            # (_ReverifyUnknown("organ_refused"), provers.py) : le chemin de
+            # persistance doit rendre la meme decision.
+            organ_refused = bool(real_result.get("organ_refused"))
             real_output = real_result.get("raw_output", "") or ""
             # Real module must be error-free, carry no implicit-sorry warning,
             # and the textual sorry count must strictly drop (the replacement
@@ -1813,17 +1823,26 @@ def verify_sorry_replacement(filepath: str, sorry_line: int, replacement: str,
             implicit_sorry = count_implicit_sorries(real_output) > 0
             sorry_dropped = (count_real_sorries(new_content)
                              < count_real_sorries(original_content))
-            if real_has_error or implicit_sorry or not sorry_dropped:
+            if organ_refused or real_has_error or implicit_sorry or not sorry_dropped:
                 Path(filepath).write_text(original_content, encoding="utf-8", newline="")
                 is_success = False
                 real_build_ok = False
-                error_type = "persist_build_failed"
-                error_msg = (
-                    "Replacement compiled in isolation but the real module "
-                    "rebuild was rejected (real_error="
-                    f"{real_has_error}, implicit_sorry={implicit_sorry}, "
-                    f"sorry_dropped={sorry_dropped}). Original restored."
-                )
+                if organ_refused:
+                    error_type = "persist_organ_refused"
+                    error_msg = (
+                        "Replacement compiled in isolation but the real module "
+                        "rebuild was REFUSED by the organ (no build ran): "
+                        f"{real_result.get('organ_refused_reason') or '(no reason)'}. "
+                        "Original restored — an absent build is not a clean build."
+                    )
+                else:
+                    error_type = "persist_build_failed"
+                    error_msg = (
+                        "Replacement compiled in isolation but the real module "
+                        "rebuild was rejected (real_error="
+                        f"{real_has_error}, implicit_sorry={implicit_sorry}, "
+                        f"sorry_dropped={sorry_dropped}). Original restored."
+                    )
                 if real_output:
                     error_msg += "\n" + real_output[:400]
             else:
