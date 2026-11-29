@@ -9,8 +9,8 @@ lit le **cache** local -- le meme fichier que le tirage rapide
 
 Le cache peut etre **perime** : c'est la panne du reseau qui le rend seul
 disponible, et un pool d'il y a quelques heures vaut mieux qu'un tirage vide.
-Au-dela de `TTL_S`, il ne vaut plus rien : le repli rend alors l'echec de
-lecture, comme avant ce module.
+Au-dela de `TTL_S` -- la MEME borne que la voie lourde (#29256) -- il ne vaut
+plus rien : le repli rend alors l'echec de lecture, comme avant ce module.
 
 Le **curseur** du repli est persiste dans le dossier du cache : sans lui,
 chaque tour rendrait les memes grains et le pool ne serait jamais couvert.
@@ -23,18 +23,12 @@ import tempfile
 from datetime import datetime
 from pathlib import Path
 
-from coordination import (
-    gh_bulk,
-    gh_selection,
-    tapis_age,
-    tapis_ancre,
-    tapis_borne,
-    tapis_occupation,
-    tapis_origami,
-    tapis_repli_cache,
-    tapis_rotation,
-    tapis_universel,
-)
+from coordination import (gh_bulk, gh_selection, tapis_age, tapis_ancre, tapis_borne,
+                          tapis_occupation, tapis_origami, tapis_repli_cache,
+                          tapis_rotation, tapis_universel)
+
+#: Re-export : le cache est extrait dans `tapis_repli_cache` (24/11) ; les adresses restent.
+from coordination.tapis_repli_cache import TTL_S, chemin_cache, lire, metas_de  # noqa: F401
 
 
 def _fichier_curseur(dossier: Path, lane: str) -> Path:

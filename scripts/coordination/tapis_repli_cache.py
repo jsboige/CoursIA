@@ -9,8 +9,8 @@ la conversion en metadonnees -- il sort dans son propre module, comme
 
 Le cache peut etre **perime** : c'est la panne du reseau qui le rend seul
 disponible, et un pool d'il y a quelques heures vaut mieux qu'un tirage
-vide. Au-dela de `TTL_S`, il ne vaut plus rien : le repli rend alors
-l'echec de lecture, comme avant.
+vide. Au-dela de `TTL_S` -- la borne PARTAGEE de la voie lourde (#29256) --
+il ne vaut plus rien : le repli rend alors l'echec de lecture, comme avant.
 """
 from __future__ import annotations
 
@@ -18,8 +18,10 @@ import json
 import time
 from pathlib import Path
 
-#: Un cache de plus de sept jours ne vaut plus rien : le pool a trop change.
-TTL_S = 7 * 24 * 3600
+#: Un cache de plus de douze heures ne vaut plus rien pour le tirage de
+#: secours : c'est la MEME borne que la voie lourde (#29256) -- les deux
+#: voies portent la meme limite, un seul seuil pour le repli.
+TTL_S = 12 * 3600
 
 
 def chemin_cache(dossier: Path, jours: int) -> Path:

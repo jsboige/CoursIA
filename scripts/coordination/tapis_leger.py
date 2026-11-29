@@ -37,7 +37,7 @@ from coordination import (tapis_age, tapis_ancre, tapis_labels, tapis_origami,
                           tapis_public, tapis_rapide, tapis_repli,
                           tapis_repli_cause, tapis_rotation)
 from coordination import tapis_leger_fenetre as lq
-from coordination import tapis_service, tapis_universel
+from coordination import tapis_service, tapis_service_secours, tapis_universel
 # L'import de l'occupation est sur **sa propre ligne** : la PR d'age (#28022)
 # modifie la ligne d'import voisine, et deux ancres distinctes fusionnent sans
 # conflit (les deux PRs restent donc mergeables dans n'importe quel ordre).
@@ -94,6 +94,7 @@ def classer(lane: str, maintenant: datetime, jours: int, graine: str, depot,
     t2 = time.monotonic()
     prs = gh_bulk.lire_prs_ouvertes(run, echeance=echeance)
     t3 = time.monotonic()
+    tapis_service_secours.ecrire_lecture(metas, prs, citations, jours, t3 - debut)
     etats_ = tapis_universel.etats_leger(metas, citations, maintenant)
     # L'OCCUPATION se decide sur les metadonnees seules (labels + PRs
     # ouvertes) : l'urne de cloture, la PR qui tient l'issue et le grain de
@@ -146,11 +147,11 @@ def tirage(lane: str, grains: int, maintenant: datetime, jours: int, graine: str
         classe = classer(lane, maintenant, jours, graine, depot, run, budget_s,
                           echeance=echeance)
     except gh_bulk.LectureIncomplete as exc:
-        # Le repli **nomme** sa cause : sans elle, le rapport dit `voie:
-        # repli` et `selection_s: 0.0` sans dire pourquoi (dispatch `c0035b`).
-        return tapis_repli.replir(
-            lane, grains, maintenant, jours, graine, depot, echeance=echeance,
-            cause=tapis_repli_cause.lecture_incomplete(exc))
+        # Le repli **nomme** sa cause (dispatch `c0035b`) ET il est **borne** a
+        # 12 h (#29256) : les deux garanties, dans un seul appel.
+        return tapis_service_secours.repli_borne(
+            lane, grains, maintenant, jours, graine, depot,
+            tapis_repli_cause.lecture_incomplete(exc), echeance)
     ancres = tapis_ancre.lire(lane)
     # SELECTION PAR AGE (mandat du 22/11) : les issues ANCIENNES d'abord.
     ages, exclus, reinit = tapis_age.tour(classe["grains"], ancres, maintenant,

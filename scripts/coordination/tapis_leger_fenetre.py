@@ -36,6 +36,7 @@ from pathlib import Path
 
 from coordination import (gh_bulk, tapis_cap_livraisons, tapis_leger_rapport,
                          tapis_repli, tapis_repli_cause)
+from coordination import tapis_service_secours
 from coordination import tapis_qualification as tq
 
 #: Le mur PROPRE de la qualification : il borne la LECTURE DES FILS quand
@@ -200,10 +201,10 @@ def servir(classe: dict, file: list, fenetre: dict, origami: dict, lane: str,
         file, classe["grains"] + classe["conteneurs"], lane, maintenant,
         classe["prs"], run=None, run_commande=run, echeance=fin_cap,
         pool_ouvert=bool(classe["grains"]),
-        repli=lambda: tapis_repli.replir(
-            lane, grains, maintenant, jours, graine, depot, echeance=echeance,
-            cause=tapis_repli_cause.cap_livraisons(
-                tapis_cap_livraisons.FENETRE_J)))
+        repli=lambda: tapis_service_secours.repli_borne(
+            lane, grains, maintenant, jours, graine, depot,
+            tapis_repli_cause.cap_livraisons(tapis_cap_livraisons.FENETRE_J),
+            echeance=echeance))
     if rendu is not None:
         return rendu
     file, qualif, erreur = qualifier(file, lane, maintenant, jours,
@@ -212,9 +213,9 @@ def servir(classe: dict, file: list, fenetre: dict, origami: dict, lane: str,
         print(f"Qualification en echec ({erreur}) : repli chronologique.",
               file=sys.stderr)
         try:
-            return tapis_repli.replir(
-                lane, grains, maintenant, jours, graine, depot, echeance=echeance,
-                cause=tapis_repli_cause.qualification_echec(erreur))
+            return tapis_service_secours.repli_borne(
+                lane, grains, maintenant, jours, graine, depot,
+                tapis_repli_cause.qualification_echec(erreur), echeance)
         except gh_bulk.LectureIncomplete as exc:
             raise gh_bulk.LectureIncomplete(exc.lecture, exc.page,
                                             f"qualification : {erreur} ; repli : {exc.cause}") from exc
@@ -228,11 +229,12 @@ def servir(classe: dict, file: list, fenetre: dict, origami: dict, lane: str,
         # QUALIFIES restent DECLARES dans le rapport, jamais servis en
         # silence (fail-CLOSED).
         try:
-            r, code = tapis_repli.replir(
-                lane, grains, maintenant, jours, graine, depot, echeance=echeance,
-                cause=tapis_repli_cause.file_vide(
+            r, code = tapis_service_secours.repli_borne(
+                lane, grains, maintenant, jours, graine, depot,
+                tapis_repli_cause.file_vide(
                     "budget de qualification epuise" if qualif.get("budget_epuise")
-                    else "aucun grain confirme par la qualification"))
+                    else "aucun grain confirme par la qualification"),
+                echeance=echeance)
         except gh_bulk.LectureIncomplete as exc:
             cause = ("budget de qualification epuise" if qualif.get("budget_epuise")
                      else "aucun grain confirme par la qualification")
@@ -240,6 +242,19 @@ def servir(classe: dict, file: list, fenetre: dict, origami: dict, lane: str,
                                             f"{cause} ; repli : {exc.cause}") from exc
         q = dict(r.get("qualification") or {})
         q.update(qualif or {})
+        # Seuls les REFUS EXPLICITES (code + motif) sont filtres : un grain
+        # refuse est HORS du pool (ex. « hors flotte »), il ne doit jamais etre
+        # servi. Un grain NON QUALIFIE n'est pas refuse : il n'a pas ete
+        # DECIDE (le mur a ete atteint avant le verdict), il reste CANDIDAT --
+        # c'est precisement ce que le repli sert. Filtrer les deux ensemble
+        # vidait la file du repli des que la qualification ne confirmait rien
+        # (#29288) : le tirage de secours ne rendait plus la main.
+        refuses = {e["numero"] for e in q.get("ecartees", [])
+                   if isinstance(e, dict) and e.get("numero") is not None}
+        if refuses:
+            candidats = r.get("grains") or []
+            r["grains"] = [g for g in candidats if g.get("numero") not in refuses]
+            q["repli_filtres"] = len(candidats) - len(r["grains"])
         q["repli"] = ("file confirmee vide : repli chronologique")
         r["qualification"] = q
         return r, code
