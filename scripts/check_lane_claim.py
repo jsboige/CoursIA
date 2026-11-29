@@ -6057,6 +6057,19 @@ def _run_check(payload: dict, my_lane: str, stale_threshold=None,
         try:
             implicit_occupation = _find_open_prs_referencing_issue(
                 int(payload["number"]), my_lane)
+            # c0180: on an issue-level request scoped to concrete paths, an
+            # occupying PR only blocks when its changed files intersect that
+            # declared scope. Unknown/empty path data remains conservative.
+            if my_paths:
+                filtered_occupation = []
+                for finding in implicit_occupation:
+                    files = finding.get("files")
+                    if not isinstance(files, list) or not files:
+                        filtered_occupation.append(finding)
+                        continue
+                    if any(_path_matches(path, my_paths) for path in files):
+                        filtered_occupation.append(finding)
+                implicit_occupation = filtered_occupation
             if mine is not None:
                 # #26751 -- la lane appelante detient son claim : le filtre
                 # chronologique ne vaut que pour une PR dont le tag de lane est
