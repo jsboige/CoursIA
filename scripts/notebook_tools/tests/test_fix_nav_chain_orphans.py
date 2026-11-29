@@ -123,7 +123,7 @@ class TestLanguageOf:
 
 
 class TestFindNavAnchor:
-    """La ligne de navigation se trouve ; une rangee de tableau se refuse."""
+    """La ligne de navigation se trouve ; tout le reste se refuse."""
 
     def test_navigation_line_is_preferred(self):
         assert fix.find_nav_anchor(_nb("**Navigation** : [Index](../README.md)")) == (0, 0)
@@ -133,6 +133,29 @@ class TestFindNavAnchor:
 
     def test_no_navigation_at_all(self):
         assert fix.find_nav_anchor(_nb("Un texte sans lien.")) is None
+
+    def test_blockquoted_navigation_line_is_accepted(self):
+        """Mesure du 2026-11-29 : 8 carnets de GameTheory portent `> **Navigation**`."""
+        nb = _nb("> **Navigation** : [<< 02c](X.ipynb) | [Index](README.md)")
+        assert fix.find_nav_anchor(nb) == (0, 0)
+
+    def test_prose_line_mentioning_navigation_is_refused(self):
+        """Le cas Actuariat-03 : la cellule parle de navigation, la ligne est une
+        phrase. Y ecrire un lien de chaine serait un corps de texte."""
+        nb = _nb("Dans la sous-serie Actuariat, le cas porte sur la frequence seule ; "
+                 "[Actuariat-02](Actuariat-02.ipynb) etend le panorama.")
+        assert fix.find_nav_anchor(nb) is None
+
+    def test_heading_navigation_is_refused(self):
+        """`## Navigation` suivi de noms en CODE : la section porte des backticks,
+        pas des liens -- un lien ecrit la serait isole."""
+        nb = _nb("## Navigation\n\n- Predecesseur : `S01-A.ipynb`")
+        assert fix.find_nav_anchor(nb) is None
+
+    def test_navigation_marker_without_link_is_refused(self):
+        """Une ligne de navigation sans lien n'est pas une liste de navigation."""
+        nb = _nb("**Navigation**\n\n- Predecesseur : `S01-A.ipynb`")
+        assert fix.find_nav_anchor(nb) is None
 
 
 class TestCanonicalGuard:
@@ -213,10 +236,12 @@ class TestDonorRules:
         # S03-C : son donneur (S02-B) est bien son voisin immediat, et precede
         # la cible : le lien ecrit chez S02-B est le « suivant » de S02-B.
         assert targets[f"{SERIES}/S03-C.ipynb"]["label"] == "Suivant >>"
-        # S04-D : le voisin immediat (S03-C) est lui-meme orpheline, donc
-        # impropre a porter le lien ; le libelle nomme la cible plutot que
-        # d'annoncer une direction fausse.
-        assert targets[f"{SERIES}/S04-D.ipynb"]["label"] == "S04-D"
+        # S04-D : son predecesseur immediat est S03-C, qui est lui-meme orpheline
+        # mais sera repare dans ce plan (S02-B -> S03-C). La chaine est donc
+        # S02-B -> S03-C -> S04-D, et le libelle du second maillon dit la
+        # direction reelle.
+        assert targets[f"{SERIES}/S04-D.ipynb"]["donor"] == f"{SERIES}/S03-C.ipynb"
+        assert targets[f"{SERIES}/S04-D.ipynb"]["label"] == "Suivant >>"
 
     def test_english_twin_is_labelled_in_english(self, tmp_path):
         nbs = _tree(tmp_path, [
@@ -228,6 +253,79 @@ class TestDonorRules:
         plan = fix.build_plan(nbs)
         repair = _by_target(plan)[f"{SERIES}/S01-A_en.ipynb"]
         assert repair["label"] == "English →"
+
+
+class TestChainHardening:
+    """Le tier `chaine` est le plus expose : ses conditions sont mesurees.
+
+    Mesure du 2026-11-29 sur `origin/main` : les **16** propositions `chaine`
+    du plan complet etaient **toutes** fausses. Chacune des conditions
+    ci-dessous elimine une famille de ces fausses aretes.
+    """
+
+    def _series(self, tmp_path, names):
+        return _tree(tmp_path, names)
+
+    def test_orphan_without_ordinal_is_refused(self, tmp_path):
+        """Sans ordinal, « le plus proche » n'a aucun sens."""
+        nbs = self._series(tmp_path, [
+            ("S01-A", "**Navigation** : [Index](../README.md) | [Suivant >>](S02-B.ipynb)"),
+            ("S02-B", "**Navigation** : [<< Precedent](S01-A.ipynb) | [Index](../README.md)"),
+            ("Modele-Sans-Ordinal", "**Navigation** : [Index](../README.md)"),
+            ("S04-D", "**Navigation** : [Index](../README.md)"),
+        ])
+        plan = fix.build_plan(nbs)
+        refusals = {r["orphan"]: r["reason"] for r in plan["non_reparable"]
+                    if "orphan" in r}
+        assert f"{SERIES}/Modele-Sans-Ordinal.ipynb" in refusals
+        assert "ordinal" in refusals[f"{SERIES}/Modele-Sans-Ordinal.ipynb"]
+
+    def test_donor_with_a_forward_link_is_refused(self, tmp_path):
+        """Un donneur qui a deja son cran d'aval ne peut pas en porter un second."""
+        nbs = self._series(tmp_path, [
+            ("S01-A", "**Navigation** : [Index](../README.md) | [Suivant >>](S02-B.ipynb)"),
+            ("S02-B", "**Navigation** : [<< Precedent](S01-A.ipynb) | [Index](../README.md)"),
+            ("S03-C", "**Navigation** : [Index](../README.md) | [Suivant >>](../README.md)"),
+            ("S04-D", "**Navigation** : [Index](../README.md)"),
+        ])
+        plan = fix.build_plan(nbs)
+        targets = _by_target(plan)
+        # S03-C : son predecesseur (S02-B) est libre -> il est recevable.
+        assert f"{SERIES}/S03-C.ipynb" in targets
+        # S04-D : son predecesseur immediat est S03-C, qui porte DEJA son
+        # cran d'aval (ici vers le README de serie, hors serie) : on ne lui
+        # en ajoute pas un second.
+        assert f"{SERIES}/S04-D.ipynb" not in targets
+        refusals = {r["target"]: r["refused"] for r in plan["non_reparable"]
+                    if "refused" in r}
+        assert "lien de chaine" in refusals[f"{SERIES}/S04-D.ipynb"]
+
+    def test_distant_donor_is_not_used(self, tmp_path):
+        """Le donneur est le predecesseur IMMEDIAT, pas le membre non-orphelin
+        le plus proche : un membre s'intercalant rend le lien faux."""
+        nbs = self._series(tmp_path, [
+            ("S01-A", "**Navigation** : [Index](../README.md) | [Suivant >>](S02-B.ipynb)"),
+            ("S02-B", "**Navigation** : [<< Precedent](S01-A.ipynb) | [Index](../README.md)"),
+            ("S03-C", "**Navigation** : [Index](../README.md)"),
+            ("S04-D", "**Navigation** : [Index](../README.md)"),
+        ])
+        plan = fix.build_plan(nbs)
+        targets = _by_target(plan)
+        assert targets[f"{SERIES}/S03-C.ipynb"]["donor"] == f"{SERIES}/S02-B.ipynb"
+        assert targets[f"{SERIES}/S04-D.ipynb"]["donor"] == f"{SERIES}/S03-C.ipynb"
+
+    def test_generated_artifact_is_refused(self, tmp_path):
+        """Un gabarit ou une sortie `-output` n'a pas de place dans un fil."""
+        nbs = self._series(tmp_path, [
+            ("S01-A", "**Navigation** : [Index](../README.md) | [Suivant >>](S02-B.ipynb)"),
+            ("S02-B", "**Navigation** : [<< Precedent](S01-A.ipynb) | [Index](../README.md)"),
+            ("S03-output", "**Navigation** : [Index](../README.md)"),
+            ("S04-D", "**Navigation** : [Index](../README.md)"),
+        ])
+        plan = fix.build_plan(nbs)
+        refusals = {r["orphan"]: r["reason"] for r in plan["non_reparable"]
+                    if "orphan" in r}
+        assert "artefact" in refusals[f"{SERIES}/S03-output.ipynb"]
 
 
 class TestRefusals:

@@ -33,19 +33,33 @@ La regle du donneur, par ordre de preuve decroissante
    manque l'arete retour. C'est le cas ou le jumeau n'existe pas ou ne peut
    pas porter le lien (son carnet n'a pas de cellule de navigation).
 3. **Chaine** -- aucun jumeau, aucune arete reciproque : on rattache l'orpheline
-   a son **predecesseur** dans la serie (le membre non-orphelin d'ordinal le
-   plus proche en amont, sinon en aval). Le lien ecrit est alors un lien de
-   chaine : `Suivant >>` ou `<< Precedent`.
+   a son **predecesseur immediat** dans la serie. Le lien ecrit est alors un
+   lien de chaine : `Suivant >>`.
+
+   Ce tier est le plus expose : mesure du 2026-11-29 sur `origin/main`, ses
+   **16 propositions etaient toutes fausses**. Les quatre conditions qu'il
+   exige aujourd'hui sont donc mesurees, pas supposees :
+
+   - l'orpheline **et** le donneur portent un **ordinal de serie** ;
+   - le donneur est le membre d'ordinal **strictement inferieur** le plus
+     proche (un membre s'intercalant, comme `Actuariat-04` entre `03` et `05`,
+     rend le lien faux) ;
+   - si ce predecesseur est lui-meme orpheline, il a ete **repaire dans ce
+     plan** (sinon le lien partirait d'un carnet inatteignable) ;
+   - le donneur ne porte **pas deja** un lien de chaine vers l'aval.
 
 Ce qui n'est **pas** repare par cet outil
 -----------------------------------------
-- une orpheline dont le donneur n'a **pas** de cellule de navigation : le lien
+- une orpheline dont le donneur n'a **pas** de ligne de navigation : le lien
   serait invente dans une forme qui n'est pas celle du depot ;
 - une orpheline dont le donneur porte sa navigation sous forme de **tableau** :
   l'insertion d'un lien dans une rangee de tableau n'est pas mecanique ;
 - une orpheline dont le carnet donneur n'est pas **canonique** (la
   re-serialisation ne redonne pas le fichier octet pour octet) : le fixer
-  refuse plutot que de reecrire un carnet pour y glisser du churn.
+  refuse plutot que de reecrire un carnet pour y glisser du churn ;
+- une orpheline **generee** (`Notebook-Generated`, `Notebook-Template`,
+  `Workbook-Template`, `...-output`) : un artefact n'a pas de place dans un
+  fil pedagogique.
 
 Ce refus n'est pas un echec silencieux : il est **publie** (`non_reparable`),
 comme le `not_judged` de l'organe.
@@ -111,6 +125,36 @@ LANG_SUFFIXES = ("Python", "CSharp", "Rust", "Lean", "Julia", "VBnet", "FSharp")
 # Ordinal de serie : le premier nombre du nom. `GameTheory-15c-...` -> 15.
 _ORDINAL_RE = re.compile(r"(\d+)")
 
+# La ligne de navigation porte le marqueur **en debut de ligne** :
+# `**Navigation** :`, `> **Navigation** :`, `- **Navigation** : ...`. Mesure du
+# 2026-11-29 sur 2287 carnets : 1549 portent cette forme, 29 n'ont pas
+# d'ancre exploitable. Le repli « premiere ligne porteuse d'un lien » est
+# RETIRE : il selectionnait parfois une phrase de prose (orpheline
+# Actuariat-03), ou le lien ecrit serait un corps de texte, pas une navigation.
+# Un **titre** (`## Navigation`) n'est pas une ancre non plus : y ajouter un
+# lien transformerait le titre en lien, et la section qui suit porte des
+# noms en code, pas des liens.
+NAV_LINE_RE = re.compile(
+    r"^\s{0,4}(?:>\s*)*(?:[-*+]\s+)?(?:\*\*|__)?\s*navigation\b"
+    r"\s*(?:\*\*|__)?\s*(?:[:：.]|\s|$)",
+    re.IGNORECASE,
+)
+
+# Un lien de chaine vers l'AVAL : le libelle annonce un pas en avant.
+# `Version C#` et `English →` ne sont PAS des liens de chaine : ils
+# portent la VARIANTE, pas l'etape suivante.
+FORWARD_LINK_RE = re.compile(r"(>>|suivant|next)", re.IGNORECASE)
+
+# Un carnet GENERE n'a pas de place dans un fil pedagogique : il n'est pas un
+# cran de chaine. Mesure du 2026-11-29 : `SL-12c-...-output-Python`,
+# `SL-13-...-output-Python`, `Notebook-Generated`, `Notebook-Template`,
+# `Workbook-Template`, `Workbook-Template-Python`. Le motif est volontairement
+# etroit : `03_Structured_Outputs` (carnet de cours) n'est PAS un artefact.
+ARTIFACT_RE = re.compile(
+    r"(?i)(?:^|[-_])output(?:$|[-_])"
+    r"|(?:^|[-_])(?:notebook|workbook)[-_](?:template|generated)(?:$|[-_])"
+)
+
 # Noyaux -> libelle de variante. Le libelle annonce le RUNTIME de la cible,
 # pas son suffixe de nom : mesure du 2026-11-29, `Search-01-StateSpace.ipynb`
 # (kernel `python3`) et `Search-01-StateSpace-CSharp.ipynb` (kernel
@@ -140,10 +184,20 @@ def notion_key(stem: str) -> str:
     return stem
 
 
+def ordinal_of(stem: str):
+    """Ordinal de serie lu dans le nom. None si le nom n'en porte aucun.
+
+    L'ordinal est le premier groupe de chiffres du nom : `GameTheory-15c` ->
+    15, `SL-12b` -> 12, `Notebook-Template` -> None.
+    """
+    m = _ORDINAL_RE.search(stem)
+    return int(m.group(1)) if m else None
+
+
 def ordinal_key(stem: str):
     """Cle d'ordre de serie : (ordinal, nom). Un carnet sans ordinal passe apres."""
-    m = _ORDINAL_RE.search(stem)
-    return (int(m.group(1)) if m else 10 ** 6, stem)
+    o = ordinal_of(stem)
+    return (10 ** 6 if o is None else o, stem)
 
 
 def language_of(nb: dict) -> str:
@@ -175,31 +229,32 @@ def find_nav_anchor(nb: dict):
 
     Renvoie `(index_cellule, index_ligne)` ou `None`.
 
-    La convention du depot (mesure du 2026-11-29 sur 1386 carnets) est une
-    cellule markdown qui porte le marqueur `**Navigation**`, ses liens etant
-    separes par ` | `. On privilegie cette ligne ; a defaut, on prend la
-    premiere ligne porteuse d'un lien, et on REFUSE une ligne de tableau
-    (`| ... |`) : inserer un lien dans une rangee de tableau n'est pas
-    mecanique.
+    La convention du depot (mesure du 2026-11-29 sur 2287 carnets) est une
+    ligne dont le marqueur `**Navigation**` OUVRE la ligne, ses liens etant
+    separes par ` | `. 1549 carnets portent cette forme ; les autres n'ont pas
+    d'ancre exploitable et sont donc **refuses** : c'est la sortie honnete, la
+    ou l'ancien repli « premiere ligne porteuse d'un lien » selectionnait une
+    phrase de prose (l'orpheline Actuariat-03) et y ajoutait un lien.
+
+    Une rangee de tableau (`| ... |`) n'est jamais une ancre : inserer un
+    lien dans une rangee de tableau n'est pas mecanique. Un **titre**
+    (`## Navigation`) non plus : la section qui suit porte des noms en code,
+    pas des liens -- y ecrire un lien creerait un lien isole. Une ligne de
+    navigation **sans lien** n'est pas une ancre non plus.
     """
-    fallback = None
     for i, cell in enumerate(nb.get("cells", [])):
         if cell.get("cell_type") != "markdown":
             continue
-        text = cell_text(cell)
-        if "navigation" not in text.lower():
-            continue
-        lines = text.splitlines()
-        for j, line in enumerate(lines):
-            if "**navigation**" in line.lower() and not line.lstrip().startswith("|"):
-                return i, j
+        lines = cell_text(cell).splitlines()
         for j, line in enumerate(lines):
             if line.lstrip().startswith("|"):
                 continue
-            if LINK_PATTERN.search(line):
-                if fallback is None:
-                    fallback = (i, j)
-    return fallback
+            if not NAV_LINE_RE.match(line):
+                continue
+            if not LINK_PATTERN.search(line):
+                continue
+            return i, j
+    return None
 
 
 def _canonical(raw: bytes, nb: dict) -> bool:
@@ -236,6 +291,46 @@ def writable_reason(path: Path) -> str:
     if find_nav_anchor(nb) is None:
         return "donneur sans cellule de navigation exploitable"
     return ""
+
+
+def nav_line_of(nb: dict) -> str:
+    """La ligne d'ancre d'un carnet. '' si le carnet n'a pas d'ancre."""
+    anchor = find_nav_anchor(nb)
+    if anchor is None:
+        return ""
+    lines = cell_text(nb["cells"][anchor[0]]).splitlines()
+    if anchor[1] >= len(lines):
+        return ""
+    return lines[anchor[1]]
+
+
+def has_forward_link(path: Path) -> bool:
+    """Le carnet porte-t-il deja un lien de chaine vers l'aval ?
+
+    Un carnet qui porte deja `Suivant >>` a un cran d'aval : lui en ajouter un
+    second rendrait la chaine ambigue. Mesure du 2026-11-29 : 5 donneurs du
+    plan `chaine` etaient dans ce cas (`GameTheory-18-Capstone-Metajeux`,
+    `Semantic-fleet-MultiConnector-Routing`, `QC-Py-28-Market-Regime-Detection`,
+    `QC-Py-41-PaperTrading-IBKR`).
+    """
+    try:
+        nb = json.loads(path.read_bytes().decode("utf-8"))
+    except (OSError, json.JSONDecodeError, UnicodeDecodeError):
+        return False
+    line = nav_line_of(nb)
+    for m in LINK_PATTERN.finditer(line):
+        if FORWARD_LINK_RE.search(m.group(1) or ""):
+            return True
+    return False
+
+
+def is_artifact(path: Path) -> bool:
+    """Le carnet est-il un artefact genere (gabarit, sortie) et non un cran ?
+
+    Un gabarit ou une sortie `-output` n'a pas de place dans un fil
+    pedagogique : le lier comme une etape de chaine-learn serait faux.
+    """
+    return bool(ARTIFACT_RE.search(path.stem))
 
 
 def build_plan(notebooks, series_filter=None) -> dict:
@@ -282,23 +377,34 @@ def build_plan(notebooks, series_filter=None) -> dict:
     taken = defaultdict(list)
     repairs = []
     non_reparable = []
-    for o in sorted(orphan_set, key=lambda p: cnc._rel(p)):
-        donor, tier = _pick_donor(o, candidates[o], outbound)
+    repaired = set()
+    # Les orphelines sont traitees dans l'ordre de la SERIE (ordinal), pas dans
+    # l'ordre alphabétique : une orpheline peut servir de donneur a l'orpheline
+    # qui la suit, a condition d'etre reparee avant elle.
+    ordered_orphans = sorted(
+        orphan_set,
+        key=lambda p: (cnc._rel(p.parent), ordinal_key(p.stem)),
+    )
+    for o in ordered_orphans:
+        donor, tier, reason = _pick_donor(
+            o, candidates[o], outbound, series.get(o.parent, []), repaired)
         if donor is None:
             blocked = [s for s in series.get(o.parent, [])
                        if s != o and s not in orphan_set
                        and o not in outbound.get(s, ())]
-            reason = "aucun donneur intra-serie writable"
-            for s in blocked:
-                if s in refusal:
-                    reason = refusal[s]
-                    break
+            if not reason:
+                reason = "aucun donneur intra-serie writable"
+                for s in blocked:
+                    if s in refusal:
+                        reason = refusal[s]
+                        break
             non_reparable.append({
                 "orphan": cnc._rel(o),
                 "reason": reason,
             })
             continue
         taken[donor].append(o)
+        repaired.add(o)
 
     for donor, targets in sorted(taken.items(), key=lambda kv: cnc._rel(kv[0])):
         for o in targets:
@@ -335,26 +441,27 @@ def _in_series(entry: dict, series_filter: str) -> bool:
     return parent == series_filter or parent.endswith("/" + series_filter)
 
 
-def _pick_donor(orphan, candidates, outbound):
-    """Choisit le donneur d'une orpheline. Renvoie (donneur, tier) ou (None, '').
+def _pick_donor(orphan, candidates, outbound, members, repaired):
+    """Choisit le donneur d'une orpheline.
+
+    Renvoie `(donneur, tier, motif)` ; `(None, "", motif)` quand aucun donneur
+    n'est admissible -- le motif est toujours publie.
 
     L'ordre des criteres est **pedagogique**, pas decoratif :
 
     1. **Jumeau** d'abord. Quand l'orpheline est la VARIANTE d'un autre carnet
        de la meme serie (`Search-03b-PatternDatabases-CSharp` est la variante
        C# de `Search-03b-PatternDatabases`), le lien qui manque est le lien
-       de VARIANTE, et il appartient au jumeau de reference. Le donner
-       reciprocal -- le membre que l'orpheline nomme -- n'est pasforcement
-       le jumeau : l'orpheline peut nommer son **predecesseur de chaine**, et
-       lui rendre la pare alors qu'elle continue vers son jumeau --
-       mecanique, mais faux pour le lecteur.
+       de VARIANTE, et il appartient au jumeau de reference. Le donneur
+       reciprocal -- le membre que l'orpheline nomme -- n'est pas
+       necesariamente le jumeau : l'orpheline peut nommer son **predecesseur
+       de chaine**, et lui rendre la pare alors qu'elle continue vers son
+       jumeau -- mecanique, mais faux pour le lecteur.
     2. **Reciproque** ensuite : l'orpheline pointe deja vers le donneur, et le
        donneur ne pointe pas vers elle. L'arete existante PROUVE l'intention.
-    3. **Chaine** enfin : le membre non-orphelin le plus proche en amont,
-       sinon en aval.
+    3. **Chaine** enfin : le **predecesseur immediat** de l'orpheline dans la
+       serie (voir `_chain_donor`).
     """
-    if not candidates:
-        return None, ""
     aimed = [s for s in candidates if s in outbound.get(orphan, ())]
     twins = [s for s in candidates if notion_key(s.stem) == notion_key(orphan.stem)]
     if twins:
@@ -363,20 +470,63 @@ def _pick_donor(orphan, candidates, outbound):
         # le hasard.
         aimed_twins = [s for s in twins if s in aimed]
         if aimed_twins:
-            return sorted(aimed_twins, key=lambda p: p.stem)[0], "jumeau"
-        return sorted(twins, key=lambda p: (_lang_rank(p), p.stem))[0], "jumeau"
+            return sorted(aimed_twins, key=lambda p: p.stem)[0], "jumeau", ""
+        return sorted(twins, key=lambda p: (_lang_rank(p), p.stem))[0], "jumeau", ""
     if aimed:
-        return sorted(aimed, key=lambda p: p.stem)[0], "reciproque"
-    # Chaine : le membre non-orphelin le plus proche en amont, sinon en aval.
-    ordered = sorted(candidates, key=lambda p: ordinal_key(p.stem))
-    target = ordinal_key(orphan.stem)
-    before = [p for p in ordered if ordinal_key(p.stem) < target]
-    after = [p for p in ordered if ordinal_key(p.stem) >= target]
-    if before:
-        return before[-1], "chaine"
-    if after:
-        return after[0], "chaine"
-    return None, ""
+        return sorted(aimed, key=lambda p: p.stem)[0], "reciproque", ""
+    return _chain_donor(orphan, candidates, members, repaired)
+
+
+def _chain_donor(orphan, candidates, members, repaired):
+    """Le **predecesseur immediat** de l'orpheline dans sa serie.
+
+    Renvoie `(donneur, "chaine", motif)`.
+
+    Les quatre conditions sont mesurees, pas supposees. Le plan `chaine` du
+    depot produit **16** propositions et **les 16 etaient fausses** (mesure du
+    2026-11-29 sur `origin/main`) ; chacune des conditions ci-dessous en
+    elimine une famille :
+
+    - l'orpheline et le donneur doivent porter un **ordinal de serie** : sans
+      lui, « le plus proche » n'a aucun sens (`Notebook-Generated`,
+      `Workbook-Template`, `Semantic-fleet-*`) ;
+    - le donneur est le membre d'ordinal **strictement inferieur** le plus
+      proche : un donneur eloigne est une fausse arete (`Actuariat-03` ->
+      `Actuariat-05` alors que `Actuariat-04` s'intercale ; `PyMC-14` ->
+      `PyMC-18` avec trois carnets entre les deux) ;
+    - si ce predecesseur est **lui-meme orpheline**, il doit avoir ete
+      **repaire dans ce plan** : sinon le lien partirait d'un carnet que le
+      lecteur ne peut pas atteindre ;
+    - le donneur ne doit pas porter **deja un lien de chaine vers l'aval**
+      (verifie dans `_propose`) : deux liens « suivant » dans la meme ligne
+      rendent la chaine ambigue.
+    """
+    if is_artifact(orphan):
+        return None, "", "carnet genere (artefact) : hors chaine pedagogique"
+    if ordinal_of(orphan.stem) is None:
+        return None, "", "l'orpheline ne porte pas d'ordinal de serie"
+    ordered = sorted(members, key=lambda p: ordinal_key(p.stem))
+    names = [p.stem for p in ordered]
+    if orphan.stem not in names:
+        return None, "", "l'orpheline n'appartient pas a sa serie"
+    idx = names.index(orphan.stem)
+    if idx == 0:
+        return None, "", "l'orpheline est le premier carnet de sa serie"
+    pred = ordered[idx - 1]
+    if pred == orphan:
+        return None, "", "l'orpheline est son propre predecesseur"
+    if pred not in candidates:
+        # Le predecesseur immediat est une orpheline (donc exclu des
+        # candidats) ou un membre qui ne peut pas porter le lien.
+        if pred in repaired and not writable_reason(pred):
+            return pred, "chaine", ""
+        detail = writable_reason(pred)
+        if detail:
+            return None, "", (f"le predecesseur immediat ({pred.name}) ne peut pas "
+                              f"porter le lien de chaine : {detail}")
+        return None, "", (f"le predecesseur immediat ({pred.name}) est lui-meme "
+                          "orpheline et n'a pas ete repare dans ce plan")
+    return pred, "chaine", ""
 
 
 def _lang_rank(path: Path) -> tuple:
@@ -425,6 +575,13 @@ def _propose(donor: Path, orphan: Path, tier: str, members) -> dict:
         entry["refused"] = "donneur sans cellule de navigation exploitable"
         return entry
     cell_index, line_index = anchor
+
+    # Le lien de chaine ne s'ecrit que si le donneur n'a pas deja son cran
+    # d'aval : deux liens « suivant » dans la meme ligne rendent la chaine
+    # ambigue, et le lecteur ne sait plus quel carnet est le prochain.
+    if tier == "chaine" and has_forward_link(donor):
+        entry["refused"] = ("le donneur porte deja un lien de chaine vers l'aval")
+        return entry
 
     label = _label(donor, orphan, tier, members)
     entry["label"] = label
