@@ -1,6 +1,6 @@
 # Tapis rapide — la voie légère du tirage des grains
 
-> REFERENCE — vivante — dernière révision 2026-11-27
+> REFERENCE — vivante — dernière révision 2026-11-29
 
 Issue : [#22983](https://github.com/jsboige/CoursIA/issues/22983). Code : `scripts/coordination/tapis_rapide.py`
 (fonctions pures et CLI), `scripts/coordination/tapis_marqueurs.py` (lecture des marqueurs de fil, extraite
@@ -635,6 +635,7 @@ personne ne pouvait nommer, et laissait passer des modules du chemin qui ne l'é
 | `scripts/coordination/gh_snapshot.py` | le **fil complet** (REST paginé) — l'organe de la qualification |
 | `scripts/coordination/tapis_labels.py` | les **exclusions en données** : la table des labels qui écartent un grain (`candidate-delivered`, `pause`) — #28114 |
 | `scripts/coordination/tapis_canon.py` | la **forme canonique** d'un lien vers une issue (`See #N`, `Closes #N`, `Fix(portée,#N)`) — la clé de service ne court que sur elle (19/11) |
+| `scripts/coordination/tapis_citations_merges.py` | les **citations des commits mergés** : le lien canonique qui couvre un grain, lu dans le `git log` d'`origin/main` — extrait de `gh_bulk.py` pour tenir son plafond (25/11) |
 | `scripts/coordination/tapis_cle.py` | la **clé de service** : la date de la dernière PR qui couvre le grain, et sa propagation au hub (19/11) |
 | `scripts/coordination/tapis_compte.py` | le **compte historique** des visites — extrait de `tapis_equilibre.py` pour tenir son plafond (19/11) |
 | `scripts/coordination/tapis_etat_issue.py` | le dataclass `Etat` de l'issue servie — extrait de `tapis_rapide.py` (19/11) |

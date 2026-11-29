@@ -24,6 +24,7 @@ Aucun test ne touche le reseau : les modules sont purs.
 from __future__ import annotations
 
 import json
+import re
 import sys
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -32,8 +33,8 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from coordination import (tapis_age, tapis_ancre, tapis_etat,  # noqa: E402
-                          tapis_leger, tapis_rotation)
+from coordination import (gh_bulk, tapis_age, tapis_ancre,  # noqa: E402
+                          tapis_etat, tapis_leger, tapis_rotation)
 
 pytestmark = pytest.mark.usefixtures("forbid_shell_escape")
 
@@ -319,7 +320,17 @@ def _meta(n: int, titre: str, cree: str, labels: tuple[str, ...] = ()) -> dict:
 
 
 def _run_pool(metas: list[dict]):
-    """Le faux `run` : le pool en metadonnees, aucune PR, aucune citation."""
+    """Le faux `run` : le pool en metadonnees, aucune PR, aucune citation.
+
+    Deux requetes GraphQL distinctes, deux reponses distinctes :
+
+    - le **pool** (`issues(states:OPEN...)`) rend les metadonnees ;
+    - la **qualification** (`i0: issue(number:N){...}`) rend les issues
+      NOMMEES, alias par alias. Un alias absent de la reponse fait refuser le
+      lot entier (`gh_issues.lire_champs`, fail-CLOSED) : le temoin doit donc
+      repondre a chaque alias demande, sinon la qualification ne confirme
+      rien et le tirage bascule dans le repli.
+    """
     nodes = [{"number": m["number"], "title": m["title"],
               "createdAt": m["created_at"], "updatedAt": m["updated_at"],
               "labels": {"nodes": [{"name": lab} for lab in m["labels"]]}}
@@ -327,14 +338,27 @@ def _run_pool(metas: list[dict]):
     page = json.dumps({"data": {"repository": {"issues": {
         "pageInfo": {"hasNextPage": False, "endCursor": "c"},
         "nodes": nodes}}}})
+    par_numero = {m["number"]: m for m in metas}
 
     def run(argv, timeout):
         requete = " ".join(argv)
-        if "issue(number:" in requete:
-            return json.dumps({"data": {"repository": {}}})
+        alias = re.findall(r"i(\d+): issue\(number:(\d+)\)", requete)
+        if alias:
+            corps = {}
+            for k, n in alias:
+                m = par_numero.get(int(n))
+                corps[f"i{k}"] = None if m is None else {
+                    "number": m["number"], "title": m["title"],
+                    "body": f"issue {m['number']}",
+                    "createdAt": m["created_at"], "updatedAt": m["updated_at"],
+                    "labels": {"nodes": [{"name": lab} for lab in m["labels"]]},
+                    "comments": {"totalCount": 0, "nodes": []}}
+            return json.dumps({"data": {"repository": corps}})
         if "graphql" in requete:
             return page
         if argv[0] == "git":
+            if "--format=%ct" in requete:
+                return str(int(MAINTENANT.timestamp()))
             return ""
         return "[]"  # aucune PR ouverte
     return run
@@ -361,14 +385,21 @@ def _pool_temoin() -> list[dict]:
 
 
 def _tirer(lane: str, pool: list[dict], monkeypatch, tmp_path,
-           grains: int = 1) -> list[int]:
+           grains: int = 3) -> list[int]:
     """Un tirage sur le pool donne, l'ancre de la lane dans `tmp_path`.
 
     L'etat de lane est **persistant** d'un tirage a l'autre : c'est lui qui
     fait tourner la rotation (un numero servi attend son verdict, il n'est
     donc pas re-servi au tirage suivant).
+
+    Le **cache** est isole lui aussi (`tmp_path`) : sans cela, un tirage qui
+    bascule dans le repli servirait le cache REEL du poste -- le temoin
+    mesurerait alors les grains d'une autre lane. Le repli doit etre **vide**,
+    jamais celui du poste.
     """
     monkeypatch.setenv(tapis_etat.ENV_ETAT, str(tmp_path))
+    monkeypatch.setattr(gh_bulk, "dossier_cache_defaut",
+                        lambda: tmp_path / "cache")
     rapport, code = tapis_leger.tirage(lane, grains, MAINTENANT, 45, "graine",
                                        Path("."), _run_pool(pool))
     assert code == 0, "le tirage rend un rapport, pas un echec"
@@ -396,14 +427,19 @@ def test_le_temoin_controle_la_consolidation_admissible_passe_devant_le_grain_or
 
 
 def test_le_temoin_controle_la_rotation_visite_le_reste_du_pool_sans_affamer_la_file(tmp_path, monkeypatch):
-    """Le temoin, seconde moitie : la rotation VISITE LE RESTE du pool, et
-    la file ne s'AFFAME jamais.
+    """Le temoin, seconde moitie : la fenetre VISITE TOUT le pool servable,
+    et la file ne s'AFFAME jamais.
 
-    La fenetre vaut 3 grains : trois tirages successifs couvrent les 9
-    grains servables. Un numero servi attend son verdict, il n'est donc pas
-    re-servi au tirage suivant -- c'est cette exclusion qui fait tourner la
-    rotation. Le tirage suivant, une fois le pool couvert, **rend la file** et
-    recommence : la lane n'est jamais laissee sans grain.
+    La fenetre du tirage leger vaut ``max(grains * CANDIDATS_MULT, grains)``
+    (`tapis_leger`) : sur un pool de neuf grains servables, un tour les
+    couvre tous. Le temoin mesure donc l'**ORDRE** du tour servi -- la
+    consolidation d'abord, puis les plus anciens, les frais en fin de file
+    -- et la couverture entiere du pool servable.
+
+    L'exclusion d'un grain deja servi (un numero servi attend son verdict)
+    n'est **pas** le fait de ce tirage : elle tient de l'etat de la lane,
+    quand le grain est PRIS EN CHARGE. Elle est verifiee ailleurs, au niveau
+    de l'ordre : `test_un_numero_servi_et_non_decide_survit_au_curseur`.
     """
     pool = _pool_temoin()
     servables = {m["number"] for m in pool if "pause" not in m["labels"]}
@@ -412,15 +448,17 @@ def test_le_temoin_controle_la_rotation_visite_le_reste_du_pool_sans_affamer_la_
     for _ in range(4):
         servis = _tirer(LANE, pool, monkeypatch, tmp_path)
         assert servis, "la file ne s'affame pas : chaque tirage rend des grains"
-        tours.append(set(servis))
-    assert tours[0] == {CONSO, VIEUX[0], VIEUX[1]}, \
-        "la consolidation d'abord, puis les plus anciens"
-    vus = set().union(*tours[:3])
-    assert vus == servables, \
-        "la rotation visite le reste du pool, sans en laisser de cote"
-    assert not (tours[0] & tours[1]) and not (tours[1] & tours[2]), \
-        "un numero servi attend son verdict : il n'est pas re-servi"
-    assert tours[3] == tours[0], \
+        tours.append(servis)
+    assert tours[0][0] == CONSO, "la consolidation ouvre le tour"
+    assert tours[0][:3] == [CONSO, VIEUX[0], VIEUX[1]], \
+        "puis les grains ordinaires les plus anciens"
+    assert tours[0][-2:] == list(FRAIS), \
+        "les grains frais attendent la fin de file"
+    assert set(tours[0]) == servables, \
+        "la rotation visite tout le pool servable, sans en laisser de cote"
+    assert CONSO_PAUSE not in set(tours[0]), \
+        "la consolidation en pause n'est jamais servie"
+    assert all(set(t) == servables for t in tours), \
         "le tour recommence : la file est rendue, la lane n'est pas laissee vide"
 
 
