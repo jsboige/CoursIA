@@ -102,7 +102,7 @@ grande majorité, et c'est la mesure, pas un oubli.
 | Deck | Images référencées | Origine non établie | Origine déclarée, licence non établie | Hors EPIC | Porteurs | PPTX | Médias PPTX non montrés | Sur disque, non référencées |
 |---|---|---|---|---|---|---|---|---|
 | 01-introduction | 38 | 38 | 0 | 0 | PPTX-media 34, PPTX-rendu 4 | partiel (38/40) | 4 | 43 |
-| 02-resolution-problemes | 58 | 58 | 0 | 0 | PPTX-media 54, nomme 4 | partiel (55/56) | 1 | 94 |
+| 02-resolution-problemes | 58 | 57 | 0 | 1 | PPTX-media 53, genere 1, nomme 4 | partiel (55/56) | 2 | 95 |
 | 03-logique | 40 | 39 | 0 | 1 | PPTX-media 39, nomme 1 | partiel (39/45) | 0 | 66 |
 | 04-probabilites | 64 | 64 | 0 | 0 | PPTX-media 64 | partiel (64/110) | 0 | 98 |
 | 05-theorie-des-jeux | 48 | 48 | 0 | 0 | PPTX-media 48 | certifié | 6 | 35 |
@@ -115,11 +115,11 @@ grande majorité, et c'est la mesure, pas un oubli.
 | S3-acculturation | 124 | 119 | 4 | 1 | PPTX-media 122, genere 1, nomme 1 | partiel (123/135) | 1 | 64 |
 | S4-trading-algorithmique | 0 | 0 | 0 | 0 | — | — | — | 243 |
 
-**605 images référencées** : 590 d'origine non établie, 12 d'origine déclarée sans licence
+**605 images référencées** : 589 d'origine non établie, 12 d'origine déclarée sans licence
 établie, hors EPIC. Les fichiers d'image qu'aucun `slides.md` ne montre sont hors du census,
 comptés par deck dans la dernière colonne du tableau.
 
-**34 médias du PPTX sont sur le disque sans être montrés** par le `slides.md` de leur deck
+**35 médias du PPTX sont sur le disque sans être montrés** par le `slides.md` de leur deck
 (`06-apprentissage` en porte 22) : un lecteur du PPTX les voit, pas un lecteur du deck. Ils ont
 leur propre colonne et restent compris dans « sur disque, non référencées » ; l'univers des
 lignes est l'image montrée.
@@ -133,9 +133,9 @@ origine **et** une licence claire.
 
 `img_002.png`, `img_004.png`, `img_005.jpg`, `img_006.jpg`, `img_007.png`, `img_008.png`, `img_009.png`, `img_010.png`, `img_011.jpg`, `img_012.png`, `img_013.png`, `img_014.png`, `img_015.png`, `img_016.png`, `img_017.png`, `img_018.png`, `img_019.png`, `img_020.png`, `img_021.png`, `img_023.png`, `img_027.jpg`, `img_028.png`, `img_029.png`, `img_030.png`, `img_031.png`, `img_032.png`, `img_033.png`, `img_034.png`, `img_035.png`, `img_036.png`, `img_037.png`, `img_038.png`, `img_039.png`, `img_040.png`, `slide-25.png`, `slide-27.png`, `slide-28.png`, `slide-29.png`
 
-### 02-resolution-problemes — 58 image(s)
+### 02-resolution-problemes — 57 image(s)
 
-`img_001.png`, `img_002.png`, `img_003.png`, `img_004.png`, `img_005.png`, `img_006.png`, `img_007.png`, `img_008.png`, `img_009.png`, `img_010.png`, `img_011.png`, `img_012.png`, `img_013.png`, `img_014.png`, `img_015.png`, `img_016.png`, `img_017.png`, `img_019.png`, `img_020.png`, `img_021.png`, `img_022.png`, `img_023.png`, `img_024.png`, `img_025.png`, `img_026.png`, `img_027.png`, `img_028.png`, `img_029.png`, `img_030.png`, `img_031.png`, `img_032.png`, `img_033.gif`, `img_034.png`, `img_035.png`, `img_036.png`, `img_037.png`, `img_038.png`, `img_039.png`, `img_040.png`, `img_042.png`, `img_043.png`, `img_043_local_search.png`, `img_044.png`, `img_045.png`, `img_046.png`, `img_047.png`, `img_048.png`, `img_049.png`, `img_050.png`, `img_051.png`, `img_052.png`, `img_053.png`, `img_054.png`, `img_055.png`, `img_056.png`, `img_ga_8queens_solution.png`, `img_pptx_52_aspirateur.png`, `img_pptx_53_belief.png`
+`img_001.png`, `img_002.png`, `img_003.png`, `img_004.png`, `img_005.png`, `img_006.png`, `img_007.png`, `img_008.png`, `img_009.png`, `img_010.png`, `img_012.png`, `img_013.png`, `img_014.png`, `img_015.png`, `img_016.png`, `img_017.png`, `img_019.png`, `img_020.png`, `img_021.png`, `img_022.png`, `img_023.png`, `img_024.png`, `img_025.png`, `img_026.png`, `img_027.png`, `img_028.png`, `img_029.png`, `img_030.png`, `img_031.png`, `img_032.png`, `img_033.gif`, `img_034.png`, `img_035.png`, `img_036.png`, `img_037.png`, `img_038.png`, `img_039.png`, `img_040.png`, `img_042.png`, `img_043.png`, `img_043_local_search.png`, `img_044.png`, `img_045.png`, `img_046.png`, `img_047.png`, `img_048.png`, `img_049.png`, `img_050.png`, `img_051.png`, `img_052.png`, `img_053.png`, `img_054.png`, `img_055.png`, `img_056.png`, `img_ga_8queens_solution.png`, `img_pptx_52_aspirateur.png`, `img_pptx_53_belief.png`
 
 ### 03-logique — 39 image(s)
 
@@ -203,6 +203,10 @@ carnet est souvent la seule voie, et la déclaration doit le dire.
 ## Hors EPIC — origine et licence établies
 
 Ces images sortent de l'EPIC : leur origine est déclarée et leur licence est établie.
+
+### 02-resolution-problemes — 1 image(s)
+
+- `images/img_bfs_arbre.png` — figure generee par slides/02-resolution-problemes/images/gen_img_bfs_arbre.py (BFS du carnet Search-02) ; remplaçable : nc
 
 ### 03-logique — 1 image(s)
 

@@ -9,3 +9,4 @@ S1-argumentation	images/argumentum_qrcode.png	QR code encodant https://www.argum
 07-elargissements	images/decision_tree_xai.png	Wikimedia Commons	non	non	554062be033 : « free-licensed images (CC BY-SA, CC0) from Wikimedia Commons » ; licence par fichier et attribution absentes du deck
 07-elargissements	images/recursive_self_improvement.png	Wikimedia Commons	non	non	554062be033 : « free-licensed images (CC BY-SA, CC0) from Wikimedia Commons » ; licence par fichier et attribution absentes du deck
 S3-acculturation	images/img_robot_extracted.png	extrait du PPTX du deck S3	non	nc	05cba7e95fd (#12077) « extraire robot PPTX » ; droits du dessin non etablis
+02-resolution-problemes	images/img_bfs_arbre.png	figure generee par slides/02-resolution-problemes/images/gen_img_bfs_arbre.py (BFS du carnet Search-02)	oui	nc	#28906 (T3 de #28828) : arbre d'exploration BFS, frontiere file FIFO ; remplace img_011.png (origine non etablie, census #28877)
