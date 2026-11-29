@@ -16,6 +16,9 @@ aucune interference avec les suites qui importent le vrai ``prover.verifier``.
 Depuis ``agent_tests/`` :
     python -m pytest tests/test_probe_verdict_absence.py -q
 
+En CI, le fichier est collecte depuis la racine du depot par
+``scripts-tests.yml`` (garde ``testpaths vs CI coverage``, #25366).
+
 See #24581, See #15666.
 """
 
@@ -31,6 +34,14 @@ import pytest
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
+
+# ``prover`` importable quel que soit le repertoire d'appel : la jambe de CI
+# qui collecte ce fichier lance pytest depuis la racine du depot
+# (``scripts-tests.yml``), pas depuis ``agent_tests/`` -- meme geste que
+# ``test_prover_guards.py``. ``prover/__init__.py`` est paresseux (PEP 562) :
+# inscrire le chemin ne tire ni la pile LLM ni le vrai ``prover.verifier``.
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
 # ── Paquet synthetique + stub de verifier ───────────────────────────────────
 _PKG = "prover_probe_absence_under_test"
