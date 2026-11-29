@@ -30,8 +30,8 @@ from coordination import (
     tapis_universel,
 )
 
-#: Un cache de plus de sept jours ne vaut plus rien : le pool a trop change.
-TTL_S = 7 * 24 * 3600
+#: Un cache de plus de douze heures ne vaut plus rien pour le tirage de secours.
+TTL_S = 12 * 3600
 
 
 def chemin_cache(dossier: Path, jours: int) -> Path:

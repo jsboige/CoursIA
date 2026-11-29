@@ -8303,7 +8303,7 @@ _CLEAR_19796 = (
     " MyIA.AI.Notebooks/ICT/ICT-18b-WolframClasses-ThermoSignature-Python.ipynb"
     "\n\nGrain: DEEP/research-code -- prev: DEEP/research-code c.1159 #19843"
     " (Gorard Lean-34, MED re-qualifié)\n\nPris en releve du pool tapis (picker"
-    " hung Tell c.19246, fallback manuel). Plan : carnet ICT-18b confrontant les"
+    " hung (fallback manuel). Plan : carnet ICT-18b confrontant les"
     " 4 classes Wolfram (I/II/III/IV) à la signature thermodynamique via"
     " `ict.wolfram_step` (organe pli 2 #19793) et `ict.time_arrow` (organe"
     " ICT-18). 4 exercices : génération trajectoires-types, discrimination"

@@ -87,6 +87,25 @@ Usage::
     python scripts/ci/check_issue_concerns.py --as-of 2026-10-08T23:59:59Z
     python scripts/ci/check_issue_concerns.py --state closed --since 2026-09-01 \
         --classes closed-over-remark
+
+Tranche du 2026-11-29 (#29333) — **cout et robustesse** de la passe, mesures :
+
+* **Une lecture en echec devient ``UNKNOWN``, jamais « sans Concern ».** Une
+  lecture REST qui echoue (502 mesure sur #29277) remontait l'exception
+  jusqu'a ``pool.map`` : la passe entiere tombait, et l'issue non lue
+  disparut du recensement **sans laisser de trace** — un « zero Concern » sur
+  une fenetre jamais lue. Une issue illisible est desormais **publiee**
+  (``unknown``), comptee a part, et la passe continue sur les autres issues.
+* **Une ligne ``API-USAGE``** comme celle de B.0 (#17315) : ``rest``,
+  ``graphql`` et ``rest_304`` sont publies sur stderr **et** dans la sortie
+  JSON — la consommation devient mesurable au lieu d'etre supposee.
+* **Un cout borne** : l'etat de chaque issue (etat, ``closed_at``,
+  ``updatedAt``, nombre de commentaires) descend **par lots GraphQL**, et les
+  fils inchanges sont servis par un **cache local hors depot**
+  (``%LOCALAPPDATA%/CoursIA/check_issue_concerns/``). Une issue dont le fil
+  n'a pas bouge n'est plus relue : la passe consomme alors GraphQL seul, au
+  lieu de deux lectures REST par issue (785 issues x 2, la mesure qui a vide
+  le quota REST de la machine).
 """
 
 from __future__ import annotations
@@ -94,11 +113,31 @@ from __future__ import annotations
 import argparse
 import concurrent.futures
 import json
+import os
 import re
 import subprocess
 import sys
+import tempfile
+import threading
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
+from pathlib import Path
+
+# #29333 : le funnel d'appel gh (routing ETag puis subprocess, avec bascule
+# UNIQUE vers le jeton App de la lane sur rate-limit 403/429) est extrait
+# dans `scripts/ci/gh_app_failover.py` -- meme shim que `check_unaddressed_nits.py`.
+try:
+    import gh_app_failover
+except ImportError:  # meme shim que nit_markers (tests hors scripts/)
+    try:
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "ci"))
+        import gh_app_failover
+    except ImportError:
+        # Le funnel n'est pas disponible sur ce siege : la lecture se fait
+        # directement, l'organe reste utilisable (il perd seulement l'ETag et
+        # la bascule de quota).
+        gh_app_failover = None  # type: ignore[assignment]
+
 
 REPO = "jsboige/CoursIA"
 
@@ -338,11 +377,18 @@ _DECORATION = re.compile(r"^[\s*_#>`]+")
 _LINK = re.compile(r"https?://\S+")
 _WORD_CONCERN = re.compile(r"\bConcerns?\b", re.IGNORECASE)
 
+#: La recherche descend **l'etat de l'issue avec la liste** (#29333) : l'etat,
+#: l'instant de fermeture, l'empreinte du fil et le nombre de commentaires
+#: viennent dans le meme aller GraphQL. Une lecture REST par issue pour
+#: savoir si elle est fermee disparait de la passe.
 GRAPHQL_SEARCH = """
 query($q: String!, $after: String) {
   search(query: $q, type: ISSUE, first: 100, after: $after) {
     pageInfo { hasNextPage endCursor }
-    nodes { ... on Issue { number } ... on PullRequest { number } }
+    nodes {
+      ... on Issue { number updatedAt state closedAt comments { totalCount } }
+      ... on PullRequest { number updatedAt state closedAt comments { totalCount } }
+    }
   }
 }
 """
@@ -365,6 +411,46 @@ class Comment:
         return datetime.strptime(self.created_at, "%Y-%m-%dT%H:%M:%SZ").replace(
             tzinfo=timezone.utc
         )
+
+
+@dataclass(frozen=True)
+class Fingerprint:
+    """L'etat d'une issue tel que GraphQL le rend, en un aller par lots.
+
+    ``updated_at`` est l'empreinte du fil : GitHub la fait monter a chaque
+    evenement du fil (ajout, edition, suppression d'un commentaire). Mesure :
+    sur #29333 et #29309, le ``updated_at`` REST est **egal** au
+    ``created_at`` du dernier commentaire — un fil dont l'empreinte n'a pas
+    bouge est donc **inchange**, et n'a pas besoin d'etre relu. Le
+    ``total_comments`` est la contre-mesure : meme si l'empreinte se
+    comportait mal, un commentaire ajoute change le compte.
+
+    ``state`` est exprime en **semantique REST** (``open`` / ``closed``) : une
+    PR fusionnee est ``MERGED`` en GraphQL et ``closed`` en REST.
+    """
+
+    updated_at: str | None = None
+    state: str | None = None
+    closed_at: str | None = None
+    total_comments: int | None = None
+
+    def matches(self, cached: dict) -> bool:
+        """Le cache local decrit-il ENCORE ce fil ?
+
+        Sans empreinte GraphQL, jamais : une reutilisation sans preuve
+        n'est pas un verdict.
+        """
+        if not self.updated_at:
+            return False
+        if cached.get("updated_at") != self.updated_at:
+            return False
+        if self.total_comments is not None and cached.get("total_comments") != self.total_comments:
+            return False
+        if self.state is not None and cached.get("state") != self.state:
+            return False
+        if self.closed_at != cached.get("closed_at"):
+            return False
+        return True
 
 
 @dataclass
@@ -545,6 +631,10 @@ class IssueReport:
     #: (#21621). L'ecart est PUBLIE : un total de candidats ne doit jamais
     #: passer pour un recensement exhaustif du fil.
     excluded: dict[str, int] = field(default_factory=dict)
+    #: Lecture IMPOSSIBLE (#29333) : le fil de cette issue n'a pas pu etre
+    #: lu. Le rapport existe, il ne dit RIEN du fil — il est donc publie a
+    #: part et **jamais** compte comme « sans Concern ».
+    unknown: str | None = None
 
     @property
     def unresolved(self) -> list:
@@ -582,6 +672,7 @@ class IssueReport:
             "asks": [a.as_dict() for a in self.asks],
             "closures": [f.as_dict() for f in self.closures],
             "excluded_by_signature": dict(self.excluded),
+            "unknown": self.unknown,
         }
 
 
@@ -1174,29 +1265,245 @@ def analyse_comments(
 # Acces reseau
 # --------------------------------------------------------------------------- #
 
+#: Borne d'appel `gh`, alignee sur B.0 (#19643).
+GH_CALL_TIMEOUT_S = 90.0
+
+#: Compteur de consommation (#17315, comme B.0) : `rest` = appels REST payes
+#: (bucket core), `graphql` = appels GraphQL (bucket partage), `rest_304` =
+#: lectures servies gratuitement par un 304 ETag (aucun quota consomme).
+API_USAGE: dict[str, int] = {"rest": 0, "graphql": 0, "rest_304": 0}
+
+#: Les lectures sont paralleles : le compteur est incremente sous verrou.
+_USAGE_LOCK = threading.Lock()
+
+
+def _count_api_call(args: list[str]) -> None:
+    """Classe un appel `gh` : GraphQL (bucket partage) ou REST (bucket core).
+
+    `api graphql` est GraphQL par construction ; les endpoints REST
+    (`api repos/...`) payent le bucket core.
+    """
+    graphql = bool(
+        args
+        and (
+            (args[0] == "api" and len(args) >= 2 and args[1] == "graphql")
+            or (args[0] in ("pr", "issue") and "--json" in args)
+        )
+    )
+    with _USAGE_LOCK:
+        API_USAGE["graphql" if graphql else "rest"] += 1
+
+
+def _count_rest_304() -> None:
+    """Une lecture servie par un 304 ETag : aucun quota consomme."""
+    with _USAGE_LOCK:
+        API_USAGE["rest_304"] += 1
+
+
+#: Dossier du cache local — HORS depot (discipline #22630 : `%LOCALAPPDATA%`).
+#: Un etat partage par machine, jamais versionne.
+CACHE_DIR_ENV = "COURSIA_CONCERNS_CACHE_DIR"
+
+#: Plafond de taille d'une entree de cache : une entree trop grosse n'est pas
+#: ecrite (elle sera relue sur le reseau), jamais un cache tronque.
+CACHE_ENTRY_MAX_BYTES = 512_000
+
+
+def cache_dir() -> Path | None:
+    """Le dossier du cache local, ou None quand il n'y en a pas.
+
+    `COURSIA_CONCERNS_CACHE_DIR` designe un dossier explicite (tests) ;
+    sinon `%LOCALAPPDATA%` (repli `APPDATA`) puis `CoursIA/check_issue_concerns`,
+    voisin du cache ETag et du cache du tapis rapide.
+    """
+    explicit = os.environ.get(CACHE_DIR_ENV)
+    if explicit:
+        return Path(explicit)
+    base = os.environ.get("LOCALAPPDATA") or os.environ.get("APPDATA")
+    if not base:
+        return None
+    return Path(base) / "CoursIA" / "check_issue_concerns"
+
+
+def _cache_path(number: int) -> Path | None:
+    dossier = cache_dir()
+    return dossier / "issues" / f"{number}.json" if dossier else None
+
+
+def read_cached_issue(number: int) -> dict | None:
+    """L'entree de cache d'une issue, ou None (absent, illisible, deforme).
+
+    Un cache illisible n'est JAMAIS un verdict : il relit le reseau.
+    """
+    chemin = _cache_path(number)
+    if chemin is None:
+        return None
+    try:
+        brut = json.loads(chemin.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    if not isinstance(brut, dict) or not isinstance(brut.get("comments"), list):
+        return None
+    return brut
+
+
+def write_cached_issue(number: int, entree: dict) -> None:
+    """Ecrit l'entree de cache de facon atomique (jamais un cache a moitie ecrit).
+
+    Un echec d'ecriture est ignore : le cache ne bloque jamais l'organe.
+    """
+    chemin = _cache_path(number)
+    if chemin is None:
+        return
+    try:
+        brut = json.dumps(entree, ensure_ascii=False)
+    except (TypeError, ValueError):
+        return
+    if len(brut.encode("utf-8")) > CACHE_ENTRY_MAX_BYTES:
+        return  # entree trop grosse : pas de cache, jamais une entree tronquee
+    try:
+        chemin.parent.mkdir(parents=True, exist_ok=True)
+        fd, tmp = tempfile.mkstemp(dir=chemin.parent, suffix=".tmp")
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            fh.write(brut)
+        os.replace(tmp, chemin)
+    except (OSError, TypeError, ValueError):
+        pass
+
+
+def load_issue(
+    number: int,
+    fingerprint: Fingerprint | None,
+    requested: tuple[str, ...],
+    cutoff: datetime | None,
+) -> tuple[list[Comment], str, str | None]:
+    """Les commentaires, l'etat et l'instant de fermeture d'une issue.
+
+    Le cout est **borne** (#29333) : un fil **inchange** depuis la passe
+    precedente est servi par le cache local (0 appel REST) ; seul un fil bouge
+    est relu. Sans empreinte GraphQL (mode ``--issues`` explicite, ou reponse
+    sans empreinte), la lecture se fait sur le reseau — jamais de reutilisation
+    sans preuve.
+    """
+    cached = read_cached_issue(number)
+    if cached is not None and fingerprint is not None and fingerprint.matches(cached):
+        comments = [
+            Comment(
+                id=item["id"],
+                author=item["author"],
+                created_at=item["created_at"],
+                body=item["body"],
+            )
+            for item in cached["comments"]
+        ]
+        state = cached.get("state") or "open"
+        closed_at = cached.get("closed_at")
+    else:
+        comments = fetch_comments(number)
+        state, closed_at = "open", None
+        if fingerprint is not None and fingerprint.state is not None:
+            state, closed_at = fingerprint.state, fingerprint.closed_at
+        elif "closed-over-remark" in requested:
+            meta = fetch_issue_state(number)
+            state, closed_at = meta["state"] or "open", meta["closed_at"]
+        if fingerprint is not None and fingerprint.updated_at:
+            write_cached_issue(
+                number,
+                {
+                    "number": number,
+                    "updated_at": fingerprint.updated_at,
+                    "total_comments": fingerprint.total_comments,
+                    "state": state,
+                    "closed_at": closed_at,
+                    "comments": [
+                        {
+                            "id": x.id,
+                            "author": x.author,
+                            "created_at": x.created_at,
+                            "body": x.body,
+                        }
+                        for x in comments
+                    ],
+                },
+            )
+
+    # ``--as-of`` fige aussi la fermeture : une issue fermee APRES l'instant
+    # fige etait encore ouverte a cet instant.
+    if closed_at and cutoff is not None:
+        try:
+            frozen_when = datetime.strptime(
+                closed_at, "%Y-%m-%dT%H:%M:%SZ"
+            ).replace(tzinfo=timezone.utc)
+        except ValueError:
+            frozen_when = None
+        if frozen_when is not None and frozen_when > cutoff:
+            state, closed_at = "open", None
+    return comments, state, closed_at
+
 
 def gh_json(args: list[str]):
-    proc = subprocess.run(
-        ["gh", *args], capture_output=True, text=True, encoding="utf-8"
-    )
-    if proc.returncode != 0:
-        raise RuntimeError(f"gh {' '.join(args)} -> rc={proc.returncode}: {proc.stderr[:300]}")
-    return json.loads(proc.stdout)
+    """Un appel `gh` qui rend du JSON ; un echec leve ``RuntimeError``.
 
+    Le routing vit dans ``gh_app_failover.call`` : les lectures REST
+    conditionnelles d'abord (ETag persiste partage par machine, #26260 — un
+    304 ne consomme **aucun quota**), sinon `gh` en subprocess ; sur
+    rate-limit 403/429, bascule UNIQUE vers le jeton App de la lane.
 
-def list_issue_numbers(
-    since: str, state: str, kinds: tuple[str, ...] = ("issue", "pr")
-) -> list[int]:
-    """Numeros des issues ET, par defaut, des PRs (#26791).
-
-    Le filtre ``is:issue`` laissait les PRs hors du filet : un Concern pose par
-    le mainteneur **sur une PR** n'etait vu par aucun organe avant le merge
-    (B.0) — trois Concerns sont restes ~20 h sans reponse le 2026-11-15. Les
-    deux types sont interroges **separement** (la syntaxe ``is:issue OR is:pr``
-    n'est pas garantie par l'API de recherche) puis fusionnes sans doublon,
-    issues d'abord. ``kinds=("issue",)`` restore l'ancien perimetre.
+    La consommation est **comptee** (#17315, comme B.0) : `rest` (bucket
+    core), `graphql` (bucket partage), `rest_304` (lectures gratuites).
     """
-    numbers: list[int] = []
+    _count_api_call(args)
+    if gh_app_failover is None:  # siege sans funnel : lecture directe
+        proc = subprocess.run(
+            ["gh", *args], capture_output=True, text=True, encoding="utf-8"
+        )
+        if proc.returncode != 0:
+            raise RuntimeError(
+                f"gh {' '.join(args)} -> rc={proc.returncode}: {proc.stderr[:300]}"
+            )
+        return json.loads(proc.stdout)
+    try:
+        return gh_app_failover.call(
+            args, timeout=GH_CALL_TIMEOUT_S, on_304=_count_rest_304
+        )
+    except subprocess.CalledProcessError as exc:
+        detail = exc.stderr or ""
+        if isinstance(detail, bytes):
+            detail = detail.decode("utf-8", "replace")
+        raise RuntimeError(
+            f"gh {' '.join(args)} -> rc={exc.returncode}: {detail[:300]}"
+        ) from exc
+    except json.JSONDecodeError as exc:
+        raise RuntimeError(f"gh {' '.join(args)} -> corps non JSON : {exc}") from exc
+
+
+def _fingerprint_of(node: dict) -> Fingerprint:
+    """L'empreinte d'un noeud de recherche (etat, fermeture, fil)."""
+    raw = str(node.get("state") or "").upper()
+    if raw in ("CLOSED", "MERGED"):
+        state = "closed"
+    elif raw == "OPEN":
+        state = "open"
+    else:
+        state = None
+    total = (node.get("comments") or {}).get("totalCount")
+    return Fingerprint(
+        updated_at=node.get("updatedAt"),
+        state=state,
+        closed_at=node.get("closedAt"),
+        total_comments=total if isinstance(total, int) else None,
+    )
+
+
+def _search_nodes(
+    since: str, state: str, kinds: tuple[str, ...]
+) -> list[tuple[int, Fingerprint]]:
+    """(numero, empreinte) de chaque issue/PR de la fenetre, en un aller par lots.
+
+    L'etat de l'issue descend **avec** la liste (#29333) : plus de lecture
+    REST par issue pour savoir si elle est fermee.
+    """
+    out: list[tuple[int, Fingerprint]] = []
     seen: set[int] = set()
     for kind in kinds:
         query = f"repo:{REPO} is:{kind} updated:>={since}"
@@ -1219,12 +1526,27 @@ def list_issue_numbers(
                     continue
                 if number not in seen:
                     seen.add(number)
-                    numbers.append(number)
+                    out.append((number, _fingerprint_of(node)))
             page = data["pageInfo"]
             if not page["hasNextPage"]:
                 break
             after = page["endCursor"]
-    return numbers
+    return out
+
+
+def list_issue_numbers(
+    since: str, state: str, kinds: tuple[str, ...] = ("issue", "pr")
+) -> list[int]:
+    """Numeros des issues ET, par defaut, des PRs (#26791).
+
+    Le filtre ``is:issue`` laissait les PRs hors du filet : un Concern pose par
+    le mainteneur **sur une PR** n'etait vu par aucun organe avant le merge
+    (B.0) — trois Concerns sont restes ~20 h sans reponse le 2026-11-15. Les
+    deux types sont interroges **separement** (la syntaxe ``is:issue OR is:pr``
+    n'est pas garantie par l'API de recherche) puis fusionnes sans doublon,
+    issues d'abord. ``kinds=("issue",)`` restore l'ancien perimetre.
+    """
+    return [number for number, _ in _search_nodes(since, state, kinds)]
 
 
 def fetch_comments(number: int) -> list[Comment]:
@@ -1273,7 +1595,13 @@ def excluded_by_signature(reports: list[IssueReport]) -> dict[str, int]:
     return totals
 
 
-def render_text(reports: list[IssueReport], since: str, state: str, scanned: int) -> str:
+def render_text(
+    reports: list[IssueReport],
+    since: str,
+    state: str,
+    scanned: int,
+    unknown: list[IssueReport] | None = None,
+) -> str:
     unresolved = [(r, c) for r in reports for c in r.unresolved]
     total = sum(
         len(r.concerns)
@@ -1291,6 +1619,7 @@ def render_text(reports: list[IssueReport], since: str, state: str, scanned: int
     n_rem = len(unresolved) - n_conc - n_res - n_ext - n_ask - n_clo
     excluded = excluded_by_signature(reports)
     by_sig = ", ".join(f"{name} {count}" for name, count in sorted(excluded.items()))
+    unknown = unknown or []
     lines = [
         f"=== Remarques user sans reponse (issues {state}, depuis {since}) ===",
         f"{len(unresolved)} non resolu(s) — {n_conc} concern(s), {n_rem} "
@@ -1300,10 +1629,26 @@ def render_text(reports: list[IssueReport], since: str, state: str, scanned: int
         f"{len({r.number for r, _ in unresolved})} issue(s) ; "
         f"{scanned} issue(s) lue(s) ; "
         f"{sum(excluded.values())} commentaire(s) ecarte(s) par signature de "
-        f"lane ({by_sig or 'aucune'}).",
+        f"lane ({by_sig or 'aucune'})"
+        + (
+            f" ; {len(unknown)} issue(s) en lecture INCONNUE — jamais comptees "
+            f"comme sans Concern"
+            if unknown
+            else ""
+        )
+        + ".",
     ]
+    # #29333 : les lectures impossibles sont nommees — une issue non lue ne
+    # peut pas disparaitre du rendu.
+    for report in unknown:
+        lines.append(f"  - #{report.number} : lecture impossible — {report.unknown}")
     if not unresolved:
-        if sum(excluded.values()):
+        if unknown:
+            lines.append(
+                "Aucun non resolu parmi les issues LISIBLES — la fenetre n'est "
+                "pas verifiee en entier (voir les lectures INCONNUE ci-dessus)."
+            )
+        elif sum(excluded.values()):
             lines.append("Aucun non resolu — les commentaires ecartes sont comptes en tete.")
         else:
             lines.append("Aucun — le fil est propre sur la fenetre.")
@@ -1433,11 +1778,25 @@ def main(argv: list[str] | None = None) -> int:
         )
         return 2
 
+    fingerprints: dict[int, Fingerprint] = {}
     if args.issues:
         numbers = list(dict.fromkeys(args.issues))
     else:
         kinds = ("issue",) if args.issues_only else ("issue", "pr")
-        numbers = list_issue_numbers(args.since, args.state, kinds)
+        try:
+            pairs = _search_nodes(args.since, args.state, kinds)
+        except Exception as exc:
+            # #29333 : une liste illisible n'est PAS un « fil propre » : rien
+            # n'est recense, et la passe le dit.
+            print(
+                f"PASSE INCONNUE : la liste des issues n'a pas pu etre lue "
+                f"({type(exc).__name__} : {exc}) -- aucun recensement n'est "
+                f"publie, ce n'est pas un « fil propre »",
+                file=sys.stderr,
+            )
+            return 3
+        numbers = [number for number, _ in pairs]
+        fingerprints = {number: fp for number, fp in pairs}
     if args.limit:
         numbers = numbers[: args.limit]
 
@@ -1450,25 +1809,21 @@ def main(argv: list[str] | None = None) -> int:
     print(f"lecture de {len(numbers)} issue(s)…", file=sys.stderr)
 
     def work(number: int) -> IssueReport:
-        comments = fetch_comments(number)
+        try:
+            comments, state, closed_at = load_issue(
+                number, fingerprints.get(number), requested, cutoff
+            )
+        except Exception as exc:
+            # #29333 : une lecture en echec ne fait PLUS tomber la passe.
+            # L'issue est INCONNUE — elle n'est jamais comptee comme « sans
+            # Concern », et les autres issues sont recensees normalement.
+            return IssueReport(
+                number=number,
+                concerns=[],
+                unknown=f"{type(exc).__name__} : {exc}",
+            )
         if cutoff is not None:
             comments = [c for c in comments if c.when <= cutoff]
-        state, closed_at = "open", None
-        if "closed-over-remark" in requested:
-            meta = fetch_issue_state(number)
-            state = meta["state"] or "open"
-            closed_at = meta["closed_at"]
-            # ``--as-of`` fige aussi la fermeture : une issue fermee APRES
-            # l'instant fige etait encore ouverte a cet instant.
-            if closed_at and cutoff is not None:
-                try:
-                    frozen_when = datetime.strptime(
-                        closed_at, "%Y-%m-%dT%H:%M:%SZ"
-                    ).replace(tzinfo=timezone.utc)
-                except ValueError:
-                    frozen_when = None
-                if frozen_when is not None and frozen_when > cutoff:
-                    state, closed_at = "open", None
         return analyse_comments(
             number, comments, requested, state=state, closed_at=closed_at
         )
@@ -1478,6 +1833,8 @@ def main(argv: list[str] | None = None) -> int:
 
     # Les rapports qui ne portent QUE des ecarts sont conserves (#21621) : les
     # retirer ferait disparaitre du total publie les commentaires qu'on ecarte.
+    # Les rapports INCONNUS sont conserves aussi (#29333) : une issue non lue
+    # ne peut pas disparaitre du recensement.
     reports = [
         r
         for r in reports
@@ -1487,9 +1844,11 @@ def main(argv: list[str] | None = None) -> int:
         or r.externals
         or r.asks
         or r.excluded
+        or r.unknown
     ]
     unresolved = sum(len(r.unresolved) for r in reports)
     excluded = excluded_by_signature(reports)
+    unknown_reports = [r for r in reports if r.unknown]
 
     if args.json:
         payload = {
@@ -1528,6 +1887,14 @@ def main(argv: list[str] | None = None) -> int:
             "unresolved": unresolved,
             "excluded_total": sum(excluded.values()),
             "excluded_by_signature": excluded,
+            # #29333 : les lectures impossibles sont publiees A PART — une
+            # issue illisible n'est jamais un « sans Concern ».
+            "issues_unknown": len(unknown_reports),
+            "unknown": [
+                {"number": r.number, "reason": r.unknown} for r in unknown_reports
+            ],
+            # #17315 : la consommation sort avec le verdict, en JSON aussi.
+            "api_usage": dict(API_USAGE),
             "issues": [
                 r.as_dict()
                 for r in sorted(
@@ -1541,9 +1908,20 @@ def main(argv: list[str] | None = None) -> int:
         }
         print(json.dumps(payload, ensure_ascii=False, indent=2))
     else:
-        print(render_text(reports, args.since, args.state, len(numbers)))
+        print(render_text(reports, args.since, args.state, len(numbers), unknown_reports))
 
-    if args.fail_on_open and unresolved:
+    # #17315 : la consommation sort sur stderr, comme le fait B.0 — un
+    # compteur publie n'est lu par personne s'il reste dans le JSON.
+    print(
+        f"API-USAGE (#17315) : rest={API_USAGE['rest']} "
+        f"graphql={API_USAGE['graphql']} "
+        f"rest_304={API_USAGE['rest_304']}",
+        file=sys.stderr,
+    )
+
+    # #29333 : une lecture impossible est un constat NON resolu — le gate
+    # `--fail-on-open` ne peut pas rendre verte une passe degradee.
+    if args.fail_on_open and (unresolved or unknown_reports):
         return 1
     return 0
 

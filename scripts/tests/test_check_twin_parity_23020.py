@@ -35,9 +35,15 @@ import pytest
 REPO_ROOT = Path(__file__).resolve().parents[2]
 CHECK_PATH = REPO_ROOT / "scripts" / "notebook_tools" / "check_twin_parity.py"
 
-spec = importlib.util.spec_from_file_location("check_twin_parity", CHECK_PATH)
+# #29306 : l'organe est charge sous un nom qui n'entre pas en collision avec
+# son import par nom (`import check_twin_parity`) et n'est JAMAIS inscrit dans
+# `sys.modules`. L'inscription ecrasait l'objet module vu par les tests qui
+# l'importent par nom, et rendait leur verdict dependant de l'ordre de
+# collecte (14 echecs quand `test_twin_registry_integrity` etait collecte
+# avant ce fichier). Meme mecanisme que les tests charges par chemin du
+# repertoire `notebook_tools/tests`, qui n'inscrivent rien.
+spec = importlib.util.spec_from_file_location("check_twin_parity_23020", CHECK_PATH)
 mod = importlib.util.module_from_spec(spec)
-sys.modules["check_twin_parity"] = mod
 spec.loader.exec_module(mod)
 
 PY_REL = "Notebooks/Serie-01/Twin-01-Python.ipynb"
