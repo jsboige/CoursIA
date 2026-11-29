@@ -14,6 +14,7 @@ import os
 import base64
 import json
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -273,6 +274,12 @@ class ScriptedRunner:
         # lecture ILLISIBLE (quota, 5xx).
         pr_files: dict[int, list[str]] | None = None,
         pr_files_rc: int = 0,
+        # #29225 : rc du retrait d'un worktree de passe. 0 = retrait
+        # applique ; non nul = refus de git (le residu reste en place).
+        worktree_remove_rc: int = 0,
+        # #29225 : racine du depot (pour resoudre un chemin RELATIF de
+        # worktree dans le retrait simule).
+        worktree_base: Path | None = None,
     ):
         self.rest_reviews = list(rest_reviews or [])
         self.user_types = user_types or {}
@@ -342,6 +349,8 @@ class ScriptedRunner:
         # #27684 : fichiers d'une PR en REST pagine.
         self.pr_files = pr_files or {}
         self.pr_files_rc = pr_files_rc
+        self.worktree_remove_rc = worktree_remove_rc
+        self.worktree_base = worktree_base
         self.calls: list[tuple[list[str], dict | None]] = []
         self.sleeps: list[float] = []
 
@@ -598,6 +607,19 @@ class ScriptedRunner:
             return mr.RunResult(0, self.main_sha + "\n", "")
         if c[:1] == ["git"] and "worktree" in c:
             # Retrait du worktree de passe : rien a faire dans un test.
+            # Exception : `worktree remove <chemin>` APPLIQUE reellement le
+            # retrait (le dossier disparait), comme le fait git -- c'est ce
+            # qui rend le temoin de la purge mesurable.
+            if "remove" in c:
+                if self.worktree_remove_rc != 0:
+                    return mr.RunResult(self.worktree_remove_rc, "", "refus mesure")
+                for arg in reversed(c):
+                    if "premerge-passe-" in arg:
+                        cible = Path(arg)
+                        if not cible.is_absolute() and self.worktree_base:
+                            cible = Path(self.worktree_base) / cible
+                        shutil.rmtree(cible, ignore_errors=True)
+                        break
             return mr.RunResult(0, "", "")
         if len(c) > 1 and "check_twin_index_collisions.py" in c[1]:
             return mr.RunResult(self.twin_rc, self.twin_stdout, "")
@@ -685,6 +707,33 @@ def test_skip_draft(tmp_path):
     assert lines[-1]["verdict"] == "skipped" and lines[-1]["reason"] == "draft"
     # les organes couteux ne sont jamais appeles sur un brouillon
     assert not any("check_unaddressed_nits.py" in flat for flat in runner.flat())
+
+
+def test_skip_pr_deja_fusionnee_sans_organe(tmp_path):
+    """#28887 : une PR fusionnee pendant la passe est ecartee a l'etape 0,
+    sans payer fichiers, approbation, index de pile ni sondage REST."""
+    view = default_view()
+    view["state"] = "MERGED"
+    runner = ScriptedRunner(views={123: view})
+    rc, lines, _ = run_organ(tmp_path, runner, extra=("--apply",))
+    assert rc == 0
+    assert lines[-1]["verdict"] == "skipped"
+    assert lines[-1]["reason"] == "not-open:merged"
+    # Seul le rechauffage de debut de passe lit la PR en REST : apres la vue
+    # `gh pr view 123`, plus aucun appel (ni fichiers, ni pile, ni B.0).
+    flat = runner.flat()
+    vue = max(i for i, f in enumerate(flat) if f.startswith("gh pr view 123"))
+    assert flat[vue + 1:] == []
+
+
+def test_pr_ouverte_avec_etat_reste_evaluee(tmp_path):
+    """#28887 : le champ `state` a OPEN ne change rien au parcours."""
+    view = default_view()
+    view["state"] = "OPEN"
+    runner = ScriptedRunner(views={123: view})
+    rc, lines, _ = run_organ(tmp_path, runner)
+    assert rc == 0
+    assert lines[-1]["verdict"] == "would-merge"
 
 
 def test_pr_sans_aucun_dossier_comment_merges(tmp_path):
@@ -3895,6 +3944,78 @@ def _combined_calls(runner):
 
 def _cleanup_calls(runner):
     return [c for c in runner.cmds() if "--cleanup" in c]
+
+
+def test_purge_retire_worktree_de_pid_mort_sans_force(tmp_path, monkeypatch, capsys):
+    racine = tmp_path / ".tmp"
+    candidat = racine / "premerge-passe-222"
+    candidat.mkdir(parents=True)
+    (candidat / "marker.txt").write_text("residu")
+    monkeypatch.setattr(mr, "REPO_ROOT", tmp_path)
+    monkeypatch.setattr(mr.session_hygiene, "pid_etat", lambda pid: (False, None))
+    runner = ScriptedRunner(worktree_base=tmp_path)
+    mr.purger_worktrees_passe_orphelins(runner, {})
+    assert not candidat.exists()
+    remove = next(c for c in runner.cmds() if "worktree" in c)
+    assert "remove" in remove and "--force" not in remove
+    # Le chemin est RELATIF au depot (#26102) : jamais un chemin de machine.
+    assert remove[-1] == ".tmp/premerge-passe-222", remove
+    assert "222" in capsys.readouterr().out
+
+
+def test_purge_pid_vivant_intouchable(tmp_path, monkeypatch):
+    racine = tmp_path / ".tmp"
+    candidat = racine / "premerge-passe-222"
+    candidat.mkdir(parents=True)
+    monkeypatch.setattr(mr, "REPO_ROOT", tmp_path)
+    monkeypatch.setattr(mr.session_hygiene, "pid_etat", lambda pid: (True, None))
+    runner = ScriptedRunner(worktree_base=tmp_path)
+    mr.purger_worktrees_passe_orphelins(runner, {})
+    assert candidat.is_dir()
+    assert not runner.cmds()
+
+
+def test_purge_pid_mort_git_refuse_ne_force_ni_ne_supprime(tmp_path, monkeypatch, capsys):
+    candidat = tmp_path / ".tmp" / "premerge-passe-222"
+    candidat.mkdir(parents=True)
+    (candidat / "marker.txt").write_text("residu")
+    monkeypatch.setattr(mr, "REPO_ROOT", tmp_path)
+    monkeypatch.setattr(mr.session_hygiene, "pid_etat", lambda pid: (False, None))
+    runner = ScriptedRunner(worktree_remove_rc=1, worktree_base=tmp_path)
+    mr.purger_worktrees_passe_orphelins(runner, {})
+    assert candidat.is_dir()
+    remove = next(c for c in runner.cmds() if "worktree" in c)
+    assert "--force" not in remove
+    assert "refuse" in capsys.readouterr().out
+
+
+def test_purge_retire_dossier_vide_pid_mort(tmp_path, monkeypatch, capsys):
+    """Un dossier vide HORS REGISTRE part apres l'echec du retrait par git.
+
+    C'est le cas mesure le 28/11 : le worktree avait ete retire a la main,
+    le dossier vide restait. Git ne le connait plus -- il refuse -- et la
+    purge l'evacue alors.
+    """
+    candidat = tmp_path / ".tmp" / "premerge-passe-222"
+    candidat.mkdir(parents=True)
+    monkeypatch.setattr(mr, "REPO_ROOT", tmp_path)
+    monkeypatch.setattr(mr.session_hygiene, "pid_etat", lambda pid: (False, None))
+    runner = ScriptedRunner(worktree_remove_rc=1, worktree_base=tmp_path)
+    mr.purger_worktrees_passe_orphelins(runner, {})
+    assert not candidat.exists()
+    assert "residu vide" in capsys.readouterr().out
+
+
+def test_purge_ignore_le_worktree_de_la_passe_courante(tmp_path, monkeypatch):
+    """Le worktree de la passe EN COURS n'est jamais un residu."""
+    candidat = tmp_path / ".tmp" / f"premerge-passe-{os.getpid()}"
+    candidat.mkdir(parents=True)
+    monkeypatch.setattr(mr, "REPO_ROOT", tmp_path)
+    monkeypatch.setattr(mr.session_hygiene, "pid_etat", lambda pid: (False, None))
+    runner = ScriptedRunner(worktree_base=tmp_path)
+    mr.purger_worktrees_passe_orphelins(runner, {})
+    assert candidat.is_dir()
+    assert not runner.cmds()
 
 
 def test_le_contexte_de_passe_nomme_un_worktree_par_passe():
