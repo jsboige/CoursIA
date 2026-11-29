@@ -38,7 +38,7 @@ import fix_nav_chain_orphans as fix  # noqa: E402
 SERIES = "MyIA.AI.Notebooks/Serie"
 
 
-def _nb(nav: str, kernel: str = "python3"):
+def _nb(nav: str, kernel: str = "python3", language: str = "python"):
     """Notebook synthetique canonique : une cellule markdown de navigation."""
     return {
         "cells": [
@@ -47,19 +47,20 @@ def _nb(nav: str, kernel: str = "python3"):
              "execution_count": 1, "outputs": []},
         ],
         "metadata": {
-            "kernelspec": {"display_name": "Python 3", "language": "python",
+            "kernelspec": {"display_name": "Python 3", "language": language,
                            "name": kernel},
-            "language_info": {"name": "python"},
+            "language_info": {"name": language},
         },
         "nbformat": 4, "nbformat_minor": 5,
     }
 
 
-def _write(root: Path, rel: str, nav: str, kernel: str = "python3") -> Path:
+def _write(root: Path, rel: str, nav: str, kernel: str = "python3",
+           language: str = "python") -> Path:
     """Ecrit un carnet CANONIQUE (indent=1, ensure_ascii=False, LF final)."""
     path = root / rel
     path.parent.mkdir(parents=True, exist_ok=True)
-    payload = json.dumps(_nb(nav, kernel), ensure_ascii=False, indent=1) + "\n"
+    payload = json.dumps(_nb(nav, kernel, language), ensure_ascii=False, indent=1) + "\n"
     path.write_bytes(payload.encode("utf-8"))
     return path
 
@@ -247,6 +248,53 @@ class TestDonorRules:
         plan = fix.build_plan(nbs)
         repair = _by_target(plan)[f"{SERIES}/S02-B_en.ipynb"]
         assert repair["label"] == "English →"
+
+
+class TestLetteredVariant:
+    """Le jumeau a LETTRE d'accretion (`SL-01` / `SL-01b`).
+
+    Mesure du 2026-11-29 (`origin/main`) : `SL-01b-LogicalLearning-Lean` se
+    declare « jumeau natif » de `SL-01-LogicalLearning-Python` (cellule 0, lue
+    firsthand) et lui renvoie deja le lien. Le lien qui manque est donc le
+    lien de VARIANTE -- et non un cran de chaine : `SL-01` porte deja son
+    cran d'aval (`SL-02`), et `SL-01b` est son jumeau Lean, pas le carnet
+    suivant. Ecrire `Suivant >>` dans la ligne de navigation de `SL-01`
+    apprendrait au lecteur une FAUSSE succession.
+    """
+
+    LETTRED = [
+        ("SL-00-Entry-Python",
+         "**Navigation** : [Index](../README.md) | [SL-01](SL-01-LogicalLearning-Python.ipynb)"),
+        ("SL-01-LogicalLearning-Python",
+         "**Navigation** : [Index](../README.md) | [EBL & RBL >>](SL-02-KnowledgeBasedLearning-Python.ipynb)"),
+        ("SL-02-KnowledgeBasedLearning-Python",
+         "**Navigation** : [Index](../README.md)"),
+        ("SL-03-Isolated-Python", "**Navigation** : [Index](../README.md)"),
+    ]
+
+    def _series(self, tmp_path):
+        nbs = _tree(tmp_path, self.LETTRED)
+        lean = _write(
+            tmp_path, f"{SERIES}/SL-01b-LogicalLearning-Lean.ipynb",
+            "**Navigation** : [SL-01 - Logical Learning](SL-01-LogicalLearning-Python.ipynb)",
+            kernel="lean4-wsl", language="lean")
+        return nbs + [lean]
+
+    def test_topic_key_ignores_the_accretion_letter(self):
+        assert fix.topic_key("SL-01-LogicalLearning") == \
+            fix.topic_key("SL-01b-LogicalLearning")
+
+    def test_another_topic_keeps_its_own_key(self):
+        assert fix.topic_key("SL-12-DifferentiableLogicGateNetworks") != \
+            fix.topic_key("SL-12b-SpectralLogicSynthesis")
+
+    def test_the_lettered_twin_owns_the_variant_link(self, tmp_path):
+        nbs = self._series(tmp_path)
+        plan = fix.build_plan(nbs)
+        repair = _by_target(plan)[f"{SERIES}/SL-01b-LogicalLearning-Lean.ipynb"]
+        assert repair["donor"] == f"{SERIES}/SL-01-LogicalLearning-Python.ipynb"
+        assert repair["tier"] == "jumeau"
+        assert repair["label"] == "Version Lean"
 
 
 class TestChaineTier:

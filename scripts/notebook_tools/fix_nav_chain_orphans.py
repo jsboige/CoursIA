@@ -28,6 +28,17 @@ La regle du donneur, par ordre de preuve decroissante
    est alors le lien de VARIANTE, celui que le depot ecrit deja partout sous
    la forme `Version C#` / `Version Rust` / `English →` : le lien APPARTIENT
    au carnet de reference, c'est sa place.
+
+   La LETTRE d'accretion de l'ordinal ne fait pas partie de la notion :
+   `SL-01-LogicalLearning` (Python) et `SL-01b-LogicalLearning-Lean` (Lean)
+   sont la meme notion dans deux runtimes -- le second se declare lui-meme
+   « jumeau natif » du premier (cellule 0, lue le 2026-11-29). La cle de
+   notion ne les voit pas (`01` et `01b` different) : c'est `topic_key`
+   (sujet + ordinal, lettre ignoree) qui les rapproche, et le lien ecrit
+   est alors `Version Lean` -- un lien de VARIANTE. Ecrit `Suivant >>`, il
+   mentirait sur la direction : `SL-01` porte deja son cran d'aval (`SL-02`).
+   Mesure de l'effet sur le plan complet du 2026-11-29 : **une seule**
+   proposition change sur 34 (celle-la).
 2. **Reciproque** -- l'orpheline pointe deja vers un membre de sa serie, et ce
    membre ne pointe pas vers elle. L'arete existante PROUVE l'intention : il
    manque l'arete retour. C'est le cas ou le jumeau n'existe pas ou ne peut
@@ -192,6 +203,60 @@ def ordinal_of(stem: str):
     """
     m = _ORDINAL_RE.search(stem)
     return int(m.group(1)) if m else None
+
+
+# L'ordinal porte parfois une LETTRE d'accretion : `SL-01b` est l'accretion
+# de `SL-01`. La lettre ne fait pas partie du NOM de la notion :
+# `SL-01-LogicalLearning` (Python) et `SL-01b-LogicalLearning-Lean` (Lean)
+# sont la meme notion dans deux runtimes -- le second se declare lui-meme
+# « jumeau natif » du premier (cellule 0, lue le 2026-11-29). Sans cette
+# distinction, la cle de notion ne voit pas le jumeau et le lien ecrit
+# ment sur la direction.
+_ORDINAL_TOKEN_RE = re.compile(r"(?<![0-9A-Za-z])(\d+)([a-z]?)(?![0-9A-Za-z])")
+
+
+def topic_key(stem: str) -> str:
+    """Cle de SUJET : le nom sans son ordinal (et sa lettre) ni son noyau.
+
+    `SL-01-LogicalLearning` et `SL-01b-LogicalLearning-Lean` donnent la meme
+    cle (`sl logicallearning`) : c'est ce qui permet de reconnaitre le
+    jumeau que `notion_key` ne voit pas.
+    """
+    base = _ORDINAL_TOKEN_RE.sub(" ", notion_key(stem), count=1)
+    return re.sub(r"[\s\-_]+", " ", base).strip().lower()
+
+
+def language_of_path(path: Path) -> str:
+    """Runtime annonce par le carnet sur disque. '' si le carnet est illisible."""
+    try:
+        nb = json.loads(path.read_bytes().decode("utf-8"))
+    except (OSError, json.JSONDecodeError, UnicodeDecodeError):
+        return ""
+    return language_of(nb)
+
+
+def is_variant_of(a: Path, b: Path) -> bool:
+    """`a` et `b` sont-ils la meme notion dans deux runtimes ?
+
+    Trois conditions, toutes necessaires :
+
+    - le **sujet** est identique (`topic_key`) ;
+    - l'**ordinal** est identique, lettre d'accretion ignoreee (`01` et `01b`
+      designent le meme rang de serie) ;
+    - le **runtime** differe : sans cela, ce serait le meme carnet.
+    """
+    oa, ob = ordinal_of(a.stem), ordinal_of(b.stem)
+    if oa is None or ob is None or oa != ob:
+        return False
+    if topic_key(a.stem) != topic_key(b.stem):
+        return False
+    return language_of_path(a) != language_of_path(b)
+
+
+def has_letter_accretion(stem: str) -> bool:
+    """Le token d'ordinal porte-t-il une lettre d'accretion (`SL-01b`) ?"""
+    m = _ORDINAL_TOKEN_RE.search(notion_key(stem))
+    return bool(m and m.group(2))
 
 
 def ordinal_key(stem: str):
@@ -673,14 +738,26 @@ def _pick_donor(orphan, candidates, outbound, members, repaired, survivor=None):
     # candidats (`le donneur nomme deja l'orpheline`).
     aimed = [s for s in candidates if s in outbound.get(orphan, ())]
     twins = [s for s in candidates if notion_key(s.stem) == notion_key(orphan.stem)]
-    if twins:
+    # Le jumeau peut porter une LETTRE d'accretion (`SL-01b-...-Lean`) :
+    # `notion_key` ne voit pas la variante, `is_variant_of` la voit.
+    variants = (
+        [] if twins else [s for s in candidates if is_variant_of(s, orphan)]
+    )
+    if twins or variants:
+        pool = twins or variants
         # Preference : le jumeau vise par l'orpheline, puis le jumeau sans
         # suffixe (la reference du depot), puis l'ordre alphabetique -- jamais
         # le hasard.
-        aimed_twins = [s for s in twins if s in aimed]
+        aimed_twins = [s for s in pool if s in aimed]
         if aimed_twins:
             return sorted(aimed_twins, key=lambda p: p.stem)[0], "jumeau", ""
-        return sorted(twins, key=lambda p: (_lang_rank(p), p.stem))[0], "jumeau", ""
+        if variants and not twins:
+            # La REFERENCE -- le nom sans lettre d'accretion -- porte le lien
+            # de variante : `SL-01` porte le lien vers son jumeau Lean
+            # `SL-01b`, pas l'inverse.
+            base = [s for s in variants if not has_letter_accretion(s.stem)]
+            pool = base or variants
+        return sorted(pool, key=lambda p: (_lang_rank(p), p.stem))[0], "jumeau", ""
     if aimed:
         return sorted(aimed, key=lambda p: p.stem)[0], "reciproque", ""
     return _chain_donor(orphan, candidates, members, repaired, survivor)
@@ -759,6 +836,8 @@ def _tier(donor, orphan, outbound) -> str:
     """
     if notion_key(donor.stem) == notion_key(orphan.stem):
         return "jumeau"
+    if is_variant_of(donor, orphan):
+        return "jumeau"
     if donor in outbound.get(orphan, ()):
         return "reciproque"
     return "chaine"
@@ -816,16 +895,17 @@ def _label(donor: Path, orphan: Path, tier: str, members) -> str:
       ment sur la direction (`Suivant >>` vers un carnet qui n'est pas le
       suivant) serait pire qu'un libelle neutre.
     """
-    if notion_key(donor.stem) == notion_key(orphan.stem):
+    same_notion = notion_key(donor.stem) == notion_key(orphan.stem)
+    if not same_notion:
+        # Jumeau a LETTRE d'accretion (`SL-01` / `SL-01b`) : meme sujet,
+        # meme rang, deux runtimes -- la variante porte le lien de VARIANTE.
+        same_notion = is_variant_of(donor, orphan)
+    if same_notion:
         if orphan.stem.endswith("_en"):
             # Variante linguistique : le donneur est la version FR de la cible.
             # Le depot ecrit deja `[English →]` (3 occurrences mesurees).
             return "English →"
-        try:
-            orphan_nb = json.loads(orphan.read_text(encoding="utf-8"))
-        except (OSError, json.JSONDecodeError, UnicodeDecodeError):
-            orphan_nb = {}
-        lang = language_of(orphan_nb)
+        lang = language_of_path(orphan)
         if lang:
             return f"Version {lang}"
         return orphan.stem
