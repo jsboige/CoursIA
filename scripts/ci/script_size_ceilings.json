@@ -6,12 +6,12 @@
   "new_script_max_lines": 800,
   "tracked": {
     "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/prover/provers.py": {
-      "lines": 2928,
-      "note": "Provers Lean (`prove_sorry`, 922 lignes) : cible T7 (second rang). Plafond pose sur la taille du 13/11."
+      "lines": 2986,
+      "note": "Provers Lean (`prove_sorry`, 922 lignes) : cible T7 (second rang). Plafond pose sur la taille du 13/11. Releve au 29/11 pour #1453 (PR #29123) : le refus d'organe de bout en bout ajoute le triage a trois etats de la re-verification (verifie / inconnu / refuse), l'archivage du verifie, le patch de scaffold de l'inconnu et la restauration de la candidate apres un refus (+58 lignes, 2928 -> 2986). La logique de re-verification existante n'est pas dupliquee : elle est appelee par les nouveaux legs."
     },
     "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/prover/tools.py": {
-      "lines": 3426,
-      "note": "Outils du prover Lean : cible T7 (second rang). Plafond pose sur la taille du 13/11."
+      "lines": 3429,
+      "note": "Outils du prover Lean : cible T7 (second rang). Plafond pose sur la taille du 13/11. Releve au 29/11 pour #1453 (PR #29123) : la re-verification force la compilation et contourne le cache de contenu (+3 lignes, 3426 -> 3429)."
     },
     "scripts/check_adjoint_prevalidation.py": {
       "lines": 4383,
