@@ -300,3 +300,7 @@ Les carnets reprennent notamment des projets étudiants consacrés à Norvig et 
 ### Audit des corpus en C#
 
 [Sudoku-20 — Audit des corpus en C#](Sudoku-20-CorpusAudit-CSharp.ipynb) accompagne la [version Python](Sudoku-20-CorpusAudit-Python.ipynb) : il porte en BCL la propagation de Norvig et le comptage plafonné, sur les mêmes trois corpus.
+
+### Mesures de difficulté en C#
+
+[Sudoku-21 — Mesures de difficulté en C#](Sudoku-21-DifficultyMeasures-CSharp.ipynb) accompagne la [version Python](Sudoku-21-DifficultyMeasures-Python.ipynb) : il réimplémente en BCL les organes de la série — lecture des corpus, propagation, recherche MRV, algorithme X à liens dansants — sous leurs noms de référence, rejoue les quatre mesures sur les mêmes corpus, et retrouve par une assertion exécutable chaque valeur affichée par la source Python. Les empreintes d'organes y sont des données citées de la source, non recalculées.
