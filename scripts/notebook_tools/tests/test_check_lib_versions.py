@@ -2014,3 +2014,819 @@ def test_versioned_fallback_is_advisory_in_changed_mode(tmp_path, capsys, monkey
     report = json.loads(capsys.readouterr().out)
     assert rc == 0 and report["findings"] == []
     assert report["advisories"][0]["notebook"] == "nb.ipynb"
+
+
+# --------------------------------------------------------------------------
+# Verrou de siege (#29157)
+# --------------------------------------------------------------------------
+#
+# La banniere de sortie d'un carnet .NET porte les versions du POSTE qui l'a
+# execute. Une re-execution ailleurs change ces versions ET les nombres des
+# sorties sans qu'aucun epinglage de cellule ne bouge : les gardes des
+# epinglages ne voient rien. Le siege verrouille ces versions.
+
+SEAT_SERIES = "ML/Demo"
+SERIES_DIR = f"MyIA.AI.Notebooks/{SEAT_SERIES}"
+CSHARP_NB = f"{SERIES_DIR}/2.2-Descente-de-gradient-CSharp.ipynb"
+PYTHON_NB = f"{SERIES_DIR}/2.14-Explicabilite-SHAP-LIME.ipynb"
+BANNER = ".NET 10.0.14 | CPython 3.13.16 | NumPy 2.4.4 | Python.NET 3.1.0.0"
+PYTHONNET_LIBRARY = {"id": "pythonnet", "ecosystem": "nuget", "canonical": "3.1.0"}
+
+
+def _runtime_facts() -> list[dict]:
+    return [
+        {"id": "dotnet-runtime", "labels": [".NET"], "expected": "10.0.14"},
+        {"id": "cpython", "labels": ["CPython", "Python"], "expected": "3.13.16"},
+        {"id": "numpy", "labels": ["NumPy"], "expected": "2.4.4"},
+        # Sans `expected` : la version verrouillee est la canonique NuGet.
+        {"id": "pythonnet", "labels": ["Python.NET"]},
+    ]
+
+
+def _seat_manifest(
+    tmp_path: Path,
+    facts: list[dict],
+    languages: list[str] | None = None,
+    libraries: list[dict] | None = None,
+    allowlist: list[dict] | None = None,
+) -> clv.Manifest:
+    seat: dict = {"id": "siege-demo", "series": SEAT_SERIES, "facts": facts}
+    if languages is not None:
+        seat["languages"] = languages
+    path = tmp_path / "manifest.json"
+    path.write_text(
+        json.dumps(
+            {
+                "schema_version": 1,
+                "libraries": [PYTHONNET_LIBRARY] + (libraries or []),
+                "seats": [seat],
+                "allowlist": allowlist or [],
+            }
+        ),
+        encoding="utf-8",
+    )
+    return clv.load_manifest(path)
+
+
+def _seat(tmp_path: Path, **kwargs):
+    manifest = _seat_manifest(tmp_path, kwargs.pop("facts", _runtime_facts()), **kwargs)
+    return manifest, clv.CanonicalResolver(manifest, tmp_path)
+
+
+def _kernel(payload: dict, language: str, name: str) -> dict:
+    payload["metadata"]["kernelspec"] = {"name": name, "language": language}
+    return payload
+
+
+def _csharp(outputs: list[str]) -> dict:
+    return _kernel(_notebook_with_outputs(outputs), "C#", ".net-csharp")
+
+
+def _python(outputs: list[str]) -> dict:
+    return _kernel(_notebook_with_outputs(outputs), "python", "python3")
+
+
+def _write(root: Path, relative: str, payload: dict) -> Path:
+    path = root / relative
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(payload), encoding="utf-8")
+    return path
+
+
+# --- Grammaire de la banniere ----------------------------------------------
+def test_la_banniere_est_lue_sans_dependre_de_l_ordre_des_segments():
+    """Forme relevee dans le corpus : l'ordre varie d'un carnet a l'autre."""
+    segments = clv.banner_segments(
+        ".NET 10.0.14 | TorchSharp 0.107.0.0 | Python.NET 3.0.5.0 | "
+        "CPython 3.13.16 (main, Oct 14 2026, 01:04:01) [Clang 23.1.3 ] | Pillow 13.0.0"
+    )
+    for fact in ((".NET", "10.0.14"), ("Python.NET", "3.0.5.0"), ("Pillow", "13.0.0")):
+        assert fact in segments
+    # Le fait CPython est la version de l'interpreteur ; `23.1.3` est celle
+    # du compilateur de la ligne de compilation, un autre fait.
+    assert segments.count(("CPython", "3.13.16")) == 1
+
+
+def test_un_segment_sans_version_n_est_pas_un_fait():
+    segments = clv.banner_segments(
+        ".NET 10.0.13 | Python 3.13.16 | packaged by conda-forge | "
+        "(main, Oct 13 2026, 16:50:31) [MSC v.1944 64 bit (AMD64)] | NumPy 2.4.2"
+    )
+    assert segments == [(".NET", "10.0.13"), ("Python", "3.13.16"), ("NumPy", "2.4.2")]
+
+
+def test_le_marqueur_de_construction_local_fait_partie_de_la_version_lue():
+    """`2.14.1+cpu` et `2.14.1+cu128` sont deux builds : le siege lit le sien."""
+    assert clv.banner_segments("torch 2.14.1+cpu | numpy 2.4.6") == [
+        ("torch", "2.14.1+cpu"),
+        ("numpy", "2.4.6"),
+    ]
+
+
+def test_le_marqueur_de_construction_local_tiret_fait_partie_de_la_version_lue():
+    """`2.4.4-local` est un build comme `2.4.4+cpu` : le tiret ne passe pas.
+
+    Angle mort mesure par la revue Hermes sur #29223 (cycle 23 du 28/11) :
+    la regex ne lisait que le marqueur `+`, si bien qu'un build local ecrit
+    avec un tiret etait lu sans son suffixe -- donc lu egal au verrou, sans
+    constat. Le meme test, meme nom de famille, epingle les deux formes.
+    """
+    assert clv.banner_segments("torch 2.4.4-local | numpy 2.4.6") == [
+        ("torch", "2.4.4-local"),
+        ("numpy", "2.4.6"),
+    ]
+    assert clv.banner_segments("Python.NET 3.1.0.0-local | torch 2.4.6") == [
+        ("Python.NET", "3.1.0.0-local"),
+        ("torch", "2.4.6"),
+    ]
+    assert clv.banner_segments(".NET 10.0.14-rc1 | Python 3.13.16") == [
+        (".NET", "10.0.14-rc1"),
+        ("Python", "3.13.16"),
+    ]
+
+
+def test_un_build_local_tiret_est_un_constat_de_siege(tmp_path):
+    """De la banniere au constat : le tiret ne peut pas passer le verrou.
+
+    L'extraction seule ne suffit pas -- il faut que le siege VOIE la
+    difference entre `2.4.4` et `2.4.4-local`. Avant le correctif, le
+    suffixe etant tronque, la banniere etait lue `2.4.4`, egale au verrou :
+    aucun constat.
+    """
+    manifest, resolver = _seat(tmp_path)
+    head = _csharp([BANNER.replace("NumPy 2.4.4", "NumPy 2.4.4-local")])
+    findings = clv.seat_findings(CSHARP_NB, head, manifest, resolver)
+    assert [(item["kind"], item["library"], item["version"]) for item in findings] == [
+        ("seat_drift", "numpy", "2.4.4-local"),
+    ]
+
+
+def test_le_libelle_est_le_mot_colle_a_la_version():
+    # Une version sans libelle, ou un nombre isole, n'est pas un fait ;
+    # `C# / .NET 10.0.15` porte le fait `.NET`.
+    assert clv.banner_segments("10.0.14 | suite") == []
+    assert clv.banner_segments("64 bit | 1944 | suite") == []
+    assert clv.banner_segments("C# / .NET 10.0.15 | suite") == [(".NET", "10.0.15")]
+
+
+def test_l_alias_python_ne_lit_jamais_le_segment_python_net(tmp_path):
+    """`Python` est un alias de CPython ; `Python.NET` est un autre fait."""
+    manifest, _resolver = _seat(tmp_path)
+    seat = manifest.seats[0]
+    observed, unlocked = clv.read_seat_banner(
+        CSHARP_NB, _csharp([".NET 10.0.14 | Python 3.13.16 | Python.NET 3.1.0.0"]), seat
+    )
+    by_fact = {item.fact: (item.label, item.version) for item in observed}
+    assert by_fact["cpython"] == ("Python", "3.13.16")
+    assert by_fact["pythonnet"] == ("Python.NET", "3.1.0.0")
+    assert unlocked == {}
+    # Un fait se lit LA OU il est observe : une banniere sans CPython ne le
+    # fait pas naitre.
+    observed, _ = clv.read_seat_banner(
+        CSHARP_NB, _csharp([".NET 10.0.14 | Python.NET 3.1.0.0"]), seat
+    )
+    assert {item.fact for item in observed} == {"dotnet-runtime", "pythonnet"}
+
+
+def test_une_ligne_de_resultats_a_tubes_n_est_pas_une_banniere(tmp_path):
+    """Formes relevees dans le corpus : le mot colle a la version est `=`."""
+    manifest, resolver = _seat(tmp_path)
+    payload = _csharp([
+        "Référence Python citée = 1.404E-002 | écart absolu = 1.738E-003 "
+        "| tolérance = 3.000E-001",
+        "sigma =   0.5 | MSE test = 3.268E-002 | Python cité = 2.478E-001 "
+        "| écart = 2.151E-001",
+        # La prose sans separateur de segment n'est pas une banniere.
+        "Runtime .NET 10.0.15 ; OR-Tools 9.15.6755 charge depuis le cache",
+    ])
+    assert clv.read_seat_banner(CSHARP_NB, payload, manifest.seats[0]) == ([], {})
+    assert clv.seat_findings(CSHARP_NB, payload, manifest, resolver) == []
+
+
+# --- Perimetre du siege -----------------------------------------------------
+def test_kernel_language_normalise_les_graphies_du_langage_et_du_kernel():
+    assert clv._normalize_language("C#") == "c#"
+    assert clv._normalize_language("csharp") == "c#"
+    assert clv._normalize_language("Python") == "python"
+    # Sans `language`, le nom du kernel dit celui des kernels .NET.
+    kernelspec = {"metadata": {"kernelspec": {"name": ".net-csharp"}}}
+    assert clv.kernel_language(kernelspec) == "c#"
+    assert clv.kernel_language({"metadata": {"kernelspec": {"name": "python3"}}}) == ""
+    assert clv.kernel_language({"metadata": {}}) == ""
+    assert clv.kernel_language({}) == ""
+
+
+def test_le_siege_borne_aux_carnets_csharp_ne_juge_pas_les_carnets_python(tmp_path):
+    """Une serie, deux postes : le verrou de l'un ne fait pas de constat sur l'autre.
+
+    Les carnets Python de la serie impriment eux aussi une banniere a tubes,
+    avec les versions de LEUR environnement : sans la borne de langage, le
+    verrou du poste .NET les rougeait.
+    """
+    manifest, resolver = _seat(tmp_path, languages=["C#"])
+    payload = _python(["numpy 2.3.5 | sklearn 1.6.1"])
+    assert clv.seats_for_notebook(manifest, PYTHON_NB, payload) == []
+    assert clv.seat_findings(PYTHON_NB, payload, manifest, resolver) == []
+    assert clv.seat_advisories(PYTHON_NB, payload, manifest) == []
+    assert clv.delta_seat_findings(PYTHON_NB, None, payload, manifest, resolver) == []
+    # Le carnet C# de la meme serie, lui, releve du siege.
+    assert clv.seats_for_notebook(manifest, CSHARP_NB, _csharp([BANNER])) == manifest.seats
+
+
+def test_un_siege_declare_avec_une_autre_graphie_couvre_le_meme_kernel(tmp_path):
+    manifest, _resolver = _seat(tmp_path, languages=["csharp"])
+    assert clv.seats_for_notebook(manifest, CSHARP_NB, _csharp([BANNER])) == manifest.seats
+
+
+def test_le_siege_sans_langage_couvre_la_serie_entiere_mais_jamais_une_autre(tmp_path):
+    manifest, resolver = _seat(tmp_path)
+    assert clv.seats_for_notebook(manifest, PYTHON_NB, _python(["numpy 2.3.5"])) == manifest.seats
+    other = "MyIA.AI.Notebooks/RL/RL-06-DQN.ipynb"
+    assert clv.seats_for_notebook(manifest, other, _csharp([BANNER])) == []
+    assert clv.seat_findings(other, _csharp([BANNER]), manifest, resolver) == []
+    assert clv.seat_advisories(other, _csharp([]), manifest) == []
+
+
+def test_sur_le_corpus_le_siege_couvre_exactement_les_carnets_csharp_de_sa_serie():
+    """L'invariant qui fond la borne de langage, mesure sur le depot."""
+    manifest = clv.load_manifest(MANIFEST_PATH)
+    seat = next(item for item in manifest.seats if item.id == "ml-datascience-dotnet")
+    covered, csharp = [], []
+    for notebook in clv.tracked_notebooks(REPO_ROOT):
+        relative = clv._relative_to_repo(notebook, REPO_ROOT)
+        if not clv._series_covers(seat.series, relative):
+            continue
+        payload = clv.payload_from_file(notebook)
+        if payload is None:
+            continue
+        if clv.kernel_language(payload) == "c#":
+            csharp.append(relative)
+        if seat in clv.seats_for_notebook(manifest, relative, payload):
+            covered.append(relative)
+    assert csharp, "aucun carnet de kernel C# dans la serie du siege"
+    assert sorted(covered) == sorted(csharp)
+
+
+# --- Mode etat --------------------------------------------------------------
+def test_le_verrou_est_une_egalite_une_version_superieure_est_un_ecart(tmp_path):
+    """Le poste de reference n'est ni un plancher ni une fourchette."""
+    manifest, resolver = _seat(tmp_path)
+    payload = _csharp([BANNER.replace(".NET 10.0.14", ".NET 10.0.15")])
+    findings = clv.seat_findings(CSHARP_NB, payload, manifest, resolver)
+    assert [item["kind"] for item in findings] == ["seat_drift"]
+    assert findings[0]["library"] == "dotnet-runtime"
+    assert findings[0]["version"] == "10.0.15"
+    assert findings[0]["canonical"] == "10.0.14"
+    assert findings[0]["seat"] == "siege-demo"
+    # Le motif porte la regle de re-execution : la sortie ne se reecrit pas.
+    assert "## Diagnostic derive" in findings[0]["reason"]
+    assert "ne se reecrit jamais a la main" in findings[0]["reason"]
+
+
+def test_une_version_d_assembly_repond_a_la_canonique_quatre_composantes(tmp_path):
+    """`Python.NET 3.1.0.0` (assembly) repond au verrou `3.1.0`."""
+    manifest, resolver = _seat(tmp_path)
+    assert clv.seat_findings(CSHARP_NB, _csharp([BANNER]), manifest, resolver) == []
+    fact = next(item for item in manifest.seats[0].facts if item.id == "pythonnet")
+    # La version verrouillee de Python.NET est LUE dans la canonique NuGet,
+    # jamais recopiee au siege.
+    assert fact.expected is None
+    assert clv.seat_expected(manifest.seats[0], fact, resolver) == "3.1.0"
+
+
+def test_les_segments_non_declares_sont_rapportes_sans_etre_verrouilles(tmp_path):
+    manifest, _resolver = _seat(tmp_path)
+    observed, unlocked = clv.read_seat_banner(
+        CSHARP_NB, _csharp([BANNER + " | TorchSharp 0.107.0.0"]), manifest.seats[0]
+    )
+    assert {item.fact for item in observed} == {
+        "dotnet-runtime", "cpython", "numpy", "pythonnet",
+    }
+    assert unlocked == {"TorchSharp 0.107.0.0": [CSHARP_NB]}
+
+
+def test_une_entree_d_allowlist_dont_la_bibliotheque_est_l_id_du_fait_leve_le_constat(
+    tmp_path,
+):
+    manifest, resolver = _seat(
+        tmp_path,
+        allowlist=[
+            {
+                "library": "dotnet-runtime",
+                "version": "10.0.15",
+                "notebooks": [CSHARP_NB],
+                "reason": "Re-execution sur le poste de secours, ecart qualifie dans la PR.",
+            }
+        ],
+    )
+    payload = _csharp([BANNER.replace(".NET 10.0.14", ".NET 10.0.15")])
+    assert clv.seat_findings(CSHARP_NB, payload, manifest, resolver) == []
+
+
+def test_une_entree_d_allowlist_sans_motif_n_eteint_rien(tmp_path):
+    manifest, resolver = _seat(
+        tmp_path,
+        allowlist=[
+            {"library": "dotnet-runtime", "version": "10.0.15", "notebooks": [CSHARP_NB]}
+        ],
+    )
+    payload = _csharp([BANNER.replace(".NET 10.0.14", ".NET 10.0.15")])
+    assert len(clv.seat_findings(CSHARP_NB, payload, manifest, resolver)) == 1
+
+
+# --- Qualification de l'ecart par le corps de la PR (#29222) ---------------
+def _siege_allowliste(tmp_path):
+    """Un siege dont l'ecart de runtime est couvert par une allowlist."""
+    manifest, resolver = _seat(
+        tmp_path,
+        allowlist=[
+            {
+                "library": "dotnet-runtime",
+                "version": "10.0.15",
+                "notebooks": [CSHARP_NB],
+                "reason": "Re-execution sur le poste de secours.",
+            }
+        ],
+    )
+    payload = _csharp([BANNER.replace(".NET 10.0.14", ".NET 10.0.15")])
+    return manifest, resolver, payload
+
+
+def test_sans_corps_de_pr_l_allowlist_eteint_le_constat(tmp_path):
+    """Comportement inchange quand la garde n'a pas de corps a lire.
+
+    L'organe ne pretend pas que l'ecart est qualifie : il ne pretend rien.
+    """
+    manifest, resolver, payload = _siege_allowliste(tmp_path)
+    assert clv.seat_findings(CSHARP_NB, payload, manifest, resolver) == []
+
+
+def test_un_corps_de_pr_sans_diagnostic_derive_ne_laisse_pas_etouffer_le_constat(tmp_path):
+    """Cas negatif du controle : une allowlist non qualifiee n'eteint rien.
+
+    L'entree d'allowlist existe, son motif est ecrit, mais la PR ne dit pas
+    que sa sortie est issue d'un poste different : le constat reste bloque.
+    """
+    manifest, resolver, payload = _siege_allowliste(tmp_path)
+    findings = clv.seat_findings(
+        CSHARP_NB,
+        payload,
+        manifest,
+        resolver,
+        pr_body="## Summary\n\nUn correctif.\n",
+    )
+    assert [(item["kind"], item["library"]) for item in findings] == [
+        ("seat_drift", "dotnet-runtime")
+    ]
+    assert findings[0]["unqualified"] is True
+    assert findings[0]["allowlist_reason"] == "Re-execution sur le poste de secours."
+    assert "Diagnostic derive" in findings[0]["reason"]
+
+
+def test_un_corps_de_pr_qui_qualifie_l_ecart_laisse_l_allowlist_etouffer_le_constat(tmp_path):
+    """Cas positif du controle : la section attendue eteint le constat."""
+    manifest, resolver, payload = _siege_allowliste(tmp_path)
+    body = (
+        "## Summary\n\nUn correctif.\n\n"
+        "## Diagnostic derive\n\ncause a -- environnement : poste de secours.\n"
+    )
+    assert clv.seat_findings(CSHARP_NB, payload, manifest, resolver, pr_body=body) == []
+
+
+def test_le_delta_de_siege_transmet_le_corps_de_pr(tmp_path):
+    """La garde de PR est le mode qui qualifie : le delta voit le corps."""
+    manifest, resolver, payload = _siege_allowliste(tmp_path)
+    base = _csharp([BANNER])
+    findings = clv.delta_seat_findings(
+        CSHARP_NB,
+        base,
+        payload,
+        manifest,
+        resolver,
+        pr_body="## Summary\n\nUn correctif.\n",
+    )
+    assert [item["library"] for item in findings] == ["dotnet-runtime"]
+    qualified = (
+        "## Summary\n\nUn correctif.\n\n"
+        "## Diagnostic derive (C.4)\n\ncause a -- environnement.\n"
+    )
+    assert clv.delta_seat_findings(
+        CSHARP_NB, base, payload, manifest, resolver, pr_body=qualified
+    ) == []
+
+
+def test_un_corps_de_pr_introuvable_rend_rc_2(tmp_path, capsys):
+    """Un corps illisible est une erreur nommee, jamais un silence."""
+    _seat_manifest(tmp_path, facts=_runtime_facts())
+    notebook = _write(tmp_path, CSHARP_NB, _csharp([BANNER]))
+    rc = clv.main([
+        "--manifest", str(tmp_path / "manifest.json"), "--repo-root", str(tmp_path),
+        "--pr-body", str(tmp_path / "corps-absent.md"),
+        str(notebook),
+    ])
+    assert rc == 2
+    assert "corps de PR introuvable" in capsys.readouterr().err
+
+
+@pytest.fixture(autouse=True)
+def _sans_corps_de_pr_dans_l_environnement(monkeypatch):
+    """Aucun test ne depend du poste : le canal `LIB_VERSIONS_PR_BODY` part vide."""
+    monkeypatch.delenv("LIB_VERSIONS_PR_BODY", raising=False)
+
+
+def _garde_allowlistee(tmp_path, monkeypatch):
+    """Arguments d'une PR qui introduit un ecart de siege couvert par une allowlist."""
+    _seat_manifest(
+        tmp_path,
+        _runtime_facts(),
+        languages=["C#"],
+        allowlist=[
+            {
+                "library": "dotnet-runtime",
+                "version": "10.0.15",
+                "notebooks": [CSHARP_NB],
+                "reason": "Re-execution sur le poste de secours.",
+            }
+        ],
+    )
+    notebook = _write(
+        tmp_path, CSHARP_NB, _csharp([BANNER.replace(".NET 10.0.14", ".NET 10.0.15")])
+    )
+    monkeypatch.setattr(clv, "changed_notebooks", lambda root, revision: ([notebook], "base"))
+    monkeypatch.setattr(
+        clv, "notebook_at", lambda root, revision, relative: _csharp([BANNER])
+    )
+    return [
+        "--changed", "base...HEAD", "--json", "--manifest",
+        str(tmp_path / "manifest.json"), "--repo-root", str(tmp_path),
+    ]
+
+
+def test_la_garde_lit_le_corps_de_pr_dans_son_canal_environnement(
+    tmp_path, capsys, monkeypatch
+):
+    """Le cablage CI (#29222) : la garde simple recoit le corps par l'env.
+
+    Dans la voie rapide, cette garde n'est pas un commenteur : le jeton
+    `{pr_body_file}` n'y est pas substitue, le corps arrive par
+    `LIB_VERSIONS_PR_BODY`. Variable absente, l'allowlist etouffe le constat
+    (comportement d'origine) ; presente et vide, le corps ne qualifie rien ;
+    avec un corps sans la section attendue, le constat reste ; avec la
+    section, il est etouffe.
+    """
+    args = _garde_allowlistee(tmp_path, monkeypatch)
+
+    assert clv.main(args) == 0
+    capsys.readouterr()
+
+    # Un corps PRESENT et vide ne qualifie rien : le constat reste.
+    monkeypatch.setenv("LIB_VERSIONS_PR_BODY", "")
+    assert clv.main(args) == 1
+    capsys.readouterr()
+
+    monkeypatch.setenv("LIB_VERSIONS_PR_BODY", "## Summary\n\nUn correctif.\n")
+    assert clv.main(args) == 1
+    report = json.loads(capsys.readouterr().out)
+    assert [item["kind"] for item in report["findings"]] == ["seat_drift"]
+    assert report["findings"][0]["unqualified"] is True
+    assert report["findings"][0]["allowlist_reason"] == (
+        "Re-execution sur le poste de secours."
+    )
+
+    monkeypatch.setenv(
+        "LIB_VERSIONS_PR_BODY",
+        "## Summary\n\nUn correctif.\n\n## Diagnostic derive\n\ncause a -- environnement.\n",
+    )
+    assert clv.main(args) == 0
+
+
+def test_l_option_pr_body_prend_la_priorite_sur_le_canal_environnement(
+    tmp_path, capsys, monkeypatch
+):
+    """`--pr-body` l'emporte sur `LIB_VERSIONS_PR_BODY` : le fichier nomme decide."""
+    args = _garde_allowlistee(tmp_path, monkeypatch)
+    # L'env ne qualifie pas, le fichier qualifie : le constat est etouffe.
+    monkeypatch.setenv("LIB_VERSIONS_PR_BODY", "## Summary\n\nUn correctif.\n")
+    qualifie = tmp_path / "qualifie.md"
+    qualifie.write_text("## Diagnostic derive\n\ncause a -- environnement.\n", encoding="utf-8")
+    assert clv.main(args + ["--pr-body", str(qualifie)]) == 0
+    capsys.readouterr()
+    # L'env qualifie, le fichier ne qualifie pas : le constat reste.
+    monkeypatch.setenv("LIB_VERSIONS_PR_BODY", "## Diagnostic derive\n\ncause a.\n")
+    sans_section = tmp_path / "sans-section.md"
+    sans_section.write_text("## Summary\n\nUn correctif.\n", encoding="utf-8")
+    assert clv.main(args + ["--pr-body", str(sans_section)]) == 1
+
+
+# --- Recensement : le manifeste est valide avant d'etre lu (#29242) --------
+def test_le_recensement_refuse_une_allowlist_sans_motif(tmp_path, capsys):
+    """Recenser sur un manifeste casse rendrait rc 0 et etoufferait la panne
+    (#29242) : le mode recensement valide le manifeste avant de lire."""
+    _seat_manifest(
+        tmp_path,
+        facts=_runtime_facts(),
+        allowlist=[{
+            "library": "dotnet-runtime",
+            "version": "10.0.15",
+            "notebooks": [CSHARP_NB],
+        }],
+    )
+    rc = clv.main([
+        "--manifest", str(tmp_path / "manifest.json"),
+        "--repo-root", str(tmp_path),
+        "--census",
+    ])
+    assert rc == 2
+    assert "motif absent ou vide" in capsys.readouterr().err
+
+
+def test_le_recensement_refuse_un_verrou_sans_fait(tmp_path, capsys):
+    """Le meme fail-closed vaut pour la section `seats`."""
+    _seat_manifest(tmp_path, facts=[])
+    rc = clv.main([
+        "--manifest", str(tmp_path / "manifest.json"),
+        "--repo-root", str(tmp_path),
+        "--census",
+    ])
+    assert rc == 2
+    assert "aucun fait declare" in capsys.readouterr().err
+
+
+def test_un_carnet_du_siege_sans_banniere_est_un_avis_pas_un_constat(tmp_path):
+    manifest, resolver = _seat(tmp_path, languages=["C#"])
+    advisories = clv.seat_advisories(CSHARP_NB, _csharp([]), manifest)
+    assert [item["kind"] for item in advisories] == ["banner_absent"]
+    assert advisories[0]["seat"] == "siege-demo"
+    assert clv.seat_findings(CSHARP_NB, _csharp([]), manifest, resolver) == []
+    # Une ligne a tubes qui ne porte aucun fait du siege n'est pas une banniere.
+    advisories = clv.seat_advisories(CSHARP_NB, _csharp(["precision 0.91 | rappel 0.88"]), manifest)
+    assert len(advisories) == 1
+
+
+# --- Mode delta (garde de PR) -----------------------------------------------
+def test_le_delta_n_impute_pas_a_la_pr_une_derive_historique_du_siege(tmp_path):
+    manifest, resolver = _seat(tmp_path)
+    old = BANNER.replace(".NET 10.0.14", ".NET 10.0.13").replace("NumPy 2.4.4", "NumPy 2.4.2")
+    base = _csharp([old])
+    head = _csharp([old, "epoch 12 | perte 0.42"])
+    # L'etat est hors verrou ; la PR n'y est pour rien -- le recensement le
+    # rapporte, la convergence le traite.
+    assert {item["library"] for item in clv.seat_findings(CSHARP_NB, head, manifest, resolver)} == {
+        "dotnet-runtime", "numpy",
+    }
+    assert clv.delta_seat_findings(CSHARP_NB, base, head, manifest, resolver) == []
+
+
+def test_le_delta_signale_le_siege_que_la_pr_introduit(tmp_path):
+    """Cas #29157 : re-execution sur un autre poste, sans epinglage qui bouge."""
+    manifest, resolver = _seat(tmp_path)
+    head = _csharp([
+        BANNER.replace(".NET 10.0.14", ".NET 10.0.15").replace("CPython 3.13.16", "CPython 3.13.17")
+    ])
+    findings = clv.delta_seat_findings(CSHARP_NB, _csharp([BANNER]), head, manifest, resolver)
+    assert [(item["kind"], item["library"], item["version"]) for item in findings] == [
+        ("seat_drift", "dotnet-runtime", "10.0.15"),
+        ("seat_drift", "cpython", "3.13.17"),
+    ]
+
+
+def test_la_convergence_vers_le_verrou_n_est_pas_un_constat(tmp_path):
+    manifest, resolver = _seat(tmp_path)
+    base = _csharp([BANNER.replace(".NET 10.0.14", ".NET 10.0.13")])
+    assert clv.delta_seat_findings(CSHARP_NB, base, _csharp([BANNER]), manifest, resolver) == []
+
+
+def test_un_fait_que_la_banniere_ne_porte_plus_est_un_constat(tmp_path):
+    manifest, resolver = _seat(tmp_path)
+    head = _csharp([BANNER.replace(" | Python.NET 3.1.0.0", "")])
+    findings = clv.delta_seat_findings(CSHARP_NB, _csharp([BANNER]), head, manifest, resolver)
+    assert [(item["kind"], item["library"]) for item in findings] == [
+        ("banner_removed", "pythonnet"),
+    ]
+    assert findings[0]["version"] == "absente (base : 3.1.0.0)"
+    assert "ne le porte plus" in findings[0]["reason"]
+
+
+def test_un_carnet_neuf_est_juge_sur_son_etat(tmp_path):
+    manifest, resolver = _seat(tmp_path)
+    payload = _csharp([BANNER.replace(".NET 10.0.14", ".NET 10.0.15")])
+    findings = clv.delta_seat_findings(CSHARP_NB, None, payload, manifest, resolver)
+    assert [item["kind"] for item in findings] == ["seat_drift"]
+
+
+def test_la_garde_de_pr_rougit_sur_un_siege_introduit_et_passe_sans_lui(
+    tmp_path, capsys, monkeypatch
+):
+    manifest = _seat_manifest(tmp_path, _runtime_facts(), languages=["C#"])
+    notebook = _write(
+        tmp_path, CSHARP_NB,
+        _csharp([BANNER.replace(".NET 10.0.14", ".NET 10.0.15")]),
+    )
+    monkeypatch.setattr(clv, "changed_notebooks", lambda root, revision: ([notebook], "base"))
+    monkeypatch.setattr(clv, "notebook_at", lambda root, revision, relative: _csharp([BANNER]))
+    args = ["--changed", "base...HEAD", "--json", "--manifest",
+            str(tmp_path / "manifest.json"), "--repo-root", str(tmp_path)]
+    rc = clv.main(args)
+    report = json.loads(capsys.readouterr().out)
+    assert rc == 1
+    assert [(item["kind"], item["library"], item["version"]) for item in report["findings"]] == [
+        ("seat_drift", "dotnet-runtime", "10.0.15"),
+    ]
+    # Le meme carnet, re-execute sur le poste de reference : rien a signaler.
+    _write(tmp_path, CSHARP_NB, _csharp([BANNER]))
+    assert clv.main(args) == 0
+
+
+def test_l_avis_du_siege_sans_banniere_passe_la_garde_et_se_lit_dans_la_sortie(
+    tmp_path, capsys, monkeypatch
+):
+    _seat_manifest(tmp_path, _runtime_facts(), languages=["C#"])
+    kept = _write(tmp_path, f"{SERIES_DIR}/a-CSharp.ipynb", _csharp([BANNER]))
+    added = _write(tmp_path, f"{SERIES_DIR}/b-CSharp.ipynb", _csharp([]))
+    # Sans banniere dans la base comme a la tete : la PR n'a rien change.
+    unchanged = _write(tmp_path, f"{SERIES_DIR}/c-CSharp.ipynb", _csharp([]))
+    monkeypatch.setattr(
+        clv, "changed_notebooks", lambda root, revision: ([kept, added, unchanged], "base")
+    )
+
+    def at_base(root, revision, relative):
+        # Le carnet `added` est neuf ; les deux autres existent deja.
+        name = relative.replace("\\", "/").rsplit("/", 1)[-1]
+        if name == "b-CSharp.ipynb":
+            return None
+        return _csharp([BANNER] if name == "a-CSharp.ipynb" else [])
+
+    monkeypatch.setattr(clv, "notebook_at", at_base)
+    args = ["--changed", "base...HEAD", "--manifest", str(tmp_path / "manifest.json"),
+            "--repo-root", str(tmp_path)]
+    rc = clv.main(args + ["--json"])
+    report = json.loads(capsys.readouterr().out)
+    assert rc == 0 and report["findings"] == []
+    assert [(item["kind"], item["notebook"]) for item in report["advisories"]] == [
+        ("banner_absent", f"{SERIES_DIR}/b-CSharp.ipynb"),
+    ]
+    assert clv.main(args) == 0
+    output = capsys.readouterr().out
+    assert "siege sans banniere" in output
+    assert f"{SERIES_DIR}/b-CSharp.ipynb" in output
+    assert f"{SERIES_DIR}/c-CSharp.ipynb" not in output
+
+
+# --- Manifeste : fail-closed ------------------------------------------------
+def test_un_fait_sans_version_verrouillee_refuse_le_manifeste(tmp_path):
+    manifest, resolver = _seat(
+        tmp_path, facts=_runtime_facts() + [{"id": "torchsharp", "labels": ["TorchSharp"]}]
+    )
+    assert any(
+        "torchsharp" in item and "aucune version verrouillee" in item
+        for item in clv.seat_errors(manifest, resolver)
+    )
+
+
+def test_le_plancher_d_une_bibliotheque_observee_n_est_pas_un_verrou(tmp_path):
+    """La canonique de `numpy` est un plancher : le siege doit declarer la sienne."""
+    facts = _runtime_facts()
+    facts[2].pop("expected")
+    manifest, resolver = _seat(
+        tmp_path,
+        facts=facts,
+        libraries=[{"id": "numpy", "ecosystem": "observed", "observe_outputs": True,
+                    "canonical": "1.24.0"}],
+    )
+    assert any(
+        "`numpy` est `observed`" in item and "plancher" in item
+        for item in clv.seat_errors(manifest, resolver)
+    )
+
+
+def test_une_valeur_recopiee_de_la_canonique_est_refusee(tmp_path):
+    facts = _runtime_facts()
+    facts[3]["expected"] = "3.1.0"
+    manifest, resolver = _seat(tmp_path, facts=facts)
+    assert any("recopie la canonique" in item for item in clv.seat_errors(manifest, resolver))
+
+
+def test_un_libelle_que_deux_faits_se_partagent_est_refuse(tmp_path):
+    manifest, resolver = _seat(
+        tmp_path,
+        facts=_runtime_facts() + [{"id": "cpython-bis", "labels": ["CPython"], "expected": "3.13.16"}],
+    )
+    assert any("designe deja le fait" in item for item in clv.seat_errors(manifest, resolver))
+
+
+def test_un_expected_qui_n_est_pas_une_version_est_refuse(tmp_path):
+    facts = _runtime_facts()
+    facts[0]["expected"] = "dix"
+    manifest, resolver = _seat(tmp_path, facts=facts)
+    assert any("n'est pas une version" in item for item in clv.seat_errors(manifest, resolver))
+
+
+def test_un_siege_sans_fait_ni_serie_n_est_pas_un_verrou(tmp_path):
+    manifest = _seat_manifest(tmp_path, facts=[])
+    manifest.seats[0].series = ""
+    errors = clv.seat_errors(manifest, clv.CanonicalResolver(manifest, tmp_path))
+    assert any("aucune `series` declaree" in item for item in errors)
+    assert any("aucun fait declare" in item for item in errors)
+
+
+def test_une_section_seats_mal_formee_est_une_erreur_nommee(tmp_path):
+    for raw, message in (
+        ({"seats": {"id": "x"}}, "section `seats` invalide"),
+        ({"seats": [{"id": "x", "series": "ML", "facts": "numpy"}]}, "une liste de faits"),
+        (
+            {"seats": [{"id": "x", "series": "ML", "languages": "C#", "facts": []}]},
+            "`languages` est une liste",
+        ),
+    ):
+        path = tmp_path / "manifest.json"
+        path.write_text(
+            json.dumps({"schema_version": 1, "libraries": [], "allowlist": [], **raw}),
+            encoding="utf-8",
+        )
+        with pytest.raises(ValueError, match=message):
+            clv.load_manifest(path)
+
+
+def test_un_manifeste_de_siege_invalide_rend_rc_2_avant_toute_lecture(tmp_path, capsys):
+    manifest = _seat_manifest(tmp_path, facts=[{"id": "orphelin", "labels": [".NET"]}])
+    notebook = _write(tmp_path, CSHARP_NB, _csharp([BANNER]))
+    rc = clv.main([
+        "--manifest", str(tmp_path / "manifest.json"), "--repo-root", str(tmp_path),
+        str(notebook),
+    ])
+    assert rc == 2
+    assert "aucune version verrouillee" in capsys.readouterr().err
+
+
+def test_le_manifeste_livre_verrouille_le_poste_dotnet_des_carnets_ml():
+    """L'acceptance 1 de #29157 : un manifeste versionne des versions attendues."""
+    manifest = clv.load_manifest(MANIFEST_PATH)
+    seat = next(item for item in manifest.seats if item.id == "ml-datascience-dotnet")
+    assert seat.series == "ML/DataScienceWithAgents"
+    # La serie compte des carnets Python executes sur un autre poste : le
+    # siege ne juge que les carnets de kernel C#.
+    assert seat.languages == ["C#"]
+    assert [fact.id for fact in seat.facts] == [
+        "dotnet-runtime", "cpython", "numpy", "pillow", "pythonnet",
+    ]
+    resolver = clv.CanonicalResolver(manifest, REPO_ROOT)
+    assert clv.seat_errors(manifest, resolver) == []
+    # Python.NET est au manifeste des bibliotheques : le siege LIT sa
+    # canonique, il ne la recopie pas.
+    pythonnet = next(fact for fact in seat.facts if fact.id == "pythonnet")
+    assert pythonnet.expected is None
+    assert clv.seat_expected(seat, pythonnet, resolver) == manifest.libraries["pythonnet"].canonical
+    # Un verrou sans valeur ne verrouille rien.
+    assert all(clv.seat_expected(seat, fact, resolver) for fact in seat.facts)
+
+
+# --- Recensement ------------------------------------------------------------
+def test_le_recensement_du_siege_table_les_versions_lues_et_nomme_les_trous(
+    tmp_path, monkeypatch
+):
+    manifest, _resolver = _seat(tmp_path, languages=["C#"])
+    drifted = f"{SERIES_DIR}/3.1-Retropropagation-CSharp.ipynb"
+    silent = f"{SERIES_DIR}/3.2-Optimisateurs-CSharp.ipynb"
+    bare = f"{SERIES_DIR}/2.5-Biais-Variance-CSharp.ipynb"
+    payloads = {
+        CSHARP_NB: _csharp([BANNER]),
+        drifted: _csharp([
+            BANNER.replace(".NET 10.0.14", ".NET 10.0.13") + " | TorchSharp 0.107.0.0",
+        ]),
+        silent: _csharp([]),
+        PYTHON_NB: _python(["numpy 2.3.5"]),
+    }
+    paths = [
+        _write(tmp_path, relative, payload) for relative, payload in payloads.items()
+    ]
+    # Un carnet de la serie qui ne declare aucun kernel : hors de portee du
+    # verrou -- le recensement le NOMME, il ne le passe pas sous silence.
+    paths.append(_write(tmp_path, bare, _notebook_with_outputs([BANNER])))
+    monkeypatch.setattr(clv, "tracked_notebooks", lambda root: paths)
+    report = clv.run_census(tmp_path, manifest)
+    assert report["errors"] == []
+    seat = report["seats"][0]
+    assert sorted(seat["notebooks"]) == sorted([CSHARP_NB, drifted, silent])
+    assert seat["languages"] == ["C#"]
+    assert seat["without_banner"] == [silent]
+    assert seat["without_language"] == [bare]
+    fact = next(item for item in seat["facts"] if item["id"] == "dotnet-runtime")
+    assert {version: len(names) for version, names in fact["observed"].items()} == {
+        "10.0.14": 1, "10.0.13": 1,
+    }
+    assert seat["unlocked"] == {"TorchSharp 0.107.0.0": [drifted]}
+    rendered = clv.render_census(report)
+    assert "Verrou de siege" in rendered
+    assert "**hors verrou**" in rendered
+    assert "carnets de kernel `C#`" in rendered
+    assert "sans banniere de siege" in rendered
+    assert "sans langage de kernel declare" in rendered
+    # Le carnet Python n'apparait dans aucune liste du siege.
+    assert f"`{PYTHON_NB}`" not in rendered
+
+
+def test_le_recensement_nomme_un_siege_mal_declare(tmp_path, monkeypatch):
+    manifest, _resolver = _seat(tmp_path, facts=[{"id": "orphelin", "labels": [".NET"]}])
+    monkeypatch.setattr(clv, "tracked_notebooks", lambda root: [])
+    report = clv.run_census(tmp_path, manifest)
+    assert any("orphelin" in item for item in report["errors"])
