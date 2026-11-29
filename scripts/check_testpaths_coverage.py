@@ -462,7 +462,14 @@ CI_EXCLUDED_PLAN: dict[str, str] = {
 # Les deux croissances se composent sur l'arbre fusionne avec main le 28/11
 # (fusion de #25835) : 67 fichiers, 1083 + 24 + 21 = 1128 items — valeur
 # re-mesuree par cet organe sur l'arbre fusionne, pas recopiee d'un cote.
-CI_EXCLUDED_BASELINE = {"marqueurs": 24, "fichiers": 67, "items": 1128}
+# #29295 : `paper_harness/tests/test_breaker.py` (10 tests, tmp_path et
+# capsys seulement, zero reseau) entre sous le marqueur de dossier du harness
+# paper, comme ses voisins depuis #27201 : 68 fichiers, 1128 + 10 = 1138
+# items, re-mesure sur l'arbre fusionne avec main le 29/11. Comme en #27201,
+# ce relevement ne pretend pas ajouter une couverture CI : la suite se rejoue
+# depuis le dossier du projet (155 tests verts en local). Le plan declare du
+# dossier dans CI_EXCLUDED_PLAN reste `quotidien`.
+CI_EXCLUDED_BASELINE = {"marqueurs": 24, "fichiers": 68, "items": 1138}
 
 # Une suite de tests de la famille `scripts/**/tests/` : le repertoire doit
 # porter au moins un `test_*.py` pour compter comme suite (#22735).
