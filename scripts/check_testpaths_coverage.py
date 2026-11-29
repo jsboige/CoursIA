@@ -261,6 +261,17 @@ WORKFLOW_COVERAGE: dict[str, list[str]] = {
         "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_prover_guards.py",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_lean_utils.py",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_provider_gate_18709.py",
+        # #29123 : les deux fichiers de temoin du refus d'organe
+        # (test_prover_organ_refused.py, test_prover_reverify_forces_compile.py)
+        # sont des cibles-fichier jouees par le run pytest partage ; le
+        # ratchet inventaire #25366 T4 les signalait « non collectes » tant
+        # qu'ils n'etaient pas dans le bloc pytest litteral du workflow.
+        # Cables des deux cotes (bloc pytest + ce dict), jamais ajoutes a la
+        # baseline de dette : un test ajoute pour prouver un correctif doit
+        # tourner. Hermetiques (tmp_path, monkeypatch, zero reseau) : 5 tests
+        # verts mesures en local (Python 3.13, 1,91 s).
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_prover_organ_refused.py",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_prover_reverify_forces_compile.py",
         # Tests co-localises avec du code (gateway), motif test-cwd sans
         # testpath : ni dans pytest.ini ni dir, cibles-fichier seules.
         "MyIA.AI.Notebooks/GameTheory/gateway/test_openspiel_cfr_core.py",
@@ -441,7 +452,17 @@ CI_EXCLUDED_PLAN: dict[str, str] = {
 # dans CI_EXCLUDED_PLAN), donc sa croissance est declaree ici plutot que
 # silencieuse : marqueurs et fichiers ne bougent pas, seuls les items
 # suivent la suite (1083 + 24 = 1107, mesure sur l'arbre fusionne).
-CI_EXCLUDED_BASELINE = {"marqueurs": 24, "fichiers": 66, "items": 1107}
+# #19694 : le marqueur de 04-Applications/v4/tests est au niveau du DOSSIER,
+# donc tout test ajoute dans ses limites compte dans la population meme
+# lorsqu'une jambe le joue. `test_p5_audiocpp_fish_route.py` (21 tests
+# hermetiques, monkeypatch et tmp_path seulement, 2,7 s en local) y entre et
+# est cable dans scripts-tests.yml comme ses cinq voisins : 67 fichiers,
+# 1104 items. L'exclusion du dossier n'est pas levee pour autant (les tests
+# restants du dossier ne sont toujours pas joues par la CI).
+# Les deux croissances se composent sur l'arbre fusionne avec main le 28/11
+# (fusion de #25835) : 67 fichiers, 1083 + 24 + 21 = 1128 items — valeur
+# re-mesuree par cet organe sur l'arbre fusionne, pas recopiee d'un cote.
+CI_EXCLUDED_BASELINE = {"marqueurs": 24, "fichiers": 67, "items": 1128}
 
 # Une suite de tests de la famille `scripts/**/tests/` : le repertoire doit
 # porter au moins un `test_*.py` pour compter comme suite (#22735).

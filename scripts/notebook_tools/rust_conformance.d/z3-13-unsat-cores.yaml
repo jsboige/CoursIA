@@ -36,7 +36,7 @@
 #     côté la version du paquet `z3-solver` — deux bibliothèques distinctes,
 #     donc aucune grandeur commune à comparer ;
 #   - cellule 1 (Python) : idem, bannière d'environnement ;
-#   - cellules d'exercices (Rust 20, 22, 24 ; Python 18, 20, 22) : ce sont
+#   - cellules d'exercices (Rust 20, 22, 24 ; Python 21, 23, 25) : ce sont
 #     des gabarits non résolus, sans valeur propre à comparer.
 #
 # Aucun jumeau C# n'est déclaré pour cette mesure : la série en a bien un
@@ -54,7 +54,7 @@
       reference: python
       sides:
         python:
-          cell: 3
+          cell: 4
           pattern: "' a->b, a, !b ' : (unsat)"
           transform: text
         rust:
@@ -67,7 +67,7 @@
       reference: python
       sides:
         python:
-          cell: 6
+          cell: 7
           pattern: "' x>=3, x<=5, x=10 ' : (unsat)"
           transform: text
         rust:
@@ -80,7 +80,7 @@
       reference: python
       sides:
         python:
-          cell: 6
+          cell: 7
           pattern: '(?m)^\s+- (x_le_5)$'
           transform: text
         rust:
@@ -93,7 +93,7 @@
       reference: python
       sides:
         python:
-          cell: 6
+          cell: 7
           pattern: '(?m)^\s+- (x_eq_10)$'
           transform: text
         rust:
@@ -106,7 +106,7 @@
       reference: python
       sides:
         python:
-          cell: 6
+          cell: 7
           pattern: '(?s)UNSAT CORE[^\n]*\n(.*?)\n->'
           transform: labels
         rust:
@@ -119,7 +119,7 @@
       reference: python
       sides:
         python:
-          cell: 6
+          cell: 7
           pattern: "(Z3 ecarte 'x>=3' du core)"
           transform: text
         rust:
@@ -141,7 +141,7 @@
       reference: python
       sides:
         python:
-          cell: 9
+          cell: 10
           pattern: "' y<=5, y=10 ' .(sans y>=3). : (unsat)"
           transform: text
         rust:
@@ -154,7 +154,7 @@
       reference: python
       sides:
         python:
-          cell: 9
+          cell: 10
           pattern: "(CONFIRME : la paire [{]x<=5, x=10[}] suffit au conflit)"
           transform: text
         rust:
@@ -200,7 +200,7 @@
       reference: python
       sides:
         python:
-          cell: 11
+          cell: 13
           pattern: "Specification .5 contraintes. : (unsat)"
           transform: text
         rust:
@@ -213,7 +213,7 @@
       reference: python
       sides:
         python:
-          cell: 11
+          cell: 13
           pattern: '(?m)^\s+COUPABLE : (h_ne_12)$'
           transform: text
         rust:
@@ -226,7 +226,7 @@
       reference: python
       sides:
         python:
-          cell: 11
+          cell: 13
           pattern: '(?m)^\s+COUPABLE : (h_eq_12)$'
           transform: text
         rust:
@@ -239,7 +239,7 @@
       reference: python
       sides:
         python:
-          cell: 11
+          cell: 13
           pattern: 'Sur 5 contraintes, (\d+) seulement sont en conflit'
           transform: int
         rust:
@@ -252,7 +252,7 @@
       reference: python
       sides:
         python:
-          cell: 14
+          cell: 16
           pattern: "Check.assumptions. : (unsat)"
           transform: text
         rust:
@@ -265,7 +265,7 @@
       reference: python
       sides:
         python:
-          cell: 14
+          cell: 16
           pattern: "UnsatCore = [{] ([^}]*) [}]"
           transform: labels
         rust:
@@ -278,7 +278,7 @@
       reference: python
       sides:
         python:
-          cell: 14
+          cell: 16
           pattern: "(x>=0 exclu du core)"
           transform: text
         rust:
