@@ -209,11 +209,79 @@ La graine `200` échoue `G3` (`ρ(s | π) = +0.213 > 0.20`) : elle est conservé
 Le protocole, les tests et le résultat reproductible vivent dans `ict/adjonction_triade_cohesion_reparation.py`, `ict/tests/test_adjonction_triade_cohesion_reparation.py` et `ict/results/adjonction_triade_cohesion_reparation_results.json` ; le JSON committé est vérifié contre une ré-exécution fraîche par le test automatisé (égalité exacte des champs discrets, tolérance `1e-12` sur les flottants).
 
 
+### 4.5 Bras Solidité — troisième et dernier bras de la triade de substrats (#8182)
+
+> Le § 4.4 (bras Cohésion) est livré par la PR #29263 ; l'ordre final des sections est 4.3 → 4.4 → 4.5.
+
+Le premier bras (§ 4.3) a tranché **contre** l'hypothèse, le deuxième (§ 4.4) a produit son contrepoint. Le troisième repose la **même question** sur le seul substrat de la triade qui porte la porte de Schreiber elle-même : l'**obstruction**, c'est-à-dire ce qui empêche le recollement — le `S⊥` du prototype (§ 2.3). La question n'est plus « l'action fait-elle quelque chose ? » mais « **une action locale annule-t-elle l'obstruction ?** ».
+
+**Substrat** : les sections de proxys d'ICT-15d — trajectoire Gray-Scott (`F = 0.030`, `k = 0.062`, grille `64 × 64`, `800` pas) quantilée en `4` symboles, découpée en `29` fenêtres, et trois proxys par fenêtre (`spectral_gap`, `sens_mean`, `sens_max`). L'obstruction est celle de l'organe `ict/cech_obstruction.py` (mesure #7744) : le **cocycle** de Čech, c'est-à-dire la part du désaccord entre proxys que les relations affines par paires n'absorbent pas. Le substrat porte la porte : sur les neuf graines, `mean_cocycle ∈ [0.560, 0.616]`, `sign_consistency ∈ {0.633, 0.667}`, `obstruction_ratio ∈ [1.78, 2.09]`, et le verdict de classe est `NON_TRIVIAL` sur les neuf.
+
+**Le témoin d'identification** : la série locale d'holonomie `h = r_AB + r_BC − r_AC` reproduit **exactement** le cocycle de l'organe (RMS identique, écart `0.0` sur les neuf graines) ; le test automatisé le vérifie. Sans ce contrôle, la mesure locale ne serait pas celle de l'organe.
+
+**Témoin négatif** : le census ICT-15d mesure quatre substrats ; `axelrod` (replicateur) porte une classe **TRIVIALE** (cocycle `0.0`, verdict `TRIVIAL`). Il est reporté comme témoin : la mesure sait lire zéro, l'obstruction n'apparaît pas par artefact de mesure.
+
+**Deux expériences, pas une** : la *signature* mesure l'opérateur de canal sur une batterie synthétique aux attributs indépendants ; l'*effet* mesure le cocycle réel du substrat. Les deux ne sont jamais fusionnés en une corrélation unique — même discipline que § 4.4.
+
+**Six bras**, qui font **la même action** — un déplacement local de norme L2 `dose` dans l'espace des sections normalisées, orienté contre le défaut cyclique local — et ne diffèrent que par le **choix de la fenêtre** touchée :
+
+| Bras | Fenêtre touchée | Rôle |
+|---|---|---|
+| `substrate` | aucune | le substrat intact : la référence des lectures de dette |
+| `coupled` | `argmax(κs̃ + μπ̃ + νs̃π̃)` | le canal couplé d'ICT-12c, appliqué au substrat |
+| `additive` | `argmax(κs̃ + μπ̃)` | les deux canaux, sans interaction |
+| `null_s` | `argmax(μπ̃)` | le canal `s` est absent |
+| `null_pi` | `argmax(κs̃)` | le canal `π` est absent |
+| `const` | **tirée au hasard** | **contrôle advers** : la capacité seule, sans canal |
+
+Les canaux sont lus sur le substrat : `s(w) = |h(w)|` (défaut cyclique local) et `π(w)` (excès local de cobord, moyenne des trois résidus de transport en valeur absolue) ; ils sont standardisés avant pondération, pour que `κ`, `μ` et `ν` aient le même sens quel que soit le substrat.
+
+**La dose est la même pour tous les bras** : `0.20` en unités de section. Le déplacement **appliqué** est borné par le défaut local de la fenêtre visée (corriger plus que le défaut n'aurait pas de sens) : il vaut `0.200` pour le bras couplé sur les neuf graines, et de `0.021` à `0.200` (médiane `0.107`) pour le contrôle adverse. **Le canal ne coûte donc aucune action supplémentaire** : il change le *placement*, pas la quantité.
+
+**Portes scellées avant exécution** : `G1` le couplé répond aux deux canaux (`|ρ| ≥ 0.40` dans les deux sens) ; `G2`/`G3` chaque null exclut son canal absent (`≤ 0.20`) tout en conservant le présent (`≥ 0.40`) ; `G4` `const` ne porte **aucune** signature (les deux `≤ 0.20`) ; `G5`/`G6` le couplé — puis `const` — absorbent le **défaut local** (marge `0.01` sur la chute du cocycle) ; `G7`/`G8` le couplé — puis `const` — **trivialisent la classe** d'obstruction (le verdict de classe passe à `TRIVIAL`) ; `G9` le bras additif porte lui aussi la signature ; `G10` ratio d'opérations scalaires `≤ 2`.
+
+**Résultats** (graines `(0, 1, 7, 42, 99, 100, 200, 300, 400)`, médianes) :
+
+| Porte | Passage | Mesure |
+|---|---:|---|
+| `G1` couplé répond aux deux canaux | **9/9** | `ρ(π\|s) = +0.806`, `ρ(s\|π) = +0.792` |
+| `G2` null `s` exclut `π` | **9/9** | `ρ(π\|s) = +0.008`, `ρ(s\|π) = +0.859` |
+| `G3` null `π` exclut `s` | **8/9** | `ρ(π\|s) = +0.858`, `ρ(s\|π) = −0.012` |
+| `G4` `const` sans signature | **9/9** | `ρ(π\|s) = −0.034`, `ρ(s\|π) = +0.046` |
+| `G5` couplé absorbe le défaut local | **9/9** | cocycle `0.5614 → 0.5227` (chute médiane `0.0386`) |
+| `G6` **la seule capacité absorbe aussi** | **2/9** | `const` : cocycle `0.5614 → 0.5598` (chute médiane `0.0017`) |
+| `G7` couplé trivialise la classe | **0/9** | verdict `NON_TRIVIAL → NON_TRIVIAL` sur les neuf |
+| `G8` **la seule capacité trivialise aussi** | **0/9** | idem |
+| `G9` l'additif porte la signature | **9/9** | `ρ(π\|s) = +0.749`, `ρ(s\|π) = +0.756` |
+| `G10` ratio d'opérations ≤ 2 | **9/9** | ratio `2.0` |
+
+**Les deux `G6` ne sont pas un effet : ce sont deux tirages.** Sur les graines `42` et `400`, la fenêtre tirée au hasard par le contrôle porte un **défaut maximal** — la même valeur de défaut que la fenêtre que le canal choisit (`42` : une autre fenêtre du groupe ex aequo ; `400` : la fenêtre même). Le champ `const_window_at_max_defect` le rapporte. La coïncidence a une probabilité de `1/29` par graine ; elle n'est **pas** un mécanisme, et la majorité de `6/9` reste non franchie.
+
+**La comparaison n'est pas faussée par la quantité d'action.** Le contrôle adverse applique *moins* de déplacement que le couplé (médiane `0.107` contre `0.200`), parce que la fenêtre qu'il tombe porte un défaut plus petit. Une comparaison en valeurs absolues mêlerait donc le placement et la quantité d'action. L'**efficacité** — effet par unité de déplacement appliqué — tranche : `0.193` pour le couplé contre `0.016` pour le contrôle, soit un rapport de **12.2**. L'écart d'effet ne s'explique donc pas par la quantité d'action faite.
+
+**Verdicts** (deux niveaux, jamais de requalification) :
+
+- **Signature opérationnelle : `SUPPORTED_OPERATIONAL_CHANNEL`.** Le canal couplé répond aux deux canaux, les nulls mono-canal discriminent l'effet, et le bras `const` ne porte **aucune** signature.
+- **Lecture du défaut local : `ABSORBED_BY_THE_CHANNEL`.** Le couplé fait tomber le cocycle sur les neuf graines (`G5` : `9/9`), le contrôle adverse sur deux (`G6` : `2/9`, et les deux sont des coïncidences de tirage). Contrairement au bras Elasticité, l'absorption n'est **pas** imputable à la seule quantité d'action : à quantité égale, l'effet suit l'information.
+- **Lecture de la classe : `NOT_ABSORBED`.** Ni le canal (`G7` : `0/9`) ni la seule capacité (`G8` : `0/9`) ne trivialisent la classe d'obstruction : après l'action, le verdict reste `NON_TRIVIAL` sur les neuf graines. **L'obstruction survit à l'action locale.**
+- **Spécification originale de la triade : `FALSIFIED_SPECIFICATION`.** **Coût : `SUPPORTED`** (ratio `2.0`). **Adjonction catégorielle : `NOT_ESTABLISHED`.**
+
+**Ce que ce bras ajoute à la conjecture.** Deux choses, de sens opposé.
+
+1. *Du côté du canal* : comme § 4.4, l'effet suit l'information et non la quantité d'action — mais le gain reste **marginal** : le null `π` (canal `π` absent, placement sur le seul défaut cyclique) atteint le **même** effet que le couplé sur les neuf graines (`0.0384` contre `0.0386`), et le null `s` l'atteint sur sept. C'est donc l'information qui agit, pas l'interaction entre les deux canaux — même verdict que § 4.4, sur un autre substrat.
+2. *Du côté de la porte* : c'est le premier bras où la porte **résiste**. L'action locale, même bien placée, fait tomber le cocycle de `0.039` en médiane — et la classe reste `NON_TRIVIAL` sur les neuf graines : **l'obstruction ne se trivialise pas**. La Solidité de Schreiber se lit ici dans son sens strict : l'obstruction cohomologique n'est pas une dette qu'une action locale absorberait ; elle en déplace le poids sans l'annuler (le coboundaire, lui, baisse de `0.007` : le déplacement rend la structure un peu plus recollable, sans la rendre recollable).
+
+C'est la raison pour laquelle la spécification de la triade est `FALSIFIED_SPECIFICATION` sur ce bras, alors même que la porte du canal est franchie : **la conjecture « l'adjonction se distingue d'une simple augmentation de capacité » reçoit un soutien du côté du canal et un refus du côté de la porte.**
+
+Le protocole, les tests et le résultat reproductible vivent dans `ict/adjonction_triade_solidite.py`, `ict/tests/test_adjonction_triade_solidite.py` et `ict/results/adjonction_triade_solidite_results.json` ; le JSON committé est vérifié contre une ré-exécution fraîche par le test automatisé (égalité exacte des champs discrets, tolérance `1e-12` sur les flottants).
+
+— myia-po-2026:CoursIA-3, c.771, bras Solidité de la triade
+
 ## 5. Honnêteté grade C
 
 - **(a)** La transposition Schreiber ↔ ICT est une **lecture** du substrat ICT à travers le vocabulaire modal de Schreiber, pas une validation de la thèse « la physique catégorielle est l'articulation du réel ». Schreiber est grade A (SUGRA dérivée) ; ICT reste grade C documentaire.
 - **(b)** Les adjonctions proposées (Forgetful ⊣ Free sur S1→S2, S3→S4, Global sections ⊣ Const sur S⊥) sont des **candidates plausibles** : elles rendent la conjecture non-vide, mais leur caractère « minimal » ou « canonique » n'est pas démontré. D'autres adjonctions candidates (par exemple `Tensor ⊣ Hom`, `Left adjoint ⊣ Right adjoint` au sens de Day/Kan) pourraient également capturer la transition S_k → S_{k+1}.
-- **(c)** Le test chiffré § 4 utilise ICT-12c comme substrat — un choix **arbitraire** parmi ~30 substrats ICT candidats. La conjecture « adjonction = capacité cognitive » est **invérifiable** sur un seul substrat : une **triade de substrats** (S1+S2+S3 ou S2+S3+S4 ou S⊥+S2+S5) serait nécessaire pour discriminer « adjonction » de « simple augmentation de capacité ». **§ 4.3 et § 4.4 en exécutent deux des trois bras (Elasticité sur ICT-30, Cohésion sur Gray-Scott) : la triade est à deux bras sur trois.** Sur le bras Elasticité, la discrimination fonctionne et tranche **contre** l'hypothèse : l'absorption de la dette d'inhibition est un effet de **quantité d'action**, pas d'information de canal (le contrôle advers `const` absorbe aussi bien, sans porter de signature). Sur le bras Cohésion, elle tranche **en faveur de la forme faible** de l'hypothèse : le contrôle advers ne guérit pas, l'absorption y est imputable à l'information de canal — mais **pas** à l'interaction des canaux, puisqu'un canal seul y suffit.
+- **(c)** Le test chiffré § 4 utilise ICT-12c comme substrat — un choix **arbitraire** parmi ~30 substrats ICT candidats. La conjecture « adjonction = capacité cognitive » est **invérifiable** sur un seul substrat : une **triade de substrats** (S1+S2+S3 ou S2+S3+S4 ou S⊥+S2+S5) serait nécessaire pour discriminer « adjonction » de « simple augmentation de capacité ». **Les trois bras sont désormais exécutés — § 4.3 (Elasticité, sur ICT-30), § 4.4 (Cohésion, sur la réaction-diffusion de Gray-Scott ; PR #29263) et § 4.5 (Solidité, sur les sections de Čech d'ICT-15d) : la triade est complète.** Les trois discriminations fonctionnent, et elles ne concluent pas de la même façon : le bras Elasticité tranche **contre** l'hypothèse (l'absorption de la dette d'inhibition est un effet de **quantité d'action**, pas d'information de canal — le contrôle advers `const` absorbe aussi bien, sans porter de signature), le bras Cohésion tranche **pour** la forme faible (à quantité égale, l'effet suit l'information : le contrôle adverse ne guérit pas), et le bras Solidité montre que **la porte résiste** — l'obstruction ne se trivialise pas sous l'action locale, même bien placée. Aucun des trois bras ne livre d'adjonction catégorielle.
 - **(d)** La conjecture forte § 3 (« les trois triplets de Schreiber **sont** les adjonctions ») est **disproportionnée** à la base grade C documentaire. À étiqueter explicitement comme **spéculative**, jamais à présenter au-dessus de son grade.
 - **(e)** Aucune **preuve formelle** (Lean, Coq) n'est fournie — Schreiber lui-même travaille en homotopie type theory au grade A, ICT n'a pas (encore) cette capacité. La formalisation Lean d'ICT en adjoint est un **chantier à part** (cf. `grothendieck_lean/` lake, qui porte déjà les concepts `SheafCohomology` au grade A ; l'extension aux adjonctions Cohesion/Elasticity/Solidity est faisable mais non livrée).
 
@@ -228,11 +296,11 @@ Le protocole, les tests et le résultat reproductible vivent dans `ict/adjonctio
 
 ## 7. Suite (hors scope PR)
 
-- **(a)** Pré-enregistrement chiffré ICT-12c § 4 à pousser dans `docs/ict/dissociations-matrix.md` (case supplémentaire, gated sur pré-enregistrement — pas une livraison immédiate). **Idem pour le bras Elasticité § 4.3 et le bras Cohésion § 4.4** : leurs portes `G1`–`G10` et leurs bandes scellées (marge de réparation `0.15`, marge de collatéral `0.02` pour le bras Cohésion) en sont le pré-enregistrement.
-- **(b)** Test d'exécution : créer `MyIA.AI.Notebooks/IIT/ICT-Series/ict/adjonction_saillance_pregnance.py` (canal `f_aj` adjoint + 5 seeds + verdict honnête). **Une PR séparée** (chantier exécution), ce prototype ne fait que poser la conjecture.
+- **(a)** Pré-enregistrement chiffré ICT-12c § 4 à pousser dans `docs/ict/dissociations-matrix.md` (case supplémentaire, gated sur pré-enregistrement — pas une livraison immédiate). **Idem pour le bras Elasticité § 4.3** : ses portes et bandes scellées (`G1`–`G10`) sont le pré-enregistrement à pousser comme case supplémentaire de la matrice. **Idem pour les bras Cohésion § 4.4 et Solidité § 4.5** : leurs portes et bandes scellées (`G1`–`G10` ; marges de réparation `0.15` et de collatéral `0.02` pour le bras Cohésion) sont, eux aussi, le pré-enregistrement à pousser comme case supplémentaire de la matrice.
+- **(b)** Test d'exécution : créer `MyIA.AI.Notebooks/IIT/ICT-Series/ict/adjonction_saillance_pregnance.py` (canal `f_aj` adjoint + 5 seeds + verdict honnête). **Une PR séparée** (chantier exécution), ce prototype ne fait que poser la conjecture. *Fait* (PR #13580), et prolongé par le bras Elasticité § 4.3.
 - **(c)** Formalisation Lean des adjonctions S1→S2 et S3→S4 (chantier `grothendieck_lean/` à étendre). Faisable mais demande un lake grade A — pas une livraison de ce cycle.
-- **(d)** Discussion sur l'invariant catégoriel minimal : Forgetful ⊣ Free, Tensor ⊣ Hom, ou une adjonction non-standard ? Hors scope, à débattre en `tresse-cartographie.md` si la case § 4 livre `CONFIRMED` ou `PARTIEL`. **Le bras Elasticité § 4.3 ne livre ni l'un ni l'autre** (`FALSIFIED_SPECIFICATION` au niveau P2, `NOT_ESTABLISHED` au niveau catégoriel) : la discussion sur l'invariant minimal reste ouverte. **Le bras Cohésion § 4.4 ne la tranche pas non plus** (`NOT_ESTABLISHED` au niveau catégoriel) ; il livre `ABSORBED_BY_THE_CHANNEL` sur la lecture de la réparation et `NOT_ABSORBED` sur le collatéral. Seul le bras **Solidité** reste à exécuter.
-- **(e)** Exécuter le **dernier** bras de la triade — **Solidité** (obstruction au recollement) — sur un substrat qui porte sa porte (ICT-15d, obstruction de Čech). C’est la condition pour que la triade de § 5(c) soit complète, et pour que le verdict « canal ≠ simple quantité d’action » — que le bras Cohésion nuance (un canal seul suffit) — soit généralisé plutôt qu’établi sur deux bras.
+- **(d)** Discussion sur l'invariant catégoriel minimal : Forgetful ⊣ Free, Tensor ⊣ Hom, ou une adjonction non-standard ? Hors scope, à débattre en `tresse-cartographie.md` si la case § 4 livre `CONFIRMED` ou `PARTIEL`. **Le bras § 4.3 ne livre ni l'un ni l'autre** (`FALSIFIED_SPECIFICATION` au niveau P2, `NOT_ESTABLISHED` au niveau catégoriel) : la discussion sur l'invariant minimal reste ouverte. **Les trois bras de la triade sont désormais exécutés (§ 4.3, § 4.4, § 4.5) et aucun ne livre d'invariant minimal** : les trois renvoient `FALSIFIED_SPECIFICATION` au niveau de la spécification et `NOT_ESTABLISHED` au niveau catégoriel.
+- **(e)** ~~Exécuter les deux bras restants de la triade — **Cohésion** (localité, morphogenèse) et **Solidité** (obstruction au recollement) — sur des substrats qui portent leurs portes.~~ **Fait** : le bras **Cohésion** (PR #29263) et le bras **Solidité** (§ 4.5) sont exécutés sur des substrats qui portent leurs portes. La triade de § 5(c) est donc **complète**, et le verdict « la seule capacité absorbe » (bras Elasticité) est **généralisé** plutôt qu'établi sur un seul bras : il ne vaut que sur ce bras — les deux autres montrent que l'effet suit l'information (Cohésion) et que la porte résiste (Solidité). **Suite** : un quatrième substrat, portant la même question sur une autre famille, reste ouvert.
 
 ## 8. Index
 
