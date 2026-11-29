@@ -45,6 +45,11 @@ Rejeu QuantConnect, en deux temps autour du MCP (l'API QC ne s'appelle que par l
    qui temoigne de la publication des seances (#27482) ;
 3. `ingest-qc` relit ces fichiers et rend la meme ligne de CSV que le rejeu local.
 
+Une candidate QC ne se gele qu'apres un backtest de controle sur son projet, termine a la date
+du gel (`qc_freeze_control`) : un projet dont le backtest s'arrete avant ce jour ou ne cote
+aucun benchmark produirait des passages tous refuses, et le defaut ne se verrait qu'au premier
+passage, un mois apres le gel (#28997).
+
 Point d'entree d'une candidate QC : `chemin/du/projet:identifiant_du_projet_QC`. Contrat de la
 candidate : voir `shadow/qc_example/main.py` et `shadow/README.md`.
 """
@@ -294,6 +299,18 @@ QC_MAX_END_GAP_DAYS = 7
 # lisent pas et la suite s'interrompt.
 QC_BENCHMARK_CHART = "Benchmark"
 QC_FROZEN_SESSIONS = 2
+# Un graphique `Benchmark` a 0.0 sur tous ses points ne cote rien : le projet n'a pas de
+# benchmark. C'est le cas, sans exception sur les dix projets QC du registre lus le
+# 2026-11-27, de tout projet qui fixe le modele de courtage IB sans appeler `set_benchmark`
+# (fs774, splits-lo, levetf-base, levetf-postfix ; x775-lev1 partage le code de fs774).
+# `qc_frozen_sessions` y lirait toutes les seances comme figees et refuserait chaque
+# passage. Corriger ces projets obligerait a geler de nouvelles candidates. Le temoin vient
+# donc d'un autre backtest de la meme passe : le graphique `Benchmark` d'une candidate qui
+# cote le marche, lance AVANT celui de la candidate. Une barre publiee quand le temoin l'a
+# lue l'etait encore pour la candidate lancee apres : la publication ne se defait pas.
+# Reste un recouvrement de quelques minutes, si le temoin lit ses dernieres barres apres
+# la candidate ; le defaut que la garde attrape est un retard de jours (backtest
+# 273d04de : deux seances non publiees), pas de minutes.
 
 
 def qc_entrypoint(candidate: dict) -> tuple[str, int]:
@@ -535,9 +552,126 @@ def qc_frozen_sessions(benchmark: dict, pass_date: str) -> list[str]:
     return trailing
 
 
+def qc_benchmark_absent(benchmark: dict) -> bool:
+    """Le graphique `Benchmark` vaut 0.0 sur tous ses points : il ne cote aucun marche."""
+    return all(float(v) == 0.0 for _, v in _chart_points(benchmark, QC_BENCHMARK_CHART))
+
+
+# Garde au gel (#28997) : deux defauts de projet rendent tous les passages d'une candidate
+# QC refuses, et ne se voient qu'au premier passage, un mois apres le gel. L'espace QC
+# sponsorise de l'ecole ramene la fin d'un backtest a J-90 sans erreur ni avertissement
+# (projet 40085065, 2026-11-27 : demande jusqu'au 27/11, arrete au 28/08) : `ingest-qc`
+# refuse alors la fin tronquee (`QC_MAX_END_GAP_DAYS`). Un projet sans `set_benchmark` cote
+# un graphique `Benchmark` a 0.0 partout, et chaque passage demande un temoin. Le controle
+# lit un backtest du projet lance avec `end` = D et nomme `control-<id>-<D>` : son graphique
+# `Benchmark` doit coter un marche et finir au plus tard a D, a moins de
+# `QC_MAX_END_GAP_DAYS` de D. Il ne demande pas de lire de quel espace depend le projet, et
+# attrape toute autre troncature. Un graphique qui finit apres D vient d'un controle lance
+# avec `end` apres D, contre le nom qu'il porte : il est refuse aussi.
+QC_CONTROL_PREFIX = "control"
+
+
+def qc_control_name(candidate_id: str, frozen_on: str) -> str:
+    """Nom du backtest de controle d'une candidate QC gelee a la date `frozen_on`."""
+    return f"{QC_CONTROL_PREFIX}-{candidate_id}-{frozen_on}"
+
+
+def qc_freeze_control(candidate_id: str, frozen_on: str, backtest: dict,
+                      benchmark: dict) -> str:
+    """Derniere seance publiee du backtest de controle qui autorise le gel, ou refus.
+
+    `backtest` est la sortie de `read_backtest` et `benchmark` le graphique `Benchmark` du
+    meme backtest, lance sur le projet du point d'entree avec `end` = `frozen_on`.
+    """
+    day = dt.date.fromisoformat(frozen_on)
+    name = qc_control_name(candidate_id, frozen_on)
+    if backtest.get("error"):
+        raise ValueError(f"{candidate_id}: control backtest failed: {backtest['error']}")
+    if backtest.get("completed") is not True:
+        raise ValueError(f"{candidate_id}: control backtest not completed, read it again later")
+    if backtest.get("name") != name:
+        raise ValueError(f"{candidate_id}: control backtest {backtest.get('name')!r} is not "
+                         f"{name!r}")
+    points = _chart_points(benchmark, QC_BENCHMARK_CHART)
+    if qc_benchmark_absent(benchmark):
+        raise ValueError(f"{candidate_id}: chart {QC_BENCHMARK_CHART!r} of the control is 0.0 "
+                         f"on its {len(points)} points -- the project sets no benchmark, every "
+                         f"pass would need a witness; call `set_benchmark` before freezing")
+    last = _session(points[-1][0])
+    gap = day - dt.date.fromisoformat(last)
+    if gap < dt.timedelta(0):
+        raise ValueError(f"{candidate_id}: chart {QC_BENCHMARK_CHART!r} of the control ends on "
+                         f"{last}, after the freeze date {frozen_on} -- the control must be "
+                         f"run with `end` = {frozen_on}")
+    if gap > dt.timedelta(days=QC_MAX_END_GAP_DAYS):
+        raise ValueError(f"{candidate_id}: chart {QC_BENCHMARK_CHART!r} of the control ends on "
+                         f"{last}, {gap.days} days before the freeze date {frozen_on} -- the "
+                         f"backtest end is cut short (sponsored QC space: J-90, #28997), every "
+                         f"pass would be refused")
+    return last
+
+
+def _created(backtest: dict, who: str) -> dt.datetime:
+    """Heure de lancement d'un backtest (`created` de `read_backtest`, UTC)."""
+    created = backtest.get("created")
+    try:
+        return dt.datetime.fromisoformat(str(created))
+    except ValueError:
+        raise ValueError(f"{who}: backtest launch time {created!r} is unreadable -- the order "
+                         f"of the two backtests cannot be checked") from None
+
+
+def qc_publication_witness(candidate: dict, plan: dict, backtest: dict, benchmark: dict,
+                           witness: dict | None) -> tuple[dict, str]:
+    """Graphique qui temoigne de la publication des dernieres seances, et son auteur.
+
+    La candidate dont le graphique `Benchmark` cote le marche est son propre temoin, et un
+    temoin donne en plus est refuse : il n'y a qu'une lecture par passage. Celle dont le
+    graphique vaut 0.0 partout en demande un (`QC_BENCHMARK_CHART`) : `witness` porte le
+    `plan`, le `backtest` et le `benchmark` d'une autre candidate de la meme date de passage,
+    dont le backtest termine a ete lance au plus tard en meme temps que celui-ci.
+    """
+    if not qc_benchmark_absent(benchmark):
+        if witness is not None:
+            raise ValueError(f"{candidate['id']}: chart {QC_BENCHMARK_CHART!r} quotes a market, "
+                             f"it is its own witness -- a witness is only read for an absent "
+                             f"benchmark")
+        return benchmark, candidate["id"]
+    n_points = len(_chart_points(benchmark, QC_BENCHMARK_CHART))
+    if witness is None:
+        raise ValueError(f"{candidate['id']}: chart {QC_BENCHMARK_CHART!r} is 0.0 on its "
+                         f"{n_points} points -- the project sets no benchmark, the publication "
+                         f"of the last sessions cannot be read; give as witness another "
+                         f"backtest of the same pass")
+    w_plan, w_backtest, w_benchmark = witness["plan"], witness["backtest"], witness["benchmark"]
+    who = w_plan.get("candidate")
+    if who == candidate["id"]:
+        raise ValueError(f"{candidate['id']}: the witness is the candidate itself")
+    if w_plan.get("pass_date") != plan["pass_date"]:
+        raise ValueError(f"{candidate['id']}: witness {who} belongs to the pass of "
+                         f"{w_plan.get('pass_date')}, not {plan['pass_date']}")
+    if w_backtest.get("error") or w_backtest.get("completed") is not True:
+        raise ValueError(f"{candidate['id']}: the backtest of witness {who} is not completed")
+    if w_backtest.get("name") != w_plan.get("backtest_name"):
+        raise ValueError(f"{candidate['id']}: witness backtest {w_backtest.get('name')!r} is "
+                         f"not {w_plan.get('backtest_name')!r}")
+    if qc_benchmark_absent(w_benchmark):
+        raise ValueError(f"{candidate['id']}: chart {QC_BENCHMARK_CHART!r} of witness {who} is "
+                         f"0.0 everywhere too -- it quotes no market")
+    if _created(w_backtest, f"{candidate['id']}: witness {who}") > _created(backtest,
+                                                                           candidate["id"]):
+        raise ValueError(f"{candidate['id']}: witness {who} was launched after the candidate "
+                         f"-- a bar published between the two launches would be read as "
+                         f"published for the candidate")
+    return w_benchmark, who
+
+
 def ingest_qc(candidate: dict, plan: dict, backtest: dict, chart: dict, benchmark: dict,
-              series_dir: Path | None = None) -> dict:
-    """Ligne de CSV d'un passage QC, a partir de `read_backtest` et de ses deux graphiques."""
+              series_dir: Path | None = None, witness: dict | None = None) -> dict:
+    """Ligne de CSV d'un passage QC, a partir de `read_backtest` et de ses deux graphiques.
+
+    `witness` ne sert qu'a une candidate sans benchmark (`qc_publication_witness`).
+    """
     if (plan["candidate"], plan["sha"], plan["frozen_on"]) != (
             candidate["id"], candidate["sha"], candidate["frozen_on"]):
         raise ValueError(f"plan does not match the frozen candidate {candidate['id']}")
@@ -579,20 +713,24 @@ def ingest_qc(candidate: dict, plan: dict, backtest: dict, chart: dict, benchmar
     # dernier point au minuit de cette date, apres la derniere cloture tracee (mesure :
     # backtest 273d04de). Un jour de semaine sans point autour des dernieres seances est
     # une rupture de couverture : les seances du trou ne se lisent pas, le refus tombe
-    # au nom de la candidate.
+    # au nom de la candidate. Un graphique a 0.0 partout ne temoigne de rien : la lecture
+    # se fait alors sur celui d'un autre backtest de la meme passe.
+    benchmark, who = qc_publication_witness(candidate, plan, backtest, benchmark, witness)
+    of_whom = "" if who == candidate["id"] else f" of witness {who}"
     benchmark_days = sorted({_session(t) for t, _ in
                              _chart_points(benchmark, QC_BENCHMARK_CHART)})
     if benchmark_days[-1] < dates[-1]:
-        raise ValueError(f"{candidate['id']}: chart {QC_BENCHMARK_CHART!r} ends on "
+        raise ValueError(f"{candidate['id']}: chart {QC_BENCHMARK_CHART!r}{of_whom} ends on "
                          f"{benchmark_days[-1]}, before the last close {dates[-1]} -- "
                          f"truncated or incomplete, the publication of the last sessions "
                          f"cannot be read")
     try:
         frozen = qc_frozen_sessions(benchmark, plan["pass_date"])
     except ValueError as exc:
-        raise ValueError(f"{candidate['id']}: {exc}") from exc
+        prefix = "" if who == candidate["id"] else f"witness {who}: "
+        raise ValueError(f"{candidate['id']}: {prefix}{exc}") from exc
     if len(frozen) >= QC_FROZEN_SESSIONS:
-        raise ValueError(f"{candidate['id']}: benchmark bars of the last {len(frozen)} "
+        raise ValueError(f"{candidate['id']}: benchmark bars{of_whom} of the last {len(frozen)} "
                          f"sessions were not published at the pass date "
                          f"({', '.join(frozen)}) -- the pass measures flat sessions")
     costs = {}
@@ -637,6 +775,10 @@ def main(argv: list[str] | None = None) -> int:
     f.add_argument("--fee-model", required=True, help="hypothese de frais, ex. '5bps notional'")
     f.add_argument("--frozen-on", default=dt.date.today().isoformat())
     f.add_argument("--repo", type=Path, default=Path("."))
+    f.add_argument("--control-dir", type=Path, default=None,
+                   help="qc, obligatoire : dossier du backtest de controle (backtest.json, "
+                        "benchmark.json), lance sur le projet du point d'entree avec end = D "
+                        "et nomme control-<id>-<D>")
 
     sub.add_parser("validate", help="verifier registre et CSV")
 
@@ -661,6 +803,10 @@ def main(argv: list[str] | None = None) -> int:
                         "et benchmark.json")
     g.add_argument("--series-dir", type=Path, default=None,
                    help="dossier hors depot pour les series journalieres")
+    g.add_argument("--witness-dir", type=Path, default=None,
+                   help="pour une candidate dont le graphique Benchmark vaut 0.0 partout : "
+                        "dossier d'une autre candidate de la meme passe (plan.json, "
+                        "backtest.json, benchmark.json), lancee avant elle")
 
     a = ap.parse_args(argv)
     candidates = load_registry(a.registry)
@@ -675,11 +821,37 @@ def main(argv: list[str] | None = None) -> int:
         return 1 if problems else 0
 
     if a.cmd == "freeze":
+        control = None
+        if a.kind == "qc":
+            if a.control_dir is None:
+                print(f"INVALID {a.id}: a qc candidate is frozen after a control backtest "
+                      f"only -- run {qc_control_name(a.id, a.frozen_on)!r} on its project "
+                      f"with end = {a.frozen_on}, then give its dir as --control-dir")
+                return 1
+            missing = [n for n in ("backtest.json", "benchmark.json")
+                       if not (a.control_dir / n).is_file()]
+            if missing:
+                print(f"INVALID {a.id}: control dir lacks {', '.join(missing)}")
+                return 1
+            control = json.loads((a.control_dir / "backtest.json").read_text(encoding="utf-8"))
+            try:
+                published = qc_freeze_control(
+                    a.id, a.frozen_on, control,
+                    json.loads((a.control_dir / "benchmark.json").read_text(encoding="utf-8")))
+            except ValueError as exc:
+                print(f"INVALID {exc}")
+                return 1
+        elif a.control_dir is not None:
+            print(f"INVALID {a.id}: --control-dir applies to qc candidates only")
+            return 1
         sha = _git(a.repo, "rev-parse", "--verify", f"{a.sha}^{{commit}}")
         entry = freeze(candidates, id=a.id, kind=a.kind, sha=sha, frozen_on=a.frozen_on,
                        entrypoint=a.entrypoint, params=json.loads(a.params),
                        fee_model=a.fee_model)
         save_registry(a.registry, candidates)
+        if control is not None:
+            print(f"CONTROL {a.id}: backtest {control.get('backtestId')}, chart "
+                  f"{QC_BENCHMARK_CHART!r} published up to {published}")
         print(json.dumps(entry, ensure_ascii=False))
         return 0
 
@@ -695,12 +867,24 @@ def main(argv: list[str] | None = None) -> int:
                   f"dir -- read the chart {plan.get('benchmark_chart', QC_BENCHMARK_CHART)!r} "
                   f"of this backtest first, the pass cannot be checked for unpublished sessions")
             return 1
+        witness = None
+        if a.witness_dir is not None:
+            names = ("plan", "backtest", "benchmark")
+            missing = [f"{n}.json" for n in names if not (a.witness_dir / f"{n}.json").is_file()]
+            if missing:
+                print(f"INVALID {plan['candidate']}: witness dir lacks {', '.join(missing)}")
+                return 1
+            witness = {n: json.loads((a.witness_dir / f"{n}.json").read_text(encoding="utf-8"))
+                       for n in names}
         row = ingest_qc(candidate, plan,
                         json.loads((a.plan_dir / "backtest.json").read_text(encoding="utf-8")),
                         json.loads((a.plan_dir / "chart.json").read_text(encoding="utf-8")),
                         json.loads(benchmark.read_text(encoding="utf-8")),
-                        a.series_dir)
+                        a.series_dir, witness)
         append_row(a.csv, row)
+        if witness is not None:
+            print(f"WITNESS {plan['candidate']}: publication read on the chart "
+                  f"{QC_BENCHMARK_CHART!r} of {witness['plan'].get('candidate')}")
         print(json.dumps(row, ensure_ascii=False))
         return 0
 
