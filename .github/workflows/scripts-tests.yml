@@ -874,6 +874,7 @@ jobs:
             MyIA.AI.Notebooks/QuantConnect/projects/BitcoinRegimeGate-QC/tests \
             MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_bg_tree_lock.py \
             MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_prover_guards.py \
+            MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_probe_verdict_absence.py \
             MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_lean_utils.py \
             MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_prover_forensic_guards.py \
             MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_provider_gate_18709.py \
