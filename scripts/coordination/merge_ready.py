@@ -3071,6 +3071,14 @@ def twin_attestation_reason(
 
     Codes de l'organe : 0 = conforme, 1 = defaut trouve (MISMATCH, NODESC,
     CONFLICT), 2 = mesure impossible.
+
+    Le motif porte le geste qui debloque (#28892) : sur un sha atteste qui
+    differe du blob de l'arbre de fusion, l'organe joint un ``remedy`` -- la
+    commande de rebaseline a lancer sur la branche rafraichie -- et il est
+    ajoute au motif tel quel. Sans lui, la lane lit « atteste X / arbre de
+    fusion Y » et n'a pas le geste : #28532 a rougi `main` le 27/11 pour une
+    attestation exacte de sa branche, que `main` avait devancee sur le meme
+    carnet.
     """
     touched = any(
         str((row or {}).get("path") or "").startswith(TWIN_REGISTRY_PREFIX)
@@ -3107,9 +3115,14 @@ def twin_attestation_reason(
         return "twin-attestation-unreadable:sortie-illisible"
     verdict = str(data.get("verdict") or "?").lower()
     reason = str(data.get("reason") or "").strip()
-    if not reason:
-        return f"twin-attestation-{verdict}:defaut-non-nomme"
-    return f"twin-attestation-{verdict}:{reason[:180]}"
+    motif = (
+        f"twin-attestation-{verdict}:{reason[:180]}" if reason
+        else f"twin-attestation-{verdict}:defaut-non-nomme"
+    )
+    remedy = str(data.get("remedy") or "").strip()
+    if remedy:
+        return f"{motif} -- {remedy}"
+    return motif
 
 
 def slot_reservation_reason(
