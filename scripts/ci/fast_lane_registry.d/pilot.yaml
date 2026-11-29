@@ -340,6 +340,17 @@ guards:
     needs_base: true
   # L'ecrivain du ledger : changer son format change la grammaire
   # que la garde valide.
+  # ABSORBE (#29359, 2026-11-29) : garde NATIVE (source `native`, donc
+  # aucun workflow d'origine a renommer et aucun declencheur `pull_request`
+  # a retirer ; les controles d'identite, de parite des chemins et de
+  # perimetre d'argv exemptent les gardes natifs). Le critere de bascule
+  # du lot pilote est l'absorption (`PILOT_SHADOW_NATIF` : "absorber"),
+  # et le motif de l'ombre est retire. En ombre, la garde publieait son
+  # verdict sous le prefixe d'ombre avec la conclusion `neutral`, ce qui
+  # a laisse passer sur `main` le doublon de cle source mesure en #29359
+  # (lignes 745/790 et 746/791 du registre). Absorbe, elle publie son nom
+  # canonique et fait rougir la voie rapide des que l'integrite du
+  # registre est rompue.
   -
     name: "rename-ledger integrity (union merge guard)"
     argv: ["python", "scripts/notebook_tools/check_rename_ledger.py"]
@@ -347,4 +358,4 @@ guards:
     paths: ["docs/reference/rename-ledger.tsv", "scripts/notebook_tools/check_rename_ledger.py", "scripts/notebook_tools/tests/test_check_rename_ledger.py", "scripts/notebook_tools/rename_notebooks.py", ".gitattributes"]
     blocking: true
     needs_base: false
-    shadow_reason: "$pilot_shadow_natif"
+    absorbed: true

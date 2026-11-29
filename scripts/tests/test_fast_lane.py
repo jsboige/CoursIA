@@ -43,6 +43,8 @@ import fast_lane_registry  # noqa: E402
 # Lot PILOTE absorbe a l'etape 3 de #12856 (programme #12567) : comparaison
 # conclue pour ces neuf gardes -- job renomme byte-identique au `guard.name`
 # + declencheur `pull_request` retire du workflow source dans le meme commit.
+# Les gardes NATIFS n'ont pas de workflow d'origine : leur comparaison
+# porte sur le critere de bascule du lot pilote (l'absorption).
 # Epingler le lot ici rend toute absorption/desabsorption ulterieure d'un
 # garde PILOT visible : c'est un geste trace, jamais un effet de bord.
 PILOT_ABSORBED_LOT_12856 = frozenset({
@@ -64,6 +66,15 @@ PILOT_ABSORBED_LOT_12856 = frozenset({
     # par ce mot, #12389), donc c'est le garde qui a ete renomme sur le
     # nom rendu, et non l'inverse.
     "Solution-leak HIGH delta (advisory, WARN phase, #8053)",
+    # ONZIEME garde du lot pilote absorbe (#29359, 2026-11-29) :
+    # `rename-ledger integrity (union merge guard)` -- garde NATIVE
+    # (aucun workflow d'origine, donc aucun job a renommer ni declencheur
+    # `pull_request` a retirer ; les controles d'identite, de parite des
+    # chemins et de perimetre d'argv exemptent les gardes natifs). Son
+    # critere de bascule est l'absorption elle-meme : en ombre, la garde
+    # publiait son verdict en `neutral` et un doublon de cle source a
+    # atteint `main` sans etre signale (constat de #29359).
+    "rename-ledger integrity (union merge guard)",
 })
 
 
@@ -936,10 +947,11 @@ def test_tranche1_guards_are_absorbed_and_pilot_is_not():
     pilote bloque sans preuve de comparaison, soit la tranche absorbee est
     neutralisee et son garde d'origine parti sans remplacement.
 
-    Lot PILOTE absorbe (#12856 etape 3, programme #12567) : les DIX gardes
+    Lot PILOTE absorbe (#12856 etape 3, programme #12567) : les ONZE gardes
     de PILOT_ABSORBED_LOT_12856 ont conclu leur comparaison -- job renomme
-    byte-identique + declencheur `pull_request` retire dans le meme commit.
-    Le lot est EPINGLE par intention : absorber un onzieme garde PILOT sans
+    byte-identique + declencheur `pull_request` retire dans le meme commit,
+    pour les gardes a workflow ; absorption seule, pour le garde natif.
+    Le lot est EPINGLE par intention : absorber un douzieme garde PILOT sans
     mettre a jour cette liste (ni le checker d'identite) doit rougir ici --
     chaque absorption du pilote est un geste trace, pas un effet de bord."""
     assert TRANCHE1, "la tranche 1 est vide : ce test n'exerce plus rien"
