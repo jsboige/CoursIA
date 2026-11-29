@@ -26,7 +26,7 @@ Elle livre aussi l'**outillage** qui rend l'entrée possible : [`scripts/lean/in
 
 ## 2. Le jeu retenu, et pourquoi celui-là
 
-Le serveur [`leanprover-community/lean4game`](https://github.com/leanprover-community/lean4game) (**GPL-3.0**) héberge **onze jeux** — sa table « Contact » les liste tous avec leur dépôt et leur mainteneur. Deux jeux se détachent pour un débutant qui n'a jamais manipulé Lean :
+Le serveur [`leanprover-community/lean4game`](https://github.com/leanprover-community/lean4game) (**GPL-3.0**) héberge **onze jeux** — sa table « Contact », dans le **README du dépôt serveur** (et non dans `server/config.json`), les liste tous avec leur dépôt et leur mainteneur. Deux jeux se détachent pour un débutant qui n'a jamais manipulé Lean :
 
 | Jeu | Dépôt | Ce que c'est |
 |---|---|---|
@@ -35,13 +35,13 @@ Le serveur [`leanprover-community/lean4game`](https://github.com/leanprover-comm
 
 NNG4 est retenu ici pour trois raisons mesurées :
 
-1. c'est le **premier jeu « featured »** de la configuration du serveur (`server/config.json`), donc le premier que le serveur officiel met en avant ;
+1. c'est le **premier jeu « featured »** de la configuration du serveur (`server/config.json`, dont `featuredGames` ne liste que **huit** entrées — les onze jeux du paragraphe précédent sont ceux de la table « Contact » du README), donc le premier que le serveur officiel met en avant ;
 2. son monde d'entrée a pour **boss `2 + 2 = 4`** : le seuil est minimal, et le joueur n'a rien à installer « pour de vrai » — le jeu porte son environnement ;
 3. il construit **son propre type `MyNat`** (`Game/MyNat/Definition.lean`, axiomes de Peano dans `Game/MyNat/PeanoAxioms.lean`) : le joueur manipule un type inductif dès le premier monde, sans le savoir nommer.
 
 `ReintroductionToProofs` reste la bonne échelle pour la **fille 1.2** (la sortie du jeu vers un lac personnel), qui s'appuie explicitement sur elle. Les deux ne se recouvrent pas : NNG4 fait *manipuler*, Riehl fait *lire*.
 
-**Licence.** Le serveur est GPL-3.0 : il est **lié** (URL officielles), jamais vendorisé, jamais revendu — la contrainte du pli 1 est respectée par construction, et l'outillage ne fait qu'`git clone`. Le dépôt NNG4 est sous licence MIT (`LICENSE` du dépôt) ; le dépôt `lean4game` est GPL-3.0. Rien de ce qui suit ne recopie leur code : on en distille la **structure** (l'ordre des mondes, ce que le jeu cache), ce que le pli 1 autorise explicitement.
+**Licence.** Le serveur est GPL-3.0 : il est **lié** (URL officielles), jamais vendorisé, jamais revendu — la contrainte du pli 1 est respectée par construction, et l'outillage ne fait qu'`git clone`. Le dépôt NNG4 est sous licence **Apache-2.0** (`LICENSE` du dépôt ; API GitHub : `spdx_id: Apache-2.0`) ; le dépôt `lean4game` est GPL-3.0. Apache-2.0 est une licence **à copyleft faible** : elle impose la mention de licence et la conservation des notices de copyright en cas de redistribution, mais elle est compatible avec l'usage lié — ce que le pli 1 autorise. Rien de ce qui suit ne recopie leur code : on en distille la **structure** (l'ordre des mondes, ce que le jeu cache), ce que le pli 1 autorise explicitement ; aucune redistribution n'est effectuée, donc aucune obligation de notice n'est déclenchée.
 
 ---
 
@@ -97,11 +97,17 @@ Sur le clone local de NNG4 (`lean-toolchain` : `leanprover/lean4:v4.36.0`, ident
 | Repère | Mesure |
 |---|---|
 | Mondes jouables (importés par `Game.lean`) | **9** |
-| Fichiers de niveaux présents | 86 |
+| Fichiers de niveaux présents (`.lean` sous `Game/Levels/` des 9 mondes jouables) | **96** |
 | Niveaux **publiés** (importés par le fichier de monde) | **79** |
-| Niveaux présents mais non publiés (`LessOrEqual/Level_*.lean`) | 7 |
+| Niveaux présents mais non publiés (`LessOrEqual/Level_*.lean`) | **17** |
 | Monde d'entrée | `Tutorial`, boss `2 + 2 = 4` |
 | Build | `lake build` → `.lake/gamedata/` (données de jeu produites par la commande `MakeGame`) |
+
+Le compte **96** se lit monde par monde : `Tutorial` 8, `Addition` 5, `Multiplication` 9, `Power` 10, `Implication` 11, `AdvAddition` 6, `LessOrEqual` **28**, `AdvMultiplication` 10, `Algorithm` 9. Le compte **79** est le nombre de ces fichiers qu'un monde importe effectivement ; l'écart de **17** est le bloc `LessOrEqual/Level_*.lean`, importé par aucun monde.
+
+> **Les dix-sept non publiés ne sont pas dix-sept placeholders vides.** `Level_1`, `Level_2` et `Level_3` portent un **énoncé réel** (`x ≤ 1 + x` avec la tactique `use` ; `x ≤ x` ; `a ≤ b → a ≤ succ b` démontré par `rcases` sur `⟨c, hc⟩`), ce sont des **niveaux en préparation**. La précision vaut sur la preuve aussi : `Level_2` est complet (`use 0` ; `rw [add_zero]` ; `rfl`), `Level_1` s'appuie sur un axiome local `TMP.add_comm`, `Level_3` se termine sur un `sorry`. Les quatorze autres (`Level_4` → `Level_17`) sont des stubs : `Statement : true := by trivial`.
+
+> **Deux noms pour le même monde — `LessOrEqual` et `Inequality`.** Le monde s'appelle `LessOrEqual` **dans les sources** : `Game/Levels/LessOrEqual.lean` déclare `World "LessOrEqual"`, et les onze fichiers publiés `L01…L11` portent le même `World "LessOrEqual"`. Mais les dix-sept fichiers `Level_*.lean` de ce même dossier déclarent `World "Inequality"` — c'est le nom sous lequel le jeu expose ce monde dans l'API. Les deux noms coexistent donc dans le dépôt, pour le même monde. Toute reproduction doit le dire : la table de correspondance ci-dessous nomme le monde `LessOrEqual` (nom du fichier source), l'API répond sous `Inequality` pour les niveaux concernés. Le script d'installation, lui, interroge `/api/data/local/<id>/level/Tutorial/1` — le monde `Tutorial`, où la dualité ne se pose pas.
 
 | Monde | Niveaux publiés | Ce que le monde ajoute |
 |---|---:|---|
@@ -319,6 +325,12 @@ Le veto carnets du 2026-11-03 bloque aujourd'hui la création du carnet. Sa stru
 
 ```bash
 # l'inventaire (monde, niveaux, énoncés) — depuis un clone de NNG4
+# NB : la liste `worlds` est celle des mondes IMPORTÉS par Game.lean.
+# Le dossier Game/Levels/LessOrEqual/ contient 28 fichiers .lean alors que
+# le monde n'en importe que 11 : les 17 autres sont les Level_*.lean, qui
+# déclarent `World "Inequality"` (le même monde, sous son nom API).
+# Game/Levels/ contient en outre des mondes NON jouables (Old*, WIP*) :
+# ils ne sont importés par aucun fichier de monde, donc absents du jeu.
 python - <<'PY'
 import re, pathlib
 worlds = ["Tutorial", "Addition", "Multiplication", "Power", "Implication",
@@ -327,7 +339,8 @@ for w in worlds:
     imported = [l.strip().split(".")[-1] for l in
                 open(f"Game/Levels/{w}.lean", encoding="utf-8")
                 if l.startswith("import Game.Levels")]
-    print(w, len(imported))
+    present = sorted(p.name for p in pathlib.Path(f"Game/Levels/{w}").glob("*.lean"))
+    print(w, "publies:", len(imported), "| fichiers presents:", len(present))
 PY
 
 # l'installation et le lancement
@@ -340,4 +353,4 @@ python scripts/lean/install_lean4game.py
 - [#29282](https://github.com/jsboige/CoursIA/issues/29282) — cette fille (1.1)
 - [`scripts/lean/install_lean4game.py`](../../scripts/lean/install_lean4game.py) — l'outillage
 - [`leanprover-community/lean4game`](https://github.com/leanprover-community/lean4game) — le serveur (GPL-3.0), lié, jamais vendorisé
-- [`leanprover-community/nng4`](https://github.com/leanprover-community/nng4) — le jeu (MIT)
+- [`leanprover-community/nng4`](https://github.com/leanprover-community/nng4) — le jeu (Apache-2.0)
