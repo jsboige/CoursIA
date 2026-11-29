@@ -99,6 +99,16 @@ def run_per_pair(args, organ, reg_path, repo_root):
     # le fichier legacy.
     pairs_head = load_registry(reg_path)
 
+    # Entree sans second cote (#27098) : ce mode retourne avant la garde de
+    # schema du mode fleet-wide. Sans la sienne, `check_pair` leverait un
+    # ValueError en traceback sur la premiere entree fautive ; le meme
+    # message est dit ici en SCHEMA ERROR, rc 2.
+    errs = [e for pp in pairs_head for e in organ.twin_parity_base.erreurs_cotes(pp)]
+    if errs:
+        for e in errs:
+            print(f"SCHEMA ERROR: {e}", file=sys.stderr)
+        return 2
+
     # Application stricte des selecteurs (#21281, reliquat #20578) :
     # un nom ou une famille inconnue -> rc 2 avec la liste des noms
     # connus, comme --check --update le fait deja depuis #20578.
@@ -329,6 +339,7 @@ def run_ci_strict(args, organ, results, pairs, reg_path, n_ok, n_drift, n_missin
         "n_missing_csharp": 0,
         "n_no_audit": 0,              # paire sans audits ni last_audit
         "n_numbering_drift": 0,       # numeros de base distincts (#12933)
+        "n_drift_rust": 0,            # cote rust en anomaly, seul en cause (#27098)
     }
     ci_results = []
     for pp, r in zip(pairs, results):
@@ -342,13 +353,28 @@ def run_ci_strict(args, organ, results, pairs, reg_path, n_ok, n_drift, n_missin
         cur_cpy = r["current_content_python_sha"]
         cur_ccs = r["current_content_csharp_sha"]
 
+        # Cote rust declare (#27098) : le breakdown python / C# ci-dessous ne
+        # le lit pas. Un troisieme jumeau en drift, manquant, sans attestation
+        # ou illisible est dit par `status`, mais tombait dans un seau « ok ».
+        # Meme regle que dans check_pair : l'anomalie rust est evaluee quand
+        # le cote est DECLARE, jamais quand il est absent.
+        rec_ru = audit.get("rust_sha")
+        rec_cru = audit.get("content_rust_sha")
+        ru_anomaly = bool(pp.get("rust")) and (
+            "rust" in (r.get("drift_sides") or [])
+            or (rec_ru is None and rec_cru is None)
+            or (rec_cru is not None and r["current_content_rust_sha"] is None))
+
         entry_ci = {
             "name": r["name"],
             "family": r["family"],
             "parity_level": r["parity_level"],
             "status": r["status"],
             "details": list(r["details"]),
-            "has_content_sha_audit": bool(rec_cpy and rec_ccs),
+            # Paire Python+Rust (#27098) : sans cote C# declare, l'attestation
+            # de contenu est complete des qu'elle porte le cote python.
+            "has_content_sha_audit": bool(rec_cpy and (rec_ccs is not None
+                                                       or rec_cs is None)),
         }
 
         # NUMBERING-DRIFT (#12933) : compte dans SA categorie, sans
@@ -368,7 +394,11 @@ def run_ci_strict(args, organ, results, pairs, reg_path, n_ok, n_drift, n_missin
             continue
 
         py_missing = (cur_py is None)
-        cs_missing = (cur_cs is None)
+        # Un cote C# non declare (#27098) n'est pas un carnet manquant.
+        cs_missing = (bool(pp.get("csharp")) and cur_cs is None)
+        # Deja comptee bloquante par un seau python / C# : l'anomalie rust ne
+        # la compterait pas une seconde fois (cf NUMBERING-DRIFT ci-dessus).
+        deja_bloquante = py_missing or cs_missing
         if py_missing:
             cat["n_missing_python"] += 1
         if cs_missing:
@@ -382,6 +412,7 @@ def run_ci_strict(args, organ, results, pairs, reg_path, n_ok, n_drift, n_missin
         if entry_ci["has_content_sha_audit"]:
             if content_py_drift or content_cs_drift:
                 cat["n_drift_content"] += 1
+                deja_bloquante = True
             elif blob_py_drift or blob_cs_drift:
                 # Churn metadata-only carnet : INFORMATIF, jamais bloquant.
                 # `_content_sha` hache les cellules ET leurs outputs, en
@@ -408,13 +439,17 @@ def run_ci_strict(args, organ, results, pairs, reg_path, n_ok, n_drift, n_missin
                     "content_sha) ; re-tamponner le blob SHA exigerait --force et "
                     "n'apporterait aucune information nouvelle (cf #9399 critere 2)."
                 )
-            else:
+            elif not ru_anomaly:  # une paire rouge sur le rust n'est pas « ok »
                 cat["n_ok_content"] += 1
         else:
             if blob_py_drift or blob_cs_drift:
                 cat["n_drift_blob"] += 1
-            else:
+                deja_bloquante = True
+            elif not ru_anomaly:
                 cat["n_ok_legacy"] += 1
+        if ru_anomaly and not deja_bloquante:
+            cat["n_drift_rust"] += 1
+            entry_ci["rust_anomaly"] = True
 
         ci_results.append(entry_ci)
 
@@ -425,7 +460,8 @@ def run_ci_strict(args, organ, results, pairs, reg_path, n_ok, n_drift, n_missin
     # les anomalies, pour le reporting.
     n_blocking_drift = (cat["n_drift_blob"] + cat["n_drift_content"]
                         + cat["n_missing_python"] + cat["n_missing_csharp"]
-                        + cat["n_no_audit"] + cat["n_numbering_drift"])
+                        + cat["n_no_audit"] + cat["n_numbering_drift"]
+                        + cat["n_drift_rust"])
     n_total_drift = n_blocking_drift + cat["n_drift_legacy_after_content"]
 
     if args.json:
@@ -448,7 +484,8 @@ def run_ci_strict(args, organ, results, pairs, reg_path, n_ok, n_drift, n_missin
               f"drift_blob={cat['n_drift_blob']} drift_content={cat['n_drift_content']} "
               f"drift_legacy_after_content={cat['n_drift_legacy_after_content']} "
               f"missing_py={cat['n_missing_python']} missing_cs={cat['n_missing_csharp']} "
-              f"no_audit={cat['n_no_audit']} numbering_drift={cat['n_numbering_drift']}")
+              f"no_audit={cat['n_no_audit']} numbering_drift={cat['n_numbering_drift']} "
+              f"drift_rust={cat['n_drift_rust']}")
         for r in ci_results:
             if r["status"] != "OK":
                 print(f"  [{r['status']}] {r['name']} ({r['family']}, {r['parity_level']})")
