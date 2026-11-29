@@ -2515,12 +2515,29 @@ def _run_bounded(cmd, *, timeout, env=None):
 
 
 def _gh_repo_name_with_owner() -> str:
-    """`owner/name` du depot courant (meme resolution que `gh pr list`).
+    """`owner/name` du depot dont on lit le fil : `GH_REPO` d'abord, cwd sinon.
+
+    `GH_REPO` passe AVANT `gh repo view` (mesure 27/11) : `gh repo view` ne le
+    lit pas -- il resout le depot depuis le remote du repertoire COURANT -- alors
+    que `gh issue view` / `gh api` de la jambe ISSUE l'honorent. Lance depuis un
+    autre checkout avec `GH_REPO=jsboige/CoursIA`, l'organe lisait donc l'issue
+    dans CoursIA et les PRs ouvertes dans le depot du cwd : plus aucune PR ne
+    citait le grain, `implicit_occupation: []` avec
+    `implicit_occupation_measured: true` -- un CLEAR qui ne prouve rien
+    (#28097 : un tirage reporte, 0 token, sur ce faux CLEAR).
 
     L'enumeration GraphQL a besoin de l'identifiant du depot ; le CLI ne le
     resout pas tout seul pour une requete `gh api graphql`. La forme rendue
-    est validee par motif : la chaine part dans une requete GraphQL.
+    est validee par motif : la chaine part dans une requete GraphQL, donc un
+    `GH_REPO` mal forme est refuse plutot que propage.
     """
+    override = (os.environ.get("GH_REPO") or "").strip()
+    if override:
+        if not re.match(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$", override):
+            raise RuntimeError(
+                f"GH_REPO n'est pas un slug owner/name : {override!r}"
+            )
+        return override
     try:
         # #21436 -- `_run_bounded` et non `subprocess.run` : sur Windows, ce
         # dernier perd sa borne a la premiere expiration (join infini sur les
@@ -5742,12 +5759,12 @@ def epic_visit_cap(payload: dict, *, now: datetime | None = None,
     return verdict
 
 
-def _qualification_grain(payload: dict, my_lane: str,
-                         now: datetime | None = None) -> tuple[str, str] | None:
-    """Shim : la qualification du grain est portee par
-    `coordination.tapis_qualification_fil` (module dedie)."""
+def _qualification_grain(payload: dict, my_lane: str, now: datetime | None = None,
+                         chemins: list[str] | None = None) -> tuple[str, str] | None:
+    """Shim : la qualification du grain est portee par `coordination.tapis_qualification_fil`
+    (module dedie) ; `chemins` = les `--paths` de l'appelant, lus par la remise de main (#28899)."""
     from coordination import tapis_qualification_fil  # import tardif : pas de cycle
-    return tapis_qualification_fil.qualification_grain(payload, my_lane, now)
+    return tapis_qualification_fil.qualification_grain(payload, my_lane, now, chemins)
 
 
 def _run_check(payload: dict, my_lane: str, stale_threshold=None,
@@ -5820,7 +5837,7 @@ def _run_check(payload: dict, my_lane: str, stale_threshold=None,
     # qualification n'est ni reclame ni edite. La decision vient du meme
     # organe que le tirage (`tapis_rapide.etats`), applique au FIL COMPLET
     # que cette lecture a deja rendu -- pas d'appel reseau supplementaire.
-    code_motif = _qualification_grain(payload, my_lane, now)
+    code_motif = _qualification_grain(payload, my_lane, now, my_paths)
     if code_motif:
         code, motif = code_motif
         print(f"[QUALIFICATION] {code} : {motif} -- grain non qualifie : "
@@ -6140,12 +6157,13 @@ def _run_check(payload: dict, my_lane: str, stale_threshold=None,
     #   (b) une lane qui detient DEJA son claim recevait CLEAR pour toujours
     #       (`mine is None`), meme au-dessus d'une PR plus ancienne que son
     #       claim : c'est exactement le cas #26597 (deux PRs pour un grain).
-    # La jambe tourne donc desormais pour la lane appelante ; le filtre
+    # La jambe tourne donc desormais pour la lane appelante. Le filtre
     # chronologique (le `createdAt` serveur du claim contre celui de la PR)
-    # ne retient que les PRs ANTERIEURES au claim : une PR posterieure
-    # reste subsumee par le claim (review 5429946072). Le cout du round-trip
-    # gh est le meme qu'avant (memo de processus + cache de session) ; seule
-    # la lecture d'une lane qui CLAIMait l'evite.
+    # ne retient que les PRs ANTERIEURES au claim (review 5429946072) -- et il
+    # ne s'applique qu'a une PR SANS tag de lane lisible, qui peut etre la
+    # livraison de l'appelante : une lane tierce LISIBLE occupe le grain a
+    # toute date (voir le site du filtre, plus bas). Le cout du round-trip
+    # gh est le meme qu'avant (memo de processus + cache de session).
     implicit_occupation: list[dict] = []
     # #22408 (item 3) -- `[]` disait deux choses incompatibles : « mesure, et
     # personne n'occupe » et « jambe non demandee ». Instance #21881 : le
@@ -6154,19 +6172,43 @@ def _run_check(payload: dict, my_lane: str, stale_threshold=None,
     # outcome* -- a cet instant le registre portait un claim actif, donc la
     # jambe n'a pas tourne. Le booleen separe la mesure de son absence.
     implicit_occupation_measured = False
+    # #28869 -- la jambe a-t-elle ete DEMANDEE ? `measured: false` confondait
+    # deux etats : « pas demandee » (lazy by outcome, aucun verdict du a la
+    # jambe) et « demandee mais pas tournee » (l'organe doit refuser de
+    # conclure). Le booleen les separe ; le verdict CLEAR ne sort plus dans le
+    # second cas.
+    implicit_leg_requested = False
     if (check_open_pr_paths and not others
             and payload.get("number") is not None):
+        implicit_leg_requested = True
         implicit_occupation_measured = True
         try:
             implicit_occupation = _find_open_prs_referencing_issue(
                 int(payload["number"]), my_lane)
             if mine is not None:
-                # #26751 -- la lane appelante detient son claim : seule une PR
-                # ANTERIEURE a ce claim signale que le claim a recouvre une
-                # livraison en cours. Une PR posterieure reste subsumee.
+                # #26751 -- la lane appelante detient son claim : le filtre
+                # chronologique ne vaut que pour une PR dont le tag de lane est
+                # ILLISIBLE (`lane is None`). Une telle PR peut etre la
+                # livraison de l'appelante elle-meme, et une PR posterieure a
+                # son claim y reste subsumee (review 5429946072).
+                #
+                # Des que la lane tierce est LISIBLE, la date ne dit plus rien :
+                # `_find_open_prs_referencing_issue` exclut deja les PR de
+                # l'appelante (`lane == my_lane`, l. 3417), donc tout ce qui
+                # reste occupe le grain, anterieur ou posterieur au claim.
+                # Mesure du 25/11 14:42:43Z : `--paths
+                # Search/Part1-Foundations/Search-11-Metaheuristics-Rust.ipynb`
+                # rendait rc=0 avec `implicit_occupation: []` au-dessus de la PR
+                # #28250 (lane `myia-ai-01:CoursIA-2` lisible, ouverte le 23/11
+                # APRES le claim du 22/11 de `myia-po-2028:claudish`) : les cinq
+                # grains de son lot ont failli etre dupliques, arretes au seul
+                # controle d'instant du lanceur.
                 claim_at = mine.get("created_at")
                 kept: list[dict] = []
                 for finding in implicit_occupation:
+                    if finding.get("lane") is not None:
+                        kept.append(finding)
+                        continue
                     pr_at = finding.get("created_at")
                     if not claim_at or not pr_at:
                         # Mesure impossible : la jambe ne fabrique pas de
@@ -7032,6 +7074,27 @@ def _run_check(payload: dict, my_lane: str, stale_threshold=None,
             "deconflicter avant d'editer (#14300)."
         )
         return 3
+    # #28869 -- la jambe IMPLICIT a ete DEMANDEE et n'a pas tourne : ce n'est
+    # pas un CLEAR, c'est une mesure ABSENTE. Jusqu'ici l'organe imprimait
+    # `implicit_occupation_measured: false`, un WARN sur stderr, puis
+    # `CLEAR` a `exit 0` -- un appelant qui lit le code de retour y voyait
+    # l'autorisation d'editer sur un perimetre que l'organe n'avait pas lu
+    # (#28097, 27/11 : un tirage reporte sur ce faux CLEAR, `GH_REPO` mal
+    # forme). `exit 2`, la famille io/gh-error deja documentee pour ce mode :
+    # ni BLOCKED (aucune lane n'est nommee) ni IMPLICIT (rien n'a ete lu).
+    if implicit_leg_requested and not implicit_occupation_measured:
+        print(
+            f"\nIMPLICIT_UNMEASURED: la jambe IMPLICIT (#14300) a ete "
+            f"demandee sur #{payload.get('number')} et n'a pas pu tourner : "
+            f"l'organe ne dit rien des PRs OUVERTES d'une autre lane qui "
+            f"referencent ce grain, et ne rend donc PAS CLEAR (#28869). Le "
+            f"WARN ci-dessus nomme la cause (slug `GH_REPO`, `gh` "
+            f"joignable) ; la corriger et relancer. `exit 2` : l'appelant "
+            f"branche sur l'absence de mesure, sans la lire comme un "
+            f"BLOCKED d'une autre lane.",
+            file=sys.stderr,
+        )
+        return 2
     parts = []
     if mine:
         parts.append("resuming your own active claim")
@@ -7189,6 +7252,7 @@ def _summarize_run_check_output(verdict_text: str, returncode: int) -> str:
 _VERDICT_LINE_PREFIXES = (
     "CLEAR:", "BLOCKED:", "IMPLICIT:", "LOCKED",
     "DEAD-SCOPE", "NOT_SCOPED", "SCOPED_OCCUPIED", "DUMP",
+    "IMPLICIT_UNMEASURED",  # #28869 : jambe demandee, non tournee (exit 2)
 )
 
 
