@@ -899,7 +899,7 @@ def _git_tree_files(rev: str) -> set[str] | None:
     regressions it cannot substantiate.
     """
     proc = subprocess.run(
-        ["git", "ls-tree", "-r", "--name-only", rev],
+        ["git", "-c", "core.quotePath=false", "ls-tree", "-r", "--name-only", rev],
         cwd=REPO_ROOT, capture_output=True, text=True,
         encoding="utf-8", errors="replace",
     )

@@ -153,7 +153,7 @@ def _git_ls_tree_disk(lake_root: Path, ref: str = "HEAD") -> tuple[set[str], set
     """
     rel = lake_root.relative_to(REPO_ROOT)
     proc = subprocess.run(
-        ["git", "ls-tree", "-r", "--name-only", ref, str(rel).replace("\\", "/")],
+        ["git", "-c", "core.quotePath=false", "ls-tree", "-r", "--name-only", ref, str(rel).replace("\\", "/")],
         cwd=REPO_ROOT,
         check=True,
         capture_output=True,

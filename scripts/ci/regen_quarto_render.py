@@ -476,7 +476,7 @@ def unmerged_paths() -> list[str]:
     fois, ce qui est exactement ce qu'un message d'erreur doit rendre.
     """
     out = subprocess.run(
-        ["git", "-C", str(REPO_ROOT), "diff", "--name-only", "--diff-filter=U"],
+        ["git", "-C", str(REPO_ROOT), "-c", "core.quotePath=false", "diff", "--name-only", "--diff-filter=U"],
         capture_output=True, text=True, encoding="utf-8", errors="replace", check=True,
     )
     return sorted({line.strip() for line in out.stdout.splitlines() if line.strip()},

@@ -184,7 +184,7 @@ def content_diff(branch: str, branch_tip: str, main_ref: str = "origin/main") ->
     mb = _run(["git", "merge-base", main_ref, branch_tip]).stdout.strip()
     if not mb:
         return result
-    files = _run(["git", "diff", "--name-status", mb, branch_tip]).stdout.splitlines()
+    files = _run(["git", "-c", "core.quotePath=false", "diff", "--name-status", mb, branch_tip]).stdout.splitlines()
     for line in files:
         parts = line.split("\t")
         if len(parts) < 2:

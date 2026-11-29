@@ -236,7 +236,7 @@ def _local_diff_paths(git_base: str) -> list[str]:
     rendre les deux cotes disponibles — d'ou l'absence de `git fetch` ici.
     """
     diff = subprocess.run(
-        ["git", "diff", "--name-only", git_base, "HEAD"],
+        ["git", "-c", "core.quotePath=false", "diff", "--name-only", git_base, "HEAD"],
         check=True,
         capture_output=True,
         text=True,
@@ -255,7 +255,7 @@ def _git_diff_paths(base_ref: str) -> list[str]:
         stderr=subprocess.DEVNULL,
     )
     diff = subprocess.run(
-        ["git", "diff", "--name-only", "FETCH_HEAD...HEAD"],
+        ["git", "-c", "core.quotePath=false", "diff", "--name-only", "FETCH_HEAD...HEAD"],
         check=True,
         capture_output=True,
         text=True,

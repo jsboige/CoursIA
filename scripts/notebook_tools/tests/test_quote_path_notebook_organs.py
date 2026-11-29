@@ -35,6 +35,23 @@ import check_exec_ratchet as exec_gate
 import check_papermill_ratchet as pm_gate
 
 ORGANS_DIR = Path(__file__).resolve().parent.parent
+
+# #28809 : le residu HORS notebook_tools porte le meme invariant -- tout appel
+# git qui emet un chemin doit desactiver le citement (core.quotePath=false).
+# Reprise de l'invariant AST de #28808, appliquee aux organes en dehors de
+# scripts/notebook_tools/ (ci/, lean/, racine scripts/).
+SCRIPTS_ROOT = Path(__file__).resolve().parent.parent.parent
+_EXTRA_ORGANS = [
+    SCRIPTS_ROOT / "check_docs_links.py",
+    SCRIPTS_ROOT / "orphan_branch_scan.py",
+    SCRIPTS_ROOT / "ci" / "check_eol_blobs.py",
+    SCRIPTS_ROOT / "ci" / "codeql_changed_languages.py",
+    SCRIPTS_ROOT / "ci" / "creation_budget.py",
+    SCRIPTS_ROOT / "ci" / "regen_quarto_render.py",
+    SCRIPTS_ROOT / "ci" / "select_tests.py",
+    SCRIPTS_ROOT / "lean" / "check_added_axioms_cliquet.py",
+    SCRIPTS_ROOT / "lean" / "check_grothendieck_readme.py",
+]
 ACCENTED = "Créateur de mail personnalisé.ipynb"
 
 
@@ -189,8 +206,12 @@ def _safe(elements):
         e.strip().lower() == "core.quotepath=false" for e in elements)
 
 
-@pytest.mark.parametrize("path", sorted(ORGANS_DIR.glob("*.py")),
-                         ids=lambda p: p.name)
+@pytest.mark.parametrize(
+    "path",
+    sorted(ORGANS_DIR.glob("*.py"))
+    + [p for p in _EXTRA_ORGANS if p.exists()],
+    ids=lambda p: p.name,
+)
 def test_path_emitting_git_calls_disable_path_quoting(path):
     """Aucun `git` qui emet des chemins ne doit citer les chemins non ASCII."""
     tree = ast.parse(path.read_text(encoding="utf-8"))
