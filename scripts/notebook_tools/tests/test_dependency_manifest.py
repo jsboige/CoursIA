@@ -81,6 +81,54 @@ def test_specifiers_compatible_accepts_overlapping_ranges():
     assert dm._specifiers_compatible(lower, pin)
 
 
+def test_the_published_intersection_keeps_the_exclusivity_of_its_bounds():
+    """La chaine publiee garde l'exclusivite des bornes de l'intersection.
+
+    `>2.0` contre `>=1.0` publie `>2.0` : 2.0 reste exclu. `<=3.0` contre
+    `<4.0` publie `<=3.0` : 3.0 reste permis. La comparaison des bornes
+    gardait deja l'exclusivite ; la publication l'ecrivait en dur `>=` et
+    `<`, ce qui rouvrait la borne a l'etape d'emission (#27544).
+    """
+    exclusives = {
+        "a": dm._specifier_bounds(">2.0"),
+        "b": dm._specifier_bounds(">=1.0"),
+    }
+    resolution = dm._propose_resolution(
+        "pkg", "specifier_divergent", exclusives, ["a", "b"]
+    )
+    assert resolution["version"] == ">2.0"
+
+    permises = {
+        "a": dm._specifier_bounds("<=3.0"),
+        "b": dm._specifier_bounds("<4.0"),
+    }
+    resolution = dm._propose_resolution(
+        "pkg", "specifier_divergent", permises, ["a", "b"]
+    )
+    assert resolution["version"] == ",<=3.0"
+
+
+def test_the_published_intersection_of_inclusive_bounds_is_unchanged():
+    """Des bornes inclusives publient la meme chaine qu'avant l'exclusivite."""
+    inclusives = {
+        "a": dm._specifier_bounds(">=1.21,<2.0"),
+        "b": dm._specifier_bounds(">=1.24,<2.5"),
+    }
+    resolution = dm._propose_resolution(
+        "pkg", "specifier_divergent", inclusives, ["a", "b"]
+    )
+    assert resolution["version"] == ">=1.24,<2.0"
+    # a version egale, la borne exclusive l'emporte
+    partagees = {
+        "a": dm._specifier_bounds(">=2.0"),
+        "b": dm._specifier_bounds(">2.0"),
+    }
+    resolution = dm._propose_resolution(
+        "pkg", "specifier_divergent", partagees, ["a", "b"]
+    )
+    assert resolution["version"] == ">2.0"
+
+
 def _write(path: Path, text: str) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(text, encoding="utf-8")

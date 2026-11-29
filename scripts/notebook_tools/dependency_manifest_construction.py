@@ -188,6 +188,43 @@ def _tighter_upper(
     return current, current_inclusive
 
 
+def _strictest_lower(bounds: dict[str, dict], distinct: list[str]) -> tuple[str, bool]:
+    """La borne inferieure la plus stricte du lot, exclusivite comprise.
+
+    Reprend `_tighter_lower` sur chaque jeu de bornes : la valeur la plus
+    haute l'emporte et, a version egale, la borne **exclusive** l'emporte
+    (`>2.0` est plus stricte que `>=2.0`).
+    """
+    lower, inclusive = "", True
+    for spec in distinct:
+        bound = bounds[spec]
+        if not bound["lower"]:
+            continue
+        lower, inclusive = _tighter_lower(
+            lower,
+            inclusive,
+            bound["lower"],
+            bound.get("lower_inclusive", True),
+        )
+    return lower, inclusive
+
+
+def _strictest_upper(bounds: dict[str, dict], distinct: list[str]) -> tuple[str, bool]:
+    """La borne superieure la plus stricte du lot, exclusivite comprise."""
+    upper, inclusive = "", True
+    for spec in distinct:
+        bound = bounds[spec]
+        if not bound["upper"]:
+            continue
+        upper, inclusive = _tighter_upper(
+            upper,
+            inclusive,
+            bound["upper"],
+            bound.get("upper_inclusive", True),
+        )
+    return upper, inclusive
+
+
 def _specifiers_compatible(left: dict, right: dict) -> bool:
     """Deux jeux de bornes ont-ils une intersection non vide ?"""
     if left["exact"] and right["exact"]:
@@ -211,8 +248,9 @@ def _specifiers_compatible(left: dict, right: dict) -> bool:
             return False
         if order == 0 and not (lower_inclusive and upper_inclusive):
             # Intervalle VIDE : `>=2.0` contre `<2.0` (ou `>2.0` contre
-            # `>=2.0`) ne laisse aucune version. C'est un conflit, pas un
-            # intervalle reduit a un point (#27544).
+            # `<=2.0`) ne laisse aucune version. `>2.0` contre `>=2.0` n'est
+            # pas un vide : les deux bornes se rejoignent en `(2.0, +inf)`.
+            # C'est un conflit, pas un intervalle reduit a un point (#27544).
             return False
     if exact:
         if lower and _compare(exact, lower) < 0:
@@ -815,17 +853,14 @@ def _propose_resolution(
                 f"{name}"
             ),
         }
-    lowers = [bounds[spec]["lower"] for spec in distinct if bounds[spec]["lower"]]
-    uppers = [bounds[spec]["upper"] for spec in distinct if bounds[spec]["upper"]]
-    lower = lowers[0] if lowers else ""
-    for candidate in lowers[1:]:
-        lower = _max_version(lower, candidate)
-    upper = uppers[0] if uppers else ""
-    for candidate in uppers[1:]:
-        upper = _min_version(upper, candidate)
+    lower, lower_inclusive = _strictest_lower(bounds, distinct)
+    upper, upper_inclusive = _strictest_upper(bounds, distinct)
     return {
         "policy": "retenir l'intersection des bornes (la plus stricte)",
-        "version": (f">={lower}" if lower else "") + (f",<{upper}" if upper else ""),
+        "version": (
+            (f">={lower}" if lower_inclusive else f">{lower}") if lower else ""
+        )
+        + ((f",<={upper}" if upper_inclusive else f",<{upper}") if upper else ""),
         "note": (
             f"bornes communes : lower={lower or '-'} upper={upper or '-'}"
         ),
