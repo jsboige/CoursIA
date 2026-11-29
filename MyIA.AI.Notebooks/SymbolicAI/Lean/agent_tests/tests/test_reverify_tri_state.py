@@ -44,7 +44,8 @@ class _FakeTacticTools:
         self._raises = raises
         self.calls = 0
 
-    def compile(self):
+    def compile(self, *, force=False):
+        assert force
         self.calls += 1
         if self._raises is not None:
             raise self._raises
