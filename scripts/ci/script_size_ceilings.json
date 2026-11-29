@@ -6,8 +6,8 @@
   "new_script_max_lines": 800,
   "tracked": {
     "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/prover/provers.py": {
-      "lines": 2986,
-      "note": "Provers Lean (`prove_sorry`, 922 lignes) : cible T7 (second rang). Plafond pose sur la taille du 13/11. Releve au 29/11 pour #1453 (PR #29123) : le refus d'organe de bout en bout ajoute le triage a trois etats de la re-verification (verifie / inconnu / refuse), l'archivage du verifie, le patch de scaffold de l'inconnu et la restauration de la candidate apres un refus (+58 lignes, 2928 -> 2986). La logique de re-verification existante n'est pas dupliquee : elle est appelee par les nouveaux legs."
+      "lines": 3032,
+      "note": "Provers Lean (`prove_sorry`, 922 lignes) : cible T7 (second rang). Plafond pose sur la taille du 13/11. Releve au 29/11 pour #1453 (PR #29123) : le refus d'organe de bout en bout ajoute le triage a trois etats de la re-verification (verifie / inconnu / refuse), l'archivage du verifie, le patch de scaffold de l'inconnu et la restauration de la candidate apres un refus (+58 lignes, 2928 -> 2986). La logique de re-verification existante n'est pas dupliquee : elle est appelee par les nouveaux legs. Releve le 29/11 dans cette PR (#29311, #24581) : les six fonctions de la porte FX-13 quittent ce fichier pour prover/p4_final_verify.py, ou vit deja leur moitie textuelle (-209 lignes, 3241 mesurees -> 3032). Les +46 restants sont le raccord des classes, qui ne peut pas partir : les deux sites d'appel de _structural_proof_verdict (multi-agent et autonome), l'exemption structurally_proved de _autonomous_success_gate, le compteur FX-12 de _structural_edits_verified avec sa trace, et la ligne d'import. Le deplacement paie aussi en couverture : sur un runner nu, 18 tests sautes sur 36 deviennent 3."
     },
     "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/prover/tools.py": {
       "lines": 3445,

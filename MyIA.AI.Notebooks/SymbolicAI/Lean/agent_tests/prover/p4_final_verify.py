@@ -35,6 +35,8 @@ False)`` reads with a single ``_evaluate_final_verify(verify_result)`` call.
 from __future__ import annotations
 
 import re
+from pathlib import Path
+from typing import Optional
 
 # Local import is at function scope so the test loader can stub
 # ``prover.tools._parse_lean_errors`` via ``sys.modules`` without having to
@@ -673,3 +675,226 @@ def structural_proof_decision(
         "reason": None,
         "probe_names": _probe_names(name, lines, header_line),
     }
+
+
+# --- structural-proof gate, native half and verdict (FX-13, #24581) -----
+#
+# The six helpers below complete the text half: eligibility, the native
+# ``#print axioms`` probe, and the verdict that binds both halves behind
+# one trace event. They live beside ``structural_proof_decision`` and not
+# in ``provers.py`` because they read nothing of the prover classes: the
+# only thing they take from a prover is the FX-12 counter
+# ``tactic_tools._structural_edits_verified``, through ``getattr``.
+# ``provers.py`` keeps the two call sites (multi-agent and autonomous
+# paths). The module stays stdlib-only: the verifier is imported inside
+# the probe, late and absolute (see ``_native_axiom_probe``).
+
+def _structural_proof_eligible(final_sorry: int, original_sorry_count: int,
+                               final_build_ok: bool, proof_found: bool,
+                               verified_tactic_count: int,
+                               structural_edits_verified) -> bool:
+    """FX-13 (#24581): is this the case FX-6's premise does not cover?
+
+    FX-6 reads a sorry drop with zero build-verified tactic as a mutated
+    statement. That reading presupposes the drop came from nowhere. When the
+    run made build-verified STRUCTURAL edits (file_replace_lines /
+    file_insert_lines whose own build check passed, FX-12), the drop has a
+    candidate author -- which still has to prove itself in
+    ``_structural_proof_decision``. This predicate only says the question is
+    worth asking.
+
+    The baseline is the session-start count, the one the success gate's drop
+    disjunct reads. It is deliberately NOT FX-6's committed baseline: on the
+    calibration path that one is 0, where the same false negative occurs.
+    """
+    try:
+        edits = int(structural_edits_verified or 0)
+    except (TypeError, ValueError):
+        edits = 0
+    return bool(
+        final_build_ok
+        and not proof_found
+        and verified_tactic_count == 0
+        and edits > 0
+        and final_sorry < original_sorry_count
+    )
+
+
+def _axiom_resolution(raw_output: str, decl_name: str) -> bool:
+    """True when a ``#print axioms`` output resolves ``decl_name``.
+
+    ``check_axioms`` derives its lists from ``depends on axioms: [...]``
+    lines. A declaration that resolved to NO axiom prints ``does not depend
+    on any axioms``, and a declaration that did not resolve prints an error
+    -- both leave the lists empty with ``has_sorry=False``. So an empty list
+    is not a verdict and neither is ``success``: only Lean naming the
+    declaration is.
+
+    Measured on v4.33.0 (the toolchain ``game_theory_lean`` pins):
+    ``#print axioms ns.foo`` prints ``'ns.foo' depends on axioms: [...]``,
+    ``#print axioms t1`` on an axiom-free theorem prints ``'t1' does not
+    depend on any axioms``, and a name that does not resolve logs
+    ``Unknown constant `x``` while the process still exits 0 -- which is
+    why the organ's ``rc`` guard cannot tell the two apart. Lean echoes the
+    name as resolved, so the quoted name is compared as written.
+    """
+    bare = re.escape(decl_name.rsplit(".", 1)[-1])
+    full = re.escape(decl_name)
+    pattern = (r"'(?:" + full + r"|" + bare + r")'"
+               r" (?:depends on axioms|does not depend on any axioms)")
+    return re.search(pattern, raw_output or "") is not None
+
+
+def _native_axiom_probe(filepath: str, timeout: int = 300):
+    """``#print axioms`` against the BUILT module, pinned to one declaration.
+
+    The organ is the harness's own (``LeanVerifier.check_axioms``, confined
+    ``lake env lean --stdin``). The pinned ``declarations`` list is the
+    #21298 scoped form, so the file's other -- workflow-legitimate --
+    sorries stay out of scope; ``fail_on_sorry=True`` makes ``has_sorry`` a
+    verdict on the one declaration asked about.
+
+    ``timeout`` follows the organ's own 300 s default: measured on
+    ``game_theory_lean`` (DEMO 55, 2026-11-29) the plain import of the
+    target module costs ~177 s on a cold cache, so a 180 s budget times the
+    probe out before the declaration is even asked. A timeout is a refusal,
+    never a pass -- the gate stays conservative either way, but a budget
+    that structurally cannot answer turns a real proof into a false
+    negative.
+    """
+    # Late and absolute, like ``prover.tools`` above: this module is also
+    # loaded by file path, where a relative import has no parent package.
+    from prover.verifier import get_verifier
+    from prover.lean_utils import resolve_lake_module
+
+    lake_root, module_name = resolve_lake_module(filepath)
+
+    def probe(decl_name: str) -> dict:
+        return get_verifier(lake_root).check_axioms(
+            module_name, fail_on_sorry=True, timeout=timeout,
+            declarations=[decl_name],
+        )
+
+    return probe
+
+
+def _demo_target_name(demo) -> Optional[str]:
+    """The target name a demo declares, when it declares one.
+
+    ``theorem_name`` is the dedicated field. ``theorem`` is a name only when
+    the whole value is one identifier: many demos put the full statement
+    there (``theorem demo_rfl (n : Nat) : n = n``).
+    """
+    for key in ("theorem_name", "theorem"):
+        value = (demo or {}).get(key)
+        if not isinstance(value, str):
+            continue
+        match = re.match(r"\s*([A-Za-z_][A-Za-z0-9_'.]*)", value)
+        if match is None:
+            continue
+        candidate = match.group(1)
+        if key == "theorem" and value.strip() != candidate:
+            continue
+        return candidate
+    return None
+
+
+def _structural_proof_decision(filepath: str, original_content: str,
+                               sorry_line: int, demo: dict,
+                               axiom_probe=None) -> dict:
+    """FX-13 (#24581): text control, then the native axiom probe.
+
+    ``PROVED`` only when both halves pass. ``axiom_probe(decl_name) -> dict``
+    is injected so the gate is unit-testable without a toolchain; the
+    default is the harness's own ``#print axioms`` organ. The probe is asked
+    the candidate names of the text decision in order (section-aware
+    qualification first, then ``decl`` as ``find_enclosing_declaration``
+    returned it, then the bare name): the qualifications come from source
+    scans that a bare ``end`` or a commented ``namespace`` can get wrong,
+    and an unresolved name must cost one more probe, never the proof. A
+    ``private`` target is refused -- Lean mangles its name, the probe cannot
+    resolve it (measured v4.33.0).
+    """
+    try:
+        current_content = Path(filepath).read_text(encoding="utf-8")
+    except OSError as exc:
+        return {"status": "REFUSED", "reason": "file_unreadable",
+                "detail": str(exc)}
+    decision = structural_proof_decision(
+        original_content, current_content, sorry_line,
+        expected_decl=_demo_target_name(demo),
+    )
+    if decision.get("status") != "PROVED":
+        return decision
+    probe = axiom_probe if callable(axiom_probe) else _native_axiom_probe(filepath)
+    candidates = list(decision.get("probe_names") or [decision["decl"]])
+    attempts = []
+    for candidate in candidates:
+        try:
+            result = probe(candidate)
+        except Exception as exc:
+            # A dead organ is a refusal, never a pass.
+            attempts.append({"name": candidate,
+                             "error": f"probe raised {type(exc).__name__}: {exc}"})
+            continue
+        if not isinstance(result, dict):
+            attempts.append({"name": candidate, "error": "probe returned no dict"})
+            continue
+        attempts.append({
+            "name": candidate,
+            "resolved": _axiom_resolution(result.get("raw_output"), candidate),
+            "has_sorry": bool(result.get("has_sorry")),
+            "axioms": list(result.get("axioms") or []),
+            "forbidden": list(result.get("forbidden") or []),
+            **({"error": result["error"]} if result.get("error") else {}),
+        })
+        if attempts[-1]["resolved"]:
+            break
+    verdict = {**decision, "axiom_probe": attempts}
+    resolved = attempts[-1] if attempts else None
+    if not resolved or not resolved.get("resolved"):
+        return {**verdict, "status": "REFUSED",
+                "reason": "axiom_probe_no_verdict"}
+    if resolved["has_sorry"]:
+        return {**verdict, "status": "REFUSED",
+                "reason": "axiom_probe_sorry_axiom"}
+    return {**verdict, "status": "PROVED", "reason": None,
+            "axioms": resolved["axioms"], "forbidden": resolved["forbidden"]}
+
+
+def _structural_proof_verdict(tactic_tools, filepath: str,
+                              original_content: str, sorry_line: int,
+                              demo: dict, final_sorry: int,
+                              original_sorry_count: int, final_build_ok: bool,
+                              proof_found: bool, verified_tactic_count: int,
+                              trace=None) -> dict:
+    """Run the FX-13 gate when -- and only when -- it is eligible.
+
+    Shared by both prover paths so the two gates cannot drift. Returns the
+    decision dict (``NOT_EVALUATED`` when the preconditions are not met) and
+    logs a trace verdict whenever the gate actually ran, so an artefact
+    audit can tell "not asked" from "asked and refused" from "accepted".
+    A gate that crashes refuses: it never takes the session down with it.
+    """
+    edits = getattr(tactic_tools, "_structural_edits_verified", 0)
+    decision = {"status": "NOT_EVALUATED", "reason": None}
+    if not _structural_proof_eligible(
+            final_sorry, original_sorry_count, final_build_ok, proof_found,
+            verified_tactic_count, edits):
+        return decision
+    try:
+        decision = _structural_proof_decision(
+            filepath, original_content, sorry_line, demo)
+    except Exception as exc:
+        decision = {"status": "REFUSED", "reason": "gate_error",
+                    "detail": f"{type(exc).__name__}: {exc}"}
+    message = (
+        f"STRUCTURAL_PROOF_{decision['status']}: sorry "
+        f"{original_sorry_count} -> {final_sorry} with 0 verified tactic "
+        f"through {edits} build-verified structural edit(s); reason="
+        f"{decision.get('reason')}, decl={decision.get('decl')} (#24581)."
+    )
+    print(f"  {message}")
+    if trace is not None:
+        trace.log("guard-fx13", "verdict", message)
+    return decision

@@ -10,28 +10,29 @@ arm. The c7 baseline of DEMO 55 (BONDAREVA_CORE_WITNESS) is exactly that
 shape: six ``file_replace_lines``, ``sorry`` 1 -> 0, clean build, and
 ``success=false`` with ``verified_tactic_count=0``.
 
-The gate has two halves:
+The gate has two halves, both in ``prover/p4_final_verify.py``:
 
-* text, stdlib-only (``p4_final_verify.structural_proof_decision``): the
-  target is bound by the sorry line, not by a name; anything but a
-  theorem/lemma whose statement AND prefix are textually pristine (or whose
-  statement carries a depth-zero ``let``/``have``) is refused; a name that
-  is not unique on either side is refused;
-* native (``provers._structural_proof_decision``): Lean ``#print axioms``
-  through ``LeanVerifier.check_axioms``. A resolution line is required --
-  an empty axiom list with ``success=True`` is vacuous on an unresolved
-  name (the contract is pinned at ``agent_tests/lean_server.py:730-961``).
+* text, stdlib-only (``structural_proof_decision``): the target is bound by
+  the sorry line, not by a name; anything but a theorem/lemma whose
+  statement AND prefix are textually pristine (or whose statement carries a
+  depth-zero ``let``/``have``) is refused; a name that is not unique on
+  either side is refused;
+* native (``_structural_proof_decision``): Lean ``#print axioms`` through
+  ``LeanVerifier.check_axioms``. A resolution line is required -- an empty
+  axiom list with ``success=True`` is vacuous on an unresolved name (the
+  contract is pinned at ``agent_tests/lean_server.py:730-961``).
 
 ``_structural_proof_verdict`` wraps both halves behind the eligibility
 predicate and logs one ``guard-fx13`` event per evaluation.
 
 These tests load ``prover/p4_final_verify.py`` by file path -- the module is
 stdlib-only by design and importing ``prover/__init__.py`` would drag the
-LLM stack -- and import the provers helpers through ``prover.provers``.
-That module needs the LLM stack, which the CI leg collecting this file does
-not install: its absence is tolerated at import and skips only the tests
-that use it (18 of 36 on a bare runner). The text half runs there. No Lean
-build is run here: the native half is exercised through stub probes.
+LLM stack -- and bind the whole gate on it. Only the two gates it interacts
+with (``_autonomous_success_gate``, ``_stmt_mutation_guard``) come through
+``prover.provers``. That module needs the LLM stack, which the CI leg
+collecting this file does not install: its absence is tolerated at import
+and skips only the three tests that use those two. No Lean build is run
+here: the native half is exercised through stub probes.
 """
 
 from __future__ import annotations
@@ -58,6 +59,13 @@ _declaration_body_holds_target = _p4._declaration_body_holds_target
 _declaration_count = _p4._declaration_count
 _expected_bare_name = _p4._expected_bare_name
 _namespace_path = _p4._namespace_path
+# The native half and the verdict live in the same stdlib module as the
+# text half: they run on a bare runner too.
+_axiom_resolution = _p4._axiom_resolution
+_demo_target_name = _p4._demo_target_name
+_structural_proof_decision = _p4._structural_proof_decision
+_structural_proof_eligible = _p4._structural_proof_eligible
+_structural_proof_verdict = _p4._structural_proof_verdict
 
 #: The stack packages whose absence makes ``prover.provers`` unimportable --
 #: the same pair ``tests/conftest.py`` reclassifies at RUN time (#21331).
@@ -67,12 +75,7 @@ try:
     import prover.provers as pv  # noqa: E402
     from prover.provers import (  # noqa: E402
         _autonomous_success_gate,
-        _axiom_resolution,
-        _demo_target_name,
         _stmt_mutation_guard,
-        _structural_proof_decision,
-        _structural_proof_eligible,
-        _structural_proof_verdict,
     )
 except ModuleNotFoundError as _exc:  # bare runner (#21331)
     if _exc.name not in _STACK_PACKAGES:
@@ -83,16 +86,10 @@ except ModuleNotFoundError as _exc:  # bare runner (#21331)
 #: stack absence into a SKIP at RUN time only: a module-level import that
 #: fails kills the COLLECTION of the whole leg. The import is therefore
 #: tolerated here, and a test that mentions one of these names is skipped on
-#: a bare runner -- the text half of the gate, stdlib-only, keeps running.
+#: a bare runner -- the gate itself, stdlib-only, keeps running there.
 _PROVERS_NAMES = frozenset({
-    "pv",
     "_autonomous_success_gate",
-    "_axiom_resolution",
-    "_demo_target_name",
     "_stmt_mutation_guard",
-    "_structural_proof_decision",
-    "_structural_proof_eligible",
-    "_structural_proof_verdict",
 })
 
 
@@ -708,7 +705,7 @@ def test_verdict_logs_one_fx13_event(monkeypatch, tmp_path):
     target = tmp_path / "Basic.lean"
     target.write_text(CURRENT, encoding="utf-8")
     monkeypatch.setattr(
-        pv, "_structural_proof_decision",
+        _p4, "_structural_proof_decision",
         lambda *a, **k: {"status": "PROVED", "reason": None,
                          "decl": "TUGame.bondareva_shapley_backward",
                          "kind": "theorem"})
@@ -732,7 +729,7 @@ def test_verdict_turns_a_gate_crash_into_a_refusal(monkeypatch, tmp_path):
     def boom(*args, **kwargs):
         raise ValueError("bad shape")
 
-    monkeypatch.setattr(pv, "_structural_proof_decision", boom)
+    monkeypatch.setattr(_p4, "_structural_proof_decision", boom)
     decision = _structural_proof_verdict(
         _FakeTacticTools(1), str(target), ORIGINAL, SORRY_LINE, None,
         final_sorry=0, original_sorry_count=1, final_build_ok=True,
