@@ -39,6 +39,13 @@ from .ibkr_broker import (
 from .orchestrator import CycleConfig, run_cycle
 
 
+def _reserve(text: str) -> float:
+    value = float(text)
+    if not 0.0 <= value < 1.0:
+        raise argparse.ArgumentTypeError("must be in [0, 1)")
+    return value
+
+
 def _parse(argv: list[str] | None) -> argparse.Namespace:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--sleeve", default="inverse-vol", help="sleeve name (ledger key and orderRef prefix)")
@@ -49,6 +56,8 @@ def _parse(argv: list[str] | None) -> argparse.Namespace:
     ap.add_argument("--budget", type=float, default=0.025, help="volatility budget per line")
     ap.add_argument("--max-weight", type=float, default=0.5)
     ap.add_argument("--band", type=float, default=0.03)
+    ap.add_argument("--cash-reserve", type=_reserve, default=CycleConfig.cash_reserve,
+                    help="fraction of sleeve equity kept in cash, out of the targets (default %(default)s)")
     ap.add_argument("--max-position-pct", type=float, default=None,
                     help="override RISK_MAX_POSITION_PCT (must be >= --max-weight)")
     ap.add_argument("--client-id", type=int, default=None, help="default: IBKR_CLIENT_ID")
@@ -93,7 +102,8 @@ def main(argv: list[str] | None = None) -> int:
         mapping = SIGNAL_TO_LINE_SMALL if args.small_lines else SIGNAL_TO_LINE
         closes = us_signal_closes(ib, tuple(mapping))
         cycle = CycleConfig(signal_to_line=mapping, budget_per_line=args.budget,
-                            max_weight=args.max_weight, band=args.band)
+                            max_weight=args.max_weight, band=args.band,
+                            cash_reserve=args.cash_reserve)
         try:
             report = run_cycle(
                 broker, closes, risk, cycle,
