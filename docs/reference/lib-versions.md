@@ -225,7 +225,9 @@ doit porter.
 - Une ligne de résultats à tubes (`écart = 1.738E-003 | …`) n'est pas une
   bannière : le mot collé au nombre est `=`.
 - Le marqueur de construction local fait partie de la version lue : deux
-  builds d'une même release sont deux versions, pour le siège.
+  builds d'une même release sont deux versions, pour le siège. Les deux
+  formes de marqueur sont lues (`+cpu`, `+cu128`, `-local`, `-rc1`) : un
+  build local écrit avec un tiret est aussi un build.
 
 ### Ce que le verrou dit
 

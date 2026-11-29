@@ -1934,10 +1934,13 @@ class CanonicalResolver:
 BANNER_SEPARATOR = " | "
 
 #: Version d'un segment : au moins deux composantes numeriques (`10.0.14`,
-#: `3.1.0.0`), avec un eventuel marqueur de build local (`2.14.1+cpu`).
+#: `3.1.0.0`), avec un eventuel marqueur de build local (`2.14.1+cpu`,
+#: `2.4.4-local`). Les DEUX formes de marqueur sont lues : un build local
+#: ecrit avec un tiret passait le verrou en silence (angle mort mesure par
+#: la revue Hermes sur #29223, cycle 23 du 28/11).
 #: Un nombre isole (`64 bit`, `1944`) n'en est pas une.
 BANNER_VERSION_RE = re.compile(
-    r"\d+(?:\.\d+)+(?:\+[0-9A-Za-z]+(?:\.[0-9A-Za-z]+)*)?"
+    r"\d+(?:\.\d+)+(?:[-+][0-9A-Za-z]+(?:\.[0-9A-Za-z]+)*)?"
 )
 
 #: Motif d'un constat de siege. Il porte la REGLE de re-execution, entiere

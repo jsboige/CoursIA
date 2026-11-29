@@ -2123,6 +2123,44 @@ def test_le_marqueur_de_construction_local_fait_partie_de_la_version_lue():
     ]
 
 
+def test_le_marqueur_de_construction_local_tiret_fait_partie_de_la_version_lue():
+    """`2.4.4-local` est un build comme `2.4.4+cpu` : le tiret ne passe pas.
+
+    Angle mort mesure par la revue Hermes sur #29223 (cycle 23 du 28/11) :
+    la regex ne lisait que le marqueur `+`, si bien qu'un build local ecrit
+    avec un tiret etait lu sans son suffixe -- donc lu egal au verrou, sans
+    constat. Le meme test, meme nom de famille, epingle les deux formes.
+    """
+    assert clv.banner_segments("torch 2.4.4-local | numpy 2.4.6") == [
+        ("torch", "2.4.4-local"),
+        ("numpy", "2.4.6"),
+    ]
+    assert clv.banner_segments("Python.NET 3.1.0.0-local | torch 2.4.6") == [
+        ("Python.NET", "3.1.0.0-local"),
+        ("torch", "2.4.6"),
+    ]
+    assert clv.banner_segments(".NET 10.0.14-rc1 | Python 3.13.16") == [
+        (".NET", "10.0.14-rc1"),
+        ("Python", "3.13.16"),
+    ]
+
+
+def test_un_build_local_tiret_est_un_constat_de_siege(tmp_path):
+    """De la banniere au constat : le tiret ne peut pas passer le verrou.
+
+    L'extraction seule ne suffit pas -- il faut que le siege VOIE la
+    difference entre `2.4.4` et `2.4.4-local`. Avant le correctif, le
+    suffixe etant tronque, la banniere etait lue `2.4.4`, egale au verrou :
+    aucun constat.
+    """
+    manifest, resolver = _seat(tmp_path)
+    head = _csharp([BANNER.replace("NumPy 2.4.4", "NumPy 2.4.4-local")])
+    findings = clv.seat_findings(CSHARP_NB, head, manifest, resolver)
+    assert [(item["kind"], item["library"], item["version"]) for item in findings] == [
+        ("seat_drift", "numpy", "2.4.4-local"),
+    ]
+
+
 def test_le_libelle_est_le_mot_colle_a_la_version():
     # Une version sans libelle, ou un nombre isole, n'est pas un fait ;
     # `C# / .NET 10.0.15` porte le fait `.NET`.
