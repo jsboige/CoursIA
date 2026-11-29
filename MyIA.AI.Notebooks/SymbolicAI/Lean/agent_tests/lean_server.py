@@ -546,8 +546,12 @@ class LeanVerifier:
         result["cached"] = False
         result["cache_key"] = cache_key
 
+        # Un refus d'admission est transitoire, pas un verdict lié au contenu.
         if cache_key:
-            LeanVerifier._cache[cache_key] = result
+            if result.get("organ_refused"):
+                LeanVerifier._cache.pop(cache_key, None)
+            else:
+                LeanVerifier._cache[cache_key] = result
 
         return result
 
@@ -636,6 +640,8 @@ class LeanVerifier:
                     f"(See #15666)"
                 ),
                 "raw_output": out or "",
+                "organ_refused": True,
+                "organ_refused_reason": err or "(no reason)",
             }
 
         output = out + "\n" + err
@@ -902,6 +908,8 @@ class LeanVerifier:
                     else f"lean_exec refused: {err or '(no reason)'}"
                 ),
                 "raw_output": out or "",
+                **({"organ_refused": True, "organ_refused_reason": err or "(no reason)"}
+                   if rc == -2 else {}),
             }
         output = out + "\n" + err
 
@@ -1015,6 +1023,8 @@ class LeanVerifier:
                     else f"lean_exec refused: {err or '(no reason)'}"
                 ),
                 "raw_output": out or "",
+                **({"organ_refused": True, "organ_refused_reason": err or "(no reason)"}
+                   if rc == -2 else {}),
             }
         output = out + "\n" + err
         suggestions = self._extract_suggestions(output, tactic)
