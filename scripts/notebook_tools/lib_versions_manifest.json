@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "description": "Versions canoniques des bibliotheques chargees par les cellules des carnets (organe #23073). Quand un organe de serie fixe deja la version, le manifeste POINTE vers lui (canonical_source=organ) et ne recopie pas la valeur : deux surfaces qui recopient la meme valeur finissent par diverger. AUCUN DECOMPIL N'EST RECOPIE DANS CE FICHIER : le nombre de carnets par version vient du recensement (`python scripts/notebook_tools/check_lib_versions.py --census`), seul a jour sur le corpus. Les motifs ecrivent POURQUOI un ecart est justifie ou a converger, pas combien de carnets le portent.",
+  "description": "Versions canoniques des bibliotheques chargees par les cellules des carnets (organe #23073). Quand un organe de serie fixe deja la version, le manifeste POINTE vers lui (canonical_source=organ) et ne recopie pas la valeur : deux surfaces qui recopient la meme valeur finissent par diverger. AUCUN DECOMPIL N'EST RECOPIE DANS CE FICHIER : le nombre de carnets par version vient du recensement (`python scripts/notebook_tools/check_lib_versions.py --census`), seul a jour sur le corpus. Les motifs ecrivent POURQUOI un ecart est justifie ou a converger, pas combien de carnets le portent. La section `seats` verrouille le SIEGE d'execution d'une serie .NET (#29157) : la version attendue de chaque fait lu dans la banniere de sortie d'un carnet -- declaree au siege quand nulle autre surface ne la porte, LUE dans `libraries` sinon, jamais recopiee.",
   "libraries": [
     {
       "id": "Tweety",
@@ -152,6 +152,46 @@
       "canonical": "22.1.1",
       "canonical_source": "manifest",
       "divergences": []
+    }
+  ],
+  "seats": [
+    {
+      "id": "ml-datascience-dotnet",
+      "series": "ML/DataScienceWithAgents",
+      "languages": ["C#"],
+      "label": "poste de reference des carnets C# de la serie ML sous .NET Interactive",
+      "note": "Siege de reference des carnets C# de la serie (#29157). Ils y sont executes par .NET Interactive, et une cellule de sortie imprime une banniere de siege : des segments `Libelle version` separes par un tube (`.NET 10.0.14 | CPython 3.13.16 (...) | NumPy 2.4.4 | Python.NET 3.1.0.0`). La serie compte aussi des carnets Python, executes dans un environnement dont les versions ne sont pas celles de ce poste : `languages` borne donc le siege aux carnets de kernel C#, sinon son verrou ferait des constats sur l'autre poste. Le verrou est une EGALITE : une re-execution sur un autre poste change les versions de la banniere ET les nombres des sorties, sans qu'aucun epinglage de cellule ne bouge -- les gardes des epinglages ne voient rien. Un fait est verrouille LA OU il est observe : un carnet dont la banniere ne porte pas un fait n'est pas hors verrou pour autant. Les segments de banniere qu'aucun fait ne designe sont rapportes par le recensement, pas verrouilles. Pour lever un constat : replacer le poste (la re-execution sur le poste de reference repond au verrou), relever le verrou ICI avec son motif, ou une entree d'allowlist dont `library` est l'id du fait.",
+      "facts": [
+        {
+          "id": "dotnet-runtime",
+          "labels": [".NET"],
+          "expected": "10.0.14",
+          "note": "Runtime qui execute les carnets C#, tel que la banniere de sortie l'imprime. Aucun organe de serie ne le fixe : la valeur est declaree ici."
+        },
+        {
+          "id": "cpython",
+          "labels": ["CPython", "Python"],
+          "expected": "3.13.16",
+          "note": "Interpreteur charge par Python.NET. Deux libelles : la banniere porte l'un ou l'autre selon le carnet (`CPython 3.13.16 (...)`, ou `Python 3.13.16`). La comparaison du libelle est exacte -- l'alias `Python` ne lit jamais le segment `Python.NET`."
+        },
+        {
+          "id": "numpy",
+          "labels": ["NumPy"],
+          "expected": "2.4.4",
+          "note": "Le manifeste des bibliotheques ne pose pour numpy qu'un plancher, pour la seule serie RL : aucune canonique ne couvre cette serie. La valeur du siege est donc declaree ici, elle n'est recopiee de nulle part."
+        },
+        {
+          "id": "pillow",
+          "labels": ["Pillow"],
+          "expected": "13.0.0",
+          "note": "Pillow n'est pas au manifeste des bibliotheques : la valeur du siege est declaree ici."
+        },
+        {
+          "id": "pythonnet",
+          "labels": ["Python.NET"],
+          "note": "Pont .NET vers CPython. Sans `expected` : la version verrouillee est la canonique de la bibliotheque `pythonnet` de la section `libraries`, lue a l'execution et jamais recopiee. Une derive de ce fait est donc aussi une derive de la canonique."
+        }
+      ]
     }
   ],
   "allowlist": [

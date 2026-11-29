@@ -16,6 +16,7 @@ Ces projets servent donc d'**exemples-capstones** : chacun est autonome (son pro
 | [socle-metadata-driven/](socle-metadata-driven/) | Notebook .NET (C#) démontrant le socle transverse [`MyIA.AI.Shared`](../../dotnet/MyIA.AI.Shared/) : découverte par décoration, sérialisation JSON/XML, et prédicat métier low-code (Flee). | socle partagé (.NET) |
 | [NotionsInteractives/](NotionsInteractives/) | Atelier à widgets : dix notions-clés du cursus, chacune réduite à un paramètre unique, avec sa figure statique committée et son curseur interactif. | GenAI, ML, Probas, Search, RL, GameTheory, Complexity |
 | [qcm/](qcm/) | Banque de questions QCM convertie des banques Moodle historiques (chapitres IA 1-5 + apprentissage profond), consommée par le dispositif d'auto-évaluation des notebooks. Ce n'est pas un projet-capstone mais l'actif de données transverse qu'ils partagent. | Search, SymbolicAI, Probas, ML |
+| [Evaluation-Livraison/](Evaluation-Livraison/) | Protocole d'évaluation reproductible rejoué sur la banque de questions publiée : route déclarée, juge déterministe, seuils écrits avant la mesure, verdict affiché seuil par seuil. | GenAI (modèle local auto-hébergé), cross-séries (QCM) |
 | [AgentSystems/](AgentSystems/) | Méthode d'orchestration d'agents **composables** : la boucle percevoir→représenter→inférer→décider→vérifier→exécuter→observer comme *squelette réutilisable*, l'inférence (déterministe **ou** LLM) comme *point de composition*, la perception active par valeur d'information. | Search, SymbolicAI, GenAI, ML, Compression |
 
 ## Focus — `matching-cv` : trois lectures d'un même problème
@@ -26,7 +27,7 @@ Le projet [`matching-cv/`](matching-cv/) prend un problème unique — apparier 
 |------------|----------|-----------------|
 | **Simple (mots-clés)** | Comptage des mots-clés partagés entre CV et offre — une baseline transparente. | **ML** / `Search` (matching par recherche lexicale, baseline de classification) |
 | **Sémantique (meilleur score)** | Embeddings OpenAI `text-embedding-3-small` (via Semantic Kernel), similarité cosinus, cache vectoriel ChromaDB. | **GenAI** (embeddings, vector store) |
-| **Sémantique (stable)** | Appariement *stable* par l'algorithme de Gale-Shapley (variante Hospital-Resident) sur les scores sémantiques. | **GameTheory** (appariement stable ; cf. `GameTheory/` 15x et `game_theory_lean/SocialChoice/`) |
+| **Sémantique (stable)** | Appariement *stable* par l'algorithme de Gale-Shapley (variante Hospital-Resident) sur les scores sémantiques. | **GameTheory** (appariement stable ; cf. `GameTheory/` 15x et `GameTheory/SocialChoice/social_choice_core_lean/SocialChoice/`) |
 
 La leçon transversale est que **le « meilleur » appariement dépend du critère** : le meilleur score individuel (algorithme 2) n'est pas le même que l'appariement globalement stable au sens de Gale-Shapley (algorithme 3), où aucune paire candidat/poste n'a intérêt à se ré-apparier. Comparer les deux sur les mêmes données rend visible la différence entre *optimisation locale* et *stabilité globale*.
 
