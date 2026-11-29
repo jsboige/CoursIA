@@ -122,6 +122,7 @@ ORGANES = (
     "scripts/coordination/gh_cache_fichier.py",
     "scripts/coordination/gh_issues.py",
     "scripts/coordination/gh_lecture.py",
+    "scripts/coordination/gh_prs_cache.py",
     "scripts/coordination/gh_recherche.py",
     "scripts/coordination/gh_selection.py",
     "scripts/coordination/gh_snapshot.py",
