@@ -237,6 +237,13 @@ def servir(classe: dict, file: list, fenetre: dict, origami: dict, lane: str,
                                             f"{cause} ; repli : {exc.cause}") from exc
         q = dict(r.get("qualification") or {})
         q.update(qualif or {})
+        refuses = {e["numero"] for e in q.get("ecartees", [])
+                   if isinstance(e, dict) and e.get("numero") is not None}
+        refuses.update(q.get("non_qualifies", []))
+        if refuses:
+            candidats = r.get("grains") or []
+            r["grains"] = [g for g in candidats if g.get("numero") not in refuses]
+            q["repli_filtres"] = len(candidats) - len(r["grains"])
         q["repli"] = ("file confirmee vide : repli chronologique")
         r["qualification"] = q
         return r, code
