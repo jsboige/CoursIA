@@ -99,18 +99,19 @@ affiche dans le journal du conteneur (`docker logs <conteneur>`) ; sans lui,
 dans l'image : la posture d'authentification d'un paquet public est une
 decision du mainteneur, pas un effet de bord de ce pli.
 
-Mesure relevee sur la machine de l'auteur (4 vCPU, 16 Go, `hostRequirements`
-du devcontainer) : **4,3 s** entre le lancement du conteneur et la reponse de
-JupyterLab, puis **8,1 s** pour le carnet temoin Python et **10,1 s** pour le
-carnet temoin C# (`witness-net-csharp`). Ces trois durees dependent de la
-machine hote ; le workflow en releve une a chaque build.
+**Le demarrage est rapide — l'ordre de grandeur suffit.** Sur une machine
+modeste (4 vCPU, 16 Go, `hostRequirements` du devcontainer), JupyterLab repond en
+**quelques secondes** apres le lancement du conteneur, et les carnets temoins
+s'executent ensuite en quelques secondes chacun. Ces durees dependent de la
+machine hote et varient d'un demarrage a l'autre : le workflow en releve une a
+chaque build et la publie dans le resume du job (tronquee a la seconde). Ce sont
+des ordres de grandeur destines a etre lus, pas des valeurs a reproduire.
 
-Cette duree de demarrage n'est **pas un plancher** : le pas de verification
-attend au plus **120 s** (une iteration par seconde) avant de conclure que
-l'image ne repond pas — la boucle sort des que `GET /api` renvoie 200. La
-duree publiee dans le resume du job est la duree mesuree, **tronquee a la
-seconde** : d'ou **3 s** en CI contre **4,28 s** en local pour la meme maniere
-de demarrer. Les deux mesures sont coherentes.
+Le pas de verification attend au plus **120 s** (une iteration par seconde)
+avant de conclure que l'image ne repond pas — la boucle sort des que
+`GET /api` renvoie 200. Cette borne est un **parametre du temoin**, pas un
+plancher de performance : le demarrage la franchit tres largement, et elle ne
+dit rien de ce que vaut le demarrage sur une machine donnee.
 
 La premiere publication et la visibilite publique du paquet dependent du
 reglage du paquet GHCR cote mainteneur ; les etiquettes datees
