@@ -221,11 +221,19 @@ portes. Les mesures qui fixent ces constantes :
    blessure) tout en laissant a l'action canalisee une prise decisive sur le
    resultat (0.94). A 480 pas la dette serait deja absorbee par le substrat et
    le bras n'aurait plus rien a discriminer.
-3. **Le rayon 12 est le regime de controle** (grande blessure) : la
-   cicatrisation spontanee y vaut 0.49 a 240 pas et 0.78 a 480 pas, et une
-   amorce posee **hors** de la blessure n'y change rien (0.55 contre 0.49) --
-   c'est ce qui rend la lecture de reparation interpretable : seule une action
-   **dans** la blessure la reforme.
+   *Ces valeurs de calage sont des mesures **avant scellement** (une graine) :
+   sur les neuf graines de l'etude scellee, la cicatrisation spontanee de la
+   petite plaie vaut **0.3320** en mediane. Les deux lectures sont nommees ;
+   c'est la seconde qui fait foi dans le § 4.4.*
+3. **Le rayon 12 est le regime de controle** (grande blessure) : au **calage**
+   (mesure unique, avant scellement), la cicatrisation spontanee y vaut 0.49 a
+   240 pas et 0.78 a 480 pas, et une amorce posee **hors** de la blessure n'y
+   change rien (0.55 contre 0.49) -- c'est ce qui rend la lecture de reparation
+   interpretable : seule une action **dans** la blessure la reforme.
+   **Sur les neuf graines de l'etude scellee, la cicatrisation spontanee de la
+   grande plaie vaut 0.6743 en mediane** (0.4907 sur la graine 0) : le chiffre
+   du calage n'est pas celui de l'etude, et la mediane sur neuf graines fait
+   foi dans le § 4.4.
 4. **Le budget est une amorce unique, et c'est une contrainte mesuree du
    substrat, pas un choix de commodite.** Une amorce unique posee au bord de
    la blessure de rayon 10 **guirit** : reparation 0.94 a 0.98 (l'aire
@@ -238,12 +246,19 @@ portes. Les mesures qui fixent ces constantes :
    n'accepte donc **qu'une** amorce : le budget est une, pour tous les bras.
 5. **La dose est 0.15, et non 0.30.** A dose 0.30, l'amorce aveugle posee sur
    le motif garde une prise sur la plaie qui la fait reformer en partie : sur
-   la grande blessure, la reparation du controle advers passe a 0.61-0.69 contre
-   0.49 pour le substrat seul, soit au-dela de la marge de 0.15 -- le controle
-   absorberait alors la dette de reparation par sa seule capacite d'agir, et la
-   porte ne distinguerait plus rien. A dose 0.15, le controle aveugle reste a
-   0.55 (ecart 0.06, sous la marge) : la dose retenue laisse la porte
-   discriminante.
+   la grande blessure, la reparation du controle advers passe a **0.61-0.69**
+   contre **0.49** pour le substrat seul, soit un ecart de **0.12 a 0.20**
+   selon la graine -- un ecart qui **franchit la marge de 0.15** sur une
+   partie des graines : le controle absorberait alors la dette de reparation
+   par sa seule capacite d'agir, et la porte ne distinguerait plus rien. A
+   dose 0.15, le controle aveugle reste a **0.55** (ecart **0.06**, sous la
+   marge) : la dose retenue laisse la porte discriminante.
+   *Ces nombres sont des **mesures de calage** : aucun ne figure dans le JSON
+   livre. Sur les neuf graines de l'etude scellee a dose 0.15, la reparation du
+   controle advers vaut **0.6743** en mediane -- exactement celle du substrat
+   seul ; la mediane des ecarts par graine vaut **0.0000**, et sur les trois
+   graines sans nucleation le controle est identique au substrat au dernier
+   chiffre.*
 6. **Le seuil de collatéral est 0.02, parce que la derive du substrat
    l'impose.** L'observable d'aire structuree hors de la plaie bouge de
    **+0.0099** (blessure 10) et de **-0.0048** (blessure 12) pour le substrat
@@ -251,14 +266,25 @@ portes. Les mesures qui fixent ces constantes :
    difference d'action vaut 1.5 %. Un seuil de collatéral inferieur a cette
    derive mesurerait du bruit. Le seuil retenu (2 %) est legerement superieur a
    la derive.
-   **Ce que la mesure donne, et sa fragilité, sont declares** : sur la petite
-   plaie, l'excedent du bras couple vaut 0.0125 (sous le seuil) ; sur la
-   grande, 0.0217 (au-dessus). La lecture du collatéral est donc **marginale
-   et dependante du regime de blessure** : la porte, evaluee sur la grande
-   plaie par convention, ne tient que 3 graines sur 9. Le verdict
-   ``NOT_ABSORBED`` qui en decoule est faible et est rapporte comme tel -- il
-   dit que le canal **paie** un cout de collatéral mesurable, non que
-   l'absorption serait imputable a la seule capacite.
+   **Ce que la mesure donne, et sa fragilité, sont declares** : la porte
+   compare, **graine par graine**, l'excedent d'aire structuree hors de la
+   plaie du bras couple a celui du substrat, sur la **grande** plaie. Sur les
+   neuf graines, l'excedent median du couple y vaut **+0.0153** (sous le seuil
+   de 0.02 pris isolement), la **mediane des ecarts par graine** vaut
+   **+0.0224** (au-dessus -- c'est elle que la porte compare, et c'est elle
+   qui lui vaut 3 graines sur 9) et la **difference des medianes** vaut
+   **+0.0217** : les trois lectures ne se confondent pas. Sur la **petite**
+   plaie, l'excedent median du couple vaut **+0.0155**, la mediane des ecarts
+   par graine **+0.0087** et la moyenne des ecarts **+0.0089** : l'ecart y
+   tombe **sous** la marge dans les trois lectures. La lecture du collatéral
+   est donc **marginale et dependante du regime de blessure** : la porte,
+   evaluee sur la grande plaie par convention, ne tient que 3 graines sur 9.
+   Le verdict ``NOT_ABSORBED`` qui en decoule est faible et est rapporte comme
+   tel -- il dit que le canal **paie** un cout de collatéral mesurable, non
+   que l'absorption serait imputable a la seule capacite.
+   *Les deux derives de debut de point (mesures de calage) ne sont pas dans le
+   JSON non plus ; sur les neuf graines de l'etude scellee, l'excedent median
+   du substrat seul vaut +0.0046 (petite plaie) et -0.0064 (grande plaie).*
 
 Ce que ce bras ne fait pas : il n'execute qu'**un** bras de la triade. Le bras
 **Solidite** (obstruction au recollement, ICT-15d) reste a executer : la triade
