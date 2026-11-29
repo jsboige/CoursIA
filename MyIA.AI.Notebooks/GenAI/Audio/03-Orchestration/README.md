@@ -42,7 +42,7 @@ Ce que les sorties mesurent, et ce qu'elles ne mesurent pas :
 - la qualité de transcription est un taux d'erreur sur les mots, calculé contre une référence : 0,00 pour les deux moteurs sur l'extrait de test, qui ne les départage donc pas ;
 - la qualité de synthèse n'est pas mesurée : les notes 4,5, 4,2 et 4,0 sont des estimations saisies dans le code, à remplacer par votre propre écoute.
 
-La seconde partie estime le coût mensuel d'un scénario donné — un service client téléphonique, avec trois heures d'appels par jour, vingt-deux jours par mois et huit cents caractères par minute — pour chaque combinaison de moteurs. Sur ces hypothèses, la combinaison la moins chère est faster-whisper + Kokoro à 7,92 $ par mois, contre 71,28 $ pour Whisper API + OpenAI TTS. Le carnet fournit ensuite un arbre de décision (budget, qualité, temps réel, hors-ligne, émotions, clonage de voix, grande échelle) et quatre exercices : évaluer la précision de la transcription sur ses propres données, estimer le coût d'un cas d'usage réel, calculer un point mort, analyser le rapport coût-qualité.
+La seconde partie estime le coût mensuel d'un scénario donné — un service client téléphonique, avec trois heures d'appels par jour, vingt-deux jours par mois et huit cents caractères par minute — pour chaque combinaison de moteurs. Sur ces hypothèses, la combinaison la moins chère est faster-whisper + Kokoro à 7,92 $ par mois — à égalité avec faster-whisper + Chatterbox, les deux modèles locaux ayant le même prix unitaire à la minute — contre 71,28 $ pour Whisper API + OpenAI TTS. Le carnet fournit ensuite un arbre de décision (budget, qualité, temps réel, hors-ligne, émotions, clonage de voix, grande échelle) et quatre exercices : évaluer la précision de la transcription sur ses propres données, estimer le coût d'un cas d'usage réel, calculer un point mort, analyser le rapport coût-qualité.
 
 Prérequis annoncés par le carnet : GPU NVIDIA avec au moins 12 Go de VRAM, `OPENAI_API_KEY` dans `GenAI/.env`, et `pip install faster-whisper chatterbox-tts kokoro soundfile matplotlib`.
 
@@ -87,11 +87,11 @@ Le carnet écrit un serveur MCP avec FastMCP — le fichier [serveur_mcp_audio.p
 
 Trois mesures, chacune avec sa limite :
 
-- le coût du protocole, mesuré sur l'outil le moins coûteux : environ 7 ms par aller-retour, dont environ 1 ms de calcul, le reste étant le transport en stdio et JSON-RPC ;
+- le coût de l'aller-retour, mesuré sur l'outil le moins coûteux : 7,2 ms par appel en médiane sur cinq appels, dont 1 ms de calcul et 6,2 ms de transport MCP en stdio et JSON-RPC ;
 - le même moteur de transcription appelé directement puis par l'outil : 5,20 s contre 5,75 s ; l'écart de 0,55 s est une variation du moteur, pas un coût du protocole ;
 - le choix d'outil par le modèle : quatorze choix corrects sur quatorze, soit un taux de 100 % avec un intervalle de confiance à 95 % de [78,5 % ; 100 %] — l'intervalle reste large, et quatorze essais ne prouvent pas un taux parfait.
 
-Le temps de bout en bout est très supérieur au temps de l'outil : 7,12 s au total pour 0,01 s d'analyse. À cette échelle, c'est le modèle de langage qui pèse, pas le moteur audio — d'où l'intérêt de mesurer les deux séparément. Le carnet termine par trois exercices : un routeur qui associe une consigne à un outil, un calcul de taux de bon choix avec son intervalle de confiance, et un enchaînement de deux outils qui transcrit puis résume un audio.
+Le temps de bout en bout est très supérieur au temps de l'outil : une exécution mesurée à 7,12 s au total pour 0,01 s d'analyse, l'ensemble des appels du carnet donnant une médiane de 11,38 s, un minimum de 5,14 s et un maximum de 34,72 s. À cette échelle, c'est le modèle de langage qui pèse, pas le moteur audio — d'où l'intérêt de mesurer les deux séparément. Le carnet termine par trois exercices : un routeur qui associe une consigne à un outil, un calcul de taux de bon choix avec son intervalle de confiance, et un enchaînement de deux outils qui transcrit puis résume un audio.
 
 Prérequis annoncés par le carnet : les carnets [01-4](../01-Foundation/01-4-Whisper-Local.ipynb) et [01-5](../01-Foundation/01-5-TTS-Local-ONNX.ipynb) — les moteurs sont réutilisés, pas réécrits — un moteur de chat compatible OpenAI avec appel d'outils (le carnet utilise le vLLM local du cluster, avec la variable `VLLM_API_KEY` dans `GenAI/.env`), aucun GPU, et `pip install mcp faster-whisper kokoro-onnx openai`.
 
