@@ -11,7 +11,7 @@ maturity: BETA=22
 
 Adapter un modèle de langage à une tâche, puis savoir dire si l'adaptation l'améliore. La série part du mécanisme — l'adaptation de bas rang écrite à la main — passe par la variante qui tient dans la mémoire d'un GPU portable, et va jusqu'à l'alignement sur des préférences, à la fusion d'adaptateurs et au budget mémoire d'un pas d'entraînement.
 
-Elle s'adresse aux étudiants et enseignants qui savent programmer en Python et connaissent les bases de PyTorch : tenseurs, `nn.Linear`, boucle d'entraînement. Les carnets 01 à 06 chargent un modèle et l'entraînent — un GPU est nécessaire, et leurs sorties committées ont été produites sur des cartes portables de 8,6 Go (17,2 Go pour le carnet 01). Les carnets du socle from-scratch, de 00a à 00d, tiennent sur CPU ; le carnet 07 est un calcul.
+Elle s'adresse aux étudiants et enseignants qui savent programmer en Python et connaissent les bases de PyTorch : tenseurs, `nn.Linear`, boucle d'entraînement. Les carnets 01 à 06 chargent un modèle et l'entraînent ; leurs sorties committées ont été produites sur des cartes portables de 8,6 Go (17,2 Go pour le carnet 01). Les carnets 02 à 06 demandent un GPU. Le carnet 01 s'exécute aussi sur CPU, plus lentement, de même que les carnets du socle from-scratch, de 00a à 00d, et le carnet 07, qui est un calcul. La table du parcours donne ce besoin carnet par carnet.
 
 La série est sœur de [PostTraining](../PostTraining/README.md) : ici, les recettes ; là, la raison pour laquelle elles marchent.
 
@@ -39,26 +39,26 @@ Le fil du parcours : le mécanisme d'adaptation et son réglage (`00a`, `00b`), 
 
 ## Parcours principal — parcours et prérequis
 
-| # | Notebook | Ce qu'on y apprend | Public et prérequis | Pour approfondir |
-|---|---|---|---|---|
-| 01 | [Introduction au fine-tuning](FT-01-Introduction-FineTuning-Python.ipynb) | Trois façons d'adapter le même modèle — plein, partiel, LoRA — comparées sur des nombres entraînables ; puis un fine-tuning de style sur un corpus court, où l'on sépare ce que l'adaptation change de ce qu'elle ne change pas. | Bases PyTorch ; GPU. Débutant. | Le mécanisme écrit à la main, en [00a](#approfondissements--le-socle-from-scratch). |
-| 02 | [QLoRA et quantification](FT-02-QLoRA-Quantization-Python.ipynb) | La quantification NF4 et la double quantification, puis QLoRA sur un modèle de 1,3 milliard de paramètres : la précision achète de la mémoire, pas de la qualité ; le rang achète de la capacité, pas un meilleur modèle. | Après 01 ; GPU. Intermédiaire. | Ce que la quantification atteint réellement, mesuré d'avance, en [00d](#approfondissements--le-socle-from-scratch). |
-| 03 | [SFT supervisé](FT-03-Supervised-FineTuning-SFT-Python.ipynb) | Enseigner un contrat de format de réponse à un modèle de base : jeu de supervision, template de conversation, tokenisation, puis ce qu'un jeu de supervision trop petit produit à l'inférence. | Après 01 ; GPU. Intermédiaire. | Le rôle exact du format, dans [00c](#approfondissements--le-socle-from-scratch). |
-| 04 | [RLHF et DPO](FT-04-RLHF-DPO-Python.ipynb) | Le pipeline RLHF, le modèle de récompense, puis DPO et sa perte dérivée sans critique ; l'évaluation sépare l'exactitude sur des préférences vues de celle sur des préférences jamais vues. | Après 02 et 03 ; GPU. Avancé. | — |
-| 05 | [Fusion et routage de modèles](FT-05-ModelMerging-Routing-Python.ipynb) | Combiner des adaptateurs spécialisés sans nouvel entraînement : vecteurs de tâche, interpolation linéaire et sphérique, TIES et DARE, puis un routeur qui choisit l'expert par domaine. | Après 03 et 04 ; GPU. Avancé. | — |
-| 06 | [LoRA vision-langage](FT-06-Vision-Language-LoRA-Python.ipynb) | Adapter le décodeur d'un modèle vision-langage sur une tâche image vers texte bornée par un contrat de sortie, et mesurer ce que l'adaptation gagne sur le modèle de base. | Après 02 ; GPU. Avancé. | — |
-| 07 | [Anatomie mémoire et parallélismes](FT-07-Anatomie-Memoire-Entrainement-Parallelismes-Python.ipynb) | Le budget d'un pas d'entraînement poste par poste, le poids des activations, le recomputing, puis ZeRO et l'anneau all-reduce : ce que la parallélisation échange contre de la communication. | Après 01 ; calcul. Intermédiaire. | — |
+| # | Notebook | Ce qu'on y apprend | Public et prérequis | Calcul | Pour approfondir |
+|---|---|---|---|---|---|
+| 01 | [Introduction au fine-tuning](FT-01-Introduction-FineTuning-Python.ipynb) | Trois façons d'adapter le même modèle — plein, partiel, LoRA — comparées sur des nombres entraînables ; puis un fine-tuning de style sur un corpus court, où l'on sépare ce que l'adaptation change de ce qu'elle ne change pas. | Bases PyTorch. Débutant. | CPU possible, plus lentement, ou GPU — modèle chargé en pleine précision | Le mécanisme écrit à la main, en [00a](#approfondissements--le-socle-from-scratch). |
+| 02 | [QLoRA et quantification](FT-02-QLoRA-Quantization-Python.ipynb) | La quantification NF4 et la double quantification, puis QLoRA sur un modèle de 1,3 milliard de paramètres : la précision achète de la mémoire, pas de la qualité ; le rang achète de la capacité, pas un meilleur modèle. | Après 01. Intermédiaire. | GPU — modèle de base en 4-bit (QLoRA), comparé au même en 16 bits | Ce que la quantification atteint réellement, mesuré d'avance, en [00d](#approfondissements--le-socle-from-scratch). |
+| 03 | [SFT supervisé](FT-03-Supervised-FineTuning-SFT-Python.ipynb) | Enseigner un contrat de format de réponse à un modèle de base : jeu de supervision, template de conversation, tokenisation, puis ce qu'un jeu de supervision trop petit produit à l'inférence. | Après 01. Intermédiaire. | GPU — modèle de base en 4-bit | Le rôle exact du format, dans [00c](#approfondissements--le-socle-from-scratch). |
+| 04 | [RLHF et DPO](FT-04-RLHF-DPO-Python.ipynb) | Le pipeline RLHF, le modèle de récompense, puis DPO et sa perte dérivée sans critique ; l'évaluation sépare l'exactitude sur des préférences vues de celle sur des préférences jamais vues. | Après 02 et 03. Avancé. | GPU — un seul modèle, en 4-bit ; les log-probs de référence sont calculées une fois avant l'entraînement | — |
+| 05 | [Fusion et routage de modèles](FT-05-ModelMerging-Routing-Python.ipynb) | Combiner des adaptateurs spécialisés sans nouvel entraînement : vecteurs de tâche, interpolation linéaire et sphérique, TIES et DARE, puis un routeur qui choisit l'expert par domaine. | Après 03 et 04. Avancé. | GPU — modèle de base en 4-bit, adaptateurs fusionnés | — |
+| 06 | [LoRA vision-langage](FT-06-Vision-Language-LoRA-Python.ipynb) | Adapter le décodeur d'un modèle vision-langage sur une tâche image vers texte bornée par un contrat de sortie, et mesurer ce que l'adaptation gagne sur le modèle de base. | Après 02. Avancé. | GPU — modèle de base en 4-bit | — |
+| 07 | [Anatomie mémoire et parallélismes](FT-07-Anatomie-Memoire-Entrainement-Parallelismes-Python.ipynb) | Le budget d'un pas d'entraînement poste par poste, le poids des activations, le recomputing, puis ZeRO et l'anneau all-reduce : ce que la parallélisation échange contre de la communication. | Après 01. Intermédiaire. | CPU — calcul pur | — |
 
 ## Approfondissements — le socle from-scratch
 
-Quatre carnets lettrés démontent l'adaptation de bas rang avant de la déléguer à la bibliothèque. Leur numéro porte la lettre de l'étape qu'ils creusent.
+Quatre carnets lettrés démontent l'adaptation de bas rang avant de la déléguer à la bibliothèque. Leur numéro porte la lettre de l'étape qu'ils creusent. Les quatre tiennent sur CPU ; les deux premiers ont un jumeau C#, lié à côté de leur nom.
 
-| Palier | Notebook | Ce qu'il approfondit |
-|---|---|---|
-| 00a | [LoRA from scratch](FT-00a-LoRA-from-scratch-Python.ipynb) | Le mécanisme à la main : `LoRALinear` en PyTorch pur, initialisation canonique, budget de paramètres entraînables, gel des autres poids, puis la fusion `W + (alpha/r) · B @ A` et la dérive de précision flottante qu'elle introduit. Jumeau C# : [FT-00a en C#](FT-00a-LoRA-from-scratch-CSharp.ipynb). |
-| 00b | [Réglage rang × alpha](FT-00b-LoRA-Hyperparams-from-scratch-Python.ipynb) | L'ablation du réglage `r × alpha` sur une mini-tâche Fashion-MNIST : ce que le rang achète, ce que l'échelle `alpha/r` dégrade, et la trajectoire d'exactitude sur six époques. Jumeau C# : [FT-00b en C#](FT-00b-LoRA-Hyperparams-from-scratch-CSharp.ipynb). |
-| 00c | [La même adaptation avec `peft`](FT-00c-LoRA-SOTA-Comparison-Python.ipynb) | L'adaptation déléguée à `peft.LoraConfig` : mêmes invariants sans écrire la classe, puis le format portable de l'adaptateur — sauvegarde, rechargement, fusion dans le modèle de base. |
-| 00d | [LoRA et QLoRA face à face](FT-00d-LoRA-QLoRA-SOTA-Comparison-Python.ipynb) | La question que la quantification 4-bit ne tranche pas : `bitsandbytes` ne convertit que les couches `Linear`. Ce qu'elle atteint se mesure donc avant d'exécuter — la part convertible d'un modèle donné, comparée sur trois architectures. |
+| Palier | Notebook | Ce qu'il approfondit | Calcul |
+|---|---|---|---|
+| 00a | [LoRA from scratch](FT-00a-LoRA-from-scratch-Python.ipynb) ([C#](FT-00a-LoRA-from-scratch-CSharp.ipynb)) | Le mécanisme à la main : `LoRALinear` en PyTorch pur, initialisation canonique, budget de paramètres entraînables, gel des autres poids, puis la fusion `W + (alpha/r) · B @ A` et la dérive de précision flottante qu'elle introduit. | CPU |
+| 00b | [Réglage rang × alpha](FT-00b-LoRA-Hyperparams-from-scratch-Python.ipynb) ([C#](FT-00b-LoRA-Hyperparams-from-scratch-CSharp.ipynb)) | L'ablation du réglage `r × alpha` sur une mini-tâche Fashion-MNIST : ce que le rang achète, ce que l'échelle `alpha/r` dégrade, et la trajectoire d'exactitude sur six époques. | CPU |
+| 00c | [La même adaptation avec `peft`](FT-00c-LoRA-SOTA-Comparison-Python.ipynb) | L'adaptation déléguée à `peft.LoraConfig` : mêmes invariants sans écrire la classe, puis le format portable de l'adaptateur — sauvegarde, rechargement, fusion dans le modèle de base. | CPU |
+| 00d | [LoRA et QLoRA face à face](FT-00d-LoRA-QLoRA-SOTA-Comparison-Python.ipynb) | La question que la quantification 4-bit ne tranche pas : `bitsandbytes` ne convertit que les couches `Linear`. Ce qu'elle atteint se mesure donc avant d'exécuter — la part convertible d'un modèle donné, comparée sur trois architectures. | CPU |
 
 ## Installation
 
@@ -89,7 +89,7 @@ Les jumeaux C# s'exécutent dans .NET Interactive, avec `#r "nuget:TorchSharp-cp
 
 ### Questions fréquentes
 
-**« Out of memory » pendant l'entraînement.** DPO (04) charge deux modèles en mémoire, la politique et sa référence ; les poids de référence s'ajoutent à l'adaptateur. FT-02 documente les lignes de configuration qui décident de la mémoire (`load_in_4bit`, `prepare_model_for_kbit_training`). Le levier le plus simple reste de réduire `per_device_train_batch_size` à 1 et de compenser par `gradient_accumulation_steps`.
+**« Out of memory » pendant l'entraînement.** Une implémentation DPO générique garde deux modèles en mémoire, la politique et sa référence. FT-04 ne le fait pas : il charge un seul modèle, en 4-bit, et calcule une fois, avant l'entraînement, les log-probs de référence, qui servent ensuite de constante. FT-02 documente les lignes de configuration qui décident de la mémoire (`load_in_4bit`, `prepare_model_for_kbit_training`). Le levier le plus simple reste de réduire `per_device_train_batch_size` à 1 et de compenser par `gradient_accumulation_steps`.
 
 **Cette série ou PostTraining ?**
 
@@ -98,13 +98,13 @@ Les jumeaux C# s'exécutent dans .NET Interactive, avec `#r "nuget:TorchSharp-cp
 | Question | « Comment faire » : chaque carnet est une boîte à outils qui s'exécute et se mesure | « Pourquoi ça marche » : la perte et ses hypothèses sont dérivées |
 | Terrain | L'adaptation sur une tâche, appliquée à un modèle | Le comportement de la perte et de l'alignement, avec leurs conditions de validité |
 
-La série se suivent : faire FineTuning d'abord pour la pratique, puis PostTraining pour les fondamentaux.
+Les deux séries se suivent : faire FineTuning d'abord pour la pratique, puis PostTraining pour les fondamentaux.
 
 **Quel rang `r` choisir ?** Le rang borne le budget de paramètres entraînables, et l'échelle `alpha/r` décide de l'amplitude effective de la mise à jour. FT-00b mesure ce compromis sur une mini-tâche, en croisant exactitude, budget et scaling ; FT-01 compare des rangs sur un modèle de langage ; FT-02 balaie le rang sur plusieurs graines. Un rang élevé n'améliore pas le modèle : il achète de la capacité.
 
 **`bitsandbytes` ne s'installe pas sur Windows.** Le paquet exige CUDA. Le diagnostic tient en deux vérifications : `torch.version.cuda` doit être défini, et `CUDA_HOME` doit pointer sur l'installation CUDA. Sans GPU, le paquet s'installe mais ne fait rien — c'est ce que FT-00d mesure sur trois architectures.
 
-**Peut-on faire cette série sans GPU ?** Le socle from-scratch s'exécute sur CPU : les sorties committées de 00c portent la mention d'un run sur CPU, et FT-01 reste fonctionnel sans GPU, plus lentement. Les carnets 02 à 06 chargent et entraînent un modèle : ils demandent un GPU, et leurs sorties committées ont été produites sur des cartes portables de 8,6 Go.
+**Peut-on faire cette série sans GPU ?** Oui pour une partie. Le socle from-scratch s'exécute sur CPU : les sorties committées de 00c portent la mention d'un run sur CPU. FT-01 reste fonctionnel sans GPU, plus lentement, et FT-07 est un calcul pur. Les carnets 02 à 06 chargent et entraînent un modèle : ils demandent un GPU, et leurs sorties committées ont été produites sur des cartes portables de 8,6 Go.
 
 ### Ponts avec les autres séries
 
