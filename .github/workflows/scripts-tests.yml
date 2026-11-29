@@ -74,6 +74,8 @@ on:
       # #22905 organe de narration partage (mirror of the push path above).
       - 'MyIA.AI.Notebooks/GenAI/Audio/04-Applications/v4/narration.py'
       - 'MyIA.AI.Notebooks/GenAI/Audio/04-Applications/v4/tests/test_narration.py'
+      # #19694 route Fish via audio.cpp (mirror of the push path above).
+      - 'MyIA.AI.Notebooks/GenAI/Audio/04-Applications/v4/tests/test_p5_audiocpp_fish_route.py'
       # #11835 no-op guard (mirror of the push path above).
       - '.github/workflows/pr-gate-rerun.yml'
       # Mirror the push path above so fork workflow-only PRs execute the policy.
@@ -875,6 +877,9 @@ jobs:
             MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_lean_utils.py \
             MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_prover_forensic_guards.py \
             MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_provider_gate_18709.py \
+            MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_prover_organ_refused.py \
+            MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_prover_reverify_forces_compile.py \
+            MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_prover_persist_organ_refused.py \
             MyIA.AI.Notebooks/GenAI/Audio/04-Applications/v4/prosody_lab/test_bake_bank.py \
             MyIA.AI.Notebooks/GameTheory/gateway/test_openspiel_cfr_core.py \
             MyIA.AI.Notebooks/RL/gateway/test_mdp_policy_iteration_core.py \
@@ -893,6 +898,7 @@ jobs:
             MyIA.AI.Notebooks/GenAI/Audio/04-Applications/v4/tests/test_qwen_tts_client.py \
             MyIA.AI.Notebooks/GenAI/Audio/04-Applications/v4/tests/test_p2_segment_dedup.py \
             MyIA.AI.Notebooks/GenAI/Audio/04-Applications/v4/tests/test_narration.py \
+            MyIA.AI.Notebooks/GenAI/Audio/04-Applications/v4/tests/test_p5_audiocpp_fish_route.py \
             scripts/secrets/tests \
             scripts/quantconnect/tests \
             MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis \

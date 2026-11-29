@@ -6,9 +6,9 @@ pagetitle: "RL - Reinforcement Learning"
 
 <!-- CATALOG-STATUS
 series: RL
-pedagogical_count: 47
-breakdown: root=35, PostTraining=12
-maturity: BETA=47
+pedagogical_count: 51
+breakdown: root=39, PostTraining=12
+maturity: BETA=51
 -->
 
 Comment un agent apprend-il à décider quand personne ne lui donne la bonne réponse ? Le reinforcement learning (apprentissage par renforcement) répond par l'essai et l'erreur : l'agent agit, observe la conséquence de son action, et ajuste sa politique. C'est le paradigme derrière AlphaGo, le contrôle de robots, et l'alignement des modèles de langue par retour humain.
@@ -22,6 +22,14 @@ La série couvre les **fondements théoriques** (bandits, MDP, équation de Bell
 **À qui s'adresse cette série** : étudiants en IA, développeurs souhaitant ajouter des capacités décisionnelles à leurs applications, et chercheurs en automatique ou en robotique. Prérequis : Python intermédiaire et bases en calcul différentiel. Aucune expérience préalable du RL n'est nécessaire pour ouvrir le premier carnet.
 
 **Note de frontière — algorithmes online.** Deux carnets d'algorithmique online ont longtemps vécu dans cette série : ils relèvent de l'**analyse compétitive** (garanties de pire cas contre l'optimum offline, sans boucle d'apprentissage) plutôt que du RL stricto sensu. Ils sont désormais rangés dans la série [Complexity](../InformationCalcul/Complexity/README.md), comme lettres **04c** (k-server, work function) et **04d** (secrétaire matroïdal) de la marche 04, qui les présente dans son fil.
+
+## Comment lire ce README
+
+Cette série se lit à plusieurs vitesses ; le principe est exposé une fois pour tout le dépôt dans [« Choisir sa vitesse de lecture »](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
+
+- **Vous découvrez le RL** : suivez la table du [socle du parcours principal](#socle-du-parcours-principal), du carnet 01 au carnet 19, sans ouvrir les approfondissements.
+- **Vous creusez un palier** : ouvrez les [approfondissements](#approfondissements) de la marche qui vous intéresse — `01b` et `01c` autour de 01, `06b` à `06f` autour de 06, `07b` autour de 07.
+- **Vous cherchez la recherche en cours** : la sous-série [PostTraining](PostTraining/README.md) a son propre README, et les ponts vers les autres séries sont en fin de page.
 
 ## Objectifs d'apprentissage
 
@@ -43,13 +51,13 @@ Les kernels sont relevés dans les carnets eux-mêmes (`metadata.kernelspec.name
 
 Les numéros nus constituent le parcours principal. Les liens de la dernière colonne ouvrent les approfondissements facultatifs rattachés à leur marche.
 
-| # | Notebook | Kernel | Contenu | Durée | Approfondissements |
+| # | Notebook | Kernel | Ce qu'on y apprend | Durée | Approfondissements |
 |---|----------|--------|---------|-------|---------------------|
 | 01 | [RL-01-Premiers-Pas-Stable-Baselines3-Python](RL-01-Premiers-Pas-Stable-Baselines3-Python.ipynb) | python3 | Premier agent PPO sur CartPole avec Stable Baselines3 : boucle reset/step, évaluation avant/après, sauvegarde du modèle. L'usage avant la théorie | 25-30 min | [Autour de 01](#autour-de-01) |
 | 02 | [RL-02-Wrappers-Sauvegarde-Callbacks-Python](RL-02-Wrappers-Sauvegarde-Callbacks-Python.ipynb) | python3 | Outils de production : wrappers Gym, sauvegarde et chargement de modèles, multiprocessing, callbacks de suivi, environnement personnalisé | 35-40 min | |
 | 03 | [RL-03-Experience-Replay-HER-Python](RL-03-Experience-Replay-HER-Python.ipynb) | python3 | Hindsight Experience Replay sur `parking-v0` : ré-étiqueter des échecs en succès par changement d'objectif, avec SAC et DDPG comme moteurs off-policy | 40-45 min | |
 | 04 | [RL-04-Bandits-Manchots-Python](RL-04-Bandits-Manchots-Python.ipynb) | python3 | Bandit à K bras Bernoulli : epsilon-greedy et ses décroissances, UCB, regret cumulé comparé au tirage uniforme ; Thompson Sampling proposé en exercice | 30-35 min | |
-| 05 | [RL-05-MDP-Programmation-Dynamique-Q-Learning-Python](RL-05-MDP-Programmation-Dynamique-Q-Learning-Python.ipynb) | python3 | Formalisation MDP, équation de Bellman, value et policy iteration exactes, puis Q-Learning tabulaire et ses variantes (SARSA, expected, n-step) sur FrozenLake et CliffWalking | 45-50 min | |
+| 05 | [RL-05-MDP-Programmation-Dynamique-Q-Learning-Python](RL-05-MDP-Programmation-Dynamique-Q-Learning-Python.ipynb) · [C#](RL-05-MDP-Programmation-Dynamique-Q-Learning-CSharp.ipynb) | python3 / .net-csharp | Formalisation MDP, équation de Bellman, value et policy iteration exactes, puis Q-Learning tabulaire et ses variantes (SARSA, expected, n-step) sur FrozenLake et CliffWalking ; jumeau C# BCL .NET, sans Gymnasium | 45-50 min | |
 | 06 | [RL-06-DQN-Policy-Gradient-Python](RL-06-DQN-Policy-Gradient-Python.ipynb) | python3 | DQN complet en PyTorch pur (replay buffer, target network) et REINFORCE, sur le même environnement : la comparaison off-policy / on-policy | 50-55 min | [Autour de 06](#autour-de-06) |
 | 07 | [RL-07-Apprentissage-Multi-Agent-Python](RL-07-Apprentissage-Multi-Agent-Python.ipynb) | python3 | Apprentissage multi-agent avec PettingZoo : API AEC, apprentissage indépendant (IQL) sur des jeux coopératifs, auto-jeu sur TicTacToe | 45-50 min | [Autour de 07](#autour-de-07) |
 | 08 | [RL-08-Dyna-Q-Planification-Python](RL-08-Dyna-Q-Planification-Python.ipynb) · [C#](RL-08-Dyna-Q-Planification-CSharp.ipynb) | python3 / .net-csharp | Model-based : modèle tabulaire, Q-Learning, Dyna-Q/Dyna-Q+, Blocking Maze et rollouts ; jumeau C# BCL .NET 9 | 45-50 min | |
@@ -71,14 +79,14 @@ Les lettres restent des extensions facultatives de leur parent : leurs identifia
 
 #### Autour de 01
 
-| # | Notebook | Kernel | Contenu | Durée |
+| # | Notebook | Kernel | Ce qu'on y apprend | Durée |
 |---|----------|--------|---------|-------|
 | 01b | [RL-01b-Synthese-Logique-Bitwise-Python](RL-01b-Synthese-Logique-Bitwise-Python.ipynb) | python3 | Synthèse logique d'un contrôleur CartPole : lire le bit de signe IEEE-754 de l'observation, en tirer un contrôleur à quatre règles, le confronter au PPO appris (taux de désaccord), étude de rupture et ablation | 20-25 min |
 | 01c | [RL-01c-Distillation-Politique-Prolog-Python](RL-01c-Distillation-Politique-Prolog-Python.ipynb) | python3 | Distiller une politique PPO en programme Prolog exécuté par le vrai moteur SWI-Prolog (image Docker officielle, version journalisée dans la sortie) : enseignant PPO à graine fixe, recensement exhaustif de T-bar, induction gloutonne type FOIL, liste de décision avec cuts, one-pass contre DAgger | 45-60 min |
 
 #### Autour de 06
 
-| # | Notebook | Kernel | Contenu | Durée |
+| # | Notebook | Kernel | Ce qu'on y apprend | Durée |
 |---|----------|--------|---------|-------|
 | 06b | [RL-06b-Actor-Critic-Python](RL-06b-Actor-Critic-Python.ipynb) · [C#](RL-06b-Actor-Critic-CSharp.ipynb) | python3 / .net-csharp | A2C : critic, avantage, bonus d'entropie, réduction de variance par rapport à REINFORCE, et ouverture vers PPO | 45-50 min |
 | 06c | [RL-06c-PPO-Depuis-Zero-Python](RL-06c-PPO-Depuis-Zero-Python.ipynb) · [C#](RL-06c-PPO-Depuis-Zero-CSharp.ipynb) | python3 / .net-csharp | PPO depuis zéro : ratios d'échantillonnage d'importance, surrogate clippé, GAE, comparaison A2C contre PPO, et pont vers le RLHF | 45-50 min |
@@ -88,7 +96,7 @@ Les lettres restent des extensions facultatives de leur parent : leurs identifia
 
 #### Autour de 07
 
-| # | Notebook | Kernel | Contenu | Durée |
+| # | Notebook | Kernel | Ce qu'on y apprend | Durée |
 |---|----------|--------|---------|-------|
 | 07b | [RL-07b-Sur-Generalisation-Climbing-Game-Python](RL-07b-Sur-Generalisation-Climbing-Game-Python.ipynb) | python3 | Sur-généralisation relative dans le Climbing Game : même agent tabulaire, IQL contre Hysteretic Q-learning, protocole multi-graines, IQM et intervalle bootstrap, ablation du pessimisme | 40-45 min |
 
@@ -580,6 +588,16 @@ Les trajectoires et retours mesurés diffèrent entre langages, car NumPy et .NE
 ### Options hiérarchiques en C#
 
 [RL-14 Python](RL-14-RL-Hierarchique-Options-Python.ipynb) et [RL-14 C#](RL-14-RL-Hierarchique-Options-CSharp.ipynb) présentent FourRooms, les options BFS et le crédit SMDP. Le port C# utilise la BCL et un graphique SVG ; les générateurs aléatoires des deux langages produisent des mesures distinctes.
+
+### Le socle du RL en C#
+
+[RL-05 en Python](RL-05-MDP-Programmation-Dynamique-Q-Learning-Python.ipynb) a maintenant un [jumeau C#](RL-05-MDP-Programmation-Dynamique-Q-Learning-CSharp.ipynb). Les deux carnets suivent le même plan — MDP, itération de valeur, itération de politique, Q-Learning tabulaire, CliffWalking, SARSA, Expected SARSA, n-step TD — mais le port C# **reconstruit FrozenLake et CliffWalking à la main**, sans Gymnasium et sans NuGet : il n'invoque que la BCL .NET.
+
+La reconstruction est fidèle sur un point mesurable : sur FrozenLake glissant à $\gamma = 0{,}99$, le carnet C# obtient $V^*(\text{départ}) = 0{,}542$, la même valeur que rend une itération de valeur sur la dynamique de `FrozenLake-v1` 4x4 `is_slippery=True`. Les deux implémentations partagent ensuite le même protocole sur CliffWalking (10 000 épisodes, $\alpha = 0{,}1$, $\gamma = 0{,}99$, $\varepsilon$ de $1{,}0$ à $0{,}01$, quatre graines) et les mêmes retours gloutons : Q-Learning $-13{,}0$, Expected SARSA $-15{,}0$, SARSA $-17{,}0$.
+
+L'ablation n-step, elle, **diverge** entre les deux carnets, et le carnet C# nomme la divergence au lieu de la lisser : le `n_step_sarsa` du carnet Python amorce sur `argmax(Q[s'])`, donc il calcule ce que le port C# appelle « n-step Q ». Le port C# implémente les **deux** variantes derrière un même drapeau, ce qui donne deux contrôles exacts — à $n = 1$, l'amorçage sur l'action jouée reproduit SARSA ($-17{,}0$) et l'amorçage glouton reproduit Q-Learning ($-13{,}0$). L'écart résiduel du carnet Python (écart-type $0{,}87$ et une graine à $-19$ sur $n = 5$) n'est pas reproduit par la mesure C#, et **cette mesure n'établit pas la cause** de cet écart.
+
+Les sept exercices du port C# restent volontairement non résolus — contrairement à ceux du carnet Python, dont deux squelettes livrent la solution.
 
 ## Licence
 

@@ -122,6 +122,7 @@ ORGANES = (
     "scripts/coordination/gh_cache_fichier.py",
     "scripts/coordination/gh_issues.py",
     "scripts/coordination/gh_lecture.py",
+    "scripts/coordination/gh_prs_cache.py",
     "scripts/coordination/gh_recherche.py",
     "scripts/coordination/gh_selection.py",
     "scripts/coordination/gh_snapshot.py",
@@ -129,6 +130,9 @@ ORGANES = (
     # Le CHEMIN DU TIRAGE : classement, rotation, fenetre, qualification,
     # service, reprise, occupation, etats et tranche -- tous modifient le
     # grain servi, donc tous doivent correspondre a origin/main.
+    # La grammaire des marqueurs de claim y entre par `tapis_attente.relachee()`,
+    # qui y lit la clause `paths:` d'une remise (#28899).
+    "scripts/coordination/claim_grammar.py",
     "scripts/coordination/tapis_acceptance.py",
     "scripts/coordination/tapis_age.py",
     "scripts/coordination/tapis_ancre.py",
@@ -183,6 +187,7 @@ ORGANES = (
     "scripts/coordination/tapis_sature.py",
     "scripts/coordination/tapis_seance.py",
     "scripts/coordination/tapis_service.py",
+    "scripts/coordination/tapis_service_secours.py",
     "scripts/coordination/tapis_tete.py",
     "scripts/coordination/tapis_tranche.py",
     "scripts/coordination/tapis_universel.py",

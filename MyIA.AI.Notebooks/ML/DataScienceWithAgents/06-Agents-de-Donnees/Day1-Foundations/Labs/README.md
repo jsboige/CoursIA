@@ -32,8 +32,8 @@ Le carnet génère lui-même son jeu de ventes synthétique (ventes journalière
 
 ## Suite
 
-[Lab 2 (RFP Analysis)](../../Day2-Document-Agents/Labs/Lab2-RFP-Analysis/README.md) entre dans l'**IA agentique** : un premier agent LangChain analyse un appel d'offre. Les Labs 4 et 5 (Journée 3) reprennent et approfondissent le socle Pandas / ML posé ici.
+[Lab 2 (RFP Analysis)](../../Day2-Document-Agents/Labs/Lab2-RFP-Analysis/README.md) fait entrer le LLM dans le travail : une première chaîne LangChain (`prompt | llm`) analyse un appel d'offre ; l'agent au sens strict, qui choisit ses outils, n'arrive qu'au Lab 6. Les Labs 4 et 5 (Journée 3) reprennent et approfondissent le socle Pandas / ML posé ici.
 
 ## Navigation
 
-[<- Index Python Agents](../../../README.md) | [>> Lab 2](../../Day2-Document-Agents/Labs/Lab2-RFP-Analysis/README.md)
+[<- Index 06-Agents-de-Donnees](../../README.md) | [>> Lab 2](../../Day2-Document-Agents/Labs/Lab2-RFP-Analysis/README.md)
