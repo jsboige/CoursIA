@@ -10,7 +10,9 @@ fichiers changes d'un evenement push/pull_request, et rend l'ensemble
     lean-build.yml, le composite, ce script, le manifeste) -> TOUS les
     lakes : un changement du gate doit lancer le gate (lecon #8712 --
     les workflows definissant la CI sont les seuls fichiers qu'elle ne
-    verifiait jamais ; la forme matricielle herite de l'obligation).
+    verifiait jamais ; la forme matricielle herite de l'obligation),
+    SAUF une jambe explicitement suspendue que le diff ne touche pas
+    (cle ``ci-leg`` du manifeste, voir plus bas).
 
 Sortie : JSON ``{"any": bool, "include": [entrees de manifeste]}`` sur
 stdout, ou ecriture directe du fichier outputs GitHub via
@@ -50,16 +52,55 @@ GATE_SELF_COVER = [
 ]
 
 
+# --------------------------------------------------------------------------
+# Suspension d'une jambe CI (#28095, tracker #29362)
+# --------------------------------------------------------------------------
+#
+# Un lac dont la construction depend d'une dependance amont plus lourde
+# que le plafond du runner peut suspendre SA JAMBE : la cle
+# ``"ci-leg": "suspended-until-cached"`` sur son entree de manifeste
+# declare que ce lac n'est pas declenche quand le gate se re-declenche
+# lui-meme.
+#
+# PERIMETRE STRICT (decision du coordinateur, 29/11) : la suspension ne
+# joue QUE dans le deploiement self-cover -- celui que declenchent les
+# fichiers du gate (workflow, composite, ce script, manifeste). Une PR
+# qui touche le lac (`differential_lean/**`, son lakefile) garde sa
+# jambe : le red que le lac produit alors reste un red honnete, et la
+# jambe suspendue n'est jamais remplacee par un `continue-on-error`.
+#
+# Le lac reste DECLARE au manifeste : `undeclared_lakes()` continue de le
+# voir, et une PR qui touche sa racine n'est jamais signalee comme "lake
+# non declare" -- ce serait un rouge de fausse cause.
+
+SUSPENDED_LEG_KEY = "ci-leg"
+SUSPENDED_LEG_VALUE = "suspended-until-cached"
+
+
+def leg_suspended(entry: dict) -> bool:
+    """La jambe CI de ce lac est-elle suspendue au manifeste ?"""
+    return str(entry.get(SUSPENDED_LEG_KEY) or "") == SUSPENDED_LEG_VALUE
+
+
+def lake_touched(entry: dict, changed: list[str]) -> bool:
+    """Le diff touche-t-il ce lac ? (un de ses ``paths`` matche un fichier)"""
+    for pattern in entry.get("paths") or []:
+        if any(fnmatch.fnmatch(f, pattern) for f in changed):
+            return True
+    return False
+
+
 def changed_lakes(changed: list[str], manifest: dict) -> list[dict]:
     lakes = manifest["lakes"]
     if any(f in GATE_SELF_COVER for f in changed):
-        return list(lakes)
+        # Self-cover : TOUS les lakes du manifeste -- SAUF une jambe
+        # explicitement suspendue que le diff ne touche pas (#28095).
+        return [e for e in lakes
+                if not (leg_suspended(e) and not lake_touched(e, changed))]
     selected: dict[str, dict] = {}
     for entry in lakes:
-        for pattern in entry["paths"]:
-            if any(fnmatch.fnmatch(f, pattern) for f in changed):
-                selected[entry["lake"]] = entry
-                break
+        if lake_touched(entry, changed):
+            selected[entry["lake"]] = entry
     # Ordre stable = ordre du manifeste (determinisme des check-runs).
     return [e for e in lakes if e["lake"] in selected]
 

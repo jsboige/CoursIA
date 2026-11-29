@@ -1,5 +1,5 @@
 {
-  "_comment": "Manifeste des lakes pilotes de la matrice lean-ci (#13751 sous-item workflows). Source unique de verite pour le dispatcher lean-ci-matrix.yml : chemins de declenchement + parametres par lake. Le sorry-baseline est le MEME contrat bidirectionnel que lean-build.yml (echoue au-dessus ET en-dessous) : decharger un sorry = decrementer ici dans la meme PR. Un lake migre ici seulement apres suppression de son dispatcher lean-<lake>.yml (jamais les deux declencheurs a la fois). Garde anti-drift : scripts/ci/check_lake_matrix_paths.py verifie que chaque chemin du manifeste figure dans le on.paths du dispatcher.",
+  "_comment": "Manifeste des lakes pilotes de la matrice lean-ci (#13751 sous-item workflows). Source unique de verite pour le dispatcher lean-ci-matrix.yml : chemins de declenchement + parametres par lake. Le sorry-baseline est le MEME contrat bidirectionnel que lean-build.yml (echoue au-dessus ET en-dessous) : decharger un sorry = decrementer ici dans la meme PR. Un lake migre ici seulement apres suppression de son dispatcher lean-<lake>.yml (jamais les deux declencheurs a la fois). Garde anti-drift : scripts/ci/check_lake_matrix_paths.py verifie que chaque chemin du manifeste figure dans le on.paths du dispatcher. Cle `ci-leg: suspended-until-cached` (#28095, tracker #29362) : la jambe CI de ce lac n'est pas declenchee par le self-cover du gate (un changement du gate ne lance plus ce lac) ; une PR qui touche le lac garde sa jambe, et le lac reste declare ici.",
   "lakes": [
     {
       "lake": "sudoku",
@@ -655,7 +655,8 @@
         "MyIA.AI.Notebooks/SymbolicAI/Lean/differential_lean/lean-toolchain",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/differential_lean/lake-manifest.json"
       ],
-      "axiom-include-i18n-siblings": "true"
+      "axiom-include-i18n-siblings": "true",
+      "ci-leg": "suspended-until-cached"
     },
     {
       "lake": "torchlean",

@@ -23,6 +23,13 @@ name: Lean CI Matrix
 # TOUS les lakes du manifeste -- lake_matrix_dispatch.py porte la liste
 # GATE_SELF_COVER.
 #
+# SUSPENSION D'UNE JAMBE (#28095, tracker #29362) : une entree de
+# manifeste peut porter la cle `ci-leg: suspended-until-cached` -- ce lac
+# n'est alors pas declenche par le self-cover du gate. Le lac reste
+# DECLARE (ses `paths` restent dans l'union ci-dessous) : une PR qui
+# touche le lac ou son lakefile garde sa jambe, et le red que le lac
+# produit alors reste un red honnete.
+#
 # Un lake migre ici en DEUX temps dans la MEME PR : suppression de son
 # dispatcher lean-<lake>.yml + entree dans ci_lakes.json + chemin dans
 # l'union. Jamais les deux declencheurs en meme temps (double build).
