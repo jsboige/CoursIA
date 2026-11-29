@@ -173,7 +173,7 @@ des suffixes (#5081), pas de cet inventaire.
 
 ### Autour de 08
 
-#### [Infer-8b : TrueSkill — Formules Fermées](Infer-08b-TrueSkill-Formules-Fermees-CSharp.ipynb)
+#### [Infer-08b : TrueSkill — Formules Fermées](Infer-08b-TrueSkill-Formules-Fermees-CSharp.ipynb)
 
 **Durée** : 30 min | **Prérequis** : [Infer-08-TrueSkill](Infer-08-TrueSkill.ipynb)
 
@@ -198,8 +198,8 @@ des suffixes (#5081), pas de cet inventaire.
 
 **Contenus ajoutés (croissance [#17981](https://github.com/jsboige/CoursIA/issues/17981))** :
 
-- Diagnostics de convergence EP sur matchs couplés — trajectoire, point fixe, et écart mesuré au postérieur exact (quadrature 1D) : l'approximation factorisée est surconfiante, le schéma online O(1) reste plus fidèle
-- Ordonnancement des messages — séquentiel (Gauss-Seidel) vs parallèle (Jacobi) : même point fixe, vitesse de convergence mesurée (~2× moins de balayages en séquentiel)
+- Diagnostics de convergence EP sur matchs couplés — trajectoire, point fixe, et écart mesuré au postérieur exact (quadrature 1D) : le point fixe itéré rejoint le postérieur exact à ~0,06 % près (coût du moment matching minuscule) ; le traitement online O(1) est le moins fidèle des deux, à −0,04 sur la moyenne et +0,09 sur l'écart-type
+- Ordonnancement des messages — séquentiel (Gauss-Seidel) vs parallèle (Jacobi) : même point fixe, 6 balayages contre 10 — la fraîcheur de l'information divise le travail par 1,7
 
 #### [Infer-08b Python : du calcul au service web](Infer-08b-TrueSkill-Formules-Fermees-Python.ipynb)
 
