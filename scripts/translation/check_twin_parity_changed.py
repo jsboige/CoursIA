@@ -159,8 +159,17 @@ def derive_registry_pairs(registry_dir: Path,
     for pair in pairs:
         if not isinstance(pair, dict):
             continue
-        members = {str(pair.get(k, "")).replace("\\", "/")
-                   for k in ("python", "csharp", "rust")}
+        # Un cote NON DECLARE (cle absente, `null` explicite ou chaine vide)
+        # n'est le membre d'aucune paire : il ne doit rien apporter a
+        # `members`. `str(pair.get(k, ""))` en faisait un chemin vide (cle
+        # absente) ou la chaine "None" (`rust: null`), et un `changed` portant
+        # l'une de ces valeurs matchait la paire a tort (Hermes 6102244835).
+        members = set()
+        for k in ("python", "csharp", "rust"):
+            v = pair.get(k)
+            if not v:
+                continue
+            members.add(str(v).replace("\\", "/"))
         if members & changed_set:
             matches.append(pair)
     return matches, None

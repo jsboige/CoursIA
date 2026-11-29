@@ -172,13 +172,32 @@ def test_27098_update_pair_n_ecrit_que_les_cotes_declares(tmp_path):
                              "rust_sha", "content_rust_sha"]
 
 
-def test_27098_csharp_nul_explicite_vaut_non_declare(tmp_path):
-    """`csharp: null` dans un fichier de paire = cote absent, pas un carnet manquant."""
+@pytest.mark.parametrize("non_declare", [None, ""], ids=["null", "chaine_vide"])
+def test_27098_csharp_nul_explicite_vaut_non_declare(tmp_path, non_declare):
+    """`csharp: null` -- ou `csharp: ""` -- dans un fichier de paire = cote
+    absent, pas un carnet manquant."""
     repo = _depot_rust(tmp_path)
-    pair = _paire_rust("PR-10", csharp=None)
+    pair = _paire_rust("PR-10", csharp=non_declare)
     audit = update_pair(repo, pair, by="t")[0]
     assert list(audit) == _CLES_PY_RUST
     assert check_pair(repo, {**pair, "last_audit": audit})["status"] == "OK"
+
+
+@pytest.mark.parametrize("cotes", [
+    {"csharp": "", "rust": _RU},     # cote C# vide : la paire est Python+Rust
+    {"csharp": _CS, "rust": ""},     # cote Rust vide : la paire est Python+C#
+    {"csharp": "", "rust": ""},      # les deux vides : aucun second cote
+], ids=["csharp_vide", "rust_vide", "deux_vides"])
+def test_27098_cotes_declarees_lit_une_chaine_vide_comme_non_declaree(cotes):
+    """Une chaine vide est un cote NON DECLARE, pas un chemin."""
+    entree = {"name": "X", "python": _PY, **cotes}
+    if cotes["csharp"] or cotes["rust"]:
+        assert tpb.cotes_declarees(entree)[1:] == (
+            cotes["csharp"] or None, cotes["rust"] or None)
+        assert tpb.erreurs_cotes(entree) == []
+    else:
+        # Les deux vides : aucun second cote declare, donc refus.
+        assert len(tpb.erreurs_cotes(entree)) == 1
 
 
 @pytest.mark.parametrize("cote,chemin,jeton", [
@@ -261,6 +280,37 @@ def test_27098_entree_sans_second_cote_refusee(tmp_path, organe):
         fonc(repo, seul)
 
 
+# Les formes d'une entree SANS second cote declare : cle absente, ou cle
+# presente mais vide (`csharp: ""`, `rust: ""`). Les trois valent le meme
+# refus -- une chaine vide est un cote non declare, pas un chemin.
+_SANS_SECOND_COTE = [
+    {},                   # aucun second cote declare
+    {"csharp": ""},       # cote C# vide
+    {"rust": ""},         # cote Rust vide
+]
+_IDS_SANS_SECOND_COTE = ["absent", "csharp_vide", "rust_vide"]
+
+
+@pytest.mark.parametrize("second", _SANS_SECOND_COTE, ids=_IDS_SANS_SECOND_COTE)
+@pytest.mark.parametrize("organe", ["check_pair", "update_pair", "verify_recorded_sha"])
+def test_27098_second_cote_vide_est_refuse(tmp_path, organe, second):
+    """`csharp: ""` ou `rust: ""` seul : cote NON DECLARE, donc refus.
+
+    Le filtre `or None` de `cotes_declarees` rend bien ce verdict, mais
+    aucune epreuve ne le fixait : le mutant `cs = pair.get("csharp")` (une
+    chaine vide n'est plus filtree) survivait a toute la suite et rendait
+    MISSING au lieu du refus de schema (revue Hermes 6102244835 sur #29307,
+    point 1, mutant M2).
+    """
+    repo = _depot_rust(tmp_path)
+    vide = {"name": "SEUL-10", "family": "Fixture", "python": _PY,
+            "parity_level": "surface", **second}
+    fonc = {"check_pair": check_pair, "update_pair": update_pair,
+            "verify_recorded_sha": verify_recorded_sha}[organe]
+    with pytest.raises(ValueError, match="sans second cote"):
+        fonc(repo, vide)
+
+
 def test_27098_entree_sans_python_refusee(tmp_path):
     repo = _make_repo(tmp_path, {_CS: _MINIMAL_NB, _RU: _MINIMAL_NB})
     with pytest.raises(ValueError, match="sans cote python declare"):
@@ -338,11 +388,12 @@ def test_27098_cli_per_pair_une_paire_python_rust_ok(tmp_path):
      "--no-allocate-against", "--no-open-claims-floor"],
     ["--verify-recorded-sha", "--json"],
 ])
-def test_27098_cli_sans_second_cote_est_une_erreur_de_schema(tmp_path, mode):
+@pytest.mark.parametrize("second", _SANS_SECOND_COTE, ids=_IDS_SANS_SECOND_COTE)
+def test_27098_cli_sans_second_cote_est_une_erreur_de_schema(tmp_path, mode, second):
     """Fail-closed a la porte du CLI : « SCHEMA ERROR », rc 2, jamais une trace."""
     repo = _depot_rust(tmp_path)
     seul = {"name": "SEUL-10", "family": "Fixture", "python": _PY,
-            "parity_level": "surface"}
+            "parity_level": "surface", **second}
     reg = _registre_dans_depot(repo, [seul])
     _pose_origin_main(repo)
     out, err, rc = _cli(mode, repo, reg)
@@ -350,6 +401,30 @@ def test_27098_cli_sans_second_cote_est_une_erreur_de_schema(tmp_path, mode):
     assert "SCHEMA ERROR" in err and "sans second cote" in err, err
     assert "Traceback" not in err, err
     assert not (reg / _slug("SEUL-10")).exists(), "aucune attestation ne doit etre ecrite"
+
+
+@pytest.mark.parametrize("mode", [
+    ["--summary-by-verdict", "--json"],
+    ["--coverage", "--json"],
+])
+@pytest.mark.parametrize("second", _SANS_SECOND_COTE, ids=_IDS_SANS_SECOND_COTE)
+def test_27098_cli_modes_de_recensement_sous_garde_de_schema(tmp_path, mode, second):
+    """Les modes de recensement lisent le registre : un cote non declare y est
+    refuse en SCHEMA ERROR (rc 2), jamais resume ni recense en silence.
+
+    C'est le point 3 de la revue Hermes 6102244835 : `--summary-by-verdict` et
+    `--coverage` lisaient le registre SANS la garde que les modes check et
+    update ont.
+    """
+    repo = _depot_rust(tmp_path)
+    seul = {"name": "SEUL-10", "family": "Fixture", "python": _PY,
+            "parity_level": "surface", **second}
+    reg = _registre_dans_depot(repo, [seul])
+    _pose_origin_main(repo)
+    out, err, rc = _cli(mode, repo, reg)
+    assert rc == 2, (rc, out, err)
+    assert "SCHEMA ERROR" in err and "sans second cote" in err, err
+    assert "Traceback" not in err, err
 
 
 # --- attestation : la paire Python+Rust est attestable, les gardes couvrent rust

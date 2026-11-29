@@ -356,6 +356,33 @@ def test_27098_unit_derive_match_le_cote_rust_sans_csharp(tmp_path):
     assert matches == [] and incident is None
 
 
+@pytest.mark.parametrize("cote", [
+    "  rust: null\n",      # null EXPLICITE : `str(None)` valait "None"
+    "",                    # cle absente : `pair.get(k, "")` valait ""
+    '  rust: ""\n',         # chaine vide : cote non declare
+])
+def test_27098_unit_derive_un_cote_non_declare_n_est_membre_de_rien(tmp_path, cote):
+    """Un cote non declare (absent, `null` ou vide) ne matche JAMAIS une
+    modification (Hermes 6102244835, point 2) : avant, `changed=[""]` ou
+    `["None"]` designait la paire a tort."""
+    reg = tmp_path / "reg"
+    reg.mkdir()
+    (reg / "pr.yaml").write_text(
+        '- name: "PR-10"\n'
+        '  family: T\n'
+        '  python: NB/A-Python.ipynb\n'
+        + cote +
+        '  parity_level: native-both\n',
+        encoding="utf-8")
+    for chemin in ("", "None", "null"):
+        matches, incident = t.derive_registry_pairs(reg, [chemin])
+        assert matches == [] and incident is None, chemin
+    # Le seul cote declare, lui, matche toujours.
+    matches, incident = t.derive_registry_pairs(reg, ["NB/A-Python.ipynb"])
+    assert incident is None
+    assert [m["name"] for m in matches] == ["PR-10"]
+
+
 def test_24911_unit_registre_absent_ne_change_rien(tmp_path):
     matches, incident = t.derive_registry_pairs(
         tmp_path / "inexistant", ["NB/A-CSharp.ipynb"])

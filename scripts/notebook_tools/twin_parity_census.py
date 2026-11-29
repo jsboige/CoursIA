@@ -12,15 +12,30 @@ import json
 import sys
 
 
+def _garde_schema(organ, pairs) -> list:
+    """Schema COMPLET d'un registre lu par un mode de recensement.
+
+    DEUX gardes, pas une : les champs structures (`bridge_verdict`,
+    `parity_level`) et les COTES declares (#27098). Un mode de recensement
+    qui lit un registre corrompu doit le dire en SCHEMA ERROR (rc 2), jamais
+    le resumer ni le recenser en silence -- c'est le point 3 de la revue
+    Hermes 6102244835 : `--summary-by-verdict` et `--coverage` lisaient le
+    registre SANS la garde que les modes check/update ont.
+    """
+    errs = [e for pp in pairs for e in organ.validate_pair_fields(pp)]
+    errs += [e for pp in pairs for e in organ.twin_parity_base.erreurs_cotes(pp)]
+    return errs
+
+
 def run_summary_by_verdict(args, organ, reg_path):
     """Mode --summary-by-verdict, extrait verbatim (T7, #26364)."""
     load_registry = organ.load_registry
-    validate_pair_fields = organ.validate_pair_fields
     pairs = load_registry(reg_path)
-    # Fail-loud sur un bridge_verdict invalide avant de resumer : un resume
-    # qui ignore silencieusement une valeur hors enum est le defaut meme
-    # que #10439 vient corriger.
-    schema_errs = [e for pp in pairs for e in validate_pair_fields(pp)]
+    # Fail-loud sur un bridge_verdict invalide ET sur un cote non declare
+    # avant de resumer : un resume qui ignore silencieusement une valeur hors
+    # enum est le defaut meme que #10439 vient corriger ; un resume qui
+    # compte une entree sans second cote en cache le defaut de #27098.
+    schema_errs = _garde_schema(organ, pairs)
     if schema_errs:
         for e in schema_errs:
             print(f"SCHEMA ERROR: {e}", file=sys.stderr)
@@ -58,7 +73,15 @@ def run_coverage(args, organ, reg_path, repo_root):
     """Mode --coverage, extrait verbatim (T7, #26364)."""
     load_registry = organ.load_registry
     scan_coverage = organ.scan_coverage
-    cov = scan_coverage(repo_root, load_registry(reg_path))
+    pairs = load_registry(reg_path)
+    # Meme garde de schema que les autres modes (Hermes 6102244835, point 3) :
+    # un registre corrompu ne se recense pas en silence.
+    schema_errs = _garde_schema(organ, pairs)
+    if schema_errs:
+        for e in schema_errs:
+            print(f"SCHEMA ERROR: {e}", file=sys.stderr)
+        return 2
+    cov = scan_coverage(repo_root, pairs)
     n_unreg, n_only = len(cov["unregistered"]), len(cov["csharp_only"])
     if args.json:
         print(json.dumps(cov, ensure_ascii=False, indent=2))
