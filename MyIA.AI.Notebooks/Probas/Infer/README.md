@@ -6,6 +6,14 @@ Programmation probabiliste avec Microsoft Infer.NET : le **corpus bayésien** (c
 
 **À qui s'adresse cette série** : étudiants en IA, développeurs .NET souhaitant maîtriser l'inférence probabiliste par message passing, et data scientists intéressés par les graphes de facteurs. Les notebooks C# requièrent .NET 9.0 + dotnet-interactive. Aucun prérequis en probabilités avancées : les concepts sont introduits progressivement.
 
+## Comment lire ce README
+
+Le principe [« Choisir sa vitesse de lecture »](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture) distingue le parcours principal, les approfondissements et les prolongements de recherche.
+
+- **Vous découvrez** : prenez les carnets dans l'ordre de leur numéro. La table *Vue d'ensemble* donne, pour chacun, ce qu'on y apprend et sa durée ; chaque carnet s'exécute de bout en bout, et le posterior qu'il produit s'interprète dans la cellule qui suit l'inférence.
+- **Vous creusez un palier** : trois paliers portent un approfondissement lettré — 01b (premiers modèles), 02b (débogage et bonnes pratiques), 07b (TrueSkill en formules fermées, en C# et en Python). Ils restent associés à leur notebook parent dans la section « Approfondissements », qui donne leurs prérequis, leurs acquis et leur durée.
+- **Vous cherchez la recherche en cours** : les carnets 15 à 18 portent les frontières du corpus bayésien (processus gaussiens, filtre de Kalman, détection de rupture, analyse de survie), et le corpus de théorie de la décision — utilité espérée, EVPI, MDPs, indice de Gittins, bandits bayésiens, avec preuves Lean 4 — vit dans [`DecisionTheory/DecInfer/`](../DecisionTheory/DecInfer/README.md). Le versant Python des mêmes modèles est dans [`PyMC/`](../PyMC/README.md).
+
 ## Pourquoi cette sous-série
 
 Infer.NET est le seul framework d'inférence probabiliste natif dans l'écosystème .NET. Il compile un modèle probabiliste déclaratif en un **algorithme d'inférence spécialisé** via reflection et compilation Roslyn, offrant trois moteurs complémentaires : **Expectation Propagation (EP)** pour les modèles continus et mixtes (défaut, rapide mais approximatif), **Variational Message Passing (VMP)** pour les modèles à composantes comme LDA (stable, sous-estime l'incertitude), et **Gibbs Sampling** pour la validation sur petits modèles (exact asymptotiquement, lent). Cette approche compilée contraste avec l'échantillonnage MCMC générique de PyMC et permet des inférences en millisecondes plutôt qu'en minutes. Cette série couvre le corpus bayésien (réseaux bayésiens, TrueSkill, LDA, HMM) — voir la table *Vue d'ensemble* ci-dessous pour la liste exhaustive. Le corpus de théorie de la décision et la preuve formelle Lean 4 de l'indice de Gittins vivent dans la sous-série [`DecisionTheory/DecInfer/`](../DecisionTheory/DecInfer/README.md).
@@ -48,7 +56,7 @@ Le trait distinctif d'Infer.NET : le modèle déclaratif est **compilé** (via R
 
 ## Vue d'ensemble
 
-| # | Notebook | Durée | Concepts |
+| # | Notebook | Durée | Ce qu'on y apprend |
 |---|----------|-------|----------|
 | 1 | [Infer-01-Setup](Infer-01-Setup.ipynb) | 15 min | Installation, premier modèle ; [suite d’introduction : Infer-01b](#autour-de-01) |
 | 2 | [Infer-02-Gaussian-Mixtures](Infer-02-Gaussian-Mixtures.ipynb) · [Approfondissement](#autour-de-02) | 50 min | Postérieurs, mélanges, Dirichlet |
