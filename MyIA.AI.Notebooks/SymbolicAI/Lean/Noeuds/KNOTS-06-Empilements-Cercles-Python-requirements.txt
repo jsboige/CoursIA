@@ -10,12 +10,10 @@
 #
 # Borne de numpy alignee sur l'image d'apprentissage (#29054) : numpy>=1.24,<2.0.
 # Le carnet n'emploie de numpy que des API presentes en 1.x et inchangees en
-# 2.x (tableaux complexes, solveur lineaire, log-log). L'image d'apprentissage
-# fournit numpy 1.26.4 ; c'est sous cette version que l'execution enregistree
-# dans le carnet a ete produite.
+# 2.x (tableaux complexes, solveur lineaire, log-log).
 #
-# Versions de l'execution enregistree dans le carnet : matplotlib 3.10.9,
-# numpy 1.26.4 (image d'apprentissage, Python 3.12.3).
+# Les versions de l'execution enregistree dans le carnet (matplotlib, numpy)
+# sont imprimees par la cellule 1 ; la version Python figure dans language_info.
 
 matplotlib>=3.8
 numpy>=1.24,<2.0
