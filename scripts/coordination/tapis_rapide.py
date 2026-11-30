@@ -19,14 +19,15 @@ import argparse
 import json
 import re
 import sys
-from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from coordination import (frozen_campaigns, gh_bulk, gh_recherche, tapis_acceptance, tapis_assiette,
                          tapis_dernier_grain, tapis_ecarts_fond, tapis_equilibre, tapis_origami,
-                         tapis_attente, tapis_borne, tapis_sature, tapis_service, tapis_voie_leger)
+                         tapis_attente, tapis_borne, tapis_cle, tapis_sature, tapis_service,
+                         tapis_voie_leger)
+from coordination.tapis_etat_issue import Etat  # noqa: F401  (re-export : une seule adresse)
 from coordination.tapis_marqueurs import (
     _FENCE_RE, _INFO_LIVRE_RE, _MARQUEUR_RE, VISITE, Evt, _age, _dt, _iso, _rouverte,
     claims_ouverts, evenements, lane_de_pr)
@@ -58,31 +59,6 @@ _PART_OF_RE = re.compile(r"\bpart\s+of\s*:?\s*#(\d+)\b", re.IGNORECASE)
 _TITRE_EPIC_RE = re.compile(r"^\s*\[\s*epic\b[^\]]{0,40}?#(\d+)", re.IGNORECASE)
 _TITRE_CROCHET_RE = re.compile(r"^\s*\[#(\d+)\b")
 _TITRE_KIND_RE = re.compile(r"^\s*[\w.\- ]+?\s*\([^)]*?,\s*#(\d+)[^)]*\)\s*:")
-
-
-@dataclass
-class Etat:
-    """L'etat d'une issue ouverte pour une lane : servable si `ecart` est None."""
-
-    numero: int
-    titre: str
-    labels: list[str]
-    cree_le: str
-    parent: int | None
-    famille: int
-    conteneur: bool
-    consolidation: bool
-    derniere_visite: str | None = None
-    visites: int = 0  # seances du tour (FENETRE_J jours), l'unite de l'equilibrage
-    visites_total: int = 0  # seances sur toute la lecture
-    ecart: str | None = None
-    motif: str = ""
-    notes: list[str] = field(default_factory=list)
-    mon_claim: bool = False
-    occupes: list[tuple[str, str]] = field(default_factory=list)  # (lane, paths) bornes
-    #: L'etat de grain (c3274) : `grain`, `passage_seul`, `jamais_servie` ou
-    #: `non_measurable`. `None` = inconnu (la voie legere ne lit pas le fil).
-    etat_grain: str | None = None
 
 
 def parent_de(it: dict) -> int | None:
@@ -238,7 +214,9 @@ def _decider(e: Etat, it: dict, evts: list[Evt], ancetres: list[int], ctx: dict)
         ("PAUSE", lambda: tapis_attente.pause(evts, ctx)),
         ("COUVERTE", lambda: None if e.conteneur else _couverte(
             e.numero, ctx["lane"], ctx["prs_par_issue"])),
-        ("RELACHEE", lambda: tapis_attente.relachee(evts, ctx["maintenant"], ctx["lane"])),
+        # Portee par les CHEMINS (#28899) puis par la LANE (#28440).
+        ("RELACHEE", lambda: tapis_attente.relachee(
+            evts, ctx["maintenant"], ctx["lane"], ctx.get("chemins"))),
         ("PLAFOND", lambda: _plafond(e, evts, ctx["filles"].get(e.numero, []),
                                      ctx["lane"], ctx["maintenant"])),
     ]
@@ -259,7 +237,7 @@ def _prs_par_issue(prs: list[dict]) -> dict[int, list[dict]]:
 
 
 def _contexte(lecture: gh_bulk.Lecture, lane: str, maintenant: datetime,
-              jours: int = 45):
+              jours: int = 45, chemins: list[str] | None = None):
     """Issues ouvertes, parents, naissances et contexte de decision -- partages
     par `etats` et la re-decision sur fil complet (#27179)."""
     ouvertes = {it["number"]: it for it in lecture.issues}
@@ -271,6 +249,7 @@ def _contexte(lecture: gh_bulk.Lecture, lane: str, maintenant: datetime,
             filles.setdefault(p, []).append((n, ouvertes[n].get("created_at")))
     ctx = {"lane": lane, "maintenant": maintenant, "citations": lecture.citations,
            "limite": maintenant - timedelta(days=jours), "filles": filles,
+           "chemins": chemins,  # demandes par le consommateur (#28899) ; None au tirage
            "prs_par_issue": _prs_par_issue(lecture.prs),
            # Les numeros encore ouverts (issues ET PRs) : la levee d'une pause
            # se mesure sur l'etat de la cible citee (#27726).
@@ -280,9 +259,9 @@ def _contexte(lecture: gh_bulk.Lecture, lane: str, maintenant: datetime,
 
 
 def etats(lecture: gh_bulk.Lecture, lane: str, maintenant: datetime,
-          jours: int = 45) -> list[Etat]:
+          jours: int = 45, chemins: list[str] | None = None) -> list[Etat]:
     """Un `Etat` par issue ouverte, decide sur la seule lecture."""
-    ouvertes, parents, filles, ctx = _contexte(lecture, lane, maintenant, jours)
+    ouvertes, parents, filles, ctx = _contexte(lecture, lane, maintenant, jours, chemins)
     nommes = {p for p in parents.values() if p is not None}
     resultat = []
     depuis = maintenant - timedelta(days=tapis_equilibre.FENETRE_J)
@@ -309,6 +288,9 @@ def etats(lecture: gh_bulk.Lecture, lane: str, maintenant: datetime,
         if e.ecart is None and total > lus:
             e.notes.append(f"fil partiel ({lus}/{total} commentaires lus)")
         resultat.append(e)
+    # La CLE DE SERVICE (19/11) : la date de la derniere PR qui couvre le
+    # grain -- le departage a niveau egal, pas le premier critere.
+    tapis_cle.appliquer(resultat, lecture)
     return resultat
 
 
