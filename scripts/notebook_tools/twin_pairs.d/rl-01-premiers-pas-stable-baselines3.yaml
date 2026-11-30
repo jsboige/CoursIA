@@ -10,5 +10,5 @@
     - "La vidéo du jumeau Python (VecVideoRecorder sur render_mode rgb_array, 500 pas enregistrés, model.predict(obs) sans deterministic=True, MP4 en base64 dans un lecteur HTML) devient deux tracés SVG et une bande de huit instantanés, pris en politique déterministe sur un seul épisode."
     - "Abscisse de la courbe : le jumeau Python porte les retours d'exploration sur l'indice de l'épisode (libellé « Pas d'entrainement ») ; le jumeau C# porte ses quatre séries sur le nombre de pas d'entraînement."
     - "Les figures C# sont des SVG produits par un traçeur écrit pour le carnet (PlotLines), sans Matplotlib : une figure est un texte."
-    - "Les versions exécutées sont affichées dans les sorties du carnet C# ; elles peuvent différer de celles des sorties du carnet Python commis (Stable-Baselines3 2.9.0). L'entraînement tourne sur le processeur (device = cpu)."
+    - "Les versions exécutées sont affichées dans les sorties du carnet C# ; elles peuvent différer de celles des sorties du carnet Python commis, et cette entrée ne les recopie pas : comparez les deux sorties, c'est là qu'elles se lisent. L'entraînement tourne sur le processeur (device = cpu)."
     - "Les trois exercices du jumeau C# restent ouverts. Les attentes chiffrées écrites à la main dans le jumeau Python ne sont pas reprises : la prose du carnet C# ne cite que ses propres sorties."
