@@ -168,17 +168,25 @@ def test_chaque_liste_du_registre_est_agregée_par_le_moteur():
 
 
 def test_longueur_et_extraction_sont_toutes_deux_agregees():
-    """La fusion des deux tranches conserve les deux gardes effectives."""
+    """La fusion des tranches conserve chaque garde effective.
+
+    Numerotation suivie du 30/11 : TRANCHE57 est pris par la conformite
+    differentielle des carnets Rust (#27132, renumerotee sur main) ; la
+    garde extraction-orphelins (#13902, cette PR) vit en TRANCHE58.
+    """
     import sys
 
     sys.path.insert(0, str(CI_DIR))
-    from fast_lane_registry import TRANCHE56, TRANCHE57
+    from fast_lane_registry import TRANCHE56, TRANCHE57, TRANCHE58
 
     assert {g.name for g in TRANCHE56} == {
         "path-length ratchet (added paths <= 160 chars)"
     }
-    assert {g.name for g in TRANCHE57} == {"Extraction orphans (base vs PR)"}
-    assert {"TRANCHE56", "TRANCHE57"} <= noms_agreges(
+    assert {g.name for g in TRANCHE57} == {
+        "Rust conformance (grandeurs-pivots vs jumeaux)"
+    }
+    assert {g.name for g in TRANCHE58} == {"Extraction orphans (base vs PR)"}
+    assert {"TRANCHE56", "TRANCHE57", "TRANCHE58"} <= noms_agreges(
         MOTEUR.read_text(encoding="utf-8")
     )
 
