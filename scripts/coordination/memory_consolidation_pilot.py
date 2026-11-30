@@ -73,6 +73,8 @@ import sys
 import time
 import unicodedata
 
+from memory_consolidation_report import forme_de_la_requete
+
 RACINE = pathlib.Path(__file__).resolve().parent.parent.parent
 DOC_PAR_DEFAUT = (
     RACINE / "docs/genai/pt16-sleep-dreaming-memoire-pre-enregistrement.md")
@@ -1201,8 +1203,12 @@ def _noter(run_dir: pathlib.Path, racine: pathlib.Path, protocole: Protocole,
         sorties[bras] = _lire(chemin_sortie)
         prompts[bras] = {"sha256": _empreinte(attendu)}
         chemin_meta = run_dir / f"arm_{bras}.meta.json"
-        provenance[bras] = (_lire_json(chemin_meta) if chemin_meta.is_file()
-                            else None)
+        # La provenance publiee ne retient que la forme de la requete : une
+        # adresse de proxy ou une valeur d'en-tete n'a rien a faire dans un
+        # artefact publie. Meme regle que le rendu des sorties, pour que le
+        # rapport et le compte rendu portent la meme frontiere.
+        provenance[bras] = forme_de_la_requete(
+            _lire_json(chemin_meta) if chemin_meta.is_file() else None)
 
     # Temps des bras B, C, D : mesure par le lanceur (section 7). Seuls les
     # nombres sont retenus ; un fichier absent ou partiel est dit, jamais comble.
