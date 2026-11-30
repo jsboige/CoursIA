@@ -765,11 +765,21 @@ def test_tapis_rapide_ne_lance_aucun_processus():
 # tapis_rotation.py pour que le repli chronologique et la rotation lisent la
 # MEME arithmetique, 26/11 : le repli comptait 60 blocs pour 80 reels, et
 # 115 issues sur 558 n'etaient jamais servies).
+# 28/11, fusion de main dans #28768 (c0177) : tapis_repli.py passe de 157
+# a 165 lignes (+8 : l'echeance de main, la cause de la branche, les deux
+# phrases de docstring rendues, la lecture du cache extraite en `_cache` pour
+# tenir la fonction sous 60 lignes) et tapis_rapide.py de 523 a 524 (+1 : la ligne
+# d'import de `tapis_nature`, qui vient de la branche).
 # 28/11, fusion de main dans #28768 (c0177) : tapis_repli.py reste a 166 lignes
 # apres union de `tapis_borne` (echeance de main) et `tapis_blocs` (tailles
 # partagees de la branche). Le releve a ete mesure sur l'arbre fusionne.
+# 30/11, NOUVELLE fusion de main dans #28768 (arbre fusionne mesure ce jour) :
+# tapis_repli.py passe de 166 a 169 lignes (+3 : l'union des deux camps -- le
+# `_publier` et le `_cache` de main, le `_servir_bloc` de la branche -- et les
+# trois lignes de commentaire qui documentent les deux releves). Le releve a
+# ete mesure sur l'arbre fusionne, pas sur `origin/main` nu.
 
-@pytest.mark.parametrize(("nom", "plafond"), [("gh_bulk.py", 260), ("tapis_rapide.py", 523),
+@pytest.mark.parametrize(("nom", "plafond"), [("gh_bulk.py", 260), ("tapis_rapide.py", 524),
                                               ("tapis_marqueurs.py", 130),
                                               ("tapis_hors_flotte.py", 60),
                                               ("gh_cache.py", 130),
@@ -781,7 +791,7 @@ def test_tapis_rapide_ne_lance_aucun_processus():
                                               ("tapis_reverif.py", 120),
                                               ("gh_issues.py", 80),
                                               ("tapis_leger.py", 220),
-                                              ("tapis_repli.py", 166),
+                                              ("tapis_repli.py", 169),
                                               ("tapis_qualification.py", 140),
                                               ("tapis_fil_complet.py", 100),
                                               ("tapis_prise_en_charge.py", 90),

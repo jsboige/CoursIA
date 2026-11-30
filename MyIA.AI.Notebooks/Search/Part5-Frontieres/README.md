@@ -6,9 +6,17 @@ La frontière entre le cours et la recherche : des carnets qui ne traitent pas u
 
 Sous-série d'audits et de distillations | Python 3.10+ (`ortools`, `pulp`, `scikit-learn`, `pandas`, `matplotlib`). Les volumes sont portés par le marqueur `CATALOG-STATUS` du [README de la série](../README.md).
 
+## Comment lire ce README
+
+Le principe [« Choisir sa vitesse de lecture »](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture) distingue le parcours principal, les approfondissements et les prolongements de recherche.
+
+- **Vous découvrez** : prenez les carnets dans l'ordre de leur numéro. Chacun part d'une affirmation récente — théorème arXiv, preprint de conception de solveurs, garantie d'un mécanisme d'enchère — et la confronte à un oracle indépendant, un certificat ou un témoin vérifiable à la main.
+- **Vous creusez une garantie** : la section « Prérequis par notebook » dit quelle fondation de la série chaque carnet suppose ; la section « Origine des projets » dit ce que la distillation ajoute au projet étudiant dont elle part — un auditeur externe, un contre-exemple matérialisé, une preuve de modélisation.
+- **Vous cherchez la recherche en cours** : chaque carnet nomme le travail dont il part — un théorème récent pour Frontieres-01, un preprint de conception de solveurs pour Frontieres-02, une distillation de projet étudiant pour Frontieres-03 à 09, un article de référence pour Frontieres-10 à 12, une borne d'approximation auditée pour Frontieres-13 — et la section « Approfondissements » dit ce que chacun établit.
+
 ## Pourquoi cette partie
 
-Des carnets qui ne traitent pas un problème classique pour l'apprendre — ils **auditent une garantie** (vérifier empiriquement ce qu'un solveur ou un théorème récent autorise réellement à affirmer) ou **distillent un preprint** (rendre opérable un résultat publié). Chaque carnet confronte une affirmation récente — théorème arXiv, preprint de conception de solveurs, garanties d'un mécanisme d'enchère — à un oracle indépendant, un certificat ou un témoin vérifiable à la main. La partie porte sa propre numérotation (`Frontieres-01..11`) ; les critères d'entrée et la délimitation galerie/frontières sont fixés par la carte du 2026-10-05 ([#19253](https://github.com/jsboige/CoursIA/issues/19253), arbitrée sur [#17802](https://github.com/jsboige/CoursIA/issues/17802)) : la clause « audite une garantie » porte sur ce que le carnet déclare vouloir établir ; l'hommage commémoratif et l'hommage à un travail étudiant restent en galerie.
+Des carnets qui ne traitent pas un problème classique pour l'apprendre — ils **auditent une garantie** (vérifier empiriquement ce qu'un solveur ou un théorème récent autorise réellement à affirmer) ou **distillent un preprint** (rendre opérable un résultat publié). Chaque carnet confronte une affirmation récente — théorème arXiv, preprint de conception de solveurs, garanties d'un mécanisme d'enchère — à un oracle indépendant, un certificat ou un témoin vérifiable à la main. La partie porte sa propre numérotation (`Frontieres-01..13`) ; les critères d'entrée et la délimitation galerie/frontières sont fixés par la carte du 2026-10-05 ([#19253](https://github.com/jsboige/CoursIA/issues/19253), arbitrée sur [#17802](https://github.com/jsboige/CoursIA/issues/17802)) : la clause « audite une garantie » porte sur ce que le carnet déclare vouloir établir ; l'hommage commémoratif et l'hommage à un travail étudiant restent en galerie.
 
 **Critère d'entrée** (carte [#19253](https://github.com/jsboige/CoursIA/issues/19253)) : le carnet vérifie empiriquement un résultat récent — théorème arXiv, preprint de conception de solveurs, garantie d'un mécanisme — avec les outils de la série, et confronte la claim à un oracle indépendant, un certificat ou un témoin vérifiable à la main. La date d'arrivée n'est pas un critère.
 
@@ -20,7 +28,7 @@ Des carnets qui ne traitent pas un problème classique pour l'apprendre — ils 
 
 ## Notebooks
 
-| # | Notebook | Durée | Contenu | Source |
+| # | Notebook | Durée | Ce qu'on y apprend | Source |
 |---|----------|-------|---------|--------|
 | 1 | [Frontieres-01-EdgeColoring-Tutte-Python](Frontieres-01-EdgeColoring-Tutte-Python.ipynb) | ~45 min | Coloration d'arêtes cubiques : Vizing, Petersen, ponts, graphes apex et CP-SAT — vérification empirique d'un théorème récent (arXiv 2608.22870) ; [jumeau Rust](Frontieres-01-EdgeColoring-Tutte-Rust.ipynb) · [C#](Frontieres-01-EdgeColoring-Tutte-CSharp.ipynb) | Nouveau |
 | 2 | [Frontieres-02-Factorio-Balancer-Python](Frontieres-02-Factorio-Balancer-Python.ipynb) | ~35 min | Belt balancer Factorio : MIP continu vs CP-SAT discret sur cas borné, N×N throughput-unlimited | Distillation Venturini 2024 |
@@ -34,6 +42,17 @@ Des carnets qui ne traitent pas un problème classique pour l'apprendre — ils 
 | 10 | [Frontieres-10-NeuralDiving-Coloration-Python](Frontieres-10-NeuralDiving-Coloration-Python.ipynb) | ~60 min | Neural diving : un plongeur MLP prédit une affectation partielle, injectée comme hint réparable dans CP-SAT ; la médiane des branches recule (2829 → 2325, 25/25 instances améliorées) alors que ≈ 49 % des arêtes du hint violent l'adjacence — cohérence du hint avec les contraintes, pas précision par bit — hommage Nair et al. 2021 | Recherche (Nair et al. 2021) |
 | 11 | [Frontieres-11-Abstraction-Dette-ShortestPath-Python](Frontieres-11-Abstraction-Dette-ShortestPath-Python.ipynb) | ~55 min | Abstraction à dette bornée : partitionner la carte en provinces, agréger au minimum, resserrer la borne en payant l'interne minimal, puis relever dans le couloir désigné — l'agrégation moyenne sert de contre-témoin mesuré (elle viole l'admissibilité sur les requêtes courtes), et la dette de chaque échelle se chiffre au lieu de se prédire — hommage Culberson & Schaeffer 1998, Holte et al. 2005 | Recherche (Culberson & Schaeffer 1998 ; Holte et al. 2005) |
 | 12 | [Frontieres-12-WordProblem-Automata-Python](Frontieres-12-WordProblem-Automata-Python.ipynb) · [jumeau C#](Frontieres-12-WordProblem-Automata-CSharp.ipynb) | ~55 min | Le problème du mot par automates finis : formes normales `Z²`/`F₂`, automates **construits** de géodésique (9 et 5 états) **affirmés par les propriétés**, contraste **mesuré** BFS quadratique vs automate linéaire, croissance **comptée** polynomial (`Z²`) vs exponentiel (`F₂`) — distillation *word processing* (Epstein, Cannon, Holt, Levy, Paterson, Thurston 1992) | Recherche (Epstein et al. 1992) |
+| 13 | [Frontieres-13-Approximation-Guarantee-Audit-Python](Frontieres-13-Approximation-Guarantee-Audit-Python.ipynb) | — | Garanties d'approximation : oracle d'optimum par PLNE (CBC via PuLP), ratio réalisé `\|approximation\| / OPT` mesuré sur des instances aléatoires et confronté aux bornes garanties — 2 pour la 2-approximation de vertex cover, `ln(n)` pour le glouton de set cover ; les ratios mesurés tombent nettement sous leurs plafonds, car la borne est un contrat de pire cas et non une prédiction du coût moyen ([#25674](https://github.com/jsboige/CoursIA/issues/25674)) | Recherche (audit des garanties) |
+
+## Approfondissements — ce que chaque audit établit
+
+La partie n'a **aucun palier lettré** : chaque carnet de la table est une étape du parcours principal, et l'approfondissement vit dans le carnet lui-même, où chaque étape est auditée. Trois gestes y reviennent.
+
+- **L'oracle indépendant.** Frontieres-03 construit un validateur et un oracle CP-SAT time-expanded qui ne partagent rien avec le planificateur audité. Frontieres-05 reconstruit un oracle constraint-aware et un set cover CP-SAT exact, ce qui lui permet de reproduire puis de réparer le faux verdict d'un validateur qui exige des interactions sémantiquement impossibles. Frontieres-08 ajoute un auditeur externe qui ne partage aucun état avec les solveurs. Frontieres-13 pose un oracle d'optimum par PLNE pour que le ratio d'approximation soit mesuré et non déclaré.
+- **Le contre-exemple exécutable.** Frontieres-04 matérialise le contre-exemple de manipulation sous budget que la source documentait sans le tester ; Frontieres-11 emploie l'agrégation moyenne comme contre-témoin mesuré, qui viole l'admissibilité sur les requêtes courtes ; Frontieres-06 établit un résultat négatif utile — une imitation locale fidèle ne garantit ni un arbre plus petit ni un solveur plus rapide.
+- **Le verdict honnête.** Frontieres-08 prouve que l'objectif scalarisé `makespan × (B+1) + ergol` est *exactement* lexicographique dès que le budget borne l'ergol, là où le rapport source parlait d'« approximation » ; Frontieres-09 publie un champ `niveau_de_preuve` qui interdit de confondre un écart à une borne calculée avec un écart à un optimum connu ; Frontieres-12 **construit** ses automates au lieu de les invoquer, et affirme leur correction par les propriétés plutôt que de la supposer.
+
+Les jumeaux, les variantes de langage et les écarts de reproductibilité se lisent dans les sections « Jumeaux Frontieres-01 », « Jumeaux Frontieres-11 » et « Covering Arrays : deux langages, trois niveaux de preuve ».
 
 ## Prérequis par notebook
 
