@@ -83,11 +83,6 @@
       "IIT/ICT-Series/ICT-10-CatastropheGrammar-Python.ipynb",
       "IIT/ICT-Series/ICT-13b-DecroisementDynamiqueObservable-Python.ipynb",
       "IIT/ICT-Series/ICT-18-ArrowOfTimeReversibilization-Python.ipynb",
-      "IIT/ICT-Series/ICT-20-FeatureCatastrophes-Python.ipynb",
-      "IIT/ICT-Series/ICT-21-SAETrajectoires-Python.ipynb",
-      "IIT/ICT-Series/ICT-22-LLMSubstrat-Python.ipynb",
-      "IIT/ICT-Series/lentilles/ICT-23-PersonaCatastrophe-Python.ipynb",
-      "IIT/ICT-Series/lentilles/ICT-24-WorkspaceIgnition-Python.ipynb",
       "IIT/ICT-Series/ICT-26-SignalingConvention-Python.ipynb",
       "IIT/ICT-Series/ICT-29-ConceptInoculation-Python.ipynb",
       "IIT/ICT-Series/ICT-30-InhibitedInvention-Python.ipynb",
@@ -96,9 +91,6 @@
       "IIT/ICT-Series/ICT-34-BancRecollementLectures-Python.ipynb",
       "IIT/ICT-Series/ICT-35b-HumorCausalPairs-SAE-Python.ipynb",
       "IIT/ICT-Series/ICT-35c-HumorDepthProfile-SAE-Python.ipynb",
-      "IIT/ICT-Series/lentilles/ICT-38-SLens-SelfLocation-Python.ipynb",
-      "IIT/ICT-Series/lentilles/ICT-40a-TriangulationCausale-Python.ipynb",
-      "IIT/ICT-Series/lentilles/ICT-42e-InoculationNegativeWitness-Python.ipynb",
       "IIT/ICT-Series/ICT-Annexe-ProxyContextuality.ipynb",
       "IIT/ICT-Series/ICT-Dissociation-DehaeneF2-SelfReport.ipynb",
       "IIT/ICT-Series/ICT-Dissociation-SaillancePregnance.ipynb",
@@ -108,6 +100,16 @@
     "IIT/ICT-Series/ICT-12-ValenceFieldsAndAnimats": [
       "IIT/ICT-Series/ICT-12-ValenceFieldsAndAnimats/ICT-12-ValenceFieldsAndAnimats-Python.ipynb",
       "IIT/ICT-Series/ICT-12-ValenceFieldsAndAnimats/ICT-12b-LearnedValence-Python.ipynb"
+    ],
+    "IIT/ICT-Series/lentilles": [
+      "IIT/ICT-Series/lentilles/ICT-20-FeatureCatastrophes-Python.ipynb",
+      "IIT/ICT-Series/lentilles/ICT-21-SAETrajectoires-Python.ipynb",
+      "IIT/ICT-Series/lentilles/ICT-22-LLMSubstrat-Python.ipynb",
+      "IIT/ICT-Series/lentilles/ICT-23-PersonaCatastrophe-Python.ipynb",
+      "IIT/ICT-Series/lentilles/ICT-24-WorkspaceIgnition-Python.ipynb",
+      "IIT/ICT-Series/lentilles/ICT-38-SLens-SelfLocation-Python.ipynb",
+      "IIT/ICT-Series/lentilles/ICT-40a-TriangulationCausale-Python.ipynb",
+      "IIT/ICT-Series/lentilles/ICT-42e-InoculationNegativeWitness-Python.ipynb"
     ],
     "ML/DataScienceWithAgents/02-ML-Cours": [
       "ML/DataScienceWithAgents/02-ML-Cours/2.11b-Proximal-Operators-From-Scratch.ipynb",
@@ -153,17 +155,17 @@
       "Probas/Applications/Percolation/Percolation-03c-Critique-L512.ipynb",
       "Probas/Applications/Percolation/Percolation-04-Sharpness-Python.ipynb"
     ],
-    "Probas/DecisionTheory/Actuariat": [
-      "Probas/DecisionTheory/Actuariat/Actuariat-02-Freq-Sev-Hierarchique.ipynb",
-      "Probas/DecisionTheory/Actuariat/Actuariat-03-Actuarial-Credibility.ipynb",
-      "Probas/DecisionTheory/Actuariat/Actuariat-05-Valeur-Info-Souscription.ipynb"
-    ],
     "Probas/Causalite": [
       "Probas/Causalite/Causalite-02-DoWhy-Estimand-Intervention-Python.ipynb",
       "Probas/Causalite/Causalite-03-DoWhy-Contrefactuel-Individuel-Python.ipynb",
       "Probas/Causalite/Causalite-04-DoWhy-Decouverte-Structure-Python.ipynb",
       "Probas/Causalite/Causalite-05-DoWhy-Sensibilite-Confondeur-Python.ipynb",
       "Probas/Causalite/Causalite-06-DoWhy-Instrument-Faible-Python.ipynb"
+    ],
+    "Probas/DecisionTheory/Actuariat": [
+      "Probas/DecisionTheory/Actuariat/Actuariat-02-Freq-Sev-Hierarchique.ipynb",
+      "Probas/DecisionTheory/Actuariat/Actuariat-03-Actuarial-Credibility.ipynb",
+      "Probas/DecisionTheory/Actuariat/Actuariat-05-Valeur-Info-Souscription.ipynb"
     ],
     "Probas/DecisionTheory/DecInfer": [
       "Probas/DecisionTheory/DecInfer/DecInfer-02b-Lean-Coherence.ipynb"

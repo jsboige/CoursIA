@@ -175,6 +175,38 @@ def test_a_narrator_engine_flag_keeps_narration_off_the_audiocpp_route(monkeypat
     assert p5._fishaudio_route(_build_seg()) == p5._ROUTE_FISHAUDIO
 
 
+def test_the_engine_stamp_reads_the_same_flags_as_the_dispatch(monkeypatch):
+    """``_segment_engine`` is the ``engine`` stamp of a result (#19694).
+
+    It must follow the segment-level dispatch: a narrator engine owns the
+    narrator segments, every other segment takes the Fish path and its
+    route -- and two narrator flags raise exactly like the dispatch.
+    """
+    import v4.p5_tts as p5
+
+    dialogue = _build_seg(seg_type="dialogue", speaker="figurant")
+
+    monkeypatch.setattr(p5, "_AUDIOCPP_FISH_ROUTING", True)
+    monkeypatch.setattr(p5, "_NARRATOR_QWEN_ROUTING", False)
+    monkeypatch.setattr(p5, "_NARRATOR_COSYVOICE3_ROUTING", False)
+    assert p5._segment_engine(_build_seg()) == p5._ROUTE_AUDIOCPP
+    assert p5._segment_engine(dialogue) == p5._ROUTE_FISHAUDIO
+
+    monkeypatch.setattr(p5, "_NARRATOR_QWEN_ROUTING", True)
+    assert p5._segment_engine(_build_seg()) == "qwen_voicedesign"
+    assert p5._segment_engine(dialogue) == p5._ROUTE_FISHAUDIO  # theatrical turn
+
+    monkeypatch.setattr(p5, "_AUDIOCPP_FISH_ROUTING", False)
+    assert p5._segment_engine(_build_seg()) == "qwen_voicedesign"
+    assert p5._segment_engine(dialogue) == p5._ROUTE_FISHAUDIO
+
+    monkeypatch.setattr(p5, "_NARRATOR_COSYVOICE3_ROUTING", True)
+    with pytest.raises(ValueError):
+        p5._segment_engine(_build_seg())
+    with pytest.raises(ValueError):
+        p5._synthesize_segment(_build_seg(), "Texte du segment.")
+
+
 def test_cache_hash_separates_the_two_engines(monkeypatch):
     import v4.p5_tts as p5
 
@@ -211,6 +243,7 @@ def test_segment_is_rendered_by_the_audiocpp_adapter(monkeypatch, tmp_path):
     result, mp3_path = _call(p5, seg, "Une phrase courte.", tmp_path)
 
     assert result.status == "generated", result
+    assert result.engine == p5._ROUTE_AUDIOCPP, "#19694: the engine is stamped"
     assert len(seen) == 1, seen
     request = seen[0]
     assert request["reference_id"] == "v4_narrator_male_neutral"
@@ -241,6 +274,7 @@ def test_segment_stays_on_the_service_when_the_flag_is_off(monkeypatch, tmp_path
     result, mp3_path = _call(p5, _build_seg(), "Une phrase courte.", tmp_path)
 
     assert result.status == "generated", result
+    assert result.engine == p5._ROUTE_FISHAUDIO
     assert len(seen) == 1, seen
     assert mp3_path.read_bytes() == b"SERVICE"
     assert result.text_hash == p5._text_hash("Une phrase courte.")
@@ -280,6 +314,7 @@ def test_cached_audiocpp_render_is_served_without_rendering(monkeypatch, tmp_pat
     result, _ = _call(p5, _build_seg(), text, tmp_path)
 
     assert result.status == "cached", result
+    assert result.engine == p5._ROUTE_AUDIOCPP
     assert result.attempts == 0
     assert Path(result.mp3_path).read_bytes() == b"CACHED"
 
@@ -304,6 +339,7 @@ def test_a_service_render_is_not_cached_as_an_audiocpp_render(monkeypatch, tmp_p
     result, path = _call(p5, _build_seg(), text, tmp_path)
 
     assert result.status == "generated", result
+    assert result.engine == p5._ROUTE_AUDIOCPP
     assert path.read_bytes() == b"AUDIOCPP", "the stale service MP3 was served"
     assert result.text_hash == p5._fishaudio_cache_hash(p5._ROUTE_AUDIOCPP, text)
     assert calls["concat"] == [[b"AUDIOCPP"]]  # single chunk, one engine only
@@ -343,6 +379,9 @@ def test_failed_audiocpp_chunk_falls_back_to_the_service_for_the_whole_segment(
     result, mp3_path = _call(p5, seg, LONG_TEXT, tmp_path)
 
     assert result.status == "generated", result
+    # The segment ships from the service after the fallback, and the stamp
+    # says so: a run report can count the fallbacks from the results alone.
+    assert result.engine == p5._ROUTE_FISHAUDIO
     # The whole segment was re-rendered by the service: every chunk, once.
     assert len(service_calls) == n_chunks, service_calls
     # ...and no audio.cpp part slipped into the assembled audio.
@@ -368,6 +407,8 @@ def test_failed_fallback_ships_nothing(monkeypatch, tmp_path):
     result, mp3_path = _call(p5, seg, LONG_TEXT, tmp_path)
 
     assert result.status == "failed", result
+    # The engine last tried is the service: the fallback re-entered with it.
+    assert result.engine == p5._ROUTE_FISHAUDIO
     assert result.mp3_path == ""
     assert result.duration_s == 0.0
     assert calls["concat"] == []
@@ -395,6 +436,7 @@ def test_single_chunk_failure_falls_back_to_the_service(monkeypatch, tmp_path):
     result, mp3_path = _call(p5, _build_seg(seg_index=22), "Une phrase courte.", tmp_path)
 
     assert result.status == "generated", result
+    assert result.engine == p5._ROUTE_FISHAUDIO
     assert len(audiocpp_calls) == 2  # initial render + thermal retry
     assert mp3_path.read_bytes() == b"SERVICE"
     assert calls["concat"] == [[b"SERVICE"]]  # the service rendered the segment
@@ -576,6 +618,147 @@ def test_reference_is_cached_by_file_identity(monkeypatch, tmp_path):
     for _ in range(3):
         assert p5._audiocpp_reference("v4_narrator_male_neutral") is not None
     assert len(conversions) == 1, conversions
+
+
+# ---------------------------------------------------------------------------
+# The duration of an MP3 (#19694)
+# ---------------------------------------------------------------------------
+# Both Fish-path engines go through ``audio_duration_mp3``, and so does every
+# narrator engine. The function used to assume 192 kbps: right for the
+# narrator exports, wrong for the FishAudio service, whose MP3 averages
+# about 85 kbps -- a 10.31 s segment was announced at 4,548 s. The tests
+# below build MPEG frames by hand (MPEG-1 Layer III, 44.1 kHz, mono), so no
+# encoder and no file fixture is needed.
+
+_MPEG1_LAYER3_INDEX = {
+    32: 1, 40: 2, 48: 3, 56: 4, 64: 5, 80: 6, 96: 7, 112: 8,
+    128: 9, 160: 10, 192: 11, 224: 12, 256: 13, 320: 14,
+}
+
+
+def _frame(bitrate_kbps: int = 128, head: bytes = b"") -> bytes:
+    """One MPEG-1 Layer III frame: 44.1 kHz, mono, no padding."""
+    assert len(head) <= 60
+    index = _MPEG1_LAYER3_INDEX[bitrate_kbps]
+    length = 144 * bitrate_kbps * 1000 // 44100
+    return bytes((0xFF, 0xFB, index << 4, 0xC0)) + head.ljust(length - 4, b"\x00")
+
+
+_FRAME_SECONDS = 1152 / 44100  # one MPEG-1 Layer III frame at 44.1 kHz
+
+
+def _id3v2(payload: bytes) -> bytes:
+    """An ID3v2.3 tag header around ``payload`` (syncsafe size)."""
+    size = len(payload)
+    return b"ID3" + bytes((3, 0, 0)) + bytes(
+        (size >> 21 & 0x7F, size >> 14 & 0x7F, size >> 7 & 0x7F, size & 0x7F)
+    ) + payload
+
+
+def test_duration_is_summed_over_frames_at_the_narrator_bitrate():
+    """At 192 kbps the frame sum agrees with the old byte estimate."""
+    from v4.fishaudio_client import audio_duration_mp3
+
+    data = _frame(192) * 40
+    assert audio_duration_mp3(data) == pytest.approx(40 * _FRAME_SECONDS)
+    assert audio_duration_mp3(data) == pytest.approx(len(data) * 8 / 192_000, rel=0.01)
+
+
+def test_duration_reads_the_bitrate_of_a_low_bitrate_stream():
+    """The FishAudio case: few bytes per frame, so bytes are not a clock.
+
+    120 frames at 32 kbps last 3.13 s; the 192 kbps estimate says 0.52 s.
+    """
+    from v4.fishaudio_client import audio_duration_mp3
+
+    data = _frame(32) * 120
+    assert audio_duration_mp3(data) == pytest.approx(120 * _FRAME_SECONDS)
+    assert len(data) * 8 / 192_000 < 0.6  # the estimate this replaces
+
+
+def test_duration_follows_a_bitrate_change_inside_the_stream():
+    from v4.fishaudio_client import audio_duration_mp3
+
+    data = _frame(128) * 10 + _frame(320) * 10 + _frame(64) * 10
+    assert audio_duration_mp3(data) == pytest.approx(30 * _FRAME_SECONDS)
+
+
+def test_duration_skips_the_xing_header_frame():
+    """A Xing/Info frame carries a valid header and no audio."""
+    from v4.fishaudio_client import audio_duration_mp3
+
+    data = _frame(320, b"Xing" + bytes(16)) + _frame(320) * 25
+    assert audio_duration_mp3(data) == pytest.approx(25 * _FRAME_SECONDS)
+
+
+def test_duration_skips_an_id3v2_tag_before_the_first_frame():
+    """The tag is skipped by its declared size, even full of sync words."""
+    from v4.fishaudio_client import audio_duration_mp3
+
+    tag_payload = (b"\xff\xfb\x90\xc0" * 20) + b"credit" * 10
+    data = _id3v2(tag_payload) + _frame(128) * 12
+    assert audio_duration_mp3(data) == pytest.approx(12 * _FRAME_SECONDS)
+
+
+def test_duration_stops_at_a_trailing_id3v1_tag():
+    from v4.fishaudio_client import audio_duration_mp3
+
+    data = _frame(128) * 8 + b"TAG" + bytes(125)
+    assert audio_duration_mp3(data) == pytest.approx(8 * _FRAME_SECONDS)
+
+
+def test_duration_counts_a_truncated_last_frame_once():
+    """A cut in the last frame costs at most that frame, never the stream."""
+    from v4.fishaudio_client import audio_duration_mp3
+
+    data = _frame(128) * 9 + _frame(128)[:200]
+    assert audio_duration_mp3(data) == pytest.approx(10 * _FRAME_SECONDS)
+
+
+def test_duration_ignores_a_sync_word_inside_frame_data():
+    from v4.fishaudio_client import audio_duration_mp3
+
+    data = _frame(128, b"\x00" * 20 + b"\xff\xfb\x90\xc0" + b"\x00" * 8) * 15
+    assert audio_duration_mp3(data) == pytest.approx(15 * _FRAME_SECONDS)
+
+
+def test_duration_treats_a_lone_frame_inside_foreign_data_as_no_stream():
+    """A non-MPEG payload renamed .mp3 can carry one false sync word.
+
+    Measured 2026-11-30 over ``v4/outputs`` (611 files, ffprobe as reference):
+    one archived WAV payload answered 0,008 s for a 23,16 s stream -- a lone
+    Layer I frame whose header happened to parse. A stream chains its frames,
+    so a lone one falls back to the estimate instead of stopping the clock at
+    its length.
+    """
+    from v4.fishaudio_client import audio_duration_mp3
+
+    data = b"\x00" * 64 + _frame(128) + b"\x00" * 1024
+    assert audio_duration_mp3(data) == pytest.approx(len(data) * 8 / 192_000)
+
+
+def test_duration_falls_back_to_the_estimate_when_no_frame_parses():
+    """The stubs the other suites feed the seam keep their meaning."""
+    from v4.fishaudio_client import audio_duration_mp3
+
+    assert audio_duration_mp3(b"") == 0.0
+    junk = b"NOT-AN-MP3 " * 40
+    assert audio_duration_mp3(junk) == pytest.approx(len(junk) * 8 / 192_000)
+    # A lone valid header whose frame is not there is not a stream.
+    assert audio_duration_mp3(b"\xff\xfb\x90\xc0") == pytest.approx(4 * 8 / 192_000)
+
+
+def test_mp3_frame_rejects_reserved_header_fields():
+    from v4.fishaudio_client import _mp3_frame
+
+    assert _mp3_frame(b"\xff\xfb\x90\xc0", 0) == (417, 44100, 1152)  # 128 kbps
+    assert _mp3_frame(b"\xff\xfb\x00\xc0", 0) is None  # free bitrate
+    assert _mp3_frame(b"\xff\xfb\xf0\xc0", 0) is None  # reserved bitrate
+    assert _mp3_frame(b"\xff\xfb\x9c\xc0", 0) is None  # reserved sample rate
+    assert _mp3_frame(b"\xff\xeb\x90\xc0", 0) is None  # reserved version
+    assert _mp3_frame(b"\xff\xf9\x90\xc0", 0) is None  # reserved layer
+    # Bitrate 128 kbps on a 48 kHz stream: 384 bytes, 24 ms per frame.
+    assert _mp3_frame(b"\xff\xfb\x94\xc0", 0) == (384, 48000, 1152)
 
 
 if __name__ == "__main__":
