@@ -169,8 +169,12 @@ ORGANES = (
     "scripts/coordination/tapis_leger_texte_occupation.py",
     "scripts/coordination/tapis_lot.py",
     "scripts/coordination/tapis_marqueurs.py",
+    "scripts/coordination/tapis_nature.py",
     "scripts/coordination/tapis_non_tente.py",
     "scripts/coordination/tapis_occupation.py",
+    "scripts/coordination/tapis_occupation_base.py",
+    "scripts/coordination/tapis_occupation_rapport.py",
+    "scripts/coordination/tapis_occupation_reintroduction.py",
     "scripts/coordination/tapis_origami.py",
     "scripts/coordination/tapis_perimetre.py",
     "scripts/coordination/tapis_position.py",
@@ -186,6 +190,8 @@ ORGANES = (
     "scripts/coordination/tapis_relache_motif.py",
     "scripts/coordination/tapis_repartie.py",
     "scripts/coordination/tapis_repli.py",
+    "scripts/coordination/tapis_repli_cache.py",
+    "scripts/coordination/tapis_repli_cause.py",
     "scripts/coordination/tapis_reprise_livree.py",
     "scripts/coordination/tapis_retry.py",
     "scripts/coordination/tapis_reverif.py",
@@ -275,7 +281,13 @@ def mesurer(depot: str | Path, organes: tuple[str, ...] = ORGANES,
                "borne": False}
     git = ["git", "-C", str(depot)]
 
-    rc, _, err, borne = _run_borne(run, [*git, "fetch", "-q", "origin", "main"],
+    # `--no-recurse-submodules` : la mesure ne porte que sur le main du depot.
+    # Sans lui, `fetch.recurseSubmodules` (defaut on-demand) enchaine la
+    # recuperation des sous-modules : mesure du 28/11 sur ai-01, 83,6 s de
+    # recursion pour 8,2 s de fetch, et le tirage sortait DEGRADE a chaque
+    # passe (budget de commande epuise).
+    rc, _, err, borne = _run_borne(run, [*git, "fetch", "-q", "--no-recurse-submodules",
+                                         "origin", "main"],
                                    FETCH_TIMEOUT_S, echeance)
     if rc != 0:
         if borne:
