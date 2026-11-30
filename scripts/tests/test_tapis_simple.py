@@ -245,3 +245,34 @@ def test_un_lot_en_echec_se_coupe_en_deux():
     assert r == {n: [f"2026-11-0{n}T00:00:00Z"] for n in (1, 2, 3, 4, 5)}
     assert appels[0] == 5
     assert ts.lire_prs_gh([1, 2, 3], lambda numeros: None) is None
+
+
+def test_le_balayage_lit_le_titre_et_les_backticks():
+    prs_recentes = [
+        {"number": 29417, "title": "Add(notebooks,#29240): Causalite-11",
+         "body": "`Closes #29240` et `Part of #19309`", "createdAt": "2026-11-29T00:46:00Z"},
+        {"number": 29418, "title": "Fix(x): rien", "body": "voir #19309 et #99999",
+         "createdAt": "2026-11-30T01:00:00Z"},
+    ]
+    refs = ts.refs_de_prs(prs_recentes, ouvertes={29240, 19309})
+    assert refs == {29240: "2026-11-29T00:46:00Z", 19309: "2026-11-30T01:00:00Z"}
+
+
+def test_une_pr_du_balayage_fait_reculer_une_issue_sans_reference_croisee(tmp_path):
+    issues = [issue(10, "2026-07-01T00:00:00Z"), issue(20, "2026-07-02T00:00:00Z")]
+    scan = [{"number": 900, "title": "Add(x,#10): livraison", "body": "",
+             "createdAt": "2026-11-29T00:00:00Z"}]
+    r = ts.tirer(2, issues, tmp_path / "s", sans_pr, 200, maintenant=MAINTENANT,
+                 scanner=lambda depuis: scan)
+    assert ordre(r["grains"]) == [20, 10]
+    assert r["grains"][1]["derniere_pr"] == "2026-11-29T00:00:00Z"
+    assert r["couverture"]["sans_pr"] == 1 and r["scan_prs"].startswith("1 PR")
+
+
+def test_un_balayage_illisible_se_dit():
+    issues = [issue(1, "2026-07-01T00:00:00Z")]
+    import tempfile
+    with tempfile.TemporaryDirectory() as d:
+        r = ts.tirer(1, issues, Path(d), sans_pr, 200, maintenant=MAINTENANT,
+                     scanner=lambda depuis: None)
+    assert r["scan_prs"].startswith("ILLISIBLE") and ordre(r["grains"]) == [1]

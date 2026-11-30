@@ -23,8 +23,18 @@ part) et ``pause``. Les EPIC restent dans l'ordre, marques ``conteneur`` et
 rendus dans une liste a part : leur tour venu, le coordinateur leur decoupe une
 issue fille.
 
-Cout reseau : une liste en bloc des issues ouvertes, puis la lecture des PR
-liees de la seule tete de file, par lots GraphQL. Une lecture reste valable
+Deux sources de dates de PR, dont on garde la plus recente :
+
+- les references croisees de l'issue (``timelineItems``), lues pour la seule
+  tete de file ;
+- le balayage des PR creees depuis ``FENETRE_SCAN_J`` jours, titre et corps :
+  GitHub ne cree aucune reference croisee pour un ``#N`` du seul titre (la
+  convention ``Type(scope,#N)`` du depot) ni pour un ``#N`` entre backticks
+  (mesure du 30/11 : #29240, livree par #29417, sans reference croisee).
+
+Cout reseau : une liste en bloc des issues ouvertes, le balayage des PR
+recentes, puis la lecture des references de la seule tete de file, par lots
+GraphQL. Une lecture reste valable
 tant que l'issue n'a pas bouge (``updatedAt``) et pendant au plus
 ``FRAICHEUR_H`` heures.
 
@@ -53,6 +63,8 @@ CONTENEUR_RE = re.compile(r"\b(EPIC|Epic|epic|umbrella|Umbrella|Tracker|paraplui
 LOT = 25
 PR_LUES = 30
 FRAICHEUR_H = 24
+FENETRE_SCAN_J = 14
+REF_RE = re.compile(r"#(\d{2,6})\b")
 
 LirePRs = Callable[[list[int]], "dict[int, list[str]] | None"]
 
@@ -133,13 +145,15 @@ def echeance(decision: dict | None, derniere_pr: str | None) -> str | None:
 def ordonner(issues: list[dict], cache: dict[int, dict], lire_prs: LirePRs, n: int,
              max_lectures: int = 200, n_conteneurs: int = 10,
              decisions: dict[int, dict] | None = None,
-             maintenant: str | None = None) -> tuple[list[dict], list[dict], int, int]:
+             maintenant: str | None = None,
+             recentes: dict[int, str] | None = None) -> tuple[list[dict], list[dict], int, int]:
     """Rend les ``n`` premiers grains, les ``n_conteneurs`` premiers conteneurs, le
     nombre d'issues lues et le nombre d'issues retenues par une decision.
 
     Cle de tri (mandat du 30/11, deux dimensions) : date de la derniere PR
     recue, la plus ancienne d'abord, une issue sans PR avant toutes les autres ;
-    puis date de creation, la plus vieille d'abord.
+    puis date de creation, la plus vieille d'abord. ``recentes`` porte les dates
+    du balayage des PR recentes, connues d'avance pour toutes les issues.
 
     La date connue d'une issue non lue est une borne basse : lire ses PR ne peut
     que la faire reculer. On ne sert donc une issue qu'une fois qu'aucune issue
@@ -148,6 +162,7 @@ def ordonner(issues: list[dict], cache: dict[int, dict], lire_prs: LirePRs, n: i
     ``fil_lu: False``.
     """
     decisions = decisions or {}
+    recentes = recentes or {}
     maintenant = maintenant or maintenant_iso()
     fraiche = moins_heures(maintenant, FRAICHEUR_H)
     par_num = {it["number"]: it for it in issues}
@@ -159,7 +174,7 @@ def ordonner(issues: list[dict], cache: dict[int, dict], lire_prs: LirePRs, n: i
                 and c.get("lu_a", "") >= fraiche)
 
     def pr(num: int) -> str | None:
-        return (cache.get(num) or {}).get("derniere_pr")
+        return derniere_connue(num, cache, recentes)
 
     def cle(num: int) -> tuple[str, str, int]:
         return (pr(num) or "", par_num[num].get("createdAt") or "", num)
@@ -210,6 +225,29 @@ def ordonner(issues: list[dict], cache: dict[int, dict], lire_prs: LirePRs, n: i
                         "lu_a": maintenant,
                         "derniere_pr": max(dates) if dates else None}
     return servis, conteneurs, lectures, len(en_attente)
+
+
+def derniere_connue(num: int, cache: dict[int, dict], recentes: dict[int, str]) -> str | None:
+    """La plus recente des deux sources : references croisees lues, balayage recent."""
+    dates = [d for d in ((cache.get(num) or {}).get("derniere_pr"), recentes.get(num)) if d]
+    return max(dates) if dates else None
+
+
+def refs_de_prs(prs: list[dict], ouvertes: set[int] | None = None) -> dict[int, str]:
+    """Par issue citee (``#N`` du titre ou du corps), la date de la PR la plus recente."""
+    out: dict[int, str] = {}
+    for pr in prs:
+        quand = pr.get("createdAt") or ""
+        if not quand:
+            continue
+        texte = f"{pr.get('title') or ''}\n{pr.get('body') or ''}"
+        for m in REF_RE.finditer(texte):
+            n = int(m.group(1))
+            if n == pr.get("number") or (ouvertes is not None and n not in ouvertes):
+                continue
+            if quand > out.get(n, ""):
+                out[n] = quand
+    return out
 
 
 # --- lectures GitHub ---------------------------------------------------------
@@ -276,6 +314,30 @@ def lire_prs_gh(numeros: list[int], lire_lot=None) -> dict[int, list[str]] | Non
     gauche = lire_prs_gh(numeros[:moitie], lire_lot)
     droite = lire_prs_gh(numeros[moitie:], lire_lot) if gauche is not None else None
     return None if gauche is None or droite is None else {**gauche, **droite}
+
+
+_Q_PRS = """query($o:String!,$r:String!,$a:String){ repository(owner:$o,name:$r){
+ pullRequests(first:50, after:$a, orderBy:{field:CREATED_AT, direction:DESC}){
+  pageInfo{ hasNextPage endCursor } nodes{ number title body createdAt } } } }"""
+
+
+def scanner_prs_gh(depuis: str) -> list[dict] | None:
+    """Les PR creees depuis ``depuis`` (ISO), les plus recentes d'abord ; ``None`` si illisible."""
+    proprio, nom = DEPOT.split("/")
+    prs: list[dict] = []
+    curseur = None
+    try:
+        while True:
+            d = _graphql(_Q_PRS, {"o": proprio, "r": nom, "a": curseur})
+            page = ((d.get("repository") or {}).get("pullRequests")) or {}
+            noeuds = page.get("nodes") or []
+            prs += [nd for nd in noeuds if (nd.get("createdAt") or "") >= depuis]
+            info = page.get("pageInfo") or {}
+            if not info.get("hasNextPage") or (noeuds and noeuds[-1].get("createdAt", "") < depuis):
+                return prs
+            curseur = info.get("endCursor")
+    except (subprocess.SubprocessError, OSError, ValueError):
+        return None
 
 
 # --- les decisions explicites (champs d'un GitHub Project) -------------------
@@ -440,12 +502,13 @@ def creer_projet_gh(proprio: str, titre: str) -> int:
 # --- couverture : combien d'issues attendent une PR ? ------------------------
 
 def couverture(issues: list[dict], cache: dict[int, dict], decisions: dict[int, dict],
-               maintenant: str) -> dict:
+               maintenant: str, recentes: dict[int, str] | None = None) -> dict:
     """Ce que le mainteneur demande de surveiller : les issues qui attendent une PR.
 
     Seules les issues dont les PR ont ete lues (une fois, a n'importe quel tirage)
     sont comptees ; les autres sont rendues a part, ``non_lues``.
     """
+    recentes = recentes or {}
     limite = plus_jours(maintenant, -VIEILLE_JOURS)
     sans_pr, sans_pr_14j, non_lues, plus_vieille = 0, 0, 0, None
     for it in issues:
@@ -454,13 +517,15 @@ def couverture(issues: list[dict], cache: dict[int, dict], decisions: dict[int, 
         if not c or "derniere_pr" not in c:
             non_lues += 1
             continue
-        ref = c["derniere_pr"] or it.get("createdAt") or ""
-        if c["derniere_pr"] is None:
+        derniere = derniere_connue(num, cache, recentes)
+        ref = derniere or it.get("createdAt") or ""
+        if derniere is None:
             sans_pr += 1
         if ref < limite:
             sans_pr_14j += 1
-        if plus_vieille is None or (c["derniere_pr"] or "", it.get("createdAt") or "") < plus_vieille[1]:
-            plus_vieille = (num, (c["derniere_pr"] or "", it.get("createdAt") or ""))
+        cle = (derniere or "", it.get("createdAt") or "")
+        if plus_vieille is None or cle < plus_vieille[1]:
+            plus_vieille = (num, cle)
     courtes = sorted(n for n, d in decisions.items()
                      if d.get("cadence") and d["cadence"] < CADENCE_MIN)
     return {"sans_pr": sans_pr, "sans_pr_depuis_14j": sans_pr_14j, "non_lues": non_lues,
@@ -474,9 +539,15 @@ def couverture(issues: list[dict], cache: dict[int, dict], decisions: dict[int, 
 
 def tirer(n: int, issues: list[dict], dossier: Path, lire_prs: LirePRs, max_lectures: int,
           n_conteneurs: int = 10, decisions: dict[int, dict] | None = None,
-          etat_decisions: str = "aucune", maintenant: str | None = None) -> dict:
+          etat_decisions: str = "aucune", maintenant: str | None = None,
+          scanner=None) -> dict:
     maintenant = maintenant or maintenant_iso()
     decisions = decisions or {}
+    ouvertes = {it["number"] for it in issues}
+    scan = scanner(plus_jours(maintenant, -FENETRE_SCAN_J)) if scanner else []
+    recentes = refs_de_prs(scan, ouvertes) if scan is not None else {}
+    etat_scan = (f"{len(scan)} PR depuis {FENETRE_SCAN_J} j" if scan is not None
+                 else "ILLISIBLE (references croisees seules)")
     urne = [it for it in issues if LABELS_URNE & set(it["labels_noms"])]
     pause = [it for it in issues if LABELS_PAUSE & set(it["labels_noms"])
              and not LABELS_URNE & set(it["labels_noms"])]
@@ -484,13 +555,15 @@ def tirer(n: int, issues: list[dict], dossier: Path, lire_prs: LirePRs, max_lect
     cache = lire_cache(dossier)
     servables = [it for it in issues if it["number"] not in exclus]
     servis, conteneurs, lectures, attente = ordonner(
-        servables, cache, lire_prs, n, max_lectures, n_conteneurs, decisions, maintenant)
+        servables, cache, lire_prs, n, max_lectures, n_conteneurs, decisions, maintenant,
+        recentes)
     ecrire_cache(dossier, cache)
     urne.sort(key=lambda it: it.get("updatedAt") or "")
     return {"tapis": "simple", "ordre": "derniere PR puis creation", "maintenant": maintenant,
             "ouvertes": len(issues), "urne": len(urne), "pause": len(pause),
             "fils_lus": lectures, "en_attente": attente, "decisions": etat_decisions,
-            "couverture": couverture(servables, cache, decisions, maintenant),
+            "scan_prs": etat_scan,
+            "couverture": couverture(servables, cache, decisions, maintenant, recentes),
             "grains": servis, "conteneurs": conteneurs,
             "urne_plus_vieilles": [{"numero": it["number"], "titre": it.get("title") or ""}
                                    for it in urne[:20]]}
@@ -501,7 +574,8 @@ def texte(r: dict) -> str:
     pv = c["plus_vieille"] or {}
     lignes = [(f"Tapis simple, {r['maintenant']} : {r['ouvertes']} issues ouvertes, "
                f"{r['urne']} dans l'urne, {r['pause']} en pause, {r['en_attente']} retenues "
-               f"par leur date, {r['fils_lus']} issues lues ; decisions : {r['decisions']}."),
+               f"par leur date, {r['fils_lus']} issues lues ; decisions : {r['decisions']} ; "
+               f"balayage : {r.get('scan_prs')}."),
               (f"Couverture : {c['sans_pr']} issues sans aucune PR, "
                f"{c['sans_pr_depuis_14j']} sans PR depuis 14 j, {c['non_lues']} non lues, "
                f"plus vieille #{pv.get('numero')} (derniere PR "
@@ -599,7 +673,7 @@ def main(argv: list[str] | None = None) -> int:
         etat = (f"{cible[0]}/{cible[1]}" if decisions is not None
                 else f"{cible[0]}/{cible[1]} ILLISIBLE (tirage degrade, sans decisions)")
     r = tirer(args.n, issues, store_dir(), lire_prs_gh, args.max_lectures,
-              args.conteneurs, decisions or {}, etat)
+              args.conteneurs, decisions or {}, etat, scanner=scanner_prs_gh)
     print(json.dumps(r, ensure_ascii=False, indent=1) if args.json else texte(r))
     return 0
 
