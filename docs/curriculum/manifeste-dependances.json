@@ -8506,9 +8506,9 @@
         "gpu": true,
         "gpu_notebooks": [
           "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-25-InoculationRL-Python.ipynb",
-          "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-38-SLens-SelfLocation-Python.ipynb",
-          "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-40a-TriangulationCausale-Python.ipynb",
-          "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-47-PainAxisDistillation-Python.ipynb"
+          "MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-38-SLens-SelfLocation-Python.ipynb",
+          "MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-40a-TriangulationCausale-Python.ipynb",
+          "MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-47-PainAxisDistillation-Python.ipynb"
         ],
         "api_key_count": 1,
         "network_services": [],
@@ -8846,7 +8846,7 @@
       "needs": {
         "gpu": true,
         "gpu_notebooks": [
-          "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-20-FeatureCatastrophes/ICT-21-SAETrajectoires-Python.ipynb"
+          "MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-21-SAETrajectoires-Python.ipynb"
         ],
         "api_key_count": 0,
         "network_services": [],
