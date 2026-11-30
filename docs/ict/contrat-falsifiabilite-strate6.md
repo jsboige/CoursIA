@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-11-29
+> REFERENCE — vivante — dernière révision 2026-11-30
 
 # Contrat de falsifiabilité de la thèse unificatrice — strate 6
 
@@ -12,7 +12,7 @@
 > décision** de clôture, de levée de gel, ni d'arbitrage stratégique : la barrière de
 > clôture de #7291 est une **décision ai-01 / user**, décrite en § 8 et laissée telle quelle.
 >
-> **Source unique.** Tout ce qui suit provient du fil de #7291 (831 lignes, lues en entier).
+> **Source unique.** Tout ce qui suit provient du fil de #7291, lu en entier.
 > Les seules vérifications hors fil portent sur l'**existence des chemins cités** et sur
 > l'**état actuel des artefacts déjà mergés**, signalées comme telles.
 
@@ -424,10 +424,10 @@ Sur les deux écarts : ils venaient de la spec de conversion (06/09) ; la note d
 le design approuvé doit encore ces deux items — ou s'il les a remplacés — est une
 **arbitration de spec**, pas un geste worker.
 
-> **Note d'état (hors fil, vérifié sur `main` au 2026-11-29).** Le carnet comporter 36 cellules
-> dont 15 de code, toutes avec `execution_count` non nul et sorties non vides ; les chaînes
+> **Note d'état (hors fil, vérifié sur `main` au 2026-11-29).** Le carnet comporte toutes ses
+> cellules de code avec `execution_count` non nul et sorties non vides ; les chaînes
 > « corrélation croisée » et « matrice de dissociation » y ont 0 occurrence ; « palier 20 » y
-> apparaît 4 fois, « palier 21 » 0 fois. Ces trois faits sont cohérents avec le fil.
+> apparaît 4 fois, « palier 21 » 0 fois. Ces quatre faits sont cohérents avec le fil.
 
 **Point connexe, hors périmètre du contrat.** Une revue consultant du 21/10 (lane amont
 `myia-ai-01:Argumentum`, lecture seule) a constaté que la ligne

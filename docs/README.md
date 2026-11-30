@@ -267,6 +267,7 @@ Suivi d'origine, par livrable : grille des trois régimes de lecture #7399 · ma
 | [ict/hoffman-interface-distillation.md](ict/hoffman-interface-distillation.md) | Case 11 — Hoffman interface theory : toy falsifiable en 2-bit |
 | [ict/ict12-valence-note-de-conception.md](ict/ict12-valence-note-de-conception.md) | Note de conception — tranche ICT-12 « Valence / Animats » : pourquoi le regroupement en `ICT-12/` suit l'escalier valence → animat, mouvement et validation |
 | [ict/ict14-freenergy-note-de-conception.md](ict/ict14-freenergy-note-de-conception.md) | Note de conception du palier 09 (ICT-14) — déplacement de la famille ICT-14 en sous-série `ICT-Series/ICT-14-FreeEnergySurprise/` (#20298) |
+| [ict/contrat-falsifiabilite-strate6.md](ict/contrat-falsifiabilite-strate6.md) | Contrat de falsifiabilité de la thèse unificatrice (strate 6) — promotion en doc durable du fil de #7291 : consigne les prédictions/bandes/verdicts, prend aucune décision de clôture (§ 8 → arbitrage ai-01 / user) |
 
 ### Pré-enregistrements, distillations et prototypes (docs/ict/)
 
