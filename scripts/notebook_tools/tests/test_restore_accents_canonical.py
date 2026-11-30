@@ -67,9 +67,9 @@ class TestMarkdownOnly:
 class TestLinkTargetProtection:
     def test_link_target_not_accented(self):
         # la cible du lien doit matcher le fichier reel sur disque (sans accent).
-        line = "Voir [le modele de selection](Infer-10-Model-Selection.ipynb)."
+        line = "Voir [le modele de selection](Infer-09-Model-Selection.ipynb)."
         cured, n = rac._cure_line(line)
-        assert "](Infer-10-Model-Selection.ipynb)" in cured  # cible intacte
+        assert "](Infer-09-Model-Selection.ipynb)" in cured  # cible intacte
         assert "sélection.ipynb" not in cured  # cible NON accentuee
         assert "modèle" in cured  # prose accented
 
@@ -97,31 +97,31 @@ class TestLinkTargetProtection:
     def test_filename_label_not_accented(self):
         # #17222 : un libelle qui NOMME le fichier cible reste byte-identique
         # au fichier. Mesure : la serie PyMC rendait
-        # [PyMC-10-Model-Sélection](PyMC-10-Model-Selection.ipynb).
-        line = "[PyMC-10-Model-Selection](PyMC-10-Model-Selection.ipynb)"
+        # [PyMC-09-Model-Sélection](PyMC-09-Model-Selection.ipynb).
+        line = "[PyMC-09-Model-Selection](PyMC-09-Model-Selection.ipynb)"
         cured, n = rac._cure_line(line)
         assert cured == line
         assert n == 0
         assert "Sélection" not in cured
 
     def test_filename_label_not_accented_in_puce(self):
-        line = "- Theme connexe : [PyMC-10-Model-Selection](PyMC-10-Model-Selection.ipynb) (selection bayesienne)."
+        line = "- Theme connexe : [PyMC-09-Model-Selection](PyMC-09-Model-Selection.ipynb) (selection bayesienne)."
         cured, n = rac._cure_line(line)
-        assert "[PyMC-10-Model-Selection](PyMC-10-Model-Selection.ipynb)" in cured
+        assert "[PyMC-09-Model-Selection](PyMC-09-Model-Selection.ipynb)" in cured
         assert "Sélection" not in cured
 
     def test_partial_reference_label_not_accented(self):
         # libelle abrege du meme fichier : sous-chaine de la cible
-        line = "Voir [PyMC-10](PyMC-10-Model-Selection.ipynb) pour la selection."
+        line = "Voir [PyMC-09](PyMC-09-Model-Selection.ipynb) pour la selection."
         cured, n = rac._cure_line(line)
-        assert "[PyMC-10](PyMC-10-Model-Selection.ipynb)" in cured
+        assert "[PyMC-09](PyMC-09-Model-Selection.ipynb)" in cured
 
     def test_prose_label_still_cured(self):
         # contre-temoin : un libelle de PROSE garde sa cure, la cible reste intacte
-        line = "Voir [les modeles](PyMC-10-Model-Selection.ipynb)."
+        line = "Voir [les modeles](PyMC-09-Model-Selection.ipynb)."
         cured, n = rac._cure_line(line)
         assert "modèles" in cured
-        assert "](PyMC-10-Model-Selection.ipynb)" in cured
+        assert "](PyMC-09-Model-Selection.ipynb)" in cured
 
 
 # ---------------------------------------------------------------------------
@@ -170,7 +170,7 @@ class TestNbformatStructure:
         assert "paramètre" in "".join(src)
 
     def test_paragraph_break_preserved_list_source(self, tmp_path):
-        # Regression : bug blank-line collapse firsthand sur Infer-14 (28/33 cellules,
+        # Regression : bug blank-line collapse firsthand sur Infer-13 (28/33 cellules,
         # po-2024 c.634). Un chunk standalone "\n" (separateur de paragraphe) ne doit
         # JAMAIS etre absorbe par un join->split->re-chunk. La cure per-chunk preserve
         # byte-pour-byte le paragraph break markdown ("\n\n").
@@ -562,6 +562,36 @@ class TestEnglishGrayZone:
         rac.cure_markdown(p, write=True)
         out = p.read_text(encoding="utf-8")
         assert "paramètre" in out and "problème" in out
+
+
+class TestProtectedTechnicalTerms:
+    """#16638 : un terme technique compose loge une forme du dictionnaire.
+    La ligne est francaise, la preuve de contexte est donc satisfaite, et la
+    cure ecrivait `all-différent` (Sudoku-15-Infer-CSharp, signalement
+    myia-po-2027:CoursIA le 2026-11-24) : `all-different` est le nom standard
+    de la contrainte globale. Le terme traverse la cure tel quel."""
+
+    def test_all_different_kept_on_french_line(self, tmp_path):
+        p = _md(tmp_path, "Les contraintes all-different sont violees par le modele\n")
+        rac.cure_markdown(p, write=True)
+        out = p.read_text(encoding="utf-8")
+        assert "all-different" in out
+        assert "all-différent" not in out
+
+    def test_other_forms_of_the_line_still_cured(self, tmp_path):
+        p = _md(tmp_path, "Contrainte all-different : le modele converge vers un parametre\n")
+        rac.cure_markdown(p, write=True)
+        out = p.read_text(encoding="utf-8")
+        assert "all-different" in out
+        assert "modèle" in out and "paramètre" in out
+
+    def test_measured_line_unchanged(self, tmp_path):
+        line = ("   **37 erreurs**. La cause est structurelle : EP (Expectation Propagation) "
+                "converge vers des **optima locaux** qui violent certaines contraintes "
+                "all-different. Le comportement est stochastique (seed EP, grille tirée).\n")
+        p = _md(tmp_path, line)
+        rac.cure_markdown(p, write=True)
+        assert p.read_text(encoding="utf-8") == line
 
 
 # ---------------------------------------------------------------------------
@@ -995,7 +1025,7 @@ class Test21277CitationMask:
 
 class TestNestedMaskRestoration:
     def test_citation_with_inline_code_from_pymc_15(self):
-        # Extrait réel de PyMC-15-Recommenders, cellule 15.
+        # Extrait réel de PyMC-14-Recommenders, cellule 15.
         text = 'Le warning dit : « Increase `target_accept` or reparameterize ».'
         assert rac._cure_line(text, fr_context=True) == (text, 0)
 

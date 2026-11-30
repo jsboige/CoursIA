@@ -1,6 +1,6 @@
 # Kernels & Runtime — Cluster CoursIA
 
-> REFERENCE — vivante — dernière révision 2026-11-21
+> REFERENCE — vivante — dernière révision 2026-11-29
 
 Document de référence détaillant l'inventaire kernels obligatoire sur toute machine du cluster (cf CLAUDE.md règle H.2).
 
@@ -22,14 +22,14 @@ décision #18766) dans la section suivante.
 
 | Famille | Pin d'acquisition | Verification |
 |---------|--------------------|--------------|
-| Python 3.13 (`global-3.13`) | **Miniforge — dernière release** (`conda-forge/miniforge`, `releases/latest/download/Miniforge3-Linux-x86_64.sh`, canal conda-forge) | `conda create -n global-3.13 python=3.13 ipykernel` puis `python -m ipykernel install --name global-3.13` |
-| Lean 4 | **elan-init — branche `master`** (`leanprover/elan`, `elan/master/elan-init.sh`), toolchain `stable` | `elan --version`, `elan toolchain list` |
-| Rust (evcxr) | **toolchain rustup `stable` = rustc 1.100.0** (mesuré sur le poste) | `rustc --version` — détail et pièges dans la section Rust plus bas |
+| Python 3.13 (`global-3.13`) | **Miniforge `26.9.4-2`** (`conda-forge/miniforge`, `releases/download/26.9.4-2/Miniforge3-Linux-x86_64.sh`, canal conda-forge) | `conda create -n global-3.13 python=3.13 ipykernel` puis `python -m ipykernel install --name global-3.13` |
+| Lean 4 | **elan-init — tag `v4.4.0`** (`leanprover/elan`, `elan/v4.4.0/elan-init.sh`), toolchain `leanprover/lean4:v4.33.0` | `elan --version`, `elan toolchain list` |
+| Rust (evcxr) | **toolchain rustup `1.100.0`** (`rustup --default-toolchain 1.100.0`) | `rustc --version` — détail et pièges dans la section Rust plus bas |
 
-Les trois pins correspondent à ce que l'image `docker-configurations/notebook-runner`
-fait déjà (`releases/latest/...` pour Miniforge, `elan/master/elan-init.sh` pour
-elan) ; Rust n'y est pas encore installé — c'est le manque que le pli 1.2 doit
-couvrir, et son pin est donc fixé ici avant que l'image ne le consomme.
+Les trois pins sont consommés par l'image `docker-configurations/notebook-runner`
+en `ARG` documentés (épinglage #29336, pli 1) : Miniforge `26.9.4-2`, elan-init
+`v4.4.0` + toolchain Lean `v4.33.0`, toolchain Rust `1.100.0`. La table reste la
+source unique : l'image et le manifeste du pli 1.1 y lisent la même valeur.
 
 ## .NET Interactive (C# notebooks)
 
@@ -179,7 +179,7 @@ python scripts/ci/dotnet_preload_packages.py QuikGraph==2.5.0
 # puis dans la cellule :  #r "./_deps/QuikGraph.dll"
 ```
 
-**Ce qu'il ne faut PAS en faire** : une conversion de masse des carnets vers `#r "./_deps/..."`. Le pilote du 2026-09-25 (`CSP-1-Fundamentals-CSharp.ipynb`) a mesure les trois bras — nuget d'origine 19/19 OK, local seul 16/19 (`Could not locate ikvm home path`), mixte 15/19 (`MSB4036 IkvmResolveNearestRuntimeIdentifier introuvable`). Les packages IKVM ont besoin du **graphe de restauration NuGet** que `_deps/` ne reconstitue pas, et `_deps/` est gitignore : une conversion generalisee casserait de facon **deterministe** tout clone neuf, pour un bug intermittent. L'outil est un **remede de reparation ponctuelle**, pas une migration.
+**Ce qu'il ne faut PAS en faire** : une conversion de masse des carnets vers `#r "./_deps/..."`. Le pilote du 2026-09-25 (`CSP-01-Fundamentals-CSharp.ipynb`) a mesure les trois bras — nuget d'origine 19/19 OK, local seul 16/19 (`Could not locate ikvm home path`), mixte 15/19 (`MSB4036 IkvmResolveNearestRuntimeIdentifier introuvable`). Les packages IKVM ont besoin du **graphe de restauration NuGet** que `_deps/` ne reconstitue pas, et `_deps/` est gitignore : une conversion generalisee casserait de facon **deterministe** tout clone neuf, pour un bug intermittent. L'outil est un **remede de reparation ponctuelle**, pas une migration.
 
 Recit complet, 5 probes, mesures des trois bras : [`2026-09-25-dotnet-restore-rfc-17361.md`](../transients/2026-09-25-dotnet-restore-rfc-17361.md).
 
@@ -376,7 +376,7 @@ Papermill **n'a pas** de traducteur Rust (seuls `python`, `R`, `Julia`, `.NET` s
 
 **Canon de re-exécution po-2024** : `python3` → **(3.13.16, numpy 2.4.2)**, `%USERPROFILE%/AppData/Local/Programs/Python/Python313`.
 
-**Preuve d'exécution, pas seulement de lancement** — les cellules **3** (résolution d'env), **5** (construction du modèle aux dimensions du carnet) et **6** (forward réel) de `SL-12-DifferentiableLogicGateNetworks` s'exécutent **sans erreur** dans l'enreg reconstruit : `difflogic : fork vendor chargé | Python 3.13.16 | PyTorch 2.14.0+cu126 | CUDA dispo : True | Execution : cpu (snapshot reproductible) | Graine : 42 | Algorithmes : deterministes`, puis `DEVICE : cpu | Implementation : python (pure PyTorch, reference CPU) | Modele difflogic : 96 000 parametres`, puis `Logits shape : (100, 10) (attendu : (100, 10)) | OK -- forward pass difflogic fonctionne`. C'est le **carnet lui-même** qui valide son env, pas une sonde exterior. (Cellules 8+ hors périmètre de cette preuve : téléchargement MNIST et campagne de 2 000 itérations.)
+**Preuve d'exécution, pas seulement de lancement** — les cellules **3** (résolution d'env), **5** (construction du modèle aux dimensions du carnet) et **6** (forward réel) de `SL-12-DifferentiableLogicGateNetworks-Python` s'exécutent **sans erreur** dans l'enreg reconstruit : `difflogic : fork vendor chargé | Python 3.13.16 | PyTorch 2.14.0+cu126 | CUDA dispo : True | Execution : cpu (snapshot reproductible) | Graine : 42 | Algorithmes : deterministes`, puis `DEVICE : cpu | Implementation : python (pure PyTorch, reference CPU) | Modele difflogic : 96 000 parametres`, puis `Logits shape : (100, 10) (attendu : (100, 10)) | OK -- forward pass difflogic fonctionne`. C'est le **carnet lui-même** qui valide son env, pas une sonde exterior. (Cellules 8+ hors périmètre de cette preuve : téléchargement MNIST et campagne de 2 000 itérations.)
 
 **Les 5 pointeurs morts de po-2024 sont refermés (14/11) : 0 pointeur mort subsiste** (29 enregs restants, tous résolus). Deux enregs **sans consommateur sur `main`** (`cb09-ass`, `pymc311`) ont été retirés, `kernel.json` sauvegardé avant retrait ; les trois autres (`ft03-gpu`, `mert2-gpu`, `difflogic-sl12`) ont été **reconstruits et repointés** — avec, pour chacun, la preuve du **lancement effectif du noyau** (pas seulement la réécriture du chemin).
 

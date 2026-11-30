@@ -227,6 +227,27 @@ def test_fetch_impossible_refuse_fail_closed(tmp_path):
     assert "fetch" in v["raisons"][0]["motif"]
 
 
+def test_fetch_ne_descend_pas_dans_les_sous_modules(tmp_path):
+    """Le fetch de la mesure ne recupere pas les sous-modules.
+
+    Mesure du 28/11 (ai-01) : `git fetch origin main` sur le clone CoursIA
+    prenait 91,8 s, dont 83,6 s de recursion dans les sous-modules
+    (`fetch.recurseSubmodules` on-demand) ; le budget de la commande (55 s)
+    s'epuisait et chaque tirage sortait DEGRADE.
+    """
+    vus: list[list[str]] = []
+
+    def _run_capture(argv, timeout):
+        vus.append(list(argv))
+        return 128, "", "fatal: arret volontaire apres le fetch"
+
+    mf.garder(tmp_path / "inexistant", run=_run_capture)
+    fetchs = [a for a in vus if "fetch" in a]
+    assert len(fetchs) == 1, vus
+    assert "--no-recurse-submodules" in fetchs[0]
+    assert fetchs[0][-2:] == ["origin", "main"]
+
+
 # --- echappatoire pytest : la garde ne touche ni reseau ni depot reel --------
 
 
@@ -265,7 +286,8 @@ def test_tapis_refuse_le_tirage_sur_une_mesure_impossible(monkeypatch, capsys):
                "raisons": [{"code": "MESURE_IMPOSSIBLE",
                             "motif": "git fetch origin main a echoue : reseau coupe",
                             "remede": "retablir le fetch (reseau, credential) puis relancer"}]}
-    monkeypatch.setattr(mf, "garder", lambda depot, allow_stale=False: dict(verdict))
+    monkeypatch.setattr(mf, "garder",
+                        lambda depot, allow_stale=False, **kw: dict(verdict))
     rc = tr.main(["--lane", "myia-po-2024:CoursIA-2"])
     assert rc == 4, "le refus de fraicheur doit se rendre par la sortie 4 (pas le 3 du repli)"
     capture = capsys.readouterr()
@@ -294,7 +316,8 @@ def test_tapis_sert_la_file_sur_un_main_perime_avec_un_avertissement(monkeypatch
                "raisons": [{"code": "MAIN_PERIME",
                             "motif": "le main local est en retard de 2 commit(s) sur origin/main",
                             "remede": "git pull --ff-only"}]}
-    monkeypatch.setattr(mf, "garder", lambda depot, allow_stale=False: dict(verdict))
+    monkeypatch.setattr(mf, "garder",
+                        lambda depot, allow_stale=False, **kw: dict(verdict))
     monkeypatch.setattr(gh_selection, "lire_metadonnees_issues",
                         lambda *a, **k: ([], 0.0))
     monkeypatch.setattr(gh_bulk, "lire_citations_mergees", lambda *a, **k: {})
@@ -315,7 +338,7 @@ def test_tapis_propage_allow_stale_et_le_dit_dans_le_rapport(monkeypatch, capsys
     """--allow-stale atteint la garde, et le rapport JSON porte l'outre-passe."""
     vu = {}
 
-    def _garder(depot, allow_stale=False):
+    def _garder(depot, allow_stale=False, **kw):
         vu["allow_stale"] = allow_stale
         return {"ok": False, "refuse": False, "outre_passe": True, "raisons": [
             {"code": "MAIN_PERIME", "motif": "le main local est en retard de 2 commit(s)",
@@ -354,3 +377,52 @@ def test_rejeu_lecture_ne_passe_pas_la_garde(tmp_path, monkeypatch, capsys):
     rc = tr.main(["--lane", "L", "--lecture", str(dossier), "--json"])
     assert rc == 0
     assert "fraicheur" not in json.loads(capsys.readouterr().out)
+
+
+def test_sous_organe_divergent_l_avertissement_dit_que_le_code_n_est_pas_identique(
+        monkeypatch, capsys):
+    """I4 : sous `ORGANE_DIVERGENT`, la degradation n'est PAS sure.
+
+    La degradation est annoncee et le tirage se fait -- mais un module du
+    tirage differe d'`origin/main`, donc **le code execute n'est pas identique
+    a `origin/main`** : c'est la version locale qui sert. L'avertissement
+    stderr doit le dire (revue de #28137, 23/11 04:20Z) ; sans cette phrase,
+    la lane lit « la file est servie sur un etat perime » et croit que seule la
+    donnee est en retard -- c'est faux.
+
+    Controle NEGATIF : sous `MAIN_PERIME` seule, la phrase n'est PAS affichee
+    -- cette degradation-la EST sure (le tirage ne lit que `origin/main`, et
+    aucun module ne diverge).
+    """
+    motifs = {
+        "ORGANE_DIVERGENT": ("module(s) du tirage differents d'origin/main : "
+                             "tapis_leger.py",
+                             "remettre ces fichiers a leur version d'origin/main "
+                             "puis rejouer le tirage"),
+        "MAIN_PERIME": ("le main local est en retard de 2 commit(s) sur origin/main",
+                        "git pull --ff-only"),
+    }
+
+    def _verdict(code):
+        motif, remede = motifs[code]
+        raison = {"code": code, "motif": motif, "remede": remede}
+        return {"ok": False, "refuse": False, "degrade": True, "outre_passe": False,
+                "raisons_dures": [], "raisons_degradees": [raison],
+                "raisons": [raison]}
+
+    monkeypatch.setattr(mf, "garder",
+                        lambda depot, allow_stale=False, **kw: _verdict("ORGANE_DIVERGENT"))
+    mf.garder_et_dire(".")
+    err = capsys.readouterr().err
+    assert "TIRAGE DEGRADE [ORGANE_DIVERGENT]" in err
+    assert "n'est PAS identique a origin/main" in err, (
+        "sous ORGANE_DIVERGENT, l'avertissement doit dire que le code execute "
+        "n'est pas identique a origin/main")
+
+    monkeypatch.setattr(mf, "garder",
+                        lambda depot, allow_stale=False, **kw: _verdict("MAIN_PERIME"))
+    mf.garder_et_dire(".")
+    err = capsys.readouterr().err
+    assert "TIRAGE DEGRADE [MAIN_PERIME]" in err
+    assert "n'est PAS identique a origin/main" not in err, (
+        "sans divergence d'organe, la degradation est sure : pas d'alarme")
