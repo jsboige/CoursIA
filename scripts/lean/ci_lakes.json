@@ -671,9 +671,24 @@
         "MyIA.AI.Notebooks/SymbolicAI/Lean/differential_lean/lean-toolchain",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/differential_lean/lake-manifest.json"
       ],
+      "axiom-include-i18n-siblings": "true"
+    },
+    {
+      "lake": "differential_poincare",
+      "project-path": "MyIA.AI.Notebooks/SymbolicAI/Lean/differential_poincare_lean",
+      "display-name": "differential_poincare_lean",
+      "sorry-baseline": "0",
+      "sorry-filter-mode": "real",
+      "axiom-target-modules": "*",
+      "paths": [
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/differential_poincare_lean/**.lean",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/differential_poincare_lean/lakefile.lean",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/differential_poincare_lean/lean-toolchain",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/differential_poincare_lean/lake-manifest.json"
+      ],
       "axiom-include-i18n-siblings": "true",
       "ci-leg": "suspended-until-cached",
-      "ci-leg-tracker": "#29362"
+      "ci-leg-tracker": "#29465"
     },
     {
       "lake": "torchlean",
