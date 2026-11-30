@@ -38,8 +38,10 @@ from typing import NamedTuple
 from urllib.parse import quote
 
 if __package__:
+    from .catalog_technologies import technology_for, technology_summary_lines
     from .curriculum_qualification import load_manifest, qualification_for
 else:
+    from catalog_technologies import technology_for, technology_summary_lines
     from curriculum_qualification import load_manifest, qualification_for
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
@@ -1942,6 +1944,7 @@ def analyze_notebook(
 
     title = extract_title(notebook)
     kernel = detect_kernel(notebook)
+    technology = technology_for(notebook)
     requirements = detect_requirements(notebook)
 
     # Directory-based requirement overrides (stronger than keyword detection)
@@ -2014,6 +2017,8 @@ def analyze_notebook(
         "sous_serie_path": sous_serie_path,
         "sous_serie_levels": sous_serie_levels,
         "kernel": kernel,
+        # Technologie resolue depuis le `metadata` (#29416) ; le noyau brut reste lisible.
+        "technology": technology,
         "status": status,
         # Axes déclarés indépendants du statut historique basé sur le chemin.
         "difficulte": qualification["difficulte"] if qualification else None,
@@ -2792,15 +2797,8 @@ def generate_markdown_report(entries: list[dict], repo_root: Path | None = None)
         lines.append(f"- **{status}**: {status_counts[status]}")
     lines.append(f"- **TOTAL**: {len(ordered)}")
 
-    kernel_counts: dict[str, int] = {}
-    for entry in ordered:
-        kernel = entry.get("kernel") or "unknown"
-        kernel_counts[kernel] = kernel_counts.get(kernel, 0) + 1
-
-    lines.extend(["", "## Kernel Summary", ""])
-    for kernel in sorted(kernel_counts, key=lambda value: (value.casefold(), value)):
-        lines.append(f"- **{_md_escape_cell(kernel)}**: {kernel_counts[kernel]}")
-    lines.append(f"- **TOTAL**: {len(ordered)}")
+    # Par technologie, pas par alias de noyau (#29416) ; le noyau brut reste lisible.
+    lines.extend(technology_summary_lines(ordered))
 
     lines.extend(["", "## Maturity Summary", ""])
     for maturity in sorted(maturity_counts):
