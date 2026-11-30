@@ -76,8 +76,8 @@ Empreintes des trois artefacts utilisés pour la tranche de ce livrable :
 
 | Artefact | SHA-256 |
 |---|---|
-| Carnet 03e exécuté (source et outputs committés) | `5697ac22d80c1d671f88a77a0689e7d36d9f7bf06ed4f669d1eb9fea637541df` |
-| Agrégat `scripts/results/decision_local_2026-11-30.json` | `d56c2c85798e30a1846bd429febff9e91f731cdff2eb4c53fcb58304cc4e3370` |
+| Carnet 03e exécuté (source et outputs committés) | `1dadf6ce834e295c370cb8b4dc9cce6cf7ef64c0928a867d4466dab061ce5508` |
+| Agrégat `scripts/results/decision_local_2026-11-30.json` | `6b0a5ab66f56b2da5cff161f9317e42b03cd85c6cda0f9ab3ff3407ca0d795f5` |
 | `classifier-benchmark/cases/v1.toml` | `90c16ab8c8fc87641b39de1336bd14ed254298ab9d91f496e09a3607d3747360` |
 
 L'identifiant du commit du banc tiers et le digest canonique vérifié par le carnet sont distincts du SHA-256 du fichier TOML brut ci-dessus.
