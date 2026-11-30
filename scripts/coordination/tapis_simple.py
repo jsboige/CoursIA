@@ -1,35 +1,36 @@
-"""Tapis simple : servir les issues ouvertes par ordre de dernier grain.
+"""Tapis simple : servir d'abord l'issue qui attend une PR depuis le plus longtemps.
 
-Demande du mainteneur (28/11) : les issues sont servies en commencant par les
-plus vieilles qui n'ont pas recu de grain recent, et une issue qui vient d'en
-recevoir un repart en queue. Les cas chauds (PR etudiantes, fer a battre) ne
-passent pas par ici : le coordinateur les place a la main dans ses files.
+Mandat du mainteneur (30/11, verbatim) : « Le tapis sans fin ça doit être la
+plus vieille issue qui n'a pas reçu une PR », « l'issue qui n'a pas eu [de PR]
+depuis le plus longtemps en commençant par la plus vieille (2 dimensions de
+prio) ».
 
-Une seule regle d'ordre. La cle d'une issue est la date de son dernier grain,
-ou sa date de creation si elle n'en a jamais recu. Le tri est croissant. Il n'y
-a ni seuil, ni fenetre, ni quota.
+Deux dimensions, et rien d'autre :
 
-Ce qui compte comme grain (et renvoie en queue) :
+1. la date de la derniere PR recue par l'issue (une PR du depot qui la
+   reference, ouverte, fusionnee ou fermee), la plus ancienne d'abord ; une
+   issue qui n'a jamais recu de PR passe en tete ;
+2. a egalite, la date de creation de l'issue, la plus vieille d'abord.
 
-- un commentaire dont la premiere ligne commence par ``[CLAIMED]``,
-  ``[CLAIMED-AMEND]`` ou ``[DELIVERED]`` ;
-- le drapeau manuel ``tapis_simple.py servi N...`` ;
-- un tirage enregistre par ``belt_queues.py record`` (fichiers ``draw-*.json``).
+Un claim, un tirage, un dispatch ou un commentaire ne deplacent rien : seule
+une PR fait repartir une issue en queue. C'est ce qui empeche une issue
+reclamee mais jamais livree de sortir du tapis.
 
-Deux exclusions seulement, portees par des labels : ``candidate-delivered``
-(l'urne de cloture, rendue a part pour le coordinateur, l'adjoint et le
-secretaire) et ``pause``. Les EPIC restent dans l'ordre, marques
-``conteneur`` et rendus dans une liste a part : leur tour venu, le
-coordinateur leur decoupe une issue fille.
+Une decision datee (Project des decisions, ``planifier``) retient l'issue
+jusqu'a sa date ; elle ne donne aucune priorite. Deux exclusions seulement,
+portees par des labels : ``candidate-delivered`` (l'urne de cloture, rendue a
+part) et ``pause``. Les EPIC restent dans l'ordre, marques ``conteneur`` et
+rendus dans une liste a part : leur tour venu, le coordinateur leur decoupe une
+issue fille.
 
-Cout reseau : une liste en bloc des issues ouvertes, puis la lecture des fils
-de la seule tete de file, par lots GraphQL. Une lecture reste valable tant que
-l'issue n'a pas bouge (``updatedAt``).
+Cout reseau : une liste en bloc des issues ouvertes, puis la lecture des PR
+liees de la seule tete de file, par lots GraphQL. Une lecture reste valable
+tant que l'issue n'a pas bouge (``updatedAt``) et pendant au plus
+``FRAICHEUR_H`` heures.
 
 Usage ::
 
     python scripts/coordination/tapis_simple.py tirer [--n 60] [--conteneurs 10] [--json]
-    python scripts/coordination/tapis_simple.py servi N [N ...] [--lane L] [--note T]
 
 Sorties : 0 tirage rendu ; 1 lecture en bloc impossible ; 2 usage.
 """
@@ -41,19 +42,19 @@ import os
 import re
 import subprocess
 import sys
-from collections.abc import Callable, Iterable
+from collections.abc import Callable
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 DEPOT = "jsboige/CoursIA"
 LABELS_URNE = {"candidate-delivered"}
 LABELS_PAUSE = {"pause"}
-MARQUEURS = ("[CLAIMED]", "[CLAIMED-AMEND]", "[DELIVERED]")
 CONTENEUR_RE = re.compile(r"\b(EPIC|Epic|epic|umbrella|Umbrella|Tracker|parapluie)\b")
 LOT = 25
-COMMENTAIRES_LUS = 30
+PR_LUES = 30
+FRAICHEUR_H = 24
 
-LireFils = Callable[[list[int]], "dict[int, list[dict]] | None"]
+LirePRs = Callable[[list[int]], "dict[int, list[str]] | None"]
 
 
 def maintenant_iso() -> str:
@@ -67,67 +68,10 @@ def store_dir() -> Path:
     return Path(base) / "CoursIA" / "tapis_simple"
 
 
-def draws_dir() -> Path:
-    if os.environ.get("BELT_QUEUES_DIR"):
-        return Path(os.environ["BELT_QUEUES_DIR"])
-    base = os.environ.get("LOCALAPPDATA") or str(Path.home() / ".local" / "share")
-    return Path(base) / "CoursIA" / "belt_queues"
-
-
-# --- le registre des grains servis (drapeau manuel et tirages) ---------------
-
-def lire_registre(dossier: Path) -> dict[int, str]:
-    """Derniere date de service connue par issue, drapeau manuel compris."""
-    dernier: dict[int, str] = {}
-    chemin = dossier / "registre.jsonl"
-    if chemin.is_file():
-        for ligne in chemin.read_text(encoding="utf-8").splitlines():
-            try:
-                e = json.loads(ligne)
-                n, quand = int(e["issue"]), str(e["quand"])
-            except (ValueError, KeyError, TypeError):
-                continue
-            if quand > dernier.get(n, ""):
-                dernier[n] = quand
-    return dernier
-
-
-def lire_tirages(dossier: Path) -> dict[int, str]:
-    """Issues placees dans une file par ``belt_queues.py record`` : un grain servi."""
-    dernier: dict[int, str] = {}
-    for f in sorted(dossier.glob("draw-*.json")):
-        try:
-            d = json.loads(f.read_text(encoding="utf-8"))
-        except (OSError, ValueError):
-            continue
-        quand = str(d.get("assigned_at") or "")
-        for lane in (d.get("lanes") or {}).values():
-            for g in lane.get("queue") or []:
-                try:
-                    n = int(g["number"])
-                except (KeyError, TypeError, ValueError):
-                    continue
-                if quand > dernier.get(n, ""):
-                    dernier[n] = quand
-    return dernier
-
-
-def marquer_servi(dossier: Path, numeros: Iterable[int], lane: str = "", note: str = "",
-                  quand: str | None = None) -> int:
-    dossier.mkdir(parents=True, exist_ok=True)
-    quand = quand or maintenant_iso()
-    lignes = [json.dumps({"issue": int(n), "quand": quand, "source": "servi",
-                          "lane": lane, "note": note}, ensure_ascii=False) for n in numeros]
-    with (dossier / "registre.jsonl").open("a", encoding="utf-8") as fh:
-        for ligne in lignes:
-            fh.write(ligne + "\n")
-    return len(lignes)
-
-
-# --- le cache des fils lus ---------------------------------------------------
+# --- le cache des PR lues ----------------------------------------------------
 
 def lire_cache(dossier: Path) -> dict[int, dict]:
-    chemin = dossier / "fils.json"
+    chemin = dossier / "prs.json"
     if not chemin.is_file():
         return {}
     try:
@@ -139,18 +83,10 @@ def lire_cache(dossier: Path) -> dict[int, dict]:
 
 def ecrire_cache(dossier: Path, cache: dict[int, dict]) -> None:
     dossier.mkdir(parents=True, exist_ok=True)
-    tmp = dossier / "fils.json.tmp"
+    tmp = dossier / "prs.json.tmp"
     tmp.write_text(json.dumps({str(k): v for k, v in sorted(cache.items())},
                               ensure_ascii=False, indent=0), encoding="utf-8")
-    tmp.replace(dossier / "fils.json")
-
-
-def dernier_marqueur(commentaires: list[dict]) -> str | None:
-    """Date du dernier commentaire dont la premiere ligne porte un marqueur de grain."""
-    dates = [c.get("createdAt") or "" for c in commentaires
-             if (c.get("body") or "").lstrip().startswith(MARQUEURS)]
-    dates = [d for d in dates if d]
-    return max(dates) if dates else None
+    tmp.replace(dossier / "prs.json")
 
 
 # --- l'ordre -----------------------------------------------------------------
@@ -161,8 +97,6 @@ def est_conteneur(issue: dict) -> bool:
 
 
 JAMAIS = "2099-12-31"
-BANDES = {0: "echue", 1: "a-trier", 2: "queue", 3: "a-trier"}
-PART_TRI = 0.25
 
 
 def plus_jours(iso: str, jours: int) -> str:
@@ -170,123 +104,111 @@ def plus_jours(iso: str, jours: int) -> str:
     return d.strftime("%Y-%m-%dT00:00:00Z")
 
 
-def echeance(decision: dict | None, dernier: str | None) -> str | None:
-    """Date explicite du prochain tirage, ou ``None`` si aucune decision n'est vivante.
+def moins_heures(iso: str, heures: int) -> str:
+    d = datetime.strptime(iso[:19], "%Y-%m-%dT%H:%M:%S") - timedelta(hours=int(heures))
+    return d.strftime("%Y-%m-%dT%H:%M:%SZ")
 
-    Une date ``prochain`` vaut tant que l'issue n'a pas ete servie depuis : servie
-    a la date ou apres, la decision est consommee. Une ``cadence`` (jours) prend
-    alors le relais : prochain tirage = dernier grain + cadence.
+
+def echeance(decision: dict | None, derniere_pr: str | None) -> str | None:
+    """Date avant laquelle une decision retient l'issue, ou ``None``.
+
+    Une date ``prochain`` vaut tant que l'issue n'a pas recu de PR depuis : une
+    PR a la date ou apres consomme la decision. Une ``cadence`` (jours) prend
+    alors le relais : l'issue est retenue jusqu'a derniere PR + cadence. Une
+    decision ne donne aucune priorite : echue, l'issue reprend sa place.
     """
     if not decision:
         return None
     prochain = decision.get("prochain")
     if prochain:
         p = str(prochain)[:10] + "T00:00:00Z"
-        if not dernier or dernier < p:
+        if not derniere_pr or derniere_pr < p:
             return p
     cadence = decision.get("cadence")
-    if cadence and dernier:
-        return plus_jours(dernier, int(cadence))
+    if cadence and derniere_pr:
+        return plus_jours(derniere_pr, int(cadence))
     return None
 
 
-def ordonner(issues: list[dict], connus: dict[int, str], cache: dict[int, dict],
-             lire_fils: LireFils, n: int, max_lectures: int = 200,
-             n_conteneurs: int = 10, decisions: dict[int, dict] | None = None,
-             maintenant: str | None = None,
-             part_tri: float = PART_TRI) -> tuple[list[dict], list[dict], int, int]:
+def ordonner(issues: list[dict], cache: dict[int, dict], lire_prs: LirePRs, n: int,
+             max_lectures: int = 200, n_conteneurs: int = 10,
+             decisions: dict[int, dict] | None = None,
+             maintenant: str | None = None) -> tuple[list[dict], list[dict], int, int]:
     """Rend les ``n`` premiers grains, les ``n_conteneurs`` premiers conteneurs, le
-    nombre de fils lus et le nombre d'issues en attente de leur date.
+    nombre d'issues lues et le nombre d'issues retenues par une decision.
 
-    Trois bandes, une seule cle dans chacune (decision mandataire du 28/11) :
+    Cle de tri (mandat du 30/11, deux dimensions) : date de la derniere PR
+    recue, la plus ancienne d'abord, une issue sans PR avant toutes les autres ;
+    puis date de creation, la plus vieille d'abord.
 
-    0. **echue** : une decision explicite (date ou cadence) est arrivee a terme ;
-       la plus en retard d'abord ;
-    1. **a-trier** : jamais servie et sans decision ; la plus ancienne d'abord.
-       Son premier grain est le triage, qui pose la decision. Cette bande prend
-       au plus ``part_tri`` des grains d'un tirage : un afflux d'issues neuves
-       n'affame pas la queue ;
-    2. **queue** : servie sans decision vivante ; la derniere intervention la plus
-       ancienne d'abord.
-
-    Une decision a echeance future retient l'issue jusqu'a sa date (``attente``).
-
-    Un EPIC recoit rarement un claim direct : il est rendu a part, au
-    coordinateur, qui lui decoupe une fille quand son tour vient.
-
-    Le rang connu d'une issue non lue est une borne basse : lire son fil ne peut
-    que la faire reculer (une intervention plus recente consomme une decision ou
-    deplace la cle). On ne sert donc une issue qu'une fois qu'aucune issue non
-    lue ne la precede ; sinon on lit d'abord, par lots, les non lues de tete. Le
-    budget de lectures epuise, la suite est servie dans l'ordre connu, avec
+    La date connue d'une issue non lue est une borne basse : lire ses PR ne peut
+    que la faire reculer. On ne sert donc une issue qu'une fois qu'aucune issue
+    non lue ne la precede ; sinon on lit d'abord, par lots, les non lues de tete.
+    Le budget de lectures epuise, la suite est servie dans l'ordre connu, avec
     ``fil_lu: False``.
     """
     decisions = decisions or {}
     maintenant = maintenant or maintenant_iso()
+    fraiche = moins_heures(maintenant, FRAICHEUR_H)
     par_num = {it["number"]: it for it in issues}
 
     def lu(num: int) -> bool:
         c = cache.get(num)
-        return bool(c) and c.get("lu_le", "") >= (par_num[num].get("updatedAt") or "")
+        return (bool(c) and "derniere_pr" in c
+                and c.get("lu_le", "") >= (par_num[num].get("updatedAt") or "")
+                and c.get("lu_a", "") >= fraiche)
 
-    def dernier(num: int) -> tuple[str | None, str]:
-        sources = []
-        if connus.get(num):
-            sources.append((connus[num], "servi"))
-        c = cache.get(num) or {}
-        if c.get("dernier_grain"):
-            sources.append((c["dernier_grain"], "fil"))
-        return max(sources) if sources else (None, "")
+    def pr(num: int) -> str | None:
+        return (cache.get(num) or {}).get("derniere_pr")
 
-    quota_tri = max(1, int(n * part_tri))
-    tri_servis = [0]
+    def cle(num: int) -> tuple[str, str, int]:
+        return (pr(num) or "", par_num[num].get("createdAt") or "", num)
 
-    def rang(num: int) -> tuple[int, str, str]:
-        date, source = dernier(num)
-        e = echeance(decisions.get(num), date)
-        if e is not None:
-            return (0, e, "decision") if e <= maintenant else (9, e, "decision")
-        if date is None:
-            bande = 1 if tri_servis[0] < quota_tri else 3
-            return (bande, par_num[num].get("createdAt") or "", "creation")
-        return (2, date, source)
+    def retenue(num: int) -> bool:
+        e = echeance(decisions.get(num), pr(num))
+        return e is not None and e > maintenant
 
-    en_attente = [m for m in par_num if rang(m)[0] == 9]
-    restants = [m for m in par_num if m not in set(en_attente)]
+    en_attente = [m for m in par_num if retenue(m)]
+    retenues = set(en_attente)
+    restants = [m for m in par_num if m not in retenues]
     servis: list[dict] = []
     conteneurs: list[dict] = []
     lectures = 0
     while restants and (len(servis) < n or len(conteneurs) < n_conteneurs):
-        restants.sort(key=lambda m: (rang(m)[:2], m))
+        restants.sort(key=cle)
         tete = restants[0]
         if lu(tete) or lectures >= max_lectures:
             restants.pop(0)
-            bande, date, source = rang(tete)
-            if bande == 9:  # la lecture a revele une decision a echeance future
+            if retenue(tete):  # la lecture a revele une PR qui fait courir une cadence
                 en_attente.append(tete)
                 continue
             it = par_num[tete]
             d = decisions.get(tete) or {}
+            derniere = pr(tete)
             entree = {"numero": tete, "titre": it.get("title") or "",
-                      "bande": BANDES[bande], "cle": date, "source_cle": source,
+                      "bande": "queue" if derniere else "sans-pr",
+                      "cle": derniere or it.get("createdAt") or "",
+                      "source_cle": "pr" if derniere else "creation",
+                      "derniere_pr": derniere, "derniere_visite": derniere,
+                      "creee": it.get("createdAt") or "",
                       "conteneur": est_conteneur(it), "fil_lu": lu(tete),
                       "cadence": d.get("cadence"), "restants": d.get("restants"),
                       "labels": it.get("labels_noms", [])}
             cible, borne = (conteneurs, n_conteneurs) if entree["conteneur"] else (servis, n)
             if len(cible) < borne:
                 cible.append(entree)
-                if bande in (1, 3) and not entree["conteneur"]:
-                    tri_servis[0] += 1
             continue
         a_lire = [m for m in restants if not lu(m)][:min(LOT, max_lectures - lectures)]
-        fils = lire_fils(a_lire)
-        if fils is None:  # lecture en panne : la suite est servie, honnetement non lue
+        prs = lire_prs(a_lire)
+        if prs is None:  # lecture en panne : la suite est servie, honnetement non lue
             lectures = max_lectures
             continue
         lectures += len(a_lire)
         for m in a_lire:
-            cache[m] = {"lu_le": par_num[m].get("updatedAt") or maintenant_iso(),
-                        "dernier_grain": dernier_marqueur(fils.get(m, []))}
+            dates = [d for d in prs.get(m, []) if d]
+            cache[m] = {"lu_le": par_num[m].get("updatedAt") or maintenant,
+                        "lu_a": maintenant,
+                        "derniere_pr": max(dates) if dates else None}
     return servis, conteneurs, lectures, len(en_attente)
 
 
@@ -306,34 +228,66 @@ def lister_issues() -> list[dict]:
     return issues
 
 
-def lire_fils_gh(numeros: list[int]) -> dict[int, list[dict]] | None:
-    """Les derniers commentaires de chaque issue, en un appel ; ``None`` si la lecture echoue."""
-    if not numeros:
-        return {}
+def dates_pr(noeuds: list[dict]) -> list[str]:
+    """Dates de creation des PR qui referencent l'issue, depuis ses ``timelineItems``."""
+    out = []
+    for nd in noeuds:
+        src = nd.get("source") or nd.get("subject") or {}
+        if src.get("__typename") == "PullRequest" and src.get("createdAt"):
+            out.append(src["createdAt"])
+    return out
+
+
+def _lire_lot_gh(numeros: list[int]) -> dict[int, list[str]] | None:
     proprio, nom = DEPOT.split("/")
+    pr = "... on PullRequest { createdAt }"
     champs = " ".join(
-        f"i{n}: issue(number: {n}) {{ comments(last: {COMMENTAIRES_LUS}) "
-        f"{{ nodes {{ createdAt body }} }} }}" for n in numeros)
+        f"i{n}: issue(number: {n}) {{ timelineItems(last: {PR_LUES}, itemTypes: "
+        f"[CROSS_REFERENCED_EVENT, CONNECTED_EVENT]) {{ nodes {{ "
+        f"... on CrossReferencedEvent {{ source {{ __typename {pr} }} }} "
+        f"... on ConnectedEvent {{ subject {{ __typename {pr} }} }} }} }} }}"
+        for n in numeros)
     requete = f'query {{ repository(owner: "{proprio}", name: "{nom}") {{ {champs} }} }}'
     try:
         data = json.loads(_gh(["api", "graphql", "-f", f"query={requete}"]))
     except (subprocess.SubprocessError, OSError, ValueError):
         return None
     repo = (data.get("data") or {}).get("repository") or {}
-    return {n: ((repo.get(f"i{n}") or {}).get("comments") or {}).get("nodes") or []
+    return {n: dates_pr(((repo.get(f"i{n}") or {}).get("timelineItems") or {}).get("nodes")
+                        or [])
             for n in numeros}
+
+
+def lire_prs_gh(numeros: list[int], lire_lot=None) -> dict[int, list[str]] | None:
+    """Les dates des PR liees a chaque issue ; ``None`` si une issue reste illisible.
+
+    Un lot qui echoue (502 : les vieux EPIC ont des historiques de milliers
+    d'evenements, mesure du 30/11) est coupe en deux, jusqu'a l'issue seule.
+    """
+    lire_lot = lire_lot or _lire_lot_gh
+    if not numeros:
+        return {}
+    lu = lire_lot(numeros)
+    if lu is not None:
+        return lu
+    if len(numeros) == 1:
+        return lire_lot(numeros)
+    moitie = len(numeros) // 2
+    gauche = lire_prs_gh(numeros[:moitie], lire_lot)
+    droite = lire_prs_gh(numeros[moitie:], lire_lot) if gauche is not None else None
+    return None if gauche is None or droite is None else {**gauche, **droite}
 
 
 # --- les decisions explicites (champs d'un GitHub Project) -------------------
 #
 # Chaque issue peut porter, dans un Project dedie, trois champs :
 #   - « Prochain tirage » (date) : l'issue n'est pas servie avant ; a terme elle
-#     passe en tete (bande echue) ;
-#   - « Cadence (j) » (nombre) : apres chaque grain, prochain tirage = dernier
-#     grain + cadence ;
+#     reprend sa place dans l'ordre, sans priorite ;
+#   - « Cadence (j) » (nombre) : apres chaque PR, l'issue est retenue jusqu'a
+#     derniere PR + cadence ;
 #   - « Grains restants » (nombre) : prevision, informative.
-# Sans decision, une issue servie repart en queue. Les champs sont poses a
-# l'APPROVE par le coordinateur (ou par le mainteneur dans le tableau).
+# Sans decision, une issue qui recoit une PR repart en queue. Les champs sont
+# poses a l'APPROVE par le coordinateur (ou par le mainteneur dans le tableau).
 #
 # Garde (consigne mainteneur du 28/11) : une cadence ou une date a moins de
 # CADENCE_MIN jours n'est acceptee qu'avec ``--consolidation``. Les cas chauds ne
@@ -483,59 +437,60 @@ def creer_projet_gh(proprio: str, titre: str) -> int:
     return int(p["number"])
 
 
-# --- couverture : toutes les issues sont-elles visitees ? -------------------
+# --- couverture : combien d'issues attendent une PR ? ------------------------
 
-def couverture(issues: list[dict], connus: dict[int, str], cache: dict[int, dict],
-               decisions: dict[int, dict], maintenant: str) -> dict:
-    """Mesure ce que le mainteneur demande de surveiller : aucune issue oubliee."""
+def couverture(issues: list[dict], cache: dict[int, dict], decisions: dict[int, dict],
+               maintenant: str) -> dict:
+    """Ce que le mainteneur demande de surveiller : les issues qui attendent une PR.
+
+    Seules les issues dont les PR ont ete lues (une fois, a n'importe quel tirage)
+    sont comptees ; les autres sont rendues a part, ``non_lues``.
+    """
     limite = plus_jours(maintenant, -VIEILLE_JOURS)
-    jamais, vieilles, plus_vieille = 0, 0, None
+    sans_pr, sans_pr_14j, non_lues, plus_vieille = 0, 0, 0, None
     for it in issues:
         num = it["number"]
-        dates = [d for d in (connus.get(num), (cache.get(num) or {}).get("dernier_grain")) if d]
-        dernier = max(dates) if dates else None
-        ref = dernier or it.get("createdAt") or ""
-        if dernier is None:
-            jamais += 1
+        c = cache.get(num)
+        if not c or "derniere_pr" not in c:
+            non_lues += 1
+            continue
+        ref = c["derniere_pr"] or it.get("createdAt") or ""
+        if c["derniere_pr"] is None:
+            sans_pr += 1
         if ref < limite:
-            vieilles += 1
-        if plus_vieille is None or ref < plus_vieille[1]:
-            plus_vieille = (num, ref)
+            sans_pr_14j += 1
+        if plus_vieille is None or (c["derniere_pr"] or "", it.get("createdAt") or "") < plus_vieille[1]:
+            plus_vieille = (num, (c["derniere_pr"] or "", it.get("createdAt") or ""))
     courtes = sorted(n for n, d in decisions.items()
                      if d.get("cadence") and d["cadence"] < CADENCE_MIN)
-    return {"jamais_servies": jamais, "non_vues_depuis_14j": vieilles,
-            "plus_vieille": ({"numero": plus_vieille[0], "depuis": plus_vieille[1]}
-                             if plus_vieille else None),
+    return {"sans_pr": sans_pr, "sans_pr_depuis_14j": sans_pr_14j, "non_lues": non_lues,
+            "plus_vieille": ({"numero": plus_vieille[0],
+                              "derniere_pr": plus_vieille[1][0] or None,
+                              "creee": plus_vieille[1][1]} if plus_vieille else None),
             "decisions": len(decisions), "cadences_sous_7j": courtes}
 
 
 # --- commandes ---------------------------------------------------------------
 
-def tirer(n: int, issues: list[dict], dossier: Path, tirages: Path,
-          lire_fils: LireFils, max_lectures: int, n_conteneurs: int = 10,
-          decisions: dict[int, dict] | None = None, etat_decisions: str = "aucune",
-          maintenant: str | None = None) -> dict:
+def tirer(n: int, issues: list[dict], dossier: Path, lire_prs: LirePRs, max_lectures: int,
+          n_conteneurs: int = 10, decisions: dict[int, dict] | None = None,
+          etat_decisions: str = "aucune", maintenant: str | None = None) -> dict:
     maintenant = maintenant or maintenant_iso()
     decisions = decisions or {}
     urne = [it for it in issues if LABELS_URNE & set(it["labels_noms"])]
     pause = [it for it in issues if LABELS_PAUSE & set(it["labels_noms"])
              and not LABELS_URNE & set(it["labels_noms"])]
     exclus = {it["number"] for it in urne + pause}
-    connus = lire_tirages(tirages)
-    for num, quand in lire_registre(dossier).items():
-        if quand > connus.get(num, ""):
-            connus[num] = quand
     cache = lire_cache(dossier)
     servables = [it for it in issues if it["number"] not in exclus]
     servis, conteneurs, lectures, attente = ordonner(
-        servables, connus, cache, lire_fils, n, max_lectures, n_conteneurs,
-        decisions, maintenant)
+        servables, cache, lire_prs, n, max_lectures, n_conteneurs, decisions, maintenant)
     ecrire_cache(dossier, cache)
     urne.sort(key=lambda it: it.get("updatedAt") or "")
-    return {"tapis": "simple", "maintenant": maintenant, "ouvertes": len(issues),
-            "urne": len(urne), "pause": len(pause), "fils_lus": lectures,
-            "en_attente": attente, "decisions": etat_decisions,
-            "couverture": couverture(servables, connus, cache, decisions, maintenant),
+    return {"tapis": "simple", "ordre": "derniere PR puis creation", "maintenant": maintenant,
+            "ouvertes": len(issues), "urne": len(urne), "pause": len(pause),
+            "fils_lus": lectures, "en_attente": attente, "decisions": etat_decisions,
+            "couverture": couverture(servables, cache, decisions, maintenant),
             "grains": servis, "conteneurs": conteneurs,
             "urne_plus_vieilles": [{"numero": it["number"], "titre": it.get("title") or ""}
                                    for it in urne[:20]]}
@@ -545,20 +500,23 @@ def texte(r: dict) -> str:
     c = r["couverture"]
     pv = c["plus_vieille"] or {}
     lignes = [(f"Tapis simple, {r['maintenant']} : {r['ouvertes']} issues ouvertes, "
-               f"{r['urne']} dans l'urne, {r['pause']} en pause, {r['en_attente']} en attente "
-               f"de leur date, {r['fils_lus']} fils lus ; decisions : {r['decisions']}."),
-              (f"Couverture : {c['jamais_servies']} jamais servies, "
-               f"{c['non_vues_depuis_14j']} non vues depuis 14 j, "
-               f"plus vieille #{pv.get('numero')} ({str(pv.get('depuis'))[:10]}), "
-               f"cadences sous 7 j : {c['cadences_sous_7j'] or 'aucune'}."),
+               f"{r['urne']} dans l'urne, {r['pause']} en pause, {r['en_attente']} retenues "
+               f"par leur date, {r['fils_lus']} issues lues ; decisions : {r['decisions']}."),
+              (f"Couverture : {c['sans_pr']} issues sans aucune PR, "
+               f"{c['sans_pr_depuis_14j']} sans PR depuis 14 j, {c['non_lues']} non lues, "
+               f"plus vieille #{pv.get('numero')} (derniere PR "
+               f"{str(pv.get('derniere_pr') or 'aucune')[:10]}, creee "
+               f"{str(pv.get('creee'))[:10]}), cadences sous 7 j : "
+               f"{c['cadences_sous_7j'] or 'aucune'}."),
               ""]
     for titre, liste in (("Grains (files des workers)", r["grains"]),
                          ("Conteneurs a decouper (coordinateur)", r["conteneurs"])):
         lignes.append(titre + " :")
         for i, g in enumerate(liste, 1):
-            lu = "" if g["fil_lu"] else " (fil non lu)"
-            lignes.append(f"{i:3d}. #{g['numero']} {g['bande']} {g['cle'][:10]} "
-                          f"({g['source_cle']}){lu} {g['titre'][:90]}")
+            lu = "" if g["fil_lu"] else " (non lue)"
+            pr = (g.get("derniere_pr") or "aucune PR")[:10]
+            lignes.append(f"{i:3d}. #{g['numero']} {pr} creee {g['creee'][:10]}{lu} "
+                          f"{g['titre'][:90]}")
         lignes.append("")
     return "\n".join(lignes)
 
@@ -583,10 +541,6 @@ def main(argv: list[str] | None = None) -> int:
     t.add_argument("--conteneurs", type=int, default=10, help="EPIC rendus a part")
     t.add_argument("--max-lectures", type=int, default=300)
     t.add_argument("--json", action="store_true")
-    s = sous.add_parser("servi", help="drapeau manuel : ces issues ont recu un grain")
-    s.add_argument("numeros", nargs="+", type=int)
-    s.add_argument("--lane", default="")
-    s.add_argument("--note", default="")
     pl = sous.add_parser("planifier", help="poser la decision de prochain tirage")
     pl.add_argument("numeros", nargs="+", type=int)
     quand = pl.add_mutually_exclusive_group()
@@ -603,10 +557,6 @@ def main(argv: list[str] | None = None) -> int:
     cp.add_argument("--titre", default="CoursIA -- Tapis")
     args = p.parse_args(argv)
 
-    if args.cmd == "servi":
-        k = marquer_servi(store_dir(), args.numeros, args.lane, args.note)
-        print(f"{k} issue(s) marquee(s) servie(s) : elles repartent en queue.")
-        return 0
     if args.cmd == "creer-projet":
         try:
             num = creer_projet_gh(args.owner, args.titre)
@@ -648,7 +598,7 @@ def main(argv: list[str] | None = None) -> int:
         decisions = lire_decisions_gh(*cible)
         etat = (f"{cible[0]}/{cible[1]}" if decisions is not None
                 else f"{cible[0]}/{cible[1]} ILLISIBLE (tirage degrade, sans decisions)")
-    r = tirer(args.n, issues, store_dir(), draws_dir(), lire_fils_gh, args.max_lectures,
+    r = tirer(args.n, issues, store_dir(), lire_prs_gh, args.max_lectures,
               args.conteneurs, decisions or {}, etat)
     print(json.dumps(r, ensure_ascii=False, indent=1) if args.json else texte(r))
     return 0
