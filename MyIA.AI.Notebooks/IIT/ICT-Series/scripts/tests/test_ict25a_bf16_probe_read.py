@@ -126,6 +126,22 @@ def test_le_lecteur_ignore_un_repertoire_sans_adaptateur(tmp_path):
     assert [item[3] for item in trouves] == [0]
 
 
+def test_le_lecteur_signale_une_racine_absente_sans_lever(tmp_path, monkeypatch,
+                                                           capsys):
+    """Une racine d'adaptateurs absente est le cas "rien a lire"."""
+    racine = _racine_stable(tmp_path, monkeypatch)
+    absents = racine / "adaptateurs_absents"
+    assert lecteur.lister_adaptateurs(absents) == []
+
+    rc = lecteur.main([
+        "--base", "Qwen/Qwen3.5-2B-Base",
+        "--adapters", str(absents),
+        "--out", str(racine / "lecture"),
+    ])
+    assert rc == 1
+    assert "aucun adaptateur trouve" in capsys.readouterr().err
+
+
 def test_la_lecture_ecrit_un_npz_et_un_manifeste_par_adaptateur(_rejeu):
     racine, adaptateurs = _rejeu
     _adaptateur(adaptateurs, "N_s0")

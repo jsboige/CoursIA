@@ -88,9 +88,15 @@ def lister_adaptateurs(racine: Path) -> list[tuple[str, Path, str, int]]:
     """Les adaptateurs presents, tries par (bras, graine).
 
     Un repertoire qui n'est pas un adaptateur (`adapter_config.json` absent) est
-    ignore : le runner ecrit d'autres choses a cote des adaptateurs.
+    ignore : le runner ecrit d'autres choses a cote des adaptateurs. Une
+    **racine absente** n'est pas une erreur : c'est le cas "aucun adaptateur a
+    lire", et le lecteur doit le dire sur une ligne, pas lever une
+    `FileNotFoundError` (le cas mesure : la racine 0.8B du rejeu n'existe pas
+    sur ce siege).
     """
     trouves: list[tuple[str, Path, str, int]] = []
+    if not racine.is_dir():
+        return trouves
     for dossier in sorted(racine.iterdir()):
         if not dossier.is_dir():
             continue
