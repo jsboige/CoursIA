@@ -41,7 +41,7 @@
 1. **CosyVoice3-0.5B-2512** — Apache-2.0, FR natif, zero-shot, SOTA 2025/12, ~5 GB VRAM.
 2. **Qwen3-TTS-12Hz-1.7B** — Apache-2.0, VoiceDesign NL, clone 3 s, remplace FishAudio S2-Pro + Qwen3-TTS VoiceDesign existants.
 3. **Zonos-v0.1-transformer** — Apache-2.0, 6 GB, contrôle émotion + pitch, RTF 2×.
-4. *(option)* **Higgs TTS 2** — si la license CC-BY-NC-SA-4.0 est acceptable (audiobook interne cours = OK, redistribution publique = à arbitrer user).
+4. *(option)* **Higgs TTS 2** — licence CC-BY-NC-SA-4.0 : **admissible avec mention** « produit à fin d'enseignement, sans usage commercial » ; elle n'est plus à arbitrer par le user (#17586, décision du 29/11).
 
 ## Plan de banc séquentiel
 
