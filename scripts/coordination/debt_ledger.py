@@ -2932,7 +2932,29 @@ def _publish_attempt(
         # de la garde et la fenetre GPU etait refusee en fail-closed.
         rc, _, err = _git(["push", "--no-verify", remote, push_ref], cwd=worktree)
         if rc != 0:
-            return None  # rejet (probablement non-fast-forward) : UN retry au-dessus
+            # Le refus se distingue par SA NATURE, pas par le retour du
+            # compteur de tentatives. Un non-fast-forward (la tete distante a
+            # bouge) se rejoue ; une AUTHENTIFICATION refusee (rc 128,
+            # « Repository not found » sur un depot prive sans jeton) ne se
+            # rejoue JAMAIS : le message « concurrence » et son remede
+            # « relancer » y sont faux, et la fenetre GPU reste fermee pour
+            # une cause qui ne se repare qu'en fournissant des identifiants.
+            #
+            # La discrimination se fait par le CODE DE SORTIE de git, jamais
+            # par le TEXTE de stderr : ce texte est localise (gettext) et un
+            # siege francophone n'y verrait pas les chaines anglaises.
+            # rc 1 = refus de contenu (non-fast-forward) ; rc 128 = erreur
+            # fatale du transport ou des identifiants.
+            if rc == 1:
+                return None  # refus de contenu : UN retry au-dessus
+            raise LedgerError(
+                "GIT_PUSH_FATAL",
+                f"push {remote}/{GIT_LEDGER_BRANCH} echoue (rc={rc}) : "
+                f"{_git_reason(err)} ; ce refus n'est PAS une concurrence -- "
+                "un rejeu ne le reparera pas. Verifier l'identite git du "
+                "depot PRIVE (jeton exporte dans l'environnement du "
+                "processus) ; rien n'a ete pousse, le spool est intact",
+            )
         # Belt : le ref distant doit porter NOTRE sha. Un push « reussi » qui
         # publierait autre chose est un echec silencieux du point de vue de
         # l'etat de la flotte -- il est donc refuse ici, explicitement.
