@@ -128,6 +128,60 @@ def is_historical_record(path: str) -> bool:
     return "fixtures" in path.split("/") and "snapshot" in name
 
 
+def read_blobs_batch(tree_oids: dict[str, str], paths: list[str]) -> dict[str, bytes]:
+    """Lit les blobs de `paths` en UN sous-processus (`git cat-file --batch`).
+
+    `--batch` n'accepte que des OIDs ; on les puise dans la carte path->oid
+    du `ls-tree`. Le cout d'un spawn de sous-processus est le facteur dominant
+    quand la pres-election `git grep` rend beaucoup de candidats (un basename
+    frequent) : un spawn par fichier y multiplicait le cout, et la tete
+    #28804 ne rendait pas en quelques minutes. Un seul `--batch` le borre.
+
+    Le parse du protocole est BINAIRE : chaque enregistrement est
+    `<oid> blob <size>\n<content de `size` octets>\n` (ou `<oid> missing\n`).
+    Le contenu est lu sur EXACTEMENT `size` octets -- et non sur un cadre
+    texte -- ce qui est robuste a un contenu qui ressemblerait a un entete ;
+    la trame texte s'etait desynchronisee en mesure sur un README de
+    GenAI/Audio. Les enregistments reviennent dans l'ordre des OIDs fournis,
+    donc on les recole par paire (path, oid) ordonnee, robuste a deux
+    chemins qui partagent le meme oid (contenu identique).
+    """
+    pairs = [(p, tree_oids[p]) for p in paths if p in tree_oids]
+    if not pairs:
+        return {}
+    r = subprocess.run(
+        ["git", "-C", REPO_ROOT, "cat-file", "--batch"],
+        input=("\n".join(oid for _, oid in pairs) + "\n").encode("utf-8"),
+        capture_output=True,
+    )
+    if r.returncode != 0:
+        raise SystemExit(
+            f"INSTRUMENT: git cat-file --batch -> rc={r.returncode}: "
+            f"{r.stderr.decode('utf-8', 'replace').strip()}")
+    out = r.stdout
+    res: dict[str, bytes] = {}
+    pos, n, idx = 0, len(out), 0
+    while pos < n and idx < len(pairs):
+        nl = out.find(b"\n", pos)
+        if nl < 0:
+            break
+        parts = out[pos:nl].split(b" ")
+        if len(parts) == 3 and parts[1] == b"blob":
+            try:
+                size = int(parts[2])
+            except ValueError:
+                break
+            res[pairs[idx][0]] = out[nl + 1: nl + 1 + size]
+            pos = nl + 1 + size
+            if pos < n and out[pos:pos + 1] == b"\n":
+                pos += 1
+        else:
+            # `<oid> missing` (ou ligne inattendue) : on saute l'entete.
+            pos = nl + 1
+        idx += 1
+    return res
+
+
 def parse_name_status(out: str) -> tuple[set[str], dict[str, str]]:
     """Extrait (supprimes, renommages old->new) d'un `diff --name-status`."""
     removed: set[str] = set()
@@ -320,11 +374,13 @@ def main(argv: list[str] | None = None) -> int:
     # (un lien peut resoudre vers un binaire ou un derive -- ce qui compte est
     # que sa cible existe, pas sa nature).
     tree_files: set[str] = set()
+    tree_oids: dict[str, str] = {}
     for line in git("ls-tree", "-r", head).splitlines():
         meta, _, path = line.partition("\t")
         parts = meta.split()
         if len(parts) >= 3 and parts[1] == "blob":
             tree_files.add(path)
+            tree_oids[path] = parts[2]
 
     def resolver(basename: str, consumer: str) -> bool:
         cdir = posixpath.dirname(consumer)
@@ -356,26 +412,26 @@ def main(argv: list[str] | None = None) -> int:
                  and not is_historical_record(p)
                  and os.path.splitext(p)[1].lower() not in BINARY_SUFFIXES]
 
-    # Lecture des contenus candidats. La pres election git grep rend le lot
-    # minuscule (dizaines de fichiers) : un sous-processus par fichier, pas de
-    # protocole --batch a cadrer. Une trame batch a desynchronise en mesure
-    # sur l'arbre reel (entete nue sur un README de GenAI/Audio) ; la lecture
-    # unitaire n'a pas de trame a casser.
+    # Lecture des contenus candidats en UN seul sous-processus (git
+    # cat-file --batch) : la pres election git grep rend des dizaines a des
+    # centaines de candidats des que le basename est frequent, et un spawn
+    # par fichier y multiplicait le cout (la tete #28804 ne rendait pas en
+    # quelques minutes). Le parse BINAIRE du protocole --batch est robuste a
+    # un contenu qui ressemblerait a un entete (la trame texte s'etait
+    # desynchronisee sur un README de GenAI/Audio).
+    blobs = read_blobs_batch(tree_oids, consumers)
     findings: list[dict[str, str]] = []
     scanned = skipped_big = 0
     for path in consumers:
-        r = subprocess.run(
-            ["git", "-C", REPO_ROOT, "cat-file", "blob", f"{head}:{path}"],
-            capture_output=True,
-        )
-        if r.returncode != 0:
-            # Chemin quote par git (accents) ou evasion : sans consequence,
-            # la couverture de ces fichiers est perdue sans faux verdict.
+        data = blobs.get(path)
+        if data is None:
+            # Chemin quote par git (accents) ou absent : sans consequence,
+            # la couverture de ce fichier est perdue sans faux verdict.
             continue
-        if len(r.stdout) > MAX_CONSUMER_BYTES:
+        if len(data) > MAX_CONSUMER_BYTES:
             skipped_big += 1
             continue
-        blob = r.stdout.decode("utf-8", "replace")
+        blob = data.decode("utf-8", "replace")
         scanned += 1
         if not any(b in blob for b in basenames):
             continue

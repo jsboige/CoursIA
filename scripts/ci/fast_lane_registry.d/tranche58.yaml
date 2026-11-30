@@ -1,0 +1,38 @@
+# TRANCHE58 -- garde extraction-orphelins (#13902), portee au registre en
+# donnees lors de la reparation de la PR #28126 a la suite de #28117 (registre
+# en fast_lane_registry.d/).
+#
+# Renumerotee a 58 : TRANCHE57 est pris par la conformite differentielle des
+# carnets Rust (#27132, renumerotee le 27/11) et TRANCHE56 par le cliquet de
+# longueur de chemin (#27676) sur origin/main. La tranche de cette PR portait
+# TRANCHE57 dans le monolithe de la branche ; sans renumerotation, les deux
+# blocs portaient le meme nom et l'un masquait l'autre dans le chargeur.
+#
+# TRANCHE 58 -- orphelins d'extraction (base vs PR) (#13902, incident #27119).
+# Quand une PR retire un fichier de l'arbre -- extraction vers un sous-module,
+# deplacement de serie, renommage -- chaque fichier restant qui reference
+# l'ancien chemin devient un orphelin : lien de navigation mort, cle de
+# baseline en suspens, import casse.
+#
+# `paths` est VIDE : la surveillance porte sur TOUTE PR qui supprime ou
+# deplace un chemin, quel que soit le dossier touche -- le declencheur ne
+# peut pas se reduire a des globs d'actifs. Le cout est borne par la sortie
+# immédiate quand le diff ne supprime rien.
+#
+# `pre_argv` fait prouver l'organe avant de lui faire rendre un verdict : un
+# detecteur qui ne peut pas prouver qu'il tire est indiscernable d'un
+# detecteur debranche (lecon #11685/#12817). `diff_bounded=True` : le verdict
+# est un DELTA (les chemins supprimes/deplaces par la PR), jamais un heritage
+# de `main`.
+group: TRANCHE58
+guards:
+  -
+    name: "Extraction orphans (base vs PR)"
+    argv: ["python", "scripts/ci/check_extraction_orphans.py", "--base", "{base_ref}", "--head", "HEAD"]
+    source: "native"
+    paths: []
+    blocking: true
+    needs_base: true
+    pre_argv: ["python", "scripts/ci/check_extraction_orphans.py", "--self-test"]
+    diff_bounded: true
+    absorbed: true

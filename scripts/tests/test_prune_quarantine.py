@@ -117,6 +117,33 @@ def _fake_exdev_on(monkeypatch, target: Path):
     monkeypatch.setattr(pmw.os, "replace", _replace)
 
 
+def _fake_cross_volume_on(monkeypatch, target: Path):
+    """Force le chemin « volumes differents » pour BOTHENAMES de
+    renommage atomique : `os.replace` (le deplaceur de la production) et
+    `os.rename` (celui que `shutil.move` tente en premier).
+
+    C'est la situation REELLE de ce siege : la quarantaine est sur C:,
+    le depot sur D:. Les deux renommages echouent, le geste doit alors
+    passer par une copie suivie d'une suppression qui tolere le
+    lecture-seule -- sinon la charge utile est recopiee a chaque passe.
+    """
+    real_replace = os.replace
+    real_rename = os.rename
+
+    def _replace(src, dst, *args, **kwargs):
+        if Path(src) == target:
+            raise OSError(errno.EXDEV, "EXDEV simule")
+        return real_replace(src, dst, *args, **kwargs)
+
+    def _rename(src, dst, *args, **kwargs):
+        if Path(src) == target:
+            raise OSError(errno.EXDEV, "EXDEV simule")
+        return real_rename(src, dst, *args, **kwargs)
+
+    monkeypatch.setattr(pmw.os, "replace", _replace)
+    monkeypatch.setattr(pmw.os, "rename", _rename)
+
+
 def _nested_submodule(wt: Path, rel: str) -> Path:
     """Cree `<gitdir>/modules/<rel>` avec de VRAIS objets.
 
@@ -226,11 +253,50 @@ class TestPreservationProof:
             "/ailleurs/objects\n", encoding="utf-8")
         assert pmw._gitdir_is_readable(gitdir) == (False, "objects-alternates")
 
-    def test_gitdir_vide_n_est_pas_une_preservation(self, tmp_path):
-        """0 objet = le deplacement aurait vide la copie : refus, pas succes."""
+    def test_gitdir_vide_sans_releve_avant_est_un_refus(self, tmp_path):
+        """SANS relevé AVANT, on ne sait pas si le magasin etait deja vide :
+        le contrat strict historique tient -- 0 objet = refus, pas succes."""
         gitdir = tmp_path / "g"
         _git("init", "-q", "--bare", str(gitdir))
         assert pmw._gitdir_is_readable(gitdir) == (False, "objects-empty")
+
+    def test_magasin_deja_vide_avant_le_deplacement_est_accepte(self, tmp_path):
+        """AVEC releve avant : un magasin DEJA vide ne perd rien.
+
+        Le deplacement est un mouvement, pas une creation : `avant == apres
+        == 0` prouve qu'aucun objet n'a disparu. Refuser ici faisait
+        RESTORER le `modules/` puis recopier toute la charge utile (~2 Gio)
+        a chaque passe (#28755)."""
+        gitdir = tmp_path / "g"
+        _git("init", "-q", "--bare", str(gitdir))
+        assert pmw._gitdir_is_readable(gitdir, before=0) == (
+            True, "already-empty-before-move")
+
+    def test_magasin_retreci_par_le_deplacement_est_refuse(self, tmp_path):
+        """AVEC releve avant : un magasin qui a RETRECI a perdu des objets.
+
+        C'est le seul refus que le releve autorise -- la perte, pas
+        l'etat vide."""
+        gitdir = tmp_path / "g"
+        _git("init", "-q", "--bare", str(gitdir))
+        seed = tmp_path / "s.txt"
+        seed.write_text("x\n", encoding="utf-8")
+        _git("--git-dir", str(gitdir), "hash-object", "-w", str(seed))
+        avant = _count_objects(gitdir)
+        assert avant > 0
+        assert pmw._gitdir_is_readable(gitdir, before=avant + 1) == (
+            False, "objects-shrank")
+
+    def test_magasin_preserve_est_lisible_avec_releve_avant(self, tmp_path):
+        """AVEC releve avant : rien ne s'est perdu -> lisible."""
+        gitdir = tmp_path / "g"
+        _git("init", "-q", "--bare", str(gitdir))
+        seed = tmp_path / "s.txt"
+        seed.write_text("x\n", encoding="utf-8")
+        _git("--git-dir", str(gitdir), "hash-object", "-w", str(seed))
+        avant = _count_objects(gitdir)
+        assert avant > 0
+        assert pmw._gitdir_is_readable(gitdir, before=avant) == (True, "")
 
     def test_gitdir_avec_objets_est_lisible(self, tmp_path):
         gitdir = tmp_path / "g"
@@ -240,6 +306,66 @@ class TestPreservationProof:
         _git("--git-dir", str(gitdir), "hash-object", "-w", str(seed))
         ok, why = pmw._gitdir_is_readable(gitdir)
         assert (ok, why) == (True, "")
+
+
+class TestMagasinDejaVide:
+    """Bout-en-bout : un gitdir de sous-module SANS objet est un magasin
+    VIDE, pas un magasin PERDU.
+
+    La preuve se faisait apres le deplacement : le compte etait 0, donc
+    refus (`quarantine-unreadable:objects-empty`), donc RESTAURATION du
+    `modules/`, donc la passe suivante recopiait tout. Le releve AVANT
+    departage les deux : deja vide (rien perdu) vs retreci (perte)."""
+
+    def test_quarantine_accepte_un_magasin_deja_vide(self, tmp_path):
+        wt = _real_worktree(tmp_path)
+        modules = pmw.worktree_gitdir(str(wt)) / "modules"
+        sub = modules / "Vide"
+        sub.mkdir(parents=True)
+        proc = _git("init", "-q", "--bare", str(sub))
+        assert proc.returncode == 0, proc.stderr
+        assert _count_objects(sub) == 0, "le magasin est vide par construction"
+
+        ok, msg, info = pmw.quarantine_worktree_modules(
+            str(wt), tmp_path / "q", "dest")
+        assert ok is True, msg
+        assert info["preserved"] is True
+        assert [m["readable"] for m in info["modules"]] == [True]
+        moved = Path(info["quarantine"]) / "modules" / "Vide"
+        assert moved.is_dir(), "le gitdir est DEPLACE, pas supprime"
+        assert _count_objects(moved) == 0
+
+    def test_quarantine_refuse_un_magasin_retreci(self, tmp_path,
+                                                  monkeypatch):
+        """Le releve AVANT doit REFUSER une perte reelle (retrecissement)."""
+        wt = _real_worktree(tmp_path)
+        modules = pmw.worktree_gitdir(str(wt)) / "modules"
+        sub = modules / "Plein"
+        sub.mkdir(parents=True)
+        proc = _git("init", "-q", "--bare", str(sub))
+        assert proc.returncode == 0, proc.stderr
+        seed = wt.parent / "seed.txt"
+        seed.write_text("contenu a objectiver\n", encoding="utf-8")
+        proc = _git("--git-dir", str(sub), "hash-object", "-w", str(seed))
+        assert proc.returncode == 0, proc.stderr
+
+        # Le magasin PERDU des objets pendant le deplacement : le releve
+        # AVANT le voit, la preuve apres ne peut plus le cacher.
+        vrai_count = pmw._gitdir_object_count
+
+        def count_menti(gitdir):
+            if gitdir.name == "Plein":
+                return vrai_count(gitdir) + 5
+            return vrai_count(gitdir)
+
+        monkeypatch.setattr(pmw, "_gitdir_object_count", count_menti)
+
+        ok, why, info = pmw.quarantine_worktree_modules(
+            str(wt), tmp_path / "q", "dest")
+        assert not ok, "un magasin retreci doit etre refuse"
+        assert why.startswith("quarantine-unreadable:"), why
+        assert "objects-shrank" in why, why
+        assert info["preserved"] is False
 
 
 # ---------------------------------------------------------------------------
@@ -281,9 +407,16 @@ class TestQuarantineWorktreeModules:
     def test_destination_existante_refusee(self, tmp_path):
         wt = _real_worktree(tmp_path)
         _bare_submodules(wt, ["A"])
-        (tmp_path / "q" / "dest").mkdir(parents=True)
+        # La racine doit etre celle de l'organe -- marquee -- pour que le
+        # refus porte sur la DESTINATION et non sur la propriete de la
+        # racine (#28833) : une racine sans marqueur est refusee avant tout.
+        q = tmp_path / "q"
+        q.mkdir()
+        (q / pmw.QUARANTINE_MARKER).write_text(
+            pmw.QUARANTINE_MARKER_TEXT, encoding="utf-8")
+        (q / "dest").mkdir(parents=True)
         ok, msg, info = pmw.quarantine_worktree_modules(
-            str(wt), tmp_path / "q", "dest")
+            str(wt), q, "dest")
         assert ok is False
         assert msg == "quarantine-destination-exists"
         assert info is None
@@ -355,6 +488,60 @@ class TestQuarantineWorktreeModules:
             str(wt), wt / "q", "dest")
         assert ok is False
         assert msg == "quarantine-root-inside-worktree"
+
+    def test_racine_preexistante_sans_marqueur_refusee_avant_toute_ecriture(
+            self, tmp_path):
+        """Une racine qui existe SANS le marqueur n'est pas celle de
+        l'organe. L'ADOPTER (y ecrire le marqueur) la declarerait purgeable :
+        `purge_quarantine` etant fail-closed sur ce seul temoin, une purge
+        ulterieure retirerait alors SES enfants, qui ne sont pas les notres
+        (#28833, meme garde que la voie archives depuis #28687).
+
+        Refus nomme AVANT toute ecriture : le fichier temoin reste intact,
+        aucun marqueur n'est pose, aucun sous-repertoire n'est cree, et le
+        `modules/` du worktree n'a pas bouge.
+        """
+        wt = _real_worktree(tmp_path)
+        _bare_submodules(wt, ["A"])
+        q = tmp_path / "q"
+        q.mkdir()
+        witness = q / "temoin.txt"
+        witness.write_text("contenu etranger", encoding="utf-8")
+
+        ok, msg, info = pmw.quarantine_worktree_modules(str(wt), q, "dest")
+
+        assert ok is False
+        assert msg == f"quarantine-root-not-ours:{q}", msg
+        assert info is None
+        assert witness.read_text(encoding="utf-8") == "contenu etranger"
+        assert not (q / pmw.QUARANTINE_MARKER).exists()
+        assert sorted(p.name for p in q.iterdir()) == ["temoin.txt"]
+        assert (pmw.worktree_gitdir(str(wt)) / "modules" / "A").is_dir(), (
+            "un refus ne deplace rien")
+
+    @pytest.mark.parametrize("layout", ["vide", "dest-seule", "dest-fichier"])
+    def test_racine_sans_marqueur_refusee_quel_que_soit_son_contenu(
+            self, tmp_path, layout):
+        """Le contenu d'une racine ne prouve rien : ni le vide, ni le NOM de
+        notre propre sous-repertoire -- en dossier ou en simple fichier --
+        ne fait d'une racine preexistante une racine de l'organe."""
+        wt = _real_worktree(tmp_path)
+        _bare_submodules(wt, ["A"])
+        q = tmp_path / "q"
+        q.mkdir()
+        dest = q / "dest"
+        if layout == "dest-seule":
+            dest.mkdir()
+        elif layout == "dest-fichier":
+            dest.write_text("un fichier", encoding="utf-8")
+        before = sorted(str(p.relative_to(q)) for p in q.rglob("*"))
+
+        ok, msg, _ = pmw.quarantine_worktree_modules(str(wt), q, "dest")
+
+        assert ok is False
+        assert msg.startswith("quarantine-root-not-ours:"), msg
+        assert sorted(str(p.relative_to(q)) for p in q.rglob("*")) == before
+        assert not (q / pmw.QUARANTINE_MARKER).exists()
         assert (pmw.worktree_gitdir(str(wt)) / "modules" / "A").is_dir()
 
 
@@ -495,7 +682,7 @@ class TestPurgeQuarantine:
         ok, msg, info = pmw.purge_quarantine(tmp_path / "absent")
         assert (ok, msg) == (True, "")
         assert info == {"root": str(tmp_path / "absent"),
-                        "removed": [], "bytes": 0}
+                        "removed": [], "bytes": 0, "preserved": []}
 
     def test_racine_sans_marqueur_refusee(self, tmp_path):
         root = tmp_path / "q"
@@ -519,6 +706,30 @@ class TestPurgeQuarantine:
         assert info["bytes"] == 10
         assert not (root / "d1").exists()
         assert (root / pmw.QUARANTINE_MARKER).exists()
+        assert info["preserved"] == []
+
+    def test_purge_preserve_et_nomme_les_archives_de_tete(self, tmp_path):
+        """#DISK Maintenance (26/11) : une archive de `--max-pr-open-days`
+        est la SEULE copie de la tete d'une PR encore OUVERTE -- le pruneur
+        ne supprime jamais la branche, et celle-ci peut ne rien pousser. La
+        purge emporte les entrees de sous-modules et NOMME ce qu'elle garde.
+        """
+        root = tmp_path / "q"
+        entry = root / pmw.PR_OPEN_ARCHIVE_SUBDIR / "20261126T090000-7-wt-x"
+        entry.mkdir(parents=True)
+        (entry / "head.bundle").write_bytes(b"bundle")
+        (entry / "MANIFEST.txt").write_text("m", encoding="utf-8")
+        (root / "d2").mkdir()
+        (root / "d2" / "obj.bin").write_bytes(b"0123456789")
+        (root / pmw.QUARANTINE_MARKER).write_text("x", encoding="utf-8")
+        ok, msg, info = pmw.purge_quarantine(root)
+        assert (ok, msg) == (True, "")
+        assert info["removed"] == [str(root / "d2")]
+        assert info["bytes"] == 10
+        assert info["preserved"] == [str(root / pmw.PR_OPEN_ARCHIVE_SUBDIR)]
+        assert (entry / "head.bundle").exists()
+        assert (entry / "MANIFEST.txt").exists()
+        assert not (root / "d2").exists()
 
 
 # ---------------------------------------------------------------------------
@@ -552,6 +763,20 @@ class TestCliWiring:
         assert proc.returncode == 1
         assert "quarantine-root-not-ours" in proc.stderr
         assert (root / "autre").exists()
+
+    def test_purge_texte_nomme_les_archives_preservees(self, tmp_path):
+        """En mode texte aussi : « quarantine purgee » sans dire qu'une
+        archive de tete survive se lirait « quarantaine videe »."""
+        root = tmp_path / "q"
+        entry = root / pmw.PR_OPEN_ARCHIVE_SUBDIR / "e"
+        entry.mkdir(parents=True)
+        (entry / "head.bundle").write_bytes(b"b")
+        (root / pmw.QUARANTINE_MARKER).write_text("x", encoding="utf-8")
+        proc = self._run("--purge-quarantine", "--quarantine-root", str(root))
+        assert proc.returncode == 0, proc.stderr
+        assert "1 archive(s) preservee(s)" in proc.stdout
+        assert pmw.PR_OPEN_ARCHIVE_SUBDIR in proc.stdout
+        assert entry.exists()
 
     def test_le_drapeau_de_quarantaine_existe_et_est_opt_in(self):
         proc = self._run("--help")
@@ -825,6 +1050,11 @@ class TestDecontaminationSubmodule:
         # Le `modules/` qu'elle porte contient de VRAIS gitdirs : c'est ce
         # qu'une passe precedente y deplace.
         qroot = tmp_path / "quarantaine"
+        qroot.mkdir()
+        # Une passe precedente de l'organe laisse une racine MARQUEE : le
+        # contenu seul ne prouve pas la propriete (#28833).
+        (qroot / pmw.QUARANTINE_MARKER).write_text(
+            pmw.QUARANTINE_MARKER_TEXT, encoding="utf-8")
         entry = qroot / f"20240101T000000-1-{wt.name}"
         sub = entry / "modules" / rel
         sub.mkdir(parents=True)
@@ -838,6 +1068,93 @@ class TestDecontaminationSubmodule:
         deplace = entry / "gitfiles" / rel / ".git"
         assert deplace.is_file(), "le marqueur doit rejoindre l'entree qui porte les objets"
         assert info["decontaminated"] == [str(rel)]
+
+
+class TestDecontaminationMarqueurRepertoire:
+    """Un marqueur `.git` peut etre un REPERTOIRE : c'est le cas quand le
+    sous-module a absorbe son gitdir -- le `.git` du worktree EST alors le
+    depot, et ses packs (lecture seule)@poids.
+
+    `shutil.move` echoue la-dessus : changement de volume (copie) puis
+    fichiers en lecture seule, et la source reste -- chaque passe
+    recopiait alors toute la charge utile (~2,4 Gio). Le deplaceur resistant
+    a la lecture seule (`_move_tree_readonly_safe`) est la bonne voie, et le
+    reessai doit CONVERGER quand la destination existe deja (#28755)."""
+
+    def _marqueur_repertoire(self, tmp_path):
+        marker = tmp_path / "wt" / "sous" / ".git"
+        (marker / "objects" / "pack").mkdir(parents=True)
+        (marker / "objects" / "pack" / "p.pack").write_bytes(b"PAQUE")
+        (marker / "HEAD").write_text("ref: refs/heads/x\n", encoding="utf-8")
+        return marker, tmp_path / "quarantaine", Path("sous")
+
+    def test_marqueur_repertoire_est_deplace_entier(self, tmp_path):
+        marker, dest_root, rel = self._marqueur_repertoire(tmp_path)
+        assert pmw._decontaminate_marker(marker, dest_root, rel) is True
+        assert not marker.exists(), "le marqueur doit avoir quitté le worktree"
+        dest = dest_root / "gitfiles" / rel / ".git"
+        assert dest.is_dir(), "le marqueur-repertoire reste un repertoire"
+        assert (dest / "objects" / "pack" / "p.pack").read_bytes() == b"PAQUE"
+
+    def test_marqueur_repertoire_bacross_volumes_est_deplace(self, tmp_path,
+                                                             monkeypatch):
+        """Le cas REEL de cette machine : la quarantaine est sur C:, le depot
+        sur D:. Le renommage atomique echoue (EXDEV) -> copie + suppression
+        qui tolere le lecture-seule. La source doit disparaitre (pas de
+        recopie a chaque passe).
+
+        PORTEE DU TEMOIN -- ce test distingue le correctif de l'ancien code
+        sous WINDOWS, pas sous Linux : sur Linux, la suppression d'un fichier
+        en `0o444` reussit des que le repertoire parent est inscriptible (le
+        droit de suppression appartient au repertoire, pas au fichier), donc
+        `shutil.move` passe aussi sans `_move_tree_readonly_safe`. La
+        propriete « lecture-seule toleree » n'est donc PAS couverte par la CI
+        du depot (runner `coursia-linux`) ; elle est couverte par les
+        temoins d'objets perdus (`objects-lost:<n>`) et par l'execution
+        locale sur le siege, ou la quarantaine est reellement sur C: et le
+        depot sur D:. Ne pas lire le vert de ce test sous Linux comme la
+        preuve de la tolerance lecture-seule."""
+        marker, dest_root, rel = self._marqueur_repertoire(tmp_path)
+        dest = dest_root / "gitfiles" / rel / ".git"
+        pack = marker / "objects" / "pack" / "p.pack"
+        os.chmod(pack, 0o444)
+        try:
+            _fake_cross_volume_on(monkeypatch, marker)
+            assert pmw._decontaminate_marker(marker, dest_root, rel) is True
+        finally:
+            for p in (pack, dest / "objects" / "pack" / "p.pack"):
+                if p.exists():
+                    os.chmod(p, 0o644)
+        assert not marker.exists(), (
+            "la source doit avoir disparu : sinon la passe suivante "
+            "reco pie toute la charge utile")
+        assert dest.is_dir()
+        assert (dest / "objects" / "pack" / "p.pack").read_bytes() == b"PAQUE"
+
+    def test_reessai_converge_sans_recopier(self, tmp_path):
+        """Marqueur deja deplace + destination deja la : le reessai
+        CONVERGE (le geste est deja fait), il ne recopie pas."""
+        marker, dest_root, rel = self._marqueur_repertoire(tmp_path)
+        dest = dest_root / "gitfiles" / rel / ".git"
+        assert pmw._decontaminate_marker(marker, dest_root, rel) is True
+        # Passe suivante : le marqueur n'est plus la, la destination oui.
+        assert pmw._decontaminate_marker(marker, dest_root, rel) is True
+        assert dest.is_dir()
+        assert (dest / "objects" / "pack" / "p.pack").read_bytes() == b"PAQUE"
+
+    def test_destination_occupee_est_un_refus_nomme(self, tmp_path):
+        """Marqueur ET destination presents : on ne devine pas. Refus
+        fail-closed avec un motif nomme -- surtout pas une recopie."""
+        marker, dest_root, rel = self._marqueur_repertoire(tmp_path)
+        dest = dest_root / "gitfiles" / rel / ".git"
+        dest.mkdir(parents=True)
+        (dest / "HEAD").write_text("ref: refs/heads/y\n", encoding="utf-8")
+        with pytest.raises(pmw.DecontaminationFailed) as exc:
+            pmw._decontaminate_marker(marker, dest_root, rel)
+        assert "destination-exists" in str(exc.value)
+        assert marker.exists(), "rien n'est supprime"
+        assert (dest / "HEAD").read_text(encoding="utf-8") == (
+            "ref: refs/heads/y\n"), "la destination n'est pas ecrasee"
 
 
 class TestDecontaminationFailClosed:

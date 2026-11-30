@@ -394,19 +394,158 @@ def test_un_lean_toolchain_reste_une_entree_de_build(tmp_path):
     assert verdict["non_lean_touched"] == ["demo/lean-toolchain"]
 
 
-def test_la_preuve_documentaire_est_stricte():
-    """Ce qui est documentaire, ce qui ne l'est pas.
+def test_un_md_hors_liste_fermee_est_documentaire():
+    """Un `.md` du lake est documentaire, meme hors de la liste fermee.
 
-    La liste est close : un nom de document connu **et** une extension de
-    document. Tout le reste est une entree de build (fail-CLOSED : le repli
-    est sur, donc sur).
+    Temoin du defaut #28983 : `FORMAL_STATUS.md` (racine du lake
+    `discrepancy_lean`) n'est pas un nom de document connu, donc il forcait
+    un repli sur le lac **entier** (59 modules) pour un changement de prose.
+
+    La regle est desormais : **tout `.md` est documentaire**, sauf s'il est
+    lu a la compilation par un module du lake (cf. le temoin negatif ci-dessous).
+    """
+    for rel in ("FORMAL_STATUS.md", "STATUS.md", "LEAN_PREREQUISITES.md",
+                "Discrepancy.en.md", "Demo/NOTES.md"):
+        assert est_documentaire(rel), rel
+    # Les entrees de build non-`.md` le restent (fail-CLOSED inchange).
+    for rel in ("lean-toolchain", "lake-manifest.json", "lakefile.toml",
+                "Main.lean"):
+        assert not est_documentaire(rel), rel
+
+
+def test_un_md_de_racine_de_lac_ne_force_plus_le_repli(tmp_path):
+    """Le temoin du defaut #28983, de bout en bout.
+
+    Un `.md` de racine de lac (`FORMAL_STATUS.md`) touche a cote d'un module
+    ne force plus le repli : il est **documentaire**. Avant le correctif, ce
+    diff rendait `ok = False` et un motif « fichier non-.lean touche dans le
+    lake ».
+    """
+    lake = _make_lake(tmp_path)
+    _write(lake / "FORMAL_STATUS.md", "# Statut formel\n\nk1.8 livree.\n")
+    verdict = resolve_targets(
+        lake,
+        ["demo/FORMAL_STATUS.md", "demo/Demo/Alpha.lean"],
+        lake_prefix="demo/",
+    )
+    assert verdict["ok"], verdict["reason"]
+    assert verdict["documentaire_touched"] == ["demo/FORMAL_STATUS.md"]
+    assert verdict["non_lean_touched"] == []
+    assert "Demo.Alpha" in verdict["targets"]
+
+
+def test_un_md_lu_par_include_str_est_une_cible_de_build(tmp_path):
+    """TEMOIN NEGATIF : un `.md` lu par `include_str` est embarque.
+
+    Un module qui cite `include_str "../NOTES.md"` embarque le contenu dans
+    son olean : changer `NOTES.md` change la compilation de **ce module**.
+    Le module lecteur est donc une **cible de build** -- il n'est ni
+    documentaire, ni un motif de repli sur le lac entier.
+
+    C'est ce temoin qui prouve que la regle n'est pas « tout `.md` est
+    toujours documentaire » : elle se decide sur une **lecture reelle**.
+    """
+    lake = _make_lake(tmp_path)
+    _write(lake / "NOTES.md", "# Notes\n\nTexte embarque a la compilation.\n")
+    _write(
+        lake / "Demo" / "Alpha.lean",
+        'import Demo.Beta\n\n'
+        'def notes : String := include_str "../NOTES.md"\n\n'
+        'theorem alpha_ok : True := trivial\n',
+    )
+    verdict = resolve_targets(
+        lake,
+        ["demo/NOTES.md", "demo/Demo/Alpha.lean"],
+        lake_prefix="demo/",
+    )
+    assert verdict["ok"], verdict["reason"]
+    assert verdict["documentaire_touched"] == []
+    assert verdict["non_lean_touched"] == []
+    assert "Demo.Alpha" in verdict["roots"]
+
+
+def test_un_md_lu_par_include_str_devient_une_cible_sans_aucun_lean_touche(tmp_path):
+    """Le `.md` embarque est la SEULE entree du diff : le module lecteur est
+    quand meme construit.
+
+    Sans cette regle, un tel diff tombait sur « aucun module Lean touche »
+    (donc repli silencieux sur le lac entier) alors que le module lecteur
+    doit etre reconstruit -- son olean contient le texte embarque.
+    """
+    lake = _make_lake(tmp_path)
+    _write(lake / "NOTES.md", "# Notes\n")
+    _write(
+        lake / "Demo" / "Delta.lean",
+        'import Demo.Gamma\n\ndef notes : String := include_str "../NOTES.md"\n\n'
+        'theorem delta_ok : True := trivial\n',
+    )
+    verdict = resolve_targets(lake, ["demo/NOTES.md"], lake_prefix="demo/")
+    assert verdict["ok"], verdict["reason"]
+    assert verdict["documentaire_touched"] == []
+    assert "Demo.Delta" in verdict["roots"]
+    assert "Demo.Delta" in verdict["targets"]
+
+
+def test_un_include_str_dans_un_commentaire_ne_lit_rien(tmp_path):
+    """TEMOIN DE PRECISION : un `include_str` en commentaire n'embarque rien.
+
+    Le grep brut des modules trouve `include_str` dans les docstrings (le
+    lake `conway` en cite plusieurs). Un module dont la docstring mentionne
+    `include_str` ne lit pas le fichier : le `.md` reste documentaire.
+    """
+    lake = _make_lake(tmp_path)
+    _write(lake / "NOTES.md", "# Notes\n")
+    _write(
+        lake / "Demo" / "Alpha.lean",
+        'import Demo.Beta\n\n'
+        '/-- Charge le texte par `include_str "../NOTES.md"` (docstring). -/\n'
+        'theorem alpha_ok : True := trivial\n',
+    )
+    verdict = resolve_targets(
+        lake,
+        ["demo/NOTES.md", "demo/Demo/Alpha.lean"],
+        lake_prefix="demo/",
+    )
+    assert verdict["ok"], verdict["reason"]
+    assert verdict["documentaire_touched"] == ["demo/NOTES.md"]
+
+
+def test_un_md_lu_par_le_lakefile_force_le_repli(tmp_path):
+    """Un `.md` lu par le **lakefile** change la configuration du build.
+
+    Le lakefile n'est pas un module : on ne peut pas le nommer a
+    `lake build`. Le repli sur le lac entier est la seule issue honnete.
+    """
+    lake = _make_lake(tmp_path)
+    _write(lake / "NOTES.md", "# Notes\n")
+    _write(
+        lake / "lakefile.lean",
+        LAKEFILE + '\n-- le lakefile elabore ce texte a la configuration\n'
+        'def notes : String := include_str "NOTES.md"\n',
+    )
+    verdict = resolve_targets(
+        lake,
+        ["demo/NOTES.md", "demo/Demo/Alpha.lean"],
+        lake_prefix="demo/",
+    )
+    assert not verdict["ok"]
+    assert verdict["non_lean_touched"] == ["demo/NOTES.md"]
+
+
+def test_la_preuve_documentaire_par_nom_est_stricte():
+    """Ce qui est documentaire PAR SON NOM, ce qui ne l'est pas.
+
+    La liste fermee des noms de document reste close ; seule l'extension
+    `.md` est ouverte (#28983). Tout le reste est une entree de build
+    (fail-CLOSED : le repli est sur).
     """
     for rel in ("README.md", "readme.markdown", "README.en.md",
                 "LICENSE", "LICENSE-Apache-2.0", "CHANGELOG.md",
-                "Demo/README.md", "contributing.rst"):
+                "Demo/README.md", "contributing.rst",
+                "Notes.md", "Toolchain.md", "Demo/Notes.md"):
         assert est_documentaire(rel), rel
     for rel in ("lean-toolchain", "lake-manifest.json", "lakefile.toml",
-                "Notes.md", "Toolchain.md", "Demo/Notes.md", "Main.lean"):
+                "Main.lean"):
         assert not est_documentaire(rel), rel
 
 

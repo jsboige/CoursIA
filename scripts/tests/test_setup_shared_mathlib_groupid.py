@@ -20,7 +20,13 @@ Le correctif epingle par ces tests :
 - la formule du suffixe est recalculée cote Python : c'est une spec pincee,
   pas seulement "deux IDs differents" ;
 - l'Apply ne fusionne plus les groupes collidants : un groupe sans donneur est
-  skip AVANT toute jonction au lieu d'etre jonctionne dans le cache du voisin.
+  skip AVANT toute jonction au lieu d'etre jonctionne dans le cache du voisin ;
+- le Scan distingue deux situations que le libelle unique « JONCTION PERIMEE »
+  confondait (arbitrage c du coordinateur, 29/11) : une jonction vers le cache
+  PEUPLE d'un autre groupe de manifests -- elle sert les oleans deja compiles
+  (mesure po-2023 : build de galois_lean RC=0 en 34 min a travers la jonction,
+  aucun olean du cache reecrit), aucune reparation due -- et une jonction vers
+  un cache VIDE, reste de tentative echouee, qui laisse le membre casse.
 
 Les tests executent le VRAI script sur des fixtures git minimales, comme
 test_setup_shared_mathlib.py et test_setup_shared_mathlib_scan.py.
@@ -254,3 +260,143 @@ def test_apply_does_not_merge_colliding_groups_into_one_cache(
     for name in ("projC", "projD"):
         ml = root / name / ".lake" / "packages" / "mathlib"
         assert not ml.exists(), f"{name} ne doit rien porter (ni jonction ni cache)"
+
+
+# --- Libelles du Scan pour une jonction hors du cache de son groupe (#13962) ---
+#
+# Mesure po-2023 (29/11) : sur un cache PEUPLE d'un autre groupe de manifests,
+# la jonction sert les oleans deja compiles (build de galois_lean RC=0 en 34
+# min a travers la jonction, aucun olean du cache reecrit) ; aucun rollback
+# n'est donc requis. Le libelle unique « JONCTION PERIMEE » confondait cet
+# ecart de NOM avec un cache VIDE, qui lui casse le membre (incident #13962).
+
+FOREIGN_GROUP = "groupe-etranger-peuple"
+FOREIGN_NOGIT = "groupe-etranger-sans-git"
+FOREIGN_EMPTY = "groupe-etranger-vide"
+FOREIGN_GONE = "groupe-etranger-disparu"
+
+
+def _populate_cache(target: Path, *, oleans: int = 2, with_git: bool = True) -> str | None:
+    """Fabrique un cache Mathlib a l'etat demande ; rend la rev de HEAD.
+
+    `with_git=False` fabrique un cache sans .git : `lake build` refuse alors de
+    tourner (isolation git, #18584) -- l'etat doit etre nomme, pas suppose.
+    """
+    target.mkdir(parents=True, exist_ok=True)
+    (target / "Mathlib.lean").write_text("-- fake mathlib\n", encoding="utf-8")
+    (target / "Mathlib").mkdir(exist_ok=True)
+    build = target / ".lake" / "build" / "lib" / "lean" / "Mathlib"
+    build.mkdir(parents=True, exist_ok=True)
+    for index in range(oleans):
+        (build / f"Module{index}.olean").write_bytes(b"olean")
+    if not with_git:
+        return None
+    _git(["init", "-q"], target)
+    _git(["add", "-A"], target)
+    _git(["-c", "user.email=t@t", "-c", "user.name=t", "commit", "-qm", "fake mathlib"], target)
+    return _git(["rev-parse", "HEAD"], target)
+
+
+def _make_junction(link: Path, target: Path) -> None:
+    link.parent.mkdir(parents=True, exist_ok=True)
+    proc = subprocess.run(["cmd", "/c", "mklink", "/J", str(link), str(target)],
+                          capture_output=True, text=True, encoding="utf-8",
+                          errors="replace")
+    assert proc.returncode == 0, f"mklink {link} -> {target} :\n{proc.stdout}\n{proc.stderr}"
+
+
+def _member_line(out: str, name: str) -> str:
+    for line in out.splitlines():
+        stripped = line.strip()
+        if stripped.startswith(name + " ") or stripped.startswith(name + "\t"):
+            return stripped
+    raise AssertionError(f"membre {name} absent du rapport du Scan")
+
+
+@requires_windows
+def test_scan_names_the_state_of_a_junction_outside_its_own_group(
+    tmp_path: Path,
+) -> None:
+    """Le Scan nomme l'etat de la cible, pas seulement son ecart de groupe.
+
+    Fixture : un groupe de 6 membres (meme manifest) et un second groupe
+    (revision mathlib differente). Chaque membre porte une jonction vers un
+    cas distinct :
+
+    - projA : cache PEUPLE d'un autre groupe, meme revision -> AUTRE GROUPE ;
+    - projB : cache VIDE (reste de tentative echouee) -> CACHE VIDE ;
+    - projE : cache peuple SANS .git d'un autre groupe -> AUTRE GROUPE, sans .git ;
+    - projF : cache peuple HORS de la racine du cache -> HORS CACHE ;
+    - projG : cible DISPARUE -> PENDANTE ;
+    - projH : cache de son PROPRE groupe -> JUNCTIONED (comportement inchange) ;
+    - projC (autre groupe de manifests) : meme cache que projA, mais revision
+      differente -> AUTRE GROUPE, REVISION DIFFERENTE.
+    """
+    root = tmp_path / "repo"
+    root.mkdir()
+    _git(["init", "-q"], root)
+
+    cache_root = root / ".mathlib-cache"
+    head = _populate_cache(cache_root / FOREIGN_GROUP / "mathlib")
+    assert head, "le cache etranger doit porter un HEAD lisible"
+    _populate_cache(cache_root / FOREIGN_NOGIT / "mathlib", oleans=0, with_git=False)
+    (cache_root / FOREIGN_EMPTY / "mathlib").mkdir(parents=True)
+    _populate_cache(cache_root / FOREIGN_GONE / "mathlib", oleans=1, with_git=False)
+    outside = root / "hors-cache" / "mathlib"
+    shutil.copytree(cache_root / FOREIGN_GROUP / "mathlib", outside)
+    own_group_id = f"{TOOLCHAIN}-{head[:8]}"
+    shutil.copytree(cache_root / FOREIGN_GROUP / "mathlib",
+                    cache_root / own_group_id / "mathlib")
+
+    g1 = [dict(pkg, rev=head if pkg["name"] == "mathlib" else pkg["rev"])
+          for pkg in G1_PACKAGES]
+    for name in ("projA", "projB", "projE", "projF", "projG", "projH"):
+        _make_project(root, name, g1)
+    _make_project(root, "projC", G2_PACKAGES)
+
+    targets = {
+        "projA": cache_root / FOREIGN_GROUP / "mathlib",
+        "projB": cache_root / FOREIGN_EMPTY / "mathlib",
+        "projC": cache_root / FOREIGN_GROUP / "mathlib",
+        "projE": cache_root / FOREIGN_NOGIT / "mathlib",
+        "projF": outside,
+        "projG": cache_root / FOREIGN_GONE / "mathlib",
+        "projH": cache_root / own_group_id / "mathlib",
+    }
+    links = []
+    for name, target in targets.items():
+        link = root / name / ".lake" / "packages" / "mathlib"
+        _make_junction(link, target)
+        links.append(link)
+    # La cible de projG disparait : la jonction reste, sa cible non.
+    shutil.rmtree(cache_root / FOREIGN_GONE)
+
+    try:
+        out = _run_scan(root)
+    finally:
+        for link in links:
+            if link.exists():
+                os.rmdir(link)  # retire le lien seul, jamais la cible
+
+    # Le libelle confondant a disparu du rapport.
+    assert "JONCTION PERIMEE" not in out
+
+    # Ecart de nom de groupe sur un cache PEUPLE : les oleans sont la.
+    assert ("JONCTION AUTRE GROUPE "
+            f"({FOREIGN_GROUP}, meme revision) : cache peuple, 2 olean ->" in out)
+    # Cache VIDE : le membre est casse, c'est le seul cas qui demande un geste.
+    assert "JONCTION CACHE VIDE (reste de tentative echouee) ->" in out
+    # Cache peuple SANS .git : `lake build` refuserait (isolation git).
+    assert f"JONCTION AUTRE GROUPE ({FOREIGN_NOGIT}, sans .git) : cache peuple, 0 olean ->" in out
+    # Cible hors de la racine du cache.
+    assert "JONCTION HORS CACHE (cible peuplee, 2 olean, meme revision) ->" in out
+    # Revision differente : le cache vise ne sert pas la revision du manifest.
+    assert (f"JONCTION AUTRE GROUPE ({FOREIGN_GROUP}, REVISION DIFFERENTE ({head[:8]})) "
+            ": cache peuple, 2 olean ->" in out)
+    # Cible disparue.
+    assert "JONCTION PENDANTE (cible disparue)" in _member_line(out, "projG")
+    # Le cache de son propre groupe reste JUNCTIONED (comportement inchange).
+    assert _member_line(out, "projH").endswith("JUNCTIONED")
+    # Les deux cas sont sur deux lignes distinctes : un seul libelle ne peut
+    # pas les couvrir.
+    assert _member_line(out, "projA") != _member_line(out, "projB")

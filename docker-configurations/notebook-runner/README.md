@@ -78,6 +78,41 @@ docker run -p 8888:8888 ghcr.io/jsboige/coursia-learning:latest
 # -> http://localhost:8888 — JupyterLab, les 7 noyaux canoniques
 ```
 
+L'image **demarre seule** : sa commande par defaut est JupyterLab, aucune
+commande n'est a ajouter. Le workflow `learning-image-ghcr` le verifie a chaque
+construction — il lance l'image sans surcharge de commande et exige une
+reponse HTTP sur le port 8888 ; c'est le temoin de la commande par defaut
+(#27547).
+
+**Le shell de l'apprenant tourne en root.** Le devcontainer declare
+`"remoteUser": "root"` : l'image n'a pas de `USER` (elle tourne en uid 0) et
+les 7 kernelspecs sont sous `/root/.local/share/jupyter/kernels`, donc sans
+cette declaration la recherche de noyau etait indeterminate. La consequence
+est **assumee**, pas un effet de bord : dans Codespaces, le shell de
+l'apprenant est root dans le conteneur, et le `postCreateCommand`
+(`jupyter kernelspec list`, deja present sur `main`) s'execute donc lui aussi
+en root — ce qui est coherent avec l'emplacement des kernelspecs.
+
+**Le jeton** : JupyterLab en demande un, tire au hasard a chaque demarrage et
+affiche dans le journal du conteneur (`docker logs <conteneur>`) ; sans lui,
+`/lab` redirige vers la page de connexion. Le jeton n'est ni fixe ni desactive
+dans l'image : la posture d'authentification d'un paquet public est une
+decision du mainteneur, pas un effet de bord de ce pli.
+
+**Le demarrage est rapide — l'ordre de grandeur suffit.** Sur une machine
+modeste (4 vCPU, 16 Go, `hostRequirements` du devcontainer), JupyterLab repond en
+**quelques secondes** apres le lancement du conteneur, et les carnets temoins
+s'executent ensuite en quelques secondes chacun. Ces durees dependent de la
+machine hote et varient d'un demarrage a l'autre : le workflow en releve une a
+chaque build et la publie dans le resume du job (tronquee a la seconde). Ce sont
+des ordres de grandeur destines a etre lus, pas des valeurs a reproduire.
+
+Le pas de verification attend au plus **120 s** (une iteration par seconde)
+avant de conclure que l'image ne repond pas — la boucle sort des que
+`GET /api` renvoie 200. Cette borne est un **parametre du temoin**, pas un
+plancher de performance : le demarrage la franchit tres largement, et elle ne
+dit rien de ce que vaut le demarrage sur une machine donnee.
+
 La premiere publication et la visibilite publique du paquet dependent du
 reglage du paquet GHCR cote mainteneur ; les etiquettes datees
 (`20261120-1930`) et `sha-<commit>` restent disponibles pour figer une
