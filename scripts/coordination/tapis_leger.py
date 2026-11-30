@@ -35,10 +35,9 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from coordination import gh_bulk, gh_selection, tapis_borne, tapis_equilibre
 from coordination import (tapis_age, tapis_ancre, tapis_labels, tapis_origami,
-                          tapis_public, tapis_rapide, tapis_repli,
-                          tapis_rotation)
+                          tapis_public, tapis_rapide, tapis_rotation)
 from coordination import tapis_leger_fenetre as lq
-from coordination import tapis_service, tapis_universel
+from coordination import tapis_service, tapis_service_secours, tapis_universel
 # L'import de l'occupation est sur **sa propre ligne** : la PR d'age (#28022)
 # modifie la ligne d'import voisine, et deux ancres distinctes fusionnent sans
 # conflit (les deux PRs restent donc mergeables dans n'importe quel ordre).
@@ -97,6 +96,7 @@ def classer(lane: str, maintenant: datetime, jours: int, graine: str, depot,
     t2 = time.monotonic()
     prs = gh_bulk.lire_prs_ouvertes(run, echeance=echeance)
     t3 = time.monotonic()
+    tapis_service_secours.ecrire_lecture(metas, prs, citations, jours, t3 - debut)
     etats_ = tapis_universel.etats_leger(metas, citations, maintenant)
     # L'OCCUPATION se decide sur les metadonnees seules (labels + PRs
     # ouvertes) : l'urne de cloture et la PR qui tient l'issue sortent de la
@@ -147,9 +147,9 @@ def tirage(lane: str, grains: int, maintenant: datetime, jours: int, graine: str
     try:
         classe = classer(lane, maintenant, jours, graine, depot, run, budget_s,
                           echeance=echeance)
-    except gh_bulk.LectureIncomplete:
-        return tapis_repli.replir(lane, grains, maintenant, jours, graine,
-                                   depot, echeance=echeance)
+    except gh_bulk.LectureIncomplete as exc:
+        return tapis_service_secours.repli_borne(lane, grains, maintenant, jours,
+                                                graine, depot, exc, echeance)
     ancres = tapis_ancre.lire(lane)
     # SELECTION PAR AGE (mandat du 22/11) : les issues ANCIENNES d'abord ; les
     # CONTENEURS passent avec : leurs racines labellisees `consolidation`.

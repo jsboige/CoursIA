@@ -2145,5 +2145,118 @@ class TestTranslationCsvHashRefresh(unittest.TestCase):
             self.assertEqual(got["hash_en"], t2.cell_hash(got["text_en"]))
 
 
+class TestFormeAccretion(unittest.TestCase):
+    """#28827 : la forme d'ACCRETION `Prefix-NN-NN-Titre` (deux niveaux
+    numeriques) etait INVISIBLE a l'organe.
+
+    `STEM_RE` (un seul niveau) capturait `Audio-02-1-Chatterbox-TTS` comme
+    `prefix=Audio, num=02` : l'ordinal REEL (1) passait dans le titre, n'etait
+    jamais paddable, et le verdict restait CONFORME. Le grain exigeait alors
+    un renommage a la main -- interdit par sa propre contrainte.
+
+    La regle de padding est **consciente de la serie** : le renommage n'a de
+    sens que si la serie franchit 9 DANS LE MEME DOSSIER (sinon l'ordre
+    lexicographique reste correct et le renommage serait du churn)."""
+
+    AUDIO = "MyIA.AI.Notebooks/GenAI/Audio"
+
+    def test_forme_simple_inchangee_sans_pad_ordinal(self):
+        """Le comportement par defaut est STRICTEMENT conserve : sans
+        `pad_ordinal`, la forme d'accretion rend exactement la cible
+        d'aujourd'hui (le dossier garde son zero-pad, l'ordinal traverse)."""
+        self.assertEqual(
+            rn.canonical_target("Audio-02-1-Chatterbox-TTS-Python.ipynb", "python"),
+            "Audio-02-1-Chatterbox-TTS-Python.ipynb")
+        self.assertEqual(
+            rn.canonical_target("Audio-02-12-SVS-Singing-Voice-RVC-Python.ipynb",
+                                "python"),
+            "Audio-02-12-SVS-Singing-Voice-RVC-Python.ipynb")
+
+    def test_pad_ordinal_padd_le_second_niveau(self):
+        self.assertEqual(
+            rn.canonical_target("Audio-02-1-Chatterbox-TTS-Python.ipynb",
+                                "python", pad_ordinal=True),
+            "Audio-02-01-Chatterbox-TTS-Python.ipynb")
+        # Le numero de DOSSIER garde son propre zero-pad.
+        self.assertEqual(
+            rn.canonical_target("Audio-4-3-Lecture-Analytique-Python.ipynb",
+                                "python", pad_ordinal=True),
+            "Audio-04-03-Lecture-Analytique-Python.ipynb")
+
+    def test_idempotence_du_padding(self):
+        """Une cible paddée reste stable : la re-canonisation ne la change
+        plus (l'organe ne peut pas proposer un aller-retour)."""
+        une_fois = rn.canonical_target("Audio-02-1-Chatterbox-TTS-Python.ipynb",
+                                       "python", pad_ordinal=True)
+        self.assertEqual(
+            rn.canonical_target(une_fois, "python", pad_ordinal=True), une_fois)
+        self.assertEqual(rn.canonical_target(une_fois, "python"), une_fois)
+
+    def test_la_forme_simple_n_est_pas_touchee(self):
+        """La forme `PREFIX-NUM-Titre` est DEJA paddée par l'organe (zfill sur
+        le numero de serie) : `pad_ordinal` ne doit rien y changer."""
+        self.assertEqual(
+            rn.canonical_target("CSP-01-Intro-Python.ipynb", "python",
+                                pad_ordinal=True),
+            "CSP-01-Intro-Python.ipynb")
+
+    def _serie(self, repo: Path, noms: list[str]) -> None:
+        for n in noms:
+            _write_nb(repo, f"{self.AUDIO}/02-Advanced/{n}",
+                      _nb([_md("x")]))
+
+    def test_propose_padd_quand_la_serie_franchit_neuf(self):
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            self._serie(repo, ["Audio-02-1-Chatterbox-TTS-Python.ipynb",
+                               "Audio-02-12-SVS-Singing-Voice-RVC-Python.ipynb"])
+            table = rn.propose(self.AUDIO, repo)
+            self.assertIn("Audio-02-01-Chatterbox-TTS-Python.ipynb", table)
+            self.assertIn("RENOMMAGE", table)
+            self.assertIn("padding d'ordinal", table)
+
+    def test_propose_ne_padd_pas_quand_la_serie_reste_sous_dix(self):
+        """Sous 10, l'ordre lexicographique est deja correct : renommer serait
+        du churn. La regle est donc consciente de la serie, pas du carnet."""
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            self._serie(repo, ["Audio-02-1-Chatterbox-TTS-Python.ipynb",
+                               "Audio-02-9-AceStep-Music-Generation-Python.ipynb"])
+            table = rn.propose(self.AUDIO, repo)
+            self.assertNotIn("Audio-02-01-Chatterbox-TTS-Python.ipynb", table)
+            self.assertNotIn("RENOMMAGE", table)
+            self.assertIn("CONFORME", table)
+
+    def test_la_regle_est_ignoree_hors_forme_d_accretion(self):
+        """Un carnet de forme simple dont la serie franchit 9 n'est PAS
+        propose au padding : son numero de serie est deja paddé."""
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            _write_nb(repo, "MyIA.AI.Notebooks/CSP/CSP-1-Intro-Python.ipynb",
+                      _nb([_md("x")]))
+            _write_nb(repo, "MyIA.AI.Notebooks/CSP/CSP-12-Suffixes-Python.ipynb",
+                      _nb([_md("x")]))
+            table = rn.propose("MyIA.AI.Notebooks/CSP", repo)
+            self.assertNotIn("padding d'ordinal", table)
+
+    def test_la_preuve_de_pilotage_lean_survit_au_padding(self):
+        """La colonne de preuve porte le TEMOIN du pilotage Lean : le padding
+        s'y AJOUTE, il ne la remplace pas (sinon la table perd la preuve qui
+        autorise le suffixe `-Lean-Python`)."""
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            _write_nb(repo, f"{self.AUDIO}/02-Advanced/Audio-02-1-Foo-Lean.ipynb",
+                      _nb([_md("x"),
+                           _code('run_wsl(f"cd {to_wsl(LAKE_DIR)} && '
+                                 'lake build FormalLogic.FolBridge")')]))
+            _write_nb(repo,
+                      f"{self.AUDIO}/02-Advanced/Audio-02-12-Bar-Python.ipynb",
+                      _nb([_md("x")]))
+            table = rn.propose(self.AUDIO, repo)
+            self.assertIn("Audio-02-01-Foo-Lean-Python.ipynb", table)
+            self.assertIn("lake build", table)
+            self.assertIn("padding d'ordinal", table)
+
+
 if __name__ == "__main__":
     unittest.main()
