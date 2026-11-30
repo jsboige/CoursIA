@@ -329,12 +329,22 @@ for mod in modules:
 #     guard exists for (a target-modules / module-resolution gap);
 #   - a lake whose every module is POSITIVELY classified
 #     `declaration_free_module` by `_classify_empty_enumeration` -- a
-#     build-witness lake with nothing to gate. After the split,
-#     `differential_lean` keeps only `DifferentialTour` and
-#     `DifferentialTour_en`: 3 imports each, no declaration by design.
-#     Its gate is vacuous by construction, and the old rule would have
-#     kept that leg red for EVERY future PR touching the gate
-#     (self-cover dispatches all lakes).
+#     build-witness lake: after the split, `differential_lean` keeps only
+#     `DifferentialTour` and `DifferentialTour_en`, 3 imports each, no
+#     declaration by design. Its gate has no declaration to enumerate,
+#     and the old rule would have kept that leg red for EVERY future PR
+#     touching the gate (self-cover dispatches all lakes).
+#
+#     What this NOTE does NOT say is that the lake has nothing to
+#     inspect. The witness files carry live `#print axioms` commands (3
+#     per sibling in `DifferentialTour`, 1 in `Poincare`): a command is
+#     neither `_DECL_HEAD_RE` nor `_BARE_SORRY_RE`, so the classifier
+#     reads the file as declaration-free and this gate never runs those
+#     commands -- it probes `check_axioms(module)`, never `lake env lean`
+#     on the witness file. The vacuity measured here is the vacuity of
+#     the ENUMERATION. The enumeration was already zero before the split
+#     (4 modules, 0 declaration); the split only lifted the suspension
+#     and made the zero visible.
 #
 # The classification is a MEASUREMENT on the parsed module, not an
 # exclusion list -- the objection that sank the per-lake list at module
@@ -360,9 +370,11 @@ elif total_enumerated == 0 and len(zero_decl_design) != len(modules):
 elif total_enumerated == 0:
     print(f"NOTE: lake-level vacuity by design -- all {len(modules)} "
           f"module(s) are declaration-free modules (a build-witness "
-          f"lake: there is nothing to gate). Non-fatal, and not a "
-          f"relaxation of the sorry/axiom rule: a declaration landing "
-          f"in one of them re-arms the gate on the next run.")
+          f"lake: this gate has no declaration to enumerate -- it does "
+          f"not run the `#print axioms` commands the witness files "
+          f"may carry). Non-fatal, and not a relaxation of the "
+          f"sorry/axiom rule: a declaration landing in one of them "
+          f"re-arms the gate on the next run.")
 
 print()
 if zero_decl_design:
