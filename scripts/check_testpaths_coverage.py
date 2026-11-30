@@ -208,8 +208,11 @@ WORKFLOW_COVERAGE: dict[str, list[str]] = {
         # n'importe hypothesis, et la suite passe depuis la racine dans un
         # venv nu (155 tests, 1,9 s ; ib_insync installe par le job).
         "MyIA.AI.Notebooks/QuantConnect/projects/Portfolio-IBKR-Coinbase-Hybrid/paper_harness/tests",
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_bg_tree_lock.py",
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_prover_forensic_guards.py",
+        # agent_tests/tests : dossier entier (#25366, 2026-11-30). Le bloc pytest
+        # ne jouait que dix fichiers nommes ; les 41 autres n'etaient collectes
+        # par aucune jambe. Mesure locale (Python 3.13) sur le dossier entier :
+        # 611 tests verts, 4 sautes, 17 s.
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests",
         "MyIA.AI.Notebooks/ML/DataScienceWithAgents/01-Python-For-Data-Science/tests",
         # Probas/Causalite/tests (T1-finale #25366) : dernier dossier non
         # trie, cable des trois cotes dans la meme PR (pytest.ini testpaths,
@@ -261,30 +264,9 @@ WORKFLOW_COVERAGE: dict[str, list[str]] = {
         # cible-fichier jouee, le dir prosody_lab/tests (test_onset_chunk.py
         # seul, non joue) reste du ressort du volet A.
         "MyIA.AI.Notebooks/GenAI/Audio/04-Applications/v4/prosody_lab/test_bake_bank.py",
-        # agent_tests : le dict declarait deja test_bg_tree_lock.py et
-        # test_prover_forensic_guards.py ; le run joue trois fichiers de plus.
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_prover_guards.py",
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_lean_utils.py",
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_provider_gate_18709.py",
-        # #29123 : les deux fichiers de temoin du refus d'organe
-        # (test_prover_organ_refused.py, test_prover_reverify_forces_compile.py)
-        # sont des cibles-fichier jouees par le run pytest partage ; le
-        # ratchet inventaire #25366 T4 les signalait « non collectes » tant
-        # qu'ils n'etaient pas dans le bloc pytest litteral du workflow.
-        # Cables des deux cotes (bloc pytest + ce dict), jamais ajoutes a la
-        # baseline de dette : un test ajoute pour prouver un correctif doit
-        # tourner. Hermetiques (tmp_path, monkeypatch, zero reseau) : 5 tests
-        # verts mesures en local (Python 3.13, 1,91 s).
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_prover_organ_refused.py",
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_prover_reverify_forces_compile.py",
-        # #1453 (passe 27) : le chemin de PERSISTANCE de
-        # verify_sorry_replacement -- celui qui ecrit la substitution sur le
-        # vrai fichier -- ne traitait pas le refus d'admission de l'organe
-        # comme un refus : la substitution etait persistee comme verifiee
-        # alors qu'aucun build n'avait tourne. Temoin du refus et temoin du
-        # build propre (2 tests), hermetiques (lac factice en tmp_path,
-        # verificateur substitute, zero reseau).
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_prover_persist_organ_refused.py",
+        # agent_tests/tests : dossier entier, declare plus haut ; les
+        # cibles-fichier que les PR #29123 et #1453 avaient ajoutees ici en
+        # sont couvertes.
         # Tests co-localises avec du code (gateway), motif test-cwd sans
         # testpath : ni dans pytest.ini ni dir, cibles-fichier seules.
         "MyIA.AI.Notebooks/GameTheory/gateway/test_openspiel_cfr_core.py",
