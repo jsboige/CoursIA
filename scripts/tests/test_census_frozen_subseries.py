@@ -102,6 +102,96 @@ def test_un_nom_sans_numero_ne_porte_pas_de_famille():
 
 
 # --------------------------------------------------------------------------
+# 1 bis. La FORME d'une sous-serie (controle de descendance)
+# --------------------------------------------------------------------------
+
+def test_un_prefixe_chiffre_ne_fabrique_pas_de_famille():
+    """`04-Audiobook/` porte 6 carnets : il n'est pas une serie du canon.
+
+    Le prefixe du canon commence par une lettre (`SERIES_NUM_RE`). Un dossier
+    nomme `04-Audiobook` ne produit donc AUCUNE famille : sans ce controle,
+    l'organe en fabrique une de 2 carnets (`04-Audiobook-04`) et range les
+    4 autres ailleurs.
+    """
+    assert census.family_of(Path("GenAI/Audio/04-Applications/04-Audiobook/"
+                                 "04-11-Generation-TTS.ipynb")) is None
+
+
+def test_le_prefixe_chiffre_va_dans_le_seau_non_canonique(tmp_path):
+    racine = _mini_depot(tmp_path)
+    _ecrire_nb(racine / "MyIA.AI.Notebooks" / "GenAI" / "04-Audiobook" /
+               "04-11-Generation-TTS.ipynb")
+    _git(racine, "add", "-A")
+    _git(racine, "commit", "-q", "-m", "nom hors canon", date=ANCIEN)
+    report = _recenser(racine)
+    chemins = [n["path"] for n in report["non_canonical_names"]]
+    assert any("04-Audiobook" in c for c in chemins), chemins
+    # ... et il n'apparait dans AUCUNE famille du verdict.
+    assert not any("04-Audiobook" in f["family"] for f in report["families"])
+
+
+def test_un_carnet_du_fil_principal_n_est_pas_une_sous_serie(tmp_path):
+    """CONTROLE NEGATIF demande a la revue.
+
+    Un carnet **seul** du fil principal (`Lean-01`, `Search-01`), ancien et
+    sans issue : ce n'est PAS une sous-serie figee. Il n'a pas ete descendu ;
+    le declarer fige le ferait passer pour une entree de dispatch qui
+    n'existe pas.
+    """
+    racine = _mini_depot(tmp_path)
+    _ecrire_nb(racine / "MyIA.AI.Notebooks" / "SerieE" / "SerieE-01-Delta.ipynb")
+    _git(racine, "add", "-A")
+    _git(racine, "commit", "-q", "-m", "carnet du fil principal", date=ANCIEN)
+    report = _recenser(racine)
+    assert "SerieE-01" not in _figees(report)
+    famille = next(f for f in report["families"] if f["family"] == "SerieE-01")
+    assert famille["descendue"] is False
+    assert "pas la forme d'une sous-serie" in famille["reason"]
+
+
+def test_une_lettre_d_accretion_fait_la_forme_de_sous_serie(tmp_path):
+    """CONTROLE POSITIF de la meme forme : `SerieA-01` + `SerieA-01b`.
+
+    La famille porte deux carnets dont l'un a une lettre d'accretion : elle
+    EST une sous-serie, et reste figee si le reste du verdict le permet.
+    """
+    racine = _mini_depot(tmp_path)
+    report = _recenser(racine)
+    assert "SerieA-01" in _figees(report)
+    famille = next(f for f in report["families"] if f["family"] == "SerieA-01")
+    assert famille["descendue"] is True
+
+
+def test_un_sous_repertoire_propre_fait_la_forme_de_sous_serie(tmp_path):
+    """Seconde forme de la descendance : le carnet est seul dans son dossier.
+
+    `ICT-12-ValenceFieldsAndAnimats/` ne porte qu'un carnet : c'est un
+    sous-repertoire, pas un dossier de serie.
+    """
+    racine = _mini_depot(tmp_path)
+    _ecrire_nb(racine / "MyIA.AI.Notebooks" / "SerieD" / "SerieD-01-Alpha" /
+               "SerieD-01-Alpha.ipynb")
+    _git(racine, "add", "-A")
+    _git(racine, "commit", "-q", "-m", "sous-repertoire", date=ANCIEN)
+    report = _recenser(racine)
+    famille = next(f for f in report["families"] if f["family"] == "SerieD-01")
+    assert famille["descendue"] is True
+    assert famille["members"][0]["own_subdirectory"] is True
+
+
+def test_un_dossier_de_serie_n_est_pas_un_sous_repertoire(tmp_path):
+    """`SerieA/` porte plusieurs familles : c'est un dossier de serie.
+
+    Le dossier de serie ne doit pas confondre le carnet du fil principal avec
+    un carnet descendu dans son propre sous-repertoire.
+    """
+    racine = _mini_depot(tmp_path)
+    report = _recenser(racine)
+    famille = next(f for f in report["families"] if f["family"] == "SerieA-01")
+    assert famille["members"][0]["own_subdirectory"] is False
+
+
+# --------------------------------------------------------------------------
 # 2. Les jumeaux : un carnet et son rendu .NET sont un carnet
 # --------------------------------------------------------------------------
 

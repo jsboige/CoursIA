@@ -41,13 +41,27 @@ Organes natifs REUTILISES (regle organ-first, CLAUDE.md)
 - `notebook_walk.iter_notebooks` : le parcours canonique des carnets
   (git-tracked, `SKIP_DIRS`).
 
+La FORME d'une sous-serie (criterе de descendance)
+--------------------------------------------------
+Une famille n'est une sous-serie que si elle est **descendue** : le carnet
+porte une **lettre d'accretion** (`Lean-13b` .. `Lean-13h`) ou il occupe son
+**propre sous-repertoire** (`ICT-12-ValenceFieldsAndAnimats/`). Un carnet
+**du fil principal** (`Lean-01`, `Search-01`, `ML-01`) n'est pas une
+sous-serie : il n'a pas ete descendu, meme s'il est seul et ancien.
+
+Les noms que `naming_canon.parse_name` ne lit pas (prefixe de serie chiffre
+ou absent : `04-Audiobook/`, `01-decouverte/`) ne produisent **aucune**
+famille : ils vont dans un **seau « non canonique »** a part, compte et
+publie, jamais dans le verdict.
+
 Le verdict « figee »
 --------------------
-Une famille est **figee** quand elle remplit les trois conditions :
+Une famille est **figee** quand elle remplit les quatre conditions :
 
-1. elle porte **au plus** `--max-notebooks` carnets (2 par defaut) ;
-2. son dernier ajout est plus vieux que `--frozen-days` (21 par defaut) ;
-3. aucune issue ouverte ne la porte.
+1. elle a la **forme** d'une sous-serie (accretion ou sous-repertoire propre) ;
+2. elle porte **au plus** `--max-notebooks` carnets (2 par defaut) ;
+3. son dernier ajout est plus vieux que `--frozen-days` (21 par defaut) ;
+4. aucune issue ouverte ne la porte.
 
 Une famille qui a un **plan** n'est pas figee pour autant : le plan dit ce
 qu'il reste a faire, c'est la **date de reprise** qui manque. Les deux sont
@@ -81,7 +95,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from naming_canon import parse_name, strip_lang  # noqa: E402
 from notebook_walk import NOTEBOOKS_ROOT, REPO_ROOT, iter_notebooks  # noqa: E402
 
-INSTRUMENT_VERSION = "2026-11-30.1"
+INSTRUMENT_VERSION = "2026-11-30.2"
 
 #: Jours sans ajout au-dela desquels une famille est dite figee.
 DEFAULT_FROZEN_DAYS = 21
@@ -131,6 +145,10 @@ class Member:
     lang: str | None
     concept: str
     birth: str | None = None
+    #: Le carnet porte-t-il une lettre d'accretion (`Lean-13b`) ?
+    a_accretion: bool = False
+    #: Le carnet occupe-t-il son propre sous-repertoire ?
+    sous_repertoire: bool = False
 
     def as_dict(self) -> dict:
         return {
@@ -139,6 +157,8 @@ class Member:
             "lang": self.lang,
             "concept": self.concept,
             "birth": self.birth,
+            "accretion_letter": self.a_accretion,
+            "own_subdirectory": self.sous_repertoire,
         }
 
 
@@ -160,6 +180,19 @@ class FamilyReport:
         return len({m.concept for m in self.members})
 
     @property
+    def descendue(self) -> bool:
+        """La famille a-t-elle la FORME d'une sous-serie ?
+
+        Une famille est **descendue** quand au moins un de ses membres porte
+        une **lettre d'accretion** (`Lean-13b`) ou occupe son **propre
+        sous-repertoire** (`ICT-12-ValenceFieldsAndAnimats/`). Un carnet du
+        **fil principal** (`Lean-01`, `Search-01`) n'est pas descendu : le
+        nommer « sous-serie figee » le ferait passer pour une entree de
+        dispatch qui n'existe pas.
+        """
+        return any(m.a_accretion or m.sous_repertoire for m in self.members)
+
+    @property
     def births(self) -> list[str]:
         return sorted(m.birth for m in self.members if m.birth)
 
@@ -179,6 +212,7 @@ class FamilyReport:
             "number": self.family.number,
             "notebooks": len(self.members),
             "concepts": self.concepts,
+            "descendue": self.descendue,
             "members": [m.as_dict() for m in self.members],
             "first_add": self.first_add,
             "last_add": self.last_add,
@@ -210,6 +244,14 @@ def family_of(rel_path: Path) -> Family | None:
 
     Le numero est compare **numeriquement** : `04` et `4` sont le meme numero,
     la famille ne se scinde pas sur la forme ecrite.
+
+    **Un nom que le canon ne lit pas ne produit AUCUNE famille.** Le prefixe
+    de serie du canon commence par une lettre (`SERIES_NUM_RE`) : un nom dont
+    le prefixe est un chiffre (`04-Audiobook/`, `01-decouverte/`) n'est pas
+    un nom canonique. Ces carnets sont ranges dans un **seau « non
+    canonique »** a part (`non_canonical_names`), jamais dans le verdict :
+    sans cela, le dossier `04-Audiobook/` (qui porte 6 carnets) fabrique une
+    famille `04-Audiobook-04` de 2 carnets et jette les 4 autres ailleurs.
     """
     nom = parse_name(rel_path.name)
     if nom.series and nom.number:
@@ -220,11 +262,49 @@ def family_of(rel_path: Path) -> Family | None:
             return None
         serie = rel_path.parent.name
         number = m_num.group(1)
+        # Le prefixe du canon commence par une lettre : un dossier nomme
+        # `04-Audiobook` n'est pas une serie canonique. On ne fabrique pas
+        # une famille de ce nom-la.
+        if not serie[:1].isalpha():
+            return None
     if not number.isdigit():
         return None
     key = f"{serie}-{int(number)}"
     return Family(serie=serie, number=number, key=key,
                   label=f"{serie}-{number}")
+
+
+def own_subdirectory(rel_path: Path, repo_root: Path, notebooks_root: Path,
+                     serie: str) -> bool:
+    """Le carnet occupe-t-il son PROPRE sous-repertoire ?
+
+    C'est la seconde forme de la descendance : `ICT-12-ValenceFieldsAndAnimats/`
+    est un dossier qui ne porte que lui, et son nom n'est **pas** celui de la
+    serie (`ICT`).
+
+    Deux garde-fous :
+    - le **dossier de serie** n'est pas une descente : `Lean/` porte les
+      carnets de `Lean-01` a `Lean-22`, `SerieE/` porte `SerieE-01`. Son nom
+      est celui de la serie ;
+    - un dossier qui ne porte qu'**un seul** carnet est le sous-repertoire de
+      ce carnet (sinon le dossier de serie d'une serie d'un seul carnet
+      compterait comme une descente).
+
+    `rel_path` est un chemin **relatif a la racine du depot** : le dossier
+    est donc resolu par rapport a `repo_root`, jamais par rapport au
+    repertoire courant du processus (qui n'a rien a voir avec le depot
+    mesure) ni par rapport a la racine des carnets (qui est **deja**
+    dans le depot : la joindre deux fois ne resout aucun dossier).
+    """
+    dossier = repo_root / rel_path.parent
+    if dossier == notebooks_root or notebooks_root not in dossier.parents:
+        return False
+    if not dossier.is_dir():
+        return False
+    if dossier.name == serie:
+        return False
+    carnets = list(dossier.glob("*.ipynb"))
+    return len(carnets) == 1
 
 
 def concept_of(rel_path: Path) -> str:
@@ -404,11 +484,37 @@ def open_issues(repo_root: Path) -> tuple[list[tuple[int, str]], bool]:
 # LE RECENSEMENT
 # --------------------------------------------------------------------------
 
-def _exclu(rel_path: str) -> str | None:
+def _exclu(rel_path: str, notebooks_root: Path) -> str | None:
+    """La racine ecartee de ce carnet, ou None.
+
+    Les cles de `EXCLUDED_ROOTS` sont relatives a la **racine des carnets**
+    (`CaseStudies`, `QuantConnect/projects`), pas a la racine du depot : le
+    chemin du carnet est donc mesure **depuis la racine des carnets**.
+    Comparer un chemin relatif au depot a une cle relative aux carnets ne
+    peut jamais repondre vrai : l'exclusion etait donc declaree dans la
+    sortie mais jamais appliquee.
+    """
     for racine in EXCLUDED_ROOTS:
-        if rel_path.startswith(racine + "/"):
+        if rel_path == racine or rel_path.startswith(racine + "/"):
             return racine
     return None
+
+
+def _raison_non_canonique(rel_path: Path, nom) -> str:
+    """Pourquoi ce nom n'est-il pas lu par le canon ?
+
+    Trois formes mesurees dans le depot :
+    - le prefixe de serie est **chiffre** (`04-Audiobook/`, `01-decouverte/`) ;
+    - le nom ne porte **ni prefixe ni index** (`GameTheory.ipynb`) ;
+    - le prefixe existe mais le numero ne se lit pas.
+    """
+    if nom.series and nom.number:
+        return "prefixe de serie lu mais numero illisible"
+    if not nom.series and nom.index:
+        return f"prefixe de serie chiffre ou absent : {rel_path.parent.name}"
+    if not nom.series and not nom.index:
+        return "ni prefixe de serie ni index"
+    return "nom non lu par le canon"
 
 
 def census(repo_root: Path, notebooks_root: Path, *,
@@ -429,18 +535,32 @@ def census(repo_root: Path, notebooks_root: Path, *,
     chemins: list[str] = []
     for chemin in iter_notebooks(notebooks_root, tracked_only=True):
         rel = str(chemin.relative_to(repo_root)).replace("\\", "/")
+        rel_carnets = str(chemin.relative_to(notebooks_root)).replace("\\", "/")
+        if _exclu(rel_carnets, notebooks_root):
+            continue
         chemins.append(rel)
     # Tri : le label d'une famille (la forme ecrite de son numero) est pris
     # sur son premier membre -- sans tri, il depend de l'ordre du parcours.
     chemins.sort()
 
     familles: dict[str, FamilyReport] = {}
+    non_canoniques: list[dict] = []
     naissances = birth_dates(repo_root, notebooks_root, chemins)
 
     for rel in chemins:
         rel_path = Path(rel)
         famille = family_of(rel_path)
         if famille is None:
+            # Seau « non canonique » : le nom n'est pas lu par le canon.
+            # Compte et publie, jamais dans le verdict.
+            nom = parse_name(rel_path.name)
+            non_canoniques.append({
+                "path": rel,
+                "stem": nom.stem,
+                "index": nom.index,
+                "title": nom.title,
+                "reason": _raison_non_canonique(rel_path, nom),
+            })
             continue
         rapport = familles.get(famille.key)
         if rapport is None:
@@ -453,6 +573,9 @@ def census(repo_root: Path, notebooks_root: Path, *,
             lang=nom.lang,
             concept=concept_of(rel_path),
             birth=naissances.get(rel),
+            a_accretion=bool(nom.accr),
+            sous_repertoire=own_subdirectory(rel_path, repo_root,
+                                             notebooks_root, famille.serie),
         ))
 
     for rapport in familles.values():
@@ -507,6 +630,9 @@ def census(repo_root: Path, notebooks_root: Path, *,
             "name": "census_frozen_subseries",
             "version": INSTRUMENT_VERSION,
             "unit": "famille numerotee (prefixe de serie + numero + accretion)",
+            "subseries_form": ("lettre d'accretion OU sous-repertoire propre ; "
+                               "un carnet du fil principal n'est pas une "
+                               "sous-serie"),
         },
         "params": {
             "frozen_days": frozen_days,
@@ -524,9 +650,12 @@ def census(repo_root: Path, notebooks_root: Path, *,
             "families_with_plan": sum(1 for r in liste if r.plan),
             "families_at_most_max": sum(1 for r in liste
                                         if r.concepts <= max_notebooks),
+            "families_descended": sum(1 for r in liste if r.descendue),
+            "non_canonical_notebooks": len(non_canoniques),
         },
         "frozen_families": [r.as_dict() for r in figees],
         "families": [r.as_dict() for r in liste],
+        "non_canonical_names": non_canoniques,
     }
 
 
@@ -537,8 +666,16 @@ def _verdict(rapport: FamilyReport, seuil: datetime,
     Un carnet dont la naissance est **inconnue** ne prouve pas une anciennete :
     la famille est alors **inconnue**, pas figee. On ne fige que ce qu'on a
     mesure.
+
+    Le **controle de forme** vient en premier : une famille du fil principal
+    (`Lean-01`) n'est pas une sous-serie, quelle que soit son anciennete. Sans
+    ce controle, un carnet unique et ancien passe pour une sous-serie figee
+    alors qu'il est une entree de parcours.
     """
     n = rapport.concepts
+    if not rapport.descendue:
+        return False, ("pas la forme d'une sous-serie (ni lettre d'accretion, "
+                       "ni sous-repertoire propre) : carnet du fil principal")
     if n > max_notebooks:
         return False, f"{n} carnets : au-dessus du seuil de {max_notebooks}"
     if rapport.open_issues:
@@ -552,8 +689,9 @@ def _verdict(rapport: FamilyReport, seuil: datetime,
     if derniere >= seuil:
         return False, (f"dernier ajout le {rapport.last_add[:10]} : plus "
                        f"recent que {seuil.date().isoformat()}")
-    return True, (f"{n} carnet(s), dernier ajout le {rapport.last_add[:10]} "
-                  f"(> {seuil.date().isoformat()}), aucune issue ouverte")
+    return True, (f"{n} carnet(s), forme de sous-serie, dernier ajout le "
+                  f"{rapport.last_add[:10]} (> {seuil.date().isoformat()}), "
+                  f"aucune issue ouverte")
 
 
 # --------------------------------------------------------------------------
@@ -564,31 +702,35 @@ def dashboard_line(report: dict) -> str:
     """La ligne de tableau de bord : un compte, et ce qui le cause."""
     params = report["params"]
     figees = report["frozen_families"]
+    totaux = report["totals"]
     exclus = ", ".join(sorted(params["excluded_roots"]))
+    base = (f"census sous-series figees : {len(figees)} famille(s) figee(s) sur "
+            f"{totaux['families']} familles numerotees "
+            f"({totaux['notebooks']} carnets, seuil "
+            f"{params['frozen_days']} j, max {params['max_notebooks']} "
+            f"carnets ; non canoniques : "
+            f"{totaux.get('non_canonical_notebooks', 0)} ; exclusions : {exclus})")
     if not figees:
-        return (f"census sous-series figees : 0 famille figee sur "
-                f"{report['totals']['families']} familles numerotees "
-                f"({report['totals']['notebooks']} carnets, seuil "
-                f"{params['frozen_days']} j, max {params['max_notebooks']} "
-                f"carnets ; exclusions : {exclus})")
+        return base
     apercu = ", ".join(f["family"] for f in figees[:8])
     if len(figees) > 8:
         apercu += f", +{len(figees) - 8} autre(s)"
-    return (f"census sous-series figees : {len(figees)} famille(s) figee(s) sur "
-            f"{report['totals']['families']} familles numerotees "
-            f"({report['totals']['notebooks']} carnets, seuil "
-            f"{params['frozen_days']} j, max {params['max_notebooks']} "
-            f"carnets ; exclusions : {exclus}) : {apercu}")
+    return f"{base} : {apercu}"
 
 
 def _rapport_texte(report: dict) -> str:
     params = report["params"]
+    totaux = report["totals"]
     lignes = [
         "Sous-series figees en vol -- familles numerotees",
         f"racine : {params['notebooks_root']}",
         f"seuil : {params['frozen_days']} j sans ajout, "
         f"max {params['max_notebooks']} carnets par famille",
+        "forme exigee : lettre d'accretion OU sous-repertoire propre "
+        "(un carnet du fil principal n'est pas une sous-serie)",
         f"issues ouvertes : {'oui' if params['issues_available'] else 'NON (gh indisponible)'}",
+        f"noms non canoniques (seau a part, hors verdict) : "
+        f"{totaux.get('non_canonical_notebooks', 0)}",
         "",
     ]
     if not report["frozen_families"]:
