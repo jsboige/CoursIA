@@ -171,8 +171,21 @@ Le service a son **propre réseau** (`zonos3-network`), comme `tts-fishaudio`
 — mesuré sur l'hôte, `com.docker.compose.project=tts-multi` — et un second
 projet ne peut pas le déclarer sans conflit. Les carnets de l'hôte l'atteignent
 par le port publié : le défaut du client v4 est `http://localhost:1919`
-(`v4/zonos3_client.py:40`). Le rejoindre en `external: true` est l'étape du
-routage par la passerelle, hors de cette tranche.
+(`v4/zonos3_client.py:40`).
+
+La passerelle `tts-multi` l'atteint par le même port publié, sous la route
+`/zonos3/*` (tranche 4, même issue) : elle joint `host.docker.internal:1919` et
+ne rejoint **pas** `zonos3-network`. Mesuré depuis le conteneur de la passerelle
+(2026-11-30) : `GET /v2/health` → 200 `{"status":"ok"}`, `GET /v2/speakers` →
+27 voix, `POST /v2/generate` → 200 `audio/wav` portant l'en-tête `X-Seed`. Une
+adhésion en `external: true` lierait en plus la résurrection du service à la
+présence du projet compose `tts-multi`, ce qui ne va pas avec un service
+`restart: "no"` démarré à la demande. Deux conséquences pour qui arme
+`ZONOS3_ACCESS_TOKEN` : la passerelle doit porter la **même valeur** dans sa
+propre variable `ZONOS3_ACCESS_TOKEN` (compose `tts-multi`), qu'elle présente au
+service à la place de sa clé d'API ; et l'en-tête `X-Seed` de la réponse est
+rendu au client. Détail et variables : `../tts-multi/README.md`, section
+« ZONOS3-Mini ».
 
 ### Veille et résidence
 
@@ -367,17 +380,19 @@ conserver ; les poids, eux, ne sont jamais dans l'image.
 **Livré ici** : l'image reproductible (runtime et poids épinglés, quatre
 bibliothèques ggml autonomes), le compose borné par la mesure, la sonde de
 santé, le jeton d'accès optionnel, la documentation de provenance et les
-mesures du conteneur ci-dessus.
+mesures du conteneur ci-dessus. La tranche 4 y ajoute le routage par la
+passerelle `tts-multi` (route `/zonos3/*`, code dans `../tts-multi/gateway/`,
+mesures d'atteinte ci-dessus).
 
 **Mesuré ici**, contre le binaire de ce service : démarrage, empreintes mémoire
 et VRAM, RTF en simple et en lot, plafond de longueur, déterminisme au rejeu,
 réponses du serveur aux requêtes mal formées.
 
 **Hors périmètre** : l'édition de parole (`/v2/edit*`, poids
-`edit/accents.gguf`), les plugins Python du serveur, le routage par la
-passerelle, et les mesures du moteur (WER, prosodie) qui restent celles de la
-tranche 2 — voir sur l'issue #25835 l'état des critères 3 à 8 (décision par
-rôle, pilotage à trois axes, sidecar d'annotation, MP3/M4B).
+`edit/accents.gguf`), les plugins Python du serveur, et les mesures du moteur
+(WER, prosodie) qui restent celles de la tranche 2 — voir sur l'issue #25835
+l'état des critères 3 à 8 (décision par rôle, pilotage à trois axes, sidecar
+d'annotation, MP3/M4B).
 
 **Écart connu, hors de ces fichiers** : confronté à ce serveur, le client v4
 (`v4/zonos3_client.py`) envoie `language: "fr"` par défaut, `control_spans` en
