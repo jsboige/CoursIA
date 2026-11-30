@@ -326,6 +326,14 @@ Deux usages :
 - **verifier** qu'une convergence a bien ete rendue : la ligne disparait de
   la table, elle ne se recopie pas ailleurs.
 
+Le recensement **valide le manifeste avant de lire** : une entree d'allowlist
+sans motif, un verrou de siege sans fait, un identifiant manquant ou en
+double rendent `rc 2` et nomment leurs erreurs, au lieu de rendre `rc 0` sur
+une table batie sur un corpus mal declare (#29242). Ce sont les erreurs de la
+garde : une seule definition de « manifeste casse », partagee par les deux
+modes, pour que le recensement ne puisse pas acquitter ce que la garde
+refuse.
+
 Ce qui est ecrit dans le manifeste, en revanche, ce sont les **motifs** :
 pourquoi un ecart est justifie, pourquoi un autre doit converger. Un motif
 qui contient un decompil (« presente sur N carnets ») est un decompil
