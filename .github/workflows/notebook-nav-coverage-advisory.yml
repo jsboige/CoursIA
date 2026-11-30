@@ -40,6 +40,11 @@ concurrency:
 
 jobs:
   check-nav-coverage:
+    # Le NOM du job est le nom du check-run rendu. Il doit etre byte-identique
+    # au nom du garde dans le registre (`check_absorbed_check_run_identity.py`
+    # exige l'egalite exacte pour un garde absorbé) : d'ou la declaration
+    # `name:` ci-dessous, qui reprend le nom du registre.
+    name: "check-nav-coverage (advisory, #24224)"
     # Route vers la jambe Linux auto-hebergee, comme les dix autres gardes de
     # la tranche 1 (#13378) : garde Python pur, sans secret ni usage du
     # GITHUB_TOKEN. La garde same-repo ci-dessous saute les PRs de fork
