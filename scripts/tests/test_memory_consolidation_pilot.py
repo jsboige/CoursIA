@@ -26,7 +26,9 @@ dans le document. Ces tests verrouillent ce contrat :
   9. **octets** — la lecture d'un fichier preserve les fins de ligne : un
      corps ecrit sous Windows (CRLF) doit rester identique a son sha256 ;
  10. **artefact publie** — le rapport ne depend pas de la machine qui l'a
-     produit, et nomme sur disque le fichier qui le contient.
+     produit, et nomme sur disque le fichier qui le contient ;
+ 11. **publication** — la provenance publiee ne retient que la *forme* de la
+     requete : une adresse de proxy ecrite par un lanceur n'est pas republiee.
 
 Le document de test est une **synthese** : deux sources, trois taches, deux
 items. Il reproduit la structure du document scelle, pas son contenu.
@@ -803,6 +805,46 @@ def test_score_lit_les_timings_du_lanceur(passe) -> None:
     assert rapport["bras"]["C"]["temps_s"] == 12.0
     assert rapport["bras"]["D"]["temps_s"] is None
     assert "partiel" in rapport["timings"]["lecture"]
+
+
+def test_provenance_publiee_ne_retenit_pas_l_adresse_du_proxy(passe) -> None:
+    """Une adresse de proxy ecrit par un lanceur ne se recopie pas dans
+    l'artefact publie : seule la forme de la requete est publiee, comme pour
+    le rendu des sorties."""
+    meta = {
+        "modele_servi": "un-modele",
+        "duree_s": 12.0,
+        "requete": {
+            "messages": [{"role": "user", "content": "une consigne"}],
+            "system": "les regles du protocole",
+            "tools": [],
+            "max_tokens": 900,
+            "base_url": "http://127.0.0.1:3000",
+        },
+    }
+    mcp._ecrire(passe.run_dir / "arm_B.meta.json",
+                json.dumps(meta, ensure_ascii=False))
+    rapport = mcp._score(passe.run_dir, passe.racine, passe.protocole, True)
+    requete = rapport["provenance"]["B"]["requete"]
+    assert "base_url" not in requete
+    assert set(requete) == {"messages", "system", "tools", "max_tokens"}
+    # le reste des metadonnees de production est publie tel quel
+    assert rapport["provenance"]["B"]["modele_servi"] == "un-modele"
+
+
+def test_provenance_publiee_ne_contient_une_adresse_pour_aucun_bras(passe) -> None:
+    """Le controle porte sur les trois bras : un seul bras nettoye laisserait
+    passer l'adresse par un autre."""
+    for bras in ("B", "C", "D"):
+        meta = {"modele_servi": "un-modele",
+                "requete": {"messages": [], "base_url": "http://127.0.0.1:3000"}}
+        mcp._ecrire(passe.run_dir / f"arm_{bras}.meta.json",
+                    json.dumps(meta, ensure_ascii=False))
+    rapport = mcp._score(passe.run_dir, passe.racine, passe.protocole, True)
+    for bras in ("B", "C", "D"):
+        requete = rapport["provenance"][bras]["requete"]
+        assert "base_url" not in requete
+        assert "127.0.0.1" not in json.dumps(rapport["provenance"][bras])
 
 
 def test_chemin_du_document_publie_ne_depend_pas_de_la_machine(passe) -> None:
