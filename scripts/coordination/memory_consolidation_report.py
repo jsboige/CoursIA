@@ -476,8 +476,13 @@ def porter_promotion(rapport: dict, valeur: str = "critere_du_scelle") -> dict:
     """
     if rapport.get("promotion_portee") == valeur:
         return rapport
+    # La cle existante est ecartee de la copie : la garder la ferait reposer
+    # apres le drapeau et ecraser la valeur demandee, ce qui rendait
+    # `--valeur` inoperant sur un rapport deja porte.
     reporte = {}
     for cle, contenu in rapport.items():
+        if cle == "promotion_portee":
+            continue
         reporte[cle] = contenu
         if cle == "promotion":
             reporte["promotion_portee"] = valeur

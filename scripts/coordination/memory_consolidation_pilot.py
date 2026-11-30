@@ -1333,6 +1333,7 @@ def _score(run_dir: pathlib.Path, racine: pathlib.Path, protocole: Protocole,
         return clore({"g0": False, "corpus": [], "refus": str(exc),
                       "motifs_invalidite": ["refus de notation : " + str(exc)],
                       "bras": None, "gates": None, "promotion": False,
+                      "promotion_portee": "critere_du_scelle",
                       "passe_valide": False})
 
 

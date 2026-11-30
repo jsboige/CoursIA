@@ -423,6 +423,20 @@ def test_la_portee_du_drapeau_promotion_est_ecrite():
     assert rep.porter_promotion(porte) == porte
 
 
+def test_la_portee_demandee_remplace_celle_qui_est_deja_ecrite():
+    """`--valeur` est un contrat, pas une decoration : sur un rapport qui
+    porte deja le champ, la valeur demandee s'ecrit et reste a sa place."""
+    rapport = {"promotion": True, "promotion_portee": "critere_du_scelle",
+               "passe_valide": False}
+    porte = rep.porter_promotion(rapport, "PORTEE_DEMANDEE")
+    assert porte["promotion_portee"] == "PORTEE_DEMANDEE"
+    cles = list(porte)
+    assert cles[cles.index("promotion") + 1] == "promotion_portee"
+    assert porte["passe_valide"] is False
+    # le rapport d'entree n'est pas mute
+    assert rapport["promotion_portee"] == "critere_du_scelle"
+
+
 @pytest.mark.skipif(not ARTEFACTS.is_dir(),
                     reason="artefact de la passe de reference absent du depot")
 def test_l_artefact_de_reference_donne_la_portee_de_promotion():
