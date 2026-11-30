@@ -93,6 +93,9 @@ def test_customvoice_success_writes_mp3_and_sentinel(tmp_path, monkeypatch):
         text_hash="hash1",
     )
     assert out.status == "generated"
+    # #19694: the result names the engine that rendered it, so a run report
+    # can attribute a segment without replaying the dispatch.
+    assert out.engine == "customvoice"
     assert out.reference_id == p5_tts._CUSTOMVOICE_NARRATOR_REFERENCE_ID
     assert out.attempts == 1
     assert out.duration_s == 2.9

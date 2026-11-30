@@ -366,6 +366,7 @@ def _synthesize_narrator_customvoice(
         mp3_path=str(mp3_path),
         duration_s=duration,
         seed=seed,
+        engine="customvoice",
         status="generated",
         attempts=1,
         text_hash=text_hash,
@@ -1058,8 +1059,10 @@ def audiocpp_fallbacks() -> dict[int, int]:
     """Segments of this process that fell back to the FishAudio service.
 
     Maps ``seg_index`` to the number of audio.cpp renders that failed for it.
-    ``TTSResult`` carries no engine field, so this is the seam a run report
-    reads; a test clears it through ``_AUDIOCPP_FALLBACKS``.
+    ``TTSResult.engine`` names the engine each delivered segment was rendered
+    by; this counter is what tells a fallback apart from a segment that went
+    to the service from the start. A test clears it through
+    ``_AUDIOCPP_FALLBACKS``.
     """
     return dict(_AUDIOCPP_FALLBACKS)
 
@@ -1077,6 +1080,21 @@ def _fishaudio_route(seg: AnnotatedSegment) -> str:
     if _selected_narrator_engine() is not None:
         return _ROUTE_FISHAUDIO
     return _ROUTE_AUDIOCPP
+
+
+def _segment_engine(seg: AnnotatedSegment) -> str:
+    """Engine the dispatch selects for ``seg`` (#19694): the ``engine`` stamp.
+
+    Mirrors :func:`_synthesize_segment` -- the selected narrator engine owns a
+    narrator segment, every other segment takes the Fish path and its route.
+    Raises the same ``ValueError`` as the dispatch when two narrator flags
+    are active.
+    """
+    if seg.speaker == "narrateur":
+        engine = _selected_narrator_engine()
+        if engine is not None:
+            return engine
+    return _fishaudio_route(seg)
 
 
 def _fishaudio_cache_hash(route: str, text: str) -> str:
@@ -1326,6 +1344,7 @@ def _synthesize_fishaudio_path(
                 mp3_path=str(mp3_path),
                 duration_s=duration,
                 seed=seed,
+                engine=route,
                 status="cached",
                 attempts=0,
                 text_hash=current_hash,
@@ -1450,6 +1469,7 @@ def _synthesize_fishaudio_path(
                 mp3_path="",
                 duration_s=0.0,
                 seed=seed,
+                engine=route,
                 status="failed",
                 attempts=attempts,
                 text_hash=current_hash,
@@ -1470,6 +1490,7 @@ def _synthesize_fishaudio_path(
             mp3_path="",
             duration_s=0.0,
             seed=seed,
+            engine=route,
             status="failed",
             attempts=attempts,
             text_hash=current_hash,
@@ -1486,6 +1507,7 @@ def _synthesize_fishaudio_path(
         mp3_path=str(mp3_path),
         duration_s=duration,
         seed=seed,
+        engine=route,
         status="generated",
         attempts=attempts,
         text_hash=current_hash,
@@ -1660,6 +1682,7 @@ def _synthesize_narrator_qwen(
         mp3_path=str(mp3_path),
         duration_s=duration,
         seed=seed,
+        engine="qwen_voicedesign",
         status="generated",
         attempts=1,
         text_hash=text_hash,
@@ -1836,6 +1859,7 @@ def _synthesize_narrator_zonos3(
         # header is absent the field stays None — substituting the requested
         # seed here would record a value the runtime never reported.
         seed=seed_used,
+        engine="zonos3",
         status="generated",
         attempts=1,
         text_hash=text_hash,
@@ -2471,6 +2495,7 @@ def _synthesize_narrator_cosyvoice3(
         mp3_path=str(mp3_path),
         duration_s=duration,
         seed=seed,
+        engine="cosyvoice3",
         status="generated",
         attempts=attempts,
         text_hash=text_hash,
@@ -2560,6 +2585,7 @@ def _synthesize_batch(
                 mp3_path=str(mp3_path),
                 duration_s=duration,
                 seed=seed,
+                engine=_segment_engine(seg),
                 status="cached",
                 attempts=0,
                 text_hash=current_hash,
@@ -2619,6 +2645,12 @@ def _synthesize_batch(
                     "seg %s synthesis failed: %s", seg_idx, exc, exc_info=True
                 )
                 print(f"  [P5] seg {seg_idx} FAILED: {type(exc).__name__}: {exc}")
+                try:
+                    failed_engine = _segment_engine(seg_by_idx[seg_idx])
+                except ValueError:
+                    # Two narrator flags: the dispatch raised that same error,
+                    # the one logged above. No engine was selected.
+                    failed_engine = ""
                 results[seg_idx] = TTSResult(
                     seg_index=seg_idx,
                     speaker=seg_by_idx[seg_idx].speaker,
@@ -2626,6 +2658,7 @@ def _synthesize_batch(
                     mp3_path="",
                     duration_s=0.0,
                     seed=0,
+                    engine=failed_engine,
                     status="failed",
                     attempts=0,
                     text_hash="",
@@ -2718,6 +2751,15 @@ def run(force: bool = False) -> Path:
     print(f"[P5] Done: {results_path}")
     print(f"  Generated: {generated}, Cached: {cached}, Failed: {failed}")
     print(f"  Total duration: {total_duration:.1f}s ({total_duration/60:.1f}min)")
+    # #19694: which engine rendered how many segments. A pre-field manifest
+    # (relaunch on an older tts_results.json through the cache) reads "".
+    engines: dict[str, int] = {}
+    for r in results:
+        engines[r.engine] = engines.get(r.engine, 0) + 1
+    print(
+        "  Engines: "
+        + ", ".join(f"{engine}={count}" for engine, count in sorted(engines.items()))
+    )
 
     if generated == 0 and cached == 0 and failed > 0:
         raise RuntimeError(
