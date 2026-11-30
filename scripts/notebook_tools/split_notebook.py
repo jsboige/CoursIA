@@ -1,0 +1,218 @@
+#!/usr/bin/env python
+"""Ventiler un carnet en accrétions depuis un plan (#29160, #29185).
+
+Un découpage de behemoth se fait jusqu'ici cellule par cellule a la main :
+trois carnets neufs, leurs images et leurs sorties passes par des appels
+d'edition, sans preuve que rien ne se soit perdu. Les organes existants
+verifient un decoupage deja fait (navlinks, creneaux, forme du README) ;
+aucun ne le fait.
+
+Cet organe execute un PLAN. Il ne compose rien : chaque cellule de sortie
+est, a l'octet pres, une cellule de la source, ou une cellule markdown
+declaree par le plan. Les sorties ne sont jamais lues, reformatees ni
+regenerees.
+
+    python scripts/notebook_tools/split_notebook.py plan.yaml            # dry-run
+    python scripts/notebook_tools/split_notebook.py plan.yaml --apply
+
+Plan (YAML) :
+
+    source: chemin/carnet.ipynb
+    outputs:
+      - path: chemin/carnet-b.ipynb
+        cells:
+          - from: [14, 26]          # bornes incluses, indices base 0 de la source
+          - markdown: |
+              # Titre
+    dropped: [53, 54]                # retirees de toute plage ; --allow-drop MOTIF
+
+Garanties, toutes fail-closed (rc 2, rien ecrit) :
+
+1. CONSERVATION -- toute cellule de la source est placee exactement une fois,
+   ou declaree abandonnee (retiree de toute plage). Une cellule oubliee ou
+   placee deux fois arrete.
+2. IDENTITE -- le JSON de la source doit survivre a une lecture-ecriture a
+   l'octet pres ; sinon l'organe refuse, car il ne saurait pas ecrire sans
+   reformater. La preuve se rejoue apres ecriture : chaque cellule de
+   sortie venant de la source est comparee a son original.
+3. PAS DE CODE NEUF -- une cellule declaree par le plan est markdown. Une
+   cellule de code non executee ne se commite pas (H.3) ; le code vient de
+   la source et la re-execution reste due a la cellule modifiee (C.2).
+4. METADONNEES -- chaque sortie herite des metadonnees et de la version
+   nbformat de la source ; `papermill` et `language_info.name` ne sont pas
+   retouches. Un identifiant est donne aux cellules markdown nouvelles, et
+   seulement a elles ; l'unicite des identifiants est verifiee par fichier.
+
+Perimetre volontaire : l'organe ne reecrit ni les titres, ni les liens, ni
+les sommaires des cellules deplacees, et ne met pas a jour le README. Ces
+reecritures sont du contenu : elles se font ensuite par l'outil dedie, puis
+`check_notebook_navlinks.py`, `check_slot_reservation.py` et
+`check_readme_series_form.py` jugent le resultat.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import re
+import sys
+from pathlib import Path
+from typing import Any
+
+RC_OK = 0
+RC_FINDINGS = 2
+ID_RE = re.compile(r"^[a-zA-Z0-9-_]+$")
+
+
+class PlanError(Exception):
+    """Le plan ou la source ne satisfait pas une garantie."""
+
+
+def load_plan(path: Path) -> dict[str, Any]:
+    text = path.read_text(encoding="utf-8")
+    if path.suffix.lower() in (".yaml", ".yml"):
+        try:
+            import yaml  # import local : l'organe reste importable sans PyYAML
+        except ImportError as exc:  # pragma: no cover - dependance absente
+            raise PlanError(f"PyYAML requis pour un plan {path.suffix}: {exc}") from exc
+        plan = yaml.safe_load(text)
+    else:
+        plan = json.loads(text)
+    if not isinstance(plan, dict) or not isinstance(plan.get("outputs"), list) or not plan["outputs"]:
+        raise PlanError("le plan doit porter `source` et une liste `outputs` non vide")
+    return plan
+
+
+def read_source(path: Path) -> tuple[str, dict[str, Any]]:
+    raw = path.read_bytes().decode("utf-8")
+    nb = json.loads(raw)
+    if json.dumps(nb, indent=1, ensure_ascii=False) != raw:
+        raise PlanError(
+            "identite JSON non verifiee : la source ne survit pas a une "
+            "lecture-ecriture indent=1 ; ecrire la reformaterait"
+        )
+    return raw, nb
+
+
+def _digest(cell: dict[str, Any]) -> str:
+    return hashlib.sha256(json.dumps(cell, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
+
+
+def build(plan: dict[str, Any], nb: dict[str, Any], plan_dir: Path) -> list[dict[str, Any]]:
+    """Retourne les sorties construites, avant toute ecriture."""
+    total = len(nb["cells"])
+    placed: dict[int, list[str]] = {}
+    dropped = [int(i) for i in plan.get("dropped", []) or []]
+    for i in dropped:
+        if not 0 <= i < total:
+            raise PlanError(f"dropped: indice {i} hors du carnet (0..{total - 1})")
+        placed.setdefault(i, []).append("dropped")
+
+    outputs: list[dict[str, Any]] = []
+    for out in plan["outputs"]:
+        rel = out.get("path")
+        if not rel:
+            raise PlanError("une sortie sans `path`")
+        cells: list[dict[str, Any]] = []
+        provenance: list[int | None] = []
+        for item in out.get("cells") or []:
+            if "from" in item:
+                lo, hi = (int(x) for x in item["from"])
+                if not (0 <= lo <= hi < total):
+                    raise PlanError(f"{rel}: bornes [{lo}, {hi}] hors du carnet (0..{total - 1})")
+                for i in range(lo, hi + 1):
+                    if i in dropped:
+                        continue
+                    placed.setdefault(i, []).append(rel)
+                    cells.append(nb["cells"][i])
+                    provenance.append(i)
+            elif "markdown" in item:
+                text = str(item["markdown"]).strip("\n")
+                if not text.strip():
+                    raise PlanError(f"{rel}: cellule markdown vide declaree")
+                ident = item.get("id") or "split-" + hashlib.sha256(text.encode()).hexdigest()[:12]
+                if not ID_RE.match(ident):
+                    raise PlanError(f"{rel}: identifiant {ident!r} non conforme nbformat")
+                cells.append({"cell_type": "markdown", "id": ident, "metadata": {}, "source": [text]})
+                provenance.append(None)
+            else:
+                raise PlanError(f"{rel}: entree de plan sans `from` ni `markdown` (le code neuf est refuse)")
+
+        seen: set[str] = set()
+        for c in cells:
+            ident = c.get("id")
+            if ident in seen:
+                raise PlanError(f"{rel}: identifiant {ident!r} en double")
+            seen.add(ident)
+        if not cells:
+            raise PlanError(f"{rel}: sortie vide")
+        new_nb = {k: (v if k != "cells" else cells) for k, v in nb.items()}
+        outputs.append({"path": plan_dir / rel, "nb": new_nb, "provenance": provenance})
+    return outputs
+
+
+def check_conservation(total: int, placed: dict[int, list[str]], dropped: list[int]) -> list[str]:
+    findings = []
+    for i in range(total):
+        owners = [o for o in placed.get(i, []) if o != "dropped"]
+        gone = i in dropped
+        if len(owners) > 1:
+            findings.append(f"cellule {i} placee {len(owners)} fois : {', '.join(owners)}")
+        elif not owners and not gone:
+            findings.append(f"cellule {i} sans destination")
+    stray = sorted(set(placed) - set(range(total)))
+    if stray:
+        findings.append(f"indices hors carnet : {stray}")
+    return findings
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("plan", type=Path)
+    ap.add_argument("--apply", action="store_true", help="ecrire les sorties (defaut : dry-run)")
+    ap.add_argument("--allow-drop", metavar="MOTIF", help="motif obligatoire pour `dropped`")
+    args = ap.parse_args(argv)
+
+    try:
+        plan = load_plan(args.plan)
+        plan_dir = args.plan.resolve().parent
+        source_path = plan_dir / plan["source"]
+        _, nb = read_source(source_path)
+        dropped = [int(i) for i in plan.get("dropped", []) or []]
+        if dropped and not args.allow_drop:
+            raise PlanError(f"{len(dropped)} cellule(s) abandonnee(s) sans --allow-drop MOTIF")
+        outputs = build(plan, nb, plan_dir)
+    except (PlanError, OSError, ValueError) as exc:
+        print(f"split_notebook: REFUSE -- {exc}")
+        return RC_FINDINGS
+
+    placed: dict[int, list[str]] = {}
+    for out in outputs:
+        for i in out["provenance"]:
+            if i is not None:
+                placed.setdefault(i, []).append(str(out["path"]))
+    findings = check_conservation(len(nb["cells"]), placed, dropped)
+    for f in findings:
+        print(f"split_notebook: CONSERVATION -- {f}")
+    if findings:
+        return RC_FINDINGS
+
+    for out in outputs:
+        moved = sum(i is not None for i in out["provenance"])
+        print(f"{out['path'].name}: {len(out['nb']['cells'])} cellules "
+              f"({moved} de la source, {len(out['nb']['cells']) - moved} markdown du plan)")
+        if args.apply:
+            out["path"].parent.mkdir(parents=True, exist_ok=True)
+            out["path"].write_bytes(json.dumps(out["nb"], indent=1, ensure_ascii=False).encode("utf-8"))
+            reread = json.loads(out["path"].read_bytes().decode("utf-8"))
+            for cell, i in zip(reread["cells"], out["provenance"]):
+                if i is not None and _digest(cell) != _digest(nb["cells"][i]):
+                    print(f"split_notebook: IDENTITE -- {out['path'].name}: cellule d'origine {i} alteree")
+                    return RC_FINDINGS
+    print("aplique" if args.apply else "dry-run : rien ecrit")
+    return RC_OK
+
+
+if __name__ == "__main__":
+    sys.exit(main())

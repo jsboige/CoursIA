@@ -1,0 +1,114 @@
+"""Tests de split_notebook.py : conservation, identite, refus du code neuf."""
+
+import hashlib
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import split_notebook as sn  # noqa: E402
+
+CODE = {
+    "cell_type": "code",
+    "id": "c0",
+    "execution_count": 3,
+    "metadata": {},
+    "outputs": [{"name": "stdout", "output_type": "stream", "text": ["41\n"]}],
+    "source": ["print(41)\n"],
+}
+MD = {"cell_type": "markdown", "id": "m1", "metadata": {}, "source": ["# Titre\n"]}
+TAIL = {
+    "cell_type": "markdown",
+    "id": "m2",
+    "metadata": {"papermill": {"duration": 1.0}},
+    "source": ["fin\n"],
+}
+
+
+def _write(tmp_path: Path, nb: dict) -> Path:
+    path = tmp_path / "src" / "carnet.ipynb"
+    path.parent.mkdir()
+    path.write_bytes(json.dumps(nb, indent=1, ensure_ascii=False).encode("utf-8"))
+    return path
+
+
+def _nb() -> dict:
+    return {"cells": [MD, CODE, TAIL], "metadata": {"kernelspec": {"name": "python3"}},
+            "nbformat": 4, "nbformat_minor": 5}
+
+
+def _plan(tmp_path: Path, outputs: list, dropped: list | None = None) -> Path:
+    payload = {"source": "src/carnet.ipynb", "outputs": outputs}
+    if dropped:
+        payload["dropped"] = dropped
+    path = tmp_path / "plan.json"
+    path.write_text(json.dumps(payload), encoding="utf-8")
+    return path
+
+
+def test_roundtrip_moves_cells_byte_identically(tmp_path, capsys):
+    _write(tmp_path, _nb())
+    ident = hashlib.sha256("nav".encode()).hexdigest()[:12]
+    plan = _plan(tmp_path, [
+        {"path": "out/a.ipynb", "cells": [{"from": [0, 1]}, {"markdown": "nav"}]},
+        {"path": "out/b.ipynb", "cells": [{"from": [2, 2]}]},
+    ])
+    assert sn.main([str(plan)]) == 0
+    assert not (tmp_path / "out").exists(), "le dry-run n'ecrit rien"
+    assert sn.main([str(plan), "--apply"]) == 0
+    a = json.loads((tmp_path / "out/a.ipynb").read_text(encoding="utf-8"))
+    assert a["cells"][0] == MD and a["cells"][1] == CODE
+    assert a["cells"][2] == {"cell_type": "markdown", "id": f"split-{ident}", "metadata": {}, "source": ["nav"]}
+    assert a["metadata"] == {"kernelspec": {"name": "python3"}}
+    assert json.dumps(a, indent=1, ensure_ascii=False).encode() == (tmp_path / "out/a.ipynb").read_bytes()
+    b = json.loads((tmp_path / "out/b.ipynb").read_text(encoding="utf-8"))
+    assert b["cells"] == [TAIL]
+
+
+@pytest.mark.parametrize(
+    "outputs,dropped,needle",
+    [
+        ([{"path": "o.ipynb", "cells": [{"from": [0, 1]}]}], None, "cellule 2 sans destination"),
+        ([{"path": "o.ipynb", "cells": [{"from": [0, 2]}, {"from": [1, 1]}]}], None, "en double"),
+        ([{"path": "o.ipynb", "cells": [{"from": [0, 1]}]}], [2], "sans --allow-drop"),
+    ],
+)
+def test_conservation_failures(tmp_path, capsys, outputs, dropped, needle):
+    _write(tmp_path, _nb())
+    plan = _plan(tmp_path, outputs, dropped)
+    assert sn.main([str(plan)]) == 2
+    assert needle in capsys.readouterr().out
+    assert not list(tmp_path.glob("o.ipynb"))
+
+
+def test_drop_needs_a_stated_motive(tmp_path, capsys):
+    _write(tmp_path, _nb())
+    plan = _plan(tmp_path, [{"path": "o.ipynb", "cells": [{"from": [0, 2]}]}], [1])
+    assert sn.main([str(plan), "--apply", "--allow-drop", "cellule de test abandonnee"]) == 0
+    out = json.loads((tmp_path / "o.ipynb").read_text(encoding="utf-8"))
+    assert out["cells"] == [MD, TAIL]
+
+
+def test_new_code_cell_is_refused(tmp_path, capsys):
+    _write(tmp_path, _nb())
+    plan = _plan(tmp_path, [{"path": "o.ipynb", "cells": [{"from": [0, 2]}, {"code": "print(1)"}]}])
+    assert sn.main([str(plan)]) == 2
+    assert "code neuf est refuse" in capsys.readouterr().out
+
+
+def test_source_that_would_be_reformatted_is_refused(tmp_path, capsys):
+    path = _write(tmp_path, _nb())
+    path.write_text(json.dumps(_nb(), indent=2), encoding="utf-8")
+    plan = _plan(tmp_path, [{"path": "o.ipynb", "cells": [{"from": [0, 2]}]}])
+    assert sn.main([str(plan), "--apply"]) == 2
+    assert "identite JSON non verifiee" in capsys.readouterr().out
+    assert not (tmp_path / "o.ipynb").exists()
+
+
+def test_out_of_range_bounds_are_refused(tmp_path, capsys):
+    _write(tmp_path, _nb())
+    plan = _plan(tmp_path, [{"path": "o.ipynb", "cells": [{"from": [0, 7]}]}])
+    assert sn.main([str(plan)]) == 2
+    assert "hors du carnet" in capsys.readouterr().out
