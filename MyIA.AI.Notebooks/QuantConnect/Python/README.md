@@ -183,7 +183,7 @@ Suite à l'audit du 5 mai 2026, voici l'état honnête de chaque carnet, mis à 
 | QC-Py-24-Autoencoders-Anomaly | EXÉCUTÉ | |
 | QC-Py-25-Reinforcement-Learning | EXÉCUTÉ | |
 | QC-Py-26-LLM-Trading-Signals | NON EXÉCUTÉ | |
-| QC-Py-27-Production-Deployment | NON EXÉCUTÉ | |
+| QC-Py-27-Production-Deployment | EXÉCUTÉ | CPU local, cellules exécutées de bout en bout |
 | QC-Py-28-Market-Regime-Detection | NON EXÉCUTÉ | |
 | QC-Py-28b-Macro-Cycle-Regimes | EXÉCUTÉ | cellules locales + run QC Cloud 2016-2026 (diagnostic vers allocation) |
 | QC-Py-28c-Factor-Preprocessing-Regime | EXÉCUTÉ | cellules locales sur série synthétique à régimes (port du livre 06/02, #18958) |
