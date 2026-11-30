@@ -45,6 +45,7 @@ from __future__ import annotations
 import argparse
 import dataclasses
 import datetime as dt
+import hashlib
 import io
 import json
 import os
@@ -96,12 +97,23 @@ class Reference:
     Sans elle, une reference n'est pas comparable a la valeur du jour : deux
     instruments qui ne sont pas le meme ne produisent pas la meme grandeur
     (cf `comparables` et `identite_instrument`).
+
+    `empreinte` est le meme instrument sous une identite QUI NE NOMME AUCUN
+    COMMIT : le sha256 de son CODE (commentaires et lignes vides retires, la
+    grandeur de `instrument_inchange`). Un sha de branche meurt a la fusion
+    en squash -- l'objet n'existe plus dans un clone frais -- et la voie de
+    la date ne le retrouve que si le squash tombe le jour meme de la mesure
+    (mesure du 2026-11-29 sur #29127 : reference du 28, squash date du 29,
+    `INSTRUMENT ILLEGIBLE`). L'empreinte, elle, suit le contenu. Elle se
+    releve par `empreinte_du_script` sur l'identite de l'instrument qui a
+    produit la mesure.
     """
 
     valeur: float
     mesure_le: str
     source: str = ""
     instrument: str = ""
+    empreinte: str = ""
 
 
 @dataclasses.dataclass(frozen=True)
@@ -332,13 +344,49 @@ REGISTRE: tuple[Entree, ...] = (
         # 23/11) ne tenaient, et `test_la_reference_du_padding_est_celle_de_l_issue`
         # rougissait `Scripts Tests (CPU)` sur toutes les PRs. La mesure 28
         # reste celle du 22/11 : le code de l'instrument est identique.
-        reference=Reference(28.0, "2026-11-22",
-                            "issue #23175, visite du 2026-11-22 -- re-mesure "
-                            "sur l'arbre aligne origin/main = cd62365c02, "
-                            "instrument corrige (kernel rust)",
+        #
+        # DIXIEME rebasage (2026-11-28, #29039, canon #5081) -- et le
+        # quatrieme qui change la GRANDEUR : la connaissance d'un kernel ne
+        # se deduit plus d'une liste de prefixes, elle se lit dans une TABLE
+        # DE FAMILLES (langues du depot + noyaux d'environnement declares,
+        # chacun avec sa source publiee) ; et les carnets temoins du
+        # notebook-runner Docker sortent du corpus pedagogique par une
+        # regle de chemin explicite. Sur le meme arbre aligne (origin/main =
+        # 8c1391e8b7d), l'instrument d'avant rend 31 et l'instrument corrige
+        # 5 : 23 carnets au nom canonique y etaient `ambigu` pour un noyau
+        # mesure et publie mais absent de la liste, et 3 temoins pour un
+        # chemin jamais declare ; les 5 qui restent nomment leur raison
+        # (`noyau-absent` : le carnet ne porte pas de `metadata.kernelspec`).
+        # Quatre autres temoins, deja classes `conforme`, sortent du corpus
+        # en `exception` sans toucher a cette grandeur. Comparer 5 a 28
+        # fabriquerait un verdict sur deux grandeurs : la reference repart
+        # NEUVE, comme le demande le critere 2 de l'issue, et la reference
+        # precedente (28) rejoint l'historique.
+        #
+        # L'instrument declare est le commit de branche du correctif
+        # (ba4592df110). Ce sha ne survivra pas au squash : l'objet de
+        # branche est absent d'un clone frais, et l'identite derivee a la
+        # fin du 2026-11-28 est l'instrument d'AVANT des que le squash est
+        # date d'un jour ulterieur -- mesure du 2026-11-29 sur la PR : un
+        # squash date du 29 rendait la reference `INSTRUMENT ILLEGIBLE` sur
+        # `main`. Meme classe que les deux fois ou cette reference a deja
+        # ete `INSTRUMENT ILLEGIBLE` sur `main` (#24678 le 05/11, #28257
+        # le 23/11, cf `instrument_inchange`) : la reference declare
+        # desormais aussi l'EMPREINTE du code de l'instrument, qui ne nomme
+        # aucun commit. C'est elle qui tient apres la fusion, quel que soit
+        # le jour du squash ; le sha de branche reste l'identite declaree du
+        # produisant (c'est elle qui groupe la serie).
+        reference=Reference(5.0, "2026-11-28",
+                            "issue #29039 (canon #5081), visite du 2026-11-28 "
+                            "-- re-mesure sur l'arbre aligne origin/main = "
+                            "d4f9ee1a7e9 (meme valeur 5 sur 8c1391e8b7d), "
+                            "instrument corrige (table des familles de "
+                            "noyaux, temoins du notebook-runner hors corpus)",
                             instrument=("scripts/notebook_tools/"
                                         "inventory_notebook_names.py"
-                                        "@19644801035d0fcd2085f399898033d5ca6ec362")),
+                                        "@ba4592df1107dd7e03ddd9925e28f3812bf8ee8d"),
+                            empreinte=("a1c5927fc3ee612c2b3d5f6a476d554d7e8f0"
+                                       "dd27e6763e91aa16ecc5077ed63")),
         # Les points anterieurs de la serie, avec leur SOURCE et
         # l'IDENTITE de l'instrument qui les a produits. L'identite
         # declaree est celle du PRODUISANT : c'est elle qui fait le
@@ -483,6 +531,24 @@ REGISTRE: tuple[Entree, ...] = (
                       instrument=("scripts/notebook_tools/"
                                   "inventory_notebook_names.py"
                                   "@27e3e88afb76b73335b7651e064629573c96ec45")),
+            # Reference rebassee precedente (neuvieme rebasage, #23175) :
+            # la mesure 28 du 2026-11-22 sur l'arbre aligne cd62365c02,
+            # reference vivante jusqu'au dixieme rebasage (#29039). Le sha
+            # de branche (60e0bd6f) est mort au squash de #28037 ; comme
+            # pour les points 25, 21 et 46 ci-dessus, le point declare
+            # l'identite RESOLVABLE de main -- le squash 19644801
+            # (2026-11-23T05:48+01:00, meme code que la branche, diff de
+            # commentaire seul) -- et date le point du jour ou cette
+            # identite est devenue derivable : a la fin du 22/11
+            # l'instrument de main est encore 27e3e88afb, et 19644801 n'y
+            # est l'ancetre de rien.
+            Reference(28.0, "2026-11-23",
+                      "issue #23175, reference rebassee precedente (mesuree "
+                      "le 2026-11-22 sur l'arbre aligne cd62365c02 ; "
+                      "identite resoluble = squash 19644801 de #28037)",
+                      instrument=("scripts/notebook_tools/"
+                                  "inventory_notebook_names.py"
+                                  "@19644801035d0fcd2085f399898033d5ca6ec362")),
         ),
         note="`ambigu` = nom non parsé ou kernel non verifie.",
         # L'instrument prend sa LISTE de carnets dans `origin/main` et lit
@@ -794,6 +860,21 @@ def _code_du_script(identite: str) -> str:
     return _code_normalise(out, python=script.endswith(".py"))
 
 
+def empreinte_du_script(identite: str) -> str:
+    """sha256 du CODE du script nomme par une identite `<script>@<sha>`, ou "".
+
+    Meme grandeur que `instrument_inchange` (le code normalise), ecrite sous
+    une forme qui ne nomme AUCUN commit : une reference la declare une fois,
+    et la comparaison ne demande plus au depot que le script execute ait ce
+    code-la. Un code illisible rend "" -- jamais une empreinte fabriquee sur
+    un contenu a moitie lu.
+    """
+    code = _code_du_script(identite)
+    if not code:
+        return ""
+    return hashlib.sha256(code.encode("utf-8")).hexdigest()
+
+
 def instrument_inchange(identite: str, identite_reference: str) -> bool:
     """Les deux identites designent-elles le MEME instrument (meme code) ?
 
@@ -827,19 +908,26 @@ def instrument_inchange(identite: str, identite_reference: str) -> bool:
 def reference_comparable(commande, identite: str, ref: "Reference") -> bool:
     """La reference est-elle comparable a la mesure du jour ?
 
-    Trois voies, de la plus stricte a la plus toleree, aucune n'etant une
+    Quatre voies, de la plus stricte a la plus toleree, aucune n'etant une
     presomption :
 
       1. egalite des identites -- le meme sha, donc le meme instrument ;
-      2. MEME SOURCE du script (`instrument_inchange`) : une fusion en
-         squash reecrit le sha sans changer le contenu ;
-      3. identite derivee a la FIN du jour de la reference (l'instrument tel
-         qu'il etait dans `main` ce jour-la) : couvre le sha de branche dont
-         l'objet n'existe plus dans le clone apres la fusion.
+      2. MEME EMPREINTE (`empreinte_du_script`), quand la reference en
+         declare une : le code execute est celui que la reference a nomme,
+         et aucun commit n'a a exister dans le clone. C'est la seule voie
+         qui tient sur `main` apres un squash date d'un autre jour que la
+         mesure ;
+      3. MEME SOURCE du script (`instrument_inchange`) : une fusion en
+         squash reecrit le sha sans changer le contenu -- tant que l'objet
+         de la branche est encore dans le clone ;
+      4. identite derivee a la FIN du jour de la reference (l'instrument tel
+         qu'il etait dans `main` ce jour-la).
 
     Deux shas introuvables ne rendent jamais `True`.
     """
     if comparables(identite, ref.instrument):
+        return True
+    if ref.empreinte and empreinte_du_script(identite) == ref.empreinte:
         return True
     if instrument_inchange(identite, ref.instrument):
         return True
