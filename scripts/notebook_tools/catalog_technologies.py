@@ -127,7 +127,13 @@ def technology_for(notebook: dict) -> str:
 
 
 def technology_counts(entries: list[dict]) -> Counter:
-    """Compte des carnets par technologie, sur les entrees du catalogue."""
+    """Compte des carnets par technologie, sur les entrees du catalogue.
+
+    Les entrees doivent etre **deja resolues** : leur champ `technology` est
+    pose par le generateur (`technology_for`) avant l'appel. Une entree sans
+    ce champ est rangee sous `unknown` ; ce repli signale une entree non
+    resolue, ce n'est pas une mesure de technologie.
+    """
     counts: Counter = Counter()
     for entry in entries:
         counts[entry.get("technology") or UNKNOWN_TECHNOLOGY] += 1
@@ -135,7 +141,11 @@ def technology_counts(entries: list[dict]) -> Counter:
 
 
 def alias_counts(entries: list[dict]) -> dict[str, int]:
-    """Nombre d'alias de noyau distincts par technologie (le repli mesure)."""
+    """Nombre d'alias de noyau distincts par technologie (le repli mesure).
+
+    Meme precondition que `technology_counts` : entrees deja resolues,
+    champ `technology` pose par `technology_for`.
+    """
     aliases: dict[str, set[str]] = {}
     for entry in entries:
         technology = entry.get("technology") or UNKNOWN_TECHNOLOGY
@@ -150,6 +160,10 @@ def technology_summary_lines(entries: list[dict]) -> list[str]:
     par technologie est la preuve que la consolidation est un **repli** et
     non un renommage : le noyau brut reste lisible (colonne `Kernel` de la
     page, champ `kernel` du JSON).
+
+    Les entrees doivent etre deja resolues (champ `technology` pose par
+    `technology_for` dans le generateur) ; une ligne `unknown` dans la table
+    designe des entrees non resolues, pas une technologie mesuree.
     """
     counts = technology_counts(entries)
     aliases = alias_counts(entries)
