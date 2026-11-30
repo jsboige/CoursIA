@@ -27,21 +27,33 @@ L'ordre va de la sous-série **la moins occupée en PRs ouvertes** à la plus oc
 fournée est une PR par sous-série, qui déplace les carnets, déplace le lac avec eux, et
 réécrit les références de CI dans la même PR.
 
+Les destinations sont écrites à leur **état final**, pas à leur emplacement actuel : la
+décision du mainteneur du 30/11 (transmise par `myia-ai-01`, [commentaire sur #28958]
+(https://github.com/jsboige/CoursIA/issues/28958)) renomme la série `InformationCalcul` en
+`Informatique/` lors de son passage sous le hub, et `Physique` passe sous
+`SciencesCalcul/Physique/`. Les tranches de déplacement du hub suivent l'ordre **Physique**,
+puis **Biologie**, puis **Informatique**.
+
+Conséquence pour les fournées de ce tableau : toute fournée dont la destination est sous
+`SciencesCalcul/` attend la fusion de la tranche du hub qui porte ce chemin — les deux gestes
+déplaceraient la même arborescence. Les destinations sous `Probas/`, `Search/`,
+`GameTheory/`, `IIT/` et `SymbolicAI/SmartContracts/` n'ont pas cette contrainte.
+
 | # | Sous-série | Carnets | PRs ouvertes qui bloquent | Lac(s) | Destination |
 |---|---|---:|---|---|---|
-| 1 | `Analyse` | 30 | #28352 | `kls_lean` | `MyIA.AI.Notebooks/InformationCalcul/InformationTheory/`, `MyIA.AI.Notebooks/Physique/Numerique/`, `MyIA.AI.Notebooks/Probas/Applications/Percolation/`, `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/` |
+| 1 | `Analyse` | 30 | #28352 | `kls_lean` | `MyIA.AI.Notebooks/Probas/Applications/Percolation/`, `MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/`, `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/`, `MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/` |
 | 2 | `Galois` | 2 | #29192 | `galois_lean` | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/` |
 | 3 | `Grothendieck` | 9 | #29192 | `formal_groups_lean` | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/` |
 | 4 | `Langlands` | 7 | #29192 | `hecke_lean` | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/` |
-| 5 | `MIMO` | 4 | #29192 | — | `MyIA.AI.Notebooks/InformationCalcul/InformationTheory/` |
+| 5 | `MIMO` | 4 | #29192 | — | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/` |
 | 6 | `Riemann200` | 16 | #29536 | `riemann200_lean` | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/` |
-| 7 | `VERIF` | 7 | #29192 | — | `MyIA.AI.Notebooks/GameTheory/Dynamics/`, `MyIA.AI.Notebooks/InformationCalcul/Complexity/`, `MyIA.AI.Notebooks/Probas/DecisionTheory/`, `MyIA.AI.Notebooks/SymbolicAI/SmartContracts/00-Foundations/` |
+| 7 | `VERIF` | 7 | #29192 | — | `MyIA.AI.Notebooks/GameTheory/Dynamics/`, `MyIA.AI.Notebooks/Probas/DecisionTheory/`, `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/`, `MyIA.AI.Notebooks/SymbolicAI/SmartContracts/00-Foundations/` |
 | 8 | `Geometry` | 9 | #29192, #29467 | `geometry_lean` | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/` |
-| 9 | `JeuDeLaVie` | 12 | #29192, #29507 | `conway_lean` | `MyIA.AI.Notebooks/InformationCalcul/Automata/` |
+| 9 | `JeuDeLaVie` | 12 | #29192, #29507 | `conway_lean` | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/` |
 | 10 | `LINEAR` | 2 | #29518, #29520 | `linear_lean` | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/` |
 | 11 | `Noeuds` | 9 | #28352, #29366, #29548 | `knot_lean` | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/` |
 | 12 | `Serre100` | 34 | #29521, #29525, #29553 | `serre100_lean` | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/` |
-| 13 | `(racine)` | 61 | #28804, #29192, #29450, #29505, #29511, #29515, #29516 | `busybeaver_lean` | `MyIA.AI.Notebooks/IIT/ICT-Series/`, `MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15-IntegratedComplexity/`, `MyIA.AI.Notebooks/InformationCalcul/Automata/`, `MyIA.AI.Notebooks/InformationCalcul/Complexity/`, `MyIA.AI.Notebooks/InformationCalcul/InformationTheory/`, `MyIA.AI.Notebooks/Physique/InformationQuantique/`, `MyIA.AI.Notebooks/Probas/Fondations/`, `MyIA.AI.Notebooks/Probas/Infer/`, `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/`, `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/`, `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/CalculScientifique/`, `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/`, `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/`, `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Hommages/`, `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/`, `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/`, `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/`, `MyIA.AI.Notebooks/Search/Part1-Foundations/`, `MyIA.AI.Notebooks/Search/Part5-Frontieres/` |
+| 13 | `(racine)` | 61 | #28804, #29192, #29450, #29505, #29511, #29515, #29516 | `busybeaver_lean` | `MyIA.AI.Notebooks/IIT/ICT-Series/`, `MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15-IntegratedComplexity/`, `MyIA.AI.Notebooks/Probas/Fondations/`, `MyIA.AI.Notebooks/Probas/Infer/`, `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/`, `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/`, `MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/`, `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/`, `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/`, `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/CalculScientifique/`, `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/`, `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/`, `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Hommages/`, `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/`, `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/`, `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/`, `MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/`, `MyIA.AI.Notebooks/Search/Part1-Foundations/`, `MyIA.AI.Notebooks/Search/Part5-Frontieres/` |
 
 ## 3. La table complète
 
@@ -57,9 +69,9 @@ entrants** (fichiers de `main` qui citent le carnet, hors catalogue généré et
 |---|---|---|---|---|---|---|
 | `Analyse/ANALYSE-01-Sendov-Lean-Python.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/` | Lean digère un résultat d'analyse ; sujet : La Conjecture de Sendov (preuve L. Mazur, digestion T. Tao, aout 2026) — Digestion… | `kls_lean` (dir.) | 11 | — |
 | `Analyse/ANALYSE-02-Tao-Lean-Python.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/` | Lean digère un résultat d'analyse ; sujet : Le manuel Analysis I de T. Tao en Lean 4 (lac `teorth/analysis`) | `kls_lean` (dir.) | 16 | — |
-| `Analyse/ANALYSE-02b-Entropie-Shannon-CSharp.ipynb` | sujet | `MyIA.AI.Notebooks/InformationCalcul/InformationTheory/` | la mesure d'information devient prouvée ; sujet : L'entropie de Shannon — la marche avant ANALYSE-03 | `kls_lean` (dir.) | 5 | #28352 |
-| `Analyse/ANALYSE-02b-Entropie-Shannon-Python.ipynb` | sujet | `MyIA.AI.Notebooks/InformationCalcul/InformationTheory/` | la mesure d'information devient prouvée ; sujet : L'entropie de Shannon — la marche avant ANALYSE-03 | `kls_lean` (dir.) | 6 | — |
-| `Analyse/ANALYSE-02b-Entropie-Shannon-Rust.ipynb` | sujet | `MyIA.AI.Notebooks/InformationCalcul/InformationTheory/` | la mesure d'information devient prouvée ; sujet : L'entropie de Shannon — la marche avant ANALYSE-03 | `kls_lean` (dir.) | 5 | — |
+| `Analyse/ANALYSE-02b-Entropie-Shannon-CSharp.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/` | la mesure d'information devient prouvée ; sujet : L'entropie de Shannon — la marche avant ANALYSE-03 | `kls_lean` (dir.) | 5 | #28352 |
+| `Analyse/ANALYSE-02b-Entropie-Shannon-Python.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/` | la mesure d'information devient prouvée ; sujet : L'entropie de Shannon — la marche avant ANALYSE-03 | `kls_lean` (dir.) | 6 | — |
+| `Analyse/ANALYSE-02b-Entropie-Shannon-Rust.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/` | la mesure d'information devient prouvée ; sujet : L'entropie de Shannon — la marche avant ANALYSE-03 | `kls_lean` (dir.) | 5 | — |
 | `Analyse/ANALYSE-03-PFR-Lean.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/` | Lean digère un résultat d'analyse ; sujet : La conjecture de Freiman-Ruzsa polynomiale (PFR) — Digestion pédagogique | `kls_lean` (dir.) | 20 | — |
 | `Analyse/ANALYSE-04-PFR-Primitives-CSharp.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/` | Lean digère un résultat d'analyse ; sujet : Trois primitives de PFR, et l'endroit exact où elles cessent de valoir | `kls_lean` (dir.) | 4 | — |
 | `Analyse/ANALYSE-04-PFR-Primitives-Python.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/` | Lean digère un résultat d'analyse ; sujet : Trois primitives de PFR, et l'endroit exact où elles cessent de valoir | `kls_lean` (dir.) | 21 | — |
@@ -84,7 +96,7 @@ entrants** (fichiers de `main` qui citent le carnet, hors catalogue généré et
 | `Analyse/ANALYSE-12-Comptage-Matching-Lean-Python_en.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/` | Lean digère un résultat d'analyse ; sujet : Counting perfect matchings — the permanent as a bridge, Lean on one side, enumeration on… | `kls_lean` (dir.) | 6 | — |
 | `Analyse/ANALYSE-13-Smoothing-Local-Kakeya.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/` | Lean digère un résultat d'analyse ; sujet : Lissage local de Sogge et Kakeya (openai/math, famille 079) | `calibration_lean` | 9 | — |
 | `Analyse/ANALYSE-13-Smoothing-Local-Kakeya_en.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/` | Lean digère un résultat d'analyse ; sujet : Sogge local smoothing and Kakeya (openai/math, family 079) | `calibration_lean` | 6 | — |
-| `Analyse/ANALYSE-14-Euler-Navier-Stokes-Python.ipynb` | sujet | `MyIA.AI.Notebooks/Physique/Numerique/` | l'écoulement devient simulable et vérifiable ; sujet : Euler et Navier–Stokes — reproduction pinée, chaînes de preuve classées, chronologie et… | `kls_lean` (dir.) | 6 | — |
+| `Analyse/ANALYSE-14-Euler-Navier-Stokes-Python.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/` | l'écoulement devient simulable et vérifiable ; sujet : Euler et Navier–Stokes — reproduction pinée, chaînes de preuve classées, chronologie et… | `kls_lean` (dir.) | 6 | — |
 
 ### `Galois` — 2 carnets
 
@@ -123,10 +135,10 @@ entrants** (fichiers de `main` qui citent le carnet, hors catalogue généré et
 
 | Carnet | Classe | Destination | Motif | Lac | Liens entrants | PRs bloquantes |
 |---|---|---|---|---|---|---|
-| `MIMO/MIMO-01-Descente-Budget-Lean-Python.ipynb` | sujet | `MyIA.AI.Notebooks/InformationCalcul/InformationTheory/` | la mesure d'information devient prouvée ; sujet : Le budget de descente - quand la decroissance borne le nombre de flips | `mimo_lean` | 13 | #29192 |
-| `MIMO/MIMO-02-Detection-Flips-Lean-Python.ipynb` | sujet | `MyIA.AI.Notebooks/InformationCalcul/InformationTheory/` | la mesure d'information devient prouvée ; sujet : Detection MIMO par flips -- le seuil 2 log N sous preuve Lean | `mimo_lean` | 11 | — |
-| `MIMO/MIMO-03-Converse-Native-Lean.ipynb` | sujet | `MyIA.AI.Notebooks/InformationCalcul/InformationTheory/` | la mesure d'information devient prouvée ; sujet : le lake `mimo_lean` par ses énoncés — compagnon formel natif | `mimo_lean` | 11 | — |
-| `MIMO/MIMO-04-Capstone-Digestion-Python.ipynb` | sujet | `MyIA.AI.Notebooks/InformationCalcul/InformationTheory/` | la mesure d'information devient prouvée ; sujet : Capstone — digérer la détection MIMO par flips | `mimo_lean` | 8 | — |
+| `MIMO/MIMO-01-Descente-Budget-Lean-Python.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/` | la mesure d'information devient prouvée ; sujet : Le budget de descente - quand la decroissance borne le nombre de flips | `mimo_lean` | 13 | #29192 |
+| `MIMO/MIMO-02-Detection-Flips-Lean-Python.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/` | la mesure d'information devient prouvée ; sujet : Detection MIMO par flips -- le seuil 2 log N sous preuve Lean | `mimo_lean` | 11 | — |
+| `MIMO/MIMO-03-Converse-Native-Lean.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/` | la mesure d'information devient prouvée ; sujet : le lake `mimo_lean` par ses énoncés — compagnon formel natif | `mimo_lean` | 11 | — |
+| `MIMO/MIMO-04-Capstone-Digestion-Python.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/` | la mesure d'information devient prouvée ; sujet : Capstone — digérer la détection MIMO par flips | `mimo_lean` | 8 | — |
 
 ### `Riemann200` — 16 carnets
 
@@ -158,7 +170,7 @@ entrants** (fichiers de `main` qui citent le carnet, hors catalogue généré et
 | `VERIF/VERIF-03-Lean-ERC20-Native-Companion.ipynb` | sujet | `MyIA.AI.Notebooks/SymbolicAI/SmartContracts/00-Foundations/` | l'invariant du standard devient prouvable ; sujet : ERC-20 natif : l'invariant de conservation évalué sous le kernel Lean | — | 6 | #29192 |
 | `VERIF/VERIF-04-Calibration-Native-Companion.ipynb` | outil | reste en place | reste dans l'outillage Lean ; sujet : le lake `calibration_lean` par ses énoncés — compagnon formel natif | `calibration_lean, knot_lean` | 10 | — |
 | `VERIF/VERIF-05-Coherence-et-Temoin.ipynb` | sujet | `MyIA.AI.Notebooks/Probas/DecisionTheory/` | la cohérence axiomatique devient prouvée ; sujet : Cohérence et témoin : de Finetti construit le livre qui paie, vNM légitime l'affine | — | 7 | — |
-| `VERIF/VERIF-06-Calculabilite-et-Limites.ipynb` | sujet | `MyIA.AI.Notebooks/InformationCalcul/Complexity/` | la limite de calcul devient une borne prouvée ; sujet : Calculabilité et limites : de l'arrêt aux théorèmes de Gödel | `formal_logic_lean` | 7 | — |
+| `VERIF/VERIF-06-Calculabilite-et-Limites.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/` | la limite de calcul devient une borne prouvée ; sujet : Calculabilité et limites : de l'arrêt aux théorèmes de Gödel | `formal_logic_lean` | 7 | — |
 | `VERIF/VERIF-07-FairBot-Loeb.ipynb` | sujet | `MyIA.AI.Notebooks/GameTheory/Dynamics/` | la dynamique de jeu devient prouvée ; sujet : FairBot par le théorème de Löb : coopérer parce que la coopération est prouvable | `formal_logic_lean` | 8 | — |
 
 ### `Geometry` — 9 carnets
@@ -179,18 +191,18 @@ entrants** (fichiers de `main` qui citent le carnet, hors catalogue généré et
 
 | Carnet | Classe | Destination | Motif | Lac | Liens entrants | PRs bloquantes |
 |---|---|---|---|---|---|---|
-| `JeuDeLaVie/GOL-01-Regles-Vie-Lean.ipynb` | sujet | `MyIA.AI.Notebooks/InformationCalcul/Automata/` | l'automate devient compilable ; sujet : Hommage a John Conway — Game of Life as Computation | `conway_lean` | 21 | — |
-| `JeuDeLaVie/GOL-02-Golly.ipynb` | sujet | `MyIA.AI.Notebooks/InformationCalcul/Automata/` | l'automate devient compilable ; sujet : Conway Game of Life : les 3 piliers, en images (Golly HashLife présenté, non exécuté) | `conway_lean` | 8 | — |
-| `JeuDeLaVie/GOL-03-Vie-Native.ipynb` | sujet | `MyIA.AI.Notebooks/InformationCalcul/Automata/` | l'automate devient compilable ; sujet : Game of Life sur kernel Lean natif | `conway_lean` | 9 | — |
-| `JeuDeLaVie/GOL-04-Canons.ipynb` | sujet | `MyIA.AI.Notebooks/InformationCalcul/Automata/` | l'automate devient compilable ; sujet : Canons : le barreau 2 de l'échelle des témoins Life | `conway_lean` | 9 | — |
-| `JeuDeLaVie/GOL-05-Pattern-Tour.ipynb` | sujet | `MyIA.AI.Notebooks/InformationCalcul/Automata/` | l'automate devient compilable ; sujet : la tournée des motifs du Jeu de la Vie — compagnon formel natif de… | `conway_lean` | 7 | — |
-| `JeuDeLaVie/GOL-06-Translateur-Life.ipynb` | sujet | `MyIA.AI.Notebooks/InformationCalcul/Automata/` | l'automate devient compilable ; sujet : Synthèse d'un translateur sur grille bornée | `conway_lean` | 7 | — |
-| `JeuDeLaVie/GOL-07-Hashlife-Correctness.ipynb` | sujet | `MyIA.AI.Notebooks/InformationCalcul/Automata/` | l'automate devient compilable ; sujet : la preuve de correction Hashlife — compagnon natif du lake `conway_lean` | `conway_lean` | 7 | — |
-| `JeuDeLaVie/GOL-08-Loi-II-Translateur-Life.ipynb` | sujet | `MyIA.AI.Notebooks/InformationCalcul/Automata/` | l'automate devient compilable ; sujet : Loi II, seconde jambe : synthétiser un translateur Life | `conway_lean` (dir.) | 12 | — |
-| `JeuDeLaVie/GOL-08b-Certificat-Translateur-Lean.ipynb` | sujet | `MyIA.AI.Notebooks/InformationCalcul/Automata/` | l'automate devient compilable ; sujet : le certificat d'impossibilite du translateur, prouve en Lean | `conway_lean` | 5 | #29192 |
-| `JeuDeLaVie/GOL-09-Perplexite-Structurelle-Hashlife.ipynb` | sujet | `MyIA.AI.Notebooks/InformationCalcul/Automata/` | l'automate devient compilable ; sujet : Perplexité structurelle Hashlife : instrument, mesure et question de la complexité | `conway_lean` | 10 | — |
-| `JeuDeLaVie/GOL-10-Fractran.ipynb` | sujet | `MyIA.AI.Notebooks/InformationCalcul/Automata/` | l'automate devient compilable ; sujet : FRACTRAN : calculer avec des fractions | `conway_lean` (dir.) | 5 | — |
-| `JeuDeLaVie/GOL-11-Vie-dans-la-vie.ipynb` | sujet | `MyIA.AI.Notebooks/InformationCalcul/Automata/` | l'automate devient compilable ; sujet : Vie dans la vie — l'émergence mesurée du Jeu de la Vie | `conway_lean` (dir.) | 2 | #29507 |
+| `JeuDeLaVie/GOL-01-Regles-Vie-Lean.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/` | l'automate devient compilable ; sujet : Hommage a John Conway — Game of Life as Computation | `conway_lean` | 21 | — |
+| `JeuDeLaVie/GOL-02-Golly.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/` | l'automate devient compilable ; sujet : Conway Game of Life : les 3 piliers, en images (Golly HashLife présenté, non exécuté) | `conway_lean` | 8 | — |
+| `JeuDeLaVie/GOL-03-Vie-Native.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/` | l'automate devient compilable ; sujet : Game of Life sur kernel Lean natif | `conway_lean` | 9 | — |
+| `JeuDeLaVie/GOL-04-Canons.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/` | l'automate devient compilable ; sujet : Canons : le barreau 2 de l'échelle des témoins Life | `conway_lean` | 9 | — |
+| `JeuDeLaVie/GOL-05-Pattern-Tour.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/` | l'automate devient compilable ; sujet : la tournée des motifs du Jeu de la Vie — compagnon formel natif de… | `conway_lean` | 7 | — |
+| `JeuDeLaVie/GOL-06-Translateur-Life.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/` | l'automate devient compilable ; sujet : Synthèse d'un translateur sur grille bornée | `conway_lean` | 7 | — |
+| `JeuDeLaVie/GOL-07-Hashlife-Correctness.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/` | l'automate devient compilable ; sujet : la preuve de correction Hashlife — compagnon natif du lake `conway_lean` | `conway_lean` | 7 | — |
+| `JeuDeLaVie/GOL-08-Loi-II-Translateur-Life.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/` | l'automate devient compilable ; sujet : Loi II, seconde jambe : synthétiser un translateur Life | `conway_lean` (dir.) | 12 | — |
+| `JeuDeLaVie/GOL-08b-Certificat-Translateur-Lean.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/` | l'automate devient compilable ; sujet : le certificat d'impossibilite du translateur, prouve en Lean | `conway_lean` | 5 | #29192 |
+| `JeuDeLaVie/GOL-09-Perplexite-Structurelle-Hashlife.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/` | l'automate devient compilable ; sujet : Perplexité structurelle Hashlife : instrument, mesure et question de la complexité | `conway_lean` | 10 | — |
+| `JeuDeLaVie/GOL-10-Fractran.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/` | l'automate devient compilable ; sujet : FRACTRAN : calculer avec des fractions | `conway_lean` (dir.) | 5 | — |
+| `JeuDeLaVie/GOL-11-Vie-dans-la-vie.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/` | l'automate devient compilable ; sujet : Vie dans la vie — l'émergence mesurée du Jeu de la Vie | `conway_lean` (dir.) | 2 | #29507 |
 
 ### `LINEAR` — 2 carnets
 
@@ -276,23 +288,23 @@ entrants** (fichiers de `main` qui citent le carnet, hors catalogue généré et
 | `Lean-12-Sensitivity-Theorem.ipynb` | sujet | `MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15-IntegratedComplexity/` | la sensibilité devient prouvée ; sujet : Le Théorème de Sensibilité (Huang 2019) | `sensitivity_lean` | 23 | — |
 | `Lean-12b-Lean-Sensitivity-Theorem.ipynb` | sujet | `MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15-IntegratedComplexity/` | la sensibilité devient prouvée ; sujet : Théorème de Sensibilité de Huang (companion formel natif) | `sensitivity_lean` | 10 | — |
 | `Lean-12c-Tensor-Product-Representations-Lean.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/` | Lean digère un résultat de théorie des représentations ; sujet : Lean-12c : algèbre TPR — binding, unbinding et constituent surgery dans le noyau Lean | `sensitivity_lean` | 7 | — |
-| `Lean-13-Kochen-Specker.ipynb` | sujet | `MyIA.AI.Notebooks/Physique/InformationQuantique/` | la borne quantique devient prouvée ; sujet : Le Théorème de Kochen-Specker (Cabello 18 vecteurs) + Free Will Theorem + Digest CGLMP… | `conway_lean` | 22 | #29192 |
-| `Lean-13b-CHSH-Tsirelson-Native.ipynb` | sujet | `MyIA.AI.Notebooks/Physique/InformationQuantique/` | la borne quantique devient prouvée ; sujet : la borne de Tsirelson — digestion formelle de la frontière classique/quantique | `conway_lean` | 18 | — |
-| `Lean-13c-CHSH-Landau-Saturation.ipynb` | sujet | `MyIA.AI.Notebooks/Physique/InformationQuantique/` | la borne quantique devient prouvée ; sujet : Lean-13c : la saturation de Tsirelson — le témoin de Pauli et le critère de Landau | `conway_lean` | 14 | — |
-| `Lean-13d-CHSH-Indeterminisme-Native.ipynb` | sujet | `MyIA.AI.Notebooks/Physique/InformationQuantique/` | la borne quantique devient prouvée ; sujet : Lean-13d : du CHSH au libre arbitre — la route statistique | `busybeaver_lean` (dir.) | 11 | — |
-| `Lean-13e-Conway-Theoreme-Libre-Arbitre-Lean-Python.ipynb` | sujet | `MyIA.AI.Notebooks/Physique/InformationQuantique/` | la borne quantique devient prouvée ; sujet : Lean-13e : Le Théorème du Libre Arbitre (Conway-Kochen) | `conway_lean` | 16 | #29192 |
-| `Lean-13f-Correlation-Bell-Vide-Lean-Python.ipynb` | sujet | `MyIA.AI.Notebooks/Physique/InformationQuantique/` | la borne quantique devient prouvée ; sujet : Lean-13f : Corrélation de Bell du vide — OQP 12 | `conway_lean` | 5 | — |
-| `Lean-13g-CGLMP-Mesures-Optimales-Lean-Python.ipynb` | sujet | `MyIA.AI.Notebooks/Physique/InformationQuantique/` | la borne quantique devient prouvée ; sujet : Lean-13g : CGLMP — les mesures optimales sur états maximalement intriqués (digest OQP 27) | `conway_lean` | 4 | — |
-| `Lean-13h-Maps-PPT-Borne-Lean-Python.ipynb` | sujet | `MyIA.AI.Notebooks/Physique/InformationQuantique/` | la borne quantique devient prouvée ; sujet : Lean-13h : Maps PPT et la borne 2(d−1) — OQP 38 | `conway_lean` | 3 | — |
+| `Lean-13-Kochen-Specker.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/` | la borne quantique devient prouvée ; sujet : Le Théorème de Kochen-Specker (Cabello 18 vecteurs) + Free Will Theorem + Digest CGLMP… | `conway_lean` | 22 | #29192 |
+| `Lean-13b-CHSH-Tsirelson-Native.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/` | la borne quantique devient prouvée ; sujet : la borne de Tsirelson — digestion formelle de la frontière classique/quantique | `conway_lean` | 18 | — |
+| `Lean-13c-CHSH-Landau-Saturation.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/` | la borne quantique devient prouvée ; sujet : Lean-13c : la saturation de Tsirelson — le témoin de Pauli et le critère de Landau | `conway_lean` | 14 | — |
+| `Lean-13d-CHSH-Indeterminisme-Native.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/` | la borne quantique devient prouvée ; sujet : Lean-13d : du CHSH au libre arbitre — la route statistique | `busybeaver_lean` (dir.) | 11 | — |
+| `Lean-13e-Conway-Theoreme-Libre-Arbitre-Lean-Python.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/` | la borne quantique devient prouvée ; sujet : Lean-13e : Le Théorème du Libre Arbitre (Conway-Kochen) | `conway_lean` | 16 | #29192 |
+| `Lean-13f-Correlation-Bell-Vide-Lean-Python.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/` | la borne quantique devient prouvée ; sujet : Lean-13f : Corrélation de Bell du vide — OQP 12 | `conway_lean` | 5 | — |
+| `Lean-13g-CGLMP-Mesures-Optimales-Lean-Python.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/` | la borne quantique devient prouvée ; sujet : Lean-13g : CGLMP — les mesures optimales sur états maximalement intriqués (digest OQP 27) | `conway_lean` | 4 | — |
+| `Lean-13h-Maps-PPT-Borne-Lean-Python.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/` | la borne quantique devient prouvée ; sujet : Lean-13h : Maps PPT et la borne 2(d−1) — OQP 38 | `conway_lean` | 3 | — |
 | `Lean-14-Finiteness-Derivatives.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/CalculScientifique/` | la finitude des dérivées devient prouvée ; sujet : Dérivées symboliques de Brzozowski : la finitude qui garantit le matching linéaire | `conway_lean, finiteness_lean` | 16 | — |
 | `Lean-14b-Finiteness-Lean-Companion.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/CalculScientifique/` | la finitude des dérivées devient prouvée ; sujet : Finiteness des dérivées de Brzozowski — compagnon kernel Lean | `finiteness_lean` | 6 | — |
 | `Lean-15-Lean-Grothendieck-Visuel-Python.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/` | Lean digère un résultat de géométrie algébrique ; sujet : Grothendieck en images | `grothendieck_lean, hecke_lean, serre100_lean` | 8 | — |
 | `Lean-15b-Monodromie-Groupe-Fondamental-Lean-Python.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/` | Lean digère un résultat de géométrie algébrique ; sujet : Monodromie et groupe fondamental — le plan épointé à l'œuvre | `grothendieck_lean, knot_lean` | 4 | — |
 | `Lean-16-Conway-Homme-et-Oeuvre-Lean-Python.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Hommages/` | hommage : l'œuvre devient un parcours lisible ; sujet : Conway, l'homme et l'oeuvre | `conway_lean` | 15 | #29192 |
-| `Lean-16b-Conway-FRACTRAN-Lean-Native.ipynb` | sujet | `MyIA.AI.Notebooks/InformationCalcul/Automata/` | l'automate devient compilable ; sujet : FRACTRAN, la machine universelle de Conway, sur kernel Lean natif | `conway_lean` | 7 | #29192 |
+| `Lean-16b-Conway-FRACTRAN-Lean-Native.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/` | l'automate devient compilable ; sujet : FRACTRAN, la machine universelle de Conway, sur kernel Lean natif | `conway_lean` | 7 | #29192 |
 | `Lean-17-Conway-Bridge-to-Knots-Python.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/` | Lean digère un résultat de théorie des nœuds ; sujet : le pont Conway — du Game of Life (16) à la théorie des nœuds (KNOTS-01/02/03) | `busybeaver_lean` (dir.) | 9 | #29192 |
-| `Lean-19-Detection-MIMO-Index-CSharp.ipynb` | sujet | `MyIA.AI.Notebooks/InformationCalcul/InformationTheory/` | la mesure d'information devient prouvée ; sujet : Detection MIMO par index de comptage -- banc d'essai Hoeffding | `busybeaver_lean` (dir.) | 4 | — |
-| `Lean-19-Detection-MIMO-Index-Python.ipynb` | sujet | `MyIA.AI.Notebooks/InformationCalcul/InformationTheory/` | la mesure d'information devient prouvée ; sujet : Detection MIMO par index de comptage -- banc d'essai Hoeffding | `busybeaver_lean` (dir.) | 13 | — |
+| `Lean-19-Detection-MIMO-Index-CSharp.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/` | la mesure d'information devient prouvée ; sujet : Detection MIMO par index de comptage -- banc d'essai Hoeffding | `busybeaver_lean` (dir.) | 4 | — |
+| `Lean-19-Detection-MIMO-Index-Python.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/` | la mesure d'information devient prouvée ; sujet : Detection MIMO par index de comptage -- banc d'essai Hoeffding | `busybeaver_lean` (dir.) | 13 | — |
 | `Lean-19b-Borne-Chernoff-CSharp.ipynb` | sujet | `MyIA.AI.Notebooks/Probas/Fondations/` | la borne de concentration devient prouvée ; sujet : Borne de Chernoff pour le BSC -- extension de Lean-19 | `mimo_lean` | 4 | — |
 | `Lean-19b-Borne-Chernoff-Python.ipynb` | sujet | `MyIA.AI.Notebooks/Probas/Fondations/` | la borne de concentration devient prouvée ; sujet : Borne de Chernoff pour le BSC -- extension de Lean-19 | `mimo_lean` | 12 | — |
 | `Lean-19c-Borne-Bernstein-CSharp.ipynb` | sujet | `MyIA.AI.Notebooks/Probas/Fondations/` | la borne de concentration devient prouvée ; sujet : Lean-19c : borne de Bernstein pour le BSC (C#) | `busybeaver_lean` (dir.) | 7 | — |
@@ -302,7 +314,7 @@ entrants** (fichiers de `main` qui citent le carnet, hors catalogue généré et
 | `Lean-19d-Inference-Bayesian-Beta-Binomial-Python.ipynb` | sujet | `MyIA.AI.Notebooks/Probas/Infer/` | l'inférence bayésienne devient calculable ; sujet : Lean-19d — Inférence bayésienne Beta-Binomial (Python) | `busybeaver_lean` (dir.) | 12 | — |
 | `Lean-20-Capstone-Digestions-Tao-CSharp.ipynb` | ambig | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/` | Lean digère un résultat d'analyse ; sujet : Capstone — digérer le travail formel de Tao (sous-série ANALYSE) | `busybeaver_lean` (dir.) | 6 | — |
 | `Lean-20-Capstone-Digestions-Tao-Python.ipynb` | ambig | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/` | Lean digère un résultat d'analyse ; sujet : Capstone — digérer le travail formel de Tao (sous-série ANALYSE) | `busybeaver_lean` (dir.) | 26 | — |
-| `Lean-21-Capstone-MIMO-Python.ipynb` | sujet | `MyIA.AI.Notebooks/InformationCalcul/InformationTheory/` | la mesure d'information devient prouvée ; sujet : Capstone — escalier vers la sous-série MIMO (détection par flips, budget de descente et… | `mimo_lean` | 7 | #28804 |
+| `Lean-21-Capstone-MIMO-Python.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/` | la mesure d'information devient prouvée ; sujet : Capstone — escalier vers la sous-série MIMO (détection par flips, budget de descente et… | `mimo_lean` | 7 | #28804 |
 | `Lean-26-Munkres-Tribute.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Hommages/` | hommage : l'œuvre devient un parcours lisible ; sujet : Hommage à James R. Munkres — le cours 18.901 dans Mathlib 4 | `knot_lean, mathlib_examples` | 8 | #29192 |
 | `Lean-27-EdgeColoring-Tutte-Companion.ipynb` | sujet | `MyIA.AI.Notebooks/Search/Part5-Frontieres/` | la frontière combinatoire devient calculable ; sujet : coloration d'arêtes et conjecture de Tutte — compagnon formel | `busybeaver_lean` (dir.) | 5 | — |
 | `Lean-28-Complex-Structure-S6.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/` | Lean digère un résultat de théorie des groupes ; sujet : Le problème de Hopf sur S⁶ — digestion d'une preuve constructive mécanisée | `busybeaver_lean` (dir.) | 8 | — |
@@ -312,11 +324,11 @@ entrants** (fichiers de `main` qui citent le carnet, hors catalogue généré et
 | `Lean-36-Structures-Finies-MUH-Lean.ipynb` | sujet | `MyIA.AI.Notebooks/IIT/ICT-Series/` | la structure informationnelle devient prouvée ; sujet : structures mathematiques finies — l'Annexe A de Tegmark en Lean | `tegmark_muh_lean` | 6 | #29192 |
 | `Lean-37-Capstone-Serre100.ipynb` | ambig | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/` | Lean digère un résultat de théorie des groupes ; sujet : Capstone — la sous-série « Serre 100 » | `hecke_lean, riemann200_lean, serre100_lean` | 17 | — |
 | `Lean-38-Capstone-Geometry-Lean-Python.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/` | la preuve géométrique devient exécutable ; sujet : Capstone Geometry — l'escalier d'entrée : de la figure au noyau | `geometry_lean` | 14 | #29511 |
-| `Lean-39-Capstone-GOL.ipynb` | sujet | `MyIA.AI.Notebooks/InformationCalcul/Automata/` | l'automate devient compilable ; sujet : Capstone — la sous-série « GOL » | `conway_lean` | 8 | #29192 |
-| `Lean-42-Independance-Arithmetique-BusyBeaver-Lean.ipynb` | sujet | `MyIA.AI.Notebooks/InformationCalcul/Complexity/` | la limite de calcul devient une borne prouvée ; sujet : L'indépendance arithmétique, certifiée : PA ne tranche pas une machine de 196 états | `busybeaver_lean, formal_logic_lean` | 7 | — |
-| `Lean-42-Independance-Arithmetique-BusyBeaver-Lean_en.ipynb` | sujet | `MyIA.AI.Notebooks/InformationCalcul/Complexity/` | la limite de calcul devient une borne prouvée ; sujet : Arithmetic independence, certified: PA does not decide a 196-state machine | `busybeaver_lean, formal_logic_lean` | 3 | — |
-| `Lean-43-Borne-Couverture-C24-14-4-Lean.ipynb` | sujet | `MyIA.AI.Notebooks/InformationCalcul/Complexity/` | la limite de calcul devient une borne prouvée ; sujet : La borne de couverture C(24,14,4) ≥ 20, certifiée en Lean | `busybeaver_lean, covering_lean, formal_logic_lean` | 5 | #29505 |
-| `Lean-43-Borne-Couverture-C24-14-4-Lean_en.ipynb` | sujet | `MyIA.AI.Notebooks/InformationCalcul/Complexity/` | la limite de calcul devient une borne prouvée ; sujet : The covering bound C(24,14,4) ≥ 20, certified in Lean | `busybeaver_lean, covering_lean, formal_logic_lean` | 1 | #29505 |
+| `Lean-39-Capstone-GOL.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/` | l'automate devient compilable ; sujet : Capstone — la sous-série « GOL » | `conway_lean` | 8 | #29192 |
+| `Lean-42-Independance-Arithmetique-BusyBeaver-Lean.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/` | la limite de calcul devient une borne prouvée ; sujet : L'indépendance arithmétique, certifiée : PA ne tranche pas une machine de 196 états | `busybeaver_lean, formal_logic_lean` | 7 | — |
+| `Lean-42-Independance-Arithmetique-BusyBeaver-Lean_en.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/` | la limite de calcul devient une borne prouvée ; sujet : Arithmetic independence, certified: PA does not decide a 196-state machine | `busybeaver_lean, formal_logic_lean` | 3 | — |
+| `Lean-43-Borne-Couverture-C24-14-4-Lean.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/` | la limite de calcul devient une borne prouvée ; sujet : La borne de couverture C(24,14,4) ≥ 20, certifiée en Lean | `busybeaver_lean, covering_lean, formal_logic_lean` | 5 | #29505 |
+| `Lean-43-Borne-Couverture-C24-14-4-Lean_en.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/` | la limite de calcul devient une borne prouvée ; sujet : The covering bound C(24,14,4) ≥ 20, certified in Lean | `busybeaver_lean, covering_lean, formal_logic_lean` | 1 | #29505 |
 
 ## 4. Les « ambigu » tranchés un à un
 
@@ -381,21 +393,21 @@ fichiers de CI à réécrire **dans la PR de déplacement**.
 | `formal_groups_lean` | `Grothendieck/formal_groups_lean` | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/formal_groups_lean` | oui (baseline 0) | oui | oui |
 | `gkdim_lean` | `Grothendieck/gkdim_lean` | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/gkdim_lean` | oui (baseline 0) | oui | oui |
 | `grothendieck_lean` | `Grothendieck/grothendieck_lean` | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean` | oui (baseline 0) | oui | oui |
-| `conway_lean` | `JeuDeLaVie/conway_lean` | `MyIA.AI.Notebooks/InformationCalcul/Automata/conway_lean` | oui (baseline 1) | oui | oui |
+| `conway_lean` | `JeuDeLaVie/conway_lean` | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/conway_lean` | oui (baseline 1) | oui | oui |
 | `linear_lean` | `LINEAR/linear_lean` | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/linear_lean` | oui (baseline 4) | oui | oui |
 | `hecke_lean` | `Langlands/hecke_lean` | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/hecke_lean` | oui (baseline 0) | oui | oui |
 | `knot_lean` | `Noeuds/knot_lean` | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean` | oui (baseline 8) | oui | oui |
 | `riemann200_lean` | `Riemann200/riemann200_lean` | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/riemann200_lean` | oui (baseline 0) | oui | oui |
 | `serre100_lean` | `Serre100/serre100_lean` | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/serre100_lean` | oui (baseline 0) | oui | oui |
-| `busybeaver_lean` | `busybeaver_lean` | `MyIA.AI.Notebooks/InformationCalcul/Complexity/busybeaver_lean` | oui (baseline 0) | oui | oui |
+| `busybeaver_lean` | `busybeaver_lean` | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/busybeaver_lean` | oui (baseline 0) | oui | oui |
 | `calibration_lean` | `calibration_lean` | `MyIA.AI.Notebooks/SymbolicAI/Lean/calibration_lean` | oui (baseline 0) | oui | oui |
-| `combinators_lean` | `combinators_lean` | `MyIA.AI.Notebooks/InformationCalcul/Complexity/combinators_lean` | oui (baseline 0) | oui | oui |
-| `covering_lean` | `covering_lean` | `MyIA.AI.Notebooks/InformationCalcul/Complexity/covering_lean` | oui (baseline 0) | oui | oui |
+| `combinators_lean` | `combinators_lean` | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/combinators_lean` | oui (baseline 0) | oui | oui |
+| `covering_lean` | `covering_lean` | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/covering_lean` | oui (baseline 0) | oui | oui |
 | `differential_lean` | `differential_lean` | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/differential_lean` | **non** | **non** | oui |
 | `finiteness_lean` | `finiteness_lean` | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/CalculScientifique/finiteness_lean` | oui (baseline 0) | oui | oui |
 | `formal_logic_lean` | `formal_logic_lean` | `MyIA.AI.Notebooks/SymbolicAI/Lean/formal_logic_lean` | oui (baseline 0) | oui | oui |
 | `mathlib_examples` | `mathlib_examples` | `MyIA.AI.Notebooks/SymbolicAI/Lean/mathlib_examples` | oui (baseline 0) | oui | oui |
-| `mimo_lean` | `mimo_lean` | `MyIA.AI.Notebooks/InformationCalcul/InformationTheory/mimo_lean` | oui (baseline 0) | oui | oui |
+| `mimo_lean` | `mimo_lean` | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/mimo_lean` | oui (baseline 0) | oui | oui |
 | `sensitivity_lean` | `sensitivity_lean` | `MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15-IntegratedComplexity/sensitivity_lean` | oui (baseline 0) | oui | oui |
 | `tegmark_muh_lean` | `tegmark_muh_lean` | `MyIA.AI.Notebooks/IIT/ICT-Series/tegmark_muh_lean` | oui (baseline 0) | oui | oui |
 | `torchlean_lean` | `torchlean_lean` | `MyIA.AI.Notebooks/SymbolicAI/Lean/torchlean_lean` | **non** | **non** | oui |
