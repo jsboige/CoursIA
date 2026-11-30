@@ -81,3 +81,31 @@ Un plan qui nécessite une validation user est écrit dans le scratchpad (`$TEMP
 - **[coordinator-discipline.md](../../.claude/rules/coordinator-discipline.md)** : les obligations agent restent dans le ledger turn-local ; seules les questions user traversant les sessions vont dans ce registre.
 - **CLAUDE.md reporting dashboard** : un signal `ASK` reste possible, mais le dashboard ne porte pas l'état durable et ne duplique pas les entrées.
 - **`always-pick-next`** : une question ouverte exclut uniquement le geste qui en dépend ; elle n'arrête pas les autres grains.
+
+## Déporté de .claude/rules/user-blocker-signaling.md — amincissement #29600 (2026-11-30)
+
+Passages retirés du fichier auto-chargé `.claude/rules/user-blocker-signaling.md` (base `83ea37b2d36c`), recopiés verbatim avec leur numéro de ligne d'origine. Le fichier garde la prescription ; ce qui part ici, ce sont les récits, motifs, historiques datés et renvois de provenance.
+
+### slim-29600-ubs-sources
+
+Ligne(s) 3 d'origine, verbatim :
+
+```text
+S'applique à **tous les agents** du cluster CoursIA (workers `po-*` + coordinateur `ai-01`). Sources : mandat user 2026-05-28T12:48Z sur la visibilité des blocages, puis mandat supersédant du 2026-09-15 (#3656) : le user arbitre **par pull, pas par push**. Détail et articulation : [docs/user-blocker-signaling-detail.md](../../docs/reference/user-blocker-signaling-detail.md).
+```
+
+### slim-29600-ubs-motif-outils
+
+Ligne(s) 26 d'origine, verbatim :
+
+```text
+Le registre porte les questions **de l'agent au user**. Quand c'est **le user** qui ouvre un échange en cours de session (question, Concern, remarque), la **conclusion vérifiée** reste réservée au **message final**. Les outils de question bloquante sont retirés du harnais par choix. Mais le user lit ce qui passe : il faut lui donner de quoi partir ou réagir.
+```
+
+### slim-29600-ubs-mesure-2026-09-26
+
+Ligne(s) 29 d'origine, verbatim :
+
+```text
+   **Forme** : un bloc de **texte visible**, dans la langue du user, placé avant la commande suivante dans le même message. Cette forme s'affiche **sans clore le tour**. Une réponse restée dans le raisonnement n'atteint pas le user (mesuré le 2026-09-26 dans le transcript : trois réponses d'étape perdues ainsi, le user a cru à un silence).
+```
