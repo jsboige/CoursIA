@@ -150,6 +150,44 @@ Placés dans `Compression_lean/` car le kernel détecte le `lakefile.lean`
 ancêtre : leur répertoire est leur environnement. Exécution depuis la racine
 du lake (`papermill -k lean4-wsl`).
 
+## Approfondissements — Licence et Recherche
+
+Les deux paliers lettres de la série sont les carnets compagnons ci-dessus :
+[01b](Compression-01b-Kraft-McMillan-Lean.ipynb) pour les codes préfixes et la
+réciproque de McMillan, [06b](Compression-06b-MDLKolmogorov-Lean.ipynb) pour le
+cœur combinatoire de MDL. Au-delà d'eux, les directions suivantes sont déjà
+amorcées dans ce README — les portes d'entrée existent, il suffit de les suivre.
+
+- **La frontière avec Mathlib, déclarée** : au pin `db584cd6` (Mathlib 4.33), le
+  module `Mathlib.InformationTheory.Coding.KraftMcMillan` porte déjà l'inégalité
+  (`InformationTheory.kraft_mcmillan_inequality`, sur `ℝ`, pour un code
+  uniquement décodable). Le lac ne la réimplante pas : il ajoute la direction
+  constructive (`mcmillan_converse`, `canon_spec`) et une formalisation sur
+  `CodeTree` aux rationnels exacts. Au même pin, l'arbre de Mathlib ne contient
+  aucune occurrence de `PrefixFree` ni de `Huffman` : l'écart est donc un
+  complément déclaré, l'organe natif étant invoqué là où il existe et le lac
+  couvrant ce qu'il ne couvre pas.
+- **La couche laissée dehors** : le module `Kolmogorov` s'arrête au cœur
+  combinatoire — pas de machine de Turing, pas de décidabilité. Le prolongement
+  passe par le carnet Python
+  [06 — MDL et Kolmogorov](../Compression-06-MDL-Kolmogorov-Python.ipynb), puis
+  par
+  [Complexity-07 — séquences à complexité bornée](../../Complexity/Complexity-07-KolmogorovBornee-Sequences-Python.ipynb),
+  qui retourne la question sur les séquences qu'une mémoire bornée peut écrire
+  court.
+- **Le jumeau anglais de l'arc Huffman** : la convention i18n (#4980, pattern A)
+  ne couvre aujourd'hui que `PrefixCodes` et `SymbolCodec` ; les modules de l'arc
+  Huffman (`Huffman`, `Optimalite`, `Appariement`, `Soeurs`, `Descente`,
+  `DeuxMinima`, `Echange`, `Expansion`, `HuffmanOptimal`) restent FR-only. Le
+  palier ouvert est là : un miroir `_en` auto-contenu par module, mêmes énoncés,
+  mêmes preuves, seule la prose change — vérifié par
+  `python scripts/lean/check_i18n_siblings.py --all`.
+- **L'annexe exécutable** : l'annexe Huffman du carnet 01b exécute l'arc entier
+  sur la bande de fréquences `(4, 2, 1, 1)` et imprime les axiomes du verdict
+  `huffman_optimal` — aucun `sorryAx`, aucun `native_decide`. C'est le point
+  d'entrée pour qui veut suivre la preuve d'optimalité pas à pas plutôt que la
+  lire comme un résultat.
+
 ## Build
 
 ```bash
