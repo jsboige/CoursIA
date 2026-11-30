@@ -57,6 +57,21 @@ on any doubt, a diff that cannot be read included.
 
 The bias is deliberately conservative: anything not understood is FULL.
 
+``_quarto.yml`` also carries the NAVIGATION (``site.navbar`` / ``site.sidebar``).
+A navigation entry is not a project-config change: the navigation is rendered
+on EVERY page, so a handful of pages exercise it exactly as well as the whole
+site does. Treating it as a config change cost PR #28912 -- a two-line navbar
+entry -- its Quarto PR check ran 56 min 58 s (05:51:28Z -> 06:48:26Z) against
+the 60-min ceiling: three minutes of margin for a navigation entry, and a
+verdict that only just arrived before the PR merged (#29497).
+
+So a delta confined to a navigation block renders the smoke set plus the
+documents the added ``href``s designate -- and an ``href`` that designates NO
+existing page stays a FAILURE, checked by this script before the scope is
+narrowed (a navigation link to a missing page is a defect, not a scope
+question). Any other difference in ``_quarto.yml`` still forces the full
+render.
+
 What a scoped render does NOT catch: breakage a changed file causes in an
 UNCHANGED one (a cross-reference, a sidebar entry). That class is still
 caught by the full render on the ``push``/deploy leg on ``main`` -- one merge
@@ -249,19 +264,232 @@ def outside_render_block(yml_text: str) -> str:
     return "\n".join(out)
 
 
+def _read_yml(ref: str) -> str | None:
+    """The `_quarto.yml` of a commit, or None if it cannot be read.
+
+    None means "unknown", and every caller treats it as a difference it must
+    not interpret: an unreadable file falls back to the conservative answer.
+    """
+    try:
+        r = subprocess.run(["git", "show", ref + ":_quarto.yml"],
+                           capture_output=True, encoding="utf-8", check=True)
+    except (subprocess.CalledProcessError, OSError):
+        return None
+    return r.stdout
+
+
 def yml_change_is_render_list_only(base: str, head: str) -> bool:
     """True when `_quarto.yml` differs between base and head ONLY inside its
     generated render list. Any failure to read either side returns False, so
     the caller keeps the conservative full render."""
     texts = []
     for ref in (base, head):
-        try:
-            r = subprocess.run(["git", "show", ref + ":_quarto.yml"],
-                               capture_output=True, encoding="utf-8", check=True)
-        except (subprocess.CalledProcessError, OSError):
+        text = _read_yml(ref)
+        if text is None:
             return False
-        texts.append(r.stdout)
+        texts.append(text)
     return outside_render_block(texts[0]) == outside_render_block(texts[1])
+
+
+# ---------------------------------------------------------------------------
+# The navigation blocks -- #29497
+#
+# `site.navbar` / `site.sidebar` (Quarto also accepts the `website:` root)
+# are rendered on EVERY page: they are not project config, they are a
+# navigation. A two-line navbar entry forced the full render of the whole
+# site on PR #28912, whose Quarto check then ran 56 min 58 s against a
+# 60-min ceiling -- three minutes of margin, on a PR whose real content was
+# one page.
+#
+# The rule stays narrow on purpose: the difference must stay INSIDE a
+# navigation block. A theme, a format, a favicon, a project key -- anything
+# else in `_quarto.yml` still changes how documents render, and the full
+# render stays the only sound answer.
+# ---------------------------------------------------------------------------
+
+# Quarto accepts both roots for the site config; the repo uses `site:`, the
+# issue quotes `website:`. Both are scanned.
+NAV_ROOTS = ("site", "website")
+NAV_BLOCKS = ("navbar", "sidebar")
+
+_KEY_RE = re.compile(r"^(?P<indent>[ ]*)(?P<key>[A-Za-z_][\w-]*):\s*(?:#.*)?$")
+_HREF_VALUE_RE = re.compile(r"href:\s*(?P<value>\"[^\"]*\"|'[^']*'|[^\s#]+)")
+
+
+def _block_end(lines: list[str], start: int, indent: int) -> int:
+    """Index just past the block that starts at `start` with the given indent.
+
+    A block runs until the next non-blank line indented no deeper than the
+    key that opened it. Blank lines and comments belong to the block.
+    """
+    i = start + 1
+    n = len(lines)
+    while i < n:
+        line = lines[i]
+        if not line.strip():
+            i += 1
+            continue
+        if len(line) - len(line.lstrip(" ")) <= indent:
+            return i
+        i += 1
+    return n
+
+
+def nav_block_ranges(lines: list[str]) -> list[tuple[int, int]]:
+    """The (start, end) line ranges of every navbar/sidebar block.
+
+    Only the direct children of a `site:`/`website:` root are considered: a
+    `navbar:` nested anywhere else is not a navigation of the site, and
+    treating it as one would scope a config change down.
+    """
+    ranges: list[tuple[int, int]] = []
+    i = 0
+    n = len(lines)
+    while i < n:
+        m = _KEY_RE.match(lines[i])
+        if not m or len(m.group("indent")) != 0:
+            i += 1
+            continue
+        if m.group("key") not in NAV_ROOTS:
+            i = _block_end(lines, i, 0)
+            continue
+        j = i + 1
+        while j < n:
+            cm = _KEY_RE.match(lines[j])
+            if cm is None:
+                j += 1
+                continue
+            indent = len(cm.group("indent"))
+            if indent == 0:
+                break  # the next root
+            if indent == 2:
+                if cm.group("key") in NAV_BLOCKS:
+                    end = _block_end(lines, j, 2)
+                    ranges.append((j, end))
+                    j = end
+                    continue
+                j = _block_end(lines, j, 2)  # another child of the root
+                continue
+            j += 1
+        i = j
+    return ranges
+
+
+def outside_nav_blocks(yml_text: str) -> str:
+    """`_quarto.yml` with its navigation blocks removed.
+
+    The counterpart of ``outside_render_block`` for the navigation: what is
+    left is the project config, and a difference there is a difference in how
+    documents render.
+    """
+    lines = yml_text.splitlines()
+    ranges = nav_block_ranges(lines)
+    if not ranges:
+        return yml_text
+    skip: set[int] = set()
+    for start, end in ranges:
+        skip.update(range(start, end))
+    return "\n".join(line for i, line in enumerate(lines) if i not in skip)
+
+
+def nav_hrefs(yml_text: str) -> list[str]:
+    """Every href the navigation designates, in file order.
+
+    The scan is deliberately wide (any `href:` at any depth of the block):
+    an href this scan misses would be a target the scope would not render.
+    """
+    lines = yml_text.splitlines()
+    hrefs: list[str] = []
+    for start, end in nav_block_ranges(lines):
+        for line in lines[start:end]:
+            for m in _HREF_VALUE_RE.finditer(line):
+                value = m.group("value").strip().strip("\"'")
+                if value:
+                    hrefs.append(value)
+    return hrefs
+
+
+def classify_nav_href(href: str, repo_root: Path = REPO_ROOT) -> tuple[str, str | None]:
+    """What a navigation href designates: (kind, repo-relative path).
+
+    kind is one of:
+      'external' -- a URL (or a mailto:): not a document of this repository;
+      'file'     -- the document it points at, with the extension Quarto
+                    resolves it to;
+      'dir'      -- a directory: its index page renders under it;
+      'missing'  -- nothing that exists. A navigation link to a page that is
+                    not there is a defect: the check must fail on it rather
+                    than narrow the scope around it.
+    """
+    if not href:
+        return "missing", None
+    if "://" in href or href.startswith(("mailto:", "tel:")):
+        return "external", None
+    path = href.split("#", 1)[0].split("?", 1)[0].strip().lstrip("/")
+    if not path:
+        return "missing", None
+    for suffix in ("", ".qmd", ".md", ".ipynb"):
+        candidate = path + suffix
+        if (repo_root / candidate).is_file():
+            return "file", candidate
+    if (repo_root / path).is_dir():
+        for index in ("index.qmd", "index.md"):
+            if (repo_root / path / index).is_file():
+                return "file", path + "/" + index
+        return "dir", path
+    return "missing", None
+
+
+def yml_nav_delta(base: str, head: str) -> tuple[bool, list[str]]:
+    """(confined, added_hrefs) for a `_quarto.yml` delta.
+
+    `confined` is True when the two texts differ ONLY inside a navigation
+    block. The generated render list is excluded from the comparison: the job
+    regenerates it one step before this script runs and `--apply` rewrites it
+    one step after, so its churn carries no information about how a document
+    renders.
+
+    `added_hrefs` are the hrefs the head declares and the base did not, in
+    the order the navigation declares them.
+    """
+    outside_base = outside_render_block(outside_nav_blocks(base))
+    outside_head = outside_render_block(outside_nav_blocks(head))
+    if outside_base != outside_head:
+        return False, []
+    base_hrefs = set(nav_hrefs(base))
+    added = [h for h in nav_hrefs(head) if h not in base_hrefs]
+    return True, added
+
+
+def nav_scope(base_yml: str, head_yml: str,
+              repo_root: Path = REPO_ROOT) -> tuple[str, list[str], str]:
+    """What a navigation delta costs, and whether it is admissible at all.
+
+    Returns (status, targets, reason):
+      'confined' -- the delta stays inside a navigation block; `targets` are
+                   the documents the added hrefs designate;
+      'other'    -- the delta touches the project config too: the caller
+                   keeps the conservative full render;
+      'missing'  -- an added href designates nothing that exists: the check
+                   must FAIL. Narrowing the scope around a broken navigation
+                   link would hide the very defect the check exists for.
+    """
+    confined, added = yml_nav_delta(base_yml, head_yml)
+    if not confined:
+        return "other", [], "the _quarto.yml delta is not confined to a navigation block"
+    targets: list[str] = []
+    missing: list[str] = []
+    for href in added:
+        kind, path = classify_nav_href(href, repo_root)
+        if kind == "missing":
+            missing.append(href)
+        elif kind == "file" and path:
+            targets.append(path)
+    if missing:
+        return "missing", missing, ("navigation href(s) designate no existing page: %s"
+                                    % ", ".join(missing))
+    return "confined", targets, ("%d navigation target(s) designated by the added href(s)"
+                                 % len(targets))
 
 
 def _fetch_deepen() -> str:
@@ -420,14 +648,25 @@ def pure_move_is_inert(old_path: str, new_path: str,
     return True
 
 
+def _dedup(items: list[str]) -> list[str]:
+    """The items, in order, without the repeats."""
+    seen: set[str] = set()
+    return [f for f in items if not (f in seen or seen.add(f))]
+
+
 def decide(rows: list[tuple[str, ...]], entries: list[str],
            yml_render_list_only: bool = False,
-           named_assets: frozenset[str] | None = None) -> tuple[str, list[str], str]:
+           named_assets: frozenset[str] | None = None,
+           nav_confined: bool = False,
+           nav_targets: list[str] | None = None) -> tuple[str, list[str], str]:
     """Return (mode, files, reason).
 
     ``named_assets`` is the set of basenames a project config names; ``None``
     means "unknown" and disables the pure-move exemption, so a caller that
     could not scan the configs keeps the conservative full render.
+
+    ``nav_confined`` says the ``_quarto.yml`` delta stays inside a navigation
+    block; ``nav_targets`` are the documents its added hrefs designate (#29497).
     """
     # Literal entries match by string; glob entries match by pattern. An entry
     # whose glob cannot be translated forces a full render rather than a scope
@@ -446,6 +685,7 @@ def decide(rows: list[tuple[str, ...]], entries: list[str],
         return any(path == e if rx is None else rx.match(path) for e, rx in matchers)
 
     smoke = False
+    nav_changed = False
     for row in rows:
         status, path = row[0], row[1]
         old_path = row[2] if len(row) > 2 else ""
@@ -456,6 +696,9 @@ def decide(rows: list[tuple[str, ...]], entries: list[str],
         if path == "_quarto.yml" and yml_render_list_only:
             smoke = True
             continue  # only the generated render list moved (see #14431)
+        if path == "_quarto.yml" and nav_confined:
+            nav_changed = True
+            continue  # only the navigation moved (see #29497)
         if path in FULL_RENDER_TRIGGERS:
             return "full", [], path + " changed (project-wide effect)"
         if path.startswith(FULL_RENDER_PREFIXES):
@@ -480,6 +723,20 @@ def decide(rows: list[tuple[str, ...]], entries: list[str],
             files.extend(sorted(p for p in changed if rx.match(p)))
     seen: set[str] = set()
     files = [f for f in files if not (f in seen or seen.add(f))]
+
+    if nav_changed:
+        # The navigation renders on EVERY page: a handful of pages exercise
+        # it exactly as well as the whole site does. And the pages the added
+        # hrefs designate must themselves build -- that is what the PR owes.
+        smoke_docs = [d for d in SMOKE_DOCUMENTS if covered(d)]
+        if not smoke_docs:
+            return "full", [], "navigation changed and no smoke document is in the render list"
+        extra = smoke_docs + [t for t in (nav_targets or []) if t]
+        files = _dedup(files + extra)
+        if not files:
+            return "full", [], "navigation changed and nothing renderable was selected"
+        return "scoped", files, ("navigation delta: %d smoke document(s) + %d navigation target(s)"
+                                 % (len(smoke_docs), len(extra) - len(smoke_docs)))
 
     if smoke and not files:
         # The machinery changed and no document did. Rendering nothing would
@@ -561,11 +818,31 @@ def main() -> int:
         rows = changed_files(args.base, args.head)
 
     yml_only = args.yml_render_list_only
-    if not yml_only and args.base and args.head:
-        if any(r[1] == "_quarto.yml" for r in rows):
+    nav_confined = False
+    nav_targets: list[str] = []
+    if args.base and args.head and any(r[1] == "_quarto.yml" for r in rows):
+        if not yml_only:
             yml_only = yml_change_is_render_list_only(args.base, args.head)
+        base_text = _read_yml(args.base)
+        head_text = _read_yml(args.head)
+        if base_text is not None and head_text is not None:
+            status, targets, nav_reason = nav_scope(base_text, head_text)
+            if status == "missing":
+                # A navigation link to a page that does not exist is a
+                # defect. Narrowing the scope around it would hide the very
+                # defect the check exists for, so the check fails HERE,
+                # before the render: the full render would have caught it
+                # too, at the price of the whole site.
+                print("::error::_quarto.yml: " + nav_reason)
+                return 2
+            if status == "confined":
+                nav_confined = True
+                nav_targets = targets
+                print("[quarto-scope] navigation delta: " + nav_reason)
     mode, files, reason = decide(rows, entries, yml_only,
-                                 named_assets=config_named_assets())
+                                 named_assets=config_named_assets(),
+                                 nav_confined=nav_confined,
+                                 nav_targets=nav_targets)
     print("[quarto-scope] mode=%s (%s)" % (mode, reason))
     for f in files:
         print("[quarto-scope]   " + f)
