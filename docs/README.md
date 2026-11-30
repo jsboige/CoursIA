@@ -101,12 +101,14 @@ Documentation vivante, active et liée depuis CLAUDE.md / `.claude/rules/`.
 | [reference/notebook-quantitative-prose.md](reference/notebook-quantitative-prose.md) | Valeurs quantitatives en prose de notebook — détail de la règle C.5 |
 | [reference/picker-delaisse-detail.md](reference/picker-delaisse-detail.md) | Picker delaisse — verification FIRSTHAND (detail) |
 | [reference/tapis-rapide.md](reference/tapis-rapide.md) | Tapis rapide (#22983) — voie légère du tirage des grains : la commande, les écarts, les poids, les non-reprises de l'ancienne voie |
+| [reference/tapis-historique.md](reference/tapis-historique.md) | Tapis — tout l'historique (vingt versions), les modes d'échec et le mécanisme consolidé sur l'échéance (#29540) ; à lire avant toute retouche du tapis |
 | [reference/prevalidation-dossier-order-detail.md](reference/prevalidation-dossier-order-detail.md) | Prévalidation — pourquoi l'ordre compte, et ce que la tête vient périmer |
 | [reference/sota-verdicts-detail.md](reference/sota-verdicts-detail.md) | SOTA — détail : mandat verbatim, incidents d'axes, mesures anti-fabrication |
 | [reference/submodule-maintenance-detail.md](reference/submodule-maintenance-detail.md) | Sous-modules — détail : état vérifié, incidents et mesures datées |
 | [reference/variation-protocol-detail.md](reference/variation-protocol-detail.md) | Protocole de variation — détail, justifications mesurées, incidents fondateurs |
 | [reference/subagent-launch-detail.md](reference/subagent-launch-detail.md) | Lancement des sous-agents — détail : mesure (713 appels, refus d'isolation), conduite après un refus, plafond de 20, et ce qui relève de la machine. Détail de `.claude/rules/model-delegation.md` (points 8-9) |
 | [reference/github-access-policy.md](reference/github-access-policy.md) | Politique d'accès GitHub — arbre des usages, quotas et révocation (#27124, proposition) |
+| [reference/derived-pages-cron.md](reference/derived-pages-cron.md) | Pages à propriétaire — régénération sur `main` : le cron `derived-pages-cron` remet le census Pyodide et les pages Lean dérivées au canonique (voie 2 de #28841, la voie 1 étant le ratchet base/tête de `scripts/ci/freshness_attribution.py`) ; modèle de livraison par PR de longue durée, piège du clone tronqué, invariants gardés par `scripts/tests/test_derived_pages_cron_workflow.py` |
 
 ### Outils & méthodologie (docs/reference/)
 

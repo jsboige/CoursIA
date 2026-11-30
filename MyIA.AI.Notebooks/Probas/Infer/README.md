@@ -6,6 +6,14 @@ Programmation probabiliste avec Microsoft Infer.NET : le **corpus bayésien** (c
 
 **À qui s'adresse cette série** : étudiants en IA, développeurs .NET souhaitant maîtriser l'inférence probabiliste par message passing, et data scientists intéressés par les graphes de facteurs. Les notebooks C# requièrent .NET 9.0 + dotnet-interactive. Aucun prérequis en probabilités avancées : les concepts sont introduits progressivement.
 
+## Comment lire ce README
+
+Le principe [« Choisir sa vitesse de lecture »](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture) distingue le parcours principal, les approfondissements et les prolongements de recherche.
+
+- **Vous découvrez** : prenez les carnets dans l'ordre de leur numéro. La table *Vue d'ensemble* donne, pour chacun, ce qu'on y apprend et sa durée ; chaque carnet s'exécute de bout en bout, et le posterior qu'il produit s'interprète dans la cellule qui suit l'inférence.
+- **Vous creusez un palier** : trois paliers portent un approfondissement lettré — 01b (premiers modèles), 02b (débogage et bonnes pratiques), 07b (TrueSkill en formules fermées, en C# et en Python). Ils restent associés à leur notebook parent dans la section « Approfondissements », qui donne leurs prérequis, leurs acquis et leur durée.
+- **Vous cherchez la recherche en cours** : les carnets 15 à 18 portent les frontières du corpus bayésien (processus gaussiens, filtre de Kalman, détection de rupture, analyse de survie), et le corpus de théorie de la décision — utilité espérée, EVPI, MDPs, indice de Gittins, bandits bayésiens, avec preuves Lean 4 — vit dans [`DecisionTheory/DecInfer/`](../DecisionTheory/DecInfer/README.md). Le versant Python des mêmes modèles est dans [`PyMC/`](../PyMC/README.md).
+
 ## Pourquoi cette sous-série
 
 Infer.NET est le seul framework d'inférence probabiliste natif dans l'écosystème .NET. Il compile un modèle probabiliste déclaratif en un **algorithme d'inférence spécialisé** via reflection et compilation Roslyn, offrant trois moteurs complémentaires : **Expectation Propagation (EP)** pour les modèles continus et mixtes (défaut, rapide mais approximatif), **Variational Message Passing (VMP)** pour les modèles à composantes comme LDA (stable, sous-estime l'incertitude), et **Gibbs Sampling** pour la validation sur petits modèles (exact asymptotiquement, lent). Cette approche compilée contraste avec l'échantillonnage MCMC générique de PyMC et permet des inférences en millisecondes plutôt qu'en minutes. Cette série couvre le corpus bayésien (réseaux bayésiens, TrueSkill, LDA, HMM) — voir la table *Vue d'ensemble* ci-dessous pour la liste exhaustive. Le corpus de théorie de la décision et la preuve formelle Lean 4 de l'indice de Gittins vivent dans la sous-série [`DecisionTheory/DecInfer/`](../DecisionTheory/DecInfer/README.md).
@@ -32,7 +40,7 @@ Le trait distinctif d'Infer.NET : le modèle déclaratif est **compilé** (via R
 
 **Double approche** : Cette série est le versant C#/.NET de la programmation probabiliste. Le versant Python (PyMC) couvre les mêmes modèles avec un moteur d'inférence différent. Voir [PyMC/](../PyMC/) pour la comparaison.
 
-> **Paires jumelles (Infer.NET ↔ PyMC)** — déclaration de maintenance (EPIC #24197, section C) : ces deux séries enseignent le *même plan* sur *deux moteurs* (message passing compilé vs échantillonnage MCMC) ; elles ne sont pas des doublons. Un changement pédagogique commun (un modèle ajouté ou retiré du plan, une notion renvoyée de l'une à l'autre) se porte **dans les deux** : si tu modifies l'une, vérifie l'autre. Exceptions connues au plan commun (carnet sans jumeau de l'autre côté) : Infer `01b-Premiers-Modeles` et `08b-TrueSkill-Formules-Fermees` ; PyMC `Observabilite-OTel`.
+> **Paires jumelles (Infer.NET ↔ PyMC)** — déclaration de maintenance (EPIC #24197, section C) : ces deux séries enseignent le *même plan* sur *deux moteurs* (message passing compilé vs échantillonnage MCMC) ; elles ne sont pas des doublons. Un changement pédagogique commun (un modèle ajouté ou retiré du plan, une notion renvoyée de l'une à l'autre) se porte **dans les deux** : si tu modifies l'une, vérifie l'autre. Exceptions connues au plan commun (carnet sans jumeau de l'autre côté) : Infer `01b-Premiers-Modeles` et `08b-TrueSkill-Formules-Fermees` ; PyMC `Observabilite-OTel`. Statut de parité au 2026-11-29 (#29041) : `01b` reste une extension unilatérale C# (aucun `PyMC-01b` prévu) ; `08b` n'a pas de jumeau PyMC non plus, mais forme une paire enregistrée avec son jumeau Python de la même série — voir [Autour de 08](#autour-de-08). Le détail des tranches B, C et D est dans [PARITY-INVENTORY.md](../PARITY-INVENTORY.md).
 
 **Applications réelles couvertes** : TrueSkill (Xbox Live, 100M+ joueurs), Item Response Theory (GMAT/GRE), LDA (Google News), systèmes de recommandation, diagnostic médical.
 
@@ -48,7 +56,7 @@ Le trait distinctif d'Infer.NET : le modèle déclaratif est **compilé** (via R
 
 ## Vue d'ensemble
 
-| # | Notebook | Durée | Concepts |
+| # | Notebook | Durée | Ce qu'on y apprend |
 |---|----------|-------|----------|
 | 1 | [Infer-01-Setup](Infer-01-Setup.ipynb) | 15 min | Installation, premier modèle ; [suite d’introduction : Infer-01b](#autour-de-01) |
 | 2 | [Infer-02-Gaussian-Mixtures](Infer-02-Gaussian-Mixtures.ipynb) · [Approfondissement](#autour-de-02) | 50 min | Postérieurs, mélanges, Dirichlet |
@@ -106,6 +114,10 @@ et inférence bayésienne.
   gaussienne simple au mélange au moyen de la preuve logarithmique (`log evidence` / facteur de
   Bayes).
 
+**Parité** : extension unilatérale de la série Infer — aucun jumeau PyMC, et aucun `PyMC-01b`
+n'est prévu (décision du 2026-11-28, tranche D de [l'inventaire de parité](../PARITY-INVENTORY.md)).
+Ce carnet reste la seule occurrence de ce palier ; rien n'est à porter de l'autre côté.
+
 ### Autour de 02
 
 #### [Infer-02b : Debugging et Bonnes Pratiques](Infer-02b-Debugging-Bonnes-Pratiques.ipynb)
@@ -156,6 +168,17 @@ et inférence bayésienne.
 4. Choisir priors informatifs (Beta(2,2) > Beta(1,1))
 5. Valider posteriors (variance > 0, IsProper = true)
 
+**Parité** : ce carnet et [PyMC-02b-Debugging-Python](../PyMC/PyMC-02b-Debugging-Python.ipynb)
+forment la paire `Probas-2b Debugging` du registre de parité — une **extension partiellement
+distincte** : le plan est le même (catalogue de problèmes, comparaison d'algorithmes d'inférence,
+outils de diagnostic, bonnes pratiques, checklist, exemple guidé), mais le contenu des sections de
+diagnostic est celui de chaque moteur — convergence EP, label switching, graphe de facteurs et
+outils de debug Infer.NET d'un côté ; divergences de type entonnoir, reparamétrisation non centrée,
+NUTS contre ADVI et diagnostics ArviZ (`r_hat`, `ess`) de l'autre. Les deux sous-titres restent
+distincts et **aucun renommage** n'est fait (décision du 2026-11-28, tranche B de [l'inventaire
+de parité](../PARITY-INVENTORY.md)) ; le sort du suffixe `-Python` du carnet PyMC relève du canon
+des suffixes (#5081), pas de cet inventaire.
+
 ### Autour de 07
 
 #### [Infer-7b : TrueSkill — Formules Fermées](Infer-07b-TrueSkill-Formules-Fermees-CSharp.ipynb)
@@ -183,8 +206,8 @@ et inférence bayésienne.
 
 **Contenus ajoutés (croissance [#17981](https://github.com/jsboige/CoursIA/issues/17981))** :
 
-- Diagnostics de convergence EP sur matchs couplés — trajectoire, point fixe, et écart mesuré au postérieur exact (quadrature 1D) : l'approximation factorisée est surconfiante, le schéma online O(1) reste plus fidèle
-- Ordonnancement des messages — séquentiel (Gauss-Seidel) vs parallèle (Jacobi) : même point fixe, vitesse de convergence mesurée (~2× moins de balayages en séquentiel)
+- Diagnostics de convergence EP sur matchs couplés — trajectoire, point fixe, et écart mesuré au postérieur exact (quadrature 1D) : le point fixe itéré rejoint le postérieur exact à ~0,06 % près (coût du moment matching minuscule) ; le traitement online O(1) est le moins fidèle des deux, à −0,04 sur la moyenne et +0,09 sur l'écart-type
+- Ordonnancement des messages — séquentiel (Gauss-Seidel) vs parallèle (Jacobi) : même point fixe, 6 balayages contre 10 — la fraîcheur de l'information divise le travail par 1,7
 
 #### [Infer-07b Python : du calcul au service web](Infer-07b-TrueSkill-Formules-Fermees-Python.ipynb)
 
@@ -203,6 +226,16 @@ preflight et des appels `curl` réellement exécutés. Le service suit le patron
 du carnet Z3 Sudoku (Epic [#19571](https://github.com/jsboige/CoursIA/issues/19571),
 pli 0 v2) ; la bibliothèque `trueskill` sert d'oracle indépendant dans les
 tests, tandis que le moteur reste la forme fermée enseignée dans le carnet.
+
+**Parité** : les deux carnets ci-dessus forment la paire enregistrée
+`Probas-7b TrueSkill Formules Fermees` du registre de parité — le **compagnon déclaré de la
+paire `Probas-7 TrueSkill`** ([Infer-07-TrueSkill](Infer-07-TrueSkill.ipynb) ↔
+[PyMC-07-TrueSkill](../PyMC/PyMC-07-TrueSkill.ipynb)), d'où son accrétion `07b` (décision du
+2026-11-28, tranche C de [l'inventaire de parité](../PARITY-INVENTORY.md)). Noyau commun : la
+dérivation de la mise à jour closed-form V(t)/W(t) et le cas de référence « A bat B » à priors
+égaux. Au-delà, chaque carnet poursuit de son côté : diagnostics de convergence de l'EP et
+ordonnancement des messages côté C# ; apprentissage en ligne, match nul, exercices et service web
+côté Python. Aucun des deux n'a de jumeau PyMC.
 
 ---
 

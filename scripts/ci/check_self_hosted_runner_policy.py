@@ -340,6 +340,18 @@ SELF_HOSTED_WORKFLOW_ALLOWLIST = {
     "check-resync-only.yml",
     "cjk-residue-advisory.yml",
     "degraded-mode-advisory.yml",
+    # Issue #28841 voie 2 (PR #29504, lane myia-ai-01:CoursIA-2) : regeneration
+    #   des pages a proprietaire sur `main` (census Pyodide + pages Lean).
+    #   Meme profil que `catalog-cron.yml` : declencheurs `schedule` +
+    #   `workflow_dispatch` uniquement (aucun `pull_request` -> pas de code de
+    #   fork, donc aucune garde same-repo requise), job sur le jeu de labels
+    #   dedie `LINUX_RUNNER_LABELS`, `timeout-minutes` au niveau du job (120),
+    #   permissions `contents: write` + `pull-requests: write` +
+    #   `actions: write` (la delivery passe par une PR, jamais un push direct
+    #   sur `main`). Le job pousse sur une branche dediee a ecriture unique
+    #   (`--force-with-lease`) et ouvre une PR de livraison. Rollback = revert
+    #   de la PR (l'entree disparait de l'allowlist).
+    "derived-pages-cron.yml",
     "detect-dup-selftest.yml",
     "dotnet-nuget-block-advisory.yml",
     "epic-charter-advisory.yml",
