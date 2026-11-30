@@ -10,7 +10,7 @@ jambe de fraîcheur rougit.
 Il y a deux familles :
 
 | Famille | Artefacts | Générateur | Garde (détecteur) |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | Census Pyodide | `docs/reference/pyodide-eligibilite.md`, `docs/reference/pyodide-refus.tsv` | `scripts/notebook_tools/pyodide_eligibility.py` | `scripts/ci/check_pyodide_census_fresh.py` |
 | Pages Lean dérivées | `docs/reference/lean-theorem-duplicates.md`, `docs/reference/lean-material-map.md`, `MyIA.AI.Notebooks/SymbolicAI/Lean/README.md` | `scripts/lean/lean_theorem_duplicates.py`, `scripts/lean/lean_material_map.py`, `scripts/lean/lean_series_maturity.py` | `scripts/lean/check_lean_derived_pages.py` |
 
@@ -98,7 +98,8 @@ Le checkout du cron est donc en `fetch-depth: 0`, **sans** clone partiel :
 `--diff-filter=A` a besoin des blobs historiques, et un clone partiel
 transformerait chaque requete de naissance par fichier en fetch paresseux dans
 un budget deja serre (`lean_material_map.py --check` : 397 s, mesure du
-2026-11-16 sur ai-01).
+2026-11-16 sur ai-01 ; **621,8 s** mesuree firsthand sur cette lane le
+2026-11-30, historique complet).
 
 `lean_material_map.py` est le seul des trois generateurs a lire l'historique
 (`READS_HISTORY` dans `check_lean_derived_pages.py`) ; les deux autres lisent
@@ -127,7 +128,7 @@ PR de livraison, pas dans le workflow.
 verifiable :
 
 | Invariant | Pourquoi il compte |
-|---|---|
+| --- | --- |
 | `fetch-depth: 0`, pas de clone partiel | sans lui, le verdict Lean s'auto-confirme |
 | aucun declencheur `push:` | le cron ne rejoue ni sur `main` ni sur lui-meme |
 | le push ne vise que la branche de livraison | le `PR gate` requis interdit `main` |

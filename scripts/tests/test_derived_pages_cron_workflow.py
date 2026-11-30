@@ -23,7 +23,8 @@ Les invariants, un par un :
 - **historique complet** — `fetch-depth: 0`, et pas de clone partiel : le
   `--diff-filter=A` de `lean_material_map.py` a besoin des blobs historiques,
   sinon chaque requête de naissance par fichier devient un fetch paresseux
-  dans un budget déjà serré (`--check` : 397 s, mesuré le 2026-11-16) ;
+  dans un budget déjà serré (`--check` : 397 s mesuré le 2026-11-16, 621,8 s
+  mesuré le 2026-11-30) ;
 - **jamais de push sur `main`** — la cible du push est la branche de longue
   durée, et le déclencheur ne comporte aucun `push:` ;
 - **post-condition** — après la régénération, les deux organes doivent être
@@ -142,7 +143,7 @@ def test_historique_complet_sans_clone_partiel(texte: str, yaml: object) -> None
     )
     assert "filter" not in with_, (
         "un clone partiel transforme chaque requete de naissance par fichier "
-        "en fetch paresseux dans un budget deja serre (lean_material_map --check : 397 s)"
+        "en fetch paresseux dans un budget deja serre (lean_material_map --check : 397 s / 621,8 s mesures)"
     )
 
 

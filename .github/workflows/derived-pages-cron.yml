@@ -22,8 +22,13 @@ name: Derived Pages Auto-Regen (main, scheduled)
 # Measured on `main` (firsthand, 2026-11-30T06:5xZ, commit c25da908a5a64):
 #   `python scripts/ci/check_pyodide_census_fresh.py` -> exit 1, the committed
 #   report announces 806 eligible notebooks where the regeneration yields 805,
-#   and the `Sequences` row of `pyodide-refus.tsv` differs. The Lean pages
-#   drifted the same way after #28930 (merged 2026-11-28T15:10Z).
+#   and the `Sequences` row of `pyodide-refus.tsv` differs.
+#
+#   The Lean pages were measured CONFORME on the same `main` (complete
+#   history, 2026-11-30): the drift this workflow removes is the one the
+#   Pyodide census had accumulated; the Lean leg is covered here because it
+#   drifts by the same mechanism (a merge adds a `.lean` file or a
+#   `lakefile`, and nothing rewrites the page).
 #
 # Companion automation (do NOT duplicate):
 #   - pyodide-census-freshness.yml : per-PR DETECTOR (pull_request), regenerates
@@ -80,12 +85,16 @@ name: Derived Pages Auto-Regen (main, scheduled)
 #
 # Timing
 # ------
-#   `lean_material_map.py --check` : 397 s measured (2026-11-16, ai-01).
+#   `lean_material_map.py --check` : 397 s measured (2026-11-16, ai-01),
+#   621.8 s measured firsthand on this lane (2026-11-30, complete history).
 #   This workflow runs the Lean generators twice (regenerate + verify), so the
-#   Lean part alone is ~13 min, on top of the checkout. The job timeout is
+#   Lean part alone is ~21 min, on top of the checkout. The job timeout is
 #   120 min, the same ceiling `catalog-cron.yml` was raised to after run
 #   46262343793 was killed at exactly 50 min in the middle of the checkout
 #   (the ceiling is on the runner, not on the regeneration).
+#   The verification step therefore asks the organ for `--timeout 1800`: the
+#   default 900 s would be below the 621.8 s measured for the single slowest
+#   page, and the verdict `expiree` would silently stop being a verdict.
 #
 # Scope note
 # ----------
