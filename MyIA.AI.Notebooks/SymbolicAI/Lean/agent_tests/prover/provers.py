@@ -18,7 +18,7 @@ from agent_framework import ToolResultCompactionStrategy
 
 from .trace import TraceLogger
 from .state import ProofState, SorryContext, ProofPhase, PHASE_TRANSITIONS, TacticAttempt
-from .p4_final_verify import _evaluate_final_verify
+from .p4_final_verify import _evaluate_final_verify, _structural_proof_verdict
 from .decomposition_regression import (
     is_decomposition_regression,
     is_same_count_zero_verified,
@@ -310,7 +310,8 @@ def _refuse_true_placeholder_goal(filepath: str, sorry_line: int,
 
 def _autonomous_success_gate(final_sorry: int, original_sorry_count: int,
                              final_build_ok: bool,
-                             verified_tactic_count: Optional[int] = None
+                             verified_tactic_count: Optional[int] = None,
+                             structurally_proved: bool = False
                              ) -> tuple[bool, bool]:
     """Decide AutonomousProver session success from the post-verify counts (P4).
 
@@ -331,6 +332,12 @@ def _autonomous_success_gate(final_sorry: int, original_sorry_count: int,
     turning the theorem into a vacuous X ↔ X closed by ``Iff.rfl``): the file
     compiles, the count drops, and nothing was proved. ``None`` preserves the
     pre-FX-6 behaviour for legacy callers.
+
+    FX-13 (#24581): ``structurally_proved`` is the one exemption to that
+    reading -- the caller's gate established that build-verified structural
+    edits authored the drop and that the target is the same statement,
+    axiom-clean (``_structural_proof_verdict``). It is a kind of drop, so it
+    counts only below the session-start count, and it still needs the build.
 
     FX-8 (#1453, NanoClaw #4936): the structural-progress disjunct has the same
     gap — ``final >= original`` covers the equality case of a statement-mutation
@@ -366,8 +373,13 @@ def _autonomous_success_gate(final_sorry: int, original_sorry_count: int,
     sorry_drop = final_sorry < original_sorry_count
     if verified_tactic_count is not None and verified_tactic_count == 0:
         sorry_drop = False
+    # FX-13 (#24581): a structural proof is a drop that came through
+    # build-verified file edits instead of a tactic. The caller's gate vouches
+    # for it (statement and prefix textually pristine, no sorryAx axiom); the
+    # drop condition is restated here so the flag cannot pass on its own.
+    structural_drop = structurally_proved and final_sorry < original_sorry_count
     success = (
-        (sorry_drop or structural_progress)
+        (sorry_drop or structural_progress or structural_drop)
         and final_build_ok
     )
     return success, structural_progress
@@ -1622,10 +1634,20 @@ class MultiAgentSorryProver:
         # #17433: guard baseline = COMMITTED sorry count (pre-stub on the
         # calibration path), not the post-stub session count.
         guard_baseline = _guard_baseline_sorry_count(demo, original_sorry_count)
+        # FX-13 (#24581): FX-6's premise -- "a drop nobody proved is a
+        # mutated statement" -- does not hold when build-verified STRUCTURAL
+        # edits authored the drop and the target declaration is provably the
+        # same statement, axiom-clean. Only that case is exempted; every
+        # other zero-tactic drop still goes through FX-6 unchanged.
+        structural_decision = _structural_proof_verdict(
+            tactic_tools, filepath, original_content, sorry_line, demo,
+            final_sorry, original_sorry_count, final_build_ok, proof_found,
+            verified_tactic_count, trace=self.trace)
+        structurally_proved = structural_decision.get("status") == "PROVED"
         stmt_mutation = _stmt_mutation_guard(
             final_sorry, guard_baseline, final_build_ok,
             proof_found, verified_tactic_count,
-        )
+        ) and not structurally_proved
         if stmt_mutation:
             calib_note = (
                 "" if guard_baseline == original_sorry_count
@@ -1651,7 +1673,11 @@ class MultiAgentSorryProver:
             (proof_found
              or (final_sorry < original_sorry_count
                  and verified_tactic_count > 0)
-             or structural_progress)
+             or structural_progress
+             # FX-13 (#24581): structural proof -- a drop authored by
+             # build-verified file edits on a textually pristine,
+             # axiom-clean target. ``final_build_ok`` below still applies.
+             or structurally_proved)
             and final_build_ok
             and not is_worsened_unproven(final_sorry, original_sorry_count, proof_found)
         )
@@ -1787,6 +1813,14 @@ class MultiAgentSorryProver:
             # Surfacing this count lets forensic ROI distinguish "no progress
             # at all" from "structural progress without a tactic".
             "structural_edits": getattr(tactic_tools, "_structural_edits_verified", 0),
+            # FX-13 (#24581): verdict of the structural-proof gate. ``True``
+            # only when a zero-tactic sorry drop was accepted because
+            # build-verified structural edits left the target declaration
+            # textually pristine and free of ``sorryAx`` (the c7 #24581
+            # baseline). ``NOT_EVALUATED`` = the preconditions were not met
+            # and FX-6 decided alone, as before.
+            "structural_proof": structurally_proved,
+            "structural_proof_decision": structural_decision,
             # FX-6 (#1453): diagnostic fields for the statement-mutation guard.
             "verified_tactic_count": verified_tactic_count,
             **({"flag": "STMT_MUTATION_FALSE_SUCCESS"} if stmt_mutation else {}),
@@ -2660,10 +2694,18 @@ class AutonomousProver:
         # #17433: guard baseline = COMMITTED sorry count (pre-stub on the
         # calibration path), not the post-stub session count.
         guard_baseline = _guard_baseline_sorry_count(demo, original_sorry_count)
+        # FX-13 (#24581): same structural-proof gate as the multi-agent path.
+        # ``original_file_content`` is this path's entry snapshot (see its
+        # definition: the post-stub content on the calibration path).
+        structural_decision = _structural_proof_verdict(
+            tactic_tools, filepath, original_file_content, sorry_line, demo,
+            final_sorry, original_sorry_count, final_build_ok, False,
+            verified_tactic_count, trace=self.trace)
+        structurally_proved = structural_decision.get("status") == "PROVED"
         stmt_mutation = _stmt_mutation_guard(
             final_sorry, guard_baseline, final_build_ok,
             proof_found=False, verified_tactic_count=verified_tactic_count,
-        )
+        ) and not structurally_proved
         if stmt_mutation:
             calib_note = (
                 "" if guard_baseline == original_sorry_count
@@ -2686,6 +2728,7 @@ class AutonomousProver:
         success, structural_progress_autonomous = _autonomous_success_gate(
             final_sorry, original_sorry_count, final_build_ok,
             verified_tactic_count=verified_tactic_count,
+            structurally_proved=structurally_proved,
         )
         self.trace.end_session_span(success, f"{original_sorry_count}->{final_sorry}")
 
@@ -2792,6 +2835,9 @@ class AutonomousProver:
             # distinguish "no progress at all" from "structural progress
             # without a tactic" (cf multi-path comment at provers.py:1062).
             "structural_edits": getattr(tactic_tools, "_structural_edits_verified", 0),
+            # FX-13 (#24581): mirror of the multi-agent fields -- see there.
+            "structural_proof": structurally_proved,
+            "structural_proof_decision": structural_decision,
             # FX-6 (#1453): diagnostic fields for the statement-mutation guard.
             "verified_tactic_count": verified_tactic_count,
             **({"flag": "STMT_MUTATION_FALSE_SUCCESS"} if stmt_mutation else {}),

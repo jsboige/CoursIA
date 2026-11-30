@@ -11,7 +11,7 @@ notebook that already carried a defect came out red -- on a gesture that did
 not introduce it. The only visible way out was ``SKIP=``, i.e. disabling the
 guard rather than making it just.
 
-One parser, four probes:
+One parser, five probes:
 
 ``staged_renames_with_old() -> dict[str, str]``
     Every index rename (any similarity), as ``destination -> source``. The
@@ -32,6 +32,12 @@ One parser, four probes:
     ``--base`` mode of ``check_encoding_corruption`` and the ``--pr-diff``
     mode of ``check_cell_source_parses`` are path-keyed there too, and a
     pure move re-reported their inherited defects (measured, #24068).
+
+``worktree_renames(anchor)``
+    The renames of a ``git diff <anchor>`` perimeter -- committed range,
+    index and working tree together. A gate that validates the WORKING
+    TREE (the CI notebook gate) needs that scope: neither the index view
+    nor the commit-range view answers it (#29283).
 
 Both return empty results when git cannot answer (not a repository, no
 index, no ``git`` on PATH), which keeps callers scanning -- fail-open
@@ -206,6 +212,40 @@ def pure_renames_between(base: str, head: str = "HEAD") -> set[str]:
         dest for dest, (_src, score) in renames_between(base, head).items()
         if score == "100"
     }
+
+
+def worktree_renames(anchor: str, repo_root: str | None = None) -> dict[str, tuple[str, str]]:
+    """Renames between ``anchor`` and the WORKING TREE, as ``destination -> (source, similarity)``.
+
+    The third view of the family, next to the index view (``staged_*``) and
+    the committed-range view (``renames_between``): a caller whose perimeter
+    is ``git diff <anchor>`` -- everything committed since the anchor, plus
+    what the index and the working tree add on top of it -- needs the
+    renames of THAT scope. The committed-range view misses a rename that is
+    staged but not committed yet; the index view misses one that is already
+    committed. Neither answers a gate that validates the working tree (the
+    CI notebook gate, #29283).
+
+    The similarity travels inside the score: ``100`` is a pure move (the
+    content did not change, so it cannot have gained a defect -- #24068),
+    anything below is a rename WITH edits (the content moved and changed,
+    so the caller must look at it).
+
+    ``repo_root`` pins the repository the diff is taken in: the probe runs
+    git from the process' current directory, and a caller whose perimeter is
+    anchored elsewhere (a unit test on a witness repository) must not have
+    its diff answered by the checkout it happens to sit in.
+
+    An unreadable diff yields ``{}`` -- fail-open toward scanning, like the
+    sibling views: the caller keeps validating what it already knew about.
+    """
+    cmd = ["diff", "--find-renames", "--name-status", "-z", anchor]
+    if repo_root:
+        cmd = ["-C", str(repo_root)] + cmd
+    out = git_out(*cmd)
+    if out is None:
+        return {}
+    return _parse_name_status_z(out)
 
 
 def staged_renames_with_old() -> dict[str, str]:
