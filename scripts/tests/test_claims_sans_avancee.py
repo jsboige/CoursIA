@@ -75,7 +75,8 @@ def test_released_meme_lane_ferme_le_claim():
     assert r["sans_avancee"] == 0
 
 
-def test_amend_remet_le_compteur():
+def test_amend_ne_remet_pas_le_compteur():
+    """Mode B1 (analyse du tapis, 30/11) : redire le perimetre n'avance rien."""
     issues = [_issue(104, "Grains E", [
         _comment("[CLAIMED] lane myia-po-2024:CoursIA -- e",
                  "2026-11-25T00:00:00Z"),
@@ -83,8 +84,37 @@ def test_amend_remet_le_compteur():
                  "2026-11-30T10:00:00Z"),
     ])]
     r = csa.analyser_claims(issues, [], MAINTENANT, SEUIL)
+    assert r["sans_avancee"] == 1
+    entree = r["claims"][0]
+    assert entree["chaine_depuis"] == "2026-11-25T00:00:00Z"
+    assert entree["claim_created_at"] == "2026-11-30T10:00:00Z"
+
+
+def test_released_puis_reclaim_ouvre_une_chaine_neuve():
+    issues = [_issue(108, "Grains I", [
+        _comment("[CLAIMED] lane myia-po-2024:CoursIA -- i",
+                 "2026-11-20T00:00:00Z"),
+        _comment("[RELEASED] lane myia-po-2024:CoursIA -- i",
+                 "2026-11-21T00:00:00Z"),
+        _comment("[CLAIMED] lane myia-po-2024:CoursIA -- i bis",
+                 "2026-11-30T10:00:00Z"),
+    ])]
+    r = csa.analyser_claims(issues, [], MAINTENANT, SEUIL)
     assert r["sans_avancee"] == 0
     assert r["anciens_total"] == 0
+
+
+def test_marqueur_de_la_lane_ne_vaut_pas_avancee():
+    """Un [CLAIMED-AMEND] posterieur ne sort pas le claim de la liste."""
+    issues = [_issue(109, "Grains J", [
+        _comment("[CLAIMED] lane myia-po-2024:CoursIA -- j",
+                 "2026-11-24T00:00:00Z"),
+        _comment("[CLAIMED-AMEND] lane myia-po-2024:CoursIA -- paths: j/**",
+                 "2026-11-26T00:00:00Z"),
+    ])]
+    r = csa.analyser_claims(issues, [], MAINTENANT, SEUIL)
+    assert r["sans_avancee"] == 1
+    assert r["avec_avancee"] == 0
 
 
 def test_pr_closes_compte_comme_avancee_issue_niveau():

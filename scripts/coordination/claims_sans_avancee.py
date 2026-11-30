@@ -17,12 +17,15 @@ Deux sections, deux sous-commandes :
     Les claims ``[CLAIMED]`` tenus depuis plus de ``--cycles`` cycles
     (``--cycle-heures`` heures par cycle, 2 x 4 h par defaut, la convention de
     ``scripts/diagnostic/check-degraded-escalations.py``) SANS avancee depuis
-    le claim. L'avancee compte si, pour la lane porteuse :
-
-    - (a) une PR creee apres le claim cite l'issue (``#N`` dans le titre,
-      ``Closes|Fixes|Resolves #N`` ou ``Part of #N`` dans le corps) ;
-    - (b) un marqueur ``[DELIVERED]``, ``[RELEASED]`` ou ``[CLAIMED-AMEND]``
-      posterieur de la MEME lane sur l'issue.
+    le claim. Seule une PR compte comme avancee : une PR creee apres le
+    debut du claim et qui cite l'issue (``#N`` dans le titre,
+    ``Closes|Fixes|Resolves #N`` ou ``Part of #N`` dans le corps). Un
+    marqueur n'est jamais une avancee (mode d'echec B1 de l'analyse du tapis
+    du 30/11 : chaque proxy de service a fini par rajeunir la cle). L'age
+    court depuis le DEBUT de la chaine de la lane : un ``[CLAIMED-AMEND]`` qui
+    ne fait que redire le perimetre ne remet pas le compteur a zero ; seul un
+    ``[RELEASED]`` ou un ``[DELIVERED]`` qui ferme la chaine, suivi d'un
+    nouveau claim, en ouvre une autre.
 
     La grammaire des marqueurs n'est pas reecrite : elle est importee de
     ``scripts/coordination/claim_grammar.py`` (``_sort_events`` +
@@ -79,8 +82,6 @@ QUEUE_DEFAUT = 100
 #: tiennent en ~1 s ; au-dela la requete grossit sans gain.
 LOT_ISSUES = 20
 
-#: Marqueurs qui, postes par la lane elle-meme, valent avancee.
-MARQUEURS_AVANCEE = frozenset({"DELIVERED", "RELEASED", "CLAIMED-AMEND"})
 
 #: Branches ``origin/*`` qui ne sont jamais du travail parque.
 BRANCHES_EXCLUES = frozenset({"origin", "origin/HEAD", "origin/main"})
@@ -385,27 +386,37 @@ def _index_prs(prs: list[dict]) -> dict[int, list[dict]]:
     return index
 
 
+def _debuts_de_chaine(grammaire, events: list) -> dict[str, str]:
+    """Pour chaque lane active en fin de fil, la date du DEBUT de sa chaine.
+
+    La grammaire n'est pas reecrite : le reducteur ``compute_active_claims``
+    est rejoue sur chaque prefixe du fil. Une lane qui devient active ouvre
+    sa chaine a cet evenement ; tant qu'elle reste active (amend, override en
+    sa faveur, re-claim), la date ne bouge pas ; une fermeture la remet a
+    zero. Cout : O(n^2) par fil, n <= QUEUE_DEFAUT.
+    """
+    debuts: dict[str, str] = {}
+    actives_avant: set[str] = set()
+    for i in range(len(events)):
+        actifs, _ = grammaire.compute_active_claims(events[:i + 1],
+                                                    pr_states={})
+        actives = set(actifs)
+        for lane in actives - actives_avant:
+            debuts[lane] = events[i].created_at
+        for lane in actives_avant - actives:
+            debuts.pop(lane, None)
+        actives_avant = actives
+    return debuts
+
+
 def _avancee(events: list, lane: str, numero: int, cree: datetime,
              prs_par_issue: dict[int, list[dict]]) -> dict | None:
-    """La derniere avancee de ``lane`` apres ``cree``, ou None.
+    """La derniere PR posterieure a ``cree`` qui cite l'issue, ou None.
 
-    Deux sources, comme le mandat les definit : un marqueur posterieur de la
-    lane (b), ou une PR posterieure citant l'issue (a). La plus recente gagne.
+    Une PR, et rien d'autre : un marqueur de la lane ne vaut jamais avancee
+    (``events`` et ``lane`` restent dans la signature pour l'attribution).
     """
     candidates: list[tuple[datetime, dict]] = []
-    for ev in events:
-        if ev.lane != lane or ev.marker not in MARQUEURS_AVANCEE:
-            continue
-        quand = _parse_iso(ev.created_at)
-        if quand is None or quand <= cree:
-            continue
-        candidates.append((quand, {
-            "type": "marqueur",
-            "marqueur": ev.marker,
-            "quand": ev.created_at,
-            "url": ev.url,
-            "attribution": "lane-marqueur",
-        }))
     for pr in prs_par_issue.get(numero, []):
         quand = _parse_iso(pr.get("createdAt"))
         if quand is None or quand <= cree:
@@ -448,9 +459,11 @@ def analyser_claims(issues: list[dict], prs: list[dict], maintenant: datetime,
         # livree EST une avancee ; la garder active en v2 la ferait passer
         # pour un claim immobile, ce qui inverserait le verdict.
         actifs, _ = grammaire.compute_active_claims(events, pr_states={})
+        debuts = _debuts_de_chaine(grammaire, events) if actifs else {}
         for lane in sorted(actifs):
             evenement = actifs[lane]
-            cree = _parse_iso(evenement.created_at)
+            debut = debuts.get(lane, evenement.created_at)
+            cree = _parse_iso(debut)
             if cree is None:
                 continue
             age = (maintenant - cree).total_seconds() / 3600.0
@@ -462,6 +475,7 @@ def analyser_claims(issues: list[dict], prs: list[dict], maintenant: datetime,
                 "lane": lane,
                 "marqueur": evenement.marker,
                 "claim_created_at": evenement.created_at,
+                "chaine_depuis": debut,
                 "age_heures": round(age, 2),
                 "intent": evenement.intent,
                 "url": evenement.url,
