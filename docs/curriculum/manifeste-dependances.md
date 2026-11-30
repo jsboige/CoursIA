@@ -1,6 +1,6 @@
 # Manifeste des dependances du cursus
 
-Fichier genere par `scripts/notebook_tools/dependency_manifest.py` (#27544) sur `59cea41131d8402b5a3ebc8d04b80e67124c6c30`, sans reseau. Politique : `scripts/notebook_tools/dependency_manifest_policy.json`. Ne pas editer a la main : la sortie est regeneree a chaque execution de l'organe.
+Fichier genere par `scripts/notebook_tools/dependency_manifest.py` (#27544) sur `c25da908a5a64c3bb78d59427eccf9ba0a73d23c`, sans reseau. Politique : `scripts/notebook_tools/dependency_manifest_policy.json`. Ne pas editer a la main : la sortie est regeneree a chaque execution de l'organe.
 
 Mesure : 2314 carnets, fichiers de dependances du cursus et hors cursus, 17 series, 296 groupes de repertoires, 80 groupes inclus dans l'image CPU, 48 conflits de versions.
 

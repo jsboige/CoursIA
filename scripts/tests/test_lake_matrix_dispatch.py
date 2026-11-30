@@ -6,7 +6,8 @@ tests de scripts), construit des manifestes/workflows de fixture MINIMAUX,
 et verifie les trois contrats :
 
   1. selection par fnmatch (un chemin change -> un lake) ;
-  2. self-cover GATE_SELF_COVER -> TOUS les lakes (lecon #8712) ;
+  2. self-cover GATE_SELF_COVER -> TOUS les lakes (lecon #8712), sauf une
+     jambe suspendue au manifeste que le diff ne touche pas (#28095) ;
   3. garde fail-CLOSED : chemin de manifeste absent de l'union ->
      exit 1 ; dispatcher historique encore present -> exit 1.
 
@@ -85,17 +86,33 @@ def test_unrelated_file_selects_nothing(dispatch_mod, manifest):
         ["docs/reference/whatever.md"], manifest) == []
 
 
-def test_self_cover_file_selects_all(dispatch_mod, manifest):
+def _suspended_names(dispatch_mod, manifest) -> list[str]:
+    """Noms des lakes dont la jambe CI est suspendue au manifeste."""
+    return [e["lake"] for e in manifest["lakes"] if dispatch_mod.leg_suspended(e)]
+
+
+def test_self_cover_file_selects_all_but_suspended_legs(dispatch_mod, manifest):
+    """Le self-cover declenche TOUS les lakes, sauf une jambe suspendue que
+    le diff ne touche pas (#28095, tracker #29362) : la cle est lue dans le
+    manifeste, le diff ne la porte pas."""
+    suspended = _suspended_names(dispatch_mod, manifest)
     lakes = dispatch_mod.changed_lakes(
         ["scripts/lean/ci_lakes.json"], manifest)
-    assert [l["lake"] for l in lakes] == [l["lake"] for l in manifest["lakes"]]
+    names = [l["lake"] for l in lakes]
+    assert names == [l["lake"] for l in manifest["lakes"]
+                     if l["lake"] not in suspended]
+    # Le contrat complet (les trois cas demandes) est dans
+    # scripts/tests/test_lean_ci_leg_suspension.py.
+    assert suspended, "le manifeste doit porter au moins une jambe suspendue"
 
 
-def test_every_self_cover_entry_selects_all(dispatch_mod, manifest):
+def test_every_self_cover_entry_selects_all_but_suspended(dispatch_mod, manifest):
+    suspended = _suspended_names(dispatch_mod, manifest)
+    attendu = len(manifest["lakes"]) - len(suspended)
     for f in dispatch_mod.GATE_SELF_COVER:
         lakes = dispatch_mod.changed_lakes([f], manifest)
-        assert len(lakes) == len(manifest["lakes"]), f(
-            "self-cover {f} ne declenche pas tous les lakes")
+        assert len(lakes) == attendu, f(
+            "self-cover {f} ne declenche pas tous les lakes non suspendus")
 
 
 def test_dedup_when_glob_and_literal_both_match(dispatch_mod, manifest):
