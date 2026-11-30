@@ -1,7 +1,13 @@
 #!/usr/bin/env python3
 """Temoins des fonctions pures du generateur de carte des prerequis (#27657).
 
-`derive_edges`, `derive_notion_bridges`, `dec_key` et `flowchart_direction` sont
+Les fonctions de DÉRIVATION (`derive_edges`, `derive_notion_bridges`, `dec_key`,
+`load_series`, `group_citation_bridges`, `real_inventory`, `relocated_notebooks`)
+vivent dans `scripts/curriculum/prereq_map_derive.py`, celles de rendu
+(`flowchart_direction`, `inter_series_section`, `strip_disk_measured`) dans le
+generateur : chaque appel nomme le module qui possede la fonction.
+
+Les fonctions de derivation sont
 pures : les tests les exercent sur une taxonomie MINIATURE construite a la main,
 dans la forme exacte que `load_series` produit (dicts simples, cles identiques) --
 aucune lecture disque, aucun reseau, aucune dependance a l'etat de `main`.
@@ -42,6 +48,7 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "scripts" / "curriculum"))
 
 import generate_prereq_map as gpm  # noqa: E402
+import prereq_map_derive as pmd  # noqa: E402
 
 
 def _concept(cid: str, prereqs: list[str], nbs: list[str]) -> dict:
@@ -223,15 +230,15 @@ class TestDecKey:
     def test_tri_numerique_1_10_apres_1_2(self):
         """Le piege du tri de chaines : 1.10 doit ranger apres 1.2."""
         chemins = ["1.10", "1.2", "1.9"]
-        assert sorted(chemins, key=gpm.dec_key) == ["1.2", "1.9", "1.10"]
+        assert sorted(chemins, key=pmd.dec_key) == ["1.2", "1.9", "1.10"]
 
     def test_chemin_vide_est_neutre(self):
-        assert gpm.dec_key("") == ()
-        assert gpm.dec_key(None) == ()
+        assert pmd.dec_key("") == ()
+        assert pmd.dec_key(None) == ()
 
     def test_profondeurs_distinctes(self):
-        assert gpm.dec_key("2") == (2,)
-        assert gpm.dec_key("2.1.3") == (2, 1, 3)
+        assert pmd.dec_key("2") == (2,)
+        assert pmd.dec_key("2.1.3") == (2, 1, 3)
 
 
 class TestFlowchartDirection:
