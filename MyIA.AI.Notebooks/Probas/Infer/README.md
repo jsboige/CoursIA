@@ -220,9 +220,9 @@ pli 0 v2) ; la bibliothèque `trueskill` sert d'oracle indépendant dans les
 tests, tandis que le moteur reste la forme fermée enseignée dans le carnet.
 
 **Parité** : les deux carnets ci-dessus forment la paire enregistrée
-`Probas-8b TrueSkill Formules Fermees` du registre de parité — le **compagnon déclaré de la
-paire `Probas-8 TrueSkill`** ([Infer-08-TrueSkill](Infer-08-TrueSkill.ipynb) ↔
-[PyMC-08-TrueSkill](../PyMC/PyMC-08-TrueSkill.ipynb)), d'où son accrétion `08b` (décision du
+`Probas-7b TrueSkill Formules Fermees` du registre de parité — le **compagnon déclaré de la
+paire `Probas-7 TrueSkill`** ([Infer-07-TrueSkill](Infer-07-TrueSkill.ipynb) ↔
+[PyMC-07-TrueSkill](../PyMC/PyMC-07-TrueSkill.ipynb)), d'où son accrétion `07b` (décision du
 2026-11-28, tranche C de [l'inventaire de parité](../PARITY-INVENTORY.md)). Noyau commun : la
 dérivation de la mise à jour closed-form V(t)/W(t) et le cas de référence « A bat B » à priors
 égaux. Au-delà, chaque carnet poursuit de son côté : diagnostics de convergence de l'EP et

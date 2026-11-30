@@ -71,8 +71,14 @@ Aucune extension unilatérale côté Python : les 19 carnets PyMC sont tous appa
 > **État au 2026-11-29** — la ligne `Infer-08b` est périmée : depuis le 2026-11-22 (#27229),
 > le carnet C# a un jumeau Python dans la même série,
 > `Infer-08b-TrueSkill-Formules-Fermees-Python.ipynb`. Les deux carnets forment la paire
-> enregistrée `Probas-8b TrueSkill Formules Fermees` (décision C, voir le bloc daté du §5).
+> enregistrée `Probas-7b TrueSkill Formules Fermees` (décision C, voir le bloc daté du §5).
 > La ligne `Infer-01b` reste exacte : extension unilatérale C#, sans `PyMC-01b` prévu (décision D).
+
+> **État au 2026-11-30** — alignement sur les noms de `main` (renommage #27229) : les deux
+> carnets sont `Infer-07b-TrueSkill-Formules-Fermees-{CSharp,Python}.ipynb`, la paire du
+> registre est `Probas-7b TrueSkill Formules Fermees` (fichier
+> `probas-7b-trueskill-formules-fermees.yaml`). La ligne `Infer-07b` du tableau ci-dessus et
+> le schéma du §1 décrivent l'état d'avant renommage (`08b`) ; ils ne sont pas réécrits.
 
 ## 3. Trous de l'arc
 
