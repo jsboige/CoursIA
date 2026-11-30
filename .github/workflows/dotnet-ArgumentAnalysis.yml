@@ -52,7 +52,7 @@ env:
   AA_TESTS: >-
     MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/CoursIA-GSheetSync/src/CoursIA.GSheetSync.Tests/CoursIA.GSheetSync.Tests.csproj
     MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/CoursIA-OwlAdapter/src/CoursIA.OwlAdapter.Tests/CoursIA.OwlAdapter.Tests.csproj
-    MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/CoursIA-DatasetUpdater-Prompts/src/CoursIA.DatasetUpdater.Prompts.Tests/CoursIA.DatasetUpdater.Prompts.Tests.csproj
+    MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/CoursIA-DatasetUpdater-Prompts/src/Prompts.Tests/CoursIA.DatasetUpdater.Prompts.Tests.csproj
 
 jobs:
   dotnet-argumentanalysis-linux:

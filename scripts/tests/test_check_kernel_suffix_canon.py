@@ -290,6 +290,47 @@ class TestKernelCoherence(unittest.TestCase):
             self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
             self.assertIn("kernel_mismatch", r.stdout)
 
+    def test_leandojo_env_is_a_python_kernel_not_a_lean_kernel(self):
+        """Un nom de noyau n'est pas une preuve du moteur qui execute (#29040).
+
+        `leandojo-v2` est un Python 3.12 (paquet `lean_dojo_v2` installe) qui
+        PILOTE Lean depuis Python : son suffixe canonique est `-Lean-Python`, et
+        l'organe le rendait `lean` -- un `kernel_mismatch` sur un carnet
+        parfaitement canonique, et une contradiction avec sa propre docstring.
+        Mesure du 28/11 sur les 2257 carnets de l'arbre : les 76 carnets sous
+        `lean4-wsl*` declarent `language_info.name = lean4`, le seul carnet sous
+        `leandojo-v2` declare `python`."""
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            base = _init_repo(repo)
+            cfg = _write_config(repo, [])
+            _write(repo,
+                   "MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-10b-LeanDojo-v2-Pantograph-Lean-Python.ipynb",
+                   _notebook("leandojo-v2"))
+            _git(repo, "add", "-A")
+            _git(repo, "commit", "-qm", "python leandojo pilotant lean")
+
+            r = _run_guard(repo, cfg, base)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            self.assertIn("canonical=1", r.stdout)
+
+    def test_leandojo_env_under_lean_suffix_reddens(self):
+        """Controle negatif symetrique : si l'environnement etait lu comme Lean,
+        `-Lean` passerait sans bruit. Le verdict doit nommer le desaccord."""
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            base = _init_repo(repo)
+            cfg = _write_config(repo, [])
+            _write(repo,
+                   "MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-10c-Foo-Lean.ipynb",
+                   _notebook("leandojo-v2"))
+            _git(repo, "add", "-A")
+            _git(repo, "commit", "-qm", "suffixe lean sur un noyau python")
+
+            r = _run_guard(repo, cfg, base)
+            self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+            self.assertIn("kernel_mismatch", r.stdout)
+
     def test_rust_suffix_on_rust_kernel_is_canonical(self):
         """Premier jumeau Rust de l'arbre (#26622, #26512) : `-Rust` + kernelspec
         `rust` = cas canonique. Controle negatif symetrique du mismatch."""
@@ -496,6 +537,43 @@ class TestRenameAwareness(unittest.TestCase):
                              "serie adoptee doit rougir\n" + r.stdout + r.stderr)
             self.assertIn("case_deviation", r.stdout)
             self.assertIn("App-5-Timetabling-Csharp.ipynb", r.stdout)
+
+
+class TestKernelFamilyTable(unittest.TestCase):
+    """La table de familles est le coeur de l'organe : elle est verifiee
+    directement, et pas seulement par le verdict de bout en bout (#29040).
+
+    Un nom de kernelspec ne prouve pas le moteur : `leandojo-v2` commence par
+    `lean` mais est un Python qui pilote Lean."""
+
+    @classmethod
+    def setUpClass(cls):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location(
+            "cksc_family_under_test", _SCRIPT)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        cls.g = mod
+
+    def test_measured_families(self):
+        g = self.g
+        for ks, want in (("python3", "python"), ("python3-lean", "python"),
+                         ("leandojo-v2", "python"),
+                         ("coursia-ml-training", "python"),
+                         ("lean4-wsl", "lean"), ("lean4-wsl-linear", "lean"),
+                         ("lean4-wsl-perc", "lean"), (".net-csharp", "csharp"),
+                         ("rust", "rust")):
+            with self.subTest(kernelspec=ks):
+                self.assertEqual(g.kernel_family(ks), want)
+
+    def test_python_env_is_read_before_the_lean_prefix(self):
+        """L'ordre des tests est une decision de l'organe, pas un accident."""
+        g = self.g
+        self.assertTrue(g.PYTHON_ENV_PREFIXES,
+                        "l'organe doit declarer les environnements Python dont "
+                        "le nom commence par 'lean'")
+        for prefix in g.PYTHON_ENV_PREFIXES:
+            self.assertEqual(g.kernel_family(prefix + "-v2"), "python")
 
 
 class TestGitTransientSpawnRetry(unittest.TestCase):

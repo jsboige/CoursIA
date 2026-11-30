@@ -98,9 +98,10 @@ peut être rapporté sous l'étiquette TimesFM sans le vrai modèle. Le compteur
   les ré-entraîner dans ce benchmark dupliquerait ces entrées. Le doc les
   cite comme contexte ; la comparaison fraîche ici est TSFM vs baselines
   classiques zero-cost.
-- **TimesFM 3.0** : hors périmètre de ce benchmark public — poids sous
-  TimesFM Non-Commercial License v1.0 ; pilote privé suivi par #14769
-  (qui dépend du présent benchmark).
+- **TimesFM 3.0** : hors périmètre de **ce** benchmark public — poids sous
+  TimesFM Non-Commercial License v1.0 ; son évaluation sur données réelles est
+  suivie par #14769 (qui dépend du présent benchmark) et publiée en agrégats,
+  dans la section « Publication du pilote privé » de ce document.
 
 ## Résultats
 
@@ -330,3 +331,66 @@ python scripts/m18_tsfm_benchmark.py --coins BTC-USD ETH-USD SOL-USD LTC-USD \
 python scripts/m18_tsfm_cluster.py --full-json <scratchpad>/m18_tsfm_cluster_full.json \
     --out-json scripts/results/m18_tsfm_cluster_aligned.json
 ```
+
+## Publication du pilote privé — évaluation de TimesFM 3.0 (#14769)
+
+Les poids **TimesFM 3.0** (`google/timesfm-3.0-pytorch`) sont sous **TimesFM
+Non-Commercial License v1.0** (Google LLC) ; la copie archivée de la licence
+est `G:\Mon Drive\MyIA\IA\Bibliographie IA\Légal\2026 - Google - TimesFM
+Non-Commercial License v1.0.txt`. Ce qui est publié ici et dans le carnet
+`QuantConnect/Python/QC-Py-23c-TimesFM-Foundation-Models.ipynb` (Partie 6) sont
+des **résultats d'évaluation produits à fin d'enseignement, sans usage
+commercial** : ni les poids, ni les sorties brutes du modèle, ni le point de
+contrôle, ni les séries complètes ne quittent l'environnement privé du pilote.
+
+L'agrégat publié est unique et vérifiable :
+`scripts/results/m18_timesfm3_pilot.json` (4 253 clés, aucun identifiant de
+version, aucune empreinte, aucune durée, aucun chemin de machine).
+
+### Verdict strict
+
+Sur la **précision** (MSE débiaisée) d'une prévision ponctuelle de la volatilité
+relative réalisée, en zéro-shot, sur deux crypto-actifs (BTC-USD, ETH-USD) en
+fréquence horaire, horizons de 1, 5 et 22 jours, validation chronologique en
+5 plis, 4 graines (0, 7, 42, 99), face à quatre baselines :
+
+| Fenêtre | `BEATS` | `NO BEATS` | `INCONCLUSIVE` | Contre Log-HAR |
+|---|---:|---:|---:|---|
+| hors temps (`holdout`) | 23 | 1 | 0 | 6 `BEATS` (écarts de +12,5 % à +30,9 %) |
+| miroir (`mirror`) | 20 | 0 | 4 | 4 `BEATS`, 2 `INCONCLUSIVE` |
+
+Le `NO BEATS` est documenté : BTC-USD à l'horizon 22 contre EWMA (écart
+débiaisé de −26,08 %, p = 0,0168), alors que l'écart brut y était de +5,63 %.
+
+**Aucune supériorité mesurée de 3.0 sur 2.5** sur le même panneau : écart
+médian de +0,41 point de pourcentage de MSE réduite, 3 verdicts changés sur 24
+(1 en faveur de 3.0, 2 contre), 8 comparaisons défavorables à 3.0 sur 24.
+
+### Mesures agrégées publiées
+
+- **Calibration** — intervalle à 80 % : couverture de 0,7867 à 0,8113 sur la
+  fenêtre hors temps, de 0,7955 à 0,8104 sur le miroir ; médian à 50 % : de
+  0,5317 à 0,5567 hors temps (sur-couverture de 1,5 à 2,8 erreurs types), et
+  0,4441 puis 0,4506 aux horizons 22 du miroir (sous-couverture de 3,5 à 3,9
+  erreurs types).
+- **Coût mémoire** — 1 765 MiB alloués en VRAM, 2 794 MiB réservés, 3 081 MiB
+  de mémoire vive, sur une carte de 8 192 MiB ; 17 lots nommés, tous passés.
+  Les durées et les latences, qui dépendent de la machine, restent dans les
+  archives privées du pilote.
+- **Covariables** — 24 comparaisons par fenêtre ; 3 significatives sur les deux
+  fenêtres, dont **1** cohérente sur toutes les pertes (BTC-USD, horizon 22,
+  covariables passées).
+
+### Ce que ces résultats n'autorisent pas
+
+1. aucune mise en production, et aucun usage commercial des poids 3.0 ;
+2. aucun affinage des poids sans revue séparée des conditions de la licence ;
+3. aucune inférence d'avantage de trading : le gain porte sur la précision, et
+   en position le modèle ne gagne jamais contre la persistance ni contre EWMA ;
+4. aucune généralisation au-delà de deux crypto-actifs, d'une fréquence horaire,
+   d'une cible en log-volatilité et de fenêtres de l'ordre de deux ans ;
+5. aucune affirmation sur la contamination du pré-entraînement.
+
+La mention d'usage décrit la destination de ces résultats ; la licence, elle,
+nomme le test, l'évaluation et la recherche, pas l'enseignement : la
+publication est autorisée par la décision écrite du mainteneur.
