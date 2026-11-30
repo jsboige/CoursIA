@@ -251,6 +251,30 @@ class TestDonorRules:
         repair = _by_target(plan)[f"{SERIES}/S02-B_en.ipynb"]
         assert repair["label"] == "English →"
 
+    def test_english_donor_gets_a_neutral_label(self, tmp_path):
+        """Le DONNEUR est la version anglaise : la cible est l'ORIGINAL, pas
+        une variante de runtime. Un libelle `Version Python` ecrit sur un
+        carnet anglais mentirait sur la relation -- le libelle neutre (le nom
+        de la cible) est la seule forme honnete, et la seule deja dominante
+        au depot (reserve Hermes du 2026-11-29)."""
+        en = _write(tmp_path, f"{SERIES}/S02-B_en.ipynb",
+                    "**Navigation** : [Index](../README.md)")
+        fr = _write(tmp_path, f"{SERIES}/S02-B.ipynb",
+                    "**Navigation** : [Index](../README.md)")
+        label = navplan._label(en, fr, "jumeau", [en, fr])
+        assert label == "S02-B"
+
+    def test_english_donor_to_a_runtime_variant_keeps_the_version_label(self, tmp_path):
+        """Le donneur anglais vers une VARIANTE de runtime de sa source : le
+        libelle de runtime reste exact (`Version C#`)."""
+        en = _write(tmp_path, f"{SERIES}/S02-B_en.ipynb",
+                    "**Navigation** : [Index](../README.md)")
+        cs = _write(tmp_path, f"{SERIES}/S02-B-CSharp.ipynb",
+                    "**Navigation** : [Index](../README.md)",
+                    kernel=".net-csharp", language="C#")
+        label = navplan._label(en, cs, "jumeau", [en, cs])
+        assert label == "Version C#"
+
 
 class TestLetteredVariant:
     """Le jumeau a LETTRE d'accretion (`SL-01` / `SL-01b`).
@@ -443,6 +467,43 @@ class TestRefusals:
         assert plan["non_reparable"]
         reasons = [r.get("reason", r.get("refused", "")) for r in plan["non_reparable"]]
         assert any("navigation" in why for why in reasons)
+
+
+class TestResidualGuard:
+    """Le residu de la garde globale est PUBLIE, et `--apply` le refuse.
+
+    La garde globale peut echouer : apres trois tours, le plan laisse derriere
+    lui des findings NEUVS. Rendre ce plan quand meme (et l'appliquer)
+    rendrait la garde contournable par epuisement du compteur de tours
+    (reserve Hermes du 2026-11-29). Le residu est donc publie dans le plan,
+    et `main` refuse d'ecrire tant qu'il n'est pas vide.
+    """
+
+    def test_build_plan_publishes_the_residual(self, tmp_path):
+        nbs = _tree(tmp_path, CHAIN + [
+            ("S02-B-CSharp!", "**Navigation** : [Index](../README.md)")])
+        plan = navplan.build_plan(nbs)
+        assert "residual" in plan
+        assert plan["residual"] == []
+
+    def test_apply_is_refused_when_the_residual_is_not_empty(self, tmp_path,
+                                                              monkeypatch):
+        nbs = _tree(tmp_path, CHAIN + [
+            ("S02-B-CSharp!", "**Navigation** : [Index](../README.md)")])
+        donor = tmp_path / f"{SERIES}/S02-B.ipynb"
+        before = donor.read_bytes()
+        monkeypatch.setattr(fix, "_iter_notebooks", lambda *a, **k: nbs)
+        real_build = navplan.build_plan
+
+        def _with_residual(notebooks, series_filter=None):
+            plan = real_build(notebooks, series_filter=series_filter)
+            plan["residual"] = ["unreachable [1]"]
+            return plan
+
+        monkeypatch.setattr(fix, "build_plan", _with_residual)
+        assert fix.main(["--apply", "--series", "Serie"]) == 3
+        # Aucune ecriture : le carnet donneur est byte-identique.
+        assert donor.read_bytes() == before
 
 
 class TestApply:

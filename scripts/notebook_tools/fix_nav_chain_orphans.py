@@ -113,7 +113,9 @@ Codes de sortie
     0 -- plan etendu (ou applique) sans refus
     2 -- erreur d'usage ou carnet illisible
     3 -- `--apply` : au moins une ecriture a ete refusee (carnet non canonique,
-        forme non geree). Le refus est toujours **publie** dans la sortie.
+        forme non geree), OU la garde globale laisse un **residu** de findings
+        neufs -- dans ce dernier cas **aucune ecriture** n'est faite. Le refus
+        est toujours **publie** dans la sortie.
 
 Voir aussi
 ----------
@@ -204,10 +206,22 @@ def main(argv=None) -> int:
     plan = build_plan(notebooks, series_filter=series_filter)
 
     if args.apply:
-        for entry in plan["repairs"]:
-            _insert(entry)
-        after = _verify(notebooks, series_filter=series_filter)
-        rc = 3 if plan["non_reparable"] else 0
+        residual = plan.get("residual") or []
+        if residual:
+            # La garde globale n'a pas su faire disparaitre le plan : le
+            # residu est PUBLIE et l'ecriture est refusee (reserve Hermes du
+            # 2026-11-29). Un plan qui laisse des findings neufs ne doit pas
+            # pouvoir etre applique par epuisement du compteur de tours.
+            print("refus : la garde globale laisse des findings neufs "
+                  f"({'; '.join(residual)}) -- aucune ecriture",
+                  file=sys.stderr)
+            after = None
+            rc = 3
+        else:
+            for entry in plan["repairs"]:
+                _insert(entry)
+            after = _verify(notebooks, series_filter=series_filter)
+            rc = 3 if plan["non_reparable"] else 0
     else:
         after = None
         rc = 0
@@ -229,10 +243,13 @@ def main(argv=None) -> int:
             print(f"[SURVIVANTE] {entry['series']}"
                   f" -- {entry['survivor']} (couverture {entry['coverage']},"
                   f" orphelines restantes {entry['orphans_after']})")
+        for residue in plan.get("residual") or []:
+            print(f"[RESIDU] {residue} -- finding NEUF que le plan laisse derriere lui")
         print()
         print(f"reparations proposees : {len(plan['repairs'])}")
         print(f"orphelines vues       : {len(plan['orphans'])}")
         print(f"non reparables        : {len(plan['non_reparable'])}")
+        print(f"residu de la garde    : {len(plan.get('residual') or [])}")
         if after:
             print(f"orphelines apres      : {after['orphans_after']}")
 

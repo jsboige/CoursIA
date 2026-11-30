@@ -282,6 +282,7 @@ def build_plan(notebooks, series_filter=None) -> dict:
     # (au plus trois tours).
     excluded = set()
     repairs, non_reparable, survivors = [], [], []
+    new_keys = set()
     for _ in range(3):
         repairs, non_reparable, survivors = [], [], []
         for srel in sorted(orphans_by_series):
@@ -337,6 +338,12 @@ def build_plan(notebooks, series_filter=None) -> dict:
         "survivors": survivors,
         "orphans": sorted(cnc._rel(o) for o in orphan_set),
         "series": sorted({cnc._rel(o.parent) for o in orphan_set}),
+        # Le RESIDU de la garde globale : les findings NEUVS que le plan
+        # laisse derriere lui apres les trois tours. Il est publie (reserve
+        # Hermes du 2026-11-29) : un plan qui n'a pas su disparaitre ne doit
+        # pas pouvoir etre applique en silence -- `main` refuse `--apply`
+        # tant que ce residu n'est pas vide.
+        "residual": sorted(f"{k} [{n}]" for k, n, _ in new_keys),
     }
 
 
@@ -547,6 +554,20 @@ def _label(donor: Path, orphan: Path, tier: str, members) -> str:
             # Variante linguistique : le donneur est la version FR de la cible.
             # Le depot ecrit deja `[English →]` (3 occurrences mesurees).
             return "English →"
+        if donor.stem.endswith("_en"):
+            # Le DONNEUR est la version anglaise : la cible est son jumeau FR.
+            # Un libelle de runtime mentirait ici -- `Version Python` ecrit
+            # sur un carnet anglais alors que la cible est l'ORIGINAL, pas
+            # une variante (reserve Hermes du 2026-11-29). Deux cas :
+            #   - runtime DIFFERENT de celui du donneur : la cible est une
+            #     VARIANTE de runtime de la source -> `Version <runtime>` ;
+            #   - runtime IDENTIQUE : la cible est l'ORIGINAL -> libelle
+            #     neutre (le nom de la cible), seule forme deja dominante au
+            #     depot qui ne ment pas sur la relation.
+            lang = language_of_path(orphan)
+            if lang and lang != language_of_path(donor):
+                return f"Version {lang}"
+            return orphan.stem
         lang = language_of_path(orphan)
         if lang:
             return f"Version {lang}"
