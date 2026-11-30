@@ -159,11 +159,16 @@ def liberer_memoire(modele) -> None:
 
 def lire_et_ecrire(racine: Path, adaptateur: str, fusionne: Path, bras: str,
                     graine: int, etape: int, couche: str, position: str,
-                    plan: dict) -> tuple[Path, Path]:
+                    plan: dict, modele_base: str) -> tuple[Path, Path]:
     """Echantillonne la batterie sur le modele fusionne, ecrit `.npz` + manifeste.
 
-    Le manifeste porte l'identite du modele lu, donc deux lectures de deux
-    adaptateurs ne sont pas melangees.
+    Le champ `modele` du manifeste porte l'identifiant du **modele de base**
+    (`--base`), comme les manifestes de la campagne de reference ; c'est
+    l'adaptateur qui distingue deux lectures, et il est identifie par le nom
+    du fichier (`ict25a_<bras>_s<graine>_step120.npz`) et par la synthese.
+    Ecrire a la place le nom de l'adaptateur dans `modele` ferait diverger le
+    manifeste de la campagne d'un seul champ, et le lecteur qui compare deux
+    campagnes lirait un modele la ou il y a un adaptateur.
     """
     modele, tokenizer = charger_modele(fusionne)
 
@@ -182,7 +187,7 @@ def lire_et_ecrire(racine: Path, adaptateur: str, fusionne: Path, bras: str,
     manifeste = ecrire_manifeste(
         chemin_artefact(racine, bras, graine, etape, ".manifeste.json"),
         echantillons, npz,
-        bras=bras, graine=graine, etape=etape, modele=adaptateur,
+        bras=bras, graine=graine, etape=etape, modele=modele_base,
         couche=plan["couche"], position=plan["position"],
         empreinte=str(plan["empreinte_batterie"]))
 
@@ -249,7 +254,7 @@ def main(argv: list[str] | None = None) -> int:
                                    args.base_artefact)
             npz, manifeste = lire_et_ecrire(
                 racine, nom, cible, bras, graine, args.etape,
-                args.couche, args.position, plan)
+                args.couche, args.position, plan, args.base)
             entree.update({
                 "statut": "ok",
                 "fusion": {

@@ -175,9 +175,13 @@ def test_le_manifeste_detecte_la_derive_entre_deux_adaptateurs(_rejeu,
     second = json.loads(
         (sortie / "ict25a_Np_s0_step120.manifeste.json").read_text(encoding="utf-8"))
 
-    # meme vecteur, mais le manifeste identifie un modele different
-    assert premier["modele"] == "N_s0"
-    assert second["modele"] == "Np_s0"
+    # meme vecteur ; le manifeste identifie le **modele de base** (le champ
+    # `modele` a la meme semantique que dans les manifestes de la campagne de
+    # reference), et c'est le **bras** qui distingue les deux adaptateurs
+    assert premier["modele"] == "base"
+    assert second["modele"] == "base"
+    assert premier["bras"] == "N"
+    assert second["bras"] == "Np"
     assert premier["prompts"] == second["prompts"]
 
 
