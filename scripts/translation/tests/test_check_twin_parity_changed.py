@@ -336,6 +336,26 @@ def test_24911_unit_derive_registry_pairs_match_par_membre(tmp_path):
     assert incident is None and len(matches) == 1
 
 
+def test_27098_unit_derive_match_le_cote_rust_sans_csharp(tmp_path):
+    """`rust:` est un membre comme les autres : une paire Python+Rust (sans
+    `csharp:`) se detecte par une modification de SON carnet Rust (#27098)."""
+    reg = tmp_path / "reg"
+    reg.mkdir()
+    (reg / "pr.yaml").write_text(
+        '- name: "PR-10"\n'
+        '  family: T\n'
+        '  python: NB/A-Python.ipynb\n'
+        '  rust: NB/A-Rust.ipynb\n'
+        '  parity_level: native-both\n',
+        encoding="utf-8")
+    matches, incident = t.derive_registry_pairs(reg, ["NB/A-Rust.ipynb"])
+    assert incident is None
+    assert [m["name"] for m in matches] == ["PR-10"]
+    # un chemin qui n'est membre d'aucune paire ne declenche rien
+    matches, incident = t.derive_registry_pairs(reg, ["NB/solo.ipynb"])
+    assert matches == [] and incident is None
+
+
 def test_24911_unit_registre_absent_ne_change_rien(tmp_path):
     matches, incident = t.derive_registry_pairs(
         tmp_path / "inexistant", ["NB/A-CSharp.ipynb"])
