@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
-"""L'OCCUPATION d'un grain : l'urne de cloture, la PR qui le tient, et le
-grain de harnais.
+"""L'OCCUPATION d'un grain : l'urne de cloture et la PR qui le tient.
 
-Trois classes, trois marques, une seule decision :
+Deux classes, deux marques, une seule decision :
 
 - **`urne`** -- l'issue porte le label `candidate-delivered` : elle est
   RESERVEE au coordinateur et a l'adjoint (#15069). Une lane worker la
@@ -11,13 +10,15 @@ Trois classes, trois marques, une seule decision :
 - **`occupee:#PR`** -- une PR **ouverte d'une autre lane** cite l'issue : le
   travail est en cours ailleurs. La servir a une autre lane creerait la
   collision L898 (deux lanes sur les memes fichiers).
-- **`harnais`** -- l'issue porte le label `harnais` ou `coordination` : c'est
-  du travail de harnais ou de coordination, pas un grain de worker
-  (dispatch `c0035b`).
-
-Les trois se decident sur des **metadonnees seules** -- les labels de la
+Les deux se decident sur des **metadonnees seules** -- les labels de la
 lecture de selection et la liste des PRs ouvertes, que le tirage lit deja.
 Aucun appel reseau supplementaire, aucun cout de temps ajoute.
+
+La troisieme classe -- le grain de **harnais** (labels `harnais` /
+`coordination`), ecarte de la tete d'une lane worker -- a ete **retiree**
+(30/11, PR #28435) : la decision du mainteneur du 28/11 (#29014) borne le
+tapis a **deux** exclusions par label (`candidate-delivered` et `pause`) et
+n'admet aucun autre filtre ni aucun poids.
 
 Le meme module sert les **deux portes** : la rotation (le tirage, qui
 propose) et la requalification (la prise en charge, qui engage). Les deux
@@ -33,14 +34,14 @@ la sortie JSON. Le rendu lui-meme vit dans `tapis_occupation_rapport`
 
 Les lanes qui **gerent** l'urne (coordinateur, adjoint, secretaire) ne
 perdent aucun grain : elles recoivent une section **courte** (`resume`),
-qui dit ce qui est a l'urne, ce qui est occupe et ce qui est du harnais.
+qui dit ce qui est a l'urne et ce qui est occupe.
 """
 from __future__ import annotations
 
 import re
 
-from coordination import (tapis_nature, tapis_occupation_base,
-                          tapis_occupation_reintroduction, tapis_occupation_rapport)
+from coordination import (tapis_occupation_base, tapis_occupation_reintroduction,
+                          tapis_occupation_rapport)
 
 #: Le label d'urne : il route l'issue vers la cloture, il ne la livre pas.
 LABEL_URNE = "candidate-delivered"
@@ -161,23 +162,17 @@ def marques_urne(metas: list[dict]) -> dict[int, str]:
     return marques
 
 
-def marques_harnais(metas: list[dict]) -> dict[int, str]:
-    """Les issues de **HARNAIS ou de COORDINATION** : `{numero: "harnais"}`."""
-    return tapis_nature.marques_harnais(metas)
-
-
 def marques(metas: list[dict], prs: list[dict], lane: str) -> dict[int, str]:
-    """Les trois classes, sur les metadonnees seules.
+    """Les deux classes, sur les metadonnees seules.
 
     L'urne l'emporte : c'est la classe la plus dure (une issue livree, dont
     la cloture appartient au coordinateur). L'ordre des `update` **l'ensure** :
-    l'urne passe en DERNIER, donc elle ecrase le harnais. Avant, le harnais
-    passait en dernier et ecrasait l'urne -- les quatre issues qui portent
+    l'urne passe en DERNIER, donc elle ecrase l'occupation. Avant, le harnais
+    passait en dernier et ecrasait l'urne -- les quatre issues qui portaient
     les deux labels (#18763, #21822, #22938, #26337) sortaient de la section
     « urne » du `resume` des lanes gerantes (mesure Hermes, 24/11).
     """
     m = marques_pr(prs, lane)
-    m.update(marques_harnais(metas))
     m.update(marques_urne(metas))
     return m
 
@@ -192,9 +187,10 @@ def marques_issues(issues: dict[int, dict], prs_par_issue_: dict[int, list[dict]
     return m
 
 
-def retirer_harnais(grains: list, conteneurs: list, metas: list[dict],
-                    lane: str) -> tuple[list, list, list[dict], dict]:
-    """Retire les grains de **HARNAIS** pour une lane worker.
+def retirer_occupation(grains: list, conteneurs: list,
+                       occupation: dict[int, str],
+                       lane: str) -> tuple[list, list, list[dict], dict]:
+    """Retire les grains **occupes ou a l'urne** pour une lane worker.
 
     Le repli sert le MEME pool que la voie legere : il ecarte donc les
     memes grains. Fail-OPEN : si l'exclusion vide le pool, le pool reste
@@ -207,37 +203,35 @@ def retirer_harnais(grains: list, conteneurs: list, metas: list[dict],
     differentes annoncees comme identiques** (review du coordinateur du
     25/11 sur #28435).
     """
-    if not metas:
+    if not occupation:
         return grains, conteneurs, [], {}
-    g2, c2, exclus = retirer(grains, conteneurs,
-                             tapis_nature.marques_harnais(metas), lane)
+    g2, c2, exclus = retirer(grains, conteneurs, occupation, lane)
     if g2 or not grains:
         return g2, c2, exclus, {}
     # Fail-OPEN : l'exclusion vidait le pool, il revient. La
     # reintroduction est signalee, avec le besoin de qualification : le
-    # grain reintroduit est un grain de HARTAIS, qu'une lane worker ne sert
-    # pas sans l'avoir qualifie sur son fil.
+    # grain reintroduit n'est pas servi tel quel, il se qualifie d'abord
+    # sur son fil (tapis_prise_en_charge.py).
     return (grains, conteneurs, exclus,
-            {"motif": "l'exclusion des grains de harnais a vide le pool : "
-                      "le pool est REINTRODUIT (fail-OPEN, I1)",
+            {"motif": "l'exclusion de l'occupation a vide le pool : le "
+                      "pool est REINTRODUIT (fail-OPEN, I1)",
              "numeros": [e.numero for e in grains],
              "exclus_annules": [e["numero"] for e in exclus],
              "qualification_requise": True})
 
 
-def occupation_harnais(metas: list[dict], lane: str, exclus: list[dict],
+def occupation_publiee(marques: dict[int, str], lane: str,
+                        exclus: list[dict],
                         reintroduction: dict | None = None) -> dict:
     """L'OCCUPATION **publiee** par le repli : marques, exclusions, reintroduction.
 
-    Le repli n'applique que la regle **harnais** (celle que le cache local
-    permet de decider sans reseau) : son rapport publie donc les exclusions
-    de harnais **effectives**, avec leur motif, et la **reintroduction**
-    quand le fail-OPEN a remis le pool. Les deux sont des decisions
-    publiees : une exclusion muette, comme une reintroduction muette,
-    pretendent la meme chose et ne disent pas la meme chose (review du
-    coordinateur du 25/11 sur #28435).
+    Le repli applique les **memes** marques que la voie legere (urne et
+    occupation) : son rapport publie donc les exclusions **effectives**, avec
+    leur motif, et la **reintroduction** quand le fail-OPEN a remis le pool.
+    Les deux sont des decisions publiees : une exclusion muette, comme une
+    reintroduction muette, pretendent la meme chose et ne disent pas la meme
+    chose (review du coordinateur du 25/11 sur #28435).
     """
-    marques = tapis_nature.marques_harnais(metas)
     return {"marques": marques, "exclus": exclus,
             "resume": resume(marques) if privilege(lane) else [],
             "reintroduction": reintroduction or {}}
@@ -281,7 +275,7 @@ def exclure(etats: list, occupation: dict[int, str], lane: str) -> list:
         marque = occupation.get(e.numero)
         if marque is None or marque == "urne" or e.ecart is not None:
             continue
-        e.ecart = tapis_nature.code_de(marque)
+        e.ecart = CODE_OCCUPEE
         e.motif = motif(marque)
         e.notes.append(e.motif)
     return etats

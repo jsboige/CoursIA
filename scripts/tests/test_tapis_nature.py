@@ -14,13 +14,14 @@ Ce que ces tests verrouillent :
    conteneurs, et ses sous-grains restent des grains ;
 3. une consolidation **seule** dans le pool reste une **feuille** : la
    priorite de consolidation (invariant I7) tient ;
-4. le grain de **harnais** (labels `harnais` / `coordination`) n'est pas servi
-   a une lane **worker** ; les lanes qui **gerent** l'urne le gardent ;
+4. le label `harnais` / `coordination` **ne retire plus** de grain : la
+   decision du 28/11 (#29014) n'admet que **deux** exclusions par label
+   (`candidate-delivered` et `pause`), aucun autre filtre, aucun poids ;
 5. le repli **nomme sa cause** : un tirage degrade s'explique ;
-6. les trois ecarts mesures par la review Hermes du 24/11 restent fermes :
-   l'**urne l'emporte** sur le harnais, la forme **large** de la parenthese
-   est documentee et verrouillee, et la regle du conteneur declare n'existe
-   qu'en un seul endroit.
+6. les ecarts mesures par la review Hermes du 24/11 restent fermes :
+   l'**urne l'emporte** sur l'occupation, la forme **large** de la
+   parenthese est documentee et verrouillee, et la regle du conteneur
+   declare n'existe qu'en un seul endroit.
 
 Aucun test ne touche le reseau : `run` est un faux, le cache est un fake.
 """
@@ -126,66 +127,75 @@ def test_la_racine_declaree_passe_dans_le_slot_des_conteneurs():
     assert etats[28305].parent == 20298
 
 
-# --- LE GRAIN DE HARNAIS ----------------------------------------------------
+# --- LA REGLE 2 RETIREE (decision du 28/11, #29014) --------------------------
 
 
-def test_le_grain_de_harnais_est_marque_par_son_label():
-    """Les labels `harnais` et `coordination` sont la DONNEE de la nature."""
+def test_le_label_de_harnais_ne_retire_plus_de_grain():
+    """Le label `harnais` / `coordination` n'ecarte plus rien de la tete.
+
+    La decision du mainteneur du 28/11 (#29014) n'admet que **deux**
+    exclusions par label (`candidate-delivered` et `pause`), aucun autre
+    filtre et aucun poids : un decalage se corrige par une decision datee
+    (`tapis_simple.py planifier`) ou par le claim pose au dispatch. Le grain
+    de harnais redevient un grain ordinaire -- une lane worker le sert."""
     metas = [_meta(7423, "Un grain de harnais", ["harnais"]),
              _meta(11554, "Une affaire de coordination", ["coordination"]),
              _meta(8, "Un grain de worker")]
-    assert tapis_nature.marques_harnais(metas) == {7423: "harnais", 11554: "harnais"}
-    assert tapis_nature.est_harnais(["Harnais"]), "la casse ne compte pas"
-
-
-def test_le_grain_de_harnais_n_est_pas_serve_a_une_lane_worker():
-    """Le travail de harnais appartient aux lanes qui **gerent** l'urne : une
-    lane worker rend la main (dispatch `c0035b`)."""
-    metas = [_meta(7423, "Un grain de harnais", ["harnais"])]
-    restants, _, _, _ = tapis_occupation.retirer_harnais(
-        [_Etat(7423), _Etat(8)], [], metas, LANE)
-    assert [e.numero for e in restants] == [8]
-
-
-def test_les_lanes_gerantes_gardent_le_grain_de_harnais():
-    """Pour elles, c'est une information, pas une exclusion."""
-    metas = [_meta(7423, "Un grain de harnais", ["harnais"])]
-    for gerante in (COORD, ADJOINT, SECRETAIRE):
-        restants, _, _, _ = tapis_occupation.retirer_harnais(
-            [_Etat(7423)], [], metas, gerante)
-        assert [e.numero for e in restants] == [7423]
+    occupation = tapis_occupation.marques(metas, [], LANE)
+    assert 7423 not in occupation, "le label harnais ne marque plus rien"
+    assert 11554 not in occupation
+    restants, _, _, _ = tapis_occupation.retirer_occupation(
+        [_Etat(7423), _Etat(11554), _Etat(8)], [], occupation, LANE)
+    assert [e.numero for e in restants] == [7423, 11554, 8]
 
 
 def test_le_repli_garde_le_pool_si_l_exclusion_le_vide():
-    """Fail-OPEN : un tirage qui ne sert rien ne sert a rien (I1)."""
-    metas = [_meta(7423, "Le seul grain, et il est de harnais", ["harnais"])]
-    restants, _, _, _ = tapis_occupation.retirer_harnais(
-        [_Etat(7423)], [], metas, LANE)
+    """Fail-OPEN : un tirage qui ne sert rien ne sert a rien (I1).
+
+    Le fail-OPEN ne dependait pas de la regle 2 : il tient sur les
+    exclusions de l'occupation (urne, occupation)."""
+    metas = [_meta(7423, "Le seul grain, et il est a l'urne",
+                    ["candidate-delivered"])]
+    occupation = tapis_occupation.marques(metas, [], LANE)
+    restants, _, _, _ = tapis_occupation.retirer_occupation(
+        [_Etat(7423)], [], occupation, LANE)
     assert [e.numero for e in restants] == [7423]
 
 
-def test_le_motif_du_harnais_est_lisible():
+def test_les_lanes_gerantes_gardent_le_grain_a_l_urne():
+    """Pour elles, c'est une information, pas une exclusion."""
+    metas = [_meta(7423, "Le seul grain, et il est a l'urne",
+                    ["candidate-delivered"])]
+    occupation = tapis_occupation.marques(metas, [], COORD)
+    for gerante in (COORD, ADJOINT, SECRETAIRE):
+        restants, _, _, _ = tapis_occupation.retirer_occupation(
+            [_Etat(7423)], [], occupation, gerante)
+        assert [e.numero for e in restants] == [7423]
+
+
+def test_le_motif_de_l_urne_est_lisible():
     """L'exclusion n'est jamais silencieuse : elle porte son motif."""
-    motif = tapis_occupation.motif(tapis_nature.MARQUE_HARNAIS)
-    assert "harnais" in motif and "worker" in motif
+    motif = tapis_occupation.motif("urne")
+    assert "candidate-delivered" in motif and "worker" in motif
 
 
 # --- LES ECARTS MESURES PAR LA REVIEW HERMES DU 24/11 ------------------------
 
 
-def test_l_urne_l_emporte_sur_le_harnais():
-    """Une issue qui porte les DEUX labels reste a l'urne.
+def test_l_urne_l_emporte_sur_l_occupation():
+    """L'urne l'emporte : elle passe en dernier, donc elle ecrase l'occupation.
 
-    L'ordre des `update` l'assurait : l'urne passe en dernier, donc elle
-    ecrase le harnais. Avant, le harnais ecrasait l'urne et les quatre issues
-    qui portent les deux labels (#18763, #21822, #22938, #26337) sortaient de
-    la section « urne » du `resume` des lanes gerantes (mesure Hermes)."""
-    metas = [_meta(18763, "Les deux labels", ["candidate-delivered", "harnais"]),
-             _meta(9, "Harnais seul", ["harnais"]),
+    L'ordre des `update` l'assurait : l'urne passe en dernier. Avant, le
+    harnais ecrasait l'urne et les quatre issues qui portaient les deux labels
+    (#18763, #21822, #22938, #26337) sortaient de la section « urne » du
+    `resume` des lanes gerantes (mesure Hermes)."""
+    metas = [_meta(18763, "Urne et label harnais",
+                    ["candidate-delivered", "harnais"]),
+             _meta(9, "Label harnais seul", ["harnais"]),
              _meta(10, "Urne seule", ["candidate-delivered"])]
     marques = tapis_occupation.marques(metas, [], COORD)
     assert marques[18763] == "urne", "l'urne l'emporte : c'est la classe la plus dure"
-    assert marques[9] == "harnais"
+    assert 9 not in marques, "le label harnais ne marque plus rien"
     assert marques[10] == "urne"
 
 
@@ -278,20 +288,21 @@ def _repli(monkeypatch, cache: dict, grains: int = 2):
 
 
 def test_le_repli_publie_les_exclusions_effectives(monkeypatch):
-    """Un grain de harnais ecarte du repli est publie AVEC son motif.
+    """Un grain ecarte du repli est publie AVEC son motif.
 
-    Review du coordinateur (25/11, #28435) : `retirer_harnais()` jetait
-    `_exclus` -- le grain de harnais disparaissait du tirage sans motif, et
-    le rapport ne distinguait pas « ecarte » de « jamais vu »."""
+    Review du coordinateur (25/11, #28435) : les exclusions etaient jetees
+    -- le grain disparaissait du tirage sans motif, et le rapport ne
+    distinguait pas « ecarte » de « jamais vu »."""
     cache = {"issues": [_meta(9001, "Un grain ordinaire"),
-                        _meta(9002, "Un grain de harnais", ["harnais"])],
+                        _meta(9002, "Un grain a l'urne",
+                              ["candidate-delivered"])],
              "citations": {}, "prs": [], "lu_a": "2026-01-01T00:00:00Z",
              "_epoch": 0}
     rapport, code = _repli(monkeypatch, cache)
     assert code == 0
     exclus = rapport["occupations"]["exclus"]
-    assert [e["numero"] for e in exclus] == [9002], "le harnais est ecarte"
-    assert exclus[0]["marque"] == "harnais"
+    assert [e["numero"] for e in exclus] == [9002], "l'urne est ecarte"
+    assert exclus[0]["marque"] == "urne"
     assert exclus[0]["motif"], "l'exclusion porte son motif"
     assert [g["numero"] for g in rapport["grains"]] == [9001]
     assert not rapport["repli"]["reintroduction"], "pas de reintroduction ici"
@@ -300,12 +311,12 @@ def test_le_repli_publie_les_exclusions_effectives(monkeypatch):
 def test_le_repli_signale_la_reintroduction_fail_open(monkeypatch):
     """Le fail-OPEN (l'exclusion vide le pool) est Dit, pas muet.
 
-    Review du coordinateur (25/11, #28435) : avec le SEUL grain de harnais
+    Review du coordinateur (25/11, #28435) : avec le SEUL grain a l'urne
     dans le cache, le pool revient (fail-OPEN, I1) -- mais le rapport
     l'annoncait comme un tirage ordinaire. Le grain reintroduit doit etre
     qualifie avant d'etre servi."""
-    cache = {"issues": [_meta(9002, "Le seul grain, et il est de harnais",
-                              ["harnais"])],
+    cache = {"issues": [_meta(9002, "Le seul grain, et il est a l'urne",
+                              ["candidate-delivered"])],
              "citations": {}, "prs": [], "lu_a": "2026-01-01T00:00:00Z",
              "_epoch": 0}
     rapport, code = _repli(monkeypatch, cache)
@@ -359,14 +370,18 @@ def test_le_point_d_entree_public_sert_la_consolidation_admissible(
     - une consolidation **admissible** (personne ne la declare racine : elle
       reste une feuille) passe devant un grain ordinaire **plus ancien** --
       l'invariant I7, mesure jusqu'a la liste servie ;
-    - les exclusions restent **intactes** : le grain de harnais n'est pas
-      servi, et son exclusion est publiee avec son motif.
+    - les exclusions restent **intactes** : l'urne n'est pas servie a une
+      lane worker, et son exclusion est publiee avec son motif ;
+    - le grain de **harnais** est servi comme un grain ordinaire : la regle 2
+      est retiree (decision du 28/11, #29014).
     """
     nodes = [_noeud(101, "Un grain ordinaire", "2025-01-01T00:00:00Z"),
              _noeud(102, "Une consolidation admissible", "2026-06-01T00:00:00Z",
                     ["consolidation"]),
              _noeud(103, "Un grain de harnais", "2025-01-01T00:00:00Z",
-                    ["harnais"])]
+                    ["harnais"]),
+             _noeud(104, "Un grain a l'urne", "2025-01-01T00:00:00Z",
+                    ["candidate-delivered"])]
 
     def run(argv, timeout):
         requete = " ".join(argv)
@@ -388,9 +403,10 @@ def test_le_point_d_entree_public_sert_la_consolidation_admissible(
     assert 102 in servis and 101 in servis, "les deux grains sont servis"
     assert servis.index(102) < servis.index(101), \
         "la consolidation admissible passe devant le grain plus ancien"
-    assert 103 not in servis, "le grain de harnais n'est pas servi"
+    assert 103 in servis, "le grain de harnais est servi (regle 2 retiree)"
+    assert 104 not in servis, "l'urne n'est pas servie a une lane worker"
     exclus = rapport["occupations"]["exclus"]
-    assert [e["numero"] for e in exclus] == [103], "l'exclusion est publiee"
+    assert [e["numero"] for e in exclus] == [104], "l'exclusion est publiee"
     assert exclus[0]["motif"], "elle porte son motif"
 
 
@@ -403,12 +419,13 @@ def test_le_point_d_entree_public_sert_la_consolidation_admissible(
 # fait grossir. Les entrees des organes de cette PR vivent donc dans SON
 # module de test, qui n'est pas epingle.
 
-@pytest.mark.parametrize(("nom", "plafond"), [("tapis_nature.py", 190),
-                                              ("tapis_occupation_rapport.py", 80),
-                                              ("tapis_occupation_base.py", 80),
-                                              ("tapis_occupation_reintroduction.py", 35),
-                                              ("tapis_repli_cause.py", 59),
-                                              ("tapis_repli_cache.py", 80)])
+@pytest.mark.parametrize(("nom", "plafond"), [
+    ("tapis_nature.py", 150),
+    ("tapis_occupation_rapport.py", 70),
+    ("tapis_occupation_base.py", 65),
+    ("tapis_occupation_reintroduction.py", 27),
+    ("tapis_repli_cause.py", 59),
+    ("tapis_repli_cache.py", 73)])
 def test_plafond_de_lignes(nom, plafond):
     """L'organe tient son plafond de lignes, et aucune de ses fonctions
     n'en depasse 60."""

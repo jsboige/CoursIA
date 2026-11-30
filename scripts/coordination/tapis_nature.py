@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""La NATURE d'un grain : worker, harnais, parapluie.
+"""La NATURE d'un grain : parapluie ou grain de worker.
 
 Decidee sur les **metadonnees seules** (titre + labels) : la voie legere ne
 lit ni corps ni fil, et le tapis decide sur ce qu'il a deja lu. Aucune
 lecture reseau de plus, aucun cout de temps ajoute.
 
-Trois classes :
+Deux classes :
 
 - **parapluie** : la graine d'une FAMILLE. Elle ne se sert pas elle-meme --
   une lane y prend un SOUS-GRAIN. Deux cas :
@@ -26,24 +26,22 @@ Trois classes :
   consolidation **seule** n'a personne qui la declare racine : c'est une
   feuille.
 
-- **harnais** : le travail de COORDINATION ou de HARNAIS. Les labels
-  `harnais` et `coordination` l'ecartent de la tete d'une lane **worker** ;
-  les lanes qui **gerent** l'urne le gardent : pour elles, c'est une
-  information, pas une exclusion.
-
 - **worker** : le reste.
+
+La **troisieme** classe a ete **retiree** (30/11, PR #28435) : le grain
+de **harnais** (labels `harnais` / `coordination`), ecarte de la tete d'une
+lane **worker**. La decision du mainteneur du 28/11 (#29014) borne le
+tapis a **deux** exclusions portees par des labels -- `candidate-delivered`
+(l'urne, decidee par l'organe d'occupation) et `pause` (decidee par les
+regles en donnees) -- et n'admet **aucun autre filtre ni aucun poids** : un
+decalage se corrige par une decision datee (`tapis_simple.py planifier`) ou
+par le claim pose au dispatch, jamais par un filtre. Le label `harnais` ne
+retire donc plus rien de la tete : il reste une **information** pour les
+lanes qui arbitrent.
 """
 from __future__ import annotations
 
 import re
-
-#: Les labels qui ecarte un grain de harnais pour une lane worker.
-LABELS_HARNAIS = ("harnais", "coordination")
-
-#: La marque du grain de harnais, et le code d'ecart qui la dit a la
-#: qualification (comme `OCCUPEE`).
-MARQUE_HARNAIS = "harnais"
-CODE_HARNAIS = "HARNAIS"
 
 #: Le label d'une racine de famille (une consolidation de famille).
 LABEL_CONSOLIDATION = "consolidation"
@@ -150,41 +148,3 @@ def est_parapluie(titre: str, labels: list[str], numero: int | None = None,
     poses = {lab.strip().lower() for lab in labels}
     return (LABEL_CONSOLIDATION in poses and numero is not None
             and numero in (racines or set()))
-
-
-def est_harnais(labels: list[str]) -> bool:
-    """Le grain est-il de HARNAIS ou de COORDINATION ?
-
-    Les labels `harnais` et `coordination` : la donnee, posee par une main,
-    visible dans GitHub. Une lane worker rend la main ; les lanes qui
-    gerent l'urne le gardent.
-    """
-    poses = {lab.strip().lower() for lab in labels}
-    return any(lab in poses for lab in LABELS_HARNAIS)
-
-
-def marques_harnais(metas: list[dict]) -> dict[int, str]:
-    """Les issues de **HARNAIS ou de COORDINATION** : `{numero: "harnais"}`.
-
-    Ce ne sont pas des grains de worker : le travail de coordination et le
-    travail de harnais appartiennent aux lanes qui **gerent** l'urne. Pour
-    elles, la marque est une information (le `resume`) ; pour une lane
-    worker, c'est une exclusion (le grain n'est pas servi).
-    """
-    marques: dict[int, str] = {}
-    for it in metas:
-        if est_harnais([str(l) for l in (it.get("labels") or [])]):
-            marques[int(it["number"])] = MARQUE_HARNAIS
-    return marques
-
-
-def motif_harnais() -> str:
-    """Le motif lisible de la marque de harnais."""
-    return ("label harnais/coordination : grain de harnais ou de "
-            "coordination -- ce n'est pas un grain de worker ; les lanes "
-            "qui gerent l'urne le gardent")
-
-
-def code_de(marque: str) -> str:
-    """Le code d'ecart d'une marque d'occupation."""
-    return CODE_HARNAIS if marque == MARQUE_HARNAIS else "OCCUPEE"

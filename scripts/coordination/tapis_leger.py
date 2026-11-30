@@ -97,9 +97,9 @@ def classer(lane: str, maintenant: datetime, jours: int, graine: str, depot,
     tapis_service_secours.ecrire_lecture(metas, prs, citations, jours, t3 - debut)
     etats_ = tapis_universel.etats_leger(metas, citations, maintenant)
     # L'OCCUPATION se decide sur les metadonnees seules (labels + PRs
-    # ouvertes) : l'urne de cloture, la PR qui tient l'issue et le grain de
-    # harnais sortent de la tete -- avant la rotation, sans un appel reseau
-    # de plus. Les exclus sont affiches (jamais de grain perdu en silence).
+    # ouvertes) : l'urne de cloture et la PR qui tient l'issue sortent de
+    # la tete -- avant la rotation, sans un appel reseau de plus. Les exclus
+    # sont affiches (jamais de grain perdu en silence).
     occupation = tapis_occupation.marques(metas, prs, lane)
     grains_, conteneurs = _ordre(etats_, lane, maintenant, graine)
     grains_, conteneurs, exclus = tapis_occupation.retirer(

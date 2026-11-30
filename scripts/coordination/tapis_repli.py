@@ -126,11 +126,12 @@ def replir(lane: str, grains: int, maintenant: datetime, jours: int, graine: str
     etats_ = tapis_universel.etats_leger(metas, citations, maintenant)
     grains_ = [e for e in etats_ if not e.conteneur]
     conteneurs = [e for e in etats_ if e.conteneur]
-    # Le grain de HARNAIS ne se sert pas pour une lane worker (dispatch `c0035b`).
-    # Les exclusions EFFECTIVES et la REINTRODUCTION (fail-OPEN) sont rendues :
-    # deux sorties differentes annoncees comme identiques (review du 25/11).
-    grains_, conteneurs, exclus_harnais, reintroduction = tapis_occupation.retirer_harnais(
-        grains_, conteneurs, metas, lane)
+    # Le repli sert le MEME pool que la voie legere : memes marques, memes
+    # exclusions. Les exclusions EFFECTIVES et la REINTRODUCTION (fail-OPEN) sont
+    # rendues : deux sorties differentes annoncees comme identiques (25/11).
+    marques = tapis_occupation.marques(metas, prs, lane)
+    grains_, conteneurs, exclus_occupation, reintroduction = \
+        tapis_occupation.retirer_occupation(grains_, conteneurs, marques, lane)
     ancres = tapis_ancre.lire(lane)
     ages, exclus, _ = tapis_age.tour(grains_, ancres, maintenant, conteneurs)
     part = max(int(grains), 1)
@@ -148,8 +149,8 @@ def replir(lane: str, grains: int, maintenant: datetime, jours: int, graine: str
     file, temoins_cap, cap_mesure = tapis_cap_livraisons.passer(
         file, grains_ + conteneurs, lane, maintenant, prs,
         run=tapis_cap_livraisons.fetcher_hors_reseau)
-    occupation = tapis_occupation.occupation_harnais(metas, lane, exclus_harnais,
-                                                      reintroduction)
+    occupation = tapis_occupation.occupation_publiee(marques, lane, exclus_occupation,
+                                                     reintroduction)
     repli = {"cache": str(tapis_repli_cache.chemin_cache(dossier, jours)),
              "avance": avance, "blocs": blocs, "servis": len(file),
              "curseur": servis, "cause": cause or {},

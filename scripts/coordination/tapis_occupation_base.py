@@ -7,14 +7,11 @@ Extrait de `tapis_occupation.py` le 25/11 (review du coordinateur sur
 reintroduction, et les deux decisions font passer le module au-dessus de
 son plafond de lignes. Une extraction, jamais un plafond releve.
 
-Le socle ne depend de rien d'autre que de `tapis_nature` : c'est lui qui
-permet a `tapis_occupation` (les trois classes) et a
-`tapis_occupation_harnais` (la regle de la lane worker) de partager la
-**meme** decision sans dependre l'un de l'autre.
+Le socle ne depend de rien d'autre : c'est lui qui permet a
+`tapis_occupation` (les deux classes) de partager la **meme** decision
+entre le tirage et la requalification, sans dependre de lui.
 """
 from __future__ import annotations
-
-from coordination import tapis_nature
 
 #: Les trois lanes qui **gerent** l'urne et l'occupation : le coordinateur
 #: (`myia-ai-01:CoursIA`), l'adjoint (`myia-po-2025:CoursIA-2`) et le
@@ -62,8 +59,6 @@ def motif(marque: str) -> str:
         return ("label candidate-delivered : urne de cloture reservee au "
                 "coordinateur, a l'adjoint et au secretaire (#15069) -- la lane "
                 "worker rend la main")
-    if marque == tapis_nature.MARQUE_HARNAIS:
-        return tapis_nature.motif_harnais()
     if marque.startswith("occupee:#"):
         return (f"PR ouverte {marque.split(':', 1)[1]} d'une autre lane la "
                 "cite : l'issue est occupee (collision L898 evitee)")

@@ -2,11 +2,15 @@
 """Le RENDU de l'OCCUPATION : les exclus, et la section courte des lanes
 qui gerent l'urne.
 
-Extrait de `tapis_occupation.py` le 24/11 (dispatch `c0035b`) : la
-**troisieme** classe -- le grain de harnais -- y ajoute une section, et la
-greffe faisait passer le module au-dessus de son plafond de lignes. Le
-meme geste que `tapis_leger_texte` pour `tapis_leger` (22/11) et que
+Extrait de `tapis_occupation.py` le 24/11 (dispatch `c0035b`) : la section
+**courte** des lanes qui gerent l'urne y ajoute des lignes, et la greffe
+faisait passer le module au-dessus de son plafond de lignes. Le meme geste
+que `tapis_leger_texte` pour `tapis_leger` (22/11) et que
 `tapis_universel_rapport` pour `tapis_universel`.
+
+La section du **harnais** a ete retiree avec la regle (30/11, PR #28435) :
+une exclusion muette reste interdite, mais un **troisieme** ecart par label
+n'est pas admis (decision du 28/11, #29014).
 
 Le rendu est **plafonne** (`RENDU_MAX`) : une exclusion muette est
 interdite, mais une liste de 284 lignes n'est pas un rapport. Au-dela du
@@ -14,8 +18,6 @@ plafond, le compte reste affiche -- l'exclusion n'est pas muette, elle est
 comptee.
 """
 from __future__ import annotations
-
-from coordination import tapis_nature
 
 #: Le rendu des exclusions est plafonne : au-dela, le compte reste affiche.
 RENDU_MAX = 12
@@ -48,17 +50,15 @@ def _apercu(numeros: list, max_lignes: int, rendre) -> str:
 def resume(occupation: dict[int, str], max_lignes: int = RENDU_MAX) -> list[str]:
     """La section **Occupation courte** des lanes qui gerent l'urne.
 
-    Elles ne perdent rien : les trois classes sont pour elles une
-    information, pas une exclusion. La section dit ce qui est a l'urne, ce
-    qui est occupe et ce qui est du harnais, sans la liste complete.
+    Elles ne perdent rien : les deux classes sont pour elles une
+    information, pas une exclusion. La section dit ce qui est a l'urne et
+    ce qui est occupe, sans la liste complete.
     """
     if not occupation:
         return []
     urnes = sorted(n for n, m in occupation.items() if m == "urne")
     occupees = sorted((n, m) for n, m in occupation.items()
                        if m.startswith("occupee:"))
-    harnais = sorted(n for n, m in occupation.items()
-                     if m == tapis_nature.MARQUE_HARNAIS)
     lignes: list[str] = []
     if urnes:
         lignes.append(f"  urne ({len(urnes)}) : "
@@ -67,7 +67,4 @@ def resume(occupation: dict[int, str], max_lignes: int = RENDU_MAX) -> list[str]
         lignes.append(f"  occupee ({len(occupees)}) : "
                       + _apercu(occupees, max_lignes,
                                 lambda t: f"#{t[0]} ({t[1].split(':', 1)[1]})"))
-    if harnais:
-        lignes.append(f"  harnais ({len(harnais)}) : "
-                      + _apercu(harnais, max_lignes, lambda n: f"#{n}"))
     return lignes
