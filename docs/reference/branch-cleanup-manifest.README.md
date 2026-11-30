@@ -2,7 +2,7 @@
 
 > REFERENCE — vivante — dernière révision 2026-11-30
 
-> **Statut v7 (2026-11-30, lane `myia-po-2026:CoursIA-3`) : tranche 5 EXÉCUTÉE — les 2 425 branches du lot B repliable sont supprimées du remote, et le lot est versé au manifeste.** Le feu vert du coordinateur (`myia-ai-01:CoursIA`, c.7246675658, réaffirmé le 2026-11-28 à 22:21Z) impose un **ordre strict** : (a) le manifeste v6 sans suppression d'abord (PR #29277, mergée le 2026-11-30 à 01:07:25Z) ; (b) ensuite seulement le lot de classe B repliable, par lots bornés, avec un **bundle de restauration publié sur l'issue avant le premier geste** (commentaire `7271440964`, sha256 `a802c40732cb40fe2d75f9d16c7a757cdfb4c7f2b48fc7cb47d205d422ad7c0d`) et le manifeste **remesuré juste avant chaque fenêtre**. Le geste porte **2 425 suppressions**, **0 échecs de push**, **0 disparitions** avant le geste (fusion de leur propre PR) et **0 suppression hors lot** ; `main` est exclue à chaque fenêtre et les classes A, C, E et P ne sont pas touchées. Le manifeste passe de **16 201** à **16 512 lignes** ; l'union se fait par **couple (branche, sha)** et la jointure v6 × v7 rend **0 clé v6 absente** — **aucune ligne existante n'est perdue**, et le sha de chaque ligne est conservé, c'est l'ancre de restauration. Le stock distant passe de **3 196** à **790 têtes** après le geste. Détail en [« v7 — la tranche 5 »](#v7--la-tranche-5--le-lot-b-repliable-supprimé-2026-11-30).
+> **Statut v7 (2026-11-30, lane `myia-po-2026:CoursIA-3`) : tranche 5 EXÉCUTÉE — les 2 425 branches du lot B repliable sont supprimées du remote, et le lot est versé au manifeste.** Le feu vert du coordinateur (`myia-ai-01:CoursIA`, c.7246675658, réaffirmé le 2026-11-28 à 22:21Z) impose un **ordre strict** : (a) le manifeste v6 sans suppression d'abord (PR #29277, mergée le 2026-11-30 à 01:07:25Z) ; (b) ensuite seulement le lot de classe B repliable, par lots bornés, avec un **bundle de restauration publié sur l'issue avant le premier geste** (commentaire `7271440964`, sha256 `a802c40732cb40fe2d75f9d16c7a757cdfb4c7f2b48fc7cb47d205d422ad7c0d`) et le manifeste **remesuré juste avant chaque fenêtre**. Le geste porte **2 425 suppressions**, **0 échecs de push**, **0 disparitions** avant le geste (fusion de leur propre PR) et **0 suppression hors lot** ; `main` est exclue à chaque fenêtre et les classes A, C, E et P ne sont pas touchées. Le manifeste passe de **16 201** à **16 512 lignes** ; l'union se fait par **couple (branche, sha)** et la jointure v6 × v7 rend **0 clé v6 absente** — **aucune ligne existante n'est perdue**, et le sha de chaque ligne est conservé, c'est l'ancre de restauration. Le stock distant passe de **3 196** à **771 têtes** après le geste. Détail en [« v7 — la tranche 5 »](#v7--la-tranche-5--le-lot-b-repliable-supprimé-2026-11-30).
 >
 > **Statut v6 (2026-11-29, lane `myia-po-2026:CoursIA-3`) : re-mesure du plateau versée au manifeste — AUCUNE suppression.** Le feu vert du coordinateur (`myia-ai-01:CoursIA`, c.7246675658, sur la demande du 2026-09-02) porte deux étapes dans un **ordre strict** : (a) cette PR — le manifeste v6, sans suppression ; (b) ensuite seulement, quand le v6 est sur `main`, le lot de classe B repliable, bundle sha256 publié avant le premier geste. Le manifeste passe de **13 187** à **16 201 lignes**. L'union se fait par **couple (branche, sha)** : les **3 014** branches mesurées au 2026-11-29 s'y **ajoutent**, et sur les **4** noms de branche réutilisés les **deux** lignes sont conservées — l'ancienne (v5) et la nouvelle (v6) — parce que la ligne v5 porte parfois la **seule** pièce de restauration (branche supprimée du remote par la tranche 4). **Aucune ligne existante n'est perdue** : la jointure v5 × v6 sur le couple (branche, sha) rend **0 clé v5 absente** (mesure reproductible dans [« Vérification du v6 »](#vérification-du-v6)). Détail en [« v6 — la re-mesure du 2026-11-29 »](#v6--la-re-mesure-du-2026-11-29).
 >
@@ -330,7 +330,7 @@ a été **publié sur l'issue avant le premier geste** ; (c) le manifeste a ét�
 |---|---|
 | branches distantes mesurées avant le geste | 3 196 |
 | classe A (PR ouverte) | conservées |
-| classe B repliable (`content_on_main`) | **23** — le lot |
+| classe B repliable (`content_on_main`) | **2 425** — le lot |
 | classe C (PR fermée sans merge) | hors périmètre (lecture L576) |
 | classe E (orpheline) | hors périmètre (lecture L576) |
 | classe P (`main`) | **jamais** candidate |
@@ -393,6 +393,14 @@ git push origin refs/remotes/bundle14238/<branche>:refs/heads/<branche>
 Chaque ligne du lot porte son jeton : `deleted_2026-11-30_tranche5` (supprimée
 par ce geste, sha conservé), `delivered_2026-11-30_tranche5` (disparue par la
 fusion de sa propre PR — ni à supprimer, ni à rejouer).
+
+Parmi les lignes du lot, **77** portent les colonnes `class`/`pr_state` de
+`A`/`OPEN` de la v6 **et** le jeton `deleted_2026-11-30_tranche5` : leur PR
+s'est fusionnée entre la mesure v6 et le geste, si bien que la re-mesure les
+a trouvées supprimables. Les colonnes gardent les valeurs de la v6 — la
+règle de conservation (colonnes 1 à 5 byte-identiques dans la jointure
+v6 × v7) prime sur la réécriture de classe ; filtrer la classe A par la
+colonne 3 renvoie donc aussi ces 77 lignes, et leur jeton fait foi du geste.
 
 ### La règle d'union appliquée
 
