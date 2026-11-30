@@ -1,0 +1,168 @@
+# Scanner de jetons de chemin cités — `scripts/ci/check_cited_paths.py`
+
+**Tranche T3 de l'issue [#26793](https://github.com/jsboige/CoursIA/issues/26793).**
+
+L'organe des liens (`scripts/check_docs_links.py`) vérifie les **liens markdown**
+(`[texte](chemin.md)`). Il ne voit pas les chemins **cités en clair** : une cellule
+de carnet qui écrit « voir `scripts/ict25a_scaleup_grpo.py` », un commentaire de
+code qui nomme `docs/BONDAREVA_FARKAS_PLAN.md`, une table qui liste un fichier.
+Ces citations meurent aussi — et jusqu'ici, aucun organe ne les voyait.
+
+Ce scanner couvre ce manque. Il est le **complément** de l'organe des liens, pas
+son doublon : le lien markdown est retiré de la ligne avant le scan des jetons,
+pour qu'un même chemin ne soit pas compté deux fois.
+
+---
+
+## Ce que l'organe voit
+
+| Surface | Fichiers | Ce qui est lu |
+|---|---|---|
+| `md-prose` | `.md`, `.qmd` | prose hors lien markdown et hors bloc de code fence |
+| `notebook` | `.ipynb` | **toutes** les cellules (markdown **et** code) |
+| `code-comment` | `.py`, `.lean`, `.cs` | commentaires (jamais le code lui-même) |
+
+Seuls les fichiers **suivis par git** sont lus : un scratch de lane, un artefact
+de build ou une copie de travail ne doivent pas changer le verdict.
+
+## La forme d'un jeton
+
+Un jeton est un chemin : au moins un `/`, une extension connue
+(`md`, `qmd`, `ipynb`, `py`, `lean`, `cs`, `json`, `yml`, `yaml`, `sh`, `ps1`,
+`txt`, `toml`, `ini`), et des segments qui commencent par une lettre, un chiffre
+ou un tiret bas. La forme est celle de l'organe des liens, dont elle étend
+seulement l'ensemble des extensions.
+
+**Mesure sur `origin/main` (`232c94df`, 01/12) : 21 574 occurrences** — dont
+13 091 excusées par famille et 451 non résolues.
+
+## L'ancrage : deux politiques, pas une
+
+Un chemin cité se résout par **deux** règles distinctes.
+
+1. **Chemin explicitement ancré** (`./`, `../`) : il se résout contre le fichier
+   qui cite, sans plus. L'auteur a dit où il allait.
+2. **Chemin non ancré** : il se résout sous **l'échelle des ancêtres** — le
+   dossier du fichier qui cite, puis ses parents, jusqu'à la racine du dépôt.
+   C'est la convention usuelle des chemins relatifs : `scripts/...` cité depuis
+   une série désigne le `scripts/` de **cette** série, pas celui de la racine.
+
+Cette deuxième règle est ce qui distingue une citation résolue d'une citation
+morte. Sans elle, `tests/test_x.py` cité depuis un paquet Lean serait déclaré
+mort alors qu'il existe dans ce paquet : la mesure l'a montré — l'échelle des
+ancêtres fait passer les non-résolus de 733 à 451.
+
+L'**existence** n'est pas réimplémentée : c'est `check_link`, l'oracle des
+liens, qui répond à chaque ancrage.
+
+## Les six familles d'exclusion
+
+Chaque famille est **nommée dans le code** (`FAMILLES_EXCLUSION`) et dans cette
+page. L'ordre d'application va du plus spécifique au plus général ; une
+exclusion plus générale ne masque jamais une raison plus précise.
+
+| Famille | Règle | Occurrences excusées |
+|---|---|---|
+| `arbre-de-test` | le fichier qui cite est une fixture : une fixture est une valeur, pas une citation | 1 350 |
+| `outil-embarque` | le fichier vit dans l'arbre d'un outil tiers livré dans le dépôt (`Roo-Code/`, `Claude-Code/`, `Claw-Systems/`) : ses chemins sont ceux de l'outil | 4 057 |
+| `page-generee` | la page porte l'en-tête de production (`<!-- FICHIER GENERE -->`) : elle est régénérée après le merge, la corriger à la main est interdit | 36 |
+| `sortie` | le texte précède le chemin d'un marqueur de sortie (`--out`, `open(`, `write_text(`…) : le chemin désigne ce que le code va écrire | 996 |
+| `sortie-prefixe` | le chemin commence par un répertoire de sortie (`results/`, `outputs/`, `cache/`…) | 128 |
+| `arbre-tiers` | le premier segment n'est pas une entrée de notre dépôt : le chemin désigne l'arbre d'un tiers | 6 524 |
+
+**Total excusé : 13 091 occurrences.**
+
+## Le reliquat : 451 jetons non résolus
+
+C'est la mesure que la tranche T4 traitera en lots. Elle est produite par
+l'organe, elle n'est pas annoncée à l'avance.
+
+| Surface | Jetons |
+|---|---|
+| `md-prose` | 204 |
+| `code-comment` | 144 |
+| `notebook` | 103 |
+
+| Premier segment | Jetons |
+|---|---|
+| `scripts/` | 160 |
+| `docs/` | 99 |
+| `MyIA.AI.Notebooks/` | 88 |
+| `../` | 49 |
+| `tests/` | 18 |
+| `.github/` | 16 |
+| `.claude/` | 10 |
+| `slides/` | 8 |
+
+Le reliquat n'est pas homogène ; un échantillon lu à la main montre au moins
+trois classes que T4 devra trier :
+
+- **déplacement de fichier** — `.claude/rules/anti-regression.md:23` cite
+  `docs/anti-regression-detail.md`, or le fichier vit maintenant dans
+  `docs/reference/anti-regression-detail.md` : c'est une citation **morte**,
+  invisible pour l'organe des liens puisqu'elle n'est pas un lien ;
+- **exemple illustratif** — `.claude/agents/notebook-validator.md:48` cite
+  `MyIA.AI.Notebooks/ML/notebook.ipynb`, qui est un gabarit et non un carnet ;
+- **fichier local non versionné** — `.claude/local/arbitrations-user.md` est un
+  chemin propre à une machine : il n'est pas vérifiable en CI.
+
+T4 décidera, classe par classe, de la correction ou de l'exclusion nommée.
+
+## La baseline et le contrôle positif qui mord
+
+- **Baseline** : `scripts/tests/baseline_cited_paths.json` fige les 451 jetons
+  connus. L'organe sort en **1** sur un jeton **nouveau** hors baseline, en **0**
+  sinon. La baseline est donc le « contrat de non-régression » de l'organe, et
+  elle se rétrécit à mesure que T4 traite le reliquat.
+- **Contrôle positif** : `--expect-broken N` sort en **0 si et seulement si** le
+  nombre de jetons non résolus vaut exactement `N`. Sans lui, « aucun jeton
+  cassé » serait indiscernable d'un chemin de détection mort — un scanner qui ne
+  regarde plus rien rend le même verdict qu'un dépôt sain.
+
+La preuve que ce témoin mord est une **contre-épreuve par mutation** : chaque
+détection a été désactivée à tour de rôle, et le témoin doit tomber.
+
+| Mutation | Effet mesuré |
+|---|---|
+| retrait de `.py` dans la liste des extensions | 4 tests tombent, dont le contrôle positif |
+| désactivation de l'échelle des ancêtres | 1 test tombe (`test_le_chemin_resolu_par_l_echelle_des_ancetres`) |
+
+## Commandes
+
+```bash
+# verdict complet (rc 1 si un jeton nouveau hors baseline)
+python scripts/ci/check_cited_paths.py
+
+# contrôle positif : rc 0 si et seulement si 451 jetons non résolus
+python scripts/ci/check_cited_paths.py --expect-broken 451
+
+# re-freezer la baseline (après un traitement du reliquat)
+python scripts/ci/check_cited_paths.py --write-baseline
+
+# sortie machine
+python scripts/ci/check_cited_paths.py --json
+```
+
+Durée mesurée : **~57 s** (scan complet de l'arbre suivi par git, hors baseline).
+
+## Limites déclarées
+
+- **L'organe n'est pas câblé en CI.** Un garde bloquant est une obligation
+  nouvelle, soumise à la gouvernance de CLAUDE.md §A ; le câblage vient avec T4,
+  quand le reliquat traité permet un garde vert. En attendant, l'organe se lance
+  à la main et son verdict est celui qu'on announce.
+- **Les extensions sont fermées** : une citation vers un fichier sans
+  extension connue n'est pas un jeton.
+- **Les docstrings Python ne sont pas des commentaires** : un chemin cité dans
+  une docstring n'est pas vu (le lexique de l'organe des liens ne les lit pas
+  non plus).
+- La surface `notebook` lit les cellules **code** comprises : un chemin cité
+  dans une cellule de code est un finding, même s'il s'agit d'un chemin que le
+  code construira à l'exécution.
+
+## Voir aussi
+
+- [scripts-reference.md](scripts-reference.md) — catalogue des scripts du dépôt
+- `scripts/check_docs_links.py` — l'organe des liens markdown, dont celui-ci
+  réutilise l'oracle d'existence (`check_link`) et le lexique de commentaires
+- [docs/README.md](../README.md) — index de la documentation
