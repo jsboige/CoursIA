@@ -107,7 +107,21 @@ jobs:
     # #23349 : borne explicite. Mesure du 2026-11-09 sur les 3 derniers runs
     # verts de ce job : max 23.80 min. Marge x2 -- le defaut d'Actions est
     # 6 h, et un job fige tient son slot tout ce temps.
-    timeout-minutes: 50
+    #
+    # Relu le 2026-11-29 : la marge x2 ne vaut plus rien. Le plafond est
+    # tombe AU MILIEU du checkout (materialisation de l'arbre, pas du fetch) --
+    # run 46262343793 du 29/11 : job demarre 12:29:09Z, killed a 13:19:09Z
+    # (exactement 50 min), la commande `git checkout --progress --force -B main`
+    # encore ouverte. Runner lent de la classe docker (`myia-po-2028-linux-docker-1`)
+    # alors que la classe WSL (`myia-ai-01-wsl-*`) fait le meme run en 12-30 min.
+    # Consequence mesuree : aucune regeneration le 29/11 -> les pages de
+    # parcours de `main` gardent des chemins morts (60 liens morts releves sur
+    # `origin/main` @ 29345a96, tous dans `docs/curriculum/*`, pages generees).
+    # On porte la borne a 120 min : le cout est un slot tenu plus longtemps
+    # quand le job est reellement fige, le benefice est que la regeneration
+    # quotidienne atterrit (le vehicle `chore/catalog-refresh-pending` se
+    # re-ouvre et le catalogue + les pages de parcours se re-alignent).
+    timeout-minutes: 120
     steps:
       - name: Checkout main (history only)
         uses: actions/checkout@v4
