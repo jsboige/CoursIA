@@ -72,6 +72,7 @@ flowchart BT
 | SW-13 (C#) | [SW-13-Reasoners-CSharp](SW-13-Reasoners-CSharp.ipynb) | Le raisonnement RDFS forward-chaining avec dotNetRDF | 40 min | JUMEAU |
 | SW-14 | [SW-14-Coup-Ontologique-Python](SW-14-Coup-Ontologique-Python.ipynb) | Étendre un vocabulaire comme diff de graphe : le juge SHACL, le delta owlrl, la provenance par réification | 40 min | EXTENSION |
 | SW-14 (C#) | [SW-14-Coup-Ontologique-CSharp](SW-14-Coup-Ontologique-CSharp.ipynb) | Le même geste en dotNetRDF, avec OWL-RL via Python.NET (recette Linux de préparation du pont incluse) | 90 min | EXTENSION |
+| SW-14 (Rust) | [SW-14-Coup-Ontologique-Rust](SW-14-Coup-Ontologique-Rust.ipynb) | Le même geste avec les crates de l'écosystème Cargo : `oxrdf`, `shacl`, `reasonable`, `oxigraph` | 60 min | MIROIR |
 | SW-15 | [SW-15-Coup-Argumentatif-Python](SW-15-Coup-Argumentatif-Python.ipynb) | Greffer un graphe d'argumentation AIF : le coup bascule l'extension grounded de Dung | 45 min | EXTENSION |
 | SW-15 (C#) | [SW-15-Coup-Argumentatif-CSharp](SW-15-Coup-Argumentatif-CSharp.ipynb) | Le coup argumentatif en dotNetRDF : SHACL natif, fermeture OWL-RL via le pont Python.NET, bascule de Dung calculee en C# | 90 min | EXTENSION |
 | SW-16 | [SW-16-ProofCarryingOntologies-Python](SW-16-ProofCarryingOntologies-Python.ipynb) | Le certificat d'inférence : une conclusion vérifiable par un checker indépendant | 50 min | EXTENSION |
@@ -145,6 +146,7 @@ Enfin SW-13 compare les **raisonneurs OWL** (owlrl Python pur, HermiT via pont J
 La trilogie finale compose les gestes de la série autour d'un même objet :
 
 - **SW-14, le coup ontologique** : étendre le vocabulaire d'une ontologie jouet (bibliothèque) comme **diff de graphe exécutable** — OWL déclare, SHACL juge l'admissibilité du coup (contrôle négatif à l'appui : une extension rejetée doit produire un rapport de violation), owlrl mesure le delta d'inférences (le **coup nul** est un résultat, pas un échec), la réification RDF + PROV attribue l'auteur. Le jumeau C# rejoue le pipeline en dotNetRDF avec OWL-RL via Python.NET.
+- **SW-14, version Rust** : le jumeau Rust reprend le même fil cellule à cellule, un moteur Cargo par geste — `oxrdf` pour le modèle, la crate `shacl` pour le verdict, `reasonable` pour la fermeture OWL 2 RL, `oxigraph` pour la requête de provenance. Il retrouve les mêmes verdicts (conforme en cas A, `ex:ebook2` en défaut sur `ex:format` en cas B), le même coup nul et le même compte de provenance (26 puis 32 triplets). Les fermetures ne se comptent pas d'un moteur à l'autre : 32 et 43 triplets ici, contre 174 et 196 avec `owlrl`. Le carnet mesure l'écart et l'explique au lieu de le masquer ; `reasonable` ne dérive pas `ex:Book rdfs:subClassOf owl:Thing`, et le coup nul affirme donc un autre triplet déjà présent dans la fermeture.
 - **SW-15, le coup argumentatif** : le même geste transplanté sur un **graphe d'argumentation AIF** (ontologie Argumentum du dépôt) — le débat porte sur l'adoption de la classe `Ebook` elle-même, et le coup **bascule l'extension grounded de Dung** de `{RA4}` à `{RA3, RA5}` : l'attaque du coup réhabilite l'argument du pilote.
 - **SW-16, les proof-carrying ontologies** : chaque conclusion de raisonneur s'accompagne d'un **certificat** qu'un checker **indépendant** accepte ou rejette (règle connue, substitution unique, prémisses disponibles dans l'ordre, claim atteint) ; cinq familles de forges rejetées nommément démontrent que le checker mord. La jambe réelle invoque le binaire open-ontologies v1.4.0 (moteur Rust, SHA256 vérifié) sur la fixture `data/pizza.owl` — 1 944 triplets, 258 dérivations `rdfs11` — et le théorème de *soundness* du checker Lean 4 est cité, pas rejoué. Vérifier ne coûte que lire : pas de point fixe, pas de raisonnement.
 
@@ -178,6 +180,12 @@ La **provenance des assertions** reste une limite écrite des certificats du SW-
 
 - Python 3.10+
 - `pip install -r requirements.txt`
+
+### Pour le jumeau Rust du SW-14
+
+- Le noyau Jupyter `rust` (evcxr) : `cargo install evcxr_jupyter`, puis `evcxr_jupyter --install`
+- Une chaîne Cargo (les crates se compilent à la première exécution de la cellule de dépendances)
+- `reasonable` se déclare avec `features = ["rdf-12"]`, sans quoi son noyau avorte au premier appel
 
 ### Pour SW-12 (GraphRAG)
 
