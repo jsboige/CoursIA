@@ -25,6 +25,9 @@ Plan (YAML) :
           - markdown: |
               # Titre
     dropped: [53, 54]                # retirees de toute plage ; --allow-drop MOTIF
+    rewritten:                       # texte de remplacement d'une cellule MARKDOWN source
+      2: |
+        ## Plan                      # l'original reste dans l'historique git
 
 Garanties, toutes fail-closed (rc 2, rien ecrit) :
 
@@ -116,6 +119,15 @@ def build(plan: dict[str, Any], nb: dict[str, Any], plan_dir: Path) -> list[dict
             raise PlanError("une sortie sans `path`")
         cells: list[dict[str, Any]] = []
         provenance: list[int | None] = []
+        rewritten = plan.get("rewritten") or {}
+        for key in rewritten:
+            i = int(key)
+            if not 0 <= i < total:
+                raise PlanError(f"rewritten: indice {i} hors du carnet (0..{total - 1})")
+            if nb["cells"][i]["cell_type"] != "markdown":
+                raise PlanError(f"rewritten: la cellule {i} est de code, seules les cellules markdown se reecrivent")
+            if not str(rewritten[key]).strip():
+                raise PlanError(f"rewritten: texte de remplacement vide pour la cellule {i}")
         for item in out.get("cells") or []:
             if "from" in item:
                 lo, hi = (int(x) for x in item["from"])
@@ -125,8 +137,11 @@ def build(plan: dict[str, Any], nb: dict[str, Any], plan_dir: Path) -> list[dict
                     if i in dropped:
                         continue
                     placed.setdefault(i, []).append(rel)
-                    cells.append(nb["cells"][i])
                     provenance.append(i)
+                    if str(i) in rewritten:
+                        cells.append({**nb["cells"][i], "metadata": {}, "source": [str(rewritten[str(i)]).strip("\n")]})
+                    else:
+                        cells.append(nb["cells"][i])
             elif "markdown" in item:
                 text = str(item["markdown"]).strip("\n")
                 if not text.strip():
@@ -207,7 +222,9 @@ def main(argv: list[str] | None = None) -> int:
             out["path"].write_bytes(json.dumps(out["nb"], indent=1, ensure_ascii=False).encode("utf-8"))
             reread = json.loads(out["path"].read_bytes().decode("utf-8"))
             for cell, i in zip(reread["cells"], out["provenance"]):
-                if i is not None and _digest(cell) != _digest(nb["cells"][i]):
+                if i is None or str(i) in (plan.get("rewritten") or {}):
+                    continue
+                if _digest(cell) != _digest(nb["cells"][i]):
                     print(f"split_notebook: IDENTITE -- {out['path'].name}: cellule d'origine {i} alteree")
                     return RC_FINDINGS
     print("aplique" if args.apply else "dry-run : rien ecrit")

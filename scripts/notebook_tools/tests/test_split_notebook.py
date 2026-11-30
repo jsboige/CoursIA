@@ -107,6 +107,22 @@ def test_source_that_would_be_reformatted_is_refused(tmp_path, capsys):
     assert not (tmp_path / "o.ipynb").exists()
 
 
+def test_rewritten_markdown_cell_and_code_refusal(tmp_path, capsys):
+    _write(tmp_path, _nb())
+    path = tmp_path / "plan.json"
+    payload = {"source": "src/carnet.ipynb", "rewritten": {"0": "## Plan neuf"},
+               "outputs": [{"path": "o.ipynb", "cells": [{"from": [0, 2]}]}]}
+    path.write_text(json.dumps(payload), encoding="utf-8")
+    assert sn.main([str(path), "--apply"]) == 0
+    out = json.loads((tmp_path / "o.ipynb").read_text(encoding="utf-8"))
+    assert out["cells"][0] == {"cell_type": "markdown", "id": "m1", "metadata": {}, "source": ["## Plan neuf"]}
+    assert out["cells"][1] == CODE and out["cells"][2] == TAIL
+    payload["rewritten"] = {"1": "faux"}
+    path.write_text(json.dumps(payload), encoding="utf-8")
+    assert sn.main([str(path)]) == 2
+    assert "seules les cellules markdown se reecrivent" in capsys.readouterr().out
+
+
 def test_out_of_range_bounds_are_refused(tmp_path, capsys):
     _write(tmp_path, _nb())
     plan = _plan(tmp_path, [{"path": "o.ipynb", "cells": [{"from": [0, 7]}]}])
