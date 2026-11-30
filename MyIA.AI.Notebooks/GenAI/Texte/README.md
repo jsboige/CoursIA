@@ -91,6 +91,7 @@ Les lettres prolongent le numéro nu du même palier. Les prérequis techniques 
 
 ### Autour de 13
 - **13b — [13b_Agent_Evaluation.ipynb](13b_Agent_Evaluation.ipynb)** : Versant **mesure** du 13 : taux de succès par correcteur déterministe, coût par trajectoire (tours/appels/tokens/latence), delta d'ablation (retrait d'un moteur de la boîte à outils) et sûreté (instruction hostile dissimulée dans le contenu d'un outil) ; route LLM déclarée à l'exécution (routeur DeepSeek self-hosted, repli OpenAI gpt-5.2 affiché), juge LLM avec garde-fou anti-biais A/B puis B/A, 3 exercices C.1 — **45 min**
+- **13c — [13c_Agent_Gouvernance-Python.ipynb](13c_Agent_Gouvernance-Python.ipynb)** : Versant **contrôle** du 13 : une boucle d'outils simulée et instrumentée (trace, coût, horloge), trois dérives qu'une garde sur le nombre de tours ne voit pas, trois détecteurs qui lisent la trace et coupent tôt (répétition, série d'échecs, vitesse de dépense) avec le coût évité mesuré, un gouverneur de budget à trois échelles (accepter, dégrader, refuser, arrêter), fiabilité d'une chaîne d'appels (`p ** n`) et effet des réessais vérifié par Monte Carlo ; CPU seul, sans appel réseau ni clé, 3 exercices C.1 — **60 min**
 
 ### Autour de 14
 - **14b — [14b_Paginated_Memory-Python.ipynb](14b_Paginated_Memory-Python.ipynb)** : Mémoire paginée d'agent (Python) — fenêtre glissante, résumé progressif, éviction LRU/MRU, mémoire vectorielle paginée, mémoire multi-domaine ; 3 exercices (#18330) — **70 min**

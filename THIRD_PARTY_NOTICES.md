@@ -148,27 +148,38 @@ du code de ce dépôt. Les poids **ne sont pas** commités dans l'arbre (téléc
 | **Whisper** (large-v3, medium, base, small, tiny) | OpenAI | HF `openai/whisper-large-v3` | **Apache-2.0** | ⚠️ Note : API OpenAI Whisper = payante ; **poids open-source = Apache-2.0** |
 | **faster-whisper** (CTranslate2 conversion) | SYSTRAN (Guillaume Klein) | HF `SYSTRAN/faster-whisper-large-v3` | **MIT** | Permissif (code de conversion) ; les poids sous-jacents Whisper restent Apache-2.0 |
 
-### 5.4 Synthèse — modèles à restriction commerciale ⚠️
+### 5.4 Synthèse — licences à restriction commerciale ⚠️
 
-Avant publication open-courseware (EPIC #4208), revue obligatoire pour les
-modèles suivants dont la licence **interdit ou restreint l'usage commercial** :
+Décision du mainteneur du 29/11 (#29310, réponse à Q230) : **quand une licence
+n'interdit pas un usage d'enseignement non commercial, on l'utilise ou on le
+publie**, avec la mention « produit à fin d'enseignement, sans usage commercial ».
+**Une interdiction écrite reste une interdiction** : exclusion de territoire,
+interdiction de redistribuer, dépôt sans licence (aucune permission par défaut).
 
-| Modèle | Restriction | Action requise |
-|--------|-------------|----------------|
-| **SD XL Turbo** | NC par défaut | Membership Stability AI ou exclure |
-| **SD 3.5 Large** | < $1M revenu annuel gratuit | Vérifier seuil de l'entité qui distribue |
-| **SVD 1.1** | < $1M revenu annuel gratuit | Idem |
-| **FLUX.1-dev** | Poids NC (outputs commercial OK) | Documenter clairement |
-| **MusicGen** | Poids CC-BY-NC-4.0 | Exclure ou obtenir licence Meta |
-| **Coqui XTTS v2** | CPML custom | Lire CPML ; vérifier compatibilité distribution |
-| **FishAudio S2-Pro** | Research-only | Exclure (commercial = licence séparée) |
-| **HunyuanVideo 1.5** | Tencent custom | Lire LICENSE amont intégralement |
-| **LTX-Video** | Custom non-standard SPDX | Lire `LTX-Video-Open-Weights-License-0.X.txt` |
-| **SongGeneration 2 / LeVo** | _à confirmer_ (Tencent custom probable) | Vérifier post-publication model card |
-| **Chatterbox Turbo** | _à confirmer_ (HF gated) | Re-vérifier page HF post-auth |
-| **Z-Image** | _à confirmer_ (HF gated) | Re-vérifier page HF post-auth |
-| **SkyTNT MIDI** | _à confirmer_ (HF gated) | Re-vérifier page HF post-auth |
-| **TADA 3B ML** | _à confirmer_ (card introuvable) | Identifier la bonne source upstream |
+Le tableau a été réécrit le 29/11 : chaque licence est **lue à la source** (fichier de
+licence du dépôt amont ou page du modèle), et chaque restriction est **citée mot pour
+mot**. La colonne « Statut pour notre usage » porte la décision appliquée à un dépôt
+d'enseignement qui publie en open courseware, sans but lucratif. Les copies archivées
+des licences lues sont dans le gisement partagé
+`G:/Mon Drive/MyIA/IA/Bibliographie IA/Légal/` (chemins complets dans le corps de la PR
+de cette livraison).
+
+| Modèle | Licence lue à la source | Restriction écrite (citée) | Statut pour notre usage d'enseignement non commercial |
+|--------|-------------------------|---------------------------|--------------------------------------------------------|
+| **SD XL Turbo** | Stability AI Community License (accord du 5/07/2024), dépôt `stabilityai/sdxl-turbo` | « Stability AI grants You a non-exclusive, worldwide, non-transferable, non-sublicensable, revocable and royalty-free limited license … for any Research or Non-Commercial Purpose » ; l'usage commercial exige une inscription, et toute licence cesse au-delà de « USD $1,000,000 in annual revenue » | **Autorisé avec mention** — redistribution : copie de l'accord, fichier « Notice », mention « Powered by Stability AI » |
+| **SD 3.5 Large** | Stability AI Community License (5/07/2024), dépôt `stabilityai/stable-diffusion-3.5-large` | mêmes clauses que ci-dessus | **Autorisé avec mention** — mêmes obligations d'attribution |
+| **SVD 1.1** | Stability AI Community License (5/07/2024), dépôt `stabilityai/stable-video-diffusion-img2vid-xt-1-1` | mêmes clauses que ci-dessus | **Autorisé avec mention** — mêmes obligations d'attribution |
+| **FLUX.1-dev** | FLUX.1 [dev] Non-Commercial License v1.1.1, dépôt `black-forest-labs/FLUX.1-dev` | « You may only access, use, Distribute, or create Derivatives of the FLUX.1 [dev] Model or Derivatives for Non-Commercial Purposes. » ; la définition exclut les usages « directly or indirectly connected to any commercial activities, business operations, or employment responsibilities » ; les « Outputs » restent utilisables « for any purpose (including for commercial purposes) » | **Autorisé avec mention** — pas d'exclusion de territoire ; redistribution : copie de la licence et « Attribution Notice » BFL |
+| **MusicGen** | poids **CC-BY-NC-4.0**, code MIT — carte `facebook/musicgen-large` (« model weights are released under CC-BY-NC 4.0 ») | « NonCommercial means not primarily intended for or directed towards commercial advantage or monetary compensation » | **Autorisé avec mention** — attribution Creative Commons (crédit, licence, lien) exigée |
+| **Coqui XTTS v2** | Coqui Public Model License 1.0.0, dépôt `coqui/XTTS-v2` | « This license allows only non-commercial use of a machine learning model and its outputs. » ; « Use for revenue-generating activity, including projects directly funded by government grants, is not a non-commercial purpose. » ; ni sous-licence ni transfert | **Autorisé avec mention** — toute copie transmise doit inclure les conditions ou leur URL (`https://coqui.ai/cpml.txt`) |
+| **FishAudio S2-Pro** | Fish Audio Research License (7/03/2026), dépôt `fishaudio/s2-pro` | concession mondiale et gratuite « for any Research or Non-Commercial Purpose » ; distribution encadrée : copie de l'accord, fichier « Notice » et mention « Built with Fish Audio » | **Autorisé avec mention** — aligné sur `docs/genai/audio-fish-decision.md`, qui juge le modèle compatible |
+| **HunyuanVideo 1.5** | Tencent Hunyuan Community License (21/11/2025), dépôt `tencent/HunyuanVideo-1.5` | « THIS LICENSE AGREEMENT DOES NOT APPLY IN THE EUROPEAN UNION, UNITED KINGDOM AND SOUTH KOREA » ; « You must not use, reproduce, modify, distribute, or display the Tencent Hunyuan Works, Output or results of the Tencent Hunyuan Works outside the Territory. » | **Exclu** — exclusion de territoire écrite ; l'accord de `tencent/HunyuanVideo` (3/12/2024) porte la même clause |
+| **LTX-Video** | LTXV Open Weights License 0.X (15/04/2025), dépôt `Lightricks/LTX-Video` | concession « for any purpose, subject to the restrictions set forth in Attachment A » ; les entités dont le chiffre d'affaires annuel atteint « $10,000,000 » doivent prendre une licence commerciale | **Autorisé avec mention** — redistribution : copie de l'accord et restrictions d'usage à reprendre |
+| **SongGeneration 2 / LeVo** | **licence non lue** — le dépôt `tencent/SongGeneration` n'est pas accessible sans authentification (HTTP 401) | aucune permission établie : le texte de la licence n'a pas pu être lu à la source | **Exclu** — à reprendre quand le dépôt s'ouvre ; aucun poids de ce modèle avant lecture de sa licence |
+| **Chatterbox Turbo** | MIT — carte `ResembleAI/chatterbox` (`license: mit`) et GitHub `resemble-ai/chatterbox` (« Copyright (c) 2025 Resemble AI ») ; le dépôt `resemble-ai/chatterbox` cité ici n'est pas accessible (HTTP 401) | aucune restriction commerciale | **Aucune restriction commerciale** |
+| **Z-Image** | Apache-2.0 — carte `Tongyi-MAI/Z-Image` (`license: apache-2.0`) et GitHub `Tongyi-MAI/Z-Image` ; le dépôt `alibaba-pai/Z-Image` cité ici n'est pas accessible (HTTP 401) | aucune restriction commerciale | **Aucune restriction commerciale** — source corrigée |
+| **SkyTNT MIDI** | Apache-2.0 — carte `skytnt/midi-model` : en-tête `license: apache-2.0`, champ « Developed by » : SkyTNT ; le dépôt `Skywork/SkyTNT-01-Midi` cité ici n'est pas accessible (HTTP 401) | aucune restriction commerciale | **Aucune restriction commerciale** — l'attribution « Skywork (Kunlun Inc.) » du tableau n'est pas confirmée par la source publique |
+| **TADA 3B ML** | Llama 3.2 Community License (25/09/2024), dépôt `HumeAI/tada-3b-ml` (carte `license: llama3.2`) | concession « non-exclusive, worldwide, non-transferable and royalty-free » ; au-delà de « 700 million monthly active users », il faut demander une licence à Meta ; attribution « Built with Llama » | **Aucune restriction commerciale** — le modèle de base Llama 3.2 doit être accepté au préalable auprès de Meta ; source identifiée (`HumeAI/tada-3b-ml`, TTS Hume AI bâti sur Llama 3.2), le tableau la donnait introuvable |
 
 ### 5.5 Méthodologie de vérification
 
