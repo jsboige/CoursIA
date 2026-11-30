@@ -1,4 +1,4 @@
-- name: "Marches-01 Le retour de Polya au probleme final de Watson"
+- name: "Marches-01 Retour Polya Watson"
   family: Probas/Applications
   python: MyIA.AI.Notebooks/Probas/Applications/Marches-01-Retour-Polya-Watson-Python.ipynb
   csharp: MyIA.AI.Notebooks/Probas/Applications/Marches-01-Retour-Polya-Watson-CSharp.ipynb
