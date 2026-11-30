@@ -351,3 +351,143 @@ def test_une_lecture_qui_echoue_ne_devient_pas_une_duree_nulle(monkeypatch):
     assert lu is None
     assert provenance == ""
     assert "absent" in motif
+
+
+# ---------------------------------------------------------------------------
+# Écarts de la revue Hermes du 30/11 (#29586)
+# ---------------------------------------------------------------------------
+
+def _traces(tmp_path, *enregistrements):
+    """Écrit un fichier de traces (JSONL) et rend son chemin."""
+    chemin = tmp_path / "traces.jsonl"
+    chemin.write_text(
+        "".join(json.dumps(e) + "\n" for e in enregistrements),
+        encoding="utf-8",
+    )
+    return str(chemin)
+
+
+def _ligne(rapport, numero):
+    for pr in rapport["prs"]:
+        if pr["numero"] == numero:
+            return pr
+    raise AssertionError(f"PR absente du rapport : {numero}")
+
+
+def test_une_trace_muette_ne_produit_pas_un_zero(tmp_path):
+    """Une trace qui nomme un modèle mais porte aucun compteur ne vaut pas 0.
+
+    Avant la correction, la ligne sortait `tokens=0` avec la trace en
+    provenance : un lecteur y lisait « ce modèle n'a consommé aucun token ».
+    """
+    traces = _traces(tmp_path, {"model": "glm-5.3", "issue": 102, "verdict": "approve"})
+    rapport = _mesurer(traces)
+    ligne = _ligne(rapport, 102)
+    assert ligne["tokens"] is None
+    assert "non mesuré" in ligne["tokens_source"]
+    modeles = rapport["colonnes"]["5_tokens_par_modele"]["modeles"]
+    assert modeles["glm-5.3"]["tokens"] is None
+    assert "non mesuré" in modeles["glm-5.3"]["tokens_source"]
+    assert rapport["colonnes"]["5_tokens_par_modele"]["mesures"] == 0
+
+
+def test_le_verificateur_est_appare_par_issue_et_publie_son_verdict(tmp_path):
+    """Le critique n'est jamais dans le `model_used` du corps : il est apparié
+    par issue, et ses tokens comme son refus remontent dans la ligne."""
+    traces = _traces(tmp_path,
+                     {"model_used": "glm-5.3", "usage": {"total_tokens": 1000},
+                      "verdict": "approve", "issue": 102},
+                     {"model_used": "glm-5.3-critic", "usage": {"total_tokens": 156251},
+                      "verdict": "reject", "issue": 102})
+    rapport = _mesurer(traces)
+    ligne = _ligne(rapport, 102)
+    assert ligne["tokens"] == 1000
+    assert ligne["tokens_verification"] == 156251
+    assert ligne["modeles_verification"] == ["glm-5.3-critic"]
+    # Le refus du gate est le verdict du critique (et non celui du producteur).
+    assert ligne["refus"] is True
+    assert ligne["refus_source"] == traces
+    c6 = rapport["colonnes"]["6_refus_du_gate"]
+    assert c6["prs_avec_refus"] == 1
+    modeles = rapport["colonnes"]["5_tokens_par_modele"]["modeles"]
+    assert modeles["glm-5.3"]["tokens_verification"] == 156251
+    assert modeles["glm-5.3"]["modeles_verification"] == ["glm-5.3-critic"]
+
+
+def test_un_verificateur_sans_verdict_ne_voile_pas_le_refus_du_producteur(tmp_path):
+    """Un critique muet ne remplace pas un refus mesuré par le producteur."""
+    traces = _traces(tmp_path,
+                     {"model_used": "glm-5.3", "usage": {"total_tokens": 1000},
+                      "verdict": "reject", "issue": 102},
+                     {"model_used": "glm-5.3-critic", "usage": {"total_tokens": 5},
+                      "issue": 102})
+    rapport = _mesurer(traces)
+    ligne = _ligne(rapport, 102)
+    assert ligne["refus"] is True
+    assert ligne["tokens"] == 1000
+    assert ligne["tokens_verification"] == 5
+
+
+def test_la_colonne_3_ignore_les_prs_aux_revues_incompletes():
+    """Fail-closed : une PR dont les revues n'ont pas été lues en entier ne
+    compte aucune cause — la colonne 3 n'est pas plus affirmative que la
+    colonne 2 sur la même PR."""
+    reponses = json.loads(json.dumps(REPONSES))
+    items = reponses[CLE_RECHERCHE]["items"]
+    corps_106 = ("Grain: LIGHT/test — lane myia-ai-01:nb-coder — prev: MED/test #28303\n\n"
+                 "model_used: `glm-5.3`\n")
+    pr106 = _pr(106, "closed", corps_106, "2026-11-27T10:00:00Z",
+                "2026-11-28T10:00:00Z", "2026-11-28T10:00:00Z", "sha106")
+    items.append(pr106)
+    reponses[CLE_RECHERCHE]["total_count"] = len(items)
+    reponses[f"/repos/{REPO}/pulls/106"] = pr106
+    reponses[f"/repos/{REPO}/pulls/106/files?per_page=100"] = _carnets("SL-06")
+    reponses[f"/repos/{REPO}/pulls/106/reviews?per_page=100"] = [
+        {"user": {"login": "myia-ai-01"}, "state": "CHANGES_REQUESTED",
+         "body": "la prose du markdown est a reprendre", "submitted_at": "2026-11-28T09:00:00Z"},
+    ] + [
+        {"user": {"login": "myia-ai-01"}, "state": "APPROVED",
+         "body": "ok", "submitted_at": "2026-11-28T08:00:00Z"}
+        for _ in range(99)
+    ]
+    source = organ.SourceFixtures(reponses)
+    index, provenance = organ.lire_traces(None)
+    rapport = organ.mesurer(source, REPO, (LANE,), SINCE, JUSQU_A, 100, index, provenance, {})
+    c2 = rapport["colonnes"]["2_demandes"]
+    c3 = rapport["colonnes"]["3_causes"]
+    assert 106 in c2["revues_incompletes"]
+    assert 106 in c3["prs_revues_incompletes"]
+    # La cause de la PR 106 n'est pas comptée ; celle de la PR 102 l'est.
+    assert c3["comptes"]["prose"] == 1
+    assert c3["demandes"] == 2
+
+
+def test_le_classement_compte_les_occurrences_et_classe_le_plus_frequent():
+    """La cause retenue est la plus fréquente dans le corps, pas la première
+    qui matche : une réserve « sur la prose » qui contient « exécution » est
+    classée `prose`, pas `compile`."""
+    assert organ.classer_cause("réserve sur la prose ajoutée")[0] == "prose"
+    assert organ.classer_cause("la prose recopie des versions et des temps")[0] == "prose"
+    assert organ.classer_cause("la cellule 4 ne compile pas en execution")[0] == "compile"
+    assert organ.classer_cause("un seul point, de périmètre : le toolchain")[0] == "structure"
+    assert organ.classer_cause("merci pour le travail")[0] == "autre"
+
+
+def test_le_motif_papermill_absent_dit_ce_qui_manque():
+    """Un carnet lu sans `metadata.papermill.duration` porte le motif
+    « clé absente » — jamais une chaîne vide muette."""
+    source = organ.SourceFixtures(REPONSES)
+    index, provenance = organ.lire_traces(None)
+    rapport = organ.mesurer(
+        source, REPO, (LANE,), SINCE, JUSQU_A, 100, index, provenance, {},
+        lecture_carnet=lambda sha, chemin: ({"metadata": {}}, f"git show {sha}:{chemin}", ""),
+    )
+    ligne = _ligne(rapport, 101)
+    assert ligne["papermill_duration_s"] is None
+    assert ligne["papermill_motif"] == "clé absente"
+
+
+def test_extraire_lane_accepte_les_backticks():
+    """Le tag `Grain:` peut écrire la lane entre backticks."""
+    assert organ.extraire_lane("Grain: DEEP/guard — lane `myia-ai-01:vllm`") == "myia-ai-01:vllm"
+    assert organ.extraire_lane("Grain: DEEP/guard — lane myia-ai-01:nb-coder") == "myia-ai-01:nb-coder"

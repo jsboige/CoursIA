@@ -32,17 +32,31 @@ Les six colonnes
 2. Parmi les mergées : sans aucune demande de changements, avec au moins une.
 3. Demandes de changements **par cause** : la cause est lue dans le corps de la
    revue et classée par une liste **fermée** écrite dans l'organe
-   (`compile`, `structure`, `prose`, `navigation`, `organe de garde`, et
-   `autre` quand rien ne classe).
+   (`prose`, `structure`, `navigation`, `organe de garde`, `compile`, et
+   `autre` quand rien ne classe). Le classement **compte** les occurrences de
+   chaque cause et retient la plus fréquente ; à égalité, la première dans
+   cet ordre l'emporte (ordre du plus spécifique au plus général). Une PR
+   dont les revues n'ont pas été lues en entier **ne compte aucune cause**,
+   comme elle ne compte pas dans le dénominateur de la colonne 2.
 4. Durée par carnet : ouverture → merge de la PR, et
    `metadata.papermill.duration` du carnet **au commit de merge**.
 5. Tokens par modèle : `model_used` du corps de la PR ; les tokens eux-mêmes
    vivent dans les traces du driver et du relais, **hors de ce dépôt** — ils
    sont lus uniquement par un chemin passé en argument (`--traces`), et la
    cellule porte « non mesuré » quand ce chemin est absent ou muet.
-   **Jamais une estimation.**
-6. Refus du gate : lus dans la **même** trace, même règle ; « non mesuré » si
-   la trace est absente ou muette.
+   **Jamais une estimation.** Les tokens du **vérificateur** (`*-critic`) sont
+   tenus à part : ils n'appartiennent pas au modèle producteur.
+6. Refus du gate : le verdict du **vérificateur** (`*-critic`) lu dans la
+   **même** trace, même règle ; à défaut de mesure de sa part, celui du
+   producteur. « non mesuré » si la trace est absente ou muette.
+
+Appariement trace ↔ PR
+-----------------------
+
+Les traces sont appariées à la PR **par issue**, pas par `(issue, modèle)` :
+le vérificateur n'apparaît jamais dans le `model_used` du corps de PR (le
+corps cite le producteur), et un appariement par modèle le rendait
+invisible — avec lui les tokens et le refus qu'il porte.
 
 Lecture honnête que le rapport porte lui-même
 ---------------------------------------------
@@ -57,7 +71,8 @@ Lecture honnête que le rapport porte lui-même
   cause, pour qu'un lecteur puisse contester le classement ;
 - une PR dont les revues n'ont pas été lues en entier sort du dénominateur
   (`revues_incompletes`), jamais classée « sans demande de changements » sur
-  un préfixe ;
+  un préfixe — et **ne compte aucune cause** : la colonne 3 n'est pas plus
+  affirmative que la colonne 2 sur la même PR ;
 - la population est la **fenêtre** : `--max-prs` borne la dépense, et la
   troncature est dite (`tronquee`) — une part calculée sur un échantillon
   tronqué n'est pas la part de la fenêtre ;
@@ -103,20 +118,28 @@ A_REESSAYER = (403, 429, 500, 502, 503, 504)
 RETOUR_QUOTA_EPUISE = 3
 NON_MESURE = "non mesuré"
 
-# Liste fermée des causes : la PREMIÈRE cause dont un motif tombe dans le corps
-# de la revue l'emporte (ordre figé, donc classement déterministe). « autre »
-# recueille tout ce que rien ne classe — jamais une cause inventée.
+# Liste fermée des causes. L'ordre est **du plus spécifique au plus général** :
+# `compile` est en dernier parce que ses motifs (`exécution`, `import`,
+# `dépendance`…) sont ceux qui reviennent le plus souvent par hasard ; `prose`
+# et `structure` passent donc avant lui. « autre » recueille tout ce que rien
+# ne classe — jamais une cause inventée.
+#
+# Le classement ne retient plus la PREMIÈRE cause qui matche : il compte les
+# occurrences de chaque cause et retient celle qui en a le plus (égalité :
+# la première dans l'ordre ci-dessus). Sans cela, une réserve « sur la prose »
+# qui contient le mot « exécution » était comptée en `compile`
 MOTIFS_CAUSE: tuple[tuple[str, str], ...] = (
-    ("compile", r"compil|build|kernel|ex[ée]cution|exec\b|syntax|import|traceback|d[ée]pendance|package"),
-    ("structure", r"structure|plan\b|dossier|organisation|ordre des|s[ée]quence|sc[ée]nari|lecture du carnet|cellule"),
     ("prose", r"prose|r[ée]cit|markdown|interpr[ée]tation|documentation|apprenant|p[ée]dagog|texte"),
+    ("structure", r"structure|plan\b|dossier|organisation|ordre des|s[ée]quence|sc[ée]nari|lecture du carnet|cellule|p[ée]rim[èe]tre|scope"),
     ("navigation", r"navigation|lien|ancre|table des mati[èe]res|readme|index|chemin|serie|s[ée]rie"),
     ("organe de garde", r"guard|gate|organe|check_unaddressed|ratchet|\bci\b|lint|pre-commit|merge-gate"),
+    ("compile", r"compil|build|kernel|ex[ée]cution|exec\b|syntax|import|traceback|d[ée]pendance|package"),
 )
 MOTIFS_COMPILE = tuple((cause, re.compile(motif, re.IGNORECASE)) for cause, motif in MOTIFS_CAUSE)
 
 MOTIF_MODEL = re.compile(r"model_used\s*[:=]\s*`?([^\s`|]+)", re.IGNORECASE)
-MOTIF_LANE = re.compile(r"lane\s+([\w.-]+:[\w.-]+)")
+# Le tag `Grain:` peut écrire la lane entre backticks (``lane `myia-ai-01:vllm` ``)
+MOTIF_LANE = re.compile(r"lane\s+`?([\w.-]+:[\w.-]+)`?")
 
 _TOKEN: str | None = None
 
@@ -247,14 +270,23 @@ def classer_cause(corps: str | None) -> tuple[str, str]:
     Rend `(cause, motif)`. `motif` est le **motif** qui a déclenché le
     classement (le texte trouvé), pas une explication : un lecteur peut
     contester le classement sur la pièce. `"autre"` ne porte aucun motif.
+
+    Le classement **compte** les occurrences de chaque cause et retient celle
+    qui en a le plus ; à égalité, la première dans l'ordre de
+    `MOTIFS_CAUSE` l'emporte (du plus spécifique au plus général). Compter
+    plutôt que prendre la première qui matche évite qu'une réserve « sur la
+    prose » qui contient le mot « exécution » soit comptée en `compile`.
     """
     if not corps:
         return "autre", ""
+    meilleure = None
     for cause, motif in MOTIFS_COMPILE:
-        trouve = motif.search(corps)
-        if trouve:
-            return cause, trouve.group(0)
-    return "autre", ""
+        trouves = motif.findall(corps)
+        if trouves and (meilleure is None or len(trouves) > meilleure[0]):
+            meilleure = (len(trouves), cause, trouves[0])
+    if meilleure is None:
+        return "autre", ""
+    return meilleure[1], meilleure[2]
 
 
 def extraire_model_used(corps: str | None) -> str | None:
@@ -446,12 +478,14 @@ def lire_traces(chemin: str | None) -> tuple[dict, str]:
     agrégé: dict[str, dict] = {}
     for (_issue, modele), entree in index.items():
         cible = agrégé.setdefault(modele, {
-            "tokens": 0, "tokens_mesures": 0, "tokens_source": chemin,
+            # Comme dans l'index par issue : aucun compteur lu => `None`.
+            "tokens": None, "tokens_mesures": 0, "tokens_source": chemin,
             "refus": None, "refus_source": f"{NON_MESURE} ({chemin})",
             "refus_mesure": 0, "runs": [],
         })
-        cible["tokens"] += entree["tokens"]
-        cible["tokens_mesures"] += entree["tokens_mesures"]
+        if entree["tokens"] is not None:
+            cible["tokens"] = (cible["tokens"] or 0) + entree["tokens"]
+            cible["tokens_mesures"] += entree["tokens_mesures"]
         cible["runs"].extend(entree["runs"])
         if entree["refus_mesure"]:
             cible["refus"] = bool(cible["refus"]) or bool(entree["refus"])
@@ -469,7 +503,10 @@ def _ajouter_trace(index: dict, enregistrement: dict, chemin: str) -> None:
         return
     cle = (int(issue), str(modele))
     entree = index.setdefault(cle, {
-        "tokens": 0,
+        # `tokens` reste `None` tant qu'aucun compteur n'a été lu : une trace
+        # muette ne doit JAMAIS produire un zéro (le zéro se lirait « ce modèle
+        # n'a consommé aucun token »).
+        "tokens": None,
         "tokens_mesures": 0,
         "tokens_source": chemin,
         "refus": None,
@@ -500,7 +537,7 @@ def _ajouter_trace(index: dict, enregistrement: dict, chemin: str) -> None:
                 tokens = valeur
                 break
     if tokens is not None:
-        entree["tokens"] += tokens
+        entree["tokens"] = (entree["tokens"] or 0) + tokens
         entree["tokens_mesures"] += 1
 
     verdict = enregistrement.get("verdict")
@@ -522,6 +559,120 @@ def _ajouter_trace(index: dict, enregistrement: dict, chemin: str) -> None:
         "tokens": tokens, "role": enregistrement.get("_role"), "source": chemin,
     })
     entree["trace_source"] = chemin
+
+
+# --------------------------------------------------------------------------
+# Agrégation par issue
+# --------------------------------------------------------------------------
+
+def _est_verificateur(modele: str) -> bool:
+    """Un modèle de **vérification** (`*-critic`, `*-verifier`).
+
+    Le vérificateur n'apparaît jamais dans le `model_used` du corps de PR (le
+    corps cite le producteur) : l'appariement par `(issue, modèle)` le rendait
+    invisible, et avec lui les tokens et le refus qu'il porte.
+    """
+    nom = str(modele).lower()
+    return "critic" in nom or "verif" in nom
+
+
+def _fusionner_refus(actuel: bool | None, nouveau: bool | None) -> bool | None:
+    """Fusionne deux refus : un refus mesuré vaut `True` dès qu'une mesure le
+    dit ; une mesure absente ne remplace jamais un refus mesuré."""
+    if nouveau is None:
+        return actuel
+    if actuel is None:
+        return bool(nouveau)
+    return bool(actuel) or bool(nouveau)
+
+
+def _agregats_par_issue(index: dict) -> dict[int, dict]:
+    """Agrège les traces d'un index **par issue**.
+
+    Rend `{numéro de PR: {...}}`. Chaque agrégat porte :
+    - `tokens` / `tokens_mesures` / `tokens_source` : les tokens du **modèle
+      producteur** de la PR ;
+    - `tokens_verification` / `tokens_verification_source` : ceux du ou des
+      **modèles de vérification** (le critique) ;
+    - `refus_producteur` et `refus_verification` : les verdicts lus dans les
+      mêmes traces, tenus séparés ;
+    - `modeles` / `modeles_verification` : les noms des modèles lus.
+
+    `tokens` reste `None` tant qu'aucun compteur n'a été lu : une trace muette
+    ne produit jamais un zéro.
+    """
+    agregats: dict[int, dict] = {}
+    for cle, entree in index.items():
+        if not isinstance(cle, tuple) or len(cle) != 2 or not isinstance(cle[0], int):
+            continue
+        issue, modele = int(cle[0]), str(cle[1])
+        verification = _est_verificateur(modele)
+        cible = agregats.setdefault(issue, {
+            "tokens": None, "tokens_mesures": 0, "tokens_source": "",
+            "tokens_verification": None, "tokens_verification_source": "",
+            "tokens_verification_mesures": 0,
+            "refus_producteur": None, "refus_producteur_source": "", "refus_producteur_mesure": 0,
+            "refus_verification": None, "refus_verification_source": "", "refus_verification_mesure": 0,
+            "modeles": [], "modeles_verification": [],
+        })
+        tokens = entree.get("tokens")
+        if tokens is not None:
+            if verification:
+                cible["tokens_verification"] = (cible["tokens_verification"] or 0) + tokens
+                cible["tokens_verification_source"] = entree.get("tokens_source", "")
+                cible["tokens_verification_mesures"] += entree.get("tokens_mesures", 0)
+            else:
+                cible["tokens"] = (cible["tokens"] or 0) + tokens
+                cible["tokens_mesures"] += entree.get("tokens_mesures", 0)
+                cible["tokens_source"] = entree.get("tokens_source", "")
+        refus = entree.get("refus")
+        if refus is not None:
+            if verification:
+                cible["refus_verification"] = _fusionner_refus(cible["refus_verification"], refus)
+                cible["refus_verification_source"] = entree.get("refus_source", "")
+                cible["refus_verification_mesure"] += entree.get("refus_mesure", 0)
+            else:
+                cible["refus_producteur"] = _fusionner_refus(cible["refus_producteur"], refus)
+                cible["refus_producteur_source"] = entree.get("refus_source", "")
+                cible["refus_producteur_mesure"] += entree.get("refus_mesure", 0)
+        cible["modeles"].append(modele)
+        if verification:
+            cible["modeles_verification"].append(modele)
+    return agregats
+
+
+def _trace_de_la_pr(agregats: dict[int, dict], index: dict, numero: int,
+                    modele: str | None) -> dict:
+    """La trace d'une PR : l'agrégat de l'issue, sinon la trace sans issue.
+
+    L'agrégat par issue prime : il additionne les modèles de la PR, y compris
+    le vérificateur. À défaut, on retombe sur la trace du modèle **sans**
+    issue (les traces older n'ont pas toujours le numéro).
+    """
+    agrege = agregats.get(numero)
+    if agrege:
+        return agrege
+    if modele:
+        trace = index.get((None, modele))
+        if trace:
+            # Forme de la trace **sans issue** : ramenée à la même structure.
+            return {
+                "tokens": trace.get("tokens"),
+                "tokens_mesures": trace.get("tokens_mesures", 0),
+                "tokens_source": trace.get("tokens_source", ""),
+                "tokens_verification": None,
+                "tokens_verification_source": "",
+                "tokens_verification_mesures": 0,
+                "refus_producteur": trace.get("refus"),
+                "refus_producteur_source": trace.get("refus_source", ""),
+                "refus_producteur_mesure": trace.get("refus_mesure", 0),
+                "refus_verification": None,
+                "refus_verification_source": "",
+                "refus_verification_mesure": 0,
+                "modeles": [modele],
+                "modeles_verification": [],
+            }
+    return {}
 
 
 # --------------------------------------------------------------------------
@@ -621,40 +772,50 @@ def mesurer(source: Source, repo: str, lanes: tuple[str, ...], since: str, until
             duree_ouverture_merge = round((fin - ouverture).total_seconds() / 3600.0, 2)
 
         modele = extraire_model_used(corps)
-        trace = traces_index.get((numero, modele), {}) if modele else {}
-        if not trace and modele:
-            trace = traces_index.get((None, modele), {})
-        tokens = trace.get("tokens")
-        tokens_source = (trace.get("tokens_source") if tokens is not None
-                         else f"{NON_MESURE} ({traces_provenance})")
-        refus = trace.get("refus")
-        refus_source = (trace.get("refus_source") if refus is not None
-                        else f"{NON_MESURE} ({traces_provenance})")
-        refus_mesure = trace.get("refus_mesure", 0)
         papermill_entree = papermill.get(numero, {})
         if traces_par_pr and numero in traces_par_pr:
             traces_index_pr, traces_prov_pr = lire_traces(str(traces_par_pr[numero]))
         else:
             traces_index_pr, traces_prov_pr = traces_index, traces_provenance
-        trace = traces_index_pr.get((numero, modele), {}) if modele else {}
-        if not trace and modele:
-            trace = traces_index_pr.get((None, modele), {})
+        trace = _trace_de_la_pr(_agregats_par_issue(traces_index_pr), traces_index_pr,
+                                numero, modele)
         tokens = trace.get("tokens")
-        tokens_source = trace.get("tokens_source", f"{NON_MESURE} ({traces_prov_pr})")
-        refus = trace.get("refus")
-        refus_source = trace.get("refus_source", f"{NON_MESURE} ({traces_prov_pr})")
-        refus_mesure = trace.get("refus_mesure", 0)
+        tokens_source = (trace.get("tokens_source") if tokens is not None
+                         else f"{NON_MESURE} ({traces_prov_pr})")
+        tokens_verification = trace.get("tokens_verification")
+        tokens_verification_source = (trace.get("tokens_verification_source")
+                                      if tokens_verification is not None
+                                      else f"{NON_MESURE} ({traces_prov_pr})")
+        # Le refus du gate est le verdict du **vérificateur** (le critique) ;
+        # à défaut de mesure de sa part, celui du producteur. Les deux restent
+        # distincts dans l'agrégat : rien n'est confondu.
+        refus = trace.get("refus_verification")
+        refus_source = trace.get("refus_verification_source", "")
+        refus_mesure = trace.get("refus_verification_mesure", 0)
+        if refus is None:
+            refus = trace.get("refus_producteur")
+            refus_source = trace.get("refus_producteur_source", "")
+            refus_mesure = trace.get("refus_producteur_mesure", 0)
+        if refus is None:
+            refus_source = f"{NON_MESURE} ({traces_prov_pr})"
+        modeles_verification = trace.get("modeles_verification", [])
         if not papermill_entree and lecture_carnet is not None and fusionnee:
             sha = detail.get("merge_commit_sha")
             motif = ""
+            lu = False
             for chemin in carnets:
                 carnet, provenance, echec = lecture_carnet(sha, chemin)
+                if carnet is not None:
+                    lu = True
                 duree = duree_papermill(carnet) if carnet else None
                 if duree is not None:
                     papermill_entree = {"duree": duree, "provenance": provenance, "motif": ""}
                     break
                 motif = echec or motif
             else:
+                # Le carnet a été lu mais ne porte pas `metadata.papermill.duration`
+                # : le motif est « clé absente », pas une chaîne vide muette.
+                motif = motif or ("clé absente" if lu else "carnet absent du commit")
                 papermill_entree = {"duree": None, "provenance": "", "motif": motif}
         ligne = {
             "numero": numero,
@@ -673,6 +834,9 @@ def mesurer(source: Source, repo: str, lanes: tuple[str, ...], since: str, until
             "papermill_motif": papermill_entree.get("motif", ""),
             "tokens": tokens,
             "tokens_source": tokens_source,
+            "tokens_verification": tokens_verification,
+            "tokens_verification_source": tokens_verification_source,
+            "modeles_verification": modeles_verification,
             "refus": refus,
             "refus_source": refus_source,
             "refus_mesure": refus_mesure,
@@ -704,8 +868,13 @@ def synthese(lignes: list[dict], traces_provenance: str) -> dict:
     sans_demande = [l for l in mergees_examines if not l["demandes_de_changements"]]
     inexaminables = [l["numero"] for l in mergees if l.get("revues_incompletes")]
 
+    # Fail-closed, comme la colonne 2 : une PR dont les revues n'ont pas été
+    # lues en entier **ne compte pas** ses causes — on ne peut pas affirmer
+    # une cause sur une lecture incomplète. La colonne 3 ne peut pas être plus
+    # affirmative que la colonne 2 sur la même PR.
+    lignes_examinees = [l for l in lignes if not l.get("revues_incompletes")]
     causes = {cause: 0 for cause in CAUSES}
-    for ligne in lignes:
+    for ligne in lignes_examinees:
         for demande in ligne["demandes_de_changements"]:
             causes[demande["cause"]] = causes.get(demande["cause"], 0) + 1
 
@@ -720,6 +889,9 @@ def synthese(lignes: list[dict], traces_provenance: str) -> dict:
         trace = {
             "tokens": ligne["tokens"],
             "tokens_source": ligne["tokens_source"],
+            "tokens_verification": ligne.get("tokens_verification"),
+            "tokens_verification_source": ligne.get("tokens_verification_source", ""),
+            "modeles_verification": ligne.get("modeles_verification", []),
             "refus": ligne["refus"],
             "refus_source": ligne["refus_source"],
             "refus_mesure": ligne["refus_mesure"],
@@ -728,12 +900,22 @@ def synthese(lignes: list[dict], traces_provenance: str) -> dict:
             "prs": 0, "tokens": None,
             "tokens_source": f"{NON_MESURE} ({traces_provenance})",
             "tokens_par_pr": {},
+            "tokens_verification": None,
+            "tokens_verification_source": f"{NON_MESURE} ({traces_provenance})",
+            "modeles_verification": [],
             "refus": None,
             "refus_source": f"{NON_MESURE} ({traces_provenance})",
             "refus_mesure": 0,
             "issues_traces": [],
         })
         entree["prs"] += 1
+        if trace.get("tokens_verification") is not None:
+            entree["tokens_verification"] = ((entree["tokens_verification"] or 0)
+                                             + trace["tokens_verification"])
+            entree["tokens_verification_source"] = trace["tokens_verification_source"]
+        for nom in trace.get("modeles_verification") or []:
+            if nom not in entree["modeles_verification"]:
+                entree["modeles_verification"].append(nom)
         if trace.get("tokens") is not None:
             entree["tokens_par_pr"][str(ligne["numero"])] = {
                 "valeur": trace["tokens"], "provenance": trace["tokens_source"]}
@@ -768,7 +950,7 @@ def synthese(lignes: list[dict], traces_provenance: str) -> dict:
         "3_causes": {
             "comptes": causes,
             "demandes": sum(causes.values()),
-            "prs_avec_demande": sum(1 for l in lignes if l["demandes_de_changements"]),
+            "prs_avec_demande": sum(1 for l in lignes_examinees if l["demandes_de_changements"]),
             "prs_revues_incompletes": [l["numero"] for l in lignes if l["revues_incompletes"]],
             "liste_fermee": list(CAUSES),
             "provenance": "corps des revues CHANGES_REQUESTED ; une page pleine ne vaut pas lecture complète",
@@ -932,7 +1114,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"[QUOTA] quota GitHub épuisé, réinitialisation à {instant} — aucun relevé partiel",
               file=sys.stderr)
         return RETOUR_QUOTA_EPUISE
-    except (urllib.error.HTTPError, KeyError, OSError) as exc:
+    except (urllib.error.HTTPError, KeyError, OSError, subprocess.CalledProcessError) as exc:
         print(f"[ERREUR] lecture impossible : {exc}", file=sys.stderr)
         return 1
 
