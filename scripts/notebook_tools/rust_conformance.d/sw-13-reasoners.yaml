@@ -1,0 +1,197 @@
+# SW-13 Reasoners : raisonnement OWL, trois moteurs Rust contre la pile du
+# jumeau Python.
+#
+#   Python : owlrl (OWL 2 RL) + HermiT via OWLReady2 (OWL 2 DL) +
+#            `reasonable` par son binding Python  |  Rust : crates
+#            `reasonable` 0.4 et `growl` 0.10 (OWL 2 RL), modele d'axiomes
+#            `horned-owl` 5, raisonneur DL `rustdl` 0.4 sur un seul cas.
+#
+# Les deux carnets portent la meme structure de cellules (89 cellules, 31 de
+# code, memes rangs) : le carnet Rust est un portage cellule a cellule.
+#
+# Ce que ce registre compare : les compteurs de la construction du graphe
+# (classes, instances, triplets), le nombre de triplets charges de la Pizza
+# Ontology et ceux de la fermeture OWL 2 RL de `reasonable`, plus les trois
+# axiomes de propriete et la cloture transitive de la chaine de 10 elements.
+# Ces grandeurs sont independantes du moteur qui les produit : elles portent
+# sur le graphe et sur une fermeture OWL 2 RL.
+#
+# Ce qu'il ne compare pas, et pourquoi :
+#
+# - les figures propres a `growl` (126 triplets inferes sur l'ontologie de
+#   test, 5188 sur la Pizza Ontology, refus d'un graphe incoherent) : le
+#   jumeau Python ne peut pas les produire, sa cellule Growl declare le moteur
+#   « non disponible » et saute le test. Elles sont mesurees et lues dans le
+#   carnet Rust, declarees dans `twin_pairs.d/sw-13-reasoners.yaml`.
+# - `rustdl` (raisonneur OWL 2 DL) : mobilise sur un seul cas, sans
+#   equivalent cote Python mesurable sur le meme graphe (HermiT y repond par
+#   une exception du pont Java, pas par une valeur comparable).
+# - les triplets inferes par `reasonable` sur la Pizza Ontology complete :
+#   939 cote Python (binding Python de la crate, version 0.1) contre 934 cote
+#   Rust (crate 0.4.4). L'ecart est une difference de VERSION du moteur, pas
+#   de graphe : il est declare, pas compare sous tolerance.
+# - les durees : elles dependent de la machine et du profil de compilation
+#   (le noyau evcxr compile en `opt-level = 2`), et ne sont pas une grandeur
+#   de parite.
+# - la reponse de classification `cls-svf1` : le jumeau Python ecrit `True`,
+#   le carnet Rust `oui` (vocabulaire francais). La valeur est la meme, le
+#   jeton differe : la comparer exigerait une table de synonymes que cet
+#   organe n'a pas. Les deux reponses sont lues dans les carnets et concordent
+#   (oui pour les deux raisonneurs RL ; NON sur le contre-exemple a topping
+#   modifie).
+#
+# Le jumeau C# (SW-13-Reasoners-CSharp) n'est pas declare ici : il porte un
+# raisonnement RDFS forward-chaining sur sa propre structure, sans les
+# compteurs du jumeau Python. Son absence est un fait de perimetre, pas une
+# mesure manquante.
+- name: "SW-13 Reasoners"
+  family: SemanticWeb
+  python: MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-13-Reasoners-Python.ipynb
+  rust: MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-13-Reasoners-Rust.ipynb
+  measures:
+    - id: classes_definies
+      description: "Ontologie de test : nombre de classes OWL declarees"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: "(\\d+) classes définies"
+          transform: digits
+        rust:
+          cell: 7
+          pattern: "(\\d+) classes définies"
+          transform: digits
+    - id: instances_creees
+      description: "Ontologie de test : nombre d'individus ajoutes"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: "(\\d+) instances créées"
+          transform: digits
+        rust:
+          cell: 11
+          pattern: "(\\d+) instances créées"
+          transform: digits
+    - id: triplets_ontologie_test
+      description: "Ontologie de test : nombre de triplets du graphe de depart"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: "Total triples dans l'ontologie: (\\d+)"
+          transform: digits
+        rust:
+          cell: 11
+          pattern: "Total triplets dans l'ontologie : (\\d+)"
+          transform: digits
+    - id: reasonable_avant
+      description: "Fermeture `reasonable` : triplets soumis au raisonnement"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 35
+          pattern: "Triples avant raisonnement: (\\d+)"
+          transform: digits
+        rust:
+          cell: 16
+          pattern: "Triplets avant raisonnement : (\\d+)"
+          transform: digits
+    - id: reasonable_apres
+      description: "Fermeture `reasonable` : taille de la fermeture obtenue"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 35
+          pattern: "Triples après raisonnement: (\\d+)"
+          transform: digits
+        rust:
+          cell: 16
+          pattern: "Triplets après raisonnement : (\\d+)"
+          transform: digits
+    - id: reasonable_inferes
+      description: "Fermeture `reasonable` : nombre de triplets inferes"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 35
+          pattern: "Triples inférés: (\\d+)"
+          transform: digits
+        rust:
+          cell: 16
+          pattern: "Triplets inférés : (\\d+)"
+          transform: digits
+    - id: pizza_triplets
+      description: "Pizza Ontology complete : nombre de triplets charges"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 53
+          pattern: "Pizza Ontology chargee \\(copie locale vendoree\\) : (\\d+) triples"
+          transform: digits
+        rust:
+          cell: 53
+          pattern: "Pizza Ontology chargée \\(copie locale versionnée\\) : (\\d+) triplets"
+          transform: digits
+    - id: axiome_transitivite
+      description: "Axiome de propriete : A hasAncestor C derive de A -> B -> C"
+      tolerance: 0
+      reference: python
+      case_insensitive: true
+      sides:
+        python:
+          cell: 65
+          pattern: "Transitive\\s+\\(A hasAncestor C\\)\\s+: (\\w+)"
+          transform: text
+        rust:
+          cell: 65
+          pattern: "Transitivité \\(A hasAncestor C\\) : (\\w+)"
+          transform: text
+    - id: axiome_symetrie
+      description: "Axiome de propriete : la relation symetrique se materialise dans les deux sens"
+      tolerance: 0
+      reference: python
+      case_insensitive: true
+      sides:
+        python:
+          cell: 65
+          pattern: "Symetrique\\s+\\(B knows A\\)\\s+: (\\w+)"
+          transform: text
+        rust:
+          cell: 65
+          pattern: "Symétrie \\(B hasAncestor A\\) : (\\w+)"
+          transform: text
+    - id: axiome_inversion
+      description: "Axiome de propriete : owl:inverseOf materialise la reciproque"
+      tolerance: 0
+      reference: python
+      case_insensitive: true
+      sides:
+        python:
+          cell: 65
+          pattern: "Inverse\\s+\\(B hasChild A\\)\\s+: (\\w+)"
+          transform: text
+        rust:
+          cell: 65
+          pattern: "Inversion \\(B hasChild A\\) : (\\w+)"
+          transform: text
+    - id: chaine_paires_transitives
+      description: "Chaine de 10 elements : paires hasAncestor materialisees par la cloture transitive"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 65
+          pattern: "(\\d+) paires hasAncestor materialisees"
+          transform: digits
+        rust:
+          cell: 65
+          pattern: "(\\d+) paires hasAncestor matérialisées"
+          transform: digits
