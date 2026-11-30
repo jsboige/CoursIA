@@ -103,7 +103,6 @@ accessibles en local avec `--detail-cle` (sortie a ne pas committer).
 | Lean | 137 | 109 | 28 | 1 | 5 | 4 | 12 | 18 |
 | ML-Training-Pipeline | 18 | 11 | 7 | 0 | 0 | 0 | 1 | 7 |
 | ML.Net | 15 | 12 | 3 | 1 | 0 | 0 | 2 | 2 |
-| Mathematiques | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Metajeux | 7 | 5 | 2 | 1 | 0 | 0 | 1 | 0 |
 | MyIA.AI.Notebooks/GameTheory | 67 | 45 | 22 | 2 | 3 | 3 | 8 | 11 |
 | MyIA.AI.Notebooks/IIT | 6 | 1 | 5 | 0 | 0 | 0 | 0 | 5 |
@@ -135,6 +134,7 @@ accessibles en local avec `--detail-cle` (sortie a ne pas committer).
 | SmartContracts | 31 | 10 | 21 | 0 | 3 | 17 | 19 | 17 |
 | SocialChoice | 12 | 6 | 6 | 0 | 0 | 0 | 5 | 1 |
 | Structures | 3 | 3 | 0 | 0 | 0 | 0 | 0 | 0 |
+| SymPy | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 |
 | SymbolicLearning | 20 | 7 | 13 | 7 | 2 | 2 | 6 | 6 |
 | Texte | 50 | 4 | 46 | 19 | 22 | 28 | 5 | 35 |
 | Tweety | 19 | 1 | 18 | 0 | 0 | 2 | 18 | 6 |
@@ -567,7 +567,6 @@ Le detail des dependances est dans le fichier `pyodide-refus.tsv` (colonne `suff
 | `MyIA.AI.Notebooks/ML/ML.Net/ML-08-Clustering-Python.ipynb` | ML.Net | python3 | matplotlib==3.10.8, numpy==2.4.6, scikit-learn==1.8.0 | - |
 | `MyIA.AI.Notebooks/ML/ML.Net/ML-09-Anomaly-Detection-Python.ipynb` | ML.Net | python3 | matplotlib==3.10.8, numpy==2.4.6, scikit-learn==1.8.0 | - |
 | `MyIA.AI.Notebooks/ML/ML.Net/ML-09b-TSAD-Benchmark-Flaws-Python.ipynb` | ML.Net | python3 | matplotlib==3.10.8, scikit-learn==1.8.0 | - |
-| `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/CalculScientifique/Calcul-01-Equation-Differentielle-Lineaire-Python.ipynb` | Mathematiques | python3 | matplotlib==3.10.8, numpy==2.4.6, scipy==1.18.0, sympy==1.14.0 | - |
 | `MyIA.AI.Notebooks/GameTheory/Metajeux/Metajeux-01-Open-Games-Lentilles-Python.ipynb` | Metajeux | python3 | numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/GameTheory/Metajeux/Metajeux-02-Casser-la-Composition-Python.ipynb` | Metajeux | python3 | numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/GameTheory/Metajeux/Metajeux-04-Chemin-Minimal-Robinson-Goforth-Python.ipynb` | Metajeux | python3 | - | - |
@@ -738,6 +737,7 @@ Le detail des dependances est dans le fichier `pyodide-refus.tsv` (colonne `suff
 | `MyIA.AI.Notebooks/BioMedecine/Structures/Structures-01-Liaisons-Hydrogene-Squelette-Proteique-Python.ipynb` | Structures | python3 | matplotlib==3.10.8, numpy==2.4.6, scipy==1.18.0 | - |
 | `MyIA.AI.Notebooks/BioMedecine/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb` | Structures | python3 | matplotlib==3.10.8, numpy==2.4.6, scipy==1.18.0 | - |
 | `MyIA.AI.Notebooks/BioMedecine/Structures/Structures-03-ARN-Circulaire-Repliement-Paires-Python.ipynb` | Structures | python3 | matplotlib==3.10.8, numpy==2.4.6, scipy==1.18.0 | - |
+| `MyIA.AI.Notebooks/SymbolicAI/SymPy/SymPy-05-Equation-Differentielle-Lineaire-Python.ipynb` | SymPy | python3 | matplotlib==3.10.8, numpy==2.4.6, scipy==1.18.0, sympy==1.14.0 | - |
 | `MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-01-LogicalLearning-Python.ipynb` | SymbolicLearning | python3 | - | - |
 | `MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-02-KnowledgeBasedLearning-Python.ipynb` | SymbolicLearning | python3 | - | - |
 | `MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-03-RelevanceLearning-Python.ipynb` | SymbolicLearning | python3 | numpy==2.4.6, scikit-learn==1.8.0 | - |
