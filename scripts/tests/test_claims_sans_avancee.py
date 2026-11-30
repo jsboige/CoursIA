@@ -239,7 +239,10 @@ def test_main_claims_from_json_retourne_3(tmp_path):
     assert csa.main(["claims", "--from-json", str(chemin), "--json"]) == 3
 
 
-def test_main_claims_from_json_retourne_0(tmp_path):
+def test_main_claims_from_json_retourne_0(tmp_path, monkeypatch):
+    # L'instant est fige : sans cela, main() lit l'horloge reelle et le claim
+    # de 11:00Z depasse le seuil de 8 h des 19:00Z le jour meme (#29640).
+    monkeypatch.setattr(csa, "maintenant_utc", lambda: MAINTENANT)
     fixture = {"issues": [_issue(121, "T", [
         _comment("[CLAIMED] lane A:W -- x", "2026-11-30T11:00:00Z")])]}
     chemin = tmp_path / "f.json"
