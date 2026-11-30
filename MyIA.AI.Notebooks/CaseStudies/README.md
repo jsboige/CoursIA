@@ -95,18 +95,25 @@ CaseStudies/
 │   ├── subject.md         # Sujet du devoir (CC3)
 │   ├── student/           # Template étudiant
 │   └── solution/          # Solution de référence (3 centrales, 6 heures, réseau jumeau)
-└── requirements.txt       # Dépendances communes (9 packages)
+├── Audit-Algorithme/      # Audit d'un scoring de crédit (équité par sous-groupe, SHAP, LIME, contrefactuel, verdict)
+│   ├── README.md          # Fiche projet
+│   ├── subject.md         # Énoncé du cas (dossier d'audit à instruire)
+│   ├── student/           # Template étudiant (3 exercices)
+│   ├── solution/          # Solution de référence (dossier complet, sorties exécutées)
+│   └── data/              # Données synthétiques (demandes_credit.csv + générateur à graine fixe)
+└── requirements.txt       # Dépendances communes (12 packages)
 ```
 
-## Parcours principal — les trois études de cas
+## Parcours principal — les quatre études de cas
 
-Chaque étude de cas est autonome : aucune n'exige d'avoir fait les deux autres, et le choix se fait par les prérequis. Le fil commun dépasse les outils — aucun paradigme ne suffit seul, et la compétence visée est la **composition ordonnée** (filtrer l'impossible, modéliser l'incertitude, puis optimiser) plutôt que la maîtrise isolée d'un solveur. Chaque projet se déroule sur le template étudiant puis la solution de référence (~3-4 h).
+Chaque étude de cas est autonome : aucune n'exige d'avoir fait une autre, et le choix se fait par les prérequis. Le fil commun dépasse les outils — aucun paradigme ne suffit seul, et la compétence visée est la **composition ordonnée** (filtrer l'impossible, modéliser l'incertitude, puis optimiser) plutôt que la maîtrise isolée d'un solveur. Chaque projet se déroule sur le template étudiant puis la solution de référence (~3-4 h).
 
 | # | Étude de cas | Ce qu'on y apprend | Public et prérequis | Pour approfondir |
 |---|---|---|---|---|
 | 01 | [Diagnostic Médical](Diagnostic-Medical/README.md) | Composer quatre briques qui répondent à quatre facettes distinctes du problème — classer (agent à base de règles), chercher (A*), calibrer (algorithme génétique), vérifier (Z3) — en un pipeline d'aide à la décision appliqué au diabète de type 2. | Search Part 1 (recherche informée) et Part 2 (CSP/Z3) ; Python. | Exercices d'extension : score de risque composite, heuristique A* alternative, contraintes d'interaction médicamenteuse (voir Approfondissements). |
 | 02 | [Oncology Planning](Planification-Oncologie/README.md) | Placer la frontière entre le déterministe — ontologie des chimiothérapies, planification CSP — et le probabiliste — inférence Pyro du profil de toxicité — pour construire un jumeau numérique patient et simuler des scénarios « et si ? » (dose, report). | Probas (inférence bayésienne) ; idéalement Planners (CP-SAT). | Exercices d'extension : ontologie RDFLib étendue, sensibilité au prior, journal d'audit du smart contract (voir Approfondissements). |
 | 03 | [SmartGrid Energy](Reseau-Electrique-Intelligent/README.md) | Composer dans le bon ordre — dispatch faisable (CP-SAT), puis risque de défaillance (bayésien), puis arbitrage (multi-objectif coût/CO2) — un unit commitment sous incertitude renouvelable, et lire un compromis de type Pareto. | Planners (CP-SAT/OR-Tools) et Probas (risque bayésien) ; Python. | Exercices d'extension : réserve tournante n-1, sensibilité au prior, équité territoriale (voir Approfondissements). |
+| 04 | [Audit d'algorithme](Audit-Algorithme/README.md) | Instruire le dossier d'un système qui décide : mesurer l'équité de fait par sous-groupe à seuil identique, expliquer les décisions par SHAP puis LIME, éprouver un refus par contrefactuel, et rendre un verdict contre des seuils déclarés **avant** la mesure — y compris que le modèle ne reçoit jamais l'attribut sensible et reproduit pourtant l'écart. | Un modèle supervisé déjà entraîné (classification) ; Python, pandas. | Exercices : disparate impact recalculé par une voie indépendante, explication d'un second dossier, note de limites chiffrée (voir Approfondissements). |
 
 ### Diagnostic Médical
 
@@ -135,6 +142,15 @@ Ordonnancement de la production électrique (unit commitment) sous incertitude r
 
 [Sujet](Reseau-Electrique-Intelligent/subject.md) | notebooks (student + solution) | ~3-4h
 
+### Audit d'algorithme
+
+Dossier d'audit d'un scoring de crédit synthétique : mesure de l'équité par sous-groupe (taux d'acceptation, TPR, FPR, disparate impact), attributions globales SHAP et par groupe, explication locale LIME d'un refus contesté, contrefactuel sur une variable actionnable, verdict calculé contre des critères posés avant la mesure, et limites chiffrées. Le cas exerce le geste que les trois autres n'exercent pas : juger un système au lieu d'en construire un.
+
+- **Technologies** : Python, scikit-learn, shap, lime, pandas
+- **Concepts** : disparité démographique et égalité des chances, discrimination par proxy, attribution additive, explication locale, contrefactuel, audit comme document opposable
+
+[README complet](Audit-Algorithme/README.md) | [énoncé](Audit-Algorithme/subject.md) | notebooks (student + solution) | ~3-4h
+
 ## Approfondissements — les exercices d'extension
 
 Chaque projet laisse en squelette dans son notebook étudiant des exercices d'extension, au-delà du barème principal : ils transforment le pipeline livré en objet d'expérimentation personnelle.
@@ -144,6 +160,7 @@ Chaque projet laisse en squelette dans son notebook étudiant des exercices d'ex
 | [Diagnostic Médical](Diagnostic-Medical/README.md) | Un **score de risque composite** agrégeant plusieurs facteurs cliniques au-delà de la règle de classification ; une **heuristique alternative pour A\*** comparée à celle du carnet, avec l'effet mesuré sur le nombre de nœuds explorés ; des **contraintes d'interaction médicamenteuse** ajoutées au solveur Z3 pour enrichir la validation formelle du protocole. |
 | [Oncology Planning](Planification-Oncologie/README.md) | L'**ontologie médicamenteuse étendue** (RDFLib) avec de nouveaux traitements et interactions, puis re-vérification de la prescription ; la **sensibilité au prior** du profil patient dans l'inférence Pyro (comment évolue la probabilité d'adaptation) ; le **journal d'audit du smart contract** bonus pour rendre le calendrier de cures auditable. |
 | [SmartGrid Energy](Reseau-Electrique-Intelligent/README.md) | La **réserve tournante n-1** — couvrir la perte de la plus grosse centrale en service ; la **sensibilité au prior** — le risque quand l'incertitude renouvelable est divisée ou multipliée par 2 ; l'**équité territoriale** comme troisième objectif, évitant de concentrer les centrales polluantes sur une région. |
+| [Audit d'algorithme](Audit-Algorithme/README.md) | Le **disparate impact recalculé** par une voie indépendante (compteurs d'acceptation seuls) puis confronté au tableau ; l'**explication d'un second dossier** — un refus justifié cette fois — et ce qu'elle change à la lecture du premier ; la **note de limites chiffrée**, trois limites appuyées chacune sur une mesure produite par le carnet. |
 
 La méthode recommandée sur l'ensemble du parcours se joue en trois phases : (1) comprendre la solution de référence, (2) implémenter le template en s'appuyant sur les tests unitaires, (3) étendre avec les exercices ci-dessus puis des variantes personnelles. Le template reste exécutable de bout en bout grâce aux stubs conformes (règle C.1 : `pass`, `return None`, jamais d'erreur volontaire).
 
@@ -194,6 +211,7 @@ Cette série consolide cinq concepts qui reviennent dans tous les systèmes IA a
 | **Knowledge engineering** | Formalisation explicite des connaissances métier en classes/règles | Ontologie oncologique, règles de diagnostic | [SemanticWeb](../SymbolicAI/SemanticWeb/README.md) |
 | **Inférence sous contraintes** | Résolution conjointe d'un problème avec contraintes dures et incertitudes | OncoPlan : calendrier valide ET probable | [Search](../Search/README.md), [SymbolicAI/Tweety](../SymbolicAI/Tweety/README.md) |
 | **Décision sous incertitude** | Choisir entre options avec résultats probabilistes et regret asymétrique | OncoPlan : adapter ou non un protocole / SmartGrid : dispatch sous risque de panne | [Probas](../Probas/README.md), [GameTheory](../GameTheory/README.md) |
+| **Audit et équité algorithmique** | Éprouver un système qui décide : mesurer la disparité par sous-groupe, expliquer chaque décision, statuer contre des seuils posés avant la mesure | Audit : TPR et FPR par groupe, disparate impact, SHAP global et local, LIME, contrefactuel, verdict calculé | [ML](../ML/README.md), [Probas](../Probas/README.md) |
 
 Ces concepts ne sont pas exclusifs au domaine médical : on les retrouve à l'identique en **finance algorithmique** (jumeau de marché + contraintes réglementaires + signaux probabilistes), **logistique** (jumeau de flotte + planification + prévisions) et **maintenance prédictive** (jumeau équipement + règles métier + Bayésien). Le choix du médical est pédagogique : domaine riche en contraintes formelles et en incertitude irréductible.
 
@@ -225,7 +243,7 @@ Les systèmes IA appliqués au domaine médical sont soumis à des contraintes l
 - Audit éthique (CER, CNIL pour les données patient en France)
 - Explicabilité documentée de chaque décision automatisée
 
-Ces dimensions sont abordées en survol dans les notebooks mais méritent un module dédié pour une formation professionnelle complète.
+Ces dimensions sont abordées en survol dans les notebooks médicaux mais méritent un module dédié pour une formation professionnelle complète. La quatrième — l'explicabilité documentée de chaque décision automatisée — est traitée pour elle-même par [Audit d'algorithme](Audit-Algorithme/README.md), sur un scoring de crédit synthétique : le dossier y mesure la disparité par sous-groupe, explique les décisions, et rend un verdict contre des seuils déclarés avant la mesure. La validation clinique et la certification, elles, restent hors du périmètre de la série.
 
 ## Conclusion
 
