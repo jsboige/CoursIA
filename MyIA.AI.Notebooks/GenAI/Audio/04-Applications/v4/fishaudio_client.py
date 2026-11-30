@@ -265,18 +265,157 @@ def thermal_backoff(
 
 
 # ---------------------------------------------------------------------------
-# Audio duration estimate
+# Audio duration
 # ---------------------------------------------------------------------------
+
+# MPEG audio decoding, reduced to what summing frame durations needs. Two
+# encoders share this module's output (#19694): the narrator engines export
+# 192 kbps CBR, the FishAudio service returns variable-bitrate MP3 (about
+# 85 kbps on Boule de Suif seg 19, 2026-11-28), so a byte-length estimate
+# cannot serve both -- it announced 4,548 s for a 10,31 s segment. Bitrates
+# in kbps, indexed by the header's 4-bit bitrate index (0 "free" and 15
+# "reserved" are rejected); version 1 is MPEG-1, version 2 covers MPEG-2
+# and MPEG-2.5, which share a table; layer 1/2/3 is Layer I/II/III.
+_MP3_BITRATES_KBPS: dict[tuple[int, int], tuple[int, ...]] = {
+    (1, 1): (0, 32, 64, 96, 128, 160, 192, 224, 256, 288, 320, 352, 384, 416, 448),
+    (1, 2): (0, 32, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320, 384),
+    (1, 3): (0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320),
+    (2, 1): (0, 32, 48, 56, 64, 80, 96, 112, 128, 144, 160, 176, 192, 224, 256),
+    (2, 2): (0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160),
+    (2, 3): (0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160),
+}
+# Sample-rate index -> rates, by the header's 2-bit version field.
+_MP3_SAMPLE_RATES: dict[int, tuple[int, int, int]] = {
+    3: (44100, 48000, 32000),  # MPEG-1
+    2: (22050, 24000, 16000),  # MPEG-2
+    0: (11025, 12000, 8000),   # MPEG-2.5
+}
+# Trailing metadata that may follow the last frame (ID3v1, ID3v2 footer).
+_MP3_TRAILING_TAGS = (b"TAG", b"3DI", b"APETAGEX")
+# A stream with no frame in its first MiB is not scanned further.
+_MP3_MAX_FIRST_FRAME_OFFSET = 1_048_576
+
+
+def _mp3_frame(data: bytes, offset: int) -> tuple[int, int, int] | None:
+    """Length in bytes, sample rate and sample count of the frame at ``offset``.
+
+    ``None`` when no valid MPEG audio frame header starts there: wrong sync
+    word, reserved version or layer, free or reserved bitrate index, reserved
+    sample rate. The tables cover the whole MPEG-1/2/2.5 family even though
+    only Layer III is rendered here -- a header this function misreads would
+    shift every later frame, so nothing is assumed about the encoder.
+    """
+    if offset + 4 > len(data):
+        return None
+    b1, b2 = data[offset + 1], data[offset + 2]
+    if data[offset] != 0xFF or (b1 & 0xE0) != 0xE0:
+        return None
+    version = (b1 >> 3) & 0x03    # 3 = MPEG-1, 2 = MPEG-2, 0 = MPEG-2.5
+    layer_bits = (b1 >> 1) & 0x03  # 3 = Layer I, 2 = Layer II, 1 = Layer III
+    bitrate_index = b2 >> 4
+    rate_index = (b2 >> 2) & 0x03
+    if (
+        version == 1  # reserved
+        or layer_bits == 0  # reserved
+        or bitrate_index in (0, 15)  # free / reserved
+        or rate_index == 3  # reserved
+    ):
+        return None
+    layer = 4 - layer_bits
+    mpeg1 = version == 3
+    bitrate = _MP3_BITRATES_KBPS[(1 if mpeg1 else 2, layer)][bitrate_index] * 1000
+    sample_rate = _MP3_SAMPLE_RATES[version][rate_index]
+    padding = (b2 >> 1) & 0x01
+    if layer == 1:
+        length = (12 * bitrate // sample_rate + padding) * 4
+        samples = 384
+    elif layer == 3 and not mpeg1:
+        length = 72 * bitrate // sample_rate + padding
+        samples = 576
+    else:
+        length = 144 * bitrate // sample_rate + padding
+        samples = 1152
+    return length, sample_rate, samples
+
+
+def _mp3_frames_duration(data: bytes) -> float | None:
+    """Duration summed over the MPEG frames of ``data``, or ``None`` if none parse.
+
+    A frame is accepted only when another valid header starts exactly where
+    it ends (or the stream stops there): that lookahead is what keeps a sync
+    word inside frame data from being counted. The first frame is skipped
+    when it is a Xing/Info/VBRI header frame -- stream metadata carries no
+    audio, although it does carry a valid header. A single accepted frame is
+    returned as ``None`` too: it is one false sync word inside foreign data,
+    not a stream.
+    """
+    # An ID3v2 tag sits before the first frame; its size is a syncsafe int
+    # (7 bits per byte), plus 10 bytes for the tag and 10 for its footer.
+    offset = 0
+    if len(data) >= 10 and data[:3] == b"ID3":
+        size = 0
+        for byte in data[6:10]:
+            size = (size << 7) | (byte & 0x7F)
+        offset = 10 + size + (10 if data[5] & 0x10 else 0)
+    first_frame_limit = min(len(data), offset + _MP3_MAX_FIRST_FRAME_OFFSET)
+
+    seconds = 0.0
+    frames = 0
+    while offset + 4 <= len(data):
+        frame = _mp3_frame(data, offset)
+        if frame is None or (frames == 0 and offset > first_frame_limit):
+            # Resynchronise: find() scans at C speed, unlike a byte-by-byte
+            # walk over input that is not MP3 at all.
+            offset = data.find(b"\xff", offset + 1)
+            if offset < 0:
+                break
+            continue
+        length, sample_rate, samples = frame
+        following = offset + length
+        if following > len(data):
+            # A truncated last frame still declares its samples; before the
+            # first accepted frame, a header that overruns is not a stream.
+            if frames == 0:
+                break
+        elif following + 4 <= len(data):
+            if data[following:following + 3] not in _MP3_TRAILING_TAGS and (
+                _mp3_frame(data, following) is None
+            ):
+                offset = data.find(b"\xff", offset + 1)
+                if offset < 0:
+                    break
+                continue
+        if frames == 0:
+            head = data[offset + 4:offset + 64]
+            if b"Xing" in head or b"Info" in head or b"VBRI" in head:
+                offset = following
+                continue
+        seconds += samples / sample_rate
+        frames += 1
+        offset = following
+    # A lone accepted frame is not a stream: non-MPEG data renamed .mp3 can
+    # carry one false sync word (measured 2026-11-30 -- a 23,16 s WAV payload
+    # answered 0,008 s). Two chained frames are the smallest real stream.
+    return seconds if frames >= 2 else None
 
 
 def audio_duration_mp3(mp3_bytes: bytes) -> float:
-    """Estimate MP3 duration assuming 192 kbps bitrate.
+    """Duration of an MP3 stream, summed over its MPEG audio frames.
 
-    Uses a simple heuristic: ``duration = len(bytes) * 8 / 192_000``.
+    Each frame header carries its own bitrate, so the result holds for the
+    192 kbps CBR exports of the narrator engines and for the variable-bitrate
+    MP3 of the FishAudio service alike (#19694). Input in which fewer than two
+    frames parse -- a stub in a test, a truncated response, a non-MPEG payload
+    renamed ``.mp3`` -- falls back to the historical ``len(bytes) * 8 /
+    192_000`` estimate, which is exact for a 192 kbps CBR stream and only an
+    estimate for anything else.
     """
     if not mp3_bytes:
         return 0.0
-    return len(mp3_bytes) * 8 / 192_000
+    frames_duration = _mp3_frames_duration(mp3_bytes)
+    if frames_duration is None:
+        return len(mp3_bytes) * 8 / 192_000
+    return frames_duration
 
 
 # ---------------------------------------------------------------------------
