@@ -25,6 +25,7 @@ from __future__ import annotations
 import argparse
 import fnmatch
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -72,14 +73,34 @@ GATE_SELF_COVER = [
 # Le lac reste DECLARE au manifeste : `undeclared_lakes()` continue de le
 # voir, et une PR qui touche sa racine n'est jamais signalee comme "lake
 # non declare" -- ce serait un rouge de fausse cause.
+#
+# LA SUSPENSION NOMME SON TRACKER (fail-CLOSED) : la cle
+# ``"ci-leg-tracker": "#29362"`` dit quelle issue porte la levee. Une
+# suspension sans tracker est une jambe que plus personne ne reveillera :
+# le dispatcher la REFUSE (sortie 2, avant toute matrice) plutot que de
+# sauter un lac en silence -- ni jambe relancee a 300 min, ni trou muet.
 
 SUSPENDED_LEG_KEY = "ci-leg"
 SUSPENDED_LEG_VALUE = "suspended-until-cached"
+SUSPENDED_LEG_TRACKER_KEY = "ci-leg-tracker"
 
 
 def leg_suspended(entry: dict) -> bool:
-    """La jambe CI de ce lac est-elle suspendue au manifeste ?"""
+    """La jambe CI de ce lac est-elle declaree suspendue au manifeste ?"""
     return str(entry.get(SUSPENDED_LEG_KEY) or "") == SUSPENDED_LEG_VALUE
+
+
+def leg_tracker(entry: dict) -> str:
+    """L'issue qui porte la levee de la suspension (vide si absente)."""
+    return str(entry.get(SUSPENDED_LEG_TRACKER_KEY) or "").strip()
+
+
+def untracked_suspensions(manifest: dict) -> list[str]:
+    """Lacs dont la suspension ne nomme pas un tracker ``#<numero>``."""
+    return [str(e.get("lake") or "?")
+            for e in manifest.get("lakes") or []
+            if leg_suspended(e)
+            and not re.fullmatch(r"#\d+", leg_tracker(e))]
 
 
 def lake_touched(entry: dict, changed: list[str]) -> bool:
@@ -91,6 +112,12 @@ def lake_touched(entry: dict, changed: list[str]) -> bool:
 
 
 def changed_lakes(changed: list[str], manifest: dict) -> list[dict]:
+    untracked = untracked_suspensions(manifest)
+    if untracked:
+        raise ValueError(
+            "suspension de jambe sans tracker valide "
+            f"({SUSPENDED_LEG_TRACKER_KEY} attendu, forme #<numero>) : "
+            + ", ".join(untracked))
     lakes = manifest["lakes"]
     if any(f in GATE_SELF_COVER for f in changed):
         # Self-cover : TOUS les lakes du manifeste -- SAUF une jambe
@@ -124,7 +151,11 @@ def main(argv: list[str] | None = None) -> int:
     else:
         changed = [l.strip() for l in sys.stdin if l.strip()]
 
-    include = changed_lakes(changed, manifest)
+    try:
+        include = changed_lakes(changed, manifest)
+    except ValueError as exc:
+        print(f"lake-matrix REFUSE : {exc}", file=sys.stderr)
+        return 2
     result = {"any": bool(include), "include": include}
 
     if args.outputs_file is not None:

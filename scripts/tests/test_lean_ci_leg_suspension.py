@@ -8,6 +8,11 @@ lac : c'est une **suspension de jambe** declaree au manifeste. La cle
 ``"ci-leg": "suspended-until-cached"`` sur l'entree du lac dit que le
 self-cover du gate ne lance plus ce lac.
 
+La suspension NOMME SON TRACKER : la cle ``"ci-leg-tracker": "#29362"``
+dit quelle issue porte la levee (acceptation 4 de #29362). Une suspension
+sans tracker est une jambe que plus personne ne reveillera : le dispatcher
+la REFUSE (exit 2) plutot que de sauter un lac en silence.
+
 PERIMETRE ETROIT, fixe par le coordinateur :
 
   - la suspension ne joue QUE dans le deploiement self-cover -- celui que
@@ -20,14 +25,17 @@ PERIMETRE ETROIT, fixe par le coordinateur :
     "lake non declare" -- ce serait un rouge de fausse cause.
 
 Ce fichier fixe les trois cas demandes (self-cover / PR qui touche le lac
-/ lakefile non declare) et les deux garde-fous (la suspension est lue
-DANS le manifeste, et le lac reste declare).
+/ lakefile non declare) et les trois garde-fous (la suspension est lue
+DANS le manifeste, la suspension nomme son tracker, et le lac reste
+declare).
 """
 
 from __future__ import annotations
 
 import importlib.util
 import json
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -90,6 +98,61 @@ def test_aucun_autre_lac_n_est_suspendu(manifest, dispatch_mod):
     suspendus = [e["lake"] for e in manifest["lakes"]
                  if dispatch_mod.leg_suspended(e)]
     assert suspendus == [LAKE_SUSPENDU]
+
+
+# --- La suspension nomme son tracker (fail-CLOSED) -------------------------
+
+
+def test_la_suspension_nomme_son_tracker(lac_suspendu, dispatch_mod):
+    """La suspension porte l'issue qui la releve : sans elle, la jambe
+    skipee n'a plus de reveil. Le tracker du manifeste reel est #29362
+    (acceptance 4 de #29362 : la cle se retire apres une jambe servie
+    depuis le cache)."""
+    tracker = dispatch_mod.leg_tracker(lac_suspendu)
+    assert tracker == "#29362"
+    assert dispatch_mod.untracked_suspensions(
+        {"lakes": [lac_suspendu]}) == []
+
+
+def test_une_suspension_sans_tracker_est_refusee(dispatch_mod, lac_suspendu):
+    """Une suspension sans tracker est REFUSEE, jamais honoree en
+    silence : le dispatcher leve avant de construire la moindre matrice
+    (une jambe skipee sans reveil = un trou muet dans la CI)."""
+    sans_tracker = {k: v for k, v in lac_suspendu.items()
+                    if k != "ci-leg-tracker"}
+    manifeste = {"lakes": [sans_tracker]}
+    assert dispatch_mod.untracked_suspensions(manifeste) == [LAKE_SUSPENDU]
+    with pytest.raises(ValueError, match="tracker"):
+        dispatch_mod.changed_lakes([SELF_COVER_FILE], manifeste)
+
+
+def test_un_tracker_de_forme_invalide_est_refuse(dispatch_mod, lac_suspendu):
+    """Le tracker est une reference d'issue : ``#29362``. Une valeur libre
+    (``bientot``, ``TBD``, ``29362`` sans diese) n'est pas un reveil."""
+    for invalide in ("bientot", "TBD", "29362", "#abc", ""):
+        entry = dict(lac_suspendu, **{"ci-leg-tracker": invalide})
+        assert dispatch_mod.untracked_suspensions({"lakes": [entry]}) == [
+            LAKE_SUSPENDU], invalide
+
+
+def test_la_cli_refuse_avant_toute_sortie(tmp_path, manifest, lac_suspendu):
+    """Par la CLI : sortie 2 et AUCUN fichier outputs -- le job `changes`
+    echoue avant la fan-out. Ni jambe relancee a 300 min, ni trou muet."""
+    sans_tracker = {k: v for k, v in lac_suspendu.items()
+                    if k != "ci-leg-tracker"}
+    manifeste = dict(manifest, lakes=[
+        sans_tracker if e.get("lake") == LAKE_SUSPENDU else e
+        for e in manifest["lakes"]])
+    mpath = tmp_path / "ci_lakes.json"
+    mpath.write_text(json.dumps(manifeste), encoding="utf-8")
+    changed = tmp_path / "changed.txt"
+    changed.write_text(SELF_COVER_FILE + "\n", encoding="utf-8")
+    out = tmp_path / "gh_outputs.txt"
+    rc = subprocess.call(
+        [sys.executable, str(DISPATCH), "--manifest", str(mpath),
+         "--changed-file", str(changed), "--outputs-file", str(out)])
+    assert rc == 2
+    assert not out.exists(), "un manifeste refuse ne doit rien emettre"
 
 
 # --- Cas 1 : le self-cover du gate saute la jambe suspendue ----------------
