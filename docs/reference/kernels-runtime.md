@@ -1,6 +1,6 @@
 # Kernels & Runtime — Cluster CoursIA
 
-> REFERENCE — vivante — dernière révision 2026-11-27
+> REFERENCE — vivante — dernière révision 2026-11-29
 
 Document de référence détaillant l'inventaire kernels obligatoire sur toute machine du cluster (cf CLAUDE.md règle H.2).
 
@@ -22,14 +22,14 @@ décision #18766) dans la section suivante.
 
 | Famille | Pin d'acquisition | Verification |
 |---------|--------------------|--------------|
-| Python 3.13 (`global-3.13`) | **Miniforge — dernière release** (`conda-forge/miniforge`, `releases/latest/download/Miniforge3-Linux-x86_64.sh`, canal conda-forge) | `conda create -n global-3.13 python=3.13 ipykernel` puis `python -m ipykernel install --name global-3.13` |
-| Lean 4 | **elan-init — branche `master`** (`leanprover/elan`, `elan/master/elan-init.sh`), toolchain `stable` | `elan --version`, `elan toolchain list` |
-| Rust (evcxr) | **toolchain rustup `stable` = rustc 1.100.0** (mesuré sur le poste) | `rustc --version` — détail et pièges dans la section Rust plus bas |
+| Python 3.13 (`global-3.13`) | **Miniforge `26.9.4-2`** (`conda-forge/miniforge`, `releases/download/26.9.4-2/Miniforge3-Linux-x86_64.sh`, canal conda-forge) | `conda create -n global-3.13 python=3.13 ipykernel` puis `python -m ipykernel install --name global-3.13` |
+| Lean 4 | **elan-init — tag `v4.4.0`** (`leanprover/elan`, `elan/v4.4.0/elan-init.sh`), toolchain `leanprover/lean4:v4.33.0` | `elan --version`, `elan toolchain list` |
+| Rust (evcxr) | **toolchain rustup `1.100.0`** (`rustup --default-toolchain 1.100.0`) | `rustc --version` — détail et pièges dans la section Rust plus bas |
 
-Les trois pins correspondent à ce que l'image `docker-configurations/notebook-runner`
-fait déjà (`releases/latest/...` pour Miniforge, `elan/master/elan-init.sh` pour
-elan) ; Rust n'y est pas encore installé — c'est le manque que le pli 1.2 doit
-couvrir, et son pin est donc fixé ici avant que l'image ne le consomme.
+Les trois pins sont consommés par l'image `docker-configurations/notebook-runner`
+en `ARG` documentés (épinglage #29336, pli 1) : Miniforge `26.9.4-2`, elan-init
+`v4.4.0` + toolchain Lean `v4.33.0`, toolchain Rust `1.100.0`. La table reste la
+source unique : l'image et le manifeste du pli 1.1 y lisent la même valeur.
 
 ## .NET Interactive (C# notebooks)
 
@@ -529,7 +529,7 @@ des sièges manquants et à la publication de leurs mesures réelles.
 
 **Re-exécution : passer le kernel explicitement** — `timeout 600 jupyter nbconvert --execute --inplace --ExecutePreprocessor.kernel_name=pyphi <nb>` (chemin canonique timeout-wrappé, cf. § « MCP jupyter-papermill HANG (bug #835) » plus bas). Le MCP async ignore `kernel_name` et lit le kernelspec **stocké** dans le notebook : sans ce paramètre, la re-exécution tourne sous le kernel du notebook, pas sous `pyphi`.
 
-**Ce que la mesure réfute (2026-09-21, #17185).** Sur 77 notebooks `ICT-Series/`, le kernelspec stocké se répartit ainsi : `python3` **72**, `pyphi` **2**, absent 2, `coursia-ml-training` 1. Le kernelspec stocké **n'est pas** la cause du drift `Kernel drift guard` : les **2 seuls** notebooks qui importent `pyphi` (`ICT-01-PhiTrajectories`, `ICT-05-CausalEmergence`) sont **exactement ceux** qui portent déjà `kernelspec.name = pyphi`. Normaliser les 72 autres n'aurait aucun effet — ils n'importent pas PyPhi.
+**Ce que la mesure réfute (2026-09-21, #17185).** Sur 77 notebooks `ICT-Series/`, le kernelspec stocké se répartit ainsi : `python3` **72**, `pyphi` **2**, absent 2, `coursia-ml-training` 1. Le kernelspec stocké **n'est pas** la cause du drift `Kernel drift guard` : les **2 seuls** notebooks qui importent `pyphi` (`ICT-02-PhiTrajectories-Python`, `ICT-04-CausalEmergence-Python`) sont **exactement ceux** qui portent déjà `kernelspec.name = pyphi`. Normaliser les 72 autres n'aurait aucun effet — ils n'importent pas PyPhi.
 
 **Ce que la mesure établit (2026-09-21, #17185) — le corpus n'a pas UN env, il en a neuf.** Le champ `metadata.language_info.version` de chaque notebook enregistre l'interpréteur qui a produit les outputs **committés**. C'est exactement la variable que compare le `Kernel drift guard`, et elle est donc lisible dans le dépôt, notebook par notebook. La table ci-dessous est **reproductible** : `python scripts/notebook_tools/notebook_env_census.py MyIA.AI.Notebooks/IIT/ICT-Series`.
 

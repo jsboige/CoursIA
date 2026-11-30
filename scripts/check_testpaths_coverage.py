@@ -487,7 +487,15 @@ CI_EXCLUDED_PLAN: dict[str, str] = {
 # (marqueur leve, dossier cable des trois cotes, ib_insync installe par le
 # job pour que l'adaptateur d'ordres ne soit pas saute) : 23 marqueurs,
 # 60 fichiers, 1138 - 112 = 1026 items, re-mesure par cet organe.
-CI_EXCLUDED_BASELINE = {"marqueurs": 23, "fichiers": 60, "items": 1026}
+# #19694 (tranche 2) : `test_p5_audiocpp_fish_route.py` passe de 21 a 33
+# items (12 fonctions de test ajoutees sur le parseur de duree MP3 par
+# trames, mesurees par collectible_item_count entre origin/main et la tete
+# de la PR). Le fichier est deja cable dans scripts-tests.yml (entree
+# #19694 ci-dessus) : les 12 items sont joues par cette jambe, comme les
+# 21 precedents. Marqueurs et fichiers ne bougent pas : 23, 60,
+# 1026 + 12 = 1038 items, re-mesure sur l'arbre fusionne avec main le
+# 30/11 (tete b75045bce69). L'exclusion du dossier reste en place.
+CI_EXCLUDED_BASELINE = {"marqueurs": 23, "fichiers": 60, "items": 1038}
 
 # Une suite de tests de la famille `scripts/**/tests/` : le repertoire doit
 # porter au moins un `test_*.py` pour compter comme suite (#22735).
