@@ -274,8 +274,13 @@ s'appuie sur la recherche et les chemins cités ci-dessous, pas sur une énumér
 
 | Ce que ce lac prouve | Où AxiomMath/Stacks le traite |
 |---|---|
-| `Grothendieck/GodementComplex.lean` — `godementCanonicalComplex` (le complexe canonique), `isZero_stalk_homology_godementCanonicalComplex` (annulation tigée degré par degré), `isFlasque_godementCanonicalComplex`, `shortExact_stalk_godementMapHom` | `StacksFrontier/Topology/Sheaves/Cohomology/GodementResolution/Basic.lean`, `Stalk.lean`, `StalkHomotopy.lean` ; `StacksFrontier/AlgebraicGeometry/Cohomology/GodementBoundedBelowResolution.lean` |
-| … dont la même ancre que la nôtre, sous une forme plus forte | `Stalk.lean` prouve `singleConstantHomotopyEquiv : A[0] ≃ constantComplex A` (une **équivalence d'homotopie** par homotopie contractante, tag [Stacks 0FKS](https://stacks.math.columbia.edu/tag/0FKS)), là où notre `isZero_stalk_homology_godementCanonicalComplex` établit l'annulation tigée degré par degré |
+| `Grothendieck/GodementComplex.lean` — `godementCanonicalComplex` (le complexe canonique), `isZero_stalk_homology_godementCanonicalComplex` (annulation tigée degré par degré), `isFlasque_godementCanonicalComplex` | `StacksFrontier/Topology/Sheaves/Cohomology/GodementResolution/Basic.lean`, `Stalk.lean`, `StalkHomotopy.lean` ; `StacksFrontier/AlgebraicGeometry/Cohomology/GodementBoundedBelowResolution.lean` |
+| … dont la même ancre que la nôtre, sous une forme plus forte | `StalkHomotopy.lean:520` prouve, sous le tag [Stacks 0FKS](https://stacks.math.columbia.edu/tag/0FKS), `homotopyEquivalences_stalk_godementAugmentation` (l'augmentation `F[0] ⟶ G(F)` est une **équivalence d'homotopie** en chaque tige), puis `:558` `quasiIso_godementAugmentation` (le complexe augmenté est exact), là où notre `isZero_stalk_homology_godementCanonicalComplex` établit l'annulation tigée degré par degré |
+
+`shortExact_stalk_godementMapHom` ne figure pas dans cette table : aucun énoncé nommé de
+Stacks ne dit que `f_* f^*` préserve les suites exactes courtes (verdict « absent » de la
+section « correspondance Stacks »). `singleConstantHomotopyEquiv` (`Stalk.lean:156`) est un
+fait générique sur l'objet cosimplicial constant ; il ne porte pas le tag.
 
 **Ce qu'on en tire, honnêtement.** L'équivalence d'homotopie ci-dessus subsume l'annulation tigée :
 une reconstruction degré par degré de cette annulation serait la réimplémentation d'un cas
@@ -341,40 +346,80 @@ Quatre frictions réelles, documentées à la source :
 ### Point 7 — chemin de découverte (comblement)
 
 Le chemin n'est pas une reconstruction — c'est une **visite indexée**, et ce fait est la découverte centrale : « le langage grothendieckien vit déjà dans Mathlib 4 ». L'ordre pédagogique (sites → cribles/topologies → faisceaux → faisceautisation → cohomologie, ancré par Spec/Zariski et par l'index `#check`) est un **chemin de lecture**, pas la trace d'un développement. Le point d'entrée pour un apprenant : README → compagnons (`GROTH-02` à `GROTH-04`) → modules, avec Mac Lane–Moerdijk et SGA 4 comme lecture d'accompagnement. Ce qui a été **écarté** et pourquoi (le choix « hommage, pas formalisation d'EGA/SGA ») est explicite dans §L'esprit de la visite et §Le périmètre, honnêtement — mais la trace du développement réel (quels tentatives ont été abandonnées) n'est pas consignée par `Partie` ; c'est la limite de cette digestion, à compléter par un grain qui interroge les auteurs.
+
 ## État de l'art — correspondance Stacks (mesure par énoncé)
 
-Relevé de la question #28537 : pour chaque énoncé de la famille Godent, la position de
-Stacks (`AxiomMath/Stacks`), citée des deux côtés (`fichier:ligne` du lac, `fichier:ligne`
-de Stacks). La lecture de Stacks s'est faite par l'API `contents` — l'arbre récursif de
-GitHub est tronqué et `Topology/Sheaves` n'y apparaît pas — sur
-`StacksFrontier/Topology/Sheaves/Cohomology/GodementResolution/{Basic,Stalk,StalkHomotopy}.lean`,
-`Topology/Sheaves/Sheaf/Abelian.lean`, `Topology/Sheaves/Modules/Exactness.lean`,
-`Topology/Sheaves/Stalk/{Product,Separated}.lean` et
-`Topology/Sheaves/Cohomology/CechDerivedEffaceability/GodementResolution.lean`. Un verdict
-« absent » est l'absence d'**énoncé nommé** dans ces fichiers, non une absence de contenu.
+Relevé de la question #28537 : la position de Stacks (`AxiomMath/Stacks`) devant les énoncés
+des douze modules du relevé, citée des deux côtés (`fichier:ligne` du lac, `fichier:ligne`
+de Stacks), en quatre classes — **couvert** : Stacks énonce le même fait ; **partiel** : même
+contenu, autre cadre ou autre route ; **absent** : aucun énoncé nommé chez Stacks ;
+**divergent** : même mot, deux objets.
 
-| Module du lac | Énoncés | Couverts | Partiels | Absents | Ancre Stacks principale | Écart de cadre |
-|---|---|---|---|---|---|---|
-| `Godement.lean` | 10 | 2 | 6 | 2 | `Basic.lean:499` `isFlasque_godementComplex` (0FKS) ; `Sheaf/Abelian.lean:149` `restrict_eq_zero_of_germ_eq_zero` | Stacks : faisceaux de modules sur espace annelé ; ici : préfaisceaux de groupes abéliens sur espace topologique |
-| `GodementResolution.lean` | 3 | 0 | 3 | 0 | `Basic.lean:429` `godementSimplicial_left_obj` (0G5N) ; `StalkHomotopy.lean:558` `quasiIso_godementAugmentation` | l'itération y passe par la résolution standard de la comonade, pas par l'unité de notre construction |
-| `GodementFunctor.lean` | 11 | 1 | 3 | 7 | `Basic.lean:416` `godementComonad` ; `Basic.lean:475` `godementAugmentation` | l'action de `C⁰` sur les **germes** n'a pas d'énoncé nommé ; Stacks l'a sur les sections |
-| `GodementMono.lean` | 4 | 0 | 0 | 4 | — | « `C⁰` préserve les monomorphismes » n'est pas énoncé chez Stacks ; le fait voisin (`f_*` exact à droite) ne l'est pas non plus |
-| `GodementAcyclicity.lean` | 3 | 0 | 2 | 1 | `StalkHomotopy.lean:558` `quasiIso_godementAugmentation` ; `StalkHomotopy.lean:370` `hasNaturalStalkHomotopy_godementAugmentation` | Stacks porte l'acyclicité sur le **complexe**, pas sur la suite des unités |
-| `GodementCanonicalDiff.lean` | 4 | 0 | 4 | 0 | `Basic.lean:329` `resolutionComplex` ; `Basic.lean:337` `resolutionAugmentationCondition` | Stacks construit la différentielle par le complexe de cofFaces alterné, nous par le conoyau de l'unité |
-| **Total** | **35** | **3** | **18** | **14** | | |
+**Méthode.** Les chemins Stacks sont relatifs à `StacksFrontier/Topology/Sheaves/` ;
+`Basic.lean` et `StalkHomotopy.lean` écrits sans répertoire désignent
+`Cohomology/GodementResolution/`. Les premières mesures ont été prises fichier par fichier,
+par l'API `contents` — l'arbre récursif de GitHub est tronqué et `Topology/Sheaves` n'y
+apparaît pas. Un verdict « absent » est l'absence d'**énoncé nommé** dans les fichiers Stacks
+cités pour son groupe, non une absence de contenu. Toutes les ancres données dans cette
+section ont été vérifiées dans un clone local du dépôt, au commit `f56a316d` (2026-11-18).
 
-Le verdict énoncé par énoncé est écrit dans la docstring de chaque déclaration, avec le
-nom du théorème de Stacks et l'écart — pas seulement dans ce tableau.
+### Classement des énoncés
 
-### Modules du relevé restants
+| # | Module du lac | Énoncés | Couverts | Partiels | Absents | Divergents | Renvois par énoncé |
+|---|---|---|---|---|---|---|---|
+| 1 | `GodementComplex.lean` | 68 | 5 | 16 | 47 | 0 | #29220 |
+| 2 | `Godement.lean` | 10 | 2 | 7 | 1 | 0 | #28700 |
+| 3 | `GodementResolution.lean` | 3 | 0 | 3 | 0 | 0 | #28700 |
+| 4 | `GodementExactness.lean` | 23 | 4 | 13 | 6 | 0 | #28792 |
+| 5 | `GodementFunctor.lean` | 11 | 1 | 3 | 7 | 0 | #28700 |
+| 6 | `GodementMono.lean` | 4 | 0 | 0 | 4 | 0 | #28700 |
+| 7 | `GodementAcyclicity.lean` | 3 | 0 | 1 | 2 | 0 | #28700 |
+| 8 | `GodementCanonicalDiff.lean` | 4 | 0 | 4 | 0 | 0 | #28700 |
+| 9 | `Flasque.lean` | 7 | 1 | 2 | 4 | 0 | #28714 |
+| 10 | `FlasqueAcyclic.lean` | 5 | 0 | 2 | 3 | 0 | #28714 |
+| 11 | `Stalks.lean` | 3 | 0 | 0 | 3 | 0 | #28717 |
+| 11 | `StalkSeparated.lean` | 3 | 2 | 1 | 0 | 0 | #28717 |
+| 11 | `StalkGluing.lean` | 6 | 1 | 1 | 4 | 0 | #28717 |
+| 12 | `SheafCohomology/Basic.lean` | 12 | 9 | 1 | 2 | 0 | #28711 |
+| 12 | `SheafCohomology/Cech.lean` | 8 | 5 | 2 | 1 | 0 | #28711 |
+| 12 | `SheafCohomology/Godement.lean` | 7 | 0 | 1 | 4 | 2 | #28711 |
+| 12 | `SheafCohomology/MayerVietoris.lean` | 8 | 8 | 0 | 0 | 0 | #28711 |
+| **Total des énoncés classés (lignes 1 à 12)** | | **185** | **38** | **57** | **88** | **2** | |
 
-| # | Module | Statut du relevé | Où |
+### Ancres et écarts de cadre
+
+| # | Module du lac | Ancre Stacks principale | Écart de cadre |
 |---|---|---|---|
-| 1 | `GodementComplex.lean` | en cours | PR #27153 (ouverte) — pont pédagogique et tête de README |
-| 9-10 | `Flasque.lean`, `FlasqueAcyclic.lean` | mesuré (couvert / absent selon l'énoncé) | commentaire du 25/11 sur #28537 (`myia-po-2024:CoursIA`) |
-| 11 | `Stalks.lean`, `StalkSeparated.lean`, `StalkGluing.lean` | mesuré (absent / partiel) | commentaire du 25/11 sur #28537 (`myia-po-2026:CoursIA-2`) |
-| 12 | `SheafCohomology/` | non mesuré | groupe distinct |
+| 1 | `GodementComplex.lean` | `StalkHomotopy.lean:520` `homotopyEquivalences_stalk_godementAugmentation` (0FKS) ; `StalkHomotopy.lean:558` `quasiIso_godementAugmentation` (0FKS) ; `Basic.lean:499` `isFlasque_godementComplex` (0FKS) ; `Basic.lean:466` `godementComplex` ; hors de `Topology/Sheaves/` : `AlgebraicGeometry/Cohomology/GodementBoundedBelowResolution.lean:64` `preservesZeroMorphisms_godementComplex` | Stacks : `SheafOfModules` sur un espace annelé, et le complexe de l'itérée `(f_* f^*)^{n+1}` ; ici : préfaisceaux de groupes abéliens, et le pas canonique `godementStep` ; les clauses (3) et (5) du tag 0FKS portent sur le complexe augmenté d'un **seul** faisceau — que `C⁰` préserve les épimorphismes et les suites exactes courtes n'est pas énoncé chez Stacks |
+| 2 | `Godement.lean` | `Basic.lean:499` `isFlasque_godementComplex` (0FKS) ; `Sheaf/Abelian.lean:149` `restrict_eq_zero_of_germ_eq_zero` | Stacks : faisceaux de modules sur espace annelé ; ici : préfaisceaux de groupes abéliens sur espace topologique |
+| 3 | `GodementResolution.lean` | `Basic.lean:429` `godementSimplicial_left_obj` (0G5N) ; `StalkHomotopy.lean:558` `quasiIso_godementAugmentation` | l'itération y passe par la résolution standard de la comonade, pas par l'unité de notre construction |
+| 4 | `GodementExactness.lean` | `StalkHomotopy.lean:558` `quasiIso_godementAugmentation` (0FKS) ; `Modules/Exactness.lean:77` `exact_iff_stalkShortComplex_exact` (01AG) ; `Stalk/Separated.lean:78` `IsSeparated'` (007A) | les deux « complexes de Godement » ne sont pas le même objet : l'itérée `(f_* f^*)^{n+1}` chez Stacks, le pas canonique `godementStep` ici |
+| 5 | `GodementFunctor.lean` | `Basic.lean:416` `godementComonad` ; `Basic.lean:475` `godementAugmentation` | l'action de `C⁰` sur les **germes** n'a pas d'énoncé nommé ; Stacks l'a sur les sections |
+| 6 | `GodementMono.lean` | — | « `C⁰` préserve les monomorphismes » n'est pas énoncé chez Stacks ; le fait voisin (`f_*` exact à droite) ne l'est pas non plus |
+| 7 | `GodementAcyclicity.lean` | `StalkHomotopy.lean:558` `quasiIso_godementAugmentation` ; `StalkHomotopy.lean:370` `hasNaturalStalkHomotopy_godementAugmentation` | Stacks porte l'acyclicité sur le **complexe**, pas sur la suite des unités |
+| 8 | `GodementCanonicalDiff.lean` | `Basic.lean:329` `resolutionComplex` ; `Basic.lean:337` `resolutionAugmentationCondition` | Stacks construit la différentielle par le complexe de cofFaces alterné, nous par le conoyau de l'unité |
+| 9 | `Flasque.lean` | `Basic.lean:291` (usage de `pushforward_isFlasque`) ; `Cohomology/CechToCohomology/DegreeOneFlasqueVanishing.lean:211` `isFlasque_of_injective` | Stacks n'a que `TopCat.Sheaf.IsFlasque`, pour un faisceau sur un espace topologique ; la flasquité par cribles, sur un site, est propre au lac |
+| 10 | `FlasqueAcyclic.lean` | `Cohomology/CechToCohomology/DegreeOneFlasqueVanishing.lean:167` `exists_cechD_eq_of_isFlasque` ; `:230` `cls_eq_zero_of_isFlasque` (tag 09SZ cité en tête du fichier) | même contenu — le degré 1 d'un faisceau flasque s'annule — par la route Čech chez Stacks, par Ext et présentation injective ici ; l'acyclicité y est inconditionnelle, ici sous l'hypothèse `hInjFlasque` |
+| 11 | `Stalks.lean` | `Skyscraper/Stalk.lean:36` `skyscraperPresheafStalkOfSpecializes` (009B) ; `:41` `skyscraperPresheafStalkOfNotSpecializes` (009B) | le plus proche chez Stacks calcule la tige du faisceau grattant-ciel selon la spécialisation ; notre version ajoute l'unicité et la description de l'élément — le germe de l'identité de `U` |
+| 11 | `StalkSeparated.lean` | `Stalk/Separated.lean:78` `IsSeparated'` (007A) ; `:86` `isSeparated'_iff` | Stacks lit la séparabilité sur les germes d'un préfaisceau en ensembles sur un espace ; notre corollaire « faisceau ⇒ séparé » n'exige aucune hypothèse de limite |
+| 11 | `StalkGluing.lean` | `Stalk/Separated.lean:65` `toStalkProduct` ; `Glueing/Sheaf.lean:240` `gluedPresheaf_isSheaf` ; `:278` `glued` (00AL) | Stacks recolle des sections ; ici une famille de germes, à partir de laquelle la section se reconstruit |
+| 12 | `SheafCohomology/Basic.lean` | `Cohomology/MayerVietoris/LongExactSequence.lean:120` `cohomology_map_app` ; `Cohomology/CechDegreeZero/Evaluation.lean:136` `existsUnique_cechRestrictionHomologyMap` (01EP) | même base Mathlib des deux côtés, la cohomologie par Ext ; le `H⁰` de Stacks est celui du complexe de Čech d'un recouvrement, décrit de façon compatible aux restrictions, le nôtre est le `H⁰` par Ext, sans cette compatibilité |
+| 12 | `SheafCohomology/Cech.lean` | `Cohomology/CechDerivedEffaceability/GodementAtFourUniverses.lean:43` (01EJ) ; `Cohomology/Cech/DegreeZeroAndTheSheafCondition.lean:237` `cech_d01` ; `Cohomology/CechDegreeZero/Augmentation.lean:126` `existsUnique_augHomologyMap` | Stacks identifie son complexe de Čech (01EJ) au foncteur de Mathlib : le pont est un renvoi, pas une construction ; il ne nomme pas le complexe de cochaînes, et son degré 0 est un résultat, ici un `rfl` |
+| 12 | `SheafCohomology/Godement.lean` | `Cohomology/CechDerivedEffaceability/GodementResolution.lean:149` `god` ; `:594` `isZero_cechCohomology_god` | même mot, deux objets : chez Stacks `god R M (V) = ∏_{W ≤ V} M(W)`, produit des sections sur les sous-ouverts ; ici le degré 0 est le produit des tiges |
+| 12 | `SheafCohomology/MayerVietoris.lean` | `Cohomology/MayerVietoris/LongExactSequence.lean:141` (01EB) | le même énoncé Mathlib, `MayerVietorisSquare.sequence_exact`, auquel Stacks attache le tag 01EB |
 
-Les renvois « énoncé par énoncé » de ces modules restent à écrire dans leurs docstrings :
-les mesures sont dans le fil de #28537, les renvois dans le lac sont le travail d'un groupe
-par PR.
+Le verdict de chaque énoncé classé est écrit dans la docstring de sa déclaration, avec le nom
+du théorème de Stacks et l'écart — les deux tables n'en donnent que le compte et l'ancre de
+tête.
+
+**Ce que le classement de `GodementComplex.lean` ajoute.** Ses 68 énoncés publics sont classés
+un par un (#29220) ; la table de leurs verdicts est écrite dans l'en-tête du module et de son
+jumeau anglais. Cinq sont couverts : trois par le tag 0FKS — clauses (3) et (5) pour
+l'exactitude et l'annulation des tiges, flasquité de chaque terme pour la tour — et deux par
+la préservation du morphisme nul, énoncée hors de `Topology/Sheaves/`. Dix portent sur un
+fait qu'aucun énoncé nommé de Stacks ne donne : que `C⁰` préserve les épimorphismes,
+l'exactitude à travers un complexe court et les suites exactes courtes. Les autres absences
+sont des briques internes au lac — recalages `rfl`, route par conoyaux, lectures de
+définition, évaluation en un ouvert —, la formule de récurrence des différentielles, des
+formes appliquées de la préservation du morphisme nul et le carré des unités. Les douze
+modules du relevé sont classés.

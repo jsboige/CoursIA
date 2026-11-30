@@ -69,6 +69,10 @@ def run_update(args, organ, reg_path, repo_root):
     surgical_rebaseline = organ.surgical_rebaseline
     update_pair = organ.update_pair
     write_registry_text = organ.write_registry_text
+    # Les cotes DECLARES d'une entree (#27098) : python + csharp, ou python +
+    # rust quand `csharp:` est absent. Meme regle que l'organe -- une entree
+    # sans second cote est refusee, jamais attestaee a moitie.
+    cotes_declarees = organ.twin_parity_base.cotes_declarees
     # Selecteur obligatoire depuis c.909 (#8508) : --family OU --pair OU
     # --yes-all-pairs. Sans lui, --update rebaselinerait les 116 paires et
     # masquerait des DRIFTs legitimes.
@@ -110,10 +114,16 @@ def run_update(args, organ, reg_path, repo_root):
         # lancement depuis le mauvais arbre (le carnet neuf de la PR n'y
         # existe pas).
         name = pp.get("name", "?")
+        try:
+            cotes = cotes_declarees(pp)
+        except ValueError as exc:
+            refusals.append(f"[REFUS] {exc} -- attestation impossible.")
+            continue
         pair_refused = False
-        for label in ("python", "csharp"):
-            rel = pp.get(label)
-            if rel is not None and (repo_root / rel).exists():
+        for label, rel in zip(("python", "csharp", "rust"), cotes):
+            if rel is None:
+                continue  # cote facultatif non declare (#27098)
+            if (repo_root / rel).exists():
                 continue
             refusals.append(_refusal_block(name, label, rel, repo_root, "absent"))
             pair_refused = True
@@ -123,11 +133,15 @@ def run_update(args, organ, reg_path, repo_root):
         # Garde #27724, membre 2 : un sha attendu null = moitie de paire
         # invisible a HEAD (fichier present mais non commis, ou chemin non
         # declare). Ecrire l'attestation produirait un sha null/fantome.
-        nulls = [f for f in ("python_sha", "csharp_sha",
-                             "content_python_sha", "content_csharp_sha")
-                 if audit.get(f) is None]
+        # Les cles attendues sont celles des cotes DECLARES (#27098) : un cote
+        # declare sans empreinte est un refus, un cote absent n'en est pas un.
+        cles = {"python": ("python_sha", "content_python_sha"),
+                "csharp": ("csharp_sha", "content_csharp_sha"),
+                "rust": ("rust_sha", "content_rust_sha")}
+        nulls = [(label, f) for label, rel in zip(("python", "csharp", "rust"), cotes)
+                 if rel is not None for f in cles[label] if audit.get(f) is None]
         if nulls:
-            cote = "python" if "python_sha" in nulls else "csharp"
+            cote = next(label for label, _ in nulls)
             refusals.append(_refusal_block(
                 name, cote, pp.get(cote), repo_root, "null"))
             continue

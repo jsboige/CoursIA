@@ -19,11 +19,12 @@ affectée exclut sa valeur de toutes ses paires.
 
 **Cadrage honnête (G.3/G.9).** La soundness des deux règles de propagation est prouvée
 intégralement (0 `sorry`). La **réduction Sudoku ⇔ couverture exacte** (Knuth, 4
-familles de contraintes), ainsi que la complétude (les règles suffisent-elles à résoudre
-tout Sudoku ? non en général — d'où le backtracking), sont des jalons naturels laissés
-**ouverts**, délibérément **non `sorry`-backed** : la bibliothèque reste entièrement
-`sorry`-free. Le résultat de calcul massif « 17 indices minimum » est hors scope
-(non formalisable).
+familles de contraintes) n'est plus un jalon ouvert : `Sudoku.ExactCover` prouve
+l'**équivalence complète** par `sudoku_iff_exact_cover`, dans le même cadre abstrait.
+Reste ouverte la **complétude** (les règles suffisent-elles à résoudre tout Sudoku ?
+non en général — d'où le backtracking), délibérément **non `sorry`-backed** : la
+bibliothèque reste entièrement `sorry`-free. Le résultat de calcul massif « 17 indices
+minimum » est hors scope (non formalisable).
 -/
 
 namespace Sudoku
