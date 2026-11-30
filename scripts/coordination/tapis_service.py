@@ -13,12 +13,23 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from coordination import gh_bulk, gh_cache_fichier, tapis_sature
+from coordination import gh_bulk, tapis_sature, tapis_service_secours
+
+SECOURS_MAX_S = tapis_service_secours.SECOURS_MAX_S
+
+
+def lecture_de_secours(jours: int, exc: gh_bulk.LectureIncomplete,
+                       dossier: Path | None = None) -> gh_bulk.Lecture | None:
+    """La derniere lecture COMPLETE du cache machine, si elle a moins de 12 h.
+
+    La forme de la lecture de secours (la borne, l'annonce sur stderr, le
+    `fetch_note`) vit dans `tapis_service_secours` (#29256) : elle est la
+    meme pour la voie lourde et pour la voie legere.
+    """
+    return tapis_service_secours.lecture_de_secours(jours, exc, dossier)
 
 VERIF = "python scripts/check_lane_claim.py {n} --lane {lane}"
 VERIF_CONTENEUR = VERIF + " --paths <vos chemins>"
-# Au-dela, une lecture de secours est trop vieille pour proposer quoi que ce soit.
-SECOURS_MAX_S = 12 * 3600
 SANS_SECOURS = ("Rien n'est servi. Ne tirez pas le tapis lourd : portez vos PRs ouvertes "
                 "au merge, traitez la file du coordinateur, puis re-tirez ce tapis.")
 PROCEDURE = (
@@ -43,29 +54,6 @@ def grain_servi(rang: int, e, lane: str, priorite: list[str],
         g["chemins_occupes"] = [{"lane": autre, "paths": paths} for autre, paths in e.occupes]
         g["prs_ouvertes"] = sorted({pr["number"] for pr in prs_par_issue.get(e.numero, [])})
     return g
-
-
-def lecture_de_secours(jours: int, exc: gh_bulk.LectureIncomplete,
-                       dossier: Path | None = None) -> gh_bulk.Lecture | None:
-    """La derniere lecture COMPLETE du cache machine, si elle a moins de 12 h.
-
-    Une lecture incomplete ne sert rien (le pool serait faux) ; une lecture
-    complete un peu vieille sert encore, puisque `check_lane_claim.py` reste
-    l'autorite avant d'editer. Le motif de la panne est porte par `fetch_note`.
-    """
-    chemin = (dossier or gh_bulk.dossier_cache_defaut()) / f"lecture-{jours}j.json"
-    brut = gh_cache_fichier.frais(chemin, SECOURS_MAX_S)
-    if brut is None:
-        return None
-    try:
-        brut["citations"] = {int(k): v for k, v in brut["citations"].items()}
-        lecture = gh_bulk.Lecture(**{**brut, "depuis_cache": True})
-    except (KeyError, TypeError, ValueError, AttributeError):
-        return None
-    lecture.fetch_note = (f"lecture reseau en echec ({exc.lecture}, page {exc.page} : "
-                          f"{str(exc.cause)[:80]}) ; tirage sur la lecture complete du "
-                          f"{lecture.lu_a or '?'}, verifiez chaque grain avant d'editer")
-    return lecture
 
 
 def _court(texte_: str, n: int) -> str:

@@ -661,7 +661,7 @@ def _load_registry_at_ref(repo_root: Path, git_ref: str, reg_path: Path,
 
     # (1) Le ref porte-t-il le REPERTOIRE file-per-entry ?
     r_ls = _run_git(
-        ["git", "ls-tree", "-r", "--name-only", git_ref, "--", f"{reg_rel}/"],
+        ["git", "-c", "core.quotePath=false", "ls-tree", "-r", "--name-only", git_ref, "--", f"{reg_rel}/"],
         cwd=str(repo_root),
     )
     entries: list = []
@@ -859,21 +859,17 @@ def check_pair(repo_root: Path, pair: dict, git_ref: str = "HEAD") -> dict:
     deja en drift sur l'AUTRE jumeau.
     """
     name = pair.get("name", "?")
-    py = pair["python"]
-    cs = pair["csharp"]
-    # Cote rust OPTIONNEL (#27098 organe 1, decision coordinateur 22/11) : un
-    # triplet porte la cle `rust:` ; une paire binaire ne la porte pas et son
-    # comportement est BYTE-IDENTIQUE a avant (retro-compatibilite stricte des
-    # ~158 paires existantes -- aucune ne declare rust: aujourd'hui, les ports
-    # Rust vivent en prose known_differences en attendant la migration).
-    ru = pair.get("rust")
+    # Cotes declares (#27098) : python + csharp, ou python + rust quand
+    # `csharp:` est absent ; un triplet porte les deux. Un cote non declare
+    # vaut None et n'est jamais evalue.
+    py, cs, ru = twin_parity_base.cotes_declarees(pair)
     audit = _latest_audit(pair)
     rec_py = audit.get("python_sha")
     rec_cs = audit.get("csharp_sha")
     rec_ru = audit.get("rust_sha")
 
     cur_py = _git_blob_sha(repo_root, py, git_ref)
-    cur_cs = _git_blob_sha(repo_root, cs, git_ref)
+    cur_cs = _git_blob_sha(repo_root, cs, git_ref) if cs else None
     cur_ru = _git_blob_sha(repo_root, ru, git_ref) if ru else None
 
     details = []
@@ -891,7 +887,8 @@ def check_pair(repo_root: Path, pair: dict, git_ref: str = "HEAD") -> dict:
         details.append(f"Python MANQUANT dans git : {py}")
         status = "MISSING"
         drift_sides.add("python")
-    if cur_cs is None:
+    # Un cote NON DECLARE n'est jamais MANQUANT : seuls les cotes declares comptent.
+    if cs and cur_cs is None:
         details.append(f"C# MANQUANT dans git : {cs}")
         status = "MISSING"
         drift_sides.add("csharp")
@@ -908,7 +905,7 @@ def check_pair(repo_root: Path, pair: dict, git_ref: str = "HEAD") -> dict:
     # MISSING garde la priorite (fichier absent = le cas le plus severe ; le
     # detail de numerotation reste alors seulement informatif, non emis).
     num_py = _twin_base_number(py)
-    num_cs = _twin_base_number(cs)
+    num_cs = _twin_base_number(cs) if cs else None
     if status == "OK" and num_py is not None and num_cs is not None and num_py != num_cs:
         ne_raw = pair.get("numbering_exception")
         ne = ne_raw.strip() if isinstance(ne_raw, str) else ""
@@ -959,9 +956,9 @@ def check_pair(repo_root: Path, pair: dict, git_ref: str = "HEAD") -> dict:
     # sa perf d'avant volet (c). Seules les paires --update'ees (rollout progressif)
     # declenchent le calcul metadata-immune.
     use_content = (audit.get("content_python_sha") is not None
-                   and audit.get("content_csharp_sha") is not None)
+                   and (cs is None or audit.get("content_csharp_sha") is not None))
     cur_cpy = _content_sha(repo_root, py, git_ref) if use_content else None
-    cur_ccs = _content_sha(repo_root, cs, git_ref) if use_content else None
+    cur_ccs = _content_sha(repo_root, cs, git_ref) if use_content and cs else None
     # Cote rust : meme regle lazy que py/cs -- le content_rust_sha ne se
     # calcule que si l'audit l'a enregistre (#27098 organe 1).
     use_content_ru = ru and audit.get("content_rust_sha") is not None
@@ -988,7 +985,7 @@ def check_pair(repo_root: Path, pair: dict, git_ref: str = "HEAD") -> dict:
         if use_content:
             py_drift = (cur_cpy is not None and cur_cpy != rec_cpy)
             cs_drift = (cur_ccs is not None and cur_ccs != rec_ccs)
-            no_baseline = (cur_cpy is None or cur_ccs is None)
+            no_baseline = (cur_cpy is None or (cs is not None and cur_ccs is None))
             if py_drift:
                 details.append(f"Python a drift (content) : {str(rec_cpy)[:8]} -> {cur_cpy[:8]}")
             if cs_drift:
@@ -996,7 +993,7 @@ def check_pair(repo_root: Path, pair: dict, git_ref: str = "HEAD") -> dict:
         else:
             py_drift = (rec_py is not None and cur_py != rec_py)
             cs_drift = (rec_cs is not None and cur_cs != rec_cs)
-            no_baseline = (rec_py is None or rec_cs is None)
+            no_baseline = (rec_py is None or (cs is not None and rec_cs is None))
             if py_drift:
                 details.append(f"Python a drift : {rec_py[:8]} -> {cur_py[:8]}")
             if cs_drift:
@@ -1105,23 +1102,21 @@ def update_pair(
     ai-01 2026-08-04T23:23Z sur #9399 : « ne les rebaselinez pas avec
     --update ; deux disparaitront d'eux-memes avec volet (c) »).
     """
-    py = pair["python"]
-    cs = pair["csharp"]
-    ru = pair.get("rust")  # cote optionnel #27098 organe 1
+    py, cs, ru = twin_parity_base.cotes_declarees(pair)  # cotes declares (#27098)
     cur_py = _git_blob_sha(repo_root, py)
-    cur_cs = _git_blob_sha(repo_root, cs)
+    cur_cs = _git_blob_sha(repo_root, cs) if cs else None
     cur_ru = _git_blob_sha(repo_root, ru) if ru else None
     # content_*_sha (#9399 volet c) : SHA-256 du notebook sans nb["metadata"].
     cur_cpy = _content_sha(repo_root, py)
-    cur_ccs = _content_sha(repo_root, cs)
+    cur_ccs = _content_sha(repo_root, cs) if cs else None
     cur_cru = _content_sha(repo_root, ru) if ru else None
     audit = {
         "date": date or _dt.date.today().isoformat(),
         "by": by or _latest_audit(pair).get("by", "manual"),
         "python_sha": cur_py,
-        "csharp_sha": cur_cs,
+        **({"csharp_sha": cur_cs} if cs else {}),  # cote declare seul (#27098)
         "content_python_sha": cur_cpy,
-        "content_csharp_sha": cur_ccs,
+        **({"content_csharp_sha": cur_ccs} if cs else {}),
     }
     # Empreintes du cote rust SEULEMENT si la paire le declare : les audits des
     # paires binaires P/C restent byte-identiques (pas de cle rust parasite
@@ -1209,8 +1204,7 @@ def verify_recorded_sha(repo_root: Path, pair: dict) -> dict:
     Sortie : dict avec `status` ("OK" / "MISMATCH" / "NO_AUDIT"), `mismatches`
     (liste de chaines courtes), `name` (utile au mode --json).
     """
-    py = pair["python"]
-    cs = pair["csharp"]
+    py, cs, ru = twin_parity_base.cotes_declarees(pair)  # cotes declares (#27098)
     audit = _latest_audit(pair)
     if not audit:
         return {
@@ -1220,12 +1214,11 @@ def verify_recorded_sha(repo_root: Path, pair: dict) -> dict:
         }
 
     # SHA calcules a HEAD (jamais lus a la main -- re-calcules systematiquement).
-    ru = pair.get("rust")  # cote optionnel #27098 organe 1
     cur_py = _git_blob_sha(repo_root, py)
-    cur_cs = _git_blob_sha(repo_root, cs)
+    cur_cs = _git_blob_sha(repo_root, cs) if cs else None
     cur_ru = _git_blob_sha(repo_root, ru) if ru else None
     cur_cpy = _content_sha(repo_root, py)
-    cur_ccs = _content_sha(repo_root, cs)
+    cur_ccs = _content_sha(repo_root, cs) if cs else None
     cur_cru = _content_sha(repo_root, ru) if ru else None
 
     # SHA enregistres dans le YAML (forme append-only ou legacy, _latest_audit
@@ -1463,11 +1456,13 @@ def _cmp_pair_shas(d: dict) -> tuple:
     les porte ; sinon retombe sur les `python_sha`/`csharp_sha` (git blob SHA,
     legacy pre-content_sha). Centralise la regle de preference afin que
     `_shas_match` (no-op au --update) et `verify_pair` (DRIFT au --check)
-    appliquent la MEME definition de « rien n'a change ».
+    appliquent la MEME definition de « rien n'a change ». Paire Python+Rust
+    (#27098) : sans empreinte C# dans l'enregistrement, le second element est
+    `None` -- c'est au rust de jouer ce role la.
     """
     cp = d.get("content_python_sha")
     cc = d.get("content_csharp_sha")
-    if cp is not None and cc is not None:
+    if cp is not None and (cc is not None or d.get("csharp_sha") is None):
         return cp, cc
     return d.get("python_sha"), d.get("csharp_sha")
 
@@ -1499,14 +1494,18 @@ def _shas_match(record: dict, new_entry: dict) -> bool:
     `new_entry` qui en porte une (paire `rust:`) exige que `record` porte la
     meme. Une premiere attestation rust (record sans empreinte) n'est donc
     JAMAIS un no-op : declarer le troisieme jumeau append une entree reelle.
+    Paire Python+Rust (#27098) : le second cote est le rust ; une `new_entry`
+    sans AUCUN second cote ne fait jamais un no-op.
     """
     rec_py, rec_cs = _cmp_pair_shas(record)
     new_py, new_cs = _cmp_pair_shas(new_entry)
-    if new_py is None or new_cs is None:
-        return False
-    if str(rec_py) != str(new_py) or str(rec_cs) != str(new_cs):
-        return False
     new_ru = _cmp_rust_sha(new_entry)
+    if new_cs is None:  # paire Python+Rust (#27098) : le rust est le second cote
+        return (new_py is not None and new_ru is not None
+                and str(rec_py) == str(new_py)
+                and str(_cmp_rust_sha(record)) == str(new_ru))
+    if new_py is None or str(rec_py) != str(new_py) or str(rec_cs) != str(new_cs):
+        return False
     if new_ru is not None and str(_cmp_rust_sha(record)) != str(new_ru):
         return False
     return True
@@ -1908,7 +1907,7 @@ def _audit_indexes_at_ref(repo_root: Path, git_ref: str, registry_dir: Path,
         return set()
     try:
         r = _run_git(
-            ["git", "ls-tree", "-r", "--name-only", git_ref, "--",
+            ["git", "-c", "core.quotePath=false", "ls-tree", "-r", "--name-only", git_ref, "--",
              f"{reg_rel}/{slug}/"],
             cwd=str(repo_root),
         )
@@ -2478,6 +2477,7 @@ def _main(argv=None) -> int:
     # detecteurs). S'applique aux modes check ET update (un update n'ecrit pas
     # non plus par-dessus un schema error).
     schema_errs = [e for pp in pairs for e in validate_pair_fields(pp)]
+    schema_errs += [e for pp in pairs for e in twin_parity_base.erreurs_cotes(pp)]
     if schema_errs:
         for e in schema_errs:
             print(f"SCHEMA ERROR: {e}", file=sys.stderr)

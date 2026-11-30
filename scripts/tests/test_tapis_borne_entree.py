@@ -141,7 +141,9 @@ def test_la_commande_rend_sous_la_borne(monkeypatch, capsys):
     timeouts: list[int] = []
     monkeypatch.setattr(main_freshness, "run_defaut", _runner_git({}, timeouts))
     pool = [_meta(5000 + k) for k in range(6)]
-    echeance = time.monotonic() + 8.0
+    # Le cap cede sa part au repli (5 s) et a la qualification (10 s) : une
+    # commande de 18 s lui laisse 3 s, une de 8 s ne le mesure plus (#28884).
+    echeance = time.monotonic() + 18.0
     debut = time.monotonic()
     code = tapis_rapide.main(["--lane", LANE, "--grains", "3", "--json"],
                               run=_run(pool), echeance=echeance)
@@ -152,7 +154,7 @@ def test_la_commande_rend_sous_la_borne(monkeypatch, capsys):
     assert rapport["grains"], "la file doit etre rendue"
     assert rapport["cap_livraisons"]["mesure"] is True, \
         "le cap doit etre mesure au point d'entree"
-    assert ecoule < 8.0 + 3.0, f"la commande a depasse la borne ({ecoule:.1f} s)"
+    assert ecoule < 18.0 + 3.0, f"la commande a depasse la borne ({ecoule:.1f} s)"
 
 
 def test_une_selection_lente_est_coupee_sans_depasser(monkeypatch, capsys):
@@ -236,7 +238,7 @@ def test_le_pire_cas_tient_dans_la_borne_de_la_commande(monkeypatch, capsys):
 
 # --- 3. le repli reel ---------------------------------------------------------
 
-def test_le_repli_reel_sert_le_cache_dans_la_borne(monkeypatch, tmp_path, capsys):
+def test_le_repli_reel_sert_cache_recent_et_refuse_cache_perime(monkeypatch, tmp_path, capsys):
     """Reseau coupe : le repli chronologique rend la main par le cache local.
 
     Le repli ne lit JAMAIS le reseau (invariant I2) : il sert le cache, dans
@@ -259,7 +261,17 @@ def test_le_repli_reel_sert_le_cache_dans_la_borne(monkeypatch, tmp_path, capsys
     rapport = json.loads(capture.out)
     assert rapport["voie"] == "repli"
     assert rapport["grains"], "le repli doit servir une file"
+    assert "reseau indisponible" in capture.err
+    assert "cache_age=" in capture.err and "lu_a=" in capture.err
     assert ecoule < BUDGET + 3.0
+    _cache_repli(tmp_path, monkeypatch, [9101, 9102, 9103])
+    cache_path = tapis_repli.chemin_cache(tmp_path, 45)
+    stale = json.loads(cache_path.read_text(encoding="utf-8"))
+    stale["_epoch"] = time.time() - 13 * 3600
+    cache_path.write_text(json.dumps(stale), encoding="utf-8")
+    with pytest.raises(gh_bulk.LectureIncomplete, match="ni cache local exploitable"):
+        tapis_repli.replir(LANE, 3, NOW, 45, "graine", Path("."),
+                            echeance=time.monotonic() + 10)
 
 
 def test_le_repli_apres_l_echeance_ne_sert_rien():
