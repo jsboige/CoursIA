@@ -68,11 +68,8 @@ listing:
     page-size: 24
   - id: standalone-root
     contents:
-      - "Applications/Probas-KLS-Concentration.ipynb"
-      - "Applications/Pyro_RSA_Hyperbole.ipynb"
-      - "Applications/Percolation/Percolation-01-Supercritique-Python.ipynb"
-      - "Applications/Percolation/Percolation-02-Lean.ipynb"
-      - "Applications/Quotients-Fibres-Recollement-Python.ipynb"
+      - "Applications/*.ipynb"
+      - "Applications/Percolation/*.ipynb"
     type: grid
     sort: "filename"
     page-size: 24
@@ -93,8 +90,8 @@ La série Probas comporte **4 sous-séries principales + applications standalone
 | **[DecisionTheory/Infer](DecisionTheory/DecInfer/README.md) (C#/.NET)** | 10 (Lean : 02, 02b, 08b) | Infer.NET + Lean 4 | Utility espérée, EVPI, MDPs, bandits, **preuves formelles Lean** de vNM et Gittins (lake `decision_theory_lean/`) |
 | **[DecisionTheory/DecPyMC](DecisionTheory/DecPyMC/README.md) (Python)** | 8 (socle 7 + capstone) | PyMC | Mêmes modèles de décision, en sampling |
 | **[DecisionTheory/Actuariat](DecisionTheory/Actuariat/README.md) (Python)** | 5 | PyMC | Sous-série actuarielle T1-T5 : tarification, crédibilité, ruine, valeur de l'information |
-| **[Causalite](Causalite/)** | 1 | Python/Z3 | Do-Calculus, jumeaux causaux inter-domaines |
-| **Applications (standalone)** | 1 | Python | Pyro_RSA_Hyperbole (Pyro RSA) |
+| **[Causalite](Causalite/README.md) (Python)** | 12 | DoWhy, statsmodels, scikit-learn | Échelle de Pearl et calcul `do`, estimands et contrefactuels, découverte de structure, sensibilité, instruments faibles, quasi-expérimental, équité causale, CATE par ML |
+| **Applications (standalone)** | 4 (+ sous-série [Percolation](Applications/Percolation/README.md), 10) | Python, .NET, Lean 4 | Récurrence de Pólya, Cheeger et thin-shell, Rational Speech Acts (Pyro), quotients et fibres — et la percolation de bout en bout |
 
 **Kernels** : `dotnet-csharp` · `python3` · `lean4` (side tracks Lean via WSL, cf [`decision_theory_lean/install_wsl_kernel.md`](DecisionTheory/decision_theory_lean/README.md)) · **GPU** : non (Infer.NET/PyMC CPU-only) · **Prérequis** : algèbre linéaire, probabilités de base (variables aléatoires, Bayes), Python intermédiaire.
 
@@ -155,18 +152,23 @@ Mêmes modèles de décision, en sampling PyMC : utilité, valeurs d'information
 ::: {#dt-pymc}
 :::
 
-## Causalité — Do-Calculus inter-domaines
+## Causalité — Do-Calculus et inférence causale appliquée
 
-Notebook passerelle entre Probas, Search (CSP/SMT) et SymbolicAI : encode le Do-Calculus (Pearl) via Z3 pour raisonner sur des interventions (`do(X=x)`) en présence de variables non observées.
+Douze notebooks en Python sur l'échelle de Pearl. Le calcul `do` est d'abord posé à la main, puis les mêmes questions sont traitées par **DoWhy** : estimands et interventions, contrefactuels individuels, découverte de structure, sensibilité aux confondeurs, variables instrumentales faibles, méthodes quasi-expérimentales, équité causale, émulation d'essai cible et CATE par réseaux de représentation. La mécanique réutilisable vit dans des organes (`dowhy_*_organs.py`, `causal_organs.py`, `fairness_organs.py`) ; le moteur d'identification est le **graphe causal**, pas un solveur SMT.
 
 ::: {#dt-causal-bridges}
 :::
 
 ## Applications — Notebooks standalone
 
-Un notebook applicatif autonome, indépendant des deux arcs, vit dans [`Applications/`](Applications/) :
+Quatre notebooks applicatifs autonomes, indépendants des deux arcs, vivent dans [`Applications/`](Applications/README.md) :
 
+- **Marches-01-Retour-Polya-Watson** : récurrence et transitoirité de la marche aléatoire sur $\mathbb{Z}^d$, du retour de Pólya (1921) au « problème final » de Watson.
+- **Probas-KLS-Concentration** : par Monte-Carlo, la constante de Cheeger, le temps d'autocorrélation et la variance thin-shell des mesures log-concaves.
 - **Pyro_RSA_Hyperbole** : Rational Speech Acts bayésien en Pyro (sémantique pragmatique).
+- **Quotients-Fibres-Recollement** : quotients et fibres, lus sur la règle de chaîne de l'entropie `H(X) = H(π(X)) + H(X | π(X))`.
+
+Une sous-série [`Percolation/`](Applications/Percolation/README.md) y conduit la transition de phase de bout en bout, en Python, en C# et en Lean 4.
 
 L'entrée Infer.NET du corpus bayésien est **Infer-1b** (accretion du premier modèle, ex-Infer-101), dans [`Infer/`](Infer/README.md).
 
