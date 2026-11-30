@@ -70,6 +70,8 @@ L'environnement commun aux sous-séries est décrit dans la section « Installat
 
 **Localité et structure causale.** Le principe de localité (« une transformation qui agit sur A seul ne peut changer B ») a un contrepoint dans la série [IIT / ICT-Series](../../IIT/ICT-Series/README.md), qui étudie les structures causales.
 
+**La négativité, instrument et limite.** Le témoin de non-classicité mesure l'intrication par la transposée partielle. [InfoQuant-01](../InformationQuantique/InfoQuant-01-Intrication-Werner-PPT-Distillation-Python.ipynb) étudie ce même critère pour lui-même : il suffit en dimensions 2×2 et 2×3, et au-delà un état peut être intriqué sans que la transposée partielle le révèle. Le carnet de cette sous-série reste en dimension 2×2, où la négativité nulle du médiateur classique est un verdict et non un angle mort.
+
 **Tests proposés.** L'article *Tests of constructor theory* (arXiv:2606.07352) recense les expériences envisagées, dont celle que le carnet simule.
 
 ## Ressources — tous niveaux

@@ -104,13 +104,19 @@
 # refuse par la validation fail-loud). Une paire portant une exception valide
 # affiche son detail « Numerotation divergente documentee » et reste OK.
 #
-# rust (OPTIONNEL, #27098 organe 1) : TROISIEME cote d'une entree. Toute entree
-# porte `python:` et `csharp:` ; celles qui portent aussi `rust:` sont des
-# TRIPLETS Python / C# / Rust, les autres restent des paires binaires.
+# rust (#27098) : SECOND cote possible d'une entree, et troisieme d'un TRIPLET.
+# Toute entree porte `python:` et AU MOINS UN second cote : `csharp:` (paire
+# binaire Python / C#), `rust:` seul (paire Python / Rust), ou les deux (TRIPLET
+# Python / C# / Rust). Une entree qui ne declare NI `csharp:` NI `rust:` n'est
+# pas une paire de jumeaux : l'organe la refuse en fail-closed ("SCHEMA ERROR",
+# rc 2), et `--per-pair` comme `--update` la refusent aussi.
 # Valeur = chemin d'un fichier versionne, en pratique le carnet Rust (`.ipynb`).
-# Modele : `sudoku-02-dancinglinks.yaml`.
+# Modele : `sudoku-02-dancinglinks.yaml` (triplet).
 #   - Paire binaire (pas de `rust:`) : verdict, audits et `--update` sont
 #     inchanges ; aucune cle rust n'est jamais ecrite dans ses fichiers d'audit.
+#   - Paire Python+Rust (pas de `csharp:`) : les cotes DECLARES sont python et
+#     rust ; empreintes, drift, `no_baseline` et numerotation portent sur eux
+#     seuls, et aucun `csharp_sha` n'est ecrit ni exige.
 #   - Triplet (avec `rust:`) : le cote rust releve de la MEME discipline d'audit
 #     que les deux autres.
 #       . `--update --pair ... --by ...` enregistre SIX empreintes :
