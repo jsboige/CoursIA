@@ -93,7 +93,14 @@ def _git(repo: Path, *args: str) -> str:
 
 
 def _config_get(repo: Path, key: str) -> str | None:
-    """Valeur d'une cle de configuration git, ou None si elle est absente."""
+    """Valeur d'une cle de configuration git, ou None si elle est absente.
+
+    Un **timeout leve** : un timeout n'est pas une absence. L'avaler faisait
+    disparaitre le marqueur de partialite (mesure Hermes 29/11 sur ce siege :
+    le mode partiel passait a « historique complet » et l'avertissement
+    « clone partiel » avec lui), et l'organe presentait alors la masse d'un
+    magasin partiel comme celle d'un historique complet.
+    """
     try:
         proc = subprocess.run(
             ["git", "-c", "safe.directory=*", "-C", str(repo), "config", "--get", key],
@@ -105,8 +112,11 @@ def _config_get(repo: Path, key: str) -> str | None:
             env=_git_env(),
             timeout=GIT_TIMEOUT_S,
         )
-    except subprocess.TimeoutExpired:
-        return None
+    except subprocess.TimeoutExpired as exc:
+        raise RuntimeError(
+            f"git config --get {key} a depasse {GIT_TIMEOUT_S} s : "
+            "l'etat du depot est inconnu, il ne peut pas etre lu comme « absent »"
+        ) from exc
     if proc.returncode != 0:
         return None
     return proc.stdout.strip() or None
@@ -221,14 +231,37 @@ def _count_refs(repo: Path, prefix: str) -> int:
 def measure_clone(repo: Path, big_blob_mib: float = BIG_BLOB_DEFAULT_MIB) -> dict[str, Any]:
     """Mesure le poids d'un checkout et derive le tableau avant/apres."""
     head = _git(repo, "rev-parse", "HEAD").strip()
-    partial = _config_get(repo, "remote.origin.promisor") or _config_get(repo, "extensions.partialclone")
-    filtre = _config_get(repo, "remote.origin.partialclonefilter")
+    avertissements: list[str] = []
+
+    # Partialite : trois etats, jamais deux. « indetermine » est le troisieme
+    # et il compte -- on ne peut pas le confondre avec « complet ».
+    try:
+        promisor = _config_get(repo, "remote.origin.promisor")
+        partialclone = _config_get(repo, "extensions.partialclone")
+        partial = bool(promisor or partialclone)
+        partialite = "partiel" if partial else "complet"
+    except RuntimeError as exc:
+        promisor = partialclone = None
+        partial = None
+        partialite = "indetermine"
+        avertissements.append(
+            f"partialite indeterminee ({exc}) : l'organe ne sait pas si ce depot est un "
+            "clone partiel, donc il ne publie aucun chiffre 'apres' : dans un clone "
+            "partiel ces lignes ne sont pas mesurables, et les publier ferait lire "
+            "« le filtre ne coute rien » la ou un job 'filter: blob:none' telecharge "
+            "les blobs de HEAD"
+        )
+    try:
+        filtre = _config_get(repo, "remote.origin.partialclonefilter")
+    except RuntimeError as exc:
+        filtre = None
+        avertissements.append(f"filtre de partialite illisible ({exc}) : filtre inconnu")
+
     refs_total = _count_refs(repo, "refs")
     refs_remotes = _count_refs(repo, "refs/remotes")
-    avertissements: list[str] = []
     if partial:
         avertissements.append(
-            f"clone partiel (promisor={partial}, filtre {filtre or 'inconnu'}) : "
+            f"clone partiel (promisor={promisor or partialclone}, filtre {filtre or 'inconnu'}) : "
             "les objets absents du magasin local ne sont pas comptes et ne sont pas "
             "telecharges (lecture hors-ligne imposee), donc le chiffre 'avant' couvre les "
             "seuls objets presents sur ce disque -- l'historique complet du distant n'est "
@@ -267,10 +300,18 @@ def measure_clone(repo: Path, big_blob_mib: float = BIG_BLOB_DEFAULT_MIB) -> dic
     head_blobs_disk = sum(disk for _path, _size, disk in blobs)
     head_blobs_size = sum(size for _path, size, _disk in blobs)
 
+    # Les lignes « apres » decrivent ce que coutait *un job* qui clone avec
+    # `filter: blob:none`. Depuis un depot deja partiel, elles ne sont pas
+    # mesurables : « avant » ne couvre que les objets presents sur ce disque,
+    # et « apres » supposerait un magasin distant dont on ignore la taille.
+    # Les publier reviendrait a annoncer une economie qui n'est pas mesuree.
+    mesurable = partialite == "complet"
+
     return {
         "repo": str(repo),
         "head": head,
-        "clone_partiel": bool(partial),
+        "clone_partiel": partial,
+        "partialite": partialite,
         "filtre_partiel": filtre,
         "refs": {"total": refs_total, "distantes": refs_remotes},
         "avertissements": avertissements,
@@ -291,22 +332,47 @@ def measure_clone(repo: Path, big_blob_mib: float = BIG_BLOB_DEFAULT_MIB) -> dic
             "top": [{"path": path, "bytes": size} for path, size in big[:10]],
         },
         "before_after": {
+            "mesurable": mesurable,
             "avant_octets_par_job": history_bytes,
             "avant_libelle": (
                 "objets presents localement (clone partiel : l'historique complet du "
                 "distant n'est pas mesurable hors-ligne)"
                 if partial
-                else "historique complet (fetch-depth: 0 sans filtre)"
+                else (
+                    "objets presents localement (etat du depot indetermine : la "
+                    "partialite n'a pas pu etre lue, l'historique complet du "
+                    "distant n'est pas mesurable hors-ligne)"
+                    if partialite == "indetermine"
+                    else "historique complet (fetch-depth: 0 sans filtre)"
+                )
             ),
-            "apres_blob_none_octets": sans_blobs_bytes + head_blobs_disk,
-            "apres_blob_none_libelle": "historique sans blobs (filter: blob:none) + blobs de HEAD telecharges",
-            "apres_outillage_octets": sans_blobs_bytes + outillage_bytes,
-            "apres_outillage_libelle": "historique sans blobs + seuls les chemins d'outillage materialises",
-            "delta_blob_none_octets": history_bytes - (sans_blobs_bytes + head_blobs_disk),
-            "delta_outillage_octets": history_bytes - (sans_blobs_bytes + outillage_bytes),
-            "part_reelle_blobs_octets": head_blobs_size,
+            # En mode partiel (ou indeterminate), le « apres » n'est pas mesurable :
+            # les blobs de HEAD sont absents du magasin local, donc le tableau
+            # afficherait « -0,0 % » et ferait lire « le filtre ne coute rien » la
+            # ou un job `filter: blob:none` telecharge bel et bien les blobs de HEAD.
+            # Une valeur absente se rend « non mesurable » : c'est plus honnete
+            # qu'un chiffre fake.
+            "apres_blob_none_octets": (sans_blobs_bytes + head_blobs_disk) if mesurable else None,
+            "apres_blob_none_libelle": (
+                "historique sans blobs (filter: blob:none) + blobs de HEAD telecharges"
+                if mesurable
+                else "non mesurable depuis un clone partiel (les blobs de HEAD y sont absents)"
+            ),
+            "apres_outillage_octets": (sans_blobs_bytes + outillage_bytes) if mesurable else None,
+            "apres_outillage_libelle": (
+                "historique sans blobs + seuls les chemins d'outillage materialises"
+                if mesurable
+                else "non mesurable depuis un clone partiel (les blobs de HEAD y sont absents)"
+            ),
+            "delta_blob_none_octets": (
+                history_bytes - (sans_blobs_bytes + head_blobs_disk) if mesurable else None
+            ),
+            "delta_outillage_octets": (
+                history_bytes - (sans_blobs_bytes + outillage_bytes) if mesurable else None
+            ),
+            "part_reelle_blobs_octets": head_blobs_size if mesurable else None,
             "outillage_paths": list(OUTILLAGE_PATHS),
-            "outillage_octets": outillage_bytes,
+            "outillage_octets": outillage_bytes if mesurable else None,
         },
     }
 
@@ -397,28 +463,59 @@ def render_clone(report: dict[str, Any]) -> str:
         "",
         "Octets recus par job (mesure locale, hors-ligne)",
         f"  avant  (historique complet, sans filtre)          : {_fmt_bytes(ba['avant_octets_par_job'])}",
-        f"  apres  (filter: blob:none + blobs de HEAD)         : {_fmt_bytes(ba['apres_blob_none_octets'])}"
-        f"  (-{_pct(ba['delta_blob_none_octets'], ba['avant_octets_par_job'])})",
-        f"  apres  (filter: blob:none + chemins d'outillage)    : {_fmt_bytes(ba['apres_outillage_octets'])}"
-        f"  (-{_pct(ba['delta_outillage_octets'], ba['avant_octets_par_job'])})",
-        f"  part reelle (blobs materialises par le checkout)   : {_fmt_bytes(ba['part_reelle_blobs_octets'])}",
-        f"  chemins d'outillage materialises                   : {_fmt_bytes(ba['outillage_octets'])}",
+    ]
+    if ba.get("mesurable", True):
+        lines += [
+            f"  apres  (filter: blob:none + blobs de HEAD)         : {_fmt_bytes(ba['apres_blob_none_octets'])}"
+            f"  (-{_pct(ba['delta_blob_none_octets'], ba['avant_octets_par_job'])})",
+            f"  apres  (filter: blob:none + chemins d'outillage)    : {_fmt_bytes(ba['apres_outillage_octets'])}"
+            f"  (-{_pct(ba['delta_outillage_octets'], ba['avant_octets_par_job'])})",
+            f"  part reelle (blobs materialises par le checkout)   : {_fmt_bytes(ba['part_reelle_blobs_octets'])}",
+            f"  chemins d'outillage materialises                   : {_fmt_bytes(ba['outillage_octets'])}",
+        ]
+    else:
+        lines += [
+            "  apres  (filter: blob:none + blobs de HEAD)         : non mesurable"
+            " (clone partiel : les blobs de HEAD sont absents du magasin local)",
+            "  apres  (filter: blob:none + chemins d'outillage)    : non mesurable"
+            " (clone partiel : les blobs de HEAD sont absents du magasin local)",
+            "  part reelle (blobs materialises par le checkout)   : non mesurable"
+            " (clone partiel : les blobs de HEAD sont absents du magasin local)",
+            "  chemins d'outillage materialises                   : non mesurable"
+            " (clone partiel : les blobs de HEAD sont absents du magasin local)",
+        ]
+    lines += [
         "",
         "Poids de HEAD par repertoire de premier niveau (octets transferes)",
-        f"  {len(head['by_top_dir'])} repertoires, {_fmt_bytes(head['disk_bytes'])} au total",
     ]
-    for name, entry in list(head["by_top_dir"].items())[:10]:
+    if ba.get("mesurable", True):
+        lines.append(f"  {len(head['by_top_dir'])} repertoires, {_fmt_bytes(head['disk_bytes'])} au total")
+        for name, entry in list(head["by_top_dir"].items())[:10]:
+            lines.append(
+                f"    {_fmt_bytes(entry['disk_bytes']):>10}"
+                f"  ({_pct(entry['disk_bytes'], head['disk_bytes']):>6})  {name}"
+            )
+    else:
         lines.append(
-            f"    {_fmt_bytes(entry['disk_bytes']):>10}  ({_pct(entry['disk_bytes'], head['disk_bytes']):>6})  {name}"
+            "  non mesurable (clone partiel : les blobs de HEAD sont absents du "
+            "magasin local, le poids par repertoire serait vide par construction)"
         )
     lines += [
         "",
         "Blobs volumineux dans HEAD",
-        f"  seuil {report['big_blobs']['threshold_mib']} MiB : {report['big_blobs']['count']} blobs, "
-        f"{_fmt_bytes(report['big_blobs']['bytes'])}",
     ]
-    for item in report["big_blobs"]["top"]:
-        lines.append(f"    {_fmt_bytes(item['bytes']):>10}  {item['path']}")
+    if ba.get("mesurable", True):
+        lines.append(
+            f"  seuil {report['big_blobs']['threshold_mib']} MiB : {report['big_blobs']['count']} blobs, "
+            f"{_fmt_bytes(report['big_blobs']['bytes'])}"
+        )
+        for item in report["big_blobs"]["top"]:
+            lines.append(f"    {_fmt_bytes(item['bytes']):>10}  {item['path']}")
+    else:
+        lines.append(
+            "  non mesurable (clone partiel : les blobs de HEAD sont absents du "
+            "magasin local, la liste serait vide par construction)"
+        )
     return "\n".join(lines)
 
 

@@ -27,15 +27,19 @@ import os
 import subprocess
 import sys
 
+import pytest
+
 sys.path.insert(0, os.path.join(
     os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
     "scripts", "ci"))
 
+import measure_checkout_volume  # noqa: E402
 from measure_checkout_volume import (  # noqa: E402
     BIG_BLOB_DEFAULT_MIB,
     _git_env,
     measure_clone,
     measure_mirror,
+    render_clone,
 )
 
 BIG_BYTES = 6 * 1024 * 1024
@@ -114,6 +118,24 @@ def _blob_is_missing(repo, path):
     return b"missing" in listing.stdout
 
 
+def _is_partial_clone(repo, path):
+    """Le depot est-il reellement un clone partiel (`blob:none`) ?
+
+    Deux marqueurs, tous deux necessaires : le depot declare le filtre
+    (`remote.origin.promisor` / `extensions.partialclone`) et le blob teste
+    est reellement absent du magasin local. Un serveur qui refuse le filtre
+    produit un clone **complet** : la declaration y est absente, et le test
+    doit alors sauter au lieu de tester autre chose.
+    """
+    config = subprocess.run(
+        ["git", "-c", "safe.directory=*", "-C", str(repo), "config", "--list"],
+        check=True, capture_output=True, text=True, encoding="utf-8",
+        errors="replace",
+    ).stdout
+    declare = "promisor" in config or "partialclone" in config
+    return declare and _blob_is_missing(repo, path)
+
+
 def test_partial_clone_is_flagged_and_stays_offline(tmp_path):
     """Un clone partiel ne doit ni sortir en reseau, ni rester bloque.
 
@@ -123,6 +145,12 @@ def test_partial_clone_is_flagged_and_stays_offline(tmp_path):
     ce siege : 5 h 40 sans sortie). Le test rejoue la mesure sur un vrai
     clone partiel et verifie qu'elle aboutit, qu'elle signale l'etat du
     clone, et surtout qu'**aucun objet manquant n'a ete telecharge**.
+
+    Le support du filtre par le serveur local depend de la version de git
+    (mesure : vert en git 2.47.3 sur le siege de l'auteur, rouge en git
+    2.43.0 sur le runner CI). Quand le clone produit n'est pas reellement
+    partiel, le test **saute** en le disant : il ne peut pas verifier ce
+    qu'il pretendre verifier.
     """
     source = _make_repo(tmp_path / "source")
     # Le serveur local doit accepter le filtre, sinon le clone n'est pas partiel
@@ -136,8 +164,16 @@ def test_partial_clone_is_flagged_and_stays_offline(tmp_path):
         capture_output=True,
     )
 
-    # Precondition : le blob n'est pas dans le magasin local.
-    assert _blob_is_missing(partiel, "big.bin")
+    # Preconditions : le depot declare bien le filtre, et le blob n'est pas
+    # dans le magasin local. Si l'une des deux tombe, l'hypothese du test
+    # n'est pas remplie : on saute plutot que d'echouer sur une cause
+    # d'environnement (git du runner, support du filtre par le serveur).
+    if not _is_partial_clone(partiel, "big.bin"):
+        pytest.skip(
+            "le clone local n'est pas reellement partiel (filtre non supporte "
+            "par ce git / ce serveur) : le contrat hors-ligne ne peut pas etre "
+            "exerce ici"
+        )
 
     report = measure_clone(partiel, big_blob_mib=BIG_BLOB_DEFAULT_MIB)
 
@@ -149,6 +185,62 @@ def test_partial_clone_is_flagged_and_stays_offline(tmp_path):
     assert report["history"]["total_bytes"] > 0
     # Et surtout : l'organe n'a rien telecharge.
     assert _blob_is_missing(partiel, "big.bin"), "l'organe a declenche un fetch paresseux"
+
+
+def test_partial_clone_publishes_no_measured_after(tmp_path):
+    """En mode partiel, le « apres » est **non mesurable**, pas « -0,0 % ».
+
+    Sur un clone partiel, les blobs de HEAD sont absents du magasin local :
+    le « apres » et le delta calcules localement vaudraient « le filtre ne
+    coute rien », ce qui est faux — un job `filter: blob:none` telecharge les
+    blobs de HEAD. L'organe doit donc refuser de publier ces lignes.
+    Ce test ne depend pas du support du filtre par git : il force le marqueur
+    de partialite sur un depot ordinaire.
+    """
+    repo = _make_repo(tmp_path / "repo")
+    _run(repo, "config", "extensions.partialclone", "origin")
+    _run(repo, "config", "remote.origin.promisor", "true")
+    _run(repo, "config", "remote.origin.partialclonefilter", "blob:none")
+
+    report = measure_clone(repo, big_blob_mib=BIG_BLOB_DEFAULT_MIB)
+    ba = report["before_after"]
+
+    assert report["partialite"] == "partiel"
+    assert report["clone_partiel"] is True
+    assert ba["mesurable"] is False
+    for champ in ("apres_blob_none_octets", "apres_outillage_octets",
+                  "delta_blob_none_octets", "delta_outillage_octets",
+                  "part_reelle_blobs_octets", "outillage_octets"):
+        assert ba[champ] is None, f"{champ} ne doit pas etre publie en mode partiel"
+
+    rendu = render_clone(report)
+    assert "non mesurable" in rendu
+    assert "-0,0 %" not in rendu
+
+
+def test_config_timeout_does_not_erase_the_partiality_marker(tmp_path, monkeypatch):
+    """Un timeout n'est pas une absence : le marqueur de partialite doit survivre.
+
+    Si la lecture de la configuration expire, l'organe ne sait plus si le
+    depot est un clone partiel. Le confondre avec « pas partiel » ferait
+    presenter la masse d'un magasin local partiel comme un historique
+    complet, sur le chemin precisement interdit par cette PR. L'etat
+    incertain se dit « indetermine », et aucun chiffre « apres » n'est publie.
+    """
+    repo = _make_repo(tmp_path / "repo")
+
+    def _timeout(repo, key):
+        raise RuntimeError(f"git config --get {key} a depasse 120 s")
+
+    monkeypatch.setattr(measure_checkout_volume, "_config_get", _timeout)
+
+    report = measure_clone(repo, big_blob_mib=BIG_BLOB_DEFAULT_MIB)
+
+    assert report["partialite"] == "indetermine"
+    assert report["clone_partiel"] is None
+    assert any("partialite indeterminee" in avert for avert in report["avertissements"])
+    assert report["before_after"]["mesurable"] is False
+    assert report["before_after"]["apres_blob_none_octets"] is None
 
 
 def test_working_clone_reports_its_refs_and_warns(tmp_path):
