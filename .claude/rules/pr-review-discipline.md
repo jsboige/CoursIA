@@ -39,16 +39,18 @@ Un reviewer **DOIT** poster `state: CHANGES_REQUESTED` (pas COMMENTED, pas APPRO
 
 **Fournée homogène : exemptée des seuils (décision user 2026-11-03, Q162 a).** Une PR qui applique **une seule classe de correction**, produite par un fixer déterministe et vérifiée par l'organe de cette classe, a pour plafond **une série entière**. Le body nomme le fixer, l'organe et la sortie de l'organe avant et après. Si la PR ajoute une deuxième classe ou une retouche à la main, l'exemption tombe et les seuils s'appliquent.
 
-### A bis. PR trop fine : elle attend sa fournée (décision user 2026-11-03, Q162 b)
+### A bis. PR de campagne : une livraison substantielle, pas une répétition carnet par carnet
 
-Le coût d'une PR se paie **par PR**, pas par ligne (mesure : [pr-review-context.md](../../docs/reference/pr-review-context.md) §L44). D'où deux règles :
+Mandat du mainteneur du 30/11 : « Chaque PR doit nous rapprocher substantiellement de l'objectif fixé par les issues. Si un geste devra être répété 10 fois sur chaque notebook, ça n'est pas le bon geste. Rajouter quelques lignes par PR fait partie de ces mauvais gestes qui prennent de la place utile dans l'activité du cluster. » Et : « Attention à la PR pour la PR, le travail doit être substantiel, sinon les métriques ne valent rien. »
 
-- Une PR de **moins de 20 lignes** de diff ne s'ouvre pas seule, sauf urgence CI ou correctif bloquant. Elle rejoint la fournée de sa classe ou de sa série, par cherry-pick, et n'est jamais jetée.
-- Le constat qui la motive, quand il est **petit et local**, s'écrit en **une ligne dans l'issue de série ou de famille**, et non dans une issue neuve.
+- Un geste de campagne (même geste, même issue : densité, parité, spécifications, navigation, README) se livre en **fournée d'une sous-série ou d'une classe entière**, jamais carnet par carnet.
+- Un carnet touché est traité **en entier, une fois** ; une passe partielle ne constitue pas une livraison achevée.
+- Les PRs fines déjà ouvertes se replient par cherry-pick dans une branche de fournée ; leur travail est conservé et le body de la fournée nomme les PRs remplacées.
+- Restent légitimes le correctif bloquant (dont un correctif réel de deux lignes), le bump de sous-module et la PR dont l'issue est elle-même le sujet.
 
-Devant une PR fine, le reviewer ne commence pas par refuser. Il demande « **le geste peut-il être étendu ?** » et propose l'élargissement qui évite le saucissonnage : les fichiers voisins de la même série, les occurrences sœurs du même défaut. Le refus ne vient que si l'extension proposée est écartée sans motif.
+Le critère est la substance du geste et son rapport à l'objectif de l'issue, pas un seuil universel de lignes. La garde advisory `campaign-thin` nomme le motif répété quand une lane porte au moins trois PRs ouvertes de faible volume liées à la même issue ; elle ne bloque pas une PR isolée ni un petit correctif réel.
 
-**Symptôme répété** (PRs fines d'une même classe, une issue de tranche par PR) : le reviewer écrit la fournée dans le body de l'issue de série, de famille ou d'Epic, sous un bloc d'état daté (mesure, commande, rafraîchi à chaque fournée mergée, 7 jours au plus) ; les PRs suivantes s'y renvoient ([détail](../../docs/reference/pr-review-context.md)).
+Le reviewer demande quel geste commun peut être livré en fournée et vérifie le carnet touché en entier. Une campagne identifiée se suit dans l'issue qui la porte ; les constats petits et locaux restent une ligne dans l'issue de série ou de famille, pas une issue neuve.
 
 ### B. Lean : preuve de progrès vérifiable
 
