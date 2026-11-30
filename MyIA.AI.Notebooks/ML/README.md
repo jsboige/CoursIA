@@ -4,9 +4,9 @@ pagetitle: "Machine learning — données, modèles et agents"
 
 <!-- CATALOG-STATUS
 series: ML
-pedagogical_count: 160
-breakdown: DataScienceWithAgents=131, ML.Net=29
-maturity: BETA=155, DRAFT=4, ALPHA=1
+pedagogical_count: 166
+breakdown: DataScienceWithAgents=136, ML.Net=30
+maturity: BETA=160, DRAFT=4, ALPHA=2
 -->
 
 [↑ Parcours de notebooks](../README.md) · [Cours et supports sur l'apprentissage](../../slides/06-apprentissage/)
@@ -364,7 +364,7 @@ Le compagnon [SL-01b — apprentissage logique en Lean](../SymbolicAI/SymbolicLe
 |---|---|
 | Décision sous incertitude et apprentissage | [decision_theory_lean](../Probas/DecisionTheory/decision_theory_lean/) |
 | Allocation et croissance | [kelly_lean](../QuantConnect/kelly_lean/) |
-| Vote et attribution | [Choix social](../GameTheory/game_theory_lean/SocialChoice/) et [jeux coopératifs](../GameTheory/game_theory_lean/CooperativeGames/) |
+| Vote et attribution | [Choix social](../GameTheory/SocialChoice/social_choice_core_lean/) et [jeux coopératifs](../GameTheory/game_theory_lean/CooperativeGames/) |
 | Recherche de chemin et heuristiques | [search_lean](../Search/search_lean/) |
 | Argumentation | [argumentation_lean](../SymbolicAI/Tweety/argumentation_lean/) |
 
