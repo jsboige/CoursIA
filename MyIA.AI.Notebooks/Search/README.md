@@ -98,9 +98,10 @@ Chaque notebook introduit un concept ou algorithme spécifique. Le tableau ci-de
 | 7 | MCTS-And-Beyond | Monte Carlo Tree Search et la révolution AlphaGo (MCTS + DQN) |
 | 8 | DancingLinks | Couverture exacte de Knuth : une structure de données transforme un algorithme |
 | 9 | LinearProgramming | Programmation linéaire (PuLP) : relaxer les contraintes entières |
-| 9f | ConvexOptimisation | Du linéaire au convexe (cvxpy) : LP relu comme QP dégénérée, Markowitz en QP exacte (App-10), plafond de risque SOCP |
 | 10 | SymbolicAutomata | Automates finis + Z3 : raisonner sur des alphabets infinis |
 | 11 | Métaheuristiques | PSO, ABC, BRO avec MEALPy : comparer 160+ algorithmes |
+
+Autour de 09 : [9f — ConvexOptimisation](Search-09f-ConvexOptimisation-Python.ipynb) (Python, cvxpy) approfondit la programmation linéaire. Du linéaire au convexe : la LP relue comme QP dégénérée, Markowitz en QP exacte (App-10), plafond de risque SOCP.
 
 ### Partie 2 : Programmation par Contraintes
 
@@ -126,10 +127,10 @@ Problèmes du monde réel adaptés de projets étudiants, en dossier plat. Chaqu
 
 | # | Notebook | Durée | Contenu | Source |
 |---|----------|-------|---------|--------|
-| 1 | [App-12-ConnectFour-Python](Part3-Cas-pratiques/App-12-ConnectFour-Python.ipynb) | ~50 min | Puissance 4 : 5 IA au tournoi (Random, Glouton, Minimax α-β d=4/d=6, MCTS) + framework AIMA | Projet étudiant |
-| 1b | [App-12-ConnectFour-CSharp](Part3-Cas-pratiques/App-12-ConnectFour-CSharp.ipynb) | ~45 min | **Jumeau C#** — Minimax + Alpha-Beta + MCTS (UCB1) + glouton + iterative deepening from-scratch, heuristique de fenêtres + tournoi round-robin, parité #4956 | Jumeau .NET |
-| 2 | [App-14-ConnectFour-Adversarial-Python](Part3-Cas-pratiques/App-14-ConnectFour-Adversarial-Python.ipynb) | ~45 min | Benchmark adversarial : Minimax, Alpha-Beta, MCTS | Projet étudiant |
-| 2b | [App-14-ConnectFour-Adversarial-CSharp](Part3-Cas-pratiques/App-14-ConnectFour-Adversarial-CSharp.ipynb) | ~40 min | **Jumeau C#** — Minimax + Alpha-Beta (élagage) + MCTS (UCB1) from-scratch, benchmark nœuds + tournoi round-robin, parité #4956 | Jumeau .NET |
+| 1 | [App-12-ConnectFour-Python](Part3-Cas-pratiques/App-12-ConnectFour-Python.ipynb) | ~50 min | Puissance 4 : 5 IA au tournoi (Random, Glouton, Minimax α-β d=4/d=6, MCTS) + framework AIMA | Projet étudiant · jumeau [C# 1b](Part3-Cas-pratiques/App-12-ConnectFour-CSharp.ipynb) (~45 min) |
+| 2 | [App-14-ConnectFour-Adversarial-Python](Part3-Cas-pratiques/App-14-ConnectFour-Adversarial-Python.ipynb) | ~45 min | Benchmark adversarial : Minimax, Alpha-Beta, MCTS | Projet étudiant · jumeau [C# 2b](Part3-Cas-pratiques/App-14-ConnectFour-Adversarial-CSharp.ipynb) (~40 min) |
+
+Autour de 1 et 2 : les jumeaux C# reprennent chaque cas pratique from-scratch — [1b](Part3-Cas-pratiques/App-12-ConnectFour-CSharp.ipynb), Minimax + Alpha-Beta + MCTS (UCB1) + glouton + iterative deepening, heuristique de fenêtres et tournoi round-robin ; [2b](Part3-Cas-pratiques/App-14-ConnectFour-Adversarial-CSharp.ipynb), Minimax + Alpha-Beta (élagage) + MCTS (UCB1), benchmark de nœuds et tournoi round-robin (parité #4956).
 
 ### Cas pratiques CSP
 
@@ -165,8 +166,9 @@ Les autres jumeaux C# de la sous-série CSP (N-Queens, GraphColoring, NurseSched
 | 5 | [App-13-TSP-Metaheuristics-Python](Part3-Cas-pratiques/App-13-TSP-Metaheuristics-Python.ipynb) | ~50 min | TSP : SA, GA, ACO, OR-Tools routing | Classique |
 | 6 | [App-13-TSP-Metaheuristics-CSharp](Part3-Cas-pratiques/App-13-TSP-Metaheuristics-CSharp.ipynb) | ~45 min | **Jumeau C#** — SA, GA, ACO from-scratch sur le même TSP, parité #4956 | Jumeau .NET |
 | 7 | [App-17-VRP-Logistics-Python](Part3-Cas-pratiques/App-17-VRP-Logistics-Python.ipynb) | ~60 min | Vehicle Routing : SA, GA, ACO, CP-SAT | Projet étudiant |
-| 8 | [App-17-VRP-Logistics-CSharp](Part3-Cas-pratiques/App-17-VRP-Logistics-CSharp.ipynb) | ~55 min | **Jumeau C#** — VRP métaheuristiques .NET, parité #4956 | Jumeau .NET |
-| 8b | [App-17-VRP-Logistics-Metaheuristiques-Python](Part3-Cas-pratiques/App-17-VRP-Logistics-Metaheuristiques-Python.ipynb) | ~45 min | **Twin Python du b** — VRP métaheuristiques from-scratch (numpy) + vérification OR-Tools, parité #4956 | Jumeau Python |
+| 8 | [App-17-VRP-Logistics-CSharp](Part3-Cas-pratiques/App-17-VRP-Logistics-CSharp.ipynb) | ~55 min | **Jumeau C#** — VRP métaheuristiques .NET, parité #4956 | Jumeau .NET · [8b](Part3-Cas-pratiques/App-17-VRP-Logistics-Metaheuristiques-Python.ipynb) (~45 min) |
+
+Autour de 8 : [8b — VRP métaheuristiques en Python](Part3-Cas-pratiques/App-17-VRP-Logistics-Metaheuristiques-Python.ipynb) est le jumeau Python du carnet C# : les mêmes métaheuristiques from-scratch (numpy), vérifiées par OR-Tools (parité #4956).
 | 9 | [App-18-HyperparameterTuning-Python](Part3-Cas-pratiques/App-18-HyperparameterTuning-Python.ipynb) | ~40 min | Optimisation ML : Bayésienne, GA, PSO, Optuna | Nouveau |
 | 10 | [App-18-HyperparameterTuning-CSharp](Part3-Cas-pratiques/App-18-HyperparameterTuning-CSharp.ipynb) | ~35 min | **Jumeau C#** — tuning GA/PSO from-scratch .NET, parité #4956 | Jumeau .NET |
 | 11 | [App-18-HyperparameterTuning-Implementation-Manuelle-Python](Part3-Cas-pratiques/App-18-HyperparameterTuning-Implementation-Manuelle-Python.ipynb) | ~35 min | **Jumeau Python from-scratch** — GP+EI, GA, PSO numpy + pont Optuna, parité #4956 | Jumeau Python |
