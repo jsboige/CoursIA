@@ -342,7 +342,12 @@ def _max(values: list[float]) -> float | None:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(
+        description=(
+            "Mesure la duree de l'etape de checkout, par workflow "
+            "(lecture seule, REST)."
+        )
+    )
     parser.add_argument("--hours", type=int, default=24)
     parser.add_argument("--runs", type=int, default=None, help="runs inspectes au plus, les plus recents (defaut 60)")
     parser.add_argument("--workflow", default="", help="filtre sur le nom du workflow")
