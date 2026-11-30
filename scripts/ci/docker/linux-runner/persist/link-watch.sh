@@ -59,18 +59,48 @@ arreter() {
 }
 
 tour=0
+
+# RANG DE STRICTEITE : la preuve la plus stricte l'emporte. Ce rang est le
+# MEME que celui de la porte (link-guard.sh) et que la table mot:code du
+# lecteur (link-verdict.sh) -- les trois fichiers appliquent une seule regle.
+rang() {
+  case "$1" in
+    UNBILLED) echo 0 ;;
+    BILLED)   echo 2 ;;
+    *)        echo 1 ;;
+  esac
+}
+
 while :; do
   tour=$((tour + 1))
   sortie="$(bash -c "$LECTEUR" 2>&1)"
   code=$?
-  mot="$(printf '%s' "$sortie" | awk '{print $1}' | tr '[:lower:]' '[:upper:]')"
-  reste="$(printf '%s' "$sortie" | cut -d' ' -f2- | sed 's/^[[:space:]]*//')"
 
+  # MÊME RÈGLE DE PLIEMENT QUE LA PORTE ET QUE LE LECTEUR : le MOT fait foi,
+  # le code sert de contre-verification, et la preuve la plus stricte
+  # l'emporte (BILLED > UNKNOWN > UNBILLED).
+  #
+  # L'ancienne lecture « code seul » (0 -> UNBILLED, 3 -> BILLED) laissait
+  # deux fautes : un BILLED accompagne d'un code permissif (0) ne manquait
+  # qu'arreter le runner, et la veille n'appliquait pas la regle que la porte
+  # applique -- un lecteur qui designerait le lecteur PowerShell par
+  # interop aurait tranche differemment selon qui interrogeait.
+  ligne="$(printf '%s\n' "$sortie" | grep -iE '^(UNBILLED|BILLED|UNKNOWN)([[:space:]]|$)' | head -1)"
+  mot="$(printf '%s' "$ligne" | awk '{print toupper($1)}')"
+  reste="$(printf '%s' "$ligne" | awk '{$1=""; sub(/^[[:space:]]+/, ""); print}')"
+  [ -n "$mot" ] || mot=UNKNOWN
   case "$code" in
-    0)
+    0) mot_code=UNBILLED ;;
+    3) mot_code=BILLED ;;
+    *) mot_code=UNKNOWN ;;
+  esac
+  if [ "$(rang "$mot")" -ge "$(rang "$mot_code")" ]; then verdict="$mot"; else verdict="$mot_code"; fi
+
+  case "$verdict" in
+    UNBILLED)
       journal "link-watch: tour $tour -- UNBILLED ${reste}"
       ;;
-    3)
+    BILLED)
       journal "link-watch: tour $tour -- BILLED ${reste}"
       arreter
       exit 0

@@ -32,14 +32,37 @@ sortie="$(bash -c "$LECTEUR" 2>&1)"
 code=$?
 
 # Lire les deux canaux : un code 0 ne peut pas effacer un mot BILLED.
-mot="$(printf '%s\n' "$sortie" | awk 'NF {print toupper($1); exit}')"
-reste="$(printf '%s\n' "$sortie" | awk 'NF {$1=""; sub(/^[[:space:]]+/, ""); print; exit}')"
-case "$mot:$code" in
-  UNBILLED:0)
+#
+# MÊME RÈGLE DE PLIEMENT QUE LA VEILLE (link-watch.sh) ET QUE LE LECTEUR
+# (link-verdict.sh) : le MOT fait foi, le code sert de contre-verification,
+# et la preuve la plus stricte l'emporte (BILLED > UNKNOWN > UNBILLED).
+# Les lignes qui ne portent pas un verdict reconnu (banniere, avertissement)
+# sont IGNOREES, comme chez le lecteur jumeau -- sinon une ligne d'avertissement
+# ferait tomber un BILLED en UNKNOWN.
+ligne="$(printf '%s\n' "$sortie" | grep -iE '^(UNBILLED|BILLED|UNKNOWN)([[:space:]]|$)' | head -1)"
+mot="$(printf '%s' "$ligne" | awk '{print toupper($1)}')"
+reste="$(printf '%s' "$ligne" | awk '{$1=""; sub(/^[[:space:]]+/, ""); print}')"
+[ -n "$mot" ] || mot=UNKNOWN
+case "$code" in
+  0) mot_code=UNBILLED ;;
+  3) mot_code=BILLED ;;
+  *) mot_code=UNKNOWN ;;
+esac
+rang() {
+  case "$1" in
+    UNBILLED) echo 0 ;;
+    BILLED)   echo 2 ;;
+    *)        echo 1 ;;
+  esac
+}
+if [ "$(rang "$mot")" -ge "$(rang "$mot_code")" ]; then verdict="$mot"; else verdict="$mot_code"; fi
+
+case "$verdict" in
+  UNBILLED)
     echo "GO link-unbilled ${reste}"
     exit 0
     ;;
-  BILLED:0|BILLED:3|BILLED:4|UNBILLED:3)
+  BILLED)
     echo "REFUSE link-billed ${reste}" >&2
     exit 4
     ;;

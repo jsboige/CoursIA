@@ -13,12 +13,18 @@
 #   3. un verdict BILLED n'arretait rien : un SKIP empeche un lancement, il
 #      ne stoppe pas un runner deja en marche.
 #
-# LES TROIS CAS COUVERTS ICI, tous en dry-run :
+# LES CAS COUVERTS ICI, tous en dry-run :
 #   cas 1 -- le lancement est REFUSE sur un verdict BILLED (et sur UNKNOWN) ;
 #   cas 2 -- la veille, deja en route, ARRETE l'unite et sa slice quand le
 #            verdict bascule en BILLED ;
 #   cas 3 -- le holder respecte le verdict : sur BILLED, il ne lance pas le
-#            service (le stub wsl n'est pas appele).
+#            service (le stub wsl n'est pas appele) ;
+#   cas 4 -- le lanceur (link-guard-boot.sh) est fail-closed : sans les
+#            organes il refuse (exit 4) ; avec eux il laisse passer ;
+#   cas 5 -- le bloc de la porte est present dans les SIX copies de wrapper
+#            de la flotte, et sa condition est INDEPENDANTE de l'argument :
+#            avec un nombre de slots (14, comme sur ai-01) le lanceur est
+#            appele, avec `stop` il ne l'est pas.
 #
 # Chaque cas a un CONTROLE : une variante qui doit passer. Un garde qui
 # refuse tout ne prouverait rien -- c'est ce que le harnais reproche aux
@@ -162,6 +168,62 @@ else
   ok "cas 1g racine absente -> UNKNOWN fail-closed"
 fi
 
+# CAS 1i -- une banniere ou un avertissement AVANT le verdict ne doit pas
+# faire tomber le verdict en UNKNOWN. C'est le contrat publie lui-meme qui
+# produit ces lignes : il fait `. $helper` sous $ErrorActionPreference=
+# 'Continue' puis appelle Get-NetAdapter (avertissement CIM, banniere de
+# profil PowerShell). Le lecteur bash et le lecteur PowerShell doivent
+# appliquer le MEME filtre -- sinon un BILLED devient un UNKNOWN, et sur la
+# veille UNKNOWN signifie « le runner continue ».
+cat >"$TMP/v-banniere.sh" <<'EOF'
+#!/usr/bin/env bash
+echo "Windows PowerShell 5.1"
+echo "BILLED reason=adapter=test-hotshot cost=Metered"
+exit 3
+EOF
+chmod +x "$TMP/v-banniere.sh"
+sortie="$(COURSIA_LINK_VERDICT_CMD="bash $TMP/v-banniere.sh" bash "$ICI/link-verdict.sh" 2>&1)"
+code=$?
+if [ "$code" -ne 3 ] || ! printf '%s' "$sortie" | grep -q '^BILLED'; then
+  ko "cas 1i banniere avant le verdict -> le verdict est lu (sortie : $sortie, rc=$code)"
+else
+  ok "cas 1i banniere avant le verdict -> le verdict est lu (BILLED, rc 3)"
+fi
+
+cat >"$TMP/v-avertissement.sh" <<'EOF'
+#!/usr/bin/env bash
+echo "Avertissement : le profil PowerShell n'a pas ete charge." >&2
+echo "BILLED reason=adapter=test-hotshot"
+exit 3
+EOF
+chmod +x "$TMP/v-avertissement.sh"
+sortie="$(COURSIA_LINK_VERDICT_CMD="bash $TMP/v-avertissement.sh" bash "$ICI/link-verdict.sh" 2>&1)"
+code=$?
+if [ "$code" -ne 3 ] || ! printf '%s' "$sortie" | grep -q '^BILLED'; then
+  ko "cas 1i avertissement stderr avant le verdict -> le verdict est lu (sortie : $sortie, rc=$code)"
+else
+  ok "cas 1i avertissement stderr avant le verdict -> le verdict est lu (BILLED, rc 3)"
+fi
+
+# CAS 1j -- la PORTE applique la meme regle que la veille : le mot fait foi,
+# le code ne peut pas l'affaiblir. Un lecteur qui rend BILLED avec un code
+# permissif (0) doit etre REFUSE, pas laisse passer.
+cat >"$TMP/v-billed-0.sh" <<'EOF'
+#!/usr/bin/env bash
+echo "BILLED reason=adapter=test-hotshot"
+exit 0
+EOF
+chmod +x "$TMP/v-billed-0.sh"
+sortie="$(LINK_GUARD_VERDICT_CMD="bash $TMP/v-billed-0.sh" bash "$ICI/link-guard.sh" 2>&1)"
+code=$?
+if [ "$code" -ne 4 ]; then
+  ko "cas 1j la porte refuse un BILLED/0 (code attendu 4, obtenu $code)"
+elif ! printf '%s' "$sortie" | grep -q 'REFUSE'; then
+  ko "cas 1j la porte refuse un BILLED/0 (mot REFUSE absent : $sortie)"
+else
+  ok "cas 1j la porte refuse un BILLED/0 (le mot fait foi, code 4)"
+fi
+
 # --- CAS 2 : ARRET SUR BASCULE -------------------------------------------
 echo "cas 2 -- la veille arrete l'unite et sa slice quand le verdict bascule"
 
@@ -186,6 +248,35 @@ if printf '%s' "$sortie" | grep -q 'DRYRUN systemctl'; then
   ko "cas 2d CONTROLE UNBILLED -> aucun arret (sortie : $sortie)"
 else
   ok "cas 2d CONTROLE UNBILLED -> aucun arret"
+fi
+
+# CAS 2e -- la veille applique la MEME regle que la porte : le mot fait foi.
+# Un BILLED accompagne d'un code permissif (0) doit arreter le runner ; sous
+# l'ancienne lecture « code seul », ce verdict laissait tourner le runner.
+sortie="$(LINK_WATCH_VERDICT_CMD="bash $TMP/v-billed-0.sh" \
+  LINK_WATCH_INTERVAL=1 LINK_WATCH_MAX=2 LINK_WATCH_DRYRUN=1 \
+  bash "$ICI/link-watch.sh" 2>&1)"
+if ! printf '%s' "$sortie" | grep -q 'stop coursia-runner.service'; then
+  ko "cas 2e veille BILLED/0 -> arret (le mot fait foi ; sortie : $sortie)"
+else
+  ok "cas 2e veille BILLED/0 -> arret (le mot fait foi)"
+fi
+
+# CAS 2f -- CONTROLE : un lecteur muet (aucun mot de verdict) laisse le
+# runner tourner. La veille ne doit pas arreter sur n'importe quoi.
+cat >"$TMP/v-muet.sh" <<'EOF'
+#!/usr/bin/env bash
+echo "un diagnostic sans verdict"
+exit 0
+EOF
+chmod +x "$TMP/v-muet.sh"
+sortie="$(LINK_WATCH_VERDICT_CMD="bash $TMP/v-muet.sh" \
+  LINK_WATCH_INTERVAL=1 LINK_WATCH_MAX=2 LINK_WATCH_DRYRUN=1 \
+  bash "$ICI/link-watch.sh" 2>&1)"
+if printf '%s' "$sortie" | grep -q 'DRYRUN systemctl'; then
+  ko "cas 2f CONTROLE lecteur muet -> aucun arret (sortie : $sortie)"
+else
+  ok "cas 2f CONTROLE lecteur muet -> aucun arret"
 fi
 
 # --- CAS 3 : LE HOLDER RESPECTE LE VERDICT ------------------------------
@@ -266,7 +357,116 @@ EOF
   else
     skip "cas 3c temoin negatif : version d'avant le correctif introuvable (origin/main indisponible)"
   fi
+
+  # CAS 3d -- le lecteur PowerShell plie le « reste » comme le lecteur bash :
+  # la ligne SANS le mot. L'ancienne forme ($ligne.Substring($ligne.IndexOf(
+  # $mot))) gardait le mot et imprimait « BILLED BILLED reason=... » : deux
+  # lecteurs d'un meme contrat ne peuvent pas plier differemment.
+  : >"$TMP/reader-ps.out"
+  COURSIA_LINK_BILLED_SCRIPT="$TMP/contrat-billed.ps1" \
+    "$POWERSHELL" -NoProfile -ExecutionPolicy Bypass -File "$ICI/link-verdict.ps1" \
+    >"$TMP/reader-ps.out" 2>&1
+  code=$?
+  if [ "$code" -ne 3 ]; then
+    ko "cas 3d lecteur PowerShell -> BILLED (code attendu 3, obtenu $code ; sortie : $(cat "$TMP/reader-ps.out"))"
+  elif grep -qE '^BILLED[[:space:]]+BILLED' "$TMP/reader-ps.out"; then
+    ko "cas 3d lecteur PowerShell -> le mot n'est pas duplique (sortie : $(cat "$TMP/reader-ps.out"))"
+  elif ! grep -q '^BILLED reason=' "$TMP/reader-ps.out"; then
+    ko "cas 3d lecteur PowerShell -> le reste suit le mot (sortie : $(cat "$TMP/reader-ps.out"))"
+  else
+    ok "cas 3d lecteur PowerShell -> BILLED reason=... (mot non duplique)"
+  fi
 fi
+
+# --- CAS 4 : LE LANCEUR EST FAIL-CLOSED ----------------------------------
+echo "cas 4 -- le lanceur refuse un demarrage dont les organes sont absents"
+
+mkdir -p "$TMP/lanceur-seul"
+cp "$ICI/link-guard-boot.sh" "$TMP/lanceur-seul/link-guard-boot.sh"
+sortie="$(COURSIA_RUNNER_STATE_DIR="$TMP/etat" bash "$TMP/lanceur-seul/link-guard-boot.sh" 2>&1)"
+code=$?
+if [ "$code" -ne 4 ] || ! printf '%s' "$sortie" | grep -q 'FATAL'; then
+  ko "cas 4a organes absents -> refus fail-closed (code attendu 4, obtenu $code ; sortie : $sortie)"
+else
+  ok "cas 4a organes absents -> refus fail-closed (code 4)"
+fi
+
+# CONTROLE : avec les organes en place et une porte qui laisse passer, le
+# lanceur passe et demarre la veille.
+mkdir -p "$TMP/lanceur-complet"
+cp "$ICI/link-guard-boot.sh" "$TMP/lanceur-complet/link-guard-boot.sh"
+printf '#!/usr/bin/env bash\necho "GO link-unbilled reason=stub"\nexit 0\n' >"$TMP/lanceur-complet/link-guard.sh"
+printf '#!/usr/bin/env bash\nexit 0\n' >"$TMP/lanceur-complet/link-watch.sh"
+chmod +x "$TMP/lanceur-complet/link-guard.sh" "$TMP/lanceur-complet/link-watch.sh"
+sortie="$(COURSIA_RUNNER_STATE_DIR="$TMP/etat" bash "$TMP/lanceur-complet/link-guard-boot.sh" 2>&1)"
+code=$?
+if [ "$code" -ne 0 ]; then
+  ko "cas 4b organes presents et porte d'accord -> passage (code attendu 0, obtenu $code ; sortie : $sortie)"
+else
+  ok "cas 4b organes presents et porte d'accord -> passage (code 0)"
+fi
+
+# TEMOIN NEGATIF : une porte qui refuse doit etre relayee par le lanceur --
+# sinon le lanceur laisserait passer un refus.
+printf '#!/usr/bin/env bash\necho "REFUSE link-billed reason=stub" >&2\nexit 4\n' >"$TMP/lanceur-complet/link-guard.sh"
+chmod +x "$TMP/lanceur-complet/link-guard.sh"
+sortie="$(COURSIA_RUNNER_STATE_DIR="$TMP/etat" bash "$TMP/lanceur-complet/link-guard-boot.sh" 2>&1)"
+code=$?
+if [ "$code" -ne 4 ]; then
+  ko "cas 4c porte qui refuse -> le lanceur refuse aussi (code attendu 4, obtenu $code)"
+else
+  ok "cas 4c porte qui refuse -> le lanceur refuse aussi (code 4)"
+fi
+
+# --- CAS 5 : LE BLOC EST DANS LES COPIES DE WRAPPER ----------------------
+echo "cas 5 -- le bloc de la porte est present dans les copies de wrapper"
+
+# Le bloc est extrait TEL QU'IL EST ECRIT dans le wrapper, puis execute avec
+# un argument de siege reel. On ne teste pas une recopie : on teste le
+# fichier livre.
+for siege in racine po-2027 po-2028 po-2023 po-2025 ai-01; do
+  if [ "$siege" = "racine" ]; then
+    f="$ICI/coursia-runner-start.sh"
+  else
+    f="$ICI/$siege/coursia-runner-start.sh"
+  fi
+  if [ ! -r "$f" ]; then
+    skip "cas 5 $siege : copie de wrapper absente ($f)"
+    continue
+  fi
+  bloc="$(awk '/^# --- PORTE DE LIEN FACTURE ET VEILLE \(#28916\) -- DEBUT ---$/,/^# --- PORTE DE LIEN FACTURE ET VEILLE \(#28916\) -- FIN ---$/' "$f" 2>/dev/null)"
+  if [ -z "$bloc" ]; then
+    ko "cas 5 $siege : le bloc de la porte est absent de $f"
+    continue
+  fi
+  # Un lanceur STUB : la question posee est « le bloc appelle-t-il la porte »,
+  # pas « la porte laisse-t-elle passer ».
+  mkdir -p "$TMP/repo-$siege/scripts/ci/docker/linux-runner/persist"
+  printf '#!/usr/bin/env bash\necho "LANCEUR APPELE" >>"$COURSIA_LANCEUR_MARKER"\nexit 0\n' \
+    >"$TMP/repo-$siege/scripts/ci/docker/linux-runner/persist/link-guard-boot.sh"
+  chmod +x "$TMP/repo-$siege/scripts/ci/docker/linux-runner/persist/link-guard-boot.sh"
+
+  # 14 = un nombre de slots (ai-01 : ExecStart=... 14). La condition
+  # historique `= "start"` y etait FAUSSE : la porte etait court-circuitee.
+  : >"$TMP/marqueur-$siege"
+  COURSIA_LANCEUR_MARKER="$TMP/marqueur-$siege" REPO_DIR="$TMP/repo-$siege" \
+    bash -c "$bloc" _ 14 >/dev/null 2>&1
+  if [ ! -s "$TMP/marqueur-$siege" ]; then
+    ko "cas 5 $siege : avec 14 slots la porte n'est pas declenchee"
+    continue
+  fi
+
+  # `stop` : la porte ne doit PAS se declencher (un arret n'est pas un
+  # demarrage).
+  : >"$TMP/marqueur-$siege"
+  COURSIA_LANCEUR_MARKER="$TMP/marqueur-$siege" REPO_DIR="$TMP/repo-$siege" \
+    bash -c "$bloc" _ stop >/dev/null 2>&1
+  if [ -s "$TMP/marqueur-$siege" ]; then
+    ko "cas 5 $siege : la porte se declenche sur stop"
+    continue
+  fi
+  ok "cas 5 $siege : bloc present, declenche avec 14 slots, muet sur stop"
+done
 
 # --- BILAN ----------------------------------------------------------------
 p=$(wc -l <"$TMP/pass"); f=$(wc -l <"$TMP/fail"); s=$(wc -l <"$TMP/skip")

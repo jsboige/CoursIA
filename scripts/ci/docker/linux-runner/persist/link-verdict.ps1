@@ -84,7 +84,17 @@ if (-not $ligne) {
 }
 
 $mot = ($ligne -split '\s+')[0].ToUpperInvariant()
-$reste = $ligne.Substring($ligne.IndexOf($mot)).Trim()
+
+# Le « reste » est la ligne SANS le mot. L'ancienne forme
+# ($ligne.Substring($ligne.IndexOf($mot))) gardait le mot : le lecteur
+# Windows imprimait « BILLED BILLED reason=... » alors que le lecteur bash
+# (link-verdict.sh) rend la ligne APRES le premier mot. Deux lecteurs d'un
+# meme contrat ne peuvent pas plier differemment : le reste est ce qui suit
+# le verdict, des deux cotes.
+$parties = $ligne -split '\s+', 2
+$reste = ''
+if ($parties.Count -gt 1) { $reste = $parties[1].Trim() }
+if (-not $reste) { $reste = 'reason=contract-output' }
 
 if ($mot -notin @('UNBILLED', 'BILLED', 'UNKNOWN')) {
     Verdict 'UNKNOWN' ("reason=unexpected-verdict word=" + $mot + " line=" + $ligne)

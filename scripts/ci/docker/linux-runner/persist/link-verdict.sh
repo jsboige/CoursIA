@@ -88,24 +88,29 @@ if printf '%s' "$sortie" | grep -Eiq '(-File.*(n.existe|does not exist|not exist
 fi
 case "$code" in 0|3|4) ;; *) code=4 ;; esac
 
-ligne=""
-while IFS= read -r l; do
-  [ -n "$(printf '%s' "$l" | tr -d '[:space:]')" ] || continue
-  ligne="$l"
-  break
-done <<<"$sortie"
+# Lire la PREMIERE LIGNE dont le premier mot est un VERDICT reconnu.
+#
+# Les lignes qui la precedent ne sont PAS des verdicts : banniere de demarrage
+# de powershell.exe, avertissement CIM sur stderr, trace de module. Le
+# contrat publie fait `. $helper` (link-qualification.ps1) sous
+# `$ErrorActionPreference='Continue'` puis appelle Get-NetAdapter : toute
+# ligne non bloquante emise par l'helper precede le verdict sur la sortie
+# fusionnee.
+#
+# Le lecteur jumeau Windows (link-verdict.ps1, ligne 77) filtre deja ces
+# lignes par le MEME motif. Les deux lecteurs doivent appliquer la MEME regle :
+# sinon un avertissement fait tomber un BILLED en UNKNOWN -- et sur la veille
+# UNKNOWN signifie « le runner continue », soit un chemin SILENCIEUX vers la
+# fuite que ce dispositif ferme (defaut mesure #28916).
+ligne="$(printf '%s\n' "$sortie" | grep -iE '^(UNBILLED|BILLED|UNKNOWN)([[:space:]]|$)' | head -1)"
 
 if [ -z "$ligne" ]; then
-  echo "UNKNOWN reason=no-output command=$commande" >&2
+  echo "UNKNOWN reason=no-verdict-line contract=$contrat_affiche" >&2
   exit 4
 fi
 
-# Lire le premier mot non vide de stdout/stderr. Si aucun mot de verdict n'est
-# lisible (banniere, exception, sortie vide), classer UNKNOWN.
-mot="$(printf '%s\n' "$sortie" | awk 'NF {print toupper($1); exit}')"
-ligne="$(printf '%s\n' "$sortie" | awk 'NF {print; exit}')"
-[ -n "$mot" ] || { echo "UNKNOWN reason=no-output contract=$contrat_affiche" >&2; exit 4; }
-reste="$(printf '%s' "$ligne" | cut -d' ' -f2- | sed 's/^[[:space:]]*//')"
+mot="$(printf '%s' "$ligne" | awk '{print toupper($1)}')"
+reste="$(printf '%s' "$ligne" | awk '{$1=""; sub(/^[[:space:]]+/, ""); print}')"
 case "$mot" in
   UNBILLED|BILLED|UNKNOWN) ;;
   *) echo "UNKNOWN reason=unexpected-verdict word=$mot contract=$contrat_affiche" >&2; exit 4 ;;
