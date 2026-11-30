@@ -1,3 +1,5 @@
+> REFERENCE — vivante — dernière révision 2026-11-30
+
 <!-- fichier genere par scripts/lean/lean_material_map.py -- ne pas editer a la main ; relancer le generateur -->
 
 # Carte du materiel Lean du depot

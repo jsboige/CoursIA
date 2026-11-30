@@ -1,5 +1,7 @@
 # Provenance des images des decks Slidev — census (étape 0 de #28828)
 
+> REFERENCE — vivante — dernière révision 2026-11-30
+
 REFERENCE — page **générée** : ne pas l'éditer à la main. Régénérer par
 
 ```bash
