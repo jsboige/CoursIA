@@ -411,6 +411,7 @@ def resume(rapport: dict) -> dict:
     return {
         "passe_valide": rapport.get("passe_valide"),
         "promotion": rapport.get("promotion"),
+        "promotion_portee": rapport.get("promotion_portee"),
         "budget_respecte": rapport.get("budget_respecte"),
         "motifs_invalidite": rapport.get("motifs_invalidite"),
         "gates": {cle: valeur["verdict"]
@@ -460,6 +461,31 @@ def verifier(texte: str, fragments: dict) -> list:
     return ecarts
 
 
+def porter_promotion(rapport: dict, valeur: str = "critere_du_scelle") -> dict:
+    """Ecrit la portee du drapeau `promotion` dans un rapport deja note.
+
+    Le champ dit ce que le drapeau signifie : le critere du scelle (section 8
+    du protocole) est satisfait. Il ne dit pas que la passe est valide -- c'est
+    `passe_valide` -- et il ne vaut aucune promotion d'une memoire. Il est
+    pose pour qu'un lecteur machine ne lise pas `promotion: true` comme une
+    passe valide.
+
+    L'operation ne touche a aucune mesure, ni a `genere_le` : elle rend
+    lisible un rapport note avant que l'instrument n'emette le champ
+    lui-meme. Elle est idempotente.
+    """
+    if rapport.get("promotion_portee") == valeur:
+        return rapport
+    reporte = {}
+    for cle, contenu in rapport.items():
+        reporte[cle] = contenu
+        if cle == "promotion":
+            reporte["promotion_portee"] = valeur
+    if "promotion" not in rapport:
+        reporte["promotion_portee"] = valeur
+    return reporte
+
+
 def main(argv: list[str]) -> int:
     analyseur = argparse.ArgumentParser(
         description="Collecte et rend les resultats du pilote.")
@@ -483,9 +509,28 @@ def main(argv: list[str]) -> int:
     p_rendre.add_argument("--injecter", default=None)
     p_rendre.add_argument("--verifier", default=None)
 
+    p_porter = sous.add_parser(
+        "porter-promotion",
+        help="ecrit la portee du drapeau promotion dans un rapport note")
+    p_porter.add_argument("--report", required=True)
+    p_porter.add_argument("--valeur", default="critere_du_scelle")
+
     arguments = analyseur.parse_args(argv[1:])
 
     try:
+        if arguments.commande == "porter-promotion":
+            chemin = pathlib.Path(arguments.report)
+            rapport = json.loads(chemin.read_text(encoding="utf-8"))
+            porte = porter_promotion(rapport, arguments.valeur)
+            if porte == rapport:
+                print("portee deja ecrite : rapport inchange")
+                return 0
+            chemin.write_text(json.dumps(porte, ensure_ascii=False, indent=2)
+                              + "\n", encoding="utf-8", newline="\n")
+            print(f"portee ecrite : {chemin} "
+                  f"(promotion_portee = {arguments.valeur})")
+            return 0
+
         if arguments.commande == "collecter":
             sorties = collecter_sorties(arguments)
             chemin = pathlib.Path(arguments.sorties)
