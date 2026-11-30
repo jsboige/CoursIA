@@ -39,18 +39,9 @@ Un reviewer **DOIT** poster `state: CHANGES_REQUESTED` (pas COMMENTED, pas APPRO
 
 **Fournée homogène : exemptée des seuils (décision user 2026-11-03, Q162 a).** Une PR qui applique **une seule classe de correction**, produite par un fixer déterministe et vérifiée par l'organe de cette classe, a pour plafond **une série entière**. Le body nomme le fixer, l'organe et la sortie de l'organe avant et après. Si la PR ajoute une deuxième classe ou une retouche à la main, l'exemption tombe et les seuils s'appliquent.
 
-### A bis. PR de campagne : une livraison substantielle, pas une répétition carnet par carnet
+### A bis. PR de campagne : une livraison substantielle, pas carnet par carnet (mandat du mainteneur du 30/11)
 
-Mandat du mainteneur du 30/11 : « Chaque PR doit nous rapprocher substantiellement de l'objectif fixé par les issues. Si un geste devra être répété 10 fois sur chaque notebook, ça n'est pas le bon geste. Rajouter quelques lignes par PR fait partie de ces mauvais gestes qui prennent de la place utile dans l'activité du cluster. » Et : « Attention à la PR pour la PR, le travail doit être substantiel, sinon les métriques ne valent rien. »
-
-- Un geste de campagne (même geste, même issue : densité, parité, spécifications, navigation, README) se livre en **fournée d'une sous-série ou d'une classe entière**, jamais carnet par carnet.
-- Un carnet touché est traité **en entier, une fois** ; une passe partielle ne constitue pas une livraison achevée.
-- Les PRs fines déjà ouvertes se replient par cherry-pick dans une branche de fournée ; leur travail est conservé et le body de la fournée nomme les PRs remplacées.
-- Restent légitimes le correctif bloquant (dont un correctif réel de deux lignes), le bump de sous-module et la PR dont l'issue est elle-même le sujet.
-
-Le critère est la substance du geste et son rapport à l'objectif de l'issue, pas un seuil universel de lignes. La garde advisory `campaign-thin` nomme le motif répété quand une lane porte au moins trois PRs ouvertes de faible volume liées à la même issue ; elle ne bloque pas une PR isolée ni un petit correctif réel.
-
-Le reviewer demande quel geste commun peut être livré en fournée et vérifie le carnet touché en entier. Une campagne identifiée se suit dans l'issue qui la porte ; les constats petits et locaux restent une ligne dans l'issue de série ou de famille, pas une issue neuve.
+Un geste de campagne (même geste, même issue) se livre en **fournée d'une sous-série ou d'une classe entière**, jamais carnet par carnet ; le carnet touché est traité **en entier, une fois**. Le critère est la **substance du geste** rapportée à l'objectif de l'issue, pas un seuil de lignes. Restent légitimes le correctif bloquant (dont un correctif réel de deux lignes), le bump de sous-module et la PR dont l'issue est elle-même le sujet. La garde advisory `campaign-thin` (≥ 3 PRs ouvertes de faible volume, même lane et issue) nomme le motif répété ; elle ne bloque ni une PR isolée ni un petit correctif réel. Règle complète, exceptions et recette de suivi : [pr-review-context.md](../../docs/reference/pr-review-context.md) §L120.
 
 ### B. Lean : preuve de progrès vérifiable
 
