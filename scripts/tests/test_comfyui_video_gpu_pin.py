@@ -10,13 +10,23 @@ les cartes restaient visibles alors que ce fichier visait la RTX 3090.
 
 Sans GPU ni Docker, ces tests verifient :
 
-1. la traduction carte nvidia-smi -> index PyTorch de l'entrypoint
-   (`cuda_index_for`), sur la fonction reelle, extraite du fichier ;
-2. que l'entrypoint passe cet index a `--cuda-device` et s'arrete si la carte
-   visee est hors du masque ;
+1. que l'identifiant nvidia-smi de la carte visee est passe **tel quel** a
+   `--cuda-device`, sans traduction en position dans le masque ;
+2. que l'entrypoint s'arrete si la carte visee est absente du masque, la
+   comparaison se faisant sur une liste delimitee par des virgules (`1` ne
+   matche pas `10`) ;
 3. que le compose lise le masque dans le `.env` au lieu de l'ecraser, et garde
    l'ordre `PCI_BUS_ID`, sans lequel le pre-filtrage remappe les index
    (#3204).
+
+**Pourquoi l'identifiant passe tel quel.** ComfyUI recopie la valeur de
+`--cuda-device` dans `CUDA_VISIBLE_DEVICES`, en REMPLACANT le masque du
+conteneur (avant tout import de torch) : l'argument attendu est donc
+l'identifiant nvidia-smi, pas sa position dans la liste visible. Traduire
+l'identifiant en position (une seule carte visible -> 0) envoie le serveur
+sur l'autre carte : mesure du 2026-11-28, masque `1` et `--cuda-device 0`,
+ComfyUI demarre sur la 3080 Ti (`Total VRAM 16384 MB`) alors que le
+conteneur ne voyait que la 3090.
 
 Le temoin sur machine reelle est la lecture des cartes vues de CUDA depuis le
 conteneur (torch). `nvidia-smi -L` ne le donne pas : il ignore le masque.
@@ -26,6 +36,7 @@ Run:
 """
 from __future__ import annotations
 
+import os
 import re
 import subprocess
 from pathlib import Path
@@ -49,25 +60,33 @@ BASH = resolve_bash()
 
 _NO_BASH = pytest.mark.skipif(BASH is None, reason="no sane bash available (#17201)")
 
-# Le corps de la fonction, de sa ligne de declaration a son accolade fermante.
-_FUNCTION = re.compile(r"^cuda_index_for\(\) \{\n.*?^\}\n", re.DOTALL | re.MULTILINE)
+# Le garde de masque de l'entrypoint, de sa ligne de declaration a son `fi`.
+_GUARD = re.compile(
+    r"^GPU_ID=\$\{GPU_DEVICE_ID:-0\}\n.*?^fi\n", re.DOTALL | re.MULTILINE
+)
 
 
-def _run_index(gpu_id: str, visible: str) -> subprocess.CompletedProcess[str]:
-    """Run the real `cuda_index_for` under `bash -e` and capture its index."""
-    match = _FUNCTION.search(ENTRYPOINT.read_text(encoding="utf-8"))
-    assert match, "cuda_index_for absent de entrypoint.sh"
-    script = (
-        match.group(0)
-        + "\n"
-        + 'if ! CUDA_INDEX=$(cuda_index_for "$1" "$2"); then exit 1; fi\n'
-        + 'printf "%s" "$CUDA_INDEX"\n'
-    )
+def _run_guard(gpu_id: str, visible: str) -> subprocess.CompletedProcess[str]:
+    """Run the real mask guard of the entrypoint under `bash -e`.
+
+    The guard reads `GPU_DEVICE_ID` and `CUDA_VISIBLE_DEVICES` from the
+    environment, exactly as the container does; it exits 1 when the targeted
+    card is absent from the mask, and echoes the card id it kept.
+    """
+    match = _GUARD.search(ENTRYPOINT.read_text(encoding="utf-8"))
+    assert match, "garde de masque absent de entrypoint.sh"
+    script = match.group(0) + '\nprintf "%s" "$GPU_ID"\n'
+    child_env = {
+        **os.environ,
+        "GPU_DEVICE_ID": gpu_id,
+        "CUDA_VISIBLE_DEVICES": visible,
+    }
     return subprocess.run(
-        [BASH, "-e", "-c", script, "test", gpu_id, visible],
+        [BASH, "-e", "-c", script, "test"],
         capture_output=True,
         text=True,
         encoding="utf-8", errors="replace",
+        env=child_env,
     )
 
 
@@ -84,22 +103,23 @@ def _compose_entry(name: str) -> str:
 
 @_NO_BASH
 @pytest.mark.parametrize(
-    ("gpu_id", "visible", "expected"),
+    ("gpu_id", "visible"),
     [
-        pytest.param("1", "1", "0", id="carte-seule"),
-        pytest.param("1", "0,1", "1", id="masque-large"),
-        pytest.param("0", "", "0", id="sans-masque"),
-        pytest.param("1", "1,0", "0", id="ordre-du-masque"),
-        pytest.param("0", " 1, 0 ", "1", id="espaces"),
+        pytest.param("1", "1", id="carte-seule"),
+        pytest.param("1", "0,1", id="masque-large"),
+        pytest.param("0", "", id="sans-masque"),
+        pytest.param("1", "1,0", id="ordre-du-masque"),
+        pytest.param("0", " 1, 0 ", id="espaces"),
     ],
 )
-def test_cuda_index_is_the_position_in_the_mask(
-    gpu_id: str, visible: str, expected: str
+def test_guard_accepts_a_card_inside_the_mask(
+    gpu_id: str, visible: str
 ) -> None:
-    """PyTorch attend la position de la carte dans la liste visible."""
-    r = _run_index(gpu_id, visible)
+    """La carte visee presente dans le masque : le demarrage continue, et la
+    carte retenue est l'identifiant nvidia-smi, pas sa position."""
+    r = _run_guard(gpu_id, visible)
     assert r.returncode == 0, r.stderr
-    assert r.stdout == expected
+    assert r.stdout == gpu_id
 
 
 @_NO_BASH
@@ -108,39 +128,46 @@ def test_cuda_index_is_the_position_in_the_mask(
     [
         pytest.param("2", "0,1", id="carte-inexistante"),
         pytest.param("1", "0", id="carte-hors-masque"),
+        pytest.param("10", "1", id="prefixe-du-masque"),
     ],
 )
-def test_cuda_index_refuses_a_card_outside_the_mask(
+def test_guard_refuses_a_card_outside_the_mask(
     gpu_id: str, visible: str
 ) -> None:
     """La carte visee absente du masque : echec, sans repli vers une autre
-    carte."""
-    assert _run_index(gpu_id, visible).returncode == 1
+    carte. La comparaison est delimitee par des virgules : la carte `1` ne
+    matche pas un masque qui ne porte que `10`."""
+    assert _run_guard(gpu_id, visible).returncode == 1
 
 
-def test_entrypoint_passes_the_translated_index_to_pytorch() -> None:
-    """L'ecriture anterieure (`--cuda-device ${GPU_ID}`) donnait a PyTorch un
-    identifiant nvidia-smi : avec un masque a une seule carte, l'index 1
-    n'existe pas."""
+def test_entrypoint_passes_the_card_id_to_pytorch() -> None:
+    """`--cuda-device` recoit l'identifiant nvidia-smi : ComfyUI le recopie
+    dans CUDA_VISIBLE_DEVICES, en remplacant le masque du conteneur."""
     exec_lines = [
         line
         for line in ENTRYPOINT.read_text(encoding="utf-8").splitlines()
         if line.startswith("exec ")
     ]
     assert len(exec_lines) == 1, exec_lines
-    assert "--cuda-device ${CUDA_INDEX}" in exec_lines[0]
-    assert "--cuda-device ${GPU_ID}" not in exec_lines[0]
+    assert "--cuda-device ${GPU_ID}" in exec_lines[0]
+    assert "--cuda-device ${CUDA_INDEX}" not in exec_lines[0]
+
+
+def test_entrypoint_does_not_translate_the_card_into_a_position() -> None:
+    """La traduction identifiant -> position dans le masque est ce qui
+    envoyait le serveur sur l'autre carte : elle n'a plus de place."""
+    text = ENTRYPOINT.read_text(encoding="utf-8")
+    assert "cuda_index_for" not in text
+    assert "CUDA_INDEX" not in text
 
 
 def test_entrypoint_stops_when_the_card_is_outside_the_mask() -> None:
     text = ENTRYPOINT.read_text(encoding="utf-8")
-    call = (
-        'if ! CUDA_INDEX=$(cuda_index_for "$GPU_ID" '
-        '"${CUDA_VISIBLE_DEVICES:-}"); then'
-    )
-    assert call in text
-    branch = text.split(call, 1)[1]
-    assert re.match(r"\n[^\n]*\n\s*exit 1\n", branch), branch
+    match = _GUARD.search(text)
+    assert match, "garde de masque absent de entrypoint.sh"
+    branch = match.group(0)
+    assert "exit 1" in branch, branch
+    assert ",${GPU_MASK}," in branch and ",${GPU_ID}," in branch, branch
 
 
 def test_compose_reads_the_mask_from_the_env_file() -> None:
