@@ -335,7 +335,9 @@ jobs:
         shell: bash
         run: |
           df -h / /tmp
-          du -sh ~/.local/state/CoursIA 2>/dev/null || true
+          # #29460 : borne a 30 s. Le 30/11 sur myia-ai-01-linux-main-1,
+          # ce `du` sur 14 Go a coute 6 min 04 s du budget de 44 min.
+          timeout 30 du -sh ~/.local/state/CoursIA 2>/dev/null || echo "du : borne de 30 s atteinte ou repertoire absent"
 
       # ------------------------------------------------------------------
       # HEAL (#15387) : le pool self-hosted REUTILISE le work dir entre jobs.
@@ -531,9 +533,16 @@ jobs:
       # de ~610 Mo par ref de PR (mesure 2026-11-21 : 6.1 Go du
       # quota de 10 Go, dont 5.3 Go de duplication pure) et
       # evictait les caches lake-* en quelques heures.
+      # #29460 : le telechargement d'un segment est borne a 3 min (defaut
+      # 10). Le 30/11, ~1 Go a 0,7 Mo/s a dure 10 min avant d'etre abandonne
+      # en cache manque ; l'installation pip sans cache prend ~20 s ici.
+      # Un segment abandonne reste un cache manque : la cle primaire est
+      # toujours rendue, l'etape de sauvegarde garde une cle valide.
       - name: Restore pip cache
         id: pip-cache
         uses: actions/cache/restore@v4
+        env:
+          SEGMENT_DOWNLOAD_TIMEOUT_MINS: '3'
         with:
           path: ~/.cache/pip
           key: pip-${{ runner.os }}-py${{ steps.py.outputs.python-version }}-${{ hashFiles('**/requirements.txt') }}
