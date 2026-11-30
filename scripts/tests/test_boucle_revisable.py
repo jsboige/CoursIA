@@ -1,8 +1,12 @@
 """Tests de la boucle et de son contrat avec le planificateur."""
+import sys
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
-import boucle_revisable as boucle
+CASE_STUDIES = Path(__file__).resolve().parents[2] / "MyIA.AI.Notebooks" / "CaseStudies"
+sys.path.insert(0, str(CASE_STUDIES))
+import boucle_revisable as boucle  # noqa: E402
 
 
 class LoopTests(unittest.TestCase):
