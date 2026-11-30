@@ -101,7 +101,7 @@ Chaque notebook introduit un concept ou algorithme spécifique. Le tableau ci-de
 | 10 | SymbolicAutomata | Automates finis + Z3 : raisonner sur des alphabets infinis |
 | 11 | Métaheuristiques | PSO, ABC, BRO avec MEALPy : comparer 160+ algorithmes |
 
-Autour de 09 : [9f — ConvexOptimisation](Search-09f-ConvexOptimisation-Python.ipynb) (Python, cvxpy) approfondit la programmation linéaire. Du linéaire au convexe : la LP relue comme QP dégénérée, Markowitz en QP exacte (App-10), plafond de risque SOCP.
+Autour de 09 : [9f — ConvexOptimisation](Part1-Foundations/Search-09f-ConvexOptimisation-Python.ipynb) (Python, cvxpy) approfondit la programmation linéaire. Du linéaire au convexe : la LP relue comme QP dégénérée, Markowitz en QP exacte (App-10), plafond de risque SOCP.
 
 ### Partie 2 : Programmation par Contraintes
 
