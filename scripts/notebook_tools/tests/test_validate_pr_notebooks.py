@@ -990,6 +990,131 @@ class TestGetChangedNotebooksPerimeter:
 
 
 # ---------------------------------------------------------------------------
+# Renames (#29283, founding case). A notebook RENAMED *and* MODIFIED by the
+# same PR is reported by git as R<score>; the perimeter filter used to keep
+# only A/C/M, so such a notebook entered NO perimeter and the H.1/H.3/C.1
+# rules were silently blind to it. A PURE rename (R100) stays out on purpose:
+# the content did not move in meaning, it cannot have gained a defect, and
+# re-reporting its inherited sites would blame the PR for what it did not
+# touch (#24068's doctrine -- the one the sibling hooks apply).
+# ---------------------------------------------------------------------------
+
+def _git(repo: Path, *args: str) -> str:
+    import subprocess
+    return subprocess.run(
+        ["git", *args], capture_output=True, check=True,
+        encoding="utf-8", errors="replace",
+        cwd=str(repo),
+    ).stdout.strip()
+
+
+def _write_nb_multiline(path: Path, source: str) -> Path:
+    """A notebook as it sits on disk: JSON indented, hence SEVERAL lines.
+
+    The line count is not cosmetic -- it is what makes the rename visible
+    to git. A notebook serialised on ONE line has no common line with its
+    predecessor once a character changes, so git scores the similarity at
+    0% and reports the pair as D+A instead of R<score>: the founding
+    defect then does not reproduce. A real .ipynb is indented, and a real
+    rename of a real notebook is reported as R (measured: R083 for the
+    witness below, and the old --diff-filter=ACM then returned NOTHING).
+    """
+    data = {
+        "cells": [{"cell_type": "code", "source": [source],
+                   "execution_count": 1, "outputs": []}],
+        "metadata": {}, "nbformat": 4, "nbformat_minor": 5,
+    }
+    path.write_text(json.dumps(data, indent=1), encoding="utf-8")
+    return path
+
+
+class TestRenamesInThePerimeter:
+    """A renamed-and-modified notebook must be VALIDATED (#29283)."""
+
+    @staticmethod
+    def _repo_with_rename(tmp_path: Path, *, edited: bool, source: str = "x = 1") -> Path:
+        repo = tmp_path / "repo"
+        repo.mkdir()
+        _git(repo, "init", "-b", "main")
+        _git(repo, "config", "user.email", "t@t")
+        _git(repo, "config", "user.name", "t")
+        _write_nb_multiline(repo / "TV-2c-ancien.ipynb", source)
+        _git(repo, "add", "-A")
+        _git(repo, "commit", "-m", "init")
+        _git(repo, "checkout", "-b", "feature")
+        # the rename MOVES the notebook (the kernel suffix travelled with it,
+        # as in #29283), and -- edited -- its content changes too
+        _git(repo, "mv", "TV-2c-ancien.ipynb", "TV-2c-nouveau.ipynb")
+        if edited:
+            _write_nb_multiline(repo / "TV-2c-nouveau.ipynb", source + "\ny = 2")
+        _git(repo, "add", "-A")
+        _git(repo, "commit", "-m", "rename")
+        return repo
+
+    def test_renamed_and_modified_notebook_enters_the_perimeter(
+        self, tmp_path, monkeypatch
+    ):
+        import validate_pr_notebooks as vpn
+        repo = self._repo_with_rename(tmp_path, edited=True)
+        monkeypatch.setattr(vpn, "REPO_ROOT", repo)
+        names = sorted(p.name for p in vpn.get_changed_notebooks("main"))
+        assert names == ["TV-2c-nouveau.ipynb"]
+
+    def test_pure_rename_stays_out_of_the_perimeter(self, tmp_path, monkeypatch):
+        """A pure move did not change the content: it cannot have gained a
+        defect, so it must not be reported as a change of substance."""
+        import validate_pr_notebooks as vpn
+        repo = self._repo_with_rename(tmp_path, edited=False)
+        monkeypatch.setattr(vpn, "REPO_ROOT", repo)
+        assert vpn.get_changed_notebooks("main") == []
+
+    def test_renamed_notebook_carrying_a_c1_violation_is_caught(
+        self, tmp_path, monkeypatch
+    ):
+        """End-to-end: the defect the gate must see. Before the fix the
+        notebook never entered the perimeter, so the violation passed."""
+        import validate_pr_notebooks as vpn
+        repo = self._repo_with_rename(
+            tmp_path, edited=True, source="raise NotImplementedError"
+        )
+        monkeypatch.setattr(vpn, "REPO_ROOT", repo)
+        changed = vpn.get_changed_notebooks("main")
+        assert [p.name for p in changed] == ["TV-2c-nouveau.ipynb"]
+        result = vpn.validate_notebook(changed[0])
+        assert result["passed"] is False
+        assert any("C.1 violation" in e for e in result["errors"]), result["errors"]
+
+    def test_git_reports_the_rename_with_its_similarity(self, tmp_path):
+        """The git-level fact the perimeter filter rests on: --name-status
+        reports the pair and the score, --name-only reports the
+        destination alone."""
+        repo = self._repo_with_rename(tmp_path, edited=True)
+        status = _git(repo, "diff", "--find-renames", "--name-status", "main", "HEAD")
+        assert status.startswith("R"), status
+        assert "TV-2c-nouveau.ipynb" in status
+        names = _git(repo, "diff", "--name-only", "--diff-filter=ACMR", "main", "HEAD")
+        assert names == "TV-2c-nouveau.ipynb"
+        # the OLD filter dropped the rename entirely -- the founding defect
+        old = _git(repo, "diff", "--name-only", "--diff-filter=ACM", "main", "HEAD")
+        assert old == ""
+
+    def test_the_ci_detect_step_reads_the_renames(self):
+        """The workflow's detect step gates the validation job: if IT drops
+        the rename, the organ never runs. Both sides must read the renames."""
+        workflow = (
+            Path(__file__).resolve().parents[3]
+            / ".github" / "workflows" / "notebook-execution-required.yml"
+        ).read_text(encoding="utf-8")
+        assert "--diff-filter=ACM" not in workflow, (
+            "the detect step still drops every R status (#29283)"
+        )
+        assert "--find-renames --name-status" in workflow
+        assert "$1 !~ /^R100$/" in workflow, (
+            "the pure rename (R100) must stay out of the perimeter (#24068)"
+        )
+
+
+# ---------------------------------------------------------------------------
 # CLI seam: a green exit must mean "nothing to validate", never "I failed to
 # validate what you asked me to". `base` is an OPTIONAL positional declared
 # before `paths`, so `validate_pr_notebooks.py a.ipynb b.ipynb` binds
