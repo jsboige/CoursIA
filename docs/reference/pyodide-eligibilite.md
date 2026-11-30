@@ -136,7 +136,7 @@ accessibles en local avec `--detail-cle` (sortie a ne pas committer).
 | SocialChoice | 12 | 6 | 6 | 0 | 0 | 0 | 5 | 1 |
 | Structures | 3 | 3 | 0 | 0 | 0 | 0 | 0 | 0 |
 | SymbolicLearning | 20 | 7 | 13 | 7 | 2 | 2 | 6 | 6 |
-| Texte | 50 | 4 | 46 | 19 | 22 | 27 | 5 | 35 |
+| Texte | 50 | 4 | 46 | 19 | 22 | 28 | 5 | 35 |
 | Tweety | 19 | 1 | 18 | 0 | 0 | 2 | 18 | 6 |
 | Vibe-Coding | 6 | 5 | 1 | 0 | 0 | 0 | 0 | 1 |
 | Video | 23 | 3 | 20 | 16 | 11 | 14 | 6 | 19 |
@@ -161,7 +161,7 @@ par classe :
 |---|---|---:|
 | `dependance_locale` | un module de la serie a une dependance absente de la distribution | 18 |
 | `hors_serie` | le carnet importe un module d'une autre serie, non livre par le bundle | 24 |
-| `absent_distribution` | l'import est une roue pure que le carnet n'installe pas lui-meme | 175 |
+| `absent_distribution` | l'import est une roue pure que le carnet n'installe pas lui-meme | 174 |
 
 Ces trois classes sont mesurees sur la population que le critere acceptait
 **avant** l'alignement -- un carnet deja refuse pour un GPU ou une cle n'y
@@ -170,7 +170,7 @@ disait. Le comptage avant/apres est donc sur la meme population :
 
 | Mesure | Avant | Apres |
 |---|---:|---:|
-| Carnets eligibles | 807 | 598 |
+| Carnets eligibles | 806 | 598 |
 
 Le detail des dependances est dans le fichier `pyodide-refus.tsv` (colonne `suffisance`).
 
