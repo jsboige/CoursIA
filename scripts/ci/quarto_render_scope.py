@@ -181,13 +181,23 @@ def glob_to_regex(entry: str):
     caller falls back to a full render rather than guessing.
 
     ``*`` does not cross a path separator, ``**`` does -- Quarto's semantics.
+
+    ``**/`` is the segment form: it matches ZERO OR MORE directory levels.
+    Translating ``**`` as ``.*`` and keeping the ``/`` literal demanded at
+    least one level, so ``docs/**/*.md`` did not cover ``docs/parcours.md``
+    (zero level) -- the document a PR had just edited would be missing from
+    the render scope, and a green check would have proved nothing. The
+    segment form is therefore translated as ``(?:.*/)?`` (zero or more).
     """
     if "[" in entry or "]" in entry:
         return None  # character classes: refuse to guess
     out: list[str] = []
     i = 0
     while i < len(entry):
-        if entry.startswith("**", i):
+        if entry.startswith("**/", i):
+            out.append("(?:.*/)?")
+            i += 3
+        elif entry.startswith("**", i):
             out.append(".*")
             i += 2
         elif entry[i] == "*":

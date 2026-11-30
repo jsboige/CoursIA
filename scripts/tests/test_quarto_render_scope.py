@@ -248,6 +248,25 @@ def test_double_star_does_cross_path_separators():
     assert files == ["docs/a/b/guide.md"]
 
 
+def test_double_star_segment_covers_zero_directory_level():
+    """`docs/**/*.md` must cover `docs/parcours.md` -- zero level.
+
+    Measured defect (#29497, family issue): `**` was translated as `.*` and
+    the `/` stayed literal, so the pattern demanded AT LEAST one directory
+    level. A PR editing `docs/parcours.md` was then left out of the render
+    scope -- the site would be built WITHOUT the page it had just changed,
+    and the green check proved nothing.
+    """
+    _, files, _ = qrs.decide([("M", "docs/parcours.md")], ENTRIES_GLOB)
+    assert files == ["docs/parcours.md"]
+
+
+def test_double_star_segment_covers_several_directory_levels():
+    """The same glob must still cover the deeper form."""
+    _, files, _ = qrs.decide([("M", "docs/a/b/guide.md")], ENTRIES_GLOB)
+    assert files == ["docs/a/b/guide.md"]
+
+
 def test_deleting_a_glob_covered_document_forces_full():
     """The deletion check must see through globs too, or link rot ships."""
     mode, _, reason = qrs.decide([("D", "parcours.qmd")], ENTRIES_GLOB)
