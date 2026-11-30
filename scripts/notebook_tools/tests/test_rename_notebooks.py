@@ -821,6 +821,134 @@ class TestRelativeLinkDirChangeRefused(unittest.TestCase):
             self.assertEqual(plan.path_refused, [])
 
 
+class TestGenericBasenameDirChangeResolves(unittest.TestCase):
+    """#28490 (reserve ai-01 sur la review de #28495) : un basename GENERIQUE
+    (README.md, feuille de sous-serie) deplace de dossier ne porte que sa forme
+    complete. Un lien RELATIF d'un porteur d'un autre dossier, qui RESOLUT vers
+    l'emplacement ANCIEN (`Ancienne/README.md` vu de `ICT/`), ne matche ni un
+    pattern de reecriture (raw_total = 0) ni `_path_context_hits` (saute quand
+    raw_total vaut 0) : ni reecrit, ni signale, 404 silencieux. Le scan le
+    RESOLUT depuis le porteur et le signale (refus, passage manuel) ; un
+    `README.md` homonyme dans un autre dossier, NON deplace, n'est pas signe."""
+
+    OLD = "ICT/Ancienne/README.md"
+    NEW = "ICT/Nouvelle/Guide.md"
+
+    def _forms(self):
+        return [rn.ref_forms(self.OLD, self.NEW)]
+
+    def _repo(self, repo, files):
+        _git(repo, "init", "-q")
+        _git(repo, "config", "user.email", "test@example.invalid")
+        _git(repo, "config", "user.name", "test")
+        for rel, body in files:
+            if isinstance(body, dict):
+                _write_nb(repo, rel, body)
+            else:
+                _write(repo, rel, body)
+        _git(repo, "add", "-A")
+        _git(repo, "commit", "-qm", "base")
+
+    def test_relative_link_resolving_to_moved_generic_file_is_signaled(self):
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            carrier = "ICT/README.md"
+            self._repo(repo, [
+                (self.OLD, "# Ancienne\n"),
+                (carrier, "suite : [suite](Ancienne/README.md)\n"),
+            ])
+
+            plan = rn.scan_referents(self._forms(), repo)
+
+            # Le lien relatif resolut vers l'ancien emplacement : SIGNE.
+            self.assertIn((carrier, "Ancienne/README.md"), plan.path_refused)
+            # ... mais jamais reecrit (basename generique, forme complete seule).
+            self.assertNotIn(carrier, plan.rewrites)
+            # Rien n'est ecrit : l'ancien lien survit au scan (passage manuel).
+            self.assertIn("Ancienne/README.md",
+                          (repo / carrier).read_text(encoding="utf-8"))
+
+    def test_homonym_readme_in_other_dir_not_linked_is_ignored(self):
+        """Le lien pointe vers un `README.md` homonyme (autre dossier, NON
+        deplace) : il ne resout pas vers le fichier deplace -> rien a signaler.
+        La precision est structurelle : le chemin reconstitue vers le fichier
+        VRAIMENT deplace n'apparait pas dans le porteur."""
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            carrier = "ICT/README.md"
+            self._repo(repo, [
+                (self.OLD, "# Ancienne\n"),
+                ("ICT/Other/README.md", "# Autre README homonyme\n"),
+                (carrier, "autre : [autre](Other/README.md)\n"),
+            ])
+
+            plan = rn.scan_referents(self._forms(), repo)
+
+            self.assertEqual(plan.path_refused, [])
+            self.assertNotIn(carrier, plan.rewrites)
+
+    def test_markdown_carrier_with_rewritable_occurrence_is_refused(self):
+        """Reserve ai-01 (2e tour), volet Markdown : un porteur qui porte AUSSI
+        une occurrence reecrivable (la forme complete, raw_total > 0) et un lien
+        relatif qui resout vers l'ancien emplacement ne doit jamais etre
+        declare reecrivable -- le lien resterait en 404 silencieux. L'ordre des
+        branches le garantit par construction (la garde (a)/(b) l'atteint deja
+        aujourd'hui ; le volet notebook, lui, etait reellement muet)."""
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            carrier = "ICT/notes.md"
+            self._repo(repo, [
+                (self.OLD, "# Ancienne\n"),
+                (carrier, "cible : " + self.OLD + "\n"
+                          "suite : [suite](Ancienne/README.md)\n"),
+            ])
+
+            plan = rn.scan_referents(self._forms(), repo)
+
+            self.assertTrue([r for r in plan.path_refused if r[0] == carrier])
+            self.assertNotIn(carrier, plan.rewrites)
+            # Rien n'est ecrit : passage manuel du fichier entier.
+            self.assertIn("Ancienne/README.md",
+                          (repo / carrier).read_text(encoding="utf-8"))
+
+    def test_full_form_citation_at_repo_root_still_rewritten(self):
+        """Precision du detecteur de liens resolus : un porteur de la RACINE
+        cite la forme COMPLETE du fichier deplace. Le chemin reconstitue depuis
+        la racine EST cette forme complete, que la reecriture met a jour
+        correctement (prefixe et nom ensemble) : le compter comme un lien non
+        reecrivable serait un faux refus (mesure en ecrivant le temoin)."""
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            carrier = "notes.md"
+            self._repo(repo, [
+                (self.OLD, "# Ancienne\n"),
+                (carrier, "cible : " + self.OLD + "\n"),
+            ])
+
+            plan = rn.scan_referents(self._forms(), repo)
+
+            self.assertIn(carrier, plan.rewrites)
+            self.assertEqual(plan.path_refused, [])
+
+    def test_notebook_carrier_relative_link_is_refused(self):
+        """Reserve ai-01 (2e tour) : la branche notebook ne consommait pas
+        `resolve_hits` -- un carnet dont le SEUL referent est le lien relatif
+        resolu (raw_total = det_total = 0, donc pas de motif de reecriture ni
+        de detection) etait saute sans aucun signalement."""
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            carrier = "ICT/Sujet.ipynb"
+            self._repo(repo, [
+                (self.OLD, "# Ancienne\n"),
+                (carrier, _nb([_md("suite : [suite](Ancienne/README.md)\n")])),
+            ])
+
+            plan = rn.scan_referents(self._forms(), repo)
+
+            self.assertIn((carrier, "Ancienne/README.md"), plan.path_refused)
+            self.assertNotIn(carrier, plan.rewrites)
+
+
 class TestSameNameDirChangeDetected(unittest.TestCase):
     """#19173 (reserve Hermes sur la review de #19154) : renommage qui change
     de dossier SANS changer de nom. La paire filename y est un no-op,
@@ -1012,6 +1140,86 @@ class TestTwoCommitDiscipline(unittest.TestCase):
             self.assertNotIn("(S-01-Alpha.ipynb)", body)
             c2 = _git(repo, "diff", "--name-status", "HEAD~1", "HEAD")
             self.assertIn(f"M\t{new2}", c2)
+
+
+class TestManualGate(unittest.TestCase):
+    """Un plan incomplet ne doit jamais demarrer de mouvement implicite."""
+
+    def _exercise(self, field: str, entry: object) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            base = _init_repo(repo)
+            plan = rn.Plan()
+            getattr(plan, field).append(entry)
+            output = io.StringIO()
+            with mock.patch.object(rn, "repo_root", return_value=repo), \
+                 mock.patch.object(rn, "load_mapping", return_value=[(OLD, NEW)]), \
+                 mock.patch.object(rn, "scan_referents", return_value=plan), \
+                 mock.patch.object(rn, "move_file") as move, \
+                 mock.patch("sys.stdout", output):
+                rc = rn.main(["--mapping", "test", "--apply"])
+            self.assertNotEqual(rc, 0)
+            move.assert_not_called()
+            self.assertTrue((repo / OLD).exists())
+            self.assertFalse((repo / NEW).exists())
+            self.assertEqual(_git(repo, "rev-parse", "HEAD").strip(), base)
+            self.assertIn(OLD, output.getvalue())
+            self.assertIn(f"{field}=1", output.getvalue())
+
+    def test_mixed_refused_blocks(self):
+        self._exercise("mixed_refused", OLD)
+
+    def test_path_refused_blocks(self):
+        self._exercise("path_refused", (OLD, "ancien.ipynb"))
+
+    def test_code_cell_blocks(self):
+        self._exercise("code_cells", (OLD, 1, "ancien.ipynb"))
+
+    def test_fragmented_blocks(self):
+        self._exercise("fragmented", (OLD, 1))
+
+    def test_real_code_reference_blocks_before_move(self):
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            _init_repo(repo)
+            carrier = "MyIA.AI.Notebooks/S/S-02-Beta.ipynb"
+            _write_nb(repo, carrier, _nb([_code('open("S-01-Alpha.ipynb")')]))
+            _git(repo, "add", "-A")
+            _git(repo, "commit", "-qm", "code reference")
+            base = _git(repo, "rev-parse", "HEAD").strip()
+            output = io.StringIO()
+            with mock.patch.object(rn, "repo_root", return_value=repo), \
+                 mock.patch.object(rn, "load_mapping", return_value=[(OLD, NEW)]), \
+                 mock.patch("sys.stdout", output):
+                rc = rn.main(["--mapping", "test", "--apply"])
+            self.assertNotEqual(rc, 0)
+            self.assertIn(carrier, output.getvalue())
+            self.assertIn("code_cells=1", output.getvalue())
+            self.assertTrue((repo / OLD).exists())
+            self.assertFalse((repo / NEW).exists())
+            self.assertEqual(_git(repo, "rev-parse", "HEAD").strip(), base)
+
+    def test_allow_manual_applies_and_reports_counts(self):
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            _init_repo(repo)
+            plan = rn.Plan()
+            plan.code_cells.append((OLD, 1, "ancien.ipynb"))
+            output = io.StringIO()
+            with mock.patch.object(rn, "repo_root", return_value=repo), \
+                 mock.patch.object(rn, "load_mapping", return_value=[(OLD, NEW)]), \
+                 mock.patch.object(rn, "scan_referents", return_value=plan), \
+                 mock.patch.object(rn, "run_organs", return_value=0), \
+                 mock.patch("sys.stdout", output):
+                rc = rn.main(["--mapping", "test", "--apply", "--allow-manual"])
+            self.assertEqual(rc, 0)
+            self.assertTrue((repo / NEW).exists())
+            verdict = next(line for line in output.getvalue().splitlines()
+                           if line.startswith("VERDICT"))
+            self.assertIn("code_cells=1", verdict)
+            self.assertIn("mixed_refused=0", verdict)
+            self.assertIn("path_refused=0", verdict)
+            self.assertIn("fragmented=0", verdict)
 
 
 class TestMappingRefusals(unittest.TestCase):
@@ -1935,6 +2143,119 @@ class TestTranslationCsvHashRefresh(unittest.TestCase):
             self.assertEqual(got["hash_fr"], t2.cell_hash(got["text_fr"]))
             self.assertEqual(got["src_hash"], got["hash_fr"])
             self.assertEqual(got["hash_en"], t2.cell_hash(got["text_en"]))
+
+
+class TestFormeAccretion(unittest.TestCase):
+    """#28827 : la forme d'ACCRETION `Prefix-NN-NN-Titre` (deux niveaux
+    numeriques) etait INVISIBLE a l'organe.
+
+    `STEM_RE` (un seul niveau) capturait `Audio-02-1-Chatterbox-TTS` comme
+    `prefix=Audio, num=02` : l'ordinal REEL (1) passait dans le titre, n'etait
+    jamais paddable, et le verdict restait CONFORME. Le grain exigeait alors
+    un renommage a la main -- interdit par sa propre contrainte.
+
+    La regle de padding est **consciente de la serie** : le renommage n'a de
+    sens que si la serie franchit 9 DANS LE MEME DOSSIER (sinon l'ordre
+    lexicographique reste correct et le renommage serait du churn)."""
+
+    AUDIO = "MyIA.AI.Notebooks/GenAI/Audio"
+
+    def test_forme_simple_inchangee_sans_pad_ordinal(self):
+        """Le comportement par defaut est STRICTEMENT conserve : sans
+        `pad_ordinal`, la forme d'accretion rend exactement la cible
+        d'aujourd'hui (le dossier garde son zero-pad, l'ordinal traverse)."""
+        self.assertEqual(
+            rn.canonical_target("Audio-02-1-Chatterbox-TTS-Python.ipynb", "python"),
+            "Audio-02-1-Chatterbox-TTS-Python.ipynb")
+        self.assertEqual(
+            rn.canonical_target("Audio-02-12-SVS-Singing-Voice-RVC-Python.ipynb",
+                                "python"),
+            "Audio-02-12-SVS-Singing-Voice-RVC-Python.ipynb")
+
+    def test_pad_ordinal_padd_le_second_niveau(self):
+        self.assertEqual(
+            rn.canonical_target("Audio-02-1-Chatterbox-TTS-Python.ipynb",
+                                "python", pad_ordinal=True),
+            "Audio-02-01-Chatterbox-TTS-Python.ipynb")
+        # Le numero de DOSSIER garde son propre zero-pad.
+        self.assertEqual(
+            rn.canonical_target("Audio-4-3-Lecture-Analytique-Python.ipynb",
+                                "python", pad_ordinal=True),
+            "Audio-04-03-Lecture-Analytique-Python.ipynb")
+
+    def test_idempotence_du_padding(self):
+        """Une cible paddée reste stable : la re-canonisation ne la change
+        plus (l'organe ne peut pas proposer un aller-retour)."""
+        une_fois = rn.canonical_target("Audio-02-1-Chatterbox-TTS-Python.ipynb",
+                                       "python", pad_ordinal=True)
+        self.assertEqual(
+            rn.canonical_target(une_fois, "python", pad_ordinal=True), une_fois)
+        self.assertEqual(rn.canonical_target(une_fois, "python"), une_fois)
+
+    def test_la_forme_simple_n_est_pas_touchee(self):
+        """La forme `PREFIX-NUM-Titre` est DEJA paddée par l'organe (zfill sur
+        le numero de serie) : `pad_ordinal` ne doit rien y changer."""
+        self.assertEqual(
+            rn.canonical_target("CSP-01-Intro-Python.ipynb", "python",
+                                pad_ordinal=True),
+            "CSP-01-Intro-Python.ipynb")
+
+    def _serie(self, repo: Path, noms: list[str]) -> None:
+        for n in noms:
+            _write_nb(repo, f"{self.AUDIO}/02-Advanced/{n}",
+                      _nb([_md("x")]))
+
+    def test_propose_padd_quand_la_serie_franchit_neuf(self):
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            self._serie(repo, ["Audio-02-1-Chatterbox-TTS-Python.ipynb",
+                               "Audio-02-12-SVS-Singing-Voice-RVC-Python.ipynb"])
+            table = rn.propose(self.AUDIO, repo)
+            self.assertIn("Audio-02-01-Chatterbox-TTS-Python.ipynb", table)
+            self.assertIn("RENOMMAGE", table)
+            self.assertIn("padding d'ordinal", table)
+
+    def test_propose_ne_padd_pas_quand_la_serie_reste_sous_dix(self):
+        """Sous 10, l'ordre lexicographique est deja correct : renommer serait
+        du churn. La regle est donc consciente de la serie, pas du carnet."""
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            self._serie(repo, ["Audio-02-1-Chatterbox-TTS-Python.ipynb",
+                               "Audio-02-9-AceStep-Music-Generation-Python.ipynb"])
+            table = rn.propose(self.AUDIO, repo)
+            self.assertNotIn("Audio-02-01-Chatterbox-TTS-Python.ipynb", table)
+            self.assertNotIn("RENOMMAGE", table)
+            self.assertIn("CONFORME", table)
+
+    def test_la_regle_est_ignoree_hors_forme_d_accretion(self):
+        """Un carnet de forme simple dont la serie franchit 9 n'est PAS
+        propose au padding : son numero de serie est deja paddé."""
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            _write_nb(repo, "MyIA.AI.Notebooks/CSP/CSP-1-Intro-Python.ipynb",
+                      _nb([_md("x")]))
+            _write_nb(repo, "MyIA.AI.Notebooks/CSP/CSP-12-Suffixes-Python.ipynb",
+                      _nb([_md("x")]))
+            table = rn.propose("MyIA.AI.Notebooks/CSP", repo)
+            self.assertNotIn("padding d'ordinal", table)
+
+    def test_la_preuve_de_pilotage_lean_survit_au_padding(self):
+        """La colonne de preuve porte le TEMOIN du pilotage Lean : le padding
+        s'y AJOUTE, il ne la remplace pas (sinon la table perd la preuve qui
+        autorise le suffixe `-Lean-Python`)."""
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            _write_nb(repo, f"{self.AUDIO}/02-Advanced/Audio-02-1-Foo-Lean.ipynb",
+                      _nb([_md("x"),
+                           _code('run_wsl(f"cd {to_wsl(LAKE_DIR)} && '
+                                 'lake build FormalLogic.FolBridge")')]))
+            _write_nb(repo,
+                      f"{self.AUDIO}/02-Advanced/Audio-02-12-Bar-Python.ipynb",
+                      _nb([_md("x")]))
+            table = rn.propose(self.AUDIO, repo)
+            self.assertIn("Audio-02-01-Foo-Lean-Python.ipynb", table)
+            self.assertIn("lake build", table)
+            self.assertIn("padding d'ordinal", table)
 
 
 if __name__ == "__main__":

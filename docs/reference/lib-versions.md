@@ -1,6 +1,6 @@
 # Versions de bibliotheques chargees par les carnets
 
-> REFERENCE — vivante — dernière révision 2026-11-22
+> REFERENCE — vivante — dernière révision 2026-11-29
 
 Organe : `scripts/notebook_tools/check_lib_versions.py` — manifeste :
 `scripts/notebook_tools/lib_versions_manifest.json` — issue : #23073.
@@ -51,6 +51,7 @@ Trois classes, sur les **cellules code** des carnets :
 | provisionnement etranger | une URL de telechargement hors de l'organe de serie (ici `tweetyproject.org/builds/`) |
 | epinglage flottant | `#r "nuget: Google.OrTools"` ou `pip install mealpy` — la version n'est pas fixee (cf #23086) |
 | version **chargeee** | la version reellement chargee, lue dans les **sorties commitees** (`torch 2.13.0+cu126`) — pour les bibliotheques qu'aucune cellule n'epingle (cf la section suivante) |
+| fait de siège | la version du **poste qui a exécuté le carnet**, lue dans la bannière de sortie — pour les sièges déclarés au manifeste (cf « Verrou de siège d'exécution ») |
 
 ## Les deux modes, et pourquoi ils diffèrent
 
@@ -169,6 +170,143 @@ page : le nombre de carnets par version, les epinglages flottants et le
 classement de chaque ecart sont produits par le recensement, seul a jour sur
 le corpus.
 
+## Verrou de siège d'exécution (#29157)
+
+Les classes ci-dessus lisent ce qu'une **cellule** écrit. Elles ne voient pas
+le **poste** qui a exécuté le carnet. Un carnet C# exécuté par .NET Interactive
+imprime pourtant, dans une cellule de sortie, une **bannière de siège** : des
+segments `Libellé version` séparés par un tube, qui disent les versions du
+poste qui a produit les sorties — runtime, interpréteur chargé par Python.NET,
+bibliothèques. Aucune cellule ne les épingle. Une ré-exécution sur un autre
+poste change donc cette bannière **et les nombres des sorties** sans qu'aucun
+épinglage ne bouge : les gardes des épinglages ne voient rien, et les sorties
+committées ne sont plus reproductibles.
+
+Le manifeste porte pour cela une section `seats` : un siège par poste
+d'exécution, les carnets qu'il verrouille, et les **faits** que leur bannière
+doit porter.
+
+```json
+{
+  "id": "<nom du siege>",
+  "series": "ML/DataScienceWithAgents",
+  "languages": ["C#"],
+  "facts": [
+    { "id": "numpy", "labels": ["NumPy"], "expected": "<version>" },
+    { "id": "pythonnet", "labels": ["Python.NET"] }
+  ]
+}
+```
+
+### Ce qu'un siège couvre
+
+- **Une série** (`series`), **bornée par le langage du kernel** (`languages`).
+  Une série peut mélanger les kernels, et des kernels différents s'exécutent
+  sur des postes différents : les carnets Python d'une série .NET impriment
+  eux aussi une bannière à tubes, avec les versions de leur propre
+  environnement. Sans la borne de langage, le verrou du poste .NET ferait des
+  constats sur le poste Python. `languages` vide couvre la série entière.
+- Le langage se lit dans `metadata.kernelspec.language` (`C#`, `csharp` et
+  `CSharp` disent le même) ; à défaut, dans le nom du kernel. Un carnet de la
+  série qui ne déclare **aucun** langage est **hors de portée du verrou** : le
+  recensement le nomme (`sans langage de kernel déclaré`), c'est à corriger.
+
+### Comment la bannière se lit
+
+- Une ligne de sortie est une bannière si elle contient le séparateur ` | `
+  et au moins un libellé déclaré par un fait du siège.
+- Dans chaque segment, **le libellé d'une version est le mot qui la précède
+  immédiatement**. Un segment peut porter plusieurs faits :
+  `Configuration 2.2 : Python 3.13.16` porte le fait `Python 3.13.16` ; un
+  segment sans version (ligne de compilation, `packaged by …`) n'en porte
+  aucun.
+- Un libellé se compare **exactement**. `Python`, alias de `CPython`, ne lit
+  jamais le segment `Python.NET`, qui est un autre fait.
+- Une ligne de résultats à tubes (`écart = 1.738E-003 | …`) n'est pas une
+  bannière : le mot collé au nombre est `=`.
+- Le marqueur de construction local fait partie de la version lue : deux
+  builds d'une même release sont deux versions, pour le siège. Les deux
+  formes de marqueur sont lues (`+cpu`, `+cu128`, `-local`, `-rc1`) : un
+  build local écrit avec un tiret est aussi un build.
+
+### Ce que le verrou dit
+
+- **Une égalité, pas un plancher.** Une version supérieure au verrou est un
+  écart autant qu'une version inférieure : le poste de référence est une
+  configuration, pas un minimum. La comparaison est celle des épinglages
+  (composantes complétées : une version d'assembly à quatre composantes
+  répond au verrou à trois).
+- **Un fait est verrouillé là où il est observé.** Un carnet dont la bannière
+  ne porte pas un fait n'échappe pas au verrou pour ceux qu'elle porte.
+- Les segments qu'aucun fait ne désigne sont **rapportés par le recensement**
+  (`hors verrou`), pas verrouillés : les déclarer est une décision, pas un
+  effet de lecture.
+- Un carnet du siège **sans bannière** est un **avis**, jamais un constat :
+  la version du poste qui a produit ses sorties n'y est pas vérifiable.
+
+### Où la valeur attendue vit
+
+Chaque fait porte soit `expected`, soit seulement l'`id` d'une bibliothèque de
+la section `libraries` : la version verrouillée est alors sa canonique,
+**lue à l'exécution et jamais recopiée**. Un manifeste de siège est refusé au
+chargement — rc 2, avant toute lecture de carnet — quand un fait n'a **aucune
+valeur verrouillée**, quand il nomme une bibliothèque `observed` sans
+`expected` (sa canonique est un plancher, pas un verrou), quand un `expected`
+recopie la canonique d'une bibliothèque qui couvre déjà la série, quand deux
+faits se partagent un libellé, ou quand un `expected` n'est pas une version.
+Un verrou sans valeur ne verrouille rien : un vert le ferait croire.
+
+### Ce que chaque mode en fait
+
+| mode | siège |
+|---|---|
+| **recensement** | par siège : carnets couverts, langage, carnets sans bannière, carnets sans langage de kernel, versions lues par fait, segments hors verrou |
+| **garde (état)** | `seat_drift` : toute version lue qui diffère du verrou |
+| **garde (delta)** | `seat_drift` : seulement un écart que la PR **introduit** — le même fait, à la même version, n'était pas dans la base. `banner_removed` : un fait que la bannière de la base portait et que celle de la tête ne porte plus |
+
+En mode delta, une dérive historique n'est **pas imputée à la PR** : le
+recensement la rapporte, la convergence la traite. Une convergence vers le
+verrou n'est pas un constat. Un carnet neuf est jugé sur son état.
+
+### Ré-exécuter : la règle quand un écart est signalé
+
+Un constat de siège dit une chose : **la sortie committée n'est pas celle du
+poste de référence.** Trois sorties, jamais une quatrième.
+
+1. **Ré-exécuter sur le poste de référence.** C'est la sortie normale : la
+   bannière répond au verrou, et les nombres des sorties redeviennent
+   reproductibles.
+2. **Qualifier l'écart**, quand cette ré-exécution n'est pas possible dans le
+   cycle. La sortie est alors dite **« exécutée hors du poste de référence »**
+   dans le corps de la PR : une section `## Diagnostic derive`, cause **a**
+   (environnement), qui nomme le carnet, le fait et l'écart — la convention
+   C.4 des carnets. La forme mécanique de cette qualification est une entrée
+   d'allowlist dont `library` est l'**id du fait**, avec sa version, les
+   carnets nommés et le même motif : elle éteint le constat pour ces carnets,
+   rien de plus. La qualification rend l'écart lisible ; elle ne le fait pas
+   disparaître du recensement.
+3. **Relever le verrou**, quand le poste de référence change durablement
+   (mise à jour du runtime, nouvelle machine) : modifier la valeur **dans le
+   manifeste**, avec son motif, puis ré-exécuter les carnets du siège sur ce
+   poste.
+
+**La sortie committée ne se réécrit jamais à la main** (secrets-hygiene,
+règle 6). Une bannière éditée ferait passer le verrou en laissant les nombres
+des sorties ceux de l'autre poste : c'est falsifier la preuve d'exécution.
+
+La présence de cette section dans le corps de la PR est **vérifiée
+mécaniquement** dès que l'organe reçoit ce corps (`--pr-body <fichier>`). Une
+entrée d'allowlist qui couvre l'écart **n'éteint plus le constat** quand le
+corps ne porte pas la section : le fait reste signalé, et sa raison dit que
+l'allowlist ne le qualifie pas. La qualification lue à la review devient donc
+un contrôle.
+
+Sans `--pr-body`, l'entrée d'allowlist éteint le constat comme auparavant : le
+drapeau est porté par l'appel qui dispose du corps — la garde de PR — et non
+par les appels de recensement, qui ne l'ont pas. Un corps **illisible**
+(fichier absent) rend `rc 2` en nommant l'erreur : ce n'est ni un acquittement
+silencieux ni une absence de section.
+
 ## Le classement du corpus — il se lit dans l'organe, pas dans cette page
 
 ```bash
@@ -187,6 +325,14 @@ Deux usages :
   l'ecart, quel est son classement) ;
 - **verifier** qu'une convergence a bien ete rendue : la ligne disparait de
   la table, elle ne se recopie pas ailleurs.
+
+Le recensement **valide le manifeste avant de lire** : une entree d'allowlist
+sans motif, un verrou de siege sans fait, un identifiant manquant ou en
+double rendent `rc 2` et nomment leurs erreurs, au lieu de rendre `rc 0` sur
+une table batie sur un corpus mal declare (#29242). Ce sont les erreurs de la
+garde : une seule definition de « manifeste casse », partagee par les deux
+modes, pour que le recensement ne puisse pas acquitter ce que la garde
+refuse.
 
 Ce qui est ecrit dans le manifeste, en revanche, ce sont les **motifs** :
 pourquoi un ecart est justifie, pourquoi un autre doit converger. Un motif
@@ -235,7 +381,7 @@ modifies, epinglages relus a la base et a la tete) :
 | etat (comparaison brute) | **1** | 1 |
 
 Le faux positif de la ligne « etat » est mesure : la PR `9364be282` modifie
-`CSP-5-Optimization-CSharp.ipynb` sans toucher a son epinglage
+`CSP-05-Optimization-CSharp.ipynb` sans toucher a son epinglage
 `Google.OrTools 9.11.4210` (canonique 9.15.6755). Une garde fondee sur l'etat
 l'aurait fait rougir a tort.
 
@@ -280,7 +426,8 @@ La procedure (issue #23073, point 4) :
 | **2** | **incident** : l'organe n'a pas pu conclure |
 
 Le rc 2 est la regle de la famille : un carnet illisible, un manifeste dont
-une entree d'allowlist n'a pas de motif, un carnet hors du depot, une base
+une entree d'allowlist n'a pas de motif, un fait de siège sans valeur
+verrouillée, un carnet hors du depot, une base
 illisible. Aucun de ces cas ne doit produire un **vert silencieux** : le
 silence se lirait comme « les carnets examinés sont alignes » alors que
 l'organe n'a rien lu. Un incident n'est pas un verdict de la PR : il ne
@@ -310,7 +457,13 @@ bloque rien par lui-meme, il dit que la mesure est a refaire.
 - Les **replis indexes sur une version** (`Skipped ... API change`) sont
   signales par la lecture du carnet, pas par l'organe : le suivi est l'issue
   nommee dans le corps de la PR #23079.
-- Il ne juge pas l'interpreteur : c'est le ressort de `check_kernel_drift.py`.
+- Il ne juge pas l'interpréteur **déclaré** dans le kernelspec d'un carnet :
+  c'est le ressort de `check_kernel_drift.py`. L'interpréteur **chargé à
+  l'exécution** n'est jugé que comme fait d'un siège, lu dans la bannière de
+  sortie (cf « Verrou de siège d'exécution »).
+- Le verrou de siège n'atteint un carnet que par sa bannière de sortie : un
+  carnet du siège qui n'en imprime pas lui échappe, et le recensement le dit
+  (`sans bannière de siege`).
 - Mathlib et les lakes Lean restent a #4362 ; les sorties videes par un
   environnement absent restent a #21424.
 - La comparaison de versions est **numerique segment par segment** (comme
@@ -322,6 +475,8 @@ bloque rien par lui-meme, il dit que la mesure est a refaire.
 ## Voir aussi
 
 - #23073 — l'issue de cadrage (constat, table de dispersion, criteres).
+- #29157 — le verrou de siège d'exécution : manifeste des versions attendues par les carnets .NET, organes et règle de ré-exécution.
+- #29222 — suivi du verrou de siège : le contrôle mécanique de la section `## Diagnostic derive` dans le corps de la PR, porté par `--pr-body`.
 - #23941 — le recul que l'organe laissait passer (RL-01c re-execute sous torch 2.9.0) : la cause est que torch n'etait pas au manifeste.
 - #23047 — le cas declencheur (re-execution de l'archive Tweety).
 - #12789 — le passage de `builds/` (404) vers Maven Central.
