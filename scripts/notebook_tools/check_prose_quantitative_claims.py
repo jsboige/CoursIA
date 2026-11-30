@@ -640,6 +640,29 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
             "re-mesurable a la commande de la section « Verification du v6 »."
         ),
     ),
+    # v7 (tranche 5, 2026-11-30) : meme classe que la v5 et la v6 — le total
+    # du manifeste au snapshot du jour du geste et la taille du .tsv.gz sont
+    # des faits FIGES de la curation (le fichier est joint, et se recompte a
+    # la commande de la section « Verification du v7 »), pas des etats qui
+    # deriveraient a chaque ajout. Les supprimer reecrirait la preuve.
+    ArtifactExemption(
+        path="docs/reference/branch-cleanup-manifest.README.md",
+        motif=re.compile(r"16 512\*\* lignes"),
+        raison=(
+            "« 16 512 lignes » = total du manifeste a la date de la v7 "
+            "(tranche 5, 2026-11-30) : fait fige de la curation, jamais un "
+            "etat du depot resynchronise a chaque version."
+        ),
+    ),
+    ArtifactExemption(
+        path="docs/reference/branch-cleanup-manifest.README.md",
+        motif=re.compile(r"16 512 lignes"),
+        raison=(
+            "« 16 512 lignes » = taille du .tsv.gz a la v7 (2026-11-30), "
+            "reformulee dans l'en-tete de format : mesure figee au snapshot, "
+            "re-mesurable a la commande de la section « Verification du v7 »."
+        ),
+    ),
     # Cartographie de la soumission externe yang-mills-group/OpenAI-YM-20261028
     # (PR #25826) : chaque nombre mesure le depot externe tel que fige au pin
     # audite (main 2026-11-05, clone verifie par scripts/ym_openai_20261028/
