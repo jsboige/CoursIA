@@ -20,7 +20,7 @@ Elle s'adresse aux étudiants et enseignants qui savent programmer en Python et 
 Le parcours suit le principe [« Choisir sa vitesse de lecture »](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture) : les numéros nus donnent la progression, les lettres approfondissent un palier.
 
 - **Vous découvrez** : suivez le parcours principal de 01 à 46. Chaque étape suppose la précédente ; les prérequis de sa ligne disent à partir de quoi elle se lit.
-- **Vous creusez un palier** : ouvrez l'approfondissement correspondant — huit paliers lettrés (05b, 06b, 12b, 14b, 23b, 23c, 28b, 28c) traitent une question que l'étape mère ne fait qu'ouvrir. Ils ne la remplacent pas : le numéro nu reste l'étape du parcours.
+- **Vous creusez un palier** : ouvrez l'approfondissement correspondant — les paliers lettrés, recensés dans la table [Paliers lettrés](#paliers-lettrés), traitent une question que l'étape mère ne fait qu'ouvrir. Ils ne la remplacent pas : le numéro nu reste l'étape du parcours.
 - **Vous cherchez des prolongements** : les stratégies Cloud forment une sous-série à part, les cinq carnets de recherche (42 à 46) portent chacun une conclusion transférable, et « Pour aller plus loin » rassemble la méthode commune, l'état d'exécution honnête et les ressources.
 
 Le fil du parcours : les fondations de la plateforme (01-04), les classes d'actifs et l'exécution (05-10), l'analyse et la stratégie (11-17), l'apprentissage automatique et profond (18-31), le renforcement (32-35), la mise en production (40-41), puis cinq expériences de recherche dont la valeur est la méthode de validation autant que le résultat (42-46).
@@ -50,7 +50,7 @@ Le fil du parcours : les fondations de la plateforme (01-04), les classes d'acti
 | 19 | [Classification supervisée](QC-Py-19-ML-Supervised-Classification.ipynb) | Classer, produire des signaux d'achat et de vente, valider en walk-forward. | Après 18. | [Aperçu](#aperçu--le-trading-quantitatif-en-images) figure 19. |
 | 20 | [Régression et prédiction](QC-Py-20-ML-Regression-Prediction.ipynb) | Prédire une valeur et comparer linéaire, arbres et réseau sous multi-graines et Diebold-Mariano. | Après 19. | Doctrine de validation en 42. |
 | 21 | [Optimisation de portefeuille par ML](QC-Py-21-Portfolio-Optimization-ML.ipynb) | Confier les poids à un modèle plutôt qu'à une formule. | Après 20. | Contraintes de risque en 35. |
-| 22 | [Apprentissage profond — LSTM](QC-Py-22-Deep-Learning-LSTM.ipynb) | Faire apprendre une dynamique temporelle à un LSTM. | Après 21 ; PyTorch. | Entraînement complet en 30. |
+| 22 | [Apprentissage profond — LSTM](QC-Py-22-Deep-Learning-LSTM.ipynb) | Situer les architectures de séries temporelles (LSTM, Transformers, DLinear), préparer des fenêtres glissantes et entraîner la baseline DLinear. | Après 21 ; PyTorch. | TimeMixer et intégration QC en 22b, robustesse au régime en 22c ; entraînement complet en 30. |
 | 23 | [Modèles à espace d'état](QC-Py-23-State-Space-Models.ipynb) | Remplacer l'attention par un état récurrent (S4, Mamba) sur des séries financières. | Après 22. | Variantes en 23b et 23c. |
 | 24 | [Autoencodeurs et détection d'anomalies](QC-Py-24-Autoencoders-Anomaly.ipynb) | Détecter l'anomalie par défaut de reconstruction. | Après 23. | Régimes en 28. |
 | 25 | [Apprentissage par renforcement — introduction](QC-Py-25-Reinforcement-Learning.ipynb) | Poser un environnement de trading et un premier agent. | Après 24. | DQN en 32, PPO en 33, SAC et A2C en 34. |
@@ -78,7 +78,7 @@ Les numéros 36 à 39 ne sont pas attribués : la numérotation conserve les tro
 
 ### Paliers lettrés
 
-Huit carnets approfondissent une étape du parcours sans la remplacer. Leur numéro porte la lettre de l'étape qu'ils creusent.
+Des carnets approfondissent une étape du parcours sans la remplacer. Leur numéro porte la lettre de l'étape qu'ils creusent.
 
 | Palier | Notebook | Ce qu'il approfondit |
 |---|---|---|
@@ -86,6 +86,8 @@ Huit carnets approfondissent une étape du parcours sans la remplacer. Leur num�
 | 06b | [Valorisation de dérivés, from scratch](QC-Py-06b-Derivatives-Valuation-From-Scratch.ipynb) | Les trois moteurs de valorisation reconstruits à la main pour compléter 29 : put américain, option asiatique arithmétique, variables de contrôle. Jumeau C# : [QC-06b-Valorisation-Derives-CSharp](../CSharp/QC-06b-Valorisation-Derives-CSharp.ipynb). |
 | 12b | [Validité du backtest](QC-Py-12b-Backtest-Validity.ipynb) | La question que 12 laisse ouverte : un Sharpe de 0,2 prouve-t-il quelque chose ? Erreur-type asymptotique (Lo, 2002), PSR et ses deux pièges de saisie, multiplication des tests et faux positifs. |
 | 14b | [Liquidité et coûts d'exécution](QC-Py-14b-Liquidity-Execution-Costs.ipynb) | Ce que 14 suppose gratuit : proxys de liquidité (ADV, Amihud, Corwin-Schultz), loi racine, capacité d'une stratégie, stress COVID réel. |
+| 22b | [TimeMixer, comparaison et déploiement](QC-Py-22b-TimeMixer-Benchmark-Deployment-Python.ipynb) | Un challenger de la baseline DLinear de 22 : TimeMixer, MLP multi-échelle sans attention, entraîné sur les mêmes données et selon le même protocole, un contrôle CPU contre GPU, puis l'intégration des deux modèles dans QuantConnect (ObjectStore, alpha model). |
+| 22c | [Le classement dépend-il du substrat ?](QC-Py-22c-Regime-Substrates-Python.ipynb) | Le classement de 22b mis à l'épreuve : un cadran de régime sur trois substrats et quatre graines, face à la prévision naïve, puis un régime où le signal est directement prévisible et où la lecture s'inverse. |
 | 23b | [PatchTST et iTransformer](QC-Py-23b-PatchTST-iTransformer.ipynb) | Les transformers spécialisés séries temporelles, à comparer aux modèles à espace d'état de 23 sur les mêmes données. |
 | 23c | [TimesFM, modèle de fondation](QC-Py-23c-TimesFM-Foundation-Models.ipynb) | Le zéro-shot d'un modèle de fondation : univarié, multivarié, covariables et quantiles — ce qu'apporte un modèle pré-entraîné face à 22 et 23. |
 | 28b | [Macro et cycles](QC-Py-28b-Macro-Cycle-Regimes.ipynb) | Le diagnostic de 28 étendu : indicateur composite borné, passage des indicateurs à un budget de risque, avec un run QC Cloud 2016-2026. |
@@ -176,7 +178,9 @@ Suite à l'audit du 5 mai 2026, voici l'état honnête de chaque carnet, mis à 
 | QC-Py-19-ML-Supervised-Classification | NON EXÉCUTÉ | |
 | QC-Py-20-ML-Regression-Prediction | NON EXÉCUTÉ | |
 | QC-Py-21-Portfolio-Optimization-ML | NON EXÉCUTÉ | |
-| QC-Py-22-Deep-Learning-LSTM | NON EXÉCUTÉ | |
+| QC-Py-22-Deep-Learning-LSTM | EXÉCUTÉ | GPU local (PyTorch), CPU possible |
+| QC-Py-22b-TimeMixer-Benchmark-Deployment-Python | EXÉCUTÉ | GPU local (PyTorch) ; alpha model QCAlgorithm en référence |
+| QC-Py-22c-Regime-Substrates-Python | EXÉCUTÉ | GPU local (PyTorch), CPU possible |
 | QC-Py-23-State-Space-Models | EXÉCUTÉ | |
 | QC-Py-23b-PatchTST-iTransformer | EXÉCUTÉ | |
 | QC-Py-23c-TimesFM-Foundation-Models | EXÉCUTÉ | |
