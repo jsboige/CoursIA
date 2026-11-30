@@ -1,8 +1,10 @@
-"""Tests du tapis simple : deux dimensions d'ordre (derniere PR, puis creation)."""
+"""Tests du tapis simple : attente depuis la derniere PR effective, retenue par le tampon seul."""
 from __future__ import annotations
 
 import sys
 from pathlib import Path
+
+import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "coordination"))
 
@@ -11,178 +13,134 @@ import tapis_simple as ts
 MAINTENANT = "2026-11-30T08:00:00Z"
 
 
-def issue(n: int, cree: str, maj: str | None = None, titre: str = "", labels=()) -> dict:
+def issue(n: int, cree: str, titre: str = "", labels=()) -> dict:
     return {"number": n, "title": titre or f"issue {n}", "createdAt": cree,
-            "updatedAt": maj or cree, "labels_noms": list(labels)}
+            "updatedAt": cree, "labels_noms": list(labels)}
 
 
-def sans_pr(numeros):
-    return {n: [] for n in numeros}
+def pr(n: int, fusion: str | None, titre: str = "x", corps: str = "", cree: str | None = None,
+       maj: str | None = None, liens=()) -> dict:
+    return {"number": n, "title": titre, "body": corps, "mergedAt": fusion,
+            "createdAt": cree or (fusion or "2026-11-01T00:00:00Z"),
+            "updatedAt": maj or fusion or cree or "2026-11-01T00:00:00Z",
+            "closingIssuesReferences": {"nodes": [{"number": k} for k in liens]}}
 
 
-def prs(table: dict[int, list[str]]):
-    def lire(numeros):
-        return {n: list(table.get(n, [])) for n in numeros}
+def historique(*prs_fusionnees: dict) -> dict:
+    etat = ts.historique_vide()
+    for p in prs_fusionnees:
+        ts.noter(etat, p, MAINTENANT)
+    return etat
+
+
+def ordre(liste):
+    return [g["numero"] for g in liste]
+
+
+def faux_lecteur(prs: list[dict], appels: list | None = None, panne=None):
+    """Lecteur de pages GitHub simule : tri decroissant, curseur = position."""
+    def lire(ordre_, curseur, taille):
+        if appels is not None:
+            appels.append((ordre_, curseur, taille))
+        if panne and panne(ordre_, taille):
+            raise ValueError("HTTP 502")
+        cle = "updatedAt" if ordre_ == "UPDATED_AT" else "createdAt"
+        tri = sorted((p for p in prs if p.get("mergedAt")), key=lambda p: p[cle], reverse=True)
+        debut = int(curseur or 0)
+        page = tri[debut:debut + taille]
+        fin = debut + len(page)
+        return page, {"hasNextPage": fin < len(tri), "endCursor": str(fin)}
     return lire
 
 
-def ordre(servis):
-    return [g["numero"] for g in servis]
+# --- ce qui fait une PR effective ---------------------------------------------
+
+def test_cibles_titre_fermeture_part_of_et_liens():
+    p = {"number": 900, "title": "Add(notebooks,#29240): carnet",
+         "body": "Closes #11\nfixed: #12\nResolves #13\nPart of #14\nvoir #15 et #16",
+         "closingIssuesReferences": {"nodes": [{"number": 17}]}}
+    assert ts.cibles_de_pr(p) == {29240, 11, 12, 13, 14, 17}
 
 
-def test_sans_pr_la_plus_vieille_d_abord():
-    issues = [issue(3, "2026-11-20T00:00:00Z"), issue(1, "2026-08-01T00:00:00Z"),
-              issue(2, "2026-10-01T00:00:00Z")]
-    servis, _, _, _ = ts.ordonner(issues, {}, sans_pr, n=3, maintenant=MAINTENANT)
-    assert ordre(servis) == [1, 2, 3]
-    assert {g["bande"] for g in servis} == {"sans-pr"}
+def test_une_simple_mention_n_est_pas_une_cible():
+    assert ts.cibles_de_pr({"number": 900, "title": "Fix(x): rien",
+                            "body": "voir #19309, suite de #99999"}) == set()
 
 
-def test_une_issue_sans_pr_passe_avant_toute_issue_qui_en_a_recu():
-    # la plus vieille (1) a recu une PR il y a longtemps ; la recente (2) n'en a jamais recu
-    issues = [issue(1, "2026-07-01T00:00:00Z"), issue(2, "2026-11-29T00:00:00Z")]
-    servis, _, _, _ = ts.ordonner(issues, {}, prs({1: ["2026-08-01T00:00:00Z"]}), n=2,
-                                  maintenant=MAINTENANT)
-    assert ordre(servis) == [2, 1]
-    assert [g["bande"] for g in servis] == ["sans-pr", "queue"]
-    assert servis[1]["derniere_pr"] == "2026-08-01T00:00:00Z"
+def test_la_pr_ne_se_vise_pas_elle_meme_et_les_liens_en_liste_se_lisent():
+    p = {"number": 900, "title": "Fix(x,#900): y", "body": "",
+         "closingIssuesReferences": [{"number": 21}]}
+    assert ts.cibles_de_pr(p) == {21}
 
 
-def test_la_pr_la_plus_ancienne_d_abord_puis_la_creation():
-    issues = [issue(1, "2026-07-01T00:00:00Z"), issue(2, "2026-06-01T00:00:00Z"),
-              issue(3, "2026-05-01T00:00:00Z")]
-    table = {1: ["2026-09-01T00:00:00Z"], 2: ["2026-11-01T00:00:00Z"],
-             3: ["2026-09-01T00:00:00Z"]}
-    servis, _, _, _ = ts.ordonner(issues, {}, prs(table), n=3, maintenant=MAINTENANT)
-    # 1 et 3 a egalite de derniere PR : la plus vieille creation (3) d'abord
-    assert ordre(servis) == [3, 1, 2]
+def test_une_pr_non_fusionnee_ne_compte_pas():
+    etat = historique(pr(900, None, titre="Add(x,#10): ouverte ou fermee"))
+    assert etat["par_issue"] == {}
 
 
-def test_seule_la_derniere_pr_compte():
-    issues = [issue(1, "2026-07-01T00:00:00Z"), issue(2, "2026-07-02T00:00:00Z")]
-    table = {1: ["2026-08-01T00:00:00Z", "2026-11-28T00:00:00Z"], 2: ["2026-10-01T00:00:00Z"]}
-    servis, _, _, _ = ts.ordonner(issues, {}, prs(table), n=2, maintenant=MAINTENANT)
-    assert ordre(servis) == [2, 1]
+def test_la_fusion_la_plus_recente_l_emporte():
+    etat = historique(pr(901, "2026-11-28T00:00:00Z", titre="Add(x,#10): b"),
+                      pr(900, "2026-09-01T00:00:00Z", titre="Add(x,#10): a"))
+    assert etat["par_issue"][10] == ["2026-11-28T00:00:00Z", 901]
 
 
-def test_un_claim_sans_pr_ne_fait_pas_reculer_l_issue():
-    # l'ancienne regle renvoyait en queue une issue reclamee ; la nouvelle l'ignore :
-    # seule une PR fait reculer. Le lecteur ne rend que des dates de PR.
-    issues = [issue(1, "2026-08-01T00:00:00Z", maj="2026-11-29T00:00:00Z"),
-              issue(2, "2026-09-01T00:00:00Z")]
-    servis, _, _, _ = ts.ordonner(issues, {}, sans_pr, n=2, maintenant=MAINTENANT)
-    assert ordre(servis) == [1, 2]
+# --- l'ordre --------------------------------------------------------------------
+
+def test_l_attente_la_plus_longue_d_abord():
+    # 1 : vieille, servie le 28/11 ; 2 : recente sans PR ; 3 : servie le 01/09
+    issues = [issue(11, "2026-05-20T00:00:00Z"), issue(12, "2026-11-20T00:00:00Z"),
+              issue(13, "2026-08-01T00:00:00Z")]
+    etat = historique(pr(900, "2026-11-28T00:00:00Z", titre="Add(x,#11): a"),
+                      pr(901, "2026-09-01T00:00:00Z", titre="Add(x,#13): b"))
+    servis, _, _ = ts.ordonner(issues, etat["par_issue"], n=3, maintenant=MAINTENANT)
+    assert ordre(servis) == [13, 12, 11]
+    assert [g["source"] for g in servis] == ["PR #901", "creation", "PR #900"]
 
 
-def test_le_cache_evite_de_relire_une_issue_qui_n_a_pas_bouge():
-    issues = [issue(1, "2026-08-01T00:00:00Z", maj="2026-11-01T00:00:00Z")]
-    cache = {1: {"lu_le": "2026-11-01T00:00:00Z", "lu_a": "2026-11-30T07:00:00Z",
-                 "derniere_pr": None}}
-    appels = []
-
-    def lire(numeros):
-        appels.append(list(numeros))
-        return sans_pr(numeros)
-
-    servis, _, lectures, _ = ts.ordonner(issues, cache, lire, n=1, maintenant=MAINTENANT)
-    assert appels == [] and lectures == 0 and servis[0]["fil_lu"]
+def test_une_issue_recente_sans_pr_ne_passe_pas_devant_une_vieille_en_souffrance():
+    issues = [issue(11, "2026-11-29T00:00:00Z"), issue(12, "2026-06-01T00:00:00Z")]
+    etat = historique(pr(900, "2026-07-15T00:00:00Z", titre="Add(x,#12): a"))
+    servis, _, _ = ts.ordonner(issues, etat["par_issue"], n=2, maintenant=MAINTENANT)
+    assert ordre(servis) == [12, 11]
 
 
-def test_une_lecture_de_plus_d_un_jour_se_relit():
-    issues = [issue(1, "2026-08-01T00:00:00Z", maj="2026-11-01T00:00:00Z")]
-    cache = {1: {"lu_le": "2026-11-01T00:00:00Z", "lu_a": "2026-11-28T07:00:00Z",
-                 "derniere_pr": None}}
-    servis, _, lectures, _ = ts.ordonner(issues, cache, prs({1: ["2026-11-29T00:00:00Z"]}),
-                                         n=1, maintenant=MAINTENANT)
-    assert lectures == 1 and servis[0]["derniere_pr"] == "2026-11-29T00:00:00Z"
-    assert cache[1]["lu_a"] == MAINTENANT
+def test_meme_jour_la_consolidation_puis_la_plus_ancienne():
+    issues = [issue(11, "2026-06-01T00:00:00Z"), issue(12, "2026-05-01T00:00:00Z"),
+              issue(13, "2026-07-01T00:00:00Z", labels=["consolidation"]),
+              issue(14, "2026-04-01T00:00:00Z")]
+    jour = "2026-09-01T"
+    etat = historique(pr(900, jour + "10:00:00Z", titre="Add(x,#11): a"),
+                      pr(901, jour + "08:00:00Z", titre="Add(x,#12): b"),
+                      pr(902, jour + "23:00:00Z", titre="Add(x,#13): c"),
+                      pr(903, "2026-09-02T01:00:00Z", titre="Add(x,#14): d"))
+    servis, _, _ = ts.ordonner(issues, etat["par_issue"], n=4, maintenant=MAINTENANT)
+    # meme jour (01/09) : la consolidation 3, puis 2 (creee en mai), puis 1 ; 4 le lendemain
+    assert ordre(servis) == [13, 12, 11, 14]
+    assert servis[0]["consolidation"]
 
 
-def test_un_ancien_cache_sans_champ_pr_se_relit():
-    issues = [issue(1, "2026-08-01T00:00:00Z")]
-    cache = {1: {"lu_le": "2026-08-01T00:00:00Z", "lu_a": MAINTENANT, "dernier_grain": None}}
-    _, _, lectures, _ = ts.ordonner(issues, cache, sans_pr, n=1, maintenant=MAINTENANT)
-    assert lectures == 1 and cache[1]["derniere_pr"] is None
+def test_une_mention_repetee_ne_fait_pas_reculer_l_issue():
+    issues = [issue(11, "2026-06-01T00:00:00Z"), issue(12, "2026-07-01T00:00:00Z")]
+    etat = historique(*[pr(900 + k, f"2026-11-2{k}T00:00:00Z", corps="voir #11")
+                        for k in range(5)])
+    servis, _, _ = ts.ordonner(issues, etat["par_issue"], n=2, maintenant=MAINTENANT)
+    assert ordre(servis) == [11, 12] and servis[0]["source"] == "creation"
 
 
-def test_lecture_en_panne_sert_la_suite_comme_non_lue():
-    issues = [issue(1, "2026-08-01T00:00:00Z"), issue(2, "2026-09-01T00:00:00Z")]
-    servis, _, _, _ = ts.ordonner(issues, {}, lambda numeros: None, n=2, maintenant=MAINTENANT)
-    assert ordre(servis) == [1, 2]
-    assert not any(g["fil_lu"] for g in servis)
-
-
-def test_la_lecture_paresseuse_rend_l_ordre_exact():
-    # 60 issues, dont les 50 plus vieilles ont recu une PR recente : la tete exacte
-    # est faite des 10 sans PR, meme si elles sont plus recentes.
-    issues = [issue(n, f"2026-0{1 + n // 30}-{1 + n % 28:02d}T00:00:00Z") for n in range(60)]
-    vieilles = sorted(issues, key=lambda it: it["createdAt"])[:50]
-    table = {it["number"]: ["2026-11-29T00:00:00Z"] for it in vieilles}
-    servis, _, _, _ = ts.ordonner(issues, {}, prs(table), n=10, maintenant=MAINTENANT)
-    assert all(g["bande"] == "sans-pr" for g in servis)
-    assert set(ordre(servis)) == {it["number"] for it in issues} - set(table)
-
-
-def test_dates_pr_ne_garde_que_les_pull_requests():
-    noeuds = [{"source": {"__typename": "Issue"}},
-              {"source": {"__typename": "PullRequest", "createdAt": "2026-11-01T00:00:00Z"}},
-              {"subject": {"__typename": "PullRequest", "createdAt": "2026-11-05T00:00:00Z"}},
-              {}]
-    assert ts.dates_pr(noeuds) == ["2026-11-01T00:00:00Z", "2026-11-05T00:00:00Z"]
-
-
-def test_tirer_ecarte_l_urne_et_la_pause_et_garde_les_epics(tmp_path):
-    issues = [issue(1, "2026-07-01T00:00:00Z", labels=["candidate-delivered"]),
-              issue(2, "2026-07-02T00:00:00Z", labels=["pause"]),
-              issue(3, "2026-07-03T00:00:00Z", titre="[EPIC] Consolidation"),
-              issue(4, "2026-07-04T00:00:00Z")]
-    r = ts.tirer(10, issues, tmp_path / "s", sans_pr, 200, maintenant=MAINTENANT)
-    assert ordre(r["grains"]) == [4]
-    assert ordre(r["conteneurs"]) == [3]
-    assert r["urne"] == 1 and r["pause"] == 1
-    assert r["urne_plus_vieilles"][0]["numero"] == 1
-
-
-def test_le_cache_survit_d_un_tirage_a_l_autre(tmp_path):
-    issues = [issue(1, "2026-07-01T00:00:00Z"), issue(2, "2026-07-02T00:00:00Z")]
-    ts.tirer(2, issues, tmp_path / "s", prs({1: ["2026-11-01T00:00:00Z"]}), 200,
-             maintenant=MAINTENANT)
-    r = ts.tirer(2, issues, tmp_path / "s", lambda numeros: None, 200, maintenant=MAINTENANT)
-    assert ordre(r["grains"]) == [2, 1] and all(g["fil_lu"] for g in r["grains"])
-
-
-def test_le_json_se_lit_par_belt_queues(tmp_path):
-    import belt_queues as bq
-    issues = [issue(5, "2026-07-01T00:00:00Z", titre="[README #3973] Physique")]
-    r = ts.tirer(1, issues, tmp_path / "s", sans_pr, 200, maintenant=MAINTENANT)
-    grains = bq.grains_du_belt(r)
-    assert grains[0]["number"] == 5 and grains[0]["title"].startswith("[README")
-
-
-def test_les_epics_ne_prennent_pas_les_places_des_grains():
-    issues = [issue(n, f"2026-07-{n:02d}T00:00:00Z", titre=f"[EPIC] e{n}") for n in range(1, 6)]
-    issues += [issue(n, f"2026-08-{n - 9:02d}T00:00:00Z") for n in range(10, 13)]
-    grains, conteneurs, _, _ = ts.ordonner(issues, {}, sans_pr, n=2, n_conteneurs=3,
-                                           maintenant=MAINTENANT)
-    assert ordre(grains) == [10, 11]
-    assert ordre(conteneurs) == [1, 2, 3]
-
-
-def test_une_decision_future_retient_et_une_echue_ne_donne_pas_de_priorite():
+def test_le_tampon_retient_et_ne_donne_aucune_priorite():
     issues = [issue(n, f"2026-08-0{n}T00:00:00Z") for n in (1, 2, 3)]
     decisions = {2: {"prochain": "2026-11-20"}, 3: {"prochain": "2026-12-10"}}
-    servis, _, _, attente = ts.ordonner(issues, {}, sans_pr, n=3, decisions=decisions,
-                                        maintenant=MAINTENANT)
-    assert ordre(servis) == [1, 2]
-    assert attente == 1
+    servis, _, retenues = ts.ordonner(issues, {}, n=3, decisions=decisions,
+                                      maintenant=MAINTENANT)
+    assert ordre(servis) == [1, 2] and retenues == [3]
 
 
-def test_une_cadence_retient_apres_la_derniere_pr():
-    issues = [issue(1, "2026-08-01T00:00:00Z"), issue(2, "2026-08-02T00:00:00Z")]
-    decisions = {1: {"cadence": 14}}
-    servis, _, _, attente = ts.ordonner(issues, {}, prs({1: ["2026-11-25T00:00:00Z"]}), n=2,
-                                        decisions=decisions, maintenant=MAINTENANT)
-    assert ordre(servis) == [2] and attente == 1
+def test_une_cadence_retient_apres_la_derniere_pr_effective():
+    issues = [issue(11, "2026-08-01T00:00:00Z"), issue(12, "2026-08-02T00:00:00Z")]
+    etat = historique(pr(900, "2026-11-25T00:00:00Z", titre="Add(x,#11): a"))
+    servis, _, retenues = ts.ordonner(issues, etat["par_issue"], n=2,
+                                      decisions={11: {"cadence": 14}}, maintenant=MAINTENANT)
+    assert ordre(servis) == [12] and retenues == [11]
 
 
 def test_une_decision_est_consommee_par_une_pr_posterieure():
@@ -192,6 +150,141 @@ def test_une_decision_est_consommee_par_une_pr_posterieure():
                        "2026-11-21T08:00:00Z") == "2026-12-05T00:00:00Z"
     assert ts.echeance(None, "2026-11-21T08:00:00Z") is None
 
+
+def test_les_epics_ne_prennent_pas_les_places_des_grains():
+    issues = [issue(n, f"2026-07-{n:02d}T00:00:00Z", titre=f"[EPIC] e{n}") for n in range(1, 6)]
+    issues += [issue(n, f"2026-08-{n - 9:02d}T00:00:00Z") for n in range(10, 13)]
+    grains, conteneurs, _ = ts.ordonner(issues, {}, n=2, n_conteneurs=3, maintenant=MAINTENANT)
+    assert ordre(grains) == [10, 11] and ordre(conteneurs) == [1, 2, 3]
+
+
+# --- l'historique ---------------------------------------------------------------
+
+def _pool():
+    return [pr(900 + k, f"2026-{6 + k // 10:02d}-{1 + k % 10:02d}T00:00:00Z",
+               titre=f"Add(x,#{k % 4 + 11}): p{k}") for k in range(40)]
+
+
+def test_la_remontee_puis_le_filigrane():
+    prs = _pool()
+    etat = ts.historique_vide()
+    appels: list = []
+    pages = ts.mettre_a_jour(etat, faux_lecteur(prs, appels), "2026-05-01T00:00:00Z", MAINTENANT)
+    assert etat["remontee"]["complete"] and etat["erreur"] is None
+    assert etat["filigrane"] == max(p["updatedAt"] for p in prs)
+    assert pages == 2 and [a[0] for a in appels] == ["UPDATED_AT", "CREATED_AT"]
+    # une PR fusionnee apres coup : seule une page du recent est relue
+    prs.append(pr(990, "2026-11-29T00:00:00Z", titre="Add(x,#17): neuve",
+                  cree="2026-05-02T00:00:00Z"))
+    appels.clear()
+    ts.mettre_a_jour(etat, faux_lecteur(prs, appels), "2026-05-01T00:00:00Z", MAINTENANT)
+    assert [a[0] for a in appels] == ["UPDATED_AT"]
+    assert etat["par_issue"][17] == ["2026-11-29T00:00:00Z", 990]
+
+
+def test_la_remontee_reprend_ou_elle_s_est_arretee(tmp_path):
+    prs = _pool()
+    lire = faux_lecteur(prs)
+    etat = ts.historique_vide()
+    ts.mettre_a_jour(etat, lambda o, c, t: lire(o, c, 10), "2026-05-01T00:00:00Z", MAINTENANT,
+                     pages_max=2)
+    assert not etat["remontee"]["complete"] and etat["remontee"]["curseur"] == "10"
+    ts.ecrire_historique(tmp_path, etat)
+    etat = ts.lire_historique(tmp_path)
+    ts.mettre_a_jour(etat, lambda o, c, t: lire(o, c, 10), "2026-05-01T00:00:00Z", MAINTENANT)
+    assert etat["remontee"]["complete"]
+    assert set(etat["par_issue"]) == {11, 12, 13, 14}
+
+
+def test_la_remontee_s_arrete_a_la_plus_vieille_issue_ouverte():
+    appels: list = []
+    etat = ts.historique_vide()
+    ts.mettre_a_jour(etat, faux_lecteur(_pool(), appels), "2026-09-05T00:00:00Z", MAINTENANT)
+    assert etat["remontee"]["complete"] and etat["remontee"]["jusqu_a"] < "2026-09-05"
+
+
+def test_une_page_en_echec_replie_sa_taille():
+    appels: list = []
+    etat = ts.historique_vide()
+    ts.mettre_a_jour(etat, faux_lecteur(_pool(), appels, panne=lambda o, t: t == ts.PAGE),
+                     "2026-05-01T00:00:00Z", MAINTENANT)
+    assert etat["remontee"]["complete"] and etat["erreur"] is None
+    assert appels[0][2] == ts.PAGE and appels[1][2] == ts.PAGES_REPLI[0]
+
+
+def test_une_panne_se_note_sans_lever_et_l_historique_se_dit_inexact(tmp_path):
+    issues = [issue(1, "2026-07-01T00:00:00Z")]
+    r = ts.tirer(1, issues, tmp_path, faux_lecteur([], panne=lambda o, t: True),
+                 maintenant=MAINTENANT)
+    h = r["couverture"]["historique"]
+    assert h["erreur"] and not h["complet"] and h["non_exactes"] == 1
+    assert ordre(r["grains"]) == [1] and not r["grains"][0]["historique_exact"]
+
+
+def test_l_historique_est_exact_pour_une_issue_plus_recente_que_la_remontee():
+    etat = ts.historique_vide()
+    etat["remontee"]["jusqu_a"] = "2026-10-01T00:00:00Z"
+    assert ts.historique_exact(etat, issue(1, "2026-10-05T00:00:00Z"))
+    assert not ts.historique_exact(etat, issue(2, "2026-09-05T00:00:00Z"))
+
+
+# --- le tirage ------------------------------------------------------------------
+
+def test_tirer_ecarte_l_urne_et_la_pause_et_garde_les_epics(tmp_path):
+    issues = [issue(1, "2026-07-01T00:00:00Z", labels=["candidate-delivered"]),
+              issue(2, "2026-07-02T00:00:00Z", labels=["pause"]),
+              issue(3, "2026-07-03T00:00:00Z", titre="[EPIC] Consolidation"),
+              issue(4, "2026-07-04T00:00:00Z")]
+    r = ts.tirer(10, issues, tmp_path, faux_lecteur([]), maintenant=MAINTENANT)
+    assert ordre(r["grains"]) == [4] and ordre(r["conteneurs"]) == [3]
+    assert r["urne"] == 1 and r["pause"] == 1
+    assert r["urne_plus_vieilles"][0]["numero"] == 1
+
+
+def test_les_prs_ouvertes_sont_rendues_a_cote_sans_deplacer_l_issue(tmp_path):
+    issues = [issue(11, "2026-07-01T00:00:00Z"), issue(12, "2026-07-02T00:00:00Z")]
+    ouvertes = [pr(950, None, titre="Add(x,#11): en revue")]
+    r = ts.tirer(2, issues, tmp_path, faux_lecteur([]), maintenant=MAINTENANT,
+                 prs_ouvertes=ouvertes)
+    assert ordre(r["grains"]) == [11, 12]
+    assert r["grains"][0]["prs_ouvertes"] == [950] and r["prs_ouvertes"] == "1 lues"
+
+
+def test_la_couverture_mesure_l_attente_les_recentes_et_la_monoculture(tmp_path):
+    issues = [issue(11, "2026-06-01T00:00:00Z"), issue(12, "2026-11-25T00:00:00Z"),
+              issue(13, "2026-06-01T00:00:00Z"), issue(13410, "2026-06-01T00:00:00Z",
+                                                       titre="[EPIC] densite")]
+    prs = [pr(900 + k, f"2026-11-30T0{k}:00:00Z", titre="Docs(nb,#13410): densite")
+           for k in range(3)]
+    prs.append(pr(910, "2026-11-29T12:00:00Z", titre="Add(x,#13): a"))
+    r = ts.tirer(5, issues, tmp_path, faux_lecteur(prs), maintenant=MAINTENANT)
+    c = r["couverture"]
+    assert c["sans_pr_effective"] == 2 and c["attente_plus_de_14j"] == 1
+    assert c["plus_longue_attente"]["numero"] == 11
+    assert c["grains_crees_depuis_14j"] == 1
+    assert c["monoculture"]["fusions"] == 4
+    assert c["monoculture"]["top"][0] == {"numero": 13410, "fusions": 3, "part": 0.75}
+
+
+def test_le_json_se_lit_par_belt_queues(tmp_path):
+    import belt_queues as bq
+    issues = [issue(5, "2026-07-01T00:00:00Z", titre="[README #3973] Physique",
+                    labels=["consolidation"])]
+    r = ts.tirer(1, issues, tmp_path, faux_lecteur([]), maintenant=MAINTENANT)
+    grains = bq.grains_du_belt(r)
+    assert grains[0]["number"] == 5 and grains[0]["title"].startswith("[README")
+    assert grains[0]["consolidation"] is True
+
+
+def test_le_texte_se_rend(tmp_path):
+    issues = [issue(1, "2026-07-01T00:00:00Z", labels=["consolidation"])]
+    r = ts.tirer(1, issues, tmp_path, faux_lecteur([]), maintenant=MAINTENANT)
+    t = ts.texte(r)
+    assert "1 issues sans PR effective" in t and "[consolidation]" in t
+    assert "Historique : complet" in t
+
+
+# --- le tampon (Project des decisions) ------------------------------------------
 
 def test_la_garde_refuse_le_sous_hebdomadaire_hors_consolidation():
     assert ts.verifier_decision(None, 3, False, MAINTENANT)
@@ -216,63 +309,6 @@ def test_decisions_lues_depuis_les_items_du_project():
         7: {"prochain": "2026-12-05", "cadence": 14, "restants": 3}}
 
 
-def test_la_couverture_compte_les_issues_sans_pr():
-    issues = [issue(1, "2026-08-01T00:00:00Z"), issue(2, "2026-11-27T00:00:00Z"),
-              issue(3, "2026-08-01T00:00:00Z"), issue(4, "2026-08-01T00:00:00Z")]
-    cache = {1: {"derniere_pr": None}, 2: {"derniere_pr": None},
-             3: {"derniere_pr": "2026-11-25T00:00:00Z"}}
-    c = ts.couverture(issues, cache, {9: {"cadence": 3}}, MAINTENANT)
-    assert c["sans_pr"] == 2 and c["sans_pr_depuis_14j"] == 1 and c["non_lues"] == 1
-    assert c["plus_vieille"]["numero"] == 1 and c["cadences_sous_7j"] == [9]
-
-
-def test_le_texte_se_rend(tmp_path):
-    issues = [issue(1, "2026-07-01T00:00:00Z")]
-    r = ts.tirer(1, issues, tmp_path / "s", sans_pr, 200, maintenant=MAINTENANT)
-    assert "1 issues sans aucune PR" in ts.texte(r)
-
-
-def test_un_lot_en_echec_se_coupe_en_deux():
-    appels = []
-
-    def lot(numeros):
-        appels.append(len(numeros))
-        if len(numeros) > 2:
-            return None
-        return {n: [f"2026-11-0{n}T00:00:00Z"] for n in numeros}
-
-    r = ts.lire_prs_gh([1, 2, 3, 4, 5], lot)
-    assert r == {n: [f"2026-11-0{n}T00:00:00Z"] for n in (1, 2, 3, 4, 5)}
-    assert appels[0] == 5
-    assert ts.lire_prs_gh([1, 2, 3], lambda numeros: None) is None
-
-
-def test_le_balayage_lit_le_titre_et_les_backticks():
-    prs_recentes = [
-        {"number": 29417, "title": "Add(notebooks,#29240): Causalite-11",
-         "body": "`Closes #29240` et `Part of #19309`", "createdAt": "2026-11-29T00:46:00Z"},
-        {"number": 29418, "title": "Fix(x): rien", "body": "voir #19309 et #99999",
-         "createdAt": "2026-11-30T01:00:00Z"},
-    ]
-    refs = ts.refs_de_prs(prs_recentes, ouvertes={29240, 19309})
-    assert refs == {29240: "2026-11-29T00:46:00Z", 19309: "2026-11-30T01:00:00Z"}
-
-
-def test_une_pr_du_balayage_fait_reculer_une_issue_sans_reference_croisee(tmp_path):
-    issues = [issue(10, "2026-07-01T00:00:00Z"), issue(20, "2026-07-02T00:00:00Z")]
-    scan = [{"number": 900, "title": "Add(x,#10): livraison", "body": "",
-             "createdAt": "2026-11-29T00:00:00Z"}]
-    r = ts.tirer(2, issues, tmp_path / "s", sans_pr, 200, maintenant=MAINTENANT,
-                 scanner=lambda depuis: scan)
-    assert ordre(r["grains"]) == [20, 10]
-    assert r["grains"][1]["derniere_pr"] == "2026-11-29T00:00:00Z"
-    assert r["couverture"]["sans_pr"] == 1 and r["scan_prs"].startswith("1 PR")
-
-
-def test_un_balayage_illisible_se_dit():
-    issues = [issue(1, "2026-07-01T00:00:00Z")]
-    import tempfile
-    with tempfile.TemporaryDirectory() as d:
-        r = ts.tirer(1, issues, Path(d), sans_pr, 200, maintenant=MAINTENANT,
-                     scanner=lambda depuis: None)
-    assert r["scan_prs"].startswith("ILLISIBLE") and ordre(r["grains"]) == [1]
+def test_lire_page_gh_refuse_un_ordre_inconnu():
+    with pytest.raises(ValueError):
+        ts.lire_page_gh("COMMENTS", None, 10)

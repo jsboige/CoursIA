@@ -1,46 +1,43 @@
-"""Tapis simple : servir d'abord l'issue qui attend une PR depuis le plus longtemps.
+"""Tapis simple : servir d'abord l'issue qui attend une PR effective depuis le plus longtemps.
 
-Mandat du mainteneur (30/11, verbatim) : « Le tapis sans fin ça doit être la
-plus vieille issue qui n'a pas reçu une PR », « l'issue qui n'a pas eu [de PR]
-depuis le plus longtemps en commençant par la plus vieille (2 dimensions de
-prio) ».
+Ordre demande par le mainteneur (30/11, verbatim) : « Les issues servies en
+premier sont celles dont la dernière PR effective est la plus ancienne et qui
+n'ont pas [...] une date de reprise explicitement plus tardive », puis « à
+[poids] égal, les issues les plus anciennes et les issues de consolidation
+devraient être servies en premier ».
 
-Deux dimensions, et rien d'autre :
+Une seule cle, la date depuis laquelle l'issue attend :
 
-1. la date de la derniere PR recue par l'issue (une PR du depot qui la
-   reference, ouverte, fusionnee ou fermee), la plus ancienne d'abord ; une
-   issue qui n'a jamais recu de PR passe en tete ;
-2. a egalite, la date de creation de l'issue, la plus vieille d'abord.
+- la date de fusion de sa derniere PR **effective** : une PR fusionnee qui la
+  vise par son titre (``#N``, convention ``Type(scope,#N)``), par une ligne
+  ``Closes|Fixes|Resolves #N`` ou ``Part of #N`` de son corps, ou par un lien
+  de fermeture GitHub (``closingIssuesReferences``) ;
+- sans PR effective, sa date de creation.
 
-Un claim, un tirage, un dispatch ou un commentaire ne deplacent rien : seule
-une PR fait repartir une issue en queue. C'est ce qui empeche une issue
-reclamee mais jamais livree de sortir du tapis.
+L'attente la plus longue passe en tete. A egalite (meme jour d'attente), une
+issue labellisee ``consolidation`` passe d'abord, puis la plus ancienne.
 
-Une decision datee (Project des decisions, ``planifier``) retient l'issue
-jusqu'a sa date ; elle ne donne aucune priorite. Deux exclusions seulement,
-portees par des labels : ``candidate-delivered`` (l'urne de cloture, rendue a
-part) et ``pause``. Les EPIC restent dans l'ordre, marques ``conteneur`` et
-rendus dans une liste a part : leur tour venu, le coordinateur leur decoupe une
-issue fille.
+Ce qui ne compte pas : une simple mention ``#N`` dans un corps de PR, une
+reference croisee, une PR ouverte ou fermee sans fusion, un claim, un tirage,
+un dispatch, un commentaire. Une issue nommee souvent sans avancer reste donc
+en tete. Les PR ouvertes qui la visent sont rendues a cote de chaque grain
+(``prs_ouvertes``) : servir l'issue peut vouloir dire relire celle-la.
 
-Deux sources de dates de PR, dont on garde la plus recente :
+Seule retenue : le tampon d'avancement, la date de reprise explicite du
+Project des decisions (``planifier``). Il ne donne aucune priorite. Deux
+exclusions, par label : ``candidate-delivered`` (l'urne de cloture, rendue a
+part) et ``pause``. Les EPIC sont rendus dans une liste a part,
+``conteneurs`` : leur tour venu, le coordinateur leur decoupe une issue fille.
 
-- les references croisees de l'issue (``timelineItems``), lues pour la seule
-  tete de file ;
-- le balayage des PR creees depuis ``FENETRE_SCAN_J`` jours, titre et corps :
-  GitHub ne cree aucune reference croisee pour un ``#N`` du seul titre (la
-  convention ``Type(scope,#N)`` du depot) ni pour un ``#N`` entre backticks
-  (mesure du 30/11 : #29240, livree par #29417, sans reference croisee).
-
-Cout reseau : une liste en bloc des issues ouvertes, le balayage des PR
-recentes, puis la lecture des references de la seule tete de file, par lots
-GraphQL. Une lecture reste valable
-tant que l'issue n'a pas bouge (``updatedAt``) et pendant au plus
-``FRAICHEUR_H`` heures.
+L'historique des PR fusionnees vit dans ``store_dir()/historique.json`` : une
+remontee unique (les PR creees jusqu'a la plus vieille issue ouverte, par pages
+de 50, reprise la ou elle s'est arretee), puis, a chaque tirage, les seules PR
+modifiees depuis le filigrane.
 
 Usage ::
 
-    python scripts/coordination/tapis_simple.py tirer [--n 60] [--conteneurs 10] [--json]
+    python scripts/coordination/tapis_simple.py tirer [--n 60] [--conteneurs 15] [--json]
+    python scripts/coordination/tapis_simple.py historique      # remontee seule
 
 Sorties : 0 tirage rendu ; 1 lecture en bloc impossible ; 2 usage.
 """
@@ -52,6 +49,7 @@ import os
 import re
 import subprocess
 import sys
+from collections import Counter
 from collections.abc import Callable
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -59,14 +57,19 @@ from pathlib import Path
 DEPOT = "jsboige/CoursIA"
 LABELS_URNE = {"candidate-delivered"}
 LABELS_PAUSE = {"pause"}
+LABEL_CONSOLIDATION = "consolidation"
 CONTENEUR_RE = re.compile(r"\b(EPIC|Epic|epic|umbrella|Umbrella|Tracker|parapluie)\b")
-LOT = 25
-PR_LUES = 30
-FRAICHEUR_H = 24
-FENETRE_SCAN_J = 14
-REF_RE = re.compile(r"#(\d{2,6})\b")
+TITRE_RE = re.compile(r"#(\d{2,6})\b")
+CORPS_RE = re.compile(
+    r"(?i)\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?|part\s+of)\b\s*:?\s*#(\d{2,6})\b")
+PAGE = 50
+PAGES_REPLI = (20, 5)
+MARGE_FILIGRANE_H = 2
+RECENTES_J = 7
+SAUVER_TOUTES = 20
 
-LirePRs = Callable[[list[int]], "dict[int, list[str]] | None"]
+# lire_page(ordre, curseur, taille) -> (noeuds, pageInfo) ; leve en cas de panne.
+LirePage = Callable[[str, "str | None", int], "tuple[list[dict], dict]"]
 
 
 def maintenant_iso() -> str:
@@ -78,34 +81,6 @@ def store_dir() -> Path:
         return Path(os.environ["TAPIS_SIMPLE_DIR"])
     base = os.environ.get("LOCALAPPDATA") or str(Path.home() / ".local" / "share")
     return Path(base) / "CoursIA" / "tapis_simple"
-
-
-# --- le cache des PR lues ----------------------------------------------------
-
-def lire_cache(dossier: Path) -> dict[int, dict]:
-    chemin = dossier / "prs.json"
-    if not chemin.is_file():
-        return {}
-    try:
-        brut = json.loads(chemin.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return {}
-    return {int(k): v for k, v in brut.items()}
-
-
-def ecrire_cache(dossier: Path, cache: dict[int, dict]) -> None:
-    dossier.mkdir(parents=True, exist_ok=True)
-    tmp = dossier / "prs.json.tmp"
-    tmp.write_text(json.dumps({str(k): v for k, v in sorted(cache.items())},
-                              ensure_ascii=False, indent=0), encoding="utf-8")
-    tmp.replace(dossier / "prs.json")
-
-
-# --- l'ordre -----------------------------------------------------------------
-
-def est_conteneur(issue: dict) -> bool:
-    labels = {lab.lower() for lab in issue.get("labels_noms", [])}
-    return "epic" in labels or bool(CONTENEUR_RE.search(issue.get("title") or ""))
 
 
 JAMAIS = "2099-12-31"
@@ -121,13 +96,183 @@ def moins_heures(iso: str, heures: int) -> str:
     return d.strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def echeance(decision: dict | None, derniere_pr: str | None) -> str | None:
-    """Date avant laquelle une decision retient l'issue, ou ``None``.
+def jours_entre(debut: str, fin: str) -> float:
+    a = datetime.strptime(debut[:19], "%Y-%m-%dT%H:%M:%S")
+    b = datetime.strptime(fin[:19], "%Y-%m-%dT%H:%M:%S")
+    return round((b - a).total_seconds() / 86400.0, 1)
 
-    Une date ``prochain`` vaut tant que l'issue n'a pas recu de PR depuis : une
-    PR a la date ou apres consomme la decision. Une ``cadence`` (jours) prend
-    alors le relais : l'issue est retenue jusqu'a derniere PR + cadence. Une
-    decision ne donne aucune priorite : echue, l'issue reprend sa place.
+
+# --- ce qui fait d'une PR une PR effective pour une issue ---------------------
+
+def cibles_de_pr(pr: dict) -> set[int]:
+    """Les issues qu'une PR vise : ``#N`` du titre, mot de fermeture ou ``Part of`` du corps,
+    liens de fermeture GitHub. Une simple mention dans le corps ne compte pas."""
+    out = {int(m) for m in TITRE_RE.findall(pr.get("title") or "")}
+    out |= {int(m) for m in CORPS_RE.findall(pr.get("body") or "")}
+    liens = pr.get("closingIssuesReferences") or []
+    if isinstance(liens, dict):
+        liens = liens.get("nodes") or []
+    for nd in liens:
+        if isinstance(nd, dict) and nd.get("number") is not None:
+            out.add(int(nd["number"]))
+    out.discard(pr.get("number"))
+    return out
+
+
+# --- l'historique des PR fusionnees ------------------------------------------
+
+def historique_vide() -> dict:
+    return {"version": 2, "filigrane": None, "prs_lues": 0, "erreur": None,
+            "remontee": {"curseur": None, "jusqu_a": None, "complete": False},
+            "par_issue": {}, "recentes": {}}
+
+
+def lire_historique(dossier: Path) -> dict:
+    etat = historique_vide()
+    chemin = dossier / "historique.json"
+    if not chemin.is_file():
+        return etat
+    try:
+        brut = json.loads(chemin.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return etat
+    if not isinstance(brut, dict) or brut.get("version") != 2:
+        return etat
+    for cle in ("filigrane", "prs_lues", "erreur"):
+        etat[cle] = brut.get(cle, etat[cle])
+    etat["remontee"].update(brut.get("remontee") or {})
+    etat["par_issue"] = {int(k): v for k, v in (brut.get("par_issue") or {}).items()}
+    etat["recentes"] = {int(k): v for k, v in (brut.get("recentes") or {}).items()}
+    return etat
+
+
+def ecrire_historique(dossier: Path, etat: dict) -> None:
+    dossier.mkdir(parents=True, exist_ok=True)
+    tmp = dossier / "historique.json.tmp"
+    sortie = {**etat,
+              "par_issue": {str(k): v for k, v in sorted(etat["par_issue"].items())},
+              "recentes": {str(k): v for k, v in sorted(etat["recentes"].items())}}
+    tmp.write_text(json.dumps(sortie, ensure_ascii=False, indent=0), encoding="utf-8")
+    tmp.replace(dossier / "historique.json")
+
+
+def noter(etat: dict, pr: dict, maintenant: str) -> None:
+    """Range une PR lue : pour chaque issue visee, la fusion la plus recente."""
+    quand = pr.get("mergedAt")
+    if not quand:
+        return
+    cibles = cibles_de_pr(pr)
+    for n in cibles:
+        avant = etat["par_issue"].get(n)
+        if avant is None or quand > avant[0]:
+            etat["par_issue"][n] = [quand, int(pr["number"])]
+    if cibles and quand >= plus_jours(maintenant, -RECENTES_J):
+        etat["recentes"][int(pr["number"])] = [quand, sorted(cibles)]
+
+
+def _page(lire_page: LirePage, ordre: str, curseur: str | None) -> tuple[list[dict], dict]:
+    """Une page, en repliant sa taille si elle echoue (502 sur les corps longs)."""
+    derniere: Exception | None = None
+    for taille in (PAGE, *PAGES_REPLI):
+        try:
+            return lire_page(ordre, curseur, taille)
+        except (subprocess.SubprocessError, OSError, ValueError, KeyError) as exc:
+            derniere = exc
+    raise ValueError(f"page {ordre} illisible : {derniere}")
+
+
+def mettre_a_jour(etat: dict, lire_page: LirePage, limite_creation: str, maintenant: str,
+                  pages_max: int = 1000,
+                  sauver: Callable[[dict], None] | None = None) -> int:
+    """Met l'historique a jour ; rend le nombre de pages lues. Une panne se note dans
+    ``etat['erreur']`` et n'interrompt pas le tirage."""
+    pages = 0
+    etat["erreur"] = None
+    # 1. le recent : les PR modifiees depuis le filigrane. Au premier passage, une
+    #    seule page fixe le filigrane ; la remontee couvre le reste.
+    seuil = moins_heures(etat["filigrane"], MARGE_FILIGRANE_H) if etat["filigrane"] else None
+    nouveau = etat["filigrane"]
+    curseur = None
+    try:
+        while pages < pages_max:
+            noeuds, info = _page(lire_page, "UPDATED_AT", curseur)
+            pages += 1
+            for pr in noeuds:
+                noter(etat, pr, maintenant)
+                etat["prs_lues"] += 1
+                if (pr.get("updatedAt") or "") > (nouveau or ""):
+                    nouveau = pr["updatedAt"]
+            fin = (seuil is None or not info.get("hasNextPage")
+                   or (noeuds and (noeuds[-1].get("updatedAt") or "") < seuil))
+            if fin:
+                etat["filigrane"] = nouveau
+                break
+            curseur = info.get("endCursor")
+        # 2. la remontee : toutes les PR creees jusqu'a la plus vieille issue ouverte.
+        r = etat["remontee"]
+        while not r["complete"] and pages < pages_max:
+            noeuds, info = _page(lire_page, "CREATED_AT", r["curseur"])
+            pages += 1
+            for pr in noeuds:
+                noter(etat, pr, maintenant)
+                etat["prs_lues"] += 1
+            if noeuds:
+                r["jusqu_a"] = noeuds[-1].get("createdAt") or r["jusqu_a"]
+            r["curseur"] = info.get("endCursor") or r["curseur"]
+            if not info.get("hasNextPage") or (r["jusqu_a"] or "9") < limite_creation:
+                r["complete"] = True
+            if sauver and pages % SAUVER_TOUTES == 0:
+                sauver(etat)
+    except ValueError as exc:
+        etat["erreur"] = str(exc)
+    garde = plus_jours(maintenant, -RECENTES_J)
+    etat["recentes"] = {k: v for k, v in etat["recentes"].items() if v[0] >= garde}
+    return pages
+
+
+def historique_exact(etat: dict, issue: dict) -> bool:
+    """Toutes les PR qui peuvent viser l'issue ont-elles ete lues ?"""
+    r = etat["remontee"]
+    if r["complete"]:
+        return True
+    return bool(r["jusqu_a"]) and (issue.get("createdAt") or "") >= r["jusqu_a"]
+
+
+# --- l'ordre -----------------------------------------------------------------
+
+def est_conteneur(issue: dict) -> bool:
+    labels = {lab.lower() for lab in issue.get("labels_noms", [])}
+    return "epic" in labels or bool(CONTENEUR_RE.search(issue.get("title") or ""))
+
+
+def est_consolidation(issue: dict) -> bool:
+    return LABEL_CONSOLIDATION in {lab.lower() for lab in issue.get("labels_noms", [])}
+
+
+def attente(issue: dict, par_issue: dict[int, list]) -> tuple[str, int | None]:
+    """Depuis quand l'issue attend, et la PR effective qui fixe cette date (ou ``None``)."""
+    cree = issue.get("createdAt") or ""
+    e = par_issue.get(issue["number"])
+    if e and e[0] >= cree:
+        return e[0], int(e[1])
+    return cree, None
+
+
+def cle_de_tri(issue: dict, par_issue: dict[int, list]) -> tuple[str, int, str, int]:
+    """Le jour d'attente, puis la consolidation, puis la creation (mandat du 30/11)."""
+    depuis, _ = attente(issue, par_issue)
+    return (depuis[:10], 0 if est_consolidation(issue) else 1,
+            issue.get("createdAt") or "", issue["number"])
+
+
+def echeance(decision: dict | None, derniere_pr: str | None) -> str | None:
+    """Date avant laquelle le tampon retient l'issue, ou ``None``.
+
+    Une date ``prochain`` vaut tant que l'issue n'a pas recu de PR effective
+    depuis : une PR fusionnee a la date ou apres consomme la decision. Une
+    ``cadence`` (jours) prend alors le relais : l'issue est retenue jusqu'a
+    derniere PR + cadence. Le tampon ne donne aucune priorite : echu, l'issue
+    reprend sa place.
     """
     if not decision:
         return None
@@ -142,111 +287,54 @@ def echeance(decision: dict | None, derniere_pr: str | None) -> str | None:
     return None
 
 
-def ordonner(issues: list[dict], cache: dict[int, dict], lire_prs: LirePRs, n: int,
-             max_lectures: int = 200, n_conteneurs: int = 10,
-             decisions: dict[int, dict] | None = None,
-             maintenant: str | None = None,
-             recentes: dict[int, str] | None = None) -> tuple[list[dict], list[dict], int, int]:
-    """Rend les ``n`` premiers grains, les ``n_conteneurs`` premiers conteneurs, le
-    nombre d'issues lues et le nombre d'issues retenues par une decision.
-
-    Cle de tri (mandat du 30/11, deux dimensions) : date de la derniere PR
-    recue, la plus ancienne d'abord, une issue sans PR avant toutes les autres ;
-    puis date de creation, la plus vieille d'abord. ``recentes`` porte les dates
-    du balayage des PR recentes, connues d'avance pour toutes les issues.
-
-    La date connue d'une issue non lue est une borne basse : lire ses PR ne peut
-    que la faire reculer. On ne sert donc une issue qu'une fois qu'aucune issue
-    non lue ne la precede ; sinon on lit d'abord, par lots, les non lues de tete.
-    Le budget de lectures epuise, la suite est servie dans l'ordre connu, avec
-    ``fil_lu: False``.
-    """
+def ordonner(issues: list[dict], par_issue: dict[int, list], n: int, n_conteneurs: int = 15,
+             decisions: dict[int, dict] | None = None, maintenant: str | None = None,
+             exact: Callable[[dict], bool] | None = None,
+             prs_ouvertes: dict[int, list[int]] | None = None,
+             ) -> tuple[list[dict], list[dict], list[int]]:
+    """Rend les ``n`` premiers grains, les ``n_conteneurs`` premiers conteneurs et les
+    issues retenues par le tampon."""
     decisions = decisions or {}
-    recentes = recentes or {}
     maintenant = maintenant or maintenant_iso()
-    fraiche = moins_heures(maintenant, FRAICHEUR_H)
-    par_num = {it["number"]: it for it in issues}
-
-    def lu(num: int) -> bool:
-        c = cache.get(num)
-        return (bool(c) and "derniere_pr" in c
-                and c.get("lu_le", "") >= (par_num[num].get("updatedAt") or "")
-                and c.get("lu_a", "") >= fraiche)
-
-    def pr(num: int) -> str | None:
-        return derniere_connue(num, cache, recentes)
-
-    def cle(num: int) -> tuple[str, str, int]:
-        return (pr(num) or "", par_num[num].get("createdAt") or "", num)
-
-    def retenue(num: int) -> bool:
-        e = echeance(decisions.get(num), pr(num))
-        return e is not None and e > maintenant
-
-    en_attente = [m for m in par_num if retenue(m)]
-    retenues = set(en_attente)
-    restants = [m for m in par_num if m not in retenues]
+    exact = exact or (lambda it: True)
+    prs_ouvertes = prs_ouvertes or {}
     servis: list[dict] = []
     conteneurs: list[dict] = []
-    lectures = 0
-    while restants and (len(servis) < n or len(conteneurs) < n_conteneurs):
-        restants.sort(key=cle)
-        tete = restants[0]
-        if lu(tete) or lectures >= max_lectures:
-            restants.pop(0)
-            if retenue(tete):  # la lecture a revele une PR qui fait courir une cadence
-                en_attente.append(tete)
-                continue
-            it = par_num[tete]
-            d = decisions.get(tete) or {}
-            derniere = pr(tete)
-            entree = {"numero": tete, "titre": it.get("title") or "",
-                      "bande": "queue" if derniere else "sans-pr",
-                      "cle": derniere or it.get("createdAt") or "",
-                      "source_cle": "pr" if derniere else "creation",
-                      "derniere_pr": derniere, "derniere_visite": derniere,
-                      "creee": it.get("createdAt") or "",
-                      "conteneur": est_conteneur(it), "fil_lu": lu(tete),
-                      "cadence": d.get("cadence"), "restants": d.get("restants"),
-                      "labels": it.get("labels_noms", [])}
-            cible, borne = (conteneurs, n_conteneurs) if entree["conteneur"] else (servis, n)
-            if len(cible) < borne:
-                cible.append(entree)
+    retenues: list[int] = []
+    for it in sorted(issues, key=lambda i: cle_de_tri(i, par_issue)):
+        num = it["number"]
+        depuis, pr = attente(it, par_issue)
+        derniere = depuis if pr is not None else None
+        e = echeance(decisions.get(num), derniere)
+        if e is not None and e > maintenant:
+            retenues.append(num)
             continue
-        a_lire = [m for m in restants if not lu(m)][:min(LOT, max_lectures - lectures)]
-        prs = lire_prs(a_lire)
-        if prs is None:  # lecture en panne : la suite est servie, honnetement non lue
-            lectures = max_lectures
+        if len(servis) >= n and len(conteneurs) >= n_conteneurs:
             continue
-        lectures += len(a_lire)
-        for m in a_lire:
-            dates = [d for d in prs.get(m, []) if d]
-            cache[m] = {"lu_le": par_num[m].get("updatedAt") or maintenant,
-                        "lu_a": maintenant,
-                        "derniere_pr": max(dates) if dates else None}
-    return servis, conteneurs, lectures, len(en_attente)
+        d = decisions.get(num) or {}
+        entree = {"numero": num, "titre": it.get("title") or "",
+                  "attente_depuis": depuis, "attente_jours": jours_entre(depuis, maintenant),
+                  "source": f"PR #{pr}" if pr is not None else "creation",
+                  "derniere_pr_effective": ({"numero": pr, "fusion": depuis}
+                                            if pr is not None else None),
+                  "derniere_visite": derniere,
+                  "creee": it.get("createdAt") or "",
+                  "consolidation": est_consolidation(it),
+                  "conteneur": est_conteneur(it), "historique_exact": exact(it),
+                  "prs_ouvertes": sorted(prs_ouvertes.get(num, [])),
+                  "cadence": d.get("cadence"), "restants": d.get("restants"),
+                  "labels": it.get("labels_noms", [])}
+        cible, borne = (conteneurs, n_conteneurs) if entree["conteneur"] else (servis, n)
+        if len(cible) < borne:
+            cible.append(entree)
+    return servis, conteneurs, retenues
 
 
-def derniere_connue(num: int, cache: dict[int, dict], recentes: dict[int, str]) -> str | None:
-    """La plus recente des deux sources : references croisees lues, balayage recent."""
-    dates = [d for d in ((cache.get(num) or {}).get("derniere_pr"), recentes.get(num)) if d]
-    return max(dates) if dates else None
-
-
-def refs_de_prs(prs: list[dict], ouvertes: set[int] | None = None) -> dict[int, str]:
-    """Par issue citee (``#N`` du titre ou du corps), la date de la PR la plus recente."""
-    out: dict[int, str] = {}
+def index_prs_ouvertes(prs: list[dict]) -> dict[int, list[int]]:
+    out: dict[int, list[int]] = {}
     for pr in prs:
-        quand = pr.get("createdAt") or ""
-        if not quand:
-            continue
-        texte = f"{pr.get('title') or ''}\n{pr.get('body') or ''}"
-        for m in REF_RE.finditer(texte):
-            n = int(m.group(1))
-            if n == pr.get("number") or (ouvertes is not None and n not in ouvertes):
-                continue
-            if quand > out.get(n, ""):
-                out[n] = quand
+        for n in cibles_de_pr(pr):
+            out.setdefault(n, []).append(int(pr["number"]))
     return out
 
 
@@ -266,77 +354,37 @@ def lister_issues() -> list[dict]:
     return issues
 
 
-def dates_pr(noeuds: list[dict]) -> list[str]:
-    """Dates de creation des PR qui referencent l'issue, depuis ses ``timelineItems``."""
-    out = []
-    for nd in noeuds:
-        src = nd.get("source") or nd.get("subject") or {}
-        if src.get("__typename") == "PullRequest" and src.get("createdAt"):
-            out.append(src["createdAt"])
-    return out
+_Q_PRS = """query($o:String!,$r:String!,$a:String,$t:Int!){ repository(owner:$o,name:$r){
+ pullRequests(states:%s, first:$t, after:$a, orderBy:{field:%s, direction:DESC}){
+  pageInfo{ hasNextPage endCursor }
+  nodes{ number title body mergedAt updatedAt createdAt
+   closingIssuesReferences(first:10){ nodes{ number } } } } } }"""
 
 
-def _lire_lot_gh(numeros: list[int]) -> dict[int, list[str]] | None:
+def lire_page_gh(ordre: str, curseur: str | None, taille: int,
+                 etat_pr: str = "MERGED") -> tuple[list[dict], dict]:
+    """Une page de PR (``MERGED`` par defaut), triee par ``ordre`` decroissant."""
+    if ordre not in ("UPDATED_AT", "CREATED_AT") or etat_pr not in ("MERGED", "OPEN"):
+        raise ValueError(f"ordre ou etat inconnu : {ordre} {etat_pr}")
     proprio, nom = DEPOT.split("/")
-    pr = "... on PullRequest { createdAt }"
-    champs = " ".join(
-        f"i{n}: issue(number: {n}) {{ timelineItems(last: {PR_LUES}, itemTypes: "
-        f"[CROSS_REFERENCED_EVENT, CONNECTED_EVENT]) {{ nodes {{ "
-        f"... on CrossReferencedEvent {{ source {{ __typename {pr} }} }} "
-        f"... on ConnectedEvent {{ subject {{ __typename {pr} }} }} }} }} }}"
-        for n in numeros)
-    requete = f'query {{ repository(owner: "{proprio}", name: "{nom}") {{ {champs} }} }}'
-    try:
-        data = json.loads(_gh(["api", "graphql", "-f", f"query={requete}"]))
-    except (subprocess.SubprocessError, OSError, ValueError):
-        return None
-    repo = (data.get("data") or {}).get("repository") or {}
-    return {n: dates_pr(((repo.get(f"i{n}") or {}).get("timelineItems") or {}).get("nodes")
-                        or [])
-            for n in numeros}
+    d = _graphql(_Q_PRS % (etat_pr, ordre), {"o": proprio, "r": nom, "a": curseur, "t": taille})
+    page = ((d.get("repository") or {}).get("pullRequests")) or {}
+    return page.get("nodes") or [], page.get("pageInfo") or {}
 
 
-def lire_prs_gh(numeros: list[int], lire_lot=None) -> dict[int, list[str]] | None:
-    """Les dates des PR liees a chaque issue ; ``None`` si une issue reste illisible.
-
-    Un lot qui echoue (502 : les vieux EPIC ont des historiques de milliers
-    d'evenements, mesure du 30/11) est coupe en deux, jusqu'a l'issue seule.
-    """
-    lire_lot = lire_lot or _lire_lot_gh
-    if not numeros:
-        return {}
-    lu = lire_lot(numeros)
-    if lu is not None:
-        return lu
-    if len(numeros) == 1:
-        return lire_lot(numeros)
-    moitie = len(numeros) // 2
-    gauche = lire_prs_gh(numeros[:moitie], lire_lot)
-    droite = lire_prs_gh(numeros[moitie:], lire_lot) if gauche is not None else None
-    return None if gauche is None or droite is None else {**gauche, **droite}
-
-
-_Q_PRS = """query($o:String!,$r:String!,$a:String){ repository(owner:$o,name:$r){
- pullRequests(first:50, after:$a, orderBy:{field:CREATED_AT, direction:DESC}){
-  pageInfo{ hasNextPage endCursor } nodes{ number title body createdAt } } } }"""
-
-
-def scanner_prs_gh(depuis: str) -> list[dict] | None:
-    """Les PR creees depuis ``depuis`` (ISO), les plus recentes d'abord ; ``None`` si illisible."""
-    proprio, nom = DEPOT.split("/")
+def lister_prs_ouvertes_gh() -> list[dict] | None:
+    """Les PR ouvertes, pour les rendre a cote des grains ; ``None`` si illisible."""
     prs: list[dict] = []
     curseur = None
     try:
         while True:
-            d = _graphql(_Q_PRS, {"o": proprio, "r": nom, "a": curseur})
-            page = ((d.get("repository") or {}).get("pullRequests")) or {}
-            noeuds = page.get("nodes") or []
-            prs += [nd for nd in noeuds if (nd.get("createdAt") or "") >= depuis]
-            info = page.get("pageInfo") or {}
-            if not info.get("hasNextPage") or (noeuds and noeuds[-1].get("createdAt", "") < depuis):
+            noeuds, info = _page(lambda o, c, t: lire_page_gh(o, c, t, "OPEN"),
+                                 "CREATED_AT", curseur)
+            prs += noeuds
+            if not info.get("hasNextPage"):
                 return prs
             curseur = info.get("endCursor")
-    except (subprocess.SubprocessError, OSError, ValueError):
+    except ValueError:
         return None
 
 
@@ -499,71 +547,89 @@ def creer_projet_gh(proprio: str, titre: str) -> int:
     return int(p["number"])
 
 
-# --- couverture : combien d'issues attendent une PR ? ------------------------
 
-def couverture(issues: list[dict], cache: dict[int, dict], decisions: dict[int, dict],
-               maintenant: str, recentes: dict[int, str] | None = None) -> dict:
-    """Ce que le mainteneur demande de surveiller : les issues qui attendent une PR.
+# --- couverture : le tapis atteint-il les issues en souffrance ? ---------------
 
-    Seules les issues dont les PR ont ete lues (une fois, a n'importe quel tirage)
-    sont comptees ; les autres sont rendues a part, ``non_lues``.
-    """
-    recentes = recentes or {}
+def concentration(etat: dict, maintenant: str, heures: int = 24) -> dict:
+    """Les PR effectives fusionnees sur ``heures``, et les issues qui les concentrent."""
+    seuil = moins_heures(maintenant, heures)
+    compte: Counter = Counter()
+    total = 0
+    for quand, cibles in etat["recentes"].values():
+        if quand >= seuil:
+            total += 1
+            compte.update(cibles)
+    return {"heures": heures, "fusions": total,
+            "top": [{"numero": n, "fusions": k, "part": round(k / total, 2)}
+                    for n, k in compte.most_common(3)] if total else []}
+
+
+def couverture(servables: list[dict], etat: dict, retenues: list[int], grains: list[dict],
+               decisions: dict[int, dict], maintenant: str) -> dict:
+    """Ce que le mainteneur demande de surveiller : les issues qui attendent, et la
+    part d'issues recentes en tete (« le servicing d'issues récentes uniquement »)."""
     limite = plus_jours(maintenant, -VIEILLE_JOURS)
-    sans_pr, sans_pr_14j, non_lues, plus_vieille = 0, 0, 0, None
-    for it in issues:
-        num = it["number"]
-        c = cache.get(num)
-        if not c or "derniere_pr" not in c:
-            non_lues += 1
-            continue
-        derniere = derniere_connue(num, cache, recentes)
-        ref = derniere or it.get("createdAt") or ""
-        if derniere is None:
-            sans_pr += 1
-        if ref < limite:
-            sans_pr_14j += 1
-        cle = (derniere or "", it.get("createdAt") or "")
-        if plus_vieille is None or cle < plus_vieille[1]:
-            plus_vieille = (num, cle)
+    tenues = set(retenues)
+    actives = [it for it in servables if it["number"] not in tenues]
+    par_issue = etat["par_issue"]
+    sans_pr = sum(1 for it in actives if attente(it, par_issue)[1] is None)
+    longue = sum(1 for it in actives if attente(it, par_issue)[0] < limite)
+    tete = min(actives, key=lambda i: cle_de_tri(i, par_issue)) if actives else None
     courtes = sorted(n for n, d in decisions.items()
                      if d.get("cadence") and d["cadence"] < CADENCE_MIN)
-    return {"sans_pr": sans_pr, "sans_pr_depuis_14j": sans_pr_14j, "non_lues": non_lues,
-            "plus_vieille": ({"numero": plus_vieille[0],
-                              "derniere_pr": plus_vieille[1][0] or None,
-                              "creee": plus_vieille[1][1]} if plus_vieille else None),
+    r = etat["remontee"]
+    return {"actives": len(actives), "sans_pr_effective": sans_pr,
+            "attente_plus_de_14j": longue, "retenues": len(tenues),
+            "plus_longue_attente": ({"numero": tete["number"],
+                                     "depuis": attente(tete, par_issue)[0],
+                                     "source": ("creation" if attente(tete, par_issue)[1] is None
+                                                else f"PR #{attente(tete, par_issue)[1]}")}
+                                    if tete else None),
+            "grains_crees_depuis_14j": sum(1 for g in grains if g["creee"] >= limite),
+            "grains": len(grains),
+            "historique": {"complet": bool(r["complete"]), "jusqu_a": r["jusqu_a"],
+                           "filigrane": etat["filigrane"], "prs_lues": etat["prs_lues"],
+                           "erreur": etat["erreur"],
+                           "non_exactes": sum(1 for it in actives
+                                              if not historique_exact(etat, it))},
+            "monoculture": concentration(etat, maintenant),
             "decisions": len(decisions), "cadences_sous_7j": courtes}
 
 
 # --- commandes ---------------------------------------------------------------
 
-def tirer(n: int, issues: list[dict], dossier: Path, lire_prs: LirePRs, max_lectures: int,
-          n_conteneurs: int = 10, decisions: dict[int, dict] | None = None,
+def tirer(n: int, issues: list[dict], dossier: Path, lire_page: LirePage | None,
+          n_conteneurs: int = 15, decisions: dict[int, dict] | None = None,
           etat_decisions: str = "aucune", maintenant: str | None = None,
-          scanner=None) -> dict:
+          prs_ouvertes: list[dict] | None = None, pages_max: int = 1000) -> dict:
     maintenant = maintenant or maintenant_iso()
     decisions = decisions or {}
-    ouvertes = {it["number"] for it in issues}
-    scan = scanner(plus_jours(maintenant, -FENETRE_SCAN_J)) if scanner else []
-    recentes = refs_de_prs(scan, ouvertes) if scan is not None else {}
-    etat_scan = (f"{len(scan)} PR depuis {FENETRE_SCAN_J} j" if scan is not None
-                 else "ILLISIBLE (references croisees seules)")
+    etat = lire_historique(dossier)
+    limite = min((it.get("createdAt") or maintenant for it in issues), default=maintenant)
+    pages = 0
+    if lire_page is not None:
+        pages = mettre_a_jour(etat, lire_page, limite, maintenant, pages_max,
+                              sauver=lambda e: ecrire_historique(dossier, e))
+        ecrire_historique(dossier, etat)
     urne = [it for it in issues if LABELS_URNE & set(it["labels_noms"])]
     pause = [it for it in issues if LABELS_PAUSE & set(it["labels_noms"])
              and not LABELS_URNE & set(it["labels_noms"])]
     exclus = {it["number"] for it in urne + pause}
-    cache = lire_cache(dossier)
     servables = [it for it in issues if it["number"] not in exclus]
-    servis, conteneurs, lectures, attente = ordonner(
-        servables, cache, lire_prs, n, max_lectures, n_conteneurs, decisions, maintenant,
-        recentes)
-    ecrire_cache(dossier, cache)
+    servis, conteneurs, retenues = ordonner(
+        servables, etat["par_issue"], n, n_conteneurs, decisions, maintenant,
+        exact=lambda it: historique_exact(etat, it),
+        prs_ouvertes=index_prs_ouvertes(prs_ouvertes or []))
     urne.sort(key=lambda it: it.get("updatedAt") or "")
-    return {"tapis": "simple", "ordre": "derniere PR puis creation", "maintenant": maintenant,
-            "ouvertes": len(issues), "urne": len(urne), "pause": len(pause),
-            "fils_lus": lectures, "en_attente": attente, "decisions": etat_decisions,
-            "scan_prs": etat_scan,
-            "couverture": couverture(servables, cache, decisions, maintenant, recentes),
+    return {"tapis": "simple",
+            "ordre": ("attente depuis la derniere PR effective fusionnee (sinon la creation) ; "
+                      "meme jour : consolidation, puis la plus ancienne ; retenue : le tampon"),
+            "maintenant": maintenant, "ouvertes": len(issues), "urne": len(urne),
+            "pause": len(pause), "en_attente": len(retenues), "decisions": etat_decisions,
+            "pages_lues": pages,
+            "prs_ouvertes": (f"{len(prs_ouvertes)} lues" if prs_ouvertes is not None
+                             else "ILLISIBLES (non rendues a cote des grains)"),
+            "couverture": couverture(servables, etat, retenues, servis, decisions, maintenant),
             "grains": servis, "conteneurs": conteneurs,
             "urne_plus_vieilles": [{"numero": it["number"], "titre": it.get("title") or ""}
                                    for it in urne[:20]]}
@@ -571,26 +637,46 @@ def tirer(n: int, issues: list[dict], dossier: Path, lire_prs: LirePRs, max_lect
 
 def texte(r: dict) -> str:
     c = r["couverture"]
-    pv = c["plus_vieille"] or {}
+    h = c["historique"]
+    pl = c["plus_longue_attente"] or {}
+    mono = c["monoculture"]
+    hist = ("complet" if h["complet"] else
+            f"INCOMPLET (remontee jusqu'au {str(h['jusqu_a'] or 'debut')[:10]}, "
+            f"{h['non_exactes']} issues a l'attente surestimee)")
+    if h["erreur"]:
+        hist += f", panne : {h['erreur'][:120]}"
+    top = ", ".join(f"#{t['numero']} {t['fusions']} ({round(100 * t['part'])} %)"
+                    for t in mono["top"]) or "aucune"
     lignes = [(f"Tapis simple, {r['maintenant']} : {r['ouvertes']} issues ouvertes, "
                f"{r['urne']} dans l'urne, {r['pause']} en pause, {r['en_attente']} retenues "
-               f"par leur date, {r['fils_lus']} issues lues ; decisions : {r['decisions']} ; "
-               f"balayage : {r.get('scan_prs')}."),
-              (f"Couverture : {c['sans_pr']} issues sans aucune PR, "
-               f"{c['sans_pr_depuis_14j']} sans PR depuis 14 j, {c['non_lues']} non lues, "
-               f"plus vieille #{pv.get('numero')} (derniere PR "
-               f"{str(pv.get('derniere_pr') or 'aucune')[:10]}, creee "
-               f"{str(pv.get('creee'))[:10]}), cadences sous 7 j : "
-               f"{c['cadences_sous_7j'] or 'aucune'}."),
+               f"par le tampon ; decisions : {r['decisions']} ; PR ouvertes : "
+               f"{r['prs_ouvertes']}."),
+              f"Ordre : {r['ordre']}.",
+              (f"Historique : {hist} ; {h['prs_lues']} PR fusionnees lues, filigrane "
+               f"{h['filigrane']}, {r['pages_lues']} pages ce tirage."),
+              (f"Couverture : {c['sans_pr_effective']} issues sans PR effective, "
+               f"{c['attente_plus_de_14j']} attendent depuis plus de 14 j sur {c['actives']} ; "
+               f"plus longue attente #{pl.get('numero')} (depuis "
+               f"{str(pl.get('depuis'))[:10]}, {pl.get('source')}) ; "
+               f"{c['grains_crees_depuis_14j']} grains sur {c['grains']} crees depuis "
+               f"moins de 14 j ; cadences sous 7 j : {c['cadences_sous_7j'] or 'aucune'}."),
+              (f"Monoculture {mono['heures']} h : {mono['fusions']} PR effectives fusionnees ; "
+               f"en tete : {top}."),
               ""]
     for titre, liste in (("Grains (files des workers)", r["grains"]),
                          ("Conteneurs a decouper (coordinateur)", r["conteneurs"])):
         lignes.append(titre + " :")
         for i, g in enumerate(liste, 1):
-            lu = "" if g["fil_lu"] else " (non lue)"
-            pr = (g.get("derniere_pr") or "aucune PR")[:10]
-            lignes.append(f"{i:3d}. #{g['numero']} {pr} creee {g['creee'][:10]}{lu} "
-                          f"{g['titre'][:90]}")
+            marques = []
+            if g["consolidation"]:
+                marques.append("consolidation")
+            if not g["historique_exact"]:
+                marques.append("historique incomplet")
+            if g["prs_ouvertes"]:
+                marques.append("PR ouverte " + ", ".join(f"#{p}" for p in g["prs_ouvertes"][:3]))
+            m = f" [{' ; '.join(marques)}]" if marques else ""
+            lignes.append(f"{i:3d}. #{g['numero']} attend depuis {g['attente_depuis'][:10]} "
+                          f"({g['source']}), creee {g['creee'][:10]}{m} {g['titre'][:80]}")
         lignes.append("")
     return "\n".join(lignes)
 
@@ -612,9 +698,12 @@ def main(argv: list[str] | None = None) -> int:
     sous = p.add_subparsers(dest="cmd", required=True)
     t = sous.add_parser("tirer", help="rendre la tete de file")
     t.add_argument("--n", type=int, default=60)
-    t.add_argument("--conteneurs", type=int, default=10, help="EPIC rendus a part")
-    t.add_argument("--max-lectures", type=int, default=300)
+    t.add_argument("--conteneurs", type=int, default=15, help="EPIC rendus a part")
+    t.add_argument("--pages-max", type=int, default=1000,
+                   help="pages de 50 PR lues au plus pour tenir l'historique")
     t.add_argument("--json", action="store_true")
+    hi = sous.add_parser("historique", help="tenir l'historique des PR fusionnees, sans tirer")
+    hi.add_argument("--pages-max", type=int, default=1000)
     pl = sous.add_parser("planifier", help="poser la decision de prochain tirage")
     pl.add_argument("numeros", nargs="+", type=int)
     quand = pl.add_mutually_exclusive_group()
@@ -665,15 +754,28 @@ def main(argv: list[str] | None = None) -> int:
     except (subprocess.SubprocessError, OSError, ValueError) as exc:
         print(f"lecture en bloc impossible : {exc}", file=sys.stderr)
         return 1
+    if args.cmd == "historique":
+        dossier = store_dir()
+        etat = lire_historique(dossier)
+        maintenant = maintenant_iso()
+        limite = min((it.get("createdAt") or maintenant for it in issues), default=maintenant)
+        pages = mettre_a_jour(etat, lire_page_gh, limite, maintenant, args.pages_max,
+                              sauver=lambda e: ecrire_historique(dossier, e))
+        ecrire_historique(dossier, etat)
+        r = etat["remontee"]
+        print(f"{pages} pages lues ; remontee {'complete' if r['complete'] else 'en cours'} "
+              f"(jusqu'au {r['jusqu_a']}) ; {etat['prs_lues']} PR lues ; "
+              f"{len(etat['par_issue'])} issues visees ; panne : {etat['erreur'] or 'aucune'}.")
+        return 0 if not etat["erreur"] else 1
     cible = projet_cible()
     decisions: dict[int, dict] | None = {}
-    etat = "aucun Project configure"
+    etat_dec = "aucun Project configure"
     if cible:
         decisions = lire_decisions_gh(*cible)
-        etat = (f"{cible[0]}/{cible[1]}" if decisions is not None
-                else f"{cible[0]}/{cible[1]} ILLISIBLE (tirage degrade, sans decisions)")
-    r = tirer(args.n, issues, store_dir(), lire_prs_gh, args.max_lectures,
-              args.conteneurs, decisions or {}, etat, scanner=scanner_prs_gh)
+        etat_dec = (f"{cible[0]}/{cible[1]}" if decisions is not None
+                    else f"{cible[0]}/{cible[1]} ILLISIBLE (tirage degrade, sans decisions)")
+    r = tirer(args.n, issues, store_dir(), lire_page_gh, args.conteneurs, decisions or {},
+              etat_dec, prs_ouvertes=lister_prs_ouvertes_gh(), pages_max=args.pages_max)
     print(json.dumps(r, ensure_ascii=False, indent=1) if args.json else texte(r))
     return 0
 
