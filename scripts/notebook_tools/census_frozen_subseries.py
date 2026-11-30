@@ -59,7 +59,8 @@ Le verdict « figee »
 Une famille est **figee** quand elle remplit les quatre conditions :
 
 1. elle a la **forme** d'une sous-serie (accretion ou sous-repertoire propre) ;
-2. elle porte **au plus** `--max-notebooks` carnets (2 par defaut) ;
+2. elle porte **au plus** `--max-notebooks` concepts (2 par defaut ; un
+   jumeau Python/C# compte pour un seul concept) ;
 3. son dernier ajout est plus vieux que `--frozen-days` (21 par defaut) ;
 4. aucune issue ouverte ne la porte.
 
@@ -95,6 +96,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from naming_canon import parse_name, strip_lang  # noqa: E402
 from notebook_walk import NOTEBOOKS_ROOT, REPO_ROOT, iter_notebooks  # noqa: E402
 
+import census_plan as _plan  # noqa: E402
+
 INSTRUMENT_VERSION = "2026-11-30.2"
 
 #: Jours sans ajout au-dela desquels une famille est dite figee.
@@ -115,6 +118,11 @@ EXCLUDED_ROOTS: dict[str, str] = {
 }
 
 _ISO_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}")
+
+#: Le suffixe d'un artefact Papermill (`*_output.ipynb`) : ce n'est pas un
+#: carnet. Meme constante que `notebook_walk._OUTPUT_SUFFIX`, reprise ici
+#: parce que le parcours canonique ne l'exporte pas en public.
+OUTPUT_SUFFIX = "_output.ipynb"
 
 
 @dataclass(frozen=True)
@@ -272,7 +280,8 @@ def family_of(rel_path: Path) -> Family | None:
 
 
 def own_subdirectory(rel_path: Path, repo_root: Path, notebooks_root: Path,
-                     serie: str) -> bool:
+                     serie: str,
+                     carnets_reels: set[str] | None = None) -> bool:
     """Le carnet occupe-t-il son PROPRE sous-repertoire ?
 
     C'est la seconde forme de la descendance : `ICT-12-ValenceFieldsAndAnimats/`
@@ -287,6 +296,13 @@ def own_subdirectory(rel_path: Path, repo_root: Path, notebooks_root: Path,
       ce carnet (sinon le dossier de serie d'une serie d'un seul carnet
       compterait comme une descente).
 
+    Le compte des carnets du dossier suit le **parcours canonique** : un
+    artefact Papermill (`*_output.ipynb`) n'est pas un carnet -- sinon un
+    dossier qui porte son carnet ET sa sortie Papermill perd son seul critere
+    de descendance et sort du census en silence. `carnets_reels` est l'ensemble
+    des carnets reels deja parcourus (chemins relatifs au depot) ; a defaut,
+    le dossier est lu sur disque, artefacts exclus.
+
     `rel_path` est un chemin **relatif a la racine du depot** : le dossier
     est donc resolu par rapport a `repo_root`, jamais par rapport au
     repertoire courant du processus (qui n'a rien a voir avec le depot
@@ -300,7 +316,13 @@ def own_subdirectory(rel_path: Path, repo_root: Path, notebooks_root: Path,
         return False
     if dossier.name == serie:
         return False
-    carnets = list(dossier.glob("*.ipynb"))
+    if carnets_reels is None:
+        carnets = [p.name for p in dossier.glob("*.ipynb")
+                   if not p.name.endswith(OUTPUT_SUFFIX)]
+    else:
+        prefix = str(dossier.relative_to(repo_root)).replace("\\", "/") + "/"
+        carnets = [c for c in carnets_reels
+                   if c.startswith(prefix) and "/" not in c[len(prefix):]]
     return len(carnets) == 1
 
 
@@ -396,54 +418,20 @@ def readme_for(repo_root: Path, rel_path: Path,
                notebooks_root: Path) -> Path | None:
     """Le README le plus proche qui parle de la famille.
 
-    On remonte depuis le dossier du carnet vers la racine des carnets : le
-    README trouve le premier est le plus specifique (celui de la sous-serie
-    elle-meme s'il existe, sinon celui de la serie).
+    Deplace dans `census_plan` (extraction de taille) ; re-exporte ici pour
+    que l'API du module reste inchangee.
     """
-    dossier = (repo_root / rel_path).parent
-    racine = notebooks_root
-    while True:
-        candidat = dossier / "README.md"
-        if candidat.is_file():
-            return candidat
-        if dossier == racine or racine not in dossier.parents:
-            return None
-        dossier = dossier.parent
+    return _plan.readme_for(repo_root, rel_path, notebooks_root)
 
 
 def plan_in(readme_text: str, family: Family,
             membres: list[Member]) -> tuple[bool, str | None]:
     """Le README annonce-t-il un plan pour cette famille ?
 
-    Deux formes mesurees dans le depot :
-
-    - le **lien vers le carnet** (``[Lean-13-Kochen-Specker](Lean-13-Kochen-
-      Specker.ipynb)`` ou ``[ICT-12b-LearnedValence](...)``) : le label de la
-      famille apparait dans le texte ;
-    - la **cellule de tableau** qui porte le numero (``| 13 | ...``,
-      ``| 13b | ...``) : le README de `SymbolicAI/Lean` liste la famille par
-      son numero et son accretion.
-
-    La preuve (la ligne qui porte la mention) est conservee : un verdict sans
-    preuve lisible n'est pas opposable.
+    Deplace dans `census_plan` (extraction de taille) ; re-exporte ici pour
+    que l'API du module reste inchangee.
     """
-    bas = readme_text.lower()
-    for ligne in readme_text.splitlines():
-        ll = ligne.lower()
-        if family.label.lower() in ll:
-            return True, ligne.strip()[:200]
-    for membre in membres:
-        if membre.accr:
-            motif = re.compile(r"\|\s*" + re.escape(family.number + membre.accr) +
-                                r"\s*\|")
-            for ligne in readme_text.splitlines():
-                if motif.search(ligne):
-                    return True, ligne.strip()[:200]
-    if re.search(r"\|\s*" + re.escape(family.number) + r"\s*\|", readme_text):
-        for ligne in readme_text.splitlines():
-            if re.search(r"\|\s*" + re.escape(family.number) + r"\s*\|", ligne):
-                return True, ligne.strip()[:200]
-    return False, None
+    return _plan.plan_in(readme_text, family, membres)
 
 
 
@@ -560,7 +548,8 @@ def census(repo_root: Path, notebooks_root: Path, *,
             birth=naissances.get(rel),
             a_accretion=bool(nom.accr),
             sous_repertoire=own_subdirectory(rel_path, repo_root,
-                                             notebooks_root, famille.serie),
+                                             notebooks_root, famille.serie,
+                                             carnets_reels=set(chemins)),
         ))
 
     for rapport in familles.values():
@@ -665,7 +654,8 @@ def _verdict(rapport: FamilyReport, seuil: datetime,
         return False, ("pas la forme d'une sous-serie (ni lettre d'accretion, "
                        "ni sous-repertoire propre) : carnet du fil principal")
     if n > max_notebooks:
-        return False, f"{n} carnets : au-dessus du seuil de {max_notebooks}"
+        return False, (f"{len(rapport.members)} carnet(s), {n} concept(s) : "
+                       f"au-dessus du seuil de {max_notebooks} concept(s)")
     if rapport.open_issues:
         return False, ("issue ouverte : " +
                        ", ".join(f"#{i}" for i in rapport.open_issues))
@@ -677,7 +667,8 @@ def _verdict(rapport: FamilyReport, seuil: datetime,
     if derniere >= seuil:
         return False, (f"dernier ajout le {rapport.last_add[:10]} : plus "
                        f"recent que {seuil.date().isoformat()}")
-    return True, (f"{n} carnet(s), forme de sous-serie, dernier ajout le "
+    return True, (f"{len(rapport.members)} carnet(s), {n} concept(s), forme de "
+                  f"sous-serie, dernier ajout le "
                   f"{rapport.last_add[:10]} (> {seuil.date().isoformat()}), "
                   f"aucune issue ouverte")
 
@@ -693,7 +684,7 @@ def dashboard_line(report: dict) -> str:
             f"{totaux['families']} familles numerotees "
             f"({totaux['notebooks']} carnets, seuil "
             f"{params['frozen_days']} j, max {params['max_notebooks']} "
-            f"carnets ; non canoniques : "
+            f"concepts ; non canoniques : "
             f"{totaux.get('non_canonical_notebooks', 0)} ; exclusions : {exclus})")
     if not params["issues_available"]:
         base += " ; issues ouvertes inconnues : NON DISPATCHABLE "
@@ -713,7 +704,7 @@ def _rapport_texte(report: dict) -> str:
         "Sous-series figees en vol -- familles numerotees",
         f"racine : {params['notebooks_root']}",
         f"seuil : {params['frozen_days']} j sans ajout, "
-        f"max {params['max_notebooks']} carnets par famille",
+        f"max {params['max_notebooks']} concepts par famille",
         "forme exigee : lettre d'accretion OU sous-repertoire propre "
         "(un carnet du fil principal n'est pas une sous-serie)",
         f"issues ouvertes : {'oui' if params['issues_available'] else 'NON (gh indisponible)'}",
@@ -750,8 +741,9 @@ def main(argv: list[str] | None = None) -> int:
                             help=f"jours sans ajout (defaut : {DEFAULT_FROZEN_DAYS})")
     analyseur.add_argument("--max-notebooks", type=int,
                             default=DEFAULT_MAX_NOTEBOOKS,
-                            help=f"carnets au-dessus desquels la famille n'est "
-                                 f"pas une sous-serie (defaut : {DEFAULT_MAX_NOTEBOOKS})")
+                            help=f"concepts au-dessus desquels la famille n'est "
+                                 f"pas une sous-serie (un jumeau Python/C# "
+                                 f"compte pour un seul concept ; defaut : {DEFAULT_MAX_NOTEBOOKS})")
     analyseur.add_argument("--json", action="store_true",
                             help="sortie JSON (le rapport complet)")
     analyseur.add_argument("--dashboard-line", action="store_true",

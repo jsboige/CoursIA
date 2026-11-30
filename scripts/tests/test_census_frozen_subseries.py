@@ -351,6 +351,105 @@ def test_le_compte_des_concepts_et_des_familles_est_publie(tmp_path):
 
 
 # --------------------------------------------------------------------------
+# Le plan : une preuve, pas une sous-chaine (revue Hermes du 30/11, point 3)
+# --------------------------------------------------------------------------
+
+def _membre(nom: str, accr: str | None = None) -> census.Member:
+    return census.Member(path=f"SerieA/{nom}", accr=accr, lang=None,
+                         concept=nom.replace(".ipynb", ""))
+
+
+def test_le_plan_exige_un_lien_vers_un_carnet_de_la_famille():
+    """CONTROLE POSITIF : le lien vise un carnet de la famille."""
+    famille = census.Family(serie="SerieA", number="01", key="SerieA-01",
+                             label="SerieA-01")
+    trouve, preuve = census.plan_in(
+        "| 01 | [SerieA-01-Alpha](SerieA-01-Alpha.ipynb) |", famille,
+        [_membre("SerieA-01-Alpha.ipynb")])
+    assert trouve is True
+    assert preuve and "SerieA-01-Alpha.ipynb" in preuve
+
+
+def test_le_plan_ne_se_content_pas_d_un_nombre_de_tableau():
+    """CONTROLE NEGATIF : `| 07 |` seul ne prouve aucun plan.
+
+    Le numero seul designe un numero, pas un carnet : le plan doit etre
+    designe par un lien vers un carnet de la famille.
+    """
+    famille = census.Family(serie="Tweety", number="07", key="Tweety-07",
+                             label="Tweety-07")
+    trouve, preuve = census.plan_in("| 07 | prix du billet |", famille, [])
+    assert trouve is False
+    assert preuve is None
+
+
+def test_le_plan_ne_confond_pas_une_famille_avec_son_accretion():
+    """CONTROLE NEGATIF : `Lean-03` est une sous-chaine de `Lean-03b`.
+
+    Une mention de `Lean-03b` ne prouve pas un plan pour `Lean-03`.
+    """
+    famille = census.Family(serie="Lean", number="03", key="Lean-03",
+                             label="Lean-03")
+    trouve, preuve = census.plan_in(
+        "| 03b | [Lean-03b-X](Lean-03b-X.ipynb) |", famille, [])
+    assert trouve is False
+    assert preuve is None
+
+
+def test_le_plan_en_cellule_de_tableau_exige_l_accretion_de_la_famille():
+    """La cellule de tableau vaut quand la famille porte une accretion.
+
+    `| 01b |` designe le carnet `SerieA-01b` : c'est une preuve. `| 01 |`
+    seul ne l'est pas (CONTROLE NEGATIF ci-dessus).
+    """
+    famille = census.Family(serie="SerieA", number="01", key="SerieA-01",
+                             label="SerieA-01")
+    trouve, preuve = census.plan_in("| 01b | ce que montre le carnet |",
+                                     famille, [_membre("SerieA-01b.ipynb", "b")])
+    assert trouve is True
+    assert preuve and "01b" in preuve
+
+
+# --------------------------------------------------------------------------
+# Le sous-repertoire : un artefact Papermill n'est pas un carnet
+# (revue Hermes du 30/11, point 4)
+# --------------------------------------------------------------------------
+
+def test_un_artefact_papermill_ne_compte_pas_comme_un_carnet(tmp_path):
+    """CONTROLE NEGATIF du faux negatif : `SerieF-01-Solo/` porte son carnet
+    ET sa sortie Papermill.
+
+    Compte en brut, le dossier portait deux « carnets » : la famille perdait son
+    seul critere de descendance et sortait du census en silence.
+    """
+    racine = _mini_depot(tmp_path)
+    dossier = racine / "MyIA.AI.Notebooks" / "SerieF" / "SerieF-01-Solo"
+    _ecrire_nb(dossier / "SerieF-01-Solo.ipynb")
+    _ecrire_nb(dossier / "SerieF-01-Solo_output.ipynb")
+    assert census.own_subdirectory(
+        Path("MyIA.AI.Notebooks/SerieF/SerieF-01-Solo/SerieF-01-Solo.ipynb"),
+        racine, racine / "MyIA.AI.Notebooks", "SerieF") is True
+
+
+def test_une_famille_dans_son_sous_repertoire_reste_descendue_avec_un_artefact(
+        tmp_path):
+    """CONTROLE POSITIF de bout en bout : l'artefact Papermill **suivi par
+    git** ne fait pas perdre la descendance."""
+    racine = _mini_depot(tmp_path)
+    dossier = racine / "MyIA.AI.Notebooks" / "SerieF" / "SerieF-01-Solo"
+    _ecrire_nb(dossier / "SerieF-01-Solo.ipynb")
+    _ecrire_nb(dossier / "SerieF-01-Solo_output.ipynb")
+    _git(racine, "add", "-A")
+    _git(racine, "add", "-f", "MyIA.AI.Notebooks/SerieF/SerieF-01-Solo/"
+                              "SerieF-01-Solo_output.ipynb")
+    _git(racine, "commit", "-q", "-m", "artefact papermill", date=ANCIEN)
+    report = _recenser(racine)
+    famille = next(f for f in report["families"] if f["family"] == "SerieF-01")
+    assert famille["descendue"] is True
+    assert famille["members"][0]["own_subdirectory"] is True
+
+
+# --------------------------------------------------------------------------
 # Les sorties
 # --------------------------------------------------------------------------
 
