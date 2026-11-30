@@ -190,10 +190,13 @@ def test_partial_clone_is_flagged_and_stays_offline(tmp_path):
 def test_partial_clone_publishes_no_measured_after(tmp_path):
     """En mode partiel, le « apres » est **non mesurable**, pas « -0,0 % ».
 
-    Sur un clone partiel, les blobs de HEAD sont absents du magasin local :
-    le « apres » et le delta calcules localement vaudraient « le filtre ne
-    coute rien », ce qui est faux — un job `filter: blob:none` telecharge les
-    blobs de HEAD. L'organe doit donc refuser de publier ces lignes.
+    Sur un clone partiel, « avant » ne couvre que les objets presents sur ce
+    disque : le comparer a un « apres » construit sur le magasin distant
+    mettrait deux bases de mesure en regard, et le delta afficherait « le
+    filtre ne coute rien » — ce qui est faux, un job `filter: blob:none`
+    telecharge bel et bien les blobs de HEAD. L'organe doit donc refuser de
+    publier les lignes « apres ».
+
     Ce test ne depend pas du support du filtre par git : il force le marqueur
     de partialite sur un depot ordinaire.
     """
@@ -209,13 +212,36 @@ def test_partial_clone_publishes_no_measured_after(tmp_path):
     assert report["clone_partiel"] is True
     assert ba["mesurable"] is False
     for champ in ("apres_blob_none_octets", "apres_outillage_octets",
-                  "delta_blob_none_octets", "delta_outillage_octets",
-                  "part_reelle_blobs_octets", "outillage_octets"):
+                  "delta_blob_none_octets", "delta_outillage_octets"):
         assert ba[champ] is None, f"{champ} ne doit pas etre publie en mode partiel"
 
     rendu = render_clone(report)
     assert "non mesurable" in rendu
     assert "-0,0 %" not in rendu
+
+
+def test_missing_head_blobs_publishes_no_head_figures(tmp_path, monkeypatch):
+    """Des blobs de HEAD absents du magasin local : les chiffres de HEAD sont vides
+    **par construction**, pas mesures.
+
+    « Poids de HEAD par repertoire » et « blobs volumineux » se lisent sur
+    les blobs de HEAD. Si ces blobs sont absents du magasin local, la liste
+    est vide non parce que HEAD est leger, mais parce que la mesure n'a rien
+    pu lire : l'afficher comme « 0 o » ferait croire a un HEAD vide.
+    """
+    repo = _make_repo(tmp_path / "repo")
+    monkeypatch.setattr(measure_checkout_volume, "head_blobs", lambda _repo: [])
+
+    report = measure_clone(repo, big_blob_mib=BIG_BLOB_DEFAULT_MIB)
+    ba = report["before_after"]
+
+    assert ba["head_mesurable"] is False
+    assert ba["part_reelle_blobs_octets"] is None
+    assert ba["outillage_octets"] is None
+
+    rendu = render_clone(report)
+    assert "non mesurable" in rendu
+    assert "0 repertoires" not in rendu
 
 
 def test_config_timeout_does_not_erase_the_partiality_marker(tmp_path, monkeypatch):

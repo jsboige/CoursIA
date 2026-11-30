@@ -300,12 +300,22 @@ def measure_clone(repo: Path, big_blob_mib: float = BIG_BLOB_DEFAULT_MIB) -> dic
     head_blobs_disk = sum(disk for _path, _size, disk in blobs)
     head_blobs_size = sum(size for _path, size, _disk in blobs)
 
-    # Les lignes « apres » decrivent ce que coutait *un job* qui clone avec
-    # `filter: blob:none`. Depuis un depot deja partiel, elles ne sont pas
-    # mesurables : « avant » ne couvre que les objets presents sur ce disque,
-    # et « apres » supposerait un magasin distant dont on ignore la taille.
-    # Les publier reviendrait a annoncer une economie qui n'est pas mesuree.
+    # Deux choses, deux regles distinctes.
+    #
+    # 1. Les lignes « apres » decrivent ce que coutait *un job* qui clone avec
+    #    `filter: blob:none`. Depuis un depot deja partiel, elles ne sont pas
+    #    mesurables : « avant » ne couvre que les objets presents sur ce
+    #    disque, « apres » supposerait un magasin distant dont on ignore la
+    #    taille. Les deux lignes ne partagent donc pas la meme base de mesure,
+    #    et leur delta annoncerait une economie qui n'est pas mesuree.
+    #
+    # 2. Les chiffres « poids de HEAD » et « blobs volumineux » se mesurent
+    #    sur le local -- ils sont justes **si** les blobs de HEAD sont
+    #    presents dans le magasin local. Dans un clone partiel non
+    #    materialise, ils sont vides *par construction* : les afficher comme
+    #    « 0 o » ferait croire a un HEAD vide, pas a une absence de mesure.
     mesurable = partialite == "complet"
+    head_mesurable = bool(blobs)
 
     return {
         "repo": str(repo),
@@ -356,13 +366,15 @@ def measure_clone(repo: Path, big_blob_mib: float = BIG_BLOB_DEFAULT_MIB) -> dic
             "apres_blob_none_libelle": (
                 "historique sans blobs (filter: blob:none) + blobs de HEAD telecharges"
                 if mesurable
-                else "non mesurable depuis un clone partiel (les blobs de HEAD y sont absents)"
+                else "non mesurable depuis un clone partiel : 'avant' et 'apres' ne "
+                "partagent pas la meme base de mesure"
             ),
             "apres_outillage_octets": (sans_blobs_bytes + outillage_bytes) if mesurable else None,
             "apres_outillage_libelle": (
                 "historique sans blobs + seuls les chemins d'outillage materialises"
                 if mesurable
-                else "non mesurable depuis un clone partiel (les blobs de HEAD y sont absents)"
+                else "non mesurable depuis un clone partiel : 'avant' et 'apres' ne "
+                "partagent pas la meme base de mesure"
             ),
             "delta_blob_none_octets": (
                 history_bytes - (sans_blobs_bytes + head_blobs_disk) if mesurable else None
@@ -370,9 +382,10 @@ def measure_clone(repo: Path, big_blob_mib: float = BIG_BLOB_DEFAULT_MIB) -> dic
             "delta_outillage_octets": (
                 history_bytes - (sans_blobs_bytes + outillage_bytes) if mesurable else None
             ),
-            "part_reelle_blobs_octets": head_blobs_size if mesurable else None,
+            "part_reelle_blobs_octets": head_blobs_size if head_mesurable else None,
             "outillage_paths": list(OUTILLAGE_PATHS),
-            "outillage_octets": outillage_bytes if mesurable else None,
+            "outillage_octets": outillage_bytes if head_mesurable else None,
+            "head_mesurable": head_mesurable,
         },
     }
 
@@ -470,25 +483,31 @@ def render_clone(report: dict[str, Any]) -> str:
             f"  (-{_pct(ba['delta_blob_none_octets'], ba['avant_octets_par_job'])})",
             f"  apres  (filter: blob:none + chemins d'outillage)    : {_fmt_bytes(ba['apres_outillage_octets'])}"
             f"  (-{_pct(ba['delta_outillage_octets'], ba['avant_octets_par_job'])})",
+        ]
+    else:
+        lines += [
+            "  apres  (filter: blob:none + blobs de HEAD)         : non mesurable"
+            " (clone partiel : 'avant' et 'apres' ne partagent pas la meme base)",
+            "  apres  (filter: blob:none + chemins d'outillage)    : non mesurable"
+            " (clone partiel : 'avant' et 'apres' ne partagent pas la meme base)",
+        ]
+    if ba.get("head_mesurable", True):
+        lines += [
             f"  part reelle (blobs materialises par le checkout)   : {_fmt_bytes(ba['part_reelle_blobs_octets'])}",
             f"  chemins d'outillage materialises                   : {_fmt_bytes(ba['outillage_octets'])}",
         ]
     else:
         lines += [
-            "  apres  (filter: blob:none + blobs de HEAD)         : non mesurable"
-            " (clone partiel : les blobs de HEAD sont absents du magasin local)",
-            "  apres  (filter: blob:none + chemins d'outillage)    : non mesurable"
-            " (clone partiel : les blobs de HEAD sont absents du magasin local)",
             "  part reelle (blobs materialises par le checkout)   : non mesurable"
-            " (clone partiel : les blobs de HEAD sont absents du magasin local)",
+            " (les blobs de HEAD sont absents du magasin local)",
             "  chemins d'outillage materialises                   : non mesurable"
-            " (clone partiel : les blobs de HEAD sont absents du magasin local)",
+            " (les blobs de HEAD sont absents du magasin local)",
         ]
     lines += [
         "",
         "Poids de HEAD par repertoire de premier niveau (octets transferes)",
     ]
-    if ba.get("mesurable", True):
+    if ba.get("head_mesurable", True):
         lines.append(f"  {len(head['by_top_dir'])} repertoires, {_fmt_bytes(head['disk_bytes'])} au total")
         for name, entry in list(head["by_top_dir"].items())[:10]:
             lines.append(
@@ -497,14 +516,14 @@ def render_clone(report: dict[str, Any]) -> str:
             )
     else:
         lines.append(
-            "  non mesurable (clone partiel : les blobs de HEAD sont absents du "
-            "magasin local, le poids par repertoire serait vide par construction)"
+            "  non mesurable (les blobs de HEAD sont absents du magasin local, le "
+            "poids par repertoire serait vide par construction)"
         )
     lines += [
         "",
         "Blobs volumineux dans HEAD",
     ]
-    if ba.get("mesurable", True):
+    if ba.get("head_mesurable", True):
         lines.append(
             f"  seuil {report['big_blobs']['threshold_mib']} MiB : {report['big_blobs']['count']} blobs, "
             f"{_fmt_bytes(report['big_blobs']['bytes'])}"
@@ -513,8 +532,8 @@ def render_clone(report: dict[str, Any]) -> str:
             lines.append(f"    {_fmt_bytes(item['bytes']):>10}  {item['path']}")
     else:
         lines.append(
-            "  non mesurable (clone partiel : les blobs de HEAD sont absents du "
-            "magasin local, la liste serait vide par construction)"
+            "  non mesurable (les blobs de HEAD sont absents du magasin local, la "
+            "liste serait vide par construction)"
         )
     return "\n".join(lines)
 
