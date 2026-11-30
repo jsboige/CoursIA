@@ -49,7 +49,7 @@ La séquence 01 à 28 se lit dans l'ordre : chaque palier suppose le précédent
 | 17 | [QC-Py-17-Sentiment-Analysis](Python/QC-Py-17-Sentiment-Analysis.ipynb) | 75 min | Scoring de sentiment (TextBlob, VADER), agrégation de news | |
 | 18 | [QC-Py-18-ML-Features-Engineering](Python/QC-Py-18-ML-Features-Engineering.ipynb) | 90 min | Extraction de features, labellisation, train/test split, importance | |
 | 19 | [QC-Py-19-ML-Supervised-Classification](Python/QC-Py-19-ML-Supervised-Classification.ipynb) | 75 min | Random Forest, XGBoost, prédiction de direction, walk-forward | |
-| 20 | [QC-Py-20-ML-Regression-Prediction](Python/QC-Py-20-ML-Regression-Prediction.ipynb) | 75 min | Régression linéaire, SVR, prédiction de cible de prix | |
+| 20 | [QC-Py-20-ML-Regression-Prediction](Python/QC-Py-20-ML-Regression-Prediction.ipynb) | 75 min | Régression linéaire, SVR, prédiction de cible de prix | [20b — Signal de trading](Python/QC-Py-20b-Regression-Trading-Signals-Python.ipynb), [20c — Ancrage canonique](Python/QC-Py-20c-Regression-Canonical-Anchoring-Python.ipynb) |
 | 21 | [QC-Py-21-Portfolio-Optimization-ML](Python/QC-Py-21-Portfolio-Optimization-ML.ipynb) | 90 min | Markowitz augmenté ML, estimation de covariance par ML | |
 | 22 | [QC-Py-22-Deep-Learning-LSTM](Python/QC-Py-22-Deep-Learning-LSTM.ipynb) | 90 min | LSTM pour séries temporelles, TensorFlow/Keras, design CPU-first | |
 | 23 | [QC-Py-23-State-Space-Models](Python/QC-Py-23-State-Space-Models.ipynb) | 90 min | State Space Models (S4, Mamba) pour séries temporelles | [23b — PatchTST et iTransformer](Python/QC-Py-23b-PatchTST-iTransformer.ipynb) |
@@ -91,6 +91,8 @@ Ces carnets approfondissent un palier du parcours principal. Ils se lisent aprè
 | [12b — Backtest Validity](Python/QC-Py-12b-Backtest-Validity.ipynb) | Palier 12 | Erreur-type du Sharpe (Lo 2002), PSR (Bailey et López de Prado 2012) et ses pièges de saisie, signification statistique d'un backtest |
 | [12b C# — Validité du backtest (jumeau .NET)](CSharp/QC-12b-Validite-Backtests-CSharp.ipynb) | Palier 12 | Les mêmes tests de validité en C#/.NET — erreur-type du Sharpe, PSR et ses pièges de saisie, surapprentissage, fenêtre ouverte — avec les mêmes chiffres analytiques, en BCL pur sans package ; le carnet lit en plus dans la source de LEAN le seuil de référence que le moteur applique réellement |
 | [14b — Liquidité et coûts d'exécution](Python/QC-Py-14b-Liquidity-Execution-Costs.ipynb) | Palier 14 | Impact de la liquidité sur l'exécution, modélisation des coûts |
+| [20b — De la prédiction au signal](Python/QC-Py-20b-Regression-Trading-Signals-Python.ipynb) | Palier 20 | Seuil de signal, rendement brut et net de coûts, cadran de régime, stratégie QuantConnect de référence |
+| [20c — Ancrage canonique, mesuré](Python/QC-Py-20c-Regression-Canonical-Anchoring-Python.ipynb) | Palier 20 | Linéaire, arbres et réseau sous walk-forward, multi-graines et Diebold-Mariano, contrôle négatif, net de coûts, confrontés à Gu, Kelly et Xiu |
 | [23b — PatchTST et iTransformer](Python/QC-Py-23b-PatchTST-iTransformer.ipynb) | Palier 23 | Patching de PatchTST, axes inversés d'iTransformer, prévision financière |
 | [23c — TimesFM foundation models](Python/QC-Py-23c-TimesFM-Foundation-Models.ipynb) | Palier 23 | Modèle de fondation zéro-shot (TimesFM), univarié/multivarié/covariables, quantiles |
 | [28b — Macro et cycles](Python/QC-Py-28b-Macro-Cycle-Regimes.ipynb) | Palier 28 | Diagnostic composite borné, des indicateurs macro vers un budget de risque |
