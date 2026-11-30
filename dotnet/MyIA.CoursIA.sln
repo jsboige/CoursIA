@@ -26,7 +26,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CoursIA.OwlAdapter.Tests", 
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CoursIA.DatasetUpdater.Prompts", "..\MyIA.AI.Notebooks\SymbolicAI\ArgumentAnalysis\CoursIA-DatasetUpdater-Prompts\src\CoursIA.DatasetUpdater.Prompts\CoursIA.DatasetUpdater.Prompts.csproj", "{9DB079FF-016E-4102-979F-2851DDBFA099}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CoursIA.DatasetUpdater.Prompts.Tests", "..\MyIA.AI.Notebooks\SymbolicAI\ArgumentAnalysis\CoursIA-DatasetUpdater-Prompts\src\CoursIA.DatasetUpdater.Prompts.Tests\CoursIA.DatasetUpdater.Prompts.Tests.csproj", "{26D274FA-3CB0-48EB-9561-DCA41FA405AA}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CoursIA.DatasetUpdater.Prompts.Tests", "..\MyIA.AI.Notebooks\SymbolicAI\ArgumentAnalysis\CoursIA-DatasetUpdater-Prompts\src\Prompts.Tests\CoursIA.DatasetUpdater.Prompts.Tests.csproj", "{26D274FA-3CB0-48EB-9561-DCA41FA405AA}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CoursIA.AgentSafetyAnalyzer", "..\MyIA.AI.Notebooks\GenAI\Vibe-Coding\analyzers\AgentSafetyAnalyzer\AgentSafetyAnalyzer.csproj", "{BF3B5EC4-0E62-4928-AD3B-DEC9C4D7566F}"
 EndProject
@@ -44,7 +44,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "StreamingAgent.App", "..\My
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CopilotAgent.App", "..\MyIA.AI.Notebooks\GenAI\Integrations-DotNet\CopilotSDK\CopilotAgent.App\CopilotAgent.App.csproj", "{95977523-7989-4D04-AB79-F9A92D819403}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LiveOrderApp", "..\MyIA.AI.Notebooks\GenAI\Vibe-Coding\docs\csharprepl-demo\LiveOrderApp.csproj", "{69E49604-6C37-4B48-9739-B22CD0D9B33F}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LiveOrderApp", "..\MyIA.AI.Notebooks\GenAI\Integrations-DotNet\CSharpRepl\csharprepl-demo\LiveOrderApp.csproj", "{69E49604-6C37-4B48-9739-B22CD0D9B33F}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "InferNetVoi", "..\MyIA.AI.Notebooks\Probas\DecisionTheory\voi\InferNetVoi\InferNetVoi.csproj", "{7021DC28-88F5-4E7D-8BF2-830B1F31CA85}"
 EndProject

@@ -68,35 +68,30 @@ listing:
     page-size: 24
   - id: standalone-root
     contents:
-      - "Applications/Probas-KLS-Concentration.ipynb"
-      - "Applications/Pyro_RSA_Hyperbole.ipynb"
-      - "Applications/Percolation/Percolation-01-Supercritique-Python.ipynb"
-      - "Applications/Percolation/Percolation-02-Lean.ipynb"
-      - "Applications/Quotients-Fibres-Recollement-Python.ipynb"
+      - "Applications/*.ipynb"
+      - "Applications/Percolation/*.ipynb"
     type: grid
     sort: "filename"
     page-size: 24
 ---
 
 ::: {.series-banner}
-# Probas — Programmation probabiliste et théorie de la décision
-
 **L'incertitude n'est pas l'absence d'information, c'est une distribution.** Cette série forme sur deux axes complémentaires : **inférer** des distributions (Infer.NET message passing vs PyMC NUTS, sur les mêmes modèles : Gaussian Mixtures, IRT, TrueSkill, LDA, HMM, Kalman) et **décider** face à l'incertitude (utility espérée, MDPs, bandits, indice de Gittins — avec **preuves formelles Lean 4** pour les identités théoriques). À la fin, vous maîtrisez la boîte à outils probabiliste complète et vous savez **prouver formellement** les résultats clefs.
 :::
 
 ## Vue d'ensemble
 
-La série Probas comporte **4 sous-séries principales + applications standalone**, totalisant ~58 notebooks. Deux moteurs d'inférence sont volontairement juxtaposés (Infer.NET C# exact par message passing, PyMC Python MCMC par NUTS) sur les mêmes modèles pour faire valoir leurs compromis. Les deux arcs — bayésien (corpus principal 1-19/1-14) et décision (10 + 8 + 5 notebooks) — sont **physiquement séparés** (depuis #4725) tout en préservant le continuum pédagogique.
+Deux moteurs d'inférence sont volontairement juxtaposés (Infer.NET C# exact par message passing, PyMC Python MCMC par NUTS) sur les mêmes modèles pour faire valoir leurs compromis. Les deux arcs — bayésien (Infer, PyMC) et décision (DecInfer, DecPyMC, Actuariat) — sont **physiquement séparés** (depuis #4725) tout en préservant le continuum pédagogique ; la sous-série Causalite et les carnets autonomes d'Applications s'y ajoutent. Les comptes de carnets vivent dans le catalogue (`COURSE_CATALOG.generated.md`), ce tableau ne les recopie pas.
 
-| Sous-série | Notebooks | Stack | Focus |
-|------------|-----------|-------|-------|
-| **[Infer](Infer/README.md) (C#/.NET Interactive)** | 19 (+ Setup + accretion Infer-1b + _output.ipynb) | Infer.NET, EP/VMP | Corpus bayésien : fondations, modèles classiques (IRT, TrueSkill, LDA, HMM), frontières (causalité, GP, hiérarchiques, Kalman, change-point, survie) |
-| **[PyMC](PyMC/README.md) (Python)** | 14 (+ Setup) | PyMC, NUTS | Mêmes modèles qu'Infer, en MCMC : NUTS, diagnostics (R-hat, ESS), posterior predictive checks |
-| **[DecisionTheory/Infer](DecisionTheory/DecInfer/README.md) (C#/.NET)** | 10 (Lean : 02, 02b, 08b) | Infer.NET + Lean 4 | Utility espérée, EVPI, MDPs, bandits, **preuves formelles Lean** de vNM et Gittins (lake `decision_theory_lean/`) |
-| **[DecisionTheory/DecPyMC](DecisionTheory/DecPyMC/README.md) (Python)** | 8 (socle 7 + capstone) | PyMC | Mêmes modèles de décision, en sampling |
-| **[DecisionTheory/Actuariat](DecisionTheory/Actuariat/README.md) (Python)** | 5 | PyMC | Sous-série actuarielle T1-T5 : tarification, crédibilité, ruine, valeur de l'information |
-| **[Causalite](Causalite/)** | 1 | Python/Z3 | Do-Calculus, jumeaux causaux inter-domaines |
-| **Applications (standalone)** | 1 | Python | Pyro_RSA_Hyperbole (Pyro RSA) |
+| Sous-série | Stack | Focus |
+|------------|-------|-------|
+| **[Infer](Infer/README.md) (C#/.NET Interactive)** | Infer.NET, EP/VMP | Corpus bayésien : fondations, modèles classiques (IRT, TrueSkill, LDA, HMM), frontières (causalité, GP, hiérarchiques, Kalman, change-point, survie) |
+| **[PyMC](PyMC/README.md) (Python)** | PyMC, NUTS | Mêmes modèles qu'Infer, en MCMC : NUTS, diagnostics (R-hat, ESS), posterior predictive checks |
+| **[DecisionTheory/Infer](DecisionTheory/DecInfer/README.md) (C#/.NET)** | Infer.NET + Lean 4 | Utility espérée, EVPI, MDPs, bandits, **preuves formelles Lean** de vNM et de Gittins (lake `decision_theory_lean/`) |
+| **[DecisionTheory/DecPyMC](DecisionTheory/DecPyMC/README.md) (Python)** | PyMC | Mêmes modèles de décision, en sampling |
+| **[DecisionTheory/Actuariat](DecisionTheory/Actuariat/README.md) (Python)** | PyMC | Sous-série actuarielle : tarification, crédibilité, ruine, valeur de l'information |
+| **[Causalite](Causalite/README.md) (Python)** | Python, DoWhy | Quel effet peut-on identifier ? Échelle de Pearl, calcul `do`, estimand et contrefactuel, découverte de structure, sensibilité à un confondeur caché, instrument faible, essai cible émulé, équité causale, effet conditionnel par apprentissage |
+| **[Applications](Applications/README.md) (Python)** | Python, dont Pyro pour le Rational Speech Act | Carnets autonomes, un problème entier chacun : retour d'une marche aléatoire (Pólya, Watson), Rational Speech Act, comparaison de deux observations d'un même phénomène, concentration des mesures log-concaves, et la sous-série [Percolation](Applications/Percolation/README.md) |
 
 **Kernels** : `dotnet-csharp` · `python3` · `lean4` (side tracks Lean via WSL, cf [`decision_theory_lean/install_wsl_kernel.md`](DecisionTheory/decision_theory_lean/README.md)) · **GPU** : non (Infer.NET/PyMC CPU-only) · **Prérequis** : algèbre linéaire, probabilités de base (variables aléatoires, Bayes), Python intermédiaire.
 
@@ -157,18 +152,16 @@ Mêmes modèles de décision, en sampling PyMC : utilité, valeurs d'information
 ::: {#dt-pymc}
 :::
 
-## Causalité — Do-Calculus inter-domaines
+## Causalité — quel effet peut-on identifier ?
 
-Notebook passerelle entre Probas, Search (CSP/SMT) et SymbolicAI : encode le Do-Calculus (Pearl) via Z3 pour raisonner sur des interventions (`do(X=x)`) en présence de variables non observées.
+Recevoir un mentorat et progresser vont de pair : cela signifie-t-il qu'attribuer un mentor ferait progresser un élève ? La sous-série [Causalite](Causalite/README.md) part de cet écart entre observation et intervention, puis examine ce qui reste identifiable quand le graphe, le mécanisme ou les mesures sont incertains. Elle ouvre par l'échelle de Pearl et le calcul `do` sur un monde simulé, puis estime avec DoWhy — estimand, contrefactuel individuel, découverte de structure, sensibilité à un confondeur caché, instrument faible — avant d'émuler un essai cible, de mesurer l'équité causale et d'estimer un effet conditionnel par apprentissage. Les carnets sont en Python et s'adressent à la licence avancée comme au master.
 
 ::: {#dt-causal-bridges}
 :::
 
-## Applications — Notebooks standalone
+## Applications — carnets autonomes
 
-Un notebook applicatif autonome, indépendant des deux arcs, vit dans [`Applications/`](Applications/) :
-
-- **Pyro_RSA_Hyperbole** : Rational Speech Acts bayésien en Pyro (sémantique pragmatique).
+Des carnets applicatifs autonomes, indépendants des deux arcs, vivent dans [`Applications/`](Applications/README.md). Chacun prend un problème entier autour du hasard, le pose, le calcule et dit ce que le calcul établit : le retour d'une marche aléatoire à son point de départ (Pólya, Watson), le cadre **Rational Speech Act** en Pyro (sémantique pragmatique), la comparaison de deux observations d'un même phénomène, la concentration des mesures log-concaves quand la dimension grandit, et la sous-série [Percolation](Applications/Percolation/README.md).
 
 L'entrée Infer.NET du corpus bayésien est **Infer-1b** (accretion du premier modèle, ex-Infer-101), dans [`Infer/`](Infer/README.md).
 

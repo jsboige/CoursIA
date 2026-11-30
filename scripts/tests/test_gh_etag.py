@@ -35,6 +35,12 @@ def _charger(nom: str):
 
 gh_etag = _charger("gh_etag")
 
+# #28272 : le funnel d'appel a ete extrait dans `scripts/ci/gh_app_failover.py`
+# (#27012 point 3) et c'est LUI qui importe gh_etag ; `check_unaddressed_nits`
+# ne porte plus l'attribut. Le mock doit viser le module qui appelle, sinon il
+# ne couvre plus rien (mesure CI : AttributeError au head).
+gh_app_failover = _charger("gh_app_failover")
+
 
 class FauxGh:
     """200 (avec Etag) sans `If-None-Match`, 304 (rc=1, mesure #26260) avec.
@@ -245,8 +251,8 @@ def test_b0_gh_json_route_le_rest_conditionnable(monkeypatch):
     def _cond(path, timeout=None):
         return ({"number": 42, "title": "T", "body": "B", "state": "open"}, True)
 
-    monkeypatch.setattr(nits.gh_etag, "conditional_get", _cond)
-    monkeypatch.setattr(nits.gh_etag, "etag_applicable",
+    monkeypatch.setattr(gh_app_failover.gh_etag, "conditional_get", _cond)
+    monkeypatch.setattr(gh_app_failover.gh_etag, "etag_applicable",
                         lambda args: "repos/jsboige/CoursIA/issues/42"
                         if args[:2] == ["api", "repos/jsboige/CoursIA/issues/42"]
                         else None)
@@ -261,7 +267,7 @@ def test_b0_gh_json_route_le_rest_conditionnable(monkeypatch):
     def _boom(*a, **k):
         raise AssertionError("gh_etag ne doit pas etre appele")
 
-    monkeypatch.setattr(nits.gh_etag, "conditional_get", _boom)
+    monkeypatch.setattr(gh_app_failover.gh_etag, "conditional_get", _boom)
     monkeypatch.setattr(
         nits.subprocess, "run",
         lambda cmd, **k: subprocess.CompletedProcess(
@@ -291,3 +297,57 @@ def test_check_run_state_run_gh_sert_le_304(monkeypatch):
     monkeypatch.setattr(m.gh_etag, "conditional_get", _echec)
     with pytest.raises(RuntimeError):
         m._run_gh(["api", "repos/jsboige/CoursIA/pulls/7"])
+
+
+def test_le_store_partage_survit_aux_lectures_en_parallele(tmp_path, monkeypatch):
+    """#29333 : le store de l'ETag est partage par plusieurs lectures EN
+    PARALLELE (la passe de `check_issue_concerns.py` lit 8 fils a la fois).
+
+    Sans verrou, l'eviction (`store.pop(next(iter(store)))`) court contre la
+    mutation d'un autre thread : `RuntimeError: dictionary keys changed
+    during iteration`. Mesure sur la fenetre reelle (779 issues) : 512 issues
+    INCONNUES avec l'ETag actif, **0** avec `COURSIA_GH_ETAG=0`.
+
+    Le temoin rend la course **deterministe** : le store cede la main au
+    moment de creer l'iterateur, donc la mutation d'un autre thread tombe
+    entre la creation de l'iterateur et sa lecture.
+    """
+    import threading
+    import time
+
+    class _StoreTortille(dict):
+        """Un dict dont l'iteration cede la main : le store peut changer
+        ENTRE la creation de l'iterateur et sa lecture."""
+
+        def __iter__(self):
+            it = super().__iter__()
+            time.sleep(0.01)  # cede la main : le store change sous nos pieds
+            return it
+
+    store = _StoreTortille()
+    monkeypatch.setattr(gh_etag, "MAX_ENTRIES", 2)
+    monkeypatch.setattr(gh_etag, "_load_store", lambda: store)
+
+    def _faux(cmd, **kwargs):
+        path = cmd[-1]
+        return subprocess.CompletedProcess(
+            cmd, 0,
+            stdout=f'HTTP/2.0 200 OK\nEtag: W/"x"\n\n{{"path": "{path}"}}',
+            stderr="")
+
+    monkeypatch.setattr(gh_etag.subprocess, "run", _faux)
+
+    erreurs: list[Exception] = []
+
+    def _worker(i: int) -> None:
+        try:
+            gh_etag.conditional_get(f"repos/jsboige/CoursIA/issues/{i}")
+        except Exception as exc:  # noqa: BLE001 — le temoin veut le message
+            erreurs.append(exc)
+
+    threads = [threading.Thread(target=_worker, args=(i,)) for i in range(6)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    assert not erreurs, f"lectures paralleles en echec : {erreurs[:1]}"

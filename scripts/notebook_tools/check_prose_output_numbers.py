@@ -28,12 +28,23 @@ Perimetre (v1, calibre sur ICT-35 + ICT-38 pre/post #27206) :
   * derivee fractionnaire inline « 1/16 = 0.0625 » (ICT-38 post-fix) : la prose
     porte elle-meme la preuve du calcul ;
   * nombres entre backticks : identifiants de code / parametres, pas des mesures ;
-  * annees 1900-2100.
+  * annees 1900-2100 ;
+  * identifiant arXiv NU (« arXiv 2511.07312 », « arXiv:1512.06808 ») : le token
+    YYMM.NNNNN est bibliographique, pas une mesure (mesure du stock le 25/11 :
+    151 des 850 findings de cette seule classe). Les bornes de la regex gardent
+    dans le champ une mesure de forme voisine (« 1234.5678 » : le mois 34
+    n'existe pas) ;
+  * SANS exemption, et c'est deliberé : la valeur d'une version ANTERIEURE du
+    meme carnet, et la largeur DERIVEE de deux bornes d'intervalle -- bloc
+    « Deux classes » ci-dessous, fixtures 19 et 20 du self-test.
+- Rapport : encodage tolerant (« errors=replace »). Une console cp1252 tuait le
+  balayage en cours d'impression (mesure : le « ∈ » d'une prose de
+  Coalition-02), donc l'organe se taisait au milieu de son propre rapport.
 - Correspondance numerique (pas sous-chaine) : Decimal en egalite exacte, OU
   arrondi/troncature d'un nombre de sortie PLUS precis a la precision de la
   citation (« 0.0859 » correspond a une sortie « 0.0859375 » ; « 1,000 » a
-  « 1.0000 »). Les sorties lues : stream + text/plain + text/markdown de toutes
-  les cellules code.
+  « 1.0000 »). Les sorties lues : stream + text/plain + text/markdown + text/html
+  de toutes les cellules code.
 
 Modes :
 - positionnel ``base``      : ratchet PR -- carnets .ipynb changes sous
@@ -87,6 +98,23 @@ _BACKTICK_RE = re.compile(r"`[^`\n]*`")
 # initial). Le texte du lien ET sa cible sont exemptes, plus les URLs nues.
 _LINK_RE = re.compile(r"!?\[[^\]]*\]\([^)]*\)")
 _URL_RE = re.compile(r"https?://\S+")
+# DOI en texte nu (identifiant bibliographique, pas une mesure) : mesure sur
+# QC-Py-08 cellule 71 -- l'extracteur y lisait 10.3905, 4.060, 10.1111,
+# -6261.1952 et 10.1086 comme des valeurs, fragments des tokens
+# « DOI 10.3905/jpm.2010.36.4.060 », « DOI 10.1111/j.1540-6261.1952.tb01525.x »,
+# « DOI 10.1086/294846 » hors de tout lien. Le token ENTIER (prefixe 10.xxxx +
+# suffixe) est exempt, comme une URL ; une mesure a 3+ decimales SANS slash
+# apres le prefixe reste verifiee.
+_DOI_RE = re.compile(r"\b10\.\d{4,9}/\S+")
+# Identifiant arXiv NU (sans lien ni backticks) : « arXiv 2511.07312 »,
+# « arXiv:1512.06808 », mesure du stock du 25/11 -- **156 des 863 findings**
+# (18 %) lus comme des mesures n'en sont pas. Meme classe que le DOI : le
+# token YYMM.NNNNN est un identifiant, pas une grandeur. La forme borne les
+# deux premiers chiffres a l'annee d'un identifiant moderne (07 a 99) et le
+# mois a 01-12, ce qui garde hors exemption une mesure comme « 1234.5678 »
+# (mois 34 n'existe pas) ; un identifiant entier de 4 ou 5 chiffres apres le
+# point est exempte comme le DOI.
+_ARXIV_RE = re.compile(r"\b(?:0[7-9]|[1-9]\d)(?:0[1-9]|1[0-2])\.\d{4,5}\b")
 # Valeur DECLAREE citee (litterature/theorie), pas mesuree : l'auteur dit lui-meme
 # que le nombre n'est pas le sien (« la prediction 4,267 ... est citee », seuil
 # 3-SAT de Complexity-02b/02c, mesure dans le census initial). L'exemption porte
@@ -101,6 +129,23 @@ _QUOTED_VALUE_RE = re.compile(
 _QUOTED_WINDOW = 40
 _MIN_DECIMALS = 3
 _YEAR_MIN, YEAR_MAX = 1900, 2100
+
+# Deux classes mesurees sur ICT-35 (PR #28523) restent SANS exemption, et c'est
+# un choix, pas un trou :
+#   (1) la mesure d'une version ANTERIEURE du meme carnet -- vraie, attestee au
+#       ledger (docs/ledgers/11690-ict-consolidation.md), mais absente des
+#       sorties commitees, donc invérifiable par le lecteur qui regarde le
+#       carnet. Lui ouvrir une exemption par mot-cle (« version precedente »,
+#       « ancien run ») blanchirait n'importe quelle valeur : le mot-cle est
+#       ecrit par celui qui cite, il ne prouve rien. Voie appliquee : declarer
+#       la valeur historique entre backticks avec sa taille de corpus.
+#   (2) la largeur DERIVEE de deux bornes d'intervalle (0.810 = 0.588 - (-0.222),
+#       0.554 = 0.385 - (-0.169)) : les bornes sont dans les sorties, la
+#       difference nulle part. L'exempter demanderait d'accepter TOUTE
+#       difference de deux nombres du pool -- ce qui viderait la garde sur les
+#       carnets riches en valeurs. Voie appliquee : citer les deux bornes.
+# Les fixtures 19 et 20 du self-test pinent ce verdict : un futur elargissement
+# d'exemption fait rougir le pre-controle au lieu de passer en silence.
 
 
 def _normalize_digits(text: str) -> str:
@@ -157,8 +202,19 @@ def extract_numbers(text: str) -> list[NumToken]:
 # --- Cote sorties commitees --------------------------------------------------
 
 
+_HTML_TAG_RE = re.compile(r"<[^>]+>")
+_HTML_ENTITY_RE = re.compile(r"&[a-zA-Z#0-9]+;")
+# Blocs invisibles au lecteur : le contenu de <style>/<script> n'est jamais
+# rendu comme valeur -- un nombre qui n'y vit QUE la ne peut pas ancrer une
+# citation (reserve ai-01 sur la fournee 8 ML-04). Retires ENTIERS, contenu
+# compris, avant le depouillement des balises.
+_HTML_INVISIBLE_RE = re.compile(
+    r"<(style|script)\b[^>]*>.*?</\1\s*>", re.IGNORECASE | re.DOTALL
+)
+
+
 def output_numbers(nb: dict) -> list[NumToken]:
-    """Nombres de toutes les sorties (stream + text/plain + text/markdown) des cellules code.
+    """Nombres de toutes les sorties (stream + text/plain + text/markdown + text/html) des cellules code.
 
     ``text/markdown`` est lu depuis #27231 fournée 5 : les carnets de la série
     App-* (Search) rendent leurs mesures via ``display(Markdown(...))``, dont le
@@ -166,6 +222,11 @@ def output_numbers(nb: dict) -> list[NumToken]:
     (aucun nombre). Sans ce mime, 25 citations ancrées du stock étaient
     rapportées findings (App-18 : 25/29). Précédents multipart : check_equivalence,
     regression_scan, scan_enrich_quality lisent déjà ce mime.
+
+    ``text/html`` est lu depuis la fournée 8 (ML-04) : les tables riches .NET
+    Interactive portent leurs valeurs dans le texte des balises
+    (``<pre>1.3080</pre>``), pas dans le ``text/plain`` -- les balises sont
+    dépouillées avant extraction.
     """
     pool: list[NumToken] = []
     for cell in nb.get("cells", []):
@@ -185,6 +246,22 @@ def output_numbers(nb: dict) -> list[NumToken]:
                     chunks.append(payload)
                 elif isinstance(payload, list):
                     chunks.extend(t for t in payload if isinstance(t, str))
+            html = data.get("text/html")
+            if isinstance(html, str):
+                html_chunks = [html]
+            elif isinstance(html, list):
+                html_chunks = [t for t in html if isinstance(t, str)]
+            else:
+                html_chunks = []
+            for chunk in html_chunks:
+                # Tables riches .NET Interactive : les valeurs vivent dans le
+                # texte des balises (<pre>1.3080861318665928</pre>), pas dans
+                # le balisage -- on lit le texte hors balises. Les blocs
+                # <style>/<script> sont retires avec leur contenu : leur
+                # texte n'est pas rendu au lecteur (nombres invisibles).
+                visible = _HTML_INVISIBLE_RE.sub(" ", chunk)
+                text_only = _HTML_ENTITY_RE.sub(" ", _HTML_TAG_RE.sub(" ", visible))
+                pool.extend(extract_numbers(text_only))
             for chunk in chunks:
                 pool.extend(extract_numbers(chunk))
     return pool
@@ -321,6 +398,8 @@ def analyze_notebook(nb: dict, rel_path: str) -> NotebookResult:
         exempt_spans = [m.span() for m in _BACKTICK_RE.finditer(cell_norm)]
         exempt_spans += [m.span() for m in _LINK_RE.finditer(cell_norm)]
         exempt_spans += [m.span() for m in _URL_RE.finditer(cell_norm)]
+        exempt_spans += [m.span() for m in _DOI_RE.finditer(cell_norm)]
+        exempt_spans += [m.span() for m in _ARXIV_RE.finditer(cell_norm)]
         derived_values = {
             _to_decimal(m.group(1))
             for m in _FRACTION_DERIVATION_RE.finditer(cell_text)
@@ -624,7 +703,88 @@ def self_test() -> int:
     if citations(r) != ["0.0742"]:
         failures.append(f"spans normalises : {citations(r)}")
 
-    # 13. Semantique ± : « ±0.002 pres » correspond a la sortie signee
+    # 13. Sorties HTML riches (.NET Interactive) : la valeur ancre vit dans
+    # data.text/html (<pre>0.8785</pre>) -- le pool doit la lire (ML-04 C#,
+    # sonde #27233 : 0,878 / 0,894 faux positifs tant que le HTML etait muet).
+    def nb_html(md_cells: list[str], html: str) -> dict:
+        return {
+            "cells": [
+                *[{"cell_type": "markdown", "source": [c]} for c in md_cells],
+                {"cell_type": "code", "source": ["x = 1"], "outputs": [
+                    {"output_type": "display_data",
+                     "data": {"text/html": [html]}},
+                ]},
+            ]
+        }
+
+    r = analyze_notebook(
+        nb_html(
+            ["### Lecture : R2 de 0,878 a 0,894 d'un fold a l'autre"],
+            '<table><tr><td>RSquared</td><td><div class="dni-plaintext">'
+            "<pre>0.8785</pre></div></td></tr><tr><td>RSquared</td>"
+            '<td><div class="dni-plaintext"><pre>0.8944</pre></div></td></tr></table>',
+        ),
+        "t.ipynb",
+    )
+    if citations(r):
+        failures.append(f"HTML muet : {citations(r)}")
+
+    # 14. Controle : une valeur absente du HTML reste un finding.
+    r = analyze_notebook(
+        nb_html(
+            ["### Lecture : R2 de 0,912 sur ce fold"],
+            '<table><tr><td>RSquared</td><td><div class="dni-plaintext">'
+            "<pre>0.8785</pre></div></td></tr></table>",
+        ),
+        "t.ipynb",
+    )
+    if citations(r) != ["0,912"]:
+        failures.append(f"controle HTML : {citations(r)}")
+
+    # 15. Controle nombres INVISIBLES (reserve ai-01, fournee 8 ML-04) : un
+    # nombre qui ne vit que dans un bloc <style> ou <script> n'est pas rendu
+    # au lecteur -- il ne peut pas ancrer la citation. Temoin exact de la
+    # reserve : une sortie HTML dont le seul 0.912 est dans le style.
+    r = analyze_notebook(
+        nb_html(
+            ["### Lecture : R2 de 0,912 sur ce fold"],
+            '<style>.dial { value: 0.912 }</style>'
+            '<table><tr><td>RSquared</td><td><div class="dni-plaintext">'
+            "<pre>0.8785</pre></div></td></tr></table>",
+        ),
+        "t.ipynb",
+    )
+    if citations(r) != ["0,912"]:
+        failures.append(f"controle style invisible : {citations(r)}")
+
+    # Variante <script> : meme temoin, bloc script multi-ligne.
+    r = analyze_notebook(
+        nb_html(
+            ["### Lecture : R2 de 0,912 sur ce fold"],
+            '<script type="text/javascript">\nvar dial = { value: 0.912 };\n'
+            "</script>"
+            '<table><tr><td>RSquared</td><td><div class="dni-plaintext">'
+            "<pre>0.8785</pre></div></td></tr></table>",
+        ),
+        "t.ipynb",
+    )
+    if citations(r) != ["0,912"]:
+        failures.append(f"controle script invisible : {citations(r)}")
+
+    # 16. DOI en texte nu : le token entier est un identifiant, pas une mesure
+    # (QC-Py-08 cellule 71, fountee 2 plan Q162 d). Les fragments 10.1111 et
+    # 6261.1952 du token sont exemptes ; la mesure voisine 0.3189, absente des
+    # sorties, reste signalee.
+    r = analyze_notebook(
+        nb(["## A retenir : cf. Markowitz (1952), DOI 10.1111/j.1540-6261.1952.tb01525.x, "
+            "Sharpe mesure 0.3189"],
+           ["sharpe: 0.3201"]),
+        "t.ipynb",
+    )
+    if citations(r) != ["0.3189"]:
+        failures.append(f"doi nu non exemptes : {citations(r)}")
+
+    # 17. Semantique ± : « ±0.002 pres » correspond a la sortie signee
     # « +-0.002 pres » (2.11-Regularisation, sweep #27233).
     r = analyze_notebook(
         nb(["### Lecture : ElasticNet suit LASSO a ±0.002 pres"],
@@ -634,7 +794,7 @@ def self_test() -> int:
     if citations(r):
         failures.append(f"semantique ± : {citations(r)}")
 
-    # 14. Controle : magnitude FAUSSE reste un finding (« ±0.003 » vs -0.002).
+    # 18. Controle : magnitude FAUSSE reste un finding (« ±0.003 » vs -0.002).
     r = analyze_notebook(
         nb(["### Lecture : ElasticNet suit LASSO a ±0.003 pres"],
            ["elasticnet suit lasso a +-0.002 pres"]),
@@ -643,11 +803,57 @@ def self_test() -> int:
     if citations(r) != ["0.003"]:
         failures.append(f"controle ± fausse magnitude : {citations(r)}")
 
+    # 19. Classe 1 (#28523, ICT-35) : la mesure d'une version ANTERIEURE du
+    # meme carnet. Vraie et attestee au ledger, mais absente des sorties
+    # commitees -- donc signalee. Aucun mot-cle ne l'exempte : la valeur se
+    # declare entre backticks (voie appliquee sur ICT-35) ou se re-ancre.
+    r = analyze_notebook(
+        nb(["## Lecture 3 : le F1 de la version a 6 groupes H etait 0.217"],
+           ["F1 (12 groupes H) : 0.482"]),
+        "t.ipynb",
+    )
+    if citations(r) != ["0.217"]:
+        failures.append(f"classe 1 (version anterieure) : {citations(r)}")
+
+    # 20. Classe 2 (#28523, ICT-35) : largeur DERIVEE de deux bornes. Les
+    # bornes sont dans les sorties (pool), la largeur nulle part : 0.810 est
+    # 0.588 - (-0.222). Signalee, et le remede est de citer les deux bornes --
+    # exempter toute difference de deux sorties viderait la garde.
+    r = analyze_notebook(
+        nb(["## Lecture 5 : largeur 0.810 pour l'intervalle [-0.222, 0.588]"],
+           ["borne basse : -0.222\nborne haute : 0.588"]),
+        "t.ipynb",
+    )
+    if citations(r) != ["0.810"]:
+        failures.append(f"classe 2 (largeur derivee) : {citations(r)}")
+
+    # 21. Identifiant arXiv NU : le token YYMM.NNNNN est un identifiant, pas
+    # une mesure (stock du 25/11 : 156 des 863 findings de cette seule classe,
+    # mesuré sur GameTheory-13h, Coalition-02). La mesure voisine 0.5556,
+    # absente des sorties, reste signalee.
+    r = analyze_notebook(
+        nb(["## A retenir : Ataraxos (arXiv 2511.07312) tient un F1 de 0.5556"],
+           ["F1 : 0.4872"]),
+        "t.ipynb",
+    )
+    if citations(r) != ["0.5556"]:
+        failures.append(f"arXiv nu non exempte : {citations(r)}")
+
+    # 22. Controle : une mesure a 4 decimales n'est PAS un identifiant arXiv
+    # (le mois 34 n'existe pas) -- elle reste verifiee.
+    r = analyze_notebook(
+        nb(["## Lecture : le rapport vaut 1234.5678 sur ce fold"],
+           ["rapport : 1233.9001"]),
+        "t.ipynb",
+    )
+    if citations(r) != ["1234.5678"]:
+        failures.append(f"controle arXiv (mesure 4 decimales) : {citations(r)}")
+
     if failures:
         for f in failures:
             print(f"SELFTEST FAIL: {f}")
         return 1
-    print("selftest: OK (14 fixtures)")
+    print("selftest: OK (22 fixtures)")
     return 0
 
 
@@ -655,6 +861,16 @@ def self_test() -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
+    # Console Windows en cp1252 : le contexte d'un finding peut porter un
+    # caractere hors cp1252 (mesure : le « ∈ » de « T ∈ [10, 80] » sur
+    # Coalition-02-Assistance-Games tuait le rapport par UnicodeEncodeError au
+    # milieu du balayage -- l'organe se taisait en cours de sortie, ce qui est
+    # exactement le piege qu'il est cense denoncer). « replace » garde le
+    # rapport lisible ; la CI est en utf-8 et ne voit aucune difference.
+    try:
+        sys.stdout.reconfigure(errors="replace")
+    except (AttributeError, ValueError, OSError):
+        pass
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument(
         "base", nargs="?",
