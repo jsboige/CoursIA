@@ -297,7 +297,7 @@ class: nb-map nb-k100
 
 <div class="nb-card"><p class="nb-step">Position par rotation</p><p class="nb-what">RoPE : coder la position d’un token par une rotation de son vecteur.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/TransformerVariants/TV-00a-RoPE-from-scratch-Python.ipynb" target="_blank" rel="noopener">TV-00a-RoPE-from-scratch-Python</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Variantes d’attention</p><p class="nb-what">MHA, MQA, GQA, fenêtre glissante : partager des têtes ou restreindre la fenêtre pour économiser mémoire et calcul.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/TransformerVariants/TV-00b-Attention-Variants-from-scratch.ipynb" target="_blank" rel="noopener">TV-00b-Attention-Variants-from-scratch</a></p></div>
+<div class="nb-card"><p class="nb-step">Variantes d’attention</p><p class="nb-what">MHA, MQA, GQA, fenêtre glissante : partager des têtes ou restreindre la fenêtre pour économiser mémoire et calcul.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/TransformerVariants/TV-00b-Attention-Variants-from-scratch-Python.ipynb" target="_blank" rel="noopener">TV-00b-Attention-Variants-from-scratch-Python</a></p></div>
 
 <div class="nb-card"><p class="nb-step">Les deux autres familles</p><p class="nb-what">Encodeur seul et encodeur-décodeur, à côté du décodeur seul des modèles de chat.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/TransformerVariants/TV-00d-Encodeurs-from-scratch-Python.ipynb" target="_blank" rel="noopener">TV-00d-Encodeurs-from-scratch-Python</a></p></div>
 
@@ -2051,7 +2051,7 @@ class: nb-concept nb-center nb-k114
 
 <p class="nb-foot"><strong>À observer.</strong> Suivre un point distinctif du sujet au début, au milieu et à la fin. Le déplacement observé est-il un mouvement cohérent ou une déformation du sujet ?</p>
 
-<p class="notebook-reference">Notebook : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Video/02-Advanced/02-4-SVD-Image-to-Video.ipynb" target="_blank" rel="noopener">02-4-SVD-Image-to-Video.ipynb</a>.</p>
+<p class="notebook-reference">Notebook : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Video/02-Advanced/02-4-Image-to-Video-Diffusion.ipynb" target="_blank" rel="noopener">02-4-Image-to-Video-Diffusion.ipynb</a>.</p>
 
 ---
 class: nb-map nb-k104
@@ -2069,7 +2069,7 @@ class: nb-map nb-k104
 
 <div class="nb-card"><p class="nb-step">Améliorer</p><p class="nb-what">Augmenter la résolution (Real-ESRGAN) et interpoler des images.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Video/01-Foundation/01-4-Video-Enhancement.ipynb" target="_blank" rel="noopener">01-4-Video-Enhancement</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Du texte à la vidéo</p><p class="nb-what">AnimateDiff pour commencer, puis les modèles récents.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Video/01-Foundation/01-5-Generation-Text-to-Video-Intro.ipynb" target="_blank" rel="noopener">AnimateDiff</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Video/02-Advanced/02-1-HunyuanVideo-Generation.ipynb" target="_blank" rel="noopener">HunyuanVideo</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Video/02-Advanced/02-2-Generation-Video-Legere.ipynb" target="_blank" rel="noopener">LTX-Video</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Video/02-Advanced/02-3-Wan-Video-Generation.ipynb" target="_blank" rel="noopener">Wan</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Video/02-Advanced/02-7-CogVideoX-Text-to-Video.ipynb" target="_blank" rel="noopener">CogVideoX</a></p></div>
+<div class="nb-card"><p class="nb-step">Du texte à la vidéo</p><p class="nb-what">AnimateDiff pour commencer, puis les modèles récents.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Video/01-Foundation/01-5-Generation-Text-to-Video-Intro.ipynb" target="_blank" rel="noopener">AnimateDiff</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Video/02-Advanced/02-1-Generation-Video-Locale.ipynb" target="_blank" rel="noopener">HunyuanVideo</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Video/02-Advanced/02-2-Generation-Video-Legere.ipynb" target="_blank" rel="noopener">LTX-Video</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Video/02-Advanced/02-3-Wan-Video-Generation.ipynb" target="_blank" rel="noopener">Wan</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Video/02-Advanced/02-7-Text-to-Video-Poids-Ouverts.ipynb" target="_blank" rel="noopener">CogVideoX</a></p></div>
 
 <div class="nb-card"><p class="nb-step">Architecture et licence</p><p class="nb-what">MiniMax H3 : ce que le modèle sait faire, et ce que sa licence permet.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Video/02-Advanced/02-6-Video-Architecture-Licensing.ipynb" target="_blank" rel="noopener">02-6-Video-Architecture-Licensing</a></p></div>
 
@@ -2168,7 +2168,7 @@ class: nb-map nb-k102
 <p class="nb-foot"><strong>À observer.</strong> Sur un morceau que vous connaissez, quelle erreur fait la transcription : hauteur, durée ou instrument ?</p>
 
 ---
-class: nb-map nb-k98
+class: nb-map nb-k94
 ---
 
 # Chaînes audio et livre audio agentique

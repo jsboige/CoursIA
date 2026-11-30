@@ -114,6 +114,12 @@ def _transform(region: str, transform: str) -> str | float | int:
         return int(match.group(0))
     if transform == "text":
         return region.strip()
+    if transform == "text_lf":
+        # Meme chose que `text`, une fois les fins de ligne ramenees a LF :
+        # un carnet C# execute sous Windows stocke ses sorties en CRLF, et le
+        # texte est identique au Python une fois cette difference de plateforme
+        # neutralisee. Rien d'autre n'est normalise (accents, espaces, casse).
+        return region.replace("\r\n", "\n").replace("\r", "\n").strip()
     if transform == "labels":
         # Comparaison d'un ENSEMBLE d'etiquettes, independamment de leur
         # ordre : les jetons sont tries avant la comparaison.
@@ -316,6 +322,15 @@ def run(registry_dir: Path, repo_root: Path,
 
 
 def main(argv=None) -> int:
+    # Windows hors CI : la sortie est un tuyau encode en cp1252, et une mesure
+    # peut porter un caractere absent de cette page (l'ensemble vide d'un
+    # domaine, un accent). Sans ce forcage, l'organe meurt sur son PROPRE
+    # affichage et rend un rouge forge alors que la mesure etait bonne.
+    for stream in (sys.stdout, sys.stderr):
+        reconfigure = getattr(stream, "reconfigure", None)
+        if reconfigure is not None:
+            reconfigure(encoding="utf-8", errors="replace")
+
     parser = argparse.ArgumentParser(
         description="Conformite differentielle des carnets Rust (Pli 3, #26510)")
     parser.add_argument("--registry", default=str(DEFAULT_REGISTRY),

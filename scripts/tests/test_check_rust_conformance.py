@@ -356,6 +356,45 @@ def test_un_carnet_absent_est_signale(tmp_path):
     assert any("fichier absent" in m for m in report["entries"][0]["missing"])
 
 
+def test_text_lf_neutralise_les_fins_de_ligne_et_rien_d_autre(tmp_path):
+    """`text_lf` neutralise la seule difference de plateforme (un carnet C#
+    execute sous Windows stocke ses sorties en CRLF) : la paire coincide, et
+    tout ecart de contenu reste detecte. Le temoin sous `text` brut prouve que
+    c'est bien la transformation qui rapproche les cotes, pas une extraction
+    complaisante."""
+    root = tmp_path / "repo"
+    _mini_notebook(root / "python.ipynb", "ligne 1\nligne 2\n")
+    _mini_notebook(root / "windows.ipynb", "ligne 1\r\nligne 2\r\n")
+    _mini_notebook(root / "altere.ipynb", "ligne 1\r\nligne 3\r\n")
+    pattern = "\\A\\s*(.*?)\\s*\\Z"
+
+    def _entry(rust_notebook: str, rust_transform: str) -> list[dict]:
+        return [{
+            "name": "fins de ligne", "python": "python.ipynb",
+            "rust": rust_notebook,
+            "measures": [{
+                "id": "texte", "reference": "python", "tolerance": 0,
+                "sides": {
+                    "python": {"cell": 0, "pattern": pattern, "transform": "text"},
+                    "rust": {"cell": 0, "pattern": pattern,
+                             "transform": rust_transform},
+                }}]}]
+
+    registry = _write_registry(tmp_path / "r_lf", _entry("windows.ipynb", "text_lf"))
+    rc, report = crc.run(registry, root)
+    assert rc == 0, report["entries"][0]["findings"]
+    assert report["entries"][0]["measures"][0]["status"] == "OK"
+
+    registry = _write_registry(tmp_path / "r_raw", _entry("windows.ipynb", "text"))
+    rc, report = crc.run(registry, root)
+    assert rc == 1, "sous `text` brut, CRLF et LF ne sont pas le meme texte"
+    assert report["entries"][0]["measures"][0]["status"] == "DIVERGENCE"
+
+    registry = _write_registry(tmp_path / "r_alt", _entry("altere.ipynb", "text_lf"))
+    rc, report = crc.run(registry, root)
+    assert rc == 1, "`text_lf` ne doit pas masquer un contenu different"
+
+
 def test_les_etiquettes_se_comparent_independantement_de_leur_ordre(tmp_path):
     """Transformation `labels` : deux cores qui portent les MEMES etiquettes
     dans un ordre different sont conformes.
@@ -406,6 +445,49 @@ def test_un_ensemble_d_etiquettes_different_est_detecte(tmp_path):
     mesure = report["entries"][0]["measures"][0]
     assert mesure["status"] == "DIVERGENCE"
     assert any("rust != python" in f for f in mesure["failures"])
+
+
+def test_le_registre_entier_est_conforme_et_ne_retrecit_pas():
+    """Le registre REEL, en entier, ne rend aucune divergence.
+
+    Et surtout il ne retrecit pas : un registre qui perdrait des triplets
+    resterait vert en couvrant moins de carnets. Le plancher fixe ici rend cet
+    effondrement rouge, parce que c'est une perte de couverture, pas une
+    conformite.
+
+    Mesure a la livraison : 91 entrees declarees, 91 conformes, 0 divergence.
+    """
+    rc, report = crc.run(REGISTRY, ROOT)
+
+    assert rc == 0, [e["findings"] for e in report["entries"] if e["findings"]]
+    assert report["divergences"] == 0
+    assert report["conformes"] == len(report["entries"])
+    assert len(report["entries"]) >= 90, (
+        f"le registre reel ne couvre plus que {len(report['entries'])} "
+        "triplet(s) : la couverture a recule, ce n'est pas une conformite")
+    assert all(e["status"] == "OK" for e in report["entries"]), (
+        [e["name"] for e in report["entries"] if e["status"] != "OK"])
+
+
+def test_le_rapport_json_decrit_le_registre_entier(capsys):
+    """`--json` rend un rapport PARSABLE decrivant le registre ENTIER.
+
+    Le rapport JSON est l'interface de l'organe pour ses consommateurs
+    automatises (cable CI, sweep). Il doit donc decrire tous les triplets,
+    pas une selection, et rester lisible par un tiers : c'est ce que controle
+    ce temoin.
+    """
+    rc = crc.main(["--json"])
+
+    assert rc == 0
+    report = json.loads(capsys.readouterr().out)
+    assert report["divergences"] == 0
+    assert report["conformes"] == len(report["entries"])
+    assert len(report["entries"]) >= 90, (
+        "le rapport JSON doit decrire le registre entier, pas une selection")
+    assert all(e["status"] == "OK" for e in report["entries"])
+    assert all(e["source"] for e in report["entries"]), (
+        "chaque entree du rapport doit nommer son fichier de registre")
 
 
 if __name__ == "__main__":
