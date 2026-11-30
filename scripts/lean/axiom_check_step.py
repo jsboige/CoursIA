@@ -320,11 +320,49 @@ for mod in modules:
 # individual root aggregators (handled above via empty_reason). Neutre
 # for lean-knot.yml / lean-conway.yml: none of their target modules
 # enumerate zero.
-if total_enumerated == 0:
+#
+# The rule now distinguishes WHY every module came back empty, because
+# two different lakes looked identical to it (measured on #29362, the
+# option D split of `differential_lean`):
+#
+#   - a lake where the empty enumeration is UNEXPLAINED -- the class the
+#     guard exists for (a target-modules / module-resolution gap);
+#   - a lake whose every module is POSITIVELY classified
+#     `declaration_free_module` by `_classify_empty_enumeration` -- a
+#     build-witness lake with nothing to gate. After the split,
+#     `differential_lean` keeps only `DifferentialTour` and
+#     `DifferentialTour_en`: 3 imports each, no declaration by design.
+#     Its gate is vacuous by construction, and the old rule would have
+#     kept that leg red for EVERY future PR touching the gate
+#     (self-cover dispatches all lakes).
+#
+# The classification is a MEASUREMENT on the parsed module, not an
+# exclusion list -- the objection that sank the per-lake list at module
+# level (ai-01: "a list rots and does not scale to 20 lakes") does not
+# apply here, since nothing is named. Two cases still fail: an EMPTY
+# module list (an explicit `target-modules: ""` -- the gate really
+# inspected nothing; the `*` derivation already exits earlier), and a
+# lake where a zero declaration is NOT declared free by design (already
+# a per-module FAIL above; kept here so the lake-level wording names the
+# same cause if that per-module branch is ever relaxed).
+if total_enumerated == 0 and not modules:
+    all_clean = False
+    print("FAIL: lake-level non-vacuity -- the target-module list is "
+          "EMPTY, so the gate inspected nothing (check target-modules / "
+          "module resolution).")
+elif total_enumerated == 0 and len(zero_decl_design) != len(modules):
     all_clean = False
     print(f"FAIL: lake-level non-vacuity -- all {len(modules)} "
-          f"module(s) enumerated zero declarations (the gate inspected "
-          f"nothing; check target-modules / module resolution).")
+          f"module(s) enumerated zero declarations, and "
+          f"{len(modules) - len(zero_decl_design)} of them are not "
+          f"declaration-free by design (the gate inspected nothing; "
+          f"check target-modules / module resolution).")
+elif total_enumerated == 0:
+    print(f"NOTE: lake-level vacuity by design -- all {len(modules)} "
+          f"module(s) are declaration-free modules (a build-witness "
+          f"lake: there is nothing to gate). Non-fatal, and not a "
+          f"relaxation of the sorry/axiom rule: a declaration landing "
+          f"in one of them re-arms the gate on the next run.")
 
 print()
 if zero_decl_design:
@@ -343,7 +381,8 @@ else:
     print("FAIL: see per-module breakdown above "
           "(`error:` for build/lookup failures, "
           "`empty_reason` != declaration_free_module for a source gap, "
-          "lake-level non-vacuity if every module enumerated zero, "
+          "lake-level non-vacuity if the module list is empty or if a "
+          "zero enumeration is not declaration-free by design, "
           "`forbidden:` for axiom violations"
           + (", `has_sorry:` for sorryAx)." if fail_on_sorry else ")."))
     sys.exit(1)
