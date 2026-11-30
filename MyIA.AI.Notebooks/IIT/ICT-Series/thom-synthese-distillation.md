@@ -63,7 +63,7 @@ récupérer — avec le distinguo explicite matrice (c.728y+34) vs synthèse
 | **Saillance** $s$ | Ce qui est perceptiblement présent dans l'écoulement | conceptuel, déjà nommé | socle strate 6 (Nom = saillance 0-valent) |
 | **Prégnance** $\pi$ | Ce qui donne de l'importance (charge, valence) | conceptuel, déjà nommé | socle strate 6 (Verbe = prégnance 1-4 actants) |
 | **Représentation** $q$ | Ce que le système croit de la cause/du futur ; `p̂` = cas simple (croyance réduite à un point) | [ICT-10](ICT-10-CatastropheGrammar-Python.ipynb), [ICT-12](ICT-12-ValenceFieldsAndAnimats/ICT-12-ValenceFieldsAndAnimats-Python.ipynb), [ICT-14](ICT-14-FreeEnergySurprise-Python.ipynb) | déjà mesurée (cf. lacet de prédation Ch.4 §C) |
-| **Workspace** $W$ | Ce qui rend des composantes disponibles à d'autres mécanismes | [ICT-24](ICT-24-WorkspaceIgnition-Python.ipynb) (livré Gates 22-23, dissociation documentée) | transversal |
+| **Workspace** $W$ | Ce qui rend des composantes disponibles à d'autres mécanismes | [ICT-24](lentilles/ICT-24-WorkspaceIgnition-Python.ipynb) (livré Gates 22-23, dissociation documentée) | transversal |
 
 Le présent document ne reproduit pas la matrice
 [`docs/ict/dissociations-matrix.md`](../../../docs/ict/dissociations-matrix.md)
@@ -995,7 +995,7 @@ $h(Z)$ est une courbe du plan BP.
 4. **SNS = espace de contrôle quotienté.** Lire le SNC comme un
    quotient $h(Z)$ de l'espace de contrôle local fournit un cadre pour
    [ICT-19b](ICT-19b-EnjeuBattery-Raffinement-Python.ipynb)
-   / [ICT-24](ICT-24-WorkspaceIgnition-Python.ipynb)
+   / [ICT-24](lentilles/ICT-24-WorkspaceIgnition-Python.ipynb)
    : un **workspace** $W$ est, morphologiquement, une projection-quotient
    qui sélectionne quelles activités locales deviennent globalement
    communicables (arcs rapides $S_gT$) et lesquelles restent locales
@@ -1374,7 +1374,7 @@ extension, pas une redite.
   — triade moyen / fin / enjeu, dissociation $\sigma$ / Levin.
 - [ICT-19b](ICT-19b-EnjeuBattery-Raffinement-Python.ipynb)
   — Gray-Scott S4, mesure espace de champ.
-- [ICT-24](ICT-24-WorkspaceIgnition-Python.ipynb)
+- [ICT-24](lentilles/ICT-24-WorkspaceIgnition-Python.ipynb)
   — workspace $W$ (Gates 22-23 livrés, dissociation documentée).
 - [ICT-Argumentation-BeliefTrajectories-Python](ICT-Argumentation-BeliefTrajectories-Python.ipynb)
   — 5 classes Argumentum (espèces thomiennes).
