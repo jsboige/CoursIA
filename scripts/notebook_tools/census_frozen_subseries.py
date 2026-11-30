@@ -225,9 +225,6 @@ class FamilyReport:
         }
 
 
-# --------------------------------------------------------------------------
-# L'UNITE : la famille numerotee
-# --------------------------------------------------------------------------
 
 def family_of(rel_path: Path) -> Family | None:
     """La famille numerotee d'un carnet, ou None s'il n'en porte pas.
@@ -318,9 +315,6 @@ def concept_of(rel_path: Path) -> str:
     return strip_lang(rel_path.name)
 
 
-# --------------------------------------------------------------------------
-# LA DATE : la naissance (le dernier AJOUT), pas le dernier commit
-# --------------------------------------------------------------------------
 
 def _git(repo_root: Path, args: list[str]) -> subprocess.CompletedProcess:
     return subprocess.run(["git", "-C", str(repo_root), *args],
@@ -397,9 +391,6 @@ def birth_dates(repo_root: Path, notebooks_root: Path,
     return naissances
 
 
-# --------------------------------------------------------------------------
-# LE PLAN : le README de la serie
-# --------------------------------------------------------------------------
 
 def readme_for(repo_root: Path, rel_path: Path,
                notebooks_root: Path) -> Path | None:
@@ -455,9 +446,6 @@ def plan_in(readme_text: str, family: Family,
     return False, None
 
 
-# --------------------------------------------------------------------------
-# L'ISSUE : l'issue ouverte qui porte la famille
-# --------------------------------------------------------------------------
 
 def open_issues(repo_root: Path) -> tuple[list[tuple[int, str]], bool]:
     """Les issues ouvertes du depot : un seul appel `gh`, degrade proprement.
@@ -480,9 +468,6 @@ def open_issues(repo_root: Path) -> tuple[list[tuple[int, str]], bool]:
     return [(int(i["number"]), str(i.get("title") or "")) for i in brut], True
 
 
-# --------------------------------------------------------------------------
-# LE RECENSEMENT
-# --------------------------------------------------------------------------
 
 def _exclu(rel_path: str, notebooks_root: Path) -> str | None:
     """La racine ecartee de ce carnet, ou None.
@@ -618,10 +603,13 @@ def census(repo_root: Path, notebooks_root: Path, *,
         rapport.open_issues = [num for num, titre in issues
                                if cible in titre.lower()]
 
-    # Le verdict.
+    # Sans mesure des issues, aucune famille n'est dispatchable.
     for rapport in familles.values():
         rapport.frozen, rapport.reason = _verdict(rapport, seuil,
                                                    max_notebooks)
+        if not issues_disponibles and rapport.frozen:
+            rapport.frozen = False
+            rapport.reason = "issues ouvertes inconnues : mesure indisponible"
 
     liste = sorted(familles.values(), key=lambda r: r.family.key)
     figees = [r for r in liste if r.frozen]
@@ -694,9 +682,6 @@ def _verdict(rapport: FamilyReport, seuil: datetime,
                   f"aucune issue ouverte")
 
 
-# --------------------------------------------------------------------------
-# LES SORTIES
-# --------------------------------------------------------------------------
 
 def dashboard_line(report: dict) -> str:
     """La ligne de tableau de bord : un compte, et ce qui le cause."""
@@ -710,6 +695,9 @@ def dashboard_line(report: dict) -> str:
             f"{params['frozen_days']} j, max {params['max_notebooks']} "
             f"carnets ; non canoniques : "
             f"{totaux.get('non_canonical_notebooks', 0)} ; exclusions : {exclus})")
+    if not params["issues_available"]:
+        base += " ; issues ouvertes inconnues : NON DISPATCHABLE "
+        base += "(mesure indisponible, aucun resultat valide)"
     if not figees:
         return base
     apercu = ", ".join(f["family"] for f in figees[:8])

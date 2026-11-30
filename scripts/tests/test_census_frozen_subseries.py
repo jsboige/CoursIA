@@ -303,6 +303,18 @@ def test_controle_negatif_une_issue_ouverte_sort_la_figuree(tmp_path):
     assert "SerieA-01" not in {f["family"] for f in report["frozen_families"]}
 
 
+def test_issues_indisponibles_ne_produisent_aucune_famille_dispatchable(tmp_path):
+    racine = _mini_depot(tmp_path)
+    report = census.census(racine, racine / "MyIA.AI.Notebooks", now=NOW,
+                            issues=[], with_issues=False)
+    assert report["params"]["issues_available"] is False
+    assert report["frozen_families"] == []
+    famille = next(f for f in report["families"] if f["family"] == "SerieA-01")
+    assert famille["frozen"] is False
+    assert "issues ouvertes inconnues" in famille["reason"]
+    assert "NON DISPATCHABLE" in census.dashboard_line(report)
+
+
 def test_les_jumeaux_ne_comptent_pour_qu_un_carnet(tmp_path):
     """SerieC porte deux FICHIERS mais un seul carnet enseigne."""
     racine = _mini_depot(tmp_path)
