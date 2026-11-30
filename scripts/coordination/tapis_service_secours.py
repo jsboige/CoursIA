@@ -80,11 +80,11 @@ def ecrire_lecture(metas: list[dict], prs: list[dict], citations: dict,
 
 
 def motif_de(cause: object) -> str:
-    """Le motif d'un repli : l'exception de lecture, ou un texte libre."""
+    """Le motif d'un repli : l'exception de lecture, la cause NOMMEE, ou un texte."""
     if isinstance(cause, gh_bulk.LectureIncomplete):
         return (f"lecture incomplete ({cause.lecture}, page {cause.page}) : "
                 f"{cause.cause}")
-    return str(cause)
+    return str(cause.get("motif") or cause) if isinstance(cause, dict) else str(cause)
 
 
 def repli_borne(lane: str, grains: int, maintenant: datetime, jours: int,
@@ -109,8 +109,9 @@ def repli_borne(lane: str, grains: int, maintenant: datetime, jours: int,
             f"rien n'est servi, re-tirez")
     print(f"{NOTE_REPLI} servi : cause={motif}; cache_age={age_h:.1f} h; "
           f"lu_a={lu_a}", file=sys.stderr)
-    rapport, code = tapis_repli.replir(lane, grains, maintenant, jours, graine,
-                                       depot, echeance=echeance)
+    rapport, code = tapis_repli.replir(
+        lane, grains, maintenant, jours, graine, depot, echeance=echeance,
+        cause=cause if isinstance(cause, dict) else None)
     repli = rapport.setdefault("repli", {})
     repli.update({"cache_age_h": round(age_h, 1), "lu_a": lu_a,
                   "tirage_session": False, "cause": motif})
