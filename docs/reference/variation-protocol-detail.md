@@ -394,3 +394,19 @@ Les genres de CONTENU ne relèvent pas de G-VAR-3 : un spécialiste Lean qui enc
 #### L78 — « Tell décisif » de l'exception #14357 (2e passe)
 
 Le litmus LIGHT reste le révélateur : un grain **générable en scannant l'instance d'à-côté** est bloqué au merge-gate **même sous une étiquette DEEP**. Le cœur anti-gaming : [L29](#l29--litmus-light--le-cœur-anti-gaming).
+
+## Déporté de `.claude/rules/variation-protocol.md` — amincissement #29600 (2026-11-30)
+
+Passages sortis de la règle toujours chargée (campagne d'amincissement #29600) : récits, notes datées, tables d'état mesuré et mécanismes. La règle garde la prescription et pointe vers l'ancre correspondante ci-dessous. Aucun mot n'est réécrit.
+
+### slim-29600-meta-atelier
+
+*Un genre META n'est pas inférieur — ancienne ligne 44 de la règle, verbatim.*
+
+Un genre META n'est pas inférieur, mais une flotte qui ne produit que du META construit un atelier sans rien y fabriquer ([détail §11](../../docs/reference/variation-protocol-detail.md)).
+
+### slim-29600-deep-15793
+
+*#15793 : le plancher est DEEP, pas « DEEP ou MED » — ancienne ligne 70 de la règle, verbatim.*
+
+  **#15793** : le plancher est **DEEP**, pas « DEEP ou MED » — motif et contre-poids anti-inflation (`TIER-INFLATION`) : [détail §12](../../docs/reference/variation-protocol-detail.md).
