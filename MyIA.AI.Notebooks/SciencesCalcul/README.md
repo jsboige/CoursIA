@@ -76,4 +76,4 @@ Quelques carnets mêlent l'outillage et un sujet — capstones, ateliers, compag
 - [Lean-20-Capstone-Digestions-Tao-Python](../SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-Python.ipynb) — un capstone qui digère un travail formel
 - [Lean-20-Capstone-Digestions-Tao-CSharp](../SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-CSharp.ipynb) — le même capstone, en C#
 - [Lean-37-Capstone-Serre100](../SymbolicAI/Lean/Lean-37-Capstone-Serre100.ipynb) — le capstone d'une sous-série
-- [VERIF-04-Calibration-Native-Companion](../SymbolicAI/Lean/VERIF-04-Calibration-Native-Companion.ipynb) — la calibration de la confiance dans les preuves, appliquée à un sujet
+- [VERIF-04-Calibration-Native-Companion](../SymbolicAI/Lean/VERIF/VERIF-04-Calibration-Native-Companion.ipynb) — la calibration de la confiance dans les preuves, appliquée à un sujet
