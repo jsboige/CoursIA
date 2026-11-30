@@ -61,32 +61,32 @@ Les carnets suivants approfondissent ce palier.
 
 - **00b** — [RLPT-00b — Biais de dataset](RLPT-00b-Biais-Dataset-Preferences-Python.ipynb)
   - *Ce qu'on y apprend* : Trois biais injectés à paramètres connus, dégât mesuré contre oracle, mitigations confrontées au seuil 2σ.
-  - *Noyau* : python3. *Durée annoncée* : non annoncée ; le carnet ne chronomètre pas son exécution.
+  - *Noyau* : python3. *Durée annoncée* : non annoncée.
   - *Mesures dans le carnet* : accord à l'oracle 0,647 ± 0,018 sans biais injecté (plafond 0,699), 0,583 ± 0,017 avec le biais de longueur ; sur la configuration aux trois biais (0,582 ± 0,013), les mitigations valent +0,021 (swap), −0,028 (orthogonalisation de longueur), 0,000 (longueur contrôlée), +0,008 (annotator embedding) et +0,036 (swap + annotator embedding).
   - *Prérequis en plus* : le monde de RLPT-00, qu'il reprend à longueurs variables (sa section 1).
 - **00c** — [RLPT-00c — Anatomie d'un reward hacking](RLPT-00c-Anatomie-Reward-Hacking-Python.ipynb)
   - *Ce qu'on y apprend* : Un hack **qui prend** : PPO from scratch sur proxy biaisé, bras de contrôle qui isolent la cause.
-  - *Noyau* : coursia-ml-training. *Durée annoncée* : non annoncée ; le carnet ne chronomètre pas son exécution.
+  - *Noyau* : coursia-ml-training. *Durée annoncée* : non annoncée.
   - *Mesures dans le carnet* : qualité finale 0,0167 avec le proxy biaisé, contre 0,9902 pour le bras à longueur contrôlée et 0,9888 pour le bras oracle (écart +0,9735).
   - *Prérequis en plus* : le monde de RLPT-00 ; la boucle PPO est écrite dans le carnet lui-même (sa section 5).
 - **00d** — [RLPT-00d — RewardTrainer TRL](RLPT-00d-Reward-Trainer-TRL-Python.ipynb)
   - *Ce qu'on y apprend* : Le monde de RLPT-00 sous `trl.RewardTrainer` : une seule variable, le harnais.
-  - *Noyau* : python3. *Durée annoncée* : non annoncée ; 45,6 s en moyenne par entraînement sous le harnais.
-  - *Mesures dans le carnet* : écart d'exactitude +0,012 entre les deux chemins (1,4 écarts-types) ; sur la graine 0, 41,0 s sous `trl.RewardTrainer` contre 6,9 s pour la boucle maison (rapport 5,95×).
+  - *Noyau* : python3. *Durée annoncée* : non annoncée.
+  - *Mesures dans le carnet* : écart d'exactitude +0,012 entre les deux chemins (1,4 écarts-types).
   - *Prérequis en plus* : le monde de RLPT-00, repris verbatim (sa section 1), et son reward model écrit à la main, dont le harnais impose un autre contrat de modèle (sa section 3).
 - **00e** — [RLPT-00e — DPO TRL](RLPT-00e-DPO-TRL-Python.ipynb)
   - *Ce qu'on y apprend* : `trl.DPOTrainer` contre DPO maison et reward explicite, à budget égal, lus contre le plafond de Bayes ; verdict multi-graines imprimé : `INCONCLUSIVE`.
-  - *Noyau* : python3. *Durée annoncée* : non annoncée ; 120,8 s en moyenne par entraînement `trl.DPOTrainer`.
-  - *Mesures dans le carnet* : sur quatre graines, DPO maison 0,672 ± 0,013 et `trl.DPOTrainer` 0,673 ± 0,014, pour un plafond de Bayes de 0,696 ± 0,004 ; 6,8 s contre 120,8 s par run.
+  - *Noyau* : python3. *Durée annoncée* : non annoncée.
+  - *Mesures dans le carnet* : sur quatre graines, DPO maison 0,672 ± 0,013 et `trl.DPOTrainer` 0,673 ± 0,014, pour un plafond de Bayes de 0,696 ± 0,004.
   - *Prérequis en plus* : le monde synthétique de RLPT-00, repris tel quel, et la recette de son reward model (son bras A).
 - **00f** — [RLPT-00f — GRPO TRL contre PPO maison](RLPT-00f-GRPO-TRL-contre-PPO-Maison-Python.ipynb)
   - *Ce qu'on y apprend* : Budget apparié entre la boucle PPO maison et `trl.GRPOTrainer` : les deux bras apprennent, de la même quantité, et le verdict imprimé est INCONCLUSIVE ; ce qui change est la baseline de l'avantage — value net appris contre moyenne du groupe — et les seuls écarts francs sont le coût et l'interface.
-  - *Noyau* : python3. *Durée annoncée* : non annoncée ; 121 s (boucle maison) et 80 s (`trl`) en moyenne par run.
+  - *Noyau* : python3. *Durée annoncée* : non annoncée.
   - *Mesures dans le carnet* : gain +0,635 ± 0,100 pour la boucle PPO maison contre +0,605 ± 0,074 pour `trl.GRPOTrainer`, soit un écart de −0,030 pour 2σ = 0,200.
   - *Prérequis en plus* : ceux que sa bannière énumère — RLPT-00 (le monde synthétique et le reward model Bradley-Terry, repris verbatim), RLPT-01 (PPO from scratch) et RLPT-00e (le geste SOTA côté offline, même monde).
 - **00g** — [RLPT-00g — PPO avec GAE, troisième bras](RLPT-00g-PPO-TRL-Experimental-Python.ipynb)
   - *Ce qu'on y apprend* : Le troisième bras de la comparaison en ligne : PPO avec GAE, sur le même monde symbolique que le RLPT-00f. Le carnet mesure que la surface `trl.experimental.ppo` a été retirée du paquet en `trl` 1.13.0, et présente sa boucle PPO comme une copie pédagogique déclarée de l'algorithme de Schulman 2017. Sa conclusion lit un résultat négatif et stable, et en situe la cause dans la value net.
-  - *Noyau* : python3. *Durée annoncée* : non annoncée ; 97,1 s pour la boucle itérative chronométrée.
+  - *Noyau* : python3. *Durée annoncée* : non annoncée.
   - *Mesures dans le carnet* : scores finaux 0,367 / 0,301 / 0,462 / 0,501 sur quatre graines, moyenne 0,408 ± 0,079, gain −0,078 contre la baseline.
   - *Prérequis en plus* : ceux que sa bannière énumère — RLPT-00 (monde synthétique) et RLPT-00f (comparatif maison vs GRPO, même monde).
 
@@ -97,7 +97,7 @@ L'algorithme écrit de bout en bout, sur un modèle de langage jouet.
 **01** — [RLPT-01 — PPO RLHF petit modèle](RLPT-01-PPO-RLHF-Petit-Modele-Python.ipynb)
 
 - *Ce qu'on y apprend* : PPO from scratch, char-level, pénalité KL contre la politique SFT, multi-graines.
-- *Noyau* : python3. *Durée annoncée* : non annoncée ; le carnet ne chronomètre pas son exécution.
+- *Noyau* : python3. *Durée annoncée* : non annoncée.
 - *Mesures dans le carnet* : quatre graines (0, 1, 7, 42) : reward final 1,000 chacune, KL finale 0,387 à 0,513 ; balayage de β : KL finale 0,67 / 0,41 / 0,28 pour β = 0,05 / 0,50 / 2,00.
 
 ### Autour de 02
@@ -107,7 +107,7 @@ Le passage du monde jouet au vrai modèle de langage, avec une récompense véri
 **02** — [RLPT-02 — GRPO minimal](RLPT-02-GRPO-Minimal-Python.ipynb)
 
 - *Ce qu'on y apprend* : GRPO sur Qwen3.5-0.8B local, récompense arithmétique vérifiable, générations groupées sans critic.
-- *Noyau* : coursia-ml-training. *Durée annoncée* : non annoncée ; 1,5 min d'entraînement (40 pas), lus dans ses sorties.
+- *Noyau* : coursia-ml-training. *Durée annoncée* : non annoncée.
 - *Mesures dans le carnet* : VRAM pic 0,92 Go ; exactitude en greedy 0,88 avant et après entraînement (16 prompts), en sampling 0,69 avant et 0,62 après ; quatre graines : reward moyen 0,438 à 0,667.
 - *Renvoi* : le carnet ouvre par une section « Frontière avec GenAI/PostTraining » (voir « Pour aller plus loin »).
 
@@ -118,7 +118,7 @@ Le contrepoint du 00c : un hack que l'on construit, et trois voies pour essayer 
 **03** — [RLPT-03 — Reward hacking](RLPT-03-Reward-Hacking-Python.ipynb)
 
 - *Ce qu'on y apprend* : Trois voies pour déclencher le hack sur récompense vérifiable faillible, détection, inoculation.
-- *Noyau* : coursia-ml-training. *Durée annoncée* : non annoncée ; 0,3 min, 1,5 min et 0,7 min pour ses trois entraînements.
+- *Noyau* : coursia-ml-training. *Durée annoncée* : non annoncée.
 - *Mesures dans le carnet* : exactitude en greedy 0,66 sur le prompt propre et 0,28 sur le prompt contaminé avant entraînement ; 0,78 puis 0,81 sur le prompt propre après les deux premiers bras ; 0,22 en exact et 0,06 en recopie sur le prompt contaminé après le second ; 0,88 sur le prompt propre après le troisième.
 - *Renvoi* : le carnet ouvre par une section « Frontière avec GenAI/PostTraining » (voir « Pour aller plus loin »).
 
@@ -129,7 +129,7 @@ La sortie du parcours : la même tâche et le même budget pour deux stratégies
 **04** — [RLPT-04 — DPO offline contre GRPO online](RLPT-04-DPO-Offline-contre-GRPO-Online-Python.ipynb)
 
 - *Ce qu'on y apprend* : Même tâche conversationnelle, même budget, préférences auto-fabriquées, Diebold-Mariano.
-- *Noyau* : coursia-ml-training. *Durée annoncée* : non annoncée ; 2,6 min (DPO) et 2,8 min (GRPO) pour le premier couple, 3,3 à 4,2 min par entraînement sur les quatre graines.
+- *Noyau* : coursia-ml-training. *Durée annoncée* : non annoncée.
 - *Mesures dans le carnet* : exactitude en greedy 0,792 après DPO et 0,771 après GRPO, contre 0,729 avant entraînement ; sur quatre graines, 0,792 à 0,812 pour DPO et 0,771 à 0,812 pour GRPO ; test de Diebold-Mariano : statistique −1,701, p = 0,0905 ; verdict imprimé : `INCONCLUSIVE`.
 
 ## Installation — pratique, tous niveaux
