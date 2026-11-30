@@ -45,7 +45,14 @@ Limites documentees : une mention de PROSE sans extension (le stem du
 fichier) n'est pas attrapee ; les formes en backslash ne sont pas cherchees
 (le depot ecrit ses chemins en slashs) ; les artefacts derives regeneres par
 l'automatisation (COURSE_CATALOG.generated.*, translations/) sont exclus --
-leur regeneration a lieu au merge, pas dans la PR (mesure #27538). Une cible
+leur regeneration a lieu au merge, pas dans la PR (mesure #27538). Deux
+classes de consommateurs vivent aussi cote main, pas dans la branche : les
+pages portant l'en-tete « FICHIER GENERE » (docs/curriculum/*, regenerees
+chaque jour par catalog-cron.yml) sont exclues par lecture du blob ; les
+fichiers possedes par un organe de fraicheur dedie (_quarto.yml,
+pyodide-refus.tsv, manifeste-dependances.json) sont exclus en nommant
+l'organe -- un second verdict y serait un doublon contradictoire (CR ai-01
+du 30/11 sur cette PR). Une cible
 URL-encodee (`serie/My%20Notebook.ipynb`) echappe aussi a la preselection : la
 recherche `git grep -F` porte sur le basename litteral, espaces compris, qui
 n'apparait pas dans le blob encode -- mesure du verdict Hermes du 24/11 sur
@@ -74,6 +81,32 @@ REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__fi
 # main, cf catalog-pr-hygiene ; traductions derivees, cf #27538).
 DERIVED_PREFIXES = ("translations/",)
 DERIVED_BASENAME_PREFIXES = ("COURSE_CATALOG.generated", "CURRICULUM.generated")
+
+# En-tete pose par les generateurs de pages en TETE de fichier (les 5 pages
+# docs/curriculum/*.md l'ecrit en ligne 2, dans un commentaire HTML) : la
+# page est derivee du catalogue (generate_parcours.py) et regeneree chaque
+# jour sur main par catalog-cron.yml -- une PR de renommage la laisse
+# volontairement en retard, sa regeneration a lieu au merge. Recherche bornee
+# aux 3 premieres lignes : le marqueur n'est reconnu qu'en en-tete, pas dans
+# une prose qui le mentionnerait plus bas (CR ai-01 du 30/11 sur cette PR).
+GENERATED_HEADER_MARKER = "FICHIER GENERE"
+GENERATED_HEADER_LINES = 3
+
+# Fichiers possedes par un organe de regeneration / fraicheur dedie : leur
+# fraicheur a DEJA sa propre garde -- un second verdict de cette part produirait
+# deux verdicts contradictoires pour un meme defaut (l'un bloquant, l'autre
+# consultatif), en contrariant le choix deja fait pour la liste Quarto (CR
+# ai-01 du 30/11). Cle = chemin, valeur = l'organe proprietaire (citations
+# portees dans le rapport pour trace).
+ORGAN_OWNED_PATHS: dict[str, str] = {
+    "_quarto.yml":
+        "regen_quarto_render.py / garde quarto-render-list-freshness",
+    "docs/reference/pyodide-refus.tsv":
+        "pyodide_eligibility.py / garde pyodide-census-freshness "
+        "(regen main par derived-pages-cron.yml depuis #29504)",
+    "docs/curriculum/manifeste-dependances.json":
+        "dependency_manifest.py / regen main par learning-image-ghcr.yml",
+}
 
 # Extensions dont le contenu n'est pas du texte cherchable.
 BINARY_SUFFIXES = {
@@ -126,6 +159,19 @@ def is_historical_record(path: str) -> bool:
     if "rename-ledger" in name:
         return True
     return "fixtures" in path.split("/") and "snapshot" in name
+
+
+def is_generated_page(blob: str) -> bool:
+    """Vrai si le blob porte l'en-tete « FICHIER GENERE » en tete de fichier.
+
+    Les pages de parcours (docs/curriculum/*.md) sont derivees par
+    generate_parcours.py et regenerees sur main par catalog-cron.yml : une
+    reference a un chemin retire n'y pend pas, la page est reecrite au merge.
+    Meme regime que les derives, detecte generalement par l'en-tete plutot que
+    par une liste de chemins qui se deriverait a la prochaine page ajoutee.
+    """
+    head = blob.splitlines()[:GENERATED_HEADER_LINES]
+    return any(GENERATED_HEADER_MARKER in line for line in head)
 
 
 def read_blobs_batch(tree_oids: dict[str, str], paths: list[str]) -> dict[str, bytes]:
@@ -312,6 +358,20 @@ def self_test() -> int:
         failures.append("consommateur vivant confondu avec un registre")
     if is_historical_record("scripts/tests/fixtures_x/notasnapshot.json"):
         failures.append("fixture non-snapshot confondu avec un registre")
+    # pages generees : l'en-tete en TETE de fichier est reconnu, une mention
+    # de prose plus bas ne l'est pas
+    if not is_generated_page(
+            "<!--\n  FICHIER GENERE — ne pas editer a la main.\n-->\n# Parcours\n"):
+        failures.append("en-tete page generee non reconnu")
+    if is_generated_page(
+            "# Parcours\n\nIntro.\n\nRappel : une page FICHIER GENERE ne s'edite "
+            "pas a la main.\n"):
+        failures.append("mention de prose prise pour un en-tete")
+    # fichiers possedes par un organe de fraicheur dedie
+    if ("_quarto.yml" not in ORGAN_OWNED_PATHS
+            or "docs/reference/pyodide-refus.tsv" not in ORGAN_OWNED_PATHS
+            or "docs/curriculum/manifeste-dependances.json" not in ORGAN_OWNED_PATHS):
+        failures.append("ORGAN_OWNED_PATHS incomplet")
     # couverture par occurrence : le nouveau chemin couvre le basename
     tree = {"new/x.txt", "other/keep.txt"}
     if occurrence_uncovered("voir [x](new/x.txt)", "x.txt", "", tree):
@@ -407,10 +467,17 @@ def main(argv: list[str] | None = None) -> int:
     prefix = f"{head}:"
     candidates = [ln[len(prefix):] for ln in r.stdout.splitlines()
                   if ln.startswith(prefix)]
-    consumers = [p for p in candidates
-                 if p not in new_sides and p not in removed and not is_derived(p)
-                 and not is_historical_record(p)
-                 and os.path.splitext(p)[1].lower() not in BINARY_SUFFIXES]
+    consumers: list[str] = []
+    skipped_organ = 0
+    for p in candidates:
+        if (p in new_sides or p in removed or is_derived(p)
+                or is_historical_record(p)
+                or os.path.splitext(p)[1].lower() in BINARY_SUFFIXES):
+            continue
+        if p in ORGAN_OWNED_PATHS:
+            skipped_organ += 1
+            continue
+        consumers.append(p)
 
     # Lecture des contenus candidats en UN seul sous-processus (git
     # cat-file --batch) : la pres election git grep rend des dizaines a des
@@ -421,7 +488,7 @@ def main(argv: list[str] | None = None) -> int:
     # desynchronisee sur un README de GenAI/Audio).
     blobs = read_blobs_batch(tree_oids, consumers)
     findings: list[dict[str, str]] = []
-    scanned = skipped_big = 0
+    scanned = skipped_big = skipped_generated = 0
     for path in consumers:
         data = blobs.get(path)
         if data is None:
@@ -432,6 +499,9 @@ def main(argv: list[str] | None = None) -> int:
             skipped_big += 1
             continue
         blob = data.decode("utf-8", "replace")
+        if is_generated_page(blob):
+            skipped_generated += 1
+            continue
         scanned += 1
         if not any(b in blob for b in basenames):
             continue
@@ -452,13 +522,19 @@ def main(argv: list[str] | None = None) -> int:
     payload = {
         "base": base, "head": head,
         "removed": sorted(removed), "scanned": scanned,
-        "skipped_oversize": skipped_big, "findings": findings,
+        "skipped_oversize": skipped_big,
+        "skipped_generated": skipped_generated,
+        "skipped_organ": skipped_organ,
+        "findings": findings,
     }
     if args.json:
         print(json.dumps(payload, ensure_ascii=True, indent=1))
     else:
+        organ_list = ", ".join(sorted(ORGAN_OWNED_PATHS))
         print(f"[extraction-orphans] {len(removed)} chemin(s) supprime(s)/deplace(s), "
-              f"{scanned} consommateurs scannes ({skipped_big} trop volumineux).")
+              f"{scanned} consommateurs scannes "
+              f"({skipped_big} trop volumineux, {skipped_generated} pages generees, "
+              f"{skipped_organ} possedes par un organe dedie : {organ_list}).")
         for f in findings:
             print(f"ORPHANED-CONSUMER {f['consumer']} -> {f['removed']} "
                   f"(forme: {f['form']})")

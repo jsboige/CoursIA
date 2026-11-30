@@ -236,5 +236,61 @@ def test_historique_non_signale(tmp_path, monkeypatch):
     assert not any("snapshot" in c for c in consumers), out["findings"]
 
 
+def test_page_generee_non_signalee(tmp_path, monkeypatch):
+    """Une page portant l'en-tete « FICHIER GENERE » en tete de fichier n'est
+    pas un consommateur vivant (regeneree au merge par catalog-cron.yml) ; le
+    MEME contenu SANS l'en-tete reste signale -- l'exclusion est content-based
+    (CR ai-01 du 30/11 sur cette PR), pas une exclusion aveugle par chemin."""
+    header = "<!--\n  FICHIER GENERE — ne pas editer a la main.\n-->\n\n"
+    for idx, with_header in enumerate((True, False)):
+        repo = tmp_path / f"r_gen{idx}"
+        repo.mkdir()
+        _git(repo, "init", "-q")
+        (repo / "serie").mkdir()
+        (repo / "docs").mkdir()
+        (repo / "serie" / "A.ipynb").write_text("{}", encoding="utf-8")
+        (repo / "docs" / "parcours.md").write_text(
+            (header if with_header else "") + "- [A](../serie/A.ipynb)\n",
+            encoding="utf-8")
+        _commit_all(repo, "base")
+        (repo / "serie" / "new").mkdir()
+        _git(repo, "mv", "serie/A.ipynb", "serie/new/A.ipynb")
+        _commit_all(repo, "move")
+        rc, out = _run(repo, monkeypatch)
+        if with_header:
+            assert rc == 0, out["findings"]
+            assert out["skipped_generated"] == 1, out
+        else:
+            assert rc == 1, out["findings"]
+            assert any(
+                f["consumer"].endswith("parcours.md") for f in out["findings"])
+
+
+def test_fichier_organ_owned_non_signale(tmp_path, monkeypatch):
+    """_quarto.yml (liste de rendu, organe quarto-render-list-freshness) n'est
+    pas un consommateur de cette garde : sa fraicheur a DEJA son propre
+    verdict -- un second, contradictoire, bloquerait un renommage sans geste
+    legitime (CR ai-01 du 30/11 sur cette PR)."""
+    repo = tmp_path / "r_organ"
+    repo.mkdir()
+    _git(repo, "init", "-q")
+    (repo / "serie").mkdir()
+    (repo / "serie" / "A.ipynb").write_text("{}", encoding="utf-8")
+    (repo / "_quarto.yml").write_text(
+        "project:\n  render:\n    - serie/A.ipynb\n", encoding="utf-8")
+    (repo / "docs").mkdir()
+    (repo / "docs" / "curriculum").mkdir()
+    (repo / "docs" / "curriculum" / "manifeste-dependances.json").write_text(
+        '{"schema_version": 2, "generated_from": "abc",\n'
+        ' "files": {"serie/A.ipynb": 1}}\n', encoding="utf-8")
+    _commit_all(repo, "base")
+    (repo / "serie" / "new").mkdir()
+    _git(repo, "mv", "serie/A.ipynb", "serie/new/A.ipynb")
+    _commit_all(repo, "move")
+    rc, out = _run(repo, monkeypatch)
+    assert rc == 0, out["findings"]
+    assert out["skipped_organ"] == 2, out
+
+
 def test_self_test_zero_echec():
     assert mod.self_test() == 0
