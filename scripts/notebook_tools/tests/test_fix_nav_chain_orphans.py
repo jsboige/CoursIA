@@ -34,6 +34,8 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import check_notebook_nav_chain as cnc  # noqa: E402
 import fix_nav_chain_orphans as fix  # noqa: E402
+import nav_chain_keys as keys  # noqa: E402
+import nav_chain_plan as navplan  # noqa: E402
 
 SERIES = "MyIA.AI.Notebooks/Serie"
 
@@ -97,66 +99,66 @@ class TestNotionKey:
     """La cle de notion = nom sans le suffixe de noyau final."""
 
     def test_suffix_is_stripped(self):
-        assert fix.notion_key("Search-01-StateSpace-CSharp") == "Search-01-StateSpace"
-        assert fix.notion_key("SL-09-LLM-SymbolicLearning-Python") == "SL-09-LLM-SymbolicLearning"
+        assert keys.notion_key("Search-01-StateSpace-CSharp") == "Search-01-StateSpace"
+        assert keys.notion_key("SL-09-LLM-SymbolicLearning-Python") == "SL-09-LLM-SymbolicLearning"
 
     def test_suffixless_name_is_its_own_key(self):
-        assert fix.notion_key("Search-01-StateSpace") == "Search-01-StateSpace"
+        assert keys.notion_key("Search-01-StateSpace") == "Search-01-StateSpace"
 
     def test_english_twin_shares_the_notion(self):
         # `_en` designe une langue, pas un noyau : c'est la MEME notion, donc
         # le jumeau, mais le libelle du lien sera `English →` (pas
         # "Version Python"), car la cible n'est pas un autre runtime.
-        assert fix.notion_key("01-1-OpenAI-DALL-E-3_en") == "01-1-OpenAI-DALL-E-3"
+        assert keys.notion_key("01-1-OpenAI-DALL-E-3_en") == "01-1-OpenAI-DALL-E-3"
 
 
 class TestLanguageOf:
     """Le libelle de variante annonce le RUNTIME de la cible."""
 
     def test_python_kernelspec(self):
-        assert fix.language_of(_nb("x")) == "Python"
+        assert keys.language_of(_nb("x")) == "Python"
 
     def test_dotnet_kernelspec(self):
-        assert fix.language_of(_nb("x", kernel=".net-csharp")) == "C#"
+        assert keys.language_of(_nb("x", kernel=".net-csharp")) == "C#"
 
     def test_unknown_kernel_is_empty(self):
-        assert fix.language_of({"metadata": {}}) == ""
+        assert keys.language_of({"metadata": {}}) == ""
 
 
 class TestFindNavAnchor:
     """La ligne de navigation se trouve ; tout le reste se refuse."""
 
     def test_navigation_line_is_preferred(self):
-        assert fix.find_nav_anchor(_nb("**Navigation** : [Index](../README.md)")) == (0, 0)
+        assert keys.find_nav_anchor(_nb("**Navigation** : [Index](../README.md)")) == (0, 0)
 
     def test_table_row_is_refused(self):
-        assert fix.find_nav_anchor(_nb("| [Index](../README.md) | [Autre](X.ipynb) |")) is None
+        assert keys.find_nav_anchor(_nb("| [Index](../README.md) | [Autre](X.ipynb) |")) is None
 
     def test_no_navigation_at_all(self):
-        assert fix.find_nav_anchor(_nb("Un texte sans lien.")) is None
+        assert keys.find_nav_anchor(_nb("Un texte sans lien.")) is None
 
     def test_blockquoted_navigation_line_is_accepted(self):
         """Mesure du 2026-11-29 : 8 carnets de GameTheory portent `> **Navigation**`."""
         nb = _nb("> **Navigation** : [<< 02c](X.ipynb) | [Index](README.md)")
-        assert fix.find_nav_anchor(nb) == (0, 0)
+        assert keys.find_nav_anchor(nb) == (0, 0)
 
     def test_prose_line_mentioning_navigation_is_refused(self):
         """Le cas Actuariat-03 : la cellule parle de navigation, la ligne est une
         phrase. Y ecrire un lien de chaine serait un corps de texte."""
         nb = _nb("Dans la sous-serie Actuariat, le cas porte sur la frequence seule ; "
                  "[Actuariat-02](Actuariat-02.ipynb) etend le panorama.")
-        assert fix.find_nav_anchor(nb) is None
+        assert keys.find_nav_anchor(nb) is None
 
     def test_heading_navigation_is_refused(self):
         """`## Navigation` suivi de noms en CODE : la section porte des backticks,
         pas des liens -- un lien ecrit la serait isole."""
         nb = _nb("## Navigation\n\n- Predecesseur : `S01-A.ipynb`")
-        assert fix.find_nav_anchor(nb) is None
+        assert keys.find_nav_anchor(nb) is None
 
     def test_navigation_marker_without_link_is_refused(self):
         """Une ligne de navigation sans lien n'est pas une liste de navigation."""
         nb = _nb("**Navigation**\n\n- Predecesseur : `S01-A.ipynb`")
-        assert fix.find_nav_anchor(nb) is None
+        assert keys.find_nav_anchor(nb) is None
 
 
 class TestCanonicalGuard:
@@ -164,17 +166,17 @@ class TestCanonicalGuard:
 
     def test_canonical_notebook_passes(self, tmp_path):
         path = _write(tmp_path, f"{SERIES}/S01-A.ipynb", "**Navigation** : [Index](../README.md)")
-        assert fix.writable_reason(path) == ""
+        assert keys.writable_reason(path) == ""
 
     def test_non_canonical_notebook_is_refused(self, tmp_path):
         path = _write(tmp_path, f"{SERIES}/S01-A.ipynb", "**Navigation** : [Index](../README.md)")
         path.write_text(json.dumps(json.loads(path.read_text(encoding="utf-8")), indent=4),
                         encoding="utf-8")
-        assert "non canonique" in fix.writable_reason(path)
+        assert "non canonique" in keys.writable_reason(path)
 
     def test_donor_without_navigation_is_refused(self, tmp_path):
         path = _write(tmp_path, f"{SERIES}/S01-A.ipynb", "Un texte sans lien.")
-        assert "sans cellule de navigation" in fix.writable_reason(path)
+        assert "sans cellule de navigation" in keys.writable_reason(path)
 
 
 # Serie de reference : une chaine de quatre carnets, chacun lie au suivant.
@@ -203,7 +205,7 @@ class TestDonorRules:
         """Un jumeau est prefere : le lien de variante lui APPARTIENT."""
         nbs = _tree(tmp_path, CHAIN + [
             ("S02-B-CSharp!", "**Navigation** : [Index](../README.md)")])
-        plan = fix.build_plan(nbs)
+        plan = navplan.build_plan(nbs)
         repair = _by_target(plan)[f"{SERIES}/S02-B-CSharp.ipynb"]
         assert repair["donor"] == f"{SERIES}/S02-B.ipynb"
         assert repair["tier"] == "jumeau"
@@ -213,7 +215,7 @@ class TestDonorRules:
         """Sans jumeau, l'arete existante prouve l'intention : l'arete retour manque."""
         nbs = _tree(tmp_path, CHAIN + [
             ("S05-E", "**Navigation** : [Version Python](S02-B.ipynb)")])
-        plan = fix.build_plan(nbs)
+        plan = navplan.build_plan(nbs)
         repair = _by_target(plan)[f"{SERIES}/S05-E.ipynb"]
         assert repair["donor"] == f"{SERIES}/S02-B.ipynb"
         assert repair["tier"] == "reciproque"
@@ -226,7 +228,7 @@ class TestDonorRules:
             ("S02-B", "**Navigation** : [Version Python](S05-E.ipynb) | [Index](../README.md)"),
             ("S05-E", "**Navigation** : [Version Python](S02-B.ipynb)"),
         ])
-        plan = fix.build_plan(nbs)
+        plan = navplan.build_plan(nbs)
         donors = {(r["target"], r["donor"]) for r in plan["repairs"]}
         assert (f"{SERIES}/S05-E.ipynb", f"{SERIES}/S02-B.ipynb") not in donors
 
@@ -237,7 +239,7 @@ class TestDonorRules:
         orphan = _write(tmp_path, f"{SERIES}/S06-F.ipynb",
                         "**Navigation** : [Index](../README.md)")
         # S06-F n'est ni le suivant ni le precedent de S02-B dans la serie.
-        label = fix._label(nbs[1], orphan, "chaine", nbs + [orphan])
+        label = navplan._label(nbs[1], orphan, "chaine", nbs + [orphan])
         assert "Suivant" not in label
         assert "Precedent" not in label
         assert "S06-F" in label
@@ -245,7 +247,7 @@ class TestDonorRules:
     def test_english_twin_is_labelled_in_english(self, tmp_path):
         nbs = _tree(tmp_path, CHAIN + [
             ("S02-B_en", "**Navigation** : [Index](../README.md)")])
-        plan = fix.build_plan(nbs)
+        plan = navplan.build_plan(nbs)
         repair = _by_target(plan)[f"{SERIES}/S02-B_en.ipynb"]
         assert repair["label"] == "English →"
 
@@ -281,16 +283,16 @@ class TestLetteredVariant:
         return nbs + [lean]
 
     def test_topic_key_ignores_the_accretion_letter(self):
-        assert fix.topic_key("SL-01-LogicalLearning") == \
-            fix.topic_key("SL-01b-LogicalLearning")
+        assert keys.topic_key("SL-01-LogicalLearning") == \
+            keys.topic_key("SL-01b-LogicalLearning")
 
     def test_another_topic_keeps_its_own_key(self):
-        assert fix.topic_key("SL-12-DifferentiableLogicGateNetworks") != \
-            fix.topic_key("SL-12b-SpectralLogicSynthesis")
+        assert keys.topic_key("SL-12-DifferentiableLogicGateNetworks") != \
+            keys.topic_key("SL-12b-SpectralLogicSynthesis")
 
     def test_the_lettered_twin_owns_the_variant_link(self, tmp_path):
         nbs = self._series(tmp_path)
-        plan = fix.build_plan(nbs)
+        plan = navplan.build_plan(nbs)
         repair = _by_target(plan)[f"{SERIES}/SL-01b-LogicalLearning-Lean.ipynb"]
         assert repair["donor"] == f"{SERIES}/SL-01-LogicalLearning-Python.ipynb"
         assert repair["tier"] == "jumeau"
@@ -314,7 +316,7 @@ class TestChaineTier:
 
     def test_donor_is_the_immediate_predecessor(self, tmp_path):
         nbs = _tree(tmp_path, CHAIN)
-        donor, tier, reason = fix._chain_donor(nbs[3], [nbs[2]], nbs, set())
+        donor, tier, reason = navplan._chain_donor(nbs[3], [nbs[2]], nbs, set())
         assert donor == nbs[2]
         assert tier == "chaine"
 
@@ -322,7 +324,7 @@ class TestChaineTier:
         """Sans ordinal, « le plus proche » n'a aucun sens."""
         nbs = _tree(tmp_path, CHAIN + [
             ("Modele-Sans-Ordinal", "**Navigation** : [Index](../README.md)")])
-        donor, tier, reason = fix._chain_donor(nbs[4], nbs[:3], nbs, set())
+        donor, tier, reason = navplan._chain_donor(nbs[4], nbs[:3], nbs, set())
         assert donor is None
         assert "ordinal" in reason
 
@@ -330,7 +332,7 @@ class TestChaineTier:
         """Un gabarit ou une sortie `-output` n'a pas de place dans un fil."""
         nbs = _tree(tmp_path, CHAIN + [
             ("S05-output", "**Navigation** : [Index](../README.md)")])
-        donor, tier, reason = fix._chain_donor(nbs[4], nbs[:3], nbs, set())
+        donor, tier, reason = navplan._chain_donor(nbs[4], nbs[:3], nbs, set())
         assert donor is None
         assert "artefact" in reason
 
@@ -339,7 +341,7 @@ class TestChaineTier:
         le plus proche : un membre s'intercalant rend le lien faux."""
         nbs = _tree(tmp_path, CHAIN)
         # Pour S04-D, le predecesseur immediat est S03-C ; S01-A est plus loin.
-        donor, tier, reason = fix._chain_donor(nbs[3], [nbs[0]], nbs, set())
+        donor, tier, reason = navplan._chain_donor(nbs[3], [nbs[0]], nbs, set())
         assert donor is None
         assert "predecesseur immediat" in reason
 
@@ -347,7 +349,7 @@ class TestChaineTier:
         """Si le predecesseur immediat est lui-meme orpheline mais qu'il a ete
         repare dans ce plan, il peut porter le lien."""
         nbs = _tree(tmp_path, CHAIN)
-        donor, tier, reason = fix._chain_donor(nbs[3], [], nbs, {nbs[2]})
+        donor, tier, reason = navplan._chain_donor(nbs[3], [], nbs, {nbs[2]})
         assert donor == nbs[2]
         assert tier == "chaine"
 
@@ -357,7 +359,7 @@ class TestChaineTier:
         orphan = _write(tmp_path, f"{SERIES}/S05-E.ipynb",
                         "**Navigation** : [Index](../README.md)")
         # S03-C porte deja son cran d'aval (Suivant >> S04-D).
-        entry = fix._propose(nbs[2], orphan, "chaine", nbs)
+        entry = navplan._propose(nbs[2], orphan, "chaine", nbs)
         assert "lien de chaine" in entry["refused"]
 
 
@@ -386,7 +388,7 @@ class TestSurvivorAndGuard:
             ("S03-C", "**Navigation** : [Index](../README.md)"),
             ("S04-D", "**Navigation** : [Index](../README.md)"),
         ])
-        plan = fix.build_plan(nbs)
+        plan = navplan.build_plan(nbs)
         assert len(plan["survivors"]) == 1
         # S01-A atteint la serie (couverture 4), S04-D n'atteint rien
         # (couverture 1) : S01-A reste l'entree.
@@ -417,7 +419,7 @@ class TestSurvivorAndGuard:
             ("S02-A", "**Navigation** : [Suivant >>](S03-C.ipynb)"),
             ("S03-C", "**Navigation** : [Index](../README.md)"),
         ])
-        plan = fix.build_plan(nbs)
+        plan = navplan.build_plan(nbs)
         # S02-A est l'entree qui ouvre S03-C ; la reparee (donneur S03-C)
         # laisserait la chaine {S02-A, S03-C} hors d'atteinte de l'entree
         # S01-Z : la garde refuse l'arete.
@@ -436,7 +438,7 @@ class TestRefusals:
             ("S02-B", "Un texte sans lien."),
             ("S03-C", "**Navigation** : [Index](../README.md)"),
         ])
-        plan = fix.build_plan(nbs)
+        plan = navplan.build_plan(nbs)
         assert plan["repairs"] == []
         assert plan["non_reparable"]
         reasons = [r.get("reason", r.get("refused", "")) for r in plan["non_reparable"]]
@@ -463,7 +465,7 @@ class TestApply:
         assert "Version C#" in after_lines[diff[0]]
         # Le carnet reste canonique apres reecriture.
         raw = donor.read_bytes()
-        assert fix._canonical(raw, json.loads(raw.decode("utf-8")))
+        assert keys._canonical(raw, json.loads(raw.decode("utf-8")))
 
         # Et les orphelines ont disparu de la vue de l'organe.
         inbound, outbound, series = cnc.build_graph(nbs)
