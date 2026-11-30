@@ -58,6 +58,7 @@ import json
 import os
 import subprocess
 import tempfile
+import threading
 from pathlib import Path
 
 #: Plafond d'entrees : borne la taille du fichier (une entree = un chemin).
@@ -113,27 +114,40 @@ def _cache_path(environ: dict | None = None) -> Path | None:
 #: Store memoire : chemin -> (etag, corps). Charge une fois par processus.
 _store: dict[str, tuple[str, object]] | None = None
 
+#: Verrou du store (#29333). Le store est **partage par plusieurs lectures en
+#: parallele** : la passe de `check_issue_concerns.py` lit huit fils a la fois,
+#: et chacune ecrit son (etag, corps) puis evince. Sans verrou, l'eviction
+#: (`store.pop(next(iter(store)))`) court contre l'insertion d'un autre thread :
+#: `RuntimeError: dictionary changed size during iteration`. Mesure sur la
+#: fenetre reelle (779 issues) : **512 issues INCONNUES** avec l'ETag actif,
+#: **0** avec `COURSIA_GH_ETAG=0`. Le verrou ne porte que la mutation du
+#: store — les appels reseau restent en parallele.
+_STORE_LOCK = threading.Lock()
+
 
 def _load_store() -> dict[str, tuple[str, object]]:
     """Le store persiste, ou {} s'il est absent/illisible (jamais fatal)."""
     global _store
     if _store is not None:
         return _store
-    store: dict[str, tuple[str, object]] = {}
-    chemin = _cache_path()
-    if chemin is not None:
-        try:
-            brut = json.loads(chemin.read_text(encoding="utf-8"))
-            if isinstance(brut, dict):
-                for path, entry in brut.items():
-                    if (isinstance(path, str) and isinstance(entry, list)
-                            and len(entry) == 2
-                            and isinstance(entry[0], str)):
-                        store[path] = (entry[0], entry[1])
-        except (OSError, ValueError):
-            pass  # cache absent ou corrompu : lecture directe, jamais un verdict
-    _store = store
-    return store
+    with _STORE_LOCK:
+        if _store is not None:  # un autre thread a charge entre-temps
+            return _store
+        store: dict[str, tuple[str, object]] = {}
+        chemin = _cache_path()
+        if chemin is not None:
+            try:
+                brut = json.loads(chemin.read_text(encoding="utf-8"))
+                if isinstance(brut, dict):
+                    for path, entry in brut.items():
+                        if (isinstance(path, str) and isinstance(entry, list)
+                                and len(entry) == 2
+                                and isinstance(entry[0], str)):
+                            store[path] = (entry[0], entry[1])
+            except (OSError, ValueError):
+                pass  # cache absent ou corrompu : lecture directe, jamais un verdict
+        _store = store
+        return store
 
 
 def _save_store(store: dict[str, tuple[str, object]]) -> None:
@@ -253,10 +267,13 @@ def conditional_get(path: str, timeout: float = TIMEOUT_S) -> tuple[object, bool
     body = json.loads(body_text)  # non-JSON = JSONDecodeError, comme avant
     new_etag = _etag_of(header_block)
     if new_etag and len(body_text) <= BODY_MAX_BYTES:
-        store[path] = (new_etag, copy.deepcopy(body))
-        while len(store) > MAX_ENTRIES:
-            store.pop(next(iter(store)))
-        _save_store(store)
+        # La mutation du store est serialisee (#29333) : l'eviction court
+        # contre l'insertion d'un autre thread sans ce verrou.
+        with _STORE_LOCK:
+            store[path] = (new_etag, copy.deepcopy(body))
+            while len(store) > MAX_ENTRIES:
+                store.pop(next(iter(store)))
+            _save_store(store)
     return body, False
 
 
