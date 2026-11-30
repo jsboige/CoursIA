@@ -3707,6 +3707,66 @@ class TestRefusalReport3895:
         assert self._run_main(
             monkeypatch, statuses, argv_extra=["--apply"]) == 2
 
+    def test_max_removals_bounds_apply_pass(self, monkeypatch, capsys):
+        """#DISK 28/11 : `--max-removals N` borne la passe --apply a N
+        retraits. Les N premiers verdicts REMOVE (dans l'ordre du rapport)
+        sont retires ; les suivants restent en place, signales DEFERRED /
+        max-removals-reached:N (ni retires, ni des echecs)."""
+        # 4 verdicts REMOVE distincts (chemin UNIQUE par indice : le bouchon
+        # diagnose_worktree resout par path).
+        statuses = [
+            _make_status(path=f"C:/fake/rt{i}", branch=f"fix/rt{i}")
+            for i in range(4)
+        ]
+        monkeypatch.setattr(pmw, "clean_tolerated_artifacts", lambda s: [])
+        removals = []
+        monkeypatch.setattr(
+            pmw, "apply_removal",
+            lambda s: (removals.append(s.path) or True, ""),
+        )
+        # --apply --max-removals 2 : seuls les 2 premiers REMOVE partent.
+        assert self._run_main(
+            monkeypatch, statuses,
+            argv_extra=["--apply", "--max-removals", "2"],
+        ) == 0
+        # apply_removal n'est appele QUE pour les 2 premiers (ordre du
+        # rapport) ; les 2 suivants sont deferres, jamais retires.
+        assert removals == ["C:/fake/rt0", "C:/fake/rt1"]
+        out = capsys.readouterr().out
+        assert out.count("REMOVED") == 2
+        assert out.count("DEFERRED") == 2
+        # Le resume compte les deferred A PART des failed (qui reste 0).
+        assert "deferred=2" in out
+        assert "failed=0" in out
+
+    def test_max_removals_json_fields(self, monkeypatch, capsys):
+        """#DISK 28/11 : le --json porte `max_removals` (toujours present,
+        None sans le drapeau) et `max_removals_deferred` (nombre de REMOVE
+        au-dela de la borne : deferres, non retires, non des echecs)."""
+        statuses = [
+            _make_status(path=f"C:/fake/jx{i}", branch=f"fix/jx{i}")
+            for i in range(3)
+        ]
+        monkeypatch.setattr(pmw, "clean_tolerated_artifacts", lambda s: [])
+        monkeypatch.setattr(pmw, "apply_removal", lambda s: (True, ""))
+        # Borne 1 sur 3 REMOVE : 1 retire, 2 deferres.
+        assert self._run_main(
+            monkeypatch, statuses,
+            argv_extra=["--apply", "--json", "--max-removals", "1"],
+        ) == 0
+        out = json.loads(capsys.readouterr().out)
+        assert out["max_removals"] == 1
+        assert out["applied"] == 1
+        assert out["max_removals_deferred"] == 2
+        # Sans le drapeau : max_removals None, rien n'est deferre, les 3
+        # REMOVE partent (comportement d'avant, inchange).
+        assert self._run_main(
+            monkeypatch, statuses, argv_extra=["--apply", "--json"]) == 0
+        out2 = json.loads(capsys.readouterr().out)
+        assert out2["max_removals"] is None
+        assert out2["applied"] == 3
+        assert out2["max_removals_deferred"] == 0
+
     def test_warn_strictly_above_threshold_only(self, monkeypatch, capsys):
         """`refused > N` strictement : au seuil exact, pas d'emission."""
         statuses = [self._refuse("no_pr_match", i=k) for k in range(3)]

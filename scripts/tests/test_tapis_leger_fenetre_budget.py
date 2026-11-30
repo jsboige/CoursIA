@@ -74,7 +74,7 @@ def test_repli_inaccessible_signale_cause_qualification(monkeypatch):
                         lambda *a, **k: ([], {'budget_epuise': True}, None))
     def repli(*args, **kwargs):
         raise gh_bulk.LectureIncomplete('selection', 'repli', 'cache absent')
-    monkeypatch.setattr(fenetre.tapis_repli, 'replir', repli)
+    monkeypatch.setattr(fenetre.tapis_service_secours, 'repli_borne', repli)
     classe = {'grains': [], 'conteneurs': [], 'prs': []}
     with pytest.raises(gh_bulk.LectureIncomplete, match='budget de qualification epuise ; repli : cache absent'):
         fenetre.servir(classe, [], {}, {}, 'lane', 8, datetime.now(timezone.utc),
@@ -89,7 +89,7 @@ def test_echec_qualification_et_repli_preserve_les_deux_causes(monkeypatch):
     def repli(*args, **kwargs):
         raise gh_bulk.LectureIncomplete('selection', 'repli', 'cache absent')
 
-    monkeypatch.setattr(fenetre.tapis_repli, 'replir', repli)
+    monkeypatch.setattr(fenetre.tapis_service_secours, 'repli_borne', repli)
     classe = {'grains': [], 'conteneurs': [], 'prs': []}
     with pytest.raises(gh_bulk.LectureIncomplete, match='qualification : fil illisible ; repli : cache absent'):
         fenetre.servir(classe, [], {}, {}, 'lane', 8, datetime.now(timezone.utc),
