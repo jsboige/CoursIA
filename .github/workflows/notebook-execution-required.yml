@@ -104,9 +104,23 @@ jobs:
             # Manual dispatch with specific paths
             NOTEBOOKS="${{ github.event.inputs.notebook_paths }}"
           else
-            # PR: diff against base
-            NOTEBOOKS=$(git diff --name-only --diff-filter=ACM \
-              origin/${{ github.base_ref }} HEAD -- '*.ipynb' || true)
+            # PR: diff against base.
+            # A notebook RENAMED *and* MODIFIED by the same PR is reported
+            # as R<score>; the old status filter (A, C and M only) dropped
+            # every R status, so such a notebook entered NO perimeter and
+            # the validation job never even started (measured on #29283,
+            # the TV-2c rename, whose kernel suffix moved with the file).
+            # --name-status + --find-renames reads the renames; the awk
+            # keeps every status except a PURE rename (R100): a pure move
+            # did not change the content, so it cannot have gained a
+            # defect (#24068's doctrine, the one the sibling hooks apply).
+            # A COPY keeps its place (the old filter kept C): the copy is a
+            # new file of the repository, even if its content comes from
+            # another one -- and the organ validates it too.
+            NOTEBOOKS=$(git -c core.quotePath=false diff --find-renames --name-status \
+              origin/${{ github.base_ref }} HEAD -- '*.ipynb' \
+              | awk -F'\t' '$1 ~ /^[ACMR]/ && $1 !~ /^R100$/ { print $NF }' \
+              || true)
           fi
 
           # Filter out checkpoints, archives, _output
