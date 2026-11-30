@@ -271,8 +271,9 @@ portes. Les mesures qui fixent ces constantes :
    plaie du bras couple a celui du substrat, sur la **grande** plaie. Sur les
    neuf graines, l'excedent median du couple y vaut **+0.0153** (sous le seuil
    de 0.02 pris isolement), la **mediane des ecarts par graine** vaut
-   **+0.0224** (au-dessus -- c'est elle que la porte compare, et c'est elle
-   qui lui vaut 3 graines sur 9) et la **difference des medianes** vaut
+   **+0.0224** (au-dessus -- c'est l'ecart par graine que la porte compare ;
+   sa mediane +0.0224 est au-dessus de la marge, ce qui traduit le 3/9) et la
+   **difference des medianes** vaut
    **+0.0217** : les trois lectures ne se confondent pas. Sur la **petite**
    plaie, l'excedent median du couple vaut **+0.0155**, la mediane des ecarts
    par graine **+0.0087** et la moyenne des ecarts **+0.0089** : l'ecart y
