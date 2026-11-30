@@ -33,7 +33,11 @@ construit.
 
 Et un fichier **non `.lean`** du lake touche (`lakefile.lean`,
 `lakefile.toml`) force le **repli sur le lac entier** (#26966) : il change la
-compilation de modules que le build cible ne construit pas.
+compilation de modules que le build cible ne construit pas. Un `.md` fait
+exception : c'est un document, il ne change pas la compilation -- **sauf** si
+un module du lake le lit par `include_str`, auquel cas son contenu est
+embarque dans l'olean et le module lecteur est une **cible de build**
+(#28983).
 
 La resolution est **pure** (lecture de fichiers) et **testee** : elle ne
 depend d'aucun `lake`, d'aucun reseau, d'aucun etat de la machine.
@@ -53,6 +57,7 @@ sur 21 lakes du manifeste (#26812).
 
 from __future__ import annotations
 
+import os
 import re
 import sys
 from pathlib import Path
@@ -110,19 +115,89 @@ DOC_NOMS = ("readme", "notice", "licence", "license", "copying", "changelog",
 DOC_RE = re.compile(
     r"^(?:" + "|".join(DOC_NOMS) + r")(?:[-_.].*)?$", re.IGNORECASE)
 
+#: Extension Markdown : tout `.md` du lake est un document (§ ci-dessous).
+MD_SUFFIX = ".md"
+
+#: Une lecture a la compilation : `include_str "chemin"`. Le chemin est
+#: **relatif au fichier qui le cite**, pas a la racine du lake.
+INCLUDE_STR_RE = re.compile(r'include_str[ \t]+"([^"]+)"')
+
+#: Lecteur particulier : le **lakefile**. Il n'est pas un module du lake (le
+#: nommer a `lake build` echouerait), mais Lake l'elabore : un document qu'il
+#: lit change la configuration du build, donc le lac entier.
+LAKEFILE_LECTEUR = "<lakefile.lean>"
+
 
 def est_documentaire(rel: str) -> bool:
-    """Vrai si le fichier est un document PROUVE : il ne change pas la
-    compilation du lac.
+    """Vrai si le fichier est un document : il ne change pas la compilation.
 
-    La preuve est **stricte et fermee** : le nom du fichier est un nom de
-    document connu (`README`, `LICENSE`, `CHANGELOG`...), suivi au plus
-    d'un suffixe. Tout autre fichier non-`.lean` reste une entree de
-    BUILD : il force le repli sur le lac entier, comme `lakefile.toml`,
-    `lake-manifest.json` ou `lean-toolchain`.
+    Deux voies, **par leur nom** :
+
+    - un nom de document connu (`README`, `LICENSE`, `CHANGELOG`...), suivi
+      au plus d'un suffixe ;
+    - **tout fichier `.md`** : un `.md` du lake ne participe pas a la
+      compilation -- `STATUS.md`, `FORMAL_STATUS.md`, `LEAN_PREREQUISITES.md`
+      ou `<Lac>.en.md` sont des documents (#28983). La liste fermee les
+      rejetait, et un changement de prose forcait le build du lac entier.
+
+    Une seule rature, qui n'est **pas** une affaire de nom : un fichier lu a
+    la compilation par un module du lake (`include_str`) voit son contenu
+    embarque dans l'olean. Ce cas se detecte sur le contenu des modules, pas
+    sur le nom du fichier : il est tranche par `resolve_targets`, qui dispose
+    du lake (`fichiers_lus_par_include_str`).
+
+    Tout autre fichier non-`.lean` reste une entree de BUILD : il force le
+    repli sur le lac entier, comme `lakefile.toml`, `lake-manifest.json` ou
+    `lean-toolchain`.
     """
     nom = rel.replace("\\", "/").rsplit("/", 1)[-1]
+    if nom.lower().endswith(MD_SUFFIX):
+        return True
     return bool(DOC_RE.match(nom))
+
+
+def fichiers_lus_par_include_str(lake_root: Path,
+                                 modules: dict[str, str]) -> dict[str, set[str]]:
+    """Les fichiers du lake lus a la compilation : chemin -> modules lecteurs.
+
+    Un module qui cite `include_str "chemin"` embarque le contenu du fichier
+    dans son olean : changer ce fichier change la compilation du module. Le
+    chemin cite est **relatif au fichier qui le cite** (semantique Lean), pas
+    a la racine du lake ; il est resolu ici puis ramene a un chemin relatif a
+    la racine du lake (`/` comme separateur).
+
+    Seuls les **modules du lake** sont scannes : un `.lean` hors des globs
+    n'est pas construit par `lake`, donc son `include_str` ne change aucun
+    artefact. Le **lakefile** fait exception : Lake l'elabore, donc ce qu'il
+    lit est enregistre sous `LAKEFILE_LECTEUR` -- l'appelant en tire un repli,
+    pas une cible (un lakefile n'est pas un module). Un chemin qui sort du
+    lake (ou que l'on ne peut pas resoudre) est ignore : un fichier hors du
+    lake ne peut pas etre touche par le diff de ce lake.
+
+    Les commentaires sont masques avant la recherche : un `include_str` cite
+    dans une docstring ne lit rien.
+    """
+    src = source_root(lake_root)
+    racine = lake_root.resolve()
+    lus: dict[str, set[str]] = {}
+    lecteurs: list[tuple[str, Path]] = [
+        (module, src / rel) for module, rel in modules.items()
+    ]
+    lakefile = lake_root / "lakefile.lean"
+    if lakefile.is_file():
+        lecteurs.append((LAKEFILE_LECTEUR, lakefile))
+    for lecteur, source in lecteurs:
+        text = _read(source)
+        if not text or "include_str" not in text:
+            continue
+        for literal in INCLUDE_STR_RE.findall(_strip_comments(text)):
+            try:
+                cible = source.parent.joinpath(literal).resolve()
+                chemin = _chemin_cle(cible.relative_to(racine).as_posix())
+            except (OSError, ValueError):
+                continue
+            lus.setdefault(chemin, set()).add(lecteur)
+    return lus
 
 
 def _read(path: Path) -> str:
@@ -130,6 +205,16 @@ def _read(path: Path) -> str:
         return path.read_text(encoding="utf-8", errors="replace")
     except OSError:
         return ""
+
+
+def _chemin_cle(rel: str) -> str:
+    """Cle de comparaison d'un chemin relatif au lake.
+
+    Les deux cotes (chemin du diff, chemin resolu par `include_str`) passent
+    par la meme normalisation : separateur `/` et, sur Windows, casse
+    repliee (`os.path.normcase`). Sur POSIX, `normcase` est l'identite.
+    """
+    return os.path.normcase(rel.replace("\\", "/"))
 
 
 def lake_root_of(repo_root: Path, project_path: str) -> Path:
@@ -388,9 +473,11 @@ def resolve_targets(lake_root: Path, changed_paths: list[str],
       qui sont des **entrees de build** (le repli est alors obligatoire :
       ces fichiers changent la compilation du lac) ;
       ``documentaire_touched`` -- les fichiers **non `.lean`** du lake
-      touches qui sont **prouves documentaires** (un `README`, un
-      `LICENSE`) : ils ne changent pas la compilation, ils ne forcent
-      donc **pas** le repli ;
+      touches qui sont des **documents** (un `README`, un `LICENSE`, un
+      `.md` non lu a la compilation) : ils ne changent pas la compilation,
+      ils ne forcent donc **pas** le repli. Un `.md` lu par `include_str`
+      fait exception : son contenu est embarque dans l'olean, donc ses
+      modules lecteurs deviennent des **roots** (cibles de build, #28983) ;
       ``module_count`` -- le nombre de modules du lake.
     """
     verdict = {
@@ -419,6 +506,10 @@ def resolve_targets(lake_root: Path, changed_paths: list[str],
     unresolved: list[str] = []
     non_lean: list[str] = []
     documentaire: list[str] = []
+    # Les fichiers lus par `include_str` (chemin -> modules lecteurs). Calcule
+    # a la demande : la lecture de tous les modules du lake n'est faite que
+    # lorsqu'un document est touche (#28983).
+    lus: dict[str, set[str]] | None = None
     for path in changed_paths:
         normalized = path.replace("\\", "/")
         if not normalized.startswith(lake_prefix):
@@ -434,12 +525,24 @@ def resolve_targets(lake_root: Path, changed_paths: list[str],
             # lac entier est obligatoire, et sa raison est nommee.
             #
             # Exception **prouvee** : un DOCUMENT du lac (`README.md`,
-            # `LICENSE-Apache-2.0`, `CHANGELOG.md`...). Un document ne
-            # change pas la compilation : il ne doit pas forcer le repli.
-            # La preuve est stricte (nom de document connu + extension de
-            # document) ; tout le reste reste une entree de build.
+            # `LICENSE-Apache-2.0`, `CHANGELOG.md`, et **tout `.md`**).
+            # Un document ne change pas la compilation : il ne doit pas
+            # forcer le repli (#28983). Une seule rature : un `.md` lu a la
+            # compilation par un module (`include_str`) est embarque dans
+            # l'olean de ce module -- le module lecteur est alors une
+            # **cible de build**.
             if est_documentaire(rel_to_lake):
-                documentaire.append(normalized)
+                if lus is None:
+                    lus = fichiers_lus_par_include_str(lake_root, modules)
+                lecteurs = lus.get(_chemin_cle(rel_to_lake), set())
+                # Un document lu par le **lakefile** change la configuration du
+                # build : repli, exactement comme si le lakefile etait touche.
+                if LAKEFILE_LECTEUR in lecteurs:
+                    non_lean.append(normalized)
+                elif lecteurs:
+                    roots.update(lecteurs)
+                else:
+                    documentaire.append(normalized)
             else:
                 non_lean.append(normalized)
             continue

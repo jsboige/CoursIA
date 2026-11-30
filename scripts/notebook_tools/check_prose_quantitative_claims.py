@@ -565,9 +565,9 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
             "image figee par son SHA, pas une mesure du depot."
         ),
     ),
-    # Manifeste de preservation des branches (issue #14238, PR #25120) : la
-    # section « Tranche 4 » (v5, 2026-11-07) du README accumule les instantanes
-    # par version (v2 a v5). Chaque compte de lignes y est un fait FIGE de la
+    # Manifeste de preservation des branches (issue #14238, PR #25120 pour la
+    # v5, PR #29277 pour la v6) : le README accumule les instantanes par
+    # version (v2 a v6). Chaque compte de lignes y est un fait FIGE de la
     # curation de cette version -- la preuve du geste, re-mesurable a la
     # commande de la section « Verification » -- et non un etat du depot qui
     # deriverait a chaque ajout. Les supprimer reecrirait la preuve (angle-mort
@@ -615,6 +615,29 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
             "« 9 lignes » = refus motives du fichier refused_*.tsv liste dans "
             "le journal de tranche : le compte fige des refus du geste de la "
             "tranche 4 (2026-11-07), pas un compteur du depot."
+        ),
+    ),
+    # v6 (re-mesure du plateau, 2026-11-29, PR #29277) : meme classe que la
+    # v5 -- le total du manifeste au snapshot du jour, et le compte de lignes
+    # ajoutees par la re-mesure. Les deux sont des faits figes de la curation
+    # (le .tsv.gz est joint et se recompte a la commande de « Verification du
+    # v6 »), pas des etats a resynchroniser.
+    ArtifactExemption(
+        path="docs/reference/branch-cleanup-manifest.README.md",
+        motif=re.compile(r"16 201\*\* lignes"),
+        raison=(
+            "« 16 201 lignes » = total du manifeste a la date de la v6 "
+            "(re-mesure du 2026-11-29) : fait fige de la curation, jamais un "
+            "etat du depot resynchronise a chaque version."
+        ),
+    ),
+    ArtifactExemption(
+        path="docs/reference/branch-cleanup-manifest.README.md",
+        motif=re.compile(r"16 201 lignes"),
+        raison=(
+            "« 16 201 lignes » = taille du .tsv.gz a la v6 (2026-11-29), "
+            "reformulee dans l'en-tete de format : mesure figee au snapshot, "
+            "re-mesurable a la commande de la section « Verification du v6 »."
         ),
     ),
     # Cartographie de la soumission externe yang-mills-group/OpenAI-YM-20261028
@@ -1275,6 +1298,59 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
             "l'exercice de couverture exacte (enonce) : parametre du probleme, "
             "pas une mesure qui derive avec le depot. Les dimensions vivent "
             "dans l'enonce ET dans la cellule de code de l'exercice."
+        ),
+    ),
+    # Reference d'attribution MBML (docs/reference/mbml-source-attribution.md,
+    # audit de distillation #8081, c.803 du 2026-07-23). Sa « Methode » et ses
+    # « Notes sur la tracabilite » racontent l'audit au passe ; la
+    # renumerotation #26707 (07..19 -> 06..18) y a decale les identifiants de
+    # carnets, et ces lignes sont devenues « ajoutees » au diff. Leurs
+    # compteurs sont de deux natures, ni l'une ni l'autre un etat courant du
+    # depot (la reference le dit elle-meme : instantane date du c.803) :
+    #   - fait d'audit date : 6 cellules pivots, 5 hits sur 38 carnets ;
+    #   - identifiant de carnet + index de cellule (« Infer-1 cell 37 »), le
+    #     meme faux positif structurel que « NN-M cell[i] » ci-dessus.
+    # Motif litteral et etroit par ligne : une reecriture re-signale.
+    ArtifactExemption(
+        path="docs/reference/mbml-source-attribution.md",
+        motif=re.compile(r"sur les 6 cellules pivots"),
+        raison=(
+            "Fait d'audit date : les 6 cellules pivots de la verification G.1 "
+            "firsthand de l'audit de distillation #8081 (c.803, 2026-07-23). "
+            "Recit au passe d'un audit, pas un etat du depot -- le suivi vit "
+            "dans #8081."
+        ),
+    ),
+    ArtifactExemption(
+        path="docs/reference/mbml-source-attribution.md",
+        motif=re.compile(r"Infer-1 cell 37 et Infer-14 cell 76 \(footers"),
+        raison=(
+            "Le nombre fait partie de l'IDENTIFIANT du carnet source (Infer-1, "
+            "Infer-14), suivi d'un index de cellule (37, 76). Faux positif "
+            "structurel de la classe artifact -- ce n'est pas un compte."
+        ),
+    ),
+    ArtifactExemption(
+        path="docs/reference/mbml-source-attribution.md",
+        motif=re.compile(r"seulement 5 hits sur 38 notebooks"),
+        raison=(
+            "Fait d'audit date : resultat de l'inventaire automatise de "
+            "l'audit #8081 (c.803, 2026-07-23), 5 occurrences de MBML en "
+            "ligne sur les 38 carnets d'alors. Recit au passe, pas un etat "
+            "courant -- le compte courant se mesure sur les carnets."
+        ),
+    ),
+    ArtifactExemption(
+        path="docs/reference/mbml-source-attribution.md",
+        motif=re.compile(
+            r"\(Infer-3 cell 7, Infer-1 cell 37 footer, Infer-14 cell 76 footer, "
+            r"PyMC-3 cell 0, PyMC-7 cells 2 et 24\)"
+        ),
+        raison=(
+            "Les nombres font partie de l'IDENTIFIANT des carnets sources "
+            "(Infer-3, Infer-1, Infer-14, PyMC-3, PyMC-7), suivis d'index de "
+            "cellule (7, 37, 76, 0, 2 et 24). Faux positif structurel de la "
+            "classe artifact -- ce ne sont pas des comptes."
         ),
     ),
     # Tranche accents de la serie Sudoku (#16638) : trois lignes PRE-EXISTANTES

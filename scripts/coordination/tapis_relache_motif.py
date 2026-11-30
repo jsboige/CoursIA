@@ -12,10 +12,9 @@ clause ne porte aucun marqueur d'**historique** ET que sa forme est
 code cite au passe, ou sans forme, ne degele rien : le gel reste global
 (fail-CLOSED).
 
-Le vocabulaire des cinq motifs d'echec d'OUTIL est **ferme** (les cinq
-mesures du dispatch `c0035b`, 24/11) ; le vocabulaire des marqueurs
-d'historique est **ouvert** : une liste qui s'etend ne change rien au
-fail-CLOSED.
+Le vocabulaire des motifs d'echec d'OUTIL est **ferme** (cinq mesures du
+dispatch `c0035b`, 24/11 ; deux codes du harnais `nb_coder` ajoutes le 29/11
+sur des grains mesures) ; celui des marqueurs d'historique est **ouvert**.
 """
 from __future__ import annotations
 
@@ -24,22 +23,26 @@ import unicodedata
 
 from coordination.tapis_relache_forme import codes_identifies
 
-#: Les motifs d'echec d'OUTIL mesures (dispatch `c0035b`, 24/11) : l'echec est
-#: dans la chaine d'outillage de la lane, pas dans le grain. Un grain rendu
-#: pour l'un de ces motifs n'est pas gele pour la flotte -- seulement pour la
-#: lane qui l'a rendu.
+#: Les motifs d'echec d'OUTIL mesures : l'echec est dans la chaine
+#: d'outillage de la lane, pas dans le grain -- un grain rendu pour l'un de ces
+#: motifs n'est gele que pour la lane qui l'a rendu.
+#:
+#: Cinq codes du dispatch `c0035b` (24/11) ; deux codes du harnais `nb_coder`
+#: ajoutes le 29/11 : les deux seuls grains libres du tirage de 10:07Z
+#: (#29145, #29179) avaient ete ecartes `RELACHEE` parce que leurs codes,
+#: rendus sous la forme explicite `motif: <code>`, en etaient absents. Ce sont
+#: des defauts de la chaine productrice -- la classe de `verify-reject`.
+#: Tout code hors liste reste fail-CLOSED : gele pour toute la flotte.
 MOTIFS_ECHEC_OUTIL = frozenset({
-    "stage2-call-failed",
-    "verify-reject",
-    "refused-revise-trace-mismatch",
-    "built-structure-mismatch",
-    "stage2-unparsed",
+    "stage2-call-failed", "verify-reject",
+    "refused-revise-trace-mismatch", "built-structure-mismatch",
+    "stage2-unparsed", "stage1-unaddressable-creation-plan",
+    "built-execution-failed",
 })
 
-#: Les marqueurs d'un motif **cite** (le passe). La clause qui les porte ne
-#: decrit pas le motif courant du rendu : elle se souvient. Les formes sont
-#: ecrites sans accent : le texte est normalise (accents retires) avant
-#: d'etre lu.
+#: Les marqueurs d'un motif **cite** (le passe) : la clause qui les porte ne
+#: decrit pas le motif courant du rendu, elle se souvient. Les formes sont
+#: sans accent : le texte est normalise (accents retires) avant d'etre lu.
 MARQUES_HISTORIQUES = frozenset({
     "precedent", "precedente", "precedents", "precedentes",
     "historique", "historiques",
@@ -75,8 +78,7 @@ def codes_historiques(corps: str) -> set[str]:
     """Les codes d'echec cites **au passe** : leur clause porte un marqueur.
 
     Une clause sans marqueur ne prouve rien : le code y est le motif
-    courant -- c'est la forme mesuree des rendus de production (Rust, 22/11),
-    ou les codes sont listes avec leur fournee et leur date.
+    courant -- c'est la forme mesuree des rendus de production (Rust, 22/11).
     """
     trouves: set[str] = set()
     for clause in _CLAUSE_RE.split(_sans_accents(corps)):
@@ -90,16 +92,14 @@ def est_echec_outil(corps: str) -> bool:
     """Le rendu dit-il un echec d'OUTIL **courant** ?
 
     Fail-CLOSED : un code cite au passe n'est pas le motif courant ; un code
-    cite dans une forme non identifiee non plus ; un melange de codes
-    reste ambigu -- le grain reste donc gele pour toute la flotte (le
-    comportement d'avant), plutot que de degeler sur une lecture
-    unilaterale.
+    cite dans une forme non identifiee non plus ; un melange de codes reste
+    ambigu -- le grain reste donc gele pour toute la flotte (le comportement
+    d'avant), plutot que de degeler sur une lecture unilaterale.
     """
     trouves = codes(corps)
     if not trouves:
         return False
     if codes_historiques(corps):
         return False
-    # Le corps est normalise : la forme Rust mesuree ecrit « fournee »
-    # accentue (22/11), et les codes du vocabulaire sont ASCII.
+    # Le corps est normalise : la forme Rust mesuree ecrit « fournee ».
     return bool(codes_identifies(_sans_accents(corps)) & trouves)
