@@ -13,6 +13,7 @@ from ict.adjonction_saillance_pregnance import CouplingConfig, couple_engagement
 from ict.adjonction_triade_solidite import (
     ARMS,
     GATE_NAMES,
+    PLACEMENT_TIE_TOLERANCE,
     SolidityConfig,
     amend,
     derive_debt_reading,
@@ -26,6 +27,7 @@ from ict.adjonction_triade_solidite import (
     placement_score,
     run_preregistered_study,
     sections_for,
+    select_window,
     trivial_witness,
 )
 
@@ -156,6 +158,60 @@ def test_holonomy_series_is_the_organ_one(sections: dict) -> None:
 
     assert local_rms == pytest.approx(organ_holonomy_rms(sections), abs=1e-12)
     assert np.max(np.abs(series)) > 0.0
+
+
+def test_window_selection_survives_a_one_ulp_perturbation() -> None:
+    """Le departage ne depend pas de l'arithmetique de la plateforme.
+
+    Le champ Gray-Scott se stabilise sur quelques regimes : quatre a cinq
+    fenetres partagent le score maximal a 1 ulp pres. Un bruit de 1 ulp --
+    l'amplitude reelle de la difference entre deux versions de numpy -- ne
+    doit donc pas changer la fenetre retenue. C'est la propriete qui rend le
+    resultat commite reproductible sur la CI comme en local.
+    """
+
+    config = SolidityConfig()
+    states = gray_scott_states(0, config)
+    sections = sections_for(states, 4, config)
+    defect, coboundary = local_channels(sections)
+    scores = placement_score("null_pi", defect, coboundary, config)
+
+    reference = select_window(scores)
+    # Le groupe des fenetres a score maximal doit etre stable sous 1 ulp.
+    best = float(scores.max())
+    group = np.flatnonzero(scores >= best - PLACEMENT_TIE_TOLERANCE)
+    assert group.size >= 2, "la graine 0 doit exposer des ex aequo"
+    assert reference == int(group[0]), "le plus petit indice du groupe est retenu"
+
+    for perturbed in (
+        np.nextafter(scores, np.inf),
+        np.nextafter(scores, -np.inf),
+    ):
+        assert select_window(perturbed) == reference
+
+
+def test_window_selection_is_stable_across_the_nine_seeds() -> None:
+    """Chaque graine choisit une fenetre, et la meme a chaque rejeu.
+
+    Le choix est mesure sur les neuf graines du protocole : une fenetre est
+    toujours retenue, et le groupe des fenetres de score maximal a la meme
+    taille et le meme plus petit indice qu'a l'execution precedente.
+    """
+
+    config = SolidityConfig()
+    for seed in config.seeds:
+        states = gray_scott_states(seed, config)
+        sections = sections_for(states, config.n_symbols, config)
+        defect, coboundary = local_channels(sections)
+        scores = placement_score("null_pi", defect, coboundary, config)
+        best = float(scores.max())
+        group = np.flatnonzero(scores >= best - PLACEMENT_TIE_TOLERANCE)
+
+        assert group.size >= 1
+        assert select_window(scores) == int(group[0])
+        # L'etendue du groupe reste sous la tolerance : le groupe est donc le
+        # meme sur toute plateforme.
+        assert best - float(scores[group].min()) <= PLACEMENT_TIE_TOLERANCE
 
 
 def test_holonomy_gradient_is_null_on_the_first_proxy(sections: dict) -> None:

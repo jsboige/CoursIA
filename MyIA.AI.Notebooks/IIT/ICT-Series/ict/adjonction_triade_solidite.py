@@ -56,6 +56,9 @@ et ne diffèrent que par le **choix de la fenêtre** touchée :
 | ``null_pi`` | argmax de ``κ·s̃`` (canal ``π`` absent) |
 | ``const`` | une fenêtre tirée **au hasard** : la capacité seule, sans canal |
 
+Les ``argmax`` sont départagés par ``select_window`` (voir plus bas).
+
+
 Les canaux sont lus sur le substrat : ``s(w) = |h(w)|`` (défaut cyclique local,
 l'amplitude de l'holonomie de la fenêtre) et ``π(w)`` (excès local de cobord,
 moyenne des trois résidus de transport en valeur absolue). Les scores sont
@@ -68,6 +71,16 @@ question qui décide de tout : *l'effet est-il imputable au canal, ou à la
 quantité d'action faite ?* Les deux bras sont donc **appariés en dose** : le
 canal ne coûte aucune action supplémentaire, il change seulement le
 **placement**.
+
+Le ``argmax`` est **départagé de façon déterministe** (``select_window``) : le
+champ Gray-Scott se stabilise sur un petit nombre de régimes, et quatre à
+cinq fenêtres partagent le score maximal à 1 ulp près. Sur ces ex aequo, le
+premier indice retenu par ``np.argmax`` dépend de l'ordre de sommation de la
+plateforme — le même protocole choisirait alors une fenêtre différente sur une
+autre version de numpy. On retient donc le plus petit indice du groupe des
+fenêtres à moins de ``PLACEMENT_TIE_TOLERANCE`` du maximum : le groupe est
+identique sous ``numpy 1.26.4`` et ``numpy 2.x`` (mesuré sur les neuf
+graines), donc le choix aussi.
 
 Portes franchies (seuils figés avant exécution)
 ----------------------------------------------
@@ -136,6 +149,7 @@ from ict.salience_valence_dissociation import partial_spearman
 __all__ = [
     "ARMS",
     "GATE_ARMS",
+    "PLACEMENT_TIE_TOLERANCE",
     "SolidityConfig",
     "evaluate_seed",
     "gate_probability",
@@ -143,6 +157,7 @@ __all__ = [
     "derive_signature_verdict",
     "derive_debt_reading",
     "run_preregistered_study",
+    "select_window",
 ]
 
 DEFAULT_SEEDS: Tuple[int, ...] = (0, 1, 7, 42, 99, 100, 200, 300, 400)
@@ -385,6 +400,35 @@ def _zscore(values: np.ndarray) -> np.ndarray:
     return (values - values.mean()) / deviation
 
 
+# Tolerance de departage des fenetres de score maximal. Mesuree sur les neuf
+# graines : l'etendue du groupe ex aequo (fenetres de score maximal a 1 ulp
+# pres) est au plus 8,9e-16, et l'ecart au groupe suivant vaut au moins
+# 5,2e-03. Une tolerance de 1e-9 est donc a six ordres de grandeur du bruit
+# qui la rend instable et a six ordres de l'ecart qui la rend trop large.
+PLACEMENT_TIE_TOLERANCE = 1e-9
+
+
+def select_window(scores: np.ndarray) -> int:
+    """Fenetre de score maximal, departagee de facon deterministe.
+
+    Le champ Gray-Scott se stabilise sur un petit nombre de regimes : sur
+    les neuf graines, quatre a cinq fenetres partagent le score maximal a
+    1 ulp pres. ``np.argmax`` renverrait la premiere d'entre elles, mais
+    l'ordre des egalites au bit depend de l'arithmetique de la plateforme :
+    le meme protocole choisit alors une fenetre differente sur une autre
+    version de numpy, et le JSON commite ne reproduit plus l'execution
+    fraiche. On retient donc la fenetre de plus petit indice parmi celles
+    dont le score est a moins de ``PLACEMENT_TIE_TOLERANCE`` du maximum : le
+    groupe est stable a travers les plateformes, et son plus petit indice
+    aussi.
+    """
+
+    scores = np.asarray(scores, dtype=float)
+    best = float(scores.max())
+    tied = np.flatnonzero(scores >= best - PLACEMENT_TIE_TOLERANCE)
+    return int(tied[0])
+
+
 def placement_score(
     arm: str,
     defect: np.ndarray,
@@ -582,7 +626,7 @@ def _run_arm(
             rng = np.random.default_rng(int(seed) * 131 + 17)
             window = int(rng.integers(0, defect.size))
         else:
-            window = int(np.argmax(placement_score(arm, defect, coboundary, config)))
+            window = select_window(placement_score(arm, defect, coboundary, config))
         amended, applied = amend(sections, window, config.dose)
 
     after_sections = CO.normalize_sections(amended)

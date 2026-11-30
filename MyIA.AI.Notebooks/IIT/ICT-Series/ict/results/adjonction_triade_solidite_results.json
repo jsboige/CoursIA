@@ -1457,14 +1457,14 @@
         "null_pi": {
           "applied_displacement": 0.19999999999999998,
           "arm": "null_pi",
-          "delta_coboundary": -0.006730619621208134,
-          "delta_cocycle": 0.03859693200414316,
-          "delta_cocycle_per_displacement": 0.19298466002071582,
-          "mean_coboundary_after": 0.267316668751348,
+          "delta_coboundary": -0.007100487892664709,
+          "delta_cocycle": 0.03849076916460259,
+          "delta_cocycle_per_displacement": 0.19245384582301298,
+          "mean_coboundary_after": 0.26694680047989144,
           "mean_coboundary_before": 0.27404728837255615,
-          "mean_cocycle_after": 0.5228199199459523,
+          "mean_cocycle_after": 0.5229260827854929,
           "mean_cocycle_before": 0.5614168519500955,
-          "obstruction_ratio_after": 1.9558074039532192,
+          "obstruction_ratio_after": 1.9589149667404424,
           "obstruction_ratio_before": 2.048613052448173,
           "partials": {
             "act_rate": 0.7191666666666666,
@@ -1476,7 +1476,7 @@
           "trivialises_class": false,
           "verdict_after": "NON_TRIVIAL",
           "verdict_before": "NON_TRIVIAL",
-          "window": 26
+          "window": 3
         },
         "null_s": {
           "applied_displacement": 0.19999999999999998,
