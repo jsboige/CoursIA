@@ -61,6 +61,9 @@ Overall risk: **HIGH**. Qdrant (vector DB) remains the most critical exposure: t
 | tts-kokoro | internal | N/A | N/A | N/A | root | none | OK |
 | tts-tada | internal | N/A | N/A | N/A | root | none | OK |
 | tts-qwen | internal | N/A | N/A | N/A | root | none | OK |
+| tts-zonos3 | 1919 | 127.0.0.1 | Bearer token (`ZONOS3_ACCESS_TOKEN`, optionnel) | NO* | root | 3g | LOW |
+
+\* `tts-zonos3` : le jeton du service est **vide par defaut** (compose `tts-zonos3`), le serveur rend alors l'API sans authentification — la protection est le bind `127.0.0.1`, comme pour les autres workers TTS. Des que `ZONOS3_ACCESS_TOKEN` est arme, le serveur rend `403` sur **toute** route, sonde de sante comprise, tant que `Authorization: Bearer <jeton>` n'est pas presente ; la route `/zonos3/*` de la passerelle `tts-multi` presente ce jeton a la place de la cle de la passerelle (#25835, tranche 4). Mesures du 2026-11-30, depuis le conteneur de la passerelle : `GET /v2/health` -> 200 `{"status":"ok"}`, `GET /v2/speakers` -> 27 voix.
 
 ## Findings
 
@@ -110,6 +113,7 @@ deploy:
 | forge-turbo | `127.0.0.1:1111,127.0.0.1:17861` | `127.0.0.1` | no |
 | tts-gateway | `127.0.0.1:8196` | `127.0.0.1` | no |
 | tts-api | `127.0.0.1:8191` | `127.0.0.1` | no |
+| tts-zonos3 (on demand) | — | `127.0.0.1:1919` | no (when running) |
 | whisper-api | `127.0.0.1:8190` | `127.0.0.1` | no |
 | fast-downward | `127.0.0.1:8200` | `127.0.0.1` | no |
 | sd-forge-main (auto-stopped) | — | `127.0.0.1:7862` | no (when running) |

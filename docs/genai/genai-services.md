@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-11-28
+> REFERENCE — vivante — dernière révision 2026-11-30
 
 # GenAI Services - ComfyUI Image Generation
 
@@ -452,6 +452,8 @@ wake chosen over reverse-proxy / always-on / native-sleep).
 **No idle handling (low VRAM or always-on):**
 - `tts-kokoro` (~1-2 GB), `forge-turbo` (~6-10 GB), `whisper-webui` (varies)
 - `tts-zonos3` — aucun sommeil dans le runtime (ggml) : le modèle reste résident tant que le conteneur tourne. Pas de sidecar `service_idle_monitor.py` non plus : son activité se lit au seul corps de la réponse de santé (`check_service_activity`), qui est constant ici (`{"status":"ok"}`), donc il arrêterait le conteneur au milieu d'une synthèse. Arrêt à la main (`docker compose stop`), démarrage à la demande par l'appelant (`service_wake.ensure_service_up`). Détail : [`docker-configurations/services/tts-zonos3/README.md`](../../docker-configurations/services/tts-zonos3/README.md).
+
+**Routage par la passerelle `tts-multi`** : le service est aussi joignable sous la route `/zonos3/*` de la passerelle TTS (port 8196). La passerelle joint `host.docker.internal:1919` — le port publié sur la boucle locale de l'hôte — et non le réseau `zonos3-network` du service : y faire adhérer le service lierait sa résurrection au projet compose `tts-multi`, ce qui ne va pas avec un service `restart: "no"` démarré à la demande. La route présente le jeton `ZONOS3_ACCESS_TOKEN` à la place de la clé de la passerelle (le serveur rend `403` sur toute route dès que ce jeton est armé) et rend au client l'en-tête `X-Seed`, qui porte la graine réellement utilisée. Mesuré depuis le conteneur de la passerelle (2026-11-30) : `GET /v2/health` → 200, `GET /v2/speakers` → 27 voix. Détail : [`docker-configurations/services/tts-multi/README.md`](../../docker-configurations/services/tts-multi/README.md).
 
 ## Configuration generale
 

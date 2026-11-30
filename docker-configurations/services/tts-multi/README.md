@@ -25,6 +25,44 @@ OpenAI-compatible TTS API with 3 models: Kokoro, TADA 3B ML, and Qwen3 TTS.
 | `/v1/audio/speech` | Kokoro | Default, backward compatible |
 | `/tada/v1/audio/speech` | TADA 3B ML | HumeAI's advanced TTS |
 | `/qwen/v1/audio/speech` | Qwen3 TTS | Qwen's high-quality TTS |
+| `/zonos3/*` | ZONOS3-Mini | Service distinct, demarre a la demande (voir plus bas) |
+
+## ZONOS3-Mini (service externe, route `/zonos3/*`)
+
+ZONOS3-Mini n'est pas un modele de ce compose : il vit dans
+`docker-configurations/services/tts-zonos3/`, sur son propre reseau, et son cycle de vie
+est « a la demande » (`restart: "no"` — le runtime ne sait pas mettre le modele en veille,
+donc le conteneur ne reside que le temps qu'on le laisse tourner).
+
+La passerelle l'atteint par le **port publie sur la boucle locale de l'hote**, et non par
+son reseau : le rendre membre de `tts-network` lierait sa resurrection a la presence du
+projet compose de la passerelle.
+
+| Variable | Defaut | Role |
+|----------|--------|------|
+| `ZONOS3_SERVICE_URL` | `http://host.docker.internal:1919` | URL du service, vue depuis le conteneur de la passerelle |
+| `ZONOS3_ACCESS_TOKEN` | vide | Jeton du service, presente par la route quand il est arme |
+
+Sur un hote Linux, ajouter au service de passerelle
+`extra_hosts: ["host.docker.internal:host-gateway"]`.
+
+**Mesure d'atteinte (2026-11-30, depuis le conteneur de la passerelle)** : TCP
+`host.docker.internal:1919` joignable, `GET /v2/health` -> 200 `{"status":"ok"}`,
+`GET /v2/speakers` -> 27 voix, `POST /v2/generate` -> 200 `audio/wav` (52 964 octets) avec
+l'en-tete `X-Seed: 42`.
+
+**Deux reglages que la route impose, et qui ne sont pas des commodites :**
+
+- **Le jeton du service remplace la cle de la passerelle.** Le serveur ZONOS3 rend `403`
+  sur toute route des que `ZONOS3_ACCESS_TOKEN` est arme. L'en-tete `Authorization` du
+  client de la passerelle porte la cle de la passerelle (`TTS_GATEWAY_API_KEY`), pas celle
+  du service : la route la retire et presente le jeton du service a la place.
+- **`X-Seed` est rendu au client.** Cet en-tete porte la graine reellement utilisee par
+  ZONOS3 ; sans lui, l'appelant ne peut pas rejouer une synthese a l'identique.
+
+Le service doit tourner avant l'appel (`docker compose -f ../tts-zonos3/docker-compose.yml up -d`,
+`ZONOS3_MODELS_PATH` obligatoire — cf. le README du service). Amont injoignable, la
+passerelle rend `503 Service unavailable` (chemin `httpx.RequestError` de `proxy_request`).
 
 ## Models
 
@@ -134,6 +172,7 @@ response = requests.post(
 - `POST /v1/audio/speech` - Generate speech (Kokoro)
 - `POST /tada/v1/audio/speech` - Generate speech (TADA)
 - `POST /qwen/v1/audio/speech` - Generate speech (Qwen3)
+- `POST /zonos3/v2/generate` - Generate speech (ZONOS3-Mini, service demarre a la demande)
 
 ### Individual Services (Internal, Port 8000)
 

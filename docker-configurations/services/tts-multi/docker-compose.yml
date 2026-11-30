@@ -35,6 +35,21 @@ services:
       - KOKORO_SERVICE_URL=http://tts-kokoro:8000
       - TADA_SERVICE_URL=http://tts-tada:8000
       - QWEN_SERVICE_URL=http://tts-qwen:8000
+      # ZONOS3-Mini vit dans un compose distinct, sur son propre reseau, et
+      # son cycle de vie est « a la demande » (restart: "no"). La passerelle
+      # l'atteint donc par le port publie sur la boucle locale de l'hote, et
+      # non par son reseau : le rendre membre de `tts-network` lierait sa
+      # resurrection a la presence du projet compose de la passerelle.
+      # Mesure d'atteinte (2026-11-30, depuis le conteneur de la passerelle) :
+      # TCP `host.docker.internal:1919` joignable, `GET /v2/health` -> 200.
+      # Sur un hote Linux, ajouter au service
+      # `extra_hosts: ["host.docker.internal:host-gateway"]`.
+      - ZONOS3_SERVICE_URL=${ZONOS3_SERVICE_URL:-http://host.docker.internal:1919}
+      # Jeton du service ZONOS3. Vide = le service n'en exige pas. Arme, le
+      # serveur rend 403 sur toute route sans `Authorization: Bearer` : la
+      # route /zonos3/* presente donc ce jeton, et la cle de la passerelle
+      # (TTS_GATEWAY_API_KEY) n'est pas transmise au service.
+      - ZONOS3_ACCESS_TOKEN=${ZONOS3_ACCESS_TOKEN:-}
       - TZ=${TZ:-Europe/Paris}
       - API_KEY=${TTS_GATEWAY_API_KEY:-}
 
