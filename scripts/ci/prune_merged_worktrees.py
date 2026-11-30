@@ -2901,6 +2901,12 @@ def _diagnose_status(wt_path: str, info: dict, decision: str,
     historiques prononces AVANT la lecture des artefacts : ils ne la portent
     ni les toleres, ni les caches, ni (pour `untolerated_untracked`) les
     sous-modules -- seul le proprietaire de lane y figure.
+
+    La fabrique n'est pas exhaustive : un champ de `WorktreeStatus` absent
+    de ce dictionnaire garde sa valeur par defaut. Elle porte les champs
+    que `diagnose_worktree` fournit et ceux que ses sorties transmettent
+    par `extra` ; un champ ajoute a la classe sans etre passe ici reste
+    `None` sans erreur.
     """
     fields = dict(
         path=wt_path,
