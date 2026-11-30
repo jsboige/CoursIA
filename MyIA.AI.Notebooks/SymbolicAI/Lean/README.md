@@ -340,7 +340,7 @@ Pour l'état formel détaillé des modules support (preuves résolues vs `sorry`
 | 24b | [VERIF-01-Confiance-Preuves-Native](VERIF/VERIF-01-Confiance-Preuves-Native.ipynb) | 10 | 3 | **NOUVEAU** (kernel `lean4-wsl`, lake `mathlib_examples`, piste Dougherty/von Hippel #14468) |
 | 25 | [VERIF-05-Coherence-et-Temoin](VERIF/VERIF-05-Coherence-et-Temoin.ipynb) | 8 | 5 | **NOUVEAU** (kernel python3, miroir exact du lake) |
 | 26 | [Lean-26-Munkres-Tribute](Lean-26-Munkres-Tribute.ipynb) | 9 | 3 | **NOUVEAU** (hommage, kernel `lean4-wsl`) |
-| 27 | [Lean-27-EdgeColoring-Tutte-Companion](Lean-27-EdgeColoring-Tutte-Companion.ipynb) | 4 | 0 | **NOUVEAU** (kernel `lean4-wsl`, compagnon App-22) |
+| 27 | [Lean-27-EdgeColoring-Tutte-Companion](Lean-27-EdgeColoring-Tutte-Companion.ipynb) | 7 | 3 | **NOUVEAU** (kernel `lean4-wsl`, compagnon App-22) |
 | 28 | [Lean-28-Complex-Structure-S6](Lean-28-Complex-Structure-S6.ipynb) | 12 | 3 | **NOUVEAU** (kernel python3, reproduction du dépôt piné) |
 | LANG-06 | [06-operateurs-de-hecke-natif](Langlands/06-operateurs-de-hecke-natif.ipynb) | 19 | 6 | **NOUVEAU** (kernel `lean4-wsl`) |
 | GROTH-06 | [Grothendieck/GROTH-06-FormalGroups-Lean](Grothendieck/GROTH-06-FormalGroups-Lean.ipynb) | 11 | 3 | **NOUVEAU** (kernel `lean4-wsl`) |
