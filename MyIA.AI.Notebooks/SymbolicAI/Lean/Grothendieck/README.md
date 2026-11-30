@@ -1,32 +1,187 @@
-# Îlot GROTH — théorie des catégories et topos en Mathlib
+# Grothendieck dans Lean — catégories, sites, faisceaux et séries formelles
 
-Îlot de la série [SymbolicAI/Lean](../README.md) né de la carte cible de la série
-([#17545](https://github.com/jsboige/CoursIA/issues/17545), phase 1) : les digestions EGA/SGA
-de la racine supposaient catégories, foncteurs et adjonctions « jamais préparés ». L'îlot
-accueille la **marche manquante** puis les descentes correspondantes.
+[↑ Série Lean](../README.md) · [Parcours de notebooks](../../../README.md)
 
-| Carnet | Statut | Rôle |
-|---|---|---|
-| [GROTH-01-Categories-Mathlib-Lean.ipynb](GROTH-01-Categories-Mathlib-Lean.ipynb) | présent | La marche manquante : catégories, foncteurs, transformations naturelles et adjonctions **exécutés nativement** (kernel `lean4-wsl`), depuis une catégorie à deux objets construite à la main jusqu'aux énoncés du lake `grothendieck_lean` |
-| [GROTH-02-Tribut-Python.ipynb](GROTH-02-Tribut-Python.ipynb) | présent | Hommage à Alexandre Grothendieck : le langage grothendieckien dans Mathlib 4 (catégories/foncteurs, cribles et topologies, faisceaux, site de Zariski) — kernel Python 3 (extraits Mathlib via `subprocess` → WSL `lean`) - Epic #1646 |
-| [GROTH-03-Atelier-Python.ipynb](GROTH-03-Atelier-Python.ipynb) | présent | Atelier pratique : cribles, topologies et faisceaux en exercices sur les sources du lake `grothendieck_lean` — kernel Python 3 (snippets via `subprocess` WSL) - Epic #1646 |
-| [GROTH-04-Companion-Lean.ipynb](GROTH-04-Companion-Lean.ipynb) | présent | Companion formel natif : les modules du lake visités par leurs énoncés qui compilent (Yoneda, Čech, Mayer-Vietoris, Zariski), 0 sorry attesté par `#print axioms` — kernel `lean4-wsl` - Epic #11703 |
-| [GROTH-05-MvPowerSeries-Lean.ipynb](GROTH-05-MvPowerSeries-Lean.ipynb) | présent | La seconde marche « à écrire dans tous les cas » de la carte : séries formelles multivariées `MvPowerSeries` **exécutées nativement** (kernel `lean4-wsl`, pur Mathlib au pin de `formal_groups_lean`) — lecture par coefficients, produit de Cauchy, idéal d'augmentation, substitution, inversion, et l'axiome d'identité d'une loi de groupe formel refermé — le vocabulaire que consomme [GROTH-06](GROTH-06-FormalGroups-Lean.ipynb) |
-| [GROTH-05b-GelfandKirillov-Python.ipynb](GROTH-05b-GelfandKirillov-Python.ipynb) | présent | Accrétion de GROTH-05, sur le même substrat « lecture par coefficients » : la fonction de Hilbert de cinq familles d'algèbres **calculée** (anneaux de polynômes, algèbre libre, algèbre de Weyl, plan quantique), pentes et ratios mesurés, rangs exacts sur ℚ pour Weyl et le plan quantique, puis le théorème du trou de Smoktunowicz (2006) énoncé avec ses trois étages historiques et la frontière de Mathlib — kernel Python 3, stdlib seule — point 1 de [#27589](https://github.com/jsboige/CoursIA/issues/27589) |
-| [GROTH-06-FormalGroups-Lean.ipynb](GROTH-06-FormalGroups-Lean.ipynb) | présent | Compagnon **natif** (kernel `lean4-wsl`) du lake [`formal_groups_lean`](formal_groups_lean/README.md) : les groupes formels multivariés à travers les modules `Basic`/`Hom`/`Additive`/`Iterates` — structure `MvFormalGroup`, morphismes et changement d'anneau, loi additive, itérés — `#check`/`#print axioms` in-kernel, 0 `sorry` |
-| [GROTH-07-Capacity-Python.ipynb](GROTH-07-Capacity-Python.ipynb) | présent | **Capacité** : le mécanisme de la preuve formelle du trou de Smoktunowicz, modélisé sur un cas fini — l'exposant de croissance de la fonction de Hilbert (suite de Hilbert, pente log-log), les exclusions successives de l'intervalle ]1, 2[, puis le défaut de croissance `dim(S·U) - dim(U)` minimisé sur les sous-espaces plus grands, et sa monotonie vérifiée exhaustivement — kernel Python 3 - Epic #27589 |
-| [GROTH-07-Capacity-Lean.ipynb](GROTH-07-Capacity-Lean.ipynb) | présent | Compagnon **natif** (kernel `lean4-wsl`) du lake [`gkdim_lean`](gkdim_lean/README.md) : les deux bornes de croissance (`growthAtMost` / `growthAtLeast`) qui caractérisent un exposant, et la croissance exactement linéaire de `K[X]`, donc une dimension de Gelfand-Kirillov égale à `1` — `#check`/`#print axioms` in-kernel, 0 `sorry` |
+Que peut-on lire directement dans un noyau de preuve ? Cette sous-série de la série
+[Lean](../README.md) prend l'appareil catégorique que Mathlib met à disposition et le
+parcourt par la source : catégories, foncteurs, transformations naturelles et adjonctions,
+puis cribles, topologies, faisceaux et schémas, enfin séries formelles et groupes formels.
+Les carnets natifs importent les modules de Mathlib et les lacs du dossier — ils ne les
+réimplémentent pas — et livrent leurs résultats sous forme de sorties committées :
+`#check`, `#print axioms`, `#eval`. Les carnets Python calculent ce qui se compte et lisent
+les sources Lean depuis le disque.
 
-Les carnets Lean-15 / 15b / 15c sont descendus depuis la racine de la série en
-GROTH-02 / 03 / 04 (tranche T3 de la carte, [#17545](https://github.com/jsboige/CoursIA/issues/17545)),
-une fois la contrainte de séquençage (§8 : pas de renommage sous une PR vivante) levée
-par la clôture des PRs [#21223](https://github.com/jsboige/CoursIA/pull/21223), [#21235](https://github.com/jsboige/CoursIA/pull/21235), [#21337](https://github.com/jsboige/CoursIA/pull/21337), [#21407](https://github.com/jsboige/CoursIA/pull/21407) et [#21413](https://github.com/jsboige/CoursIA/pull/21413).
-Le carnet Lean-30 et son lake `formal_groups_lean` sont descendus en GROTH-06
-(tranche T8-30 de la même carte), une fois la marche préparatoire GROTH-05 livrée.
+Le parcours ne demande aucune connaissance préalable de géométrie algébrique. GROTH-02
+suppose une familiarité avec Lean 4 et Mathlib et les notions de base de la théorie des
+catégories (objet, morphisme, foncteur, transformation naturelle) ; GROTH-07 (Python),
+seulement l'algèbre linéaire sur le corps à deux éléments et la notion d'anneau commutatif.
+Les carnets natifs s'exécutent sous le noyau `lean4-wsl` (Lean 4 dans WSL) et supposent
+leur lac déjà construit ; GROTH-02 et GROTH-03, sous noyau Python 3, lisent les sources du
+lac sur le disque et en exécutent les extraits par `subprocess` sous WSL. Une entrée sans
+prérequis existe : [Grothendieck en images](../Lean-15-Lean-Grothendieck-Visuel-Python.ipynb).
 
-Le companion complet du parcours (adjonctions, topologies, cribles) vit dans le lake
-[`grothendieck_lean/`](grothendieck_lean/README.md) — modules `Grothendieck/CategoryAndSites.lean`
-et `Grothendieck/Adjunction.lean`. Le lake [`formal_groups_lean/`](formal_groups_lean/README.md)
-(port de `anthropics/fermats-last-theorem`, Apache-2.0) porte les groupes formels multivariés
-consommés par GROTH-06. Le lake [`gkdim_lean/`](gkdim_lean/README.md) porte le premier jalon
-formel de la dimension de Gelfand-Kirillov, consommé par GROTH-07.
+## Comment lire ce README — Découverte
+
+Le principe [« Choisir sa vitesse de lecture »](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture) permet de choisir sa profondeur de lecture.
+
+- **Vous découvrez** : suivez le parcours principal. GROTH-01 lit les structures de
+  Mathlib et construit à la main une catégorie à deux objets, GROTH-02 donne le langage
+  grothendieckien, GROTH-03 fait manipuler ce langage sur les sources du lac, GROTH-04 en
+  fait lire les énoncés dans le noyau.
+- **Vous creusez un palier** : reprenez les exercices et les audits d'axiomes des carnets
+  natifs. Les approfondissements leur ajoutent les séries formelles, les groupes formels et
+  la dimension de Gelfand–Kirillov.
+- **Vous cherchez des prolongements** : « Pour aller plus loin » décrit les trois lacs du
+  dossier, ce que chacun formalise et ce qu'il ne formalise pas.
+
+À l'issue du parcours, vous pourrez lire un énoncé catégorique dans Mathlib, distinguer une
+construction vérifiée par le noyau d'une affirmation seulement commentée, et lire un
+certificat `#print axioms` pour dire de quels axiomes un énoncé dépend.
+
+## Parcours principal — Master
+
+| # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
+|---|---|---|---|---|
+| 01 | [Catégories en Mathlib](GROTH-01-Categories-Mathlib-Lean.ipynb) | Lire les signatures de `Category`, `Functor` et `NatTrans`, puis construire une catégorie à deux objets, un foncteur et une transformation naturelle, et vérifier leurs lois plutôt que les décréter ; lire une adjonction et les trois axiomes d'une topologie dans le lac | Master | [GROTH-05](GROTH-05-MvPowerSeries-Lean.ipynb) |
+| 02 | [Hommage à Grothendieck : le langage grothendieckien](GROTH-02-Tribut-Python.ipynb) | La méthode de la « mer qui monte » et ses limites ; catégories et foncteurs, cribles et topologies, faisceaux et site de Zariski ; distinguer ce que Mathlib donne déjà, ce qu'il ne donne qu'en partie et ce qui lui manque | Master | [GROTH-03](GROTH-03-Atelier-Python.ipynb) |
+| 03 | [Atelier pratique](GROTH-03-Atelier-Python.ipynb) | Manipuler les modules du lac `grothendieck_lean` : `CategoryAndSites`, `SchemesTour`, `ZariskiSite` ; lire les trois axiomes d'une topologie en Lean et passer du concret à l'abstrait ; se calibrer sur des micro-preuves | Master ; après 02 | [GROTH-04](GROTH-04-Companion-Lean.ipynb) |
+| 04 | [Le lac Grothendieck par ses énoncés](GROTH-04-Companion-Lean.ipynb) | Les modules du lac lus par leurs énoncés : catégories comma, monades, cribles et génération, faisceaux et faisceautisation, points et cohomologie, schémas et topologie de Zariski ; le certificat d'axiomes de chaque lemme lu dans le noyau | Master | [GROTH-06](GROTH-06-FormalGroups-Lean.ipynb) |
+
+### Le fil du parcours — Master
+
+Le premier mouvement est le **vocabulaire**. GROTH-01 lit d'abord les signatures de
+`Category`, `Functor` et `NatTrans`, puis construit à la main une catégorie à deux objets,
+`catFleche`, un foncteur `P : Ob ⥤ Type` et une transformation naturelle `idNatP : P ⟶ P`.
+Le noyau répond à l'audit : `'catFleche' does not depend on any axioms`, `'P' depends on
+axioms: [propext, Quot.sound]`, `'idNatP' depends on axioms: [propext, Classical.choice,
+Quot.sound]`. Les trois lois sont vérifiées, pas décrétées — et le certificat dit
+précisément ce que chaque définition emprunte.
+
+Le second mouvement est le **langage**. GROTH-02 raconte la méthode de Grothendieck —
+dissoudre un problème dans une structure assez générale pour que sa solution devienne
+canonique — et ses fragilités, puis parcourt ce langage dans Mathlib : catégories,
+foncteurs, cribles, topologies, faisceaux, site de Zariski. GROTH-03 en fait l'atelier : les
+modules `CategoryAndSites`, `SchemesTour` et `ZariskiSite` du lac `grothendieck_lean` sont
+lus, exécutés et corrigés à la main.
+
+Le troisième mouvement est la **lecture dans le noyau**. GROTH-04 importe le lac et
+interroge ses modules par `#check` et `#print axioms`. Les faisceaux y reçoivent trois
+caractérisations — `Grothendieck.sheaf_iff_equalizer_sieve`,
+`sheaf_iff_equalizer_arrows` et `sheaf_pretopology_iff` — et le lemme qui relie le `H^0`
+d'un faisceau de groupes abéliens à ses sections globales est l'isomorphisme
+`F.H 0 ≃+ ↑(F.obj.obj (Opposite.op T))`. Le carnet audite aussi trois énoncés du lac :
+`trivial_le_discrete`, `Adjunction.adj_toEquivalence` et
+`SheafCohomology.H0_equiv_global_sections` ne dépendent que de
+`[propext, Classical.choice, Quot.sound]`.
+
+## Approfondissements — Master et Recherche
+
+| # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
+|---|---|---|---|---|
+| 05 | [Séries formelles multivariées en Mathlib](GROTH-05-MvPowerSeries-Lean.ipynb) | Lire une série multivariée comme sa fonction-coefficients ; construire avec `C`, `X` et `monomial` ; le produit de Cauchy, l'idéal d'augmentation, la substitution, l'inversion par `invOfUnit` ; le lemme `subst_zero_eq_C_constantCoeff`, qui prépare l'axiome d'identité d'une loi de groupe formel | Master | [GROTH-06](GROTH-06-FormalGroups-Lean.ipynb) |
+| 05b | [Croissance des algèbres et dimension de Gelfand–Kirillov](GROTH-05b-GelfandKirillov-Python.ipynb) | Calculer la fonction de Hilbert d'une algèbre graduée, mesurer la pente `log a_n / log n` et lire un exposant de croissance ; confronter les familles calculées au théorème du trou et à ses hypothèses | Master ; algèbre linéaire, Python seul | [GROTH-07](GROTH-07-Capacity-Python.ipynb) |
+| 06 | [Groupes formels multivariés](GROTH-06-FormalGroups-Lean.ipynb) | Lire `MvFormalGroup` comme un uplet de séries formelles ; morphismes et composition, changement d'anneau, loi additive `addMv`, itérés et hauteur | Master | [GROTH-07](GROTH-07-Capacity-Lean.ipynb) |
+| 07 | [La capacité : Python](GROTH-07-Capacity-Python.ipynb) · [Lean](GROTH-07-Capacity-Lean.ipynb) | Définir la dimension de Gelfand–Kirillov comme exposant de croissance et la mesurer sur un anneau polynomial ; situer le théorème du trou parmi les exclusions qui le précèdent ; modéliser la capacité sur un cas fini ; côté Lean, les deux bornes de croissance qui caractérisent un exposant | Master ; algèbre linéaire sur F₂ | [GROTH-05b](GROTH-05b-GelfandKirillov-Python.ipynb) |
+
+**Des familles d'algèbres aux hypothèses du théorème.** GROTH-05b calcule la suite `dim A_n`
+des dimensions des espaces engendrés par les monômes de degré au plus `n`. Pour `k[x,y]`, le
+carnet rend
+`dim A_n = [3, 6, 10, 15, 21, 28, 36, 45, 55, 66]` ; pour `k[x_1..x_3]`,
+`dim A_n = [4, 10, 20, 35, 56, 84, 120, 165, 220, 286]`. L'algèbre libre sur deux générateurs
+croît en `2^(n+1)-1` : croissance exponentielle, donc dimension de Gelfand–Kirillov infinie.
+L'algèbre de Weyl `A_1` et le plan quantique `k_q` comptent `(n+1)(n+2)/2` monômes de poids
+au plus `n`, à croissance polynomiale de degré deux. Les pentes mesurées s'en approchent
+lentement : pour une cible de deux, la pente vaut `1.950` à `n = 10^6` ; pour une cible de
+trois, `2.870` — un tiers de la distance à la cible reste à combler.
+
+Le théorème que le carnet énonce dit qu'une algèbre de type fini sur un corps, graduée par
+`N`, sans diviseurs de zéro et dont la composante de degré zéro est de dimension finie, a
+une dimension de Gelfand–Kirillov **soit au plus deux, soit au moins trois** : aucune
+valeur strictement comprise entre les deux n'est possible. GROTH-05b confronte ensuite
+chaque famille calculée aux hypothèses. L'algèbre de Weyl a la bonne dimension mais n'est
+pas graduée : le théorème ne s'y applique pas, elle n'est donc pas un contre-exemple. Le plan
+quantique, lui, est le seul témoin non commutatif du carnet qui réunit les hypothèses et
+atteint la valeur deux — le bord exact de la zone permise. Le carnet précise enfin ce qu'il
+calcule et ce qu'il ne calcule pas : il démontre des instances, pas le théorème, dont la
+démonstration est ailleurs.
+
+**Le mécanisme de la preuve, sur un cas fini.** GROTH-07 part du même théorème, le situe
+parmi les exclusions qui l'ont précédé — `]1, 2[` d'abord, puis `]2, 11/5[` — et modélise
+l'idée nouvelle de la preuve formelle, la **capacité**. Sur une pièce `A_N` d'un anneau
+gradué `A` sur le corps à deux éléments, on fixe la pièce finie `S = span(1, X)` par
+laquelle on fait croître les sous-espaces ; pour un sous-espace `U`, on mesure son défaut de
+croissance `dim(S·U) - dim(U)`, et la capacité de `U` est le plus petit de ces défauts parmi
+les sous-espaces `W` qui le contiennent. Le carnet rend « pièce A_N sur F_2[X] (N = 3) : dimension
+4, 67 sous-espaces », puis « capacité 0 : 1 sous-espaces », « capacité 1 : 66 sous-espaces »
+et « monotonie vérifiée sur toutes les paires de sous-espaces : True » : sur cette pièce, la
+capacité est calculable et monotone. Le carnet dit aussi ce que le modèle n'établit pas —
+que les éléments préservant la capacité forment un corps de division.
+
+Son compagnon natif, dans le lac `gkdim_lean`, ne formalise pas le théorème du trou : il
+vérifie le cas de référence, la croissance exactement linéaire de l'anneau de polynômes à
+une variable — donc une dimension de Gelfand–Kirillov égale à `1` — par les deux bornes qui
+caractérisent un exposant : `growthAtMost hilbert_poly1 1` et `growthAtLeast hilbert_poly1
+1`, avec pour seuls axiomes `[propext, Quot.sound]`. `#eval GKdim.hilbert_poly1` rend `1`,
+`4` et `11` en `0`, `3` et `10`.
+
+**Des séries formelles aux groupes formels.** GROTH-05 referme, sur `MvPowerSeries`, le
+vocabulaire que consomme GROTH-06 : lecture par coefficients, produit de Cauchy,
+substitution, inversion. GROTH-06 le met en œuvre dans le lac `formal_groups_lean` :
+`addMv`, `Hom.id`, `Hom.comp`, `map`, `subst_X_add_X` et `nthSeries` portent tous le
+certificat `[propext, Classical.choice, Quot.sound]`.
+
+## Installation — pratique, tous niveaux
+
+Les carnets Python utilisent le noyau `python3` ; les carnets natifs utilisent le noyau
+`lean4-wsl`. Les besoins dépendent du carnet :
+
+| Usage | Dépendances |
+|---|---|
+| GROTH-05b et GROTH-07 (Python) | Python 3 et sa bibliothèque standard seule ; aucun paquet, aucune clé d'API |
+| GROTH-02 et GROTH-03 | Python 3 ; WSL avec `lean` et l'environnement Lake du projet ; sources du lac [`grothendieck_lean`](grothendieck_lean/README.md) présentes sur le disque, le build étant lancé sous WSL |
+| GROTH-01 et GROTH-04 | Lean 4 et Mathlib, noyau `lean4-wsl`, lac [`grothendieck_lean`](grothendieck_lean/README.md) construit |
+| GROTH-05 | Lean 4 et Mathlib au pin de `formal_groups_lean` ; aucun module hors Mathlib |
+| GROTH-06 | Lean 4 et Mathlib, noyau `lean4-wsl`, lac [`formal_groups_lean`](formal_groups_lean/README.md) construit |
+| GROTH-07 (Lean) | Lean 4 et Mathlib, noyau `lean4-wsl`, lac [`gkdim_lean`](gkdim_lean/README.md) construit |
+
+Commencer par [GROTH-01](GROTH-01-Categories-Mathlib-Lean.ipynb) : il ne demande que le lac
+`grothendieck_lean` construit, et ses sorties committées se lisent sans exécuter.
+
+## Pour aller plus loin — Recherche
+
+### Visiter Mathlib sans la réécrire
+
+Le lac [`grothendieck_lean`](grothendieck_lean/README.md) accompagne GROTH-01, GROTH-02,
+GROTH-03 et GROTH-04. C'est une visite guidée : il nomme, dans Mathlib, les organes de la
+théorie des catégories, des sites et des faisceaux, et il énonce à leur contact des lemmes
+qui compilent. Il ne formalise ni EGA ni SGA — il montre où leur langage vit déjà.
+
+### Un port assumé
+
+Le lac [`formal_groups_lean`](formal_groups_lean/README.md), consommé par GROTH-06, est un
+port de `Definitions/Def_MvFormalGroup_BasicV2.lean` depuis le dépôt
+`anthropics/fermats-last-theorem` (Apache-2.0, licence et provenance jointes au lac dans
+`LICENSE-Apache-2.0.txt` et `NOTICE.md`). GROTH-06 lit ce port par ses énoncés :
+`MvFormalGroup`, ses morphismes, le changement d'anneau et la loi additive.
+
+### Un premier jalon, et ce qu'il ne dit pas
+
+Le lac [`gkdim_lean`](gkdim_lean/README.md), consommé par GROTH-07 (Lean), tient le premier
+jalon formel de la dimension de Gelfand–Kirillov : les deux bornes de croissance et la
+croissance exactement linéaire de l'anneau de polynômes à une variable. Il ne formalise pas
+le théorème du trou, et la bibliothèque de Lean ne sait pas encore définir la dimension de
+Gelfand–Kirillov elle-même. GROTH-05b, section « Ce que ce carnet calcule, ce qu'il ne
+calcule pas », et GROTH-07, section « La frontière de ce que sait faire Lean », nomment
+cette limite.
+
+## Ressources — tous niveaux
+
+- [Grothendieck en images](../Lean-15-Lean-Grothendieck-Visuel-Python.ipynb) : visite
+  visuelle des abstractions grothendieckiennes, sans prérequis.
+- [Série Lean](../README.md) : le parcours complet de la série et la place de cette
+  sous-série dans son fil rouge.
+- Les README des lacs : [`grothendieck_lean`](grothendieck_lean/README.md),
+  [`formal_groups_lean`](formal_groups_lean/README.md) et [`gkdim_lean`](gkdim_lean/README.md)
+  décrivent chacun leur module et sa provenance.
+
+[Retour aux notebooks](../../../README.md) · [Catalogue du dépôt](../../../../COURSE_CATALOG.generated.md)
