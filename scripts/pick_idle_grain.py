@@ -235,7 +235,8 @@ from typing import Any, Callable
 try:
     import gh_identity
 except ImportError:  # charge via importlib dans les tests (hors scripts/)
-    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    # #13737 tranche 2 : gh_identity est reloge dans scripts/ci/.
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "ci"))
     import gh_identity
 
 # #24461 -- grammaire de l'etat de livraison, source UNIQUE partagee avec le
@@ -298,6 +299,19 @@ except ImportError:
         import frozen_campaigns
     except ImportError:
         frozen_campaigns = None  # type: ignore[assignment]
+
+# #26893 : la declaration d'exemption « Hors flotte » (#17713), partagee avec
+# le tapis rapide. Import best-effort, comme frozen_campaigns : sans module,
+# le tirage lourd tourne sans cette lecture (fail-OPEN), jamais l'inverse.
+try:
+    import tapis_hors_flotte
+except ImportError:
+    try:
+        sys.path.insert(0, os.path.join(
+            os.path.dirname(os.path.abspath(__file__)), "coordination"))
+        import tapis_hors_flotte
+    except ImportError:
+        tapis_hors_flotte = None  # type: ignore[assignment]
 
 REPO = "jsboige/CoursIA"
 
@@ -625,6 +639,39 @@ def _delivery_voided_by_reopen(issue_number: int, comments) -> bool:
         return False
     last_event = _last_event_stamp(comments)
     return last_event is None or _iso_after(reopen, last_event)
+
+
+def _precharge_reopen_events(numbers: list[int]) -> list[int]:
+    """#24823 tranche 2 -- rechauffe `_REOPEN_CACHE` en PHASE RESEAU.
+
+    Dans la boucle de tirage, `_delivery_voided_by_reopen` n'atteint la
+    lecture REST du TIMELINE que pour les candidats dont le fil porte une
+    decision de cloture (dossier `[CLOSURE PREFLIGHT]` verdict CLOSE ou
+    annonce en prose) -- la classe rare documentee sur `_REOPEN_CACHE`.
+    Ce helper deplace ces lectures de la boucle vers la phase reseau : la
+    MEME fonction `_reopen_events` peuple le cache avant le calcul, la
+    boucle lit un cache chaud et rend le meme verdict (fail-OPEN inclus :
+    une lecture ratee en precharge memorise une liste vide, exactement
+    comme une lecture ratee en boucle).
+
+    Les commentaires sont lus dans l'INSTANTANE de la passe (prime par
+    `_belt_snapshot_prime`) : ce helper n'emmet AUCUN appel pour un numero
+    sans instantane frais -- la boucle garde alors son comportement
+    historique pour ce numero.
+
+    Rend la liste des numeros chauffes (decideurs de cloture seulement) :
+    le bandeau de la phase reseau la publie.
+    """
+    warmed: list[int] = []
+    for number in numbers:
+        comments = _snapshot_comments(number)
+        if comments is None:
+            continue
+        if _closure_stamp(comments) is None:
+            continue
+        _reopen_events(number)
+        warmed.append(number)
+    return warmed
 
 
 # #20351 : le predicat « [RELEASED] + acceptance deja couverte » vit desormais
@@ -4828,6 +4875,13 @@ def filter_candidates(
     urns = urns or set(URN_NAMES)
     checks = [
         ("exclude_issue", lambda item, labels: item["number"] in exclude_issues),
+        # #26893 : une issue dont le body DECLARE l'exemption « Hors flotte »
+        # (#17713) n'est pas un grain de lane -- la raison est nommee dans
+        # l'entonnoir, jamais tuee. La prose qui mentionne une session hors
+        # flotte ne declare rien (cf. tapis_hors_flotte.py).
+        ("hors_flotte", lambda item, labels: tapis_hors_flotte is not None
+         and tapis_hors_flotte.hors_flotte_declaration(item.get("body"))
+         is not None),
         ("require_label", lambda item, labels: not required_labels.issubset(labels)),
         ("exclude_label", lambda item, labels: bool(excluded_labels & labels)),
         ("min_age_days", lambda item, labels: min_age_days is not None
@@ -5676,7 +5730,11 @@ def check_claims(numbers: list[int], lane: str, *,
 # qu'elle change (au lieu de la diff base-relative de `/pulls/{n}/files`).
 # Un cache v2 relu par un lecteur v3 serait rejete -- deux constantes qui
 # divergent refont payer l'enumeration a chaque candidat (#19643).
-_OPEN_PRS_CACHE_FORMAT = "open-prs-v3"
+# v4 (#28347) -- les entrees portent la PROVENANCE de la tete
+# (`headRepository`) : c'est elle qui distingue la branche du catalogue d'une
+# branche homonyme venue d'un fork. Les entrees viennent du lecteur
+# (`check_lane_claim._gh_open_prs_complete`), qui les porte deja.
+_OPEN_PRS_CACHE_FORMAT = "open-prs-v4"
 
 # Enumeration complete, MEMOISEE : une passe de tirage n'enumerere qu'une
 # fois, et la sonde de couverture (#16589) consomme la meme enumeration.
@@ -15023,6 +15081,21 @@ def main(argv: list[str] | None = None) -> int:
             # de la boucle (`wanted` ⊆ `_BELT_PRIMED_WINDOW`) repose sur la
             # fenetre de service, donc la declaration doit etre exacte.
             _BELT_PRIMED_WINDOW = set(primed_window)
+            # #24823 tranche 2 -- les TIMELINE des decideurs de cloture de
+            # la fenetre primee sont lus ICI, en phase reseau : la boucle
+            # (`_delivery_voided_by_reopen` -> `_reopen_events`) y lit un
+            # cache chaud au lieu d'emettre une requete REST par candidat
+            # porteux de dossier CLOSE. Commutateur pytest identique aux
+            # precharges ci-dessus ; l'instantane vient d'etre prime, les
+            # commentaires lus ici ne coutent aucun appel.
+            if not ("PYTEST_CURRENT_TEST" in os.environ
+                    and args.cache_dir is None):
+                _reopened_warmed = _precharge_reopen_events(primed_window)
+                print(f"(precharge des evenements de reouverture : "
+                      f"{len(_reopened_warmed)} decideur(s) de cloture dans "
+                      f"la fenetre -- la sonde de reouverture ne sort plus "
+                      f"sur le reseau en boucle, #24823)",
+                      file=sys.stderr)
             # #22983 -- les stamps viennent de l'instantane quand il sert
             # la cible : c'est la meme reduction que la voie reseau
             # (`_claim_stamp_from_comments`), sans appel GitHub. Seuls les

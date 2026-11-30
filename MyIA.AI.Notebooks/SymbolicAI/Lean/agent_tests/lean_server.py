@@ -291,7 +291,7 @@ def _enumerate_module_declarations(project: Path, module_name: str) -> List[str]
     * **``end`` pops only on a name match** (#8722). ``namespace`` is the only
       construct pushed, but ``end`` closes others (``section``); an unmatched
       ``end`` used to pop anyway and under-qualify the whole rest of the file.
-      Live instance: ``game_theory_lean/SocialChoice/Voting.lean`` opens
+      Live instance: ``SocialChoice/social_choice_core_lean/SocialChoice/Voting.lean`` opens
       ``namespace SocialChoice`` (l.36) then ``section SinglePeaked`` (l.177);
       ``end SinglePeaked`` (l.513) emptied the stack, so ``section BanksSet``
       (l.661+) and everything after it was emitted unqualified.
@@ -546,8 +546,12 @@ class LeanVerifier:
         result["cached"] = False
         result["cache_key"] = cache_key
 
+        # Un refus d'admission est transitoire, pas un verdict lié au contenu.
         if cache_key:
-            LeanVerifier._cache[cache_key] = result
+            if result.get("organ_refused"):
+                LeanVerifier._cache.pop(cache_key, None)
+            else:
+                LeanVerifier._cache[cache_key] = result
 
         return result
 
@@ -636,6 +640,8 @@ class LeanVerifier:
                     f"(See #15666)"
                 ),
                 "raw_output": out or "",
+                "organ_refused": True,
+                "organ_refused_reason": err or "(no reason)",
             }
 
         output = out + "\n" + err
@@ -902,6 +908,8 @@ class LeanVerifier:
                     else f"lean_exec refused: {err or '(no reason)'}"
                 ),
                 "raw_output": out or "",
+                **({"organ_refused": True, "organ_refused_reason": err or "(no reason)"}
+                   if rc == -2 else {}),
             }
         output = out + "\n" + err
 
@@ -1015,6 +1023,8 @@ class LeanVerifier:
                     else f"lean_exec refused: {err or '(no reason)'}"
                 ),
                 "raw_output": out or "",
+                **({"organ_refused": True, "organ_refused_reason": err or "(no reason)"}
+                   if rc == -2 else {}),
             }
         output = out + "\n" + err
         suggestions = self._extract_suggestions(output, tactic)

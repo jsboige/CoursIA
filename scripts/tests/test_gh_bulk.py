@@ -119,6 +119,25 @@ def test_prs_reponse_illisible():
     assert exc.value.lecture == "prs_ouvertes"
 
 
+def test_lecture_des_prs_porte_le_plafond_des_corps():
+    """La lecture des PRs ouvertes prend le plafond large, pas celui general.
+
+    Elle porte les CORPS de 100 PRs (2 Mo) : mesure du 24/11, 41 s pour la
+    page 1 sur ce siege. Coupee au plafond general (15 s), elle etait
+    TOUJOURS incomplete et l'organe de qualification echouait pour toutes
+    les lanes.
+    """
+    plafonds: list[int] = []
+
+    def run(argv, timeout):
+        plafonds.append(timeout)
+        return json.dumps([])
+
+    gh_bulk.lire_prs_ouvertes(run)
+    assert plafonds, "la lecture des PRs n'a pas appelle gh"
+    assert all(p >= gh_bulk.TIMEOUT_S_CORPS for p in plafonds), plafonds
+
+
 GIT_LOG = (
     "\x1eaaaaaaaaaaaa\x1f1762992000\x1fFix(x,#123): sujet (#2001)\x1fCloses #1234\nSee #123\n\n"
     "\x1ebbbbbbbbbbbb\x1f1762905600\x1fAdd(y): autre (#2002)\x1fPart of #77\n"
@@ -138,11 +157,18 @@ def test_citations_mergees_sur_git_log_simule():
     assert [c["sha"] for c in cit[1234]] == ["aaaaaaaaaaaa"]
     assert set(cit) == {123, 1234, 2001, 2002, 77}
     assert cit[77][0] == {"sha": "bbbbbbbbbbbb", "date": "2025-11-12T00:00:00Z",
-                          "sujet": "Add(y): autre (#2002)", "ferme": False}
+                          "sujet": "Add(y): autre (#2002)", "ferme": False,
+                          "canonique": True}
     # ferme : mot de fermeture (#1234) ou portee du sujet (#123) ; ni `See`, ni `Part of`,
     # ni le numero de la PR du squash
     assert {n: cit[n][0]["ferme"] for n in cit} == {
         123: True, 1234: True, 2001: False, 2002: False, 77: False}
+    # La CLE DE SERVICE (19/11) ne court que sur les liens CANONIQUES :
+    # `Closes #1234`, `See #123`, `Part of #77` et la portee `Fix(x,#123)`
+    # couvrent ; une mention en parentheses (`(#2001)`, `(#2002)`) ne couvre
+    # rien -- elle n'est pas un lien.
+    assert {n: cit[n][0]["canonique"] for n in cit} == {
+        123: True, 1234: True, 2001: False, 2002: False, 77: True}
     lecture = gh_bulk.Lecture(issues=[], prs=[], citations=cit)
     assert lecture.origin_main_le == "2025-11-13T00:00:00Z"
 

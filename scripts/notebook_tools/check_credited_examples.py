@@ -47,6 +47,17 @@ import sys
 from pathlib import Path
 from typing import Iterable
 
+# Definition partagee du titre markdown d'une cellule (separateur de section,
+# ancre HTML seule). Importee comme un module voisin, comme le fait
+# `check_pr_exercises.py` pour ce module-ci (#29112).
+_TOOLS_DIR = Path(__file__).resolve().parent
+if str(_TOOLS_DIR) not in sys.path:
+    sys.path.insert(0, str(_TOOLS_DIR))
+
+from _markdown_headings import (  # noqa: E402
+    first_attribution_title_line,
+)
+
 # Imported lazily to avoid pulling count_exercises unless we need to read a cell.
 
 
@@ -115,22 +126,26 @@ def _is_example_header(source: str) -> bool:
     que les numeros en prefixe (`## 5. Exemple ...`). Tout ce que la regle
     three-exercises compte comme exercice est ici exclu -- un compteur
     qui melange les deux raterait l'objet meme de #18740.
+
+    Un separateur de section (`***`, `---`, `___`) peut ouvrir la cellule
+    avant le titre : il ne porte pas de titre et ne masque donc pas l'exemple
+    (#23397, cf. `_markdown_headings.py`). Sans cette lecture, un exemple
+    guide credite dont l'en-tete s'ouvre sur un separateur etait invisible a
+    l'organe -- et sa disparition n'etait pas signalee (#29112).
+
+    L'**ancre HTML seule**, elle, **arrete** la lecture : la convention
+    d'attribution reconnait un en-tete dont la cellule ouvre sur le titre,
+    pas sur une ancre (#26851, convention ecrite et testee). Le separateur et
+    l'ancre ne sont donc pas traites de la meme facon -- voir
+    `_markdown_headings.py` pour les deux lectures, cote a cote.
     """
     if not source:
         return False
-    lines = source.splitlines()
-    for ln in lines:
-        stripped = ln.strip()
-        if not stripped:
-            continue
-        # matche ### Exemple ... ou ## 5. Exemple ...
-        m = re.match(r"^#{1,6}\s*(?:\d+\.\s*)?[Ee]xemple\b", stripped)
-        if m:
-            return True
-        # tout autre en-tete arrete la recherche -- l'exemple est dans la
-        # premiere ligne non-vide d'apres le compteur canonique.
-        break
-    return False
+    line = first_attribution_title_line(source)
+    if not line:
+        return False
+    # matche ### Exemple ... ou ## 5. Exemple ...
+    return bool(re.match(r"^#{1,6}\s*(?:\d+\.\s*)?[Ee]xemple\b", line))
 
 
 def _extract_credit(cell: dict) -> str | None:
@@ -172,20 +187,30 @@ def is_credited_example_header(cell: dict) -> bool:
 
 
 def _cell_title(cell: dict) -> str:
-    """Titre normalise d'une cellule markdown (1re ligne non-vide, sans #)."""
+    """Titre normalise d'une cellule markdown (1re ligne non-vide, sans #).
+
+    Le separateur de section qui peut ouvrir la cellule ne porte pas de
+    titre : le titre retenu est celui de la premiere ligne reelle (#23397).
+    Sans cela, le titre d'un exemple guide precede de `***` valait `***` --
+    et le marqueur d'exemption `exemples-loss: ... section : <titre>` ne
+    pouvait plus s'y accrocher (#29112).
+
+    L'ancre HTML seule, elle, reste la premiere ligne non vide : elle
+    n'ouvre pas une section, et la convention d'attribution s'en sert
+    justement pour distinguer un en-tete d'exemple credited d'un simple
+    renvoi (#26851, cf. `first_attribution_title_line`).
+    """
     if cell.get("cell_type") != "markdown":
         return ""
     src = "".join(cell.get("source", []))
-    for ln in src.splitlines():
-        s = ln.strip()
-        if not s:
-            continue
-        # retire le prefixe markdown (#, numero, "Exemple", ":")
-        s = re.sub(r"^#+\s*", "", s)
-        s = re.sub(r"^\d+\.\s*", "", s)
-        s = re.sub(r"^[Ee]xemple\b\s*:?\s*", "", s)
-        return s.strip()
-    return ""
+    line = first_attribution_title_line(src)
+    if not line:
+        return ""
+    # retire le prefixe markdown (#, numero, "Exemple", ":")
+    s = re.sub(r"^#+\s*", "", line)
+    s = re.sub(r"^\d+\.\s*", "", s)
+    s = re.sub(r"^[Ee]xemple\b\s*:?\s*", "", s)
+    return s.strip()
 
 
 def _read_nb(path: Path) -> dict:

@@ -208,14 +208,18 @@ def test_pipeline_activates_the_guard_on_both_narrator_paths(tmp_path, monkeypat
     monkeypatch.setattr(client_mod, "qwen_tts_customvoice_chunked", _fake_cv)
 
     seg = _build_seg()
-    p5_tts._synthesize_narrator_qwen(
+    out_vd = p5_tts._synthesize_narrator_qwen(
         seg=seg, fishaudio_text=seg.text,
         mp3_path=tmp_path / "seg_qwen.mp3", seed=42, text_hash="h1",
     )
-    p5_tts._synthesize_narrator_customvoice(
+    out_cv = p5_tts._synthesize_narrator_customvoice(
         seg=seg, fishaudio_text=seg.text,
         mp3_path=tmp_path / "seg_cv.mp3", seed=42, text_hash="h2",
     )
 
     assert recorded["voicedesign"]["attack_guard"] is True
     assert recorded["customvoice"]["attack_guard"] is True
+    # #19694: each Qwen arm stamps its own engine name, so a run report can
+    # tell Voicedesign from CustomVoice without reading the reference id.
+    assert out_vd.engine == "qwen_voicedesign"
+    assert out_cv.engine == "customvoice"

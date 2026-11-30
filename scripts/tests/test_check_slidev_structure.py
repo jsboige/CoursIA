@@ -1,4 +1,4 @@
-"""Tests de `scripts/check_slidev_structure.py`.
+"""Tests de `scripts/slides/check_slidev_structure.py`.
 
 Les cas ne sont pas inventes : ce sont les **trois** tetes de PR du rollout
 #10950 du 2026-08-20, plus `main`. Deux portent un defaut reel, une est saine,
@@ -12,7 +12,7 @@ import sys
 
 import pytest
 
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "slides"))
 
 from check_slidev_structure import check, parse_slides, selftest  # noqa: E402
 

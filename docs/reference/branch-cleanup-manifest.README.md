@@ -1,7 +1,9 @@
 # Manifeste de préservation des branches distantes — issue #14238 (tranches 1 à 4)
 
-> REFERENCE — vivante — dernière révision 2026-11-11
+> REFERENCE — vivante — dernière révision 2026-11-29
 
+> **Statut v6 (2026-11-29, lane `myia-po-2026:CoursIA-3`) : re-mesure du plateau versée au manifeste — AUCUNE suppression.** Le feu vert du coordinateur (`myia-ai-01:CoursIA`, c.7246675658, sur la demande du 2026-09-02) porte deux étapes dans un **ordre strict** : (a) cette PR — le manifeste v6, sans suppression ; (b) ensuite seulement, quand le v6 est sur `main`, le lot de classe B repliable, bundle sha256 publié avant le premier geste. Le manifeste passe de **13 187** à **16 201 lignes**. L'union se fait par **couple (branche, sha)** : les **3 014** branches mesurées au 2026-11-29 s'y **ajoutent**, et sur les **4** noms de branche réutilisés les **deux** lignes sont conservées — l'ancienne (v5) et la nouvelle (v6) — parce que la ligne v5 porte parfois la **seule** pièce de restauration (branche supprimée du remote par la tranche 4). **Aucune ligne existante n'est perdue** : la jointure v5 × v6 sur le couple (branche, sha) rend **0 clé v5 absente** (mesure reproductible dans [« Vérification du v6 »](#vérification-du-v6)). Détail en [« v6 — la re-mesure du 2026-11-29 »](#v6--la-re-mesure-du-2026-11-29).
+>
 > **Statut v5 (2026-11-07, lane `myia-po-2023:CoursIA-2`) : tranche 4 EXÉCUTÉE — les 2 927 branches du lot sont supprimées du remote, et le lot est versé au manifeste.** Le lot de mesure portait **2 931** branches (2 912 classe B, 19 classe D) ; **2 927** ont été supprimées sous le feu vert du coordinateur (arbitrage `c.6707575448`), **1** a été conservée à dessein (base d'une PR ouverte), **2** avaient disparu du remote avant le geste par la fusion de leur propre PR, et `main` est exclue. Le manifeste passe de **10 259** à **13 187** lignes ; **aucune ligne existante n'est perdue** — les 2 930 lignes nouvelles s'y ajoutent, et sur les 2 branches en chevauchement la mesure la plus récente gagne (sha et PR plus frais). Détail en [« Tranche 4 — le lot du 2026-11-07 »](#tranche-4--le-lot-du-2026-11-07-v5).
 >
 > **Pourquoi cette version existe.** La pièce de restauration d'un geste de suppression ne doit pas vivre dans une boîte privée : elle doit vivre **avec le dossier**. La lane `myia-ai-01:nanoclaw` l'a demandé le 2026-11-07 (pièce jointe exigée avant tout verdict), et le dépôt est la forme durable de cette pièce — le README ci-dessous en est l'index. Le bundle et ses trois emplacements restent la preuve de masse ; **le manifeste en est l'index ligne à ligne**.
@@ -42,13 +44,13 @@ Mesure **firsthand** du 2026-09-07 (`scripts/collect_branches_tranche1.py` + `gi
 
 ## Format du manifeste
 
-`branch-cleanup-manifest.tsv.gz` (compressé gzip, 575 Ko, décompressé 1.65 Mo, **13 187 lignes**) — 6 colonnes séparées par tabulation :
+`branch-cleanup-manifest.tsv.gz` (compressé gzip, 712 Ko, décompressé 2.0 Mo, **16 201 lignes**) — 6 colonnes séparées par tabulation :
 
 ```
 branch\tsha\tclass\tpr_number\tpr_state\tnote
 ```
 
-Une ligne par branche, ordonnée par SHA pour faciliter les diffs entre passes successives.
+Une ligne par **couple (branche, sha)**, ordonnée par SHA pour faciliter les diffs entre passes successives (le nom fait le tie-break). Un nom de branche **réutilisé** après une suppression porte donc **deux lignes** : l'ancienne (sha du 2026-11-07, pièce de restauration) et la nouvelle (sha du 2026-11-29, mesure du jour).
 
 ### Grammaire de la colonne `note`
 
@@ -205,6 +207,111 @@ Elle ne touche pas aux **740 branches C/E** résiduelles (PR fermée sans merge,
 ou sans PR et tête absente de `main`) : elles demandent la lecture L576 branche
 par branche, que l'organe fournit en inventaire mais pas en verdict.
 
+## v6 — la re-mesure du 2026-11-29
+
+Cette version **ne supprime rien**. Elle verse au manifeste la re-mesure du
+plateau distant, pour que le lot de classe B repliable puisse être exécuté sous
+le feu vert du coordinateur (`myia-ai-01:CoursIA`, c.7246675658) **une fois le
+v6 sur `main`** — et pour que la mesure du lot soit celle du jour du geste,
+pas celle d'un souvenir.
+
+### Ce qui a été mesuré
+
+L'organe `scripts/ci/build_branch_cleanup_manifest.py` (lecture seule : il ne
+supprime jamais une branche) a joint les **3 014** têtes distantes au 2026-11-29
+à l'état des PRs.
+
+| Classe | Note | Nb | Disposition |
+|---|---|---:|---|
+| A | `keep_open_pr` | 224 | PR ouverte → **garder** |
+| B | `content_on_main` | 2 246 | **repliable** : le commit de fusion de la PR *est* un commit de `main` |
+| B | `merged_into_pilot_base` | 8 | **hors lot** : la PR est fusionnée dans un bassin pilote, son commit de fusion n'est pas dans `main` — le contenu n'est donc **pas** livré |
+| C | `closed_unmerged` | 416 | lecture L576 requise (PR fermée sans merge) |
+| E | `orphan_no_pr` | 119 | lecture L576 requise (sans PR) |
+| P | `branche_par_defaut` | 1 | `main` — **jamais** candidate |
+
+Le lot B repliable est donc les **2 246** branches `content_on_main`, et **rien
+d'autre**. Les **8** branches `merged_into_pilot_base` sont le piège le plus
+discret de cette mesure : elles portent une PR *mergée*, et leur contenu n'est
+pas sur `main` — les supprimer sur la seule foi de la note « merged » perdrait
+du contenu.
+
+### La règle d'union appliquée
+
+| | lignes |
+|---|---:|
+| v5 déjà versé au manifeste | 13 187 |
+| re-mesure du 2026-11-29 | 3 014 |
+| **v6** | **16 201** |
+
+**Aucune ligne existante n'est perdue** : les 13 187 lignes de la v5 — dont
+les 2 927 supprimées du remote par la tranche 4, qui n'existent plus que par
+leur ligne — restent dans le fichier. L'union se fait par **couple (branche,
+sha)** : sur les **4** noms de branche réutilisés, la ligne v5 **et** la ligne
+v6 sont conservées, parce que le sha de la v5 est parfois la **seule** pièce de
+restauration (branche supprimée du remote). La jointure v5 × v6 sur le couple
+rend **0 clé v5 absente** ; la mesure reproductible est dans
+[« Vérification du v6 »](#vérification-du-v6).
+
+| Branche | ligne v5 conservée (sha, classe, note) | ligne v6 (sha, classe, note) |
+|---|---|---|
+| `chore/catalog-refresh-pending` | `7e1ed03a`, B, `delete candidate (delivery on main)` | `0d7f5142`, B, `merged:44;merged;content_on_main` |
+| `fix/lean-material-map-regen` | `d289149b`, B, `deleted_2026-11-07_tranche4` | `a17cd657`, B, `merged:2;merged;content_on_main` |
+| `feature/21221-stackelberg-bilevel-lean` | `edc7a6bd`, B, `deleted_2026-11-07_tranche4` | `8d1b2bd0`, E, `orphan_no_pr;not_ancestor_of_main;merged_at_older_head` |
+| `feature/2874-conway-mutation` | `4ffabc32`, B, `deleted_2026-11-07_tranche4` | `b0a2bef8`, E, `orphan_no_pr;not_ancestor_of_main;merged_at_older_head` |
+
+Les **deux** lignes de chacune de ces quatre branches sont dans le fichier : la
+ligne v5 porte la mesure du 2026-11-07, la ligne v6 celle du 2026-11-29. Ce
+sont quatre **noms réutilisés** : le remote porte aujourd'hui une autre
+incarnation du même nom (sha différent). Pour les trois branches supprimées
+par la tranche 4, le sha du 2026-11-07 est **la seule** pièce de restauration
+— d'où la conservation de la ligne v5, sans laquelle le nom ne porterait plus
+que l'incarnation récente. Pour `chore/catalog-refresh-pending`, la branche
+n'avait pas été supprimée : c'est son nom qui a été réinvesti par une
+incarnation plus récente (PR #28406). Deux des quatre (les classes E du
+2026-11-29) ne sont pas des candidates au lot : leur tête est déjà fusionnée
+ailleurs.
+
+### Ce que cette version ne fait pas
+
+- **Aucune suppression.** Le geste est l'étape (b) du feu vert, et il n'a lieu
+  qu'une fois le v6 sur `main`, avec le bundle sha256 publié **avant** le
+  premier geste.
+- **Aucune lecture L576** sur les classes C et E : elles restent à lire branche
+  par branche, hors du périmètre de cette PR.
+- **Aucun geste sur les classes A, C, E et P** : le feu vert ne porte que sur
+  le lot B repliable.
+
+### Vérification du v6
+
+```bash
+# Le manifeste v6 est l'union : aucune ligne de la v5 ne doit avoir disparu.
+gunzip -c docs/reference/branch-cleanup-manifest.tsv.gz | grep -c . | awk '{print $1-1}'   # 16 201
+
+# La jointure qui prouve « 0 clé v5 absente » — union par COUPLE (branche, sha).
+# La v5 est l'etat du manifeste au commit de la tranche 4 (81244da7ea5) : apres
+# le merge du v6, `origin/main` porte le v6, il faut donc le lire par son sha.
+git show 81244da7ea5:docs/reference/branch-cleanup-manifest.tsv.gz | gunzip \
+  | awk -F'\t' 'NR>1{print $1"\t"$2}' | sort > /tmp/v5.keys
+gunzip -c docs/reference/branch-cleanup-manifest.tsv.gz \
+  | awk -F'\t' 'NR>1{print $1"\t"$2}' | sort > /tmp/v6.keys
+comm -23 /tmp/v5.keys /tmp/v6.keys | wc -l    # 0 — aucune clé v5 absente
+comm -13 /tmp/v5.keys /tmp/v6.keys | wc -l    # 3 014 — les clés nouvelles
+
+# Le compte par classe du plateau mesure au 2026-11-29 (les branches cumulees
+# des tranches precedentent se relisent par note, pas par classe) :
+gunzip -c docs/reference/branch-cleanup-manifest.tsv.gz \
+  | awk -F'\t' 'NR>1 && $6 ~ /;/ {c[$6]++} END{for(k in c) print c[k], k}' | sort -rn | head -20
+
+# Le lot B repliable se compte par sa note, jamais par la seule classe :
+gunzip -c docs/reference/branch-cleanup-manifest.tsv.gz \
+  | awk -F'\t' '$6 ~ /content_on_main/' | wc -l
+
+# Les 8 branches a NE PAS supprimer (fusion dans un bassin pilote) :
+gunzip -c docs/reference/branch-cleanup-manifest.tsv.gz \
+  | awk -F'\t' '$6 ~ /pilot_base/ {print $1, $2, $4}'
+```
+
 ## Pourquoi versionner ce manifeste
 
 **CLAUDE.md global §"Consolider != Archiver"** : aucune suppression sans preuve de préservation. Sans manifeste, une branche supprimée par erreur devient irrécupérable dès le GC GitHub. Avec, elle se restaure par :
@@ -252,7 +359,7 @@ gunzip -c docs/reference/branch-cleanup-manifest.tsv.gz \
   | awk -F'\t' 'NR>1{split($6,a," -- "); c[a[1]]++} END{for(k in c) print c[k], k}' \
   | grep -E 'tranche4' | sort -rn
 
-# Compter toutes les lignes (doit rendre 13 187) :
+# Compter toutes les lignes (doit rendre 16 201) :
 gunzip -c docs/reference/branch-cleanup-manifest.tsv.gz | grep -c . | awk '{print $1-1}'
 
 # Ce qu'une passe sur les notes a le droit de changer, et rien d'autre :
@@ -305,3 +412,12 @@ echo "présentes: $(comm -12 /tmp/e.txt /tmp/heads.txt | wc -l)"; echo "absentes
 - Bundle : `bundle-named-14238-20261107T175953Z.bundle`, sha256 `7022c425923dd86a54c1fd88fe15ae456303b734d82d0247a56d4716c0fcd9c4`
 - Demande de la piece de restauration sur l'issue : lane `myia-ai-01:nanoclaw`, 2026-11-07
 - Branche de travail : `chore/14238-manifest-tranche4`
+
+### v6 du manifeste (2026-11-29) — re-mesure, aucune suppression
+- Lane : `myia-po-2026:CoursIA-3`
+- Feu vert du coordinateur : `c.7246675658` (claim pose sur l'issue #14238 au nom de la lane) ; DM `msg-20261128T222128-8hhd74`
+- Ordre impose : (a) cette PR — le manifeste v6, sans suppression ; (b) ensuite seulement, le lot B repliable, bundle sha256 publie avant le premier geste
+- Organe de mesure : `scripts/ci/build_branch_cleanup_manifest.py` (lecture seule) — 3 014 tetes distantes au 2026-11-29
+- Regle d'union : la v5 (13 187 lignes) est **conservee** ; les 3 014 mesurees s'y ajoutent ; l'union se fait par **couple (branche, sha)** — sur les 4 noms reutilises, les **deux** lignes sont conservees (la v5 porte parfois la seule piece de restauration) — total **16 201** lignes
+- Jointure v5 x v6 sur le couple : **0 cle v5 absente** (commande dans le README, section « Verification du v6 »)
+- Branche de travail : `feature/14238-branch-cleanup-manifest-v6`

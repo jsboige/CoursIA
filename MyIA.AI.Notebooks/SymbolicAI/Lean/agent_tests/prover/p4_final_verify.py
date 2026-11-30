@@ -35,6 +35,8 @@ False)`` reads with a single ``_evaluate_final_verify(verify_result)`` call.
 from __future__ import annotations
 
 import re
+from pathlib import Path
+from typing import Optional
 
 # Local import is at function scope so the test loader can stub
 # ``prover.tools._parse_lean_errors`` via ``sys.modules`` without having to
@@ -361,3 +363,538 @@ def _pristine_type_check(
     verdict["elaborated"] = True
     verdict["text_decision"] = decision
     return verdict
+
+
+# --- structural-proof gate, text half (FX-13, #24581) -------------------
+#
+# Why: FX-6 refuses every sorry drop that no build-verified TACTIC produced,
+# on the premise "a drop nobody proved is a mutated statement". That premise
+# has one legitimate exception the harness can establish for itself: the run
+# restructured the proof through build-verified FILE EDITS
+# (``_structural_edits_verified``, FX-12) instead of submitting a tactic.
+# Founding case #24581: the c7 fleet-bench baseline rewrote the target's
+# body through six ``file_replace_lines`` edits, the final compile came back
+# clean with ``sorry_count 0`` -- and the run still reported
+# ``success=false``, which barred the bench from launching the comparison
+# arm. A harness false negative on a proof the harness's own build accepted.
+#
+# The trap to avoid is relaxing FX-6 into "a sorry vanished, trust it": a
+# statement mutation also vanishes a sorry. So the decision below
+# re-establishes, at text level, the fact FX-6 assumed:
+#
+#   * the target declaration is bound by the SORRY LINE through the same
+#     organ the #21298 statement guard uses
+#     (``find_enclosing_declaration``), never by a demo-declared offset --
+#     demo ``line`` fields go stale (DEMO 55 declares 312 for a header at
+#     278);
+#   * it must be a theorem/lemma: the pristine control spans those two kinds
+#     only, and a ``def``'s value is not a type;
+#   * statement AND prefix must be text-identical to the entry content
+#     (``UNCHANGED``). That is the sound half of the control -- identical
+#     imports, identical preceding instances/notation, identical statement
+#     source means the elaborated type is the same by construction. A
+#     ``NEEDS_ELABORATION`` outcome is REFUSED here, not escalated: this
+#     gate confers success, and an unelaborated re-wrap is not evidence;
+#   * no command may start between the identified header and the sorry at
+#     the header's indentation or above (Lean's layout rule: a body is
+#     indented under its header). This is what turns "nearest header above"
+#     into "the header this sorry lives in", so an unusual header the organ
+#     cannot parse refuses instead of certifying an earlier declaration.
+#
+# The text half cannot see whether the proof actually closes the goal. The
+# caller must confirm that, and does so with the native ``#print axioms``
+# probe (``LeanVerifier.check_axioms``, pinned to this declaration,
+# ``fail_on_sorry=True``): a target that still depends on ``sorryAx`` --
+# directly or through any helper it uses -- is not proved, whatever its text
+# looks like. The two halves are complementary; read only ``PROVED`` as a
+# pass.
+
+_DEPTH_TOKEN_RE = re.compile(
+    r"[\(\[\{\)\]\}]|(?<![\w.'])(?:let|have)(?![\w.'?!])"
+)
+
+
+def _has_depth_zero_binder(statement: str) -> bool:
+    """True when the statement carries a depth-0 ``let``/``have`` binder.
+
+    ``_statement_end`` stops at the first depth-0 ``:=`` -- the body
+    separator for a normal statement. A ``let``/``have`` binder inside the
+    TYPE carries one too, and the span would then stop inside the type: the
+    control would compare two truncated statements and could miss a mutation
+    of the tail. A statement that reaches here is refused rather than
+    spanned wrongly.
+    """
+    depth = 0
+    for match in _DEPTH_TOKEN_RE.finditer(statement):
+        token = match.group(0)
+        if token in "([{":
+            depth += 1
+        elif token in ")]}":
+            depth = max(0, depth - 1)
+        elif depth == 0:
+            return True
+    return False
+
+
+def _declaration_body_holds_target(lines, header_line: int, target_line: int) -> bool:
+    """True when no command starts between the header and the target line.
+
+    Lean's layout rule puts everything belonging to a declaration strictly
+    deeper than the declaration's own first token, so a non-comment line at
+    or above the header's indentation proves the declaration ended before
+    the target. Comments are tracked (line comments and nested block
+    comments) so a comment starting at column 0 does not read as a command.
+    """
+    if target_line < header_line:
+        return False
+    if target_line == header_line:
+        return True
+    header_text = lines[header_line - 1]
+    header_indent = len(header_text) - len(header_text.lstrip())
+    in_block = False
+    # Lines strictly between the two (0-based H..T-2): the target's own line
+    # is indented under the header by construction, it is not a command.
+    for raw in lines[header_line:target_line - 1]:
+        text = raw
+        if in_block:
+            close = text.find("-/")
+            if close == -1:
+                continue
+            text = text[close + 2:]
+            in_block = False
+        while True:
+            opened = text.find("/-")
+            if opened == -1:
+                break
+            closed = text.find("-/", opened + 2)
+            if closed == -1:
+                text = text[:opened]
+                in_block = True
+                break
+            text = text[:opened] + " " + text[closed + 2:]
+        comment = text.find("--")
+        if comment != -1:
+            text = text[:comment]
+        if not text.strip():
+            continue
+        if len(text) - len(text.lstrip()) <= header_indent:
+            return False
+    return True
+
+
+def _declaration_count(content: str, decl_name: str) -> int:
+    """How many theorem/lemma headers carry ``decl_name`` in ``content``."""
+    return sum(
+        1 for match in _DECL_HEAD_RE.finditer(content)
+        if match.group("name") == decl_name
+    )
+
+
+def _expected_bare_name(expected_decl: str) -> str:
+    """Last dotted component of a demo-declared target name."""
+    return expected_decl.strip().rsplit(".", 1)[-1]
+
+
+_OPENER_RE = re.compile(
+    r"^(?:(?:private|protected|noncomputable|unsafe|scoped|local)\s+)*"
+    r"(namespace|section|mutual)\b\s*([A-Za-z_][\w.']*)?")
+_NAMED_END_RE = re.compile(r"^end\s+([A-Za-z_][\w.']*)")
+_BARE_END_RE = re.compile(r"^end\b\s*$")
+
+
+def _code_only(text: str) -> str:
+    """``text`` with line comments and nested block comments blanked.
+
+    Every newline is kept, so the result splits into exactly as many lines as
+    the input: that is what lets a caller reason about line positions, which
+    ``strip_lean_comments`` cannot (it drops the newlines inside a block
+    comment). Same string-literal blindness as that organ -- a ``/-`` inside a
+    literal is blanked -- and the only cost of a wrong reading here is a
+    wrong CANDIDATE name, never an accepted proof.
+    """
+    out = []
+    depth = 0
+    index = 0
+    size = len(text)
+    while index < size:
+        pair = text[index:index + 2]
+        if depth == 0 and pair == "--":
+            newline = text.find("\n", index)
+            index = size if newline < 0 else newline
+            continue
+        if pair == "/-":
+            depth += 1
+            index += 2
+            continue
+        if depth and pair == "-/":
+            depth -= 1
+            index += 2
+            continue
+        if depth == 0:
+            out.append(text[index])
+        elif text[index] == "\n":
+            out.append("\n")
+        index += 1
+    return "".join(out)
+
+
+def _namespace_path(lines, header_line: int) -> list:
+    """Namespaces open at ``header_line`` (1-based), sections paired.
+
+    ``find_enclosing_declaration`` qualifies a name with the column-0
+    ``namespace``/``end`` lines above it but pops on any bare ``end``: after
+    a ``section ... end`` pair the namespace is gone, and the qualified name
+    does not resolve. This scan pairs every ``end`` with the opener it
+    closes -- sections and ``mutual`` blocks included -- and blanks comments
+    first, so a ``namespace``/``end`` written inside a doc block is not
+    counted. A construct it still does not know yields a wrong candidate,
+    which only costs one more probe: a candidate is never trusted without
+    Lean answering for it.
+    """
+    openers = []
+    for raw in _code_only("\n".join(lines[:header_line - 1])).split("\n"):
+        opener = _OPENER_RE.match(raw)
+        if opener:
+            openers.append((opener.group(1), opener.group(2)))
+            continue
+        named_end = _NAMED_END_RE.match(raw)
+        if named_end:
+            for index in range(len(openers) - 1, -1, -1):
+                if openers[index][1] == named_end.group(1):
+                    del openers[index]
+                    break
+            continue
+        if _BARE_END_RE.match(raw) and openers:
+            openers.pop()
+    return [name for kind, name in openers if kind == "namespace" and name]
+
+
+def _probe_names(decl: str, lines, header_line: int) -> list:
+    """Names to ask Lean, best first, for the declaration ``decl``.
+
+    The section-aware qualification (it knows more constructs than the
+    organ's scan), then ``decl`` as ``find_enclosing_declaration`` returned
+    it, then the bare name. Duplicates are dropped, order preserved: on the
+    common shape the first two agree and only one name is asked.
+    """
+    bare = decl.rsplit(".", 1)[-1]
+    names = []
+    path = _namespace_path(lines, header_line)
+    if path:
+        names.append(".".join(path + [bare]))
+    for candidate in (decl, bare):
+        if candidate not in names:
+            names.append(candidate)
+    return names
+
+
+def structural_proof_decision(
+    original_content: str,
+    current_content: str,
+    target_line: int,
+    expected_decl: str = None,
+) -> dict:
+    """Decide whether a vanished sorry came through an unchanged statement.
+
+    Text half of the structural-proof gate (see the block comment above).
+    The caller must still confirm the proof with the native axiom probe and
+    must read only ``status == "PROVED"`` as a pass: ``REFUSED`` carries a
+    ``reason`` slug saying which precondition failed.
+
+    ``expected_decl`` is the demo-declared target name (``theorem_name``),
+    when the demo has one. It is a cross-check, never the binding -- the
+    target is bound by the sorry line. A declared name that disagrees with
+    the enclosing declaration refuses the decision: a demo whose name and
+    line point at different declarations has no trustworthy target.
+    """
+    markers = {
+        "status": "REFUSED",
+        "decl": None,
+        "kind": None,
+        "header_line": None,
+        "target_line": target_line,
+        "text_status": None,
+    }
+    if isinstance(target_line, bool) or not isinstance(target_line, int):
+        return {**markers, "reason": "target_line_not_an_int"}
+    lines = original_content.split("\n")
+    if not 1 <= target_line <= len(lines):
+        # find_enclosing_declaration clamps an out-of-range line silently
+        # (lean_utils.py:240): the gate must not inherit that.
+        return {**markers, "reason": "target_line_out_of_range"}
+
+    from prover.lean_utils import find_enclosing_declaration, strip_lean_comments
+
+    name, kind, header_line, _signature = find_enclosing_declaration(
+        lines, target_line)
+    if not name or not header_line:
+        return {**markers, "reason": "no_enclosing_declaration"}
+    bare = name.rsplit(".", 1)[-1]
+    markers = {**markers, "decl": name, "kind": kind, "header_line": header_line}
+    if kind not in ("theorem", "lemma"):
+        return {**markers, "reason": "not_a_theorem"}
+    if expected_decl:
+        expected_bare = _expected_bare_name(expected_decl)
+        if expected_bare and expected_bare != bare:
+            return {**markers, "reason": "declared_target_mismatch",
+                    "expected_decl": expected_bare}
+    if not _declaration_body_holds_target(lines, header_line, target_line):
+        return {**markers, "reason": "header_does_not_own_target"}
+    original_matches = _declaration_count(original_content, bare)
+    current_matches = _declaration_count(current_content, bare)
+    counts = {"original_matches": original_matches,
+              "current_matches": current_matches}
+    if original_matches != 1 or current_matches > 1:
+        # The pristine control binds by name to the FIRST match. With two
+        # same-named declarations on either side that binding is a guess.
+        return {**markers, "reason": "ambiguous_declaration", **counts}
+    if current_matches == 0:
+        # The theorem is gone from the delivered file (deleted, or renamed
+        # to pass as new): nothing is left to prove.
+        return {**markers, "reason": "declaration_missing",
+                "side": "current", **counts}
+
+    span = _declaration_span(original_content, bare)
+    if span is None:
+        return {**markers, "reason": "declaration_span_missing"}
+    if _has_depth_zero_binder(strip_lean_comments(span[1])):
+        return {**markers, "reason": "statement_binder"}
+
+    decision = _pristine_type_decision(original_content, current_content, bare)
+    markers = {**markers, "text_status": decision["status"]}
+    if decision["status"] == "MISSING":
+        return {**markers, "reason": "declaration_missing",
+                "side": decision.get("side")}
+    if decision["status"] != "UNCHANGED":
+        return {**markers, "reason": "statement_or_prefix_drifted",
+                "statement_drifted": decision.get("statement_drifted"),
+                "prefix_drifted": decision.get("prefix_drifted")}
+    return {
+        **markers,
+        "status": "PROVED",
+        "reason": None,
+        "probe_names": _probe_names(name, lines, header_line),
+    }
+
+
+# --- structural-proof gate, native half and verdict (FX-13, #24581) -----
+#
+# The six helpers below complete the text half: eligibility, the native
+# ``#print axioms`` probe, and the verdict that binds both halves behind
+# one trace event. They live beside ``structural_proof_decision`` and not
+# in ``provers.py`` because they read nothing of the prover classes: the
+# only thing they take from a prover is the FX-12 counter
+# ``tactic_tools._structural_edits_verified``, through ``getattr``.
+# ``provers.py`` keeps the two call sites (multi-agent and autonomous
+# paths). The module stays stdlib-only: the verifier is imported inside
+# the probe, late and absolute (see ``_native_axiom_probe``).
+
+def _structural_proof_eligible(final_sorry: int, original_sorry_count: int,
+                               final_build_ok: bool, proof_found: bool,
+                               verified_tactic_count: int,
+                               structural_edits_verified) -> bool:
+    """FX-13 (#24581): is this the case FX-6's premise does not cover?
+
+    FX-6 reads a sorry drop with zero build-verified tactic as a mutated
+    statement. That reading presupposes the drop came from nowhere. When the
+    run made build-verified STRUCTURAL edits (file_replace_lines /
+    file_insert_lines whose own build check passed, FX-12), the drop has a
+    candidate author -- which still has to prove itself in
+    ``_structural_proof_decision``. This predicate only says the question is
+    worth asking.
+
+    The baseline is the session-start count, the one the success gate's drop
+    disjunct reads. It is deliberately NOT FX-6's committed baseline: on the
+    calibration path that one is 0, where the same false negative occurs.
+    """
+    try:
+        edits = int(structural_edits_verified or 0)
+    except (TypeError, ValueError):
+        edits = 0
+    return bool(
+        final_build_ok
+        and not proof_found
+        and verified_tactic_count == 0
+        and edits > 0
+        and final_sorry < original_sorry_count
+    )
+
+
+def _axiom_resolution(raw_output: str, decl_name: str) -> bool:
+    """True when a ``#print axioms`` output resolves ``decl_name``.
+
+    ``check_axioms`` derives its lists from ``depends on axioms: [...]``
+    lines. A declaration that resolved to NO axiom prints ``does not depend
+    on any axioms``, and a declaration that did not resolve prints an error
+    -- both leave the lists empty with ``has_sorry=False``. So an empty list
+    is not a verdict and neither is ``success``: only Lean naming the
+    declaration is.
+
+    Measured on v4.33.0 (the toolchain ``game_theory_lean`` pins):
+    ``#print axioms ns.foo`` prints ``'ns.foo' depends on axioms: [...]``,
+    ``#print axioms t1`` on an axiom-free theorem prints ``'t1' does not
+    depend on any axioms``, and a name that does not resolve logs
+    ``Unknown constant `x``` while the process still exits 0 -- which is
+    why the organ's ``rc`` guard cannot tell the two apart. Lean echoes the
+    name as resolved, so the quoted name is compared as written.
+    """
+    bare = re.escape(decl_name.rsplit(".", 1)[-1])
+    full = re.escape(decl_name)
+    pattern = (r"'(?:" + full + r"|" + bare + r")'"
+               r" (?:depends on axioms|does not depend on any axioms)")
+    return re.search(pattern, raw_output or "") is not None
+
+
+def _native_axiom_probe(filepath: str, timeout: int = 300):
+    """``#print axioms`` against the BUILT module, pinned to one declaration.
+
+    The organ is the harness's own (``LeanVerifier.check_axioms``, confined
+    ``lake env lean --stdin``). The pinned ``declarations`` list is the
+    #21298 scoped form, so the file's other -- workflow-legitimate --
+    sorries stay out of scope; ``fail_on_sorry=True`` makes ``has_sorry`` a
+    verdict on the one declaration asked about.
+
+    ``timeout`` follows the organ's own 300 s default: measured on
+    ``game_theory_lean`` (DEMO 55, 2026-11-29) the plain import of the
+    target module costs ~177 s on a cold cache, so a 180 s budget times the
+    probe out before the declaration is even asked. A timeout is a refusal,
+    never a pass -- the gate stays conservative either way, but a budget
+    that structurally cannot answer turns a real proof into a false
+    negative.
+    """
+    # Late and absolute, like ``prover.tools`` above: this module is also
+    # loaded by file path, where a relative import has no parent package.
+    from prover.verifier import get_verifier
+    from prover.lean_utils import resolve_lake_module
+
+    lake_root, module_name = resolve_lake_module(filepath)
+
+    def probe(decl_name: str) -> dict:
+        return get_verifier(lake_root).check_axioms(
+            module_name, fail_on_sorry=True, timeout=timeout,
+            declarations=[decl_name],
+        )
+
+    return probe
+
+
+def _demo_target_name(demo) -> Optional[str]:
+    """The target name a demo declares, when it declares one.
+
+    ``theorem_name`` is the dedicated field. ``theorem`` is a name only when
+    the whole value is one identifier: many demos put the full statement
+    there (``theorem demo_rfl (n : Nat) : n = n``).
+    """
+    for key in ("theorem_name", "theorem"):
+        value = (demo or {}).get(key)
+        if not isinstance(value, str):
+            continue
+        match = re.match(r"\s*([A-Za-z_][A-Za-z0-9_'.]*)", value)
+        if match is None:
+            continue
+        candidate = match.group(1)
+        if key == "theorem" and value.strip() != candidate:
+            continue
+        return candidate
+    return None
+
+
+def _structural_proof_decision(filepath: str, original_content: str,
+                               sorry_line: int, demo: dict,
+                               axiom_probe=None) -> dict:
+    """FX-13 (#24581): text control, then the native axiom probe.
+
+    ``PROVED`` only when both halves pass. ``axiom_probe(decl_name) -> dict``
+    is injected so the gate is unit-testable without a toolchain; the
+    default is the harness's own ``#print axioms`` organ. The probe is asked
+    the candidate names of the text decision in order (section-aware
+    qualification first, then ``decl`` as ``find_enclosing_declaration``
+    returned it, then the bare name): the qualifications come from source
+    scans that a bare ``end`` or a commented ``namespace`` can get wrong,
+    and an unresolved name must cost one more probe, never the proof. A
+    ``private`` target is refused -- Lean mangles its name, the probe cannot
+    resolve it (measured v4.33.0).
+    """
+    try:
+        current_content = Path(filepath).read_text(encoding="utf-8")
+    except OSError as exc:
+        return {"status": "REFUSED", "reason": "file_unreadable",
+                "detail": str(exc)}
+    decision = structural_proof_decision(
+        original_content, current_content, sorry_line,
+        expected_decl=_demo_target_name(demo),
+    )
+    if decision.get("status") != "PROVED":
+        return decision
+    probe = axiom_probe if callable(axiom_probe) else _native_axiom_probe(filepath)
+    candidates = list(decision.get("probe_names") or [decision["decl"]])
+    attempts = []
+    for candidate in candidates:
+        try:
+            result = probe(candidate)
+        except Exception as exc:
+            # A dead organ is a refusal, never a pass.
+            attempts.append({"name": candidate,
+                             "error": f"probe raised {type(exc).__name__}: {exc}"})
+            continue
+        if not isinstance(result, dict):
+            attempts.append({"name": candidate, "error": "probe returned no dict"})
+            continue
+        attempts.append({
+            "name": candidate,
+            "resolved": _axiom_resolution(result.get("raw_output"), candidate),
+            "has_sorry": bool(result.get("has_sorry")),
+            "axioms": list(result.get("axioms") or []),
+            "forbidden": list(result.get("forbidden") or []),
+            **({"error": result["error"]} if result.get("error") else {}),
+        })
+        if attempts[-1]["resolved"]:
+            break
+    verdict = {**decision, "axiom_probe": attempts}
+    resolved = attempts[-1] if attempts else None
+    if not resolved or not resolved.get("resolved"):
+        return {**verdict, "status": "REFUSED",
+                "reason": "axiom_probe_no_verdict"}
+    if resolved["has_sorry"]:
+        return {**verdict, "status": "REFUSED",
+                "reason": "axiom_probe_sorry_axiom"}
+    return {**verdict, "status": "PROVED", "reason": None,
+            "axioms": resolved["axioms"], "forbidden": resolved["forbidden"]}
+
+
+def _structural_proof_verdict(tactic_tools, filepath: str,
+                              original_content: str, sorry_line: int,
+                              demo: dict, final_sorry: int,
+                              original_sorry_count: int, final_build_ok: bool,
+                              proof_found: bool, verified_tactic_count: int,
+                              trace=None) -> dict:
+    """Run the FX-13 gate when -- and only when -- it is eligible.
+
+    Shared by both prover paths so the two gates cannot drift. Returns the
+    decision dict (``NOT_EVALUATED`` when the preconditions are not met) and
+    logs a trace verdict whenever the gate actually ran, so an artefact
+    audit can tell "not asked" from "asked and refused" from "accepted".
+    A gate that crashes refuses: it never takes the session down with it.
+    """
+    edits = getattr(tactic_tools, "_structural_edits_verified", 0)
+    decision = {"status": "NOT_EVALUATED", "reason": None}
+    if not _structural_proof_eligible(
+            final_sorry, original_sorry_count, final_build_ok, proof_found,
+            verified_tactic_count, edits):
+        return decision
+    try:
+        decision = _structural_proof_decision(
+            filepath, original_content, sorry_line, demo)
+    except Exception as exc:
+        decision = {"status": "REFUSED", "reason": "gate_error",
+                    "detail": f"{type(exc).__name__}: {exc}"}
+    message = (
+        f"STRUCTURAL_PROOF_{decision['status']}: sorry "
+        f"{original_sorry_count} -> {final_sorry} with 0 verified tactic "
+        f"through {edits} build-verified structural edit(s); reason="
+        f"{decision.get('reason')}, decl={decision.get('decl')} (#24581)."
+    )
+    print(f"  {message}")
+    if trace is not None:
+        trace.log("guard-fx13", "verdict", message)
+    return decision

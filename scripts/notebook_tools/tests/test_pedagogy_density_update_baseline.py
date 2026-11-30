@@ -19,6 +19,7 @@ These tests pin the three behaviours the issue asks for:
 
 import json
 import sys
+from collections import Counter
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -230,6 +231,80 @@ class TestCanonicalOrder:
 
         keys = list(_payload(baseline_file)["notebooks"])
         assert keys == sorted(keys)
+
+    def test_l_ecriture_trie_aussi_un_fichier_qui_ne_l_etait_pas(
+        self, tmp_path, baseline_file, population
+    ):
+        # #29441 : le desordre n'entre pas par l'organe (il trie deja) mais par
+        # les PRs de renommage, qui remplacent une cle sur place dans le JSON.
+        # Une ecriture de l'organe doit remettre le fichier en ordre.
+        _write(tmp_path, A_KEY, "# Titre\n")
+        _write(tmp_path, B_KEY, "# Autre\n")
+        population([A_KEY, B_KEY])
+        unsorted_payload = {
+            "_comment": "x",
+            "metric": "prose_chars / code_cells",
+            "count": 2,
+            "notebooks": {B_KEY: 10.0, A_KEY: 20.0},
+        }
+        baseline_file.write_text(
+            json.dumps(unsorted_payload, indent=2, ensure_ascii=False) + "\n",
+            encoding="utf-8",
+        )
+
+        assert pd._update_baseline(only=[A_KEY]) == 0
+
+        keys = list(_payload(baseline_file)["notebooks"])
+        assert keys == [A_KEY, B_KEY]
+
+
+def _committed_key_pairs() -> list:
+    """Les paires (cle, valeur) du ``notebooks`` du baseline commite, SANS dedoublonnage.
+
+    ``json.loads`` garde silencieusement la derniere valeur d'une cle repetee ;
+    l'object_pairs_hook rend chaque occurrence, doublon compris.
+    """
+    text = pd.BASELINE_FILE.read_text(encoding="utf-8")
+    return dict(json.loads(text, object_pairs_hook=list))["notebooks"]
+
+
+class TestCommittedBaselineIsCanonical:
+    """#29441 : le baseline commite est un canon -- cles triees, jamais repetees.
+
+    L'organe trie a l'ecriture (voir ``TestCanonicalOrder``), donc un fichier
+    desordonne sur ``main`` n'en vient pas : il vient d'une cle remplacee sur
+    place dans le JSON par une PR de renommage, ou d'une resolution de conflit
+    qui garde les deux cotes. Ce test refuse les deux, sur l'arbre que la CI
+    teste (le ref de fusion de la PR), avant que le desordre n'atteigne ``main``.
+    """
+
+    def test_les_cles_du_baseline_commite_sont_triees(self):
+        keys = [key for key, _value in _committed_key_pairs()]
+        first = next(
+            (i for i in range(len(keys) - 1) if keys[i] > keys[i + 1]), None
+        )
+        assert first is None, (
+            "pedagogy_density_baseline.json : cles non triees "
+            f"(premiere inversion a l'index {first} : {keys[first]!r} avant "
+            f"{keys[first + 1]!r}). Une cle de carnet renomme ne se remplace pas "
+            "sur place dans le JSON : garder la ligne de main puis lancer "
+            "python scripts/notebook_tools/pedagogy_density.py "
+            "--update-baseline --only <chemin du carnet>, qui l'ecrit a sa place."
+        )
+
+    def test_aucune_cle_du_baseline_commite_n_est_repetee(self):
+        pairs = _committed_key_pairs()
+        repeated = sorted(key for key, n in Counter(k for k, _v in pairs).items() if n > 1)
+        assert not repeated, (
+            "pedagogy_density_baseline.json : cle(s) repetee(s) -- "
+            + ", ".join(repeated)
+            + ". Un lecteur JSON n'en garde qu'une : retirer la ligne en double."
+        )
+
+    def test_count_egale_le_nombre_de_cles_du_baseline_commite(self):
+        pairs = _committed_key_pairs()
+        text = pd.BASELINE_FILE.read_text(encoding="utf-8")
+        assert json.loads(text)["count"] == len(pairs)
 
 
 class TestCli:

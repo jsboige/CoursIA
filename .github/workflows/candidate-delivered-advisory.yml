@@ -117,6 +117,11 @@ jobs:
           sparse-checkout: |
             .github/workflows/candidate-delivered-advisory.yml
             scripts/candidate_delivered.py
+            # #28114 -- le signal « chemin cible sur main » : la suspicion est
+            # un calcul de la DONNEE (le marqueur dans le fil). Ce module est
+            # importe par le poseur de label : son absence du sparse-checkout
+            # le ferait echouer a l'import (incident #23762). Pas de dependance.
+            scripts/candidate_delivered_chemins.py
             # #24461 -- grammaire de l'etat de livraison, source UNIQUE partagee
             # avec le tapis (`scripts/pick_idle_grain.py`). Module sans
             # dependance : il n'importe que `released_covers` (deja present) et
@@ -125,8 +130,8 @@ jobs:
             # et le balayage CI-armee se comportent pareil).
             scripts/delivery_grammar.py
             scripts/check_run_state.py
-            scripts/gh_identity.py
-            scripts/gh_payload_cache.py
+            scripts/ci/gh_identity.py
+            scripts/ci/gh_payload_cache.py
             scripts/grain_tag.py
             scripts/issue_containers.py
             scripts/released_covers.py

@@ -16,6 +16,10 @@ import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
+from _markdown_headings import (  # noqa: E402
+    first_attribution_title_line,
+    first_title_line,
+)
 from check_credited_examples import (  # noqa: E402
     _CREDIT_INLINE_RE,
     _EXEMPTION_LINE_PREFIX_RE,
@@ -75,6 +79,114 @@ def test_is_example_header_other_heading_first():
     """Un header d'abord non-Exemple arrete la recherche."""
     src = "### Question 1\n\n### Exemple bidon\n"
     assert _is_example_header(src) is False
+
+
+# --- 1bis. separateur de section et ancre HTML avant le titre (#29112) --------
+
+def test_is_example_header_after_horizontal_rule():
+    """TEMOIN (#29112) : un separateur de section qui ouvre la cellule ne
+    masque pas le titre qui suit.
+
+    AVANT le correctif, cet en-tete etait invisible a l'organe : l'exemple
+    guide credite qu'il porte n'etait compte ni en base ni en tete, et sa
+    disparition entre les deux n'etait donc jamais signalee.
+    """
+    assert _is_example_header("***\n\n### Exemple : truc\n\nfoo") is True
+
+
+def test_is_example_header_after_horizontal_rule_variants():
+    """Les trois separateurs canoniques, forme espacee comprise."""
+    for rule in ("***", "---", "___", "* * *"):
+        src = f"{rule}\n\n### Exemple : truc\n"
+        assert _is_example_header(src) is True, rule
+
+
+def test_is_example_header_after_html_anchor_conserve_la_convention():
+    """NEGATIF (#26851) : l'ancre HTML seule **arrete** la lecture de l'en-tete.
+
+    La convention d'attribution -- dont ce module est le proprietaire --
+    reconnait un en-tete d'exemple guide credited dont la cellule OUVRE sur le
+    titre, pas sur une ancre. Cette convention est ecrite et testee depuis
+    #26851 (`test_ancre_avant_titre_credite_conserve_convention_attribution`,
+    dans `test_count_exercises_examples.py`) : la corriger ici aurait
+    inverse un contrat volontaire.
+
+    Le separateur et l'ancre ne sont donc PAS traites pareil : le separateur
+    est ignore (#29112), l'ancre arrete la lecture. Le lecteur de sections
+    (`check_split_reading_cells.py`) pose, lui, l'autre question -- « ou est
+    le titre de section ? » -- et saute l'ancre pour la trouver (#26602).
+    """
+    src = '<a id="exemple-1"></a>\n\n### Exemple : truc\n'
+    assert _is_example_header(src) is False
+
+
+def test_les_deux_lectures_du_module_partage_sont_explicitement_differentes():
+    """Les deux lectures du module partage ne sont pas la meme lecture.
+
+    Le lecteur de sections cherche le TITRE de section et saute l'ancre
+    (#26602) ; le proprietaire de la convention d'attribution cherche un
+    en-tete d'exemple credited et s'arrete sur l'ancre (#26851). La
+    difference est ecrite ici pour qu'elle soit VOLONTAIRE, et non un effet
+    de bord de deux regex qui divergent.
+    """
+    src = '<a id="exemple-1"></a>\n\n### Exemple : truc\n'
+    assert first_title_line(src) == "### Exemple : truc"
+    assert first_attribution_title_line(src) == '<a id="exemple-1"></a>'
+
+
+def test_exemple_credite_apres_ancre_nentre_pas_dans_le_compte():
+    """NEGATIF de bout en bout (#26851) : l'ancre ne fait pas entrer
+    l'exemple credite dans le compte de l'organe."""
+    nb = _mk_nb([
+        _mk_md_cell('<a id="exemple-1"></a>\n\n### Exemple : truc\n\ncrédité #1\n', "a"),
+    ])
+    assert count_credited_examples(nb) == []
+
+
+def test_is_example_header_prose_before_title_still_rejected():
+    """NEGATIF : le correctif n'ouvre pas la porte a un en-tete arbitraire.
+    Une PROSE qui precede le titre arrete toujours la recherche."""
+    assert _is_example_header("Voici une phrase\n\n### Exemple : truc\n") is False
+
+
+def test_is_example_header_exercice_after_horizontal_rule_still_rejected():
+    """NEGATIF : un separateur ne promeut pas un Exercice en Exemple."""
+    assert _is_example_header("***\n\n### Exercice 1\n") is False
+
+
+def test_cell_title_after_horizontal_rule():
+    """TEMOIN (#29112) : le titre retenu est le vrai titre de l'exemple,
+    pas le separateur. Sans cela, le marqueur d'exemption
+    `exemples-loss: ... section : <titre>` ne pouvait plus s'y accrocher."""
+    c = _mk_md_cell("***\n\n### Exemple : guidé 1 : Analyseur\n\ncrédité #1\n", "c1")
+    assert _cell_title(c) == "guidé 1 : Analyseur"
+
+
+def test_count_credited_examples_sees_rule_prefixed_example():
+    """TEMOIN de bout en bout (#29112) : l'exemple credite dont l'en-tete
+    s'ouvre sur un separateur est desormais compte."""
+    nb = _mk_nb([
+        _mk_md_cell("***\n\n### Exemple : truc\n\ncrédité #1\n", "a"),
+        _mk_md_cell("### Exercice 1\n\ncrédité #2\n", "b"),  # Exercice -> ignore
+    ])
+    counted = count_credited_examples(nb)
+    assert len(counted) == 1
+    assert counted[0]["credit"] == "#1"
+    assert counted[0]["title"] == "truc"
+
+
+def test_lost_credited_example_with_rule_prefix_is_detected():
+    """TEMOIN de l'effet vise (#29112) : la suppression d'un exemple credite
+    dont l'en-tete s'ouvre sur un separateur est signalee comme perte.
+
+    AVANT le correctif, l'exemple etait invisible des deux cotes : la perte
+    passait inapercue -- un angle mort fail-open de l'anti-regression.
+    """
+    base = _mk_nb([_mk_md_cell("***\n\n### Exemple : truc\n\ncrédité #1\n", "a")])
+    head = _mk_nb([_mk_md_cell("### Exemple : autre\n\ncrédité #2\n", "b")])
+    diff = diff_examples(count_credited_examples(base), count_credited_examples(head))
+    assert len(diff["lost"]) == 1
+    assert diff["lost"][0]["credit"] == "#1"
 
 
 # --- 2. _extract_credit ------------------------------------------------------

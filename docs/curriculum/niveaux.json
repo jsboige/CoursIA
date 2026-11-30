@@ -59,7 +59,7 @@
         "ingenieur-master"
       ],
       "notebooks": [
-        "Search/Part2-CSP/CSP-1-Fundamentals.ipynb",
+        "Search/Part2-CSP/CSP-01-Fundamentals-Python.ipynb",
         "Sudoku/Sudoku-04-SimulatedAnnealing-Python.ipynb",
         "GameTheory/GameTheory-01-Setup-Python.ipynb",
         "GameTheory/GameTheory-04-NashEquilibrium-Python.ipynb",
@@ -85,7 +85,7 @@
         "RL/RL-12-Distributional-RL-C51-Python.ipynb",
         "RL/RL-15-GRPO-Comparatif-Multi-Graines-Python.ipynb",
         "ML/DataScienceWithAgents/02-ML-Cours/2.8c-Borne-Temoin-Concentration.ipynb",
-        "Compression/Compression-06-MDL-Kolmogorov-Python.ipynb"
+        "InformationCalcul/Compression/Compression-06-MDL-Kolmogorov-Python.ipynb"
       ]
     }
   ],

@@ -23,7 +23,7 @@ c.6296125400) : 17/17 liens critiques en HTTP 200.
 Violation fondee le 2026-11-07 (audit visuel #25055) : la page catalogue
 exposait 45 liens `.ipynb` bruts, invisibles au garde parce que la page
 n'etait pas couverte ; le merge de #24283 laisse 1 residuel
-(SL-11-Capstone-NeuroSymbolic, 200 en JSON brut) -- le controle positif
+(SL-11-Capstone-NeuroSymbolic-Python, 200 en JSON brut) -- le controle positif
 de la classe structurelle.
 
 Exit codes :
@@ -71,8 +71,8 @@ DEFAULT_PAGES = (
     # recommence doit rougir ici, pas attendre la prochaine mesure a la
     # main).
     "/MyIA.AI.Notebooks/CaseStudies/README.html",
-    "/MyIA.AI.Notebooks/Complexity/README.html",
-    "/MyIA.AI.Notebooks/Compression/README.html",
+    "/MyIA.AI.Notebooks/InformationCalcul/Complexity/README.html",
+    "/MyIA.AI.Notebooks/InformationCalcul/Compression/README.html",
     "/MyIA.AI.Notebooks/cross-series/README.html",
     "/MyIA.AI.Notebooks/GameTheory/README.html",
     "/MyIA.AI.Notebooks/GenAI/README.html",

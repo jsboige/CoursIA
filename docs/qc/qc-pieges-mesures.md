@@ -270,9 +270,9 @@ Cette page sert aux agents qui backtestent, corrigent ou mesurent des stratégie
 ### Une compilation verte ne prouve pas qu'une bibliothèque est attachée
 
 - **Symptôme :** `create_compile` rend `BuildSuccess` avec une liste d'erreurs vide ; `create_backtest` plante en `Runtime Error` dans `Initialize()` avec `No module named ...`, 0 ordre.
-- **Cause :** la compilation Python de QC ne résout pas les imports de bibliothèque ; l'attachement d'une bibliothèque à un projet ne se fait que dans l'interface QC (« Add Library »), pas par l'API.
-- **Geste :** prouver la consommation par `read_project` (le fichier de la bibliothèque doit être listé dans le projet) ou par un backtest court qui passe `Initialize()`.
-- **Source :** #20188.
+- **Cause :** la compilation Python de QC ne résout pas les imports de bibliothèque. L'attachement, lui, **se fait par l'API** : `POST /projects/update` accepte un champ `libraries` qui liste les identifiants **numériques** des bibliothèques à attacher ; le nom est refusé (« Given library ID is not valid »). La cause « l'attachement ne se fait que dans l'interface » est **devenue fausse** (mesurée le 2026-11-25, #28076).
+- **Geste :** attacher par `POST /projects/update` (`libraries: [<projectId de la bibliothèque>]`), puis prouver la consommation par `read_project` (la bibliothèque doit y être listée) ou par le `/files/read` du consommateur, où le fichier de la bibliothèque apparaît avec `isLibrary: true` ; un backtest court qui passe `Initialize()` vaut confirmation.
+- **Source :** #20188, cause corrigée par #28076.
 
 ### Le lean du PATH peut être le prouveur Lean 4
 
@@ -303,6 +303,13 @@ Cette page sert aux agents qui backtestent, corrigent ou mesurent des stratégie
 - **Cause :** sans `fill_forward=False`, le remplissage fabrique une barre recopiée datée du passage quand la journée n'est pas terminée ; en crypto, `tradeableDates` couvre tous les jours calendaires.
 - **Geste :** demander les barres du suivi en ombre avec `fill_forward=False`.
 - **Source :** mesure directe, sans issue dédiée.
+
+### Un point du graphique Benchmark porte la clôture de la veille, pas celle du jour
+
+- **Symptôme :** les dernières séances du graphique `Benchmark` d'un backtest se répètent alors que le marché a coté, et l'équité du même backtest est plate alors que la candidate porte des positions ; `ingest-qc` refuse le passage.
+- **Cause :** la barre journalière des toutes dernières séances n'est pas toujours publiée, et Lean la recopie vers l'avant. Le graphique `Benchmark` porte un point par jour de calendrier, à minuit New York, et le point du jour J porte la clôture de la dernière séance terminée : sur le backtest `273d04de`, le point du samedi 14/11 (754,37) diffère de celui du vendredi 13 (757,12), il n'y a pas de clôture de samedi. Lire chaque point comme la clôture du jour décale la lecture d'une séance et fait manquer la répétition du vendredi.
+- **Geste :** comparer chaque point au précédent, attribuer une répétition à la date de la veille, et lire aussi le point de la date du passage ; `ingest-qc` le fait depuis #27482 et refuse le passage à partir de deux séances non publiées.
+- **Source :** #27482, backtest `273d04de` du 2026-11-20.
 
 ### shadow_replay.py : options avant la sous-commande
 

@@ -185,6 +185,22 @@ DOMAIN_COVERAGE_PAIR_RE = re.compile(
     r"one\s+for\s+each\s+cell[-–]value\s+pair)\b",
     re.IGNORECASE,
 )
+# Dimensions enumerees d'une structure (grille, plateau, matrice, table de
+# verite) : « (8 lignes, 3 colonnes) », « 9 lignes + 9 colonnes + 9 blocs »,
+# « Swordfish (3 lignes, 3 colonnes) », « 6 lignes x 7 colonnes »,
+# « 3 lignes/colonnes ». Le nombre est RELATIONNEL : il est suivi d'une
+# seconde dimension sur la meme enumeration. Un « 140 lignes » seul, un
+# « 9 lignes de code » ou un « 64 lignes » sans colonnes restent des
+# compteurs d'artefacts -- et un inventaire d'artefact a deux dimensions
+# (« le carnet contient N lignes, N colonnes », « le CSV compte N lignes,
+# N colonnes ») reste signale par le garde de prefixe de
+# _is_domain_model_quantity.
+DOMAIN_GRID_ENUMERATION_RE = re.compile(
+    r"(?<![\w.#])(?P<count>~?\*{0,2}\d{1,6}\*{0,2}\s+lignes?)\*{0,2}"
+    r"\s*(?:[,+/]\s*|[x×]\s*|\bet\s+)"
+    r"(?:\*{0,2}\d{1,6}\*{0,2}\s+)?(?:colonnes?|columns?)\b",
+    re.IGNORECASE,
+)
 
 
 def _is_domain_model_quantity(line: str, count: re.Match[str]) -> bool:
@@ -196,18 +212,30 @@ def _is_domain_model_quantity(line: str, count: re.Match[str]) -> bool:
         DOMAIN_COVERAGE_FACTOR_RE,
         DOMAIN_COVERAGE_MATRIX_DIMENSION_RE,
         DOMAIN_COVERAGE_PAIR_RE,
+        DOMAIN_GRID_ENUMERATION_RE,
     )
     for pattern in patterns:
         for match in pattern.finditer(line):
             # Un inventaire attribué à un artefact reste signalé ; une simple
-            # mention du carnet présentant un modèle ne suffit pas.
-            prefix = line[line.rfind(";", 0, span[0]) + 1:span[0]]
+            # mention du carnet présentant un modèle ne suffit pas. Le préfixe
+            # est « nom de l'artefact + verbe de dénombrement », immédiatement
+            # avant le compte ; ses chiffres et espaces de fin sont retirés,
+            # sinon « le CSV compte 51 561 lignes » le laisse finir par « 51 ».
+            # Un fichier de données nommé est aussi un artefact : ses
+            # « N lignes × M colonnes » décrivent le fichier, pas un modèle.
+            prefix = re.sub(
+                r"[\d\s]*$", "", line[line.rfind(";", 0, span[0]) + 1:span[0]]
+            )
             if re.search(
-                r"\b(?:notebook|carnet|fichier\s+source|source\s+file)\s+"
-                r"(?:contient|compte|comprend|possède|possede|a|fait|has|contains|counts)"
+                r"\b(?:notebook|carnet|fichier|source\s+file|sortie|output|"
+                r"registre|ledger|csv|readme|d[ée]p[ôo]t|repo)\s+"
+                r"(?:contient|compte|comprend|poss[èe]de|a|fait|affiche|"
+                r"documente|annonce|has|contains|counts|lists)"
                 r"(?:\s+(?:aussi|également|egalement|also))?\s*$"
                 r"|\b(?:matrice|matrix)\s+de\s+donn[ée]es\s+du\s+"
-                r"fichier\s+source\s+a\s*$",
+                r"fichier\s+source\s+a\s*$"
+                r"|`?[\w./\\-]+\.(?:csv|tsv|json|parquet|dat|txt|xlsx?)`?"
+                r"\s*\|?\s*$",
                 prefix, re.IGNORECASE,
             ):
                 continue
@@ -255,7 +283,18 @@ class ArtifactExemption(NamedTuple):
 
 ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
     ArtifactExemption(
-        path="MyIA.AI.Notebooks/SymbolicAI/Lean/GOL/conway_lean/README.md",
+        path="translations/README.md",
+        motif=re.compile(r"24 470 cellules au 2026-08-06"),
+        raison=(
+            "Mesure HISTORIQUE datee, conservée par arbitrage #17636 volet 2 "
+            "(option a, coord 19/11) : total d'epoque produit par l'audit c.1252 "
+            "au 2026-08-06, pas un etat courant -- les comptes courants vivent "
+            "dans les CSV, la prose y renvoie. Le motif est etroit (nombre ET "
+            "date) : une reecriture re-signale l'occurrence."
+        ),
+    ),
+    ArtifactExemption(
+        path="MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/README.md",
         motif=re.compile(r"Gosper Glider Gun \(36 cellules vivantes"),
         raison=(
             "« 36 cellules » = cellules VIVANTES du canon de Gosper dans le Jeu "
@@ -264,7 +303,7 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
         ),
     ),
     ArtifactExemption(
-        path="MyIA.AI.Notebooks/SymbolicAI/Lean/GOL/conway_lean/README.md",
+        path="MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/README.md",
         motif=re.compile(r"Pulsar \(48 cellules\)"),
         raison=(
             "« 48 cellules » = periode-3 Pulsar du Jeu de la Vie, cite comme cas "
@@ -272,7 +311,7 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
         ),
     ),
     ArtifactExemption(
-        path="MyIA.AI.Notebooks/SymbolicAI/Lean/GOL/conway_lean/README.en.md",
+        path="MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/README.en.md",
         motif=re.compile(r"Pulsar \(48 cells\)"),
         raison=(
             "Sibling anglais du README precedent : meme Pulsar, memes cellules de "
@@ -370,7 +409,7 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
         ),
     ),
     ArtifactExemption(
-        path="MyIA.AI.Notebooks/SymbolicAI/Lean/GOL/conway_lean/scripts/README.md",
+        path="MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/scripts/README.md",
         motif=re.compile(r"la v1 du gun, 36 cellules fausses"),
         raison=(
             "« 36 cellules » = population d'une transcription FABRIQUEE du canon "
@@ -526,9 +565,9 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
             "image figee par son SHA, pas une mesure du depot."
         ),
     ),
-    # Manifeste de preservation des branches (issue #14238, PR #25120) : la
-    # section « Tranche 4 » (v5, 2026-11-07) du README accumule les instantanes
-    # par version (v2 a v5). Chaque compte de lignes y est un fait FIGE de la
+    # Manifeste de preservation des branches (issue #14238, PR #25120 pour la
+    # v5, PR #29277 pour la v6) : le README accumule les instantanes par
+    # version (v2 a v6). Chaque compte de lignes y est un fait FIGE de la
     # curation de cette version -- la preuve du geste, re-mesurable a la
     # commande de la section « Verification » -- et non un etat du depot qui
     # deriverait a chaque ajout. Les supprimer reecrirait la preuve (angle-mort
@@ -576,6 +615,29 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
             "« 9 lignes » = refus motives du fichier refused_*.tsv liste dans "
             "le journal de tranche : le compte fige des refus du geste de la "
             "tranche 4 (2026-11-07), pas un compteur du depot."
+        ),
+    ),
+    # v6 (re-mesure du plateau, 2026-11-29, PR #29277) : meme classe que la
+    # v5 -- le total du manifeste au snapshot du jour, et le compte de lignes
+    # ajoutees par la re-mesure. Les deux sont des faits figes de la curation
+    # (le .tsv.gz est joint et se recompte a la commande de « Verification du
+    # v6 »), pas des etats a resynchroniser.
+    ArtifactExemption(
+        path="docs/reference/branch-cleanup-manifest.README.md",
+        motif=re.compile(r"16 201\*\* lignes"),
+        raison=(
+            "« 16 201 lignes » = total du manifeste a la date de la v6 "
+            "(re-mesure du 2026-11-29) : fait fige de la curation, jamais un "
+            "etat du depot resynchronise a chaque version."
+        ),
+    ),
+    ArtifactExemption(
+        path="docs/reference/branch-cleanup-manifest.README.md",
+        motif=re.compile(r"16 201 lignes"),
+        raison=(
+            "« 16 201 lignes » = taille du .tsv.gz a la v6 (2026-11-29), "
+            "reformulee dans l'en-tete de format : mesure figee au snapshot, "
+            "re-mesurable a la commande de la section « Verification du v6 »."
         ),
     ),
     # Cartographie de la soumission externe yang-mills-group/OpenAI-YM-20261028
@@ -860,12 +922,520 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
             "d'une ligne de la grille Sudoku demontree. Cellules de grille."
         ),
     ),
+    # --- Tranche GenAI/Audio (#17636 volet 2, lane myia-po-2023:CoursIA) ---
+    # Le stock Audio comptait 38 compteurs sur 9 fichiers. 17 ont ete RETIRES
+    # par edition de prose (doctrine #9377 : supprimer la mesure, garder le
+    # predicat) : comptes de cellules et de lignes de code dans 06-3, taille
+    # de dialogue/version dans 01-1 et 02-3, inventaire d'export et de contrat
+    # dans 04-8. Les 21 restants decrivent une propriete du DOMAINE (norme de
+    # sous-titrage broadcast, axe MFCC d'une figure, longueur de section de
+    # paroles, classes de hauteur d'un chromagramme) ou un RECIT D'AUDIT DATE :
+    # les supprimer demanderait de reecrire le propos, ou de falsifier un
+    # constat date. Chemins exacts et motifs etroits, comme les entrees
+    # precedentes ; une occurrence ajoutee ailleurs dans le meme fichier reste
+    # signalee.
     ArtifactExemption(
-        path="MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/README.md",
-        motif=re.compile(r"une rangée de 4 cellules"),
+        path=(
+            "MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/"
+            "Audio-02-9-AceStep-Music-Generation-Python.ipynb"
+        ),
+        motif=re.compile(r"Chaque section devrait contenir 2-6 lignes de texte"),
         raison=(
-            "« une rangee de 4 cellules » = le mini-Sudoku 1D du bloc B8 "
-            "du carnet 02, decrit en miroir ici. Cellules du probleme."
+            "« 2-6 lignes de texte » = longueur usuelle d'une section de "
+            "paroles (couplet/refrain) en ecriture de chanson, pas un compte "
+            "de lignes de carnet. Regle de metier, elle ne derive pas avec le "
+            "depot."
+        ),
+    ),
+    ArtifactExemption(
+        path=(
+            "MyIA.AI.Notebooks/GenAI/Audio/04-Applications/"
+            "Audio-04-14-VoiceLeading-Rendu-GenAI-Python.ipynb"
+        ),
+        motif=re.compile(r"donne 12 lignes \(classes\)"),
+        raison=(
+            "« 12 lignes » = les douze classes de hauteur que rend "
+            "librosa.feature.chroma_cqt (l'axe du chromagramme), pas des "
+            "lignes de code. Propriete de l'outil et de la theorie musicale."
+        ),
+    ),
+    ArtifactExemption(
+        path=(
+            "MyIA.AI.Notebooks/GenAI/Audio/04-Applications/"
+            "04-2-Transcription-Pipeline.ipynb"
+        ),
+        motif=re.compile(r"chaque bloc a 2 lignes maximum"),
+        raison=(
+            "« 2 lignes maximum » = norme de sous-titrage broadcast (42 "
+            "caracteres par ligne, 2 lignes par bloc). Constante du domaine, "
+            "pas un compte de lignes du carnet."
+        ),
+    ),
+    ArtifactExemption(
+        path=(
+            "MyIA.AI.Notebooks/GenAI/Audio/04-Applications/"
+            "04-2-Transcription-Pipeline.ipynb"
+        ),
+        motif=re.compile(r"2 lignes max"),
+        raison=(
+            "Meme norme broadcast, dans ses trois autres formulations du "
+            "carnet (consigne, indice, bonnes pratiques). Le motif ne couvre "
+            "que la locution « 2 lignes max » : une mesure de carnet ajoutee "
+            "ailleurs dans le fichier reste signalee."
+        ),
+    ),
+    ArtifactExemption(
+        path=(
+            "MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/"
+            "assets/readme/MANIFEST.md"
+        ),
+        motif=re.compile(r"40 lignes"),
+        raison=(
+            "« 40 lignes » = l'axe des 40 coefficients MFCC de la figure "
+            "decrite (0→39), pas des lignes de fichier. Propriete de l'image, "
+            "figee par le SHA de l'asset cite sur la meme entree."
+        ),
+    ),
+    ArtifactExemption(
+        path=(
+            "MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/"
+            "assets/readme/MANIFEST.md"
+        ),
+        motif=re.compile(r"0 notebook re-exécuté"),
+        raison=(
+            "Bilan d'un audit DATE (G.1, 2026-07-15, c.445) : « 0 notebook "
+            "re-execute » qualifie ce qui a ete fait ce jour-la, avec le "
+            "detail des corrections apportees. Recit au passe."
+        ),
+    ),
+    ArtifactExemption(
+        path="MyIA.AI.Notebooks/GenAI/Audio/assets/readme/MANIFEST.md",
+        motif=re.compile(r"\d\d-\d cell\[\d+\]"),
+        raison=(
+            "« 01-3 cell[12] », « 03-1 cell[29] » : le nombre fait partie de "
+            "l'IDENTIFIANT du carnet source (01-3, 02-4, 03-1), suivi d'un "
+            "index de cellule. Faux positif structurel de la classe artifact "
+            "-- ce n'est pas un compte. Chaque reference est de surcroit "
+            "epinglee par le MD5 et la taille en octets cites sur la meme "
+            "ligne (table de provenance c.529)."
+        ),
+    ),
+    ArtifactExemption(
+        path="MyIA.AI.Notebooks/GenAI/Audio/assets/readme/MANIFEST.md",
+        motif=re.compile(r"les 3 notebooks référencés"),
+        raison=(
+            "Constat d'audit DATE (c.529, 2026-07-16) : « les 3 notebooks "
+            "references » designe les trois carnets sources de l'audit de "
+            "provenance, nommes dans le fichier. Recit au passe, il ne se "
+            "re-mesure pas."
+        ),
+    ),
+    ArtifactExemption(
+        path="MyIA.AI.Notebooks/GenAI/Audio/assets/readme/MANIFEST.md",
+        motif=re.compile(r"les 3 notebooks 01-3 / 02-4 / 03-1"),
+        raison=(
+            "Les trois carnets sources sont NOMMES sur la ligne meme : le "
+            "nombre ne peut pas deriver sans que la ligne change. Provenance "
+            "d'une figure (audio3) dont la cellule source n'est pas committee."
+        ),
+    ),
+    ArtifactExemption(
+        path="MyIA.AI.Notebooks/GenAI/Audio/assets/readme/MANIFEST.md",
+        motif=re.compile(r"des 3 notebooks sources"),
+        raison=(
+            "En-tete du scan nbformat de l'audit c.529 : les trois carnets "
+            "sources y sont nommes (01-3, 02-4, 03-1). Meme classe que "
+            "l'entree precedente -- fait d'audit date."
+        ),
+    ),
+    ArtifactExemption(
+        path="MyIA.AI.Notebooks/GenAI/Audio/assets/readme/MANIFEST.md",
+        motif=re.compile(r"\*\*0 notebook ré-exécuté\*\*"),
+        raison=(
+            "Bilan d'un audit DATE (c.751, 2026-07-22) : « 0 notebook "
+            "re-execute » qualifie le respect de C.3 pendant la migration "
+            "description_visuelle. Recit au passe. Le motif inclut les "
+            "asterisques de gras parce que COUNT_RE les capture dans son "
+            "span, et l'exemption exige une containment STRICTE."
+        ),
+    ),
+    # --- Tranche GenAI/Image MANIFESTs (#17636 volet 3, lane myia-po-2023:CoursIA) ---
+    # Stock Image : 23 compteurs sur 4 MANIFEST.md d'assets/readme. Tous vivent
+    # dans les recits d'audit vision dates (c.482/c.750/c.913/c.928/c.977,
+    # doctrine #5780) ou dans les entrees par figure qu'ils ont figees : les
+    # decomptes decrivent une passe passee verifiee par vision, pas l'etat
+    # courant de la serie. Aucun retrait de prose : supprimer ces bilans
+    # falsifierait le journal d'audit. Un cas est un faux positif de
+    # composition (« DALL-E 3 cellule 14 ») : nom de modele + pointeur.
+    ArtifactExemption(
+        path=(
+            "MyIA.AI.Notebooks/GenAI/Image/01-Foundation/"
+            "assets/readme/MANIFEST.md"
+        ),
+        motif=re.compile(
+            r"les 6 fichiers restent sur disque\. \*\*0 notebook "
+            r"ré-exécuté\*\* \(C\.3"
+        ),
+        raison=(
+            "Bilan de l'audit vision c.482 (2026-07-14) : les 6 fichiers "
+            "audites un par un, 0 notebook re-execute (C.3 strict). Recit "
+            "d'une passe passee, chaque chiffre nomme un fait de ce jour-la."
+        ),
+    ),
+    ArtifactExemption(
+        path=(
+            "MyIA.AI.Notebooks/GenAI/Image/01-Foundation/"
+            "assets/readme/MANIFEST.md"
+        ),
+        motif=re.compile(r"des 6 fichiers \(lecture directe"),
+        raison=(
+            "Re-visions c.750 (2026-07-22) et c.913 (2026-07-24) : les "
+            "6 fichiers relus par vision MiniMax M3. Denombrement figure "
+            "d'une passe d'audit datee."
+        ),
+    ),
+    ArtifactExemption(
+        path=(
+            "MyIA.AI.Notebooks/GenAI/Image/01-Foundation/"
+            "assets/readme/MANIFEST.md"
+        ),
+        motif=re.compile(
+            r"permutation swappée entre 3 fichiers|des 3 fichiers "
+            r"swappés correspond"
+        ),
+        raison=(
+            "Recits c.750/c.913 : les 3 fichiers dont c.750 a (a tort) "
+            "claime la permutation, refutee par vision firsthand. Fait "
+            "d'audit passe, fige par sa date."
+        ),
+    ),
+    ArtifactExemption(
+        path=(
+            "MyIA.AI.Notebooks/GenAI/Image/01-Foundation/"
+            "assets/readme/MANIFEST.md"
+        ),
+        motif=re.compile(
+            r"\*\*0 notebook ré-exécuté\*\* \(C\.3 strict respecté\)"
+        ),
+        raison=(
+            "Formule de cloture des blocs d'audit dates (c.482/c.750/"
+            "c.913) : le « 0 » atteste le respect de C.3 pendant une "
+            "passe passee. Le gras fait partie du span car COUNT_RE "
+            "capture l'asterisk initial."
+        ),
+    ),
+    ArtifactExemption(
+        path=(
+            "MyIA.AI.Notebooks/GenAI/Image/01-Foundation/"
+            "assets/readme/MANIFEST.md"
+        ),
+        motif=re.compile(r"\*\*0 fichier PNG/WebP renommé\*\*"),
+        raison=(
+            "Constat c.913 (2026-07-24) : aucun fichier figure renomme "
+            "pendant l'audit. Fait passe figure."
+        ),
+    ),
+    ArtifactExemption(
+        path=(
+            "MyIA.AI.Notebooks/GenAI/Image/01-Foundation/"
+            "assets/readme/MANIFEST.md"
+        ),
+        motif=re.compile(
+            r"les 2 fichiers en byte-identique depuis le même buffer"
+        ),
+        raison=(
+            "Recit c.977 (2026-07-31) : les 2 jumeaux regeneres en "
+            "byte-identique depuis un unique buffer, SHA cite sur la "
+            "ligne. Fait passe figure."
+        ),
+    ),
+    ArtifactExemption(
+        path=(
+            "MyIA.AI.Notebooks/GenAI/Image/01-Foundation/"
+            "assets/readme/MANIFEST.md"
+        ),
+        motif=re.compile(r"sur les 2 fichiers \(modèle correctement attribué\)"),
+        raison=(
+            "Meme recit c.977, deuxieme mention des 2 jumeaux : "
+            "attribution du modele verifiee sur les deux. Fait passe."
+        ),
+    ),
+    ArtifactExemption(
+        path=(
+            "MyIA.AI.Notebooks/GenAI/Image/01-Foundation/"
+            "assets/readme/MANIFEST.md"
+        ),
+        motif=re.compile(r"vision M3 firsthand des 6 fichiers sur disque"),
+        raison=(
+            "Recit c.913 (2026-07-24) : les 6 fichiers confirmes sur "
+            "disque par vision directe. Denombrement d'audit date."
+        ),
+    ),
+    ArtifactExemption(
+        path=(
+            "MyIA.AI.Notebooks/GenAI/Image/02-Advanced/"
+            "assets/readme/MANIFEST.md"
+        ),
+        motif=re.compile(
+            r"comparatif de ratios d'aspect\*\* 4 cellules "
+            r"\(1:1/16:9/9:16/4:3\)"
+        ),
+        raison=(
+            "Les « 4 cellules » sont les quatre cadrans de la grille de "
+            "ratios d'aspect de la figure decrite (1:1/16:9/9:16/4:3) -- "
+            "propriete de l'image figee par son SHA, pas un compte de "
+            "cellules de carnet."
+        ),
+    ),
+    ArtifactExemption(
+        path=(
+            "MyIA.AI.Notebooks/GenAI/Image/02-Advanced/"
+            "assets/readme/MANIFEST.md"
+        ),
+        motif=re.compile(
+            r"les 6 fichiers restent sur disque\. \*\*0 notebook "
+            r"ré-exécuté\*\* \(C\.3"
+        ),
+        raison=(
+            "Bilan d'audit vision date de la serie 02-Advanced : 6 "
+            "fichiers passes en revue, 0 notebook re-execute. Recit "
+            "passe, meme classe que l'entree 01-Foundation."
+        ),
+    ),
+    ArtifactExemption(
+        path=(
+            "MyIA.AI.Notebooks/GenAI/Image/02-Advanced/"
+            "assets/readme/MANIFEST.md"
+        ),
+        motif=re.compile(r"Toutes les 4 cellules montrent"),
+        raison=(
+            "Les 4 cadrans de la grille de ratios montrent la meme scene "
+            "reduite -- description de la figure, pas un compte de carnet."
+        ),
+    ),
+    ArtifactExemption(
+        path=(
+            "MyIA.AI.Notebooks/GenAI/Image/02-Advanced/"
+            "assets/readme/MANIFEST.md"
+        ),
+        motif=re.compile(r"mosaïque 4 cellules sous le titre"),
+        raison=(
+            "Contenu reel verifie de la figure : mosaique a 4 cadrans "
+            "de ratios d'aspect. Propriete de l'image figee."
+        ),
+    ),
+    ArtifactExemption(
+        path=(
+            "MyIA.AI.Notebooks/GenAI/Image/02-Advanced/"
+            "assets/readme/MANIFEST.md"
+        ),
+        motif=re.compile(r"0 PNG régénéré, 0 notebook ré-exécuté \(C\.3 strict\)"),
+        raison=(
+            "Cloture d'un bloc d'audit date : double zero attestant un "
+            "choix editorial byte-safe pendant une passe passee."
+        ),
+    ),
+    ArtifactExemption(
+        path=(
+            "MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/"
+            "assets/readme/MANIFEST.md"
+        ),
+        motif=re.compile(
+            r"\*\*0 notebook ré-exécuté\*\* \(C\.3 strict respecté\)"
+        ),
+        raison=(
+            "Meme formule de cloture d'audit datee pour la serie "
+            "03-Orchestration. Fait passe figure."
+        ),
+    ),
+    ArtifactExemption(
+        path=(
+            "MyIA.AI.Notebooks/GenAI/Image/assets/readme/MANIFEST.md"
+        ),
+        motif=re.compile(r"DALL-E 3 cellule 14 output 3"),
+        raison=(
+            "Faux positif de composition : « DALL-E 3 » est un nom de "
+            "modele et « cellule 14 output 3 » un pointeur de provenance "
+            "du notebook source -- le span « 3 cellule » n'est pas une "
+            "mesure de carnet."
+        ),
+    ),
+    ArtifactExemption(
+        path=(
+            "MyIA.AI.Notebooks/GenAI/Image/assets/readme/MANIFEST.md"
+        ),
+        motif=re.compile(
+            r"les 2 fichiers en byte-identique depuis le même buffer"
+        ),
+        raison=(
+            "Recit c.977 (2026-07-31) sur le jumeau racine : les 2 "
+            "fichiers regeneres byte-identiques, SHA cite. Fait passe."
+        ),
+    ),
+    ArtifactExemption(
+        path=(
+            "MyIA.AI.Notebooks/GenAI/Image/assets/readme/MANIFEST.md"
+        ),
+        motif=re.compile(r"sur les 2 fichiers \(modèle correctement attribué\)"),
+        raison=(
+            "Meme recit c.977, attribution du modele sur les 2 jumeaux. "
+            "Fait passe figure."
+        ),
+    ),
+    # Parametre DEFINITOIRE de l'enonce de l'exercice exact-cover de
+    # Search-08 (review Hermes #28088, 22/11) : la grille de l'exercice EST
+    # 3x5 par construction -- le pavage par trominos se definit sur ces
+    # dimensions. Meme classe que le canon de Gosper ci-dessus : propriete
+    # du probleme enonce, pas un compteur d'etat du depot qui derive.
+    ArtifactExemption(
+        path=(
+            "MyIA.AI.Notebooks/Search/Part1-Foundations/"
+            "Search-08-DancingLinks.ipynb"
+        ),
+        motif=re.compile(r"grille de 3 lignes par 5 colonnes"),
+        raison=(
+            "« 3 lignes par 5 colonnes » = dimensions de la grille de "
+            "l'exercice de couverture exacte (enonce) : parametre du probleme, "
+            "pas une mesure qui derive avec le depot. Les dimensions vivent "
+            "dans l'enonce ET dans la cellule de code de l'exercice."
+        ),
+    ),
+    # Reference d'attribution MBML (docs/reference/mbml-source-attribution.md,
+    # audit de distillation #8081, c.803 du 2026-07-23). Sa « Methode » et ses
+    # « Notes sur la tracabilite » racontent l'audit au passe ; la
+    # renumerotation #26707 (07..19 -> 06..18) y a decale les identifiants de
+    # carnets, et ces lignes sont devenues « ajoutees » au diff. Leurs
+    # compteurs sont de deux natures, ni l'une ni l'autre un etat courant du
+    # depot (la reference le dit elle-meme : instantane date du c.803) :
+    #   - fait d'audit date : 6 cellules pivots, 5 hits sur 38 carnets ;
+    #   - identifiant de carnet + index de cellule (« Infer-1 cell 37 »), le
+    #     meme faux positif structurel que « NN-M cell[i] » ci-dessus.
+    # Motif litteral et etroit par ligne : une reecriture re-signale.
+    ArtifactExemption(
+        path="docs/reference/mbml-source-attribution.md",
+        motif=re.compile(r"sur les 6 cellules pivots"),
+        raison=(
+            "Fait d'audit date : les 6 cellules pivots de la verification G.1 "
+            "firsthand de l'audit de distillation #8081 (c.803, 2026-07-23). "
+            "Recit au passe d'un audit, pas un etat du depot -- le suivi vit "
+            "dans #8081."
+        ),
+    ),
+    ArtifactExemption(
+        path="docs/reference/mbml-source-attribution.md",
+        motif=re.compile(r"Infer-1 cell 37 et Infer-14 cell 76 \(footers"),
+        raison=(
+            "Le nombre fait partie de l'IDENTIFIANT du carnet source (Infer-1, "
+            "Infer-14), suivi d'un index de cellule (37, 76). Faux positif "
+            "structurel de la classe artifact -- ce n'est pas un compte."
+        ),
+    ),
+    ArtifactExemption(
+        path="docs/reference/mbml-source-attribution.md",
+        motif=re.compile(r"seulement 5 hits sur 38 notebooks"),
+        raison=(
+            "Fait d'audit date : resultat de l'inventaire automatise de "
+            "l'audit #8081 (c.803, 2026-07-23), 5 occurrences de MBML en "
+            "ligne sur les 38 carnets d'alors. Recit au passe, pas un etat "
+            "courant -- le compte courant se mesure sur les carnets."
+        ),
+    ),
+    ArtifactExemption(
+        path="docs/reference/mbml-source-attribution.md",
+        motif=re.compile(
+            r"\(Infer-3 cell 7, Infer-1 cell 37 footer, Infer-14 cell 76 footer, "
+            r"PyMC-3 cell 0, PyMC-7 cells 2 et 24\)"
+        ),
+        raison=(
+            "Les nombres font partie de l'IDENTIFIANT des carnets sources "
+            "(Infer-3, Infer-1, Infer-14, PyMC-3, PyMC-7), suivis d'index de "
+            "cellule (7, 37, 76, 0, 2 et 24). Faux positif structurel de la "
+            "classe artifact -- ce ne sont pas des comptes."
+        ),
+    ),
+    # Tranche accents de la serie Sudoku (#16638) : trois lignes PRE-EXISTANTES
+    # que la restauration canonique des accents re-touche, donc rendues comme
+    # ajoutees. Meme classe que la renormalisation EOL du renommage T4
+    # (#25008) : la valeur chiffree n'a pas ete ecrite par la tranche et ne
+    # derive pas avec le depot -- c'est une propriete du domaine (taille de la
+    # grille, definition d'une technique, contenu du corpus fourni).
+    ArtifactExemption(
+        path="MyIA.AI.Notebooks/Sudoku/Sudoku-08-HumanStrategies-CSharp.ipynb",
+        motif=re.compile(r"Naked Triples\*\* \(3 cellules, 3 candidats\)"),
+        raison=(
+            "Definition d'une technique de Sudoku : un Naked Triple porte "
+            "exactement trois cellules et trois candidats. Ce n'est pas un "
+            "decompte d'artefacts du depot ; il ne derive pas."
+        ),
+    ),
+    ArtifactExemption(
+        path="MyIA.AI.Notebooks/Sudoku/Sudoku-08-HumanStrategies-Python.ipynb",
+        motif=re.compile(r"ou les 81 cellules deviennent des sommets"),
+        raison=(
+            "Taille du plateau de Sudoku (9x9 = 81 cellules), transposee en "
+            "sommets pour la coloration de graphe. Propriete du domaine, pas "
+            "un compteur d'etat du depot."
+        ),
+    ),
+    ArtifactExemption(
+        path="MyIA.AI.Notebooks/Sudoku/Sudoku-11-Choco-Python.ipynb",
+        motif=re.compile(r"\*\*Fichiers disponibles\*\* \| 3 fichiers \.txt"),
+        raison=(
+            "Description du corpus fourni a l'exercice, dont les trois "
+            "fichiers sont nommes sur la meme ligne (Easy51, hardest, "
+            "top95). Contenu pedagogique fige, pas un decompte du depot."
+        ),
+    ),
+    # Rapport de scan V3 (EPIC #4362, PR #27414) : les deux exemptions posees
+    # initialement couvraient des ELISIONS ecrites a la main, pas des sorties
+    # d'outil (review ai-01 du 2026-11-20 : ni le script de scan ni l'organe
+    # de cache n'impriment une elision). Elles sont RETIREES depuis que le
+    # rapport cite les sorties INTEGRALES des deux outils en blocs verbatim :
+    # un bloc verbatim complet ne porte plus de compte fait a la main, et les
+    # compteurs d'etat du depot restent surveilles.
+    #
+    # Mesures FIGEES du film Gource 4K de la serie Vibe-Coding (EPIC #28070,
+    # PR #28786) : les « N lignes » ci-dessous comptent les lignes de texte
+    # que l'OCR de Windows lit sur une TRAME du film, pas les lignes d'un
+    # fichier du depot. Le film est livre hors depot et ne change pas : la
+    # mesure ne derive avec aucun commit de CoursIA. Meme classe que le run
+    # HopfProblem ci-dessus (resultat d'une mesure hors depot). Les comptes
+    # d'artefacts VIVANTS de la meme page (fichiers et repertoires de `main`
+    # au jour du rendu) ne sont PAS exempte : ils ont ete retires de la prose
+    # au profit du predicat.
+    ArtifactExemption(
+        path="MyIA.AI.Notebooks/GenAI/Vibe-Coding/README.md",
+        motif=re.compile(r"la date : 151 lignes"),
+        raison=(
+            "Film Gource 4K livre hors depot (PR #28786) : lignes de texte "
+            "lues par l'OCR sur un extrait du film, en profondeur 2 -- pas "
+            "les lignes d'un fichier du depot. Le film est fige, la mesure "
+            "ne derive avec aucun commit de CoursIA."
+        ),
+    ),
+    ArtifactExemption(
+        path="MyIA.AI.Notebooks/GenAI/Vibe-Coding/README.md",
+        motif=re.compile(r"profondeur 2 ; 66 lignes"),
+        raison=(
+            "Meme film, meme compteur OCR, meme extrait en profondeur 1. "
+            "Mesure figee d'une trame, pas un etat du depot."
+        ),
+    ),
+    ArtifactExemption(
+        path="MyIA.AI.Notebooks/GenAI/Vibe-Coding/README.md",
+        motif=re.compile(r"profondeur 1 ; 41 lignes"),
+        raison=(
+            "Meme film, meme compteur OCR, meme extrait en profondeur 1 avec "
+            "--max-file-lag 0.3. Mesure figee d'une trame, pas un etat du depot."
+        ),
+    ),
+    ArtifactExemption(
+        path="MyIA.AI.Notebooks/GenAI/Vibe-Coding/README.md",
+        motif=re.compile(r"mesure donne 828 lignes"),
+        raison=(
+            "Meme compteur OCR sur le film entier livre (182 trames) : total "
+            "des lignes de texte lues sur les trames du film, qui est fige. "
+            "Pas un decompte de lignes de CoursIA."
         ),
     ),
 )

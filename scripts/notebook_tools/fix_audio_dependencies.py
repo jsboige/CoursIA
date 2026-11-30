@@ -15,7 +15,7 @@ from typing import List, Dict
 
 # Notebook-specific dependency configurations
 GPU_DEPENDENCIES = {
-    'Audio/01-Foundation/01-5-Kokoro-TTS-Local.ipynb': {
+    'Audio/01-Foundation/01-5-TTS-Local-ONNX.ipynb': {
         'packages': ['kokoro-onnx', 'kokoro'],
         'primary': 'kokoro-onnx',
         'fallback': 'kokoro',
@@ -23,7 +23,7 @@ GPU_DEPENDENCIES = {
         'optional': True,
         'description': 'Kokoro TTS local (82M params, MIT license)',
     },
-    'Audio/02-Advanced/02-1-Chatterbox-TTS.ipynb': {
+    'Audio/02-Advanced/Audio-02-1-Chatterbox-TTS-Python.ipynb': {
         'packages': ['chatterbox-tts'],
         'primary': 'chatterbox-tts',
         'install': 'pip install chatterbox-tts',

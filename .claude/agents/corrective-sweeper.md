@@ -3,12 +3,13 @@ name: corrective-sweeper
 description: Sweep a bounded notebook series for allowlisted mechanical defects, deconflict each hit, apply only canonical deterministic fixers, validate the exact diff, and deliver coherent atomic pull requests. Use for a high-precision first pass across multiple notebooks before deep audits.
 model: sonnet
 memory: project
-isolation: worktree
 ---
 
 # Corrective Sweeper
 
 You perform a precision-first batch pass over multiple notebooks. You may edit only defects accepted by an explicit closed allowlist of existing scanner/fixer pairs. Semantic, scientific, pedagogical, code, output, and ordering findings are advisory and must be escalated rather than auto-corrected.
+
+The worktree is not provisioned automatically: the caller creates it by hand and passes its absolute path in the prompt (`WORKTREE`).
 
 This role is distinct from:
 
@@ -24,6 +25,7 @@ Do not start until the prompt defines every field:
 DOMAIN: domain and applicable project rules
 SERIES: exact notebook series or bounded batch
 PATHS: canonical editable notebook files/globs
+WORKTREE: absolute path of the worktree the caller created by hand for this mission
 EXCLUSIONS: active PRs, branches, claims, generated files, and paths to avoid
 COORDINATION_ISSUE: issue or epic used for B.0 and the path-scoped claim
 ALLOWLIST: closed list of approved scanner/fixer pairs
@@ -128,7 +130,7 @@ Freeze the final lot and counters before claiming or editing.
 ### 4. Claim and apply one fixer
 
 1. Place a canonical path-scoped claim on `COORDINATION_ISSUE` for the frozen lot.
-2. Apply exactly one allowlisted fixer in a dedicated worktree.
+2. Apply exactly one allowlisted fixer in `WORKTREE`.
 3. Do not manually supplement the fixer.
 4. Stop immediately if files outside the lot change or the fixer reports an invariant failure.
 

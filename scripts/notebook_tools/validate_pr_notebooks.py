@@ -41,6 +41,16 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from notebook_lint import scan_c1_source
 from detect_svg_empty_display import detect_cell as _is_empty_svg_display
 
+# Shared rename probe (#24068 family). A notebook can be RENAMED *and*
+# MODIFIED by the same PR: git then reports it as R<score>, a status the
+# old filter (--diff-filter=ACM) dropped on the floor. Such a notebook
+# entered NO validation perimeter at all -- the H.1/H.3 gate stayed silent
+# on it (measured on #29283: the TV-2c rename, whose kernel suffix moved
+# with the file). The probe answers the same question the sibling hooks
+# ask, in the scope this gate uses (the working tree).
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "audit"))
+import git_index_renames  # noqa: E402
+
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 
 # Kernels that cannot be Papermill-executed in CI. The CI re-exec gate is
@@ -151,6 +161,16 @@ def get_changed_notebooks(base: str, paths: list[str] | None = None) -> list[Pat
     pre-existing GT-4b cell 28 error, #9672) failed unrelated PRs whose
     diff never touched the file (#9650/#9656/#9671/#9673). Falls back to
     base when merge-base is unavailable (shallow clone, detached ref).
+
+    Renames belong to the perimeter (#29283). A notebook RENAMED *and*
+    MODIFIED by the same PR is reported by git as ``R<score>``; the filter
+    kept only A/C/M, so such a notebook entered no perimeter and the
+    H.1/H.3/C.1 rules were silently blind to it -- the founding case is
+    #29283 (TV-2c), whose kernel suffix moved with the file. A PURE rename
+    (``R100``) stays out on purpose: the content did not change, so it
+    cannot have gained a defect, and re-reporting its inherited sites
+    would blame the PR for what it did not touch (#24068's doctrine, the
+    one the sibling hooks apply).
     """
     if paths:
         return [Path(p) for p in paths if p.endswith(".ipynb") and Path(p).exists()]
@@ -170,7 +190,7 @@ def get_changed_notebooks(base: str, paths: list[str] | None = None) -> list[Pat
 
     try:
         result = subprocess.run(
-            ["git", "diff", "--name-only", "--diff-filter=ACM", anchor],
+            ["git", "-c", "core.quotePath=false", "diff", "--name-only", "--diff-filter=ACMR", anchor],
             capture_output=True, text=True, check=True,
             encoding="utf-8", errors="replace",
             cwd=str(REPO_ROOT),
@@ -179,9 +199,24 @@ def get_changed_notebooks(base: str, paths: list[str] | None = None) -> list[Pat
         print(f"ERROR: git diff failed: {e.stderr}", file=sys.stderr)
         return []
 
+    # Similarity of the renames, in the SAME scope as the diff above (the
+    # working tree): the committed-range view would miss a rename that is
+    # staged but not committed yet. An unreadable probe yields {} -- the
+    # renames are then validated rather than skipped (fail-closed: a false
+    # red beats a blind gate).
+    try:
+        renames = git_index_renames.worktree_renames(anchor, repo_root=str(REPO_ROOT))
+    except (OSError, subprocess.SubprocessError):
+        renames = {}
+
     notebooks = []
     for line in result.stdout.strip().splitlines():
-        if line.endswith(".ipynb") and (REPO_ROOT / line).exists():
+        if not line.endswith(".ipynb"):
+            continue
+        info = renames.get(line)
+        if info is not None and info[1] == "100":
+            continue  # pure move: the content is unchanged (#24068)
+        if (REPO_ROOT / line).exists():
             notebooks.append(REPO_ROOT / line)
     return notebooks
 

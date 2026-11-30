@@ -1,6 +1,6 @@
 # Sous-agents spécialistes — référence + mandat d'usage side-tracks
 
-> REFERENCE — vivante — dernière révision 2026-11-11
+> REFERENCE — vivante — dernière révision 2026-11-28
 
 Les sous-agents définis dans [.claude/agents/](../../.claude/agents/) sont des **spécialistes** invoquables via l'outil `Agent` (`subagent_type: "<nom>"`). Plusieurs sont **orientés side-tracks long-cours** : ils peuvent être lancés en **asynchrone** (`run_in_background: true`) pour faire avancer une Epic side-track pendant que le worker interactif tient sa track principale sur wakeup horaire.
 
@@ -10,7 +10,9 @@ Les sous-agents définis dans [.claude/agents/](../../.claude/agents/) sont des 
 
 ## Lecteur gratuit — `swift-reader` (mandat user 2026-10-27)
 
-`swift-reader` est un lecteur **en lecture seule**. Son fichier fixe le modèle `qwen3.6-35b-a3b`, l'alias que claudish route vers Swift, le vLLM local. C'est le seul sous-agent qui ne coûte rien. On l'appelle par `Agent(subagent_type: "swift-reader")`, **sans** argument `model`, qui écraserait celui du fichier.
+`swift-reader` est un lecteur **en lecture seule**. Son fichier fixe le modèle `qwen3.6-35b-a3b`, l'alias que claudish route vers Swift, le vLLM local. C'est le seul sous-agent qui ne coûte rien. On l'appelle par `Agent(subagent_type: "swift-reader")`, **sans** argument `model` : un argument `model` écrase celui du fichier, et l'appel tourne alors sur un autre modèle sans que le nom de l'agent le dise.
+
+**Suspendu depuis le 2026-11-05** (mandat user : plus de Swift en sous-agent) — la fiche est conservée pour l'historique ; le défaut est `sonnet` ou `haiku` ([model-delegation.md](../../.claude/rules/model-delegation.md), point 2).
 
 - **Usage** : lecture en volume à critère objectif, avec un livrable au format imposé et des preuves citées. Exemples : fils de PR et réserves, dossiers, logs de CI, recensements, vérification de références.
 - **Mesure du 2026-10-27 sur ai-01** : trois champs demandés sur une règle du dépôt, trois réponses exactes avec leurs numéros de ligne, en 46 s. Le sidecar claudish journalise bien `model=qwen3.6-35b-a3b` à l'heure de l'appel.
@@ -65,9 +67,11 @@ Agent(
 )
 ```
 
+Le prompt nomme ses sources par chemin absolu, l'ancre de tête, le format et le chemin du livrable, et ses interdits.
+
 Le message final du sous-agent revient en notification. Les sous-agents read-only (analyse) ne risquent pas de collision ; pour les sous-agents qui éditent, **un seul à la fois par notebook/série** (pas d'enrichissement parallèle du même fichier — règle CLAUDE.md).
 
-Pour une vague parallèle de `corrective-auditor`, passer explicitement `model: "sonnet"` et `run_in_background: true`, réserver des `AUDIT_SCOPE` disjoints, et fournir les findings initiaux comme seeds advisory plutôt que comme conclusions. Chaque auditor peut lire sa sous-série, mais réduit sa claim et ses `PATHS` à un seul notebook avant édition et ne corrige pas un second notebook dans la même mission.
+Pour une vague parallèle de `corrective-auditor`, passer explicitement `model: "sonnet"` et `run_in_background: true`, réserver des `AUDIT_SCOPE` disjoints, et fournir les findings initiaux comme seeds advisory plutôt que comme conclusions : sans `isolation`, un worktree par auditeur créé à la main (l'appelant en passe le chemin dans le prompt), 20 au plus à la fois. Chaque auditor peut lire sa sous-série, mais réduit sa claim et ses `PATHS` à un seul notebook avant édition et ne corrige pas un second notebook dans la même mission.
 
 ## Skills `.claude/skills/` — slash-commands mandatés
 
