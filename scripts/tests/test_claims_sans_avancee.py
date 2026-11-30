@@ -6,6 +6,7 @@ les trois predicats couteux de la section ``branches`` sont injectes.
 import json
 from datetime import datetime, timezone
 
+import branches_parquees as bp
 import claims_sans_avancee as csa
 
 MAINTENANT = datetime(2026, 11, 30, 12, 0, 0, tzinfo=timezone.utc)
@@ -246,6 +247,30 @@ def test_main_claims_from_json_retourne_0(tmp_path):
     assert csa.main(["claims", "--from-json", str(chemin), "--json"]) == 0
 
 
+def test_filtrer_lane_restreint_et_recompte():
+    issues = [
+        _issue(130, "T", [_comment("[CLAIMED] lane A:W -- x", "2026-11-27T00:00:00Z")]),
+        _issue(131, "T", [_comment("[CLAIMED] lane B:W -- y", "2026-11-27T00:00:00Z")]),
+    ]
+    r = csa.analyser_claims(issues, [], MAINTENANT, SEUIL)
+    assert r["sans_avancee"] == 2
+    f = csa.filtrer_lane(r, "B:W")
+    assert [e["issue"] for e in f["claims"]] == [131]
+    assert f["sans_avancee"] == 1 and f["anciens_total"] == 1
+    assert list(f["par_lane"]) == ["B:W"]
+    assert csa.filtrer_lane(r, None) is r
+
+
+def test_main_claims_lane_sans_claim_retourne_0(tmp_path):
+    fixture = {"issues": [_issue(132, "T", [
+        _comment("[CLAIMED] lane A:W -- x", "2026-11-27T00:00:00Z")])]}
+    chemin = tmp_path / "f.json"
+    chemin.write_text(json.dumps(fixture), encoding="utf-8")
+    assert csa.main(["claims", "--from-json", str(chemin), "--json"]) == 3
+    assert csa.main(["claims", "--from-json", str(chemin), "--lane", "Z:W",
+                     "--json"]) == 0
+
+
 def test_main_claims_fixture_absente_retourne_1(tmp_path):
     assert csa.main(["claims", "--from-json", str(tmp_path / "absent.json")]) == 1
 
@@ -299,7 +324,7 @@ def test_lire_issues_gh_marque_tronque():
 def test_lire_pr_heads_depuis_tsv(tmp_path):
     chemin = tmp_path / "heads.tsv"
     chemin.write_text("feature/a\tOPEN\nfix/b\tMERGED\n\n", encoding="utf-8")
-    assert csa.lire_pr_heads(chemin) == {"feature/a", "fix/b"}
+    assert bp.lire_pr_heads(chemin) == {"feature/a", "fix/b"}
 
 
 def test_lire_references_pr_lit_la_timeline():
@@ -416,7 +441,7 @@ def _analyser(refs, pr_heads=frozenset(), ancetres=(), jours=30,
     ancetres = set(ancetres)
     fichiers = fichiers or {}
     lanes = lanes or {}
-    return csa.analyser_branches(
+    return bp.analyser_branches(
         refs, set(pr_heads), MAINTENANT, jours,
         lambda sha: sha in ancetres,
         lambda branche: fichiers.get(branche),
@@ -484,14 +509,14 @@ def test_lane_inconnue_groupee():
     refs = [_ref("origin/feature/d", "s9", "2026-11-28T00:00:00Z")]
     r = _analyser(refs)
     assert r["par_lane"] == {"(inconnue)": 1}
-    assert "(inconnue)" in csa.texte_branches(r)
+    assert "(inconnue)" in bp.texte_branches(r)
 
 
 def test_deviner_issue():
-    assert csa.deviner_issue("fix/29415-catalog-health") == 29415
-    assert csa.deviner_issue("feature/qc-py-22-split") is None
-    assert csa.deviner_issue("feature/x", "Docs(#12): truc") == 12
-    assert csa.deviner_issue("backup/11601-abc") == 11601
+    assert bp.deviner_issue("fix/29415-catalog-health") == 29415
+    assert bp.deviner_issue("feature/qc-py-22-split") is None
+    assert bp.deviner_issue("feature/x", "Docs(#12): truc") == 12
+    assert bp.deviner_issue("backup/11601-abc") == 11601
 
 
 def test_texte_branches_contient_les_compteurs():
@@ -501,7 +526,7 @@ def test_texte_branches_contient_les_compteurs():
     ]
     r = _analyser(refs, fichiers={"feature/y-5555": 2},
                   lanes={"s2": "L:W"})
-    texte = csa.texte_branches(r)
+    texte = bp.texte_branches(r)
     assert "1 branche(s) parquee(s)" in texte
     assert "backup 1" in texte
     assert "L:W (1)" in texte
