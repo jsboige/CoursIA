@@ -100,11 +100,63 @@ Les médianes du traitement sont `|ρ(dec, π | s)| = 0,9803` et `|ρ(dec, s | �
 
 Le JSON committé est vérifié contre une ré-exécution fraîche par le test automatisé, avec égalité exacte des champs discrets et tolérance numérique `1e-12` sur les flottants.
 
+### 4.3 Bras Elasticité — premier bras de la triade de substrats (#8182)
+
+§ 5(c) pose le manque décisif : *« la conjecture adjonction = capacité cognitive est **invérifiable** sur un seul substrat : une **triade de substrats** serait nécessaire pour discriminer "adjonction" de "simple augmentation de capacité" »*. Ce paragraphe exécute le **premier bras** de cette triade — le bras **Elasticité** (`Re ⊣ ℑ ⊣ &` de Schreiber, qui nomme l'inhibition) — en portant la porte **P2**, celle que la tranche ICT-12c avait déclarée `NOT_TESTABLE_ON_THIS_SUBSTRATE`.
+
+**Substrat** : l'anneau inhibé de `ict/inhibited_action.py` (ICT-30) — 9 états, actions `{-1, 0, +1}`, **contrôlabilité** `α` qui règle l'anneau (`0.0` = inhibition totale, `1.0` = contrôle). **Variable d'intérêt** : la décision d'agir.
+
+**Six bras**, qui ne diffèrent que par la **porte** qui autorise l'action ; la direction de l'action est identique pour tous (gloutonne vers l'état cible), de sorte que toute différence d'efficacité ou de rigidité vient de la porte seule :
+
+| Bras | Porte | Rôle |
+|---|---|---|
+| `baseline` | agit ssi la contrôlabilité estimée `ĉ ≥ 0.3` | la politique du substrat (elle se replie sur le no-op sous inhibition) |
+| `coupled` | `p = σ(κs + μπ + νsπ)` | le canal couplé d'ICT-12c, sur le substrat qui porte la dette |
+| `additive` | `p = σ(κs + μπ)` | les deux canaux, sans interaction |
+| `null_s` | `p = σ(κs)` | le canal `π` est absent |
+| `null_pi` | `p = σ(μπ)` | le canal `s` est absent |
+| `const` | `p = 0.5` | **contrôle advers** : aucun canal, la seule capacité d'agir |
+
+Le bras `const` est le pivot de l'expérience : il demande si l'absorption de la dette tient au **canal** ou à la seule **capacité** d'agir.
+
+**Portes scellées avant exécution** (aucune bande recalibrée après mesure) : `G1` le couplé répond aux deux canaux (`|ρ| ≥ 0.40` dans les deux sens) ; `G2`/`G3` chaque null exclut son canal absent (`≤ 0.20`) tout en conservant le présent (`≥ 0.40`) ; `G4` `const` ne porte **aucune** signature (les deux `≤ 0.20`) ; `G5`/`G6` le couplé — puis `const` — absorbent la rigidification (marge `0.10` nat) ; `G7`/`G8` le couplé — puis `const` — absorbent la chute d'efficacité (marge `0.05`) ; `G9` le bras additif porte lui aussi la signature ; `G10` ratio d'opérations scalaires `≤ 2`.
+
+**Mesure de la décision** : le **taux par stimulus**, comme dans ICT-12c (chaque stimulus présenté 40 fois, taux de décision agrégé par stimulus, corrélations partielles sur ces 160 taux). *Un premier essai de ce même protocole, avec une décision binaire **par pas**, a été écarté* : le bruit d'un tirage de Bernoulli unique atténue la corrélation d'un facteur `√(p(1−p))` et efface la signature (`|ρ(dec, s | π)| = 0.198` contre `0.686` pour le taux agrégé). C'est une décision d'**estimation**, pas de seuil : les portes et les bandes ci-dessus sont celles scellées, inchangées.
+
+**Résultats** (graines `(0, 1, 7, 42, 99)`, médianes) :
+
+| Porte | Passage | Mesure |
+|---|---:|---|
+| `G1` couplé répond aux deux canaux | **5/5** | `ρ(π\|s) = +0.957`, `ρ(s\|π) = +0.631` |
+| `G2` null `s` exclut `π` | **5/5** | `ρ(π\|s) = −0.009`, `ρ(s\|π) = +0.823` |
+| `G3` null `π` exclut `s` | **5/5** | `ρ(s\|π) = +0.019`, `ρ(π\|s) = +0.957` |
+| `G4` `const` sans signature | **5/5** | `ρ(π\|s) = +0.014`, `ρ(s\|π) = +0.106` |
+| `G5` couplé absorbe la rigidification | **5/5** | `H(α=0) = 1.080` contre `0.112` pour le baseline |
+| `G6` **la seule capacité absorbe aussi** | **5/5** | `H(α=0) = 0.996` pour `const` |
+| `G7` couplé absorbe la chute d'efficacité | **0/5** | chute `0.668` contre `0.669` pour le baseline |
+| `G8` **la seule capacité absorbe aussi** | **0/5** | chute `0.667` pour `const` |
+| `G9` l'additif porte la signature | **5/5** | `ρ(π\|s) = +0.938`, `ρ(s\|π) = +0.757` |
+| `G10` ratio d'opérations ≤ 2 | **5/5** | ratio `2.0` |
+
+**Verdicts** (deux niveaux, jamais de requalification) :
+
+- **Signature opérationnelle : `SUPPORTED_OPERATIONAL_CHANNEL`.** Le canal couplé répond aux deux canaux, les nulls mono-canal discriminent l'effet, et le bras `const` ne porte **aucune** signature — l'instrument distingue donc bien l'information du canal d'une simple quantité d'action.
+- **Lecture de la rigidification : `ABSORBED_BY_CAPACITY_ALONE`.** Le couplé maintient la diversité d'actions sous inhibition totale (`H = 1.080` contre `0.112` pour le baseline qui se replie sur le no-op) — **mais le bras `const`, sans aucun canal, fait aussi bien** (`H = 0.996`). L'absorption de la rigidification est donc un effet de **quantité d'action**, pas d'**information de canal**.
+- **Lecture de l'efficacité : `NOT_ABSORBED`.** Sous inhibition totale, l'environnement **ignore** les actions : la fraction de pas dans la cible vaut `0.331` pour *tous* les bras (la dérive seule déplace l'état), et `1.000` pour tous sous contrôle. La chute d'efficacité est donc **saturée** et **structurellement** incapable de distinguer les bras — la moitié « But » de P2 n'est pas une quantité absorbable par un canal sur ce substrat. Seule la moitié « rigidification » l'est, et `G6` montre qu'elle ne l'est pas *par le canal*.
+- **Spécification originale de P2 : `FALSIFIED_SPECIFICATION`.**
+- **Coût P3 : `SUPPORTED`** (ratio `2.0`). **Adjonction catégorielle : `NOT_ESTABLISHED`.**
+
+Ce que ce bras **ajoute** à la conjecture : il produit un **contrôle négatif qui fonctionne**. La signature est spécifique (G1-G4 tiennent, `const` ne la porte pas), donc l'absorption observée n'est pas imputable au canal — elle l'est à la seule activité. C'est exactement la discrimination que § 5(c) exigeait, et elle tranche **contre** l'hypothèse « l'adjonction se distingue d'une simple augmentation de capacité » **sur ce bras**.
+
+Le protocole, les tests et le résultat reproductible vivent dans `ict/adjonction_triade_elasticite.py`, `ict/tests/test_adjonction_triade_elasticite.py` et `ict/results/adjonction_triade_elasticite_results.json` ; le JSON committé est vérifié contre une ré-exécution fraîche par le test automatisé (égalité exacte des champs discrets, tolérance `1e-12` sur les flottants).
+
+— myia-po-2026:CoursIA-3, c.771, bras Elasticité de la triade
+
 ## 5. Honnêteté grade C
 
 - **(a)** La transposition Schreiber ↔ ICT est une **lecture** du substrat ICT à travers le vocabulaire modal de Schreiber, pas une validation de la thèse « la physique catégorielle est l'articulation du réel ». Schreiber est grade A (SUGRA dérivée) ; ICT reste grade C documentaire.
 - **(b)** Les adjonctions proposées (Forgetful ⊣ Free sur S1→S2, S3→S4, Global sections ⊣ Const sur S⊥) sont des **candidates plausibles** : elles rendent la conjecture non-vide, mais leur caractère « minimal » ou « canonique » n'est pas démontré. D'autres adjonctions candidates (par exemple `Tensor ⊣ Hom`, `Left adjoint ⊣ Right adjoint` au sens de Day/Kan) pourraient également capturer la transition S_k → S_{k+1}.
-- **(c)** Le test chiffré § 4 utilise ICT-12c comme substrat — un choix **arbitraire** parmi ~30 substrats ICT candidats. La conjecture « adjonction = capacité cognitive » est **invérifiable** sur un seul substrat : une **triade de substrats** (S1+S2+S3 ou S2+S3+S4 ou S⊥+S2+S5) serait nécessaire pour discriminer « adjonction » de « simple augmentation de capacité ».
+- **(c)** Le test chiffré § 4 utilise ICT-12c comme substrat — un choix **arbitraire** parmi ~30 substrats ICT candidats. La conjecture « adjonction = capacité cognitive » est **invérifiable** sur un seul substrat : une **triade de substrats** (S1+S2+S3 ou S2+S3+S4 ou S⊥+S2+S5) serait nécessaire pour discriminer « adjonction » de « simple augmentation de capacité ». **§ 4.3 en exécute le premier bras (Elasticité, sur ICT-30) : la triade est à un bras sur trois.** Sur ce bras, la discrimination fonctionne et tranche **contre** l'hypothèse : l'absorption de la dette d'inhibition est un effet de **quantité d'action**, pas d'information de canal (le contrôle advers `const` absorbe aussi bien, sans porter de signature).
 - **(d)** La conjecture forte § 3 (« les trois triplets de Schreiber **sont** les adjonctions ») est **disproportionnée** à la base grade C documentaire. À étiqueter explicitement comme **spéculative**, jamais à présenter au-dessus de son grade.
 - **(e)** Aucune **preuve formelle** (Lean, Coq) n'est fournie — Schreiber lui-même travaille en homotopie type theory au grade A, ICT n'a pas (encore) cette capacité. La formalisation Lean d'ICT en adjoint est un **chantier à part** (cf. `grothendieck_lean/` lake, qui porte déjà les concepts `SheafCohomology` au grade A ; l'extension aux adjonctions Cohesion/Elasticity/Solidity est faisable mais non livrée).
 
@@ -119,10 +171,11 @@ Le JSON committé est vérifié contre une ré-exécution fraîche par le test a
 
 ## 7. Suite (hors scope PR)
 
-- **(a)** Pré-enregistrement chiffré ICT-12c § 4 à pousser dans `docs/ict/dissociations-matrix.md` (case supplémentaire, gated sur pré-enregistrement — pas une livraison immédiate).
-- **(b)** Test d'exécution : créer `MyIA.AI.Notebooks/IIT/ICT-Series/ict/adjonction_saillance_pregnance.py` (canal `f_aj` adjoint + 5 seeds + verdict honnête). **Une PR séparée** (chantier exécution), ce prototype ne fait que poser la conjecture.
+- **(a)** Pré-enregistrement chiffré ICT-12c § 4 à pousser dans `docs/ict/dissociations-matrix.md` (case supplémentaire, gated sur pré-enregistrement — pas une livraison immédiate). **Idem pour le bras Elasticité § 4.3** : ses portes et bandes scellées (`G1`–`G10`) sont le pré-enregistrement à pousser comme case supplémentaire de la matrice.
+- **(b)** Test d'exécution : créer `MyIA.AI.Notebooks/IIT/ICT-Series/ict/adjonction_saillance_pregnance.py` (canal `f_aj` adjoint + 5 seeds + verdict honnête). **Une PR séparée** (chantier exécution), ce prototype ne fait que poser la conjecture. *Fait* (PR #13580), et prolongé par le bras Elasticité § 4.3.
 - **(c)** Formalisation Lean des adjonctions S1→S2 et S3→S4 (chantier `grothendieck_lean/` à étendre). Faisable mais demande un lake grade A — pas une livraison de ce cycle.
-- **(d)** Discussion sur l'invariant catégoriel minimal : Forgetful ⊣ Free, Tensor ⊣ Hom, ou une adjonction non-standard ? Hors scope, à débattre en `tresse-cartographie.md` si la case § 4 livre `CONFIRMED` ou `PARTIEL`.
+- **(d)** Discussion sur l'invariant catégoriel minimal : Forgetful ⊣ Free, Tensor ⊣ Hom, ou une adjonction non-standard ? Hors scope, à débattre en `tresse-cartographie.md` si la case § 4 livre `CONFIRMED` ou `PARTIEL`. **Le bras § 4.3 ne livre ni l'un ni l'autre** (`FALSIFIED_SPECIFICATION` au niveau P2, `NOT_ESTABLISHED` au niveau catégoriel) : la discussion sur l'invariant minimal reste ouverte, et les deux bras restants de la triade (Cohésion, Solidité) n'ont pas été exécutés.
+- **(e)** Exécuter les deux bras restants de la triade — **Cohésion** (localité, morphogenèse) et **Solidité** (obstruction au recollement) — sur des substrats qui portent leurs portes. C'est la condition pour que la triade de § 5(c) soit complète, et pour que le verdict « la seule capacité absorbe » soit généralisé plutôt qu'établi sur un seul bras.
 
 ## 8. Index
 
