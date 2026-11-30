@@ -43,7 +43,7 @@ def main() -> None:
         text = label if not terminal else f"utilite {label}"
         ax.text(x, y, text, ha="center", va="center", fontsize=9,
                 color="#0f172a", weight="bold" if not terminal else "normal", zorder=3)
-    ax.text(0, 0.42, "Exemple : MAX choisit max( min(3, 5), min(2, 9) ) = 5",
+    ax.text(0, 0.42, "Exemple : MAX choisit max( min(3, 5), min(2, 9) ) = 3",
             ha="center", va="center", fontsize=10, color="#334155")
     fig.tight_layout(pad=0.15)
     out = pathlib.Path(__file__).with_name("img_minimax_arbre.png")
