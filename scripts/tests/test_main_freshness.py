@@ -227,6 +227,27 @@ def test_fetch_impossible_refuse_fail_closed(tmp_path):
     assert "fetch" in v["raisons"][0]["motif"]
 
 
+def test_fetch_ne_descend_pas_dans_les_sous_modules(tmp_path):
+    """Le fetch de la mesure ne recupere pas les sous-modules.
+
+    Mesure du 28/11 (ai-01) : `git fetch origin main` sur le clone CoursIA
+    prenait 91,8 s, dont 83,6 s de recursion dans les sous-modules
+    (`fetch.recurseSubmodules` on-demand) ; le budget de la commande (55 s)
+    s'epuisait et chaque tirage sortait DEGRADE.
+    """
+    vus: list[list[str]] = []
+
+    def _run_capture(argv, timeout):
+        vus.append(list(argv))
+        return 128, "", "fatal: arret volontaire apres le fetch"
+
+    mf.garder(tmp_path / "inexistant", run=_run_capture)
+    fetchs = [a for a in vus if "fetch" in a]
+    assert len(fetchs) == 1, vus
+    assert "--no-recurse-submodules" in fetchs[0]
+    assert fetchs[0][-2:] == ["origin", "main"]
+
+
 # --- echappatoire pytest : la garde ne touche ni reseau ni depot reel --------
 
 

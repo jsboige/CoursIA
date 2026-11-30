@@ -302,9 +302,9 @@ Pipeline d'audit qualité et de **matrice de coût** (EPIC #8056) + audit séman
 | `scripts/validate_qc_projects.py` | Validation projets QuantConnect |
 | `scripts/qc-mcp-lite/qc_measure.py` | **Mesure générique de stratégies QC Cloud** : CLI `plan`/`run`/`status`/`read` — plan de passes nommées, exécution idempotente et reprenable (projet retrouvé par nom, backtest adopté par son nom, `state.json` écrit à chaque étape), lecture refusée tant que le backtest n'est pas terminé (champ `completed`), normalisation des clés de statistiques (`statistics`/`runtimeStatistics`/camelCase), tableau Markdown ou `--json` ; cadenceur 6 appels/min (plafond flotte 10), sondage ≥ 20 s ; réutilise le client REST de `scripts/qc-mcp-lite/server.py` par import — usage : [README qc-mcp-lite](../../scripts/qc-mcp-lite/README.md) |
 | `scripts/update_navigation.py` | Mise à jour navigation README |
-| `scripts/notebook_tools/extract_pptx_titles.py`, `scripts/extract_slidev_titles.py` | Extraction titres slides (PPTX / Slidev) |
+| `scripts/notebook_tools/extract_pptx_titles.py`, `scripts/slides/extract_slidev_titles.py` | Extraction titres slides (PPTX / Slidev) |
 | `scripts/notebook_tools/execute_with_env.py`, `scripts/notebook_tools/execute_dotnet_notebook.py`, `scripts/notebook_tools/execute_sudoku_python.py` | Wrappers d'exécution avec env |
-| `scripts/post_bake_slides.py` | **Post-bake Slidev Windows** : rend la sortie `slidev build` machine-indépendante (chemin cwd injecté dans HTML/JS/CSS/`_redirects`, URL-encodage des espaces) — à passer après chaque build local de deck destiné à la CI (T3-b #25366, census #26009) |
+| `scripts/slides/post_bake_slides.py` | **Post-bake Slidev Windows** : rend la sortie `slidev build` machine-indépendante (chemin cwd injecté dans HTML/JS/CSS/`_redirects`, URL-encodage des espaces) — à passer après chaque build local de deck destiné à la CI (T3-b #25366, census #26009) |
 | `scripts/roosync_archive_backfill.py` | **Backfill des archives RooSync sans résumé** (#8889) : quand l'auto-condensation dégrade en truncation fallback (LLM de résumé injoignable), repasse derrière pour combler les fenêtres ; réutilisable à chaque panne du LLM de résumé |
 | `scripts/genai/audiobook_pipeline.py` | **Orchestrateur end-to-end du pipeline audiobook agentique** (EPIC #1028 P6) : chaîne les passes v4 (`--book`, `--dry-run`) de `GenAI/Audio/04-Applications/v4/` — seule entrée unique du pipeline complet |
 | `scripts/detect_family_recurrence.py` | **Détecteur read-only des familles récurrentes du pool ouvert** : mesure la règle Q162 b (« un constat petit et local s'écrit dans l'issue de sa famille ») en listant les familles d'issues qui reviennent — alimente la consolidation #25366 |
@@ -322,7 +322,8 @@ Pipeline d'audit qualité et de **matrice de coût** (EPIC #8056) + audit séman
 | **genai-stack/** | 9 | config.py, commands/{validate,audio_apis,models,notebooks,auth,gpu}.py, core/{comfyui_client,auth_manager}.py, models.py |
 | **sudoku/** | 9 | core/{solvers,graph,dataset,generation,models,training,evaluate}.py, sudoku_rrn, sudoku_solvers (evaluate.py = GPU-only, partiellement couvert) |
 | **smartcontracts/** | 2 | validate_sc_notebooks.py |
-| **extract-titles (top-level)** | 4 | extract_pptx_titles.py, extract_slidev_titles.py, extract_titles.py, extract_readme_figures.py |
+| **extract-titles (top-level)** | 3 | extract_pptx_titles.py, extract_titles.py, extract_readme_figures.py |
+| **slides/** | 2 | slides/post_bake_slides.py, slides/check_slidev_structure.py |
 | **ml/** | 1 | garch_baseline |
 | **autres (top-level + misc)** | 22 | check_docs_links, render_envs (secrets), scan_student_forks, series_progress_manager, update_navigation, validate_qc_projects, execute_qcpy_docker, translation_sync, translate_csv, detect_{ascii_workaround,blank_figures,svg_decimal_commas}, verify_{prosody,transcript}, audit_exposed_services, auth_manager, configure_max_quantization, container_startup, download_yfinance, manage_crypto_archive, notebook_tools_pure, validation_dispatch |
 

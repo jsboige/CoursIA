@@ -447,5 +447,48 @@ def test_un_ensemble_d_etiquettes_different_est_detecte(tmp_path):
     assert any("rust != python" in f for f in mesure["failures"])
 
 
+def test_le_registre_entier_est_conforme_et_ne_retrecit_pas():
+    """Le registre REEL, en entier, ne rend aucune divergence.
+
+    Et surtout il ne retrecit pas : un registre qui perdrait des triplets
+    resterait vert en couvrant moins de carnets. Le plancher fixe ici rend cet
+    effondrement rouge, parce que c'est une perte de couverture, pas une
+    conformite.
+
+    Mesure a la livraison : 91 entrees declarees, 91 conformes, 0 divergence.
+    """
+    rc, report = crc.run(REGISTRY, ROOT)
+
+    assert rc == 0, [e["findings"] for e in report["entries"] if e["findings"]]
+    assert report["divergences"] == 0
+    assert report["conformes"] == len(report["entries"])
+    assert len(report["entries"]) >= 90, (
+        f"le registre reel ne couvre plus que {len(report['entries'])} "
+        "triplet(s) : la couverture a recule, ce n'est pas une conformite")
+    assert all(e["status"] == "OK" for e in report["entries"]), (
+        [e["name"] for e in report["entries"] if e["status"] != "OK"])
+
+
+def test_le_rapport_json_decrit_le_registre_entier(capsys):
+    """`--json` rend un rapport PARSABLE decrivant le registre ENTIER.
+
+    Le rapport JSON est l'interface de l'organe pour ses consommateurs
+    automatises (cable CI, sweep). Il doit donc decrire tous les triplets,
+    pas une selection, et rester lisible par un tiers : c'est ce que controle
+    ce temoin.
+    """
+    rc = crc.main(["--json"])
+
+    assert rc == 0
+    report = json.loads(capsys.readouterr().out)
+    assert report["divergences"] == 0
+    assert report["conformes"] == len(report["entries"])
+    assert len(report["entries"]) >= 90, (
+        "le rapport JSON doit decrire le registre entier, pas une selection")
+    assert all(e["status"] == "OK" for e in report["entries"])
+    assert all(e["source"] for e in report["entries"]), (
+        "chaque entree du rapport doit nommer son fichier de registre")
+
+
 if __name__ == "__main__":
     sys.exit(pytest.main([__file__, "-q"]))
