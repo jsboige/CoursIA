@@ -112,6 +112,9 @@ from grain_tag import extract_lane, lane_marker_residues
 from claim_cap_advice import cap_action_line, open_daughters
 from pr_catalogue import est_catalogue
 
+# Provenance Git des tetes de PR (#21436) -- see scripts/pr_provenance.py.
+import pr_provenance
+
 # #19643 / c.1753 -- borne sur l'appel `gh pr list` interne (autrefois sans
 # `timeout=`). Le picker belt (pick_idle_grain.py:2355) appelle ce script
 # une fois par candidat, et chaque appel re-telecharge la liste des PRs
@@ -2515,12 +2518,29 @@ def _run_bounded(cmd, *, timeout, env=None):
 
 
 def _gh_repo_name_with_owner() -> str:
-    """`owner/name` du depot courant (meme resolution que `gh pr list`).
+    """`owner/name` du depot dont on lit le fil : `GH_REPO` d'abord, cwd sinon.
+
+    `GH_REPO` passe AVANT `gh repo view` (mesure 27/11) : `gh repo view` ne le
+    lit pas -- il resout le depot depuis le remote du repertoire COURANT -- alors
+    que `gh issue view` / `gh api` de la jambe ISSUE l'honorent. Lance depuis un
+    autre checkout avec `GH_REPO=jsboige/CoursIA`, l'organe lisait donc l'issue
+    dans CoursIA et les PRs ouvertes dans le depot du cwd : plus aucune PR ne
+    citait le grain, `implicit_occupation: []` avec
+    `implicit_occupation_measured: true` -- un CLEAR qui ne prouve rien
+    (#28097 : un tirage reporte, 0 token, sur ce faux CLEAR).
 
     L'enumeration GraphQL a besoin de l'identifiant du depot ; le CLI ne le
     resout pas tout seul pour une requete `gh api graphql`. La forme rendue
-    est validee par motif : la chaine part dans une requete GraphQL.
+    est validee par motif : la chaine part dans une requete GraphQL, donc un
+    `GH_REPO` mal forme est refuse plutot que propage.
     """
+    override = (os.environ.get("GH_REPO") or "").strip()
+    if override:
+        if not re.match(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$", override):
+            raise RuntimeError(
+                f"GH_REPO n'est pas un slug owner/name : {override!r}"
+            )
+        return override
     try:
         # #21436 -- `_run_bounded` et non `subprocess.run` : sur Windows, ce
         # dernier perd sa borne a la premiere expiration (join infini sur les
@@ -3210,37 +3230,12 @@ def _open_prs_by_referenced_issue(
 def _pr_head_commit(pr: dict) -> str | None:
     """OID de tete de la PR, ou `None` si l'objet n'est pas etablissable.
 
-    L'objet est cherche dans le depot local, puis ramene par sa ref de pull
-    quand il manque (#25243). `None` est un echec de provenance, jamais une
-    preuve : les appelants conservent alors leur mesure de repli.
+    Delegue a `scripts/pr_provenance.py` (#21436) : l'objet est cherche dans
+    le depot local, puis ramene par sa ref de pull quand il manque (#25243).
+    `None` est un echec de provenance, jamais une preuve : les appelants
+    conservent alors leur mesure de repli.
     """
-    head = pr.get("headRefOid")
-    number = pr.get("number")
-    if not isinstance(head, str) or not re.fullmatch(r"[0-9a-fA-F]{40,64}", head):
-        return None
-
-    def git(*args: str) -> subprocess.CompletedProcess:
-        return subprocess.run(
-            ["git", *args], capture_output=True, check=False,
-            encoding="utf-8", errors="strict",
-            timeout=_GH_OPEN_PRS_TIMEOUT_S,
-        )
-
-    try:
-        if git("cat-file", "-e", f"{head}^{{commit}}").returncode == 0:
-            return head
-        if not isinstance(number, int) or number <= 0:
-            return None
-        fetched = git("fetch", "--no-tags", "origin", f"refs/pull/{number}/head")
-        if fetched.returncode != 0:
-            return None
-        resolved = git("rev-parse", "--verify", "FETCH_HEAD")
-        if (resolved.returncode != 0
-                or resolved.stdout.strip().lower() != head.lower()):
-            return None
-        return resolved.stdout.strip()
-    except (OSError, UnicodeDecodeError, subprocess.SubprocessError):
-        return None
+    return pr_provenance.head_commit(pr, _GH_OPEN_PRS_TIMEOUT_S)
 
 
 def _pr_files_changed_against_main(pr: dict) -> list[str] | None:
@@ -3249,128 +3244,22 @@ def _pr_files_changed_against_main(pr: dict) -> list[str] | None:
     `git diff --name-only origin/main...<tete>`, l'equivalent local du
     `compare/main...<tete>` de GitHub : la reference est le point de
     divergence, pas la tete de `main`, donc ce que `main` a change depuis
-    ne compte pas. Mesure du 15/11 sur #25029 -- 4326 fichiers annonces par
-    `/pulls/25029/files`, 707 en diff a deux points (l'avancement de `main`
-    y entre), **7** ici : ses 7 carnets `Chaines-08` et rien d'autre.
-
-    `None` = provenance non etablie (objet de tete introuvable, `origin/main`
-    absent, panne Git) : l'appelant garde la liste de l'API, fail-CLOSED.
+    ne compte pas. Le calcul et son contrat vivent dans
+    `scripts/pr_provenance.py` (#21436).
     """
-    head = _pr_head_commit(pr)
-    if head is None:
-        return None
-
-    try:
-        diff = subprocess.run(
-            ["git", "diff", "--name-only", "-z",
-             f"origin/main...{head}", "--"],
-            capture_output=True, check=False,
-            timeout=_GH_OPEN_PRS_TIMEOUT_S,
-        )
-        if diff.returncode != 0:
-            return None
-        return [path.decode("utf-8") for path in diff.stdout.split(b"\0") if path]
-    except (OSError, UnicodeDecodeError, subprocess.SubprocessError):
-        return None
+    return pr_provenance.files_changed_against_main(pr, _GH_OPEN_PRS_TIMEOUT_S)
 
 
 def _pr_files_against_main(pr: dict) -> list[str] | None:
-    """Return paths touched by first-parent PR commits absent from main.
+    """Chemins touches par les commits de premier parent de la PR, hors `main`.
 
-    The PR-files API describes the branch diff against its declared base. For a
-    stacked branch that has absorbed main, this can include files changed only
-    by main. The head commit is supplied by GraphQL; a missing local object is
-    fetched by its pull ref. The first-parent, non-merge log lists ordinary PR
-    commits absent from main; merge commits are compared with a main ancestor
-    parent so their conflict resolutions and additions are retained without
-    counting files simply imported from main. Git has no 100-file API ceiling.
-
-    ``None`` means provenance could not be established. Callers then retain
-    the API paths (fail-closed); an unavailable ref or Git error must never
-    release an implicit occupation. An empty list means there is no path
-    touched by an ordinary first-parent commit or contributed by a merge.
+    Le calcul vit dans `scripts/pr_provenance.py` (#21436) : un log combine,
+    une lecture des ancetres de `main` et un lot de diffs de fusion y
+    remplacent les `4 + 4m` processus Git d'origine, sur le meme resultat.
+    `None` = provenance non etablie (l'appelant garde les chemins de l'API,
+    fail-CLOSED) ; une liste vide = aucun chemin touche hors de `main`.
     """
-    head = _pr_head_commit(pr)
-    if head is None:
-        return None
-
-    def git(*args: str) -> subprocess.CompletedProcess:
-        return subprocess.run(
-            ["git", *args], capture_output=True, check=False,
-            encoding="utf-8", errors="strict",
-            timeout=_GH_OPEN_PRS_TIMEOUT_S,
-        )
-
-    try:
-        main = git("rev-parse", "--verify", "origin/main")
-        if main.returncode != 0:
-            return None
-        main_oid = main.stdout.strip()
-        commits = subprocess.run(
-            ["git", "log", "--first-parent", "--no-merges", "--format=",
-             "--name-only", "-z", f"origin/main..{head}", "--"],
-            capture_output=True, check=False, timeout=_GH_OPEN_PRS_TIMEOUT_S,
-        )
-        if commits.returncode != 0:
-            return None
-        paths = {path.decode("utf-8") for path in commits.stdout.split(b"\0") if path}
-
-        # A merge commit can carry the PR's only change (conflict resolution,
-        # an `ours` choice, or a file created during resolution). For each
-        # first-parent merge outside main, diff its tree against a parent that
-        # is already on main. This includes the merge's own tree contribution
-        # while ignoring files merely imported from that main parent.
-        merges = git("rev-list", "--first-parent", "--merges",
-                     f"origin/main..{head}")
-        if merges.returncode != 0:
-            return None
-        for merge in merges.stdout.splitlines():
-            ancestry = git("rev-list", "--parents", "-n", "1", merge)
-            if ancestry.returncode != 0:
-                return None
-            commits_and_parents = ancestry.stdout.split()
-            parents = commits_and_parents[1:]
-            if len(parents) < 2 or commits_and_parents[0] != merge:
-                return None
-            main_parents = []
-            for parent in parents:
-                is_main_ancestor = git("merge-base", "--is-ancestor", parent, main_oid)
-                if is_main_ancestor.returncode == 0:
-                    main_parents.append(parent)
-                elif is_main_ancestor.returncode != 1:
-                    return None
-            # Several parents can already be on main while this merge
-            # deliberately chooses an older parent's content (e.g. ours).
-            # Matching one ancestor is not proof of inheriting main's tree.
-            # Compare with current main in this ambiguous case; this can
-            # conservatively retain later main paths, never release work.
-            comparison_parents = (
-                [main_oid] if len(main_parents) > 1
-                else main_parents or [parents[0]]
-            )
-            merge_contribution: set[str] | None = None
-            for parent in comparison_parents:
-                merge_diff = subprocess.run(
-                    ["git", "diff", "--name-only", "-z", parent, merge, "--"],
-                    capture_output=True, check=False, timeout=_GH_OPEN_PRS_TIMEOUT_S,
-                )
-                if merge_diff.returncode != 0:
-                    return None
-                changed_from_parent = {
-                    path.decode("utf-8")
-                    for path in merge_diff.stdout.split(b"\0") if path
-                }
-                # Compare against the selected main reference; a merge
-                # resolution matching an old ancestor still occupies a path
-                # when current main carries another resolution.
-                merge_contribution = (
-                    changed_from_parent if merge_contribution is None
-                    else merge_contribution & changed_from_parent
-                )
-            paths.update(merge_contribution or set())
-        return sorted(paths)
-    except (OSError, UnicodeDecodeError, subprocess.SubprocessError):
-        return None
+    return pr_provenance.files_against_main(pr, _GH_OPEN_PRS_TIMEOUT_S)
 
 
 def _open_prs_by_issue_and_lane(
@@ -6155,8 +6044,15 @@ def _run_check(payload: dict, my_lane: str, stale_threshold=None,
     # outcome* -- a cet instant le registre portait un claim actif, donc la
     # jambe n'a pas tourne. Le booleen separe la mesure de son absence.
     implicit_occupation_measured = False
+    # #28869 -- la jambe a-t-elle ete DEMANDEE ? `measured: false` confondait
+    # deux etats : « pas demandee » (lazy by outcome, aucun verdict du a la
+    # jambe) et « demandee mais pas tournee » (l'organe doit refuser de
+    # conclure). Le booleen les separe ; le verdict CLEAR ne sort plus dans le
+    # second cas.
+    implicit_leg_requested = False
     if (check_open_pr_paths and not others
             and payload.get("number") is not None):
+        implicit_leg_requested = True
         implicit_occupation_measured = True
         try:
             implicit_occupation = _find_open_prs_referencing_issue(
@@ -7050,6 +6946,27 @@ def _run_check(payload: dict, my_lane: str, stale_threshold=None,
             "deconflicter avant d'editer (#14300)."
         )
         return 3
+    # #28869 -- la jambe IMPLICIT a ete DEMANDEE et n'a pas tourne : ce n'est
+    # pas un CLEAR, c'est une mesure ABSENTE. Jusqu'ici l'organe imprimait
+    # `implicit_occupation_measured: false`, un WARN sur stderr, puis
+    # `CLEAR` a `exit 0` -- un appelant qui lit le code de retour y voyait
+    # l'autorisation d'editer sur un perimetre que l'organe n'avait pas lu
+    # (#28097, 27/11 : un tirage reporte sur ce faux CLEAR, `GH_REPO` mal
+    # forme). `exit 2`, la famille io/gh-error deja documentee pour ce mode :
+    # ni BLOCKED (aucune lane n'est nommee) ni IMPLICIT (rien n'a ete lu).
+    if implicit_leg_requested and not implicit_occupation_measured:
+        print(
+            f"\nIMPLICIT_UNMEASURED: la jambe IMPLICIT (#14300) a ete "
+            f"demandee sur #{payload.get('number')} et n'a pas pu tourner : "
+            f"l'organe ne dit rien des PRs OUVERTES d'une autre lane qui "
+            f"referencent ce grain, et ne rend donc PAS CLEAR (#28869). Le "
+            f"WARN ci-dessus nomme la cause (slug `GH_REPO`, `gh` "
+            f"joignable) ; la corriger et relancer. `exit 2` : l'appelant "
+            f"branche sur l'absence de mesure, sans la lire comme un "
+            f"BLOCKED d'une autre lane.",
+            file=sys.stderr,
+        )
+        return 2
     parts = []
     if mine:
         parts.append("resuming your own active claim")
@@ -7207,6 +7124,7 @@ def _summarize_run_check_output(verdict_text: str, returncode: int) -> str:
 _VERDICT_LINE_PREFIXES = (
     "CLEAR:", "BLOCKED:", "IMPLICIT:", "LOCKED",
     "DEAD-SCOPE", "NOT_SCOPED", "SCOPED_OCCUPIED", "DUMP",
+    "IMPLICIT_UNMEASURED",  # #28869 : jambe demandee, non tournee (exit 2)
 )
 
 
@@ -7728,6 +7646,14 @@ def _glob_overlap(ga: str, gb: str) -> bool:
     return True
 
 
+# #21436 -- le jeu de repertoires ne depend que de la liste suivie, deja
+# memoisee par racine de depot (#22983). Sans ce cache, la phase de claims du
+# tapis lourd le reconstruisait 2 235 fois (258 s sous profil, 162 M
+# `set.add`) pour un resultat toujours identique. Les deux appelants ne font
+# que tester l'appartenance : l'ensemble rendu n'est jamais mute.
+_TRACKED_DIRS_MEMO = _TrackedScopedMemo(8)
+
+
 def _tracked_dirs(tracked: list[str] | None) -> set[str]:
     """The set of directories that hold at least one tracked file.
 
@@ -7735,11 +7661,15 @@ def _tracked_dirs(tracked: list[str] | None) -> set[str]:
     call. The ancestors of every tracked path are the directories that
     exist on disk.
     """
+    hit = _TRACKED_DIRS_MEMO.get(None, tracked)
+    if hit is not _MISS:
+        return hit
     dirs: set[str] = set()
     for path in tracked or []:
         parts = path.split("/")
         for i in range(1, len(parts)):
             dirs.add("/".join(parts[:i]))
+    _TRACKED_DIRS_MEMO.put(None, tracked, dirs)
     return dirs
 
 
