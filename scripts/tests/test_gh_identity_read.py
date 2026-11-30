@@ -30,9 +30,15 @@ import gh_identity  # noqa: E402
 
 
 @pytest.fixture(autouse=True)
-def _cache_vide():
-    """Chaque test repart d'un cache de jeton vide."""
+def _cache_vide(monkeypatch):
+    """Chaque test repart d'un cache de jeton vide et d'un repli non annonce.
+
+    `_LECTURE_ANNONCE` est un etat de module : un autre fichier de la suite
+    qui appelle `lecture()` ou `read_env()` sans App le laisse a True, et le
+    test d'annonce unique ne voit alors plus rien (rouge de main, #29640).
+    """
     gh_identity._LECTURE_JETON.clear()
+    monkeypatch.setattr(gh_identity, "_LECTURE_ANNONCE", False)
     yield
     gh_identity._LECTURE_JETON.clear()
 
