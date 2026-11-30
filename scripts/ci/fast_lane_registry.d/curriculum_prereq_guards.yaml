@@ -63,3 +63,28 @@ guards:
       - "scripts/ci/fast_lane_registry.py"
     blocking: true
     absorbed: true
+  -
+    # Densite de la base de concepts (#26646, tranche T1) : le relevé
+    # `--density`/`--bridges` existait en commande, sans jambe qui le rejoue en
+    # CI. Ce garde rejoue le mode de CONTRÔLE, distinct de la mesure : il rougit
+    # si un carnet déclaré d'une taxonomie n'est plus cité par aucun concept --
+    # l'invariant qui tient au 30/11 (0 carnet à zéro sur les dix taxonomies) et
+    # le premier critère d'acceptation de l'issue. La médiane cible de 5
+    # concepts par carnet est MESURÉE et nommée sur stderr, jamais infligée :
+    # trois séries sont encore en dessous (`iit` 3, `symbolicweb` 3, `tweety` 4),
+    # et un garde rouge en permanence ne mesurerait plus rien.
+    #
+    # `blocking: false` : advisory d'abord, comme le demande l'issue. La
+    # promotion en bloquant suivra la densification de ces trois séries.
+    name: "curriculum-density-advisory"
+    argv: ["python", "scripts/notebook_tools/curriculum_taxonomy.py", "--check-density"]
+    source: "native"
+    paths:
+      - "docs/curriculum/taxonomy/**"
+      - "scripts/notebook_tools/curriculum_taxonomy.py"
+      - "scripts/notebook_tools/curriculum_taxonomy_survey.py"
+      - "scripts/tests/test_curriculum_taxonomy_density_check.py"
+      - "scripts/tests/test_curriculum_taxonomy_bridges.py"
+      - "scripts/ci/fast_lane.py"
+      - "scripts/ci/fast_lane_registry.py"
+    blocking: false

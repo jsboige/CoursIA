@@ -3538,6 +3538,37 @@
    "iterate_paths": [],
    "pre_argv": [],
    "commenters": []
+  },
+  {
+   "name": "curriculum-density-advisory",
+   "argv": [
+    "python",
+    "scripts/notebook_tools/curriculum_taxonomy.py",
+    "--check-density"
+   ],
+   "source": "(garde natif de la voie rapide : aucun workflow d'origine)",
+   "paths": [
+    "docs/curriculum/taxonomy/**",
+    "scripts/notebook_tools/curriculum_taxonomy.py",
+    "scripts/notebook_tools/curriculum_taxonomy_survey.py",
+    "scripts/tests/test_curriculum_taxonomy_density_check.py",
+    "scripts/tests/test_curriculum_taxonomy_bridges.py",
+    "scripts/ci/fast_lane.py",
+    "scripts/ci/fast_lane_registry.py"
+   ],
+   "blocking": false,
+   "needs_base": false,
+   "diff_bounded": false,
+   "delta_argv": [],
+   "swap_paths": [],
+   "iterates_paths": false,
+   "absorbed": false,
+   "shadow_reason": "",
+   "warn_rc": [],
+   "fail_on_all_warn": false,
+   "iterate_paths": [],
+   "pre_argv": [],
+   "commenters": []
   }
  ],
  "TRANCHE52": [
