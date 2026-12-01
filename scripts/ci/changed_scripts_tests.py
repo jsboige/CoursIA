@@ -161,6 +161,10 @@ EXTRA_SELECTORS: dict[str, tuple[str, ...]] = {
         # arete #26269 : test_socialchoice_08.py relit le carnet ChoixSocial
         # 08 via une ancre __file__ (parents[2])
         "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-08-Kemeny-RankedPairs-Dodgson-Python.ipynb",
+        # arete #29742 : test_argumentation_bipolar_insight.py charge
+        # argumentation_lib (_bipolar_insight, _shared_state) depuis
+        # ArgumentAnalysis via une ancre __file__ (parents[2]) -- #29772
+        "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/",
     ),
     "tests": ("scripts/ci/", "scripts/notebook_tools/"),
     # arete #13737 V3 : test_quarto_csharp_kernel_fix.py relit scripts/ci/ via
