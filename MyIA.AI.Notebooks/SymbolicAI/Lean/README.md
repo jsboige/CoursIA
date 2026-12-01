@@ -263,6 +263,8 @@ A l'issue de la série, vous saurez :
 
 Pour l'état formel détaillé des modules support (preuves résolues vs `sorry` résiduels), voir [LEAN_INVENTORY.md](../../GameTheory/LEAN_INVENTORY.md), le [README du projet conway_lean](JeuDeLaVie/conway_lean/README.md), et le [README du projet grothendieck_lean](Grothendieck/grothendieck_lean/README.md).
 
+La table de réallocation de la série — pour chaque carnet : chemin actuel, destination hors `Lean/`, motif, lac et références de CI à réécrire, liens entrants et PRs ouvertes qui bloquent — est dans [`LEAN_REALLOCATION.md`](LEAN_REALLOCATION.md). C'est un inventaire : il ne déplace rien par lui-même, il dit ce que chaque fournée de déplacement aura à exécuter.
+
 ## Statut de maturité
 
 | # | Notebook | Cellules (code) | Exercices | Statut |
