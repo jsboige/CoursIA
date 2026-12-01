@@ -65,6 +65,11 @@ def _load_models():
 def _load_plugin():
     try:
         import semantic_kernel  # noqa: F401
+
+        # Another test may have left a bare stand-in in sys.modules: without
+        # __path__ the submodules the plugin imports cannot resolve.
+        if not hasattr(semantic_kernel, "__path__"):
+            raise ImportError("semantic_kernel is a stand-in, not a package")
     except ImportError:
         for name in [m for m in sys.modules if m.split(".")[0] == "semantic_kernel"]:
             del sys.modules[name]
