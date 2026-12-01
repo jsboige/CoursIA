@@ -620,8 +620,7 @@ class TestWindowLookup:
     """The scan window covers the previous N code cells (default 3)."""
 
     def test_preceding_code_within_window(self, tmp_path: Path):
-        """A claim present in code[idx-2] is accepted via window=2 even
-        if code[idx-1] has no output."""
+        """A claim present in code[idx-2] is accepted when the window is 2."""
         nb = _mk_nb([
             _code_cell("print('ratio: 0.24')", [_stream_output("ratio: 0.24")]),
             _code_cell("x = 1", []),  # no output
@@ -629,9 +628,45 @@ class TestWindowLookup:
         ])
         nb_path = tmp_path / "window.ipynb"
         nb_path.write_text(json.dumps(nb), encoding="utf-8")
-        res = check_notebook(nb_path)
-        # With window=3 (default), the 2 preceding code cells are both scanned
+        res = check_notebook(nb_path, window=2)
         assert res["verdict"] == "CLEAN", res
+
+    def test_custom_window_limits_local_code_cells(self, tmp_path: Path):
+        nb = _mk_nb([
+            _code_cell("print('ratio: 0.24')", [_stream_output("ratio: 0.24")]),
+            _code_cell("x = 1", []),
+            _code_cell("y = 2", [_stream_output("unrelated")]),
+            _code_cell("z = 3", []),
+            _md_cell("Le ratio observé est 0,24."),
+        ])
+        nb_path = tmp_path / "custom_window.ipynb"
+        nb_path.write_text(json.dumps(nb), encoding="utf-8")
+        res = check_notebook(nb_path, window=2)
+        assert res["window_size"] == 2
+        assert res["findings"]
+        assert res["findings"][0]["window"] == [3, 2]
+        assert res["verdict"] == "FABRICATION_DETECTED", res
+
+    def test_cli_rejects_non_positive_window(self, tmp_path: Path):
+        import subprocess
+        import sys
+
+        nb_path = tmp_path / "window_cli.ipynb"
+        nb_path.write_text(json.dumps(_mk_nb([])), encoding="utf-8")
+        completed = subprocess.run(
+            [sys.executable, str(Path(__file__).parents[1] / "check_markdown_claims_output.py"),
+             "--window", "0", str(nb_path)],
+            capture_output=True, text=True, encoding="utf-8", check=False,
+        )
+        assert completed.returncode == 2
+        assert "--window must be a positive integer" in completed.stderr
+
+    def test_non_positive_window_is_rejected(self, tmp_path: Path):
+        nb_path = tmp_path / "window_invalid.ipynb"
+        nb_path.write_text(json.dumps(_mk_nb([])), encoding="utf-8")
+        res = check_notebook(nb_path, window=0)
+        assert res["verdict"] == "ERROR"
+        assert res["errors"] == ["window must be a positive integer"]
 
 
 class TestVerdictLogic:
@@ -1490,6 +1525,38 @@ class TestDerivedClaims:
         assert result["verdict"] == "CLEAN", result
         assert not result["findings"]
 
+    def test_section_heading_binds_first_code_output_in_that_section(self, tmp_path: Path):
+        nb = _mk_nb([
+            _md_cell("## §4 — Mesure"),
+            _code_cell("print('score')", [_stream_output("score : 3.332 niveaux")]),
+            _code_cell("step_1()", [_stream_output("étape 1")]),
+            _code_cell("step_2()", [_stream_output("étape 2")]),
+            _code_cell("step_3()", [_stream_output("étape 3")]),
+            _md_cell("La valeur vraie est 3.332 niveaux (§4)."),
+        ])
+        path = tmp_path / "section_heading_anchor.ipynb"
+        path.write_text(json.dumps(nb), encoding="utf-8")
+        result = check_notebook(path)
+        assert result["verdict"] == "CLEAN", result
+        assert not result["findings"]
+
+    def test_section_heading_stops_at_next_same_level_heading(self, tmp_path: Path):
+        nb = _mk_nb([
+            _md_cell("## §4 — Mesure"),
+            _code_cell("print('score')", [_stream_output("score : 3.332 niveaux")]),
+            _md_cell("## §5 — Autre mesure"),
+            _code_cell("print('other')", [_stream_output("score : 9.999 niveaux")]),
+            _code_cell("step_1()", [_stream_output("étape 1")]),
+            _code_cell("step_2()", [_stream_output("étape 2")]),
+            _code_cell("step_3()", [_stream_output("étape 3")]),
+            _md_cell("La valeur vraie est 9.999 niveaux (§4)."),
+        ])
+        path = tmp_path / "section_heading_boundary.ipynb"
+        path.write_text(json.dumps(nb), encoding="utf-8")
+        result = check_notebook(path)
+        assert result["verdict"] == "FABRICATION_DETECTED", result
+        assert [finding["normalized"] for finding in result["findings"]] == ["9.999"]
+
     def test_ambiguous_section_anchor_does_not_prove_value(self, tmp_path: Path):
         nb = _mk_nb([
             _code_cell("# Section 4 : première mesure", [_stream_output("ratio : 15.0 %")]),
@@ -1638,7 +1705,7 @@ class TestDerivedClaims:
         assert not _is_input_specification(src, pos, end)
 
     def test_posterior_greek_stays_checked(self):
-        """Fleet collateral (PyMC-08-TrueSkill md[11]): '(perdant,
+        """Fleet collateral (PyMC-07-TrueSkill md[11]): '(perdant,
         $\\mu = 20.8$)' cites an ESTIMATED posterior mean read off a plot --
         greek symbol, but no definition verb on the line."""
         src = "et la rouge (perdant, $\\mu = 20.8$) vers la gauche, quasi symetriquement."

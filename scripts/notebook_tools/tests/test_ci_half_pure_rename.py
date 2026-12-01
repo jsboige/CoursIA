@@ -309,3 +309,69 @@ def test_range_probe_without_git_is_empty(monkeypatch):
     monkeypatch.setattr(git_index_renames, "git_out", lambda *a: None)
     assert git_index_renames.renames_between("main") == {}
     assert git_index_renames.pure_renames_between("main") == set()
+
+
+# ---------------------------------------------------------------------------
+# The working-tree probe (#29283): the third view of the family, next to
+# the index view (pre-commit) and the committed-range view (CI checkout).
+# A gate that validates the WORKING TREE needs the renames of THAT scope:
+# the range view misses a rename that is staged but not committed yet, and
+# the index view misses one that is already committed.
+# ---------------------------------------------------------------------------
+
+def test_worktree_probe_reads_a_committed_rename(tmp_path, pinned_probe):
+    """Same shape as the range probe: destination -> (source, score)."""
+    repo = _new_repo(tmp_path)
+    _write_nb(repo / "old.ipynb", _nb([("markdown", "a")]))
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-qm", "init")
+    base = _git(repo, "rev-parse", "HEAD")
+    _git(repo, "mv", "old.ipynb", "new.ipynb")
+    _git(repo, "commit", "-qm", "rename pur")
+
+    pinned_probe(repo)
+    renames = git_index_renames.worktree_renames(base, repo_root=str(repo))
+    assert renames == {"new.ipynb": ("old.ipynb", "100")}
+
+
+def test_worktree_probe_sees_a_rename_the_range_probe_cannot(tmp_path, pinned_probe):
+    """The staged-but-not-committed rename: the range view is empty, the
+    working-tree view sees it. That gap is why the third view exists."""
+    repo = _new_repo(tmp_path)
+    _write_nb(repo / "old.ipynb", _nb([("markdown", "a")]))
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-qm", "init")
+    base = _git(repo, "rev-parse", "HEAD")
+    _git(repo, "mv", "old.ipynb", "new.ipynb")
+
+    pinned_probe(repo)
+    assert git_index_renames.renames_between(base) == {}
+    renames = git_index_renames.worktree_renames(base, repo_root=str(repo))
+    assert renames == {"new.ipynb": ("old.ipynb", "100")}
+
+
+def test_worktree_probe_reports_the_score_verbatim(tmp_path, pinned_probe):
+    """A rename WITH edits scores below 100 -- that is what tells the gate
+    "the content moved AND changed", so it must be validated."""
+    repo = _new_repo(tmp_path)
+    _write_nb(repo / "old.ipynb", _nb([("markdown", "a")]))
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-qm", "init")
+    base = _git(repo, "rev-parse", "HEAD")
+    _git(repo, "mv", "old.ipynb", "new.ipynb")
+    _write_nb(repo / "new.ipynb", _nb([("markdown", "a"), ("code", "x = 1")]))
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-qm", "rename + edition")
+
+    pinned_probe(repo)
+    renames = git_index_renames.worktree_renames(base, repo_root=str(repo))
+    assert list(renames) == ["new.ipynb"]
+    source, score = renames["new.ipynb"]
+    assert source == "old.ipynb"
+    assert score.isdigit()
+    assert score != "100"
+
+
+def test_worktree_probe_without_git_is_empty(monkeypatch):
+    monkeypatch.setattr(git_index_renames, "git_out", lambda *a: None)
+    assert git_index_renames.worktree_renames("main", repo_root="X") == {}
