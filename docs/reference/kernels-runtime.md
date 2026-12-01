@@ -1,6 +1,6 @@
 # Kernels & Runtime — Cluster CoursIA
 
-> REFERENCE — vivante — dernière révision 2026-11-30
+> REFERENCE — vivante — dernière révision 2026-12-01
 
 Document de référence détaillant l'inventaire kernels obligatoire sur toute machine du cluster (cf CLAUDE.md règle H.2).
 
@@ -409,9 +409,9 @@ Papermill **n'a pas** de traducteur Rust (seuls `python`, `R`, `Julia`, `.NET` s
 
 Prédicat #23997 re-attesté après retrait : `check_kernelspec_temp_paths.py --check-exists` → `CLEAN : aucun interpreteur sous un chemin temporaire`.
 
-### MYIA-AI-01 (mesuré 2026-11-25T16:21Z — rangée d'origine : #24883, commentaire `7168022065`)
+### MYIA-AI-01 (mesuré 2026-11-25T16:21Z, re-mesuré 2026-12-01T01:26Z — rangée d'origine : #24883, commentaire `7168022065`)
 
-31 enregs enregistrés sur ce siège : **23 lancés et sondés** (`status: ok`), 4 non-Python, 4 en échec de démarrage.
+32 enregs enregistrés sur ce siège : **24 lancés et sondés** (`status: ok`), 4 non-Python, 4 en échec de démarrage.
 
 | Kernelspec | Python | numpy | Executable |
 |---|---|---|---|
@@ -430,6 +430,7 @@ Prédicat #23997 re-attesté après retrait : `check_kernelspec_temp_paths.py --
 | `epita_symbolic_ai` | 3.10.18 | 2.2.6 | `%USERPROFILE%/.conda/envs/epita_symbolic_ai/python.exe` |
 | `pyphi` | 3.9.25 | 1.25.0 | `%USERPROFILE%/miniconda3/envs/pyphi/python.exe` |
 | `smartcontracts-win` | 3.13.18 | **numpy absent** | `%USERPROFILE%/miniconda3/envs/smartcontracts/python.exe` |
+| `coursia-ds-agents` | 3.13.18 | 2.5.5 | `%USERPROFILE%/miniconda3/envs/coursia-ds-agents/python.exe` — **enreg nouveau** (absent du relevé du 25/11) |
 | `python3-wsl` | 3.12.3 | 2.4.6 | `wsl.exe` → `~/.lean4-venv/bin/python3` (Ubuntu) |
 | `leandojo-v2` | 3.12.3 | 2.5.3 | `wsl.exe` → `~/venvs/leandojo-v2/bin/python` (Ubuntu) |
 | `lean4` / `lean4-wsl` / `smartcontracts` | **démarrage en échec** (RuntimeError) | - | `wsl.exe` → wrapper WSL — statut mesuré tel quel |
@@ -439,9 +440,15 @@ Prédicat #23997 re-attesté après retrait : `check_kernelspec_temp_paths.py --
 | `search313` | 3.13.16 | 2.5.4 | `D:/CoursIA/.tmp/venv-search313/Scripts/python.exe` — classe #23997 |
 | `python313-tweety` | 3.13.16 | **numpy absent** | `D:/CoursIA/.tmp/venv-tweety313/Scripts/python.exe` — classe #23997 |
 
+**Re-mesure du 2026-12-01T01:26Z** (sonde relancée, 32 enregs) : la rangée est **stable** — les **23 tuples** du relevé du 25/11 sont tous **inchangés** (comparaison ligne à ligne du JSON de la sonde), les 4 non-Python et les 4 échecs de démarrage sont les mêmes, et **un enreg s'est ajouté** : `coursia-ds-agents` (3.13.18, numpy 2.5.5). La seule variation du relevé est donc **un enreg de plus**, pas un tuple qui bouge : un environnement a été installé sur ce siège entre les deux mesures, et aucun canon de re-exécution n'a bougé avec lui.
+
+```bash
+python scripts/notebook_tools/measure_kernels_runtime.py --timeout 60 --output <fichier hors dépôt>
+```
+
 **Canon de re-exécution ai-01** : `python3` → **(3.13.16, numpy 2.5.3)**, env `%USERPROFILE%/miniconda3/envs/coursia-py313`.
 
-**Classe #23997 — première attestation sur ce siège (25/11)** : `python scripts/notebook_tools/check_kernelspec_temp_paths.py --check-exists` rend `31 kernelspec(s) mesure(s), 1 racine(s) temporaire(s)` puis **« 5 kernelspec(s) a reprendre »** :
+**Classe #23997 — première attestation sur ce siège (25/11), re-attestée le 01/12** : `python scripts/notebook_tools/check_kernelspec_temp_paths.py --check-exists` rend `32 kernelspec(s) mesure(s), 1 racine(s) temporaire(s)` (le 25/11, il rendait `31`) puis **« 5 kernelspec(s) a reprendre »** — **la liste n'a pas bougé** :
 
 | Classe de l'organe | Kernelspec | `argv[0]` |
 |---|---|---|
@@ -464,10 +471,14 @@ Les cinq interpréteurs **existent encore** (l'organe les classe `present`) : il
 3. **`coursia-ml-training` lui-même diverge** : (3.11.16, 2.4.6) sur po-2023, (3.12.15, 2.5.4) sur po-2028, (3.11.15, 2.4.6) sur po-2024, (3.13.15, 2.4.6) sur po-2027, **(3.11.15, 2.4.3) sur ai-01** — cinq environnements pour le nom le plus « canonique » du dépôt ; sur po-2027 il pointe sur le venv de l'autre checkout (`CoursIA-2`), partagé avec deux autres enregs.
 4. **Les enregs WSL rendent du Python réel mesuré** : po-2027 — trois enregs `*-wsl` exécutent des interpréteurs Linux distincts (`venv-coursia`, `.lean4-venv`, conda `rvc` — numpy 1.23.5, la plus ancienne du siège) ; ai-01 — `python3-wsl` → `~/.lean4-venv/bin/python3` (3.12.3 / numpy **2.4.6**) et `leandojo-v2` → `~/venvs/leandojo-v2/bin/python` (3.12.3 / numpy **2.5.3**) : **même numéro de Python, deux numpy**. Le préfixe « wsl » ne dénote ni un environnement unique, ni même un Python unique.
 5. **Le nom ne dénote pas l'emplacement non plus** (nouveau sur ai-01) : les 5 enregs de la classe #23997 portent des noms anodins (`search313`, `py313-mpl310`) qui ne disent rien de leur fragilité de chemin, et les 5 ont **0 consommateur sur `main`** — le prédicat de #23997 doit donc porter sur le **chemin** (`argv[0]`), jamais sur le nom.
+6. **Une rangée publiée ne périme pas toute seule** (re-mesure ai-01 du 2026-12-01T01:26Z, six jours après la rangée du 25/11) : les **23 tuples** de la rangée du 25/11 sont **inchangés**, un enreg **s'est ajouté** (`coursia-ds-agents`), et l'organe #23997 rend **la même liste** de 5 enregs à reprendre. La dérive constatée par #24883 est donc **inter-sièges**, pas temporelle : un même nom peut changer de tuple d'un poste à l'autre (point 1) sans bouger d'une semaine sur un poste donné. C'est ce qui autorise une consigne de re-exécution à nommer un **tuple mesuré et daté** plutôt qu'un nom.
 
 ### Sièges restants
 
-Non mesurés à la date de cette section : `po-2025`, `po-2026`. La même sonde (ci-dessus) y produit la rangée manquante ; chaque rangée publiée cite sa date de mesure et son commentaire d'origine sur #24883.
+Non mesurés à la date de cette section : `po-2025`, `po-2026`.
+
+- `po-2025` — **CONFIRMÉ non joignable** (issue #9976 : `HTTP 000` et 100 % de perte de ping, LAN physiquement disjoint) : aucune rangée n'en sortira tant que la machine ne revient pas. À ne pas compter comme un siège mesuré.
+- `po-2026` — **à mesurer** : la même sonde (ci-dessus) y produit la rangée manquante ; chaque rangée publiée cite sa date de mesure et son commentaire d'origine sur #24883.
 
 ## Python 3.10+ (notebooks Python)
 
