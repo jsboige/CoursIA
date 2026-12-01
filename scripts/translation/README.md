@@ -92,6 +92,26 @@ En phase POC (T1, seule la colonne pivot est remplie), le script ne remonte que 
 
 Le workflow `.github/workflows/translation-drift.yml` tourne sur les PR touchant les notebooks ou `translations/` : il exécute `check_translation_sync.py --check` et surface le drift sous forme d'annotation `notice` (non-bloquant, read-only — même philosophie que `catalog-drift.yml`). La resync elle-même (T3) n'est JAMAIS auto-commitée en CI : elle est proposée par la détection et exécutée manuellement par un agent (moteur Argumentum, #4957 §3).
 
+## generate_localized_repo.py (dépôts localisés, Epic #29530)
+
+Construit l'arbre d'un dépôt de langue `CoursIA-<lang>` **hors du hub**, en rendant chaque notebook du périmètre par T4 (`render_notebook.render`, importé) et en copiant les ressources non traduites (`MyIA.AI.Notebooks/` hors `.ipynb`, `docker-configurations/`, `LICENSE`, `THIRD_PARTY_NOTICES.md`). Le harnais (`.claude/`, scripts de coordination, CSV) n'y entre pas. Plan complet : [`docs/reference/localized-repos-generation-plan.md`](../../docs/reference/localized-repos-generation-plan.md).
+
+```bash
+# Dry-run (défaut) : rapport de couverture par série et coût d'une génération complète
+python scripts/translation/generate_localized_repo.py --lang en
+
+# Écriture réelle, cible HORS du hub ; rapport JSON dans un fichier
+python scripts/translation/generate_localized_repo.py --lang en --out D:/tmp/CoursIA-en --report rapport.json
+```
+
+Règles :
+
+- **Il ne traduit pas.** Un notebook dont une cellule markdown n'a pas de `text_<lang>` est sauté avec le motif `missing_translation` et ses cellules manquantes sont comptées (seuil 100 %, même borne que `--min-coverage 1.0` de T4). Traduire est le travail de T3.
+- **Refus (exit 2, rien n'est écrit)** : `--out` ou `--report` à l'intérieur du hub, langue hors `TARGET_LANGS` ou sans colonne `text_<lang>` dans aucun CSV, contrôle `check_perimeter.py` en échec.
+- **Jamais** de réseau, de moteur LLM, de `git init`, ni d'écriture dans le hub.
+- Motifs de saut : `lang_out_of_perimeter`, `source_missing`, `missing_translation`, `orphan_rows` (T4 refuse le rendu), `source_is_twin`, `render_error`.
+- Le rapport (JSON sur stdout avec `--json`, ou dans `--report`) porte par série : carnets référencés, dans le périmètre, rendus, sautés par motif, cellules sans traduction ; et globalement : nombre d'exécutions de rendu, fichiers à copier, temps écoulé.
+
 ## Voir aussi
 
 - Issue [#4957](../../../issues/4957) — design de l'infrastructure (schéma, sémantique drift, séquencement T0→T3)
