@@ -1,5 +1,7 @@
 # STABLE_SNAPSHOT.md — Notebook Execution Forensic Audit
 
+> REFERENCE — vivante — dernière révision 2026-11-30
+
 **Date**: 2026-07-17
 **SHA**: `d8ea11a` (HEAD main)
 **Tool**: `python scripts/notebook_tools/forensic_scan.py --with-git --json-out`

@@ -377,12 +377,30 @@ Les stratégies non informées (aveugle) utilisent uniquement la définition du 
 
 # Exploration en largeur d'abord (BFS)
 
-<img src="./images/img_011.png" style="position:absolute; top:130px; right:20px; width:440px;" alt="Expansion BFS" />
-
 - Développé les noeuds les **moins profonds** en premier
 - La frontière est une **queue** (File ou FIFO)
 
-<img src="./images/img_012.png" style="display:block; margin:8px 0 0 0; max-width:55%; max-height:34vh;" alt="Pseudocode BFS" />
+<div style="display:flex; gap:16px; align-items:flex-start; margin-top:14px;">
+<div style="flex:1; background:#0f172a; color:#e2e8f0; border-left:4px solid #2563EB; border-radius:6px; padding:8px 14px; font-size:0.66em; line-height:1.4;">
+<strong style="color:#60a5fa;">Notre implémentation</strong> · <code style="color:#93c5fd;">Search-02-Uninformed.ipynb</code> → <code style="color:#93c5fd;">breadth_first_search()</code>
+<pre style="margin:6px 0 0; background:transparent; color:#e2e8f0; font-family:monospace; white-space:pre-wrap;">frontier = deque([node])      # frontiere = file FIFO
+explored = set()               # etats deja explores
+while frontier:
+    node = frontier.popleft()  # FIFO : le moins profond d'abord
+    explored.add(node.state)</pre>
+</div>
+<img src="./images/img_bfs_arbre.png" style="width:46%; max-height:175px; object-fit:contain;" alt="Expansion BFS : noeuds developpes (plein) et frontiere en file FIFO (tirets verts)" />
+</div>
+
+<div style="margin:10px auto 0; max-width:78%; padding:8px 14px; background:#f1f5f9; border-left:4px solid #2563EB; font-size:0.62em; line-height:1.35;">
+<strong>Pseudocode BFS</strong>
+<pre style="margin:4px 0 0; background:transparent; color:#1e293b; font-family:monospace; white-space:pre-wrap;">frontiere ← file FIFO contenant le noeud initial
+explore ← ensemble vide
+tant que frontiere non vide :
+    noeud ← defiler(frontiere)
+    si but(noeud) : retourner solution(noeud)
+    ajouter les fils non explores a la fin de frontiere</pre>
+</div>
 
 ---
 
@@ -1144,7 +1162,7 @@ $$
 
 # Algorithme Minimax
 
-<img src="./images/img_039.png" style="position:absolute; top:120px; right:20px; width:420px;" alt="Pseudocode Minimax: DECISION-MINIMAX, VALEUR-MAX, VALEUR-MIN" />
+<img src="./images/img_minimax_arbre.png" style="position:absolute; top:120px; right:20px; width:420px;" alt="Arbre Minimax illustratif de profondeur deux : MAX choisit le maximum des valeurs MIN" />
 
 <div class="dense-list">
 
@@ -1170,6 +1188,14 @@ $$
 - Vecteurs Utilité
 - Souvent, alliances naturelles
 
+</div>
+
+<div style="background:#0f172a; color:#e2e8f0; border-left:4px solid #7c3aed; border-radius:6px; padding:3px 10px; margin:4px 0 0; font-size:0.44em; line-height:1.05;">
+<strong style="color:#c4b5fd;">Notre implémentation</strong> · <code style="color:#d8b4fe;">Search-06-AdversarialSearch.ipynb</code> → <code style="color:#d8b4fe;">minimax()</code>
+<pre style="margin:2px 0 0; background:transparent; color:#e2e8f0; font-family:monospace; white-space:pre-wrap;">if jeu.est_terminal(etat): return jeu.utilite(etat, joueur_max), None
+# Pour chaque action : valeur = minimax(fils)[0]
+# MAX choisit l'action de valeur max ; MIN, celle de valeur min
+return meilleure_valeur, meilleure_action</pre>
 </div>
 
 ---
