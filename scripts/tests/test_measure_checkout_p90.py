@@ -647,3 +647,129 @@ def test_une_erreur_serveur_isolee_est_rejouee_pas_un_quota_epuise(monkeypatch):
         mcp.gh("/x")
     assert len(appels) == 1
     assert pauses == []
+
+
+# --- Pool de runners et verdict du critere (dispatch c0200, #22469) ---------
+
+
+def _job_pool(job_id, checkout_min, job_min, labels):
+    """Un job comme `_job`, avec les `labels` de runner qu'il a demandes."""
+    job = _job(job_id, checkout_min, job_min)
+    job["labels"] = labels
+    return job
+
+
+def test_le_pool_de_job_se_lit_dans_les_labels_et_non_dans_le_nom_du_runner():
+    # Le `runner_name` porte le nom AFFICHE du runner ; il disparait ou
+    # change de forme. Le `labels` porte la REQUETE de runner : c'est ce qui
+    # dit si le job a demande le parc local ou l'offre hebergee.
+    assert mcp.pool_de_job({"labels": ["self-hosted", "coursia-ephemeral"]}) == "self-hosted"
+    assert mcp.pool_de_job({"labels": ["ubuntu-latest"]}) == "hebergement"
+    assert mcp.pool_de_job({"labels": []}) == "inconnu"
+    assert mcp.pool_de_job({}) == "inconnu"
+    assert mcp.pool_de_job({"labels": None}) == "inconnu"
+    # Un runner affiche "GitHub Actions" mais qui demande le parc local :
+    # c'est la requete qui fait foi.
+    assert (
+        mcp.pool_de_job({"labels": ["self-hosted"], "runner_name": "GitHub Actions 123"})
+        == "self-hosted"
+    )
+    # La casse ne change pas le verdict.
+    assert mcp.pool_de_job({"labels": ["Self-Hosted"]}) == "self-hosted"
+
+
+def test_le_verdict_du_critere_distingue_un_seuil_franchi_d_un_seuil_franchissable():
+    # Mediane sous le seuil -> atteint, et un IC95 qui l'exclut rend le
+    # verdict solide.
+    assert mcp.verdict_critere(0.05, 0.10, [0.02, 0.08])["verdict"] == "ATTEINT"
+    assert "tient" in mcp.verdict_critere(0.05, 0.10, [0.02, 0.08])["robustesse"]
+    # Mediane au-dessus du seuil -> non atteint.
+    assert mcp.verdict_critere(0.32, 0.10, [0.19, 0.63])["verdict"] == "NON ATTEINT"
+    # L'IC95 EXCLUT le seuil par le haut (sa borne basse est au-dessus du
+    # seuil) : le verdict "non atteint" est alors solide, meme si la mediane
+    # est proche. C'est le cas mesure le 30/11 sur les jobs qui ont une
+    # etape de checkout : mediane 32,1 %, IC95 [19,4 % ; 63,5 %], seuil
+    # 10 % -- la borne basse vaut presque le double du seuil.
+    solide = mcp.verdict_critere(0.32, 0.10, [0.194, 0.635])
+    assert solide["verdict"] == "NON ATTEINT"
+    assert "par le haut" in solide["robustesse"]
+    assert "tient" in solide["robustesse"]
+    # L'IC95 CONTIENT le seuil : le verdict ne tient dans aucun sens. C'est
+    # le cas de la population "tous les jobs" le 30/11 : mediane 10,8 %,
+    # IC95 [0 % ; 19 %] contre un seuil de 10 %.
+    flou = mcp.verdict_critere(0.108, 0.10, [0.0, 0.19])
+    assert flou["verdict"] == "NON ATTEINT"
+    assert "ne tient pas" in flou["robustesse"]
+    # Aucune part mesuree -> indetermponible, jamais un vert par defaut.
+    assert mcp.verdict_critere(None, 0.10)["verdict"] == "INDETERMINABLE"
+    assert mcp.verdict_critere(0.05, 0.10, None)["verdict"] == "ATTEINT"
+    assert mcp.verdict_critere(0.05, 0.10, None)["robustesse"] is None
+
+
+def test_le_rapport_separe_les_pools_et_verdict_le_critere(monkeypatch, capsys):
+    """Deux pools, deux couts de checkout, une seule mediane qui les melange.
+
+    C'est la mesure fondatrice du dispatch c0200 : sans la repartition par
+    pool, un job local (checkout 1 min dans un job de 10 min) et un job
+    heberge (checkout 10 min dans un job de 20 min) se moyennent en une part
+    unique qui ne dit rien du cout reel de chaque pool.
+    """
+    import json
+    from datetime import datetime, timedelta, timezone
+
+    now = datetime.now(timezone.utc).replace(microsecond=0)
+    runs = [
+        {
+            "id": i,
+            "name": "Garde",
+            "created_at": (now - timedelta(seconds=10 - i)).strftime(mcp.FMT),
+        }
+        for i in (1, 2)
+    ]
+    jobs = {
+        # Job local : checkout 1 min dans un job de 10 min -> part 0,1.
+        1: [_job_pool(11, 1.0, 10.0, ["self-hosted", "coursia-ephemeral"])],
+        # Job heberge : checkout 10 min dans un job de 20 min -> part 0,5.
+        2: [_job_pool(12, 10.0, 20.0, ["ubuntu-latest"])],
+    }
+
+    def api(url):
+        if "/jobs?" in url:
+            run_id = int(url.split("/runs/")[1].split("/")[0])
+            return {"total_count": 1, "jobs": jobs[run_id]}
+        return {"total_count": 2, "workflow_runs": runs}
+
+    monkeypatch.setattr(mcp, "gh", api)
+    monkeypatch.setattr(sys, "argv", ["measure", "--hours", "1", "--runs", "2"])
+    assert mcp.main() == 0
+    report = json.loads(capsys.readouterr().out)
+    parts = report["part_du_checkout"]
+
+    # La repartition d'activite : les DEUX jobs sont comptes, checkout ou non.
+    assert parts["par_pool"]["jobs_par_pool"] == {"hebergement": 1, "self-hosted": 1}
+    # La repartition des parts : chaque pool a SA mediane.
+    assert parts["par_pool"]["self-hosted"]["mediane"] == 0.1
+    assert parts["par_pool"]["hebergement"]["mediane"] == 0.5
+    # La mediane globale ne les confond pas (0,1 et 0,5 -> 0,3).
+    assert parts["jobs_avec_etape_checkout"]["mediane"] == 0.3
+
+    # Le verdict du critere porte sur la population de reference.
+    critere = parts["critere"]
+    assert critere["seuil"] == 0.1
+    assert critere["population_de_reference"] == "jobs_avec_etape_checkout"
+    assert critere["verdict"] == "NON ATTEINT"
+    assert critere["populations"]["jobs_avec_etape_checkout"]["mediane"] == 0.3
+    # Sans echantillon, aucun IC95 n'est annonce : la robustesse est absente,
+    # pas un vert par defaut.
+    assert critere["populations"]["jobs_avec_etape_checkout"]["ic95_mediane"] is None
+
+
+def test_le_seuil_du_critere_est_configurable_et_valide(monkeypatch):
+    import pytest
+
+    monkeypatch.setattr(sys, "argv", ["measure", "--criterion-share", "0"])
+    with pytest.raises(SystemExit):
+        mcp.main()
+    monkeypatch.setattr(sys, "argv", ["measure", "--criterion-share", "1.5"])
+    with pytest.raises(SystemExit):
+        mcp.main()
