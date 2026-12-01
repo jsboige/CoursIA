@@ -389,6 +389,11 @@ class WorktreeStatus:
     # la classe `no_pr_match` indiscernable d'une garde qui n'aurait rien
     # franchi.
     content_on_main_by: Optional[str] = None
+    # Champ #14195 (additif) : seuil d'age applique a la voie opt-in
+    # `detached_optin`. Il voyage avec le statut plutot qu'avec un argument
+    # d'apply : la relecture de preuve, au moment du retrait, doit utiliser
+    # le SEUIL qui a produit la decision.
+    detached_min_age_days: float = 3.0
     # Champ #26805 (additif) : *ou* le contenu est preserve quand la
     # preservation ne vient PAS de main mais de la BRANCHE DISTANTE
     # (predicat 7). "origin_branch" = la branche distante porte exactement
@@ -2894,7 +2899,9 @@ def diagnose_worktree(wt_path: str, current_path: str,
                       activity_window_h: float = 6.0,
                       gh_unavailable_reason: Optional[str] = None,
                       quarantine_submodules: bool = False,
-                      max_pr_open_days: Optional[int] = None) -> WorktreeStatus:
+                      max_pr_open_days: Optional[int] = None,
+                      include_detached_on_main: bool = False,
+                      min_detached_age_days: float = 3.0) -> WorktreeStatus:
     """Diagnostic complet d'un worktree.
 
     `head_sha` (fourni par `list_worktrees`, porcelain) sert uniquement a
@@ -2916,6 +2923,14 @@ def diagnose_worktree(wt_path: str, current_path: str,
     singleton court-circuite aussi), les predicats git-only (ascendance,
     patch-id) decident seuls, et le refus conservateur terminal se nomme
     `no_gh_unverifiable` -- jamais confondu avec « pas de PR ».
+
+    `include_detached_on_main` (#14195) : opt-in. Le refus historique
+    `detached_on_main` (#17684) reste le defaut ; ce drapeau autorise le
+    retrait d'un worktree **detache**, propre, dont le HEAD est un ancetre
+    de `origin/main` et dont l'activite recente est plus vieille que
+    `min_detached_age_days`. La preuve est **relue au moment du retrait**
+    (cf `apply_removal`), et le retrait reste `git worktree remove` sans
+    `--force`.
     """
     info = get_worktree_info(wt_path, current_path)
 
@@ -3118,6 +3133,96 @@ def diagnose_worktree(wt_path: str, current_path: str,
     elif detached_head_is_on_main(wt_path):
         # Extraction de main (demeure d'organe, lecture de review) : aucune
         # PR ne la porte, le critere « PR MERGED » ne s'y applique pas.
+        #
+        # #14195 (opt-in, decide par le coordinateur) : le refus
+        # `detached_on_main` (#17684) reste le comportement PAR DEFAUT. Un
+        # drapeau explicite (`--include-detached-on-main`) autorise le
+        # retrait d'un worktree detache dont le contenu est deja sur main,
+        # a trois conditions mesurees et toutes relues au moment du retrait :
+        #   1. HEAD est toujours un ancetre de `origin/main` (le contenu est
+        #      deja livre -- rien n'est unique dans le worktree) ;
+        #   2. l'activite recente (`.lane-owner`, a defaut mtime du
+        #      dossier) est plus vieille que `--min-age-days` : un poste de
+        #      pair encore actif n'est pas touche ;
+        #   3. l'arbre est propre (les gardes en amont ont deja refuse
+        #      edition source et untracked non tolere ; on re-verifie ici).
+        # Le retrait reste `git worktree remove` SANS `--force` : git
+        # reste le juge en dernier ressort.
+        if include_detached_on_main:
+            age_h = recent_activity_age_hours(wt_path)
+            min_age_h = max(0.0, min_detached_age_days) * 24.0
+            if age_h < min_age_h:
+                return WorktreeStatus(
+                    path=wt_path,
+                    branch=info["branch"],
+                    is_current=False,
+                    pr_state=None,
+                    pr_number=None,
+                    pr_url=None,
+                    ahead_count=info["ahead_count"],
+                    has_source_dirty=info["has_source_dirty"],
+                    untracked_paths=info["untracked"],
+                    decision="REFUSE",
+                    refusal_reason=f"detached_on_main_young:{age_h:.1f}h",
+                    has_submodules=info["has_submodules"],
+                    blocking_untracked=info.get("blocking_untracked", []),
+                    ignored_extra=info.get("ignored_extra", []),
+                    ignored_cache=info.get("ignored_cache", []),
+                    lane_owner=info.get("lane_owner"),
+                    content_on_main=True,
+                    content_on_main_by="detached_optin",
+                    detached_min_age_days=min_detached_age_days,
+                )
+            if (
+                info["has_source_dirty"]
+                or info.get("blocking_untracked")
+                or info.get("has_submodules")
+            ):
+                # Les gardes en amont ont deja juge ces trois cas ; on ne
+                # les contourne pas : la voie opt-in ne dispense d'aucun
+                # garde, elle en ajoute un (l'age).
+                return WorktreeStatus(
+                    path=wt_path,
+                    branch=info["branch"],
+                    is_current=False,
+                    pr_state=None,
+                    pr_number=None,
+                    pr_url=None,
+                    ahead_count=info["ahead_count"],
+                    has_source_dirty=info["has_source_dirty"],
+                    untracked_paths=info["untracked"],
+                    decision="REFUSE",
+                    refusal_reason="detached_on_main_dirty",
+                    has_submodules=info["has_submodules"],
+                    blocking_untracked=info.get("blocking_untracked", []),
+                    ignored_extra=info.get("ignored_extra", []),
+                    ignored_cache=info.get("ignored_cache", []),
+                    lane_owner=info.get("lane_owner"),
+                    content_on_main=True,
+                    content_on_main_by="detached_optin",
+                    detached_min_age_days=min_detached_age_days,
+                )
+            return WorktreeStatus(
+                path=wt_path,
+                branch=info["branch"],
+                is_current=False,
+                pr_state=None,
+                pr_number=None,
+                pr_url=None,
+                ahead_count=info["ahead_count"],
+                has_source_dirty=info["has_source_dirty"],
+                untracked_paths=info["untracked"],
+                decision="REMOVE",
+                refusal_reason=None,
+                has_submodules=info["has_submodules"],
+                blocking_untracked=info.get("blocking_untracked", []),
+                ignored_extra=info.get("ignored_extra", []),
+                ignored_cache=info.get("ignored_cache", []),
+                lane_owner=info.get("lane_owner"),
+                content_on_main=True,
+                content_on_main_by="detached_optin",
+                detached_min_age_days=min_detached_age_days,
+            )
         return WorktreeStatus(
             path=wt_path,
             branch=info["branch"],
@@ -3933,6 +4038,46 @@ def archive_worktree_head(
     }
 
 
+def reverify_detached_optin(wt: WorktreeStatus,
+                           min_age_days: Optional[float] = None) -> tuple[bool, str]:
+    """Relit la preuve d'un retrait `detached_optin` (#14195).
+
+    La classification a etabli qu'un worktree detache, propre, d'activite
+    assez ancienne, ne detient rien qui ne soit deja sur `origin/main`.
+    Au moment du retrait, la preuve est **relue** : l'etat mesure peut
+    avoir change entre le diagnostic et l'apply (un pair a repris le poste,
+    une edition est apparue, `origin/main` a recule). Un retrait fondee sur
+    une preuve perimee n'est pas un retrait : c'est une perte.
+
+    Trois lectures, toutes locales :
+    - le worktree est **toujours detache** (HEAD nominalement attache = une
+      branche a ete creee entre-temps : le dossier n'est plus le meme) ;
+    - HEAD est **toujours un ancetre** de `origin/main` (le contenu est
+      toujours livre) ;
+    - l'arbre est **toujours propre** (rien de nouveau n'a ete ecrit) ;
+    - l'activite est **toujours plus vieille** que le seuil.
+
+    Retourne (ok, raison) ; `ok=False` empeche le retrait.
+    """
+    head = run_git(wt.path, "rev-parse", "--abbrev-ref", "HEAD", check=False)
+    if head.returncode != 0 or head.stdout.strip() != "HEAD":
+        return False, f"HEAD n'est plus detache ({head.stdout.strip() or head.stderr.strip()})"
+    if not head_is_ancestor_of_main(wt.path):
+        return False, "HEAD n'est plus un ancetre de origin/main"
+    status = run_git(wt.path, "status", "--porcelain", check=False)
+    if status.returncode != 0:
+        return False, f"etat du worktree illisible : {status.stderr.strip()[:200]}"
+    if status.stdout.strip():
+        return False, "le worktree n'est plus propre"
+    age_h = recent_activity_age_hours(wt.path)
+    if min_age_days is None:
+        min_age_days = wt.detached_min_age_days
+    min_age_h = max(0.0, min_age_days) * 24.0
+    if age_h < min_age_h:
+        return False, f"activite recente ({age_h:.1f}h) sous le seuil"
+    return True, ""
+
+
 def apply_removal(wt: WorktreeStatus) -> tuple[bool, str]:
     """Tente `git worktree remove`. Retourne (success, stderr).
 
@@ -3968,6 +4113,12 @@ def apply_removal(wt: WorktreeStatus) -> tuple[bool, str]:
     if wt.dead_registration:
         args.append("--force")
     args.append(wt.path)
+    if wt.content_on_main_by == "detached_optin":
+        # Preuve RELUE juste avant le geste (decision du coordinateur du
+        # 2026-12-01) : l'etat mesure au diagnostic peut avoir change.
+        ok, why = reverify_detached_optin(wt)
+        if not ok:
+            return False, f"preuve relue, retrait refuse : {why}"
     proc = run_git(_repo_root_for_worktree(wt.path), *args, check=False)
     if proc.returncode == 0:
         return True, ""
@@ -4310,6 +4461,27 @@ def main() -> int:
              "branche.",
     )
     p.add_argument(
+        "--include-detached-on-main",
+        action="store_true",
+        help="Opt-in (#14195) : autorise le retrait d'un worktree DETACHE "
+             "propre dont le HEAD est un ancetre de origin/main -- le "
+             "refus historique `detached_on_main` (#17684) reste le "
+             "comportement PAR DEFAUT. Exige un age minimal "
+             "(`--min-age-days`) et une preuve relue au moment du retrait. "
+             "N'ajoute PAS ce drapeau a la tache planifiee : une semaine de "
+             "dry-run sans faux positif est un prerequis.",
+    )
+    p.add_argument(
+        "--min-age-days",
+        type=float,
+        default=3.0,
+        metavar="D",
+        help="Age minimal (en jours) de l'activite recente d'un worktree "
+             "detache pour que `--include-detached-on-main` autorise son "
+             "retrait. L'activite est celle du marqueur `.lane-owner`, a "
+             "defaut le mtime du dossier. Defaut 3.0.",
+    )
+    p.add_argument(
         "--max-removals",
         type=int,
         default=None,
@@ -4453,6 +4625,8 @@ def main() -> int:
                     gh_unavailable_reason=gh_unavailable_reason,
                     quarantine_submodules=args.quarantine_submodules,
                     max_pr_open_days=args.max_pr_open_days,
+                    include_detached_on_main=args.include_detached_on_main,
+                    min_detached_age_days=args.min_age_days,
                 ),
                 wt.get("locked_reason"),
             )
