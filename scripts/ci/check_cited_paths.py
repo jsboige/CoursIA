@@ -152,6 +152,15 @@ FAMILLES_EXCLUSION = (
 )
 
 
+class InstrumentError(RuntimeError):
+    """L'instrument n'a pas reussi a mesurer.
+
+    Distinct d'un verdict : un exit 2 dit « je n'ai rien mesure », la ou un
+    exit 1 dit « j'ai mesure et j'ai trouvé un defaut ». Confondre les deux
+    fait d'un depot illisible un depot sain.
+    """
+
+
 @dataclass
 class CitedToken:
     """Un jeton de chemin cite, trouve dans une surface."""
@@ -198,14 +207,28 @@ def tracked_files(root: Path) -> list[str]:
     Suivi par git, et non par un parcours du disque : un scratch de lane
     (`.tmp/`), un artefact de build (`_site/`) ou une copie de travail ne
     doivent pas changer le verdict de l'organe.
+
+    Un `git ls-files` qui echoue, ou qui ne rend aucun fichier alors que la
+    racine est un depot, lève `InstrumentError` : un scan qui ne regarde rien
+    est une PANNE de l'instrument, pas un verdict « sain ». Rendre `[]` laissait
+    l'organe conclure « 0 non resolus » sur un depot qu'il n'a pas lu.
     """
     out = subprocess.run(
         ["git", "-C", str(root), "ls-files", "-z"],
         capture_output=True, text=True, encoding="utf-8", errors="replace",
     )
     if out.returncode != 0:
-        return []
-    return [p for p in out.stdout.split("\0") if p]
+        raise InstrumentError(
+            f"git ls-files a echoue dans {root} (rc={out.returncode}) :"
+            f" {out.stderr.strip()[:200]}"
+        )
+    fichiers = [p for p in out.stdout.split("\0") if p]
+    if not fichiers and (root / ".git").exists():
+        raise InstrumentError(
+            f"git ls-files n'a rendu aucun fichier dans {root} :"
+            " le scan serait vide, ce qui est une panne et non un verdict"
+        )
+    return fichiers
 
 
 def md_prose_lines(text: str) -> list[tuple[int, str]]:
@@ -475,7 +498,8 @@ def main(argv: list[str] | None = None) -> int:
                         help="Racine du depot analysee (defaut : la racine du script).")
     parser.add_argument("--expect-broken", type=int, default=None,
                         help="Controle positif : rc=0 si et seulement si le nombre "
-                             "de jetons non resolus vaut exactement ce nombre.")
+                             "de jetons non resolus vaut exactement ce nombre ET "
+                             "qu'aucun jeton nouveau n'est apparu hors baseline.")
     parser.add_argument("--write-baseline", action="store_true",
                         help="Ecrit la baseline (l'etat courant) et sort.")
     parser.add_argument("--baseline", default=None,
@@ -485,7 +509,13 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     root = Path(args.repo_root).resolve()
-    resultat = scan(root)
+    try:
+        resultat = scan(root)
+    except InstrumentError as exc:
+        # Un scan qui n'a rien lu n'est pas un verdict « sain » : c'est une
+        # panne de l'instrument, et elle se dit par un exit dedie.
+        print(f"instrument : {exc}", file=sys.stderr)
+        return 2
 
     chemin_base = Path(args.baseline) if args.baseline else baseline_path(root)
 
@@ -502,6 +532,11 @@ def main(argv: list[str] | None = None) -> int:
 
     connus = lire_baseline(chemin_base)
     nouveaux = [j for j in resultat.non_resolus if j.cle not in connus]
+    # Sans baseline, il n'y a rien contre quoi comparer : le compte est
+    # alors la seule preuve, et le controle positif garde son sens. Avec une
+    # baseline, un jeton nouveau est une regression, meme si un jeton
+    # disparu compense le compte.
+    baseline_lu = chemin_base.exists()
 
     if args.json:
         print(json.dumps({
@@ -518,6 +553,12 @@ def main(argv: list[str] | None = None) -> int:
         print(_formater(resultat, nouveaux, args.expect_broken))
 
     if args.expect_broken is not None:
+        # Le CARDINAL seul n'est pas une preuve : un jeton nouveau compense
+        # un jeton disparu et le compte total reste le meme. Le controle
+        # positif ne vaut donc que si le compte est bon ET qu'aucun jeton
+        # nouveau n'est apparu.
+        if baseline_lu and nouveaux:
+            return 1
         return 0 if len(resultat.non_resolus) == args.expect_broken else 1
     return 1 if nouveaux else 0
 

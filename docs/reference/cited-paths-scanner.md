@@ -115,9 +115,17 @@ T4 décidera, classe par classe, de la correction ou de l'exclusion nommée.
   sinon. La baseline est donc le « contrat de non-régression » de l'organe, et
   elle se rétrécit à mesure que T4 traite le reliquat.
 - **Contrôle positif** : `--expect-broken N` sort en **0 si et seulement si** le
-  nombre de jetons non résolus vaut exactement `N`. Sans lui, « aucun jeton
-  cassé » serait indiscernable d'un chemin de détection mort — un scanner qui ne
-  regarde plus rien rend le même verdict qu'un dépôt sain.
+  nombre de jetons non résolus vaut exactement `N` **et** qu'aucun jeton
+  **nouveau** n'est apparu hors baseline. Le cardinal seul n'est pas une preuve :
+  un jeton nouveau compense un jeton disparu, le total reste le même, et le
+  contrôle positif dirait « conforme » sur une régression. Sans lui, « aucun
+  jeton cassé » serait indiscernable d'un chemin de détection mort — un scanner
+  qui ne regarde plus rien rend le même verdict qu'un dépôt sain.
+- **Code de sortie de l'instrument** : un **2** dit « je n'ai rien mesuré ».
+  Il sort quand `git ls-files` échoue (racine qui n'est pas un dépôt) ou quand
+  il ne rend aucun fichier alors que la racine en est un : un scan vide est une
+  **panne**, pas le verdict « sain » d'un dépôt que l'organe n'a pas lu. Le **1**
+  reste le verdict « j'ai mesuré et j'ai trouvé un défaut ».
 
 La preuve que ce témoin mord est une **contre-épreuve par mutation** : chaque
 détection a été désactivée à tour de rôle, et le témoin doit tomber.
@@ -126,6 +134,9 @@ détection a été désactivée à tour de rôle, et le témoin doit tomber.
 |---|---|
 | retrait de `.py` dans la liste des extensions | 4 tests tombent, dont le contrôle positif |
 | désactivation de l'échelle des ancêtres | 1 test tombe (`test_le_chemin_resolu_par_l_echelle_des_ancetres`) |
+| `tracked_files` rend `[]` au lieu de lever (`git ls-files` en échec) | 1 test tombe (`test_un_scan_vide_est_une_erreur_d_instrument`) |
+| `tracked_files` rend `[]` sur un dépôt sans fichier suivi | 1 test tombe (idem) |
+| retrait du veto « un jeton nouveau échoue le contrôle positif » | 1 test tombe (`test_le_controle_positif_mord_quand_un_jeton_remplace_un_autre`) |
 
 ## Commandes
 
@@ -134,7 +145,11 @@ détection a été désactivée à tour de rôle, et le témoin doit tomber.
 python scripts/ci/check_cited_paths.py
 
 # contrôle positif : rc 0 si et seulement si 451 jetons non résolus
+# ET aucun jeton nouveau hors baseline
 python scripts/ci/check_cited_paths.py --expect-broken 451
+
+# rc 2 : l'instrument n'a rien mesuré (racine illisible, dépôt sans fichier)
+python scripts/ci/check_cited_paths.py --repo-root <racine sans depot>
 
 # re-freezer la baseline (après un traitement du reliquat)
 python scripts/ci/check_cited_paths.py --write-baseline

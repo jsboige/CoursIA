@@ -63,6 +63,10 @@ def depot(tmp_path, monkeypatch):
     root = tmp_path / "depot"
     (root / "scripts").mkdir(parents=True)
     (root / "docs").mkdir()
+    # Un fichier suivi, d'une extension que l'organe ne scanne pas : le
+    # depot doit avoir un index non vide, sinon `git ls-files` ne rend rien
+    # et l'instrument le prendrait pour une panne (exit 2).
+    (root / "LICENSE").write_text("depot de test\n", encoding="utf-8")
     monkeypatch.setattr(DOCS, "REPO_ROOT", root)
     subprocess.run(["git", "init", "-q"], cwd=str(root), check=True,
                    capture_output=True)
@@ -227,6 +231,49 @@ def test_le_controle_positif_mord_si_la_detection_devient_morte(depot):
     """
     _ecrire(depot, "scripts/present.py", "x = 1\n")
     assert C.main(["--repo-root", str(depot), "--expect-broken", "1"]) == 1
+
+
+def test_un_scan_vide_est_une_erreur_d_instrument(tmp_path, capsys):
+    """Un depot que l'instrument ne lit pas ne peut pas rendre « sain ».
+
+    Le mutant `tracked_files -> []` laissait la suite verte : l'organe
+    rendait « 0 non resolus » sur un depot qu'il n'avait pas lu, et le
+    controle positif declarait « conforme ». Un scan vide est une panne
+    d'instrument (exit 2), pas un verdict.
+    """
+    # Un depot git sans fichier suivi : `git ls-files` ne rend rien.
+    vide = tmp_path / "vide"
+    vide.mkdir()
+    subprocess.run(["git", "init", "-q"], cwd=str(vide), check=True,
+                   capture_output=True)
+    assert C.main(["--repo-root", str(vide)]) == 2
+    # Une racine qui n'est pas un depot : `git ls-files` echoue.
+    assert C.main(["--repo-root", str(tmp_path / "absent")]) == 2
+    # La panne se dit sur stderr : un exit 2 sans explication serait lu
+    # comme un verdict manquant.
+    assert "instrument" in capsys.readouterr().err
+
+
+def test_le_controle_positif_mord_quand_un_jeton_remplace_un_autre(depot, tmp_path):
+    """Le cardinal seul n'est pas une preuve.
+
+    La baseline est figee sur deux jetons ; on remplace l'un des deux par un
+    jeton nouveau. Le total reste 2, mais l'un des deux n'est pas connu :
+    le controle positif doit donc echouer quand meme.
+    """
+    base = tmp_path / "baseline.json"
+    _ecrire(depot, "docs/serie/carnet.ipynb", _carnet(["voir scripts/absent.py"]))
+    _ecrire(depot, "docs/serie/carnet2.ipynb", _carnet(["voir scripts/absent2.py"]))
+    assert C.main(["--repo-root", str(depot), "--baseline", str(base),
+                   "--write-baseline"]) == 0
+    # Le jeton de `carnet.ipynb` pointe ailleurs : un disparu, un nouveau.
+    _ecrire(depot, "docs/serie/carnet.ipynb", _carnet(["voir scripts/absent3.py"]))
+    assert C.main(["--repo-root", str(depot), "--baseline", str(base),
+                   "--expect-broken", "2"]) == 1
+    # Sans nouveau jeton, le meme compte passe : on remet l'etat initial.
+    _ecrire(depot, "docs/serie/carnet.ipynb", _carnet(["voir scripts/absent.py"]))
+    assert C.main(["--repo-root", str(depot), "--baseline", str(base),
+                   "--expect-broken", "2"]) == 0
 
 
 def test_un_jeton_hors_baseline_est_un_rc_1(depot, tmp_path):
