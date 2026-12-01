@@ -759,6 +759,19 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-24-Calibration-Native-Companion.ipynb	MyI
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-25-Coherence-et-Temoin.ipynb	MyIA.AI.Notebooks/SymbolicAI/Lean/VERIF/VERIF-05-Coherence-et-Temoin.ipynb	2026-11-21	myia-po-2023:CoursIA-2
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-34-Calculabilite-et-Limites.ipynb	MyIA.AI.Notebooks/SymbolicAI/Lean/VERIF/VERIF-06-Calculabilite-et-Limites.ipynb	2026-11-21	myia-po-2023:CoursIA-2
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-34b-FairBot-Loeb.ipynb	MyIA.AI.Notebooks/SymbolicAI/Lean/VERIF/VERIF-07-FairBot-Loeb.ipynb	2026-11-21	myia-po-2023:CoursIA-2
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01-PhiTrajectories-Python.ipynb	MyIA.AI.Notebooks/IIT/ICT-Series/ICT-02-PhiTrajectories-Python.ipynb	2026-11-25	myia-po-2027:CoursIA
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-02-SelfSortingMorphogenesis/ICT-02-SelfSortingMorphogenesis-Python.ipynb	MyIA.AI.Notebooks/IIT/ICT-Series/ICT-03-SelfSortingMorphogenesis-Python.ipynb	2026-11-25	myia-po-2027:CoursIA
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-02-SelfSortingMorphogenesis/ICT-03-RobustnessDelayedGratification-Python.ipynb	MyIA.AI.Notebooks/IIT/ICT-Series/ICT-03b-RobustnessDelayedGratification-Python.ipynb	2026-11-25	myia-po-2027:CoursIA
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-02-SelfSortingMorphogenesis/ICT-04-ChimericArraysKinAggregation-Python.ipynb	MyIA.AI.Notebooks/IIT/ICT-Series/ICT-03c-ChimericArraysKinAggregation-Python.ipynb	2026-11-25	myia-po-2027:CoursIA
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-05-CausalEmergence/ICT-05-CausalEmergence-Python.ipynb	MyIA.AI.Notebooks/IIT/ICT-Series/ICT-04-CausalEmergence-Python.ipynb	2026-11-25	myia-po-2027:CoursIA
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-05-CausalEmergence/ICT-06-SortingToTPM-CausalEmergence-Python.ipynb	MyIA.AI.Notebooks/IIT/ICT-Series/ICT-04b-SortingToTPM-CausalEmergence-Python.ipynb	2026-11-25	myia-po-2027:CoursIA
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-05-CausalEmergence/ICT-07-ScaleFreeSignatures-Python.ipynb	MyIA.AI.Notebooks/IIT/ICT-Series/ICT-04c-ScaleFreeSignatures-Python.ipynb	2026-11-25	myia-po-2027:CoursIA
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-AttractorLandscapesEWS-Python.ipynb	MyIA.AI.Notebooks/IIT/ICT-Series/ICT-05-AttractorLandscapesEWS-Python.ipynb	2026-11-25	myia-po-2027:CoursIA
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-09-AgencyRegeneration-Python.ipynb	MyIA.AI.Notebooks/IIT/ICT-Series/ICT-05b-AgencyRegeneration-Python.ipynb	2026-11-25	myia-po-2027:CoursIA
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-40b-AnalogCognitionWaves-Python.ipynb	MyIA.AI.Notebooks/IIT/ICT-Series/ICT-05c-AnalogCognitionWaves-Python.ipynb	2026-11-25	myia-po-2027:CoursIA
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-10-CatastropheGrammar-Python.ipynb	MyIA.AI.Notebooks/IIT/ICT-Series/ICT-06-CatastropheGrammar-Python.ipynb	2026-11-25	myia-po-2027:CoursIA
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Dissociation-PhatSelfReference-Python.ipynb	MyIA.AI.Notebooks/IIT/ICT-Series/ICT-06b-Dissociation-PhatSelfReference-Python.ipynb	2026-11-25	myia-po-2027:CoursIA
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-CausalAgencyProfiles-Python.ipynb	MyIA.AI.Notebooks/IIT/ICT-Series/ICT-07-CausalAgencyProfiles-Python.ipynb	2026-11-25	myia-po-2027:CoursIA
 MyIA.AI.Notebooks/Probas/Infer/Infer-07-Skills-IRT.ipynb	MyIA.AI.Notebooks/Probas/Infer/Infer-06-Skills-IRT.ipynb	2026-11-24	myia-po-2024:CoursIA
 MyIA.AI.Notebooks/Probas/PyMC/PyMC-07-Skills-IRT.ipynb	MyIA.AI.Notebooks/Probas/PyMC/PyMC-06-Skills-IRT.ipynb	2026-11-24	myia-po-2024:CoursIA
 MyIA.AI.Notebooks/Probas/Infer/Infer-08b-TrueSkill-Formules-Fermees-CSharp.ipynb	MyIA.AI.Notebooks/Probas/Infer/Infer-07b-TrueSkill-Formules-Fermees-CSharp.ipynb	2026-11-24	myia-po-2024:CoursIA
@@ -787,8 +800,6 @@ MyIA.AI.Notebooks/Probas/Infer/Infer-18-Change-Point.ipynb	MyIA.AI.Notebooks/Pro
 MyIA.AI.Notebooks/Probas/PyMC/PyMC-18-Change-Point.ipynb	MyIA.AI.Notebooks/Probas/PyMC/PyMC-17-Change-Point.ipynb	2026-11-24	myia-po-2024:CoursIA
 MyIA.AI.Notebooks/Probas/Infer/Infer-19-Survival-Analysis.ipynb	MyIA.AI.Notebooks/Probas/Infer/Infer-18-Survival-Analysis.ipynb	2026-11-24	myia-po-2024:CoursIA
 MyIA.AI.Notebooks/Probas/PyMC/PyMC-19-Survival-Analysis.ipynb	MyIA.AI.Notebooks/Probas/PyMC/PyMC-18-Survival-Analysis.ipynb	2026-11-24	myia-po-2024:CoursIA
-MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-12b-PavlovDLS-Reproduction.ipynb	MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-12c-PavlovDLS-Reproduction.ipynb	2026-11-24	myia-po-2023:CoursIA
-MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-12b-PavlovDLS-Reproduction-output.ipynb	MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-12c-PavlovDLS-Reproduction-output.ipynb	2026-11-24	myia-po-2023:CoursIA
 MyIA.AI.Notebooks/SymbolicAI/SmartContracts/02-Solidity-Advanced/SC-7b-ERC20-Lean-Verification-Companion.ipynb	MyIA.AI.Notebooks/SymbolicAI/SmartContracts/02-Solidity-Advanced/SC-07b-ERC20-Lean-Verification-Companion.ipynb	2026-11-24	myia-po-2027:CoursIA-2
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-15d-Lean-Grothendieck-Visuel-Python.ipynb	MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-15-Lean-Grothendieck-Visuel-Python.ipynb	2026-11-25	myia-po-2024:CoursIA-2
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-15e-Monodromie-Groupe-Fondamental-Lean-Python.ipynb	MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-15b-Monodromie-Groupe-Fondamental-Lean-Python.ipynb	2026-11-25	myia-po-2024:CoursIA-2
@@ -835,6 +846,7 @@ MyIA.AI.Notebooks/GenAI/Video/02-Advanced/02-4-SVD-Image-to-Video.ipynb	MyIA.AI.
 MyIA.AI.Notebooks/GenAI/Video/02-Advanced/02-7-CogVideoX-Text-to-Video.ipynb	MyIA.AI.Notebooks/GenAI/Video/02-Advanced/02-7-Text-to-Video-Poids-Ouverts.ipynb	2026-11-27	myia-po-2028:CoursIA
 MyIA.AI.Notebooks/GenAI/Texte/TransformerVariants/TV-00a-RoPE-from-scratch.ipynb	MyIA.AI.Notebooks/GenAI/Texte/TransformerVariants/TV-00a-RoPE-from-scratch-Python.ipynb	2026-11-25	myia-po-2024:CoursIA
 MyIA.AI.Notebooks/GenAI/Texte/TransformerVariants/TV-01-Attention-Variants-SOTA.ipynb	MyIA.AI.Notebooks/GenAI/Texte/TransformerVariants/TV-01-Attention-Variants-SOTA-Python.ipynb	2026-11-25	myia-po-2024:CoursIA
+MyIA.AI.Notebooks/GenAI/Texte/TransformerVariants/TV-00b-Attention-Variants-from-scratch.ipynb	MyIA.AI.Notebooks/GenAI/Texte/TransformerVariants/TV-00b-Attention-Variants-from-scratch-Python.ipynb	2026-11-26	myia-po-2024:CoursIA
 MyIA.AI.Notebooks/Search/Part2-CSP/CSP-1-Fundamentals-CSharp.ipynb	MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-CSharp.ipynb	2026-11-24	myia-po-2023:CoursIA
 MyIA.AI.Notebooks/Search/Part2-CSP/CSP-1-Fundamentals.ipynb	MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-Python.ipynb	2026-11-24	myia-po-2023:CoursIA
 MyIA.AI.Notebooks/Search/Part2-CSP/CSP-10-Optimisation-Z3.ipynb	MyIA.AI.Notebooks/Search/Part2-CSP/CSP-10-Optimisation-Z3-Python.ipynb	2026-11-24	myia-po-2023:CoursIA
@@ -855,3 +867,4 @@ MyIA.AI.Notebooks/Search/Part2-CSP/CSP-8-Temporal-CSharp.ipynb	MyIA.AI.Notebooks
 MyIA.AI.Notebooks/Search/Part2-CSP/CSP-8-Temporal.ipynb	MyIA.AI.Notebooks/Search/Part2-CSP/CSP-08-Temporal-Python.ipynb	2026-11-24	myia-po-2023:CoursIA
 MyIA.AI.Notebooks/Search/Part2-CSP/CSP-9-Distributed-CSharp.ipynb	MyIA.AI.Notebooks/Search/Part2-CSP/CSP-09-Distributed-CSharp.ipynb	2026-11-24	myia-po-2023:CoursIA
 MyIA.AI.Notebooks/Search/Part2-CSP/CSP-9-Distributed.ipynb	MyIA.AI.Notebooks/Search/Part2-CSP/CSP-09-Distributed-Python.ipynb	2026-11-24	myia-po-2023:CoursIA
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-10b-Turing1952-Thom-Morphogenese-Python.ipynb	MyIA.AI.Notebooks/IIT/ICT-Series/ICT-06c-Turing1952-Thom-Morphogenese-Python.ipynb	2026-11-27	myia-po-2027:CoursIA

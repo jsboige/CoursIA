@@ -124,15 +124,19 @@ ORGANES = (
     "scripts/coordination/gh_lecture.py",
     "scripts/coordination/gh_prs_cache.py",
     "scripts/coordination/gh_recherche.py",
+    "scripts/coordination/gh_run.py",
     "scripts/coordination/gh_selection.py",
     "scripts/coordination/gh_snapshot.py",
 
     # Le CHEMIN DU TIRAGE : classement, rotation, fenetre, qualification,
     # service, reprise, occupation, etats et tranche -- tous modifient le
     # grain servi, donc tous doivent correspondre a origin/main.
-    # La grammaire des marqueurs de claim y entre par `tapis_attente.relachee()`,
-    # qui y lit la clause `paths:` d'une remise (#28899).
-    "scripts/coordination/claim_grammar.py",
+    # La grammaire des marqueurs de claim n'y entre PLUS depuis le 30/11
+    # (#27726) : la seule regle du tirage qui lisait la clause `paths:` d'une
+    # remise (RELACHEE) est retiree. `claim_grammar.py` reste dans le depot
+    # comme le jumeau byte-exact de la grammaire de `check_lane_claim.py`
+    # (garde d'equivalence, `scripts/tests/test_claim_grammar.py`), mais il ne
+    # pese plus sur le grain servi.
     "scripts/coordination/tapis_acceptance.py",
     "scripts/coordination/tapis_age.py",
     "scripts/coordination/tapis_ancre.py",
@@ -168,8 +172,12 @@ ORGANES = (
     "scripts/coordination/tapis_leger_texte_occupation.py",
     "scripts/coordination/tapis_lot.py",
     "scripts/coordination/tapis_marqueurs.py",
+    "scripts/coordination/tapis_nature.py",
     "scripts/coordination/tapis_non_tente.py",
     "scripts/coordination/tapis_occupation.py",
+    "scripts/coordination/tapis_occupation_base.py",
+    "scripts/coordination/tapis_occupation_rapport.py",
+    "scripts/coordination/tapis_occupation_reintroduction.py",
     "scripts/coordination/tapis_origami.py",
     "scripts/coordination/tapis_perimetre.py",
     "scripts/coordination/tapis_position.py",
@@ -180,11 +188,10 @@ ORGANES = (
     "scripts/coordination/tapis_qualification.py",
     "scripts/coordination/tapis_qualification_fil.py",
     "scripts/coordination/tapis_rapide.py",
-    "scripts/coordination/tapis_relache.py",
-    "scripts/coordination/tapis_relache_forme.py",
-    "scripts/coordination/tapis_relache_motif.py",
     "scripts/coordination/tapis_repartie.py",
     "scripts/coordination/tapis_repli.py",
+    "scripts/coordination/tapis_repli_cache.py",
+    "scripts/coordination/tapis_repli_cause.py",
     "scripts/coordination/tapis_reprise_livree.py",
     "scripts/coordination/tapis_retry.py",
     "scripts/coordination/tapis_reverif.py",
@@ -274,7 +281,13 @@ def mesurer(depot: str | Path, organes: tuple[str, ...] = ORGANES,
                "borne": False}
     git = ["git", "-C", str(depot)]
 
-    rc, _, err, borne = _run_borne(run, [*git, "fetch", "-q", "origin", "main"],
+    # `--no-recurse-submodules` : la mesure ne porte que sur le main du depot.
+    # Sans lui, `fetch.recurseSubmodules` (defaut on-demand) enchaine la
+    # recuperation des sous-modules : mesure du 28/11 sur ai-01, 83,6 s de
+    # recursion pour 8,2 s de fetch, et le tirage sortait DEGRADE a chaque
+    # passe (budget de commande epuise).
+    rc, _, err, borne = _run_borne(run, [*git, "fetch", "-q", "--no-recurse-submodules",
+                                         "origin", "main"],
                                    FETCH_TIMEOUT_S, echeance)
     if rc != 0:
         if borne:

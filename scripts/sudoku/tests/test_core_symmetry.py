@@ -22,6 +22,7 @@ core/__init__.py qui force-importe torch : ces tests restent numpy-only et
 hermetiques.
 """
 
+import importlib.util
 import json
 import sys
 from pathlib import Path
@@ -33,7 +34,27 @@ HERE = Path(__file__).resolve().parent
 CORE_DIR = HERE.parent / "core"
 sys.path.insert(0, str(CORE_DIR))
 
-import symmetry  # noqa: E402  (numpy-only, __init__.py torch chain bypassed)
+
+def _load_core(name: str):
+    """Charge `scripts/sudoku/core/<name>.py` par chemin de fichier.
+
+    Le nom nu ne suffit pas dans la suite complete : des que `scripts/` est sur
+    `sys.path` — les tests de `scripts/tests/` l'y mettent pour leur paquet
+    `scripts/symmetry/` — `import symmetry` resout ce **paquet**-la, et
+    `sys.modules` conserve la premiere resolution pour tout le processus. Le
+    fichier seul passait, la suite entiere levait « module 'symmetry' has no
+    attribute 'PUZZLE_DIR' » a la collecte. Le chargement par chemin ne depend
+    ni de `sys.path` ni de l'ordre de collecte.
+    """
+    path = CORE_DIR / (name + ".py")
+    spec = importlib.util.spec_from_file_location("_sudoku_core_" + name, path)
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+symmetry = _load_core("symmetry")
 
 np = pytest.importorskip("numpy")
 
