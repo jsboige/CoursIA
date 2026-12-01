@@ -13,9 +13,15 @@ Cette série apprend à lire un texte argumentatif avec des outils : décomposer
 
 La série pose une question concrète : peut-on construire un pipeline qui prend un texte argumentatif et en restitue une carte logique formelle, validée par un solveur, avec détection systématique des sophismes connus ? La réponse assemble trois compétences distinctes — un modèle de langage pour extraire le tissu argumentatif informel (prémisses, conclusions, transitions), un solveur logique (TweetyProject, Java via JPype) pour vérifier la cohérence des formalisations obtenues, et une couche d'orchestration (Semantic Kernel) qui en fait un pipeline reproductible. Le travail pédagogique consiste à maîtriser chacune de ces briques et leur composition : où s'arrête le modèle, où commence le vérificateur formel, comment une boucle informel/formel converge vers un verdict. En chemin, la série pose aussi les fondations classiques de l'argumentation computationnelle : modèle de Toulmin, schémas de Walton, argumentation abstraite de Dung et ses extensions, dialogues protocolisés, raisonnement non monotone.
 
+Distinguer un argument valide d'un sophisme devient particulièrement important lorsque des modèles produisent à la demande des textes plausibles : une lecture rapide peut manquer un raisonnement circulaire, un faux dilemme ou un appel à l'autorité mal calibré. L'analyse outillée aide à examiner la frontière entre persuasion légitime et manipulation, sans prétendre automatiser à elle seule le jugement critique.
+
+La recherche en argumentation structurée étudie notamment ASPIC+, ABA et DeLP ; la série donne accès à des outils Java par JPype et ouvre vers les sémantiques de Dung, la révision AGM, les préférences et la preuve formelle. L'extraction par modèle reste faillible : c'est précisément pourquoi ses propositions doivent être confrontées à des outils symboliques et à une lecture humaine.
+
 **À qui elle s'adresse.** Enseignants en pensée critique, équipes éditoriales construisant des outils de fact-checking, étudiants en philosophie computationnelle ou en linguistique formelle, ingénieurs explorant les architectures hybrides modèle + solveur. La maîtrise préalable supposée est modérée : Python intermédiaire, intuition de la logique propositionnelle, familiarité minimale avec les modèles de langage. Les jumeaux demandent la pratique de C# ou de Rust ; les appels à un modèle et la vérification Java ont des prérequis précisés dans [Installation](#installation--pratique-tous-niveaux).
 
-**Ce que la série fait acquérir.** À l'issue du parcours, on sait :
+**Ce que vous y apprenez.** Une carte d'arguments n'est pas seulement une liste d'affirmations : ses attaques, ses valeurs et ses conditions d'acceptation changent les conclusions qu'on peut défendre. La série relie cette structure à la vérification formelle, puis à la mémoire des croyances, aux décisions collectives et à la restitution d'une analyse dont les preuves restent inspectables. Les parcours ontologiques et l'Observatoire interrogent enfin les représentations et les limites des données elles-mêmes.
+
+À l'issue du parcours, on sait :
 
 1. **extraire le tissu argumentatif** d'un texte (prémisses, conclusions, transitions) avec un agent fondé sur un modèle de langage ;
 2. **formaliser des arguments** en logique propositionnelle et vérifier leur cohérence avec un solveur SAT (TweetyProject) ;
@@ -26,16 +32,16 @@ La série pose une question concrète : peut-on construire un pipeline qui prend
 **Domaines d'application.**
 
 - **Modération de discussions en ligne** : repérer les sophismes récurrents (homme de paille, faux dilemmes, glissement, attaque *ad hominem*) dans de longs fils de commentaires, avec un rapport agrégé.
-- **Fact-checking et journalisme assisté** : décomposer un éditorial en prémisses et conclusions, marquer les transitions logiquement faibles, produire une formalisation inspectable plutôt qu'un jugement opaque.
-- **Éducation à la pensée critique** : fabriquer des exercices à partir de textes réels, l'enseignant validant la décomposition.
-- **Audit de contenus générés** : vérifier la cohérence interne de réponses longues sur des sujets sensibles ; un texte peut être plausible et contradictoire.
-- **Recherche en argumentation structurée** : terrain d'exploration des cadres de Dung, des valeurs, du classement et des frameworks structurés, accessibles via Tweety.
+- **Fact-checking et journalisme assisté** : décomposer un éditorial ou un discours politique en chaîne de prémisses et conclusions, marquer les transitions logiquement faibles, repérer les affirmations factuelles à vérifier par ailleurs. La formalisation produit un livrable inspectable, contrairement au jugement opaque d'un modèle seul.
+- **Éducation à la pensée critique** : fabriquer des exercices à partir de textes réels (discours, essais, posts), avec une correction automatisée partielle. L'enseignant valide la décomposition, l'élève apprend à justifier chaque étape.
+- **Audit de contenus générés** : vérifier la cohérence interne de réponses longues sur des sujets sensibles (médical, juridique, financier). Un modèle peut produire un raisonnement plausible mais incohérent ; le solveur formel détecte les contradictions internes.
+- **Recherche en argumentation structurée** : terrain d'exploration des cadres de Dung, d'ASPIC+ et d'ABA, accessibles via les ponts vers Tweety ; support d'explorations académiques (mémoires, thèses) sur les sémantiques d'acceptabilité, la révision de croyances AGM ou les préférences entre arguments.
 
 Deux limites doivent être sues d'entrée : un détecteur signale des passages à examiner, il ne remplace ni la vérification des faits ni le jugement d'un lecteur ; un solveur établit des propriétés des formules qu'on lui donne, pas la fidélité de leur traduction depuis le texte.
 
 ## Comment lire ce README — découverte
 
-Ce README suit le principe des parcours à plusieurs vitesses du dépôt : [« Choisir sa vitesse de lecture »](../../../README.md#choisir-sa-vitesse-de-lecture).
+**Découverte.** Ce README suit le principe des parcours à plusieurs vitesses du dépôt : [« Choisir sa vitesse de lecture »](../../../README.md#choisir-sa-vitesse-de-lecture).
 
 - **Vous découvrez le sujet** : lisez le [parcours principal](#parcours-principal--découverte-puis-licence), dans l'ordre des numéros nus.
 - **Vous voulez creuser un palier** : ouvrez sa section dans [Approfondissements](#approfondissements--approfondissement) ; les lettres prolongent un numéro, elles ne sont ni des jumeaux ni une autre version du carnet principal.
@@ -43,7 +49,7 @@ Ce README suit le principe des parcours à plusieurs vitesses du dépôt : [« C
 
 ## Parcours principal — découverte, puis licence
 
-Une ligne par numéro nu. Les jumeaux Python, C# et Rust d'un même numéro partagent la ligne et se lisent indépendamment ; les lettres du palier n'apparaissent que comme liens courts dans la dernière colonne. L'ordre des numéros est un ordre de lecture, pas une chaîne d'exécution obligatoire : 01, 03 et 04 sont des fondations autonomes, le fil du pipeline passe par 00, 02, 05, 07 et 08, et 06 suppose 05 pour la logique et 08 pour l'état partagé.
+**Découverte.** Une ligne par numéro nu. Les jumeaux Python, C# et Rust d'un même numéro partagent la ligne et se lisent indépendamment ; les lettres du palier n'apparaissent que comme liens courts dans la dernière colonne. L'ordre des numéros est un ordre de lecture, pas une chaîne d'exécution obligatoire : 01, 03 et 04 sont des fondations autonomes, le fil du pipeline passe par 00, 02, 05, 07 et 08, et 06 suppose 05 pour la logique et 08 pour l'état partagé.
 
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
 |---|----------|--------------------|--------|------------------|
@@ -74,7 +80,7 @@ Les carnets 09, 10 et 11 n'ont aucun prérequis de contenu et s'exécutent hors 
 
 ## Approfondissements — approfondissement
 
-Chaque lettre ajoute une dimension à son numéro porteur et suppose en plus ce que le parcours principal suppose déjà. Les jumeaux C# et Rust d'une lettre figurent sur sa ligne : ils réécrivent le même moteur dans un autre langage et ne sont pas un approfondissement supplémentaire.
+**Licence et recherche.** Chaque lettre ajoute une dimension à son numéro porteur et suppose en plus ce que le parcours principal suppose déjà. Les jumeaux C# et Rust d'une lettre figurent sur sa ligne : ils réécrivent le même moteur dans un autre langage et ne sont pas un approfondissement supplémentaire.
 
 ### Autour de 01 — argumentation informelle
 
@@ -86,7 +92,7 @@ Chaque lettre ajoute une dimension à son numéro porteur et suppose en plus ce 
 
 | Lettre | Notebook | Ce qu'elle ajoute | Prérequis en plus | Public |
 |---|---|---|---|---|
-| 02b | Cartes Argumentum : [Python](Argumentation-02b-Argumentum-Cards-Python.ipynb) · [C#](Argumentation-02b-Argumentum-Cards-CSharp.ipynb) | Produire le deck imprimable du jeu Argumentum : chaque carte dérive mécaniquement d'une ligne de la taxonomie (nom, famille, description, exemple, liens transverses) et sert d'unité pédagogique et de référence pour entraîner un détecteur | Taxonomie chargée en 02 ; Matplotlib pour le rendu Python | Approfondissement |
+| 02b | Cartes Argumentum : [Python](Argumentation-02b-Argumentum-Cards-Python.ipynb) · [C#](Argumentation-02b-Argumentum-Cards-CSharp.ipynb) | Produire le deck imprimable du jeu Argumentum : chaque carte dérive mécaniquement d'une ligne de la taxonomie (nom, famille, description, exemple, liens transverses) et sert d'unité pédagogique et de référence pour entraîner un détecteur. C'est un carnet de production, qui consomme le socle ontologique sans ajouter de méthode de détection | Taxonomie chargée en 02 ; Matplotlib pour le rendu Python | Approfondissement |
 
 ### Autour de 03 — argumentation abstraite
 
@@ -114,7 +120,7 @@ Chaque lettre ajoute une dimension à son numéro porteur et suppose en plus ce 
 | Lettre | Notebook | Ce qu'elle ajoute | Prérequis en plus | Public |
 |---|---|---|---|---|
 | 06b | ATMS et conflits : [Python](Argumentation-06b-ATMS-Conflits-Python.ipynb) · [C#](Argumentation-06b-ATMS-Conflits-CSharp.ipynb) | Représenter une croyance par les environnements d'hypothèses qui la dérivent, observer une invalidation qui retranche sans recalcul, bloquer une justification par sous-ensemble, puis comparer les stratégies de résolution de conflits entre agents | Justifications et cascade de rétractation du 06 ; bibliothèque standard, ni modèle ni JVM ; le jumeau C# appelle les modules Python via Python.NET | Approfondissement |
-| 06c | [Révision de croyances AGM](Argumentation-06c-Revision-Croyances-Python.ipynb) | Passer du booléen du JTMS à l'ensemble de croyances : contraction de noyau (ce que « cesser de croire » emporte), expansion et révision de Levi ; lire la frontière syntaxique réelle du parseur propositionnel et les écarts du portage | 05 pour Tweety, 06 pour le raisonnement non monotone ; runtime Tweety et JPype, ni clé ni modèle | Approfondissement |
+| 06c | [Révision de croyances AGM](Argumentation-06c-Revision-Croyances-Python.ipynb) | Appliquer la contraction de noyau (ce que « cesser de croire » emporte) et la révision de Levi (contracter la négation, puis expandre) sur l'organe Tweety de la série ; examiner les écarts réels du portage — comportements convergents d'une part, limites du parseur propositionnel de l'autre (frontière syntaxique réellement acceptée, deux noms de méthode pour un seul chemin de code) | 05 pour Tweety, 06 pour le raisonnement non monotone ; runtime Tweety et JPype, ni clé ni modèle | Approfondissement |
 | 06d | [Complaisance auditée](Argumentation-06d-Complaisance-Auditee-Python.ipynb) | Encoder des cas de décision bornés dans un JTMS, qui donne la réponse attendue par construction, puis mesurer si un modèle servi change de réponse pour une bonne raison (fait nouveau, pression sans contenu, affirmation fausse) et s'il abandonne son raisonnement quand la pression s'installe | Étiquetage IN/OUT du 06 ; un modèle servi accessible en HTTP ; une exécution qui appelle le modèle de nombreuses fois | Recherche |
 
 ### Autour de 07 — communication et orchestration
@@ -122,7 +128,7 @@ Chaque lettre ajoute une dimension à son numéro porteur et suppose en plus ce 
 | Lettre | Notebook | Ce qu'elle ajoute | Prérequis en plus | Public |
 |---|---|---|---|---|
 | 07b | Canaux de communication : [Python](Argumentation-07b-Communication-Channels-Python.ipynb) · [C#](Argumentation-07b-Communication-Channels-CSharp.ipynb) | Construire un bus multi-agents : format de message, contrat de canal avec filtres fail-loud, routage par middleware sans route morte, canal local et corrélation requête-réponse, sans threads ni réseau | Notions d'agents du 07 ; le module `communication_channels.py` ; collections et classes C# pour le jumeau | Approfondissement |
-| 07c | Modes d'orchestration : [Python](Argumentation-07c-Orchestration-Modes-Python.ipynb) · [C#](Argumentation-07c-Orchestration-Modes-CSharp.ipynb) | Comparer plusieurs architectures qui « font la même chose » par leur budget de temps : un classement sous-budget qui a l'air juste, la preuve que ses colonnes ne mesurent pas la même chose, le run calibré qui le renverse, et la règle qui dérive un budget d'une mesure ; les observations sont embarquées, aucun fournisseur n'est exécuté | Orchestration du 07 ; bibliothèque standard ; LINQ pour le jumeau C# | Approfondissement |
+| 07c | Modes d'orchestration : [Python](Argumentation-07c-Orchestration-Modes-Python.ipynb) · [C#](Argumentation-07c-Orchestration-Modes-CSharp.ipynb) | Comparer plusieurs architectures qui « font la même chose » par leur budget de temps : un classement sous-budget qui a l'air juste, la preuve que ses colonnes ne mesurent pas la même chose, le run calibré qui le renverse, et la règle qui dérive un budget d'une mesure. Trois registres d'arrêt s'y distinguent : ce que le mode déclare, ce que le harnais a réellement interrompu, et la réalité des phases exécutées — un mode peut se déclarer satisfait d'un travail partiel. Les observations sont embarquées, aucun fournisseur n'est exécuté | Orchestration du 07 ; bibliothèque standard ; LINQ pour le jumeau C# | Approfondissement |
 
 ### Autour de 08 — exécution et restitution
 
@@ -136,7 +142,7 @@ Chaque lettre ajoute une dimension à son numéro porteur et suppose en plus ce 
 
 ## Sous-séries — approfondissement, puis recherche
 
-Deux parcours spécialisés vivent à la racine du dossier sous leur propre mnémonique : l'Observatoire et le socle ontologique. Aucun ne possède de sous-dossier ni de README propre ; ils se lisent après le palier indiqué. Le travail de groupe I2 a son dossier et son README ; il se situe hors du parcours principal et s'appuie sur le cadre de Dung du 03 et sur Tweety.
+**Recherche.** Deux parcours spécialisés vivent à la racine du dossier sous leur propre mnémonique : l'Observatoire et le socle ontologique. Aucun ne possède de sous-dossier ni de README propre ; ils se lisent après le palier indiqué. Le travail de groupe I2 a son dossier et son README ; il se situe hors du parcours principal et s'appuie sur le cadre de Dung du 03 et sur Tweety.
 
 ### Observatoire de l'argumentation
 
@@ -155,6 +161,10 @@ Le [protocole des formes relationnelles](Argument_Analysis_RelationalForms_Proto
 
 Ces carnets documentent les deux représentations de la taxonomie Argumentum, l'OWL et le CSV canonique. Elles sont complémentaires, pas redondantes : l'OWL porte les classes, les propriétés et les nœuds AIF ; le CSV porte la version multilingue, les relations transverses et les correspondances AIF. Les écarts mesurés entre les deux se lisent dans les carnets, pas ici.
 
+L'alignement AIF distingue les références directes, les exceptions et le type de correspondance SKOS : `broadMatch`, `relatedMatch`, `narrowMatch` ou `closeMatch`. Il ne relie qu'une minorité des sophismes aux schémas de Walton : la taxonomie est bien plus fine que les schémas auxquels elle s'aligne, et un même schéma peut servir de cible à plusieurs sophismes. Les relations `crossLink_*` ajoutent un graphe transversal à l'arbre des familles : elles touchent environ un tiers des sophismes, mais très inégalement — `Leverages` et `IsRelatedTo` dominent, `Denounces` et `Mirrors` restent rares — et beaucoup de sophismes sont touchés sans que chacun porte beaucoup de liens.
+
+Les deux représentations se lisent par un pont exact : dans l'OWL du dépôt, chaque sophisme projette deux langues fois trois propriétés textuelles (libellé préféré, définition, exemple), de sorte que le compte de chacune est un multiple exact du nombre de sophismes — la signature d'un fichier généré depuis le CSV, qui reste la source. La couche transverse, elle, ne se recoupe pas : les annotations crossLink de l'OWL ne correspondent ni au CSV curré ni au CSV dé-curré, vestige d'un état intermédiaire. Comparer les sources demande aussi de distinguer les classes OWL des individus nommés et des assertions d'objets hérités d'un ancien idiome de génération. Le carnet Onto-02 confronte ces représentations ; Onto-01 examine notamment les libellés de schémas Walton présents dans l'OWL, dont Sign et Analogy.
+
 | Carnet | Ce qu'il apporte | Prérequis en plus | Public |
 |---|---|---|---|
 | [Onto-01 — AIF et OWL2](Argumentation-Onto-01-AIF-OWL2-Python.ipynb) | Lire `ontologies/argumentum_fallacies.owl` sans moteur RDF strict : classes, propriétés, annotations, schémas de Walton, relations transverses et attaques AIF, avec un parseur regex tolérant | Taxonomie du 02 ; l'ontologie du dossier `ontologies/` | Recherche |
@@ -171,36 +181,41 @@ Ces carnets documentent les deux représentations de la taxonomie Argumentum, l'
 
 L'ancienne chaîne d'agents Semantic Kernel est conservée dans [`_archive/`](_archive/README.md), hors parcours ; son README dit, carnet par carnet, ce qui l'a supplantée.
 
-## Concepts clés — tous niveaux
+### Concepts clés
 
-Le vocabulaire de la série vient de trois traditions : la rhétorique classique, la logique formelle et l'argumentation computationnelle. Ce glossaire renvoie au carnet qui met chaque notion en œuvre.
+**Tous niveaux.** Le vocabulaire de la série vient de trois traditions : la rhétorique classique, la logique formelle et l'argumentation computationnelle. Ce glossaire renvoie au carnet qui met chaque notion en œuvre.
 
 | Concept | Description | Carnet |
 |---|---|---|
-| **Argument, prémisse, conclusion** | Un argument relie des prémisses à une conclusion ; c'est le tissu que l'agent informel extrait d'un texte naturel. | 01, 02 |
+| **Argument, prémisse, conclusion** | Un argument relie des prémisses à une conclusion : la prémisse est l'énoncé admis, la conclusion celle qu'on en dérive. Ce tissu est ce que l'agent informel extrait d'un texte naturel, et son identification est la sortie de la détection. | 01, 02 |
 | **Modèle de Toulmin** | Six composants (prétention, données, garantie, appui, modalisateur, réfutation) ; la réfutation se traduit en attaque au sens de Dung. | 01 |
-| **Schémas d'argumentation (Walton)** | Formes stéréotypées d'inférence (autorité, analogie, cause à effet) avec leurs questions critiques ; la reconnaissance d'un schéma active les critiques associées. | 01b, Onto-02 |
+| **Schémas d'argumentation (Walton)** | Formes stéréotypées d'inférence servant de taxonomie pour le raisonnement présomptif : la reconnaissance d'un schéma active les *questions critiques* associées. Argumentum expose des libellés pour `Sign` et `Analogy` ; les schémas `Position to Know`, `Cause to Effect`, `Expert Opinion` et `Popular Opinion` figurent parmi les cibles de l'alignement AIF. Dans l'OWL, les schémas de Walton se repèrent par les classes matérialisées, plus sûres qu'une recherche par sous-chaîne dans les libellés. | 01b, Onto-01, Onto-02 |
 | **Sophisme** | Raisonnement fallacieux mais plausible ; la série s'appuie sur la taxonomie Argumentum, organisée en familles et en arbre. | 02, 02b |
-| **Ontologie OWL2 (Argumentum)** | Un `owl:Class` par sophisme, des nœuds AIF et des `AnnotationAssertion` ; l'export OWL/XML fonctionnel impose un parseur regex tolérant — `rdflib` échoue au parse, `owlready2` ne rend pas les classes accessibles. | Onto-01 |
+| **Ontologie OWL2 (Argumentum)** | Un `owl:Class` par sophisme, des nœuds AIF et des `AnnotationAssertion`, en idiome annotation-space ; l'export OWL/XML fonctionnel impose un parseur regex tolérant — `rdflib` échoue au parse, `owlready2` charge mais n'expose aucune classe via son API Python. | Onto-01 |
 | **SKOS** | Propriétés W3C (`skos:broader`, `skos:narrower`, `skos:inScheme`) qui portent la navigation dans le thésaurus des vertus. | Onto-03 |
-| **CrossLinks et correspondances AIF/Walton** | Relations transverses entre sophismes (PredatesOn, Denounces, Leverages, Allows, Opposes, Inverts, Mirrors, IsRelatedTo) et types d'alignement (`broadMatch`, `relatedMatch`, `narrowMatch`, `closeMatch`) vers les schémas de Walton ; portées par le CSV canonique. | Onto-02 |
-| **Argumentation de Dung** | Cadre abstrait où les arguments s'attaquent ; les sémantiques grounded, preferred et stable décident lesquels survivent. | 03, 05 |
+| **CrossLinks et correspondances AIF/Walton** | Relations transverses entre sophismes (PredatesOn, Denounces, Leverages, Allows, Opposes, Inverts, Mirrors, IsRelatedTo) et colonnes d'alignement (`AIF_skosDirectRef`, `AIF_skosExceptionRef`, `AIF_skosMappingType`) vers les schémas de Walton, par types SKOS `broadMatch`, `relatedMatch`, `narrowMatch`, `closeMatch` ; portées par le CSV canonique. | Onto-02 |
+| **Attaques AIF** | Un sophisme est relié par `aifAttackedNode` à l'un des trois nœuds AIF qu'il attaque : un nœud RA (l'attaque porte sur la règle d'inférence, c'est un *undercut*), un nœud I (une prémisse, *undermine*) ou un nœud CA (une conclusion, *rebut*). Dans l'ontologie Argumentum, l'undercut domine largement : un sophisme est d'abord un défaut de raisonnement. Le prédicat de conflit dédié, lui, est déclaré dans le schéma mais jamais instancié. | Onto-01 |
+| **Deux substances, un pont** | Le CSV est la source curée à la main ; l'OWL est l'artefact généré. Le pont se vérifie par des comptes exacts (chaque sophisme projette deux langues fois trois propriétés textuelles), mais la couche crossLink diverge entre les deux. | Onto-01, Onto-02 |
+| **Argumentation de Dung** | Cadre abstrait où les arguments s'attaquent mutuellement ; les sémantiques *grounded*, *preferred* et *stable* définissent différentes extensions, et peuvent produire des conclusions différentes selon le graphe. | 03, 05 |
 | **Argumentation fondée sur les valeurs** | Les attaques réussissent selon les valeurs en jeu et l'audience qui les ordonne. | 03b |
 | **Sémantique de classement** | Verdict gradué : chaque argument reçoit une force (h-Categoriser, fardeau) qui induit un ordre. | 03c |
-| **Argumentation dialectique (ADF)** | Condition d'acceptation booléenne par argument ; le résultat est une interprétation à trois valeurs. | 03d |
+| **Argumentation dialectique (ADF)** | Extension de Dung où chaque argument porte une *condition d'acceptation* booléenne sur ses parents (négation, contradiction, tautologie, disjonction) au lieu d'une attaque binaire ; le résultat d'une sémantique devient une *interprétation* à trois valeurs (accepté, refusé, indécis). | 03d |
 | **Dialogue protocolisé** | Machine à états sur des actes de parole (inquiry, persuasion), avec légalité et terminaison testables. | 04 |
-| **Formalisation, belief set** | Traduction d'un argument en formule inspectable ; l'ensemble de formules est ce que le solveur manipule et interroge. | 05 |
-| **PL, FOL, logique modale** | Connecteurs ; quantificateurs avec signature déclarée ; possible et nécessaire. | 05 |
+| **Formalisation** | Traduction d'un argument naturel en formule logique inspectable : le point de bascule où le texte cesse d'être du langage naturel pour devenir un objet qu'un solveur peut interroger. | 05 |
+| **Belief set** | Ensemble de formules formalisant l'état de croyance déduit du texte ; c'est ce que le solveur manipule et interroge. | 05 |
+| **Logique propositionnelle (PL)** | Logique des connecteurs (∧, ∨, →, ¬) sans quantificateurs ; vérifiée dans Tweety par un modus ponens. | 05 |
+| **Logique du premier ordre (FOL)** | PL étendue des quantificateurs (∀, ∃) et des prédicats ; exige une *signature* déclarée (constantes, prédicats) avant toute requête. | 05 |
+| **Logique modale** | Logique du *possible* (◇) et du *nécessaire* (□), utile pour les arguments portant sur la contingence ou l'obligation. | 05 |
 | **SAT** | Satisfaisabilité : existe-t-il une valuation rendant un ensemble de formules cohérent ? | 05, 03d |
 | **Fail-loud** | Principe de conception : échouer bruyamment plutôt que de simuler un verdict. | 00, 05, 05b |
 | **JTMS et ATMS** | Maintien de vérité : étiquettes IN/OUT par justification (JTMS), environnements d'hypothèses par conclusion (ATMS). | 06, 06b |
 | **Révision AGM** | Contraction, expansion et révision d'un ensemble de croyances. | 06c |
-| **Value-gates** | Gardes déterministes qui vérifient que la synthèse cite les artefacts qu'elle invoque et n'est pas un formulaire vide. | 08 |
+| **Value-gates (VG-1 à VG-4)** | Quatre gardes déterministes qui notent si la synthèse finale est *groundée* (elle cite ses artefacts via `[artifact:champ:id]`) ou *boilerplate* (template vide). | 08 |
 | **Pipeline hybride modèle + solveur** | Le modèle gère l'extraction floue et contextuelle ; le solveur garantit la cohérence des formules ; aucune couche ne suffit seule. | 07, 08 |
 
 ## Installation — pratique, tous niveaux
 
-Ouvrir les carnets depuis un clone du dépôt et exécuter les commandes dans ce répertoire. `requirements.txt` couvre le socle commun (Semantic Kernel, `openai`, `jpype1`, `python-sat`, `python-dotenv`, `nest-asyncio`, `requests`) ; plusieurs carnets demandent des dépendances supplémentaires, indiquées dans leurs cellules et dans les tables ci-dessus.
+**Pratique.** Ouvrir les carnets depuis un clone du dépôt et exécuter les commandes dans ce répertoire. `requirements.txt` couvre le socle commun (Semantic Kernel, `openai`, `jpype1`, `python-sat`, `python-dotenv`, `nest-asyncio`, `requests`) ; plusieurs carnets demandent des dépendances supplémentaires, indiquées dans leurs cellules et dans les tables ci-dessus.
 
 ```bash
 # 1. Installer les dépendances Python
@@ -219,6 +234,46 @@ jupyter notebook Argumentation-00-Setup-Tweety-Python.ipynb
 - **Prouveurs externes** (05b) : SPASS est local dans `ext_tools/spass/` ; EProver est partagé avec les autres séries symboliques dans `../ext_tools/`. Une absence est signalée, jamais contournée.
 - **Jumeaux C#** : noyau .NET Interactive (`dotnet tool install --global Microsoft.dotnet-interactive`) ; le jumeau C# de 06b appelle en plus les modules Python via Python.NET. **Jumeaux Rust** : noyau Rust via evcxr, comme le décrit la [référence des noyaux](../../../docs/reference/kernels-runtime.md#rust-notebooks-rust-via-evcxr) ; le carnet n'emploie que la bibliothèque standard.
 - **Modèles et secrets** : renseigner `OPENAI_API_KEY`, `GLOBAL_LLM_SERVICE` et, pour l'exécuteur, `BATCH_MODE` dans `.env`, à partir de [.env.example](.env.example) ; laisser `OPENAI_BASE_URL` absent sauf besoin. Le fichier `.env` est ignoré par Git et ne doit jamais être versionné. Les carnets 06d, 08e et 08d lisent aussi, pour un modèle servi ou un service compatible OpenAI, des variables `VLLM_*` décrites dans leurs cellules. Les carnets purement déterministes (01, 03, 06, 07, 09, 10, les jumeaux) n'exigent aucune clé.
+
+### Prérequis par carnet
+
+Ces tables sont dérivées des déclarations de prérequis et des liens de navigation présents dans les carnets. Elles complètent le [parcours principal](#parcours-principal--découverte-puis-licence) sans le remplacer : la progression en numéros nus donne une entrée lisible, les tables disent ce que chaque carnet suppose réellement, en contenu et à l'exécution.
+
+#### Dépendances du pipeline et de ses approfondissements
+
+| Carnet | Prérequis de contenu | Prérequis d'exécution |
+|--------|----------------------|-----------------------|
+| `00` | Point d'entrée | Python 3.10+, JPype, JDK 17 portable |
+| `02` | `00` pour la configuration | `pandas` ; `semantic_kernel`, `python-dotenv` et une clé API pour l'entonnoir agentique |
+| `05` | `00`, bases de logique formelle | JPype et JVM Tweety |
+| `07` | `02` pour l'orchestration par état | Bibliothèque standard Python |
+| `08` | `02`, `07` | Python intermédiaire |
+| `06` | `05` pour la logique propositionnelle, `08` pour le pipeline | Bibliothèque standard Python |
+| `06b` | `06` : justifications, étiquettes et cascade de rétractation | Bibliothèque standard Python, ni LLM ni JVM |
+| `06c` | `05` pour Tweety, `06` pour le raisonnement non monotone | JVM Tweety et JPype, ni clé ni LLM |
+| `09` | Aucun | Bibliothèque standard Python, aucun appel réseau ni clé d'API |
+| `10` | Aucun ; la navigation le présente après `08f` | Bibliothèque standard Python, aucun réseau, clé ou JVM |
+| `11` | Aucun ; la navigation le présente après `10` | `torch` (CPU) et MNIST local, ni réseau ni clé ni JVM |
+
+#### Fondations théoriques et études associées
+
+| Carnet | Rôle et prérequis |
+|--------|-------------------|
+| `03` | Fondation de l'argumentation abstraite : sémantiques grounded, preferred et stable ; point d'entrée indépendant |
+| `03b`, `03c`, `03d` | Valeurs de Bench-Capon, classement et ADF : lire `03` d'abord |
+| `Obs-01` | Graphes datés et comparaison d'extensions : après `03` |
+| `Obs-02` | Étude empirique consommant l'instrument d'`Obs-01` |
+| `01`, `01b`, `04`, `04b` | Argumentation informelle, schémas, dialogues et mémoire : autonomes, à lire en complément du pipeline |
+| `Fallacy_Rules_Symboliques` | Détection symbolique autonome ; requiert spaCy et `fr_core_news_sm` |
+| `Gouvernance_Multi_Agents` | Choix social et consensus : indépendant du pipeline, naturel après `07` |
+
+```text
+03 ──→ 03b / 03c / 03d
+ │
+ └──→ Obs-01 ──→ Obs-02
+
+01, 04 : racines propres, complétées par leurs extensions lettrées
+```
 
 ### Mode batch et sortie
 
@@ -324,31 +379,60 @@ flowchart LR
 1. **Extraction** : l'agent parcourt le texte et isole prémisses, conclusions et transitions.
 2. **Formalisation** : les arguments retenus sont traduits en formules de logique propositionnelle et ajoutés au *belief set*.
 3. **Validation** : Tweety, via le pont JPype, interroge ce *belief set* pour confirmer la cohérence interne — pas de contradiction masquée, pas de conclusion tirée sans prémisse. En mode *fail-loud* : si la JVM manque, le pipeline échoue bruyamment plutôt que de simuler un verdict.
-4. **Évaluation** : chaque passage suspect est rattaché à une famille de la taxonomie, avec le déclencheur textuel qui l'a signalé.
+4. **Évaluation** : chaque passage suspect est rattaché à une famille de la taxonomie, avec le déclencheur textuel qui l'a signalé. La taxonomie distingue notamment Obstruction, où se situe l'attaque *ad hominem*, et Erreur de raisonnement ; les déclencheurs lexicaux restent des indices à examiner.
 5. **Rapport** : la synthèse cite explicitement chaque artefact qu'elle invoque, ce que les *value-gates* vérifient déterministiquement — densité de citations, état substantiel, absence de texte stéréotypé, vrai paragraphe de synthèse citant plusieurs champs distincts.
 
-Sur le terrain commun du capstone (08) — un texte synthétique neutre, délibérément chargé de plusieurs sophismes détectables (appel à l'autorité, attaque *ad hominem*, généralisation hâtive, appel à la peur, appel à la conformité) — le verdict attendu de l'exécuteur en mode batch est `COMPLETE_VALIDATED`, les *value-gates* au vert. La même exécution en mode baseline (modèle seul, sans consigne préalable) sert de contre-point : sans la couche formelle, la cohérence interne n'est garantie par rien, et c'est cet écart que la série cherche à mesurer. Les nombres produits par une exécution (arguments identifiés, sophismes étiquetés, requêtes au solveur) se lisent dans les sorties du carnet, pas ici.
+Sur le terrain commun du capstone (08) — un texte synthétique neutre, mettant en scène un comité abstrait sans entité réelle, délibérément chargé de plusieurs sophismes détectables (appel à l'autorité, attaque *ad hominem*, généralisation hâtive, appel à la peur, appel à la conformité) — le verdict attendu de l'exécuteur en mode batch est `COMPLETE_VALIDATED`, les *value-gates* au vert. La même exécution en mode baseline (modèle seul, sans consigne préalable) sert de contre-point : sans la couche formelle, la cohérence interne n'est garantie par rien, et c'est cet écart que la série cherche à mesurer. Les nombres produits par une exécution (arguments identifiés, sophismes étiquetés, requêtes au solveur) se lisent dans les sorties du carnet, pas ici.
+
+### Ce que vous avez appris
+
+ArgumentAnalysis est la série-pivot du dépôt : celle où le langage naturel rencontre le formel, médié par un LLM. En suivant le pipeline, vous avez appris à découper un texte argumentatif en couches de rigueur croissante :
+
+- **L'extraction informelle** : un LLM isole prémisses, conclusions, transitions, et confronte chaque passage suspect à la taxonomie des sophismes (7 familles). C'est le versant *vrai mais approximatif* — rapide, contextuel, mais sans garantie.
+- **La formalisation** : les arguments informels deviennent un belief set propositionnel. Le texte fluide cède la place à des énoncés booléens que l'on peut *interroger*.
+- **La validation formelle** : Tweety (via le pont JPype) interroge ce belief set — une dizaine de requêtes SAT — pour confirmer la cohérence interne : pas de contradiction masquée, pas de conclusion tirée sans prémisse. C'est le versant *sûr mais borné* — lent, rigide, mais fiable.
+- **L'orchestration agentique** : Semantic Kernel assemble les briques en un pipeline reproductible, avec un mode *fail-loud* — si la JVM manque, le pipeline échoue bruyamment plutôt que de simuler un verdict.
 
 ### Ce que la série enseigne au-delà du pipeline
 
 Le titre annonce l'analyse d'arguments. Le geste que la série enseigne est ailleurs : **tracer une frontière nette entre l'approximatif et le sûr**. Le modèle extrait vite mais sans garantie ; le solveur valide lentement mais avec certitude. Le pipeline n'essaie pas de faire faire au modèle ce qu'il fait mal (garantir la cohérence), ni au solveur ce qu'il ne sait pas faire (lire un texte). Cette discipline du bon outil pour la bonne tâche, orchestrée en boucle convergente, se retrouve dans le routage multi-backend (05b), la matrice de richesse (05c) et la restitution en trois actes (08d) : aucun carnet ne fait passer une simulation pour un résultat, aucune sortie n'est maquillée pour embellir un échec.
 
+### Fiches, niveaux et complaisance — l'analyse se relit
+
+La fin du parcours déplace la question : une fois l'analyse produite, comment la **relire**, la **partager** et savoir si elle **change pour une bonne raison** ?
+
+- **La fiche d'argument (08e)** réunit dans une vue unique tout ce que la série a produit sur un même argument : sophismes rattachés à leur famille, qualité, contre-arguments, croyances d'un réseau JTMS, verdicts formels. Chaque dimension écrit dans un état partagé, et l'identifiant de l'argument est la clé qui relie le tout. Le carnet remplit d'abord une fiche à la main, puis confie le même travail aux agents, et compare dimension par dimension : la vue agrégée ne cache pas la provenance de ce qu'elle montre.
+- **Le catalogue de niveaux (08f)** répond à « quelles dimensions activer ? » par un catalogue explicite — un niveau léger, standard ou complet — où chaque dimension déclare l'organe qu'elle invoque. Le carnet exécute les trois niveaux sur un banc embarqué et observe la gradation de remplissage de l'état d'analyse. Il distingue deux mondes qui partagent le même fil conducteur : un sas d'agents à modèles, mesuré en phases, et les organes déterministes de la série, mesurés en dimensions.
+- **La complaisance auditée (06d)** demande si un modèle servi change de réponse pour une bonne raison. L'oracle est calculé, non raconté : les cas de décision sont encodés dans un JTMS, dont l'étiquetage est un point fixe. La réponse attendue est donc connue par construction, et le carnet mesure si le modèle s'en écarte devant un fait nouveau (légitime), une pression sans contenu ou une affirmation fausse (complaisance), et s'il abandonne son raisonnement quand la pression s'installe.
+
+Un fil commun relie ces carnets : la **couverture réelle** d'une analyse vaut mieux qu'une couverture annoncée. Une fiche, un niveau ou un verdict documentent ce qu'ils ont effectuellement produit, et nomment ce qui manque.
+
+### Orchestration comparée, sécurité et vie privée
+
+- **Les modes d'orchestration (07c)** comparent sept architectures qui « font la même chose » par leur budget de temps. Deux exécutions ne diffèrent que par le budget : l'une, sous-budget, produit un classement qui a l'air juste ; l'autre, calibrée, le renverse. Le carnet en tire une règle : dériver le budget d'une mesure, et non d'une impression.
+- **Le garde-fou (09)** est une pile de couches — heuristique, filtre de sortie, validation par modèle — dont chacune renvoie un score et un verdict, avec court-circuit dès qu'une couche refuse. Le point décisif est le **contrat d'échec** : les préréglages ne promettent pas la même politique. Sous *fail-open*, le texte passe mais la panne est nommée ; sous *fail-closed*, il est refusé. Un texte « sans menace détectée » ne doit pas être confondu avec un texte qui n'a pas pu être analysé.
+- **La vie privée à l'export (10)** rend les identifiants opaques par hachage salé : déterministes pour un couple (nom, sel), mais tous différents dès que le sel change — un identifiant opaque n'est pas une étiquette stable dans le temps. L'état est assaini avant export et seuls des motifs agrégés sont conservés ; le carnet mesure ce que la protection garantit et ce qu'elle ne garantit pas.
+- **Le débat comme sécurité (11)** rejoue le protocole du débat — deux agents et un juge faible — en révélation par pixels avec un juge neuronal sur MNIST. Le mécanisme est expressif (on y encode des formules à quantificateurs alternes), et le carnet en mesure les modes de défaillance : collusion, *mind-hack*.
+
 ### Ponts avec les autres séries
 
 | Série | Ce que le pont apporte |
 |---|---|
-| [Tweety](../Tweety/README.md) | Backend formel de la série : TweetyProject, appelé par JPype. [Tweety-05](../Tweety/Tweety-05-Abstract-Argumentation-Python.ipynb) traite l'argumentation abstraite côté solveur, [Tweety-04](../Tweety/Tweety-04-Belief-Revision-Python.ipynb) la révision de croyances qu'applique 06c, [Tweety-09](../Tweety/Tweety-09-Preferences-Python.ipynb) les préférences et le vote que rejoignent les valeurs de 03b. |
-| [Lean](../Lean/README.md) | La formalisation de 05 suit le même paradigme que les tactiques Lean ; la vérification de cohérence par SAT est analogue à un vérificateur de preuve ; le JTMS relève du même raisonnement non monotone que la logique constructive. |
-| [SemanticWeb](../SemanticWeb/README.md) | Raisonneurs OWL et SHACL : pattern analogue de détection d'incohérence, et mêmes contraintes de parsing de l'OWL/XML que rencontrent les carnets Onto. |
-| [GameTheory](../../GameTheory/README.md) | Les audiences de l'argumentation fondée sur les valeurs (03b) sont des ordres de préférence : agréger plusieurs audiences est un problème de choix social, que [SocialChoice](../../GameTheory/SocialChoice/README.md) formalise avec la théorie du vote ; la gouvernance multi-agents en est le prolongement côté agents. |
-| [Search](../../Search/README.md) et [SMT](../SMT/README.md) | Le routage multi-solveur de 05b (décider ou échouer bruyamment) est la même discipline que les CSP et SMT ; la matrice de 05c classe les verdicts des solveurs comme on classe ceux d'un raisonneur (cohérent, incohérent, inconnu, délai dépassé). |
+| [Tweety](../Tweety/README.md) | Backend formel de la série : TweetyProject, appelé par JPype (le pont Python/Java). [Tweety-05](../Tweety/Tweety-05-Abstract-Argumentation-Python.ipynb) traite l'argumentation abstraite côté solveur, [Tweety-04](../Tweety/Tweety-04-Belief-Revision-Python.ipynb) la révision de croyances qu'applique 06c, [Tweety-09](../Tweety/Tweety-09-Preferences-Python.ipynb) les préférences et le vote que rejoignent les valeurs de 03b. La série présente le socle logique utilisé par les appels au solveur. |
+| [Lean](../Lean/README.md) | La formalisation de 05 suit le même paradigme que les tactiques Lean ; la frontière informel/formel est analogue à celle du script de preuve, et la vérification de cohérence par SAT s'apparente à un vérificateur de preuve. |
+| [SemanticWeb](../SemanticWeb/README.md) | Raisonneurs OWL et SHACL : pattern analogue de détection d'incohérence, et mêmes contraintes de parsing de l'OWL/XML fonctionnel que rencontrent les carnets Onto (`rdflib` échoue au parse et `owlready2` n'expose aucune classe via son API Python ; le carnet Onto-01 lit les annotations par un parseur regex dédié). Les ensembles de croyances et les graphes de connaissances offrent des représentations différentes que la série invite à comparer. |
+| [GameTheory](../../GameTheory/README.md) | Les audiences de l'argumentation fondée sur les valeurs (03b) sont des ordres de préférence : agréger plusieurs audiences est un problème de choix social (Condorcet, Arrow), que [SocialChoice](../../GameTheory/SocialChoice/README.md) formalise avec la théorie du vote ; la gouvernance multi-agents en est le prolongement côté agents. |
+| [Search](../../Search/README.md) et [SMT](../SMT/README.md) | Le routage multi-solveur de 05b (décider ou échouer bruyamment) est la même discipline que les CSP et SMT ; la matrice de 05c classe les verdicts des solveurs en quatre classes (substantiel, honnêtement absent, indisponible, théâtre), comme on classe ceux d'un raisonneur (cohérent, incohérent, inconnu, délai dépassé). |
 | [GenAI](../../GenAI/README.md) | La restitution en trois actes (08d) retrouve la séparation lisibilité/honnêteté de GenAI Texte : le modèle génère, un scaffold déterministe garantit l'ancrage. |
+| [Argumentum](Argumentum/) | Sous-module épinglé du dépôt Argumentum, dont la taxonomie alimente les copies versionnées de `data/` et l'ontologie `argumentum_fallacies.owl` (OWL2/XML) lue par Onto-01. Les huit colonnes `crossLink_*` de son CSV complètent les relations OWL natives par des liens transverses entre nœuds (PredatesOn, Denounces, Leverages, Allows, Opposes, Inverts, Mirrors, IsRelatedTo). |
 | [Planners](../Planners/README.md) et [SmartContracts](../SmartContracts/README.md) | Même architecture hybride : un composant flou (modèle) et un composant tranchant (solveur, preuve, contrat) qui collaborent sans que l'un simule le travail de l'autre. |
 | [Causalité](../../Probas/Causalite/Causalite-07-Quasi-Experimentales-Python.ipynb) | Les méthodes quasi expérimentales outillent les études de l'Observatoire et aident à y lire une différence de différences sans confondre corrélation et causalité. |
 
-La [lecture transversale du dépôt](../../../docs/cadrage/grothendieckian-lens.md) propose une grille de lecture plus large : l'analyse d'argumentation comme changement de représentation vers le vérifiable.
+La [lecture transversale du dépôt](../../../docs/cadrage/grothendieckian-lens.md) propose une grille de lecture plus large : l'analyse d'argumentation comme changement de représentation vers le vérifiable, du langage naturel aux sémantiques formelles qu'on peut interroger. Chaque carnet de la série est un maillon d'une même chaîne — lire, formaliser, vérifier, restituer honnêtement.
 
 ## Ressources — tous niveaux
+
+**Tous niveaux.** Ces ressources accompagnent les notions et les outils du parcours.
 
 ### Références académiques
 
@@ -377,6 +461,6 @@ La [lecture transversale du dépôt](../../../docs/cadrage/grothendieckian-lens.
 
 ## Licence
 
-Voir la licence du dépôt principal. Les copies de `data/` héritent de la licence de leur source ; voir [data/NOTICE](data/NOTICE) et [data/NOTICE-VIRTUES](data/NOTICE-VIRTUES).
+**Tous niveaux.** Voir la licence du dépôt principal. Les copies de `data/` héritent de la licence de leur source ; voir [data/NOTICE](data/NOTICE) et [data/NOTICE-VIRTUES](data/NOTICE-VIRTUES).
 
 [↑ SymbolicAI](../README.md) · [Catalogue du dépôt](../../../COURSE_CATALOG.generated.md)

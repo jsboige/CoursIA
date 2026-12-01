@@ -9,15 +9,19 @@ breakdown: SmartContracts=37
 maturity: BETA=35, ALPHA=1, DRAFT=1
 -->
 
-Série de carnets éducatifs couvrant les fondements cryptographiques, le développement Solidity, les tests, la cryptographie au service de la vie privée (preuves à divulgation nulle, chiffrement homomorphique, vote vérifiable) et les blockchains alternatives.
+**Ce que vous y apprenez.** Des primitives cryptographiques aux contrats déployés, cette série relie construction, tests et preuve. Hachage, signatures et arbres de Merkle introduisent les mécanismes des chaînes ; Solidity donne ensuite les moyens d'écrire des jetons, des marchés et des règles de gouvernance. Tests, fuzzing et vérification formelle posent des questions distinctes sur leur fiabilité. Les preuves à divulgation nulle et le chiffrement homomorphe montrent comment concilier confidentialité et vérifiabilité, notamment pour le vote ; les autres architectures de chaînes, les ponts et les déploiements ouvrent enfin le regard au-delà de l'EVM.
+
+Le parcours suit le fil annoncé par le titre : on part des **primitives cryptographiques** des cypherpunks (hachage, arbres de Merkle, preuve de travail, signatures) pour comprendre *pourquoi* une blockchain tient, puis on construit en **Solidity** (types, héritage, standards ERC, DeFi, gouvernance), on **sécurise** (Foundry, invariants, vérification formelle), on explore la **cryptographie pour la vie privée** (ZKP, chiffrement homomorphique, vote vérifiable de bout en bout), avant d'élargir aux **chaînes alternatives** (Vyper, XRP, Bitcoin Script, Move/Sui, Solana) et au **déploiement réel** sur testnet puis mainnet. L'objectif final n'est pas seulement de savoir écrire un contrat, mais de savoir le rendre digne de confiance.
+
+La gouvernance traverse ce parcours : une institution peut appliquer fidèlement ses règles et produire une exclusion, comme le montre le bac à sable 02b ; après le projet de vote 26, le carnet 27 mesure le coût d'une décision et les limites de son retour arrière. Les compagnons 07b et 07c distinguent quant à eux l'observation d'un invariant ERC-20 sur des traces et sa démonstration dans un modèle Lean.
 
 Un smart contract est un programme qui s'exécute tout seul sur une blockchain : une fois déployé, son code fait foi, transfère de la valeur et applique des règles sans intermédiaire ni possibilité de revenir en arrière. C'est ce qui fait sa puissance — des écosystèmes entiers (DeFi, NFT, DAO) reposent dessus — et son danger : un bug n'est pas un patch à pousser le lendemain, c'est une faille immuable qui peut coûter des millions (le hack de The DAO en 2016, les exploits de ponts cross-chain). D'où le poids accordé dans cette série aux **tests, au fuzzing et à la vérification formelle** autant qu'au développement.
 
 **À qui s'adresse cette série** : développeurs Solidity, ingénieurs DeFi, spécialistes security/blockchain, étudiants en IA symbolique intéressés par la vérification formelle. Un niveau intermédiaire en programmation est recommandé — les bases de Python sont suffisantes — et aucune connaissance des blockchains n'est requise : Solidity et les concepts de chaîne sont introduits au fil des carnets. La partie cryptographique profite de notions élémentaires en algèbre et probabilités.
 
-## Objectifs d'apprentissage — découverte
+## Objectifs d'apprentissage
 
-À l'issue de cette série, vous saurez :
+**Découverte.** À l'issue de cette série, vous saurez :
 
 1. **Construire** des smart contracts Solidity fonctionnels (types, fonctions, héritage, standards ERC).
 2. **Déployer** et interagir avec des contrats sur une chaîne locale (Anvil) puis des testnets publics (Sepolia, XRP testnet).
@@ -27,9 +31,18 @@ Un smart contract est un programme qui s'exécute tout seul sur une blockchain :
 6. **Explorer** les blockchains alternatives (Vyper, XRP, Bitcoin Script, Move/Sui, Solana).
 7. **Déployer** en production sur un réseau principal de second rang (L2), puis mesurer ce que la gouvernance rend irréversible.
 
-## Vue d'ensemble — découverte
+## Vue d'ensemble
 
-Le parcours ne suit pas une liste de sujets : il suit le **cycle de vie d'un smart contract**, chaque étape ajoutant une couche de robustesse jusqu'à un contrat *digne de confiance*.
+**Découverte.** Le parcours suit le **cycle de vie d'un smart contract** : chaque étape apporte des outils pour examiner sa fiabilité, sans remplacer un audit adapté à son usage.
+
+| Repère | Dans la série |
+|--------|---------------|
+| Langages et noyaux | Python en Jupyter ; jumeaux C#, Rust et compagnon Lean |
+| Développement | Foundry (`forge`, `cast`, `anvil`), web3.py, py-solc-x |
+| Cryptographie | pycryptodome, `phe`, TenSEAL |
+| Niveaux | Découverte, pratique, approfondissement et recherche |
+
+Le [catalogue des cours](../../../COURSE_CATALOG.generated.md), régénéré automatiquement, tient le décompte et la durée cumulée des carnets.
 
 ```mermaid
 flowchart LR
@@ -46,9 +59,9 @@ flowchart LR
     P5 -->|"prêt pour le monde réel"| P6
 ```
 
-## Comment lire ce README — découverte
+## Comment lire ce README
 
-Le parcours suit le principe [« Choisir sa vitesse de lecture »](../../../README.md#choisir-sa-vitesse-de-lecture) : les numéros nus donnent la progression, les lettres approfondissent un palier.
+**Découverte.** Le parcours suit le principe [« Choisir sa vitesse de lecture »](../../../README.md#choisir-sa-vitesse-de-lecture) : les numéros nus donnent la progression, les lettres approfondissent un palier.
 
 - **Vous découvrez** : suivez la table du parcours principal, de haut en bas. Les jumeaux Python, C# et Rust d'un même numéro partagent une ligne.
 - **Vous creusez un palier** : ouvrez l'approfondissement correspondant — 02b autour de 02, 07b et 07c autour de 07, 08b autour de 08. Chacun dit ce qu'il ajoute et le prérequis qu'il suppose en plus.
@@ -56,16 +69,16 @@ Le parcours suit le principe [« Choisir sa vitesse de lecture »](../../../READ
 
 Si vous venez pour un objectif précis : la **sécurité** suit les fondations (00 à 02), les bases de Solidity (03 à 06) puis tests et vérification (12 à 14) ; la **cryptographie** se lit dans l'ordre 15, 16, 17 sans passer par Solidity, les primitives y étant introduites ; les **chaînes alternatives** (18 à 22) sont autonomes et leur ordre n'est pas critique. DeFi et gouvernance se lisent dans l'ordre 07, 08, 09.
 
-## Parcours principal — découverte et pratique
+## Parcours principal
 
-Chaque numéro ne suppose que ce qui le précède ; lu de haut en bas, il donne le parcours complet de la série. Les durées sont les estimations pédagogiques du précédent tableau pour les versions Python : elles ne mesurent ni l'installation ni un temps d'exécution ; les jumeaux C# indiquent leur propre durée dans leur introduction. Un jumeau se lit seul ; choisir un langage n'impose pas de lire les deux.
+**Pratique.** Le tableau présente le fil principal ; les prérequis propres à chaque carnet restent indiqués dans son introduction. Un jumeau se lit seul : les versions C# de 03 et 04 utilisent Nethereum avec .NET Interactive, tandis que les versions Rust de 21 à 23 explorent les mêmes paliers dans un noyau Rust. Les durées associées aux entrées Python sont des estimations pédagogiques, non des mesures d'exécution.
 
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
 |---|----------|--------------------|--------|------------------|
-| 00 | [Origines cypherpunk](00-Foundations/SC-00-Cypherpunk-Origins-Python.ipynb) — 60 min | Le mouvement cypherpunk, puis les primitives qu'il a léguées : hachage SHA-256 et effet avalanche, chaîne de hachage, arbre de Merkle, preuve de travail, signatures ECDSA, DHT Kademlia, jusqu'à une mini-blockchain complète | Découverte | — |
+| 00 | [Origines cypherpunk](00-Foundations/SC-00-Cypherpunk-Origins-Python.ipynb) — 60 min | Le mouvement cypherpunk, puis les primitives qu'il a léguées : hachage SHA-256 et effet avalanche, chaîne de hachage, arbre de Merkle, preuve de travail, signatures ECDSA, DHT Kademlia, jusqu'à une mini-blockchain complète ; une frise des briques fondatrices, de l'échange de clés de Diffie-Hellman à Ethereum, lue en trois phases | Découverte | — |
 | 01 | [Environnement et Foundry](00-Foundations/SC-01-Setup-Foundry-Python.ipynb) — 30 min | Installer `forge`, `cast` et `anvil`, vérifier `solc`, créer un premier projet Foundry et tester un contrat ; où le noyau Python doit trouver `forge` sous Windows et WSL | Découverte | — |
 | 02 | [Python et la blockchain](00-Foundations/SC-02-Setup-Web3py-Python.ipynb) — 40 min | Avec web3.py et py-solc-x : compiler un contrat, le déployer sur anvil, l'appeler en lecture et en écriture, et établir le schéma de déploiement repris par les carnets suivants | Découverte | [02b](00-Foundations/SC-02b-Bac-ASable-Institutionnel-Python.ipynb) |
-| 03 | Fondements Solidity : [Python](01-Solidity-Foundation/SC-03-Solidity-Basics-Python.ipynb) · [C#](01-Solidity-Foundation/SC-03-Solidity-Basics-CSharp.ipynb) — 40 min | Structure d'un contrat, types de valeur, variables d'état, locales et globales, conversions ; chaque contrat est compilé, déployé sur anvil et appelé | Découverte | — |
+| 03 | Fondements Solidity : [Python](01-Solidity-Foundation/SC-03-Solidity-Basics-Python.ipynb) · [C#](01-Solidity-Foundation/SC-03-Solidity-Basics-CSharp.ipynb) — 40 min | Structure d'un contrat, types de valeur et variables ; les démonstrations de types et variables sont déployées sur anvil, tandis que le contrat de conversions Python est présenté sans compilation ni déploiement | Découverte | — |
 | 04 | Fonctions et état : [Python](01-Solidity-Foundation/SC-04-Functions-State-Python.ipynb) · [C#](01-Solidity-Foundation/SC-04-Functions-State-CSharp.ipynb) — 45 min | Emplacements de données (`storage`, `memory`, `calldata`), visibilité, `view`, `pure`, `payable` et modificateurs personnalisés | Pratique | — |
 | 05 | [Héritage et interfaces](01-Solidity-Foundation/SC-05-Inheritance-Python.ipynb) — 35 min | Héritage simple et multiple, ordre des constructeurs, interfaces, contrats abstraits et linéarisation C3 | Pratique | — |
 | 06 | [Erreurs et événements](01-Solidity-Foundation/SC-06-Errors-Events-Python.ipynb) — 30 min | `require`, `revert`, `assert`, erreurs personnalisées, événements indexés et `try/catch` sur un appel externe | Pratique | — |
@@ -93,14 +106,16 @@ Chaque numéro ne suppose que ce qui le précède ; lu de haut en bas, il donne 
 
 ### Concepts clés
 
+**Tous niveaux.** Chaque concept est rattaché au carnet où il est introduit ; la colonne de droite indique où l'ouvrir.
+
 | Concept | Description | Carnets |
 |---|---|---|
 | **Smart contract** | Programme autonome sur une chaîne : une fois déployé, son code fait loi | dès 03 |
-| **EVM et gas** | Machine virtuelle à pile d'Ethereum ; tarification du calcul | 03, 04 |
-| **`storage`, `memory`, `calldata`** | Les trois emplacements de données d'un contrat | 04 |
+| **EVM et gas** | Machine virtuelle à pile d'Ethereum, exécutant du bytecode ; tarification du calcul | 01, 03, 04, 24, 25 |
+| **`storage`, `memory`, `calldata`** | Les trois emplacements de données d'un contrat | 03, 04 |
 | **Héritage et interfaces** | Héritage multiple, contrats abstraits, linéarisation C3 | 05 |
 | **Standards ERC** | ERC-20 (fongible), ERC-721 (NFT), ERC-1155 (multi-jetons), ERC-4337 (abstraction de compte) | 07, 10 |
-| **Marché automatisé (AMM)** | Réserves à produit constant, impact sur le prix, glissement | 08 |
+| **Marché automatisé (AMM)** | Réserves à produit constant (modèle Uniswap V2), impact sur le prix, glissement | 08 |
 | **Fuzzing** | Entrées aléatoires pour casser un invariant ; le carnet 13 en exhibe un contre-exemple | 13 |
 | **Vérification formelle** | Preuve d'une propriété sur un modèle (SMTChecker, Certora) | 14 |
 | **Preuve à divulgation nulle** | Prouver sans révéler (Schnorr, Fiat-Shamir) | 15 |
@@ -109,10 +124,106 @@ Chaque numéro ne suppose que ce qui le précède ; lu de haut en bas, il donne 
 | **UTXO** | Le modèle transactionnel de Bitcoin, sans comptes | 20 |
 | **Move** | Langage à ressources et modèle objet de Sui | 21 |
 | **Pont inter-chaînes** | Faire passer messages et valeur d'une chaîne à l'autre | 23 |
+| **Abstraction de compte** | ERC-4337 : comptes intelligents, `EntryPoint`, paymaster | 10 |
+| **zk-SNARK** | Preuve succincte non interactive pour des calculs arbitraires (circuit, R1CS) ; comparaison avec Groth16 et PLONK | 15 |
+| **Dette d'irréversibilité** | Ce qu'une gouvernance rend coûteux ou impossible à défaire : coût, quorum, délai, absence de retour arrière | 27 |
+
+### Parcours selon votre objectif
+
+**Tous niveaux.** Les quatre parcours alternatifs ci-dessous recomposent les mêmes carnets selon une cible ; un carnet y gagne à être relu dans un autre ordre, sans être dupliqué.
+
+| Objectif | Parcours recommandé |
+|----------|-------------------|
+| Découvrir la blockchain | 00 → 01 → 02 → 03 |
+| Devenir développeur Solidity | Parcours Solidity intensif |
+| Se spécialiser en sécurité | Parcours Security-first |
+| Cryptographie avancée | Parcours Cryptographie |
+| Explorer les chaînes non-EVM | Parcours Alternatives |
+| Se déployer en production | Parcours complet + 23 à 26 |
+| Comprendre DeFi | 07, 08, 09 |
+| Gouvernance DAO | 09, 10, 17 |
+
+**Parcours Solidity intensif.** Les fondations (00 à 02), les bases du langage (03 à 06), les cas d'usage (07 à 11), puis les tests (12 à 14). Idéal pour maîtriser rapidement le développement Ethereum ; la cryptographie et les chaînes alternatives attendront.
+
+**Parcours Cryptographie.** Les carnets 15, 16, 17 : preuves à divulgation nulle, chiffrement homomorphe, vote vérifiable. Prérequis : notions de base en algèbre et probabilités. Il n'est pas nécessaire de passer par Solidity, les primitives y étant introduites au fil de l'eau.
+
+**Parcours Blockchains alternatives.** Les carnets 18 à 22 : Vyper, XRP, Bitcoin, Move, Solana. Chacun est autonome et l'ordre n'est pas critique ; ils confrontent Solidity à d'autres langages et architectures.
+
+**Parcours Security-first.** Les fondations (00 à 02), Solidity de base (03 à 06), tests avancés (12 à 14) et vérification formelle (14). C'est la base d'un cheminement vers l'audit de smart contracts : relire 12, 13 et 14 comme une liste d'attaques à anticiper.
+
+### Le fil, partie par partie
+
+**Licence et recherche.** Chaque partie du parcours ajoute une couche de robustesse et se referme sur un livrable.
+
+| Partie | Objectif principal | Livrable attendu |
+|--------|-------------------|------------------|
+| Fondations (00 à 02) | Installer l'environnement et comprendre les primitives | Anvil en marche, un premier contrat déployé |
+| Solidity — fondements (03 à 06) | Maîtriser le langage | Contrats types, fonctions, héritage fonctionnels |
+| Solidity — avancé (07 à 11) | Construire des protocoles DeFi complets | Jeton ERC-20, AMM et DAO déployés |
+| Tests et vérification (12 à 14) | Tester et vérifier un contrat | Suite de tests, fuzzing, vérification formelle |
+| Cryptographie (15 à 17) | Cacher des données sur une chaîne publique | ZKP et chiffrement homomorphe fonctionnels |
+| Alternatives (18 à 22) | Comprendre les architectures alternatives | Contrats sur Vyper, XRP, Bitcoin, Move, Solana |
+| Monde réel (23 à 27) | Déployer en production | Contrat sur testnet ou mainnet, projet capstone |
+
+**Fondations.** Les carnets 00 à 02 posent les bases historiques et techniques : 00 explore les primitives cryptographiques qui fondent la blockchain (hachage, arbres de Merkle, preuve de travail, signatures, DHT), 01 installe Foundry — `forge`, `cast`, `anvil` — l'outil de développement principal, 02 configure web3.py et py-solc-x pour compiler et déployer des contrats Solidity réellement sur Anvil. Son compagnon 02b retourne ensuite le point de vue : trois acteurs à clé délibèrent par contrat sur un bac à sable rejouable — et l'on voit une institution adopter une exclusion sans violer aucune règle. À l'issue de cette partie, vous avez un environnement fonctionnel, votre premier contrat déployé, et le pattern multi-acteurs qui servira à l'analyse institutionnelle.
+
+**Solidity — fondements.** Les carnets 03 à 06 couvrent les bases de Solidity : types et variables (03), fonctions et état (04), héritage et interfaces (05), erreurs et événements (06). Chaque carnet déploie réellement ses contrats sur Anvil. Cette partie vise la maîtrise du langage : aucune ligne de Solidity sérieuse ne s'écrit sans ces fondamentaux.
+
+**Solidity — avancé.** Les carnets 07 à 11 abordent les standards de jetons (ERC-20, ERC-721, ERC-1155), les primitives DeFi (AMM, prêt), la gouvernance DAO, l'abstraction de compte (ERC-4337) et l'assistance par modèle de langage. C'est le cœur technique de la série : chaque concept est illustré par un contrat déployable.
+
+**Tests et vérification.** Les carnets 12 à 14 traitent de la sécurité : tests unitaires Foundry (12), fuzzing et invariants (13), vérification formelle (14). La campagne de fuzzing de 13 s'exécute sur le **vrai** Foundry (`forge test --fuzz-runs`) et **trouve un contre-exemple concret** — un débordement arithmétique (`panic 0x11`) sur un calcul de moyenne naïf que les seuls tests unitaires laissaient passer : la démonstration que le fuzzing attrape les bugs qu'on n'avait pas anticipés. Un smart contract non testé n'est pas un contrat déployable en production. La vérification formelle (solveurs SMT, Certora) est le pont vers la preuve mathématique de correction.
+
+**Cryptographie et vie privée.** Les carnets 15 à 17 construisent des primitives cryptographiques from scratch : preuves à connaissance nulle (Schnorr, Fiat-Shamir, protocoles sigma), chiffrement homomorphique (Paillier, CKKS et TenSEAL), et un système de vote vérifiable de bout en bout (ElectionGuard). C'est la partie la plus théorique mais la plus puissante : elle montre comment protéger la vie privée sur des blockchains transparentes.
+
+**Blockchains alternatives.** Les carnets 18 à 22 explorent des alternatives de langage et de chaîne : Vyper (smart contracts Python-like sur EVM), XRP Ledger (xrpl-py, lignes de confiance), Bitcoin Script (modèle UTXO), Move/Sui (modèle objet), et Solana avec le framework Anchor. Chaque carnet est autonome et illustre un paradigme de programmation différent.
+
+**Monde réel.** Les carnets 23 à 26 couvrent l'interopérabilité cross-chain, le déploiement sur testnet (Sepolia et XRP testnet), le déploiement mainnet (L2 Base, Arbitrum, Polygon), et le projet capstone intégré. C'est la partie de transition vers le monde réel : tout le travail précédent sert à construire, tester et déployer un projet complet. Le carnet 27 referme la boucle en revenant au bac à sable pour **mesurer** ce que la gouvernance rend irréversible.
+
+### Parcours recommandé
+
+**Tous niveaux.** Le schéma montre la progression d'ensemble ; les parties Alternatives sont reliées entre elles parce que leurs carnets se lisent dans n'importe quel ordre.
+
+```text
+  Partie Fondations (00 à 02)
+      │
+      ▼
+  Partie Solidity — fondements (03 à 06)
+      │
+      ▼
+  Partie Solidity — avancé (07 à 11) ───────┐
+      │                                     │
+      ▼                                     │
+  Partie Tests et vérification (12 à 14) ───┤
+      │                                     │
+      ▼                                     │
+  Partie Cryptographie (15 à 17) ───────────┤
+      │                                     │
+      ▼                                     │
+  Partie Alternatives (18 à 22) ────────────┤  (chaque carnet est autonome)
+      │                                     │
+      ▼                                     │
+  Partie Monde réel (23 à 26) ──────────────┘
+      │
+      ▼
+  26 (Projet capstone)
+      │
+      ▼
+  27 (Épilogue mesuré : la dette d'irréversibilité)
+```
+
+### Ce que le parcours vous aura appris
+
+**Découverte.** En parcourant cette série des **cypherpunks aux blockchains modernes**, vous aurez traversé l'ensemble du cycle de vie d'un smart contract — de la primitive cryptographique qui le fonde au déploiement mainnet qui l'anime :
+
+- **Pourquoi une blockchain tient** : les primitives de 00 (hachage, Merkle, preuve de travail, signatures) ne sont pas un hors-sujet historique — elles sont la *raison* pour laquelle un contrat déployé est immuable et vérifiable sans tiers de confiance.
+- **Construire en Solidity** : types, héritage, standards ERC, primitives DeFi, gouvernance — un langage et ses tournures idiomatiques, déployés réellement sur Anvil à chaque étape.
+- **Sécuriser avant de déployer** : tests unitaires, fuzzing, invariants, et surtout la **vérification formelle** (14) — le pont entre l'ingénierie blockchain et la preuve mathématique de correction.
+- **Protéger la vie privée** : ZKP, chiffrement homomorphique, vote E2E vérifiable — montrer que transparence et confidentialité ne sont pas incompatibles sur une chaîne publique.
+- **Élargir le regard** : des paradigmes alternatifs (Vyper sur EVM, XRP, Bitcoin, Move, Solana) puis le passage au monde réel (cross-chain, testnet, mainnet), couronné par le **projet capstone 26** et refermé par l'**épilogue mesuré 27** — la dette d'irréversibilité de la gouvernance, quantifiée sur anvil.
 
 ## Approfondissements
 
-Lecture d'approfondissement : chaque carnet lettré ajoute une dimension à son numéro porteur et suppose un prérequis de plus que le parcours principal. Le palier 07c, qui travaille sous le noyau Lean, est de niveau recherche.
+**Licence et recherche.** Lecture d'approfondissement : chaque carnet lettré ajoute une dimension à son numéro porteur et suppose un prérequis de plus que le parcours principal. Le palier 07c, qui travaille sous le noyau Lean, est de niveau recherche.
 
 ### Autour de 02 — acteurs et institutions
 
@@ -133,9 +244,9 @@ Lecture d'approfondissement : chaque carnet lettré ajoute une dimension à son 
 |--------|----------|-----------------|-------------------|--------|
 | 08b | [MEV et fournisseur de liquidité](02-Solidity-Advanced/SC-08b-MEV-LP-Python.ipynb) | Reprend le noyau de swap de 08, chiffre ce que gagne (frais) et perd (perte non permanente) un déposant, puis simule le sandwich et le backrun pour demander qui paie l'extraction ; tout se fait hors chaîne, sans anvil | Le produit constant de 08 ; Python seul | Approfondissement |
 
-## Sous-séries — découverte
+## Sous-séries
 
-Les dossiers rangent les carnets par thème ; chacun a son propre README au même format que celui-ci, et le parcours principal les traverse dans l'ordre.
+**Tous niveaux.** Les dossiers rangent les carnets par thème ; chacun possède son README, et le parcours principal les traverse dans l'ordre.
 
 | Dossier | Ce qu'on y apprend | Entrée | README |
 |---|---|---|---|
@@ -147,11 +258,39 @@ Les dossiers rangent les carnets par thème ; chacun a son propre README au mêm
 | [05-Alternative-Chains](05-Alternative-Chains/) | Vyper, XRP Ledger, Bitcoin Script, Move, Solana | [18](05-Alternative-Chains/SC-18-Vyper-Python.ipynb) | [README](05-Alternative-Chains/README.md) |
 | [06-Real-World](06-Real-World/) | Interopérabilité, déploiement, projet final, dette d'irréversibilité | [23](06-Real-World/SC-23-Cross-Chain-Python.ipynb) | [README](06-Real-World/README.md) |
 
-## Installation — pratique, tous niveaux
+```text
+SmartContracts/
+├── 00-Foundations/              # Histoire, primitives et setup
+├── 01-Solidity-Foundation/      # Fondements Solidity
+├── 02-Solidity-Advanced/        # Solidity avancé, jetons, DeFi, gouvernance
+├── 03-Foundry-Testing/          # Tests, fuzzing et vérification
+├── 04-Privacy-Cryptography/     # ZKP, chiffrement homomorphe, vote E2E
+├── 05-Alternative-Chains/       # Vyper, XRP, Bitcoin, Move, Solana
+├── 06-Real-World/               # Cross-chain, déploiement testnet/mainnet, épilogue mesuré
+├── foundry-lib/                 # Espace de travail Foundry (forge-std, OpenZeppelin, EntryPoint ERC-4337)
+├── erc20_lean/                  # Lake Lean 4 : invariant de conservation de l'ERC-20
+├── greffe4-vote/                # Projet Foundry du vote sur chaîne (greffe 4)
+├── mon-premier-projet/          # Projet Foundry de démarrage (squelette)
+├── scripts/                     # Setup multi-plateforme (setup.sh, WSL, noyau Jupyter)
+├── requirements.txt             # Dépendances Python
+├── requirements-optional.txt    # Dépendances à contrainte de plateforme ou de compatibilité
+├── web3_tx.py                   # Transaction web3 attendue jusqu'au reçu
+├── forge_helper.py              # Compilation et déploiement via Foundry depuis Python
+├── LEAN_INVENTORY.md            # Modules, pins et mesure des `sorry` du lake
+└── setup_env.py                 # Orchestrateur Python (--setup / --check / --start-anvil / --stop-anvil)
+```
+
+Les projets auxiliaires complètent ces dossiers : [foundry-lib](foundry-lib/) regroupe les dépendances Foundry, [erc20_lean](erc20_lean/README.md) formalise la conservation du jeton, [greffe4-vote](greffe4-vote/) accompagne le vote sur chaîne, et [mon-premier-projet](mon-premier-projet/) fournit un squelette de démarrage. Les [scripts](scripts/README.md), `setup_env.py`, `web3_tx.py` et `forge_helper.py` facilitent l'installation et les expériences.
+
+## Installation
+
+**Pratique.** Préparez l'environnement du noyau avant de suivre les carnets et vérifiez que les exécutables lui sont accessibles.
 
 ### Prérequis
 
 Toutes les dépendances sont décrites dans `requirements.txt` et les scripts de setup `scripts/`. Un environnement Python 3.10+ est requis. Foundry est installé via le script d'installation inclus.
+
+Cette série suppose un **niveau intermédiaire en programmation** :
 
 | Compétence | Utilité dans la série | Niveau requis |
 |------------|---------------------|---------------|
@@ -170,10 +309,12 @@ Les dépendances Python figurent dans [requirements.txt](requirements.txt) ; [re
 
 | Outil | Rôle | Installation |
 |-------|------|--------------|
-| **Foundry** (`forge`, `cast`, `anvil`) | Compiler, tester et déployer ; chaîne locale | `curl -L https://foundry.paradigm.xyz \| bash` puis `foundryup` |
+| **Foundry (`forge`)** | Compilation, tests et déploiement Solidity | `curl -L https://foundry.paradigm.xyz \| bash` puis `foundryup` |
+| **anvil** | Nœud Ethereum local | Inclus dans Foundry |
+| **cast** | Ligne de commande Ethereum : lecture et écriture sur une chaîne | Inclus dans Foundry |
 | **web3.py** | Interagir avec l'EVM depuis Python | `pip install web3` |
 | **py-solc-x** | Compiler du Solidity depuis Python (télécharge `solc`) | `pip install py-solc-x` |
-| **pycryptodome** | Hachage, signatures, courbes | `pip install pycryptodome` |
+| **pycryptodome** | Hachage, signatures, AES, arbres de Merkle | `pip install pycryptodome` |
 | **phe** | Chiffrement de Paillier (additif) | `pip install phe` |
 | **TenSEAL** | CKKS sur des vecteurs chiffrés | `pip install tenseal` |
 | **mpyc** | Calcul multipartite sécurisé | `pip install mpyc` |
@@ -197,7 +338,13 @@ python setup_env.py --check
 python setup_env.py --start-anvil
 ```
 
-Sous Windows, le projet fournit des scripts pour WSL : depuis le dossier de la série dans WSL, exécuter `bash scripts/setup_wsl_smartcontracts.sh`, puis sous PowerShell `./scripts/setup_wsl_kernel.ps1`. Le noyau exécutant les carnets doit pouvoir accéder à `forge` et `anvil` ; consulter [le carnet 01](00-Foundations/SC-01-Setup-Foundry-Python.ipynb) pour les variantes Windows et WSL, et le [README des scripts](scripts/README.md) pour le détail de chaque commande.
+Sous Windows, le projet fournit des scripts pour WSL. Une commande lance le script `setup.sh` dans la distribution Ubuntu, en remplacement du chemin par celui du clone dans cette distribution :
+
+```bash
+wsl -d Ubuntu -- bash /chemin/vers/CoursIA/MyIA.AI.Notebooks/SymbolicAI/SmartContracts/scripts/setup.sh
+```
+
+L'alternative tient en deux étapes : dans WSL, `bash scripts/setup_wsl_smartcontracts.sh` ; puis sous PowerShell, `./scripts/setup_wsl_kernel.ps1`, qui enregistre un noyau affiché comme « Python (SmartContracts WSL + Foundry) ». Sous Linux ou macOS, `setup.sh` enregistre le même sous le nom « Python (SmartContracts + Foundry) » ; les deux portent l'identifiant `smartcontracts`. Le noyau exécutant les carnets doit pouvoir accéder à `forge` et `anvil` ; consulter [le carnet 01](00-Foundations/SC-01-Setup-Foundry-Python.ipynb) pour les variantes Windows et WSL, et le [README des scripts](scripts/README.md) pour le détail de chaque commande. `python setup_env.py --stop-anvil` arrête la chaîne locale.
 
 Le dossier [mon-premier-projet/](mon-premier-projet/) est le projet Foundry de démarrage que le carnet 01 crée ; [foundry-lib/](foundry-lib/) est l'espace de travail Foundry de la série, dont le script de configuration installe les dépendances (forge-std, OpenZeppelin, le contrat EntryPoint ERC-4337) par `forge install`.
 
@@ -205,7 +352,7 @@ Les accès à des testnets nécessitent une connexion réseau et, selon le carne
 
 ### FAQ — installation et diagnostic
 
-**Foundry introuvable (`forge: command not found`).** Installer Foundry, puis vérifier que les exécutables sont joignables depuis l'environnement du noyau :
+**Foundry introuvable (`forge: command not found`).** Les carnets 01 et 12 échouent avec `forge not found` ou `anvil not found`. Installer Foundry, puis vérifier que les exécutables sont joignables depuis l'environnement du noyau :
 
 ```bash
 curl -L https://foundry.paradigm.xyz | bash
@@ -223,25 +370,50 @@ Sous Windows, Foundry s'exécute via WSL : vérifier `which forge && which anvil
 import solcx
 solcx.install_solc("0.8.20")
 print(solcx.get_installed_solc_versions())
+solcx.set_solc_version("0.8.20")
 ```
 
 Si le téléchargement reste bloqué, placer le binaire depuis [github.com/ethereum/solidity/releases](https://github.com/ethereum/solidity/releases) dans le répertoire rendu par `solcx.get_solcx_install_folder()`.
 
-**Anvil inaccessible ou port 8545 occupé.** Vérifier si Anvil tourne déjà (`ps aux | grep anvil`, `tasklist | findstr anvil`) et si le port est pris (`lsof -i :8545`, `netstat -ano | findstr 8545`). Tuer l'instance existante (`pkill anvil`) ou lancer `anvil --port 8546` et adapter l'adresse RPC du carnet.
+**Anvil inaccessible ou port 8545 occupé.** Un `ConnectionRefusedError` survient lors des déploiements à partir du carnet 02. Vérifier si Anvil tourne déjà (`ps aux | grep anvil`, `tasklist | findstr anvil`) et si le port est pris (`lsof -i :8545`, `netstat -ano | findstr 8545`). Tuer l'instance existante (`pkill anvil`) ou lancer `anvil --port 8546` et adapter l'adresse RPC du carnet (`Web3(Web3.HTTPProvider("http://127.0.0.1:8546"))`).
 
-**Transaction refusée.** Les comptes qu'Anvil préfinance à son lancement sont réinitialisés à chaque redémarrage.
+**Transaction refusée.** Les transactions échouent au déploiement. Les comptes qu'Anvil préfinance à son lancement (10000 ETH chacun) sont réinitialisés à chaque redémarrage : si les fonds semblent manquants, redémarrer Anvil.
 
 | Erreur | Cause | Solution |
 |---|---|---|
 | `insufficient funds` | Compte non financé | Redémarrer Anvil ou lancer `anvil --accounts 10 --balance 10000` |
 | `nonce too low` | Nonce déjà utilisé | Lire le nonce courant avec `w3.eth.get_transaction_count(address)` |
+| `replacement fee too low` | Frais insuffisants pour remplacer une transaction | Augmenter le `gasPrice` d'au moins 10 % |
 | `execution reverted` | Condition du contrat non satisfaite | Examiner les `require()` et les données de l'appel |
 
-**Import cryptographique impossible (`Crypto`, `phe`, `tenseal`, `xrpl`).** Vérifier que les paquets sont installés dans l'environnement du noyau : `pycryptodome` fournit `Crypto`, `phe` fournit Paillier, `tenseal` (et non `tensile`) fournit CKKS, `xrpl-py` fournit `xrpl`. Éviter la coexistence de `pycrypto` et `pycryptodome` dans le même environnement : l'ancien écrase l'espace de noms.
+**Import cryptographique impossible (`Crypto`, `phe`, `tenseal`, `xrpl`).** Symptôme : une `ImportError` à l'import de ces modules ; cause : dépendance non installée dans l'environnement du noyau, ou conflit de nom de paquet. Installer les paquets manquants :
 
-**Scripts WSL inaccessibles ou `permission denied`.** Vérifier `wsl --list --verbose`, donner les droits d'exécution au script (`chmod +x`) et citer les chemins contenant des espaces. Cloner le dépôt directement dans le système de fichiers WSL reste une alternative à `/mnt/c`.
+```bash
+pip uninstall pycrypto   # si installé par erreur
+pip install pycryptodome # fournit Crypto ; attention, pas pycrypto, obsolète
+pip install tenseal      # nom du paquet = tenseal, PAS tensile
+pip install phe          # Paillier
+pip install xrpl-py      # XRP
+```
 
-## Pour aller plus loin — recherche
+Si `import Crypto` échoue alors que `pycryptodome` est installé, vérifier que `pycrypto` n'est pas installé en parallèle : il écrase l'espace de noms. Désinstaller `pycrypto` et réinstaller `pycryptodome`.
+
+**Scripts WSL inaccessibles ou `permission denied`.** Les scripts `setup.sh` ou `setup_wsl_smartcontracts.sh` échouent sous Windows. Vérifier `wsl --list --verbose`, donner les droits d'exécution au script (`chmod +x`) et citer les chemins contenant des espaces :
+
+```bash
+wsl -d Ubuntu -- chmod +x /chemin/vers/CoursIA/MyIA.AI.Notebooks/SymbolicAI/SmartContracts/scripts/setup.sh
+wsl -d Ubuntu -- bash /chemin/vers/CoursIA/MyIA.AI.Notebooks/SymbolicAI/SmartContracts/scripts/setup.sh
+```
+
+Cloner le dépôt directement dans le système de fichiers WSL (`~/CoursIA/`) plutôt que sous `/mnt/c` reste une alternative.
+
+### Outils propres à la série
+
+**Tous niveaux.** Deux modules à la racine de la série factorisent ce que les carnets répètent. [`web3_tx.py`](web3_tx.py) fournit `transact_and_wait` : sous anvil, un envoi revient dès que la transaction est acceptée dans la mempool, sans attendre son minage ; la fonction attend le reçu et vérifie son `status`, pour qu'un échec d'exécution ne passe pas pour un succès. [`forge_helper.py`](forge_helper.py) compile et déploie par Foundry (`forge_compile`, `forge_compile_and_deploy`) depuis l'espace de travail [foundry-lib/](foundry-lib/), dont le `foundry.lock` épingle forge-std, OpenZeppelin et le contrat EntryPoint ERC-4337 ; le `solc` y est fixé à la version 0.8.28, optimiseur activé.
+
+## Pour aller plus loin
+
+**Recherche.** Les rapprochements suivants permettent de poursuivre le parcours au-delà des démonstrations locales, en distinguant les modèles et les garanties.
 
 ### Limites connues
 
@@ -252,22 +424,48 @@ Si le téléchargement reste bloqué, placer le binaire depuis [github.com/ether
 
 ### Formalisations Lean
 
-Le lake [`erc20_lean`](erc20_lean/README.md) formalise l'invariant de conservation d'un jeton fongible : la somme des soldes égale l'offre totale, et chaque opération standard (`transfer`, `mint`, `burn`) le préserve. Le carnet 07b le cite sans l'exécuter ; le carnet 07c visite ses modules sous le noyau Lean. Modules, toolchain et mesure des `sorry` vivent dans [`LEAN_INVENTORY.md`](LEAN_INVENTORY.md), qui n'est pas recopié ici.
+Le lake [`erc20_lean`](erc20_lean/README.md) formalise l'invariant de conservation d'un jeton fongible : la somme des soldes égale l'offre totale, et chaque opération standard (`transfer`, `mint`, `burn`) le préserve. Le carnet 07b le cite sans l'exécuter ; le carnet 07c visite ses modules sous le noyau Lean. Les [compagnons de la série VERIF](../Lean/VERIF/README.md) reprennent cette distinction entre observation de traces et preuve native. Modules, toolchain et mesure des `sorry` vivent dans [`LEAN_INVENTORY.md`](LEAN_INVENTORY.md), qui n'est pas recopié ici.
 
 ### Ponts avec les autres séries
 
-| Série | Ce que le pont apporte |
-|---|---|
-| [Lean](../Lean/README.md) | Le carnet 14 oppose les solveurs SMT, automatiques mais bornés, à la preuve interactive ; [Lean-07](../Lean/Lean-07-LLM-Integration-Lean-Python.ipynb), [Lean-08](../Lean/Lean-08-Agentic-Proving-Python.ipynb) et [Lean-09](../Lean/Lean-09-SK-Multi-Agents-Lean-Python.ipynb) portent le même paradigme d'assistance par modèle de langage que le carnet 11, appliqué aux preuves |
-| [Théorie des jeux](../../GameTheory/README.md) | Le vote sur chaîne (09, 17) rencontre ses limites formelles : [Arrow.lean](../../GameTheory/SocialChoice/social_choice_core_lean/SocialChoice/Arrow.lean) et [Voting.lean](../../GameTheory/SocialChoice/social_choice_core_lean/SocialChoice/Voting.lean) ; la mesure des `sorry` est dans [l'inventaire Lean de GameTheory](../../GameTheory/LEAN_INVENTORY.md) |
-| [Probabilités](../../Probas/README.md) | La théorie de la décision (index de Gittins, échantillonnage de Thompson) pour raisonner sur des choix de paramètres face à un marché incertain : slippage, garanties, réserves |
-| [La mer qui monte](../../../docs/cadrage/grothendieckian-lens.md) | Une grille de lecture grothendieckienne du dépôt : changement de représentation, certification A/B/C |
+Les techniques de vérification formelle de cette série (le carnet 14, le fuzzing du carnet 13) complètent les méthodes de preuve formelle de la série Lean : deux approches de la même idée -- prouver mathématiquement la correction d'un programme. Les mécanismes de vote et de gouvernance on-chain (09, 17) sont des instances concrètes des résultats formels de la série GameTheory, et la gestion des incertitudes on-chain (réserves DeFi, slippage, garanties) s'appuie sur les mêmes outils de décision que la série Probas.
 
-La série se tient ainsi au croisement de trois préoccupations que peu de séries du dépôt réunissent : la **confiance** (tests Foundry, fuzzing, vérification formelle), la **confidentialité** (preuves à divulgation nulle, chiffrement homomorphique, vote de bout en bout) et la **décision collective** (gouvernance DAO, vote, théorème d'Arrow).
+| Carnet | Série voisine | Ce que le pont apporte |
+|---|---|---|
+| SC-12 Foundry Testing | [Lean](../Lean/README.md) (types dépendants, Curry-Howard) | Vérification formelle = même ambition (prouver la correction), deux faces : SMT automatique (SMTChecker) vs interactif expressif (Lean 4) |
+| SC-14 Formal Verification | [Lean](../Lean/README.md) + [GameTheory](../../GameTheory/README.md) ([`GameTheory/SocialChoice/social_choice_core_lean/SocialChoice/`](../../GameTheory/SocialChoice/social_choice_core_lean/SocialChoice/)) | Pont vérification : Certora/SMTChecker prouvent les invariants Solidity ; Lean 4 prouve les théorèmes économiques (Arrow, Voting). Même méthodologie, deux domaines |
+| SC-15 ZKP / SC-16 HE / SC-17 E2E Voting | [Lean](../Lean/README.md) | Cryptographie avancée : ZKP = preuve sans divulgation ; HE = calcul sur chiffré ; vote E2E = anonymat + vérifiabilité. Les propriétés que ces carnets vérifient sur des exemples relèvent, côté Lean, de la preuve interactive, dont le carnet 07c montre le geste sur l'invariant ERC-20 |
+| SC-11 LLM-Assisted Contracts | [ArgumentAnalysis](../ArgumentAnalysis/README.md) | Un modèle de langage propose du Solidity ; la structure des prompts et le contrôle par compilation et test sur une EVM locale reprennent la même articulation entre proposition d'un modèle et vérification par un outil |
+| SC-11 LLM-Assisted Contracts | [Lean-07](../Lean/Lean-07-LLM-Integration-Lean-Python.ipynb), [Lean-08](../Lean/Lean-08-Agentic-Proving-Python.ipynb), [Lean-09](../Lean/Lean-09-SK-Multi-Agents-Lean-Python.ipynb) | Le même paradigme d'assistance par modèle de langage, appliqué à la génération de smart contracts d'un côté, aux preuves de l'autre |
+| SC-9 DAO Governance / SC-17 E2E Voting | [GameTheory](../../GameTheory/README.md) ([Arrow.lean](../../GameTheory/SocialChoice/social_choice_core_lean/SocialChoice/Arrow.lean), [Voting.lean](../../GameTheory/SocialChoice/social_choice_core_lean/SocialChoice/Voting.lean)) | Les hypothèses du théorème d'Arrow éclairent les limites de certaines règles de choix social ; elles doivent être vérifiées avant de les appliquer à un vote donné. Des propriétés de règles de vote (ensemble de Banks, monotonie, STV) sont étudiées dans Voting.lean. Le chiffrement homomorphique (16) et les ZKP (15) sont les briques cryptographiques qui rendent le vote E2E possible |
+| SC-15 ZK-SNARKs / SC-23 Cross-Chain Bridges | [SemanticWeb](../SemanticWeb/README.md) | Une ontologie OWL ou des contraintes SHACL décrivent un domaine comme une interface décrit un contrat : les deux séries séparent la définition des connaissances de leur vérification |
+| 07, 07b et 07c | [Lean — companions VERIF](../Lean/VERIF/README.md) | [VERIF-02](../Lean/VERIF/VERIF-02-ERC20-Invariant-Companion.ipynb) démontre l'invariant que 07b observe sur des traces ; [VERIF-03](../Lean/VERIF/VERIF-03-Lean-ERC20-Native-Companion.ipynb) en donne la version native |
+| 08 et 09 | [Probas — Décision](../../Probas/DecisionTheory/README.md) | Minimax Regret ([DecPyMC-06](../../Probas/DecisionTheory/DecPyMC/DecPyMC-06-Expert-Systems.ipynb)), indice de Gittins ([DecInfer-07b](../../Probas/DecisionTheory/DecInfer/DecInfer-07b-Lean-Gittins.ipynb)) et échantillonnage de Thompson ([DecInfer-08](../../Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.ipynb)) : choisir des paramètres (slippage, garanties, réserves) sous incertitude |
+| 09 et 17 | [Tweety](../Tweety/README.md) | Les préférences et règles de vote ([Tweety-09](../Tweety/Tweety-09-Preferences-Python.ipynb)) donnent leur formalisme aux mécanismes de vote exécutés sur chaîne |
+| 02b et 26 | [ICT — Greffe 4](../../IIT/ICT-Series/ICT-Greffe4-VoteOnChain-Python.ipynb) | Ferme la boucle argumentation → choix social → SmartContracts en branchant le graphe argumentatif, les règles de vote et le comptage exécutable ; pilote le projet [`greffe4-vote`](greffe4-vote/) |
+| Tous | [La mer qui monte](../../../docs/cadrage/grothendieckian-lens.md) | Une grille de lecture grothendieckienne du dépôt (changement de représentation, certification A/B/C) |
 
-Les outils changent — Solidity évoluera, de nouvelles chaînes émergeront — mais le triptyque *construire → tester → prouver* reste : c'est lui que vous emportez au-delà de cette série.
+La mesure des `sorry` des fichiers Lean cités vit dans [l'inventaire Lean de GameTheory](../../GameTheory/LEAN_INVENTORY.md), non recopiée ici.
 
-## Ressources — tous niveaux
+Là où Planners est le carrefour **simulation/proof intra-série** (Python ⇄ Lean 4 sur l'admissibilité d'heuristique), SmartContracts est le carrefour **trust/privacy inter-séries** : la **confiance** (vérification formelle Lean + tests Foundry + fuzzing), la **confidentialité** (ZKP + chiffrement homomorphe + vote E2E), et la **décision collective** (Arrow + Voting + DAOs).
+
+Le parcours fait avancer la **frontière de vérification** à mesure que les paradigmes de blockchain se succèdent — de Bitcoin aux L2 et aux rollups à preuve succincte — : tests unitaires → fuzzing → vérification formelle SMT → potentielle preuve Lean. Chaque carnet est un maillon du triptyque *construire → tester → prouver*.
+
+### Prochaines étapes
+
+- **Consolidez avec le capstone** : si vous êtes arrivé au bout du parcours recommandé, le [carnet 26](06-Real-World/SC-26-Final-Project-Python.ipynb) intègre l'ensemble (conception → Solidity → tests → vérification → déploiement). C'est le livrable qui transforme la lecture en compétence.
+- **Approfondissez la vérification formelle** : le carnet 14 ouvre la porte de la série **[Lean](../Lean/README.md)** — où les solveurs SMT automatiques mais bornés laissent place à la preuve interactive expressive (types dépendants, Curry-Howard). Deux faces d'une même ambition : certifier la correction d'un programme.
+- **Croisez avec la théorie des jeux** : les mécanismes de gouvernance on-chain (09, 17) rencontrent leurs limites formelles dans le **théorème d'Arrow** (formalisé dans la série [GameTheory](../../GameTheory/README.md)) et la théorie du choix social. Comprendre *pourquoi* un design de vote est fondamentalement imparfait est aussi important que savoir l'implémenter.
+- **Décidez sous incertitude** : la conception de contrats robustes face à des marchés incertains (slippage, garanties, réserves) relève du **Minimax Regret et de la décision sous incertitude** traités dans la série [Probas](../../Probas/DecisionTheory/README.md).
+- **Spécialisez-vous en sécurité** : le parcours Security-first ci-dessus est la base d'un cheminement vers l'audit de smart contracts — relire alors 12, 13 et 14 non comme des carnets, mais comme une liste d'attaques à anticiper.
+
+### Le fil rouge
+
+Le titre annonce un fil — *des cypherpunks aux blockchains modernes* — que le capstone referme. Mais le sous-titre implicite de la série est ailleurs : **rendre un smart contract digne de confiance**. Les outils changent (Solidity évoluera, de nouvelles chaînes émergeront), mais le triptyque *construire → tester → prouver* reste. C'est lui que vous emportez au-delà de cette série.
+
+## Ressources
+
+**Tous niveaux.** Les sources ci-dessous prolongent les carnets : articles fondateurs, documentations des outils et documents du dépôt.
 
 ### Références académiques
 
@@ -294,9 +492,15 @@ Les outils changent — Solidity évoluera, de nouvelles chaînes émergeront �
 ### Dans le dépôt
 
 - [README de la série SymbolicAI](../README.md) — l'arc au-dessus de SmartContracts
+- [README du lake erc20_lean](erc20_lean/README.md) — l'invariant de conservation et ses modules
+- [Compagnons VERIF de la série Lean](../Lean/VERIF/README.md) — observation de traces et preuve native de l'invariant ERC-20
 - [Inventaire Lean de la série](LEAN_INVENTORY.md) — modules, pins et mesure des `sorry`
 - [Principe des vitesses de lecture](../../../README.md#choisir-sa-vitesse-de-lecture) — à la racine du dépôt
 - [Catalogue du dépôt](../../../COURSE_CATALOG.generated.md) — décompte des carnets et maturité de la série, régénérés automatiquement
+
+## Licence
+
+**Tous niveaux.** Le dépôt est distribué sous la [licence MIT](../../../LICENSE) ; consultez son texte pour les conditions applicables.
 
 ---
 
