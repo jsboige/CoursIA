@@ -157,6 +157,28 @@ def test_refuses_out_that_contains_repo(hub, capsys):
     assert "REFUS" in capsys.readouterr().err
 
 
+def test_refuses_report_inside_repo(hub, capsys):
+    # Review 6126785086 : sans ce temoin, retirer `--report` du controle des
+    # destinations laissait la suite verte et ecrivait le rapport dans le hub.
+    before = sorted(p.relative_to(hub).as_posix() for p in hub.rglob("*"))
+    inside = hub / "translations" / "report.json"
+    rc = g.main(["--lang", "en", "--repo-root", str(hub), "--report", str(inside)])
+    assert rc == 2
+    captured = capsys.readouterr()
+    assert "REFUS" in captured.err and "--report" in captured.err
+    assert captured.out == ""
+    assert not inside.exists()
+    assert sorted(p.relative_to(hub).as_posix() for p in hub.rglob("*")) == before
+
+
+def test_refuses_report_that_contains_repo(hub, capsys):
+    rc = g.main(["--lang", "en", "--repo-root", str(hub), "--report", str(hub.parent)])
+    assert rc == 2
+    captured = capsys.readouterr()
+    assert "REFUS" in captured.err and "--report" in captured.err
+    assert hub.parent.is_dir()
+
+
 def test_refuses_unknown_language(hub, capsys):
     rc = g.main(["--lang", "xx", "--repo-root", str(hub)])
     assert rc == 2
