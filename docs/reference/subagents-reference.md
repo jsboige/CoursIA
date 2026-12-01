@@ -10,7 +10,7 @@ Les sous-agents définis dans [.claude/agents/](../../.claude/agents/) sont des 
 
 ## Lecteur gratuit — `swift-reader` (mandat user 2026-10-27)
 
-`swift-reader` est un lecteur **en lecture seule**. Son fichier fixe le modèle `qwen3.6-35b-a3b`, l'alias que claudish route vers Swift, le vLLM local. C'est le seul sous-agent qui ne coûte rien. On l'appelle par `Agent(subagent_type: "swift-reader")`, **sans** argument `model` : un argument `model` écrase celui du fichier, et l'appel tourne alors sur un autre modèle sans que le nom de l'agent le dise.
+`swift-reader` est un lecteur **en lecture seule**. Son fichier fixe l'alias `qwen3.6-35b-a3b`, que claudish route vers Swift, le vLLM local. Ce nom servi est hérité d'un ancien MoE : le modèle chargé est Swift 1.5, un finetune dense de Qwen3.8-27B ([cluster-agents.md](cluster-agents.md), § « GPU d'ai-01 »). C'est le seul sous-agent qui ne coûte rien. On l'appelle par `Agent(subagent_type: "swift-reader")`, **sans** argument `model` : un argument `model` écrase celui du fichier, et l'appel tourne alors sur un autre modèle sans que le nom de l'agent le dise.
 
 **Suspendu depuis le 2026-11-05** (mandat user : plus de Swift en sous-agent) — la fiche est conservée pour l'historique ; le défaut est `sonnet` ou `haiku` ([model-delegation.md](../../.claude/rules/model-delegation.md), point 2).
 
