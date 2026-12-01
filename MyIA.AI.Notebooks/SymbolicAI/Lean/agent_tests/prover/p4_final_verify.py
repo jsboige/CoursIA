@@ -1050,7 +1050,16 @@ def _type_probe_source(tag: int, probe_name: str) -> str:
     )
 
 
-def _split_probe_output(rc: int, text: str, count: int) -> list:
+def _stderr_failure(err: str):
+    """The first line of ``err`` that reads as a failure, or ``None``."""
+    for line in err.splitlines():
+        lowered = line.lower()
+        if any(marker in lowered for marker in _CHECK_FAILURE_MARKERS):
+            return line.strip()
+    return None
+
+
+def _split_probe_output(rc: int, out: str, count: int, err: str = "") -> list:
     """Per-probe output of one batched Lean run, oldest marker ignored.
 
     Returns ``count`` strings in probe order, each what a single-probe run
@@ -1061,13 +1070,26 @@ def _split_probe_output(rc: int, text: str, count: int) -> list:
     identifier`` for a candidate name) fails that probe only -- the others
     keep their output, and the run's exit code, which Lean sets from the
     last error, is not read.
+
+    A type is read from ``out`` only. ``err`` belongs to no probe: it is
+    the channel of the tools around Lean (measured, v4.33.0 -- ``lake env``
+    reports there each dependency it resolves, ``info: plausible: checking
+    out revision '…'``, after Lean's own output is complete). Glued to the
+    last probe, that text became part of its type and two identical types
+    read as drifted. What Lean says about the file and about a probe --
+    errors included -- is on ``out``, in position. A failure marker on
+    ``err`` is still read, and fails every probe: a run whose tooling
+    reported an error is not a reading of any statement.
     """
     if rc in _RUN_FAILURE_TEXT:
-        detail = text.strip()[-300:]
+        detail = f"{out}\n{err}".strip()[-300:]
         suffix = f": {detail}" if detail else ""
         return [_RUN_FAILURE_TEXT[rc] + suffix] * count
-    marks = list(_PROBE_MARKER_LINE_RE.finditer(text))
-    head = text[: marks[0].start()] if marks else text
+    stderr_failure = _stderr_failure(err)
+    if stderr_failure is not None:
+        return [f"error: the run reported on stderr ({stderr_failure})"] * count
+    marks = list(_PROBE_MARKER_LINE_RE.finditer(out))
+    head = out[: marks[0].start()] if marks else out
     file_error = _FILE_ERROR_RE.search(head)
     if file_error is not None:
         stop = head.find("\n", file_error.start())
@@ -1075,10 +1097,10 @@ def _split_probe_output(rc: int, text: str, count: int) -> list:
         return [f"error: the file itself does not elaborate ({line.strip()})"] * count
     slices = ["error: the probe printed no marker"] * count
     for index, mark in enumerate(marks):
-        end = marks[index + 1].start() if index + 1 < len(marks) else len(text)
+        end = marks[index + 1].start() if index + 1 < len(marks) else len(out)
         tag = int(mark.group(1))
         if 0 <= tag < count:
-            slices[tag] = text[mark.end() : end]
+            slices[tag] = out[mark.end() : end]
     return slices
 
 
@@ -1089,7 +1111,9 @@ def _lake_lean_probe_runner(filepath: str):
     file followed by every probe: the gate asks for several names (two
     candidates per declaration, several declarations) and a run per name
     would re-elaborate the file each time. ``(rc, out, err)`` follows the
-    shared client contract -- ``-1`` timeout, ``-2`` organ refused.
+    shared client contract -- ``-1`` timeout, ``-2`` organ refused. The two
+    streams stay apart: the caller reads types from ``out`` (see
+    ``_split_probe_output``).
     """
     from lean_server import _lake_build_timeout_s, _organ_run
     from prover.lean_utils import resolve_lake_module
@@ -1111,7 +1135,7 @@ def _lake_lean_probe_runner(filepath: str):
                 int(_lake_build_timeout_s()), stdin_file=handle.name)
         finally:
             Path(handle.name).unlink(missing_ok=True)
-        return rc, f"{out}\n{err}"
+        return rc, out, err
 
     return run_probes
 
@@ -1137,9 +1161,9 @@ class _ProbeOutputs:
         if content not in self._sides:
             if self._run_probes is None:
                 self._run_probes = _lake_lean_probe_runner(self._filepath)
-            rc, text = self._run_probes(content, self._names)
+            rc, out, err = self._run_probes(content, self._names)
             self._sides[content] = _split_probe_output(
-                rc, text, len(self._names))
+                rc, out, len(self._names), err)
         return self._sides[content][self._names.index(probe_name)]
 
 
@@ -1800,7 +1824,7 @@ def _verdict_integrity_decision(filepath: str, original_content: str,
     controls every theorem/lemma that lost a sorry; ``PROVED`` requires all
     of them.
 
-    ``run_probes(content, probe_names) -> (rc, output)`` is the Lean run,
+    ``run_probes(content, probe_names) -> (rc, out, err)`` is the Lean run,
     injected for the tests; the default is the confined ``lake env lean``
     runner built from ``filepath``. Nothing is run when the statement and
     everything above it are byte-identical and no statement carries a

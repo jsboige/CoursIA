@@ -48,7 +48,7 @@ class FakeLean:
         types = self.outputs[content]
         return 0, "".join(
             f"COURSIA_TYPE_PROBE_V1 {tag}\n{types[name]}\n"
-            for tag, name in enumerate(names))
+            for tag, name in enumerate(names)), ""
 
 
 def decide(original, current, runner=None):
@@ -452,7 +452,7 @@ def test_ambiguous_declaration_refuses_and_leaves_the_file():
 def test_runner_failure_is_not_a_proof(rc):
     original = "theorem t : True := by\n  sorry\n"
     current = "theorem t (h : True) : True := by\n  trivial\n"
-    result = decide(original, current, lambda content, names: (rc, ""))
+    result = decide(original, current, lambda content, names: (rc, "", ""))
     assert (result["reason"], result["restore"]) == ("elaboration_error", False)
 
 
@@ -464,7 +464,7 @@ def test_a_failed_run_is_refused_even_when_its_text_looks_complete(rc):
     original = "theorem t : True := by\n  sorry\n"
     current = "theorem t (h : True) : True := by\n  trivial\n"
     text = "COURSIA_TYPE_PROBE_V1 0\nt : True\n"
-    result = decide(original, current, lambda content, names: (rc, text))
+    result = decide(original, current, lambda content, names: (rc, text, ""))
     assert (result["reason"], result["restore"]) == ("elaboration_error", False)
     assert p4._split_probe_output(rc, text, 1)[0].startswith(p4._RUN_FAILURE_TEXT[rc])
 
@@ -473,7 +473,7 @@ def test_silent_run_is_not_a_proof():
     """No marker: the gate reads nothing, and an unread type is no proof."""
     original = "theorem t : True := by\n  sorry\n"
     current = "theorem t (h : True) : True := by\n  trivial\n"
-    result = decide(original, current, lambda content, names: (0, ""))
+    result = decide(original, current, lambda content, names: (0, "", ""))
     assert result["reason"] == "elaboration_error"
 
 
@@ -640,8 +640,77 @@ def test_probe_output_ignores_a_tag_out_of_range():
 
 @pytest.mark.parametrize("rc", [-1, -2])
 def test_probe_output_turns_a_runner_failure_into_an_error_text(rc):
-    slices = p4._split_probe_output(rc, "", 3)
+    slices = p4._split_probe_output(rc, "", 3, "TIMEOUT after 600s")
     assert len(set(slices)) == 1 and slices[0].startswith("error:")
+    assert "TIMEOUT" in slices[0], "The organ's reason is in err."
+
+
+# What the confined organ returned on the first real run through the gate
+# (Lean 4.33.0, ``lake env lean --stdin``, #29847): Lean's own output on
+# ``out``, and on ``err`` Lake's report of the dependencies it resolved --
+# two of the eight lines measured. Lake logs to stderr by default
+# (``LogConfig.out : OutStream := .stderr``, Lake/Util/Log.lean), and the
+# organ reads the two channels apart.
+MEASURED_OUT = (
+    "<stdin>:1:8: warning: declaration uses `sorry`\n"
+    "COURSIA_TYPE_PROBE_V1 0\n"
+    "t : ∀ (n : Nat), @Eq.{1} Nat n n\n")
+MEASURED_ERR = (
+    "info: plausible: checking out revision 'b7eb3304aeae834b12dda98993a37f6a41f6f0bb'\n"
+    "info: Cli: checking out revision '6130a47896ce867c6a4a55373441e59e565bad0f'\n")
+
+
+def test_lake_progress_on_stderr_is_not_part_of_the_type(monkeypatch):
+    """The false refusal of the first real run: two identical types read as
+    drifted, because the tool's stderr was glued to the last probe. Through
+    the real runner -- only the organ is faked, with the measured channels."""
+    import lean_server
+    import prover.lean_utils as lean_utils
+
+    seen = []
+
+    def measured_run(project, cmd_args, timeout, stdin_file=None):
+        payload = Path(stdin_file).read_text(encoding="utf-8")
+        seen.append("sorry" in payload)
+        # The entry file: Lake resolved its dependencies. Then: nothing.
+        return (0, MEASURED_OUT, MEASURED_ERR) if seen[-1] else (0, MEASURED_OUT, "")
+
+    monkeypatch.setattr(lean_server, "_organ_run", measured_run)
+    monkeypatch.setattr(lean_utils, "resolve_lake_module", lambda path: ("/lake", "M"))
+    original = "theorem t : ∀ n : Nat, n = n := by\n  sorry\n"
+    current = "theorem t (n : Nat) : n = n := by\n  rfl\n"
+    result = decide(original, current, p4._lake_lean_probe_runner("/lake/M.lean"))
+    assert seen == [True, False]
+    assert result["status"] == "PROVED"
+    assert result["checks"][0]["elaborated"] is True
+    assert result["checks"][0]["detail"] == "elaborated type identical"
+    slice_ = p4._split_probe_output(0, MEASURED_OUT, 1, MEASURED_ERR)[0]
+    assert slice_.strip() == "t : ∀ (n : Nat), @Eq.{1} Nat n n"
+
+
+def test_stderr_holds_no_probe_output():
+    """A marker on stderr forges nothing, and a failure there fails every
+    probe -- not the last one only, which is where stderr used to land."""
+    forged = "COURSIA_TYPE_PROBE_V1 0\nt : False → True\n"
+    first, last = p4._split_probe_output(
+        0, "COURSIA_TYPE_PROBE_V1 0\nt : True\nCOURSIA_TYPE_PROBE_V1 1\nu : Nat\n",
+        2, forged)
+    assert (first.strip(), last.strip()) == ("t : True", "u : Nat")
+    failed = p4._split_probe_output(
+        0, "COURSIA_TYPE_PROBE_V1 0\nt : True\nCOURSIA_TYPE_PROBE_V1 1\nu : Nat\n",
+        2, "info: plausible: checking out revision 'b7eb'\nerror: no lakefile\n")
+    assert all("stderr" in item and "no lakefile" in item for item in failed)
+
+
+def test_a_quiet_stderr_and_a_warning_change_nothing():
+    """stderr empty, and a warning on it: neither is a failure, and the
+    warning on ``out`` after the last type stays in that probe's slice."""
+    text = ("COURSIA_TYPE_PROBE_V1 0\nt : True\r\n"
+            "COURSIA_TYPE_PROBE_V1 1\r\n"
+            "u : Nat\r\nwarning: declaration uses `sorry`\r\n")
+    first, second = p4._split_probe_output(1, text, 2, "warning: [lakefile] old syntax\n")
+    assert first.strip() == "t : True"
+    assert "u : Nat" in second and "declaration uses" in second
 
 
 def test_type_text_reads_the_name_asked_and_no_other():
@@ -704,9 +773,9 @@ def test_probe_runner_sends_the_whole_file_then_every_probe(monkeypatch):
     monkeypatch.setattr(lean_server, "_lake_build_timeout_s", lambda: 900.0)
     monkeypatch.setattr(lean_utils, "resolve_lake_module",
                         lambda path: ("/lake", "M"))
-    rc, text = p4._lake_lean_probe_runner("/lake/M.lean")(
+    rc, out, err = p4._lake_lean_probe_runner("/lake/M.lean")(
         "theorem t : True := by\n  sorry", ["t", "u"])
-    assert (rc, text) == (0, "out\nerr")
+    assert (rc, out, err) == (0, "out", "err"), "The two channels stay apart."
     assert seen["project"] == "/lake"
     assert seen["cmd_args"] == ["lake", "env", "lean", "--stdin"]
     assert seen["timeout"] == 900
@@ -725,7 +794,7 @@ def test_default_runner_is_built_on_the_first_ask_only(monkeypatch, tmp_path):
 
     def fake_builder(path):
         built.append(path)
-        return lambda content, names: (0, "COURSIA_TYPE_PROBE_V1 0\nt : True\n")
+        return lambda content, names: (0, "COURSIA_TYPE_PROBE_V1 0\nt : True\n", "")
 
     monkeypatch.setattr(p4, "_lake_lean_probe_runner", fake_builder)
     target = str(tmp_path / "M.lean")
