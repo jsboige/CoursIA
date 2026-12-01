@@ -45,11 +45,19 @@ Garanties, toutes fail-closed (rc 2, rien ecrit) :
    nbformat de la source ; `papermill` et `language_info.name` ne sont pas
    retouches. Un identifiant est donne aux cellules markdown nouvelles, et
    seulement a elles ; l'unicite des identifiants est verifiee par fichier.
+   Une source nbformat < 4.5 n'a pas d'identifiants de cellule : ses
+   cellules nouvelles n'en recoivent pas, et un `id` explicite du plan est
+   refuse (il rendrait la sortie invalide pour sa version).
 5. CHEMINS -- deux sorties au meme chemin sont refusees ; une sortie egale
    au carnet source exige `--allow-in-place MOTIF` (c'est le cas du capstone
    qui garde le nom d'origine) ; une sortie qui remplace un fichier existant
    exige `--overwrite MOTIF`. Le dry-run annonce chaque remplacement par
    `ECRASE`.
+6. TOUT OU RIEN -- `--apply` ecrit chaque sortie dans un fichier d'attente
+   voisin (`.split-tmp`), relit ces fichiers et rejoue la preuve d'identite
+   sur eux. Les cibles ne sont remplacees qu'une fois toutes les preuves
+   tenues, le carnet source en dernier ; un echec retire les fichiers
+   d'attente et laisse les cibles intactes.
 
 Perimetre volontaire : l'organe ne reecrit ni les titres, ni les liens, ni
 les sommaires des cellules deplacees, et ne met pas a jour le README. Ces
@@ -63,6 +71,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -105,6 +114,15 @@ def read_source(path: Path) -> tuple[str, dict[str, Any]]:
 
 def _digest(cell: dict[str, Any]) -> str:
     return hashlib.sha256(json.dumps(cell, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
+
+
+def _serialize(nb: dict[str, Any]) -> bytes:
+    return json.dumps(nb, indent=1, ensure_ascii=False).encode("utf-8")
+
+
+def _has_cell_ids(nb: dict[str, Any]) -> bool:
+    """Les identifiants de cellule existent a partir de nbformat 4.5."""
+    return (int(nb.get("nbformat", 4)), int(nb.get("nbformat_minor", 0))) >= (4, 5)
 
 
 def build(plan: dict[str, Any], nb: dict[str, Any], plan_dir: Path, source_path: Path,
@@ -169,6 +187,15 @@ def build(plan: dict[str, Any], nb: dict[str, Any], plan_dir: Path, source_path:
                 text = str(item["markdown"]).strip("\n")
                 if not text.strip():
                     raise PlanError(f"{rel}: cellule markdown vide declaree")
+                if not _has_cell_ids(nb):
+                    if item.get("id"):
+                        raise PlanError(
+                            f"{rel}: identifiant {item['id']!r} declare, mais la source est en nbformat "
+                            f"{nb.get('nbformat')}.{nb.get('nbformat_minor')} (identifiants a partir de 4.5)"
+                        )
+                    cells.append({"cell_type": "markdown", "metadata": {}, "source": [text]})
+                    provenance.append(None)
+                    continue
                 ident = item.get("id") or "split-" + hashlib.sha256(text.encode()).hexdigest()[:12]
                 if not ID_RE.match(ident):
                     raise PlanError(f"{rel}: identifiant {ident!r} non conforme nbformat")
@@ -180,6 +207,8 @@ def build(plan: dict[str, Any], nb: dict[str, Any], plan_dir: Path, source_path:
         seen: set[str] = set()
         for c in cells:
             ident = c.get("id")
+            if ident is None:  # nbformat < 4.5 : pas d'identifiant, rien a comparer
+                continue
             if ident in seen:
                 raise PlanError(f"{rel}: identifiant {ident!r} en double")
             seen.add(ident)
@@ -253,17 +282,36 @@ def main(argv: list[str] | None = None) -> int:
         if out["replaces"]:
             print(f"  ECRASE {'le carnet source' if out['path'] == source_path.resolve() else 'un fichier existant'}"
                   f" : {out['path']}")
-        if args.apply:
+    if not args.apply:
+        print("dry-run : rien ecrit")
+        return RC_OK
+
+    # Garantie 6 : toutes les sorties passent par un fichier d'attente relu
+    # avant qu'une seule cible soit remplacee. Le carnet source, s'il est
+    # une sortie, est remplace en dernier.
+    rewritten_keys = set(plan.get("rewritten") or {})
+    ordered = sorted(outputs, key=lambda o: o["path"] == source_path)
+    staged: list[tuple[Path, Path]] = []
+    try:
+        for out in ordered:
+            stage = out["path"].with_name(out["path"].name + ".split-tmp")
             out["path"].parent.mkdir(parents=True, exist_ok=True)
-            out["path"].write_bytes(json.dumps(out["nb"], indent=1, ensure_ascii=False).encode("utf-8"))
-            reread = json.loads(out["path"].read_bytes().decode("utf-8"))
+            stage.write_bytes(_serialize(out["nb"]))
+            staged.append((stage, out["path"]))
+            reread = json.loads(stage.read_bytes().decode("utf-8"))
             for cell, i in zip(reread["cells"], out["provenance"]):
-                if i is None or str(i) in (plan.get("rewritten") or {}):
+                if i is None or str(i) in rewritten_keys:
                     continue
                 if _digest(cell) != _digest(nb["cells"][i]):
-                    print(f"split_notebook: IDENTITE -- {out['path'].name}: cellule d'origine {i} alteree")
-                    return RC_FINDINGS
-    print("aplique" if args.apply else "dry-run : rien ecrit")
+                    raise PlanError(f"IDENTITE -- {out['path'].name}: cellule d'origine {i} alteree")
+    except (PlanError, OSError, ValueError) as exc:
+        for stage, _ in staged:
+            stage.unlink(missing_ok=True)
+        print(f"split_notebook: {exc} ; aucune cible remplacee")
+        return RC_FINDINGS
+    for stage, target in staged:
+        os.replace(stage, target)
+    print("aplique")
     return RC_OK
 
 

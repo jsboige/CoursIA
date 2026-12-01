@@ -169,3 +169,48 @@ def test_refuses_two_outputs_on_one_path(tmp_path, capsys):
     assert sn.main([str(plan), "--apply"]) == sn.RC_FINDINGS
     assert "chemin de sortie en double" in capsys.readouterr().out
     assert not (tmp_path / "out").exists()
+
+
+def test_identity_failure_leaves_every_target_untouched(tmp_path, capsys, monkeypatch):
+    """Garantie 6 : l'in-place passe en dernier, un echec ne tronque pas la source."""
+    src = _write(tmp_path, _nb())
+    before = src.read_bytes()
+    plan = _plan(tmp_path, [{"path": "src/carnet.ipynb", "cells": [{"from": [0, 1]}]},
+                            {"path": "out/b.ipynb", "cells": [{"from": [2, 2]}]}])
+    real = sn._serialize
+
+    def corrupt(nb):  # altere la cellule TAIL dans la sortie b seulement
+        if nb["cells"] == [TAIL]:
+            nb = {**nb, "cells": [{**TAIL, "source": ["autre\n"]}]}
+        return real(nb)
+
+    monkeypatch.setattr(sn, "_serialize", corrupt)
+    assert sn.main([str(plan), "--apply", "--allow-in-place", "capstone"]) == sn.RC_FINDINGS
+    out = capsys.readouterr().out
+    assert "IDENTITE" in out and "aucune cible remplacee" in out
+    assert src.read_bytes() == before, "la source n'est pas tronquee"
+    assert not (tmp_path / "out" / "b.ipynb").exists()
+    assert not list(tmp_path.rglob("*.split-tmp")), "les fichiers d'attente sont retires"
+
+
+def _nb44() -> dict:
+    strip = [{k: v for k, v in c.items() if k != "id"} for c in (MD, CODE, TAIL)]
+    return {"cells": strip, "metadata": {}, "nbformat": 4, "nbformat_minor": 4}
+
+
+def test_nbformat_44_source_gets_no_cell_ids(tmp_path, capsys):
+    _write(tmp_path, _nb44())
+    plan = _plan(tmp_path, [{"path": "o.ipynb", "cells": [{"from": [0, 2]}, {"markdown": "nav"}]}])
+    assert sn.main([str(plan), "--apply"]) == sn.RC_OK
+    out = json.loads((tmp_path / "o.ipynb").read_text(encoding="utf-8"))
+    assert out["nbformat_minor"] == 4
+    assert out["cells"][:3] == _nb44()["cells"]
+    assert out["cells"][3] == {"cell_type": "markdown", "metadata": {}, "source": ["nav"]}
+    assert not any("id" in c for c in out["cells"])
+
+
+def test_nbformat_44_refuses_an_explicit_plan_id(tmp_path, capsys):
+    _write(tmp_path, _nb44())
+    plan = _plan(tmp_path, [{"path": "o.ipynb", "cells": [{"from": [0, 2]}, {"markdown": "nav", "id": "n1"}]}])
+    assert sn.main([str(plan)]) == sn.RC_FINDINGS
+    assert "identifiants a partir de 4.5" in capsys.readouterr().out
