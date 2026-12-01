@@ -702,8 +702,163 @@ def test_le_verdict_du_critere_distingue_un_seuil_franchi_d_un_seuil_franchissab
     assert "ne tient pas" in flou["robustesse"]
     # Aucune part mesuree -> indetermponible, jamais un vert par defaut.
     assert mcp.verdict_critere(None, 0.10)["verdict"] == "INDETERMINABLE"
-    assert mcp.verdict_critere(0.05, 0.10, None)["verdict"] == "ATTEINT"
-    assert mcp.verdict_critere(0.05, 0.10, None)["robustesse"] is None
+    assert mcp.verdict_critere(None, 0.10)["statut_conclusion"] == "INDETERMINABLE"
+    # Sans IC95 et sans contexte, la mediane se lit mais la conclusion n'est
+    # pas etablie : la robustesse le dit au lieu de disparaitre.
+    sans_ic95 = mcp.verdict_critere(0.05, 0.10, None)
+    assert sans_ic95["verdict"] == "ATTEINT"
+    assert sans_ic95["statut_conclusion"] == "NON ETABLI"
+    assert "aucun IC95" in sans_ic95["robustesse"]
+    assert sans_ic95["lecture_mediane_seule"] == "ATTEINT"
+
+
+def test_le_critere_distingue_une_population_exhaustive_d_une_population_trop_petite():
+    """Les deux lectures OPPOSEES de l'absence d'intervalle (#29743).
+
+    Sans intervalle, le verdict seul ne disait pas si le critere etait
+    decidable (population exhaustive) ou s'il ne l'etait pas (population trop
+    petite). La fonction rend maintenant la distinction, et la robustesse
+    l'ecrit.
+    """
+    # Population EXHAUSTIVE : la mediane est celle de toute la population,
+    # le critere est decidable, aucun IC95 n'est requis.
+    exhaustif = mcp.verdict_critere(
+        0.05, 0.10, None, population_exhaustive=True, taille_population=1
+    )
+    assert exhaustif["verdict"] == "ATTEINT"
+    assert exhaustif["statut_conclusion"] == "ETABLI"
+    assert "exhaustive" in exhaustif["robustesse"]
+
+    # Population TROP PETITE : une seule part ne conclut rien, et la sortie
+    # le dit. Le verdict ne peut pas laisser croire a une mesure etablie.
+    petit = mcp.verdict_critere(0.05, 0.10, None, taille_population=1)
+    assert petit["verdict"] == "INDETERMINABLE"
+    assert petit["statut_conclusion"] == "NON ETABLI"
+    assert "trop petite" in petit["robustesse"]
+    # La lecture mediane reste lisible, sans se faire passer pour une
+    # conclusion.
+    assert petit["lecture_mediane_seule"] == "ATTEINT"
+
+    # Deux parts suffisent a la lecture, meme sans IC95 : le verdict porte
+    # alors sur la mediane, et c'est le statut qui dit qu'il n'est pas etabli.
+    deux = mcp.verdict_critere(0.32, 0.10, None, taille_population=2)
+    assert deux["verdict"] == "NON ATTEINT"
+    assert deux["statut_conclusion"] == "NON ETABLI"
+
+
+def test_un_rapport_avec_une_seule_part_donne_un_critere_non_etabli(monkeypatch, capsys):
+    """La sortie du rapport dit qu'une population minimale ne conclut rien."""
+    import json
+    from datetime import datetime, timedelta, timezone
+
+    now = datetime.now(timezone.utc).replace(microsecond=0)
+    runs = [
+        {
+            "id": 1,
+            "name": "Garde",
+            "created_at": (now - timedelta(seconds=10)).strftime(mcp.FMT),
+        }
+    ]
+    jobs = {1: [_job(11, 5.0, 10.0)]}
+
+    def api(url):
+        if "/jobs?" in url:
+            return {"total_count": 1, "jobs": jobs[1]}
+        return {"total_count": 1, "workflow_runs": runs}
+
+    monkeypatch.setattr(mcp, "gh", api)
+    monkeypatch.setattr(sys, "argv", ["measure", "--hours", "1", "--runs", "1"])
+    assert mcp.main() == 0
+    report = json.loads(capsys.readouterr().out)
+    critere = report["part_du_checkout"]["critere"]
+
+    assert critere["statut"] == "NON ETABLI"
+    assert critere["verdict"] == "INDETERMINABLE"
+    population = critere["populations"]["jobs_avec_etape_checkout"]
+    assert population["taille_population"] == 1
+    assert "trop petite" in population["robustesse"]
+
+
+def test_la_ventilation_workflow_pool_regroupe_sans_appel_api_supplementaire(
+    monkeypatch, capsys
+):
+    """La cellule (workflow, pool) se lit dans l'artefact, sans inférence.
+
+    Suite de #29743 : les deux marges (par workflow, par pool) ne disent rien
+    de leur articulation, et l'association "workflow a part elevee = offre
+    hebergee" restait une inference. La ventilation ne doit surtout pas
+    couter un appel de plus : les parts sont celles du meme passage.
+    """
+    import json
+    from datetime import datetime, timedelta, timezone
+
+    now = datetime.now(timezone.utc).replace(microsecond=0)
+    runs = [
+        {
+            "id": 1,
+            "name": "Garde locale",
+            "created_at": (now - timedelta(seconds=30)).strftime(mcp.FMT),
+        },
+        {
+            "id": 2,
+            "name": "Garde hebergee",
+            "created_at": (now - timedelta(seconds=20)).strftime(mcp.FMT),
+        },
+        {
+            "id": 3,
+            "name": "Garde hebergee",
+            "created_at": (now - timedelta(seconds=10)).strftime(mcp.FMT),
+        },
+    ]
+    jobs = {
+        # Workflow local sur le parc local : part 0,1.
+        1: [_job_pool(11, 1.0, 10.0, ["self-hosted"])],
+        # Meme famille de workflow, mais sur l'offre hebergee : part 0,8.
+        2: [_job_pool(12, 8.0, 10.0, ["ubuntu-latest"])],
+        # Un job sans etape de checkout : il compte dans l'activite, pas
+        # dans les parts.
+        3: [_job_pool(13, None, 5.0, ["ubuntu-latest"])],
+    }
+    appels = []
+
+    def api(url):
+        appels.append(url)
+        if "/jobs?" in url:
+            run_id = int(url.split("/runs/")[1].split("/")[0])
+            return {"total_count": 1, "jobs": jobs[run_id]}
+        return {"total_count": 3, "workflow_runs": runs}
+
+    monkeypatch.setattr(mcp, "gh", api)
+    monkeypatch.setattr(sys, "argv", ["measure", "--hours", "1", "--runs", "3"])
+    assert mcp.main() == 0
+    report = json.loads(capsys.readouterr().out)
+    ventilation = report["part_du_checkout"]["par_workflow_pool"]
+
+    # Aucun appel de plus : un listing des runs, un appel de jobs par run
+    # inspecte. La ventilation ne lit rien que l'instrument n'ait pas lu.
+    assert len([url for url in appels if "/jobs?" in url]) == 3
+    assert len([url for url in appels if "/jobs?" not in url]) == 1
+
+    cellules = {(ligne["workflow"], ligne["pool"]): ligne for ligne in ventilation["lignes"]}
+    assert cellules[("Garde locale", "self-hosted")]["mediane"] == 0.1
+    assert cellules[("Garde hebergee", "hebergement")]["mediane"] == 0.8
+    # La meme cellule porte l'activite ET les parts mesurees : le job sans
+    # etape de checkout y compte pour l'activite, pas pour la part.
+    assert cellules[("Garde hebergee", "hebergement")]["jobs_vus"] == 2
+    assert cellules[("Garde hebergee", "hebergement")]["jobs"] == 1
+
+    # Les cellules sont coherentes avec les deux marges : c'est la meme
+    # mesure, pas une autre.
+    par_pool = report["part_du_checkout"]["par_pool"]
+    assert (
+        par_pool["hebergement"]["checkout_min_somme"]
+        == cellules[("Garde hebergee", "hebergement")]["checkout_min_somme"]
+    )
+    lignes = {row["workflow"]: row for row in report["rows"]}
+    assert (
+        lignes["Garde locale"]["checkout_min_somme"]
+        == cellules[("Garde locale", "self-hosted")]["checkout_min_somme"]
+    )
 
 
 def test_le_rapport_separe_les_pools_et_verdict_le_critere(monkeypatch, capsys):
@@ -762,6 +917,11 @@ def test_le_rapport_separe_les_pools_et_verdict_le_critere(monkeypatch, capsys):
     # Sans echantillon, aucun IC95 n'est annonce : la robustesse est absente,
     # pas un vert par defaut.
     assert critere["populations"]["jobs_avec_etape_checkout"]["ic95_mediane"] is None
+    # Ce que le verdict vaut comme preuve est dit a cote du verdict : sans
+    # IC95, la mediane est lue mais la conclusion n'est pas etablie.
+    assert critere["statut"] == "NON ETABLI"
+    assert critere["populations"]["jobs_avec_etape_checkout"]["statut_conclusion"] == "NON ETABLI"
+    assert critere["populations"]["jobs_avec_etape_checkout"]["taille_population"] == 2
 
 
 def test_le_seuil_du_critere_est_configurable_et_valide(monkeypatch):

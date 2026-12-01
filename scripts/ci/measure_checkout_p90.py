@@ -4,6 +4,7 @@ Usage :
     python scripts/ci/measure_checkout_p90.py --hours 24 [--out .tmp/checkout.json]
     python scripts/ci/measure_checkout_p90.py --runs 40 --workflow scripts-tests.yml
     python scripts/ci/measure_checkout_p90.py --hours 24 --sample 300 --event all --out .tmp/checkout.json
+    python scripts/ci/measure_checkout_p90.py --hours 24 --until 2026-11-30T21:55:00Z --sample 80 --seed 20261130 --out .tmp/checkout.json
 
 Ce que ca mesure :
 - la duree de l'etape `actions/checkout` de chaque job ;
@@ -78,10 +79,26 @@ Pool de runners et verdict du critere :
 - `jobs_par_pool` compte TOUS les jobs vus par pool, checkout ou non : c'est la
   repartition de l'activite, la ou les autres blocs ne regardent que les jobs
   mesures ;
+- le bloc `par_workflow_pool` ventile la MEME population par workflow ET par
+  pool. C'est ce qui rend decidable, depuis l'artefact seul, l'association
+  entre un workflow et le pool qui le sert -- « ce workflow a une part
+  elevee parce qu'il tourne sur l'offre hebergee » se lit dans la cellule, il
+  ne se deduit plus de deux marges. La ventilation ne coute AUCUN appel API de
+  plus : les parts sont celles du meme passage, rangees une fois de plus par
+  couple (workflow, pool) ;
+- `--until` epingle la fin de la fenetre : c'est ce qui permet de REJOUER la
+  fenetre d'une mesure passee (meme graine, meme echantillon) au lieu d'en
+  mesurer une autre ;
 - le bloc `critere` rend le **verdict** du critere de sortie de #22469 ("part
   mediane du checkout sous 10 %") sous les deux populations, avec l'intervalle
   a 95 % qui dit si la conclusion tient (`robustesse`). Le seuil est
   `--criterion-share` (defaut 0,10) ;
+- le verdict seul ne disait pas ce qu'il vaut comme preuve : l'absence
+  d'intervalle a 95 % se lit soit « population exhaustive » (le critere est
+  decidable, aucun IC95 n'est requis), soit « population trop petite » (le
+  critere n'est pas etabli). Le bloc rend donc `statut` a cote du `verdict`
+  (`ETABLI` / `NON ETABLI` / `INDETERMINABLE`), et chaque population porte
+  la taille qui l'a decide ;
 - le verdict de reference est celui de `jobs_avec_etape_checkout` : c'est la
   population que la mesure historique de l'issue (21 %) vise. La population
   `tous_les_jobs` est rendue a cote, parce qu'un job sans etape de checkout
@@ -188,7 +205,11 @@ def pool_de_job(job: dict) -> str:
 
 
 def verdict_critere(
-    mediane: float | None, seuil: float, ic95: list[float] | None = None
+    mediane: float | None,
+    seuil: float,
+    ic95: list[float] | None = None,
+    population_exhaustive: bool = False,
+    taille_population: int | None = None,
 ) -> dict:
     """Le verdict du critere de sortie, et ce qu'il vaut comme preuve.
 
@@ -197,21 +218,75 @@ def verdict_critere(
     solide, un intervalle qui le CONTIENT ne permet pas de conclure dans un
     sens ou dans l'autre.
 
+    L'absence d'intervalle a deux lectures OPPOSEES, que le verdict seul ne
+    distinguait pas : une population EXHAUSTIVE (le critere est decidable,
+    aucun IC95 n'est requis) et une population TROP PETITE (le critere n'est
+    pas etabli). La fonction rend donc trois choses :
+    - `verdict` : ce que dit la mediane ponctuelle ;
+    - `statut_conclusion` : `ETABLI`, `NON ETABLI` ou `INDETERMINABLE` ;
+    - `robustesse` : la phrase qui dit laquelle des deux, jamais absente
+      quand une part a ete mesuree.
+
+    `lecture_mediane_seule` porte ce que la mediane dit, pour les cas ou la
+    conclusion n'est pas etablie : le lecteur voit la mesure sans qu'elle se
+    fasse passer pour une conclusion.
+
     Fonction pure : elle ne lit ni l'API ni le rapport.
     """
     if mediane is None:
-        return {"verdict": "INDETERMINABLE", "robustesse": "aucune part mesuree"}
-    verdict = "ATTEINT" if mediane < seuil else "NON ATTEINT"
-    robustesse = None
+        return {
+            "verdict": "INDETERMINABLE",
+            "statut_conclusion": "INDETERMINABLE",
+            "robustesse": "aucune part mesuree",
+        }
+    lecture = "ATTEINT" if mediane < seuil else "NON ATTEINT"
     if ic95 and len(ic95) == 2:
         bas, haut = ic95
         if bas >= seuil:
             robustesse = "l'IC95 exclut le seuil par le haut : le verdict tient"
+            statut = "ETABLI"
         elif haut <= seuil:
             robustesse = "l'IC95 exclut le seuil par le bas : le verdict tient"
+            statut = "ETABLI"
         else:
             robustesse = "l'IC95 contient le seuil : le verdict ne tient pas"
-    return {"verdict": verdict, "robustesse": robustesse}
+            statut = "NON ETABLI"
+        verdict = {
+            "verdict": lecture,
+            "statut_conclusion": statut,
+            "robustesse": robustesse,
+        }
+        if statut != "ETABLI":
+            verdict["lecture_mediane_seule"] = lecture
+        return verdict
+    if population_exhaustive:
+        return {
+            "verdict": lecture,
+            "statut_conclusion": "ETABLI",
+            "robustesse": (
+                "population exhaustive : la mediane est celle de toute la"
+                " population ; aucun IC95 n'est requis"
+            ),
+        }
+    if taille_population is not None and taille_population < 2:
+        return {
+            "verdict": "INDETERMINABLE",
+            "statut_conclusion": "NON ETABLI",
+            "robustesse": (
+                f"population trop petite pour un IC95 ({taille_population} part(s)) :"
+                " le critere n'est pas etabli"
+            ),
+            "lecture_mediane_seule": lecture,
+        }
+    return {
+        "verdict": lecture,
+        "statut_conclusion": "NON ETABLI",
+        "robustesse": (
+            "aucun IC95 calcule : le verdict repose sur la mediane ponctuelle"
+            " et n'est pas etabli"
+        ),
+        "lecture_mediane_seule": lecture,
+    }
 
 
 def runs_url(since: str, page: int, event: str = "pull_request", *, until: str | None = None) -> str:
@@ -424,6 +499,15 @@ def main() -> int:
     parser.add_argument("--sample", type=int, default=None, help="nombre de runs tires sur toute la fenetre")
     parser.add_argument("--seed", type=int, default=20261125)
     parser.add_argument("--event", default="pull_request", help="declencheur Actions, ou all")
+    parser.add_argument(
+        "--until",
+        default="",
+        help=(
+            "fin de la fenetre, horodatage UTC 'YYYY-MM-DDTHH:MM:SSZ' ;"
+            " par defaut, maintenant. Epingler la fin permet de REJOUER la"
+            " fenetre d'une mesure passee"
+        ),
+    )
     parser.add_argument("--slow-min", type=float, default=3.0, help="seuil d'un checkout lent")
     parser.add_argument(
         "--criterion-share",
@@ -446,6 +530,15 @@ def main() -> int:
         )
     event = "" if args.event == "all" else args.event
     end = datetime.now(timezone.utc).replace(microsecond=0)
+    if args.until:
+        try:
+            epingle = ts(args.until)
+        except ValueError:
+            parser.error("--until doit etre un horodatage UTC 'YYYY-MM-DDTHH:MM:SSZ'")
+            raise
+        if epingle is None:
+            parser.error("--until doit etre un horodatage UTC 'YYYY-MM-DDTHH:MM:SSZ'")
+        end = epingle
     start = end - timedelta(hours=args.hours)
     since = start.strftime(FMT)
     echantillon = args.sample is not None
@@ -466,6 +559,11 @@ def main() -> int:
     parts_par_pool: dict[str, list[list[float]]] = defaultdict(list)
     somme_par_pool: dict[str, list[float]] = defaultdict(lambda: [0.0, 0.0])
     jobs_par_pool: Counter = Counter()
+    # La ventilation workflow x pool : meme population, meme compteur, aucun
+    # appel API de plus -- les donnees sont celles du meme passage.
+    parts_par_wf_pool: dict[tuple[str, str], list[list[float]]] = defaultdict(list)
+    somme_par_wf_pool: dict[tuple[str, str], list[float]] = defaultdict(lambda: [0.0, 0.0])
+    jobs_par_wf_pool: Counter = Counter()
     avec_checkout_sans_duree = 0
     checkout_duree_inconnue = 0
     jobs_sans_duree = 0
@@ -477,11 +575,14 @@ def main() -> int:
         parts_du_run: list[float] = []
         parts_avec_du_run: list[float] = []
         parts_pool_du_run: dict[str, list[float]] = defaultdict(list)
+        parts_wf_pool_du_run: dict[tuple[str, str], list[float]] = defaultdict(list)
         for job in jobs:
-            bucket = per_workflow[run.get("name", "?")]
+            workflow = run.get("name", "?")
+            bucket = per_workflow[workflow]
             bucket["jobs"] += 1
             pool = pool_de_job(job)
             jobs_par_pool[pool] += 1
+            jobs_par_wf_pool[(workflow, pool)] += 1
             total = minutes(job.get("started_at"), job.get("completed_at"))
             if total is not None:
                 bucket["job"].append(total)
@@ -549,10 +650,18 @@ def main() -> int:
                     parts_pool_du_run[pool].append(part)
                     somme_par_pool[pool][0] += found
                     somme_par_pool[pool][1] += total
+                    # La meme part, rangee par workflow ET par pool : c'est
+                    # ce qui rend la ventilation decidable depuis l'artefact.
+                    cle_wf_pool = (workflow, pool)
+                    parts_wf_pool_du_run[cle_wf_pool].append(part)
+                    somme_par_wf_pool[cle_wf_pool][0] += found
+                    somme_par_wf_pool[cle_wf_pool][1] += total
         parts_tous.append(parts_du_run)
         parts_avec_checkout.append(parts_avec_du_run)
         for pool, valeurs in parts_pool_du_run.items():
             parts_par_pool[pool].append(valeurs)
+        for cle, valeurs in parts_wf_pool_du_run.items():
+            parts_par_wf_pool[cle].append(valeurs)
 
     rows = []
     for name, bucket in per_workflow.items():
@@ -651,8 +760,12 @@ def main() -> int:
         "jobs_checkout_sans_duree_valide": checkout_duree_inconnue,
         "parts_superieures_a_1": parts_superieures_a_1,
     }
+    # Une population EXHAUSTIVE ne demande pas d'intervalle : la mediane
+    # est celle de toute la population. Le critere est alors decidable, ce
+    # qui n'est pas la meme chose qu'une population trop petite pour etre
+    # conclu (voir `verdict_critere`).
+    exhaustif = echantillon and len(runs) == runs_de_la_fenetre
     if echantillon:
-        exhaustif = len(runs) == runs_de_la_fenetre
         for nom, groupes, graine in (
             ("tous_les_jobs", parts_tous, args.seed),
             ("jobs_avec_etape_checkout", parts_avec_checkout, args.seed + 1),
@@ -666,7 +779,7 @@ def main() -> int:
     # materialize un arbre deja present) ou un probleme de ROUTAGE (la meme
     # etape telecharge un arbre a chaque job) : les deux appellent la meme
     # correction apparente et n'appellent pas le meme geste.
-    exhaustif_echantillon = echantillon and len(runs) == runs_de_la_fenetre
+    exhaustif_echantillon = exhaustif
     par_pool: dict[str, dict] = {}
     for index, pool in enumerate((POOL_SELF_HOSTED, POOL_HEBERGE, POOL_INCONNU)):
         groupes = parts_par_pool.get(pool, [])
@@ -692,6 +805,58 @@ def main() -> int:
         POOL_INCONNU: par_pool[POOL_INCONNU],
     }
 
+    # La ventilation workflow x pool. Elle ne demande AUCUN appel API de
+    # plus : les parts sont celles du passage qui a produit `par_pool` et
+    # `par_workflow`, rangees une fois de plus. Sans elle, l'association
+    # "workflow a part elevee = offre hebergee" reste une inférence ; avec
+    # elle, elle se lit dans l'artefact.
+    cles_wf_pool = sorted(set(jobs_par_wf_pool) | set(parts_par_wf_pool))
+    lignes_wf_pool = []
+    for index, cle in enumerate(cles_wf_pool):
+        workflow, pool = cle
+        groupes = parts_par_wf_pool.get(cle, [])
+        valeurs = [part for group in groupes for part in group]
+        resume = _resume_parts(
+            valeurs, somme_par_wf_pool[cle][0], somme_par_wf_pool[cle][1]
+        )
+        if echantillon:
+            resume["ic95_mediane"] = (
+                None
+                if exhaustif
+                else bootstrap_median_ci(groupes, args.seed + 1000 + index)
+            )
+        lignes_wf_pool.append(
+            {
+                "workflow": workflow,
+                "pool": pool,
+                # Les jobs vus dans la cellule (checkout ou non) : c'est
+                # l'activite, la ou `jobs` compte les parts mesurees.
+                "jobs_vus": jobs_par_wf_pool[cle],
+                **resume,
+            }
+        )
+    part_du_checkout["par_workflow_pool"] = {
+        "definition": (
+            "ventilation workflow x pool : meme population et meme compteur"
+            " que `par_pool` (jobs AVEC une etape de checkout), re-agreeges par"
+            " workflow ; aucun appel API supplementaire, les donnees sont"
+            " celles du meme passage"
+        ),
+        "colonnes": [
+            "workflow",
+            "pool",
+            "jobs_vus",
+            "jobs",
+            "mediane",
+            "p90",
+            "checkout_min_somme",
+            "job_min_somme",
+            "part_du_temps_total",
+            "ic95_mediane",
+        ],
+        "lignes": lignes_wf_pool,
+    }
+
     # Le verdict du critere de sortie, machine-lisible. Il porte sur la
     # population que l'issue vise ; l'IC95 dit si la conclusion tient.
     populations_critere = {}
@@ -700,19 +865,35 @@ def main() -> int:
         populations_critere[nom] = {
             "mediane": bloc.get("mediane"),
             "ic95_mediane": bloc.get("ic95_mediane"),
+            # Le contexte qui dit POURQUOI l'intervalle peut etre absent :
+            # une population exhaustive (aucun IC95 requis) n'est pas une
+            # population trop petite pour conclure.
+            "taille_population": bloc.get("jobs", 0),
+            "population_exhaustive": exhaustif,
             **verdict_critere(
-                bloc.get("mediane"), args.criterion_share, bloc.get("ic95_mediane")
+                bloc.get("mediane"),
+                args.criterion_share,
+                bloc.get("ic95_mediane"),
+                population_exhaustive=exhaustif,
+                taille_population=bloc.get("jobs", 0),
             ),
         }
+    population_reference = populations_critere["jobs_avec_etape_checkout"]
     part_du_checkout["critere"] = {
         "source": "#22469",
         "seuil": args.criterion_share,
         "population_de_reference": "jobs_avec_etape_checkout",
-        "verdict": populations_critere["jobs_avec_etape_checkout"]["verdict"],
+        "verdict": population_reference["verdict"],
+        # Ce que le verdict vaut comme preuve : `ETABLI` quand la
+        # conclusion tient, `NON ETABLI` quand elle ne tient pas ou quand
+        # la population ne permet pas de conclure, `INDETERMINABLE` quand
+        # aucune part n'a ete mesuree.
+        "statut": population_reference["statut_conclusion"],
         "populations": populations_critere,
         "regle": (
             "verdict sur la mediane ponctuelle ; l'IC95 (bootstrap par run) dit"
-            " si la conclusion tient"
+            " si la conclusion tient ; une population non exhaustive et trop"
+            " petite ne donne aucun verdict etabli"
         ),
     }
 
