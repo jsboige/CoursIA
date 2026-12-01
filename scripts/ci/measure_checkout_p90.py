@@ -65,6 +65,27 @@ Echantillon et part mediane (critere de sortie de #22469) :
   comportement historique ; `all` = aucun filtre). La population est inscrite
   au rapport (`event_filter`) : une mesure sur les seuls runs `pull_request`
   n'est pas celle de toute l'activite CI.
+
+Pool de runners et verdict du critere :
+- le bloc `par_pool` repartit les jobs **avec une etape de checkout** par pool
+  de runners demande (`labels` de l'API : `self-hosted` = parc local, work dir
+  chaud ; `ubuntu-latest` = offre hebergee, clone froid a chaque job). La
+  difference de cout entre les deux pools n'est pas une difference de
+  configuration : c'est la meme etape qui materialize un arbre deja present
+  ou qui le telecharge. Sans cette repartition, une mesure "moyenne de la
+  flotte" ne dit pas si le checkout est un probleme de configuration ou un
+  probleme de routage -- et les deux n'appellent pas le meme geste ;
+- `jobs_par_pool` compte TOUS les jobs vus par pool, checkout ou non : c'est la
+  repartition de l'activite, la ou les autres blocs ne regardent que les jobs
+  mesures ;
+- le bloc `critere` rend le **verdict** du critere de sortie de #22469 ("part
+  mediane du checkout sous 10 %") sous les deux populations, avec l'intervalle
+  a 95 % qui dit si la conclusion tient (`robustesse`). Le seuil est
+  `--criterion-share` (defaut 0,10) ;
+- le verdict de reference est celui de `jobs_avec_etape_checkout` : c'est la
+  population que la mesure historique de l'issue (21 %) vise. La population
+  `tous_les_jobs` est rendue a cote, parce qu'un job sans etape de checkout
+  compte pour une part nulle et fait baisser la mediane.
 """
 from __future__ import annotations
 
@@ -94,6 +115,12 @@ HEAL_NAMES = ("purger un work dir",)
 #: secondes, et echoue des le premier essai.
 ESSAIS = 3
 PAUSE_S = 1.0
+#: Les pools de runners que la flotte utilise, et le cas des jobs dont l'API
+#: ne dit rien. `self-hosted` = parc local (work dir chaud) ; le reste =
+#: offre hebergee (clone froid a chaque job) ; `inconnu` = labels absents.
+POOL_SELF_HOSTED = "self-hosted"
+POOL_HEBERGE = "hebergement"
+POOL_INCONNU = "inconnu"
 
 
 def gh(path: str) -> dict:
@@ -137,6 +164,54 @@ def percentile(values: list[float], fraction: float) -> float:
         return 0.0
     index = int(fraction * (len(ordered) - 1))
     return ordered[index]
+
+
+def pool_de_job(job: dict) -> str:
+    """Le pool de runners demande par le job, d'apres ses `labels`.
+
+    `self-hosted` dans les labels -> le parc local, ou le work dir est chaud ;
+    tout autre label (`ubuntu-latest`) -> l'offre hebergee, ou chaque job paie
+    un clone froid ; labels absents -> inconnu.
+
+    Le signal est le `labels` du job et non son `runner_name` : il porte la
+    requete de runner, donc ce que le job a demande, et il reste lisible
+    pour un job qui n'a pas demarre.
+
+    Fonction pure : elle lit le job rendu par l'API, elle ne l'appelle pas.
+    """
+    labels = [str(label).strip().lower() for label in (job.get("labels") or [])]
+    if not labels:
+        return POOL_INCONNU
+    if any(label == "self-hosted" for label in labels):
+        return POOL_SELF_HOSTED
+    return POOL_HEBERGE
+
+
+def verdict_critere(
+    mediane: float | None, seuil: float, ic95: list[float] | None = None
+) -> dict:
+    """Le verdict du critere de sortie, et ce qu'il vaut comme preuve.
+
+    Le verdict porte sur la mediane ponctuelle ; l'intervalle a 95 % dit si
+    la conclusion tient : un intervalle qui EXCLUT le seuil rend le verdict
+    solide, un intervalle qui le CONTIENT ne permet pas de conclure dans un
+    sens ou dans l'autre.
+
+    Fonction pure : elle ne lit ni l'API ni le rapport.
+    """
+    if mediane is None:
+        return {"verdict": "INDETERMINABLE", "robustesse": "aucune part mesuree"}
+    verdict = "ATTEINT" if mediane < seuil else "NON ATTEINT"
+    robustesse = None
+    if ic95 and len(ic95) == 2:
+        bas, haut = ic95
+        if bas >= seuil:
+            robustesse = "l'IC95 exclut le seuil par le haut : le verdict tient"
+        elif haut <= seuil:
+            robustesse = "l'IC95 exclut le seuil par le bas : le verdict tient"
+        else:
+            robustesse = "l'IC95 contient le seuil : le verdict ne tient pas"
+    return {"verdict": verdict, "robustesse": robustesse}
 
 
 def runs_url(since: str, page: int, event: str = "pull_request", *, until: str | None = None) -> str:
@@ -350,12 +425,20 @@ def main() -> int:
     parser.add_argument("--seed", type=int, default=20261125)
     parser.add_argument("--event", default="pull_request", help="declencheur Actions, ou all")
     parser.add_argument("--slow-min", type=float, default=3.0, help="seuil d'un checkout lent")
+    parser.add_argument(
+        "--criterion-share",
+        type=float,
+        default=0.10,
+        help="seuil de part mediane du checkout (critere de sortie de #22469)",
+    )
     parser.add_argument("--out", default="")
     args = parser.parse_args()
 
     limite = args.runs if args.runs is not None else 60
     if args.hours <= 0 or limite <= 0:
         parser.error("--hours et --runs doivent etre strictement positifs")
+    if not 0.0 < args.criterion_share <= 1.0:
+        parser.error("--criterion-share doit etre dans ]0 ; 1]")
     if args.sample is not None and (args.sample <= 0 or args.runs is not None):
         parser.error(
             "--sample doit etre strictement positif et ne se combine pas avec --runs :"
@@ -378,6 +461,11 @@ def main() -> int:
     parts_avec_checkout: list[list[float]] = []
     somme_tous = [0.0, 0.0]
     somme_avec = [0.0, 0.0]
+    # Meme structure, par pool de runners : le bootstrap tire des runs, pas
+    # des jobs, donc chaque pool range ses parts par run.
+    parts_par_pool: dict[str, list[list[float]]] = defaultdict(list)
+    somme_par_pool: dict[str, list[float]] = defaultdict(lambda: [0.0, 0.0])
+    jobs_par_pool: Counter = Counter()
     avec_checkout_sans_duree = 0
     checkout_duree_inconnue = 0
     jobs_sans_duree = 0
@@ -388,9 +476,12 @@ def main() -> int:
         jobs = collect_jobs(run["id"])
         parts_du_run: list[float] = []
         parts_avec_du_run: list[float] = []
+        parts_pool_du_run: dict[str, list[float]] = defaultdict(list)
         for job in jobs:
             bucket = per_workflow[run.get("name", "?")]
             bucket["jobs"] += 1
+            pool = pool_de_job(job)
+            jobs_par_pool[pool] += 1
             total = minutes(job.get("started_at"), job.get("completed_at"))
             if total is not None:
                 bucket["job"].append(total)
@@ -453,8 +544,15 @@ def main() -> int:
                     parts_avec_du_run.append(part)
                     somme_avec[0] += found
                     somme_avec[1] += total
+                    # Le pool n'intervient que sur la population qui porte
+                    # le critere : les jobs AVEC une etape de checkout.
+                    parts_pool_du_run[pool].append(part)
+                    somme_par_pool[pool][0] += found
+                    somme_par_pool[pool][1] += total
         parts_tous.append(parts_du_run)
         parts_avec_checkout.append(parts_avec_du_run)
+        for pool, valeurs in parts_pool_du_run.items():
+            parts_par_pool[pool].append(valeurs)
 
     rows = []
     for name, bucket in per_workflow.items():
@@ -562,6 +660,61 @@ def main() -> int:
             part_du_checkout[nom]["ic95_mediane"] = (
                 None if exhaustif else bootstrap_median_ci(groupes, graine)
             )
+
+    # La repartition par pool de runners. Sans elle, une moyenne de flotte ne
+    # dit pas si le checkout est un probleme de CONFIGURATION (la meme etape
+    # materialize un arbre deja present) ou un probleme de ROUTAGE (la meme
+    # etape telecharge un arbre a chaque job) : les deux appellent la meme
+    # correction apparente et n'appellent pas le meme geste.
+    exhaustif_echantillon = echantillon and len(runs) == runs_de_la_fenetre
+    par_pool: dict[str, dict] = {}
+    for index, pool in enumerate((POOL_SELF_HOSTED, POOL_HEBERGE, POOL_INCONNU)):
+        groupes = parts_par_pool.get(pool, [])
+        valeurs = [part for group in groupes for part in group]
+        resume = _resume_parts(
+            valeurs, somme_par_pool[pool][0], somme_par_pool[pool][1]
+        )
+        if echantillon:
+            resume["ic95_mediane"] = (
+                None
+                if exhaustif_echantillon
+                else bootstrap_median_ci(groupes, args.seed + 100 + index)
+            )
+        par_pool[pool] = resume
+    part_du_checkout["par_pool"] = {
+        "definition": (
+            "repartition par pool de runners demande par le job (labels de l'API) ;"
+            " la population des parts est celle des jobs AVEC une etape de checkout"
+        ),
+        "jobs_par_pool": dict(sorted(jobs_par_pool.items())),
+        POOL_SELF_HOSTED: par_pool[POOL_SELF_HOSTED],
+        POOL_HEBERGE: par_pool[POOL_HEBERGE],
+        POOL_INCONNU: par_pool[POOL_INCONNU],
+    }
+
+    # Le verdict du critere de sortie, machine-lisible. Il porte sur la
+    # population que l'issue vise ; l'IC95 dit si la conclusion tient.
+    populations_critere = {}
+    for nom in ("tous_les_jobs", "jobs_avec_etape_checkout"):
+        bloc = part_du_checkout[nom]
+        populations_critere[nom] = {
+            "mediane": bloc.get("mediane"),
+            "ic95_mediane": bloc.get("ic95_mediane"),
+            **verdict_critere(
+                bloc.get("mediane"), args.criterion_share, bloc.get("ic95_mediane")
+            ),
+        }
+    part_du_checkout["critere"] = {
+        "source": "#22469",
+        "seuil": args.criterion_share,
+        "population_de_reference": "jobs_avec_etape_checkout",
+        "verdict": populations_critere["jobs_avec_etape_checkout"]["verdict"],
+        "populations": populations_critere,
+        "regle": (
+            "verdict sur la mediane ponctuelle ; l'IC95 (bootstrap par run) dit"
+            " si la conclusion tient"
+        ),
+    }
 
     covered = [ts(r.get("created_at")) for r in runs if r.get("created_at")]
     report = {
