@@ -44,7 +44,7 @@ Le nom du dossier `MyIA.AI.Notebooks` est conservé à l'identique : un carnet d
 | **Exclu** | `.claude/` (harnais de la flotte), `CLAUDE.md` du hub, `.github/workflows` de la flotte, `scripts/` de coordination et de CI, `agent_tests/`, `translations/` | jamais copiés : ils décrivent le fonctionnement du hub, pas le contenu enseigné |
 | **Exclu** | `COURSE_CATALOG.generated.*`, `CURRICULUM.generated.ttl` | produits par le catalogue du hub ; leur équivalent localisé est une décision ouverte (§7) |
 
-La liste « copié tel quel » est portée par la constante `COPIED_TOP_LEVEL` de l'organe de génération ([`scripts/translation/generate_localized_repo.py`](../../scripts/translation/generate_localized_repo.py)) : la modifier, c'est modifier le plan, dans la même PR.
+La liste « copié tel quel » est portée par la constante `COPIED_TOP_LEVEL` de l'organe de génération (`scripts/translation/generate_localized_repo.py`, livré par la PR de l'organe du même Epic) : la modifier, c'est modifier le plan, dans la même PR.
 
 Un notebook n'entre dans le dépôt de langue que si **toutes** ses cellules markdown sont traduites dans le CSV. En dessous de 100 %, l'organe le saute avec le motif `missing_translation` et compte les cellules manquantes : un carnet à moitié français n'est pas un carnet localisé. C'est le même seuil que le défaut de `render_notebook.py` (`--min-coverage 1.0`, #13544 §3) ; le plan ne le rouvre pas.
 
@@ -109,9 +109,9 @@ Langues déclarées dans `translations/PERIMETER.md` : `en` pour 5 CSV (`complex
 | Lignes orphelines (`cell_id` absent du carnet) | 628 |
 | `text_en` vide alors que `text_fr` rempli | 41 185 |
 
-Les 96 carnets « absents du disque » sont des chemins que les CSV désignent et que le hub ne porte plus sous cette forme (séries déplacées ou renommées depuis l'extraction) : l'organe de génération les saute avec le motif `source_missing` et les liste dans son rapport. Les 628 lignes orphelines font refuser le rendu du carnet par `render_notebook.py` (refus inconditionnel, #13544 §3) : le remède est une resynchronisation T1, jamais une option de rendu.
+Les 96 carnets « absents du disque » sont des chemins que les CSV désignent et que le hub ne porte plus sous cette forme (séries déplacées ou renommées depuis l'extraction) : l'organe de génération les saute avec le motif `source_missing` et les liste dans son rapport. Les lignes orphelines font refuser le rendu du carnet par `render_notebook.py` (refus inconditionnel, #13544 §3) : le remède est une resynchronisation T1, jamais une option de rendu.
 
-**Couverture par série** — le rapport de `python scripts/translation/generate_localized_repo.py --lang en` (dry-run, sans `--out`) donne, pour chaque CSV, les carnets dans le périmètre, rendus, sautés et leur motif ; c'est la mesure à citer, elle évolue avec les CSV. À la date ci-dessus, aucune série ne peut être rendue intégralement : les cinq CSV qui déclarent `en` portent entre 11 et 215 cellules traduites sur 186 à 679 lignes.
+**Couverture par série** — le rapport de `python scripts/translation/generate_localized_repo.py --lang en` (dry-run, sans `--out`) donne, pour chaque CSV, les carnets dans le périmètre, rendus, sautés et leur motif ; c'est la mesure à citer, elle évolue avec les CSV. À la date ci-dessus, aucune série ne peut être rendue intégralement : les cinq CSV qui déclarent `en` ne portent qu'une fraction traduite de leurs lignes (mesure au rapport de l'organe, colonne des cellules non traduites).
 
 **Notebooks du hub** — `git ls-files '*.ipynb'` : 2 324 carnets suivis, dont 29 jumeaux `_en.ipynb`. Les carnets du hub hors de tout CSV (le hub compte plus de carnets que les 1 012 présents référencés) n'entrent dans aucun dépôt de langue tant qu'ils n'ont pas de CSV.
 
@@ -123,7 +123,7 @@ Les 96 carnets « absents du disque » sont des chemins que les CSV désignent e
 - **Catalogue localisé.** `COURSE_CATALOG.generated.*` est un produit du hub ; son équivalent par langue n'existe pas.
 - **Dossier `MyIA.AI.Notebooks`.** Conserver ce nom dans les dépôts enfants simplifie le retour ; un nom par langue est envisageable au prix d'une table de correspondance dans l'organe de retour.
 - **README rendus.** Un seul README du hub a aujourd'hui un CSV de prose (`MyIA.AI.Notebooks/cross-series/i18n/README.csv`). L'organe de génération ne rend pas les README ; le rendu par `scripts/i18n/render.py` se branche en fille 4, avec le premier rendu réel.
-- **Dette d'indexation et orphelins.** Les 1 448 cellules non indexées et les 628 lignes orphelines sont une condition préalable du sens aller, pas du plan : ils se traitent par `sync_translation_perimeter.py` puis T3, avant toute génération.
+- **Dette d'indexation et orphelins.** La dette d'indexation et les lignes orphelines (mesures au tableau de la section 6) sont une condition préalable du sens aller, pas du plan : ils se traitent par `sync_translation_perimeter.py` puis T3, avant toute génération.
 
 ## Voir aussi
 
