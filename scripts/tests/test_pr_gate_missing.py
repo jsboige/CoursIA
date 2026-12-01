@@ -648,3 +648,46 @@ def test_auto_remediation_is_capped_per_pass():
     dispatched = [a for a, _ in write.call_args_list
                   if a[0][:2] == ["workflow", "run"]]
     assert len(dispatched) == MAX_AUTO_REMEDIATE
+
+
+def test_fork_pr_is_skipped_at_collection_and_never_labelled(capsys):
+    """#28872 : une PR venue d'un fork ne recoit ni label, ni commentaire,
+    ni dispatch -- ses gardes ont un sens sur la PR interne qui la reintegre.
+    L'exclusion a lieu a la collecte (pas d'appel /check-runs) et reste
+    visible par un compteur."""
+    def fake_rows(args):
+        if "/check-runs" in args[1]:
+            return []  # porte absente : sans le filtre, ce serait `missing`
+        return [_collector_row(28184), {**_collector_row(7), "fork": True},
+                _collector_row(9)]
+    calls = []
+    with mock.patch("pr_gate_missing._gh_rows",
+                    lambda a: (calls.append(a), fake_rows(a))[1]):
+        rows = list_open_prs("jsboige/CoursIA")
+    assert [r["number"] for r in rows if not r.get("fork")] == [28184, 9]
+    assert [r["number"] for r in rows if r.get("fork")] == [7]
+    # aucune jambe /check-runs pour le fork
+    assert not [a for a in calls if "/check-runs" in a[1] and a[1].startswith("repos/x/commits/sha7")]
+    assert [a for a in calls if "/check-runs" in a[1] and "/commits/sha7/" in a[1]] == []
+
+    written = []
+    pr_row = {"number": 7, "fork": True}
+    with mock.patch("pr_gate_missing.list_open_prs", lambda repo: [pr_row]),          mock.patch("pr_gate_missing.labeled_prs", lambda repo, label: {}),          mock.patch("pr_gate_missing._remediate_for",
+                    lambda *a, **k: written.append(a[1])),          mock.patch("pr_gate_missing.apply_label",
+                    lambda *a, **k: written.append(a[1])),          mock.patch("pr_gate_missing.remove_label",
+                    lambda *a, **k: written.append(a[1])),          mock.patch("pr_gate_missing.post_comment",
+                    lambda *a, **k: written.append(a[1])):
+        main(["--dry-run"])
+    assert written == []
+    assert "skipped_fork: 1 numbers=[7]" in capsys.readouterr().out
+
+
+def test_internal_pr_still_flows_through_main():
+    """Le filtre ne touche pas une PR interne : elle est classee et traitee."""
+    gate = {"number": 28184, "base_ref_name": "main", "is_draft": False,
+            "author_login": "jsboige", "statusCheckRollup": [], "labels": []}
+    treated = []
+    with mock.patch("pr_gate_missing.list_open_prs", lambda repo: [gate]),          mock.patch("pr_gate_missing.labeled_prs", lambda repo, label: {}),          mock.patch("pr_gate_missing.enrich_candidate", lambda repo, n: gate),          mock.patch("pr_gate_missing._remediate_for",
+                    lambda *a, **k: treated.append(a[1])):
+        main(["--dry-run"])
+    assert treated == [28184]

@@ -48,7 +48,7 @@ Le fil du parcours : les fondations de la plateforme (01-04), les classes d'acti
 | 17 | [Analyse de sentiment](QC-Py-17-Sentiment-Analysis.ipynb) | Transformer un texte en signal mesurable. | Après 16 ; notions de NLP. | Sentiment financier en Cloud-01. |
 | 18 | [Ingénierie de features](QC-Py-18-ML-Features-Engineering.ipynb) | Fabriquer des features qui ne fuient pas le futur. | Après 17 ; bases de scikit-learn. | Fuite temporelle en 20. |
 | 19 | [Classification supervisée](QC-Py-19-ML-Supervised-Classification.ipynb) | Classer, produire des signaux d'achat et de vente, valider en walk-forward. | Après 18. | [Aperçu](#aperçu--le-trading-quantitatif-en-images) figure 19. |
-| 20 | [Régression et prédiction](QC-Py-20-ML-Regression-Prediction.ipynb) | Prédire une valeur et comparer linéaire, arbres et réseau sous multi-graines et Diebold-Mariano. | Après 19. | Doctrine de validation en 42. |
+| 20 | [Régression et prédiction](QC-Py-20-ML-Regression-Prediction.ipynb) | Prédire une valeur : modèles linéaires régularisés, arbres, SVR, métriques, détection de régimes par OPTICS. | Après 19. | Signal et coûts en 20b, protocole falsifiable en 20c ; doctrine de validation en 42. |
 | 21 | [Optimisation de portefeuille par ML](QC-Py-21-Portfolio-Optimization-ML.ipynb) | Confier les poids à un modèle plutôt qu'à une formule. | Après 20. | Contraintes de risque en 35. |
 | 22 | [Apprentissage profond — LSTM](QC-Py-22-Deep-Learning-LSTM.ipynb) | Situer les architectures de séries temporelles (LSTM, Transformers, DLinear), préparer des fenêtres glissantes et entraîner la baseline DLinear. | Après 21 ; PyTorch. | TimeMixer et intégration QC en 22b, robustesse au régime en 22c ; entraînement complet en 30. |
 | 23 | [Modèles à espace d'état](QC-Py-23-State-Space-Models.ipynb) | Remplacer l'attention par un état récurrent (S4, Mamba) sur des séries financières. | Après 22. | Variantes en 23b et 23c. |
@@ -86,6 +86,8 @@ Des carnets approfondissent une étape du parcours sans la remplacer. Leur numé
 | 06b | [Valorisation de dérivés, from scratch](QC-Py-06b-Derivatives-Valuation-From-Scratch.ipynb) | Les trois moteurs de valorisation reconstruits à la main pour compléter 29 : put américain, option asiatique arithmétique, variables de contrôle. Jumeau C# : [QC-06b-Valorisation-Derives-CSharp](../CSharp/QC-06b-Valorisation-Derives-CSharp.ipynb). |
 | 12b | [Validité du backtest](QC-Py-12b-Backtest-Validity.ipynb) | La question que 12 laisse ouverte : un Sharpe de 0,2 prouve-t-il quelque chose ? Erreur-type asymptotique (Lo, 2002), PSR et ses deux pièges de saisie, multiplication des tests et faux positifs. |
 | 14b | [Liquidité et coûts d'exécution](QC-Py-14b-Liquidity-Execution-Costs.ipynb) | Ce que 14 suppose gratuit : proxys de liquidité (ADV, Amihud, Corwin-Schultz), loi racine, capacité d'une stratégie, stress COVID réel. |
+| 20b | [De la prédiction au signal de trading](QC-Py-20b-Regression-Trading-Signals-Python.ipynb) | Ce que 20 laisse en suspens : convertir une prédiction en position, juger le rendement net de coûts, mesurer avec un cadran de régime ce qu'un classement vaut sur un random walk, puis assembler la stratégie QuantConnect de référence. |
+| 20c | [L'ancrage canonique, mesuré](QC-Py-20c-Regression-Canonical-Anchoring-Python.ipynb) | La hiérarchie linéaire, arbres et réseau de 20 soumise à un protocole falsifiable : walk-forward, multi-graines, Diebold-Mariano, contrôle négatif et signal dosé, net de coûts, confrontée à Gu, Kelly et Xiu (2020). |
 | 22b | [TimeMixer, comparaison et déploiement](QC-Py-22b-TimeMixer-Benchmark-Deployment-Python.ipynb) | Un challenger de la baseline DLinear de 22 : TimeMixer, MLP multi-échelle sans attention, entraîné sur les mêmes données et selon le même protocole, un contrôle CPU contre GPU, puis l'intégration des deux modèles dans QuantConnect (ObjectStore, alpha model). |
 | 22c | [Le classement dépend-il du substrat ?](QC-Py-22c-Regime-Substrates-Python.ipynb) | Le classement de 22b mis à l'épreuve : un cadran de régime sur trois substrats et quatre graines, face à la prévision naïve, puis un régime où le signal est directement prévisible et où la lecture s'inverse. |
 | 23b | [PatchTST et iTransformer](QC-Py-23b-PatchTST-iTransformer.ipynb) | Les transformers spécialisés séries temporelles, à comparer aux modèles à espace d'état de 23 sur les mêmes données. |
@@ -176,7 +178,9 @@ Suite à l'audit du 5 mai 2026, voici l'état honnête de chaque carnet, mis à 
 | QC-Py-17-Sentiment-Analysis | NON EXÉCUTÉ | |
 | QC-Py-18-ML-Features-Engineering | EXÉCUTÉ | |
 | QC-Py-19-ML-Supervised-Classification | NON EXÉCUTÉ | |
-| QC-Py-20-ML-Regression-Prediction | NON EXÉCUTÉ | |
+| QC-Py-20-ML-Regression-Prediction | EXÉCUTÉ | CPU local (scikit-learn) |
+| QC-Py-20b-Regression-Trading-Signals-Python | EXÉCUTÉ | CPU local ; classes QCAlgorithm en référence |
+| QC-Py-20c-Regression-Canonical-Anchoring-Python | EXÉCUTÉ | CPU local (scikit-learn, organe dm_test.py) |
 | QC-Py-21-Portfolio-Optimization-ML | NON EXÉCUTÉ | |
 | QC-Py-22-Deep-Learning-LSTM | EXÉCUTÉ | GPU local (PyTorch), CPU possible |
 | QC-Py-22b-TimeMixer-Benchmark-Deployment-Python | EXÉCUTÉ | GPU local (PyTorch) ; alpha model QCAlgorithm en référence |
