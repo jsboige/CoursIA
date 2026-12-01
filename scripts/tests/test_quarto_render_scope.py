@@ -315,9 +315,29 @@ def test_ci_machinery_alone_renders_a_smoke_set_not_nothing_and_not_everything(p
 def test_this_prs_own_change_set_is_not_a_full_render():
     """The exact rows of the PR introducing this file."""
     rows = [("M", ".github/workflows/quarto-pages-deploy.yml"),
+            ("M", "scripts/ci/quarto_navigation.py"),
             ("M", "scripts/ci/quarto_render_scope.py"),
+            ("M", "scripts/tests/test_quarto_navigation.py"),
             ("M", "scripts/tests/test_quarto_render_scope.py")]
     mode, files, _ = qrs.decide(rows, ENTRIES)
+    assert mode == "scoped"
+    assert files == ["index.qmd", "README.md"]
+
+
+def test_the_navigation_module_is_ci_machinery_not_a_full_render_trigger():
+    """#29497 : the module that decides WHICH documents a navigation delta
+    renders must not fall through to `full`.
+
+    Measured on this PR before the exemption: `mode=full (scripts/ci/
+    quarto_navigation.py changed (pre-processing script))` -- the whole site
+    (3 236 documents, ~57 min) against the 60-min ceiling, cut twice.
+
+    The parametrized test above only covers the entries that ARE in the
+    tuple: removing this one would silently delete its case instead of
+    failing, so the membership is asserted here.
+    """
+    assert "scripts/ci/quarto_navigation.py" in qrs.CI_MACHINERY
+    mode, files, _ = qrs.decide([("M", "scripts/ci/quarto_navigation.py")], ENTRIES)
     assert mode == "scoped"
     assert files == ["index.qmd", "README.md"]
 
