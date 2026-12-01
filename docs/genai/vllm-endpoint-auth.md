@@ -22,8 +22,9 @@ pas — la dégradation est **silencieuse** (c'est ce que l'issue a constaté le
 `genai.py auth check-endpoints` répond à cette question, côté siège :
 
 1. **Découverte** — les endpoints que les carnets désignent sont lus **dans les carnets
-   eux-mêmes** (analyse syntaxique de l'arbre de l'AST, repli lexical pour les 13 % de
-   cellules de code que l'analyse syntaxique refuse). Une liste recopiée dériverait au
+   eux-mêmes** (analyse syntaxique de l'arbre de l'AST, repli lexical pour les
+   **556 cellules sur 4 805 (11,6 %)** que l'analyse syntaxique refuse dans la famille
+   GenAI — 363 carnets mesurés le 2026-12-01). Une liste recopiée dériverait au
    premier carnet corrigé.
 2. **Sonde** — `GET <base>/models` avec la clé propagée, pour chaque cible.
 3. **Verdict** — par cible : `COMPATIBLE` (2xx), `REFUSEE` (401/403), `INJOIGNABLE`
@@ -46,18 +47,36 @@ Sur ce siège, `.env` GenAI = `MyIA.AI.Notebooks/GenAI/.env` (gitignoré, alimen
 `render_envs.py`) : `VLLM_API_KEY` présente, **`VLLM_BASE_URL` absente** — d'où le repli en
 dur dans les carnets.
 
+**3 cibles** sur l'arbre réel (`python scripts/genai-stack/genai.py auth check-endpoints
+--env-file <chemin>`, code de sortie **0**) :
+
 | Cible | Carnets | Verdict |
 |---|---|---|
-| `http://192.168.0.47:5002/v1` | 9 (`Audio-03-3`, `Audio-04-6`, `Audio-04-1`, `09c`, `09d`, `10_LocalLlama`, `10b_Inference_Mechanics`, `10c`, `24_Generative_Agents_MiniMonde`) | `COMPATIBLE` (HTTP 200, 2 modèles) |
 | `http://127.0.0.1:5002/v1` | 1 (`03-5-MCP-Audio`) | `COMPATIBLE` (HTTP 200, 2 modèles) — le vLLM **de ce siège** |
-| `https://api.medium.text-generation-webui.myia.io/v1` | 1 (`09-KernelMemory-Multimodal`) | `COMPATIBLE` (HTTP 200, 2 modèles) |
 | `http://127.0.0.1:8001` | 1 (`_research/e2e_quant_validation`) | `AUTRE` (HTTP 404 — vLLM Z-Image, sans route `/models` OpenAI) |
+| `http://192.168.0.47:5002/v1` | 9 (`Audio-03-3`, `Audio-04-6`, `Audio-04-1`, `09c`, `09d`, `10_LocalLlama`, `10b_Inference_Mechanics`, `10c`, `24_Generative_Agents_MiniMonde`) | `COMPATIBLE` (HTTP 200, 2 modèles) |
+
+> Sortie rejouée sur l'arbre de la branche, le 2026-12-01 :
+> `[COMPATIBLE] http://127.0.0.1:5002/v1 — HTTP 200, 2 modèle(s)` ·
+> `[AUTRE] http://127.0.0.1:8001 — HTTP 404` ·
+> `[COMPATIBLE] http://192.168.0.47:5002/v1 — HTTP 200, 2 modèle(s)`.
+
+**Une mesure antérieure à 4 cibles était périmée** : le carnet `09-KernelMemory-Multimodal`
+ne désigne plus l'endpoint medium sur l'arbre courant (son repli a été renommé
+`CLAUDISH_BASE_URL` sur `main`), donc l'organe ne le découvre plus — il ne le cherchait pas
+aussi, il l'a constaté. C'est le comportement voulu : une liste recopiée aurait gardé une
+cible morte, une découverte dans les carnets la suit.
 
 **Le 401 du 2026-11-25 ne se reproduit pas aujourd'hui** : la clé propagée authentifie le
-repli en dur. La mesure de l'issue datait de son rédaction ; le rôle de la clé a changé
+repli en dur. La mesure de l'issue datait de sa rédaction ; le rôle de la clé a changé
 depuis. C'est pourquoi l'organe existe : la question « la clé authentifie-t-elle le repli ? »
 se repose à chaque rotation de clé, au lieu d'être découverte par un carnet qui n'affiche
 rien.
+
+**Le `.env` est gitignoré** : un worktree neuf ne le porte pas. Le contrôle y rend alors
+`clé absente — mesure impossible` (code **2**) et **ne forge aucun verdict** ; pour le
+rejouer depuis un worktree, passer `--env-file <chemin>` ou lancer depuis le clone qui
+porte le `.env`.
 
 ## Ce que l'organe ne fait pas
 
@@ -75,11 +94,12 @@ devient une **mesure rejouable** sur n'importe quel siège (`genai.py auth check
 
 ## Témoins
 
-`scripts/genai-stack/tests/test_genai_stack_endpoint_auth.py` — 13 témoins, sans réseau (la
+`scripts/genai-stack/tests/test_genai_stack_endpoint_auth.py` — 14 témoins, sans réseau (la
 sonde est injectée). Contre-épreuve par mutation : chaque règle a un témoin qui **tombe**
 quand la règle tombe (découverte trop large, `VLLM_MORT` pris pour une cible, une base d'un
 autre fournisseur prise pour une cible vLLM, un 401 classé compatible, une cible injoignable
-classée compatible, une clé absente classée présente).
+classée compatible, une clé absente classée présente, une cible sans clé rendue
+« injoignable » alors que la sonde n'a pas été exécutée).
 
 ## Voir aussi
 

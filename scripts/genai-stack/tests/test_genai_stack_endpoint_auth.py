@@ -182,6 +182,20 @@ class TestVerdicts:
         assert rapport["cle_presente"] is False
         assert endpoint_auth.code_sortie(rapport) == endpoint_auth.EXIT_CLE_ABSENTE
 
+    def test_une_cle_absente_ne_se_dit_pas_injoignable(self, arbre, tmp_path):
+        # Témoin : une cible sans statut n'est pas « injoignable » — la sonde
+        # n'a pas été exécutée faute de clé. Nommer la vraie cause, sinon le
+        # rapport accuse le réseau d'un incident qui n'a pas eu lieu.
+        env = tmp_path / ".env"
+        env.write_text("AUTRE_CLE=x\n", encoding="utf-8")
+        rapport = endpoint_auth.verifier(arbre, env, probe=_sonde_fausse({}))
+        rendu = endpoint_auth.rendre_rapport(rapport)
+        assert "clé absente" in rendu
+        assert "injoignable" not in rendu
+        assert all(
+            cible["cause"] for cible in rapport["cibles"] if cible["statut"] is None
+        )
+
 
 class TestConfidentialite:
     def test_le_rapport_ne_contient_jamais_la_cle(self, arbre, tmp_path):

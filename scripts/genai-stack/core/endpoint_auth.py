@@ -255,7 +255,13 @@ def verifier(
         entree: Dict = {"base": base, "carnets": carnets}
         if not cle:
             entree.update(
-                {"verdict": VERDICT_MESURE_IMPOSSIBLE, "statut": None, "modeles": None}
+                {
+                    "verdict": VERDICT_MESURE_IMPOSSIBLE,
+                    "statut": None,
+                    "modeles": None,
+                    "erreur": None,
+                    "cause": "clé absente — sonde non exécutée",
+                }
             )
         else:
             mesure = probe(base, cle, timeout)
@@ -299,7 +305,13 @@ def rendre_rapport(rapport: Dict) -> str:
     ]
     for cible in rapport.get("cibles", []):
         statut = cible.get("statut")
-        detail = f"HTTP {statut}" if statut is not None else f"injoignable ({cible.get('erreur')})"
+        if statut is not None:
+            detail = f"HTTP {statut}"
+        else:
+            # une cible sans statut n'est pas forcément injoignable : la cause
+            # est celle du contrôle (clé absente) quand elle est nommée.
+            cause = cible.get("cause")
+            detail = cause if cause else f"injoignable ({cible.get('erreur')})"
         if cible.get("modeles") is not None:
             detail += f", {cible['modeles']} modèle(s)"
         lignes.append(f"[{cible.get('verdict')}] {cible.get('base')} — {detail}")
