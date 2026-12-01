@@ -94,7 +94,7 @@ Le workflow `.github/workflows/translation-drift.yml` tourne sur les PR touchant
 
 ## generate_localized_repo.py (dépôts localisés, Epic #29530)
 
-Construit l'arbre d'un dépôt de langue `CoursIA-<lang>` **hors du hub**, en rendant chaque notebook du périmètre par T4 (`render_notebook.render`, importé) et en copiant les ressources non traduites (`MyIA.AI.Notebooks/` hors `.ipynb`, `docker-configurations/`, `LICENSE`, `THIRD_PARTY_NOTICES.md`). Le harnais (`.claude/`, scripts de coordination, CSV) n'y entre pas. Plan complet : [`docs/reference/localized-repos-generation-plan.md`](../../docs/reference/localized-repos-generation-plan.md).
+Construit l'arbre d'un dépôt de langue `CoursIA-<lang>` **hors du hub**, en rendant chaque notebook du périmètre par T4 (`render_notebook.render`, importé) et en copiant les ressources non traduites (`MyIA.AI.Notebooks/` hors `.ipynb`, `docker-configurations/`, `LICENSE`, `THIRD_PARTY_NOTICES.md`). Le harnais (`.claude/`, scripts de coordination, CSV) n'y entre pas. Plan complet : `docs/reference/localized-repos-generation-plan.md` (livré par une PR séparée de l'Epic).
 
 ```bash
 # Dry-run (défaut) : rapport de couverture par série et coût d'une génération complète
