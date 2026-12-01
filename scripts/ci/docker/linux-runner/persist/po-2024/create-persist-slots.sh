@@ -60,12 +60,20 @@ SLOTS="${COURSIA_PERSIST_SLOTS:-2}"
 MEMORY="${COURSIA_PERSIST_MEMORY:-4g}"
 PIDS="${COURSIA_PERSIST_PIDS:-512}"
 CPUS="${COURSIA_PERSIST_CPUS:-3}"
-IMAGE="${COURSIA_PERSIST_IMAGE:-ghcr.io/jsboige/coursia-runner:latest}"
+# Image locale epinglee, la meme que la famille ephemere (supervise.sh) : le
+# paquet ghcr.io/jsboige/coursia-runner est prive (manifest `denied` sans
+# authentification, mesure du 2026-12-01 sur po-2024).
+IMAGE="${COURSIA_PERSIST_IMAGE:-coursia-linux-runner:2.338.0}"
 LABELS="${COURSIA_PERSIST_LABELS:-self-hosted,coursia-persistent,coursia-linux}"
 CGROUP_PARENT="${COURSIA_CGROUP_PARENT:-coursia-ci.slice}"
 BASE="${COURSIA_PERSIST_BASE:-$HOME/CoursIA-runners-persist}"
 WORK_MOUNT="/home/runner/_work"
 TOOLCACHE_MOUNT="/opt/hostedtoolcache"
+# Volume nomme PARTAGE avec les slots ephemeres et les waiters (23,6 Go
+# d'outils). Un chemin hote ne convient pas : `/opt/hostedtoolcache`
+# n'existe pas sur l'hote, et docker creerait un dossier vide -- un slot sans
+# aucun outil cache (mesure du 2026-12-01 sur po-2024).
+TOOLCACHE_VOLUME="${COURSIA_PERSIST_TOOLCACHE_VOLUME:-coursia-runner-toolcache}"
 
 MODE="dry-run"
 
@@ -110,7 +118,7 @@ docker run -d --name ${name} \\
   --label coursia-ci=1 --label coursia-family=persistent \\
   ${CGROUP_PARENT:+--cgroup-parent=${CGROUP_PARENT}} \\
   --security-opt=no-new-privileges \\
-  -v ${TOOLCACHE_MOUNT}:${TOOLCACHE_MOUNT} \\
+  -v ${TOOLCACHE_VOLUME}:${TOOLCACHE_MOUNT} \\
   -v ${slot_vol}:${WORK_MOUNT} \\
   -v ${cfg_vol}:/home/runner/.runner \\
   -e RUNNER_MODE=persistent \\
@@ -131,6 +139,16 @@ slot_state() {
     return
   fi
   docker inspect --format '{{.HostConfig.Memory}} {{.HostConfig.PidsLimit}} {{.HostConfig.NanoCpus}} {{.State.Running}}' "$name" 2>/dev/null
+}
+
+# Source du montage toolcache d'un slot vivant (vide si le montage manque).
+slot_toolcache() {
+  docker inspect --format '{{range .Mounts}}{{if eq .Destination "/opt/hostedtoolcache"}}{{.Source}}{{end}}{{end}}' "$1" 2>/dev/null
+}
+
+# Image d'un slot vivant.
+slot_image() {
+  docker inspect --format '{{.Config.Image}}' "$1" 2>/dev/null
 }
 
 expected_memory_bytes() {
@@ -157,6 +175,7 @@ mode_check() {
   want_mem="$(expected_memory_bytes "$MEMORY")"
   want_nano="$(expected_nano_cpus "$CPUS")" || return 2
   log "Specification : slots=${SLOTS} cpus=${CPUS} memory=${MEMORY} pids=${PIDS} labels=${LABELS}"
+  log "             image=${IMAGE} toolcache=${TOOLCACHE_VOLUME} -> ${TOOLCACHE_MOUNT}"
   log ""
   for idx in $(seq 1 "$SLOTS"); do
     name="$(slot_name "$idx")"
@@ -191,6 +210,18 @@ mode_check() {
     # de job dans cet etat).
     if [ "$running" != "true" ]; then
       log "  DERIVE : slot attendu en marche (running=true), mesure '${running}'"
+      rc=1
+    fi
+    # Le montage toolcache doit etre le volume partage : un dossier hote vide
+    # (ou un montage absent) laisse le slot sans outils caches.
+    tc_src="$(slot_toolcache "$name")"
+    if [ "$tc_src" != "/var/lib/docker/volumes/${TOOLCACHE_VOLUME}/_data" ]; then
+      log "  DERIVE : montage toolcache attendu (volume ${TOOLCACHE_VOLUME}), mesure '${tc_src:-absent}'"
+      rc=1
+    fi
+    img="$(slot_image "$name")"
+    if [ "$img" != "$IMAGE" ]; then
+      log "  DERIVE : image attendue '${IMAGE}', mesure '${img}'"
       rc=1
     fi
     if ! docker inspect --format '{{range .Config.Env}}{{println .}}{{end}}' "$name" 2>/dev/null \
