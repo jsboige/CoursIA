@@ -597,6 +597,32 @@ def test_retarget_cause_dispatches_the_absent_aggregation():
     assert "pr_number=16574" in flat and "head_sha=" + "b" * 40 in flat
 
 
+def test_bot_cause_dispatches_the_absent_aggregation():
+    # #28962 : la PR de livraison du catalogue est un PR bot poussee chaque
+    # jour par catalog-cron ; sans dispatch elle reste sans gate jusqu'a ce
+    # qu'une lane le fasse a la main (15 h mesurees sur #29482).
+    row = classify_input(29482, "main", False, "github-actions[bot]", _codeql_only_rollup())
+    extra = {"mergeable_state": "clean", "head_sha": "d" * 40,
+             "head_subject": "chore(catalog): scheduled auto-regenerate",
+             "base_changed_at": None, "last_pr_run_at": None}
+    rc, write = _run_main_auto([row], extra)
+    assert rc == 0
+    dispatched = [a for a, _ in write.call_args_list
+                  if a[0][:2] == ["workflow", "run"]]
+    assert len(dispatched) == 1, write.call_args_list
+    flat = " ".join(dispatched[0][0])
+    assert "pr-gate-rerun.yml" in flat and "pr_number=29482" in flat
+
+
+def test_bot_remedy_names_the_automatic_catchup():
+    remedy = remediation_for("bot", "auteur github-actions[bot]")
+    assert "Rattrapage automatique" in remedy
+    assert "pr-gate-rerun.yml" in remedy
+    assert "#29482" in remedy
+    # L'ancienne prescription, inversee par la mesure, est partie.
+    assert "merge admin" not in remedy
+
+
 def test_non_retarget_causes_never_dispatch():
     # skip_ci : le remede exige un NOUVEAU commit utilisateur -- jamais un
     # dispatch automatique.

@@ -78,6 +78,11 @@ LABEL_CONFLICT_DEFAULT = "pr-gate-conflict"
 # worth of notification; the measured population was 1 PR, and a burst of
 # retargets arriving together would otherwise fire them all in one sweep.
 MAX_AUTO_REMEDIATE = 5
+# Causes dont le rattrapage passe par le dispatch de pr-gate-rerun.yml.
+# retarget : #16624. bot : mesure #28962 (2026-12-01) -- le dispatch a pose
+# le verdict sur la tete d'un PR bot (#29482, 06:34Z) la ou le conseil seul
+# la laissait sans gate pendant 15 h.
+AUTO_REMEDIATE_CAUSES = ("retarget", "bot")
 LABEL_CONFLICT_COLOR = "fdd0a2"  # saumon -- "PR dirty, remede = resoudre le conflit"
 LABEL_CONFLICT_DESC = ("PR gate absent: PR en conflit avec main, aucun run "
                        "pull_request tant que le conflit dure (#14477)")
@@ -196,13 +201,14 @@ REMEDIATION_BOT = (
     "PR ouverte par le bot du depot (son login est nomme dans la ligne "
     "« Cause mesuree » ci-dessous ; il s'ecrit `github-actions[bot]` en REST et "
     "`app/github-actions` en GraphQL) sans `PR gate` dans son "
-    "rollup : cas **structurel** (issue #10928). Un push fait avec "
-    "`GITHUB_TOKEN` ne cree pas de nouveau workflow run (regle anti-recursion "
-    "GitHub), donc le contexte requis ne sera jamais rapporte par un push du "
-    "bot.\n\n"
-    "- Remede : un **push humain** sur la branche (commit par un compte "
-    "personnel), ou un **merge admin** via `gh auth switch -u jsboige`.\n"
-    "- `close` / `reopen` ne relance rien."
+    "rollup (issue #10928).\n\n"
+    "- **Rattrapage automatique** : ce balayage dispatch une aggregation pour "
+    "la tete (`gh workflow run pr-gate-rerun.yml -f pr_number=... -f "
+    "head_sha=...`) -- le verdict POSTE est calcule par le meme `pr_gate.py` "
+    "que le gate reel, jamais asserte. Mesure #28962 (2026-12-01) : sur la "
+    "PR bot #29482, le dispatch a pose `PR gate` en succes sur la tete "
+    "`c63fd992acc` a 06:34Z.\n"
+    "- Un `close` / `reopen` fait par le token du bot ne relance rien."
 )
 
 
@@ -570,8 +576,10 @@ def _remediate_for(repo: str, number: int, extra: dict, verdict: str,
     re-aggregation harness for the head. A close/reopen done by this organ's
     GITHUB_TOKEN would be inert (anti-recursion), and the empty-commit recipe
     resets the DWELL -- the dispatch is the one gesture that is both automatic
-    and free. Every other cause keeps advice-only: a bot cannot resolve a
-    conflict, and ``skip_ci`` / ``bot`` need a NEW commit from a user token.
+    and free. ``bot`` dispatches too (#28962): the harness POSTs a computed
+    verdict on the head regardless of who pushed it -- measured on #29482.
+    The other causes keep advice-only: a bot cannot resolve a conflict, and
+    ``skip_ci`` needs a NEW commit from a user token.
     """
     cause, detail = prescribe({**enriched, **extra})
     counters["cause_" + cause] = counters.get("cause_" + cause, 0) + 1
@@ -593,18 +601,18 @@ def _remediate_for(repo: str, number: int, extra: dict, verdict: str,
         # The PR was flagged under the generic label by an earlier pass; the
         # conflict label now carries the accurate, choice-determining cause.
         remove_label(repo, number, args.label, args.dry_run)
-    if (cause == "retarget" and not args.dry_run
+    if (cause in AUTO_REMEDIATE_CAUSES and not args.dry_run
             and not getattr(args, "no_auto_remediate", False)
             and extra.get("head_sha")):
         if counters.get("auto_remediated", 0) >= MAX_AUTO_REMEDIATE:
-            print(f"  #{number:<6} retarget auto-remediation capped at "
+            print(f"  #{number:<6} {cause} auto-remediation capped at "
                   f"{MAX_AUTO_REMEDIATE} this pass -- next sweep takes it")
         elif _gh_write(
             ["workflow", "run", "pr-gate-rerun.yml", "--repo", repo,
              "-f", f"pr_number={number}", "-f", f"head_sha={extra['head_sha']}"],
             f"dispatch pr-gate-rerun.yml for #{number}"):
             counters["auto_remediated"] = counters.get("auto_remediated", 0) + 1
-            print(f"  #{number:<6} RETARGET  dispatch pr-gate-rerun.yml "
+            print(f"  #{number:<6} {cause.upper():<8} dispatch pr-gate-rerun.yml "
                   f"(head {extra['head_sha'][:10]}) -- verdict POSTe sous ~1 h")
     print(f"  #{number:<6} {verdict.upper():<8} cause={cause:<8} {detail}")
 
@@ -658,7 +666,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--limit", type=int, default=0, help="cap PRs processed (0 = all)")
     ap.add_argument("--no-auto-remediate", action="store_true",
                     help="#16624: label/comment only -- never dispatch pr-gate-rerun.yml "
-                         f"for retarget causes (cap when on: {MAX_AUTO_REMEDIATE}/pass)")
+                         f"for retarget and bot causes (cap when on: {MAX_AUTO_REMEDIATE}/pass)")
     args = ap.parse_args(argv)
 
     repo = args.repo or (subprocess.run(
