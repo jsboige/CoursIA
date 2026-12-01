@@ -124,15 +124,19 @@ ORGANES = (
     "scripts/coordination/gh_lecture.py",
     "scripts/coordination/gh_prs_cache.py",
     "scripts/coordination/gh_recherche.py",
+    "scripts/coordination/gh_run.py",
     "scripts/coordination/gh_selection.py",
     "scripts/coordination/gh_snapshot.py",
 
     # Le CHEMIN DU TIRAGE : classement, rotation, fenetre, qualification,
     # service, reprise, occupation, etats et tranche -- tous modifient le
     # grain servi, donc tous doivent correspondre a origin/main.
-    # La grammaire des marqueurs de claim y entre par `tapis_attente.relachee()`,
-    # qui y lit la clause `paths:` d'une remise (#28899).
-    "scripts/coordination/claim_grammar.py",
+    # La grammaire des marqueurs de claim n'y entre PLUS depuis le 30/11
+    # (#27726) : la seule regle du tirage qui lisait la clause `paths:` d'une
+    # remise (RELACHEE) est retiree. `claim_grammar.py` reste dans le depot
+    # comme le jumeau byte-exact de la grammaire de `check_lane_claim.py`
+    # (garde d'equivalence, `scripts/tests/test_claim_grammar.py`), mais il ne
+    # pese plus sur le grain servi.
     "scripts/coordination/tapis_acceptance.py",
     "scripts/coordination/tapis_age.py",
     "scripts/coordination/tapis_ancre.py",
@@ -184,9 +188,6 @@ ORGANES = (
     "scripts/coordination/tapis_qualification.py",
     "scripts/coordination/tapis_qualification_fil.py",
     "scripts/coordination/tapis_rapide.py",
-    "scripts/coordination/tapis_relache.py",
-    "scripts/coordination/tapis_relache_forme.py",
-    "scripts/coordination/tapis_relache_motif.py",
     "scripts/coordination/tapis_repartie.py",
     "scripts/coordination/tapis_repli.py",
     "scripts/coordination/tapis_repli_cache.py",

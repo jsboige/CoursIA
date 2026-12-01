@@ -16,7 +16,7 @@ tes organes de vérification. »)
 
 Le tapis rapide n'equilibre que les issues SERVABLES par les workers (32 sur
 443 a la mesure du 20/11) : une issue ecartee par un code (LIVREE, MERGEE,
-COUVERTE, LABEL, GEL, RELACHEE...) depend d'un autre role, et aucun organe ne
+COUVERTE, LABEL, GEL, PAUSE...) depend d'un autre role, et aucun organe ne
 mesurait si ce role la visite. Cet organe attribue a chaque issue ouverte le
 role responsable de son prochain pas, mesure par role les issues sans visite du
 tour et les visitees non avancees, et verifie l'invariant du 16/11 sur le pool
@@ -64,7 +64,7 @@ ROLES = ("worker", "urne", "revue", "harnais", "mainteneur", "attente",
          "hors-flotte", "autre")
 ROLE_PAR_ECART = {
     "RECLAMEE": "worker", "LIVREE": "urne", "MERGEE": "urne", "COUVERTE": "revue",
-    "GEL": "mainteneur", "PAUSE": "attente", "RELACHEE": "attente",
+    "GEL": "mainteneur", "PAUSE": "attente",
     "PLAFOND": "attente",
     "ORIGAMI": "attente", "HORSFLOTTE": "hors-flotte",
 }

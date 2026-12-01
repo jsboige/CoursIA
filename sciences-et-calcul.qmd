@@ -7,11 +7,11 @@ Cette carte présente quatre entrées complémentaires. Choisissez une question 
 
 ## Mathématiques
 
-**Notions.** Calcul symbolique et numérique, équations différentielles : comparer une solution exacte, une approximation et un énoncé formel.
+**Notions.** Objets et structures mathématiques : l'énoncé exact d'un problème, sa solution fermée, et ce qu'une preuve ajoute au calcul.
 
 **Prérequis.** Dérivées et intégration ; Python pour les exemples numériques.
 
-**Points d'entrée.** Le [parcours Calcul scientifique](MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/CalculScientifique/README.md) commence par une équation différentielle linéaire ; le [triangle scalaire](MyIA.AI.Notebooks/Physique/Integrales/Integrales-01-Triangle-Scalaire-Python.ipynb) présente des intégrales et plusieurs voies de calcul.
+**Points d'entrée.** Le parcours Mathématiques se construit. Pour le calcul exact, la [série SymPy](MyIA.AI.Notebooks/SymbolicAI/SymPy/README.md) apprend l'outil ; son étape sur [l'équation différentielle linéaire](MyIA.AI.Notebooks/SymbolicAI/SymPy/SymPy-05-Equation-Differentielle-Lineaire-Python.ipynb) obtient une forme close, la contrôle et mesure l'écart d'un solveur numérique. Le [triangle scalaire](MyIA.AI.Notebooks/Physique/Integrales/Integrales-01-Triangle-Scalaire-Python.ipynb) présente des intégrales et plusieurs voies de calcul.
 
 **Pour continuer.** Le [parcours Lean](MyIA.AI.Notebooks/SymbolicAI/Lean/README.md) rassemble les outils de preuve et leurs applications ; la [carte des prérequis](docs/curriculum/prerequis.qmd) relie les notions entre séries.
 

@@ -5,7 +5,7 @@ MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/00-3-API-Endpoints-Configuration.ip
 MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/00-4-Environment-Validation.ipynb	00-GenAI-Environment	cle,reseau,suffisance	cle=2;reseau=api.openai.com,openrouter.ai,requests,socket;suffisance=hors_serie:helpers.genai_helpers : module hors serie non livre par le bundle
 MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/00-5-ComfyUI-Local-Test.ipynb	00-GenAI-Environment	cle,reseau,suffisance	cle=2;reseau=localhost:8188;suffisance=absent_distribution:dotenv : absent de la distribution;hors_serie:helpers.comfyui_client : module hors serie non livre par le bundle
 MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/00-6-Local-Docker-Deployment.ipynb	00-GenAI-Environment	cle,gpu,reseau,suffisance	gpu=usage CUDA explicite;cle=2;reseau=localhost:1111,localhost:8001,localhost:8188,qwen-image-edit.myia.io;suffisance=absent_distribution:dotenv : absent de la distribution
-MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/00-7-Terminal-Long-Runs.ipynb	00-GenAI-Environment	reseau	reseau=localhost:6333,localhost:8765
+MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/00-7-Terminal-Long-Runs.ipynb	00-GenAI-Environment	reseau	reseau=localhost:8765
 MyIA.AI.Notebooks/GenAI/3D/3D-01-NeRF-Depuis-Zero-Python.ipynb	3D	gpu,reseau	gpu=torch,torch.nn,usage CUDA explicite;reseau=cseweb.ucsd.edu
 MyIA.AI.Notebooks/GenAI/3D/3D-02-NeRF-Critique-Python.ipynb	3D	gpu	gpu=torch,torch.nn,usage CUDA explicite
 MyIA.AI.Notebooks/GenAI/3D/3D-03-Gaussian-Splats-Concepts.ipynb	3D	gpu	gpu=torch,torch.nn.functional
@@ -212,8 +212,8 @@ MyIA.AI.Notebooks/GenAI/FineTuning/FT-04-RLHF-DPO-Python.ipynb	FineTuning	gpu,su
 MyIA.AI.Notebooks/GenAI/FineTuning/FT-05-ModelMerging-Routing-Python.ipynb	FineTuning	gpu,suffisance	gpu=torch,torch.nn,usage CUDA explicite;suffisance=absent_distribution:datasets : absent de la distribution;absent_distribution:peft : absent de la distribution;absent_distribution:transformers : absent de la distribution
 MyIA.AI.Notebooks/GenAI/FineTuning/FT-06-Vision-Language-LoRA-Python.ipynb	FineTuning	gpu,suffisance	gpu=torch,usage CUDA explicite;suffisance=absent_distribution:datasets : absent de la distribution;absent_distribution:peft : absent de la distribution;absent_distribution:transformers : absent de la distribution
 MyIA.AI.Notebooks/GenAI/FineTuning/FT-07-Anatomie-Memoire-Entrainement-Parallelismes-Python.ipynb	FineTuning	gpu	gpu=torch,torch.utils.checkpoint
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01-PhiTrajectories-Python.ipynb	ICT-Series	suffisance	suffisance=absent_distribution:pyphi : absent de la distribution
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-05-CausalEmergence/ICT-05-CausalEmergence-Python.ipynb	ICT-Series	suffisance	suffisance=absent_distribution:pyphi : absent de la distribution;absent_distribution:pyphi.macro : absent de la distribution
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-02-PhiTrajectories-Python.ipynb	ICT-Series	suffisance	suffisance=absent_distribution:pyphi : absent de la distribution
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-04-CausalEmergence-Python.ipynb	ICT-Series	suffisance	suffisance=absent_distribution:pyphi : absent de la distribution;absent_distribution:pyphi.macro : absent de la distribution
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-17-EpsilonMachine/ICT-17b-Grokking-CompressionProgress-Python.ipynb	ICT-Series	gpu	gpu=torch,torch.nn,torch.nn.functional
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-17-EpsilonMachine/ICT-17c-TorchLens-InspectionRepresentations-Python.ipynb	ICT-Series	gpu,suffisance	gpu=torch,torch.nn,torch.nn.functional,usage CUDA explicite;suffisance=absent_distribution:torchlens : absent de la distribution
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-20-FeatureCatastrophes/ICT-21-SAETrajectoires-Python.ipynb	ICT-Series	gpu	gpu=usage CUDA explicite
