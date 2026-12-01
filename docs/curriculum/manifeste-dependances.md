@@ -1,8 +1,8 @@
 # Manifeste des dependances du cursus
 
-Fichier genere par `scripts/notebook_tools/dependency_manifest.py` (#27544) sur `9342dd7d8e7916a56826c6aff7474e5a46925b66`, sans reseau. Politique : `scripts/notebook_tools/dependency_manifest_policy.json`. Ne pas editer a la main : la sortie est regeneree a chaque execution de l'organe.
+Fichier genere par `scripts/notebook_tools/dependency_manifest.py` (#27544) sur `a9921f52701434c555135108528623a99f0d1cc2`, sans reseau. Politique : `scripts/notebook_tools/dependency_manifest_policy.json`. Ne pas editer a la main : la sortie est regeneree a chaque execution de l'organe.
 
-Mesure : 2315 carnets, fichiers de dependances du cursus et hors cursus, 17 series, 296 groupes de repertoires, 80 groupes inclus dans l'image CPU, 48 conflits de versions.
+Mesure : 2346 carnets, fichiers de dependances du cursus et hors cursus, 16 series, 294 groupes de repertoires, 78 groupes inclus dans l'image CPU, 48 conflits de versions.
 
 **Origine des motifs** : `mesure` = deduit d'une lecture du depot ; `declaration` = regle ecrite dans la politique versionnee, contestable.
 
@@ -11,9 +11,6 @@ Mesure : 2315 carnets, fichiers de dependances du cursus et hors cursus, 17 seri
 | Groupe | Serie | Sous-serie | Noyaux | Fichiers de dependances | Carnets | GPU | Cle d'API (nb) | Service reseau | Verdict | Service optionnel | Motifs (origine) | Lacunes de declaration |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | `MyIA.AI.Notebooks` |  | - | .NET | aucun | 1 | non | - | - | **exclu** | non | mesure : noyau non-Python (.NET) : hors image CPU Python | - |
-| `MyIA.AI.Notebooks/BioMedecine/Dynamiques` | BioMedecine | Dynamiques | Python | aucun | 2 | non | - | - | **inclus** | non | - | - |
-| `MyIA.AI.Notebooks/BioMedecine/Sequences` | BioMedecine | Sequences | Python | aucun | 2 | non | - | - | **inclus** | non | mesure : appel(s) de service dont l'URL n'est pas lisible sur la ligne de l'appel : 2 | - |
-| `MyIA.AI.Notebooks/BioMedecine/Structures` | BioMedecine | Structures | Python | aucun | 3 | non | - | - | **inclus** | non | - | - |
 | `MyIA.AI.Notebooks/CaseStudies` | CaseStudies | - | Python, .NET | MyIA.AI.Notebooks/CaseStudies/requirements.txt | 0 | non | - | - | **exclu** | non | declaration : taille : distribution(s) lourde(s) hors image CPU legere (PyTorch (roues CUDA)) | - |
 | `MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/solution` | CaseStudies | Diagnostic-Medical | Python | aucun | 1 | non | - | - | **exclu** | non | declaration : taille : distribution(s) lourde(s) hors image CPU legere (PyTorch (roues CUDA)) | - |
 | `MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student` | CaseStudies | Diagnostic-Medical | Python | aucun | 1 | non | - | - | **exclu** | non | declaration : taille : distribution(s) lourde(s) hors image CPU legere (PyTorch (roues CUDA)) | - |
@@ -21,7 +18,7 @@ Mesure : 2315 carnets, fichiers de dependances du cursus et hors cursus, 17 seri
 | `MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/student` | CaseStudies | Planification-Oncologie | Python | aucun | 1 | non | - | - | **exclu** | non | declaration : taille : distribution(s) lourde(s) hors image CPU legere (PyTorch (roues CUDA)) | - |
 | `MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/solution` | CaseStudies | Reseau-Electrique-Intelligent | Python | aucun | 1 | non | - | - | **exclu** | non | declaration : taille : distribution(s) lourde(s) hors image CPU legere (PyTorch (roues CUDA)) | - |
 | `MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student` | CaseStudies | Reseau-Electrique-Intelligent | .NET, Python | aucun | 2 | non | - | - | **exclu** | non | declaration : taille : distribution(s) lourde(s) hors image CPU legere (PyTorch (roues CUDA)) | - |
-| `MyIA.AI.Notebooks/GameTheory` | GameTheory | - | Python, .NET, autre, Rust | MyIA.AI.Notebooks/GameTheory/requirements.txt | 156 | non | 2 | - | **inclus** | non | mesure : appel(s) de service dont l'URL n'est pas lisible sur la ligne de l'appel : 6 | scikit-learn, torch |
+| `MyIA.AI.Notebooks/GameTheory` | GameTheory | - | Python, .NET, autre, Rust | MyIA.AI.Notebooks/GameTheory/requirements.txt | 158 | non | 2 | - | **inclus** | non | mesure : appel(s) de service dont l'URL n'est pas lisible sur la ligne de l'appel : 6 | scikit-learn, torch |
 | `MyIA.AI.Notebooks/GameTheory/Coalitions` | GameTheory | Coalitions | Python, Rust, .NET, autre | aucun | 8 | non | - | - | **inclus** | non | - | - |
 | `MyIA.AI.Notebooks/GameTheory/Dynamics` | GameTheory | Dynamics | .NET, Python, autre, Rust | aucun | 27 | non | 2 | - | **inclus** | non | mesure : appel(s) de service dont l'URL n'est pas lisible sur la ligne de l'appel : 2 | - |
 | `MyIA.AI.Notebooks/GameTheory/Metajeux` | GameTheory | Metajeux | .NET, Python, Rust | aucun | 17 | non | - | - | **inclus** | non | - | torch |
@@ -95,15 +92,13 @@ Mesure : 2315 carnets, fichiers de dependances du cursus et hors cursus, 17 seri
 | `MyIA.AI.Notebooks/GenAI/Video/04-Applications` | GenAI | Video | Python | aucun | 6 | oui | 2 | - | **exclu** | non | mesure : GPU requis : marqueur mesure dans 3 carnet(s) de la serie ; declaration : taille : distribution(s) lourde(s) hors image CPU legere (PyTorch (roues CUDA), bitsandbytes, torchaudio, torchvision) | - |
 | `MyIA.AI.Notebooks/GenAI/_research` | GenAI | _research | .NET, Python | aucun | 2 | oui | 4 | ComfyUI | **exclu** | oui | mesure : GPU requis : marqueur mesure dans 1 carnet(s) de la serie ; declaration : taille : distribution(s) lourde(s) hors image CPU legere (PyTorch (roues CUDA), bitsandbytes, torchaudio, torchvision) ; declaration : service conteneurise requis (patron Planners) : ComfyUI ; mesure : appel(s) de service dont l'URL n'est pas lisible sur la ligne de l'appel : 9 | - |
 | `MyIA.AI.Notebooks/IIT` | IIT | - | Python, autre | MyIA.AI.Notebooks/IIT/requirements.txt | 10 | non | - | - | **inclus** | non | - | - |
-| `MyIA.AI.Notebooks/IIT/ICT-Series` | IIT | ICT-Series | autre, Python, .NET, Rust | MyIA.AI.Notebooks/IIT/ICT-Series/requirements-torchlens.txt | 78 | oui | 1 | - | **exclu** | non | mesure : GPU requis : marqueur mesure dans 4 carnet(s) de la serie ; mesure : conflit de versions d'interpreteur : MyIA.AI.Notebooks/IIT/ICT-Series/pyproject.toml [tool.coursia.pinned_env.requires-python] exige Python >=3.9,<3.10, le noyau canonique ict-py313 est Python 3.13 ; mesure : appel(s) de service dont l'URL n'est pas lisible sur la ligne de l'appel : 5 | datasets, peft, scikit-learn, torch, transformers, trl |
-| `MyIA.AI.Notebooks/IIT/ICT-Series/ICT-02-SelfSortingMorphogenesis` | IIT | ICT-Series | Python | aucun | 3 | non | - | - | **inclus** | non | - | - |
-| `MyIA.AI.Notebooks/IIT/ICT-Series/ICT-05-CausalEmergence` | IIT | ICT-Series | autre, Python | aucun | 3 | non | - | - | **inclus** | non | - | - |
+| `MyIA.AI.Notebooks/IIT/ICT-Series` | IIT | ICT-Series | autre, Python, .NET, Rust | MyIA.AI.Notebooks/IIT/ICT-Series/requirements-torchlens.txt | 84 | oui | 1 | - | **exclu** | non | mesure : GPU requis : marqueur mesure dans 4 carnet(s) de la serie ; declaration : version Python canonique ambigue pour le noyau coursia-ml-training (3.11 (po-2028) ou 3.12 (po-2023) : la lecture diverge entre sieges, aucun conflit n'est declare) : aucun conflit declare ; mesure : conflit de versions d'interpreteur : MyIA.AI.Notebooks/IIT/ICT-Series/pyproject.toml [tool.coursia.pinned_env.requires-python] exige Python >=3.9,<3.10, le noyau canonique ict-py313 est Python 3.13 ; mesure : appel(s) de service dont l'URL n'est pas lisible sur la ligne de l'appel : 5 | datasets, peft, scikit-learn, torch, transformers, trl |
 | `MyIA.AI.Notebooks/IIT/ICT-Series/ICT-12-ValenceFieldsAndAnimats` | IIT | ICT-Series | Python | aucun | 5 | non | - | - | **inclus** | non | - | - |
 | `MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15-IntegratedComplexity` | IIT | ICT-Series | .NET, Python, autre | aucun | 21 | non | - | - | **inclus** | non | - | - |
 | `MyIA.AI.Notebooks/IIT/ICT-Series/ICT-17-EpsilonMachine` | IIT | ICT-Series | Python | aucun | 3 | oui | - | - | **exclu** | non | mesure : GPU requis : marqueur mesure dans 1 carnet(s) de la serie | torch |
 | `MyIA.AI.Notebooks/IIT/ICT-Series/ICT-20-FeatureCatastrophes` | IIT | ICT-Series | Python | aucun | 6 | oui | - | - | **exclu** | non | mesure : GPU requis : marqueur mesure dans 1 carnet(s) de la serie | torch |
 | `MyIA.AI.Notebooks/InformationCalcul/Automata` | InformationCalcul | Automata | .NET, Python | aucun | 4 | non | - | - | **inclus** | non | - | - |
-| `MyIA.AI.Notebooks/InformationCalcul/Complexity` | InformationCalcul | Complexity | .NET, Python, Rust | aucun | 74 | non | - | - | **inclus** | non | - | - |
+| `MyIA.AI.Notebooks/InformationCalcul/Complexity` | InformationCalcul | Complexity | .NET, Python, Rust | aucun | 79 | non | - | - | **inclus** | non | - | - |
 | `MyIA.AI.Notebooks/InformationCalcul/Compression` | InformationCalcul | Compression | .NET, Python | aucun | 22 | non | - | - | **inclus** | non | mesure : appel(s) de service dont l'URL n'est pas lisible sur la ligne de l'appel : 12 | torch |
 | `MyIA.AI.Notebooks/InformationCalcul/Compression/Compression_lean` | InformationCalcul | Compression | autre | aucun | 2 | non | - | - | **exclu** | non | mesure : noyau non-Python (autre) : hors image CPU Python | - |
 | `MyIA.AI.Notebooks/InformationCalcul/Cryptography` | InformationCalcul | Cryptography | .NET | aucun | 3 | non | - | - | **exclu** | non | mesure : noyau non-Python (.NET) : hors image CPU Python | - |
@@ -131,7 +126,7 @@ Mesure : 2315 carnets, fichiers de dependances du cursus et hors cursus, 17 seri
 | `MyIA.AI.Notebooks/ML/ML.Net` | ML | ML.Net | .NET, Python | aucun | 30 | non | - | - | **inclus** | non | mesure : appel(s) de service dont l'URL n'est pas lisible sur la ligne de l'appel : 4 | scikit-learn |
 | `MyIA.AI.Notebooks/NLP` | NLP | - | Python, .NET | aucun | 20 | non | - | - | **inclus** | non | - | scikit-learn |
 | `MyIA.AI.Notebooks/NLP/gateway` | NLP | gateway | Python | MyIA.AI.Notebooks/NLP/gateway/requirements.txt | 1 | non | - | - | **inclus** | non | - | - |
-| `MyIA.AI.Notebooks/Physique/Chaines` | Physique | Chaines | .NET, Python, Rust | aucun | 37 | non | - | - | **inclus** | non | - | - |
+| `MyIA.AI.Notebooks/Physique/Chaines` | Physique | Chaines | .NET, Python, Rust | aucun | 38 | non | - | - | **inclus** | non | - | - |
 | `MyIA.AI.Notebooks/Physique/Constructeur` | Physique | Constructeur | .NET, Python, Rust | aucun | 3 | non | - | - | **inclus** | non | - | - |
 | `MyIA.AI.Notebooks/Physique/InformationQuantique` | Physique | InformationQuantique | .NET, Python | aucun | 3 | non | - | - | **inclus** | non | - | - |
 | `MyIA.AI.Notebooks/Physique/Integrales` | Physique | Integrales | .NET, Python | aucun | 8 | non | - | - | **inclus** | non | - | - |
@@ -153,7 +148,7 @@ Mesure : 2315 carnets, fichiers de dependances du cursus et hors cursus, 17 seri
 | `MyIA.AI.Notebooks/QuantConnect` | QuantConnect | - | .NET, Python, autre | MyIA.AI.Notebooks/QuantConnect/requirements.txt | 0 | non | - | - | **exclu** | non | declaration : taille : distribution(s) lourde(s) hors image CPU legere (TensorFlow) | - |
 | `MyIA.AI.Notebooks/QuantConnect/CSharp` | QuantConnect | CSharp | .NET | aucun | 2 | non | - | - | **exclu** | non | declaration : taille : distribution(s) lourde(s) hors image CPU legere (TensorFlow) ; mesure : noyau non-Python (.NET) : hors image CPU Python | - |
 | `MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline` | QuantConnect | ML-Training-Pipeline | Python | aucun | 18 | non | - | - | **exclu** | non | declaration : taille : distribution(s) lourde(s) hors image CPU legere (TensorFlow) | - |
-| `MyIA.AI.Notebooks/QuantConnect/Python` | QuantConnect | Python | Python, autre | aucun | 66 | oui | 2 | - | **exclu** | non | mesure : GPU requis : marqueur mesure dans 9 carnet(s) de la serie ; declaration : taille : distribution(s) lourde(s) hors image CPU legere (TensorFlow) | torch |
+| `MyIA.AI.Notebooks/QuantConnect/Python` | QuantConnect | Python | Python, autre | aucun | 70 | oui | 2 | - | **exclu** | non | mesure : GPU requis : marqueur mesure dans 11 carnet(s) de la serie ; declaration : taille : distribution(s) lourde(s) hors image CPU legere (TensorFlow) | torch |
 | `MyIA.AI.Notebooks/QuantConnect/Python/research` | QuantConnect | Python | Python | aucun | 2 | oui | - | - | **exclu** | non | mesure : GPU requis : marqueur mesure dans 1 carnet(s) de la serie ; declaration : taille : distribution(s) lourde(s) hors image CPU legere (TensorFlow) | torch |
 | `MyIA.AI.Notebooks/QuantConnect/kelly_lean` | QuantConnect | kelly_lean | autre, Python | aucun | 6 | non | - | - | **exclu** | non | declaration : taille : distribution(s) lourde(s) hors image CPU legere (TensorFlow) | - |
 | `MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal` | QuantConnect | partner-course-quant-trading | Python | aucun | 4 | non | - | - | **exclu** | non | declaration : taille : distribution(s) lourde(s) hors image CPU legere (TensorFlow) | - |
@@ -247,16 +242,18 @@ Mesure : 2315 carnets, fichiers de dependances du cursus et hors cursus, 17 seri
 | `MyIA.AI.Notebooks/RL` | RL | - | Python, .NET | MyIA.AI.Notebooks/RL/requirements.txt | 40 | oui | - | - | **exclu** | non | mesure : GPU requis : marqueur mesure dans 2 carnet(s) de la serie ; declaration : taille : distribution(s) lourde(s) hors image CPU legere (PyTorch (roues CUDA)) | - |
 | `MyIA.AI.Notebooks/RL/PostTraining` | RL | PostTraining | .NET, Python | aucun | 12 | oui | - | - | **exclu** | non | mesure : GPU requis : marqueur mesure dans 3 carnet(s) de la serie ; declaration : taille : distribution(s) lourde(s) hors image CPU legere (PyTorch (roues CUDA)) | peft |
 | `MyIA.AI.Notebooks/RL/gateway` | RL | gateway | Python | MyIA.AI.Notebooks/RL/gateway/requirements.txt | 2 | non | - | - | **exclu** | non | declaration : taille : distribution(s) lourde(s) hors image CPU legere (PyTorch (roues CUDA)) | - |
-| `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/CalculScientifique` | SciencesCalcul | Mathematiques | Python | aucun | 1 | non | - | - | **inclus** | non | - | - |
-| `MyIA.AI.Notebooks/Search` | Search | - | .NET, Python, Rust, autre | MyIA.AI.Notebooks/Search/requirements.txt | 0 | non | - | - | **inclus** | non | - | - |
-| `MyIA.AI.Notebooks/Search/Part1-Foundations` | Search | Part1-Foundations | .NET, Python, Rust, autre | MyIA.AI.Notebooks/Search/Part1-Foundations/requirements-automata.txt | 65 | oui | 1 | - | **exclu** | non | mesure : GPU requis : marqueur mesure dans 2 carnet(s) de la serie | - |
-| `MyIA.AI.Notebooks/Search/Part2-CSP` | Search | Part2-CSP | .NET, Python, Rust | aucun | 25 | non | 1 | - | **inclus** | non | mesure : appel(s) de service dont l'URL n'est pas lisible sur la ligne de l'appel : 2 | - |
-| `MyIA.AI.Notebooks/Search/Part3-Cas-pratiques` | Search | Part3-Cas-pratiques | .NET, Python, Rust | aucun | 61 | non | - | - | **inclus** | non | - | - |
+| `MyIA.AI.Notebooks/SciencesCalcul/Biologie/Dynamiques` | SciencesCalcul | Biologie | Python | aucun | 2 | non | - | - | **inclus** | non | - | - |
+| `MyIA.AI.Notebooks/SciencesCalcul/Biologie/Sequences` | SciencesCalcul | Biologie | Python | aucun | 2 | non | - | - | **inclus** | non | mesure : appel(s) de service dont l'URL n'est pas lisible sur la ligne de l'appel : 2 | - |
+| `MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures` | SciencesCalcul | Biologie | Python | aucun | 3 | non | - | - | **inclus** | non | - | - |
+| `MyIA.AI.Notebooks/Search` | Search | - | .NET, Rust, Python, autre | MyIA.AI.Notebooks/Search/requirements.txt | 0 | non | - | - | **inclus** | non | - | - |
+| `MyIA.AI.Notebooks/Search/Part1-Foundations` | Search | Part1-Foundations | .NET, Rust, Python, autre | MyIA.AI.Notebooks/Search/Part1-Foundations/requirements-automata.txt | 69 | oui | 1 | - | **exclu** | non | mesure : GPU requis : marqueur mesure dans 2 carnet(s) de la serie | - |
+| `MyIA.AI.Notebooks/Search/Part2-CSP` | Search | Part2-CSP | .NET, Python, Rust | aucun | 26 | non | 1 | - | **inclus** | non | mesure : appel(s) de service dont l'URL n'est pas lisible sur la ligne de l'appel : 2 | - |
+| `MyIA.AI.Notebooks/Search/Part3-Cas-pratiques` | Search | Part3-Cas-pratiques | .NET, Python, Rust | aucun | 62 | non | - | - | **inclus** | non | - | - |
 | `MyIA.AI.Notebooks/Search/Part4-Metaheuristics` | Search | Part4-Metaheuristics | .NET, Python | MyIA.AI.Notebooks/Search/Part4-Metaheuristics/requirements-mgs-tsp.txt | 28 | non | - | - | **inclus** | non | - | - |
 | `MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy` | Search | Part4-Metaheuristics | .NET, Rust | aucun | 13 | non | - | - | **exclu** | non | mesure : noyau non-Python (.NET, Rust) : hors image CPU Python | - |
-| `MyIA.AI.Notebooks/Search/Part5-Frontieres` | Search | Part5-Frontieres | .NET, Python, Rust | aucun | 23 | non | - | - | **inclus** | non | - | - |
+| `MyIA.AI.Notebooks/Search/Part5-Frontieres` | Search | Part5-Frontieres | .NET, Python, Rust | aucun | 24 | non | - | - | **inclus** | non | - | - |
 | `MyIA.AI.Notebooks/Search/_archive` | Search | _archive | Python | aucun | 2 | non | - | - | **inclus** | non | - | - |
-| `MyIA.AI.Notebooks/Sudoku` | Sudoku | - | .NET, Python, Rust, autre | MyIA.AI.Notebooks/Sudoku/requirements.txt | 53 | oui | 1 | - | **exclu** | non | mesure : GPU requis : marqueur mesure dans 1 carnet(s) de la serie ; declaration : taille : distribution(s) lourde(s) hors image CPU legere (JAX, PyTorch (roues CUDA)) | python-dotenv |
+| `MyIA.AI.Notebooks/Sudoku` | Sudoku | - | .NET, Python, Rust, autre | MyIA.AI.Notebooks/Sudoku/requirements.txt | 57 | oui | 1 | - | **exclu** | non | mesure : GPU requis : marqueur mesure dans 1 carnet(s) de la serie ; declaration : taille : distribution(s) lourde(s) hors image CPU legere (JAX, PyTorch (roues CUDA)) | python-dotenv |
 | `MyIA.AI.Notebooks/SymbolicAI` | SymbolicAI | - | .NET | aucun | 1 | non | - | - | **exclu** | non | mesure : noyau non-Python (.NET) : hors image CPU Python | - |
 | `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis` | SymbolicAI | ArgumentAnalysis | Python, .NET, Rust | MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/requirements.txt | 57 | non | 3 | - | **inclus** | non | mesure : appel(s) de service dont l'URL n'est pas lisible sur la ligne de l'appel : 12 | scikit-learn, torch, torchvision |
 | `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/_archive` | SymbolicAI | ArgumentAnalysis | Python | aucun | 4 | non | 1 | - | **inclus** | non | mesure : appel(s) de service dont l'URL n'est pas lisible sur la ligne de l'appel : 2 | - |
@@ -265,7 +262,7 @@ Mesure : 2315 carnets, fichiers de dependances du cursus et hors cursus, 17 seri
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse` | SymbolicAI | Lean | Python, .NET, Rust, autre | aucun | 30 | non | - | - | **inclus** | non | - | - |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/Galois` | SymbolicAI | Lean | autre, Python | aucun | 2 | non | - | - | **inclus** | non | mesure : appel(s) de service dont l'URL n'est pas lisible sur la ligne de l'appel : 6 | - |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry` | SymbolicAI | Lean | Python, .NET | aucun | 9 | non | - | - | **inclus** | non | - | - |
-| `MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck` | SymbolicAI | Lean | autre, Python | aucun | 9 | non | - | - | **inclus** | non | - | - |
+| `MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck` | SymbolicAI | Lean | autre, Python | aucun | 10 | non | - | - | **inclus** | non | - | - |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie` | SymbolicAI | Lean | Python, autre | aucun | 12 | non | - | - | **inclus** | non | mesure : appel(s) de service dont l'URL n'est pas lisible sur la ligne de l'appel : 4 | - |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/LINEAR` | SymbolicAI | Lean | autre | aucun | 2 | non | - | - | **exclu** | non | mesure : noyau non-Python (autre) : hors image CPU Python | - |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/Langlands` | SymbolicAI | Lean | Python, autre | aucun | 7 | non | - | - | **inclus** | non | - | - |
@@ -282,10 +279,10 @@ Mesure : 2315 carnets, fichiers de dependances du cursus et hors cursus, 17 seri
 | `MyIA.AI.Notebooks/SymbolicAI/Planners/03-Advanced` | SymbolicAI | Planners | .NET, Python | aucun | 8 | non | - | planners-fast-downward | **exclu** | oui | declaration : taille : distribution(s) lourde(s) hors image CPU legere (PyTorch (roues CUDA)) ; declaration : service conteneurise requis (patron Planners) : planners-fast-downward ; mesure : appel(s) de service dont l'URL n'est pas lisible sur la ligne de l'appel : 3 | - |
 | `MyIA.AI.Notebooks/SymbolicAI/Planners/04-NeuroSymbolic` | SymbolicAI | Planners | Python, .NET | aucun | 5 | oui | 4 | - | **exclu** | non | mesure : GPU requis : marqueur mesure dans 1 carnet(s) de la serie ; declaration : taille : distribution(s) lourde(s) hors image CPU legere (PyTorch (roues CUDA)) | python-dotenv |
 | `MyIA.AI.Notebooks/SymbolicAI/Planners/_archive` | SymbolicAI | Planners | .NET | aucun | 1 | non | - | - | **exclu** | non | declaration : taille : distribution(s) lourde(s) hors image CPU legere (PyTorch (roues CUDA)) ; mesure : noyau non-Python (.NET) : hors image CPU Python | - |
-| `MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API` | SymbolicAI | SMT | .NET, Python, Rust | MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/requirements.txt | 54 | non | - | - | **inclus** | non | mesure : appel(s) de service dont l'URL n'est pas lisible sur la ligne de l'appel : 2 | - |
+| `MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API` | SymbolicAI | SMT | .NET, Python, Rust | MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/requirements.txt | 57 | non | - | - | **inclus** | non | mesure : appel(s) de service dont l'URL n'est pas lisible sur la ligne de l'appel : 2 | - |
 | `MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/gateway` | SymbolicAI | SMT | - | MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/gateway/requirements.txt | 0 | non | - | - | **inclus** | non | declaration : aucun carnet dans ce groupe ni dans ses sous-repertoires : famille de noyau non mesurable ; l'absence de mesure n'exclut pas le groupe | - |
 | `MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3` | SymbolicAI | SMT | .NET | aucun | 19 | non | - | - | **exclu** | non | mesure : noyau non-Python (.NET) : hors image CPU Python ; mesure : appel(s) de service dont l'URL n'est pas lisible sur la ligne de l'appel : 2 | - |
-| `MyIA.AI.Notebooks/SymbolicAI/SemanticWeb` | SymbolicAI | SemanticWeb | .NET, Python, Rust | MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/requirements.txt | 33 | non | 2 | - | **inclus** | non | - | python-dotenv, scikit-learn |
+| `MyIA.AI.Notebooks/SymbolicAI/SemanticWeb` | SymbolicAI | SemanticWeb | .NET, Python, Rust | MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/requirements.txt | 36 | non | 2 | - | **inclus** | non | - | python-dotenv, scikit-learn |
 | `MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/RDF.Net-Legacy` | SymbolicAI | SemanticWeb | .NET | aucun | 1 | non | - | - | **exclu** | non | mesure : noyau non-Python (.NET) : hors image CPU Python | - |
 | `MyIA.AI.Notebooks/SymbolicAI/SmartContracts` | SymbolicAI | SmartContracts | Python, .NET, autre, Rust | MyIA.AI.Notebooks/SymbolicAI/SmartContracts/requirements-optional.txt, MyIA.AI.Notebooks/SymbolicAI/SmartContracts/requirements.txt | 0 | non | - | - | **service optionnel** | oui | declaration : fichier de dependances optionnel : MyIA.AI.Notebooks/SymbolicAI/SmartContracts/requirements-optional.txt | - |
 | `MyIA.AI.Notebooks/SymbolicAI/SmartContracts/00-Foundations` | SymbolicAI | SmartContracts | Python | aucun | 4 | non | - | - | **inclus** | non | - | - |
@@ -295,6 +292,7 @@ Mesure : 2315 carnets, fichiers de dependances du cursus et hors cursus, 17 seri
 | `MyIA.AI.Notebooks/SymbolicAI/SmartContracts/04-Privacy-Cryptography` | SymbolicAI | SmartContracts | Python | aucun | 3 | non | - | - | **inclus** | non | - | - |
 | `MyIA.AI.Notebooks/SymbolicAI/SmartContracts/05-Alternative-Chains` | SymbolicAI | SmartContracts | Python, autre, Rust | aucun | 7 | non | - | - | **inclus** | non | mesure : appel(s) de service dont l'URL n'est pas lisible sur la ligne de l'appel : 1 | - |
 | `MyIA.AI.Notebooks/SymbolicAI/SmartContracts/06-Real-World` | SymbolicAI | SmartContracts | Python, Rust | aucun | 6 | non | 1 | - | **inclus** | non | - | - |
+| `MyIA.AI.Notebooks/SymbolicAI/SymPy` | SymbolicAI | SymPy | Python | aucun | 2 | non | - | - | **inclus** | non | - | - |
 | `MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning` | SymbolicAI | SymbolicLearning | .NET, Python, autre | MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/requirements.txt | 30 | oui | 1 | - | **exclu** | non | mesure : GPU requis : marqueur mesure dans 4 carnet(s) de la serie ; declaration : taille : distribution(s) lourde(s) hors image CPU legere (PyTorch (roues CUDA)) | tensorflow, torchvision |
 | `MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/_archive/2026-07-04-Neurosymbolic-EML-precurseur-SL12` | SymbolicAI | SymbolicLearning | Python | aucun | 2 | oui | - | - | **exclu** | non | mesure : GPU requis : marqueur mesure dans 1 carnet(s) de la serie ; declaration : taille : distribution(s) lourde(s) hors image CPU legere (PyTorch (roues CUDA)) | - |
 | `MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/vendor/difflogic/experiments` | SymbolicAI | SymbolicLearning | - | MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/vendor/difflogic/experiments/requirements.txt | 0 | non | - | - | **exclu** | non | declaration : taille : distribution(s) lourde(s) hors image CPU legere (PyTorch (roues CUDA), torchvision) ; declaration : aucun carnet dans ce groupe ni dans ses sous-repertoires : famille de noyau non mesurable ; l'absence de mesure n'exclut pas le groupe | - |
@@ -366,7 +364,7 @@ Mesure : 2315 carnets, fichiers de dependances du cursus et hors cursus, 17 seri
 |---|---|---|---|
 | `agent-framework-openai` | a resoudre | 1 | non |
 | `anthropic` | a resoudre | 13 | oui |
-| `antropy` | a resoudre | 5 | non |
+| `antropy` | a resoudre | 3 | non |
 | `automata-lib` | a resoudre | 6 | oui |
 | `axelrod` | a resoudre | 6 | non |
 | `chromadb` | a resoudre | 1 | non |
@@ -399,7 +397,7 @@ Mesure : 2315 carnets, fichiers de dependances du cursus et hors cursus, 17 seri
 | `langgraph` | a resoudre | 8 | non |
 | `litellm` | 1.100.4 | 5 | non |
 | `matching` | a resoudre | 1 | non |
-| `matplotlib` | a resoudre | 53 | oui |
+| `matplotlib` | a resoudre | 51 | oui |
 | `mealpy` | a resoudre | 6 | non |
 | `mlflow` | a resoudre | 5 | non |
 | `mpmath` | a resoudre | 1 | non |
@@ -407,7 +405,7 @@ Mesure : 2315 carnets, fichiers de dependances du cursus et hors cursus, 17 seri
 | `nashpy` | a resoudre | 6 | non |
 | `nest-asyncio` | a resoudre | 15 | oui |
 | `networkx` | a resoudre | 14 | oui |
-| `numpy` | a resoudre | 32 | oui |
+| `numpy` | a resoudre | 30 | oui |
 | `open-spiel` | a resoudre | 6 | oui |
 | `openai` | 2.24.0 | 28 | oui |
 | `opentelemetry-sdk` | a resoudre | 1 | non |
@@ -427,10 +425,10 @@ Mesure : 2315 carnets, fichiers de dependances du cursus et hors cursus, 17 seri
 | `pycryptodome` | a resoudre | 7 | non |
 | `pydantic` | 2.12.5 | 5 | oui |
 | `pydantic-settings` | a resoudre | 5 | oui |
-| `pyemd` | 0.5.1 | 5 | non |
+| `pyemd` | 0.5.1 | 3 | non |
 | `pygad` | a resoudre | 6 | non |
 | `pymoo` | a resoudre | 6 | non |
-| `pyphi` | 1.2.0 | 5 | non |
+| `pyphi` | 1.2.0 | 3 | non |
 | `pyshacl` | a resoudre | 1 | non |
 | `pytest` | a resoudre | 9 | oui |
 | `pytest-asyncio` | a resoudre | 1 | non |
@@ -446,7 +444,7 @@ Mesure : 2315 carnets, fichiers de dependances du cursus et hors cursus, 17 seri
 | `requests` | a resoudre | 12 | oui |
 | `rustuna` | a resoudre | 6 | non |
 | `scikit-learn` | a resoudre | 20 | oui |
-| `scipy` | a resoudre | 18 | oui |
+| `scipy` | a resoudre | 16 | oui |
 | `seaborn` | a resoudre | 19 | non |
 | `semantic-kernel` | a resoudre | 16 | oui |
 | `snappy` | a resoudre | 1 | non |
@@ -455,7 +453,7 @@ Mesure : 2315 carnets, fichiers de dependances du cursus et hors cursus, 17 seri
 | `tabulate` | a resoudre | 7 | non |
 | `tavily-python` | a resoudre | 5 | non |
 | `tenseal` | a resoudre | 7 | non |
-| `torchlens` | 3.0.3 | 4 | non |
+| `torchlens` | 3.0.3 | 2 | non |
 | `tqdm` | a resoudre | 8 | oui |
 | `uvicorn` | a resoudre | 1 | non |
 | `vyper` | a resoudre | 7 | non |
