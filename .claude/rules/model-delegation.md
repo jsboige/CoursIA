@@ -1,6 +1,6 @@
 # Delegation a des sous-agents — modele explicite obligatoire (sonnet ou haiku par defaut, Swift suspendu)
 
-S'applique a **tout agent qui delegue du travail a un sous-agent** (`Agent()` tool), quel que soit le role (coordinateur ai-01 ou worker po-*). Source : mandat user 2026-06-09 (« tout sous-agent doit avoir un modele explicite, sonnet ou haiku typiquement, et uniquement Opus dans des cas exceptionnels qui le justifient »), consolide avec le mandat 2026-06-07 sur la delegation read-heavy, **resserre le 2026-10-10 (« Pas du tout ») : sur les postes po-*, plus aucun cas exceptionnel** (cf point 3). Les angles morts observes par classe de tache sont synthetises ci-dessous (section « Angles morts connus »).
+S'applique a **tout agent qui delegue du travail a un sous-agent** (`Agent()` tool), coordinateur ou worker. Mandats sources (2026-06-07, 2026-06-09, resserrement po-* du 2026-10-10) et verbatims : [detail](../../docs/reference/subagent-launch-detail.md#slim-29600-delegation-sources).
 
 ## Regle HARD — modele explicite obligatoire
 
@@ -27,37 +27,19 @@ S'applique a **tout agent qui delegue du travail a un sous-agent** (`Agent()` to
 
 9. **Arriere-plan, et au plus 20 sous-agents simultanes** (au-dela, le client refuse l'appel).
 
-## Angles morts connus (re-verifier soi-meme)
+## Angles morts connus
 
-| Classe de tache deleguee | Angle mort | Ce que l'appelant re-verifie |
-|--------------------------|-----------|------------------------------|
-| Triage / framing de PR | Lentilles-incident projet (poison-catalogue, scope-vs-titre, WIP-acceptable) | Appliquer les lentilles soi-meme sur le verdict |
-| Recensement / comptage | Nombres approximes a l'oeil (lignes, fichiers) | Re-`wc -l` / re-grep les chiffres pivots |
-| Audit d'issues / deconfliction | Regressions de sequence fines, faux-positifs residuels | Self-verify la sequence + les FP |
-| Labeling exercice/exemple | Ne tranche pas le contenu (et NE DOIT PAS) | Lire la cellule, juger par CONTENU (cf [exercise-example-labeling.md](exercise-example-labeling.md)) |
-
-**Comportement attendu du sous-agent (bon signe)** : deferer explicitement les jugements hors de sa portee (« the coordinator should assess ») plutot qu'halluciner un verdict. Un sous-agent qui defere sur un blind-spot connu est plus fiable, pas moins.
+Par classe de tache deleguee (triage de PR, recensement, audit d'issues, labeling), ce que l'appelant **re-verifie lui-meme** : [table](../../docs/reference/subagent-launch-detail.md#slim-29600-angles-morts). Un sous-agent qui **defere** un jugement hors de sa portee est un bon signe, pas un defaut.
 
 ## Capacite vision — router le QA visuel, jamais le verifier text-only (HARD)
 
 Toute tache dont la valeur depend du **rendu visuel** (galeries de figures README, plots de notebook, sorties d'images GenAI, layout de slides, diagrammes) voit son **QA visuel** confie a un agent **qui voit**. **Jamais** valide text-only : un `test -f` confirme l'**existence**, PAS le **rendu**.
 
-**La capacite appartient au MODELE, pas a la machine (correction user 2026-09-18).** Une lane n'est pas un materiel, c'est un modele qui l'anime — et ce modele change. En l'etat mesure :
-
-| Modele animant la lane | Vision |
-|---|---|
-| GLM (sous Sonnet/CoursIA) | **non** |
-| MiniMax (notamment CoursIA-2) | oui |
-| Sonnet, y compris les **failovers** | oui |
-| les autres du parc | oui |
-
-**Sous-agent lance depuis ai-01 : le proxy peut retirer les images.** Un sous-agent `sonnet` de la session d'ai-01 ne recoit pas les captures (06/10). Le **rendu se delegue** ; le `Read` des captures reste a l'appelant.
+**La capacite appartient au MODELE, pas a la machine (correction user 2026-09-18).** Une lane est animee par un modele, qui change. Sous-agent lance depuis ai-01 : le proxy peut retirer les images, donc le **rendu se delegue** et le `Read` des captures reste a l'appelant. Table de capacite mesuree par modele : [detail](../../docs/reference/subagent-launch-detail.md#slim-29600-vision-modeles).
 
 Consequence operationnelle : **c'est a l'agent de juger s'il peut prendre le grain**, sur ce dont il dispose a cet instant. Ni une table de routage par machine, ni un coordinateur distant ne le savent mieux que lui — et une table par machine se perime silencieusement au premier changement de modele. Un agent qui ne voit pas **le dit et passe la main** ; il ne valide pas text-only, et il n'est pas fautif de rendre le grain.
 
-Routage **capability-driven**, pas token-driven : c'est « meilleur outil pour la tache », pas un fallback degrade.
-
-**`sk-agent` comme vision indirecte : possible, mais on s'y est deja brule.** Ce n'est pas une voie de contournement pour une lane sans vision — au mieux un complement, jamais la preuve qui remplace un regard. Avant de s'en servir, verifier ce qu'il rend reellement sur l'artefact vise ; un verdict de vision indirecte non corrobore ne vaut pas validation.
+**`sk-agent` en vision indirecte** : au mieux un complement, jamais la preuve qui remplace un regard ; verifier d'abord ce qu'il rend sur l'artefact vise ([detail](../../docs/reference/subagent-launch-detail.md#slim-29600-sk-agent)).
 
 Le defaut a attraper (cf [sota-not-workaround.md](sota-not-workaround.md) Prong A) : figure reduite a des blocs plats / image blanche / placeholder / render casse **alors que le vrai outil etait invocable** → RECOVERABLE-MACHINE ou -LOCAL, **regenerer**, jamais consacrer.
 
