@@ -1,0 +1,5214 @@
+{
+  "schema": "m18_timesfm3_pilot/1",
+  "issue": 14769,
+  "usage_notice": "résultats d'évaluation produits à fin d'enseignement, sans usage commercial",
+  "usage_qualifier": "la mention ci-dessus décrit la destination de ces résultats ; la licence, elle, nomme le test, l'évaluation et la recherche, pas l'enseignement : la publication est autorisée par la décision écrite du mainteneur, elle ne dérive pas du texte de la licence",
+  "license": {
+    "checkpoint": "google/timesfm-3.0-pytorch",
+    "name": "TimesFM Non-Commercial License v1.0",
+    "grantor": "Google LLC",
+    "archived_copy": "G:\\Mon Drive\\MyIA\\IA\\Bibliographie IA\\Légal\\2026 - Google - TimesFM Non-Commercial License v1.0.txt",
+    "non_commercial_purpose": "usage de test, d'évaluation ou de recherche sans lien avec un gain commercial, un déploiement en production ou une génération de revenus ; la définition couvre notamment l'étalonnage interne, la recherche académique et l'expérimentation sur des données privées ou publiques",
+    "outputs": "les sorties du modèle ne sont pas des dérivés au sens de la licence ; son usage, sa copie et sa distribution à des fins commerciales ou de production restent interdits, de même que la distribution du modèle et de ses dérivés",
+    "what_this_file_carries": "des agrégats d'évaluation seulement : ni poids, ni sortie brute, ni donnée produite par le modèle"
+  },
+  "model": {
+    "repo_id": "google/timesfm-3.0-pytorch",
+    "device": "cuda",
+    "input_patch_length": 32,
+    "output_patch_length": 64,
+    "median_quantile_index": 4,
+    "use_variate_attention": true,
+    "use_iterative_cpm_revin": true,
+    "use_stitching": true,
+    "use_linear_detrending": true,
+    "per_core_batch_size": 64,
+    "global_context": 15360,
+    "quantiles": [
+      0.1,
+      0.2,
+      0.3,
+      0.4,
+      0.5,
+      0.6,
+      0.7,
+      0.8,
+      0.9
+    ],
+    "mode": "zero-shot : aucun entraînement, aucun fine-tuning, aucun réglage d'hyperparamètre choisi sur ces données"
+  },
+  "protocol": {
+    "object": "TimesFM 3.0 zero-shot univarié, cible log-RV réalisée",
+    "point_target": "moyenne de la log-RV sur les h jours suivants",
+    "quantile_target": "log-RV réalisée au pas h (direct)",
+    "horizons": [
+      1,
+      5,
+      22
+    ],
+    "seeds": [
+      0,
+      7,
+      42,
+      99
+    ],
+    "n_splits": 5,
+    "context_len": 512,
+    "calibration_size": 60,
+    "refit_every": 22,
+    "debias": "biais estimé par pli sur la queue d'entraînement (jusqu'à 60 points, jamais sur les cibles hors échantillon), ajouté à la prévision de chaque modèle : débiasé = brut + biais",
+    "quantile_levels": [
+      0.1,
+      0.2,
+      0.3,
+      0.4,
+      0.5,
+      0.6,
+      0.7,
+      0.8,
+      0.9
+    ],
+    "quantile_layout": "3.0 : [q0.1..q0.9] (9 canaux), point = canal median ; M18.run_config appele avec TSFM_QUANT_COL_OFFSET=0",
+    "baselines": [
+      "persistence",
+      "ewma",
+      "log_har",
+      "har_rv"
+    ],
+    "dm_legs": {
+      "mse": "précision (MSE débiaisée) : la jambe qui porte le verdict",
+      "linear": "position (erreurs signées) : diagnostic de biais, ne décide jamais"
+    },
+    "verdict_rule": "barème de la règle §C du dépôt, tel que `aggregate_verdicts` l'implémente dans `m18_tsfm_benchmark.py` : `BEATS` exige une p-valeur médiane de Diebold-Mariano inférieure à 0,05 sur la jambe MSE, un gain cohérent sur chaque graine, et (un écart d'au moins deux écarts types entre graines, ou des graines identiques bit à bit : la clause d'écart est alors satisfaite par vacuité) ; `NO BEATS` exige la cohérence inverse ; tout le reste est `INCONCLUSIVE`"
+  },
+  "panels": {
+    "holdout": {
+      "role": "fenêtre hors temps, postérieure aux chiffres publics de TimesFM 2.5",
+      "assets": [
+        "BTC-USD",
+        "ETH-USD"
+      ],
+      "series": {
+        "BTC-USD": {
+          "n_obs_hourly": 17319,
+          "first": "2024-11-29 01:00:00",
+          "last": "2026-11-28 13:00:00"
+        },
+        "ETH-USD": {
+          "n_obs_hourly": 17319,
+          "first": "2024-11-29 01:00:00",
+          "last": "2026-11-28 13:00:00"
+        }
+      },
+      "folds": [
+        {
+          "coin": "BTC-USD",
+          "horizon": 1,
+          "n_total": 724,
+          "fold_size": 120,
+          "n_folds": 5,
+          "n_oos": 600
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 5,
+          "n_total": 724,
+          "fold_size": 120,
+          "n_folds": 5,
+          "n_oos": 600
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 22,
+          "n_total": 724,
+          "fold_size": 120,
+          "n_folds": 5,
+          "n_oos": 583
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 1,
+          "n_total": 724,
+          "fold_size": 120,
+          "n_folds": 5,
+          "n_oos": 600
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 5,
+          "n_total": 724,
+          "fold_size": 120,
+          "n_folds": 5,
+          "n_oos": 600
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 22,
+          "n_total": 724,
+          "fold_size": 120,
+          "n_folds": 5,
+          "n_oos": 583
+        }
+      ],
+      "seeds": [
+        0,
+        7,
+        42,
+        99
+      ],
+      "seeds_bit_identical": true,
+      "n_cells": 6,
+      "n_comparisons": 24,
+      "verdict_counts": {
+        "BEATS": 23,
+        "NO BEATS": 1,
+        "INCONCLUSIVE": 0
+      },
+      "by_baseline": {
+        "persistence": {
+          "BEATS": 6,
+          "NO BEATS": 0,
+          "INCONCLUSIVE": 0
+        },
+        "ewma": {
+          "BEATS": 5,
+          "NO BEATS": 1,
+          "INCONCLUSIVE": 0
+        },
+        "log_har": {
+          "BEATS": 6,
+          "NO BEATS": 0,
+          "INCONCLUSIVE": 0
+        },
+        "har_rv": {
+          "BEATS": 6,
+          "NO BEATS": 0,
+          "INCONCLUSIVE": 0
+        }
+      },
+      "linear_leg_counts": {
+        "persistence": {
+          "BEATS baseline": 0,
+          "BEATEN BY baseline": 6,
+          "INCONCLUSIVE": 0
+        },
+        "ewma": {
+          "BEATS baseline": 0,
+          "BEATEN BY baseline": 4,
+          "INCONCLUSIVE": 2
+        },
+        "log_har": {
+          "BEATS baseline": 0,
+          "BEATEN BY baseline": 0,
+          "INCONCLUSIVE": 6
+        },
+        "har_rv": {
+          "BEATS baseline": 6,
+          "BEATEN BY baseline": 0,
+          "INCONCLUSIVE": 0
+        }
+      },
+      "log_har": {
+        "n_cells": 6,
+        "verdict_counts": {
+          "BEATS": 6,
+          "NO BEATS": 0,
+          "INCONCLUSIVE": 0
+        },
+        "edge_pct_min": 12.5087,
+        "edge_pct_max": 30.9061,
+        "dm_p_median_max": 0.02839
+      },
+      "verdicts": [
+        {
+          "coin": "BTC-USD",
+          "horizon": 1,
+          "baseline": "persistence",
+          "edge_pct_mean": 44.565,
+          "edge_pct_raw": 46.4447,
+          "dm_p_median": 1.232e-17,
+          "verdict": "BEATS",
+          "n_coherent_beats": 4,
+          "n_coherent_beaten_by": 0,
+          "seeds_bit_identical": true,
+          "dm_p_linear": 0.0129,
+          "linear_verdict": "BEATEN BY baseline"
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 1,
+          "baseline": "ewma",
+          "edge_pct_mean": 23.8125,
+          "edge_pct_raw": 25.2962,
+          "dm_p_median": 3.169e-07,
+          "verdict": "BEATS",
+          "n_coherent_beats": 4,
+          "n_coherent_beaten_by": 0,
+          "seeds_bit_identical": true,
+          "dm_p_linear": 1.84e-06,
+          "linear_verdict": "BEATEN BY baseline"
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 1,
+          "baseline": "log_har",
+          "edge_pct_mean": 24.8473,
+          "edge_pct_raw": 24.7709,
+          "dm_p_median": 2.77e-08,
+          "verdict": "BEATS",
+          "n_coherent_beats": 4,
+          "n_coherent_beaten_by": 0,
+          "seeds_bit_identical": true,
+          "dm_p_linear": 0.591,
+          "linear_verdict": "INCONCLUSIVE"
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 1,
+          "baseline": "har_rv",
+          "edge_pct_mean": 79.1677,
+          "edge_pct_raw": 47.2743,
+          "dm_p_median": 4.538e-06,
+          "verdict": "BEATS",
+          "n_coherent_beats": 4,
+          "n_coherent_beaten_by": 0,
+          "seeds_bit_identical": true,
+          "dm_p_linear": 3.786e-05,
+          "linear_verdict": "BEATS baseline"
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 5,
+          "baseline": "persistence",
+          "edge_pct_mean": 67.2607,
+          "edge_pct_raw": 71.7369,
+          "dm_p_median": 5.684e-27,
+          "verdict": "BEATS",
+          "n_coherent_beats": 4,
+          "n_coherent_beaten_by": 0,
+          "seeds_bit_identical": true,
+          "dm_p_linear": 0.01564,
+          "linear_verdict": "BEATEN BY baseline"
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 5,
+          "baseline": "ewma",
+          "edge_pct_mean": 14.66,
+          "edge_pct_raw": 22.2325,
+          "dm_p_median": 0.01948,
+          "verdict": "BEATS",
+          "n_coherent_beats": 4,
+          "n_coherent_beaten_by": 0,
+          "seeds_bit_identical": true,
+          "dm_p_linear": 2.968e-07,
+          "linear_verdict": "BEATEN BY baseline"
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 5,
+          "baseline": "log_har",
+          "edge_pct_mean": 30.9061,
+          "edge_pct_raw": 28.0196,
+          "dm_p_median": 4.277e-05,
+          "verdict": "BEATS",
+          "n_coherent_beats": 4,
+          "n_coherent_beaten_by": 0,
+          "seeds_bit_identical": true,
+          "dm_p_linear": 0.9272,
+          "linear_verdict": "INCONCLUSIVE"
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 5,
+          "baseline": "har_rv",
+          "edge_pct_mean": 85.2211,
+          "edge_pct_raw": 63.1461,
+          "dm_p_median": 1.513e-05,
+          "verdict": "BEATS",
+          "n_coherent_beats": 4,
+          "n_coherent_beaten_by": 0,
+          "seeds_bit_identical": true,
+          "dm_p_linear": 3.491e-05,
+          "linear_verdict": "BEATS baseline"
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 22,
+          "baseline": "persistence",
+          "edge_pct_mean": 57.8704,
+          "edge_pct_raw": 75.8249,
+          "dm_p_median": 1.044e-12,
+          "verdict": "BEATS",
+          "n_coherent_beats": 4,
+          "n_coherent_beaten_by": 0,
+          "seeds_bit_identical": true,
+          "dm_p_linear": 0.0006801,
+          "linear_verdict": "BEATEN BY baseline"
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 22,
+          "baseline": "ewma",
+          "edge_pct_mean": -26.0788,
+          "edge_pct_raw": 5.6251,
+          "dm_p_median": 0.0168,
+          "verdict": "NO BEATS",
+          "n_coherent_beats": 0,
+          "n_coherent_beaten_by": 4,
+          "seeds_bit_identical": true,
+          "dm_p_linear": 0.1645,
+          "linear_verdict": "INCONCLUSIVE"
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 22,
+          "baseline": "log_har",
+          "edge_pct_mean": 25.6453,
+          "edge_pct_raw": 28.8764,
+          "dm_p_median": 0.02839,
+          "verdict": "BEATS",
+          "n_coherent_beats": 4,
+          "n_coherent_beaten_by": 0,
+          "seeds_bit_identical": true,
+          "dm_p_linear": 0.2846,
+          "linear_verdict": "INCONCLUSIVE"
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 22,
+          "baseline": "har_rv",
+          "edge_pct_mean": 32.8673,
+          "edge_pct_raw": 71.96,
+          "dm_p_median": 0.005745,
+          "verdict": "BEATS",
+          "n_coherent_beats": 4,
+          "n_coherent_beaten_by": 0,
+          "seeds_bit_identical": true,
+          "dm_p_linear": 0.04651,
+          "linear_verdict": "BEATS baseline"
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 1,
+          "baseline": "persistence",
+          "edge_pct_mean": 36.2439,
+          "edge_pct_raw": 37.9524,
+          "dm_p_median": 9.411e-15,
+          "verdict": "BEATS",
+          "n_coherent_beats": 4,
+          "n_coherent_beaten_by": 0,
+          "seeds_bit_identical": true,
+          "dm_p_linear": 0.003306,
+          "linear_verdict": "BEATEN BY baseline"
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 1,
+          "baseline": "ewma",
+          "edge_pct_mean": 12.2491,
+          "edge_pct_raw": 13.4501,
+          "dm_p_median": 0.00148,
+          "verdict": "BEATS",
+          "n_coherent_beats": 4,
+          "n_coherent_beaten_by": 0,
+          "seeds_bit_identical": true,
+          "dm_p_linear": 1.548e-07,
+          "linear_verdict": "BEATEN BY baseline"
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 1,
+          "baseline": "log_har",
+          "edge_pct_mean": 12.5087,
+          "edge_pct_raw": 10.876,
+          "dm_p_median": 0.0007229,
+          "verdict": "BEATS",
+          "n_coherent_beats": 4,
+          "n_coherent_beaten_by": 0,
+          "seeds_bit_identical": true,
+          "dm_p_linear": 0.4219,
+          "linear_verdict": "INCONCLUSIVE"
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 1,
+          "baseline": "har_rv",
+          "edge_pct_mean": 80.9879,
+          "edge_pct_raw": 43.3653,
+          "dm_p_median": 1.65e-05,
+          "verdict": "BEATS",
+          "n_coherent_beats": 4,
+          "n_coherent_beaten_by": 0,
+          "seeds_bit_identical": true,
+          "dm_p_linear": 5.081e-06,
+          "linear_verdict": "BEATS baseline"
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 5,
+          "baseline": "persistence",
+          "edge_pct_mean": 63.5251,
+          "edge_pct_raw": 67.349,
+          "dm_p_median": 1.941e-22,
+          "verdict": "BEATS",
+          "n_coherent_beats": 4,
+          "n_coherent_beaten_by": 0,
+          "seeds_bit_identical": true,
+          "dm_p_linear": 0.004097,
+          "linear_verdict": "BEATEN BY baseline"
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 5,
+          "baseline": "ewma",
+          "edge_pct_mean": 14.1871,
+          "edge_pct_raw": 17.7986,
+          "dm_p_median": 0.01344,
+          "verdict": "BEATS",
+          "n_coherent_beats": 4,
+          "n_coherent_beaten_by": 0,
+          "seeds_bit_identical": true,
+          "dm_p_linear": 9.75e-08,
+          "linear_verdict": "BEATEN BY baseline"
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 5,
+          "baseline": "log_har",
+          "edge_pct_mean": 23.3256,
+          "edge_pct_raw": 14.2352,
+          "dm_p_median": 7.343e-05,
+          "verdict": "BEATS",
+          "n_coherent_beats": 4,
+          "n_coherent_beaten_by": 0,
+          "seeds_bit_identical": true,
+          "dm_p_linear": 0.09032,
+          "linear_verdict": "INCONCLUSIVE"
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 5,
+          "baseline": "har_rv",
+          "edge_pct_mean": 92.0906,
+          "edge_pct_raw": 64.6801,
+          "dm_p_median": 3.094e-05,
+          "verdict": "BEATS",
+          "n_coherent_beats": 4,
+          "n_coherent_beaten_by": 0,
+          "seeds_bit_identical": true,
+          "dm_p_linear": 6.058e-06,
+          "linear_verdict": "BEATS baseline"
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 22,
+          "baseline": "persistence",
+          "edge_pct_mean": 70.6332,
+          "edge_pct_raw": 78.4137,
+          "dm_p_median": 1.535e-18,
+          "verdict": "BEATS",
+          "n_coherent_beats": 4,
+          "n_coherent_beaten_by": 0,
+          "seeds_bit_identical": true,
+          "dm_p_linear": 0.0001635,
+          "linear_verdict": "BEATEN BY baseline"
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 22,
+          "baseline": "ewma",
+          "edge_pct_mean": 19.2786,
+          "edge_pct_raw": 13.69,
+          "dm_p_median": 0.0001235,
+          "verdict": "BEATS",
+          "n_coherent_beats": 4,
+          "n_coherent_beaten_by": 0,
+          "seeds_bit_identical": true,
+          "dm_p_linear": 0.08388,
+          "linear_verdict": "INCONCLUSIVE"
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 22,
+          "baseline": "log_har",
+          "edge_pct_mean": 24.0696,
+          "edge_pct_raw": 13.7282,
+          "dm_p_median": 0.002367,
+          "verdict": "BEATS",
+          "n_coherent_beats": 4,
+          "n_coherent_beaten_by": 0,
+          "seeds_bit_identical": true,
+          "dm_p_linear": 0.05529,
+          "linear_verdict": "INCONCLUSIVE"
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 22,
+          "baseline": "har_rv",
+          "edge_pct_mean": 39.122,
+          "edge_pct_raw": 75.5941,
+          "dm_p_median": 3.765e-05,
+          "verdict": "BEATS",
+          "n_coherent_beats": 4,
+          "n_coherent_beaten_by": 0,
+          "seeds_bit_identical": true,
+          "dm_p_linear": 2.35e-08,
+          "linear_verdict": "BEATS baseline"
+        }
+      ],
+      "non_beats": [
+        {
+          "coin": "BTC-USD",
+          "horizon": 22,
+          "baseline": "ewma",
+          "edge_pct_mean": -26.0788,
+          "edge_pct_raw": 5.6251,
+          "dm_p_median": 0.0168,
+          "verdict": "NO BEATS",
+          "n_coherent_beats": 0,
+          "n_coherent_beaten_by": 4,
+          "seeds_bit_identical": true,
+          "dm_p_linear": 0.1645,
+          "linear_verdict": "INCONCLUSIVE"
+        }
+      ],
+      "losses": [
+        {
+          "coin": "BTC-USD",
+          "horizon": 1,
+          "model": "tsfm",
+          "mse_raw": 0.709565,
+          "mse_debiased": 0.735008,
+          "mae_debiased": 0.656222,
+          "qlike_debiased": 0.476666,
+          "signed_bias_debiased": 0.073841,
+          "n_oos": 600
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 1,
+          "model": "persistence",
+          "mse_raw": 1.324921,
+          "mse_debiased": 1.325892,
+          "mae_debiased": 0.899488,
+          "qlike_debiased": 0.962573,
+          "signed_bias_debiased": -0.011034,
+          "n_oos": 600
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 1,
+          "model": "ewma",
+          "mse_raw": 0.949837,
+          "mse_debiased": 0.964736,
+          "mae_debiased": 0.753016,
+          "qlike_debiased": 0.6219,
+          "signed_bias_debiased": -0.02714,
+          "n_oos": 600
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 1,
+          "model": "log_har",
+          "mse_raw": 0.943206,
+          "mse_debiased": 0.97802,
+          "mae_debiased": 0.751417,
+          "qlike_debiased": 0.646568,
+          "signed_bias_debiased": 0.058948,
+          "n_oos": 600
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 1,
+          "model": "har_rv",
+          "mse_raw": 1.345767,
+          "mse_debiased": 3.528206,
+          "mae_debiased": 1.342541,
+          "qlike_debiased": 1.128227,
+          "signed_bias_debiased": 0.777784,
+          "n_oos": 600
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 5,
+          "model": "tsfm",
+          "mse_raw": 0.309332,
+          "mse_debiased": 0.358747,
+          "mae_debiased": 0.468474,
+          "qlike_debiased": 0.196165,
+          "signed_bias_debiased": 0.100962,
+          "n_oos": 600
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 5,
+          "model": "persistence",
+          "mse_raw": 1.094471,
+          "mse_debiased": 1.095769,
+          "mae_debiased": 0.818146,
+          "qlike_debiased": 0.871645,
+          "signed_bias_debiased": -0.008772,
+          "n_oos": 600
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 5,
+          "model": "ewma",
+          "mse_raw": 0.397765,
+          "mse_debiased": 0.420374,
+          "mae_debiased": 0.521277,
+          "qlike_debiased": 0.262529,
+          "signed_bias_debiased": -0.026421,
+          "n_oos": 600
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 5,
+          "model": "log_har",
+          "mse_raw": 0.429745,
+          "mse_debiased": 0.519217,
+          "mae_debiased": 0.596582,
+          "qlike_debiased": 0.285541,
+          "signed_bias_debiased": 0.104317,
+          "n_oos": 600
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 5,
+          "model": "har_rv",
+          "mse_raw": 0.839347,
+          "mse_debiased": 2.427432,
+          "mae_debiased": 1.111874,
+          "qlike_debiased": 0.674119,
+          "signed_bias_debiased": 0.713541,
+          "n_oos": 600
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 22,
+          "model": "tsfm",
+          "mse_raw": 0.237268,
+          "mse_debiased": 0.431012,
+          "mae_debiased": 0.558032,
+          "qlike_debiased": 0.206617,
+          "signed_bias_debiased": 0.194472,
+          "n_oos": 583
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 22,
+          "model": "persistence",
+          "mse_raw": 0.981453,
+          "mse_debiased": 1.023062,
+          "mae_debiased": 0.783166,
+          "qlike_debiased": 0.786704,
+          "signed_bias_debiased": -0.023048,
+          "n_oos": 583
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 22,
+          "model": "ewma",
+          "mse_raw": 0.25141,
+          "mse_debiased": 0.341859,
+          "mae_debiased": 0.485036,
+          "qlike_debiased": 0.167767,
+          "signed_bias_debiased": 0.15211,
+          "n_oos": 583
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 22,
+          "model": "log_har",
+          "mse_raw": 0.333599,
+          "mse_debiased": 0.57967,
+          "mae_debiased": 0.645531,
+          "qlike_debiased": 0.341729,
+          "signed_bias_debiased": 0.146328,
+          "n_oos": 583
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 22,
+          "model": "har_rv",
+          "mse_raw": 0.846176,
+          "mse_debiased": 0.64203,
+          "mae_debiased": 0.692842,
+          "qlike_debiased": 0.313422,
+          "signed_bias_debiased": 0.306222,
+          "n_oos": 583
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 1,
+          "model": "tsfm",
+          "mse_raw": 0.805387,
+          "mse_debiased": 0.827873,
+          "mae_debiased": 0.695333,
+          "qlike_debiased": 0.541286,
+          "signed_bias_debiased": 0.101034,
+          "n_oos": 600
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 1,
+          "model": "persistence",
+          "mse_raw": 1.298015,
+          "mse_debiased": 1.298499,
+          "mae_debiased": 0.883773,
+          "qlike_debiased": 0.966708,
+          "signed_bias_debiased": -0.002699,
+          "n_oos": 600
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 1,
+          "model": "ewma",
+          "mse_raw": 0.930546,
+          "mse_debiased": 0.943435,
+          "mae_debiased": 0.748182,
+          "qlike_debiased": 0.644558,
+          "signed_bias_debiased": -0.027369,
+          "n_oos": 600
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 1,
+          "model": "log_har",
+          "mse_raw": 0.90367,
+          "mse_debiased": 0.946234,
+          "mae_debiased": 0.735051,
+          "qlike_debiased": 0.569185,
+          "signed_bias_debiased": 0.119533,
+          "n_oos": 600
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 1,
+          "model": "har_rv",
+          "mse_raw": 1.422073,
+          "mse_debiased": 4.35445,
+          "mae_debiased": 1.447324,
+          "qlike_debiased": 1.096965,
+          "signed_bias_debiased": 0.975957,
+          "n_oos": 600
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 5,
+          "model": "tsfm",
+          "mse_raw": 0.336494,
+          "mse_debiased": 0.376151,
+          "mae_debiased": 0.477864,
+          "qlike_debiased": 0.20627,
+          "signed_bias_debiased": 0.126719,
+          "n_oos": 600
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 5,
+          "model": "persistence",
+          "mse_raw": 1.030576,
+          "mse_debiased": 1.03126,
+          "mae_debiased": 0.779229,
+          "qlike_debiased": 0.823336,
+          "signed_bias_debiased": -0.007309,
+          "n_oos": 600
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 5,
+          "model": "ewma",
+          "mse_raw": 0.409353,
+          "mse_debiased": 0.438338,
+          "mae_debiased": 0.525265,
+          "qlike_debiased": 0.275557,
+          "signed_bias_debiased": -0.018769,
+          "n_oos": 600
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 5,
+          "model": "log_har",
+          "mse_raw": 0.392345,
+          "mse_debiased": 0.490582,
+          "mae_debiased": 0.568479,
+          "qlike_debiased": 0.23987,
+          "signed_bias_debiased": 0.181508,
+          "n_oos": 600
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 5,
+          "model": "har_rv",
+          "mse_raw": 0.952703,
+          "mse_debiased": 4.75573,
+          "mae_debiased": 1.406244,
+          "qlike_debiased": 0.923755,
+          "signed_bias_debiased": 1.106477,
+          "n_oos": 600
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 22,
+          "model": "tsfm",
+          "mse_raw": 0.210324,
+          "mse_debiased": 0.295323,
+          "mae_debiased": 0.451714,
+          "qlike_debiased": 0.130824,
+          "signed_bias_debiased": 0.18889,
+          "n_oos": 583
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 22,
+          "model": "persistence",
+          "mse_raw": 0.974341,
+          "mse_debiased": 1.005634,
+          "mae_debiased": 0.770825,
+          "qlike_debiased": 0.805742,
+          "signed_bias_debiased": -0.053464,
+          "n_oos": 583
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 22,
+          "model": "ewma",
+          "mse_raw": 0.243685,
+          "mse_debiased": 0.365854,
+          "mae_debiased": 0.492299,
+          "qlike_debiased": 0.156196,
+          "signed_bias_debiased": 0.216721,
+          "n_oos": 583
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 22,
+          "model": "log_har",
+          "mse_raw": 0.243792,
+          "mse_debiased": 0.388939,
+          "mae_debiased": 0.528205,
+          "qlike_debiased": 0.170549,
+          "signed_bias_debiased": 0.249565,
+          "n_oos": 583
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 22,
+          "model": "har_rv",
+          "mse_raw": 0.861775,
+          "mse_debiased": 0.485106,
+          "mae_debiased": 0.600947,
+          "qlike_debiased": 0.19353,
+          "signed_bias_debiased": 0.402118,
+          "n_oos": 583
+        }
+      ],
+      "debias_effect": [
+        {
+          "coin": "BTC-USD",
+          "horizon": 1,
+          "tsfm_debias_penalty": 0.025443,
+          "tsfm_signed_bias_debiased": 0.073841,
+          "baseline_debias_penalty": {
+            "persistence": 0.000971,
+            "ewma": 0.014899,
+            "log_har": 0.034814,
+            "har_rv": 2.182438
+          },
+          "edge_pct_raw": {
+            "persistence": 46.4447,
+            "ewma": 25.2962,
+            "log_har": 24.7709,
+            "har_rv": 47.2743
+          },
+          "edge_pct_debiased": {
+            "persistence": 44.565,
+            "ewma": 23.8125,
+            "log_har": 24.8473,
+            "har_rv": 79.1677
+          }
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 5,
+          "tsfm_debias_penalty": 0.049415,
+          "tsfm_signed_bias_debiased": 0.100962,
+          "baseline_debias_penalty": {
+            "persistence": 0.001298,
+            "ewma": 0.022609,
+            "log_har": 0.089472,
+            "har_rv": 1.588085
+          },
+          "edge_pct_raw": {
+            "persistence": 71.7369,
+            "ewma": 22.2325,
+            "log_har": 28.0196,
+            "har_rv": 63.1461
+          },
+          "edge_pct_debiased": {
+            "persistence": 67.2607,
+            "ewma": 14.66,
+            "log_har": 30.9061,
+            "har_rv": 85.2211
+          }
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 22,
+          "tsfm_debias_penalty": 0.193744,
+          "tsfm_signed_bias_debiased": 0.194472,
+          "baseline_debias_penalty": {
+            "persistence": 0.041609,
+            "ewma": 0.090449,
+            "log_har": 0.246071,
+            "har_rv": -0.204146
+          },
+          "edge_pct_raw": {
+            "persistence": 75.8249,
+            "ewma": 5.6251,
+            "log_har": 28.8764,
+            "har_rv": 71.96
+          },
+          "edge_pct_debiased": {
+            "persistence": 57.8704,
+            "ewma": -26.0788,
+            "log_har": 25.6453,
+            "har_rv": 32.8673
+          }
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 1,
+          "tsfm_debias_penalty": 0.022486,
+          "tsfm_signed_bias_debiased": 0.101034,
+          "baseline_debias_penalty": {
+            "persistence": 0.000484,
+            "ewma": 0.012889,
+            "log_har": 0.042564,
+            "har_rv": 2.932377
+          },
+          "edge_pct_raw": {
+            "persistence": 37.9524,
+            "ewma": 13.4501,
+            "log_har": 10.876,
+            "har_rv": 43.3653
+          },
+          "edge_pct_debiased": {
+            "persistence": 36.2439,
+            "ewma": 12.2491,
+            "log_har": 12.5087,
+            "har_rv": 80.9879
+          }
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 5,
+          "tsfm_debias_penalty": 0.039657,
+          "tsfm_signed_bias_debiased": 0.126719,
+          "baseline_debias_penalty": {
+            "persistence": 0.000684,
+            "ewma": 0.028986,
+            "log_har": 0.098238,
+            "har_rv": 3.803027
+          },
+          "edge_pct_raw": {
+            "persistence": 67.349,
+            "ewma": 17.7986,
+            "log_har": 14.2352,
+            "har_rv": 64.6801
+          },
+          "edge_pct_debiased": {
+            "persistence": 63.5251,
+            "ewma": 14.1871,
+            "log_har": 23.3256,
+            "har_rv": 92.0906
+          }
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 22,
+          "tsfm_debias_penalty": 0.084999,
+          "tsfm_signed_bias_debiased": 0.18889,
+          "baseline_debias_penalty": {
+            "persistence": 0.031293,
+            "ewma": 0.12217,
+            "log_har": 0.145147,
+            "har_rv": -0.376669
+          },
+          "edge_pct_raw": {
+            "persistence": 78.4137,
+            "ewma": 13.69,
+            "log_har": 13.7282,
+            "har_rv": 75.5941
+          },
+          "edge_pct_debiased": {
+            "persistence": 70.6332,
+            "ewma": 19.2786,
+            "log_har": 24.0696,
+            "har_rv": 39.122
+          }
+        }
+      ],
+      "calibration": [
+        {
+          "coin": "BTC-USD",
+          "horizon": 1,
+          "n_oos": 600,
+          "functional": "log-RV realisee au pas h (direct), comme le protocole public",
+          "coverage": {
+            "0.1": 0.0967,
+            "0.2": 0.2233,
+            "0.3": 0.3317,
+            "0.4": 0.4383,
+            "0.5": 0.5567,
+            "0.6": 0.635,
+            "0.7": 0.7083,
+            "0.8": 0.785,
+            "0.9": 0.8883
+          },
+          "pinball": {
+            "0.1": 0.1411,
+            "0.2": 0.2193,
+            "0.3": 0.2734,
+            "0.4": 0.305,
+            "0.5": 0.3203,
+            "0.6": 0.3169,
+            "0.7": 0.2902,
+            "0.8": 0.2361,
+            "0.9": 0.1518
+          },
+          "max_abs_coverage_dev": 0.0567,
+          "se_binomial_approx": {
+            "0.1": 0.0122,
+            "0.2": 0.0163,
+            "0.3": 0.0187,
+            "0.4": 0.02,
+            "0.5": 0.0204,
+            "0.6": 0.02,
+            "0.7": 0.0187,
+            "0.8": 0.0163,
+            "0.9": 0.0122
+          },
+          "intervals": {
+            "20pct": {
+              "nominal": 0.2,
+              "coverage": 0.1967,
+              "mean_width": 0.3633
+            },
+            "40pct": {
+              "nominal": 0.4,
+              "coverage": 0.3767,
+              "mean_width": 0.7595
+            },
+            "60pct": {
+              "nominal": 0.6,
+              "coverage": 0.5617,
+              "mean_width": 1.2326
+            },
+            "80pct": {
+              "nominal": 0.8,
+              "coverage": 0.7917,
+              "mean_width": 1.9064
+            }
+          },
+          "model_mean_pinball": 0.2505,
+          "comparator": {
+            "definition": "persistance + quantiles empiriques des residus d'entrainement du pas h",
+            "coverage": {
+              "0.1": 0.1017,
+              "0.2": 0.2,
+              "0.3": 0.3033,
+              "0.4": 0.395,
+              "0.5": 0.4983,
+              "0.6": 0.5917,
+              "0.7": 0.6983,
+              "0.8": 0.7983,
+              "0.9": 0.8933
+            },
+            "mean_pinball": 0.3495,
+            "mean_width_80": 2.7656,
+            "max_abs_coverage_dev": 0.0083,
+            "median_undercover_beyond_one_se": false
+          }
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 5,
+          "n_oos": 600,
+          "functional": "log-RV realisee au pas h (direct), comme le protocole public",
+          "coverage": {
+            "0.1": 0.0883,
+            "0.2": 0.1783,
+            "0.3": 0.29,
+            "0.4": 0.435,
+            "0.5": 0.535,
+            "0.6": 0.645,
+            "0.7": 0.7333,
+            "0.8": 0.8017,
+            "0.9": 0.8917
+          },
+          "pinball": {
+            "0.1": 0.1547,
+            "0.2": 0.2378,
+            "0.3": 0.2901,
+            "0.4": 0.3232,
+            "0.5": 0.3406,
+            "0.6": 0.3396,
+            "0.7": 0.3169,
+            "0.8": 0.2649,
+            "0.9": 0.177
+          },
+          "max_abs_coverage_dev": 0.045,
+          "se_binomial_approx": {
+            "0.1": 0.0122,
+            "0.2": 0.0163,
+            "0.3": 0.0187,
+            "0.4": 0.02,
+            "0.5": 0.0204,
+            "0.6": 0.02,
+            "0.7": 0.0187,
+            "0.8": 0.0163,
+            "0.9": 0.0122
+          },
+          "intervals": {
+            "20pct": {
+              "nominal": 0.2,
+              "coverage": 0.21,
+              "mean_width": 0.4218
+            },
+            "40pct": {
+              "nominal": 0.4,
+              "coverage": 0.4433,
+              "mean_width": 0.8776
+            },
+            "60pct": {
+              "nominal": 0.6,
+              "coverage": 0.6233,
+              "mean_width": 1.4226
+            },
+            "80pct": {
+              "nominal": 0.8,
+              "coverage": 0.8033,
+              "mean_width": 2.2197
+            }
+          },
+          "model_mean_pinball": 0.2716,
+          "comparator": {
+            "definition": "persistance + quantiles empiriques des residus d'entrainement du pas h",
+            "coverage": {
+              "0.1": 0.0917,
+              "0.2": 0.1733,
+              "0.3": 0.2717,
+              "0.4": 0.3933,
+              "0.5": 0.51,
+              "0.6": 0.625,
+              "0.7": 0.7167,
+              "0.8": 0.81,
+              "0.9": 0.9067
+            },
+            "mean_pinball": 0.4247,
+            "mean_width_80": 3.6582,
+            "max_abs_coverage_dev": 0.0283,
+            "median_undercover_beyond_one_se": false
+          }
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 22,
+          "n_oos": 583,
+          "functional": "log-RV realisee au pas h (direct), comme le protocole public",
+          "coverage": {
+            "0.1": 0.0875,
+            "0.2": 0.1955,
+            "0.3": 0.2985,
+            "0.4": 0.4271,
+            "0.5": 0.5317,
+            "0.6": 0.6295,
+            "0.7": 0.7136,
+            "0.8": 0.7993,
+            "0.9": 0.8988
+          },
+          "pinball": {
+            "0.1": 0.1763,
+            "0.2": 0.2687,
+            "0.3": 0.3282,
+            "0.4": 0.3653,
+            "0.5": 0.3823,
+            "0.6": 0.3775,
+            "0.7": 0.3468,
+            "0.8": 0.2851,
+            "0.9": 0.1871
+          },
+          "max_abs_coverage_dev": 0.0317,
+          "se_binomial_approx": {
+            "0.1": 0.0124,
+            "0.2": 0.0166,
+            "0.3": 0.019,
+            "0.4": 0.0203,
+            "0.5": 0.0207,
+            "0.6": 0.0203,
+            "0.7": 0.019,
+            "0.8": 0.0166,
+            "0.9": 0.0124
+          },
+          "intervals": {
+            "20pct": {
+              "nominal": 0.2,
+              "coverage": 0.2024,
+              "mean_width": 0.4626
+            },
+            "40pct": {
+              "nominal": 0.4,
+              "coverage": 0.4151,
+              "mean_width": 0.9645
+            },
+            "60pct": {
+              "nominal": 0.6,
+              "coverage": 0.6038,
+              "mean_width": 1.5706
+            },
+            "80pct": {
+              "nominal": 0.8,
+              "coverage": 0.8113,
+              "mean_width": 2.4643
+            }
+          },
+          "model_mean_pinball": 0.3019,
+          "comparator": {
+            "definition": "persistance + quantiles empiriques des residus d'entrainement du pas h",
+            "coverage": {
+              "0.1": 0.0789,
+              "0.2": 0.1811,
+              "0.3": 0.2677,
+              "0.4": 0.3596,
+              "0.5": 0.4338,
+              "0.6": 0.5388,
+              "0.7": 0.6796,
+              "0.8": 0.7945,
+              "0.9": 0.9159
+            },
+            "mean_pinball": 0.4179,
+            "mean_width_80": 3.8574,
+            "max_abs_coverage_dev": 0.0662,
+            "median_undercover_beyond_one_se": true
+          }
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 1,
+          "n_oos": 600,
+          "functional": "log-RV realisee au pas h (direct), comme le protocole public",
+          "coverage": {
+            "0.1": 0.11,
+            "0.2": 0.2233,
+            "0.3": 0.3283,
+            "0.4": 0.4283,
+            "0.5": 0.545,
+            "0.6": 0.63,
+            "0.7": 0.715,
+            "0.8": 0.8133,
+            "0.9": 0.8967
+          },
+          "pinball": {
+            "0.1": 0.1557,
+            "0.2": 0.2417,
+            "0.3": 0.2999,
+            "0.4": 0.3317,
+            "0.5": 0.3445,
+            "0.6": 0.3363,
+            "0.7": 0.3051,
+            "0.8": 0.2493,
+            "0.9": 0.1632
+          },
+          "max_abs_coverage_dev": 0.045,
+          "se_binomial_approx": {
+            "0.1": 0.0122,
+            "0.2": 0.0163,
+            "0.3": 0.0187,
+            "0.4": 0.02,
+            "0.5": 0.0204,
+            "0.6": 0.02,
+            "0.7": 0.0187,
+            "0.8": 0.0163,
+            "0.9": 0.0122
+          },
+          "intervals": {
+            "20pct": {
+              "nominal": 0.2,
+              "coverage": 0.2017,
+              "mean_width": 0.4028
+            },
+            "40pct": {
+              "nominal": 0.4,
+              "coverage": 0.3867,
+              "mean_width": 0.8384
+            },
+            "60pct": {
+              "nominal": 0.6,
+              "coverage": 0.59,
+              "mean_width": 1.3546
+            },
+            "80pct": {
+              "nominal": 0.8,
+              "coverage": 0.7867,
+              "mean_width": 2.0748
+            }
+          },
+          "model_mean_pinball": 0.2697,
+          "comparator": {
+            "definition": "persistance + quantiles empiriques des residus d'entrainement du pas h",
+            "coverage": {
+              "0.1": 0.125,
+              "0.2": 0.2017,
+              "0.3": 0.285,
+              "0.4": 0.3733,
+              "0.5": 0.4583,
+              "0.6": 0.5967,
+              "0.7": 0.695,
+              "0.8": 0.78,
+              "0.9": 0.885
+            },
+            "mean_pinball": 0.3479,
+            "mean_width_80": 2.6065,
+            "max_abs_coverage_dev": 0.0417,
+            "median_undercover_beyond_one_se": true
+          }
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 5,
+          "n_oos": 600,
+          "functional": "log-RV realisee au pas h (direct), comme le protocole public",
+          "coverage": {
+            "0.1": 0.11,
+            "0.2": 0.205,
+            "0.3": 0.3183,
+            "0.4": 0.44,
+            "0.5": 0.5533,
+            "0.6": 0.6567,
+            "0.7": 0.7467,
+            "0.8": 0.8133,
+            "0.9": 0.9117
+          },
+          "pinball": {
+            "0.1": 0.1671,
+            "0.2": 0.2585,
+            "0.3": 0.3156,
+            "0.4": 0.351,
+            "0.5": 0.3651,
+            "0.6": 0.3585,
+            "0.7": 0.3299,
+            "0.8": 0.2713,
+            "0.9": 0.1786
+          },
+          "max_abs_coverage_dev": 0.0567,
+          "se_binomial_approx": {
+            "0.1": 0.0122,
+            "0.2": 0.0163,
+            "0.3": 0.0187,
+            "0.4": 0.02,
+            "0.5": 0.0204,
+            "0.6": 0.02,
+            "0.7": 0.0187,
+            "0.8": 0.0163,
+            "0.9": 0.0122
+          },
+          "intervals": {
+            "20pct": {
+              "nominal": 0.2,
+              "coverage": 0.2167,
+              "mean_width": 0.4453
+            },
+            "40pct": {
+              "nominal": 0.4,
+              "coverage": 0.4283,
+              "mean_width": 0.9265
+            },
+            "60pct": {
+              "nominal": 0.6,
+              "coverage": 0.6083,
+              "mean_width": 1.4954
+            },
+            "80pct": {
+              "nominal": 0.8,
+              "coverage": 0.8017,
+              "mean_width": 2.3128
+            }
+          },
+          "model_mean_pinball": 0.2884,
+          "comparator": {
+            "definition": "persistance + quantiles empiriques des residus d'entrainement du pas h",
+            "coverage": {
+              "0.1": 0.1,
+              "0.2": 0.19,
+              "0.3": 0.285,
+              "0.4": 0.3883,
+              "0.5": 0.4883,
+              "0.6": 0.6333,
+              "0.7": 0.7167,
+              "0.8": 0.8033,
+              "0.9": 0.9017
+            },
+            "mean_pinball": 0.4074,
+            "mean_width_80": 3.3754,
+            "max_abs_coverage_dev": 0.0333,
+            "median_undercover_beyond_one_se": false
+          }
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 22,
+          "n_oos": 583,
+          "functional": "log-RV realisee au pas h (direct), comme le protocole public",
+          "coverage": {
+            "0.1": 0.1115,
+            "0.2": 0.2298,
+            "0.3": 0.3225,
+            "0.4": 0.4425,
+            "0.5": 0.554,
+            "0.6": 0.6569,
+            "0.7": 0.7393,
+            "0.8": 0.837,
+            "0.9": 0.9211
+          },
+          "pinball": {
+            "0.1": 0.1879,
+            "0.2": 0.2819,
+            "0.3": 0.3418,
+            "0.4": 0.3746,
+            "0.5": 0.3845,
+            "0.6": 0.3733,
+            "0.7": 0.3385,
+            "0.8": 0.2741,
+            "0.9": 0.1763
+          },
+          "max_abs_coverage_dev": 0.0569,
+          "se_binomial_approx": {
+            "0.1": 0.0124,
+            "0.2": 0.0166,
+            "0.3": 0.019,
+            "0.4": 0.0203,
+            "0.5": 0.0207,
+            "0.6": 0.0203,
+            "0.7": 0.019,
+            "0.8": 0.0166,
+            "0.9": 0.0124
+          },
+          "intervals": {
+            "20pct": {
+              "nominal": 0.2,
+              "coverage": 0.2144,
+              "mean_width": 0.4686
+            },
+            "40pct": {
+              "nominal": 0.4,
+              "coverage": 0.4168,
+              "mean_width": 0.9747
+            },
+            "60pct": {
+              "nominal": 0.6,
+              "coverage": 0.6072,
+              "mean_width": 1.5802
+            },
+            "80pct": {
+              "nominal": 0.8,
+              "coverage": 0.8096,
+              "mean_width": 2.4435
+            }
+          },
+          "model_mean_pinball": 0.3037,
+          "comparator": {
+            "definition": "persistance + quantiles empiriques des residus d'entrainement du pas h",
+            "coverage": {
+              "0.1": 0.0972,
+              "0.2": 0.1955,
+              "0.3": 0.2922,
+              "0.4": 0.3944,
+              "0.5": 0.4746,
+              "0.6": 0.5813,
+              "0.7": 0.7062,
+              "0.8": 0.7981,
+              "0.9": 0.9081
+            },
+            "mean_pinball": 0.4209,
+            "mean_width_80": 3.5378,
+            "max_abs_coverage_dev": 0.0254,
+            "median_undercover_beyond_one_se": true
+          }
+        }
+      ],
+      "variant_window": {
+        "BTC-USD": {
+          "start": "2024-11-29",
+          "end": "2026-11-28",
+          "n_days": 724,
+          "n_hours": 17319,
+          "aux_missing_days": 0,
+          "rq_missing_days": 0,
+          "dret_missing_days": 0
+        },
+        "ETH-USD": {
+          "start": "2024-11-29",
+          "end": "2026-11-28",
+          "n_days": 724,
+          "n_hours": 17319,
+          "aux_missing_days": 0,
+          "rq_missing_days": 0,
+          "dret_missing_days": 0
+        }
+      },
+      "variant_window_note": "l'expérience des covariables occupe la fenêtre entière du protocole"
+    },
+    "mirror": {
+      "role": "reproduction du protocole public sur le panel du benchmark public, contenu identique attesté",
+      "assets": [
+        "BTC-USD",
+        "ETH-USD"
+      ],
+      "series": {
+        "BTC-USD": {
+          "n_obs_hourly": 54666,
+          "first": "2018-05-15 07:00:00",
+          "last": "2024-08-09 00:00:00"
+        },
+        "ETH-USD": {
+          "n_obs_hourly": 35741,
+          "first": "2019-10-21 09:00:00",
+          "last": "2023-12-15 04:00:00"
+        }
+      },
+      "folds": [
+        {
+          "coin": "BTC-USD",
+          "horizon": 1,
+          "n_total": 2278,
+          "fold_size": 379,
+          "n_folds": 5,
+          "n_oos": 1895
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 5,
+          "n_total": 2278,
+          "fold_size": 379,
+          "n_folds": 5,
+          "n_oos": 1895
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 22,
+          "n_total": 2278,
+          "fold_size": 379,
+          "n_folds": 5,
+          "n_oos": 1878
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 1,
+          "n_total": 1495,
+          "fold_size": 249,
+          "n_folds": 5,
+          "n_oos": 1245
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 5,
+          "n_total": 1495,
+          "fold_size": 249,
+          "n_folds": 5,
+          "n_oos": 1242
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 22,
+          "n_total": 1495,
+          "fold_size": 249,
+          "n_folds": 5,
+          "n_oos": 1225
+        }
+      ],
+      "seeds": [
+        0,
+        7,
+        42,
+        99
+      ],
+      "seeds_bit_identical": true,
+      "n_cells": 6,
+      "n_comparisons": 24,
+      "verdict_counts": {
+        "BEATS": 20,
+        "NO BEATS": 0,
+        "INCONCLUSIVE": 4
+      },
+      "by_baseline": {
+        "persistence": {
+          "BEATS": 6,
+          "NO BEATS": 0,
+          "INCONCLUSIVE": 0
+        },
+        "ewma": {
+          "BEATS": 4,
+          "NO BEATS": 0,
+          "INCONCLUSIVE": 2
+        },
+        "log_har": {
+          "BEATS": 4,
+          "NO BEATS": 0,
+          "INCONCLUSIVE": 2
+        },
+        "har_rv": {
+          "BEATS": 6,
+          "NO BEATS": 0,
+          "INCONCLUSIVE": 0
+        }
+      },
+      "linear_leg_counts": {
+        "persistence": {
+          "BEATS baseline": 0,
+          "BEATEN BY baseline": 4,
+          "INCONCLUSIVE": 2
+        },
+        "ewma": {
+          "BEATS baseline": 0,
+          "BEATEN BY baseline": 4,
+          "INCONCLUSIVE": 2
+        },
+        "log_har": {
+          "BEATS baseline": 6,
+          "BEATEN BY baseline": 0,
+          "INCONCLUSIVE": 0
+        },
+        "har_rv": {
+          "BEATS baseline": 6,
+          "BEATEN BY baseline": 0,
+          "INCONCLUSIVE": 0
+        }
+      },
+      "log_har": {
+        "n_cells": 6,
+        "verdict_counts": {
+          "BEATS": 4,
+          "NO BEATS": 0,
+          "INCONCLUSIVE": 2
+        },
+        "edge_pct_min": 1.1533,
+        "edge_pct_max": 19.8095,
+        "dm_p_median_max": 0.7564
+      },
+      "verdicts": [
+        {
+          "coin": "BTC-USD",
+          "horizon": 1,
+          "baseline": "persistence",
+          "edge_pct_mean": 40.7909,
+          "edge_pct_raw": 42.4958,
+          "dm_p_median": 4.818e-35,
+          "verdict": "BEATS",
+          "n_coherent_beats": 4,
+          "n_coherent_beaten_by": 0,
+          "seeds_bit_identical": true,
+          "dm_p_linear": 0.003919,
+          "linear_verdict": "BEATEN BY baseline"
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 1,
+          "baseline": "ewma",
+          "edge_pct_mean": 20.2804,
+          "edge_pct_raw": 21.8265,
+          "dm_p_median": 6.794e-14,
+          "verdict": "BEATS",
+          "n_coherent_beats": 4,
+          "n_coherent_beaten_by": 0,
+          "seeds_bit_identical": true,
+          "dm_p_linear": 2.356e-09,
+          "linear_verdict": "BEATEN BY baseline"
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 1,
+          "baseline": "log_har",
+          "edge_pct_mean": 19.8095,
+          "edge_pct_raw": 24.1321,
+          "dm_p_median": 2.048e-14,
+          "verdict": "BEATS",
+          "n_coherent_beats": 4,
+          "n_coherent_beaten_by": 0,
+          "seeds_bit_identical": true,
+          "dm_p_linear": 0.000492,
+          "linear_verdict": "BEATS baseline"
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 1,
+          "baseline": "har_rv",
+          "edge_pct_mean": 33.5218,
+          "edge_pct_raw": 50.5633,
+          "dm_p_median": 1.506e-12,
+          "verdict": "BEATS",
+          "n_coherent_beats": 4,
+          "n_coherent_beaten_by": 0,
+          "seeds_bit_identical": true,
+          "dm_p_linear": 0.02985,
+          "linear_verdict": "BEATS baseline"
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 5,
+          "baseline": "persistence",
+          "edge_pct_mean": 57.499,
+          "edge_pct_raw": 61.7936,
+          "dm_p_median": 8.814e-37,
+          "verdict": "BEATS",
+          "n_coherent_beats": 4,
+          "n_coherent_beaten_by": 0,
+          "seeds_bit_identical": true,
+          "dm_p_linear": 0.001414,
+          "linear_verdict": "BEATEN BY baseline"
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 5,
+          "baseline": "ewma",
+          "edge_pct_mean": 8.1634,
+          "edge_pct_raw": 12.5044,
+          "dm_p_median": 0.007669,
+          "verdict": "BEATS",
+          "n_coherent_beats": 4,
+          "n_coherent_beaten_by": 0,
+          "seeds_bit_identical": true,
+          "dm_p_linear": 5.886e-06,
+          "linear_verdict": "BEATEN BY baseline"
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 5,
+          "baseline": "log_har",
+          "edge_pct_mean": 11.2005,
+          "edge_pct_raw": 29.732,
+          "dm_p_median": 1.097e-05,
+          "verdict": "BEATS",
+          "n_coherent_beats": 4,
+          "n_coherent_beaten_by": 0,
+          "seeds_bit_identical": true,
+          "dm_p_linear": 0.0002069,
+          "linear_verdict": "BEATS baseline"
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 5,
+          "baseline": "har_rv",
+          "edge_pct_mean": 41.8613,
+          "edge_pct_raw": 68.0395,
+          "dm_p_median": 1.934e-07,
+          "verdict": "BEATS",
+          "n_coherent_beats": 4,
+          "n_coherent_beaten_by": 0,
+          "seeds_bit_identical": true,
+          "dm_p_linear": 0.008171,
+          "linear_verdict": "BEATS baseline"
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 22,
+          "baseline": "persistence",
+          "edge_pct_mean": 49.5668,
+          "edge_pct_raw": 64.6972,
+          "dm_p_median": 9.082e-21,
+          "verdict": "BEATS",
+          "n_coherent_beats": 4,
+          "n_coherent_beaten_by": 0,
+          "seeds_bit_identical": true,
+          "dm_p_linear": 3.988e-06,
+          "linear_verdict": "BEATEN BY baseline"
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 22,
+          "baseline": "ewma",
+          "edge_pct_mean": 15.7118,
+          "edge_pct_raw": 2.7157,
+          "dm_p_median": 0.0006191,
+          "verdict": "BEATS",
+          "n_coherent_beats": 4,
+          "n_coherent_beaten_by": 0,
+          "seeds_bit_identical": true,
+          "dm_p_linear": 0.06164,
+          "linear_verdict": "INCONCLUSIVE"
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 22,
+          "baseline": "log_har",
+          "edge_pct_mean": 1.1533,
+          "edge_pct_raw": 52.4446,
+          "dm_p_median": 0.7564,
+          "verdict": "INCONCLUSIVE",
+          "n_coherent_beats": 0,
+          "n_coherent_beaten_by": 0,
+          "seeds_bit_identical": true,
+          "dm_p_linear": 9.891e-06,
+          "linear_verdict": "BEATS baseline"
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 22,
+          "baseline": "har_rv",
+          "edge_pct_mean": 34.0566,
+          "edge_pct_raw": 71.8662,
+          "dm_p_median": 0.0001705,
+          "verdict": "BEATS",
+          "n_coherent_beats": 4,
+          "n_coherent_beaten_by": 0,
+          "seeds_bit_identical": true,
+          "dm_p_linear": 0.02665,
+          "linear_verdict": "BEATS baseline"
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 1,
+          "baseline": "persistence",
+          "edge_pct_mean": 31.2939,
+          "edge_pct_raw": 32.8157,
+          "dm_p_median": 6.323e-19,
+          "verdict": "BEATS",
+          "n_coherent_beats": 4,
+          "n_coherent_beaten_by": 0,
+          "seeds_bit_identical": true,
+          "dm_p_linear": 0.7061,
+          "linear_verdict": "INCONCLUSIVE"
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 1,
+          "baseline": "ewma",
+          "edge_pct_mean": 11.3149,
+          "edge_pct_raw": 11.4122,
+          "dm_p_median": 2.85e-05,
+          "verdict": "BEATS",
+          "n_coherent_beats": 4,
+          "n_coherent_beaten_by": 0,
+          "seeds_bit_identical": true,
+          "dm_p_linear": 4.728e-05,
+          "linear_verdict": "BEATEN BY baseline"
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 1,
+          "baseline": "log_har",
+          "edge_pct_mean": 8.5131,
+          "edge_pct_raw": 7.9044,
+          "dm_p_median": 5.282e-07,
+          "verdict": "BEATS",
+          "n_coherent_beats": 4,
+          "n_coherent_beaten_by": 0,
+          "seeds_bit_identical": true,
+          "dm_p_linear": 0.01477,
+          "linear_verdict": "BEATS baseline"
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 1,
+          "baseline": "har_rv",
+          "edge_pct_mean": 30.4887,
+          "edge_pct_raw": 49.0915,
+          "dm_p_median": 1.578e-08,
+          "verdict": "BEATS",
+          "n_coherent_beats": 4,
+          "n_coherent_beaten_by": 0,
+          "seeds_bit_identical": true,
+          "dm_p_linear": 2.584e-06,
+          "linear_verdict": "BEATS baseline"
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 5,
+          "baseline": "persistence",
+          "edge_pct_mean": 49.3828,
+          "edge_pct_raw": 55.1981,
+          "dm_p_median": 7.244e-18,
+          "verdict": "BEATS",
+          "n_coherent_beats": 4,
+          "n_coherent_beaten_by": 0,
+          "seeds_bit_identical": true,
+          "dm_p_linear": 0.5574,
+          "linear_verdict": "INCONCLUSIVE"
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 5,
+          "baseline": "ewma",
+          "edge_pct_mean": 3.4203,
+          "edge_pct_raw": 8.5343,
+          "dm_p_median": 0.4267,
+          "verdict": "INCONCLUSIVE",
+          "n_coherent_beats": 0,
+          "n_coherent_beaten_by": 0,
+          "seeds_bit_identical": true,
+          "dm_p_linear": 0.0001956,
+          "linear_verdict": "BEATEN BY baseline"
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 5,
+          "baseline": "log_har",
+          "edge_pct_mean": 10.0746,
+          "edge_pct_raw": 8.8516,
+          "dm_p_median": 0.0008859,
+          "verdict": "BEATS",
+          "n_coherent_beats": 4,
+          "n_coherent_beaten_by": 0,
+          "seeds_bit_identical": true,
+          "dm_p_linear": 0.0007543,
+          "linear_verdict": "BEATS baseline"
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 5,
+          "baseline": "har_rv",
+          "edge_pct_mean": 50.7543,
+          "edge_pct_raw": 72.3907,
+          "dm_p_median": 7.97e-09,
+          "verdict": "BEATS",
+          "n_coherent_beats": 4,
+          "n_coherent_beaten_by": 0,
+          "seeds_bit_identical": true,
+          "dm_p_linear": 3.07e-07,
+          "linear_verdict": "BEATS baseline"
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 22,
+          "baseline": "persistence",
+          "edge_pct_mean": 44.4603,
+          "edge_pct_raw": 61.2675,
+          "dm_p_median": 4.489e-11,
+          "verdict": "BEATS",
+          "n_coherent_beats": 4,
+          "n_coherent_beaten_by": 0,
+          "seeds_bit_identical": true,
+          "dm_p_linear": 0.003894,
+          "linear_verdict": "BEATEN BY baseline"
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 22,
+          "baseline": "ewma",
+          "edge_pct_mean": 7.2575,
+          "edge_pct_raw": 7.24,
+          "dm_p_median": 0.1353,
+          "verdict": "INCONCLUSIVE",
+          "n_coherent_beats": 0,
+          "n_coherent_beaten_by": 0,
+          "seeds_bit_identical": true,
+          "dm_p_linear": 0.1073,
+          "linear_verdict": "INCONCLUSIVE"
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 22,
+          "baseline": "log_har",
+          "edge_pct_mean": 7.8666,
+          "edge_pct_raw": 16.5988,
+          "dm_p_median": 0.2102,
+          "verdict": "INCONCLUSIVE",
+          "n_coherent_beats": 0,
+          "n_coherent_beaten_by": 0,
+          "seeds_bit_identical": true,
+          "dm_p_linear": 0.0004011,
+          "linear_verdict": "BEATS baseline"
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 22,
+          "baseline": "har_rv",
+          "edge_pct_mean": 42.3153,
+          "edge_pct_raw": 76.3942,
+          "dm_p_median": 8.538e-07,
+          "verdict": "BEATS",
+          "n_coherent_beats": 4,
+          "n_coherent_beaten_by": 0,
+          "seeds_bit_identical": true,
+          "dm_p_linear": 9.264e-11,
+          "linear_verdict": "BEATS baseline"
+        }
+      ],
+      "non_beats": [
+        {
+          "coin": "BTC-USD",
+          "horizon": 22,
+          "baseline": "log_har",
+          "edge_pct_mean": 1.1533,
+          "edge_pct_raw": 52.4446,
+          "dm_p_median": 0.7564,
+          "verdict": "INCONCLUSIVE",
+          "n_coherent_beats": 0,
+          "n_coherent_beaten_by": 0,
+          "seeds_bit_identical": true,
+          "dm_p_linear": 9.891e-06,
+          "linear_verdict": "BEATS baseline"
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 5,
+          "baseline": "ewma",
+          "edge_pct_mean": 3.4203,
+          "edge_pct_raw": 8.5343,
+          "dm_p_median": 0.4267,
+          "verdict": "INCONCLUSIVE",
+          "n_coherent_beats": 0,
+          "n_coherent_beaten_by": 0,
+          "seeds_bit_identical": true,
+          "dm_p_linear": 0.0001956,
+          "linear_verdict": "BEATEN BY baseline"
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 22,
+          "baseline": "ewma",
+          "edge_pct_mean": 7.2575,
+          "edge_pct_raw": 7.24,
+          "dm_p_median": 0.1353,
+          "verdict": "INCONCLUSIVE",
+          "n_coherent_beats": 0,
+          "n_coherent_beaten_by": 0,
+          "seeds_bit_identical": true,
+          "dm_p_linear": 0.1073,
+          "linear_verdict": "INCONCLUSIVE"
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 22,
+          "baseline": "log_har",
+          "edge_pct_mean": 7.8666,
+          "edge_pct_raw": 16.5988,
+          "dm_p_median": 0.2102,
+          "verdict": "INCONCLUSIVE",
+          "n_coherent_beats": 0,
+          "n_coherent_beaten_by": 0,
+          "seeds_bit_identical": true,
+          "dm_p_linear": 0.0004011,
+          "linear_verdict": "BEATS baseline"
+        }
+      ],
+      "losses": [
+        {
+          "coin": "BTC-USD",
+          "horizon": 1,
+          "model": "tsfm",
+          "mse_raw": 0.673571,
+          "mse_debiased": 0.693828,
+          "mae_debiased": 0.648148,
+          "qlike_debiased": 0.515294,
+          "signed_bias_debiased": 0.047004,
+          "n_oos": 1895
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 1,
+          "model": "persistence",
+          "mse_raw": 1.171342,
+          "mse_debiased": 1.171827,
+          "mae_debiased": 0.842744,
+          "qlike_debiased": 0.867903,
+          "signed_bias_debiased": -0.012943,
+          "n_oos": 1895
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 1,
+          "model": "ewma",
+          "mse_raw": 0.861636,
+          "mse_debiased": 0.870335,
+          "mae_debiased": 0.718176,
+          "qlike_debiased": 0.65181,
+          "signed_bias_debiased": -0.025171,
+          "n_oos": 1895
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 1,
+          "model": "log_har",
+          "mse_raw": 0.88782,
+          "mse_debiased": 0.865225,
+          "mae_debiased": 0.713549,
+          "qlike_debiased": 0.577616,
+          "signed_bias_debiased": 0.074736,
+          "n_oos": 1895
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 1,
+          "model": "har_rv",
+          "mse_raw": 1.362491,
+          "mse_debiased": 1.043693,
+          "mae_debiased": 0.792205,
+          "qlike_debiased": 0.639608,
+          "signed_bias_debiased": 0.125683,
+          "n_oos": 1895
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 5,
+          "model": "tsfm",
+          "mse_raw": 0.367895,
+          "mse_debiased": 0.410938,
+          "mae_debiased": 0.506276,
+          "qlike_debiased": 0.255915,
+          "signed_bias_debiased": 0.079843,
+          "n_oos": 1895
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 5,
+          "model": "persistence",
+          "mse_raw": 0.962915,
+          "mse_debiased": 0.966891,
+          "mae_debiased": 0.773907,
+          "qlike_debiased": 0.687215,
+          "signed_bias_debiased": -0.005539,
+          "n_oos": 1895
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 5,
+          "model": "ewma",
+          "mse_raw": 0.420472,
+          "mse_debiased": 0.447467,
+          "mae_debiased": 0.522047,
+          "qlike_debiased": 0.301225,
+          "signed_bias_debiased": 0.005003,
+          "n_oos": 1895
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 5,
+          "model": "log_har",
+          "mse_raw": 0.52356,
+          "mse_debiased": 0.462771,
+          "mae_debiased": 0.544299,
+          "qlike_debiased": 0.266079,
+          "signed_bias_debiased": 0.117369,
+          "n_oos": 1895
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 5,
+          "model": "har_rv",
+          "mse_raw": 1.151092,
+          "mse_debiased": 0.706824,
+          "mae_debiased": 0.679223,
+          "qlike_debiased": 0.377698,
+          "signed_bias_debiased": 0.194239,
+          "n_oos": 1895
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 22,
+          "model": "tsfm",
+          "mse_raw": 0.352931,
+          "mse_debiased": 0.524748,
+          "mae_debiased": 0.605413,
+          "qlike_debiased": 0.241405,
+          "signed_bias_debiased": 0.231555,
+          "n_oos": 1878
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 22,
+          "model": "persistence",
+          "mse_raw": 0.999725,
+          "mse_debiased": 1.040482,
+          "mae_debiased": 0.793943,
+          "qlike_debiased": 0.669215,
+          "signed_bias_debiased": 0.069058,
+          "n_oos": 1878
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 22,
+          "model": "ewma",
+          "mse_raw": 0.362783,
+          "mse_debiased": 0.622564,
+          "mae_debiased": 0.662262,
+          "qlike_debiased": 0.277761,
+          "signed_bias_debiased": 0.269968,
+          "n_oos": 1878
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 22,
+          "model": "log_har",
+          "mse_raw": 0.742148,
+          "mse_debiased": 0.530871,
+          "mae_debiased": 0.602525,
+          "qlike_debiased": 0.225654,
+          "signed_bias_debiased": 0.303203,
+          "n_oos": 1878
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 22,
+          "model": "har_rv",
+          "mse_raw": 1.254474,
+          "mse_debiased": 0.795755,
+          "mae_debiased": 0.744712,
+          "qlike_debiased": 0.348155,
+          "signed_bias_debiased": 0.345453,
+          "n_oos": 1878
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 1,
+          "model": "tsfm",
+          "mse_raw": 0.62979,
+          "mse_debiased": 0.644164,
+          "mae_debiased": 0.623714,
+          "qlike_debiased": 0.470259,
+          "signed_bias_debiased": -0.0002,
+          "n_oos": 1245
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 1,
+          "model": "persistence",
+          "mse_raw": 0.937406,
+          "mse_debiased": 0.937564,
+          "mae_debiased": 0.758335,
+          "qlike_debiased": 0.694035,
+          "signed_bias_debiased": -0.008848,
+          "n_oos": 1245
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 1,
+          "model": "ewma",
+          "mse_raw": 0.710922,
+          "mse_debiased": 0.726349,
+          "mae_debiased": 0.653004,
+          "qlike_debiased": 0.583137,
+          "signed_bias_debiased": -0.058574,
+          "n_oos": 1245
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 1,
+          "model": "log_har",
+          "mse_raw": 0.683844,
+          "mse_debiased": 0.704105,
+          "mae_debiased": 0.64363,
+          "qlike_debiased": 0.50436,
+          "signed_bias_debiased": 0.025351,
+          "n_oos": 1245
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 1,
+          "model": "har_rv",
+          "mse_raw": 1.237103,
+          "mse_debiased": 0.926703,
+          "mae_debiased": 0.747867,
+          "qlike_debiased": 0.494439,
+          "signed_bias_debiased": 0.182019,
+          "n_oos": 1245
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 5,
+          "model": "tsfm",
+          "mse_raw": 0.339105,
+          "mse_debiased": 0.384119,
+          "mae_debiased": 0.479834,
+          "qlike_debiased": 0.249422,
+          "signed_bias_debiased": -0.011531,
+          "n_oos": 1242
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 5,
+          "model": "persistence",
+          "mse_raw": 0.756898,
+          "mse_debiased": 0.75887,
+          "mae_debiased": 0.681586,
+          "qlike_debiased": 0.515467,
+          "signed_bias_debiased": -0.030498,
+          "n_oos": 1242
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 5,
+          "model": "ewma",
+          "mse_raw": 0.370745,
+          "mse_debiased": 0.397722,
+          "mae_debiased": 0.475345,
+          "qlike_debiased": 0.283274,
+          "signed_bias_debiased": -0.076983,
+          "n_oos": 1242
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 5,
+          "model": "log_har",
+          "mse_raw": 0.372036,
+          "mse_debiased": 0.427153,
+          "mae_debiased": 0.517107,
+          "qlike_debiased": 0.262022,
+          "signed_bias_debiased": 0.034607,
+          "n_oos": 1242
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 5,
+          "model": "har_rv",
+          "mse_raw": 1.228228,
+          "mse_debiased": 0.780005,
+          "mae_debiased": 0.707717,
+          "qlike_debiased": 0.413582,
+          "signed_bias_debiased": 0.229285,
+          "n_oos": 1242
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 22,
+          "model": "tsfm",
+          "mse_raw": 0.330559,
+          "mse_debiased": 0.516296,
+          "mae_debiased": 0.565711,
+          "qlike_debiased": 0.309785,
+          "signed_bias_debiased": -0.021761,
+          "n_oos": 1225
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 22,
+          "model": "persistence",
+          "mse_raw": 0.853442,
+          "mse_debiased": 0.929598,
+          "mae_debiased": 0.748966,
+          "qlike_debiased": 0.693712,
+          "signed_bias_debiased": -0.147115,
+          "n_oos": 1225
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 22,
+          "model": "ewma",
+          "mse_raw": 0.35636,
+          "mse_debiased": 0.556698,
+          "mae_debiased": 0.586672,
+          "qlike_debiased": 0.336867,
+          "signed_bias_debiased": -0.062526,
+          "n_oos": 1225
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 22,
+          "model": "log_har",
+          "mse_raw": 0.396348,
+          "mse_debiased": 0.560379,
+          "mae_debiased": 0.608815,
+          "qlike_debiased": 0.314721,
+          "signed_bias_debiased": 0.067442,
+          "n_oos": 1225
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 22,
+          "model": "har_rv",
+          "mse_raw": 1.400328,
+          "mse_debiased": 0.895031,
+          "mae_debiased": 0.797216,
+          "qlike_debiased": 0.449263,
+          "signed_bias_debiased": 0.281938,
+          "n_oos": 1225
+        }
+      ],
+      "debias_effect": [
+        {
+          "coin": "BTC-USD",
+          "horizon": 1,
+          "tsfm_debias_penalty": 0.020257,
+          "tsfm_signed_bias_debiased": 0.047004,
+          "baseline_debias_penalty": {
+            "persistence": 0.000485,
+            "ewma": 0.0087,
+            "log_har": -0.022595,
+            "har_rv": -0.318798
+          },
+          "edge_pct_raw": {
+            "persistence": 42.4958,
+            "ewma": 21.8265,
+            "log_har": 24.1321,
+            "har_rv": 50.5633
+          },
+          "edge_pct_debiased": {
+            "persistence": 40.7909,
+            "ewma": 20.2804,
+            "log_har": 19.8095,
+            "har_rv": 33.5218
+          }
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 5,
+          "tsfm_debias_penalty": 0.043044,
+          "tsfm_signed_bias_debiased": 0.079843,
+          "baseline_debias_penalty": {
+            "persistence": 0.003977,
+            "ewma": 0.026995,
+            "log_har": -0.060789,
+            "har_rv": -0.444268
+          },
+          "edge_pct_raw": {
+            "persistence": 61.7936,
+            "ewma": 12.5044,
+            "log_har": 29.732,
+            "har_rv": 68.0395
+          },
+          "edge_pct_debiased": {
+            "persistence": 57.499,
+            "ewma": 8.1634,
+            "log_har": 11.2005,
+            "har_rv": 41.8613
+          }
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 22,
+          "tsfm_debias_penalty": 0.171817,
+          "tsfm_signed_bias_debiased": 0.231555,
+          "baseline_debias_penalty": {
+            "persistence": 0.040756,
+            "ewma": 0.259781,
+            "log_har": -0.211277,
+            "har_rv": -0.458719
+          },
+          "edge_pct_raw": {
+            "persistence": 64.6972,
+            "ewma": 2.7157,
+            "log_har": 52.4446,
+            "har_rv": 71.8662
+          },
+          "edge_pct_debiased": {
+            "persistence": 49.5668,
+            "ewma": 15.7118,
+            "log_har": 1.1533,
+            "har_rv": 34.0566
+          }
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 1,
+          "tsfm_debias_penalty": 0.014373,
+          "tsfm_signed_bias_debiased": -0.0002,
+          "baseline_debias_penalty": {
+            "persistence": 0.000158,
+            "ewma": 0.015427,
+            "log_har": 0.020261,
+            "har_rv": -0.3104
+          },
+          "edge_pct_raw": {
+            "persistence": 32.8157,
+            "ewma": 11.4122,
+            "log_har": 7.9044,
+            "har_rv": 49.0915
+          },
+          "edge_pct_debiased": {
+            "persistence": 31.2939,
+            "ewma": 11.3149,
+            "log_har": 8.5131,
+            "har_rv": 30.4887
+          }
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 5,
+          "tsfm_debias_penalty": 0.045014,
+          "tsfm_signed_bias_debiased": -0.011531,
+          "baseline_debias_penalty": {
+            "persistence": 0.001972,
+            "ewma": 0.026977,
+            "log_har": 0.055117,
+            "har_rv": -0.448223
+          },
+          "edge_pct_raw": {
+            "persistence": 55.1981,
+            "ewma": 8.5343,
+            "log_har": 8.8516,
+            "har_rv": 72.3907
+          },
+          "edge_pct_debiased": {
+            "persistence": 49.3828,
+            "ewma": 3.4203,
+            "log_har": 10.0746,
+            "har_rv": 50.7543
+          }
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 22,
+          "tsfm_debias_penalty": 0.185737,
+          "tsfm_signed_bias_debiased": -0.021761,
+          "baseline_debias_penalty": {
+            "persistence": 0.076156,
+            "ewma": 0.200339,
+            "log_har": 0.16403,
+            "har_rv": -0.505297
+          },
+          "edge_pct_raw": {
+            "persistence": 61.2675,
+            "ewma": 7.24,
+            "log_har": 16.5988,
+            "har_rv": 76.3942
+          },
+          "edge_pct_debiased": {
+            "persistence": 44.4603,
+            "ewma": 7.2575,
+            "log_har": 7.8666,
+            "har_rv": 42.3153
+          }
+        }
+      ],
+      "calibration": [
+        {
+          "coin": "BTC-USD",
+          "horizon": 1,
+          "n_oos": 1260,
+          "functional": "log-RV realisee au pas h (direct), comme le protocole public",
+          "coverage": {
+            "0.1": 0.0849,
+            "0.2": 0.1873,
+            "0.3": 0.296,
+            "0.4": 0.4063,
+            "0.5": 0.5119,
+            "0.6": 0.6024,
+            "0.7": 0.7032,
+            "0.8": 0.8032,
+            "0.9": 0.8897
+          },
+          "pinball": {
+            "0.1": 0.1242,
+            "0.2": 0.2006,
+            "0.3": 0.254,
+            "0.4": 0.2874,
+            "0.5": 0.3038,
+            "0.6": 0.301,
+            "0.7": 0.2772,
+            "0.8": 0.2319,
+            "0.9": 0.157
+          },
+          "max_abs_coverage_dev": 0.0151,
+          "se_binomial_approx": {
+            "0.1": 0.0085,
+            "0.2": 0.0113,
+            "0.3": 0.0129,
+            "0.4": 0.0138,
+            "0.5": 0.0141,
+            "0.6": 0.0138,
+            "0.7": 0.0129,
+            "0.8": 0.0113,
+            "0.9": 0.0085
+          },
+          "intervals": {
+            "20pct": {
+              "nominal": 0.2,
+              "coverage": 0.196,
+              "mean_width": 0.3674
+            },
+            "40pct": {
+              "nominal": 0.4,
+              "coverage": 0.4071,
+              "mean_width": 0.7688
+            },
+            "60pct": {
+              "nominal": 0.6,
+              "coverage": 0.6159,
+              "mean_width": 1.2492
+            },
+            "80pct": {
+              "nominal": 0.8,
+              "coverage": 0.8048,
+              "mean_width": 1.9469
+            }
+          },
+          "model_mean_pinball": 0.2375,
+          "comparator": {
+            "definition": "persistance + quantiles empiriques des residus d'entrainement du pas h",
+            "coverage": {
+              "0.1": 0.1071,
+              "0.2": 0.2056,
+              "0.3": 0.3071,
+              "0.4": 0.4111,
+              "0.5": 0.4976,
+              "0.6": 0.5929,
+              "0.7": 0.6817,
+              "0.8": 0.7952,
+              "0.9": 0.8865
+            },
+            "mean_pinball": 0.3228,
+            "mean_width_80": 2.5869,
+            "max_abs_coverage_dev": 0.0183,
+            "median_undercover_beyond_one_se": false
+          }
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 5,
+          "n_oos": 1260,
+          "functional": "log-RV realisee au pas h (direct), comme le protocole public",
+          "coverage": {
+            "0.1": 0.0881,
+            "0.2": 0.1897,
+            "0.3": 0.3063,
+            "0.4": 0.3889,
+            "0.5": 0.4929,
+            "0.6": 0.596,
+            "0.7": 0.7,
+            "0.8": 0.7937,
+            "0.9": 0.8865
+          },
+          "pinball": {
+            "0.1": 0.1403,
+            "0.2": 0.2287,
+            "0.3": 0.2898,
+            "0.4": 0.3273,
+            "0.5": 0.3436,
+            "0.6": 0.341,
+            "0.7": 0.3168,
+            "0.8": 0.268,
+            "0.9": 0.1809
+          },
+          "max_abs_coverage_dev": 0.0135,
+          "se_binomial_approx": {
+            "0.1": 0.0085,
+            "0.2": 0.0113,
+            "0.3": 0.0129,
+            "0.4": 0.0138,
+            "0.5": 0.0141,
+            "0.6": 0.0138,
+            "0.7": 0.0129,
+            "0.8": 0.0113,
+            "0.9": 0.0085
+          },
+          "intervals": {
+            "20pct": {
+              "nominal": 0.2,
+              "coverage": 0.2071,
+              "mean_width": 0.4123
+            },
+            "40pct": {
+              "nominal": 0.4,
+              "coverage": 0.3937,
+              "mean_width": 0.86
+            },
+            "60pct": {
+              "nominal": 0.6,
+              "coverage": 0.604,
+              "mean_width": 1.3963
+            },
+            "80pct": {
+              "nominal": 0.8,
+              "coverage": 0.7984,
+              "mean_width": 2.2001
+            }
+          },
+          "model_mean_pinball": 0.2707,
+          "comparator": {
+            "definition": "persistance + quantiles empiriques des residus d'entrainement du pas h",
+            "coverage": {
+              "0.1": 0.1103,
+              "0.2": 0.204,
+              "0.3": 0.3016,
+              "0.4": 0.3937,
+              "0.5": 0.4913,
+              "0.6": 0.5944,
+              "0.7": 0.6873,
+              "0.8": 0.796,
+              "0.9": 0.8905
+            },
+            "mean_pinball": 0.3905,
+            "mean_width_80": 3.0717,
+            "max_abs_coverage_dev": 0.0127,
+            "median_undercover_beyond_one_se": false
+          }
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 22,
+          "n_oos": 1243,
+          "functional": "log-RV realisee au pas h (direct), comme le protocole public",
+          "coverage": {
+            "0.1": 0.0853,
+            "0.2": 0.1681,
+            "0.3": 0.2566,
+            "0.4": 0.3548,
+            "0.5": 0.4441,
+            "0.6": 0.5535,
+            "0.7": 0.6549,
+            "0.8": 0.7755,
+            "0.9": 0.8882
+          },
+          "pinball": {
+            "0.1": 0.1748,
+            "0.2": 0.2778,
+            "0.3": 0.3436,
+            "0.4": 0.3828,
+            "0.5": 0.3973,
+            "0.6": 0.3883,
+            "0.7": 0.3533,
+            "0.8": 0.2908,
+            "0.9": 0.1882
+          },
+          "max_abs_coverage_dev": 0.0559,
+          "se_binomial_approx": {
+            "0.1": 0.0085,
+            "0.2": 0.0113,
+            "0.3": 0.013,
+            "0.4": 0.0139,
+            "0.5": 0.0142,
+            "0.6": 0.0139,
+            "0.7": 0.013,
+            "0.8": 0.0113,
+            "0.9": 0.0085
+          },
+          "intervals": {
+            "20pct": {
+              "nominal": 0.2,
+              "coverage": 0.1987,
+              "mean_width": 0.4823
+            },
+            "40pct": {
+              "nominal": 0.4,
+              "coverage": 0.3982,
+              "mean_width": 1.0068
+            },
+            "60pct": {
+              "nominal": 0.6,
+              "coverage": 0.6074,
+              "mean_width": 1.6449
+            },
+            "80pct": {
+              "nominal": 0.8,
+              "coverage": 0.8029,
+              "mean_width": 2.618
+            }
+          },
+          "model_mean_pinball": 0.3108,
+          "comparator": {
+            "definition": "persistance + quantiles empiriques des residus d'entrainement du pas h",
+            "coverage": {
+              "0.1": 0.0987,
+              "0.2": 0.1856,
+              "0.3": 0.2993,
+              "0.4": 0.3916,
+              "0.5": 0.4923,
+              "0.6": 0.5991,
+              "0.7": 0.6932,
+              "0.8": 0.7984,
+              "0.9": 0.8991
+            },
+            "mean_pinball": 0.4246,
+            "mean_width_80": 3.5147,
+            "max_abs_coverage_dev": 0.0144,
+            "median_undercover_beyond_one_se": false
+          }
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 1,
+          "n_oos": 1245,
+          "functional": "log-RV realisee au pas h (direct), comme le protocole public",
+          "coverage": {
+            "0.1": 0.0851,
+            "0.2": 0.2,
+            "0.3": 0.3084,
+            "0.4": 0.4145,
+            "0.5": 0.5036,
+            "0.6": 0.6016,
+            "0.7": 0.7004,
+            "0.8": 0.7928,
+            "0.9": 0.8956
+          },
+          "pinball": {
+            "0.1": 0.1286,
+            "0.2": 0.2071,
+            "0.3": 0.2597,
+            "0.4": 0.2933,
+            "0.5": 0.3073,
+            "0.6": 0.3012,
+            "0.7": 0.2755,
+            "0.8": 0.2289,
+            "0.9": 0.1519
+          },
+          "max_abs_coverage_dev": 0.0149,
+          "se_binomial_approx": {
+            "0.1": 0.0085,
+            "0.2": 0.0113,
+            "0.3": 0.013,
+            "0.4": 0.0139,
+            "0.5": 0.0142,
+            "0.6": 0.0139,
+            "0.7": 0.013,
+            "0.8": 0.0113,
+            "0.9": 0.0085
+          },
+          "intervals": {
+            "20pct": {
+              "nominal": 0.2,
+              "coverage": 0.1871,
+              "mean_width": 0.3706
+            },
+            "40pct": {
+              "nominal": 0.4,
+              "coverage": 0.392,
+              "mean_width": 0.7719
+            },
+            "60pct": {
+              "nominal": 0.6,
+              "coverage": 0.5928,
+              "mean_width": 1.2487
+            },
+            "80pct": {
+              "nominal": 0.8,
+              "coverage": 0.8104,
+              "mean_width": 1.9348
+            }
+          },
+          "model_mean_pinball": 0.2393,
+          "comparator": {
+            "definition": "persistance + quantiles empiriques des residus d'entrainement du pas h",
+            "coverage": {
+              "0.1": 0.1181,
+              "0.2": 0.2072,
+              "0.3": 0.3141,
+              "0.4": 0.3928,
+              "0.5": 0.5012,
+              "0.6": 0.5928,
+              "0.7": 0.6996,
+              "0.8": 0.7976,
+              "0.9": 0.8787
+            },
+            "mean_pinball": 0.2955,
+            "mean_width_80": 2.2021,
+            "max_abs_coverage_dev": 0.0213,
+            "median_undercover_beyond_one_se": false
+          }
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 5,
+          "n_oos": 1242,
+          "functional": "log-RV realisee au pas h (direct), comme le protocole public",
+          "coverage": {
+            "0.1": 0.0878,
+            "0.2": 0.182,
+            "0.3": 0.2874,
+            "0.4": 0.3841,
+            "0.5": 0.4944,
+            "0.6": 0.6031,
+            "0.7": 0.7053,
+            "0.8": 0.7842,
+            "0.9": 0.8833
+          },
+          "pinball": {
+            "0.1": 0.1477,
+            "0.2": 0.2376,
+            "0.3": 0.2972,
+            "0.4": 0.3327,
+            "0.5": 0.3478,
+            "0.6": 0.3455,
+            "0.7": 0.3211,
+            "0.8": 0.2698,
+            "0.9": 0.1803
+          },
+          "max_abs_coverage_dev": 0.018,
+          "se_binomial_approx": {
+            "0.1": 0.0085,
+            "0.2": 0.0114,
+            "0.3": 0.013,
+            "0.4": 0.0139,
+            "0.5": 0.0142,
+            "0.6": 0.0139,
+            "0.7": 0.013,
+            "0.8": 0.0114,
+            "0.9": 0.0085
+          },
+          "intervals": {
+            "20pct": {
+              "nominal": 0.2,
+              "coverage": 0.219,
+              "mean_width": 0.4242
+            },
+            "40pct": {
+              "nominal": 0.4,
+              "coverage": 0.4179,
+              "mean_width": 0.8838
+            },
+            "60pct": {
+              "nominal": 0.6,
+              "coverage": 0.6023,
+              "mean_width": 1.4265
+            },
+            "80pct": {
+              "nominal": 0.8,
+              "coverage": 0.7955,
+              "mean_width": 2.2289
+            }
+          },
+          "model_mean_pinball": 0.2755,
+          "comparator": {
+            "definition": "persistance + quantiles empiriques des residus d'entrainement du pas h",
+            "coverage": {
+              "0.1": 0.0879,
+              "0.2": 0.1901,
+              "0.3": 0.2996,
+              "0.4": 0.4194,
+              "0.5": 0.5265,
+              "0.6": 0.611,
+              "0.7": 0.7132,
+              "0.8": 0.8164,
+              "0.9": 0.8952
+            },
+            "mean_pinball": 0.352,
+            "mean_width_80": 2.8969,
+            "max_abs_coverage_dev": 0.0265,
+            "median_undercover_beyond_one_se": false
+          }
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 22,
+          "n_oos": 1225,
+          "functional": "log-RV realisee au pas h (direct), comme le protocole public",
+          "coverage": {
+            "0.1": 0.0873,
+            "0.2": 0.1771,
+            "0.3": 0.2571,
+            "0.4": 0.3486,
+            "0.5": 0.4506,
+            "0.6": 0.5624,
+            "0.7": 0.6718,
+            "0.8": 0.7731,
+            "0.9": 0.8857
+          },
+          "pinball": {
+            "0.1": 0.1826,
+            "0.2": 0.29,
+            "0.3": 0.3583,
+            "0.4": 0.3959,
+            "0.5": 0.4083,
+            "0.6": 0.3972,
+            "0.7": 0.3638,
+            "0.8": 0.2992,
+            "0.9": 0.1922
+          },
+          "max_abs_coverage_dev": 0.0514,
+          "se_binomial_approx": {
+            "0.1": 0.0086,
+            "0.2": 0.0114,
+            "0.3": 0.0131,
+            "0.4": 0.014,
+            "0.5": 0.0143,
+            "0.6": 0.014,
+            "0.7": 0.0131,
+            "0.8": 0.0114,
+            "0.9": 0.0086
+          },
+          "intervals": {
+            "20pct": {
+              "nominal": 0.2,
+              "coverage": 0.2139,
+              "mean_width": 0.4944
+            },
+            "40pct": {
+              "nominal": 0.4,
+              "coverage": 0.4147,
+              "mean_width": 1.0309
+            },
+            "60pct": {
+              "nominal": 0.6,
+              "coverage": 0.5959,
+              "mean_width": 1.6804
+            },
+            "80pct": {
+              "nominal": 0.8,
+              "coverage": 0.7984,
+              "mean_width": 2.6572
+            }
+          },
+          "model_mean_pinball": 0.3208,
+          "comparator": {
+            "definition": "persistance + quantiles empiriques des residus d'entrainement du pas h",
+            "coverage": {
+              "0.1": 0.1141,
+              "0.2": 0.2217,
+              "0.3": 0.3094,
+              "0.4": 0.4252,
+              "0.5": 0.5192,
+              "0.6": 0.6031,
+              "0.7": 0.696,
+              "0.8": 0.7836,
+              "0.9": 0.8845
+            },
+            "mean_pinball": 0.4108,
+            "mean_width_80": 3.1997,
+            "max_abs_coverage_dev": 0.0252,
+            "median_undercover_beyond_one_se": false
+          }
+        }
+      ],
+      "variant_window": {
+        "BTC-USD": {
+          "start": "2019-10-21",
+          "end": "2023-12-14",
+          "n_days": 1516,
+          "n_hours": 36384,
+          "aux_missing_days": 21,
+          "rq_missing_days": 0,
+          "dret_missing_days": 0
+        },
+        "ETH-USD": {
+          "start": "2019-10-21",
+          "end": "2023-12-14",
+          "n_days": 1495,
+          "n_hours": 35736,
+          "aux_missing_days": 0,
+          "rq_missing_days": 0,
+          "dret_missing_days": 0
+        }
+      },
+      "variant_window_note": "l'expérience des covariables aligne chaque actif sur la fenêtre commune avec sa série auxiliaire : BTC y est réduit à 1516 jours, alors que le protocole le mesure depuis 2018-05-15 ; aucun nombre BTC de l'expérience des covariables ne se compare à un nombre BTC du protocole sur ce panel"
+    }
+  },
+  "variants": {
+    "object": "24 comparaisons appariées par panel contre la prévision univariée : même graine, même fenêtre, même débias",
+    "definitions": {
+      "uni": "contexte (T,) seul",
+      "multi": "contexte (2, T) : log-RV cible + log-RV piece auxiliaire",
+      "po": "3 covariables passees seules : log-RV auxiliaire, log-quarticite realisee, rendement journalier",
+      "pf": "9 covariables connues sur l'horizon : jour de semaine (7 one-hot) + sin/cos du jour de l'annee, fournies sur T + 64 avec padding_mode=none",
+      "po_pf": "les deux"
+    },
+    "covariate_standardization": "centrage-reduction par fenetre de contexte, statistiques du passe seul ; positions manquantes = 0 (comptees)",
+    "hyperparameters_frozen_before_run": {
+      "context_len": 512,
+      "horizons": [
+        1,
+        5,
+        22
+      ],
+      "n_splits": 5,
+      "calibration_size": 60,
+      "refit_every": 22
+    },
+    "seed": [
+      0
+    ],
+    "seed_note": "le modele est deterministe ; l'experience 1 mesure l'identite bit a bit entre graines",
+    "fidelity_univariate": {
+      "holdout": {
+        "coin": "BTC-USD",
+        "horizon": 1,
+        "forecast_digest_equal_per_fold": true,
+        "mse_debiased_equal": true,
+        "direct_call_reproduces_patched_pipeline": true
+      },
+      "mirror": {
+        "coin": "BTC-USD",
+        "horizon": 1,
+        "forecast_digest_equal_per_fold": true,
+        "mse_debiased_equal": true,
+        "direct_call_reproduces_patched_pipeline": true
+      }
+    },
+    "vocabulary": {
+      "BEATS baseline": "la variante améliore la perte visée au seuil de 0,05",
+      "BEATEN BY baseline": "la variante dégrade la perte visée au seuil de 0,05",
+      "INCONCLUSIVE": "aucune différence significative au seuil de 0,05"
+    },
+    "n_comparisons_per_panel": 24,
+    "expected_significant_by_chance_per_panel": 1.2,
+    "bonferroni_alpha": 0.002083,
+    "counts": {
+      "holdout": {
+        "BEATS baseline": 6,
+        "BEATEN BY baseline": 0,
+        "INCONCLUSIVE": 18
+      },
+      "mirror": {
+        "BEATS baseline": 9,
+        "BEATEN BY baseline": 0,
+        "INCONCLUSIVE": 15
+      }
+    },
+    "significant": {
+      "holdout": [
+        {
+          "coin": "BTC-USD",
+          "horizon": 1,
+          "variant": "pf",
+          "delta_mse": -0.063824,
+          "delta_mse_pct": -8.6834,
+          "delta_mae": -0.015965,
+          "delta_qlike": 0.0098,
+          "delta_signed_bias": 0.004665,
+          "p_mse": 0.04971,
+          "verdict_mse": "BEATS baseline",
+          "p_linear": 0.6446,
+          "verdict_linear": "INCONCLUSIVE",
+          "bit_identical_to_uni": false
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 1,
+          "variant": "po_pf",
+          "delta_mse": -0.064677,
+          "delta_mse_pct": -8.7995,
+          "delta_mae": -0.01782,
+          "delta_qlike": 0.005852,
+          "delta_signed_bias": -0.003883,
+          "p_mse": 0.04217,
+          "verdict_mse": "BEATS baseline",
+          "p_linear": 0.7313,
+          "verdict_linear": "INCONCLUSIVE",
+          "bit_identical_to_uni": false
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 22,
+          "variant": "multi",
+          "delta_mse": -0.022391,
+          "delta_mse_pct": -5.195,
+          "delta_mae": -0.013903,
+          "delta_qlike": -0.008344,
+          "delta_signed_bias": -0.010447,
+          "p_mse": 0.002299,
+          "verdict_mse": "BEATS baseline",
+          "p_linear": 0.0297,
+          "verdict_linear": "BEATS baseline",
+          "bit_identical_to_uni": false
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 22,
+          "variant": "po",
+          "delta_mse": -0.0467,
+          "delta_mse_pct": -10.835,
+          "delta_mae": -0.034057,
+          "delta_qlike": -0.019564,
+          "delta_signed_bias": -0.03376,
+          "p_mse": 0.000309,
+          "verdict_mse": "BEATS baseline",
+          "p_linear": 0.0009429,
+          "verdict_linear": "BEATS baseline",
+          "bit_identical_to_uni": false
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 1,
+          "variant": "pf",
+          "delta_mse": -0.08824,
+          "delta_mse_pct": -10.6586,
+          "delta_mae": -0.024168,
+          "delta_qlike": -0.00171,
+          "delta_signed_bias": 0.003666,
+          "p_mse": 0.0019,
+          "verdict_mse": "BEATS baseline",
+          "p_linear": 0.7037,
+          "verdict_linear": "INCONCLUSIVE",
+          "bit_identical_to_uni": false
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 1,
+          "variant": "po_pf",
+          "delta_mse": -0.082002,
+          "delta_mse_pct": -9.9051,
+          "delta_mae": -0.018203,
+          "delta_qlike": -0.007789,
+          "delta_signed_bias": -0.007276,
+          "p_mse": 0.002561,
+          "verdict_mse": "BEATS baseline",
+          "p_linear": 0.4502,
+          "verdict_linear": "INCONCLUSIVE",
+          "bit_identical_to_uni": false
+        }
+      ],
+      "mirror": [
+        {
+          "coin": "BTC-USD",
+          "horizon": 1,
+          "variant": "multi",
+          "delta_mse": -0.005518,
+          "delta_mse_pct": -0.8606,
+          "delta_mae": -0.002847,
+          "delta_qlike": -0.005882,
+          "delta_signed_bias": 0.005459,
+          "p_mse": 0.0113,
+          "verdict_mse": "BEATS baseline",
+          "p_linear": 0.0713,
+          "verdict_linear": "INCONCLUSIVE",
+          "bit_identical_to_uni": false
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 1,
+          "variant": "po",
+          "delta_mse": -0.019727,
+          "delta_mse_pct": -3.0767,
+          "delta_mae": -0.011843,
+          "delta_qlike": 0.002955,
+          "delta_signed_bias": -0.013589,
+          "p_mse": 0.01501,
+          "verdict_mse": "BEATS baseline",
+          "p_linear": 0.1401,
+          "verdict_linear": "INCONCLUSIVE",
+          "bit_identical_to_uni": false
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 5,
+          "variant": "multi",
+          "delta_mse": -0.009172,
+          "delta_mse_pct": -2.4801,
+          "delta_mae": -0.006072,
+          "delta_qlike": -0.004725,
+          "delta_signed_bias": -0.000241,
+          "p_mse": 0.0005716,
+          "verdict_mse": "BEATS baseline",
+          "p_linear": 0.9407,
+          "verdict_linear": "INCONCLUSIVE",
+          "bit_identical_to_uni": false
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 5,
+          "variant": "po",
+          "delta_mse": -0.030707,
+          "delta_mse_pct": -8.3031,
+          "delta_mae": -0.018662,
+          "delta_qlike": -0.014907,
+          "delta_signed_bias": -0.016322,
+          "p_mse": 0.001256,
+          "verdict_mse": "BEATS baseline",
+          "p_linear": 0.09402,
+          "verdict_linear": "INCONCLUSIVE",
+          "bit_identical_to_uni": false
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 5,
+          "variant": "po_pf",
+          "delta_mse": -0.029902,
+          "delta_mse_pct": -8.0854,
+          "delta_mae": -0.017203,
+          "delta_qlike": -0.01768,
+          "delta_signed_bias": -8.8e-05,
+          "p_mse": 0.0008524,
+          "verdict_mse": "BEATS baseline",
+          "p_linear": 0.9932,
+          "verdict_linear": "INCONCLUSIVE",
+          "bit_identical_to_uni": false
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 22,
+          "variant": "po",
+          "delta_mse": -0.038895,
+          "delta_mse_pct": -7.7879,
+          "delta_mae": -0.021432,
+          "delta_qlike": -0.011776,
+          "delta_signed_bias": -0.030645,
+          "p_mse": 0.006333,
+          "verdict_mse": "BEATS baseline",
+          "p_linear": 0.004316,
+          "verdict_linear": "BEATS baseline",
+          "bit_identical_to_uni": false
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 22,
+          "variant": "po_pf",
+          "delta_mse": -0.040208,
+          "delta_mse_pct": -8.0508,
+          "delta_mae": -0.021062,
+          "delta_qlike": -0.016271,
+          "delta_signed_bias": -0.018877,
+          "p_mse": 0.01428,
+          "verdict_mse": "BEATS baseline",
+          "p_linear": 0.14,
+          "verdict_linear": "INCONCLUSIVE",
+          "bit_identical_to_uni": false
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 1,
+          "variant": "pf",
+          "delta_mse": -0.027575,
+          "delta_mse_pct": -4.2807,
+          "delta_mae": -0.016808,
+          "delta_qlike": 0.020391,
+          "delta_signed_bias": -0.000965,
+          "p_mse": 0.005881,
+          "verdict_mse": "BEATS baseline",
+          "p_linear": 0.9061,
+          "verdict_linear": "INCONCLUSIVE",
+          "bit_identical_to_uni": false
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 1,
+          "variant": "po_pf",
+          "delta_mse": -0.029295,
+          "delta_mse_pct": -4.5478,
+          "delta_mae": -0.014822,
+          "delta_qlike": 0.003807,
+          "delta_signed_bias": 0.006241,
+          "p_mse": 0.002844,
+          "verdict_mse": "BEATS baseline",
+          "p_linear": 0.4551,
+          "verdict_linear": "INCONCLUSIVE",
+          "bit_identical_to_uni": false
+        }
+      ]
+    },
+    "cells_with_signal": {
+      "holdout": [
+        "BTC-USD h=1",
+        "BTC-USD h=22",
+        "ETH-USD h=1"
+      ],
+      "mirror": [
+        "BTC-USD h=1",
+        "BTC-USD h=5",
+        "BTC-USD h=22",
+        "ETH-USD h=1"
+      ]
+    },
+    "bonferroni_survivors": {
+      "holdout": [
+        {
+          "coin": "BTC-USD",
+          "horizon": 22,
+          "variant": "po"
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 1,
+          "variant": "pf"
+        }
+      ],
+      "mirror": [
+        {
+          "coin": "BTC-USD",
+          "horizon": 5,
+          "variant": "multi"
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 5,
+          "variant": "po"
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 5,
+          "variant": "po_pf"
+        }
+      ]
+    },
+    "replicated_mse_gains": [
+      {
+        "coin": "BTC-USD",
+        "horizon": 22,
+        "variant": "po",
+        "delta_mse_pct": {
+          "holdout": -10.835,
+          "mirror": -7.7879
+        },
+        "delta_mae": {
+          "holdout": -0.034057,
+          "mirror": -0.021432
+        },
+        "delta_qlike": {
+          "holdout": -0.019564,
+          "mirror": -0.011776
+        },
+        "p_mse": {
+          "holdout": 0.000309,
+          "mirror": 0.006333
+        },
+        "p_linear": {
+          "holdout": 0.0009429,
+          "mirror": 0.004316
+        },
+        "verdict_linear": {
+          "holdout": "BEATS baseline",
+          "mirror": "BEATS baseline"
+        },
+        "improves_mae_both": true,
+        "improves_qlike_both": true,
+        "linear_beats_both": true
+      },
+      {
+        "coin": "ETH-USD",
+        "horizon": 1,
+        "variant": "pf",
+        "delta_mse_pct": {
+          "holdout": -10.6586,
+          "mirror": -4.2807
+        },
+        "delta_mae": {
+          "holdout": -0.024168,
+          "mirror": -0.016808
+        },
+        "delta_qlike": {
+          "holdout": -0.00171,
+          "mirror": 0.020391
+        },
+        "p_mse": {
+          "holdout": 0.0019,
+          "mirror": 0.005881
+        },
+        "p_linear": {
+          "holdout": 0.7037,
+          "mirror": 0.9061
+        },
+        "verdict_linear": {
+          "holdout": "INCONCLUSIVE",
+          "mirror": "INCONCLUSIVE"
+        },
+        "improves_mae_both": true,
+        "improves_qlike_both": false,
+        "linear_beats_both": false
+      },
+      {
+        "coin": "ETH-USD",
+        "horizon": 1,
+        "variant": "po_pf",
+        "delta_mse_pct": {
+          "holdout": -9.9051,
+          "mirror": -4.5478
+        },
+        "delta_mae": {
+          "holdout": -0.018203,
+          "mirror": -0.014822
+        },
+        "delta_qlike": {
+          "holdout": -0.007789,
+          "mirror": 0.003807
+        },
+        "p_mse": {
+          "holdout": 0.002561,
+          "mirror": 0.002844
+        },
+        "p_linear": {
+          "holdout": 0.4502,
+          "mirror": 0.4551
+        },
+        "verdict_linear": {
+          "holdout": "INCONCLUSIVE",
+          "mirror": "INCONCLUSIVE"
+        },
+        "improves_mae_both": true,
+        "improves_qlike_both": false,
+        "linear_beats_both": false
+      }
+    ],
+    "n_replicated": 3,
+    "n_coherent_on_all_losses_and_linear_leg": 1,
+    "rows": {
+      "holdout": [
+        {
+          "coin": "BTC-USD",
+          "horizon": 1,
+          "variant": "multi",
+          "delta_mse": -0.004115,
+          "delta_mse_pct": -0.5599,
+          "delta_mae": -0.001815,
+          "delta_qlike": -0.002127,
+          "delta_signed_bias": 0.000795,
+          "p_mse": 0.2154,
+          "verdict_mse": "INCONCLUSIVE",
+          "p_linear": 0.765,
+          "verdict_linear": "INCONCLUSIVE",
+          "bit_identical_to_uni": false
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 1,
+          "variant": "po",
+          "delta_mse": -0.000451,
+          "delta_mse_pct": -0.0614,
+          "delta_mae": -0.005216,
+          "delta_qlike": -0.006699,
+          "delta_signed_bias": -0.010454,
+          "p_mse": 0.951,
+          "verdict_mse": "INCONCLUSIVE",
+          "p_linear": 0.2489,
+          "verdict_linear": "INCONCLUSIVE",
+          "bit_identical_to_uni": false
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 1,
+          "variant": "pf",
+          "delta_mse": -0.063824,
+          "delta_mse_pct": -8.6834,
+          "delta_mae": -0.015965,
+          "delta_qlike": 0.0098,
+          "delta_signed_bias": 0.004665,
+          "p_mse": 0.04971,
+          "verdict_mse": "BEATS baseline",
+          "p_linear": 0.6446,
+          "verdict_linear": "INCONCLUSIVE",
+          "bit_identical_to_uni": false
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 1,
+          "variant": "po_pf",
+          "delta_mse": -0.064677,
+          "delta_mse_pct": -8.7995,
+          "delta_mae": -0.01782,
+          "delta_qlike": 0.005852,
+          "delta_signed_bias": -0.003883,
+          "p_mse": 0.04217,
+          "verdict_mse": "BEATS baseline",
+          "p_linear": 0.7313,
+          "verdict_linear": "INCONCLUSIVE",
+          "bit_identical_to_uni": false
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 5,
+          "variant": "multi",
+          "delta_mse": -0.004563,
+          "delta_mse_pct": -1.2719,
+          "delta_mae": -0.000584,
+          "delta_qlike": 0.00027,
+          "delta_signed_bias": -0.004808,
+          "p_mse": 0.2182,
+          "verdict_mse": "INCONCLUSIVE",
+          "p_linear": 0.1332,
+          "verdict_linear": "INCONCLUSIVE",
+          "bit_identical_to_uni": false
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 5,
+          "variant": "po",
+          "delta_mse": -0.009639,
+          "delta_mse_pct": -2.6869,
+          "delta_mae": -0.00719,
+          "delta_qlike": -0.00148,
+          "delta_signed_bias": -0.01411,
+          "p_mse": 0.184,
+          "verdict_mse": "INCONCLUSIVE",
+          "p_linear": 0.1049,
+          "verdict_linear": "INCONCLUSIVE",
+          "bit_identical_to_uni": false
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 5,
+          "variant": "pf",
+          "delta_mse": -0.003675,
+          "delta_mse_pct": -1.0244,
+          "delta_mae": 0.005997,
+          "delta_qlike": 7e-05,
+          "delta_signed_bias": 0.007762,
+          "p_mse": 0.7168,
+          "verdict_mse": "INCONCLUSIVE",
+          "p_linear": 0.4523,
+          "verdict_linear": "INCONCLUSIVE",
+          "bit_identical_to_uni": false
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 5,
+          "variant": "po_pf",
+          "delta_mse": -0.009426,
+          "delta_mse_pct": -2.6275,
+          "delta_mae": -0.003402,
+          "delta_qlike": -0.002492,
+          "delta_signed_bias": 0.004711,
+          "p_mse": 0.3583,
+          "verdict_mse": "INCONCLUSIVE",
+          "p_linear": 0.5867,
+          "verdict_linear": "INCONCLUSIVE",
+          "bit_identical_to_uni": false
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 22,
+          "variant": "multi",
+          "delta_mse": -0.022391,
+          "delta_mse_pct": -5.195,
+          "delta_mae": -0.013903,
+          "delta_qlike": -0.008344,
+          "delta_signed_bias": -0.010447,
+          "p_mse": 0.002299,
+          "verdict_mse": "BEATS baseline",
+          "p_linear": 0.0297,
+          "verdict_linear": "BEATS baseline",
+          "bit_identical_to_uni": false
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 22,
+          "variant": "po",
+          "delta_mse": -0.0467,
+          "delta_mse_pct": -10.835,
+          "delta_mae": -0.034057,
+          "delta_qlike": -0.019564,
+          "delta_signed_bias": -0.03376,
+          "p_mse": 0.000309,
+          "verdict_mse": "BEATS baseline",
+          "p_linear": 0.0009429,
+          "verdict_linear": "BEATS baseline",
+          "bit_identical_to_uni": false
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 22,
+          "variant": "pf",
+          "delta_mse": -0.020539,
+          "delta_mse_pct": -4.7653,
+          "delta_mae": -0.005622,
+          "delta_qlike": -0.003519,
+          "delta_signed_bias": -0.003504,
+          "p_mse": 0.2378,
+          "verdict_mse": "INCONCLUSIVE",
+          "p_linear": 0.81,
+          "verdict_linear": "INCONCLUSIVE",
+          "bit_identical_to_uni": false
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 22,
+          "variant": "po_pf",
+          "delta_mse": -0.027193,
+          "delta_mse_pct": -6.3091,
+          "delta_mae": -0.010612,
+          "delta_qlike": -0.010591,
+          "delta_signed_bias": -0.004914,
+          "p_mse": 0.0878,
+          "verdict_mse": "INCONCLUSIVE",
+          "p_linear": 0.6317,
+          "verdict_linear": "INCONCLUSIVE",
+          "bit_identical_to_uni": false
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 1,
+          "variant": "multi",
+          "delta_mse": -0.009424,
+          "delta_mse_pct": -1.1383,
+          "delta_mae": -0.001304,
+          "delta_qlike": -0.008838,
+          "delta_signed_bias": -0.000229,
+          "p_mse": 0.1244,
+          "verdict_mse": "INCONCLUSIVE",
+          "p_linear": 0.968,
+          "verdict_linear": "INCONCLUSIVE",
+          "bit_identical_to_uni": false
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 1,
+          "variant": "po",
+          "delta_mse": 0.000613,
+          "delta_mse_pct": 0.074,
+          "delta_mae": 0.006484,
+          "delta_qlike": -0.0116,
+          "delta_signed_bias": -0.010091,
+          "p_mse": 0.961,
+          "verdict_mse": "INCONCLUSIVE",
+          "p_linear": 0.3943,
+          "verdict_linear": "INCONCLUSIVE",
+          "bit_identical_to_uni": false
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 1,
+          "variant": "pf",
+          "delta_mse": -0.08824,
+          "delta_mse_pct": -10.6586,
+          "delta_mae": -0.024168,
+          "delta_qlike": -0.00171,
+          "delta_signed_bias": 0.003666,
+          "p_mse": 0.0019,
+          "verdict_mse": "BEATS baseline",
+          "p_linear": 0.7037,
+          "verdict_linear": "INCONCLUSIVE",
+          "bit_identical_to_uni": false
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 1,
+          "variant": "po_pf",
+          "delta_mse": -0.082002,
+          "delta_mse_pct": -9.9051,
+          "delta_mae": -0.018203,
+          "delta_qlike": -0.007789,
+          "delta_signed_bias": -0.007276,
+          "p_mse": 0.002561,
+          "verdict_mse": "BEATS baseline",
+          "p_linear": 0.4502,
+          "verdict_linear": "INCONCLUSIVE",
+          "bit_identical_to_uni": false
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 5,
+          "variant": "multi",
+          "delta_mse": -0.003704,
+          "delta_mse_pct": -0.9847,
+          "delta_mae": -0.004835,
+          "delta_qlike": 0.000702,
+          "delta_signed_bias": -0.007008,
+          "p_mse": 0.4576,
+          "verdict_mse": "INCONCLUSIVE",
+          "p_linear": 0.1348,
+          "verdict_linear": "INCONCLUSIVE",
+          "bit_identical_to_uni": false
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 5,
+          "variant": "po",
+          "delta_mse": 0.003562,
+          "delta_mse_pct": 0.947,
+          "delta_mae": -0.004557,
+          "delta_qlike": 0.005889,
+          "delta_signed_bias": -0.013445,
+          "p_mse": 0.7372,
+          "verdict_mse": "INCONCLUSIVE",
+          "p_linear": 0.2382,
+          "verdict_linear": "INCONCLUSIVE",
+          "bit_identical_to_uni": false
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 5,
+          "variant": "pf",
+          "delta_mse": 0.003158,
+          "delta_mse_pct": 0.8396,
+          "delta_mae": 0.002895,
+          "delta_qlike": 0.00621,
+          "delta_signed_bias": 0.005676,
+          "p_mse": 0.7053,
+          "verdict_mse": "INCONCLUSIVE",
+          "p_linear": 0.4732,
+          "verdict_linear": "INCONCLUSIVE",
+          "bit_identical_to_uni": false
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 5,
+          "variant": "po_pf",
+          "delta_mse": -0.006813,
+          "delta_mse_pct": -1.8112,
+          "delta_mae": -0.009265,
+          "delta_qlike": 0.002168,
+          "delta_signed_bias": -0.00326,
+          "p_mse": 0.3601,
+          "verdict_mse": "INCONCLUSIVE",
+          "p_linear": 0.6736,
+          "verdict_linear": "INCONCLUSIVE",
+          "bit_identical_to_uni": false
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 22,
+          "variant": "multi",
+          "delta_mse": 0.002633,
+          "delta_mse_pct": 0.8916,
+          "delta_mae": 7.5e-05,
+          "delta_qlike": 0.001531,
+          "delta_signed_bias": -0.008454,
+          "p_mse": 0.6911,
+          "verdict_mse": "INCONCLUSIVE",
+          "p_linear": 0.1294,
+          "verdict_linear": "INCONCLUSIVE",
+          "bit_identical_to_uni": false
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 22,
+          "variant": "po",
+          "delta_mse": 0.004182,
+          "delta_mse_pct": 1.4161,
+          "delta_mae": -0.009815,
+          "delta_qlike": 0.002154,
+          "delta_signed_bias": -0.036383,
+          "p_mse": 0.7827,
+          "verdict_mse": "INCONCLUSIVE",
+          "p_linear": 0.01306,
+          "verdict_linear": "BEATS baseline",
+          "bit_identical_to_uni": false
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 22,
+          "variant": "pf",
+          "delta_mse": 0.007454,
+          "delta_mse_pct": 2.524,
+          "delta_mae": 0.010036,
+          "delta_qlike": 0.003032,
+          "delta_signed_bias": 0.020999,
+          "p_mse": 0.3582,
+          "verdict_mse": "INCONCLUSIVE",
+          "p_linear": 0.01128,
+          "verdict_linear": "BEATEN BY baseline",
+          "bit_identical_to_uni": false
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 22,
+          "variant": "po_pf",
+          "delta_mse": 0.004521,
+          "delta_mse_pct": 1.5309,
+          "delta_mae": 0.002234,
+          "delta_qlike": 0.003694,
+          "delta_signed_bias": -0.010668,
+          "p_mse": 0.5974,
+          "verdict_mse": "INCONCLUSIVE",
+          "p_linear": 0.2078,
+          "verdict_linear": "INCONCLUSIVE",
+          "bit_identical_to_uni": false
+        }
+      ],
+      "mirror": [
+        {
+          "coin": "BTC-USD",
+          "horizon": 1,
+          "variant": "multi",
+          "delta_mse": -0.005518,
+          "delta_mse_pct": -0.8606,
+          "delta_mae": -0.002847,
+          "delta_qlike": -0.005882,
+          "delta_signed_bias": 0.005459,
+          "p_mse": 0.0113,
+          "verdict_mse": "BEATS baseline",
+          "p_linear": 0.0713,
+          "verdict_linear": "INCONCLUSIVE",
+          "bit_identical_to_uni": false
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 1,
+          "variant": "po",
+          "delta_mse": -0.019727,
+          "delta_mse_pct": -3.0767,
+          "delta_mae": -0.011843,
+          "delta_qlike": 0.002955,
+          "delta_signed_bias": -0.013589,
+          "p_mse": 0.01501,
+          "verdict_mse": "BEATS baseline",
+          "p_linear": 0.1401,
+          "verdict_linear": "INCONCLUSIVE",
+          "bit_identical_to_uni": false
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 1,
+          "variant": "pf",
+          "delta_mse": 0.008628,
+          "delta_mse_pct": 1.3456,
+          "delta_mae": 0.00311,
+          "delta_qlike": 0.029213,
+          "delta_signed_bias": 0.013536,
+          "p_mse": 0.2804,
+          "verdict_mse": "INCONCLUSIVE",
+          "p_linear": 0.04832,
+          "verdict_linear": "BEATEN BY baseline",
+          "bit_identical_to_uni": false
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 1,
+          "variant": "po_pf",
+          "delta_mse": -0.012686,
+          "delta_mse_pct": -1.9785,
+          "delta_mae": -0.00942,
+          "delta_qlike": 0.024416,
+          "delta_signed_bias": 0.003807,
+          "p_mse": 0.2352,
+          "verdict_mse": "INCONCLUSIVE",
+          "p_linear": 0.7174,
+          "verdict_linear": "INCONCLUSIVE",
+          "bit_identical_to_uni": false
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 5,
+          "variant": "multi",
+          "delta_mse": -0.009172,
+          "delta_mse_pct": -2.4801,
+          "delta_mae": -0.006072,
+          "delta_qlike": -0.004725,
+          "delta_signed_bias": -0.000241,
+          "p_mse": 0.0005716,
+          "verdict_mse": "BEATS baseline",
+          "p_linear": 0.9407,
+          "verdict_linear": "INCONCLUSIVE",
+          "bit_identical_to_uni": false
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 5,
+          "variant": "po",
+          "delta_mse": -0.030707,
+          "delta_mse_pct": -8.3031,
+          "delta_mae": -0.018662,
+          "delta_qlike": -0.014907,
+          "delta_signed_bias": -0.016322,
+          "p_mse": 0.001256,
+          "verdict_mse": "BEATS baseline",
+          "p_linear": 0.09402,
+          "verdict_linear": "INCONCLUSIVE",
+          "bit_identical_to_uni": false
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 5,
+          "variant": "pf",
+          "delta_mse": 0.003123,
+          "delta_mse_pct": 0.8445,
+          "delta_mae": 0.005839,
+          "delta_qlike": -0.004242,
+          "delta_signed_bias": 0.01638,
+          "p_mse": 0.597,
+          "verdict_mse": "INCONCLUSIVE",
+          "p_linear": 0.02067,
+          "verdict_linear": "BEATEN BY baseline",
+          "bit_identical_to_uni": false
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 5,
+          "variant": "po_pf",
+          "delta_mse": -0.029902,
+          "delta_mse_pct": -8.0854,
+          "delta_mae": -0.017203,
+          "delta_qlike": -0.01768,
+          "delta_signed_bias": -8.8e-05,
+          "p_mse": 0.0008524,
+          "verdict_mse": "BEATS baseline",
+          "p_linear": 0.9932,
+          "verdict_linear": "INCONCLUSIVE",
+          "bit_identical_to_uni": false
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 22,
+          "variant": "multi",
+          "delta_mse": -0.003455,
+          "delta_mse_pct": -0.6918,
+          "delta_mae": -0.001376,
+          "delta_qlike": 0.000715,
+          "delta_signed_bias": -0.010858,
+          "p_mse": 0.395,
+          "verdict_mse": "INCONCLUSIVE",
+          "p_linear": 0.003216,
+          "verdict_linear": "BEATS baseline",
+          "bit_identical_to_uni": false
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 22,
+          "variant": "po",
+          "delta_mse": -0.038895,
+          "delta_mse_pct": -7.7879,
+          "delta_mae": -0.021432,
+          "delta_qlike": -0.011776,
+          "delta_signed_bias": -0.030645,
+          "p_mse": 0.006333,
+          "verdict_mse": "BEATS baseline",
+          "p_linear": 0.004316,
+          "verdict_linear": "BEATS baseline",
+          "bit_identical_to_uni": false
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 22,
+          "variant": "pf",
+          "delta_mse": 0.018777,
+          "delta_mse_pct": 3.7597,
+          "delta_mae": 0.01183,
+          "delta_qlike": 0.005236,
+          "delta_signed_bias": 0.020161,
+          "p_mse": 0.2849,
+          "verdict_mse": "INCONCLUSIVE",
+          "p_linear": 0.09942,
+          "verdict_linear": "INCONCLUSIVE",
+          "bit_identical_to_uni": false
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 22,
+          "variant": "po_pf",
+          "delta_mse": -0.040208,
+          "delta_mse_pct": -8.0508,
+          "delta_mae": -0.021062,
+          "delta_qlike": -0.016271,
+          "delta_signed_bias": -0.018877,
+          "p_mse": 0.01428,
+          "verdict_mse": "BEATS baseline",
+          "p_linear": 0.14,
+          "verdict_linear": "INCONCLUSIVE",
+          "bit_identical_to_uni": false
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 1,
+          "variant": "multi",
+          "delta_mse": -0.002303,
+          "delta_mse_pct": -0.3575,
+          "delta_mae": 0.000571,
+          "delta_qlike": -7.5e-05,
+          "delta_signed_bias": 0.001512,
+          "p_mse": 0.4625,
+          "verdict_mse": "INCONCLUSIVE",
+          "p_linear": 0.689,
+          "verdict_linear": "INCONCLUSIVE",
+          "bit_identical_to_uni": false
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 1,
+          "variant": "po",
+          "delta_mse": 0.001012,
+          "delta_mse_pct": 0.1571,
+          "delta_mae": 0.001512,
+          "delta_qlike": 0.017198,
+          "delta_signed_bias": -0.000838,
+          "p_mse": 0.8708,
+          "verdict_mse": "INCONCLUSIVE",
+          "p_linear": 0.9193,
+          "verdict_linear": "INCONCLUSIVE",
+          "bit_identical_to_uni": false
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 1,
+          "variant": "pf",
+          "delta_mse": -0.027575,
+          "delta_mse_pct": -4.2807,
+          "delta_mae": -0.016808,
+          "delta_qlike": 0.020391,
+          "delta_signed_bias": -0.000965,
+          "p_mse": 0.005881,
+          "verdict_mse": "BEATS baseline",
+          "p_linear": 0.9061,
+          "verdict_linear": "INCONCLUSIVE",
+          "bit_identical_to_uni": false
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 1,
+          "variant": "po_pf",
+          "delta_mse": -0.029295,
+          "delta_mse_pct": -4.5478,
+          "delta_mae": -0.014822,
+          "delta_qlike": 0.003807,
+          "delta_signed_bias": 0.006241,
+          "p_mse": 0.002844,
+          "verdict_mse": "BEATS baseline",
+          "p_linear": 0.4551,
+          "verdict_linear": "INCONCLUSIVE",
+          "bit_identical_to_uni": false
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 5,
+          "variant": "multi",
+          "delta_mse": -0.005237,
+          "delta_mse_pct": -1.3634,
+          "delta_mae": -0.00445,
+          "delta_qlike": -0.004163,
+          "delta_signed_bias": 0.00642,
+          "p_mse": 0.3703,
+          "verdict_mse": "INCONCLUSIVE",
+          "p_linear": 0.2535,
+          "verdict_linear": "INCONCLUSIVE",
+          "bit_identical_to_uni": false
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 5,
+          "variant": "po",
+          "delta_mse": -0.009194,
+          "delta_mse_pct": -2.3935,
+          "delta_mae": -0.005226,
+          "delta_qlike": -0.007222,
+          "delta_signed_bias": 0.013807,
+          "p_mse": 0.3591,
+          "verdict_mse": "INCONCLUSIVE",
+          "p_linear": 0.1642,
+          "verdict_linear": "INCONCLUSIVE",
+          "bit_identical_to_uni": false
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 5,
+          "variant": "pf",
+          "delta_mse": -0.006574,
+          "delta_mse_pct": -1.7114,
+          "delta_mae": -0.007765,
+          "delta_qlike": -0.001212,
+          "delta_signed_bias": 0.005597,
+          "p_mse": 0.4488,
+          "verdict_mse": "INCONCLUSIVE",
+          "p_linear": 0.5654,
+          "verdict_linear": "INCONCLUSIVE",
+          "bit_identical_to_uni": false
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 5,
+          "variant": "po_pf",
+          "delta_mse": -0.009536,
+          "delta_mse_pct": -2.4826,
+          "delta_mae": -0.00544,
+          "delta_qlike": -0.009347,
+          "delta_signed_bias": 0.020102,
+          "p_mse": 0.3351,
+          "verdict_mse": "INCONCLUSIVE",
+          "p_linear": 0.07041,
+          "verdict_linear": "INCONCLUSIVE",
+          "bit_identical_to_uni": false
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 22,
+          "variant": "multi",
+          "delta_mse": 0.011331,
+          "delta_mse_pct": 2.1947,
+          "delta_mae": 0.007474,
+          "delta_qlike": -0.004489,
+          "delta_signed_bias": 0.015597,
+          "p_mse": 0.388,
+          "verdict_mse": "INCONCLUSIVE",
+          "p_linear": 0.04501,
+          "verdict_linear": "BEATEN BY baseline",
+          "bit_identical_to_uni": false
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 22,
+          "variant": "po",
+          "delta_mse": 0.002829,
+          "delta_mse_pct": 0.5479,
+          "delta_mae": 0.01209,
+          "delta_qlike": -0.017957,
+          "delta_signed_bias": 0.028023,
+          "p_mse": 0.8915,
+          "verdict_mse": "INCONCLUSIVE",
+          "p_linear": 0.05344,
+          "verdict_linear": "INCONCLUSIVE",
+          "bit_identical_to_uni": false
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 22,
+          "variant": "pf",
+          "delta_mse": 0.009697,
+          "delta_mse_pct": 1.8782,
+          "delta_mae": 0.006307,
+          "delta_qlike": -0.002246,
+          "delta_signed_bias": -0.006138,
+          "p_mse": 0.6517,
+          "verdict_mse": "INCONCLUSIVE",
+          "p_linear": 0.6997,
+          "verdict_linear": "INCONCLUSIVE",
+          "bit_identical_to_uni": false
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 22,
+          "variant": "po_pf",
+          "delta_mse": -0.01105,
+          "delta_mse_pct": -2.1402,
+          "delta_mae": 0.001442,
+          "delta_qlike": -0.03093,
+          "delta_signed_bias": 0.024377,
+          "p_mse": 0.6654,
+          "verdict_mse": "INCONCLUSIVE",
+          "p_linear": 0.2107,
+          "verdict_linear": "INCONCLUSIVE",
+          "bit_identical_to_uni": false
+        }
+      ]
+    }
+  },
+  "comparison_tsfm25": {
+    "same_panel": {
+      "role": "TimesFM 3.0 contre TimesFM 2.5 sur le même panel : un écart de verdict s'y lit comme un écart de modèle, pas de données",
+      "panel_content_identical_to_public": true,
+      "raw_panel_digest_equal_to_public": false,
+      "raw_mismatch_note": "l'empreinte brute du panel diffère entre les deux exécutions  parce que la colonne de dates n'y a pas la même unité ; l'attestation compare le contenu et conclut à l'identité",
+      "public_run": {
+        "repo_id": "google/timesfm-2.5-200m-pytorch",
+        "context_len": 512,
+        "n_splits": 5,
+        "calibration_size": 60,
+        "refit_every": 22,
+        "debias": true
+      },
+      "n_rows": 24,
+      "verdict_counts_tsfm30": {
+        "BEATS": 20,
+        "NO BEATS": 0,
+        "INCONCLUSIVE": 4
+      },
+      "verdict_counts_tsfm25": {
+        "BEATS": 21,
+        "NO BEATS": 0,
+        "INCONCLUSIVE": 3
+      },
+      "n_verdict_changed": 3,
+      "changed_rows": [
+        {
+          "coin": "BTC-USD",
+          "horizon": 5,
+          "baseline": "ewma",
+          "tsfm30_verdict": "BEATS",
+          "tsfm30_edge_pct": 8.1634,
+          "tsfm25_verdict": "INCONCLUSIVE",
+          "tsfm25_edge_pct": 5.3812,
+          "edge_delta_pct_points": 2.7823,
+          "verdict_changed": true
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 22,
+          "baseline": "ewma",
+          "tsfm30_verdict": "INCONCLUSIVE",
+          "tsfm30_edge_pct": 7.2575,
+          "tsfm25_verdict": "BEATS",
+          "tsfm25_edge_pct": 11.8964,
+          "edge_delta_pct_points": -4.6389,
+          "verdict_changed": true
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 22,
+          "baseline": "log_har",
+          "tsfm30_verdict": "INCONCLUSIVE",
+          "tsfm30_edge_pct": 7.8666,
+          "tsfm25_verdict": "BEATS",
+          "tsfm25_edge_pct": 12.475,
+          "edge_delta_pct_points": -4.6084,
+          "verdict_changed": true
+        }
+      ],
+      "edge_delta_pct_points": {
+        "min": -4.6389,
+        "max": 5.9314,
+        "median": 0.4062,
+        "n_negative": 8
+      },
+      "rows": [
+        {
+          "coin": "BTC-USD",
+          "horizon": 1,
+          "baseline": "persistence",
+          "tsfm30_verdict": "BEATS",
+          "tsfm30_edge_pct": 40.7909,
+          "tsfm25_verdict": "BEATS",
+          "tsfm25_edge_pct": 40.6784,
+          "edge_delta_pct_points": 0.1125,
+          "verdict_changed": false
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 1,
+          "baseline": "ewma",
+          "tsfm30_verdict": "BEATS",
+          "tsfm30_edge_pct": 20.2804,
+          "tsfm25_verdict": "BEATS",
+          "tsfm25_edge_pct": 20.1289,
+          "edge_delta_pct_points": 0.1515,
+          "verdict_changed": false
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 1,
+          "baseline": "log_har",
+          "tsfm30_verdict": "BEATS",
+          "tsfm30_edge_pct": 19.8095,
+          "tsfm25_verdict": "BEATS",
+          "tsfm25_edge_pct": 19.6572,
+          "edge_delta_pct_points": 0.1524,
+          "verdict_changed": false
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 1,
+          "baseline": "har_rv",
+          "tsfm30_verdict": "BEATS",
+          "tsfm30_edge_pct": 33.5218,
+          "tsfm25_verdict": "BEATS",
+          "tsfm25_edge_pct": 33.3955,
+          "edge_delta_pct_points": 0.1263,
+          "verdict_changed": false
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 5,
+          "baseline": "persistence",
+          "tsfm30_verdict": "BEATS",
+          "tsfm30_edge_pct": 57.499,
+          "tsfm25_verdict": "BEATS",
+          "tsfm25_edge_pct": 56.2114,
+          "edge_delta_pct_points": 1.2876,
+          "verdict_changed": false
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 5,
+          "baseline": "ewma",
+          "tsfm30_verdict": "BEATS",
+          "tsfm30_edge_pct": 8.1634,
+          "tsfm25_verdict": "INCONCLUSIVE",
+          "tsfm25_edge_pct": 5.3812,
+          "edge_delta_pct_points": 2.7823,
+          "verdict_changed": true
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 5,
+          "baseline": "log_har",
+          "tsfm30_verdict": "BEATS",
+          "tsfm30_edge_pct": 11.2005,
+          "tsfm25_verdict": "BEATS",
+          "tsfm25_edge_pct": 8.5102,
+          "edge_delta_pct_points": 2.6903,
+          "verdict_changed": false
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 5,
+          "baseline": "har_rv",
+          "tsfm30_verdict": "BEATS",
+          "tsfm30_edge_pct": 41.8613,
+          "tsfm25_verdict": "BEATS",
+          "tsfm25_edge_pct": 40.1,
+          "edge_delta_pct_points": 1.7614,
+          "verdict_changed": false
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 22,
+          "baseline": "persistence",
+          "tsfm30_verdict": "BEATS",
+          "tsfm30_edge_pct": 49.5668,
+          "tsfm25_verdict": "BEATS",
+          "tsfm25_edge_pct": 46.5405,
+          "edge_delta_pct_points": 3.0263,
+          "verdict_changed": false
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 22,
+          "baseline": "ewma",
+          "tsfm30_verdict": "BEATS",
+          "tsfm30_edge_pct": 15.7118,
+          "tsfm25_verdict": "BEATS",
+          "tsfm25_edge_pct": 10.654,
+          "edge_delta_pct_points": 5.0578,
+          "verdict_changed": false
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 22,
+          "baseline": "log_har",
+          "tsfm30_verdict": "INCONCLUSIVE",
+          "tsfm30_edge_pct": 1.1533,
+          "tsfm25_verdict": "INCONCLUSIVE",
+          "tsfm25_edge_pct": -4.7781,
+          "edge_delta_pct_points": 5.9314,
+          "verdict_changed": false
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 22,
+          "baseline": "har_rv",
+          "tsfm30_verdict": "BEATS",
+          "tsfm30_edge_pct": 34.0566,
+          "tsfm25_verdict": "BEATS",
+          "tsfm25_edge_pct": 30.0996,
+          "edge_delta_pct_points": 3.957,
+          "verdict_changed": false
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 1,
+          "baseline": "persistence",
+          "tsfm30_verdict": "BEATS",
+          "tsfm30_edge_pct": 31.2939,
+          "tsfm25_verdict": "BEATS",
+          "tsfm25_edge_pct": 30.634,
+          "edge_delta_pct_points": 0.6599,
+          "verdict_changed": false
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 1,
+          "baseline": "ewma",
+          "tsfm30_verdict": "BEATS",
+          "tsfm30_edge_pct": 11.3149,
+          "tsfm25_verdict": "BEATS",
+          "tsfm25_edge_pct": 10.463,
+          "edge_delta_pct_points": 0.8518,
+          "verdict_changed": false
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 1,
+          "baseline": "log_har",
+          "tsfm30_verdict": "BEATS",
+          "tsfm30_edge_pct": 8.5131,
+          "tsfm25_verdict": "BEATS",
+          "tsfm25_edge_pct": 7.6344,
+          "edge_delta_pct_points": 0.8787,
+          "verdict_changed": false
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 1,
+          "baseline": "har_rv",
+          "tsfm30_verdict": "BEATS",
+          "tsfm30_edge_pct": 30.4887,
+          "tsfm25_verdict": "BEATS",
+          "tsfm25_edge_pct": 29.821,
+          "edge_delta_pct_points": 0.6677,
+          "verdict_changed": false
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 5,
+          "baseline": "persistence",
+          "tsfm30_verdict": "BEATS",
+          "tsfm30_edge_pct": 49.3828,
+          "tsfm25_verdict": "BEATS",
+          "tsfm25_edge_pct": 49.7256,
+          "edge_delta_pct_points": -0.3428,
+          "verdict_changed": false
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 5,
+          "baseline": "ewma",
+          "tsfm30_verdict": "INCONCLUSIVE",
+          "tsfm30_edge_pct": 3.4203,
+          "tsfm25_verdict": "INCONCLUSIVE",
+          "tsfm25_edge_pct": 4.0744,
+          "edge_delta_pct_points": -0.6542,
+          "verdict_changed": false
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 5,
+          "baseline": "log_har",
+          "tsfm30_verdict": "BEATS",
+          "tsfm30_edge_pct": 10.0746,
+          "tsfm25_verdict": "BEATS",
+          "tsfm25_edge_pct": 10.6837,
+          "edge_delta_pct_points": -0.6091,
+          "verdict_changed": false
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 5,
+          "baseline": "har_rv",
+          "tsfm30_verdict": "BEATS",
+          "tsfm30_edge_pct": 50.7543,
+          "tsfm25_verdict": "BEATS",
+          "tsfm25_edge_pct": 51.0878,
+          "edge_delta_pct_points": -0.3336,
+          "verdict_changed": false
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 22,
+          "baseline": "persistence",
+          "tsfm30_verdict": "BEATS",
+          "tsfm30_edge_pct": 44.4603,
+          "tsfm25_verdict": "BEATS",
+          "tsfm25_edge_pct": 47.2383,
+          "edge_delta_pct_points": -2.7781,
+          "verdict_changed": false
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 22,
+          "baseline": "ewma",
+          "tsfm30_verdict": "INCONCLUSIVE",
+          "tsfm30_edge_pct": 7.2575,
+          "tsfm25_verdict": "BEATS",
+          "tsfm25_edge_pct": 11.8964,
+          "edge_delta_pct_points": -4.6389,
+          "verdict_changed": true
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 22,
+          "baseline": "log_har",
+          "tsfm30_verdict": "INCONCLUSIVE",
+          "tsfm30_edge_pct": 7.8666,
+          "tsfm25_verdict": "BEATS",
+          "tsfm25_edge_pct": 12.475,
+          "edge_delta_pct_points": -4.6084,
+          "verdict_changed": true
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 22,
+          "baseline": "har_rv",
+          "tsfm30_verdict": "BEATS",
+          "tsfm30_edge_pct": 42.3153,
+          "tsfm25_verdict": "BEATS",
+          "tsfm25_edge_pct": 45.2006,
+          "edge_delta_pct_points": -2.8853,
+          "verdict_changed": false
+        }
+      ]
+    },
+    "out_of_time_reference": {
+      "role": "TimesFM 3.0 sur le holdout contre les chiffres publics de TimesFM 2.5, mesurés avant : référence temporelle, pas un panel identique",
+      "note": "chiffres publics 2.5 mesures sur le panel M18 (avant les cutoffs) : reference temporelle, pas un panel identique",
+      "n_rows": 24,
+      "verdict_counts_tsfm25": {
+        "BEATS": 21,
+        "NO BEATS": 0,
+        "INCONCLUSIVE": 3
+      },
+      "n_verdict_changed": 4,
+      "changed_rows": [
+        {
+          "coin": "BTC-USD",
+          "horizon": 5,
+          "baseline": "ewma",
+          "tsfm30_verdict": "BEATS",
+          "tsfm30_edge_pct": 14.66,
+          "tsfm25_verdict": "INCONCLUSIVE",
+          "tsfm25_edge_pct": 5.3812,
+          "edge_delta_pct_points": 9.2788,
+          "verdict_changed": true
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 22,
+          "baseline": "ewma",
+          "tsfm30_verdict": "NO BEATS",
+          "tsfm30_edge_pct": -26.0788,
+          "tsfm25_verdict": "BEATS",
+          "tsfm25_edge_pct": 10.654,
+          "edge_delta_pct_points": -36.7328,
+          "verdict_changed": true
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 22,
+          "baseline": "log_har",
+          "tsfm30_verdict": "BEATS",
+          "tsfm30_edge_pct": 25.6453,
+          "tsfm25_verdict": "INCONCLUSIVE",
+          "tsfm25_edge_pct": -4.7781,
+          "edge_delta_pct_points": 30.4234,
+          "verdict_changed": true
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 5,
+          "baseline": "ewma",
+          "tsfm30_verdict": "BEATS",
+          "tsfm30_edge_pct": 14.1871,
+          "tsfm25_verdict": "INCONCLUSIVE",
+          "tsfm25_edge_pct": 4.0744,
+          "edge_delta_pct_points": 10.1127,
+          "verdict_changed": true
+        }
+      ],
+      "rows": [
+        {
+          "coin": "BTC-USD",
+          "horizon": 1,
+          "baseline": "persistence",
+          "tsfm30_verdict": "BEATS",
+          "tsfm30_edge_pct": 44.565,
+          "tsfm25_verdict": "BEATS",
+          "tsfm25_edge_pct": 40.6784,
+          "edge_delta_pct_points": 3.8866,
+          "verdict_changed": false
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 1,
+          "baseline": "ewma",
+          "tsfm30_verdict": "BEATS",
+          "tsfm30_edge_pct": 23.8125,
+          "tsfm25_verdict": "BEATS",
+          "tsfm25_edge_pct": 20.1289,
+          "edge_delta_pct_points": 3.6836,
+          "verdict_changed": false
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 1,
+          "baseline": "log_har",
+          "tsfm30_verdict": "BEATS",
+          "tsfm30_edge_pct": 24.8473,
+          "tsfm25_verdict": "BEATS",
+          "tsfm25_edge_pct": 19.6572,
+          "edge_delta_pct_points": 5.1901,
+          "verdict_changed": false
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 1,
+          "baseline": "har_rv",
+          "tsfm30_verdict": "BEATS",
+          "tsfm30_edge_pct": 79.1677,
+          "tsfm25_verdict": "BEATS",
+          "tsfm25_edge_pct": 33.3955,
+          "edge_delta_pct_points": 45.7722,
+          "verdict_changed": false
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 5,
+          "baseline": "persistence",
+          "tsfm30_verdict": "BEATS",
+          "tsfm30_edge_pct": 67.2607,
+          "tsfm25_verdict": "BEATS",
+          "tsfm25_edge_pct": 56.2114,
+          "edge_delta_pct_points": 11.0493,
+          "verdict_changed": false
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 5,
+          "baseline": "ewma",
+          "tsfm30_verdict": "BEATS",
+          "tsfm30_edge_pct": 14.66,
+          "tsfm25_verdict": "INCONCLUSIVE",
+          "tsfm25_edge_pct": 5.3812,
+          "edge_delta_pct_points": 9.2788,
+          "verdict_changed": true
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 5,
+          "baseline": "log_har",
+          "tsfm30_verdict": "BEATS",
+          "tsfm30_edge_pct": 30.9061,
+          "tsfm25_verdict": "BEATS",
+          "tsfm25_edge_pct": 8.5102,
+          "edge_delta_pct_points": 22.3959,
+          "verdict_changed": false
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 5,
+          "baseline": "har_rv",
+          "tsfm30_verdict": "BEATS",
+          "tsfm30_edge_pct": 85.2211,
+          "tsfm25_verdict": "BEATS",
+          "tsfm25_edge_pct": 40.1,
+          "edge_delta_pct_points": 45.1211,
+          "verdict_changed": false
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 22,
+          "baseline": "persistence",
+          "tsfm30_verdict": "BEATS",
+          "tsfm30_edge_pct": 57.8704,
+          "tsfm25_verdict": "BEATS",
+          "tsfm25_edge_pct": 46.5405,
+          "edge_delta_pct_points": 11.3299,
+          "verdict_changed": false
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 22,
+          "baseline": "ewma",
+          "tsfm30_verdict": "NO BEATS",
+          "tsfm30_edge_pct": -26.0788,
+          "tsfm25_verdict": "BEATS",
+          "tsfm25_edge_pct": 10.654,
+          "edge_delta_pct_points": -36.7328,
+          "verdict_changed": true
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 22,
+          "baseline": "log_har",
+          "tsfm30_verdict": "BEATS",
+          "tsfm30_edge_pct": 25.6453,
+          "tsfm25_verdict": "INCONCLUSIVE",
+          "tsfm25_edge_pct": -4.7781,
+          "edge_delta_pct_points": 30.4234,
+          "verdict_changed": true
+        },
+        {
+          "coin": "BTC-USD",
+          "horizon": 22,
+          "baseline": "har_rv",
+          "tsfm30_verdict": "BEATS",
+          "tsfm30_edge_pct": 32.8673,
+          "tsfm25_verdict": "BEATS",
+          "tsfm25_edge_pct": 30.0996,
+          "edge_delta_pct_points": 2.7677,
+          "verdict_changed": false
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 1,
+          "baseline": "persistence",
+          "tsfm30_verdict": "BEATS",
+          "tsfm30_edge_pct": 36.2439,
+          "tsfm25_verdict": "BEATS",
+          "tsfm25_edge_pct": 30.634,
+          "edge_delta_pct_points": 5.6099,
+          "verdict_changed": false
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 1,
+          "baseline": "ewma",
+          "tsfm30_verdict": "BEATS",
+          "tsfm30_edge_pct": 12.2491,
+          "tsfm25_verdict": "BEATS",
+          "tsfm25_edge_pct": 10.463,
+          "edge_delta_pct_points": 1.7861,
+          "verdict_changed": false
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 1,
+          "baseline": "log_har",
+          "tsfm30_verdict": "BEATS",
+          "tsfm30_edge_pct": 12.5087,
+          "tsfm25_verdict": "BEATS",
+          "tsfm25_edge_pct": 7.6344,
+          "edge_delta_pct_points": 4.8743,
+          "verdict_changed": false
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 1,
+          "baseline": "har_rv",
+          "tsfm30_verdict": "BEATS",
+          "tsfm30_edge_pct": 80.9879,
+          "tsfm25_verdict": "BEATS",
+          "tsfm25_edge_pct": 29.821,
+          "edge_delta_pct_points": 51.1669,
+          "verdict_changed": false
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 5,
+          "baseline": "persistence",
+          "tsfm30_verdict": "BEATS",
+          "tsfm30_edge_pct": 63.5251,
+          "tsfm25_verdict": "BEATS",
+          "tsfm25_edge_pct": 49.7256,
+          "edge_delta_pct_points": 13.7995,
+          "verdict_changed": false
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 5,
+          "baseline": "ewma",
+          "tsfm30_verdict": "BEATS",
+          "tsfm30_edge_pct": 14.1871,
+          "tsfm25_verdict": "INCONCLUSIVE",
+          "tsfm25_edge_pct": 4.0744,
+          "edge_delta_pct_points": 10.1127,
+          "verdict_changed": true
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 5,
+          "baseline": "log_har",
+          "tsfm30_verdict": "BEATS",
+          "tsfm30_edge_pct": 23.3256,
+          "tsfm25_verdict": "BEATS",
+          "tsfm25_edge_pct": 10.6837,
+          "edge_delta_pct_points": 12.6419,
+          "verdict_changed": false
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 5,
+          "baseline": "har_rv",
+          "tsfm30_verdict": "BEATS",
+          "tsfm30_edge_pct": 92.0906,
+          "tsfm25_verdict": "BEATS",
+          "tsfm25_edge_pct": 51.0878,
+          "edge_delta_pct_points": 41.0028,
+          "verdict_changed": false
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 22,
+          "baseline": "persistence",
+          "tsfm30_verdict": "BEATS",
+          "tsfm30_edge_pct": 70.6332,
+          "tsfm25_verdict": "BEATS",
+          "tsfm25_edge_pct": 47.2383,
+          "edge_delta_pct_points": 23.3949,
+          "verdict_changed": false
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 22,
+          "baseline": "ewma",
+          "tsfm30_verdict": "BEATS",
+          "tsfm30_edge_pct": 19.2786,
+          "tsfm25_verdict": "BEATS",
+          "tsfm25_edge_pct": 11.8964,
+          "edge_delta_pct_points": 7.3822,
+          "verdict_changed": false
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 22,
+          "baseline": "log_har",
+          "tsfm30_verdict": "BEATS",
+          "tsfm30_edge_pct": 24.0696,
+          "tsfm25_verdict": "BEATS",
+          "tsfm25_edge_pct": 12.475,
+          "edge_delta_pct_points": 11.5946,
+          "verdict_changed": false
+        },
+        {
+          "coin": "ETH-USD",
+          "horizon": 22,
+          "baseline": "har_rv",
+          "tsfm30_verdict": "BEATS",
+          "tsfm30_edge_pct": 39.122,
+          "tsfm25_verdict": "BEATS",
+          "tsfm25_edge_pct": 45.2006,
+          "edge_delta_pct_points": -6.0786,
+          "verdict_changed": false
+        }
+      ],
+      "verdict": "INCONCLUSIVE : aucun run 2.5 n'existe sur le holdout, et une comparaison entre deux panels différents ne mesure pas un progrès de version"
+    }
+  },
+  "memory": {
+    "device": "NVIDIA GeForce RTX 3070 Laptop GPU",
+    "vram_total_mib": 8192,
+    "after_load": {
+      "rss_peak_mib": 3081,
+      "vram_peak_allocated_mib": 1765,
+      "vram_peak_reserved_mib": 2794
+    },
+    "max_vram_peak_allocated_mib": 1765,
+    "max_vram_peak_reserved_mib": 2794,
+    "max_rss_peak_mib": 3081,
+    "lots": [
+      {
+        "lot": "univarie_T512_h22_bs1",
+        "batch": 1,
+        "variates": 1,
+        "context_len": 512,
+        "horizon": 22,
+        "po_channels": 0,
+        "pf_channels": 0,
+        "vram_peak_allocated_mib": 1271,
+        "vram_peak_reserved_mib": 1448,
+        "rss_peak_mib": 3081,
+        "status": "ok"
+      },
+      {
+        "lot": "univarie_T512_h22_bs8",
+        "batch": 8,
+        "variates": 1,
+        "context_len": 512,
+        "horizon": 22,
+        "po_channels": 0,
+        "pf_channels": 0,
+        "vram_peak_allocated_mib": 1278,
+        "vram_peak_reserved_mib": 1454,
+        "rss_peak_mib": 3081,
+        "status": "ok"
+      },
+      {
+        "lot": "univarie_T512_h22_bs32",
+        "batch": 32,
+        "variates": 1,
+        "context_len": 512,
+        "horizon": 22,
+        "po_channels": 0,
+        "pf_channels": 0,
+        "vram_peak_allocated_mib": 1303,
+        "vram_peak_reserved_mib": 1454,
+        "rss_peak_mib": 3081,
+        "status": "ok"
+      },
+      {
+        "lot": "univarie_T512_h22_bs64",
+        "batch": 64,
+        "variates": 1,
+        "context_len": 512,
+        "horizon": 22,
+        "po_channels": 0,
+        "pf_channels": 0,
+        "vram_peak_allocated_mib": 1334,
+        "vram_peak_reserved_mib": 1454,
+        "rss_peak_mib": 3081,
+        "status": "ok"
+      },
+      {
+        "lot": "univarie_T512_h22_bs128",
+        "batch": 128,
+        "variates": 1,
+        "context_len": 512,
+        "horizon": 22,
+        "po_channels": 0,
+        "pf_channels": 0,
+        "vram_peak_allocated_mib": 1403,
+        "vram_peak_reserved_mib": 1538,
+        "rss_peak_mib": 3081,
+        "status": "ok"
+      },
+      {
+        "lot": "univarie_T512_bs32_h1",
+        "batch": 32,
+        "variates": 1,
+        "context_len": 512,
+        "horizon": 1,
+        "po_channels": 0,
+        "pf_channels": 0,
+        "vram_peak_allocated_mib": 1304,
+        "vram_peak_reserved_mib": 1538,
+        "rss_peak_mib": 3081,
+        "status": "ok"
+      },
+      {
+        "lot": "univarie_T512_bs32_h5",
+        "batch": 32,
+        "variates": 1,
+        "context_len": 512,
+        "horizon": 5,
+        "po_channels": 0,
+        "pf_channels": 0,
+        "vram_peak_allocated_mib": 1304,
+        "vram_peak_reserved_mib": 1538,
+        "rss_peak_mib": 3081,
+        "status": "ok"
+      },
+      {
+        "lot": "univarie_T512_bs32_h64",
+        "batch": 32,
+        "variates": 1,
+        "context_len": 512,
+        "horizon": 64,
+        "po_channels": 0,
+        "pf_channels": 0,
+        "vram_peak_allocated_mib": 1304,
+        "vram_peak_reserved_mib": 1538,
+        "rss_peak_mib": 3081,
+        "status": "ok"
+      },
+      {
+        "lot": "univarie_T1024_bs32_h22",
+        "batch": 32,
+        "variates": 1,
+        "context_len": 1024,
+        "horizon": 22,
+        "po_channels": 0,
+        "pf_channels": 0,
+        "vram_peak_allocated_mib": 1331,
+        "vram_peak_reserved_mib": 1538,
+        "rss_peak_mib": 3081,
+        "status": "ok"
+      },
+      {
+        "lot": "univarie_T2048_bs32_h22",
+        "batch": 32,
+        "variates": 1,
+        "context_len": 2048,
+        "horizon": 22,
+        "po_channels": 0,
+        "pf_channels": 0,
+        "vram_peak_allocated_mib": 1389,
+        "vram_peak_reserved_mib": 1538,
+        "rss_peak_mib": 3081,
+        "status": "ok"
+      },
+      {
+        "lot": "univarie_T4096_bs32_h22",
+        "batch": 32,
+        "variates": 1,
+        "context_len": 4096,
+        "horizon": 22,
+        "po_channels": 0,
+        "pf_channels": 0,
+        "vram_peak_allocated_mib": 1510,
+        "vram_peak_reserved_mib": 1828,
+        "rss_peak_mib": 3081,
+        "status": "ok"
+      },
+      {
+        "lot": "multivarie_V2_T512_bs32_h22",
+        "batch": 32,
+        "variates": 2,
+        "context_len": 512,
+        "horizon": 22,
+        "po_channels": 0,
+        "pf_channels": 0,
+        "vram_peak_allocated_mib": 1343,
+        "vram_peak_reserved_mib": 1828,
+        "rss_peak_mib": 3081,
+        "status": "ok"
+      },
+      {
+        "lot": "multivarie_V4_T512_bs32_h22",
+        "batch": 32,
+        "variates": 4,
+        "context_len": 512,
+        "horizon": 22,
+        "po_channels": 0,
+        "pf_channels": 0,
+        "vram_peak_allocated_mib": 1414,
+        "vram_peak_reserved_mib": 1828,
+        "rss_peak_mib": 3081,
+        "status": "ok"
+      },
+      {
+        "lot": "multivarie_V8_T512_bs32_h22",
+        "batch": 32,
+        "variates": 8,
+        "context_len": 512,
+        "horizon": 22,
+        "po_channels": 0,
+        "pf_channels": 0,
+        "vram_peak_allocated_mib": 1548,
+        "vram_peak_reserved_mib": 2044,
+        "rss_peak_mib": 3081,
+        "status": "ok"
+      },
+      {
+        "lot": "univarie_po4_T512_bs32_h22",
+        "batch": 32,
+        "variates": 1,
+        "context_len": 512,
+        "horizon": 22,
+        "po_channels": 4,
+        "pf_channels": 0,
+        "vram_peak_allocated_mib": 1444,
+        "vram_peak_reserved_mib": 2044,
+        "rss_peak_mib": 3081,
+        "status": "ok"
+      },
+      {
+        "lot": "univarie_pf9_T512_bs32_h22",
+        "batch": 32,
+        "variates": 1,
+        "context_len": 512,
+        "horizon": 22,
+        "po_channels": 0,
+        "pf_channels": 9,
+        "vram_peak_allocated_mib": 1618,
+        "vram_peak_reserved_mib": 2314,
+        "rss_peak_mib": 3081,
+        "status": "ok"
+      },
+      {
+        "lot": "univarie_po4_pf9_T512_bs32_h22",
+        "batch": 32,
+        "variates": 1,
+        "context_len": 512,
+        "horizon": 22,
+        "po_channels": 4,
+        "pf_channels": 9,
+        "vram_peak_allocated_mib": 1765,
+        "vram_peak_reserved_mib": 2794,
+        "rss_peak_mib": 3081,
+        "status": "ok"
+      }
+    ],
+    "quantile_channel_check": {
+      "n_series": 512,
+      "context_len": 512,
+      "nominal_levels": [
+        0.1,
+        0.2,
+        0.3,
+        0.4,
+        0.5,
+        0.6,
+        0.7,
+        0.8,
+        0.9
+      ],
+      "generators": {
+        "random_walk": {
+          "point_equals_median_channel": true,
+          "channels_sorted_nondecreasing": true,
+          "max_abs_coverage_dev_by_step": {
+            "step_1": 0.0098,
+            "step_5": 0.0191,
+            "step_22": 0.0168,
+            "all_steps": 0.0109
+          },
+          "coverage_all_steps": [
+            0.1052,
+            0.205,
+            0.3077,
+            0.4098,
+            0.5109,
+            0.6025,
+            0.6931,
+            0.7893,
+            0.8944
+          ],
+          "se_binomial_approx": 0.0221
+        },
+        "ar1_stationary": {
+          "point_equals_median_channel": true,
+          "channels_sorted_nondecreasing": true,
+          "max_abs_coverage_dev_by_step": {
+            "step_1": 0.0297,
+            "step_5": 0.0184,
+            "step_22": 0.0211,
+            "all_steps": 0.0108
+          },
+          "coverage_all_steps": [
+            0.1072,
+            0.2108,
+            0.308,
+            0.4088,
+            0.5039,
+            0.6031,
+            0.7014,
+            0.798,
+            0.9034
+          ],
+          "se_binomial_approx": 0.0221
+        }
+      }
+    },
+    "note": "mémoire seulement : les durées et latences dépendent de la machine et restent dans le journal privé du pilote"
+  },
+  "not_published": [
+    "les poids du modèle et tout artefact de son dépôt",
+    "les sorties brutes du modèle : prévisions et quantiles par point",
+    "les caches de données et le journal privé du pilote",
+    "les versions de bibliothèque, la révision du point de contrôle et les empreintes des panneaux et des prévisions",
+    "les durées et latences de calcul, qui dépendent de la machine",
+    "les chemins de la machine"
+  ],
+  "generator": "m18_tsfm3_pilot_aggregate.py"
+}
