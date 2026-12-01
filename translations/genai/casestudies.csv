@@ -1720,47 +1720,58 @@ class RecipeState:
 
 print(""Classe RecipeState définie"")
 ",,,,,,,,8fc80e88be0ff916,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/CaseStudies/Recipe-Maker/receipe_maker.ipynb,9227aa4c,markdown,fr,e3057c4d9e6e52a7,"### Exercice 1 : Enrichir l'etat partage avec des préférences culinaires
+MyIA.AI.Notebooks/GenAI/CaseStudies/Recipe-Maker/receipe_maker.ipynb,9227aa4c,markdown,fr,72feac0d94c44897,"### Exemple guidé : enrichir l'état partagé avec des préférences culinaires (contribution de `hellsgame14-create`, PR #28531)
 
-La classe `RecipeState` stocke le regime, les ingredients exclus et le nombre de convives. L'objectif est de l'enrichir avec de nouveaux champs : **niveau de difficulte** (debutant, intermediaire, expert), **temps de preparation maximum**, et **cuisine preferee** (francaise, italienne, asiatique, etc.).
+La classe `RecipeState` stocke le régime, les ingrédients exclus et le nombre de convives. Ce rendu de TP l'étend avec trois nouveaux champs : **niveau de difficulté** (débutant, intermédiaire, expert), **temps de préparation maximum**, et **cuisine préférée**.
 
-**Objectif** : etendre `RecipeState` avec ces nouveaux attributs et créer les méthodes de mise a jour correspondantes.
+**L'approche** : `ExtendedRecipeState` hérite de `RecipeState` et appelle `super().__init__()` pour conserver les champs d'origine. Chaque setter **valide avant d'assigner** et retourne un message : un niveau hors de la liste des trois valeurs est refusé sans modifier l'état, un temps inférieur ou égal à zéro est refusé, une cuisine vide (ou ne contenant que des espaces) aussi — et `.strip()` normalise la valeur retenue. C'est le même contrat que les plugins de la cellule suivante : une fonction typée qui écrit le bon champ ou explique pourquoi elle n'écrit pas.","### Guided example: enriching the shared state with culinary preferences (contribution by `hellsgame14-create`, PR #28531)
 
-**Indices** :
-- `# Étape 1` : Ajouter les attributs `difficulty`, `max_prep_time` et `cuisine_type` dans `__init__`
-- `# Étape 2` : Créer les méthodes `set_difficulty`, `set_max_prep_time` et `set_cuisine`
-- `# Indice` : suivre le pattern existant des autres attributs (type hints + valeur par defaut)","### Exercise 1: Enrich the shared state with culinary preferences
+The `RecipeState` class stores the diet, the excluded ingredients and the number of guests. This lab submission extends it with three new fields: **difficulty level** (beginner, intermediate, expert), **maximum preparation time**, and **favourite cuisine**.
 
-The `RecipeState` class stores the diet, excluded ingredients, and number of guests. The goal is to enrich it with new fields: **difficulty level** (beginner, intermediate, expert), **maximum preparation time**, and **preferred cuisine** (French, Italian, Asian, etc.).
+**The approach**: `ExtendedRecipeState` inherits from `RecipeState` and calls `super().__init__()` to keep the original fields. Each setter **validates before assigning** and returns a message: a level outside the list of three values is refused without modifying the state, a time less than or equal to zero is refused, and so is an empty cuisine (or one containing only spaces) — and `.strip()` normalises the stored value. This is the same contract as the plugins in the next cell: a typed function that writes the right field or explains why it does not write.",,,,,,,72feac0d94c44897,8f3f0c460cfa874f,,,,,,,72feac0d94c44897,,,,,,,
+MyIA.AI.Notebooks/GenAI/CaseStudies/Recipe-Maker/receipe_maker.ipynb,26b00761,code,fr,c49a364074a25ac0,"# Exemple guide : enrichir l'etat partage -- ExtendedRecipeState
+# (contribution de hellsgame14-create, PR #28531 -- code etudiant conserve tel quel)
 
-**Objective**: extend `RecipeState` with these new attributes and create the corresponding update methods.
+class ExtendedRecipeState(RecipeState):
 
-**Hints**:
-- `# Step 1`: Add the attributes `difficulty`, `max_prep_time`, and `cuisine_type` in `__init__`
-- `# Step 2`: Create the methods `set_difficulty`, `set_max_prep_time`, and `set_cuisine`
-- `# Hint`: follow the existing pattern of the other attributes (type hints + default value)",,,,,,,e3057c4d9e6e52a7,71d60bc8ef83842b,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/CaseStudies/Recipe-Maker/receipe_maker.ipynb,26b00761,code,fr,147a59853e1b4967,"class ExtendedRecipeState(RecipeState):
-    # TODO etudiant : enrichir l'etat avec les nouvelles preferences
-    
     def __init__(self):
         super().__init__()
-        self.difficulty: str = """"         # Etape 1 : debutant / intermediaire / expert
-        self.max_prep_time: float = 0.0   # Etape 1 : temps max en minutes
-        self.cuisine_type: str = """"       # Etape 1 : type de cuisine preferee
-    
-    def set_difficulty(self, level: str) -> str:
-        result = None  # TODO etudiant : valider et assigner
-        return result  # TODO etudiant : retourner confirmation
-    
-    def set_max_prep_time(self, minutes: float) -> str:
-        result = None  # TODO etudiant : valider et assigner
-        return result  # TODO etudiant : retourner confirmation
-    
-    def set_cuisine(self, cuisine: str) -> str:
-        result = None  # TODO etudiant : assigner
-        return result  # TODO etudiant : retourner confirmation
 
-print(""Exercice a completer : ExtendedRecipeState"")",,,,,,,,147a59853e1b4967,,,,,,,,,,,,,,,
+        self.difficulty: str = """"
+        self.max_prep_time: float = 0.0
+        self.cuisine_type: str = """"
+
+    def set_difficulty(self, level: str) -> str:
+
+        niveaux_valides = [""debutant"", ""intermediaire"", ""expert""]
+
+        if level.lower() not in niveaux_valides:
+            return ""Erreur : niveau de difficulté invalide.""
+
+        self.difficulty = level.lower()
+
+        return f""Niveau de difficulté enregistré : {self.difficulty}""
+
+    def set_max_prep_time(self, minutes: float) -> str:
+
+        if minutes <= 0:
+            return ""Erreur : le temps doit être supérieur à zéro.""
+
+        self.max_prep_time = minutes
+
+        return f""Temps maximum enregistré : {minutes} minutes""
+
+    def set_cuisine(self, cuisine: str) -> str:
+
+        if not cuisine.strip():
+            return ""Erreur : veuillez préciser une cuisine.""
+
+        self.cuisine_type = cuisine.strip()
+
+        return f""Type de cuisine enregistré : {self.cuisine_type}""
+
+
+print(""ExtendedRecipeState défini avec succès"")",,,,,,,,c49a364074a25ac0,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/CaseStudies/Recipe-Maker/receipe_maker.ipynb,d0827941,markdown,fr,cbee62c69c0fb640,"### Plugins d'agents et fonctions de modification d'état
 
 **Pourquoi les agents modifient l'état via des fonctions (plugins) plutôt qu'en générant du texte libre** : si un agent écrivait « régime = végétarien » en prose, les autres agents devraient *parser* cette phrase pour extraire la contrainte — fragile et error-prone. Les plugins exposent des **fonctions typées** (`set_diet`, `exclude_ingredient`, `set_guests`) que le kernel appelle de manière structurée : la contrainte atterrit directement dans le bon champ de `RecipeState`, sans ambiguïté de parsing. C'est l'écart entre un agent qui *décrit* une action (« je note que l'utilisateur est végétarien ») et un agent qui *exécute* une action (`state.diet = vegetarien`) — le second est reproductible et vérifiable, le premier dépend de l'interprétation du lecteur.","### Agent plugins and state modification functions
@@ -1858,45 +1869,103 @@ class PDFGeneratorPlugin:
 
 print(""Imports Semantic Kernel OK"")
 ",,,,,,,,82543881b601fc73,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/CaseStudies/Recipe-Maker/receipe_maker.ipynb,bb7a7733,markdown,fr,0e71fb41693ce1da,"### Exercice 2 : Plugin d'estimation nutritionnelle
+MyIA.AI.Notebooks/GenAI/CaseStudies/Recipe-Maker/receipe_maker.ipynb,bb7a7733,markdown,fr,6625a37b16072e59,"### Exemple guidé : plugin d'estimation nutritionnelle (contribution de `hellsgame14-create`, PR #28531)
 
-Les plugins actuels gerent la collecte d'informations et la generation de recette, mais aucune information nutritionnelle n'est fournie. L'objectif est d'ajouter un `NutritionPlugin` qui estime les calories et macronutriments d'une recette.
+Les plugins existants gèrent la collecte d'informations et la génération de recette ; aucune information nutritionnelle n'est fournie. Ce rendu de TP ajoute un `NutritionPlugin` qui estime les calories par portion.
 
-**Objectif** : créer une classe `NutritionPlugin` avec une méthode `estimate_nutrition` annotee `@kernel_function` qui retourne une estimation des calories par portion.
+**L'approche** : un référentiel `CALORIES_REF` (ingrédient → kcal/100 g) est défini dans la méthode. La liste d'ingrédients est lue **ligne par ligne** ; une expression régulière en extrait la masse (`""200 g""`, `""100g""`, virgule décimale acceptée). Deux normalisations rendent la comparaison robuste : passage en minuscules, et retrait des accents par normalisation Unicode NFD, pour que `épinards` dans le texte reconnaisse la clé `epinards`. Le premier ingrédient du référentiel trouvé sur la ligne est compté, puis le total est divisé par `state.guests` — après une garde explicite contre `guests <= 0`. Note : la recherche par sous-chaîne (`""riz""` est aussi dans `""surizu""`) est un point d'amélioration possible, repris dans l'exercice ci-dessous.","### Guided example: nutrition estimation plugin (contribution by `hellsgame14-create`, PR #28531)
 
-**Indices** :
-- `# Étape 1` : Définir un dictionnaire approximatif de calories par ingredient de base
-- `# Étape 2` : Calculer la somme des calories et diviser par le nombre de convives
-- `# Indice` : le dictionnaire peut contenir des valeurs moyennes (ex: poulet = 165 kcal/100g, riz = 130 kcal/100g)","### Exercise 2: Nutrition Estimation Plugin
+The existing plugins handle information collection and recipe generation; no nutritional information is provided. This lab submission adds a `NutritionPlugin` that estimates the calories per portion.
 
-The current plugins handle information collection and recipe generation, but no nutritional information is provided. The goal is to add a `NutritionPlugin` that estimates the calories and macronutrients of a recipe.
+**The approach**: a reference table `CALORIES_REF` (ingredient → kcal/100 g) is defined inside the method. The ingredient list is read **line by line**; a regular expression extracts the mass (`""200 g""`, `""100g""`, decimal comma accepted). Two normalisations make the comparison robust: lowercasing, and removing accents through Unicode NFD normalisation, so that `épinards` in the text matches the key `epinards`. The first ingredient of the reference table found on the line is counted, then the total is divided by `state.guests` — after an explicit guard against `guests <= 0`. Note: the substring search (`""riz""` is also inside `""surizu""`) is a possible improvement, taken up in the exercise below.",,,,,,,6625a37b16072e59,82a4ecdb13533973,,,,,,,6625a37b16072e59,,,,,,,
+MyIA.AI.Notebooks/GenAI/CaseStudies/Recipe-Maker/receipe_maker.ipynb,2772b5c3,code,fr,16c36ba3a408497a,"# Exemple guide : plugin d'estimation nutritionnelle -- NutritionPlugin
+# (contribution de hellsgame14-create, PR #28531 -- code etudiant conserve tel quel)
 
-**Objective**: create a `NutritionPlugin` class with an `estimate_nutrition` method annotated with `@kernel_function` that returns an estimate of calories per serving.
-
-**Hints**:
-- `# Step 1`: Define an approximate dictionary of calories per basic ingredient
-- `# Step 2`: Calculate the sum of calories and divide by the number of diners
-- `# Hint`: the dictionary can contain average values (e.g., chicken = 165 kcal/100g, rice = 130 kcal/100g)",,,,,,,0e71fb41693ce1da,a1c35ec70d6d7dca,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/CaseStudies/Recipe-Maker/receipe_maker.ipynb,2772b5c3,code,fr,5d667c20e03d1d49,"class NutritionPlugin:
+class NutritionPlugin:
     """"""Plugin d'estimation nutritionnelle pour les recettes.""""""
-    
+
     def __init__(self, state: RecipeState):
         self.state = state
-    
-    @kernel_function(name=""estimate_nutrition"", description=""Estime les calories par portion"")
-    def estimate_nutrition(self, ingredients: str) -> str:
-        # TODO etudiant : implementer l'estimation nutritionnelle
-        # Etape 1 : dictionnaire de reference (ingredient -> kcal/100g)
-        CALORIES_REF = {}  # TODO etudiant : completer le dictionnaire
-        
-        # Etape 2 : parser les ingredients et calculer les calories totales
-        total_calories = 0  # TODO etudiant : calculer
-        calories_par_portion = None  # TODO etudiant : diviser par state.guests
-        
-        result = None  # TODO etudiant : formater le resultat
-        return result  # TODO etudiant : retourner la description nutritionnelle
 
-print(""Exercice a completer : NutritionPlugin"")",,,,,,,,5d667c20e03d1d49,,,,,,,,,,,,,,,
+    @kernel_function(
+        name=""estimate_nutrition"",
+        description=""Estime les calories par portion""
+    )
+    def estimate_nutrition(self, ingredients: str) -> str:
+
+        # Référentiel approximatif en kcal pour 100 g
+        CALORIES_REF = {
+            ""poulet"": 165,
+            ""riz"": 130,
+            ""pates"": 150,
+            ""lentilles"": 116,
+            ""carottes"": 41,
+            ""courgette"": 17,
+            ""poivron"": 31,
+            ""tomates"": 18,
+            ""epinards"": 23,
+            ""oignons"": 40,
+            ""ail"": 149,
+            ""huile"": 884,
+            ""beurre"": 717,
+            ""fromage"": 350,
+            ""creme"": 300,
+            ""noix"": 654,
+            ""pois chiches"": 164,
+            ""pommes de terre"": 77
+        }
+
+        import re
+        import unicodedata
+
+        def normaliser(texte):
+            texte = texte.lower()
+            texte = unicodedata.normalize(""NFD"", texte)
+            return """".join(
+                c for c in texte
+                if unicodedata.category(c) != ""Mn""
+            )
+
+        total_calories = 0
+
+        lignes = ingredients.splitlines()
+
+        for ligne in lignes:
+
+            ligne = normaliser(ligne)
+
+            # Recherche de la quantité en grammes
+            match = re.search(r""(\d+(?:[.,]\d+)?)\s*g\b"", ligne)
+
+            if not match:
+                continue
+
+            quantite = float(match.group(1).replace("","", "".""))
+
+            # Recherche de l'ingrédient dans le référentiel
+            for ingredient, calories in CALORIES_REF.items():
+
+                if normaliser(ingredient) in ligne:
+
+                    total_calories += (quantite / 100) * calories
+                    break
+
+        # Calcul par personne
+        if self.state.guests <= 0:
+            return ""Erreur : nombre de convives invalide.""
+
+        calories_par_portion = total_calories / self.state.guests
+
+        result = (
+            f""Calories totales estimées : {total_calories:.0f} kcal\n""
+            f""Nombre de personnes : {self.state.guests}\n""
+            f""Calories par portion : {calories_par_portion:.0f} kcal""
+        )
+
+        return result
+
+
+print(""NutritionPlugin défini avec succès"")",,,,,,,,16c36ba3a408497a,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/CaseStudies/Recipe-Maker/receipe_maker.ipynb,50c033b4,markdown,fr,38b199ea1ca7d7d6,"### Création des agents
 
 **Pourquoi distinguer plusieurs agents plutôt qu'un seul prompt « génère une recette »** : un agent unique devrait gérer simultanément la **collecte** des critères, la **génération** de la recette, et la **production** du livrable PDF — trois rôles cognitivement différents, chacun avec son propre prompt et son système de raisonnement. La séparation en agents spécialisés (un collecteur empathique qui pose les bonnes questions, un générateur créatif qui propose, un producteur du PDF qui finalise le livrable) suit le principe de **responsabilité unique** appliqué au LLM : chaque agent a un rôle clair, un prompt ciblé, et un critère de réussite mesurable. C'est aussi ce qui rend le système debuggable — si une recette ne respecte pas une contrainte, on sait interroger le prompt et les fonctions de l'agent concerné (ici, le générateur).","### Creating agents
@@ -2064,36 +2133,117 @@ async def recipe_workflow():
     print(""\nProcessus terminé"")
 
 await recipe_workflow()",,,,,,,,67d733bc3b89be48,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/CaseStudies/Recipe-Maker/receipe_maker.ipynb,3bc1868c,markdown,fr,ae401f350b00deaa,"### Exercice 3 : Validation des contraintes avant generation
+MyIA.AI.Notebooks/GenAI/CaseStudies/Recipe-Maker/receipe_maker.ipynb,3bc1868c,markdown,fr,dd0cb289f15d73fd,"### Exemple guidé : validation des contraintes avant génération (contribution de `hellsgame14-create`, PR #28531)
 
-Le workflow actuel lance la generation sans verifier que les contraintes sont coherentes. L'objectif est d'implementer une fonction `valider_contraintes` qui verifie la coherence des préférences utilisateur avant de les transmettre aux agents.
+Le workflow actuel lance la génération sans vérifier que les contraintes sont cohérentes. Ce rendu de TP implémente `valider_contraintes`, qui vérifie la cohérence des préférences utilisateur avant de les transmettre aux agents.
 
-**Objectif** : ecrire une fonction qui detecte les incoherences (par exemple : regime vegane + demande de fromage, nombre de convives negatif, ingredients exclus qui font partie du regime).
+**L'approche** : les erreurs sont **accumulées** dans une liste au lieu d'un retour à la première anomalie — l'utilisateur voit tout d'un coup. Six règles : convives `<= 0`, temps de cuisson négatif, régime hors de la liste reconnue (les deux graphies, avec et sans accent, sont acceptées), ingrédients exclus présents dans la recette, et deux listes d'ingrédients incompatibles (végétalien, puis végétarien via `elif`, qui hérite ainsi de la première). Le booléen final est simplement `len(erreurs) == 0`. Note : la comparaison des exclusions se fait par sous-chaîne, cf. l'exercice suivant.","### Guided example: validating the constraints before generation (contribution by `hellsgame14-create`, PR #28531)
 
-**Indices** :
-- `# Étape 1` : Définir les règles de validation (liste de conditions a verifier)
-- `# Étape 2` : Retourner un tuple `(est_valide, liste_erreurs)` pour guider l'utilisateur
-- `# Indice` : utiliser des conditions if/elif pour chaque règle et accumuler les messages d'erreur","### Exercise 3: Constraint validation before generation
+The current workflow launches generation without checking that the constraints are coherent. This lab submission implements `valider_contraintes`, which checks the coherence of the user preferences before passing them to the agents.
 
-The current workflow launches generation without checking that the constraints are coherent. The objective is to implement a function `valider_contraintes` that checks the coherence of user preferences before passing them on to the agents.
+**The approach**: errors are **accumulated** in a list instead of returning at the first anomaly — the user sees everything at once. Six rules: guests `<= 0`, negative cooking time, a diet outside the recognised list (both spellings, with and without accent, are accepted), excluded ingredients present in the recipe, and two incompatible ingredient lists (vegan, then vegetarian via `elif`, which thereby inherits from the first). The final boolean is simply `len(erreurs) == 0`. Note: the exclusion comparison is done by substring, see the next exercise.",,,,,,,dd0cb289f15d73fd,9a58baee6ae96b4a,,,,,,,dd0cb289f15d73fd,,,,,,,
+MyIA.AI.Notebooks/GenAI/CaseStudies/Recipe-Maker/receipe_maker.ipynb,7d996ec0,code,fr,17bdf185baff80be,"# Exemple guide : validation des contraintes avant generation -- valider_contraintes
+# (contribution de hellsgame14-create, PR #28531 -- code etudiant conserve tel quel)
 
-**Objective**: write a function that detects inconsistencies (for example: vegan diet + request for cheese, negative number of guests, excluded ingredients that are part of the diet).
+def valider_contraintes(state: RecipeState) -> tuple[bool, list[str]]:
 
-**Hints**:
-- `# Step 1`: Define the validation rules (list of conditions to check)
-- `# Step 2`: Return a tuple `(est_valide, liste_erreurs)` to guide the user
-- `# Hint`: use if/elif conditions for each rule and accumulate error messages",,,,,,,ae401f350b00deaa,3fcd040c889645d7,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/CaseStudies/Recipe-Maker/receipe_maker.ipynb,7d996ec0,code,fr,ebf2616347378ace,"def valider_contraintes(state: RecipeState) -> tuple[bool, list[str]]:
-    # TODO etudiant : implementer la validation des contraintes
     erreurs = []
-    
-    # Etape 1 : verifier la coherence du regime et des ingredients exclus
-    # Etape 2 : verifier le nombre de convives, la duree, etc.
-    
-    est_valide = len(erreurs) == 0  # TODO etudiant : ajouter les conditions
+
+    # 1. Vérification du nombre de convives
+    if state.guests <= 0:
+        erreurs.append(
+            ""Le nombre de convives doit être supérieur à zéro.""
+        )
+
+    # 2. Vérification du temps de cuisson
+    if state.cooking_time < 0:
+        erreurs.append(
+            ""Le temps de cuisson ne peut pas être négatif.""
+        )
+
+    # 3. Vérification du régime alimentaire
+    regime = state.diet.lower()
+
+    if regime not in ["""", ""omnivore"", ""végétarien"", ""vegetarien"", ""vegan"", ""végane""]:
+        erreurs.append(
+            ""Le régime alimentaire indiqué n'est pas reconnu.""
+        )
+
+    # 4. Vérification des ingrédients exclus
+    ingredients = [
+        ingredient.lower()
+        for ingredient in state.ingredients
+    ]
+
+    for ingredient_exclu in state.excluded_ingredients:
+
+        for ingredient in ingredients:
+
+            if ingredient_exclu.lower() in ingredient:
+                erreurs.append(
+                    f""L'ingrédient {ingredient_exclu} est interdit ""
+                    ""mais apparaît dans la recette.""
+                )
+
+    # 5. Vérification des ingrédients incompatibles avec le régime vegan
+    if regime in [""vegan"", ""végane""]:
+
+        ingredients_interdits = [
+            ""viande"",
+            ""poulet"",
+            ""boeuf"",
+            ""porc"",
+            ""poisson"",
+            ""saumon"",
+            ""lait"",
+            ""fromage"",
+            ""beurre"",
+            ""crème"",
+            ""oeuf"",
+            ""miel""
+        ]
+
+        for ingredient in ingredients:
+
+            for interdit in ingredients_interdits:
+
+                if interdit in ingredient:
+                    erreurs.append(
+                        f""Ingrédient incompatible avec le régime vegan : ""
+                        f""{ingredient}""
+                    )
+
+    # 6. Vérification des ingrédients incompatibles avec le régime végétarien
+    elif regime in [""végétarien"", ""vegetarien""]:
+
+        ingredients_interdits = [
+            ""viande"",
+            ""poulet"",
+            ""boeuf"",
+            ""porc"",
+            ""poisson"",
+            ""saumon"",
+            ""jambon"",
+            ""lard""
+        ]
+
+        for ingredient in ingredients:
+
+            for interdit in ingredients_interdits:
+
+                if interdit in ingredient:
+                    erreurs.append(
+                        f""Ingrédient incompatible avec le régime ""
+                        f""végétarien : {ingredient}""
+                    )
+
+    # Résultat final
+    est_valide = len(erreurs) == 0
+
     return est_valide, erreurs
 
-print(""Exercice a completer : validation des contraintes"")",,,,,,,,ebf2616347378ace,,,,,,,,,,,,,,,
+
+print(""Fonction de validation définie avec succès"")",,,,,,,,17bdf185baff80be,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/CaseStudies/Recipe-Maker/receipe_maker.ipynb,5ffc461a,markdown,fr,d96962abde37f26e,"### Génération de pdf
 
 **Pourquoi exporter la recette en PDF** : le PDF est le **livrable final** — ce que l'utilisateur emporte, imprime, partage. Tout le travail multi-agent aboutit à ce document, produit par `PDFGeneratorPlugin.generate_pdf` (`reportlab`, importé avec les plugins).
@@ -2879,3 +3029,127 @@ MyIA.AI.Notebooks/GenAI/CaseStudies/Medical-Chatbot/medical_chatbot.ipynb,beae61
 `""Chat de groupe médical configuré""` validates the chain `AgentGroupChat(agents=[doctor_agent, ai_medical_agent, pharmacist_agent], termination_strategy=MedicalTerminationStrategy())` — **without** an explicit `selection_strategy`: the default selection alternates agents in list order (round-robin, visible in the `Selected agent at index 0/1/2` logs of the final consultation), and the `termination_strategy` detects the end (6-message history limit). This is the **heart of the multi-agent pattern**: without explicit orchestration, agents would speak in parallel. This notebook is a typical **synthetic clinical reasoning** use case where 3 LLM agents simulate a real consultation.
 
 At this point, **the entire multi-agent machinery is in place**: shared kernel, 3 registered medical plugins (doctor/AI/pharmacist — the `AllergyPlugin` from guided example 1 is *not* registered: it is checked outside the consultation, and exercise 1 extends it without entering the kernel either), 3 conversational agents with their respective prompts, 1 medical termination strategy, 1 orchestrated group chat; all that remains is to define the execution function `run_medical_chat()` (below). **Key pattern**: the complexity of a multi-agent system is *hidden* in the setup (everything above) and *visible* in the execution (the last cells) — the student must grasp this distinction to script their own use cases.",,,,,,,9215f5b17d68ca68,a3e279fff99b48a0,,,,,,,9215f5b17d68ca68,,,,,,,
+MyIA.AI.Notebooks/GenAI/CaseStudies/Recipe-Maker/receipe_maker.ipynb,388a0b5a,markdown,fr,047e276a0c03ea5b,"### Exercice 1 : ajouter un budget calories à l'état partagé
+
+L'exemple précédent ajoute des *préférences* à `RecipeState`. On ajoute maintenant une *contrainte de budget* : un nombre maximal de calories par personne, et le nombre de personnes qu'il faut traiter comme un plafond.
+
+**Objectif** : écrire `BudgetRecipeState(RecipeState)` avec les champs `max_kcal_par_personne: float = 0.0` et `plafond_convives: int = 0`, et deux setters qui **refusent sans rien stocker** quand la valeur est invalide.
+
+**Indices** :
+- `# Étape 1` : `set_max_kcal(valeur)` refuse une valeur négative ou nulle ; elle accepte aussi une chaîne telle que `""2 500 kcal""` et doit alors en extraire le nombre (le point et la virgule sont tous deux des séparateurs décimaux possibles).
+- `# Étape 2` : `set_plafond_convives(n)` refuse un entier négatif, mais **accepte `0`**, qui signifie « pas de plafond » — l'exemple refusait toute valeur `<= 0`, ce n'est pas la même règle.
+- `# Indice` : un setter refusé laisse le champ inchangé ; c'est ce que la dernière ligne doit montrer.","### Exercise 1: adding a calorie budget to the shared state
+
+The previous example adds *preferences* to `RecipeState`. We now add a *budget constraint*: a maximum number of calories per person, and the number of people to be treated as a cap.
+
+**Objective**: write `BudgetRecipeState(RecipeState)` with the fields `max_kcal_par_personne: float = 0.0` and `plafond_convives: int = 0`, and two setters that **refuse without storing anything** when the value is invalid.
+
+**Hints**:
+- `# Étape 1`: `set_max_kcal(valeur)` refuses a negative or zero value; it also accepts a string such as `""2 500 kcal""` and must then extract the number (both the dot and the comma are possible decimal separators).
+- `# Étape 2`: `set_plafond_convives(n)` refuses a negative integer, but **accepts `0`**, which means ""no cap"" — the example refused any value `<= 0`; this is not the same rule.
+- `# Indice`: a refused setter leaves the field unchanged; this is what the last line must show.",,,,,,,047e276a0c03ea5b,536d9597aad0f464,,,,,,,047e276a0c03ea5b,,,,,,,
+MyIA.AI.Notebooks/GenAI/CaseStudies/Recipe-Maker/receipe_maker.ipynb,d617bda4,code,fr,54a1bc33f754ae21,"class BudgetRecipeState(RecipeState):
+    # TODO etudiant : ajouter les deux champs dans __init__, apres super().__init__()
+    def __init__(self):
+        super().__init__()
+        self.max_kcal_par_personne: float = 0.0   # TODO etudiant : budget calorique par personne
+        self.plafond_convives: int = 0            # TODO etudiant : 0 = pas de plafond
+        # Indice : garder les valeurs par defaut ci-dessus, elles servent a la derniere ligne
+
+    def set_max_kcal(self, valeur) -> str:
+        result = None  # TODO etudiant : accepter un nombre ou une chaine ""2 500 kcal"", refuser <= 0
+        return result  # TODO etudiant : message de confirmation ou d'erreur
+
+    def set_plafond_convives(self, n: int) -> str:
+        result = None  # TODO etudiant : refuser n < 0, accepter 0 comme ""pas de plafond""
+        return result  # TODO etudiant : message de confirmation ou d'erreur
+
+
+# Temoin : un refus ne modifie pas l'etat
+_budget = BudgetRecipeState()
+_budget.set_max_kcal(-5)
+print(""Apres un refus, max_kcal_par_personne vaut :"", _budget.max_kcal_par_personne)
+print(""Exercice a completer : BudgetRecipeState"")",,,,,,,,54a1bc33f754ae21,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/CaseStudies/Recipe-Maker/receipe_maker.ipynb,95dabf87,markdown,fr,ef1fecac227052aa,"### Exercice 2 : plugin d'audit d'une liste de courses
+
+L'exemple précédent **estime** des calories et ignore silencieusement ce qu'il ne reconnaît pas. Un agent qui prépare une recette a besoin de l'inverse : savoir **ce qui n'a pas été compris**, et comparer **deux listes** d'ingrédients.
+
+**Objectif** : écrire `AuditPlugin` avec une méthode `auditer(liste: str) -> str` annotée `@kernel_function`, qui retourne la liste des lignes **non reconnues** (ni masse ni ingrédient connu) et le total en grammes.
+
+**Indices** :
+- `# Étape 1` : réutiliser un référentiel `CALORIES_REF` et la fonction `normaliser` de l'exemple (les recopier dans la méthode ou les définir en dehors).
+- `# Étape 2` : accepter `kg` en plus de `g` (`""1,2 kg de farine""` vaut `1200` g) — l'exemple ne lit que les grammes.
+- `# Étape 3` : une ligne sans masse **ou** sans ingrédient connu va dans la liste des lignes non reconnues ; l'exemple la saute, ici on la rapporte.
+- `# Indice` : la clé `""riz""` est une sous-chaîne de `""surizu""` ; découper la ligne en mots (`split()`) évite ce faux positif.","### Exercise 2: plugin auditing a shopping list
+
+The previous example **estimates** calories and silently ignores what it does not recognise. An agent preparing a recipe needs the opposite: knowing **what was not understood**, and comparing **two lists** of ingredients.
+
+**Objective**: write `AuditPlugin` with a method `auditer(liste: str) -> str` annotated `@kernel_function`, which returns the list of **unrecognised** lines (neither a mass nor a known ingredient) and the total in grams.
+
+**Hints**:
+- `# Étape 1`: reuse a `CALORIES_REF` reference table and the `normaliser` function from the example (copy them into the method or define them outside).
+- `# Étape 2`: accept `kg` in addition to `g` (`""1,2 kg de farine""` is worth `1200` g) — the example reads grams only.
+- `# Étape 3`: a line without a mass **or** without a known ingredient goes into the list of unrecognised lines; the example skips it, here it is reported.
+- `# Indice`: the key `""riz""` is a substring of `""surizu""`; splitting the line into words (`split()`) avoids this false positive.",,,,,,,ef1fecac227052aa,0715ab4252e616ab,,,,,,,ef1fecac227052aa,,,,,,,
+MyIA.AI.Notebooks/GenAI/CaseStudies/Recipe-Maker/receipe_maker.ipynb,ff4408e9,code,fr,957aea8b0e6edaeb,"class AuditPlugin:
+    """"""Plugin qui rapporte les lignes non reconnues et pese une liste de courses.""""""
+
+    def __init__(self, state: RecipeState):
+        self.state = state
+
+    @kernel_function(name=""auditer_liste"", description=""Rapporte les lignes non reconnues et le total en grammes"")
+    def auditer(self, liste: str) -> str:
+        # TODO etudiant : referentiel d'ingredients + normaliser (accent-insensible)
+        CALORIES_REF = {}  # TODO etudiant : remplir quelques entrees
+        non_reconnues = []  # TODO etudiant : lignes sans masse OU sans ingredient connu
+        total_grammes = 0   # TODO etudiant : additionner g et kg (1 kg = 1000 g)
+        result = None       # TODO etudiant : formater ""non reconnues"" + ""total en grammes""
+        return result
+
+
+# Temoin : une liste melant g, kg, ligne inconnue et faux positif ""surizu""
+_extrait = (
+    ""200 g de poulet\n""
+    ""1,2 kg de farine\n""
+    ""une pincee de sel\n""
+    ""50 g de surizu\n""
+)
+print(""Exercice a completer : AuditPlugin"")",,,,,,,,957aea8b0e6edaeb,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/CaseStudies/Recipe-Maker/receipe_maker.ipynb,061a79e4,markdown,fr,c999d929b756b827,"### Exercice 3 : réparer un état invalide au lieu de seulement le signaler
+
+L'exemple précédent **détecte** les incohérences et les retourne. Un agent qui collecte les préférences doit aller plus loin : **corriger ce qui peut l'être sans ambiguïté**, et ne remonter que le reste.
+
+**Objectif** : écrire `reparer_etat(state: RecipeState) -> tuple[RecipeState, list[str]]` qui retourne l'état corrigé et la liste des erreurs **qui restent** (sans doublon, même si le même problème est détecté deux fois).
+
+**Indices** :
+- `# Étape 1` : `guests <= 0` est **réparable** → remettre la valeur par défaut `4` et ajouter une seule erreur « nombre de convives remis à 4 », quel que soit le nombre d'appels.
+- `# Étape 2` : un ingrédient **exclu** qui apparaît dans `state.ingredients` est **réparable** → le retirer de la liste, une erreur par ingrédient retiré.
+- `# Étape 3` : un régime inconnu n'est **pas** réparable → rester dans les erreurs, sans être modifié.
+- `# Indice` : comparer **mot à mot** (`split()`), pas par sous-chaîne — `""riz""` doit exclure `""riz basmati""` mais pas `""surizu""`. On pourra s'appuyer sur `valider_contraintes` de l'exemple pour relire l'état corrigé.","### Exercise 3: repairing an invalid state instead of only reporting it
+
+The previous example **detects** incoherences and returns them. An agent collecting the preferences must go further: **correcting what can be corrected without ambiguity**, and reporting only the rest.
+
+**Objective**: write `reparer_etat(state: RecipeState) -> tuple[RecipeState, list[str]]` which returns the corrected state and the list of errors **that remain** (without duplicates, even if the same problem is detected twice).
+
+**Hints**:
+- `# Étape 1`: `guests <= 0` is **repairable** → reset the value to the default `4` and add a single error ""number of guests reset to 4"", whatever the number of calls.
+- `# Étape 2`: an **excluded** ingredient that appears in `state.ingredients` is **repairable** → remove it from the list, one error per removed ingredient.
+- `# Étape 3`: an unknown diet is **not** repairable → keep it in the errors, unmodified.
+- `# Indice`: compare **word by word** (`split()`), not by substring — `""riz""` must exclude `""riz basmati""` but not `""surizu""`. `valider_contraintes` from the example can be used to re-read the corrected state.",,,,,,,c999d929b756b827,bafafa33a12b30de,,,,,,,c999d929b756b827,,,,,,,
+MyIA.AI.Notebooks/GenAI/CaseStudies/Recipe-Maker/receipe_maker.ipynb,16ad1a08,code,fr,89d6a3eba393c2bc,"def reparer_etat(state: RecipeState) -> tuple[RecipeState, list[str]]:
+    erreurs = []  # TODO etudiant : erreurs qui RESTENT apres reparation, sans doublon
+    # Etape 1 : guests <= 0 -> remettre 4, une seule erreur
+    # Etape 2 : ingredient exclu present dans state.ingredients -> le retirer, une erreur par retrait
+    # Etape 3 : regime inconnu -> non reparable, reste dans les erreurs
+    return state, erreurs  # TODO etudiant : retourner l'etat corrige et les erreurs restantes
+
+
+# Temoin : etat invalide sur les trois points, a reparer puis a relire
+_etat = RecipeState()
+_etat.guests = -2
+_etat.diet = ""carnivore""
+_etat.excluded_ingredients = [""noix""]
+_etat.ingredients = [""noix de pecan"", ""surizu"", ""courgette""]
+_etat_corrige, _restent = reparer_etat(_etat)
+print(""Erreurs restantes :"", _restent)
+print(""Exercice a completer : reparer_etat"")",,,,,,,,89d6a3eba393c2bc,,,,,,,,,,,,,,,
