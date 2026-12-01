@@ -247,6 +247,18 @@
   },
   "batterie": "6c7c2679263626d22763ec938507512f9a8830650ebde4317badd47b4728ac32",
   "bras": "N",
+  "composante_commune_de_la_difference": {
+    "cosinus_difference_avec_commune": {
+      "max": 0.9753828747588036,
+      "mediane": 0.963142302609459,
+      "min": 0.9048711899121364,
+      "n": 20
+    },
+    "norme_difference_commune": 2.8828439208950853,
+    "norme_difference_moyenne_par_paire": 3.033556978088009,
+    "norme_reference_moyenne": 15.933873222935901,
+    "norme_residu_moyenne_par_paire": 0.9213422573438962
+  },
   "couche": 18,
   "description": "Cosinus des activations de la couche 18, rejeu 30/11 contre campagne 24/11, bras N, pas 120",
   "dimension": 2048,

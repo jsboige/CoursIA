@@ -24,6 +24,9 @@ la question directionnelle. Ce script la mesure :
   5. **Projection** : <rejeu, ref> / ||ref||^2 : la part de la reference
      portee par le rejeu ; proche de 1 et cosinus < 1 = la difference est
      surtout orthogonale a la reference.
+  6. **Composante commune** : moyenne des differences (rejeu - reference)
+     sur les paires ; la norme du residu dit si l'ecart est un decalage
+     commun a la campagne ou varie d'une paire a l'autre.
 
 Tout est en `float64`. Aucune valeur n'est lue d'un texte : l'artefact JSON
 sort de ce script et se recalcule.
@@ -165,6 +168,22 @@ def mesurer(runs: Path, graines: Sequence[int] = GRAINES, prompts: Sequence[str]
     croises = [
         cosinus(rej[(g1, p)], ref[(g2, p)]) for g1, p in communs for g2, _ in communs if _ == p
     ]
+    # Difference rejeu - reference : la part portee par un vecteur commun aux paires.
+    # Un residu presque aussi grand que la difference = pas de composante commune.
+    communs_vec: Dict[str, object] = {}
+    if len(communs) >= 2:
+        differences = np.stack([rej[k] - ref[k] for k in communs])
+        moyenne = differences.mean(axis=0)
+        residus = differences - moyenne
+        communs_vec = {
+            "norme_difference_moyenne_par_paire": float(np.linalg.norm(differences, axis=1).mean()),
+            "norme_difference_commune": float(np.linalg.norm(moyenne)),
+            "norme_residu_moyenne_par_paire": float(np.linalg.norm(residus, axis=1).mean()),
+            "cosinus_difference_avec_commune": synthese(
+                cosinus(differences[i], moyenne) for i in range(len(communs)) if np.linalg.norm(differences[i]) > 0
+            ),
+            "norme_reference_moyenne": float(np.mean([np.linalg.norm(ref[k]) for k in communs])),
+        }
     meme = [row["cosinus"] for row in paires]
     bonne = sum(1 for row in attribution if row["bonne_graine"])
     inter_ref = inter(ref, "inter_graines")
@@ -206,6 +225,7 @@ def mesurer(runs: Path, graines: Sequence[int] = GRAINES, prompts: Sequence[str]
             "sur": len(attribution),
             "detail": attribution,
         },
+        "composante_commune_de_la_difference": communs_vec,
         "rejeu_contre_graine_differente": synthese(croises),
         "ecart_entre_prompts_meme_graine_rejeu": {"synthese": synthese(r["cosinus"] for r in entre_prompts), "paires": entre_prompts},
     }
