@@ -665,6 +665,7 @@ personne ne pouvait nommer, et laissait passer des modules du chemin qui ne l'é
 | `scripts/coordination/tapis_non_tente.py` | le grain **non tenté** : proposé, jamais qualifié — son code propre, et il ne fige pas le curseur |
 | `scripts/coordination/tapis_tete.py` | la **tête** du lot : le numéro suivant le curseur, ahead de la priorité (famine du 19/11) |
 | `scripts/coordination/tapis_repli.py` | le **repli chronologique** : hors réseau **ou quand les filtres vident la file**, le cache local fait foi et le pool est servi par date de création (#28114) ; le cap y est **inerte** (`mesure: false`) |
+| `scripts/coordination/tapis_blocs.py` | les **tailles du bloc** : le quota des conteneurs, la part des grains et le nombre de blocs — une seule arithmétique, partagée par la rotation et le repli chronologique (#28114) |
 | `scripts/coordination/tapis_fenetre.py` | la **fenêtre** : le bloc servi qui avance sur le pool classé, et la fenêtre du fil (12 derniers commentaires) |
 | `scripts/coordination/tapis_prise_en_charge.py` | le CLI de la **prise en charge** : qualifier un grain avant d'agir (le corps, le fil complet, les neuf règles) |
 | `scripts/coordination/tapis_qualification.py` | la qualification elle-même : le corps, la fenêtre, la re-décision des neuf règles |
