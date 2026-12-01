@@ -9,8 +9,12 @@
 # Source commit: ecfd9b9c (2026-09-29).
 # Verbatim import rationale: see NOTICE-EPITA at the root of this directory.
 #
-# Verbatim integrity: file content below this header is byte-for-byte identical
-# to the upstream source at the cited commit. No CoursIA modification.
+# NOT-VERBATIM since #29732 (CoursIA adaptation, 2026-12-01): a confidence
+# the model did not give stays None -- the four `0.7` defaults, the one-shot
+# `0.5` and the taxonomy-name `0.35` are no longer fabricated numbers -- and
+# the two dedup comparators plus the final sort use the None-safe helpers of
+# `_identification_models`. Ported from upstream issues #3029 and #3453. The
+# rest of the file is the upstream source at the cited commit.
 #
 # This module is a verbatim vendoring of the EPITA-IS tronc plugin set
 # (FallacyWorkflowPlugin + ExplorationPlugin + TaxonomyNavigator) used by
@@ -73,9 +77,26 @@ from argumentation_analysis.utils.taxonomy_local_overrides import purge_rows
 from argumentation_analysis.plugins.identification_models import (
     IdentifiedFallacy,
     FallacyAnalysisResult,
+    confidence_outranks,
+    confidence_sort_key,
+    fallacy_measured_fields,
 )
 
 logger = logging.getLogger(__name__)
+
+
+def _confidence_note(reply: dict) -> str:
+    """Name why a reply's confidence is None (CoursIA adaptation #29732).
+
+    Empty when the reply carries a usable number; otherwise the rejected
+    input is named, never replaced by a number.
+    """
+    if fallacy_measured_fields(reply)[0] is not None:
+        return ""
+    raw = reply.get("confidence")
+    if raw is None:
+        return "confidence absente de la reponse du modele"
+    return f"confidence illisible dans la reponse du modele : {raw!r}"
 
 
 class FallacyWorkflowPlugin:
@@ -164,7 +185,7 @@ class FallacyWorkflowPlugin:
         ):
             self._navigator = navigator
             # (pk, taxonomy_path, depth, confidence)
-            self._confirmed: List[Tuple[str, str, int, float]] = []
+            self._confirmed: List[Tuple[str, str, int, Optional[float]]] = []
             self.superseded_count = 0
             # RA-3 #1048 item 2: shared budget bounding recursive sub-branch
             # fan-out across ALL branches of one analysis. Mirrors the agentic
@@ -189,7 +210,7 @@ class FallacyWorkflowPlugin:
             self.descent_calls_made = 0
             self.descent_budget_exceeded = False
 
-        def register(self, pk: str, depth: int, confidence: float) -> None:
+        def register(self, pk: str, depth: int, confidence: Optional[float]) -> None:
             """Register a confirmed fallacy."""
             node = self._navigator.get_node(pk)
             path = node.get("path", "") if node else ""
@@ -1008,14 +1029,15 @@ class FallacyWorkflowPlugin:
                             supersession_tracker.register(
                                 current_pk,
                                 leaf_depth,
-                                lr.get("confidence", 0.7),
+                                lr.get("confidence"),
                             )
                         return IdentifiedFallacy(
                             fallacy_type=lr.get("name", lr.get("name_fr", leaf_name)),
                             taxonomy_pk=current_pk,
                             taxonomy_path=current_node.get("path", ""),
                             explanation=lr.get("justification", ""),
-                            confidence=lr.get("confidence", 0.7),
+                            confidence=fallacy_measured_fields(lr)[0],
+                            confidence_note=_confidence_note(lr),
                             navigation_trace=navigation_trace,
                             family=current_node.get("Famille", ""),
                             depth=leaf_depth,
@@ -1227,7 +1249,7 @@ class FallacyWorkflowPlugin:
                     supersession_tracker.register(
                         confirmed_pk,
                         confirmed_depth,
-                        confirm_result.get("confidence", 0.7),
+                        confirm_result.get("confidence"),
                     )
 
                 return IdentifiedFallacy(
@@ -1238,7 +1260,8 @@ class FallacyWorkflowPlugin:
                     taxonomy_pk=confirmed_pk,
                     taxonomy_path=confirm_result.get("path", ""),
                     explanation=full_explanation,
-                    confidence=confirm_result.get("confidence", 0.7),
+                    confidence=fallacy_measured_fields(confirm_result)[0],
+                    confidence_note=_confidence_note(confirm_result),
                     navigation_trace=navigation_trace,
                     family=current_node.get("Famille", ""),
                     depth=confirmed_depth,
@@ -1470,7 +1493,9 @@ class FallacyWorkflowPlugin:
                     leaf_pk = result.fallacy_type
                     if (
                         leaf_pk in seen_pks
-                        and seen_pks[leaf_pk].confidence >= result.confidence
+                        and not confidence_outranks(
+                            result.confidence, seen_pks[leaf_pk].confidence
+                        )
                     ):
                         continue
                     seen_pks[leaf_pk] = result
@@ -1484,7 +1509,9 @@ class FallacyWorkflowPlugin:
                 leaf_pk = result.fallacy_type
                 if (
                     leaf_pk in seen_pks
-                    and seen_pks[leaf_pk].confidence >= result.confidence
+                    and not confidence_outranks(
+                        result.confidence, seen_pks[leaf_pk].confidence
+                    )
                 ):
                     continue
                 seen_pks[leaf_pk] = result
@@ -1497,7 +1524,7 @@ class FallacyWorkflowPlugin:
                 )
 
             if identified:
-                identified.sort(key=lambda f: f.confidence, reverse=True)
+                identified.sort(key=lambda f: confidence_sort_key(f.confidence), reverse=True)
                 # FB-30 (#1107): the mechanical beam descent (_beam_descent,
                 # Phase 3b) is removed — restored agentic navigation in
                 # _explore_single_branch (no depth cap + multi-level cluster)
@@ -1764,7 +1791,8 @@ class FallacyWorkflowPlugin:
                             fallacy_type=fallacy_name,
                             taxonomy_pk=parsed.get("taxonomy_pk", ""),
                             explanation=parsed.get("explanation", ""),
-                            confidence=float(parsed.get("confidence", 0.5)),
+                            confidence=fallacy_measured_fields(parsed)[0],
+                            confidence_note=_confidence_note(parsed),
                             navigation_trace=[],
                         )
                         result = FallacyAnalysisResult(
@@ -1782,7 +1810,11 @@ class FallacyWorkflowPlugin:
                     fallacy_type=matched_name,
                     taxonomy_pk="",
                     explanation="One-shot identification (taxonomy name extracted from response)",
-                    confidence=0.35,
+                    confidence=None,
+                    confidence_note=(
+                        "confidence absente : nom de taxonomie extrait du texte "
+                        "brut, aucune mesure"
+                    ),
                     navigation_trace=[],
                 )
                 result = FallacyAnalysisResult(
