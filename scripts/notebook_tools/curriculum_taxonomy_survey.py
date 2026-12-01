@@ -68,10 +68,15 @@ def matches_of(concept: dict) -> list[tuple[str, str]]:
 
 
 def notebook_base(path: str) -> str:
-    """Nom d'un carnet sans son suffixe de langage.
+    """Nom d'un carnet sans SON suffixe de langage — un seul suffixe est retiré.
 
     `Search-01-StateSpace-CSharp.ipynb` devient `Search-01-StateSpace` : deux
     carnets de même base sont le jumeau de langage l'un de l'autre.
+
+    **Un seul suffixe part.** `Tweety-02d-FOL-Lab-Lean-Python.ipynb` devient
+    `Tweety-02d-FOL-Lab-Lean` (le `-Lean` n'est pas retiré en plus). Un carnet
+    `-X-Python` n'est donc **pas** reconnu comme jumeau d'un `-X-CSharp` : les
+    deux noms ne diffèrent que par le suffixe retiré.
     """
     name = path.rsplit("/", 1)[-1].removesuffix(".ipynb")
     for suffix in NOTEBOOK_SUFFIXES:
