@@ -33,6 +33,11 @@ Ce script est cet organe.
   # applique les retraits ; les refus restent dans le rapport (exit 0,
   # cf #3895 : un refus est une decision de l'outil, pas une panne)
 
+  $ python scripts/ci/prune_merged_worktrees.py --apply --max-removals 20
+  # borne la passe a 20 retraits : les verdicts REMOVE au-dela restent en
+  # place, signales DEFERRED / max-removals-reached:20 (la campagne de purge
+  # devient bornable en CLI -- protocole "lot <= 20", #DISK 28/11)
+
   $ python scripts/ci/prune_merged_worktrees.py --json
   {"scanned": 4, "removable": 1, "refused": 3, "actions": [...]}
 
@@ -211,6 +216,13 @@ disques dessus). Les refus sont donc un RAPPORT, pas un echec :
 7. **Worktree courant exclu.** On ne tente jamais `git worktree remove` sur
    le worktree depuis lequel le script est lance -- un retrait du repertoire
    de travail serait fatal.
+8. **`--max-removals N` borne une passe `--apply`.** Sans ce drapeau,
+   `--apply` retire TOUS les verdicts REMOVE d'un coup ; la borne limite la
+   passe a N retraits (les N premiers dans l'ordre du rapport) et laisse les
+   autres en place, signales `max-removals-reached:N` (DEFERRED dans le rendu
+   texte, `max_removals_deferred` dans le JSON). C'est ce qui rend la campagne
+   de purge bornable en CLI (protocole "lot <= 20") sans manipulation interne.
+   Defaut None = comportement inchange.
 
 ## Run locally
 
@@ -356,6 +368,12 @@ class WorktreeStatus:
     has_submodules: bool = False          # submodule initialise present
     blocking_untracked: list = dataclasses.field(default_factory=list)
     ignored_extra: list = dataclasses.field(default_factory=list)
+    # Champ #29365 (additif) : les gitignores NOYES dans le bruit de cache
+    # (`node_modules/`, `.cache/`...), que le rapport ne affiche pas. Ils
+    # ne bloquent pas la decision, mais une JONCTION parmi eux est SUIVIE
+    # par `git worktree remove` et vide sa cible -- il faut donc les
+    # conaitre pour detacher le lien avant le retrait.
+    ignored_cache: list = dataclasses.field(default_factory=list)
     # Champ #14195 (additif) : checkout disparu, enregistrement orphelin.
     # Porte la decision REMOVE *et* le passage a `--force` a l'apply.
     dead_registration: bool = False
@@ -614,14 +632,24 @@ def parse_porcelain(stdout: str) -> dict:
     survivent donc QUE sous leur forme gitignoree (ils sortent en `!!`,
     jamais bloquants). Les gitignores qui matchent un token d'artefact de
     cache (node_modules, .cache, ...) sont NOYES dans le bruit de cache et
-    non signales ; les autres (`.env` laisse, outputs de build) sont
+    non signales -- ils sont malgre tout collectes dans `ignored_cache` ;
+    les autres (`.env` laisse, outputs de build) sont
     exposes en `ignored_extra` pour que la decision de retrait soit prise
-    en les voyant -- ils n'empechent PAS le retrait (git les ignore
-    aussi), l'information seul.
+    en les voyant.
+
+    PREMISSE CORRECTEE (#29365) : un gitignore n'empeche PAS git de
+    retirer un worktree -- son arbre y est « propre », la sortie de git est
+    vide. Vrai pour le REFUS de git, faux pour sa SUPPRESSION : le
+    retrait efface le repertoire RECURSIVEMENT, et un LIEN (jonction NTFS)
+    parmi les ignores est SUIVI -- sa CIBLE est alors videe, en silence
+    (mesure : rc 0, stderr vide, cible a 0 entree apres le retrait). Un
+    gitignore n'est donc plus « l'information seule » : un lien ignore
+    doit etre DETACHE avant `apply_removal` (`unlink_ignored_links`).
     """
     untracked: list[str] = []
     blocking: list[str] = []
     ignored_extra: list[str] = []
+    ignored_cache: list[str] = []
     tracked_modified: list[str] = []
     tracked_deleted: list[str] = []
     for line in stdout.splitlines():
@@ -638,10 +666,15 @@ def parse_porcelain(stdout: str) -> dict:
             untracked.append(path)
             blocking.append(path)
         elif "!!" in xy:
-            # Gitignore : jamais bloquant ; signale seulement si
-            # non-artefact de cache connu.
+            # Gitignore : jamais bloquant pour la DECISION ; signale
+            # seulement si non-artefact de cache connu. Les artefacts de
+            # cache sont malgre tout collectes : une JONCTION parmi eux
+            # est SUIVIE par `git worktree remove` et vide sa cible
+            # (#29365) -- ils ne peuvent pas rester invisibles.
             if not is_untracked_artifact(path):
                 ignored_extra.append(path)
+            else:
+                ignored_cache.append(path)
         elif any(c != " " for c in xy):
             # Modification tracked non commitee = source sale
             tracked_modified.append(path)
@@ -655,6 +688,7 @@ def parse_porcelain(stdout: str) -> dict:
         "untracked": untracked,
         "blocking_untracked": blocking,
         "ignored_extra": ignored_extra,
+        "ignored_cache": ignored_cache,
         "tracked_modified": tracked_modified,
         "tracked_deleted": tracked_deleted,
     }
@@ -955,13 +989,60 @@ def _submodule_gitdirs(modules_dir: Path) -> list[Path]:
     return sorted(found)
 
 
-def _gitdir_is_readable(gitdir: Path) -> tuple[bool, str]:
+def _gitdir_object_count(gitdir: Path) -> int | None:
+    """Nombre d'objets du magasin (`in_pack + loose`), ou `None` si le
+    comptage est impossible (pas de `objects/`, alternates, ou
+    `count-objects` en erreur).
+
+    Sert au RELEVE AVANT deplacement : le compte apres deplacement ne
+    prouve un perte que s'il est compare a un compte d'avant (#28755).
+    `None` = « on ne sait pas » : l'appelant garde alors le contrat
+    strict (pas de comparaison possible, pas de faux positif de perte).
+    """
+    if not (gitdir / "objects").is_dir():
+        return None
+    if (gitdir / "objects" / "info" / "alternates").exists():
+        return None
+    env = dict(os.environ)
+    env["GIT_WORK_TREE"] = str(gitdir)
+    proc = subprocess.run(
+        ["git", "--git-dir", str(gitdir), "count-objects", "-v"],
+        capture_output=True, text=True, encoding="utf-8", errors="replace",
+        env=env,
+    )
+    if proc.returncode != 0:
+        return None
+    in_pack = 0
+    loose = 0
+    for line in proc.stdout.splitlines():
+        if line.startswith("in-pack:"):
+            in_pack = int(line.split(":", 1)[1].strip() or 0)
+        elif line.startswith("count:"):
+            loose = int(line.split(":", 1)[1].strip() or 0)
+    return in_pack + loose
+
+
+def _gitdir_is_readable(gitdir: Path, before: int | None = None) -> tuple[bool, str]:
     """Le depot de/gitdir est-il lisible, et porte-t-il des objets ?
 
     `count-objects -v` ouvre le magasin d'objets : c'est la lecture la plus
     directe de « les objets sont encore lisibles ». Un magasin vide (0
     objet) n'est pas une preservation : la deplacement aurait vide la
     copie, c'est exactement ce qu'on cherche a empecher.
+
+    `before` est le nombre d'objets releve AVANT le deplacement (par
+    `quarantine_worktree_modules`). AVEC `before`, le test n'est plus
+    « le magasin est-il vide » -- qui refute aussi un magasin deja vide
+    AVANT le deplacement, d'ou la recopie de ~2 Gio a chaque passe
+    (#28755) -- mais « le deplacement a-t-il RETRECI le magasin » :
+      - `avant == apres == 0` : le magasin etait deja vide, rien n'est
+        perdu ; on accepte, nomme `already-empty-before-move` ;
+      - `apres < avant` : des objets ont disparu dans le mouvement ;
+        on refuse, `objects-shrank` ;
+      - `apres >= avant` : tout est la ; on accepte.
+    SANS `before` (aucun rele), le contrat strict historique tient : un
+    magasin vide reste un refus `objects-empty` (on ne peut pas distinguer
+    « deja vide » de « vide par le deplacement »).
 
     `GIT_WORK_TREE` est impose au gitdir lui-meme : le `core.worktree`
     d'un gitdir de sous-module est un chemin RELATIF vers l'arborescence
@@ -993,8 +1074,21 @@ def _gitdir_is_readable(gitdir: Path) -> tuple[bool, str]:
             in_pack = int(line.split(":", 1)[1].strip() or 0)
         elif line.startswith("count:"):
             loose = int(line.split(":", 1)[1].strip() or 0)
-    if in_pack + loose == 0:
-        return False, "objects-empty"
+    after = in_pack + loose
+    if before is None:
+        # Contrat strict historique : sans rele avant, un magasin vide est
+        # un refus (on ne sait pas s'il l'etait deja).
+        if after == 0:
+            return False, "objects-empty"
+        return True, ""
+    # Avec rele avant : le deplacement est un MOUVEMENT, pas une creation.
+    # On refuse seulement s'il a RETRECI le magasin ; un magasin deja vide
+    # avant le deplacement n'a perdu rien -- on l'accepte et on le nomme,
+    # au lieu de le refuser a chaque passe (#28755).
+    if after < before:
+        return False, "objects-shrank"
+    if before == 0 and after == 0:
+        return True, "already-empty-before-move"
     return True, ""
 
 
@@ -1165,13 +1259,35 @@ def _decontaminate_marker(marker: Path, dest_root: Path, rel: Path) -> bool:
     scratch, etat de production replique -- marqueur repointe = refus,
     marqueur pendant = "not a git repository", marqueur deplace = retrait
     reussi).
+
+    Deux proprietes du deplacement (#28755) :
+      - un marqueur REPERTOIRE (packs en lecture seule) ne passe pas par
+        `shutil.move`, qui echoue sur le changement de volume (EXDEV) puis
+        sur les fichiers en lecture seule ; il passe par
+        `_move_tree_readonly_safe`, le meme deplaceur que `modules/` ;
+      - le reessai CONVERGE : si le marqueur n'est plus la mais que la
+        destination porte deja ce qui a ete deplace par une passe
+        precedente, le geste est deja fait -- on renvoie `True` au lieu de
+        recopier la charge utile (~2,4 Gio) a chaque passe.
     """
-    if not marker.exists():
-        return False
     dest = dest_root / "gitfiles" / rel / ".git"
+    # Convergence du reessai : le marqueur est deja absent ET la destination
+    # porte deja ce qui a ete deplace -> le geste est fait, on ne recopie
+    # pas la charge utile a chaque passe (#28755).
+    if not marker.exists():
+        return dest.exists()
+    if dest.exists():
+        # Deux sources vers la meme destination : on ne devine pas, on
+        # refuse avec un motif nomme (fail-closed).
+        raise DecontaminationFailed(rel, "destination-exists")
     try:
         dest.parent.mkdir(parents=True, exist_ok=True)
-        shutil.move(str(marker), str(dest))
+        if marker.is_dir():
+            # Marqueur REPERTOIRE : deplaceur resistant a la lecture seule
+            # et au changement de volume, comme pour `modules/` (#28755).
+            _move_tree_readonly_safe(marker, dest)
+        else:
+            shutil.move(str(marker), str(dest))
     except (OSError, shutil.Error) as exc:
         raise DecontaminationFailed(rel, str(exc))
     return True
@@ -1322,6 +1438,20 @@ def quarantine_worktree_modules(
     # garde de git ET preserve les objets. Le deplacement tolere le
     # lecture-seule ET le changement de volume (#25838).
     dest_modules = dest_root / "modules"
+    # Releve AVANT le deplacement : le comptage APRES ne prouve rien si le
+    # magasin etait deja vide -- deplacer un magasin vide ne vide rien. On
+    # releve l'etat de chaque gitdir de sous-module AVANT, et on ne refusera
+    # le deplacement que s'il a RETRECI un magasin (#28755). Cle = chemin
+    # RELATIF du gitdir (l'absolu change avec le deplacement).
+    before_counts: dict[str, int] = {}
+    for sub in _submodule_gitdirs(modules_dir):
+        try:
+            rel = sub.relative_to(modules_dir)
+        except ValueError:
+            continue
+        count = _gitdir_object_count(sub)
+        if count is not None:
+            before_counts[str(rel)] = count
     try:
         _move_tree_readonly_safe(modules_dir, dest_modules)
     except (OSError, shutil.Error) as exc:
@@ -1351,7 +1481,12 @@ def quarantine_worktree_modules(
         }
     proofs: list[dict] = []
     for sub in moved:
-        ok, why = _gitdir_is_readable(sub)
+        try:
+            rel = sub.relative_to(dest_modules)
+        except ValueError:
+            rel = None
+        before = before_counts.get(str(rel)) if rel is not None else None
+        ok, why = _gitdir_is_readable(sub, before)
         proofs.append({"gitdir": str(sub), "readable": ok, "reason": why})
         if not ok:
             # Preuve non tenue : le retrait n'aura pas lieu ET le modules/
@@ -2068,6 +2203,7 @@ def get_worktree_info(wt_path: str, current_path: str) -> dict:
         "blocking_untracked": blocking_untracked,
         "tracked_modified": parsed["tracked_modified"],
         "ignored_extra": parsed["ignored_extra"],
+        "ignored_cache": parsed["ignored_cache"],
         "has_source_dirty": has_source,
         "has_submodules": has_submodules,
         "is_current": same_worktree_path(wt_path, current_path),
@@ -2800,6 +2936,7 @@ def diagnose_worktree(wt_path: str, current_path: str,
             has_submodules=info["has_submodules"],
             blocking_untracked=info.get("blocking_untracked", []),
             ignored_extra=info.get("ignored_extra", []),
+            ignored_cache=info.get("ignored_cache", []),
             lane_owner=info.get("lane_owner"),
         )
 
@@ -2823,6 +2960,7 @@ def diagnose_worktree(wt_path: str, current_path: str,
             has_submodules=info["has_submodules"],
             blocking_untracked=info.get("blocking_untracked", []),
             ignored_extra=info.get("ignored_extra", []),
+            ignored_cache=info.get("ignored_cache", []),
             lane_owner=info.get("lane_owner"),
         )
 
@@ -2880,6 +3018,7 @@ def diagnose_worktree(wt_path: str, current_path: str,
             has_submodules=info["has_submodules"],
             blocking_untracked=info.get("blocking_untracked", []),
             ignored_extra=info.get("ignored_extra", []),
+            ignored_cache=info.get("ignored_cache", []),
             lane_owner=info.get("lane_owner"),
         )
 
@@ -2906,6 +3045,7 @@ def diagnose_worktree(wt_path: str, current_path: str,
             has_submodules=info["has_submodules"],
             blocking_untracked=info.get("blocking_untracked", []),
             ignored_extra=info.get("ignored_extra", []),
+            ignored_cache=info.get("ignored_cache", []),
             lane_owner=info.get("lane_owner"),
             dead_registration=True,
         )
@@ -2929,6 +3069,7 @@ def diagnose_worktree(wt_path: str, current_path: str,
             has_submodules=info["has_submodules"],
             blocking_untracked=info.get("blocking_untracked", []),
             ignored_extra=info.get("ignored_extra", []),
+            ignored_cache=info.get("ignored_cache", []),
             lane_owner=info.get("lane_owner"),
         )
 
@@ -2992,6 +3133,7 @@ def diagnose_worktree(wt_path: str, current_path: str,
             has_submodules=info["has_submodules"],
             blocking_untracked=info.get("blocking_untracked", []),
             ignored_extra=info.get("ignored_extra", []),
+            ignored_cache=info.get("ignored_cache", []),
             lane_owner=info.get("lane_owner"),
         )
     else:
@@ -3043,6 +3185,7 @@ def diagnose_worktree(wt_path: str, current_path: str,
                     has_submodules=info["has_submodules"],
                     blocking_untracked=info.get("blocking_untracked", []),
                     ignored_extra=info.get("ignored_extra", []),
+            ignored_cache=info.get("ignored_cache", []),
                     lane_owner=info.get("lane_owner"),
                     pr_open_age_days=age_days,
                 )
@@ -3061,6 +3204,7 @@ def diagnose_worktree(wt_path: str, current_path: str,
                 has_submodules=info["has_submodules"],
                 blocking_untracked=info.get("blocking_untracked", []),
                 ignored_extra=info.get("ignored_extra", []),
+            ignored_cache=info.get("ignored_cache", []),
                 lane_owner=info.get("lane_owner"),
                 pr_open_archived=True,
                 pr_open_age_days=age_days,
@@ -3080,6 +3224,7 @@ def diagnose_worktree(wt_path: str, current_path: str,
             has_submodules=info["has_submodules"],
             blocking_untracked=info.get("blocking_untracked", []),
             ignored_extra=info.get("ignored_extra", []),
+            ignored_cache=info.get("ignored_cache", []),
             lane_owner=info.get("lane_owner"),
         )
 
@@ -3100,6 +3245,7 @@ def diagnose_worktree(wt_path: str, current_path: str,
             has_submodules=info["has_submodules"],
             blocking_untracked=info.get("blocking_untracked", []),
             ignored_extra=info.get("ignored_extra", []),
+            ignored_cache=info.get("ignored_cache", []),
             lane_owner=info.get("lane_owner"),
         )
 
@@ -3140,6 +3286,7 @@ def diagnose_worktree(wt_path: str, current_path: str,
                 has_submodules=info["has_submodules"],
                 blocking_untracked=info.get("blocking_untracked", []),
                 ignored_extra=info.get("ignored_extra", []),
+            ignored_cache=info.get("ignored_cache", []),
                 lane_owner=info.get("lane_owner"),
                 content_on_main=True,
                 content_on_main_by="ancestor",
@@ -3159,6 +3306,7 @@ def diagnose_worktree(wt_path: str, current_path: str,
             has_submodules=info["has_submodules"],
             blocking_untracked=info.get("blocking_untracked", []),
             ignored_extra=info.get("ignored_extra", []),
+            ignored_cache=info.get("ignored_cache", []),
             lane_owner=info.get("lane_owner"),
             content_on_main=True,
             content_on_main_by="ancestor",
@@ -3216,6 +3364,7 @@ def diagnose_worktree(wt_path: str, current_path: str,
                     has_submodules=info["has_submodules"],
                     blocking_untracked=info.get("blocking_untracked", []),
                     ignored_extra=info.get("ignored_extra", []),
+            ignored_cache=info.get("ignored_cache", []),
                     lane_owner=info.get("lane_owner"),
                     content_on_main=True,
                     content_on_main_by=leg,
@@ -3235,6 +3384,7 @@ def diagnose_worktree(wt_path: str, current_path: str,
                 has_submodules=info["has_submodules"],
                 blocking_untracked=info.get("blocking_untracked", []),
                 ignored_extra=info.get("ignored_extra", []),
+            ignored_cache=info.get("ignored_cache", []),
                 lane_owner=info.get("lane_owner"),
                 content_on_main=True,
                 content_on_main_by=leg,
@@ -3284,6 +3434,7 @@ def diagnose_worktree(wt_path: str, current_path: str,
                         has_submodules=info["has_submodules"],
                         blocking_untracked=info.get("blocking_untracked", []),
                         ignored_extra=info.get("ignored_extra", []),
+            ignored_cache=info.get("ignored_cache", []),
                         lane_owner=info.get("lane_owner"),
                         content_preserved_by="origin_branch",
                     )
@@ -3302,6 +3453,7 @@ def diagnose_worktree(wt_path: str, current_path: str,
                     has_submodules=info["has_submodules"],
                     blocking_untracked=info.get("blocking_untracked", []),
                     ignored_extra=info.get("ignored_extra", []),
+            ignored_cache=info.get("ignored_cache", []),
                     lane_owner=info.get("lane_owner"),
                     content_preserved_by="origin_branch",
                 )
@@ -3473,6 +3625,124 @@ def is_link_like(p: Path) -> bool:
     return bool(attrs & stat.FILE_ATTRIBUTE_REPARSE_POINT)
 
 
+class LienIgnoreRefuse(Exception):
+    """Un lien ignore n'a pas pu etre detache sans risque (#29365).
+
+    Motif nomme : `reparse_point:<chemin> -> <cause>`. L'appelant REFUSE
+    alors le retrait -- preserver avant de deplacer.
+    """
+
+    def __init__(self, motif: str):
+        super().__init__(motif)
+        self.motif = motif
+
+
+def _detach_link(target: Path) -> bool:
+    """Detache un LIEN (jonction NTFS / lien symbolique) sans sa cible.
+
+    `Path.unlink()` passe par `os.unlink`, qui sur Windows sait retirer un
+    reparse point de repertoire (#20007). Le repli `os.rmdir` couvre le
+    cas ou `unlink` refuse -- `RemoveDirectory` sur une jonction retire le
+    LIEN, jamais la cible : les deux gestes sont equivalents sur ce plan.
+    """
+    try:
+        target.unlink()
+        return True
+    except OSError:
+        pass
+    try:
+        os.rmdir(target)
+        return True
+    except OSError:
+        return False
+
+
+def _entrees_de(dossier: Path) -> Optional[int]:
+    """Le nombre d'entrees DIRECTES d'un repertoire (None si illisible)."""
+    try:
+        return len(os.listdir(dossier))
+    except OSError:
+        return None
+
+
+def unlink_ignored_links(wt: "WorktreeStatus") -> tuple[list[dict], list[str]]:
+    """Detache les liens IGNORES d'un worktree AVANT son retrait (#29365).
+
+    Une jonction NTFS (ou un lien symbolique) **ignoree** n'est PAS un
+    chemin non suivi : l'organe la voit dans le porcelain (`!!`) mais la
+    laisse en place, et `git worktree remove` -- nu, sans `--force` --
+    SUIT le lien en effacant le repertoire recursivement : sa CIBLE est
+    alors videe, en silence (mesure : rc 0, stderr vide, cible a 0 entree
+    apres le retrait ; issue #29365, mesuree par po-2023 sur la ferme
+    `claudish`).
+
+    Le geste est celui de #20007 : `unlink` detache le LIEN, jamais
+    `rmtree` -- la cible n'est pas touchee. Apres chaque detachement, la
+    cible est VERIFIEE : elle doit exister et n'avoir perdu aucune entree.
+    Si elle a disparu ou a change, le retrait est REFUSE (fail-closed,
+    motif nomme `reparse_point:<chemin> -> <cible>`) -- preserver avant
+    de deplacer.
+
+    Les candidats sont les DEUX registres de gitignores : `ignored_extra`
+    (les non-cache, affiches au rapport) et `ignored_cache` (les artefacts
+    de cache, `node_modules/` en tete -- invisibles au rapport mais
+    precisement ceux qui portent les jonctions en pratique).
+
+    Rend `(liens, refus)` : `liens` liste les liens detaches
+    (`{chemin, cible, entrees_avant}`) pour la verification d'apres
+    retrait ; `refus` liste les motifs nommes des refus.
+    """
+    liens: list[dict] = []
+    refus: list[str] = []
+    root = Path(wt.path)
+    candidats = list(wt.ignored_extra) + list(wt.ignored_cache)
+    for rel in candidats:
+        target = root / rel.rstrip("/\\")
+        if not is_link_like(target):
+            continue
+        try:
+            cible = target.resolve()
+        except OSError:
+            cible = None
+        avant = _entrees_de(cible) if cible is not None else None
+        if not _detach_link(target):
+            refus.append(f"reparse_point:{rel} -> detachement-impossible")
+            continue
+        # La cible doit SURVIVRE au detachement : c'est elle qu'on protege.
+        if cible is None or not cible.exists():
+            refus.append(f"reparse_point:{rel} -> cible-absente")
+            continue
+        apres = _entrees_de(cible)
+        if avant is not None and apres is not None and apres < avant:
+            refus.append(f"reparse_point:{rel} -> cible-amputee:{avant}->{apres}")
+            continue
+        liens.append({"chemin": rel, "cible": str(cible), "entrees_avant": avant})
+    return liens, refus
+
+
+def verifier_cible_lien(liens: list[dict]) -> list[str]:
+    """Verifie qu'apres le retrait les cibles des liens sont INTACTES.
+
+    Le retrait ne doit avoir touche que le LIEN : si une cible a perdu une
+    entree, le geste a suivi le lien et vide la cible -- c'est le defecto
+    que #29365 decrit. On le signale par un motif nomme (l'appelant le
+    rend visible), jamais par un silence.
+    """
+    motifs: list[str] = []
+    for lien in liens:
+        cible = Path(lien["cible"])
+        avant = lien.get("entrees_avant")
+        if not cible.exists():
+            motifs.append(f"reparse_point:{lien['chemin']} -> cible-absente")
+            continue
+        apres = _entrees_de(cible)
+        if avant is not None and apres is not None and apres < avant:
+            motifs.append(
+                f"reparse_point:{lien['chemin']} -> cible-amputee:{avant}->{apres}"
+            )
+    return motifs
+
+
 def clean_tolerated_artifacts(wt: WorktreeStatus) -> list[str]:
     """Supprime les SEULS artefacts tolérés du worktree, avant retrait.
 
@@ -3491,6 +3761,14 @@ def clean_tolerated_artifacts(wt: WorktreeStatus) -> list[str]:
     - jamais de `--force` : le retrait reste `git worktree remove` nu. Si un
       résidu hors liste survient entre le diagnostic et l'apply, git refuse
       et le statut FAILED rend la cause (fail-closed).
+
+    #29365 : les liens IGNORES sont eux aussi traities ici. Un lien ignore
+    (`node_modules/`) n'est pas un untracked : il sort en `!!`, l'organe le
+    connait, et le retrait -- `git worktree remove`, nu -- le SUIT en
+    effaçant le répertoire récursivement : sa CIBLE part vide, rc 0, aucun
+    stderr. Le lien est donc détaché AVANT le retrait, et sa cible est
+    vérifiée ; si elle n'est pas intacte, `LienIgnoreRefuse` est levée et
+    l'appelant REFUSE le retrait (fail-closed, motif nommé).
     """
     removed: list[str] = []
     root = Path(wt.path)
@@ -3526,6 +3804,11 @@ def clean_tolerated_artifacts(wt: WorktreeStatus) -> list[str]:
                 removed.append(rel)
             except OSError:
                 continue
+    # #29365 : les liens IGNORES, eux, ne passent pas par `untracked_paths`.
+    liens, refus = unlink_ignored_links(wt)
+    if refus:
+        raise LienIgnoreRefuse(refus[0])
+    removed.extend(lien["chemin"] for lien in liens)
     return removed
 
 
@@ -3727,12 +4010,20 @@ def render_text(
             f"{degraded_n} worktrees in degraded mode "
             f"({gh_unavailable_reason})"
         )
-    counts = {"REMOVE": 0, "REFUSE": 0, "SKIP_CURRENT": 0, "FAILED": 0}
+    counts = {
+        "REMOVE": 0, "REFUSE": 0, "SKIP_CURRENT": 0, "FAILED": 0,
+        "DEFERRED": 0,
+    }
     for s in statuses:
         counts[s.decision] = counts.get(s.decision, 0) + 1
         branch_part = f"branch={s.branch}" if s.branch else "no_branch"
         # Gitignores non-cache signales (#14509) : informatifs, jamais
-        # bloquants (git les ignore aussi lors du retrait).
+        # bloquants pour la DECISION (git les ignore aussi lors du retrait).
+        # PREMISSE CORRECTEE (#29365) : « git les ignore » est vrai pour le
+        # REFUS de git, faux pour sa SUPPRESSION -- le retrait efface le
+        # repertoire recursivement et SUIT un lien ignore, vidant sa cible.
+        # Un lien ignore est donc detache avant le retrait
+        # (`unlink_ignored_links`) ; l'information seule ne suffit plus.
         ignored_part = ""
         if s.ignored_extra:
             shown = ", ".join(s.ignored_extra[:3])
@@ -3784,6 +4075,18 @@ def render_text(
                         f"REMOVED     {s.path}  {branch_part}  {pr_part}"
                         f"{arch_part}{ignored_part}{lock_part}".rstrip()
                     )
+                elif (result.get("stderr") or "").startswith(
+                        "max-removals-reached:"):
+                    # #DISK 28/11 : `--max-removals N` a borne la passe a N
+                    # retraits ; ce verdict REMOVE est au-dela de la borne.
+                    # Ni retire ni un echec : il reste en place pour la passe
+                    # suivante. DEFERRED est une etiquette a part -- le compte
+                    # FAILED (echec d'application reel) reste propre.
+                    lines.append(
+                        f"DEFERRED    {s.path}  {branch_part}  {pr_part}"
+                        f"{ignored_part}  max-removals-reached"
+                    )
+                    counts["DEFERRED"] = counts.get("DEFERRED", 0) + 1
                 else:
                     # `git worktree remove` a echoue : on dit FAILED + cause.
                     # Counts['FAILED'] n'est pas une decision de WorktreeStatus,
@@ -3805,13 +4108,18 @@ def render_text(
         elif s.decision == "SKIP_CURRENT":
             lines.append(f"SKIP        {s.path}  reason=current_worktree")
     lines.append("---")
-    lines.append(
+    summary = (
         f"total={len(statuses)}  "
         f"removable={counts.get('REMOVE', 0)}  "
         f"refused={counts.get('REFUSE', 0)}  "
         f"failed={counts.get('FAILED', 0)}  "
         f"skipped={counts.get('SKIP_CURRENT', 0)}"
     )
+    # Le terme deferred n'apparait que quand la borne a deferre un verdict :
+    # sans `--max-removals`, la ligne de resume est byte-identique a l'avant.
+    if counts.get("DEFERRED"):
+        summary += f"  deferred={counts['DEFERRED']}"
+    lines.append(summary)
     # Decompte par classe de refus (#3895) : la donnee qui rend un taux de
     # refus actionnable (quelle classe domine, par lane attribuee).
     refused_classes = refusal_reason_breakdown(statuses)
@@ -4001,6 +4309,19 @@ def main() -> int:
              "inchange. Ne force JAMAIS le retrait et ne supprime JAMAIS la "
              "branche.",
     )
+    p.add_argument(
+        "--max-removals",
+        type=int,
+        default=None,
+        metavar="N",
+        help="Borne la passe --apply a N retraits (#DISK Maintenance 28/11) : "
+             "les N premiers verdicts REMOVE (dans l'ordre du rapport) sont "
+             "retires, les suivants restent en place, signales "
+             "max-removals-reached:N (DEFERRED). Rend la campagne de purge "
+             "bornable en CLI (protocole 'lot <= 20') sans manipulation "
+             "interne. Defaut None = retrait de tous les REMOVE, comportement "
+             "inchange.",
+    )
     args = p.parse_args()
 
     # #21743 : la decontamination par quarantaine est OPT-IN (un drapeau
@@ -4151,16 +4472,82 @@ def main() -> int:
     removal_count = 0
     quarantine_refused_count = 0
     archive_refused_count = 0
+    # #29365 : retraits refuses parce qu'un lien ignore n'a pas pu etre
+    # detache (ou que sa cible n'etait pas intacte) -- le worktree reste
+    # sur disque.
+    link_refused_count = 0
     error_count = 0
+    max_removals_deferred = 0
+    removals_scheduled = 0
     if args.apply:
         for s in statuses:
             if s.decision != "REMOVE":
                 if s.decision == "REFUSE":
                     refused_count += 1
                 continue
+            # #DISK 28/11 : `--max-removals N` borne la passe a N retraits.
+            # Les N premiers verdicts REMOVE (dans l'ordre du rapport) sont
+            # retires, les suivants restent en place, signales
+            # max-removals-reached:N (DEFERRED) -- ni nettoies ni retires.
+            # Sans le drapeau (None), le comportement est inchange.
+            if (
+                args.max_removals is not None
+                and removals_scheduled >= args.max_removals
+            ):
+                apply_results.append({
+                    "path": s.path,
+                    "branch": s.branch,
+                    "pr_number": s.pr_number,
+                    "applied": False,
+                    "stderr": f"max-removals-reached:{args.max_removals}",
+                    "cleaned_artifacts": [],
+                    "quarantine": None,
+                    "pr_open_archive": None,
+                })
+                max_removals_deferred += 1
+                continue
+            removals_scheduled += 1
+            # #29365 : detacher les liens IGNORES avant tout retrait. Un lien
+            # ignore n'est PAS un untracked : `git worktree remove` le suit
+            # et vide sa cible (rc 0, aucun stderr). Le lien part par
+            # `unlink` -- la cible est preservee -- et la cible est
+            # VERIFIEE ; si elle n'est pas intacte, le retrait est REFUSE
+            # (fail-closed, motif nomme).
+            liens, refus_liens = unlink_ignored_links(s)
+            if refus_liens:
+                apply_results.append({
+                    "path": s.path,
+                    "branch": s.branch,
+                    "pr_number": s.pr_number,
+                    "applied": False,
+                    "stderr": "reparse-point-refused:" + refus_liens[0],
+                    "cleaned_artifacts": [],
+                    "quarantine": None,
+                    "pr_open_archive": None,
+                })
+                link_refused_count += 1
+                continue
             # #14619 : nettoyer exactement les artefacts tolérés AVANT le
             # retrait sans force, sinon git refuse sur tout untracked.
-            cleaned = clean_tolerated_artifacts(s)
+            # `clean_tolerated_artifacts` detache aussi les liens IGNORES
+            # (#29365) -- l'appel ci-dessus les a deja detaches, son
+            # second passage ne trouve donc plus rien : c'est lui qui
+            # porte le refus fail-closed si l'etat a change entre les deux.
+            try:
+                cleaned = clean_tolerated_artifacts(s)
+            except LienIgnoreRefuse as exc:
+                apply_results.append({
+                    "path": s.path,
+                    "branch": s.branch,
+                    "pr_number": s.pr_number,
+                    "applied": False,
+                    "stderr": "reparse-point-refused:" + exc.motif,
+                    "cleaned_artifacts": [],
+                    "quarantine": None,
+                    "pr_open_archive": None,
+                })
+                link_refused_count += 1
+                continue
             # #21743 : decontamination AVANT le retrait. Le `modules/` du
             # gitdir de ce worktree est DEPLACE en quarantaine : le garde
             # de git est leve sans `--force`, et les objets du sous-module
@@ -4237,6 +4624,14 @@ def main() -> int:
                 })
                 continue
             ok, stderr = apply_removal(s)
+            if ok:
+                # #29365 : apres le retrait, les cibles des liens detaches
+                # doivent etre INTACTES. Si le geste les a amputees, le
+                # motif est nomme -- jamais un silence.
+                casse = verifier_cible_lien(liens)
+                if casse:
+                    ok = False
+                    stderr = (stderr + " | " if stderr else "") + casse[0]
             apply_results.append({
                 "path": s.path,
                 "branch": s.branch,
@@ -4246,6 +4641,7 @@ def main() -> int:
                 "cleaned_artifacts": cleaned,
                 "quarantine": quarantine_info,
                 "pr_open_archive": pr_open_archive_info,
+                "liens_detaches": liens,
             })
             _progress(progress_on, f"[apply] {'retrait' if ok else 'ECHEC'} {s.path}")
             if ok:
@@ -4274,6 +4670,10 @@ def main() -> int:
                 1 for s in statuses if s.decision == "SKIP_CURRENT"
             ),
             "dry_run": not args.apply,
+            # #DISK 28/11 : la borne de la passe --apply (None = pas de
+            # borne, comportement inchange). Toujours present : un champ
+            # absent se lirait "non mesure".
+            "max_removals": args.max_removals,
             "degraded": gh_unavailable_reason is not None,
             "gh_unavailable_reason": gh_unavailable_reason,
             "api_stats": get_pr_resolution().stats,
@@ -4303,6 +4703,11 @@ def main() -> int:
             out["apply_errors"] = error_count
             out["apply_quarantine_refusals"] = quarantine_refused_count
             out["apply_archive_refusals"] = archive_refused_count
+            # #29365 : retraits refuses pour lien ignore non detachable.
+            out["apply_link_refusals"] = link_refused_count
+            # #DISK 28/11 : nombre de verdicts REMOVE au-dela de la borne
+            # --max-removals (deferres, non retires, non des echecs).
+            out["max_removals_deferred"] = max_removals_deferred
         print(json.dumps(out, indent=2, ensure_ascii=False))
     else:
         # Texte
@@ -4318,6 +4723,16 @@ def main() -> int:
             # `--max-pr-open-days`, la sortie texte est inchangee.
             if archive_refused_count:
                 print(f"  archive_refusals={archive_refused_count}", end="")
+            # #29365 : comme l'archive, la ligne ne s'allonge que si un
+            # retrait a ete refuse pour un lien ignore non detachable.
+            if link_refused_count:
+                print(f"  link_refusals={link_refused_count}", end="")
+            # #DISK 28/11 : la borne a deferre des retraits -- ne s'affiche
+            # que quand `--max-removals` est en jeu, sinon la ligne est
+            # inchangee.
+            if max_removals_deferred:
+                print(f"  max_removals_deferred={max_removals_deferred}",
+                      end="")
             print()
         else:
             print(render_text(statuses, dry_run=True,
