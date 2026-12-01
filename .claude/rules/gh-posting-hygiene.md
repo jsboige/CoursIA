@@ -1,6 +1,6 @@
 # Posting gh : corps de fichier via `-f` = chaîne littérale — formes sûres + garde post-POST
 
-S'applique à **toute lane qui poste un corps depuis un fichier** (commentaire d'issue/PR, review, edition de body) via `gh api` ou `gh pr comment`. Source : incident #16866 (3 occurrences mesurées, 2 sièges, 2 OS — Linux conteneur NanoClaw ET Windows po-2025).
+S'applique à **toute lane qui poste un corps depuis un fichier** (commentaire d'issue/PR, review, edition de body) via `gh api` ou `gh pr comment`. Source : incident #16866.
 
 ## Règle HARD 1 — jamais `-f body=@fichier`
 
@@ -21,7 +21,7 @@ Voir aussi le piège jumeau : **backticks dans un `-f body` / `--body` inline** 
 Après tout POST d'un corps de fichier, **relire le corps publié** et vérifier **deux prédicats** — un métrique, un structurel :
 
 1. **Longueur** : un corps < 100 caractères après un POST de fichier = le piège `-f body=@` a tiré.
-2. **Structure** (#17326) : le corps publié ne doit **pas parser en objet JSON portant une clé `body`** — c'est le payload JSON complet passé comme corps, le vrai corps échappé à l'intérieur d'une valeur de chaîne. Le corps publié est alors **long** (la garde de longueur est structurellement aveugle) et se présente comme un bloc JSON plausible. Instance mesurée : #17270 — le rouge `tag_required` accusait une discipline absente alors que le corps source de la lane était correct.
+2. **Structure** (#17326) : le corps publié ne doit **pas parser en objet JSON portant une clé `body`** — c'est le payload JSON complet passé comme corps, le vrai corps échappé à l'intérieur d'une valeur de chaîne. Le corps publié est alors **long** (la garde de longueur est structurellement aveugle) et se présente comme un bloc JSON plausible.
 
 ```bash
 gh api repos/jsboige/CoursIA/issues/comments/<id> --jq '.body | length'
@@ -53,10 +53,7 @@ L'organe couvre **les deux membres** de la famille — le littéral `@<path>` (c
 
 ## Incidents de référence
 
-Quatre occurrences mesurées sur 3 sièges et 2 OS — la classe n'est ni spécifique à un siège ni à
-un OS, elle frappe toute lane qui poste un corps de fichier via `-f`. Le récit détaillé (sièges,
-chemins, remédiation, le trompe-l'œil du rouge `tag_required` sur #17270/#17326) :
-[docs/reference/gh-posting-hygiene-detail.md](../../docs/reference/gh-posting-hygiene-detail.md).
+Quatre occurrences, 3 sièges, 2 OS — récit : [docs/reference/gh-posting-hygiene-detail.md](../../docs/reference/gh-posting-hygiene-detail.md).
 
 ## Voir aussi
 

@@ -404,3 +404,45 @@ def test_le_compte_rendu_publie_est_identique_au_rendu():
     tableaux = rep.rendre_tableaux(rapport, SCELLE, sorties)
     ecarts = rep.verifier(COMPTE_RENDU.read_bytes().decode("utf-8"), tableaux)
     assert ecarts == [], f"tableaux divergents du rendu : {ecarts}"
+
+
+def test_la_portee_du_drapeau_promotion_est_ecrite():
+    """Le drapeau `promotion` porte sa portee : un lecteur machine ne peut
+    pas le lire comme une passe valide."""
+    rapport = {"promotion": True, "passe_valide": False,
+               "genere_le": "2026-01-01T00:00:00+00:00"}
+    porte = rep.porter_promotion(rapport)
+    assert porte["promotion_portee"] == "critere_du_scelle"
+    # le champ est pose juste apres le drapeau qu'il cadre
+    cles = list(porte)
+    assert cles[cles.index("promotion") + 1] == "promotion_portee"
+    # aucune mesure n'est touchee
+    assert porte["passe_valide"] is False
+    assert porte["genere_le"] == "2026-01-01T00:00:00+00:00"
+    # l'operation est idempotente
+    assert rep.porter_promotion(porte) == porte
+
+
+def test_la_portee_demandee_remplace_celle_qui_est_deja_ecrite():
+    """`--valeur` est un contrat, pas une decoration : sur un rapport qui
+    porte deja le champ, la valeur demandee s'ecrit et reste a sa place."""
+    rapport = {"promotion": True, "promotion_portee": "critere_du_scelle",
+               "passe_valide": False}
+    porte = rep.porter_promotion(rapport, "PORTEE_DEMANDEE")
+    assert porte["promotion_portee"] == "PORTEE_DEMANDEE"
+    cles = list(porte)
+    assert cles[cles.index("promotion") + 1] == "promotion_portee"
+    assert porte["passe_valide"] is False
+    # le rapport d'entree n'est pas mute
+    assert rapport["promotion_portee"] == "critere_du_scelle"
+
+
+@pytest.mark.skipif(not ARTEFACTS.is_dir(),
+                    reason="artefact de la passe de reference absent du depot")
+def test_l_artefact_de_reference_donne_la_portee_de_promotion():
+    """L'artefact de la passe porte la portee, et la passe reste invalide :
+    `promotion: true` ne dit pas que la passe est valide."""
+    rapport, _ = _artefacts()
+    assert rapport["promotion_portee"] == "critere_du_scelle"
+    assert rapport["promotion"] is True
+    assert rapport["passe_valide"] is False
