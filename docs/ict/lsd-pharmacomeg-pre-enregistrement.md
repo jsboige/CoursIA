@@ -12,7 +12,7 @@
 
 **Méthode de lecture** : texte intégral extrait (16 pages), lu sur les Méthodes (p. 2-5) et les Résultats (p. 5-8). Chaque citation ci-dessous a été relue dans le passage source extrait.
 
-**Données** : *PharmacoMEG 1/f data*, Harvard Dataverse, licence CC0 1.0, 136 fichiers FieldTrip `.mat`, inventaire lu par l'API Dataverse. La notice rattache le dépôt à Muthukumaraswamy & Liley (2018, *NeuroImage*). Cette publication n'est ni archivée ni lue, et rien ne lui est attribué ici. Le sous-ensemble LSD compte **15 paires** `LSD_LSD_<id>.mat` / `LSD_PLA_<id>.mat`, soit 30 fichiers et 15,3 Go. Identifiants : `010514_1`, `010813_4`, `040914_1`, `040914_2`, `041213_1`, `070814_2`, `090714_2`, `140514_1`, `140514_2`, `200814_1`, `230911_1`, `240107_6`, `270613_1`, `290514_2`, `310714_1`.
+**Données** : *PharmacoMEG 1/f data*, Harvard Dataverse, licence CC0 1.0, 136 enregistrements FieldTrip `.mat`, inventaire lu par l'API Dataverse. La notice rattache le dépôt à Muthukumaraswamy & Liley (2018, *NeuroImage*). Cette publication n'est ni archivée ni lue, et rien ne lui est attribué ici. Le sous-ensemble LSD compte **15 paires** `LSD_LSD_<id>.mat` / `LSD_PLA_<id>.mat`, soit 30 enregistrements et 15,3 Go. Identifiants : `010514_1`, `010813_4`, `040914_1`, `040914_2`, `041213_1`, `070814_2`, `090714_2`, `140514_1`, `140514_2`, `200814_1`, `230911_1`, `240107_6`, `270613_1`, `290514_2`, `310714_1`.
 
 **Correspondance avec les enregistrements du papier (SUPPOSÉE, non établie).** Le papier analyse « MEG data from 17 participants collected by Carhart-Harris and colleagues », enregistrées avec « a CTF-275 system at 1200 Hz (0–300 Hz bandpass), with four excessively noisy sensors turned off », chaque enregistrement durant 7 minutes (p. 2). Le seul fichier dont la structure a été lue porte 271 canaux, 504 000 échantillons et 1200 Hz (§4bis). Or 275 − 4 = 271, et 504 000 / 1200 = 420 s = 7 min. La concordance est donc forte, mais elle reste une inférence : la notice ne nomme ni les participants, ni la condition (repos yeux fermés ? écoute musicale ?).
 
@@ -41,7 +41,7 @@ Quatre questions de réplication accompagnent la question principale : le signe 
 ### Substrat
 
 - **Données d'analyse** : les 15 paires LSD, niveau capteur, 271 gradiomètres axiaux, enregistrement entier (environ 420 s).
-- **Données de calibration, disjointes** : `TGB_PLA` (15 fichiers placebo d'une autre étude du dépôt), moins `240107_6`, seul identifiant commun avec le sous-ensemble LSD, soit **14 enregistrements**. Leur taille (366-368 Mo contre 509-515 Mo) suggère des enregistrements plus courts : SUPPOSÉ, à vérifier par G0.
+- **Données de calibration, disjointes** : `TGB_PLA` (15 enregistrements placebo d'une autre étude du dépôt), moins `240107_6`, seul identifiant commun avec le sous-ensemble LSD, soit **14 enregistrements**. Leur taille (366-368 Mo contre 509-515 Mo) suggère des enregistrements plus courts : SUPPOSÉ, à vérifier par G0.
 - **Lecture** : `ict/meg_fieldtrip.py` est étendu dans le commit fils par une fonction de lecture d'enregistrement entier qui garde les mêmes contrôles (étiquettes jointes par nom, `meggrad` en T, fréquence d'échantillonnage, axe de temps), avec tests. Les fichiers sont stockés hors dépôt et ne sont jamais commités.
 
 ### Prétraitement (gelé)
@@ -72,7 +72,7 @@ Il reprend celui du papier (p. 3-4), à deux écarts déclarés près.
 
 | Porte | Contenu | Échec |
 |---|---|---|
-| **G0** — structure | Les 30 fichiers LSD et les 14 fichiers de calibration se téléchargent, avec un MD5 conforme à Dataverse. Chacun se charge : `data.trial` en 271 × N, `fsample = 1200`, étiquettes CTF, ensembles d'étiquettes identiques au sein d'une paire. Pour les fichiers LSD, la lecture se limite aux formes, à la fréquence et aux étiquettes. | `NON CONCLUSIF_INSTRUMENT`. Si `TGB_PLA` n'est pas à 1200 Hz, la calibration passe sur `KET_PLA` moins `041213_1` et `240107_6` (16 fichiers), par amendement pré-exécution. |
+| **G0** — structure | Les 30 enregistrements LSD et les 14 enregistrements de calibration se téléchargent, avec un MD5 conforme à Dataverse. Chacun se charge : `data.trial` en 271 × N, `fsample = 1200`, étiquettes CTF, ensembles d'étiquettes identiques au sein d'une paire. Pour les fichiers LSD, la lecture se limite aux formes, à la fréquence et aux étiquettes. | `NON CONCLUSIF_INSTRUMENT`. Si `TGB_PLA` n'est pas à 1200 Hz, la calibration passe sur `KET_PLA` moins `041213_1` et `240107_6` (16 enregistrements), par amendement pré-exécution. |
 | **G1** — faisabilité | Sur la calibration : R² médian ≥ 0,90 ; pic alpha détecté dans ≥ 12/14 enregistrements ; ≥ 70 % des époques retenues en médiane. | Les **réglages du pipeline** (pas les bandes des prédictions) peuvent être amendés **avant** toute lecture LSD. Si le temps projeté de LZC concaténé sur 30 enregistrements dépasse 6 h, LZC passe à la moyenne par époque, par amendement pré-exécution. |
 | **G2** — objet | **P0a tenue** : la hausse globale de HFD existe. | P1, P2 et P6 sont **sans objet** ; verdict global `SANS OBJET` (§ Verdicts). |
 | **G3** — témoin positif | **P3-alpha** n'est pas `NON RÉPLIQUÉ` : le déplacement du pic alpha vers le haut (environ +2 Hz, Fig. 3A ; texte p. 8, décodage > 82 %) sert de témoin positif. | Verdict global `NON CONCLUSIF_SUBSTRAT` : la correspondance du substrat avec les enregistrements ou la condition du papier est mise en doute. L'échec de P3 est rapporté comme un résultat. |
@@ -137,7 +137,7 @@ Les carnets ICT-36c à ICT-36h montrent ce que chaque instrument peut et ne peut
 6. **Faible puissance statistique** : n = 15 paires, 30 échantillons pour le décodage. Un `INDÉTERMINÉ` ou un `INDÉCIS` sera souvent un manque de puissance et non une absence d'effet, et il se rapportera comme tel.
 7. **Le pont suppose un fond en loi de puissance pure.** Le plancher de bruit blanc des capteurs n'y figure pas, d'où la garde (b) de P2.
 8. **Erreurs sur les covariables.** `PPα_e` et `b_e` sont estimés sur des époques de 2 s, donc bruités. La régression sous-corrige, ce qui biaise P1 vers `SURVIT`. D'où le seuil exigeant S ≥ 0,5 et le bras d'appariement.
-9. **Aucune phénoménologie n'est mesurée.** Le papier a recueilli des échelles subjectives dans le scanner (p. 3, Supplementary Fig. S1) et a régressé les mesures neuronales sur ces échelles (p. 5, Supplementary Figs. S6-S7). Le manifeste public ne contient que les 136 fichiers MEG `.mat`, sans aucune échelle : cette régression ne peut pas être reproduite ici.
+9. **Aucune phénoménologie n'est mesurée.** Le papier a recueilli des échelles subjectives dans le scanner (p. 3, Supplementary Fig. S1) et a régressé les mesures neuronales sur ces échelles (p. 5, Supplementary Figs. S6-S7). Le manifeste public ne contient que les 136 enregistrements MEG `.mat`, sans aucune échelle : cette régression ne peut pas être reproduite ici.
 
 ## 7. Ce qui suit
 
