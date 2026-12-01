@@ -6,6 +6,13 @@ Source read in the archived copy of the post « Payorian cooperation is
 easy with Kripke frames » (transhumanist_atom_understander, Alignment
 Forum, 2026-03-09). Issue #29739, daughter of #26985.
 
+## Scope
+
+**Payor's lemma** itself — the arithmetical statement `□(□A → B) → A`
+quoted by the `Dynamics-04c` notebook — is **not** proved here. This
+module carries the **semantic** proof of cooperation that the post
+builds on a frame, and nothing more.
+
 ## What the source establishes, and how
 
 The Löbian FairBot cooperates when the opponent's cooperation is
@@ -121,8 +128,8 @@ theorem payor_fair_to_cooperateBot {P Q : F.World → Prop} {w : F.World}
 
 /-! ## Two Payorian FairBots cooperate with each other -/
 
-/-- **Payor's lemma** (form of the source, premises at the root): if the
-row player is a Payorian FairBot and if the opponent's clause is
+/-- **Mutual cooperation** (proof of the source, premises at the root):
+if the row player is a Payorian FairBot and if the opponent's clause is
 necessary at the root, the row player cooperates.
 
 Proof: we establish `□(□P → Q)` at the root. At a visible world `v`,

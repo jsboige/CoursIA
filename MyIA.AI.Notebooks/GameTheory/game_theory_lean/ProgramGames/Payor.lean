@@ -6,6 +6,13 @@ Source lue dans la copie archivée du billet « Payorian cooperation is easy
 with Kripke frames » (transhumanist_atom_understander, Alignment Forum,
 2026-03-09). Issue #29739, fille de #26985.
 
+## Périmètre
+
+Le **lemme de Payor** lui-même — l'énoncé arithmétique
+`□(□A → B) → A`, que le carnet `Dynamics-04c` cite — n'est **pas**
+prouvé ici. Ce module porte la preuve **sémantique** de la coopération
+que le billet construit sur un cadre, et rien de plus.
+
 ## Ce que la source établit, et comment
 
 Le FairBot löbien coopère quand la coopération de l'adversaire est
@@ -119,8 +126,8 @@ theorem payor_fair_to_cooperateBot {P Q : F.World → Prop} {w : F.World}
 
 /-! ## Deux FairBot payoriens coopèrent entre eux -/
 
-/-- **Lemme de Payor** (forme de la source, prémisses à la racine) : si
-le camp ligne est un FairBot payorien et si la clause de l'adversaire
+/-- **Coopération mutuelle** (preuve de la source, prémisses à la racine) :
+si le camp ligne est un FairBot payorien et si la clause de l'adversaire
 est nécessaire à la racine, le camp ligne coopère.
 
 Preuve : on établit `□(□P → Q)` à la racine. En un monde visible `v`,
