@@ -739,10 +739,29 @@ jobs:
             exit 0
           fi
 
-          gh pr view "$PR_NUMBER" --json body,additions,deletions,changedFiles > /tmp/pr_full.json 2>/tmp/pr_full.err || true
+          gh pr view "$PR_NUMBER" --json title,body,additions,deletions,changedFiles > /tmp/pr_full.json 2>/tmp/pr_full.err || true
           [ -s /tmp/pr_full.err ] && { echo "--- gh pr view stderr ---"; cat /tmp/pr_full.err; } || true
 
-          python3 scripts/check_trivial_diff.py --pr-json /tmp/pr_full.json > /tmp/trivial.json 2>/tmp/trivial.err || true
+          # Campaign cohort: only open PRs with the same explicit issue link and
+          # Grain lane can contribute; unavailable bulk reads fail closed to no finding.
+          gh pr list --state open --limit 1000 --json number,body,additions,deletions \
+            > /tmp/open_prs.json 2>/tmp/open_prs.err || printf '[]\n' > /tmp/open_prs.json
+          PR_NUMBER="$PR_NUMBER" python3 - <<'PY'
+          import json
+          import os
+          rows = json.load(open('/tmp/open_prs.json', encoding='utf-8'))
+          result = []
+          for row in rows:
+              if row.get('number') == int(os.environ['PR_NUMBER']):
+                  continue
+              if row.get('body') and row.get('additions') is not None and row.get('deletions') is not None:
+                  result.append({'number': row['number'], 'body': row['body'],
+                                 'changed_lines': row['additions'] + row['deletions']})
+          json.dump(result, open('/tmp/campaign_prs.json', 'w', encoding='utf-8'))
+          PY
+
+          python3 scripts/check_trivial_diff.py --pr-json /tmp/pr_full.json \
+            --campaign-prs-file /tmp/campaign_prs.json > /tmp/trivial.json 2>/tmp/trivial.err || true
 
           echo "--- detector output ---"
           cat /tmp/trivial.json 2>/dev/null || true
@@ -750,33 +769,44 @@ jobs:
 
           VERDICT=$(python3 -c "import json; print(json.load(open('/tmp/trivial.json')).get('verdict'))" 2>/dev/null || echo "None")
           case "$VERDICT" in
-            trivial|empty) : ;;
+            trivial|empty|campaign-thin) : ;;
             *)
               echo "Verdict trivial-diff : ${VERDICT} -- rien a signaler."
               gh pr edit "$PR_NUMBER" --remove-label trivial-diff-advisory 2>/dev/null || true
               gh pr edit "$PR_NUMBER" --remove-label empty-diff-advisory 2>/dev/null || true
-              # #15511 -- l'organe redevient vert : ses deux sections sont
-              # RETIREES. Rien n'est ecrit si elles n'existent pas.
+              gh pr edit "$PR_NUMBER" --remove-label campaign-thin-advisory 2>/dev/null || true
               python3 scripts/ci/advisory_sticky.py --pr "$PR_NUMBER" --organ trivial-diff-15740 --clear || true
               python3 scripts/ci/advisory_sticky.py --pr "$PR_NUMBER" --organ empty-diff-17359 --clear || true
+              python3 scripts/ci/advisory_sticky.py --pr "$PR_NUMBER" --organ campaign-thin-29604 --clear || true
               exit 0
               ;;
           esac
 
           REASON=$(python3 -c "import json; print(json.load(open('/tmp/trivial.json')).get('reason',''))" 2>/dev/null || echo "")
 
-          # #17359 : le verdict `empty` (PR a diff nul, tout genre confondu)
-          # partage cette posture advisory et ce mecanisme label+commentaire,
-          # avec sa propre sortie legitime -- restaurer le livrable ou fermer
-          # la PR, la ou un grain META trop fin doit fournir une fournee.
           # #15621 : description <= 100 caracteres sinon gh label create 404
           # en silence (check=False historique) -- longueur epinglee en dur ici.
-          if [ "$VERDICT" = "empty" ]; then
+          if [ "$VERDICT" = "campaign-thin" ]; then
+            LABEL=campaign-thin-advisory
+            LABEL_DESC="PR fine repetee dans une campagne, a regrouper (#29604)"
+            MARK="<!-- campaign-thin-29604 -->"
+            ORGAN=campaign-thin-29604
+            OTHER_ORGAN=trivial-diff-15740
+            SECOND_OTHER_ORGAN=empty-diff-17359
+            WARN_TAG="Campaign-thin"
+            TITLE="Campaign-thin advisory"
+            REF="#29604"
+            REASON=$(python3 -c "import json; print(json.load(open('/tmp/trivial.json')).get('campaign_thin_reason',''))" 2>/dev/null || echo "")
+            ACTION="La demande : regrouper le geste commun en fournee de sous-serie ou de classe. Le verdict est advisory et ne bloque pas le merge."
+            gh pr edit "$PR_NUMBER" --remove-label trivial-diff-advisory 2>/dev/null || true
+            gh pr edit "$PR_NUMBER" --remove-label empty-diff-advisory 2>/dev/null || true
+          elif [ "$VERDICT" = "empty" ]; then
             LABEL=empty-diff-advisory
             LABEL_DESC="PR a diff nul : aucun fichier livre, tout genre confondu (#17359)"
             MARK="<!-- empty-diff-17359 -->"
             ORGAN=empty-diff-17359
             OTHER_ORGAN=trivial-diff-15740
+            SECOND_OTHER_ORGAN=campaign-thin-29604
             WARN_TAG="Empty-diff"
             TITLE="Empty-diff advisory"
             REF="#17359"
@@ -788,6 +818,7 @@ jobs:
             MARK="<!-- trivial-diff-15740 -->"
             ORGAN=trivial-diff-15740
             OTHER_ORGAN=empty-diff-17359
+            SECOND_OTHER_ORGAN=campaign-thin-29604
             WARN_TAG="Trivial-diff"
             TITLE="Trivial-diff advisory"
             REF="#15740"
@@ -797,6 +828,7 @@ jobs:
 
           gh label create "$LABEL" --description "$LABEL_DESC" --color C2A76D --force || true
           gh pr edit "$PR_NUMBER" --add-label "$LABEL" 2>/dev/null || true
+          [ "$VERDICT" = "campaign-thin" ] && gh pr edit "$PR_NUMBER" --remove-label trivial-diff-advisory --remove-label empty-diff-advisory 2>/dev/null || true
 
           # #15511 -- UN SEUL commentaire collant par PR, une section par
           # organe (`scripts/ci/advisory_sticky.py`). L'upsert remplace le
@@ -814,6 +846,9 @@ jobs:
           python3 scripts/ci/advisory_sticky.py --pr "$PR_NUMBER" \
             --organ "$OTHER_ORGAN" --clear \
             || echo "::warning::${WARN_TAG} : section concurrente non retiree."
+          python3 scripts/ci/advisory_sticky.py --pr "$PR_NUMBER" \
+            --organ "$SECOND_OTHER_ORGAN" --clear \
+            || echo "::warning::${WARN_TAG} : seconde section concurrente non retiree."
 
           echo "::warning::${WARN_TAG} (${REF}) : ${REASON}"
           exit 0
