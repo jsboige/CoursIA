@@ -62,7 +62,9 @@ the lemma in that interface would be vacuously true there and would
 teach nothing. The model below is therefore the semantics of the
 source: worlds, a visibility relation, propositions read as predicates
 on worlds. The correspondence with real provability (the transitive,
-converse well-founded frames of GL) remains cited, not proved here.
+converse well-founded frames of GL) remains cited, not proved here. The
+witness frame itself is shown to be GL: `twoWorldFrame_trans` and
+`twoWorldFrame_converse_wf`.
 
 ## Reading the statements
 
@@ -188,5 +190,35 @@ theorem payor_mutual_needs_opponent :
     · intro h
       exact h twoWorldOther hsee hdead
   · exact (h twoWorldOther hsee).mpr (fun u hu _ => hnoExit u hu)
+
+/-! ## The bare form `□(□A → B) → A` is not valid -/
+
+/-- On the witness frame, visibility is transitive: no pair of arrows
+composes, `1` sees nothing. -/
+theorem twoWorldFrame_trans : IsTrans twoWorldFrame.World twoWorldFrame.sees := by
+  refine ⟨fun a b c hab hbc => ?_⟩
+  have h1 : b = (1 : Fin 2) := hab.2
+  have h0 : b = (0 : Fin 2) := hbc.1
+  rw [h1] at h0
+  exact absurd h0 (by decide : (1 : Fin 2) ≠ (0 : Fin 2))
+
+/-- On the witness frame, the converse relation is well-founded: only `0`
+has a predecessor (`1`), which has none. -/
+theorem twoWorldFrame_converse_wf :
+    WellFounded (fun a b : twoWorldFrame.World => twoWorldFrame.sees b a) := by
+  refine ⟨fun _ => Acc.intro _ (fun y hy => Acc.intro _ (fun z hz => ?_))⟩
+  have hy1 : y = (1 : Fin 2) := hy.2
+  rw [hy1] at hz
+  exact absurd hz.1 (by decide : (1 : Fin 2) ≠ (0 : Fin 2))
+
+/-- **Countermodel**: the bare form `□(□A → B) → A` is not valid on a
+GL frame. With `A` true in the other world only and `B` always true,
+`□(□A → B)` holds at the root and `A` is false there. -/
+theorem payor_bare_form_not_valid :
+    knec (fun v => (knec (fun v => v = twoWorldOther) v → True)) twoWorldRoot
+      ∧ ¬ (fun v => v = twoWorldOther) twoWorldRoot := by
+  refine ⟨fun _ _ _ => trivial, fun h => ?_⟩
+  have h2 : (0 : Fin 2) = 1 := h
+  exact absurd h2 (by decide)
 
 end ProgramGames_en

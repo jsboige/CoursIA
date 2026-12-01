@@ -60,7 +60,9 @@ cette interface y serait vrai de vacuité et n'apprendrait rien. Le
 modèle ci-dessous est donc la sémantique de la source : des mondes, une
 relation de visibilité, des propositions lues comme prédicats de mondes.
 La correspondance avec la prouvabilité réelle (les cadres transitifs
-converse bien fondés de la logique GL) reste citée, pas prouvée ici.
+converse bien fondés de la logique GL) reste citée, pas prouvée ici. Le
+cadre témoin, lui, est montré GL : `twoWorldFrame_trans` et
+`twoWorldFrame_converse_wf`.
 
 ## Lecture des énoncés
 
@@ -186,5 +188,35 @@ theorem payor_mutual_needs_opponent :
     · intro h
       exact h twoWorldOther hsee hdead
   · exact (h twoWorldOther hsee).mpr (fun u hu _ => hnoExit u hu)
+
+/-! ## La forme nue `□(□A → B) → A` n'est pas valide -/
+
+/-- Sur le cadre temoin, la visibilité est transitive : aucune paire de
+flèches ne se compose, `1` ne voit rien. -/
+theorem twoWorldFrame_trans : IsTrans twoWorldFrame.World twoWorldFrame.sees := by
+  refine ⟨fun a b c hab hbc => ?_⟩
+  have h1 : b = (1 : Fin 2) := hab.2
+  have h0 : b = (0 : Fin 2) := hbc.1
+  rw [h1] at h0
+  exact absurd h0 (by decide : (1 : Fin 2) ≠ (0 : Fin 2))
+
+/-- Sur le cadre témoin, la relation converse est bien fondée : seul `0`
+a un prédécesseur (`1`), qui n'en a aucun. -/
+theorem twoWorldFrame_converse_wf :
+    WellFounded (fun a b : twoWorldFrame.World => twoWorldFrame.sees b a) := by
+  refine ⟨fun _ => Acc.intro _ (fun y hy => Acc.intro _ (fun z hz => ?_))⟩
+  have hy1 : y = (1 : Fin 2) := hy.2
+  rw [hy1] at hz
+  exact absurd hz.1 (by decide : (1 : Fin 2) ≠ (0 : Fin 2))
+
+/-- **Contre-modele** : la forme nue `□(□A → B) → A` n'est pas valide
+sur un cadre de GL. Avec `A` vrai dans l'autre monde seulement et `B`
+toujours vrai, `□(□A → B)` tient a la racine et `A` y est faux. -/
+theorem payor_bare_form_not_valid :
+    knec (fun v => (knec (fun v => v = twoWorldOther) v → True)) twoWorldRoot
+      ∧ ¬ (fun v => v = twoWorldOther) twoWorldRoot := by
+  refine ⟨fun _ _ _ => trivial, fun h => ?_⟩
+  have h2 : (0 : Fin 2) = 1 := h
+  exact absurd h2 (by decide)
 
 end ProgramGames
