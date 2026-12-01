@@ -100,7 +100,7 @@ disponible* — l'opérateur W articule représentation et contrôle.
 [`ICT-23-PersonaCatastrophe-Python`](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-23-PersonaCatastrophe-Python.ipynb)
 (#5104, capstone Partie 1 CPU-only) est le **micro-analogue** des phénomènes Anthropic
 (*Inoculation Prompting*, novembre 2025, arXiv:2511.18397 — *rapporté* par le notebook,
-vérifié firsthand dans son en-tête). [`ICT-25-InoculationRL-Python`](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-17-InoculationRL-Python.ipynb)
+vérifié firsthand dans son en-tête). [`ICT-17-InoculationRL-Python`](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-17-InoculationRL-Python.ipynb)
 (#5105, capstone final) pousse l'inoculation jusqu'à GRPO à récompense *hackable* et au pont
 ICT ↔ PostTraining.
 
