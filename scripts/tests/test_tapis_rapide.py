@@ -187,13 +187,22 @@ def test_claims_vivant_perime_mien_et_borne():
     borne = etat(lec, 7)
     assert borne.ecart is None and borne.notes == [f"claim borne de {AUTRE}"]
     assert borne.occupes == [(AUTRE, "a/b/**")]  # le chemin entier, jamais tronque
-    # Le claim est ferme, mais le [RELEASED] d'il y a 1 h tient l'issue a l'ecart.
-    assert etat(lec, 6).ecart == "RELACHEE"
+    # Le claim est ferme ; le [RELEASED] d'il y a 1 h ne tient plus l'issue a
+    # l'ecart : une remise de main sans condition rend la main (#27726).
+    assert etat(lec, 6).ecart is None
 
 
-def test_relachee_trois_jours_puis_resservie():
-    """Mesure po-2023 du 13/11 : #17183, #13106, #7291 resservies a chaque lane
-    alors que leur dernier marqueur etait un [RELEASED] motive d'une autre lane."""
+def test_une_remise_de_main_sans_condition_ne_gele_plus():
+    """#27726 (30/11) : un [RELEASED] SANS condition ne gele plus le grain.
+
+    La regle RELACHEE (fenetre de 3 jours) est RETIREE : « je rends la main »
+    veut dire « le grain est prunable tout de suite ». Seule une remise qui
+    porte `attend:` (une PAUSE) ecarte encore le grain.
+
+    Mesure du 30/11, sur cinq issues REELLES relachees depuis moins de 3 jours
+    (#26707, #28082, #28707, #28647, #28951) : les cinq etaient `RELACHEE`
+    avant, aucune n'est ecartee apres.
+    """
     rendue = f"[RELEASED] lane {AUTRE} -- barriere reelle, mesuree"
     lec = lecture([
         issue(1, comments=[com(24, rendue)]),
@@ -203,19 +212,18 @@ def test_relachee_trois_jours_puis_resservie():
         issue(5, comments=[com(24, rendue), com(2, f"[NOT-DELIVERED] lane {LANE} -- reste B")]),
         issue(6, labels=["EPIC"], comments=[com(24, rendue)]),
     ])
-    e1 = etat(lec, 1)
-    assert e1.ecart == "RELACHEE" and AUTRE in e1.motif
-    assert etat(lec, 2).ecart is None          # au-dela de RELACHE_J jours
-    assert etat(lec, 3).ecart == "RECLAMEE"    # le dernier marqueur n'est plus le [RELEASED]
-    assert etat(lec, 4).ecart == "RELACHEE"    # ma propre lane l'a rendue : pas de retour
+    assert etat(lec, 1).ecart is None          # une remise de main rend la main
+    assert etat(lec, 2).ecart is None          # au-dela de 3 jours : comme avant
+    assert etat(lec, 3).ecart == "RECLAMEE"    # un claim posterieur reprend
+    assert etat(lec, 4).ecart is None          # ma propre lane : comme les autres
     assert etat(lec, 5).ecart is None          # un [NOT-DELIVERED] la rouvre
-    assert etat(lec, 6).ecart == "RELACHEE"    # un conteneur rendu aussi
+    assert etat(lec, 6).ecart is None          # un conteneur rendu aussi
 
 
 def test_pause_explicite_ecarte_sans_delai():
     """#27726 : un [RELEASED] qui porte `attend: #N` ecarte le grain SANS
-    delai. Au-dela des 3 jours de RELACHEE, la condition tient encore : la
-    cible citee (#27553) est ouverte."""
+    delai : la condition tient tant que la cible citee (#27553) est ouverte --
+    c'est elle qui decide, pas le temps."""
     pause = com(24 * 5, f"[RELEASED] lane {AUTRE} -- en attente du GO\nattend: #27553")
     lec = lecture([issue(1, comments=[pause]), issue(27553),
                    issue(2, comments=[com(24 * 5,
@@ -778,8 +786,16 @@ def test_tapis_rapide_ne_lance_aucun_processus():
 # `_publier` et le `_cache` de main, le `_servir_bloc` de la branche -- et les
 # trois lignes de commentaire qui documentent les deux releves). Le releve a
 # ete mesure sur l'arbre fusionne, pas sur `origin/main` nu.
+#
+# 30/11 (#27726) : la regle RELACHEE est RETIREE -- un [RELEASED] sans
+# condition ne gele plus rien (mesure du 30/11 : cinq issues REELLES
+# relachees depuis moins de 3 jours, toutes `RELACHEE` avant, aucune apres).
+# `tapis_attente.py` ne porte plus que la PAUSE (`attend:`) ;
+# `tapis_relache.py`, `tapis_relache_motif.py` et `tapis_relache_forme.py`
+# sont supprimes, et leurs tests avec eux. Le vocabulaire des motifs
+# d'echec d'outil est conserve dans docs/reference/tapis-rapide.md.
 
-@pytest.mark.parametrize(("nom", "plafond"), [("gh_bulk.py", 260), ("tapis_rapide.py", 524),
+@pytest.mark.parametrize(("nom", "plafond"), [("gh_bulk.py", 260), ("tapis_rapide.py", 495),
                                               ("tapis_marqueurs.py", 130),
                                               ("tapis_hors_flotte.py", 60),
                                               ("gh_cache.py", 130),
@@ -825,7 +841,7 @@ def test_tapis_rapide_ne_lance_aucun_processus():
                                               ("tapis_voie_leger.py", 40),
                                               ("tapis_acceptance.py", 300),
                                               ("tapis_assiette.py", 200),
-                                              ("tapis_attente.py", 88),
+                                              ("tapis_attente.py", 40),
                                               ("tapis_leger_texte.py", 80),
                                               ("tapis_cap_livraisons.py", 160),
                                               ("tapis_borne.py", 140),
