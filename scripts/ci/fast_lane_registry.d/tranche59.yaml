@@ -1,6 +1,6 @@
-# TRANCHE58 -- registre des gardes de la voie rapide (#29036, Epic #18703).
+# TRANCHE59 -- registre des gardes de la voie rapide (#29036, Epic #18703).
 #
-# TRANCHE 58 -- census des « carnets compliques » (organe #18703, issue #29036).
+# TRANCHE 59 -- census des « carnets compliques » (organe #18703, issue #29036).
 #
 # Garde NATIF : aucun workflow d'origine. `check_prose_walls.py` mesure les
 # criteres de l'Epic #18703 : une cellule markdown de plus de 4000 caracteres
@@ -19,7 +19,7 @@
 # Le nom porte 'advisory' : pr_gate.py range le check dans le seau advisory.
 # blocking=False : conclusion_for renvoie 'neutral' pour tout rc != 0 d'un
 # garde non bloquant -- le verdict reste lisible, il ne bloque pas.
-group: TRANCHE58
+group: TRANCHE59
 guards:
   -
     name: "Prose walls census (advisory, non-blocking)"
@@ -30,6 +30,6 @@ guards:
       - "scripts/notebook_tools/check_prose_walls.py"
       - "scripts/notebook_tools/tests/test_check_prose_walls.py"
       - "scripts/ci/fast_lane_registry.py"
-      - "scripts/ci/fast_lane_registry.d/tranche58.yaml"
+      - "scripts/ci/fast_lane_registry.d/tranche59.yaml"
     blocking: false
     absorbed: false
