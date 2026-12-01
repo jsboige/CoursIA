@@ -755,8 +755,11 @@ promis.
   moteur de traduction n'est pas branché. Ce corpus est la source de vérité du
   travail de traduction, et son [README](translations/README.md) décrit le
   schéma.
-- **Documents déjà bilingues** : les README de série existent en anglais à côté
-  de leur version française (`README.en.md`), là où la série a été traduite.
+- **Documents déjà bilingues** : des README de sous-série ou de dossier existent
+  en anglais à côté de leur version française (`README.en.md`), là où un dossier
+  a été traduit — par exemple
+  [`GameTheory/asymmetric_information_lean/`](MyIA.AI.Notebooks/GameTheory/asymmetric_information_lean/README.en.md).
+  Aucune série pédagogique n'a encore son README racine traduit.
 - **Dépôts de langue** : non créés. L'architecture cible — un dépôt de
   distribution par langue — est décrite dans
   [#1650](https://github.com/jsboige/CoursIA/issues/1650), avec un index par
