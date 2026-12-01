@@ -22,6 +22,8 @@ Un solveur **SAT** décide si une formule booléenne est satisfiable ; un solveu
 3. **Retrouver les mêmes problèmes d'une série à l'autre** — Sudoku, ordonnancement, coloration, cryptarithmes, énigme d'Einstein, planificateur de repas : la comparaison déclaratif/impératif se fait sur un terrain commun, et les mesures disent ce que l'encodage change.
 4. **Tenir un verdict pour ce qu'il est** — `unsat` démontre, `unknown` dépend du budget, un modèle est un témoin parmi d'autres ; et un cœur d'insatisfiabilité n'est minimal que si on le calcule.
 
+Ces idées se rencontrent dès les premiers exemples : une solution de triplets pythagoriciens est un témoin parmi d'autres, tandis qu'un ordonnancement sous `Optimize` demande la meilleure solution selon un objectif. Avec les chaînes, on peut chercher une valeur satisfaisant un motif plutôt que seulement reconnaître une valeur donnée ; avec les réels, la racine algébrique exacte ne se confond pas avec son approximation décimale. Dans l'énigme d'Einstein, nier un indice et obtenir `unsat` permet de vérifier qu'il découle déjà des autres.
+
 Z3 n'est qu'un point du spectre des solveurs : savoir le situer face à un backtracking, un CP-SAT ou une métaheuristique est précisément ce que les séries voisines (Sudoku, Search/CSP, Planners) enseignent — voir [Ponts avec les autres séries](#ponts-avec-les-autres-séries).
 
 ## Comment lire ce README — découverte
@@ -102,6 +104,21 @@ Le saut **SAT → SMT** : plutôt que d'encoder un problème en variables boolé
 | Étendre la bibliothèque | — | [20](Z3-Linq2Z3/20_Theorem_Rewriters.ipynb) | Des *rewriters* qui apprennent un prédicat métier à Z3.Linq ou retirent une contrainte |
 | Se réécrire sur preuve | [20](Z3-API/Z3-20-Machine-de-Goedel-Python.ipynb) | — | Une machine de Gödel jouet : le théorème cible prouvé par réfutation, le prix d'une amélioration non prouvable, le temps de preuve borné par `rlimit` |
 
+### Des exemples guidés aux questions ouvertes
+
+Les exemples guidés prolongent les modèles sans remplacer les exercices proposés au lecteur :
+
+- [Introduction Python](Z3-API/Z3-01-Introduction-Python.ipynb) : un triplet pythagoricien illustre la différence entre un modèle et une solution unique ; l'ordonnancement de tâches et l'allocation de ressources introduisent ensuite la minimisation et la maximisation avec `Optimize`.
+- [Chaînes et expressions régulières](Z3-API/Z3-04-Strings-Regex-Python.ipynb) : les contraintes de préfixe, suffixe, longueur et alphabet construisent une chaîne inconnue ; un autre exemple extrait l'extension d'un nom concret, tandis qu'une politique de mot de passe demande un témoin lisible dans le modèle.
+- [Arithmétique réelle](Z3-API/Z3-12-Real-Arithmetic-Python.ipynb) : la racine cubique positive de deux est représentée exactement ; la réfutation vérifie l'équation, contrairement à un calcul sur son affichage décimal approché.
+- [Énigme d'Einstein en C#](Z3-Linq2Z3/18_Einsteins_Riddle.ipynb) : un indice supplémentaire est confronté à sa négation ; le blocage itératif des modèles utilise l'API brute, puis une variante plus petite reprend la modélisation déclarative.
+
+### Du carnet à un outil réutilisable
+
+Le [service Sudoku](Z3-API/gateway/README.md) accepte une grille par `POST /sudoku/solve` et distingue une solution, des indices contradictoires et une entrée invalide. Son lanceur vérifie que le cœur est chargeable avant de démarrer : la disponibilité du descripteur du service ne suffit pas à prouver que le solveur répond. Le même carnet reste utilisable comme cours local.
+
+Le module [z3_instances.py](Z3-API/z3_instances.py) expose les encodages du graphe de Petersen et de `SEND + MORE = MONEY` pour les instruments qui les utilisent hors carnet. Sa parité avec les sorties des carnets est testée : cela permet de réutiliser une instance sans entretenir silencieusement une seconde copie de son modèle.
+
 ### Compagnons de Z3-API
 
 - [01b — Du style déclaratif LINQ au solveur Z3](Z3-API/Z3-01b-Style-Declaratif-Linq.ipynb) : le pont entre les deux séries, écrit en Python. Il part de l'idiome LINQ de Z3.Linq, le traduit en appels `Solver.add`, diagnostique un système insatisfiable par son noyau et termine sur une coloration de graphe.
@@ -149,12 +166,14 @@ La contrepartie est une couverture bornée de l'API du solveur. La série la mon
 
 ### Trois langages pour un même solveur
 
+Le [Sudoku à deux encodages en Rust](Z3-API/Z3-18-Sudoku-Modes-Rust.ipynb) rejoint les versions Python et C# : constantes nommées et tableau Z3 servent à exprimer la même grille, puis les solutions sont comparées case par case. Cette comparaison porte sur les solutions obtenues, sans établir à elle seule l'égalité des ensembles de solutions. En Rust, `Ast::eq` construit l'égalité symbolique, distincte de l'égalité structurelle du langage ; le carnet ne mesure pas de temps de résolution comparatif.
+
 | Pile | Où elle sert | Ce qu'elle montre |
 |------|--------------|-------------------|
 | Python, `z3-solver` | Tout le parcours de Z3-API, et le service HTTP du carnet 02 ([`gateway/`](Z3-API/gateway/README.md)) | Le solveur nu, avec la syntaxe la plus directe |
 | C#, `Microsoft.Z3` (NuGet) | Les jumeaux C# de Z3-API, et l'API brute de Z3-Linq2Z3 | Les mêmes appels en .NET ; l'écart avec le DSL quand on les compare à Z3.Linq |
 | C#, Z3.Linq | La série Z3-Linq2Z3 | Le théorème écrit comme une requête, vérifié par le compilateur |
-| Rust, crate `z3` | Les jumeaux Rust de Z3-API : ordonnancement (08), coloration (11), cœurs d'insatisfiabilité (13 et 13b), théorie des tableaux (17) | La même démonstration, rejouée sous evcxr avec la bibliothèque Z3 du poste |
+| Rust, crate `z3` | Les jumeaux Rust de Z3-API : ordonnancement (08), coloration (11), cœurs d'insatisfiabilité (13 et 13b), théorie des tableaux (17), Sudoku à deux encodages (18) | La même démonstration, rejouée sous evcxr avec la bibliothèque Z3 du poste |
 
 ### Les bibliothèques du répertoire
 
@@ -168,6 +187,8 @@ Le répertoire héberge aussi trois bibliothèques. [Z3.Linq](https://github.com
 - **Jumeaux C# de Z3-API** : .NET 9 et .NET Interactive ; le binding `Microsoft.Z3` se tire de NuGet dans la première cellule.
 - **Z3-Linq2Z3** : .NET 9 et .NET Interactive, plus les deux sous-modules, que l'on initialise par `git submodule update --init --recursive MyIA.AI.Notebooks/SymbolicAI/SMT/Z3.Linq MyIA.AI.Notebooks/SymbolicAI/SMT/Automata`. Les carnets chargent la bibliothèque depuis le dossier `.deploy/` du sous-module ; le [README de la série](Z3-Linq2Z3/README.md) donne les scripts de déploiement par plateforme et la table des symptômes.
 - **Jumeaux Rust** : le noyau Rust evcxr, dont l'installation et le piège Windows sont décrits dans [la référence des noyaux](../../../docs/reference/kernels-runtime.md#rust-notebooks-rust-via-evcxr). Le crate `z3` 0.23.0 est lié dynamiquement à la bibliothèque Z3 installée sur le poste ; la première cellule affiche la version effective.
+
+Pour les jumeaux C# de Z3-API sous Linux ou macOS Apple Silicon, le [chargeur natif](Z3-API/Z3NativeLoader.cs) cherche notamment `libz3` via `Z3_LIBRARY_PATH` ou le paquet Python `z3-solver` ; le dépannage détaillé figure dans le [README Z3-API](Z3-API/README.md#faq--troubleshooting). Pour les repas, le [téléchargeur de données](Z3-Linq2Z3/download_meal_data.py) prépare les sources nécessaires à la construction du cache ; les carnets de planification consomment ensuite les données préparées.
 
 Aucun carnet ne demande de GPU.
 
