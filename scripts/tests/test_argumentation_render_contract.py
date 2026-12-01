@@ -257,6 +257,21 @@ class TestTheTreatmentMeasure:
 
         assert reading.movements_treated == 1
 
+    def test_three_shared_words_in_a_row_do_not_count_as_treated(self):
+        """The window is four words, not two or three.
+
+        The prose borrows « par sa personne » and « par ses idées » from the
+        second unit and welds them with a word the unit does not use: its
+        longest common run is three words. A narrower window reads the
+        movement as treated.
+        """
+        prose = "L'orateur est jugé par sa personne et par ses idées."
+
+        reading = _reading(prose)
+
+        assert reading.movements_treated == 0
+        assert "Influence" in reading.untreated_movement_themes
+
     def test_a_non_attack_movement_is_recognised_by_its_vocabulary(self):
         evidence = SimpleNamespace(
             movements=[SimpleNamespace(theme="Les soutiens qui tiennent", arguments=[])]
