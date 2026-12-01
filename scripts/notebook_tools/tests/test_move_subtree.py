@@ -152,6 +152,57 @@ def test_notebook_refused_when_code_would_change(tmp_path):
     assert plan.refused == [f"{SRC}/Jauge/Jauge-03.ipynb"]
 
 
+def _sorted_registry() -> dict:
+    # Une cle du sous-arbre renommee sur place passerait devant `Probas/` :
+    # `SciencesCalcul/...` se trie apres `Probas/...`, `Physique/...` avant.
+    return {
+        "_comment": "registre trie par chemin",
+        "notebooks": {
+            "MyIA.AI.Notebooks/Config/a.ipynb": 1.0,
+            f"{SRC}/Jauge/Jauge-01.ipynb": 2.0,
+            "MyIA.AI.Notebooks/Probas/b.ipynb": 3.0,
+        },
+    }
+
+
+def test_sorted_json_registry_stays_sorted(tmp_path):
+    files = _base_files()
+    files["scripts/notebook_tools/registry.json"] = json.dumps(
+        _sorted_registry(), indent=2, ensure_ascii=False) + "\n"
+    repo = _repo(tmp_path, files)
+    plan = ms.build_plan(repo, SRC, DST)
+    out = plan.rewrites["scripts/notebook_tools/registry.json"][1]
+    keys = list(json.loads(out)["notebooks"])
+    assert keys == sorted(keys)
+    assert f"{DST}/Jauge/Jauge-01.ipynb" in keys
+    # la forme du fichier est celle de son organe : indent=2, saut final
+    assert out == json.dumps(json.loads(out), indent=2, ensure_ascii=False) + "\n"
+    assert not plan.refused
+
+
+def test_unsorted_json_keeps_its_order(tmp_path):
+    files = _base_files()
+    reg = {"notebooks": {"MyIA.AI.Notebooks/Probas/b.ipynb": 3.0,
+                         f"{SRC}/Jauge/Jauge-01.ipynb": 2.0}}
+    raw = json.dumps(reg, indent=2) + "\n"
+    files["scripts/notebook_tools/registry.json"] = raw
+    repo = _repo(tmp_path, files)
+    plan = ms.build_plan(repo, SRC, DST)
+    out = plan.rewrites["scripts/notebook_tools/registry.json"][1]
+    assert out == raw.replace(SRC, DST)  # reecriture au texte, ordre d'origine
+
+
+def test_sorted_json_not_canonical_is_refused(tmp_path):
+    files = _base_files()
+    # tri casse par la reecriture, mais forme non canonique (indent=3) :
+    # la reserialiser changerait tout le fichier, l'organe la refuse
+    files["scripts/notebook_tools/registry.json"] = json.dumps(
+        _sorted_registry(), indent=3) + "\n"
+    repo = _repo(tmp_path, files)
+    plan = ms.build_plan(repo, SRC, DST)
+    assert plan.refused == ["scripts/notebook_tools/registry.json"]
+
+
 def _nb_with_papermill(markdown: str, path: str) -> str:
     nb = json.loads(_nb(markdown))
     nb["metadata"] = {"papermill": {"input_path": path, "output_path": path}}

@@ -244,6 +244,64 @@ def _dump_nb(nb: dict) -> str:
     return json.dumps(nb, indent=1, ensure_ascii=False) + "\n"
 
 
+def _resort(orig, new):
+    """Retrie dans `new` chaque dictionnaire dont les cles etaient triees dans `orig`.
+
+    La reecriture au texte garde l'ordre des cles : `orig` et `new` se
+    parcourent donc en parallele, position par position. Rend
+    `(objet, change)`.
+    """
+    changed = False
+    if isinstance(orig, dict) and isinstance(new, dict) and len(orig) == len(new):
+        items = []
+        for (_ko, vo), (kn, vn) in zip(orig.items(), new.items()):
+            vn, c = _resort(vo, vn)
+            changed |= c
+            items.append((kn, vn))
+        okeys = list(orig)
+        if len(okeys) >= 2 and okeys == sorted(okeys):
+            ordered = sorted(items, key=lambda kv: kv[0])
+            if [k for k, _ in ordered] != [k for k, _ in items]:
+                changed = True
+            items = ordered
+        return dict(items), changed
+    if isinstance(orig, list) and isinstance(new, list) and len(orig) == len(new):
+        out = []
+        for vo, vn in zip(orig, new):
+            vn, c = _resort(vo, vn)
+            changed |= c
+            out.append(vn)
+        return out, changed
+    return new, changed
+
+
+def resort_json(raw: str, out: str) -> str | None:
+    """Garde triees les cles d'un JSON que la reecriture a desordonnees.
+
+    Un registre trie par chemin (`pedagogy_density_baseline.json`) le reste
+    apres le deplacement : une cle renommee sur place casserait l'ordre que
+    son organe ecrit et que ses tests verifient (mesure du deplacement de
+    Physique, #28764). Rend `out` tel quel si aucun ordre n'est casse, le JSON
+    retrie si le fichier d'origine est une serialisation canonique
+    (`json.dumps`, indent 1, 2 ou 4, UTF-8 litteral, saut final), et None
+    sinon : le fichier se regenere alors par son organe.
+    """
+    try:
+        orig_obj, new_obj = json.loads(raw), json.loads(out)
+    except json.JSONDecodeError:
+        return out
+    fixed, changed = _resort(orig_obj, new_obj)
+    if not changed:
+        return out
+    crlf = "\r\n" in raw
+    lf = raw.replace("\r\n", "\n")
+    for indent in (2, 1, 4):
+        if json.dumps(orig_obj, indent=indent, ensure_ascii=False) + "\n" == lf:
+            text = json.dumps(fixed, indent=indent, ensure_ascii=False) + "\n"
+            return text.replace("\n", "\r\n") if crlf else text
+    return None
+
+
 @dataclass
 class Plan:
     moves: list[tuple[str, str]] = field(default_factory=list)
@@ -291,6 +349,12 @@ def build_plan(repo: Path, src: str, dst: str) -> Plan:
                 out, n = fallback
                 if n == 0:
                     continue  # seules des metadonnees auraient change
+        elif p.endswith(".json"):
+            resorted = resort_json(raw, out)
+            if resorted is None:
+                plan.refused.append(p)
+                continue
+            out = resorted
         plan.rewrites[new_path] = (p, out, n)
     # Le jumeau d'un fichier genere (meme nom, autre extension : le `.json`
     # d'un rapport `.md`) sort du meme organe, meme sans en-tete qui le dise.
@@ -317,7 +381,8 @@ def report(plan: Plan, src: str, dst: str) -> None:
         for p in plan.generated:
             print(f"   {p}")
     if plan.refused:
-        print(f"== REFUS (une cellule de code changerait) : {len(plan.refused)}")
+        print(f"== REFUS (une cellule de code changerait, ou un JSON trie ne se "
+              f"reserialise pas a l'identique) : {len(plan.refused)}")
         for p in plan.refused:
             print(f"   {p}")
 
