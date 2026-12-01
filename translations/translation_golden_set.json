@@ -3115,8 +3115,8 @@
   },
   {
    "kind": "notebook",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-42-Independance-Arithmetique-BusyBeaver-Lean.ipynb",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-42-Independance-Arithmetique-BusyBeaver-Lean_en.ipynb",
+   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-42-Independance-Arithmetique-BusyBeaver-Lean-Python.ipynb",
+   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-42-Independance-Arithmetique-BusyBeaver-Lean-Python_en.ipynb",
    "sha1_fr": "a2f4cdf9cd9283d0bd7d4f0d22f517067448bda3",
    "sha1_en": "389832753ef181270f864763ca114917c0b16d51",
    "sources_sha1_fr": "30f7c30f57a28e2ad2303bb8790b78b69cd7fa2b",
