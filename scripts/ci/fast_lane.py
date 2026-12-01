@@ -89,6 +89,13 @@ from fast_lane_registry import TRANCHE57  # noqa: E402
 # masquait celui de #27544 et son garde sortait de la chaine.
 from fast_lane_registry import TRANCHE56  # noqa: E402
 
+# #29036 : tranche 58 (census des carnets compliques, garde advisory), isolee
+# comme les 53, 55, 56 et 57 -- meme raison : les tranches voisines sont
+# modifiees par d'autres PRs en vol, et une ligne isolee fusionne sans conflit.
+# La 58 et non une autre : les 54 a 57 sont deja prises sur origin/main
+# (#27611, #27544, #27676, #27132).
+from fast_lane_registry import TRANCHE58  # noqa: E402
+
 SHADOW_PREFIX = "fast-lane (ombre): "
 GUARD_TIMEOUT_S = 600
 # T-H (#25510) : pause avant la SEULE relance d'une publication refusee par
@@ -945,6 +952,9 @@ def main(argv: list[str] | None = None) -> int:
               # Rust) -- renumerotee le 27/11, TRANCHE56 etant pris par #27676
               # sur main ; ligne isolee, meme motif que les 53 a 56.
               + TRANCHE57
+              # #29036 : tranche 58 (census des carnets compliques, garde
+              # advisory) -- ligne isolee, meme motif que les 53 a 57.
+              + TRANCHE58
               + TRANCHE1 + TRANCHE2 + TRANCHE3 + TRANCHE4
               + TRANCHE5 + TRANCHE6 + TRANCHE7 + TRANCHE8 + TRANCHE9
               + TRANCHE10 + TRANCHE11 + TRANCHE12 + TRANCHE13 + TRANCHE14
