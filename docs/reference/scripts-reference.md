@@ -133,6 +133,12 @@ python scripts/notebook_tools/notebook_tools.py execute <notebook> --cell-by-cel
 | `verify_catalog_readme.py` | Vérifier cohérence catalogue ↔ README |
 | `count_notebooks_by_series.py`, `generate_parcours.py` | Comptage + génération de parcours |
 
+### Nommage canonique (canon #5081)
+| Script | Usage |
+|--------|-------|
+| `naming_canon.py` | Grammaire partagée du nommage (`INDEX_RE`, `LANG_SUFFIXES`, `SERIES_NUM_RE`, `index_key`, `strip_lang`) — source unique, importée par les instruments de nommage : aucune regex dupliquée |
+| `inventory_notebook_names.py` | Inventaire canonique des noms de carnets (canon #5081, W0 #15488). Mesure une révision (`--base <ref>`) : la liste **et** le contenu sont lus dans la révision (`git ls-tree` + `git cat-file --batch`), jamais dans l'arbre local — la mesure est une fonction de la révision seule (#23623). Chaque entrée porte sa classe (`conforme` / `rename_proposed` / `exception` / `ambigu`) **et la raison qui la fonde** (`reason`, code ASCII avant `:`) : un nom au nom canonique n'a pas à être rouvert pour savoir pourquoi il est dans la liste. Un noyau est « connu » quand son nom est dans la table des familles — langues du dépôt + noyaux d'environnement déclarés, chacun avec sa source publiée (`docs/reference/kernels-runtime.md`, `docs/reference/launch-buttons.md`, `COURSE_CATALOG.generated.json`, README de série) ; la table ne s'élargit que par mesure publiée, et un test relit chaque source citée. Un noyau lu et absent de la table reste `ambigu` (contrôle négatif conservé). Les carnets témoins du notebook-runner Docker sortent du corpus pédagogique par une règle de chemin explicite, jamais par déduction. `--json` (UTF-8) ou sortie humaine ; `--self-test` (contrôles positifs et négatifs, dont le noyau inconnu). La sortie porte l'**identité de l'instrument exécuté** (`instrument` : commit, empreinte du contenu, grammaire ; identité `None` quand le script est modifié non commité) : une mesure se publie avec elle, et une mesure ne se compare à une autre qu'à instrument identique. Tests : `scripts/notebook_tools/tests/test_inventory_notebook_names.py` |
+
 ### Qualité / conformité (règles C.1/C.2/C.3, anti-leak)
 | Script | Usage |
 |--------|-------|

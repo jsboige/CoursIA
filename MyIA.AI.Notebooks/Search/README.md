@@ -54,7 +54,7 @@ Au-delà de la méthodologie, cette série couvre des **applications réelles** 
 
 ### Phase 1 : Fondements de la recherche (Part 1, notebooks 1-7, ~7h)
 
-Le parcours commence par Search-1 (StateSpace) qui formalise les problèmes sous forme (S, s0, A, T, G) et Search-2 (Uninformed) qui couvre BFS, DFS, UCS et IDDFS. Search-3 (Informed) introduit les heuristiques et A\*, le cœur de la recherche guidée. Search-4 (LocalSearch) pivote vers l'optimisation locale (Hill Climbing, Simulated Annealing, Tabu Search), et Search-5 (GeneticAlgorithms) généralise avec les algorithmes évolutionnaires. Search-6 (AdversarialSearch) explore la recherche dans les jeux (Minimax, Alpha-Beta), et Search-7 (MCTS) va jusqu'à Monte Carlo Tree Search et les approches AlphaGo. À l'issue de cette phase, vous maîtrisez les trois grands paradigmes : exploration systématique, optimisation locale, et recherche dans les jeux.
+Le parcours commence par Search-1 (StateSpace) qui formalise les problèmes sous forme (S, s0, A, T, G) et Search-2 (Uninformed) qui couvre BFS, DFS, UCS et IDDFS. Search-3 (Informed) introduit les heuristiques et A\*, le cœur de la recherche guidée. Search-4 (LocalSearch) pivote vers l'optimisation locale (Hill Climbing, Simulated Annealing, Tabu Search), et Search-5 (GeneticAlgorithms) généralise avec les algorithmes évolutionnaires, écrits à la main avant d'être délégués aux bibliothèques DEAP et PyGAD (Search-5c), avec les stratégies d'évolution naturelle pour voisin (Search-5b). Search-6 (AdversarialSearch) explore la recherche dans les jeux (Minimax, Alpha-Beta), et Search-7 (MCTS) va jusqu'à Monte Carlo Tree Search et les approches AlphaGo. À l'issue de cette phase, vous maîtrisez les trois grands paradigmes : exploration systématique, optimisation locale, et recherche dans les jeux.
 
 ### Phase 2 : Programmation par contraintes (Part 2, CSP 1-6, ~6h)
 
@@ -94,6 +94,8 @@ Chaque notebook introduit un concept ou algorithme spécifique. Le tableau ci-de
 | 3 | Informed | Heuristiques admissibles et A\* : guider la recherche vers la solution |
 | 4 | LocalSearch | Abandonner la garantie pour l'efficacité : paysages de fitness et optima locaux |
 | 5 | GeneticAlgorithms | Populations, crossover, mutation : l'évolution comme métaheuristique — **piège déceptif Goldberg k-trap (k=4, L=20) [#6849]** : hill-climber bloqué 17/20, AG 20/20 via croisement |
+| 5b | NaturalEvolutionStrategies | Faire évoluer une **distribution** plutôt qu'une population : xNES et SNES, invariance par rotation, lien au rang-μ de CMA-ES |
+| 5c | Bibliotheques-Evolutives | Ce que DEAP et PyGAD décident à la place de l'auteur : registre d'opérateurs contre constructeur à paramètres, mesuré sur OneMax et Rastrigin 5D |
 | 6 | AdversarialSearch | Minimax, Alpha-Beta : chercher dans les jeux à deux joueurs |
 | 7 | MCTS-And-Beyond | Monte Carlo Tree Search et la révolution AlphaGo (MCTS + DQN) |
 | 8 | DancingLinks | Couverture exacte de Knuth : une structure de données transforme un algorithme |
@@ -350,6 +352,8 @@ Search/
 │   ├── Search-03-Informed.ipynb
 │   ├── Search-04-LocalSearch.ipynb
 │   ├── Search-05-GeneticAlgorithms.ipynb
+│   ├── Search-05b-NaturalEvolutionStrategies.ipynb   # NES : xNES/SNES, gradient naturel, invariance par rotation
+│   ├── Search-05c-Bibliotheques-Evolutives.ipynb     # DEAP (registre d'operateurs) et PyGAD (constructeur), OneMax + Rastrigin 5D
 │   ├── Search-06-AdversarialSearch.ipynb
 │   ├── Search-07-MCTS-And-Beyond.ipynb
 │   ├── Search-08-DancingLinks.ipynb

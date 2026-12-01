@@ -952,10 +952,10 @@ def _anchored_output_cells(
 ) -> list[tuple[int, str]]:
     """Return distant code outputs explicitly anchored by this markdown cell.
 
-    Cell references bind directly. A section reference binds only when exactly
-    one earlier code cell declares the same section in its source. Uniqueness
-    is deliberate: if several code cells could own the section/value, the
-    distant output stays unproven.
+    Cell references bind directly. A unique preceding Markdown section heading
+    anchors code cells until the next heading of the same or a higher level.
+    Existing unique source-declared section anchors remain supported. Ambiguous
+    or missing declarations leave the distant output unproven.
     """
     anchors: set[int] = set()
     for match in _CELL_ANCHOR_RE.finditer(prose):
@@ -970,15 +970,70 @@ def _anchored_output_cells(
 
     sections = {match.group(1) for match in _SECTION_ANCHOR_RE.finditer(prose)}
     for section in sections:
-        candidates = []
+        headings: list[tuple[int, int]] = []
+        heading_re = re.compile(r"(?im)^\s{0,3}(#+)\s+(.+?)\s*#*\s*$")
+        section_number_re = re.compile(
+            rf"(?i)(?:§\s*|\bsection\s+){re.escape(section)}(?![\d.])"
+        )
         for idx, cell in enumerate(cells[:markdown_cell]):
-            if cell.get("cell_type") != "code":
+            if cell.get("cell_type") != "markdown":
                 continue
-            source = "".join(cell.get("source", []) if isinstance(cell.get("source"), list) else [str(cell.get("source", ""))])
-            if re.search(rf"(?i)\bsection\s+{re.escape(section)}(?![\d.])", source):
-                candidates.append(idx)
-        if len(candidates) == 1:
-            anchors.add(candidates[0])
+            source = "".join(
+                cell.get("source", [])
+                if isinstance(cell.get("source"), list)
+                else [str(cell.get("source", ""))]
+            )
+            for heading in heading_re.finditer(source):
+                text = heading.group(2)
+                match = section_number_re.search(text)
+                if not match:
+                    # Accept conventional numbered headings such as "4.2 Title".
+                    match = re.match(r"^\s*" + re.escape(section) + r"(?:\s*[.):-]|\s+)", text)
+                if match:
+                    headings.append((idx, len(heading.group(1))))
+        if not headings:
+            # Keep the established source-declared form as a compatibility
+            # path; markdown headings take precedence when present.
+            declared_cells = []
+            for idx, cell in enumerate(cells[:markdown_cell]):
+                if cell.get("cell_type") != "code":
+                    continue
+                source = "".join(
+                    cell.get("source", [])
+                    if isinstance(cell.get("source"), list)
+                    else [str(cell.get("source", ""))]
+                )
+                if re.search(
+                    rf"(?i)\bsection\s+{re.escape(section)}(?![\d.])",
+                    source,
+                ):
+                    declared_cells.append(idx)
+            if len(declared_cells) == 1:
+                anchors.add(declared_cells[0])
+            continue
+        if len(headings) != 1:
+            continue
+
+        heading_cell, heading_level = headings[0]
+        section_end = markdown_cell
+        for idx in range(heading_cell + 1, markdown_cell):
+            cell = cells[idx]
+            if cell.get("cell_type") != "markdown":
+                continue
+            source = "".join(
+                cell.get("source", [])
+                if isinstance(cell.get("source"), list)
+                else [str(cell.get("source", ""))]
+            )
+            next_heading = re.search(r"(?m)^\s{0,3}(#+)\s+", source)
+            if next_heading and len(next_heading.group(1)) <= heading_level:
+                section_end = idx
+                break
+
+        anchors.update(
+            idx for idx in range(heading_cell + 1, section_end)
+            if cells[idx].get("cell_type") == "code"
+        )
 
     result = []
     for idx in sorted(anchors):
@@ -1444,7 +1499,7 @@ def _ratio_supported_percent(raw: str, norm: str, int_values: frozenset[int]) ->
     return False
 
 
-def check_notebook(path: Path) -> dict:
+def check_notebook(path: Path, window: int = WINDOW) -> dict:
     """Scan a single notebook. Returns a structured dict compatible with
     JSON serialization (so the script can be consumed by CI gates)."""
     try:
@@ -1454,6 +1509,15 @@ def check_notebook(path: Path) -> dict:
             "path": str(path),
             "verdict": "ERROR",
             "errors": [f"json.loads failed: {e}"],
+            "findings": [],
+            "relational_claims": [],
+        }
+
+    if window < 1:
+        return {
+            "path": str(path),
+            "verdict": "ERROR",
+            "errors": ["window must be a positive integer"],
             "findings": [],
             "relational_claims": [],
         }
@@ -1510,7 +1574,7 @@ def check_notebook(path: Path) -> dict:
         for j in range(idx - 1, -1, -1):
             if cells[j].get("cell_type") == "code":
                 prev_code_idxs.append(j)
-                if len(prev_code_idxs) >= WINDOW:
+                if len(prev_code_idxs) >= window:
                     break
 
         output_texts: list[tuple[int, str]] = []
@@ -1666,10 +1730,17 @@ def check_notebook(path: Path) -> dict:
                 _CELL_ANCHOR_RE.search(claim_scope)
                 or _SECTION_ANCHOR_RE.search(claim_scope)
             )
+            fallback_outputs = earlier_outputs
+            if window != WINDOW:
+                allowed_cells = set(prev_code_idxs)
+                fallback_outputs = [
+                    (cell_idx, text) for cell_idx, text in earlier_outputs
+                    if cell_idx in allowed_cells
+                ]
             if not anchor_named and any(
                 norm in _normalize_output_text(text)
                 or _fuzzy_present(norm, text)
-                for _, text in earlier_outputs
+                for _, text in fallback_outputs
             ):
                 continue
             # #24289 famille 3: the value is DERIVED in plain sight
@@ -1733,6 +1804,7 @@ def check_notebook(path: Path) -> dict:
     return {
         "path": str(path),
         "verdict": verdict,
+        "window_size": window,
         "findings": findings,
         "derived_claims": derived_claims,
         "relational_claims": relational_claims,
@@ -2050,6 +2122,8 @@ def main() -> int:
     ap.add_argument("--json", action="store_true", dest="as_json",
                     help="JSON output (one result per notebook)")
     args = ap.parse_args()
+    if args.window < 1:
+        ap.error("--window must be a positive integer")
 
     results: list[dict] = []
     for nb_path in args.notebooks:
@@ -2063,7 +2137,7 @@ def main() -> int:
                 "relational_claims": [],
             })
             continue
-        results.append(check_notebook(p))
+        results.append(check_notebook(p, window=args.window))
 
     if args.as_json:
         print(json.dumps(results, ensure_ascii=False, indent=2))
