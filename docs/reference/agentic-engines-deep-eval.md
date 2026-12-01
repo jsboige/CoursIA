@@ -463,6 +463,8 @@ Le pilote reporte ses LOC self-mesurées dans la trace (ligne `LOC PILOT`).
 
 Traces : [`out-P1-sk-distillation-vllm.txt`](../../MyIA.AI.Notebooks/GenAI/SemanticKernel/eval-pilots/traces/out-P1-sk-distillation-vllm.txt) · [`out-P2-maf-distillation-vllm.txt`](../../MyIA.AI.Notebooks/GenAI/SemanticKernel/eval-pilots/traces/out-P2-maf-distillation-vllm.txt) · [`out-P3-adk-distillation-vllm.txt`](../../MyIA.AI.Notebooks/GenAI/SemanticKernel/eval-pilots/traces/out-P3-adk-distillation-vllm.txt).
 
+**Limite de la trace SK historique** : son comparateur extrayait `DECISION` plutôt que `ACCEPTE` ou `RESIDUEL`. Son indicateur `OK` ne vérifiait donc pas le type de décision. Les deux lignes de décision imprimées dans cette trace sont toutes deux `ACCEPTE tour 1` : leur concordance est vérifiable par lecture, indépendamment de cet indicateur. Le comparateur a été corrigé pour les exécutions futures ; aucune nouvelle exécution n'est revendiquée ici.
+
 **Ce que la comparaison établit**
 
 - **Convergence structurelle sur une charge non dégénérée** : les trois moteurs produisent la **même** séquence d'auteurs (producteur → critique → arbitre), le **même** nombre de tours (1), le **même** type de décision (`ACCEPTE`) et le **même** tour d'arbitrage (1) — sur une charge 3,9× plus grosse que la fixture et, surtout, **non tronquée** : la branche RÉVISION n'y est pas forcée. Le déterminisme structurel (tours, type de décision, tour d'arbitrage) est `OK` dans les trois sur deux runs consécutifs.
