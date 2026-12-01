@@ -661,7 +661,8 @@ def test_la_prise_en_charge_ne_lit_plus_les_citations(monkeypatch):
         return {7: _issue(7)}
 
     monkeypatch.setattr(tpe.gh_bulk, "lire_citations_mergees", interdiction)
-    monkeypatch.setattr(tpe.gh_bulk, "lire_prs_ouvertes", lambda run: [])
+    monkeypatch.setattr(tpe.gh_prs_cache, "lire_prs_partagees",
+                        lambda run, jours=45: [])
     monkeypatch.setattr(tq.tapis_lot.gh_selection, "qualifier", faux_qualifier)
     rapport = tpe.main(["--issue", "7", "--lane", LANE], run=_run_faux([]))
     assert rapport == 0

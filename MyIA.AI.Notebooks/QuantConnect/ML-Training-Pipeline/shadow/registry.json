@@ -180,6 +180,55 @@
       "params": {},
       "fee_model": "modèle de frais par défaut de Lean pour ce courtier (IBKR Margin)",
       "fingerprint": "cbde5f3e5b5743d5"
+    },
+    {
+      "id": "halloween-v3",
+      "kind": "qc",
+      "sha": "bb8e7e2d84bdd1de3abbf41388748c01cd027526",
+      "frozen_on": "2026-11-28",
+      "entrypoint": "MyIA.AI.Notebooks/QuantConnect/projects/HalloweenIndicator-QC:40124236",
+      "params": {},
+      "fee_model": "modèle de frais par défaut de Lean pour le courtier déclaré, compte sur marge",
+      "fingerprint": "c77ef1c49dabe2e1"
+    },
+    {
+      "id": "btc-gate-settled",
+      "kind": "qc",
+      "sha": "bb8e7e2d84bdd1de3abbf41388748c01cd027526",
+      "frozen_on": "2026-11-28",
+      "entrypoint": "MyIA.AI.Notebooks/QuantConnect/projects/BitcoinRegimeGate-QC:40124387",
+      "params": {
+        "mode": "gate",
+        "execution": "settled"
+      },
+      "fee_model": "modèle de frais de Lean du courtier déclaré (actions US), sans majoration pour Xetra",
+      "fingerprint": "36b61357f075b801"
+    },
+    {
+      "id": "etf-rotation",
+      "kind": "local",
+      "sha": "cacfaf9e34f7ff99b68e928b418b72d6aeda44bb",
+      "frozen_on": "2026-12-01",
+      "entrypoint": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/scripts/shadow_etf_rotation.py:etf_rotation",
+      "params": {
+        "top": 2,
+        "look": 9,
+        "skip": 1,
+        "band": 0.02,
+        "fee": 0.001
+      },
+      "fee_model": "10 bps de la valeur échangée, ligne d'attente comprise (frais courants des ETF déjà dans les cours)",
+      "fingerprint": "d831972e312347a3"
+    },
+    {
+      "id": "drk-kernel-v3",
+      "kind": "qc",
+      "sha": "cacfaf9e34f7ff99b68e928b418b72d6aeda44bb",
+      "frozen_on": "2026-12-01",
+      "entrypoint": "MyIA.AI.Notebooks/QuantConnect/projects/DeterministicRiskKernel-QC:40124593",
+      "params": {},
+      "fee_model": "5 points de base par côté (ProportionalFeeModel)",
+      "fingerprint": "4263761d0b31591e"
     }
   ]
 }
