@@ -10,10 +10,28 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from lean_runner import LeanRunner, LeanResult
-from semantic_kernel.functions import kernel_function
-
+# `state` passe en premier : il localise `lean_runner.py` et met son dossier
+# sur `sys.path`.
 from .state import ProofState, ProofStrategy
+
+try:
+    from lean_runner import LeanRunner, LeanResult
+except ImportError:
+    LeanRunner = None
+    LeanResult = None
+
+# Import sans effet de bord : sur un poste sans `semantic_kernel`, le paquet
+# s'importe quand meme et `kernel_function` devient un decorateur neutre.
+try:
+    from semantic_kernel.functions import kernel_function
+except ImportError:
+    def kernel_function(description="", name=None):
+        def decorator(func):
+            func._sk_function = True
+            func._sk_description = description
+            func._sk_name = name or func.__name__
+            return func
+        return decorator
 
 
 # --- cellule 8 ---
@@ -492,16 +510,3 @@ class LeanVerificationPlugin:
             "exec_time_ms": round(exec_time, 2),
             "applied_tactics": all_tactics
         }, indent=2, ensure_ascii=False)
-
-# Creer l'état et le runner
-test_state = ProofState(theorem_statement="theorem test_add (n : Nat) : n + 0 = n")
-runner = LeanRunner(backend="subprocess", timeout=30)
-
-# Instancier les plugins
-state_plugin = ProofStateManagerPlugin(test_state)
-search_plugin = LeanSearchPlugin(runner)
-tactic_plugin = LeanTacticPlugin()
-verif_plugin = LeanVerificationPlugin(runner)
-lemmas = search_plugin.search_mathlib_lemmas("addition zero", max_results=3)
-tactics = tactic_plugin.generate_tactics("n + 0 = n", difficulty="simple")
-result = verif_plugin.verify_proof("theorem test_rfl : 2 + 2 = 4", "rfl")

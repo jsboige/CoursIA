@@ -152,8 +152,23 @@ IMPORTANT:
 # Detection de Semantic Kernel
 # =============================================================================
 
-SK_AVAILABLE = False
-ANTHROPIC_AVAILABLE = False
+# La detection vit ici, pas dans le carnet : chaque cellule recharge le paquet par
+# un import etoile, donc un drapeau fixe par une cellule serait ecrase a la suivante.
+try:
+    from semantic_kernel import Kernel
+    from semantic_kernel.agents import ChatCompletionAgent
+    from semantic_kernel.connectors.ai import FunctionChoiceBehavior
+    from semantic_kernel.connectors.ai.open_ai import OpenAIChatCompletion
+    from semantic_kernel.functions import KernelArguments
+    SK_AVAILABLE = True
+except ImportError:
+    SK_AVAILABLE = False
+
+try:
+    from semantic_kernel.connectors.ai.anthropic import AnthropicChatCompletion
+    ANTHROPIC_AVAILABLE = True
+except ImportError:
+    ANTHROPIC_AVAILABLE = False
 
 # --- cellule 21 ---
 
@@ -791,7 +806,7 @@ def _create_llm_service(service_name: str):
     Cree le service LLM en fonction du provider configure.
 
     Args:
-        service_name: Nom du service ("OpenAI", "Anthropic", "OpenRouter")
+        service_name: Nom du service ("OpenAI", "Anthropic", "OpenRouter", "Claudish")
 
     Returns:
         Tuple (service, service_id, model_name)
@@ -831,6 +846,26 @@ def _create_llm_service(service_name: str):
         )
         return service, "openrouter", model
 
+    elif service_name == "claudish":
+        # Claudish : la facade du cluster devant les providers de souscription
+        # (forme de reference du depot, cf docs/genai/claudish-consumer-perimeter.md).
+        # Sans repli sur une cle marchande : un repli enverrait le credential
+        # d'un fournisseur au mauvais hote.
+        api_key = os.getenv("CLAUDISH_PROXY_KEY")
+        if not api_key:
+            raise ValueError("CLAUDISH_PROXY_KEY not set in environment")
+        base_url = os.getenv("CLAUDISH_BASE_URL", "https://models.myia.io/v1")
+        model = os.getenv("CLAUDISH_CHAT_MODEL_ID", "glm-5.3")
+        print(f"[LLM Provider] Claudish - Model: {model} - Base URL: {base_url}")
+        from openai import AsyncOpenAI
+        client = AsyncOpenAI(api_key=api_key, base_url=base_url)
+        service = OpenAIChatCompletion(
+            service_id="claudish",
+            ai_model_id=model,
+            async_client=client
+        )
+        return service, "claudish", model
+
     else:
         # OpenAI (default)
         api_key = os.getenv("OPENAI_API_KEY")
@@ -851,12 +886,15 @@ def _create_sk_agents(plugins: Dict[str, Any], state: ProofState) -> Dict[str, A
     Cree les agents avec Semantic Kernel ChatCompletionAgent.
 
     Utilise:
-    - Le service LLM configure via GLOBAL_LLM_SERVICE (OpenAI, Anthropic, OpenRouter)
+    - Le service LLM configure via GLOBAL_LLM_SERVICE (OpenAI, Anthropic, OpenRouter, Claudish)
     - FunctionChoiceBehavior.Auto() pour le function calling automatique
     - Les plugins existants sont passes aux agents
 
     Configuration via .env:
-        GLOBAL_LLM_SERVICE: "OpenAI" | "Anthropic" | "OpenRouter" (defaut: "Anthropic")
+        GLOBAL_LLM_SERVICE: "OpenAI" | "Anthropic" | "OpenRouter" | "Claudish" (defaut: "Anthropic")
+
+    Pour Claudish (facade du cluster, providers de souscription):
+        CLAUDISH_PROXY_KEY, CLAUDISH_BASE_URL, CLAUDISH_CHAT_MODEL_ID
 
     Pour OpenAI:
         OPENAI_API_KEY, OPENAI_CHAT_MODEL_ID
@@ -908,29 +946,3 @@ def _create_sk_agents(plugins: Dict[str, Any], state: ProofState) -> Dict[str, A
 
     print(f"\nCrees {len(agents)} agents SK avec provider {llm_service_name} et modele {model}")
     return agents
-
-# Creer l'environnement
-test_state = ProofState(
-    theorem_statement="theorem add_zero (n : Nat) : n + 0 = n",
-    current_goal="n + 0 = n"
-)
-runner = LeanRunner(backend="subprocess", timeout=30)
-
-# Creer les plugins
-plugins = {
-    "state": ProofStateManagerPlugin(test_state),
-    "search": LeanSearchPlugin(runner),
-    "tactic": LeanTacticPlugin(),
-    "verification": LeanVerificationPlugin(runner)
-}
-
-# Determiner le mode de fonctionnement
-# Vérifier si au moins un provider LLM est configure
-llm_service = os.getenv("GLOBAL_LLM_SERVICE", "Anthropic").lower()
-has_api_key = False
-
-USE_SK = SK_AVAILABLE and has_api_key
-USE_SIMULATION = not USE_SK  # Simulation si SK non disponible ou pas de cle API
-
-# Creer les agents
-agents = create_agents(plugins, test_state, use_sk=USE_SK, use_simulation=USE_SIMULATION)

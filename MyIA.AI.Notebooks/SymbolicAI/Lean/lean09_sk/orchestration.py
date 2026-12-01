@@ -12,7 +12,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from .agents import SimpleAgent, create_agents
+from .agents import SK_AVAILABLE, SimpleAgent, create_agents
 from .state import ProofPhase, ProofState
 
 
@@ -76,6 +76,7 @@ class ProofAgentGroupChat:
         # Creer l'historique de chat partage entre les agents
         chat_history = ChatHistory()
         chat_history.add_user_message(initial_message)
+        failed_turns = 0
 
         current_message = initial_message
         agent_order = ["SearchAgent", "TacticAgent", "VerifierAgent", "CriticAgent", "CoordinatorAgent"]
@@ -136,6 +137,7 @@ class ProofAgentGroupChat:
             except Exception as e:
                 import traceback
                 response_text = f"Erreur agent {agent_name}: {str(e)}"
+                failed_turns += 1
                 if verbose:
                     print(f"  [ERROR] {e}")
                     traceback.print_exc()
@@ -167,6 +169,13 @@ class ProofAgentGroupChat:
 
             current_message = response_text
 
+        # Un fournisseur qui refuse chaque tour (cle desactivee, quota epuise) ne
+        # doit pas se lire comme une session terminee : la cellule echoue.
+        if failed_turns == self.state.iteration_count:
+            raise RuntimeError(
+                f"aucun tour n'a repondu : le fournisseur LLM a refuse les {failed_turns} appels "
+                "(voir la premiere trace ci-dessus)"
+            )
         if verbose:
             print("\n" + "=" * 70)
             total_time = (datetime.now() - session_start).total_seconds()

@@ -4,6 +4,7 @@ import asyncio
 import json
 import os
 import sys
+import warnings
 import time
 import uuid
 from datetime import datetime
@@ -67,7 +68,8 @@ if not notebook_dir:
 
 if not notebook_dir:
     notebook_dir = Path.cwd()
-    print(f"[WARN] lean_runner.py non trouve, fallback sur: {notebook_dir}")
+    warnings.warn("lean_runner.py non trouve, fallback sur le repertoire courant",
+                  stacklevel=2)
 
 # --- Importer lean_runner.py ---
 if notebook_dir and str(notebook_dir) not in sys.path:
