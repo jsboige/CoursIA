@@ -171,7 +171,13 @@ EXTRA_SELECTORS: dict[str, tuple[str, ...]] = {
     # une ancre __file__ (SCRIPT_DIR = parents[2] / "ci") -- le relogement V3
     # de quarto_csharp_kernel_fix.py en scripts/ci/ a cree cette arete, que la
     # derivation parent-dir ne voit pas (garde #22468).
-    "scripts/notebook_tools/tests": ("scripts/ci/",),
+    # arete #28892 : test_twin_attestation_squash.py relit
+    # scripts/coordination/merge_ready.py via une ancre __file__ (parents[2])
+    # pour y charger merge_ready.twin_attestation_reason -- #29363
+    "scripts/notebook_tools/tests": (
+        "scripts/ci/",
+        "scripts/coordination/merge_ready.py",
+    ),
     "scripts/lean/tests": ("scripts/ci/",),
     "scripts/translation/tests": ("scripts/ci/",),
 }
