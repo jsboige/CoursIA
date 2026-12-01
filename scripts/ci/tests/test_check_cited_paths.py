@@ -198,6 +198,22 @@ def test_un_prefixe_de_sortie_est_excuse(depot):
                                 "results/mesure.json")] == C.EXCL_SORTIE_PREFIXE
 
 
+def test_le_scratch_du_depot_est_excuse(depot):
+    """``.tmp/`` est le scratch du depot : un chemin qui y designe une sortie.
+
+    Mesure : ``scripts/ci/heavy_batch.py`` et
+    ``scripts/notebook_tools/pyodide_browser_run.py`` citent tous deux un plan
+    ou un lot qu'ils ecrivent dans ce scratch -- ces citations n'ont aucune
+    chance de resoudre, puisque rien n'y est versionne.
+    """
+    _ecrire(depot, "scripts/outil.py",
+            "# le plan .tmp/plan.json est conserve tel quel\nx = 1\n")
+    resultat = C.scan(depot)
+    assert _cibles(resultat) == set()
+    assert _familles(resultat)[("scripts/outil.py",
+                                ".tmp/plan.json")] == C.EXCL_SORTIE_PREFIXE
+
+
 def test_un_arbre_tiers_est_excuse(depot):
     """Un premier segment hors de notre arbre designe l'arbre d'un tiers."""
     _ecrire(depot, "docs/page.md", "Voir upstream/docs/absent.md\n")

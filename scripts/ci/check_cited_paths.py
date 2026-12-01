@@ -134,10 +134,15 @@ EXCL_SORTIE_PREFIXE = "sortie-prefixe"
 OUTIL_EMBARQUE_COMPONENTS = DOCS.REPO_SCOPE_SKIP_COMPONENTS
 
 # Repertoires de sortie : le chemin ne designe pas un fichier existant, il
-# designe ce que le code va ecrire.
+# designe ce que le code va ecrire. `.tmp/` est le scratch du depot
+# (gitignore) : un chemin qui y designe une sortie, jamais un fichier livre --
+# mesure : `scripts/ci/heavy_batch.py` et
+# `scripts/notebook_tools/pyodide_browser_run.py` citent tous deux un plan ou
+# un lot qu'ils ecrivent dans ce scratch.
 SORTIE_PREFIXES = (
     "results/", "resultats/", "outputs/", "output/", "persist/",
     "tts_output/", "output_analytique/", "artifacts/", "cache/",
+    ".tmp/",
 )
 
 # Familles d'exclusion, dans l'ordre d'application. L'ordre compte : une
@@ -330,8 +335,9 @@ def resout(target: str, rel_source: str, root: Path) -> bool:
     depot. C'est la convention usuelle des chemins relatifs (`scripts/...`
     cite depuis une serie designe le `scripts/` de CETTE serie, pas celui de
     la racine), et c'est ce qui distingue une citation resolue d'une citation
-    morte : sans cette echelle, `tests/test_x.py` cite depuis un paquet Lean
-    serait declare mort alors qu'il existe dans le paquet.
+    morte : sans cette echelle, un chemin cite depuis un paquet Lean comme
+    `MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/tests/test_real_geometry_bridge.py`
+    serait declare mort alors qu'il existe dans ce paquet.
 
     L Existence, elle, n'est pas reimplementee : c'est `check_link`, l'oracle
     des liens, qui repond a chaque ancrage.
