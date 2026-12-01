@@ -28,7 +28,7 @@ Le parcours se lit dans l'ordre des numéros. Chaque étape suppose celles qui l
 | # | Carnet | Ce qu'on y apprend | État |
 |---|---|---|---|
 | 1 | [Expressions et symboles](SymPy-01-Expressions-Symboles-Python.ipynb) | Symboles et hypothèses ; nombres exacts contre flottants ; substitution par `subs`, évaluation par `evalf` et `lambdify` ; arbre d'une expression lu par `srepr`, `func` et `args` | disponible |
-| 2 | [Simplification et réécriture](SymPy-02-Simplification-Reecriture-Python.ipynb) | Développer, factoriser, regrouper ; fonctions ciblées (`cancel`, `radsimp`, `sqrtdenest`, `trigsimp`) ; `rewrite` ; ce qu'une simplification qui n'aboutit pas dit et ne dit pas ; deux écritures égales comparées en flottants | disponible |
+| 2 | Simplification et réécriture | `simplify`, `expand`, `factor`, `rewrite` ; deux écritures d'un même objet | à écrire |
 | 3 | Résolution | `solve`, `solveset`, systèmes, solutions paramétriques, conditions d'existence | à écrire |
 | 4 | Calcul différentiel et intégral | `diff`, `integrate`, limites, développements en série | à écrire |
 | 5 | [Équation différentielle linéaire](SymPy-05-Equation-Differentielle-Lineaire-Python.ipynb) | `dsolve` ; forme close contrôlée par substitution et par un candidat faux ; erreur d'un solveur SciPy mesurée sur plusieurs tolérances ; seuil de stabilité d'un schéma explicite ; lecture d'un énoncé Lean de la même classe d'équations | disponible |
@@ -48,7 +48,7 @@ Le hub [Sciences et calcul](../../SciencesCalcul/README.md) porte les domaines. 
 
 Le principe [« Choisir sa vitesse de lecture »](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture) distingue entrée dans le sujet, approfondissements et recherche.
 
-- **Vous découvrez** : commencez par l'étape 1, qui ne demande que Python de base et l'algèbre du lycée. L'étape 2 se lit avec les identités remarquables et les premières formules de trigonométrie. L'étape 5 suppose en plus la dérivation et l'intégration par SymPy ; elle se lit avec le calcul différentiel du secondaire.
+- **Vous découvrez** : commencez par l'étape 1, qui ne demande que Python de base et l'algèbre du lycée. L'étape 5 suppose en plus la dérivation et l'intégration par SymPy ; elle se lit avec le calcul différentiel du secondaire.
 - **Vous approfondissez** : l'étape 1 montre qu'une hypothèse posée sur un symbole change ce que SymPy accepte de simplifier ; l'étape sur les équations différentielles distingue trois statuts d'affirmation — calculé, mesuré, prouvé — et ses exercices font manipuler les paramètres.
 - **Vous explorez des fondements** : la question « le solveur a-t-il trouvé *la* solution ou *une* solution ? » ne se règle pas en raffinant un maillage ; elle renvoie à un énoncé d'unicité.
 

@@ -2,9 +2,9 @@
 pagetitle: "Bio & Médecine — les mathématiques et les algorithmes du vivant"
 ---
 
-[↑ Parcours de notebooks](../README.md)
+[↑ Parcours de notebooks](../../README.md)
 
-Comment savoir si un modèle du vivant dit quelque chose de vrai ? Un système biologique n'a pas de solution exacte écrite d'avance comme une équation de physique : il faut la construire. Cette série fait le même geste que [Physique](../Physique/README.md) — poser une question, bâtir le calcul qui y répond, puis le soumettre à une voie indépendante — sur les objets du vivant : populations, épidémies, séquences, arbres d'évolution, réseaux de gènes, neurones, structures moléculaires, mesures médicales indirectes.
+Comment savoir si un modèle du vivant dit quelque chose de vrai ? Un système biologique n'a pas de solution exacte écrite d'avance comme une équation de physique : il faut la construire. Cette série fait le même geste que [Physique](../../Physique/README.md) — poser une question, bâtir le calcul qui y répond, puis le soumettre à une voie indépendante — sur les objets du vivant : populations, épidémies, séquences, arbres d'évolution, réseaux de gènes, neurones, structures moléculaires, mesures médicales indirectes.
 
 Le parcours s'adresse aux étudiants en biologie, médecine, mathématiques appliquées et informatique scientifique, ainsi qu'aux enseignants qui cherchent des expériences calculables sur des données simulées à vérité connue. Python et les bases du calcul différentiel suffisent pour la première sous-série ; les autres plis indiquent leurs prérequis propres.
 
@@ -79,7 +79,7 @@ La sous-série s'étendra à la recherche de motif — matrice de poids position
 
 ## Liens avec les autres séries
 
-- **Physique** reste une série autonome, et c'est délibéré. Les deux séries se répondent par la méthode plus que par le contenu : certaines équations aux dérivées partielles de la biologie — réaction-diffusion, câble neuronal — réutilisent les schémas que [Physique/Numerique](../Physique/Numerique/README.md) mesure déjà.
+- **Physique** reste une série autonome, et c'est délibéré. Les deux séries se répondent par la méthode plus que par le contenu : certaines équations aux dérivées partielles de la biologie — réaction-diffusion, câble neuronal — réutilisent les schémas que [Physique/Numerique](../../Physique/Numerique/README.md) mesure déjà.
 - **GameTheory/Dynamics** porte la dynamique des réplicateurs, qui est la mécanique de sélection de l'évolution ; le pli Évolution y renverra plutôt que de la réécrire.
 - **Probas** porte l'inférence bayésienne (`Probas/PyMC/`, `Probas/Infer/`), dont les plis Dynamiques, Séquences et Mesure médicale ont besoin.
 - **IIT/ICT-Series** porte la réaction-diffusion de Gray-Scott, organe du pli Réseaux du vivant.
@@ -96,15 +96,15 @@ python -m venv .venv-biomedecine
 source .venv-biomedecine/bin/activate
 python -m pip install jupyterlab ipykernel numpy scipy matplotlib biopython
 python -m ipykernel install --user --name coursia-biomedecine --display-name "Python — Bio & Médecine"
-jupyter lab MyIA.AI.Notebooks/BioMedecine/Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb
-jupyter lab MyIA.AI.Notebooks/BioMedecine/Dynamiques/Dynamiques-02-Epidemies-sur-Reseau-Python.ipynb
-jupyter lab MyIA.AI.Notebooks/BioMedecine/Structures/Structures-01-Liaisons-Hydrogene-Squelette-Proteique-Python.ipynb
-jupyter lab MyIA.AI.Notebooks/BioMedecine/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb
-jupyter lab MyIA.AI.Notebooks/BioMedecine/Structures/Structures-03-ARN-Circulaire-Repliement-Paires-Python.ipynb
-jupyter lab MyIA.AI.Notebooks/BioMedecine/Sequences/Sequences-01-Alignement-Programmation-Dynamique-Python.ipynb
+jupyter lab MyIA.AI.Notebooks/SciencesCalcul/Biologie/Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb
+jupyter lab MyIA.AI.Notebooks/SciencesCalcul/Biologie/Dynamiques/Dynamiques-02-Epidemies-sur-Reseau-Python.ipynb
+jupyter lab MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-01-Liaisons-Hydrogene-Squelette-Proteique-Python.ipynb
+jupyter lab MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb
+jupyter lab MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-03-ARN-Circulaire-Repliement-Paires-Python.ipynb
+jupyter lab MyIA.AI.Notebooks/SciencesCalcul/Biologie/Sequences/Sequences-01-Alignement-Programmation-Dynamique-Python.ipynb
 ```
 
-Sous Windows, activer l'environnement avec `.\.venv-biomedecine\Scripts\Activate.ps1`. Sélectionner le noyau « Python — Bio & Médecine », puis exécuter les cellules dans l'ordre. Les [commandes communes](../../docs/reference/common-commands.md) complètent l'aide à l'environnement.
+Sous Windows, activer l'environnement avec `.\.venv-biomedecine\Scripts\Activate.ps1`. Sélectionner le noyau « Python — Bio & Médecine », puis exécuter les cellules dans l'ordre. Les [commandes communes](../../../docs/reference/common-commands.md) complètent l'aide à l'environnement.
 
 Les plis à venir ajouteront leurs dépendances : `networkx` pour les réseaux, `scikit-survival` pour l'analyse de survie. Aucun GPU n'est requis.
 
@@ -114,4 +114,4 @@ Les plis à venir ajouteront leurs dépendances : `networkx` pour les réseaux, 
 - Les totaux de la série et du dépôt appartiennent à la régénération automatique du catalogue ; ce README ne les recopie pas.
 - Les applications cliniques et les métiers du soin ne relèvent pas de cette série : elle enseigne les modèles et les algorithmes du vivant, pas un parcours métier, et ne formule aucune recommandation clinique.
 
-[Retour aux notebooks](../README.md) · [Catalogue du dépôt](../../COURSE_CATALOG.generated.md) · [Licence](../../LICENSE)
+[Retour aux notebooks](../../README.md) · [Catalogue du dépôt](../../../COURSE_CATALOG.generated.md) · [Licence](../../../LICENSE)
