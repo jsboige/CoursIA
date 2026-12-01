@@ -108,36 +108,51 @@ from __future__ import annotations
 
 import argparse
 import json
-import random
 import re
-import statistics
 import subprocess
+import sys
 import time
 from collections import Counter, defaultdict
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import quote
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+# La couche PURE de la mesure -- conversions temporelles, criteres,
+# statistiques, pools -- vit dans `checkout_mesure.py`. Elle en a ete
+# extraite pour que ce module reste sous le plafond des 800 lignes des
+# scripts neufs (#26364) : la scission se fait par la copie du code, et un
+# seul organe possede chaque definition (`measure_ci_two_tier.py` continue
+# d'importer `step_minutes` d'ici, ce qui reste vrai).
+from checkout_mesure import (  # noqa: E402
+    CHECKOUT_NAMES,
+    FMT,
+    HEAL_NAMES,
+    POOL_HEBERGE,
+    POOL_INCONNU,
+    POOL_SELF_HOSTED,
+    bootstrap_median_ci,
+    draw_sample,
+    maxi,
+    mediane,
+    minutes,
+    percentile,
+    pool_de_job,
+    p90,
+    resume_parts,
+    step_minutes,
+    ts,
+    verdict_critere,
+)
+
 REPO = "jsboige/CoursIA"
-FMT = "%Y-%m-%dT%H:%M:%SZ"
-CHECKOUT_NAMES = ("checkout repository", "actions/checkout")
-#: L'etape de heal du work dir reutilise, presente dans les quatre
-#: workflows `always-on-*` ("Purger un work dir reutilise au graphe
-#: incomplet (#15387)"). Le marqueur est le debut du nom : la queue du nom
-#: (le numero d'issue) peut changer sans que la mesure perde son objet.
-HEAL_NAMES = ("purger un work dir",)
 #: Nombre d'essais d'un appel REST et pause de base entre deux essais. Une
 #: mesure de plusieurs minutes ne doit pas se perdre sur une erreur serveur
 #: isolee ; un quota epuise, lui, ne se repare pas en attendant quelques
 #: secondes, et echoue des le premier essai.
 ESSAIS = 3
 PAUSE_S = 1.0
-#: Les pools de runners que la flotte utilise, et le cas des jobs dont l'API
-#: ne dit rien. `self-hosted` = parc local (work dir chaud) ; le reste =
-#: offre hebergee (clone froid a chaque job) ; `inconnu` = labels absents.
-POOL_SELF_HOSTED = "self-hosted"
-POOL_HEBERGE = "hebergement"
-POOL_INCONNU = "inconnu"
 
 
 def gh(path: str) -> dict:
@@ -160,133 +175,6 @@ def gh(path: str) -> dict:
     if out is None or out.returncode != 0:
         raise RuntimeError(f"gh api failed: {path}: {out.stderr[:200]}")
     return json.loads(out.stdout)
-
-
-def ts(value: str | None) -> datetime | None:
-    if not value:
-        return None
-    return datetime.strptime(value, FMT).replace(tzinfo=timezone.utc)
-
-
-def minutes(start: str | None, end: str | None) -> float | None:
-    a, b = ts(start), ts(end)
-    if not a or not b or b < a:
-        return None
-    return (b - a).total_seconds() / 60.0
-
-
-def percentile(values: list[float], fraction: float) -> float:
-    ordered = sorted(values)
-    if not ordered:
-        return 0.0
-    index = int(fraction * (len(ordered) - 1))
-    return ordered[index]
-
-
-def pool_de_job(job: dict) -> str:
-    """Le pool de runners demande par le job, d'apres ses `labels`.
-
-    `self-hosted` dans les labels -> le parc local, ou le work dir est chaud ;
-    tout autre label (`ubuntu-latest`) -> l'offre hebergee, ou chaque job paie
-    un clone froid ; labels absents -> inconnu.
-
-    Le signal est le `labels` du job et non son `runner_name` : il porte la
-    requete de runner, donc ce que le job a demande, et il reste lisible
-    pour un job qui n'a pas demarre.
-
-    Fonction pure : elle lit le job rendu par l'API, elle ne l'appelle pas.
-    """
-    labels = [str(label).strip().lower() for label in (job.get("labels") or [])]
-    if not labels:
-        return POOL_INCONNU
-    if any(label == "self-hosted" for label in labels):
-        return POOL_SELF_HOSTED
-    return POOL_HEBERGE
-
-
-def verdict_critere(
-    mediane: float | None,
-    seuil: float,
-    ic95: list[float] | None = None,
-    population_exhaustive: bool = False,
-    taille_population: int | None = None,
-) -> dict:
-    """Le verdict du critere de sortie, et ce qu'il vaut comme preuve.
-
-    Le verdict porte sur la mediane ponctuelle ; l'intervalle a 95 % dit si
-    la conclusion tient : un intervalle qui EXCLUT le seuil rend le verdict
-    solide, un intervalle qui le CONTIENT ne permet pas de conclure dans un
-    sens ou dans l'autre.
-
-    L'absence d'intervalle a deux lectures OPPOSEES, que le verdict seul ne
-    distinguait pas : une population EXHAUSTIVE (le critere est decidable,
-    aucun IC95 n'est requis) et une population TROP PETITE (le critere n'est
-    pas etabli). La fonction rend donc trois choses :
-    - `verdict` : ce que dit la mediane ponctuelle ;
-    - `statut_conclusion` : `ETABLI`, `NON ETABLI` ou `INDETERMINABLE` ;
-    - `robustesse` : la phrase qui dit laquelle des deux, jamais absente
-      quand une part a ete mesuree.
-
-    `lecture_mediane_seule` porte ce que la mediane dit, pour les cas ou la
-    conclusion n'est pas etablie : le lecteur voit la mesure sans qu'elle se
-    fasse passer pour une conclusion.
-
-    Fonction pure : elle ne lit ni l'API ni le rapport.
-    """
-    if mediane is None:
-        return {
-            "verdict": "INDETERMINABLE",
-            "statut_conclusion": "INDETERMINABLE",
-            "robustesse": "aucune part mesuree",
-        }
-    lecture = "ATTEINT" if mediane < seuil else "NON ATTEINT"
-    if ic95 and len(ic95) == 2:
-        bas, haut = ic95
-        if bas >= seuil:
-            robustesse = "l'IC95 exclut le seuil par le haut : le verdict tient"
-            statut = "ETABLI"
-        elif haut <= seuil:
-            robustesse = "l'IC95 exclut le seuil par le bas : le verdict tient"
-            statut = "ETABLI"
-        else:
-            robustesse = "l'IC95 contient le seuil : le verdict ne tient pas"
-            statut = "NON ETABLI"
-        verdict = {
-            "verdict": lecture,
-            "statut_conclusion": statut,
-            "robustesse": robustesse,
-        }
-        if statut != "ETABLI":
-            verdict["lecture_mediane_seule"] = lecture
-        return verdict
-    if population_exhaustive:
-        return {
-            "verdict": lecture,
-            "statut_conclusion": "ETABLI",
-            "robustesse": (
-                "population exhaustive : la mediane est celle de toute la"
-                " population ; aucun IC95 n'est requis"
-            ),
-        }
-    if taille_population is not None and taille_population < 2:
-        return {
-            "verdict": "INDETERMINABLE",
-            "statut_conclusion": "NON ETABLI",
-            "robustesse": (
-                f"population trop petite pour un IC95 ({taille_population} part(s)) :"
-                " le critere n'est pas etabli"
-            ),
-            "lecture_mediane_seule": lecture,
-        }
-    return {
-        "verdict": lecture,
-        "statut_conclusion": "NON ETABLI",
-        "robustesse": (
-            "aucun IC95 calcule : le verdict repose sur la mediane ponctuelle"
-            " et n'est pas etabli"
-        ),
-        "lecture_mediane_seule": lecture,
-    }
 
 
 def runs_url(since: str, page: int, event: str = "pull_request", *, until: str | None = None) -> str:
@@ -392,58 +280,6 @@ def collect_jobs(run_id: int) -> list[dict]:
         page += 1
 
 
-def step_minutes(steps: list[dict] | None, markers: tuple[str, ...]) -> float | None:
-    """Duree de la premiere etape dont le nom porte un des marqueurs.
-
-    Fonction pure : elle raisonne sur les etapes rendues par l'API, sans
-    les appeler. `None` signifie « aucune etape reconnue » — ce qui n'est
-    pas « une etape de duree nulle ».
-    """
-    for step in steps or []:
-        name = (step.get("name") or "").strip().lower()
-        if any(marker in name for marker in markers):
-            return minutes(step.get("started_at"), step.get("completed_at"))
-    return None
-
-
-def draw_sample(runs: list[dict], size: int, seed: int) -> list[dict]:
-    """Tirage uniforme sans remise, reproductible par la graine.
-
-    Fonction pure. Un tirage plus grand que la population rend toute la
-    population. Les runs sont tries par le serveur du plus recent au plus
-    ancien : l'ordre de la liste ne doit pas influencer le resultat au-dela
-    de ce que la graine fixe.
-    """
-    if size >= len(runs):
-        return list(runs)
-    return random.Random(seed).sample(runs, size)
-
-
-def bootstrap_median_ci(
-    per_run: list[list[float]], seed: int, resamples: int = 1000
-) -> list[float] | None:
-    """Intervalle a 95 % de la mediane des parts, par bootstrap au niveau du run.
-
-    Les jobs d'un meme run ne sont pas independants (meme commit, memes
-    conditions de runner) : tirer les runs avec remise et mettre en commun
-    leurs jobs respecte cette structure, la ou un tirage de jobs la nie.
-    Fonction pure, reproductible par la graine ; `None` sous deux valeurs.
-    """
-    values = [value for group in per_run for value in group]
-    if len(values) < 2:
-        return None
-    rng = random.Random(seed)
-    medians: list[float] = []
-    for _ in range(resamples):
-        drawn = rng.choices(per_run, k=len(per_run))
-        pooled = [value for group in drawn for value in group]
-        if pooled:
-            medians.append(statistics.median(pooled))
-    if not medians:
-        return None
-    return [round(percentile(medians, 0.025), 3), round(percentile(medians, 0.975), 3)]
-
-
 def _bucket() -> dict:
     return {
         "jobs": 0,
@@ -458,37 +294,6 @@ def _bucket() -> dict:
         "checkout_part_somme": 0.0,
         "job_part_somme": 0.0,
     }
-
-
-def _resume_parts(values: list[float], checkout_min_somme: float, job_min_somme: float) -> dict:
-    """Mediane, p90 et part du temps total d'une population de parts par job.
-
-    La part du temps total est la somme des checkouts sur la somme des durees
-    de job : elle differe de la moyenne des parts des qu'un job long pese plus
-    qu'un job court.
-    """
-    return {
-        "jobs": len(values),
-        "mediane": round(statistics.median(values), 3) if values else None,
-        "p90": round(percentile(values, 0.9), 3) if values else None,
-        "checkout_min_somme": round(checkout_min_somme, 2),
-        "job_min_somme": round(job_min_somme, 2),
-        "part_du_temps_total": round(checkout_min_somme / job_min_somme, 3) if job_min_somme > 0 else None,
-    }
-
-
-def _median(values: list[float]) -> float | None:
-    return round(statistics.median(values), 2) if values else None
-
-
-def _p90(values: list[float]) -> float | None:
-    if not values:
-        return None
-    return round(percentile(values, 0.9), 2)
-
-
-def _max(values: list[float]) -> float | None:
-    return round(max(values), 2) if values else None
 
 
 def main() -> int:
@@ -675,17 +480,17 @@ def main() -> int:
                 "jobs": bucket["jobs"],
                 "jobs_sans_etape_checkout": bucket["jobs_sans_checkout"],
                 "jobs_sans_etape_heal": bucket["jobs_sans_heal"],
-                "checkout_med_min": _median(checkout),
-                "checkout_p90_min": _p90(checkout),
-                "checkout_max_min": _max(checkout),
-                "heal_med_min": _median(bucket["heal"]),
-                "heal_p90_min": _p90(bucket["heal"]),
-                "heal_max_min": _max(bucket["heal"]),
-                "entree_med_min": _median(bucket["entree"]),
-                "entree_p90_min": _p90(bucket["entree"]),
-                "entree_max_min": _max(bucket["entree"]),
-                "job_med_min": _median(bucket["job"]),
-                "job_p90_min": _p90(bucket["job"]),
+                "checkout_med_min": mediane(checkout),
+                "checkout_p90_min": p90(checkout),
+                "checkout_max_min": maxi(checkout),
+                "heal_med_min": mediane(bucket["heal"]),
+                "heal_p90_min": p90(bucket["heal"]),
+                "heal_max_min": maxi(bucket["heal"]),
+                "entree_med_min": mediane(bucket["entree"]),
+                "entree_p90_min": p90(bucket["entree"]),
+                "entree_max_min": maxi(bucket["entree"]),
+                "job_med_min": mediane(bucket["job"]),
+                "job_p90_min": p90(bucket["job"]),
                 # Sommes des runs inspectes (minutes) : elles classent les
                 # workflows par cout absolu, la ou les percentiles les
                 # classent par cout par job.
@@ -742,10 +547,10 @@ def main() -> int:
             "duree de l'etape de checkout / duree du job (completed_at - started_at"
             " du job ; attente du runner exclue)"
         ),
-        "tous_les_jobs": _resume_parts(
+        "tous_les_jobs": resume_parts(
             [part for group in parts_tous for part in group], somme_tous[0], somme_tous[1]
         ),
-        "jobs_avec_etape_checkout": _resume_parts(
+        "jobs_avec_etape_checkout": resume_parts(
             [part for group in parts_avec_checkout for part in group],
             somme_avec[0],
             somme_avec[1],
@@ -784,7 +589,7 @@ def main() -> int:
     for index, pool in enumerate((POOL_SELF_HOSTED, POOL_HEBERGE, POOL_INCONNU)):
         groupes = parts_par_pool.get(pool, [])
         valeurs = [part for group in groupes for part in group]
-        resume = _resume_parts(
+        resume = resume_parts(
             valeurs, somme_par_pool[pool][0], somme_par_pool[pool][1]
         )
         if echantillon:
@@ -816,7 +621,7 @@ def main() -> int:
         workflow, pool = cle
         groupes = parts_par_wf_pool.get(cle, [])
         valeurs = [part for group in groupes for part in group]
-        resume = _resume_parts(
+        resume = resume_parts(
             valeurs, somme_par_wf_pool[cle][0], somme_par_wf_pool[cle][1]
         )
         if echantillon:

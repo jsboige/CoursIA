@@ -14,7 +14,8 @@ mesure :
    c'est l'etape que la phase P1 deplace le cout vers, et un instrument qui
    ne la verrait pas lirait ce deplacement comme un gain.
 3. **Les fonctions pures** (percentile, minutes, detection d'etape) ont un
-   comportement explicite sur les cas limites.
+   comportement explicite sur les cas limites. Elles sont testees dans
+   `test_checkout_mesure.py`, avec le module qui les porte.
 4. **L'echantillon porte sur toute la fenetre**, et la part mediane du
    checkout est rendue sous les deux populations que le critere de #22469
    peut viser. La mesure du 2026-11-12 lisait une mediane nulle sur les seuls
@@ -63,86 +64,10 @@ def test_l_url_porte_le_declencheur_la_page_et_la_fenetre() -> None:
     assert params["per_page"] == ["100"]
 
 
-# --- Les fonctions pures ----------------------------------------------------
-
-
-def test_percentile_interpole_sur_une_liste_triee() -> None:
-    # La regle de l'instrument est `index = int(fraction * (n - 1))`, donc
-    # un p90 sur quatre valeurs est la **troisieme** (index 2), et un median
-    # la deuxieme (index 1). Elle n'est pas changee ici : la changer
-    # rendrait les mesures anterieures non comparables.
-    assert mcp.percentile([1.0, 2.0, 3.0, 4.0], 0.9) == 3.0
-    assert mcp.percentile([1.0, 2.0, 3.0, 4.0], 0.5) == 2.0
-
-
-def test_percentile_ordonne_avant_de_prendre() -> None:
-    # Sans tri, l'index 1 de [1, 4, 2, 3] rendrait 4.0 ; avec le tri, il
-    # rend 2.0. C'est le tri qui rend la mesure juste.
-    assert mcp.percentile([1.0, 4.0, 2.0, 3.0], 0.5) == 2.0
-
-
-def test_percentile_d_une_liste_vide_vaut_zero() -> None:
-    assert mcp.percentile([], 0.9) == 0.0
-
-
-def test_minutes_calcule_la_duree_entre_deux_horodatages() -> None:
-    assert mcp.minutes("2026-11-09T20:00:00Z", "2026-11-09T20:01:30Z") == 1.5
-
-
-def test_minutes_rend_none_si_la_fin_precede_le_debut() -> None:
-    assert mcp.minutes("2026-11-09T20:05:00Z", "2026-11-09T20:00:00Z") is None
-
-
-def test_minutes_rend_none_sans_horodatage() -> None:
-    assert mcp.minutes(None, "2026-11-09T20:00:00Z") is None
-    assert mcp.minutes("2026-11-09T20:00:00Z", None) is None
 
 
 # --- La detection des etapes ------------------------------------------------
 
-
-def _step(name: str, start: str, end: str) -> dict:
-    return {"name": name, "started_at": start, "completed_at": end}
-
-
-def test_l_etape_de_checkout_est_reconnue() -> None:
-    steps = [_step("Checkout repository", "2026-11-09T20:00:00Z", "2026-11-09T20:01:00Z")]
-    assert mcp.step_minutes(steps, mcp.CHECKOUT_NAMES) == 1.0
-
-
-def test_l_etape_de_heal_est_reconnue() -> None:
-    steps = [
-        _step(
-            "Purger un work dir reutilise au graphe incomplet (#15387)",
-            "2026-11-09T20:00:00Z",
-            "2026-11-09T20:02:00Z",
-        )
-    ]
-    assert mcp.step_minutes(steps, mcp.HEAL_NAMES) == 2.0
-
-
-def test_le_nom_de_heal_sans_son_numero_d_issue_est_reconnu() -> None:
-    # le marqueur est le debut du nom : la queue peut changer sans que la
-    # mesure perde son objet.
-    steps = [
-        _step(
-            "Purger un work dir reutilise",
-            "2026-11-09T20:00:00Z",
-            "2026-11-09T20:02:00Z",
-        )
-    ]
-    assert mcp.step_minutes(steps, mcp.HEAL_NAMES) == 2.0
-
-
-def test_une_etape_inconnue_rend_none() -> None:
-    steps = [_step("Set up Python", "2026-11-09T20:00:00Z", "2026-11-09T20:00:30Z")]
-    assert mcp.step_minutes(steps, mcp.CHECKOUT_NAMES) is None
-    assert mcp.step_minutes(steps, mcp.HEAL_NAMES) is None
-
-
-def test_une_liste_d_etapes_vide_rend_none() -> None:
-    assert mcp.step_minutes([], mcp.CHECKOUT_NAMES) is None
-    assert mcp.step_minutes(None, mcp.HEAL_NAMES) is None
 
 # --- Pagination temporelle -------------------------------------------------
 
@@ -388,18 +313,6 @@ def test_sans_limite_tous_les_runs_de_la_fenetre_sont_rendus(monkeypatch):
     assert [r["id"] for r in actual] == list(range(1499, -1, -1))
 
 
-def test_le_tirage_est_sans_remise_et_reproductible() -> None:
-    runs = [_run(i, i) for i in range(100)]
-    premier = mcp.draw_sample(runs, 10, 1)
-    assert [r["id"] for r in premier] == [r["id"] for r in mcp.draw_sample(runs, 10, 1)]
-    assert [r["id"] for r in premier] != [r["id"] for r in mcp.draw_sample(runs, 10, 2)]
-    assert len({r["id"] for r in premier}) == 10
-    # Un tirage plus grand que la population rend toute la population.
-    assert len(mcp.draw_sample(runs, 100, 1)) == 100
-    assert len(mcp.draw_sample(runs, 500, 1)) == 100
-    assert mcp.draw_sample([], 5, 1) == []
-
-
 def test_la_part_mediane_est_rendue_sous_les_deux_populations(monkeypatch, capsys):
     import json
 
@@ -582,18 +495,6 @@ def test_sample_et_runs_ne_se_combinent_pas(monkeypatch):
         mcp.main()
 
 
-def test_l_intervalle_bootstrap_est_reproductible_et_encadre_la_mediane() -> None:
-    import statistics
-
-    per_run = [[0.1, 0.2], [0.3], [0.5, 0.4], [0.2]]
-    mediane = statistics.median([value for group in per_run for value in group])
-    premier = mcp.bootstrap_median_ci(per_run, 11)
-    assert premier == mcp.bootstrap_median_ci(per_run, 11)
-    assert premier[0] <= mediane <= premier[1]
-    assert mcp.bootstrap_median_ci([[0.5]], 11) is None
-    assert mcp.bootstrap_median_ci([[], []], 11) is None
-
-
 def test_une_erreur_serveur_isolee_est_rejouee_pas_un_quota_epuise(monkeypatch):
     import json
     from types import SimpleNamespace
@@ -657,93 +558,6 @@ def _job_pool(job_id, checkout_min, job_min, labels):
     job = _job(job_id, checkout_min, job_min)
     job["labels"] = labels
     return job
-
-
-def test_le_pool_de_job_se_lit_dans_les_labels_et_non_dans_le_nom_du_runner():
-    # Le `runner_name` porte le nom AFFICHE du runner ; il disparait ou
-    # change de forme. Le `labels` porte la REQUETE de runner : c'est ce qui
-    # dit si le job a demande le parc local ou l'offre hebergee.
-    assert mcp.pool_de_job({"labels": ["self-hosted", "coursia-ephemeral"]}) == "self-hosted"
-    assert mcp.pool_de_job({"labels": ["ubuntu-latest"]}) == "hebergement"
-    assert mcp.pool_de_job({"labels": []}) == "inconnu"
-    assert mcp.pool_de_job({}) == "inconnu"
-    assert mcp.pool_de_job({"labels": None}) == "inconnu"
-    # Un runner affiche "GitHub Actions" mais qui demande le parc local :
-    # c'est la requete qui fait foi.
-    assert (
-        mcp.pool_de_job({"labels": ["self-hosted"], "runner_name": "GitHub Actions 123"})
-        == "self-hosted"
-    )
-    # La casse ne change pas le verdict.
-    assert mcp.pool_de_job({"labels": ["Self-Hosted"]}) == "self-hosted"
-
-
-def test_le_verdict_du_critere_distingue_un_seuil_franchi_d_un_seuil_franchissable():
-    # Mediane sous le seuil -> atteint, et un IC95 qui l'exclut rend le
-    # verdict solide.
-    assert mcp.verdict_critere(0.05, 0.10, [0.02, 0.08])["verdict"] == "ATTEINT"
-    assert "tient" in mcp.verdict_critere(0.05, 0.10, [0.02, 0.08])["robustesse"]
-    # Mediane au-dessus du seuil -> non atteint.
-    assert mcp.verdict_critere(0.32, 0.10, [0.19, 0.63])["verdict"] == "NON ATTEINT"
-    # L'IC95 EXCLUT le seuil par le haut (sa borne basse est au-dessus du
-    # seuil) : le verdict "non atteint" est alors solide, meme si la mediane
-    # est proche. C'est le cas mesure le 30/11 sur les jobs qui ont une
-    # etape de checkout : mediane 32,1 %, IC95 [19,4 % ; 63,5 %], seuil
-    # 10 % -- la borne basse vaut presque le double du seuil.
-    solide = mcp.verdict_critere(0.32, 0.10, [0.194, 0.635])
-    assert solide["verdict"] == "NON ATTEINT"
-    assert "par le haut" in solide["robustesse"]
-    assert "tient" in solide["robustesse"]
-    # L'IC95 CONTIENT le seuil : le verdict ne tient dans aucun sens. C'est
-    # le cas de la population "tous les jobs" le 30/11 : mediane 10,8 %,
-    # IC95 [0 % ; 19 %] contre un seuil de 10 %.
-    flou = mcp.verdict_critere(0.108, 0.10, [0.0, 0.19])
-    assert flou["verdict"] == "NON ATTEINT"
-    assert "ne tient pas" in flou["robustesse"]
-    # Aucune part mesuree -> indetermponible, jamais un vert par defaut.
-    assert mcp.verdict_critere(None, 0.10)["verdict"] == "INDETERMINABLE"
-    assert mcp.verdict_critere(None, 0.10)["statut_conclusion"] == "INDETERMINABLE"
-    # Sans IC95 et sans contexte, la mediane se lit mais la conclusion n'est
-    # pas etablie : la robustesse le dit au lieu de disparaitre.
-    sans_ic95 = mcp.verdict_critere(0.05, 0.10, None)
-    assert sans_ic95["verdict"] == "ATTEINT"
-    assert sans_ic95["statut_conclusion"] == "NON ETABLI"
-    assert "aucun IC95" in sans_ic95["robustesse"]
-    assert sans_ic95["lecture_mediane_seule"] == "ATTEINT"
-
-
-def test_le_critere_distingue_une_population_exhaustive_d_une_population_trop_petite():
-    """Les deux lectures OPPOSEES de l'absence d'intervalle (#29743).
-
-    Sans intervalle, le verdict seul ne disait pas si le critere etait
-    decidable (population exhaustive) ou s'il ne l'etait pas (population trop
-    petite). La fonction rend maintenant la distinction, et la robustesse
-    l'ecrit.
-    """
-    # Population EXHAUSTIVE : la mediane est celle de toute la population,
-    # le critere est decidable, aucun IC95 n'est requis.
-    exhaustif = mcp.verdict_critere(
-        0.05, 0.10, None, population_exhaustive=True, taille_population=1
-    )
-    assert exhaustif["verdict"] == "ATTEINT"
-    assert exhaustif["statut_conclusion"] == "ETABLI"
-    assert "exhaustive" in exhaustif["robustesse"]
-
-    # Population TROP PETITE : une seule part ne conclut rien, et la sortie
-    # le dit. Le verdict ne peut pas laisser croire a une mesure etablie.
-    petit = mcp.verdict_critere(0.05, 0.10, None, taille_population=1)
-    assert petit["verdict"] == "INDETERMINABLE"
-    assert petit["statut_conclusion"] == "NON ETABLI"
-    assert "trop petite" in petit["robustesse"]
-    # La lecture mediane reste lisible, sans se faire passer pour une
-    # conclusion.
-    assert petit["lecture_mediane_seule"] == "ATTEINT"
-
-    # Deux parts suffisent a la lecture, meme sans IC95 : le verdict porte
-    # alors sur la mediane, et c'est le statut qui dit qu'il n'est pas etabli.
-    deux = mcp.verdict_critere(0.32, 0.10, None, taille_population=2)
-    assert deux["verdict"] == "NON ATTEINT"
-    assert deux["statut_conclusion"] == "NON ETABLI"
 
 
 def test_un_rapport_avec_une_seule_part_donne_un_critere_non_etabli(monkeypatch, capsys):
