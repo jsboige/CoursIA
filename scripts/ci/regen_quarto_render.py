@@ -49,7 +49,7 @@ LANDING_PAGES = [
     "MyIA.AI.Notebooks/GameTheory/index.qmd",
     "MyIA.AI.Notebooks/Probas/index.qmd",
     "MyIA.AI.Notebooks/Physique/index.qmd",
-    "MyIA.AI.Notebooks/BioMedecine/index.qmd",
+    "MyIA.AI.Notebooks/SciencesCalcul/Biologie/index.qmd",
     "MyIA.AI.Notebooks/SymbolicAI/SymPy/index.qmd",
     "docs/index.qmd",
     # Page parcours : deplacee de la racine vers docs/ (#13751, fenetre Quarto)
@@ -98,7 +98,7 @@ NOTEBOOK_SUBTREES = (
     "MyIA.AI.Notebooks/InformationCalcul/Complexity/",             # tranche 19 #18423 (9 notebooks, complexite computationnelle)
     "MyIA.AI.Notebooks/NLP/",                    # tranche 19 #18423 (5, TAL/TALN)
     "MyIA.AI.Notebooks/Physique/",                 # serie Physique numerique (EPIC #23161) -- Integrales deplaces de Probas/Applications/ (T1)
-    "MyIA.AI.Notebooks/BioMedecine/",             # serie Bio & Medecine (#28135) -- pli Dynamiques, fondation de la serie
+    "MyIA.AI.Notebooks/SciencesCalcul/Biologie/",             # serie Bio & Medecine (#28135) -- pli Dynamiques, fondation de la serie
     "MyIA.AI.Notebooks/SymbolicAI/SymPy/",          # serie SymPy (#29532) -- etape 05, equation differentielle lineaire ; outil de calcul formel a cote de Lean
     "MyIA.AI.Notebooks/QuantConnect/",           # tranche 19 #18423 (203 rendus, 221 git-tracked - 18 sous /archive/ ; sous-familles : projects, Python, research, ML-Training-Pipeline, partner-course-quant-trading, kelly_lean)
     "MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/",  # tranche 19 #18423 (6)

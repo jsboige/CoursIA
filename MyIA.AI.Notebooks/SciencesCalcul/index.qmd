@@ -41,6 +41,6 @@ Cette carte présente quatre entrées complémentaires. Choisissez une question 
 
 **Prérequis.** Python scientifique et équations différentielles ordinaires pour cette première entrée.
 
-**Point d'entrée.** [Populations et épidémies](../BioMedecine/Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb) confronte les modèles logistique, Lotka-Volterra et SIR à des contrôles distincts.
+**Point d'entrée.** [Populations et épidémies](Biologie/Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb) confronte les modèles logistique, Lotka-Volterra et SIR à des contrôles distincts.
 
-**Pour continuer.** La [série Bio & Médecine](../BioMedecine/index.qmd) distingue le contenu disponible des autres thèmes prévus. La [physique](../Physique/index.qmd) partage cette démarche de vérification ; les [probabilités](../Probas/index.qmd) apportent une autre approche des modèles et de l'incertitude.
+**Pour continuer.** La [série Bio & Médecine](Biologie/index.qmd) distingue le contenu disponible des autres thèmes prévus. La [physique](../Physique/index.qmd) partage cette démarche de vérification ; les [probabilités](../Probas/index.qmd) apportent une autre approche des modèles et de l'incertitude.
