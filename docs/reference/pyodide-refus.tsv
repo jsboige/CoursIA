@@ -373,6 +373,7 @@ MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03e-AStar-Optimality.ipynb	Par
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05-GeneticAlgorithms.ipynb	Part1-Foundations	cle,reseau,suffisance	cle=1;reseau=192.168.0.47:5002;suffisance=absent_distribution:deap : absent de la distribution;absent_distribution:pygad : absent de la distribution
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05b-NaturalEvolutionStrategies.ipynb	Part1-Foundations	suffisance	suffisance=absent_distribution:cma : absent de la distribution
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05c-Bibliotheques-Evolutives.ipynb	Part1-Foundations	suffisance	suffisance=absent_distribution:deap : absent de la distribution;absent_distribution:pygad : absent de la distribution
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05d-TSP-Solveurs-Exacts-Python.ipynb	Part1-Foundations	suffisance	suffisance=absent_distribution:pygad : absent de la distribution
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-07-MCTS-And-Beyond.ipynb	Part1-Foundations	import_absent	import_absent=open_spiel.python.algorithms,pyspiel
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-09-LinearProgramming.ipynb	Part1-Foundations	import_absent	import_absent=pulp
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-09b-SpuriousMinima.ipynb	Part1-Foundations	import_absent	import_absent=cvxpy
