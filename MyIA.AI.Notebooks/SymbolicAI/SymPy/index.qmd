@@ -19,7 +19,7 @@ listing:
 | Carnet | Sujet | Ce qui sert de contrôle |
 |--------|-------|-------------------------|
 | **SymPy-01** | Symboles et hypothèses, nombres exacts, substitution, évaluation, arbre d'une expression | La même somme calculée en flottants et en rationnels, comparée ; une simplification refusée sans hypothèse puis accordée avec ; l'arbre d'une expression lu par `srepr` |
-| **SymPy-02** | Simplification et réécriture : développer, factoriser, regrouper, fonctions ciblées, `rewrite` | Une expression laissée telle quelle par `simplify`, et `equals` qui confirme pourtant l'égalité ;un radical imbriqué que `sqrtdenest` sort et qu'une fonction ciblée hors de sa famille réarrange ; deux écritures égales dont l'une perd des chiffres en flottants, mesuré contre un calcul à 50 chiffres |
+| **SymPy-02** | Simplification et réécriture : développer, factoriser, regrouper, fonctions ciblées, `rewrite` | Une expression que `simplify` laisse telle quelle, et ce que cela dit (ou non) de son égalité à zéro ; un radical imbriqué que `sqrtdenest` sort et qu'une fonction ciblée hors de sa famille réarrange ; deux écritures égales dont l'une perd des chiffres en flottants, mesuré contre un calcul à 50 chiffres |
 | **SymPy-05** | $C'(t) = -k_0\,\bigl(1+\varepsilon\cos(\omega t)\bigr)\,C(t)$, avec $C(0) = C_0$ | La forme close obtenue symboliquement et contrôlée par substitution, puis l'écart d'un solveur SciPy mesuré contre elle ; enfin un énoncé Lean de la même classe d'équations, lu pour ce qu'il certifie de l'invariance de la solution nulle |
 
 **Kernels** : `python3` · **GPU** : non requis · **Prérequis** : Python de base pour l'étape 1 ; identités remarquables et trigonométrie pour l'étape 2 ; équations différentielles du premier ordre pour l'étape 5.
