@@ -1,46 +1,30 @@
 #!/usr/bin/env python3
-"""Les ecarts d'attente d'un grain : remise de main et pause explicite.
+"""L'ecart d'attente d'un grain : la PAUSE explicite (#27726).
 
-Deux regles qui mesurent la meme chose -- le fil dit que le grain attend --
-et qui se distinguent par la seule presence d'une **condition** :
+Une regle, et une seule : le **dernier** marqueur du fil est un `[RELEASED]`
+qui porte une **condition** (`attend: #N` ou `attend: Q<id>`). L'ecart ne
+porte **aucun delai** : il tient jusqu'a la levee de la condition -- l'issue
+ou la PR citee fermee -- ou jusqu'a un marqueur posterieur, qui rend le
+grain de nouveau servable. Une condition sans numero (une question user)
+n'est pas mesurable par la lecture : elle tient jusqu'a un marqueur
+posterieur.
 
-1. **RELACHEE** -- le dernier marqueur du fil est un `[RELEASED]` de moins de
-   `RELACHE_J` jours, quelle que soit la lane : son motif (barriere, siege)
-   vaut encore. La fenetre est courte (3 jours) : au-dela, le grain revient
-   dans le pool.
+**La regle RELACHEE a ete retiree le 30/11 (#27726).** Un `[RELEASED]`
+sans `attend:` ne gele plus rien : il veut dire « je rends la main », et le
+grain est prunable tout de suite -- par le tapis comme par
+`scripts/check_lane_claim.py`. Le motif d'un rendu (barriere, echec d'outil)
+ne vaut plus un gel. Restent les ecarts de recul qui mesurent autre chose :
+`COUVERTE` (une PR ouverte cite l'issue) et `PLAFOND` (une EPIC deja
+visitee).
 
-2. **PAUSE** (#27726) -- ce meme `[RELEASED]` porte une condition
-   (`attend: #N` ou `attend: Q<id>`). L'ecart ne porte **aucun delai** : il
-   tient jusqu'a la levee de la condition -- l'issue ou la PR citee fermee --
-   ou jusqu'a un marqueur posterieur, qui rend le grain de nouveau servable.
-   Une condition sans numero (une question user) n'est pas mesurable par la
-   lecture : elle tient jusqu'a un marqueur posterieur.
-
-Les deux regles vivent ensemble parce qu'elles se contredisent sur le meme
-marqueur : une remise de main qui porte une condition n'est pas une remise de
-main de trois jours, c'est une pause.
+Vocabulaire, mesures et traces de la regle retiree :
+`docs/reference/tapis-rapide.md` (section « La regle RELACHEE -- retiree »).
 """
 from __future__ import annotations
 
 import re
-from datetime import datetime
-
-#: Fenetre de remise de main, en jours.
-RELACHE_J = 3
 
 _CITE_RE = re.compile(r"#(\d+)\b")
-
-
-def relachee(evts: list, maintenant: datetime) -> str | None:
-    """Le dernier marqueur du fil est un [RELEASED] de moins de RELACHE_J jours,
-    quelle que soit la lane : son motif (barriere, siege) vaut encore."""
-    if not evts or evts[-1].marque != "RELEASED" or evts[-1].attend:
-        return None  # un [RELEASED] qui porte une condition est une PAUSE
-    ev = evts[-1]
-    age = round((maintenant - ev.quand).total_seconds() / 86400, 1)
-    if age >= RELACHE_J:
-        return None
-    return f"rendue par {ev.lane or '?'} il y a {age} j (< {RELACHE_J} j) : lire son motif"
 
 
 def pause(evts: list, ctx: dict) -> str | None:

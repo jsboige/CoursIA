@@ -24,7 +24,9 @@ et la mesure de l'organe dans la meme journee).
 
 import datetime as dt
 import importlib.util
+import os
 import pathlib
+import subprocess
 import sys
 
 import pytest
@@ -103,7 +105,16 @@ PADDING_REFERENCE = 776.0
 # l'arbre aligne origin/main = cd62365c02, l'instrument d'avant rend 46 et
 # le corrige 28 : le pouls RECULE du jour portait 18 unites d'artefact
 # d'instrument pour ~3 d'increment reel (21 -> 28).
-PADDING_REFERENCE_REBASE = 28.0
+#
+# Dixieme rebasage (2026-11-28, #29039, canon #5081) : la grandeur CHANGE,
+# comme le quatrieme, le sixieme et le neuvieme -- l'instrument lit la
+# connaissance d'un kernel dans une table de familles (langues du depot +
+# noyaux d'environnement declares, chacun avec sa source publiee) et sort
+# du corpus, par une regle de chemin explicite, les carnets temoins du
+# notebook-runner Docker. Sur l'arbre aligne origin/main = 8c1391e8b7d,
+# l'instrument d'avant rend 31 et le corrige 5 ; les 5 qui restent nomment
+# leur raison (`noyau-absent`).
+PADDING_REFERENCE_REBASE = 5.0
 # Fixture de sha pour les tests qui simulent `git log` : ce n'est plus une
 # identite attendue du registre (c'etait le faux vert de #24678 -- la
 # constante de test et la donnee etaient la meme chaine, donc le test ne
@@ -427,21 +438,30 @@ def test_la_reference_du_padding_est_celle_de_l_issue():
     `comparables`), et c'est ce qui produisait le verdict « AVANCE »
     fabrique sur l'entree « padding et nommage »."""
     e = entree("padding-nommage")
-    assert e.reference.source.startswith("issue #23175")
-    assert e.reference.mesure_le == "2026-11-22"
+    assert e.reference.source.startswith("issue #29039")
+    assert e.reference.mesure_le == "2026-11-28"
     assert e.reference.valeur == PADDING_REFERENCE_REBASE
-    # Le 4e, le 6e, le 8e et le 9e rebasages changent la grandeur : les
-    # points d'avant chaque correctif restent dans la serie, ils ne servent
-    # plus de reference.
-    assert e.reference.valeur not in {39.0, 40.0, 26.0, 21.0, 46.0}
+    # Le 4e, le 6e, le 8e, le 9e et le 10e rebasages changent la grandeur :
+    # les points d'avant chaque correctif restent dans la serie, ils ne
+    # servent plus de reference.
+    assert e.reference.valeur not in {39.0, 40.0, 26.0, 21.0, 46.0, 28.0}
     assert {r.valeur for r in e.historique} >= {
-        26.0, 39.0, 40.0, 27.0, 25.0, 21.0, 46.0}
+        26.0, 39.0, 40.0, 27.0, 25.0, 21.0, 46.0, 28.0}
     # Et la reference rebasee est comparable a l'instrument courant : par le
     # sha, par la SOURCE du script ou par la date -- quel que soit le chemin
     # que la fusion laissera (une fusion en squash reecrit le sha sans
     # toucher au contenu, c'est le cas qui rendait la comparaison morte).
     assert aer.reference_comparable(
         e.commande, aer.identite_instrument(e.commande), e.reference)
+    # Elle declare l'EMPREINTE de son instrument, et c'est celle de
+    # l'instrument de l'arbre courant. Sur `main`, le sha de branche
+    # n'existera plus, et la voie de la date ne tient que si le squash tombe
+    # le jour de la mesure (mesure du 2026-11-29, revue de #29127) :
+    # l'empreinte est la voie qui tient dans tous les cas, a condition
+    # d'etre celle du code que la fusion posera.
+    assert e.reference.empreinte, "la reference ne declare pas d empreinte"
+    assert e.reference.empreinte == aer.empreinte_du_script(
+        aer.identite_instrument(e.commande))
 
 
 def test_le_cliquet_lit_l_etat_des_verdicts():
@@ -1451,14 +1471,188 @@ def test_l_instrument_reel_rend_encore_une_valeur():
 # vert parce qu'il recopiait la meme identite que la donnee (faux vert).
 
 def test_instrument_inchange_compare_la_source_pas_le_sha(monkeypatch):
-    """Deux shas differents, meme contenu de script => meme instrument."""
-    monkeypatch.setattr(aer, "_blob_du_script",
-                        lambda identite: {"a@1": "blob-x", "a@2": "blob-x",
-                                          "a@3": "blob-y"}.get(identite, ""))
+    """Deux shas differents, meme CODE de script => meme instrument."""
+    monkeypatch.setattr(aer, "_code_du_script",
+                        lambda identite: {"a@1": "code-x", "a@2": "code-x",
+                                          "a@3": "code-y"}.get(identite, ""))
     assert aer.instrument_inchange("a@2", "a@1") is True
     assert aer.instrument_inchange("a@3", "a@1") is False
-    # Aucune presomption : un blob illisible ne rend pas « comparable ».
+    # Aucune presomption : un code illisible ne rend pas « comparable ».
     assert aer.instrument_inchange("a@9", "a@1") is False
+
+
+# ---------------------------------------------------------------------------
+# Comparabilite par CODE, pas par blob (#28257)
+# ---------------------------------------------------------------------------
+#
+# Comparer les BLOBS rendait l'instrument change a chaque retouche de
+# commentaire : une reference declaree, puis re-orphelinee au squash suivant,
+# alors que l'instrument n'avait pas change. Mesure du 2026-11-23 : les blobs
+# `ea8f8263` et `c1697629` de `scripts/notebook_tools/inventory_notebook_names.py`
+# ne different que par des commentaires -- et `c1697629` est la version sur
+# `main` au 23/11.
+
+#: Les deux blobs du cas reel (mesure du 2026-11-23).
+BLOB_AVANT = "ea8f8263f21a37549bc052850f248213282765fc"
+BLOB_APRES = "c169762914879cf65524c208a77de283950579e4"
+
+_SOURCE_A = '''#!/usr/bin/env python3
+"""Doc."""
+# un commentaire
+def f():
+    return 1
+'''
+
+_SOURCE_COMMENTAIRE = '''#!/usr/bin/env python3
+"""Doc."""
+# un commentaire retouche
+def f():
+    return 1
+'''
+
+_SOURCE_CODE = '''#!/usr/bin/env python3
+"""Doc."""
+# un commentaire retouche
+def f():
+    return 2
+'''
+
+# Un script SHELL dont une ligne contient une parenthese ouvrante : le
+# tokeniseur Python echoue (TokenError), et les deux versions ne different
+# que par l'INDENTATION de cette ligne (reserve du 26/11, #28259).
+_SOURCE_SHELL = '''#!/bin/sh
+cat <<'EOF'
+echo (une ligne
+EOF
+'''
+
+_SOURCE_SHELL_RETOUCHE = '''#!/bin/sh
+cat <<'EOF'
+  echo (une ligne
+EOF
+'''
+
+# Une chaine triple-quotee dont seule la SECONDE ligne change : le contenu
+# du jeton fait partie du code, donc l'instrument a change (reserve du
+# 25/11, #28259). Ne garder que la ligne d'ouverture normaliserait les
+# deux versions a l'identique.
+_SOURCE_CHAINE_MULTILIGNE = '''#!/usr/bin/env python3
+"""Doc."""
+# un commentaire
+TEXTE = """ligne une
+ligne deux
+"""
+def f():
+    return TEXTE
+'''
+
+_SOURCE_CHAINE_MULTILIGNE_RETOUCHEE = '''#!/usr/bin/env python3
+"""Doc."""
+# un commentaire
+TEXTE = """ligne une
+ligne deux retouchee
+"""
+def f():
+    return TEXTE
+'''
+
+
+def _faux_blobs(monkeypatch, sources: dict[str, str]) -> None:
+    """Sert des contenus de blob a la place de git."""
+    def run(cmd, timeout=600):
+        if list(cmd[:2]) == ["git", "cat-file"]:
+            sha = cmd[-1]
+            if sha in sources:
+                return 0, sources[sha], ""
+            return 128, "", "introuvable"
+        return 1, "", "commande inattendue"
+
+    monkeypatch.setattr(aer, "_run", run)
+    monkeypatch.setattr(aer, "_blob_du_script",
+                        lambda identite: identite.split("@", 1)[-1])
+
+
+def test_instrument_inchange_ignore_un_commentaire_retouche(monkeypatch):
+    """Temoin rouge : deux versions qui ne different que par un commentaire
+    designent le MEME instrument.
+
+    Le script est un **Python** (`s.py`) : c'est `tokenize` qui distingue le
+    code d'un commentaire. Hors Python, la comparaison est exacte (voir
+    `test_le_code_d_un_script_shell_est_compare_exactement`).
+    """
+    _faux_blobs(monkeypatch, {"blob-1": _SOURCE_A,
+                              "blob-2": _SOURCE_COMMENTAIRE})
+    assert aer.instrument_inchange("s.py@blob-2", "s.py@blob-1") is True
+
+
+def test_instrument_inchange_detecte_une_vraie_ligne_de_code(monkeypatch):
+    """Temoin vert : une vraie ligne de code changee fait deux instruments."""
+    _faux_blobs(monkeypatch, {"blob-1": _SOURCE_A,
+                              "blob-2": _SOURCE_CODE})
+    assert aer.instrument_inchange("s.py@blob-2", "s.py@blob-1") is False
+
+
+def test_le_code_d_un_script_shell_est_compare_exactement(monkeypatch):
+    """Le temoin shell demande par la reserve du 26/11 (#28259).
+
+    Un here-document dont une ligne contient une parenthese ouvrante fait
+    echouer le tokeniseur Python : le repli ligne-a-ligne applique `strip()`
+    a chaque ligne, et rendait identiques deux documents dont cette ligne
+    differe par son indentation -- alors que le shell imprime des octets
+    differents. Hors Python, la comparaison est donc **exacte**.
+    """
+    assert aer._lignes_avec_code(_SOURCE_SHELL) is None, (
+        "le tokeniseur doit echouer sur ce source : le temoin perdrait son sens")
+    assert aer._code_normalise(_SOURCE_SHELL, python=False) \
+        != aer._code_normalise(_SOURCE_SHELL_RETOUCHE, python=False), (
+        "hors Python, deux sources qui different par l'indentation sont "
+        "deux instruments")
+    _faux_blobs(monkeypatch, {"blob-1": _SOURCE_SHELL,
+                              "blob-2": _SOURCE_SHELL_RETOUCHE})
+    assert aer.instrument_inchange("s.sh@blob-2", "s.sh@blob-1") is False, (
+        "le script shell a change : l'instrument a change")
+
+
+def test_un_python_que_le_tokeniseur_ne_sait_pas_lire_est_compare_exactement():
+    """Meme regle pour un Python illisible : la comparaison est exacte.
+
+    Sans elle, `strip()` par ligne rendrait identiques deux sources qui ne
+    different que par l'indentation (reserve du 26/11, #28259).
+    """
+    assert aer._code_normalise(_SOURCE_SHELL) == _SOURCE_SHELL, (
+        "un Python que le tokeniseur ne sait pas lire est compare tel quel")
+    assert aer._code_normalise(_SOURCE_SHELL) \
+        != aer._code_normalise(_SOURCE_SHELL_RETOUCHE)
+
+
+def test_instrument_inchange_detecte_le_contenu_d_un_jeton_multiligne(monkeypatch):
+    """Temoin vert : le CONTENU d'une chaine multiligne fait l'instrument.
+
+    Le jeton s'etend sur plusieurs lignes : ne conserver que sa ligne
+    d'ouverture faisait normaliser a l'identique deux scripts dont la
+    seule seconde ligne de la chaine differe (reserve du 25/11, #28259).
+    """
+    _faux_blobs(monkeypatch, {"blob-1": _SOURCE_CHAINE_MULTILIGNE,
+                              "blob-2": _SOURCE_CHAINE_MULTILIGNE_RETOUCHEE})
+    assert aer._code_normalise(_SOURCE_CHAINE_MULTILIGNE) \
+        != aer._code_normalise(_SOURCE_CHAINE_MULTILIGNE_RETOUCHEE)
+    assert aer.instrument_inchange("s@blob-2", "s@blob-1") is False
+
+
+def test_le_cas_reel_les_deux_blobs_ne_different_que_par_des_commentaires():
+    """Le cas mesure du 23/11, sur les VRAIS blobs du depot.
+
+    Les deux blobs DOIVENT differer (sinon le temoin ne prouve rien) et leur
+    CODE doit etre identique : l'instrument n'a pas change.
+    """
+    code_a, source_a, _ = aer._run(("git", "cat-file", "blob", BLOB_AVANT))
+    code_b, source_b, _ = aer._run(("git", "cat-file", "blob", BLOB_APRES))
+    if code_a != 0 or code_b != 0:
+        pytest.skip(f"blobs absents du clone : {BLOB_AVANT} / {BLOB_APRES}")
+    assert source_a != source_b, \
+        "les deux blobs doivent differer : sinon le temoin ne prouve rien"
+    assert aer._code_normalise(source_a) == aer._code_normalise(source_b), \
+        "le code est le meme : l'instrument n'a pas change"
     assert aer.instrument_inchange("", "a@1") is False
 
 
@@ -1476,6 +1670,177 @@ def test_reference_comparable_par_la_fin_du_jour_de_la_reference(monkeypatch):
                         lambda identite, ref: identite == "a@fusion")
     assert aer.reference_comparable(("python", "x.py"), "a@fusion", reference) is True
     assert aer.reference_comparable(("python", "x.py"), "a@autre", reference) is False
+
+
+# ---------------------------------------------------------------------------
+# Comparabilite par EMPREINTE du code : la reference survit au squash (#29127)
+# ---------------------------------------------------------------------------
+#
+# Les voies du sha et de la SOURCE supposent l'une et l'autre que l'objet du
+# sha de branche est encore dans le clone ; la voie de la date suppose que le
+# squash tombe le jour de la mesure. Mesure du coordinateur (2026-11-29,
+# revue de #29127) : sur un arbre ou le squash est date du 29 pour une
+# reference mesuree le 28, aucune des trois ne tient, et l'entree
+# `padding-nommage` rend `INSTRUMENT ILLEGIBLE` sur `main`. Troisieme
+# occurrence de la classe (#24678 le 05/11, #28257 le 23/11). La reference
+# declare donc l'EMPREINTE du code de son instrument, qui ne nomme aucun
+# commit.
+
+def test_l_empreinte_est_celle_du_code_pas_du_blob(monkeypatch):
+    """L'empreinte suit le CODE, comme `instrument_inchange`.
+
+    Un commentaire retouche apres la declaration ne doit pas l'orpheliner
+    au squash suivant (#28257) ; une ligne de code changee doit la changer ;
+    un code illisible n'a pas d'empreinte.
+    """
+    _faux_blobs(monkeypatch, {"blob-1": _SOURCE_A, "blob-2": _SOURCE_COMMENTAIRE,
+                              "blob-3": _SOURCE_CODE})
+    assert len(aer.empreinte_du_script("s.py@blob-1")) == 64
+    assert aer.empreinte_du_script("s.py@blob-1") \
+        == aer.empreinte_du_script("s.py@blob-2"), \
+        "un commentaire retouche ne change pas l instrument"
+    assert aer.empreinte_du_script("s.py@blob-1") \
+        != aer.empreinte_du_script("s.py@blob-3"), \
+        "une ligne de code changee change l instrument"
+    assert aer.empreinte_du_script("s.py@blob-inconnu") == ""
+    assert aer.empreinte_du_script("") == ""
+
+
+def test_reference_comparable_par_l_empreinte_du_contenu(monkeypatch):
+    """Le sha de branche a disparu du clone : seule l'empreinte parle.
+
+    Sans empreinte declaree, la reference n'est plus comparable une fois
+    l'objet de la branche absent -- c'est la mesure du 2026-11-29. Avec
+    elle, elle l'est ; et elle ne l'est pas pour un instrument qui a
+    change : l'empreinte n'est pas un passe-droit.
+    """
+    _faux_blobs(monkeypatch, {"blob-1": _SOURCE_A, "blob-2": _SOURCE_COMMENTAIRE,
+                              "blob-3": _SOURCE_CODE})
+    reference = aer.Reference(5.0, "", "test", instrument="s.py@blob-1",
+                              empreinte=aer.empreinte_du_script("s.py@blob-1"))
+
+    # L'objet du sha de branche n'est plus dans le clone : la voie de la
+    # SOURCE ne parle plus, seule l'empreinte peut dire « meme code ».
+    blob_present = aer._blob_du_script
+    monkeypatch.setattr(aer, "_blob_du_script",
+                        lambda identite: "" if identite == "s.py@blob-1"
+                        else blob_present(identite))
+    assert aer.instrument_inchange("s.py@blob-2", "s.py@blob-1") is False
+    assert aer.reference_comparable(("python", "s.py"), "s.py@blob-2", reference) is True
+    sans_emp = aer.Reference(5.0, "", "test", instrument="s.py@blob-1")
+    assert aer.reference_comparable(("python", "s.py"), "s.py@blob-2", sans_emp) is False
+    assert aer.reference_comparable(("python", "s.py"), "s.py@blob-3", reference) is False
+
+
+_SCRIPT_AVANT = 'VALEUR = 1\n'
+_SCRIPT_CORRIGE = "# correctif de l'instrument\nVALEUR = 2\n"
+_SCRIPT_AUTRE = "VALEUR = 3\n"
+_CHEMIN_INSTRUMENT = "scripts/outil/mesure.py"
+
+
+def _git_dans(depot, *args, date=None):
+    """git dans un depot jetable ; `date` fixe auteur ET committer (UTC)."""
+    env = dict(os.environ)
+    if date:
+        env["GIT_AUTHOR_DATE"] = date
+        env["GIT_COMMITTER_DATE"] = date
+    r = subprocess.run(["git", *args], cwd=str(depot), capture_output=True,
+                       text=True, encoding="utf-8", errors="replace", env=env)
+    assert r.returncode == 0, "git %s -> %s" % (" ".join(args), r.stderr.strip())
+    return r.stdout.strip()
+
+
+def _poser(depot, source, message, date):
+    """Commite l'instrument `source` dans `depot`, date du `date`."""
+    chemin = depot / _CHEMIN_INSTRUMENT
+    chemin.parent.mkdir(parents=True, exist_ok=True)
+    chemin.write_text(source, encoding="utf-8", newline="\n")
+    _git_dans(depot, "add", "-A")
+    _git_dans(depot, "commit", "-qm", message, date=date)
+
+
+def _depots_de_la_fusion_en_squash(monkeypatch, tmp_path):
+    """Deux depots jetables : celui de la BRANCHE, ou la reference est
+    mesuree, et celui de `main` APRES LE SQUASH.
+
+    Le deuxieme ne connait que `main` : le commit de branche n'y a jamais
+    existe, comme dans un clone frais apres la fusion. Le squash y porte le
+    code de la branche et il est date du LENDEMAIN de la mesure -- le cas ou
+    aucune des trois voies d'avant l'empreinte ne tient.
+
+    Rend `(branche, main, commande, reference)`, le registre pointant sur
+    `main`.
+    """
+    branche = tmp_path / "branche"
+    main = tmp_path / "main"
+    for depot in (branche, main):
+        depot.mkdir()
+        _git_dans(depot, "init", "-q")
+        _git_dans(depot, "config", "user.email", "test@example.invalid")
+        _git_dans(depot, "config", "user.name", "test")
+        _git_dans(depot, "config", "core.autocrlf", "false")
+
+    # La mesure, sur la branche, le 28 : l'instrument corrige.
+    _poser(branche, _SCRIPT_CORRIGE, "correctif de l'instrument",
+           "2026-11-28T10:00:00+00:00")
+    commande = ("python", _CHEMIN_INSTRUMENT)
+    monkeypatch.setattr(aer, "RACINE", branche)
+    identite = aer.identite_instrument(commande)
+    assert identite == "%s@%s" % (_CHEMIN_INSTRUMENT,
+                                  _git_dans(branche, "rev-parse", "HEAD"))
+    reference = aer.Reference(5.0, "2026-11-28", "mesuree sur la branche",
+                              instrument=identite,
+                              empreinte=aer.empreinte_du_script(identite))
+
+    # `main` : l'instrument d'avant la veille, puis le squash du correctif,
+    # date du lendemain de la mesure.
+    _poser(main, _SCRIPT_AVANT, "instrument d'avant", "2026-11-27T10:00:00+00:00")
+    _poser(main, _SCRIPT_CORRIGE, "fusion en squash du correctif",
+           "2026-11-29T10:00:00+00:00")
+    monkeypatch.setattr(aer, "RACINE", main)
+    return branche, main, commande, reference
+
+
+def test_la_reference_survit_a_un_squash_date_du_lendemain(monkeypatch, tmp_path):
+    """Sur un arbre SQUASHE dont la fusion est datee apres la mesure, la
+    reference declaree avec l'empreinte de son instrument reste comparable.
+
+    C'est l'arbre de `main` apres la fusion de la PR : le sha de branche
+    n'y existe pas, et l'instrument de la fin du jour de la mesure est
+    celui d'avant le correctif.
+    """
+    _branche, main, commande, reference = _depots_de_la_fusion_en_squash(
+        monkeypatch, tmp_path)
+
+    # Le temoin ne prouve rien si le commit de branche est encore la.
+    sha_branche = reference.instrument.rpartition("@")[2]
+    present = subprocess.run(["git", "cat-file", "-e", sha_branche], cwd=str(main),
+                             capture_output=True)
+    assert present.returncode != 0, \
+        "le commit de branche existe encore dans main : temoin non demontratif"
+
+    identite = aer.identite_instrument(commande)
+    assert identite.endswith("@" + _git_dans(main, "rev-parse", "HEAD"))
+    # Les trois voies d'avant l'empreinte echouent, chacune pour sa raison.
+    assert aer.comparables(identite, reference.instrument) is False
+    assert aer._blob_du_script(reference.instrument) == ""
+    assert aer.instrument_inchange(identite, reference.instrument) is False
+    derivee = aer.identite_instrument_a(commande, "2026-11-28T23:59:59")
+    assert derivee.endswith("@" + _git_dans(main, "rev-parse", "HEAD~1")), \
+        "a la fin du jour de la mesure, l'instrument de main est celui d'avant"
+    assert aer.instrument_inchange(identite, derivee) is False
+
+    # La mesure du coordinateur : sans empreinte, la reference est morte.
+    sans_emp = aer.Reference(reference.valeur, reference.mesure_le,
+                             reference.source, instrument=reference.instrument)
+    assert aer.reference_comparable(commande, identite, sans_emp) is False
+    # Le correctif : avec elle, elle tient.
+    assert aer.reference_comparable(commande, identite, reference) is True
+
+    # Un instrument qui a CHANGE n'est pas comparable, empreinte ou pas.
+    _poser(main, _SCRIPT_AUTRE, "autre correctif", "2026-11-30T10:00:00+00:00")
+    autre = aer.identite_instrument(commande)
+    assert aer.reference_comparable(commande, autre, reference) is False
 
 
 def test_un_instrument_modifie_dans_l_arbre_de_travail_est_d_identite_inconnue(monkeypatch):

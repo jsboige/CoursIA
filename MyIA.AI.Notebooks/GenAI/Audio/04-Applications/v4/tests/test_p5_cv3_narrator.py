@@ -341,6 +341,7 @@ def test_cv3_re_rolls_a_degenerate_render(tmp_path, monkeypatch):
         mp3_path=tmp_path / "seg_0001_narrateur.mp3", seed=42, text_hash="h",
     )
     assert out.status == "generated"
+    assert out.engine == "cosyvoice3"  # #19694
     assert out.attempts == 3, "attempts must report the real re-roll count"
     assert len(model.calls) == 3
     assert len(set(model.calls)) == 1, "a re-roll must not rewrite the text"
@@ -677,12 +678,17 @@ def test_narrator_cache_is_engine_aware(tmp_path, monkeypatch):
             {1: p5_tts._CV3_NARRATOR_REFERENCE_ID},
         )
         assert out[0].status == "cached"
+        # #19694: a segment served from the cache is stamped with the engine
+        # the dispatch selects now -- the sentinel check above made sure it is
+        # the engine that rendered the file.
+        assert out[0].engine == "cosyvoice3"
 
         # Dialogue segments never change engine: hash match is enough.
         out = p5_tts._synthesize_batch(
             [(dlg, "Bonjour.")], {1: h_dlg}, {1: "v4_loiseau_voice"}
         )
         assert out[0].status == "cached"
+        assert out[0].engine == "fishaudio"
     finally:
         p5_tts._NARRATOR_QWEN_ROUTING = orig_qwen
         p5_tts._NARRATOR_COSYVOICE3_ROUTING = orig_cv3
