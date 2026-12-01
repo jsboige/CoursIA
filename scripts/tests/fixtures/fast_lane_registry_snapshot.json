@@ -3710,7 +3710,7 @@
    "commenters": []
   }
  ],
- "TRANCHE58": [
+ "TRANCHE59": [
   {
    "name": "Prose walls census (advisory, non-blocking)",
    "argv": [
@@ -3725,7 +3725,7 @@
     "scripts/notebook_tools/check_prose_walls.py",
     "scripts/notebook_tools/tests/test_check_prose_walls.py",
     "scripts/ci/fast_lane_registry.py",
-    "scripts/ci/fast_lane_registry.d/tranche58.yaml"
+    "scripts/ci/fast_lane_registry.d/tranche59.yaml"
    ],
    "blocking": false,
    "needs_base": false,
