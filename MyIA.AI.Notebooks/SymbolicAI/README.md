@@ -26,9 +26,7 @@ Les séries couvrent ensemble le **cycle complet du raisonnement vérifiable** :
 
 Chaque série est autonome. Un fil rouge les traverse pourtant : du formalisme pur à la vérification certifiée, jusqu'au moment où le symbolique et le neuronal cessent d'être deux camps pour devenir deux couches d'un même système fiable. Ce fil se lit désormais aussi d'un langage à l'autre : un même carnet existe souvent en Python, en C# et en Rust, et un même énoncé passe du raisonneur qui le calcule au noyau Lean qui le prouve.
 
-## Objectifs d'apprentissage
-
-À l'issue d'un parcours sur la famille **SymbolicAI**, le lecteur est capable de :
+**Ce que vous y apprenez.** À l'issue d'un parcours sur la famille **SymbolicAI**, le lecteur est capable de :
 
 1. **Représenter** la connaissance sous forme symbolique et la rendre manipulable par une machine — logiques formelles, révision de croyances, argumentation abstraite (Dung, ASPIC+, AGM, Pearl) côté [Tweety](Tweety/README.md) (cell.0 de `Tweety-01-Setup-Python.ipynb`) ; graphes RDF, interrogation SPARQL 1.1, ontologies RDFS/OWL, validation SHACL, JSON-LD et RDF-Star, puis des standards composés — étendre un vocabulaire, greffer un graphe d'argumentation, livrer une inférence avec son certificat — côté [SemanticWeb](SemanticWeb/README.md) (cell.0 de `SW-02-RDFBasics-Python.ipynb`) ; analyse argumentative outillée (Toulmin, sophismes Walton, sémantiques de Dung) et socle ontologique AIF, OWL 2 et SKOS côté [Argumentation](ArgumentAnalysis/README.md) (cell.0 de `Argumentation-00-Setup-Tweety-Python.ipynb`).
 2. **Prouver** la correction d'un énoncé par assistant de preuve interactif — types dépendants, isomorphisme de Curry-Howard, tactiques Lean, librairie Mathlib4 côté [Lean](Lean/README.md) (cell.0 de `Lean-01-Setup-Lean-Python.ipynb`), puis lire et interroger des formalisations de recherche dans ses sous-séries (analyse, Grothendieck, Langlands, Serre 100, Riemann 200, nœuds, Jeu de la Vie, algèbre linéaire, vérification) ; démonstration automatique en géométrie (vérification probabiliste, bases de Gröbner, méthode de Wu, règles et algèbre) jusqu'au théorème prouvé au noyau Lean côté [Geometry](Lean/Geometry/README.md) (notebook `Geometry-01-From-Figure-To-Equation`).
@@ -36,17 +34,17 @@ Chaque série est autonome. Un fil rouge les traverse pourtant : du formalisme p
 4. **Exécuter** dans un monde simulé ou sur blockchain — agents autonomes, recherche heuristique et compromis expressivité/temps de recherche côté Planners (notebooks `Planners-1-*`) ; standards de jetons (ERC-20, ERC-721), DeFi, gouvernance on-chain, ZK, chaînes alternatives, conservation de la valeur observée puis prouvée côté [SmartContracts](SmartContracts/README.md) (cell.0 de `00-Foundations/SC-00-Cypherpunk-Origins-Python.ipynb`).
 5. **Apprendre** à partir de connaissances plutôt que de données et **relier** le symbolique au neuronal — version space, explanation-based learning, programmation logique inductive (FOIL), automates, neuro-symbolique, puis portes logiques différentiables, découverte d'équations et conjectures apprises pour un solveur côté [SymbolicLearning](SymbolicLearning/README.md) (cell.0 de `SL-01-LogicalLearning-Python.ipynb`) ; orchestration d'agents LLM validés par Tweety, détection de sophismes, garde-fous et protocole de débat côté Argumentation (notebooks `Argumentation-07-*` à `Argumentation-11-*`).
 
-Chaque verbe se construit par accumulation : un lecteur qui ne suit qu'une série atteint un sous-ensemble, et c'est en croisant les séries qu'il couvre la carte complète. Les **flèches pleines** de la [carte de la famille](#carte-de-la-famille) ci-dessous matérialisent les ponts : une compétence acquise dans Tweety devient argument dans Argumentation, un encodage SMT devient prouveur de borne dans Planners, une ontologie OWL devient garde-fou pour un LLM via GraphRAG. La section [Fils entre les séries](#fils-entre-les-séries) les suit carnet par carnet.
+Chaque verbe se construit par accumulation : un lecteur qui ne suit qu'une série atteint un sous-ensemble, et c'est en croisant les séries qu'il couvre la carte complète. Les **flèches pleines** de la [carte de la famille](#carte-de-la-famille) ci-dessous matérialisent les ponts : une compétence acquise dans Tweety devient argument dans Argumentation, un encodage SMT devient prouveur de borne dans Planners, une ontologie OWL devient garde-fou pour un LLM via GraphRAG. La section [Approfondissements](#approfondissements--les-fils-entre-les-séries) les suit carnet par carnet.
 
-## Comment lire ce README
+## Comment lire ce README — découverte
 
-Le dépôt se lit à trois vitesses ([choisir sa vitesse de lecture](../../README.md#choisir-sa-vitesse-de-lecture)), et la famille SymbolicAI aussi :
+**Découverte.** Le dépôt se lit à trois vitesses ([choisir sa vitesse de lecture](../../README.md#choisir-sa-vitesse-de-lecture)), et la famille SymbolicAI aussi :
 
 | Vitesse | Vous voulez… | Lisez… |
 |---|---|---|
-| **Découverte** | comprendre ce qu'est l'IA symbolique et essayer un outil | le [parcours de la famille](#parcours-de-la-famille), puis **une** série, en suivant ses numéros nus |
+| **Découverte** | comprendre ce qu'est l'IA symbolique et essayer un outil | le [parcours principal](#parcours-principal--la-carte-et-lordre-proposé), puis **une** série, en suivant ses numéros nus |
 | **Licence** | maîtriser un domaine | le parcours principal d'une série (ses numéros nus), puis ses approfondissements quand un palier vous retient |
-| **Recherche** | les preuves formelles, les compagnons Lean, les lakes | les [sous-séries Lean](#les-sous-séries-de-lean), les [fils entre les séries](#fils-entre-les-séries) et [Pour aller plus loin](#pour-aller-plus-loin), puis, dans chaque série, les lettres et les lakes |
+| **Recherche** | les preuves formelles, les compagnons Lean, les lakes | les [sous-séries Lean](#les-sous-séries-de-lean), les [fils entre les séries](#approfondissements--les-fils-entre-les-séries) et [Pour aller plus loin](#pour-aller-plus-loin--recherche), puis, dans chaque série, les lettres et les lakes |
 
 Ce README ne liste pas les notebooks un par un. Chaque série a son README, qui fait foi pour sa structure ; celui-ci donne la carte, les portes d'entrée, ce que chaque série apporte et ce qui les relie. Les comptes de notebooks et la maturité vivent dans le bloc `CATALOG-STATUS` ci-dessus, régénéré chaque jour par la CI.
 
@@ -69,7 +67,11 @@ Un nom de notebook suit la forme `<Prefixe>-<NN><lettre?>-<Titre>[-Part<N>]-<Noy
 
 Les sous-séries de Lean ont leur propre préfixe (`ANALYSE-01`, `GROTH-02`, `GOL-03`, `KNOTS-02`, `VERIF-05`…), et Z3-Linq2Z3 numérote ses carnets sans préfixe (`01_Linq2Z3_Intro`). La normalisation des noms est en cours (#16231). Beaucoup de fichiers de la famille n'ont pas encore leur padding ou leur suffixe de noyau (`Lean-02-Dependent-Types-Lean`, `SL-04-InductiveLogicProgramming-Python`). En attendant, la colonne Noyau des tables fait foi.
 
-## Carte de la famille
+## Parcours principal — la carte et l'ordre proposé
+
+**Découverte.** Le parcours principal de la famille est celui de ses séries : chacune a son README, qui fait foi pour l'ordre de ses carnets, les prérequis et les durées. Cette section donne la carte qui les relie, un ordre de lecture proposé et les piles sur lesquelles chaque série existe.
+
+### Carte de la famille
 
 Les flèches pleines (`-->`) marquent un pont conceptuel direct : la série aval consomme ou généralise l'amont. Les flèches pointillées (`-.->`) marquent un pont par **compagnon**, un notebook d'une série qui formalise la théorie d'une autre, le plus souvent en Lean. Trois couleurs séparent les rôles :
 
@@ -118,7 +120,7 @@ flowchart TD
 
 On peut lire la carte comme un parcours : Tweety ou SemanticWeb pour représenter, Lean pour la rigueur de la preuve, SMT ou Planners pour une première application, puis les ponts avec les LLMs. Un chercheur en vérification formelle peut l'inverser : Lean, puis SMT, Planners (compagnon `planning_lean`), SmartContracts (compagnon `erc20_lean`) et Geometry (lake `geometry_lean`), avant de revenir à Tweety pour l'argumentation structurée.
 
-## Parcours de la famille
+### L'ordre proposé
 
 L'ordre proposé ci-dessous n'est pas une obligation : chaque série se suit seule. Pour chacune, la **porte d'entrée** est le premier notebook du parcours principal. Le **parcours léger** d'une série, ce sont ses numéros nus : on peut les enchaîner sans ouvrir une seule lettre.
 
@@ -140,7 +142,7 @@ Les séries ci-dessous se prennent **à côté** de ce parcours, selon ce qui vo
 | [Geometry](Lean/Geometry/README.md) | Démonstration automatique en géométrie : vérification probabiliste, bases de Gröbner, méthode de Wu, règles et algèbre, jusqu'au théorème prouvé au noyau Lean | la géométrie du lycée | [Geometry-01-From-Figure-To-Equation](Lean/Geometry/Geometry-01-From-Figure-To-Equation.ipynb) | Découverte → Recherche | Python · C# |
 | [SymPy](SymPy/README.md) | Le calcul formel : construire et transformer des expressions exactes, résoudre, dériver et intégrer, traiter une équation différentielle, calculer en algèbre linéaire exacte, passer au numérique avec `lambdify`, puis lire ce qu'une preuve Lean ajoute au calcul | Python et le calcul différentiel de base | [SymPy-05-Equation-Differentielle-Lineaire](SymPy/SymPy-05-Equation-Differentielle-Lineaire-Python.ipynb) | Licence | Python |
 
-## Les piles : Python, C#, Rust et Lean
+### Les piles : Python, C#, Rust et Lean
 
 La famille est couverte sur plusieurs piles, selon les formalismes. Python reste la pile de référence ; les jumeaux C# servent .NET Interactive, les jumeaux Rust le noyau evcxr, et Lean 4 porte les preuves. La table dit **où** chaque pile est présente ; le catalogue dit combien.
 
@@ -159,9 +161,25 @@ La famille est couverte sur plusieurs piles, selon les formalismes. Python reste
 
 Légende : ● couverture large ; ◐ couverture partielle ou compagnon ; — absent.
 
-## Les séries en bref
+## Approfondissements — les fils entre les séries
 
-Chaque série se présente en trois temps : ce qu'elle apprend, son **parcours léger** (les numéros nus, qu'on peut enchaîner seuls) et ce qui l'**approfondit** (lettres, jumeaux dans un autre langage, compagnons Lean, lakes, sous-séries). Le détail notebook par notebook est dans le README de chaque série.
+**Licence et recherche.** Un approfondissement de la famille ne se trouve pas dans une seule série : il suit un objet d'une série à l'autre. Les séries partagent des objets : un même énoncé y est calculé, prouvé, réutilisé ou mis en défaut. Les fils ci-dessous se suivent carnet par carnet, d'une série à l'autre.
+
+| Fil | Où il passe | Ce qu'il montre |
+|---|---|---|
+| Dung, du raisonneur à la preuve | [Tweety-05](Tweety/Tweety-05-Abstract-Argumentation-Python.ipynb) → [Tweety-05b](Tweety/Tweety-05b-Argumentation-Lean.ipynb) → [Tweety-12](Tweety/Tweety-12-Grounded-Via-TweetyProject-Python.ipynb) ; [Argumentation-03](ArgumentAnalysis/Argumentation-03-Dung-AF-Semantics-Python.ipynb) ; [SW-15](SemanticWeb/SW-15-Coup-Argumentatif-Python.ipynb) | La même sémantique calculée par Tweety, prouvée au noyau Lean, rebouclée entre Python et Lean, réutilisée par le pipeline d'analyse, puis greffée dans un graphe RDF |
+| Du solveur au certificat | [Tweety-05d](Tweety/Tweety-05d-Stable-Synthesis-Lean-Python.ipynb) ; [Lean-03b](Lean/Lean-03b-Formalized-Formal-Logic-Lean-Python.ipynb) ; [SW-16](SemanticWeb/SW-16-ProofCarryingOntologies-Python.ipynb) | Un résultat produit par Z3 ou par un raisonneur, puis vérifié par un organe indépendant : le noyau Lean, ou un checker découplé |
+| Un invariant de conservation | [SC-07](SmartContracts/02-Solidity-Advanced/SC-07-Token-Standards-Python.ipynb) → [SC-07b](SmartContracts/02-Solidity-Advanced/SC-07b-ERC20-Lean-Verification-Companion.ipynb) → [SC-07c](SmartContracts/02-Solidity-Advanced/SC-07c-ERC20-Lean.ipynb) ; [VERIF](Lean/VERIF/README.md) | `Σ balances = totalSupply` observé sur des traces, puis prouvé dans `erc20_lean` et interrogé au noyau |
+| Une figure, des garanties croissantes | [Geometry-01](Lean/Geometry/Geometry-01-From-Figure-To-Equation.ipynb) → [Geometry-05](Lean/Geometry/Geometry-05-Pont-Formel-Python.ipynb) ; [Lean-38](Lean/Lean-38-Capstone-Geometry-Lean-Python.ipynb) | Le même théorème vérifié numériquement, démontré par l'algèbre, puis prouvé au noyau |
+| Les heuristiques prouvées | [Planners-05](Planners/02-Classical/Planners-05-Heuristics-Python.ipynb) → [Planners-05b](Planners/02-Classical/Planners-05b-Lean-Relaxation-Lean.ipynb) ; [Search-03e](../Search/Part1-Foundations/Search-03e-AStar-Optimality.ipynb) | $h^{+} \leq h^{*}$ prouvé dans `planning_lean`, et l'optimalité de A* sous heuristique admissible |
+| L'ordonnancement d'atelier | [Z3-08](SMT/Z3-API/Z3-08-Ordonnancement-Python.ipynb) ; [Z3-Linq2Z3 11](SMT/Z3-Linq2Z3/11_Job_Shop_Scheduling.ipynb) ; [Planners-07](Planners/03-Advanced/Planners-07-OR-Tools-Python.ipynb) | Le même problème posé à un solveur SMT, en Python puis en LINQ, et à CP-SAT |
+| La révision de croyances | [Tweety-04](Tweety/Tweety-04-Belief-Revision-Python.ipynb) ; [Argumentation-06c](ArgumentAnalysis/Argumentation-06c-Revision-Croyances-Python.ipynb) | AGM dans la bibliothèque Java, puis appliquée par le pipeline d'analyse, avec les écarts réels du portage |
+| Le graphe de connaissances | [SW-11](SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb) → [SW-12](SemanticWeb/SW-12-GraphRAG-Python.ipynb) ; [SL-08](SymbolicLearning/SL-08-KnowledgeGraphs-ILP-Python.ipynb) ; [Argumentation-Onto-01](ArgumentAnalysis/Argumentation-Onto-01-AIF-OWL2-Python.ipynb) | Construire le graphe, l'interroger avec un LLM, en extraire des règles, y lire une ontologie argumentative |
+| Le LLM propose, le symbolique vérifie | [Lean-08](Lean/Lean-08-Agentic-Proving-Python.ipynb) ; [Planners-10b](Planners/04-NeuroSymbolic/Planners-10b-LLM-Space-Reducer-Python.ipynb) ; [SL-09](SymbolicLearning/SL-09-LLM-SymbolicLearning-Python.ipynb) et [SL-15](SymbolicLearning/SL-15-LearnedConjectures-Solver-Python.ipynb) ; [Argumentation-08](ArgumentAnalysis/Argumentation-08-Capstone-Python.ipynb) | Le modèle génère une preuve, un espace réduit, une hypothèse ou une synthèse ; un prouveur, un solveur ou un oracle tranche |
+
+## Sous-séries — découverte
+
+**Découverte.** Chaque série se présente en trois temps : ce qu'elle apprend, son **parcours léger** (les numéros nus, qu'on peut enchaîner seuls) et ce qui l'**approfondit** (lettres, jumeaux dans un autre langage, compagnons Lean, lakes, sous-séries). Le détail notebook par notebook est dans le README de chaque série.
 
 ### Tweety — logiques et argumentation
 
@@ -272,25 +290,32 @@ Rangée dans `Lean/Geometry/`, la série se lit seule. Un même théorème, le m
 
 - [OR-tools-Stiegler](OR-tools-Stiegler.ipynb) (C#) : le problème du régime de Stigler, programmation linéaire avec OR-Tools.
 
-## Fils entre les séries
+### Organisation du dossier
 
-Les séries partagent des objets : un même énoncé y est calculé, prouvé, réutilisé ou mis en défaut. Les fils ci-dessous se suivent carnet par carnet, d'une série à l'autre.
+```
+SymbolicAI/
+├── Tweety/              # TweetyProject (Python/JPype, C#/IKVM, labos Lean), lake argumentation_lean
+├── SemanticWeb/         # RDF, SPARQL, OWL, SHACL, graphes de connaissances (C#, Python, Rust)
+├── Lean/                # tutoriel, chapitres et escaliers ; lakes *_lean
+│   ├── Analyse/  Galois/  Geometry/  Grothendieck/  JeuDeLaVie/  LINEAR/
+│   └── Langlands/  MIMO/  Noeuds/  Riemann200/  Serre100/  VERIF/
+├── SMT/
+│   ├── Z3-API/          # z3-py, jumeaux C# et Rust, service gateway/
+│   ├── Z3-Linq2Z3/      # Z3.Linq (C#)
+│   ├── Z3.Linq/  Automata/   # sous-modules Git
+│   └── Resharp/         # moteur d'expressions régulières compilé
+├── Planners/            # 00-Environment … 04-NeuroSymbolic, lake planning_lean
+├── SmartContracts/      # 00-Foundations … 06-Real-World, lake erc20_lean
+├── ArgumentAnalysis/    # série Argumentation ; Observatoire, socle ontologique, _archive/
+├── SymbolicLearning/    # AIMA ch. 19, puis la recherche récente
+└── OR-tools-Stiegler.ipynb
+```
 
-| Fil | Où il passe | Ce qu'il montre |
-|---|---|---|
-| Dung, du raisonneur à la preuve | [Tweety-05](Tweety/Tweety-05-Abstract-Argumentation-Python.ipynb) → [Tweety-05b](Tweety/Tweety-05b-Argumentation-Lean.ipynb) → [Tweety-12](Tweety/Tweety-12-Grounded-Via-TweetyProject-Python.ipynb) ; [Argumentation-03](ArgumentAnalysis/Argumentation-03-Dung-AF-Semantics-Python.ipynb) ; [SW-15](SemanticWeb/SW-15-Coup-Argumentatif-Python.ipynb) | La même sémantique calculée par Tweety, prouvée au noyau Lean, rebouclée entre Python et Lean, réutilisée par le pipeline d'analyse, puis greffée dans un graphe RDF |
-| Du solveur au certificat | [Tweety-05d](Tweety/Tweety-05d-Stable-Synthesis-Lean-Python.ipynb) ; [Lean-03b](Lean/Lean-03b-Formalized-Formal-Logic-Lean-Python.ipynb) ; [SW-16](SemanticWeb/SW-16-ProofCarryingOntologies-Python.ipynb) | Un résultat produit par Z3 ou par un raisonneur, puis vérifié par un organe indépendant : le noyau Lean, ou un checker découplé |
-| Un invariant de conservation | [SC-07](SmartContracts/02-Solidity-Advanced/SC-07-Token-Standards-Python.ipynb) → [SC-07b](SmartContracts/02-Solidity-Advanced/SC-07b-ERC20-Lean-Verification-Companion.ipynb) → [SC-07c](SmartContracts/02-Solidity-Advanced/SC-07c-ERC20-Lean.ipynb) ; [VERIF](Lean/VERIF/README.md) | `Σ balances = totalSupply` observé sur des traces, puis prouvé dans `erc20_lean` et interrogé au noyau |
-| Une figure, des garanties croissantes | [Geometry-01](Lean/Geometry/Geometry-01-From-Figure-To-Equation.ipynb) → [Geometry-05](Lean/Geometry/Geometry-05-Pont-Formel-Python.ipynb) ; [Lean-38](Lean/Lean-38-Capstone-Geometry-Lean-Python.ipynb) | Le même théorème vérifié numériquement, démontré par l'algèbre, puis prouvé au noyau |
-| Les heuristiques prouvées | [Planners-05](Planners/02-Classical/Planners-05-Heuristics-Python.ipynb) → [Planners-05b](Planners/02-Classical/Planners-05b-Lean-Relaxation-Lean.ipynb) ; [Search-03e](../Search/Part1-Foundations/Search-03e-AStar-Optimality.ipynb) | $h^{+} \leq h^{*}$ prouvé dans `planning_lean`, et l'optimalité de A* sous heuristique admissible |
-| L'ordonnancement d'atelier | [Z3-08](SMT/Z3-API/Z3-08-Ordonnancement-Python.ipynb) ; [Z3-Linq2Z3 11](SMT/Z3-Linq2Z3/11_Job_Shop_Scheduling.ipynb) ; [Planners-07](Planners/03-Advanced/Planners-07-OR-Tools-Python.ipynb) | Le même problème posé à un solveur SMT, en Python puis en LINQ, et à CP-SAT |
-| La révision de croyances | [Tweety-04](Tweety/Tweety-04-Belief-Revision-Python.ipynb) ; [Argumentation-06c](ArgumentAnalysis/Argumentation-06c-Revision-Croyances-Python.ipynb) | AGM dans la bibliothèque Java, puis appliquée par le pipeline d'analyse, avec les écarts réels du portage |
-| Le graphe de connaissances | [SW-11](SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb) → [SW-12](SemanticWeb/SW-12-GraphRAG-Python.ipynb) ; [SL-08](SymbolicLearning/SL-08-KnowledgeGraphs-ILP-Python.ipynb) ; [Argumentation-Onto-01](ArgumentAnalysis/Argumentation-Onto-01-AIF-OWL2-Python.ipynb) | Construire le graphe, l'interroger avec un LLM, en extraire des règles, y lire une ontologie argumentative |
-| Le LLM propose, le symbolique vérifie | [Lean-08](Lean/Lean-08-Agentic-Proving-Python.ipynb) ; [Planners-10b](Planners/04-NeuroSymbolic/Planners-10b-LLM-Space-Reducer-Python.ipynb) ; [SL-09](SymbolicLearning/SL-09-LLM-SymbolicLearning-Python.ipynb) et [SL-15](SymbolicLearning/SL-15-LearnedConjectures-Solver-Python.ipynb) ; [Argumentation-08](ArgumentAnalysis/Argumentation-08-Capstone-Python.ipynb) | Le modèle génère une preuve, un espace réduit, une hypothèse ou une synthèse ; un prouveur, un solveur ou un oracle tranche |
+La série Geometry vit dans `Lean/Geometry/`, à côté de son lake `geometry_lean`.
 
-## Installation
+## Installation — pratique, tous niveaux
 
-Chaque série décrit son installation complète ; cette section donne ce qui est commun et ce que chaque noyau exige.
+**Pratique.** Chaque série décrit son installation complète ; cette section donne ce qui est commun et ce que chaque noyau exige.
 
 ### Python — toutes les séries
 
@@ -309,6 +334,7 @@ pip install jupyter ipykernel
 | Argumentation | `semantic-kernel jpype1` |
 | SymbolicLearning | bibliothèque standard pour l'essentiel ; dépendances par notebook listées dans le README de la série |
 | Geometry | `sympy numpy matplotlib` |
+| SymPy | `sympy numpy scipy matplotlib` |
 
 ### Java — Tweety et Argumentation
 
@@ -359,85 +385,6 @@ Elles vivent dans un fichier `.env` non versionné, jamais dans un notebook.
 | SymbolicLearning | SL-09, SL-11 | clé OpenRouter facultative ; un simulateur déterministe prend le relais sans elle |
 | SemanticWeb | SW-12 | facultative |
 
-## FAQ
-
-### Qu'est-ce que l'IA symbolique et pourquoi l'étudier à l'ère des LLMs ?
-
-L'IA symbolique repose sur la **manipulation explicite de symboles et de règles** (logique, ontologies, planification, contrats) plutôt que sur l'apprentissage statistique. Les LLMs sont puissants mais opaques : ils ne garantissent pas la correction logique, ne peuvent pas vérifier formellement un résultat, et hallucinent. L'IA symbolique apporte ce que les modèles statistiques ne fournissent pas : un raisonnement **vérifiable, explicable et certifié**. Les deux paradigmes sont complémentaires, et l'avenir est neuro-symbolique.
-
-### Quelle est la différence entre Tweety et Z3 ?
-
-**TweetyProject** est une bibliothèque Java de logique formelle (propositionnelle, premier ordre, modale, argumentation, révision de croyances), utilisée depuis Python par JPype. **Z3** est un solveur SMT qui automatise la résolution de problèmes logiques sous contraintes. Tweety sert à comprendre les sémantiques, Z3 à prouver ou infirmer des propriétés. Les deux se rencontrent dans [Tweety-05d](Tweety/Tweety-05d-Stable-Synthesis-Lean-Python.ipynb), où Z3 génère des extensions stables que Lean certifie.
-
-### Comment installer l'environnement Tweety ?
-
-Ouvrez `Tweety-01-Setup-Python.ipynb` : il télécharge le JDK 17 portable et les JARs TweetyProject. En ligne de commande : `python Tweety/scripts/download_tweety_tools.py --all`. Les dépendances Python sont `jpype1 requests tqdm clingo z3-solver python-sat`.
-
-### Par quelle série commencer si je n'ai pas de JDK ?
-
-SemanticWeb (en Python), SMT, Planners, SymbolicLearning, Geometry et Lean n'utilisent pas Java. Tweety et Argumentation passent par JPype, mais avec un JDK portable téléchargé par le notebook d'installation, sans installation système ni droits administrateur. En évitant les notebooks C#, on peut suivre toute la famille en Python.
-
-### Pourquoi Tweety utilise-t-il JPype plutôt que des implémentations Python natives ?
-
-TweetyProject couvre des domaines où il n'existe pas d'équivalent Python mature : argumentation structurée, dialogues d'agents, logiques épistémiques, révision de croyances. JPype appelle directement les JARs Java depuis Python, sans réimplémentation ; les notebooks gèrent le pont de façon transparente via `tweety_init.py`.
-
-### Quelle est la différence entre les notebooks C# et Python de SemanticWeb ?
-
-Les paliers SW-01 à SW-07 sont écrits en C# avec dotNetRDF ; leurs miroirs Python, au même numéro (`SW-02-RDFBasics-Python` à `SW-07-OWL-Python`), couvrent les mêmes notions avec rdflib et owlready2. À partir de SW-08, la série passe en Python (pySHACL, kglab), avec un jumeau C# au même numéro. Les concepts (RDF, SPARQL, OWL, SHACL) sont les mêmes dans les deux piles : si vous n'avez pas besoin de .NET, le chemin Python suffit.
-
-### Que sont les jumeaux C# et Rust ?
-
-Un jumeau reprend le carnet de même numéro dans un autre langage ; il figure sur la même ligne des tables, jamais parmi les approfondissements. Les jumeaux C# s'exécutent sous .NET Interactive ; beaucoup réécrivent d'abord l'algorithme en C# pur avant d'appeler le moteur de production. Les jumeaux Rust s'exécutent sous evcxr ; pour plusieurs d'entre eux, un registre de conformité (`scripts/notebook_tools/rust_conformance.d/`) cale leurs sorties sur celles du carnet Python.
-
-### Qu'est-ce qu'un lake, et qu'est-ce qu'un compagnon natif ?
-
-Un **lake** est un projet Lean 4 construit par `lake` : il porte les définitions et les preuves d'un sujet. Un **compagnon natif** est un carnet exécuté sous un noyau Lean (`lean4-wsl`) qui importe le lake et interroge ses déclarations, par `#check` et `#print axioms` : le noyau vérifie ce que le carnet principal raconte. Un compagnon `-Lean-Python` pilote Lean depuis Python, ou illustre la théorie sans la prouver.
-
-### Comment exécuter les notebooks Lean sans GPU ni installation système ?
-
-Les notebooks Lean tournent dans WSL, sans GPU. `Lean-01-Setup-Lean-Python.ipynb` installe elan (le gestionnaire de toolchains Lean) et `lean4_jupyter`. Les preuves natives utilisent les kernels Lean 4 ; les notebooks LLM et prouveur (7 à 10) tournent sur `Python 3 (WSL)` et demandent une clé d'API.
-
-### Peut-on étudier les SmartContracts sans blockchain réelle ?
-
-Oui, c'est l'approche de la série. **Anvil** (Foundry) simule une chaîne Ethereum locale en une commande (`anvil --host 0.0.0.0`, sous WSL). Les notebooks SC-3 à SC-10 y déploient et testent leurs contrats, sans ether réel ni testnet. Les notebooks plus théoriques explorent leurs concepts (preuves à divulgation nulle, DeFi, DAO, cross-chain) en Python et Solidity, sans déploiement. Seuls SC-24 et SC-25 (déploiement réel) demandent une clé de testnet.
-
-## Pour aller plus loin
-
-### Activités associées
-
-Les activités [Heuristiques de la satisfaction de contraintes](../GenAI/activites/Activites-Vulgarisation.md#2-heuristiques-de-la-satisfaction-de-contraintes) et [Heuristiques de la planification](../GenAI/activites/Activites-Vulgarisation.md#5-heuristiques-de-la-planification) renvoient directement aux solveurs de cette série (Z3, Choco, Tweety, planificateurs).
-
-### Ce que la famille dessine
-
-Les séries ne sont pas des sujets indépendants : elles forment un **pipeline du raisonnement symbolique**, du représentationnel au certifié. On représente la connaissance (Tweety, SemanticWeb), on raisonne dessus (argumentation, révision de croyances, décision par Z3), on prouve quand la certitude est exigée (Lean), on décide et on agit (Planners, SmartContracts), on apprend à partir de connaissances (SymbolicLearning), et on relie le tout aux LLMs (Argumentation).
-
-Ce pipeline est aussi un **cercle**. Une décision Z3 peut être certifiée par une preuve Lean ; un plan PDDL peut s'exécuter sur une blockchain qui garantit qu'il n'a pas été altéré ; un argument détecté par un LLM peut être formalisé dans Tweety, validé par un prouveur, puis rejoué dans un notebook d'apprentissage. Les **compagnons Lean** (Tweety-05b et les laboratoires croisés, Planners-5b, SC-07c, SL-01b, Geometry-05) ne sont pas des sous-produits : ce sont les points de certification où le symbolique passe du raisonnement plausible à la preuve vérifiée. Les sous-séries de Lean poussent le même geste jusqu'à des résultats de recherche, lus dans leurs lakes plutôt que résumés.
-
-À l'ère des modèles statistiques opaques, l'IA symbolique apporte ce que les LLMs ne garantissent pas : un raisonnement vérifiable, explicable et certifié. Chaque série montre un point de jonction concret avec le neuronal : GraphRAG dans SemanticWeb, les prouveurs assistés par LLM dans Lean, le LLM réducteur d'espace dans Planners, le capstone et les conjectures apprises de SymbolicLearning, le pipeline d'Argumentation et ses garde-fous.
-
-### Organisation du dossier
-
-```
-SymbolicAI/
-├── Tweety/              # TweetyProject (Python/JPype, C#/IKVM, labos Lean), lake argumentation_lean
-├── SemanticWeb/         # RDF, SPARQL, OWL, SHACL, graphes de connaissances (C#, Python, Rust)
-├── Lean/                # tutoriel, chapitres et escaliers ; lakes *_lean
-│   ├── Analyse/  Galois/  Geometry/  Grothendieck/  JeuDeLaVie/  LINEAR/
-│   └── Langlands/  MIMO/  Noeuds/  Riemann200/  Serre100/  VERIF/
-├── SMT/
-│   ├── Z3-API/          # z3-py, jumeaux C# et Rust, service gateway/
-│   ├── Z3-Linq2Z3/      # Z3.Linq (C#)
-│   ├── Z3.Linq/  Automata/   # sous-modules Git
-│   └── Resharp/         # moteur d'expressions régulières compilé
-├── Planners/            # 00-Environment … 04-NeuroSymbolic, lake planning_lean
-├── SmartContracts/      # 00-Foundations … 06-Real-World, lake erc20_lean
-├── ArgumentAnalysis/    # série Argumentation ; Observatoire, socle ontologique, _archive/
-├── SymbolicLearning/    # AIMA ch. 19, puis la recherche récente
-└── OR-tools-Stiegler.ipynb
-```
-
-La série Geometry vit dans `Lean/Geometry/`, à côté de son lake `geometry_lean`.
-
 ### Outils externes
 
 | Outil | Usage | Séries |
@@ -463,9 +410,17 @@ La série Geometry vit dans `Lean/Geometry/`, à côté de son lake `geometry_le
 | **Nethereum** | Ethereum depuis C# | SmartContracts |
 | **evcxr** | noyau Jupyter Rust | les jumeaux Rust |
 
-### Les comptes
+## Pour aller plus loin — recherche
 
-Nombre de notebooks par série, noyaux et maturité : le bloc `CATALOG-STATUS` en tête de ce fichier, et le [catalogue du dépôt](../../COURSE_CATALOG.generated.md). Ils sont régénérés par la CI ; aucune prose de ce README ne les recopie.
+**Recherche.** Deux lectures restent quand les séries sont connues : ce que la famille dessine une fois ses séries mises bout à bout, et les familles voisines qui reprennent ses outils.
+
+### Ce que la famille dessine
+
+Les séries ne sont pas des sujets indépendants : elles forment un **pipeline du raisonnement symbolique**, du représentationnel au certifié. On représente la connaissance (Tweety, SemanticWeb), on raisonne dessus (argumentation, révision de croyances, décision par Z3), on prouve quand la certitude est exigée (Lean), on décide et on agit (Planners, SmartContracts), on apprend à partir de connaissances (SymbolicLearning), et on relie le tout aux LLMs (Argumentation).
+
+Ce pipeline est aussi un **cercle**. Une décision Z3 peut être certifiée par une preuve Lean ; un plan PDDL peut s'exécuter sur une blockchain qui garantit qu'il n'a pas été altéré ; un argument détecté par un LLM peut être formalisé dans Tweety, validé par un prouveur, puis rejoué dans un notebook d'apprentissage. Les **compagnons Lean** (Tweety-05b et les laboratoires croisés, Planners-5b, SC-07c, SL-01b, Geometry-05) ne sont pas des sous-produits : ce sont les points de certification où le symbolique passe du raisonnement plausible à la preuve vérifiée. Les sous-séries de Lean poussent le même geste jusqu'à des résultats de recherche, lus dans leurs lakes plutôt que résumés.
+
+À l'ère des modèles statistiques opaques, l'IA symbolique apporte ce que les LLMs ne garantissent pas : un raisonnement vérifiable, explicable et certifié. Chaque série montre un point de jonction concret avec le neuronal : GraphRAG dans SemanticWeb, les prouveurs assistés par LLM dans Lean, le LLM réducteur d'espace dans Planners, le capstone et les conjectures apprises de SymbolicLearning, le pipeline d'Argumentation et ses garde-fous.
 
 ### Vers les autres familles
 
@@ -474,7 +429,9 @@ Nombre de notebooks par série, noyaux et maturité : le bloc `CATALOG-STATUS` e
 - [Probas](../Probas/README.md) : programmation probabiliste avec Infer.NET.
 - La [lecture transversale](../../docs/cadrage/grothendieckian-lens.md) relie ces séries par une même grille : changement de représentation et niveaux de certification.
 
-## Ressources
+## Ressources — tous niveaux
+
+**Tous niveaux.**
 
 ### Références académiques
 
@@ -513,12 +470,62 @@ Nombre de notebooks par série, noyaux et maturité : le bloc `CATALOG-STATUS` e
 | W3C RDF 1.1 Primer | https://www.w3.org/TR/rdf11-primer/ |
 | Foundry Book | https://book.getfoundry.sh/ |
 
+### Activités associées
+
+Les activités [Heuristiques de la satisfaction de contraintes](../GenAI/activites/Activites-Vulgarisation.md#2-heuristiques-de-la-satisfaction-de-contraintes) et [Heuristiques de la planification](../GenAI/activites/Activites-Vulgarisation.md#5-heuristiques-de-la-planification) renvoient directement aux solveurs de cette série (Z3, Choco, Tweety, planificateurs).
+
+### Questions fréquentes
+
+#### Qu'est-ce que l'IA symbolique et pourquoi l'étudier à l'ère des LLMs ?
+
+L'IA symbolique repose sur la **manipulation explicite de symboles et de règles** (logique, ontologies, planification, contrats) plutôt que sur l'apprentissage statistique. Les LLMs sont puissants mais opaques : ils ne garantissent pas la correction logique, ne peuvent pas vérifier formellement un résultat, et hallucinent. L'IA symbolique apporte ce que les modèles statistiques ne fournissent pas : un raisonnement **vérifiable, explicable et certifié**. Les deux paradigmes sont complémentaires, et l'avenir est neuro-symbolique.
+
+#### Quelle est la différence entre Tweety et Z3 ?
+
+**TweetyProject** est une bibliothèque Java de logique formelle (propositionnelle, premier ordre, modale, argumentation, révision de croyances), utilisée depuis Python par JPype. **Z3** est un solveur SMT qui automatise la résolution de problèmes logiques sous contraintes. Tweety sert à comprendre les sémantiques, Z3 à prouver ou infirmer des propriétés. Les deux se rencontrent dans [Tweety-05d](Tweety/Tweety-05d-Stable-Synthesis-Lean-Python.ipynb), où Z3 génère des extensions stables que Lean certifie.
+
+#### Comment installer l'environnement Tweety ?
+
+Ouvrez `Tweety-01-Setup-Python.ipynb` : il télécharge le JDK 17 portable et les JARs TweetyProject. En ligne de commande : `python Tweety/scripts/download_tweety_tools.py --all`. Les dépendances Python sont `jpype1 requests tqdm clingo z3-solver python-sat`.
+
+#### Par quelle série commencer si je n'ai pas de JDK ?
+
+SemanticWeb (en Python), SMT, Planners, SymbolicLearning, Geometry et Lean n'utilisent pas Java. Tweety et Argumentation passent par JPype, mais avec un JDK portable téléchargé par le notebook d'installation, sans installation système ni droits administrateur. En évitant les notebooks C#, on peut suivre toute la famille en Python.
+
+#### Pourquoi Tweety utilise-t-il JPype plutôt que des implémentations Python natives ?
+
+TweetyProject couvre des domaines où il n'existe pas d'équivalent Python mature : argumentation structurée, dialogues d'agents, logiques épistémiques, révision de croyances. JPype appelle directement les JARs Java depuis Python, sans réimplémentation ; les notebooks gèrent le pont de façon transparente via `tweety_init.py`.
+
+#### Quelle est la différence entre les notebooks C# et Python de SemanticWeb ?
+
+Les paliers SW-01 à SW-07 sont écrits en C# avec dotNetRDF ; leurs miroirs Python, au même numéro (`SW-02-RDFBasics-Python` à `SW-07-OWL-Python`), couvrent les mêmes notions avec rdflib et owlready2. À partir de SW-08, la série passe en Python (pySHACL, kglab), avec un jumeau C# au même numéro. Les concepts (RDF, SPARQL, OWL, SHACL) sont les mêmes dans les deux piles : si vous n'avez pas besoin de .NET, le chemin Python suffit.
+
+#### Que sont les jumeaux C# et Rust ?
+
+Un jumeau reprend le carnet de même numéro dans un autre langage ; il figure sur la même ligne des tables, jamais parmi les approfondissements. Les jumeaux C# s'exécutent sous .NET Interactive ; beaucoup réécrivent d'abord l'algorithme en C# pur avant d'appeler le moteur de production. Les jumeaux Rust s'exécutent sous evcxr ; pour plusieurs d'entre eux, un registre de conformité (`scripts/notebook_tools/rust_conformance.d/`) cale leurs sorties sur celles du carnet Python.
+
+#### Qu'est-ce qu'un lake, et qu'est-ce qu'un compagnon natif ?
+
+Un **lake** est un projet Lean 4 construit par `lake` : il porte les définitions et les preuves d'un sujet. Un **compagnon natif** est un carnet exécuté sous un noyau Lean (`lean4-wsl`) qui importe le lake et interroge ses déclarations, par `#check` et `#print axioms` : le noyau vérifie ce que le carnet principal raconte. Un compagnon `-Lean-Python` pilote Lean depuis Python, ou illustre la théorie sans la prouver.
+
+#### Comment exécuter les notebooks Lean sans GPU ni installation système ?
+
+Les notebooks Lean tournent dans WSL, sans GPU. `Lean-01-Setup-Lean-Python.ipynb` installe elan (le gestionnaire de toolchains Lean) et `lean4_jupyter`. Les preuves natives utilisent les kernels Lean 4 ; les notebooks LLM et prouveur (7 à 10) tournent sur `Python 3 (WSL)` et demandent une clé d'API.
+
+#### Peut-on étudier les SmartContracts sans blockchain réelle ?
+
+Oui, c'est l'approche de la série. **Anvil** (Foundry) simule une chaîne Ethereum locale en une commande (`anvil --host 0.0.0.0`, sous WSL). Les notebooks SC-3 à SC-10 y déploient et testent leurs contrats, sans ether réel ni testnet. Les notebooks plus théoriques explorent leurs concepts (preuves à divulgation nulle, DeFi, DAO, cross-chain) en Python et Solidity, sans déploiement. Seuls SC-24 et SC-25 (déploiement réel) demandent une clé de testnet.
+
+### Les comptes
+
+Nombre de notebooks par série, noyaux et maturité : le bloc `CATALOG-STATUS` en tête de ce fichier, et le [catalogue du dépôt](../../COURSE_CATALOG.generated.md). Ils sont régénérés par la CI ; aucune prose de ce README ne les recopie.
+
 ## Licence
 
-Les notebooks sont distribués sous licence MIT. Voir LICENSE à la racine du dépôt.
+**Tous niveaux.** Les notebooks sont distribués sous licence MIT, comme le précise [LICENSE](../../LICENSE) à la racine du dépôt ; les bibliothèques et outils tiers (TweetyProject, Z3, Mathlib, OR-Tools, Fast Downward…) gardent la licence de leur projet d'origine.
 
 ---
 
-*Version 1.5.0 — Novembre 2026*
+*Version 1.6.0 — Décembre 2026*
 
-**Dernière mise à jour** : 2026-11-28
+**Dernière mise à jour** : 2026-12-01

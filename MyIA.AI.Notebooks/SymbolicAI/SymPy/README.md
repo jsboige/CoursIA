@@ -8,9 +8,7 @@ pagetitle: "SymPy — apprendre le calcul formel"
 
 Elle vit à côté de la série [Lean](../Lean/README.md), dans la famille [SymbolicAI](../README.md), qui porte les outils du calcul. Les domaines qui s'en servent — mathématiques, physique, biologie, information et calcul — ont leur entrée sur le hub [Sciences et calcul](../../SciencesCalcul/README.md).
 
-## Objectifs d'apprentissage
-
-À l'issue du parcours, le lecteur est capable de :
+**Ce que vous y apprenez.** À l'issue du parcours, le lecteur est capable de :
 
 1. **Construire une expression** : déclarer des symboles avec leurs hypothèses, composer des expressions, les substituer et les évaluer, et lire l'arbre qu'une expression représente.
 2. **Réécrire** : reconnaître deux écritures d'un même objet avec `simplify`, `expand` et `factor`, choisir la forme qui rend une propriété visible, et savoir qu'une simplification qui n'aboutit pas n'est pas une preuve d'égalité.
@@ -21,9 +19,19 @@ Elle vit à côté de la série [Lean](../Lean/README.md), dans la famille [Symb
 7. **Passer au numérique** avec `lambdify` : transformer une expression en fonction NumPy ou SciPy, et nommer ce qui se perd dans ce passage.
 8. **Dialoguer avec une preuve** : distinguer ce que SymPy calcule de ce qu'un énoncé Lean certifie, et utiliser l'un pour conjecturer ce que l'autre démontre.
 
-## Plan de la série
+## Comment lire ce README — découverte
 
-Le parcours se lit dans l'ordre des numéros. Chaque étape suppose celles qui la précèdent.
+**Découverte.** Le principe [« Choisir sa vitesse de lecture »](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture) distingue entrée dans le sujet, approfondissements et recherche.
+
+- **Vous découvrez** : commencez par le début du plan. L'étape disponible suppose la dérivation et l'intégration par SymPy ; elle se lit avec le calcul différentiel du secondaire et Python de base.
+- **Vous approfondissez** : l'étape sur les équations différentielles distingue trois statuts d'affirmation — calculé, mesuré, prouvé — et ses exercices font manipuler les paramètres.
+- **Vous explorez des fondements** : la question « le solveur a-t-il trouvé *la* solution ou *une* solution ? » ne se règle pas en raffinant un maillage ; elle renvoie à un énoncé d'unicité.
+
+Aucune séquence n'est imposée avec les autres séries. Les carnets de la sous-série [Physique/Numerique](../../Physique/Numerique/README.md) et ceux de la série [ML/learning_theory_lean](../../ML/learning_theory_lean/README.md) sont des voies d'approfondissement naturelles.
+
+## Parcours principal — le plan de la série
+
+**Découverte.** Le parcours se lit dans l'ordre des numéros. Chaque étape suppose celles qui la précèdent.
 
 | # | Carnet | Ce qu'on y apprend | État |
 |---|---|---|---|
@@ -38,29 +46,23 @@ Le parcours se lit dans l'ordre des numéros. Chaque étape suppose celles qui l
 
 Les étapes non écrites arrivent une par PR. Chaque carnet est exécuté, porte trois exercices et ses sorties réelles.
 
-## La place de la série, à côté de Lean
+## Approfondissements — la série à côté de Lean
+
+**Licence et recherche.** La série n'a pas encore de compagnon : ses approfondissements sont la frontière qu'elle partage avec la preuve formelle, et les séries qui se servent de ses outils.
+
+### Calculer et certifier
 
 Les deux séries tiennent le calcul exact par deux bouts. **SymPy calcule** : il transforme des expressions et rend un résultat, sans attacher de démonstration à ce résultat. **Lean certifie** : un énoncé y est vrai quand le noyau a vérifié une preuve, sous des hypothèses explicites. Un `simplify` qui rend zéro est un calcul ; c'est un indice sérieux, pas une preuve que deux expressions sont égales sur leur domaine commun. La dernière étape de la série prend ce dialogue pour objet.
 
 Le hub [Sciences et calcul](../../SciencesCalcul/README.md) porte les domaines. Ses carnets utilisent les outils enseignés ici, comme ceux de [Search](../../Search/README.md), de [ML](../../ML/README.md) et de [Probas](../../Probas/README.md).
 
-## Comment lire ce README — Découverte
-
-Le principe [« Choisir sa vitesse de lecture »](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture) distingue entrée dans le sujet, approfondissements et recherche.
-
-- **Vous découvrez** : commencez par le début du plan. L'étape disponible suppose la dérivation et l'intégration par SymPy ; elle se lit avec le calcul différentiel du secondaire et Python de base.
-- **Vous approfondissez** : l'étape sur les équations différentielles distingue trois statuts d'affirmation — calculé, mesuré, prouvé — et ses exercices font manipuler les paramètres.
-- **Vous explorez des fondements** : la question « le solveur a-t-il trouvé *la* solution ou *une* solution ? » ne se règle pas en raffinant un maillage ; elle renvoie à un énoncé d'unicité.
-
-Aucune séquence n'est imposée avec les autres séries. Les carnets de la sous-série [Physique/Numerique](../../Physique/Numerique/README.md) et ceux de la série [ML/learning_theory_lean](../../ML/learning_theory_lean/README.md) sont des voies d'approfondissement naturelles.
-
-## Pas de capstone
+### Pas de capstone
 
 Pas de capstone : le parcours n'est pas encore écrit d'un bout à l'autre, et un carnet de synthèse n'aurait rien à consommer.
 
 ## Installation — pratique, tous niveaux
 
-Depuis la racine du dépôt :
+**Pratique.** Depuis la racine du dépôt :
 
 ```bash
 python -m venv .venv-sympy
@@ -72,14 +74,20 @@ jupyter lab MyIA.AI.Notebooks/SymbolicAI/SymPy/
 
 Sous Windows, activer l'environnement avec `.\.venv-sympy\Scripts\Activate.ps1`. Les carnets tournent sur le noyau `python3`, sans GPU, et sont livrés avec leurs sorties. L'étape disponible ne comporte aucun tirage aléatoire : deux exécutions rejouent les mêmes nombres.
 
-## Pour aller plus loin — Recherche
+## Pour aller plus loin — recherche
 
-Deux questions restent ouvertes après l'étape sur les équations différentielles, et elles sont de nature différente. La première est numérique : à partir de quel rapport entre le pas et le coefficient de perte un schéma explicite cesse-t-il d'être utilisable, et comment un solveur adaptatif paie-t-il ce coût ? La seconde est formelle : l'énoncé Lean cité certifie une conséquence qualitative, pour le coefficient issu du flot où il est énoncé ; la forme close, elle, n'est pas dérivée dans l'assistant de preuve. Écrire cette dérivation — ou montrer qu'elle n'apporte rien — est un grain à part entière.
+**Recherche.** Deux questions restent ouvertes après l'étape sur les équations différentielles, et elles sont de nature différente. La première est numérique : à partir de quel rapport entre le pas et le coefficient de perte un schéma explicite cesse-t-il d'être utilisable, et comment un solveur adaptatif paie-t-il ce coût ? La seconde est formelle : l'énoncé Lean cité certifie une conséquence qualitative, pour le coefficient issu du flot où il est énoncé ; la forme close, elle, n'est pas dérivée dans l'assistant de preuve. Écrire cette dérivation — ou montrer qu'elle n'apporte rien — est un grain à part entière.
 
-## Ressources
+## Ressources — tous niveaux
+
+**Tous niveaux.**
 
 - Documentation SymPy : [tutoriel officiel](https://docs.sympy.org/latest/tutorial/) ; `sympy.dsolve` pour la résolution d'équations différentielles, `sympy.simplify` pour le contrôle par substitution.
 - Documentation SciPy : `scipy.integrate.solve_ivp`, contrôle d'erreur par `rtol` et `atol`, et les méthodes à pas fixe.
 - Le fichier Lean cité dans la dernière partie de l'étape disponible : [EffectiveTheory/GrokkingLemmas.lean](../../ML/learning_theory_lean/EffectiveTheory/GrokkingLemmas.lean).
+
+## Licence
+
+**Tous niveaux.** Les notebooks sont distribués sous licence MIT, comme le précise [LICENSE](../../../LICENSE) à la racine du dépôt ; SymPy, NumPy et SciPy gardent la licence de leur projet d'origine.
 
 [↑ SymbolicAI](../README.md) · [Parcours de notebooks](../../README.md) · [Catalogue du dépôt](../../../COURSE_CATALOG.generated.md)
