@@ -49,8 +49,8 @@ d'entrée ; il ne la reprend pas sur parole, et il ne réécrit aucune preuve.
 `Poincare.lean` et son jumeau `Poincare_en.lean` vivent dans le lac voisin
 [`differential_poincare_lean/`](../differential_poincare_lean/), depuis l'option D de #29362
 (déplacement à l'octet identique, aucun contenu réécrit). Ce lac-ci n'importe plus le module
-amont qui énonce la conjecture : sa clôture d'imports passe ainsi de 14 198 modules de l'amont
-à 443, et sa jambe CI peut conclure. Le témoin et sa lecture sont décrits dans le README de ce
+amont qui énonce la conjecture : sa clôture d'imports passe ainsi de presque tout l'amont à
+une fraction minuscule (mesure du 30/11 sur #29362), et sa jambe CI peut conclure. Le témoin et sa lecture sont décrits dans le README de ce
 lac voisin ; les mesures prises ci-dessous le 2026-10-21 l'ont été dans ce répertoire, à une
 époque où les deux témoins partageaient le même `lake build`.
 
@@ -64,7 +64,7 @@ lake build                  # élabore DifferentialTour et DifferentialTour_en
 ```
 
 Le lac est déclaré au manifeste de la matrice Lean CI (`scripts/lean/ci_lakes.json`, entrée
-`differential`) : sa jambe construit la clôture des trois imports ci-dessus (443 modules de
+`differential`) : sa jambe construit la clôture des trois imports ci-dessus (une fraction de
 l'amont, Mathlib exclu). L'amont est compilé depuis ses sources, ici comme dans la CI. Les
 coûts mesurés hors CI sont dans la table **Mesures relevées** ci-dessous, qui fait foi.
 

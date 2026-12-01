@@ -28,12 +28,13 @@ clair, sans qu'aucune preuve n'ait été réécrite.
 
 ## Pourquoi un lac à part
 
-La clôture d'imports du témoin compte **14 197** modules de l'amont ; les trois imports de
-`DifferentialTour.lean` en comptent **443**, dont 442 déjà dans cette clôture (mesure du
-30/11 sur #29362 : parcours des lignes `import` du rev épinglé). Dans un seul lake, un
-`lake build` par défaut construisait les 14 198 et la jambe CI était coupée à son plafond
-sans verdict. Séparé, la jambe de `differential_lean` ne construit plus que ces 443 modules ;
-sa durée dans la CI reste à mesurer. Ce lac-ci porte la part lourde.
+La clôture d'imports du témoin couvre **presque tout l'amont** ; les trois imports de
+`DifferentialTour.lean` n'en occupent qu'**une fraction**, presque tout entière incluse dans
+cette clôture (mesure du 30/11 sur #29362 : parcours des lignes `import` du rev épinglé).
+Dans un seul lake, un `lake build` par défaut construisait la clôture entière et la jambe CI
+était coupée à son plafond sans verdict. Séparé, la jambe de `differential_lean` ne construit
+plus que la fraction du premier témoin ; sa durée dans la CI reste à mesurer. Ce lac-ci porte
+la part lourde.
 
 ## Place dans la CI
 
@@ -50,13 +51,13 @@ entrée `differential_poincare`), avec sa jambe **suspendue jusqu'au cache du re
 
 ```bash
 cd MyIA.AI.Notebooks/SymbolicAI/Lean/differential_poincare_lean
-lake update                 # récupère l'amont épinglé et Mathlib v4.33.1
+lake update                 # récupère l'amont épinglé et la Mathlib de sa toolchain
 lake exe cache get          # oleans Mathlib précompilés
 lake build                  # élabore Poincare et Poincare_en
 lake env lean Poincare.lean # lit le `#print axioms`
 ```
 
-À froid, le build des quatre témoins a été journalisé à **11 253 s** sur `myia-po-2025`
+À froid, le build des quatre témoins a été journalisé à **plusieurs heures** sur `myia-po-2025`
 le 2026-10-21, hors CI, avec `LEAN_NUM_THREADS = 4` (table **Mesures relevées** du README de
 `differential_lean`). L'amont ne publie aucun artefact réutilisable par notre épingle : ses
 sources sont compilées ici.
