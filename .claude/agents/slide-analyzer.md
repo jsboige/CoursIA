@@ -45,10 +45,12 @@ slides/{deck_id}/
   slides.md                        # Source Slidev (servie par npx slidev)
   pptx-reference/slide-NN.png      # Renders PPTX de reference (BASELINE) ;
                                    # 01-introduction : public/pptx-reference/
-  extracted/                       # NON commite (retire du depot 2026-11-20,
-                                   # preuve d'absorption issue #11508) ;
-                                   # regenerable localement via slides/_tools/
-                                   # si le PPTX source est present
+  extracted/
+    inventory.json                 # Metadonnees (layout, image_count) ;
+                                   # lu par slides/_tools/image_provenance.py
+                                   # et map_pptx.py -- ne pas retirer
+    content.md, animations.json    # Non commites (retires du depot le
+                                   # 2026-11-20, preuve d'absorption issue #11508)
   analysis/                        # Rapports d'audit (sortie)
   images/, public/, style.css      # Ressources du deck selon serie
 ```
@@ -91,7 +93,7 @@ bloquant -- jamais de capture de substitution.
 - Si `slides/{deck_id}/extracted/content.md` existe (regenere localement via
   `slides/_tools/slide_tools.py` quand le PPTX source est present ; le dossier
   n'est plus committé depuis le 2026-11-20, preuve d'absorption issue #11508),
-  le parser par `<!-- Slide number: N -->`.
+  le parser par `<!-- Slide number: N -->` ; lire `extracted/inventory.json`.
 - Stocker `slides_text = {1: "texte slide 1", ...}` (les prompts vision
   citent le texte extrait, la vision n'a pas a le re-OCRiser). Sinon, passer
   directement aux rendus -- `pptx-reference/` reste la baseline visuelle commitee.

@@ -15,7 +15,7 @@ disposition per-section.
 |---------|---------|---------------|---------------------|
 | `slides.md` | SUPERSEDED (deck unique → split en 3) | `deck-1-fondamentaux.md`, `deck-2-strategies.md`, `deck-3-pratique-lean.md` | commit `cc96a2c88d` (kernel drift guard) + split dans l'arbre |
 | `slides.marp.md` | SUPERSEDED (Marp → Slidev) | `deck-1-fondamentaux.md` (meme contenu, frontmatter Slidev) | frontmatter `marp: true` vs Slidev theme |
-| `slides-export.pdf` | SUPERSEDED (export du deck unique avant split) | `slidev-export/*.png` (127 slides exportees) | ce README + `pptx-reference/` (l'inventaire PPTX `extracted/inventory.json` a ete retire du depot le 2026-11-20, preuve d'absorption issue #11508) |
+| `slides-export.pdf` | SUPERSEDED (export du deck unique avant split) | `slidev-export/*.png` (127 slides exportees) | `extracted/inventory.json` |
 | `deck-4-workflow-agentique.md` | NO BEATS (deck additionnel non retenu) | none — closed dead-end (serie fixee a 3 decks) | ce README + absence de `deck-4-*.md` dans l'arbre courant |
 
 ## Criteres d'eligibilite verifies (convention `_archive/`)

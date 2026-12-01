@@ -42,11 +42,8 @@ passer par la vision.
 
 ## Phase 1 : Charger le contexte, servir le deck, rendre les PNG
 
-1. Nombre de slides PPTX originales : `ls slides/{deck_id}/pptx-reference/slide-*.png
-   | wc -l` (baseline commitee). Les metadonnees fines (`layout_name`,
-   `image_count`) vivaient dans `extracted/inventory.json`, retire du depot le
-   2026-11-20 (preuve d'absorption issue #11508) -- regenerable localement via
-   `slides/_tools/slide_tools.py` si le PPTX source est present.
+1. Lire `slides/{deck_id}/extracted/inventory.json` : nombre de slides PPTX
+   originales, `layout_name`, `image_count` par slide.
 2. Lire `slides/{deck_id}/slides.md` : verifier le headmatter `canvasWidth` /
    `aspectRatio` (defaut **980 x 552** -- toute position `top-[Npx]` se calcule
    contre cette constante ; un deck calcule contre une autre constante produit
