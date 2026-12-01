@@ -260,6 +260,10 @@ def _classify_batch_cell(row: dict[str, str], pivot_cells: dict[str, tuple[str, 
             return "CODE_DIFF", None, extra
         return "IN_SYNC", "IN_SYNC", extra
     base = classify(row, twin_text, lang)
+    if base == "NO_TWIN_TEXT":
+        # Source vide du cote langue : comme en mode un couple (SKIP_NO_TWIN_TEXT),
+        # rien n'est ecrit -- aligner ici viderait la colonne du CSV.
+        return "SKIP_NO_TWIN_TEXT", base, extra
     if base == "IN_SYNC":
         # Traduction inchangee : le retour n'a rien a faire, meme si le pivot a
         # bouge depuis (c'est le T2 du hub qui le signale, pas le sens retour).
@@ -409,6 +413,7 @@ def _run_batch(args: argparse.Namespace) -> int:
     bad = sorted(p.relative_to(pivot_root).as_posix() for p in touched
                  if not csv_docs[p].round_trip_ok)
     written: list[str] = []
+    post_failed: list[str] = []
     if bad:
         print("ERROR : round-trip CSV non byte-identique pour " + "; ".join(bad)
               + " -- ecriture refusee pour tout le lot (tout-ou-rien).", file=sys.stderr)
@@ -421,11 +426,14 @@ def _run_batch(args: argparse.Namespace) -> int:
             doc_path.write_bytes(data)
             written.append(doc_path.relative_to(pivot_root).as_posix())
         # Postcondition : chaque CSV ecrit relit avec un round-trip byte-identique.
+        post_failed: list[str] = []
         for doc_path, data in payloads.items():
             if doc_path.read_bytes() != data or not _read_csv(doc_path)[2]:
+                # Le lot est deja ecrit : le rapport est emis avant le retour 2,
+                # pour que l'etat reel des CSV reste lisible.
+                post_failed.append(doc_path.relative_to(pivot_root).as_posix())
                 print(f"ERROR : post-condition round-trip non tenue pour "
-                      f"{doc_path.relative_to(pivot_root).as_posix()}.", file=sys.stderr)
-                return 2
+                      f"{post_failed[-1]}.", file=sys.stderr)
         for c in cells:
             if c["verdict"] == "ALIGNED" and c["csv"] in written:
                 c["written"] = True
@@ -446,6 +454,7 @@ def _run_batch(args: argparse.Namespace) -> int:
             "aligned": len(aligned), "aligned_written": sum(1 for c in aligned if c.get("written")),
             "pending_human": len(human) + len(skipped),
             "csvs_written": written, "round_trip_failed": bad,
+            "post_condition_failed": post_failed,
         }
         if realign:
             payload["realign_legacy_motif"] = args.realign_legacy
@@ -466,7 +475,7 @@ def _run_batch(args: argparse.Namespace) -> int:
                 extra = f" (from {c['from']})" if "from" in c else ""
                 print(f"  [{c['verdict']}] {c['twin']} :: {c['cell']}{extra}{mark}")
 
-    if bad:
+    if bad or post_failed:
         return 2
     pending_align = [c for c in aligned if not c.get("written")]
     return 0 if not (pending_align or human or skipped) else 1

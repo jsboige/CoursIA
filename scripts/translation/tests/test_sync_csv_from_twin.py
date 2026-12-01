@@ -269,6 +269,18 @@ def test_realign_legacy_aligne_csv_only_content_dans_le_batch(site, capsys):
     assert _rows(site["x_csv"])["m4"]["text_en"] == X_TWIN_MD4
 
 
+def test_batch_ne_aligne_jamais_une_cellule_vide_du_jumeau(site, capsys):
+    """Reproduction de la reserve Hermes sur #29738 : source vide cote langue."""
+    twin = [c for c in _twin_x() if c[0] != "m4"] + [("m4", "markdown", "")]
+    _write_nb(site["lang"] / X_REL.replace("x.ipynb", "x_en.ipynb"), twin)
+    before = _rows(site["x_csv"])["m4"]
+    rc = sync.main(_argv(site, X_TWIN, "--apply", "--json"))
+    payload = json.loads(capsys.readouterr().out)
+    assert _cells_by_verdict(payload, "SKIP_NO_TWIN_TEXT")[0]["cell"] == "m4"
+    assert _rows(site["x_csv"])["m4"] == before, "la ligne ne doit pas etre videe"
+    assert rc in (0, 1), "un saut n'est pas une erreur du lot"
+
+
 def test_changed_list_file_est_accepte(site, tmp_path, capsys):
     listing = tmp_path / "changed.txt"
     listing.write_text(f"# fusionnee sur CoursIA-en\n{X_TWIN}\n\n{Y_TWIN}\n",
