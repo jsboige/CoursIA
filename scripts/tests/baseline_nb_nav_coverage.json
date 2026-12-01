@@ -23,17 +23,15 @@
       "GenAI/_research/RAG04-BPE-Parite-Natif-vs-Qwen-CSharp.ipynb"
     ],
     "IIT/ICT-Series": [
-      "IIT/ICT-Series/ICT-08-AttractorLandscapesEWS-Python.ipynb",
-      "IIT/ICT-Series/ICT-09-AgencyRegeneration-Python.ipynb",
-      "IIT/ICT-Series/ICT-10b-Turing1952-Thom-Morphogenese-Python.ipynb",
+      "IIT/ICT-Series/ICT-03b-RobustnessDelayedGratification-Python.ipynb",
+      "IIT/ICT-Series/ICT-05-AttractorLandscapesEWS-Python.ipynb",
+      "IIT/ICT-Series/ICT-05b-AgencyRegeneration-Python.ipynb",
+      "IIT/ICT-Series/ICT-06c-Turing1952-Thom-Morphogenese-Python.ipynb",
       "IIT/ICT-Series/ICT-18-ArrowOfTimeReversibilization-Python.ipynb",
       "IIT/ICT-Series/ICT-30-InhibitedInvention-Python.ipynb",
       "IIT/ICT-Series/ICT-42e-InoculationNegativeWitness-Python.ipynb",
       "IIT/ICT-Series/ICT-Dissociation-DehaeneF2-SelfReport-Python.ipynb",
       "IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb"
-    ],
-    "IIT/ICT-Series/ICT-02-SelfSortingMorphogenesis": [
-      "IIT/ICT-Series/ICT-02-SelfSortingMorphogenesis/ICT-03-RobustnessDelayedGratification-Python.ipynb"
     ],
     "IIT/ICT-Series/ICT-12-ValenceFieldsAndAnimats": [
       "IIT/ICT-Series/ICT-12-ValenceFieldsAndAnimats/ICT-12-ValenceFieldsAndAnimats-Python.ipynb",
@@ -75,7 +73,7 @@
       "Physique/Chaines/Chaines-10-Groupe-Rotations-Automorphismes-Directions-CSharp.ipynb",
       "Physique/Chaines/Chaines-11-Groupe-Lorentz-Signature-Un-Contre-Trois-Rust.ipynb",
       "Physique/Chaines/Chaines-12-Boosts-Et-L-Unite-Une-CSharp.ipynb",
-      "Physique/Chaines/Chaines-13-Spin-Helicite-Groupe-Spin-C-Python.ipynb",
+      "Physique/Chaines/Chaines-13-Spin-Helicite-Groupe-Spin-C-CSharp.ipynb",
       "Physique/Chaines/Chaines-14-P-C-T-Et-CPT-CSharp.ipynb",
       "Physique/Chaines/Chaines-16-Invariance-Jauge-Groupe-Face-Python.ipynb"
     ],
@@ -157,12 +155,12 @@
   "instrument": "2026-11-02.1",
   "provenance": {
     "behind_origin_main": 0,
-    "branch": "main-baseline",
+    "branch": "feature/24224-nav-coverage-cablage",
     "dirty": false,
-    "head": "caeb7763c7ba89a2f388cc2e269d91e0096b40c7",
+    "head": "29eafba8f795b424507644c9b384c77cf376f2e1",
     "instrument": "2026-11-02.1",
     "non_main": true,
-    "origin_main": "caeb7763c7ba89a2f388cc2e269d91e0096b40c7",
-    "written_at": "2026-11-30T11:16:33Z"
+    "origin_main": "a8fb65e3e04bd1480b31dc4a42a65a8de033717f",
+    "written_at": "2026-12-01T00:37:42Z"
   }
 }
