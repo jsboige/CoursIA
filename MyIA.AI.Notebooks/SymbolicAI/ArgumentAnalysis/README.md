@@ -15,6 +15,14 @@ La série pose une question concrète : peut-on construire un pipeline qui prend
 
 **À qui elle s'adresse.** Enseignants en pensée critique, équipes éditoriales construisant des outils de fact-checking, étudiants en philosophie computationnelle ou en linguistique formelle, ingénieurs explorant les architectures hybrides modèle + solveur. La maîtrise préalable supposée est modérée : Python intermédiaire, intuition de la logique propositionnelle, familiarité minimale avec les modèles de langage. Les jumeaux demandent la pratique de C# ou de Rust ; les appels à un modèle et la vérification Java ont des prérequis précisés dans [Installation](#installation--pratique-tous-niveaux).
 
+**Ce que la série fait acquérir.** À l'issue du parcours, on sait :
+
+1. **extraire le tissu argumentatif** d'un texte (prémisses, conclusions, transitions) avec un agent fondé sur un modèle de langage ;
+2. **formaliser des arguments** en logique propositionnelle et vérifier leur cohérence avec un solveur SAT (TweetyProject) ;
+3. **détecter de façon systématique les sophismes courants** : homme de paille, faux dilemme, attaque *ad hominem*, appel à l'autorité ;
+4. **orchestrer un pipeline multi-agents** qui enchaîne extraction informelle, formalisation et validation formelle ;
+5. **comparer l'approche « modèle seul » à l'approche hybride** modèle + solveur, et situer les limites de chaque couche.
+
 **Domaines d'application.**
 
 - **Modération de discussions en ligne** : repérer les sophismes récurrents (homme de paille, faux dilemmes, glissement, attaque *ad hominem*) dans de longs fils de commentaires, avec un rapport agrégé.
