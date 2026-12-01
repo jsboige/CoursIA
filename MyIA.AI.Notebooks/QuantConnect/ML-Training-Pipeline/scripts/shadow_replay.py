@@ -331,8 +331,9 @@ def _unix(day: str) -> int:
 def qc_project_file(rel: str) -> bool:
     """Un fichier du dossier de projet fait-il partie du code envoye a QC ?
 
-    Les `.py`, sauf les tests du depot : un dossier `tests/`, un `test_*.py`, un `*_test.py`
-    ou un `conftest.py` ne se lancent que sous pytest, sur la machine de la lane, et le projet
+    Les `.py`, sauf les tests du depot : tout fichier sous un dossier nomme `tests`, a la
+    racine du projet comme plus bas (`tests/x.py`, `lib/tests/x.py`), un `test_*.py`, un
+    `*_test.py` ou un `conftest.py` ne se lancent que sous pytest, sur la machine de la lane, et le projet
     QC gele ne les porte pas. Les mettre au plan rendait le passage impossible sans ecrire sur
     le projet gele (cas `btc-gate-settled`, passe du 2026-12-01 :
     `tests/test_execution_settled.py` absent du projet 40124387).
@@ -647,6 +648,9 @@ def _before_launch(chart: dict, launch: dt.datetime) -> dict:
     D+1 00:00 UTC, et le backtest lance le matin de D trace pourtant un point a cette heure-la
     (`btc-voltarget-base`, passe du 2026-12-01 : 46 points pour 45 dates de cotation, le
     dernier horodate le 2 decembre 00:00 UTC pour un lancement le 1er a 07:23).
+
+    La borne est inclusive : un point horodate a l'instant exact du lancement est garde,
+    il a ete trace par ce backtest et ne peut pas etre un report posterieur.
     """
     if launch.tzinfo is None:
         launch = launch.replace(tzinfo=dt.timezone.utc)

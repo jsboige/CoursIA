@@ -18,6 +18,7 @@ import numpy as np
 import pytest
 
 from shadow_replay import (
+    _before_launch,
     append_row,
     due,
     fingerprint,
@@ -587,6 +588,26 @@ def test_ingest_qc_counts_every_point_traced_before_the_launch():
                      _backtest(plan, tradeableDates=15)):
         with pytest.raises(ValueError, match="16 equity points exceed 15 tradeable dates"):
             ingest_qc(candidate, plan, backtest, chart, benchmark)
+
+
+def test_before_launch_keeps_the_point_traced_at_the_launch_instant():
+    # Charniere de la coupe : un point horodate a l'instant exact du lancement est garde
+    # (borne inclusive), le point suivant d'une seconde sort. Les deux formes de point du
+    # graphique QC (dict `x`/`y` et liste `[x, y]`) suivent la meme borne.
+    launch = dt.datetime(2026, 12, 1, 7, 23, 51, tzinfo=dt.timezone.utc)
+    t = int(launch.timestamp())
+    chart = {"name": "Strategy Equity", "series": {
+        "Equity": {"values": [{"x": t - 86400, "y": 1.0}, {"x": t, "y": 2.0},
+                              {"x": t + 1, "y": 3.0}]},
+        "Return": {"values": [[t - 86400, 0.1], [t, 0.2], [t + 1, 0.3]]},
+    }}
+    cut = _before_launch(chart, launch)
+    assert [v["x"] for v in cut["series"]["Equity"]["values"]] == [t - 86400, t]
+    assert [v[0] for v in cut["series"]["Return"]["values"]] == [t - 86400, t]
+    assert cut["name"] == "Strategy Equity"
+    # Une heure de lancement naive se lit en UTC.
+    naive = _before_launch(chart, launch.replace(tzinfo=None))
+    assert naive["series"] == cut["series"]
 
 
 def test_ingest_qc_accepts_short_window_ending_near_the_pass_date():
