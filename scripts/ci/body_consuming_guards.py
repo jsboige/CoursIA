@@ -451,11 +451,23 @@ def _script_invoked(text: str, script: str, via_fast_lane: bool) -> bool:
 
 
 def discover_fast_lane_scripts(root: Path) -> set[str]:
-    """Scripts joignables par le fast lane, d'apres le registre du depot."""
+    """Scripts joignables par le fast lane, d'apres le registre du depot.
+
+    Depuis #28117 le registre est un module chargeur PLUS des donnees YAML
+    (``fast_lane_registry.d/``) : les argv des gardes vivent dans les donnees.
+    L'inventaire lit donc l'union des deux -- sur un arbre d'avant #28117,
+    le repertoire de donnees n'existe pas et la lecture se reduit au module,
+    qui portait alors les argv en dur.
+    """
     registry = root / SCRIPT_ROOT / "ci" / "fast_lane_registry.py"
     if not registry.is_file():
         return set()
     text = registry.read_text(encoding="utf-8", errors="replace")
+    data_dir = root / SCRIPT_ROOT / "ci" / "fast_lane_registry.d"
+    if data_dir.is_dir():
+        for yaml_path in sorted(data_dir.glob("*.yaml")):
+            text += "\n" + yaml_path.read_text(encoding="utf-8",
+                                               errors="replace")
     names: set[str] = set()
     for path in _iter_script_files(root):
         if Path(path).name in text:
@@ -495,6 +507,9 @@ def find_cabling(root: Path, script: str, channel: str) -> list[str]:
 # ---------------------------------------------------------------------------
 
 #: Etat constate sur `main` le 2026-10-26, derive par `--emit-reference`.
+#: Delta #29222 (2026-11-29) : `check_lib_versions.py` devient un consommateur
+#: de body (canal `LIB_VERSIONS_PR_BODY`), declare ici ; les 24 autres entrees
+#: sont inchangees (comparees une a une avec `--emit-reference`).
 #: Chaque entree : canal -> `cabled_in` (workflows qui cablent reellement ce
 #: canal **pour ce script**) et, quand `cabled_in` est vide, `uncabled_reason`.
 #: Regenerer : `python scripts/ci/body_consuming_guards.py --emit-reference`,
@@ -641,6 +656,23 @@ REFERENCE: dict[str, dict[str, dict]] = {
         "channels": {
             "env-file:PR_BODY_FILE": {
                 "cabled_in": ["notebook-kernel-drift-guard.yml"],
+            },
+        },
+    },
+    "scripts/notebook_tools/check_lib_versions.py": {
+        "channels": {
+            "cli:--pr-body": {
+                "cabled_in": [],
+                "uncabled_reason": (
+                    "canal garde pour l'appel local ; la CI passe le body en "
+                    "memoire par LIB_VERSIONS_PR_BODY, meme canal que "
+                    "COLLAPSE_PR_BODY (#29222)."
+                ),
+            },
+            "env:LIB_VERSIONS_PR_BODY": {
+                "cabled_in": [
+                    "always-on-guards.yml",
+                ],
             },
         },
     },

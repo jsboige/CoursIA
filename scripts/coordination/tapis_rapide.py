@@ -19,15 +19,15 @@ import argparse
 import json
 import re
 import sys
-from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from coordination import (frozen_campaigns, gh_bulk, gh_recherche, tapis_acceptance, tapis_assiette,
-                         tapis_dernier_grain, tapis_ecarts_fond, tapis_equilibre, tapis_origami,
-                         tapis_attente, tapis_sature, tapis_service,
-                         tapis_voie_leger)
+                         tapis_dernier_grain, tapis_ecarts_fond, tapis_equilibre, tapis_nature,
+                         tapis_origami, tapis_attente, tapis_borne, tapis_cle, tapis_sature,
+                         tapis_service, tapis_voie_leger)
+from coordination.tapis_etat_issue import Etat  # noqa: F401  (re-export : une seule adresse)
 from coordination.tapis_marqueurs import (
     _FENCE_RE, _INFO_LIVRE_RE, _MARQUEUR_RE, VISITE, Evt, _age, _dt, _iso, _rouverte,
     claims_ouverts, evenements, lane_de_pr)
@@ -42,51 +42,21 @@ PART_CONTENEURS = 0.25
 CLAIM_VIVANT_H = 48  # au-dela, un claim est tenu pour abandonne (meme borne que l'organe)
 # Plafond EPIC (#22500) : meme fenetre que l'organe check_lane_claim.py epic_visit_cap.
 PLAFOND_EPIC_J = 7
-# Une issue rendue par [RELEASED] n'est pas resservie pendant ce delai : la lane suivante
-# re-mesurait la meme barriere (38 cycles sans grain servable, po-2023, 13/11).
-RELACHE_J = tapis_attente.RELACHE_J
 PROFONDEUR_FAMILLE = 5
 LABEL_CONSOLIDATION = "consolidation"
-LABELS_CONTENEUR = frozenset({"epic", "umbrella"})
+# Les labels d'un conteneur declare vivent dans `tapis_nature` (regle
+# canonique, sans dependance de coordination) : cette voie y delègue.
 # Login partage : la lane habilitee a degeler se lit dans le marqueur, pas dans l'auteur.
 LANES_DEGEL = frozenset({"myia-ai-01:CoursIA", "myia-po-2025:CoursIA-2"})
-# Les textes de service sont dans tapis_service (#26926) : REPLI et VERIF
-# n'ont plus d'usage ici.
-# EPAISSE et SATURE : les deux barrieres de FOND d'un CONTENEUR (#26973).
-# PAUSE : une [RELEASED] qui porte une condition (#27726).
+# EPAISSE, SATURE : barrieres de FOND d'un CONTENEUR (#26973) ; PAUSE : [RELEASED] conditionnelle (#27726).
 CODES = ("HORSFLOTTE", "LABEL", "GEL", "EPAISSE", "PAUSE", "LIVREE", "MERGEE",
-         "COUVERTE", "RELACHEE", "PLAFOND", "ORIGAMI", "RECLAMEE", "SATURE")
+         "COUVERTE", "PLAFOND", "ORIGAMI", "RECLAMEE", "SATURE")
 
 _CITE_RE = re.compile(r"#(\d+)\b")
 _PART_OF_RE = re.compile(r"\bpart\s+of\s*:?\s*#(\d+)\b", re.IGNORECASE)
 _TITRE_EPIC_RE = re.compile(r"^\s*\[\s*epic\b[^\]]{0,40}?#(\d+)", re.IGNORECASE)
 _TITRE_CROCHET_RE = re.compile(r"^\s*\[#(\d+)\b")
 _TITRE_KIND_RE = re.compile(r"^\s*[\w.\- ]+?\s*\([^)]*?,\s*#(\d+)[^)]*\)\s*:")
-
-
-@dataclass
-class Etat:
-    """L'etat d'une issue ouverte pour une lane : servable si `ecart` est None."""
-
-    numero: int
-    titre: str
-    labels: list[str]
-    cree_le: str
-    parent: int | None
-    famille: int
-    conteneur: bool
-    consolidation: bool
-    derniere_visite: str | None = None
-    visites: int = 0  # seances du tour (FENETRE_J jours), l'unite de l'equilibrage
-    visites_total: int = 0  # seances sur toute la lecture
-    ecart: str | None = None
-    motif: str = ""
-    notes: list[str] = field(default_factory=list)
-    mon_claim: bool = False
-    occupes: list[tuple[str, str]] = field(default_factory=list)  # (lane, paths) bornes
-    #: L'etat de grain (c3274) : `grain`, `passage_seul`, `jamais_servie` ou
-    #: `non_measurable`. `None` = inconnu (la voie legere ne lit pas le fil).
-    etat_grain: str | None = None
 
 
 def parent_de(it: dict) -> int | None:
@@ -104,12 +74,11 @@ def _conteneur_de(titre: str, labels: list[str]) -> bool:
     """Label EPIC/umbrella, ou titre `[EPIC...` qui ne nomme pas de parent
     (un `[EPIC #N] Phase 2` est une tranche).
 
-    Meme regle sur les **metadonnees seules** (titre + labels) que sur le corps
-    complet : la voie legere classe un conteneur sans lire son corps."""
-    if any(lab.strip().lower() in LABELS_CONTENEUR for lab in labels):
-        return True
-    titre = titre or ""
-    return titre.lstrip(" [").upper().startswith("EPIC") and not _TITRE_EPIC_RE.match(titre)
+    La regle est **canonique** dans `tapis_nature` (module sans dependance de
+    coordination, donc sans cycle) : cette voie y delègue au lieu de la
+    recopier -- une regle dupliquee derive, et Hermes l'a mesure sur le
+    pool reel (83 conteneurs a la voie legere, 80 a la voie lourde)."""
+    return tapis_nature.est_conteneur_declare(titre, labels)
 
 
 def _conteneur_propre(it: dict) -> bool:
@@ -231,16 +200,17 @@ def _decider(e: Etat, it: dict, evts: list[Evt], ancetres: list[int], ctx: dict)
         ("LABEL", lambda: ecart_label(e.labels)),
         ("GEL", lambda: _gel(e.numero, it.get("body") or "", evts, ancetres)),
         ("EPAISSE", lambda: tapis_sature.epuise(e, it.get("comments") or [])),
-        ("LIVREE", lambda: _livree(it, e, evts)),
+        # LIVREE se tait pendant la REPRISE : la preuve a retire l'ecart, les
+        # regles suivantes sont rejouees (`tapis_reprise_livree`, #28114).
+        ("LIVREE", lambda: None if ctx.get("livree_muette") else _livree(it, e, evts)),
         ("MERGEE", lambda: None if e.conteneur or e.consolidation else _mergee(
             e.numero, evts, ctx["citations"], ctx["limite"])),
-        # La pause passe AVANT les ecarts de recul (COUVERTE, RELACHEE) : une
+        # La pause passe AVANT les ecarts de recul (COUVERTE) : une
         # attente decisionnelle datee ne se ressert pas en second temps
         # (#27059), ni sous couvert d'une PR qui cite l'issue (#27726).
         ("PAUSE", lambda: tapis_attente.pause(evts, ctx)),
         ("COUVERTE", lambda: None if e.conteneur else _couverte(
             e.numero, ctx["lane"], ctx["prs_par_issue"])),
-        ("RELACHEE", lambda: tapis_attente.relachee(evts, ctx["maintenant"])),
         ("PLAFOND", lambda: _plafond(e, evts, ctx["filles"].get(e.numero, []),
                                      ctx["lane"], ctx["maintenant"])),
     ]
@@ -311,6 +281,9 @@ def etats(lecture: gh_bulk.Lecture, lane: str, maintenant: datetime,
         if e.ecart is None and total > lus:
             e.notes.append(f"fil partiel ({lus}/{total} commentaires lus)")
         resultat.append(e)
+    # La CLE DE SERVICE (19/11) : la date de la derniere PR qui couvre le
+    # grain -- le departage a niveau egal, pas le premier critere.
+    tapis_cle.appliquer(resultat, lecture)
     return resultat
 
 
@@ -333,7 +306,7 @@ def graine_defaut(lane: str, maintenant: datetime) -> str:
 def _servable(e: Etat) -> bool:
     """Une issue que le tapis peut servir.
 
-    Le #27059 elargit cette notion aux ecarts de recul (COUVERTE, RELACHEE,
+    Le #27059 elargit cette notion aux ecarts de recul (COUVERTE,
     MERGEE) : quand sa definition est presente, on la suit, sinon celle
     d'avant (aucun ecart dur) -- sans quoi `ordonner` ecarterait du tour des
     issues que le tirage du #27059 entend servir."""
@@ -380,9 +353,13 @@ def ordonner(etats_: list[Etat], lane: str, maintenant: datetime, grains: int,
         file.append(e)
         pris.add(e.numero)
     file += [e for e in tour if e.numero not in pris][:max(grains - len(file), 0)]
-    # Vos claims, puis les grains, puis les conteneurs (#26926) : un conteneur
-    # demande une lecture et un --paths, il ne passe jamais devant un grain.
-    return sorted(file[:max(grains, 0)], key=lambda e: (not e.mon_claim, e.conteneur))
+    # Vos claims, puis les issues JAMAIS VISITEES, puis les grains, puis les
+    # conteneurs (#26926) : un conteneur demande une lecture et un --paths, il
+    # ne passe jamais devant un grain. Mais un conteneur jamais visite passe
+    # devant un grain deja visite : l'invariant de couverture (#27590) prime
+    # sur l'ordre de service (mesure du 25/11 : six issues en violation).
+    return sorted(file[:max(grains, 0)],
+                  key=lambda e: (not e.mon_claim, e.numero not in jamais, e.conteneur))
 
 
 def rapport(lecture: gh_bulk.Lecture, etats_: list[Etat], file: list[Etat], lane: str,
@@ -436,12 +413,6 @@ def _parser() -> argparse.ArgumentParser:
     return p
 
 
-
-
-
-
-
-
 def _voie_lourde(args, depot: Path, run: gh_bulk.Run, maintenant: datetime | None,
                  fraicheur: dict | None, lire_fils: object) -> int:
     """La voie LOURDE : la lecture du pool entier (rejeu --lecture inclus)."""
@@ -489,29 +460,34 @@ def _voie_lourde(args, depot: Path, run: gh_bulk.Run, maintenant: datetime | Non
 
 
 def main(argv: list[str] | None = None, run: gh_bulk.Run = gh_bulk.run_defaut,
-         maintenant: datetime | None = None, lire_fils: object = None) -> int:
+         maintenant: datetime | None = None, lire_fils: object = None,
+         echeance: float | None = None) -> int:
     args = _parser().parse_args(argv)
     depot = Path(__file__).resolve().parents[2]
-    # Garde de fraicheur (mandat 14/11, invariant I4) : la sortie 4 (sans
-    # repli picker) est le REFUS -- mesure impossible ; retard ou module
-    # divergent DEGRADENT (sortie 0). Un rejeu --lecture est hors ligne.
+    # La BORNE de commande (#28114, I6) : une echeance unique, prise ICI.
+    echeance = echeance or tapis_borne.echeance()
+    # Garde de fraicheur (mandat 14/11, invariant I4) : la sortie 4 est le
+    # REFUS (mesure impossible) ; retard ou module divergent DEGRADENT (0).
     fraicheur = None
     if not args.lecture:
         from coordination import main_freshness
-        fraicheur = main_freshness.garder_et_dire(depot, allow_stale=args.allow_stale)
+        fraicheur = main_freshness.garder_et_dire(depot, allow_stale=args.allow_stale,
+                                                 echeance=echeance)
         if fraicheur["refuse"]:
             return 4  # pas le repli picker : il fait rejouer le meme incident
     # Bascule (#27225) : le tirage par defaut est leger -- classement sur
     # metadonnees, qualification du grain servi sur son FIL COMPLET. Le rejeu
     # --lecture est hors ligne : il reste sur la voie lourde, seule voie qui
-    # sait relire un dossier de lecture.
+    # sait relire un dossier de lecture. La voie LOURDE est un DIAGNOSTIC :
+    # elle garde ses budgets propres, pas l'enveloppe I6, qui borne le tirage
+    # par defaut.
     if args.voie == "leger" and not args.lecture:
         # La graine est calculee ICI : elle depend de la tranche de 4 h, et la
         # calculer des deux cotes ouvrirait une course au passage d'une tranche.
         maintenant = maintenant or datetime.now(UTC)
         graine = args.graine or graine_defaut(args.lane, maintenant)
         return tapis_voie_leger.servir(args, depot, run, maintenant, graine,
-                                       fraicheur)
+                                       fraicheur, echeance=echeance)
     return _voie_lourde(args, depot, run, maintenant, fraicheur, lire_fils)
 
 
