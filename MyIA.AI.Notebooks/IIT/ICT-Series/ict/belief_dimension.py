@@ -51,12 +51,22 @@ Sources (gisement bibliographique, lues) :
   - Mess3 ``x = 0,05``, ``alpha = 0,6`` : 1,88 avec leur protocole (1,9
     publie), 1,95 avec le protocole par defaut. **Reproduit.**
   - Mess3 ``x = 0,15``, ``alpha = 0,6`` : 1,42-1,43 avec les deux protocoles,
-    stable sur la profondeur de l'arbre et sur chaque octave (1,8 publie).
-    **Non reproduit**, alors que le nuage de croyances reproduit la Fig. 1 a
-    l'oeil. La hierarchie ``d0 >= d1 >= d2`` est respectee (Lyapunov 1,35,
-    correlation 1,23).
+    stable entre les profondeurs 12 et 14 de l'arbre, cette derniere
+    correspondant au nombre de points dessines sur la figure ; les pentes
+    locales aux echelles testees restent proches de 1,4 (1,8 publie).
+    **Non reproduit.** La hierarchie
+    ``d0 >= d1 >= d2`` est respectee (Lyapunov 1,35, correlation 1,23).
   - ``nond`` : 0,42 avec leur protocole, 0,30 avec le protocole par defaut
     (0,3 publie). Ce chiffre n'est pas une dimension : voir les pieges.
+  - Les profondeurs et lectures testees ne suffisent pas a expliquer l'ecart. Les
+    matrices de Mess3 sont stochastiques en colonnes chez Marzen : le tenseur
+    de :func:`mess3_marzen` en est la lecture en lignes (Jurgens, Eq. 16), sa
+    transposee decrit l'automate imprime. Meme processus observe, nuages
+    images affines par ``eta -> eta M``, ou ``M`` est la matrice de
+    transition ; avec leur protocole, 1,43 et 1,40
+    pour ``x = 0,15``, 1,88 et 1,85 pour ``x = 0,05``. A ``alpha = 0,6``, la
+    valeur 1,8 est atteinte pour ``x`` voisin de 0,09 : cela situe le chiffre
+    publie dans la famille, sans en etablir la cause.
 - Jurgens & Crutchfield 2021, *Divergent predictive states*, arXiv:2102.10487
   -- Eq. 12-14 (dimension de Lyapunov), Eq. 16 (Mess3), App. D (processus de
   Sierpinski), App. E (spectre de Lyapunov d'un IFS).

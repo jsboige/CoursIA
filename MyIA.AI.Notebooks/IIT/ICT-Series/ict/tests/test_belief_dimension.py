@@ -18,8 +18,14 @@ Deux protocoles de comptage de boites :
   (``1 .. 300``, lineaire).
 
 Le 1,8 publie pour Mess3 ``x = 0,15`` n'est **pas** reproduit : les deux
-protocoles rendent 1,42-1,43. Le test fige la valeur mesuree et l'ecart, il
-ne force pas le chiffre publie.
+protocoles rendent 1,42-1,43 pour la lecture du module ; la lecture
+transposee donne environ 1,40 avec le protocole de Marzen.
+Le test fige la valeur mesuree et l'ecart, il ne force pas le chiffre publie.
+
+Les matrices de Marzen sont stochastiques en colonnes. ``mess3_marzen`` en est
+la lecture en lignes (Jurgens, Eq. 16) ; sa transposee decrit l'automate
+imprime, ou l'emission est portee par l'etat de depart. Meme processus observe,
+croyances images affines par ``eta -> eta M``.
 
 Compatible Python 3.9 et numpy < 2.
 """
@@ -114,6 +120,88 @@ def test_mess3_marzen_matches_bench_generator():
         v = eta @ w[:, :, y]
         eta = v / v.sum()
         np.testing.assert_allclose(eta, beliefs[k], atol=1e-10)
+
+
+def _words_and_beliefs(w, depth):
+    """Probabilites et croyances a posteriori des mots de longueur ``1 .. depth``.
+
+    Rend deux tableaux dans un ordre commun a deux tenseurs de meme alphabet
+    (mots enumeres par longueur, puis par symbole et par parent). La loi
+    initiale est uniforme : elle est stationnaire pour le Mess3 symetrique.
+    """
+    level = np.full((1, w.shape[0]), 1.0 / w.shape[0])
+    probs, beliefs = [], []
+    parent_probs = np.ones(1)
+    for _ in range(depth):
+        lev = np.vstack([level @ w[:, :, y] for y in range(w.shape[2])])
+        conditional = lev.sum(axis=1)
+        parent_probs = np.tile(parent_probs, w.shape[2]) * conditional
+        probs.append(parent_probs)
+        level = lev / conditional[:, None]
+        beliefs.append(level)
+    return np.concatenate(probs), np.vstack(beliefs)
+
+
+@pytest.mark.parametrize("x, band", [(0.15, (1.35, 1.48)), (0.05, (1.75, 2.05))])
+def test_mess3_two_readings_same_process(x, band):
+    """Deux lectures des matrices de Marzen, un seul processus observe.
+
+    ``mess3_marzen`` est leur lecture en lignes ; la transposee est celle de
+    leur automate (emission portee par l'etat de depart, comme pour ``nond``).
+    Les 363 mots de longueur 1 a 5 ont les memes probabilites, les croyances
+    sont images affines par ``eta -> eta M``, et le comptage de boites rend
+    la meme dimension a 0,06 pres.
+    """
+    w = bd.mess3_marzen(x, 0.6)
+    wt = np.ascontiguousarray(w.transpose(1, 0, 2))
+    bd.check_edge_tensor(wt)
+    m = w.sum(axis=2)
+    np.testing.assert_allclose(wt.sum(axis=2), m, atol=1e-15)
+    emission = wt.sum(axis=1)
+    np.testing.assert_allclose(np.diag(emission), 0.6, atol=1e-15)
+    np.testing.assert_allclose(
+        emission.sum(axis=1) - np.diag(emission), 0.4, atol=1e-15
+    )
+    p1, b1 = _words_and_beliefs(w, 5)
+    p2, b2 = _words_and_beliefs(wt, 5)
+    assert p1.shape == (363,)
+    np.testing.assert_allclose(p1, p2, atol=1e-14)
+    aff = b1 @ m
+    aff /= aff.sum(axis=1, keepdims=True)
+    np.testing.assert_allclose(aff, b2, atol=1e-13)
+    dims = []
+    for tensor in (w, wt):
+        pts = bd.belief_tree(tensor, MARZEN_DEPTH)
+        result = bd.box_counting_dimension(
+            pts, ns=bd.MARZEN_NS, embedding="barycentric"
+        )
+        dims.append(result.dimension)
+    assert abs(dims[0] - dims[1]) < 0.06
+    for d in dims:
+        assert band[0] < d < band[1]
+
+
+def test_mess3_dimension_decreases_with_x(mess3_005_tree):
+    """A ``alpha = 0,6``, le 1,8 publie est approche vers ``x = 0,09``.
+
+    Protocole de Marzen : la dimension decroit de 1,88 (``x = 0,05``) a 1,05
+    (``x = 0,20``). Cela situe le chiffre publie dans la famille de processus ;
+    cela n'en etablit pas la cause. Ce temoin utilise la lecture du module.
+    """
+    dims = {}
+    for x in (0.05, 0.09, 0.15, 0.20):
+        pts = (
+            mess3_005_tree if x == 0.05
+            else bd.belief_tree(bd.mess3_marzen(x, 0.6), MARZEN_DEPTH)
+        )
+        result = bd.box_counting_dimension(
+            pts, ns=bd.MARZEN_NS, embedding="barycentric"
+        )
+        dims[x] = result.dimension
+    d005, d009, d015, d020 = (dims[x] for x in (0.05, 0.09, 0.15, 0.20))
+    assert d005 > d009 > d015 > d020
+    assert 1.75 < d009 < 1.90
+    assert 1.0 < d020 < 1.15
 
 
 def test_mess3_canonical_no_longer_attributed_to_marzen():
@@ -236,9 +324,9 @@ def test_mess3_x005_default_protocol():
 def test_mess3_x015_published_value_not_reproduced(mess3_015):
     """Fig. 1 milieu : 1,8 publie, 1,42-1,43 mesure par les deux protocoles.
 
-    Le nuage de croyances reproduit la Fig. 1 a l'oeil ; la valeur est stable
-    sur la profondeur et sur chaque octave. L'ecart au chiffre publie est
-    documente, pas masque.
+    La valeur est stable entre les profondeurs 12 et 14 ; les pentes locales
+    et la lecture transposee restent proches de 1,4. L'ecart au chiffre
+    publie est documente, pas masque.
     """
     pts = bd.belief_tree(bd.mess3_marzen(0.15, 0.6), MARZEN_DEPTH)
     marzen = bd.box_counting_dimension(pts, ns=bd.MARZEN_NS, embedding="barycentric")

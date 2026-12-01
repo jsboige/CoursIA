@@ -297,6 +297,17 @@ class Mess3Marzen:
     - tenseur d'aretes ``W[s, s', y] = M[s, s'] E[s', y]``, egal entree par
       entree aux matrices ``T(y)`` imprimees par Marzen.
 
+    Deux lectures de ces matrices. Elles sont stochastiques en **colonnes**
+    chez Marzen (« given the current state », App. A) : l'emission y est
+    portee par l'etat de **depart**, et le tenseur de leur automate est la
+    transposee ``W[s, s', y] = M[s, s'] E[s, y]`` -- celle que
+    :func:`ict.belief_dimension.nond` prend pour ``nond``. Les deux lectures
+    definissent le **meme processus observe** (chaine cachee decalee d'un
+    pas) ; leurs ensembles de croyances sont images affines l'un de l'autre
+    par ``eta -> eta M`` ; si ``x != 1/3``, cette transformation est
+    inversible et les dimensions sont egales. Le temoin
+    ``test_mess3_two_readings_same_process`` fige ces deux faits.
+
     Fig. 1 (milieu) : ``x = 0.15, alpha = 0.6`` ; Fig. 1 (droite) :
     ``x = 0.05, alpha = 0.6``. Deux degenerescences a connaitre (Jurgens §V) :
     a ``x = 1/3`` les mises a jour sont constantes (ensemble de croyances
