@@ -82,7 +82,7 @@ d'un faisceau de groupes abéliens à ses sections globales est l'isomorphisme
 | 05b | [Croissance des algèbres et dimension de Gelfand–Kirillov](GROTH-05b-GelfandKirillov-Python.ipynb) | Calculer la fonction de Hilbert d'une algèbre graduée, mesurer la pente `log a_n / log n` et lire un exposant de croissance ; confronter les familles calculées au théorème du trou et à ses hypothèses | Master ; algèbre linéaire, Python seul | [GROTH-07](GROTH-07-Capacity-Python.ipynb) |
 | 06 | [Groupes formels multivariés](GROTH-06-FormalGroups-Lean.ipynb) | Lire `MvFormalGroup` comme un uplet de séries formelles ; morphismes et composition, changement d'anneau, loi additive `addMv`, itérés et hauteur | Master | [GROTH-07](GROTH-07-Capacity-Lean.ipynb) |
 | 07 | [La capacité : Python](GROTH-07-Capacity-Python.ipynb) · [Lean](GROTH-07-Capacity-Lean.ipynb) | Définir la dimension de Gelfand–Kirillov comme exposant de croissance et la mesurer sur un anneau polynomial ; situer le théorème du trou parmi les exclusions qui le précèdent ; modéliser la capacité sur un cas fini ; côté Lean, les deux bornes de croissance qui caractérisent un exposant | Master ; algèbre linéaire sur F₂ | [GROTH-05b](GROTH-05b-GelfandKirillov-Python.ipynb) |
-| 08 | [Un énoncé faux dans un texte de référence](GROTH-08-Stacks-Enonce-Faux-Python.ipynb) | Lire l'énoncé d'un lemme du Stacks Project et la formule de sa preuve ; exécuter cette formule sur un bimodule à deux actions différentes et la voir donner deux valeurs au même polynôme ; résoudre le système de Leibniz pour obtenir un contre-exemple ; trouver l'hypothèse manquante et vérifier qu'elle est exactement l'obstruction ; lire ce que devient le lemme qui en dépendait | Master ; algèbre linéaire, anneau commutatif, Python seul | [GROTH-07](GROTH-07-Capacity-Python.ipynb) |
+| 08 | [Un énoncé faux dans un texte de référence](GROTH-08-Stacks-Enonce-Faux-Python.ipynb) | Lire l'énoncé d'un lemme du Stacks Project et la formule de sa preuve ; exécuter cette formule sur un bimodule à deux actions différentes et la voir donner deux valeurs au même polynôme ; résoudre le système de Leibniz pour obtenir un contre-exemple ; examiner l'hypothèse manquante sur un balayage fini ; lire le lemme qui en dépend et distinguer ce qui reste à démontrer | Master ; algèbre linéaire, anneau commutatif, Python seul | [GROTH-07](GROTH-07-Capacity-Python.ipynb) |
 
 **Des familles d'algèbres aux hypothèses du théorème.** GROTH-05b calcule la suite `dim A_n`
 des dimensions des espaces engendrés par les monômes de degré au plus `n`. Pour `k[x,y]`, le
@@ -139,11 +139,11 @@ point et à droite en un autre. La formule de la preuve, exécutée telle quelle
 mot `x y` et `0` au mot `y x`, qui sont le même monôme ; le système de Leibniz est
 `incompatible` dès le degré deux pour les valeurs `λ(x) = 0`, `λ(y) = 1`. La condition que la
 formalisation Lean ajoute — les deux lectures de Leibniz sur `X_s X_t = X_t X_s` coïncident —
-refuse exactement les familles de valeurs que refuse le solveur, sur le balayage du carnet ;
-avec deux actions égales, toute famille passe sans condition ; et là où une biderivation
-existe, le noyau est nul, donc elle est unique. Le carnet lit enfin le lemme suivant du
-Stacks Project, qui invoquait le premier sur un bimodule construit sur deux applications
-différentes, et dit ce qu'il établit et ce qu'il n'établit pas.
+concorde avec le solveur sur le balayage fini du carnet. Pour les familles et degrés testés,
+les systèmes tronqués compatibles ont un noyau nul ; le résultat général est cité de la
+formalisation Lean, non démontré par ce calcul. Le carnet lit enfin le lemme suivant du
+Stacks Project, qui invoque deux applications nommées, sans établir ici la compatibilité
+nécessaire dans ce cas particulier.
 
 ## Installation — pratique, tous niveaux
 
