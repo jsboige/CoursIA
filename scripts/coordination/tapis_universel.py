@@ -31,12 +31,7 @@ import sys
 from datetime import UTC, datetime
 from pathlib import Path
 
-# Bootstrap canonique du dossier : execution directe (`python
-# scripts/coordination/tapis_universel.py --help`) alors que le paquet
-# `coordination` n'est pas installe. Sans cette ligne, l'import echoue
-# AVANT argparse, donc `--help` rend un ModuleNotFoundError au lieu du
-# contrat de l'outil (#28964). Meme forme que `tapis_rapide.py` et
-# `tapis_leger.py`.
+# Bootstrap canonique pour l'execution directe, avant l'import du paquet local.
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from coordination import gh_bulk, gh_selection, tapis_citations, tapis_equilibre, tapis_labels, tapis_nature, tapis_rapide
 from coordination.tapis_rapide import Etat, graine_defaut, ordonner
