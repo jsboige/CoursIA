@@ -127,9 +127,9 @@ Les trois carnets tournent sur le noyau `python3`, sans GPU. Ils sont détermini
 
 ```bash
 python -m pip install jupyterlab ipykernel numpy scipy matplotlib
-jupyter lab MyIA.AI.Notebooks/BioMedecine/Structures/Structures-01-Liaisons-Hydrogene-Squelette-Proteique-Python.ipynb
-jupyter lab MyIA.AI.Notebooks/BioMedecine/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb
-jupyter lab MyIA.AI.Notebooks/BioMedecine/Structures/Structures-03-ARN-Circulaire-Repliement-Paires-Python.ipynb
+jupyter lab MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-01-Liaisons-Hydrogene-Squelette-Proteique-Python.ipynb
+jupyter lab MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb
+jupyter lab MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-03-ARN-Circulaire-Repliement-Paires-Python.ipynb
 ```
 
 L'environnement commun aux sous-séries est décrit dans la section « Installation » de [Bio & Médecine](../README.md).
@@ -140,7 +140,7 @@ L'environnement commun aux sous-séries est décrit dans la section « Installat
 
 **Questions ouvertes.** Pourquoi l'hélice $\alpha$ est droite, ce que ce modèle achiral ne peut pas dire. Ce que devient la carte quand on ajoute au critère une borne inférieure de distance et un contrôle de collision, comme le cas de la liaison peptidique tordue le suggère. Quelle statistique de ces rotations apparaît sur des structures déposées, question qui demande une base expérimentale et DSSP, et que le carnet ne traite pas. Pourquoi les protéines se replient vite, alors que Structures-02 compte `92` minima locaux pour une chaîne de dix résidus ; quelle part des séquences a un pli unique, et si cette part décroît exponentiellement, ce que trois tailles ne disent pas ; et ce que devient ce paysage sur un réseau à trois dimensions.
 
-**Ponts.** [Physique/Numerique](../../Physique/Numerique/README.md) mesure ce qu'un schéma fait à une équation de conservation ; dans Structures-01, c'est la régularité d'un objet discret qui sert de juge. Les solveurs de contraintes de [Search](../../Search/README.md) et de [SymbolicAI](../../SymbolicAI/README.md) sont les outils de la feuille de repliement d'ARN, où l'optimum d'une énergie devient un problème combinatoire. Structures-02 s'arrête là où l'espace cesse d'être énumérable : chercher sans tout parcourir est le sujet de la série Search, dont le recuit simulé est la marche biaisée de sa section 4, à température décroissante. La sous-série [Dynamiques](../Dynamiques/README.md) pose, pour les populations, la question symétrique de sa loi de long terme.
+**Ponts.** [Physique/Numerique](../../../Physique/Numerique/README.md) mesure ce qu'un schéma fait à une équation de conservation ; dans Structures-01, c'est la régularité d'un objet discret qui sert de juge. Les solveurs de contraintes de [Search](../../../Search/README.md) et de [SymbolicAI](../../../SymbolicAI/README.md) sont les outils de la feuille de repliement d'ARN, où l'optimum d'une énergie devient un problème combinatoire. Structures-02 s'arrête là où l'espace cesse d'être énumérable : chercher sans tout parcourir est le sujet de la série Search, dont le recuit simulé est la marche biaisée de sa section 4, à température décroissante. La sous-série [Dynamiques](../Dynamiques/README.md) pose, pour les populations, la question symétrique de sa loi de long terme.
 
 ## Ressources — tous niveaux
 
@@ -148,6 +148,6 @@ L'environnement commun aux sous-séries est décrit dans la section « Installat
 - Repliement sur réseau : le texte de Gromov, *Crystals, Proteins, Stability and Isoperimetry* (2010), et son entretien avec Jaimungal sur la chaîne *Theories of Everything*. Les passages utilisés et la copie archivée sont donnés dans Structures-02 ; l'espace des conformations, lui, est énuméré par le carnet.
 - ARN circulaire : la revue de Pallas, Di Serio et Suzuki, *The simplest RNA replicons, viroids* (2023), qui présente les viroïdes comme des ARN circulaires non codants de 250 à 400 nucléotides, les plus petits réplicateurs connus. Les passages utilisés et la copie archivée sont donnés dans Structures-03 ; aucune séquence de viroïde n'est lue par le carnet.
 - [Bio & Médecine](../README.md) : présentation de la série, contrat de méthode, plis à venir.
-- [Catalogue du dépôt](../../../COURSE_CATALOG.generated.md) : inventaire exhaustif avec noyaux et statuts.
+- [Catalogue du dépôt](../../../../COURSE_CATALOG.generated.md) : inventaire exhaustif avec noyaux et statuts.
 
-[↑ Bio & Médecine](../README.md) · [Catalogue du dépôt](../../../COURSE_CATALOG.generated.md)
+[↑ Bio & Médecine](../README.md) · [Catalogue du dépôt](../../../../COURSE_CATALOG.generated.md)

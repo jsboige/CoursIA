@@ -67,24 +67,24 @@ Les deux carnets tournent sur le noyau `python3`, sans GPU. Dynamiques-01 est d�
 
 ```bash
 python -m pip install jupyterlab ipykernel numpy scipy matplotlib
-jupyter lab MyIA.AI.Notebooks/BioMedecine/Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb
-jupyter lab MyIA.AI.Notebooks/BioMedecine/Dynamiques/Dynamiques-02-Epidemies-sur-Reseau-Python.ipynb
+jupyter lab MyIA.AI.Notebooks/SciencesCalcul/Biologie/Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb
+jupyter lab MyIA.AI.Notebooks/SciencesCalcul/Biologie/Dynamiques/Dynamiques-02-Epidemies-sur-Reseau-Python.ipynb
 ```
 
 L'environnement commun aux sous-séries est décrit dans la section « Installation » de [Bio & Médecine](../README.md).
 
 ## Pour aller plus loin — Recherche
 
-**Extensions prévues.** La simulation stochastique de Gillespie, dont la moyenne doit retrouver l'équation déterministe quand le volume croît. L'inférence des paramètres d'un modèle mécaniste, avec l'inférence bayésienne de [Probas/PyMC](../../Probas/PyMC/README.md).
+**Extensions prévues.** La simulation stochastique de Gillespie, dont la moyenne doit retrouver l'équation déterministe quand le volume croît. L'inférence des paramètres d'un modèle mécaniste, avec l'inférence bayésienne de [Probas/PyMC](../../../Probas/PyMC/README.md).
 
 **Questions ouvertes.** À quel volume la moyenne de Gillespie se confond-elle avec la solution déterministe, et à quel volume en diverge-t-elle qualitativement ? Quelle expression donne la taille finale d'un SIR dont les transmissions partagent une horloge, là où la percolation n'en donne qu'une borne ? Que devient le seuil quand les degrés sont corrélés, comme dans un réseau social réel ?
 
-**Ponts.** [Physique/Numerique](../../Physique/Numerique/README.md) mesure ce qu'un schéma fait à une équation de conservation ; les mêmes questions d'ordre et de stabilité reviennent ici. [GameTheory/Dynamics](../../GameTheory/Dynamics/README.md) porte la dynamique des réplicateurs, qui est la mécanique de sélection de l'évolution. [Search](../../Search/README.md) fournit les parcours sur graphe dont Dynamiques-02 emploie une variante minimale.
+**Ponts.** [Physique/Numerique](../../../Physique/Numerique/README.md) mesure ce qu'un schéma fait à une équation de conservation ; les mêmes questions d'ordre et de stabilité reviennent ici. [GameTheory/Dynamics](../../../GameTheory/Dynamics/README.md) porte la dynamique des réplicateurs, qui est la mécanique de sélection de l'évolution. [Search](../../../Search/README.md) fournit les parcours sur graphe dont Dynamiques-02 emploie une variante minimale.
 
 ## Ressources — tous niveaux
 
 - Modèles et contrôles : croissance logistique, Lotka-Volterra, SIR homogène (Dynamiques-01) ; SIR sur graphe de contacts et percolation de liens (Dynamiques-02). Aucune donnée externe ; toutes les valeurs sont simulées à paramètres connus.
 - [Bio & Médecine](../README.md) : présentation de la série, contrat de méthode, plis à venir.
-- [Catalogue du dépôt](../../../COURSE_CATALOG.generated.md) : inventaire exhaustif avec noyaux et statuts.
+- [Catalogue du dépôt](../../../../COURSE_CATALOG.generated.md) : inventaire exhaustif avec noyaux et statuts.
 
-[↑ Bio & Médecine](../README.md) · [Catalogue du dépôt](../../../COURSE_CATALOG.generated.md)
+[↑ Bio & Médecine](../README.md) · [Catalogue du dépôt](../../../../COURSE_CATALOG.generated.md)
