@@ -23,9 +23,9 @@ pas — la dégradation est **silencieuse** (c'est ce que l'issue a constaté le
 
 1. **Découverte** — les endpoints que les carnets désignent sont lus **dans les carnets
    eux-mêmes** (analyse syntaxique de l'arbre de l'AST, repli lexical pour les
-   **556 cellules sur 4 805 (11,6 %)** que l'analyse syntaxique refuse dans la famille
-   GenAI — 363 carnets mesurés le 2026-12-01). Une liste recopiée dériverait au
-   premier carnet corrigé.
+   **cellules que l'analyse syntaxique refuse** dans la famille GenAI ; la part
+   exacte et la date de la mesure sont tenues par l'organe, pas par ce document).
+   Une liste recopiée dériverait au premier carnet corrigé.
 2. **Sonde** — `GET <base>/models` avec la clé propagée, pour chaque cible.
 3. **Verdict** — par cible : `COMPATIBLE` (2xx), `REFUSEE` (401/403), `INJOIGNABLE`
    (réseau), `AUTRE` (autre code HTTP).
