@@ -157,7 +157,7 @@ La famille est couverte sur plusieurs piles, selon les formalismes. Python reste
 | Argumentation | ● | ● | ◐ | — | pipeline Semantic Kernel multi-agents et Tweety ; jumeaux Rust de Toulmin, Dung, valeurs, classement et richesse formelle |
 | SymbolicLearning | ● | ● | — | ◐ | AIMA ch. 19 ; jumeaux C# qui ajoutent un pont vers un moteur de production ; compagnon PAC en Lean (01b) |
 | Geometry | ● | ◐ | — | ◐ | Gröbner, Wu et Ritt en sympy ; DD-AR en C# (04) ; le fil rouge prouvé au noyau dans `geometry_lean` (05) |
-| SymPy | ● | — | — | — | la bibliothèque `sympy` ; l'étape disponible dialogue avec un énoncé Lean lu dans le dépôt |
+| SymPy | ● | — | — | — | la bibliothèque `sympy` ; l'étape 5 dialogue avec un énoncé Lean lu dans le dépôt |
 
 Légende : ● couverture large ; ◐ couverture partielle ou compagnon ; — absent.
 
@@ -229,7 +229,7 @@ Chaque sous-série a son dossier, son README et son lake ; son arc interne va de
 ### SymPy — le calcul formel
 
 - **Ce qu'elle apprend** — l'outil, pas un domaine : ce qu'une expression exacte représente, comment la réécrire et la résoudre, comment la dériver et l'intégrer, et comment un résultat exact passe au numérique ou vers une preuve. Les domaines qui s'en servent ont leur entrée sur le hub [Sciences et calcul](../SciencesCalcul/README.md).
-- **Parcours** — un plan en huit étapes, dont une seule est écrite : [SymPy-05](SymPy/SymPy-05-Equation-Differentielle-Lineaire-Python.ipynb) obtient la forme close d'une équation différentielle linéaire à coefficient périodique, la contrôle, mesure contre elle l'écart d'un solveur numérique, puis lit ce qu'un énoncé Lean certifie de la même classe d'équations.
+- **Parcours** — un plan en huit étapes, dont deux sont écrites. [SymPy-01](SymPy/SymPy-01-Expressions-Symboles-Python.ipynb) pose les symboles et leurs hypothèses, oppose nombres exacts et flottants, substitue, évalue et lit l'arbre d'une expression. [SymPy-05](SymPy/SymPy-05-Equation-Differentielle-Lineaire-Python.ipynb) obtient la forme close d'une équation différentielle linéaire à coefficient périodique, la contrôle, mesure contre elle l'écart d'un solveur numérique, puis lit ce qu'un énoncé Lean certifie de la même classe d'équations.
 - [README de la série SymPy](SymPy/README.md)
 
 ### SMT / Z3 — décider sous contraintes

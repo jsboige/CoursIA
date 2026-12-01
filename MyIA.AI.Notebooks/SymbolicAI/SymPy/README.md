@@ -23,8 +23,8 @@ Elle vit à côté de la série [Lean](../Lean/README.md), dans la famille [Symb
 
 **Découverte.** Le principe [« Choisir sa vitesse de lecture »](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture) distingue entrée dans le sujet, approfondissements et recherche.
 
-- **Vous découvrez** : commencez par le début du plan. L'étape disponible suppose la dérivation et l'intégration par SymPy ; elle se lit avec le calcul différentiel du secondaire et Python de base.
-- **Vous approfondissez** : l'étape sur les équations différentielles distingue trois statuts d'affirmation — calculé, mesuré, prouvé — et ses exercices font manipuler les paramètres.
+- **Vous découvrez** : commencez par l'étape 1, qui ne demande que Python de base et l'algèbre du lycée. L'étape 5 suppose en plus la dérivation et l'intégration par SymPy ; elle se lit avec le calcul différentiel du secondaire.
+- **Vous approfondissez** : l'étape 1 montre qu'une hypothèse posée sur un symbole change ce que SymPy accepte de simplifier ; l'étape sur les équations différentielles distingue trois statuts d'affirmation — calculé, mesuré, prouvé — et ses exercices font manipuler les paramètres.
 - **Vous explorez des fondements** : la question « le solveur a-t-il trouvé *la* solution ou *une* solution ? » ne se règle pas en raffinant un maillage ; elle renvoie à un énoncé d'unicité.
 
 Aucune séquence n'est imposée avec les autres séries. Les carnets de la sous-série [Physique/Numerique](../../Physique/Numerique/README.md) et ceux de la série [ML/learning_theory_lean](../../ML/learning_theory_lean/README.md) sont des voies d'approfondissement naturelles.
@@ -35,7 +35,7 @@ Aucune séquence n'est imposée avec les autres séries. Les carnets de la sous-
 
 | # | Carnet | Ce qu'on y apprend | État |
 |---|---|---|---|
-| 1 | Expressions et symboles | Symboles et hypothèses, substitution, évaluation, arbre d'une expression | à écrire |
+| 1 | [Expressions et symboles](SymPy-01-Expressions-Symboles-Python.ipynb) | Symboles et hypothèses ; nombres exacts contre flottants ; substitution par `subs`, évaluation par `evalf` et `lambdify` ; arbre d'une expression lu par `srepr`, `func` et `args` | disponible |
 | 2 | Simplification et réécriture | `simplify`, `expand`, `factor`, `rewrite` ; deux écritures d'un même objet | à écrire |
 | 3 | Résolution | `solve`, `solveset`, systèmes, solutions paramétriques, conditions d'existence | à écrire |
 | 4 | Calcul différentiel et intégral | `diff`, `integrate`, limites, développements en série | à écrire |
@@ -72,7 +72,7 @@ python -m ipykernel install --user --name coursia-sympy --display-name "Python �
 jupyter lab MyIA.AI.Notebooks/SymbolicAI/SymPy/
 ```
 
-Sous Windows, activer l'environnement avec `.\.venv-sympy\Scripts\Activate.ps1`. Les carnets tournent sur le noyau `python3`, sans GPU, et sont livrés avec leurs sorties. L'étape disponible ne comporte aucun tirage aléatoire : deux exécutions rejouent les mêmes nombres.
+Sous Windows, activer l'environnement avec `.\.venv-sympy\Scripts\Activate.ps1`. Les carnets tournent sur le noyau `python3`, sans GPU, et sont livrés avec leurs sorties. Les étapes disponibles ne comportent aucun tirage aléatoire : deux exécutions rejouent les mêmes nombres.
 
 ## Pour aller plus loin — recherche
 
@@ -84,7 +84,8 @@ Sous Windows, activer l'environnement avec `.\.venv-sympy\Scripts\Activate.ps1`.
 
 - Documentation SymPy : [tutoriel officiel](https://docs.sympy.org/latest/tutorial/) ; `sympy.dsolve` pour la résolution d'équations différentielles, `sympy.simplify` pour le contrôle par substitution.
 - Documentation SciPy : `scipy.integrate.solve_ivp`, contrôle d'erreur par `rtol` et `atol`, et les méthodes à pas fixe.
-- Le fichier Lean cité dans la dernière partie de l'étape disponible : [EffectiveTheory/GrokkingLemmas.lean](../../ML/learning_theory_lean/EffectiveTheory/GrokkingLemmas.lean).
+- Les pièges courants de SymPy (symboles contre variables Python, `=` contre `Eq`, division entière, `^`) : [Gotchas and Pitfalls](https://docs.sympy.org/latest/explanation/gotchas.html), qui prolonge l'étape 1.
+- Le fichier Lean cité dans la dernière partie de l'étape 5 : [EffectiveTheory/GrokkingLemmas.lean](../../ML/learning_theory_lean/EffectiveTheory/GrokkingLemmas.lean).
 
 ## Licence
 
