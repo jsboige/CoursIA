@@ -5487,3 +5487,79 @@ class TestDetachedOnMainOptIn:
         ok, why = pmw.reverify_detached_optin(status, 3.0)
         assert ok is False
         assert "ancetre" in why
+
+
+class TestDiagnoseStatusCarriedFields:
+    """Les sorties de diagnose_worktree passent par une fabrique commune
+    (#26364 T7). Trois refus historiques ne portent PAS toutes les lectures
+    d'artefacts : la fabrique doit continuer de ne pas les leur mettre."""
+
+    @staticmethod
+    def _info(**overrides):
+        full = dict(
+            blocking_untracked=["bloquant.bin"],
+            ignored_extra=["extra.bin"],
+            ignored_cache=["cache.bin"],
+            lane_owner="myia-po-2028:CoursIA",
+        )
+        full.update(overrides)
+        return _fake_info(**full)
+
+    def _diagnose(self, monkeypatch, info, **kwargs):
+        monkeypatch.setattr(pmw, "get_worktree_info", lambda *a, **k: info)
+        return pmw.diagnose_worktree("C:/fake/wt", "C:/elsewhere", **kwargs)
+
+    def test_refus_ordinaire_porte_les_lectures(self, monkeypatch):
+        s = self._diagnose(monkeypatch, self._info(branch="main"))
+        assert s.refusal_reason == "protected_branch:main"
+        assert s.has_submodules is False
+        assert s.blocking_untracked == ["bloquant.bin"]
+        assert s.ignored_extra == ["extra.bin"]
+        assert s.ignored_cache == ["cache.bin"]
+        assert s.lane_owner == "myia-po-2028:CoursIA"
+
+    def test_contains_submodules_ne_porte_que_son_marqueur(self, monkeypatch):
+        s = self._diagnose(monkeypatch, self._info(has_submodules=True))
+        assert s.refusal_reason == "contains_submodules"
+        assert s.has_submodules is True
+        assert s.blocking_untracked == []
+        assert s.ignored_extra == []
+        assert s.ignored_cache == []
+        assert s.lane_owner == "myia-po-2028:CoursIA"
+
+    def test_untolerated_ne_porte_pas_les_artefacts(self, monkeypatch):
+        s = self._diagnose(
+            monkeypatch, self._info(untracked=["residu.bin"]))
+        assert s.refusal_reason == "untolerated_untracked:1"
+        assert s.has_submodules is False
+        assert s.blocking_untracked == []
+        assert s.ignored_extra == []
+        assert s.ignored_cache == []
+        assert s.lane_owner == "myia-po-2028:CoursIA"
+
+    def test_refus_terminal_ne_porte_pas_les_caches(self, monkeypatch):
+        monkeypatch.setattr(
+            pmw, "lookup_pr_for_branch", lambda b, head_sha=None: None)
+        monkeypatch.setattr(pmw, "remote_head_for_head", lambda *a, **k: None)
+        monkeypatch.setattr(pmw, "head_is_ancestor_of_main", lambda p: False)
+        monkeypatch.setattr(pmw, "content_delivered_by_patch_id", lambda p: None)
+        monkeypatch.setattr(
+            pmw, "content_delivered_by_branch_patch_id", lambda p: None)
+        monkeypatch.setattr(pmw, "_local_head_sha", lambda p: None)
+        s = self._diagnose(monkeypatch, self._info())
+        assert s.refusal_reason == "no_pr_match"
+        assert s.has_submodules is False
+        assert s.blocking_untracked == ["bloquant.bin"]
+        assert s.ignored_extra == ["extra.bin"]
+        assert s.ignored_cache == []
+        assert s.lane_owner == "myia-po-2028:CoursIA"
+
+    def test_pr_merged_porte_la_pr(self, monkeypatch):
+        monkeypatch.setattr(
+            pmw, "lookup_pr_for_branch",
+            lambda b, head_sha=None: dict(_MERGED_PR))
+        s = self._diagnose(monkeypatch, self._info())
+        assert s.decision == "REMOVE"
+        assert s.pr_state == "MERGED"
+        assert s.pr_number == _MERGED_PR["number"]
+        assert s.ignored_cache == ["cache.bin"]
