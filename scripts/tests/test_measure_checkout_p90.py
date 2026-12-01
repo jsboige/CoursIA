@@ -15,6 +15,11 @@ mesure :
    ne la verrait pas lirait ce deplacement comme un gain.
 3. **Les fonctions pures** (percentile, minutes, detection d'etape) ont un
    comportement explicite sur les cas limites.
+4. **L'echantillon porte sur toute la fenetre**, et la part mediane du
+   checkout est rendue sous les deux populations que le critere de #22469
+   peut viser. La mesure du 2026-11-12 lisait une mediane nulle sur les seuls
+   1 000 runs les plus recents (3 h 16 sur 24) ; la base de comparaison de
+   l'audit (21 %) venait, elle, d'un echantillon de 4,2 % des jobs.
 """
 
 from __future__ import annotations
@@ -311,3 +316,460 @@ def test_identifiant_de_job_invalide_est_refuse(monkeypatch, job):
     monkeypatch.setattr(mcp, "gh", lambda url: {"total_count": 1, "jobs": [job]})
     with pytest.raises(RuntimeError, match="ID de job invalide"):
         mcp.collect_jobs(42)
+
+
+# --- Echantillon, populations et declencheur --------------------------------
+
+
+def _job(job_id, checkout_min, job_min):
+    """Un job de `job_min` minutes ; `checkout_min=None` = sans etape de checkout."""
+    from datetime import datetime, timedelta, timezone
+
+    base = datetime(2026, 11, 1, tzinfo=timezone.utc)
+    steps = (
+        [
+            {
+                "name": "Checkout repository",
+                "started_at": base.strftime(mcp.FMT),
+                "completed_at": (base + timedelta(minutes=checkout_min)).strftime(mcp.FMT),
+            }
+        ]
+        if checkout_min is not None
+        else []
+    )
+    return {
+        "id": job_id,
+        "started_at": base.strftime(mcp.FMT),
+        "completed_at": (base + timedelta(minutes=job_min)).strftime(mcp.FMT),
+        "steps": steps,
+    }
+
+
+def _api_echantillon(nb_runs):
+    """`nb_runs` runs dans l'heure passee, un job par run.
+
+    Un run d'ID impair a une etape de checkout de 10 min sur un job de 20 min
+    (part 0,5) ; un run d'ID pair n'a pas d'etape de checkout et dure 5 min.
+    """
+    from datetime import datetime, timedelta, timezone
+
+    now = datetime.now(timezone.utc).replace(microsecond=0)
+    runs = [
+        {
+            "id": i,
+            "name": "A" if i % 2 else "B",
+            "created_at": (now - timedelta(seconds=nb_runs - i)).strftime(mcp.FMT),
+        }
+        for i in range(1, nb_runs + 1)
+    ]
+    jobs = {
+        r["id"]: [_job(10 * r["id"], 10.0 if r["id"] % 2 else None, 20.0 if r["id"] % 2 else 5.0)]
+        for r in runs
+    }
+    listing, _ = _fake_actions(runs)
+    job_calls = []
+
+    def api(url):
+        if "/jobs?" in url:
+            run_id = int(url.split("/runs/")[1].split("/")[0])
+            job_calls.append(run_id)
+            return {"total_count": 1, "jobs": jobs[run_id]}
+        return listing(url)
+
+    return api, job_calls
+
+
+def test_sans_limite_tous_les_runs_de_la_fenetre_sont_rendus(monkeypatch):
+    runs = [_run(i, i) for i in range(1500)]
+    api, _ = _fake_actions(runs)
+    monkeypatch.setattr(mcp, "gh", api)
+    actual, complete = mcp.collect_runs(*_bounds(), None)
+    assert complete
+    assert [r["id"] for r in actual] == list(range(1499, -1, -1))
+
+
+def test_le_tirage_est_sans_remise_et_reproductible() -> None:
+    runs = [_run(i, i) for i in range(100)]
+    premier = mcp.draw_sample(runs, 10, 1)
+    assert [r["id"] for r in premier] == [r["id"] for r in mcp.draw_sample(runs, 10, 1)]
+    assert [r["id"] for r in premier] != [r["id"] for r in mcp.draw_sample(runs, 10, 2)]
+    assert len({r["id"] for r in premier}) == 10
+    # Un tirage plus grand que la population rend toute la population.
+    assert len(mcp.draw_sample(runs, 100, 1)) == 100
+    assert len(mcp.draw_sample(runs, 500, 1)) == 100
+    assert mcp.draw_sample([], 5, 1) == []
+
+
+def test_la_part_mediane_est_rendue_sous_les_deux_populations(monkeypatch, capsys):
+    import json
+
+    api, _ = _api_echantillon(40)
+    monkeypatch.setattr(mcp, "gh", api)
+    monkeypatch.setattr(sys, "argv", ["measure", "--hours", "1", "--sample", "100", "--seed", "7"])
+    assert mcp.main() == 0
+    report = json.loads(capsys.readouterr().out)
+    assert report["window_complete"] is True
+    assert report["runs_limit"] is None
+    assert report["event_filter"] == "pull_request"
+    selection = report["selection"]
+    assert selection["methode"] == "tirage_aleatoire_sans_remise"
+    assert selection["graine"] == 7
+    assert selection["runs_dans_la_fenetre"] == 40
+    assert selection["runs_inspectes"] == 40
+    assert selection["taux_inspection"] == 1.0
+    assert selection["facteur_extrapolation"] == 1.0
+    parts = report["part_du_checkout"]
+    # 20 jobs a 10 min de checkout sur 20 min, 20 jobs sans checkout sur 5 min.
+    assert parts["tous_les_jobs"]["jobs"] == 40
+    assert parts["tous_les_jobs"]["mediane"] == 0.25
+    assert parts["tous_les_jobs"]["part_du_temps_total"] == 0.4
+    assert parts["tous_les_jobs"]["ic95_mediane"] is None
+    assert parts["jobs_avec_etape_checkout"]["jobs"] == 20
+    assert parts["jobs_avec_etape_checkout"]["mediane"] == 0.5
+    assert parts["jobs_avec_etape_checkout"]["p90"] == 0.5
+    assert parts["jobs_avec_etape_checkout"]["part_du_temps_total"] == 0.5
+    assert parts["jobs_avec_etape_checkout"]["ic95_mediane"] is None
+    assert parts["jobs_avec_checkout_sans_duree_de_job"] == 0
+    assert parts["jobs_sans_duree_valide"] == 0
+    assert parts["jobs_sans_duree_par_etat"] == {}
+    assert parts["jobs_mesures_par_conclusion"] == {"?": 40}
+    assert parts["parts_superieures_a_1"] == 0
+    # Les sommes par workflow suivent : les runs A seuls ont un checkout.
+    rows = {row["workflow"]: row for row in report["rows"]}
+    assert rows["A"]["checkout_min_somme"] == 200.0
+    assert rows["A"]["checkout_share_du_temps"] == 0.5
+    assert rows["B"]["checkout_min_somme"] == 0.0
+    assert rows["B"]["checkout_share_du_temps"] == 0.0
+
+
+def test_le_tirage_est_reproductible_et_porte_sur_toute_la_fenetre(monkeypatch, capsys):
+    import json
+
+    vu = []
+    for _ in range(2):
+        api, job_calls = _api_echantillon(300)
+        monkeypatch.setattr(mcp, "gh", api)
+        monkeypatch.setattr(sys, "argv", ["measure", "--hours", "1", "--sample", "60", "--seed", "3"])
+        assert mcp.main() == 0
+        vu.append((job_calls, json.loads(capsys.readouterr().out)))
+    (appels, rapport), (autres_appels, _) = vu
+    assert appels == autres_appels
+    # Seuls les runs tires paient un appel /jobs, et un run n'est pas tire deux fois.
+    assert len(appels) == 60 == len(set(appels))
+    selection = rapport["selection"]
+    assert selection["runs_dans_la_fenetre"] == 300
+    assert selection["runs_inspectes"] == 60
+    assert selection["taux_inspection"] == 0.2
+    assert selection["facteur_extrapolation"] == 5.0
+    # Un tirage sur toute la fenetre en couvre les deux bouts, alors que les
+    # 60 runs les plus recents couvriraient les seules 60 dernieres secondes.
+    covered = rapport["window_covered"]
+    etendue = mcp.ts(covered["to"]) - mcp.ts(covered["from"])
+    assert etendue.total_seconds() >= 240
+    assert rapport["part_du_checkout"]["tous_les_jobs"]["jobs"] == 60
+    parts = rapport["part_du_checkout"]["jobs_avec_etape_checkout"]
+    assert parts["mediane"] == 0.5
+    assert parts["ic95_mediane"][0] <= parts["mediane"] <= parts["ic95_mediane"][1]
+
+
+def test_aucun_filtre_de_declencheur_est_inscrit_au_rapport(monkeypatch, capsys):
+    import json
+
+    url = mcp.runs_url("2026-11-09T20:00:00Z", 1, "")
+    params = urllib.parse.parse_qs(urllib.parse.urlparse(url).query)
+    assert "event" not in params
+    assert params["created"] == [">=2026-11-09T20:00:00Z"]
+
+    api, _ = _api_echantillon(6)
+    monkeypatch.setattr(mcp, "gh", api)
+    monkeypatch.setattr(sys, "argv", ["measure", "--hours", "1", "--runs", "6", "--event", "all"])
+    assert mcp.main() == 0
+    report = json.loads(capsys.readouterr().out)
+    assert report["event_filter"] is None
+    assert report["runs_limit"] == 6
+    assert report["selection"]["methode"] == "plus_recents"
+    assert report["selection"]["graine"] is None
+    # Les plus recents ne sont pas un echantillon : aucune marge n'est annoncee.
+    assert "ic95_mediane" not in report["part_du_checkout"]["tous_les_jobs"]
+
+
+def test_un_job_avec_checkout_sans_duree_de_job_est_compte_a_part(monkeypatch, capsys):
+    import json
+    from datetime import datetime, timezone
+
+    run = {"id": 1, "name": "A", "created_at": datetime.now(timezone.utc).strftime(mcp.FMT)}
+
+    def api(url):
+        if "/jobs?" in url:
+            job = _job(7, 2.0, 10.0)
+            job["completed_at"] = None
+            return {"total_count": 1, "jobs": [job]}
+        return {"total_count": 1, "workflow_runs": [run]}
+
+    monkeypatch.setattr(mcp, "gh", api)
+    monkeypatch.setattr(sys, "argv", ["measure", "--hours", "1", "--runs", "5"])
+    assert mcp.main() == 0
+    report = json.loads(capsys.readouterr().out)
+    parts = report["part_du_checkout"]
+    assert report["rows"][0]["checkout_min_somme"] == 2.0
+    assert report["rows"][0]["checkout_share_du_temps"] is None
+    assert parts["tous_les_jobs"]["jobs"] == 0
+    assert parts["tous_les_jobs"]["mediane"] is None
+    assert parts["jobs_avec_etape_checkout"]["jobs"] == 0
+    assert parts["jobs_avec_checkout_sans_duree_de_job"] == 1
+    assert parts["jobs_sans_duree_valide"] == 1
+    assert parts["jobs_sans_duree_par_etat"] == {"?:?": 1}
+    assert parts["jobs_mesures_par_conclusion"] == {}
+
+
+def test_un_job_annule_avec_checkout_est_compte_a_l_etat_reel(monkeypatch, capsys):
+    """Le cas reel de #26468 : un checkout accroche jusqu'au timeout, le job est
+    `cancelled`. L'etat rendu est alors `completed:cancelled` (PAS le marqueur
+    d'absence `?:?` du test ci-dessus), le job est exclu du p90 (aucune duree
+    mesurable) mais compte dans le compteur dedie. Le contraste est avec un job
+    mesure du meme run : lui, il est mesure, pas compte comme sans duree."""
+    import json
+    from datetime import datetime, timezone
+
+    run = {"id": 1, "name": "A", "created_at": datetime.now(timezone.utc).strftime(mcp.FMT)}
+
+    def api(url):
+        if "/jobs?" in url:
+            annule = _job(7, 2.0, 10.0)
+            annule["completed_at"] = None  # accroche : demarre, ne termine jamais
+            annule["status"] = "completed"
+            annule["conclusion"] = "cancelled"
+            mesure = _job(8, 1.0, 5.0)  # checkout 1 min dans un job de 5 min
+            mesure["conclusion"] = "success"
+            return {"total_count": 2, "jobs": [annule, mesure]}
+        return {"total_count": 1, "workflow_runs": [run]}
+
+    monkeypatch.setattr(mcp, "gh", api)
+    monkeypatch.setattr(sys, "argv", ["measure", "--hours", "1", "--runs", "5"])
+    assert mcp.main() == 0
+    parts = json.loads(capsys.readouterr().out)["part_du_checkout"]
+    # L'etat rendu est le reel, pas le marqueur d'absence `?:?` :
+    assert parts["jobs_sans_duree_par_etat"] == {"completed:cancelled": 1}
+    assert parts["jobs_avec_checkout_sans_duree_de_job"] == 1
+    assert parts["jobs_sans_duree_valide"] == 1
+    # Le contraste : le job mesure du meme run est mesure, pas compte comme sans duree.
+    assert parts["jobs_mesures_par_conclusion"] == {"success": 1}
+
+
+def test_checkout_inacheve_n_est_pas_compte_comme_zero(monkeypatch, capsys):
+    import json
+    from datetime import datetime, timezone
+
+    run = {"id": 1, "name": "A", "created_at": datetime.now(timezone.utc).strftime(mcp.FMT)}
+    job = _job(7, 2.0, 10.0)
+    job["steps"][0]["completed_at"] = None
+    monkeypatch.setattr(mcp, "gh", lambda url: {"total_count": 1, "jobs": [job]} if "/jobs?" in url else {"total_count": 1, "workflow_runs": [run]})
+    monkeypatch.setattr(sys, "argv", ["measure", "--hours", "1"])
+    assert mcp.main() == 0
+    parts = json.loads(capsys.readouterr().out)["part_du_checkout"]
+    assert parts["tous_les_jobs"]["jobs"] == 0
+    assert parts["jobs_checkout_sans_duree_valide"] == 1
+
+
+def test_sample_et_runs_ne_se_combinent_pas(monkeypatch):
+    import pytest
+
+    monkeypatch.setattr(sys, "argv", ["measure", "--sample", "10", "--runs", "20"])
+    with pytest.raises(SystemExit):
+        mcp.main()
+    monkeypatch.setattr(sys, "argv", ["measure", "--sample", "0"])
+    with pytest.raises(SystemExit):
+        mcp.main()
+
+
+def test_l_intervalle_bootstrap_est_reproductible_et_encadre_la_mediane() -> None:
+    import statistics
+
+    per_run = [[0.1, 0.2], [0.3], [0.5, 0.4], [0.2]]
+    mediane = statistics.median([value for group in per_run for value in group])
+    premier = mcp.bootstrap_median_ci(per_run, 11)
+    assert premier == mcp.bootstrap_median_ci(per_run, 11)
+    assert premier[0] <= mediane <= premier[1]
+    assert mcp.bootstrap_median_ci([[0.5]], 11) is None
+    assert mcp.bootstrap_median_ci([[], []], 11) is None
+
+
+def test_une_erreur_serveur_isolee_est_rejouee_pas_un_quota_epuise(monkeypatch):
+    import json
+    from types import SimpleNamespace
+
+    import pytest
+
+    reponses = iter(
+        [
+            SimpleNamespace(returncode=1, stdout="", stderr="gh: Internal Server Error (HTTP 500)"),
+            SimpleNamespace(returncode=1, stdout="", stderr="gh: Bad Gateway (HTTP 502)"),
+            SimpleNamespace(returncode=0, stdout=json.dumps({"total_count": 0}), stderr=""),
+        ]
+    )
+    pauses = []
+    monkeypatch.setattr(mcp.subprocess, "run", lambda *a, **k: next(reponses))
+    monkeypatch.setattr(mcp.time, "sleep", pauses.append)
+    assert mcp.gh("/x") == {"total_count": 0}
+    assert pauses == [1.0, 2.0]
+
+    monkeypatch.setattr(
+        mcp.subprocess,
+        "run",
+        lambda *a, **k: SimpleNamespace(returncode=1, stdout="", stderr="gh: Server Error (HTTP 503)"),
+    )
+    pauses.clear()
+    with pytest.raises(RuntimeError, match="gh api failed"):
+        mcp.gh("/x")
+    assert len(pauses) == mcp.ESSAIS - 1
+
+    appels = []
+
+    def quota(*a, **k):
+        appels.append(1)
+        return SimpleNamespace(returncode=1, stdout="", stderr="gh: API rate limit exceeded")
+
+    pauses.clear()
+    monkeypatch.setattr(mcp.subprocess, "run", quota)
+    with pytest.raises(RuntimeError, match="rate limit"):
+        mcp.gh("/x")
+    assert pauses == []
+    assert len(appels) == 1
+
+    appels.clear()
+
+    def interdit(*a, **k):
+        appels.append(1)
+        return SimpleNamespace(returncode=1, stdout="", stderr="gh: Forbidden (HTTP 403)")
+
+    monkeypatch.setattr(mcp.subprocess, "run", interdit)
+    with pytest.raises(RuntimeError, match="403"):
+        mcp.gh("/x")
+    assert len(appels) == 1
+    assert pauses == []
+
+
+# --- Pool de runners et verdict du critere (dispatch c0200, #22469) ---------
+
+
+def _job_pool(job_id, checkout_min, job_min, labels):
+    """Un job comme `_job`, avec les `labels` de runner qu'il a demandes."""
+    job = _job(job_id, checkout_min, job_min)
+    job["labels"] = labels
+    return job
+
+
+def test_le_pool_de_job_se_lit_dans_les_labels_et_non_dans_le_nom_du_runner():
+    # Le `runner_name` porte le nom AFFICHE du runner ; il disparait ou
+    # change de forme. Le `labels` porte la REQUETE de runner : c'est ce qui
+    # dit si le job a demande le parc local ou l'offre hebergee.
+    assert mcp.pool_de_job({"labels": ["self-hosted", "coursia-ephemeral"]}) == "self-hosted"
+    assert mcp.pool_de_job({"labels": ["ubuntu-latest"]}) == "hebergement"
+    assert mcp.pool_de_job({"labels": []}) == "inconnu"
+    assert mcp.pool_de_job({}) == "inconnu"
+    assert mcp.pool_de_job({"labels": None}) == "inconnu"
+    # Un runner affiche "GitHub Actions" mais qui demande le parc local :
+    # c'est la requete qui fait foi.
+    assert (
+        mcp.pool_de_job({"labels": ["self-hosted"], "runner_name": "GitHub Actions 123"})
+        == "self-hosted"
+    )
+    # La casse ne change pas le verdict.
+    assert mcp.pool_de_job({"labels": ["Self-Hosted"]}) == "self-hosted"
+
+
+def test_le_verdict_du_critere_distingue_un_seuil_franchi_d_un_seuil_franchissable():
+    # Mediane sous le seuil -> atteint, et un IC95 qui l'exclut rend le
+    # verdict solide.
+    assert mcp.verdict_critere(0.05, 0.10, [0.02, 0.08])["verdict"] == "ATTEINT"
+    assert "tient" in mcp.verdict_critere(0.05, 0.10, [0.02, 0.08])["robustesse"]
+    # Mediane au-dessus du seuil -> non atteint.
+    assert mcp.verdict_critere(0.32, 0.10, [0.19, 0.63])["verdict"] == "NON ATTEINT"
+    # L'IC95 EXCLUT le seuil par le haut (sa borne basse est au-dessus du
+    # seuil) : le verdict "non atteint" est alors solide, meme si la mediane
+    # est proche. C'est le cas mesure le 30/11 sur les jobs qui ont une
+    # etape de checkout : mediane 32,1 %, IC95 [19,4 % ; 63,5 %], seuil
+    # 10 % -- la borne basse vaut presque le double du seuil.
+    solide = mcp.verdict_critere(0.32, 0.10, [0.194, 0.635])
+    assert solide["verdict"] == "NON ATTEINT"
+    assert "par le haut" in solide["robustesse"]
+    assert "tient" in solide["robustesse"]
+    # L'IC95 CONTIENT le seuil : le verdict ne tient dans aucun sens. C'est
+    # le cas de la population "tous les jobs" le 30/11 : mediane 10,8 %,
+    # IC95 [0 % ; 19 %] contre un seuil de 10 %.
+    flou = mcp.verdict_critere(0.108, 0.10, [0.0, 0.19])
+    assert flou["verdict"] == "NON ATTEINT"
+    assert "ne tient pas" in flou["robustesse"]
+    # Aucune part mesuree -> indetermponible, jamais un vert par defaut.
+    assert mcp.verdict_critere(None, 0.10)["verdict"] == "INDETERMINABLE"
+    assert mcp.verdict_critere(0.05, 0.10, None)["verdict"] == "ATTEINT"
+    assert mcp.verdict_critere(0.05, 0.10, None)["robustesse"] is None
+
+
+def test_le_rapport_separe_les_pools_et_verdict_le_critere(monkeypatch, capsys):
+    """Deux pools, deux couts de checkout, une seule mediane qui les melange.
+
+    C'est la mesure fondatrice du dispatch c0200 : sans la repartition par
+    pool, un job local (checkout 1 min dans un job de 10 min) et un job
+    heberge (checkout 10 min dans un job de 20 min) se moyennent en une part
+    unique qui ne dit rien du cout reel de chaque pool.
+    """
+    import json
+    from datetime import datetime, timedelta, timezone
+
+    now = datetime.now(timezone.utc).replace(microsecond=0)
+    runs = [
+        {
+            "id": i,
+            "name": "Garde",
+            "created_at": (now - timedelta(seconds=10 - i)).strftime(mcp.FMT),
+        }
+        for i in (1, 2)
+    ]
+    jobs = {
+        # Job local : checkout 1 min dans un job de 10 min -> part 0,1.
+        1: [_job_pool(11, 1.0, 10.0, ["self-hosted", "coursia-ephemeral"])],
+        # Job heberge : checkout 10 min dans un job de 20 min -> part 0,5.
+        2: [_job_pool(12, 10.0, 20.0, ["ubuntu-latest"])],
+    }
+
+    def api(url):
+        if "/jobs?" in url:
+            run_id = int(url.split("/runs/")[1].split("/")[0])
+            return {"total_count": 1, "jobs": jobs[run_id]}
+        return {"total_count": 2, "workflow_runs": runs}
+
+    monkeypatch.setattr(mcp, "gh", api)
+    monkeypatch.setattr(sys, "argv", ["measure", "--hours", "1", "--runs", "2"])
+    assert mcp.main() == 0
+    report = json.loads(capsys.readouterr().out)
+    parts = report["part_du_checkout"]
+
+    # La repartition d'activite : les DEUX jobs sont comptes, checkout ou non.
+    assert parts["par_pool"]["jobs_par_pool"] == {"hebergement": 1, "self-hosted": 1}
+    # La repartition des parts : chaque pool a SA mediane.
+    assert parts["par_pool"]["self-hosted"]["mediane"] == 0.1
+    assert parts["par_pool"]["hebergement"]["mediane"] == 0.5
+    # La mediane globale ne les confond pas (0,1 et 0,5 -> 0,3).
+    assert parts["jobs_avec_etape_checkout"]["mediane"] == 0.3
+
+    # Le verdict du critere porte sur la population de reference.
+    critere = parts["critere"]
+    assert critere["seuil"] == 0.1
+    assert critere["population_de_reference"] == "jobs_avec_etape_checkout"
+    assert critere["verdict"] == "NON ATTEINT"
+    assert critere["populations"]["jobs_avec_etape_checkout"]["mediane"] == 0.3
+    # Sans echantillon, aucun IC95 n'est annonce : la robustesse est absente,
+    # pas un vert par defaut.
+    assert critere["populations"]["jobs_avec_etape_checkout"]["ic95_mediane"] is None
+
+
+def test_le_seuil_du_critere_est_configurable_et_valide(monkeypatch):
+    import pytest
+
+    monkeypatch.setattr(sys, "argv", ["measure", "--criterion-share", "0"])
+    with pytest.raises(SystemExit):
+        mcp.main()
+    monkeypatch.setattr(sys, "argv", ["measure", "--criterion-share", "1.5"])
+    with pytest.raises(SystemExit):
+        mcp.main()

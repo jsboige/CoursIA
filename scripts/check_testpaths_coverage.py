@@ -188,12 +188,26 @@ WORKFLOW_COVERAGE: dict[str, list[str]] = {
         # (pytest.ini testpaths, liste pytest de ce workflow, ce dict).
         "MyIA.AI.Notebooks/IIT/ICT-Series/scripts/tests",
         "MyIA.AI.Notebooks/QuantConnect/scripts/tests",
+        # HalloweenIndicator-QC/tests (#27482) : dossier neuf apporté avec son
+        # test (trace d'ombre, AlgorithmImports maquetté, 13 tests en 0,1 s),
+        # câblé des trois côtés dans la même PR.
+        "MyIA.AI.Notebooks/QuantConnect/projects/HalloweenIndicator-QC/tests",
         # Option-Wheel/tests (#28618) : dossier neuf apporte avec son test,
         # hermétique (AlgorithmImports maquetté, zéro réseau ; 8 tests en
         # 0,12 s en local). Cablé des trois côtés dans la même PR — testpaths,
         # bloc pytest littéral de ce workflow, ce dict — plutôt que déclaré en
         # dette tolérée : un test ajouté pour prouver un plafond doit tourner.
         "MyIA.AI.Notebooks/QuantConnect/projects/Option-Wheel/tests",
+        # BitcoinRegimeGate-QC/tests (#27482) : marqueur CI-EXCLUDED leve. Le
+        # tri T1 l'avait range en « classe hypothesis » ; son fichier unique
+        # n'importe pas hypothesis (maquette AlgorithmImports, stdlib + pytest)
+        # et passe depuis la racine sous PYTHONNOUSERSITE=1 (36 tests, 0,2 s).
+        "MyIA.AI.Notebooks/QuantConnect/projects/BitcoinRegimeGate-QC/tests",
+        # paper_harness/tests (#25366) : marqueur CI-EXCLUDED leve. Le tri T1
+        # l'avait range en « classe hypothesis » ; aucun de ses fichiers
+        # n'importe hypothesis, et la suite passe depuis la racine dans un
+        # venv nu (155 tests, 1,9 s ; ib_insync installe par le job).
+        "MyIA.AI.Notebooks/QuantConnect/projects/Portfolio-IBKR-Coinbase-Hybrid/paper_harness/tests",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_bg_tree_lock.py",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_prover_forensic_guards.py",
         "MyIA.AI.Notebooks/ML/DataScienceWithAgents/01-Python-For-Data-Science/tests",
@@ -252,9 +266,30 @@ WORKFLOW_COVERAGE: dict[str, list[str]] = {
         "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_prover_guards.py",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_lean_utils.py",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_provider_gate_18709.py",
+        # #29123 : les deux fichiers de temoin du refus d'organe
+        # (test_prover_organ_refused.py, test_prover_reverify_forces_compile.py)
+        # sont des cibles-fichier jouees par le run pytest partage ; le
+        # ratchet inventaire #25366 T4 les signalait « non collectes » tant
+        # qu'ils n'etaient pas dans le bloc pytest litteral du workflow.
+        # Cables des deux cotes (bloc pytest + ce dict), jamais ajoutes a la
+        # baseline de dette : un test ajoute pour prouver un correctif doit
+        # tourner. Hermetiques (tmp_path, monkeypatch, zero reseau) : 5 tests
+        # verts mesures en local (Python 3.13, 1,91 s).
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_prover_organ_refused.py",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_prover_reverify_forces_compile.py",
+        # #1453 (passe 27) : le chemin de PERSISTANCE de
+        # verify_sorry_replacement -- celui qui ecrit la substitution sur le
+        # vrai fichier -- ne traitait pas le refus d'admission de l'organe
+        # comme un refus : la substitution etait persistee comme verifiee
+        # alors qu'aucun build n'avait tourne. Temoin du refus et temoin du
+        # build propre (2 tests), hermetiques (lac factice en tmp_path,
+        # verificateur substitute, zero reseau).
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_prover_persist_organ_refused.py",
         # Tests co-localises avec du code (gateway), motif test-cwd sans
         # testpath : ni dans pytest.ini ni dir, cibles-fichier seules.
         "MyIA.AI.Notebooks/GameTheory/gateway/test_openspiel_cfr_core.py",
+        "MyIA.AI.Notebooks/RL/gateway/test_mdp_policy_iteration_core.py",
+        "MyIA.AI.Notebooks/RL/gateway/test_mdp_value_iteration_core.py",
         "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/gateway/test_z3_sudoku_core.py",
         "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/gateway/test_run_gateway.py",
     ],
@@ -390,7 +425,6 @@ CI_EXCLUDED_PLAN: dict[str, str] = {
     # dossier cable dans scripts-tests.yml et pytest.ini (#25366).
     "MyIA.AI.Notebooks/Probas/DecisionTheory/voi/tests": "quotidien",
     "MyIA.AI.Notebooks/QuantConnect/projects/AdaptiveAssetAllocation/tests": "quotidien",
-    "MyIA.AI.Notebooks/QuantConnect/projects/BitcoinRegimeGate-QC/tests": "quotidien",
     "MyIA.AI.Notebooks/QuantConnect/projects/Crypto-MultiCanal/tests": "quotidien",
     "MyIA.AI.Notebooks/QuantConnect/projects/Filing-Language-Stability/tests": "quotidien",
     "MyIA.AI.Notebooks/QuantConnect/projects/FuturesTrend/tests": "quotidien",
@@ -398,7 +432,6 @@ CI_EXCLUDED_PLAN: dict[str, str] = {
     "MyIA.AI.Notebooks/QuantConnect/projects/MacroFactorRotation-QC/tests": "quotidien",
     "MyIA.AI.Notebooks/QuantConnect/projects/MomentumStrategy/tests": "quotidien",
     "MyIA.AI.Notebooks/QuantConnect/projects/Paradox46Benchmarks/tests": "quotidien",
-    "MyIA.AI.Notebooks/QuantConnect/projects/Portfolio-IBKR-Coinbase-Hybrid/paper_harness/tests": "quotidien",
     "MyIA.AI.Notebooks/SymbolicAI/Lean/scripts/tests": "quotidien",
     # --- fixture de demonstration (T1 #25366) ---
     # Joue depuis sa propre racine (import src.*) : l'exclusion reste.
@@ -425,7 +458,44 @@ CI_EXCLUDED_PLAN: dict[str, str] = {
 # mort n'excluait plus rien depuis le rename #26392) : 25 marqueurs. Les
 # fichiers et items ne bougent pas (67 / 1110) : l'orphelin ne comptait
 # pour aucun fichier, le dossier Causalite n'a jamais ete dans la population.
-CI_EXCLUDED_BASELINE = {"marqueurs": 25, "fichiers": 67, "items": 1110}
+# #27482 : BitcoinRegimeGate-QC/tests quitte la population (marqueur leve,
+# dossier cable des trois cotes) : 24 marqueurs, 66 fichiers, 1083 items.
+# #25835 : la suite zonos3 de `v4/tests` grandit de 29 a 53 items (24
+# fonctions de test ajoutees, mesurees par collectible_item_count — pas des
+# cas parametres). Le repertoire est sous exclusion motivee (`quotidien`
+# dans CI_EXCLUDED_PLAN), donc sa croissance est declaree ici plutot que
+# silencieuse : marqueurs et fichiers ne bougent pas, seuls les items
+# suivent la suite (1083 + 24 = 1107, mesure sur l'arbre fusionne).
+# #19694 : le marqueur de 04-Applications/v4/tests est au niveau du DOSSIER,
+# donc tout test ajoute dans ses limites compte dans la population meme
+# lorsqu'une jambe le joue. `test_p5_audiocpp_fish_route.py` (21 tests
+# hermetiques, monkeypatch et tmp_path seulement, 2,7 s en local) y entre et
+# est cable dans scripts-tests.yml comme ses cinq voisins : 67 fichiers,
+# 1104 items. L'exclusion du dossier n'est pas levee pour autant (les tests
+# restants du dossier ne sont toujours pas joues par la CI).
+# Les deux croissances se composent sur l'arbre fusionne avec main le 28/11
+# (fusion de #25835) : 67 fichiers, 1083 + 24 + 21 = 1128 items — valeur
+# re-mesuree par cet organe sur l'arbre fusionne, pas recopiee d'un cote.
+# #29295 : `paper_harness/tests/test_breaker.py` (10 tests, tmp_path et
+# capsys seulement, zero reseau) entre sous le marqueur de dossier du harness
+# paper, comme ses voisins depuis #27201 : 68 fichiers, 1128 + 10 = 1138
+# items, re-mesure sur l'arbre fusionne avec main le 29/11. Comme en #27201,
+# ce relevement ne pretend pas ajouter une couverture CI : la suite se rejoue
+# depuis le dossier du projet (155 tests verts en local). Le plan declare du
+# dossier dans CI_EXCLUDED_PLAN reste `quotidien`.
+# #25366 (demande ai-01 du 29/11) : paper_harness/tests quitte la population
+# (marqueur leve, dossier cable des trois cotes, ib_insync installe par le
+# job pour que l'adaptateur d'ordres ne soit pas saute) : 23 marqueurs,
+# 60 fichiers, 1138 - 112 = 1026 items, re-mesure par cet organe.
+# #19694 (tranche 2) : `test_p5_audiocpp_fish_route.py` passe de 21 a 33
+# items (12 fonctions de test ajoutees sur le parseur de duree MP3 par
+# trames, mesurees par collectible_item_count entre origin/main et la tete
+# de la PR). Le fichier est deja cable dans scripts-tests.yml (entree
+# #19694 ci-dessus) : les 12 items sont joues par cette jambe, comme les
+# 21 precedents. Marqueurs et fichiers ne bougent pas : 23, 60,
+# 1026 + 12 = 1038 items, re-mesure sur l'arbre fusionne avec main le
+# 30/11 (tete b75045bce69). L'exclusion du dossier reste en place.
+CI_EXCLUDED_BASELINE = {"marqueurs": 23, "fichiers": 60, "items": 1038}
 
 # Une suite de tests de la famille `scripts/**/tests/` : le repertoire doit
 # porter au moins un `test_*.py` pour compter comme suite (#22735).
@@ -692,9 +762,43 @@ INVENTORY_ROOTS = ("MyIA.AI.Notebooks", "scripts", "dotnet/GradeBookApp", "tests
 TEST_DIR_NAMES = {"tests", "test"}
 SKIP_PARTS = {"__pycache__", ".ipynb_checkpoints", ".lake", "_archive"}
 
+# Ligne `path = ...` d'une section de `.gitmodules`.
+SUBMODULE_PATH_RE = re.compile(r"\s*path\s*=\s*(.+?)\s*$")
+
+
+def submodule_roots(repo_root: Path) -> tuple[str, ...]:
+    """Racines de sous-module déclarées dans `.gitmodules`, en POSIX relatif.
+
+    Le contenu d'un sous-module n'appartient pas au dépôt parent : il est
+    présent sur le disque d'un clone peuplé et **absent** en CI, qui ne fait
+    aucun checkout de sous-module. Un inventaire qui descend dedans rend donc
+    un verdict qui dépend du clone et non du dépôt — 88 fichiers contre une
+    baseline de 87 sur `semantic-fleet` (#28706).
+
+    Une racine absente (`.gitmodules` non versionné, ou clone partiel) ne rend
+    rien : la fonction ne suppose jamais qu'un sous-module est peuplé.
+    """
+    gm = repo_root / ".gitmodules"
+    if not gm.is_file():
+        return ()
+    roots: list[str] = []
+    for line in gm.read_text(encoding="utf-8", errors="replace").splitlines():
+        match = SUBMODULE_PATH_RE.match(line)
+        if not match:
+            continue
+        rel = match.group(1).strip().strip('"').rstrip("/")
+        if rel and rel not in roots:
+            roots.append(rel)
+    return tuple(sorted(roots))
+
+
+def is_under_submodule(rel_posix: str, roots: tuple[str, ...]) -> bool:
+    """Le chemin est-il la racine d'un sous-module, ou l'un de ses descendants ?"""
+    return any(rel_posix == root or rel_posix.startswith(root + "/") for root in roots)
+
 
 def discover_test_dirs(repo_root: Path) -> list[str]:
-    """Dossiers-racines de tests du dépôt, hors caches et archives.
+    """Dossiers-racines de tests du dépôt, hors caches, archives et sous-modules.
 
     Critère : le dossier s'appelle `tests`/`test` ET porte au moins un
     `test_*.py`. Volontairement borné à la convention de nommage : un module
@@ -703,6 +807,7 @@ def discover_test_dirs(repo_root: Path) -> list[str]:
     juger, il ne nomme que les suites qu'aucune déclaration ne vise.
     """
     found: set[str] = set()
+    sub_roots = submodule_roots(repo_root)
     for root_rel in INVENTORY_ROOTS:
         root = repo_root / root_rel
         if not root.is_dir():
@@ -710,6 +815,8 @@ def discover_test_dirs(repo_root: Path) -> list[str]:
         for module in root.rglob("test_*.py"):
             parts = module.parts
             if any(p in SKIP_PARTS for p in parts):
+                continue
+            if is_under_submodule(module.relative_to(repo_root).as_posix(), sub_roots):
                 continue
             if module.parent.name not in TEST_DIR_NAMES:
                 continue
@@ -1204,18 +1311,29 @@ def collectible_item_count(path: Path) -> int:
                if COLLECTIBLE_ITEM_RE.match(line.strip()))
 
 
-def iter_python_files(root: Path):
-    """Fichiers `.py` sous `root`, en ELAGUANT les caches et les archives.
+def iter_python_files(root: Path, prune: frozenset[str] = frozenset()):
+    """Fichiers `.py` sous `root`, en ELAGUANT les caches, les archives et `prune`.
 
     `rglob` descend dans `.lake` et `__pycache__` : sur ce dépôt, la
     recherche par glob depasse le budget de la voie rapide. Le parcours
-    elague les repertoires exclus avant de descendre.
+    elague les repertoires exclus avant de descendre — caches, archives, et
+    les racines de sous-module (`prune`, chemins normalises) : le contenu d'un
+    sous-module n'est pas versionne ici, et la CI ne le checkout pas (#28706).
     """
     for dirpath, dirnames, filenames in os.walk(root):
-        dirnames[:] = [d for d in dirnames if d not in SKIP_PARTS]
+        dirnames[:] = [
+            d for d in dirnames
+            if d not in SKIP_PARTS
+            and _normalized(os.path.join(dirpath, d)) not in prune
+        ]
         for name in filenames:
             if name.endswith(".py"):
                 yield Path(dirpath) / name
+
+
+def _normalized(path: str) -> str:
+    """Forme comparable d'un chemin, pour apparier `prune` a `os.walk`."""
+    return os.path.normcase(os.path.normpath(path))
 
 
 def discover_test_files(repo_root: Path) -> dict[str, int]:
@@ -1227,11 +1345,14 @@ def discover_test_files(repo_root: Path) -> dict[str, int]:
     joue par aucune jambe.
     """
     found: dict[str, int] = {}
+    prune = frozenset(
+        _normalized(str(repo_root / root)) for root in submodule_roots(repo_root)
+    )
     for root_rel in INVENTORY_ROOTS:
         root = repo_root / root_rel
         if not root.is_dir():
             continue
-        for module in iter_python_files(root):
+        for module in iter_python_files(root, prune=prune):
             if not is_test_file_name(module.name):
                 continue
             items = collectible_item_count(module)
