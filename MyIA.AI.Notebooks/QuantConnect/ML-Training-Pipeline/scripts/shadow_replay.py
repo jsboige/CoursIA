@@ -36,9 +36,9 @@ de equite / maximum courant - 1.
 
 Rejeu QuantConnect, en deux temps autour du MCP (l'API QC ne s'appelle que par lui) :
 
-1. `plan-qc` extrait du depot les fichiers du projet **au SHA gele**, et ecrit un plan : projet
-   QC dedie, empreintes des fichiers, parametres (`start` = D, `end` = date du passage),
-   nom du backtest, plage du graphique a lire ;
+1. `plan-qc` extrait du depot les fichiers du projet **au SHA gele** (hors tests du depot,
+   `qc_project_file`), et ecrit un plan : projet QC dedie, empreintes des fichiers, parametres
+   (`start` = D, `end` = date du passage), nom du backtest, plage du graphique a lire ;
 2. l'operateur pousse ces fichiers par le MCP, lance le backtest avec ces parametres, attend
    `completed: true`, puis enregistre la sortie de `read_backtest` et le graphique `shadow` lu
    par `read_backtest_chart` (#18939) dans le dossier du plan, avec le graphique `Benchmark`
@@ -328,6 +328,22 @@ def _unix(day: str) -> int:
                                    tzinfo=dt.timezone.utc).timestamp())
 
 
+def qc_project_file(rel: str) -> bool:
+    """Un fichier du dossier de projet fait-il partie du code envoye a QC ?
+
+    Les `.py`, sauf les tests du depot : un dossier `tests/`, un `test_*.py`, un `*_test.py`
+    ou un `conftest.py` ne se lancent que sous pytest, sur la machine de la lane, et le projet
+    QC gele ne les porte pas. Les mettre au plan rendait le passage impossible sans ecrire sur
+    le projet gele (cas `btc-gate-settled`, passe du 2026-12-01 :
+    `tests/test_execution_settled.py` absent du projet 40124387).
+    """
+    parts = rel.split("/")
+    name = parts[-1]
+    if not name.endswith(".py") or "tests" in parts[:-1]:
+        return False
+    return not (name.startswith("test_") or name.endswith("_test.py") or name == "conftest.py")
+
+
 def plan_qc(repo: Path, candidate: dict, pass_date: str, out_dir: Path) -> dict:
     """Ecrit dans `out_dir/<id>/` les fichiers du projet au SHA gele et le plan du passage."""
     project_dir, project_id = qc_entrypoint(candidate)
@@ -337,7 +353,8 @@ def plan_qc(repo: Path, candidate: dict, pass_date: str, out_dir: Path) -> dict:
     # --full-tree : le chemin du point d'entree est relatif a la racine du depot, meme quand
     # `repo` est un sous-dossier (la commande se lance depuis ML-Training-Pipeline/).
     names = [n for n in _git(repo, "ls-tree", "-r", "--full-tree", "--name-only", candidate["sha"],
-                             "--", project_dir).splitlines() if n.endswith(".py")]
+                             "--", project_dir).splitlines()
+             if qc_project_file(n[len(project_dir) + 1:])]
     if not names:
         raise ValueError(f"{candidate['id']}: no .py file under {project_dir} at {candidate['sha'][:10]}")
     target = out_dir / candidate["id"]
@@ -621,6 +638,27 @@ def _created(backtest: dict, who: str) -> dt.datetime:
                          f"of the two backtests cannot be checked") from None
 
 
+def _before_launch(chart: dict, launch: dt.datetime) -> dict:
+    """Copie du graphique sans les points horodates apres le lancement du backtest.
+
+    Un point posterieur au lancement ne porte aucune cloture publiee : c'est une barre
+    recopiee (fill-forward) d'une seance qui n'etait pas close quand le backtest a tourne.
+    Le cas se produit a chaque passage d'une candidate qui cote 7/7 : sa seance D se clot a
+    D+1 00:00 UTC, et le backtest lance le matin de D trace pourtant un point a cette heure-la
+    (`btc-voltarget-base`, passe du 2026-12-01 : 46 points pour 45 dates de cotation, le
+    dernier horodate le 2 decembre 00:00 UTC pour un lancement le 1er a 07:23).
+    """
+    if launch.tzinfo is None:
+        launch = launch.replace(tzinfo=dt.timezone.utc)
+    cut = launch.timestamp()
+    series = {}
+    for key, s in (chart.get("series") or {}).items():
+        values = [v for v in (s or {}).get("values") or []
+                  if (v["x"] if isinstance(v, dict) else v[0]) <= cut]
+        series[key] = {**s, "values": values}
+    return {**chart, "series": series}
+
+
 def qc_publication_witness(candidate: dict, plan: dict, backtest: dict, benchmark: dict,
                            witness: dict | None) -> tuple[dict, str]:
     """Graphique qui temoigne de la publication des dernieres seances, et son auteur.
@@ -682,6 +720,11 @@ def ingest_qc(candidate: dict, plan: dict, backtest: dict, chart: dict, benchmar
     if backtest.get("name") != plan["backtest_name"]:
         raise ValueError(f"{candidate['id']}: backtest {backtest.get('name')!r} is not "
                          f"{plan['backtest_name']!r}")
+    # Les points traces apres le lancement sont des seances non closes (`_before_launch`) :
+    # ils sortent de l'equite ET des couts, avant tout compte. Sans heure de lancement, le
+    # graphique est lu tel quel.
+    if backtest.get("created"):
+        chart = _before_launch(chart, _created(backtest, candidate["id"]))
     # La fenetre du plan est la seule reference qui permette de distinguer un cycle decale
     # d'un point perdu avant le premier (cas btc-voltarget-base, #24153).
     dates, equity = qc_daily_equity(chart, plan["frozen_on"])
