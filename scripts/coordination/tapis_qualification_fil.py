@@ -21,18 +21,18 @@ from datetime import UTC, datetime
 #: sont deja decidees ici, en plus fin (override, scopes disjoints, etat de
 #: la PR qui porte le DELIVERED -- mesuré : 14 tests de la grammaire
 #: DELIVERED s'appuient sur ce comportement).
-CODES_QUALIFICATION = ("HORSFLOTTE", "LABEL", "GEL", "RELACHEE")
+CODES_QUALIFICATION = ("HORSFLOTTE", "LABEL", "GEL", "PAUSE")
 
 
 def qualification_grain(payload: dict, my_lane: str,
-                         now: datetime | None = None,
-                         chemins: list[str] | None = None) -> tuple[str, str] | None:
+                         now: datetime | None = None) -> tuple[str, str] | None:
     """La qualification du grain, cote CONSOMMATEUR : le code d'ecart decide
     sur le FIL COMPLET deja lu, ou None.
 
-    `chemins` (#28899) : ceux que le consommateur demande (`--paths`). La
-    remise de main les consulte : un `[RELEASED]` borne a d'autres chemins ne
-    refuse pas celui-ci. Sans `chemins`, elle juge l'issue entiere.
+    La qualification ne lit plus les CHEMINS (#28899) : la seule regle qui
+    les consultait -- la remise de main -- est retiree le 30/11 (#27726).
+    Une remise de main SANS condition ne refuse plus rien ; une remise qui
+    porte `attend:` est une PAUSE, decidee sur le fil.
 
     Le **meme organe** que le tirage (`tapis_rapide.etats`) : la voie legere
     ne redecide pas, elle alimente la meme decision -- et le consommateur non
@@ -61,7 +61,7 @@ def qualification_grain(payload: dict, my_lane: str,
           "comments": commentaires}
     lec = gh_bulk.Lecture(issues=[it], prs=[], citations={},
                            lu_a=moment.isoformat(), secondes=0.0, appels=0)
-    etats = tapis_rapide.etats(lec, my_lane, moment, 45, chemins)
+    etats = tapis_rapide.etats(lec, my_lane, moment, 45)
     e = etats[0] if etats else None
     if e is not None and e.ecart and e.ecart in CODES_QUALIFICATION:
         return e.ecart, e.motif
