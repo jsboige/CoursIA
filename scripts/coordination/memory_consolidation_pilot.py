@@ -1153,7 +1153,8 @@ def _noter(run_dir: pathlib.Path, racine: pathlib.Path, protocole: Protocole,
         _persister_corpus(run_dir / "corpus_derive", corpus)
         return {"g0": False, "corpus": g0_lignes, "cause": cause,
                 "motifs_invalidite": [cause], "bras": None, "gates": None,
-                "promotion": False, "passe_valide": False}
+                "promotion": False, "promotion_portee": "critere_du_scelle",
+                "passe_valide": False}
     if not hors_ligne:
         _persister_corpus(run_dir / "corpus", corpus)
     corpus_norm = {ident: normaliser(corps) for ident, corps in corpus.items()}
@@ -1271,6 +1272,12 @@ def _noter(run_dir: pathlib.Path, racine: pathlib.Path, protocole: Protocole,
         "conservation": conservation,
         "gates": gates,
         "promotion": all(entree["verdict"] == "PASS" for entree in gates.values()),
+        # La portee de ce drapeau : il dit que le CRITERE DU SCELLE (section 8)
+        # est satisfait. Il ne dit pas que la passe est valide (c'est
+        # `passe_valide`) et il ne vaut aucune promotion d'une memoire. Le
+        # champ est pose pour qu'un lecteur machine ne lise pas
+        # `promotion: true` comme une passe valide.
+        "promotion_portee": "critere_du_scelle",
         "predictions": _predictions(mesures),
         "motifs_invalidite": motifs,
         "passe_valide": not motifs,
@@ -1326,6 +1333,7 @@ def _score(run_dir: pathlib.Path, racine: pathlib.Path, protocole: Protocole,
         return clore({"g0": False, "corpus": [], "refus": str(exc),
                       "motifs_invalidite": ["refus de notation : " + str(exc)],
                       "bras": None, "gates": None, "promotion": False,
+                      "promotion_portee": "critere_du_scelle",
                       "passe_valide": False})
 
 
