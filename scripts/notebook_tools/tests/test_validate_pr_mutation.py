@@ -326,7 +326,17 @@ class TestGetChangedNotebooks:
         assert result == []
 
     def test_git_diff_called_when_no_paths(self):
-        """Without explicit paths, merge-base then git diff are invoked (#9672)."""
+        """Without explicit paths, merge-base then git diff are invoked (#9672).
+
+        Three git calls since #29283: merge-base, the diff that lists the
+        changed paths, and the shared rename probe that scores the renames
+        (the perimeter has to tell a rename WITH edits, which must be
+        validated, from a PURE move, which must not). The mock intercepts
+        them all -- ``subprocess`` is one module, so patching its ``run``
+        reaches the probe as well -- and the probe then reads no score,
+        which is its fail-closed behaviour: the renamed paths are scanned
+        rather than skipped.
+        """
         with patch("validate_pr_notebooks.subprocess.run") as mock_run:
             # Return a path that exists on disk so the filter passes
             nb_path = Path(__file__).resolve().parent.parent.parent / "MyIA.AI.Notebooks" / "Search" / "Part1-Foundations" / "Search-1-Introduction.ipynb"
@@ -334,7 +344,7 @@ class TestGetChangedNotebooks:
                 stdout=str(nb_path) + "\n", stderr=""
             )
             result = get_changed_notebooks("origin/main")
-            assert mock_run.call_count == 2
+            assert mock_run.call_count == 3
             assert "merge-base" in mock_run.call_args_list[0].args[0]
             assert "diff" in mock_run.call_args_list[1].args[0]
             if nb_path.exists():

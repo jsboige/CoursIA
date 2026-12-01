@@ -18,6 +18,7 @@ import numpy as np
 import pytest
 
 from shadow_replay import (
+    _before_launch,
     append_row,
     due,
     fingerprint,
@@ -29,10 +30,14 @@ from shadow_replay import (
     metrics,
     plan_qc,
     qc_benchmark_absent,
+    qc_control_name,
+    qc_freeze_control,
     QC_FROZEN_SESSIONS,
+    QC_MAX_END_GAP_DAYS,
     qc_daily_equity,
     qc_entrypoint,
     qc_frozen_sessions,
+    qc_project_file,
     qc_publication_witness,
     replay_local,
     save_registry,
@@ -410,6 +415,31 @@ def test_plan_qc_rejects_reserved_params_and_empty_project(qc_repo, tmp_path):
         plan_qc(qc_repo, empty, "2025-11-14", tmp_path)
 
 
+def test_qc_project_file_keeps_modules_and_drops_repo_tests():
+    for kept in ("main.py", "lib/signals.py", "significance.py", "testing_utils.py",
+                 "contest.py"):
+        assert qc_project_file(kept), kept
+    for dropped in ("tests/test_x.py", "tests/helpers.py", "lib/tests/x.py", "test_main.py",
+                    "lib/signals_test.py", "conftest.py", "notes.md", "data.csv"):
+        assert not qc_project_file(dropped), dropped
+
+
+def test_plan_qc_leaves_the_repo_tests_out(qc_repo, tmp_path):
+    # Cas btc-gate-settled (passe du 2026-12-01) : le projet QC gele ne porte pas les tests
+    # du depot ; les mettre au plan rendait le passage impossible sans ecrire sur le projet.
+    (qc_repo / "qcproj" / "tests").mkdir()
+    (qc_repo / "qcproj" / "tests" / "test_execution.py").write_text("import pytest\n",
+                                                                    encoding="utf-8")
+    (qc_repo / "qcproj" / "conftest.py").write_text("", encoding="utf-8")
+    (qc_repo / "qcproj" / "lib" / "signals_test.py").write_text("", encoding="utf-8")
+    _git(qc_repo, "add", "qcproj")
+    _git(qc_repo, "commit", "-q", "-m", "repo tests")
+    candidate = _qc_candidate(sha=_git(qc_repo, "rev-parse", "HEAD"))
+    plan = plan_qc(qc_repo, candidate, "2025-11-14", tmp_path / "plans")
+    assert sorted(f["name"] for f in plan["files"]) == ["lib/signals.py", "main.py"]
+    assert not (tmp_path / "plans" / "qc-demo" / "files" / "tests").exists()
+
+
 def test_qc_daily_equity_merges_series_in_session_order():
     days = _sessions("2025-10-01", 12)
     equity = _equity(12)
@@ -525,6 +555,59 @@ def test_ingest_qc_refuses_a_shifted_chart_whose_first_session_is_missing():
     with pytest.raises(ValueError, match="not the first session of the window"):
         ingest_qc(candidate, plan, _backtest(plan),
                   _chart(days[1:], _equity(4), shift=1), _live_benchmark(days[0], 12))
+
+
+def _crypto_passage():
+    """Candidate 7/7 gelee un vendredi, passee le samedi de la semaine suivante (16 seances)."""
+    days = _calendar_sessions("2025-10-31", 16)
+    candidate = _frozen(id="qc-crypto", kind="qc", sha=SHA, frozen_on=days[0],
+                        entrypoint="qcproj:4242", params={})[0]
+    plan = _qc_plan(candidate, pass_date=days[-1])
+    return days, candidate, plan, _chart(days, _equity(16)), _live_benchmark(days[0], 17)
+
+
+def test_ingest_qc_drops_the_unclosed_session_of_a_7_7_candidate():
+    # Cas btc-voltarget-base (passe du 2026-12-01) : le backtest lance le matin de D trace un
+    # point pour la seance D, qui n'est pas close. Ce point -- equite et couts -- sort avant
+    # le compte : 15 dates de cotation, 15 clotures gardees, la derniere celle de D-1.
+    days, candidate, plan, chart, benchmark = _crypto_passage()
+    backtest = _backtest(plan, tradeableDates=15, created=f"{days[-1]} 07:23:51")
+    row = ingest_qc(candidate, plan, backtest, chart, benchmark)
+    assert row["period_end"] == days[-2]
+    assert row["n_days"] == 14
+
+
+def test_ingest_qc_counts_every_point_traced_before_the_launch():
+    # Contre-epreuve : la coupe ne touche que les points posterieurs au lancement. Lance le
+    # lendemain du passage, le meme graphique garde ses 16 clotures et la borne
+    # `tradeableDates` refuse toujours le point de trop ; sans heure de lancement, rien
+    # n'est coupe.
+    days, candidate, plan, chart, benchmark = _crypto_passage()
+    day_after = str(dt.date.fromisoformat(days[-1]) + dt.timedelta(days=1))
+    for backtest in (_backtest(plan, tradeableDates=15, created=f"{day_after} 07:23:51"),
+                     _backtest(plan, tradeableDates=15)):
+        with pytest.raises(ValueError, match="16 equity points exceed 15 tradeable dates"):
+            ingest_qc(candidate, plan, backtest, chart, benchmark)
+
+
+def test_before_launch_keeps_the_point_traced_at_the_launch_instant():
+    # Charniere de la coupe : un point horodate a l'instant exact du lancement est garde
+    # (borne inclusive), le point suivant d'une seconde sort. Les deux formes de point du
+    # graphique QC (dict `x`/`y` et liste `[x, y]`) suivent la meme borne.
+    launch = dt.datetime(2026, 12, 1, 7, 23, 51, tzinfo=dt.timezone.utc)
+    t = int(launch.timestamp())
+    chart = {"name": "Strategy Equity", "series": {
+        "Equity": {"values": [{"x": t - 86400, "y": 1.0}, {"x": t, "y": 2.0},
+                              {"x": t + 1, "y": 3.0}]},
+        "Return": {"values": [[t - 86400, 0.1], [t, 0.2], [t + 1, 0.3]]},
+    }}
+    cut = _before_launch(chart, launch)
+    assert [v["x"] for v in cut["series"]["Equity"]["values"]] == [t - 86400, t]
+    assert [v[0] for v in cut["series"]["Return"]["values"]] == [t - 86400, t]
+    assert cut["name"] == "Strategy Equity"
+    # Une heure de lancement naive se lit en UTC.
+    naive = _before_launch(chart, launch.replace(tzinfo=None))
+    assert naive["series"] == cut["series"]
 
 
 def test_ingest_qc_accepts_short_window_ending_near_the_pass_date():
@@ -816,7 +899,8 @@ def test_cli_plan_qc_then_ingest_qc(qc_repo, tmp_path, capsys):
     assert main(base + ["freeze", "--id", "qc-demo", "--kind", "qc", "--sha", "HEAD",
                         "--entrypoint", "qcproj:4242", "--params", '{"weight": 0.6}',
                         "--fee-model", "QC default", "--frozen-on", "2025-10-01",
-                        "--repo", str(qc_repo)]) == 0
+                        "--repo", str(qc_repo), "--control-dir",
+                        str(_control_dir(tmp_path, "qc-demo", "2025-10-01"))]) == 0
     capsys.readouterr()
 
     # The local replay leaves QC candidates to plan-qc / ingest-qc.
@@ -1011,3 +1095,144 @@ def test_cli_ingest_qc_reads_the_witness_dir(tmp_path, capsys):
     assert printed[0] == "WITNESS qc-demo: publication read on the chart 'Benchmark' of other-v1"
     rows = load_rows(out)
     assert len(rows) == 1 and rows[0]["candidate"] == "qc-demo"
+
+
+# ---------------------------------------------------------------- garde au gel (#28997)
+
+def _control(frozen_on: str, cid: str = "qc-demo", **overrides) -> dict:
+    """Sortie de `read_backtest` du backtest de controle, lance avec `end` = D."""
+    return {"backtestId": "c0ffee", "name": qc_control_name(cid, frozen_on), "completed": True,
+            "error": "", **overrides}
+
+
+def _published_until(last: str, n_days: int = 89) -> dict:
+    """Graphique `Benchmark` qui cote un marche, un point par jour jusqu'a `last` compris."""
+    start = dt.date.fromisoformat(last) - dt.timedelta(days=n_days - 1)
+    return _live_benchmark(str(start), n_days)
+
+
+def _control_dir(tmp_path: Path, cid: str, frozen_on: str, backtest: dict | None = None,
+                 benchmark: dict | None = None) -> Path:
+    """Ce que l'operateur enregistre apres le backtest de controle, passe en `--control-dir`."""
+    d = tmp_path / f"control-{cid}"
+    d.mkdir(exist_ok=True)
+    last = str(dt.date.fromisoformat(frozen_on) - dt.timedelta(days=1))
+    (d / "backtest.json").write_text(json.dumps(backtest or _control(frozen_on, cid)),
+                                     encoding="utf-8")
+    (d / "benchmark.json").write_text(json.dumps(benchmark or _published_until(last)),
+                                      encoding="utf-8")
+    return d
+
+
+def test_qc_freeze_control_accepts_the_measured_control():
+    # Controle de drk-kernel-v3 sur le compte perso (backtest b42d4a11, 2026-11-28) : le
+    # dernier point du graphique `Benchmark` tombe le 27, la derniere seance publiee.
+    assert qc_freeze_control("qc-demo", "2026-11-28", _control("2026-11-28"),
+                             _published_until("2026-11-27")) == "2026-11-27"
+
+
+def test_qc_freeze_control_refuses_the_sponsored_space_truncation():
+    # Projet 40085065 de l'espace sponsorise, 2026-11-27 : un backtest demande jusqu'au 27/11
+    # s'arrete le 28/08, sans erreur. Chaque passage serait refuse par `ingest-qc`.
+    with pytest.raises(ValueError, match=r"^qc-demo: chart 'Benchmark' of the control ends on "
+                                         r"2026-08-28, 91 days before the freeze date "
+                                         r"2026-11-27 -- the backtest end is cut short"):
+        qc_freeze_control("qc-demo", "2026-11-27", _control("2026-11-27"),
+                          _published_until("2026-08-28"))
+
+
+def test_qc_freeze_control_admits_the_same_gap_as_ingest_qc():
+    # La borne est celle d'`ingest-qc` : un gel accepte ne doit pas produire un passage
+    # refuse pour la meme raison, et inversement.
+    day = dt.date(2026, 11, 28)
+    edge = str(day - dt.timedelta(days=QC_MAX_END_GAP_DAYS))
+    late = str(day - dt.timedelta(days=QC_MAX_END_GAP_DAYS + 1))
+    assert qc_freeze_control("qc-demo", str(day), _control(str(day)),
+                             _published_until(edge)) == edge
+    with pytest.raises(ValueError, match=f"ends on {late}, {QC_MAX_END_GAP_DAYS + 1} days"):
+        qc_freeze_control("qc-demo", str(day), _control(str(day)), _published_until(late))
+
+
+def test_qc_freeze_control_refuses_a_chart_past_the_freeze_date():
+    # Un controle lance avec `end` apres D, contre son nom : la borne est bilaterale. Un
+    # graphique qui finit a D meme est accepte.
+    assert qc_freeze_control("qc-demo", "2026-11-28", _control("2026-11-28"),
+                             _published_until("2026-11-28")) == "2026-11-28"
+    with pytest.raises(ValueError, match=r"^qc-demo: chart 'Benchmark' of the control ends on "
+                                         r"2026-11-29, after the freeze date 2026-11-28 -- "
+                                         r"the control must be run with `end` = 2026-11-28"):
+        qc_freeze_control("qc-demo", "2026-11-28", _control("2026-11-28"),
+                          _published_until("2026-11-29"))
+
+
+def test_qc_freeze_control_refuses_a_project_without_benchmark():
+    # fs774, splits-lo, levetf-base, levetf-postfix : IB sans `set_benchmark`, graphique a 0.0.
+    with pytest.raises(ValueError, match=r"^qc-demo: chart 'Benchmark' of the control is 0\.0 "
+                                         r"on its 89 points -- the project sets no benchmark"):
+        qc_freeze_control("qc-demo", "2026-11-28", _control("2026-11-28"),
+                          _zero_benchmark("2026-09-01", 89))
+
+
+@pytest.mark.parametrize("change, message", [
+    ({"completed": False}, "control backtest not completed"),
+    ({"error": "Runtime Error: boom"}, "control backtest failed: Runtime Error: boom"),
+    ({"name": "shadow-qc-demo-2026-11-28"},
+     "control backtest 'shadow-qc-demo-2026-11-28' is not 'control-qc-demo-2026-11-28'"),
+    ({"name": "control-qc-demo-2026-11-20"}, "is not 'control-qc-demo-2026-11-28'"),
+])
+def test_qc_freeze_control_refuses_the_backtest(change, message):
+    with pytest.raises(ValueError, match=message):
+        qc_freeze_control("qc-demo", "2026-11-28", _control("2026-11-28", **change),
+                          _published_until("2026-11-27"))
+
+
+def test_qc_freeze_control_refuses_an_empty_chart():
+    # Un backtest dont la fenetre tombe entierement apres la fin tronquee ne trace rien.
+    with pytest.raises(ValueError, match="missing series 'Benchmark'"):
+        qc_freeze_control("qc-demo", "2026-11-28", _control("2026-11-28"),
+                          {"name": "Benchmark", "series": {}})
+
+
+def test_cli_freeze_qc_requires_a_passed_control(qc_repo, tmp_path, capsys):
+    reg, out = tmp_path / "registry.json", tmp_path / "passes.csv"
+    args = ["--registry", str(reg), "--csv", str(out), "freeze", "--id", "qc-demo", "--kind",
+            "qc", "--sha", "HEAD", "--entrypoint", "qcproj:4242", "--fee-model", "QC default",
+            "--frozen-on", "2026-11-28", "--repo", str(qc_repo)]
+
+    assert main(args) == 1
+    assert ("INVALID qc-demo: a qc candidate is frozen after a control backtest only -- run "
+            "'control-qc-demo-2026-11-28' on its project with end = 2026-11-28") in \
+        capsys.readouterr().out
+    assert not reg.exists()
+
+    control = tmp_path / "control"
+    control.mkdir()
+    (control / "backtest.json").write_text(json.dumps(_control("2026-11-28")), encoding="utf-8")
+    assert main(args + ["--control-dir", str(control)]) == 1
+    assert "INVALID qc-demo: control dir lacks benchmark.json" in capsys.readouterr().out
+
+    truncated = _control_dir(tmp_path, "qc-demo", "2026-11-28",
+                             benchmark=_published_until("2026-08-28"))
+    assert main(args + ["--control-dir", str(truncated)]) == 1
+    assert "92 days before the freeze date 2026-11-28" in capsys.readouterr().out
+    assert not reg.exists()
+
+    passed = _control_dir(tmp_path, "qc-demo", "2026-11-28",
+                          benchmark=_published_until("2026-11-27"))
+    assert main(args + ["--control-dir", str(passed)]) == 0
+    printed = capsys.readouterr().out.splitlines()
+    assert printed[0] == ("CONTROL qc-demo: backtest c0ffee, chart 'Benchmark' published up to "
+                          "2026-11-27")
+    assert json.loads(printed[1])["id"] == "qc-demo"
+    assert [c["id"] for c in load_registry(reg)] == ["qc-demo"]
+
+
+def test_cli_freeze_local_refuses_a_control_dir(repo, tmp_path, capsys):
+    reg, out = tmp_path / "registry.json", tmp_path / "passes.csv"
+    assert main(["--registry", str(reg), "--csv", str(out), "freeze", "--id", "demo-v1",
+                 "--kind", "local", "--sha", "HEAD", "--entrypoint", "strats/strat.py:run",
+                 "--fee-model", "5bps notional", "--repo", str(repo), "--control-dir",
+                 str(_control_dir(tmp_path, "demo-v1", "2026-11-28"))]) == 1
+    assert "INVALID demo-v1: --control-dir applies to qc candidates only" in \
+        capsys.readouterr().out
+    assert not reg.exists()

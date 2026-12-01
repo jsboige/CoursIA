@@ -1,6 +1,6 @@
 # Slide Analyzer — observabilité sk-agent (prompts canoniques + grille comparative Marp vs PPTX)
 
-> REFERENCE — vivante — dernière révision 2026-11-11
+> REFERENCE — vivante — dernière révision 2026-12-01
 
 > **Origine** : fichier `.claude/agent-memory/slide-analyzer/MEMORY.md` (relocalisé en c.1301+210 dans le cadre de l'EPIC #9535, item 7 — agent-memory relocalisation en doc pérenne). Le contenu est conservé tel quel (anti-régression : cf triage jsboigeEpita, durable vs scratch) ; seul un sommaire FR est ajouté.
 >
@@ -62,5 +62,8 @@ Decris les visuels de cette slide et note la lisibilite /10.
 ## File Locations
 - PPTX reference renders: `slides/01-introduction/public/pptx-reference/slide-NN.png` (ce deck les porte sous `public/` ; les 11 autres decks : `slides/<deck>/pptx-reference/`)
 - Marp renders: disparus de l'arbre (0 `marp_renders`) — historique
-- Extracted text: `slides/01-introduction/extracted/content.md`
+- Extracted text: retire du depot le 2026-11-20 (preuve d'absorption issue #11508) ;
+  baseline PPTX committée = `pptx-reference/` ; `extracted/inventory.json` reste committé
+  (regeneration locale du texte extrait via `slides/_tools/` seulement si le PPTX source,
+  non committé, est present)
 - Analysis output: `slides/01-introduction/analysis/visual_review.md`

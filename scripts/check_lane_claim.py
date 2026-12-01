@@ -33,7 +33,25 @@ needs user sign-off; this is the mechanism that the rule will call):
     Defaut 2 (local time wearing a `Z` suffix) is impossible by construction.
 
   - **--release [--note "..."]**: post a `[RELEASED]` comment, closing the
-    active claim of this lane on the issue.
+    active claim of this lane on the issue. It ALWAYS posts the simple
+    hand-back marker, and NEVER the delivery one (#28873).
+
+  - **--deliver "<PR#>"**: post a `[DELIVERED] lane <machine:workspace> -- PR #N`
+    comment, the attestation that the substance of the grain is carried by that
+    PR. It is an EXPLICIT, NAMED gesture: the release path never posts it.
+    The marker is state-bound: while the PR stays OPEN the lane keeps an
+    active claim on the issue (it blocks cross-lane claims, and it is the
+    bound the LOCKED verdict reads), and once the PR reaches MERGED on main
+    the claim becomes `locked: True` -- reopening the issue then needs an
+    `[OVERRIDE]`.
+    Without a `paths:` clause the marker arms the WHOLE issue (epic-wide):
+    that is why the release path must not choose it on the lane's behalf. A
+    lane that stops, or that delivers, has two distinct gestures --
+    `--release` (the hand-back) and `--deliver <PR>` (the delivery). The
+    first is the common case; the second names the PR it attests to.
+    Measured on #16231 (comment 7213719654): a `--release` had posted
+    `[DELIVERED] … -- PR #N` without a clause, and the issue stayed locked
+    to a lane that had just handed it back.
 
   - **--paths PATH [PATH ...]** (path mode, #9959): given one or more file
     paths/globs, list the OPEN PRs whose `files[]` intersect any of them and
@@ -111,6 +129,9 @@ from pathlib import Path
 from grain_tag import extract_lane, lane_marker_residues
 from claim_cap_advice import cap_action_line, open_daughters
 from pr_catalogue import est_catalogue
+
+# Provenance Git des tetes de PR (#21436) -- see scripts/pr_provenance.py.
+import pr_provenance
 
 # #19643 / c.1753 -- borne sur l'appel `gh pr list` interne (autrefois sans
 # `timeout=`). Le picker belt (pick_idle_grain.py:2355) appelle ce script
@@ -2515,12 +2536,29 @@ def _run_bounded(cmd, *, timeout, env=None):
 
 
 def _gh_repo_name_with_owner() -> str:
-    """`owner/name` du depot courant (meme resolution que `gh pr list`).
+    """`owner/name` du depot dont on lit le fil : `GH_REPO` d'abord, cwd sinon.
+
+    `GH_REPO` passe AVANT `gh repo view` (mesure 27/11) : `gh repo view` ne le
+    lit pas -- il resout le depot depuis le remote du repertoire COURANT -- alors
+    que `gh issue view` / `gh api` de la jambe ISSUE l'honorent. Lance depuis un
+    autre checkout avec `GH_REPO=jsboige/CoursIA`, l'organe lisait donc l'issue
+    dans CoursIA et les PRs ouvertes dans le depot du cwd : plus aucune PR ne
+    citait le grain, `implicit_occupation: []` avec
+    `implicit_occupation_measured: true` -- un CLEAR qui ne prouve rien
+    (#28097 : un tirage reporte, 0 token, sur ce faux CLEAR).
 
     L'enumeration GraphQL a besoin de l'identifiant du depot ; le CLI ne le
     resout pas tout seul pour une requete `gh api graphql`. La forme rendue
-    est validee par motif : la chaine part dans une requete GraphQL.
+    est validee par motif : la chaine part dans une requete GraphQL, donc un
+    `GH_REPO` mal forme est refuse plutot que propage.
     """
+    override = (os.environ.get("GH_REPO") or "").strip()
+    if override:
+        if not re.match(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$", override):
+            raise RuntimeError(
+                f"GH_REPO n'est pas un slug owner/name : {override!r}"
+            )
+        return override
     try:
         # #21436 -- `_run_bounded` et non `subprocess.run` : sur Windows, ce
         # dernier perd sa borne a la premiere expiration (join infini sur les
@@ -3210,37 +3248,12 @@ def _open_prs_by_referenced_issue(
 def _pr_head_commit(pr: dict) -> str | None:
     """OID de tete de la PR, ou `None` si l'objet n'est pas etablissable.
 
-    L'objet est cherche dans le depot local, puis ramene par sa ref de pull
-    quand il manque (#25243). `None` est un echec de provenance, jamais une
-    preuve : les appelants conservent alors leur mesure de repli.
+    Delegue a `scripts/pr_provenance.py` (#21436) : l'objet est cherche dans
+    le depot local, puis ramene par sa ref de pull quand il manque (#25243).
+    `None` est un echec de provenance, jamais une preuve : les appelants
+    conservent alors leur mesure de repli.
     """
-    head = pr.get("headRefOid")
-    number = pr.get("number")
-    if not isinstance(head, str) or not re.fullmatch(r"[0-9a-fA-F]{40,64}", head):
-        return None
-
-    def git(*args: str) -> subprocess.CompletedProcess:
-        return subprocess.run(
-            ["git", *args], capture_output=True, check=False,
-            encoding="utf-8", errors="strict",
-            timeout=_GH_OPEN_PRS_TIMEOUT_S,
-        )
-
-    try:
-        if git("cat-file", "-e", f"{head}^{{commit}}").returncode == 0:
-            return head
-        if not isinstance(number, int) or number <= 0:
-            return None
-        fetched = git("fetch", "--no-tags", "origin", f"refs/pull/{number}/head")
-        if fetched.returncode != 0:
-            return None
-        resolved = git("rev-parse", "--verify", "FETCH_HEAD")
-        if (resolved.returncode != 0
-                or resolved.stdout.strip().lower() != head.lower()):
-            return None
-        return resolved.stdout.strip()
-    except (OSError, UnicodeDecodeError, subprocess.SubprocessError):
-        return None
+    return pr_provenance.head_commit(pr, _GH_OPEN_PRS_TIMEOUT_S)
 
 
 def _pr_files_changed_against_main(pr: dict) -> list[str] | None:
@@ -3249,128 +3262,22 @@ def _pr_files_changed_against_main(pr: dict) -> list[str] | None:
     `git diff --name-only origin/main...<tete>`, l'equivalent local du
     `compare/main...<tete>` de GitHub : la reference est le point de
     divergence, pas la tete de `main`, donc ce que `main` a change depuis
-    ne compte pas. Mesure du 15/11 sur #25029 -- 4326 fichiers annonces par
-    `/pulls/25029/files`, 707 en diff a deux points (l'avancement de `main`
-    y entre), **7** ici : ses 7 carnets `Chaines-08` et rien d'autre.
-
-    `None` = provenance non etablie (objet de tete introuvable, `origin/main`
-    absent, panne Git) : l'appelant garde la liste de l'API, fail-CLOSED.
+    ne compte pas. Le calcul et son contrat vivent dans
+    `scripts/pr_provenance.py` (#21436).
     """
-    head = _pr_head_commit(pr)
-    if head is None:
-        return None
-
-    try:
-        diff = subprocess.run(
-            ["git", "diff", "--name-only", "-z",
-             f"origin/main...{head}", "--"],
-            capture_output=True, check=False,
-            timeout=_GH_OPEN_PRS_TIMEOUT_S,
-        )
-        if diff.returncode != 0:
-            return None
-        return [path.decode("utf-8") for path in diff.stdout.split(b"\0") if path]
-    except (OSError, UnicodeDecodeError, subprocess.SubprocessError):
-        return None
+    return pr_provenance.files_changed_against_main(pr, _GH_OPEN_PRS_TIMEOUT_S)
 
 
 def _pr_files_against_main(pr: dict) -> list[str] | None:
-    """Return paths touched by first-parent PR commits absent from main.
+    """Chemins touches par les commits de premier parent de la PR, hors `main`.
 
-    The PR-files API describes the branch diff against its declared base. For a
-    stacked branch that has absorbed main, this can include files changed only
-    by main. The head commit is supplied by GraphQL; a missing local object is
-    fetched by its pull ref. The first-parent, non-merge log lists ordinary PR
-    commits absent from main; merge commits are compared with a main ancestor
-    parent so their conflict resolutions and additions are retained without
-    counting files simply imported from main. Git has no 100-file API ceiling.
-
-    ``None`` means provenance could not be established. Callers then retain
-    the API paths (fail-closed); an unavailable ref or Git error must never
-    release an implicit occupation. An empty list means there is no path
-    touched by an ordinary first-parent commit or contributed by a merge.
+    Le calcul vit dans `scripts/pr_provenance.py` (#21436) : un log combine,
+    une lecture des ancetres de `main` et un lot de diffs de fusion y
+    remplacent les `4 + 4m` processus Git d'origine, sur le meme resultat.
+    `None` = provenance non etablie (l'appelant garde les chemins de l'API,
+    fail-CLOSED) ; une liste vide = aucun chemin touche hors de `main`.
     """
-    head = _pr_head_commit(pr)
-    if head is None:
-        return None
-
-    def git(*args: str) -> subprocess.CompletedProcess:
-        return subprocess.run(
-            ["git", *args], capture_output=True, check=False,
-            encoding="utf-8", errors="strict",
-            timeout=_GH_OPEN_PRS_TIMEOUT_S,
-        )
-
-    try:
-        main = git("rev-parse", "--verify", "origin/main")
-        if main.returncode != 0:
-            return None
-        main_oid = main.stdout.strip()
-        commits = subprocess.run(
-            ["git", "log", "--first-parent", "--no-merges", "--format=",
-             "--name-only", "-z", f"origin/main..{head}", "--"],
-            capture_output=True, check=False, timeout=_GH_OPEN_PRS_TIMEOUT_S,
-        )
-        if commits.returncode != 0:
-            return None
-        paths = {path.decode("utf-8") for path in commits.stdout.split(b"\0") if path}
-
-        # A merge commit can carry the PR's only change (conflict resolution,
-        # an `ours` choice, or a file created during resolution). For each
-        # first-parent merge outside main, diff its tree against a parent that
-        # is already on main. This includes the merge's own tree contribution
-        # while ignoring files merely imported from that main parent.
-        merges = git("rev-list", "--first-parent", "--merges",
-                     f"origin/main..{head}")
-        if merges.returncode != 0:
-            return None
-        for merge in merges.stdout.splitlines():
-            ancestry = git("rev-list", "--parents", "-n", "1", merge)
-            if ancestry.returncode != 0:
-                return None
-            commits_and_parents = ancestry.stdout.split()
-            parents = commits_and_parents[1:]
-            if len(parents) < 2 or commits_and_parents[0] != merge:
-                return None
-            main_parents = []
-            for parent in parents:
-                is_main_ancestor = git("merge-base", "--is-ancestor", parent, main_oid)
-                if is_main_ancestor.returncode == 0:
-                    main_parents.append(parent)
-                elif is_main_ancestor.returncode != 1:
-                    return None
-            # Several parents can already be on main while this merge
-            # deliberately chooses an older parent's content (e.g. ours).
-            # Matching one ancestor is not proof of inheriting main's tree.
-            # Compare with current main in this ambiguous case; this can
-            # conservatively retain later main paths, never release work.
-            comparison_parents = (
-                [main_oid] if len(main_parents) > 1
-                else main_parents or [parents[0]]
-            )
-            merge_contribution: set[str] | None = None
-            for parent in comparison_parents:
-                merge_diff = subprocess.run(
-                    ["git", "diff", "--name-only", "-z", parent, merge, "--"],
-                    capture_output=True, check=False, timeout=_GH_OPEN_PRS_TIMEOUT_S,
-                )
-                if merge_diff.returncode != 0:
-                    return None
-                changed_from_parent = {
-                    path.decode("utf-8")
-                    for path in merge_diff.stdout.split(b"\0") if path
-                }
-                # Compare against the selected main reference; a merge
-                # resolution matching an old ancestor still occupies a path
-                # when current main carries another resolution.
-                merge_contribution = (
-                    changed_from_parent if merge_contribution is None
-                    else merge_contribution & changed_from_parent
-                )
-            paths.update(merge_contribution or set())
-        return sorted(paths)
-    except (OSError, UnicodeDecodeError, subprocess.SubprocessError):
-        return None
+    return pr_provenance.files_against_main(pr, _GH_OPEN_PRS_TIMEOUT_S)
 
 
 def _open_prs_by_issue_and_lane(
@@ -5742,12 +5649,15 @@ def epic_visit_cap(payload: dict, *, now: datetime | None = None,
     return verdict
 
 
-def _qualification_grain(payload: dict, my_lane: str, now: datetime | None = None,
-                         chemins: list[str] | None = None) -> tuple[str, str] | None:
+def _qualification_grain(payload: dict, my_lane: str, now: datetime | None = None) -> tuple[str, str] | None:
     """Shim : la qualification du grain est portee par `coordination.tapis_qualification_fil`
-    (module dedie) ; `chemins` = les `--paths` de l'appelant, lus par la remise de main (#28899)."""
+    (module dedie).
+
+    Les `--paths` de l'appelant n'y entrent PLUS : la seule regle de la
+    qualification qui les lisait -- la remise de main, bornee a sa clause
+    `paths:` (#28899) -- est retiree le 30/11 (#27726)."""
     from coordination import tapis_qualification_fil  # import tardif : pas de cycle
-    return tapis_qualification_fil.qualification_grain(payload, my_lane, now, chemins)
+    return tapis_qualification_fil.qualification_grain(payload, my_lane, now)
 
 
 def _run_check(payload: dict, my_lane: str, stale_threshold=None,
@@ -5820,7 +5730,7 @@ def _run_check(payload: dict, my_lane: str, stale_threshold=None,
     # qualification n'est ni reclame ni edite. La decision vient du meme
     # organe que le tirage (`tapis_rapide.etats`), applique au FIL COMPLET
     # que cette lecture a deja rendu -- pas d'appel reseau supplementaire.
-    code_motif = _qualification_grain(payload, my_lane, now, my_paths)
+    code_motif = _qualification_grain(payload, my_lane, now)
     if code_motif:
         code, motif = code_motif
         print(f"[QUALIFICATION] {code} : {motif} -- grain non qualifie : "
@@ -6155,12 +6065,32 @@ def _run_check(payload: dict, my_lane: str, stale_threshold=None,
     # outcome* -- a cet instant le registre portait un claim actif, donc la
     # jambe n'a pas tourne. Le booleen separe la mesure de son absence.
     implicit_occupation_measured = False
+    # #28869 -- la jambe a-t-elle ete DEMANDEE ? `measured: false` confondait
+    # deux etats : « pas demandee » (lazy by outcome, aucun verdict du a la
+    # jambe) et « demandee mais pas tournee » (l'organe doit refuser de
+    # conclure). Le booleen les separe ; le verdict CLEAR ne sort plus dans le
+    # second cas.
+    implicit_leg_requested = False
     if (check_open_pr_paths and not others
             and payload.get("number") is not None):
+        implicit_leg_requested = True
         implicit_occupation_measured = True
         try:
             implicit_occupation = _find_open_prs_referencing_issue(
                 int(payload["number"]), my_lane)
+            # c0180: on an issue-level request scoped to concrete paths, an
+            # occupying PR only blocks when its changed files intersect that
+            # declared scope. Unknown/empty path data remains conservative.
+            if my_paths:
+                filtered_occupation = []
+                for finding in implicit_occupation:
+                    files = finding.get("files")
+                    if not isinstance(files, list) or not files:
+                        filtered_occupation.append(finding)
+                        continue
+                    if any(_path_matches(path, my_paths) for path in files):
+                        filtered_occupation.append(finding)
+                implicit_occupation = filtered_occupation
             if mine is not None:
                 # #26751 -- la lane appelante detient son claim : le filtre
                 # chronologique ne vaut que pour une PR dont le tag de lane est
@@ -7050,6 +6980,27 @@ def _run_check(payload: dict, my_lane: str, stale_threshold=None,
             "deconflicter avant d'editer (#14300)."
         )
         return 3
+    # #28869 -- la jambe IMPLICIT a ete DEMANDEE et n'a pas tourne : ce n'est
+    # pas un CLEAR, c'est une mesure ABSENTE. Jusqu'ici l'organe imprimait
+    # `implicit_occupation_measured: false`, un WARN sur stderr, puis
+    # `CLEAR` a `exit 0` -- un appelant qui lit le code de retour y voyait
+    # l'autorisation d'editer sur un perimetre que l'organe n'avait pas lu
+    # (#28097, 27/11 : un tirage reporte sur ce faux CLEAR, `GH_REPO` mal
+    # forme). `exit 2`, la famille io/gh-error deja documentee pour ce mode :
+    # ni BLOCKED (aucune lane n'est nommee) ni IMPLICIT (rien n'a ete lu).
+    if implicit_leg_requested and not implicit_occupation_measured:
+        print(
+            f"\nIMPLICIT_UNMEASURED: la jambe IMPLICIT (#14300) a ete "
+            f"demandee sur #{payload.get('number')} et n'a pas pu tourner : "
+            f"l'organe ne dit rien des PRs OUVERTES d'une autre lane qui "
+            f"referencent ce grain, et ne rend donc PAS CLEAR (#28869). Le "
+            f"WARN ci-dessus nomme la cause (slug `GH_REPO`, `gh` "
+            f"joignable) ; la corriger et relancer. `exit 2` : l'appelant "
+            f"branche sur l'absence de mesure, sans la lire comme un "
+            f"BLOCKED d'une autre lane.",
+            file=sys.stderr,
+        )
+        return 2
     parts = []
     if mine:
         parts.append("resuming your own active claim")
@@ -7207,6 +7158,7 @@ def _summarize_run_check_output(verdict_text: str, returncode: int) -> str:
 _VERDICT_LINE_PREFIXES = (
     "CLEAR:", "BLOCKED:", "IMPLICIT:", "LOCKED",
     "DEAD-SCOPE", "NOT_SCOPED", "SCOPED_OCCUPIED", "DUMP",
+    "IMPLICIT_UNMEASURED",  # #28869 : jambe demandee, non tournee (exit 2)
 )
 
 
@@ -7728,6 +7680,14 @@ def _glob_overlap(ga: str, gb: str) -> bool:
     return True
 
 
+# #21436 -- le jeu de repertoires ne depend que de la liste suivie, deja
+# memoisee par racine de depot (#22983). Sans ce cache, la phase de claims du
+# tapis lourd le reconstruisait 2 235 fois (258 s sous profil, 162 M
+# `set.add`) pour un resultat toujours identique. Les deux appelants ne font
+# que tester l'appartenance : l'ensemble rendu n'est jamais mute.
+_TRACKED_DIRS_MEMO = _TrackedScopedMemo(8)
+
+
 def _tracked_dirs(tracked: list[str] | None) -> set[str]:
     """The set of directories that hold at least one tracked file.
 
@@ -7735,11 +7695,15 @@ def _tracked_dirs(tracked: list[str] | None) -> set[str]:
     call. The ancestors of every tracked path are the directories that
     exist on disk.
     """
+    hit = _TRACKED_DIRS_MEMO.get(None, tracked)
+    if hit is not _MISS:
+        return hit
     dirs: set[str] = set()
     for path in tracked or []:
         parts = path.split("/")
         for i in range(1, len(parts)):
             dirs.add("/".join(parts[:i]))
+    _TRACKED_DIRS_MEMO.put(None, tracked, dirs)
     return dirs
 
 
@@ -8338,6 +8302,10 @@ def main(argv: list[str] | None = None) -> int:
                           "rendered into the marker, never dropped (#11064).")
     act.add_argument("--release", nargs="?", const="", default=None,
                      metavar="NOTE", help="post a [RELEASED] comment")
+    act.add_argument("--deliver", metavar="PR", default=None,
+                     help="post a [DELIVERED] comment naming the PR that "
+                          "carries the substance. An EXPLICIT gesture: the "
+                          "release path never posts it (#28873).")
     p.add_argument("--force", action="store_true",
                    help="post a [CLAIMED] even when the pre-claim check is "
                         "blocked (#11064). Coordinator arbitration only -- "
@@ -8415,7 +8383,7 @@ def main(argv: list[str] | None = None) -> int:
     # --release (l'écriture reste unitaire, et l'asymétrie est documentée
     # dans la sortie : posting leg exige 1 issue).
     if len(args.issues) >= 2:
-        if args.claim is not None or args.release is not None:
+        if args.claim is not None or args.release is not None or args.deliver is not None:
             print("error: --claim and --release are not supported in batch "
                   "mode (>= 2 issues). Run posting modes per-issue.",
                   file=sys.stderr)
@@ -8504,77 +8472,55 @@ def main(argv: list[str] | None = None) -> int:
         print(f"posted [CLAIMED] lane {args.lane} on #{issue}{scope}")
         return 0
     if args.release is not None:
-        # #12386 v2 -- smart DELIVERED-vs-RELEASED selection. A `[RELEASED]`
-        # would only free the active_claims slot and lose the merged-link
-        # that powers the LOCKED verdict above. When the caller has a single
-        # OPEN PR in their lane referencing the issue, we post
-        # `[DELIVERED] … -- PR #N` instead; the PR-state gate then stays
-        # live until the PR reaches MERGED (`locked: True`).
-        #
-        # Smart-selection rules (the `--note` arg can override):
-        #   1. `--note` literal starting with `delivered:#N` forces
-        #      `[DELIVERED]` with that exact PR (escape hatch for the
-        #      multi-PR ambiguity case).
-        #   2. Else, `_find_open_pr_for_issue_by_lane` returns a single
-        #      PR or None.
-        #   3. Single match -> `[DELIVERED]` with that PR.
-        #   4. None match -> `[RELEASED]` (back-compat: caller may be
-        #      releasing without an OPEN PR referencing this issue).
-        #   5. Multi-match -> `[RELEASED]` (the WARN has been emitted by
-        #      the helper; the caller should disambiguate next cycle).
+        # #28873 -- `--release` pose TOUJOURS le marqueur de levee simple.
+        # La selection intelligente (un `[DELIVERED]` quand la lane avait une
+        # PR ouverte citant l'issue) reverrouillait l'issue ENTIERE tant que
+        # cette PR restait ouverte -- et meme apres son merge, faute de
+        # clause `paths:` -- alors que la lane rendait la main (mesure du
+        # coordinateur : #16231, commentaire 7213719654). Le marqueur de
+        # livraison devient un geste NOMME (`--deliver <PR>`), jamais un
+        # effet de bord du geste de levee.
         note = args.release or "released"
-        chosen_kind = "RELEASED"
-        chosen_pr: int | None = None
-        forced = note.lower().startswith("delivered:#")
-        if forced:
-            forced_str = note.split(":", 1)[1].strip()
-            try:
-                chosen_pr = int(forced_str.lstrip("#"))
-                chosen_kind = "DELIVERED"
-            except ValueError:
-                print(
-                    f"WARN: --note {note!r} starts with 'delivered:#' but "
-                    f"cannot be parsed as an integer; falling back to "
-                    f"[RELEASED].",
-                    file=sys.stderr,
-                )
-                chosen_kind = "RELEASED"
-                chosen_pr = None
-        else:
-            try:
-                chosen_pr = _find_open_pr_for_issue_by_lane(
-                    int(issue), args.lane,
-                )
-            except (RuntimeError, ValueError) as exc:
-                # gh failure or non-integer issue -- degrade to RELEASED
-                # rather than refusing the post (the comment is the
-                # primary contract; the PR-binding is a nicety).
-                print(
-                    f"WARN: could not scan OPEN PRs to bind "
-                    f"[DELIVERED]: {exc}. Falling back to [RELEASED].",
-                    file=sys.stderr,
-                )
-                chosen_pr = None
-            if chosen_pr is not None:
-                chosen_kind = "DELIVERED"
-        if chosen_kind == "DELIVERED":
-            body = _DELIVERED_BODY_TMPL.format(
-                lane=args.lane, pr_ref=chosen_pr,
-                paths_clause=_paths_clause(args.paths),
-            )
-        else:
-            body = _RELEASE_BODY_TMPL.format(
-                lane=args.lane, note=note,
-                paths_clause=_paths_clause(args.paths),
-            )
+        if note.lower().startswith("delivered:"):
+            print("WARN: le marqueur de livraison n'est plus pose par "
+                  "--release ; la levee reste simple. Utilisez `--deliver "
+                  "<PR>` pour poser `[DELIVERED]` (#28873).",
+                  file=sys.stderr)
+        body = _RELEASE_BODY_TMPL.format(
+            lane=args.lane, note=note,
+            paths_clause=_paths_clause(args.paths),
+        )
         try:
             _post_comment(issue, body)
         except RuntimeError as exc:
             print(f"error: {exc}", file=sys.stderr)
             return 2
         scope = f" (paths: {', '.join(args.paths)})" if args.paths else ""
-        marker = "[DELIVERED]" if chosen_kind == "DELIVERED" else "[RELEASED]"
-        print(f"posted {marker} lane {args.lane} on #{issue}{scope}")
+        print(f"posted [RELEASED] lane {args.lane} on #{issue}{scope}")
+        return 0
+
+    if args.deliver is not None:
+        # Le marqueur de livraison est un geste NOMME : la lane designe la PR
+        # qui porte la substance. Il ne peut jamais etre la consequence d'une
+        # levee (#28873) -- c'est ce qui reverrouillait l'issue.
+        try:
+            pr_ref = int(str(args.deliver).lstrip("#"))
+        except ValueError:
+            print(f"error: --deliver attend un numero de PR "
+                  f"(recu {args.deliver!r})", file=sys.stderr)
+            return 2
+        body = _DELIVERED_BODY_TMPL.format(
+            lane=args.lane, pr_ref=pr_ref,
+            paths_clause=_paths_clause(args.paths),
+        )
+        try:
+            _post_comment(issue, body)
+        except RuntimeError as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            return 2
+        scope = f" (paths: {', '.join(args.paths)})" if args.paths else ""
+        print(f"posted [DELIVERED] lane {args.lane} -- PR #{pr_ref} "
+              f"on #{issue}{scope}")
         return 0
 
     # Check mode (default). `--paths` (when supplied with an issue) threads
