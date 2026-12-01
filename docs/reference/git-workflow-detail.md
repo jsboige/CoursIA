@@ -223,7 +223,7 @@ Passages sortis de la règle toujours chargée (campagne d'amincissement #29600)
   3. **alors** l'adjoint écrit le dossier, à la tête exacte ;
   4. le coordinateur merge **immédiatement**, et **la branche est gelée entre 3 et 4**.
 
-  La forme **opérationnelle** du contrat exact-head vit dans [`coordinate/SKILL.md`](../skills/coordinate/SKILL.md) (« un changement de head ou de surface le perime ») et n'est **pas** reformulée ici : [prevalidation-dossier-order-detail.md](../../docs/reference/prevalidation-dossier-order-detail.md).
+  La forme **opérationnelle** du contrat exact-head vit dans [`coordinate/SKILL.md`](../../.claude/skills/coordinate/SKILL.md) (« un changement de head ou de surface le perime ») et n'est **pas** reformulée ici : [prevalidation-dossier-order-detail.md](../../docs/reference/prevalidation-dossier-order-detail.md).
 
 ### slim-29600-allow-force-pushes
 
