@@ -3,6 +3,7 @@
 - palier de tete : **qwen3.6-35b-a3b** (`humor_llm_chain_20299_27b`)
 - protocole identique a chaque palier : meme graine, meme version de prompt, meme temperature, meme `top_p`, meme budget de tokens, meme ensemble d'items
 - aucune moyenne entre paliers : chaque ligne est un palier
+- **une seule graine par palier** dans le tableau (graine 20261116) : la variante de graine mesuree sur le palier 0.8B est en fin de document
 
 | palier | modele | kappa vs reference (n) | auto-accord banc (n) | au-dessus du hasard | rho profil | part label modal | tokens/item | lecture |
 |---|---|---|---|---|---|---|---|---|
@@ -25,5 +26,36 @@
 - items : 95 · enregistrements : 125
 - lecture : **TETE** — palier de tete de la comparaison
 - bande du hasard (auto-accord banc) : p95 = 0.286
+
+## Variante de graine sur le palier 0.8B (`humor_llm_chain_20299_0p8b_seed2`)
+
+La campagne ci-dessus est **une graine par palier** (20261116). Ce rejeu
+change **la seule graine** (2), sur le palier le plus faible, avec le meme
+modele, le meme prompt (`humor-chain-v2`), la meme temperature (0) et le
+meme ensemble d'items.
+
+| graine | kappa passe 1 vs reference (n) | kappa passe 2 controle (n) | auto-accord banc (n) | au-dessus du hasard | part label modal | tokens/item |
+|---|---|---|---|---|---|---|
+| 20261116 (campagne) | 0.103 (75) | 0.167 (20) | 0.016 (20) | False | 76% | 604 |
+| 2 (variante) | 0.056 (75) | 0.118 (20) | 0.016 (20) | False | 72% | 603 |
+
+Lecture :
+- l'**accord du palier 0.8B depend de la graine** : kappa passe 1 passe de
+  0.103 a 0.056. Les deux valeurs restent dans la meme lecture (« accord
+  faible »), mais l'ecart (0.047 sur n=75) se lit comme la **largeur** de la
+  mesure, pas comme un nombre ponctuel ;
+- la **structure** du resultat est **stable** entre les deux graines :
+  auto-accord banc = 0.016 (bande du hasard, p95 = 0.016) dans les deux cas,
+  `edge-case-curated` = 0.706 (n=10) dans les deux cas, `blague-manuelle` =
+  0.0 (n=30) et `declaration-factuelle` = 0.0 (n=20) dans les deux cas ;
+- la seule mesure qui **change de signe** est `ArgumentumGames/Argumentum`
+  (+0.083 -> -0.083, n=15) : a cet effectif, le signe n'est pas une
+  information ;
+- le palier 0.8B reste **NATURE** : il n'atteint pas le hasard, quelle que
+  soit la graine.
+
+Le profil (rho) n'est **pas** rejoue dans ce rejeu : le palier profil est un
+autre etage de la chaine, hors du perimetre du rejeu de graine.
+
 
 
