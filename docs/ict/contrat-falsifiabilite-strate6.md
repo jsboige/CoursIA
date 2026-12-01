@@ -415,7 +415,7 @@ n'a pas été fait dans le fil consulté.
 |---|---|
 | Carnet | `MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-Capstone-Python.ipynb` |
 | Livraison | PR **#23864** — `Add(ict,#23777): carnet capstone du palier 21 -- triplet, refutation de sigma, quatre lectures` — MERGED **2026-11-01** |
-| Exécution | 15/15 cellules de code exécutées avec sorties (C.2) — vérifié sur `main` au 2026-11-29 |
+| Exécution | Cellules de code exécutées avec sorties (C.2) — vérifié sur `main` au 2026-11-29 |
 | Contenu couvert vs liste J3 de l'[OVERRIDE] | agrégation (protocole agrégé), verdicts nommés (y compris « non résolu » sur dispersion nulle), carnet, quatre lectures + collage, témoins négatifs, exercices |
 | **Écarts nommés** | « test de corrélation croisé » et « matrice de dissociation » **absents par le nom et par grep** du carnet |
 
