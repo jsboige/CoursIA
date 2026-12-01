@@ -3888,7 +3888,7 @@ def test_reverify_compiles_clean_false_on_fresh_build_failure(monkeypatch):
     monkeypatch.setattr(vmod, "get_verifier", lambda *a, **k: _BrokenVerifier())
 
     class _TacticTools:
-        def compile(self, check_axioms=False):
+        def compile(self, check_axioms=False, *, force=False):
             # Fresh build FAILS: level_1_build False + a real parseable error.
             return json.dumps({
                 "level_1_build": False,
@@ -3919,7 +3919,7 @@ def test_reverify_compiles_clean_true_on_fresh_build_success(monkeypatch):
     monkeypatch.setattr(vmod, "get_verifier", lambda *a, **k: _CleanVerifier())
 
     class _TacticTools:
-        def compile(self, check_axioms=False):
+        def compile(self, check_axioms=False, *, force=False):
             # Fresh build PASSES: success True, no error lines in raw_output.
             return json.dumps({
                 "level_1_build": True,
@@ -3949,7 +3949,7 @@ def test_reverify_compiles_clean_false_on_crash(monkeypatch):
     monkeypatch.setattr(vmod, "get_verifier", lambda *a, **k: None)
 
     class _TacticTools:
-        def compile(self, check_axioms=False):
+        def compile(self, check_axioms=False, *, force=False):
             raise RuntimeError("compile exploded")
 
     # compile() raises -> the helper's except branch returns False.
@@ -3977,7 +3977,7 @@ def test_reverify_compiles_clean_requires_zero_errors_even_on_success(monkeypatc
     monkeypatch.setattr(vmod, "get_verifier", lambda *a, **k: _Verifier())
 
     class _TacticTools:
-        def compile(self, check_axioms=False):
+        def compile(self, check_axioms=False, *, force=False):
             # level_1_build True BUT raw_output has an error line -> not clean.
             return json.dumps({
                 "level_1_build": True,
@@ -4039,7 +4039,7 @@ def test_reverify_survives_errors_list_fallback(monkeypatch):
     monkeypatch.setattr(vmod, "get_verifier", lambda *a, **k: _Verifier())
 
     class _TacticTools:
-        def compile(self, check_axioms=False):
+        def compile(self, check_axioms=False, *, force=False):
             # Run-4 shape: empty raw_output -> the `or` picks the errors LIST.
             return json.dumps({
                 "level_1_build": False,
@@ -4082,7 +4082,7 @@ def test_reverify_unknown_on_wall_clock_timeout(monkeypatch):
     monkeypatch.setattr(vmod, "get_verifier", lambda *a, **k: _Verifier())
 
     class _TacticTools:
-        def compile(self, check_axioms=False):
+        def compile(self, check_axioms=False, *, force=False):
             # Timeout shape: marker set by the verifier + propagated by
             # tools.compile(). level_1_build False, raw_output empty,
             # parsed errors [] -- exactly the pre-fix revert trigger.
@@ -4139,7 +4139,7 @@ def test_reverify_real_errors_without_marker_still_false(monkeypatch):
     monkeypatch.setattr(vmod, "get_verifier", lambda *a, **k: _Verifier())
 
     class _TacticTools:
-        def compile(self, check_axioms=False):
+        def compile(self, check_axioms=False, *, force=False):
             # Real failure shape: no marker, a parseable error.
             return json.dumps({
                 "level_1_build": False,
@@ -4459,7 +4459,7 @@ def test_consume_reverify_tri_state_unknown_restores_and_never_success(tmp_path,
             self._best_content = "stale"
             self._best_sorry_count = 1
 
-        def compile(self, check_axioms=False):
+        def compile(self, check_axioms=False, *, force=False):
             import json
             return json.dumps({
                 "level_1_build": False,
@@ -4525,7 +4525,7 @@ def test_consume_reverify_tri_state_real_errors_revert(tmp_path, monkeypatch):
         _best_content = "stale"
         _best_sorry_count = 1
 
-        def compile(self, check_axioms=False):
+        def compile(self, check_axioms=False, *, force=False):
             return json.dumps({
                 "level_1_build": False,
                 "raw_output": "Target.lean:2:3: error: unsolved goals\n",
@@ -4571,7 +4571,7 @@ def test_consume_reverify_tri_state_clean_preserves(tmp_path, monkeypatch):
             pass
 
     class _TacticTools:
-        def compile(self, check_axioms=False):
+        def compile(self, check_axioms=False, *, force=False):
             return json.dumps({
                 "level_1_build": True,
                 "raw_output": "info: invocation took 5.2s\n",
@@ -4632,7 +4632,7 @@ def test_consume_reverify_tri_state_archive_impossible_keeps_candidate(tmp_path,
         _best_content = "stale"
         _best_sorry_count = 1
 
-        def compile(self, check_axioms=False):
+        def compile(self, check_axioms=False, *, force=False):
             return json.dumps({
                 "level_1_build": False, "raw_output": "", "errors": [],
                 "error_count": 0, "wall_clock_timeout": True, "timeout_s": 600,
@@ -4684,7 +4684,7 @@ def test_consume_reverify_tri_state_trace_log_failure_loses_nothing(tmp_path,
         _best_content = "stale"
         _best_sorry_count = 1
 
-        def compile(self, check_axioms=False):
+        def compile(self, check_axioms=False, *, force=False):
             return json.dumps({
                 "level_1_build": False, "raw_output": "", "errors": [],
                 "error_count": 0, "wall_clock_timeout": True, "timeout_s": 600,
