@@ -4,9 +4,9 @@ pagetitle: "Sudoku — comparer les méthodes de résolution"
 
 <!-- CATALOG-STATUS
 series: Sudoku
-pedagogical_count: 48
-breakdown: root=48
-maturity: BETA=48
+pedagogical_count: 51
+breakdown: root=51
+maturity: BETA=51
 -->
 
 [↑ Parcours de notebooks](../README.md) · [Search : recherche et contraintes](../Search/README.md)
@@ -32,9 +32,9 @@ Une même case vide change de rôle selon la méthode. Pour le retour arrière, 
 
 À l'issue de la série, vous saurez (le carnet qui enseigne chaque objectif est indiqué dans la table de la série ci-dessous) :
 
-**Techniques** — implémenter un solveur exact par retour arrière et l'accélérer par des structures dédiées (Dancing Links) ; déclarer les règles du Sudoku à des solveurs de contraintes (Choco, OR-Tools, Z3) et à des encodages logiques (BDD, automates symboliques) ; piloter des métaheuristiques (algorithme génétique, recuit simulé, essaims particulaires) sur une grille candidate ; instrumenter des approches prédictives — réseau de neurones, modèle de langage, programmation probabiliste — et mesurer ce qu'une prédiction par case vaut pour résoudre une grille entière.
+**Techniques** — implémenter un solveur exact par retour arrière et l'accélérer par des structures dédiées (Dancing Links) ; déclarer les règles du Sudoku à des solveurs de contraintes (Choco, OR-Tools, Z3) et à des encodages logiques (BDD, automates symboliques) ; piloter des métaheuristiques (algorithme génétique, recuit simulé, essaims particulaires) sur une grille candidate ; instrumenter des approches prédictives — réseau de neurones, modèle de langage, programmation probabiliste — et mesurer ce qu'une prédiction par case vaut pour résoudre une grille entière ; construire un corpus de grilles certifié par une chaîne d'organes existants — générer une solution complète, retirer des indices, prouver l'unicité par dénombrement (arrêt « exhausted » sur une seule solution, jamais un plafond atteint), classer la difficulté par les décisions de recherche mesurées, puis vérifier la minimalité des indices restants (section 8 de [20](Sudoku-20-CorpusAudit-Python.ipynb)).
 
-**Méthodologiques** — choisir une représentation (affectations partielles, domaines et contraintes, configuration et conflits, distributions) en connaissance de ce qu'elle rend possible et de ce qu'elle exige de contrôler ; définir le critère de réussite d'une méthode avant de la comparer — validité de la grille entière, taux de réussite sur plusieurs essais, temps de résolution — puis comparer statistiquement des solveurs sur un corpus de grilles plutôt que sur une instance isolée ; distinguer une solution vérifiée d'une sortie plausible, jusqu'à la vérification formelle en Lean.
+**Méthodologiques** — choisir une représentation (affectations partielles, domaines et contraintes, configuration et conflits, distributions) en connaissance de ce qu'elle rend possible et de ce qu'elle exige de contrôler ; définir le critère de réussite d'une méthode avant de la comparer — validité de la grille entière, taux de réussite sur plusieurs essais, temps de résolution — puis comparer statistiquement des solveurs sur un corpus de grilles plutôt que sur une instance isolée ; distinguer une solution vérifiée d'une sortie plausible, jusqu'à la vérification formelle en Lean ; séparer les quatre gestes que l'on confond souvent — propagation, recherche, génération, certification —, dont l'article de Norvig ne pose que les deux premiers, et ne pas confondre unicité et minimalité : une grille peut n'avoir qu'une solution tout en portant des indices redondants (section 8 de [20](Sudoku-20-CorpusAudit-Python.ipynb)).
 
 ## Comment lire ce README — Découverte
 
@@ -64,10 +64,10 @@ Le public indiqué reprend la profondeur des contenus : les preuves du palier 19
 | 00 | Environment — [C#](Sudoku-00-Environment-CSharp.ipynb) | Préparer les grilles, interfaces de solveur et outils de mesure utilisés dans les carnets C#. | Découverte | — |
 | 01 | Backtracking — [C#](Sudoku-01-Backtracking-CSharp.ipynb) · [Python](Sudoku-01-Backtracking-Python.ipynb) · [Rust](Sudoku-01-Backtracking-Rust.ipynb) | Explorer une grille par retour arrière ; relier ordre des choix, validité et coût de recherche. | Découverte | — |
 | 02 | Dancing Links — [C#](Sudoku-02-DancingLinks-CSharp.ipynb) · [Python](Sudoku-02-DancingLinks-Python.ipynb) · [Rust](Sudoku-02-DancingLinks-Rust.ipynb) | Traduire le Sudoku en couverture exacte et organiser la recherche avec les Dancing Links de Knuth. | Découverte | — |
-| 03 | Genetic — [C#](Sudoku-03-Genetic-CSharp.ipynb) · [Python](Sudoku-03-Genetic-Python.ipynb) | Faire évoluer une population de grilles ; comparer les effets du codage, du croisement et de la mutation. | Découverte | — |
+| 03 | Genetic — [C#](Sudoku-03-Genetic-CSharp.ipynb) · [Python](Sudoku-03-Genetic-Python.ipynb) · [Rust](Sudoku-03-Genetic-Rust.ipynb) | Faire évoluer une population de grilles ; comparer les effets du codage, du croisement et de la mutation. | Découverte | — |
 | 04 | Simulated Annealing — [C#](Sudoku-04-SimulatedAnnealing-CSharp.ipynb) · [Python](Sudoku-04-SimulatedAnnealing-Python.ipynb) · [Rust](Sudoku-04-SimulatedAnnealing-Rust.ipynb) | Explorer un paysage de conflits par recuit simulé : voisinage, température et acceptation de dégradations. | Découverte | — |
 | 05 | PSO — [C#](Sudoku-05-PSO-CSharp.ipynb) · [Python](Sudoku-05-PSO-Python.ipynb) · [Rust](Sudoku-05-PSO-Rust.ipynb) | Adapter l'essaim de particules à un problème discret et étudier ses paramètres. | Découverte | — |
-| 06 | AIMA CSP — [C#](Sudoku-06-AIMA-CSP-CSharp.ipynb) · [Python](Sudoku-06-AIMA-CSP-Python.ipynb) | Définir variables, domaines et contraintes ; combiner choix de variable, propagation et retour arrière. | Licence | — |
+| 06 | AIMA CSP — [C#](Sudoku-06-AIMA-CSP-CSharp.ipynb) · [Python](Sudoku-06-AIMA-CSP-Python.ipynb) · [Rust](Sudoku-06-AIMA-CSP-Rust.ipynb) | Définir variables, domaines et contraintes ; combiner choix de variable, propagation et retour arrière. | Licence | — |
 | 07 | Norvig — [C#](Sudoku-07-Norvig-CSharp.ipynb) · [Python](Sudoku-07-Norvig-Python.ipynb) · [Rust](Sudoku-07-Norvig-Rust.ipynb) | Construire la propagation de Norvig par élimination des candidats, puis rechercher lorsque les déductions ne suffisent plus. | Licence | — |
 | 08 | Human Stratégies — [C#](Sudoku-08-HumanStrategies-CSharp.ipynb) · [Python](Sudoku-08-HumanStrategies-Python.ipynb) | Exprimer des stratégies humaines sur les candidats : singles, paires et interactions entre lignes, colonnes et blocs. | Licence | — |
 | 09 | Graph Coloring — [C#](Sudoku-09-GraphColoring-CSharp.ipynb) · [Python](Sudoku-09-GraphColoring-Python.ipynb) | Représenter les conflits entre cases par un graphe et résoudre une coloration sous contraintes. | Licence | — |
@@ -83,6 +83,7 @@ Le public indiqué reprend la profondeur des contenus : les preuves du palier 19
 | 19 | Lean Propagation — [Lean](Sudoku-19-Lean-Propagation-Lean.ipynb) | Lire des preuves Lean de correction de la propagation : une élimination justifiée conserve les solutions possibles. | Recherche | — |
 | 20 | Corpus Audit — [Python](Sudoku-20-CorpusAudit-Python.ipynb) | Auditer un corpus de puzzles : validité, unicité, propagation seule, effort de recherche et indices redondants. | Recherche | — |
 | 21 | Difficulty Measures — [Python](Sudoku-21-DifficultyMeasures-Python.ipynb) | Mesurer la difficulté par quatre axes distincts (propagation, recherche, indices, répartition) sur les six corpus et comparer les échelles héritées et générées. | Recherche | — |
+| 22 | Distribution symétrique — [Python](Sudoku-22-SymmetryDistribution-Python.ipynb) | Mesurer la distribution du corpus : classes d'équivalence sous les huit symétries du carré, doublons exacts et part de grilles invariantes. | Recherche | — |
 
 ## Approfondissements — Licence et Recherche
 
@@ -244,6 +245,10 @@ Les corpus hérités sont des ensembles reçus, non construits. Le script [`scri
 
 [21 — Mesures de difficulté](Sudoku-21-DifficultyMeasures-Python.ipynb) pousse l'audit de [20](Sudoku-20-CorpusAudit-Python.ipynb) à **six corpus** — les trois hérités et les trois générés — et sépare **quatre mesures** que 20 agrégeait : la force de propagation, les décisions de recherche, le nombre d'indices et leur répartition par bloc. Le carnet compare les **échelles héritées** (libellées, « hypothèse non sourcée ») et **générées** (mesurées, bornes et graine citées) et rapporte leurs **désaccords** : le nom « hardest » n'est pas le sommet de l'axe des décisions (max 21 contre 446 pour `top95`), et le nombre d'indices ne prédit pas l'effort (intervalles `[22,45]`, `[22,28]`, `[17,26]` qui se recouvrent). L'unicité y est croisée par **deux organes indépendants** — la recherche MRV de `corpus` et le dénombrement DLX de `dlx_certificates` (18/18 coïncidences) — et un **témoin négatif** (propagation seule ⇒ zéro décision ⇒ 81/81 cases) en atteste le calage.
 
+[22 — Distribution du corpus](Sudoku-22-SymmetryDistribution-Python.ipynb) mesure ce que les deux carnets précédents laissaient hors champ : la **redondance par symétrie**. Un organe dédié, [`scripts/sudoku/core/symmetry.py`](../../scripts/sudoku/core/symmetry.py), partitionne les six corpus en **classes d'équivalence** sous les huit symétries du carré — les quatre rotations et les quatre symétries axiales — en comparant la **forme canonique** de chaque grille, c'est-à-dire la plus petite de ses huit images. Le résultat est net : les cinq corpus autres que `Easy51` ont **autant de classes que de grilles** (aucune rotation, aucune réflexion d'une grille à une autre), et `Easy51` compte **51 grilles pour 50 classes** — une seule redondance, localisée aux lignes 10 et 42, et c'est un **doublon exact** (la même grille écrite deux fois), non une symétrie. Le doublon est confirmé par une **voie indépendante** : l'empreinte `sha256` de la ligne brute.
+
+La question du **biais du générateur** — qu'une grille symétrique soit produite plus souvent qu'attendu — reçoit une réponse qui n'est pas statistique. Une grille tirée au hasard est invariante avec une probabilité de $9^{\text{cycles}-81}$, soit $5{,}6\times10^{-58}$ pour une rotation d'un quart de tour : le seul calcul prédit déjà « zéro » sur 187 grilles. Mais le corpus ne tire pas au hasard, il produit des grilles **valides**. Le carnet démontre alors un **lemme** — toute symétrie non triviale du carré envoie au moins une paire de cases distinctes dans un même bloc, donc **aucune grille complète valide n'est invariante** — et en tire un **corollaire** : un puzzle à solution unique n'est pas symétrique. Le « aucune grille symétrique sur 187 » n'est donc pas un angle mort de l'instrument, c'est une **nécessité**. Le **témoin positif** ferme la démonstration : une grille construite invariante par rotation d'un quart de tour est bien détectée — symétries invariantes `rot90`, `rot180`, `rot270`, orbite de taille 2. Le jumeau .NET de ce carnet reste à écrire (portage demandé en #29370).
+
 ### Réseaux relationnels récurrents
 
 Le réseau relationnel récurrent (RRN) de Palm et ses coauteurs propage des messages sur le graphe de contraintes : les cases échangent des informations avec leurs voisines au cours d'itérations internes. Le carnet [16](Sudoku-16-NeuralNetwork-Python.ipynb) compare cette approche aux réseaux directs et à des procédures qui réemploient leurs prédictions. Une passe du RRN peut donc déjà contenir plusieurs étapes de propagation apprise.
@@ -300,3 +305,7 @@ Les carnets reprennent notamment des projets étudiants consacrés à Norvig et 
 ### Audit des corpus en C#
 
 [Sudoku-20 — Audit des corpus en C#](Sudoku-20-CorpusAudit-CSharp.ipynb) accompagne la [version Python](Sudoku-20-CorpusAudit-Python.ipynb) : il porte en BCL la propagation de Norvig et le comptage plafonné, sur les mêmes trois corpus.
+
+### Mesures de difficulté en C#
+
+[Sudoku-21 — Mesures de difficulté en C#](Sudoku-21-DifficultyMeasures-CSharp.ipynb) accompagne la [version Python](Sudoku-21-DifficultyMeasures-Python.ipynb) : il réimplémente en BCL les organes de la série — lecture des corpus, propagation, recherche MRV, algorithme X à liens dansants — sous leurs noms de référence, rejoue les quatre mesures sur les mêmes corpus, et retrouve par une assertion exécutable chaque valeur affichée par la source Python. Les empreintes d'organes y sont des données citées de la source, non recalculées.

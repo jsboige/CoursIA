@@ -507,6 +507,9 @@ def find_cabling(root: Path, script: str, channel: str) -> list[str]:
 # ---------------------------------------------------------------------------
 
 #: Etat constate sur `main` le 2026-10-26, derive par `--emit-reference`.
+#: Delta #29222 (2026-11-29) : `check_lib_versions.py` devient un consommateur
+#: de body (canal `LIB_VERSIONS_PR_BODY`), declare ici ; les 24 autres entrees
+#: sont inchangees (comparees une a une avec `--emit-reference`).
 #: Chaque entree : canal -> `cabled_in` (workflows qui cablent reellement ce
 #: canal **pour ce script**) et, quand `cabled_in` est vide, `uncabled_reason`.
 #: Regenerer : `python scripts/ci/body_consuming_guards.py --emit-reference`,
@@ -653,6 +656,23 @@ REFERENCE: dict[str, dict[str, dict]] = {
         "channels": {
             "env-file:PR_BODY_FILE": {
                 "cabled_in": ["notebook-kernel-drift-guard.yml"],
+            },
+        },
+    },
+    "scripts/notebook_tools/check_lib_versions.py": {
+        "channels": {
+            "cli:--pr-body": {
+                "cabled_in": [],
+                "uncabled_reason": (
+                    "canal garde pour l'appel local ; la CI passe le body en "
+                    "memoire par LIB_VERSIONS_PR_BODY, meme canal que "
+                    "COLLAPSE_PR_BODY (#29222)."
+                ),
+            },
+            "env:LIB_VERSIONS_PR_BODY": {
+                "cabled_in": [
+                    "always-on-guards.yml",
+                ],
             },
         },
     },
