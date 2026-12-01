@@ -15,14 +15,16 @@ L'intelligence artificielle n'est pas qu'apprentissage automatique et réseaux d
 
 Les séries couvrent ensemble le **cycle complet du raisonnement vérifiable** :
 
-- **représenter** la connaissance : Tweety pour les logiques formelles et l'argumentation, SemanticWeb pour le web de données ;
+- **représenter** la connaissance : Tweety pour les logiques formelles, la satisfiabilité propositionnelle (SAT) et l'argumentation ;
+- **décider sous contraintes** : SMT avec le solveur Z3, qui étend SAT aux théories ;
+- **calculer exactement** : SymPy, le calcul formel, avec SciPy pour mesurer ce que le numérique en garde ;
 - **prouver** quand la certitude est exigée : Lean 4 et Mathlib4, avec ses sous-séries de recherche ;
-- **calculer exactement** : SymPy, le calcul formel, dans la série du même nom, à côté de Lean ;
-- **décider sous contraintes** : SMT avec le solveur Z3 ;
 - **démontrer automatiquement** en géométrie : Geometry, jusqu'à la preuve au noyau Lean ;
-- **agir** dans le monde : Planners pour la planification, SmartContracts pour la logique exécutable sur blockchain ;
-- **apprendre** à partir de connaissances plutôt que de données : SymbolicLearning ;
-- **relier** ce pipeline aux LLMs : Argumentation.
+- **relier** ce socle aux LLMs : Argumentation, qui repose sur le même Tweety ;
+- **agir** dans le monde : Planners pour la planification ;
+- **partager** la connaissance à l'échelle du web : SemanticWeb pour le web de données ;
+- **exécuter** une logique sur blockchain : SmartContracts, qui branche la cryptographie sur cette pile ;
+- **apprendre** à partir de connaissances plutôt que de données : SymbolicLearning, qui couronne le parcours.
 
 Chaque série est autonome. Un fil rouge les traverse pourtant : du formalisme pur à la vérification certifiée, jusqu'au moment où le symbolique et le neuronal cessent d'être deux camps pour devenir deux couches d'un même système fiable. Ce fil se lit désormais aussi d'un langage à l'autre : un même carnet existe souvent en Python, en C# et en Rust, et un même énoncé passe du raisonneur qui le calcule au noyau Lean qui le prouve.
 
@@ -77,9 +79,9 @@ Les sous-séries de Lean ont leur propre préfixe (`ANALYSE-01`, `GROTH-02`, `GO
 
 Les flèches pleines (`-->`) marquent un pont conceptuel direct : la série aval consomme ou généralise l'amont. Les flèches pointillées (`-.->`) marquent un pont par **compagnon**, un notebook d'une série qui formalise la théorie d'une autre, le plus souvent en Lean. Trois couleurs séparent les rôles :
 
-- **Fondations** (bleu) : les formalismes de base — Tweety, SemanticWeb, Lean.
-- **Applications** (vert) : les séries qui exploitent ces formalismes — SMT, Planners, SmartContracts, Geometry.
-- **Ponts neuro-symboliques** (ambre) : les séries qui relient le symbolique au génératif — Argumentation, SymbolicLearning.
+- **Fondations** (bleu) : décider, calculer, prouver — Tweety, SMT, SymPy, Lean.
+- **Domaines d'application** (vert) : les séries qui exploitent ces fondations — Argumentation, Planners, SemanticWeb, SmartContracts, et Geometry pour la géométrie.
+- **Couronnement** (ambre) : SymbolicLearning, qui apprend à partir des connaissances que les autres séries représentent, résolvent et vérifient.
 
 ```mermaid
 flowchart TD
@@ -87,6 +89,7 @@ flowchart TD
     SW["SemanticWeb<br/>Connaissance du web<br/>(RDF, SPARQL, OWL, SHACL)"]
     LEAN["Lean<br/>Preuve formelle<br/>(Mathlib4, types dependants, sous-series)"]
     SMT["SMT / Z3<br/>Décision sous contraintes<br/>(SAT modulo theories, optimisation)"]
+    SYM["SymPy<br/>Calcul formel<br/>(expressions exactes, SciPy)"]
     PL["Planners<br/>Planification<br/>(PDDL, Fast-Downward, CP-SAT)"]
     SC["SmartContracts<br/>Blockchain + crypto<br/>(Solidity, DeFi, ZK)"]
     AA["Argumentation<br/>Pont LLM (sophismes, SK)"]
@@ -94,6 +97,7 @@ flowchart TD
     GEO["Geometry<br/>Preuve automatique<br/>(polynomes, Groebner, Wu)"]
 
     %% Ponts conceptuels (fleches pleines = consommation / generalisation)
+    TW -->|"SAT (Tweety-02) etendu aux theories"| SMT
     TW -->|"generalise en representation"| SW
     LEAN -->|"verification de proprietes"| SMT
     SMT -->|"contraintes : du SMT au CP-SAT"| PL
@@ -110,17 +114,18 @@ flowchart TD
     TW -.->|"induction logique (FOIL)"| SL
     LEAN -.->|"SL-01b (PAC en Lean)"| SL
     GEO -.->|"geometry_lean (Geometry-05, Lean-38)"| LEAN
+    SYM -.->|"SymPy-05 : enonce Lean de la meme classe d'equations"| LEAN
 
     %% color: explicite -- sans lui, libelle clair sur fond clair en mode sombre GitHub (#15022) ; ton parfois plus fonce que le stroke (le stroke en couleur de texte rendrait infer illisible) : ne pas harmoniser
     classDef found fill:#e8f0fe,stroke:#1a73e8,color:#174ea6
     classDef app fill:#e6f4ea,stroke:#188038,color:#137333
     classDef bridge fill:#fef7e0,stroke:#f9ab00,color:#856404
-    class TW,SW,LEAN found
-    class SMT,PL,SC,GEO app
-    class AA,SL bridge
+    class TW,SMT,SYM,LEAN found
+    class AA,PL,SW,SC,GEO app
+    class SL bridge
 ```
 
-On peut lire la carte comme un parcours : Tweety ou SemanticWeb pour représenter, Lean pour la rigueur de la preuve, SMT ou Planners pour une première application, puis les ponts avec les LLMs. Un chercheur en vérification formelle peut l'inverser : Lean, puis SMT, Planners (compagnon `planning_lean`), SmartContracts (compagnon `erc20_lean`) et Geometry (lake `geometry_lean`), avant de revenir à Tweety pour l'argumentation structurée.
+On peut lire la carte comme un parcours en trois temps. Les **fondations** d'abord : Tweety pose les logiques formelles et la satisfiabilité propositionnelle (SAT, avec pySAT dans Tweety-02) ; SMT étend ce SAT aux théories — arithmétique, tableaux, vecteurs de bits — dans le même geste de décision ; SymPy prolonge ce geste du côté du calcul exact, avec SciPy pour mesurer ce que le numérique en garde ; Lean vient en troisième temps, quand il faut une preuve contrôlée par un noyau. Viennent ensuite les **domaines d'application** du symbolique : Argumentation, qui s'appuie sur le même Tweety que le socle ; Planners, où un agent agit sur une représentation logique de son monde ; SemanticWeb, qui porte la connaissance à l'échelle du web de données ; SmartContracts, qui branche la cryptographie et l'exécution sur cette pile — un contrat peut être annoté par une ontologie OWL, comme le détaille le README de la série. SymbolicLearning **couronne** le tout : il apprend des règles à partir de connaissances, en mobilisant les graphes RDF, les solveurs et les preuves Lean des séries précédentes. Un chercheur en vérification formelle peut l'inverser : Lean, puis SMT, Planners (compagnon `planning_lean`), SmartContracts (compagnon `erc20_lean`) et Geometry (lake `geometry_lean`), avant de revenir à Tweety pour l'argumentation structurée.
 
 ### L'ordre proposé
 
@@ -128,21 +133,21 @@ L'ordre proposé ci-dessous n'est pas une obligation : chaque série se suit seu
 
 | Étape | Série | Ce qu'on y apprend | Porte d'entrée | Public | Noyau |
 |---|---|---|---|---|---|
-| 1 | [Tweety](Tweety/README.md) | Logiques formelles, révision de croyances, argumentation abstraite et structurée, raisonnement incertain et causal ; des laboratoires où le noyau Lean certifie ce que le raisonneur calcule | [Tweety-01-Setup-Python](Tweety/Tweety-01-Setup-Python.ipynb) | Licence | Python (JPype) · C# · Lean |
-| 2 | [SemanticWeb](SemanticWeb/README.md) | RDF, SPARQL, données liées, RDFS et OWL, SHACL, JSON-LD, RDF-Star, graphes de connaissances et GraphRAG, puis des standards composés entre eux | [SW-02-RDFBasics-Python](SemanticWeb/SW-02-RDFBasics-Python.ipynb) · [SW-01-Setup-CSharp](SemanticWeb/SW-01-Setup-CSharp.ipynb) | Découverte → Licence | Python · C# · Rust |
-| 3 | [Lean](Lean/README.md) | Types dépendants, Curry-Howard, quantificateurs, tactiques, Mathlib4, preuve assistée par LLM ; puis des sous-séries qui lisent des formalisations de recherche | [Lean-01-Setup-Lean-Python](Lean/Lean-01-Setup-Lean-Python.ipynb) | Licence → Recherche | Lean (WSL) · Python · C# · Rust |
-| 4 | [SMT / Z3](SMT/README.md) | Satisfiabilité modulo théories, du premier `solve()` aux preuves par `unsat`, à l'optimisation et aux *rewriters* de Z3.Linq | [Z3-01-Introduction-Python](SMT/Z3-API/Z3-01-Introduction-Python.ipynb) · [C#](SMT/Z3-API/Z3-01-Introduction-CSharp.ipynb) | Découverte → Licence | Python · C# · Rust |
-| 5 | [Planners](Planners/README.md) | PDDL, recherche dans l'espace d'états, heuristiques et leur admissibilité prouvée en Lean, CP-SAT, planification temporelle et hiérarchique, LLM planificateur, mesure de la qualité des plans | [Planners-00-Setup-Python](Planners/00-Environment/Planners-00-Setup-Python.ipynb) | Licence | Python · C# · Rust |
-| 6 | [SmartContracts](SmartContracts/README.md) | Solidity, standards de jetons, DeFi, gouvernance, tests et vérification, cryptographie, chaînes alternatives, déploiement réel | [SC-00-Cypherpunk-Origins-Python](SmartContracts/00-Foundations/SC-00-Cypherpunk-Origins-Python.ipynb) | Découverte → Licence | Python (Foundry) · C# · Rust |
+| 1 | [Tweety](Tweety/README.md) | Logiques formelles, satisfiabilité (SAT), révision de croyances, argumentation abstraite et structurée, raisonnement incertain et causal ; des laboratoires où le noyau Lean certifie ce que le raisonneur calcule | [Tweety-01-Setup-Python](Tweety/Tweety-01-Setup-Python.ipynb) | Licence | Python (JPype) · C# · Lean |
+| 2 | [SMT / Z3](SMT/README.md) | Satisfiabilité modulo théories : le SAT de Tweety étendu à l'arithmétique, aux tableaux et aux vecteurs de bits, du premier `solve()` aux preuves par `unsat`, à l'optimisation et aux *rewriters* de Z3.Linq | [Z3-01-Introduction-Python](SMT/Z3-API/Z3-01-Introduction-Python.ipynb) · [C#](SMT/Z3-API/Z3-01-Introduction-CSharp.ipynb) | Découverte → Licence | Python · C# · Rust |
+| 3 | [SymPy](SymPy/README.md) | Le calcul formel : construire et transformer des expressions exactes, résoudre, dériver et intégrer, traiter une équation différentielle et mesurer contre sa forme close l'écart d'un solveur SciPy, calculer en algèbre linéaire exacte, passer au numérique avec `lambdify`, puis lire ce qu'une preuve Lean ajoute au calcul (suppose Python et le calcul différentiel de base) | [SymPy-01-Expressions-Symboles](SymPy/SymPy-01-Expressions-Symboles-Python.ipynb) · [SymPy-05](SymPy/SymPy-05-Equation-Differentielle-Lineaire-Python.ipynb) | Licence | Python |
+| 4 | [Lean](Lean/README.md) | Types dépendants, Curry-Howard, quantificateurs, tactiques, Mathlib4, preuve assistée par LLM ; puis des sous-séries qui lisent des formalisations de recherche | [Lean-01-Setup-Lean-Python](Lean/Lean-01-Setup-Lean-Python.ipynb) | Licence → Recherche | Lean (WSL) · Python · C# · Rust |
+| 5 | [Argumentation](ArgumentAnalysis/README.md) | Analyse argumentative outillée sur le Tweety du socle : Toulmin, sophismes, sémantiques de Dung, JTMS, orchestration d'agents LLM validés par Tweety, puis garde-fous, export privé et protocole de débat (suppose les bases de Tweety et une clé d'API) | [Argumentation-00-Setup-Tweety-Python](ArgumentAnalysis/Argumentation-00-Setup-Tweety-Python.ipynb) | Licence | Python · C# · Rust |
+| 6 | [Planners](Planners/README.md) | PDDL, recherche dans l'espace d'états, heuristiques et leur admissibilité prouvée en Lean, CP-SAT, planification temporelle et hiérarchique, LLM planificateur, mesure de la qualité des plans | [Planners-00-Setup-Python](Planners/00-Environment/Planners-00-Setup-Python.ipynb) | Licence | Python · C# · Rust |
+| 7 | [SemanticWeb](SemanticWeb/README.md) | RDF, SPARQL, données liées, RDFS et OWL, SHACL, JSON-LD, RDF-Star, graphes de connaissances et GraphRAG, puis des standards composés entre eux | [SW-02-RDFBasics-Python](SemanticWeb/SW-02-RDFBasics-Python.ipynb) · [SW-01-Setup-CSharp](SemanticWeb/SW-01-Setup-CSharp.ipynb) | Découverte → Licence | Python · C# · Rust |
+| 8 | [SmartContracts](SmartContracts/README.md) | Cryptographie, Solidity, standards de jetons, DeFi, gouvernance, tests et vérification, chaînes alternatives, déploiement réel | [SC-00-Cypherpunk-Origins-Python](SmartContracts/00-Foundations/SC-00-Cypherpunk-Origins-Python.ipynb) | Découverte → Licence | Python (Foundry) · C# · Rust |
+| 9 | [SymbolicLearning](SymbolicLearning/README.md) | Apprentissage à partir de connaissances (AIMA ch. 19) : Version Space, EBL, programmation logique inductive, automates, neuro-symbolique ; puis la recherche récente — portes logiques différentiables, découverte d'équations, conjectures apprises (Python seul suffit pour commencer) | [SL-01-LogicalLearning-Python](SymbolicLearning/SL-01-LogicalLearning-Python.ipynb) | Licence → Recherche | Python · C# · Lean |
 
-Les séries ci-dessous se prennent **à côté** de ce parcours, selon ce qui vous attire :
+Geometry se prend **à côté** de ce parcours, dès que Lean est abordé :
 
 | Série | Ce qu'on y apprend | Ce qu'elle suppose | Porte d'entrée | Public | Noyau |
 |---|---|---|---|---|---|
-| [Argumentation](ArgumentAnalysis/README.md) | Analyse argumentative outillée : Toulmin, sophismes, sémantiques de Dung, JTMS, orchestration d'agents LLM validés par Tweety, puis garde-fous, export privé et protocole de débat | les bases de Tweety, une clé d'API | [Argumentation-00-Setup-Tweety-Python](ArgumentAnalysis/Argumentation-00-Setup-Tweety-Python.ipynb) | Licence | Python · C# · Rust |
-| [SymbolicLearning](SymbolicLearning/README.md) | Apprentissage à partir de connaissances (AIMA ch. 19) : Version Space, EBL, programmation logique inductive, automates, neuro-symbolique ; puis la recherche récente — portes logiques différentiables, découverte d'équations, conjectures apprises | Python seul | [SL-01-LogicalLearning-Python](SymbolicLearning/SL-01-LogicalLearning-Python.ipynb) | Licence → Recherche | Python · C# · Lean |
 | [Geometry](Lean/Geometry/README.md) | Démonstration automatique en géométrie : vérification probabiliste, bases de Gröbner, méthode de Wu, règles et algèbre, jusqu'au théorème prouvé au noyau Lean | la géométrie du lycée | [Geometry-01-From-Figure-To-Equation](Lean/Geometry/Geometry-01-From-Figure-To-Equation.ipynb) | Découverte → Recherche | Python · C# |
-| [SymPy](SymPy/README.md) | Le calcul formel : construire et transformer des expressions exactes, résoudre, dériver et intégrer, traiter une équation différentielle, calculer en algèbre linéaire exacte, passer au numérique avec `lambdify`, puis lire ce qu'une preuve Lean ajoute au calcul | Python et le calcul différentiel de base | [SymPy-05-Equation-Differentielle-Lineaire](SymPy/SymPy-05-Equation-Differentielle-Lineaire-Python.ipynb) | Licence | Python |
 
 ### Les piles : Python, C#, Rust et Lean
 
@@ -151,15 +156,15 @@ La famille est couverte sur plusieurs piles, selon les formalismes. Python reste
 | Série | Python | C# / .NET | Rust | Lean 4 | Ce qui la porte |
 |---|:---:|:---:|:---:|:---:|---|
 | Tweety | ● | ● | — | ◐ | JPype et IKVM, ou réécritures sur la bibliothèque standard .NET ; laboratoires croisés et compagnon natif de Dung (05b) |
-| Lean | ● | ◐ | ◐ | ● | preuves natives dans WSL et lakes ; compagnons Python ; jumeaux C# de l'annexe MIMO (19) et de Lean-20, Rust de 19c et de Lean-29 |
-| SemanticWeb | ● | ● | ◐ | — | dotNetRDF (C#), rdflib et pySHACL (Python), crates oxigraph (SW-03, SW-10) |
 | SMT / Z3 | ● | ● | ◐ | — | z3-py, `Microsoft.Z3`, DSL Z3.Linq, crate `z3` (08, 11, 13, 13b, 17) |
-| Planners | ● | ● | ◐ | ◐ | PDDL et CP-SAT en Python ; jumeaux C# qui branchent les moteurs de production ; différentiel 5c en Rust ; $h^{+} \leq h^{*}$ en Lean (5b) |
-| SmartContracts | ● | ◐ | ◐ | ◐ | Solidity et Foundry pilotés depuis Python ; Nethereum (SC-03, SC-04) ; chaînes alternatives en Rust (SC-21 à SC-23) ; invariant ERC-20 en Lean (7c) |
-| Argumentation | ● | ● | ◐ | — | pipeline Semantic Kernel multi-agents et Tweety ; jumeaux Rust de Toulmin, Dung, valeurs, classement et richesse formelle |
-| SymbolicLearning | ● | ● | — | ◐ | AIMA ch. 19 ; jumeaux C# qui ajoutent un pont vers un moteur de production ; compagnon PAC en Lean (01b) |
-| Geometry | ● | ◐ | — | ◐ | Gröbner, Wu et Ritt en sympy ; DD-AR en C# (04) ; le fil rouge prouvé au noyau dans `geometry_lean` (05) |
 | SymPy | ● | — | — | — | la bibliothèque `sympy` ; l'étape 5 dialogue avec un énoncé Lean lu dans le dépôt |
+| Lean | ● | ◐ | ◐ | ● | preuves natives dans WSL et lakes ; compagnons Python ; jumeaux C# de l'annexe MIMO (19) et de Lean-20, Rust de 19c et de Lean-29 |
+| Geometry | ● | ◐ | — | ◐ | Gröbner, Wu et Ritt en sympy ; DD-AR en C# (04) ; le fil rouge prouvé au noyau dans `geometry_lean` (05) |
+| Argumentation | ● | ● | ◐ | — | pipeline Semantic Kernel multi-agents et Tweety ; jumeaux Rust de Toulmin, Dung, valeurs, classement et richesse formelle |
+| Planners | ● | ● | ◐ | ◐ | PDDL et CP-SAT en Python ; jumeaux C# qui branchent les moteurs de production ; différentiel 5c en Rust ; $h^{+} \leq h^{*}$ en Lean (5b) |
+| SemanticWeb | ● | ● | ◐ | — | dotNetRDF (C#), rdflib et pySHACL (Python), crates oxigraph (SW-03, SW-10) |
+| SmartContracts | ● | ◐ | ◐ | ◐ | Solidity et Foundry pilotés depuis Python ; Nethereum (SC-03, SC-04) ; chaînes alternatives en Rust (SC-21 à SC-23) ; invariant ERC-20 en Lean (7c) |
+| SymbolicLearning | ● | ● | — | ◐ | AIMA ch. 19 ; jumeaux C# qui ajoutent un pont vers un moteur de production ; compagnon PAC en Lean (01b) |
 
 Légende : ● couverture large ; ◐ couverture partielle ou compagnon ; — absent.
 
@@ -193,14 +198,20 @@ Légende : ● couverture large ; ◐ couverture partielle ou compagnon ; — ab
 - **Jumeaux C#** — presque chaque palier : des ports IKVM qui appellent la vraie bibliothèque Java depuis .NET, ou des réécritures sur la bibliothèque standard .NET (Dung, ASPIC+, dialogues, causalité). Quelques modules n'existent qu'en C# : Dung, QBF, logique modale, logiques conditionnelles, ASPIC+.
 - [README de la série Tweety](Tweety/README.md)
 
-### SemanticWeb — le web de données
+### SMT / Z3 — décider sous contraintes
 
-- **Parcours léger** — SW-01 à SW-13 : installation et RDF, opérations sur les graphes, SPARQL, données liées (DBpedia, Wikidata, requêtes fédérées), RDFS, OWL 2 et ses profils, puis SHACL, JSON-LD, RDF-Star, graphes de connaissances, GraphRAG et comparatif de raisonneurs OWL. Les fondations SW-01 à SW-07 sont écrites en C# (dotNetRDF), avec un miroir Python (rdflib, owlready2) au même numéro ; à partir de SW-08, la série passe en Python, avec un jumeau C# au même numéro. Un lecteur Python-only suit donc les miroirs, puis la suite.
-- **Extensions** — SW-14 à SW-16 composent les standards : [SW-14](SemanticWeb/SW-14-Coup-Ontologique-Python.ipynb) étend un vocabulaire comme un diff de graphe jugé par SHACL, [SW-15](SemanticWeb/SW-15-Coup-Argumentatif-Python.ipynb) greffe un graphe d'argumentation AIF qui fait basculer l'extension fondée de Dung, [SW-16](SemanticWeb/SW-16-ProofCarryingOntologies-Python.ipynb) livre une inférence avec un certificat qu'un checker indépendant vérifie. Chacune a son jumeau C#.
-- **Analyser le graphe** — [SW-11b](SemanticWeb/SW-11b-Analyse-Graphe-Python.ipynb) transforme une vue RDF en graphe NetworkX, extrait un sous-graphe par SPARQL et compare degré, PageRank et centralité d'intermédiarité : une conversion donne une autre vue des données, avec ses gains et ses pertes.
-- **Jumeaux Rust** — [SW-03](SemanticWeb/SW-03-GraphOperations-Rust.ipynb) (opérations de graphes) et [SW-10](SemanticWeb/SW-10-RDFStar-Rust.ipynb) (RDF-Star, avec un moteur SPARQL en mémoire), sur les crates oxigraph.
-- [SW-08](SemanticWeb/SW-08-SHACL-Rust.ipynb) valide un contrat SHACL ; [SW-13](SemanticWeb/SW-13-Reasoners-Rust.ipynb) compare les raisonneurs disponibles et leurs limites ; [SW-14](SemanticWeb/SW-14-Coup-Ontologique-Rust.ipynb) compose validation SHACL, inférence OWL et provenance RDF pour une extension d'ontologie.
-- [README de la série SemanticWeb](SemanticWeb/README.md)
+Deux séries, deux façons d'utiliser le même solveur, qui traitent en grande partie les mêmes problèmes — ce qui rend la comparaison possible d'un langage à l'autre :
+
+- **[Z3-API](SMT/Z3-API/README.md)** (Python, z3-py, API complète). **Parcours léger** : 01 à 20 (le numéro 07 est vacant), du premier `solve()` aux tactiques, chaînes, quantificateurs et preuves par réfutation, puis l'optimisation, l'ordonnancement d'atelier, les énigmes, l'arithmétique réelle, les cœurs insatisfiables, les tableaux, les vecteurs de bits, la planification de repas, les modes de résolution du sudoku, l'optimisation lexicographique (19) et une machine de Gödel qui ne se réécrit que sur preuve (20). Chaque numéro a son jumeau C# (`Microsoft.Z3`) ; 08, 11, 13, 13b, 17 et 18 ont aussi un jumeau Rust. **Pour approfondir** : 01b (style déclaratif), 13b (énumérer les sous-ensembles minimaux insatisfiables), l'arc 16b à 16e (planification de repas sur données réelles) ; le service HTTP [`gateway/`](SMT/Z3-API/gateway/README.md) sert le sudoku du carnet 02.
+- **[Z3-Linq2Z3](SMT/Z3-Linq2Z3/README.md)** (C#, Z3.Linq, style déclaratif). **Parcours** de 01 à 20 : écrire un `Theorem<T>` et lire le verdict, choisir comment une collection est transmise au solveur, poser des grilles avec des tableaux, conduire un planificateur de repas d'une base jouet à un corpus réel, générer des témoins avec une bibliothèque d'automates symboliques (10), traiter les classiques de l'optimisation combinatoire, raisonner sur les entiers machine et les réels exacts, expliquer une contradiction ; enfin régler le solveur (19) et étendre la bibliothèque par des *rewriters* (20). Quand le DSL ne suffit plus, la série descend vers l'API .NET brute et met les deux écritures en regard.
+- **Les bibliothèques du dossier** — Z3.Linq et Automata sont des sous-modules Git ; `Resharp/` porte un moteur d'expressions régulières compilé, en attente de son carnet d'accueil.
+- [README de la famille SMT](SMT/README.md), qui croise numéro par numéro les sujets communs aux deux séries.
+
+### SymPy — le calcul formel
+
+- **Ce qu'elle apprend** — l'outil, pas un domaine : ce qu'une expression exacte représente, comment la réécrire et la résoudre, comment la dériver et l'intégrer, et comment un résultat exact passe au numérique ou vers une preuve. Les domaines qui s'en servent ont leur entrée sur le hub [Sciences et calcul](../SciencesCalcul/README.md).
+- **Parcours** — un plan en huit étapes, dont deux sont écrites. [SymPy-01](SymPy/SymPy-01-Expressions-Symboles-Python.ipynb) pose les symboles et leurs hypothèses, oppose nombres exacts et flottants, substitue, évalue et lit l'arbre d'une expression. [SymPy-05](SymPy/SymPy-05-Equation-Differentielle-Lineaire-Python.ipynb) obtient la forme close d'une équation différentielle linéaire à coefficient périodique, la contrôle, mesure contre elle l'écart d'un solveur numérique, puis lit ce qu'un énoncé Lean certifie de la même classe d'équations.
+- [README de la série SymPy](SymPy/README.md)
 
 ### Lean — la preuve formelle
 
@@ -229,53 +240,7 @@ Chaque sous-série a son dossier, son README et son lake ; son arc interne va de
 | [Jeu de la Vie](Lean/JeuDeLaVie/README.md) | La règle B3/S23 au noyau Lean, les motifs et les canons, un translateur synthétisé par énumération SAT, la correction de Hashlife | [Lean-39](Lean/Lean-39-Capstone-GOL.ipynb) | `conway_lean` |
 | [VERIF](Lean/VERIF/README.md) | Des propriétés exhibées plutôt que déclarées : invariant de conservation ERC-20, cibles de calibration du prouveur, fiabilité d'un certificat formel, cohérence et témoin de Dutch book, calculabilité et diagonalisation, FairBot et théorème de Löb | îlots sans escalier commun | `erc20_lean`, `calibration_lean`… |
 | [LINEAR](Lean/LINEAR/README.md) | L'algèbre linéaire marche par marche en carnets natifs : espaces vectoriels, applications linéaires, noyau, image et théorème du rang | [Lean-11c](Lean/Lean-11c-Escalier-Algebre-Lineaire.ipynb) | `linear_lean` (noyau `lean4-wsl-linear`) |
-| [Geometry](Lean/Geometry/README.md) | La série Geometry, décrite plus bas | [Lean-38](Lean/Lean-38-Capstone-Geometry-Lean-Python.ipynb) | `geometry_lean` |
-
-### SymPy — le calcul formel
-
-- **Ce qu'elle apprend** — l'outil, pas un domaine : ce qu'une expression exacte représente, comment la réécrire et la résoudre, comment la dériver et l'intégrer, et comment un résultat exact passe au numérique ou vers une preuve. Les domaines qui s'en servent ont leur entrée sur le hub [Sciences et calcul](../SciencesCalcul/README.md).
-- **Parcours** — un plan en huit étapes, dont deux sont écrites. [SymPy-01](SymPy/SymPy-01-Expressions-Symboles-Python.ipynb) pose les symboles et leurs hypothèses, oppose nombres exacts et flottants, substitue, évalue et lit l'arbre d'une expression. [SymPy-05](SymPy/SymPy-05-Equation-Differentielle-Lineaire-Python.ipynb) obtient la forme close d'une équation différentielle linéaire à coefficient périodique, la contrôle, mesure contre elle l'écart d'un solveur numérique, puis lit ce qu'un énoncé Lean certifie de la même classe d'équations.
-- [README de la série SymPy](SymPy/README.md)
-
-### SMT / Z3 — décider sous contraintes
-
-Deux séries, deux façons d'utiliser le même solveur, qui traitent en grande partie les mêmes problèmes — ce qui rend la comparaison possible d'un langage à l'autre :
-
-- **[Z3-API](SMT/Z3-API/README.md)** (Python, z3-py, API complète). **Parcours léger** : 01 à 20 (le numéro 07 est vacant), du premier `solve()` aux tactiques, chaînes, quantificateurs et preuves par réfutation, puis l'optimisation, l'ordonnancement d'atelier, les énigmes, l'arithmétique réelle, les cœurs insatisfiables, les tableaux, les vecteurs de bits, la planification de repas, les modes de résolution du sudoku, l'optimisation lexicographique (19) et une machine de Gödel qui ne se réécrit que sur preuve (20). Chaque numéro a son jumeau C# (`Microsoft.Z3`) ; 08, 11, 13, 13b, 17 et 18 ont aussi un jumeau Rust. **Pour approfondir** : 01b (style déclaratif), 13b (énumérer les sous-ensembles minimaux insatisfiables), l'arc 16b à 16e (planification de repas sur données réelles) ; le service HTTP [`gateway/`](SMT/Z3-API/gateway/README.md) sert le sudoku du carnet 02.
-- **[Z3-Linq2Z3](SMT/Z3-Linq2Z3/README.md)** (C#, Z3.Linq, style déclaratif). **Parcours** de 01 à 20 : écrire un `Theorem<T>` et lire le verdict, choisir comment une collection est transmise au solveur, poser des grilles avec des tableaux, conduire un planificateur de repas d'une base jouet à un corpus réel, générer des témoins avec une bibliothèque d'automates symboliques (10), traiter les classiques de l'optimisation combinatoire, raisonner sur les entiers machine et les réels exacts, expliquer une contradiction ; enfin régler le solveur (19) et étendre la bibliothèque par des *rewriters* (20). Quand le DSL ne suffit plus, la série descend vers l'API .NET brute et met les deux écritures en regard.
-- **Les bibliothèques du dossier** — Z3.Linq et Automata sont des sous-modules Git ; `Resharp/` porte un moteur d'expressions régulières compilé, en attente de son carnet d'accueil.
-- [README de la famille SMT](SMT/README.md), qui croise numéro par numéro les sujets communs aux deux séries.
-
-### Planners — planification automatique
-
-- **Parcours léger** — 00 (installation), puis 01 à 13 par parties : fondations (introduction, PDDL, espace d'états), planification classique (Fast Downward, heuristiques, domaines de l'IPC), approches avancées (CP-SAT, planification temporelle, HTN, et la mesure de ce que la qualité d'un plan doit à son heuristique en 13), neuro-symbolique (LLM planificateur, Unified Planning, *Learning to Plan*). Les sous-dossiers `00-Environment` à `04-NeuroSymbolic` suivent ce découpage, chacun avec son README.
-- **Jumeaux C#** — de 01 à 09, puis 11 et 13 : chaque jumeau refait d'abord la notion en C# pur, puis branche un moteur de production (Fast Downward, OR-Tools, `unified-planning` par pont vers CPython).
-- **Pour approfondir** — [5b](Planners/02-Classical/Planners-05b-Lean-Relaxation-Lean.ipynb) (la preuve de $h^{+} \leq h^{*}$ dans le lake `planning_lean`, vérifiée au noyau), [5c](Planners/02-Classical/Planners-05c-Differentiel-Atteignabilite-Python.ipynb) (différentiel d'atteignabilité, en Python, C# et Rust), [10b](Planners/04-NeuroSymbolic/Planners-10b-LLM-Space-Reducer-Python.ipynb) (le LLM ne résout rien : il réduit l'espace que le solveur explorera).
-- [README de la série Planners](Planners/README.md)
-
-### SmartContracts — logique exécutable sur blockchain
-
-- **Parcours léger** — de SC-00 à SC-27 par parties : origines et installation, Solidity fondamental, Solidity avancé (standards de jetons, DeFi, DAO, abstraction de compte, assistance LLM), tests Foundry, fuzzing et vérification formelle, cryptographie (preuves à divulgation nulle, chiffrement homomorphe, vote vérifiable), chaînes alternatives (Vyper, XRP, Bitcoin Script, Move sur Sui, Solana avec Anchor), déploiement réel, projet final et un épilogue sur la dette et l'irréversibilité (SC-27). Le README de la série propose des parcours plus courts : Solidity intensif, cryptographie, chaînes alternatives, sécurité d'abord.
-- **Pour approfondir** — 2b (bac à sable institutionnel), 7b et 7c (l'invariant de conservation ERC-20 observé sur des traces, puis prouvé au noyau dans le lake `erc20_lean`), 8b (le MEV et les fournisseurs de liquidité hors chaîne : frais, perte non permanente, sandwich, backrun).
-- **Jumeaux** — en C# pour [SC-03](SmartContracts/01-Solidity-Foundation/SC-03-Solidity-Basics-CSharp.ipynb) et [SC-04](SmartContracts/01-Solidity-Foundation/SC-04-Functions-State-CSharp.ipynb) (Nethereum, `solc`, chaîne Anvil locale) ; en Rust pour [SC-21](SmartContracts/05-Alternative-Chains/SC-21-Move-Sui-Rust.ipynb), [SC-22](SmartContracts/05-Alternative-Chains/SC-22-Solana-Anchor-Rust.ipynb) et [SC-23](SmartContracts/06-Real-World/SC-23-Cross-Chain-Rust.ipynb), dont les sorties sont calées sur celles du carnet Python.
-- [README de la série SmartContracts](SmartContracts/README.md)
-
-### Argumentation — le pont avec les LLMs
-
-Le dossier s'appelle encore `ArgumentAnalysis/`, mais la série s'appelle Argumentation.
-
-- **Parcours léger** — 00 à 11 : installation de Tweety, modèle de Toulmin, détection de sophismes, sémantiques de Dung, dialogues protocolisés, vérification formelle, JTMS, orchestration d'agents, capstone (une baseline LLM seule comparée au pipeline complet), puis garde-fous (09), export privé (10) et protocole de débat sous l'angle de la sécurité (11). Jumeaux C# pour 01, 03, 04 et 06 ; jumeaux Rust pour 01 et 03.
-- **Pour approfondir** — les lettres, rangées sous le numéro qu'elles prolongent : schémas de Walton (01b), cartes Argumentum (02b), argumentation par valeurs (03b), sémantiques de classement (03c), cadres dialectiques abstraits à trois valeurs (03d), base de connaissances d'un débat (04b), routage multi-backend (05b), matrice de richesse formelle (05c), ATMS et conflits (06b), révision de croyances AGM (06c), complaisance auditée d'un modèle servi (06d), canaux de communication et modes d'orchestration (07b, 07c), exécution en batch, interface, restitution en trois actes, profil d'argument et synthèse multidimensionnelle (08b à 08f).
-- **Sous-séries** — l'**Observatoire** (Obs-01 à Obs-04) transforme un corpus daté en graphe AIF puis en cadre de Dung, et le réutilise dans une étude pré-inscrite ; le **socle ontologique** (Onto-01 à Onto-03) lit l'ontologie Argumentum en OWL 2, la compare à son CSV canonique et explore le thésaurus SKOS des vertus argumentatives. S'y ajoutent la gouvernance multi-agents, les règles symboliques de sophismes et un travail de groupe sur les contre-arguments ASPIC.
-- La démonstration agentique d'origine est conservée dans [`_archive/`](ArgumentAnalysis/_archive/README.md) ; elle ne fait plus partie du parcours actif.
-- [README de la série Argumentation](ArgumentAnalysis/README.md)
-
-### SymbolicLearning — apprendre à partir de connaissances
-
-- **Parcours léger** — SL-01 à SL-11 suivent le chapitre 19 d'AIMA jusqu'au capstone : Version Space, apprentissage guidé par la connaissance (EBL, RBL), apprentissage par la pertinence, programmation logique inductive (FOIL), résolution inverse et Progol, moteurs ILP modernes (Aleph, Metagol, Popper, ∂ILP), logique différentiable, ILP sur un graphe de connaissances RDF, LLM proposeur d'hypothèses vérifiées, apprentissage actif d'automates (L* d'Angluin), pipeline neuro-symbolique de bout en bout. SL-12 à SL-15 prolongent vers la recherche : portes logiques différentiables, diagnostic DISCOVER de structures TPR émergentes, découverte d'équations avec AI Feynman, conjectures apprises qu'un solveur CP-SAT prend comme point de départ.
-- **Pour approfondir** — 01b (l'apprentissage PAC formellement, lake `learning_theory_lean` exécuté au noyau), 12b (synthèse logique spectrale : Fourier booléen, poids ternaires, routage par Sinkhorn), 12c (une reproduction qui ne confirme pas le gain mesuré pour Sinkhorn), 13b (les mêmes états cachés relus par un auto-encodeur à dictionnaire creux). Le README de la série ajoute une note de lecture du chapitre 19 et une séance de restitution qui rassemble les exercices par question de discussion.
-- **Jumeaux C#** — de SL-01 à SL-06, puis SL-08, SL-10 et 12b : chacun reprend les algorithmes de son carnet Python et ajoute un pont vers un moteur de production ou un solveur de référence.
-- [README de la série SymbolicLearning](SymbolicLearning/README.md)
+| [Geometry](Lean/Geometry/README.md) | La série Geometry, décrite juste après | [Lean-38](Lean/Lean-38-Capstone-Geometry-Lean-Python.ipynb) | `geometry_lean` |
 
 ### Geometry — démontrer en géométrie
 
@@ -290,6 +255,46 @@ Rangée dans `Lean/Geometry/`, la série se lit seule. Un même théorème, le m
 - **Pour approfondir** — les accrétions : [02b](Lean/Geometry/Geometry-02b-Saturation-Nullstellensatz-Python.ipynb) (saturation $I{:}g^\infty$ et Nullstellensatz à cofacteurs vérifiés), [03b](Lean/Geometry/Geometry-03b-Ritt-Decomposition-Python.ipynb) (le théorème du papillon et la décomposition de Ritt, avec le bord dégénéré où l'énoncé est muet et non faux) et [04b](Lean/Geometry/Geometry-04b-IMO-AG-30-Python.ipynb) (IMO-AG-30, la revanche de la méthode de Wu).
 - **Escalier** — [Lean-38](Lean/Lean-38-Capstone-Geometry-Lean-Python.ipynb), dans la série Lean, monte le même fil rouge par marches de garantie croissante et lit `geometry_lean` en consommateur.
 - [README de la série Geometry](Lean/Geometry/README.md) : programme gradué (Epic #17544) et état.
+
+### Argumentation — le pont avec les LLMs
+
+Le dossier s'appelle encore `ArgumentAnalysis/`, mais la série s'appelle Argumentation.
+
+- **Parcours léger** — 00 à 11 : installation de Tweety, modèle de Toulmin, détection de sophismes, sémantiques de Dung, dialogues protocolisés, vérification formelle, JTMS, orchestration d'agents, capstone (une baseline LLM seule comparée au pipeline complet), puis garde-fous (09), export privé (10) et protocole de débat sous l'angle de la sécurité (11). Jumeaux C# pour 01, 03, 04 et 06 ; jumeaux Rust pour 01 et 03.
+- **Pour approfondir** — les lettres, rangées sous le numéro qu'elles prolongent : schémas de Walton (01b), cartes Argumentum (02b), argumentation par valeurs (03b), sémantiques de classement (03c), cadres dialectiques abstraits à trois valeurs (03d), base de connaissances d'un débat (04b), routage multi-backend (05b), matrice de richesse formelle (05c), ATMS et conflits (06b), révision de croyances AGM (06c), complaisance auditée d'un modèle servi (06d), canaux de communication et modes d'orchestration (07b, 07c), exécution en batch, interface, restitution en trois actes, profil d'argument et synthèse multidimensionnelle (08b à 08f).
+- **Sous-séries** — l'**Observatoire** (Obs-01 à Obs-04) transforme un corpus daté en graphe AIF puis en cadre de Dung, et le réutilise dans une étude pré-inscrite ; le **socle ontologique** (Onto-01 à Onto-03) lit l'ontologie Argumentum en OWL 2, la compare à son CSV canonique et explore le thésaurus SKOS des vertus argumentatives. S'y ajoutent la gouvernance multi-agents, les règles symboliques de sophismes et un travail de groupe sur les contre-arguments ASPIC.
+- La démonstration agentique d'origine est conservée dans [`_archive/`](ArgumentAnalysis/_archive/README.md) ; elle ne fait plus partie du parcours actif.
+- [README de la série Argumentation](ArgumentAnalysis/README.md)
+
+### Planners — planification automatique
+
+- **Parcours léger** — 00 (installation), puis 01 à 13 par parties : fondations (introduction, PDDL, espace d'états), planification classique (Fast Downward, heuristiques, domaines de l'IPC), approches avancées (CP-SAT, planification temporelle, HTN, et la mesure de ce que la qualité d'un plan doit à son heuristique en 13), neuro-symbolique (LLM planificateur, Unified Planning, *Learning to Plan*). Les sous-dossiers `00-Environment` à `04-NeuroSymbolic` suivent ce découpage, chacun avec son README.
+- **Jumeaux C#** — de 01 à 09, puis 11 et 13 : chaque jumeau refait d'abord la notion en C# pur, puis branche un moteur de production (Fast Downward, OR-Tools, `unified-planning` par pont vers CPython).
+- **Pour approfondir** — [5b](Planners/02-Classical/Planners-05b-Lean-Relaxation-Lean.ipynb) (la preuve de $h^{+} \leq h^{*}$ dans le lake `planning_lean`, vérifiée au noyau), [5c](Planners/02-Classical/Planners-05c-Differentiel-Atteignabilite-Python.ipynb) (différentiel d'atteignabilité, en Python, C# et Rust), [10b](Planners/04-NeuroSymbolic/Planners-10b-LLM-Space-Reducer-Python.ipynb) (le LLM ne résout rien : il réduit l'espace que le solveur explorera).
+- [README de la série Planners](Planners/README.md)
+
+### SemanticWeb — le web de données
+
+- **Parcours léger** — SW-01 à SW-13 : installation et RDF, opérations sur les graphes, SPARQL, données liées (DBpedia, Wikidata, requêtes fédérées), RDFS, OWL 2 et ses profils, puis SHACL, JSON-LD, RDF-Star, graphes de connaissances, GraphRAG et comparatif de raisonneurs OWL. Les fondations SW-01 à SW-07 sont écrites en C# (dotNetRDF), avec un miroir Python (rdflib, owlready2) au même numéro ; à partir de SW-08, la série passe en Python, avec un jumeau C# au même numéro. Un lecteur Python-only suit donc les miroirs, puis la suite.
+- **Extensions** — SW-14 à SW-16 composent les standards : [SW-14](SemanticWeb/SW-14-Coup-Ontologique-Python.ipynb) étend un vocabulaire comme un diff de graphe jugé par SHACL, [SW-15](SemanticWeb/SW-15-Coup-Argumentatif-Python.ipynb) greffe un graphe d'argumentation AIF qui fait basculer l'extension fondée de Dung, [SW-16](SemanticWeb/SW-16-ProofCarryingOntologies-Python.ipynb) livre une inférence avec un certificat qu'un checker indépendant vérifie. Chacune a son jumeau C#.
+- **Analyser le graphe** — [SW-11b](SemanticWeb/SW-11b-Analyse-Graphe-Python.ipynb) transforme une vue RDF en graphe NetworkX, extrait un sous-graphe par SPARQL et compare degré, PageRank et centralité d'intermédiarité : une conversion donne une autre vue des données, avec ses gains et ses pertes.
+- **Jumeaux Rust** — [SW-03](SemanticWeb/SW-03-GraphOperations-Rust.ipynb) (opérations de graphes) et [SW-10](SemanticWeb/SW-10-RDFStar-Rust.ipynb) (RDF-Star, avec un moteur SPARQL en mémoire), sur les crates oxigraph.
+- [SW-08](SemanticWeb/SW-08-SHACL-Rust.ipynb) valide un contrat SHACL ; [SW-13](SemanticWeb/SW-13-Reasoners-Rust.ipynb) compare les raisonneurs disponibles et leurs limites ; [SW-14](SemanticWeb/SW-14-Coup-Ontologique-Rust.ipynb) compose validation SHACL, inférence OWL et provenance RDF pour une extension d'ontologie.
+- [README de la série SemanticWeb](SemanticWeb/README.md)
+
+### SmartContracts — logique exécutable sur blockchain
+
+- **Parcours léger** — de SC-00 à SC-27 par parties : origines et installation, Solidity fondamental, Solidity avancé (standards de jetons, DeFi, DAO, abstraction de compte, assistance LLM), tests Foundry, fuzzing et vérification formelle, cryptographie (preuves à divulgation nulle, chiffrement homomorphe, vote vérifiable), chaînes alternatives (Vyper, XRP, Bitcoin Script, Move sur Sui, Solana avec Anchor), déploiement réel, projet final et un épilogue sur la dette et l'irréversibilité (SC-27). Le README de la série propose des parcours plus courts : Solidity intensif, cryptographie, chaînes alternatives, sécurité d'abord.
+- **Pour approfondir** — 2b (bac à sable institutionnel), 7b et 7c (l'invariant de conservation ERC-20 observé sur des traces, puis prouvé au noyau dans le lake `erc20_lean`), 8b (le MEV et les fournisseurs de liquidité hors chaîne : frais, perte non permanente, sandwich, backrun).
+- **Jumeaux** — en C# pour [SC-03](SmartContracts/01-Solidity-Foundation/SC-03-Solidity-Basics-CSharp.ipynb) et [SC-04](SmartContracts/01-Solidity-Foundation/SC-04-Functions-State-CSharp.ipynb) (Nethereum, `solc`, chaîne Anvil locale) ; en Rust pour [SC-21](SmartContracts/05-Alternative-Chains/SC-21-Move-Sui-Rust.ipynb), [SC-22](SmartContracts/05-Alternative-Chains/SC-22-Solana-Anchor-Rust.ipynb) et [SC-23](SmartContracts/06-Real-World/SC-23-Cross-Chain-Rust.ipynb), dont les sorties sont calées sur celles du carnet Python.
+- [README de la série SmartContracts](SmartContracts/README.md)
+
+### SymbolicLearning — apprendre à partir de connaissances
+
+- **Parcours léger** — SL-01 à SL-11 suivent le chapitre 19 d'AIMA jusqu'au capstone : Version Space, apprentissage guidé par la connaissance (EBL, RBL), apprentissage par la pertinence, programmation logique inductive (FOIL), résolution inverse et Progol, moteurs ILP modernes (Aleph, Metagol, Popper, ∂ILP), logique différentiable, ILP sur un graphe de connaissances RDF, LLM proposeur d'hypothèses vérifiées, apprentissage actif d'automates (L* d'Angluin), pipeline neuro-symbolique de bout en bout. SL-12 à SL-15 prolongent vers la recherche : portes logiques différentiables, diagnostic DISCOVER de structures TPR émergentes, découverte d'équations avec AI Feynman, conjectures apprises qu'un solveur CP-SAT prend comme point de départ.
+- **Pour approfondir** — 01b (l'apprentissage PAC formellement, lake `learning_theory_lean` exécuté au noyau), 12b (synthèse logique spectrale : Fourier booléen, poids ternaires, routage par Sinkhorn), 12c (une reproduction qui ne confirme pas le gain mesuré pour Sinkhorn), 13b (les mêmes états cachés relus par un auto-encodeur à dictionnaire creux). Le README de la série ajoute une note de lecture du chapitre 19 et une séance de restitution qui rassemble les exercices par question de discussion.
+- **Jumeaux C#** — de SL-01 à SL-06, puis SL-08, SL-10 et 12b : chacun reprend les algorithmes de son carnet Python et ajoute un pont vers un moteur de production ou un solveur de référence.
+- [README de la série SymbolicLearning](SymbolicLearning/README.md)
 
 ### Hors série
 
