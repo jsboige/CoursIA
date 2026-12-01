@@ -232,6 +232,13 @@ SELF_HOSTED_WORKFLOW_ALLOWLIST = {
     #   repeated-prose-advisory.yml (#17443).
     "notebook-navlink-check.yml",
     "notebook-nav-chain-guard.yml",
+    # 2026-12-01 (lane myia-ai-01:CoursIA-2, issue #24224) : le troisieme
+    #   garde de navigation (deficit de BARRE par dossier). Meme profil que
+    #   les deux soeurs ci-dessus (#13378 tranche 1) : garde Python pur
+    #   (stdlib seule), aucun secret, aucun usage du GITHUB_TOKEN au-dela
+    #   de `contents: read`, garde same-repo dans le job (les PRs de fork
+    #   sont sautees), declencheur `workflow_dispatch` seul.
+    "notebook-nav-coverage-advisory.yml",
     # tranche 3b (#14283, meme decision, meme owner) : suite des gardes PR
     #   pure-Python. Fondue dans la meme PR que 3a -- les scinder aurait produit
     #   un conflit sur cette meme ancre pour zero benefice de relecture.

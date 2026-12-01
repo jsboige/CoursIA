@@ -1,5 +1,7 @@
 # Registres de preuves externes — lire un registre vivant à côté de nos organes
 
+> REFERENCE — vivante — dernière révision 2026-11-30
+
 **Statut** : note de doctrine, pérenne. Issue de rattachement : [#28430](https://github.com/jsboige/CoursIA/issues/28430), jalon 3 (« note de doctrine bornée, aucune modification du harnais »).
 **Mesures** : 25/11/2026, relevees sur `origin/main` = `0731e94382e3e4e787ffc50bba686227a4aa4452`.
 **Nature de la source** : donnée tierce. Aucun compte créé, aucune adhésion, aucun agent branché sur le service du registre. Le contenu est cité et lié, jamais recopié.

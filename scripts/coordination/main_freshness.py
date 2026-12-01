@@ -144,6 +144,7 @@ ORGANES = (
     "scripts/coordination/tapis_attente.py",
     "scripts/coordination/tapis_avance.py",
     "scripts/coordination/tapis_avantages.py",
+    "scripts/coordination/tapis_blocs.py",
     "scripts/coordination/tapis_borne.py",
     "scripts/coordination/tapis_cap_livraisons.py",
     "scripts/coordination/tapis_canon.py",
