@@ -35,11 +35,17 @@ etant portee dans l'artefact). Trois regimes :
   que la seule chose qui bouge soit le regime `n_apprentissage / V`. C'est ce
   balayage qui **encadre** le seuil au lieu de le poser a la main.
 
-Chaque regime a son **temoin negatif apparié** : une **permutation aleatoire
-de la meme source** -- memes tokens, meme marginale, meme longueur, seule la
-structure d'ordre disparait. Un instrument qui y selectionne un ordre > 0
-fabrique de la structure. Le nul i.i.d. uniforme sur le meme alphabet reste
-en reference (c'est le G2 du carnet).
+Chaque regime a **deux temoins negatifs apparies** : une **permutation
+aleatoire de la meme source** -- memes tokens, meme marginale, meme longueur,
+seule la structure d'ordre disparait -- et un **nul i.i.d. apparié a la
+marginale** (meme loi de frequences sur le meme alphabet, aucun ordre). Un
+instrument qui y selectionne un ordre > 0 fabrique de la structure.
+
+Le nul i.i.d. **uniforme** sur le meme alphabet reste en **diagnostic** : il
+n'est pas apparié a la marginale de la source (qui est en Zipf), et son taux
+de faux positifs mesure ce que l'instrument fait sur un nul *non apparié*.
+Il ne peut donc pas **decider** de la discrimination : mesure, il la ferme
+au-dessus de V=64 alors que la structure reelle est encore vue.
 
 Ce qui transite et ce qui ne transite pas est **mesure** (taux par porte, sur
 plusieurs fenetres) -- jamais suppose. Le regime de denombrement
@@ -50,6 +56,7 @@ Usage
 -----
     python MyIA.AI.Notebooks/IIT/ICT-Series/scripts/ict16_axe3_non_jouet.py
     python .../ict16_axe3_non_jouet.py --json
+    python .../ict16_axe3_non_jouet.py --robustesse   # bande sur 6 graines
 
 Ecrit un artefact date dans `ICT-Series/results/ict16/axe3_non_jouet.json`.
 """
@@ -105,8 +112,41 @@ def lire_corpus(rel: str) -> tuple[list[str], str]:
 
 
 def source_iid(n: int, v: int, rng) -> list[int]:
-    """Suite i.i.d. uniforme sur un alphabet de `v` etats (temoin de reference)."""
+    """Suite i.i.d. **uniforme** sur un alphabet de `v` etats.
+
+    Ce n'est PAS un temoin apparié : la marginale de la source reelle est
+    en Zipf, celle-ci est plate. Le taux de faux positifs qu'elle produit
+    mesure donc ce que fait l'instrument sur un nul *non apparié* -- utile
+    comme **diagnostic**, mais incapable de **decider** de la
+    discrimination. Le temoin qui decide est `source_iid_marginale`.
+
+    (Le jouet du carnet garde ce temoin : son G2 est defini ainsi.)
+    """
     return [int(x) for x in rng.integers(0, v, size=n)]
+
+
+def source_iid_marginale(jetons: list, rng) -> list:
+    """Nul i.i.d. **apparié a la marginale** de la source.
+
+    Meme alphabet, meme loi de frequence (tirage i.i.d. **avec
+    remplacement** selon les frequences observees), mais **aucune structure
+    d'ordre** : c'est le meme null que la permutation, mais reechantillone
+    plutot que permute -- la permutation preserve le *multiset* exact,
+    celui-ci preserve la *loi*.
+
+    C'est le temoin qui decide de la discrimination : un instrument qui y
+    selectionne un ordre > 0 fabrique de la structure.
+    """
+    if not jetons:
+        return []
+    comptes: dict = {}
+    for t in jetons:
+        comptes[t] = comptes.get(t, 0) + 1
+    symboles = list(comptes)
+    poids = np.array([comptes[s] for s in symboles], dtype=float)
+    poids /= poids.sum()
+    tirages = rng.choice(len(symboles), size=len(jetons), p=poids)
+    return [symboles[i] for i in tirages]
 
 
 def source_permutee(jetons: list[str], rng) -> list[str]:
@@ -122,7 +162,16 @@ def source_permutee(jetons: list[str], rng) -> list[str]:
 
 
 def fenetres(jetons: list[str], n: int, k: int) -> list[list[str]]:
-    """`k` fenetres de longueur `n`, a decalages deterministes et distincts."""
+    """`k` fenetres de longueur `n`, a decalages deterministes et distincts.
+
+    **La longueur effective est bornee** : `n = max(2, min(n, len(jetons) // 2))`
+    -- une fenetre ne prend jamais plus de la moitie du corpus, et jamais
+    moins de deux jetons. Cette borne **depend du corpus** : sur
+    `CONTRIBUTING.md` (518 jetons) les fenetres font 259 jetons, sur le
+    lexique restreint de `pr-review-context.md` elles font 1 540. Le
+    regime `n_apprentissage / V` depend donc autant de cette borne que du
+    corpus lui-meme : c'est mesure, pas suppose.
+    """
     n = max(2, min(n, len(jetons) // 2))
     pas = max(1, (len(jetons) - n) // max(1, k - 1))
     return [jetons[i * pas: i * pas + n] for i in range(k)]
@@ -175,12 +224,17 @@ def _taux(mesures: list[dict], cle: str, valeur: int) -> float:
 
 def regime(source: list[str], max_order: int | None, n_fenetre: int,
            n_fenetres: int, graine: int) -> dict:
-    """Une source, son temoin negatif apparié, et les taux.
+    """Une source, ses temoins negatifs, et les taux.
 
-    Trois series mesurees, toutes avec `M.fit_markov_order` :
-      - `reel`   : les fenetres de la source ;
-      - `permute`: la meme source, permutee (temoin apparié) ;
-      - `iid`    : suite i.i.d. sur le meme alphabet (temoin de reference).
+    Quatre series mesurees, toutes avec `M.fit_markov_order` :
+      - `reel`     : les fenetres de la source ;
+      - `permute`  : la meme source, permutee (temoin apparié au multiset) ;
+      - `iid_marge`: nul i.i.d. reechantillonne sur la **marginale** de la
+                     fenetre (temoin apparié a la loi) -- c'est lui qui
+                     **decide** de la discrimination ;
+      - `iid_unif` : nul i.i.d. **uniforme** (temoin NON apparié) -- garde en
+                     diagnostic : son taux de faux positifs mesure ce que
+                     fait l'instrument sur un nul de marginale plate.
     """
     rng = np.random.default_rng(graine)
     alphabet = len(set(source))
@@ -193,7 +247,8 @@ def regime(source: list[str], max_order: int | None, n_fenetre: int,
 
     serie_reel = [mesurer(f, max_order) for f in fen]
     serie_perm = [mesurer(source_permutee(f, rng), max_order) for f in fen]
-    serie_iid = [mesurer(source_iid(len(f), alphabet, rng), max_order) for f in fen]
+    serie_marge = [mesurer(source_iid_marginale(f, rng), max_order) for f in fen]
+    serie_unif = [mesurer(source_iid(len(f), alphabet, rng), max_order) for f in fen]
 
     return {
         "alphabet": alphabet,
@@ -222,9 +277,15 @@ def regime(source: list[str], max_order: int | None, n_fenetre: int,
             "ordres_mdl": sorted({m["best_mdl_order"] for m in serie_perm}),
             "taux_ordre_0": _taux(serie_perm, "best_mdl_order", 0),
         },
-        "iid": {
-            "ordres_mdl": sorted({m["best_mdl_order"] for m in serie_iid}),
-            "taux_ordre_0": _taux(serie_iid, "best_mdl_order", 0),
+        # le temoin qui DECIDE : nul apparié a la loi marginale
+        "iid_marge": {
+            "ordres_mdl": sorted({m["best_mdl_order"] for m in serie_marge}),
+            "taux_ordre_0": _taux(serie_marge, "best_mdl_order", 0),
+        },
+        # le temoin NON apparié, garde en diagnostic
+        "iid_unif": {
+            "ordres_mdl": sorted({m["best_mdl_order"] for m in serie_unif}),
+            "taux_ordre_0": _taux(serie_unif, "best_mdl_order", 0),
         },
     }
 
@@ -247,6 +308,7 @@ def balayage_regime(jetons: list[str], n_fenetre: int, n_fenetres: int,
         points.append({
             "V_cible": v,
             "alphabet": reg["alphabet"],
+            "max_order": reg["max_order"],
             "n_apprentissage": reg["regime_denombrement"]["n_apprentissage"],
             "n_apprentissage_sur_V": reg["regime_denombrement"]["n_apprentissage_sur_V"],
             **d,
@@ -288,30 +350,76 @@ def _discrimination(reg: dict) -> dict:
 
     Trois conditions, toutes mesurees :
       - sur la source, il selectionne un ordre > 0 (la structure est vue) ;
-      - sur la PERMUTATION (structure d'ordre detruite, marginale intacte), il
+      - sur la PERMUTATION (structure d'ordre detruite, multiset intact), il
         retombe sur 0 dans toutes les fenetres ;
-      - sur le nul i.i.d. (le temoin G2 du carnet), il retombe sur 0 aussi.
+      - sur le nul i.i.d. **apparié a la marginale** (meme loi de
+        frequence, aucun ordre), il retombe sur 0 aussi.
+
+    Le nul i.i.d. **uniforme** n'est pas apparié : la marginale de la prose
+    est en Zipf, celle d'un nul uniforme est plate. Son taux de faux
+    positifs est reporte en diagnostic (`taux_iid_unif_ordre_0`) -- il
+    mesure ce que fait l'instrument sur un nul non apparié, et ne peut donc
+    pas decider de la discrimination.
     """
     reels = reg["reel"]["ordre_mdl_par_fenetre"]
     voit = sum(1 for o in reels if o > 0) > len(reels) / 2
     permute_nul = reg["permute"]["taux_ordre_0"] == 1.0
-    iid_nul = reg["iid"]["taux_ordre_0"] == 1.0
+    iid_nul = reg["iid_marge"]["taux_ordre_0"] == 1.0
     if not voit:
         cause = "structure non vue sur la source reelle"
     elif not permute_nul:
         cause = "l'instrument se declenche sur la permutation appariée"
     elif not iid_nul:
-        cause = "l'instrument se declenche sur le nul i.i.d."
+        cause = "l'instrument se declenche sur le nul i.i.d. apparié a la marginale"
     else:
         cause = ""
     return {
         "discrimination": bool(voit and permute_nul and iid_nul),
         "voit_la_structure": voit,
         "taux_permute_ordre_0": reg["permute"]["taux_ordre_0"],
-        "taux_iid_ordre_0": reg["iid"]["taux_ordre_0"],
+        "taux_iid_marge_ordre_0": reg["iid_marge"]["taux_ordre_0"],
+        "taux_iid_unif_ordre_0": reg["iid_unif"]["taux_ordre_0"],
         "ordres_reel": reels,
         "cause_echec": cause,
     }
+
+
+def _cle_regime(p: dict) -> tuple:
+    """L'identite d'un regime mesure.
+
+    Deux points sont le **meme regime** quand ils portent le meme corpus,
+    le meme alphabet, le meme ordre maximal et le meme regime de
+    denombrement. C'est ce qui permet de reconnaitre un doublon sans le
+    nommer a la main.
+    """
+    return (p["corpus"], p["alphabet"], p["max_order"], p["n_apprentissage_sur_V"])
+
+
+def _dedoublonner(points: list[dict]) -> tuple[list[dict], list[dict]]:
+    """Retire les regimes comptes deux fois, en designant le doublon.
+
+    `lexique_restreint` (V=32, ordre maximal derive du regime) et
+    `balayage_V32` (V=32, ordre maximal fixe a 1) mesurent le meme
+    regime des que l'ordre derive vaut 1 -- ce que le harnais mesure.
+    Compter les deux gonflerait le nombre de regimes tenus : le doublon
+    est **designe**, jamais supprime en silence.
+    """
+    vus: dict[tuple, dict] = {}
+    distincts: list[dict] = []
+    doublons: list[dict] = []
+    for p in points:
+        cle = _cle_regime(p)
+        if cle in vus:
+            doublons.append({
+                "corpus": p["corpus"],
+                "regime": p["regime"],
+                "doublon_de": vus[cle]["regime"],
+                "n_apprentissage_sur_V": p["n_apprentissage_sur_V"],
+            })
+            continue
+        vus[cle] = p
+        distincts.append(p)
+    return distincts, doublons
 
 
 def verdict(points: list[dict]) -> dict:
@@ -403,9 +511,48 @@ def verdict(points: list[dict]) -> dict:
     }
 
 
+GRAINES_ROBUSTESSE = (11, 1, 2, 3, 4, 5)
+
+
+def robustesse_bande(graines: tuple[int, ...] = GRAINES_ROBUSTESSE) -> dict:
+    """La bande tient-elle sur d'autres graines que celle du harnais ?
+
+    Une graine fixe ne prouve pas une bande : elle prouve un point. On
+    rejoue le balayage du regime de denombrement sur plusieurs graines et
+    on regarde quels `(corpus, V)` discriminent a **chaque** tirage -- le
+    noyau de la bande est ce qui survit a tous les tirages.
+
+    Mesure en memoire : n'ecrit pas l'artefact.
+    """
+    par_graine: dict[int, list[str]] = {}
+    for graine in graines:
+        tenus: list[str] = []
+        for cle, rel in CORPUS:
+            jetons, _ = lire_corpus(rel)
+            for pt in balayage_regime(jetons, N_FENETRE, FENETRES_REEL, graine):
+                if pt["discrimination"]:
+                    tenus.append(f"{cle}/V{pt['V_cible']}")
+        par_graine[graine] = tenus
+    if not par_graine:
+        return {"graines": [], "noyau": [], "vues_au_moins_une_graine": []}
+    noyau = set(par_graine[graines[0]])
+    vues = set(par_graine[graines[0]])
+    for g in graines[1:]:
+        noyau &= set(par_graine[g])
+        vues |= set(par_graine[g])
+    return {
+        "graines": list(graines),
+        "discriminants_par_graine": {str(g): v for g, v in par_graine.items()},
+        "noyau": sorted(noyau),
+        "vues_au_moins_une_graine": sorted(vues),
+    }
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--json", action="store_true", help="sortie JSON")
+    p.add_argument("--robustesse", action="store_true",
+                   help="rejoue la bande sur plusieurs graines et l'ecrit dans l'artefact")
     args = p.parse_args(argv)
 
     rapport: dict = {
@@ -443,13 +590,27 @@ def main(argv: list[str] | None = None) -> int:
                 "regime": nom,
                 "V_cible": reg["alphabet"],
                 "alphabet": reg["alphabet"],
+                "max_order": reg["max_order"],
                 "n_apprentissage_sur_V": reg["regime_denombrement"]["n_apprentissage_sur_V"],
                 **d,
             })
         for pt in rapport[cle]["balayage"]:
             points.append({"corpus": cle, "regime": f"balayage_V{pt['V_cible']}", **pt})
+    points_distincts, doublons = _dedoublonner(points)
     rapport["points"] = points
-    rapport["verdict"] = verdict(points)
+    rapport["points_distincts"] = points_distincts
+    rapport["doublons"] = doublons
+    rapport["verdict"] = verdict(points_distincts)
+    if args.robustesse:
+        rapport["robustesse"] = robustesse_bande()
+    if doublons:
+        rapport["verdict"]["lecture"] += (
+            " ("
+            + str(len(doublons))
+            + " regime(s) mesure(s) deux fois ont ete dedoublonnes : "
+            + ", ".join(f"{d['corpus']}/{d['regime']} == {d['doublon_de']}" for d in doublons)
+            + ")"
+        )
 
     if args.json:
         print(json.dumps(rapport, indent=2, ensure_ascii=False))
@@ -484,8 +645,10 @@ def _afficher(r: dict) -> None:
                   f"(par fenetre {reg['reel']['ordre_mdl_par_fenetre']})")
             print(f"      permute (apparié) : ordres MDL vus {reg['permute']['ordres_mdl']} "
                   f"-- taux d'ordre 0 : {reg['permute']['taux_ordre_0']:.0%}")
-            print(f"      i.i.d. (reference)              -- taux d'ordre 0 : "
-                  f"{reg['iid']['taux_ordre_0']:.0%}")
+            print(f"      i.i.d. apparié (marginale) -- taux d'ordre 0 : "
+                  f"{reg['iid_marge']['taux_ordre_0']:.0%}   (decide)")
+            print(f"      i.i.d. uniforme (non apparié) -- taux d'ordre 0 : "
+                  f"{reg['iid_unif']['taux_ordre_0']:.0%}   (diagnostic)")
         bal = b["balayage"]
         if bal:
             detail = " | ".join(
@@ -500,9 +663,18 @@ def _afficher(r: dict) -> None:
         print(f"  {pt['corpus']:<12}{pt['regime']:<20}{pt['alphabet']:>6}"
               f"{pt['n_apprentissage_sur_V']:>9}  {pt['discrimination']}"
               f"  (reel {pt['ordres_reel']}, permute->0 {pt['taux_permute_ordre_0']:.0%}, "
-              f"i.i.d.->0 {pt['taux_iid_ordre_0']:.0%})"
+              f"i.i.d. apparié->0 {pt['taux_iid_marge_ordre_0']:.0%}, "
+              f"i.i.d. uniforme->0 {pt['taux_iid_unif_ordre_0']:.0%})"
               + (f"  <- {pt['cause_echec']}" if pt.get("cause_echec") else ""))
     print(f"\n{r['verdict']['lecture']}")
+    print(f"  monotonie de la discrimination : {r['verdict']['monotone']} "
+          f"(une lampe qui s'eteint apres s'etre allumee = une bande, pas un seuil)")
+    for d in r.get("doublons", []):
+        print(f"  doublon retire : {d['corpus']}/{d['regime']} == {d['doublon_de']}")
+    rob = r.get("robustesse")
+    if rob:
+        print(f"  robustesse sur les graines {rob['graines']} : "
+              f"noyau = {', '.join(rob['noyau']) or '(vide)'}")
 
 
 if __name__ == "__main__":

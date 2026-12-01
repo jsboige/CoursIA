@@ -1,5 +1,5 @@
 {
-  "genere_at": "2026-12-01T10:05:33Z",
+  "genere_at": "2026-12-01T11:33:25Z",
   "instrument": "ict.mdl.fit_markov_order",
   "issue": 20300,
   "carnet": "ICT-16-MDLTwoPartCode-Python.ipynb",
@@ -61,7 +61,13 @@
         ],
         "taux_ordre_0": 0.0
       },
-      "iid": {
+      "iid_marge": {
+        "ordres_mdl": [
+          1
+        ],
+        "taux_ordre_0": 0.0
+      },
+      "iid_unif": {
         "ordres_mdl": [
           1
         ],
@@ -109,7 +115,14 @@
         ],
         "taux_ordre_0": 0.2
       },
-      "iid": {
+      "iid_marge": {
+        "ordres_mdl": [
+          0,
+          1
+        ],
+        "taux_ordre_0": 0.8
+      },
+      "iid_unif": {
         "ordres_mdl": [
           1
         ],
@@ -120,12 +133,14 @@
       {
         "V_cible": 16,
         "alphabet": 16,
+        "max_order": 1,
         "n_apprentissage": 90,
         "n_apprentissage_sur_V": 5.62,
         "discrimination": false,
         "voit_la_structure": true,
         "taux_permute_ordre_0": 0.4,
-        "taux_iid_ordre_0": 0.0,
+        "taux_iid_marge_ordre_0": 1.0,
+        "taux_iid_unif_ordre_0": 0.2,
         "ordres_reel": [
           1,
           1,
@@ -138,12 +153,14 @@
       {
         "V_cible": 24,
         "alphabet": 24,
+        "max_order": 1,
         "n_apprentissage": 111,
         "n_apprentissage_sur_V": 4.62,
         "discrimination": false,
         "voit_la_structure": true,
         "taux_permute_ordre_0": 0.6,
-        "taux_iid_ordre_0": 0.0,
+        "taux_iid_marge_ordre_0": 0.6,
+        "taux_iid_unif_ordre_0": 0.0,
         "ordres_reel": [
           1,
           1,
@@ -156,12 +173,14 @@
       {
         "V_cible": 32,
         "alphabet": 32,
+        "max_order": 1,
         "n_apprentissage": 129,
         "n_apprentissage_sur_V": 4.03,
         "discrimination": false,
         "voit_la_structure": true,
         "taux_permute_ordre_0": 0.2,
-        "taux_iid_ordre_0": 0.0,
+        "taux_iid_marge_ordre_0": 0.8,
+        "taux_iid_unif_ordre_0": 0.0,
         "ordres_reel": [
           1,
           1,
@@ -174,12 +193,14 @@
       {
         "V_cible": 48,
         "alphabet": 48,
+        "max_order": 1,
         "n_apprentissage": 158,
         "n_apprentissage_sur_V": 3.29,
         "discrimination": false,
         "voit_la_structure": true,
         "taux_permute_ordre_0": 0.0,
-        "taux_iid_ordre_0": 0.0,
+        "taux_iid_marge_ordre_0": 0.6,
+        "taux_iid_unif_ordre_0": 0.0,
         "ordres_reel": [
           1,
           1,
@@ -192,12 +213,14 @@
       {
         "V_cible": 64,
         "alphabet": 64,
+        "max_order": 1,
         "n_apprentissage": 181,
         "n_apprentissage_sur_V": 2.83,
         "discrimination": false,
         "voit_la_structure": true,
         "taux_permute_ordre_0": 0.0,
-        "taux_iid_ordre_0": 0.0,
+        "taux_iid_marge_ordre_0": 0.2,
+        "taux_iid_unif_ordre_0": 0.0,
         "ordres_reel": [
           1,
           1,
@@ -210,12 +233,14 @@
       {
         "V_cible": 96,
         "alphabet": 96,
+        "max_order": 1,
         "n_apprentissage": 216,
         "n_apprentissage_sur_V": 2.25,
         "discrimination": false,
         "voit_la_structure": true,
         "taux_permute_ordre_0": 0.0,
-        "taux_iid_ordre_0": 0.0,
+        "taux_iid_marge_ordre_0": 0.4,
+        "taux_iid_unif_ordre_0": 0.0,
         "ordres_reel": [
           1,
           1,
@@ -228,12 +253,14 @@
       {
         "V_cible": 128,
         "alphabet": 128,
+        "max_order": 1,
         "n_apprentissage": 240,
         "n_apprentissage_sur_V": 1.88,
         "discrimination": false,
         "voit_la_structure": true,
         "taux_permute_ordre_0": 0.0,
-        "taux_iid_ordre_0": 0.0,
+        "taux_iid_marge_ordre_0": 0.2,
+        "taux_iid_unif_ordre_0": 0.0,
         "ordres_reel": [
           1,
           1,
@@ -289,7 +316,13 @@
         ],
         "taux_ordre_0": 1.0
       },
-      "iid": {
+      "iid_marge": {
+        "ordres_mdl": [
+          0
+        ],
+        "taux_ordre_0": 1.0
+      },
+      "iid_unif": {
         "ordres_mdl": [
           1
         ],
@@ -337,7 +370,13 @@
         ],
         "taux_ordre_0": 1.0
       },
-      "iid": {
+      "iid_marge": {
+        "ordres_mdl": [
+          0
+        ],
+        "taux_ordre_0": 1.0
+      },
+      "iid_unif": {
         "ordres_mdl": [
           0
         ],
@@ -348,12 +387,14 @@
       {
         "V_cible": 16,
         "alphabet": 16,
+        "max_order": 1,
         "n_apprentissage": 583,
         "n_apprentissage_sur_V": 36.44,
         "discrimination": false,
         "voit_la_structure": false,
         "taux_permute_ordre_0": 1.0,
-        "taux_iid_ordre_0": 1.0,
+        "taux_iid_marge_ordre_0": 1.0,
+        "taux_iid_unif_ordre_0": 1.0,
         "ordres_reel": [
           0,
           0,
@@ -366,12 +407,14 @@
       {
         "V_cible": 24,
         "alphabet": 24,
+        "max_order": 1,
         "n_apprentissage": 694,
         "n_apprentissage_sur_V": 28.92,
         "discrimination": false,
         "voit_la_structure": false,
         "taux_permute_ordre_0": 1.0,
-        "taux_iid_ordre_0": 1.0,
+        "taux_iid_marge_ordre_0": 1.0,
+        "taux_iid_unif_ordre_0": 1.0,
         "ordres_reel": [
           0,
           0,
@@ -384,12 +427,14 @@
       {
         "V_cible": 32,
         "alphabet": 32,
+        "max_order": 1,
         "n_apprentissage": 770,
         "n_apprentissage_sur_V": 24.06,
         "discrimination": true,
         "voit_la_structure": true,
         "taux_permute_ordre_0": 1.0,
-        "taux_iid_ordre_0": 1.0,
+        "taux_iid_marge_ordre_0": 1.0,
+        "taux_iid_unif_ordre_0": 1.0,
         "ordres_reel": [
           1,
           1,
@@ -402,12 +447,14 @@
       {
         "V_cible": 48,
         "alphabet": 48,
+        "max_order": 1,
         "n_apprentissage": 886,
         "n_apprentissage_sur_V": 18.46,
         "discrimination": true,
         "voit_la_structure": true,
         "taux_permute_ordre_0": 1.0,
-        "taux_iid_ordre_0": 1.0,
+        "taux_iid_marge_ordre_0": 1.0,
+        "taux_iid_unif_ordre_0": 1.0,
         "ordres_reel": [
           1,
           1,
@@ -420,12 +467,14 @@
       {
         "V_cible": 64,
         "alphabet": 64,
+        "max_order": 1,
         "n_apprentissage": 977,
         "n_apprentissage_sur_V": 15.27,
-        "discrimination": false,
+        "discrimination": true,
         "voit_la_structure": true,
         "taux_permute_ordre_0": 1.0,
-        "taux_iid_ordre_0": 0.4,
+        "taux_iid_marge_ordre_0": 1.0,
+        "taux_iid_unif_ordre_0": 0.2,
         "ordres_reel": [
           1,
           1,
@@ -433,17 +482,19 @@
           1,
           1
         ],
-        "cause_echec": "l'instrument se declenche sur le nul i.i.d."
+        "cause_echec": ""
       },
       {
         "V_cible": 96,
         "alphabet": 96,
+        "max_order": 1,
         "n_apprentissage": 1115,
         "n_apprentissage_sur_V": 11.61,
-        "discrimination": false,
+        "discrimination": true,
         "voit_la_structure": true,
         "taux_permute_ordre_0": 1.0,
-        "taux_iid_ordre_0": 0.0,
+        "taux_iid_marge_ordre_0": 1.0,
+        "taux_iid_unif_ordre_0": 0.0,
         "ordres_reel": [
           1,
           1,
@@ -451,17 +502,19 @@
           1,
           1
         ],
-        "cause_echec": "l'instrument se declenche sur le nul i.i.d."
+        "cause_echec": ""
       },
       {
         "V_cible": 128,
         "alphabet": 128,
+        "max_order": 1,
         "n_apprentissage": 1214,
         "n_apprentissage_sur_V": 9.48,
-        "discrimination": false,
+        "discrimination": true,
         "voit_la_structure": true,
         "taux_permute_ordre_0": 1.0,
-        "taux_iid_ordre_0": 0.0,
+        "taux_iid_marge_ordre_0": 1.0,
+        "taux_iid_unif_ordre_0": 0.0,
         "ordres_reel": [
           1,
           1,
@@ -469,7 +522,7 @@
           1,
           1
         ],
-        "cause_echec": "l'instrument se declenche sur le nul i.i.d."
+        "cause_echec": ""
       }
     ]
   },
@@ -479,11 +532,13 @@
       "regime": "alphabet_complet",
       "V_cible": 644,
       "alphabet": 644,
+      "max_order": 1,
       "n_apprentissage_sur_V": 0.61,
       "discrimination": false,
       "voit_la_structure": true,
       "taux_permute_ordre_0": 0.0,
-      "taux_iid_ordre_0": 0.0,
+      "taux_iid_marge_ordre_0": 0.0,
+      "taux_iid_unif_ordre_0": 0.0,
       "ordres_reel": [
         1,
         1,
@@ -498,11 +553,13 @@
       "regime": "lexique_restreint",
       "V_cible": 32,
       "alphabet": 32,
+      "max_order": 1,
       "n_apprentissage_sur_V": 4.03,
       "discrimination": false,
       "voit_la_structure": true,
       "taux_permute_ordre_0": 0.2,
-      "taux_iid_ordre_0": 0.0,
+      "taux_iid_marge_ordre_0": 0.8,
+      "taux_iid_unif_ordre_0": 0.0,
       "ordres_reel": [
         1,
         1,
@@ -517,12 +574,14 @@
       "regime": "balayage_V16",
       "V_cible": 16,
       "alphabet": 16,
+      "max_order": 1,
       "n_apprentissage": 90,
       "n_apprentissage_sur_V": 5.62,
       "discrimination": false,
       "voit_la_structure": true,
       "taux_permute_ordre_0": 0.4,
-      "taux_iid_ordre_0": 0.0,
+      "taux_iid_marge_ordre_0": 1.0,
+      "taux_iid_unif_ordre_0": 0.2,
       "ordres_reel": [
         1,
         1,
@@ -537,12 +596,14 @@
       "regime": "balayage_V24",
       "V_cible": 24,
       "alphabet": 24,
+      "max_order": 1,
       "n_apprentissage": 111,
       "n_apprentissage_sur_V": 4.62,
       "discrimination": false,
       "voit_la_structure": true,
       "taux_permute_ordre_0": 0.6,
-      "taux_iid_ordre_0": 0.0,
+      "taux_iid_marge_ordre_0": 0.6,
+      "taux_iid_unif_ordre_0": 0.0,
       "ordres_reel": [
         1,
         1,
@@ -557,12 +618,14 @@
       "regime": "balayage_V32",
       "V_cible": 32,
       "alphabet": 32,
+      "max_order": 1,
       "n_apprentissage": 129,
       "n_apprentissage_sur_V": 4.03,
       "discrimination": false,
       "voit_la_structure": true,
       "taux_permute_ordre_0": 0.2,
-      "taux_iid_ordre_0": 0.0,
+      "taux_iid_marge_ordre_0": 0.8,
+      "taux_iid_unif_ordre_0": 0.0,
       "ordres_reel": [
         1,
         1,
@@ -577,12 +640,14 @@
       "regime": "balayage_V48",
       "V_cible": 48,
       "alphabet": 48,
+      "max_order": 1,
       "n_apprentissage": 158,
       "n_apprentissage_sur_V": 3.29,
       "discrimination": false,
       "voit_la_structure": true,
       "taux_permute_ordre_0": 0.0,
-      "taux_iid_ordre_0": 0.0,
+      "taux_iid_marge_ordre_0": 0.6,
+      "taux_iid_unif_ordre_0": 0.0,
       "ordres_reel": [
         1,
         1,
@@ -597,12 +662,14 @@
       "regime": "balayage_V64",
       "V_cible": 64,
       "alphabet": 64,
+      "max_order": 1,
       "n_apprentissage": 181,
       "n_apprentissage_sur_V": 2.83,
       "discrimination": false,
       "voit_la_structure": true,
       "taux_permute_ordre_0": 0.0,
-      "taux_iid_ordre_0": 0.0,
+      "taux_iid_marge_ordre_0": 0.2,
+      "taux_iid_unif_ordre_0": 0.0,
       "ordres_reel": [
         1,
         1,
@@ -617,12 +684,14 @@
       "regime": "balayage_V96",
       "V_cible": 96,
       "alphabet": 96,
+      "max_order": 1,
       "n_apprentissage": 216,
       "n_apprentissage_sur_V": 2.25,
       "discrimination": false,
       "voit_la_structure": true,
       "taux_permute_ordre_0": 0.0,
-      "taux_iid_ordre_0": 0.0,
+      "taux_iid_marge_ordre_0": 0.4,
+      "taux_iid_unif_ordre_0": 0.0,
       "ordres_reel": [
         1,
         1,
@@ -637,12 +706,14 @@
       "regime": "balayage_V128",
       "V_cible": 128,
       "alphabet": 128,
+      "max_order": 1,
       "n_apprentissage": 240,
       "n_apprentissage_sur_V": 1.88,
       "discrimination": false,
       "voit_la_structure": true,
       "taux_permute_ordre_0": 0.0,
-      "taux_iid_ordre_0": 0.0,
+      "taux_iid_marge_ordre_0": 0.2,
+      "taux_iid_unif_ordre_0": 0.0,
       "ordres_reel": [
         1,
         1,
@@ -657,11 +728,13 @@
       "regime": "alphabet_complet",
       "V_cible": 1797,
       "alphabet": 1797,
+      "max_order": 1,
       "n_apprentissage_sur_V": 1.11,
       "discrimination": false,
       "voit_la_structure": false,
       "taux_permute_ordre_0": 1.0,
-      "taux_iid_ordre_0": 0.0,
+      "taux_iid_marge_ordre_0": 1.0,
+      "taux_iid_unif_ordre_0": 0.0,
       "ordres_reel": [
         0,
         0,
@@ -676,11 +749,13 @@
       "regime": "lexique_restreint",
       "V_cible": 32,
       "alphabet": 32,
+      "max_order": 1,
       "n_apprentissage_sur_V": 24.06,
       "discrimination": true,
       "voit_la_structure": true,
       "taux_permute_ordre_0": 1.0,
-      "taux_iid_ordre_0": 1.0,
+      "taux_iid_marge_ordre_0": 1.0,
+      "taux_iid_unif_ordre_0": 1.0,
       "ordres_reel": [
         1,
         1,
@@ -695,12 +770,14 @@
       "regime": "balayage_V16",
       "V_cible": 16,
       "alphabet": 16,
+      "max_order": 1,
       "n_apprentissage": 583,
       "n_apprentissage_sur_V": 36.44,
       "discrimination": false,
       "voit_la_structure": false,
       "taux_permute_ordre_0": 1.0,
-      "taux_iid_ordre_0": 1.0,
+      "taux_iid_marge_ordre_0": 1.0,
+      "taux_iid_unif_ordre_0": 1.0,
       "ordres_reel": [
         0,
         0,
@@ -715,12 +792,14 @@
       "regime": "balayage_V24",
       "V_cible": 24,
       "alphabet": 24,
+      "max_order": 1,
       "n_apprentissage": 694,
       "n_apprentissage_sur_V": 28.92,
       "discrimination": false,
       "voit_la_structure": false,
       "taux_permute_ordre_0": 1.0,
-      "taux_iid_ordre_0": 1.0,
+      "taux_iid_marge_ordre_0": 1.0,
+      "taux_iid_unif_ordre_0": 1.0,
       "ordres_reel": [
         0,
         0,
@@ -735,12 +814,14 @@
       "regime": "balayage_V32",
       "V_cible": 32,
       "alphabet": 32,
+      "max_order": 1,
       "n_apprentissage": 770,
       "n_apprentissage_sur_V": 24.06,
       "discrimination": true,
       "voit_la_structure": true,
       "taux_permute_ordre_0": 1.0,
-      "taux_iid_ordre_0": 1.0,
+      "taux_iid_marge_ordre_0": 1.0,
+      "taux_iid_unif_ordre_0": 1.0,
       "ordres_reel": [
         1,
         1,
@@ -755,12 +836,14 @@
       "regime": "balayage_V48",
       "V_cible": 48,
       "alphabet": 48,
+      "max_order": 1,
       "n_apprentissage": 886,
       "n_apprentissage_sur_V": 18.46,
       "discrimination": true,
       "voit_la_structure": true,
       "taux_permute_ordre_0": 1.0,
-      "taux_iid_ordre_0": 1.0,
+      "taux_iid_marge_ordre_0": 1.0,
+      "taux_iid_unif_ordre_0": 1.0,
       "ordres_reel": [
         1,
         1,
@@ -775,12 +858,14 @@
       "regime": "balayage_V64",
       "V_cible": 64,
       "alphabet": 64,
+      "max_order": 1,
       "n_apprentissage": 977,
       "n_apprentissage_sur_V": 15.27,
-      "discrimination": false,
+      "discrimination": true,
       "voit_la_structure": true,
       "taux_permute_ordre_0": 1.0,
-      "taux_iid_ordre_0": 0.4,
+      "taux_iid_marge_ordre_0": 1.0,
+      "taux_iid_unif_ordre_0": 0.2,
       "ordres_reel": [
         1,
         1,
@@ -788,19 +873,21 @@
         1,
         1
       ],
-      "cause_echec": "l'instrument se declenche sur le nul i.i.d."
+      "cause_echec": ""
     },
     {
       "corpus": "reel_long",
       "regime": "balayage_V96",
       "V_cible": 96,
       "alphabet": 96,
+      "max_order": 1,
       "n_apprentissage": 1115,
       "n_apprentissage_sur_V": 11.61,
-      "discrimination": false,
+      "discrimination": true,
       "voit_la_structure": true,
       "taux_permute_ordre_0": 1.0,
-      "taux_iid_ordre_0": 0.0,
+      "taux_iid_marge_ordre_0": 1.0,
+      "taux_iid_unif_ordre_0": 0.0,
       "ordres_reel": [
         1,
         1,
@@ -808,19 +895,21 @@
         1,
         1
       ],
-      "cause_echec": "l'instrument se declenche sur le nul i.i.d."
+      "cause_echec": ""
     },
     {
       "corpus": "reel_long",
       "regime": "balayage_V128",
       "V_cible": 128,
       "alphabet": 128,
+      "max_order": 1,
       "n_apprentissage": 1214,
       "n_apprentissage_sur_V": 9.48,
-      "discrimination": false,
+      "discrimination": true,
       "voit_la_structure": true,
       "taux_permute_ordre_0": 1.0,
-      "taux_iid_ordre_0": 0.0,
+      "taux_iid_marge_ordre_0": 1.0,
+      "taux_iid_unif_ordre_0": 0.0,
       "ordres_reel": [
         1,
         1,
@@ -828,7 +917,371 @@
         1,
         1
       ],
-      "cause_echec": "l'instrument se declenche sur le nul i.i.d."
+      "cause_echec": ""
+    }
+  ],
+  "points_distincts": [
+    {
+      "corpus": "reel_court",
+      "regime": "alphabet_complet",
+      "V_cible": 644,
+      "alphabet": 644,
+      "max_order": 1,
+      "n_apprentissage_sur_V": 0.61,
+      "discrimination": false,
+      "voit_la_structure": true,
+      "taux_permute_ordre_0": 0.0,
+      "taux_iid_marge_ordre_0": 0.0,
+      "taux_iid_unif_ordre_0": 0.0,
+      "ordres_reel": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cause_echec": "l'instrument se declenche sur la permutation appariée"
+    },
+    {
+      "corpus": "reel_court",
+      "regime": "lexique_restreint",
+      "V_cible": 32,
+      "alphabet": 32,
+      "max_order": 1,
+      "n_apprentissage_sur_V": 4.03,
+      "discrimination": false,
+      "voit_la_structure": true,
+      "taux_permute_ordre_0": 0.2,
+      "taux_iid_marge_ordre_0": 0.8,
+      "taux_iid_unif_ordre_0": 0.0,
+      "ordres_reel": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cause_echec": "l'instrument se declenche sur la permutation appariée"
+    },
+    {
+      "corpus": "reel_court",
+      "regime": "balayage_V16",
+      "V_cible": 16,
+      "alphabet": 16,
+      "max_order": 1,
+      "n_apprentissage": 90,
+      "n_apprentissage_sur_V": 5.62,
+      "discrimination": false,
+      "voit_la_structure": true,
+      "taux_permute_ordre_0": 0.4,
+      "taux_iid_marge_ordre_0": 1.0,
+      "taux_iid_unif_ordre_0": 0.2,
+      "ordres_reel": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cause_echec": "l'instrument se declenche sur la permutation appariée"
+    },
+    {
+      "corpus": "reel_court",
+      "regime": "balayage_V24",
+      "V_cible": 24,
+      "alphabet": 24,
+      "max_order": 1,
+      "n_apprentissage": 111,
+      "n_apprentissage_sur_V": 4.62,
+      "discrimination": false,
+      "voit_la_structure": true,
+      "taux_permute_ordre_0": 0.6,
+      "taux_iid_marge_ordre_0": 0.6,
+      "taux_iid_unif_ordre_0": 0.0,
+      "ordres_reel": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cause_echec": "l'instrument se declenche sur la permutation appariée"
+    },
+    {
+      "corpus": "reel_court",
+      "regime": "balayage_V48",
+      "V_cible": 48,
+      "alphabet": 48,
+      "max_order": 1,
+      "n_apprentissage": 158,
+      "n_apprentissage_sur_V": 3.29,
+      "discrimination": false,
+      "voit_la_structure": true,
+      "taux_permute_ordre_0": 0.0,
+      "taux_iid_marge_ordre_0": 0.6,
+      "taux_iid_unif_ordre_0": 0.0,
+      "ordres_reel": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cause_echec": "l'instrument se declenche sur la permutation appariée"
+    },
+    {
+      "corpus": "reel_court",
+      "regime": "balayage_V64",
+      "V_cible": 64,
+      "alphabet": 64,
+      "max_order": 1,
+      "n_apprentissage": 181,
+      "n_apprentissage_sur_V": 2.83,
+      "discrimination": false,
+      "voit_la_structure": true,
+      "taux_permute_ordre_0": 0.0,
+      "taux_iid_marge_ordre_0": 0.2,
+      "taux_iid_unif_ordre_0": 0.0,
+      "ordres_reel": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cause_echec": "l'instrument se declenche sur la permutation appariée"
+    },
+    {
+      "corpus": "reel_court",
+      "regime": "balayage_V96",
+      "V_cible": 96,
+      "alphabet": 96,
+      "max_order": 1,
+      "n_apprentissage": 216,
+      "n_apprentissage_sur_V": 2.25,
+      "discrimination": false,
+      "voit_la_structure": true,
+      "taux_permute_ordre_0": 0.0,
+      "taux_iid_marge_ordre_0": 0.4,
+      "taux_iid_unif_ordre_0": 0.0,
+      "ordres_reel": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cause_echec": "l'instrument se declenche sur la permutation appariée"
+    },
+    {
+      "corpus": "reel_court",
+      "regime": "balayage_V128",
+      "V_cible": 128,
+      "alphabet": 128,
+      "max_order": 1,
+      "n_apprentissage": 240,
+      "n_apprentissage_sur_V": 1.88,
+      "discrimination": false,
+      "voit_la_structure": true,
+      "taux_permute_ordre_0": 0.0,
+      "taux_iid_marge_ordre_0": 0.2,
+      "taux_iid_unif_ordre_0": 0.0,
+      "ordres_reel": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cause_echec": "l'instrument se declenche sur la permutation appariée"
+    },
+    {
+      "corpus": "reel_long",
+      "regime": "alphabet_complet",
+      "V_cible": 1797,
+      "alphabet": 1797,
+      "max_order": 1,
+      "n_apprentissage_sur_V": 1.11,
+      "discrimination": false,
+      "voit_la_structure": false,
+      "taux_permute_ordre_0": 1.0,
+      "taux_iid_marge_ordre_0": 1.0,
+      "taux_iid_unif_ordre_0": 0.0,
+      "ordres_reel": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "cause_echec": "structure non vue sur la source reelle"
+    },
+    {
+      "corpus": "reel_long",
+      "regime": "lexique_restreint",
+      "V_cible": 32,
+      "alphabet": 32,
+      "max_order": 1,
+      "n_apprentissage_sur_V": 24.06,
+      "discrimination": true,
+      "voit_la_structure": true,
+      "taux_permute_ordre_0": 1.0,
+      "taux_iid_marge_ordre_0": 1.0,
+      "taux_iid_unif_ordre_0": 1.0,
+      "ordres_reel": [
+        1,
+        1,
+        0,
+        1,
+        1
+      ],
+      "cause_echec": ""
+    },
+    {
+      "corpus": "reel_long",
+      "regime": "balayage_V16",
+      "V_cible": 16,
+      "alphabet": 16,
+      "max_order": 1,
+      "n_apprentissage": 583,
+      "n_apprentissage_sur_V": 36.44,
+      "discrimination": false,
+      "voit_la_structure": false,
+      "taux_permute_ordre_0": 1.0,
+      "taux_iid_marge_ordre_0": 1.0,
+      "taux_iid_unif_ordre_0": 1.0,
+      "ordres_reel": [
+        0,
+        0,
+        0,
+        1,
+        1
+      ],
+      "cause_echec": "structure non vue sur la source reelle"
+    },
+    {
+      "corpus": "reel_long",
+      "regime": "balayage_V24",
+      "V_cible": 24,
+      "alphabet": 24,
+      "max_order": 1,
+      "n_apprentissage": 694,
+      "n_apprentissage_sur_V": 28.92,
+      "discrimination": false,
+      "voit_la_structure": false,
+      "taux_permute_ordre_0": 1.0,
+      "taux_iid_marge_ordre_0": 1.0,
+      "taux_iid_unif_ordre_0": 1.0,
+      "ordres_reel": [
+        0,
+        0,
+        0,
+        1,
+        1
+      ],
+      "cause_echec": "structure non vue sur la source reelle"
+    },
+    {
+      "corpus": "reel_long",
+      "regime": "balayage_V48",
+      "V_cible": 48,
+      "alphabet": 48,
+      "max_order": 1,
+      "n_apprentissage": 886,
+      "n_apprentissage_sur_V": 18.46,
+      "discrimination": true,
+      "voit_la_structure": true,
+      "taux_permute_ordre_0": 1.0,
+      "taux_iid_marge_ordre_0": 1.0,
+      "taux_iid_unif_ordre_0": 1.0,
+      "ordres_reel": [
+        1,
+        1,
+        0,
+        1,
+        1
+      ],
+      "cause_echec": ""
+    },
+    {
+      "corpus": "reel_long",
+      "regime": "balayage_V64",
+      "V_cible": 64,
+      "alphabet": 64,
+      "max_order": 1,
+      "n_apprentissage": 977,
+      "n_apprentissage_sur_V": 15.27,
+      "discrimination": true,
+      "voit_la_structure": true,
+      "taux_permute_ordre_0": 1.0,
+      "taux_iid_marge_ordre_0": 1.0,
+      "taux_iid_unif_ordre_0": 0.2,
+      "ordres_reel": [
+        1,
+        1,
+        0,
+        1,
+        1
+      ],
+      "cause_echec": ""
+    },
+    {
+      "corpus": "reel_long",
+      "regime": "balayage_V96",
+      "V_cible": 96,
+      "alphabet": 96,
+      "max_order": 1,
+      "n_apprentissage": 1115,
+      "n_apprentissage_sur_V": 11.61,
+      "discrimination": true,
+      "voit_la_structure": true,
+      "taux_permute_ordre_0": 1.0,
+      "taux_iid_marge_ordre_0": 1.0,
+      "taux_iid_unif_ordre_0": 0.0,
+      "ordres_reel": [
+        1,
+        1,
+        0,
+        1,
+        1
+      ],
+      "cause_echec": ""
+    },
+    {
+      "corpus": "reel_long",
+      "regime": "balayage_V128",
+      "V_cible": 128,
+      "alphabet": 128,
+      "max_order": 1,
+      "n_apprentissage": 1214,
+      "n_apprentissage_sur_V": 9.48,
+      "discrimination": true,
+      "voit_la_structure": true,
+      "taux_permute_ordre_0": 1.0,
+      "taux_iid_marge_ordre_0": 1.0,
+      "taux_iid_unif_ordre_0": 0.0,
+      "ordres_reel": [
+        1,
+        1,
+        0,
+        1,
+        1
+      ],
+      "cause_echec": ""
+    }
+  ],
+  "doublons": [
+    {
+      "corpus": "reel_court",
+      "regime": "balayage_V32",
+      "doublon_de": "lexique_restreint",
+      "n_apprentissage_sur_V": 4.03
+    },
+    {
+      "corpus": "reel_long",
+      "regime": "balayage_V32",
+      "doublon_de": "lexique_restreint",
+      "n_apprentissage_sur_V": 24.06
     }
   ],
   "verdict": {
@@ -838,11 +1291,13 @@
         "regime": "alphabet_complet",
         "V_cible": 644,
         "alphabet": 644,
+        "max_order": 1,
         "n_apprentissage_sur_V": 0.61,
         "discrimination": false,
         "voit_la_structure": true,
         "taux_permute_ordre_0": 0.0,
-        "taux_iid_ordre_0": 0.0,
+        "taux_iid_marge_ordre_0": 0.0,
+        "taux_iid_unif_ordre_0": 0.0,
         "ordres_reel": [
           1,
           1,
@@ -857,11 +1312,13 @@
         "regime": "alphabet_complet",
         "V_cible": 1797,
         "alphabet": 1797,
+        "max_order": 1,
         "n_apprentissage_sur_V": 1.11,
         "discrimination": false,
         "voit_la_structure": false,
         "taux_permute_ordre_0": 1.0,
-        "taux_iid_ordre_0": 0.0,
+        "taux_iid_marge_ordre_0": 1.0,
+        "taux_iid_unif_ordre_0": 0.0,
         "ordres_reel": [
           0,
           0,
@@ -876,12 +1333,14 @@
         "regime": "balayage_V128",
         "V_cible": 128,
         "alphabet": 128,
+        "max_order": 1,
         "n_apprentissage": 240,
         "n_apprentissage_sur_V": 1.88,
         "discrimination": false,
         "voit_la_structure": true,
         "taux_permute_ordre_0": 0.0,
-        "taux_iid_ordre_0": 0.0,
+        "taux_iid_marge_ordre_0": 0.2,
+        "taux_iid_unif_ordre_0": 0.0,
         "ordres_reel": [
           1,
           1,
@@ -896,12 +1355,14 @@
         "regime": "balayage_V96",
         "V_cible": 96,
         "alphabet": 96,
+        "max_order": 1,
         "n_apprentissage": 216,
         "n_apprentissage_sur_V": 2.25,
         "discrimination": false,
         "voit_la_structure": true,
         "taux_permute_ordre_0": 0.0,
-        "taux_iid_ordre_0": 0.0,
+        "taux_iid_marge_ordre_0": 0.4,
+        "taux_iid_unif_ordre_0": 0.0,
         "ordres_reel": [
           1,
           1,
@@ -916,12 +1377,14 @@
         "regime": "balayage_V64",
         "V_cible": 64,
         "alphabet": 64,
+        "max_order": 1,
         "n_apprentissage": 181,
         "n_apprentissage_sur_V": 2.83,
         "discrimination": false,
         "voit_la_structure": true,
         "taux_permute_ordre_0": 0.0,
-        "taux_iid_ordre_0": 0.0,
+        "taux_iid_marge_ordre_0": 0.2,
+        "taux_iid_unif_ordre_0": 0.0,
         "ordres_reel": [
           1,
           1,
@@ -936,12 +1399,14 @@
         "regime": "balayage_V48",
         "V_cible": 48,
         "alphabet": 48,
+        "max_order": 1,
         "n_apprentissage": 158,
         "n_apprentissage_sur_V": 3.29,
         "discrimination": false,
         "voit_la_structure": true,
         "taux_permute_ordre_0": 0.0,
-        "taux_iid_ordre_0": 0.0,
+        "taux_iid_marge_ordre_0": 0.6,
+        "taux_iid_unif_ordre_0": 0.0,
         "ordres_reel": [
           1,
           1,
@@ -956,31 +1421,13 @@
         "regime": "lexique_restreint",
         "V_cible": 32,
         "alphabet": 32,
+        "max_order": 1,
         "n_apprentissage_sur_V": 4.03,
         "discrimination": false,
         "voit_la_structure": true,
         "taux_permute_ordre_0": 0.2,
-        "taux_iid_ordre_0": 0.0,
-        "ordres_reel": [
-          1,
-          1,
-          1,
-          1,
-          1
-        ],
-        "cause_echec": "l'instrument se declenche sur la permutation appariée"
-      },
-      {
-        "corpus": "reel_court",
-        "regime": "balayage_V32",
-        "V_cible": 32,
-        "alphabet": 32,
-        "n_apprentissage": 129,
-        "n_apprentissage_sur_V": 4.03,
-        "discrimination": false,
-        "voit_la_structure": true,
-        "taux_permute_ordre_0": 0.2,
-        "taux_iid_ordre_0": 0.0,
+        "taux_iid_marge_ordre_0": 0.8,
+        "taux_iid_unif_ordre_0": 0.0,
         "ordres_reel": [
           1,
           1,
@@ -995,12 +1442,14 @@
         "regime": "balayage_V24",
         "V_cible": 24,
         "alphabet": 24,
+        "max_order": 1,
         "n_apprentissage": 111,
         "n_apprentissage_sur_V": 4.62,
         "discrimination": false,
         "voit_la_structure": true,
         "taux_permute_ordre_0": 0.6,
-        "taux_iid_ordre_0": 0.0,
+        "taux_iid_marge_ordre_0": 0.6,
+        "taux_iid_unif_ordre_0": 0.0,
         "ordres_reel": [
           1,
           1,
@@ -1015,12 +1464,14 @@
         "regime": "balayage_V16",
         "V_cible": 16,
         "alphabet": 16,
+        "max_order": 1,
         "n_apprentissage": 90,
         "n_apprentissage_sur_V": 5.62,
         "discrimination": false,
         "voit_la_structure": true,
         "taux_permute_ordre_0": 0.4,
-        "taux_iid_ordre_0": 0.0,
+        "taux_iid_marge_ordre_0": 1.0,
+        "taux_iid_unif_ordre_0": 0.2,
         "ordres_reel": [
           1,
           1,
@@ -1035,12 +1486,14 @@
         "regime": "balayage_V128",
         "V_cible": 128,
         "alphabet": 128,
+        "max_order": 1,
         "n_apprentissage": 1214,
         "n_apprentissage_sur_V": 9.48,
-        "discrimination": false,
+        "discrimination": true,
         "voit_la_structure": true,
         "taux_permute_ordre_0": 1.0,
-        "taux_iid_ordre_0": 0.0,
+        "taux_iid_marge_ordre_0": 1.0,
+        "taux_iid_unif_ordre_0": 0.0,
         "ordres_reel": [
           1,
           1,
@@ -1048,19 +1501,21 @@
           1,
           1
         ],
-        "cause_echec": "l'instrument se declenche sur le nul i.i.d."
+        "cause_echec": ""
       },
       {
         "corpus": "reel_long",
         "regime": "balayage_V96",
         "V_cible": 96,
         "alphabet": 96,
+        "max_order": 1,
         "n_apprentissage": 1115,
         "n_apprentissage_sur_V": 11.61,
-        "discrimination": false,
+        "discrimination": true,
         "voit_la_structure": true,
         "taux_permute_ordre_0": 1.0,
-        "taux_iid_ordre_0": 0.0,
+        "taux_iid_marge_ordre_0": 1.0,
+        "taux_iid_unif_ordre_0": 0.0,
         "ordres_reel": [
           1,
           1,
@@ -1068,19 +1523,21 @@
           1,
           1
         ],
-        "cause_echec": "l'instrument se declenche sur le nul i.i.d."
+        "cause_echec": ""
       },
       {
         "corpus": "reel_long",
         "regime": "balayage_V64",
         "V_cible": 64,
         "alphabet": 64,
+        "max_order": 1,
         "n_apprentissage": 977,
         "n_apprentissage_sur_V": 15.27,
-        "discrimination": false,
+        "discrimination": true,
         "voit_la_structure": true,
         "taux_permute_ordre_0": 1.0,
-        "taux_iid_ordre_0": 0.4,
+        "taux_iid_marge_ordre_0": 1.0,
+        "taux_iid_unif_ordre_0": 0.2,
         "ordres_reel": [
           1,
           1,
@@ -1088,19 +1545,21 @@
           1,
           1
         ],
-        "cause_echec": "l'instrument se declenche sur le nul i.i.d."
+        "cause_echec": ""
       },
       {
         "corpus": "reel_long",
         "regime": "balayage_V48",
         "V_cible": 48,
         "alphabet": 48,
+        "max_order": 1,
         "n_apprentissage": 886,
         "n_apprentissage_sur_V": 18.46,
         "discrimination": true,
         "voit_la_structure": true,
         "taux_permute_ordre_0": 1.0,
-        "taux_iid_ordre_0": 1.0,
+        "taux_iid_marge_ordre_0": 1.0,
+        "taux_iid_unif_ordre_0": 1.0,
         "ordres_reel": [
           1,
           1,
@@ -1115,31 +1574,13 @@
         "regime": "lexique_restreint",
         "V_cible": 32,
         "alphabet": 32,
+        "max_order": 1,
         "n_apprentissage_sur_V": 24.06,
         "discrimination": true,
         "voit_la_structure": true,
         "taux_permute_ordre_0": 1.0,
-        "taux_iid_ordre_0": 1.0,
-        "ordres_reel": [
-          1,
-          1,
-          0,
-          1,
-          1
-        ],
-        "cause_echec": ""
-      },
-      {
-        "corpus": "reel_long",
-        "regime": "balayage_V32",
-        "V_cible": 32,
-        "alphabet": 32,
-        "n_apprentissage": 770,
-        "n_apprentissage_sur_V": 24.06,
-        "discrimination": true,
-        "voit_la_structure": true,
-        "taux_permute_ordre_0": 1.0,
-        "taux_iid_ordre_0": 1.0,
+        "taux_iid_marge_ordre_0": 1.0,
+        "taux_iid_unif_ordre_0": 1.0,
         "ordres_reel": [
           1,
           1,
@@ -1154,12 +1595,14 @@
         "regime": "balayage_V24",
         "V_cible": 24,
         "alphabet": 24,
+        "max_order": 1,
         "n_apprentissage": 694,
         "n_apprentissage_sur_V": 28.92,
         "discrimination": false,
         "voit_la_structure": false,
         "taux_permute_ordre_0": 1.0,
-        "taux_iid_ordre_0": 1.0,
+        "taux_iid_marge_ordre_0": 1.0,
+        "taux_iid_unif_ordre_0": 1.0,
         "ordres_reel": [
           0,
           0,
@@ -1174,12 +1617,14 @@
         "regime": "balayage_V16",
         "V_cible": 16,
         "alphabet": 16,
+        "max_order": 1,
         "n_apprentissage": 583,
         "n_apprentissage_sur_V": 36.44,
         "discrimination": false,
         "voit_la_structure": false,
         "taux_permute_ordre_0": 1.0,
-        "taux_iid_ordre_0": 1.0,
+        "taux_iid_marge_ordre_0": 1.0,
+        "taux_iid_unif_ordre_0": 1.0,
         "ordres_reel": [
           0,
           0,
@@ -1190,12 +1635,82 @@
         "cause_echec": "structure non vue sur la source reelle"
       }
     ],
-    "n_regimes_tenus": 3,
-    "n_regimes_echoues": 15,
-    "seuil_bas_tenu": 18.46,
+    "n_regimes_tenus": 5,
+    "n_regimes_echoues": 11,
+    "seuil_bas_tenu": 9.48,
     "seuil_haut_tenu": 24.06,
     "seuil_haut_echoue": 36.44,
     "monotone": false,
-    "lecture": "L'axe 3 NE SE TRANSPORTE PAS inconditionnellement : la discrimination ne tient que dans une **bande** du regime de denombrement (n_apprentissage/V entre 18.46 et 24.06), et elle echoue des deux cotes. En dessous (jusqu'a 0.61) : reel_court : l'instrument se declenche sur la permutation appariée ; reel_long : structure non vue sur la source reelle, l'instrument se declenche sur le nul i.i.d.. Au-dessus (jusqu'a 36.44) : reel_long : structure non vue sur la source reelle. Le(s) corpus qui n'atteignent pas la bande (reel_court : n_app/V max = 5.62) ne peuvent donc pas recevoir le verdict du jouet. Le verdict SAIN du jouet est donc une lecture **conditionnelle**, et la condition est le regime de denombrement, pas la source."
+    "lecture": "L'axe 3 NE SE TRANSPORTE PAS inconditionnellement : la discrimination ne tient que dans une **bande** du regime de denombrement (n_apprentissage/V entre 9.48 et 24.06), et elle echoue des deux cotes. En dessous (jusqu'a 0.61) : reel_court : l'instrument se declenche sur la permutation appariée ; reel_long : structure non vue sur la source reelle. Au-dessus (jusqu'a 36.44) : reel_long : structure non vue sur la source reelle. Le(s) corpus qui n'atteignent pas la bande (reel_court : n_app/V max = 5.62) ne peuvent donc pas recevoir le verdict du jouet. Le verdict SAIN du jouet est donc une lecture **conditionnelle**, et la condition est le regime de denombrement, pas la source. (2 regime(s) mesure(s) deux fois ont ete dedoublonnes : reel_court/balayage_V32 == lexique_restreint, reel_long/balayage_V32 == lexique_restreint)"
+  },
+  "robustesse": {
+    "graines": [
+      11,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "discriminants_par_graine": {
+      "11": [
+        "reel_long/V32",
+        "reel_long/V48",
+        "reel_long/V64",
+        "reel_long/V96",
+        "reel_long/V128"
+      ],
+      "1": [
+        "reel_long/V32",
+        "reel_long/V48",
+        "reel_long/V64",
+        "reel_long/V96",
+        "reel_long/V128"
+      ],
+      "2": [
+        "reel_long/V32",
+        "reel_long/V48",
+        "reel_long/V64",
+        "reel_long/V96",
+        "reel_long/V128"
+      ],
+      "3": [
+        "reel_court/V16",
+        "reel_long/V32",
+        "reel_long/V48",
+        "reel_long/V64",
+        "reel_long/V96",
+        "reel_long/V128"
+      ],
+      "4": [
+        "reel_long/V32",
+        "reel_long/V48",
+        "reel_long/V64",
+        "reel_long/V96",
+        "reel_long/V128"
+      ],
+      "5": [
+        "reel_long/V32",
+        "reel_long/V48",
+        "reel_long/V64",
+        "reel_long/V96",
+        "reel_long/V128"
+      ]
+    },
+    "noyau": [
+      "reel_long/V128",
+      "reel_long/V32",
+      "reel_long/V48",
+      "reel_long/V64",
+      "reel_long/V96"
+    ],
+    "vues_au_moins_une_graine": [
+      "reel_court/V16",
+      "reel_long/V128",
+      "reel_long/V32",
+      "reel_long/V48",
+      "reel_long/V64",
+      "reel_long/V96"
+    ]
   }
 }
