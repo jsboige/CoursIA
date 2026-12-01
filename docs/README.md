@@ -40,6 +40,7 @@ Documentation vivante, active et liée depuis CLAUDE.md / `.claude/rules/`.
 | [reference/procedures-recurrentes.md](reference/procedures-recurrentes.md) | Workflow PR, dispatch, validation, pré-commit |
 | [reference/architecture_mcp_roo.md](reference/architecture_mcp_roo.md) | Cycle de vie, logs et diagnostic des serveurs MCP (l'inventaire des 15 outils roo-state-manager vit en amont : [HARNESS-OVERVIEW.md](https://github.com/jsboige/roo-extensions/blob/main/docs/harness/HARNESS-OVERVIEW.md) §2) |
 | [reference/kernels-runtime.md](reference/kernels-runtime.md) | .NET, Python, WSL, conda envs |
+| [reference/kernel-gateway-bridge.md](reference/kernel-gateway-bridge.md) | Contrat du pont kernel_gateway — lanceur du Jupyter Kernel Gateway (invariants de sécurité, CLI, chaque point cite le code) — issue #28965 |
 | [reference/env-python-reparation.md](reference/env-python-reparation.md) | Réparation environnements Python |
 | [reference/STABLE_SNAPSHOT.md](reference/STABLE_SNAPSHOT.md) | Matrice d'état d'exécution des carnets — snapshot canonique, régénéré selon le plan H.7 (prescriptions P1/P4 de [regles-validation-detail.md](reference/regles-validation-detail.md)) ; déplacé de la racine du dépôt, fenêtre 1 de #13751 |
 | [reference/claude-code-config.md](reference/claude-code-config.md) | Agents, skills, rules, model selection |
@@ -101,12 +102,14 @@ Documentation vivante, active et liée depuis CLAUDE.md / `.claude/rules/`.
 | [reference/notebook-quantitative-prose.md](reference/notebook-quantitative-prose.md) | Valeurs quantitatives en prose de notebook — détail de la règle C.5 |
 | [reference/picker-delaisse-detail.md](reference/picker-delaisse-detail.md) | Picker delaisse — verification FIRSTHAND (detail) |
 | [reference/tapis-rapide.md](reference/tapis-rapide.md) | Tapis rapide (#22983) — voie légère du tirage des grains : la commande, les écarts, les poids, les non-reprises de l'ancienne voie |
+| [reference/tapis-historique.md](reference/tapis-historique.md) | Tapis — tout l'historique (vingt versions), les modes d'échec et le mécanisme consolidé sur l'échéance (#29540) ; à lire avant toute retouche du tapis |
 | [reference/prevalidation-dossier-order-detail.md](reference/prevalidation-dossier-order-detail.md) | Prévalidation — pourquoi l'ordre compte, et ce que la tête vient périmer |
 | [reference/sota-verdicts-detail.md](reference/sota-verdicts-detail.md) | SOTA — détail : mandat verbatim, incidents d'axes, mesures anti-fabrication |
 | [reference/submodule-maintenance-detail.md](reference/submodule-maintenance-detail.md) | Sous-modules — détail : état vérifié, incidents et mesures datées |
 | [reference/variation-protocol-detail.md](reference/variation-protocol-detail.md) | Protocole de variation — détail, justifications mesurées, incidents fondateurs |
 | [reference/subagent-launch-detail.md](reference/subagent-launch-detail.md) | Lancement des sous-agents — détail : mesure (713 appels, refus d'isolation), conduite après un refus, plafond de 20, et ce qui relève de la machine. Détail de `.claude/rules/model-delegation.md` (points 8-9) |
 | [reference/github-access-policy.md](reference/github-access-policy.md) | Politique d'accès GitHub — arbre des usages, quotas et révocation (#27124, proposition) |
+| [reference/derived-pages-cron.md](reference/derived-pages-cron.md) | Pages à propriétaire — régénération sur `main` : le cron `derived-pages-cron` remet le census Pyodide et les pages Lean dérivées au canonique (voie 2 de #28841, la voie 1 étant le ratchet base/tête de `scripts/ci/freshness_attribution.py`) ; modèle de livraison par PR de longue durée, piège du clone tronqué, invariants gardés par `scripts/tests/test_derived_pages_cron_workflow.py` |
 
 ### Outils & méthodologie (docs/reference/)
 
@@ -268,6 +271,7 @@ Suivi d'origine, par livrable : grille des trois régimes de lecture #7399 · ma
 | [ict/hoffman-interface-distillation.md](ict/hoffman-interface-distillation.md) | Case 11 — Hoffman interface theory : toy falsifiable en 2-bit |
 | [ict/ict12-valence-note-de-conception.md](ict/ict12-valence-note-de-conception.md) | Note de conception — tranche ICT-12 « Valence / Animats » : pourquoi le regroupement en `ICT-12/` suit l'escalier valence → animat, mouvement et validation |
 | [ict/ict14-freenergy-note-de-conception.md](ict/ict14-freenergy-note-de-conception.md) | Note de conception du palier 09 (ICT-14) — déplacement de la famille ICT-14 en sous-série `ICT-Series/ICT-14-FreeEnergySurprise/` (#20298) |
+| [ict/contrat-falsifiabilite-strate6.md](ict/contrat-falsifiabilite-strate6.md) | Contrat de falsifiabilité de la thèse unificatrice (strate 6) — promotion en doc durable du fil de #7291 : consigne les prédictions/bandes/verdicts, prend aucune décision de clôture (§ 8 → arbitrage ai-01 / user) |
 
 ### Pré-enregistrements, distillations et prototypes (docs/ict/)
 

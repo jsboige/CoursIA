@@ -220,6 +220,13 @@ python scripts/league_core_series.py --out <traces>/20365-league-core/core-equit
     --closes-dir <traces>/20365-league-core/closes
 ```
 
+Les candidates d'ombre `etf-rotation` (#28992) et `canary-rotation` (#29376) n'ont pas non plus de trace QC. `scripts/league_local_series.py` rejoue leur point d'entrée d'ombre (`replay`) et écrit leur `series.csv`. Ce sont des comptes en euros : par défaut, la série est convertie en USD, mêmes positions valorisées en dollars, pour que la matrice ne mesure pas le change EUR/USD en même temps que la stratégie. `--account eur` garde la lecture d'un investisseur en euros, en sensibilité.
+
+```bash
+python scripts/league_local_series.py etf-rotation --end <fin exclue> \
+    --out <traces>/28992-etf-rotation/strategy --closes-dir <traces>/28992-etf-rotation/closes
+```
+
 ## Cadence
 
 Un passage par mois, à la première séance du mois. Chaque passage est une PR qui ne touche que `passes.csv`. Elle cite la sortie de `validate` et le dossier des séries.
