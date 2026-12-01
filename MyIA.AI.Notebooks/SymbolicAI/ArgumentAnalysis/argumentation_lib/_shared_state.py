@@ -1195,7 +1195,23 @@ class UnifiedAnalysisState(RhetoricalAnalysisState):
         Both are computed JVM-free over the ``supports`` edges, so they are
         populated even on the honest-degraded path. Default to empty lists so
         callers that pre-date the insight store an honest "none detected".
+
+        CoursIA adaptation (#16457, lot 2): no producer in this repository
+        filled the two fields, so they stayed empty at every call. When a
+        field is left ``None`` it is now computed here from ``supports``, by
+        the vendored module ``_bipolar_insight``. A list passed by the caller
+        is stored as given.
         """
+        if support_cycles is None or articulation_points is None:
+            from argumentation_lib._bipolar_insight import (
+                detect_support_articulation_points,
+                detect_support_cycles,
+            )
+
+        if support_cycles is None:
+            support_cycles = detect_support_cycles(supports)
+        if articulation_points is None:
+            articulation_points = detect_support_articulation_points(supports)
         bp_id = self._generate_id("bipolar", self.bipolar_results)
         entry = {
             "id": bp_id,

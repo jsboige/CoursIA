@@ -238,7 +238,7 @@ def test_le_pire_cas_tient_dans_la_borne_de_la_commande(monkeypatch, capsys):
 
 # --- 3. le repli reel ---------------------------------------------------------
 
-def test_le_repli_reel_sert_le_cache_dans_la_borne(monkeypatch, tmp_path, capsys):
+def test_le_repli_reel_sert_cache_recent_et_refuse_cache_perime(monkeypatch, tmp_path, capsys):
     """Reseau coupe : le repli chronologique rend la main par le cache local.
 
     Le repli ne lit JAMAIS le reseau (invariant I2) : il sert le cache, dans
@@ -261,7 +261,17 @@ def test_le_repli_reel_sert_le_cache_dans_la_borne(monkeypatch, tmp_path, capsys
     rapport = json.loads(capture.out)
     assert rapport["voie"] == "repli"
     assert rapport["grains"], "le repli doit servir une file"
+    assert "reseau indisponible" in capture.err
+    assert "cache_age=" in capture.err and "lu_a=" in capture.err
     assert ecoule < BUDGET + 3.0
+    _cache_repli(tmp_path, monkeypatch, [9101, 9102, 9103])
+    cache_path = tapis_repli.chemin_cache(tmp_path, 45)
+    stale = json.loads(cache_path.read_text(encoding="utf-8"))
+    stale["_epoch"] = time.time() - 13 * 3600
+    cache_path.write_text(json.dumps(stale), encoding="utf-8")
+    with pytest.raises(gh_bulk.LectureIncomplete, match="ni cache local exploitable"):
+        tapis_repli.replir(LANE, 3, NOW, 45, "graine", Path("."),
+                            echeance=time.monotonic() + 10)
 
 
 def test_le_repli_apres_l_echeance_ne_sert_rien():
