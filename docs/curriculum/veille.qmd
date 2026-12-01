@@ -3,7 +3,7 @@ title: "Veille et parcours : lire une annonce"
 description: "Un relevé daté relie une source extérieure aux notions du curriculum sans confondre annonce et preuve."
 ---
 
-[Retour aux parcours](docs/parcours.qmd) · [Carte des prérequis](docs/curriculum/prerequis.qmd)
+[Retour aux parcours](../parcours.qmd) · [Carte des prérequis](prerequis.qmd)
 
 ## Pourquoi cette veille ?
 
@@ -31,7 +31,7 @@ Le relevé de chaque carte est daté : une carte datée mais non re-mesurée vau
 
 **Niveau de preuve : 1 — déclaration.** La source décrit un dispositif et des verdicts ; elle ne publie pas, dans le relevé consulté, l'énoncé d'un théorème que la flotte pourrait lire. Rien dans cette carte ne vaut démonstration de P ≠ NP.
 
-**Ce que cela éclaire.** La distinction entre un énoncé soumis à une vérification formelle et une exploration limitée fait écho à la notion [preuve formelle contre simulation](docs/curriculum/taxonomy/gametheory.json), identifiant stable `ba0eb1e7-e2ba-46e1-b2ae-4985354e01c4`. Elle est enseignée dans [ChoixSocial-01 : théorème d'Arrow](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-01-Arrow-Impossibility-Theorem-Python.ipynb), cellule `d1e2f3a4`. Les deux problèmes sont distincts : ce rapprochement aide à questionner la portée d'une preuve, il ne fait pas du choix social un prérequis de P contre NP.
+**Ce que cela éclaire.** La distinction entre un énoncé soumis à une vérification formelle et une exploration limitée fait écho à la notion [preuve formelle contre simulation](taxonomy/gametheory.json), identifiant stable `ba0eb1e7-e2ba-46e1-b2ae-4985354e01c4`. Elle est enseignée dans [ChoixSocial-01 : théorème d'Arrow](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-01-Arrow-Impossibility-Theorem-Python.ipynb), cellule `d1e2f3a4`. Les deux problèmes sont distincts : ce rapprochement aide à questionner la portée d'une preuve, il ne fait pas du choix social un prérequis de P contre NP.
 
 **Relation : éclairer.**
 
@@ -47,7 +47,7 @@ Le relevé de chaque carte est daté : une carte datée mais non re-mesurée vau
 
 **Niveau de preuve : 2 — énoncé vérifiable.** Le théorème 1.1 et le corollaire 1.2 sont formulés, donc citables ; la preuve n'est ni rejouée ni relue par la flotte, et le dépôt Lean n'a pas été **construit** par elle. La source précise d'ailleurs elle-même que les preuves « were found and written by AI. No human mathematician has checked the proofs » (p. 11) et que la question de savoir si les énoncés disent bien ce qu'on leur prête « was judged only by AI readers » (p. 66). Ce que la carte atteste, c'est la **formulation** et le **degré de confiance que la source elle-même déclare** — pas la validité du théorème.
 
-**Ce que cela éclaire.** Une borne inférieure de taille de circuit est une **impossibilité établie par construction**, non par énumération des cas : c'est le degré 2 de la notion [insatisfiabilité comme preuve d'impossibilité](docs/curriculum/taxonomy/gametheory.json), identifiant stable `f4e576d9-8dc9-4826-9da0-7ea9cd4f4f54`, enseignée dans [ChoixSocial-04 : agrégation calculatoire et SAT](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-04-Computational-Aggregation-SAT-Z3-Python.ipynb), cellule `49250c74`. Elle rejoint aussi [preuve formelle contre simulation](docs/curriculum/taxonomy/gametheory.json) (`ba0eb1e7-e2ba-46e1-b2ae-4985354e01c4`) : une formalisation en Lean est une preuve dont l'énoncé se lit, et c'est cette lisibilité — non une autorité de l'auteur — qui fait la différence.
+**Ce que cela éclaire.** Une borne inférieure de taille de circuit est une **impossibilité établie par construction**, non par énumération des cas : c'est le degré 2 de la notion [insatisfiabilité comme preuve d'impossibilité](taxonomy/gametheory.json), identifiant stable `f4e576d9-8dc9-4826-9da0-7ea9cd4f4f54`, enseignée dans [ChoixSocial-04 : agrégation calculatoire et SAT](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-04-Computational-Aggregation-SAT-Z3-Python.ipynb), cellule `49250c74`. Elle rejoint aussi [preuve formelle contre simulation](taxonomy/gametheory.json) (`ba0eb1e7-e2ba-46e1-b2ae-4985354e01c4`) : une formalisation en Lean est une preuve dont l'énoncé se lit, et c'est cette lisibilité — non une autorité de l'auteur — qui fait la différence.
 
 **Relation : éclairer**, et **avoir donné lieu à** une distillation suivie dans [l'issue #28329](https://github.com/jsboige/CoursIA/issues/28329).
 
@@ -67,7 +67,7 @@ Le relevé de chaque carte est daté : une carte datée mais non re-mesurée vau
 Relevé du **29 novembre 2026**, sur la branche principale.
 
 - **Dans ce sens** — chaque identifiant de notion cité est résolu contre les taxonomies de `docs/curriculum/taxonomy/` ; chaque lien relatif de cette page existe dans l'arbre (`docs/parcours.qmd`, `docs/curriculum/prerequis.qmd`, `docs/curriculum/taxonomy/gametheory.json`) ; chaque lien vers un carnet pointe un fichier présent dans l'arbre.
-- **Dans l'autre sens** — [le parcours](docs/parcours.qmd) renvoie à cette page (section « Curriculum », lien vers `../veille-curriculum.qmd`), et cette page renvoie au parcours et à la [carte des prérequis](docs/curriculum/prerequis.qmd) : les deux navigations sont réciproques.
+- **Dans l'autre sens** — [le parcours](../parcours.qmd) renvoie à cette page (section « Curriculum », lien vers `curriculum/veille.qmd`), et cette page renvoie au parcours et à la [carte des prérequis](prerequis.qmd) : les deux navigations sont réciproques.
 - **Ce que la vérification ne couvre pas** — les liens HTTP externes ne sont pas testés ; les états GitHub cités (PRs, issues) sont des relevés datés, à relire avant usage ; le rendu de la page est produit par la chaîne de rendu du dépôt, pas par cette page.
 
 ## Limites de la page
