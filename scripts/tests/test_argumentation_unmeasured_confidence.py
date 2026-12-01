@@ -63,6 +63,9 @@ def _load_models():
 
 
 def _load_plugin():
+    # Independent of test order: never rely on _load_models having run first.
+    if str(ARGUMENT_ANALYSIS_DIR) not in sys.path:
+        sys.path.insert(0, str(ARGUMENT_ANALYSIS_DIR))
     try:
         import semantic_kernel  # noqa: F401
 

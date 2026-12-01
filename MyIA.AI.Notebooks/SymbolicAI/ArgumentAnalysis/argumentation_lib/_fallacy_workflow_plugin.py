@@ -1029,7 +1029,7 @@ class FallacyWorkflowPlugin:
                             supersession_tracker.register(
                                 current_pk,
                                 leaf_depth,
-                                lr.get("confidence"),
+                                fallacy_measured_fields(lr)[0],
                             )
                         return IdentifiedFallacy(
                             fallacy_type=lr.get("name", lr.get("name_fr", leaf_name)),
@@ -1249,7 +1249,7 @@ class FallacyWorkflowPlugin:
                     supersession_tracker.register(
                         confirmed_pk,
                         confirmed_depth,
-                        confirm_result.get("confidence"),
+                        fallacy_measured_fields(confirm_result)[0],
                     )
 
                 return IdentifiedFallacy(
