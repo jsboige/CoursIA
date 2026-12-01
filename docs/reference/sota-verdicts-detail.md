@@ -155,7 +155,7 @@ Toute série, pas seulement `IIT/` — le défaut existe partout (« un notebook
 Ligne(s) 25 d'origine, verbatim :
 
 ```text
-Une **copie pédagogique déclarée** (montrer comment marche Dung en 30 lignes) est légitime : elle se déclare par **une phrase dans le body** (« copie pédagogique déclarée, motif : … ») et satisfait alors les questions 1-2 par construction. Jamais de skip silencieux ; une copie déclarée qui **dure** (plusieurs notebooks consommateurs) devient une extraction à demander à la série source (question 3) — cf. le cas Greffe2/STRIPS, contrôle positif de l'audit 2026-09-10.
+Une **copie pédagogique déclarée** (montrer comment marche Dung en quelques lignes) est légitime : elle se déclare par **une phrase dans le body** (« copie pédagogique déclarée, motif : … ») et satisfait alors les questions 1-2 par construction. Jamais de skip silencieux ; une copie déclarée qui **dure** (plusieurs notebooks consommateurs) devient une extraction à demander à la série source (question 3) — cf. le cas Greffe2/STRIPS, contrôle positif de l'audit 2026-09-10.
 ```
 
 ### slim-29600-organ-wikilink
