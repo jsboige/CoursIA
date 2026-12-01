@@ -297,3 +297,57 @@ def test_check_run_state_run_gh_sert_le_304(monkeypatch):
     monkeypatch.setattr(m.gh_etag, "conditional_get", _echec)
     with pytest.raises(RuntimeError):
         m._run_gh(["api", "repos/jsboige/CoursIA/pulls/7"])
+
+
+def test_le_store_partage_survit_aux_lectures_en_parallele(tmp_path, monkeypatch):
+    """#29333 : le store de l'ETag est partage par plusieurs lectures EN
+    PARALLELE (la passe de `check_issue_concerns.py` lit 8 fils a la fois).
+
+    Sans verrou, l'eviction (`store.pop(next(iter(store)))`) court contre la
+    mutation d'un autre thread : `RuntimeError: dictionary keys changed
+    during iteration`. Mesure sur la fenetre reelle (779 issues) : 512 issues
+    INCONNUES avec l'ETag actif, **0** avec `COURSIA_GH_ETAG=0`.
+
+    Le temoin rend la course **deterministe** : le store cede la main au
+    moment de creer l'iterateur, donc la mutation d'un autre thread tombe
+    entre la creation de l'iterateur et sa lecture.
+    """
+    import threading
+    import time
+
+    class _StoreTortille(dict):
+        """Un dict dont l'iteration cede la main : le store peut changer
+        ENTRE la creation de l'iterateur et sa lecture."""
+
+        def __iter__(self):
+            it = super().__iter__()
+            time.sleep(0.01)  # cede la main : le store change sous nos pieds
+            return it
+
+    store = _StoreTortille()
+    monkeypatch.setattr(gh_etag, "MAX_ENTRIES", 2)
+    monkeypatch.setattr(gh_etag, "_load_store", lambda: store)
+
+    def _faux(cmd, **kwargs):
+        path = cmd[-1]
+        return subprocess.CompletedProcess(
+            cmd, 0,
+            stdout=f'HTTP/2.0 200 OK\nEtag: W/"x"\n\n{{"path": "{path}"}}',
+            stderr="")
+
+    monkeypatch.setattr(gh_etag.subprocess, "run", _faux)
+
+    erreurs: list[Exception] = []
+
+    def _worker(i: int) -> None:
+        try:
+            gh_etag.conditional_get(f"repos/jsboige/CoursIA/issues/{i}")
+        except Exception as exc:  # noqa: BLE001 — le temoin veut le message
+            erreurs.append(exc)
+
+    threads = [threading.Thread(target=_worker, args=(i,)) for i in range(6)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    assert not erreurs, f"lectures paralleles en echec : {erreurs[:1]}"
