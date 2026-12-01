@@ -221,4 +221,13 @@ theorem payor_bare_form_not_valid :
   have h2 : (0 : Fin 2) = 1 := h
   exact absurd h2 (by decide)
 
+#print axioms payor_fair_to_cooperateBot
+#print axioms payor_mutual_cooperation
+#print axioms PayorDuel.rowCooperates
+#print axioms payor_mutual_cooperation_symm
+#print axioms payor_mutual_needs_opponent
+#print axioms twoWorldFrame_trans
+#print axioms twoWorldFrame_converse_wf
+#print axioms payor_bare_form_not_valid
+
 end ProgramGames_en

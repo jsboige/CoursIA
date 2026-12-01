@@ -191,7 +191,7 @@ theorem payor_mutual_needs_opponent :
 
 /-! ## La forme nue `□(□A → B) → A` n'est pas valide -/
 
-/-- Sur le cadre temoin, la visibilité est transitive : aucune paire de
+/-- Sur le cadre témoin, la visibilité est transitive : aucune paire de
 flèches ne se compose, `1` ne voit rien. -/
 theorem twoWorldFrame_trans : IsTrans twoWorldFrame.World twoWorldFrame.sees := by
   refine ⟨fun a b c hab hbc => ?_⟩
@@ -209,14 +209,23 @@ theorem twoWorldFrame_converse_wf :
   rw [hy1] at hz
   exact absurd hz.1 (by decide : (1 : Fin 2) ≠ (0 : Fin 2))
 
-/-- **Contre-modele** : la forme nue `□(□A → B) → A` n'est pas valide
+/-- **Contre-modèle** : la forme nue `□(□A → B) → A` n'est pas valide
 sur un cadre de GL. Avec `A` vrai dans l'autre monde seulement et `B`
-toujours vrai, `□(□A → B)` tient a la racine et `A` y est faux. -/
+toujours vrai, `□(□A → B)` tient à la racine et `A` y est faux. -/
 theorem payor_bare_form_not_valid :
     knec (fun v => (knec (fun v => v = twoWorldOther) v → True)) twoWorldRoot
       ∧ ¬ (fun v => v = twoWorldOther) twoWorldRoot := by
   refine ⟨fun _ _ _ => trivial, fun h => ?_⟩
   have h2 : (0 : Fin 2) = 1 := h
   exact absurd h2 (by decide)
+
+#print axioms payor_fair_to_cooperateBot
+#print axioms payor_mutual_cooperation
+#print axioms PayorDuel.rowCooperates
+#print axioms payor_mutual_cooperation_symm
+#print axioms payor_mutual_needs_opponent
+#print axioms twoWorldFrame_trans
+#print axioms twoWorldFrame_converse_wf
+#print axioms payor_bare_form_not_valid
 
 end ProgramGames
