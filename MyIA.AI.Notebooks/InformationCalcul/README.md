@@ -151,7 +151,7 @@ Versions, chemins et environnements : [noyaux et environnements d'exécution](..
 ### Ailleurs dans le dépôt
 
 - [SmartContracts — Privacy and Cryptography](../SymbolicAI/SmartContracts/04-Privacy-Cryptography/README.md) met en œuvre le chiffrement homomorphe et les preuves à divulgation nulle sur une chaîne de blocs.
-- [Information quantique](../Physique/InformationQuantique/README.md) transporte l'entropie et le codage aux états quantiques.
+- [Information quantique](../SciencesCalcul/Physique/InformationQuantique/README.md) transporte l'entropie et le codage aux états quantiques.
 - [Search](../Search/README.md) traite les algorithmes de recherche et la programmation par contraintes ; la série [Sudoku](../Sudoku/README.md) attaque la grille de Complexity-02 par de nombreuses méthodes, du retour sur trace aux solveurs de contraintes et SMT.
 
 ## Ressources — tous niveaux

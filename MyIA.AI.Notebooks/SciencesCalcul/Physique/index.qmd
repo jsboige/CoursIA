@@ -117,7 +117,7 @@ carnet imprime. Les deux doivent coïncider, et l'écart est montré plutôt que
 python -m venv .venv
 source .venv/bin/activate     # ou .venv\Scripts\activate sous Windows
 pip install numpy scipy sympy matplotlib
-jupyter notebook MyIA.AI.Notebooks/Physique/
+jupyter notebook MyIA.AI.Notebooks/SciencesCalcul/Physique/
 ```
 
 ## Ressources complémentaires
@@ -125,9 +125,9 @@ jupyter notebook MyIA.AI.Notebooks/Physique/
 - **README de série** : [Physique/README.md](README.md) — présentation des carnets, prérequis, ramifications.
 - **Catalogue** : `COURSE_CATALOG.generated.md` — inventaire exhaustif de la série avec noyaux, besoins matériels et statuts.
 - **Séries connexes** :
-  - [Probas](../Probas/index.qmd) — inférence et théorie de la décision, où les mêmes outils d'intégration servent à marginaliser plutôt qu'à mesurer.
-  - [SymbolicAI](../SymbolicAI/README.md) — la branche Lean 4 du dépôt, pour les identités qui se démontrent au lieu de se vérifier numériquement.
-  - [Search](../Search/index.qmd) — solveurs et heuristiques de recherche, en amont de tout calcul scientifique outillé.
+  - [Probas](../../Probas/index.qmd) — inférence et théorie de la décision, où les mêmes outils d'intégration servent à marginaliser plutôt qu'à mesurer.
+  - [SymbolicAI](../../SymbolicAI/README.md) — la branche Lean 4 du dépôt, pour les identités qui se démontrent au lieu de se vérifier numériquement.
+  - [Search](../../Search/index.qmd) — solveurs et heuristiques de recherche, en amont de tout calcul scientifique outillé.
 
 ## Note sur le rendu Quarto
 

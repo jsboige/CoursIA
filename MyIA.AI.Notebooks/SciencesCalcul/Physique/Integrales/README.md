@@ -78,7 +78,7 @@ Les carnets Python tournent sur le noyau `python3`, sans GPU. Le calcul repose s
 
 ```bash
 python -m pip install jupyterlab ipykernel mpmath numpy matplotlib pandas
-jupyter lab MyIA.AI.Notebooks/Physique/Integrales/Integrales-01-Triangle-Scalaire-Python.ipynb
+jupyter lab MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01-Triangle-Scalaire-Python.ipynb
 ```
 
 Les jumeaux C# tournent sur le noyau `.net-csharp` (.NET Interactive). Ils n'utilisent que la bibliothèque de base .NET, sans paquet NuGet.
@@ -86,7 +86,7 @@ Les jumeaux C# tournent sur le noyau `.net-csharp` (.NET Interactive). Ils n'uti
 ```bash
 dotnet tool install --global Microsoft.dotnet-interactive
 dotnet interactive jupyter install
-jupyter lab MyIA.AI.Notebooks/Physique/Integrales/Integrales-01-Triangle-Scalaire-CSharp.ipynb
+jupyter lab MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01-Triangle-Scalaire-CSharp.ipynb
 ```
 
 Les carnets sont déterministes : aucun tirage aléatoire. L'environnement commun aux sous-séries est décrit dans la section « Installation » de [Physique](../README.md).
@@ -101,7 +101,7 @@ Les carnets sont déterministes : aucun tirage aléatoire. L'environnement commu
 
 **L'étage suivant.** Le classement que suit la série va des polylogarithmes aux courbes elliptiques, puis aux surfaces K3 et aux variétés de Calabi–Yau. Ces deux derniers étages demandent des graphes à trois boucles ; la série s'arrête à l'étage elliptique.
 
-**Ponts.** [Marches-01](../../Probas/Applications/Marches-01-Retour-Polya-Watson-Python.ipynb) calcule aussi une fonction de Green, sur un réseau discret, avec les mêmes règles de méthode. [Numérique](../Numerique/README.md) applique la même discipline à des schémas numériques. [Jauge-01](../Jauge/Jauge-01-Theoreme-Noether-Python.ipynb) ouvre l'arc des symétries et des champs de jauge.
+**Ponts.** [Marches-01](../../../Probas/Applications/Marches-01-Retour-Polya-Watson-Python.ipynb) calcule aussi une fonction de Green, sur un réseau discret, avec les mêmes règles de méthode. [Numérique](../Numerique/README.md) applique la même discipline à des schémas numériques. [Jauge-01](../Jauge/Jauge-01-Theoreme-Noether-Python.ipynb) ouvre l'arc des symétries et des champs de jauge.
 
 ## Ressources — tous niveaux
 
@@ -112,4 +112,4 @@ Les carnets sont déterministes : aucun tirage aléatoire. L'environnement commu
 - M. D. Schwartz, *Claude-shaped science* (2026) : l'essai qui rapporte la famille d'intégrales dont ces objets sont tirés ; article associé [arXiv:2601.02484](https://arxiv.org/abs/2601.02484).
 - [BootLoops](https://github.com/BootLoops-ai) (MIT / CC-BY-4.0) : l'outillage d'intégrales certifiées d'où viennent les trois règles de méthode. Les carnets re-dérivent leurs calculs et n'en importent aucun code.
 
-[↑ Physique](../README.md) · [Catalogue du dépôt](../../../COURSE_CATALOG.generated.md)
+[↑ Physique](../README.md) · [Catalogue du dépôt](../../../../COURSE_CATALOG.generated.md)

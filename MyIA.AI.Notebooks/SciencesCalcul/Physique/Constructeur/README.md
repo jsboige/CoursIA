@@ -40,7 +40,7 @@ Le carnet tourne sur le noyau `python3` et n'importe que `numpy`. Aucun GPU n'es
 
 ```bash
 python -m pip install jupyterlab ipykernel numpy
-jupyter lab MyIA.AI.Notebooks/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-Python.ipynb
+jupyter lab MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-Python.ipynb
 ```
 
 Le jumeau C# suit le même plan et rend les mêmes nombres (négativité `0.500` / `0.000`, puis `0.318` · `0.155` · `0.038`). Il tourne sur le noyau `.net-csharp` (.NET Interactive) et n'utilise que la bibliothèque standard : aucun paquet NuGet, aucune dépendance externe — les matrices 4×4 et leurs valeurs propres y sont calculées à la main (rotations de Jacobi).
@@ -48,7 +48,7 @@ Le jumeau C# suit le même plan et rend les mêmes nombres (négativité `0.500`
 ```bash
 dotnet tool install --global Microsoft.dotnet-interactive
 dotnet interactive jupyter install
-jupyter lab MyIA.AI.Notebooks/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-CSharp.ipynb
+jupyter lab MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-CSharp.ipynb
 ```
 
 Le jumeau Rust suit le même plan et rend les mêmes nombres (négativité `0.500` / `0.000`, puis `0.318` · `0.155` · `0.038`). Il tourne sur le noyau `rust` (evcxr) et n'utilise que la bibliothèque standard : aucun crate, aucune dépendance externe — les matrices 4×4 et leurs valeurs propres y sont calculées à la main (rotations de Jacobi).
@@ -57,7 +57,7 @@ Le jumeau Rust suit le même plan et rend les mêmes nombres (négativité `0.50
 rustup component add rust-src
 cargo install --locked evcxr_jupyter --version 0.22.0
 evcxr_jupyter --install
-jupyter lab MyIA.AI.Notebooks/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-Rust.ipynb
+jupyter lab MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-Rust.ipynb
 ```
 
 L'environnement commun aux sous-séries est décrit dans la section « Installation » de [Physique](../README.md).
@@ -68,7 +68,7 @@ L'environnement commun aux sous-séries est décrit dans la section « Installat
 
 **Relire une conservation.** [Jauge-01](../Jauge/Jauge-01-Theoreme-Noether-Python.ipynb) mesure une quantité conservée et montre qu'elle disparaît quand la symétrie est rompue. On peut la relire dans le langage de cette sous-série, comme un énoncé de tâche impossible.
 
-**Localité et structure causale.** Le principe de localité (« une transformation qui agit sur A seul ne peut changer B ») a un contrepoint dans la série [IIT / ICT-Series](../../IIT/ICT-Series/README.md), qui étudie les structures causales.
+**Localité et structure causale.** Le principe de localité (« une transformation qui agit sur A seul ne peut changer B ») a un contrepoint dans la série [IIT / ICT-Series](../../../IIT/ICT-Series/README.md), qui étudie les structures causales.
 
 **La négativité, instrument et limite.** Le témoin de non-classicité mesure l'intrication par la transposée partielle. [InfoQuant-01](../InformationQuantique/InfoQuant-01-Intrication-Werner-PPT-Distillation-Python.ipynb) étudie ce même critère pour lui-même : il suffit en dimensions 2×2 et 2×3, et au-delà un état peut être intriqué sans que la transposée partielle le révèle. Le carnet de cette sous-série reste en dimension 2×2, où la négativité nulle du médiateur classique est un verdict et non un angle mort.
 
@@ -81,4 +81,4 @@ L'environnement commun aux sous-séries est décrit dans la section « Installat
 - C. Marletto, D. Deutsch et coll., *Tests of constructor theory*, 2026 — [arXiv:2606.07352](https://arxiv.org/abs/2606.07352).
 - Site du projet : <https://www.constructortheory.org/>.
 
-[↑ Physique](../README.md) · [Catalogue du dépôt](../../../COURSE_CATALOG.generated.md)
+[↑ Physique](../README.md) · [Catalogue du dépôt](../../../../COURSE_CATALOG.generated.md)

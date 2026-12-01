@@ -32,13 +32,13 @@ La sous-série n'a pas de palier lettré. Ses approfondissements sont des sectio
 
 La section 7 de Jauge-03 quitte le réseau. Dans une théorie de Chern–Simons, la valeur moyenne d'une boucle de Wilson est un invariant de nœud. Le carnet construit une R-matrice et vérifie exactement ses relations : inversibilité, Yang–Baxter, Hecke. Il en tire le polynôme de Jones des nœuds $3_1$, $4_1$ et $5_1$, avec la loi du miroir, puis sa spécialisation aux premiers niveaux de la théorie.
 
-Le carnet [KNOTS-02 — Invariants de nœuds](../../SymbolicAI/Lean/Noeuds/KNOTS-02-Invariants-Python.ipynb) calcule les mêmes polynômes par une voie indépendante. Les deux calculs se contrôlent l'un l'autre.
+Le carnet [KNOTS-02 — Invariants de nœuds](../../../SymbolicAI/Lean/Noeuds/KNOTS-02-Invariants-Python.ipynb) calcule les mêmes polynômes par une voie indépendante. Les deux calculs se contrôlent l'un l'autre.
 
 ### Autour de 03 : l'énoncé d'existence Yang–Mills
 
 La section 8 présente un énoncé formel d'existence pour Yang–Mills en dimension 4, publié en Lean le 28/10/2026 sous licence Apache-2.0. Le carnet l'énonce et recalcule en Python sa partie calculable, le test de non-liberté. La limite renormalisée doit valoir $3\dim(\mathfrak g)/\pi^4$, soit $9/\pi^4 \approx 0{,}0924$ pour SU(2). Tous les profils libres tendent vers 0, et la cible est atteinte par un modèle explicitement non libre.
 
-**Ce n'est pas le problème Clay.** La source déclare hors périmètre l'écart de masse et l'unicité de la prescription de champ. La lecture détaillée de la soumission est consignée dans [la cartographie sourcée](../../../docs/research/yang-mills-openai-20261028-analyse.md), avec [un outil de relecture rejouable](../../../scripts/ym_openai_20261028/inventory.py).
+**Ce n'est pas le problème Clay.** La source déclare hors périmètre l'écart de masse et l'unicité de la prescription de champ. La lecture détaillée de la soumission est consignée dans [la cartographie sourcée](../../../../docs/research/yang-mills-openai-20261028-analyse.md), avec [un outil de relecture rejouable](../../../../scripts/ym_openai_20261028/inventory.py).
 
 ### Les jumeaux C# : ce que change l'arithmétique
 
@@ -66,7 +66,7 @@ Les carnets Python tournent sur le noyau `python3`, sans GPU. PyTorch ne sert qu
 
 ```bash
 python -m pip install jupyterlab ipykernel numpy scipy sympy mpmath pandas matplotlib torch
-jupyter lab MyIA.AI.Notebooks/Physique/Jauge/Jauge-01-Theoreme-Noether-Python.ipynb
+jupyter lab MyIA.AI.Notebooks/SciencesCalcul/Physique/Jauge/Jauge-01-Theoreme-Noether-Python.ipynb
 ```
 
 Pour les jumeaux C# :
@@ -74,7 +74,7 @@ Pour les jumeaux C# :
 ```bash
 dotnet tool install --global Microsoft.dotnet-interactive
 dotnet interactive jupyter install
-jupyter lab MyIA.AI.Notebooks/Physique/Jauge/Jauge-01-Theoreme-Noether-CSharp.ipynb
+jupyter lab MyIA.AI.Notebooks/SciencesCalcul/Physique/Jauge/Jauge-01-Theoreme-Noether-CSharp.ipynb
 ```
 
 Les tirages aléatoires de Jauge-03, de Jauge-04 et de Jauge-05 sont semés. Le Monte Carlo de Jauge-03 demande plus de temps que les calculs symboliques. L'environnement commun aux sous-séries est décrit dans la section « Installation » de [Physique](../README.md).
@@ -89,7 +89,7 @@ Le jumeau C# de Jauge-03 sème ses tirages avec le générateur de .NET, qui n'e
 
 **Formalisation.** Jauge-01 relève que le théorème de Noether n'est pas formalisé dans Mathlib. L'énoncé d'existence de la section 8 de Jauge-03 est, lui, un objet formel : sa cartographie dit ce qui y est prouvé et ce qui reste hors périmètre.
 
-**Ponts.** [Constructeur](../Constructeur/README.md) relit une conservation comme un énoncé de tâche impossible. La géométrie des rayons de Jauge-04 rejoint les représentations 3D étudiées dans [GenAI/3D](../../GenAI/3D/README.md). La sous-série [KNOTS](../../SymbolicAI/Lean/Noeuds/README.md) reprend les invariants de nœuds de la section 7.
+**Ponts.** [Constructeur](../Constructeur/README.md) relit une conservation comme un énoncé de tâche impossible. La géométrie des rayons de Jauge-04 rejoint les représentations 3D étudiées dans [GenAI/3D](../../../GenAI/3D/README.md). La sous-série [KNOTS](../../../SymbolicAI/Lean/Noeuds/README.md) reprend les invariants de nœuds de la section 7.
 
 **Les mêmes groupes, par une autre porte.** La sous-série [Chaînes](../Chaines/README.md) rejoue en arithmétique exacte un compendium qui prétend dériver ces groupes au lieu de les poser. Le double revêtement que Jauge-04 vérifie, $U(\theta + 2\pi) = -U(\theta)$, y est mesuré au bout qubit dans [Chaînes-10](../Chaines/Chaines-10-Groupe-Rotations-Automorphismes-Directions-Python.ipynb). La signature un contre trois, que Jauge-04 lit dans le déterminant d'une matrice hermitienne 2×2, est recalculée avec les crochets du groupe de Lorentz dans [Chaînes-11](../Chaines/Chaines-11-Groupe-Lorentz-Signature-Un-Contre-Trois-Python.ipynb). Le groupe de jauge du modèle standard, que Jauge-02 construit facteur par facteur, y apparaît comme la tranche $S(U(2) \times U(3))$, isomorphe à $(SU(2) \times SU(3) \times U(1))/\mathbb{Z}_6$, dans [Chaînes-16](../Chaines/Chaines-16-Invariance-Jauge-Groupe-Face-Python.ipynb). Enfin l'hypercharge que Jauge-05 retrouve dans les poids d'une génération est lue sur le type de lien $(2,3)$ dans [Chaînes-01](../Chaines/Chaines-01-Axiome-Intrication-Constante-Structure-Fine-Python.ipynb). Les deux sous-séries ne prouvent pas la même chose : Jauge mesure des identités connues, Chaînes rejoue ce qu'une source non relue affirme, et sépare ce qu'elle mesure de ce qu'elle cite.
 
@@ -102,4 +102,4 @@ Le jumeau C# de Jauge-03 sème ses tirages avec le générateur de .NET, qui n'e
 - Source re-dérivée par Jauge-04 : `twistor-render-core`, licence MIT. Le code est re-dérivé dans le carnet, jamais importé.
 - Source distillée par Jauge-05 : P. Woit, *Euclidean Twistor Unification*, arXiv:[2104.05099](https://arxiv.org/abs/2104.05099) (2021), sections 4.1 à 4.3 et 5. La copie utilisée est archivée dans le gisement bibliographique du dépôt, rayon `Physics` ; chaque valeur citée a été relue à cette copie, et les propositions qui ne se ramènent pas à un calcul y sont signalées comme citées.
 
-[↑ Physique](../README.md) · [Catalogue du dépôt](../../../COURSE_CATALOG.generated.md)
+[↑ Physique](../README.md) · [Catalogue du dépôt](../../../../COURSE_CATALOG.generated.md)

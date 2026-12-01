@@ -2,7 +2,7 @@
 pagetitle: "Physique — des modèles aux calculs vérifiables"
 ---
 
-[↑ Parcours de notebooks](../README.md)
+[↑ Parcours de notebooks](../../README.md)
 
 Comment savoir si un calcul physique représente bien le phénomène annoncé ? Cette famille part de lois de conservation, de symétries, d'intégrales de Feynman et d'états quantiques pour construire des calculs dont on peut examiner les hypothèses, les références et les limites. Une solution analytique, une identité symbolique, une simulation et la reproduction d'un résultat publié apportent des contrôles différents : apprendre à les distinguer fait partie du cours.
 
@@ -165,10 +165,10 @@ python -m venv .venv-physique
 source .venv-physique/bin/activate
 python -m pip install jupyterlab ipykernel numpy scipy sympy matplotlib mpmath pandas
 python -m ipykernel install --user --name coursia-physique --display-name "Python — Physique"
-jupyter lab MyIA.AI.Notebooks/Physique/Numerique/Numerique-01-Burgers-Volumes-Finis-Python.ipynb
+jupyter lab MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-01-Burgers-Volumes-Finis-Python.ipynb
 ```
 
-Sous Windows, activer l'environnement avec `.\.venv-physique\Scripts\Activate.ps1`. Sélectionner le noyau « Python — Physique », puis exécuter les cellules dans l'ordre. Les [commandes communes](../../docs/reference/common-commands.md) complètent l'aide à l'environnement.
+Sous Windows, activer l'environnement avec `.\.venv-physique\Scripts\Activate.ps1`. Sélectionner le noyau « Python — Physique », puis exécuter les cellules dans l'ordre. Les [commandes communes](../../../docs/reference/common-commands.md) complètent l'aide à l'environnement.
 
 Certains carnets demandent davantage :
 
@@ -194,21 +194,21 @@ Les calculs de haute précision et les simulations Monte Carlo demandent plus de
 
 ### Du contrôle numérique à la preuve
 
-Une égalité simplifiée par SymPy, une borne démontrée dans le texte et une erreur mesurée sur quelques maillages n'ont pas la même portée. On peut approfondir chaque carnet en dressant la liste des hypothèses, des étapes démontrées et des propriétés seulement testées. Le raffinement du maillage, la variation de précision et les contre-exemples peuvent réfuter une implémentation ou révéler un oubli ; ils ne remplacent pas une preuve générale de convergence. Numérique-01 nomme trois questions ouvertes sur la preuve de correction d'un schéma, et [un document de méthode](../../docs/reference/gorard-lanyonai-etape3.md) précise ce que les preuves du dépôt amont de Numérique-02 établissent.
+Une égalité simplifiée par SymPy, une borne démontrée dans le texte et une erreur mesurée sur quelques maillages n'ont pas la même portée. On peut approfondir chaque carnet en dressant la liste des hypothèses, des étapes démontrées et des propriétés seulement testées. Le raffinement du maillage, la variation de précision et les contre-exemples peuvent réfuter une implémentation ou révéler un oubli ; ils ne remplacent pas une preuve générale de convergence. Numérique-01 nomme trois questions ouvertes sur la preuve de correction d'un schéma, et [un document de méthode](../../../docs/reference/gorard-lanyonai-etape3.md) précise ce que les preuves du dépôt amont de Numérique-02 établissent.
 
 Les références des sous-séries conduisent à Noether et aux théories de jauge, aux méthodes de volumes finis, aux intégrales de Feynman et à leurs fonctions spéciales. Dans Intégrales, la structure elliptique ouvre vers les méthodes analytiques du sunrise ; dans Jauge, le passage du réseau au continu demande de traiter séparément les limites de volume, de pas et d'échantillonnage, et la proposition d'unification euclidienne de twisteurs que distille Jauge-05 conduit à ses propres problèmes ouverts.
 
 ### Formalisations Lean
 
-Aucun carnet de cette famille n'est écrit en Lean, jumeaux compris ; les énoncés formels vivent ailleurs dans le dépôt. La violation d'une inégalité de Bell est le témoin opérationnel de l'intrication : sa borne quantique, celle de Tsirelson, est prouvée dans [Lean-13b](../SymbolicAI/Lean/Lean-13b-CHSH-Tsirelson-Native.ipynb), et sa saturation dans [Lean-13c](../SymbolicAI/Lean/Lean-13c-CHSH-Landau-Saturation.ipynb). Les polynômes de Jones que Jauge-03 tire d'une R-matrice sont recalculés par une voie indépendante dans [KNOTS-02](../SymbolicAI/Lean/Noeuds/KNOTS-02-Invariants-Python.ipynb). L'énoncé d'existence Yang–Mills cité par Jauge-03 a sa cartographie sourcée, liée depuis la section « Autour de 03 » de [Jauge](Jauge/README.md), qui dit ce qui y est prouvé et ce qui reste hors périmètre.
+Aucun carnet de cette famille n'est écrit en Lean, jumeaux compris ; les énoncés formels vivent ailleurs dans le dépôt. La violation d'une inégalité de Bell est le témoin opérationnel de l'intrication : sa borne quantique, celle de Tsirelson, est prouvée dans [Lean-13b](../../SymbolicAI/Lean/Lean-13b-CHSH-Tsirelson-Native.ipynb), et sa saturation dans [Lean-13c](../../SymbolicAI/Lean/Lean-13c-CHSH-Landau-Saturation.ipynb). Les polynômes de Jones que Jauge-03 tire d'une R-matrice sont recalculés par une voie indépendante dans [KNOTS-02](../../SymbolicAI/Lean/Noeuds/KNOTS-02-Invariants-Python.ipynb). L'énoncé d'existence Yang–Mills cité par Jauge-03 a sa cartographie sourcée, liée depuis la section « Autour de 03 » de [Jauge](Jauge/README.md), qui dit ce qui y est prouvé et ce qui reste hors périmètre.
 
 ### Fonctions de Green et probabilités
 
-Le carnet [Marches — retour de Pólya et intégrales de Watson](../Probas/Applications/Marches-01-Retour-Polya-Watson-Python.ipynb), dans [Probas/Applications](../Probas/Applications/README.md), offre un pont précis vers les fonctions de Green des marches sur réseau. Comparer les objets, leurs singularités et leurs représentations aide à reconnaître une structure mathématique commune sans confondre les modèles physiques et probabilistes.
+Le carnet [Marches — retour de Pólya et intégrales de Watson](../../Probas/Applications/Marches-01-Retour-Polya-Watson-Python.ipynb), dans [Probas/Applications](../../Probas/Applications/README.md), offre un pont précis vers les fonctions de Green des marches sur réseau. Comparer les objets, leurs singularités et leurs représentations aide à reconnaître une structure mathématique commune sans confondre les modèles physiques et probabilistes.
 
 ### Géométrie et rendu
 
-La relation d'incidence de Jauge-04 décrit des rayons de lumière. La série [GenAI/3D](../GenAI/3D/README.md) étudie des représentations de scènes où la même géométrie sert au rendu.
+La relation d'incidence de Jauge-04 décrit des rayons de lumière. La série [GenAI/3D](../../GenAI/3D/README.md) étudie des représentations de scènes où la même géométrie sert au rendu.
 
 ### Lire les propositions de fondements avec leurs hypothèses
 
@@ -223,4 +223,4 @@ La relation d'incidence de Jauge-04 décrit des rayons de lumière. La série [G
 - [Constructeur](Constructeur/README.md) : textes sur les tâches possibles et impossibles en physique.
 - [Chaînes](Chaines/README.md) : source étudiée, reproduction et statut des propositions.
 
-[Retour aux notebooks](../README.md) · [Catalogue du dépôt](../../COURSE_CATALOG.generated.md) · [Licence](../../LICENSE)
+[Retour aux notebooks](../../README.md) · [Catalogue du dépôt](../../../COURSE_CATALOG.generated.md) · [Licence](../../../LICENSE)

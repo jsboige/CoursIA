@@ -1,6 +1,6 @@
 # Chaînes — la physique comme réseaux de paires intriquées
 
-Sous-série Physique de la collection [MyIA.AI.Notebooks](../../README.md), ouverte par
+Sous-série Physique de la collection [MyIA.AI.Notebooks](../../../README.md), ouverte par
 l'issue de distillation #25005. Le fil « chaînes » distille des programmes récents de
 physique-de-l'information — un axiome informationnel unique dont on tire une conséquence
 physique calculable — avec un patron strict : **Mesuré / Cité / Ouvert**. Ce que le carnet

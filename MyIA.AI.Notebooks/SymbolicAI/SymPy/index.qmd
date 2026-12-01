@@ -44,7 +44,7 @@ jupyter notebook MyIA.AI.Notebooks/SymbolicAI/SymPy/
 - **Catalogue** : `COURSE_CATALOG.generated.md` — inventaire de la série avec noyaux et besoins matériels.
 - **Séries connexes** :
   - [Lean](../Lean/README.md) — la preuve formelle, à côté de laquelle cette série se lit ; c'est elle qui certifie ce que le calcul formel conjecture.
-  - [Physique/Numerique](../../Physique/Numerique/README.md) — la même discipline de la mesure contre une solution exacte, et des lacunes rangées une à une, sur des lois de conservation.
+  - [Physique/Numerique](../../SciencesCalcul/Physique/Numerique/README.md) — la même discipline de la mesure contre une solution exacte, et des lacunes rangées une à une, sur des lois de conservation.
   - [Sciences et calcul](../../SciencesCalcul/README.md) — les domaines qui utilisent ces outils, chacun dans sa série.
 
 ## Note sur le rendu Quarto

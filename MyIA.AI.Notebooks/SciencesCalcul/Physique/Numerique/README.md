@@ -71,7 +71,7 @@ Les carnets Python tournent sur le noyau `python3`, sans GPU. Ils sont détermin
 
 ```bash
 python -m pip install jupyterlab ipykernel numpy matplotlib
-jupyter lab MyIA.AI.Notebooks/Physique/Numerique/Numerique-01-Burgers-Volumes-Finis-Python.ipynb
+jupyter lab MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-01-Burgers-Volumes-Finis-Python.ipynb
 ```
 
 Le jumeau C# de Numérique-01 tourne sur le noyau `.net-csharp` (.NET Interactive). Il n'utilise que la bibliothèque de base .NET, sans paquet NuGet ni accès réseau ; ses figures sont remplacées par des sorties texte.
@@ -79,7 +79,7 @@ Le jumeau C# de Numérique-01 tourne sur le noyau `.net-csharp` (.NET Interactiv
 ```bash
 dotnet tool install --global Microsoft.dotnet-interactive
 dotnet interactive jupyter install
-jupyter lab MyIA.AI.Notebooks/Physique/Numerique/Numerique-01-Burgers-Volumes-Finis-CSharp.ipynb
+jupyter lab MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-01-Burgers-Volumes-Finis-CSharp.ipynb
 ```
 
 Numérique-02 demande en plus :
@@ -93,7 +93,7 @@ L'environnement commun aux sous-séries est décrit dans la section « Installat
 
 **Questions ouvertes.** Numérique-01 en nomme trois : ce que contiennent exactement les théorèmes formels disponibles sur l'équation de Burgers, comment prouver la correction d'un schéma comme celui de Godunov, et comment relier une preuve au code exécuté. Numérique-02 montre un cas concret de la troisième.
 
-**Cadre de méthode.** Le document [gorard-lanyonai-etape3.md](../../../docs/reference/gorard-lanyonai-etape3.md) explique ce que les preuves du dépôt amont établissent, et pourquoi elles ne portent pas sur le C.
+**Cadre de méthode.** Le document [gorard-lanyonai-etape3.md](../../../../docs/reference/gorard-lanyonai-etape3.md) explique ce que les preuves du dépôt amont établissent, et pourquoi elles ne portent pas sur le C.
 
 **Prolongement numérique.** Le passage à l'ordre deux est fait : c'est le palier [Numérique-01b](Numerique-01b-Schemas-Ordre-Deux-MUSCL-Richtmyer-Python.ipynb), décrit dans « Autour de 01b ». Ce qu'il laisse ouvert est la référence elle-même : au-delà du temps de formation du choc, le point fixe qui calcule la solution lisse refuse de servir.
 
@@ -102,6 +102,6 @@ L'environnement commun aux sous-séries est décrit dans la section « Installat
 ## Ressources — tous niveaux
 
 - Dépôt amont de Numérique-02 : `lanyonai/GeneralRelativisticMaxwell`, licence MIT, fichier `implementations/gr_maxwell_1d.c`. Le carnet imprime l'empreinte du fichier qu'il compile.
-- [gorard-lanyonai-etape3.md](../../../docs/reference/gorard-lanyonai-etape3.md) : cadre de méthode sur la portée des preuves formelles en analyse numérique.
+- [gorard-lanyonai-etape3.md](../../../../docs/reference/gorard-lanyonai-etape3.md) : cadre de méthode sur la portée des preuves formelles en analyse numérique.
 
-[↑ Physique](../README.md) · [Catalogue du dépôt](../../../COURSE_CATALOG.generated.md)
+[↑ Physique](../README.md) · [Catalogue du dépôt](../../../../COURSE_CATALOG.generated.md)
