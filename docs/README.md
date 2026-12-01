@@ -354,6 +354,7 @@ Infrastructure de synchronisation et moteur de traduction du dépôt (EPIC #4957
 | [translation/epic-4957-status.md](translation/epic-4957-status.md) | Référence pérenne — état de clôture Phase 1 infra traduction (#4957 → #1650), continuation Phase 2 |
 | [transients/2026-08-06-translations-root-diagnostic.md](transients/2026-08-06-translations-root-diagnostic.md) | Diagnostic du répertoire `translations/` à la racine : état des lieux et options de disposition. **Doc-only, sans action destructive** — le diagnostic est écrit et arbitrable avant qu'une ligne ne soit supprimée |
 | [translation/translation-override-protocol.md](translation/translation-override-protocol.md) | Voie normale du double-clé `translation-override` : quand resynchroniser un CSV par `T1 --update`, à qui le demander, motif type. Transpose l'arbitrage ai-01 du dispatch `c2760` (#20232) |
+| [reference/localized-repos-generation-plan.md](reference/localized-repos-generation-plan.md) | Plan de génération des dépôts localisés `CoursIA-<lang>` (Epic #29530) : arborescence cible, copié / rendu / exclu, sens aller et retour, règle de conflit, état mesuré du corpus, décisions ouvertes |
 
 ## Recherche (docs/research/)
 
