@@ -272,6 +272,11 @@ jobs:
            && [ "${{ steps.mathlib-src-cache.outputs.cache-hit }}" = "true" ] \
            && [ -f "${RUNNER_TEMP}/mathlib-src/Mathlib.lean" ] \
            && [ "$(git -C "${RUNNER_TEMP}/mathlib-src" rev-parse HEAD 2>/dev/null)" = "$WANT_REV" ]; then
+          # Sans cache de lac, `.lake/packages` n'existe pas encore : `ln`
+          # refuse de creer un lien dont le parent est absent (run 45497650138,
+          # job 138849963264). Le cache du lac ne se rechauffe que si le build
+          # passe -- sans ce `mkdir`, un lac froid est bloque a jamais.
+          mkdir -p .lake/packages
           rm -rf .lake/packages/mathlib
           ln -sfn "$RUNNER_TEMP/mathlib-src" .lake/packages/mathlib
           echo "Mathlib source: shared cache (symlinked into .lake/packages, rev $WANT_REV verified)."
@@ -415,9 +420,12 @@ jobs:
         # deja retire les oleans du staging A TRAVERS le lien). Sinon (miss
         # partage = copie d'origine) : sur main, un premier peuplement du
         # staging a lieu, puis la source est ecartee de l'archive per-lake.
+        # Un lake SANS dependance Mathlib n'a ni source a peupler ni source a
+        # ecarter : le repertoire n'existe pas, le bloc ne fait rien (course
+        # 46202663452 : `cp: cannot stat '.lake/packages/mathlib/.'`).
         if [ -L .lake/packages/mathlib ]; then
           rm .lake/packages/mathlib
-        else
+        elif [ -d .lake/packages/mathlib ]; then
           if [ "${{ github.ref }}" = "refs/heads/main" ] \
              && [ "${{ steps.mathlib-src-cache.outputs.cache-hit }}" != "true" ]; then
             mkdir -p "${RUNNER_TEMP}/mathlib-src"
@@ -584,9 +592,12 @@ jobs:
         # staging a lieu, puis la source est ecartee de l'archive per-lake.
         # Le HIT/KEY proviennent du composite (l'id vit dans
         # .github/actions/lean-build, expose en outputs du step `build`).
+        # Un lake SANS dependance Mathlib n'a ni source a peupler ni source a
+        # ecarter : le repertoire n'existe pas, le bloc ne fait rien (course
+        # 46202663452 : `cp: cannot stat '.lake/packages/mathlib/.'`).
         if [ -L .lake/packages/mathlib ]; then
           rm .lake/packages/mathlib
-        else
+        elif [ -d .lake/packages/mathlib ]; then
           if [ "${{ github.ref }}" = "refs/heads/main" ] \
              && [ "${{ steps.build.outputs.mathlib-src-cache-hit }}" != "true" ]; then
             mkdir -p "${RUNNER_TEMP}/mathlib-src"
