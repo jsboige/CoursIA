@@ -90,6 +90,8 @@ En phase POC (T1, seule la colonne pivot est remplie), le script ne remonte que 
 
 ## CI
 
+**Sens retour dépôt de langue → hub** (`sync_csv_from_twin.py`, mode « PR entière », Epic #29530) : `--twin-root <CoursIA-<lang>> --pivot-root <hub> [jumeaux | --changed liste] [--apply]` parcourt les jumeaux `_<lang>.ipynb` modifiés, retrouve leur pivot (suffixe retiré) et le CSV qui les référence (`translations/**/*.csv`, colonne `notebook`, chemin complet). Verdicts par cellule : `ALIGNED` (markdown corrigé, pivot inchangé), `PIVOT_DRIFT` (pivot modifié depuis la génération, rien écrit, décision humaine), `CODE_DIFF` (code jamais recopié, portage manuel), `TWIN_ONLY_CELL` ; par carnet : `NO_CSV`. Sec par défaut ; `--apply` écrit les CSV du lot en tout-ou-rien (un round-trip non byte-identique refuse tout). Le mode un couple (`--csv/--pivot/--twin`) est inchangé.
+
 Le workflow `.github/workflows/translation-drift.yml` tourne sur les PR touchant les notebooks ou `translations/` : il exécute `check_translation_sync.py --check` et surface le drift sous forme d'annotation `notice` (non-bloquant, read-only — même philosophie que `catalog-drift.yml`). La resync elle-même (T3) n'est JAMAIS auto-commitée en CI : elle est proposée par la détection et exécutée manuellement par un agent (moteur Argumentum, #4957 §3).
 
 ## Voir aussi
