@@ -307,11 +307,13 @@ Papermill **n'a pas** de traducteur Rust (seuls `python`, `R`, `Julia`, `.NET` s
 <argv0> -c "import sys; print(sys.version.split()[0]); import numpy; print(numpy.__version__)"
 ```
 
-### MYIA-PO-2023 (mesuré 2026-11-08T20:19Z — rangée d'origine : #24883, commentaire `6726598127`)
+### MYIA-PO-2023 (mesuré 2026-12-01T01:48Z — rangée d'origine : #24883, commentaire `6726598127`, re-mesurée par la PR #29721)
 
 | Kernelspec | Python | numpy | Executable |
 |---|---|---|---|
 | `.net-csharp` / `.net-fsharp` / `.net-powershell` | non-Python (dotnet) | - | `dotnet` |
+| `rust` / `lean4-wsl` | non-Python (`Rust`, `lean4`) | - | `evcxr_kernel.cmd`, `wsl` |
+| `gametheory-wsl` / `python3-wsl` | timeout à 120 s (étape `readiness`, depuis ce siège) | - | `wsl` |
 | `acestep` | 3.10.20 | 2.2.6 | `%USERPROFILE%\.conda\envs\acestep\python.exe` |
 | `acestep-venv` | 3.11.15 | 2.4.4 | `D:\envs\acestep-venv\Scripts\python.exe` |
 | `argu-reexec-310` | 3.10.18 | 1.26.0 | `%USERPROFILE%\.conda\envs\mcp-jupyter-py310\python.exe` |
@@ -320,21 +322,23 @@ Papermill **n'a pas** de traducteur Rust (seuls `python`, `R`, `Julia`, `.NET` s
 | `chc-py312` | 3.12.10 | 2.5.3 | `%USERPROFILE%\.venvs\chc-py312\Scripts\python.exe` |
 | `cogvideox` | 3.13.3 | 2.4.4 | `C:\Tools\venv-cogvideox\Scripts\python.exe` |
 | `coursia-gpu-tests` | 3.11.15 | 2.4.6 | `%USERPROFILE%\.conda\envs\coursia-gpu-tests\python.exe` |
-| `coursia-ml-training` | 3.11.16 | 2.4.6 | `%USERPROFILE%\.conda\envs\coursia-ml-training\python.exe` |
+| `coursia-ml-training` | 3.13.16 | 2.5.2 | `%USERPROFILE%\.conda\envs\coursia-canonical\python.exe` |
 | `coursia-py313-argu` | 3.13.16 | 2.5.2 | `%USERPROFILE%\.conda\envs\coursia-canonical\python.exe` |
 | `dia-tts` | 3.10.20 | 2.2.6 | `%USERPROFILE%\.conda\envs\dia-tts\python.exe` |
 | `gametheory-wsl` / `python3-wsl` / `lean4-wsl` | non-Python (wsl) | - | `wsl` |
 | `gsplat310` | 3.10.22 | 2.2.6 | `%USERPROFILE%\.conda\envs\gsplat310\python.exe` |
+| `ict-py313` | 3.13.7 | 2.5.5 | `D:\Dev\venvs\ict-py3137\Scripts\python.exe` |
 | `mcp-jupyter-py310` | 3.10.18 | 1.26.0 | `%USERPROFILE%\.conda\envs\mcp-jupyter-py310\python.exe` |
 | `py313-clean` | 3.13.3 | 2.3.5 | `D:\Dev\venvs\py313-clean\Scripts\python.exe` |
 | `pyphi` | 3.9.25 | 1.26.4 | `%USERPROFILE%\.conda\envs\pyphi\python.exe` |
 | `python3` | 3.13.16 | 2.5.2 | `%USERPROFILE%\.conda\envs\coursia-canonical\python.exe` |
-| `python3-lean` | 3.13.3 | 2.3.5 | `C:\Python313\python.exe` |
+| `python3-lean` | 3.13.3 | 2.5.4 | `C:\Python313\python.exe` |
 | `sheetsage2-gpu` | 3.13.3 | 2.5.3 | `D:\Dev\venvs\sheetsage2\Scripts\python.exe` |
-| `smartcontracts` | 3.13.3 | 2.3.5 | `C:\Python313\python.exe` |
+| `smartcontracts` | 3.13.3 | 2.5.4 | `C:\Python313\python.exe` |
+| `sw11-py313` | 3.13.16 | 2.5.5 | `D:\Dev\venvs\sw11-py313\Scripts\python.exe` |
 | `trl-probe` | 3.13.3 | 2.5.3 | `D:\Dev\venvs\trl-probe\Scripts\python.exe` |
 
-**Canon de re-exécution po-2023** : `python3` → **(3.13.16, numpy 2.5.2)**, conda `coursia-canonical`. Quatre specs de la classe #23997 (`cleanenv-k`, `py3137`, `coursia-venv-21078`, `qdrant120`) ont été **retirées** au passage du relevé (pointeurs morts sous `%TEMP%`, 0 consommateur sur `main`, `kernel.json` sauvegardés avant retrait).
+**Canon de re-exécution po-2023** : `python3` → **(3.13.16, numpy 2.5.2)**, conda `coursia-canonical`. Sur ce siège, `coursia-ml-training` est un **troisième nom** du même environnement (avec `coursia-py313-argu`) : son `kernel.json` pointe sur le canon depuis au moins le 2026-11-26, l'env conda `coursia-ml-training` existe toujours (cause du repointage non mesurée). Quatre specs de la classe #23997 (`cleanenv-k`, `py3137`, `coursia-venv-21078`, `qdrant120`) ont été **retirées** au passage du relevé (pointeurs morts sous `%TEMP%`, 0 consommateur sur `main`, `kernel.json` sauvegardés avant retrait).
 
 ### MYIA-PO-2028 (mesuré 2026-11-05T21:50Z — rangée d'origine : #24883, commentaires `6670474664` et `6670983139` pour la réparation `py311-po2028`)
 
@@ -461,7 +465,7 @@ Les cinq interpréteurs **existent encore** (l'organe les classe `present`) : il
 
 1. **Même nom, même Python, numpy différent** : `python3` → numpy **2.5.2** (po-2023), **2.2.6** (po-2028), **2.4.2** (po-2024), **2.5.4** (po-2027), **2.5.3** (ai-01). Le cas fondateur de #24883 en version mineure, désormais complet sur les cinq sièges mesurés — une re-exécution « python3 » produit des sorties non interchangeables dès que le carnet dépend de numpy.
 2. **Plusieurs noms, un seul environnement** (dual du cas fondateur) : ai-01 `python3` == `python3-lean` == `coursia-py313` == `coursia-py313-argu` (conda `coursia-py313`), `coursia-genai-audio` == `python3-coursia2` ; po-2028 `python3` == `coursia-canonical` == `coursia-pymc` (même exécutable) ; po-2023 `python3` == `coursia-py313-argu`, `python3-lean` == `smartcontracts`, `argu-reexec-310` == `mcp-jupyter-py310` ; po-2027 `python3` == `coursia-venv-cu126`, `coursia-ml-training` == `python3-coursia2` == `sw14-coursia16120` (venv du second checkout), `py313` == `py313gpu` == `python3-lean`. Dans les deux sens, le nom ne dénote pas l'artefact.
-3. **`coursia-ml-training` lui-même diverge** : (3.11.16, 2.4.6) sur po-2023, (3.12.15, 2.5.4) sur po-2028, (3.11.15, 2.4.6) sur po-2024, (3.13.15, 2.4.6) sur po-2027, **(3.11.15, 2.4.3) sur ai-01** — cinq environnements pour le nom le plus « canonique » du dépôt ; sur po-2027 il pointe sur le venv de l'autre checkout (`CoursIA-2`), partagé avec deux autres enregs.
+3. **`coursia-ml-training` lui-même diverge** : (3.13.16, 2.5.2) sur po-2023 depuis le relevé du 2026-12-01 ((3.11.16, 2.4.6) au relevé du 2026-11-08), (3.12.15, 2.5.4) sur po-2028, (3.11.15, 2.4.6) sur po-2024, (3.13.15, 2.4.6) sur po-2027, **(3.11.15, 2.4.3) sur ai-01** — cinq environnements pour le nom le plus « canonique » du dépôt ; sur po-2027 il pointe sur le venv de l'autre checkout (`CoursIA-2`), partagé avec deux autres enregs.
 4. **Les enregs WSL rendent du Python réel mesuré** : po-2027 — trois enregs `*-wsl` exécutent des interpréteurs Linux distincts (`venv-coursia`, `.lean4-venv`, conda `rvc` — numpy 1.23.5, la plus ancienne du siège) ; ai-01 — `python3-wsl` → `~/.lean4-venv/bin/python3` (3.12.3 / numpy **2.4.6**) et `leandojo-v2` → `~/venvs/leandojo-v2/bin/python` (3.12.3 / numpy **2.5.3**) : **même numéro de Python, deux numpy**. Le préfixe « wsl » ne dénote ni un environnement unique, ni même un Python unique.
 5. **Le nom ne dénote pas l'emplacement non plus** (nouveau sur ai-01) : les 5 enregs de la classe #23997 portent des noms anodins (`search313`, `py313-mpl310`) qui ne disent rien de leur fragilité de chemin, et les 5 ont **0 consommateur sur `main`** — le prédicat de #23997 doit donc porter sur le **chemin** (`argv[0]`), jamais sur le nom.
 
