@@ -150,3 +150,27 @@ d'activation** — donc les deux campagnes se comparent sans rien ré-exécuter.
 Les **poids** ne sont pas dans le dépôt : les adaptateurs sont régénérables
 (base + adaptateur), les activations ne le sont pas — d'où le `.npz`.
 
+## Rejeu indépendant du 2026-12-01 — contrôle 0.8B (`Qwen/Qwen3.5-0.8B`)
+
+Le contrôle intra-famille 0.8B (campagne du 2026-11-20) est **rejoué** sur le
+même device et le même protocole : 4 graines (0, 1, 7, 42), 120 pas, cap 80,
+batterie `6c7c2679…`, graine de génération `20261124`, couche 18, position
+`last`. Les **adaptateurs sont régénérés** (base + adaptateur) : ils ne sont
+donc pas ceux du 2026-11-20, et la comparaison mesure un **écart**, pas une
+égalité.
+
+Les `.npz` du 0.8B portent **le même nom** que ceux du 2B
+(`ict25a_<bras>_s<graine>_step120.npz`) : ils vivent donc dans un **sous-dossier
+`0p8b/`**, qui les garde byte-identiques à ce que la lecture a produit (le
+manifeste pointe un fichier voisin, la référence reste relative).
+
+| Artefact | Bras | Graines | Pas | `max_completion_length` déclaré | Nature |
+|---|---|---|---|---|---|
+| `ict25a_N_0.8B_rejeu.json` | N | 0, 1, 7, 42 | 120 | 80 (`protocol`) | métriques du rejeu (240 enregistrements par graine) |
+| `ict25a_Np_0.8B_rejeu.json` | Np | 0, 1, 7, 42 | 120 | 80 (`protocol`) | idem |
+| `0p8b/ict25a_<bras>_s<graine>_step120.npz` + `.manifeste.json` | N, Np | 0, 1, 7, 42 | 120 | 80 | activations échantillonnées hors ligne (5 sondes, couche 18, position `last`) |
+| `ict25a_bf16_probe_read_0p8b_c18.json` | N, Np | 0, 1, 7, 42 | 120 | — | certificat de fusion, couche 18 (SHA-256 des poids fusionnés) |
+
+La **batterie** n'est pas republiée : elle est identique, au bit près, à celle
+déjà publiée dans ce dossier (`batterie.json`, même empreinte
+`6c7c2679…`) — la republier une seconde fois n'ajouterait aucune information.
