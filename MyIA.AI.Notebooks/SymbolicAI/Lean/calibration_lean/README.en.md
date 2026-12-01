@@ -62,5 +62,5 @@ whole Lean series.
 
 - **Prover harness**: [`agent_tests/prover/`](../agent_tests/prover/) — the
   multi-agent prover these targets calibrate.
-- **Production targets**: [`conway_lean/`](../conway_lean/),
-  [`knot_lean/`](../knot_lean/) — Lean projects the prover also runs against.
+- **Production targets**: [`conway_lean/`](../JeuDeLaVie/conway_lean/),
+  [`knot_lean/`](../Noeuds/knot_lean/) — Lean projects the prover also runs against.
