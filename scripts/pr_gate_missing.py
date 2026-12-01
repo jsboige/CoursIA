@@ -404,10 +404,13 @@ def list_open_prs(repo: str) -> list[dict]:
         "api", f"repos/{repo}/pulls?state=open&per_page=100", "--paginate",
         "--jq", '.[] | {number, draft: .draft, base: .base.ref, '
                 'author: .user.login, labels: [.labels[] | {name}], '
-                'sha: .head.sha}',
+                'sha: .head.sha, fork: (.head.repo == null or .head.repo.full_name != .base.repo.full_name)}',
     ])
     out: list[dict] = []
     for p in pulls:
+        if p.get("fork"):
+            out.append({"number": p["number"], "fork": True})
+            continue
         rollup: list[dict] = []
         if p.get("base") == "main" and not p.get("draft"):
             # --paginate : un `PR gate` range en page 2 (> 100 jambes) etait
@@ -669,6 +672,9 @@ def main(argv: list[str] | None = None) -> int:
         ensure_label(repo, args.label_conflict, LABEL_CONFLICT_COLOR, LABEL_CONFLICT_DESC, args.dry_run)
 
     prs = list_open_prs(repo)
+    skipped_fork = [pr["number"] for pr in prs if pr.get("fork")]
+    prs = [pr for pr in prs if not pr.get("fork")]
+    print(f"[pr-gate-missing] skipped_fork: {len(skipped_fork)} numbers={skipped_fork}")
     if args.limit:
         prs = prs[: args.limit]
 

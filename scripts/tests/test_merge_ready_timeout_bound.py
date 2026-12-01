@@ -243,7 +243,7 @@ def test_le_delai_par_pr_est_pose_et_leve_autour_de_chaque_pr(tmp_path):
     # apres cette trame.
     assert runner.budgets[:2] == [mr.PRIORITE_BUDGET_S, None]
     budgets = runner.budgets[2:]
-    assert budgets[0] == mr.PR_DEADLINE_S == 600.0
+    assert budgets[0] == mr.PR_DEADLINE_S == 1200.0
     assert budgets[1] is None, "l'echeance doit etre levee apres l'evaluation"
     # Une echeance posee et levee par PR evaluee.
     poses = [b for b in budgets if b is not None]
