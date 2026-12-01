@@ -215,6 +215,71 @@ def test_read_with_a_tagged_third_lane_pr_before_the_claim_is_implicit(
     assert [f["number"] for f in data["implicit_occupation"]] == [28250]
 
 
+# --- c0180: intersection des chemins sur une issue de lot --------------------
+
+def test_scoped_implicit_ignores_disjoint_pr_but_keeps_intersection(monkeypatch, capsys):
+    """Une PR citant l'issue ne bloque une tranche que si ses fichiers matchent."""
+    disjoint = {**_PR_26598, "files": [{"path": "MGS/MGS-28-Rust.ipynb"}]}
+    intersecting = {**_PR_26598, "number": 28861,
+                    "files": [{"path": "MGS/MGS-24-Rust.ipynb"}]}
+    prs_fixture = [disjoint, intersecting]
+    monkeypatch.setattr(clc, "_gh_open_prs_with_files", lambda: prs_fixture)
+    monkeypatch.setattr(
+        clc, "_compute_open_pr_collisions",
+        lambda paths, lane, prs=None: clc._compute_open_pr_collisions(
+            paths, lane, prs=prs or prs_fixture),
+    )
+    p = payload(number=26597)
+
+    rc = clc._run_check(p, _CLAIM_LANE, check_open_pr_paths=True,
+                        my_paths=["MGS/MGS-24-Rust.ipynb"])
+
+    assert rc == 3
+    captured = capsys.readouterr()
+    assert "#28861" in captured.out
+    assert "#26598" not in captured.out
+
+
+def test_scoped_implicit_allows_disjoint_pr(monkeypatch, capsys):
+    """Une occupation disjointe au scope déclaré ne bloque pas le lot."""
+    disjoint = {**_PR_26598, "files": [{"path": "MGS/MGS-28-Rust.ipynb"}]}
+    prs_fixture = [disjoint]
+    monkeypatch.setattr(clc, "_gh_open_prs_with_files", lambda: prs_fixture)
+    monkeypatch.setattr(
+        clc, "_compute_open_pr_collisions",
+        lambda paths, lane, prs=None: clc._compute_open_pr_collisions(
+            paths, lane, prs=prs or prs_fixture),
+    )
+
+    rc = clc._run_check(payload(number=26597), _CLAIM_LANE,
+                        check_open_pr_paths=True,
+                        my_paths=["MGS/MGS-24-Rust.ipynb"])
+
+    assert rc == 0
+    captured = capsys.readouterr()
+    assert "IMPLICIT:" not in captured.out
+
+
+def test_scoped_implicit_keeps_unreadable_files_fail_closed(monkeypatch, capsys):
+    """Si la liste files est illisible, le filtre ne libère pas l'occupation."""
+    unreadable = {**_PR_26598, "files": None}
+    prs_fixture = [unreadable]
+    monkeypatch.setattr(clc, "_gh_open_prs_with_files", lambda: prs_fixture)
+    monkeypatch.setattr(
+        clc, "_compute_open_pr_collisions",
+        lambda paths, lane, prs=None: clc._compute_open_pr_collisions(
+            paths, lane, prs=prs or prs_fixture),
+    )
+
+    rc = clc._run_check(payload(number=26597), _CLAIM_LANE,
+                        check_open_pr_paths=True,
+                        my_paths=["MGS/MGS-24-Rust.ipynb"])
+
+    assert rc == 3
+    captured = capsys.readouterr()
+    assert "#26598" in captured.out
+
+
 # --- (d) `--from-json` reste hors reseau ------------------------------------
 
 def test_from_json_stays_off_network_on_the_write_path(monkeypatch, capsys, tmp_path):

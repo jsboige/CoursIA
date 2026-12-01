@@ -73,6 +73,8 @@ import sys
 import time
 import unicodedata
 
+from memory_consolidation_report import forme_de_la_requete
+
 RACINE = pathlib.Path(__file__).resolve().parent.parent.parent
 DOC_PAR_DEFAUT = (
     RACINE / "docs/genai/pt16-sleep-dreaming-memoire-pre-enregistrement.md")
@@ -1151,7 +1153,8 @@ def _noter(run_dir: pathlib.Path, racine: pathlib.Path, protocole: Protocole,
         _persister_corpus(run_dir / "corpus_derive", corpus)
         return {"g0": False, "corpus": g0_lignes, "cause": cause,
                 "motifs_invalidite": [cause], "bras": None, "gates": None,
-                "promotion": False, "passe_valide": False}
+                "promotion": False, "promotion_portee": "critere_du_scelle",
+                "passe_valide": False}
     if not hors_ligne:
         _persister_corpus(run_dir / "corpus", corpus)
     corpus_norm = {ident: normaliser(corps) for ident, corps in corpus.items()}
@@ -1201,8 +1204,12 @@ def _noter(run_dir: pathlib.Path, racine: pathlib.Path, protocole: Protocole,
         sorties[bras] = _lire(chemin_sortie)
         prompts[bras] = {"sha256": _empreinte(attendu)}
         chemin_meta = run_dir / f"arm_{bras}.meta.json"
-        provenance[bras] = (_lire_json(chemin_meta) if chemin_meta.is_file()
-                            else None)
+        # La provenance publiee ne retient que la forme de la requete : une
+        # adresse de proxy ou une valeur d'en-tete n'a rien a faire dans un
+        # artefact publie. Meme regle que le rendu des sorties, pour que le
+        # rapport et le compte rendu portent la meme frontiere.
+        provenance[bras] = forme_de_la_requete(
+            _lire_json(chemin_meta) if chemin_meta.is_file() else None)
 
     # Temps des bras B, C, D : mesure par le lanceur (section 7). Seuls les
     # nombres sont retenus ; un fichier absent ou partiel est dit, jamais comble.
@@ -1265,6 +1272,12 @@ def _noter(run_dir: pathlib.Path, racine: pathlib.Path, protocole: Protocole,
         "conservation": conservation,
         "gates": gates,
         "promotion": all(entree["verdict"] == "PASS" for entree in gates.values()),
+        # La portee de ce drapeau : il dit que le CRITERE DU SCELLE (section 8)
+        # est satisfait. Il ne dit pas que la passe est valide (c'est
+        # `passe_valide`) et il ne vaut aucune promotion d'une memoire. Le
+        # champ est pose pour qu'un lecteur machine ne lise pas
+        # `promotion: true` comme une passe valide.
+        "promotion_portee": "critere_du_scelle",
         "predictions": _predictions(mesures),
         "motifs_invalidite": motifs,
         "passe_valide": not motifs,
@@ -1320,6 +1333,7 @@ def _score(run_dir: pathlib.Path, racine: pathlib.Path, protocole: Protocole,
         return clore({"g0": False, "corpus": [], "refus": str(exc),
                       "motifs_invalidite": ["refus de notation : " + str(exc)],
                       "bras": None, "gates": None, "promotion": False,
+                      "promotion_portee": "critere_du_scelle",
                       "passe_valide": False})
 
 
