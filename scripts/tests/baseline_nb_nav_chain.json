@@ -1,12 +1,12 @@
 {
   "provenance": {
     "instrument": "2026-10-23.1",
-    "head": "013421c8d84b0a65f0a05f6731d1aebf55951512",
+    "head": "60911e5eb0ff2f2e0f2fac5861dee55da2bd310b",
     "branch": "main",
-    "origin_main": "013421c8d84b0a65f0a05f6731d1aebf55951512",
+    "origin_main": "60911e5eb0ff2f2e0f2fac5861dee55da2bd310b",
     "behind_origin_main": 0,
     "dirty": false,
-    "written_at": "2026-11-30T17:05:33Z",
+    "written_at": "2026-12-01T19:04:35Z",
     "non_main": false
   },
   "findings": [
@@ -217,16 +217,6 @@
     },
     {
       "kind": "orphan_entry",
-      "notebook": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-01-StateSpace-CSharp.ipynb",
-      "series": "MyIA.AI.Notebooks/Search/Part1-Foundations"
-    },
-    {
-      "kind": "orphan_entry",
-      "notebook": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02b-NetworkX-CSharp.ipynb",
-      "series": "MyIA.AI.Notebooks/Search/Part1-Foundations"
-    },
-    {
-      "kind": "orphan_entry",
       "notebook": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03b-PatternDatabases-CSharp.ipynb",
       "series": "MyIA.AI.Notebooks/Search/Part1-Foundations"
     },
@@ -242,21 +232,6 @@
     },
     {
       "kind": "orphan_entry",
-      "notebook": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05-GeneticAlgorithms-CSharp.ipynb",
-      "series": "MyIA.AI.Notebooks/Search/Part1-Foundations"
-    },
-    {
-      "kind": "orphan_entry",
-      "notebook": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-09-LinearProgramming-CSharp.ipynb",
-      "series": "MyIA.AI.Notebooks/Search/Part1-Foundations"
-    },
-    {
-      "kind": "orphan_entry",
-      "notebook": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11-Metaheuristics-CSharp.ipynb",
-      "series": "MyIA.AI.Notebooks/Search/Part1-Foundations"
-    },
-    {
-      "kind": "orphan_entry",
       "notebook": "MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-05-Timetabling-CSharp.ipynb",
       "series": "MyIA.AI.Notebooks/Search/Part3-Cas-pratiques"
     },
@@ -267,28 +242,13 @@
     },
     {
       "kind": "orphan_entry",
-      "notebook": "MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-08-MiniZinc-CSharp.ipynb",
-      "series": "MyIA.AI.Notebooks/Search/Part3-Cas-pratiques"
-    },
-    {
-      "kind": "orphan_entry",
       "notebook": "MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-11-Picross-CSharp.ipynb",
-      "series": "MyIA.AI.Notebooks/Search/Part3-Cas-pratiques"
-    },
-    {
-      "kind": "orphan_entry",
-      "notebook": "MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-13-TSP-Metaheuristics-CSharp.ipynb",
       "series": "MyIA.AI.Notebooks/Search/Part3-Cas-pratiques"
     },
     {
       "kind": "orphan_entry",
       "notebook": "MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-20-SudokuBenchmark-CSharp.ipynb",
       "series": "MyIA.AI.Notebooks/Search/Part3-Cas-pratiques"
-    },
-    {
-      "kind": "orphan_entry",
-      "notebook": "MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-02-Factorio-Balancer-Python.ipynb",
-      "series": "MyIA.AI.Notebooks/Search/Part5-Frontieres"
     },
     {
       "kind": "orphan_entry",
@@ -299,16 +259,6 @@
       "kind": "orphan_entry",
       "notebook": "MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-09-RCPSP-Max-Feasibility-Bounds-Python.ipynb",
       "series": "MyIA.AI.Notebooks/Search/Part5-Frontieres"
-    },
-    {
-      "kind": "orphan_entry",
-      "notebook": "MyIA.AI.Notebooks/Sudoku/Sudoku-12b-Z3-Linq2Z3-CSharp.ipynb",
-      "series": "MyIA.AI.Notebooks/Sudoku"
-    },
-    {
-      "kind": "orphan_entry",
-      "notebook": "MyIA.AI.Notebooks/Sudoku/Sudoku-18-Comparison-CSharp.ipynb",
-      "series": "MyIA.AI.Notebooks/Sudoku"
     },
     {
       "kind": "orphan_entry",
@@ -327,10 +277,6 @@
     }
   ],
   "wrapped": [
-    {
-      "series": "MyIA.AI.Notebooks/BioMedecine/Structures",
-      "notebooks": 3
-    },
     {
       "series": "MyIA.AI.Notebooks/GameTheory/Coalitions",
       "notebooks": 8
@@ -406,10 +352,6 @@
     {
       "series": "MyIA.AI.Notebooks/IIT",
       "notebooks": 10
-    },
-    {
-      "series": "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-02-SelfSortingMorphogenesis",
-      "notebooks": 3
     },
     {
       "series": "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-20-FeatureCatastrophes",
@@ -488,8 +430,8 @@
       "notebooks": 12
     },
     {
-      "series": "MyIA.AI.Notebooks/Search/Part2-CSP",
-      "notebooks": 25
+      "series": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures",
+      "notebooks": 3
     },
     {
       "series": "MyIA.AI.Notebooks/Search/Part4-Metaheuristics",
@@ -502,10 +444,6 @@
     {
       "series": "MyIA.AI.Notebooks/SymbolicAI/Lean",
       "notebooks": 61
-    },
-    {
-      "series": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck",
-      "notebooks": 9
     },
     {
       "series": "MyIA.AI.Notebooks/SymbolicAI/Lean/LINEAR",
@@ -541,11 +479,11 @@
     },
     {
       "series": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API",
-      "notebooks": 54
+      "notebooks": 55
     },
     {
       "series": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb",
-      "notebooks": 33
+      "notebooks": 36
     },
     {
       "series": "MyIA.AI.Notebooks/SymbolicAI/SmartContracts/01-Solidity-Foundation",
@@ -562,6 +500,10 @@
     {
       "series": "MyIA.AI.Notebooks/SymbolicAI/SmartContracts/04-Privacy-Cryptography",
       "notebooks": 3
+    },
+    {
+      "series": "MyIA.AI.Notebooks/SymbolicAI/SymPy",
+      "notebooks": 2
     },
     {
       "series": "MyIA.AI.Notebooks/SymbolicAI/Tweety",

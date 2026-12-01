@@ -93,7 +93,7 @@ Les deux carnets tournent sur le noyau `python3`, sans GPU. Seul le premier appe
 
 ```bash
 python -m pip install jupyterlab ipykernel numpy matplotlib biopython
-jupyter lab MyIA.AI.Notebooks/BioMedecine/Sequences/
+jupyter lab MyIA.AI.Notebooks/SciencesCalcul/Biologie/Sequences/
 ```
 
 L'environnement commun aux sous-séries est décrit dans la section « Installation » de [Bio & Médecine](../README.md).
@@ -104,7 +104,7 @@ L'environnement commun aux sous-séries est décrit dans la section « Installat
 
 **Questions ouvertes.** La statistique d'un score local, et la part d'un score qui doit à la longueur des séquences plutôt qu'à leur ressemblance. Les matrices construites sur des alignements observés, et ce qu'un modèle de mutation uniforme ne peut pas en dire. L'alignement de plusieurs séquences à la fois, qui n'est pas une répétition de l'alignement par paires. Et ce que l'alignement optimal dit de l'histoire des séquences, qui est une question de biologie et non de score.
 
-**Ponts.** [NLP](../../NLP/05-HMM-Viterbi.ipynb) porte l'algorithme de Viterbi : la même programmation dynamique sur un chemin, dans un modèle où les états sont cachés. [Probas/Infer](../../Probas/Infer/README.md) porte l'inférence probabiliste, qui donnerait au motif planté un second moteur d'estimation. La série [Search](../../Search/README.md) traite la programmation dynamique pour elle-même, et les stratégies qui évitent de tout parcourir. Les sous-séries [Structures](../Structures/README.md) et [Dynamiques](../Dynamiques/README.md) posent, pour la molécule et pour les populations, les mêmes questions de modèle et de contrôle.
+**Ponts.** [NLP](../../../NLP/05-HMM-Viterbi.ipynb) porte l'algorithme de Viterbi : la même programmation dynamique sur un chemin, dans un modèle où les états sont cachés. [Probas/Infer](../../../Probas/Infer/README.md) porte l'inférence probabiliste, qui donnerait au motif planté un second moteur d'estimation. La série [Search](../../../Search/README.md) traite la programmation dynamique pour elle-même, et les stratégies qui évitent de tout parcourir. Les sous-séries [Structures](../Structures/README.md) et [Dynamiques](../Dynamiques/README.md) posent, pour la molécule et pour les populations, les mêmes questions de modèle et de contrôle.
 
 ## Ressources — tous niveaux
 
@@ -112,6 +112,6 @@ L'environnement commun aux sous-séries est décrit dans la section « Installat
 - Bibliothèque de référence : Biopython (Cock et al., 2009), utilisée dans le premier carnet pour sa matrice BLOSUM62 et son aligneur `PairwiseAligner`, et dans le second pour `Bio.motifs` et `PositionSpecificScoringMatrix`. La copie archivée et les conditions de diffusion sont données dans les références du premier carnet.
 - Littérature de la recherche de motif : quatre textes sont cités en fin de second carnet. Trois sont déposés au gisement bibliographique partagé, deux ont été lus sur leurs deux premières pages, le quatrième n'a pas été obtenu. Ce que le carnet retient du texte de Bailey et Elkan (1994), de celui de Schneider et Stephens (1990), et ce qu'il ne doit à aucun des quatre y sont écrits référence par référence.
 - [Bio & Médecine](../README.md) : présentation de la série, contrat de méthode, plis à venir.
-- [Catalogue du dépôt](../../../COURSE_CATALOG.generated.md) : inventaire exhaustif avec noyaux et statuts.
+- [Catalogue du dépôt](../../../../COURSE_CATALOG.generated.md) : inventaire exhaustif avec noyaux et statuts.
 
-[↑ Bio & Médecine](../README.md) · [Catalogue du dépôt](../../../COURSE_CATALOG.generated.md)
+[↑ Bio & Médecine](../README.md) · [Catalogue du dépôt](../../../../COURSE_CATALOG.generated.md)
