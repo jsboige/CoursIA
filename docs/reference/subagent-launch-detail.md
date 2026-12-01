@@ -1,6 +1,6 @@
 # Lancement des sous-agents — détail : mesure, refus d'isolation et plafond
 
-> REFERENCE — vivante — dernière révision 2026-11-28
+> REFERENCE — vivante — dernière révision 2026-12-01
 
 Détail durable de [`.claude/rules/model-delegation.md`](../../.claude/rules/model-delegation.md), point 8 (« Lancement ») et point 9 (« Arrière-plan et plafond »). La règle porte les prescriptions ; ce fichier porte la **mesure** (713 appels `Agent` du coordinateur ai-01, du 19 au 28/11/2026), les **constats** et le tableau **ce qui relève de la machine**.
 
@@ -157,3 +157,51 @@ Angle mort connu de la lecture par Swift : juge le texte, pas le code ; a pris u
 - [`.claude/rules/model-delegation.md`](../../.claude/rules/model-delegation.md) — la règle : modèle explicite, prompt autoportant, lancement (point 8), arrière-plan et plafond (point 9)
 - [subagents-reference.md](subagents-reference.md) — roster des agents et pattern d'usage async
 - [cluster-agents.md](cluster-agents.md) — mapping `model` → moteur par machine, capacité vision
+
+## Déporté de `.claude/rules/model-delegation.md` — amincissement #29600 (2026-11-30)
+
+Passages sortis de la règle toujours chargée (campagne d'amincissement #29600) : récits, notes datées, tables d'état mesuré et mécanismes. La règle garde la prescription et pointe vers l'ancre correspondante ci-dessous. Aucun mot n'est réécrit.
+
+### slim-29600-delegation-sources
+
+*En-tête : mandats sources et verbatims — ancienne ligne 3 de la règle, verbatim.*
+
+S'applique a **tout agent qui delegue du travail a un sous-agent** (`Agent()` tool), quel que soit le role (coordinateur ai-01 ou worker po-*). Source : mandat user 2026-06-09 (« tout sous-agent doit avoir un modele explicite, sonnet ou haiku typiquement, et uniquement Opus dans des cas exceptionnels qui le justifient »), consolide avec le mandat 2026-06-07 sur la delegation read-heavy, **resserre le 2026-10-10 (« Pas du tout ») : sur les postes po-*, plus aucun cas exceptionnel** (cf point 3). Les angles morts observes par classe de tache sont synthetises ci-dessous (section « Angles morts connus »).
+
+### slim-29600-angles-morts
+
+*Table des angles morts par classe de tâche déléguée — ancienne ligne 30 de la règle, verbatim.*
+
+## Angles morts connus (re-verifier soi-meme)
+
+| Classe de tache deleguee | Angle mort | Ce que l'appelant re-verifie |
+|--------------------------|-----------|------------------------------|
+| Triage / framing de PR | Lentilles-incident projet (poison-catalogue, scope-vs-titre, WIP-acceptable) | Appliquer les lentilles soi-meme sur le verdict |
+| Recensement / comptage | Nombres approximes a l'oeil (lignes, fichiers) | Re-`wc -l` / re-grep les chiffres pivots |
+| Audit d'issues / deconfliction | Regressions de sequence fines, faux-positifs residuels | Self-verify la sequence + les FP |
+| Labeling exercice/exemple | Ne tranche pas le contenu (et NE DOIT PAS) | Lire la cellule, juger par CONTENU (cf [exercise-example-labeling.md](../../.claude/rules/exercise-example-labeling.md)) |
+
+**Comportement attendu du sous-agent (bon signe)** : deferer explicitement les jugements hors de sa portee (« the coordinator should assess ») plutot qu'halluciner un verdict. Un sous-agent qui defere sur un blind-spot connu est plus fiable, pas moins.
+
+### slim-29600-vision-modeles
+
+*Capacité vision par modèle (état mesuré) et proxy d'ai-01 — ancienne ligne 45 de la règle, verbatim.*
+
+**La capacite appartient au MODELE, pas a la machine (correction user 2026-09-18).** Une lane n'est pas un materiel, c'est un modele qui l'anime — et ce modele change. En l'etat mesure :
+
+| Modele animant la lane | Vision |
+|---|---|
+| GLM (sous Sonnet/CoursIA) | **non** |
+| MiniMax (notamment CoursIA-2) | oui |
+| Sonnet, y compris les **failovers** | oui |
+| les autres du parc | oui |
+
+**Sous-agent lance depuis ai-01 : le proxy peut retirer les images.** Un sous-agent `sonnet` de la session d'ai-01 ne recoit pas les captures (06/10). Le **rendu se delegue** ; le `Read` des captures reste a l'appelant.
+
+### slim-29600-sk-agent
+
+*Routage par capacité et sk-agent en vision indirecte — ancienne ligne 58 de la règle, verbatim.*
+
+Routage **capability-driven**, pas token-driven : c'est « meilleur outil pour la tache », pas un fallback degrade.
+
+**`sk-agent` comme vision indirecte : possible, mais on s'y est deja brule.** Ce n'est pas une voie de contournement pour une lane sans vision — au mieux un complement, jamais la preuve qui remplace un regard. Avant de s'en servir, verifier ce qu'il rend reellement sur l'artefact vise ; un verdict de vision indirecte non corrobore ne vaut pas validation.
