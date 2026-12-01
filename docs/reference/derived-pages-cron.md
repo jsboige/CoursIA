@@ -1,5 +1,7 @@
 # Pages à propriétaire — régénération sur `main` (`derived-pages-cron`)
 
+> REFERENCE — vivante — dernière révision 2026-11-30
+
 ## De quoi parle ce document
 
 Les **pages à propriétaire** sont des fichiers *dérivés* que la CI compare à
