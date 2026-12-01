@@ -570,7 +570,7 @@ def _run_main_auto(pr_rows, extra, argv=()):
     with mock.patch("pr_gate_missing.ensure_label", lambda *a, **k: None), \
          mock.patch("pr_gate_missing.list_open_prs", lambda repo: rows), \
          mock.patch("pr_gate_missing.labeled_prs", lambda repo, label: {}), \
-         mock.patch("pr_gate_missing.enrich_candidate", lambda repo, n: extra), \
+         mock.patch("pr_gate_missing.enrich_candidate", lambda repo, n: extra(n) if callable(extra) else extra), \
          mock.patch("pr_gate_missing.existing_comment", lambda repo, n: None), \
          mock.patch("pr_gate_missing.apply_label"), \
          mock.patch("pr_gate_missing.post_comment"), \
@@ -674,6 +674,28 @@ def test_auto_remediation_is_capped_per_pass():
     dispatched = [a for a, _ in write.call_args_list
                   if a[0][:2] == ["workflow", "run"]]
     assert len(dispatched) == MAX_AUTO_REMEDIATE
+
+
+def test_auto_remediation_cap_is_shared_by_retarget_and_bot():
+    from pr_gate_missing import MAX_AUTO_REMEDIATE
+
+    rows = [classify_input(16000 + i, "main", False,
+                           "github-actions[bot]" if i % 2 else "jsboige",
+                           _codeql_only_rollup())
+            for i in range(MAX_AUTO_REMEDIATE + 3)]
+    extras = {16000 + i: (_retarget_extra() if i % 2 == 0 else
+              {**_retarget_extra(), "base_changed_at": None})
+              for i in range(len(rows))}
+    rc, write = _run_main_auto(rows, extras.__getitem__)
+    assert rc == 0
+    dispatched = [args[0] for args, _ in write.call_args_list
+                  if args[0][:2] == ["workflow", "run"]]
+    assert len(dispatched) == MAX_AUTO_REMEDIATE
+    dispatched_text = [" ".join(args) for args in dispatched]
+    assert any("pr_number=16000" in args for args in dispatched_text)
+    assert any("pr_number=16001" in args for args in dispatched_text)
+    assert not any(f"pr_number={16000 + MAX_AUTO_REMEDIATE}" in args
+                   for args in dispatched_text)
 
 
 def test_fork_pr_is_skipped_at_collection_and_never_labelled(capsys):

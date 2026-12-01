@@ -79,6 +79,7 @@ LABEL_CONFLICT_DEFAULT = "pr-gate-conflict"
 # retargets arriving together would otherwise fire them all in one sweep.
 MAX_AUTO_REMEDIATE = 5
 # Causes dont le rattrapage passe par le dispatch de pr-gate-rerun.yml.
+# Le plafond MAX_AUTO_REMEDIATE est partage entre ces causes sur chaque passe.
 # retarget : #16624. bot : mesure #28962 (2026-12-01) -- le dispatch a pose
 # le verdict sur la tete d'un PR bot (#29482, 06:34Z) la ou le conseil seul
 # la laissait sans gate pendant 15 h.
