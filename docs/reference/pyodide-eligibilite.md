@@ -1,7 +1,5 @@
 # Eligibilite Pyodide (JupyterLite) des carnets Python
 
-> REFERENCE — vivante — dernière révision 2026-11-30
-
 <!-- Genere par scripts/notebook_tools/pyodide_eligibility.py -- ne pas editer a la main. -->
 
 Perimetre : carnets Python suivis par git, hors `_output`, `_en` et `_archive`.
