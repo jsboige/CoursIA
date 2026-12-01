@@ -128,3 +128,44 @@ def test_out_of_range_bounds_are_refused(tmp_path, capsys):
     plan = _plan(tmp_path, [{"path": "o.ipynb", "cells": [{"from": [0, 7]}]}])
     assert sn.main([str(plan)]) == 2
     assert "hors du carnet" in capsys.readouterr().out
+
+
+def test_refuses_to_write_over_the_source(tmp_path, capsys):
+    _write(tmp_path, _nb())
+    plan = _plan(tmp_path, [{"path": "src/carnet.ipynb", "cells": [{"from": [0, 1]}]}])
+    assert sn.main([str(plan), "--apply"]) == sn.RC_FINDINGS
+    assert "carnet source" in capsys.readouterr().out
+    assert json.loads((tmp_path / "src" / "carnet.ipynb").read_text(encoding="utf-8"))["cells"] == _nb()["cells"]
+
+
+def test_in_place_needs_a_motif_and_says_so(tmp_path, capsys):
+    _write(tmp_path, _nb())
+    plan = _plan(tmp_path, [{"path": "src/carnet.ipynb", "cells": [{"from": [0, 1]}]},
+                            {"path": "out/b.ipynb", "cells": [{"from": [2, 2]}]}])
+    assert sn.main([str(plan), "--apply", "--allow-in-place", "capstone"]) == sn.RC_OK
+    assert "ECRASE le carnet source" in capsys.readouterr().out
+    left = json.loads((tmp_path / "src" / "carnet.ipynb").read_text(encoding="utf-8"))["cells"]
+    assert left == [MD, CODE]
+
+
+def test_refuses_existing_output_unless_overwrite(tmp_path, capsys):
+    _write(tmp_path, _nb())
+    plan = _plan(tmp_path, [{"path": "out/a.ipynb", "cells": [{"from": [0, 2]}]}])
+    (tmp_path / "out").mkdir()
+    (tmp_path / "out" / "a.ipynb").write_text("ancien", encoding="utf-8")
+    assert sn.main([str(plan), "--apply"]) == sn.RC_FINDINGS
+    assert "existe deja" in capsys.readouterr().out
+    assert (tmp_path / "out" / "a.ipynb").read_text(encoding="utf-8") == "ancien"
+    assert sn.main([str(plan)]) == sn.RC_OK
+    assert "ECRASE un fichier existant" in capsys.readouterr().out
+    assert sn.main([str(plan), "--apply", "--overwrite", "relance"]) == sn.RC_OK
+    assert len(json.loads((tmp_path / "out" / "a.ipynb").read_text(encoding="utf-8"))["cells"]) == 3
+
+
+def test_refuses_two_outputs_on_one_path(tmp_path, capsys):
+    _write(tmp_path, _nb())
+    plan = _plan(tmp_path, [{"path": "out/a.ipynb", "cells": [{"from": [0, 0]}]},
+                            {"path": "./out/a.ipynb", "cells": [{"from": [1, 2]}]}])
+    assert sn.main([str(plan), "--apply"]) == sn.RC_FINDINGS
+    assert "chemin de sortie en double" in capsys.readouterr().out
+    assert not (tmp_path / "out").exists()

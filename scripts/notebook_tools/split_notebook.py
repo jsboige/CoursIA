@@ -45,6 +45,11 @@ Garanties, toutes fail-closed (rc 2, rien ecrit) :
    nbformat de la source ; `papermill` et `language_info.name` ne sont pas
    retouches. Un identifiant est donne aux cellules markdown nouvelles, et
    seulement a elles ; l'unicite des identifiants est verifiee par fichier.
+5. CHEMINS -- deux sorties au meme chemin sont refusees ; une sortie egale
+   au carnet source exige `--allow-in-place MOTIF` (c'est le cas du capstone
+   qui garde le nom d'origine) ; une sortie qui remplace un fichier existant
+   exige `--overwrite MOTIF`. Le dry-run annonce chaque remplacement par
+   `ECRASE`.
 
 Perimetre volontaire : l'organe ne reecrit ni les titres, ni les liens, ni
 les sommaires des cellules deplacees, et ne met pas a jour le README. Ces
@@ -102,8 +107,13 @@ def _digest(cell: dict[str, Any]) -> str:
     return hashlib.sha256(json.dumps(cell, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
 
 
-def build(plan: dict[str, Any], nb: dict[str, Any], plan_dir: Path) -> list[dict[str, Any]]:
-    """Retourne les sorties construites, avant toute ecriture."""
+def build(plan: dict[str, Any], nb: dict[str, Any], plan_dir: Path, source_path: Path,
+          in_place: bool = False, overwrite: bool = False) -> list[dict[str, Any]]:
+    """Retourne les sorties construites, avant toute ecriture.
+
+    Refuse : deux sorties au meme chemin ; une sortie egale au carnet source
+    sans `in_place` ; une sortie qui ecrase un fichier existant sans `overwrite`.
+    """
     total = len(nb["cells"])
     placed: dict[int, list[str]] = {}
     dropped = [int(i) for i in plan.get("dropped", []) or []]
@@ -113,10 +123,23 @@ def build(plan: dict[str, Any], nb: dict[str, Any], plan_dir: Path) -> list[dict
         placed.setdefault(i, []).append("dropped")
 
     outputs: list[dict[str, Any]] = []
+    targets: dict[Path, str] = {}
     for out in plan["outputs"]:
         rel = out.get("path")
         if not rel:
             raise PlanError("une sortie sans `path`")
+        target = (plan_dir / rel).resolve()
+        if target in targets:
+            raise PlanError(f"chemin de sortie en double : {rel} et {targets[target]}")
+        targets[target] = str(rel)
+        if target == source_path:
+            if not in_place:
+                raise PlanError(
+                    f"{rel} est le carnet source : l'ecrire en place tronquerait l'original ; "
+                    "--allow-in-place MOTIF pour l'autoriser"
+                )
+        elif target.exists() and not overwrite:
+            raise PlanError(f"{rel} existe deja : --overwrite MOTIF pour le remplacer")
         cells: list[dict[str, Any]] = []
         provenance: list[int | None] = []
         rewritten = plan.get("rewritten") or {}
@@ -163,7 +186,8 @@ def build(plan: dict[str, Any], nb: dict[str, Any], plan_dir: Path) -> list[dict
         if not cells:
             raise PlanError(f"{rel}: sortie vide")
         new_nb = {k: (v if k != "cells" else cells) for k, v in nb.items()}
-        outputs.append({"path": plan_dir / rel, "nb": new_nb, "provenance": provenance})
+        outputs.append({"path": target, "nb": new_nb, "provenance": provenance,
+                        "replaces": target == source_path or target.exists()})
     return outputs
 
 
@@ -187,17 +211,26 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("plan", type=Path)
     ap.add_argument("--apply", action="store_true", help="ecrire les sorties (defaut : dry-run)")
     ap.add_argument("--allow-drop", metavar="MOTIF", help="motif obligatoire pour `dropped`")
+    ap.add_argument("--allow-in-place", metavar="MOTIF", dest="in_place",
+                    help="autoriser une sortie egale au carnet source (avec --apply)")
+    ap.add_argument("--overwrite", metavar="MOTIF", dest="overwrite",
+                    help="autoriser le remplacement d'un fichier existant (avec --apply)")
     args = ap.parse_args(argv)
 
     try:
         plan = load_plan(args.plan)
         plan_dir = args.plan.resolve().parent
-        source_path = plan_dir / plan["source"]
+        source_path = (plan_dir / plan["source"]).resolve()
         _, nb = read_source(source_path)
         dropped = [int(i) for i in plan.get("dropped", []) or []]
         if dropped and not args.allow_drop:
             raise PlanError(f"{len(dropped)} cellule(s) abandonnee(s) sans --allow-drop MOTIF")
-        outputs = build(plan, nb, plan_dir)
+        if args.in_place and not args.apply:
+            raise PlanError("--allow-in-place n'a de sens qu'avec --apply")
+        if args.overwrite and not args.apply:
+            raise PlanError("--overwrite n'a de sens qu'avec --apply")
+        outputs = build(plan, nb, plan_dir, source_path, bool(args.in_place),
+                        bool(args.overwrite) or not args.apply)
     except (PlanError, OSError, ValueError) as exc:
         print(f"split_notebook: REFUSE -- {exc}")
         return RC_FINDINGS
@@ -217,6 +250,9 @@ def main(argv: list[str] | None = None) -> int:
         moved = sum(i is not None for i in out["provenance"])
         print(f"{out['path'].name}: {len(out['nb']['cells'])} cellules "
               f"({moved} de la source, {len(out['nb']['cells']) - moved} markdown du plan)")
+        if out["replaces"]:
+            print(f"  ECRASE {'le carnet source' if out['path'] == source_path.resolve() else 'un fichier existant'}"
+                  f" : {out['path']}")
         if args.apply:
             out["path"].parent.mkdir(parents=True, exist_ok=True)
             out["path"].write_bytes(json.dumps(out["nb"], indent=1, ensure_ascii=False).encode("utf-8"))
