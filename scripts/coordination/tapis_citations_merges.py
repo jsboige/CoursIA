@@ -16,7 +16,7 @@ from __future__ import annotations
 import re
 from datetime import UTC, datetime
 
-from coordination.tapis_canon import est_canonique
+from coordination.tapis_canon import liens_canoniques
 from coordination.tapis_marqueurs import _iso
 
 #: Une mention `#N` dans le corps.
@@ -46,11 +46,14 @@ def des_commits_merges(texte: str) -> dict[int, list[dict]]:
         portee = _PORTEE_RE.match(parts[2])
         fermes = {int(n) for n in _FERME_RE.findall(message)}
         fermes |= {int(n) for n in _CITATION_RE.findall(portee.group(1))} if portee else set()
+        # Les liens CANONIQUES se balayent UNE FOIS par commit (#24824) : avant,
+        # `est_canonique(message, num)` reparsait le texte par numero cite.
+        canoniques = liens_canoniques(message)
         for num in sorted({int(n) for n in _CITATION_RE.findall(message)}):
             citations.setdefault(num, []).append(
                 {"sha": parts[0], "date": date, "sujet": parts[2],
                  "ferme": num in fermes,
                  # La mention n'est pas un lien : seule la forme CANONIQUE
                  # candidate le grain a une cle de service (19/11).
-                 "canonique": est_canonique(message, num)})
+                 "canonique": num in canoniques})
     return citations
