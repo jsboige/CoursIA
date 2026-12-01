@@ -269,6 +269,37 @@
    "commenters": []
   },
   {
+   "name": "check-nav-coverage (advisory, #24224)",
+   "argv": [
+    "python",
+    "scripts/notebook_tools/check_notebook_nav_coverage.py",
+    "--check",
+    "--quiet",
+    "--diff-base",
+    "{base_ref}"
+   ],
+   "source": "notebook-nav-coverage-advisory.yml",
+   "paths": [
+    "**/*.ipynb",
+    "scripts/notebook_tools/check_notebook_nav_coverage.py",
+    "scripts/tests/baseline_nb_nav_coverage.json",
+    ".github/workflows/notebook-nav-coverage-advisory.yml"
+   ],
+   "blocking": false,
+   "needs_base": true,
+   "diff_bounded": true,
+   "delta_argv": [],
+   "swap_paths": [],
+   "iterates_paths": false,
+   "absorbed": true,
+   "shadow_reason": "",
+   "warn_rc": [],
+   "fail_on_all_warn": false,
+   "iterate_paths": [],
+   "pre_argv": [],
+   "commenters": []
+  },
+  {
    "name": "Audit README -> .ipynb links",
    "argv": [
     "python",
