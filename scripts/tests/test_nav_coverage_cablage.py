@@ -13,6 +13,14 @@ Trois proprietes sont figees ici, chacune avec son mode d'echec :
    Sans cela, l'organe existe mais n'est jamais execute : un carnet qui entre
    dans le deficit passe la CI sans bruit.
 
+   L'absorption dans le registre de la voie rapide est une **PR de suivi**,
+   et l'ordre n'est pas un choix : l'organe fail-closed
+   `scripts/ci/check_absorbed_argv_scope.py` exige que le workflow source
+   d'un garde ABSORBE soit lisible sur `origin/main` (sans quoi le bornage
+   au diff n'est pas prouve). Le registre ne peut donc pas porter l'entree
+   dans la meme PR que le workflow. Le temoin de l'absorption porte un
+   `xfail` documente, deverrouille par la PR de suivi.
+
 2. **La porte** : une fois cable, la porte detecte reellement l'entree dans
    le deficit (rc=1) et se referme a la restitution (rc=0). Le controle
    negatif rouge est construit (un carnet sans barre dans un dossier qui
@@ -83,8 +91,20 @@ def test_le_workflow_invoque_l_organe():
     assert "--check" in texte, "le workflow n'exige pas le cliquet (--check)"
 
 
+@pytest.mark.xfail(strict=False, reason=(
+    "L'ABSORPTION (entree du registre de la voie rapide) est une PR de "
+    "suivi, contrainte par l'organe fail-closed "
+    "`scripts/ci/check_absorbed_argv_scope.py` : un garde ABSORBE doit "
+    "avoir son workflow source lisible sur `origin/main`, sinon le bornage "
+    "au diff n'est pas prouve. Le workflow n'etant sur `main` qu'apres le "
+    "merge de cette PR, l'entree de registre ne peut pas y figurer. Le "
+    "temoin se deverrouille (marqueur retire) dans la PR de suivi, une fois "
+    "le workflow sur `main`."))
 def test_le_registre_de_la_voie_rapide_porte_l_organe():
-    """Le registre doit porter une entree qui invoque l'organe."""
+    """Le registre doit porter une entree qui invoque l'organe.
+
+    En attente de l'absorption (PR de suivi) : voir le marqueur `xfail`.
+    """
     import fast_lane_registry as reg
 
     entrees = [g for g in reg.PILOT if ORGANE in " ".join(g.argv)]
