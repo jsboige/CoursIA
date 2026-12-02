@@ -1,6 +1,6 @@
 # User-blocker signaling — registre durable
 
-S'applique à **tous les agents** du cluster CoursIA (workers `po-*` + coordinateur `ai-01`). Sources : mandat user 2026-05-28T12:48Z sur la visibilité des blocages, puis mandat supersédant du 2026-09-15 (#3656) : le user arbitre **par pull, pas par push**. Détail et articulation : [docs/user-blocker-signaling-detail.md](../../docs/reference/user-blocker-signaling-detail.md).
+S'applique à **tous les agents** du cluster CoursIA (workers `po-*` + coordinateur `ai-01`). Le user arbitre **par pull, pas par push** ; mandats, articulation et passages déportés : [docs/user-blocker-signaling-detail.md](../../docs/reference/user-blocker-signaling-detail.md).
 
 ## Règle HARD
 
@@ -23,10 +23,10 @@ Un plan demandant validation vit dans le scratchpad (`$TEMP`) ; la restitution f
 
 ## Quand le user engage la conversation — réponses intermédiaires (mandat user 2026-09-26)
 
-Le registre porte les questions **de l'agent au user**. Quand c'est **le user** qui ouvre un échange en cours de session (question, Concern, remarque), la **conclusion vérifiée** reste réservée au **message final**. Les outils de question bloquante sont retirés du harnais par choix. Mais le user lit ce qui passe : il faut lui donner de quoi partir ou réagir.
+Le registre porte les questions **de l'agent au user**. Quand c'est **le user** qui ouvre un échange en cours de session (question, Concern, remarque), la **conclusion vérifiée** reste réservée au **message final**.
 
 1. **Tôt, une poignée de messages** qui disent la tendance et le **niveau de croyance initial** : ce qui est mesuré, ce qui est supposé, ce qui reste à vérifier. Le user peut partir avec ce qui lui suffit pour l'instant, ou réagir et engager la conversation.
-   **Forme** : un bloc de **texte visible**, dans la langue du user, placé avant la commande suivante dans le même message. Cette forme s'affiche **sans clore le tour**. Une réponse restée dans le raisonnement n'atteint pas le user (mesuré le 2026-09-26 dans le transcript : trois réponses d'étape perdues ainsi, le user a cru à un silence).
+   **Forme** : un bloc de **texte visible**, dans la langue du user, placé avant la commande suivante dans le même message. Cette forme s'affiche **sans clore le tour**. Une réponse restée dans le raisonnement n'atteint pas le user.
 2. **Sans en faire des caisses, et sans insister.** Si le user ne revient pas, il est probablement sur un autre écran ; la boucle agentique reprend.
 3. **Un résultat intermédiaire significatif** (une mesure qui renverse l'hypothèse, une décision prise) mérite un court message, au cas où le user repasserait.
 4. **La conclusion vérifiée va dans le dernier message.** Si le user ne l'a ni vue ni commentée avant la session suivante (cron), elle se **réitère** au cycle suivant, portée par la mémoire de reprise (handover), puis sort dès qu'il a réagi.
