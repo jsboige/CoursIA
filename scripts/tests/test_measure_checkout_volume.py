@@ -546,15 +546,52 @@ def test_the_measurement_stays_offline_even_without_the_lazy_fetch_guard(tmp_pat
     Ce test neutralise donc le garde et verifie que la mesure reste
     hors-ligne : le blob distant n'est toujours pas dans le magasin local
     apres la mesure.
+
+    #29904 -- la neutralisation ne doit porter que sur le garde.
+    Mesure du 02/12 sur les journaux de CI : ce test bloquait 120 s sur le
+    runner `myia-po-2027-linux-docker-1` (job 143467056433) et passait sur
+    `myia-ai-01-linux-main-1`, a git identique (2.43.0). La cause exacte du
+    blocage n'est pas etablie ; ce qui l'est, c'est que le test neutralisait
+    l'hermetisme ENTIER de l'organe (l'environnement brut remplacait
+    `_git_env`) : la mesure heritait alors de la configuration globale, des
+    variables de redirection de depot et des invites de credentials du
+    runner, et son verdict dependait de la machine qui l'executait. La
+    neutralisation porte donc desormais sur le SEUL garde, et un
+    environnement ambient HOSTILE est plante pour que la mesure ne puisse
+    pas y lire : sans cette garantie, le test reste une mesure du runner.
     """
     source = _make_repo(tmp_path / "source")
     _run(source, "config", "uploadpack.allowfilter", "true")
     partiel = tmp_path / "partiel"
     _clone(source, partiel, "--filter=blob:none", "--no-checkout")
 
-    # Simulation d'un git < 2.45 : le garde d'environnement est inerte.
-    env_sans_garde = {k: v for k, v in os.environ.items() if k != "GIT_NO_LAZY_FETCH"}
-    monkeypatch.setattr(measure_checkout_volume, "_git_env", lambda: env_sans_garde)
+    # Environnement AMBIANT hostile, plante AVANT la construction de
+    # l'environnement de la mesure : c'est lui que la mesure ne doit pas lire.
+    # - une configuration globale ILLISIBLE (ligne invalide) : git echoue net
+    #   sur tout appel qui la lit ;
+    # - une redirection de depot vers le magasin d'objets du depot source :
+    #   l'inventaire y compterait les blobs distants.
+    cfg_hostile = tmp_path / "gitconfig.hostile"
+    cfg_hostile.write_text(
+        "[core]\n\tautocrlf = true\nligne invalide\n", encoding="utf-8"
+    )
+    monkeypatch.setenv("GIT_CONFIG_GLOBAL", str(cfg_hostile))
+    monkeypatch.setenv(
+        "GIT_ALTERNATE_OBJECT_DIRECTORIES", str(source / ".git" / "objects")
+    )
+
+    # Simulation d'un git < 2.45 : le SEUL garde d'environnement est inerte.
+    # L'hermetisme de l'organe (configuration globale neutralisee, variables
+    # de redirection retirees, pas d'invite de credentials) est conserve.
+    env_hermetique = measure_checkout_volume._git_env()
+    env_sans_garde = {k: v for k, v in env_hermetique.items() if k != "GIT_NO_LAZY_FETCH"}
+    monkeypatch.setattr(
+        measure_checkout_volume, "_git_env", lambda hermetique=True: env_sans_garde
+    )
+
+    # Un blocage doit echouer VITE : la jambe CI execute 28 045 tests dans un
+    # budget de 44 min ; une lecture bloquee ne doit pas en consommer deux.
+    monkeypatch.setattr(measure_checkout_volume, "GIT_TIMEOUT_S", 30)
 
     assert _blob_is_missing(partiel, "big.bin"), (
         "le blob distant doit etre absent du magasin local avant la mesure"
@@ -562,6 +599,10 @@ def test_the_measurement_stays_offline_even_without_the_lazy_fetch_guard(tmp_pat
     report = measure_clone(partiel, big_blob_mib=BIG_BLOB_DEFAULT_MIB)
     assert report["clone_partiel"] is True
     assert report["filtre_partiel"] == "blob:none"
+    assert "blob" not in report["history"]["by_type"], (
+        "la mesure a lu le magasin d'objets AMBIANT : l'inventaire depend de "
+        "l'environnement du runner, pas du depot mesure"
+    )
     assert _blob_is_missing(partiel, "big.bin"), (
         "la mesure a declenche un fetch paresseux : le contrat hors-ligne "
         "repose encore sur la version de git"
