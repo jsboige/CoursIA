@@ -2214,6 +2214,7 @@ def _catalog_entry(path, title=None, **overrides):
         "serie": serie,
         "sous_serie": sous,
         "kernel": "Python 3",
+        "technology": "Python",
         "status": "READY",
         "maturity": "BETA",
         "duree_estimee": "15min",
@@ -2253,7 +2254,13 @@ class TestGenerateMarkdownReport:
         entries = [
             _catalog_entry("Search/Part1-Foundations/nb-a.ipynb"),
             _catalog_entry("Search/nb-root.ipynb"),
-            _catalog_entry("ML/nb-c.ipynb", status="NO_CODE", maturity="DRAFT", kernel="C#"),
+            _catalog_entry(
+                "ML/nb-c.ipynb",
+                status="NO_CODE",
+                maturity="DRAFT",
+                kernel="C#",
+                technology=".NET (C#)",
+            ),
             _catalog_entry("ML/nb-d.ipynb", status="BROKEN", maturity="ALPHA"),
         ]
         report = generate_markdown_report(entries, repo_root=tmp_path)
@@ -2264,24 +2271,29 @@ class TestGenerateMarkdownReport:
         assert rows, "aggregate table missing"
         assert sum(int(n) for _, _, n in rows) == len(entries) == 4
         assert "| **TOTAL** | | **4** |" in report
-        # Kernel Summary must partition the same complete catalog population.
-        kernel_section = report.split("## Kernel Summary")[1].split(
+        # Technology Summary (#29416) must partition the same complete catalog
+        # population : la page agrege par technologie, pas par alias de noyau.
+        technology_section = report.split("## Technology Summary")[1].split(
             "## Maturity Summary"
         )[0]
-        kernel_counts = _re.findall(
-            r"^- \*\*([^*]+)\*\*: (\d+)$", kernel_section, _re.M
+        technology_counts = _re.findall(
+            r"^- \*\*([^*]+)\*\*: (\d+)$", technology_section, _re.M
         )
-        assert {name: int(count) for name, count in kernel_counts if name != "TOTAL"} == {
-            "C#": 1, "Python 3": 3,
+        assert {name: int(count) for name, count in technology_counts if name != "TOTAL"} == {
+            ".NET (C#)": 1, "Python": 3,
         }
         assert sum(
-            int(count) for name, count in kernel_counts if name != "TOTAL"
+            int(count) for name, count in technology_counts if name != "TOTAL"
         ) == len(entries)
-        assert "- **TOTAL**: 4" in kernel_section
+        assert "- **TOTAL**: 4" in technology_section
+        # L'ancien agregat par alias de noyau a disparu de la page.
+        assert "## Kernel Summary" not in report
         # Status Summary (first section only) sums to the same total.
         # The explicit `- **TOTAL**: 4` bullet is excluded (it is the
         # reconciliation line, not a status bucket).
-        status_section = report.split("## Maturity Summary")[0]
+        status_section = report.split("## Status Summary")[1].split(
+            "## Technology Summary"
+        )[0]
         status_counts = _re.findall(
             r"^- \*\*(\w+)\*\*: (\d+)$", status_section, _re.M
         )
@@ -3275,8 +3287,17 @@ class TestBuildGitMetadataOfflinePartialClone:
 
         # `build_git_metadata` lance aussi `git rev-parse` (frontieres de
         # greffe) : on cible l'appel `git log`, pas le dernier appel.
+        # La sous-commande est cherchee APRES les options `-c <valeur>` :
+        # l'organe force `-c core.quotePath=false` pour que git n'echappe pas
+        # les chemins non-ASCII (#28632), donc `argv[1]` n'est plus `log`.
+        def _is_git_log(argv):
+            rest = argv[1:]
+            while rest and rest[0] == "-c":
+                rest = rest[2:]
+            return bool(rest) and rest[0] == "log"
+
         logs = [c for c in mock_run.call_args_list
-                if c.args and c.args[0][:2] == ["git", "log"]]
+                if c.args and _is_git_log(c.args[0])]
         assert len(logs) == 1, f"un seul 'git log' attendu, trouve {len(logs)}"
         argv = logs[0].args[0]
         assert gc.GIT_LOG_RENAME_FLAG in argv
