@@ -26,6 +26,7 @@ L'organe natif est le harnais lui-meme : ce test ne reimplementa pas
 from __future__ import annotations
 
 import importlib.util
+import json
 import sys
 from pathlib import Path
 
@@ -132,6 +133,55 @@ def test_le_verdict_encadre_la_bande_de_regime():
     assert v["seuil_haut_tenu"] == 24.0
     assert v["monotone"] is False, "la bande est bornee des deux cotes"
     assert "bande" in v["lecture"]
+
+
+def test_le_cas_croissant_est_un_seuil():
+    """Une discrimination qui s'allume quand le regime croit est un SEUIL.
+
+    C'est la forme que la regle « n_app >> 4^k » predit : la condition est
+    **croissante** en n_app/V, donc un seuil s'allume quand le regime
+    denombrement croit. C'est le cas que le parcours inverse des regimes
+    (decroissant) rejetait.
+    """
+    v = H.verdict([_point(2.0, False), _point(20.0, True)])
+    assert v["monotone"] is True, "la discrimination s'allume en croissant le regime"
+    assert "s'allume" in v["lecture"]
+    assert "seuil" in v["lecture"]
+
+
+def test_le_cas_croissant_avec_plateau_est_un_seuil():
+    """Une discrimination qui s'allume et **reste** allumee est un seuil."""
+    v = H.verdict([_point(2.0, False), _point(20.0, True), _point(40.0, True)])
+    assert v["monotone"] is True
+
+
+def test_le_cas_decroissant_nest_pas_un_seuil():
+    """Une discrimination qui s'eteint quand le regime croit n'est pas un seuil.
+
+    C'est la forme que `ict/mdl.py` documente comme instable (a regime trop
+    pauvre, l'ordre eleve peut gagner par chance) : elle ne doit pas etre
+    certifiee comme un seuil.
+    """
+    v = H.verdict([_point(2.0, True), _point(20.0, False)])
+    assert v["monotone"] is False
+    assert "s'eteint" in v["lecture"]
+
+
+def test_l_artefact_publie_reste_une_bande():
+    """L'artefact publie reste une bande apres le correctif du sens.
+
+    Le verdict **rederive** de ses propres points doit donc rendre le meme
+    monotonie et la meme lecture que l'artefact committe (le suffixe des
+    doublons est ajoute par le harnais, pas par `verdict`).
+    """
+    artefact = (RACINE / "MyIA.AI.Notebooks/IIT/ICT-Series/results/ict16"
+                / "axe3_non_jouet.json")
+    publie = json.loads(artefact.read_text(encoding="utf-8"))
+    v = H.verdict(publie["verdict"]["points"])
+    assert v["monotone"] is False, "la bande reste bornee des deux cotes"
+    assert "bande" in v["lecture"]
+    assert publie["verdict"]["lecture"].startswith(v["lecture"]), (
+        publie["verdict"]["lecture"], v["lecture"])
 
 
 def test_le_verdict_sans_echec_est_neutre():
