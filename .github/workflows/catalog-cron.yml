@@ -454,8 +454,9 @@ jobs:
             // installation token when the push went under it, else the job
             // token. A write refused with the App token is NAMED with its
             // usual cause -- the push is already done, and the branch is up
-            // to date; only this step is missing.
-            const appIdentity = core.getInput('delivery-identity') === 'app';
+            // to date; only this step is missing. DELIVERY_IDENTITY comes
+            // from the `env:` of the step: it is not an input of the action.
+            const appIdentity = process.env.DELIVERY_IDENTITY === 'app';
             async function named(what, call) {
               try {
                 return await call();
@@ -508,11 +509,18 @@ jobs:
             }
             core.info(`Opened new PR #${created.data.number} (${created.data.html_url})`);
           # Same identity as the push (#29825): a pull request opened with the
-          # repository GITHUB_TOKEN parks its own `pull_request` runs. The two
-          # keys follow the script so that the `with:` -> `script:` adjacency
-          # read by scripts/tests/test_workflow_branch_pattern.py is preserved.
-          token: ${{ steps.drift.outputs.delivery_identity == 'app' && steps.delivery-token.outputs.token || github.token }}
-          delivery-identity: ${{ steps.drift.outputs.delivery_identity }}
+          # repository GITHUB_TOKEN parks its own `pull_request` runs.
+          # `github-token` is the input through which the action builds its
+          # client; it follows the script so that the `with:` -> `script:`
+          # adjacency read by scripts/tests/test_workflow_branch_pattern.py is
+          # preserved.
+          github-token: ${{ steps.drift.outputs.delivery_identity == 'app' && steps.delivery-token.outputs.token || github.token }}
+        # DELIVERY_IDENTITY is not an input of the action: it travels in the
+        # `env:` of the step. That `env:` closes the step, after `with:`, for
+        # the same textual reason: the same test reads `uses:` directly
+        # followed by `with:`, then `script:`.
+        env:
+          DELIVERY_IDENTITY: ${{ steps.drift.outputs.delivery_identity }}
 
       # Release the runs this push just parked.
       #
