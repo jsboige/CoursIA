@@ -3720,6 +3720,7 @@
    "source": "(garde natif de la voie rapide : aucun workflow d'origine)",
    "paths": [
     "MyIA.AI.Notebooks/**/*-Rust.ipynb",
+    "$rust_conformance_twin_paths",
     "scripts/notebook_tools/rust_conformance.d/**",
     "scripts/notebook_tools/check_rust_conformance.py",
     "scripts/tests/test_check_rust_conformance.py",
