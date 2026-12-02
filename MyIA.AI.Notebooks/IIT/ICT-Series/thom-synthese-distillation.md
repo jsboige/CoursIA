@@ -126,7 +126,7 @@ elles passent par des points critiques (changement d'état), donc des
 catastrophes.
 
 **Usage ICT strate 6.** Les **régimes discursifs** de
-[ICT-Argumentation-BeliefTrajectories-Python](ICT-Argumentation-BeliefTrajectories-Python.ipynb)
+[ICT-Argumentation-BeliefTrajectories-Python](ICT-Argumentation-BeliefTrajectories-Python.ipynb) (volets 1 à 3 : instrument, spécimens, tier historique)
 — régimes structurels synthétiques (anneau délibératif, cascade populiste),
 deux fables La Fontaine en codage manuel (Loup et l'Agneau n=7, Loup et le
 Chien n=9), paire appariée de témoins Chaplin 1940 — sont des **espèces**
