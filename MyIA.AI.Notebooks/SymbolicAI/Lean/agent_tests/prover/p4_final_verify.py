@@ -35,7 +35,6 @@ False)`` reads with a single ``_evaluate_final_verify(verify_result)`` call.
 from __future__ import annotations
 
 import re
-import tempfile
 from pathlib import Path
 from typing import Optional
 
@@ -1113,9 +1112,10 @@ def _lake_lean_probe_runner(filepath: str):
     would re-elaborate the file each time. ``(rc, out, err)`` follows the
     shared client contract -- ``-1`` timeout, ``-2`` organ refused. The two
     streams stay apart: the caller reads types from ``out`` (see
-    ``_split_probe_output``).
+    ``_split_probe_output``). The ``lake`` command itself lives in
+    ``lean_server._run_lean_stdin``, the one place allowed to name it.
     """
-    from lean_server import _lake_build_timeout_s, _organ_run
+    from lean_server import _lake_build_timeout_s, _run_lean_stdin
     from prover.lean_utils import resolve_lake_module
 
     lake_root, _module = resolve_lake_module(filepath)
@@ -1125,17 +1125,8 @@ def _lake_lean_probe_runner(filepath: str):
         payload += "".join(
             _type_probe_source(tag, name)
             for tag, name in enumerate(probe_names))
-        handle = tempfile.NamedTemporaryFile(
-            "w", delete=False, suffix=".lean", encoding="utf-8", newline="\n")
-        try:
-            with handle:
-                handle.write(payload)
-            rc, out, err = _organ_run(
-                str(lake_root), ["lake", "env", "lean", "--stdin"],
-                int(_lake_build_timeout_s()), stdin_file=handle.name)
-        finally:
-            Path(handle.name).unlink(missing_ok=True)
-        return rc, out, err
+        return _run_lean_stdin(
+            str(lake_root), payload, _lake_build_timeout_s())
 
     return run_probes
 

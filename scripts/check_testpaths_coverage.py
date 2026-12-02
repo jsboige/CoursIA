@@ -266,6 +266,8 @@ WORKFLOW_COVERAGE: dict[str, list[str]] = {
         "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_prover_guards.py",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_lean_utils.py",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_provider_gate_18709.py",
+        # #29828 : témoins de l'intégrité des verdicts P4, exécutés en CI.
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_p4_verdict_integrity.py",
         # #29123 : les deux fichiers de temoin du refus d'organe
         # (test_prover_organ_refused.py, test_prover_reverify_forces_compile.py)
         # sont des cibles-fichier jouees par le run pytest partage ; le
