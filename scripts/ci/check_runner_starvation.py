@@ -601,6 +601,13 @@ class Starvation:
     # ici rien n'a manque a `starved`, mais le nombre de jobs en cours rendu est
     # une BORNE INFERIEURE (« au moins N »), jamais une absence.
     in_progress_satisfied_exit: int = 0
+    # #28813 : runs in_progress jeunes NON lus parce que la preuve de service
+    # venait de l'INVENTAIRE (`service_proven`), deja paye un appel plus tot
+    # dans le meme passage -- un runner du label `busy` execute un job du
+    # label. Distinct de `in_progress_satisfied_exit` (preuve tiree d'une
+    # lecture de jobs) : ici la preuve ne coute aucune lecture, et le compte
+    # de jobs en cours reste la meme BORNE INFERIEURE (« au moins N »).
+    in_progress_skipped_proven: int = 0
     listing_failed: set[str] = field(default_factory=set)
     # Runs ecartes PAR LE FILTRE DE CHEMIN (jamais lus, jamais comptes) :
     # ils ne peuvent pas porter un job du label mesure. Le compte est une
@@ -675,6 +682,22 @@ def fetch_inventory(repo: str, label: str, token: str | None) -> RunnerInventory
         else:
             inv.idle.append(name)
     return inv
+
+
+def _busy_slots(inv: object) -> list[str]:
+    """Noms des runners DU LABEL occupes, lus sur l'inventaire (#28813).
+
+    Un runner `busy` execute un job qui exige ses labels : il prouve donc
+    qu'un job du label est en cours, **sans payer une seule lecture de jobs**.
+    C'est la meme preuve que la passe 2 achete aujourd'hui jusqu'a 20 appels
+    `jobs`, et l'inventaire est deja paye un appel plus tot dans le passage.
+
+    Inventaire indisponible (droit admin absent, `RUNNERS_READ_PAT` muet) ou
+    champ `busy` absent : liste VIDE. Fail-CLOSED, meme discipline que
+    `fetch_inventory` -- une occupation non etablie n'est pas une preuve, et
+    l'appelant garde alors le comportement d'avant.
+    """
+    return list(getattr(inv, "busy", []) or [])
 
 
 def _runs_endpoint(repo: str, workflow: str | None) -> str:
@@ -791,6 +814,7 @@ def fetch_starvation(
     in_progress_sample: int = DEFAULT_IN_PROGRESS_SAMPLE,
     local_paths: set[str] | None = None,
     skip_young_in_progress_after_proof: bool = False,
+    service_proven: bool = False,
 ) -> Starvation:
     """Classe les jobs du label : affames (queued > seuil) et en cours.
 
@@ -821,6 +845,16 @@ def fetch_starvation(
     restent lus : c'est la qu'un job queued au-dela du seuil peut se cacher
     dans un run lui-meme in_progress (#22215). Defaut ``False`` : tout
     consommateur existant garde exactement le comportement d'avant.
+
+    ``service_proven`` (#28813) : la preuve de service est deja TENUE par
+    l'appelant, sans aucune lecture de jobs -- l'inventaire des runners
+    (champ ``busy``) l'apporte, et il est paye un appel plus tot dans le meme
+    passage. Les runs in_progress **jeunes** ne sont alors plus lus du tout
+    (ils ne peuvent porter aucun job affame : un job n'est jamais plus vieux
+    que son run) ; ceux qui depassent ``starve_minutes`` restent lus, sans
+    quoi le faux negatif #22215 reviendrait. Le saut est compte dans
+    ``in_progress_skipped_proven``, distinct de
+    ``in_progress_satisfied_exit`` : la preuve n'a rien coute ici.
     """
     now = now or datetime.now(timezone.utc)
     result = Starvation()
@@ -959,9 +993,17 @@ def fetch_starvation(
         # lus. Le saut est compte separement du budget epuise, et le nombre de
         # jobs en cours rendu devient une borne inferieure.
         age_min = (now - created).total_seconds() / 60.0
-        if (skip_young_in_progress_after_proof and result.in_progress
+        if (skip_young_in_progress_after_proof
+                and (result.in_progress or service_proven)
                 and age_min <= starve_minutes):
-            result.in_progress_satisfied_exit += 1
+            # #28813 : la preuve peut venir d'AILLEURS que d'une lecture de
+            # jobs (inventaire `busy`). Le compteur distingue les deux
+            # origines, pour qu'un lecteur du passage sache ce que la preuve
+            # a coute.
+            if result.in_progress:
+                result.in_progress_satisfied_exit += 1
+            else:
+                result.in_progress_skipped_proven += 1
             continue
         absorb(run, "in_progress", created)
 
@@ -1228,7 +1270,7 @@ def _count_in_progress(st: Starvation) -> str:
     BORNE INFERIEURE, et le dire « au moins N » est exact. Un echantillon lu en
     entier rend le compte exact, comme avant.
     """
-    if st.in_progress_satisfied_exit:
+    if st.in_progress_satisfied_exit or st.in_progress_skipped_proven:
         return f"au moins {len(st.in_progress)}"
     return str(len(st.in_progress))
 
@@ -1406,7 +1448,8 @@ def evaluate(inv: RunnerInventory, st: Starvation, warn_floor: int,
             f"la file"
         )
 
-    if st.starved and not st.in_progress:
+    busy = _busy_slots(inv)
+    if st.starved and not (st.in_progress or busy):
         oldest = max(r.age_min or 0 for r in st.starved)
         message = (
             f"STARVATION: {len(st.starved)} job(s) libelle queued > seuil (plus vieux: {oldest:.0f} min) "
@@ -1440,15 +1483,24 @@ def evaluate(inv: RunnerInventory, st: Starvation, warn_floor: int,
         else:
             v.errors.append(message)
     elif st.starved:
+        # #28813 : quand la passe 2 n'a rien lu (preuve tenue par
+        # l'inventaire), le compte de jobs en cours n'existe pas -- ce qui
+        # est publie est alors l'occupation RELLE des slots du label, pas
+        # « 0 job in_progress » qui se lirait comme une absence.
+        capacity = (f"{_count_in_progress(st)} job(s) in_progress"
+                    if st.in_progress
+                    else f"{len(busy)} slot(s) du label occupes (inventaire)")
         v.notes.append(
             f"file profonde mais saine: {len(st.starved)} job(s) queued > seuil, "
-            f"{_count_in_progress(st)} job(s) in_progress -- capacite en train de drainer"
+            f"{capacity} -- capacite en train de drainer"
             f"{_sample_only(st)}"
         )
-    elif st.in_progress:
+    elif st.in_progress or busy:
         tail = _sample_only(st)
+        what = (f"{_count_in_progress(st)} job(s) in_progress" if st.in_progress
+                else f"{len(busy)} slot(s) du label occupes (inventaire)")
         v.notes.append(
-            f"{_count_in_progress(st)} job(s) in_progress, "
+            f"{what}, "
             + (f"aucun job affame{tail}" if tail else "rien d'affame -- OK"))
     else:
         v.notes.append("ni queue affamee ni job en cours"
@@ -1704,6 +1756,14 @@ def main() -> int:
             # CHARGE et exige `in_progress_unread == 0` : il garde le defaut
             # (lecture complete), aucun changement de comportement pour lui.
             skip_young_in_progress_after_proof=True,
+            # #28813 : l'inventaire ci-dessus, deja paye un appel, porte la
+            # meme preuve que la passe in_progress -- un runner du label
+            # `busy` execute un job du label. Quand il la porte, la passe ne
+            # lit plus les runs jeunes pour la reobtenir : mesure du 30/11,
+            # 15 lectures jobs tombees a 0 sur un passage ou 42 des 52 runs
+            # in_progress etaient plus jeunes que le seuil. Inventaire muet
+            # (sans droit admin) : la preuve manque, comportement d'avant.
+            service_proven=bool(_busy_slots(inv)),
         )
         declared = load_declared_hosts(args.declared_hosts, args.label)
         # Profondeur VIVANTE (#26719) : une SECONDE lecture de la file (elle
@@ -1759,6 +1819,11 @@ def main() -> int:
                            and declared.available else None),
         "starved_jobs": [r.__dict__ for r in st.starved] if st is not None else [],
         "in_progress_jobs": len(st.in_progress) if st is not None else None,
+        # #28813 : combien de runs in_progress jeunes ont ete sautes parce que
+        # la preuve de service venait de l'inventaire (aucune lecture payee).
+        # Un `in_progress_jobs` plus bas que la veille s'explique ici.
+        "in_progress_skipped_proven":
+            st.in_progress_skipped_proven if st is not None else None,
         # Profondeur VIVANTE (#26719) : la surface machine de la mesure que
         # la note annonce -- un lecteur compare les deux chiffres sans
         # concatener de la prose.
