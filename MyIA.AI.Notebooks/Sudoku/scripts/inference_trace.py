@@ -237,7 +237,7 @@ class InferenceSolver:
     RULE_ORDER = ("naked_single", "hidden_single", "naked_pair", "naked_triple",
                   "naked_quad", "hidden_pair", "hidden_triple", "hidden_quad",
                   "pointing_pair", "locked_claiming", "x_wing", "swordfish",
-                  "jellyfish", "xy_wing", "xyz_wing", "xy_chain",
+                  "jellyfish", "xy_wing", "xyz_wing", "remote_pairs", "xy_chain",
                   "unique_rectangle", "hidden_rectangle", "avoidable_rectangle")
 
     def __init__(self, puzzle: str):
@@ -720,6 +720,45 @@ class InferenceSolver:
         return all(x in allowed for x in cells
                    if self.grid[x[0]][x[1]] == 0 and v in self.cands[x[0]][x[1]])
 
+    def _remote_pairs(self) -> Optional[Step]:
+        """Chaine paire de cases bivalentes identiques : les extremites
+        portent des valeurs opposees, donc une case voyant les deux ne peut
+        porter aucune des deux valeurs. Parcours en largeur par (case, parite).
+        """
+        groups: Dict[Tuple[int, ...], List[Cell]] = {}
+        for r in range(9):
+            for c in range(9):
+                if self.grid[r][c] == 0 and len(self.cands[r][c]) == 2:
+                    groups.setdefault(tuple(sorted(self.cands[r][c])), []).append((r, c))
+        for values, cells in sorted(groups.items()):
+            members = set(cells)
+            links = {x: sorted(set(_peers(*x)) & members) for x in cells}
+            for start in cells:
+                queue = [(start, 0)]
+                parent: Dict[Tuple[Cell, int], Optional[Tuple[Cell, int]]] = {
+                    (start, 0): None}
+                for cur, parity in queue:
+                    if parity == 1 and cur != start:
+                        path = []
+                        node: Optional[Tuple[Cell, int]] = (cur, parity)
+                        while node is not None:
+                            path.append(node[0])
+                            node = parent[node]
+                        path.reverse()
+                        if len(path) >= 4 and len(set(path)) == len(path):
+                            targets = set(_peers(*start)) & set(_peers(*cur)) - set(path)
+                            step = self._elim_step(
+                                "remote_pairs", f"chaine {_fmt(path)} valeurs {list(values)}",
+                                targets, values)
+                            if step is not None:
+                                return step
+                    for nxt in links[cur]:
+                        state = (nxt, 1 - parity)
+                        if state not in parent:
+                            parent[state] = (cur, parity)
+                            queue.append(state)
+        return None
+
     def _xy_chain(self) -> Optional[Step]:
         """XY-Chain : chaine de cases bi-valeur C1, ..., Ck (k >= 3), deux cases
         consecutives visibles, C1 = {z, x1}, Ci = {x(i-1), xi} et
@@ -1118,6 +1157,7 @@ class InferenceSolver:
             "jellyfish": self._jellyfish,
             "xy_wing": self._xy_wing,
             "xyz_wing": self._xyz_wing,
+            "remote_pairs": self._remote_pairs,
             "xy_chain": self._xy_chain,
             "unique_rectangle": self._unique_rectangle,
             "hidden_rectangle": self._hidden_rectangle,

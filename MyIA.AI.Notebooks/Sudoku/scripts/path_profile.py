@@ -190,7 +190,7 @@ _PREMISE_CELLS = frozenset({
     "naked_single", "hidden_single", "naked_pair", "naked_triple", "naked_quad",
     "hidden_pair", "hidden_triple", "hidden_quad",
     "xy_wing", "xyz_wing",
-    "xy_chain", "unique_rectangle", "hidden_rectangle", "avoidable_rectangle",
+    "remote_pairs", "xy_chain", "unique_rectangle", "hidden_rectangle", "avoidable_rectangle",
 })
 
 

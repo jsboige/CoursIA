@@ -632,6 +632,42 @@ def _lot5_state(solver: InferenceSolver) -> tuple:
     return tuple(frozenset(solver.cands[r][c]) for r in range(9) for c in range(9))
 
 
+# -- paires distantes ---------------------------------------------------------
+
+
+def test_remote_pairs_eliminate_both_values() -> None:
+    chain = [(0, 0), (0, 4), (4, 4), (4, 8)]
+    solver = _lot5_motif([], [(x, {1, 2}) for x in chain] + [((0, 8), {1, 2, 5})])
+    before = _lot5_state(solver)
+    step = solver._remote_pairs()
+    assert step is not None and step.rule == "remote_pairs"
+    assert step.eliminations == [(0, 8, 1), (0, 8, 2), (4, 0, 1), (4, 0, 2)]
+    assert support(step.rule, step.premises, before) == 4
+
+
+def test_remote_pairs_require_a_complete_chain() -> None:
+    chain = [(0, 0), (0, 4), (4, 4)]
+    solver = _lot5_motif([], [(x, {1, 2}) for x in chain] + [((0, 8), {1, 2, 5})])
+    assert solver._remote_pairs() is None
+    assert solver.cands[0][8] == {1, 2, 5}
+
+
+def test_remote_pairs_require_matching_bivalue_cells() -> None:
+    chain = [((0, 0), {1, 2}), ((0, 4), {1, 2}),
+             ((4, 4), {1, 3}), ((4, 8), {1, 2})]
+    solver = _lot5_motif([], chain + [((0, 8), {1, 2, 5})])
+    assert solver._remote_pairs() is None
+    assert solver.cands[0][8] == {1, 2, 5}
+
+
+def test_remote_pairs_require_bivalue_intermediate_cell() -> None:
+    chain = [((0, 0), {1, 2}), ((0, 4), {1, 2, 3}),
+             ((4, 4), {1, 2}), ((4, 8), {1, 2})]
+    solver = _lot5_motif([], chain + [((0, 8), {1, 2, 5})])
+    assert solver._remote_pairs() is None
+    assert solver.cands[0][8] == {1, 2, 5}
+
+
 # -- chaine XY ---------------------------------------------------------------
 
 _CHAIN = [((0, 0), {1, 2}), ((0, 1), {2, 3}), ((1, 1), {3, 4})]
