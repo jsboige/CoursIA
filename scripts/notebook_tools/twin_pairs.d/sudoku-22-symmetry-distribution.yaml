@@ -1,0 +1,12 @@
+- name: "Sudoku-22 Symmetry Distribution"
+  family: Sudoku
+  python: MyIA.AI.Notebooks/Sudoku/Sudoku-22-SymmetryDistribution-Python.ipynb
+  csharp: MyIA.AI.Notebooks/Sudoku/Sudoku-22-SymmetryDistribution-CSharp.ipynb
+  parity_level: semantic
+  bridge_verdict: SOTA-OK
+  bridge_verdict_reason: "Le Python invoque l'organe de la serie `scripts/sudoku/core/symmetry.py` (groupe D4, classes d'equivalence, doublons exacts) et `corpus.py` ; le C# en porte le portage en BCL .NET, sans moteur externe a omettre ni wrapper Python. Les six corpus et les huit axes restent communs, et les quatre mesures d'acceptation (nombre de classes, plus grande classe, doublons exacts, part de grilles invariantes) se rejoignent chiffre pour chiffre."
+  known_differences:
+    - "Le C# ecrit en ASCII (sans accents) ; le Python porte le francais accentue. Les nombres, les ordrements et les libelles de colonnes sont identiques."
+    - "Le Python affiche la liste Python (`['rot90', ...]`) ; le C# affiche la liste .NET (`[rot90, ...]`). Meme contenu, meme ordre."
+    - "Le repertoire des corpus : le C# l'affiche relatif au depot (`MyIA.AI.Notebooks/Sudoku/Puzzles`), le Python affiche le `PUZZLE_DIR` de l'organe. Aucun des deux cotes ne porte le chemin machine du poste de travail."
+    - "La voie des matrices s'appelle `organe (via matrices)` cote Python et `portage (via matrices)` cote C# : la ligne nomme l'implementation reellement executee (l'organe d'un cote, son portage de l'autre)."
