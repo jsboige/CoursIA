@@ -187,7 +187,7 @@ Commencer par le carnet de la méthode choisie dans un clone du dépôt, qui fou
 | C# | SDK .NET 9 et noyau .NET Interactive. Le carnet [00](Sudoku-00-Environment-CSharp.ipynb) définit le socle importé par les suivants ; les directives NuGet installent leurs bibliothèques. |
 | Choco en Python | JVM accessible et `jpype1` ; le carnet 11 télécharge le JAR Choco. |
 | Choco en C# | Runtime IKVM et DLL Choco partagée sous [Search/Part2-CSP](../Search/Part2-CSP/). Suivre la cellule de préparation de 11. |
-| Inférence probabiliste | Infer.NET pour 15 C# ; JAX et NumPyro pour 15 Python. |
+| Inférence probabiliste | Infer.NET pour 15 C# ; JAX et NumPyro pour 15 Python. Le carnet 15 C# demande environ 12 Go de mémoire : dans un conteneur, le GC .NET plafonne son tas à 75 % de la mémoire disponible, et la compilation du modèle échoue alors sur `OutOfMemoryException`. Pour lever ce plafond, poser `DOTNET_GCHeapHardLimitPercent` (par exemple `0x5F`) avant de lancer le noyau .NET ; le carnet détaille la manipulation. |
 | Réseaux | PyTorch pour 16 ; le GPU accélère les entraînements, tandis que les démonstrations CPU et la lecture des résultats restent accessibles. |
 | Modèle de langage | Pour rejouer 17, service compatible avec l'API utilisée, endpoint et identifiants configurés dans l'environnement. |
 | Lean | Pour 19, noyau Lean et projet [sudoku_lean](sudoku_lean/) construit avec sa toolchain. |
