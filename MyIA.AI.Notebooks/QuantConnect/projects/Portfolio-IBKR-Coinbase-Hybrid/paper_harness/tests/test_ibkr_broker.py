@@ -50,8 +50,10 @@ class FakeIB:
 
     def __init__(self, accounts=(PAPER,), market=None, close=None, history=None,
                  account_positions=None, executions=(), fill_price=None, fill_now=True,
-                 acknowledged=True, venues=None, rules=None):
+                 acknowledged=True, venues=None, rules=None, commission=1.25):
         self.accounts = list(accounts)
+        # commission of each fill: a number, or a function of the fill's value
+        self.commission = commission
         self.market, self.close, self.history = market or {}, close or {}, history or {}
         self.account_positions = account_positions or {}
         self.executions = list(executions)
@@ -118,9 +120,11 @@ class FakeIB:
         if not self.fill_now:
             self.open_refs.add(order.orderRef)
         if self.fill_now:
-            fills.append(fill(contract.conId, order.action, order.totalQuantity,
-                              self.fill_price.get(contract.symbol, order.lmtPrice),
-                              order.orderRef, f"e{order.orderId}", commission=1.25))
+            price = self.fill_price.get(contract.symbol, order.lmtPrice)
+            value = order.totalQuantity * price
+            commission = self.commission(value) if callable(self.commission) else self.commission
+            fills.append(fill(contract.conId, order.action, order.totalQuantity, price,
+                              order.orderRef, f"e{order.orderId}", commission=commission))
             q = order.totalQuantity if order.action == "BUY" else -order.totalQuantity
             self.account_positions[contract.conId] = self.account_positions.get(contract.conId, 0) + q
         return FakeTrade(order, fills, done=self.fill_now)
@@ -131,6 +135,11 @@ def fill(con_id, action, shares, price, ref, exec_id, commission=0.0, currency="
     execution = Execution(execId=exec_id, side=side, shares=shares, price=price, orderRef=ref, acctNumber=acct)
     report = CommissionReport(execId=exec_id, commission=commission, currency=currency)
     return Fill(Contract(conId=con_id), execution, report, datetime(2026, 10, 5, tzinfo=timezone.utc))
+
+
+def ledger_at(directory, cash):
+    directory.mkdir(parents=True, exist_ok=True)
+    return ledger(directory, cash=cash)
 
 
 def ledger(tmp_path, cash=10_000.0, positions=None):
@@ -272,6 +281,47 @@ def test_place_refuses_a_buy_beyond_the_sleeves_cash(tmp_path):
     b = broker(tmp_path, FakeIB(market={"SXR8": 600.0}), ledger(tmp_path, cash=1_000.0))
     with pytest.raises(LedgerError, match="cash"):
         b.place("SXR8", 2)
+
+
+def test_place_refuses_a_buy_affordable_only_at_the_reference(tmp_path):
+    # 10 x 600 = 6000 fits in 6010, but the order goes out at the limit 603:
+    # up to 6030 plus a commission of 3.02 (#29755)
+    ib = FakeIB(market={"SXR8": 600.0})
+    b = broker(tmp_path, ib, ledger(tmp_path, cash=6_010.0))
+    assert b.worst_cash_need("SXR8", 10, 600.0) == pytest.approx(6_030.0 + 3.015)
+    with pytest.raises(LedgerError, match="exceeds the sleeve's cash"):
+        b.place("SXR8", 10)
+    assert ib.orders == [] and b.ledger.pending == {}
+
+
+def test_place_refuses_a_buy_that_only_its_commission_overflows(tmp_path):
+    # 6030 at the limit fits in 6031; the commission bound (3.02) does not
+    ib = FakeIB(market={"SXR8": 600.0})
+    b = broker(tmp_path, ib, ledger(tmp_path, cash=6_031.0))
+    with pytest.raises(LedgerError, match="exceeds the sleeve's cash"):
+        b.place("SXR8", 10)
+    assert ib.orders == []
+    ok = broker(tmp_path / "ok", FakeIB(market={"SXR8": 600.0}), ledger_at(tmp_path / "ok", 6_034.0))
+    ok.place("SXR8", 10)
+    assert ok.ledger.positions == {"SXR8": 10} and ok.ledger.cash >= 0
+
+
+def test_commission_bound_is_the_minimum_or_the_rate(tmp_path):
+    b = broker(tmp_path, FakeIB())
+    assert b.commission_bound(1_000.0) == pytest.approx(3.0)
+    assert b.commission_bound(10_000.0) == pytest.approx(5.0)
+    custom = broker(tmp_path, FakeIB(), commission_rate=0.001, commission_min=1.25)
+    assert custom.commission_bound(500.0) == pytest.approx(1.25)
+    assert custom.commission_bound(5_000.0) == pytest.approx(5.0)
+    with pytest.raises(ValueError, match="non-negative"):
+        broker(tmp_path, FakeIB(), commission_min=-1.0)
+
+
+def test_sell_brings_its_limit_value_less_the_commission(tmp_path):
+    b = broker(tmp_path, FakeIB(market={"IUSM": 4.50}))
+    # limit 4.48: 1000 x 4.48 = 4480, commission max(3, 2.24) = 3
+    assert b.worst_cash_need("IUSM", -1_000, 4.50) == pytest.approx(-(4_480.0 - 3.0))
+    assert b.worst_cash_need("IUSM", 0, 4.50) == 0.0
 
 
 def test_unfilled_order_is_booked_by_the_next_sync(tmp_path):
@@ -459,3 +509,29 @@ def test_dry_cycle_plans_on_sleeve_equity(tmp_path):
     assert ib.orders == [] and report.orders
     invested = sum(o.quantity * o.price for o in report.orders)
     assert 0 < invested <= 20_000.0
+
+
+def test_full_cycle_from_cash_never_refuses_its_last_buy(tmp_path):
+    # A first cycle from cash, at the CycleConfig defaults, low volatility: the
+    # weights are scaled to 100 %, the buys spend all but the reserve. Fills at
+    # the limit with the fixed-pricing commission are the worst case. Sized at
+    # the reference, the last buy was refused after the others had gone out (#29755).
+    ib = FakeIB(market={"SXR8": 6.13, "IUSM": 4.51, "4GLD": 9.07},
+                commission=lambda value: max(3.0, 0.0005 * value))
+    b = broker(tmp_path, ib, ledger(tmp_path, cash=20_000.0))
+    today = date(2026, 10, 5)
+    ib.history = {s: _bars(60, seed, 0.004, today) for seed, s in enumerate(("SPY", "IEF", "GLD"), 1)}
+    closes = us_signal_closes(ib, ("SPY", "IEF", "GLD"), today=today)
+    risk = RiskConfig(max_dd_pct=0.25, daily_var_pct=0.05, vol_spike_threshold=2.0, max_position_pct=0.5)
+    cfg = CycleConfig(signal_to_line={"SPY": "SXR8", "IEF": "IUSM", "GLD": "4GLD"})
+    report = run_cycle(b, closes, risk, cfg, state_path=tmp_path / "risk.json",
+                       journal_path=tmp_path / "journal.jsonl", starting_capital=20_000.0,
+                       dry_run=False)
+    assert sum(report.weights.values()) == pytest.approx(1.0)
+    assert report.interruption is None and len(report.orders) == 3
+    assert all(o.allowed and o.quantity > 0 for o in report.orders)
+    assert len(report.sent) == len(ib.orders) == 3
+    worst = sum(b.worst_cash_need(o.symbol, o.quantity, o.price) for o in report.orders)
+    assert worst <= 20_000.0
+    assert sum(o.quantity * o.price for o in report.orders) > 0.99 * 20_000.0
+    assert b.ledger.cash >= 0
