@@ -1,0 +1,29 @@
+# TRANCHE60 -- genere depuis scripts/ci/fast_lane_registry.py (#28117), ne pas editer a la main sans relire le chargeur.
+#
+# TRANCHE 60 -- orphelins d'extraction (#13902).
+#
+# Une PR qui retire un fichier ne doit laisser aucun consommateur pendouillant
+# (reference vers le fichier retire). La garde compare base et tete : tout
+# consommateur qui reference un fichier absent de la tete est signale.
+# Renumerotee au merge du 02/12 : TRANCHE55-59 etant pris sur main
+# (#27544, #27676, #27132, #29593, #29036).
+#
+# Exclusions mesurees : artefacts regeneres par l'automatisation au merge
+# (COURSE_CATALOG.generated.*, CURRICULUM.generated.ttl -- cron catalogue ;
+# translations/ -- flux de regeneration #27538).
+#
+# Pre-controle pre_argv : self-test du moteur sans depot (lecon #11685/#12817,
+# pattern TRANCHE54) -- un detecteur qui ne prouve pas qu'il tire est
+# indiscernable d'un detecteur debranche.
+group: TRANCHE60
+guards:
+  -
+    name: "Extraction orphans (base vs PR)"
+    argv: ["python", "scripts/ci/check_extraction_orphans.py", "--base", "{base_ref}", "--head", "HEAD"]
+    source: "native"
+    pre_argv: ["python", "scripts/ci/check_extraction_orphans.py", "--self-test"]
+    paths: []
+    blocking: true
+    needs_base: true
+    diff_bounded: true
+    absorbed: true
