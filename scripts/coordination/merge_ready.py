@@ -2865,6 +2865,79 @@ def run_nits(runner: Runner, pr: int, gh_env: dict[str, str]) -> int:
     return res.returncode
 
 
+#: Les revendications d'ordinal des PRs ouvertes sont une propriete de l'ETAT
+#: des PRs ouvertes, pas de la PR evaluee : les lire par PR candidate repete la
+#: MEME lecture N fois dans la passe (#29987).
+#:
+#: La lecture est COUTEUSE : `twin_open_claims.py --json` interroge l'API des
+#: PRs ouvertes et lit les FICHIERS de chacune d'elles, donc une requete par PR
+#: ouverte. Mesure du 2026-12-02 (ai-01) : **165 s** pour l'etat courant des
+#: PRs ouvertes. Rejouee par PR candidate, la passe payait N x 165 s, alors que
+#: le budget de passe (`PASS_BUDGET_S = 2700 s`) et l'echeance de PR
+#: (`PR_DEADLINE_S = 600 s`) ne permettent qu'une poignee de lectures : le
+#: delai par sous-processus (`CMD_TIMEOUT_S = 300 s`) les interrompait, et la
+#: PR mergeable etait refusee avec le motif `twin-collision-unreadable:open-claims`
+#: (observe sur #29506 par le coordinateur, c0227).
+#:
+#: Le cache est VALIDE POUR UNE PASSE (il est vide au debut de chaque passe,
+#: voir `reset_open_claims_cache`). Fenetre residuelle : une revendication
+#: ouverte EN COURS DE PASSE n'est pas vue -- c'est la meme fenetre que celle
+#: declaree par l'organe lui-meme (#26464, limite 2), et elle est attrapee apres
+#: coup par l'integrite du registre
+#: (`test_audit_index_unique_and_no_identical_duplicates_per_pair`). Le jugement
+#: par l'arbre de fusion, lui, reste PAR PR et sur un `fetch` frais : une
+#: collision introduite sur `main` pendant la passe reste vue.
+_OPEN_CLAIMS_CACHE: dict[str, tuple[int, str]] = {}
+
+#: Delai PROPRE de la lecture des revendications d'ordinal, en secondes.
+#:
+#: Mesure du 2026-12-02 (c0227, #29987) : la lecture rend **165 s** sur la
+#: machine de la lane (etat courant des PRs ouvertes), contre un delai commun
+#: de 300 s -- une marge de moins de deux fois, sur une lecture dont la
+#: duree depend du NOMBRE de PRs ouvertes. La lecture a donc SON delai,
+#: borne et nomme : 600 s, soit le double de la mesure, comme
+#: `COMBINED_TREE_TIMEOUT_S` pour l'arbre combine (#29100).
+#:
+#: L'echeance de PR (`PR_DEADLINE_S = 600 s`) peut encore la reduire : le
+#: runner prend `min(delai de l'etape, reste)`. C'est voulu -- une PR ne doit
+#: pas retenir la passe au-dela de son budget -- et c'est pourquoi l'echec
+#: d'une lecture n'est PAS memorise (voir `_read_open_claims`).
+OPEN_CLAIMS_TIMEOUT_S = 600.0
+
+
+def reset_open_claims_cache() -> None:
+    """Ouvre une nouvelle passe : les revendications sont relues."""
+    _OPEN_CLAIMS_CACHE.clear()
+
+
+def _read_open_claims(runner: Runner) -> tuple[int, str]:
+    """Lit les revendications d'ordinal des PRs ouvertes -- UNE fois par passe.
+
+    Rend ``(rc, stdout)``. Le rc `TIMEOUT_RC` se distingue de l'echec de
+    l'organe : le premier est une mesure impossible (la PR sera reessayee), le
+    second un registre illisible (la PR sera rejugee). Les deux font sauter le
+    merge -- le fail-closed est conserve, seule la cause est nommee.
+
+    Seule une lecture **reussie** est memorisee : un echec (delai depasse,
+    registre casse) est rejoue au candidat suivant, qui a son propre budget.
+    Memoriser un echec condamnerait toute la passe sur une lecture isolee.
+    """
+    hit = _OPEN_CLAIMS_CACHE.get("claims")
+    if hit is not None:
+        return hit
+    _set_cmd_timeout(runner, OPEN_CLAIMS_TIMEOUT_S)
+    try:
+        res = runner.run(
+            [sys.executable, _repo_relative(TWIN_CLAIMS_PATH), "--json"]
+        )
+    finally:
+        _set_cmd_timeout(runner, None)
+    valeur = (res.returncode, res.stdout)
+    if res.returncode == 0:
+        _OPEN_CLAIMS_CACHE["claims"] = valeur
+    return valeur
+
+
 def twin_collision_reason(
     runner: Runner, pr: int, head: str, files: list[dict]
 ) -> str | None:
@@ -2919,10 +2992,15 @@ def twin_collision_reason(
     # gametheory-15-cooperativegames 0044, search-13-limited-discrepancy-search
     # 0013) -- aucune n'etait visible de l'arbre de fusion, puisque aucune des
     # deux PRs n'etait mergee.
-    claims_res = runner.run(
-        [sys.executable, _repo_relative(TWIN_CLAIMS_PATH), "--json"]
-    )
-    if claims_res.returncode != 0:
+    claims_rc, claims_stdout = _read_open_claims(runner)
+    if claims_rc != 0:
+        if claims_rc == TIMEOUT_RC:
+            # L'organe n'a pas repondu dans le delai : MESURE IMPOSSIBLE, pas
+            # un registre illisible. Motif distinct de celui du fetch
+            # (`twin-collision-timeout`) : la PR sera reessayee au passage
+            # suivant, et le motif ne doit pas faire croire a un defaut du
+            # registre (#29987).
+            return "twin-collision-timeout:open-claims"
         # « je n'ai pas pu lire » n'est pas « c'est propre » : skip dur, comme
         # pour le fetch de l'arbre de fusion. La PR sera rejugee.
         return "twin-collision-unreadable:open-claims"
@@ -2930,7 +3008,7 @@ def twin_collision_reason(
         fd, claims_path = tempfile.mkstemp(prefix="twin-claims-",
                                            suffix=".json")
         with os.fdopen(fd, "w", encoding="utf-8") as fh:
-            fh.write(claims_res.stdout)
+            fh.write(claims_stdout)
     except OSError:
         return "twin-collision-unreadable:open-claims"
     try:
@@ -4515,6 +4593,10 @@ def run(argv: list[str] | None = None, runner: Runner | None = None) -> int:
                 evenement=None, resultat=None, echeance=None, budget=None,
             )
     active_runner = runner if runner is not None else SubprocessRunner()
+    # Une passe ne reutilise pas la lecture des revendications d'une passe
+    # precedente : l'etat des PRs ouvertes a pu changer entre les deux
+    # (#29987).
+    reset_open_claims_cache()
     journal_path = (
         args.journal if args.journal is not None else default_journal_path()
     )
