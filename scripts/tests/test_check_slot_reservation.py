@@ -1779,5 +1779,150 @@ class TestTwoLevelSeriesSlots(unittest.TestCase):
             AUD + "/Audio-02-1-Autre-Sujet-Python.ipynb"]))
 
 
+class TestSubAccretionSlot(unittest.TestCase):
+    """#29994 -- une sous-accretion ne concurrence pas sa base.
+
+    Mesure fondatrice (2026-12-02) : la sous-accretion s'ecrit
+    `<position>-<lettre>-<titre>` (`Complexity-03j-b-Stoquastique-Python`),
+    la ou le canon colle la lettre au numero (`03j`). La grammaire
+    `parse_name` (#5081) lit une seule lettre : le `-b` tombe dans le
+    titre, la sous-accretion recoit donc la cle de sa base.
+
+    Consequence mesuree, sur deux PRs reelles :
+
+    - la base et sa sous-accretion se declarent **mutuellement**
+      concurrentes (`taken_on_base`) ;
+    - le verdict du MEME fichier depend de sa source : ouvert, il bloque
+      une PR qui ajoute le jumeau C# de la base (`reserved_by_open_pr`) ;
+      fusionne, il passe en `preexisting_on_base` et ne bloque plus.
+
+    Une sous-accretion est un **sous-item** : elle ne prend pas la
+    position de sa base. Elle porte donc sa propre cle de slot
+    (`Complexity-03j-b`), et la protection reste armee pour les vrais
+    concurrents (deux sujets differents de la meme position, deux
+    sous-accretions de meme lettre).
+    """
+
+    CX = "MyIA.AI.Notebooks/InformationCalcul/Complexity"
+    BASE_ITEM = CX + "/Complexity-03j-QIP-Deux-Messages-Python.ipynb"
+    BRANCH = CX + "/Complexity-03j-b-Stoquastique-Python.ipynb"
+    TWIN = CX + "/Complexity-03j-QIP-Deux-Messages-CSharp.ipynb"
+
+    def test_a_sub_accretion_does_not_compete_with_its_base(self):
+        """Cas reel #29722 : la sous-accretion ne se bloque pas sur sa base."""
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            base = _init_repo(repo, [self.BASE_ITEM])
+            _write(repo, self.BRANCH)
+            _commit(repo)
+
+            r = _run(repo, base)
+            self.assertEqual(r.returncode, 0,
+                             "une sous-accretion ne concurrence pas sa base\n"
+                             + r.stdout + r.stderr)
+            self.assertIn("free", r.stdout)
+            self.assertNotIn("taken_on_base", r.stdout)
+
+    def test_a_twin_joins_its_base_while_a_branch_stands_beside(self):
+        """Cas reel #29759 : le jumeau C# de la base n'est pas concurrence
+        par la sous-accretion voisine."""
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            base = _init_repo(repo, [self.BASE_ITEM, self.BRANCH])
+            _write(repo, self.TWIN)
+            _commit(repo)
+
+            r = _run(repo, base)
+            self.assertEqual(r.returncode, 0,
+                             "le jumeau C# de la base n'est pas bloque\n"
+                             + r.stdout + r.stderr)
+            self.assertIn("VERDICT: OK", r.stdout)
+            self.assertNotIn("taken_on_base", r.stdout)
+            self.assertNotIn("reserved_by_open_pr", r.stdout)
+
+    def test_two_subjects_at_the_same_position_still_collide(self):
+        """Temoin NEGATIF : la protection reste armee.
+
+        Un item NEUF d'un sujet different, a la meme position que la base,
+        concurrence toujours la base : c'est le cas que la regle des
+        jumeaux laisse passer parce que la cible a son jumeau dans la
+        base. Il doit rester bloquant."""
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            base = _init_repo(repo, [self.BASE_ITEM])
+            _write(repo, self.CX + "/Complexity-03j-AutreSujet-Python.ipynb")
+            _commit(repo)
+
+            r = _run(repo, base)
+            self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+            self.assertIn("taken_on_base", r.stdout)
+
+    def test_two_branches_of_the_same_letter_still_collide(self):
+        """Temoin NEGATIF : deux sous-accretions de MEME lettre se
+        concurrencent -- la lettre de branche n'est pas un passe-droit."""
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            base = _init_repo(repo, [self.BASE_ITEM])
+            _write(repo, self.CX + "/Complexity-03j-b-UnSujet-Python.ipynb")
+            _write(repo, self.CX + "/Complexity-03j-b-AutreSujet-Python.ipynb")
+            _commit(repo)
+
+            r = _run(repo, base)
+            self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+            self.assertEqual(r.stdout.count("duplicate_within_revision"), 2, r.stdout)
+
+    def test_scan_slot_gives_a_branch_its_own_key(self):
+        """La cle : la branche porte sa lettre, la base garde la sienne."""
+        base = csr._scan_slot(self.BASE_ITEM)
+        branche = csr._scan_slot(self.BRANCH)
+        jumeau = csr._scan_slot(self.TWIN)
+        self.assertEqual(base[1], "Complexity-03j")
+        self.assertEqual(branche[1], "Complexity-03j-b")
+        self.assertEqual(jumeau[1], "Complexity-03j")
+        self.assertNotEqual(base, branche)
+
+    def test_the_two_level_series_form_is_untouched(self):
+        """Temoin NEGATIF : la numerotation a deux niveaux (#29939) garde
+        sa lecture -- une categorie et son indice ne sont pas une branche."""
+        chemin = "MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-1-Chatterbox-TTS-Python.ipynb"
+        self.assertEqual(csr._scan_slot(chemin), ("MyIA.AI.Notebooks/GenAI/Audio/02-Advanced", "2.1"))
+
+    def test_a_position_without_accretion_letter_is_untouched(self):
+        """Temoin NEGATIF : la forme hors canon `<position>-<lettre>-...`
+        sur une position NUE reste lue comme la position -- la correction
+        est resserree sur les positions qui portent deja une lettre."""
+        chemin = "MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-03-b-Quoi-Python.ipynb"
+        self.assertEqual(csr._scan_slot(chemin)[1], "Complexity-03")
+
+    def test_a_different_item_in_an_open_pr_still_blocks_a_language_variant(self):
+        """Temoin NEGATIF -- la protection que la requalification « large »
+        aurait supprimee.
+
+        Mesure du 2026-12-02 : l'idee « le jumeau est sur la base, donc
+        l'occupant d'une PR ouverte ne bloque pas » debloque bien les deux PRs
+        du motif (#29722, #29759) -- mais elle debloque AUSSI le cas ou la PR
+        ouverte ajoute un **sujet DIFFERENT** a la meme position. La variante
+        de langue passe alors, et deux items distincts coexistent sur 03j.
+
+        La correction livree ne touche pas ce cas : elle donne a la
+        sous-accretion sa PROPRE cle, et laisse l'occupant d'une PR ouverte
+        bloquant.
+        """
+        A = "MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-03j-QIP-Deux-Messages-Python.ipynb"
+        B = "MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-03j-AutreSujet-Python.ipynb"
+        T = "MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-03j-QIP-Deux-Messages-CSharp.ipynb"
+
+        occ = csr.merge(
+            csr.group_by_slot([A], csr.SOURCE_BASE),
+            csr.group_by_slot([T], csr.SOURCE_REVISION),
+            csr.pr_claims([{"number": 100, "files": [
+                {"path": B, "additions": 4, "deletions": 0}]}],
+                removed={}, examined_pr=200),
+            {})
+        v = csr.examine([T], occ, set())[0]
+        self.assertEqual(v["verdict"], "conflict", v)
+        self.assertEqual(v["state"], "reserved_by_open_pr", v)
+
+
 if __name__ == "__main__":
     unittest.main()

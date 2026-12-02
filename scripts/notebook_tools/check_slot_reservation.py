@@ -969,6 +969,41 @@ _KERNEL_TOKEN_RE = re.compile(
 )
 
 
+_SUB_ACCRESSION_RE = re.compile(r"^([a-z])-")
+
+
+def _sub_accretion_suffix(stem: str, name) -> str:
+    """Suffixe de cle d'une SOUS-accretion, ou chaine vide.
+
+    Une sous-accretion s'ecrit ``<position>-<lettre>-<titre>``
+    (`Complexity-03j-b-Stoquastique-Python`) : la lettre de branche est
+    posee APRES un tiret, la ou le canon (`.claude/rules/
+    notebook-accretion-numbering.md` §1) colle la lettre au numero
+    (`03j`). La grammaire `parse_name` (#5081) lit une seule lettre : le
+    `-b` tombe donc dans le titre, et la sous-accretion se retrouve avec
+    la cle de sa base.
+
+    Consequence mesuree (#29994) : la base et sa sous-accretion se
+    declarent mutuellement concurrentes, et le verdict du fichier
+    dependant de la source (fusionne ou ouvert). La sous-accretion etant
+    un sous-item, elle porte sa PROPRE position : la lettre de branche
+    entre dans la cle.
+
+    La forme reste resserree : une seule lettre, et seulement sur une
+    position qui porte deja une lettre d'accretion (`name.accr`). Une
+    position nue (`03`) et la numerotation a deux niveaux
+    (`Audio-02-1-...`, #29939) gardent leur lecture -- le reste serait
+    une convention inventee.
+    """
+    if name.accr is None or not name.series or not name.number:
+        return ""
+    prefix = "%s-%s%s" % (name.series, name.number, name.accr)
+    if not stem.startswith(prefix + "-"):
+        return ""
+    m = _SUB_ACCRESSION_RE.match(stem[len(prefix) + 1:])
+    return "-" + m.group(1) if m else ""
+
+
 def _scan_slot(path: str) -> tuple[str, str] | None:
     """Cle (repertoire, position) du module -- la SEULE cle de slot (#21959).
 
@@ -978,6 +1013,12 @@ def _scan_slot(path: str) -> tuple[str, str] | None:
     ce que le carnet designe dans sa serie. C'est cette forme qui manquait
     au chemin de verdict -- une serie alphabetique n'a pas d'index, donc
     pas de slot, donc pas de conflit possible.
+
+    Une SOUS-accretion (`Complexity-03j-b-...`) est un sous-item de la
+    position qu'elle porte : elle ne prend pas la position de sa base. La
+    cle porte donc la lettre de branche en suffixe
+    (``Complexity-03j-b``), et la sous-accretion ne concurrence plus sa
+    base (#29994).
 
     Quand le numero de serie est suivi d'un INDEX (`Audio-02-1-...`,
     `Audio-04-13-...`), la serie est numerotee sur deux niveaux --
@@ -1005,7 +1046,8 @@ def _scan_slot(path: str) -> tuple[str, str] | None:
     name = parse_name(basename)
     if name.series is not None:
         if name.accr is not None:
-            return (d, "%s-%s%s" % (name.series, name.number, name.accr))
+            base = "%s-%s%s" % (name.series, name.number, name.accr)
+            return (d, base + _sub_accretion_suffix(stem, name))
         idx = index_key(name.title)
         if idx is not None:
             # Numerotation sur deux niveaux : le numero de serie est la
