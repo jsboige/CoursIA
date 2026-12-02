@@ -92,7 +92,7 @@ class: fig
 
 # Agents fondes sur les connaissances
 
-<TeachingStep placement="end" size="md">
+<TeachingStep placement="end" size="md" class="fig-w400">
 
 ## Fonction KB-AGENT
 
@@ -119,7 +119,31 @@ fonction KB-AGENT(percept) retourne une action
 - Ask (<- KB) : Interroger la base
 
 <template #visual>
+<div class="fig-stack">
 <img src="./images/img_002.png" alt="Architecture d'un agent base sur les connaissances : KB, moteur d'inference, module d'action" />
+
+<div class="nb-extract">
+<div class="nb-extract-code">
+
+**L'inférence derrière `Ask`, écrite dans nos carnets** — cellule 4 de <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-02-KnowledgeBasedLearning-Python.ipynb" target="_blank" rel="noopener">SL-02-KnowledgeBasedLearning-Python</a>
+
+```python
+def entails(kb: list, query) -> bool:
+    for values in product([False, True], repeat=len(ATOMS)):
+        model = dict(zip(ATOMS, values))
+        if all(f(model) for f in kb) and not query(model):
+            return False
+    return True
+```
+
+</div>
+<div class="nb-extract-text">
+<p><code>KB |= requête</code> : la requête est vraie dans tous les modèles où <code>KB</code> est vraie, ici en énumérant les 8 modèles d'un mini-monde.</p>
+<p class="nb-extract-out">Sortie de la cellule : <code>(pointu=&gt;tue) ^ pointu |= tue ?  -&gt;  True</code></p>
+</div>
+</div>
+
+</div>
 </template>
 
 </TeachingStep>

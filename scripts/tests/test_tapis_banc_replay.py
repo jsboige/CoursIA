@@ -41,8 +41,14 @@ FIXTURE = Path(__file__).parent / "fixtures" / "tapis_replay_cases.json"
 #: La liste suit les codes que le corpus fige porte ; l'ensemble des regles a
 #: grandi depuis la capture (EPAISSE, #26973 ; PAUSE, #27726 ; SATURE,
 #: ORIGAMI), et le cas re-atteste le 23/11 couvre EPAISSE.
+#: PAUSE n'a pas de cas dans le corpus fige : la capture est du 18/11, la
+#: regle PAUSE (#27726) du 21/11. Elle est attestee ailleurs -- la PAUSE etant
+#: la SEULE regle qui decoule d'un marqueur, les temoins sont dans
+#: `test_tapis_rapide.py` et `test_qualification_consommateur.py`.
+#: RELACHEE a disparu de la liste le 30/11 : la regle est retiree (#27726), et
+#: son cas (27133) attend desormais SERVI.
 CODES_ECART = ("HORSFLOTTE", "LABEL", "GEL", "LIVREE", "MERGEE", "COUVERTE",
-               "RELACHEE", "PLAFOND", "RECLAMEE", "EPAISSE")
+               "PLAFOND", "RECLAMEE", "EPAISSE")
 
 
 def _fixture() -> dict:

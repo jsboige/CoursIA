@@ -20,6 +20,8 @@
 .slidev-layout .ts.fig-xl[data-size] { --ts-visual-w: 560px; }
 .slidev-layout .ts.fig-xxl[data-size] { --ts-visual-w: 640px; }
 .slidev-layout .ts.fig-full[data-size] { --ts-visual-w: 900px; }
+/* 400 px : une figure suivie d'un extrait de code (diapo KB-AGENT, #28907) ; au-delà de 404 px, la colonne de texte passe à la ligne et déborde. */
+.slidev-layout .ts.fig-w400[data-size] { --ts-visual-w: 400px; }
 
 /* Plusieurs images dans une meme boite : pile verticale ou rangee.
    Pile : chaque image part de sa taille naturelle (base auto, largeur
@@ -42,6 +44,18 @@
 
 /* Référence notebook en pied de diapo : une ligne discrète, jamais sur le pied de page. */
 .slidev-layout p.nb-ref { font-size: 0.78em; line-height: 1.35; margin: 8px 0 0; opacity: 0.92; }
+
+/* Extrait de carnet sous une figure (diapo KB-AGENT, #28907) : le code d'un
+   carnet, sa lecture et sa sortie. Dans la pile visuelle du groupe, sous
+   l'image ; la carte garde sa hauteur de contenu et l'image prend le reste. */
+.slidev-layout .ts-visual div.nb-extract { flex: 0 0 auto; width: 100%; background: #f7f2ef; border-left: 4px solid #793329; padding: 5px 8px 7px; font-size: 0.7em; line-height: 1.32; }
+.slidev-layout .ts-visual div.nb-extract p { margin: 0; }
+.slidev-layout .ts-visual div.nb-extract-code > p:first-child { margin-bottom: 2px; }
+.slidev-layout .ts-visual div.nb-extract pre { margin: 0; }
+.slidev-layout .ts-visual div.nb-extract pre code { font-size: 10px; line-height: 1.3; white-space: pre; }
+.slidev-layout .ts-visual div.nb-extract-text { margin-top: 4px; }
+.slidev-layout .ts-visual div.nb-extract-text code { background: #efe6e2; padding: 0 4px; border-radius: 3px; }
+.slidev-layout .ts-visual div.nb-extract-text p.nb-extract-out { margin-top: 3px; }
 
 /* === nb-map / nb-concept : cartes de notebooks ===
    nb-map     : carte d'une série (amorce, grille de cartes, question de séance).
