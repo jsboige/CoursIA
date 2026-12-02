@@ -50,6 +50,13 @@ LIVE_READ_REGISTRY = REPO_ROOT / "scripts" / "notebook_tools" / "live_read_regis
 
 LIVE_READ_WILDCARD = "MyIA.AI.Notebooks/**/*.ipynb"
 
+RUST_CONFORMANCE_REGISTRY = (
+    REPO_ROOT / "scripts" / "notebook_tools" / "rust_conformance.d")
+
+# Cles d'une entree de `rust_conformance.d/` qui portent un chemin de carnet :
+# les trois cotes possibles d'un triplet (cf. check_rust_conformance.py).
+RUST_CONFORMANCE_SIDES = ("python", "csharp", "rust")
+
 def live_read_source_paths(registry_path: Path | None = None) -> list[str]:
     """Chemins des fichiers LUS par les cellules live-read, d'apres le registre.
 
@@ -118,6 +125,71 @@ def live_read_guard_paths() -> list[str]:
             f"[fast-lane] registre live-read illisible : {exc} -- le garde "
             f"Live-read reste selectionne sur {LIVE_READ_WILDCARD} au lieu de "
             "rendre tout le registre inimportable (#22041).",
+            file=sys.stderr,
+        )
+        return [LIVE_READ_WILDCARD]
+
+def rust_conformance_twin_paths(registry_dir: Path | None = None) -> list[str]:
+    """Carnets declares par `rust_conformance.d/`, sur TOUS leurs cotes.
+
+    Le garde « Rust conformance » compare des grandeurs-pivots entre les
+    sorties commitees des jumeaux Python / C# / Rust. Une revision de
+    N'IMPORTE QUEL cote peut casser la conformite, pas seulement celle du
+    carnet Rust : avant #29269, les `paths` du garde ne portaient que
+    ``*-Rust.ipynb``, et #29055 -- qui ne touchait que le jumeau Python de
+    Z3-13 -- a ete mergee verte sans que le garde soit selectionne.
+
+    Les chemins sont lus dans le registre, jamais recopies : une entree
+    ajoutee elargit le declencheur d'elle-meme. Lecture alignee sur
+    `check_rust_conformance.load_registry` (fichiers `*.yaml`, prefixe `_`
+    ignore, document mapping ou liste d'entrees).
+
+    Fail-closed : un registre absent, illisible ou sans aucun chemin leve
+    `RuntimeError` ; `rust_conformance_guard_paths()` localise la panne.
+    """
+    import yaml
+
+    root = Path(registry_dir) if registry_dir is not None else RUST_CONFORMANCE_REGISTRY
+    if not root.is_dir():
+        raise RuntimeError(f"registre rust-conformance absent : {root}")
+    paths: set[str] = set()
+    for spec in sorted(root.glob("*.yaml")):
+        if spec.name.startswith("_"):
+            continue
+        try:
+            doc = yaml.safe_load(spec.read_text(encoding="utf-8"))
+        except (OSError, yaml.YAMLError) as exc:
+            raise RuntimeError(
+                f"registre rust-conformance illisible : {spec} ({exc})") from exc
+        entries = doc if isinstance(doc, list) else [doc]
+        for entry in entries:
+            if not isinstance(entry, dict):
+                raise RuntimeError(
+                    f"registre rust-conformance : entree non mapping dans {spec}")
+            for side in RUST_CONFORMANCE_SIDES:
+                value = entry.get(side)
+                if isinstance(value, str) and value:
+                    paths.add(value)
+    if not paths:
+        raise RuntimeError(
+            f"registre rust-conformance sans aucun chemin de carnet : {root}")
+    return sorted(paths)
+
+def rust_conformance_guard_paths() -> list[str]:
+    """`paths` du garde Rust conformance, panne localisee comme #22041.
+
+    `TRANCHE57` resout ces chemins au CHARGEMENT du registre : une exception
+    rendrait tout `fast_lane_registry` inimportable. On retombe sur le motif
+    large (tous les carnets), SUPERSET des chemins declares : le garde reste
+    selectionne et son propre argv rend le rouge en lisant le registre casse.
+    """
+    try:
+        return rust_conformance_twin_paths()
+    except RuntimeError as exc:
+        print(
+            f"[fast-lane] {exc} -- le garde Rust conformance reste selectionne "
+            f"sur {LIVE_READ_WILDCARD} au lieu de rendre tout le registre "
+            "inimportable (#29269, meme patron que #22041).",
             file=sys.stderr,
         )
         return [LIVE_READ_WILDCARD]
@@ -378,6 +450,8 @@ def _resolve_paths(items, rel):
             out.extend(NOTEBOOK_GLOBS)
         elif item == "$live_read_guard_paths":
             out.extend(live_read_guard_paths())
+        elif item == "$rust_conformance_twin_paths":
+            out.extend(rust_conformance_guard_paths())
         else:
             out.append(item)
     return out
