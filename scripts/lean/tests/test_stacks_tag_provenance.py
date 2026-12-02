@@ -41,7 +41,13 @@ class TestStacksTagProvenance(unittest.TestCase):
         fixture = scripts / "fixtures" / provenance.FIXTURE.name
         fixture.parent.mkdir(parents=True)
         shutil.copyfile(provenance.FIXTURE, fixture)
-        for name in ("check_stacks_tag_provenance.py", "lean_material_map.py"):
+        # ``lean_material_map`` importe l'organe canonique de stripping des
+        # commentaires Lean (#26945) : la copie doit fermer cette importation.
+        for name in (
+            "check_stacks_tag_provenance.py",
+            "lean_material_map.py",
+            "count_code_sorry.py",
+        ):
             shutil.copyfile(REPO_ROOT / "scripts/lean" / name, scripts / name)
         return scripts / "check_stacks_tag_provenance.py"
 

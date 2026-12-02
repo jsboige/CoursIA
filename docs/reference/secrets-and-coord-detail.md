@@ -1,6 +1,6 @@
 # Secrets hygiene & coordinator discipline — detail
 
-> REFERENCE — vivante — dernière révision 2026-11-11
+> REFERENCE — vivante — dernière révision 2026-12-01
 
 
 
@@ -167,6 +167,13 @@ lui-meme et fait echouer en cas de drift). Consequence mesuree le 2026-08-10 sur
 8.21.2 en le croyant « la version epinglee » a renvoye **0 finding** la ou 8.24.3 en trouvait **37** deux
 jours plus tot — dont, a l'epoque, ~7 credentials reellement fuites. Un scan sous un binaire different n'est
 pas une mesure de ce que la CI applique : c'est une mesure d'autre chose, et elle **paraissait rassurante**.
+
+Commandes de lecture des deux pins, deportees de la rule (tranche #11554, 2026-11-23) :
+
+```bash
+grep -A2 'gitleaks/gitleaks' .pre-commit-config.yaml | grep rev:   # pin pre-commit
+grep 'GITLEAKS_VERSION:' .github/workflows/secret-scan.yml          # pin CI (doit etre identique)
+```
 
 
 
@@ -659,3 +666,27 @@ n'est **ni** l'escalade user systematique (dilution / stonewall), **ni** l'ecrit
 
 Incident fondateur (2026-07-14) : quorum deja atteint — initiateur + 2 contreseings firsthand — et pourtant
 un gate user pose par une quatrieme lane. Le contreseing-quorum remplace ce gate. Recit : §3.3.
+
+## Déporté de `.claude/rules/secrets-hygiene.md` — amincissement #29600 (2026-11-30)
+
+Passages sortis de la règle toujours chargée (campagne d'amincissement #29600) : récits, notes datées, tables d'état mesuré et mécanismes. La règle garde la prescription et pointe vers l'ancre correspondante ci-dessous. Aucun mot n'est réécrit.
+
+### slim-29600-secrets-hooks
+
+*Note #19334 sur les hooks pre-commit automatiques — ancienne ligne 26 de la règle, verbatim.*
+
+   **Note (2026-10-05, #19334) — hooks pre-commit **automatiques** declares dans `.pre-commit-config.yaml`**. Les hooks `strip-probeaddresses-banner`, `strip-dotnet-nuget-ext`, `scrub-papermill-paths` **ne sont pas** une retouche manuelle au sens de la regle 6 : ils tournent a chaque commit, de maniere deterministe et tracee, contre des causes mesurees (leaks re-injectes a chaque re-execution par le kernel — cf descriptions des hooks dans `.pre-commit-config.yaml`). Les **trois tolerances manuelles** enumerees ci-dessus restent closes (3, pas 4) ; les hooks automatiques relevent d'une quatrieme voie, distincte par nature (deterministe, tracable, commitable). L'inventaire vit dans `.pre-commit-config.yaml` lui-meme (cf `git grep -n "id:\|repo:" .pre-commit-config.yaml`), il n'est pas recopie dans cette regle — un lecteur qui veut la liste interroge la config, pas la regle. La regle ne prejuge pas des hooks a venir : un futur hook de strip necessite sa propre revue (cf CLAUDE.md §A regle de gouvernance : ajout d'un droit d'action = sign-off user).
+
+### slim-29600-secrets-gitleaks
+
+*gitleaks et lecture des pins de version — ancienne ligne 28 de la règle, verbatim.*
+
+`.gitignore` seul est insuffisant : il protege les fichiers dedies, pas les literaux inline. Le scanner CI gitleaks est installe (`.pre-commit-config.yaml` + `.github/workflows/secret-scan.yml`), mais ne couvre pas tous les patterns : la vigilance reste obligatoire (revue body/contenu PR, lecture `gh pr view --json files`, controle des `os.getenv("KEY", "...")` literal-default).
+
+**Le numero de version ne se recopie pas d'ici — il se lit aux deux pins** (`.pre-commit-config.yaml` `rev:` et `GITLEAKS_VERSION:` du workflow, compares par le workflow lui-meme). Un scan sous un binaire different n'est pas une mesure de ce que la CI applique — il peut rendre **0 finding** la ou le bon pin en trouve des dizaines ([#10143, docs §1.7](../../docs/reference/secrets-and-coord-detail.md#17-pourquoi-le-numero-de-version-gitleaks-ne-se-recopie-pas--incident-10143-2026-08-10) — les commandes de lecture des pins y sont deportees).
+
+### slim-29600-secrets-roosync
+
+*Statut du canal RooSync prive (motifs, hygiene, cas d'usage) — ancienne ligne 51 de la règle, verbatim.*
+
+**Statut** : ACTIF (decision user 2026-07-02, reaffirmee 2026-07-03). Transmettre un secret par **message prive RooSync** (`to: "machine:workspace"` ; attachment + `destruct_after` 30 m–2 h = hygiene recommandee, non bloquante) est **autorise** — RooSync prive est strictement superieur a un copier-coller en conversation ou sur GitHub, et `master.env` **n'est pas un gate** : token ephemere, rotation ad-hoc, service hors catalogue, cle detenue par une seule machine → c'est le bon canal.

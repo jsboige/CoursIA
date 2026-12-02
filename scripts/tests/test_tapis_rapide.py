@@ -61,6 +61,27 @@ def test_label_candidate_delivered():
     assert etat(lec, 1).ecart == "LABEL" and etat(lec, 2).ecart is None
 
 
+def test_label_pause_exclut_le_grain_quelle_que_soit_la_casse():
+    """I5 (#28114) : la pause est une DONNEE (un label), pas une memoire.
+
+    Le nom GitHub est libre : `Pause` et `pause` sont le meme label. Un grain
+    qui ne porte pas le label reste servable -- la regle ne vise que lui.
+    """
+    lec = lecture([issue(1, labels=["pause"]), issue(2, labels=["Pause"]),
+                   issue(3, labels=["bug"])])
+    assert etat(lec, 1).ecart == "LABEL" and etat(lec, 2).ecart == "LABEL"
+    assert "pause" in etat(lec, 1).motif
+    assert etat(lec, 3).ecart is None
+
+
+def test_le_role_d_un_grain_en_pause_est_attente():
+    """La pause est une ATTENTE ; l'urne de cloture reste l'urne."""
+    from coordination import visit_coverage
+    lec = lecture([issue(1, labels=["pause"]), issue(2, labels=["candidate-delivered"])])
+    assert visit_coverage.role(etat(lec, 1)) == "attente"
+    assert visit_coverage.role(etat(lec, 2)) == "urne"
+
+
 def test_gel_par_le_body_et_non_par_une_mention():
     lec = lecture([issue(1, body="[FROZEN] attente du user\n\nContexte"),
                    issue(2, body="Contexte : on parle ici du marqueur [FROZEN] en passant.")])
@@ -123,7 +144,12 @@ def test_mergee_epargne_la_consolidation_et_les_simples_citations():
     lec = lecture([issue(1, labels=["consolidation"]), issue(2), issue(3)], citations=citations)
     assert etat(lec, 1).ecart is None  # une tranche de consolidation ne la livre pas
     e2 = etat(lec, 2)
-    assert e2.ecart is None and e2.derniere_visite == _h(5)  # citee : une visite, pas une livraison
+    # Raccord du classement (c3274) : une citation Git est un PASSAGE, pas
+    # une visite -- elle ne rajeunit plus le dernier grain. L'ecart reste
+    # nul : une citation n'a toujours ete ni une livraison ni une exclusion.
+    assert e2.ecart is None
+    assert e2.derniere_visite is None
+    assert e2.etat_grain == "passage_seul"
     assert etat(lec, 3).motif == "livraison probable, commit def5678"
 
 
@@ -161,13 +187,22 @@ def test_claims_vivant_perime_mien_et_borne():
     borne = etat(lec, 7)
     assert borne.ecart is None and borne.notes == [f"claim borne de {AUTRE}"]
     assert borne.occupes == [(AUTRE, "a/b/**")]  # le chemin entier, jamais tronque
-    # Le claim est ferme, mais le [RELEASED] d'il y a 1 h tient l'issue a l'ecart.
-    assert etat(lec, 6).ecart == "RELACHEE"
+    # Le claim est ferme ; le [RELEASED] d'il y a 1 h ne tient plus l'issue a
+    # l'ecart : une remise de main sans condition rend la main (#27726).
+    assert etat(lec, 6).ecart is None
 
 
-def test_relachee_trois_jours_puis_resservie():
-    """Mesure po-2023 du 13/11 : #17183, #13106, #7291 resservies a chaque lane
-    alors que leur dernier marqueur etait un [RELEASED] motive d'une autre lane."""
+def test_une_remise_de_main_sans_condition_ne_gele_plus():
+    """#27726 (30/11) : un [RELEASED] SANS condition ne gele plus le grain.
+
+    La regle RELACHEE (fenetre de 3 jours) est RETIREE : « je rends la main »
+    veut dire « le grain est prunable tout de suite ». Seule une remise qui
+    porte `attend:` (une PAUSE) ecarte encore le grain.
+
+    Mesure du 30/11, sur cinq issues REELLES relachees depuis moins de 3 jours
+    (#26707, #28082, #28707, #28647, #28951) : les cinq etaient `RELACHEE`
+    avant, aucune n'est ecartee apres.
+    """
     rendue = f"[RELEASED] lane {AUTRE} -- barriere reelle, mesuree"
     lec = lecture([
         issue(1, comments=[com(24, rendue)]),
@@ -177,13 +212,56 @@ def test_relachee_trois_jours_puis_resservie():
         issue(5, comments=[com(24, rendue), com(2, f"[NOT-DELIVERED] lane {LANE} -- reste B")]),
         issue(6, labels=["EPIC"], comments=[com(24, rendue)]),
     ])
-    e1 = etat(lec, 1)
-    assert e1.ecart == "RELACHEE" and AUTRE in e1.motif
-    assert etat(lec, 2).ecart is None          # au-dela de RELACHE_J jours
-    assert etat(lec, 3).ecart == "RECLAMEE"    # le dernier marqueur n'est plus le [RELEASED]
-    assert etat(lec, 4).ecart == "RELACHEE"    # ma propre lane l'a rendue : pas de retour
+    assert etat(lec, 1).ecart is None          # une remise de main rend la main
+    assert etat(lec, 2).ecart is None          # au-dela de 3 jours : comme avant
+    assert etat(lec, 3).ecart == "RECLAMEE"    # un claim posterieur reprend
+    assert etat(lec, 4).ecart is None          # ma propre lane : comme les autres
     assert etat(lec, 5).ecart is None          # un [NOT-DELIVERED] la rouvre
-    assert etat(lec, 6).ecart == "RELACHEE"    # un conteneur rendu aussi
+    assert etat(lec, 6).ecart is None          # un conteneur rendu aussi
+
+
+def test_pause_explicite_ecarte_sans_delai():
+    """#27726 : un [RELEASED] qui porte `attend: #N` ecarte le grain SANS
+    delai : la condition tient tant que la cible citee (#27553) est ouverte --
+    c'est elle qui decide, pas le temps."""
+    pause = com(24 * 5, f"[RELEASED] lane {AUTRE} -- en attente du GO\nattend: #27553")
+    lec = lecture([issue(1, comments=[pause]), issue(27553),
+                   issue(2, comments=[com(24 * 5,
+                                          f"[RELEASED] lane {AUTRE} -- attente\nattend: Q-c.2344a")])])
+    e1 = etat(lec, 1)
+    assert e1.ecart == "PAUSE"
+    assert "attend #27553" in e1.motif      # le motif nomme la condition
+    assert etat(lec, 2).ecart == "PAUSE"    # une question user : meme code
+
+
+def test_pause_levee_et_reprise_par_un_marqueur_posterieur():
+    """La condition se leve quand la cible citee est fermee ; un marqueur
+    posterieur rend le grain de nouveau servable."""
+    pause = com(24 * 5, f"[RELEASED] lane {AUTRE} -- attente\nattend: #27553")
+    # la cible (#27553) n'est plus dans la lecture : elle est fermee -> levee
+    assert etat(lecture([issue(1, comments=[pause])]), 1).ecart is None
+    # la cible est ouverte -> la pause tient
+    lec = lecture([issue(1, comments=[pause]), issue(27553)])
+    assert etat(lec, 1).ecart == "PAUSE"
+    # un marqueur posterieur : l'issue redevient servable
+    lec = lecture([issue(1, comments=[pause, com(2, f"[CLAIMED] lane {AUTRE} -- je reprends")]),
+                   issue(27553)])
+    assert etat(lec, 1).ecart == "RECLAMEE"
+
+
+def test_pause_une_pr_ciblee_et_le_role_d_attente():
+    """La cible peut etre une PR ouverte ; le role du code PAUSE est
+    l'attente (visit_coverage), pas un role de service."""
+    from coordination import visit_coverage as vc
+    pause = com(24 * 5, f"[RELEASED] lane {AUTRE} -- attente du merge\nattend: #27900")
+    prs = [{"number": 27900, "title": "Fix(x,#1): y", "body": f"Grain: x -- lane {AUTRE}"}]
+    lec = lecture([issue(1, comments=[pause])], prs=prs)
+    assert etat(lec, 1).ecart == "PAUSE"     # la PR citee est encore ouverte
+    assert etat(lecture([issue(1, comments=[pause])]), 1).ecart is None  # fermee -> levee
+    e = tr.Etat(numero=1, titre="Grain", labels=[], cree_le="2026-10-01T00:00:00Z",
+                 parent=None, famille=1, conteneur=False, consolidation=False,
+                 ecart="PAUSE", motif="pause de x il y a 5.0 j : attend #27900")
+    assert vc.role(e) == "attente"
 
 
 def test_livree_info_avec_lane_avant_le_mot():
@@ -312,7 +390,11 @@ def test_parent_famille_conteneur_et_derniere_visite():
     assert (e13.parent, e13.famille) == (12, 10)
     assert etat(lec, 10).conteneur and etat(lec, 14).conteneur
     assert not etat(lec, 13).conteneur
-    assert e13.derniere_visite == _h(10)  # le commit est plus recent que le marqueur
+    # Raccord du classement (c3274) : la derniere visite est le dernier
+    # GRAIN -- ici le marqueur de livraison. Le commit, plus recent, n'est
+    # qu'un passage : il ne rajeunit pas le grain.
+    assert e13.derniere_visite == _h(30)
+    assert e13.etat_grain == "grain"
     assert etat(lec, 14).derniere_visite is None
 
 
@@ -343,12 +425,12 @@ def test_une_seule_famille_garde_ses_invariants():
     ])
     file = tr.ordonner(tr.etats(lec, LANE, NOW), LANE, NOW, 8)
     ordre = [e.numero for e in file]
-    # parmi les grains, les jamais visites devant les visites (niveau 0, puis 1)
-    assert set(ordre[:2]) == {2, 3}
-    # les deux grains visites une fois forment le niveau 1, decale par lane
-    # comme le niveau 0 (tapis_equilibre) ; le conteneur, meme jamais visite,
-    # en dernier : il demande une lecture et un --paths (#26926)
-    assert set(ordre[2:4]) == {4, 5} and ordre[4] == 1
+    # les jamais visitees d'abord (#5 visitee il y a 300 h, hors fenetre de 7 j,
+    # donc jamais visitee comme #1, #2, #3) ; seul #4 l'a ete
+    assert set(ordre[:4]) == {1, 2, 3, 5} and set(ordre[4:]) == {4}
+    # le conteneur passe apres les grains jamais visites (#26926) mais avant un
+    # grain deja visite : l'invariant de couverture (#27590) prime (mesure 25/11)
+    assert ordre.index(1) < ordre.index(4)
 
 
 def test_deux_lanes_ne_prennent_pas_la_meme_tete_de_famille():
@@ -414,7 +496,7 @@ def _panne(argv, timeout):
 
 def test_cli_lecture_en_panne_code_3_sans_tapis_lourd(capsys):
     """Sans secours, rien n'est servi -- et rien ne renvoie au tapis lourd (#26926)."""
-    assert tr.main(["--lane", LANE, "--cache-s", "0"], run=_panne, maintenant=NOW) == 3
+    assert tr.main(["--lane", LANE, "--cache-s", "0", "--voie", "lourd"], run=_panne, maintenant=NOW) == 3
     err = capsys.readouterr().err
     assert "Lecture incomplete (issues" in err
     assert "pick_idle_grain" not in err and "Ne tirez pas le tapis lourd" in err
@@ -439,13 +521,13 @@ def test_cli_lecture_en_panne_tire_sur_le_cache_de_secours(tmp_path, monkeypatch
     _cache(tmp_path, 3 * 3600, lec)
     monkeypatch.setattr(tr.gh_bulk, "lire_tout", lambda *a, **k: (_ for _ in ()).throw(
         gh_bulk.LectureIncomplete("issues", 1, "HTTP 502")))
-    assert tr.main(["--lane", LANE], run=_panne, maintenant=NOW) == 0
+    assert tr.main(["--lane", LANE, "--voie", "lourd"], run=_panne, maintenant=NOW) == 0
     capture = capsysbinary.readouterr()
     out, err = capture.out.decode("utf-8"), capture.err.decode("utf-8")
     assert "#7 Grain du cache" in out and "lecture reseau en echec (issues" in out
     assert "lecture de secours" in err and "pick_idle_grain" not in out + err
     _cache(tmp_path, 13 * 3600, lec)
-    assert tr.main(["--lane", LANE], run=_panne, maintenant=NOW) == 3
+    assert tr.main(["--lane", LANE, "--voie", "lourd"], run=_panne, maintenant=NOW) == 3
 
 
 def test_conteneur_servi_apres_les_grains_avec_sa_procedure_paths():
@@ -487,7 +569,8 @@ def test_cli_mesure_origami_en_panne_sort_0_et_la_cause(monkeypatch, capsysbinar
         {}, {"active": True, "measured": False, "parked": [],
             "reason": "mesure en echec (RuntimeError: reseau indisponible)"}))
 
-    code = tr.main(["--lane", LANE, "--cache-s", "0"], run=lambda argv, timeout: "",
+    code = tr.main(["--lane", LANE, "--cache-s", "0", "--voie", "lourd"],
+                    run=lambda argv, timeout: "",
                     maintenant=NOW)
     capture = capsysbinary.readouterr()
     out, err = capture.out.decode("utf-8"), capture.err.decode("utf-8")
@@ -505,7 +588,7 @@ def test_cli_json_porte_la_mesure_non_faite(monkeypatch, capsysbinary):
         {}, {"active": True, "measured": False, "parked": [],
             "reason": "mesure en echec (RuntimeError: reseau indisponible)"}))
 
-    code = tr.main(["--lane", LANE, "--cache-s", "0", "--json"],
+    code = tr.main(["--lane", LANE, "--cache-s", "0", "--json", "--voie", "lourd"],
                     run=lambda argv, timeout: "", maintenant=NOW)
     sortie = json.loads(capsysbinary.readouterr().out.decode("utf-8"))
     assert code == 0
@@ -531,8 +614,13 @@ def test_cli_json_sur_un_dossier(tmp_path, capsysbinary):
     assert code == 0 and len(sortie["grains"]) == 6
     assert sortie["vos_prs"] == [{"numero": 900, "titre": "Ma PR", "age_j": 1.2}]
     assert sortie["ecartees"]["COUVERTE"] == [{"numero": 1, "motif":
-                                               "votre PR #900 la cite : portez-la au merge"}]
+                                               "votre PR #900 la cite : portez-la au merge",
+                                               "feuille": True}]
     assert sortie["lecture"]["issues"] == 7 and sortie["maintenant"] == tr._iso(NOW)
+    # L'assiette (#25082) : le tirage dit combien de feuilles il sert.
+    assert (sortie["lecture"]["servables_feuilles"] + sortie["lecture"]["servables_conteneurs"]
+            == sortie["lecture"]["servables"])
+    assert sortie["lecture"]["servables_conteneurs"] == 3  # les 3 familles de l'EPIC
     assert set(sortie) >= {"grains", "vos_prs", "ecartees", "lecture"}
 
 
@@ -608,8 +696,106 @@ def test_tapis_rapide_ne_lance_aucun_processus():
 # la sixieme (les deux priorites legeres du mandat du 18/11) ; tapis_universel.py
 # la septieme (la rotation universelle, #27223) ; tapis_reverif.py la huitieme
 # (re-decision des grains servis au fil tronque sur leur fil complet, #27179,
-# 18/11).
-@pytest.mark.parametrize(("nom", "plafond"), [("gh_bulk.py", 260), ("tapis_rapide.py", 520),
+# 18/11) ; gh_issues.py la neuvieme (la lecture ciblee des issues nommees,
+# une porte pour tous les lecteurs cibles, #27225, 18/11) ; tapis_leger.py la
+# dixieme (la voie LEGERE du tirage : classement sur metadonnees, qualification
+# sur fil complet, #27225, 18/11) ; tapis_qualification.py la onzieme (la
+# qualification d'un grain servi : corps, fil complet, vagues -- extraite de
+# tapis_leger.py pour tenir le plafond, #27225, 18/11) ; tapis_fil_complet.py
+# la douzieme (le fil COMPLET des seuls candidats retenus : lever le doute de
+# la fenetre, #27225, 18/11) ; tapis_prise_en_charge.py la treizieme (le CLI
+# de la prise en charge, extrait pour tenir le plafond, #27225, 18/11) ;
+# tapis_fenetre.py la quatorzieme (la FENETRE du pool classe et celle du
+# fil : le bloc qui avance et le cas de la fenetre de 12, #27225, 18/11) ;
+# tapis_vagues.py la quinzieme (les VAGUES de la prise en charge : la file
+# se remplit, 4 vagues au plus, #27225, 18/11) ; tapis_lot.py la seizeieme
+# (la lecture d'un LOT de candidats : un VERDICT par numero demande, 19/11) ;
+# tapis_rotation.py la dix-septieme (la ROTATION par numero d'issue : le bloc
+# servi et le tour qui se ferme, 19/11) ; tapis_diff.py la dix-huitieme (la
+# PREUVE par le diff : un marqueur DESIGNE une PR a verifier, 19/11) ;
+# tapis_perimetre.py la dix-neuvieme (le PERIMETRE : ce qu'un glob certifie,
+# l'attribution de l'issue et la livraison complete -- extrait de tapis_diff.py
+# pour tenir le plafond, 19/11) ; tapis_preuve.py la vingtieme (la PREUVE
+# elle-meme : le diff ET l'etat de la PR -- extrait de tapis_diff.py pour
+# tenir le plafond, 19/11) ; gh_lecture.py la vingt-et-unieme (la LECTURE :
+# son conteneur, son echec et la mise a plat d'une issue -- extrait de
+# gh_bulk.py pour tenir le plafond, 19/11) ; tapis_non_tente.py la
+# vingt-deuxieme (le grain NON TENTE : propose, jamais qualifie -- ni verdict
+# terminal, ni refus de lecture ; il ne fige pas le curseur, 19/11) ;
+# tapis_etat_schema.py la vingt-troisieme (le SCHEMA de l'etat : les classes,
+# l'etat neuf, les accesseurs, extrait de tapis_etat.py pour tenir le
+# plafond, 19/11) ; tapis_etat_commit.py la vingt-quatrieme (le COMMIT qui a
+# ecrit l'etat : l'etat est lie au code qui l'a produit, 19/11) ;
+# tapis_entrelace.py la vingt-cinquieme (le LOT entrelace : primaire et
+# reprise alternes, la reprise passe devant un tour sur deux, 19/11).
+# gh_bulk.py pour tenir le plafond, 19/11).
+# 18/11) ; tapis_dernier_grain.py la vingt-sixieme (le DERNIER GRAIN d'une issue --
+# grain, passage, absence etablie ou non mesurable -- et la regle des SEANCES,
+# extraite de tapis_equilibre.py pour que le module du classement tienne son
+# plafond, #27242, 19/11) ; tapis_citations.py la vingt-septieme (les citations des
+# PRs OUVERTES : le travail en cours compte comme une visite, #27338) ;
+# belt_equite.py la vingt-quatrieme (l'equite du dispatch : un grain deja servi ne
+# passe pas devant les premieres visites, #27338) ; tapis_acceptance.py la
+# vingt-cinquieme (les criteres d'acceptation de #25082 mesures sur le service
+# effectif, 20/11) ; tapis_assiette.py la vingt-sixieme (la composition du pool :
+# feuilles contre conteneurs, #25082, 21/11) ; tapis_attente.py la vingt-septieme
+# (les ecarts d'ATTENTE : la remise de main et la pause explicite -- extrait de
+# tapis_rapide.py pour tenir le plafond quand la fusion avec main y ajoute les
+# ecarts de fond, #27726, 22/11) ; tapis_leger_texte.py la vingt-huitieme (la
+# SORTIE TEXTE de la voie leger -- extraite de tapis_leger.py pour que la greffe
+# du cap de livraisons tienne le plafond, #21067, 22/11) ;
+# tapis_cap_livraisons.py la vingt-neuvieme (le CAP DE LIVRAISONS EPIC rebranche
+# sur la voie de tirage reelle, #21067, 22/11) ; tapis_labels.py la
+# trentieme (les EXCLUSIONS EN DONNEES : la table des labels qui ecartent un
+# grain -- l'urne de cloture et la pause, #28114, 23/11) ;
+# tapis_occupation.py la trente-et-unieme (l'OCCUPATION d'un grain : l'urne de
+# cloture et la PR qui le tient, #28090, 22/11) ; tapis_leger_rapport.py la
+# trente-deuxieme (le RAPPORT du tirage leger -- extrait pour que le cumul des deux
+# organes du tapis tienne le plafond, #28090 + #27223, 22/11) ;
+# tapis_leger_texte_occupation.py la trente-troisieme (la SECTION OCCUPATION
+# de la sortie texte -- meme raison, la fonction `texte` passait 60 lignes,
+# 22/11) ;
+# tapis_citations_merges.py la trente-quatrieme (la LECTURE des citations des
+# commits MERGES -- extraite de gh_bulk.py pour que la CLE DE SERVICE tienne
+# le plafond, #27393, 25/11);
+#
+#
+# 27/11 : tapis_rapide.py passe de 521 a 523 lignes et tapis_attente.py de 78
+# a 88, par la FUSION de #28440 (#28899) -- les deux portees du meme ecart
+# vivent desormais dans un seul appel a quatre arguments : la LANE
+# (`tapis_relache.motif`, extrait le 27/11) et les CHEMINS (`_vise`). Rien a
+# extraire sans deplacer le probleme, mesure : `_vise` (13 lignes) vers
+# `tapis_relache.py` le porterait a 103 pour un plafond de 100, et vers
+# `claim_grammar.py` a 2346 pour son entree de `script_size_ceilings.json`.
+#
+# 22/11) ; tapis_blocs.py la trente-quatrieme (les TAILLES du bloc : le quota
+# des conteneurs, la part des grains, le nombre de blocs -- extraites de
+# tapis_rotation.py pour que le repli chronologique et la rotation lisent la
+# MEME arithmetique, 26/11 : le repli comptait 60 blocs pour 80 reels, et
+# 115 issues sur 558 n'etaient jamais servies).
+# 28/11, fusion de main dans #28768 (c0177) : tapis_repli.py passe de 157
+# a 165 lignes (+8 : l'echeance de main, la cause de la branche, les deux
+# phrases de docstring rendues, la lecture du cache extraite en `_cache` pour
+# tenir la fonction sous 60 lignes) et tapis_rapide.py de 523 a 524 (+1 : la ligne
+# d'import de `tapis_nature`, qui vient de la branche).
+# 28/11, fusion de main dans #28768 (c0177) : tapis_repli.py reste a 166 lignes
+# apres union de `tapis_borne` (echeance de main) et `tapis_blocs` (tailles
+# partagees de la branche). Le releve a ete mesure sur l'arbre fusionne.
+# 30/11, NOUVELLE fusion de main dans #28768 (arbre fusionne mesure ce jour) :
+# tapis_repli.py passe de 166 a 169 lignes (+3 : l'union des deux camps -- le
+# `_publier` et le `_cache` de main, le `_servir_bloc` de la branche -- et les
+# trois lignes de commentaire qui documentent les deux releves). Le releve a
+# ete mesure sur l'arbre fusionne, pas sur `origin/main` nu.
+#
+# 30/11 (#27726) : la regle RELACHEE est RETIREE -- un [RELEASED] sans
+# condition ne gele plus rien (mesure du 30/11 : cinq issues REELLES
+# relachees depuis moins de 3 jours, toutes `RELACHEE` avant, aucune apres).
+# `tapis_attente.py` ne porte plus que la PAUSE (`attend:`) ;
+# `tapis_relache.py`, `tapis_relache_motif.py` et `tapis_relache_forme.py`
+# sont supprimes, et leurs tests avec eux. Le vocabulaire des motifs
+# d'echec d'outil est conserve dans docs/reference/tapis-rapide.md.
+
+@pytest.mark.parametrize(("nom", "plafond"), [("gh_bulk.py", 260), ("tapis_rapide.py", 495),
                                               ("tapis_marqueurs.py", 130),
                                               ("tapis_hors_flotte.py", 60),
                                               ("gh_cache.py", 130),
@@ -618,7 +804,54 @@ def test_tapis_rapide_ne_lance_aucun_processus():
                                               ("gh_selection.py", 140),
                                               ("tapis_avantages.py", 80),
                                               ("tapis_universel.py", 160),
-                                              ("tapis_reverif.py", 120)])
+                                              ("tapis_reverif.py", 120),
+                                              ("gh_issues.py", 80),
+                                              ("tapis_leger.py", 220),
+                                              ("tapis_repli.py", 169),
+                                              ("tapis_qualification.py", 140),
+                                              ("tapis_fil_complet.py", 100),
+                                              ("tapis_prise_en_charge.py", 90),
+                                              ("tapis_fenetre.py", 70),
+                                              ("tapis_vagues.py", 140),
+                                              ("tapis_lot.py", 80),
+                                              ("tapis_preuves.py", 80),
+                                              ("tapis_rotation.py", 80),
+                                              ("tapis_ancre.py", 140),
+                                              ("tapis_avance.py", 60),
+                                              ("tapis_non_tente.py", 60),
+                                              ("tapis_etat.py", 95),
+                                              ("tapis_etat_schema.py", 80),
+                                              ("tapis_etat_commit.py", 100),
+                                              ("tapis_entrelace.py", 40),
+                                              ("tapis_retry.py", 50),
+                                              ("tapis_tranche.py", 70),
+                                              ("tapis_verdict.py", 50),
+                                              ("tapis_composition.py", 60),
+                                              ("tapis_position.py", 40),
+                                              ("gh_lecture.py", 70),
+                                              ("tapis_diff.py", 200),
+                                              ("tapis_perimetre.py", 110),
+                                              ("tapis_preuve.py", 110),
+                                              ("tapis_public.py", 40),
+                                              ("tapis_dernier_grain.py", 260),
+                                              ("tapis_citations.py", 40),
+                                              ("belt_equite.py", 110),
+                                              ("tapis_tete.py", 30),
+                                              ("tapis_ecarts_fond.py", 50),
+                                              ("tapis_voie_leger.py", 40),
+                                              ("tapis_acceptance.py", 300),
+                                              ("tapis_assiette.py", 200),
+                                              ("tapis_attente.py", 40),
+                                              ("tapis_leger_texte.py", 80),
+                                              ("tapis_cap_livraisons.py", 160),
+                                              ("tapis_borne.py", 140),
+                                              ("tapis_labels.py", 60),
+                                              ("tapis_occupation.py", 298),
+                                              ("tapis_leger_rapport.py", 50),
+                                              ("tapis_leger_texte_occupation.py", 33),
+                                              ("tapis_blocs.py", 60),
+                                              ("tapis_citations_merges.py", 60)])
+
 def test_plafonds_de_lignes(nom, plafond):
     texte = (COORD / nom).read_text(encoding="utf-8")
     assert len(texte.splitlines()) <= plafond

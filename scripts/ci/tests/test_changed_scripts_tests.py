@@ -143,7 +143,10 @@ def test_dossier_non_tests_veille_son_propre_arbre():
         "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/argumentation_lib/x.py",
     ])
     assert mode == "restricted"
-    assert suites == ["MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis"]
+    # arete #29742 : scripts/tests relit argumentation_lib via une ancre
+    # __file__, une modification d'ArgumentAnalysis la selectionne aussi.
+    assert suites == [
+        "scripts/tests", "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis"]
 
 
 # ------------------------------------------------- 2. garde-fou de la tranche
@@ -177,7 +180,7 @@ def test_organe_install_et_watchdog_forcent_pleine_suite():
 
 
 def test_registre_arxiv_selectionne_la_suite_generique():
-    mode, suites, _ = _scope("pull_request", ["arxiv_attributions_registry.yaml"])
+    mode, suites, _ = _scope("pull_request", ["docs/reference/arxiv_attributions_registry.yaml"])
     assert mode == "restricted"
     assert suites == ["scripts/tests"]
 
@@ -322,13 +325,15 @@ def test_watch_areas_derivation_parent():
     assert mod.watch_areas("scripts/ci/tests") == ("scripts/ci/",)
     # La generique scripts/tests veille TOUT scripts/ + ses selecteurs
     # additionnels (registre #17850, prosody_lab relu via ancres __file__,
-    # arete #25360 setup_wsl_lean4.sh, arete #26269 carnet ChoixSocial 08).
+    # arete #25360 setup_wsl_lean4.sh, arete #26269 carnet ChoixSocial 08,
+    # arete #29742 argumentation_lib d'ArgumentAnalysis).
     assert mod.watch_areas("scripts/tests") == (
-        "scripts/", "arxiv_attributions_registry.yaml",
+        "scripts/", "docs/reference/arxiv_attributions_registry.yaml",
         "MyIA.AI.Notebooks/GenAI/Audio/04-Applications/v4/prosody_lab/",
         "MyIA.AI.Notebooks/GameTheory/scripts/setup_wsl_lean4.sh",
         "MyIA.AI.Notebooks/GameTheory/SocialChoice/"
-        "ChoixSocial-08-Kemeny-RankedPairs-Dodgson-Python.ipynb")
+        "ChoixSocial-08-Kemeny-RankedPairs-Dodgson-Python.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/")
 
 
 def test_watch_areas_overrides():

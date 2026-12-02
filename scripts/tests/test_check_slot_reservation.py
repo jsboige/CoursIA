@@ -982,7 +982,7 @@ class ScanMainCollisionTests(unittest.TestCase):
     def test_scan_slot_collapses_accented_letter(self):
         # SL-12b (avec lettre d'accretion 'b') produit un slot qui inclut
         # la lettre : SL-12b, pas SL-12.
-        a = "MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-12b-PavlovDLS-Reproduction.ipynb"
+        a = "MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-12b-PavlovDLS-Reproduction-Python.ipynb"
         slot = csr._scan_slot(a)
         self.assertEqual(slot, ("MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning", "SL-12b"))
 
@@ -1023,36 +1023,78 @@ class ScanMainCollisionTests(unittest.TestCase):
                         "la paire renommee doit etre reconnue comme jumeau")
 
     def test_same_item_scan_matches_renamed_app12_pair(self):
-        # #12933 : App-12c -> App-12b-ConnectFour-CSharp, meme slot 12b
+        # #12933 : App-12c -> App-12-ConnectFour-CSharp, meme slot 12b
         # que le jumeau Python : paire reconnue, pas collision.
-        a = "MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-12b-ConnectFour.ipynb"
-        b = "MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-12b-ConnectFour-CSharp.ipynb"
+        a = "MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-12-ConnectFour.ipynb"
+        b = "MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-12-ConnectFour-CSharp.ipynb"
         self.assertTrue(csr._same_item_scan(a, b),
                         "la paire renommee doit etre reconnue comme jumeau")
+
+    # Les deux collisions documentees se rejouent sur un arbre FIGE, pas
+    # sur `origin/main` : une collision connue est faite pour etre reparee,
+    # et un test qui exige qu'elle reste sur `main` rougit le jour ou elle
+    # l'est (#27434 : ICT-48 reparee par #26757, `main` rouge, tous les
+    # merges retenus). Le contrat teste reste le meme : sur un arbre de
+    # cette forme, le balayage DOIT remonter la collision.
+    _ICT_DIR = "MyIA.AI.Notebooks/IIT/ICT-Series"
+    _SL_DIR = "MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning"
+    _FROZEN_TREE = "\n".join([
+        # Etat de `main` avant #26757 : deux sujets au slot ICT-48.
+        _ICT_DIR + "/ICT-47-PainAxisDistillation-Python.ipynb",
+        _ICT_DIR + "/ICT-48-Onset9B-Aggregate-Python.ipynb",
+        _ICT_DIR + "/ICT-48-WolframClasses-ThermoSignature-Python.ipynb",
+        # SL-12b : deux sujets, plus la sortie papermill de l'un d'eux.
+        _SL_DIR + "/SL-12b-PavlovDLS-Reproduction-output-Python.ipynb",
+        _SL_DIR + "/SL-12b-PavlovDLS-Reproduction-Python.ipynb",
+        _SL_DIR + "/SL-12b-SpectralLogicSynthesis-Python.ipynb",
+        # Un jumeau de noyau : meme item, jamais une collision.
+        "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-10-RDFStar-CSharp.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-10-RDFStar-Python.ipynb",
+    ]) + "\n"
+
+    def _scan_frozen_tree(self):
+        seen = []
+
+        def fake_git(args):
+            seen.append(list(args))
+            return self._FROZEN_TREE
+
+        with mock.patch.object(csr, "_git", fake_git):
+            collisions = csr.scan_main_collisions("frozen-tree")
+        self.assertEqual(seen, [["ls-tree", "-r", "--name-only", "frozen-tree"]])
+        return collisions
 
     def test_scan_main_finds_known_collision_ict48(self):
         # ICT-48 est la collision documentee de la tranche 1. Si le
         # balayage la manque, la garde regresse.
-        try:
-            collisions = csr.scan_main_collisions("origin/main")
-        except RuntimeError:
-            self.skipTest("origin/main indisponible")
+        collisions = self._scan_frozen_tree()
         ict48 = [c for c in collisions
                  if c["slot"] == "ICT-48"
                  and c["dir"].endswith("IIT/ICT-Series")]
         self.assertEqual(len(ict48), 1, "ICT-48 doit remonter comme collision documentee")
-        self.assertGreaterEqual(len(ict48[0]["paths"]), 2)
+        self.assertEqual(ict48[0]["paths"], [
+            self._ICT_DIR + "/ICT-48-Onset9B-Aggregate-Python.ipynb",
+            self._ICT_DIR + "/ICT-48-WolframClasses-ThermoSignature-Python.ipynb",
+        ])
 
     def test_scan_main_finds_known_collision_sl12b(self):
-        # SL-12b : PavlovDLS-Reproduction vs SpectralLogicSynthesis.
-        try:
-            collisions = csr.scan_main_collisions("origin/main")
-        except RuntimeError:
-            self.skipTest("origin/main indisponible")
+        # SL-12b : PavlovDLS-Reproduction vs SpectralLogicSynthesis. La
+        # sortie papermill du premier n'est pas un occupant du slot.
+        collisions = self._scan_frozen_tree()
         sl12b = [c for c in collisions
                  if c["slot"] == "SL-12b"
                  and c["dir"].endswith("SymbolicAI/SymbolicLearning")]
         self.assertEqual(len(sl12b), 1, "SL-12b doit remonter comme collision documentee")
+        self.assertEqual(sl12b[0]["paths"], [
+            self._SL_DIR + "/SL-12b-PavlovDLS-Reproduction-Python.ipynb",
+            self._SL_DIR + "/SL-12b-SpectralLogicSynthesis-Python.ipynb",
+        ])
+
+    def test_scan_frozen_tree_reports_only_real_collisions(self):
+        # Le jumeau de noyau (SW-10 CSharp / Python) et le carnet seul a
+        # son slot (ICT-47) ne remontent pas : deux constats, pas plus.
+        collisions = self._scan_frozen_tree()
+        self.assertEqual(sorted(c["slot"] for c in collisions), ["ICT-48", "SL-12b"])
 
     def test_scan_main_filters_papermill_outputs(self):
         # Aucune collision ne peut etre uniquement des sorties papermill
@@ -1223,6 +1265,248 @@ class TestOpenPrAgeRule(unittest.TestCase):
             {"path": self.OCC, "additions": 10, "deletions": 0}]}], 26585)
         self.assertEqual(len(claims), 1,
                          "numero illisible = pas d'age connu = reserve (fail-closed)")
+
+
+# ------------------------------------------- collision preexistante de la base (#27576)
+
+APP = "MyIA.AI.Notebooks/Search/Part3-Cas-pratiques"
+SL = "MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning"
+
+
+class TestPreexistingBaseCollision(unittest.TestCase):
+    """#27576 -- le jumeau d'un item deja assis ne HERITE pas la collision.
+
+    Mesure fondatrice : #26603 ajoute le jumeau C# de
+    `App-02-GraphColoring-Statistical-Validity-Python.ipynb` (deja sur main)
+    et se voyait imputer `App-02-GraphColoring-CSharp` / `-Python`, occupants
+    d'AUTRES sujets du meme slot -- une double occupation LIVREE sur main,
+    AVANT la PR. Idem #26617 sur SL-12b (`SL-12b-PavlovDLS-Reproduction-Python`).
+    Le passeur `merge_ready` ecartait deux PRs approuvees en
+    `slot-collision-on-merge:taken_on_base`.
+
+    Le contrat : quand le jumeau de la cible siege deja dans le slot sur la
+    base, les autres occupants de la base forment une collision PREEXISTANTE
+    -- etat distinct `preexisting_on_base`, NON bloquant, imprime avec ses
+    chemins. Les autres sources restent bloquantes, et un item NEUF sur un
+    slot occupe reste `taken_on_base`.
+    """
+
+    def test_app02_twin_joins_its_sibling_without_inheriting_the_collision(self):
+        """Cas reel #26603 : jumeau C# d'un item assis, deux autres sujets herites."""
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            base = _init_repo(repo, [
+                APP + "/App-02-GraphColoring-Statistical-Validity-Python.ipynb",
+                APP + "/App-02-GraphColoring-CSharp.ipynb",
+                APP + "/App-02-GraphColoring-Python.ipynb",
+            ])
+            _write(repo, APP + "/App-02-GraphColoring-Statistical-Validity-CSharp.ipynb")
+            _commit(repo)
+
+            r = _run(repo, base)
+            self.assertEqual(r.returncode, 0,
+                             "une PR de jumeau n'herite pas la collision preexistante\n"
+                             + r.stdout + r.stderr)
+            self.assertIn("preexisting_on_base", r.stdout)
+            # Signalement : la collision heritee est imprimee AVEC ses chemins.
+            self.assertIn("App-02-GraphColoring-CSharp.ipynb", r.stdout)
+            self.assertIn("App-02-GraphColoring-Python.ipynb", r.stdout)
+            self.assertNotIn("TAKEN_ON_BASE", r.stdout)
+
+    def test_sl12b_twin_joins_its_sibling_without_inheriting_the_collision(self):
+        """Cas reel #26617 : jumeau C# de SL-12b-SpectralLogicSynthesis, PavlovDLS herite."""
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            base = _init_repo(repo, [
+                SL + "/SL-12b-PavlovDLS-Reproduction-Python.ipynb",
+                SL + "/SL-12b-PavlovDLS-Reproduction-output-Python.ipynb",
+                SL + "/SL-12b-SpectralLogicSynthesis.ipynb",
+            ])
+            _write(repo, SL + "/SL-12b-SpectralLogicSynthesis-CSharp.ipynb")
+            _commit(repo)
+
+            r = _run(repo, base)
+            self.assertEqual(r.returncode, 0,
+                             "une PR de jumeau n'herite pas la collision preexistante\n"
+                             + r.stdout + r.stderr)
+            self.assertIn("preexisting_on_base", r.stdout)
+            self.assertIn("SL-12b-PavlovDLS-Reproduction-Python.ipynb", r.stdout)
+            self.assertNotIn("TAKEN_ON_BASE", r.stdout)
+
+    def test_new_item_on_an_occupied_slot_stays_taken_on_base(self):
+        """Temoin negatif : sans jumeau dans la base, la collision est imputee.
+
+        C'est exactement la forme du controle positif historique
+        (`test_addition_on_a_slot_taken_on_base_reddens`), rejoue sur la
+        forme App-02 : le slot porte d'autres sujets, la cible n'y a AUCUN
+        jumeau -- l'etat doit rester `taken_on_base` et rougir."""
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            base = _init_repo(repo, [
+                APP + "/App-02-GraphColoring-CSharp.ipynb",
+                APP + "/App-02-GraphColoring-Python.ipynb",
+            ])
+            _write(repo, APP + "/App-02-NouveauSujet-CSharp.ipynb")
+            _commit(repo)
+
+            r = _run(repo, base)
+            self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+            self.assertIn("taken_on_base", r.stdout)
+            self.assertNotIn("preexisting_on_base", r.stdout)
+
+    def test_twin_of_base_item_with_open_pr_claim_stays_blocking(self):
+        """Temoin negatif : une PR OUVERTE sur le slot reste bloquante, jumeau ou pas.
+
+        Le jumeau Python siege deja sur la base (condition #27576 remplie),
+        mais une PR ouverte ecrit un autre sujet du slot : le conflit
+        `reserved_by_open_pr` doit tenir -- le statut non bloquant ne vaut
+        que pour les occupants de la BASE."""
+        target = APP + "/App-02-GraphColoring-Statistical-Validity-CSharp.ipynb"
+        twin = APP + "/App-02-GraphColoring-Statistical-Validity-Python.ipynb"
+        other = APP + "/App-02-GraphColoring-CSharp.ipynb"
+        claims = csr.pr_claims([{"number": 27000, "files": [
+            {"path": other, "additions": 8, "deletions": 0}]}])
+        occ = csr.merge(csr.group_by_slot([twin], csr.SOURCE_BASE), claims)
+
+        v = csr.verdict_for(target, occ, set())
+        self.assertEqual(v["verdict"], "conflict")
+        self.assertEqual(v["state"], "reserved_by_open_pr")
+        # merge_ready nomme la cause par conflicts[0] : ce doit etre le
+        # bloquant, jamais le rappel informatif.
+        self.assertEqual(v["conflicts"][0]["state"], "reserved_by_open_pr")
+
+    def test_preexisting_state_is_carried_in_json_without_conflict_count(self):
+        """Le payload machine : etat distinct present, compteur de conflits a zero.
+
+        merge_ready ecarte sur `verdict == "conflict"` et nomme par
+        `conflicts[0]["state"]` : la collision heritee ne doit alimenter ni
+        l'un ni l'autre, tout en restant lisible dans `verdicts`."""
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            base = _init_repo(repo, [
+                APP + "/App-02-GraphColoring-Statistical-Validity-Python.ipynb",
+                APP + "/App-02-GraphColoring-CSharp.ipynb",
+            ])
+            _write(repo, APP + "/App-02-GraphColoring-Statistical-Validity-CSharp.ipynb")
+            _commit(repo)
+
+            r = _run(repo, base, "--json")
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            doc = json.loads(r.stdout)
+            self.assertEqual(doc["conflicts"], 0)
+            self.assertEqual(doc["states"].get("preexisting_on_base"), 1)
+            self.assertEqual(doc["verdicts"][0]["verdict"], "ok")
+            self.assertEqual(doc["verdicts"][0]["state"], "preexisting_on_base")
+            self.assertEqual(
+                len(doc["verdicts"][0]["conflicts"]), 1,
+                "la collision heritee reste rappelee avec ses chemins")
+
+
+class TestPapermillOutputIsNotAnItem(unittest.TestCase):
+    """#28410 : la sortie papermill ne prend aucun slot en mode revision.
+
+    Cas reel : la PR #28392 renomme `SL-12b-PavlovDLS-Reproduction.ipynb` en
+    `SL-12c-PavlovDLS-Reproduction.ipynb` ET sa sortie `-output.ipynb` avec
+    lui. En mode revision, `added_notebooks()` retenait les DEUX ajouts, et
+    `_scan_slot()` leur donnait la meme cle (`SL-12c`) : le carnet et sa
+    propre sortie se signalaient l'un l'autre en `duplicate_within_revision`,
+    et la porte de merge retenait une PR qui ne prend aucun numero.
+
+    Le filtre `_is_source_ipynb` existe deja pour le balayage `--scan-main` ;
+    il est ici applique au mode revision (cibles, occupants, base). Une seule
+    definition d'item : un carnet source.
+    """
+
+    DIR = "MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning"
+    OLD = DIR + "/SL-12b-PavlovDLS-Reproduction.ipynb"
+    OLD_OUT = DIR + "/SL-12b-PavlovDLS-Reproduction-output.ipynb"
+    NEW = DIR + "/SL-12c-PavlovDLS-Reproduction.ipynb"
+    NEW_OUT = DIR + "/SL-12c-PavlovDLS-Reproduction-output.ipynb"
+
+    def _moved_repo(self, repo: Path) -> str:
+        base = _init_repo(repo, [self.OLD, self.OLD_OUT])
+        _git(repo, "mv", self.OLD, self.NEW)
+        _git(repo, "mv", self.OLD_OUT, self.NEW_OUT)
+        _commit(repo, "renomme le carnet et sa sortie papermill")
+        return base
+
+    def test_rename_of_notebook_and_its_output_is_green(self):
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            base = self._moved_repo(repo)
+
+            r = _run(repo, base)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            self.assertNotIn("duplicate_within_revision", r.stdout)
+
+    def test_output_is_not_examined_as_a_target(self):
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            base = self._moved_repo(repo)
+
+            r = _run(repo, base, "--json")
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            doc = json.loads(r.stdout)
+            self.assertEqual(doc["targets_examined"], 1,
+                             "seule la SOURCE est une cible : %s" % r.stdout)
+            self.assertEqual(doc["conflicts"], 0, r.stdout)
+            examined = [v.get("target") or v.get("path")
+                        for v in doc.get("verdicts", [])]
+            self.assertNotIn(self.NEW_OUT, examined, r.stdout)
+
+    def test_output_alone_is_not_a_target(self):
+        """Un `-output.ipynb` ajoute seul ne prend aucun slot non plus."""
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            base = _init_repo(repo, [self.OLD])
+            _write(repo, self.NEW_OUT)
+            _commit(repo)
+
+            r = _run(repo, base, "--json")
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            doc = json.loads(r.stdout)
+            self.assertEqual(doc["targets_examined"], 0, r.stdout)
+            self.assertEqual(doc["conflicts"], 0, r.stdout)
+
+    def test_output_with_kernel_suffix_is_not_a_target(self):
+        """`-output-Python.ipynb` (sweep de nomenclature) reste une sortie.
+
+        Variante reprise de #27309 : la marque `-output` n'est plus terminale
+        quand un suffixe de noyau la suit. Le mode revision doit l'ecarter
+        comme le balayage `--scan-main`, sans quoi la definition unique de
+        l'item ne tient plus.
+        """
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            base = _init_repo(repo, [self.OLD])
+            _write(repo, self.DIR + "/SL-12c-PavlovDLS-Reproduction-output-Python.ipynb")
+            _commit(repo)
+
+            r = _run(repo, base, "--json")
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            doc = json.loads(r.stdout)
+            self.assertEqual(doc["targets_examined"], 0, r.stdout)
+            self.assertEqual(doc["conflicts"], 0, r.stdout)
+
+    def test_source_is_still_a_target(self):
+        """Temoin negatif du dispatch : le SOURCE garde toute sa vigilance.
+
+        Deux sources distinctes du meme slot (pas deux rendus du meme item)
+        doivent toujours rougir : le filtre porte sur la NATURE du fichier,
+        pas sur le slot.
+        """
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            base = _init_repo(repo, [self.OLD])
+            _write(repo, self.NEW)
+            _write(repo, self.DIR + "/SL-12c-Other.ipynb")
+            _commit(repo)
+
+            r = _run(repo, base)
+            self.assertEqual(r.returncode, 1,
+                             "deux sources du meme slot doivent toujours rougir\n"
+                             + r.stdout + r.stderr)
+            self.assertIn("duplicate_within_revision", r.stdout)
 
 
 if __name__ == "__main__":

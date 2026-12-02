@@ -85,6 +85,15 @@ for _dir in (SCRIPTS, SCRIPTS / "coordination"):
 # Organe de decision : importe, jamais recopie (organ-first).
 import merge_ready  # noqa: E402
 
+# Conserver la semantique de checks de l'organe canonique : le rouge se lit
+# depuis check_run_state, jamais recopie en un miroir local.
+from check_run_state import RED  # noqa: E402
+
+# #17437 P1 : l'organe ne fait que de la LECTURE (il constate qu'une PR a ete
+# approuvee sans dossier) -- ses appels `gh` sortent donc sous le jeton App
+# de la lane, dont le seau est distinct de celui du compte partage.
+import gh_identity  # noqa: E402
+
 DEFAULT_REPO = "jsboige/CoursIA"
 DEFAULT_APPROVER = merge_ready.COORDINATOR_USER
 PAGE_SIZE = 40
@@ -98,12 +107,14 @@ EXIT_ERROR = 2
 # a travers des rafraichissements de base sans conflit.
 ACCEPTED_APPROVALS = ("at_head", "covering")
 
-# Conclusions de check-run classees ROUGES, miroir des trois organes canoniques
-# (check_run_state.py, check_adjoint_prevalidation.py, check_stale_guard_reds.py).
+# Conclusions de check-run classees ROUGES : importees de l'organe canonique
+# check_run_state (miroir des trois organes : check_run_state.py,
+# check_adjoint_prevalidation.py, check_stale_guard_reds.py), sous le nom
+# local qu'utilisent les sites de ce fichier.
 # `skipped` et `neutral` sont des VERTES : le predicate precedent (`!= "success"`)
 # les comptait comme rouges et fabriquait des rouges fantomes sur des jambes
 # desactivees (ex. Build Quarto / Deploy Pages sur une PR de docs).
-RED_CONCLUSIONS = {"failure", "timed_out"}
+RED_CONCLUSIONS = RED
 
 _PR_QUERY = """
 query($owner: String!, $name: String!, $cursor: String) {
@@ -407,6 +418,7 @@ def _gh_json(path: str):
         proc = subprocess.run(
             ["gh", "api", path], cwd=str(REPO_ROOT), capture_output=True,
             text=True, encoding="utf-8", errors="replace", timeout=120,
+            env=gh_identity.read_env(),
         )
     except (OSError, subprocess.SubprocessError):
         return None
@@ -523,7 +535,8 @@ def gh_graphql(query: str, variables: dict) -> dict:
             continue
         cmd += ["-f", "{}={}".format(key, value)]
     proc = subprocess.run(cmd, capture_output=True, text=True,
-                          encoding="utf-8", errors="replace")
+                          encoding="utf-8", errors="replace",
+                          env=gh_identity.read_env())
     if proc.returncode != 0:
         raise RuntimeError((proc.stderr or "").strip()[:400])
     return json.loads(proc.stdout or "{}")

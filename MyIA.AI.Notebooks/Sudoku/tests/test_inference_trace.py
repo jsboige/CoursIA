@@ -1,0 +1,1021 @@
+"""Tests for Sudoku/scripts/inference_trace.py (#26242 volet 3).
+
+Couvre les criteres d'acceptation du volet 3 :
+
+  1. Format de trace verifiable : chaque etape (placement / elimination) est
+     controlee independamment contre l'oracle exact ``dlx_certificates`` --
+     la solution unique du puzzle.
+  2. Couverture mesuree par strate sur le corpus certifie #26426, recherche
+     desactivee : les grilles resolues ET non resolues sont conservees
+     (temoins de la frontiere de l'inference pure).
+  3. Temoin negatif (regle organ-first) : une etape qui elimine un candidat
+     present dans la solution unique est rejetee par la verification, et
+     nommee avec sa raison.
+  4. Frontiere « sans gomme » : le solveur instrumente ne fait AUCUNE
+     recherche -- une grille non resolue par inference pure est marquee
+     ``stalled``, jamais completee par un essai/retour arriere.
+
+Pas d'erreur volontaire (regle C.1) : les controles negatifs construisent des
+etapes *fausses* a partir d'une trace *bonne*, jamais du code qui leve.
+"""
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+import pytest
+
+# Le module vit dans Sudoku/scripts/ ; l'oracle a la racine Sudoku/.
+_SUDOKU = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(_SUDOKU))
+sys.path.insert(0, str(_SUDOKU / "scripts"))
+
+from dlx_certificates import solve_certificate  # noqa: E402
+from inference_trace import (  # noqa: E402
+    _RECTANGLES,
+    InferenceSolver,
+    Step,
+    Trace,
+    init_candidates,
+    measure_coverage,
+    parse_grid,
+    verify_trace,
+)
+from path_profile import support  # noqa: E402
+
+PUZZLES = _SUDOKU / "Puzzles"
+
+
+def _load(name: str, n: int | None = None) -> list[str]:
+    out = []
+    for line in (PUZZLES / name).read_text().splitlines():
+        line = line.strip()
+        if len(line) >= 81:
+            out.append(line[:81])
+            if n and len(out) >= n:
+                break
+    return out
+
+
+# Grille facile connue : resolue par inference pure seule.
+EASY = _load("Sudoku_gen_facile.txt", 1)[0]
+
+
+def _solution(puzzle: str) -> list[int]:
+    cert = solve_certificate(puzzle, find_all=True, limit=2)
+    assert cert is not None and cert.solutions_found == 1
+    sol = [0] * 81
+    for ci, v in cert.placements:
+        sol[ci] = v + 1
+    return sol
+
+
+# ---------------------------------------------------------------------------
+# 1. Format de trace : structure et etat resultat
+# ---------------------------------------------------------------------------
+
+
+def test_parse_grid_roundtrip():
+    grid = parse_grid(EASY)
+    assert len(grid) == 9 and all(len(row) == 9 for row in grid)
+    # la valeur d'indice 0 de la grille facile est 0 (case vide)
+    assert grid[0][0] == 0
+    assert grid[0][1] == 8
+
+
+def test_trace_steps_have_verifiable_shape():
+    solver = InferenceSolver(EASY)
+    trace = solver.solve()
+    assert trace.steps, "une grille facile produit des etapes"
+    for k, step in enumerate(trace.steps):
+        assert step.index == k
+        assert step.rule in InferenceSolver.RULE_ORDER
+        assert step.premises
+        assert len(step.grid_after) == 81
+        # une etape agit : placement ou elimination
+        assert step.placements or step.eliminations
+
+
+def test_easy_grid_solved_by_pure_inference():
+    solver = InferenceSolver(EASY)
+    trace = solver.solve()
+    assert trace.solved and not trace.stalled
+
+
+# ---------------------------------------------------------------------------
+# 2. Verification contre l'oracle : toute trace valide est acceptee
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("name", [
+    "Sudoku_gen_facile.txt",
+    "Sudoku_gen_moyen.txt",
+    "Sudoku_gen_difficile.txt",
+])
+def test_every_produced_trace_is_oracle_accepted(name):
+    for p in _load(name):
+        trace = InferenceSolver(p).solve()
+        verdict = verify_trace(trace)
+        assert verdict.accepted, (
+            f"{name}: etape(s) invalide(s) : "
+            + "; ".join(v.reason for v in verdict.step_verdicts if not v.ok)
+        )
+
+
+# ---------------------------------------------------------------------------
+# 3. Temoin negatif : une elimination fausse est rejetee et nommee
+# ---------------------------------------------------------------------------
+
+
+def _unsolved_by_inference() -> InferenceSolver:
+    for p in _load("Sudoku_gen_moyen.txt"):
+        s = InferenceSolver(p)
+        if not s.solve().solved:
+            return s
+    pytest.skip("aucune grille moyenne non resolue par inference pure")
+
+
+def test_negative_witness_bad_elimination_rejected():
+    solver = _unsolved_by_inference()
+    trace = solver.solve()
+    sol = _solution(trace.puzzle)
+    # case encore vide : on elimine le BON candidat (invalide)
+    target = next((r, c) for r in range(9) for c in range(9)
+                  if solver.grid[r][c] == 0)
+    r, c = target
+    good = sol[r * 9 + c]
+    trace.steps.append(Step(len(trace.steps), "naked_pair", "etape fabriquee",
+                            eliminations=[(r, c, good)], grid_after=trace.puzzle))
+    verdict = verify_trace(trace)
+    assert not verdict.accepted
+    assert verdict.n_bad == 1
+    bad = next(v for v in verdict.step_verdicts if not v.ok)
+    assert "solution" in bad.reason and str(good) in bad.reason
+
+
+def test_negative_witness_bad_placement_rejected():
+    solver = _unsolved_by_inference()
+    trace = solver.solve()
+    sol = _solution(trace.puzzle)
+    r, c = next((r, c) for r in range(9) for c in range(9)
+                if solver.grid[r][c] == 0)
+    good = sol[r * 9 + c]
+    wrong = (good % 9) + 1  # une autre valeur
+    trace.steps.append(Step(len(trace.steps), "naked_single", "etape fabriquee",
+                            placements=[(r, c, wrong)], grid_after=trace.puzzle))
+    verdict = verify_trace(trace)
+    assert not verdict.accepted
+    assert any("contredit la solution" in v.reason
+               for v in verdict.step_verdicts if not v.ok)
+
+
+# ---------------------------------------------------------------------------
+# 4. Frontiere « sans gomme » : pas de recherche, stalled conserve
+# ---------------------------------------------------------------------------
+
+
+def test_no_backtracking_unsolved_is_stalled():
+    solver = _unsolved_by_inference()
+    trace = solver.solve()
+    # non resolue par inference pure : marquee stalled, grille incomplete
+    assert trace.stalled and not trace.solved
+    # la grille reste incomplete (aucune recherche n'a comble les cases)
+    assert "0" in trace.steps[-1].grid_after if trace.steps else True
+
+
+def test_coverage_rows_keep_solved_and_unsolved():
+    rows = measure_coverage(_load("Sudoku_gen_moyen.txt"))
+    assert len(rows) == 10
+    # temoins des deux classes conserves
+    solved = [r for r in rows if r.solved_by_inference]
+    unsolved = [r for r in rows if not r.solved_by_inference]
+    assert solved and unsolved, "la frontiere doit produire les deux classes"
+    # toutes les traces sont valides, resolues ou non
+    assert all(r.trace_accepted for r in rows)
+
+
+def test_coverage_by_stratum_is_measured():
+    """La frontiere de l'inference pure decroit avec la difficulte (mesure)."""
+    easy = measure_coverage(_load("Sudoku_gen_facile.txt"))
+    hard = measure_coverage(_load("Sudoku_gen_difficile.txt"))
+    easy_rate = sum(r.solved_by_inference for r in easy) / len(easy)
+    hard_rate = sum(r.solved_by_inference for r in hard) / len(hard)
+    assert easy_rate == 1.0, "facile : entierement resolu par inference pure"
+    assert hard_rate < easy_rate, "la couverture chute sur le corpus difficile"
+
+
+# ---------------------------------------------------------------------------
+# 5. Lot 2 (#27533) : tuples nus/caches d'ordre 2 a 4 + candidats verrouilles
+#
+# Les motifs sont sculptes sur une grille vide a candidats pleins (les tests
+# visent la logique du chercheur, independamment de l'ordre de resolution) ;
+# la garde oracle sur le corpus reel est le test d'integration du lot.
+# ---------------------------------------------------------------------------
+
+
+def _blank_solver() -> InferenceSolver:
+    """Solveur sur grille vide a candidats pleins, pour sculpter des motifs."""
+    solver = InferenceSolver(EASY)
+    solver.grid = [[0] * 9 for _ in range(9)]
+    solver.cands = [[set(range(1, 10)) for _ in range(9)] for _ in range(9)]
+    return solver
+
+
+def test_naked_triple_eliminates_union_from_other_cells():
+    solver = _blank_solver()
+    solver.cands[0][0] = {1, 2, 3}
+    solver.cands[0][1] = {1, 2}
+    solver.cands[0][2] = {2, 3}
+    solver.cands[0][4] = {1, 9}
+    step = solver._naked_triple()
+    assert step is not None and step.rule == "naked_triple"
+    assert (0, 4, 1) in step.eliminations
+    assert (0, 4, 9) not in step.eliminations
+    assert 9 in solver.cands[0][4], "9 hors du tuple reste candidat"
+
+
+def test_naked_triple_silent_when_union_exceeds_n():
+    solver = _blank_solver()
+    solver.cands[0][0] = {1, 2, 3}
+    solver.cands[0][1] = {1, 2}
+    solver.cands[0][2] = {3, 4}  # union {1,2,3,4} : ordre 4, pas 3
+    assert solver._naked_triple() is None
+
+
+def test_naked_tuple_ignores_single_candidate_cells():
+    """Invariant d'ordre documente : dans la boucle, ``naked_single`` passe
+    toujours avant les tuples (RULE_ORDER + reprise au sommet), donc aucune
+    case a candidat unique ne devrait exister au scan. Ce test negatif prouve
+    que la correction ne DEPEND pas de cet ordre : appelee hors ordre, la
+    regle exclut structurellement les cases a candidat unique (filtre
+    ``2 <= len(cands) <= n``) et ne les touche pas."""
+    solver = _blank_solver()
+    solver.cands[0][0] = {5}  # candidat unique en attente (single non joue)
+    solver.cands[0][1] = {1, 2, 3}
+    solver.cands[0][2] = {1, 2}
+    solver.cands[0][3] = {2, 3}
+    solver.cands[0][4] = {1, 9}
+    step = solver._naked_triple()
+    # le tuple {(0,1),(0,2),(0,3)} est trouve malgre la case a candidat unique
+    assert step is not None and step.rule == "naked_triple"
+    assert (0, 4, 1) in step.eliminations
+    # la case a candidat unique n'est ni membre ni cible : son candidat survit
+    assert solver.cands[0][0] == {5}
+    assert all((0, 0, v) not in step.eliminations for v in range(1, 10))
+
+
+def test_naked_quad_eliminates_union_from_other_cells():
+    solver = _blank_solver()
+    solver.cands[0][0] = {1, 2, 3, 4}
+    solver.cands[0][1] = {1, 2}
+    solver.cands[0][2] = {3, 4}
+    solver.cands[0][3] = {2, 3}
+    solver.cands[0][5] = {4, 9}
+    step = solver._naked_quad()
+    assert step is not None and step.rule == "naked_quad"
+    assert (0, 5, 4) in step.eliminations
+    assert (0, 5, 9) not in step.eliminations
+
+
+def test_hidden_pair_confines_two_digits_to_two_cells():
+    solver = _blank_solver()
+    # dans la ligne 0, les valeurs 7 et 8 ne peuvent aller qu'en (0,0)/(0,1)
+    for c in range(9):
+        for v in (7, 8):
+            solver.cands[0][c].discard(v)
+    solver.cands[0][0] |= {7, 8}
+    solver.cands[0][1] |= {7, 8}
+    step = solver._hidden_pair()
+    assert step is not None and step.rule == "hidden_pair"
+    # tout autre candidat des deux cases est elimine
+    assert solver.cands[0][0] == {7, 8}
+    assert solver.cands[0][1] == {7, 8}
+
+
+def test_hidden_pair_silent_when_digits_escape_the_two_cells():
+    solver = _blank_solver()
+    for c in range(9):
+        for v in (7, 8):
+            solver.cands[0][c].discard(v)
+    solver.cands[0][0] |= {7, 8}
+    solver.cands[0][1] |= {7}
+    solver.cands[0][2] |= {8}  # union de 3 cases : pas une paire cachee
+    assert solver._hidden_pair() is None
+    assert 8 in solver.cands[0][2], "aucune elimination ne doit survenir"
+
+
+def test_hidden_triple_removes_outsider_candidates():
+    solver = _blank_solver()
+    for c in range(9):
+        for v in (7, 8, 9):
+            solver.cands[0][c].discard(v)
+    solver.cands[0][0] |= {7}
+    solver.cands[0][1] |= {8}
+    solver.cands[0][2] |= {7, 8, 9}
+    step = solver._hidden_triple()
+    assert step is not None and step.rule == "hidden_triple"
+    assert solver.cands[0][0] == {7}
+    assert solver.cands[0][1] == {8}
+    assert solver.cands[0][2] == {7, 8, 9}
+
+
+def test_hidden_quad_removes_outsider_candidates():
+    solver = _blank_solver()
+    for c in range(9):
+        for v in (6, 7, 8, 9):
+            solver.cands[0][c].discard(v)
+    solver.cands[0][0] |= {6, 7}
+    solver.cands[0][1] |= {8}
+    solver.cands[0][2] |= {6, 9}
+    solver.cands[0][3] |= {7, 8, 9}
+    step = solver._hidden_quad()
+    assert step is not None and step.rule == "hidden_quad"
+    assert solver.cands[0][0] == {6, 7}
+    assert solver.cands[0][1] == {8}
+    assert solver.cands[0][2] == {6, 9}
+    assert solver.cands[0][3] == {7, 8, 9}
+
+
+def test_locked_claiming_removes_value_from_rest_of_block():
+    solver = _blank_solver()
+    # valeur 5 de la colonne 0 confinee au bloc (0,0)
+    for r in range(9):
+        solver.cands[r][0].discard(5)
+    solver.cands[0][0] |= {5}
+    solver.cands[1][0] |= {5}
+    step = solver._locked_claiming()
+    assert step is not None and step.rule == "locked_claiming"
+    for (r, c) in [(0, 1), (0, 2), (1, 1), (1, 2), (2, 1), (2, 2)]:
+        assert (r, c, 5) in step.eliminations, f"5 doit partir de ({r},{c})"
+    assert 5 not in solver.cands[2][2]
+    assert 5 in solver.cands[0][0] and 5 in solver.cands[1][0]
+
+
+def test_locked_claiming_silent_when_spans_two_blocks():
+    solver = _blank_solver()
+    # valeur 5 de la ligne 0 presente dans deux blocs differents
+    for c in range(9):
+        solver.cands[0][c].discard(5)
+    solver.cands[0][0] |= {5}
+    solver.cands[0][4] |= {5}
+    assert solver._locked_claiming() is None
+    assert 5 in solver.cands[2][2], "aucune elimination ne doit survenir"
+
+
+# ---------------------------------------------------------------------------
+# Lot 3 (#27533) : fish d'ordre 3 et 4 -- swordfish, jellyfish
+# ---------------------------------------------------------------------------
+
+
+def _keep_only(solver: InferenceSolver, v: int, cells: list[tuple[int, int]]):
+    """Sculpte le motif : v n'est candidat QUE dans ``cells``."""
+    for r in range(9):
+        for c in range(9):
+            solver.cands[r][c].discard(v)
+    for (r, c) in cells:
+        solver.cands[r][c].add(v)
+
+
+def test_swordfish_eliminates_from_cover_columns():
+    solver = _blank_solver()
+    # v=5 : base lignes {0,3,6}, positions confinees aux colonnes {1,4,7} ;
+    # les cibles (une par ligne hors base, 1 position -> jamais base) portent
+    # le candidat que le fish doit eliminer.
+    _keep_only(solver, 5, [(0, 1), (0, 4),
+                           (3, 4), (3, 7),
+                           (6, 1), (6, 7)])
+    for (r, c) in [(1, 1), (2, 1), (5, 7), (8, 4)]:
+        solver.cands[r][c].add(5)
+    step = solver._swordfish()
+    assert step is not None and step.rule == "swordfish"
+    for (r, c) in [(1, 1), (2, 1), (5, 7), (8, 4)]:
+        assert (r, c, 5) in step.eliminations, f"5 doit partir de ({r},{c})"
+    # les 6 positions de base survivent
+    for (r, c) in [(0, 1), (0, 4), (3, 4), (3, 7), (6, 1), (6, 7)]:
+        assert 5 in solver.cands[r][c]
+
+
+def test_swordfish_silent_when_cover_spans_four_columns():
+    solver = _blank_solver()
+    # couverture de 4 colonnes {1,4,7,8} : pas un fish d'ordre 3
+    _keep_only(solver, 5, [(0, 1), (0, 4),
+                           (3, 4), (3, 7),
+                           (6, 1), (6, 8)])
+    solver.cands[1][1].add(5)  # cible potentielle : ne doit pas etre touchee
+    assert solver._swordfish() is None
+    assert 5 in solver.cands[1][1], "aucune elimination ne doit survenir"
+
+
+def test_swordfish_base_columns_orientation():
+    solver = _blank_solver()
+    # v=6 : base colonnes {0,3,6} confinee aux lignes {2,5,8} ; la ligne 2
+    # porte en outre (2,1),(2,2) hors couverture -> 4 positions, elle ne peut
+    # pas etre une base LIGNE : seul le fish base colonnes peut tirer.
+    _keep_only(solver, 6, [(2, 0), (5, 0),
+                           (2, 3), (8, 3),
+                           (5, 6), (8, 6),
+                           (2, 1), (2, 2)])
+    step = solver._swordfish()
+    assert step is not None and step.rule == "swordfish"
+    assert sorted(step.eliminations) == [(2, 1, 6), (2, 2, 6)]
+
+
+def test_jellyfish_eliminates_from_cover_columns():
+    solver = _blank_solver()
+    # v=7 : base lignes {0,2,4,6}, couverture colonnes {1,3,5,7} ; aucun
+    # sous-ensemble de 3 lignes ne couvre exactement 3 colonnes (chaque
+    # triplet en couvre 4) : motif jellyfish pur, pas un swordfish deguise.
+    _keep_only(solver, 7, [(0, 1), (0, 3),
+                           (2, 3), (2, 5),
+                           (4, 5), (4, 7),
+                           (6, 1), (6, 7)])
+    for (r, c) in [(1, 1), (3, 3), (5, 5), (7, 7)]:
+        solver.cands[r][c].add(7)
+    step = solver._jellyfish()
+    assert step is not None and step.rule == "jellyfish"
+    for (r, c) in [(1, 1), (3, 3), (5, 5), (7, 7)]:
+        assert (r, c, 7) in step.eliminations, f"7 doit partir de ({r},{c})"
+    for (r, c) in [(0, 1), (2, 5), (6, 7)]:
+        assert 7 in solver.cands[r][c]
+
+
+def test_fish_ignores_units_with_single_position():
+    """Invariant d'ordre documente : dans la boucle, ``hidden_single``
+    consomme une unite a position unique avant ce scan. Ce temoin negatif
+    prouve que la correction ne DEPEND pas de cet ordre : appelee hors
+    ordre, la regle exclut structurellement les unites a position unique
+    du filtre ``2 <= len(spots) <= n`` -- la ligne 0 a 1 position de 8,
+    elle ne peut pas completer la base {0,3,6} (cover {1,4,7})."""
+    solver = _blank_solver()
+    _keep_only(solver, 8, [(0, 1),            # ligne 0 : 1 position
+                           (3, 1), (3, 4),
+                           (6, 4), (6, 7)])
+    solver.cands[1][7].add(8)  # cible potentielle : ne doit pas etre touchee
+    assert solver._swordfish() is None
+    assert 8 in solver.cands[1][7], "aucune elimination ne doit survenir"
+
+
+def test_lot2_corpus_all_accepted_and_progress_measured():
+    """Garde d'integration du lot 2 : toutes les traces du corpus restent
+    acceptees par l'oracle, les nouvelles regles tirent, et la couverture
+    moyenne progresse (4/10 a l'organe a 5 regles, mesure #27533 lot 2)."""
+    fired: set = set()
+    for name in ("Sudoku_gen_moyen.txt", "Sudoku_gen_difficile.txt"):
+        rows = measure_coverage(_load(name, 10))
+        assert all(r.trace_accepted for r in rows), (
+            f"{name} : etape(s) invalide(s) apres le lot 2")
+        for r in rows:
+            fired |= set(r.rules_used)
+    assert {"naked_triple", "locked_claiming"} <= fired, (
+        "les regles du lot 2 doivent tirer sur le corpus moyen/difficile")
+    rows = measure_coverage(_load("Sudoku_gen_moyen.txt", 10))
+    solved = sum(r.solved_by_inference for r in rows)
+    assert solved >= 5, "couverture moyenne attendue : >= 5/10 apres le lot 2"
+
+
+def test_lot3_corpus_all_accepted_and_fish_fired():
+    """Garde d'integration du lot 3 : toutes les traces du corpus restent
+    acceptees par l'oracle (30/30), le jellyfish tire sur la strate difficile
+    (grille 0 : 19 -> 21 etapes de stall, mesure #27533 lot 3), et les gardes
+    des strates facile/moyen tiennent (sans regression). Le swordfish, onboarded et
+    teste par sculptures unitaires, ne tire pas encore sur ces 30 grilles --
+    les grilles qui l'exigent vivent au-dela de la frontiere actuelle."""
+    fired: set = set()
+    for name in ("Sudoku_gen_facile.txt", "Sudoku_gen_moyen.txt",
+                 "Sudoku_gen_difficile.txt"):
+        rows = measure_coverage(_load(name, 10))
+        assert all(r.trace_accepted for r in rows), (
+            f"{name} : etape(s) invalide(s) apres le lot 3")
+        for r in rows:
+            fired |= set(r.rules_used)
+    assert "jellyfish" in fired, (
+        "le jellyfish du lot 3 doit tirer sur le corpus difficile")
+    easy = measure_coverage(_load("Sudoku_gen_facile.txt", 10))
+    assert all(r.solved_by_inference for r in easy), "facile : 10/10 attendues"
+    medium = measure_coverage(_load("Sudoku_gen_moyen.txt", 10))
+    assert sum(r.solved_by_inference for r in medium) >= 5, (
+        "couverture moyenne : >= 5/10 (garde du lot 2 preservee)")
+
+
+# -- lot 4 (#27533) : wings -------------------------------------------------
+
+
+def test_xy_wing_eliminates_z_from_targets_seeing_both_wings():
+    solver = _blank_solver()
+    # pivot (0,0) {1,2} ; pinces (0,1) {1,3} (ligne 0) et (1,0) {2,3}
+    # (colonne 0) ; z = 3. La cible (2,2) voit les DEUX pinces (bloc 0) :
+    # 3 doit etre elimine. Les keep_only confinent 1/2/3 a l'aile pour
+    # qu'aucune autre case ne porte z (ni ne forme un motif concurrent).
+    _keep_only(solver, 1, [(0, 0), (0, 1)])
+    _keep_only(solver, 2, [(0, 0), (1, 0)])
+    _keep_only(solver, 3, [(0, 1), (1, 0), (2, 2)])
+    solver.cands[0][0] = {1, 2}          # pivot bi-valeur exact
+    solver.cands[0][1] = {1, 3}          # pince 1
+    solver.cands[1][0] = {2, 3}          # pince 2
+    step = solver._xy_wing()
+    assert step is not None and step.rule == "xy_wing"
+    assert step.eliminations == [(2, 2, 3)]
+    # les candidats des ailes survivent
+    assert solver.cands[0][1] == {1, 3}
+    assert solver.cands[1][0] == {2, 3}
+
+
+def test_xy_wing_silent_when_pincers_share_the_same_pivot_value():
+    solver = _blank_solver()
+    # les deux pinces {1,3} s'ancrent sur la MEME valeur 1 du pivot {1,2} :
+    # ce n'est pas une aile (aucune pince ne couvre le cas pivot=2)
+    _keep_only(solver, 1, [(0, 0), (0, 1), (1, 0)])
+    _keep_only(solver, 2, [(0, 0)])
+    _keep_only(solver, 3, [(0, 1), (1, 0), (2, 2)])
+    solver.cands[0][0] = {1, 2}
+    solver.cands[0][1] = {1, 3}
+    solver.cands[1][0] = {1, 3}
+    assert solver._xy_wing() is None
+    assert 3 in solver.cands[2][2], "aucune elimination ne doit survenir"
+
+
+def test_xy_wing_target_must_see_both_wings():
+    solver = _blank_solver()
+    # le motif existe mais la seule case qui porte 3 hors de l'aile,
+    # (5,5), ne voit AUCUNE des deux pinces : rien ne doit etre elimine
+    _keep_only(solver, 1, [(0, 0), (0, 1)])
+    _keep_only(solver, 2, [(0, 0), (1, 0)])
+    _keep_only(solver, 3, [(0, 1), (1, 0), (5, 5)])
+    solver.cands[0][0] = {1, 2}
+    solver.cands[0][1] = {1, 3}
+    solver.cands[1][0] = {2, 3}
+    assert solver._xy_wing() is None
+    assert 3 in solver.cands[5][5], "aucune elimination ne doit survenir"
+
+
+def test_xyz_wing_eliminates_z_from_targets_seeing_all_three():
+    solver = _blank_solver()
+    # pivot (0,0) tri-valeur {1,2,3} ; pinces (0,1) {1,3} et (1,0) {2,3} ;
+    # z = 3, elimine des cases vides visibles des TROIS (ici le bloc 0)
+    _keep_only(solver, 3, [(0, 0), (0, 1), (1, 0), (2, 2)])
+    solver.cands[0][0] = {1, 2, 3}       # pivot tri-valeur exact
+    solver.cands[0][1] = {1, 3}          # pince 1
+    solver.cands[1][0] = {2, 3}          # pince 2
+    step = solver._xyz_wing()
+    assert step is not None and step.rule == "xyz_wing"
+    assert step.eliminations == [(2, 2, 3)]
+
+
+def test_xyz_wing_silent_when_wing_carries_value_outside_pivot():
+    solver = _blank_solver()
+    # pince 2 = {2,4} : 4 n'est pas dans le pivot {1,2,3} -- elle ne peut
+    # pas etre contreforcee par le pivot, ce n'est pas une pince valide
+    solver.cands[0][0] = {1, 2, 3}
+    solver.cands[0][1] = {1, 3}
+    solver.cands[1][0] = {2, 4}
+    solver.cands[2][2] = {3, 4}
+    assert solver._xyz_wing() is None
+    assert 3 in solver.cands[2][2], "aucune elimination ne doit survenir"
+
+
+def test_lot4_corpus_all_accepted_and_wings_fired():
+    """Garde d'integration du lot 4 : toutes les traces du corpus restent
+    acceptees par l'oracle (30/30), les DEUX wings tirent, et la couverture
+    PROGRESSE par rapport au lot 3 (mesure #27533 lot 4) : moyen 5/10 -> 6/10
+    (grille 7 resolue par xy_wing), difficile 1/10 -> 2/10 (grille 3)."""
+    fired: set = set()
+    for name in ("Sudoku_gen_facile.txt", "Sudoku_gen_moyen.txt",
+                 "Sudoku_gen_difficile.txt"):
+        rows = measure_coverage(_load(name, 10))
+        assert all(r.trace_accepted for r in rows), (
+            f"{name} : etape(s) invalide(s) apres le lot 4")
+        for r in rows:
+            fired |= set(r.rules_used)
+    assert {"xy_wing", "xyz_wing"} <= fired, (
+        "les deux wings du lot 4 doivent tirer sur le corpus")
+    easy = measure_coverage(_load("Sudoku_gen_facile.txt", 10))
+    assert all(r.solved_by_inference for r in easy), "facile : 10/10 attendues"
+    medium = measure_coverage(_load("Sudoku_gen_moyen.txt", 10))
+    assert sum(r.solved_by_inference for r in medium) >= 6, (
+        "couverture moyenne : >= 6/10 (progression xy_wing, garde lot 4)")
+    hard = measure_coverage(_load("Sudoku_gen_difficile.txt", 10))
+    assert sum(r.solved_by_inference for r in hard) >= 2, (
+        "couverture difficile : >= 2/10 (progression wings, garde lot 4)")
+
+# ---------------------------------------------------------------------------
+# Lot 5 (#27533) : chaine XY et rectangles d'unicite
+#
+# Meme discipline que les lots precedents : motifs sculptes sur une grille
+# vide a candidats pleins, un positif et des temoins par type. Les trois
+# rectangles supposent la solution unique : le lemme qui les fonde est
+# controle sur les solutions du pilote
+# (``test_deadly_pattern_never_without_a_given_corner``), et chaque pas
+# qu'ils tirent sur une grille reelle est verifie par l'oracle.
+# ---------------------------------------------------------------------------
+
+_Cell = tuple[int, int]
+_Keep = list[tuple[int, list[_Cell]]]
+_Exact = list[tuple[_Cell, set[int]]]
+
+_RECT = ((0, 0), (3, 0), (0, 1), (3, 1))     # a cheval sur deux blocs
+_A, _B, _C, _D = _RECT
+
+
+def _lot5_motif(keep: _Keep, exact: _Exact) -> InferenceSolver:
+    """``keep`` : (valeur, cases ou elle reste candidate) ; ``exact`` :
+    (case, candidats exacts), appliques ensuite."""
+    solver = _blank_solver()
+    for value, cells in keep:
+        _keep_only(solver, value, cells)
+    for (r, c), values in exact:
+        solver.cands[r][c] = set(values)
+    return solver
+
+
+def _lot5_state(solver: InferenceSolver) -> tuple:
+    """Etat des candidats, au format attendu par ``path_profile.support``."""
+    return tuple(frozenset(solver.cands[r][c]) for r in range(9) for c in range(9))
+
+
+# -- chaine XY ---------------------------------------------------------------
+
+_CHAIN = [((0, 0), {1, 2}), ((0, 1), {2, 3}), ((1, 1), {3, 4})]
+
+
+def _xy_chain_solver(ones: list[_Cell], far: tuple = (1, 4)) -> InferenceSolver:
+    """Chaine (0,0) {1,2} - (0,1) {2,3} - (1,1) {3,4} - (1,2) {1,4}, z = 1.
+    2, 3 et 4 n'ont d'autres candidatures que les cases de la chaine : aucune
+    autre chaine ne porte sur ces valeurs ; 1 n'est candidat que dans ``ones``."""
+    return _lot5_motif(
+        [(1, ones), (2, [(0, 0), (0, 1)]), (3, [(0, 1), (1, 1)]), (4, [(1, 1), (1, 2)])],
+        _CHAIN + [((1, 2), set(far))])
+
+
+def test_xy_chain_eliminates_z_from_cells_seeing_both_ends() -> None:
+    # (0,2) voit la premiere et la derniere case de la chaine ; (5,5) porte 1
+    # mais ne voit ni l'une ni l'autre.
+    solver = _xy_chain_solver([(0, 0), (1, 2), (0, 2), (5, 5)])
+    before = _lot5_state(solver)
+    step = solver._xy_chain()
+    assert step is not None and step.rule == "xy_chain"
+    assert step.eliminations == [(0, 2, 1)]
+    assert step.premises == (
+        "chaine (0,0) [1, 2] -> (0,1) [2, 3] -> (1,1) [3, 4] -> (1,2) [1, 4] : "
+        "1 elimine des cases visibles des deux extremites")
+    assert 1 in solver.cands[5][5], "hors de portee des deux extremites"
+    assert support(step.rule, step.premises, before) == 4
+
+
+def test_xy_chain_silent_when_no_cell_sees_both_ends() -> None:
+    # meme chaine ; la seule autre case qui porte 1, (5,5), ne voit aucune
+    # extremite : la chaine ne tire rien.
+    solver = _xy_chain_solver([(0, 0), (1, 2), (5, 5)])
+    assert solver._xy_chain() is None
+    assert 1 in solver.cands[5][5], "aucune elimination ne doit survenir"
+
+
+def test_xy_chain_silent_when_the_far_end_misses_z() -> None:
+    solver = _xy_chain_solver([(0, 0), (0, 2), (5, 5)], far=(4, 5))
+    assert solver._xy_chain() is None
+    assert 1 in solver.cands[0][2], "aucune elimination ne doit survenir"
+
+
+def test_xy_chain_requires_bivalue_cells() -> None:
+    solver = _xy_chain_solver([(0, 0), (1, 2), (0, 2), (5, 5)])
+    solver.cands[1][1] = {3, 4, 9}      # un maillon a trois candidats
+    assert solver._xy_chain() is None
+    assert 1 in solver.cands[0][2], "aucune elimination ne doit survenir"
+
+
+def test_xy_chain_is_not_a_naked_pair() -> None:
+    # deux cases de memes candidats : l'affaire de ``naked_pair`` ; une chaine
+    # XY compte au moins trois cases.
+    solver = _lot5_motif([(1, [(0, 0), (0, 1), (0, 2)])],
+                         [((0, 0), {1, 2}), ((0, 1), {1, 2})])
+    assert solver._xy_chain() is None
+    assert 1 in solver.cands[0][2], "aucune elimination ne doit survenir"
+
+
+# -- Unique Rectangle --------------------------------------------------------
+
+
+@pytest.mark.parametrize("kind,exact,keep,expected,spared", [
+    # type 1 : trois coins serres ; le quatrieme quitte 1 et 2
+    (1, [(_A, {1, 2}), (_B, {1, 2}), (_C, {1, 2}), (_D, {1, 2, 3})],
+     [(1, list(_RECT)), (2, list(_RECT)), (3, [_D, (7, 7)])],
+     [(3, 1, 1), (3, 1, 2)], ((7, 7), 3)),
+    # type 2 : deux coins laches alignes portent {1, 2, 3} ; l'un vaut 3
+    (2, [(_A, {1, 2}), (_B, {1, 2}), (_C, {1, 2, 3}), (_D, {1, 2, 3})],
+     [(1, list(_RECT)), (2, list(_RECT)), (3, [_C, _D, (2, 1), (7, 7)])],
+     [(2, 1, 3)], ((7, 7), 3)),
+    # type 5 : trois coins laches portent {1, 2, 3} ; l'un vaut 3
+    (5, [(_A, {1, 2, 3}), (_B, {1, 2, 3}), (_C, {1, 2, 3}), (_D, {1, 2})],
+     [(1, list(_RECT)), (2, list(_RECT)), (3, [_A, _B, _C, (1, 0), (2, 1)])],
+     [(1, 0, 3)], ((2, 1), 3)),
+    # type 6 : deux coins serres en diagonale valent 1
+    (6, [(_A, {1, 2}), (_B, {1, 2, 3}), (_C, {1, 2, 3}), (_D, {1, 2})],
+     [(1, list(_RECT)), (2, list(_RECT)), (3, [_B, _C])],
+     [(0, 0, 2), (3, 1, 2)], ((3, 0), 3)),
+], ids=["type1", "type2", "type5", "type6"])
+def test_unique_rectangle_types(kind: int, exact: _Exact, keep: _Keep,
+                                expected: list, spared: tuple) -> None:
+    """Quatre types sur le rectangle (0,0) (3,0) (0,1) (3,1), valeurs 1 et 2.
+    ``spared`` : une case qui ne voit pas tous les coins du motif et garde sa
+    valeur 3."""
+    solver = _lot5_motif(keep, exact)
+    before = _lot5_state(solver)
+    step = solver._unique_rectangle()
+    assert step is not None and step.rule == "unique_rectangle"
+    assert step.eliminations == expected
+    assert f", type {kind} :" in step.premises
+    assert spared[1] in solver.cands[spared[0][0]][spared[0][1]]
+    assert support(step.rule, step.premises, before) == 4
+
+
+@pytest.mark.parametrize("exact,keep,spared", [
+    # type 2 : (3,1) porte un autre extra que (0,1)
+    ([(_A, {1, 2}), (_B, {1, 2}), (_C, {1, 2, 3}), (_D, {1, 2, 4})],
+     [(1, list(_RECT) + [(1, 1)]), (2, list(_RECT) + [(1, 1)]),
+      (3, [_C, (2, 1), (7, 7)]), (4, [_D])], (2, 1)),
+    # type 5 : (0,1) porte un autre extra que (0,0) et (3,0)
+    ([(_A, {1, 2, 3}), (_B, {1, 2, 3}), (_C, {1, 2, 4}), (_D, {1, 2})],
+     [(1, list(_RECT)), (2, list(_RECT)),
+      (3, [_A, _B, (1, 0), (2, 1)]), (4, [_C])], (1, 0)),
+], ids=["type2", "type5"])
+def test_unique_rectangle_types_2_and_5_silent_when_extras_differ(
+        exact: _Exact, keep: _Keep, spared: _Cell) -> None:
+    # Dans le temoin du type 2, 1 et 2 ont une autre place ((1,1)) dans la
+    # colonne des deux coins laches : le type 4 ne prend pas le relais.
+    solver = _lot5_motif(keep, exact)
+    assert solver._unique_rectangle() is None
+    assert 3 in solver.cands[spared[0]][spared[1]], "aucune elimination ne doit survenir"
+
+
+def test_unique_rectangle_type3_removes_extras_from_the_rest_of_the_line() -> None:
+    # (0,0) {1,2,3} et (0,1) {1,2,4} : deux coins laches alignes. Avec (0,5)
+    # {3, 4}, les trois cases de la ligne 0 valent {3, 4} plus l'une de 1, 2.
+    exact = [(_A, {1, 2, 3}), (_B, {1, 2}), (_C, {1, 2, 4}), (_D, {1, 2}),
+             ((0, 5), {3, 4})]
+    keep = [(1, list(_RECT)), (2, list(_RECT)),
+            (3, [_A, (0, 5), (0, 2)]), (4, [_C, (0, 5), (0, 2)])]
+    solver = _lot5_motif(keep, exact)
+    before = _lot5_state(solver)
+    step = solver._unique_rectangle()
+    assert step is not None and step.eliminations == [(0, 2, 3), (0, 2, 4)]
+    assert ("type 3 : (0,0) (0,1) portent [1, 2] et [3, 4], avec (0,5) : [3, 4]"
+            in step.premises)
+    assert support(step.rule, step.premises, before) == 5
+
+
+def test_unique_rectangle_type3_silent_when_the_third_cell_carries_more() -> None:
+    # (0,5) porte {3, 4, 5} : les trois cases ne valent pas {3, 4} plus une
+    # valeur. 1 et 2 ont par ailleurs d'autres places dans la ligne et dans le
+    # bloc : le type 4 ne prend pas le relais. (0,2) garde ses candidats.
+    exact = [(_A, {1, 2, 3}), (_B, {1, 2}), (_C, {1, 2, 4}), (_D, {1, 2}),
+             ((0, 5), {3, 4, 5})]
+    keep = [(1, list(_RECT) + [(0, 8), (2, 2)]),
+            (2, list(_RECT) + [(0, 8), (2, 2)]),
+            (3, [_A, (0, 5), (0, 2)]), (4, [_C, (0, 5), (0, 2)]), (5, [(0, 5)])]
+    solver = _lot5_motif(keep, exact)
+    before = _lot5_state(solver)
+    assert {3, 4} <= solver.cands[0][2]
+    assert solver._unique_rectangle() is None
+    assert _lot5_state(solver) == before, "aucune elimination ne doit survenir"
+
+
+@pytest.mark.parametrize("ones,twos,expected", [
+    # ligne et bloc : 1 n'a d'autre place qu'en (0,0) et (0,1)
+    ([], [], [(0, 0, 2), (0, 1, 2)]),
+    # le bloc ne confine plus 1 ((2,2)) : la ligne suffit
+    ([(2, 2)], [], [(0, 0, 2), (0, 1, 2)]),
+    # la ligne ne confine plus 1 ((0,7)) : le bloc suffit
+    ([(0, 7)], [], [(0, 0, 2), (0, 1, 2)]),
+    # 1 n'est plus confinee, 2 l'est encore : la lecture inverse s'applique
+    ([(0, 7), (2, 2)], [], [(0, 0, 1), (0, 1, 1)]),
+    # ni 1 ni 2 : rien
+    ([(0, 7), (2, 2)], [(0, 8), (2, 1)], None),
+], ids=["ligne_et_bloc", "ligne_seule", "bloc_seul", "valeur_inverse", "aucune"])
+def test_unique_rectangle_type4_needs_one_confined_unit(
+        ones: list, twos: list, expected: list | None) -> None:
+    """Type 4 : deux coins laches alignes (0,0) {1,2,3} et (0,1) {1,2,4} ;
+    ``ones`` et ``twos`` sont les cases, hors rectangle, ou 1 et 2 ont encore
+    une autre place."""
+    solver = _lot5_motif([(1, list(_RECT) + ones), (2, list(_RECT) + twos),
+                          (3, [_A]), (4, [_C])],
+                         [(_A, {1, 2, 3}), (_B, {1, 2}), (_C, {1, 2, 4}), (_D, {1, 2})])
+    before = _lot5_state(solver)
+    step = solver._unique_rectangle()
+    assert (step.eliminations if step else None) == expected
+    if step is not None:
+        assert ", type 4 :" in step.premises
+        assert support(step.rule, step.premises, before) == 4
+
+
+def test_unique_rectangle_type6_silent_when_a_value_escapes_the_lines() -> None:
+    # 1 en (0,7) puis 2 en (0,8) : hors des deux lignes et des deux colonnes
+    # du rectangle, a chaque lecture.
+    solver = _lot5_motif([(1, list(_RECT) + [(0, 7)]), (2, list(_RECT) + [(0, 8)]),
+                          (3, [_B, _C])],
+                         [(_A, {1, 2}), (_B, {1, 2, 3}), (_C, {1, 2, 3}), (_D, {1, 2})])
+    assert solver._unique_rectangle() is None
+    assert solver.cands[0][0] == {1, 2}, "aucune elimination ne doit survenir"
+
+
+def test_deadly_rectangles_straddle_exactly_two_boxes() -> None:
+    assert len(_RECTANGLES) == 486
+    assert all(len({(r // 3, c // 3) for r, c in rect}) == 2 for rect in _RECTANGLES)
+    assert _RECT in _RECTANGLES
+    for rect in (((0, 0), (1, 0), (0, 1), (1, 1)),        # un seul bloc
+                 ((0, 0), (3, 0), (0, 4), (3, 4))):      # quatre blocs
+        assert rect not in _RECTANGLES
+
+
+@pytest.mark.parametrize("rect", [((0, 0), (1, 0), (0, 1), (1, 1)),
+                                  ((0, 0), (3, 0), (0, 4), (3, 4))],
+                         ids=["un_seul_bloc", "quatre_blocs"])
+def test_uniqueness_rules_silent_outside_a_two_block_rectangle(rect: tuple) -> None:
+    """Le motif mortel n'existe qu'a cheval sur exactement deux blocs : dans
+    un seul bloc, quatre cases n'ont que deux valeurs -- impossible dans une
+    solution ; sur quatre blocs, l'echange ne donne pas une seconde solution.
+    Les trois techniques ignorent ces rectangles."""
+    a, b, c, d = rect
+    solver = _lot5_motif([(1, list(rect)), (2, list(rect)), (3, [d, (7, 7)])],
+                         [(a, {1, 2}), (b, {1, 2}), (c, {1, 2}), (d, {1, 2, 3})])
+    assert solver._unique_rectangle() is None
+    assert solver.cands[d[0]][d[1]] == {1, 2, 3}
+    solver = _lot5_motif([(1, list(rect)), (2, list(rect)), (3, [d]), (4, [b]), (5, [c])],
+                         [(a, {1, 2}), (b, {1, 2, 4}), (c, {1, 2, 5}), (d, {1, 2, 3})])
+    assert solver._hidden_rectangle() is None
+    solver = _lot5_ar([(a, 1), (d, 1), (b, 2)])
+    solver.cands[c[0]][c[1]] = {2, 5}
+    assert solver._avoidable_rectangle() is None
+    assert 2 in solver.cands[c[0]][c[1]], "aucune elimination ne doit survenir"
+
+
+# -- Hidden Rectangle --------------------------------------------------------
+
+_HR = [(_A, {1, 2}), (_B, {1, 2, 4}), (_C, {1, 2, 5}), (_D, {1, 2, 3})]
+
+
+def _hidden_rectangle_solver(other_ones: list, other_twos: list) -> InferenceSolver:
+    """(0,0) serre {1, 2} ; son diagonal (3,1) porte {1, 2, 3}. Hors rectangle,
+    1 et 2 n'ont d'autres places que ``other_ones`` et ``other_twos``."""
+    return _lot5_motif([(1, list(_RECT) + other_ones),
+                        (2, list(_RECT) + other_twos),
+                        (3, [_D]), (4, [_B]), (5, [_C])], _HR)
+
+
+@pytest.mark.parametrize("other_ones,other_twos,expected", [
+    # 1 n'a d'autre place, dans la ligne et la colonne de (3,1), qu'en (3,1)
+    # ou un coin adjacent : (3,1) ne vaut pas 2
+    ([], [], [(3, 1, 2)]),
+    # 1 a une autre place en colonne ((7,1)) : la lecture inverse s'applique,
+    # 2 est confinee, (3,1) ne vaut pas 1
+    ([(7, 1)], [], [(3, 1, 1)]),
+    # 2 a une autre place en ligne ((3,7)) : la premiere lecture conclut
+    ([], [(3, 7)], [(3, 1, 2)]),
+    # ni 1 ni 2 : rien
+    ([(7, 1)], [(3, 7)], None),
+], ids=["1_confinee", "1_en_colonne", "2_en_ligne", "aucune"])
+def test_hidden_rectangle_removes_the_other_value_from_the_diagonal(
+        other_ones: list, other_twos: list, expected: list | None) -> None:
+    solver = _hidden_rectangle_solver(other_ones, other_twos)
+    before = _lot5_state(solver)
+    step = solver._hidden_rectangle()
+    assert (step.eliminations if step else None) == expected
+    if step is None:
+        assert solver.cands[3][1] == {1, 2, 3}, "aucune elimination ne doit survenir"
+    else:
+        assert "bi-valeur" in step.premises
+        assert support(step.rule, step.premises, before) == 4
+
+
+# -- Avoidable Rectangle -----------------------------------------------------
+
+
+def _lot5_ar(resolved: list, given_corner: bool = False) -> InferenceSolver:
+    """Coins resolus par l'inference sur une grille sans indice : la grille
+    d'origine est vide, sauf (0,0) quand ``given_corner``."""
+    solver = _blank_solver()
+    solver.puzzle = ("1" if given_corner else "0") + "0" * 80
+    for (r, c), value in resolved:
+        solver.grid[r][c] = value
+        solver.cands[r][c] = set()
+    return solver
+
+
+def test_avoidable_rectangle_type1_removes_q_from_the_fourth_corner() -> None:
+    # (0,0) et (3,1) valent 1, (3,0) vaut 2 : le motif complet exigerait 2 en
+    # (0,1), et la grille aurait une seconde solution.
+    resolved = [(_A, 1), (_D, 1), (_B, 2)]
+    solver = _lot5_ar(resolved)
+    solver.cands[0][1] = {2, 5}
+    before = _lot5_state(solver)
+    step = solver._avoidable_rectangle()
+    assert step is not None and step.rule == "avoidable_rectangle"
+    assert step.eliminations == [(0, 1, 2)]
+    assert support(step.rule, step.premises, before) == 4
+    # un coin indice : l'echange changerait l'enonce, l'argument tombe
+    solver = _lot5_ar(resolved, given_corner=True)
+    solver.cands[0][1] = {2, 5}
+    assert solver._avoidable_rectangle() is None
+    assert 2 in solver.cands[0][1], "aucune elimination ne doit survenir"
+    # les diagonaux portent deux valeurs : ce n'est pas le motif
+    solver = _lot5_ar([(_A, 1), (_B, 2), (_D, 3)])
+    solver.cands[0][1] = {2, 5}
+    assert solver._avoidable_rectangle() is None
+
+
+def _avoidable_type2(corner_c: set, corner_d: set, resolved: list,
+                     given_corner: bool = False) -> InferenceSolver:
+    """(0,0) et (3,0) resolus ; (0,1) et (3,1) vides, candidats imposes."""
+    solver = _lot5_ar(resolved, given_corner)
+    _keep_only(solver, 3, [_C, _D, (2, 1), (7, 7)])
+    solver.cands[0][1] = set(corner_c)
+    solver.cands[3][1] = set(corner_d)
+    return solver
+
+
+def test_avoidable_rectangle_type2_removes_the_common_extra() -> None:
+    # (0,0) = 1 et (3,0) = 2 : le motif complet demanderait 2 en (0,1) et 1
+    # en (3,1). Les deux coins vides portent en outre 3 : l'un d'eux vaut 3,
+    # retire des cases qui les voient tous deux ((2,1) ; (7,7) n'en voit aucun).
+    resolved = [(_A, 1), (_B, 2)]
+    solver = _avoidable_type2({2, 3}, {1, 3}, resolved)
+    before = _lot5_state(solver)
+    step = solver._avoidable_rectangle()
+    assert step is not None and step.eliminations == [(2, 1, 3)]
+    assert 3 in solver.cands[7][7], "ne voit pas les deux coins vides"
+    assert support(step.rule, step.premises, before) == 4
+    # extras differents, valeur du motif absente, coin indice, valeurs egales
+    for solver in (_avoidable_type2({2, 3}, {1, 3, 4}, resolved),
+                   _avoidable_type2({3, 4}, {1, 3}, resolved),
+                   _avoidable_type2({2, 3}, {1, 3}, resolved, given_corner=True),
+                   _avoidable_type2({1, 3}, {1, 3}, [(_A, 1), (_B, 1)])):
+        assert solver._avoidable_rectangle() is None
+        assert 3 in solver.cands[2][1], "aucune elimination ne doit survenir"
+
+
+# -- lemme du rectangle mortel, sur les solutions du pilote ------------------
+
+
+def test_deadly_pattern_never_without_a_given_corner() -> None:
+    """Controle reel du lemme de ``_deadly_rectangles`` sur les solutions
+    uniques des six corpus du pilote : aucun rectangle a cheval sur deux
+    blocs n'y prend deux valeurs sans coin indice -- l'echange donnerait une
+    seconde solution, que l'oracle ne trouve pas. Le motif avec un coin indice
+    s'y rencontre (mesure du 02/12 : 1917 rectangles), ainsi que le rectangle
+    a quatre blocs sans indice (366), qui n'est pas mortel."""
+    four_blocks = [((r1, c1), (r2, c1), (r1, c2), (r2, c2))
+                   for r1 in range(9) for r2 in range(r1 + 1, 9)
+                   for c1 in range(9) for c2 in range(c1 + 1, 9)
+                   if r1 // 3 != r2 // 3 and c1 // 3 != c2 // 3]
+    assert len(four_blocks) == 729
+    forbidden: list[str] = []
+    with_given = four_without = 0
+    for name in ("Sudoku_gen_facile.txt", "Sudoku_gen_moyen.txt",
+                 "Sudoku_gen_difficile.txt", "Sudoku_Easy51.txt",
+                 "Sudoku_hardest.txt", "Sudoku_top95.txt"):
+        for puzzle in _load(name):
+            solution = _solution(puzzle)
+            for rect in _RECTANGLES:
+                if len({solution[9 * r + c] for r, c in rect}) != 2:
+                    continue
+                if any(puzzle[9 * r + c] not in "0." for r, c in rect):
+                    with_given += 1
+                else:
+                    forbidden.append(f"{name} : {puzzle} {rect}")
+            for rect in four_blocks:
+                if (len({solution[9 * r + c] for r, c in rect}) == 2 and all(
+                        puzzle[9 * r + c] in "0." for r, c in rect)):
+                    four_without += 1
+    assert not forbidden, f"rectangle mortel sans coin indice : {forbidden[:3]}"
+    assert with_given > 0, "le controle doit rencontrer le motif avec coin indice"
+    assert four_without > 0, "le rectangle a quatre blocs sans indice doit se rencontrer"
+
+
+# -- garde d'integration sur les grilles reelles -----------------------------
+
+
+def test_lot5_corpus_all_accepted_and_chain_and_rectangle_fired() -> None:
+    """Garde d'integration du lot 5 : toutes les traces des trois corpus
+    generes restent acceptees par l'oracle (30/30), la chaine XY et l'Unique
+    Rectangle tirent, et la couverture PROGRESSE par rapport au lot 4 (mesure
+    #27533 lot 5) : moyen 6/10 -> 9/10, difficile 2/10 -> 6/10."""
+    fired: set[str] = set()
+    for name, minimum in (("Sudoku_gen_facile.txt", 10), ("Sudoku_gen_moyen.txt", 9),
+                          ("Sudoku_gen_difficile.txt", 6)):
+        rows = measure_coverage(_load(name, 10))
+        assert all(row.trace_accepted for row in rows), (
+            f"{name} : etape(s) invalide(s) apres le lot 5")
+        assert sum(row.solved_by_inference for row in rows) >= minimum, (
+            f"{name} : couverture attendue >= {minimum}/10 apres le lot 5")
+        for row in rows:
+            fired.update(row.rules_used)
+    assert {"xy_chain", "unique_rectangle"} <= fired, (
+        "la chaine XY et l'Unique Rectangle du lot 5 doivent tirer sur le corpus")
+
+
+def test_hidden_rectangle_fires_on_a_pilot_grid() -> None:
+    """Le Hidden Rectangle ne tire sur aucune des trente grilles generees ; il
+    tire sur des grilles du pilote (mesure : 8 pas sur le Top95). La grille 7
+    en porte un, accepte par l'oracle."""
+    trace = InferenceSolver(_load("Sudoku_top95.txt", 8)[7]).solve()
+    steps = [step for step in trace.steps if step.rule == "hidden_rectangle"]
+    assert len(steps) == 1
+    assert verify_trace(trace).accepted

@@ -289,8 +289,10 @@ class Zonos3Annotation(BaseModel):
     source:
         Who decided it.
     fallback_tag:
-        The FishAudio tag equivalent, used when the served checkpoint
-        does not expose the axis' direction.
+        The FishAudio tag equivalent, named in the report when the served
+        checkpoint does not expose the axis' direction.  ZONOS3 reads the
+        request text literally, so the tag is reported there, never put
+        back into the text.
     """
 
     segment_id: int
@@ -325,6 +327,12 @@ class TTSResult(BaseModel):
     # The seed the runtime reports (e.g. the ZONOS3 X-Seed header); None when
     # the engine reports none — never a substituted value (acceptance #6).
     seed: int | None = None
+    # The engine that rendered this segment (#19694): one of "qwen_voicedesign",
+    # "cosyvoice3", "customvoice", "zonos3", "audiocpp", "fishaudio". On a failed
+    # segment it names the engine that was last tried, so a run report reads
+    # which engine failed without replaying the dispatch. "" only for a result
+    # written before the field existed.
+    engine: str = ""
     status: str = "pending"
     whisper_wer: float = -1.0
     attempts: int = 0

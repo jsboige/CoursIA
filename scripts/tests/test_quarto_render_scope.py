@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Tests for scripts/quarto_render_scope.py.
+"""Tests for scripts/ci/quarto_render_scope.py.
 
 The script decides how much of the Quarto site a PR check must render. Getting
 that decision wrong is not symmetric:
@@ -16,12 +16,14 @@ scope), and ``restrict_yaml`` is asserted to preserve the project's other keys
 and the whole tail of the file byte-for-byte.
 
 Tests are CPU-only: no ``git``, no subprocess -- ``decide`` and
-``restrict_yaml`` are pure and the changed-file rows are hand-built. Two
-exceptions, both deliberate: ``test_every_glob_in_the_real_render_list_is
-_representable`` reads the repo's own ``_quarto.yml``, and
+``restrict_yaml`` are pure and the changed-file rows are hand-built. Three
+exceptions, all deliberate: ``test_every_glob_in_the_real_render_list_is
+_representable`` reads the repo's own ``_quarto.yml``,
 ``test_changed_files_deepens_a_shallow_checkout_and_retries`` drives real git
 in a throwaway repo -- the shallow-crash it guards against is plumbing, and a
-mock would test the mock. A fixture cannot catch
+mock would test the mock -- and ``test_config_named_assets_finds_the_real_
+theme`` calls the config scan itself, which reads the repo's configs through
+git exactly as the script does in CI. A fixture cannot catch
 someone adding an entry this module's glob translator would silently
 under-match, and under-matching is the failure mode above.
 """
@@ -100,11 +102,12 @@ def test_every_declared_full_trigger_forces_full(path):
 
 
 def test_preprocessing_script_forces_full():
-    for p in ("scripts/quarto_yaml_safe.py",
-              "scripts/quarto_csharp_kernel_fix.py",
+    for p in ("scripts/ci/quarto_yaml_safe.py",
+              "scripts/ci/quarto_csharp_kernel_fix.py",
               # NOT regen_quarto_render.py: it is CI machinery (#14431). Its
-              # sibling below keeps the prefix rule honest.
-              "scripts/regen_quarto_render_helper.py"):
+              # hypothetical sibling below keeps the prefix rule honest (famille
+              # relogée scripts/ci/, #13737 V3).
+              "scripts/ci/regen_quarto_render_helper.py"):
         assert qrs.decide([("M", p)], ENTRIES)[0] == "full", p
 
 
@@ -245,6 +248,25 @@ def test_double_star_does_cross_path_separators():
     assert files == ["docs/a/b/guide.md"]
 
 
+def test_double_star_segment_covers_zero_directory_level():
+    """`docs/**/*.md` must cover `docs/parcours.md` -- zero level.
+
+    Measured defect (#29497, family issue): `**` was translated as `.*` and
+    the `/` stayed literal, so the pattern demanded AT LEAST one directory
+    level. A PR editing `docs/parcours.md` was then left out of the render
+    scope -- the site would be built WITHOUT the page it had just changed,
+    and the green check proved nothing.
+    """
+    _, files, _ = qrs.decide([("M", "docs/parcours.md")], ENTRIES_GLOB)
+    assert files == ["docs/parcours.md"]
+
+
+def test_double_star_segment_covers_several_directory_levels():
+    """The same glob must still cover the deeper form."""
+    _, files, _ = qrs.decide([("M", "docs/a/b/guide.md")], ENTRIES_GLOB)
+    assert files == ["docs/a/b/guide.md"]
+
+
 def test_deleting_a_glob_covered_document_forces_full():
     """The deletion check must see through globs too, or link rot ships."""
     mode, _, reason = qrs.decide([("D", "parcours.qmd")], ENTRIES_GLOB)
@@ -293,9 +315,29 @@ def test_ci_machinery_alone_renders_a_smoke_set_not_nothing_and_not_everything(p
 def test_this_prs_own_change_set_is_not_a_full_render():
     """The exact rows of the PR introducing this file."""
     rows = [("M", ".github/workflows/quarto-pages-deploy.yml"),
-            ("M", "scripts/quarto_render_scope.py"),
+            ("M", "scripts/ci/quarto_navigation.py"),
+            ("M", "scripts/ci/quarto_render_scope.py"),
+            ("M", "scripts/tests/test_quarto_navigation.py"),
             ("M", "scripts/tests/test_quarto_render_scope.py")]
     mode, files, _ = qrs.decide(rows, ENTRIES)
+    assert mode == "scoped"
+    assert files == ["index.qmd", "README.md"]
+
+
+def test_the_navigation_module_is_ci_machinery_not_a_full_render_trigger():
+    """#29497 : the module that decides WHICH documents a navigation delta
+    renders must not fall through to `full`.
+
+    Measured on this PR before the exemption: `mode=full (scripts/ci/
+    quarto_navigation.py changed (pre-processing script))` -- the whole site
+    (3 236 documents, ~57 min) against the 60-min ceiling, cut twice.
+
+    The parametrized test above only covers the entries that ARE in the
+    tuple: removing this one would silently delete its case instead of
+    failing, so the membership is asserted here.
+    """
+    assert "scripts/ci/quarto_navigation.py" in qrs.CI_MACHINERY
+    mode, files, _ = qrs.decide([("M", "scripts/ci/quarto_navigation.py")], ENTRIES)
     assert mode == "scoped"
     assert files == ["index.qmd", "README.md"]
 
@@ -323,8 +365,8 @@ def test_notebook_rewriting_scripts_still_force_full():
 
     Both live under `scripts/quarto_`; only this one is exempt.
     """
-    assert qrs.decide([("M", "scripts/quarto_yaml_safe.py")], ENTRIES)[0] == "full"
-    assert qrs.decide([("M", "scripts/quarto_render_scope.py")], ENTRIES)[0] == "scoped"
+    assert qrs.decide([("M", "scripts/ci/quarto_yaml_safe.py")], ENTRIES)[0] == "full"
+    assert qrs.decide([("M", "scripts/ci/quarto_render_scope.py")], ENTRIES)[0] == "scoped"
 
 
 def test_smoke_documents_are_covered_by_the_real_render_list():
@@ -337,7 +379,7 @@ def test_smoke_documents_are_covered_by_the_real_render_list():
 # ---------------------------------------------------------------------------
 # The generated render list is not project config -- #14431
 #
-# `project.render` is produced by scripts/regen_quarto_render.py, which the job
+# `project.render` is produced by scripts/ci/regen_quarto_render.py, which the job
 # runs one step BEFORE this script, and which `--apply` rewrites one step
 # after. A delta confined to it says WHICH documents render, never HOW one
 # renders. Treating it as a project-wide change classified a 73-notebook move
@@ -400,7 +442,7 @@ def test_quarto_yml_render_list_only_alone_renders_the_smoke_set():
 
 
 def test_list_generator_is_machinery_not_a_full_trigger():
-    mode, files, _ = qrs.decide([("M", "scripts/regen_quarto_render.py")], ENTRIES)
+    mode, files, _ = qrs.decide([("M", "scripts/ci/regen_quarto_render.py")], ENTRIES)
     assert mode == "scoped"
     assert files == ["index.qmd", "README.md"]
 
@@ -417,13 +459,106 @@ def test_14431_shape_scopes_to_the_moved_documents():
     """End to end on the measured case: the regenerated list, its generator,
     and the moved documents themselves."""
     rows = [("M", "_quarto.yml"),
-            ("M", "scripts/regen_quarto_render.py"),
+            ("M", "scripts/ci/regen_quarto_render.py"),
             ("R", "MyIA.AI.Notebooks/Search/Search-02c.ipynb"),
             ("R", "MyIA.AI.Notebooks/Search/Search-3.ipynb")]
     mode, files, _ = qrs.decide(rows, ENTRIES, yml_render_list_only=True)
     assert mode == "scoped"
     assert files == ["MyIA.AI.Notebooks/Search/Search-02c.ipynb",
                      "MyIA.AI.Notebooks/Search/Search-3.ipynb"]
+
+
+# ---------------------------------------------------------------------------
+# decide -- a pure MOVE is not a content change (#28576)
+# ---------------------------------------------------------------------------
+
+# No config names these basenames: the Roo-Code demo stylesheet is a static
+# asset of a demo site, not an input of any rendering.
+NO_NAMED_ASSETS = frozenset()
+
+_DEMO_CSS = "Corrections/04-creation-contenu/demo-1-web/css/style.css"
+_DEMO_CSS_OLD = ("Corrections/corriges-ateliers-roo/ateliers-initiaux/"
+                 "04-creation-contenu/demo-1-web/css/style.css")
+
+
+def test_pure_move_of_an_unreferenced_asset_does_not_force_full():
+    """The measured case (#28576): the only FULL trigger of the PR was two
+    R100 moves of a demo stylesheet, and it paid the full render of 3 088
+    documents -- killed at the 60-min ceiling, five attempts, same wall."""
+    rows = [("R", _DEMO_CSS, _DEMO_CSS_OLD, "100")]
+    mode, files, _ = qrs.decide(rows, ENTRIES, named_assets=NO_NAMED_ASSETS)
+    assert mode == "empty"
+    assert files == []
+
+
+def test_rename_with_a_changed_content_still_forces_full():
+    """Similarity < 100 means the bytes changed: the suffix rule applies
+    under its original reason."""
+    rows = [("R", _DEMO_CSS, _DEMO_CSS_OLD, "97")]
+    assert qrs.decide(rows, ENTRIES, named_assets=NO_NAMED_ASSETS)[0] == "full"
+
+
+def test_pure_move_of_the_root_theme_still_forces_full():
+    """Moving the site theme changes every page."""
+    rows = [("R", "assets/styles.css", "styles.css", "100")]
+    assert qrs.decide(rows, ENTRIES, named_assets=NO_NAMED_ASSETS)[0] == "full"
+
+
+def test_pure_move_of_a_metadata_yml_still_forces_full():
+    """A metadata file's scope follows its directory: moving it re-targets
+    the metadata, so the rendering of the new directory changes."""
+    rows = [("R", "MyIA.AI.Notebooks/_metadata.yml",
+             "old/MyIA.AI.Notebooks/_metadata.yml", "100")]
+    assert qrs.decide(rows, ENTRIES, named_assets=NO_NAMED_ASSETS)[0] == "full"
+
+
+def test_pure_move_of_a_config_named_asset_still_forces_full():
+    """The config is what turns an asset into a rendering input."""
+    rows = [("R", "assets/theme.css", "old/theme.css", "100")]
+    named = frozenset({"theme.css"})
+    assert qrs.decide(rows, ENTRIES, named_assets=named)[0] == "full"
+
+
+def test_unknown_named_assets_keeps_the_conservative_full_render():
+    """named_assets=None means the config scan could not be performed: the
+    exemption is then disabled, never assumed."""
+    rows = [("R", _DEMO_CSS, _DEMO_CSS_OLD, "100")]
+    assert qrs.decide(rows, ENTRIES)[0] == "full"
+
+
+def test_two_field_rows_never_benefit_from_the_move_exemption():
+    """A caller that only knows (status, path) -- the --changed-from file --
+    keeps the conservative behaviour."""
+    rows = [("R", _DEMO_CSS)]
+    assert qrs.decide(rows, ENTRIES, named_assets=NO_NAMED_ASSETS)[0] == "full"
+
+
+def test_moved_documents_are_scoped_and_their_moved_asset_is_not_rendered():
+    """End to end on the #28576 shape: the rendered documents that moved are
+    rendered, the stylesheet that moved alongside them is not (it is not a
+    document), and the scope is the seven documents of the measurement."""
+    rows = [("M", "_quarto.yml"),
+            ("R", "MyIA.AI.Notebooks/Search/Search-02c.ipynb",
+             "old/MyIA.AI.Notebooks/Search/Search-02c.ipynb", "100"),
+            ("R", _DEMO_CSS, _DEMO_CSS_OLD, "100"),
+            ("R", "Corrections/04-creation-contenu/demo-1-web/css/other.css",
+             "Corrections/corriges-ateliers-roo/ateliers-initiaux/04-creation-contenu/demo-1-web/css/other.css",
+             "100")]
+    mode, files, _ = qrs.decide(rows, ENTRIES, yml_render_list_only=True,
+                                 named_assets=NO_NAMED_ASSETS)
+    assert mode == "scoped"
+    assert files == ["MyIA.AI.Notebooks/Search/Search-02c.ipynb"]
+
+
+def test_config_named_assets_finds_the_real_theme():
+    """The one git-driven test of this module: the scan reads the repo's own
+    configs the way the script does in CI, and the repo's only project theme
+    must be in it -- otherwise a moved theme would be taken for a static
+    asset."""
+    names = qrs.config_named_assets()
+    assert names is not None
+    assert "styles.css" in names
+    assert "style.css" not in names  # the demo stylesheet is NOT a theme
 
 
 def test_changed_files_deepens_a_shallow_checkout_and_retries(tmp_path, monkeypatch):

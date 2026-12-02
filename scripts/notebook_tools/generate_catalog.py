@@ -38,8 +38,10 @@ from typing import NamedTuple
 from urllib.parse import quote
 
 if __package__:
+    from .catalog_technologies import technology_for, technology_summary_lines
     from .curriculum_qualification import load_manifest, qualification_for
 else:
+    from catalog_technologies import technology_for, technology_summary_lines
     from curriculum_qualification import load_manifest, qualification_for
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
@@ -56,7 +58,7 @@ RESEARCH_DIR_KEYWORDS = {"research", "archive", "_archive", "_archives", "exampl
 
 SERIES_ORDER = [
     "GenAI", "Search", "ML", "SymbolicAI", "QuantConnect",
-    "GameTheory", "Sudoku", "Probas", "Physique", "IIT", "RL",
+    "GameTheory", "Sudoku", "Probas", "Physique", "SciencesCalcul", "IIT", "RL",
 ]
 # Pas d'entrée "EPF" : elle listait une série sans répertoire sous
 # MyIA.AI.Notebooks/ (mesuré #24994 -- aucun dossier EPF sur main). _serie_order
@@ -86,6 +88,8 @@ OWNER_MAP = {
 # #23161). Naming a single owner would credit one lane for another's notebooks,
 # which is exactly what owner_logique feeds (auto-review detection). It stays
 # empty until the EPIC names one owner for the whole serie.
+# "SciencesCalcul" is absent for the same reason: the serie is founded by a single
+# feuille (#28135) whose plis will be served by several lanes over time.
 
 
 def estimate_duration(cells_code: int, kernel: str, requirements: dict) -> str:
@@ -650,7 +654,7 @@ def _run_git_log() -> tuple[list[dict], float]:
     try:
         result = subprocess.run(
             [
-                "git", "log", GIT_LOG_RENAME_FLAG,
+                "git", "-c", "core.quotePath=false", "log", GIT_LOG_RENAME_FLAG,
                 "--name-status", "--format=COMMIT:%H|%ai|%ae|%s",
                 "--", GIT_LOG_PATHSPEC,
             ],
@@ -1940,6 +1944,7 @@ def analyze_notebook(
 
     title = extract_title(notebook)
     kernel = detect_kernel(notebook)
+    technology = technology_for(notebook)
     requirements = detect_requirements(notebook)
 
     # Directory-based requirement overrides (stronger than keyword detection)
@@ -2012,6 +2017,8 @@ def analyze_notebook(
         "sous_serie_path": sous_serie_path,
         "sous_serie_levels": sous_serie_levels,
         "kernel": kernel,
+        # Technologie resolue depuis le `metadata` (#29416) ; le noyau brut reste lisible.
+        "technology": technology,
         "status": status,
         # Axes déclarés indépendants du statut historique basé sur le chemin.
         "difficulte": qualification["difficulte"] if qualification else None,
@@ -2789,6 +2796,9 @@ def generate_markdown_report(entries: list[dict], repo_root: Path | None = None)
     for status in sorted(status_counts):
         lines.append(f"- **{status}**: {status_counts[status]}")
     lines.append(f"- **TOTAL**: {len(ordered)}")
+
+    # Par technologie, pas par alias de noyau (#29416) ; le noyau brut reste lisible.
+    lines.extend(technology_summary_lines(ordered))
 
     lines.extend(["", "## Maturity Summary", ""])
     for maturity in sorted(maturity_counts):

@@ -57,9 +57,14 @@ def _file_et_tous(lec, grains=1, graine="g"):
 
 
 def _temoin_26534():
-    """Le temoin : un [RELEASED] de 2,1 j noye sous 12 commentaires de bruit."""
+    """Le temoin : un [RELEASED] de 2,1 j noye sous 12 commentaires de bruit.
+
+    La remise porte une condition (`attend:`) : depuis le 30/11 (#27726), une
+    remise SANS condition ne gele plus rien -- seule une PAUSE ecarte encore
+    un grain, et c'est elle que la re-decision sur fil complet revele.
+    """
     rendu = com(50, f"[RELEASED] lane {AUTRE} -- EPIC rendez-vous, aucun "
-                    "sous-grain servable.")
+                    "sous-grain servable.\nattend: Q-c.2344a")
     fenetre = [com(12 - i, f"bruit recent {i}") for i in range(12)]
     anciens = [com(60 + i, f"tranche ancienne {i}") for i in range(4)]
     it = issue(26534, comments=fenetre, cree="2026-01-01T00:00:00Z",
@@ -83,15 +88,15 @@ def test_temoin_26534_le_grain_rendu_est_ejecte_et_remplace():
     file2, stats = trv.passer(tous, file, 1, LANE, NOW, 45, "g", lec,
                               lire=lambda n: complets if n == 26534 else [])
     assert [e.numero for e in file2] == [11]  # ejecte, remplacant entre
-    assert stats["appels"] == 1 and stats["jetes"][0]["code"] == "RELACHEE"
+    assert stats["appels"] == 1 and stats["jetes"][0]["code"] == "PAUSE"
     assert stats["echecs"] == [] and stats["borne"] is False
     ejecte = next(e for e in tous if e.numero == 26534)
-    assert "rendue par" in ejecte.motif
+    assert "attend Q-c.2344a" in ejecte.motif
     r = tr.rapport(lec, tous, file2, LANE, NOW, "g")
-    assert r["ecartees"]["RELACHEE"][0]["numero"] == 26534
+    assert r["ecartees"]["PAUSE"][0]["numero"] == 26534
     r["reverif_fils"] = stats  # le main porte la passe dans le rapport
     sortie = tr.texte(r, "test")
-    assert "re-decides sur fil complet" in sortie and "RELACHEE #26534" in sortie
+    assert "re-decides sur fil complet" in sortie and "PAUSE #26534" in sortie
 
 
 def test_fil_tronque_sans_marqueur_cache_le_grain_reste():
@@ -144,8 +149,10 @@ def test_deux_rendus_hors_fenetre_les_remplacants_entrent():
     """Deux grains tronques ejectes d'un coup : les remplacants entrent, eux
     memes non tronques, et la file reste a la taille demandee."""
     fenetre = [com(12 - i, f"bruit {i}") for i in range(12)]
-    rendus = {51: com(50, f"[RELEASED] lane {AUTRE} -- barriere mesuree."),
-              52: com(60, f"[RELEASED] lane {AUTRE} -- siege trop petit.")}
+    rendus = {51: com(50, f"[RELEASED] lane {AUTRE} -- barriere mesuree.\n"
+                        "attend: Q-c.2344a"),
+              52: com(60, f"[RELEASED] lane {AUTRE} -- siege trop petit.\n"
+                        "attend: Q-c.2345b")}
     cible1 = issue(51, comments=fenetre, cree="2026-01-01T00:00:00Z", total=17)
     # une visite dans la fenetre : cibles aux niveaux 0-1, remplacants 2-3,
     # ordre servi deterministe a chaque etape
@@ -166,7 +173,7 @@ def test_deux_rendus_hors_fenetre_les_remplacants_entrent():
     file2, stats = trv.passer(tous, file, 2, LANE, NOW, 45, "g", lec, lire=lire)
     assert [e.numero for e in file2] == [53, 54]  # remplacants, fils non tronques
     assert appels == [51, 52] and stats["appels"] == 2
-    assert [j["code"] for j in stats["jetes"]] == ["RELACHEE", "RELACHEE"]
+    assert [j["code"] for j in stats["jetes"]] == ["PAUSE", "PAUSE"]
 
 
 def test_borne_d_appels_arrete_en_disant():
@@ -196,14 +203,14 @@ def test_cli_json_en_ligne_porte_la_reverif(monkeypatch, capsysbinary):
     monkeypatch.setattr(tr.gh_bulk, "lire_tout", lambda *a, **k: lec)
     monkeypatch.setattr(tr.tapis_origami, "mesurer", lambda *a, **k: (
         {}, {"active": False, "measured": False, "parked": [], "reason": "test"}))
-    code = tr.main(["--lane", LANE, "--cache-s", "0", "--json"],
+    code = tr.main(["--lane", LANE, "--cache-s", "0", "--json", "--voie", "lourd"],
                    run=lambda argv, timeout: "", maintenant=NOW,
                    lire_fils=lambda n: complets if n == 26534 else [])
     sortie = json.loads(capsysbinary.readouterr().out.decode("utf-8"))
     assert code == 0
     assert 26534 not in [g["numero"] for g in sortie["grains"]]
-    assert sortie["reverif_fils"]["jetes"][0]["code"] == "RELACHEE"
-    assert sortie["ecartees"]["RELACHEE"][0]["numero"] == 26534
+    assert sortie["reverif_fils"]["jetes"][0]["code"] == "PAUSE"
+    assert sortie["ecartees"]["PAUSE"][0]["numero"] == 26534
 
 
 def test_rejeu_hors_ligne_ne_relit_rien(tmp_path, capsysbinary):
@@ -244,7 +251,7 @@ def test_cache_de_secours_ne_declenche_pas_la_passe(tmp_path, monkeypatch, capsy
 
     def _panne(argv, timeout):
         raise subprocess.CalledProcessError(1, argv, output="", stderr="HTTP 401")
-    code = tr.main(["--lane", LANE], run=_panne, maintenant=NOW,
+    code = tr.main(["--lane", LANE, "--voie", "lourd"], run=_panne, maintenant=NOW,
                    lire_fils=lambda n: (_ for _ in ()).throw(AssertionError(
                        "la lecture de secours ne declenche pas la passe")))
     sortie = capsysbinary.readouterr().out.decode("utf-8")
