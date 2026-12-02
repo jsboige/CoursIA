@@ -6,8 +6,11 @@ aujourd'hui -- aucun carnet déclaré sans aucun concept -- pour que la jambe CI
 advisory attrape une régression de couverture sans devenir rouge en permanence
 sur la médiane cible, qui n'est pas encore atteinte par trois séries.
 """
+import json
 import sys
 from pathlib import Path
+
+import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "notebook_tools"))
 
@@ -60,3 +63,36 @@ def test_taxonomie_sans_carnet_n_est_pas_sous_la_cible(capsys):
     rc = taxonomy.check_density(_report([_row("vide", median=0, notebooks=0)]))
     assert rc == 0
     assert "sous la cible" not in capsys.readouterr().err
+
+
+@pytest.fixture
+def repo_temoin(tmp_path: Path) -> Path:
+    """Deux taxonomies, dont un carnet déclaré sans concept."""
+    directory = tmp_path / "docs" / "curriculum" / "taxonomy"
+    directory.mkdir(parents=True)
+    (directory / "couverte.json").write_text(json.dumps({
+        "series": "couverte",
+        "notebooks": ["couverte/ok.ipynb"],
+        "concepts": [{"id": "concept", "citations": [{"notebook": "couverte/ok.ipynb"}]}],
+    }), encoding="utf-8")
+    (directory / "vide.json").write_text(json.dumps({
+        "series": "vide",
+        "notebooks": ["vide/sans-concept.ipynb"],
+        "concepts": [],
+    }), encoding="utf-8")
+    return tmp_path
+
+
+def test_main_check_density_signale_le_carnet(repo_temoin: Path, capsys) -> None:
+    rc = taxonomy.main(["--check-density", "--repo-root", str(repo_temoin)])
+    captured = capsys.readouterr()
+    assert rc == 1
+    assert "CARNET SANS CONCEPT : vide vide/sans-concept.ipynb" in captured.err
+    assert "Densité des taxonomies" in captured.out
+
+
+def test_main_refuse_check_density_et_json(repo_temoin: Path, capsys) -> None:
+    with pytest.raises(SystemExit) as exc:
+        taxonomy.main(["--check-density", "--json", "--repo-root", str(repo_temoin)])
+    assert exc.value.code == 2
+    assert "--json ne se combine pas avec --check-density" in capsys.readouterr().err
