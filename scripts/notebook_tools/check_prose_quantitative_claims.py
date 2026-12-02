@@ -565,9 +565,9 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
             "image figee par son SHA, pas une mesure du depot."
         ),
     ),
-    # Manifeste de preservation des branches (issue #14238, PR #25120) : la
-    # section « Tranche 4 » (v5, 2026-11-07) du README accumule les instantanes
-    # par version (v2 a v5). Chaque compte de lignes y est un fait FIGE de la
+    # Manifeste de preservation des branches (issue #14238, PR #25120 pour la
+    # v5, PR #29277 pour la v6) : le README accumule les instantanes par
+    # version (v2 a v6). Chaque compte de lignes y est un fait FIGE de la
     # curation de cette version -- la preuve du geste, re-mesurable a la
     # commande de la section « Verification » -- et non un etat du depot qui
     # deriverait a chaque ajout. Les supprimer reecrirait la preuve (angle-mort
@@ -615,6 +615,29 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
             "« 9 lignes » = refus motives du fichier refused_*.tsv liste dans "
             "le journal de tranche : le compte fige des refus du geste de la "
             "tranche 4 (2026-11-07), pas un compteur du depot."
+        ),
+    ),
+    # v6 (re-mesure du plateau, 2026-11-29, PR #29277) : meme classe que la
+    # v5 -- le total du manifeste au snapshot du jour, et le compte de lignes
+    # ajoutees par la re-mesure. Les deux sont des faits figes de la curation
+    # (le .tsv.gz est joint et se recompte a la commande de « Verification du
+    # v6 »), pas des etats a resynchroniser.
+    ArtifactExemption(
+        path="docs/reference/branch-cleanup-manifest.README.md",
+        motif=re.compile(r"16 201\*\* lignes"),
+        raison=(
+            "« 16 201 lignes » = total du manifeste a la date de la v6 "
+            "(re-mesure du 2026-11-29) : fait fige de la curation, jamais un "
+            "etat du depot resynchronise a chaque version."
+        ),
+    ),
+    ArtifactExemption(
+        path="docs/reference/branch-cleanup-manifest.README.md",
+        motif=re.compile(r"16 201 lignes"),
+        raison=(
+            "« 16 201 lignes » = taille du .tsv.gz a la v6 (2026-11-29), "
+            "reformulee dans l'en-tete de format : mesure figee au snapshot, "
+            "re-mesurable a la commande de la section « Verification du v6 »."
         ),
     ),
     # Cartographie de la soumission externe yang-mills-group/OpenAI-YM-20261028
@@ -806,6 +829,39 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
         raison=(
             "« 4 cellules » par rangee/colonne/bloc 2x2 = structure de la "
             "grille Sudoku 4x4 enseignee. Propriete du domaine."
+        ),
+    ),
+    # Meme grille, cote Rust : le jumeau Rust de Z3-18 porte la PROSE
+    # identique du jumeau Python (c'est la condition d'un jumeau : les
+    # contraintes enseignees sont les memes, donc les memes « 16 cellules »
+    # et « 4 cellules par rangee/colonne/bloc »). Sans ces deux entrees,
+    # `prose-counts` refuse le carnet NEUF alors qu'il accepte le jumeau
+    # Python deja en place : meme nombre, meme domaine, verdict oppose.
+    # Les motifs restent identiques a ceux du jumeau Python -- seule la
+    # clause de chemin change, et elle est exacte (jamais un glob).
+    ArtifactExemption(
+        path=(
+            "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/"
+            "Z3-18-Sudoku-Modes-Rust.ipynb"
+        ),
+        motif=re.compile(r"(par \*\*16 cellules\*\*|ces 16 cellules)"),
+        raison=(
+            "« 16 cellules » = cases de la grille Sudoku 4x4 encodant le "
+            "probleme (4x4 = 16) ; deux modeles d'encodage de CES cases "
+            "sont compares. Cellules de grille, pas de carnet. Jumeau Rust "
+            "du fichier precedent, meme domaine, meme nombre."
+        ),
+    ),
+    ArtifactExemption(
+        path=(
+            "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/"
+            "Z3-18-Sudoku-Modes-Rust.ipynb"
+        ),
+        motif=re.compile(r"les 4 cellules de chaque (rangée|colonne|bloc)"),
+        raison=(
+            "« 4 cellules » par rangee/colonne/bloc 2x2 = structure de la "
+            "grille Sudoku 4x4 enseignee. Propriete du domaine. Jumeau Rust "
+            "du fichier precedent, meme domaine, meme nombre."
         ),
     ),
     ArtifactExemption(
