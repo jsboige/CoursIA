@@ -19,10 +19,12 @@ value from all its peers.
 
 **Honest framing (G.3/G.9).** The soundness of both propagation rules is proven in
 full (0 `sorry`). The **Sudoku ⇔ exact cover reduction** (Knuth, 4 constraint
-families), as well as completeness (do the rules suffice to solve every Sudoku? no in
-general — hence backtracking), are natural milestones left **open**, deliberately
-**not `sorry`-backed**: the library stays entirely `sorry`-free. The massive
-computational result "17 clues minimum" is out of scope (not formalizable).
+families) is no longer an open milestone: `Sudoku.ExactCover` proves the **complete
+equivalence** by `sudoku_iff_exact_cover`, in the same abstract framework. Completeness
+remains open (do the rules suffice to solve every Sudoku? no in general — hence
+backtracking), deliberately **not `sorry`-backed**: the library stays entirely
+`sorry`-free. The massive computational result "17 clues minimum" is out of scope (not
+formalizable).
 -/
 
 namespace Sudoku_en
