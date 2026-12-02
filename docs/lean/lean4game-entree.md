@@ -72,7 +72,7 @@ Vérification : le script est *fourni*, mais la recette qu'il encode a été **e
 |---|---|
 | `lake update -R` (dépendances du jeu) | 11 paquets récupérés, dont `mathlib`, `GameServer` (hhu-adam), `aesop`, `batteries` |
 | `lake exe cache get` | 9 117 fichiers de cache Mathlib téléchargés |
-| `lake build` | **Build completed successfully (603 jobs)** ; `.lake/gamedata/` produit (179 fichiers, dont **79** `level__<Monde>__<n>.json`) |
+| `lake build` | **Build completed successfully** ; `.lake/gamedata/` produit, dont les données `level__<Monde>__<n>.json` des mondes publiés |
 | `npm install` (client + serveur) | 443 paquets installés |
 | `npm start` (mode développement) | client sur `http://localhost:3000` (**HTTP 200**), API sur `http://localhost:8000` |
 | `/api/games` | le jeu local est listé : `owner: local`, `repo: nng4-probe` — **le nom du dossier est l'identifiant** ; la tuile annonce elle-même `worlds: 9`, `levels: 79`, et neuf langues (`fr` comprise) |
@@ -326,9 +326,9 @@ Le veto carnets du 2026-11-03 bloque aujourd'hui la création du carnet. Sa stru
 ```bash
 # l'inventaire (monde, niveaux, énoncés) — depuis un clone de NNG4
 # NB : la liste `worlds` est celle des mondes IMPORTÉS par Game.lean.
-# Le dossier Game/Levels/LessOrEqual/ contient 28 fichiers .lean alors que
-# le monde n'en importe que 11 : les 17 autres sont les Level_*.lean, qui
-# déclarent `World "Inequality"` (le même monde, sous son nom API).
+# Le dossier Game/Levels/LessOrEqual/ contient aussi des niveaux non importés :
+# les fichiers Level_*.lean déclarent `World "Inequality"` (le même monde,
+# sous son nom API).
 # Game/Levels/ contient en outre des mondes NON jouables (Old*, WIP*) :
 # ils ne sont importés par aucun fichier de monde, donc absents du jeu.
 python - <<'PY'
