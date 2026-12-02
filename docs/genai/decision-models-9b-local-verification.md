@@ -23,7 +23,7 @@ Sur l'unique exécution mesurée, KnowLine-4B obtient **0,583 d'exactitude** sur
 
 | Famille | T | Exactitude brute | NLL avant → après | Brier avant → après | ECE avant → après | Latence locale |
 |---|---:|---:|---:|---:|---:|---:|
-| KnowLine-4B | 2,35 | 0,583 | 1,053 → 1,032 | 0,530 → 0,560 | 0,377 → 0,214 | 918,5 ms/ticket |
+| KnowLine-4B | 2,35 | 0,583 | 1,053 → 1,032 | 0,530 → 0,560 | 0,377 → 0,214 | 982,8 ms/ticket |
 
 « Avant » signifie distribution à T=1 ; « après » signifie la température choisie sur le jeu de calibration. L'exactitude rapportée est celle du classement brut (inchangée par la température positive).
 
