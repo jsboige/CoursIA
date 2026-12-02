@@ -66,13 +66,20 @@ WINDOW = 3
 #   "0,09 %" / "0.09%" / "0.2385" / "3,1 M" / "3.1B" / "1.42 Go"
 #   "75 steps" / "15 epochs" / "69.5s" / "256 tokens"
 # Anchored tolerant: comma OR dot, optional SI suffix, optional %/s/epochs/tokens.
+#
+# #24289 famille A : les tailles s'ecrivent en MAJUSCULES ("3.1B", "1.42 Go",
+# "24 ko") ; le suffixe en minuscule d'un nom de carnet ("24b", corpus
+# GT-24b) n'est pas une unite d'octets. `(?-i:B)` rend l'octet
+# sensible a la casse : "24B" reste une mesure, "24b" cesse d'en etre
+# une -- le jeton ne matche plus du tout, la reference de carnet sort
+# du champ du detecteur au lieu d'y entrer comme une mesure.
 NUMERIC_RE = re.compile(
     r"""
     (?<![A-Za-z0-9])                       # left boundary: not alnum
     \d{1,3}(?:[.,]\d{1,3})?                # integer or 1-decimal or 3-decimal
     (?:[.,]\d+)?                            # optional extended decimals
     \s*
-    (?:%|pct|percent|epochs?|steps?|s|sec|seconds?|min|minutes?|h|hours?|ms|Md|B|M|G|K|Go|To|tokens?|params?|bits?)?
+    (?:%|pct|percent|epochs?|steps?|s|sec|seconds?|min|minutes?|h|hours?|ms|Md|(?-i:B)|M|G|K|Go|To|tokens?|params?|bits?)?
     (?![A-Za-z0-9])                       # right boundary
     """,
     re.VERBOSE | re.IGNORECASE,
@@ -945,10 +952,10 @@ def _anchored_output_cells(
 ) -> list[tuple[int, str]]:
     """Return distant code outputs explicitly anchored by this markdown cell.
 
-    Cell references bind directly. A section reference binds only when exactly
-    one earlier code cell declares the same section in its source. Uniqueness
-    is deliberate: if several code cells could own the section/value, the
-    distant output stays unproven.
+    Cell references bind directly. A unique preceding Markdown section heading
+    anchors code cells until the next heading of the same or a higher level.
+    Existing unique source-declared section anchors remain supported. Ambiguous
+    or missing declarations leave the distant output unproven.
     """
     anchors: set[int] = set()
     for match in _CELL_ANCHOR_RE.finditer(prose):
@@ -963,15 +970,70 @@ def _anchored_output_cells(
 
     sections = {match.group(1) for match in _SECTION_ANCHOR_RE.finditer(prose)}
     for section in sections:
-        candidates = []
+        headings: list[tuple[int, int]] = []
+        heading_re = re.compile(r"(?im)^\s{0,3}(#+)\s+(.+?)\s*#*\s*$")
+        section_number_re = re.compile(
+            rf"(?i)(?:§\s*|\bsection\s+){re.escape(section)}(?![\d.])"
+        )
         for idx, cell in enumerate(cells[:markdown_cell]):
-            if cell.get("cell_type") != "code":
+            if cell.get("cell_type") != "markdown":
                 continue
-            source = "".join(cell.get("source", []) if isinstance(cell.get("source"), list) else [str(cell.get("source", ""))])
-            if re.search(rf"(?i)\bsection\s+{re.escape(section)}(?![\d.])", source):
-                candidates.append(idx)
-        if len(candidates) == 1:
-            anchors.add(candidates[0])
+            source = "".join(
+                cell.get("source", [])
+                if isinstance(cell.get("source"), list)
+                else [str(cell.get("source", ""))]
+            )
+            for heading in heading_re.finditer(source):
+                text = heading.group(2)
+                match = section_number_re.search(text)
+                if not match:
+                    # Accept conventional numbered headings such as "4.2 Title".
+                    match = re.match(r"^\s*" + re.escape(section) + r"(?:\s*[.):-]|\s+)", text)
+                if match:
+                    headings.append((idx, len(heading.group(1))))
+        if not headings:
+            # Keep the established source-declared form as a compatibility
+            # path; markdown headings take precedence when present.
+            declared_cells = []
+            for idx, cell in enumerate(cells[:markdown_cell]):
+                if cell.get("cell_type") != "code":
+                    continue
+                source = "".join(
+                    cell.get("source", [])
+                    if isinstance(cell.get("source"), list)
+                    else [str(cell.get("source", ""))]
+                )
+                if re.search(
+                    rf"(?i)\bsection\s+{re.escape(section)}(?![\d.])",
+                    source,
+                ):
+                    declared_cells.append(idx)
+            if len(declared_cells) == 1:
+                anchors.add(declared_cells[0])
+            continue
+        if len(headings) != 1:
+            continue
+
+        heading_cell, heading_level = headings[0]
+        section_end = markdown_cell
+        for idx in range(heading_cell + 1, markdown_cell):
+            cell = cells[idx]
+            if cell.get("cell_type") != "markdown":
+                continue
+            source = "".join(
+                cell.get("source", [])
+                if isinstance(cell.get("source"), list)
+                else [str(cell.get("source", ""))]
+            )
+            next_heading = re.search(r"(?m)^\s{0,3}(#+)\s+", source)
+            if next_heading and len(next_heading.group(1)) <= heading_level:
+                section_end = idx
+                break
+
+        anchors.update(
+            idx for idx in range(heading_cell + 1, section_end)
+            if cells[idx].get("cell_type") == "code"
+        )
 
     result = []
     for idx in sorted(anchors):
@@ -1340,6 +1402,64 @@ def _is_identifier_component(prose: str, match_pos: int, match_end: int) -> bool
     return bool(_IDENTIFIER_TELL_RE.search(before))
 
 
+def _is_cell_index_reference(prose: str, match_pos: int, match_end: int) -> bool:
+    """#24289 famille B : le match est l'INDEX d'une ancre de cellule.
+
+    Mesure sur GT-18c (carnet sain, 25/11) : « La section circularite
+    (cell[43-45]) » et « la reserve structurelle est posee en cell[45] »
+    produisaient des faux positifs -- 43 et 45 designent des POSITIONS
+    dans le carnet, pas des valeurs mesurees.
+
+    Le predicat ne s'applique qu'aux chiffres sites ENTRE crochets : une
+    valeur ecrite a cote de l'ancre (« cell[45] : le F1=1,000 ») reste un
+    claim controle.
+    """
+    for m in _CELL_ANCHOR_RE.finditer(prose):
+        lb = m.group(0).find("[")
+        if lb < 0:
+            continue
+        start = m.start() + lb + 1
+        end = m.end() - 1
+        if start <= match_pos and match_end <= end:
+            return True
+    return False
+
+
+# Frontiere de phrase : ponctuation doublee, espace, puis majuscule.
+# Le lookahead evite de couper sur une decimale (« 0.455 ») et le
+# character set evite de couper sur « ... » ou « ; ».
+_SENTENCE_BOUNDARY_RE = re.compile(r"[.!?][ \t]+(?=[A-ZÀ-ÖØ-Þ«\"'(])")
+
+
+def _sentence_around(src: str, match_pos: int, match_end: int) -> str:
+    """La phrase qui porte le claim, dans sa propre ligne.
+
+    #24289 famille C : une ancre de source (`cell[45]`) ne gouverne que
+    la PHRASE qui la porte. Mesure sur GT-18c (25/11) : la derniere
+    ligne de la cellule 49 enchaine deux reserves distinctes -- l'ancre
+    `cell[45]` (la reserve structurelle) puis « L'ecart avec le LLM
+    epingle (haiku-4.5, F1 = 0,455) ». La ligne entiere portait l'ancre,
+    donc la recherche ascendante etait desactivee pour 0,455 -- une
+    valeur imprimee par la cellule de code 42, sept cellules plus haut.
+    Le claim sans ancre doit pouvoir etre prouve par une sortie plus
+    haute ; une ancre reste une ancre pour la phrase qui la cite.
+    """
+    line_start = src.rfind("\n", 0, match_pos) + 1
+    line_end = src.find("\n", match_end)
+    if line_end < 0:
+        line_end = len(src)
+    line = src[line_start:line_end]
+    pos = match_pos - line_start
+    start = 0
+    for m in _SENTENCE_BOUNDARY_RE.finditer(line, 0, pos):
+        start = m.end()
+    end = len(line)
+    m = _SENTENCE_BOUNDARY_RE.search(line, pos)
+    if m:
+        end = m.start()
+    return line[start:end]
+
+
 def _ungroup_number(token: str) -> str:
     """Collapse francophone digit grouping ("4 683" -> "4683") so a prose
     operand can be compared to the flat tokens an output prints."""
@@ -1379,7 +1499,7 @@ def _ratio_supported_percent(raw: str, norm: str, int_values: frozenset[int]) ->
     return False
 
 
-def check_notebook(path: Path) -> dict:
+def check_notebook(path: Path, window: int = WINDOW) -> dict:
     """Scan a single notebook. Returns a structured dict compatible with
     JSON serialization (so the script can be consumed by CI gates)."""
     try:
@@ -1389,6 +1509,15 @@ def check_notebook(path: Path) -> dict:
             "path": str(path),
             "verdict": "ERROR",
             "errors": [f"json.loads failed: {e}"],
+            "findings": [],
+            "relational_claims": [],
+        }
+
+    if window < 1:
+        return {
+            "path": str(path),
+            "verdict": "ERROR",
+            "errors": ["window must be a positive integer"],
             "findings": [],
             "relational_claims": [],
         }
@@ -1445,7 +1574,7 @@ def check_notebook(path: Path) -> dict:
         for j in range(idx - 1, -1, -1):
             if cells[j].get("cell_type") == "code":
                 prev_code_idxs.append(j)
-                if len(prev_code_idxs) >= WINDOW:
+                if len(prev_code_idxs) >= window:
                     break
 
         output_texts: list[tuple[int, str]] = []
@@ -1530,6 +1659,10 @@ def check_notebook(path: Path) -> dict:
             # separator is a component of an identifier, not a measurement.
             if _is_identifier_component(prose, match_pos, match_end):
                 continue
+            # #24289 famille B: a number between the brackets of a cell
+            # anchor is a POSITION in the notebook, not a measurement.
+            if _is_cell_index_reference(prose, match_pos, match_end):
+                continue
             if _in_exception_code_span(prose, match_pos, match_end):
                 continue
             # c.415 (#11873): three additional pedagogical-prose FP families
@@ -1562,6 +1695,16 @@ def check_notebook(path: Path) -> dict:
             # form): currency around the number or a tariff unit after it.
             if _is_monetary_value(prose, match_pos, match_end):
                 continue
+            # #24289 famille C: an anchor governs the SENTENCE that cites
+            # it, not every claim of the line.
+            claim_scope = _sentence_around(prose, match_pos, match_end)
+            # The PROOF sources keep the paragraph scope (the line): a
+            # paragraph may name the source of a claim in a NEIGHBOURING
+            # sentence -- measured on ICT-19 (25/11) : the values
+            # `repair_gain(S4) = +0.8217` are printed by cell 23, named by
+            # "(ICT-19b §8, §13)" in the sentence that FOLLOWS the one that
+            # states them, while "(section 5.1)" of that first sentence
+            # resolves to no cell at all.
             claim_line = _line_around(prose, match_pos, match_end)
             anchored_outputs = [
                 item for item in _anchored_output_cells(claim_line, cells, idx)
@@ -1584,13 +1727,20 @@ def check_notebook(path: Path) -> dict:
             # claim names a source cell or a section, that anchor governs
             # instead: an ambiguous anchor is not proof.
             anchor_named = bool(
-                _CELL_ANCHOR_RE.search(claim_line)
-                or _SECTION_ANCHOR_RE.search(claim_line)
+                _CELL_ANCHOR_RE.search(claim_scope)
+                or _SECTION_ANCHOR_RE.search(claim_scope)
             )
+            fallback_outputs = earlier_outputs
+            if window != WINDOW:
+                allowed_cells = set(prev_code_idxs)
+                fallback_outputs = [
+                    (cell_idx, text) for cell_idx, text in earlier_outputs
+                    if cell_idx in allowed_cells
+                ]
             if not anchor_named and any(
                 norm in _normalize_output_text(text)
                 or _fuzzy_present(norm, text)
-                for _, text in earlier_outputs
+                for _, text in fallback_outputs
             ):
                 continue
             # #24289 famille 3: the value is DERIVED in plain sight
@@ -1654,6 +1804,7 @@ def check_notebook(path: Path) -> dict:
     return {
         "path": str(path),
         "verdict": verdict,
+        "window_size": window,
         "findings": findings,
         "derived_claims": derived_claims,
         "relational_claims": relational_claims,
@@ -1971,6 +2122,8 @@ def main() -> int:
     ap.add_argument("--json", action="store_true", dest="as_json",
                     help="JSON output (one result per notebook)")
     args = ap.parse_args()
+    if args.window < 1:
+        ap.error("--window must be a positive integer")
 
     results: list[dict] = []
     for nb_path in args.notebooks:
@@ -1984,7 +2137,7 @@ def main() -> int:
                 "relational_claims": [],
             })
             continue
-        results.append(check_notebook(p))
+        results.append(check_notebook(p, window=args.window))
 
     if args.as_json:
         print(json.dumps(results, ensure_ascii=False, indent=2))
