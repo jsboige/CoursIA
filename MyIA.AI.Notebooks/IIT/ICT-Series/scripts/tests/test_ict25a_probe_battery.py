@@ -26,6 +26,12 @@ Ce que ce test prouve
   9. `charger_batterie` lit une batterie depuis un JSON et en restitue la
      **graine** : un run instrumente lit sa batterie sur disque, il ne la
      reconstruit pas.
+ 10. `instrumenter_au_pas` ecrit **un artefact par pas** de checkpoint (le
+     contrat « un echantillonnage a chaque checkpoint » du §6.2), et un pas
+     deja ecrit **n'est pas reecrit** (idempotence du run repris).
+ 11. Le runner **branche** la callback qui echantillonne a chaque sauvegarde
+     (verification au niveau SOURCE : le runner importe torch/trl/peft, il ne
+     peut pas etre importe dans un test CPU).
 """
 from __future__ import annotations
 
@@ -366,3 +372,70 @@ def test_le_runner_branche_le_plan_du_contrat():
     assert "instr=instr" in source
     assert "_instrumenter(" in source
     assert "save_strategy=save_strategy" in source
+
+
+def _instrumenter_factice(racine, etape, forward, faits=None):
+    return probe.instrumenter_au_pas(
+        racine=racine, bras="Np", graine=7, etape=etape,
+        modele="Qwen/Qwen3.5-2B-Base", couche="18", position="last",
+        batterie=probe.BATTERIE, empreinte=probe.empreinte_batterie(),
+        graine_batterie=probe.PROBE_SEED, forward=forward, deja_faits=faits)
+
+
+def test_instrumenter_au_pas_ecrit_un_artefact_par_checkpoint(tmp_path, monkeypatch):
+    """Le §6.2 exige un echantillonnage **a chaque checkpoint** : deux pas
+    doivent produire deux `.npz` distincts, chacun avec son manifeste."""
+    racine = _racine_stable(tmp_path, monkeypatch)
+    faits: set[int] = set()
+    _instrumenter_factice(racine, 4, _forward_factice(1.0), faits)
+    _instrumenter_factice(racine, 8, _forward_factice(2.0), faits)
+    assert faits == {4, 8}
+    for etape in (4, 8):
+        npz = racine / f"ict25a_Np_s7_step{etape}.npz"
+        manifeste = racine / f"ict25a_Np_s7_step{etape}.manifeste.json"
+        assert npz.exists() and manifeste.exists()
+        charge = json.loads(manifeste.read_text(encoding="utf-8"))
+        assert charge["etape"] == etape
+        assert charge["bras"] == "Np"
+        assert charge["graine"] == 7
+        assert charge["npz"]["chemin"] == npz.name
+        assert len(charge["npz"]["sha256"]) == 64
+    # les deux pas sont **distincts** : le vecteur p01 a change d'un pas a
+    # l'autre, et le manifeste le voit
+    charge_4 = json.loads((racine / "ict25a_Np_s7_step4.manifeste.json")
+                           .read_text(encoding="utf-8"))
+    charge_8 = json.loads((racine / "ict25a_Np_s7_step8.manifeste.json")
+                           .read_text(encoding="utf-8"))
+    assert charge_4["prompts"]["p01"]["sha256"] != charge_8["prompts"]["p01"]["sha256"]
+
+
+def test_instrumenter_au_pas_est_idempotent(tmp_path, monkeypatch):
+    """Un run repris ne doit pas reecrire un checkpoint deja ecrit : le meme
+    pas doit produire le meme artefact, byte pour byte."""
+    racine = _racine_stable(tmp_path, monkeypatch)
+    faits: set[int] = set()
+    premier = _instrumenter_factice(racine, 120, _forward_factice(1.0), faits)
+    npz = racine / premier["npz"]
+    empreinte_avant = probe._sha256_fichier(npz)
+    second = _instrumenter_factice(racine, 120, _forward_factice(9.0), faits)
+    assert second["deja_ecrit"] is True
+    assert premier["deja_ecrit"] is False
+    assert second["npz"] == premier["npz"]
+    assert probe._sha256_fichier(npz) == empreinte_avant
+
+
+def test_le_runner_echantillonne_a_chaque_sauvegarde():
+    """Verification au niveau SOURCE du branchement de la callback.
+
+    Le runner importe torch/trl/peft : il ne peut pas etre importe dans un
+    test CPU. Le controle porte donc sur le texte du runner ( meme convention
+    que `test_le_runner_branche_le_plan_du_contrat` ).
+    """
+    source = (SCRIPTS / "ict25a_scaleup_grpo.py").read_text(encoding="utf-8")
+    assert "class _InstrumentationParCheckpoint(TrainerCallback)" in source
+    assert "def on_save(self, args, state, control, **kwargs):" in source
+    assert "trainer.add_callback(instrumentation)" in source
+    assert "instrumenter_au_pas(" in source
+    # l'echantillonnage se fait en mode evaluation : le dropout du chemin LoRA
+    # ne doit pas polluer un artefact mesure
+    assert "model.eval()" in source
