@@ -40,7 +40,9 @@ QUARTO_YML = REPO_ROOT / "_quarto.yml"
 
 # Files always rendered first (landing pages). Order matters for build log only.
 LANDING_PAGES = [
-    "*.qmd",
+    "index.qmd",
+    "MyIA.AI.Notebooks/SciencesCalcul/index.qmd",
+    "docs/curriculum/veille.qmd",
     "MyIA.AI.Notebooks/index.qmd",
     "MyIA.AI.Notebooks/Search/index.qmd",
     "MyIA.AI.Notebooks/Sudoku/index.qmd",
@@ -51,8 +53,7 @@ LANDING_PAGES = [
     "MyIA.AI.Notebooks/SymbolicAI/SymPy/index.qmd",
     "docs/index.qmd",
     # Page parcours : deplacee de la racine vers docs/ (#13751, fenetre Quarto)
-    # — la racine ne garde que index.qmd ; le glob "*.qmd" ci-dessus ne la
-    # couvre plus, elle est listee explicitement.
+    # — la racine ne garde que index.qmd ; elle est listee explicitement.
     "docs/parcours.qmd",
     # Carte des prerequis (#27556) : page GENERE par
     # scripts/curriculum/generate_prereq_map.py depuis docs/curriculum/taxonomy/.
