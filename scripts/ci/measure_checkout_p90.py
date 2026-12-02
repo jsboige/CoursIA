@@ -115,7 +115,6 @@ import time
 from collections import Counter, defaultdict
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from urllib.parse import quote
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -180,18 +179,43 @@ def gh(path: str) -> dict:
     return json.loads(out.stdout)
 
 
-def runs_url(since: str, page: int, event: str = "pull_request", *, until: str | None = None) -> str:
-    """URL Actions : le filtre `created` est une valeur, pas une cle.
+#: Plafond de pages de runs lus. La pagination s'arrete a la borne basse de
+#: la fenetre (la liste est triee du plus recent au plus ancien) : ce plafond
+#: ne mord que sur une fenetre qui contiendrait plus de 100 000 runs, et il
+#: existe pour qu'une liste non bornee ne consomme pas le quota.
+PAGES_MAX = 1000
+
+#: Marge de securite de la borne basse, en secondes.
+#:
+#: L'API Actions rend les runs du plus recent au plus ancien, mais PAS
+#: exactement : mesure du 2026-12-02 a 20:15Z, sur 20 pages (2 000 runs),
+#: **3 inversions**, de **1 s** au plus. La borne basse est donc appliquee
+#: avec cette marge (300 fois le jitter mesure) : la pagination s'arrete
+#: quand la page entiere est plus ancienne que la fenetre a la marge pres.
+#: Au-dela de la marge, l'ordre n'est plus garanti et l'instrument refuse
+#: plutot que de tronquer la fenetre en silence.
+TOLERANCE_S = 300.0
+
+
+def runs_url(page: int, event: str = "pull_request") -> str:
+    """URL Actions : la fenetre de la mesure est bornee COTE CLIENT.
+
+    Le filtre serveur `created` **disparait** (decision c0229 du
+    2026-12-02). Il est INCOHERENT : sur la meme journee, il annonce
+    `total_count` = 2 500 a la page 1 et **0** a la page 11 -- mesure
+    firsthand du 2026-12-02 a 20:10Z, ou la meme requete sans filtre rend
+    100 runs a chaque page, jusqu'a la page 40 (9 h plus tot). Un filtre dont
+    le compte se contredit ne peut pas decider de la fenetre d'une mesure.
+
+    Sans filtre, la liste se parcourt du plus recent au plus ancien et la
+    fenetre se borne sur `created_at`, cote client : la mesure annonce la
+    fenetre qu'elle a reellement couverte.
 
     `event` vide ne porte aucun filtre de declencheur : l'URL decrit alors
     les runs de tous les evenements.
     """
-    created = f"{since}..{until}" if until is not None else f">={since}"
     trigger = f"event={event}&" if event else ""
-    return (
-        f"/repos/{REPO}/actions/runs?{trigger}"
-        f"created={quote(created, safe='')}&per_page=100&page={page}"
-    )
+    return f"/repos/{REPO}/actions/runs?{trigger}per_page=100&page={page}"
 
 
 def collect_runs(
@@ -203,54 +227,82 @@ def collect_runs(
 ) -> tuple[list[dict], bool]:
     """Collecte du plus recent au plus ancien, bornes incluses a la seconde.
 
-    Un temoin supplementaire permet de distinguer une limite atteinte d'une
-    fenetre complete. Les fenetres filles sont disjointes, meme aux bornes.
-    `limit=None` garde tous les runs de la fenetre.
+    La fenetre est bornee **cote client** : un run dont `created_at` sort de
+    `[start, end]` n'y entre pas, et la pagination s'arrete des que la liste
+    en sort.
+
+    L'arret repose sur l'ordre de la liste, qui n'est pas exactement trie :
+    mesure du 2026-12-02 a 20:15Z, sur 20 pages (2 000 runs), **3
+    inversions**, de **1 s** au plus. La borne basse est donc appliquee avec
+    une TOLERANCE (`TOLERANCE_S`) : la pagination s'arrete quand la page
+    entiere est plus ancienne que la fenetre a la tolerance pres, et une
+    inversion **superieure a la tolerance** est refusee -- au-dela, l'ordre
+    n'est plus garanti et la borne basse deviendrait une troncature
+    silencieuse.
+
+    Le temoin `complete` distingue une limite atteinte d'une fenetre
+    epuisee. `limit=None` garde tous les runs de la fenetre.
     """
     found: list[dict] = []
     seen: set[int] = set()
-
-    def visit(lo: datetime, hi: datetime) -> bool:
-        first = gh(runs_url(lo.strftime(FMT), 1, event, until=hi.strftime(FMT)))
-        count = first.get("total_count")
-        if not isinstance(count, int) or isinstance(count, bool) or count < 0:
-            raise RuntimeError("total_count des runs invalide")
-        if count > 1000:
-            if lo == hi:
-                raise RuntimeError(f"plus de 1000 runs a la meme seconde : {lo.strftime(FMT)}")
-            middle = lo + timedelta(seconds=int((hi - lo).total_seconds()) // 2)
-            return visit(middle + timedelta(seconds=1), hi) and visit(lo, middle)
-
-        batch = first.get("workflow_runs")
+    page = 1
+    complete = False
+    tolerance = timedelta(seconds=TOLERANCE_S)
+    while True:
+        data = gh(runs_url(page, event))
+        batch = data.get("workflow_runs")
         if not isinstance(batch, list):
             raise RuntimeError("liste des runs invalide")
-        all_runs = list(batch)
-        for page in range(2, (count + 99) // 100 + 1):
-            data = gh(runs_url(lo.strftime(FMT), page, event, until=hi.strftime(FMT)))
-            if data.get("total_count") != count or not isinstance(data.get("workflow_runs"), list):
-                raise RuntimeError("pagination des runs incoherente")
-            all_runs.extend(data["workflow_runs"])
-        if len(all_runs) != count:
-            raise RuntimeError("nombre de runs incoherent avec total_count")
-        for run in all_runs:
+        if not batch:
+            complete = True
+            break
+
+        moments: list[datetime] = []
+        for run in batch:
             try:
                 run_id = run["id"]
                 created = ts(run["created_at"])
-                if not isinstance(run_id, int) or created is None or not lo <= created <= hi:
-                    raise ValueError
             except (KeyError, TypeError, ValueError) as exc:
-                raise RuntimeError("run invalide ou hors fenetre") from exc
+                raise RuntimeError("run invalide") from exc
+            if not isinstance(run_id, int) or created is None:
+                raise RuntimeError("run invalide")
+            moments.append(created)
+        jitter = max(
+            ((b - a).total_seconds() for a, b in zip(moments, moments[1:])),
+            default=0.0,
+        )
+        if jitter > TOLERANCE_S:
+            raise RuntimeError(
+                "ordre des runs non garanti ("
+                f"{jitter:.0f} s > {TOLERANCE_S:.0f} s) : la fenetre ne peut pas"
+                " etre bornee"
+            )
+
+        for run, created in zip(batch, moments):
+            run_id = run["id"]
             if run_id in seen:
                 raise RuntimeError("run duplique pendant la pagination")
             seen.add(run_id)
+            if created > end + tolerance or created < start - tolerance:
+                # Hors fenetre, a la tolerance pres : la liste continue.
+                continue
+            if created < start or created > end:
+                # Dans la bande de tolerance : hors fenetre stricte, mais la
+                # liste n'est pas encore sortie de la fenetre.
+                continue
             if not workflow or run.get("name") == workflow:
                 found.append(run)
                 if limit is not None and len(found) > limit:
-                    return False
-        return True
-
-    complete = visit(start, end)
-    return found if limit is None else found[:limit], complete
+                    return found[:limit], False
+        if min(moments) < start - tolerance:
+            # La page entiere sort de la fenetre : elle est epuisee pour
+            # notre fenetre.
+            complete = True
+            break
+        page += 1
+        if page > PAGES_MAX:
+            raise RuntimeError("pagination des runs non bornee")
+    return found, complete
 
 
 def collect_jobs(run_id: int) -> list[dict]:
@@ -352,6 +404,10 @@ def main() -> int:
     echantillon = args.sample is not None
     runs, complete = collect_runs(start, end, None if echantillon else limite, args.workflow, event)
     runs_de_la_fenetre = len(runs)
+    # La fenetre COUVERTE est celle de la collecte, pas celle de l'echantillon :
+    # elle est mesuree avant le tirage, sinon le rapport annonce la periode
+    # des 60 runs tires comme si c'etait celle qu'il a mesuree.
+    couverture = [ts(r.get("created_at")) for r in runs if r.get("created_at")]
     if echantillon:
         runs = draw_sample(runs, args.sample, args.seed)
 
@@ -749,7 +805,7 @@ def main() -> int:
         ),
     }
 
-    covered = [ts(r.get("created_at")) for r in runs if r.get("created_at")]
+    covered = couverture
     report = {
         "repo": REPO,
         "measured_at": datetime.now(timezone.utc).strftime(FMT),
@@ -761,7 +817,9 @@ def main() -> int:
         "runs_limit": None if echantillon else limite,
         "window_complete": complete,
         "window_complete_note": (
-            "Toutes les pages filtrees ont ete lues ; les changements concurrents cote API restent possibles."
+            "La fenetre demandee a ete epuisee cote client (la liste des runs a"
+            " ete parcourue jusqu'a un run plus ancien que la borne basse) ; les"
+            " changements concurrents cote API restent possibles."
             if complete else "Limite --runs atteinte ; la fenetre n'est pas couverte entierement."
         ),
         "runs_inspectes": len(runs),
