@@ -260,11 +260,24 @@ services:
     #   before startup completes: `MemAvailable` fell to 721 MiB (min 637 MiB) at t+345 s
     #   against the ~460 s the second stage needs, and the outside guard stopped the service.
     # - The VM has 23.5 GiB because its cap was lowered to 24 GB on 2026-11-17, after a host
-    #   memory famine; the other 18 containers hold 16.1 GiB, so 6.98 GiB is available with
-    #   this service stopped, against a survivor tree of 6.17 GiB with a stage already dead.
-    #   The complete engine's footprint has never been measured here -- it never finished
-    #   loading. The shortfall is roughly 1 to 2 GiB; which service yields it, or whether the
-    #   VM cap itself moves, is an owner-level arbitration, not a compose value.
+    #   memory famine; the other 18 containers held 16.1 GiB that day, so 6.98 GiB was
+    #   available with this service stopped, against a survivor tree of 6.17 GiB with a stage
+    #   already dead.
+    # - Measured 2026-12-02 (no multiprocessing flag, explicit KV budget of 1 GiB), two loads of
+    #   the same image, both stopped by an outside guard before stage 1 had loaded its model:
+    #     - VM at 5.6 GiB available: as stage 0 created its KV cache (t+142 s), 4.42 GiB of PSS
+    #       over five processes, 4.28 GiB of it anonymous (1.57 Worker, 0.81 + 0.67 stage
+    #       orchestrators, 0.69 serve, 0.67 EngineCore); cgroup 4.71 GiB at t+144 s; stopped
+    #       at t+156 s by the VM floor (700 MiB).
+    #     - VM at 7.5 GiB available: cgroup 6.47 GiB at t+160 s; stopped at t+170 s by the HOST
+    #       floor (commit charge free under 4 GiB: the VM's memory is backed by the host -- it
+    #       fell from 11.0 to 3.95 GiB). Stage 0 was complete at t+126 s; stage 1
+    #       (Qwen3TTSCode2Wav) had only spawned one engine process. MALLOC_ARENA_MAX=2 was set
+    #       on this run and changed nothing measurable: 4.27 GiB anonymous over the stage-0
+    #       tree once loaded, against 4.28 GiB.
+    #   So the complete engine's footprint is STILL unmeasured -- it has never finished loading
+    #   here. Which service yields the missing memory, or whether the VM cap itself moves, is
+    #   an owner-level arbitration, not a compose value.
     # - PID pressure was not the binding constraint: 394 of 1024 measured at load. That run
     #   also set `VLLM_ENABLE_V1_MULTIPROCESSING=0`, to try to drop one process per stage;
     #   a separate `VLLM::EngineCore` process was still there, so the flag did not shrink
@@ -335,6 +348,11 @@ services:
       # model download through ModelScope. See qwen/entrypoint.sh.
       - MODEL_TYPE=${QWEN_MODEL_TYPE:-CustomVoice}
       - GPU_MEMORY_UTILIZATION=${QWEN_GPU_MEMORY_UTILIZATION:-0.3}
+      # Explicit KV cache budget for stage 0, in bytes (see qwen/entrypoint.sh). Unset -> 1 GiB,
+      # the value measured on 2026-12-02: 9,360 tokens, 2.29 requests of 4,096 tokens. An EMPTY
+      # value keeps the engine's own profiling, which depends on the neighbours' memory on the
+      # card: 3.52 GiB on 2026-11-25, 0.0 GiB on 2026-11-27.
+      - QWEN_KV_CACHE_BYTES=${QWEN_KV_CACHE_BYTES-1073741824}
       - TZ=${TZ:-Europe/Paris}
 
     healthcheck:
