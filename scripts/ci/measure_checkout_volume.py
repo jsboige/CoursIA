@@ -3,11 +3,16 @@
 
 Deux modes, tous deux en lecture seule et sans reseau :
 
-Le "sans reseau" est un contrat, pas une intention : chaque appel git passe par
-`GIT_NO_LAZY_FETCH=1` (git >= 2.45) et par un delai maximal. Sans cela, une
-lecture d'objets dans un clone partiel (`--filter=blob:none`) declenche un
-**fetch paresseux** des objets manquants : l'organe sortait en reseau et
-pouvait rester bloque (mesure le 28/11 sur ce siege : 5 h 40 sans sortie).
+Le "sans reseau" est un contrat, pas une intention. Il tient sur TOUTE version
+de git : chaque appel git passe par un delai maximal, et la lecture des
+objets passe par l'**inventaire local** (`cat-file --batch-all-objects`),
+qui ne declenche jamais de fetch paresseux. Sans cela, une lecture d'un objet
+absent dans un clone partiel (`--filter=blob:none`) declenchait un **fetch
+paresseux** des objets manquants : l'organe sortait en reseau et pouvait
+rester bloque (mesure le 28/11 sur ce siege : 5 h 40 sans sortie).
+`GIT_NO_LAZY_FETCH=1` (git >= 2.45) reste pose comme garde supplementaire,
+mais il ne porte plus le contrat a lui seul : la variable est IGNOREE sur un
+git plus ancien, et le runner CI tourne git 2.43 (mesure du 02/12).
 Sur un clone partiel, l'organe le dit et renonce a mesurer l'historique
 complet du distant, qui n'est pas mesurable hors-ligne.
 
@@ -55,8 +60,26 @@ GIT_TIMEOUT_S = 120
 OUTILLAGE_PATHS = ("scripts/", ".github/", "docs/", ".claude/", "docker-configurations/")
 
 
+# Variables GIT_* heritees qui peuvent fausser ou bloquer un appel git.
+# - redirection de depot : l'appel porterait sur un AUTRE depot que celui
+#   demande ;
+# - invite de credentials : `GIT_ASKPASS` peut lancer un programme qui attend
+#   une saisie.
+_GIT_ENV_DROP = (
+    "GIT_DIR",
+    "GIT_WORK_TREE",
+    "GIT_INDEX_FILE",
+    "GIT_OBJECT_DIRECTORY",
+    "GIT_COMMON_DIR",
+    "GIT_ALTERNATE_OBJECT_DIRECTORIES",
+    "GIT_QUARANTINE_PATH",
+    "GIT_NAMESPACE",
+    "GIT_ASKPASS",
+)
+
+
 def _git_env() -> dict[str, str]:
-    """Environnement des appels git : le fetch paresseux y est coupe.
+    """Environnement des appels git : hors-ligne, et sans redirection.
 
     Dans un clone partiel (`--filter=blob:none`), git peut aller chercher les
     objets manquants sur le distant pendant une simple lecture d'objets : le
@@ -64,9 +87,20 @@ def _git_env() -> dict[str, str]:
     rester bloque sur le reseau. `GIT_NO_LAZY_FETCH=1` (git >= 2.45) interdit
     ce fetch ; sur un git plus ancien la variable est ignoree, et le delai
     maximal prend le relais.
+
+    #26383 -- deux fuites d'environnement corrigees ici :
+
+    - **redirection de depot** : `GIT_DIR`, `GIT_WORK_TREE`, `GIT_INDEX_FILE`
+      et voisines font porter les appels sur un AUTRE depot que celui demande.
+      L'organe mesure LE depot qu'on lui donne, jamais celui que
+      l'environnement ambiant impose.
+    - **invite de credentials** : `GIT_ASKPASS` ou une invite terminal
+      laissaient l'appel attendre une saisie, jusqu'au delai maximal.
+      `GIT_TERMINAL_PROMPT=0` rend l'echec immediat et nomme.
     """
-    env = dict(os.environ)
+    env = {k: v for k, v in os.environ.items() if k not in _GIT_ENV_DROP}
     env["GIT_NO_LAZY_FETCH"] = "1"
+    env["GIT_TERMINAL_PROMPT"] = "0"
     return env
 
 
@@ -168,6 +202,19 @@ def head_blobs(repo: Path) -> list[tuple[str, int, int]]:
     de travail) ; `octets disque` est la taille stockee (ce que le reseau
     transfere). Les deux sont distincts : les carnets a sorties embarquees
     compressent mal, les blobs de zeros compressent trop bien.
+
+    #26383 -- la lecture se fait par l'**inventaire local**
+    (`cat-file --batch-all-objects`), croise avec `ls-tree`. L'inventaire
+    enumere le magasin local et ne declenche JAMAIS de fetch paresseux ;
+    l'ancienne lecture (`cat-file --batch-check <chemins>`) partait chercher
+    l'objet absent sur le distant des que `GIT_NO_LAZY_FETCH=1` etait ignoree
+    -- c'est-a-dire sur tout git < 2.45, dont le runner CI (git 2.43).
+    Mesure du 02/12 : sur ce siege (git 2.48, garde neutralise pour simuler le
+    git ancien), l'ancienne lecture ramenait le blob distant DANS le magasin
+    local -- le contrat hors-ligne de l'organe etait rompu en silence, et la
+    mesure annoncait un HEAD que le disque local ne portait pas.
+    Un objet absent du magasin local n'est donc plus lu : il n'est pas
+    materialise, il n'est pas comptabilise, et il n'a pas ete telecharge.
     """
     out = _git(repo, "ls-tree", "-r", "HEAD")
     paths: dict[str, str] = {}
@@ -180,30 +227,12 @@ def head_blobs(repo: Path) -> list[tuple[str, int, int]]:
     if not paths:
         return []
 
-    payload = "\n".join(paths) + "\n"
-    try:
-        proc = subprocess.run(
-            ["git", "-c", "safe.directory=*", "-C", str(repo), "cat-file",
-             "--batch-check=%(objectname) %(objectsize) %(objectsize:disk)"],
-            input=payload,
-            capture_output=True,
-            text=True,
-            check=False,
-            encoding="utf-8",
-            errors="replace",
-            env=_git_env(),
-            timeout=GIT_TIMEOUT_S,
-        )
-    except subprocess.TimeoutExpired as exc:
-        raise RuntimeError(
-            f"cat-file --batch-check a depasse {GIT_TIMEOUT_S} s : lecture bloquee "
-            "(clone partiel et fetch paresseux ?)"
-        ) from exc
-    if proc.returncode != 0:
-        raise RuntimeError(f"cat-file --batch-check a echoue : {proc.stderr.strip()}")
-
+    inventaire = _git(
+        repo, "cat-file", "--batch-all-objects",
+        "--batch-check=%(objectname) %(objectsize) %(objectsize:disk)",
+    )
     rows: list[tuple[str, int, int]] = []
-    for line in proc.stdout.splitlines():
+    for line in inventaire.splitlines():
         parts = line.split()
         if len(parts) != 3:
             continue
