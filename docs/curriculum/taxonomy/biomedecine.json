@@ -9,9 +9,9 @@
     "exercise"
   ],
   "notebooks": [
-    "MyIA.AI.Notebooks/BioMedecine/Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb",
-    "MyIA.AI.Notebooks/BioMedecine/Structures/Structures-01-Liaisons-Hydrogene-Squelette-Proteique-Python.ipynb",
-    "MyIA.AI.Notebooks/BioMedecine/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb"
+    "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-01-Liaisons-Hydrogene-Squelette-Proteique-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb"
   ],
   "notebook_tree": [
     {
@@ -34,7 +34,7 @@
       "decimal_path": "1.1.1",
       "depth": 2,
       "label_fr": "Populations et épidémies",
-      "repository_path": "MyIA.AI.Notebooks/BioMedecine/Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb"
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb"
     },
     {
       "level": "subseries",
@@ -49,7 +49,7 @@
       "decimal_path": "1.2.1",
       "depth": 2,
       "label_fr": "Liaisons hydrogène et géométrie du squelette protéique",
-      "repository_path": "MyIA.AI.Notebooks/BioMedecine/Structures/Structures-01-Liaisons-Hydrogene-Squelette-Proteique-Python.ipynb"
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-01-Liaisons-Hydrogene-Squelette-Proteique-Python.ipynb"
     },
     {
       "level": "notebook",
@@ -57,7 +57,7 @@
       "decimal_path": "1.2.2",
       "depth": 2,
       "label_fr": "Repliement sur réseau : espace des conformations, énergie et bornes",
-      "repository_path": "MyIA.AI.Notebooks/BioMedecine/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb"
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb"
     }
   ],
   "concepts": [
@@ -72,15 +72,15 @@
       "definition_en": "A computation route sharing no code with the main route and therefore able to judge its result: a closed form evaluated directly, a conserved invariant, or a scalar equation solved separately. The agreement then bears on the prediction, not on a shared convention.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb",
           "cell_id": "360f53c5"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb",
           "cell_id": "cd640236"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb",
           "cell_id": "0e60315c"
         }
       ],
@@ -97,19 +97,19 @@
       "definition_en": "An experiment built to fail: the reference computation route is replaced by a deliberately coarse scheme, or the setting falls below a threshold where the expected effect cannot appear. A numerical agreement proves something only if the check can fail.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb",
           "cell_id": "360f53c5"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb",
           "cell_id": "7a5aca77"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb",
           "cell_id": "1438d8d3"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb",
           "cell_id": "64083ebf"
         }
       ],
@@ -128,15 +128,15 @@
       "definition_en": "An explicit class for what a notebook establishes: measured on this code, cited from a source without proof, or open. It prevents a conclusion from being read beyond its evidence, and separates the validity of the code from the validity of the biological model.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb",
           "cell_id": "360f53c5"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb",
           "cell_id": "cd640236"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb",
           "cell_id": "05e5b60f"
         }
       ],
@@ -155,11 +155,11 @@
       "definition_en": "Continuous population model dN/dt = rN(1 − N/K): growth at rate r while the resource is abundant, slowing as the size approaches the carrying capacity, then saturation. It assumes identical individuals, a homogeneous resource and constant rates — assumptions stated, not verified.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb",
           "cell_id": "e6ff9ed8"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb",
           "cell_id": "7f3a5835"
         }
       ],
@@ -176,11 +176,11 @@
       "definition_en": "The population size K the environment can sustain. It sets the derivative of the logistic model to zero and therefore fixes the stable point the population reaches: starting from 5, the simulation saturates at K = 100.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb",
           "cell_id": "e6ff9ed8"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb",
           "cell_id": "7f3a5835"
         }
       ],
@@ -199,11 +199,11 @@
       "definition_en": "Closed form N(t) = K N₀ e^{rt} / (K + N₀(e^{rt} − 1)), obtained by separation of variables. Evaluated directly, it shares no line of code with the integrator: it is the independent judge of the section.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb",
           "cell_id": "e6ff9ed8"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb",
           "cell_id": "7f3a5835"
         }
       ],
@@ -222,11 +222,11 @@
       "definition_en": "Discretization N_{k+1} = N_k + h r N_k (1 − N_k/K): the derivative is evaluated at the start of the step. The scheme is simple and first order, but too large a step takes it outside the physical domain — on Lotka-Volterra with h = 0.5, the population turns negative at step 31.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb",
           "cell_id": "7a5aca77"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb",
           "cell_id": "1438d8d3"
         }
       ],
@@ -243,15 +243,15 @@
       "definition_en": "Exponent p such that the global error decreases as h^p. It is measured from the ratio of errors between successive step sizes — near 2 for first order, near 4 for second order — or by log-log regression. On the logistic model, observed ratios fall between 1.92 and 1.98 and the measured order between 0.94 and 0.98.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb",
           "cell_id": "7a5aca77"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb",
           "cell_id": "061dcd5d"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb",
           "cell_id": "60169505"
         }
       ],
@@ -270,15 +270,15 @@
       "definition_en": "A variable-step integrator adapting the step to a local error tolerance, used here as the reference computation route against fixed-step schemes. Its tolerance explains the size of the residual gap: on the logistic model, agreement with the exact formula is 6.3×10⁻⁸ absolute over 400 points.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb",
           "cell_id": "2aca5d4b"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb",
           "cell_id": "7f3a5835"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb",
           "cell_id": "940c9568"
         }
       ],
@@ -295,11 +295,11 @@
       "definition_en": "System ẋ = αx − βxy, ẏ = δxy − γy: prey reproduce on their own at rate α, predators die at rate γ, and encounters act in proportion to the product of the sizes. The environment is assumed homogeneous, with no migration, no season and no other species.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb",
           "cell_id": "ecd183e1"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb",
           "cell_id": "940c9568"
         }
       ],
@@ -316,11 +316,11 @@
       "definition_en": "Point (x*, y*) = (γ/δ, α/β) where prey growth and predation balance. The simulated extrema of both populations bracket it without drifting away or converging: with α = 1.1, β = 0.4, δ = 0.1 and γ = 0.4, it equals (4, 2.75) and the cycles revolve around it.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb",
           "cell_id": "ecd183e1"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb",
           "cell_id": "940c9568"
         }
       ],
@@ -339,15 +339,15 @@
       "definition_en": "Quantity H(x, y) = δx − γ ln x + βy − α ln y whose derivative along exact trajectories is zero, and which must therefore remain constant whatever the starting point. An integrator that drifts in H does not respect the structure of the system, even if its trajectories look like cycles.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb",
           "cell_id": "ecd183e1"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb",
           "cell_id": "940c9568"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb",
           "cell_id": "1438d8d3"
         }
       ],
@@ -367,11 +367,11 @@
       "definition_en": "System Ṡ = −βSI/N, İ = βSI/N − γI, Ṙ = γI over a closed population split into susceptible, infectious and removed. It assumes perfect mixing, constant rates, permanent immunity and no demography: it is a model, with no patient data.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb",
           "cell_id": "6e316582"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb",
           "cell_id": "0793d823"
         }
       ],
@@ -388,15 +388,15 @@
       "definition_en": "R₀ = β/γ, the number of secondary infections caused by one case in a fully susceptible population. It sets the threshold: at R₀ ≤ 1 the infectious count decreases from the start and the outbreak dies out; above it, the outbreak takes off.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb",
           "cell_id": "6e316582"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb",
           "cell_id": "0793d823"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb",
           "cell_id": "64083ebf"
         }
       ],
@@ -415,11 +415,11 @@
       "definition_en": "The share of the population still susceptible at the end, solving the transcendental equation S∞ = S₀ exp(−R₀(N − S∞)/N) obtained by dividing Ṙ by Ṡ. It is solved by bisection without ever integrating the system: this is the route independent of the integrator, and the measured gap with the simulation is 2.4×10⁻⁷ relative.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb",
           "cell_id": "6e316582"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb",
           "cell_id": "0e60315c"
         }
       ],
@@ -439,7 +439,7 @@
       "definition_en": "Condition S/N < 1/R₀ under which each case infects fewer than one other on average, and the infectious count decreases. It is the actual stopping condition of the outbreak, reached well before the reservoir is exhausted: at R₀ = 2.5 the threshold is 40 % and 10.7 % of susceptibles remain at the end.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb",
           "cell_id": "0793d823"
         }
       ],
@@ -458,7 +458,7 @@
       "definition_en": "Estimate of the final size of an emerging outbreak as I₀/(1 − R₀), valid below the threshold. It predicts 25 and 100 cases for R₀ = 0.6 and 0.9; the simulation returns 25 and 98.6, the gap coming from the population not being infinite — which locates the approximation's range of validity.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb",
           "cell_id": "64083ebf"
         }
       ],
@@ -478,15 +478,15 @@
       "definition_en": "A protein's backbone as a geometric object: a repeated Cα–C–N–Cα sequence, a peptide group of six coplanar atoms, and two dihedral angles per residue, φ_i and ψ_i, which suffice to describe the conformation — the first φ and the last ψ do not exist, for want of a neighbour. The chain is built atom by atom from declared bond lengths and valence angles, with ω = 180° by default: a result reads relative to that parameter set.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Structures/Structures-01-Liaisons-Hydrogene-Squelette-Proteique-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-01-Liaisons-Hydrogene-Squelette-Proteique-Python.ipynb",
           "cell_id": "c04"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Structures/Structures-01-Liaisons-Hydrogene-Squelette-Proteique-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-01-Liaisons-Hydrogene-Squelette-Proteique-Python.ipynb",
           "cell_id": "c02"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Structures/Structures-01-Liaisons-Hydrogene-Squelette-Proteique-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-01-Liaisons-Hydrogene-Squelette-Proteique-Python.ipynb",
           "cell_id": "c06"
         }
       ],
@@ -503,15 +503,15 @@
       "definition_en": "A dihedral equals atan2((n1×n2)·b2, n1·n2), which gives a positive value on a right-handed helix. The notebook does not assume this convention: it checks it on two explicit, hand-written helices about which everything is known — +13.8970° for the right-handed helix, −13.8970° for its mirror — before any measurement on a constructed chain.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Structures/Structures-01-Liaisons-Hydrogene-Squelette-Proteique-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-01-Liaisons-Hydrogene-Squelette-Proteique-Python.ipynb",
           "cell_id": "c02"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Structures/Structures-01-Liaisons-Hydrogene-Squelette-Proteique-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-01-Liaisons-Hydrogene-Squelette-Proteique-Python.ipynb",
           "cell_id": "c09"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Structures/Structures-01-Liaisons-Hydrogene-Squelette-Proteique-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-01-Liaisons-Hydrogene-Squelette-Proteique-Python.ipynb",
           "cell_id": "c11"
         }
       ],
@@ -530,15 +530,15 @@
       "definition_en": "A chain constructor is tested by handing back what it has just produced: (φ,ψ) pairs are drawn at random, the chain is built, then the dihedrals are read back from the coordinates. A disagreement would reveal a placement error; an agreement is no proof of independence, since both routes share the constructor's code — this control sets the background noise of what follows, it does not validate the model.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Structures/Structures-01-Liaisons-Hydrogene-Squelette-Proteique-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-01-Liaisons-Hydrogene-Squelette-Proteique-Python.ipynb",
           "cell_id": "c12"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Structures/Structures-01-Liaisons-Hydrogene-Squelette-Proteique-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-01-Liaisons-Hydrogene-Squelette-Proteique-Python.ipynb",
           "cell_id": "c13"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Structures/Structures-01-Liaisons-Hydrogene-Squelette-Proteique-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-01-Liaisons-Hydrogene-Squelette-Proteique-Python.ipynb",
           "cell_id": "c14"
         }
       ],
@@ -557,15 +557,15 @@
       "definition_en": "A chain all of whose (φ,ψ) pairs are equal must be invariant under a one-residue translation: the distance between successive α carbons, the virtual bond angle θ_v and the virtual torsion τ_v do not depend on rank. It is an independent check in the strong sense — it compares not two implementations but two properties, regularity and construction — and it shows that the artificial seed of the first bond leaves no trace.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Structures/Structures-01-Liaisons-Hydrogene-Squelette-Proteique-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-01-Liaisons-Hydrogene-Squelette-Proteique-Python.ipynb",
           "cell_id": "c15"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Structures/Structures-01-Liaisons-Hydrogene-Squelette-Proteique-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-01-Liaisons-Hydrogene-Squelette-Proteique-Python.ipynb",
           "cell_id": "c16"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Structures/Structures-01-Liaisons-Hydrogene-Squelette-Proteique-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-01-Liaisons-Hydrogene-Squelette-Proteique-Python.ipynb",
           "cell_id": "c17"
         }
       ],
@@ -585,15 +585,15 @@
       "definition_en": "A regular helix is the locus of a screw: a rotation of angle κ about an axis, composed with a translation of pitch d along that axis. The rigid rotation carrying one bond triplet onto the next is then the same at every rank — the screw rotation — and is measured on the α carbons, without axis fitting.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Structures/Structures-01-Liaisons-Hydrogene-Squelette-Proteique-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-01-Liaisons-Hydrogene-Squelette-Proteique-Python.ipynb",
           "cell_id": "c29"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Structures/Structures-01-Liaisons-Hydrogene-Squelette-Proteique-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-01-Liaisons-Hydrogene-Squelette-Proteique-Python.ipynb",
           "cell_id": "c30"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Structures/Structures-01-Liaisons-Hydrogene-Squelette-Proteique-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-01-Liaisons-Hydrogene-Squelette-Proteique-Python.ipynb",
           "cell_id": "c31"
         }
       ],
@@ -612,15 +612,15 @@
       "definition_en": "Three backbone quantities — bond length a, virtual bond angle θ_v, virtual torsion τ_v — determine the screw through an analytic formula: cos(κ/2) = sin(θ_v/2) cos(τ_v/2), then the pitch d and the radius r. That formula returns only |κ|: the sense of rotation comes from the sign of τ_v, which the measurement reads from the coordinates.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Structures/Structures-01-Liaisons-Hydrogene-Squelette-Proteique-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-01-Liaisons-Hydrogene-Squelette-Proteique-Python.ipynb",
           "cell_id": "c09"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Structures/Structures-01-Liaisons-Hydrogene-Squelette-Proteique-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-01-Liaisons-Hydrogene-Squelette-Proteique-Python.ipynb",
           "cell_id": "c10"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Structures/Structures-01-Liaisons-Hydrogene-Squelette-Proteique-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-01-Liaisons-Hydrogene-Squelette-Proteique-Python.ipynb",
           "cell_id": "c11"
         }
       ],
@@ -640,15 +640,15 @@
       "definition_en": "The moving frame attached to each peptide group, whose third axis is the cross product of the first two and whose plane contains the C_i–N(i+1) bond. A hydrogen bond is indexed there by the rotation between the donor's frame and the acceptor's; along a regular helix, that rotation is the screw rotation, about the helix axis.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Structures/Structures-01-Liaisons-Hydrogene-Squelette-Proteique-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-01-Liaisons-Hydrogene-Squelette-Proteique-Python.ipynb",
           "cell_id": "c08"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Structures/Structures-01-Liaisons-Hydrogene-Squelette-Proteique-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-01-Liaisons-Hydrogene-Squelette-Proteique-Python.ipynb",
           "cell_id": "c29"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Structures/Structures-01-Liaisons-Hydrogene-Squelette-Proteique-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-01-Liaisons-Hydrogene-Squelette-Proteique-Python.ipynb",
           "cell_id": "c31"
         }
       ],
@@ -668,15 +668,15 @@
       "definition_en": "The criterion retained for the backbone bond C_j=O_j ⋯ H_i–N_i, where N_i is the donor and O_j the acceptor: DSSP's four stipulations, H⋯O < 2.7 Å, N⋯O < 3.5 Å, N–H⋯O angle > 90° and C–O⋯H angle > 90°. It applies pair by pair, without exclusivity.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Structures/Structures-01-Liaisons-Hydrogene-Squelette-Proteique-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-01-Liaisons-Hydrogene-Squelette-Proteique-Python.ipynb",
           "cell_id": "c18"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Structures/Structures-01-Liaisons-Hydrogene-Squelette-Proteique-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-01-Liaisons-Hydrogene-Squelette-Proteique-Python.ipynb",
           "cell_id": "c19"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Structures/Structures-01-Liaisons-Hydrogene-Squelette-Proteique-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-01-Liaisons-Hydrogene-Squelette-Proteique-Python.ipynb",
           "cell_id": "c20"
         }
       ],
@@ -695,15 +695,15 @@
       "definition_en": "The criterion is not symmetric: at the reference point, the i+4 → i bond passes with H⋯O = 1.978 Å and an angle of 168.8°, whereas the reverse assignment fails with N⋯O = 9.576 Å and an angle of 21.8°. It sees the chain's polarity, because the hydrogen's position depends on the preceding residue — the notation must therefore always name the donor.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Structures/Structures-01-Liaisons-Hydrogene-Squelette-Proteique-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-01-Liaisons-Hydrogene-Squelette-Proteique-Python.ipynb",
           "cell_id": "c18"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Structures/Structures-01-Liaisons-Hydrogene-Squelette-Proteique-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-01-Liaisons-Hydrogene-Squelette-Proteique-Python.ipynb",
           "cell_id": "c20"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Structures/Structures-01-Liaisons-Hydrogene-Squelette-Proteique-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-01-Liaisons-Hydrogene-Squelette-Proteique-Python.ipynb",
           "cell_id": "c21"
         }
       ],
@@ -722,15 +722,15 @@
       "definition_en": "A bond may be bifurcated: a hydrogen shared between two acceptors, or an acceptor receiving two donors. At the reference point, two donors satisfy the criterion for the same acceptor — residue i+3 at the limit, with H⋯O = 2.665 Å against a 2.7 threshold, and residue i+4 clearly — and the model produces that bifurcation without its having been sought.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Structures/Structures-01-Liaisons-Hydrogene-Squelette-Proteique-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-01-Liaisons-Hydrogene-Squelette-Proteique-Python.ipynb",
           "cell_id": "c18"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Structures/Structures-01-Liaisons-Hydrogene-Squelette-Proteique-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-01-Liaisons-Hydrogene-Squelette-Proteique-Python.ipynb",
           "cell_id": "c20"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Structures/Structures-01-Liaisons-Hydrogene-Squelette-Proteique-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-01-Liaisons-Hydrogene-Squelette-Proteique-Python.ipynb",
           "cell_id": "c21"
         }
       ],
@@ -749,15 +749,15 @@
       "definition_en": "The criterion sets only upper bounds on distances and lower bounds on angles: nothing in it forbids the hydrogen from passing through the oxygen. The counter-witness measures it — a peptide bond twisted to ω = 160°, whose group is no longer planar, passes the criterion with H⋯O = 0.4239 Å: a four-condition criterion must be accompanied by a planarity check and a minimum-distance check.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Structures/Structures-01-Liaisons-Hydrogene-Squelette-Proteique-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-01-Liaisons-Hydrogene-Squelette-Proteique-Python.ipynb",
           "cell_id": "c18"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Structures/Structures-01-Liaisons-Hydrogene-Squelette-Proteique-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-01-Liaisons-Hydrogene-Squelette-Proteique-Python.ipynb",
           "cell_id": "c32"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Structures/Structures-01-Liaisons-Hydrogene-Squelette-Proteique-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-01-Liaisons-Hydrogene-Squelette-Proteique-Python.ipynb",
           "cell_id": "c34"
         }
       ],
@@ -777,15 +777,15 @@
       "definition_en": "The (φ,ψ) map scanned in 5° steps, with a twelve-residue chain and the pair donor 6, acceptor 2: it asks which set of pairs closes the backbone into a helix through an i+4 → i bond. Two maps are computed — the full criterion, then the two distance conditions alone — and their difference is the result: a basin, not a point.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Structures/Structures-01-Liaisons-Hydrogene-Squelette-Proteique-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-01-Liaisons-Hydrogene-Squelette-Proteique-Python.ipynb",
           "cell_id": "c22"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Structures/Structures-01-Liaisons-Hydrogene-Squelette-Proteique-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-01-Liaisons-Hydrogene-Squelette-Proteique-Python.ipynb",
           "cell_id": "c23"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Structures/Structures-01-Liaisons-Hydrogene-Squelette-Proteique-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-01-Liaisons-Hydrogene-Squelette-Proteique-Python.ipynb",
           "cell_id": "c24"
         }
       ],
@@ -805,15 +805,15 @@
       "definition_en": "A map is not read cell by cell but by connected regions, adjacent through a side: it is these that read as families of conformations, not the isolated cells. The full criterion retains 154 cells out of 5184, in two regions of 77 cells that are mirror images of each other; distances alone retain 178, and the angle conditions remove only 24.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Structures/Structures-01-Liaisons-Hydrogene-Squelette-Proteique-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-01-Liaisons-Hydrogene-Squelette-Proteique-Python.ipynb",
           "cell_id": "c22"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Structures/Structures-01-Liaisons-Hydrogene-Squelette-Proteique-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-01-Liaisons-Hydrogene-Squelette-Proteique-Python.ipynb",
           "cell_id": "c23"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Structures/Structures-01-Liaisons-Hydrogene-Squelette-Proteique-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-01-Liaisons-Hydrogene-Squelette-Proteique-Python.ipynb",
           "cell_id": "c24"
         }
       ],
@@ -832,11 +832,11 @@
       "definition_en": "The 77 cells of the basin are not 77 copies of one helix: from 3.5099 to 4.1289 residues per turn, an axial pitch of 1.0315 to 1.6532 Å, a radius of 2.2102 to 2.6706 Å, all of the same hand. The reference point (−57°,−47°) ranks 8th of 77 in residues per turn: nothing in the criterion favours the α-helix, which is here a rather tight helix, not the centre of the basin.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Structures/Structures-01-Liaisons-Hydrogene-Squelette-Proteique-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-01-Liaisons-Hydrogene-Squelette-Proteique-Python.ipynb",
           "cell_id": "c25"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Structures/Structures-01-Liaisons-Hydrogene-Squelette-Proteique-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-01-Liaisons-Hydrogene-Squelette-Proteique-Python.ipynb",
           "cell_id": "c26"
         }
       ],
@@ -856,15 +856,15 @@
       "definition_en": "The model is achiral: a criterion made of distances and unoriented angles accepts a helix and its mirror image, with an identical N⋯O. The rotation angle does not tell the two hands apart — only the sign of τ_v, hence of κ, does — and the model does not explain why the α-helix is right-handed: a limit measured by a counter-witness, not assumed.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Structures/Structures-01-Liaisons-Hydrogene-Squelette-Proteique-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-01-Liaisons-Hydrogene-Squelette-Proteique-Python.ipynb",
           "cell_id": "c32"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Structures/Structures-01-Liaisons-Hydrogene-Squelette-Proteique-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-01-Liaisons-Hydrogene-Squelette-Proteique-Python.ipynb",
           "cell_id": "c33"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Structures/Structures-01-Liaisons-Hydrogene-Squelette-Proteique-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-01-Liaisons-Hydrogene-Squelette-Proteique-Python.ipynb",
           "cell_id": "c34"
         }
       ],
@@ -885,15 +885,15 @@
       "definition_en": "The declared model: a chain of N residues is a self-avoiding walk on the square lattice Z², each residue hydrophobic H or polar P according to a fixed sequence, and a contact is a pair of non-consecutive residues on neighbouring sites. The energy is minus the number of H–H contacts; there is no adjustable parameter. It is the simplest convention realising what Gromov calls the hydrophobic core.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb",
           "cell_id": "9f983e18"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb",
           "cell_id": "19c62b60"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb",
           "cell_id": "be88bfb5"
         }
       ],
@@ -910,19 +910,19 @@
       "definition_en": "The space X of conformations: walks stored by translating their first site to the origin and rotating them so that their first step goes east, so that translation and rotation create no duplicates. It is finite and bounded by 3^(N−2) — 9 conformations at N = 4, 4067 at N = 10, 30 073 at N = 12 — and a second algorithm, written sharing nothing with the first, returns exactly four times as many.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb",
           "cell_id": "19c62b60"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb",
           "cell_id": "aba8c31d"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb",
           "cell_id": "d43d6cd3"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb",
           "cell_id": "5b108c5e"
         }
       ],
@@ -942,15 +942,15 @@
       "definition_en": "A fold is what a conformation becomes when its reflection in the axis of its first step is also looked at: a class for the lattice's eight isometries, the chain direction being conserved, all of whose members have the same energy. Since the extended chain is its own mirror image, |X| = 2 × (number of folds) − 1 — 9 = 2×5−1 at N = 4, 30 073 = 2×15 037−1 at N = 12 — and a unique fold is never a unique conformation: to look for the fold is to look for a pair.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb",
           "cell_id": "5b108c5e"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb",
           "cell_id": "cd2434f1"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb",
           "cell_id": "4ed79e13"
         }
       ],
@@ -969,15 +969,15 @@
       "definition_en": "A bound on a conformation's contact count c, obtained by centring a unit square on each site: the contour of their union has length p = 4N − 2C and is at least 2(W + H) ≥ 4√(WH) ≥ 4√N, hence c ≤ N + 1 − (W + H) ≤ N + 1 − 2√N; for k hydrophobic residues, c ≤ 2k − h_a − 2√k. The exact maximum of an all-hydrophobic chain reaches the bound's floor from N = 4 to N = 16, through a square at sizes 4, 9 and 16.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb",
           "cell_id": "098bee64"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb",
           "cell_id": "c9b88f1e"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb",
           "cell_id": "58c096f0"
         }
       ],
@@ -996,15 +996,15 @@
       "definition_en": "A conformation's box is the smallest rectangle, with sides along the lattice, containing it; the bound depends on the conformation only through the sum of its box's sides, N + 1 − (W + H). At N = 10, 196 conformations reach 4 contacts, 22 in a 2×5 box and 174 in a 3×4 box: these two boxes have the same side sum, 7, hence the same bound — the constraint bears on that sum, not on the shape.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb",
           "cell_id": "58c096f0"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb",
           "cell_id": "51cb07b3"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb",
           "cell_id": "ee64c08b"
         }
       ],
@@ -1023,15 +1023,15 @@
       "definition_en": "The square lattice is a checkerboard: two neighbouring sites have opposite colours, and the colour of a residue's site is the parity of its rank. A contact therefore joins an H residue of even rank and an H residue of odd rank, hence c ≤ k_e·k_o − h_a. Tested on the 1024 sequences at N = 10, neither bound is violated: parity is the tighter one up to k = 3, then geometry takes over; the alternating sequence HPHPHPHPHP has a zero parity bound and forms no contact.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb",
           "cell_id": "098bee64"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb",
           "cell_id": "d3aae074"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb",
           "cell_id": "12dfadcf"
         }
       ],
@@ -1050,15 +1050,15 @@
       "definition_en": "A sequence's energy landscape, described by the three objects Gromov holds necessary: local minima, whose number may grow exponentially with N; the components of the sublevel sets, which may be scattered over X; and the arrival time from a random state, which may be too long. The notebook measures them on a declared sequence, HHPHPPHPPH at N = 10.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb",
           "cell_id": "49ceb2fb"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb",
           "cell_id": "f70a8cd3"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb",
           "cell_id": "21f4a1cd"
         }
       ],
@@ -1077,15 +1077,15 @@
       "definition_en": "Two moves changing a single site: the end move, which carries an end to a free site neighbouring its support, and the corner flip, which passes the middle site of an elbow to the other side of the segment formed by its two neighbours. The result is put back into X — translation, then rotation of the first step towards the east — before being looked up in the list of conformations; the move graph is connected, and no state is without a move.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb",
           "cell_id": "49ceb2fb"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb",
           "cell_id": "e1813be7"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb",
           "cell_id": "f70a8cd3"
         }
       ],
@@ -1104,15 +1104,15 @@
       "definition_en": "A strict local minimum is a state all of whose neighbours have strictly greater energy. The declared sequence has 92 of them at N = 10 — 2 at gap 0 from the minimum, 22 at gap 1, 66 at gap 2, 2 at gap 3 — so 90 out of 92 are not the native fold: a criterion that stops as soon as a minimum is reached does not tell the fold from the others.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb",
           "cell_id": "f70a8cd3"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb",
           "cell_id": "4be63049"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb",
           "cell_id": "21f4a1cd"
         }
       ],
@@ -1132,15 +1132,15 @@
       "definition_en": "The number of components of the sublevel sets is not monotone: for the declared sequence it grows from 2 to 92 as the threshold goes from −4 to −2, then falls to 3 at threshold −1, then to 1. Low-energy states are numerous islands, joining only as the energy rises towards zero; a recount by union-find, without traversal, returns the same components at every threshold.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb",
           "cell_id": "4be63049"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb",
           "cell_id": "21f4a1cd"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb",
           "cell_id": "834f480b"
         }
       ],
@@ -1161,15 +1161,15 @@
       "definition_en": "To the question of the minimum Gromov substitutes a random flow: folding is a walk biased by the energy. The notebook keeps it in discrete time on the move graph, with the transition law P(x → y) = exp(E(x) − E(y)) / Σ_z exp(E(x) − E(z)), the sum running over the neighbours z of x: the walk goes more willingly towards lower energy, and every neighbour keeps a chance of being chosen. The fold is there no longer a point but a neighbourhood U_fold, in which the walk must stay most of the time, with probability 1 − ε.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb",
           "cell_id": "dc37bd1e"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb",
           "cell_id": "81b16af0"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb",
           "cell_id": "86f69f00"
         }
       ],
@@ -1189,15 +1189,15 @@
       "definition_en": "The walk's stationary law is not the Gibbs law: π(x) ∝ exp(−E(x)) Σ_z exp(−E(z)), the sum factor being the trace of the normalisation at each step among the neighbours — a state surrounded by good states benefits from it. The gap is 0.2256 in total variation; at identically zero energy, the stationary law is the degree-proportional law, not the uniform one: the cause of the gap is identified by a counter-witness.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb",
           "cell_id": "dc37bd1e"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb",
           "cell_id": "86f69f00"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb",
           "cell_id": "aa86d3b0"
         }
       ],
@@ -1217,15 +1217,15 @@
       "definition_en": "Two times that do not measure the same thing: by Kac's formula, the mean return time to the native fold is 32.0 steps, counted from the fold itself; the first-passage time, counted from an arbitrary state outside the fold, has a median of 246 steps over 200 walks (quartiles 102 and 442, maximum 2338). At 32 steps, more than three quarters of the walks have not yet found the fold.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb",
           "cell_id": "86f69f00"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb",
           "cell_id": "99c594ee"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb",
           "cell_id": "cda5c07b"
         }
       ],
@@ -1245,19 +1245,19 @@
       "definition_en": "The folded state is judged on a measurement: ε is the share of the stationary law outside the pair of native conformations, and the notebook finds 0.9688 at N = 10, at temperature 1 — the native fold carries 3.12 % of the law, about sixty times its share of states, so ε is not small in this model. The simulated walk approaches this law slowly: its total-variation distance to π falls from 0.7936 at a thousand steps to 0.0356 at a million, for the first seed.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb",
           "cell_id": "dc37bd1e"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb",
           "cell_id": "86f69f00"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb",
           "cell_id": "fd587da0"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb",
           "cell_id": "cda5c07b"
         }
       ],
@@ -1277,15 +1277,15 @@
       "definition_en": "A sequence has a unique fold when the conformations of its minimum form a single fold — a mechanical rule, to which the notebook adjusts nothing, and controlled by the reversed reading of each sequence. Over all sequences at N = 8, 10 and 12, sequences with a unique fold are 7 out of 256 (2.7 %), 6 out of 1024 (0.6 %) and 87 out of 4096 (2.1 %): the share is not decreasing, and three sizes settle nothing about an exponential decay. There is no unique fold with fewer than four H residues.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb",
           "cell_id": "97d4ecb3"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb",
           "cell_id": "aae36f6b"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/BioMedecine/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb",
           "cell_id": "cdfa4088"
         }
       ],

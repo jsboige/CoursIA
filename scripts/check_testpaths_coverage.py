@@ -285,6 +285,16 @@ WORKFLOW_COVERAGE: dict[str, list[str]] = {
         # build propre (2 tests), hermetiques (lac factice en tmp_path,
         # verificateur substitute, zero reseau).
         "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_prover_persist_organ_refused.py",
+        # #29828 (T4) : l'index local des declarations Mathlib apporte son
+        # fichier de temoin. Hors du bloc pytest litteral, le ratchet
+        # inventaire #25366 T4 le signalait « non collecte » — NOUVEAU, donc
+        # rouge — et entrainait avec lui le temoin de meta
+        # `test_cli_ratchet_vert_sur_main_avec_baseline` (il exige rc 0 du
+        # garde sur l'arbre). Cable des deux cotes (bloc pytest partage +
+        # ce dict), jamais ajoute a la baseline de dette : hermetique
+        # (stdlib + pytest, zero reseau, zero appel lake/lean), 15 tests
+        # verts mesures en local (1,01 s).
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_mathlib_index.py",
         # Tests co-localises avec du code (gateway), motif test-cwd sans
         # testpath : ni dans pytest.ini ni dir, cibles-fichier seules.
         "MyIA.AI.Notebooks/GameTheory/gateway/test_openspiel_cfr_core.py",
@@ -762,9 +772,43 @@ INVENTORY_ROOTS = ("MyIA.AI.Notebooks", "scripts", "dotnet/GradeBookApp", "tests
 TEST_DIR_NAMES = {"tests", "test"}
 SKIP_PARTS = {"__pycache__", ".ipynb_checkpoints", ".lake", "_archive"}
 
+# Ligne `path = ...` d'une section de `.gitmodules`.
+SUBMODULE_PATH_RE = re.compile(r"\s*path\s*=\s*(.+?)\s*$")
+
+
+def submodule_roots(repo_root: Path) -> tuple[str, ...]:
+    """Racines de sous-module déclarées dans `.gitmodules`, en POSIX relatif.
+
+    Le contenu d'un sous-module n'appartient pas au dépôt parent : il est
+    présent sur le disque d'un clone peuplé et **absent** en CI, qui ne fait
+    aucun checkout de sous-module. Un inventaire qui descend dedans rend donc
+    un verdict qui dépend du clone et non du dépôt — 88 fichiers contre une
+    baseline de 87 sur `semantic-fleet` (#28706).
+
+    Une racine absente (`.gitmodules` non versionné, ou clone partiel) ne rend
+    rien : la fonction ne suppose jamais qu'un sous-module est peuplé.
+    """
+    gm = repo_root / ".gitmodules"
+    if not gm.is_file():
+        return ()
+    roots: list[str] = []
+    for line in gm.read_text(encoding="utf-8", errors="replace").splitlines():
+        match = SUBMODULE_PATH_RE.match(line)
+        if not match:
+            continue
+        rel = match.group(1).strip().strip('"').rstrip("/")
+        if rel and rel not in roots:
+            roots.append(rel)
+    return tuple(sorted(roots))
+
+
+def is_under_submodule(rel_posix: str, roots: tuple[str, ...]) -> bool:
+    """Le chemin est-il la racine d'un sous-module, ou l'un de ses descendants ?"""
+    return any(rel_posix == root or rel_posix.startswith(root + "/") for root in roots)
+
 
 def discover_test_dirs(repo_root: Path) -> list[str]:
-    """Dossiers-racines de tests du dépôt, hors caches et archives.
+    """Dossiers-racines de tests du dépôt, hors caches, archives et sous-modules.
 
     Critère : le dossier s'appelle `tests`/`test` ET porte au moins un
     `test_*.py`. Volontairement borné à la convention de nommage : un module
@@ -773,6 +817,7 @@ def discover_test_dirs(repo_root: Path) -> list[str]:
     juger, il ne nomme que les suites qu'aucune déclaration ne vise.
     """
     found: set[str] = set()
+    sub_roots = submodule_roots(repo_root)
     for root_rel in INVENTORY_ROOTS:
         root = repo_root / root_rel
         if not root.is_dir():
@@ -780,6 +825,8 @@ def discover_test_dirs(repo_root: Path) -> list[str]:
         for module in root.rglob("test_*.py"):
             parts = module.parts
             if any(p in SKIP_PARTS for p in parts):
+                continue
+            if is_under_submodule(module.relative_to(repo_root).as_posix(), sub_roots):
                 continue
             if module.parent.name not in TEST_DIR_NAMES:
                 continue
@@ -1274,18 +1321,29 @@ def collectible_item_count(path: Path) -> int:
                if COLLECTIBLE_ITEM_RE.match(line.strip()))
 
 
-def iter_python_files(root: Path):
-    """Fichiers `.py` sous `root`, en ELAGUANT les caches et les archives.
+def iter_python_files(root: Path, prune: frozenset[str] = frozenset()):
+    """Fichiers `.py` sous `root`, en ELAGUANT les caches, les archives et `prune`.
 
     `rglob` descend dans `.lake` et `__pycache__` : sur ce dépôt, la
     recherche par glob depasse le budget de la voie rapide. Le parcours
-    elague les repertoires exclus avant de descendre.
+    elague les repertoires exclus avant de descendre — caches, archives, et
+    les racines de sous-module (`prune`, chemins normalises) : le contenu d'un
+    sous-module n'est pas versionne ici, et la CI ne le checkout pas (#28706).
     """
     for dirpath, dirnames, filenames in os.walk(root):
-        dirnames[:] = [d for d in dirnames if d not in SKIP_PARTS]
+        dirnames[:] = [
+            d for d in dirnames
+            if d not in SKIP_PARTS
+            and _normalized(os.path.join(dirpath, d)) not in prune
+        ]
         for name in filenames:
             if name.endswith(".py"):
                 yield Path(dirpath) / name
+
+
+def _normalized(path: str) -> str:
+    """Forme comparable d'un chemin, pour apparier `prune` a `os.walk`."""
+    return os.path.normcase(os.path.normpath(path))
 
 
 def discover_test_files(repo_root: Path) -> dict[str, int]:
@@ -1297,11 +1355,14 @@ def discover_test_files(repo_root: Path) -> dict[str, int]:
     joue par aucune jambe.
     """
     found: dict[str, int] = {}
+    prune = frozenset(
+        _normalized(str(repo_root / root)) for root in submodule_roots(repo_root)
+    )
     for root_rel in INVENTORY_ROOTS:
         root = repo_root / root_rel
         if not root.is_dir():
             continue
-        for module in iter_python_files(root):
+        for module in iter_python_files(root, prune=prune):
             if not is_test_file_name(module.name):
                 continue
             items = collectible_item_count(module)
