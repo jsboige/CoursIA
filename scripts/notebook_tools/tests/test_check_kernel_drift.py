@@ -566,7 +566,7 @@ def test_canonical_transition_scoped_sl14_39_to_313_accepted():
     a = {"language_version": "3.9.25", "kernelspec_name": "python3"}
     b = {"language_version": "3.13.18", "kernelspec_name": "python3"}
     path = ("MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/"
-            "SL-14-AIFeynman-Discover-Equations.ipynb")
+            "SL-14-AIFeynman-Discover-Equations-Python.ipynb")
     assert ckd.accepted_canonical_transition(a, b, nb_path=path) is True
 
 
@@ -584,7 +584,7 @@ def test_canonical_transition_scoped_sl14_does_not_leak_to_ict():
     assert ckd.accepted_canonical_transition(
         a, b,
         nb_path=("MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/"
-                 "SL-2-KnowledgeBasedLearning.ipynb")) is False
+                 "SL-02-KnowledgeBasedLearning-Python.ipynb")) is False
 
 
 def test_canonical_transition_scoped_sl14_reverse_still_refused():
@@ -592,7 +592,7 @@ def test_canonical_transition_scoped_sl14_reverse_still_refused():
     a = {"language_version": "3.13.18", "kernelspec_name": "python3"}
     b = {"language_version": "3.9.25", "kernelspec_name": "python3"}
     path = ("MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/"
-            "SL-14-AIFeynman-Discover-Equations.ipynb")
+            "SL-14-AIFeynman-Discover-Equations-Python.ipynb")
     assert ckd.accepted_canonical_transition(a, b, nb_path=path) is False
 
 
@@ -1219,3 +1219,31 @@ def test_multiple_reidentified_heads_do_not_prove_output_added(monkeypatch):
     result = _patched_run(monkeypatch, base, head)
     assert result["findings"][0]["signature_drift_cells"] == ["new1", "new2"]
     assert result["output_added"] == []
+
+
+def test_le_mode_texte_respecte_l_exemption_c4(monkeypatch, tmp_path, capsys):
+    """L'exemption C.4 (`## Diagnostic dérive`) vaut sur le mode TEXTE comme
+    sur le mode `--json` : un finding acknowledge rend rc 0 (#27917).
+
+    Le chemin texte annonçait « [ACKNOWLEDGED via ## Diagnostic dérive] » et
+    rendait quand meme rc 1 : la lane lisait un echec la ou le drift etait
+    documente et assume.
+    """
+    body = tmp_path / "pr_body.md"
+    body.write_text("## Diagnostic dérive\n\ncause (a) : environnement.\n",
+                    encoding="utf-8")
+    monkeypatch.setenv("PR_BODY_FILE", str(body))
+    base = _nb("python3", "3.11", "")
+    head = _nb("other-kernel", "3.11", "[1.0, 2.0]")
+    monkeypatch.setattr(ckd, "resolve_base", lambda ref: "base")
+    monkeypatch.setattr(ckd, "changed_notebooks", lambda _: ["test.ipynb"])
+    monkeypatch.setattr(ckd, "read_blob",
+                        lambda ref, _: base if ref == "base" else head)
+
+    assert ckd.main_with_args(["base", "--explain"]) == 0
+    assert "acknowledged" in capsys.readouterr().out
+
+    # Sans la section d'exemption, le meme drift reste rouge.
+    monkeypatch.delenv("PR_BODY_FILE")
+    assert ckd.main_with_args(["base", "--explain"]) == 1
+    assert "FAIL" in capsys.readouterr().err

@@ -91,3 +91,86 @@ toutes fixent le cap à 80.
 La lecture des résultats doit donc rester ce qu'elle est dans le corps de la PR :
 un **verdict de tracking**, pas une comparaison de performance entre bras ou entre
 modèles sous des caps différents.
+
+## Campagne instrumentée du 2026-11-24 — les activations réelles
+
+| Artefact | Bras | Graines | Pas | `max_completion_length` déclaré | Nature |
+|---|---|---|---|---|---|
+| `ict25a_N_2B_instrum.json` | N | 0, 1, 7, 42 | 120 | 80 (`protocol`) | métriques du run instrumenté |
+| `ict25a_N_s0_step120.npz` + `.manifeste.json` | N | 0 | 120 | 80 | activations échantillonnées (5 sondes, couche 18, position `last`) |
+| `ict25a_N_s1_step120.npz` + `.manifeste.json` | N | 1 | 120 | 80 | idem |
+| `ict25a_N_s7_step120.npz` + `.manifeste.json` | N | 7 | 120 | 80 | idem |
+| `ict25a_N_s42_step120.npz` + `.manifeste.json` | N | 42 | 120 | 80 | idem |
+
+Ces **neuf fichiers d'artefact** ont été produits par le **run instrumenté** du
+2026-11-24 (device 2 de `myia-ai-01`, `Qwen/Qwen3.5-2B-Base`, `--think-close`,
+graine de génération `20261124`, batterie de 5 sondes d'empreinte
+`6c7c26792636…`). C'est la **première fois** que les activations sont
+échantillonnées *pendant* l'entraînement : les runs antérieurs ne sont pas
+ré-exploitables (le §5 du document du run — `docs/ict/ict25a-run-instrumente.md`,
+PR [#28377](https://github.com/jsboige/CoursIA/pull/28377) — le mesure :
+`save_strategy="no"`, sortie `mkdtemp` éphémère, aucune série par pas dans les
+artefacts).
+
+Le JSON porte le **même nom de campagne** que celui du 2026-11-20 : il est donc
+renommé `ict25a_N_2B_instrum.json` pour **ne pas écraser** l'artefact 2B déjà
+publié dans ce dossier. Les `.npz` et leurs manifestes sont écrits **côte à
+côte**, comme le contrat du run l'exige ; chaque manifeste porte l'empreinte
+SHA-256 du `.npz` **et de chaque vecteur d'activation** : deux graines se
+comparent alors sans rien ré-exécuter.
+
+Les **poids** ne sont pas dans le dépôt (contrainte de l'issue #5105) : seuls le
+`.npz` d'activations, son manifeste et les métriques le sont.
+
+## Rejeu indépendant du 2026-11-30 — 2B (`Qwen/Qwen3.5-2B-Base`)
+
+Le rejeu a son propre dossier, `runs/rejeu-2026-11-30/` : il **coexiste** avec
+la campagne du 2026-11-24 (dossier parent) et n'écrase aucun artefact publié.
+
+| Artefact | Bras | Graines | Pas | `max_completion_length` déclaré | Nature |
+|---|---|---|---|---|---|
+| `ict25a_N_2B_rejeu.json` | N | 0, 1, 7, 42 | 120 | 80 (`protocol`) | métriques du rejeu (240 enregistrements par graine) |
+| `ict25a_Np_2B_rejeu.json` | Np | 0, 1, 7, 42 | 120 | 80 (`protocol`) | idem |
+| `ict25a_<bras>_s<graine>_step120.npz` + `.manifeste.json` | N, Np | 0, 1, 7, 42 | 120 | 80 | activations échantillonnées hors ligne (5 sondes, couche 18, position `last`) |
+| `batterie.json` | — | — | — | — | la batterie de 5 sondes, identique à celle de la campagne du 2026-11-24 |
+| `ict25a_bf16_probe_read_2B_c18.json` | N, Np | 0, 1, 7, 42 | 120 | — | certificat de fusion, couche 18 (SHA-256 des poids fusionnés) |
+
+Le rejeu est une **seconde exécution indépendante** du protocole 2B : même base,
+mêmes graines, mêmes 120 pas, même batterie (`6c7c2679…`), même graine de
+génération `20261124`, même device (GPU 2 de `myia-ai-01`). Les **adaptateurs
+sont donc différents** de ceux de la campagne du 2026-11-24 : les activations
+ne sont pas censeées être identiques, et la comparaison mesure un **écart**, pas
+une égalité.
+
+La lecture est **hors ligne** (base + adaptateur fusionnés, puis échantillonnage
+de la batterie) et non pendant l'entraînement, comme celle du 2026-11-24. Le
+manifeste garde la même structure — SHA-256 du `.npz` **et de chaque vecteur
+d'activation** — donc les deux campagnes se comparent sans rien ré-exécuter.
+
+Les **poids** ne sont pas dans le dépôt : les adaptateurs sont régénérables
+(base + adaptateur), les activations ne le sont pas — d'où le `.npz`.
+
+## Rejeu indépendant du 2026-12-01 — contrôle 0.8B (`Qwen/Qwen3.5-0.8B`)
+
+Le contrôle intra-famille 0.8B (campagne du 2026-11-20) est **rejoué** sur le
+même device et le même protocole : 4 graines (0, 1, 7, 42), 120 pas, cap 80,
+batterie `6c7c2679…`, graine de génération `20261124`, couche 18, position
+`last`. Les **adaptateurs sont régénérés** (base + adaptateur) : ils ne sont
+donc pas ceux du 2026-11-20, et la comparaison mesure un **écart**, pas une
+égalité.
+
+Les `.npz` du 0.8B portent **le même nom** que ceux du 2B
+(`ict25a_<bras>_s<graine>_step120.npz`) : ils vivent donc dans un **sous-dossier
+`0p8b/`**, qui les garde byte-identiques à ce que la lecture a produit (le
+manifeste pointe un fichier voisin, la référence reste relative).
+
+| Artefact | Bras | Graines | Pas | `max_completion_length` déclaré | Nature |
+|---|---|---|---|---|---|
+| `ict25a_N_0.8B_rejeu.json` | N | 0, 1, 7, 42 | 120 | 80 (`protocol`) | métriques du rejeu (240 enregistrements par graine) |
+| `ict25a_Np_0.8B_rejeu.json` | Np | 0, 1, 7, 42 | 120 | 80 (`protocol`) | idem |
+| `0p8b/ict25a_<bras>_s<graine>_step120.npz` + `.manifeste.json` | N, Np | 0, 1, 7, 42 | 120 | 80 | activations échantillonnées hors ligne (5 sondes, couche 18, position `last`) |
+| `ict25a_bf16_probe_read_0p8b_c18.json` | N, Np | 0, 1, 7, 42 | 120 | — | certificat de fusion, couche 18 (SHA-256 des poids fusionnés) |
+
+La **batterie** n'est pas republiée : elle est identique, au bit près, à celle
+déjà publiée dans ce dossier (`batterie.json`, même empreinte
+`6c7c2679…`) — la republier une seconde fois n'ajouterait aucune information.

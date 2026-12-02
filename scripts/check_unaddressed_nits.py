@@ -93,6 +93,7 @@ elle est a rejouer.
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import json
 import os
 import re
@@ -109,15 +110,6 @@ except ImportError:  # charge via importlib dans les tests (hors scripts/)
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "ci"))
     import gh_identity
 
-# Lectures REST conditionnelles (ETag persiste, partage par machine) : meme
-# protocole que pr_gate #26260, etendu aux processus courts de B.0. Le module
-# porte les invariants ; `gh_json` ne fait que router les argv applicables.
-try:
-    import gh_etag
-except ImportError:  # meme shim que gh_identity (tests hors scripts/)
-    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "ci"))
-    import gh_etag
-
 # #27881 — la grammaire des marqueurs (familles FORMELLE / PROSE, vocabulaire
 # des verdicts) et le predicate de signalement sont extraits dans
 # `scripts/ci/nit_markers.py` : l'organe ne doit pas grossir (cliquet de
@@ -127,6 +119,34 @@ try:
 except ImportError:  # meme shim que gh_identity (tests hors scripts/)
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "ci"))
     import nit_markers
+
+# #27874 — le RAPPORT (verdict, bloc « A RELIRE », notes de preuve) est
+# extrait dans `scripts/ci/nit_rapport.py` : cible T5 du cliquet de taille
+# (separer la grammaire des marqueurs, l'evaluation et le rapport).
+try:
+    import nit_rapport
+except ImportError:  # meme shim que nit_markers (tests hors scripts/)
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "ci"))
+    import nit_rapport
+
+# #27012 point 3 — le funnel d'appel gh (routing ETag puis subprocess, avec
+# bascule UNIQUE vers le jeton App de la lane sur rate-limit 403/429) est
+# extrait dans `scripts/ci/gh_app_failover.py`.
+try:
+    import gh_app_failover
+except ImportError:  # meme shim que nit_markers (tests hors scripts/)
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "ci"))
+    import gh_app_failover
+
+# #28924 -- le diagnostic « pourquoi une réserve survit » (nature de la
+# réserve, condition échouée par chaque réponse candidate) vit dans
+# `scripts/ci/nit_why_alive.py` : l'organe ne garde que le canal `_why` de
+# `_lift_eligible` et les accroches (cliquet de taille, cible T5).
+try:
+    import nit_why_alive
+except ImportError:  # meme shim que nit_markers (tests hors scripts/)
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "ci"))
+    import nit_why_alive
 
 REPO = "jsboige/CoursIA"
 
@@ -3744,25 +3764,17 @@ def gh_json(args: list[str]) -> object:
             f"budget de passe nits de {NITS_PASS_BUDGET_S:.0f} s depasse -- "
             "PR rendue absente (non evaluee, #18829), #21882 Option C")
     _count_api_call(args)
-    # Lectures REST conditionnelles (#26260, extension cross-processus) : les
-    # chemins `api repos/...` sans drapeau passent par l'ETag persiste partage
-    # par machine. Un 304 est une PREUVE SERVEUR que le chemin est inchange
-    # depuis le corps cache -- B.0 est un organe de merge, aucun corps n'est
-    # jamais servi sans reponse du serveur, donc aucun faux vert possible.
-    # Tout echec non-304 leve les memes exceptions que le chemin d'origine
-    # (CalledProcessError / JSONDecodeError / TimeoutExpired).
-    etag_path = gh_etag.etag_applicable(args)
-    if etag_path is not None:
-        body, served_by_304 = gh_etag.conditional_get(
-            etag_path, timeout=GH_CALL_TIMEOUT_S)
-        if served_by_304:
-            API_USAGE["rest_304"] += 1
-        return _project_gh_payload(args, body)
-    out = subprocess.run(
-        ["gh", *args], capture_output=True, text=True, encoding="utf-8", check=True,
-        timeout=GH_CALL_TIMEOUT_S,
-    ).stdout
-    return _project_gh_payload(args, json.loads(out))
+    # Le routing d'appel vit dans gh_app_failover (#27012 point 3) : lectures
+    # REST conditionnelles par l'ETag persiste partage par machine (#26260 --
+    # un 304 est une PREUVE SERVEUR que le chemin est inchange, aucun corps
+    # n'est jamais servi sans reponse du serveur), sinon `gh` en subprocess ;
+    # sur rate-limit 403/429, bascule UNIQUE vers le jeton App de la lane.
+    return _project_gh_payload(args, gh_app_failover.call(
+        args, timeout=GH_CALL_TIMEOUT_S, on_304=_count_rest_304))
+
+
+def _count_rest_304() -> None:
+    API_USAGE["rest_304"] += 1
 
 
 def _project_added_symbol_patch(patch: str) -> str:
@@ -3877,6 +3889,14 @@ def _project_gh_payload(args: list[str], payload: object) -> object:
         return {
             key: payload[key] for key in ("truncated", "tree") if key in payload
         } | {"tree": project_rows(payload.get("tree"), ("path", "sha", "type"))}
+
+    if endpoint.startswith(prefix + "git/blobs/"):
+        # #22757 : `_resolve_absent_sha_symbols.fetch` ne lit que `content`
+        # (base64 decode en dessous) -- sha/node_id/url sont du transport
+        # mort pour l'organe.
+        if not isinstance(payload, dict):
+            return payload
+        return {"content": payload["content"]} if "content" in payload else {}
 
     if "/pulls/" in endpoint and endpoint.endswith("/reviews"):
         return project_rows(payload, ("id", "user"), {"user": ("login",)})
@@ -4678,7 +4698,14 @@ def _attach_absent_sha_context(data: dict) -> None:
                                  if v.get("files")}
     head_oid = _pr_head_oid(data)
     head_tree = ""
-    if head_oid:
+    # #22757 (tranche appels) : l'arbre de tete n'est lu que derriere les
+    # gates SHA d'`analyse` (#15556/#15973 -- comparaison d'arbres et carte
+    # chemin->blob), toutes inertes quand AUCUN SHA cite n'a ete resolu.
+    # Le fetch `commits/<head_oid>` etait pourtant inconditionnel : sur une
+    # PR sans SHA absent, il ne servait aucune decision. Conditionne a
+    # `state` non vide, le verdict est identique (les gates lisaient "" de
+    # toute facon dans ce cas) et le funnel economise un appel par PR.
+    if head_oid and state:
         try:
             commit = gh_json(["api", f"repos/{REPO}/commits/{head_oid}"])
             head_tree = ((commit.get("commit") or {}).get("tree")
@@ -5081,117 +5108,45 @@ def classify(author: str, body: str) -> str | None:
     return None
 
 
-def review_threads(pr: int) -> list[dict]:
-    """Threads inline (3e surface, absente de `gh pr view --json`).
+# #27319 — funnel B.0 extrait dans `scripts/ci/b0_funnel.py` (propre plafond
+# de taille, modele nit_markers #27882) : l'organe ne doit pas grossir. Copie
+# PRIVEE du module, chargee par chemin et cablee a CE module-ci : les
+# collaborateurs (REPO, gh_json, _author_login, _typed_author_surfaces,
+# LIFT_OVERRIDE_LOGINS) restent resolus AU MOMENT DE L'APPEL a travers
+# l'organe — les monkeypatchs des tests (`mod.gh_json`, `mod.review_threads`)
+# passent dans le funnel, et deux instances chargees de l'organe dans un meme
+# processus pytest ne se croisent pas.
 
-    #17437 (relecture ai-01 2026-11-13, point non bloquant) : la connexion
-    PAGINE (`after` + `pageInfo`) comme les deux autres surfaces typees.
-    `first:100` seul rendait les 100 threads les PLUS ANCIENS et laissait
-    les suivants invisibles — un thread inline non resolu posterieur a la
-    100e position sortait de l'analyse. Meme plafond dur (50 pages = 5000
-    threads) ; un curseur fige arrete la boucle au lieu de boucler.
+
+class _FunnelHost:
+    """Proxy LIVE sur les globales de l'organe (relus a chaque acces).
+
+    Certains loaders de tests executent l'organe SANS l'inserer dans
+    sys.modules : le namespace de branchement ne peut pas venir de la.
     """
-    query = """
-    query($owner:String!,$repo:String!,$n:Int!,$tAfter:String){
-      repository(owner:$owner,name:$repo){
-        pullRequest(number:$n){
-          reviewThreads(first:100,after:$tAfter){
-            pageInfo{hasNextPage endCursor}
-            nodes{
-              isResolved isOutdated path line
-              comments(first:1){nodes{author{login __typename} body createdAt}}
-            }}
-        }
-      }
-    }"""
-    owner, name = REPO.split("/")
-    nodes: list[dict] = []
-    after: str | None = None
-    for _ in range(50):
-        args = [
-            "api", "graphql", "-f", f"query={query}",
-            "-F", f"owner={owner}", "-F", f"repo={name}", "-F", f"n={pr}",
-        ]
-        if after:
-            args += ["-F", f"tAfter={after}"]
-        data = gh_json(args)
-        conn = data["data"]["repository"]["pullRequest"]["reviewThreads"]
-        nodes.extend(n for n in (conn.get("nodes") or [])
-                     if isinstance(n, dict))
-        info = conn.get("pageInfo") or {}
-        if not info.get("hasNextPage"):
-            break
-        nxt = info.get("endCursor")
-        if not nxt or nxt == after:
-            print(f"  [!] PR #{pr}: curseur de pagination fige sur "
-                  "reviewThreads — threads suivants non analyses.",
-                  file=sys.stderr)
-            break
-        after = nxt
-    else:
-        print(f"  [!] PR #{pr}: plafond de pagination atteint (50 pages) sur "
-              "reviewThreads — threads suivants non analyses.", file=sys.stderr)
-    out = []
-    for t in nodes:
-        first = (t.get("comments") or {}).get("nodes") or [{}]
-        c = first[0]
-        out.append({
-            "resolved": bool(t.get("isResolved")),
-            "outdated": bool(t.get("isOutdated")),
-            "path": t.get("path"),
-            "line": t.get("line"),
-            "author": _author_login(c) or "?",
-            "body": c.get("body", ""),
-            "createdAt": c.get("createdAt"),
-        })
-    return out
+
+    def __init__(self, module_globals):
+        self.__dict__ = module_globals
 
 
-def improper_dismissals(pr: int) -> set[str]:
-    """Auteurs de review dont la reserve a ete dismissee par QUELQU'UN D'AUTRE.
+_b0_path = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), "ci", "b0_funnel.py")
+_b0_spec = importlib.util.spec_from_file_location(
+    f"b0_funnel_{__name__}", _b0_path)
+b0_funnel = importlib.util.module_from_spec(_b0_spec)
+sys.modules[_b0_spec.name] = b0_funnel
+_b0_spec.loader.exec_module(b0_funnel)
+b0_funnel.wire(_FunnelHost(globals()))
+review_threads = b0_funnel.review_threads
+_reviews_author_of_rest = b0_funnel._reviews_author_of_rest
+_pr_review_bundle = b0_funnel._pr_review_bundle
+improper_dismissals = b0_funnel.improper_dismissals
+ThreadsIncomplete = b0_funnel.ThreadsIncomplete
 
-    `gh pr view --json reviews` ne dit ni qui a dismisse ni quand : il ne rend
-    que l'etat final `DISMISSED`. L'acteur vit dans la timeline REST
-    (`review_dismissed`), l'auteur de la review dans les reviews REST — les deux
-    se joignent par l'`id` NUMERIQUE (le champ `id` de `gh pr view` est un
-    node-id GraphQL, `PRR_kwDO...`, non comparable au `review_id` entier).
-
-    Retourne des LOGINS d'auteurs de review, pas des ids : la reserve est
-    reappariee par auteur dans `analyse`. Sur-approximation assumee quand un
-    meme auteur a deux reviews dismissees dont une legitimement — un gate se
-    trompe du cote qui bloque, jamais du cote qui laisse passer.
-
-    Non cable sur `audit()` : deux appels API par PR, pour un chemin retrospectif
-    ou l'enforcement n'a plus lieu. Le gate pre-merge est le point de controle.
-    """
-    try:
-        reviews = gh_json(["api", f"repos/{REPO}/pulls/{pr}/reviews", "--paginate"])
-        events = gh_json(["api", f"repos/{REPO}/issues/{pr}/timeline", "--paginate"])
-    except subprocess.TimeoutExpired:
-        # #19643 (residu) : un ensemble vide lirait la reserve d'un tiers comme
-        # levee. Une expiration remonte jusqu'au verdict non-CLEAN de main().
-        raise
-    except Exception:
-        return set()  # timeline illisible : on retombe sur l'ancien comportement
-    if not isinstance(reviews, list) or not isinstance(events, list):
-        return set()
-    author_of = {
-        r.get("id"): _author_login(r, "user")
-        for r in reviews if isinstance(r, dict)
-    }
-    improper: set[str] = set()
-    for e in events:
-        if not isinstance(e, dict) or e.get("event") != "review_dismissed":
-            continue
-        actor = _author_login(e, "actor")
-        rid = (e.get("dismissed_review") or {}).get("review_id")
-        emitter = author_of.get(rid)
-        if not emitter:
-            continue
-        if actor == emitter or actor in LIFT_OVERRIDE_LOGINS:
-            continue
-        improper.add(emitter)
-    return improper
+# #28924 -- meme proxy LIVE, pour le diagnostic `nit_why_alive.explain` : ses
+# collaborateurs (can_lift, has_live_lift, classify, les patrons de role) se
+# lisent dans les globales de l'organe a chaque appel.
+_HOST = _FunnelHost(globals())
 
 
 def _names_author(body: str, author: str) -> bool:
@@ -5325,7 +5280,8 @@ def _scope_lifted_sentence(body: str, needle_re) -> bool:
     return False
 
 
-def _override_scopes_reserve(lift_body: str, nit_author: str) -> bool:
+def _override_scopes_reserve(lift_body: str, nit_author: str,
+                              nit_body: str | None = None) -> bool:
     """#14216 — un OVERRIDE coordinateur nomme-t-il LA reserve qu'il leve ?
 
     La trappe #11639 agissait par PR, jamais par reserve : un seul
@@ -5352,6 +5308,21 @@ def _override_scopes_reserve(lift_body: str, nit_author: str) -> bool:
     (branche self de ``_lift_eligible``). Un nit d'auteur inconnu (compte
     supprime) reste levable : un scope ne peut pas nommer ce qui n'a pas
     de nom.
+
+    #27873 — la forme 2 discriminait sur le SEUL LOGIN : toute reserve
+    postee sous `jsboige` (login de poussee partage, cf #13316) etait
+    traitee comme une reserve de persona. C'est faux pour une reserve USER
+    (voix nue du mainteneur, meme login) : un override qui ne nomme qu'une
+    reserve de persona éteignait aussi le Concern du mainteneur. Mesure
+    sur PR #27153 : l'override `myia-ai-01` du 21/11 20:54Z (« Je leve la
+    reserve de clusterManager-Myia (review NanoClaw ...) … ; Le Concern du
+    mainteneur … attend son arbitrage ») rendait `rc=0` en eteignant le
+    `Concern:` du 17/11 18:53Z — contre l'intention explicite de l'override.
+    La discrimination passe donc par la NATURE de la reserve : la mention
+    de persona ne la scope que si la reserve ELLE-MEME porte le marqueur
+    de persona (le self-bot qui la porte). Une reserve user sans marqueur
+    n'est plus scopee par une mention « Hermes/NanoClaw » qui qualifie une
+    AUTRE reserve nommee dans la meme phrase.
     """
     if not nit_author:
         return True
@@ -5366,7 +5337,18 @@ def _override_scopes_reserve(lift_body: str, nit_author: str) -> bool:
                            + r"(?![A-Za-z0-9_-])")
     if _scope_lifted_sentence(body, author_re):
         return True
-    if nit_author in PERSONA_ALIAS_LOGINS or nit_author == "jsboige":
+    if nit_author in PERSONA_ALIAS_LOGINS:
+        return _scope_lifted_sentence(
+            body, re.compile(r"(?i)\b(?:hermes|nanoclaw)\b"))
+    if nit_author == "jsboige":
+        # #27873 — la mention de persona ne vaut QUE pour une reserve de
+        # persona (self-bot qui la porte : marqueur dans le corps). Une
+        # reserve user (voix nue) sous le meme login n'est pas scopee par
+        # elle. `nit_body is None` = appelant historique sans le corps :
+        # comportement d'avant preserve (fail-open sur l'absence d'info).
+        if nit_body is not None and not _PERSONA_MARKERS_RE.search(
+                _strip_quoted(nit_body)):
+            return False
         return _scope_lifted_sentence(
             body, re.compile(r"(?i)\b(?:hermes|nanoclaw)\b"))
     return False
@@ -5520,8 +5502,23 @@ def analyse(pr_data: dict, threads: list[dict], cutoff: datetime,
                 return True
         return False
 
+    # #28924 -- `_why` : canal de DIAGNOSTIC, jamais de verdict. Les sorties
+    # negociees de cette fonction etaient muettes (« BLOCKED -- 1 nit non
+    # leve » sans dire quelle condition avait echoue : mesure sur #28876,
+    # ou la lane a du lire le code pour comprendre que le prefixe `[ACTION]`
+    # de sa reponse etait lu comme un prefixe de role). Quand l'appelant
+    # fournit une liste, chaque refus y ajoute le couple `(tag, detail)` que
+    # `nit_why_alive.refusal` construit, et rend `False` comme avant ; sans
+    # liste, `_refuse` rend `False` et rien d'autre -- le libelle n'est meme
+    # pas evalue. Aucun booleen de cette fonction ne lit `_why`.
     def _lift_eligible(lift_author: str, nit_author: str,
-                       lift_body: str = "", nit_body: str = "") -> bool:
+                       lift_body: str = "", nit_body: str = "",
+                       _why: list | None = None) -> bool:
+        def _refuse(key: str, *args) -> bool:
+            if _why is not None:
+                _why.append(nit_why_alive.refusal(key, *args))
+            return False
+
         if lift_author == nit_author:
             # #14947 ET #14850 -- meme login n'est pas meme voix. `jsboige`
             # est A LA FOIS le compte du user, l'identite de poussee partagee
@@ -5600,7 +5597,9 @@ def analyse(pr_data: dict, threads: list[dict], cutoff: datetime,
             if lift_has_persona and nit_has_persona:
                 return True
             if lift_has_persona and not nit_has_persona:
-                return False  # #14850 scope : lift persona ne leve pas user
+                # #14850 scope : lift persona ne leve pas user
+                return _refuse("PERSONA-SCOPE", nit_why_alive.shown_prefix(
+                    _PERSONA_MARKERS_RE.search(stripped_lift)))
             # Voie 1b -- lift ROLE leve la reserve du MEME role ; la
             # lane d'attache du role leve la reserve de ce role
             # (#18937). Cas fondateur PR #18849 : l'adjoint (lane
@@ -5640,7 +5639,9 @@ def analyse(pr_data: dict, threads: list[dict], cutoff: datetime,
             if lift_has_lane and nit_has_lane:
                 return True
             if lift_has_lane and not nit_has_lane:
-                return False  # #14850 scope : lift lane tierce ne leve pas user
+                # #14850 scope : lift lane tierce ne leve pas user
+                return _refuse("LANE-SCOPE", nit_why_alive.shown_prefix(
+                    _CROSS_LANE_LIFT_RE.search(stripped_lift)))
             # Voie 3 -- self-lift voix nue par l'auteur de SA reserve voix nue.
             # L'auteur leve SA PROPRE reserve voix nue par une phrase de
             # levee NOMINATIVE (`EXPLICIT_LIFT_MARKERS` : « Je leve »,
@@ -5732,7 +5733,23 @@ def analyse(pr_data: dict, threads: list[dict], cutoff: datetime,
             # reserve, sans signature distincte. C'est l'auto-reponse
             # de l'auteur de la reserve sur sa propre remarque -- le cas
             # fondateur #14850 LGTM voix nue de Hermes sur reserve user.
-            return False
+            # #28924 -- la chute nomme la premiere condition qui a echoue,
+            # dans l'ordre ou le `if` ci-dessus les evalue : prefixe de role,
+            # puis voix nue sous `jsboige` sur une reserve de persona, puis
+            # l'absence de phrase de levee. C'est le cas mesure sur #28876 :
+            # une reponse `[ACTION] …` est refusee par la premiere.
+            if lift_has_role:
+                if nit_role_m:
+                    return _refuse(
+                        "ROLE-DIFFERENT",
+                        nit_why_alive.shown_prefix(lift_role_m),
+                        nit_why_alive.shown_prefix(nit_role_m))
+                return _refuse("ROLE-SCOPE",
+                               nit_why_alive.shown_prefix(lift_role_m),
+                               nit_has_persona, nit_has_lane)
+            if lift_author == "jsboige" and nit_has_persona:
+                return _refuse("NU-SUR-PERSONA")
+            return _refuse("AUCUNE-LEVEE")
         # #13609 -- alias de persona Hermes/NanoClaw cross-login. La persona
         # parle sous clusterManager-Myia ET jsboige. Quand elle leve SA
         # propre reserve sous l'autre login, c'est sa levee. Le marqueur
@@ -5765,7 +5782,7 @@ def analyse(pr_data: dict, threads: list[dict], cutoff: datetime,
             # Myia sur elle-meme, voie nue voie 3) ni l'override
             # coordinateur (#11639).
             if _lift_signed_by_pr_lane(lift_body or "", pr_data.get("body") or ""):
-                return False
+                return _refuse("PERSONA-LANE")
             return True
         # #13495 — la trappe coordinateur ci-dessous ne s'ouvre pas pour
         # l'auteur de la PR : sinon la voie 3 (report par issue nommee) serait
@@ -5773,7 +5790,7 @@ def analyse(pr_data: dict, threads: list[dict], cutoff: datetime,
         # forme d'auto-levee pour laquelle #13316 a deja retire jsboige des
         # comptes de levee.
         if lift_author == pr_author:
-            return False
+            return _refuse("AUTEUR-PR")
         # #11639 : l'override NOMME du coordinateur — l'arbitre tiers de B.0.
         # La restriction d'auteur reste la regle pour tout le monde (elle
         # bloque l'auto-levee d'un bystander, #11145) ; seule la trappe ecrite
@@ -5801,12 +5818,13 @@ def analyse(pr_data: dict, threads: list[dict], cutoff: datetime,
             # (``_adjoint_liftable_reserve``) : reserve du coordinateur,
             # nit user, reserve d'une autre lane ou d'un humain ->
             # fail-closed, pas levee.
-            if m is None or not _adjoint_liftable_reserve(nit_author,
-                                                          nit_body):
-                return False
+            if m is None:
+                return _refuse("OVERRIDE-ADJOINT-TETE")
+            if not _adjoint_liftable_reserve(nit_author, nit_body):
+                return _refuse("OVERRIDE-ADJOINT-PERIMETRE", nit_author)
         elif not (lift_author in LIFT_OVERRIDE_LOGINS
                   and (m is not None or siege)):
-            return False
+            return _refuse("AUTEUR-TIERS", lift_author, nit_author)
         if siege and m is None:
             # Le scope #14216 est porte par la DECLARATION du nit
             # lui-meme : le reviewer designe son siege, le siege designe
@@ -5819,7 +5837,11 @@ def analyse(pr_data: dict, threads: list[dict], cutoff: datetime,
         # nomination de la reserve d'autrui (login ou persona Hermes), il ne
         # leve que les siennes. La trappe reste fermee a l'auteur de la PR
         # (garde ci-dessus) : le scope n'ouvre pas la porte d'auto-levee.
-        return _override_scopes_reserve(lift_body or "", nit_author)
+        # #27873 — le corps de la reserve est transmis : la discrimination
+        # persona/user se fait sur sa NATURE, pas sur le seul login.
+        if _override_scopes_reserve(lift_body or "", nit_author, nit_body):
+            return True
+        return _refuse("OVERRIDE-SANS-NOM")
 
     # Fenetre 2026-08-16 (#11222) : les temps plats ne suffisent pas pour un
     # CHANGES_REQUESTED. Une PHRASE explicite de levee (LIFT_MARKER non
@@ -6089,6 +6111,21 @@ def analyse(pr_data: dict, threads: list[dict], cutoff: datetime,
                             f"review:{state}"))
 
     blocking = []
+    # #28924 -- les surfaces que le diagnostic `nit_why_alive` relit, figees
+    # AVANT la boucle : ce sont exactement celles que les trois branches
+    # ci-dessous consultent (phrases de levee apres le crible SHA, re-reviews
+    # APPROVED, renvois a une issue de suivi).
+    _why_ctx = {
+        "cutoff": cutoff, "pr_author": pr_author, "pr_number": pr_number,
+        "pr_data": pr_data, "explicit_lifts": explicit_lifts,
+        "voided_lifts": voided_lifts, "followup_lifts": followup_lifts,
+        "approved_rereviews": approved_rereviews,
+        "lift_eligible": _lift_eligible,
+    }
+    # #27873 — corps des réserves qui SURVIVENT (auteur -> corps). Sert à la
+    # discrimination persona/user du scope d'override : la nature de la
+    # réserve se lit dans son corps, pas dans son seul login.
+    surviving_reserve_bodies: dict[str, str] = {}
     for (when, kind, login, body, src) in signals:
         if when is None or when >= cutoff:
             continue
@@ -6187,14 +6224,20 @@ def analyse(pr_data: dict, threads: list[dict], cutoff: datetime,
         # deux nits de 11:07. Le push est reporté comme contexte, pas comme levée
         # — seule une réponse écrite (ou un thread résolu) lève une remarque.
         pushed_after = last_commit is not None and last_commit > when
-        blocking.append({
+        surviving_reserve_bodies.setdefault(login, body)
+        entry = {
             "kind": kind, "author": login, "src": src,
             "channel": "review" if src.startswith("review") else "comment",
             "at": when.isoformat(),
             "gap_hours": round((cutoff - when).total_seconds() / 3600.0, 1),
             "code_pushed_after": pushed_after,
             "excerpt": _excerpt(body),
-        })
+        }
+        # #28924 -- la CAUSE de survie : cles additives, posees APRES le
+        # verdict de cette branche. Aucun booleen de l'organe ne les lit.
+        entry.update(nit_why_alive.explain(_HOST, _why_ctx,
+                                           (when, kind, login, body, src)))
+        blocking.append(entry)
 
     for t in threads:
         if t["resolved"] or t["outdated"]:
@@ -6205,6 +6248,9 @@ def analyse(pr_data: dict, threads: list[dict], cutoff: datetime,
             "at": t.get("createdAt") or "?",
             "where": f"{t.get('path')}:{t.get('line')}",
             "excerpt": _excerpt(t.get("body") or ""),
+            # #28924 -- memes cles additives qu'une reserve ; un thread ne se
+            # leve par aucune des trois surfaces, sa cause est son etat meme.
+            **nit_why_alive.explain_inline(),
         })
 
     # #13316 — un override ECARTE pour cause d'auteur doit etre NOMME. Avant,
@@ -6257,7 +6303,9 @@ def analyse(pr_data: dict, threads: list[dict], cutoff: datetime,
         for login in sorted({b.get("author") for b in blocking
                              if b.get("author") not in ("", author)
                              and not _override_scopes_reserve(
-                                 body or "", b.get("author") or "")})
+                                 body or "", b.get("author") or "",
+                                 surviving_reserve_bodies.get(
+                                     b.get("author") or ""))})
     ] + [
         # Q185 — meme exigence de nomination pour la voix adjointe : un
         # override adjoint qui laisse survivre une reserve est nomme avec sa
@@ -6391,121 +6439,23 @@ LIST_FIELDS = "number,title,mergedAt,url,comments,reviews,author"
 
 
 def _ok_line(pr: int, result: dict) -> str:
-    """La ligne de verdict, avec sa reserve DANS la ligne (#13512, #13779).
-
-    `OK -- aucun nit non leve` repond « aucune phrase de levee ne manque », et
-    RIEN D'AUTRE : un commentaire que `classify` n'a pas su lire n'est pas un
-    commentaire absent. `_print_unevaluated` le dit -- mais il le dit SOUS la
-    ligne, et c'est la LIGNE qui circule : un agent qui rapporte « organe OK sur
-    #N » cite le verdict, pas le bloc. Un `OK` cite sans sa reserve certifie
-    alors exactement le silence que cet organe refuse de certifier, et la
-    promesse de #13779 (« cesser de certifier le silence ») s'arrete a la
-    frontiere du stdout.
-
-    Mesure fondatrice (2026-09-21, arbitrage ai-01) : `check_unaddressed_nits.py`
-    rendait `rc=0` -- et sa ligne `OK` a ete citee -- sur deux PRs dont les
-    reserves vivaient dans le bloc « NON EVALUE(S) ». Un `rc=0` n'est pas une
-    dispense de lecture, mais rien ne le rappelait la ou le verdict se lit.
-
-    Le compte qui voyage est le TOTAL non evalue, jamais le sous-ensemble
-    affiche -- meme regle que l'en-tete de `_print_unevaluated`. Quand il n'y a
-    rien a relire, la ligne reste celle d'avant, octet pour octet.
-    """
-    total = result.get("unevaluated_total") or 0
-    if not total:
-        return f"OK  PR #{pr} — aucun nit non leve."
-    return (
-        f"OK  PR #{pr} — aucun nit non leve parmi les commentaires evalues ; "
-        f"{total} commentaire(s) NON EVALUE(S) — lire le bloc A RELIRE ci-dessous."
-    )
+    """Delegate a `scripts/ci/nit_rapport.py` (#27874, extraction T5)."""
+    return nit_rapport.ok_line(pr, result)
 
 
 def _print_unevaluated(result: dict) -> None:
-    """Imprimer verbatim ce que l'organe n'a pas evalue (#13512).
-
-    La ligne de verdict porte desormais le compte (`_ok_line`) ; ce bloc reste
-    le detail -- le propos est le meme : ce que l'organe n'a pas su classer, il
-    l'imprime.
-    """
-    rows = result.get("unevaluated") or []
-    if not rows:
-        return
-    # #13779 : le compte imprime est celui du TOTAL non evalue, pas celui des
-    # lignes affichees -- un organe dont tout le propos est de ne pas certifier
-    # son propre silence ne peut pas sous-declarer ce qu'il n'a pas lu.
-    total = result.get("unevaluated_total") or len(rows)
-    omitted = total - len(rows)
-    after = sum(1 for r in rows if r["after_last_commit"])
-    tail = f", dont {after} posterieur(s) au dernier commit" if after else ""
-    cut = f" — {len(rows)} affiche(s), {omitted} plus ancien(s) omis" if omitted > 0 else ""
-    print()
-    print(f"  --- A RELIRE : {total} commentaire(s) NON EVALUE(S) par cet organe{tail}{cut} ---")
-    print("  Le verdict ci-dessus ne porte QUE sur les phrases de levee. Ces")
-    print("  commentaires n'ont pas ete classes : les lire avant `gh pr merge`.")
-    for r in rows:
-        mark = " [APRES LE DERNIER COMMIT]" if r["after_last_commit"] else ""
-        print()
-        print(f"  * {r['author']} — {r['at']}{mark}")
-        lines = r["body"].split("\n")
-        for line in lines[:8]:
-            print(f"      {line[:160]}")
-        if len(lines) > 8:
-            print(f"      ... (+{len(lines) - 8} ligne(s))")
-    print()
+    """Delegate a `scripts/ci/nit_rapport.py` (#27874, extraction T5)."""
+    nit_rapport.print_unevaluated(result)
 
 
 def _print_sha_notes(result: dict) -> None:
-    """#13639 : nommer les levees dont la preuve citee manque de la PR.
+    """Delegate a `scripts/ci/nit_rapport.py` (#27874, extraction T5).
 
-    #15556 : distinguer l'ARTEFACT du vrai defaut -- un push muet
-    (wake-commit, amend de message) ne change pas l'arbre, la preuve citee
-    reste byte-pour-byte vraie ; seul le SHA a change. Les deux cas ne
-    demandent pas le meme geste au lecteur, et l'artefact ne bloque pas.
+    La constante `_BLOB_UNCOMPARABLE` reste propriete de l'organe : elle est
+    passee en argument, donc `mod._BLOB_UNCOMPARABLE` reste lisible par les
+    tests existants.
     """
-    for a in result.get("rewind_artifacts") or []:
-        if a["reason"] == "same_tree":
-            why = "arbre identique à la tête"
-        elif a["reason"] == "rebase_preserved":
-            why = "rebase sur base avancée, blobs identiques par chemin"
-        elif a["reason"] == "symbols_survive":
-            # #20066 piste 2 : le blob a bougé (la PR a continué de
-            # travailler), mais la SUBSTANCE de la levée est mesurée
-            # présente -- chaque def/class introduit par le commit cité
-            # existe encore à la tête.
-            why = ("blobs modifiés mais symboles introduits par la levée "
-                   "tous présents à la tête")
-        else:
-            why = "fichiers de la PR inchangés"
-        print(f"  [i] levee de {a['author']} à {a['at']} cite {a['sha']} "
-              f"rembobiné par un push muet ({why}) — preuve conservée, "
-              f"non bloquant")
-    for v in result.get("voided_lifts") or []:
-        # #20066 -- `tree_differs` dit que les deux arbres sont connus et
-        # differents ; il ne dit pas qu'un BLOB a ete compare. Quand
-        # `sha_files` est vide (pas d'entree pour ce SHA), ou la carte de la
-        # tete vide, `_rebase_blob_state` rend `uncomparable` : le refus est
-        # le meme, le libelle doit dire qu'aucun blob n'a ete regarde.
-        if not v.get("tree_differs"):
-            detail = " — arbre non comparable, refus conservateur"
-        elif v.get("blob_state") == _BLOB_UNCOMPARABLE:
-            detail = (" — l'arbre DIFFÈRE de la tête : aucun blob comparable, "
-                      "refus conservateur")
-        elif (v.get("symbols") or {}).get("verdict") == "missing":
-            # #20066 piste 2 : le fond a ÉTÉ mesuré, et il manque -- c'est
-            # la seule formule qui ait le droit de parler de réserve, car
-            # elle nomme ce qui a disparu.
-            absents = ", ".join((v["symbols"].get("missing") or [])[:5])
-            detail = (f" — l'arbre DIFFÈRE de la tête : blob modifié et "
-                      f"symbole(s) introduit(s) par la levée ABSENT(s) de "
-                      f"la tête ({absents})")
-        else:
-            detail = (" — l'arbre DIFFÈRE de la tête : blob modifié depuis la levée, fond non vérifié")
-        print(f"  [!] NON LEVE — levee de {v['author']} à {v['at']} : cite "
-              f"{v['sha']}, absent des commits de la PR (résolu côté serveur, "
-              f"mais rembobiné par un push ultérieur){detail}")
-    for w in result.get("absent_sha_warnings") or ():
-        print(f"  [i] levee de {w['author']} à {w['at']} cite {w['sha']} "
-              f"(absent des commits, non rattaché à cette PR) — non bloquant")
+    nit_rapport.print_sha_notes(result, _BLOB_UNCOMPARABLE)
 
 
 def analyse_pr(pr: int) -> dict:
@@ -6527,13 +6477,18 @@ def analyse_pr(pr: int) -> dict:
         # #17437 : preuve de TYPE d'auteur par ligne (relecture ai-01
         # 2026-11-12) — la surface CLI est non typee, l'overlay GraphQL la
         # remplace quand il repond.
-        data.update(_typed_author_surfaces(pr))
+        # #22757 (tranche appels) : le bundle sert typed + threads + le join
+        # des dismissals en UNE requete GraphQL (-2 appels par PR evaluee,
+        # contrats par surface inchanges, cf `_pr_review_bundle`).
+        bundle = _pr_review_bundle(pr)
+        data.update(bundle["typed"])
         # #13639 + #15556 : resolution serveur du contexte SHA (messages,
         # arbres rembobines, arbre de tete), AVANT analyse (qui reste pure).
         _attach_absent_sha_context(data)
-        return analyse(data, review_threads(pr), datetime.now(timezone.utc),
+        return analyse(data, bundle["threads"], datetime.now(timezone.utc),
                        issue_info=gh_issue_info,
-                       dismissed_improperly=improper_dismissals(pr))
+                       dismissed_improperly=improper_dismissals(
+                           pr, author_of=bundle["author_of"]))
     except NitsBudgetExhausted:
         # #21882 (Option C) : budget de passe depasse. La PR est rendue ABSENTE
         # (non evaluee, #18829) : `blocked` faux, aucun point. Le picker la lit
@@ -6565,15 +6520,19 @@ def gate(pr: int, as_json: bool) -> int:
     # #17437 : preuve de TYPE d'auteur par ligne (relecture ai-01
     # 2026-11-12) — la surface CLI est non typee, l'overlay GraphQL la
     # remplace quand il repond.
-    data.update(_typed_author_surfaces(pr))
+    # #22757 (tranche appels) : bundle unique typed + threads + join
+    # dismissals, cf `_pr_review_bundle` et `analyse_pr`.
+    bundle = _pr_review_bundle(pr)
+    data.update(bundle["typed"])
     # #13639 + #15556 : resolution serveur du contexte SHA (messages,
     # arbres rembobines, arbre de tete), AVANT analyse (qui reste pure).
     _attach_absent_sha_context(data)
     merged = ts(data.get("mergedAt"))
     cutoff = merged or datetime.now(timezone.utc)
-    result = analyse(data, review_threads(pr), cutoff,
+    result = analyse(data, bundle["threads"], cutoff,
                      issue_info=gh_issue_info,
-                     dismissed_improperly=improper_dismissals(pr))
+                     dismissed_improperly=improper_dismissals(
+                         pr, author_of=bundle["author_of"]))
     if as_json:
         print(json.dumps(result, indent=1, ensure_ascii=False))
     elif not result["blocked"]:
@@ -6586,7 +6545,9 @@ def gate(pr: int, as_json: bool) -> int:
             where = b.get("where", "")
             gap = f" (+{b['gap_hours']}h avant merge)" if "gap_hours" in b else ""
             print(f"  [{b['kind']}] {b['author']} via {b['src']}{where}{gap}")
-            print(f"      {b['excerpt']}\n")
+            print(f"      {b['excerpt']}")
+            nit_why_alive.print_notes(b)
+            print()
         for o in result.get("ignored_overrides", ()):
             # #13316 : dire POURQUOI l'override visible n'a rien eteint — le
             # silence etait le mode d'echec couteux (#13030, #12096).

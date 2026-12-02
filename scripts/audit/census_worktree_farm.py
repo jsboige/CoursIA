@@ -42,8 +42,22 @@ import subprocess
 import sys
 from typing import Any
 
+# Le predicat de refus de git appartient a l'organe de retrait ; le census
+# le reutilise au lieu de le redefinir (#28685 demande 5).
+_CI_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "ci")
+if _CI_DIR not in sys.path:
+    sys.path.insert(0, _CI_DIR)
+from prune_merged_worktrees import worktree_blocks_removal_for_submodules  # noqa: E402
+
 #: Le tag de lane d'une PR : `Grain: ... — lane <machine:workspace> — prev: ...`
 LANE_TAG = re.compile(r"lane\s+([A-Za-z0-9_.-]+:[A-Za-z0-9_.-]+)")
+
+#: Le verdict de retrait d'un worktree a PR fermee (#28685 demande 5). Trois
+#: etats exclusifs : ni le contenu ni le refus de git ne se deduisent l'un
+#: de l'autre.
+RETIRABLE = "retirable"
+BLOQUE_PAR_GIT = "bloque_par_git"
+CONTENU_A_PRESERVER = "contenu_a_preserver"
 
 #: Les etats de PR qui rendent un worktree candidat au retrait post-merge.
 RECYCLABLE_STATES = ("MERGED", "CLOSED")
@@ -65,6 +79,80 @@ def lane_from_body(body: str) -> str | None:
         m = LANE_TAG.search(line)
         return m.group(1) if m else None
     return None
+
+
+def pr_status_for(pr: dict[str, Any] | None, truncated: bool) -> str:
+    """L'etat de PR d'une branche, sans jamais mentir sur l'index (#28685).
+
+    `vue` — la PR est dans l'index (on sait son etat) ;
+    `hors_index` — l'index est Borne (`truncated`) et la branche n'y figure
+    pas : sa PR est soit absente, soit plus ancienne que la fenetre ; on ne
+    peut pas les distinguer, et l'affirmer « sans PR » est le defaut repare ;
+    `aucune_pr` — l'index est COMPLET (sous le plafond) et la branche n'a
+    veritablement aucune PR.
+    """
+    if pr is not None:
+        return "vue"
+    return "hors_index" if truncated else "aucune_pr"
+
+
+def is_recyclable(pr: dict[str, Any] | None, state: dict[str, Any]) -> bool:
+    """Un worktree est recyclable (retrait sans perte) seulement si TROIS
+    conditions tiennent a la fois : sa PR est fermee/mergee (signal), son
+    arbre est PROPRE (rien de non committe) et son HEAD est PRESERVE (aucun
+    commit au-dela de `origin/<br>`). La PR fermee seule est un signal, pas un
+    verdict de retirabilite (#28685 ask 3) : un arbre sale ou un HEAD non
+    pousse porte du contenu qui ne vit nulle part ailleurs.
+
+    Le HEAD est dit preserve si une ref distante QUELCONQUE le pointe
+    (`preserved` : branche d'origine comme tag, un seul `git ls-remote`). Un
+    etat illisible (`preserved` absent ou None) n'est jamais une preservation.
+    """
+    if (pr or {}).get("state") not in RECYCLABLE_STATES:
+        return False
+    if state.get("modified", 0) != 0 or state.get("untracked", 0) != 0:
+        return False
+    return state.get("preserved") is True
+
+
+def verdict_retrait(pr: dict[str, Any] | None, state: dict[str, Any],
+                    bloque_par_git: bool) -> str | None:
+    """`retirable` / `bloque_par_git` / `contenu_a_preserver`, ou None si la
+    PR n'est pas fermee (#28685 demande 5).
+
+    L'ordre de lecture : d'abord le contenu (un arbre sale ou un HEAD non
+    preserve doit etre conserve, que git accepte ou non le retrait), puis le
+    refus de git. Un worktree propre et preserve mais refuse par git est
+    `bloque_par_git` : la liberation promise par un simple compteur
+    `recyclable` ne viendrait pas.
+    """
+    if (pr or {}).get("state") not in RECYCLABLE_STATES:
+        return None
+    if not is_recyclable(pr, state):
+        return CONTENU_A_PRESERVER
+    return BLOQUE_PAR_GIT if bloque_par_git else RETIRABLE
+
+
+def fetch_remote_refs(repo: str) -> set[str] | None:
+    """Les commits pointes par TOUTES les refs du distant, par leur
+    existence (`git ls-remote --refs origin`), en un seul appel.
+
+    Branches et tags compris : un tag `preserve/stale-*` est une
+    preservation au meme titre qu'une branche. Le parcours d'historique
+    local ne s'y prête pas (un clone superficiel le fausse). Retourne None
+    si le distant est injoignable : rien n'est alors affirme preserve.
+    """
+    r = subprocess.run(["git", "-C", repo, "ls-remote", "--refs", "origin"],
+                       capture_output=True, text=True, encoding="utf-8",
+                       errors="replace")
+    if r.returncode != 0:
+        return None
+    refs: set[str] = set()
+    for line in (r.stdout or "").splitlines():
+        parts = line.split()
+        if len(parts) == 2:
+            refs.add(parts[0])
+    return refs
 
 
 def parse_worktree_list(text: str) -> list[dict[str, Any]]:
@@ -136,17 +224,20 @@ def gh_slug(repo: str) -> str | None:
     return None
 
 
-def fetch_prs(repo: str, limit: int = 600) -> tuple[dict[str, list[dict[str, Any]]], str | None]:
+def fetch_prs(repo: str, limit: int = 600) -> tuple[dict[str, list[dict[str, Any]]], str | None, bool]:
     """Les PRs du depot, indexees par branche de tete.
 
-    Retourne `(index, erreur)`. L'index est vide et l'erreur non nulle si `gh`
-    est indisponible : l'inventaire degrade alors en « sans attribution »,
-    ce qui est un etat honnete, pas un echec de mesure.
+    Retourne `(index, erreur, tronque)`. L'index est vide et l'erreur non nulle
+    si `gh` est indisponible : l'inventaire degrade alors en « sans
+    attribution », ce qui est un etat honnete, pas un echec de mesure.
 
     `limit` borne le nombre de PRs interrogees (`gh pr list --limit`). Le
-    defaut de 600 couvre les PRs merger recemment ; au-dela, une PR ancienne
-    sort de l'index et son worktree est lu « sans PR ». Le plafond est
-    expose (`--pr-limit`) pour qu'une ferme large puisse l'elever.
+    defaut de 600 couvre les PRs mergees recemment ; au-dela, une PR ancienne
+    sort de l'index. `tronque` est True des lors que le nombre de PRs remises
+    ATTEINT `limit` : l'index est alors borne, et une branche absente de
+    l'index ne peut PAS etre lue « sans PR » — elle est « hors index », un etat
+    distinct (#28685). Le plafond est expose (`--pr-limit`) pour qu'une ferme
+    large puisse l'elever ; son effet devient visible dans la sortie.
     """
     try:
         raw = subprocess.run(
@@ -155,14 +246,14 @@ def fetch_prs(repo: str, limit: int = 600) -> tuple[dict[str, list[dict[str, Any
              "number,headRefName,body,title,state,mergedAt"],
             capture_output=True, text=True, encoding="utf-8", errors="replace")
     except OSError as exc:
-        return {}, "gh indisponible : %s" % exc
+        return {}, "gh indisponible : %s" % exc, False
     if raw.returncode != 0:
         return {}, "gh a echoue (rc=%d) : %s" % (
-            raw.returncode, (raw.stderr or "").strip()[:200])
+            raw.returncode, (raw.stderr or "").strip()[:200]), False
     try:
         prs = json.loads(raw.stdout or "[]")
     except json.JSONDecodeError as exc:
-        return {}, "sortie de gh illisible : %s" % exc
+        return {}, "sortie de gh illisible : %s" % exc, False
     index: dict[str, list[dict[str, Any]]] = {}
     for pr in prs:
         index.setdefault(pr.get("headRefName") or "", []).append({
@@ -172,11 +263,18 @@ def fetch_prs(repo: str, limit: int = 600) -> tuple[dict[str, list[dict[str, Any
             "title": (pr.get("title") or "")[:120],
             "lane": lane_from_body(pr.get("body") or ""),
         })
-    return index, None
+    return index, None, len(prs) >= limit
 
 
-def worktree_state(path: str, branch: str | None) -> dict[str, Any]:
-    """Etat de salete et d'ecart d'un worktree."""
+def worktree_state(path: str, branch: str | None,
+                   remote_refs: set[str] | None = None) -> dict[str, Any]:
+    """Etat de salete, d'ecart et de conservation d'un worktree.
+
+    `ahead` / `behind` restent mesures contre `origin/<br>` (informatif) ;
+    la conservation (`preserved`) se lit sur `remote_refs` : True si une ref
+    distante pointe sur HEAD, False si aucune n'y pointe, None si le
+    distant n'a pas pu etre lu.
+    """
     rc, status = git(path, "status", "--porcelain")
     lines = [l for l in status.splitlines() if l.strip()] if rc == 0 else []
     untracked = [l for l in lines if l.startswith("??")]
@@ -189,8 +287,12 @@ def worktree_state(path: str, branch: str | None) -> dict[str, Any]:
             parts = out.split()
             if len(parts) == 2:
                 behind, ahead = int(parts[0]), int(parts[1])
+    preserved: bool | None = None
+    if remote_refs is not None:
+        rc_head, head = git(path, "rev-parse", "HEAD")
+        preserved = rc_head == 0 and head in remote_refs
     return {"modified": len(modified), "untracked": len(untracked),
-            "ahead": ahead, "behind": behind}
+            "ahead": ahead, "behind": behind, "preserved": preserved}
 
 
 def census(farm: str, repo: str, use_gh: bool = True,
@@ -199,14 +301,15 @@ def census(farm: str, repo: str, use_gh: bool = True,
     rc, listing = git(repo, "worktree", "list", "--porcelain")
     if rc != 0:
         raise RuntimeError("git worktree list illisible (rc=%d)" % rc)
-    pr_index, gh_error = ({}, None)
+    pr_index, gh_error, pr_truncated = ({}, None, False)
     if use_gh:
         slug = gh_repo or gh_slug(repo)
         if not slug:
             gh_error = "slug GitHub introuvable sur le remote origin"
         else:
-            pr_index, gh_error = fetch_prs(slug, limit=pr_limit)
+            pr_index, gh_error, pr_truncated = fetch_prs(slug, limit=pr_limit)
     rows: list[dict[str, Any]] = []
+    remote_refs = fetch_remote_refs(repo)
     farm_norm = os.path.normcase(os.path.abspath(farm))
     rc_top, toplevel = git(repo, "rev-parse", "--show-toplevel")
     principal = os.path.normcase(os.path.abspath(toplevel)) if rc_top == 0 else None
@@ -222,7 +325,9 @@ def census(farm: str, repo: str, use_gh: bool = True,
         pr = sorted(prs, key=lambda p: p.get("number") or 0)[-1] if prs else None
         lane = (pr or {}).get("lane") or read_lane_owner(path)
         size = dir_size(path)
-        state = worktree_state(path, branch)
+        state = worktree_state(path, branch, remote_refs)
+        pr_closed = (pr or {}).get("state") in RECYCLABLE_STATES
+        bloque = bool(pr_closed) and worktree_blocks_removal_for_submodules(path)
         rows.append({
             "name": os.path.basename(path.rstrip("\\/")),
             "path": path,
@@ -232,7 +337,11 @@ def census(farm: str, repo: str, use_gh: bool = True,
             "lane": lane,
             "pr": pr,
             "pr_state": (pr or {}).get("state"),
-            "recyclable": (pr or {}).get("state") in RECYCLABLE_STATES,
+            "pr_status": pr_status_for(pr, pr_truncated),
+            "pr_closed": pr_closed,
+            "bloque_par_git": bloque,
+            "retrait": verdict_retrait(pr, state, bloque),
+            "recyclable": is_recyclable(pr, state),
             **state,
         })
     rows.sort(key=lambda r: -r["gib"])
@@ -244,10 +353,21 @@ def census(farm: str, repo: str, use_gh: bool = True,
         bucket["gib"] += row["gib"]
         if row["recyclable"]:
             bucket["recyclable"] += 1
+    hors_index = sum(1 for r in rows if r["pr_status"] == "hors_index")
+    retrait: dict[str, int] = {RETIRABLE: 0, BLOQUE_PAR_GIT: 0,
+                               CONTENU_A_PRESERVER: 0}
+    for row in rows:
+        if row["retrait"]:
+            retrait[row["retrait"]] += 1
     return {
         "farm": farm,
         "repo": repo,
         "gh_error": gh_error,
+        "pr_truncated": pr_truncated,
+        "pr_limit": pr_limit,
+        "hors_index": hors_index,
+        "refs_distantes_lues": remote_refs is not None,
+        "retrait": retrait,
         "total_gib": round(sum(r["gib"] for r in rows), 2),
         "count": len(rows),
         "by_lane": by_lane,
@@ -263,23 +383,40 @@ def render(report: dict[str, Any]) -> str:
     if report["gh_error"]:
         out.append("Attribution indisponible : %s (les worktrees restent "
                    "'unattributed')" % report["gh_error"])
+    if report.get("pr_truncated"):
+        out.append("Index de PRs BORNE a %d : %d worktree(s) HORS de la "
+                   "fenetre (PR absente OU plus ancienne que le plafond, non "
+                   "distinguees) : pas un zero verifie. Lever --pr-limit pour "
+                   "les resoudre."
+                   % (report.get("pr_limit", 600), report.get("hors_index", 0)))
+    retrait = report.get("retrait") or {}
+    out.append("PR fermees -- retrait : %d retirable, %d bloque par git "
+               "(sous-modules), %d a conserver (arbre sale ou HEAD absent "
+               "du distant)%s"
+               % (retrait.get(RETIRABLE, 0), retrait.get(BLOQUE_PAR_GIT, 0),
+                  retrait.get(CONTENU_A_PRESERVER, 0),
+                  "" if report.get("refs_distantes_lues", True)
+                  else " ; distant illisible : AUCUN HEAD affirme preserve"))
     out.append("")
     out.append("%-34s %5s %9s %-8s %-9s %s"
-               % ("lane", "n", "Gio", "PR", "etat", "recyclable"))
+               % ("lane", "n", "Gio", "PR", "etat", "retirable"))
     for lane, b in sorted(report["by_lane"].items(),
                           key=lambda kv: -kv[1]["gib"]):
         out.append("%-34s %5d %9.2f %-8s %-9s %d"
                    % (lane[:34], b["n"], b["gib"], "", "",
                       b["recyclable"]))
     out.append("")
-    out.append("%-26s %-38s %-7s %-8s %8s %6s %6s"
-               % ("worktree", "branche", "PR", "etat", "Gio", "mod", "untr"))
+    out.append("%-26s %-38s %-7s %-10s %8s %6s %6s %-21s"
+               % ("worktree", "branche", "PR", "etat PR", "Gio", "mod",
+                  "untr", "retrait"))
     for row in report["rows"]:
         pr = row["pr"] or {}
-        out.append("%-26s %-38s %-7s %-8s %8.3f %6d %6d"
+        etat = pr.get("state") or row["pr_status"]
+        out.append("%-26s %-38s %-7s %-10s %8.3f %6d %6d %-21s"
                    % (row["name"][:26], (row["branch"] or "-")[:38],
-                      pr.get("number") or "-", pr.get("state") or "-",
-                      row["gib"], row["modified"], row["untracked"]))
+                      pr.get("number") or "-", etat,
+                      row["gib"], row["modified"], row["untracked"],
+                      row.get("retrait") or "-"))
     return "\n".join(out)
 
 

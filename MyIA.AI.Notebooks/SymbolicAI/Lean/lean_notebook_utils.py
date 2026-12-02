@@ -112,7 +112,7 @@ def find_lean_project(project_name: str) -> Path:
             if candidate.exists() and (candidate / "lakefile.lean").exists():
                 return candidate.resolve()
             # Descente en sous-serie (#23164) : un lake peut vivre dans un
-            # sous-dossier de la serie (GROTH/grothendieck_lean, GOL/conway_lean) ;
+            # sous-dossier de la serie (Grothendieck/grothendieck_lean, JeuDeLaVie/conway_lean) ;
             # le walker remonte par les parents, il descend aussi d'un niveau.
             try:
                 for child in sorted(current.iterdir()):
@@ -331,7 +331,8 @@ def _organ_run(
 
     ``stdin_file`` (capacite stdin, #15666) : fichier branche sur l'entree
     standard de l'enfant — le mode ``lake env lean --stdin`` de lean_server
-    lit un snippet. ``organ`` : chemin de l'organe deja resolu par un
+    lit un snippet. ``LEAN_EXEC_BACKEND`` choisit explicitement auto, native
+    ou wsl ; une valeur invalide est refusée par l'organe. ``organ`` : chemin de l'organe deja resolu par un
     appelant deleguant (lean_server) ; defaut : decouvert ici.
     """
     _require_str("project_path", project_path)
@@ -350,6 +351,9 @@ def _organ_run(
     ]
     if stdin_file is not None:
         argv += ["--stdin-file", str(stdin_file)]
+    backend = os.environ.get("LEAN_EXEC_BACKEND")
+    if backend:
+        argv += ["--backend", backend]
     argv += ["--", *cmd_args]
     try:
         try:
