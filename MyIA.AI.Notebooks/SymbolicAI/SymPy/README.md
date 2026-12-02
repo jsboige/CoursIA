@@ -40,8 +40,8 @@ Aucune séquence n'est imposée avec les autres séries. Les carnets de la sous-
 | # | Carnet | Ce qu'on y apprend | État |
 |---|---|---|---|
 | 1 | [Expressions et symboles](SymPy-01-Expressions-Symboles-Python.ipynb) | Symboles et hypothèses ; nombres exacts contre flottants ; substitution par `subs`, évaluation par `evalf` et `lambdify` ; arbre d'une expression lu par `srepr`, `func` et `args` | disponible |
-| 2 | Simplification et réécriture | `simplify`, `expand`, `factor`, `rewrite` ; deux écritures d'un même objet | à écrire |
-| 3 | Résolution | `solve`, `solveset`, systèmes, solutions paramétriques, conditions d'existence | à écrire |
+| 2 | [Simplification et réécriture](SymPy-02-Simplification-Reecriture-Python.ipynb) | `simplify`, `expand`, `factor`, `rewrite` ; deux écritures d'un même objet | disponible |
+| 3 | [Résolution](SymPy-03-Resolution-Python.ipynb) | `solve`, `solveset`, systèmes, solutions paramétriques, conditions d'existence | disponible |
 | 4 | Calcul différentiel et intégral | `diff`, `integrate`, limites, développements en série | à écrire |
 | 5 | [Équation différentielle linéaire](SymPy-05-Equation-Differentielle-Lineaire-Python.ipynb) | `dsolve` ; forme close contrôlée par substitution et par un candidat faux ; erreur d'un solveur SciPy mesurée sur plusieurs tolérances ; seuil de stabilité d'un schéma explicite ; lecture d'un énoncé Lean de la même classe d'équations | disponible |
 | 6 | Algèbre linéaire | Matrices exactes, déterminant, rang, valeurs propres, résolution | à écrire |
@@ -62,6 +62,33 @@ Le carnet d'ouverture pose le vocabulaire que les étapes suivantes supposent ac
 - **Taille d'une expression.** L'exemple guidé dessine l'arbre avec une indentation par niveau et compare le nombre de nœuds, obtenu par `sp.preorder_traversal`, à `sp.count_ops`. La forme factorisée de $(x+1)^2$ tient en cinq nœuds contre huit pour la forme développée : c'est cette mesure que `simplify` utilise par défaut pour départager deux écritures.
 
 **Exercices.** (1) Ce qu'un symbole `integer=True` simplifie : $(-1)^{2n}$, $\sin(\pi n)$ et $\cos(\pi n)$, comparés à un symbole sans hypothèse. (2) Évaluer $x^3 - 3xy^2$ exactement en $x = 1/2$, $y = 1/3$, échanger $x$ et $y$ en séquentiel puis en simultané, et rattacher la différence à la section sur les nombres exacts. (3) Pour trois écritures de $(x+1)^3$, compter les nœuds par type, prédire si `.subs(x + 1, a)` trouve son sous-arbre, puis vérifier.
+
+### Étape 2 — Simplification et réécriture : deux écritures d'un même objet
+
+Le carnet traite la question que l'étape 1 a laissée ouverte : quand deux écritures d'un même objet se ressemblent-elles, et que vaut-il de choisir l'une plutôt que l'autre ? Il n'utilise que `sympy` et la bibliothèque standard, tous sur CPU et sans aléa.
+
+- **Deux égalités, pas une.** `==` compare des **arbres** : `(x + 1)**2 == x**2 + 2*x + 1` rend `False`. L'égalité mathématique se démontre en ramenant la différence à `0` (`expand`, `simplify`) ou par `equals`. Le carnet SymPy-01 avait posé le principe ; ici on en voit la conséquence opérationnelle.
+- **Un `simplify` qui n'aboutit ne prouve rien.** `sqrt(x**2) - x` ne se ramène pas à `0`, et c'est exact : la différence vaut `0` pour `x ≥ 0` et `-2x` pour `x < 0`. Un silence de l'outil n'est ni un verdict d'égalité ni un verdict d'inégalité.
+- **Les hypothèses décident du résultat.** Sans hypothèse, `sqrt(y**2)` reste `sqrt(y**2)` ; avec `positive=True`, il vaut `y`. Le carnet SymPy-01 montrait l'hypothèse comme information ; ici elle apparaît comme ce qui autorise — ou refuse — une simplification.
+- **La forme a un coût, mesurable.** `count_ops` et `preorder_traversal` disent ce que coûte chaque écriture : 16 opérations pour la forme développée de `(p+1)^6` contre 2 pour la forme factorisée ; 46 opérations contre 4 pour un développement de degré 8. Le régime exponentiel (256 monômes, 509 opérations) n'apparaît que lorsque le nombre de facteurs croît avec l'exposant.
+- **Chaque outil a son domaine.** `cancel`, `together`, `apart`, `radsimp`, `trigsimp`, `powsimp` sont plus ciblés — et plus fiables — que `simplify` sur leur terrain, et font moins de dégâts hors de leur terrain.
+- **`rewrite` change la forme sans changer l'objet.** Réécrire `cos(x)` en exponentielles, ou `exp(x)*exp(y)` en `exp(x+y)`, se vérifie par la différence — mais l'identité de `sin(x)` réécrit en exponentielles ne se simplifie pas en `0` : elle se vérifie en revenant en arrière, ou numériquement. Le silence de `simplify` retrouve ici toute sa portée.
+
+**Exercices.** (1) Établir quatre identités algébriques par le calcul formel, en distinguant celles que `expand` tranche de celles qui demandent `simplify`, et dire ce que signifierait un `simplify` qui n'aboutit pas. (2) Mesurer le coût de la forme développée et de la forme factorisée de $(x+1)(x+2)(x+3)$ et de $(x+y+z)^{10}$, puis prédire la forme que `simplify` conservera avant de la mesurer. (3) Réécrire trois expressions sans changer d'objet, vérifier chaque réécriture par la différence, et traiter le cas où la différence ne se simplifie pas.
+
+### Étape 3 — Résolution : solve, solveset, systèmes, conditions d'existence
+
+Le carnet répond à la question que l'étape 2 a laissée ouverte : quand le calcul formel **cherche** une solution, que rend-il exactement, et que faut-il faire de ce qu'il ne rend pas ? Il n'utilise que `sympy` et la bibliothèque standard, tous sur CPU et sans aléa.
+
+- **Résoudre n'est pas prouver.** `solve` cherche les solutions *isolées* d'une égalité donnée : pour `2x + 3 = 11` il rend `[4]`. Pour l'identité `x^2 = x^2`, il rend `[]` — non pas « aucune solution », mais « rien à isoler ». Le retour d'un outil de résolution se lit comme une réponse à une question précise, jamais comme un verdict global.
+- **Une solution se vérifie, elle ne se présume pas.** La substitution de la solution dans l'équation d'origine et la mesure de la différence — nulle si la solution convient — sont le contrôle ; `checksol` en est la forme booléenne, et refuse une candidate voisine (`13` contre `11`).
+- **Le domaine décide.** `solveset` rend un *ensemble* avec son domaine : `x^2 + 1 = 0` donne `EmptySet` sur les réels et `{-I, I}` sur les complexes, là où `solve` rend `[-I, I]` dans les deux cas.
+- **Un `ConditionSet` porte la condition d'existence.** Pour `sin(x) = a`, l'ensemble rendu porte la condition `-1 <= a <= 1` : pour `a = 2`, il est vide. C'est la réponse que `solve` ne sait pas donner.
+- **Une formule conditionnelle n'est pas une solution.** `solve(a*x + 1 = 0, x)` rend `[-1/a]` sans dire que la formule n'a de sens que si `a ≠ 0` — et substituting `a = 0` ne donne pas un nombre mais `zoo`.
+- **Un système a trois issues.** Une solution isolée (`{x: 6, y: 4}`), une **famille** (`{x: 10 - y}`, la seconde équation étant redondante), ou un néant (`[]`, les deux équations se contredisant). La forme se lit dans le rang des équations, avant la résolution.
+- **Un refus explicite vaut mieux qu'un silence.** `solve` lève sur `|x| = 3` ; `solveset` y répond sur les réels mais refuse sur les complexes (la valeur absolue n'a pas d'inverse) ; `solveset` refuse les systèmes.
+
+**Exercices.** (1) Résoudre trois équations et vérifier chaque solution par substitution, puis remplacer une solution par une valeur voisine pour voir `checksol` la refuser, et traiter une équation dont `solve` rend `[]`. (2) Trouver la condition d'existence que la formule rendue par `solve` ne dit pas, en comparant avec l'ensemble et la condition que rend `solveset`. (3) Prédire la forme de la réponse de trois systèmes — isolée, famille ou néant — **avant** de résoudre, puis comparer.
 
 ### Étape 5 — Équation différentielle linéaire : forme close, erreur mesurée, preuve formelle
 
