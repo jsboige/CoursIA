@@ -7,7 +7,7 @@ La famille Python se lit sur la langue declaree (`language_info.name`), le nom d
 noyau ne servant que de repli : un carnet sans langue ni noyau Python n'est pas
 compte -- le census ne suppose pas Python par defaut. Le compte d'une serie peut
 donc etre inferieur au nombre de fichiers `.ipynb` qu'elle contient.
-Census : **1525** carnets Python, **606** eligibles, **919** refuses.
+Census : **1528** carnets Python, **606** eligibles, **922** refuses.
 
 Source de verite des paquets : `pyodide-lock.json` (ABI 2026_0, Python 3.14.2, wasm32, emscripten_5_0_3 ; 357 paquets),
 commite avec le rapport (`docs/reference/pyodide-lock.json`), ainsi que le cache des sondes
@@ -74,13 +74,14 @@ accessibles en local avec `--detail-cle` (sortie a ne pas committer).
 | Applications | 10 | 9 | 1 | 1 | 0 | 0 | 1 | 0 |
 | ArgumentAnalysis | 40 | 17 | 23 | 1 | 8 | 9 | 11 | 17 |
 | Audio | 51 | 1 | 50 | 29 | 21 | 18 | 20 | 48 |
+| Audit-Algorithme | 2 | 0 | 2 | 0 | 0 | 0 | 2 | 0 |
 | Automata | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Biologie | 7 | 5 | 2 | 0 | 0 | 0 | 2 | 0 |
 | CaseStudies | 4 | 0 | 4 | 0 | 4 | 0 | 0 | 4 |
 | Causalite | 12 | 2 | 10 | 1 | 0 | 1 | 0 | 9 |
 | Chaines | 16 | 16 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Coalitions | 4 | 2 | 2 | 0 | 0 | 0 | 2 | 1 |
-| Complexity | 36 | 31 | 5 | 0 | 0 | 0 | 2 | 3 |
+| Complexity | 37 | 32 | 5 | 0 | 0 | 0 | 2 | 3 |
 | Compression | 13 | 10 | 3 | 1 | 0 | 0 | 0 | 2 |
 | Constructeur | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 |
 | DataScienceWithAgents | 110 | 40 | 70 | 45 | 5 | 3 | 26 | 28 |
@@ -99,7 +100,7 @@ accessibles en local avec `--detail-cle` (sortie a ne pas committer).
 | InformationTheory | 3 | 3 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Integrales | 4 | 4 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Jauge | 5 | 4 | 1 | 1 | 0 | 0 | 0 | 0 |
-| Lean | 138 | 110 | 28 | 1 | 5 | 4 | 12 | 18 |
+| Lean | 138 | 109 | 29 | 1 | 5 | 4 | 13 | 19 |
 | ML-Training-Pipeline | 18 | 11 | 7 | 0 | 0 | 0 | 1 | 7 |
 | ML.Net | 15 | 12 | 3 | 1 | 0 | 0 | 2 | 2 |
 | Metajeux | 7 | 5 | 2 | 1 | 0 | 0 | 1 | 0 |
@@ -267,6 +268,7 @@ Le detail des dependances est dans le fichier `pyodide-refus.tsv` (colonne `suff
 | `MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-07c-LeBilanMathocalypse-Python.ipynb` | Complexity | python3 | - | - |
 | `MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-08d-IndependanceProuvee-BusyBeaver-Covering-Python.ipynb` | Complexity | python3 | - | - |
 | `MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-08e-NF-MachinesCompteARebours-Python.ipynb` | Complexity | python3 | - | - |
+| `MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-08f-Independance-Arithmetique-BusyBeaver-Lean-Python.ipynb` | Complexity | python3 | - | - |
 | `MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-01-ShannonFano-Prefixe-Python.ipynb` | Compression | python3 | matplotlib==3.10.8, numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-02-HuffmanCanonique-Python.ipynb` | Compression | python3 | matplotlib==3.10.8 | - |
 | `MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-03-LZ77-Python.ipynb` | Compression | python3 | matplotlib==3.10.8 | - |
@@ -488,7 +490,6 @@ Le detail des dependances est dans le fichier `pyodide-refus.tsv` (colonne `suff
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-29-Capstone-Langlands-Python.ipynb` | Lean | python3 | - | - |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-37-Capstone-Serre100.ipynb` | Lean | python3-lean | - | - |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-38-Capstone-Geometry-Lean-Python.ipynb` | Lean | python3 | numpy==2.4.6, sympy==1.14.0 | - |
-| `MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-42-Independance-Arithmetique-BusyBeaver-Lean.ipynb` | Lean | python3 | - | - |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-43-Borne-Couverture-C24-14-4-Lean.ipynb` | Lean | python3 | - | - |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-01-Descente-Budget-Lean-Python.ipynb` | Lean | python3 | - | - |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-04-Capstone-Digestion-Python.ipynb` | Lean | python3 | numpy==2.4.6 | - |
@@ -796,6 +797,7 @@ fichier `pyodide-refus.tsv`, une ligne par carnet refuse.
 | Applications | gpu, import_absent | pyro (1), pyro.distributions (1), pyro.distributions.util (1), pyro.infer.abstract_infer (1), pyro.poutine (1) |
 | ArgumentAnalysis | cle, gpu, import_absent, reseau, suffisance | jpype (6), java.util (2), spacy (2), argumentation_analysis.plugins.fallacy_workflow_plugin (1), org.tweetyproject.arg.aspic.ruleformulagenerator (1), org.tweetyproject.arg.aspic.syntax (1) |
 | Audio | cle, gpu, import_absent, reseau, suffisance | torchaudio (9), audiocraft.models (3), chatterbox.tts (2), MIDI (1), TTS.api (1), acestep.pipeline_ace_step (1) |
+| Audit-Algorithme | import_absent | lime.lime_tabular (2), shap (2) |
 | Biologie | import_absent | Bio (2), Bio.Align (1), Bio.Seq (1), Bio.motifs.matrix (1) |
 | CaseStudies | cle, suffisance | - |
 | Causalite | gpu, reseau, suffisance | - |
