@@ -213,9 +213,11 @@ jobs:
       # that rule: the runs of the delivery are born ordinary.
       #
       # Resolved RIGHT BEFORE the push, not at the top of the job: an
-      # installation token expires after one hour, and the regeneration
-      # measures 12 to 30 min on the WSL class (run of 2026-11-29 killed at
-      # the 50 min ceiling on a slow runner) for a 120 min job ceiling.
+      # installation token expires one hour after it is minted, and this
+      # workflow does not always fit in that hour. Measured on 2026-12-02
+      # (`gh run list --workflow catalog-cron.yml --limit 14`, whole
+      # workflow, queue included): 9 runs of 16 to 38 min, 5 longer ones
+      # (50, 52, 70, 81 and 196 min), the last three beyond the hour.
       #
       # Fallback (secret absent, App not installed, key refused): the
       # composite answers with the job token and the job goes on as before --
@@ -448,13 +450,30 @@ jobs:
               'Grain: MED/refactor -- lane myia-ai-01:CoursIA',
             ].join('\n');
 
+            // Identity of the writes below (#29825): the GitHub App
+            // installation token when the push went under it, else the job
+            // token. A write refused with the App token is NAMED with its
+            // usual cause -- the push is already done, and the branch is up
+            // to date; only this step is missing.
+            const appIdentity = core.getInput('delivery-identity') === 'app';
+            async function named(what, call) {
+              try {
+                return await call();
+              } catch (error) {
+                const identity = appIdentity
+                  ? 'the GitHub App installation token (most often a write right missing on this repository for the App)'
+                  : 'the job token';
+                throw new Error(`${what} refused with ${identity}: ${error.message}`);
+              }
+            }
+
             // Look for an existing open PR on this branch (HEAD_REF exact).
             const existing = await github.paginate(github.rest.pulls.list, {
               owner, repo, state: 'open', head: `${owner}:${branch}`, per_page: 1,
             });
             if (existing.length > 0) {
               const pr = existing[0];
-              await github.rest.issues.createComment({
+              await named('The comment on the existing catalog PR', () => github.rest.issues.createComment({
                 owner, repo,
                 issue_number: pr.number,
                 body: [
@@ -462,31 +481,38 @@ jobs:
                   `Last commit SHA: \`${context.sha.slice(0, 12)}\`.`,
                   'Catalog drift detected; the bot has nothing else to do here. Maintainer: please review + merge when convenient.',
                 ].join('\n'),
-              });
+              }));
               core.info(`Updated existing PR #${pr.number} (${pr.html_url})`);
               return;
             }
 
             // Otherwise create the PR targeting main.
-            const created = await github.rest.pulls.create({
+            const created = await named('The creation of the catalog PR', () => github.rest.pulls.create({
               owner, repo,
               title: prTitle,
               head: branch,
               base: 'main',
               body: prBody,
               maintainer_can_modify: true,
-            });
-            await github.rest.issues.addLabels({
-              owner, repo,
-              issue_number: created.data.number,
-              labels: ['catalog-refresh', 'automation'],
-            });
+            }));
+            // The labels are read by no organ (only this workflow and its
+            // siblings set them): a refusal is written, not fatal.
+            try {
+              await github.rest.issues.addLabels({
+                owner, repo,
+                issue_number: created.data.number,
+                labels: ['catalog-refresh', 'automation'],
+              });
+            } catch (error) {
+              core.warning(`Labels of the catalog PR #${created.data.number} not added: ${error.message}`);
+            }
             core.info(`Opened new PR #${created.data.number} (${created.data.html_url})`);
           # Same identity as the push (#29825): a pull request opened with the
-          # repository GITHUB_TOKEN parks its own `pull_request` runs. The key
-          # follows the script so that the `with:` -> `script:` adjacency read
-          # by scripts/tests/test_workflow_branch_pattern.py is preserved.
+          # repository GITHUB_TOKEN parks its own `pull_request` runs. The two
+          # keys follow the script so that the `with:` -> `script:` adjacency
+          # read by scripts/tests/test_workflow_branch_pattern.py is preserved.
           token: ${{ steps.drift.outputs.delivery_identity == 'app' && steps.delivery-token.outputs.token || github.token }}
+          delivery-identity: ${{ steps.drift.outputs.delivery_identity }}
 
       # Release the runs this push just parked.
       #
