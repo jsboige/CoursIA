@@ -20,7 +20,7 @@ Elle s'adresse aux étudiants et enseignants qui savent programmer en Python et 
 Le parcours suit le principe [« Choisir sa vitesse de lecture »](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture) : les numéros nus donnent la progression, les lettres approfondissent un palier.
 
 - **Vous découvrez** : suivez le parcours principal de 01 à 46. Chaque étape suppose la précédente ; les prérequis de sa ligne disent à partir de quoi elle se lit.
-- **Vous creusez un palier** : ouvrez l'approfondissement correspondant — huit paliers lettrés (05b, 06b, 12b, 14b, 23b, 23c, 28b, 28c) traitent une question que l'étape mère ne fait qu'ouvrir. Ils ne la remplacent pas : le numéro nu reste l'étape du parcours.
+- **Vous creusez un palier** : ouvrez l'approfondissement correspondant — les paliers lettrés, recensés dans la table [Paliers lettrés](#paliers-lettrés), traitent une question que l'étape mère ne fait qu'ouvrir. Ils ne la remplacent pas : le numéro nu reste l'étape du parcours.
 - **Vous cherchez des prolongements** : les stratégies Cloud forment une sous-série à part, les cinq carnets de recherche (42 à 46) portent chacun une conclusion transférable, et « Pour aller plus loin » rassemble la méthode commune, l'état d'exécution honnête et les ressources.
 
 Le fil du parcours : les fondations de la plateforme (01-04), les classes d'actifs et l'exécution (05-10), l'analyse et la stratégie (11-17), l'apprentissage automatique et profond (18-31), le renforcement (32-35), la mise en production (40-41), puis cinq expériences de recherche dont la valeur est la méthode de validation autant que le résultat (42-46).
@@ -38,7 +38,7 @@ Le fil du parcours : les fondations de la plateforme (01-04), les classes d'acti
 | 07 | [Contrats à terme et devises](QC-Py-07-Futures-Forex.ipynb) | Manipuler contrats à terme et paires de devises, puis couvrir une exposition. | Après 06. | Change et portage en 16. |
 | 08 | [Stratégies multi-actifs](QC-Py-08-Multi-Asset-Strategies.ipynb) | Allouer sur plusieurs classes d'actifs et observer la corrélation glisser sous stress. | Après 07. | [Aperçu](#aperçu--le-trading-quantitatif-en-images) figure 08. |
 | 09 | [Types d'ordres](QC-Py-09-Order-Types.ipynb) | Choisir entre market, limit, stop, trailing et ordres combinés, et mesurer ce que chacun coûte. | Après 08. | Coûts d'exécution en 14b. |
-| 10 | [Gestion du risque et du portefeuille](QC-Py-10-Risk-Portfolio-Management.ipynb) | Dimensionner une position, mesurer le drawdown, comparer stops fixe, ATR et suiveur, puis pondérer sans inverser la covariance (parité hiérarchique du risque). | Après 09 ; statistiques élémentaires. | [Aperçu](#aperçu--le-trading-quantitatif-en-images) figure 10. |
+| 10 | [Gestion du risque : la position](QC-Py-10-Risk-Portfolio-Management.ipynb) | Dimensionner une position (fraction fixe, Kelly et ses fractions), puis comparer stops fixe, ATR et suiveur. | Après 09 ; statistiques élémentaires. | Risque du portefeuille en 10b, risk models du framework en 10c ; [Aperçu](#aperçu--le-trading-quantitatif-en-images) figure 10. |
 | 11 | [Indicateurs techniques](QC-Py-11-Technical-Indicators.ipynb) | Utiliser les indicateurs natifs et écrire les siens. | Après 10. | Fenêtres et paramètres en 15. |
 | 12 | [Backtesting et analyse](QC-Py-12-Backtesting-Analysis.ipynb) | Lire un backtest autrement que par un Sharpe : dispersion, queues, bêta au benchmark. | Après 11. | Validité statistique en 12b ; [aperçu](#aperçu--le-trading-quantitatif-en-images) figure 12. |
 | 13 | [Modèles alpha](QC-Py-13-Alpha-Models.ipynb) | Composer des signaux dans l'Alpha Framework et les combiner. | Après 12. | Recherche d'alphas en 42. |
@@ -48,9 +48,9 @@ Le fil du parcours : les fondations de la plateforme (01-04), les classes d'acti
 | 17 | [Analyse de sentiment](QC-Py-17-Sentiment-Analysis.ipynb) | Transformer un texte en signal mesurable. | Après 16 ; notions de NLP. | Sentiment financier en Cloud-01. |
 | 18 | [Ingénierie de features](QC-Py-18-ML-Features-Engineering.ipynb) | Fabriquer des features qui ne fuient pas le futur. | Après 17 ; bases de scikit-learn. | Fuite temporelle en 20. |
 | 19 | [Classification supervisée](QC-Py-19-ML-Supervised-Classification.ipynb) | Classer, produire des signaux d'achat et de vente, valider en walk-forward. | Après 18. | [Aperçu](#aperçu--le-trading-quantitatif-en-images) figure 19. |
-| 20 | [Régression et prédiction](QC-Py-20-ML-Regression-Prediction.ipynb) | Prédire une valeur et comparer linéaire, arbres et réseau sous multi-graines et Diebold-Mariano. | Après 19. | Doctrine de validation en 42. |
+| 20 | [Régression et prédiction](QC-Py-20-ML-Regression-Prediction.ipynb) | Prédire une valeur : modèles linéaires régularisés, arbres, SVR, métriques, détection de régimes par OPTICS. | Après 19. | Signal et coûts en 20b, protocole falsifiable en 20c ; doctrine de validation en 42. |
 | 21 | [Optimisation de portefeuille par ML](QC-Py-21-Portfolio-Optimization-ML.ipynb) | Confier les poids à un modèle plutôt qu'à une formule. | Après 20. | Contraintes de risque en 35. |
-| 22 | [Apprentissage profond — LSTM](QC-Py-22-Deep-Learning-LSTM.ipynb) | Faire apprendre une dynamique temporelle à un LSTM. | Après 21 ; PyTorch. | Entraînement complet en 30. |
+| 22 | [Apprentissage profond — LSTM](QC-Py-22-Deep-Learning-LSTM.ipynb) | Situer les architectures de séries temporelles (LSTM, Transformers, DLinear), préparer des fenêtres glissantes et entraîner la baseline DLinear. | Après 21 ; PyTorch. | TimeMixer et intégration QC en 22b, robustesse au régime en 22c ; entraînement complet en 30. |
 | 23 | [Modèles à espace d'état](QC-Py-23-State-Space-Models.ipynb) | Remplacer l'attention par un état récurrent (S4, Mamba) sur des séries financières. | Après 22. | Variantes en 23b et 23c. |
 | 24 | [Autoencodeurs et détection d'anomalies](QC-Py-24-Autoencoders-Anomaly.ipynb) | Détecter l'anomalie par défaut de reconstruction. | Après 23. | Régimes en 28. |
 | 25 | [Apprentissage par renforcement — introduction](QC-Py-25-Reinforcement-Learning.ipynb) | Poser un environnement de trading et un premier agent. | Après 24. | DQN en 32, PPO en 33, SAC et A2C en 34. |
@@ -78,14 +78,20 @@ Les numéros 36 à 39 ne sont pas attribués : la numérotation conserve les tro
 
 ### Paliers lettrés
 
-Huit carnets approfondissent une étape du parcours sans la remplacer. Leur numéro porte la lettre de l'étape qu'ils creusent.
+Des carnets approfondissent une étape du parcours sans la remplacer. Leur numéro porte la lettre de l'étape qu'ils creusent.
 
 | Palier | Notebook | Ce qu'il approfondit |
 |---|---|---|
 | 05b | [F-Score de Piotroski](QC-Py-05b-FScore-Piotroski.ipynb) | Le critère fondamental de 05, calculé sur données réelles : les neuf sous-scores, la convention de datation (article de 2000 contre données du jour), la critique de liquidité et une variance de petit univers mesurée. |
 | 06b | [Valorisation de dérivés, from scratch](QC-Py-06b-Derivatives-Valuation-From-Scratch.ipynb) | Les trois moteurs de valorisation reconstruits à la main pour compléter 29 : put américain, option asiatique arithmétique, variables de contrôle. Jumeau C# : [QC-06b-Valorisation-Derives-CSharp](../CSharp/QC-06b-Valorisation-Derives-CSharp.ipynb). |
+| 10b | [Contrôles du risque du portefeuille](QC-Py-10b-Portfolio-Risk-Controls.ipynb) | Ce que 10 laisse au niveau de la position : portfolio heat, limites d'exposition, drawdown par paliers, volatility scaling, puis la parité hiérarchique du risque, avec sa leçon mesurée sur un univers crypto dominé par un seul actif. |
+| 10c | [Risk models et stratégie en couches](QC-Py-10c-Risk-Models-Layered-Strategy.ipynb) | Les mêmes protections sous forme de risk models QuantConnect, l'ordre dans lequel on les compose, la stratégie qui les empile et la comparaison des backtests mesurés (Sharpe, drawdown, Pain Ratio). |
 | 12b | [Validité du backtest](QC-Py-12b-Backtest-Validity.ipynb) | La question que 12 laisse ouverte : un Sharpe de 0,2 prouve-t-il quelque chose ? Erreur-type asymptotique (Lo, 2002), PSR et ses deux pièges de saisie, multiplication des tests et faux positifs. |
 | 14b | [Liquidité et coûts d'exécution](QC-Py-14b-Liquidity-Execution-Costs.ipynb) | Ce que 14 suppose gratuit : proxys de liquidité (ADV, Amihud, Corwin-Schultz), loi racine, capacité d'une stratégie, stress COVID réel. |
+| 20b | [De la prédiction au signal de trading](QC-Py-20b-Regression-Trading-Signals-Python.ipynb) | Ce que 20 laisse en suspens : convertir une prédiction en position, juger le rendement net de coûts, mesurer avec un cadran de régime ce qu'un classement vaut sur un random walk, puis assembler la stratégie QuantConnect de référence. |
+| 20c | [L'ancrage canonique, mesuré](QC-Py-20c-Regression-Canonical-Anchoring-Python.ipynb) | La hiérarchie linéaire, arbres et réseau de 20 soumise à un protocole falsifiable : walk-forward, multi-graines, Diebold-Mariano, contrôle négatif et signal dosé, net de coûts, confrontée à Gu, Kelly et Xiu (2020). |
+| 22b | [TimeMixer, comparaison et déploiement](QC-Py-22b-TimeMixer-Benchmark-Deployment-Python.ipynb) | Un challenger de la baseline DLinear de 22 : TimeMixer, MLP multi-échelle sans attention, entraîné sur les mêmes données et selon le même protocole, un contrôle CPU contre GPU, puis l'intégration des deux modèles dans QuantConnect (ObjectStore, alpha model). |
+| 22c | [Le classement dépend-il du substrat ?](QC-Py-22c-Regime-Substrates-Python.ipynb) | Le classement de 22b mis à l'épreuve : un cadran de régime sur trois substrats et quatre graines, face à la prévision naïve, puis un régime où le signal est directement prévisible et où la lecture s'inverse. |
 | 23b | [PatchTST et iTransformer](QC-Py-23b-PatchTST-iTransformer.ipynb) | Les transformers spécialisés séries temporelles, à comparer aux modèles à espace d'état de 23 sur les mêmes données. |
 | 23c | [TimesFM, modèle de fondation](QC-Py-23c-TimesFM-Foundation-Models.ipynb) | Le zéro-shot d'un modèle de fondation : univarié, multivarié, covariables et quantiles — ce qu'apporte un modèle pré-entraîné face à 22 et 23. |
 | 28b | [Macro et cycles](QC-Py-28b-Macro-Cycle-Regimes.ipynb) | Le diagnostic de 28 étendu : indicateur composite borné, passage des indicateurs à un budget de risque, avec un run QC Cloud 2016-2026. |
@@ -174,9 +180,13 @@ Suite à l'audit du 5 mai 2026, voici l'état honnête de chaque carnet, mis à 
 | QC-Py-17-Sentiment-Analysis | NON EXÉCUTÉ | |
 | QC-Py-18-ML-Features-Engineering | EXÉCUTÉ | |
 | QC-Py-19-ML-Supervised-Classification | NON EXÉCUTÉ | |
-| QC-Py-20-ML-Regression-Prediction | NON EXÉCUTÉ | |
+| QC-Py-20-ML-Regression-Prediction | EXÉCUTÉ | CPU local (scikit-learn) |
+| QC-Py-20b-Regression-Trading-Signals-Python | EXÉCUTÉ | CPU local ; classes QCAlgorithm en référence |
+| QC-Py-20c-Regression-Canonical-Anchoring-Python | EXÉCUTÉ | CPU local (scikit-learn, organe dm_test.py) |
 | QC-Py-21-Portfolio-Optimization-ML | NON EXÉCUTÉ | |
-| QC-Py-22-Deep-Learning-LSTM | NON EXÉCUTÉ | |
+| QC-Py-22-Deep-Learning-LSTM | EXÉCUTÉ | GPU local (PyTorch), CPU possible |
+| QC-Py-22b-TimeMixer-Benchmark-Deployment-Python | EXÉCUTÉ | GPU local (PyTorch) ; alpha model QCAlgorithm en référence |
+| QC-Py-22c-Regime-Substrates-Python | EXÉCUTÉ | GPU local (PyTorch), CPU possible |
 | QC-Py-23-State-Space-Models | EXÉCUTÉ | |
 | QC-Py-23b-PatchTST-iTransformer | EXÉCUTÉ | |
 | QC-Py-23c-TimesFM-Foundation-Models | EXÉCUTÉ | |
@@ -236,7 +246,7 @@ Chaque figure est extraite des sorties réelles d'un carnet et replacée au plus
 
 <p align="center"><a href="QC-Py-08-Multi-Asset-Strategies.ipynb"><img src="assets/readme/quantpy08-rolling-corr.png" width="540" alt="Stratégies multi-actifs SPY vs TLT : deux sous-graphiques empilés sur 4 ans (2020-01 → 2024-01). Haut — returns cumulés SPY (bleu marine, pic ~+110 %) vs TLT (orange, pic ~+70 %), avec un bandeau vertical rouge « Periode stress » couvrant ~3 mois en 2021-Q1 (zone COVID / choc taux, TLT dépasse brièvement SPY). Bas — corrélation glissante 60 jours (SPY-TLT) en violet, oscillant entre -0.8 (corrélation fortement négative) et -0.2, avec une ligne pointillée rouge horizontale « Moyenne : -0.45 ». Pendant le bandeau rouge, la corrélation plonge vers -0.82 (diversification actions/obligations temporairement KO sous stress)."></a></p>
 
-**[10 — Le coût d'un stop-loss.](QC-Py-10-Risk-Portfolio-Management.ipynb)** Protéger une position a un prix. Les stops fixes coupent net, les stops trailing suivent la hausse mais se déclenchent sur le bruit, les stops volatilité s'adaptent au régime de marché. Sur un même prix simulé, les trois types laissent des traces différentes — choisir un stop, c'est choisir quel risque on accepte. La partie 4 se clôt sur le Hierarchical Risk Parity : pondérer un portefeuille multi-actifs sans jamais inverser la matrice de covariance, en trois étapes (clustering, quasi-diagonalisation, bisection récursive) — avec la leçon mesurée d'un univers crypto dominé par un seul actif, où la meilleure allocation hiérarchique reste sous le benchmark.
+**[10 — Le coût d'un stop-loss.](QC-Py-10-Risk-Portfolio-Management.ipynb)** Protéger une position a un prix. Les stops fixes coupent net, les stops trailing suivent la hausse mais se déclenchent sur le bruit, les stops volatilité s'adaptent au régime de marché. Sur un même prix simulé, les trois types laissent des traces différentes — choisir un stop, c'est choisir quel risque on accepte. [QC-Py-10b](QC-Py-10b-Portfolio-Risk-Controls.ipynb) se clôt sur le Hierarchical Risk Parity : pondérer un portefeuille multi-actifs sans jamais inverser la matrice de covariance, en trois étapes (clustering, quasi-diagonalisation, bisection récursive) — avec la leçon mesurée d'un univers crypto dominé par un seul actif, où la meilleure allocation hiérarchique reste sous le benchmark.
 
 <p align="center"><a href="QC-Py-10-Risk-Portfolio-Management.ipynb"><img src="assets/readme/quantpy10-stoploss.png" width="540" alt="Gestion des risques stop-loss : deux sous-graphiques empilés sur ~75 jours (2023-01-01 → 2023-03-20). Haut — prix simulé (bleu) avec trois stops horizontaux : Fixed Stop 5 % = $97.01 (rouge tirets), ATR Stop 2× = $95.60 (orange tirets-points, plus bas que le fixed car plus conservateur), Support Stop SMA-2 % (vert tirets, mobile), plus le point d'entrée $102.12 (gros point bleu + ligne verticale pointillée). Bas — distance au stop en %, courbes ATR Stop (orange clair, varie 5-18 %) + Fixed Stop (rose pâle, fixe 5 %) + Support Stop (vert, varie 0-10 %). Démontre la comparaison stop-loss fixe vs adaptatif (ATR) vs trend-following (SMA) : l'ATR stop s'élargit quand la volatilité monte (protection anti-whipsaw), le SMA stop suit la tendance."></a></p>
 

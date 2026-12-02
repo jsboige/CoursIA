@@ -58,6 +58,8 @@ guards:
       - "docs/curriculum/taxonomy/**"
       - "docs/curriculum/prerequis.qmd"
       - "scripts/curriculum/generate_prereq_map.py"
+      # Module de derivation extrait du generateur : la page derive de lui aussi.
+      - "scripts/curriculum/prereq_map_derive.py"
       - "scripts/curriculum/tests/test_generate_prereq_map.py"
       - "scripts/ci/fast_lane.py"
       - "scripts/ci/fast_lane_registry.py"
