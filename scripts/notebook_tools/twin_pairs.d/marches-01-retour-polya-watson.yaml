@@ -1,7 +1,7 @@
 - name: "Marches-01 Retour Polya Watson"
   family: Probas/Applications
-  python: MyIA.AI.Notebooks/Probas/Applications/Marches-01-Retour-Polya-Watson-Python.ipynb
-  csharp: MyIA.AI.Notebooks/Probas/Applications/Marches-01-Retour-Polya-Watson-CSharp.ipynb
+  python: MyIA.AI.Notebooks/Probas/Applications/Marches/Marches-01-Retour-Polya-Watson-Python.ipynb
+  csharp: MyIA.AI.Notebooks/Probas/Applications/Marches/Marches-01-Retour-Polya-Watson-CSharp.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Aucune asymetrie de machinerie a corriger : la source travaille en mpmath a 40 chiffres, le jumeau en double BCL avec quadrature exp-sinh, serie de Bessel I0 et Gamma de Lanczos reimplementees. L'integrale de Watson et la marche anisotrope n'ont pas de solveur .NET atteignable, et les deux cotes font le meme travail mathematique sur les memes protocoles."
