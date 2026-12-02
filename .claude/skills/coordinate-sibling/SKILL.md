@@ -53,10 +53,11 @@ alerte nominative a la lane porteuse d'un conflit).
    coordonnees recues, (P2) travail en cours, (P3) tapis -- **point d'entree
    stable** :
    `python scripts/coordination/tapis_rapide.py --lane myia-ai-01:CoursIA-2`.
-   La voie legere (`tapis_leger.py`) n'existe sur `main` qu'apres le merge de
-   #27242 ; quand elle y est, elle prend le relais du tirage. En attendant,
-   le point d'entree stable rend le meme service -- le cycle ne depend d'aucun
-   etat de branche.
+   La voie legere est **sur `main`** depuis le merge de #27242
+   (2026-11-21T21:12:54Z) : `tapis_leger.py --lane <lane>` rend le meme
+   service, et `tapis_rapide.py` l'emploie **par defaut** (`--voie
+   {leger,lourd}`, `leger` depuis #27225). Le point d'entree stable reste la
+   commande du cycle -- il ne depend d'aucun etat de branche.
 4. **Livrer** : commit + PR **avant** le rapport ; `[DELIVERED]` ou
    `[RELEASED]` sur chaque issue de la file ; jamais de merge.
 5. **Fin** : `[DONE]` sur le dashboard workspace avec l'ID du cron, et MAJ de
@@ -97,16 +98,11 @@ alerte nominative a la lane porteuse d'un conflit).
 - Le **produit n'est pas le verificateur** : une correction se prouve par un
   temoin qui **echoue avant** et **passe apres**. Le temoin du peer sur la
   rotation est `scripts/tests/test_tapis_rotation.py`, livre par la PR
-  **#27242** (branche `feature/tapis-bascule-legere`) -- il **n'est pas encore
-  sur `main`** (verifie : `main` ne porte que `test_tapis_equilibre.py`,
-  `test_tapis_origami.py`, `test_tapis_rapide.py`, `test_tapis_reverif.py`).
-  Tant que la PR n'est pas mergee, le temoin se relit depuis la branche :
-  `git fetch origin feature/tapis-bascule-legere` puis
-  `git show origin/feature/tapis-bascule-legere:scripts/tests/test_tapis_rotation.py`,
-  et son rejeu complet est
-  `python -m pytest scripts/tests/test_tapis_rotation.py -q` une fois la PR
-  mergee. Un renvoi a un chemin absent de `main` sans cette mention n'est pas
-  un temoin rejouable.
+  **#27242** (branche `feature/tapis-bascule-legere`) -- il **est sur `main`**
+  depuis le merge de #27242 (2026-11-21T21:12:54Z) ; son rejeu complet est
+  `python -m pytest scripts/tests/test_tapis_rotation.py -q`
+  (mesure du 2026-12-01 : 11 tests, 11 passes). Un renvoi a un chemin
+  absent de `main` sans cette mention n'est pas un temoin rejouable.
 - Un defaut d'organe ne se corrige pas dans le perimetre d'un autre
   workspace : on **signale**, on ne touche pas.
 - Une **attente** (CI, review, DWELL, merge, reponse d'une autre lane)
