@@ -22,7 +22,7 @@ Toute série, pas seulement `IIT/` — le défaut existe partout (« un notebook
 
 ## Porte de sortie (faux positif assumé)
 
-Une **copie pédagogique déclarée** (montrer comment marche Dung en 30 lignes) est légitime : elle se déclare par **une phrase dans le body** (« copie pédagogique déclarée, motif : … ») et satisfait alors les questions 1-2 par construction. Jamais de skip silencieux ; une copie déclarée qui **dure** (plusieurs notebooks consommateurs) devient une extraction à demander à la série source (question 3).
+Une **copie pédagogique déclarée** (montrer comment marche Dung en quelques lignes) est légitime : elle se déclare par **une phrase dans le body** (« copie pédagogique déclarée, motif : … ») et satisfait alors les questions 1-2 par construction. Jamais de skip silencieux ; une copie déclarée qui **dure** (plusieurs notebooks consommateurs) devient une extraction à demander à la série source (question 3).
 
 ## Organe
 
