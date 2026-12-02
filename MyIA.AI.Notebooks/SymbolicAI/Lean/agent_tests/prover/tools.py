@@ -2393,7 +2393,7 @@ class TacticTools:
             self._probe_goal_cache[cache_key] = result
         return result
 
-    def compile(self, check_axioms: bool = False) -> str:
+    def compile(self, check_axioms: bool = False, *, force: bool = False) -> str:
         """3-level verification: build SUCCESS + sorry count delta + axiom whitelist.
 
         Level 1: lake build succeeds (no errors)
@@ -2402,6 +2402,7 @@ class TacticTools:
 
         Args:
             check_axioms: If True, run Level 3 axiom check after successful build
+            force: Recompile même à contenu identique pour une vérification indépendante.
         """
         from .verifier import get_verifier
         if not self._filepath:
@@ -2439,7 +2440,7 @@ class TacticTools:
             and not getattr(self, "_last_compile_timed_out", False)
         )
         result = verifier.verify_project_file(
-            relative_path, force=not _content_unchanged
+            relative_path, force=(force or not _content_unchanged)
         )
         if _target_sha is not None:
             self._last_compile_sha = _target_sha
@@ -2644,6 +2645,8 @@ class TacticTools:
             # never via error_count alone.
             "wall_clock_timeout": wall_clock_timeout,
             "timeout_s": timeout_s,
+            "organ_refused": bool(result.get("organ_refused", False)),
+            "organ_refused_reason": result.get("organ_refused_reason"),
         }, ensure_ascii=False)
 
     def verify_sorry_replacement(self, tactic: str) -> str:
@@ -2680,16 +2683,29 @@ class TacticTools:
             note = (f"Compiles but sorry count did not decrease "
                     f"({original_count} -> {sorry_count}): NOT a completed "
                     f"proof — the tactic is or leaves a sorry placeholder.")
+        # #24581: absence de verdict -- la sonde n'a rien evalue (organe
+        # refuse, budget horloge, echec sans sortie). Le payload le dit en
+        # clair : lu comme « tactique refutee », l'agent reecrit une tactique
+        # qui n'a jamais ete testee.
+        verdict_absent = result.get("verdict_absent")
+        organ_refused = bool(result.get("organ_refused"))
+        if verdict_absent and note is None:
+            note = (f"NO COMPILE VERDICT ({verdict_absent}): the probe build "
+                    f"did not run to a verdict. The tactic is neither "
+                    f"confirmed nor refuted -- do not rewrite it, retry once "
+                    f"the build is admitted again.")
 
         if self._trace:
             self._trace.log(
                 agent="TacticAgent", role="sorry_verify",
                 content=(f"tactic={tactic[:80]} -> compiles={probe_compiles} "
-                         f"eliminated={sorry_eliminated}"),
+                         f"eliminated={sorry_eliminated}"
+                         + (f" NO_VERDICT({verdict_absent})" if verdict_absent else "")),
                 duration_s=duration, tool_name="verify_sorry_replacement",
                 tool_result=(f"success={sorry_eliminated}, "
                              f"probe_compiles={probe_compiles}, "
-                             f"sorry_count={sorry_count}"),
+                             f"sorry_count={sorry_count}, "
+                             f"organ_refused={organ_refused}"),
             )
 
         return json.dumps({
@@ -2701,6 +2717,9 @@ class TacticTools:
             "residual_goals": result.get("residual_goals", []),
             "sorry_count": sorry_count,
             "time_s": round(duration, 2),
+            "verdict_absent": verdict_absent,
+            "organ_refused": organ_refused,
+            "organ_refused_reason": result.get("organ_refused_reason"),
         }, indent=2, ensure_ascii=False)
 
     def _count_sorry_after_replacement(self, tactic: str) -> int:

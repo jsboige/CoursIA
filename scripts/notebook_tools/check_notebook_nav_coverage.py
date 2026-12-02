@@ -233,6 +233,53 @@ def _new_deficit(report, baseline):
     return new_folders, new_notebooks
 
 
+def _changed_since(base):
+    """Chemins changes entre `base` et HEAD (`git diff --name-only base...HEAD`).
+
+    Meme diff que les gardes soeurs (`check_notebook_navlinks._changed_since`) :
+    c'est le checker qui le calcule, la voie rapide n'a donc pas de jeton de
+    liste a fournir. Git en echec = diff inconnu = ensemble vide, fail-closed.
+    """
+    proc = subprocess.run(
+        ["git", "-c", "core.quotePath=false", "diff", "--name-only", f"{base}...HEAD"],
+        cwd=REPO_ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace",
+    )
+    if proc.returncode != 0:
+        print(f"WARN: git diff {base}...HEAD en echec, diff inconnu (fail-closed) : "
+              f"{proc.stderr.strip()}", file=sys.stderr)
+        return set()
+    return {line.strip() for line in proc.stdout.splitlines() if line.strip()}
+
+
+def _partition_new_by_diff(new_notebooks, diff, notebooks_root):
+    """(bloquants, avertissements) sur les NEW selon l'imputabilite au diff.
+
+    Imputable = le carnet en deficit est dans le diff : la PR qui touche ce
+    carnet peut lui retirer sa barre. Un NEW sur un carnet hors diff n'est pas
+    le fait de cette PR (degradation de baseline deja assumee par une autre
+    lane, ou entree simultanee d'un merge tiers) : il est signale, il ne
+    bloque pas.
+
+    Meme decision que `check_notebook_navlinks._partition_new_by_diff` (forme
+    transposable de la decision c.5854935546). Diff vide = fail-closed : tout
+    NEW bloque.
+
+    Le chemin du finding est relatif a `MyIA.AI.Notebooks` ; le diff est
+    relatif a la racine du depot : la comparaison se fait sur le chemin
+    REPO-complet, sinon aucun carnet ne serait jamais imputable et le garde
+    ne bloquerait jamais rien.
+    """
+    prefix = notebooks_root.relative_to(REPO_ROOT).as_posix()
+    blocking, warning = [], []
+    for rel in new_notebooks:
+        complet = f"{prefix}/{rel}" if prefix else rel
+        if not diff or complet in diff:
+            blocking.append(rel)
+        else:
+            warning.append(rel)
+    return blocking, warning
+
+
 def _git_provenance(baseline_path=None):
     """Provenance de l'arbre qui ecrit le baseline (#22121).
 
@@ -356,6 +403,14 @@ def main(argv=None):
                         help="Chemin du baseline (defaut : scripts/tests/...).")
     parser.add_argument("--check", action="store_true",
                         help="Cliquet : code 1 si un carnet entre dans le deficit.")
+    parser.add_argument("--diff-base", metavar="REF", dest="diff_base",
+                        help="Avec --check : limite la portee bloquante au diff "
+                             "(`git diff --name-only REF...HEAD`). Un deficit "
+                             "nouveau dans un carnet touche par la PR bloque ; "
+                             "un deficit nouveau HORS diff est signale sans "
+                             "bloquer (il n'est pas imputable a cette PR). "
+                             "Meme forme que les gardes soeurs "
+                             "check_notebook_navlinks / check_notebook_nav_chain.")
     parser.add_argument("--max-list", type=int, default=8, metavar="N",
                         help="Carnets affiches par dossier (defaut : 8).")
     parser.add_argument("--json", action="store_true", help="Sortie JSON.")
@@ -404,6 +459,21 @@ def main(argv=None):
                 print(f"  {rel}", file=sys.stderr)
 
     if args.check and new_notebooks:
+        if args.diff_base:
+            diff = _changed_since(args.diff_base)
+            blocking, warning = _partition_new_by_diff(
+                new_notebooks, diff, NOTEBOOKS_ROOT)
+            if warning and not args.quiet:
+                print(f"WARN: {len(warning)} carnet(s) en deficit nouveau(s) "
+                      f"HORS diff (non imputables a cette PR, ne bloquent pas) :",
+                      file=sys.stderr)
+                for rel in warning[: args.max_list]:
+                    print(f"  {rel}", file=sys.stderr)
+            if not blocking:
+                return 0
+            if not args.quiet:
+                print(f"FAIL: {len(blocking)} carnet(s) en deficit nouveau(s) "
+                      f"vs baseline (imputables a cette PR)")
         return 1
     return 0
 
