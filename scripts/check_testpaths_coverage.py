@@ -261,6 +261,15 @@ WORKFLOW_COVERAGE: dict[str, list[str]] = {
         # cible-fichier jouee, le dir prosody_lab/tests (test_onset_chunk.py
         # seul, non joue) reste du ressort du volet A.
         "MyIA.AI.Notebooks/GenAI/Audio/04-Applications/v4/prosody_lab/test_bake_bank.py",
+        # #11556 : le temoin du canal de negociation de capacites (port
+        # Python cote agent contre implementation TypeScript du fork). Il
+        # vit dans notebooks/helpers/, hors de tout dir de tests joue par
+        # defaut : sans cible litterale, le ratchet inventaire #25366 T4 le
+        # signalait « non collecte » — NOUVEAU, donc rouge. Cable des deux
+        # cotes (bloc pytest partage + ce dict), jamais ajoute a la
+        # baseline de dette : hermetique (stdlib + pytest, zero reseau,
+        # zero appel au proxy), 20 tests verts mesures en local (0,09 s).
+        "MyIA.AI.Notebooks/GenAI/Vibe-Coding/Claudish/notebooks/helpers/test_claudish_needs.py",
         # agent_tests : le dict declarait deja test_bg_tree_lock.py et
         # test_prover_forensic_guards.py ; le run joue trois fichiers de plus.
         "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_prover_guards.py",
