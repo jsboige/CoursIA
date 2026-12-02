@@ -29,7 +29,7 @@ les précédentes — le contrôle est le même, et il est vert.
 | `game_theory_lean` | v4.33.0 | 1 (stretch Folk, #4880) | StableMarriage + CooperativeGames + RepeatedGames + Swaps + Abstraction + ProgramGames + StackelbergBilevel + CongestionGames + LegalLoophole (54 `.lean` FR+EN, lakefile et umbrellas compris ; `SocialChoice` en est ressorti, #24183 T3) | COMPLET (EPIC #4365) |
 | `SocialChoice/social_choice_core_lean` | v4.33.0 | 0 | SocialChoice : 10 FR + 9 `_en` + umbrella + 1 smoke (22 `.lean`, lakefile compris) ; 129 théorèmes/lemmes (modules FR, mesurés par le capstone GT-21) | COMPLET — lake autonome depuis #24183 (T3) ; CI clé `socialchoicecore` |
 | `lean_game_defs` | v4.33.0 | 0 | 12 (6 FR + 6 `_en`) | COMPLET (defs partagés) |
-| `lean_game_defs_ext` | v4.33.0 | 0 | Bayesian/* 24 (12 FR + 12 `_en`) + 2 umbrellas | COMPLET |
+| `lean_game_defs_ext` | v4.35.0 | 0 | 29 (15 FR + 14 `_en`) | COMPLET |
 | `minimax_lean` | v4.33.0 | 0 | ZeroSum + Concavity + SionApplication (+ `_en`) | COMPLET |
 | `assignment_lean` | v4.33.0 | 0 | Definitions / Duality / KuhnMunkres / Optimality (+ `_en`) | COMPLET (#12598) |
 | `asymmetric_information_lean` | v4.33.0 | 0 | Lemons / Signaling / Screening / MiyazakiWilson / BayesianLink (+ `_en`) | COMPLET (Epic #12844) |
@@ -242,7 +242,7 @@ Folk (`folk_theorem_discounted`) porte 1 sorry stretch, toléré au titre de #48
 
 **Séparation par design + condition de réveil** : la base (définitions introductives) et l'ext (preuve, vendore ses propres defs) restent **tenus séparés par design** ; leur seul nom commun, `externalRegret` (signatures distinctes Float/Int), est une **collision dormante** (aucun consommateur n'importe les deux). **Le premier carnet ou lake qui importera les deux lakes renomme d'abord `externalRegret` côté ext (`bayesianExternalRegret`)** — décision ai-01 2026-11-02 (c2756, mesure 0/242 Bayesian + 1/39 Regret, i.e. symboles de l'ext déjà présents dans la base : 0 sur 242 Bayesian, 1 sur 39 Regret — le seul `externalRegret`).
 
-**Toolchain** : v4.33.0 | **Dépendances** : Lean core (sans Mathlib)
+**Toolchain** : v4.35.0 | **Dépendances** : Lean core (sans Mathlib)
 
 | Fichier (FR + jumeau `_en`) | sorry | Description |
 |---------------------------|-------|-------------|
