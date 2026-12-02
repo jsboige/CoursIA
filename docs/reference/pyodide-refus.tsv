@@ -539,7 +539,9 @@ MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-20-ML-Regression-Prediction.ipynb	Py
 MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-20b-Regression-Trading-Signals-Python.ipynb	Python	import_absent,suffisance	import_absent=AlgorithmImports;suffisance=hors_serie:dm_test : module hors serie non livre par le bundle;absent_distribution:seaborn : absent de la distribution
 MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-20c-Regression-Canonical-Anchoring-Python.ipynb	Python	suffisance	suffisance=hors_serie:dm_test : module hors serie non livre par le bundle
 MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-21-Portfolio-Optimization-ML.ipynb	Python	import_absent,suffisance	import_absent=AlgorithmImports;suffisance=absent_distribution:seaborn : absent de la distribution
-MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-22-Deep-Learning-LSTM.ipynb	Python	gpu,import_absent	gpu=torch,torch.nn,torch.optim,torch.utils.data,usage CUDA explicite;import_absent=AlgorithmImports
+MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-22-Deep-Learning-LSTM.ipynb	Python	gpu	gpu=torch,torch.nn,torch.optim,torch.utils.data,usage CUDA explicite
+MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-22b-TimeMixer-Benchmark-Deployment-Python.ipynb	Python	gpu,import_absent	gpu=torch,torch.nn,torch.optim,torch.utils.data,usage CUDA explicite;import_absent=AlgorithmImports
+MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-22c-Regime-Substrates-Python.ipynb	Python	gpu	gpu=torch,torch.nn,torch.optim,torch.utils.data,usage CUDA explicite
 MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-23-State-Space-Models.ipynb	Python	gpu,import_absent	gpu=torch,torch.nn,torch.nn.functional,torch.utils.data,usage CUDA explicite;import_absent=AlgorithmImports
 MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-23b-PatchTST-iTransformer.ipynb	Python	gpu	gpu=torch,torch.nn,torch.nn.functional
 MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-23c-TimesFM-Foundation-Models.ipynb	Python	suffisance	suffisance=absent_distribution:timesfm : absent de la distribution
