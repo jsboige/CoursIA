@@ -2875,21 +2875,33 @@ def test_twin_arbre_de_fusion_illisible_is_fail_closed(tmp_path):
 # --- 5bis.ter. attestation jumelle decrivant l'arbre de fusion (#28202) --------
 
 
-def _attestation_payload(verdict: str, reason: str) -> str:
-    """Rapport JSON de l'organe d'attestation, forme reelle."""
-    return json.dumps({
+def _attestation_payload(
+    verdict: str, reason: str, remedy: str | None = None
+) -> str:
+    """Rapport JSON de l'organe d'attestation, forme reelle.
+
+    `remedy=None` : la forme d'avant #28892 (organe sans cle `remedy`). Une
+    chaine : le geste que l'organe joint a un sha atteste qui differe du blob
+    de l'arbre de fusion.
+    """
+    pair = {
+        "pair": "sw-5-linked-data",
+        "verdict": verdict,
+        "attestation": "0012-2026-09-25-lane.yaml",
+        "details": [reason],
+    }
+    rapport = {
         "verdict": verdict,
         "base": "origin/main",
         "head": HEAD,
         "tree": "a" * 40,
-        "pairs": [{
-            "pair": "sw-5-linked-data",
-            "verdict": verdict,
-            "attestation": "0012-2026-09-25-lane.yaml",
-            "details": [reason],
-        }],
+        "pairs": [pair],
         "reason": f"sw-5-linked-data {verdict} : {reason}",
-    })
+    }
+    if remedy is not None:
+        pair["diverged"] = ["csharp"] if remedy else []
+        rapport["remedy"] = remedy
+    return json.dumps(rapport)
 
 
 def test_twin_attestation_mismatch_skips(tmp_path):
@@ -2947,6 +2959,66 @@ def test_twin_attestation_organ_not_called_when_registry_untouched(tmp_path):
     rc, lines, _ = run_organ(tmp_path, runner)
     assert lines[0]["verdict"] == "would-merge"
     assert not any("check_twin_attestation_squash.py" in f for f in runner.flat())
+
+
+#: Le geste joint par l'organe sur un ecart de blob (#28892), forme reelle
+#: produite par `check_twin_attestation_squash._remedy` : rafraichir, relire la
+#: parite, re-attester. Le texte exact vient du gabarit de l'organe de parite ;
+#: la porte ne fait que le transporter, ce que ces temoins verifient.
+REMEDE = (
+    "rafraichir la branche sur main (gh pr update-branch), relire la parite "
+    "sur le carnet fusionne, puis "
+    'python scripts/notebook_tools/check_twin_parity.py --update --pair '
+    '"sw-5-linked-data" --by "<machine:workspace>"'
+)
+
+
+def test_twin_attestation_mismatch_refuse_avant_la_fusion_et_nomme_la_reattestation(
+        tmp_path):
+    """Cas fondateur #28892, au niveau de la porte : l'attestation est EXACTE
+    pour la branche, et `main` a modifie le meme carnet depuis la base. En mode
+    execution, la PR n'est PAS fusionnee, et le motif porte la commande de
+    re-attestation a lancer sur la branche rafraichie.
+
+    Sans elle, la lane lit « atteste X / arbre de fusion Y » et n'a pas le
+    geste -- c'est l'etat qui a laisse #28532 rougir `main` le 27/11.
+    """
+    reason = "python_sha atteste aaaaaaaaaaaa / arbre de fusion bbbbbbbbbbbb"
+    payload = _attestation_payload("MISMATCH", reason, REMEDE)
+    view = default_view(files=(TWIN_FILE,))
+    runner = ScriptedRunner(views={123: view}, attest_rc=1, attest_stdout=payload)
+    rc, lines, _ = run_organ(tmp_path, runner, extra=("--apply",))
+    assert rc == 0
+    assert lines[0]["verdict"] == "skipped"
+    motif = lines[0]["reason"]
+    assert motif.startswith("twin-attestation-mismatch:")
+    assert "sw-5-linked-data" in motif
+    assert motif.endswith(" -- " + REMEDE)
+    assert 'check_twin_parity.py --update --pair "sw-5-linked-data"' in motif
+    assert not any(c[:3] == ["gh", "pr", "merge"] for c in runner.cmds())
+    # Le temoin du temoin : sans le defaut, la MEME PR est fusionnee en mode
+    # execution -- le refus vient bien de l'attestation, pas d'une autre porte.
+    propre = ScriptedRunner(views={123: view}, attest_rc=0)
+    run_organ(tmp_path, propre, extra=("--apply",))
+    assert any(c[:3] == ["gh", "pr", "merge"] for c in propre.cmds())
+
+
+def test_twin_attestation_defaut_sans_remede_ne_nomme_aucune_commande(tmp_path):
+    """Un defaut qui ne se repare pas par une re-attestation (NODESC, conflit,
+    cote non declare) ne porte aucun `remedy` : le motif reste celui d'avant,
+    sans geste ajoute."""
+    payload = _attestation_payload(
+        "NODESC", "descripteur illisible dans l'arbre de fusion", ""
+    )
+    view = default_view(files=(TWIN_FILE,))
+    runner = ScriptedRunner(views={123: view}, attest_rc=1, attest_stdout=payload)
+    rc, lines, _ = run_organ(tmp_path, runner, extra=("--apply",))
+    assert lines[0]["verdict"] == "skipped"
+    assert lines[0]["reason"] == (
+        "twin-attestation-nodesc:sw-5-linked-data NODESC : "
+        "descripteur illisible dans l'arbre de fusion"
+    )
+    assert not any(c[:3] == ["gh", "pr", "merge"] for c in runner.cmds())
 
 
 def test_twin_collision_avec_une_pr_ouverte_skips(tmp_path):

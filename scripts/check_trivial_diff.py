@@ -145,9 +145,67 @@ def find_written_exception(body: str | None) -> str | None:
     return None
 
 
+def _campaign_issue_numbers(body: str | None, title: str | None = None) -> set[int]:
+    """Issue IDs explicitly linked to this PR, including its title scope."""
+    text = f"{title or ''}\n{body or ''}"
+    pattern = re.compile(
+        r"(?im)^\s*(?:Part of|Closes|Fixes|Resolves|See)\s+#(\d+)\b"
+        r"|^[^\n]*\([^\n)]*?#(\d+)[^\n)]*\)\s*:"
+    )
+    return {int(a or b) for a, b in pattern.findall(text)}
+
+
 def assess(body: str | None, additions: int | None, deletions: int | None,
-           changed_files: int | None) -> dict:
-    """Render the triviality verdict. Never raises on assessable input."""
+           changed_files: int | None, *, campaign_prs: list[dict] | None = None,
+           title: str | None = None) -> dict:
+    """Render triviality and repeated-campaign advisories; unknown data stays unknown."""
+    tag = parse_grain_tag(body)
+    current_issues = _campaign_issue_numbers(body, title)
+    current_lane = (tag or {}).get("lane")
+    current_lines = (int(additions) + int(deletions)
+                     if additions is not None and deletions is not None else None)
+    campaign_matches_by_issue: dict[int, list[dict]] = {n: [] for n in current_issues}
+    if (current_lane and current_issues and current_lines is not None
+            and changed_files is not None and int(changed_files) > 0):
+        for candidate in campaign_prs or []:
+            candidate_tag = parse_grain_tag(candidate.get("body"))
+            candidate_lines = candidate.get("changed_lines")
+            candidate_issue_numbers = _campaign_issue_numbers(
+                candidate.get("body"), candidate.get("title"))
+            if (candidate.get("number") is not None
+                    and candidate_tag and candidate_tag.get("lane") == current_lane
+                    and candidate_lines is not None
+                    and 0 <= int(candidate_lines) <= TRIVIAL_CHANGED_LINES):
+                for issue_number in current_issues.intersection(candidate_issue_numbers):
+                    campaign_matches_by_issue[issue_number].append(
+                        {"number": int(candidate["number"]),
+                         "changed_lines": int(candidate_lines)})
+    issue_with_campaign = next(
+        (n for n, matches in sorted(campaign_matches_by_issue.items()) if len(matches) >= 2),
+        None,
+    )
+    campaign_matches = campaign_matches_by_issue.get(issue_with_campaign, []) if issue_with_campaign else []
+    campaign_thin = current_lines is not None and current_lines <= TRIVIAL_CHANGED_LINES \
+        and len(campaign_matches) >= 2
+
+    campaign_signal = {
+        "campaign_issue_numbers": sorted(current_issues),
+        "matched_issue": issue_with_campaign,
+        "same_lane_small_prs": sorted(campaign_matches, key=lambda x: x["number"]),
+        "repeated_campaign": campaign_thin,
+    }
+
+    def with_campaign(verdict: dict) -> dict:
+        verdict["campaign_thin"] = campaign_signal
+        if campaign_thin:
+            verdict["campaign_thin_reason"] = (
+                f"lane {current_lane} porte deja {len(campaign_matches)} autres PRs "
+                f"de <= {TRIVIAL_CHANGED_LINES} lignes liees a l'issue #{issue_with_campaign}; "
+                "regrouper ce geste en fournee. Advisory seulement."
+            )
+            verdict["verdict"] = "campaign-thin"
+        return verdict
+
     tag = parse_grain_tag(body)
 
     # `empty` is checked BEFORE the tag gate on purpose (#17359): the
@@ -161,17 +219,14 @@ def assess(body: str | None, additions: int | None, deletions: int | None,
     # verdict (which never reads it), and `unknown` there would silence the
     # #15740 warning that this organ already owes.
     if changed_files is not None and int(changed_files) == 0:
-        return {
+        return with_campaign({
             "verdict": "empty",
             "signals": {"empty_diff": True},
             "tier": (tag or {}).get("tier"),
             "genre": (tag or {}).get("genre"),
             "lane": (tag or {}).get("lane"),
             "changed_files": 0,
-            "changed_lines": (
-                int(additions) + int(deletions)
-                if additions is not None and deletions is not None else None
-            ),
+            "changed_lines": current_lines,
             "reason": (
                 "la PR ne livre RIEN : changed_files=0, le diff net contre le "
                 "merge-base est vide, quel que soit le genre, le domaine ou "
@@ -183,19 +238,19 @@ def assess(body: str | None, additions: int | None, deletions: int | None,
                 "restaurer le livrable, OU fermer la PR en l'ecrivant. "
                 "Le verdict est ADVISORY (#15740 : « lever un warning »)."
             ),
-        }
+        })
 
     if tag is None or tag.get("genre") is None:
-        return {
+        return with_campaign({
             "verdict": "unknown",
             "reason": "pas de tag Grain lisible -- variation-tag-required garde ce defaut ; rien a mesurer ici.",
-        }
+        })
 
     if additions is None or deletions is None:
-        return {
+        return with_campaign({
             "verdict": "unknown",
             "reason": "stats de diff absentes -- jamais de verdict sur une absence de donnee (#14849).",
-        }
+        })
 
     changed_lines = int(additions) + int(deletions)
     exception_line = find_written_exception(body)
@@ -235,7 +290,7 @@ def assess(body: str | None, additions: int | None, deletions: int | None,
             legs.append(f"diff de {changed_lines} lignes changees (> {TRIVIAL_CHANGED_LINES})")
         reason = "pas trivial : " + " ; ".join(legs) + "."
 
-    return {
+    return with_campaign({
         "verdict": "trivial" if trivial else "ok",
         "signals": signals,
         "tier": tag.get("tier"),
@@ -245,7 +300,7 @@ def assess(body: str | None, additions: int | None, deletions: int | None,
         "changed_files": changed_files,
         "bar": TRIVIAL_CHANGED_LINES,
         "reason": reason,
-    }
+    })
 
 
 def _parse_stats(raw: str) -> tuple[int | None, int | None, int | None]:
@@ -262,7 +317,17 @@ def main(argv: list[str] | None = None) -> int:
     mode.add_argument("--pr-json", help="payload gh pr view --json body,additions,deletions,changedFiles")
     mode.add_argument("--body-file", help="body text file (mode controles/tests)")
     p.add_argument("--stats", help="additions,deletions,changed_files (avec --body-file)")
+    p.add_argument("--campaign-prs-file", help="JSON des autres PRs ouvertes de la meme campagne")
     args = p.parse_args(argv)
+    campaign_prs = []
+    if args.campaign_prs_file:
+        try:
+            raw_campaign_prs = json.loads(
+                Path(args.campaign_prs_file).read_text(encoding="utf-8"))
+            if isinstance(raw_campaign_prs, list):
+                campaign_prs = raw_campaign_prs
+        except (OSError, json.JSONDecodeError):
+            campaign_prs = []
 
     if args.pr_json:
         try:
@@ -271,15 +336,18 @@ def main(argv: list[str] | None = None) -> int:
             print(json.dumps({"verdict": "unknown", "reason": f"pr-json illisible : {exc}"}))
             return 0
         body = payload.get("body")
+        title = payload.get("title")
         additions = payload.get("additions")
         deletions = payload.get("deletions")
         files_field = payload.get("changedFiles")
         changed_files = len(files_field) if isinstance(files_field, list) else files_field
     else:
         body = Path(args.body_file).read_text(encoding="utf-8")
+        title = None
         additions, deletions, changed_files = _parse_stats(args.stats or "")
 
-    verdict = assess(body, additions, deletions, changed_files)
+    verdict = assess(body, additions, deletions, changed_files,
+                     campaign_prs=campaign_prs, title=title)
     print(json.dumps(verdict, ensure_ascii=False, indent=2))
     return 0
 

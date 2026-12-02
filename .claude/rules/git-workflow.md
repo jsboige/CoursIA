@@ -50,21 +50,12 @@ The lister `python scripts/ci/list_scope_swallowed_issues.py` (`--json`, `--all-
   - `gh pr update-branch` **avec résolution de conflit** : **ré-armé** — l'arbre diffère de l'auto-merge.
   - rebase : **ré-armé** — fail-closed.
   - commit de contenu ordinaire : **ré-armé** — la tête change de date.
-- **`update-branch` tue AUSSI le dossier de prévalidation** : il change la tête, donc le contrat exact-head (`[ADJOINT PREFLIGHT]`, empreinte `surfaces-sha256`, comptes `diff-files`/`additions`) est **périmé à la seconde**, et `check_adjoint_prevalidation.py` rend `head is stale` / `discussion surfaces changed` : [prevalidation-dossier-order-detail.md §1-§3](../../docs/reference/prevalidation-dossier-order-detail.md).
-
-  **L'ordre qui sort de la boucle — le dossier vient APRÈS la stabilisation de la branche, jamais avant :**
-
-  1. la lane `update-branch` si elle doit récupérer `main` ;
-  2. on laisse les checks se ré-agréger à la nouvelle tête, puis **on rejoue** le job si besoin — personne ne re-pousse. Le plancher DWELL n'a **pas** été ré-armé par un `update-branch` sans conflit ; il ne l'est que par une **résolution manuelle de conflit**, cas où l'attente de 120 min redevient réelle ;
-  3. **alors** l'adjoint écrit le dossier, à la tête exacte ;
-  4. le coordinateur merge **immédiatement**, et **la branche est gelée entre 3 et 4**.
-
-  La forme **opérationnelle** du contrat exact-head vit dans [`coordinate/SKILL.md`](../skills/coordinate/SKILL.md) (« un changement de head ou de surface le perime ») et n'est **pas** reformulée ici : [prevalidation-dossier-order-detail.md](../../docs/reference/prevalidation-dossier-order-detail.md).
+- **`update-branch` périme tout dossier exact-head** (`[ADJOINT PREFLIGHT]`) : stabiliser la branche, **puis** écrire le dossier à la tête exacte, **puis** merger aussitôt, branche gelée entre les deux. Ordre détaillé : [détail](../../docs/reference/git-workflow-detail.md#slim-29600-dossier-ordre).
 - **`--force-with-lease` plutôt que `--force`** ([détail §1](../../docs/reference/git-workflow-detail.md)).
 - **Jamais de `reset --hard`** sur `main` ni sur une branche partagée.
 - **Un secret déjà commité ne se répare PAS par réécriture d'historique** : branche propre + cherry-pick, et **rotation de la clé** (cf [secrets-hygiene.md](secrets-hygiene.md) règle 5).
 
-**`allow_force_pushes` n'est PAS lisible sans droit admin** : un 404 sur `branches/main/protection` est **une question, pas une absence mesurée** (#9991) ; ce qu'une lane peut vérifier sans admin, c'est le **comportement** — un `push --force` sur `main` est rejeté par le serveur ([détail §1](../../docs/reference/git-workflow-detail.md)).
+**`allow_force_pushes` n'est pas lisible sans droit admin** : un 404 sur `branches/main/protection` est une question, pas une absence mesurée (#9991) ; [détail](../../docs/reference/git-workflow-detail.md#slim-29600-allow-force-pushes).
 
 ---
 
