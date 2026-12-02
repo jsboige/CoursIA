@@ -7,7 +7,7 @@ La famille Python se lit sur la langue declaree (`language_info.name`), le nom d
 noyau ne servant que de repli : un carnet sans langue ni noyau Python n'est pas
 compte -- le census ne suppose pas Python par defaut. Le compte d'une serie peut
 donc etre inferieur au nombre de fichiers `.ipynb` qu'elle contient.
-Census : **1522** carnets Python, **605** eligibles, **917** refuses.
+Census : **1525** carnets Python, **606** eligibles, **919** refuses.
 
 Source de verite des paquets : `pyodide-lock.json` (ABI 2026_0, Python 3.14.2, wasm32, emscripten_5_0_3 ; 357 paquets),
 commite avec le rapport (`docs/reference/pyodide-lock.json`), ainsi que le cache des sondes
@@ -80,7 +80,7 @@ accessibles en local avec `--detail-cle` (sortie a ne pas committer).
 | Causalite | 12 | 2 | 10 | 1 | 0 | 1 | 0 | 9 |
 | Chaines | 16 | 16 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Coalitions | 4 | 2 | 2 | 0 | 0 | 0 | 2 | 1 |
-| Complexity | 36 | 31 | 5 | 0 | 0 | 0 | 2 | 3 |
+| Complexity | 37 | 32 | 5 | 0 | 0 | 0 | 2 | 3 |
 | Compression | 13 | 10 | 3 | 1 | 0 | 0 | 0 | 2 |
 | Constructeur | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 |
 | DataScienceWithAgents | 110 | 40 | 70 | 45 | 5 | 3 | 26 | 28 |
@@ -99,7 +99,7 @@ accessibles en local avec `--detail-cle` (sortie a ne pas committer).
 | InformationTheory | 3 | 3 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Integrales | 4 | 4 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Jauge | 5 | 4 | 1 | 1 | 0 | 0 | 0 | 0 |
-| Lean | 138 | 110 | 28 | 1 | 5 | 4 | 12 | 18 |
+| Lean | 137 | 109 | 28 | 1 | 5 | 4 | 12 | 18 |
 | ML-Training-Pipeline | 18 | 11 | 7 | 0 | 0 | 0 | 1 | 7 |
 | ML.Net | 15 | 12 | 3 | 1 | 0 | 0 | 2 | 2 |
 | Metajeux | 7 | 5 | 2 | 1 | 0 | 0 | 1 | 0 |
@@ -121,7 +121,7 @@ accessibles en local avec `--detail-cle` (sortie a ne pas committer).
 | Plateformes-Conversationnelles | 28 | 8 | 20 | 0 | 19 | 18 | 2 | 17 |
 | PostTraining | 37 | 4 | 33 | 29 | 2 | 1 | 12 | 20 |
 | PyMC | 20 | 0 | 20 | 0 | 0 | 0 | 1 | 20 |
-| Python | 72 | 15 | 57 | 15 | 4 | 4 | 40 | 30 |
+| Python | 74 | 15 | 59 | 15 | 4 | 4 | 42 | 30 |
 | RAG-et-Memoire-Semantique | 14 | 0 | 14 | 4 | 1 | 5 | 3 | 14 |
 | Reseau-Electrique-Intelligent | 2 | 1 | 1 | 0 | 0 | 0 | 1 | 0 |
 | SMT | 25 | 0 | 25 | 0 | 0 | 0 | 24 | 2 |
@@ -138,6 +138,7 @@ accessibles en local avec `--detail-cle` (sortie a ne pas committer).
 | Vibe-Coding | 6 | 5 | 1 | 0 | 0 | 0 | 0 | 1 |
 | Video | 23 | 3 | 20 | 16 | 11 | 14 | 6 | 19 |
 | _research | 1 | 0 | 1 | 1 | 1 | 1 | 0 | 1 |
+| demos/agent-artiste | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 |
 | docker-configurations/notebook-runner | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 |
 | gateway | 4 | 0 | 4 | 0 | 0 | 0 | 3 | 1 |
 | kelly_lean | 5 | 5 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -167,7 +168,7 @@ disait. Le comptage avant/apres est donc sur la meme population :
 
 | Mesure | Avant | Apres |
 |---|---:|---:|
-| Carnets eligibles | 818 | 605 |
+| Carnets eligibles | 819 | 606 |
 
 Le detail des dependances est dans le fichier `pyodide-refus.tsv` (colonne `suffisance`).
 
@@ -265,6 +266,7 @@ Le detail des dependances est dans le fichier `pyodide-refus.tsv` (colonne `suff
 | `MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-07c-LeBilanMathocalypse-Python.ipynb` | Complexity | python3 | - | - |
 | `MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-08d-IndependanceProuvee-BusyBeaver-Covering-Python.ipynb` | Complexity | python3 | - | - |
 | `MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-08e-NF-MachinesCompteARebours-Python.ipynb` | Complexity | python3 | - | - |
+| `MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-08f-Independance-Arithmetique-BusyBeaver-Lean-Python.ipynb` | Complexity | python3 | - | - |
 | `MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-01-ShannonFano-Prefixe-Python.ipynb` | Compression | python3 | matplotlib==3.10.8, numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-02-HuffmanCanonique-Python.ipynb` | Compression | python3 | matplotlib==3.10.8 | - |
 | `MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-03-LZ77-Python.ipynb` | Compression | python3 | matplotlib==3.10.8 | - |
@@ -486,7 +488,6 @@ Le detail des dependances est dans le fichier `pyodide-refus.tsv` (colonne `suff
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-29-Capstone-Langlands-Python.ipynb` | Lean | python3 | - | - |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-37-Capstone-Serre100.ipynb` | Lean | python3-lean | - | - |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-38-Capstone-Geometry-Lean-Python.ipynb` | Lean | python3 | numpy==2.4.6, sympy==1.14.0 | - |
-| `MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-42-Independance-Arithmetique-BusyBeaver-Lean.ipynb` | Lean | python3 | - | - |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-43-Borne-Couverture-C24-14-4-Lean.ipynb` | Lean | python3 | - | - |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-01-Descente-Budget-Lean-Python.ipynb` | Lean | python3 | - | - |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-04-Capstone-Digestion-Python.ipynb` | Lean | python3 | numpy==2.4.6 | - |
@@ -762,6 +763,7 @@ Le detail des dependances est dans le fichier `pyodide-refus.tsv` (colonne `suff
 | `MyIA.AI.Notebooks/GenAI/Video/01-Foundation/01-1b-Video-Slideshow-Bonus.ipynb` | Video | python3 | imageio==2.37.3, matplotlib==3.10.8, numpy==2.4.6, pillow==12.2.0 | - |
 | `MyIA.AI.Notebooks/GenAI/Video/02-Advanced/02-6-Video-Architecture-Licensing.ipynb` | Video | python3 | - | - |
 | `MyIA.AI.Notebooks/GenAI/Video/02-Advanced/02-8-PAN2-Modele-du-Monde-GLP.ipynb` | Video | python3 | - | - |
+| `demos/agent-artiste/agent-artiste-demo.ipynb` | demos/agent-artiste | python3 | - | - |
 | `docker-configurations/notebook-runner/witness/witness-global-313.ipynb` | docker-configurations/notebook-runner | global-3.13 | - | - |
 | `docker-configurations/notebook-runner/witness/witness-python3.ipynb` | docker-configurations/notebook-runner | python3 | numpy==2.4.6, pandas==3.0.2 | - |
 | `MyIA.AI.Notebooks/QuantConnect/kelly_lean/Kelly_companion-Cotes-Dynamiques-Python.ipynb` | kelly_lean | - | matplotlib==3.10.8, numpy==2.4.6 | - |
@@ -829,7 +831,7 @@ fichier `pyodide-refus.tsv`, une ligne par carnet refuse.
 | Plateformes-Conversationnelles | cle, import_absent, reseau, suffisance | playwright.sync_api (2) |
 | PostTraining | cle, gpu, import_absent, reseau, suffisance | z3 (8), rewardspy (5), rewardspy.integrations (4), tokenizers (2), rewardspy.store (1) |
 | PyMC | import_absent, suffisance | opentelemetry (1), opentelemetry.sdk (1), opentelemetry.sdk.trace (1), opentelemetry.sdk.trace.export (1), opentelemetry.sdk.trace.export.in_memory_span_exporter (1) |
-| Python | cle, gpu, import_absent, reseau, suffisance | AlgorithmImports (40), Portfolio.MeanVarianceOptimizationPortfolioConstructionModel (1), hmmlearn (1) |
+| Python | cle, gpu, import_absent, reseau, suffisance | AlgorithmImports (42), Portfolio.MeanVarianceOptimizationPortfolioConstructionModel (1), hmmlearn (1) |
 | RAG-et-Memoire-Semantique | cle, gpu, import_absent, reseau, suffisance | faiss (1), pypdfium2 (1), tokenizers (1) |
 | Reseau-Electrique-Intelligent | import_absent | ortools.sat.python (1) |
 | SMT | import_absent, suffisance | z3 (24) |

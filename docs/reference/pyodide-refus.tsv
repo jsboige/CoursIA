@@ -525,6 +525,8 @@ MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-07-Futures-Forex.ipynb	Python	import
 MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-08-Multi-Asset-Strategies.ipynb	Python	import_absent,suffisance	import_absent=AlgorithmImports;suffisance=absent_distribution:seaborn : absent de la distribution
 MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-09-Order-Types.ipynb	Python	import_absent	import_absent=AlgorithmImports
 MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-10-Risk-Portfolio-Management.ipynb	Python	import_absent	import_absent=AlgorithmImports
+MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-10b-Portfolio-Risk-Controls.ipynb	Python	import_absent	import_absent=AlgorithmImports
+MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-10c-Risk-Models-Layered-Strategy.ipynb	Python	import_absent	import_absent=AlgorithmImports
 MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-11-Technical-Indicators.ipynb	Python	import_absent,suffisance	import_absent=AlgorithmImports;suffisance=absent_distribution:QuantConnect.Indicators : absent de la distribution;hors_serie:indicators : module hors serie non livre par le bundle;absent_distribution:seaborn : absent de la distribution
 MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-12-Backtesting-Analysis.ipynb	Python	import_absent,suffisance	import_absent=AlgorithmImports;suffisance=absent_distribution:seaborn : absent de la distribution
 MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-13-Alpha-Models.ipynb	Python	import_absent	import_absent=AlgorithmImports
