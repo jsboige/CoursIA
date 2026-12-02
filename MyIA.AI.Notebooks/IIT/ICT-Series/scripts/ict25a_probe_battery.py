@@ -363,3 +363,43 @@ def ecrire_manifeste(chemin: os.PathLike | str,
     }
     cible.write_text(json.dumps(charge, indent=2, ensure_ascii=False), encoding="utf-8")
     return cible
+
+
+def instrumenter_au_pas(*, racine: os.PathLike | str, bras: str, graine: int,
+                         etape: int, modele: str, couche: str, position: str,
+                         batterie: Sequence[Mapping[str, str]],
+                         empreinte: str, graine_batterie: int,
+                         forward: Callable[[str], np.ndarray],
+                         deja_faits: set[int] | None = None) -> dict[str, object]:
+    """Ecrit le `.npz` d'activations **d'un pas**, avec son manifeste.
+
+    C'est le contrat du §6.2 du pre-enregistrement (« un echantillonnage
+    d'activations **a chaque checkpoint** »), isole de torch : le `forward` est
+    **injecte**, donc la fonction se teste sur CPU, sans GPU.
+
+    Le pas est **idempotent** : un pas deja present dans `deja_faits` n'est
+    pas reecrit (le retour porte alors `deja_ecrit: True`). Un run qui
+    s'interrompt puis reprend ne doit donc pas ecrire deux fois le meme
+    checkpoint.
+
+    Le retour est le **bloc d'artefact** du run : les noms des deux fichiers
+    ecrits, la couche, la position et la graine de generation.
+    """
+    etape = int(etape)
+    chemin_npz = chemin_artefact(racine, bras, graine, etape)
+    chemin_manifeste = chemin_artefact(racine, bras, graine, etape, ".manifeste.json")
+    if deja_faits is not None and etape in deja_faits:
+        return {"npz": chemin_npz.name, "manifeste": chemin_manifeste.name,
+                "couche": str(couche), "position": str(position),
+                "graine_batterie": int(graine_batterie), "deja_ecrit": True}
+    echantillons = echantillonner(forward, batterie, position)
+    npz = ecrire_npz(chemin_npz, echantillons, couche=str(couche), position=position,
+                      empreinte=empreinte, graine=graine_batterie)
+    ecrire_manifeste(chemin_manifeste, echantillons, npz, bras=bras, graine=graine,
+                     etape=etape, modele=modele, couche=str(couche), position=position,
+                     empreinte=empreinte, graine_generation=graine_batterie)
+    if deja_faits is not None:
+        deja_faits.add(etape)
+    return {"npz": npz.name, "manifeste": chemin_manifeste.name,
+            "couche": str(couche), "position": str(position),
+            "graine_batterie": int(graine_batterie), "deja_ecrit": False}
