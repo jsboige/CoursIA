@@ -30,7 +30,34 @@ __all__ = [
     "avertissement_sans_checkpoint",
     "echantillonner_etape",
     "creer_callback",
+    "journaliser",
+    "message_echantillon",
 ]
+
+
+def journaliser(message: str) -> None:
+    """Ecrit une ligne de journal **dans la foullee**.
+
+    Un run GPU peut rester des heures sans ecrire : une ligne non videe
+    laisse croire a un run bloque. `flush=True` est donc la regle.
+    """
+    print(message, flush=True)
+
+
+def message_echantillon(resultat: dict, *, prefix: str, bras: str, graine: int,
+                         etape: int, instr: dict) -> str:
+    """Formate la ligne qui dit **ce qui a ete ecrit**.
+
+    Le format est unique pour les deux runners du panel : un seul organe
+    formate, donc une seule comparaison possible entre les series produites
+    par le runner 2 Go et par le runner 0,5 Go.
+    """
+    if resultat.get("deja_ecrit"):
+        return (f"[{prefix}:{bras}] seed {graine} : pas {etape} deja ecrit "
+                f"({resultat['npz']}) -- non reecrit")
+    return (f"[{prefix}:{bras}] seed {graine} : activations echantillonnees -> "
+            f"{resultat['npz']} (couche={instr['couche']}, "
+            f"position={instr['position']}) | manifeste {resultat['manifeste']}")
 
 
 def _importer_batterie():
@@ -92,7 +119,9 @@ def avertissement_sans_checkpoint(instr: dict | None, steps: int) -> str | None:
 
 def echantillonner_etape(*, model, tok, instr: dict, bras: str, graine: int,
                           etape: int, model_name: str,
-                          faits: set | None = None) -> dict:
+                          faits: set | None = None,
+                          journal: Callable[[str], None] | None = None,
+                          prefix: str = "ict25_arms") -> dict:
     """Echantillonne la batterie FIXE et ecrit le `.npz` + son manifeste.
 
     Le forward se fait en **mode evaluation** : le chemin LoRA des runners
@@ -105,6 +134,11 @@ def echantillonner_etape(*, model, tok, instr: dict, bras: str, graine: int,
     `faits` est l'ensemble des pas deja ecrits : un pas deja present n'est
     pas reecrit (la callback et l'appel final d'un run ne doivent donc pas
     ecrire deux fois le meme checkpoint).
+
+    `journal` est **optionnel** : quand il est fourni, la ligne qui dit ce
+    qui a ete ecrit est emise ici -- le format est alors unique pour les deux
+    runners du panel. Sans lui, l'appel est silencieux (le runner des bras
+    garde son sortie historique).
     """
     import torch
 
@@ -122,7 +156,7 @@ def echantillonner_etape(*, model, tok, instr: dict, bras: str, graine: int,
             return forward_transformers(model, tok, prompt, couche=index)
 
     try:
-        return instrumenter_au_pas(
+        resultat = instrumenter_au_pas(
             racine=instr["checkpoint_dir"], bras=bras, graine=graine,
             etape=etape, modele=model_name, couche=str(couche),
             position=instr["position"], batterie=instr["batterie"],
@@ -132,16 +166,25 @@ def echantillonner_etape(*, model, tok, instr: dict, bras: str, graine: int,
     finally:
         if en_entrainement and hasattr(model, "train"):
             model.train()
+    if journal is not None:
+        journal(message_echantillon(resultat, prefix=prefix, bras=bras,
+                                    graine=graine, etape=etape, instr=instr))
+    return resultat
 
 
 def creer_callback(*, model, tok, instr: dict, bras: str, graine: int,
                    model_name: str,
-                   journal: Callable[[str], None] = print) -> Any:
+                   journal: Callable[[str], None] = journaliser,
+                   prefix: str = "ict25_arms") -> Any:
     """Construit la callback qui echantillonne a **chaque** checkpoint.
 
     L'import de `transformers` est **differe** : le module reste importable
     sans torch (CI), et le poids lourd n'est paye qu'au moment ou le runner
     construit son trainer.
+
+    `prefix` nomme le runner dans les lignes de journal : les deux runners du
+    panel ecrivent des series qu'on compare, et deux series qui se
+    distinguent par leur prefixe ne se confondent jamais a la lecture.
     """
     from transformers import TrainerCallback
 
@@ -162,16 +205,10 @@ def creer_callback(*, model, tok, instr: dict, bras: str, graine: int,
 
         def on_save(self, args, state, control, **kwargs):
             etape = int(state.global_step)
-            resultat = echantillonner_etape(
+            echantillonner_etape(
                 model=model, tok=tok, instr=instr, bras=bras, graine=graine,
-                etape=etape, model_name=model_name, faits=self.faits)
-            if resultat.get("deja_ecrit"):
-                journal(f"[ict25_arms:{bras}] seed {graine} : pas {etape} deja "
-                        f"ecrit ({resultat['npz']}) -- non reecrit")
-            else:
-                journal(f"[ict25_arms:{bras}] seed {graine} : activations "
-                        f"echantillonnees -> {resultat['npz']} "
-                        f"(couche={instr['couche']}, position={instr['position']})")
+                etape=etape, model_name=model_name, faits=self.faits,
+                journal=journal, prefix=prefix)
             return control
 
     return _InstrumentationParCheckpoint()

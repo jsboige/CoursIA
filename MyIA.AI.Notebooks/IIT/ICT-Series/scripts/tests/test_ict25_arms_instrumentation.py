@@ -142,6 +142,27 @@ def test_pas_d_avertissement_quand_les_checkpoints_sont_serialises():
 
 # --- 5 et 6. Le branchement dans le runner (verification au niveau SOURCE) -------
 
+def test_le_format_de_ligne_est_unique_et_nomme_le_runner():
+    """Les deux runners du panel ecrivent des series qu'on compare : la ligne
+    qui dit **ce qui a ete ecrit** doit nommer le runner, et un pas deja ecrit
+    doit etre dit comme tel (sinon le log laisse croire a un nouvel echantillon).
+    """
+    resultat = {"npz": "a.npz", "manifeste": "a.manifeste.json",
+                "deja_ecrit": False}
+    instr = {"couche": "18", "position": "last"}
+    ligne = instrum.message_echantillon(resultat, prefix="ict25a", bras="Np",
+                                        graine=7, etape=4, instr=instr)
+    assert ligne.startswith("[ict25a:Np] seed 7 : activations echantillonnees")
+    assert "a.npz" in ligne and "a.manifeste.json" in ligne
+    assert "couche=18" in ligne and "position=last" in ligne
+    deja = dict(resultat, deja_ecrit=True)
+    ligne_deja = instrum.message_echantillon(deja, prefix="ict25_arms",
+                                              bras="N-signal", graine=0,
+                                              etape=120, instr=instr)
+    assert ligne_deja.startswith("[ict25_arms:N-signal] seed 0 : pas 120 deja ecrit")
+    assert "non reecrit" in ligne_deja
+
+
 def test_le_runner_branche_le_plan_et_ajoute_la_callback():
     """Le runner importe torch/trl/peft : il ne peut pas etre importe dans un
     test CPU. Le controle porte donc sur le texte du runner (meme convention
