@@ -265,15 +265,16 @@ services:
     #   already dead.
     # - Measured 2026-12-02 (no multiprocessing flag, explicit KV budget of 1 GiB), two loads of
     #   the same image, both stopped by an outside guard before stage 1 had loaded its model:
-    #     - VM at 5.9 GiB available: 4.42 GiB of PSS over five processes right before stage 0
-    #       created its KV cache (t+142 s), 4.28 GiB of it anonymous (1.64 Worker, 0.85 + 0.70
-    #       stage orchestrators, 0.73 serve, 0.71 EngineCore); cgroup 4.71 GiB at t+144 s;
-    #       stopped at t+156 s by the VM floor (700 MiB).
-    #     - VM at 7.9 GiB available: cgroup 6.47 GiB at t+160 s; stopped at t+170 s by the HOST
-    #       floor (commit charge free under 4 GiB: the VM's memory is backed by the host). Stage
-    #       0 was complete at t+126 s; stage 1 (Qwen3TTSCode2Wav) had only spawned one engine
-    #       process. MALLOC_ARENA_MAX=2 was set on this run and changed nothing measurable:
-    #       4.27 GiB anonymous over the stage-0 tree once loaded, against 4.28 GiB.
+    #     - VM at 5.6 GiB available: as stage 0 created its KV cache (t+142 s), 4.42 GiB of PSS
+    #       over five processes, 4.28 GiB of it anonymous (1.57 Worker, 0.81 + 0.67 stage
+    #       orchestrators, 0.69 serve, 0.67 EngineCore); cgroup 4.71 GiB at t+144 s; stopped
+    #       at t+156 s by the VM floor (700 MiB).
+    #     - VM at 7.5 GiB available: cgroup 6.47 GiB at t+160 s; stopped at t+170 s by the HOST
+    #       floor (commit charge free under 4 GiB: the VM's memory is backed by the host -- it
+    #       fell from 11.0 to 3.95 GiB). Stage 0 was complete at t+126 s; stage 1
+    #       (Qwen3TTSCode2Wav) had only spawned one engine process. MALLOC_ARENA_MAX=2 was set
+    #       on this run and changed nothing measurable: 4.27 GiB anonymous over the stage-0
+    #       tree once loaded, against 4.28 GiB.
     #   So the complete engine's footprint is STILL unmeasured -- it has never finished loading
     #   here. Which service yields the missing memory, or whether the VM cap itself moves, is
     #   an owner-level arbitration, not a compose value.
