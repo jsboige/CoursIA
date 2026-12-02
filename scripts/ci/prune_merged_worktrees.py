@@ -989,13 +989,60 @@ def _submodule_gitdirs(modules_dir: Path) -> list[Path]:
     return sorted(found)
 
 
-def _gitdir_is_readable(gitdir: Path) -> tuple[bool, str]:
+def _gitdir_object_count(gitdir: Path) -> int | None:
+    """Nombre d'objets du magasin (`in_pack + loose`), ou `None` si le
+    comptage est impossible (pas de `objects/`, alternates, ou
+    `count-objects` en erreur).
+
+    Sert au RELEVE AVANT deplacement : le compte apres deplacement ne
+    prouve un perte que s'il est compare a un compte d'avant (#28755).
+    `None` = « on ne sait pas » : l'appelant garde alors le contrat
+    strict (pas de comparaison possible, pas de faux positif de perte).
+    """
+    if not (gitdir / "objects").is_dir():
+        return None
+    if (gitdir / "objects" / "info" / "alternates").exists():
+        return None
+    env = dict(os.environ)
+    env["GIT_WORK_TREE"] = str(gitdir)
+    proc = subprocess.run(
+        ["git", "--git-dir", str(gitdir), "count-objects", "-v"],
+        capture_output=True, text=True, encoding="utf-8", errors="replace",
+        env=env,
+    )
+    if proc.returncode != 0:
+        return None
+    in_pack = 0
+    loose = 0
+    for line in proc.stdout.splitlines():
+        if line.startswith("in-pack:"):
+            in_pack = int(line.split(":", 1)[1].strip() or 0)
+        elif line.startswith("count:"):
+            loose = int(line.split(":", 1)[1].strip() or 0)
+    return in_pack + loose
+
+
+def _gitdir_is_readable(gitdir: Path, before: int | None = None) -> tuple[bool, str]:
     """Le depot de/gitdir est-il lisible, et porte-t-il des objets ?
 
     `count-objects -v` ouvre le magasin d'objets : c'est la lecture la plus
     directe de « les objets sont encore lisibles ». Un magasin vide (0
     objet) n'est pas une preservation : la deplacement aurait vide la
     copie, c'est exactement ce qu'on cherche a empecher.
+
+    `before` est le nombre d'objets releve AVANT le deplacement (par
+    `quarantine_worktree_modules`). AVEC `before`, le test n'est plus
+    « le magasin est-il vide » -- qui refute aussi un magasin deja vide
+    AVANT le deplacement, d'ou la recopie de ~2 Gio a chaque passe
+    (#28755) -- mais « le deplacement a-t-il RETRECI le magasin » :
+      - `avant == apres == 0` : le magasin etait deja vide, rien n'est
+        perdu ; on accepte, nomme `already-empty-before-move` ;
+      - `apres < avant` : des objets ont disparu dans le mouvement ;
+        on refuse, `objects-shrank` ;
+      - `apres >= avant` : tout est la ; on accepte.
+    SANS `before` (aucun rele), le contrat strict historique tient : un
+    magasin vide reste un refus `objects-empty` (on ne peut pas distinguer
+    « deja vide » de « vide par le deplacement »).
 
     `GIT_WORK_TREE` est impose au gitdir lui-meme : le `core.worktree`
     d'un gitdir de sous-module est un chemin RELATIF vers l'arborescence
@@ -1027,8 +1074,21 @@ def _gitdir_is_readable(gitdir: Path) -> tuple[bool, str]:
             in_pack = int(line.split(":", 1)[1].strip() or 0)
         elif line.startswith("count:"):
             loose = int(line.split(":", 1)[1].strip() or 0)
-    if in_pack + loose == 0:
-        return False, "objects-empty"
+    after = in_pack + loose
+    if before is None:
+        # Contrat strict historique : sans rele avant, un magasin vide est
+        # un refus (on ne sait pas s'il l'etait deja).
+        if after == 0:
+            return False, "objects-empty"
+        return True, ""
+    # Avec rele avant : le deplacement est un MOUVEMENT, pas une creation.
+    # On refuse seulement s'il a RETRECI le magasin ; un magasin deja vide
+    # avant le deplacement n'a perdu rien -- on l'accepte et on le nomme,
+    # au lieu de le refuser a chaque passe (#28755).
+    if after < before:
+        return False, "objects-shrank"
+    if before == 0 and after == 0:
+        return True, "already-empty-before-move"
     return True, ""
 
 
@@ -1199,13 +1259,35 @@ def _decontaminate_marker(marker: Path, dest_root: Path, rel: Path) -> bool:
     scratch, etat de production replique -- marqueur repointe = refus,
     marqueur pendant = "not a git repository", marqueur deplace = retrait
     reussi).
+
+    Deux proprietes du deplacement (#28755) :
+      - un marqueur REPERTOIRE (packs en lecture seule) ne passe pas par
+        `shutil.move`, qui echoue sur le changement de volume (EXDEV) puis
+        sur les fichiers en lecture seule ; il passe par
+        `_move_tree_readonly_safe`, le meme deplaceur que `modules/` ;
+      - le reessai CONVERGE : si le marqueur n'est plus la mais que la
+        destination porte deja ce qui a ete deplace par une passe
+        precedente, le geste est deja fait -- on renvoie `True` au lieu de
+        recopier la charge utile (~2,4 Gio) a chaque passe.
     """
-    if not marker.exists():
-        return False
     dest = dest_root / "gitfiles" / rel / ".git"
+    # Convergence du reessai : le marqueur est deja absent ET la destination
+    # porte deja ce qui a ete deplace -> le geste est fait, on ne recopie
+    # pas la charge utile a chaque passe (#28755).
+    if not marker.exists():
+        return dest.exists()
+    if dest.exists():
+        # Deux sources vers la meme destination : on ne devine pas, on
+        # refuse avec un motif nomme (fail-closed).
+        raise DecontaminationFailed(rel, "destination-exists")
     try:
         dest.parent.mkdir(parents=True, exist_ok=True)
-        shutil.move(str(marker), str(dest))
+        if marker.is_dir():
+            # Marqueur REPERTOIRE : deplaceur resistant a la lecture seule
+            # et au changement de volume, comme pour `modules/` (#28755).
+            _move_tree_readonly_safe(marker, dest)
+        else:
+            shutil.move(str(marker), str(dest))
     except (OSError, shutil.Error) as exc:
         raise DecontaminationFailed(rel, str(exc))
     return True
@@ -1356,6 +1438,20 @@ def quarantine_worktree_modules(
     # garde de git ET preserve les objets. Le deplacement tolere le
     # lecture-seule ET le changement de volume (#25838).
     dest_modules = dest_root / "modules"
+    # Releve AVANT le deplacement : le comptage APRES ne prouve rien si le
+    # magasin etait deja vide -- deplacer un magasin vide ne vide rien. On
+    # releve l'etat de chaque gitdir de sous-module AVANT, et on ne refusera
+    # le deplacement que s'il a RETRECI un magasin (#28755). Cle = chemin
+    # RELATIF du gitdir (l'absolu change avec le deplacement).
+    before_counts: dict[str, int] = {}
+    for sub in _submodule_gitdirs(modules_dir):
+        try:
+            rel = sub.relative_to(modules_dir)
+        except ValueError:
+            continue
+        count = _gitdir_object_count(sub)
+        if count is not None:
+            before_counts[str(rel)] = count
     try:
         _move_tree_readonly_safe(modules_dir, dest_modules)
     except (OSError, shutil.Error) as exc:
@@ -1385,7 +1481,12 @@ def quarantine_worktree_modules(
         }
     proofs: list[dict] = []
     for sub in moved:
-        ok, why = _gitdir_is_readable(sub)
+        try:
+            rel = sub.relative_to(dest_modules)
+        except ValueError:
+            rel = None
+        before = before_counts.get(str(rel)) if rel is not None else None
+        ok, why = _gitdir_is_readable(sub, before)
         proofs.append({"gitdir": str(sub), "readable": ok, "reason": why})
         if not ok:
             # Preuve non tenue : le retrait n'aura pas lieu ET le modules/
@@ -2788,6 +2889,107 @@ def _pr_open_age_days(pr: Optional[dict]) -> Optional[int]:
     return int(age)
 
 
+def _diagnose_status(wt_path: str, info: dict, decision: str,
+                     refusal_reason: Optional[str],
+                     pr: Optional[dict] = None, carry_artifacts: bool = True,
+                     **extra) -> WorktreeStatus:
+    """Verdict d'un worktree NON courant, lu dans `info`.
+
+    Une seule construction pour toutes les sorties de `diagnose_worktree`.
+    Seuls varient la decision, le motif, la PR rattachable et quelques
+    marqueurs additifs. `carry_artifacts=False` reproduit les deux refus
+    historiques prononces AVANT la lecture des artefacts : ils ne la portent
+    ni les toleres, ni les caches, ni (pour `untolerated_untracked`) les
+    sous-modules -- seul le proprietaire de lane y figure.
+
+    La fabrique n'est pas exhaustive : un champ de `WorktreeStatus` absent
+    de ce dictionnaire garde sa valeur par defaut. Elle porte les champs
+    que `diagnose_worktree` fournit et ceux que ses sorties transmettent
+    par `extra` ; un champ ajoute a la classe sans etre passe ici reste
+    `None` sans erreur.
+    """
+    fields = dict(
+        path=wt_path,
+        branch=info["branch"],
+        is_current=False,
+        pr_state=pr.get("state") if pr else None,
+        pr_number=pr.get("number") if pr else None,
+        pr_url=pr.get("url") if pr else None,
+        ahead_count=info["ahead_count"],
+        has_source_dirty=info["has_source_dirty"],
+        untracked_paths=info["untracked"],
+        decision=decision,
+        refusal_reason=refusal_reason,
+        lane_owner=info.get("lane_owner"),
+    )
+    if carry_artifacts:
+        fields.update(
+            has_submodules=info["has_submodules"],
+            blocking_untracked=info.get("blocking_untracked", []),
+            ignored_extra=info.get("ignored_extra", []),
+            ignored_cache=info.get("ignored_cache", []),
+        )
+    fields.update(extra)
+    return WorktreeStatus(**fields)
+
+
+def _preserved_verdict(wt_path: str, info: dict, activity_window_h: float,
+                       **markers) -> WorktreeStatus:
+    """Verdict d'un contenu juge deja preserve (predicats 5 a 7).
+
+    Fenetre « agent vivant » (#18494) : `markers` dit par quelle jambe le
+    contenu est preserve ; un marqueur d'activite recent fait REFUSER, sinon
+    REMOVE. Meme marqueurs des deux cotes.
+    """
+    age_h = recent_activity_age_hours(wt_path)
+    if age_h < activity_window_h:
+        return _diagnose_status(
+            wt_path, info, "REFUSE", f"recent_activity:{age_h:.1f}h", **markers)
+    return _diagnose_status(wt_path, info, "REMOVE", None, **markers)
+
+
+def _pr_open_verdict(wt_path: str, info: dict, pr: dict,
+                     activity_window_h: float,
+                     max_pr_open_days: Optional[int]) -> WorktreeStatus:
+    """Predicat 3 : PR OPEN.
+
+    Au-dela du seuil opt-in `max_pr_open_days` le worktree est retirable,
+    marque `pr_open_archived` (l'apply archive HEAD avant le retrait), sauf
+    agent actif dans la fenetre. Age incalculable ou sans seuil : le REFUSE
+    historique.
+    """
+    age_days = _pr_open_age_days(pr)
+    if (max_pr_open_days is not None and age_days is not None
+            and age_days > max_pr_open_days):
+        age_h = recent_activity_age_hours(wt_path)
+        if age_h < activity_window_h:
+            return _diagnose_status(
+                wt_path, info, "REFUSE", f"recent_activity:{age_h:.1f}h", pr,
+                pr_open_age_days=age_days)
+        return _diagnose_status(
+            wt_path, info, "REMOVE", None, pr,
+            pr_open_archived=True, pr_open_age_days=age_days)
+    return _diagnose_status(
+        wt_path, info, "REFUSE", f"pr_open:#{pr.get('number')}", pr)
+
+
+def _patch_id_leg(wt_path: str) -> Optional[str]:
+    """Predicat 6 : jambe qui etablit le contenu sur main par patch-id.
+
+    Fail-CLOSED : il faut un commit a comparer (`minus > 0`) et AUCUN patch
+    hors amont (`plus == 0`). La jambe elargie (squash multi-commits, reserve
+    Hermes du 09/10) n'est tentee que s'il reste quelque chose a trancher.
+    """
+    cherry = content_delivered_by_patch_id(wt_path)
+    if cherry is not None and cherry[0] > 0 and cherry[1] == 0:
+        return "patch_id"
+    branch_cherry = content_delivered_by_branch_patch_id(wt_path)
+    if (branch_cherry is not None
+            and branch_cherry[0] > 0 and branch_cherry[1] == 0):
+        return "branch_patch_id"
+    return None
+
+
 def diagnose_worktree(wt_path: str, current_path: str,
                       head_sha: Optional[str] = None,
                       activity_window_h: float = 6.0,
@@ -2815,8 +3017,15 @@ def diagnose_worktree(wt_path: str, current_path: str,
     singleton court-circuite aussi), les predicats git-only (ascendance,
     patch-id) decident seuls, et le refus conservateur terminal se nomme
     `no_gh_unverifiable` -- jamais confondu avec « pas de PR ».
+
+    Chaque predicat rend son verdict ou laisse la main au suivant :
+    l'ORDRE est le contrat, chaque bloc dit pourquoi il se trouve la.
     """
     info = get_worktree_info(wt_path, current_path)
+
+    def status(decision: str, reason: Optional[str],
+               pr: Optional[dict] = None, **extra) -> WorktreeStatus:
+        return _diagnose_status(wt_path, info, decision, reason, pr, **extra)
 
     # Worktree courant : on ne tente JAMAIS de le retirer
     if info["is_current"]:
@@ -2844,24 +3053,7 @@ def diagnose_worktree(wt_path: str, current_path: str,
     # retrait : main est la branche de travail vivante, pas une feature
     # terminee.
     if info["branch"] in ("main", "master"):
-        return WorktreeStatus(
-            path=wt_path,
-            branch=info["branch"],
-            is_current=False,
-            pr_state=None,
-            pr_number=None,
-            pr_url=None,
-            ahead_count=info["ahead_count"],
-            has_source_dirty=info["has_source_dirty"],
-            untracked_paths=info["untracked"],
-            decision="REFUSE",
-            refusal_reason="protected_branch:main",
-            has_submodules=info["has_submodules"],
-            blocking_untracked=info.get("blocking_untracked", []),
-            ignored_extra=info.get("ignored_extra", []),
-            ignored_cache=info.get("ignored_cache", []),
-            lane_owner=info.get("lane_owner"),
-        )
+        return status("REFUSE", "protected_branch:main")
 
     # Sous-modules : git interdit le retrait par construction -> REFUSE sans
     # meme annoncer REMOVE (#14619 point 4).
@@ -2874,21 +3066,8 @@ def diagnose_worktree(wt_path: str, current_path: str,
     # qui passent tous les autres gardes finiront RETIRES, apres
     # decontamination.
     if info.get("has_submodules") and not quarantine_submodules:
-        return WorktreeStatus(
-            path=wt_path,
-            has_submodules=True,
-            branch=info["branch"],
-            is_current=False,
-            pr_state=None,
-            pr_number=None,
-            pr_url=None,
-            ahead_count=info["ahead_count"],
-            has_source_dirty=info["has_source_dirty"],
-            untracked_paths=info["untracked"],
-            decision="REFUSE",
-            refusal_reason="contains_submodules",
-            lane_owner=info.get("lane_owner"),
-        )
+        return status("REFUSE", "contains_submodules",
+                      has_submodules=True, carry_artifacts=False)
 
     # Predicat 1 : commits non poussés -> REFUSE, sauf artefact de
     # bookkeeping #20009 : HEAD ancetre de origin/main = aucun commit
@@ -2902,24 +3081,8 @@ def diagnose_worktree(wt_path: str, current_path: str,
         and info["ahead_count"] > 0
         and not head_is_ancestor_of_main(wt_path)
     ):
-        return WorktreeStatus(
-            path=wt_path,
-            branch=info["branch"],
-            is_current=False,
-            pr_state=None,
-            pr_number=None,
-            pr_url=None,
-            ahead_count=info["ahead_count"],
-            has_source_dirty=info["has_source_dirty"],
-            untracked_paths=info["untracked"],
-            decision="REFUSE",
-            refusal_reason=f"unpushed_commits:{info['ahead_count']}",
-            has_submodules=info["has_submodules"],
-            blocking_untracked=info.get("blocking_untracked", []),
-            ignored_extra=info.get("ignored_extra", []),
-            ignored_cache=info.get("ignored_cache", []),
-            lane_owner=info.get("lane_owner"),
-        )
+        return status(
+            "REFUSE", f"unpushed_commits:{info['ahead_count']}")
 
     # Predicat 1bis : enregistrement mort (#14195). DOIT preceder les
     # predicats de salete : un checkout disparu se presente comme des
@@ -2929,48 +3092,14 @@ def diagnose_worktree(wt_path: str, current_path: str,
     # proteger, quel que soit le sort de la branche (que `git worktree
     # remove` ne supprime jamais).
     if info.get("dead_registration"):
-        return WorktreeStatus(
-            path=wt_path,
-            branch=info["branch"],
-            is_current=False,
-            pr_state=None,
-            pr_number=None,
-            pr_url=None,
-            ahead_count=info["ahead_count"],
-            has_source_dirty=info["has_source_dirty"],
-            untracked_paths=info["untracked"],
-            decision="REMOVE",
-            refusal_reason=None,
-            has_submodules=info["has_submodules"],
-            blocking_untracked=info.get("blocking_untracked", []),
-            ignored_extra=info.get("ignored_extra", []),
-            ignored_cache=info.get("ignored_cache", []),
-            lane_owner=info.get("lane_owner"),
-            dead_registration=True,
-        )
+        return status("REMOVE", None, dead_registration=True)
 
     # Predicat 2a : source sale (fichier source untracked non tolere, ou
     # tracked modifie) -> REFUSE (#14509 : pouvoir de refus git reel ;
     # #14619 : les toleres sont nettoyables a l'apply et ne comptent plus).
     if info["has_source_dirty"]:
-        return WorktreeStatus(
-            path=wt_path,
-            branch=info["branch"],
-            is_current=False,
-            pr_state=None,
-            pr_number=None,
-            pr_url=None,
-            ahead_count=info["ahead_count"],
-            has_source_dirty=True,
-            untracked_paths=info["untracked"],
-            decision="REFUSE",
-            refusal_reason="uncommitted_source_changes",
-            has_submodules=info["has_submodules"],
-            blocking_untracked=info.get("blocking_untracked", []),
-            ignored_extra=info.get("ignored_extra", []),
-            ignored_cache=info.get("ignored_cache", []),
-            lane_owner=info.get("lane_owner"),
-        )
+        return status("REFUSE", "uncommitted_source_changes",
+                      has_source_dirty=True)
 
     # Predicat 2b : residu untracked NON tolere -> REFUSE (#14619 point 2).
     # `git worktree remove` sans --force refuse sur TOUT fichier non suivi,
@@ -2983,20 +3112,9 @@ def diagnose_worktree(wt_path: str, current_path: str,
         p for p in info["untracked"] if not is_untracked_artifact(p)
     ]
     if untolerated:
-        return WorktreeStatus(
-            path=wt_path,
-            branch=info["branch"],
-            is_current=False,
-            pr_state=None,
-            pr_number=None,
-            pr_url=None,
-            ahead_count=info["ahead_count"],
-            has_source_dirty=info["has_source_dirty"],
-            untracked_paths=info["untracked"],
-            decision="REFUSE",
-            refusal_reason=f"untolerated_untracked:{len(untolerated)}",
-            lane_owner=info.get("lane_owner"),
-        )
+        return status(
+            "REFUSE", f"untolerated_untracked:{len(untolerated)}",
+            carry_artifacts=False)
 
     # Resolution PR
     # #21753 : en mode degrade, aucune recherche n'est tentée -- le
@@ -3017,24 +3135,7 @@ def diagnose_worktree(wt_path: str, current_path: str,
     elif detached_head_is_on_main(wt_path):
         # Extraction de main (demeure d'organe, lecture de review) : aucune
         # PR ne la porte, le critere « PR MERGED » ne s'y applique pas.
-        return WorktreeStatus(
-            path=wt_path,
-            branch=info["branch"],
-            is_current=False,
-            pr_state=None,
-            pr_number=None,
-            pr_url=None,
-            ahead_count=info["ahead_count"],
-            has_source_dirty=info["has_source_dirty"],
-            untracked_paths=info["untracked"],
-            decision="REFUSE",
-            refusal_reason="detached_on_main",
-            has_submodules=info["has_submodules"],
-            blocking_untracked=info.get("blocking_untracked", []),
-            ignored_extra=info.get("ignored_extra", []),
-            ignored_cache=info.get("ignored_cache", []),
-            lane_owner=info.get("lane_owner"),
-        )
+        return status("REFUSE", "detached_on_main")
     else:
         # #21753 : en mode degrade, la resolution par sujet de HEAD est
         # gh par construction (voie 1 = pr view, voie 2 = pr list) -- on
@@ -3045,8 +3146,6 @@ def diagnose_worktree(wt_path: str, current_path: str,
             pr = None
 
     pr_state = pr.get("state") if pr else None
-    pr_number = pr.get("number") if pr else None
-    pr_url = pr.get("url") if pr else None
 
     # Predicat 3 : PR OPEN -> REFUSE
     if pr_state == "OPEN":
@@ -3058,95 +3157,18 @@ def diagnose_worktree(wt_path: str, current_path: str,
         # archive HEAD (bundle + MANIFEST) AVANT `git worktree remove`.
         # Sans le seuil, ou si l'age est incalculable (created_at absent), on
         # garde le REFUSE historique : le defaut ne bouge pas.
-        age_days = _pr_open_age_days(pr)
-        if (max_pr_open_days is not None and age_days is not None
-                and age_days > max_pr_open_days):
-            # #18494, fenetre « agent vivant » (reserve Hermes du 26/11) : la
-            # liveness n'est PAS un garde de proprete. Une lane en rework
-            # travaille plusieurs jours dans le meme worktree de la meme PR
-            # -- « PR ancienne + agent actif » est le cas NOMINAL, pas un
-            # bord. La fenetre s'applique donc ici comme aux predicats 5 a 7 :
-            # un marqueur d'activite recent fait REFUSER, du motif existant.
-            age_h = recent_activity_age_hours(wt_path)
-            if age_h < activity_window_h:
-                return WorktreeStatus(
-                    path=wt_path,
-                    branch=info["branch"],
-                    is_current=False,
-                    pr_state=pr_state,
-                    pr_number=pr_number,
-                    pr_url=pr_url,
-                    ahead_count=info["ahead_count"],
-                    has_source_dirty=info["has_source_dirty"],
-                    untracked_paths=info["untracked"],
-                    decision="REFUSE",
-                    refusal_reason=f"recent_activity:{age_h:.1f}h",
-                    has_submodules=info["has_submodules"],
-                    blocking_untracked=info.get("blocking_untracked", []),
-                    ignored_extra=info.get("ignored_extra", []),
-            ignored_cache=info.get("ignored_cache", []),
-                    lane_owner=info.get("lane_owner"),
-                    pr_open_age_days=age_days,
-                )
-            return WorktreeStatus(
-                path=wt_path,
-                branch=info["branch"],
-                is_current=False,
-                pr_state=pr_state,
-                pr_number=pr_number,
-                pr_url=pr_url,
-                ahead_count=info["ahead_count"],
-                has_source_dirty=info["has_source_dirty"],
-                untracked_paths=info["untracked"],
-                decision="REMOVE",
-                refusal_reason=None,
-                has_submodules=info["has_submodules"],
-                blocking_untracked=info.get("blocking_untracked", []),
-                ignored_extra=info.get("ignored_extra", []),
-            ignored_cache=info.get("ignored_cache", []),
-                lane_owner=info.get("lane_owner"),
-                pr_open_archived=True,
-                pr_open_age_days=age_days,
-            )
-        return WorktreeStatus(
-            path=wt_path,
-            branch=info["branch"],
-            is_current=False,
-            pr_state=pr_state,
-            pr_number=pr_number,
-            pr_url=pr_url,
-            ahead_count=info["ahead_count"],
-            has_source_dirty=info["has_source_dirty"],
-            untracked_paths=info["untracked"],
-            decision="REFUSE",
-            refusal_reason=f"pr_open:#{pr_number}",
-            has_submodules=info["has_submodules"],
-            blocking_untracked=info.get("blocking_untracked", []),
-            ignored_extra=info.get("ignored_extra", []),
-            ignored_cache=info.get("ignored_cache", []),
-            lane_owner=info.get("lane_owner"),
-        )
+        #
+        # #18494, fenetre « agent vivant » (reserve Hermes du 26/11) : la
+        # liveness n'est PAS un garde de proprete. Une lane en rework
+        # travaille plusieurs jours dans le meme worktree de la meme PR
+        # -- « PR ancienne + agent actif » est le cas NOMINAL, pas un
+        # bord. La fenetre s'applique donc ici comme aux predicats 5 a 7.
+        return _pr_open_verdict(wt_path, info, pr, activity_window_h,
+                                max_pr_open_days)
 
     # Predicat 4 : PR MERGED ou CLOSED -> REMOVE
     if pr_state in ("MERGED", "CLOSED"):
-        return WorktreeStatus(
-            path=wt_path,
-            branch=info["branch"],
-            is_current=False,
-            pr_state=pr_state,
-            pr_number=pr_number,
-            pr_url=pr_url,
-            ahead_count=info["ahead_count"],
-            has_source_dirty=info["has_source_dirty"],
-            untracked_paths=info["untracked"],
-            decision="REMOVE",
-            refusal_reason=None,
-            has_submodules=info["has_submodules"],
-            blocking_untracked=info.get("blocking_untracked", []),
-            ignored_extra=info.get("ignored_extra", []),
-            ignored_cache=info.get("ignored_cache", []),
-            lane_owner=info.get("lane_owner"),
-        )
+        return status("REMOVE", None, pr)
 
     # Predicat 5 (#17771) : contenu deja integre a main. Aucune PR
     # rattachable (ni par nom local, ni par tete distante), mais HEAD est
@@ -3168,48 +3190,9 @@ def diagnose_worktree(wt_path: str, current_path: str,
     # fait donc REFUSER le retrait ; passe la fenetre, plus rien ne le
     # protege -- le refus couvre la phase de travail, pas la conservation.
     if info["branch"] and head_is_ancestor_of_main(wt_path):
-        age_h = recent_activity_age_hours(wt_path)
-        if age_h < activity_window_h:
-            return WorktreeStatus(
-                path=wt_path,
-                branch=info["branch"],
-                is_current=False,
-                pr_state=None,
-                pr_number=None,
-                pr_url=None,
-                ahead_count=info["ahead_count"],
-                has_source_dirty=info["has_source_dirty"],
-                untracked_paths=info["untracked"],
-                decision="REFUSE",
-                refusal_reason=f"recent_activity:{age_h:.1f}h",
-                has_submodules=info["has_submodules"],
-                blocking_untracked=info.get("blocking_untracked", []),
-                ignored_extra=info.get("ignored_extra", []),
-            ignored_cache=info.get("ignored_cache", []),
-                lane_owner=info.get("lane_owner"),
-                content_on_main=True,
-                content_on_main_by="ancestor",
-            )
-        return WorktreeStatus(
-            path=wt_path,
-            branch=info["branch"],
-            is_current=False,
-            pr_state=None,
-            pr_number=None,
-            pr_url=None,
-            ahead_count=info["ahead_count"],
-            has_source_dirty=info["has_source_dirty"],
-            untracked_paths=info["untracked"],
-            decision="REMOVE",
-            refusal_reason=None,
-            has_submodules=info["has_submodules"],
-            blocking_untracked=info.get("blocking_untracked", []),
-            ignored_extra=info.get("ignored_extra", []),
-            ignored_cache=info.get("ignored_cache", []),
-            lane_owner=info.get("lane_owner"),
-            content_on_main=True,
-            content_on_main_by="ancestor",
-        )
+        return _preserved_verdict(
+            wt_path, info, activity_window_h,
+            content_on_main=True, content_on_main_by="ancestor")
 
     # Predicat 6 (#20067) : contenu deja integre a main **par patch-id**.
     # Le predicat 5 teste l'ascendance ; il est structurellement aveugle au
@@ -3231,63 +3214,11 @@ def diagnose_worktree(wt_path: str, current_path: str,
     # propre ». Comme le predicat 5, ce predicat est **branche-only** : un
     # HEAD detache releve de `detached_head_is_on_main` (#17684).
     if info["branch"]:
-        leg = None
-        cherry = content_delivered_by_patch_id(wt_path)
-        if cherry is not None and cherry[0] > 0 and cherry[1] == 0:
-            leg = "patch_id"
-        else:
-            # Jambe elargie (#20067, reserve Hermes du 09/10) : la precedente
-            # ne voit qu'un squash a **un seul** commit, et rend `plus == N`
-            # sur une branche a N commits squashee. Elle n'est tentee que
-            # lorsqu'il reste quelque chose a trancher, donc son cout ne
-            # s'ajoute pas au chemin ou la jambe per-commit decide deja.
-            branch_cherry = content_delivered_by_branch_patch_id(wt_path)
-            if (branch_cherry is not None
-                    and branch_cherry[0] > 0 and branch_cherry[1] == 0):
-                leg = "branch_patch_id"
+        leg = _patch_id_leg(wt_path)
         if leg is not None:
-            age_h = recent_activity_age_hours(wt_path)
-            if age_h < activity_window_h:
-                return WorktreeStatus(
-                    path=wt_path,
-                    branch=info["branch"],
-                    is_current=False,
-                    pr_state=None,
-                    pr_number=None,
-                    pr_url=None,
-                    ahead_count=info["ahead_count"],
-                    has_source_dirty=info["has_source_dirty"],
-                    untracked_paths=info["untracked"],
-                    decision="REFUSE",
-                    refusal_reason=f"recent_activity:{age_h:.1f}h",
-                    has_submodules=info["has_submodules"],
-                    blocking_untracked=info.get("blocking_untracked", []),
-                    ignored_extra=info.get("ignored_extra", []),
-            ignored_cache=info.get("ignored_cache", []),
-                    lane_owner=info.get("lane_owner"),
-                    content_on_main=True,
-                    content_on_main_by=leg,
-                )
-            return WorktreeStatus(
-                path=wt_path,
-                branch=info["branch"],
-                is_current=False,
-                pr_state=None,
-                pr_number=None,
-                pr_url=None,
-                ahead_count=info["ahead_count"],
-                has_source_dirty=info["has_source_dirty"],
-                untracked_paths=info["untracked"],
-                decision="REMOVE",
-                refusal_reason=None,
-                has_submodules=info["has_submodules"],
-                blocking_untracked=info.get("blocking_untracked", []),
-                ignored_extra=info.get("ignored_extra", []),
-            ignored_cache=info.get("ignored_cache", []),
-                lane_owner=info.get("lane_owner"),
-                content_on_main=True,
-                content_on_main_by=leg,
-            )
+            return _preserved_verdict(
+                wt_path, info, activity_window_h,
+                content_on_main=True, content_on_main_by=leg)
 
     # Predicat 7 (#26805) : contenu deja preserve par la BRANCHE DISTANTE.
     #
@@ -3312,50 +3243,13 @@ def diagnose_worktree(wt_path: str, current_path: str,
                 wt_path, info["branch"], local_head, gh_unavailable_reason,
             )
             if preserved is True:
-                age_h = recent_activity_age_hours(wt_path)
-                if age_h < activity_window_h:
-                    # Meme fenetre « agent vivant » que les predicats 5 et 6
-                    # (#18494) : le critere est un critere de CONTENU, pas
-                    # d'ACTIVITE, et un agent vivant traverse necessairement
-                    # l'etat « worktree propre, branche sans commit propre ».
-                    return WorktreeStatus(
-                        path=wt_path,
-                        branch=info["branch"],
-                        is_current=False,
-                        pr_state=None,
-                        pr_number=None,
-                        pr_url=None,
-                        ahead_count=info["ahead_count"],
-                        has_source_dirty=info["has_source_dirty"],
-                        untracked_paths=info["untracked"],
-                        decision="REFUSE",
-                        refusal_reason=f"recent_activity:{age_h:.1f}h",
-                        has_submodules=info["has_submodules"],
-                        blocking_untracked=info.get("blocking_untracked", []),
-                        ignored_extra=info.get("ignored_extra", []),
-            ignored_cache=info.get("ignored_cache", []),
-                        lane_owner=info.get("lane_owner"),
-                        content_preserved_by="origin_branch",
-                    )
-                return WorktreeStatus(
-                    path=wt_path,
-                    branch=info["branch"],
-                    is_current=False,
-                    pr_state=None,
-                    pr_number=None,
-                    pr_url=None,
-                    ahead_count=info["ahead_count"],
-                    has_source_dirty=info["has_source_dirty"],
-                    untracked_paths=info["untracked"],
-                    decision="REMOVE",
-                    refusal_reason=None,
-                    has_submodules=info["has_submodules"],
-                    blocking_untracked=info.get("blocking_untracked", []),
-                    ignored_extra=info.get("ignored_extra", []),
-            ignored_cache=info.get("ignored_cache", []),
-                    lane_owner=info.get("lane_owner"),
-                    content_preserved_by="origin_branch",
-                )
+                # Meme fenetre « agent vivant » que les predicats 5 et 6
+                # (#18494) : le critere est un critere de CONTENU, pas
+                # d'ACTIVITE, et un agent vivant traverse necessairement
+                # l'etat « worktree propre, branche sans commit propre ».
+                return _preserved_verdict(
+                    wt_path, info, activity_window_h,
+                    content_preserved_by="origin_branch")
 
     # Pas de PR trouvee : HEAD detaché sans correspondance, ou branche
     # non pushée qu'on ne peut pas relier. REFUSE conservatrice.
@@ -3366,25 +3260,7 @@ def diagnose_worktree(wt_path: str, current_path: str,
         final_reason = "no_gh_unverifiable"
     else:
         final_reason = "no_pr_match" if info["branch"] else "detached_no_match"
-    return WorktreeStatus(
-        path=wt_path,
-        branch=info["branch"],
-        is_current=False,
-        pr_state=None,
-        pr_number=None,
-        pr_url=None,
-        ahead_count=info["ahead_count"],
-        has_source_dirty=info["has_source_dirty"],
-        untracked_paths=info["untracked"],
-        decision="REFUSE",
-        refusal_reason=final_reason,
-        has_submodules=info["has_submodules"],
-        blocking_untracked=info.get("blocking_untracked", []),
-        ignored_extra=info.get("ignored_extra", []),
-        lane_owner=info.get("lane_owner"),
-    )
-
-
+    return status("REFUSE", final_reason, ignored_cache=[])
 def organ_identity() -> dict:
     """Identite du code et de la ferme qui ont produit ce rapport (#14195).
 
