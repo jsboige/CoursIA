@@ -14,6 +14,7 @@ import os
 import base64
 import json
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -273,6 +274,12 @@ class ScriptedRunner:
         # lecture ILLISIBLE (quota, 5xx).
         pr_files: dict[int, list[str]] | None = None,
         pr_files_rc: int = 0,
+        # #29225 : rc du retrait d'un worktree de passe. 0 = retrait
+        # applique ; non nul = refus de git (le residu reste en place).
+        worktree_remove_rc: int = 0,
+        # #29225 : racine du depot (pour resoudre un chemin RELATIF de
+        # worktree dans le retrait simule).
+        worktree_base: Path | None = None,
     ):
         self.rest_reviews = list(rest_reviews or [])
         self.user_types = user_types or {}
@@ -342,6 +349,8 @@ class ScriptedRunner:
         # #27684 : fichiers d'une PR en REST pagine.
         self.pr_files = pr_files or {}
         self.pr_files_rc = pr_files_rc
+        self.worktree_remove_rc = worktree_remove_rc
+        self.worktree_base = worktree_base
         self.calls: list[tuple[list[str], dict | None]] = []
         self.sleeps: list[float] = []
 
@@ -598,6 +607,19 @@ class ScriptedRunner:
             return mr.RunResult(0, self.main_sha + "\n", "")
         if c[:1] == ["git"] and "worktree" in c:
             # Retrait du worktree de passe : rien a faire dans un test.
+            # Exception : `worktree remove <chemin>` APPLIQUE reellement le
+            # retrait (le dossier disparait), comme le fait git -- c'est ce
+            # qui rend le temoin de la purge mesurable.
+            if "remove" in c:
+                if self.worktree_remove_rc != 0:
+                    return mr.RunResult(self.worktree_remove_rc, "", "refus mesure")
+                for arg in reversed(c):
+                    if "premerge-passe-" in arg:
+                        cible = Path(arg)
+                        if not cible.is_absolute() and self.worktree_base:
+                            cible = Path(self.worktree_base) / cible
+                        shutil.rmtree(cible, ignore_errors=True)
+                        break
             return mr.RunResult(0, "", "")
         if len(c) > 1 and "check_twin_index_collisions.py" in c[1]:
             return mr.RunResult(self.twin_rc, self.twin_stdout, "")
@@ -2853,21 +2875,33 @@ def test_twin_arbre_de_fusion_illisible_is_fail_closed(tmp_path):
 # --- 5bis.ter. attestation jumelle decrivant l'arbre de fusion (#28202) --------
 
 
-def _attestation_payload(verdict: str, reason: str) -> str:
-    """Rapport JSON de l'organe d'attestation, forme reelle."""
-    return json.dumps({
+def _attestation_payload(
+    verdict: str, reason: str, remedy: str | None = None
+) -> str:
+    """Rapport JSON de l'organe d'attestation, forme reelle.
+
+    `remedy=None` : la forme d'avant #28892 (organe sans cle `remedy`). Une
+    chaine : le geste que l'organe joint a un sha atteste qui differe du blob
+    de l'arbre de fusion.
+    """
+    pair = {
+        "pair": "sw-5-linked-data",
+        "verdict": verdict,
+        "attestation": "0012-2026-09-25-lane.yaml",
+        "details": [reason],
+    }
+    rapport = {
         "verdict": verdict,
         "base": "origin/main",
         "head": HEAD,
         "tree": "a" * 40,
-        "pairs": [{
-            "pair": "sw-5-linked-data",
-            "verdict": verdict,
-            "attestation": "0012-2026-09-25-lane.yaml",
-            "details": [reason],
-        }],
+        "pairs": [pair],
         "reason": f"sw-5-linked-data {verdict} : {reason}",
-    })
+    }
+    if remedy is not None:
+        pair["diverged"] = ["csharp"] if remedy else []
+        rapport["remedy"] = remedy
+    return json.dumps(rapport)
 
 
 def test_twin_attestation_mismatch_skips(tmp_path):
@@ -2925,6 +2959,66 @@ def test_twin_attestation_organ_not_called_when_registry_untouched(tmp_path):
     rc, lines, _ = run_organ(tmp_path, runner)
     assert lines[0]["verdict"] == "would-merge"
     assert not any("check_twin_attestation_squash.py" in f for f in runner.flat())
+
+
+#: Le geste joint par l'organe sur un ecart de blob (#28892), forme reelle
+#: produite par `check_twin_attestation_squash._remedy` : rafraichir, relire la
+#: parite, re-attester. Le texte exact vient du gabarit de l'organe de parite ;
+#: la porte ne fait que le transporter, ce que ces temoins verifient.
+REMEDE = (
+    "rafraichir la branche sur main (gh pr update-branch), relire la parite "
+    "sur le carnet fusionne, puis "
+    'python scripts/notebook_tools/check_twin_parity.py --update --pair '
+    '"sw-5-linked-data" --by "<machine:workspace>"'
+)
+
+
+def test_twin_attestation_mismatch_refuse_avant_la_fusion_et_nomme_la_reattestation(
+        tmp_path):
+    """Cas fondateur #28892, au niveau de la porte : l'attestation est EXACTE
+    pour la branche, et `main` a modifie le meme carnet depuis la base. En mode
+    execution, la PR n'est PAS fusionnee, et le motif porte la commande de
+    re-attestation a lancer sur la branche rafraichie.
+
+    Sans elle, la lane lit « atteste X / arbre de fusion Y » et n'a pas le
+    geste -- c'est l'etat qui a laisse #28532 rougir `main` le 27/11.
+    """
+    reason = "python_sha atteste aaaaaaaaaaaa / arbre de fusion bbbbbbbbbbbb"
+    payload = _attestation_payload("MISMATCH", reason, REMEDE)
+    view = default_view(files=(TWIN_FILE,))
+    runner = ScriptedRunner(views={123: view}, attest_rc=1, attest_stdout=payload)
+    rc, lines, _ = run_organ(tmp_path, runner, extra=("--apply",))
+    assert rc == 0
+    assert lines[0]["verdict"] == "skipped"
+    motif = lines[0]["reason"]
+    assert motif.startswith("twin-attestation-mismatch:")
+    assert "sw-5-linked-data" in motif
+    assert motif.endswith(" -- " + REMEDE)
+    assert 'check_twin_parity.py --update --pair "sw-5-linked-data"' in motif
+    assert not any(c[:3] == ["gh", "pr", "merge"] for c in runner.cmds())
+    # Le temoin du temoin : sans le defaut, la MEME PR est fusionnee en mode
+    # execution -- le refus vient bien de l'attestation, pas d'une autre porte.
+    propre = ScriptedRunner(views={123: view}, attest_rc=0)
+    run_organ(tmp_path, propre, extra=("--apply",))
+    assert any(c[:3] == ["gh", "pr", "merge"] for c in propre.cmds())
+
+
+def test_twin_attestation_defaut_sans_remede_ne_nomme_aucune_commande(tmp_path):
+    """Un defaut qui ne se repare pas par une re-attestation (NODESC, conflit,
+    cote non declare) ne porte aucun `remedy` : le motif reste celui d'avant,
+    sans geste ajoute."""
+    payload = _attestation_payload(
+        "NODESC", "descripteur illisible dans l'arbre de fusion", ""
+    )
+    view = default_view(files=(TWIN_FILE,))
+    runner = ScriptedRunner(views={123: view}, attest_rc=1, attest_stdout=payload)
+    rc, lines, _ = run_organ(tmp_path, runner, extra=("--apply",))
+    assert lines[0]["verdict"] == "skipped"
+    assert lines[0]["reason"] == (
+        "twin-attestation-nodesc:sw-5-linked-data NODESC : "
+        "descripteur illisible dans l'arbre de fusion"
+    )
+    assert not any(c[:3] == ["gh", "pr", "merge"] for c in runner.cmds())
 
 
 def test_twin_collision_avec_une_pr_ouverte_skips(tmp_path):
@@ -3922,6 +4016,78 @@ def _combined_calls(runner):
 
 def _cleanup_calls(runner):
     return [c for c in runner.cmds() if "--cleanup" in c]
+
+
+def test_purge_retire_worktree_de_pid_mort_sans_force(tmp_path, monkeypatch, capsys):
+    racine = tmp_path / ".tmp"
+    candidat = racine / "premerge-passe-222"
+    candidat.mkdir(parents=True)
+    (candidat / "marker.txt").write_text("residu")
+    monkeypatch.setattr(mr, "REPO_ROOT", tmp_path)
+    monkeypatch.setattr(mr.session_hygiene, "pid_etat", lambda pid: (False, None))
+    runner = ScriptedRunner(worktree_base=tmp_path)
+    mr.purger_worktrees_passe_orphelins(runner, {})
+    assert not candidat.exists()
+    remove = next(c for c in runner.cmds() if "worktree" in c)
+    assert "remove" in remove and "--force" not in remove
+    # Le chemin est RELATIF au depot (#26102) : jamais un chemin de machine.
+    assert remove[-1] == ".tmp/premerge-passe-222", remove
+    assert "222" in capsys.readouterr().out
+
+
+def test_purge_pid_vivant_intouchable(tmp_path, monkeypatch):
+    racine = tmp_path / ".tmp"
+    candidat = racine / "premerge-passe-222"
+    candidat.mkdir(parents=True)
+    monkeypatch.setattr(mr, "REPO_ROOT", tmp_path)
+    monkeypatch.setattr(mr.session_hygiene, "pid_etat", lambda pid: (True, None))
+    runner = ScriptedRunner(worktree_base=tmp_path)
+    mr.purger_worktrees_passe_orphelins(runner, {})
+    assert candidat.is_dir()
+    assert not runner.cmds()
+
+
+def test_purge_pid_mort_git_refuse_ne_force_ni_ne_supprime(tmp_path, monkeypatch, capsys):
+    candidat = tmp_path / ".tmp" / "premerge-passe-222"
+    candidat.mkdir(parents=True)
+    (candidat / "marker.txt").write_text("residu")
+    monkeypatch.setattr(mr, "REPO_ROOT", tmp_path)
+    monkeypatch.setattr(mr.session_hygiene, "pid_etat", lambda pid: (False, None))
+    runner = ScriptedRunner(worktree_remove_rc=1, worktree_base=tmp_path)
+    mr.purger_worktrees_passe_orphelins(runner, {})
+    assert candidat.is_dir()
+    remove = next(c for c in runner.cmds() if "worktree" in c)
+    assert "--force" not in remove
+    assert "refuse" in capsys.readouterr().out
+
+
+def test_purge_retire_dossier_vide_pid_mort(tmp_path, monkeypatch, capsys):
+    """Un dossier vide HORS REGISTRE part apres l'echec du retrait par git.
+
+    C'est le cas mesure le 28/11 : le worktree avait ete retire a la main,
+    le dossier vide restait. Git ne le connait plus -- il refuse -- et la
+    purge l'evacue alors.
+    """
+    candidat = tmp_path / ".tmp" / "premerge-passe-222"
+    candidat.mkdir(parents=True)
+    monkeypatch.setattr(mr, "REPO_ROOT", tmp_path)
+    monkeypatch.setattr(mr.session_hygiene, "pid_etat", lambda pid: (False, None))
+    runner = ScriptedRunner(worktree_remove_rc=1, worktree_base=tmp_path)
+    mr.purger_worktrees_passe_orphelins(runner, {})
+    assert not candidat.exists()
+    assert "residu vide" in capsys.readouterr().out
+
+
+def test_purge_ignore_le_worktree_de_la_passe_courante(tmp_path, monkeypatch):
+    """Le worktree de la passe EN COURS n'est jamais un residu."""
+    candidat = tmp_path / ".tmp" / f"premerge-passe-{os.getpid()}"
+    candidat.mkdir(parents=True)
+    monkeypatch.setattr(mr, "REPO_ROOT", tmp_path)
+    monkeypatch.setattr(mr.session_hygiene, "pid_etat", lambda pid: (False, None))
+    runner = ScriptedRunner(worktree_base=tmp_path)
+    mr.purger_worktrees_passe_orphelins(runner, {})
+    assert candidat.is_dir()
+    assert not runner.cmds()
 
 
 def test_le_contexte_de_passe_nomme_un_worktree_par_passe():
