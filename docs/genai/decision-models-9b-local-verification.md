@@ -76,7 +76,7 @@ Empreintes des trois artefacts utilisés pour la tranche de ce livrable :
 
 | Artefact | SHA-256 |
 |---|---|
-| Carnet 03e exécuté (source et outputs committés) | `1dadf6ce834e295c370cb8b4dc9cce6cf7ef64c0928a867d4466dab061ce5508` |
+| Carnet 03e exécuté (source et outputs committés) | `a77ea03294a418fa62f2d2442bbc2d11db789c5a1c80ff866084961eea4a3d00` |
 | Agrégat `scripts/results/decision_local_2026-11-30.json` | `6b0a5ab66f56b2da5cff161f9317e42b03cd85c6cda0f9ab3ff3407ca0d795f5` |
 | `classifier-benchmark/cases/v1.toml` | `90c16ab8c8fc87641b39de1336bd14ed254298ab9d91f496e09a3607d3747360` |
 
