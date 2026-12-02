@@ -1,6 +1,6 @@
 # Lancement des sous-agents — détail : mesure, refus d'isolation et plafond
 
-> REFERENCE — vivante — dernière révision 2026-11-28
+> REFERENCE — vivante — dernière révision 2026-12-01
 
 Détail durable de [`.claude/rules/model-delegation.md`](../../.claude/rules/model-delegation.md), point 8 (« Lancement ») et point 9 (« Arrière-plan et plafond »). La règle porte les prescriptions ; ce fichier porte la **mesure** (713 appels `Agent` du coordinateur ai-01, du 19 au 28/11/2026), les **constats** et le tableau **ce qui relève de la machine**.
 
@@ -138,7 +138,9 @@ Ces écarts ne se corrigent par aucune prescription. Chacun porte son remède et
 
 Déplacés mot pour mot de la règle le 2026-11-28, pour qu'elle ne grossisse pas (cliquet de poids du harnais). La règle garde la prescription ; ce qui suit en est l'historique et le détail.
 
-**`swift-reader` (point 2, suspendu par le mandat user du 2026-11-05)** : lecture en volume a critere objectif (fils de PR, dossiers, logs, recensements, verification de references). L'agent est en lecture seule, et son fichier fixe le modele local Swift (`qwen3.6-35b-a3b`, alias que claudish route vers le vLLM). C'etait le seul gratuit. Il portait tout le harnais dans son prompt (~100k tokens, ~50 s par tour) et Swift ne servait que **2 requetes paralleles** : au plus deux agents Swift a la fois. Si l'alias de Swift n'est pas route sur la machine, l'appel `swift-reader` echoue : retomber sur `sonnet`, et le signaler sur le dashboard de la lane.
+**`swift-reader` (point 2, suspendu par le mandat user du 2026-11-05)** : lecture en volume a critere objectif (fils de PR, dossiers, logs, recensements, verification de references). L'agent est en lecture seule, et son fichier fixe le modele local Swift (`qwen3.6-35b-a3b`, alias que claudish route vers le vLLM).
+
+*Note du 2026-12-01 (hors citation)* : `qwen3.6-35b-a3b` n'est que le nom servi, hérité d'un ancien MoE. Le modèle derrière est Swift 1.5 (`ukisai/Swift-1.5-Qwen3.8-27b-W4A16-AWQ`), un finetune dense de Qwen3.8-27B : voir [cluster-agents.md](cluster-agents.md), § « GPU d'ai-01 ». C'etait le seul gratuit. Il portait tout le harnais dans son prompt (~100k tokens, ~50 s par tour) et Swift ne servait que **2 requetes paralleles** : au plus deux agents Swift a la fois. Si l'alias de Swift n'est pas route sur la machine, l'appel `swift-reader` echoue : retomber sur `sonnet`, et le signaler sur le dashboard de la lane.
 
 Angle mort connu de la lecture par Swift : juge le texte, pas le code ; a pris un renvoi « a l'autre PR » pour une reponse (#21892) ; a invente l'amendement d'un critere d'acceptance (pilote de l'adjoint, 2026-10-27). Ce que l'appelant re-verifie : recouper chaque verdict a la tete (`git grep`, `git show`) avant une levee ou une fermeture.
 
@@ -157,3 +159,51 @@ Angle mort connu de la lecture par Swift : juge le texte, pas le code ; a pris u
 - [`.claude/rules/model-delegation.md`](../../.claude/rules/model-delegation.md) — la règle : modèle explicite, prompt autoportant, lancement (point 8), arrière-plan et plafond (point 9)
 - [subagents-reference.md](subagents-reference.md) — roster des agents et pattern d'usage async
 - [cluster-agents.md](cluster-agents.md) — mapping `model` → moteur par machine, capacité vision
+
+## Déporté de `.claude/rules/model-delegation.md` — amincissement #29600 (2026-11-30)
+
+Passages sortis de la règle toujours chargée (campagne d'amincissement #29600) : récits, notes datées, tables d'état mesuré et mécanismes. La règle garde la prescription et pointe vers l'ancre correspondante ci-dessous. Aucun mot n'est réécrit.
+
+### slim-29600-delegation-sources
+
+*En-tête : mandats sources et verbatims — ancienne ligne 3 de la règle, verbatim.*
+
+S'applique a **tout agent qui delegue du travail a un sous-agent** (`Agent()` tool), quel que soit le role (coordinateur ai-01 ou worker po-*). Source : mandat user 2026-06-09 (« tout sous-agent doit avoir un modele explicite, sonnet ou haiku typiquement, et uniquement Opus dans des cas exceptionnels qui le justifient »), consolide avec le mandat 2026-06-07 sur la delegation read-heavy, **resserre le 2026-10-10 (« Pas du tout ») : sur les postes po-*, plus aucun cas exceptionnel** (cf point 3). Les angles morts observes par classe de tache sont synthetises ci-dessous (section « Angles morts connus »).
+
+### slim-29600-angles-morts
+
+*Table des angles morts par classe de tâche déléguée — ancienne ligne 30 de la règle, verbatim.*
+
+## Angles morts connus (re-verifier soi-meme)
+
+| Classe de tache deleguee | Angle mort | Ce que l'appelant re-verifie |
+|--------------------------|-----------|------------------------------|
+| Triage / framing de PR | Lentilles-incident projet (poison-catalogue, scope-vs-titre, WIP-acceptable) | Appliquer les lentilles soi-meme sur le verdict |
+| Recensement / comptage | Nombres approximes a l'oeil (lignes, fichiers) | Re-`wc -l` / re-grep les chiffres pivots |
+| Audit d'issues / deconfliction | Regressions de sequence fines, faux-positifs residuels | Self-verify la sequence + les FP |
+| Labeling exercice/exemple | Ne tranche pas le contenu (et NE DOIT PAS) | Lire la cellule, juger par CONTENU (cf [exercise-example-labeling.md](../../.claude/rules/exercise-example-labeling.md)) |
+
+**Comportement attendu du sous-agent (bon signe)** : deferer explicitement les jugements hors de sa portee (« the coordinator should assess ») plutot qu'halluciner un verdict. Un sous-agent qui defere sur un blind-spot connu est plus fiable, pas moins.
+
+### slim-29600-vision-modeles
+
+*Capacité vision par modèle (état mesuré) et proxy d'ai-01 — ancienne ligne 45 de la règle, verbatim.*
+
+**La capacite appartient au MODELE, pas a la machine (correction user 2026-09-18).** Une lane n'est pas un materiel, c'est un modele qui l'anime — et ce modele change. En l'etat mesure :
+
+| Modele animant la lane | Vision |
+|---|---|
+| GLM (sous Sonnet/CoursIA) | **non** |
+| MiniMax (notamment CoursIA-2) | oui |
+| Sonnet, y compris les **failovers** | oui |
+| les autres du parc | oui |
+
+**Sous-agent lance depuis ai-01 : le proxy peut retirer les images.** Un sous-agent `sonnet` de la session d'ai-01 ne recoit pas les captures (06/10). Le **rendu se delegue** ; le `Read` des captures reste a l'appelant.
+
+### slim-29600-sk-agent
+
+*Routage par capacité et sk-agent en vision indirecte — ancienne ligne 58 de la règle, verbatim.*
+
+Routage **capability-driven**, pas token-driven : c'est « meilleur outil pour la tache », pas un fallback degrade.
+
+**`sk-agent` comme vision indirecte : possible, mais on s'y est deja brule.** Ce n'est pas une voie de contournement pour une lane sans vision — au mieux un complement, jamais la preuve qui remplace un regard. Avant de s'en servir, verifier ce qu'il rend reellement sur l'artefact vise ; un verdict de vision indirecte non corrobore ne vaut pas validation.

@@ -46,7 +46,6 @@ name: testpaths-coverage-guard
 # CI-EXCLUDED: MyIA.AI.Notebooks/QuantConnect/projects/MacroFactorRotation-QC/tests — classe hypothesis : verts sous PYTHONNOUSERSITE=1, crash terminal_summary de l'overlay user-site local en mode defaut (T1 #25366)
 # CI-EXCLUDED: MyIA.AI.Notebooks/QuantConnect/projects/MomentumStrategy/tests — classe hypothesis : verts sous PYTHONNOUSERSITE=1, crash terminal_summary de l'overlay user-site local en mode defaut (T1 #25366)
 # CI-EXCLUDED: MyIA.AI.Notebooks/QuantConnect/projects/Paradox46Benchmarks/tests — classe hypothesis : verts sous PYTHONNOUSERSITE=1, crash terminal_summary de l'overlay user-site local en mode defaut (T1 #25366)
-# CI-EXCLUDED: MyIA.AI.Notebooks/QuantConnect/projects/Portfolio-IBKR-Coinbase-Hybrid/paper_harness/tests — classe hypothesis : verts sous PYTHONNOUSERSITE=1, crash terminal_summary de l'overlay user-site local en mode defaut (T1 #25366)
 # CI-EXCLUDED: MyIA.AI.Notebooks/SymbolicAI/Lean/scripts/tests — 126 passed / 2 failed / 2 errors ; les echecs exigent lean_dojo et les metadonnees lean-dojo-v2 — installer puis cabler (T1 #25366)
 #
 # --- fixture de demonstration (1) ---
