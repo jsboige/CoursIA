@@ -9,7 +9,7 @@ Configuration des providers LLM utilises par le multi-agent prover dans `MyIA.AI
 | Provider key | Type | Modèle | Usage | Comportement |
 |--------------|------|--------|-------|--------------|
 | `zai` | Cloud dedie Lean | `glm-5.1` | **Powerful** — reasoning model | Heavy thinking : ~99% des completion_tokens vont en `reasoning_content`. 1 prompt simple peut consommer 2048 tokens en raisonnement seul. **Exiger `max_tokens >= 8192` et timeout per-call >= 300s**. |
-| `local` | Cluster interne reverse-proxy | `qwen3.6-35b-a3b` | **Fast** — modeste mais rapide | Modere : ~5s pour 293 tokens dont ~270 reasoning. Plus rapide que zai mais reste thinking-aware. Attention au nom de modèle (`.6` pas `.5`, changement silencieux 2026-05-11). |
+| `local` | Cluster interne reverse-proxy | `qwen3.6-35b-a3b` | **Fast** — modeste mais rapide | Modere : ~5s pour 293 tokens dont ~270 reasoning. Plus rapide que zai mais reste thinking-aware. Attention au nom de modèle (`.6` pas `.5`, changement silencieux 2026-05-11). Ce nom est un alias servi : le modèle chargé est Swift 1.5, finetune dense de Qwen3.8-27B ([cluster-agents.md](../reference/cluster-agents.md)) ; la latence ci-contre date de mai 2026 et n'a pas été remesurée sur Swift. |
 | `openrouter` | OpenRouter API | `anthropic/claude-sonnet-4.5` (powerful) / `google/gemma-3-27b-it:free` (fast) | Backup powerful, free tier rate-limite | Bon fallback Director. Free tier limite ~50 req/jour. |
 | `anthropic` | Anthropic API directe | `claude-sonnet-4-5` | **Reserve** — pas encore wire | Le framework actuel utilise `OpenAIChatCompletionClient` only. Necessiterait un client Anthropic natif. |
 
