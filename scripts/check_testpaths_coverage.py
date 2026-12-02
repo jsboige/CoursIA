@@ -285,6 +285,16 @@ WORKFLOW_COVERAGE: dict[str, list[str]] = {
         # build propre (2 tests), hermetiques (lac factice en tmp_path,
         # verificateur substitute, zero reseau).
         "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_prover_persist_organ_refused.py",
+        # #29828 (T4) : l'index local des declarations Mathlib apporte son
+        # fichier de temoin. Hors du bloc pytest litteral, le ratchet
+        # inventaire #25366 T4 le signalait « non collecte » — NOUVEAU, donc
+        # rouge — et entrainait avec lui le temoin de meta
+        # `test_cli_ratchet_vert_sur_main_avec_baseline` (il exige rc 0 du
+        # garde sur l'arbre). Cable des deux cotes (bloc pytest partage +
+        # ce dict), jamais ajoute a la baseline de dette : hermetique
+        # (stdlib + pytest, zero reseau, zero appel lake/lean), 15 tests
+        # verts mesures en local (1,01 s).
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_mathlib_index.py",
         # Tests co-localises avec du code (gateway), motif test-cwd sans
         # testpath : ni dans pytest.ini ni dir, cibles-fichier seules.
         "MyIA.AI.Notebooks/GameTheory/gateway/test_openspiel_cfr_core.py",
