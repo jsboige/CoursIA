@@ -40,7 +40,7 @@ Aucune séquence n'est imposée avec les autres séries. Les carnets de la sous-
 | # | Carnet | Ce qu'on y apprend | État |
 |---|---|---|---|
 | 1 | [Expressions et symboles](SymPy-01-Expressions-Symboles-Python.ipynb) | Symboles et hypothèses ; nombres exacts contre flottants ; substitution par `subs`, évaluation par `evalf` et `lambdify` ; arbre d'une expression lu par `srepr`, `func` et `args` | disponible |
-| 2 | Simplification et réécriture | `simplify`, `expand`, `factor`, `rewrite` ; deux écritures d'un même objet | à écrire |
+| 2 | [Simplification et réécriture](SymPy-02-Simplification-Reecriture-Python.ipynb) | `simplify`, `expand`, `factor`, `rewrite` ; deux écritures d'un même objet | disponible |
 | 3 | Résolution | `solve`, `solveset`, systèmes, solutions paramétriques, conditions d'existence | à écrire |
 | 4 | Calcul différentiel et intégral | `diff`, `integrate`, limites, développements en série | à écrire |
 | 5 | [Équation différentielle linéaire](SymPy-05-Equation-Differentielle-Lineaire-Python.ipynb) | `dsolve` ; forme close contrôlée par substitution et par un candidat faux ; erreur d'un solveur SciPy mesurée sur plusieurs tolérances ; seuil de stabilité d'un schéma explicite ; lecture d'un énoncé Lean de la même classe d'équations | disponible |
@@ -62,6 +62,19 @@ Le carnet d'ouverture pose le vocabulaire que les étapes suivantes supposent ac
 - **Taille d'une expression.** L'exemple guidé dessine l'arbre avec une indentation par niveau et compare le nombre de nœuds, obtenu par `sp.preorder_traversal`, à `sp.count_ops`. La forme factorisée de $(x+1)^2$ tient en cinq nœuds contre huit pour la forme développée : c'est cette mesure que `simplify` utilise par défaut pour départager deux écritures.
 
 **Exercices.** (1) Ce qu'un symbole `integer=True` simplifie : $(-1)^{2n}$, $\sin(\pi n)$ et $\cos(\pi n)$, comparés à un symbole sans hypothèse. (2) Évaluer $x^3 - 3xy^2$ exactement en $x = 1/2$, $y = 1/3$, échanger $x$ et $y$ en séquentiel puis en simultané, et rattacher la différence à la section sur les nombres exacts. (3) Pour trois écritures de $(x+1)^3$, compter les nœuds par type, prédire si `.subs(x + 1, a)` trouve son sous-arbre, puis vérifier.
+
+### Étape 2 — Simplification et réécriture : deux écritures d'un même objet
+
+Le carnet traite la question que l'étape 1 a laissée ouverte : quand deux écritures d'un même objet se ressemblent-elles, et que vaut-il de choisir l'une plutôt que l'autre ? Il n'utilise que `sympy` et la bibliothèque standard, tous sur CPU et sans aléa.
+
+- **Deux égalités, pas une.** `==` compare des **arbres** : `(x + 1)**2 == x**2 + 2*x + 1` rend `False`. L'égalité mathématique se démontre en ramenant la différence à `0` (`expand`, `simplify`) ou par `equals`. Le carnet SymPy-01 avait posé le principe ; ici on en voit la conséquence opérationnelle.
+- **Un `simplify` qui n'aboutit ne prouve rien.** `sqrt(x**2) - x` ne se ramène pas à `0`, et c'est exact : la différence vaut `0` pour `x ≥ 0` et `-2x` pour `x < 0`. Un silence de l'outil n'est ni un verdict d'égalité ni un verdict d'inégalité.
+- **Les hypothèses décident du résultat.** Sans hypothèse, `sqrt(y**2)` reste `sqrt(y**2)` ; avec `positive=True`, il vaut `y`. Le carnet SymPy-01 montrait l'hypothèse comme information ; ici elle apparaît comme ce qui autorise — ou refuse — une simplification.
+- **La forme a un coût, mesurable.** `count_ops` et `preorder_traversal` disent ce que coûte chaque écriture : 16 opérations pour la forme développée de `(p+1)^6` contre 2 pour la forme factorisée ; 46 opérations contre 4 pour un développement de degré 8. Le régime exponentiel (256 monômes, 509 opérations) n'apparaît que lorsque le nombre de facteurs croît avec l'exposant.
+- **Chaque outil a son domaine.** `cancel`, `together`, `apart`, `radsimp`, `trigsimp`, `powsimp` sont plus ciblés — et plus fiables — que `simplify` sur leur terrain, et font moins de dégâts hors de leur terrain.
+- **`rewrite` change la forme sans changer l'objet.** Réécrire `cos(x)` en exponentielles, ou `exp(x)*exp(y)` en `exp(x+y)`, se vérifie par la différence — mais l'identité de `sin(x)` réécrit en exponentielles ne se simplifie pas en `0` : elle se vérifie en revenant en arrière, ou numériquement. Le silence de `simplify` retrouve ici toute sa portée.
+
+**Exercices.** (1) Établir quatre identités algébriques par le calcul formel, en distinguant celles que `expand` tranche de celles qui demandent `simplify`, et dire ce que signifierait un `simplify` qui n'aboutit pas. (2) Mesurer le coût de la forme développée et de la forme factorisée de $(x+1)(x+2)(x+3)$ et de $(x+y+z)^{10}$, puis prédire la forme que `simplify` conservera avant de la mesurer. (3) Réécrire trois expressions sans changer d'objet, vérifier chaque réécriture par la différence, et traiter le cas où la différence ne se simplifie pas.
 
 ### Étape 5 — Équation différentielle linéaire : forme close, erreur mesurée, preuve formelle
 
