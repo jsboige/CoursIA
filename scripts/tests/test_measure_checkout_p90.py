@@ -4,12 +4,13 @@ L'instrument ne se teste pas en l'executant contre l'API -- ce serait une
 mesure, pas un test. Ce qui est teste ici, c'est ce qui **decide** de la
 mesure :
 
-1. **Le filtre de fenetre est reellement applique.** La forme
-   `created%3E={since}` se decode en une cle `created>` que l'API ignore :
-   l'instrument mesurait alors n'importe quelle fenetre, pendant que son
-   rapport annoncait la fenetre demandee. Mesure du 2026-11-09 : 2 500 runs
-   non filtres contre 733 filtres sur la meme fenetre de 2 h. Le test
-   verifie la **chaine construite**, decodee par le parseur de requete.
+1. **La fenetre de la mesure.** Elle est bornee **cote client**, sur
+   `created_at` : aucun filtre serveur ne peut la decider, parce qu'une
+   liste filtee est plafonnee a 1 000 resultats (mesure du 2026-12-02 : la
+   page 11 d'une liste filtree est vide) et parce que le filtre `created`
+   etait incoherent (2 500 runs a la page 1, 0 a la page 11). Ce contrat a
+   ses propres tests, dans `test_checkout_fenetre.py`, avec le module qui le
+   porte (`scripts/ci/checkout_fenetre.py`).
 2. **L'etape de heal est reconnue**, et pas seulement celle du checkout :
    c'est l'etape que la phase P1 deplace le cout vers, et un instrument qui
    ne la verrait pas lirait ce deplacement comme un gain.
@@ -33,259 +34,11 @@ from pathlib import Path
 
 CI_DIR = Path(__file__).resolve().parents[1] / "ci"
 sys.path.insert(0, str(CI_DIR))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import checkout_fenetre as fen  # noqa: E402
 import measure_checkout_p90 as mcp  # noqa: E402
-
-
-# --- La fenetre est bornee cote client ---------------------------------------
-
-
-def test_l_url_ne_porte_plus_de_filtre_server() -> None:
-    """Le filtre serveur `created` est INCOHERENT, et ne peut donc pas decider
-    de la fenetre d'une mesure.
-
-    Mesure firsthand du 2026-12-02 a 20:10Z : sur la meme journee, il
-    annonce `total_count` = 2 500 a la page 1 et **0** a la page 11 ; sans
-    filtre, la meme requete rend 100 runs a chaque page, jusqu'a la page 40
-    (9 h plus tot). La fenetre est desormais bornee par le client, sur
-    `created_at`.
-    """
-    url = mcp.runs_url(3)
-    params = urllib.parse.parse_qs(urllib.parse.urlparse(url).query)
-    assert "created" not in params
-    assert params["event"] == ["pull_request"]
-    assert params["page"] == ["3"]
-    assert params["per_page"] == ["100"]
-
-
-def test_l_url_porte_le_declencheur_et_la_page() -> None:
-    url = mcp.runs_url(3, "workflow_dispatch")
-    params = urllib.parse.parse_qs(urllib.parse.urlparse(url).query)
-    assert params["event"] == ["workflow_dispatch"]
-    assert params["page"] == ["3"]
-    assert params["per_page"] == ["100"]
-
-
-
-
-# --- La detection des etapes ------------------------------------------------
-
-
-# --- Pagination temporelle -------------------------------------------------
-
-
-def _fake_actions(runs):
-    """API globale : la liste de TOUS les runs, triee du plus recent au plus
-    ancien, paginee par 100.
-
-    Le filtre serveur `created` n'existe plus : l'API sert tout ce qui
-    existe, et la fenetre est bornee par le client.
-    """
-    calls = []
-
-    def api(url):
-        params = urllib.parse.parse_qs(urllib.parse.urlparse(url).query)
-        page = int(params["page"][0])
-        calls.append((url, page))
-        ordered = sorted(
-            runs, key=lambda r: (r["created_at"], r["id"]), reverse=True
-        )
-        return {
-            "total_count": len(ordered),
-            "workflow_runs": ordered[(page - 1) * 100:page * 100],
-        }
-
-    return api, calls
-
-
-def _desc(runs):
-    """L'API Actions rend les runs du PLUS RECENT au plus ancien.
-
-    C'est mesure (2026-12-02, 40 pages) et c'est ce qui permet a
-    l'instrument de borner la fenetre cote client : une liste dans un autre
-    ordre ferait de la borne basse une troncature silencieuse. Les fixtures
-    d'ici sont donc servies dans cet ordre, comme l'API les rend.
-    """
-    return sorted(runs, key=lambda r: (r["created_at"], r["id"]), reverse=True)
-
-
-def _listing(runs, url):
-    """Payload de listing des runs : la page demandee, puis une page vide.
-
-    L'API pagine ; une fixture qui rendait la meme liste a chaque page
-    passerait pour un doublon a la deuxieme page.
-    """
-    params = urllib.parse.parse_qs(urllib.parse.urlparse(url).query)
-    page = int(params["page"][0])
-    ordered = _desc(runs)
-    return {
-        "total_count": len(ordered),
-        "workflow_runs": ordered[(page - 1) * 100:page * 100],
-    }
-
-
-def _run(run_id, second, name="A"):
-    from datetime import datetime, timedelta, timezone
-
-    time = datetime(2026, 11, 1, tzinfo=timezone.utc) + timedelta(seconds=second)
-    return {"id": run_id, "name": name, "created_at": time.strftime(mcp.FMT)}
-
-
-def _bounds(last=1499):
-    return mcp.ts(_run(0, 0)["created_at"]), mcp.ts(_run(0, last)["created_at"])
-
-
-def _bounds_at(lo_second, hi_second):
-    """Fenetre explicite, en secondes depuis la base des fixtures."""
-    return (
-        mcp.ts(_run(0, lo_second)["created_at"]),
-        mcp.ts(_run(0, hi_second)["created_at"]),
-    )
-
-
-def test_tous_les_runs_de_la_fenetre_sont_collectes_sans_trou_ni_doublon(monkeypatch):
-    runs = [_run(i, i) for i in range(1500)]
-    api, calls = _fake_actions(runs)
-    monkeypatch.setattr(mcp, "gh", api)
-    actual, complete = mcp.collect_runs(*_bounds(), 4000)
-    assert complete
-    assert [r["id"] for r in actual] == list(range(1499, -1, -1))
-    assert len({r["id"] for r in actual}) == 1500
-    assert len(calls) == 16  # 15 pages de runs, puis la page vide qui clot la liste
-
-
-def test_la_fenetre_est_bornee_cote_client(monkeypatch):
-    """Un run anterieur a la borne basse n'y entre pas, meme servi par l'API ;
-    un run posterieur a la borne haute non plus. C'est le client qui tranche."""
-    runs = [_run(1, -60), _run(2, 0), _run(3, 30), _run(4, 60), _run(5, 120)]
-    api, _ = _fake_actions(runs)
-    monkeypatch.setattr(mcp, "gh", api)
-    actual, complete = mcp.collect_runs(*_bounds_at(0, 60), None)
-    assert [r["id"] for r in actual] == [4, 3, 2]
-    assert complete
-
-
-def test_la_pagination_s_arrete_a_la_borne_basse(monkeypatch):
-    """Le cout de la collecte est borne par la fenetre, pas par l'historique du
-    depot : des que la liste sort de la fenetre, la pagination s'arrete -- les
-    1 400 runs plus anciens ne sont pas demandes."""
-    runs = [_run(i, i) for i in range(1500)]
-    api, calls = _fake_actions(runs)
-    monkeypatch.setattr(mcp, "gh", api)
-    actual, complete = mcp.collect_runs(*_bounds_at(1400, 1499), None)
-    assert [r["id"] for r in actual] == list(range(1499, 1399, -1))
-    assert complete
-    # 5 appels, et non les 16 qu'il faudrait pour epuiser la liste : la
-    # collecte s'arrete a la tolerance pres de la borne basse (300 s de
-    # marge, soit ~3 pages de plus que la borne stricte).
-    assert len(calls) == 5, "la collecte a epuise la liste au-dela de la fenetre"
-
-
-def test_un_ordre_non_garanti_interdit_de_borner(monkeypatch):
-    """Si l'ecart de tri depasse la tolerance, la borne basse serait une
-    troncature silencieuse : l'instrument refuse plutot que de mentir sur la
-    fenetre."""
-    import pytest
-
-    def api_desordonne(url):
-        # Du plus ancien au plus recent, de plus que la tolerance : la liste
-        # n'est plus guaranteee.
-        return {"total_count": 2, "workflow_runs": [_run(1, 0), _run(2, 400)]}
-
-    monkeypatch.setattr(mcp, "gh", api_desordonne)
-    with pytest.raises(RuntimeError, match="ordre des runs non garanti"):
-        mcp.collect_runs(*_bounds_at(0, 1499), None)
-
-
-def test_le_jitter_reel_de_l_api_est_admis(monkeypatch):
-    """L'API rend les runs du plus recent au plus ancien, mais PAS exactement :
-    mesure du 2026-12-02, 3 inversions sur 2 000 runs, de 1 s au plus. Cet
-    ecart-la est admis (il est sous la tolerance) ; l'instrument ne refuse
-    que ce qui la depasse."""
-    runs = [_run(1, 0), _run(2, 1)]
-    api, _ = _fake_actions(runs)
-    monkeypatch.setattr(mcp, "gh", api)
-
-    def api_avec_jitter(url):
-        page = int(urllib.parse.parse_qs(urllib.parse.urlparse(url).query)["page"][0])
-        if page > 1:
-            return {"total_count": 2, "workflow_runs": []}
-        return {"total_count": 2, "workflow_runs": [_run(1, 0), _run(2, 1)]}
-
-    monkeypatch.setattr(mcp, "gh", api_avec_jitter)
-    actual, complete = mcp.collect_runs(*_bounds_at(0, 1499), None)
-    # L'ordre servi est conserve : l'instrument ne retrie pas la liste.
-    assert [r["id"] for r in actual] == [1, 2]
-
-
-def test_des_runs_de_meme_seconde_ne_provoquent_pas_d_erreur(monkeypatch):
-    """Le plafond de 1 000 runs du filtre serveur a disparu avec lui : des
-    runs de meme seconde sont collected normalement, et l'erreur d'avant
-    ("plus de 1 000 runs a la meme seconde") ne peut plus survenir."""
-    runs = [_run(i, 0) for i in range(1001)]
-    api, calls = _fake_actions(runs)
-    monkeypatch.setattr(mcp, "gh", api)
-    actual, complete = mcp.collect_runs(*_bounds_at(0, 0), None)
-    assert complete and len(actual) == 1001
-    assert len({r["id"] for r in actual}) == 1001
-
-
-def test_limite_apres_filtre_workflow_et_temoin_de_troncature(monkeypatch):
-    runs = [_run(i, i, "A" if i % 2 else "B") for i in range(1500)]
-    api, _ = _fake_actions(runs)
-    monkeypatch.setattr(mcp, "gh", api)
-    actual, complete = mcp.collect_runs(*_bounds(), 10, "B")
-    assert not complete
-    assert [r["id"] for r in actual] == list(range(1498, 1478, -2))
-    actual, complete = mcp.collect_runs(*_bounds(), 750, "B")
-    assert complete and len(actual) == 750
-
-
-def test_le_temoin_meurt_avec_la_regle(monkeypatch):
-    """Falsification : la borne client est ce qui produit le comportement.
-
-    Avec la regle, la collecte ne contient que la fenetre ; sans elle (etat
-    d'avant le grain, ou la fenetre etait decidee par le serveur), le run
-    anterieur a la fenetre entre aussi -- le temoin voit la difference.
-    """
-    runs = [_run(1, -60), _run(2, 0), _run(3, 30), _run(4, 60), _run(5, 120)]
-    api, _ = _fake_actions(runs)
-    monkeypatch.setattr(mcp, "gh", api)
-
-    avec_regle, _ = mcp.collect_runs(*_bounds_at(0, 60), None)
-    assert [r["id"] for r in avec_regle] == [4, 3, 2]
-
-    def _sans_borne(start, end, limit=None, workflow="", event="pull_request"):
-        found = []
-        page = 1
-        while True:
-            batch = api(mcp.runs_url(page, event))["workflow_runs"]
-            if not batch:
-                break
-            found.extend(batch)
-            page += 1
-        return found, True
-
-    monkeypatch.setattr(mcp, "collect_runs", _sans_borne)
-    sans_regle, _ = mcp.collect_runs(*_bounds_at(0, 60), None)
-    assert [r["id"] for r in sans_regle] == [5, 4, 3, 2, 1]
-
-
-def test_reponse_incomplete_et_erreur_api_ne_sont_pas_masquees(monkeypatch):
-    import pytest
-
-    monkeypatch.setattr(mcp, "gh", lambda url: {"total_count": 2, "workflow_runs": "pas une liste"})
-    with pytest.raises(RuntimeError, match="liste des runs invalide"):
-        mcp.collect_runs(*_bounds(0), 5)
-
-    def fail(url):
-        raise RuntimeError("API indisponible")
-
-    monkeypatch.setattr(mcp, "gh", fail)
-    with pytest.raises(RuntimeError, match="API indisponible"):
-        mcp.collect_runs(*_bounds(0), 5)
-    with pytest.raises(RuntimeError, match="API indisponible"):
-        mcp.collect_jobs(1)
+from test_checkout_fenetre import _fake_actions, _listing  # noqa: E402
 
 
 def test_toutes_les_pages_de_jobs_sont_lues(monkeypatch):
@@ -299,6 +52,29 @@ def test_toutes_les_pages_de_jobs_sont_lues(monkeypatch):
     assert mcp.collect_jobs(9) == jobs
 
 
+def test_une_erreur_api_n_est_pas_masquee_pour_les_jobs(monkeypatch):
+    """Une erreur de l'API remonte telle quelle : elle ne peut pas etre
+    transformee en « page de jobs vide », qui serait une mesure muette."""
+    import pytest
+
+    def fail(url):
+        raise RuntimeError("API indisponible")
+
+    monkeypatch.setattr(mcp, "gh", fail)
+    with pytest.raises(RuntimeError, match="API indisponible"):
+        mcp.collect_jobs(1)
+
+
+def test_une_page_de_jobs_vide_est_refusee(monkeypatch):
+    """Une page de jobs vide alors que l'API annonce des jobs est une
+    reponse incomplète : elle est refusee, pas lue comme « aucun job »."""
+    import pytest
+
+    monkeypatch.setattr(mcp, "gh", lambda url: {"total_count": 1, "jobs": []})
+    with pytest.raises(RuntimeError, match="incomplete"):
+        mcp.collect_jobs(1)
+
+
 def test_rapport_cli_signale_la_limite_et_filtre_avant_le_compte(monkeypatch, capsys):
     import json
     from datetime import datetime, timedelta, timezone
@@ -306,6 +82,7 @@ def test_rapport_cli_signale_la_limite_et_filtre_avant_le_compte(monkeypatch, ca
     now = datetime.now(timezone.utc).replace(microsecond=0)
     runs = [
         {"id": i, "name": "cible" if i % 2 else "autre",
+         "event": "pull_request",
          "created_at": (now - timedelta(seconds=i)).strftime(mcp.FMT)}
         for i in range(6)
     ]
@@ -328,22 +105,16 @@ def test_rapport_cli_signale_la_limite_et_filtre_avant_le_compte(monkeypatch, ca
     assert len(job_calls) == 2 and "/runs/1/" in job_calls[0] and "/runs/3/" in job_calls[1]
 
 
-def test_un_double_run_et_une_page_de_jobs_vide_sont_refuses(monkeypatch):
-    import pytest
-
-    monkeypatch.setattr(mcp, "gh", lambda url: {"total_count": 2, "workflow_runs": [_run(1, 0)] * 2})
-    with pytest.raises(RuntimeError, match="duplique"):
-        mcp.collect_runs(*_bounds(0), 5)
-    monkeypatch.setattr(mcp, "gh", lambda url: {"total_count": 1, "jobs": []})
-    with pytest.raises(RuntimeError, match="incomplete"):
-        mcp.collect_jobs(1)
-
-
 def test_jobs_dupliques_entre_pages_interrompent_le_rapport(monkeypatch, tmp_path, capsys):
     import pytest
     from datetime import datetime, timezone
 
-    run = {"id": 42, "name": "A", "created_at": datetime.now(timezone.utc).strftime(mcp.FMT)}
+    run = {
+        "id": 42,
+        "name": "A",
+        "event": "pull_request",
+        "created_at": datetime.now(timezone.utc).strftime(mcp.FMT),
+    }
     output = tmp_path / "rapport.json"
 
     def api(url):
@@ -410,6 +181,7 @@ def _api_echantillon(nb_runs):
         {
             "id": i,
             "name": "A" if i % 2 else "B",
+            "event": "pull_request",
             "created_at": (now - timedelta(seconds=nb_runs - i)).strftime(mcp.FMT),
         }
         for i in range(1, nb_runs + 1)
@@ -429,15 +201,6 @@ def _api_echantillon(nb_runs):
         return listing(url)
 
     return api, job_calls
-
-
-def test_sans_limite_tous_les_runs_de_la_fenetre_sont_rendus(monkeypatch):
-    runs = [_run(i, i) for i in range(1500)]
-    api, _ = _fake_actions(runs)
-    monkeypatch.setattr(mcp, "gh", api)
-    actual, complete = mcp.collect_runs(*_bounds(), None)
-    assert complete
-    assert [r["id"] for r in actual] == list(range(1499, -1, -1))
 
 
 def test_la_part_mediane_est_rendue_sous_les_deux_populations(monkeypatch, capsys):
@@ -515,7 +278,7 @@ def test_le_tirage_est_reproductible_et_porte_sur_toute_la_fenetre(monkeypatch, 
 def test_aucun_filtre_de_declencheur_est_inscrit_au_rapport(monkeypatch, capsys):
     import json
 
-    url = mcp.runs_url(1, "")
+    url = fen.runs_url(1)
     params = urllib.parse.parse_qs(urllib.parse.urlparse(url).query)
     assert "event" not in params
     # Aucun filtre server : la fenetre est bornee par le client.
@@ -538,7 +301,12 @@ def test_un_job_avec_checkout_sans_duree_de_job_est_compte_a_part(monkeypatch, c
     import json
     from datetime import datetime, timezone
 
-    run = {"id": 1, "name": "A", "created_at": datetime.now(timezone.utc).strftime(mcp.FMT)}
+    run = {
+        "id": 1,
+        "name": "A",
+        "event": "pull_request",
+        "created_at": datetime.now(timezone.utc).strftime(mcp.FMT),
+    }
 
     def api(url):
         if "/jobs?" in url:
@@ -572,7 +340,12 @@ def test_un_job_annule_avec_checkout_est_compte_a_l_etat_reel(monkeypatch, capsy
     import json
     from datetime import datetime, timezone
 
-    run = {"id": 1, "name": "A", "created_at": datetime.now(timezone.utc).strftime(mcp.FMT)}
+    run = {
+        "id": 1,
+        "name": "A",
+        "event": "pull_request",
+        "created_at": datetime.now(timezone.utc).strftime(mcp.FMT),
+    }
 
     def api(url):
         if "/jobs?" in url:
@@ -601,7 +374,12 @@ def test_checkout_inacheve_n_est_pas_compte_comme_zero(monkeypatch, capsys):
     import json
     from datetime import datetime, timezone
 
-    run = {"id": 1, "name": "A", "created_at": datetime.now(timezone.utc).strftime(mcp.FMT)}
+    run = {
+        "id": 1,
+        "name": "A",
+        "event": "pull_request",
+        "created_at": datetime.now(timezone.utc).strftime(mcp.FMT),
+    }
     job = _job(7, 2.0, 10.0)
     job["steps"][0]["completed_at"] = None
     monkeypatch.setattr(mcp, "gh", lambda url: {"total_count": 1, "jobs": [job]} if "/jobs?" in url else _listing([run], url))
@@ -698,6 +476,7 @@ def test_un_rapport_avec_une_seule_part_donne_un_critere_non_etabli(monkeypatch,
         {
             "id": 1,
             "name": "Garde",
+            "event": "pull_request",
             "created_at": (now - timedelta(seconds=10)).strftime(mcp.FMT),
         }
     ]
@@ -739,16 +518,19 @@ def test_la_ventilation_workflow_pool_regroupe_sans_appel_api_supplementaire(
         {
             "id": 1,
             "name": "Garde locale",
+            "event": "pull_request",
             "created_at": (now - timedelta(seconds=30)).strftime(mcp.FMT),
         },
         {
             "id": 2,
             "name": "Garde hebergee",
+            "event": "pull_request",
             "created_at": (now - timedelta(seconds=20)).strftime(mcp.FMT),
         },
         {
             "id": 3,
             "name": "Garde hebergee",
+            "event": "pull_request",
             "created_at": (now - timedelta(seconds=10)).strftime(mcp.FMT),
         },
     ]
@@ -821,6 +603,7 @@ def test_le_rapport_separe_les_pools_et_verdict_le_critere(monkeypatch, capsys):
         {
             "id": i,
             "name": "Garde",
+            "event": "pull_request",
             "created_at": (now - timedelta(seconds=10 - i)).strftime(mcp.FMT),
         }
         for i in (1, 2)
