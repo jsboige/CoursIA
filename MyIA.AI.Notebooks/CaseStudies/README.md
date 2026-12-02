@@ -19,6 +19,8 @@ Le marqueur `CATALOG-STATUS` présente le décompte agrégé des carnets. Les é
 
 Études de cas interdisciplinaires combinant plusieurs domaines de l'IA dans des projets appliqués.
 
+**Prototype complémentaire — planification révisable.** [Boucle révisable](boucle_revisable.py) compose observation, croyance de disponibilité et planification avec l'adaptateur Fast Downward de la série SymbolicAI/Planners. Une perturbation contrôlée permet de comparer un plan figé à une replanification. Le scénario est déterministe et construit pour illustrer la révision : il ne démontre pas une amélioration générale, et le remplacement de la croyance n'est pas une révision AGM. Depuis la racine du dépôt, exécuter `python MyIA.AI.Notebooks/CaseStudies/boucle_revisable.py` avec Fast Downward installé ; le résultat indique les tâches terminées, les tentatives et les appels au planificateur.
+
 La force des études de cas réside dans leur capacité à **fusionner les techniques apprises en silos** : un solveur SMT (Search), un algorithme génétique (Sudoku), une ontologie OWL (SemanticWeb) et un modèle bayésien (Probas) ne valent pas grand chose isolément face à une question réelle. C'est leur combinaison, orchestrée autour d'un problème métier (diagnostic médical, protocole oncologique, dispatch énergétique), qui transforme un catalogue d'outils en **système décisionnel cohérent**. Les études de cas illustrent ce passage : les premières composent des techniques complémentaires pour construire un système, tandis que l'audit examine les décisions d'un modèle existant.
 
 ## À qui s'adresse cette série
