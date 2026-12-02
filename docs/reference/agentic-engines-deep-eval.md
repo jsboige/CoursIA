@@ -1,6 +1,6 @@
 # Évaluation approfondie des moteurs agentiques — ADK vs Semantic Kernel vs MS Agent Framework
 
-> REFERENCE — vivante — dernière révision 2026-11-20
+> REFERENCE — vivante — dernière révision 2026-12-01
 
 > Livrable de l'issue [#14499](https://github.com/jsboige/CoursIA/issues/14499) (mandat user 2026-09-23 : « Il faut analyser les 3 en profondeur »).
 > Protocole commun : 6 points (état de l'art, modes d'orchestration **exécutés**, déterminisme, couverture C#/Python, coût pour le dépôt, verdict par critère).
@@ -462,6 +462,8 @@ Le pilote reporte ses LOC self-mesurées dans la trace (ligne `LOC PILOT`).
 | ADK 2.13.0 | boucle de désignation explicite, session partagée | 3 + 3 (7/16 rapportés) | 224,5 s | 38 766 / 6 387 | 1 | `DECISION: ACCEPTE tour 1` | OK | 457 |
 
 Traces : [`out-P1-sk-distillation-vllm.txt`](../../MyIA.AI.Notebooks/GenAI/SemanticKernel/eval-pilots/traces/out-P1-sk-distillation-vllm.txt) · [`out-P2-maf-distillation-vllm.txt`](../../MyIA.AI.Notebooks/GenAI/SemanticKernel/eval-pilots/traces/out-P2-maf-distillation-vllm.txt) · [`out-P3-adk-distillation-vllm.txt`](../../MyIA.AI.Notebooks/GenAI/SemanticKernel/eval-pilots/traces/out-P3-adk-distillation-vllm.txt).
+
+**Limite de la trace SK historique** : son comparateur extrayait `DECISION` plutôt que `ACCEPTE` ou `RESIDUEL`. Son indicateur `OK` ne vérifiait donc pas le type de décision. Les deux lignes de décision imprimées dans cette trace sont toutes deux `ACCEPTE tour 1` : leur concordance est vérifiable par lecture, indépendamment de cet indicateur. Le comparateur a été corrigé pour les exécutions futures ; aucune nouvelle exécution n'est revendiquée ici.
 
 **Ce que la comparaison établit**
 
