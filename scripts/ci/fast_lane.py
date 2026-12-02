@@ -94,6 +94,13 @@ from fast_lane_registry import TRANCHE56  # noqa: E402
 # d'autres PRs en vol, et une ligne isolee fusionne sans conflit. 58 et non 57,
 # pris par #27132 sur origin/main le 27/11.
 from fast_lane_registry import TRANCHE58  # noqa: E402
+# #29036 : tranche 58 (census des carnets compliques, garde advisory), isolee
+# comme les 53, 55, 56 et 57 -- meme raison : les tranches voisines sont
+# modifiees par d'autres PRs en vol, et une ligne isolee fusionne sans conflit.
+# La 59 et non une autre : 58 est pris par #29593 (source-output-ratchet,
+# ouverte avant cette PR) et les 54 a 57 sur origin/main (#27611, #27544,
+# #27676, #27132).
+from fast_lane_registry import TRANCHE59  # noqa: E402
 
 SHADOW_PREFIX = "fast-lane (ombre): "
 GUARD_TIMEOUT_S = 600
@@ -959,6 +966,10 @@ def main(argv: list[str] | None = None) -> int:
               # #22209 : tranche 58 (absorption du ratchet source-output) --
               # ligne isolee, meme motif que les 53 a 57.
               + TRANCHE58
+              # #29036 : tranche 59 (census des carnets compliques, garde
+              # advisory) -- renumerotee, TRANCHE58 etant pris par #29593 ;
+              # ligne isolee, meme motif que les 53 a 57.
+              + TRANCHE59
               + TRANCHE1 + TRANCHE2 + TRANCHE3 + TRANCHE4
               + TRANCHE5 + TRANCHE6 + TRANCHE7 + TRANCHE8 + TRANCHE9
               + TRANCHE10 + TRANCHE11 + TRANCHE12 + TRANCHE13 + TRANCHE14
