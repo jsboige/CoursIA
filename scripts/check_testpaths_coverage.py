@@ -264,9 +264,21 @@ WORKFLOW_COVERAGE: dict[str, list[str]] = {
         # cible-fichier jouee, le dir prosody_lab/tests (test_onset_chunk.py
         # seul, non joue) reste du ressort du volet A.
         "MyIA.AI.Notebooks/GenAI/Audio/04-Applications/v4/prosody_lab/test_bake_bank.py",
-        # agent_tests/tests : dossier entier, declare plus haut ; les
-        # cibles-fichier que les PR #29123 et #1453 avaient ajoutees ici en
-        # sont couvertes.
+        # #11556 : le temoin du canal de negociation de capacites (port
+        # Python cote agent contre implementation TypeScript du fork). Il
+        # vit dans notebooks/helpers/, hors de tout dir de tests joue par
+        # defaut : sans cible litterale, le ratchet inventaire #25366 T4 le
+        # signalait « non collecte » — NOUVEAU, donc rouge. Cable des deux
+        # cotes (bloc pytest partage + ce dict), jamais ajoute a la
+        # baseline de dette : hermetique (stdlib + pytest, zero reseau,
+        # zero appel au proxy), 20 tests verts mesures en local (0,09 s).
+        "MyIA.AI.Notebooks/GenAI/Vibe-Coding/Claudish/notebooks/helpers/test_claudish_needs.py",
+        # agent_tests/tests : dossier entier, déclaré plus haut ; les
+        # cibles-fichier que les PR #29123, #1453 et #29828, puis la passe
+        # T1-B (test_prover_guards, test_lean_utils,
+        # test_provider_gate_18709), avaient ajoutées ici en sont couvertes.
+        # Leur règle tient : un témoin ajouté pour prouver un correctif
+        # tourne, il n'entre pas dans la baseline de dette.
         # Tests co-localises avec du code (gateway), motif test-cwd sans
         # testpath : ni dans pytest.ini ni dir, cibles-fichier seules.
         "MyIA.AI.Notebooks/GameTheory/gateway/test_openspiel_cfr_core.py",

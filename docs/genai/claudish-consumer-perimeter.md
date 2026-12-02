@@ -1,6 +1,6 @@
 # Périmètre des consommateurs claudish — carnets notebooks
 
-**État mesuré au 2026-11-03** par la lane `myia-po-2027:CoursIA` sur `origin/main`, issue #14926. **Dernier addendum : 2026-11-21** (fournée 22b, lane `myia-po-2028:CoursIA` — [ci-dessous](#addendum-du-2026-11-21--22b-migre-et-une-mesure-du-gate-sinverse)).
+**État mesuré au 2026-11-03** par la lane `myia-po-2027:CoursIA` sur `origin/main`, issue #14926. **Dernier addendum : 2026-11-30** (fournée B, carnet 09 migré, lane `myia-po-2024:CoursIA` — [ci-dessous](#addendum-du-2026-11-30--le-carnet-09-migre-la-fournée-b-livrée)).
 
 Ce document répond à la demande du pre-flight du [runbook de flip d'authentification](auth-flip-runbook.md) (l.53) : « **énumérer les consommateurs claudish** ». Jusqu'ici cette énumération était refaite à la main à chaque audit, et elle a dérivé — la liste de huit carnets portée par le corps de #14926 (mesure du 2026-10-06) nomme encore `GameTheory-03c-Le-Joueur-LLM.ipynb` et `GameTheory-28b-Humour-Banc-Dur.ipynb`, **qui n'existent plus sous ces chemins**.
 
@@ -14,7 +14,7 @@ Parse JSON des cellules de code, jamais un `grep` de chaîne : dans un `.ipynb`,
 |---|---|---|---|---|
 | `GenAI/SemanticKernel/04-SemanticKernel-Filters-Observability.ipynb` | oui | **oui** | — | **migré** |
 | `GameTheory/GameTheory-16e-LLM-Players-Othman-Sandholm-Python.ipynb` | non | **oui** | — | **migré** |
-| `GenAI/RAG-et-Memoire-Semantique/09-KernelMemory-Multimodal.ipynb` | oui | non | `chat_template_kwargs` | exception — paramètres ([gate B](#le-gate-de-la-fournée-b-tranché-classe-image-mesure-du-2026-11-26)) |
+| `GenAI/RAG-et-Memoire-Semantique/09-KernelMemory-Multimodal.ipynb` | non | **oui** | `chat_template_kwargs` (relayé) | **migré** ([addendum 2026-11-30](#addendum-du-2026-11-30--le-carnet-09-migre-la-fournée-b-livrée)) |
 | `GenAI/Texte/10b_Inference_Mechanics.ipynb` | oui | non | `chat_template_kwargs` | exception — paramètres |
 | `GenAI/Texte/10c_Long_Context_Strategies.ipynb` | oui | non | `chat_template_kwargs` | exception — paramètres |
 | `GenAI/Texte/10_LocalLlama.ipynb` | oui | non | — | exception — sujet serving |
@@ -25,7 +25,7 @@ Parse JSON des cellules de code, jamais un `grep` de chaîne : dans un `.ipynb`,
 
 **1. Migrés.** `04-SemanticKernel-Filters-Observability` est la forme de référence : une clé dédiée à la façade, **sans repli** sur `OPENAI_API_KEY` (un repli enverrait le credential marchand au mauvais hôte — credential cross-provider interdit), et un commentaire qui dit que le recâblage de l'endpoint impose celui de la clé. Tout consommateur migrable doit prendre cette forme, pas une variante. La colonne « lit `VLLM_API_KEY` » décrit l'état **courant** du code, pas l'historique de migration : `04-SK` garde une occurrence de l'ancienne variable à côté des trois `CLAUDISH_PROXY_KEY`, tandis que `16e-LLM-Players`, migré de bout en bout, ne lit plus que la nouvelle.
 
-**2. Exception — paramètres de serving.** Trois carnets passent `chat_template_kwargs` au moteur vLLM. C'est le **sujet** de ces carnets, pas un détail d'implémentation : `10b_Inference_Mechanics` enseigne le contrôle du gabarit de conversation, `10c_Long_Context_Strategies` la tenue du contexte sous ce gabarit, `09-KernelMemory-Multimodal` l'utilise pour sa propre démonstration. La passerelle claudish ne relaie pas cette sémantique (état mesuré au 2026-10-07 ; l'addendum du 2026-11-21 la mesure **désormais relayée**, `seed` et `logprobs` restant non mesurés) ; router ces carnets à travers elle **viderait la leçon de son objet** tout en laissant des sorties plausibles — exactement le workaround dégradé que [`sota-not-workaround.md`](../../.claude/rules/sota-not-workaround.md) interdit avant même C.2.
+**2. Exception — paramètres de serving.** Deux carnets gardent l'accès direct parce que `chat_template_kwargs` est le **sujet** de leur propos, pas un détail d'implémentation : `10b_Inference_Mechanics` enseigne le contrôle du gabarit de conversation, `10c_Long_Context_Strategies` la tenue du contexte sous ce gabarit. Un troisième, `09-KernelMemory-Multimodal`, portait la même sémantique pour sa propre démonstration et a été **migré le 2026-11-30** ([addendum](#addendum-du-2026-11-30--le-carnet-09-migre-la-fournée-b-livrée)) : son motif tenait au **modèle servi**, que la passerelle ne rendait pas, et non à la sémantique — celle-ci est relayée depuis le 2026-11-21 (mesure du 2026-10-07 inversée). `seed` et `logprobs` restent non relayés (mesure du 2026-11-22, lane `myia-po-2023:CoursIA`) ; router les deux carnets restants à travers la passerelle **viderait la leçon de son objet** tout en laissant des sorties plausibles — exactement le workaround dégradé que [`sota-not-workaround.md`](../../.claude/rules/sota-not-workaround.md) interdit avant même C.2.
 
 `GameTheory-18c-Humour-Banc-Python` passe aussi `chat_template_kwargs`, mais à **OpenRouter** (`OPENROUTER_API_KEY`, zéro occurrence de `VLLM_API_KEY` ou `CLAUDISH_PROXY_KEY`) : il n'appelle ni la pile vLLM ni la passerelle, et n'a donc pas sa place dans ce périmètre. Le motif pédagogique y est le même — le paramètre natif est le sujet — et il ne deviendrait consommateur qu'à la condition d'une migration OpenRouter→pile locale qui n'est pas à l'étude.
 
@@ -100,6 +100,18 @@ Les deux catalogues sont **différents** (5 entrées d'un côté, 36 de l'autre)
 
 **Ce que cette livraison ne fait pas.** Aucun carnet n'est touché : la branche 1 exige la ré-exécution du carnet sur un siège qui porte le couple `qwen3.6-35b-a3b` servi (C.2), et la branche 2 ne demande aucune édition. Le gate est donc rendu et la fournée B **scindée**, pas fermée.
 
+## Addendum du 2026-11-30 — le carnet 09 migre, la fournée B livrée
+
+La branche « vision consommée » n'est plus une condition : elle est **livrée**. `09-KernelMemory-Multimodal` passe par le couple canonique `CLAUDISH_BASE_URL` + `CLAUDISH_PROXY_KEY` (base URL de défaut `https://models.myia.io/v1`), **même modèle `qwen3.6-35b-a3b`, même serving** — seule la porte d'entrée et la clé changent, comme la condition 2 du gate l'exigeait.
+
+**Les trois conditions de réouverture ont été réunies le 2026-11-28** (mesure de la lane `myia-po-2026:CoursIA-3`, rapportée dans le fil de #14926) : `POST /v1/chat/completions` sur `qwen3.6-35b-a3b` rend **200** sur les deux instances — le 502 du 2026-11-26 est levé — et le modèle lit une image transmise en data URI ; le couple retenu est bien celui du gate ; `render_envs.py --check` rend 0 sur le siège d'exécution.
+
+**Livraison** : PR #29056, fusionnée le **2026-11-29T23:36Z**, avec ré-exécution réelle (C.2) — 0 erreur — et non un alignement de prose sur des sorties anciennes.
+
+**Vérifié sur `main` au 2026-11-30** par le parse JSON des cellules de code, l'instrument que ce document prescrit : **0** lecture de `VLLM_API_KEY`, `CLAUDISH_PROXY_KEY` en lecture, `CLAUDISH_BASE_URL` pour seule base URL, aucune sortie d'erreur. La ligne du tableau du § « Le périmètre mesuré » décrit cet état ; l'état du 2026-11-03 reste lisible dans l'historique de ce document, il n'est pas réécrit.
+
+**Ce qui ne bouge pas** : `10b` et `10c` gardent l'exception (a) — `seed` et `logprobs` ne sont toujours pas relayés ; `e2e_quant_validation` reste l'exception structurelle de la branche 2 ; `10_LocalLlama` reste l'exception « sujet serving ». La fournée C (`02-Aspire-GenAiStack-Reel`) attend toujours la réponse de la lane propriétaire de la stack.
+
 ## Condition de réouverture
 
 La fournée A redevient migrable — en **une seule PR pour les deux carnets**, jamais une PR par carnet — quand les quatre conditions suivantes sont réunies :
@@ -118,6 +130,8 @@ La branche « vision consommée » (`09-KernelMemory-Multimodal`) redevient migr
 1. `POST /v1/chat/completions` avec `qwen3.6-35b-a3b` répond 200 sur l'instance que la machine exécutrice utilise — mesuré **502** le 2026-11-26 sur les deux instances ;
 2. le couple retenu reste `CLAUDISH_BASE_URL` + `CLAUDISH_PROXY_KEY`, **sans** changement de modèle ni de serving — c'est la clé qui change, pas la preuve ;
 3. `render_envs.py --check` rend 0 sur la machine qui exécute.
+
+**Réunies le 2026-11-28, et la branche est livrée** par #29056 (fusionnée le 2026-11-29T23:36Z) — [addendum du 2026-11-30](#addendum-du-2026-11-30--le-carnet-09-migre-la-fournée-b-livrée). Les mesures du 2026-11-26 ci-dessus restent l'état de leur date ; elles ne sont pas réécrites.
 
 La branche « image générée » (`e2e_quant_validation`) ne se rouvre pas : elle reste une exception tant que la passerelle n'expose ni route `/v1/images/generations` ni modèle de génération d'image — les deux mesures du 2026-11-26.
 

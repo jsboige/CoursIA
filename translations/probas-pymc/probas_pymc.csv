@@ -3799,13 +3799,6 @@ n_obs = len(rating_obs)
 print(f""{n_obs} observations (user, item, note)"")
 for u, i, r in zip(user_obs, item_obs, rating_obs):
     print(f""  User {u} -> Item {i} : {r}/5"")",,,,,,,,6d0c1900644f6b0c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,42700676,markdown,fr,6cbc6c2417396c94,"### Interpretation des données
-
-| Statistique | Valeur |
-|-------------|--------|
-| Observations | 8 sur 20 possibles (40%) |
-| Moyenne | {moyenne} |
-| Ecart-type | {ecart_type} |",,,,,,,,6cbc6c2417396c94,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,420163a9,markdown,fr,275ed0c057868ec2,"### Modèle PyMC de factorisation
 
 Le modèle définit des **priors gaussiens** sur les matrices de traits latents `U` (4×2, utilisateurs) et `V` (5×2, items), puis une **vraisemblance normale** sur les notes observées : `rating ~ Normal(U[user] · V[item], sigma)`. C'est la formulation bayésienne du **Probabilistic Matrix Factorization (PMF)** de Salakhutdinov & Mnih (2008). Le produit scalaire `U[user]·V[item]` projette utilisateurs et items dans un **espace latent commun** de dimension 2, où la similarité entre vecteurs prédit l'affinité. Le cadre bayésien (vs PMF déterministe) ajoute l'**incertitude** : on obtient des distributions postérieures sur chaque trait, pas des estimates ponctuels.",,,,,,,,275ed0c057868ec2,,,,,,,,,,,,,,,
@@ -3846,9 +3839,6 @@ print(""Inference terminee."")
 rapport_diagnostic_strict(trace_mf, ""factorisation initiale"")
 
 az.summary(trace_mf, var_names=['sigma'], round_to=3)",,,,,,,,f5d725b30170cd5e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,71dd779a,markdown,fr,4217a518bc4a0764,"### Analyse des traits latents
-
-Les matrices `U` et `V` capturent les **préférences latentes** : chaque dimension (ici 2) représente une caractéristique abstraite apprise (genre, popularité, complexité…). Le produit scalaire `U[user]·V[item]` reconstruit la note attendue. Contrairement au filtrage collaboratif classique (similarité cosin), la factorisation latente **généralise** aux paires jamais observées — c'est ce qui permet la recommandation.",,,,,,,,4217a518bc4a0764,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,d603db24,code,fr,9e254737698c095f,"# Extraction des posteriors moyens
 U_mean = trace_mf.posterior['U'].mean(dim=['chain', 'draw']).values
 V_mean = trace_mf.posterior['V'].mean(dim=['chain', 'draw']).values
@@ -4229,9 +4219,6 @@ print(""-"" * 40)
 for rank, doc in enumerate(classement):
     print(f""{rank+1:>5} {doc:>5} {scores_post[doc]:>8.3f} ""
           f""{judgements[doc]:>8.1f} {click_rates[doc]:>8.2f}"")",,,,,,,,0c71177205af7509,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,53caa43e,markdown,fr,30d6ab252754564d,"### Analyse du Click Model
-
-Le modèle combine les deux sources en un **score latent unique**, où chaque source contribue selon sa fiabilité estimée. Si les jugements humains et les clics sont cohérents, le score latent hérite d'une faible incertitude ; s'ils divergent, le modèle « tranche » en pondérant par la précision de chaque source. C'est l'avantage clé de l'inférence bayésienne pour la fusion : la confiance dans le résultat est **quantifiée** (intervalle de crédibilité), pas juste un point estimate.",,,,,,,,30d6ab252754564d,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,d715c456,code,fr,bfb6577816ee5504,"# Visualisation Click Model
 fig, axes = plt.subplots(1, 2, figsize=(14, 5))
 
@@ -5878,26 +5865,6 @@ print(""\nLe poids (weight) mesure la confiance accordee a chaque modele. Sur le
 print(""Weibull prend tout le poids : la forme libre est payante quand la vraie loi s'ecarte de"")
 print(""l'exponentielle. Sur le jeu exponentiel, il retrouve k ~ 1 et le gain s'effondre -- c'est"")
 print(""le verdict qu'Infer-18 obtenait par balayage manuel, obtenu ici sans grille."")",,,,,,,,681f618d59a758c2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-18-Survival-Analysis.ipynb,542819a8,markdown,fr,9150ee8786bc3806,"## 6. Exercices
-
-### Exercice 1 -- Censure a droite (données tronquees)
-En fiabilite reelle, beaucoup de composants **survivent** a la fin du test : on n'observe pas leur
-duree exacte $T_i$, seulement qu'elle depasse la duree du test $c_i$. C'est la **censure a droite**.
-La contribution de vraisemblance d'un point censure est la survie $S(c_i) = e^{-\lambda c_i}$, pas
-la densite.
-
-> *Reference.* L'estimateur non-parametrique classique pour donnees censurees a droite est le **Kaplan-Meier** (Kaplan & Meier, 1958, *JASA* 53(282):457-481). Le present exercice en est l'analogue parametrique bayesien : la vraisemblance de survie `S(c_i)` remplace le comptage empirique de l'estimateur en escalier.
-
-- **Indice :** separez indices observes / censures. Pour les observes, `pm.Exponential`. Pour les
-  censures, utiliser `pm.Potential` avec la log-survie $-\lambda c_i$, ou modeliser un indicateur.
-  Comparez le postérieur obtenu avec/sans censure.
-- **Étape 1 :** créez un tableau `censored` (booléen) et des durees tronquees.
-- **Étape 2 :** ajoutez le terme de vraisemblance pour les censures via `pm.Potential`.
-",,,,,,,,9150ee8786bc3806,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-18-Survival-Analysis.ipynb,8186d793,code,fr,38e0fffae2f222ff,"# Exercice 1 a completer
-# TODO etudiant : censure a droite. Separer observes/censures, ajouter pm.Potential log-survie.
-print(""Exercice 1 a completer : modele exponentiel avec censure a droite."")
-",,,,,,,,38e0fffae2f222ff,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/PyMC/PyMC-18-Survival-Analysis.ipynb,1047c3e5,markdown,fr,d2e0b171ffb0f99d,"### Exercice 1 -- Regression de temps accelere (AFT)
 La durée depend d'une covariable (temperature, contrainte). Modèle **AFT** :
 $\lambda_i = \lambda_0 \cdot \exp(\beta x_i)$ ou $x_i$ est la covariable centree.
@@ -6809,9 +6776,6 @@ p_wetgrass = {
 print(""CPT WetGrass :"")
 for (s, r), p in p_wetgrass.items():
     print(f""  P(W=1 | S={int(s)}, R={int(r)}) = {p}"")",,,,,,,,033f05d863d8df9e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-04-Bayesian-Networks.ipynb,4f76b167,markdown,fr,c09d1ace30873757,"## 3. Modèle PyMC du Reseau Bayesien
-
-On traduit les CPT avec `pt.switch` (equivalent de `Variable.If`/`Variable.IfNot` en Infer.NET).",,,,,,,,c09d1ace30873757,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/PyMC/PyMC-04-Bayesian-Networks.ipynb,96d9e8e5,code,fr,b4909d9a9cf6f00d,"# Modele PyMC complet du reseau Wet Grass
 # Equivalent Infer.NET : Variable.If / Variable.IfNot + SetTo
 
@@ -7010,7 +6974,7 @@ La **D-separation** determine si deux variables sont independantes conditionnell
 
 La D-separation est formalisee par **Pearl, Geiger & Verma (1989)** et **Verma & Pearl (1988)**, *Causal Networks: Semantics and Expressiveness*.
 ",,,,,,,,1efc60a4b6bb5633,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-04-Bayesian-Networks.ipynb,c8a3722a,code,fr,727f6e3afe1970f0,"# Verification de la D-separation par correlation
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-04-Bayesian-Networks.ipynb,c8a3722a,code,fr,5aa6d0186549bce4,"# Verification de la D-separation par correlation
 from scipy.stats import pearsonr
 
 # 1. Fourche (Fork) : S <-- C --> R
@@ -7039,8 +7003,15 @@ if mask_w1.sum() > 100:
     print(f""=== D-Separation : Collider (S --> W <-- R) ==="")
     print(f""Correlation S-R sachant W=1 : {corr_w1:.4f}"")
     print(f""-> Explaining away : S et R deviennent negativement correles"")
+    # Reference theorique : enumeration exacte (voir la cellule de verification, section 4)
+    p_s1 = posterior_exacte({'S': 1}, {'W': 1})
+    p_r1 = posterior_exacte({'R': 1}, {'W': 1})
+    p_sr = posterior_exacte({'S': 1, 'R': 1}, {'W': 1})
+    corr_theo_w1 = (p_sr - p_s1 * p_r1) / (p_s1 * (1 - p_s1) * p_r1 * (1 - p_r1)) ** 0.5
+    print(f""Theorie (enumeration exacte) : {corr_theo_w1:.4f}"")
+    print(f""Ecart simule-theorie : {abs(corr_w1 - corr_theo_w1):.4f}"")
 else:
-    print(""Pas assez d'echantillons W=1 pour la correlation"")",,,,,,,,727f6e3afe1970f0,,,,,,,,,,,,,,,
+    print(""Pas assez d'echantillons W=1 pour la correlation"")",,,,,,,,5aa6d0186549bce4,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/PyMC/PyMC-04-Bayesian-Networks.ipynb,152cc56b,markdown,fr,19a069d886a5d05d,"## 8. Inference Observationnelle vs Interventionnelle
 
 La distinction entre **voir** (observation) et **faire** (intervention) est fondamentale en causalite.
@@ -7107,27 +7078,6 @@ MyIA.AI.Notebooks/Probas/PyMC/PyMC-04-Bayesian-Networks.ipynb,bcfe0a5e,markdown,
 ***
 
 **Retour au sommaire** : [Index Probas](../README.md)",,,,,,,,21c1d931e29e94dd,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-04-Bayesian-Networks.ipynb,c3ddd909,markdown,fr,1b8ea2ab143b9c89,"## Exercice : Diagnostic Medical
-
-Modelisez un reseau bayesien pour un diagnostic medical simplifie :
-
-```
-    Cold --> Fatigue
-    Flu  --> Fatigue --> Fever
-```
-
-- P(Cold) = 0.05, P(Flu) = 0.02
-- P(Fatigue=1 | Cold, Flu) : C=1,F=1 -> 0.95, C=1,F=0 -> 0.7, C=0,F=1 -> 0.9, C=0,F=0 -> 0.1
-- P(Fever=1 | Fatigue=1) = 0.85, P(Fever=1 | Fatigue=0) = 0.10
-
-**Questions** :
-1. Calculer P(Fever=1) (marginal)
-2. Calculer P(Cold=1 | Fever=1) et P(Flu=1 | Fever=1)
-3. Observer le phenomene d'explaining away entre Cold et Flu
-
-**Indices** :
-- Utiliser `pt.switch` imbriques pour la CPT de Fatigue
-- Observer Fever=1 et comparer P(Cold=1 | Fever=1) vs P(Cold=1 | Fever=1, Flu=1)",,,,,,,,1b8ea2ab143b9c89,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/PyMC/PyMC-04-Bayesian-Networks.ipynb,a434a9e3,code,fr,50808912261b9b03,"# TODO etudiant : implementer le reseau bayesien medical
 # P(Fever=1) = ?
 # P(Cold=1 | Fever=1) = ?
@@ -9423,11 +9373,11 @@ TrueSkill et son successeur TrueSkill 2 sont des modèles de classement bases su
 ***
 
 **Retour au sommaire** : [Index Probas](../README.md)",,,,,,,,4700a52bb73ae076,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-08-Classification.ipynb,75ef92e0,markdown,fr,fc952ed42e03a945,"# PyMC-8 : Classification Bayesienne et Tests A/B
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-08-Classification.ipynb,75ef92e0,markdown,fr,276ac7d2e2f20f35,"# PyMC-8 : Classification Bayesienne et Tests A/B
 
 **Navigation** : [Index](../README.md) | [<< PyMC-7](PyMC-07-TrueSkill.ipynb) | [PyMC-09 >>](PyMC-09-Model-Selection.ipynb)
 
-**Equivalent Infer.NET** : [Infer-08-Classification](../Infer/Infer-08-Classification.ipynb)
+**Variante jumelle** : [Infer-08-Classification](../Infer/Infer-08-Classification.ipynb) — correspondance : équivalence vérifiée · noyau : `python3` (PyMC) · différence utile : les deux jumeaux mesurent la calibration hors échantillon (AUC, Brier) ; seul ce carnet ajoute la **recalibration** (Exercice 3 : temperature scaling du contre-témoin). Le jumeau C# implémente et valide la Bayes Point Machine sur données 2D et développe la régression logistique multi-caractéristiques.
 
 
 **Duree estimee** : 50 minutes
@@ -9441,7 +9391,7 @@ MyIA.AI.Notebooks/Probas/PyMC/PyMC-08-Classification.ipynb,75ef92e0,markdown,fr,
 **Prerequis** : PyMC-1 a PyMC-4, statistiques (loi binomiale, test d'hypothese)
 
 
-**Plan** : 1. Bayes Point Machine (probit) et frontière de décision ; 2. test A/B bayésien ; 3. impact de la taille d'échantillon ; 4. visualisation des distributions ; 5. application au CTR ; 6. calibration hors échantillon (exemple exécuté) ; 7. comparaison Infer.NET/PyMC.",,,,,,,,fc952ed42e03a945,,,,,,,,,,,,,,,
+**Plan** : 1. Bayes Point Machine (probit) et frontière de décision ; 2. test A/B bayésien ; 3. impact de la taille d'échantillon ; 4. visualisation des distributions ; 5. application au CTR ; 6. calibration hors échantillon (exemple exécuté) ; 7. comparaison Infer.NET/PyMC.",,,,,,,,276ac7d2e2f20f35,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/PyMC/PyMC-08-Classification.ipynb,3cc69a7e,code,fr,5f1389b8deaa3710,"try:
     import numpy as np
     NUMPY_AVAILABLE = True
@@ -9716,29 +9666,6 @@ print(f""CTR nouveau : {theta_new_post.mean():.3f}"")
 print(f""Amelioration : {delta_ctr_post.mean():.3f}"")
 print(f""P(nouveau > ancien) = {(delta_ctr_post > 0).mean():.3f}"")
 print(f""Lift relatif : {delta_ctr_post.mean() / theta_old_post.mean() * 100:.1f}%"")",,,,,,,,2acc526137abe3a1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-08-Classification.ipynb,421a782b,markdown,fr,c9656de8b752e4aa,"## Exercice 3 : Calibration des probabilites
-
-Après avoir entraine un modèle de classification, evaluez la **calibration**
-de ses predictions probabilistes. Un modèle bien calibre predit des probabilites
-qui correspondent aux frequences observees ; le **Brier score** (Brier, 1950, *Verification of forecasts expressed in terms of probability*) fournit une mesure scalaire de l'erreur de calibration.
-
-**Objectif** : construire une courbe de calibration (reliability diagram)
-et interpreter le résultat.
-
-**Indices** :
-- Diviser les predictions en 10 bins de même taille (deciles)
-- Pour chaque bin : calculer la probabilite predite moyenne et la frequence observee
-- Tracer : x = probabilite predite, y = frequence observee
-- Un modèle parfait suit la diagonale y = x
-- Un modèle surconfiant a des points en-dessous de la diagonale pour p > 0.5",,,,,,,,c9656de8b752e4aa,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-08-Classification.ipynb,f80f194e,code,fr,3ef27a351c518707,"# TODO etudiant : calculer et tracer une courbe de calibration
-# Etape 1 : obtenir les probabilites predites par un modele (probit ou logistique)
-# Etape 2 : diviser les predictions en bins (par ex. 10 bins deciles)
-# Etape 3 : pour chaque bin, calculer la frequence observee vs la probabilite moyenne predite
-# Etape 4 : tracer la courbe de calibration (x=predite, y=observee) avec la diagonale de reference
-
-result = None  # TODO etudiant : remplacer par le calcul de calibration
-print(""Exercice a completer"")",,,,,,,,3ef27a351c518707,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/PyMC/PyMC-08-Classification.ipynb,9e97cd72,markdown,fr,5051682c3c793d11,"## 8. Comparaison Infer.NET vs PyMC pour la classification
 
 | Aspect | Infer.NET | PyMC |
@@ -9815,27 +9742,6 @@ MyIA.AI.Notebooks/Probas/PyMC/PyMC-15-Sparse-Gaussian-Process.ipynb,p16frmwidp3,
 **Objectif** : mesurer comment un prior *très concentré* sur une grande longueur $\ell$ force le GP vers un modèle quasi linéaire (sous-apprentissage). C'est la vérification empirique promise en section 5.
 
 **Indices** : passez de `pm.LogNormal(""ls"", mu=0.0, ...)` à `mu=2.0, sigma=0.1`. Étapes : (1) ré-entraînez avec ce prior concentré grand ; (2) comparez la frontière (qui doit devenir quasi-linéaire) et l'accuracy. **Question** : que se passe-t-il avec un prior concentré *petit* (`mu=-1.5`) ?",,,,,,,,3f84a6cc775ec81f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-10-Topic-Models.ipynb,pymc11_phi_viz_interp,markdown,fr,4483133667ac5c83,"**Interprétation — la distribution Phi révèle la contamination inter-sujets.**
-
-Le seuil rouge/gris de la visualisation (P(mot|sujet) > 0,1) isole les mots qui *définissent* chaque sujet :
-les pics rouges sont nets — `atome` (0,41), `experience` (0,24), `theorie` (0,16) pour la Science ;
-`ballon` (0,33), `equipe` (0,25) pour le Sport ; `recette` (0,36), `ingredient` (0,26) pour la Cuisine.
-Cette concentration sur quelques mots dominants est précisément ce que le **prior de Dirichlet asymétrique**
-a forcé (cellule précédente) : en pénalisant les distributions plates, il pousse chaque sujet vers un *pic*.
-
-Mais la visualisation expose aussi ce que le tableau des 4 mots dominants masque : la **contamination**.
-
-1. **`four` est rouge dans DEUX sujets** — Cuisine (0,185, l'« oven », sémantiquement correct) **et** Sport (0,114).
-   Le modèle n'a pas pu attribuer ce mot à un seul sujet : il est polysémique (ou bruité), et LDA le
-   « partage » entre les deux. C'est inhérent au modèle de sac de mots, qui ignore le contexte.
-2. **`match` fuit dans les trois sujets** — rouge en Sport (0,169, son sens dominant « match sportif »),
-   mais gris en Science (0,046) et Cuisine (0,053). Sa présence faible hors-Sport est l'empreinte du
-   lissage du prior : aucun mot n'a une probabilité strictement nulle sous Dirichlet.
-
-**Leçon** : les sujets LDA ne sont jamais *purs*. La lecture des distributions Phi complètes (et non
-seulement des mots dominants) révèle les mots-frontières — ceux qui résistent à la classification unique.
-Ces mots partagés sont aussi les premiers candidats à une **fusion de sujets** si l'on augmente le nombre
-de documents ou diminue le nombre de sujets K.",,,,,,,,4483133667ac5c83,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/PyMC/PyMC-10-Topic-Models.ipynb,fixed-id-null,markdown,fr,4f52c330f9365c09,"## Références
 
 | Référence | Section / Numéro | Lien au notebook |
@@ -10792,13 +10698,13 @@ with pm.Model() as wet_grass_net:
     # ... (imbrication pour les 4 cas)
     wetgrass = pm.Bernoulli('wetgrass', p=p_w)
 ```",,,,,,,,bdf281e07a6141e5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-04-Bayesian-Networks.ipynb,lecture-marginales,markdown,fr,c22e4da8802c7082,"### Lecture des marginales (code[2])
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-04-Bayesian-Networks.ipynb,lecture-marginales,markdown,fr,15a274c85a72d3af,"### Lecture des marginales (code[2])
 
-Mesures (sans observation) : P(Cloudy=1) = 0.494, P(Sprinkler=1) = 0.301, P(Rain=1) = 0.493, P(WetGrass=1) = 0.643, en 22 s pour 4 chains x 10 000 draws.
+Mesures (sans observation) : P(Cloudy=1) = 0.494, P(Sprinkler=1) = 0.301, P(Rain=1) = 0.493, P(WetGrass=1) = 0.643, en 24 s pour 4 chains x 10 000 draws.
 
 - **P(C) = 0.494 vs theorie 0.500** et **P(S) = 0.301 vs 0.300** : marginales retrouvees a 1-2% pres, compatible avec le bruit MCMC (1/sqrt(40000) = 0.005).
 - **P(R) = 0.493 vs theorie 0.50** (0.5*0.8 + 0.5*0.2) : l'ecart mesure est du meme ordre que le bruit.
-- **P(W) = 0.643** : c'est la mesure MCMC ; l'enumeration de la table jointe (16 cas) donne **0.6471** -- c'est cette valeur qui sert de reference plus bas pour normaliser P(S=1, R=1 | W=1).",,,,,,,,c22e4da8802c7082,,,,,,,,,,,,,,,
+- **P(W) = 0.643** : c'est la mesure MCMC ; l'enumeration de la table jointe (16 cas) donne **0.6471** -- c'est cette valeur qui sert de reference plus bas pour normaliser P(S=1, R=1 | W=1).",,,,,,,,15a274c85a72d3af,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/PyMC/PyMC-04-Bayesian-Networks.ipynb,b66c469a,code,fr,fe980a64942dca11,"# Lecture de diagnostic (honnete) : quantifier r_hat / ess_bulk
 # NB : Reseau Wet Grass 100% Bernoulli (variables discretes) ->
 # CompoundStep (Metropolis), pas NUTS -> pas de sample_stats.diverging.
@@ -10834,11 +10740,11 @@ p_cloudy_sprinkler = 0.4
 # 6. Observer WetGrass=1 et afficher les posterior P(S | W=1) et P(R | W=1)
 ```",,,,,,,,18b6a4b5b51d3914,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/PyMC/PyMC-04-Bayesian-Networks.ipynb,fuse-7,markdown,fr,fad2d5c9e783af2b,On observe que l'herbe est mouillee (WetGrass = True). Quelle est la probabilite que l'arroseur soit actif ? Qu'il ait plu ?,,,,,,,,fad2d5c9e783af2b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-04-Bayesian-Networks.ipynb,pymc04-lecture-cond-wetgrass,markdown,fr,9ed58311ed70737b,"### Sortie verbatim code[5]
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-04-Bayesian-Networks.ipynb,pymc04-lecture-cond-wetgrass,markdown,fr,7a7f1ff70815ac26,"### Sortie verbatim code[5]
 
 - Multiprocess sampling (4 chains in 4 jobs)
 - BinaryGibbsMetropolis: [cloudy, sprinkler, rain]
-- Sampling 4 chains for 1_000 tune and 10_000 draw iterations (4_000 + 40_000 draws total) took 18 seconds.
+- Sampling 4 chains for 1_000 tune and 10_000 draw iterations (4_000 + 40_000 draws total) took 20 seconds.
 - Posterior (WetGrass = True observe) :
   - `P(Sprinkler=1 | WetGrass=1) = 0.429 (theorie: ~0.43)`
   - `P(Rain=1 | WetGrass=1) = 0.707 (theorie: ~0.71)`
@@ -10882,11 +10788,11 @@ Avec 4 variables booleennes, on pourrait calculer **P(S | W=1)** par enumeration
 
 L'enumeration exacte (0.4298) est conforme au MCMC (0.429) a la precision d'echantillonnage pres (4 chains * 10000 draws = 40000 echantillons, erreur ~1/sqrt(40000) = 0.005) : le calcul manuel valide l'echantillonneur.
 
-En derivant a la main, attention au terme C=0 : c'est la colonne P(R=1|C=0) = 0.2 de la CPT de Rain qui s'y applique (et non 0.8). Inverser les colonnes de la CPT dans ce terme fait tomber le rapport a 0.356 et laisse croire a un defaut MCMC qui n'existe pas.
+En derivant a la main, attention au terme C=0 : c'est la colonne P(R=1|C=0) = 0.2 de la CPT de Rain qui s'y applique (et non 0.8). Inverser les colonnes de la CPT dans ce terme fait tomber le rapport a 0.3665 (numerateur seul corrige : 0.4506, les deux variantes sont imprimees par la cellule de verification) et laisse croire a un defaut MCMC qui n'existe pas.
 
 ### A retenir
 
-Pour des réseaux de taille raisonnable (< 20 variables), l'enumeration exacte est preferable (calcul exact en O(2^N)). Au-dela, on passe au MCMC (échantillonnage approximate) ou au belief propagation (si le graphe est un arbre ou un poly-arbre).",,,,,,,,9ed58311ed70737b,,,,,,,,,,,,,,,
+Pour des réseaux de taille raisonnable (< 20 variables), l'enumeration exacte est preferable (calcul exact en O(2^N)). Au-dela, on passe au MCMC (échantillonnage approximate) ou au belief propagation (si le graphe est un arbre ou un poly-arbre).",,,,,,,,7a7f1ff70815ac26,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/PyMC/PyMC-04-Bayesian-Networks.ipynb,hand-ex3guide,markdown,fr,959144932ab6fd2d,"### Exemple guidé — Exercice 3 (à consulter après votre tentative)
 
 ```python
@@ -13654,3 +13560,98 @@ fondue dans les sondes exécutées ci-dessus. Protocole de rejeu : installer l'e
 exécuter le carnet à graine 42, relever la ligne du tableau. À rejouer **à chaque migration de
 version** pour établir son effet — c'est elle qui fonde l'avertissement de la cellule d'imports :
 « le compte de divergences dépend de la version de PyMC ».",,,,,,,,13ae01d255540d14,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-04-Bayesian-Networks.ipynb,bf0fecb8,markdown,fr,5ac302ce7afd8276,"### Énumération exacte de la table jointe
+
+Les CPT ci-dessus déterminent entièrement la loi jointe : quatre variables booléennes = 16 configurations, chacune étant le produit des probabilités conditionnelles le long du DAG. L'énumération exacte de cette table fournit les marginales **théoriques** — la référence de chaque estimation MCMC de la suite, sans bruit d'échantillonnage.",,,,,,,,5ac302ce7afd8276,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-04-Bayesian-Networks.ipynb,81abbbe7,code,fr,da4b01c3d3721cee,"# Enumeration exacte de la table jointe : 16 configurations
+# (la CPT seule suffit -- aucun echantillonnage ici)
+p_joint = {}
+for c in (0, 1):
+    for s in (0, 1):
+        for r in (0, 1):
+            for w in (0, 1):
+                p = (p_cloudy if c else 1 - p_cloudy)
+                p *= (p_sprinkler_given_cloudy[bool(c)] if s else 1 - p_sprinkler_given_cloudy[bool(c)])
+                p *= (p_rain_given_cloudy[bool(c)] if r else 1 - p_rain_given_cloudy[bool(c)])
+                p *= (p_wetgrass[(bool(s), bool(r))] if w else 1 - p_wetgrass[(bool(s), bool(r))])
+                p_joint[(c, s, r, w)] = p
+
+assert abs(sum(p_joint.values()) - 1.0) < 1e-12
+
+p_w1_exact = sum(p for k, p in p_joint.items() if k[3] == 1)
+print(""=== Marginales theoriques (enumeration exacte des 16 configurations) ==="")
+print(f""P(Cloudy=1)    = {sum(p for k, p in p_joint.items() if k[0] == 1):.4f}"")
+print(f""P(Sprinkler=1) = {sum(p for k, p in p_joint.items() if k[1] == 1):.4f}"")
+print(f""P(Rain=1)      = {sum(p for k, p in p_joint.items() if k[2] == 1):.4f}"")
+print(f""P(WetGrass=1)  = {p_w1_exact:.4f}"")",,,,,,,,da4b01c3d3721cee,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-04-Bayesian-Networks.ipynb,9c53c622,markdown,fr,c09d1ace30873757,"## 3. Modèle PyMC du Reseau Bayesien
+
+On traduit les CPT avec `pt.switch` (equivalent de `Variable.If`/`Variable.IfNot` en Infer.NET).",,,,,,,,c09d1ace30873757,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-04-Bayesian-Networks.ipynb,a8436121,markdown,fr,ed18b5616f799d5d,"### Vérification machine de la dérivation manuelle
+
+La dérivation ci-dessus est exacte — vérifions-la en exécutant l'énumération conditionnée plutôt qu'en la lisant. Chaque intermédiaire imprimé se rapporte à une ligne du calcul manuel ; les quatre posteriors de la section 6 et la corrélation théorique de la section 7 sont calculées par la même fonction, prêtes à servir de référence.",,,,,,,,ed18b5616f799d5d,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-04-Bayesian-Networks.ipynb,fd62c61c,code,fr,b6fce997b2e4220e,"# Verification machine de la derivation manuelle : enumeration exacte conditionnee
+def posterior_exacte(requete, evidence):
+    """"""P(requete | evidence) par enumeration exacte des 16 configurations.""""""
+    numer = denom = 0.0
+    for (c, s, r, w), p in p_joint.items():
+        valeurs = {'C': c, 'S': s, 'R': r, 'W': w}
+        if all(valeurs[k] == v for k, v in evidence.items()):
+            denom += p
+            if all(valeurs[k] == v for k, v in requete.items()):
+                numer += p
+    return numer / denom
+
+# Les deux termes intermediaires de la derivation manuelle (cellule precedente)
+crochet_c1 = p_rain_given_cloudy[True] * p_wetgrass[(True, True)] + (1 - p_rain_given_cloudy[True]) * p_wetgrass[(True, False)]
+crochet_c0 = p_rain_given_cloudy[False] * p_wetgrass[(True, True)] + (1 - p_rain_given_cloudy[False]) * p_wetgrass[(True, False)]
+terme_c1 = p_cloudy * p_sprinkler_given_cloudy[True] * crochet_c1
+terme_c0 = (1 - p_cloudy) * p_sprinkler_given_cloudy[False] * crochet_c0
+print(""=== Derivation manuelle, pas a pas (verification machine) ==="")
+print(f""Terme C=1 : 0.5 * 0.1 * {crochet_c1:.4f} = {terme_c1:.4f}"")
+print(f""Terme C=0 : 0.5 * 0.5 * {crochet_c0:.4f} = {terme_c0:.4f}"")
+print(f""P(S=1, W=1) = {terme_c1:.4f} + {terme_c0:.4f} = {terme_c1 + terme_c0:.4f}"")
+print(f""P(W=1) = {p_w1_exact:.4f}"")
+print(f""P(S=1 | W=1) = {terme_c1 + terme_c0:.4f} / {p_w1_exact:.4f} = {posterior_exacte({'S': 1}, {'W': 1}):.4f}"")
+
+# Le piege du terme C=0 : colonnes de la CPT de Rain inversees
+crochet_c0_inv = p_rain_given_cloudy[True] * p_wetgrass[(True, True)] + (1 - p_rain_given_cloudy[True]) * p_wetgrass[(True, False)]
+terme_c0_inv = (1 - p_cloudy) * p_sprinkler_given_cloudy[False] * crochet_c0_inv
+den_c1 = p_cloudy * (
+    p_sprinkler_given_cloudy[True] * p_rain_given_cloudy[True] * p_wetgrass[(True, True)]
+    + p_sprinkler_given_cloudy[True] * (1 - p_rain_given_cloudy[True]) * p_wetgrass[(True, False)]
+    + (1 - p_sprinkler_given_cloudy[True]) * p_rain_given_cloudy[True] * p_wetgrass[(False, True)]
+    + (1 - p_sprinkler_given_cloudy[True]) * (1 - p_rain_given_cloudy[True]) * p_wetgrass[(False, False)]
+)
+den_c0_inv = (1 - p_cloudy) * (
+    p_sprinkler_given_cloudy[False] * p_rain_given_cloudy[True] * p_wetgrass[(True, True)]
+    + p_sprinkler_given_cloudy[False] * (1 - p_rain_given_cloudy[True]) * p_wetgrass[(True, False)]
+    + (1 - p_sprinkler_given_cloudy[False]) * p_rain_given_cloudy[True] * p_wetgrass[(False, True)]
+    + (1 - p_sprinkler_given_cloudy[False]) * (1 - p_rain_given_cloudy[True]) * p_wetgrass[(False, False)]
+)
+print()
+print(""=== Piege du terme C=0 : CPT de Rain inversee dans ce terme ==="")
+print(f""Numerateur errone : {terme_c1:.4f} + {terme_c0_inv:.4f} = {terme_c1 + terme_c0_inv:.4f}"")
+print(f""Rapport, numerateur seul corrige : {(terme_c1 + terme_c0_inv) / p_w1_exact:.4f}"")
+print(f""Rapport, derivation auto-coherente : {(terme_c1 + terme_c0_inv) / (den_c1 + den_c0_inv):.4f}"")
+
+print()
+print(""=== Les 4 posteriors du bar chart (section 6) ==="")
+print(f""P(S=1 | W=1)      = {posterior_exacte({'S': 1}, {'W': 1}):.4f}"")
+print(f""P(S=1 | W=1, R=1) = {posterior_exacte({'S': 1}, {'W': 1, 'R': 1}):.4f}"")
+print(f""P(R=1 | W=1)      = {posterior_exacte({'R': 1}, {'W': 1}):.4f}"")
+print(f""P(R=1 | W=1, S=1) = {posterior_exacte({'R': 1}, {'W': 1, 'S': 1}):.4f}"")
+
+print()
+print(""=== Correlation theorique sachant W=1 (section 7) ==="")
+p_s1_w1 = posterior_exacte({'S': 1}, {'W': 1})
+p_r1_w1 = posterior_exacte({'R': 1}, {'W': 1})
+p_sr_w1 = posterior_exacte({'S': 1, 'R': 1}, {'W': 1})
+print(f""P(S=1, R=1 | W=1) = {p_sr_w1:.4f}"")
+print(f""Complements : 1 - P(S=1 | W=1) = {1 - p_s1_w1:.4f} ; 1 - P(R=1 | W=1) = {1 - p_r1_w1:.4f}"")
+corr_theorique = (p_sr_w1 - p_s1_w1 * p_r1_w1) / (p_s1_w1 * (1 - p_s1_w1) * p_r1_w1 * (1 - p_r1_w1)) ** 0.5
+print(f""Correlation theorique sachant W=1 = {corr_theorique:.4f}"")
+
+print()
+print(""=== Erreur d'echantillonnage MCMC ==="")
+print(f""1/sqrt(4 chains x 10000 draws) = 1/sqrt(40000) = {1 / 40000 ** 0.5:.4f}"")",,,,,,,,b6fce997b2e4220e,,,,,,,,,,,,,,,
