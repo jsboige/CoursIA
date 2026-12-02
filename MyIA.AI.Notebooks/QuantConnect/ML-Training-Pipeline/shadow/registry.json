@@ -229,6 +229,60 @@
       "params": {},
       "fee_model": "5 points de base par côté (ProportionalFeeModel)",
       "fingerprint": "4263761d0b31591e"
+    },
+    {
+      "id": "emu-small-h1",
+      "kind": "local",
+      "sha": "2bd8581a90c0ba115b2e223dde3823296e7cc48c",
+      "frozen_on": "2026-12-01",
+      "entrypoint": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/scripts/shadow_emu_small_momentum.py:emu_small_momentum",
+      "params": {
+        "universe": "shadow/emu-small-universe-2026-12-01.csv",
+        "top": 20,
+        "look": 12,
+        "skip": 1,
+        "trend_filter": true,
+        "band": 0.01,
+        "fee": 0.0025
+      },
+      "fee_model": "25 bps de la valeur échangée, ligne d'attente comprise",
+      "fingerprint": "f3a522f2af5cd77f"
+    },
+    {
+      "id": "emu-small-h2",
+      "kind": "local",
+      "sha": "2bd8581a90c0ba115b2e223dde3823296e7cc48c",
+      "frozen_on": "2026-12-01",
+      "entrypoint": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/scripts/shadow_emu_small_momentum.py:emu_small_momentum",
+      "params": {
+        "universe": "shadow/emu-small-universe-2026-12-01.csv",
+        "top": 20,
+        "look": 12,
+        "skip": 1,
+        "trend_filter": false,
+        "band": 0.01,
+        "fee": 0.0025
+      },
+      "fee_model": "25 bps de la valeur échangée, ligne d'attente comprise",
+      "fingerprint": "3b9e9a3e8f7deb7c"
+    },
+    {
+      "id": "emu-small-h3",
+      "kind": "local",
+      "sha": "2bd8581a90c0ba115b2e223dde3823296e7cc48c",
+      "frozen_on": "2026-12-01",
+      "entrypoint": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/scripts/shadow_emu_small_momentum.py:emu_small_momentum",
+      "params": {
+        "universe": "shadow/emu-small-universe-2026-12-01.csv",
+        "top": 30,
+        "look": 12,
+        "skip": 1,
+        "trend_filter": true,
+        "band": 0.01,
+        "fee": 0.0025
+      },
+      "fee_model": "25 bps de la valeur échangée, ligne d'attente comprise",
+      "fingerprint": "6f4509abf2c70521"
     }
   ]
 }
