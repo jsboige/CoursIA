@@ -51,6 +51,7 @@ from fast_lane_registry import TOPLEVEL_SERIES_GUARDS  # noqa: E402
 from fast_lane_registry import TRANCHE52  # noqa: E402  # #27231, meme motif
 from fast_lane_registry import TRANCHE54  # noqa: E402  # #27611, meme motif
 from fast_lane_registry import CURRICULUM_PREREQ_GUARDS  # noqa: E402  # #27657, meme motif
+from fast_lane_registry import TRANCHE60  # noqa: E402  # #13902, meme motif (renumeree : 55-59 pris sur main)
 
 from fast_lane_registry import (  # noqa: E402
     PILOT, TRANCHE1, TRANCHE2, TRANCHE3, TRANCHE4, TRANCHE5, TRANCHE6,
@@ -970,6 +971,11 @@ def main(argv: list[str] | None = None) -> int:
               # advisory) -- renumerotee, TRANCHE58 etant pris par #29593 ;
               # ligne isolee, meme motif que les 53 a 57.
               + TRANCHE59
+              # #13902 : tranche 60 (orphelins d'extraction, base vs PR) --
+              # renumerotee au merge du 02/12 : TRANCHE55-59 pris sur main
+              # (#27544, #27676, #27132, #29593, #29036) ; ligne isolee,
+              # meme motif.
+              + TRANCHE60
               + TRANCHE1 + TRANCHE2 + TRANCHE3 + TRANCHE4
               + TRANCHE5 + TRANCHE6 + TRANCHE7 + TRANCHE8 + TRANCHE9
               + TRANCHE10 + TRANCHE11 + TRANCHE12 + TRANCHE13 + TRANCHE14

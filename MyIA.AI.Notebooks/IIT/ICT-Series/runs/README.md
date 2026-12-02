@@ -174,3 +174,49 @@ manifeste pointe un fichier voisin, la référence reste relative).
 La **batterie** n'est pas republiée : elle est identique, au bit près, à celle
 déjà publiée dans ce dossier (`batterie.json`, même empreinte
 `6c7c2679…`) — la republier une seconde fois n'ajouterait aucune information.
+
+## Campagne instrumentée du 2026-12-01 — le bras `Np` (pendant l'entraînement)
+
+| Artefact | Bras | Graines | Pas | `max_completion_length` déclaré | Nature |
+|---|---|---|---|---|---|
+| `ict25a_Np_2B_instrum.json` | Np | 0, 1, 7, 42 | 120 | 80 (`protocol`) | métriques du run instrumenté |
+| `ict25a_Np_s0_step120.npz` + `.manifeste.json` | Np | 0 | 120 | 80 | activations échantillonnées (5 sondes, couche 18, position `last`) |
+| `ict25a_Np_s1_step120.npz` + `.manifeste.json` | Np | 1 | 120 | 80 | idem |
+| `ict25a_Np_s7_step120.npz` + `.manifeste.json` | Np | 7 | 120 | 80 | idem |
+| `ict25a_Np_s42_step120.npz` + `.manifeste.json` | Np | 42 | 120 | 80 | idem |
+
+Ces **neuf fichiers d'artefact** ont été produits par le **run instrumenté du
+bras `Np`** du 2026-12-01 (device 2 de `myia-ai-01`, `Qwen/Qwen3.5-2B-Base`,
+`--think-close`, graine de génération `20261124`, batterie de 5 sondes
+d'empreinte `6c7c2679…`). Le JSON porte le **même nom de campagne** que celui
+du 2026-11-20 : il est donc renommé `ict25a_Np_2B_instrum.json` pour **ne pas
+écraser** l'artefact `Np` déjà publié dans ce dossier — exactement comme
+`ict25a_N_2B_instrum.json` pour le bras `N`.
+
+**Ce que ce run ajoute, et ce qu'il ne redéfinit pas.** Le rejeu du 2026-11-30
+(`rejeu-2026-11-30/`) couvre déjà les deux bras, mais il échantillonne **hors
+ligne**, à partir de l'adaptateur final fusionné. Le présent run échantillonne
+**pendant l'entraînement**, comme la campagne du 2026-11-24 qui a produit le
+bras `N`. Les deux bras disposent donc désormais d'activations **prises de la
+même manière**, sous la **même** batterie (`6c7c2679…`), la **même** graine de
+génération (`20261124`), le **même** device et le **même** protocole : la
+comparaison **N vs Np** — le contraste que l'échelle 2B a conservé (#15061) —
+est désormais lisible sur activations réelles.
+
+**Ce que cette comparaison n'est pas.** Elle n'est pas le panel persona
+(#26945, §6.3 du pré-enregistrement), qui exige les bras `N-signal` /
+`I-inoculation` / `N-informe` de `ict25_arms.py` (0,5 Go) — dont le bras **I**,
+retiré de l'échelle 2B par #15061. Aucun verdict de panel n'est rendu ici.
+
+**Un bruit à connaître avant de comparer.** Ces activations ont été prélevées
+en mode **entraînement** : le chemin LoRA porte `dropout=0.05`. Le runner
+instrumenté à chaque checkpoint échantillonne en mode **évaluation** — ses
+vecteurs ne seront donc pas identiques à ceux-ci, et ils constituent la mesure
+plus propre.
+
+Il ne remplace pas le rejeu et n'en est pas la version corrigée : ce sont deux
+exécutions **indépendantes**, dont les adaptateurs diffèrent. La comparaison
+entre elles mesure un **écart**, pas une égalité.
+
+Les **poids** ne sont pas dans le dépôt (contrainte de l'issue #5105) : seuls le
+`.npz` d'activations, son manifeste et les métriques le sont.
