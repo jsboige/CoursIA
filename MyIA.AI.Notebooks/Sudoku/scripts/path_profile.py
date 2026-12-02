@@ -186,11 +186,13 @@ _GFISH_RULES = frozenset({"swordfish", "jellyfish"})
 # Les ailes du lot 4 (#27533) en relevent : pivot et deux pinces y sont nommes,
 # au format ``(ligne,colonne)``. Le lot 5 aussi : chaine XY (ses cases), les
 # trois rectangles (leurs coins et, pour un type, les cases cibles du motif).
+# Le lot 6 : paires distantes et chaine X (leurs cases).
 _PREMISE_CELLS = frozenset({
     "naked_single", "hidden_single", "naked_pair", "naked_triple", "naked_quad",
     "hidden_pair", "hidden_triple", "hidden_quad",
     "xy_wing", "xyz_wing",
-    "remote_pairs", "xy_chain", "unique_rectangle", "hidden_rectangle", "avoidable_rectangle",
+    "remote_pairs", "xy_chain", "x_chain",
+    "unique_rectangle", "hidden_rectangle", "avoidable_rectangle",
 })
 
 
