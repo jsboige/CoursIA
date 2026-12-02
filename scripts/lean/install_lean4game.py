@@ -143,13 +143,21 @@ def clone_or_update(url: str, destination: Path) -> None:
 
 def build_game(game_dir: Path, with_cache: bool) -> None:
     """Construit le jeu : dependances, cache Mathlib, puis compilation des niveaux."""
+    def run_lake(command: list[str], check: bool = True) -> None:
+        lean_exec = str(Path(__file__).with_name("lean_exec.py"))
+        run(
+            [sys.executable, lean_exec, "run", "--backend", "auto",
+             "--cwd", str(game_dir), "--", *command],
+            check=check,
+        )
+
     log("mise a jour des dependances du jeu (lake update -R)")
-    run(["lake", "update", "-R"], cwd=game_dir)
+    run_lake(["lake", "update", "-R"])
     if with_cache:
         log("telechargement du cache Mathlib (lake exe cache get)")
-        run(["lake", "exe", "cache", "get"], cwd=game_dir, check=False)
+        run_lake(["lake", "exe", "cache", "get"], check=False)
     log("compilation du jeu (lake build)")
-    run(["lake", "build"], cwd=game_dir)
+    run_lake(["lake", "build"])
     gamedata = game_dir / ".lake" / "gamedata"
     if not gamedata.exists():
         fail(f"le build n'a produit aucune donnee de jeu dans {gamedata}")
