@@ -182,4 +182,28 @@ if [ -e "$COURSIA_RUNNER_STATE_DIR/stop" ]; then
   rm -f "$COURSIA_RUNNER_STATE_DIR/stop"
 fi
 # ---------------------------------------------------------------------------
+
+# --- PORTE DE LIEN FACTURE ET VEILLE (#28916) -- DEBUT ---
+# La porte refuse un LANCEMENT sur lien facture ; la veille relit le verdict
+# et ARRETE un runner deja en marche.
+#
+# Sur CE siege, l'ExecStart passe un NOMBRE DE SLOTS (14, via le drop-in
+# 40-scale-14.conf qui remplace ExecStart= de 10-sizing.conf) et non le mot
+# `start` : la condition historique `if [ "${1:-start}" = "start" ]` y etait
+# donc FAUSSE, et la porte comme la veille etaient court-circuitees en
+# silence. La condition est desormais « pas stop » : elle vaut sur tous les
+# sieges, que l'argument soit `start`, un nombre de slots, ou rien.
+#
+# Le detail de la porte, de la veille et du deployement par siege vit dans
+# scripts/ci/docker/linux-runner/persist/link-guard-boot.sh.
+if [ "${1:-start}" != "stop" ]; then
+  LANCEUR="$REPO_DIR/scripts/ci/docker/linux-runner/persist/link-guard-boot.sh"
+  if [ ! -r "$LANCEUR" ]; then
+    echo "FATAL: lanceur de garde de lien facturation introuvable ($LANCEUR) -- demarrage refuse (fail-closed) ; mettre le checkout a jour." >&2
+    exit 4
+  fi
+  bash "$LANCEUR" || exit 4
+fi
+# --- PORTE DE LIEN FACTURE ET VEILLE (#28916) -- FIN ---
+
 exec "$SUPERVISE" start "$ARG"

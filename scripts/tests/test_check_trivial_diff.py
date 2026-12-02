@@ -284,6 +284,57 @@ def test_empty_message_nomme_les_deux_sorties():
     assert "ADVISORY" in reason
 
 
+# --- campaign-thin advisory (#29604) -----------------------------------------
+
+
+def test_campaign_thin_declenche_apres_deux_autres_prs_meme_lane_issue():
+    body = "Grain: DEEP/notebook-python — lane myia-po-2025:CoursIA — prev: DEEP/notebook-python #13410\n"
+    candidates = [
+        {"number": 1, "title": "Add(notebook,#13410): carnet A", "body": body,
+         "changed_lines": 42},
+        {"number": 2, "title": "Add(notebook,#13410): carnet B", "body": body,
+         "changed_lines": 47},
+    ]
+    out = assess(body, 40, 2, 1, campaign_prs=candidates, title="Add(notebook,#13410): carnet C")
+    assert out["campaign_thin"]["repeated_campaign"] is True
+    assert out["verdict"] == "campaign-thin"
+    assert len(out["campaign_thin"]["same_lane_small_prs"]) == 2
+    assert out["campaign_thin"]["matched_issue"] == 13410
+    assert "#13410" in out["campaign_thin_reason"]
+
+
+def test_campaign_thin_402_lines_et_correctif_de_2_lignes_passent():
+    body = "Grain: DEEP/notebook-python — lane myia-po-2025:CoursIA — prev: DEEP/notebook-python #13410\n"
+    candidates = [
+        {"number": 1, "title": "Add(notebook,#13410): carnet A", "body": body,
+         "changed_lines": 42},
+        {"number": 2, "title": "Add(notebook,#13410): carnet B", "body": body,
+         "changed_lines": 42},
+    ]
+    batch = assess(body, 300, 102, 13, campaign_prs=candidates,
+                   title="Add(notebook,#13410): fournee")
+    tiny_fix_body = BODY_BUGFIX_2LINES + "\nPart of #13410"
+    tiny_fix = assess(tiny_fix_body, 2, 0, 1, campaign_prs=candidates,
+                      title="Fix(core): incident #29422")
+    assert batch["campaign_thin"]["repeated_campaign"] is False
+    assert tiny_fix["campaign_thin"]["repeated_campaign"] is False
+
+
+def test_campaign_thin_ne_melange_pas_les_lanes_ou_les_issues():
+    body = "Grain: DEEP/notebook-python — lane myia-po-2025:CoursIA — prev: DEEP/notebook-python #13410\n"
+    candidates = [
+        {"number": 1, "title": "Add(notebook,#13410): A", "body": body,
+         "changed_lines": 42},
+        {"number": 2, "title": "Add(notebook,#13410): B",
+         "body": body.replace("myia-po-2025", "myia-po-2023"), "changed_lines": 42},
+        {"number": 3, "title": "Add(notebook,#99999): C",
+         "body": body.replace("#13410", "#99999"), "changed_lines": 42},
+    ]
+    out = assess(body, 42, 0, 1, campaign_prs=candidates,
+                 title="Add(notebook,#13410): D")
+    assert out["campaign_thin"]["repeated_campaign"] is False
+
+
 # --- états unknown (jamais de verdict sur absence de donnée, #14849) --------
 
 def test_unknown_sans_tag_grain():
