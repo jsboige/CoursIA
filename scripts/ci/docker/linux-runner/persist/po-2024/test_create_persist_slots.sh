@@ -56,6 +56,8 @@ done
 case "$fmt" in
   *NanoCpus*) printf '%s\n' "${PERSIST_STUB_STATE:-4294967296 512 3000000000 true}" ;;
   *Config.Env*) printf '%s\n' "ACTIONS_RUNNER_INPUT_LABELS=${PERSIST_STUB_LABELS:-self-hosted,coursia-persistent,coursia-linux}" ;;
+  *Mounts*) printf '%s\n' "${PERSIST_STUB_TOOLCACHE:-/var/lib/docker/volumes/coursia-runner-toolcache/_data}" ;;
+  *Config.Image*) printf '%s\n' "${PERSIST_STUB_IMAGE:-coursia-linux-runner:2.338.0}" ;;
 esac
 exit 0
 STUB
@@ -72,7 +74,8 @@ else
 fi
 
 for attendu in "--cpus=3" "--memory=4g" "--pids-limit=512" "coursia-persistent" "RUNNER_MODE=persistent" \
-               "myia-po-2024-linux-persist-1" "myia-po-2024-linux-persist-2" "coursia-ci.slice"; do
+               "myia-po-2024-linux-persist-1" "myia-po-2024-linux-persist-2" "coursia-ci.slice" \
+               "-v coursia-runner-toolcache:/opt/hostedtoolcache" "coursia-linux-runner:2.338.0"; do
   if printf '%s' "$out" | grep -qF -- "$attendu"; then
     ok "--dry-run contient '$attendu'"
   else
@@ -167,6 +170,22 @@ if printf '%s' "$out_stopped" | grep -q "slot attendu en marche"; then
 else
   ko "--check ne nomme pas la derive de l'etat de marche"
   printf '%s\n' "$out_stopped" | sed 's/^/    /'
+fi
+
+# --- 5bis. le toolcache doit etre le volume partage -------------------------
+out_tc="$(PATH="$TMP2:$PATH" PERSIST_STUB_TOOLCACHE="/opt/hostedtoolcache" "$SCRIPT" --check 2>&1)"
+rc_tc=$?
+if [ "$rc_tc" -eq 1 ] && printf '%s' "$out_tc" | grep -qi "toolcache"; then
+  ok "--check sort en 1 et nomme un montage toolcache hors volume partage"
+else
+  ko "--check sort en $rc_tc sur un montage toolcache hors volume (attendu 1, derive nommee)"
+fi
+out_img="$(PATH="$TMP2:$PATH" PERSIST_STUB_IMAGE="ghcr.io/jsboige/coursia-runner:latest" "$SCRIPT" --check 2>&1)"
+rc_img=$?
+if [ "$rc_img" -eq 1 ] && printf '%s' "$out_img" | grep -qi "image"; then
+  ok "--check sort en 1 et nomme une image non conforme"
+else
+  ko "--check sort en $rc_img sur une image non conforme (attendu 1, derive nommee)"
 fi
 
 # --- 6. le nombre de slots est parametrable --------------------------------
