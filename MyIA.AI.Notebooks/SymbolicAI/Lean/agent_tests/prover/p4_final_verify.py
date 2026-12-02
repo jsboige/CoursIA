@@ -1004,7 +1004,9 @@ def _structural_proof_verdict(tactic_tools, filepath: str,
 #   * ``elaboration_error`` -- Lean printed no type (the probe name does not
 #     resolve, the run timed out or the organ refused it). Not a finding
 #     against the file; the control could not run, and the verdict is still
-#     refused -- an unmeasured statement is not proved.
+#     refused -- an unmeasured statement is not proved. One reason for the
+#     three on purpose (all three leave the file alone); the ``detail`` names
+#     the one that happened, in the run's own words.
 #
 # What stays free: comments, any theorem's or example's PROOF BODY (a
 # session that proves two theorems must not be refused for the first one's
@@ -1759,6 +1761,19 @@ def _verdict_integrity_scan(filepath: str, original_content: str,
                             and _UNRESOLVED_RE.search(
                                 outputs.get(candidate, original_content))):
                         break
+                if verdict["status"] == "ELABORATION_ERROR":
+                    # The slice of the side that printed no type says why
+                    # (``_split_probe_output``): the run timed out, the organ
+                    # refused it, Lean did not resolve the name. That line
+                    # travels with the verdict -- measured 2026-12-02 on a
+                    # real lake: four refusals read the same without it, and
+                    # telling a 600 s timeout from a refused organ took an
+                    # instrumented 37 min run.
+                    failed_content = (original_content
+                                      if verdict["side"] == "original"
+                                      else current_content)
+                    verdict["failure"] = _probe_failure_cause(
+                        outputs.get(candidate, failed_content))
                 check.update(
                     status=("PROVED" if verdict["status"] == "SAME_TYPE"
                             else "REFUSED"),
@@ -1795,6 +1810,33 @@ _CHECK_SHOW = {
 }
 
 
+_FAILURE_LINE_MAX = 240
+# Lean's location prefix on a diagnostic line: ``<stdin>:3:8: warning: …``.
+_LOCATION_PREFIX_RE = re.compile(r"^\S*:\d+:\d+: ")
+
+
+def _probe_failure_cause(output: str) -> str:
+    """One line of a probe's ``output`` saying why it printed no type.
+
+    The words are the run's own (``_split_probe_output`` for a run that did
+    not finish or printed no marker, Lean's error for a name that does not
+    resolve). The first line carrying a failure marker is the one returned --
+    a ``sorry`` warning printed above it is skipped -- cut to keep the trace
+    event on one line; whitespace is collapsed for the same reason. A text
+    that carries none is returned on its first line that is not a
+    diagnostic: what Lean printed under a name the reader did not accept is
+    the diagnosis too.
+    """
+    lines = [line for line in
+             (" ".join(part.split()) for part in output.splitlines()) if line]
+    for line in lines:
+        if any(marker in line.lower() for marker in _CHECK_FAILURE_MARKERS):
+            return line[:_FAILURE_LINE_MAX]
+    printed = [line for line in lines
+               if not _LOCATION_PREFIX_RE.match(line)]
+    return ((printed or lines or ["no output"])[0])[:_FAILURE_LINE_MAX]
+
+
 def _check_detail(verdict: dict) -> str:
     """One line saying what the control saw, for the trace event."""
     template = _CHECK_SHOW.get(verdict["status"])
@@ -1802,7 +1844,9 @@ def _check_detail(verdict: dict) -> str:
         return "elaborated type identical" if verdict["elaborated"] else (
             "statement and prefix text-identical")
     _reason, text = template
-    return text.format(**{**verdict, "side": verdict.get("side")})
+    detail = text.format(**{**verdict, "side": verdict.get("side")})
+    failure = verdict.get("failure")
+    return f"{detail}: {failure}" if failure else detail
 
 
 def _verdict_integrity_decision(filepath: str, original_content: str,

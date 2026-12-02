@@ -477,6 +477,77 @@ def test_silent_run_is_not_a_proof():
     assert result["reason"] == "elaboration_error"
 
 
+# --- why a statement stayed unmeasured ------------------------------------
+#
+# Measured 2026-12-02 on game_theory_lean through the real organ: four
+# refusals of one run all read ``no type on the original side``, where two
+# were 600 s timeouts and the last an organ that had gone away. The reason
+# stays one on purpose -- all three leave the file alone -- and the detail
+# tells them apart, in the run's own words.
+
+
+@pytest.mark.parametrize("rc, out, cause", [
+    pytest.param(-1, "", "the Lean run timed out", id="timeout"),
+    pytest.param(-2, "", "the confined Lean organ refused the run",
+                 id="organ-refused"),
+    pytest.param(0, "", "the probe printed no marker", id="silent-run"),
+])
+def test_an_unmeasured_statement_names_why_in_the_detail(rc, out, cause):
+    original = "theorem t : True := by\n  sorry\n"
+    current = "theorem t (h : True) : True := by\n  trivial\n"
+    result = decide(original, current, lambda content, names: (rc, out, ""))
+    assert (result["reason"], result["restore"]) == (
+        "elaboration_error", False)
+    assert result["detail"] == f"no type on the original side: error: {cause}"
+    assert result["checks"][0]["detail"] == result["detail"]
+
+
+def test_the_organ_reason_travels_with_the_refusal():
+    """The organ says what to repair; the event repeats it, on one line."""
+    original = "theorem t : True := by\n  sorry\n"
+    current = "theorem t (h : True) : True := by\n  trivial\n"
+    refusal = "backend epingle=wsl mais indisponible : []\npurgez le cache"
+    result = decide(original, current,
+                    lambda content, names: (-2, "", refusal))
+    assert result["reason"] == "elaboration_error"
+    message = p4._verdict_integrity_message(result)
+    assert "\n" not in message
+    assert message.endswith(
+        "restore=False: no type on the original side: error: the confined "
+        "Lean organ refused the run: backend epingle=wsl mais indisponible "
+        ": [] (#29828).")
+
+
+def test_an_elaboration_error_carries_leans_own_line():
+    original = "namespace N\ntheorem t : True := by\n  sorry\nend N\n"
+    current = original.replace(": True", ": (True)").replace("  sorry", "  trivial")
+    mismatch = "<stdin>:9:0: error: application type mismatch"
+    outputs = {"N.t": mismatch, "t": mismatch}
+    runner = FakeLean({original: outputs, current: outputs})
+    result = decide(original, current, runner)
+    assert result["reason"] == "elaboration_error"
+    assert result["detail"] == f"no type on the original side: {mismatch}"
+
+
+@pytest.mark.parametrize("output, cause", [
+    pytest.param("", "no output", id="blank"),
+    pytest.param("  \n \n", "no output", id="whitespace"),
+    pytest.param("<stdin>:9:0:   error: unknown\nidentifier `N.t`\n",
+                 "<stdin>:9:0: error: unknown", id="failure-line-collapsed"),
+    pytest.param("<stdin>:3:8: warning: declaration uses `sorry`\n"
+                 "add_comm_nat : ∀ (a b : Nat), @Eq.{1} Nat a b\n",
+                 "add_comm_nat : ∀ (a b : Nat), @Eq.{1} Nat a b",
+                 id="printed-under-another-name"),
+    pytest.param("<stdin>:3:8: warning: declaration uses `sorry`\n",
+                 "<stdin>:3:8: warning: declaration uses `sorry`",
+                 id="a-warning-alone"),
+    pytest.param("error: " + "y" * 400, ("error: " + "y" * 400)[:240],
+                 id="cut-to-one-trace-line"),
+])
+def test_the_cause_is_one_line_of_the_run(output, cause):
+    assert p4._probe_failure_cause(output) == cause
+
+
 def test_crash_in_the_gate_refuses_and_leaves_the_file(monkeypatch):
     def boom(*args, **kwargs):
         raise ValueError("bad shape")
