@@ -1921,6 +1921,10 @@ def wait_and_decide(
     adv_jobs = advisory_jobs or frozenset()
     timeouts = declared_timeouts or {}
     transient_reads = 0
+    # #26739 -- cumulative no-reset installation-quota fallback sleep (s).
+    # Capped at INSTALLATION_QUOTA_MAX_WAIT_SEC so a no-reset 403 cannot hold
+    # a runner through the full escalating backoff (~32 min).
+    quota_fallback_sleeped = 0.0
     polls_seen = 0
     all_queued_streak = 0
 
@@ -2010,6 +2014,29 @@ def wait_and_decide(
                         INSTALLATION_QUOTA_BACKOFF_SEC[stage],
                         max(deadline - now_ts, 0.0),
                     )
+                    # #26739 -- the no-reset fallback is capped at the SAME
+                    # 300 s cumulative horizon as the far-reset cap above.
+                    # The escalating backoff (30/120/300/600/900) would
+                    # otherwise hold a runner ~32 min on a no-reset
+                    # installation-quota 403 before the retry cap rendered
+                    # INCONCLUSIVE; past the cap the stale sweep replays this
+                    # leg cheaper than a held runner, so stop and release.
+                    if (quota_fallback_sleeped + wait_sec
+                            > INSTALLATION_QUOTA_MAX_WAIT_SEC):
+                        print(
+                            f"[pr-gate] installation-quota 403 (no announced "
+                            f"reset) -- cumulative no-reset backoff would "
+                            f"reach {quota_fallback_sleeped + wait_sec:.0f}s "
+                            f"(> {INSTALLATION_QUOTA_MAX_WAIT_SEC:.0f}s cap): "
+                            "rendering INCONCLUSIVE now and releasing the "
+                            "runner; pr-gate-stale-sweep replays this leg",
+                            flush=True,
+                        )
+                        raise QuotaInconclusive(
+                            _quota_inconclusive_message(exc, transient_reads)
+                            + " -- cumulative no-reset fallback cap reached"
+                        ) from exc
+                    quota_fallback_sleeped += wait_sec
                 print(
                     f"[pr-gate] installation-quota 403 (GitHub App quota, "
                     "shared, hourly reset -- not a check verdict), backoff "
