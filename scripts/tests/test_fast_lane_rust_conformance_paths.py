@@ -8,8 +8,9 @@ grandeur-pivot comparee au cote Rust.
 
 Ces tests verrouillent le declencheur elargi par la macro
 ``$rust_conformance_twin_paths`` (lecture des cles `python:`/`csharp:`/`rust:`
-de `rust_conformance.d/`), son repli localise quand le registre est illisible
-(patron #22041), et le controle negatif : une sortie du jumeau Python alteree
+de `rust_conformance.d/` par l'organe, `check_rust_conformance.twin_paths`),
+son repli localise quand l'organe ou le registre est inexploitable (patron
+#22041), et le controle negatif : une sortie du jumeau Python alteree
 est a la fois DANS le declencheur et DETECTEE par l'organe.
 """
 from __future__ import annotations
@@ -28,14 +29,14 @@ sys.path.insert(0, str(ROOT / "scripts" / "notebook_tools"))
 
 import check_rust_conformance as crc  # noqa: E402
 import fast_lane  # noqa: E402
-import fast_lane_registry  # noqa: E402
 from fast_lane_registry import (  # noqa: E402
     LIVE_READ_WILDCARD,
     TRANCHE57,
     Guard,
     rust_conformance_guard_paths,
-    rust_conformance_twin_paths,
 )
+
+rust_conformance_twin_paths = crc.twin_paths
 
 GUARD_NAME = "Rust conformance (grandeurs-pivots vs jumeaux)"
 Z3_13_PY = "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-13-UnsatCores-Python.ipynb"
@@ -68,8 +69,8 @@ def test_l_ancien_declencheur_ne_le_selectionnait_pas():
     ne selectionnait pas le garde. Si ce test casse, le scenario de
     l'incident n'est plus reproduit et le rejeu ci-dessus ne prouve rien."""
     old = _guard()
-    old_paths = tuple(p for p in old.paths
-                      if p not in set(rust_conformance_twin_paths()))
+    twins = set(rust_conformance_twin_paths())
+    old_paths = tuple(p for p in old.paths if p not in twins)
     assert "MyIA.AI.Notebooks/**/*-Rust.ipynb" in old_paths
     legacy = dataclasses.replace(old, paths=old_paths)
     assert not fast_lane.guard_applies(legacy, FILES_29055)
@@ -120,14 +121,25 @@ def test_registre_malforme_leve(tmp_path):
         rust_conformance_twin_paths(tmp_path)
 
 
-def test_registre_illisible_retombe_sur_le_motif_large(tmp_path, monkeypatch, capsys):
-    """Panne localisee (#22041) : le registre casse ne rend pas tout le
+def test_organe_introuvable_retombe_sur_le_motif_large(tmp_path, capsys):
+    """Panne localisee (#22041) : l'organe absent ne rend pas tout le
     registre de la voie rapide inimportable ; le garde reste selectionne sur
     tous les carnets, et la panne est dite sur stderr."""
-    monkeypatch.setattr(fast_lane_registry, "RUST_CONFORMANCE_REGISTRY",
-                        tmp_path / "nulle-part")
-    assert rust_conformance_guard_paths() == [LIVE_READ_WILDCARD]
+    assert rust_conformance_guard_paths(tmp_path / "nulle-part.py") == [
+        LIVE_READ_WILDCARD]
     assert "#29269" in capsys.readouterr().err
+
+
+def test_registre_illisible_retombe_sur_le_motif_large(tmp_path, capsys):
+    """Meme repli quand l'organe se charge mais que son registre est casse :
+    copie de l'organe a cote d'un `rust_conformance.d/` malforme."""
+    tool = tmp_path / "check_rust_conformance.py"
+    shutil.copyfile(crc.__file__, tool)
+    (tmp_path / "rust_conformance.d").mkdir()
+    (tmp_path / "rust_conformance.d" / "casse.yaml").write_text(
+        "- python: [non ferme\n", encoding="utf-8")
+    assert rust_conformance_guard_paths(tool) == [LIVE_READ_WILDCARD]
+    assert "illisible" in capsys.readouterr().err
 
 
 # --- controle NEGATIF : le cote Python altere est garde ET detecte ---------
