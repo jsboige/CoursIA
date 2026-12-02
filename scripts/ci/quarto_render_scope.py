@@ -32,6 +32,12 @@ SMOKE   only the CI machinery changed (this file, the workflow): it decides how
         exercises it. Reported as `scoped`, since that is what it is.
 EMPTY   nothing on the render surface changed: nothing to validate.
 
+A pure MOVE -- a rename whose bytes are identical -- is not a content change:
+it does not force a full render unless the moved file is itself a rendering
+input (the root theme, a ``_metadata.yml``, or a file a project config names).
+See ``pure_move_is_inert`` and #28576, where a PR that only moved a demo
+stylesheet paid the full render of 3 088 documents.
+
 The CI-machinery exemption is not a convenience: without it this script's own
 PR would be classified FULL by its own rule and killed by the 60-min ceiling
 it exists to avoid -- a fix that cannot pass its own gate.
@@ -50,6 +56,21 @@ generator joins the machinery set for the same reason. Both fall back to FULL
 on any doubt, a diff that cannot be read included.
 
 The bias is deliberately conservative: anything not understood is FULL.
+
+``_quarto.yml`` also carries the NAVIGATION (``site.navbar`` / ``site.sidebar``).
+A navigation entry is not a project-config change: the navigation is rendered
+on EVERY page, so a handful of pages exercise it exactly as well as the whole
+site does. Treating it as a config change cost PR #28912 -- a two-line navbar
+entry -- its Quarto PR check ran 56 min 58 s (05:51:28Z -> 06:48:26Z) against
+the 60-min ceiling: three minutes of margin for a navigation entry, and a
+verdict that only just arrived before the PR merged (#29497).
+
+So a delta confined to a navigation block renders the smoke set plus the
+documents the added ``href``s designate -- and an ``href`` that designates NO
+existing page stays a FAILURE, checked by this script before the scope is
+narrowed (a navigation link to a missing page is a defect, not a scope
+question). Any other difference in ``_quarto.yml`` still forces the full
+render.
 
 What a scoped render does NOT catch: breakage a changed file causes in an
 UNCHANGED one (a cross-reference, a sidebar entry). That class is still
@@ -72,7 +93,29 @@ import subprocess
 import sys
 from pathlib import Path
 
+from quarto_navigation import (
+    classify_nav_href,
+    nav_block_ranges,
+    nav_hrefs,
+    nav_scope as _nav_scope,
+    outside_nav_blocks,
+    yml_nav_delta as _yml_nav_delta,
+)
+
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
+
+
+def yml_nav_delta(base: str, head: str) -> tuple[bool, list[str]]:
+    """Compatibility wrapper using this module's generated-list filter."""
+    return _yml_nav_delta(base, head, outside_render_block)
+
+
+def nav_scope(base_yml: str, head_yml: str,
+              repo_root: Path = REPO_ROOT) -> tuple[str, list[str], str]:
+    """Compatibility wrapper for navigation scope evaluation."""
+    return _nav_scope(base_yml, head_yml, repo_root, outside_render_block)
+
+
 QUARTO_YML = REPO_ROOT / "_quarto.yml"
 
 # A change to any of these can alter the rendering of documents it does not
@@ -87,6 +130,27 @@ FULL_RENDER_PREFIXES = (
     "scripts/ci/regen_quarto_render",  # the list generator itself
 )
 FULL_RENDER_SUFFIXES = (".scss", ".css", "_metadata.yml")
+
+# A pure MOVE -- similarity 100, bytes identical -- is not a content change.
+# The suffix rule above exists for a content reason ("a change to a .css can
+# alter the rendering of documents it does not name"); a move changes no byte,
+# only the path under which the file is served, which is a link question and
+# not a rendering one. Left unhandled, the rule fired on every renamed asset:
+# #28576 measured a PR whose only trigger was two R100 moves of a demo
+# stylesheet, which forced the full render of 3 088 documents and killed the
+# PR leg at its 60-min ceiling (five attempts, same wall).
+#
+# A move is inert for the rendering only when the file is not a rendering
+# INPUT. Three cases keep the full render, and each of them does change how
+# documents render:
+#   - the file is or becomes a project-level asset (FULL_RENDER_TRIGGERS: the
+#     root theme, the favicon): moving the theme changes every page;
+#   - the file is a `_metadata.yml`: its scope follows its directory, so
+#     moving it re-targets the metadata;
+#   - a project config names the file (theme, css, include): the config is
+#     what turns an asset into a rendering input.
+# A rename whose content changed (similarity < 100) is a content change and
+# keeps the full render, under the rule's original reason.
 
 # These decide HOW MUCH gets rendered and how the job runs -- they never change
 # how a given document renders, so a scoped render exercises them exactly as
@@ -112,6 +176,23 @@ CI_MACHINERY = (
     # README.md dans ce jeu exerce aussi le rendu du prétraitement.
     "scripts/ci/quarto_readme_titles.py",
     "scripts/ci/tests/test_quarto_readme_titles.py",
+    # The navigation scope (#29497): this module decides WHICH documents a
+    # navigation delta renders -- it never changes HOW a document renders, so
+    # a scoped render exercises it exactly as a full one would. It would
+    # otherwise fall through to `full` by the prefix "scripts/ci/quarto_",
+    # and the PR that introduced it would then render the whole site (3 236
+    # documents, ~57 min) against the 60-min ceiling -- measured on this PR:
+    # `mode=full (scripts/ci/quarto_navigation.py changed (pre-processing
+    # script))`, twice in a row, cut at 60 min.
+    "scripts/ci/quarto_navigation.py",
+    # The navigation scope (#29497): this module decides WHICH documents a
+    # navigation delta renders -- it never changes HOW a document renders, so
+    # a scoped render exercises it exactly as a full one would. It would
+    # otherwise fall through to `full` by the prefix "scripts/ci/quarto_",
+    # and the PR that introduced it would then render the whole site (3 236
+    # documents, ~57 min) against the 60-min ceiling -- measured on this PR:
+    # `mode=full (scripts/ci/quarto_navigation.py changed (pre-processing
+    # script))`, twice in a row, cut at 60 min.
 )
 # Named, not "the first N entries": the list is regenerated by a script and its
 # order is not a contract. Both are covered by the real list (index.qmd via the
@@ -139,13 +220,23 @@ def glob_to_regex(entry: str):
     caller falls back to a full render rather than guessing.
 
     ``*`` does not cross a path separator, ``**`` does -- Quarto's semantics.
+
+    ``**/`` is the segment form: it matches ZERO OR MORE directory levels.
+    Translating ``**`` as ``.*`` and keeping the ``/`` literal demanded at
+    least one level, so ``docs/**/*.md`` did not cover ``docs/parcours.md``
+    (zero level) -- the document a PR had just edited would be missing from
+    the render scope, and a green check would have proved nothing. The
+    segment form is therefore translated as ``(?:.*/)?`` (zero or more).
     """
     if "[" in entry or "]" in entry:
         return None  # character classes: refuse to guess
     out: list[str] = []
     i = 0
     while i < len(entry):
-        if entry.startswith("**", i):
+        if entry.startswith("**/", i):
+            out.append("(?:.*/)?")
+            i += 3
+        elif entry.startswith("**", i):
             out.append(".*")
             i += 2
         elif entry[i] == "*":
@@ -222,18 +313,30 @@ def outside_render_block(yml_text: str) -> str:
     return "\n".join(out)
 
 
+def _read_yml(ref: str) -> str | None:
+    """The `_quarto.yml` of a commit, or None if it cannot be read.
+
+    None means "unknown", and every caller treats it as a difference it must
+    not interpret: an unreadable file falls back to the conservative answer.
+    """
+    try:
+        r = subprocess.run(["git", "show", ref + ":_quarto.yml"],
+                           capture_output=True, encoding="utf-8", check=True)
+    except (subprocess.CalledProcessError, OSError):
+        return None
+    return r.stdout
+
+
 def yml_change_is_render_list_only(base: str, head: str) -> bool:
     """True when `_quarto.yml` differs between base and head ONLY inside its
     generated render list. Any failure to read either side returns False, so
     the caller keeps the conservative full render."""
     texts = []
     for ref in (base, head):
-        try:
-            r = subprocess.run(["git", "show", ref + ":_quarto.yml"],
-                               capture_output=True, encoding="utf-8", check=True)
-        except (subprocess.CalledProcessError, OSError):
+        text = _read_yml(ref)
+        if text is None:
             return False
-        texts.append(r.stdout)
+        texts.append(text)
     return outside_render_block(texts[0]) == outside_render_block(texts[1])
 
 
@@ -277,8 +380,17 @@ def _diff_failure(base: str, head: str, exc: subprocess.CalledProcessError,
     return "\n".join(parts)
 
 
-def changed_files(base: str, head: str) -> list[tuple[str, str]]:
-    """[(status, path)] between two commits. Status is one of A C D M R."""
+def changed_files(base: str, head: str) -> list[tuple[str, ...]]:
+    """[(status, path)] between two commits. Status is one of A C D M R.
+
+    A rename carries two more fields: ``(R, new_path, old_path, similarity)``.
+    Dropping them made a pure MOVE indistinguishable from a content CHANGE
+    (#28576), and the suffix rule then fired on files whose bytes never
+    changed. The extra fields are optional everywhere else, so a caller that
+    only knows (status, path) -- the `--changed-from` file, the tests -- keeps
+    working, and such a caller simply never benefits from the move exemption
+    (fail-closed).
+    """
     # encoding= is mandatory, not decorative (#12811): the repo carries accented
     # notebook paths, and a cp1252 host decoding git's UTF-8 output would raise
     # mid-diff -- turning a scope decision into a crashed job.
@@ -305,19 +417,105 @@ def changed_files(base: str, head: str) -> list[tuple[str, str]]:
             print("[quarto-scope] first diff attempt failed, deepening:\n"
                   + _diff_failure(base, head, exc, ""), file=sys.stderr)
             deepen_note = _fetch_deepen()
-    rows: list[tuple[str, str]] = []
+    rows: list[tuple[str, ...]] = []
     for line in out.splitlines():
         if not line.strip():
             continue
         parts = line.split("\t")
         # For a rename git prints "R100<TAB>old<TAB>new": the NEW path renders.
-        rows.append((parts[0][:1], parts[-1]))
+        if parts[0].startswith("R") and len(parts) >= 3:
+            rows.append(("R", parts[-1], parts[1], parts[0][1:]))
+        else:
+            rows.append((parts[0][:1], parts[-1]))
     return rows
 
 
-def decide(rows: list[tuple[str, str]], entries: list[str],
-           yml_render_list_only: bool = False) -> tuple[str, list[str], str]:
-    """Return (mode, files, reason)."""
+_ASSET_NAME_RE = re.compile(
+    r"[A-Za-z0-9_.\-]+\."
+    r"(?:css|scss|sass|less|js|html|ya?ml|json|ico|png|jpe?g|gif|svg|webp|woff2?|ttf|otf|pdf)"
+)
+
+
+def config_named_assets() -> frozenset[str] | None:
+    """Basenames of the assets a project config names, or None if unknown.
+
+    A config is what turns a file into a rendering input (theme, css,
+    include). The scan is deliberately coarse -- basenames, over the config
+    part of every ``_quarto.yml`` with the generated render list excluded --
+    because a false positive only costs a full render, never a missed one.
+
+    ``None`` means the scan could not be performed; the caller then keeps the
+    conservative behaviour (every move of a suffix-triggering file stays a
+    full render).
+    """
+    try:
+        r = subprocess.run(
+            ["git", "ls-files", "--", "*_quarto.yml"],
+            cwd=REPO_ROOT, capture_output=True, text=True, check=True,
+            encoding="utf-8", errors="replace",
+        )
+    except (subprocess.CalledProcessError, OSError):
+        return None
+    names: set[str] = set()
+    for rel in r.stdout.splitlines():
+        rel = rel.strip()
+        if not rel:
+            continue
+        try:
+            text = (REPO_ROOT / rel).read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError):
+            return None
+        for m in _ASSET_NAME_RE.finditer(outside_render_block(text)):
+            names.add(m.group(0))
+    return frozenset(names)
+
+
+def pure_move_is_inert(old_path: str, new_path: str,
+                       named_assets: frozenset[str]) -> bool:
+    """True when a pure MOVE cannot change how any document renders.
+
+    ``named_assets`` holds the basenames a project config names (theme, css,
+    include). The file is inert when it is not a project-level asset, not a
+    ``_metadata.yml`` (its scope follows its directory), and not named by any
+    config: in that case the bytes are identical, the file is a static asset,
+    and only the URL it is served under changes -- a link question, covered by
+    ``quarto_site_link_targets.py`` and ``check_site_links``, not a rendering
+    one.
+    """
+    for path in (old_path, new_path):
+        if not path:
+            continue
+        if path in FULL_RENDER_TRIGGERS:
+            return False
+        if path.startswith(FULL_RENDER_PREFIXES):
+            return False
+        if path.endswith("_metadata.yml"):
+            return False
+        if path.rsplit("/", 1)[-1] in named_assets:
+            return False
+    return True
+
+
+def _dedup(items: list[str]) -> list[str]:
+    """The items, in order, without the repeats."""
+    seen: set[str] = set()
+    return [f for f in items if not (f in seen or seen.add(f))]
+
+
+def decide(rows: list[tuple[str, ...]], entries: list[str],
+           yml_render_list_only: bool = False,
+           named_assets: frozenset[str] | None = None,
+           nav_confined: bool = False,
+           nav_targets: list[str] | None = None) -> tuple[str, list[str], str]:
+    """Return (mode, files, reason).
+
+    ``named_assets`` is the set of basenames a project config names; ``None``
+    means "unknown" and disables the pure-move exemption, so a caller that
+    could not scan the configs keeps the conservative full render.
+
+    ``nav_confined`` says the ``_quarto.yml`` delta stays inside a navigation
+    block; ``nav_targets`` are the documents its added hrefs designate (#29497).
+    """
     # Literal entries match by string; glob entries match by pattern. An entry
     # whose glob cannot be translated forces a full render rather than a scope
     # that would quietly be too narrow.
@@ -335,25 +533,35 @@ def decide(rows: list[tuple[str, str]], entries: list[str],
         return any(path == e if rx is None else rx.match(path) for e, rx in matchers)
 
     smoke = False
-    for status, path in rows:
+    nav_changed = False
+    for row in rows:
+        status, path = row[0], row[1]
+        old_path = row[2] if len(row) > 2 else ""
+        score = row[3] if len(row) > 3 else ""
         if path in CI_MACHINERY:
             smoke = True
             continue  # exempt: changes the check, never a document's rendering
         if path == "_quarto.yml" and yml_render_list_only:
             smoke = True
             continue  # only the generated render list moved (see #14431)
+        if path == "_quarto.yml" and nav_confined:
+            nav_changed = True
+            continue  # only the navigation moved (see #29497)
         if path in FULL_RENDER_TRIGGERS:
             return "full", [], path + " changed (project-wide effect)"
         if path.startswith(FULL_RENDER_PREFIXES):
             return "full", [], path + " changed (pre-processing script)"
         if path.endswith(FULL_RENDER_SUFFIXES):
+            if (status == "R" and score == "100" and named_assets is not None
+                    and pure_move_is_inert(old_path, path, named_assets)):
+                continue  # pure move of a static asset: no byte changed (#28576)
             return "full", [], path + " changed (theme/metadata)"
         if status == "D" and covered(path):
             return "full", [], path + " deleted (link integrity)"
 
     # Order-preserving intersection: keep the render list's own ordering, and
     # expand each glob to the changed paths it actually covers.
-    changed = set(p for s, p in rows if s != "D")
+    changed = set(r[1] for r in rows if r[0] != "D")
     files: list[str] = []
     for e, rx in matchers:
         if rx is None:
@@ -363,6 +571,20 @@ def decide(rows: list[tuple[str, str]], entries: list[str],
             files.extend(sorted(p for p in changed if rx.match(p)))
     seen: set[str] = set()
     files = [f for f in files if not (f in seen or seen.add(f))]
+
+    if nav_changed:
+        # The navigation renders on EVERY page: a handful of pages exercise
+        # it exactly as well as the whole site does. And the pages the added
+        # hrefs designate must themselves build -- that is what the PR owes.
+        smoke_docs = [d for d in SMOKE_DOCUMENTS if covered(d)]
+        if not smoke_docs:
+            return "full", [], "navigation changed and no smoke document is in the render list"
+        extra = smoke_docs + [t for t in (nav_targets or []) if t]
+        files = _dedup(files + extra)
+        if not files:
+            return "full", [], "navigation changed and nothing renderable was selected"
+        return "scoped", files, ("navigation delta: %d smoke document(s) + %d navigation target(s)"
+                                 % (len(smoke_docs), len(extra) - len(smoke_docs)))
 
     if smoke and not files:
         # The machinery changed and no document did. Rendering nothing would
@@ -444,10 +666,31 @@ def main() -> int:
         rows = changed_files(args.base, args.head)
 
     yml_only = args.yml_render_list_only
-    if not yml_only and args.base and args.head:
-        if any(path == "_quarto.yml" for _, path in rows):
+    nav_confined = False
+    nav_targets: list[str] = []
+    if args.base and args.head and any(r[1] == "_quarto.yml" for r in rows):
+        if not yml_only:
             yml_only = yml_change_is_render_list_only(args.base, args.head)
-    mode, files, reason = decide(rows, entries, yml_only)
+        base_text = _read_yml(args.base)
+        head_text = _read_yml(args.head)
+        if base_text is not None and head_text is not None:
+            status, targets, nav_reason = nav_scope(base_text, head_text)
+            if status == "missing":
+                # A navigation link to a page that does not exist is a
+                # defect. Narrowing the scope around it would hide the very
+                # defect the check exists for, so the check fails HERE,
+                # before the render: the full render would have caught it
+                # too, at the price of the whole site.
+                print("::error::_quarto.yml: " + nav_reason)
+                return 2
+            if status == "confined":
+                nav_confined = True
+                nav_targets = targets
+                print("[quarto-scope] navigation delta: " + nav_reason)
+    mode, files, reason = decide(rows, entries, yml_only,
+                                 named_assets=config_named_assets(),
+                                 nav_confined=nav_confined,
+                                 nav_targets=nav_targets)
     print("[quarto-scope] mode=%s (%s)" % (mode, reason))
     for f in files:
         print("[quarto-scope]   " + f)

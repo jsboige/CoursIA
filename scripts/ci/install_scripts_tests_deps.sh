@@ -234,6 +234,15 @@ pip install nashpy
 # exige numpy>2.0 -- le bloc numpy/pandas/scipy ci-dessus est NON epingle,
 # la mesure locale tourne sous numpy 2.4.2 : aucun conflit de plancher.
 pip install "dowhy>=0.12"
+# ib_insync: test_ibkr_broker.py (29 tests) et un test de test_breaker.py
+# du harness paper (Portfolio-IBKR-Coinbase-Hybrid/paper_harness/tests)
+# font `pytest.importorskip("ib_insync")` : sans le paquet, le module de
+# l'adaptateur d'ordres est SAUTE en entier (mesure locale 29/11, venv nu :
+# 125 passed, 2 skipped ; avec le paquet : 155 passed en 1,9 s). Aucun
+# reseau : les tests passent une fausse connexion scriptee, ib_insync ne
+# fournit que les types (Contract, Fill, LimitOrder...). Epingle sur la
+# version du requirements.txt du harness (>=0.9.86).
+pip install "ib_insync>=0.9.86"
 # pytest-xdist: this job's 13 suites run in parallel (-n 4) below.
 # Not a speed nicety -- the sequential run is what makes this job
 # unschedulable on half the pool. Over 68 `Scripts Tests (CPU)` jobs,
