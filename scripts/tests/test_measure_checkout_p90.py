@@ -14,7 +14,8 @@ mesure :
    c'est l'etape que la phase P1 deplace le cout vers, et un instrument qui
    ne la verrait pas lirait ce deplacement comme un gain.
 3. **Les fonctions pures** (percentile, minutes, detection d'etape) ont un
-   comportement explicite sur les cas limites.
+   comportement explicite sur les cas limites. Elles sont testees dans
+   `test_checkout_mesure.py`, avec le module qui les porte.
 4. **L'echantillon porte sur toute la fenetre**, et la part mediane du
    checkout est rendue sous les deux populations que le critere de #22469
    peut viser. La mesure du 2026-11-12 lisait une mediane nulle sur les seuls
@@ -63,86 +64,10 @@ def test_l_url_porte_le_declencheur_la_page_et_la_fenetre() -> None:
     assert params["per_page"] == ["100"]
 
 
-# --- Les fonctions pures ----------------------------------------------------
-
-
-def test_percentile_interpole_sur_une_liste_triee() -> None:
-    # La regle de l'instrument est `index = int(fraction * (n - 1))`, donc
-    # un p90 sur quatre valeurs est la **troisieme** (index 2), et un median
-    # la deuxieme (index 1). Elle n'est pas changee ici : la changer
-    # rendrait les mesures anterieures non comparables.
-    assert mcp.percentile([1.0, 2.0, 3.0, 4.0], 0.9) == 3.0
-    assert mcp.percentile([1.0, 2.0, 3.0, 4.0], 0.5) == 2.0
-
-
-def test_percentile_ordonne_avant_de_prendre() -> None:
-    # Sans tri, l'index 1 de [1, 4, 2, 3] rendrait 4.0 ; avec le tri, il
-    # rend 2.0. C'est le tri qui rend la mesure juste.
-    assert mcp.percentile([1.0, 4.0, 2.0, 3.0], 0.5) == 2.0
-
-
-def test_percentile_d_une_liste_vide_vaut_zero() -> None:
-    assert mcp.percentile([], 0.9) == 0.0
-
-
-def test_minutes_calcule_la_duree_entre_deux_horodatages() -> None:
-    assert mcp.minutes("2026-11-09T20:00:00Z", "2026-11-09T20:01:30Z") == 1.5
-
-
-def test_minutes_rend_none_si_la_fin_precede_le_debut() -> None:
-    assert mcp.minutes("2026-11-09T20:05:00Z", "2026-11-09T20:00:00Z") is None
-
-
-def test_minutes_rend_none_sans_horodatage() -> None:
-    assert mcp.minutes(None, "2026-11-09T20:00:00Z") is None
-    assert mcp.minutes("2026-11-09T20:00:00Z", None) is None
 
 
 # --- La detection des etapes ------------------------------------------------
 
-
-def _step(name: str, start: str, end: str) -> dict:
-    return {"name": name, "started_at": start, "completed_at": end}
-
-
-def test_l_etape_de_checkout_est_reconnue() -> None:
-    steps = [_step("Checkout repository", "2026-11-09T20:00:00Z", "2026-11-09T20:01:00Z")]
-    assert mcp.step_minutes(steps, mcp.CHECKOUT_NAMES) == 1.0
-
-
-def test_l_etape_de_heal_est_reconnue() -> None:
-    steps = [
-        _step(
-            "Purger un work dir reutilise au graphe incomplet (#15387)",
-            "2026-11-09T20:00:00Z",
-            "2026-11-09T20:02:00Z",
-        )
-    ]
-    assert mcp.step_minutes(steps, mcp.HEAL_NAMES) == 2.0
-
-
-def test_le_nom_de_heal_sans_son_numero_d_issue_est_reconnu() -> None:
-    # le marqueur est le debut du nom : la queue peut changer sans que la
-    # mesure perde son objet.
-    steps = [
-        _step(
-            "Purger un work dir reutilise",
-            "2026-11-09T20:00:00Z",
-            "2026-11-09T20:02:00Z",
-        )
-    ]
-    assert mcp.step_minutes(steps, mcp.HEAL_NAMES) == 2.0
-
-
-def test_une_etape_inconnue_rend_none() -> None:
-    steps = [_step("Set up Python", "2026-11-09T20:00:00Z", "2026-11-09T20:00:30Z")]
-    assert mcp.step_minutes(steps, mcp.CHECKOUT_NAMES) is None
-    assert mcp.step_minutes(steps, mcp.HEAL_NAMES) is None
-
-
-def test_une_liste_d_etapes_vide_rend_none() -> None:
-    assert mcp.step_minutes([], mcp.CHECKOUT_NAMES) is None
-    assert mcp.step_minutes(None, mcp.HEAL_NAMES) is None
 
 # --- Pagination temporelle -------------------------------------------------
 
@@ -388,18 +313,6 @@ def test_sans_limite_tous_les_runs_de_la_fenetre_sont_rendus(monkeypatch):
     assert [r["id"] for r in actual] == list(range(1499, -1, -1))
 
 
-def test_le_tirage_est_sans_remise_et_reproductible() -> None:
-    runs = [_run(i, i) for i in range(100)]
-    premier = mcp.draw_sample(runs, 10, 1)
-    assert [r["id"] for r in premier] == [r["id"] for r in mcp.draw_sample(runs, 10, 1)]
-    assert [r["id"] for r in premier] != [r["id"] for r in mcp.draw_sample(runs, 10, 2)]
-    assert len({r["id"] for r in premier}) == 10
-    # Un tirage plus grand que la population rend toute la population.
-    assert len(mcp.draw_sample(runs, 100, 1)) == 100
-    assert len(mcp.draw_sample(runs, 500, 1)) == 100
-    assert mcp.draw_sample([], 5, 1) == []
-
-
 def test_la_part_mediane_est_rendue_sous_les_deux_populations(monkeypatch, capsys):
     import json
 
@@ -522,6 +435,40 @@ def test_un_job_avec_checkout_sans_duree_de_job_est_compte_a_part(monkeypatch, c
     assert parts["jobs_mesures_par_conclusion"] == {}
 
 
+def test_un_job_annule_avec_checkout_est_compte_a_l_etat_reel(monkeypatch, capsys):
+    """Le cas reel de #26468 : un checkout accroche jusqu'au timeout, le job est
+    `cancelled`. L'etat rendu est alors `completed:cancelled` (PAS le marqueur
+    d'absence `?:?` du test ci-dessus), le job est exclu du p90 (aucune duree
+    mesurable) mais compte dans le compteur dedie. Le contraste est avec un job
+    mesure du meme run : lui, il est mesure, pas compte comme sans duree."""
+    import json
+    from datetime import datetime, timezone
+
+    run = {"id": 1, "name": "A", "created_at": datetime.now(timezone.utc).strftime(mcp.FMT)}
+
+    def api(url):
+        if "/jobs?" in url:
+            annule = _job(7, 2.0, 10.0)
+            annule["completed_at"] = None  # accroche : demarre, ne termine jamais
+            annule["status"] = "completed"
+            annule["conclusion"] = "cancelled"
+            mesure = _job(8, 1.0, 5.0)  # checkout 1 min dans un job de 5 min
+            mesure["conclusion"] = "success"
+            return {"total_count": 2, "jobs": [annule, mesure]}
+        return {"total_count": 1, "workflow_runs": [run]}
+
+    monkeypatch.setattr(mcp, "gh", api)
+    monkeypatch.setattr(sys, "argv", ["measure", "--hours", "1", "--runs", "5"])
+    assert mcp.main() == 0
+    parts = json.loads(capsys.readouterr().out)["part_du_checkout"]
+    # L'etat rendu est le reel, pas le marqueur d'absence `?:?` :
+    assert parts["jobs_sans_duree_par_etat"] == {"completed:cancelled": 1}
+    assert parts["jobs_avec_checkout_sans_duree_de_job"] == 1
+    assert parts["jobs_sans_duree_valide"] == 1
+    # Le contraste : le job mesure du meme run est mesure, pas compte comme sans duree.
+    assert parts["jobs_mesures_par_conclusion"] == {"success": 1}
+
+
 def test_checkout_inacheve_n_est_pas_compte_comme_zero(monkeypatch, capsys):
     import json
     from datetime import datetime, timezone
@@ -546,18 +493,6 @@ def test_sample_et_runs_ne_se_combinent_pas(monkeypatch):
     monkeypatch.setattr(sys, "argv", ["measure", "--sample", "0"])
     with pytest.raises(SystemExit):
         mcp.main()
-
-
-def test_l_intervalle_bootstrap_est_reproductible_et_encadre_la_mediane() -> None:
-    import statistics
-
-    per_run = [[0.1, 0.2], [0.3], [0.5, 0.4], [0.2]]
-    mediane = statistics.median([value for group in per_run for value in group])
-    premier = mcp.bootstrap_median_ci(per_run, 11)
-    assert premier == mcp.bootstrap_median_ci(per_run, 11)
-    assert premier[0] <= mediane <= premier[1]
-    assert mcp.bootstrap_median_ci([[0.5]], 11) is None
-    assert mcp.bootstrap_median_ci([[], []], 11) is None
 
 
 def test_une_erreur_serveur_isolee_est_rejouee_pas_un_quota_epuise(monkeypatch):
@@ -613,3 +548,202 @@ def test_une_erreur_serveur_isolee_est_rejouee_pas_un_quota_epuise(monkeypatch):
         mcp.gh("/x")
     assert len(appels) == 1
     assert pauses == []
+
+
+# --- Pool de runners et verdict du critere (dispatch c0200, #22469) ---------
+
+
+def _job_pool(job_id, checkout_min, job_min, labels):
+    """Un job comme `_job`, avec les `labels` de runner qu'il a demandes."""
+    job = _job(job_id, checkout_min, job_min)
+    job["labels"] = labels
+    return job
+
+
+def test_un_rapport_avec_une_seule_part_donne_un_critere_non_etabli(monkeypatch, capsys):
+    """La sortie du rapport dit qu'une population minimale ne conclut rien."""
+    import json
+    from datetime import datetime, timedelta, timezone
+
+    now = datetime.now(timezone.utc).replace(microsecond=0)
+    runs = [
+        {
+            "id": 1,
+            "name": "Garde",
+            "created_at": (now - timedelta(seconds=10)).strftime(mcp.FMT),
+        }
+    ]
+    jobs = {1: [_job(11, 5.0, 10.0)]}
+
+    def api(url):
+        if "/jobs?" in url:
+            return {"total_count": 1, "jobs": jobs[1]}
+        return {"total_count": 1, "workflow_runs": runs}
+
+    monkeypatch.setattr(mcp, "gh", api)
+    monkeypatch.setattr(sys, "argv", ["measure", "--hours", "1", "--runs", "1"])
+    assert mcp.main() == 0
+    report = json.loads(capsys.readouterr().out)
+    critere = report["part_du_checkout"]["critere"]
+
+    assert critere["statut"] == "NON ETABLI"
+    assert critere["verdict"] == "INDETERMINABLE"
+    population = critere["populations"]["jobs_avec_etape_checkout"]
+    assert population["taille_population"] == 1
+    assert "trop petite" in population["robustesse"]
+
+
+def test_la_ventilation_workflow_pool_regroupe_sans_appel_api_supplementaire(
+    monkeypatch, capsys
+):
+    """La cellule (workflow, pool) se lit dans l'artefact, sans inférence.
+
+    Suite de #29743 : les deux marges (par workflow, par pool) ne disent rien
+    de leur articulation, et l'association "workflow a part elevee = offre
+    hebergee" restait une inference. La ventilation ne doit surtout pas
+    couter un appel de plus : les parts sont celles du meme passage.
+    """
+    import json
+    from datetime import datetime, timedelta, timezone
+
+    now = datetime.now(timezone.utc).replace(microsecond=0)
+    runs = [
+        {
+            "id": 1,
+            "name": "Garde locale",
+            "created_at": (now - timedelta(seconds=30)).strftime(mcp.FMT),
+        },
+        {
+            "id": 2,
+            "name": "Garde hebergee",
+            "created_at": (now - timedelta(seconds=20)).strftime(mcp.FMT),
+        },
+        {
+            "id": 3,
+            "name": "Garde hebergee",
+            "created_at": (now - timedelta(seconds=10)).strftime(mcp.FMT),
+        },
+    ]
+    jobs = {
+        # Workflow local sur le parc local : part 0,1.
+        1: [_job_pool(11, 1.0, 10.0, ["self-hosted"])],
+        # Meme famille de workflow, mais sur l'offre hebergee : part 0,8.
+        2: [_job_pool(12, 8.0, 10.0, ["ubuntu-latest"])],
+        # Un job sans etape de checkout : il compte dans l'activite, pas
+        # dans les parts.
+        3: [_job_pool(13, None, 5.0, ["ubuntu-latest"])],
+    }
+    appels = []
+
+    def api(url):
+        appels.append(url)
+        if "/jobs?" in url:
+            run_id = int(url.split("/runs/")[1].split("/")[0])
+            return {"total_count": 1, "jobs": jobs[run_id]}
+        return {"total_count": 3, "workflow_runs": runs}
+
+    monkeypatch.setattr(mcp, "gh", api)
+    monkeypatch.setattr(sys, "argv", ["measure", "--hours", "1", "--runs", "3"])
+    assert mcp.main() == 0
+    report = json.loads(capsys.readouterr().out)
+    ventilation = report["part_du_checkout"]["par_workflow_pool"]
+
+    # Aucun appel de plus : un listing des runs, un appel de jobs par run
+    # inspecte. La ventilation ne lit rien que l'instrument n'ait pas lu.
+    assert len([url for url in appels if "/jobs?" in url]) == 3
+    assert len([url for url in appels if "/jobs?" not in url]) == 1
+
+    cellules = {(ligne["workflow"], ligne["pool"]): ligne for ligne in ventilation["lignes"]}
+    assert cellules[("Garde locale", "self-hosted")]["mediane"] == 0.1
+    assert cellules[("Garde hebergee", "hebergement")]["mediane"] == 0.8
+    # La meme cellule porte l'activite ET les parts mesurees : le job sans
+    # etape de checkout y compte pour l'activite, pas pour la part.
+    assert cellules[("Garde hebergee", "hebergement")]["jobs_vus"] == 2
+    assert cellules[("Garde hebergee", "hebergement")]["jobs"] == 1
+
+    # Les cellules sont coherentes avec les deux marges : c'est la meme
+    # mesure, pas une autre.
+    par_pool = report["part_du_checkout"]["par_pool"]
+    assert (
+        par_pool["hebergement"]["checkout_min_somme"]
+        == cellules[("Garde hebergee", "hebergement")]["checkout_min_somme"]
+    )
+    lignes = {row["workflow"]: row for row in report["rows"]}
+    assert (
+        lignes["Garde locale"]["checkout_min_somme"]
+        == cellules[("Garde locale", "self-hosted")]["checkout_min_somme"]
+    )
+
+
+def test_le_rapport_separe_les_pools_et_verdict_le_critere(monkeypatch, capsys):
+    """Deux pools, deux couts de checkout, une seule mediane qui les melange.
+
+    C'est la mesure fondatrice du dispatch c0200 : sans la repartition par
+    pool, un job local (checkout 1 min dans un job de 10 min) et un job
+    heberge (checkout 10 min dans un job de 20 min) se moyennent en une part
+    unique qui ne dit rien du cout reel de chaque pool.
+    """
+    import json
+    from datetime import datetime, timedelta, timezone
+
+    now = datetime.now(timezone.utc).replace(microsecond=0)
+    runs = [
+        {
+            "id": i,
+            "name": "Garde",
+            "created_at": (now - timedelta(seconds=10 - i)).strftime(mcp.FMT),
+        }
+        for i in (1, 2)
+    ]
+    jobs = {
+        # Job local : checkout 1 min dans un job de 10 min -> part 0,1.
+        1: [_job_pool(11, 1.0, 10.0, ["self-hosted", "coursia-ephemeral"])],
+        # Job heberge : checkout 10 min dans un job de 20 min -> part 0,5.
+        2: [_job_pool(12, 10.0, 20.0, ["ubuntu-latest"])],
+    }
+
+    def api(url):
+        if "/jobs?" in url:
+            run_id = int(url.split("/runs/")[1].split("/")[0])
+            return {"total_count": 1, "jobs": jobs[run_id]}
+        return {"total_count": 2, "workflow_runs": runs}
+
+    monkeypatch.setattr(mcp, "gh", api)
+    monkeypatch.setattr(sys, "argv", ["measure", "--hours", "1", "--runs", "2"])
+    assert mcp.main() == 0
+    report = json.loads(capsys.readouterr().out)
+    parts = report["part_du_checkout"]
+
+    # La repartition d'activite : les DEUX jobs sont comptes, checkout ou non.
+    assert parts["par_pool"]["jobs_par_pool"] == {"hebergement": 1, "self-hosted": 1}
+    # La repartition des parts : chaque pool a SA mediane.
+    assert parts["par_pool"]["self-hosted"]["mediane"] == 0.1
+    assert parts["par_pool"]["hebergement"]["mediane"] == 0.5
+    # La mediane globale ne les confond pas (0,1 et 0,5 -> 0,3).
+    assert parts["jobs_avec_etape_checkout"]["mediane"] == 0.3
+
+    # Le verdict du critere porte sur la population de reference.
+    critere = parts["critere"]
+    assert critere["seuil"] == 0.1
+    assert critere["population_de_reference"] == "jobs_avec_etape_checkout"
+    assert critere["verdict"] == "NON ATTEINT"
+    assert critere["populations"]["jobs_avec_etape_checkout"]["mediane"] == 0.3
+    # Sans echantillon, aucun IC95 n'est annonce : la robustesse est absente,
+    # pas un vert par defaut.
+    assert critere["populations"]["jobs_avec_etape_checkout"]["ic95_mediane"] is None
+    # Ce que le verdict vaut comme preuve est dit a cote du verdict : sans
+    # IC95, la mediane est lue mais la conclusion n'est pas etablie.
+    assert critere["statut"] == "NON ETABLI"
+    assert critere["populations"]["jobs_avec_etape_checkout"]["statut_conclusion"] == "NON ETABLI"
+    assert critere["populations"]["jobs_avec_etape_checkout"]["taille_population"] == 2
+
+
+def test_le_seuil_du_critere_est_configurable_et_valide(monkeypatch):
+    import pytest
+
+    monkeypatch.setattr(sys, "argv", ["measure", "--criterion-share", "0"])
+    with pytest.raises(SystemExit):
+        mcp.main()
+    monkeypatch.setattr(sys, "argv", ["measure", "--criterion-share", "1.5"])
+    with pytest.raises(SystemExit):
+        mcp.main()

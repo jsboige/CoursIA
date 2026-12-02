@@ -734,6 +734,61 @@ def ref_resolves(ref: str) -> bool:
     return out.returncode == 0
 
 
+_MERGE_BASE_WARNED = False
+
+
+def resolve_base(base_ref: str, head_ref: str | None = None) -> str:
+    """Renvoie le ref de BASE DE FUSION a comparer, ou ``base_ref`` tel quel.
+
+    #29309 : le garde comparait le carnet au blob de la POINTE de la branche
+    de base (``origin/main``). Sur une branche en retard, tout ce que ``main``
+    a gagne depuis le point de branchement passait pour une perte de la PR :
+    un ``LOST_NAV_LINKS`` bloquait alors que la fusion ne perd rien. La base
+    pertinente est le POINT DE BRANCHEMENT : ``git merge-base <base_ref>
+    <tete>`` -- la meme forme trois-points que les autres ratchets base-vs-PR
+    (``check_exec_ratchet.resolve_base``, ``check_kernel_drift.resolve_base``,
+    ``check_output_collapse.resolve_base``...). Le nom et la forme suivent la
+    convention de la famille.
+
+    ``head_ref`` ``None`` = working tree : la tete lue est alors ``HEAD`` (le
+    checkout de la CI est le commit de fusion de la PR -- son parent 1 est
+    ``main`` a l'instant de la synchronisation, pas sa pointe).
+
+    ECHEC = base conservee telle quelle. Un ``merge-base`` illisible (clone
+    partiel ``--filter=blob:none``, objets manquants) ne doit pas DESARMER le
+    garde : on compare alors a la base fournie, c'est-a-dire au comportement
+    d'avant -- plus strict, donc fail loud. La base de fusion est un
+    perfectionnement de la base de comparaison, jamais une porte de sortie.
+    L'echec est signale sur stderr (une fois par processus) pour que le
+    verdict ne soit jamais juge plus strict sans que cela se voie.
+    """
+    global _MERGE_BASE_WARNED
+    head = head_ref or "HEAD"
+
+    def _fallback(reason: str) -> str:
+        global _MERGE_BASE_WARNED
+        if not _MERGE_BASE_WARNED:
+            _MERGE_BASE_WARNED = True
+            print(f"[MERGE-BASE] indisponible ({reason}) -- comparaison sur la "
+                  f"base fournie {base_ref} (comportement d'avant, plus "
+                  "strict) ; le verdict n'est pas desarme pour autant",
+                  file=sys.stderr)
+        return base_ref
+
+    try:
+        out = subprocess.run(
+            ["git", "merge-base", base_ref, head],
+            capture_output=True, text=True, check=False,
+            encoding="utf-8", errors="replace",
+        )
+    except (FileNotFoundError, OSError) as exc:
+        return _fallback(str(exc))
+    if out.returncode != 0:
+        return _fallback(out.stderr.strip() or f"exit {out.returncode}")
+    sha = out.stdout.strip()
+    return sha or _fallback("merge-base vide")
+
+
 def _compare_cells(base_md: list[tuple[int, str | None, str]],
                    head_md: list[tuple[int, str | None, str]],
                    head_cost: dict | None = None,
@@ -1252,6 +1307,25 @@ def scan_notebook(nb_path: Path, base_ref: str, head_ref: str | None = None) -> 
     if not ref_resolves(base_ref):
         return {"notebook": str(nb_path), "error": f"base_ref {base_ref} introuvable (ref git invalide)"}
 
+    # BASE DE FUSION (#29309) : on compare au POINT DE BRANCHEMENT, pas a la
+    # pointe de ``base_ref``. Sans cela, une branche en retard se voit
+    # reprocher les gains de `main` comme une perte de la PR (faux
+    # `LOST_NAV_LINKS` bloque, alors que la fusion ne perd rien).
+    # La LIVENESS des cibles de navigation reste resolue a `base_ref` : une
+    # cible morte sur `main` demeure une REPARATION, meme sur une branche
+    # en retard (c'est l'etat apres fusion qui compte pour le lien).
+    compare_ref = resolve_base(base_ref, head_ref)
+
+    # Cas limite : `main` a CREE le carnet APRES le point de branchement. Le
+    # carnet est alors absent de la base de fusion mais present a la pointe de
+    # `main` : le comparer a la base de fusion le ferait passer pour un carnet
+    # NEUF (aucune comparaison = perte de couverture silencieuse). On compare
+    # alors a la pointe de `main`, qui est la version que la fusion reprend.
+    if (compare_ref != base_ref
+            and not path_exists_at_ref(nb_path, compare_ref)
+            and path_exists_at_ref(nb_path, base_ref)):
+        compare_ref = base_ref
+
     # MODE TRADUCTION (#13548) : artefact *_<lang>.ipynb dont le sibling FR
     # existe a la meme revision. La comparaison pertinente n'est pas
     # head-vs-sa-base-git (l'ancien rendu, souvent contamine FR : cela mesure
@@ -1310,6 +1384,7 @@ def scan_notebook(nb_path: Path, base_ref: str, head_ref: str | None = None) -> 
                 "head_ref": head_label,
                 "mode": "translation",
                 "fr_sibling": sibling_label,
+                "merge_base": compare_ref,
                 "findings": findings,
                 "stats": {
                     "base_md_cells": len(sibling_md),
@@ -1326,7 +1401,7 @@ def scan_notebook(nb_path: Path, base_ref: str, head_ref: str | None = None) -> 
     # d'erreur, pas de findings) plutot que de laisser read_notebook_at_ref
     # renvoyer None -> "unreadable" -> declenchement intempestif du garde
     # anti-auto-desarmement (#8655/#8662) sur toute creation de notebook.
-    if not path_exists_at_ref(nb_path, base_ref):
+    if not path_exists_at_ref(nb_path, compare_ref):
         head_md_new = extract_md_cells(nb_head)
         head_total_new = sum(_norm_len(s) for _, _, s in head_md_new)
         return {
@@ -1334,6 +1409,7 @@ def scan_notebook(nb_path: Path, base_ref: str, head_ref: str | None = None) -> 
             "base_ref": base_ref,
             "head_ref": head_label,
             "new_file": True,
+            "merge_base": compare_ref,
             "findings": [],
             "stats": {
                 "base_md_cells": 0,
@@ -1358,6 +1434,7 @@ def scan_notebook(nb_path: Path, base_ref: str, head_ref: str | None = None) -> 
             "base_ref": base_ref,
             "head_ref": head_label,
             "generated_artifact": True,
+            "merge_base": compare_ref,
             "findings": [],
             "stats": {
                 "base_md_cells": 0,
@@ -1369,9 +1446,10 @@ def scan_notebook(nb_path: Path, base_ref: str, head_ref: str | None = None) -> 
             },
         }
 
-    nb_base = read_notebook_at_ref(nb_path, base_ref)
+    nb_base = read_notebook_at_ref(nb_path, compare_ref)
     if nb_base is None:
-        return {"notebook": str(nb_path), "error": f"base_ref {base_ref} unreadable"}
+        return {"notebook": str(nb_path),
+                "error": f"base_ref {base_ref} (base de fusion {compare_ref}) unreadable"}
 
     base_md = extract_md_cells(nb_base)
     head_md = extract_md_cells(nb_head)
@@ -1392,6 +1470,7 @@ def scan_notebook(nb_path: Path, base_ref: str, head_ref: str | None = None) -> 
     return {
         "notebook": str(nb_path),
         "base_ref": base_ref,
+        "merge_base": compare_ref,
         "head_ref": head_label,
         "findings": findings,
         "stats": {
@@ -1674,6 +1753,11 @@ def main(argv: list[str] | None = None) -> int:
         fins = result["findings"]
         print(f"[NOTEBOOK] {nb}")
         print(f"[BASE]     {result['base_ref']}")
+        if result.get("merge_base") and result["merge_base"] != result["base_ref"]:
+            print(f"[MERGE-BASE] {result['merge_base']} -- base de fusion "
+                  f"(point de branchement) ; la base {result['base_ref']} a "
+                  "avance depuis, ses gains ne sont pas une perte de la PR "
+                  "(#29309).")
         print(f"[HEAD]     {result['head_ref']}")
         if result.get("new_file"):
             print("[NEW FILE] absent a la base -> exempt de content-loss "
