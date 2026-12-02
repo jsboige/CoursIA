@@ -8,6 +8,7 @@ Sous-commandes :
     genai.py auth audit             # Audit de securite
     genai.py auth get-token         # Afficher le token actif
     genai.py auth reconstruct-env   # Reconstruire le .env
+    genai.py auth check-endpoints   # La cle vLLM propagee authentifie-t-elle les endpoints des carnets ?
 """
 
 import sys
@@ -24,14 +25,23 @@ def register(subparsers):
     """Enregistre la sous-commande auth."""
     parser = subparsers.add_parser('auth', help='Gestion authentification')
     parser.add_argument('action',
-                       choices=['init', 'sync', 'audit', 'get-token', 'reconstruct-env'],
+                       choices=['init', 'sync', 'audit', 'get-token', 'reconstruct-env',
+                                'check-endpoints'],
                        help='Action a executer')
     parser.add_argument('--force', action='store_true',
                        help='Forcer la regeneration (pour init)')
     parser.add_argument('--json', action='store_true',
-                       help='Sortie JSON (pour audit)')
+                       help='Sortie JSON (pour audit et check-endpoints)')
     parser.add_argument('--raw', action='store_true',
                        help='Token brut (pour get-token)')
+    parser.add_argument('--env-file', default=None,
+                       help='Fichier .env contenant la cle propagee (pour check-endpoints)')
+    parser.add_argument('--key-var', default='VLLM_API_KEY',
+                       help='Nom de la variable de cle a verifier (pour check-endpoints)')
+    parser.add_argument('--notebooks-root', default=None,
+                       help='Racine des carnets a inspecter (pour check-endpoints)')
+    parser.add_argument('--timeout', type=float, default=30.0,
+                       help='Delai de sonde en secondes (pour check-endpoints)')
 
 
 def execute(args) -> int:
@@ -89,7 +99,41 @@ def execute(args) -> int:
         result = manager.reconstruct_env_file()
         return 0 if result else 1
 
+    elif args.action == 'check-endpoints':
+        return _check_endpoints(args)
+
     return 1
+
+
+def _check_endpoints(args) -> int:
+    """Verifie que la cle propagee authentifie les endpoints que les carnets designent.
+
+    Codes de sortie : 0 compatible partout, 1 une cible refuse la cle (401/403),
+    2 cle absente (mesure impossible), 3 une cible injoignable (mesure impossible).
+    """
+    from core import endpoint_auth
+
+    racine = Path(args.notebooks_root) if args.notebooks_root else _racine_carnets()
+    env_file = Path(args.env_file) if args.env_file else _env_genai()
+    rapport = endpoint_auth.verifier(
+        racine, env_file, cle_var=args.key_var, timeout=args.timeout
+    )
+    if getattr(args, 'json', False):
+        import json
+        print(json.dumps(rapport, indent=2))
+    else:
+        print(endpoint_auth.rendre_rapport(rapport))
+    return endpoint_auth.code_sortie(rapport)
+
+
+def _racine_carnets() -> Path:
+    """La racine des carnets GenAI, deduite de l'emplacement du paquet."""
+    return Path(__file__).resolve().parent.parent.parent.parent / 'MyIA.AI.Notebooks' / 'GenAI'
+
+
+def _env_genai() -> Path:
+    """Le .env GenAI (gitignore) qui porte les cles propagees."""
+    return _racine_carnets() / '.env'
 
 
 def main():
@@ -97,10 +141,15 @@ def main():
     import argparse
     parser = argparse.ArgumentParser(description="Gestion authentification GenAI")
     parser.add_argument('action',
-                       choices=['init', 'sync', 'audit', 'get-token', 'reconstruct-env'])
+                       choices=['init', 'sync', 'audit', 'get-token', 'reconstruct-env',
+                                'check-endpoints'])
     parser.add_argument('--force', action='store_true')
     parser.add_argument('--json', action='store_true')
     parser.add_argument('--raw', action='store_true')
+    parser.add_argument('--env-file', default=None)
+    parser.add_argument('--key-var', default='VLLM_API_KEY')
+    parser.add_argument('--notebooks-root', default=None)
+    parser.add_argument('--timeout', type=float, default=30.0)
     args = parser.parse_args()
     sys.exit(execute(args))
 

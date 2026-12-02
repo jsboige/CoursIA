@@ -7123,15 +7123,132 @@ def test_25082_les_paths_de_l_appel_restent_confrontes(monkeypatch, capsys):
 
 
 def test_25082_perimetre_de_la_jambe_table_de_verite():
-    """`_open_pr_leg_scope` -- les quatre cas, sans transport."""
+    """`_open_pr_leg_scope` -- les quatre cas, sans transport.
+
+    Le cas `[_SUIVANT] + ouvert` a changé au #29837 : un `--paths` EXPLICITE
+    restreint la jambe a lui-meme (intention immediate de la tranche) au lieu
+    de s'unir a la clause `paths:` du claim actif. Le perimetre large reste
+    disponible via `_open_pr_leg_wide_scope`, pour un conflit NOMME.
+    """
     ouvert = clc.ClaimEvent({"paths": [_LIVRE]})
     livre = clc.ClaimEvent({"paths": [_LIVRE], "locked": True})
     assert clc._open_pr_leg_scope(None, None) is None
     assert clc._open_pr_leg_scope([_SUIVANT], None) == [_SUIVANT]
     assert clc._open_pr_leg_scope(None, ouvert) == [_LIVRE]
-    assert clc._open_pr_leg_scope([_SUIVANT], ouvert) == [_SUIVANT, _LIVRE]
+    assert clc._open_pr_leg_scope([_SUIVANT], ouvert) == [_SUIVANT]
     assert clc._open_pr_leg_scope(None, livre) is None
     assert clc._open_pr_leg_scope([_SUIVANT], livre) == [_SUIVANT]
+
+
+# --- #29837 : un `--paths` etroit n'est pas elargi par le claim actif --------
+
+
+def _claim_actif_large(delivered: bool = False, pr: int = 29501):
+    """Payload d'un claim actif dont la clause `paths:` est LARGE.
+
+    `delivered=True` ajoute un `[DELIVERED]` dont la PR reste OUVERTE : le
+    marqueur n'est pas `locked`, son perimetre reste une intention (#25082).
+    """
+    events = [comment(f"[CLAIMED] lane {_PORTEUSE} -- paths: {_LIVRE}, {_SUIVANT}",
+                      "2026-11-08T20:00:00Z")]
+    if delivered:
+        events.append(comment(f"[DELIVERED] lane {_PORTEUSE} -- PR #{pr} "
+                              f"-- paths: {_LIVRE}, {_SUIVANT}",
+                              "2026-11-09T02:22:17Z"))
+    return payload(*events, number=29608)
+
+
+def test_29837_un_paths_etroit_nest_pas_elargi_par_le_claim_actif(
+        monkeypatch, capsys):
+    """CONTROLE POSITIF -- le cas mesure sur #29608 (issue #29837).
+
+    Claim actif LARGE, `--paths` ETROIT, et une PR ouverte d'une autre lane
+    qui touche un fichier DU CLAIM mais HORS `--paths` : le chemin demande
+    est libre, le verdict n'est pas `BLOCKED`.
+    """
+    monkeypatch.setattr(clc, "_gh_open_prs_with_files", lambda: [
+        _collision_pr(29539, "myia-po-2027:CoursIA-2", [_LIVRE]),
+    ])
+    rc = clc._run_check(_claim_actif_large(), _PORTEUSE,
+                        my_paths=[_SUIVANT], check_open_pr_paths=True)
+    captured = capsys.readouterr()
+    out = _json_out(captured)
+    assert rc == 0, captured.err
+    assert out["open_pr_collisions"] == []
+    assert out["open_pr_scope"] == [_SUIVANT]
+    # le conflit LARGE est NOMME, pas perdu
+    assert out["open_pr_wide_scope"] == [_LIVRE]
+    assert [c["number"] for c in out["open_pr_wide_collisions"]] == [29539]
+    assert "#29539" in captured.err
+    assert "HORS des `--paths`" in captured.err
+
+
+def test_29837_un_paths_etroit_reste_bloquant_sur_un_conflit_dedans(
+        monkeypatch, capsys):
+    """CONTROLE NEGATIF -- la restriction ne laisse rien passer.
+
+    La PR d'une autre lane touche un fichier qui EST dans les `--paths` :
+    le verdict reste `BLOCKED` (rc 2).
+    """
+    monkeypatch.setattr(clc, "_gh_open_prs_with_files", lambda: [
+        _collision_pr(26181, "myia-po-2027:CoursIA", [_SUIVANT]),
+    ])
+    rc = clc._run_check(_claim_actif_large(), _PORTEUSE,
+                        my_paths=[_SUIVANT], check_open_pr_paths=True)
+    out = _json_out(capsys.readouterr())
+    assert rc == 2
+    assert [c["number"] for c in out["open_pr_collisions"]] == [26181]
+    assert out["open_pr_scope"] == [_SUIVANT]
+
+
+def test_29837_sans_paths_le_claim_actif_nourrit_encore_la_jambe(
+        monkeypatch, capsys):
+    """CONTROLE NEGATIF -- #18341 reste entier.
+
+    SANS `--paths`, la jambe porte sur la clause `paths:` du claim actif :
+    une PR d'une autre lane qui la touche bloque toujours.
+    """
+    monkeypatch.setattr(clc, "_gh_open_prs_with_files", lambda: [
+        _collision_pr(26051, "myia-po-2023:CoursIA", [_LIVRE]),
+    ])
+    rc = clc._run_check(_claim_actif_large(), _PORTEUSE,
+                        check_open_pr_paths=True)
+    out = _json_out(capsys.readouterr())
+    assert rc == 2
+    assert out["open_pr_scope"] == [_LIVRE, _SUIVANT]
+    assert [c["number"] for c in out["open_pr_collisions"]] == [26051]
+    # pas de perimetre large a nommer : la jambe n'a pas ete restreinte
+    assert out["open_pr_wide_scope"] is None
+
+
+def test_29837_une_livraison_a_pr_ouverte_nourrit_le_perimetre_large(
+        monkeypatch, capsys):
+    """#25082 reste entier -- un `[DELIVERED]` dont la PR est OUVERTE n'est
+    pas `locked` : son perimetre reste une intention, et le conflit hors
+    `--paths` est nomme."""
+    monkeypatch.setattr(clc, "_gh_open_prs_with_files", lambda: [
+        _collision_pr(26051, "myia-po-2023:CoursIA", [_LIVRE]),
+    ])
+    rc = clc._run_check(_claim_actif_large(delivered=True), _PORTEUSE,
+                        pr_states=_pr_states(29501, "OPEN"),
+                        my_paths=[_SUIVANT], check_open_pr_paths=True)
+    captured = capsys.readouterr()
+    out = _json_out(captured)
+    assert rc == 0, captured.err
+    assert out["active_claims"][_PORTEUSE]["locked"] is False
+    assert out["open_pr_wide_scope"] == [_LIVRE]
+    assert "#26051" in captured.err
+
+
+def test_29837_perimetre_large_sans_paths_explicite_vide():
+    """`_open_pr_leg_wide_scope` -- sans `--paths`, rien a nommer."""
+    ouvert = clc.ClaimEvent({"paths": [_LIVRE]})
+    livre = clc.ClaimEvent({"paths": [_LIVRE], "locked": True})
+    assert clc._open_pr_leg_wide_scope(None, ouvert) is None
+    assert clc._open_pr_leg_wide_scope(None, livre) is None
+    assert clc._open_pr_leg_wide_scope([_LIVRE], ouvert) is None
+    assert clc._open_pr_leg_wide_scope([_SUIVANT], ouvert) == [_LIVRE]
+    assert clc._open_pr_leg_wide_scope([_SUIVANT], livre) is None
 
 
 # --- #12811 : gh/git émettent de l'UTF-8, l'encodage doit être épinglé --------
