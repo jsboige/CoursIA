@@ -71,7 +71,7 @@ Vérification : le script est *fourni*, mais la recette qu'il encode a été **e
 | Étape | Mesure |
 |---|---|
 | `lake update -R` (dépendances du jeu) | 11 paquets récupérés, dont `mathlib`, `GameServer` (hhu-adam), `aesop`, `batteries` |
-| `lake exe cache get` | 9 117 fichiers de cache Mathlib téléchargés |
+| `lake exe cache get` | neuf mille cent dix-sept fichiers de cache Mathlib téléchargés |
 | `lake build` | **Build completed successfully** ; `.lake/gamedata/` produit, dont les données `level__<Monde>__<n>.json` des mondes publiés |
 | `npm install` (client + serveur) | 443 paquets installés |
 | `npm start` (mode développement) | client sur `http://localhost:3000` (**HTTP 200**), API sur `http://localhost:8000` |
