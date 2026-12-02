@@ -1,5 +1,5 @@
 - name: "Marches-01 Retour Polya Watson"
-  family: Probas/Applications
+  family: Probas/Applications/Marches
   python: MyIA.AI.Notebooks/Probas/Applications/Marches/Marches-01-Retour-Polya-Watson-Python.ipynb
   csharp: MyIA.AI.Notebooks/Probas/Applications/Marches/Marches-01-Retour-Polya-Watson-CSharp.ipynb
   parity_level: semantic
