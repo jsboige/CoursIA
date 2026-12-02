@@ -21,11 +21,11 @@ from scan_cell_ordering import (  # noqa: E402
     scan_consecutive_code,
     scan_interp_output_anchor,
     scan_interp_semantic_orphan,
-    scan_class_description_distance,
     scan_notebook,
     find_notebooks,
     main,
 )
+from scan_class_distance import scan_class_description_distance  # noqa: E402
 
 
 # ---------------------------------------------------------------------------
