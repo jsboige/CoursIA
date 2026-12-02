@@ -410,6 +410,7 @@ _REQUIRED_GROUPS = (
     "TRANCHE56",
     "TRANCHE57",
     "TRANCHE59",
+    "TRANCHE60",
 )
 
 # Marqueurs du YAML -> objets reels du module.
@@ -610,4 +611,5 @@ TRANCHE55: list[Guard] = _LOADED["TRANCHE55"]
 TRANCHE56: list[Guard] = _LOADED["TRANCHE56"]
 TRANCHE57: list[Guard] = _LOADED["TRANCHE57"]
 TRANCHE59: list[Guard] = _LOADED["TRANCHE59"]
+TRANCHE60: list[Guard] = _LOADED["TRANCHE60"]
 
