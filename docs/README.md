@@ -40,6 +40,7 @@ Documentation vivante, active et liée depuis CLAUDE.md / `.claude/rules/`.
 | [reference/procedures-recurrentes.md](reference/procedures-recurrentes.md) | Workflow PR, dispatch, validation, pré-commit |
 | [reference/architecture_mcp_roo.md](reference/architecture_mcp_roo.md) | Cycle de vie, logs et diagnostic des serveurs MCP (l'inventaire des 15 outils roo-state-manager vit en amont : [HARNESS-OVERVIEW.md](https://github.com/jsboige/roo-extensions/blob/main/docs/harness/HARNESS-OVERVIEW.md) §2) |
 | [reference/kernels-runtime.md](reference/kernels-runtime.md) | .NET, Python, WSL, conda envs |
+| [reference/kernel-gateway-bridge.md](reference/kernel-gateway-bridge.md) | Contrat du pont kernel_gateway — lanceur du Jupyter Kernel Gateway (invariants de sécurité, CLI, chaque point cite le code) — issue #28965 |
 | [reference/env-python-reparation.md](reference/env-python-reparation.md) | Réparation environnements Python |
 | [reference/STABLE_SNAPSHOT.md](reference/STABLE_SNAPSHOT.md) | Matrice d'état d'exécution des carnets — snapshot canonique, régénéré selon le plan H.7 (prescriptions P1/P4 de [regles-validation-detail.md](reference/regles-validation-detail.md)) ; déplacé de la racine du dépôt, fenêtre 1 de #13751 |
 | [reference/claude-code-config.md](reference/claude-code-config.md) | Agents, skills, rules, model selection |
@@ -151,6 +152,7 @@ Documentation détaillée de l'infrastructure GenAI (ComfyUI, Docker, modèles l
 | [genai/3d-socle-reproductibilite.md](genai/3d-socle-reproductibilite.md) | Reproductibilité des socles 3D (NeRF, splats) — mesure sur deux postes : écart 0,07 dB et reproduction exacte |
 | [reference/genai-3dtiles-public-measurements.md](reference/genai-3dtiles-public-measurements.md) | 3D Tiles — mesures du viewer public et prototype hiérarchique local, avec limites de comparaison |
 | [genai/genai-services.md](genai/genai-services.md) | Architectures Qwen/Lumina, mapping notebooks |
+| [genai/vllm-endpoint-auth.md](genai/vllm-endpoint-auth.md) | Contrat d'authentification vLLM — la clé propagée authentifie-t-elle l'endpoint que les carnets désignent ? (#28498, organe `genai.py auth check-endpoints`) |
 | [genai/tts-fishaudio-int4.md](genai/tts-fishaudio-int4.md) | La route int4 réelle de tts-fishaudio — quantification amont weight-only, quatre correctifs, mesures VRAM/qualité (#23415) |
 | [genai/audio-fish-decision.md](genai/audio-fish-decision.md) | Décision Fish Audio S2 Pro — evidence mesurée et recommandation hybride (critère 5, #19694) |
 | [genai/audio-embed-pattern.md](genai/audio-embed-pattern.md) | Pattern d'embed audio GenAI + leçons de réparation |
@@ -270,6 +272,7 @@ Suivi d'origine, par livrable : grille des trois régimes de lecture #7399 · ma
 | [ict/hoffman-interface-distillation.md](ict/hoffman-interface-distillation.md) | Case 11 — Hoffman interface theory : toy falsifiable en 2-bit |
 | [ict/ict12-valence-note-de-conception.md](ict/ict12-valence-note-de-conception.md) | Note de conception — tranche ICT-12 « Valence / Animats » : pourquoi le regroupement en `ICT-12/` suit l'escalier valence → animat, mouvement et validation |
 | [ict/ict14-freenergy-note-de-conception.md](ict/ict14-freenergy-note-de-conception.md) | Note de conception du palier 09 (ICT-14) — déplacement de la famille ICT-14 en sous-série `ICT-Series/ICT-14-FreeEnergySurprise/` (#20298) |
+| [ict/contrat-falsifiabilite-strate6.md](ict/contrat-falsifiabilite-strate6.md) | Contrat de falsifiabilité de la thèse unificatrice (strate 6) — promotion en doc durable du fil de #7291 : consigne les prédictions/bandes/verdicts, prend aucune décision de clôture (§ 8 → arbitrage ai-01 / user) |
 
 ### Pré-enregistrements, distillations et prototypes (docs/ict/)
 
@@ -354,6 +357,7 @@ Infrastructure de synchronisation et moteur de traduction du dépôt (EPIC #4957
 | [translation/epic-4957-status.md](translation/epic-4957-status.md) | Référence pérenne — état de clôture Phase 1 infra traduction (#4957 → #1650), continuation Phase 2 |
 | [transients/2026-08-06-translations-root-diagnostic.md](transients/2026-08-06-translations-root-diagnostic.md) | Diagnostic du répertoire `translations/` à la racine : état des lieux et options de disposition. **Doc-only, sans action destructive** — le diagnostic est écrit et arbitrable avant qu'une ligne ne soit supprimée |
 | [translation/translation-override-protocol.md](translation/translation-override-protocol.md) | Voie normale du double-clé `translation-override` : quand resynchroniser un CSV par `T1 --update`, à qui le demander, motif type. Transpose l'arbitrage ai-01 du dispatch `c2760` (#20232) |
+| [reference/localized-repos-generation-plan.md](reference/localized-repos-generation-plan.md) | Plan de génération des dépôts localisés `CoursIA-<lang>` (Epic #29530) : arborescence cible, copié / rendu / exclu, sens aller et retour, règle de conflit, état mesuré du corpus, décisions ouvertes |
 
 ## Recherche (docs/research/)
 

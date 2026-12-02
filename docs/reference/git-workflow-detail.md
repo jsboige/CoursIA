@@ -1,6 +1,6 @@
 # Git workflow — détail : verbatim force-push, incidents, rationale
 
-> REFERENCE — vivante — dernière révision 2026-11-24
+> REFERENCE — vivante — dernière révision 2026-12-01
 
 Détail durable de [`.claude/rules/git-workflow.md`](../../.claude/rules/git-workflow.md) (harness-hygiene tier 2). La règle porte le périmètre opératoire ; ce fichier porte les verbatims et les incidents qui le fondent.
 
@@ -205,3 +205,28 @@ Un 404 sur `branches/main/protection` est **une question, pas une absence mesur�
 ### L125 — mesure datée et contrôle positif du prune
 
 Mesure datée et contrôle positif (po-2027, cycle #14195 ; tableau avant/après et contrôle positif du squash-merge) : §5.
+
+## Déporté de `.claude/rules/git-workflow.md` — amincissement #29600 (2026-11-30)
+
+Passages sortis de la règle toujours chargée (campagne d'amincissement #29600) : récits, notes datées, tables d'état mesuré et mécanismes. La règle garde la prescription et pointe vers l'ancre correspondante ci-dessous. Aucun mot n'est réécrit.
+
+### slim-29600-dossier-ordre
+
+*update-branch et dossier de prévalidation : l'ordre qui sort de la boucle — ancienne ligne 53 de la règle, verbatim.*
+
+- **`update-branch` tue AUSSI le dossier de prévalidation** : il change la tête, donc le contrat exact-head (`[ADJOINT PREFLIGHT]`, empreinte `surfaces-sha256`, comptes `diff-files`/`additions`) est **périmé à la seconde**, et `check_adjoint_prevalidation.py` rend `head is stale` / `discussion surfaces changed` : [prevalidation-dossier-order-detail.md §1-§3](../../docs/reference/prevalidation-dossier-order-detail.md).
+
+  **L'ordre qui sort de la boucle — le dossier vient APRÈS la stabilisation de la branche, jamais avant :**
+
+  1. la lane `update-branch` si elle doit récupérer `main` ;
+  2. on laisse les checks se ré-agréger à la nouvelle tête, puis **on rejoue** le job si besoin — personne ne re-pousse. Le plancher DWELL n'a **pas** été ré-armé par un `update-branch` sans conflit ; il ne l'est que par une **résolution manuelle de conflit**, cas où l'attente de 120 min redevient réelle ;
+  3. **alors** l'adjoint écrit le dossier, à la tête exacte ;
+  4. le coordinateur merge **immédiatement**, et **la branche est gelée entre 3 et 4**.
+
+  La forme **opérationnelle** du contrat exact-head vit dans [`coordinate/SKILL.md`](../../.claude/skills/coordinate/SKILL.md) (« un changement de head ou de surface le perime ») et n'est **pas** reformulée ici : [prevalidation-dossier-order-detail.md](../../docs/reference/prevalidation-dossier-order-detail.md).
+
+### slim-29600-allow-force-pushes
+
+*allow_force_pushes illisible sans droit admin — ancienne ligne 67 de la règle, verbatim.*
+
+**`allow_force_pushes` n'est PAS lisible sans droit admin** : un 404 sur `branches/main/protection` est **une question, pas une absence mesurée** (#9991) ; ce qu'une lane peut vérifier sans admin, c'est le **comportement** — un `push --force` sur `main` est rejeté par le serveur ([détail §1](../../docs/reference/git-workflow-detail.md)).
