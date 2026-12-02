@@ -36,14 +36,19 @@ de equite / maximum courant - 1.
 
 Rejeu QuantConnect, en deux temps autour du MCP (l'API QC ne s'appelle que par lui) :
 
-1. `plan-qc` extrait du depot les fichiers du projet **au SHA gele**, et ecrit un plan : projet
-   QC dedie, empreintes des fichiers, parametres (`start` = D, `end` = date du passage),
-   nom du backtest, plage du graphique a lire ;
+1. `plan-qc` extrait du depot les fichiers du projet **au SHA gele** (hors tests du depot,
+   `qc_project_file`), et ecrit un plan : projet QC dedie, empreintes des fichiers, parametres
+   (`start` = D, `end` = date du passage), nom du backtest, plage du graphique a lire ;
 2. l'operateur pousse ces fichiers par le MCP, lance le backtest avec ces parametres, attend
    `completed: true`, puis enregistre la sortie de `read_backtest` et le graphique `shadow` lu
    par `read_backtest_chart` (#18939) dans le dossier du plan, avec le graphique `Benchmark`
    qui temoigne de la publication des seances (#27482) ;
 3. `ingest-qc` relit ces fichiers et rend la meme ligne de CSV que le rejeu local.
+
+Une candidate QC ne se gele qu'apres un backtest de controle sur son projet, termine a la date
+du gel (`qc_freeze_control`) : un projet dont le backtest s'arrete avant ce jour ou ne cote
+aucun benchmark produirait des passages tous refuses, et le defaut ne se verrait qu'au premier
+passage, un mois apres le gel (#28997).
 
 Point d'entree d'une candidate QC : `chemin/du/projet:identifiant_du_projet_QC`. Contrat de la
 candidate : voir `shadow/qc_example/main.py` et `shadow/README.md`.
@@ -323,6 +328,23 @@ def _unix(day: str) -> int:
                                    tzinfo=dt.timezone.utc).timestamp())
 
 
+def qc_project_file(rel: str) -> bool:
+    """Un fichier du dossier de projet fait-il partie du code envoye a QC ?
+
+    Les `.py`, sauf les tests du depot : tout fichier sous un dossier nomme `tests`, a la
+    racine du projet comme plus bas (`tests/x.py`, `lib/tests/x.py`), un `test_*.py`, un
+    `*_test.py` ou un `conftest.py` ne se lancent que sous pytest, sur la machine de la lane, et le projet
+    QC gele ne les porte pas. Les mettre au plan rendait le passage impossible sans ecrire sur
+    le projet gele (cas `btc-gate-settled`, passe du 2026-12-01 :
+    `tests/test_execution_settled.py` absent du projet 40124387).
+    """
+    parts = rel.split("/")
+    name = parts[-1]
+    if not name.endswith(".py") or "tests" in parts[:-1]:
+        return False
+    return not (name.startswith("test_") or name.endswith("_test.py") or name == "conftest.py")
+
+
 def plan_qc(repo: Path, candidate: dict, pass_date: str, out_dir: Path) -> dict:
     """Ecrit dans `out_dir/<id>/` les fichiers du projet au SHA gele et le plan du passage."""
     project_dir, project_id = qc_entrypoint(candidate)
@@ -332,7 +354,8 @@ def plan_qc(repo: Path, candidate: dict, pass_date: str, out_dir: Path) -> dict:
     # --full-tree : le chemin du point d'entree est relatif a la racine du depot, meme quand
     # `repo` est un sous-dossier (la commande se lance depuis ML-Training-Pipeline/).
     names = [n for n in _git(repo, "ls-tree", "-r", "--full-tree", "--name-only", candidate["sha"],
-                             "--", project_dir).splitlines() if n.endswith(".py")]
+                             "--", project_dir).splitlines()
+             if qc_project_file(n[len(project_dir) + 1:])]
     if not names:
         raise ValueError(f"{candidate['id']}: no .py file under {project_dir} at {candidate['sha'][:10]}")
     target = out_dir / candidate["id"]
@@ -552,6 +575,60 @@ def qc_benchmark_absent(benchmark: dict) -> bool:
     return all(float(v) == 0.0 for _, v in _chart_points(benchmark, QC_BENCHMARK_CHART))
 
 
+# Garde au gel (#28997) : deux defauts de projet rendent tous les passages d'une candidate
+# QC refuses, et ne se voient qu'au premier passage, un mois apres le gel. L'espace QC
+# sponsorise de l'ecole ramene la fin d'un backtest a J-90 sans erreur ni avertissement
+# (projet 40085065, 2026-11-27 : demande jusqu'au 27/11, arrete au 28/08) : `ingest-qc`
+# refuse alors la fin tronquee (`QC_MAX_END_GAP_DAYS`). Un projet sans `set_benchmark` cote
+# un graphique `Benchmark` a 0.0 partout, et chaque passage demande un temoin. Le controle
+# lit un backtest du projet lance avec `end` = D et nomme `control-<id>-<D>` : son graphique
+# `Benchmark` doit coter un marche et finir au plus tard a D, a moins de
+# `QC_MAX_END_GAP_DAYS` de D. Il ne demande pas de lire de quel espace depend le projet, et
+# attrape toute autre troncature. Un graphique qui finit apres D vient d'un controle lance
+# avec `end` apres D, contre le nom qu'il porte : il est refuse aussi.
+QC_CONTROL_PREFIX = "control"
+
+
+def qc_control_name(candidate_id: str, frozen_on: str) -> str:
+    """Nom du backtest de controle d'une candidate QC gelee a la date `frozen_on`."""
+    return f"{QC_CONTROL_PREFIX}-{candidate_id}-{frozen_on}"
+
+
+def qc_freeze_control(candidate_id: str, frozen_on: str, backtest: dict,
+                      benchmark: dict) -> str:
+    """Derniere seance publiee du backtest de controle qui autorise le gel, ou refus.
+
+    `backtest` est la sortie de `read_backtest` et `benchmark` le graphique `Benchmark` du
+    meme backtest, lance sur le projet du point d'entree avec `end` = `frozen_on`.
+    """
+    day = dt.date.fromisoformat(frozen_on)
+    name = qc_control_name(candidate_id, frozen_on)
+    if backtest.get("error"):
+        raise ValueError(f"{candidate_id}: control backtest failed: {backtest['error']}")
+    if backtest.get("completed") is not True:
+        raise ValueError(f"{candidate_id}: control backtest not completed, read it again later")
+    if backtest.get("name") != name:
+        raise ValueError(f"{candidate_id}: control backtest {backtest.get('name')!r} is not "
+                         f"{name!r}")
+    points = _chart_points(benchmark, QC_BENCHMARK_CHART)
+    if qc_benchmark_absent(benchmark):
+        raise ValueError(f"{candidate_id}: chart {QC_BENCHMARK_CHART!r} of the control is 0.0 "
+                         f"on its {len(points)} points -- the project sets no benchmark, every "
+                         f"pass would need a witness; call `set_benchmark` before freezing")
+    last = _session(points[-1][0])
+    gap = day - dt.date.fromisoformat(last)
+    if gap < dt.timedelta(0):
+        raise ValueError(f"{candidate_id}: chart {QC_BENCHMARK_CHART!r} of the control ends on "
+                         f"{last}, after the freeze date {frozen_on} -- the control must be "
+                         f"run with `end` = {frozen_on}")
+    if gap > dt.timedelta(days=QC_MAX_END_GAP_DAYS):
+        raise ValueError(f"{candidate_id}: chart {QC_BENCHMARK_CHART!r} of the control ends on "
+                         f"{last}, {gap.days} days before the freeze date {frozen_on} -- the "
+                         f"backtest end is cut short (sponsored QC space: J-90, #28997), every "
+                         f"pass would be refused")
+    return last
+
+
 def _created(backtest: dict, who: str) -> dt.datetime:
     """Heure de lancement d'un backtest (`created` de `read_backtest`, UTC)."""
     created = backtest.get("created")
@@ -560,6 +637,30 @@ def _created(backtest: dict, who: str) -> dt.datetime:
     except ValueError:
         raise ValueError(f"{who}: backtest launch time {created!r} is unreadable -- the order "
                          f"of the two backtests cannot be checked") from None
+
+
+def _before_launch(chart: dict, launch: dt.datetime) -> dict:
+    """Copie du graphique sans les points horodates apres le lancement du backtest.
+
+    Un point posterieur au lancement ne porte aucune cloture publiee : c'est une barre
+    recopiee (fill-forward) d'une seance qui n'etait pas close quand le backtest a tourne.
+    Le cas se produit a chaque passage d'une candidate qui cote 7/7 : sa seance D se clot a
+    D+1 00:00 UTC, et le backtest lance le matin de D trace pourtant un point a cette heure-la
+    (`btc-voltarget-base`, passe du 2026-12-01 : 46 points pour 45 dates de cotation, le
+    dernier horodate le 2 decembre 00:00 UTC pour un lancement le 1er a 07:23).
+
+    La borne est inclusive : un point horodate a l'instant exact du lancement est garde,
+    il a ete trace par ce backtest et ne peut pas etre un report posterieur.
+    """
+    if launch.tzinfo is None:
+        launch = launch.replace(tzinfo=dt.timezone.utc)
+    cut = launch.timestamp()
+    series = {}
+    for key, s in (chart.get("series") or {}).items():
+        values = [v for v in (s or {}).get("values") or []
+                  if (v["x"] if isinstance(v, dict) else v[0]) <= cut]
+        series[key] = {**s, "values": values}
+    return {**chart, "series": series}
 
 
 def qc_publication_witness(candidate: dict, plan: dict, backtest: dict, benchmark: dict,
@@ -623,6 +724,11 @@ def ingest_qc(candidate: dict, plan: dict, backtest: dict, chart: dict, benchmar
     if backtest.get("name") != plan["backtest_name"]:
         raise ValueError(f"{candidate['id']}: backtest {backtest.get('name')!r} is not "
                          f"{plan['backtest_name']!r}")
+    # Les points traces apres le lancement sont des seances non closes (`_before_launch`) :
+    # ils sortent de l'equite ET des couts, avant tout compte. Sans heure de lancement, le
+    # graphique est lu tel quel.
+    if backtest.get("created"):
+        chart = _before_launch(chart, _created(backtest, candidate["id"]))
     # La fenetre du plan est la seule reference qui permette de distinguer un cycle decale
     # d'un point perdu avant le premier (cas btc-voltarget-base, #24153).
     dates, equity = qc_daily_equity(chart, plan["frozen_on"])
@@ -716,6 +822,10 @@ def main(argv: list[str] | None = None) -> int:
     f.add_argument("--fee-model", required=True, help="hypothese de frais, ex. '5bps notional'")
     f.add_argument("--frozen-on", default=dt.date.today().isoformat())
     f.add_argument("--repo", type=Path, default=Path("."))
+    f.add_argument("--control-dir", type=Path, default=None,
+                   help="qc, obligatoire : dossier du backtest de controle (backtest.json, "
+                        "benchmark.json), lance sur le projet du point d'entree avec end = D "
+                        "et nomme control-<id>-<D>")
 
     sub.add_parser("validate", help="verifier registre et CSV")
 
@@ -758,11 +868,37 @@ def main(argv: list[str] | None = None) -> int:
         return 1 if problems else 0
 
     if a.cmd == "freeze":
+        control = None
+        if a.kind == "qc":
+            if a.control_dir is None:
+                print(f"INVALID {a.id}: a qc candidate is frozen after a control backtest "
+                      f"only -- run {qc_control_name(a.id, a.frozen_on)!r} on its project "
+                      f"with end = {a.frozen_on}, then give its dir as --control-dir")
+                return 1
+            missing = [n for n in ("backtest.json", "benchmark.json")
+                       if not (a.control_dir / n).is_file()]
+            if missing:
+                print(f"INVALID {a.id}: control dir lacks {', '.join(missing)}")
+                return 1
+            control = json.loads((a.control_dir / "backtest.json").read_text(encoding="utf-8"))
+            try:
+                published = qc_freeze_control(
+                    a.id, a.frozen_on, control,
+                    json.loads((a.control_dir / "benchmark.json").read_text(encoding="utf-8")))
+            except ValueError as exc:
+                print(f"INVALID {exc}")
+                return 1
+        elif a.control_dir is not None:
+            print(f"INVALID {a.id}: --control-dir applies to qc candidates only")
+            return 1
         sha = _git(a.repo, "rev-parse", "--verify", f"{a.sha}^{{commit}}")
         entry = freeze(candidates, id=a.id, kind=a.kind, sha=sha, frozen_on=a.frozen_on,
                        entrypoint=a.entrypoint, params=json.loads(a.params),
                        fee_model=a.fee_model)
         save_registry(a.registry, candidates)
+        if control is not None:
+            print(f"CONTROL {a.id}: backtest {control.get('backtestId')}, chart "
+                  f"{QC_BENCHMARK_CHART!r} published up to {published}")
         print(json.dumps(entry, ensure_ascii=False))
         return 0
 

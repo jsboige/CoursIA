@@ -34,16 +34,22 @@ def frais(chemin: Path, cache_s: int) -> dict | None:
     return None
 
 
-def ecrire(chemin: Path, lecture: Any) -> None:
+def ecrire(chemin: Path, lecture: Any, extra: dict | None = None) -> None:
     """Ecrit le cache de facon atomique (jamais un cache a moitie ecrit).
 
     Un cache non ecrit ne change pas le tirage : l'echec est ignore.
+
+    `extra` : des cles additionnelles dans le fichier -- la FORME du cache.
+    Un cache de forme differente est ecrit tel quel, et le lecteur qui attend
+    l'autre forme le refuse (sa deserialisation leve) : il relit le reseau,
+    jamais une lecture amputee (#29256).
     """
     try:
         chemin.parent.mkdir(parents=True, exist_ok=True)
         fd, tmp = tempfile.mkstemp(dir=chemin.parent, suffix=".tmp")
         with os.fdopen(fd, "w", encoding="utf-8") as fh:
-            json.dump({**asdict(lecture), "_epoch": time.time()}, fh, ensure_ascii=False)
+            json.dump({**asdict(lecture), **(extra or {}), "_epoch": time.time()},
+                      fh, ensure_ascii=False)
         os.replace(tmp, chemin)
     except (OSError, TypeError, ValueError):
         pass
