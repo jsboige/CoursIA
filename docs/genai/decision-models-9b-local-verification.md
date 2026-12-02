@@ -15,7 +15,7 @@ Sur l'unique exécution mesurée, KnowLine-4B obtient **0,583 d'exactitude** sur
 - **Licence et fiche du modèle** : `scripts/genai-stack/decision_index_report.py --licenses --top 5` a été rejoué au moment de la mesure. Sa sortie inclut `PelaAI/KnowLine-4B-Gen5.5`, licence `apache-2.0`, poids indiqués `4.66 B`, et les voies `vLLM, llama.cpp (quantifie)`. L'exécution effective du carnet a chargé **4,21 milliards** de paramètres selon `model.parameters()` ; ces deux nombres proviennent de méthodes/sources différentes et ne sont pas confondus.
 - **Scoring** : quatre classes fermées ; un passage par option, somme des log-probabilités, sans génération. Les scores bruts sont conservés pour appliquer correctement la température avant softmax.
 - **Température** : grille de 100 valeurs entre 0,05 et 5,0 ; choix par NLL sur les 12 tickets de calibration uniquement. Le jeu de test n'intervient pas dans ce choix.
-- **Latence** : chronométrage local sur les 12 tickets de test ; **4 passages/ticket, calcul seul, sans réseau**. Cela inclut l'appel du tokenizer et les passes du modèle, mais pas le chargement du modèle.
+- **Latence** : chronométrage local sur les 12 tickets de test ; **4 passages/ticket, calcul seul, sans réseau**. Cela inclut l'appel du tokenizer et les passes du modèle, mais pas le chargement du modèle. C'est une **mesure de poste**, propre à la carte et à la date de la mesure (valeur dans la table ci-dessous) — pas un invariant de la méthode : la cellule de mesure du carnet l'affiche, la prose du carnet lui renvoie sans la recopier, et c'est cette fiche qui la consigne.
 
 ## 2. Résultats mesurés
 
@@ -76,7 +76,7 @@ Empreintes des trois artefacts utilisés pour la tranche de ce livrable :
 
 | Artefact | SHA-256 |
 |---|---|
-| Carnet 03e exécuté (source et outputs committés) | `a77ea03294a418fa62f2d2442bbc2d11db789c5a1c80ff866084961eea4a3d00` |
+| Carnet 03e exécuté (source et outputs committés) | `cbe61847fb6a4456481f04a248b051cf8b376aea0de55c154951446672c48ec0` |
 | Agrégat `scripts/results/decision_local_2026-11-30.json` | `6b0a5ab66f56b2da5cff161f9317e42b03cd85c6cda0f9ab3ff3407ca0d795f5` |
 | `classifier-benchmark/cases/v1.toml` | `90c16ab8c8fc87641b39de1336bd14ed254298ab9d91f496e09a3607d3747360` |
 
