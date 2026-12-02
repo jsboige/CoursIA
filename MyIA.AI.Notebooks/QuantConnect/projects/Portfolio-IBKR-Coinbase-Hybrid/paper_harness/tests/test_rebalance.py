@@ -164,3 +164,33 @@ def test_scaled_buys_are_rounded_down_and_tiny_ones_dropped():
 def test_no_cash_left_keeps_the_sells_and_drops_every_buy():
     orders = plan_orders(**OVER, band=0.0, cash_reserve=0.002, cash=-3_000.0)
     assert all(o.quantity < 0 for o in orders)
+
+
+def _worst_case(symbol, quantity, price):
+    # fill at 0.5 % against us, commission max(3, 0.05 %): what a collared limit costs
+    value = abs(quantity) * price * (1.005 if quantity > 0 else 0.995)
+    commission = max(3.0, 0.0005 * value)
+    return value + commission if quantity > 0 else -(value - commission)
+
+
+def test_scaled_buys_fit_the_worst_case_including_a_minimum_commission():
+    from paper_harness.rebalance import OrderIntent
+    buys = [OrderIntent("A", 1_000, 1.0, 0.0, 0.5), OrderIntent("B", 1_000, 1.0, 0.0, 0.5)]
+    # Worst case 1 008 per buy, 2 016 in all, for 1 008 available: the factor 0.5
+    # gives 500 + 500, whose worst case is 1 011 -- the two 3-unit minimums do not
+    # scale. The largest buy then loses one share at a time (#29755).
+    kept = fit_to_cash(buys, available=1_008.0, cash_need=_worst_case)
+    assert [(o.symbol, o.quantity) for o in kept] == [("A", 499), ("B", 498)]
+    assert sum(_worst_case(o.symbol, o.quantity, o.price) for o in kept) <= 1_008.0
+    # without a cash need, the value at the reference: 504 + 504 = 1 008 fits
+    assert [o.quantity for o in fit_to_cash(buys, available=1_008.0)] == [504, 504]
+
+
+def test_plan_orders_sizes_on_the_cash_need_it_is_given():
+    kw = dict(target_weights={"A": 0.5, "B": 0.5}, positions={}, prices={"A": 1.0, "B": 1.0},
+              equity=2_000.0, cash_reserve=0.002, cash=2_000.0)
+    at_reference = plan_orders(**kw)
+    worst = plan_orders(**kw, cash_need=_worst_case)
+    assert sum(o.notional for o in at_reference) == pytest.approx(1_996.0)
+    assert sum(_worst_case(o.symbol, o.quantity, o.price) for o in worst) <= 2_000.0 - 4.0
+    assert sum(_worst_case(o.symbol, o.quantity, o.price) for o in at_reference) > 2_000.0
