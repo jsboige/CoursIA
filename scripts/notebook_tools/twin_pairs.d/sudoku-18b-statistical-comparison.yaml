@@ -8,3 +8,4 @@
   known_differences:
     - "Les chronométrages et le générateur C# du bootstrap diffèrent du Python : les valeurs réalisées ne sont pas supposées identiques."
     - "Les graphiques C# sont des SVG statiques ; le Python utilise Matplotlib."
+    - "2026-12-02 (myia-po-2024:CoursIA-2) tranche 2 de #29838 (#29899) : le jumeau Python gagne la section « Et sur des grilles plus difficiles ? — mesurer par niveau de difficulté » (3 cellules insérées après « Lire la taille d'effet ») ; la re-exécution papermill complète (C.2, 32/32 cellules, 0 erreur) remesure les chronométrages, donc les intervalles percentiles du bootstrap et les rapports MRV/naïf committés diffèrent de l'attestation précédente. Le jumeau C# n'est pas modifié. Les chemins papermill de la metadata sont scrappés au basename (metadata seule, aucune re-exécution due). --update en DERNIERE operation (cf #8957)."
