@@ -21,8 +21,10 @@ from scan_cell_ordering import (  # noqa: E402
     scan_consecutive_code,
     scan_interp_output_anchor,
     scan_interp_semantic_orphan,
+    scan_class_description_distance,
     scan_notebook,
     find_notebooks,
+    main,
 )
 
 
@@ -420,3 +422,112 @@ class TestInterpSemanticOrphan:
         ]
         assert _cats(scan_interp_semantic_orphan(cells)) == set()
 
+
+
+
+class TestClassDescriptionDistance:
+    """scan_class_description_distance is an opt-in TRIAGE helper (#29923),
+    never part of scan_notebook's default pipeline nor of the exit code."""
+
+    def test_qcpy10_pattern_flagged(self):
+        # Mirrors QC-Py-10 at aed1600cf83: two descriptions stacked before a
+        # code cell that defines another class, their own classes far below.
+        cells = [
+            _code("import numpy as np"),
+            _md("La classe `FixedFractional` dimensionne la position."),
+            _code("class FixedFractional(QCAlgorithm):\n    pass"),
+            _md("### Kelly\n\nL'algorithme `KellySizing` ajuste la fraction."),
+            _md("### Stops\n\nLa classe `StopLossTypes` compare trois stops."),
+            _code("class Unrelated:\n    pass"),
+            _md("Transition."),
+            _code("class KellySizing(QCAlgorithm):\n    pass"),
+            _code("x = 1"),
+            _code("class StopLossTypes(QCAlgorithm):\n    pass"),
+        ]
+        found = scan_class_description_distance(cells)
+        assert [f["cell_index"] for f in found] == [3, 4]
+        assert {f["category"] for f in found} == {"CLASS_DESC_DISTANT"}
+        assert "`KellySizing`" in found[0]["message"]
+        assert "cell #7" in found[0]["message"]
+
+    def test_description_next_to_its_class_is_clean(self):
+        # Negative control: each description sits right before (or right
+        # after) the code cell that defines its class.
+        cells = [
+            _code("import numpy as np"),
+            _md("La classe `Alpha` calcule le signal."),
+            _code("class Alpha:\n    pass"),
+            _md("Lecture : `Alpha` rend un score par actif."),
+            _md("La classe `Beta` dimensionne."),
+            _code("class Beta(Alpha):\n    pass"),
+        ]
+        assert scan_class_description_distance(cells) == []
+
+    def test_backward_recall_is_clean(self):
+        # A later cell recalling a class already defined is legitimate.
+        cells = [
+            _code("class Gamma:\n    pass"),
+            _code("y = 2"),
+            _code("z = 3"),
+            _md("Comme `Gamma` plus haut, la suite reprend le meme schema."),
+            _code("w = 4"),
+        ]
+        assert scan_class_description_distance(cells) == []
+
+    def test_mixed_recall_and_forward_is_clean(self):
+        # Naming both a class already seen and one to come reads as a bridge.
+        cells = [
+            _code("class Old:\n    pass"),
+            _code("a = 1"),
+            _md("Apres `Old`, la classe `New` generalise."),
+            _code("b = 2"),
+            _code("class New(Old):\n    pass"),
+        ]
+        assert scan_class_description_distance(cells) == []
+
+    def test_introduction_before_any_code_is_clean(self):
+        cells = [
+            _md("# Carnet\n\nOn construit `Engine`, puis on le teste."),
+            _code("import os"),
+            _code("v = 1"),
+            _code("class Engine:\n    pass"),
+        ]
+        assert scan_class_description_distance(cells) == []
+
+    def test_severity_grows_with_distance(self):
+        near = [_code("p = 0"), _md("La classe `Near` arrive."), _code("q = 1"),
+                _code("class Near:\n    pass")]
+        far = [_code("p = 0"), _md("La classe `Far` arrive."), _code("q = 1")]
+        far += [_code(f"r{k} = {k}") for k in range(10)]
+        far += [_code("class Far:\n    pass")]
+        assert scan_class_description_distance(near)[0]["severity"] == "LOW"
+        assert scan_class_description_distance(far)[0]["severity"] == "MED"
+
+    def test_fenced_mentions_and_non_classes_ignored(self):
+        cells = [
+            _code("def helper():\n    return 1"),
+            _md("```python\nobj = `Hidden`\n```\n\nUne fonction `helper`."),
+            _code("s = 1"),
+            _code("class Hidden:\n    pass"),
+        ]
+        assert scan_class_description_distance(cells) == []
+
+    def test_not_in_default_pipeline(self, tmp_path):
+        nb = {"cells": [
+            _code("p = 0"), _md("La classe `Late` arrive."), _code("q = 1"),
+            _code("class Late:\n    pass"),
+        ], "metadata": {}, "nbformat": 4, "nbformat_minor": 5}
+        path = tmp_path / "nb.ipynb"
+        path.write_text(json.dumps(nb), encoding="utf-8")
+        assert "CLASS_DESC_DISTANT" not in _cats(scan_notebook(path)["findings"])
+
+    def test_cli_flag_never_changes_exit_code(self, tmp_path, capsys):
+        nb = {"cells": [
+            _code("p = 0"), _md("La classe `Late` arrive."), _code("q = 1"),
+            _code("class Late:\n    pass"),
+        ], "metadata": {}, "nbformat": 4, "nbformat_minor": 5}
+        path = tmp_path / "nb.ipynb"
+        path.write_text(json.dumps(nb), encoding="utf-8")
+        rc = main([str(path), "--check-class-distance", "--fail-on", "LOW"])
+        assert rc == 0
+        assert "CLASS_DESC_DISTANT: 1 candidate(s)" in capsys.readouterr().out
