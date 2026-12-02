@@ -1,6 +1,6 @@
 # Coordination proactive — detail
 
-> REFERENCE — vivante — dernière révision 2026-11-19
+> REFERENCE — vivante — dernière révision 2026-11-30
 
 Detail de [.claude/rules/proactive-coordination.md](../../.claude/rules/proactive-coordination.md). Voir aussi [subagents-reference.md](subagents-reference.md), [scripts-reference.md](scripts-reference.md).
 
@@ -133,6 +133,10 @@ Cette liste est **indicative, jamais l'autorité** : un worker peut toujours inv
 
 **Mécanisme never-empty** (ordre strict, inversé le 2026-08-20 ; déporté de R7). (1) **Tirer** — `pick_idle_grain.py`, au démarrage du cycle, systématiquement. (2) Un **steering nommé** du coordinateur (deep-queue, DM `[DISPATCH→inbox]`) **s'ajoute** au tirage quand il est déjà là : le brûler dans l'ordre, ne pas attendre entre items, `[CLAIMED]` avant chaque. Son absence ne se constate pas. (3) Ni tirage exploitable ni steering → le pool global reste la source : « rien à faire » demeure **structurellement impossible** tant que `gh issue list` renvoie >0. La deep-queue est un **bootstrap éphémère**, jamais la condition du travail.
 
+**Trois formulations bannies comme statut de cycle** (déporté de la règle, tranche #15204 du 2026-11-30) : « j'attends la re-review », « j'attends le merge », « j'attends la decision ». Elles disent la même faute : la lane s'est déclarée en attente d'un geste qui n'est pas le sien. Ce qui attend, c'est la **candidate** ; la lane est déjà sur le grain suivant.
+
+**Ce qui n'est PAS un livrable** (même tranche) : un scan forensic qui trouve 0 défaut, une `candidate-delivered`, une édition de body seule, un HOLD ou une attente mécanique. Ce sont des **préludes au pick suivant**, jamais sa substitution.
+
 ## Incident fondateur R5/R7 — le silo qui se termine en ASK (2026-07-01, po-2025)
 
 Séquence constatée : le worker audite la tranche README de **sa seule famille**, la trouve cohérente, puis poste un `[ASK coordinator]` pour un grain frais — alors que `gh issue list --state open` offrait des dizaines de grains exécutables cross-lane (#3360 bug RL Python, #4039 gittins bi-track, #3968/#2876 cross-famille, entrées ML.Net manquantes).
@@ -255,6 +259,36 @@ Si livré : poster un commentaire `[INFO] candidate-delivered` avec preuve (comm
 
 Cas fondateur du point 1 : le doublon mergé #8835/#8836 (po-2024, 2026-07-29) — deux écarts au triple-check (recherche `--state open` au lieu de `all` ; recherche par mots-clés du titre au lieu du **numéro d'issue**) ont laissé passer un correctif déjà mergé 30 min plus tôt. La recherche se fait par **numéro d'issue**, en `--state all`.
 
+## L740 — CronList 7-day verify (leçon complète)
+
+Déporté depuis la règle (tranche #15204 du 2026-11-30 ; source : ligne 77 de `.claude/rules/proactive-coordination.md` avant déport). La règle garde le marqueur et la commande ; l'échéance et la conséquence en sont ici.
+
+Les crons `CronCreate` sont **session-only** : ils expirent **au bout de 7 jours**. Un cron expiré ne lève aucune erreur — la lane ne poste plus de rapport, son dashboard se tait, et rien ne signale que la cadence s'est arrêtée. C'est un **idle silencieux**, la pire des fins de cycle, parce qu'elle passe pour une absence de travail.
+
+**Le geste** : avant de poster `[DONE]`, appeler `CronList` et **ré-armer** le cron de la lane (même expression, même seat). Un cron n'est jamais recréé par une tâche planifiée Windows qui relancerait `claude` sur la même lane : les deux tireurs font le même cycle et la lane tourne en double (escalade CoursIA-2, 07/10).
+
+**Ce qui rend la vérification possible** : la session publie l'ID de son cron sur son dashboard ; un doublon se supprime dans la session qui le porte. Une session qui n'a pas d'ID de cron à montrer n'a pas de cadence — elle est muette par construction.
+
+Mécanisme d'armement, de ré-armement et de split-brain : `~/.claude/CLAUDE.md` § « Multi-machine Ping-Pong — Re-arm » et § « Split-brain — un cron double dans la même instance ».
+
+## L898 — collision guard : avant d'écrire, pas avant de pousser (leçon complète)
+
+Déporté depuis la règle (tranche #15204 du 2026-11-30 ; source : ligne 78 de `.claude/rules/proactive-coordination.md` avant déport). La règle garde la recette en une ligne ; le pourquoi et les variantes sont ici.
+
+**Le geste**, avant tout `[CLAIMED]`, steer, édition ou push :
+
+```bash
+git worktree list
+gh pr list --search head:<branche>
+gh pr list --search "<mots-clés>" --state open --json files
+```
+
+**Pourquoi avant d'écrire, et pas avant de pousser.** Le push est le moment où le dommage est fait : la branche existe déjà, la divergence est déjà écrite. Relire `main` ne remplace pas ce check — `main` montre le **fusionné**, pas l'**ouvert** ; une branche distante `jsboige/*` peut porter le travail en cours d'une autre lane, et son titre ne dit pas qui la porte.
+
+**Les quatre ancres** du scan d'orphelines (règle `git-workflow.md` § « Orphan-branch scan (L576 ★★) ») : intégration upstream (`git merge-base --is-ancestor`), PRs de la racine (`gh api …/commits/<sha>/pulls`), PR par branche (`gh api "…/pulls?state=all&head=jsboige:<branche>"`), identité de contenu (`git log origin/main --grep "<sujet>"`). Une PR squash-mergée n'est jamais ancêtre de `main` : le scan par ancêtre seul produit un faux négatif.
+
+**Coût et conséquence de l'omission** : ~10 s de commandes, contre un travail dupliqué **et** une rétractation publique — deux fois le même correctif, deux PRs concurrentes sur le même chemin.
+
 ## Réparer son propre rouge — historique et mesures (R5, mandat 2026-08-22)
 
 Le picker a longtemps rendu « REFUS DE TIRAGE » + **sortie 2, aucun candidat** quand la lane portait une PR bloquée >24 h : le fond était le même (la reprise passe d'abord), la forme disait *l'outil n'a rien pour toi*. La forme actuelle — **sortie 0, le grain rendu *est* la reprise** — date de ce mandat.
@@ -275,6 +309,12 @@ Ce qui compte comme à reprendre est ce qui **empêche vraiment le merge** — e
 Pourquoi la quatrième domine : aveugles aux trois surfaces de `CLAUDE.md` §B.0 (nits du user en issue comments, préfixes de verdict dans les bodies de review, threads inline `isResolved`), une PR peut être verte, sans conflit, sans `CHANGES_REQUESTED` — et rester non mergeable. Le picker délègue cette détection à `check_unaddressed_nits.analyse`, **le même organe que le merge-gate**.
 
 Nuances qui bornent la file, verbatim de la règle d'origine : « une telle PR **sort du champ de la lane jusqu'à ce qu'un geste de lane redevienne possible** » ; la proposition de reprise revient à chaque cycle et **n'interdit jamais le grain suivant**.
+
+**Ce qui sort du champ de vision de la lane** (déporté de la règle, tranche #15204 du 2026-11-30) : les attentes externes — `CI`, `DWELL`, re-review, merge ou dépendance — appartiennent à la **candidate**, qui attend seule. Une lane n'a pas à les surveiller ; elle a à produire son grain.
+
+**Un advisory rouge n'est pas un rouge** (même tranche) : `mergeStateStatus: BLOCKED` vaut **attente de review**, non levable par la lane. Seules les quatre causes ci-dessus relèvent de la reprise.
+
+**Un REPAIR compte comme grain, jamais comme plancher** (même tranche) : le plancher exige ≥1 DEEP de CONTENU ; une PR réparée est au mieux MED et garde son tag `Grain:` d'origine ([variation-protocol.md](../../.claude/rules/variation-protocol.md) § « Grain REPAIR »).
 
 ## Veine plafonnée — historique et anti-pattern (R8, #11343 tranche 2)
 
@@ -334,3 +374,40 @@ Les workers ont contourné 1-6 en inventant un **vocabulaire d'idle-honnête** q
 ### L76 — pourquoi le collision guard passe avant d'écrire
 
 Relire `main` ne remplace pas ce check (`main` ne montre pas l'*ouvert*). Coût ~10 s ; omission = travail dupliqué + rétractation publique.
+
+### Traçabilité — tranche 4 du compactage (#15204, 2026-11-30, lane `myia-po-2026:CoursIA-3`)
+
+Déporté depuis la règle à la base `221ca289235b` — chaque bloc déplacé, sa ligne d'origine et sa cible. La règle conserve ses obligations, interdictions, seuils, marqueurs et commandes d'organe ; ce qui part ici est la justification, la mesure et le récit.
+
+| Ligne d'origine (base `221ca289235b`) | Bloc déplacé | Porté par | Phrase-témoin (`git grep`) |
+|---|---|---|---|
+| L5 | mention « leçons L721/L1356 complètes » → complétée en « L721/L740/L898/L1356 complètes » (les quatre leçons sont portées par le détail) | en-tête de la règle | — |
+| L13 | « (attestation tierce seule = grain le moins cher) » et « elle ne le choisit pas » | § « Ordre de session » (déjà porteur) | `grain le moins cher` |
+| L17 | « plutôt que poster un commentaire qui coûte une session entière à son porteur » et « (un commit muet sur la branche d'autrui est indiscernable d'un détournement) » | § « L17 » ci-dessous | `coûte une session entière à son porteur` |
+| L19 | « et enchaîne autant de PRs que la fenêtre le permet (débit nominal ~2 PR/h) » | § « L19 » ci-dessous | `débit nominal ~2 PR/h` |
+| L26 | « (`See #N` même en résolution complète → GitHub ne ferme pas) » et la mécanique de pose / le triage G.9 | § « Filtre `candidate-delivered` » (déjà porteur) | `GitHub ne ferme pas une issue référencée` |
+| L28 | « Un steering nommé du coordinateur est un grain de plus dans la main de la lane… on ne constate pas son absence » | § « Vocabulaire d'idle-honnête » (déjà porteur) | `absence ne se constate pas` |
+| L34 | « ; cadence des visites : » — le pointeur est renommé « cadences et mandats » | § « Tapis et urnes » (déjà porteur) | `cadence des visites de l'urne umbrella` |
+| L48 | « (sortie 0 — le grain rendu *est* la reprise) » et « les attentes externes (CI, DWELL, re-review, merge ou dépendance) sortent du champ de vision de la lane » | § « Réparer son propre rouge » (déjà porteur) et § « Les quatre causes » | `sortent du champ de vision de la lane` |
+| L50 | « il compte comme grain, jamais comme plancher » | § « Réparer son propre rouge » (ajouté ci-dessus) | `compte comme grain, jamais comme plancher` |
+| L51 | « (développement, `isRequired` et nuances `BLOCKED`/advisory) » et « Un advisory rouge n'est pas un rouge ; `mergeStateStatus: BLOCKED` vaut attente de review » | § « Les quatre causes » (déjà porteur) et § « Réparer son propre rouge » (ajouté ci-dessus) | `Un advisory rouge n'est pas un rouge` |
+| L57 | « et pose l'auto-alimentation comme principe, pas comme rattrapage du coordinateur » | § « L57 » ci-dessous | `auto-alimentation comme principe` |
+| L64 | énumération « un scan forensic qui trouve 0 défaut, une `candidate-delivered`, une édition de body seule, un HOLD ou une attente mécanique » | § « Vocabulaire d'idle-honnête » (ajouté ci-dessus) | `un scan forensic qui trouve 0 défaut` |
+| L66 | « (seules deux vraies barrières : GPU-only, vision-only) » et le mécanisme never-empty | § « Vocabulaire d'idle-honnête » (déjà porteur) | `vision-only` |
+| L68 | « c'est la PR suivante qui est contrainte » | § « Veine plafonnée » (déjà porteur) | `seulement la PR suivante` |
+| L70 | les trois formulations bannies comme statut de cycle | § « Vocabulaire d'idle-honnête » (ajouté ci-dessus) | `j'attends la re-review` |
+| L77 | leçon **L740** complète | § « L740 — CronList 7-day verify » ci-dessus | `CronList` |
+| L78 | leçon **L898** complète (recette étendue, quatre ancres) | § « L898 — collision guard » ci-dessus | `collision guard` |
+| L91 | « Le pointeur vers le détail (backlog 8 sources, leçons complètes, picker, veine) vit en tête de fichier. » | en-tête de la règle (L5 porte le même pointeur) — doublon interne, rien n'est perdu | — |
+
+### L17 — pourquoi un script sur la branche remplace un aller-retour de commentaire
+
+Un commentaire coûte une session entière à son porteur : il faut le lire, décider, répondre, re-lancer. Un script exécuté sur la branche produit le **diff**, que le porteur n'a plus qu'à lire. D'où l'interdiction de lire le diff sur l'autrui — **un commit muet sur la branche d'autrui est indiscernable d'un détournement** : le commentaire ou le dossier qui accompagne le geste nomme le script **et** le commit, faute de quoi le vérificateur ne peut pas distinguer le travail rendu d'une prise de contrôle.
+
+### L19 — le débit nominal du plancher
+
+Le plancher R1 suppose une cadence réelle : **débit nominal ~2 PR/h** quand la fenêtre le permet. C'est une mesure de calibrage, pas un quota : elle dit ce qu'« enchaîne autant de PRs que la fenêtre le permet » vaut en pratique, et sert de repère pour distinguer une session productive d'une session qui s'étire.
+
+### L57 — l'auto-alimentation comme principe
+
+La règle 6 interdit la monotonie et **pose l'auto-alimentation comme principe, pas comme rattrapage du coordinateur** : une lane ne se tarit pas en attendant un dispatch, elle tire. Le coordinateur reste le **mergeur** et l'arbitre, jamais le distributeur de grains (§ « Incident fondateur R5/R7 »).
