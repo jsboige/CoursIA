@@ -14,7 +14,30 @@ registre [des axes distillables](distilled-axes-registry.md)) est soldé par le
 grain **#22388** : le harness du notebook 09 devient une ressource d'un graphe
 orchestré (notebook 11).
 
-## Contenu
+## Comment lire ce README (Découverte)
+
+- **Vous n'avez jamais utilisé Aspire** : commencez par le notebook 01 — il montre le geste minimal (`aspire run --isolated`), ce que l'orchestrateur sait faire de la pile, et ce que coûte une seconde instance.
+- **Vous voulez de la production .NET, pas de l'orchestration** : les notebooks 03, 04 et 05 (observabilité, agent streaming, tests d'intégration) se lisent seuls, sans AppHost et sans Docker.
+- **Vous voulez l'axe Copilot SDK** : les notebooks 09 et 11 forment la paire — le harness seul, puis le harness Piloté par un graphe Aspire.
+- **Vous cherchez la place de cet axe** : le registre des axes de la série est dans [distilled-axes-registry.md](distilled-axes-registry.md), le voisinage dans le [README de la section .NET](../README.md).
+
+## Parcours principal (Découverte)
+
+| # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
+|---|---|---|---|---|
+| 01 | [Aspire-Orchestration-GenAi](01-Aspire-Orchestration-GenAi.ipynb) | Lancer deux instances isolées d'un AppHost Aspire (`aspire run --isolated`), interroger l'orchestrateur (`describe`, `logs`), et faire transcrire réellement un audio par le service orchestré. | Découverte | [Intégrations .NET](../README.md) |
+| 02 | [Aspire-GenAiStack-Reel](02-Aspire-GenAiStack-Reel.ipynb) | Le même montage appliqué à la pile réelle : deux instances isolées, et des appels traversants authentifiés vers vLLM et ComfyUI. | Découverte | [Intégrations .NET](../README.md) |
+| 03 | [Aspire-Observabilite](03-Aspire-Observabilite.ipynb) | L'observabilité .NET sans AppHost : Serilog en logs structurés, OpenTelemetry en `ActivitySource` et spans, instrumentation call-site, corrélation log ↔ trace, boucle fermée OTLP. | Découverte | [Intégrations .NET](../README.md) |
+| 04 | [Aspire-Streaming-Agent](04-Aspire-Streaming-Agent.ipynb) | Le pattern agent streaming : canaux `System.Threading.Channels` avec backpressure, `BackgroundService` pour le cycle de vie, minimal API typée. | Découverte | [Intégrations .NET](../README.md) |
+| 05 | [Aspire-Tests-Integration](05-Aspire-Tests-Integration.ipynb) | Les tests d'intégration modernes : TUnit et Microsoft Testing Platform, Testcontainers Postgres jetable, isolation par rollback transactionnel. | Recherche | [Intégrations .NET](../README.md) |
+| 06 | [Aspire-GardeFous-Roslyn](06-Aspire-GardeFous-Roslyn.ipynb) | Les analyseurs Roslyn comme garde-fous du code d'agent : un `DiagnosticAnalyzer` qui bloque les blocages synchrones, et un vérificateur de verdicts par compilation en mémoire. | Recherche | [Intégrations .NET](../README.md) |
+| 07 | [Aspire-SemanticFleet-MultiConnector](07-Aspire-SemanticFleet-MultiConnector.ipynb) | Le MultiConnector de `semantic-fleet` ré-instrumenté sous OpenTelemetry : vetting des connecteurs, offload par signature, coalescence de file, debounce. | Recherche | [Intégrations .NET](../README.md) |
+| 08 | [Aspire-AsyncFFI-Dotnet](08-Aspire-AsyncFFI-Dotnet.ipynb) | L'asynchrone aux frontières natives : P/Invoke et reverse P/Invoke, pont `TaskCompletionSource`, durées de vie, et la famine mesurée côté natif. | Recherche | [Intégrations .NET](../README.md) |
+| 09 | [Aspire-Harness-CopilotSdk](09-Aspire-Harness-CopilotSdk.ipynb) | Le harness des Copilot coding agents en C# : runtime embarqué, auth héritée de la session `gh`, catalogue des modèles servis, tour complet et cycle de vie des événements. | Recherche | [Intégrations .NET](../README.md) |
+| 10 | [Aspire-AppHost-Frontend](10-Aspire-AppHost-Frontend.ipynb) | Orchestrer un dev-server Vite/pnpm comme ressource de l'AppHost : paysage NuGet mesuré, primitive `AddExecutable`, résolution de commande, sondes HTTP réelles. | Recherche | [Intégrations .NET](../README.md) |
+| 11 | [Aspire-Copilot-Harness-AppHost](11-Aspire-Copilot-Harness-AppHost.ipynb) | Le harness des Copilot devient une ressource d'un graphe Aspire : mode `serve`, port proxy dynamique, configuration observable, arrêt de l'orchestrateur. | Recherche | [Intégrations .NET](../README.md) |
+
+## Projets et annexes
 
 | Élément | Rôle |
 |---|---|
@@ -22,24 +45,23 @@ orchestré (notebook 11).
 | [`GenAiStack.AppHost-wt2/apphost.cs`](GenAiStack.AppHost-wt2/apphost.cs) | **Copie identique** — joue le rôle du deuxième worktree pour la démonstration d'isolation de ports |
 | [`GenAiStackReel.AppHost/apphost.cs`](GenAiStackReel.AppHost/apphost.cs) | AppHost du grain **#10857** : la **pile réelle** — comfyui (po-2023:8188) et vllm (ai-01:5002) déclarés comme `ConnectionStrings` (référencés, jamais recréés), plus le conteneur whisper-api orchestrable |
 | [`GenAiStackReel.AppHost-wt2/apphost.cs`](GenAiStackReel.AppHost-wt2/apphost.cs) | Copie pour la 2e instance isolée |
-| [`01-Aspire-Orchestration-GenAi.ipynb`](01-Aspire-Orchestration-GenAi.ipynb) | Notebook .NET Interactive : lancement `--isolated` de **deux instances simultanées**, `aspire describe`/`logs`, transcription réelle par le service orchestré, 3 exercices |
-| [`02-Aspire-GenAiStack-Reel.ipynb`](02-Aspire-GenAiStack-Reel.ipynb) | Notebook #10857 : deux instances isolées de la pile réelle, `describe`/`logs`, **appels traversants authentifiés** (complétion vLLM `qwen3.6-35b-a3b`, `system_stats` ComfyUI), 3 exercices |
-| [`03-Aspire-Observabilite.ipynb`](03-Aspire-Observabilite.ipynb) | Notebook #11516 (Part 5) : **observabilité .NET** sur la librairie, sans AppHost — **Serilog** (logs structurés, template `{Propriété}`), **OpenTelemetry** (`ActivitySource`, spans, `TracerProvider` avec exporteur console), instrumentation **call-site** (`CallerMemberName` / `CallerFilePath` / `CallerLineNumber` posés en tags `code.*`), corrélation log ↔ trace (`@tr` / `@sp`), puis boucle fermée OTLP + dashboard Aspire — 3 exercices |
-| [`04-Aspire-Streaming-Agent.ipynb`](04-Aspire-Streaming-Agent.ipynb) | Notebook #11516 (A1+A2) : le pattern **agent streaming** en .NET — `System.Threading.Channels` (canaux inbound/outbound, backpressure), `BackgroundService` (cycle de vie), minimal API typée `TypedResults` — 3 exercices |
 | [`StreamingAgent.App/`](StreamingAgent.App/) | Projet .NET 10 du notebook 04 : un service d'agent réel (BackgroundService + Channels) exposé par des endpoints typés `/health`, `/greet`, `/stream` |
-| [`05-Aspire-Tests-Integration.ipynb`](05-Aspire-Tests-Integration.ipynb) | Notebook #11516 Grain 2 (axes A5/A6/A7) : **tests d'intégration modernes** — TUnit + Microsoft Testing Platform, Testcontainers Postgres 18 jetable à port aléatoire, isolation par rollback transactionnel, filtres `--treenode-filter`, 3 exercices |
 | [`IntegrationTests/`](IntegrationTests/) | Projet de tests auto-contenu (TUnit 1.65 + Testcontainers.PostgreSql 4.14 + EF Core 10 sur `net10.0`) : `dotnet test` démarre un vrai Postgres 18, 5/5 tests verts, conteneur auto-purgé |
-| [`06-Aspire-GardeFous-Roslyn.ipynb`](06-Aspire-GardeFous-Roslyn.ipynb) | Notebook #10473 (axe Roslyn) : **analyseurs Roslyn comme garde-fous du code d'agent** — `DiagnosticAnalyzer` AGENTGUARD001 (blocage synchrone `.Result`/`.Wait()` d'une Task), verdict rendu par `dotnet build` lui-même + canal API (Verifier par compilation Roslyn en mémoire), contraste Python (ruff hors compilation) |
 | [`AgentGuard.Analyzers/`](AgentGuard.Analyzers/) · [`AgentGuard.Demo/`](AgentGuard.Demo/) · [`AgentGuard.Verifier/`](AgentGuard.Verifier/) | Projets du notebook 06 : l'analyseur (netstandard2.0, chargé par `OutputItemType="Analyzer"`), le terrain fautif (copie de démo du motif notebook 04 avec `.Result` injecté — 2 avertissements au build), et le vérificateur de verdicts (compilation `CSharpCompilation` + `WithAnalyzers` sur les ref packs du SDK) |
-| [`07-Aspire-SemanticFleet-MultiConnector.ipynb`](07-Aspire-SemanticFleet-MultiConnector.ipynb) | Notebook de l'**axe 6** de l'Epic **#1210** (semantic-fleet) : rejoue dans le notebook le POC arithmétique du **MultiConnector** de 2023 (sous-module `semantic-fleet`, lu en référence, non importé) et le ré-instrumente sous **OpenTelemetry** — vetting en ligne (primaire et secondaires, offload par signature), double file à coalescence accumulation / remplacement, debounce ancré sur l'horodatage, pool de sockets et serveur de test — 3 exercices. Kernel .NET 9+, sans service externe ni Docker |
-| [`08-Aspire-AsyncFFI-Dotnet.ipynb`](08-Aspire-AsyncFFI-Dotnet.ipynb) | **Asynchrone aux frontières natives** : P/Invoke (types blittables, piège du `bool`), reverse P/Invoke (`UnmanagedCallersOnly`, callbacks), pont `TaskCompletionSource` + `GCHandle`, durées de vie (`SafeHandle`, `GC.KeepAlive`). La famine est **mesurée** (temps de blocage du thread natif dans `SetResult`, médiane sur 5 runs — §4) ; l'exemple natif est **bi-OS** : `EnumWindows` (`user32.dll`) sous Windows, `qsort` (`libc`) sous Linux/macOS, même leçon de reverse P/Invoke au professeur natif près — 3 exercices |
-| [`09-Aspire-Harness-CopilotSdk.ipynb`](09-Aspire-Harness-CopilotSdk.ipynb) | Notebook #10473 (axe Copilot SDK, veille #10475) : **le harness des Copilot coding agents en C#** — `GitHub.Copilot.SDK` 1.0.13 (runtime agent embarqué, aucune CLI externe), `CopilotClient` avec auth héritée de `gh` (aucune clé dans le code), catalogue des 15 modèles servis (`ListModelsAsync`), tour complet `SendAndWaitAsync` (réponse réelle), cycle de vie `SessionEvent` observé (histogramme du tour + contenu ré-assemblé), 3 exercices |
-| [`10-Aspire-AppHost-Frontend.ipynb`](10-Aspire-AppHost-Frontend.ipynb) | Notebook #22363 (axe *AppHost frontend*, différé par #10897) : **orchestrer un dev-server Vite/pnpm comme ressource de l'AppHost**. Le paysage NuGet mesuré (Aspire.Hosting 13.4.6 sans API Node ; `AddViteApp` réduit aux monorepos Nx/Turborepo ; la ligne 9.x qui le portait compile sous le SDK 13 mais sa ressource n'est jamais démarrée), la primitive native `AddExecutable`, le piège de résolution de commande (l'orchestrateur n'ouvre aucun shell : chemin absolu de `pnpm.cmd`), la règle d'endpoint d'une ressource non conteneur, sondes HTTP réelles sur le dev-server, table de parité avec `docker-compose`/frontend Python, 3 exercices |
-| [`11-Aspire-Copilot-Harness-AppHost.ipynb`](11-Aspire-Copilot-Harness-AppHost.ipynb) | Notebook #22388 (résiduel « Aspire AppHost integration » de l'axe Copilot SDK) : le harness du notebook 09 devient **une ressource d'un graphe Aspire** — mode `serve` (`/health`, `/config`, `/models`, `/ask`), AppHost file-based `AddExecutable` + `WithHttpEndpoint(targetPort)`, port **proxy dynamique** devant le port fixe, `/config` qui rend **observable ce que l'orchestrateur injecte** (environnement, répertoire de travail : `CopilotHarness.AppHost` contre `CopilotHarness.App` en lancement direct), arrêt `aspire stop` et comparaison avec `docker-compose` — 3 exercices |
 | [`CopilotHarness.App/`](CopilotHarness.App/) | Projet .NET 10 des notebooks 09 et 11 : console à quatre modes (`auth`/`models`/`ask`/`events`) pilotant le harness réel — dépendance unique `GitHub.Copilot.SDK` 1.0.13 — plus le mode `serve` du notebook 11, qui expose les mêmes capacités en HTTP sans changer de binaire |
 | [`CopilotHarness.AppHost/`](CopilotHarness.AppHost/) | AppHost du notebook 11 : `apphost.cs` (`#:sdk Aspire.AppHost.Sdk@13.4.6`) + `aspire.config.json`, déclarant le harness comme ressource `Executable` et lui injectant `PORT`, `COPILOT_RESOURCE_NAME` et `COPILOT_MODEL_ID` |
 | [`FrontendLab/`](FrontendLab/) | Lab du notebook 10 : AppHost file-based (`apphost.cs` + `aspire.config.json`) déclarant la ressource `frontend`, et `frontend/` (Vite 7 ; `pnpm-workspace.yaml` porte la table `allowBuilds` exigée par pnpm 11+ ; lockfile versionné). **Aucun Docker requis** |
 | [`assets/echantillon-test-fr.wav`](assets/echantillon-test-fr.wav) | Échantillon audio FR de test (synthèse SAPI Windows) envoyé au service orchestré |
+
+## Approfondissements (Découverte)
+
+Cette série ne porte aucun palier lettré : la gradation est portée par la numérotation du parcours principal — d'abord l'orchestration, puis l'observabilité et les patterns .NET, enfin les axes qui vinrent de l'Epic. Les prolongements sont dans les liens ci-dessous :
+
+- **la série source** *The Unexpected AI Stack: C#/.NET*, notamment [la Part 4](https://chrlschn.dev/blog/2026/08/the-unexpected-ai-stack-csharp-dotnet-part-4/) dont les trois grains de digestion viennent ici ;
+- **le registre des axes** de la série, dans [distilled-axes-registry.md](distilled-axes-registry.md) ;
+- **l'axe backend d'observabilité OTLP**, [`aspire-otel/`](../../SemanticKernel/aspire-otel/), qui suit le même pattern SDK file-based ;
+- **l'observabilité de la série SemanticKernel**, [`04-Filters-Observability.ipynb`](../../SemanticKernel/04-SemanticKernel-Filters-Observability.ipynb), application directe au service streaming ;
+- **la règle de lecture** des README de série, exposée à la racine du dépôt, dans [« Choisir sa vitesse de lecture »](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
 
 ## Prérequis
 
@@ -91,6 +113,4 @@ sans collision — ports randomisés, noms de conteneurs suffixés.
 
 - Issue [#10838](https://github.com/jsboige/CoursIA/issues/10838) · Issue [#10857](https://github.com/jsboige/CoursIA/issues/10857) · Epic [#10473](https://github.com/jsboige/CoursIA/issues/10473) · Issue [#22388](https://github.com/jsboige/CoursIA/issues/22388) (harness Copilot SDK orchestré)
 - Digestion [#11516](https://github.com/jsboige/CoursIA/issues/11516) (Parts 3-5 : streaming agent, tests d'intégration, observabilité) — série source [chrlschn.dev](https://chrlschn.dev/blog/2026/08/the-unexpected-ai-stack-csharp-dotnet-part-4/)
-- Grain #10474 : backend d'observabilité OTLP [`aspire-otel/`](../../SemanticKernel/aspire-otel/) (même pattern SDK file-based)
-- Observabilité de la série SemanticKernel : [`04-Filters-Observability.ipynb`](../../SemanticKernel/04-SemanticKernel-Filters-Observability.ipynb) (même famille A9, application directe au service streaming)
 - Pile GenAI : [`docker-configurations/`](../../../../docker-configurations/)

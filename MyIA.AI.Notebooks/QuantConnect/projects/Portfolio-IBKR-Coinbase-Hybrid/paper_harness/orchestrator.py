@@ -55,6 +55,11 @@ class Broker(Protocol):
         Marketable means a market order, or a limit order with a collar: the
         adapter chooses. An adapter that books its fills before returning
         lets the sells of a cycle fund its buys.
+
+        An adapter that refuses a buy beyond the sleeve's cash on its worst
+        case (limit price, commission) also exposes ``worst_cash_need(symbol,
+        quantity, reference)`` (``rebalance.CashNeed``): the plan is then sized
+        with it, so the adapter never refuses the last buy of a cycle (#29755).
         """
         ...
 
@@ -167,12 +172,13 @@ def run_cycle(
     prices = broker.prices(symbols)
     # The sleeve's cash, read from the same marks as its equity: the plan's buys
     # must fit in it plus the sells, or the adapter refuses a buy after the
-    # sells have gone out (#19113).
+    # sells have gone out (#19113). Sized on the adapter's worst case when it
+    # gives one, since that is what its own cash check measures (#29755).
     cash = equity - sum(q * prices[s] for s, q in held.items() if q)
     plan = plan_orders(
         weights, held, prices, equity,
         band=cfg.band, min_notional=cfg.min_notional, cash_reserve=cfg.cash_reserve,
-        cash=cash,
+        cash=cash, cash_need=getattr(broker, "worst_cash_need", None),
     )
 
     report = CycleReport(

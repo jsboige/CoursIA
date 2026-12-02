@@ -21,8 +21,53 @@ tampon de metadata seul ne justifie pas de re-attester (design-gate #9399
 critere 2, cas Sudoku-08/14 BDD). Mais cette comparaison voit les DEUX cas
 ci-dessus de la meme facon -- la discrimination se fait sur les git blob SHA,
 et c'est elle qui doit interroger la BASE du squash, pas la tete de la branche.
+
+Les cotes DECLARES d'une entree du registre (`cotes_declarees`, #27098) y
+vivent aussi : la regle vaut pour l'organe, l'attestation et le recensement.
 """
 from __future__ import annotations
+
+
+def cotes_declarees(pair: dict) -> tuple:
+    """Les cotes DECLARES d'une entree du registre : ``(python, csharp, rust)``.
+
+    Une entree declare toujours `python` et AU MOINS UN second cote :
+    `csharp` (paire binaire Python / C#), `rust` (paire Python / Rust,
+    #27098), ou les deux (triplet, `rust` restant le troisieme cote
+    facultatif). Un cote non declare vaut `None` : les organes ne l'evaluent
+    pas -- empreintes, drift, `no_baseline` et numerotation portent sur les
+    seuls cotes declares.
+
+    Une entree sans second cote n'est pas une paire de jumeaux : `ValueError`,
+    jamais un verdict silencieux (fail-closed). Meme regle pour un `python`
+    absent, qui levait avant un `KeyError` sans explication.
+    """
+    py = pair.get("python")
+    cs = pair.get("csharp") or None
+    ru = pair.get("rust") or None
+    nom = repr(pair.get("name", "?"))
+    if not py:
+        raise ValueError(f"entree {nom} sans cote python declare")
+    if cs is None and ru is None:
+        raise ValueError(
+            f"entree {nom} sans second cote : declarer `csharp:` ou `rust:` "
+            "(un carnet seul n'est pas une paire de jumeaux)")
+    return py, cs, ru
+
+
+def erreurs_cotes(pair: dict) -> list:
+    """Messages de schema d'une entree dont les cotes declares sont invalides.
+
+    Rend `[]` quand `cotes_declarees(pair)` accepte l'entree, `[message]`
+    sinon. Le CLI de l'organe l'appelle AVANT `check_pair` : une entree sans
+    second cote est dite en « SCHEMA ERROR » (rc 2), pas par une exception.
+    Un message pour les deux voies : celle-ci et le `ValueError`.
+    """
+    try:
+        cotes_declarees(pair)
+    except ValueError as exc:
+        return [str(exc)]
+    return []
 
 
 def est_documentation_registre(nom: str) -> bool:
@@ -60,9 +105,8 @@ def orphan_a_venir(organ, repo_root, latest: dict, cur_py, cur_cs,
     differe du blob courant ET qui n'est pas joignable depuis la base sera
     ecrase par le squash : l'attestation doit etre rafraichie.
 
-    `cur_ru` (facultatif) est le git blob SHA du cote rust optionnel
-    (#27098). Il n'est interroge que si la paire declare ce cote : une paire
-    binaire passe `None` et ne consulte jamais la cle `rust_sha`.
+    `cur_cs` comme `cur_ru` peuvent valoir `None` (cote facultatif non
+    declare, #27098) : la cle correspondante n'est alors jamais interrogee.
 
     Le no-op metadata-only reste preserve quand le blob enregistre est DEJA sur
     la base (Sudoku-08/14 BDD) : c'est le meme contenu, et `main` porte deja
