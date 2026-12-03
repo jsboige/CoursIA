@@ -39,16 +39,9 @@ Un reviewer **DOIT** poster `state: CHANGES_REQUESTED` (pas COMMENTED, pas APPRO
 
 **Fournée homogène : exemptée des seuils (décision user 2026-11-03, Q162 a).** Une PR qui applique **une seule classe de correction**, produite par un fixer déterministe et vérifiée par l'organe de cette classe, a pour plafond **une série entière**. Le body nomme le fixer, l'organe et la sortie de l'organe avant et après. Si la PR ajoute une deuxième classe ou une retouche à la main, l'exemption tombe et les seuils s'appliquent.
 
-### A bis. PR trop fine : elle attend sa fournée (décision user 2026-11-03, Q162 b)
+### A bis. PR de campagne : une livraison substantielle, pas carnet par carnet (mandat du mainteneur du 30/11)
 
-Le coût d'une PR se paie **par PR**, pas par ligne (mesure : [pr-review-context.md](../../docs/reference/pr-review-context.md) §L44). D'où deux règles :
-
-- Une PR de **moins de 20 lignes** de diff ne s'ouvre pas seule, sauf urgence CI ou correctif bloquant. Elle rejoint la fournée de sa classe ou de sa série, par cherry-pick, et n'est jamais jetée.
-- Le constat qui la motive, quand il est **petit et local**, s'écrit en **une ligne dans l'issue de série ou de famille**, et non dans une issue neuve.
-
-Devant une PR fine, le reviewer ne commence pas par refuser. Il demande « **le geste peut-il être étendu ?** » et propose l'élargissement qui évite le saucissonnage : les fichiers voisins de la même série, les occurrences sœurs du même défaut. Le refus ne vient que si l'extension proposée est écartée sans motif.
-
-**Symptôme répété** (PRs fines d'une même classe, une issue de tranche par PR) : le reviewer écrit la fournée dans le body de l'issue de série, de famille ou d'Epic, sous un bloc d'état daté (mesure, commande, rafraîchi à chaque fournée mergée, 7 jours au plus) ; les PRs suivantes s'y renvoient ([détail](../../docs/reference/pr-review-context.md)).
+Un geste de campagne (même geste, même issue) se livre en **fournée d'une sous-série ou d'une classe entière**, jamais carnet par carnet ; le carnet touché est traité **en entier, une fois**. Le critère est la **substance du geste** rapportée à l'objectif de l'issue, pas un seuil de lignes. Restent légitimes le correctif bloquant (dont un correctif réel de deux lignes), le bump de sous-module et la PR dont l'issue est elle-même le sujet. La garde advisory `campaign-thin` (≥ 3 PRs ouvertes de faible volume, même lane et issue) nomme le motif répété ; elle ne bloque ni une PR isolée ni un petit correctif réel. Règle complète, exceptions et recette de suivi : [pr-review-context.md](../../docs/reference/pr-review-context.md) §L120.
 
 ### B. Lean : preuve de progrès vérifiable
 

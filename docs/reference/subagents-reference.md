@@ -1,6 +1,6 @@
 # Sous-agents spécialistes — référence + mandat d'usage side-tracks
 
-> REFERENCE — vivante — dernière révision 2026-11-28
+> REFERENCE — vivante — dernière révision 2026-12-03
 
 Les sous-agents définis dans [.claude/agents/](../../.claude/agents/) sont des **spécialistes** invoquables via l'outil `Agent` (`subagent_type: "<nom>"`). Plusieurs sont **orientés side-tracks long-cours** : ils peuvent être lancés en **asynchrone** (`run_in_background: true`) pour faire avancer une Epic side-track pendant que le worker interactif tient sa track principale sur wakeup horaire.
 
@@ -10,7 +10,7 @@ Les sous-agents définis dans [.claude/agents/](../../.claude/agents/) sont des 
 
 ## Lecteur gratuit — `swift-reader` (mandat user 2026-10-27)
 
-`swift-reader` est un lecteur **en lecture seule**. Son fichier fixe le modèle `qwen3.6-35b-a3b`, l'alias que claudish route vers Swift, le vLLM local. C'est le seul sous-agent qui ne coûte rien. On l'appelle par `Agent(subagent_type: "swift-reader")`, **sans** argument `model` : un argument `model` écrase celui du fichier, et l'appel tourne alors sur un autre modèle sans que le nom de l'agent le dise.
+`swift-reader` est un lecteur **en lecture seule**. Son fichier fixe l'alias `qwen3.6-35b-a3b`, que claudish route vers Swift, le vLLM local. Ce nom servi est hérité d'un ancien MoE : le modèle chargé est Swift 1.5, un finetune dense de Qwen3.8-27B ([cluster-agents.md](cluster-agents.md), § « GPU d'ai-01 »). C'est le seul sous-agent qui ne coûte rien. On l'appelle par `Agent(subagent_type: "swift-reader")`, **sans** argument `model` : un argument `model` écrase celui du fichier, et l'appel tourne alors sur un autre modèle sans que le nom de l'agent le dise.
 
 **Suspendu depuis le 2026-11-05** (mandat user : plus de Swift en sous-agent) — la fiche est conservée pour l'historique ; le défaut est `sonnet` ou `haiku` ([model-delegation.md](../../.claude/rules/model-delegation.md), point 2).
 
@@ -92,6 +92,7 @@ Les skills sont les slash-commands de `.claude/skills/`, plus un module de réf�
 | `/analyze-slides` | Analyse qualitative deck Slidev (organes + vision AI). `--slides` | tracks slides EPITA/ECE |
 | `/qc-iterative-improve` | Workflow amélioration stratégies QC (`[strategy\|issue#]`, `--iterations`, `--backtest`) | #1409 trading |
 | `/train-model` | Entraîner un modèle ML (thermal-safe GPU, walk-forward + multi-seed + DM). `--dry-run`, `--seeds`, `--folds`, `--bg` | #1454 Training |
+| `/variation-protocol` | **Protocole de variation** : tag `Grain:` (litmus TIER, énumération GENRE, partition CONTENU/META), gates G-VAR-1/2/3, merge-gate du coordinateur, provisionnement. Corps de `rules/variation-protocol.md` (déplacé en #29600), à charger avant un `[CLAIMED]`, un body de PR ou une passe de merge | #29600 amincissement |
 | `/genai-iterate` | Itérer un notebook GenAI contre la stack (auth, sous-domaines, quant, GPU/VRAM) via CLI genai-stack. `--service`, `--quant`, `--validate`, `--bg` | #1385 GenAI |
 | `/check-cell-order` | Détecter les problèmes d'ordre des cellules (enchaînement, cellules oubliées ou mal placées, canonical-order slippage). `[target]`, `--severity HIGH\|MED\|LOW`, `--json`, `--fail-on`. Backed by `scan_cell_ordering.py` | #3240 structure notebooks |
 

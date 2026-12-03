@@ -268,6 +268,11 @@ import gh_identity  # noqa: E402
 # l'organe (`scripts/check_pr_perimeter.py`) : ce module ne fait que
 # l'appeler, jamais la recopier.
 import merge_ready_perimeter as perimeter  # noqa: E402
+# #29389 : un job en matrice porte un nom de check-run suffixe
+# (`Scripts Tests (CPU) (1)`). La sentinelle main-red cherche ce check par
+# son nom DECLARE : sans resolution, elle ne verrait plus aucune jambe et
+# ne retiendrait plus rien. Resolution importee, jamais recopiee.
+from matrix_legs import leg_matches  # noqa: E402
 
 REPO = "jsboige/CoursIA"
 COORDINATOR_USER = "myia-ai-01"
@@ -1410,6 +1415,10 @@ def _scripts_tests_check(
     None signifie « pas de signal sur ce commit » -- une poussee qui ne
     touche pas les chemins du workflow, ou un check renomme. Ce n'est ni un
     vert ni un rouge : la remontee continue.
+
+    Le job porte une matrice (#29389) : les check-runs sont
+    ``Scripts Tests (CPU) (1)`` et ``Scripts Tests (CPU) (2)``. Les deux
+    jambes sont reconnues et la plus grave est lue.
     """
     checks_result = runner.run(
         [
@@ -1428,10 +1437,24 @@ def _scripts_tests_check(
         ]
     except ValueError as exc:
         raise CannotRunError(f"reponse des checks de {sha} non JSON") from exc
-    scripts_checks = [row for row in checks if row.get("name") == SCRIPTS_TESTS_CHECK]
+    scripts_checks = [
+        row for row in checks if leg_matches(row.get("name"), SCRIPTS_TESTS_CHECK)
+    ]
     if not scripts_checks:
         return None
-    return max(scripts_checks, key=lambda row: str(row.get("started_at") or ""))
+    # #29389 : le job porte une matrice (`Scripts Tests (CPU) (1)` et `(2)`).
+    # On lit la jambe la plus GRAVE, pas la plus recente : une jambe verte
+    # qui demarre apres une jambe rouge ne doit pas masquer le rouge. Le
+    # classement est celui de `measure_scripts_tests_duration.run_walls` --
+    # `failure` l'emporte sur `cancelled`, qui l'emporte sur `success`.
+    _rank = {"failure": 3, "cancelled": 2, "success": 1, "neutral": 1, "skipped": 0}
+    return max(
+        scripts_checks,
+        key=lambda row: (
+            _rank.get(str(row.get("conclusion") or "").lower(), 0),
+            str(row.get("started_at") or ""),
+        ),
+    )
 
 
 def _job_id_of_check(check: dict) -> str:
@@ -2865,6 +2888,100 @@ def run_nits(runner: Runner, pr: int, gh_env: dict[str, str]) -> int:
     return res.returncode
 
 
+#: Les revendications d'ordinal des PRs ouvertes sont une propriete de l'ETAT
+#: des PRs ouvertes, pas de la PR evaluee : les lire par PR candidate repete la
+#: MEME lecture N fois dans la passe (#29987).
+#:
+#: La lecture est COUTEUSE : `twin_open_claims.py --json` interroge l'API des
+#: PRs ouvertes et lit les FICHIERS de chacune d'elles, donc une requete par PR
+#: ouverte. Mesure du 2026-12-02 (ai-01) : **165 s** pour l'etat courant des
+#: PRs ouvertes. Rejouee par PR candidate, la passe payait N x 165 s, alors que
+#: l'echeance de PR (`PR_DEADLINE_S = 1200 s`) et le budget de passe
+#: (`PASS_BUDGET_S = 2700 s`) ne permettent qu'une poignee de lectures --
+#: 7 au plus par PR evaluee, 16 au plus par passe, a la mesure -- : le delai
+#: par sous-processus (`CMD_TIMEOUT_S = 300 s`) les interrompait des que la
+#: lecture depasse 300 s sous charge, et la PR mergeable etait refusee avec le
+#: motif `twin-collision-unreadable:open-claims`
+#: (observe sur #29506 par le coordinateur, c0227).
+#:
+#: Le cache est VALIDE POUR UNE PASSE (il est vide au debut de chaque passe,
+#: voir `reset_open_claims_cache`). Fenetre residuelle : une revendication
+#: ouverte EN COURS DE PASSE n'est pas vue -- c'est la meme fenetre que celle
+#: declaree par l'organe lui-meme (#26464, limite 2), et elle est attrapee apres
+#: coup par l'integrite du registre
+#: (`test_audit_index_unique_and_no_identical_duplicates_per_pair`). Le jugement
+#: par l'arbre de fusion, lui, reste PAR PR et sur un `fetch` frais : une
+#: collision introduite sur `main` pendant la passe reste vue.
+#: La lecture REUSSIE de la passe, en cache. UN attribut de module, pas un
+#: `dict` : la cle est unique (une seule lecture par passe), et un `dict`
+#: invite a lire un cache multi-entrees qui n'existe pas.
+_OPEN_CLAIMS_CACHE: tuple[int, str] | None = None
+
+#: Delai PROPRE de la lecture des revendications d'ordinal, en secondes.
+#:
+#: Mesure du 2026-12-02 (c0227, #29987) : la lecture rend **165 s** sur la
+#: machine de la lane (etat courant des PRs ouvertes), contre un delai commun
+#: de 300 s -- une marge de moins de deux fois, sur une lecture dont la
+#: duree depend du NOMBRE de PRs ouvertes. La lecture a donc SON delai,
+#: borne et nomme : **600 s**.
+#:
+#: Le RAPPORT qu'on a reellement choisi : 600 s = **3,6 x la mesure** (165 s),
+#: et **2 x le delai commun** (300 s). Le choix reste defendable -- la marge
+#: absorbe la croissance du nombre de PRs ouvertes, qui allonge la lecture.
+#: L'analogie avec `COMBINED_TREE_TIMEOUT_S` (900 s pour l'arbre combine,
+#: #29100) ne porte PAS la meme symetrie : la-dou 900 s = 3 x le delai commun,
+#: et sa justification est le double de la mesure haute de l'ETAPE (327 s) --
+#: qui n'est pas la meme mesure que celle de la lecture des revendications.
+#: Comparer les deux constantes par leur seul rapport au delai commun serait
+#: faux : 600 s n'est le double d'aucune des deux mesures citees ici.
+#:
+#: L'echeance de PR (`PR_DEADLINE_S = 1200 s`) peut encore la reduire : le
+#: runner prend `min(delai de l'etape, reste)`. Au chemin nominal (reste
+#: superieur a 600 s), l'echeance ne mord donc pas -- elle ne reduit le delai
+#: de l'etape qu'apres 600 s deja consommees sur la PR. C'est voulu -- une PR
+#: ne doit pas retenir la passe au-dela de son budget -- et c'est pourquoi
+#: l'echec d'une lecture n'est PAS memorise (voir `_read_open_claims`).
+OPEN_CLAIMS_TIMEOUT_S = 600.0
+
+
+def reset_open_claims_cache() -> None:
+    """Ouvre une nouvelle passe : les revendications sont relues."""
+    global _OPEN_CLAIMS_CACHE
+    _OPEN_CLAIMS_CACHE = None
+
+
+def _read_open_claims(runner: Runner) -> tuple[int, str]:
+    """Lit les revendications d'ordinal des PRs ouvertes -- UNE fois par passe.
+
+    Rend ``(rc, stdout)``. Le rc `TIMEOUT_RC` se distingue de l'echec de
+    l'organe : le premier est une mesure impossible (la PR sera reessayee), le
+    second un registre illisible (la PR sera rejugee). Les deux font sauter le
+    merge -- le fail-closed est conserve, seule la cause est nommee.
+
+    Seule une lecture **reussie** est memorisee : un echec (delai depasse,
+    registre casse) est rejoue au candidat suivant, qui a son propre budget.
+    Memoriser un echec condamnerait toute la passe sur une lecture isolee.
+
+    Le delai pose sur le runner est PROPRE a la lecture
+    (`OPEN_CLAIMS_TIMEOUT_S`) et le delai commun est restaure dans le
+    `finally` -- y compris quand `run()` leve.
+    """
+    global _OPEN_CLAIMS_CACHE
+    if _OPEN_CLAIMS_CACHE is not None:
+        return _OPEN_CLAIMS_CACHE
+    _set_cmd_timeout(runner, OPEN_CLAIMS_TIMEOUT_S)
+    try:
+        res = runner.run(
+            [sys.executable, _repo_relative(TWIN_CLAIMS_PATH), "--json"]
+        )
+    finally:
+        _set_cmd_timeout(runner, None)
+    valeur = (res.returncode, res.stdout)
+    if res.returncode == 0:
+        _OPEN_CLAIMS_CACHE = valeur
+    return valeur
+
+
 def twin_collision_reason(
     runner: Runner, pr: int, head: str, files: list[dict]
 ) -> str | None:
@@ -2919,10 +3036,15 @@ def twin_collision_reason(
     # gametheory-15-cooperativegames 0044, search-13-limited-discrepancy-search
     # 0013) -- aucune n'etait visible de l'arbre de fusion, puisque aucune des
     # deux PRs n'etait mergee.
-    claims_res = runner.run(
-        [sys.executable, _repo_relative(TWIN_CLAIMS_PATH), "--json"]
-    )
-    if claims_res.returncode != 0:
+    claims_rc, claims_stdout = _read_open_claims(runner)
+    if claims_rc != 0:
+        if claims_rc == TIMEOUT_RC:
+            # L'organe n'a pas repondu dans le delai : MESURE IMPOSSIBLE, pas
+            # un registre illisible. Motif distinct de celui du fetch
+            # (`twin-collision-timeout`) : la PR sera reessayee au passage
+            # suivant, et le motif ne doit pas faire croire a un defaut du
+            # registre (#29987).
+            return "twin-collision-timeout:open-claims"
         # « je n'ai pas pu lire » n'est pas « c'est propre » : skip dur, comme
         # pour le fetch de l'arbre de fusion. La PR sera rejugee.
         return "twin-collision-unreadable:open-claims"
@@ -2930,7 +3052,7 @@ def twin_collision_reason(
         fd, claims_path = tempfile.mkstemp(prefix="twin-claims-",
                                            suffix=".json")
         with os.fdopen(fd, "w", encoding="utf-8") as fh:
-            fh.write(claims_res.stdout)
+            fh.write(claims_stdout)
     except OSError:
         return "twin-collision-unreadable:open-claims"
     try:
@@ -3071,6 +3193,14 @@ def twin_attestation_reason(
 
     Codes de l'organe : 0 = conforme, 1 = defaut trouve (MISMATCH, NODESC,
     CONFLICT), 2 = mesure impossible.
+
+    Le motif porte le geste qui debloque (#28892) : sur un sha atteste qui
+    differe du blob de l'arbre de fusion, l'organe joint un ``remedy`` -- la
+    commande de rebaseline a lancer sur la branche rafraichie -- et il est
+    ajoute au motif tel quel. Sans lui, la lane lit « atteste X / arbre de
+    fusion Y » et n'a pas le geste : #28532 a rougi `main` le 27/11 pour une
+    attestation exacte de sa branche, que `main` avait devancee sur le meme
+    carnet.
     """
     touched = any(
         str((row or {}).get("path") or "").startswith(TWIN_REGISTRY_PREFIX)
@@ -3107,9 +3237,14 @@ def twin_attestation_reason(
         return "twin-attestation-unreadable:sortie-illisible"
     verdict = str(data.get("verdict") or "?").lower()
     reason = str(data.get("reason") or "").strip()
-    if not reason:
-        return f"twin-attestation-{verdict}:defaut-non-nomme"
-    return f"twin-attestation-{verdict}:{reason[:180]}"
+    motif = (
+        f"twin-attestation-{verdict}:{reason[:180]}" if reason
+        else f"twin-attestation-{verdict}:defaut-non-nomme"
+    )
+    remedy = str(data.get("remedy") or "").strip()
+    if remedy:
+        return f"{motif} -- {remedy}"
+    return motif
 
 
 def slot_reservation_reason(
@@ -4502,6 +4637,10 @@ def run(argv: list[str] | None = None, runner: Runner | None = None) -> int:
                 evenement=None, resultat=None, echeance=None, budget=None,
             )
     active_runner = runner if runner is not None else SubprocessRunner()
+    # Une passe ne reutilise pas la lecture des revendications d'une passe
+    # precedente : l'etat des PRs ouvertes a pu changer entre les deux
+    # (#29987).
+    reset_open_claims_cache()
     journal_path = (
         args.journal if args.journal is not None else default_journal_path()
     )

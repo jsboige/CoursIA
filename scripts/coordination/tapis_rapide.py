@@ -42,9 +42,6 @@ PART_CONTENEURS = 0.25
 CLAIM_VIVANT_H = 48  # au-dela, un claim est tenu pour abandonne (meme borne que l'organe)
 # Plafond EPIC (#22500) : meme fenetre que l'organe check_lane_claim.py epic_visit_cap.
 PLAFOND_EPIC_J = 7
-# Une issue rendue par [RELEASED] n'est pas resservie pendant ce delai : la lane suivante
-# re-mesurait la meme barriere (38 cycles sans grain servable, po-2023, 13/11).
-RELACHE_J = tapis_attente.RELACHE_J
 PROFONDEUR_FAMILLE = 5
 LABEL_CONSOLIDATION = "consolidation"
 # Les labels d'un conteneur declare vivent dans `tapis_nature` (regle
@@ -53,7 +50,7 @@ LABEL_CONSOLIDATION = "consolidation"
 LANES_DEGEL = frozenset({"myia-ai-01:CoursIA", "myia-po-2025:CoursIA-2"})
 # EPAISSE, SATURE : barrieres de FOND d'un CONTENEUR (#26973) ; PAUSE : [RELEASED] conditionnelle (#27726).
 CODES = ("HORSFLOTTE", "LABEL", "GEL", "EPAISSE", "PAUSE", "LIVREE", "MERGEE",
-         "COUVERTE", "RELACHEE", "PLAFOND", "ORIGAMI", "RECLAMEE", "SATURE")
+         "COUVERTE", "PLAFOND", "ORIGAMI", "RECLAMEE", "SATURE")
 
 _CITE_RE = re.compile(r"#(\d+)\b")
 _PART_OF_RE = re.compile(r"\bpart\s+of\s*:?\s*#(\d+)\b", re.IGNORECASE)
@@ -208,15 +205,12 @@ def _decider(e: Etat, it: dict, evts: list[Evt], ancetres: list[int], ctx: dict)
         ("LIVREE", lambda: None if ctx.get("livree_muette") else _livree(it, e, evts)),
         ("MERGEE", lambda: None if e.conteneur or e.consolidation else _mergee(
             e.numero, evts, ctx["citations"], ctx["limite"])),
-        # La pause passe AVANT les ecarts de recul (COUVERTE, RELACHEE) : une
+        # La pause passe AVANT les ecarts de recul (COUVERTE) : une
         # attente decisionnelle datee ne se ressert pas en second temps
         # (#27059), ni sous couvert d'une PR qui cite l'issue (#27726).
         ("PAUSE", lambda: tapis_attente.pause(evts, ctx)),
         ("COUVERTE", lambda: None if e.conteneur else _couverte(
             e.numero, ctx["lane"], ctx["prs_par_issue"])),
-        # Portee par les CHEMINS (#28899) puis par la LANE (#28440).
-        ("RELACHEE", lambda: tapis_attente.relachee(
-            evts, ctx["maintenant"], ctx["lane"], ctx.get("chemins"))),
         ("PLAFOND", lambda: _plafond(e, evts, ctx["filles"].get(e.numero, []),
                                      ctx["lane"], ctx["maintenant"])),
     ]
@@ -237,7 +231,7 @@ def _prs_par_issue(prs: list[dict]) -> dict[int, list[dict]]:
 
 
 def _contexte(lecture: gh_bulk.Lecture, lane: str, maintenant: datetime,
-              jours: int = 45, chemins: list[str] | None = None):
+              jours: int = 45):
     """Issues ouvertes, parents, naissances et contexte de decision -- partages
     par `etats` et la re-decision sur fil complet (#27179)."""
     ouvertes = {it["number"]: it for it in lecture.issues}
@@ -249,7 +243,6 @@ def _contexte(lecture: gh_bulk.Lecture, lane: str, maintenant: datetime,
             filles.setdefault(p, []).append((n, ouvertes[n].get("created_at")))
     ctx = {"lane": lane, "maintenant": maintenant, "citations": lecture.citations,
            "limite": maintenant - timedelta(days=jours), "filles": filles,
-           "chemins": chemins,  # demandes par le consommateur (#28899) ; None au tirage
            "prs_par_issue": _prs_par_issue(lecture.prs),
            # Les numeros encore ouverts (issues ET PRs) : la levee d'une pause
            # se mesure sur l'etat de la cible citee (#27726).
@@ -259,9 +252,9 @@ def _contexte(lecture: gh_bulk.Lecture, lane: str, maintenant: datetime,
 
 
 def etats(lecture: gh_bulk.Lecture, lane: str, maintenant: datetime,
-          jours: int = 45, chemins: list[str] | None = None) -> list[Etat]:
+          jours: int = 45) -> list[Etat]:
     """Un `Etat` par issue ouverte, decide sur la seule lecture."""
-    ouvertes, parents, filles, ctx = _contexte(lecture, lane, maintenant, jours, chemins)
+    ouvertes, parents, filles, ctx = _contexte(lecture, lane, maintenant, jours)
     nommes = {p for p in parents.values() if p is not None}
     resultat = []
     depuis = maintenant - timedelta(days=tapis_equilibre.FENETRE_J)
@@ -313,7 +306,7 @@ def graine_defaut(lane: str, maintenant: datetime) -> str:
 def _servable(e: Etat) -> bool:
     """Une issue que le tapis peut servir.
 
-    Le #27059 elargit cette notion aux ecarts de recul (COUVERTE, RELACHEE,
+    Le #27059 elargit cette notion aux ecarts de recul (COUVERTE,
     MERGEE) : quand sa definition est presente, on la suit, sinon celle
     d'avant (aucun ecart dur) -- sans quoi `ordonner` ecarterait du tour des
     issues que le tirage du #27059 entend servir."""
@@ -477,9 +470,9 @@ def main(argv: list[str] | None = None, run: gh_bulk.Run = gh_bulk.run_defaut,
     # REFUS (mesure impossible) ; retard ou module divergent DEGRADENT (0).
     fraicheur = None
     if not args.lecture:
-        from coordination import main_freshness
-        fraicheur = main_freshness.garder_et_dire(depot, allow_stale=args.allow_stale,
-                                                 echeance=echeance)
+        fraicheur = tapis_service.garde_de_fraicheur(depot, args.allow_stale, echeance)
+        if fraicheur.get("depas"):
+            print("TIRAGE DEGRADE [DEPAS_DU_TIRAGE] : le code execute differe de l'etat mesure : " + ", ".join(fraicheur["depas"]), file=sys.stderr)
         if fraicheur["refuse"]:
             return 4  # pas le repli picker : il fait rejouer le meme incident
     # Bascule (#27225) : le tirage par defaut est leger -- classement sur

@@ -42,6 +42,63 @@ ICI="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
+# --- CHEMINS WINDOWS POUR LE CAS 3 (holder, powershell.exe) ------------------
+# Sous WSL, le cas 3 appelle powershell.exe (Windows PowerShell 5.1), qui ne
+# resout PAS les chemins Linux : -File /mnt/d/.../link-verdict.ps1 echoue avec
+# « L'argument ... du parametre -File n'existe pas » (rejeu du siege WSL,
+# 30/11 : 25 PASS / 7 FAIL). Les chemins transmis a powershell.exe (-File, et
+# les variables COURSIA_LINK_BILLED_SCRIPT / COURSIA_WSL_EXE /
+# COURSIA_HOLDER_LOG / COURSIA_FAKE_WSL_LOG) sont donc convertis par
+# wslpath -w. Un /tmp de WSL devient ainsi un chemin UNC (\\wsl.localhost\...),
+# que PowerShell 5.1 lit et execute avec -File (verifie : les .ps1 UNC
+# s'executent) -- MAIS PAS avec Start-Process -PassThru sur un .cmd : voir le
+# bloc STUB_DIR ci-dessous.
+# Convertir les chemins ne suffit PAS : WSL ne transmet une variable a un
+# processus Windows que si elle est nommee dans WSLENV. Mesure po-2023 du
+# 2026-12-03 sur ce siege (trois appels a powershell.exe) :
+#   VAR=x powershell.exe ... -> $env:VAR vide (prefixe de commande inerte)
+#   export VAR=x ; powershell.exe ... -> $env:VAR vide (export inerte)
+#   VAR=x WSLENV=VAR powershell.exe ... -> $env:VAR = x
+# Sans WSLENV, le lecteur PowerShell recevait donc COURSIA_LINK_BILLED_SCRIPT
+# vide et retombait sur sa recherche de racine (probe-dir-missing), alors que
+# la surcharge etait bel et bien posee par le harnais. Les valeurs etant DEJA
+# des chemins Windows, le mode /w les transmet sans les retraduire.
+# Sous Git Bash (MSYS), WSL_DISTRO_NAME est vide : ces chemins sont deja des
+# chemins Windows, la conversion est un no-op et le $TMP courant convient.
+ICI_W="$ICI"
+TMP_W="$TMP"
+# Un export, pas un prefixe de commande : une WSLENV vide est inerte sous Git
+# Bash, et un tableau d'assignations vide place devant la commande ferait de la
+# premiere assignation une COMMANDE a executer (mesure : rc=127, « No such file
+# or directory »).
+export WSLENV="${WSLENV:-}"
+if command -v wslpath >/dev/null 2>&1 && [ -n "${WSL_DISTRO_NAME:-}" ]; then
+  ICI_W="$(wslpath -w "$ICI")"
+  TMP_W="$(wslpath -w "$TMP")"
+  stub_vars="COURSIA_LINK_BILLED_SCRIPT/w:COURSIA_WSL_EXE/w:COURSIA_HOLDER_LOG/w:COURSIA_FAKE_WSL_LOG/w"
+  WSLENV="${WSLENV:+$WSLENV:}$stub_vars"
+  # Start-Process -PassThru (hold-runner.ps1) ne rend JAMAIS la main sur un
+  # .cmd pose sur un chemin UNC : mesure du 2026-12-03, rc=124 apres 45 s sur
+  # \\wsl.localhost\Ubuntu\tmp\... alors que le meme appel sur C:\...\Temp\...
+  # rend rc=0 en 3 s et ecrit son journal. Le stub wsl et son journal vivent
+  # donc sous /mnt/c (Temp de l'hote) ; les .ps1 restent sur $TMP_W, qu'ils
+  # executent bien par UNC. Sans /mnt/c, le cas 3 est SKIP, jamais un faux vert.
+  STUB_DIR=""
+  if [ -d /mnt/c/Windows/Temp ] && [ -w /mnt/c/Windows/Temp ]; then
+    STUB_DIR="$(mktemp -d /mnt/c/Windows/Temp/coursia-harnais-28916.XXXXXX)"
+    STUB_DIR_W="$(wslpath -w "$STUB_DIR")"
+  fi
+fi
+# Le repertoire de stub est hors $TMP : ses fichiers sont nommes, puis le
+# repertoire est retire par rmdir (rien d'autre n'y a ete ecrit).
+nettoie_stub() {
+  if [ -n "${STUB_DIR:-}" ] && [ -d "$STUB_DIR" ]; then
+    rm -f "$STUB_DIR/wsl-stub.cmd" "$STUB_DIR/wsl.log"
+    rmdir "$STUB_DIR" 2>/dev/null
+  fi
+}
+trap 'nettoie_stub; rm -rf "$TMP"' EXIT
+
 : >"$TMP/pass"; : >"$TMP/fail"; : >"$TMP/skip"
 ok() { echo "$1" >>"$TMP/pass"; echo "  PASS $1"; }
 ko() { echo "$1" >>"$TMP/fail"; echo "  FAIL $1"; }
@@ -299,72 +356,16 @@ EOF
 Write-Output "UNBILLED reason=adapter=test cost=Unrestricted"
 exit 0
 EOF
-  # wsl.exe STUB : il note qu'on l'a appele, sans lancer de distro.
-  printf '@echo off\r\necho START CALLED %%*>> "%%COURSIA_FAKE_WSL_LOG%%"\r\nexit /b 0\r\n' >"$TMP/wsl-stub.cmd"
-
-  : >"$TMP/wsl.log"
-  COURSIA_LINK_BILLED_SCRIPT="$TMP/contrat-billed.ps1" \
-  COURSIA_WSL_EXE="$TMP/wsl-stub.cmd" \
-  COURSIA_HOLDER_LOG="$TMP/holder.log" \
-  COURSIA_FAKE_WSL_LOG="$TMP/wsl.log" \
-    "$POWERSHELL" -NoProfile -ExecutionPolicy Bypass -File "$ICI/hold-runner.ps1" \
-    -Distro coursia-link-guard-test >"$TMP/holder-billed.out" 2>&1
-  code=$?
-  if [ -s "$TMP/wsl.log" ]; then
-    ko "cas 3a BILLED -> le holder ne lance PAS le service (wsl stub appele : $(cat "$TMP/wsl.log"))"
-  elif [ "$code" -ne 3 ]; then
-    ko "cas 3a BILLED -> refus avec code 3 (code obtenu $code)"
-  else
-    ok "cas 3a BILLED -> le holder ne lance pas le service (code 3, wsl stub jamais appele)"
-  fi
-
-  : >"$TMP/wsl.log"
-  COURSIA_LINK_BILLED_SCRIPT="$TMP/contrat-unbilled.ps1" \
-  COURSIA_WSL_EXE="$TMP/wsl-stub.cmd" \
-  COURSIA_HOLDER_LOG="$TMP/holder.log" \
-  COURSIA_FAKE_WSL_LOG="$TMP/wsl.log" \
-    "$POWERSHELL" -NoProfile -ExecutionPolicy Bypass -File "$ICI/hold-runner.ps1" \
-    -Distro coursia-link-guard-test >"$TMP/holder-unbilled.out" 2>&1
-  if [ ! -s "$TMP/wsl.log" ]; then
-    ko "cas 3b CONTROLE UNBILLED -> le holder lance le service (rien dans le stub wsl)"
-  else
-    ok "cas 3b CONTROLE UNBILLED -> le holder lance le service (stub wsl appele)"
-  fi
-
-  # CAS 3c -- TEMOIN NEGATIF : le holder D'AVANT le correctif (telecharge
-  # depuis origin/main) lance le service meme sur un verdict BILLED. Sans ce
-  # cas, un harnais vert pourrait travaillez sur un holder qui ne protege
-  # rien : c'est le controle qui prouve que le cas 3a discriminate.
-  if git -C "$ICI" cat-file -e "origin/main:scripts/ci/docker/linux-runner/persist/hold-runner.ps1" 2>/dev/null; then
-    git -C "$ICI" show "origin/main:scripts/ci/docker/linux-runner/persist/hold-runner.ps1" >"$TMP/hold-runner-avant.ps1"
-    # La copie d'avant n'a pas les deux knobs de testabilite (chemin wsl et
-    # chemin du journal) : on les lui ajoute par sed. Le point demontrable
-    # reste intact -- elle n'a AUCUNE porte de verdict.
-    sed -i 's|\$wsl = "\$env:WINDIR\\System32\\wsl.exe"|$wsl = $env:COURSIA_WSL_EXE|' "$TMP/hold-runner-avant.ps1"
-    sed -i 's|\$log = "\$env:USERPROFILE\\\.coursia-runner\\holder.log"|$log = $env:COURSIA_HOLDER_LOG|' "$TMP/hold-runner-avant.ps1"
-    : >"$TMP/wsl.log"
-    COURSIA_LINK_BILLED_SCRIPT="$TMP/contrat-billed.ps1" \
-    COURSIA_WSL_EXE="$TMP/wsl-stub.cmd" \
-    COURSIA_HOLDER_LOG="$TMP/holder-avant.log" \
-    COURSIA_FAKE_WSL_LOG="$TMP/wsl.log" \
-      "$POWERSHELL" -NoProfile -ExecutionPolicy Bypass -File "$TMP/hold-runner-avant.ps1" \
-      -Distro coursia-link-guard-test >"$TMP/holder-avant.out" 2>&1
-    if [ -s "$TMP/wsl.log" ]; then
-      ok "cas 3c TEMOIN NEGATIF -> le holder d'avant le correctif lance bien le service sur BILLED (le cas 3a discrimine)"
-    else
-      ko "cas 3c TEMOIN NEGATIF -> le holder d'avant le correctif n'a pas lance le service : le cas 3a ne prouve rien"
-    fi
-  else
-    skip "cas 3c temoin negatif : version d'avant le correctif introuvable (origin/main indisponible)"
-  fi
 
   # CAS 3d -- le lecteur PowerShell plie le « reste » comme le lecteur bash :
   # la ligne SANS le mot. L'ancienne forme ($ligne.Substring($ligne.IndexOf(
   # $mot))) gardait le mot et imprimait « BILLED BILLED reason=... » : deux
   # lecteurs d'un meme contrat ne peuvent pas plier differemment.
+  # Ce cas ne depend pas du stub wsl : il est joue meme si celui-ci ne peut
+  # pas etre pose.
   : >"$TMP/reader-ps.out"
-  COURSIA_LINK_BILLED_SCRIPT="$TMP/contrat-billed.ps1" \
-    "$POWERSHELL" -NoProfile -ExecutionPolicy Bypass -File "$ICI/link-verdict.ps1" \
+  COURSIA_LINK_BILLED_SCRIPT="$TMP_W/contrat-billed.ps1" \
+    "$POWERSHELL" -NoProfile -ExecutionPolicy Bypass -File "$ICI_W/link-verdict.ps1" \
     >"$TMP/reader-ps.out" 2>&1
   code=$?
   if [ "$code" -ne 3 ]; then
@@ -376,6 +377,109 @@ EOF
   else
     ok "cas 3d lecteur PowerShell -> BILLED reason=... (mot non duplique)"
   fi
+
+  # Depuis WSL, le stub wsl et son journal sont poses sur un chemin Windows
+  # local (STUB_DIR, sous /mnt/c/Windows/Temp) : Start-Process -PassThru ne
+  # rend pas la main sur un .cmd UNC. Sous Git Bash, le $TMP courant convient.
+  STUB="${STUB_DIR:-$TMP}"
+  STUB_W="${STUB_DIR_W:-$TMP}"
+  if [ -n "${WSL_DISTRO_NAME:-}" ] && [ -z "$STUB_DIR" ]; then
+    skip "cas 3a/3b/3c -- stub wsl : aucun Temp Windows accessible sous /mnt/c (Start-Process gelerait sur un .cmd UNC)"
+  else
+  # wsl.exe STUB : il note qu'on l'a appele, sans lancer de distro.
+  printf '@echo off\r\necho START CALLED %%*>> "%%COURSIA_FAKE_WSL_LOG%%"\r\nexit /b 0\r\n' >"$STUB/wsl-stub.cmd"
+
+  : >"$STUB/wsl.log"
+  COURSIA_LINK_BILLED_SCRIPT="$TMP_W/contrat-billed.ps1" \
+  COURSIA_WSL_EXE="$STUB_W/wsl-stub.cmd" \
+  COURSIA_HOLDER_LOG="$TMP_W/holder.log" \
+  COURSIA_FAKE_WSL_LOG="$STUB_W/wsl.log" \
+    "$POWERSHELL" -NoProfile -ExecutionPolicy Bypass -File "$ICI_W/hold-runner.ps1" \
+    -Distro coursia-link-guard-test >"$TMP/holder-billed.out" 2>&1
+  code=$?
+  if [ -s "$STUB/wsl.log" ]; then
+    ko "cas 3a BILLED -> le holder ne lance PAS le service (wsl stub appele : $(cat "$STUB/wsl.log"))"
+  elif [ "$code" -ne 3 ]; then
+    ko "cas 3a BILLED -> refus avec code 3 (code obtenu $code)"
+  else
+    ok "cas 3a BILLED -> le holder ne lance pas le service (code 3, wsl stub jamais appele)"
+  fi
+
+  : >"$STUB/wsl.log"
+  COURSIA_LINK_BILLED_SCRIPT="$TMP_W/contrat-unbilled.ps1" \
+  COURSIA_WSL_EXE="$STUB_W/wsl-stub.cmd" \
+  COURSIA_HOLDER_LOG="$TMP_W/holder.log" \
+  COURSIA_FAKE_WSL_LOG="$STUB_W/wsl.log" \
+    "$POWERSHELL" -NoProfile -ExecutionPolicy Bypass -File "$ICI_W/hold-runner.ps1" \
+    -Distro coursia-link-guard-test >"$TMP/holder-unbilled.out" 2>&1
+  if [ ! -s "$STUB/wsl.log" ]; then
+    ko "cas 3b CONTROLE UNBILLED -> le holder lance le service (rien dans le stub wsl)"
+  else
+    ok "cas 3b CONTROLE UNBILLED -> le holder lance le service (stub wsl appele)"
+  fi
+
+  # CAS 3c -- TEMOIN NEGATIF : le holder D'AVANT le correctif lance le
+  # service meme sur un verdict BILLED. Sans ce cas, un harnais vert pourrait
+  # travailler sur un holder qui ne protege rien : c'est le controle qui
+  # prouve que le cas 3a discrimine.
+  #
+  # La source est EPINGLEE au parent du commit de fusion de la PR #28960
+  # (a29a990fe42^ = 79ac58a345ca), pas relue sur origin/main : depuis la
+  # fusion, origin/main porte le holder corrige, et le temoin ne discriminait
+  # plus (mesure du 2026-12-03 sur main : 28 PASS / 1 FAIL, le FAIL etant ce
+  # cas 3c). Un clone superficiel sans cet objet rend SKIP, jamais un faux vert.
+  #
+  # La lecture se fait depuis le depot courant quand il repond, sinon depuis un
+  # depot TEMPORAIRE qui recupere le commit par SHA. Cette voie est la seule qui
+  # marche depuis WSL dans un worktree cree sous Windows : le fichier .git y
+  # contient un chemin Windows absolu, que le git Linux resout comme un chemin
+  # relatif (« fatal: not a git repository: /mnt/d/Dev/CoursIA-28916h/
+  # D:/Dev/CoursIA/.git/worktrees/Coursia-28916h », mesure 2026-12-03). Le
+  # .git partage n'est JAMAIS reecrit : le depot temporaire est detruit avec
+  # $TMP. Le parent est EPINGLE par SHA complet, verifie contre le commit de
+  # fusion : « git rev-parse a29a990fe42^ » =
+  # 79ac58a345caa230b461bab97c0c37c719617ba2. Le SHA complet est necessaire a
+  # la voie distante : git fetch ne resout PAS un SHA abrege (mesure du
+  # 2026-12-03 : « couldn't find remote ref a29a990fe42 », rc=128, contre
+  # fetch rc=0 sur le SHA complet).
+  ref_avant='79ac58a345caa230b461bab97c0c37c719617ba2'
+  git_src="$ICI"
+  if ! git -C "$git_src" cat-file -e "$ref_avant:scripts/ci/docker/linux-runner/persist/hold-runner.ps1" 2>/dev/null; then
+    git_src="$TMP/depot-temoin"
+    mkdir -p "$git_src"
+    if git -C "$git_src" init -q 2>/dev/null \
+      && git -C "$git_src" fetch -q --depth=1 --filter=blob:none \
+        https://github.com/jsboige/CoursIA.git "$ref_avant" 2>/dev/null \
+      && git -C "$git_src" cat-file -e "$ref_avant:scripts/ci/docker/linux-runner/persist/hold-runner.ps1" 2>/dev/null; then
+      :
+    else
+      git_src=""
+    fi
+  fi
+  if [ -n "$git_src" ]; then
+    git -C "$git_src" show "$ref_avant:scripts/ci/docker/linux-runner/persist/hold-runner.ps1" >"$TMP/hold-runner-avant.ps1"
+    # La copie d'avant n'a pas les deux knobs de testabilite (chemin wsl et
+    # chemin du journal) : on les lui ajoute par sed. Le point demontrable
+    # reste intact -- elle n'a AUCUNE porte de verdict.
+    sed -i 's|\$wsl = "\$env:WINDIR\\System32\\wsl.exe"|$wsl = $env:COURSIA_WSL_EXE|' "$TMP/hold-runner-avant.ps1"
+    sed -i 's|\$log = "\$env:USERPROFILE\\\.coursia-runner\\holder.log"|$log = $env:COURSIA_HOLDER_LOG|' "$TMP/hold-runner-avant.ps1"
+    : >"$STUB/wsl.log"
+    COURSIA_LINK_BILLED_SCRIPT="$TMP_W/contrat-billed.ps1" \
+    COURSIA_WSL_EXE="$STUB_W/wsl-stub.cmd" \
+    COURSIA_HOLDER_LOG="$TMP_W/holder-avant.log" \
+    COURSIA_FAKE_WSL_LOG="$STUB_W/wsl.log" \
+      "$POWERSHELL" -NoProfile -ExecutionPolicy Bypass -File "$TMP_W/hold-runner-avant.ps1" \
+      -Distro coursia-link-guard-test >"$TMP/holder-avant.out" 2>&1
+    if [ -s "$STUB/wsl.log" ]; then
+      ok "cas 3c TEMOIN NEGATIF -> le holder d'avant le correctif lance bien le service sur BILLED (le cas 3a discrimine)"
+    else
+      ko "cas 3c TEMOIN NEGATIF -> le holder d'avant le correctif n'a pas lance le service : le cas 3a ne prouve rien"
+    fi
+  else
+    skip "cas 3c temoin negatif : version d'avant le correctif introuvable ($ref_avant absent -- clone superficiel, git WSL sans acces au .git Windows du worktree, ou reseau indisponible)"
+  fi
+
+  fi  # fin du garde STUB_DIR (stub wsl sur un chemin Windows local)
 fi
 
 # --- CAS 4 : LE LANCEUR EST FAIL-CLOSED ----------------------------------

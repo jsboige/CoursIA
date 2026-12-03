@@ -129,6 +129,8 @@ from pathlib import Path
 from grain_tag import extract_lane, lane_marker_residues
 from claim_cap_advice import cap_action_line, open_daughters
 from pr_catalogue import est_catalogue
+# Predicat de discrimination levee B.0 / arbitrage de claim (#30136).
+from lift_grammar import est_levee_b0
 
 # Provenance Git des tetes de PR (#21436) -- see scripts/pr_provenance.py.
 import pr_provenance
@@ -826,6 +828,14 @@ def _parse_claim_events(comment: dict,
         else:
             action = "close"
         paths = _extract_paths_clause(line) if line else None
+        # #30136 -- une `[OVERRIDE]` de LEVEE B.0 n'est pas un acte de claim :
+        # lue comme un arbitrage epic-wide, elle verrouillait toute la surface
+        # aux autres lanes (5 PRs ouvertes bloquees au 03/12). Le predicat
+        # (`scripts/lift_grammar.py`) est fail-CLOSED : sans preuve (surface
+        # PR + absence de clause `paths:` + forme de levee dans la tete), le
+        # marqueur reste un arbitrage et son effet est conserve.
+        if marker in _OVERRIDE and est_levee_b0(masked_body, url, paths):
+            continue
         # #12320 -- [DELIVERED] carries an optional `PR #N` reference on the
         # same marker line. Parse it here so downstream consumers (the JSON
         # summary, future v2 conditional logic) can read the PR number without
@@ -5649,12 +5659,15 @@ def epic_visit_cap(payload: dict, *, now: datetime | None = None,
     return verdict
 
 
-def _qualification_grain(payload: dict, my_lane: str, now: datetime | None = None,
-                         chemins: list[str] | None = None) -> tuple[str, str] | None:
+def _qualification_grain(payload: dict, my_lane: str, now: datetime | None = None) -> tuple[str, str] | None:
     """Shim : la qualification du grain est portee par `coordination.tapis_qualification_fil`
-    (module dedie) ; `chemins` = les `--paths` de l'appelant, lus par la remise de main (#28899)."""
+    (module dedie).
+
+    Les `--paths` de l'appelant n'y entrent PLUS : la seule regle de la
+    qualification qui les lisait -- la remise de main, bornee a sa clause
+    `paths:` (#28899) -- est retiree le 30/11 (#27726)."""
     from coordination import tapis_qualification_fil  # import tardif : pas de cycle
-    return tapis_qualification_fil.qualification_grain(payload, my_lane, now, chemins)
+    return tapis_qualification_fil.qualification_grain(payload, my_lane, now)
 
 
 def _run_check(payload: dict, my_lane: str, stale_threshold=None,
@@ -5727,7 +5740,7 @@ def _run_check(payload: dict, my_lane: str, stale_threshold=None,
     # qualification n'est ni reclame ni edite. La decision vient du meme
     # organe que le tirage (`tapis_rapide.etats`), applique au FIL COMPLET
     # que cette lecture a deja rendu -- pas d'appel reseau supplementaire.
-    code_motif = _qualification_grain(payload, my_lane, now, my_paths)
+    code_motif = _qualification_grain(payload, my_lane, now)
     if code_motif:
         code, motif = code_motif
         print(f"[QUALIFICATION] {code} : {motif} -- grain non qualifie : "
@@ -5892,6 +5905,9 @@ def _run_check(payload: dict, my_lane: str, stale_threshold=None,
     # `my_scope` garde le perimetre livre pour la confrontation aux claims des
     # autres lanes : seule la jambe PR-ouverte change de perimetre.
     open_pr_scope = _open_pr_leg_scope(my_paths, mine)
+    # #29837 -- le perimetre LARGE du claim actif, pour un conflit nomme
+    # (information) quand un `--paths` explicite a restreint la jambe.
+    wide_scope = _open_pr_leg_wide_scope(my_paths, mine)
     if (check_open_pr_paths and mine is not None and mine.get("locked")
             and mine.get("paths")):
         print(
@@ -5903,10 +5919,17 @@ def _run_check(payload: dict, my_lane: str, stale_threshold=None,
             file=sys.stderr,
         )
     open_pr_collisions: list[PathCollision] = []
+    wide_collisions: list[PathCollision] = []
     if check_open_pr_paths and open_pr_scope:
         try:
             open_pr_collisions, _own = _compute_open_pr_collisions(
                 open_pr_scope, my_lane)
+            if wide_scope:
+                # #29837 -- la liste des PRs ouvertes est memoisee en
+                # processus : cette seconde lecture ne coute pas un appel
+                # `gh` de plus.
+                wide_collisions, _own_wide = _compute_open_pr_collisions(
+                    wide_scope, my_lane)
         except OpenPrsIncompleteError as exc:
             # #21742 -- l'enumeration des PRs ouvertes n'a pas pu etre
             # completee : ce CLEAR ne dit rien des PRs OUVERTES, comme le
@@ -6581,6 +6604,13 @@ def _run_check(payload: dict, my_lane: str, stale_threshold=None,
         # le claim propre est une tranche livree et mergee : sans cette cle,
         # un `open_pr_collisions: []` ne dit pas sur quels chemins il porte.
         "open_pr_scope": open_pr_scope,
+        # #29837 -- le perimetre LARGE du claim actif, et les conflits
+        # detectes la-dessus : ils sont NOMMES (stderr), pas bloquants.
+        # Sans ces deux cles, un `open_pr_collisions: []` ne dirait pas que
+        # la jambe a ete restreinte a l'intention immediate.
+        "open_pr_wide_scope": wide_scope,
+        "open_pr_wide_collisions": [
+            _serialise_path_collision(c) for c in wide_collisions],
         # #14300 -- the IMPLICIT leg's finding, same single-report contract
         # as open_pr_collisions above. Non-empty routes the verdict below
         # to `IMPLICIT` at exit 3 -- distinct from claim-BLOCKED (exit 1)
@@ -6941,6 +6971,25 @@ def _run_check(payload: dict, my_lane: str, stale_threshold=None,
         # historiquement liee.
         print("\n".join(lines), file=sys.stderr)
         return 2
+    # #29837 -- le conflit HORS `--paths` est NOMME, pas bloquant : la jambe
+    # PR-ouverte est restreinte a l'intention immediate (les `--paths` de
+    # l'appel), mais la lane doit voir qu'une PR d'une autre lane touche un
+    # fichier qu'elle revendique encore dans son claim actif.
+    if wide_collisions:
+        lines = [
+            f"\nINFO: {len(wide_collisions)} PR(s) ouverte(s) d'autres lanes "
+            f"touchent des fichiers de VOTRE claim actif, HORS des `--paths` "
+            f"de cet appel. La jambe PR-ouverte est restreinte a vos "
+            f"`--paths` (intention immediate de la tranche, #29837) : ce "
+            f"conflit n'est PAS un blocage, mais il est a surveiller.",
+            "",
+        ]
+        for c in wide_collisions:
+            lines.append(
+                f"  - #{c.number} lane={c.lane or 'UNREADABLE'} "
+                f"head={c.headRefName} files=[{', '.join(c.files)}] -- {c.title}"
+            )
+        print("\n".join(lines), file=sys.stderr)
     # #14300 -- IMPLICIT: an OPEN PR of another lane references this issue
     # while no [CLAIMED] marker exists. Distinct verdict by mandate: the
     # occupation is real (code is already pushed on the other lane's
@@ -7929,11 +7978,52 @@ def _open_pr_leg_scope(
     `locked` : le travail est en vol, son perimetre reste confronte.
 
     Rend None quand il ne reste aucun chemin : la jambe est alors sans objet.
+
+    #29837 -- un `--paths` EXPLICITE exprime l'intention IMMEDIATE de la
+    tranche : il RESTREINT la jambe PR-ouverte a lui-meme. L'union avec la
+    clause `paths:` du claim actif (introduite par #18341) elargissait le
+    perimetre demande : une PR d'une autre lane sur un fichier DU claim mais
+    HORS `--paths` bloquait l'appel, alors que le chemin demande etait
+    libre. Mesure (2026-12-01, issue #29837) : reproduction sur #29608,
+    `rc=2` et `BLOCKED` citant #29539 et #29629, dont aucun des deux
+    fichiers n'etait dans le `--paths` demande.
+
+    La portee LARGE n'est pas perdue : `_open_pr_leg_wide_scope` la rend
+    pour un conflit NOMME (information, pas blocage), et la jambe
+    claim-vs-claim continue de confronter le claim de la lane aux claims
+    ACTIFS des autres lanes -- l'autre lane reste bloquee de son cote.
     """
     mine_paths = (mine.get("paths") if mine else None) or []
     if mine is not None and mine.get("locked"):
         mine_paths = []
-    return list(dict.fromkeys((my_paths or []) + list(mine_paths))) or None
+    if my_paths:
+        # `--paths` explicite : la jambe ne porte QUE sur lui.
+        return list(dict.fromkeys(my_paths))
+    return list(dict.fromkeys(mine_paths)) or None
+
+
+def _open_pr_leg_wide_scope(
+    my_paths: list[str] | None,
+    mine: ClaimEvent | None,
+) -> list[str] | None:
+    """Perimetre LARGE du claim actif, pour un conflit NOMME (#29837).
+
+    Rend la clause `paths:` du claim actif lorsqu'un `--paths` explicite a
+    restreint la jambe PR-ouverte a lui-meme. Le conflit detecte la-dessus
+    n'est pas bloquant -- il est hors du perimetre demande -- mais il est
+    nomme : la lane sait qu'une PR d'une autre lane touche un fichier
+    qu'elle revendique encore.
+
+    Rend None quand rien ne sort du perimetre etroit (rien a nommer).
+    """
+    if not my_paths:
+        return None
+    mine_paths = (mine.get("paths") if mine else None) or []
+    if mine is not None and mine.get("locked"):
+        mine_paths = []
+    etroits = set(my_paths)
+    large = [p for p in dict.fromkeys(mine_paths) if p not in etroits]
+    return large or None
 
 
 def _compute_open_pr_collisions(
