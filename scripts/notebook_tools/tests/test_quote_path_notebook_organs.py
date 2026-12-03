@@ -51,11 +51,9 @@ _INVARIANT_DIRS = [
     SCRIPTS_ROOT / "lean",
     SCRIPTS_ROOT / "coordination",
 ]
-# Les organes isoles a la racine de scripts/, hors repertoire dedie.
-_ROOT_ORGANS = [
-    SCRIPTS_ROOT / "check_docs_links.py",
-    SCRIPTS_ROOT / "orphan_branch_scan.py",
-]
+# La racine de `scripts/` n'est pas une liste d'organes : elle est parcourue
+# en entier par `_invariant_files()` (#28809). Une liste de noms y avait deja
+# laisse deux fichiers dehors.
 # Repertoires sans source (bytecode, environnements) : pas des organes.
 _SKIP_DIRS = {"__pycache__", "venv", ".venv", "node_modules"}
 
@@ -72,7 +70,11 @@ def _invariant_files():
             files.extend(sorted(
                 p for p in base.rglob("*.py")
                 if not any(part in _SKIP_DIRS for part in p.parts)))
-    files.extend(p for p in _ROOT_ORGANS if p.exists())
+    # La RACINE de `scripts/` est parcourue aussi : l'acceptation de #28809 la
+    # nomme comme un repertoire a part entiere, pas comme deux organes choisis.
+    files.extend(sorted(
+        p for p in SCRIPTS_ROOT.glob("*.py")
+        if not any(part in _SKIP_DIRS for part in p.parts)))
     return files
 
 # #28809 : `anti_entropy_register.py` declare ses commandes en TUPLES, executees
