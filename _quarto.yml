@@ -3352,7 +3352,7 @@ site:
         text: "Documentation"
       - href: docs/parcours.qmd
         text: "Parcours"
-      - href: sciences-et-calcul.qmd
+      - href: MyIA.AI.Notebooks/SciencesCalcul/index.qmd
         text: "Sciences et calcul"
       - href: docs/curriculum/prerequis.qmd
         text: "Prérequis"
