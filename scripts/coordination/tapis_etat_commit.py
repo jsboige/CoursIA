@@ -18,10 +18,21 @@ from __future__ import annotations
 
 from pathlib import Path
 
+#: Le chemin qui reconnait un checkout CoursIA (un `.git` seul ne suffit pas).
+MARQUEUR_CHECKOUT = Path("scripts") / "coordination" / "tapis_rapide.py"
+
 
 def depot() -> Path:
     """La racine du depot qui porte le code (scripts/coordination/ -> racine)."""
     return Path(__file__).resolve().parents[2]
+
+
+def checkout_de_lancement() -> Path | None:
+    """Le checkout du LANCEMENT (checkout CoursIA), sans processus (#30112)."""
+    for candidat in (Path.cwd(), *Path.cwd().parents):
+        if (candidat / ".git").exists():
+            return candidat if (candidat / MARQUEUR_CHECKOUT).is_file() else None
+    return None
 
 
 def _git_dir(root: Path) -> Path | None:
