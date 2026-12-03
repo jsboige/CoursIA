@@ -14,11 +14,14 @@ from typing import Any, Dict, List, Optional
 # sur `sys.path`.
 from .state import ProofState, ProofStrategy
 
-try:
-    from lean_runner import LeanRunner, LeanResult
-except ImportError:
-    LeanRunner = None
-    LeanResult = None
+# `lean_runner.py` est une dependance DURE du paquet, importee sans garde
+# ici comme dans `agents.py` : sans lui, `import lean09_sk` echoue en
+# `ModuleNotFoundError` de toute facon (`agents.py` est importe avant
+# `plugins.py` par `__init__.py`). Le `try/except ImportError` qui vivait ici
+# laissait croire a un repli qui n'existait pas (review Hermes #29450, delta
+# du 03/12 : code mort). Le choix d'une dependance dure est celui assume le
+# 01/12 -- le paquet n'a pas de sens sans son runner.
+from lean_runner import LeanRunner, LeanResult
 
 # Import sans effet de bord : sur un poste sans `semantic_kernel`, le paquet
 # s'importe quand meme et `kernel_function` devient un decorateur neutre.
