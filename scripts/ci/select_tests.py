@@ -120,7 +120,7 @@ def _git_tracked_files(root: Path) -> list[Path] | None:
     sans git (fixtures de test).
     """
     proc = subprocess.run(
-        ["git", "-C", str(root), "rev-parse", "--show-toplevel"],
+        ["git", "-C", str(root), "-c", "core.quotePath=false", "rev-parse", "--show-toplevel"],
         capture_output=True, text=True, encoding="utf-8", errors="replace",
     )
     if proc.returncode != 0:
@@ -133,7 +133,7 @@ def _git_tracked_files(root: Path) -> list[Path] | None:
     if toplevel != root.resolve():
         return None
     proc = subprocess.run(
-        ["git", "-C", str(root), "ls-files", "--", "*.py"],
+        ["git", "-C", str(root), "-c", "core.quotePath=false", "ls-files", "--", "*.py"],
         capture_output=True, text=True, encoding="utf-8", errors="replace",
     )
     if proc.returncode != 0:
@@ -371,7 +371,7 @@ def select(root: Path, changed: list[str]) -> Selection:
 
 def changed_from_git(root: Path, diff_range: str) -> list[str]:
     """Fichiers modifies par la plage de commits donnee."""
-    cmd = ["git", "-C", str(root), "diff", "--name-only", diff_range]
+    cmd = ["git", "-C", str(root), "-c", "core.quotePath=false", "diff", "--name-only", diff_range]
     proc = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
     if proc.returncode != 0:
         raise RuntimeError((proc.stderr or proc.stdout or "git diff a echoue").strip())
