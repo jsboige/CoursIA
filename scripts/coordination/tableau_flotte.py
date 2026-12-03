@@ -24,6 +24,12 @@ Il n'ecrit rien : il imprime du markdown, que le coordinateur poste.
 Usage :
     python scripts/coordination/tableau_flotte.py --belt-json belt.json
     python scripts/coordination/tableau_flotte.py --prs-json prs.json --belt-json belt.json --now 2026-12-01T20:00:00Z
+    python scripts/coordination/tableau_flotte.py --prs-json prs.json --belt-json belt.json --hors-flotte 24913,26628 --now 2026-12-01T20:00:00Z
+
+En rejeu (`--prs-json`), les exemptions hors flotte ne sont pas lues par `gh` : elles
+doivent etre passees par `--hors-flotte` (numeros d'issues separes par des virgules).
+Sans ce drapeau en rejeu, aucune exemption n'est appliquee et une issue exemptee
+s'affiche comme `libre` ou portee par sa lane.
 """
 from __future__ import annotations
 
@@ -221,11 +227,19 @@ def _dernier_draw() -> dict | None:
     return json.loads(Path(fichiers[-1]).read_text(encoding="utf-8"))
 
 
+def _nums(chaine: str) -> set[int]:
+    """`24913,26628` -> {24913, 26628} ; argparse rapporte proprement un nombre mal ecrit."""
+    return {int(n) for n in chaine.split(",") if n.strip()}
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--belt-json", required=True, help="sortie de tapis_simple.py tirer --json")
     p.add_argument("--draw-json", help="enregistrement belt_queues (defaut : le dernier draw-*.json)")
     p.add_argument("--prs-json", help="liste de PR deja lue (sinon : gh pr list)")
+    p.add_argument("--hors-flotte", type=_nums,
+                   help="issues hors flotte (#17713), separees par des virgules ; "
+                        "en rejeu --prs-json, sans ce drapeau aucune exemption n'est appliquee")
     p.add_argument("--now", help="instant de reference ISO (defaut : maintenant UTC)")
     p.add_argument("--top", type=int, default=25)
     a = p.parse_args(argv)
@@ -237,8 +251,12 @@ def main(argv: list[str] | None = None) -> int:
     draw = (json.loads(Path(a.draw_json).read_text(encoding="utf-8"))
             if a.draw_json else _dernier_draw())
     grains = belt.get("grains") or []
-    exemptes = (set() if a.prs_json
-                else _hors_flotte([g["numero"] for g in grains[:a.top] if "numero" in g]))
+    if a.hors_flotte is not None:
+        exemptes = a.hors_flotte
+    elif a.prs_json:
+        exemptes = set()
+    else:
+        exemptes = _hors_flotte([g["numero"] for g in grains[:a.top] if "numero" in g])
     print(rendre(compter(prs, maintenant), grains, lanes_en_file(draw), maintenant,
                  a.top, belt.get("couverture"), exemptes))
     return 0
