@@ -4,9 +4,9 @@ pagetitle: "Search - Algorithmes de Recherche et Programmation par Contraintes"
 
 <!-- CATALOG-STATUS
 series: Search
-pedagogical_count: 207
-breakdown: Part1-Foundations=63, Part3-Cas-pratiques=60, Part4-Metaheuristics=39, Part5-Frontieres=23, Part2-CSP=22
-maturity: BETA=202, ALPHA=5
+pedagogical_count: 225
+breakdown: Part1-Foundations=71, Part3-Cas-pratiques=62, Part4-Metaheuristics=41, Part2-CSP=27, Part5-Frontieres=24
+maturity: BETA=219, ALPHA=6
 -->
 
 [← Notebooks](../README.md) | [↑ ..](../README.md) | [→ SymbolicAI](../SymbolicAI/README.md)
@@ -54,7 +54,7 @@ Au-delà de la méthodologie, cette série couvre des **applications réelles** 
 
 ### Phase 1 : Fondements de la recherche (Part 1, notebooks 1-7, ~7h)
 
-Le parcours commence par Search-1 (StateSpace) qui formalise les problèmes sous forme (S, s0, A, T, G) et Search-2 (Uninformed) qui couvre BFS, DFS, UCS et IDDFS. Search-3 (Informed) introduit les heuristiques et A\*, le cœur de la recherche guidée. Search-4 (LocalSearch) pivote vers l'optimisation locale (Hill Climbing, Simulated Annealing, Tabu Search), et Search-5 (GeneticAlgorithms) généralise avec les algorithmes évolutionnaires. Search-6 (AdversarialSearch) explore la recherche dans les jeux (Minimax, Alpha-Beta), et Search-7 (MCTS) va jusqu'à Monte Carlo Tree Search et les approches AlphaGo. À l'issue de cette phase, vous maîtrisez les trois grands paradigmes : exploration systématique, optimisation locale, et recherche dans les jeux.
+Le parcours commence par Search-1 (StateSpace) qui formalise les problèmes sous forme (S, s0, A, T, G) et Search-2 (Uninformed) qui couvre BFS, DFS, UCS et IDDFS. Search-3 (Informed) introduit les heuristiques et A\*, le cœur de la recherche guidée. Search-4 (LocalSearch) pivote vers l'optimisation locale (Hill Climbing, Simulated Annealing, Tabu Search), et Search-5 (GeneticAlgorithms) généralise avec les algorithmes évolutionnaires, écrits à la main avant d'être délégués aux bibliothèques DEAP et PyGAD (Search-5c), puis appliqués au voyageur de commerce et mesurés contre un solveur exact (Search-5d), avec les stratégies d'évolution naturelle pour voisin (Search-5b). Search-6 (AdversarialSearch) explore la recherche dans les jeux (Minimax, Alpha-Beta), et Search-7 (MCTS) va jusqu'à Monte Carlo Tree Search et les approches AlphaGo. À l'issue de cette phase, vous maîtrisez les trois grands paradigmes : exploration systématique, optimisation locale, et recherche dans les jeux.
 
 ### Phase 2 : Programmation par contraintes (Part 2, CSP 1-6, ~6h)
 
@@ -94,6 +94,9 @@ Chaque notebook introduit un concept ou algorithme spécifique. Le tableau ci-de
 | 3 | Informed | Heuristiques admissibles et A\* : guider la recherche vers la solution |
 | 4 | LocalSearch | Abandonner la garantie pour l'efficacité : paysages de fitness et optima locaux |
 | 5 | GeneticAlgorithms | Populations, crossover, mutation : l'évolution comme métaheuristique — **piège déceptif Goldberg k-trap (k=4, L=20) [#6849]** : hill-climber bloqué 17/20, AG 20/20 via croisement |
+| 5b | NaturalEvolutionStrategies | Faire évoluer une **distribution** plutôt qu'une population : xNES et SNES, invariance par rotation, lien au rang-μ de CMA-ES |
+| 5c | Bibliotheques-Evolutives | Ce que DEAP et PyGAD décident à la place de l'auteur : registre d'opérateurs contre constructeur à paramètres, mesuré sur OneMax et Rastrigin 5D |
+| 5d | TSP-Solveurs-Exacts | Le voyageur de commerce par algorithme génétique (permutation, PMX, PyGAD), mesuré contre un solveur exact par énumération de 8 à 10 villes |
 | 6 | AdversarialSearch | Minimax, Alpha-Beta : chercher dans les jeux à deux joueurs |
 | 7 | MCTS-And-Beyond | Monte Carlo Tree Search et la révolution AlphaGo (MCTS + DQN) |
 | 8 | DancingLinks | Couverture exacte de Knuth : une structure de données transforme un algorithme |
@@ -178,7 +181,7 @@ Un problème formalisé `(S, s0, A, T, G)`, un état initial, des opérateurs �
 
 | # | Notebook | Durée | Contenu | Source |
 |---|----------|-------|---------|--------|
-| 1 | [App-34-15Puzzle-Admissible-Astar-Python](Part3-Cas-pratiques/App-34-15Puzzle-Admissible-Astar-Python.ipynb) | ~45 min | 15-puzzle : A\* et heuristiques admissibles **mesurées** (Manhattan vs linear conflict), résolvabilité par parité des inversions, contraste avec un glouton sous-optimal | Nouveau |
+| 1 | [App-26-15Puzzle-Admissible-Astar-Python](Part3-Cas-pratiques/App-26-15Puzzle-Admissible-Astar-Python.ipynb) | ~45 min | 15-puzzle : A\* et heuristiques admissibles **mesurées** (Manhattan vs linear conflict), résolvabilité par parité des inversions, contraste avec un glouton sous-optimal | Nouveau |
 
 ---
 
@@ -200,7 +203,7 @@ Search-4  LocalSearch           CSP-5  Optimization  ───>  App-10 Portfoli
     └──> Search-5 (Genetic)    CSP-6  Hybridization ───>  LLM+CSP
             │                       │
             └──> Search-11 (Meta)   └──> Part3-Cas-pratiques/ App-9 EdgeDetection
-                                        Part3-Cas-pratiques/ App-34 15-puzzle
+                                        Part3-Cas-pratiques/ App-26 15-puzzle
 
 Search-8  Dancing Links    ───>  App-11 Picross, Sudoku-05 DLX
 Search-9  Linear Programming ─>  CSP-5 Optimization   ───>  App-10 Portfolio
@@ -221,7 +224,7 @@ CSP-8  Temporal            ───> Temporal Planning, STP
 
 ## Parité .NET ⇄ Python
 
-Cette série est née **Python d'abord** pour son cœur pédagogique (recherche, CSP, applications), avec la [Partie 4 — métaheuristiques composables](Part4-Metaheuristics/README.md) comme territoire .NET natif (au-dessus de MetaGeneticSharp). Le **marathon parité [EPIC #4956](https://github.com/jsboige/CoursIA/issues/4956)** (juin–juillet 2026) a ensuite généralisé le binôme `Python ⇄ C#` à l'ensemble du cœur curriculaire : jumeaux C# des fondements (Part 1), de la programmation par contraintes (Part 2), de la recherche heuristique avancée et de 20 cas d'application. Depuis, des compagnons et audits App-21 à App-33 ont enrichi le dossier des applications — la galerie pédagogique (App-21 à App-27) et les audits de garanties devenus la [Partie 5 — frontières](Part5-Frontieres/README.md) ; le tableau distingue donc le cœur en binômes de l'inventaire actuel, dont les volumes sont portés par le catalogue (`CATALOG-STATUS`).
+Cette série est née **Python d'abord** pour son cœur pédagogique (recherche, CSP, applications), avec la [Partie 4 — métaheuristiques composables](Part4-Metaheuristics/README.md) comme territoire .NET natif (au-dessus de MetaGeneticSharp). Le **marathon parité [EPIC #4956](https://github.com/jsboige/CoursIA/issues/4956)** (juin–juillet 2026) a ensuite généralisé le binôme `Python ⇄ C#` à l'ensemble du cœur curriculaire : jumeaux C# des fondements (Part 1), de la programmation par contraintes (Part 2), de la recherche heuristique avancée et de 20 cas d'application. Depuis, des compagnons et audits App-21 à App-25 ont enrichi le dossier des applications — la galerie pédagogique (App-21 à App-24) et les audits de garanties devenus la [Partie 5 — frontières](Part5-Frontieres/README.md) ; le tableau distingue donc le cœur en binômes de l'inventaire actuel, dont les volumes sont portés par le catalogue (`CATALOG-STATUS`).
 
 ### Couverture actuelle
 
@@ -230,7 +233,7 @@ Cette série est née **Python d'abord** pour son cœur pédagogique (recherche,
 | [Part1-Foundations](Part1-Foundations/) | 23 (Search-1 à Search-11, Search-2b, Search-2c, Search-03b à Search-03e, Search-09b à Search-09c, Search-11c, Search-11d, Search-12a, Search-13a) | Python (22) + C# natif (Search-2c QuikGraph) | **15 jumeaux C#** (Search-1 à 11, 2b, 03b/03c/03d) + déclinaison deep-dive **Search-11b** (Métaheuristiques, 4 volets) |
 | [Part2-CSP](Part2-CSP/) | 9 (CSP-1 à CSP-9) | Python + .NET | **9 binômes complets** — marathon achevé, voir [bilan final](#marathon-epic-4956) |
 | [Part4-Metaheuristics](Part4-Metaheuristics/) | 35 (25 à la racine + 10 dans `MGS-vs-mealpy/`) | C# / .NET (natif) | Prolonge Search-5 / Search-11 (Python) sous l'angle ingénierie |
-| [Part3-Cas-pratiques](Part3-Cas-pratiques/) | 20 cas cœur (App-1 à App-20) + galerie App-21–27 (volumes au catalogue) | Python + .NET | **20 binômes complets** + compagnons App-21 à App-33 |
+| [Part3-Cas-pratiques](Part3-Cas-pratiques/) | 20 cas cœur (App-1 à App-20) + galerie App-21–27 (volumes au catalogue) | Python + .NET | **20 binômes complets** + compagnons App-21 à App-25 |
 | [Part5-Frontieres](Part5-Frontieres/) | Audits de garanties et distillations de preprints (volumes au catalogue) | Python | prolonge Part1/Part2/Part4 et les projets étudiants PrCon |
 | Racine | 0 | — | (aucun — voir [_archive/](_archive/) pour les anciens notebooks racine) |
 
@@ -350,6 +353,9 @@ Search/
 │   ├── Search-03-Informed.ipynb
 │   ├── Search-04-LocalSearch.ipynb
 │   ├── Search-05-GeneticAlgorithms.ipynb
+│   ├── Search-05b-NaturalEvolutionStrategies.ipynb   # NES : xNES/SNES, gradient naturel, invariance par rotation
+│   ├── Search-05c-Bibliotheques-Evolutives.ipynb     # DEAP (registre d'operateurs) et PyGAD (constructeur), OneMax + Rastrigin 5D
+│   ├── Search-05d-TSP-Solveurs-Exacts-Python.ipynb  # TSP par AG (permutation, PMX, PyGAD) contre enumeration exacte, 8 a 10 villes
 │   ├── Search-06-AdversarialSearch.ipynb
 │   ├── Search-07-MCTS-And-Beyond.ipynb
 │   ├── Search-08-DancingLinks.ipynb
@@ -402,7 +408,7 @@ Search/
 │   ├── App-19-ProceduralGeneration-WFC-Python.ipynb
 │   ├── App-20-SudokuBenchmark-Python.ipynb          # Benchmark 4 solveurs Sudoku, synthèse de la série
 │   ├── App-22-AlgorithmSelection-Python.ipynb       # Sélection empirique : 3 jeux, 13 familles / 14 étiquettes, Pareto + préférences (PR IS #42)
-│   ├── App-27-Sparse-Index-Tracking-Walk-Forward-Python.ipynb
+│   ├── App-24-Sparse-Index-Tracking-Walk-Forward-Python.ipynb
 │   └── (+ jumeaux C# App-1-CSharp/2-CSharp/3-CSharp/4-CSharp/6-CSharp/7-CSharp/8-CSharp/11-CSharp/12c/15-CSharp/16-CSharp/19-CSharp/20-CSharp et jumeaux C#/Python App-9-CSharp/10-CSharp/13-CSharp/17-CSharp/18-CSharp, marathon #4956)
 │
 │
@@ -641,3 +647,4 @@ Voir la licence du repository principal.
 ---
 
 *Version 1.3.0 — Juillet 2026 — parité `.NET ⇄ Python` complète : Part 1/2/3 + 20 applications en binômes (EPIC #4956 marathon achevé, 2026-07-07).*
+

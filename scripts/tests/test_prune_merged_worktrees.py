@@ -3608,7 +3608,8 @@ class TestRefusalReport3895:
             pmw, "diagnose_worktree",
             lambda path, cur, head_sha=None, activity_window_h=6.0,
                    gh_unavailable_reason=None, quarantine_submodules=False,
-                   max_pr_open_days=None:
+                   max_pr_open_days=None, include_detached_on_main=False,
+                   min_detached_age_days=3.0:
                 next(s for s in statuses if s.path == path),
         )
         monkeypatch.setattr(
@@ -5316,3 +5317,249 @@ class TestReportIdentity:
         assert "sha256=" in out
         assert "LOCK D:/wt/locked" in out
         assert "pid=77056" in out
+
+
+class TestDetachedOnMainOptIn:
+    """#14195 (opt-in decide par le coordinateur le 2026-12-01).
+
+    Le refus historique `detached_on_main` (#17684) reste le comportement
+    PAR DEFAUT. Le drapeau `--include-detached-on-main` autorise le
+    retrait d'un worktree detache, propre, dont le HEAD est un ancetre de
+    `origin/main` et dont l'activite est plus vieille que le seuil.
+
+    Les deux cotes sont testes : refuse SANS le drapeau, retire AVEC.
+    """
+
+    def _detached_info(self):
+        return dict(
+            branch=None, ahead_count=0, untracked=[],
+            blocking_untracked=[], ignored_extra=[], tracked_modified=[],
+            has_source_dirty=False, has_submodules=False, is_current=False,
+        )
+
+    def _patch(self, monkeypatch, age_hours: float):
+        monkeypatch.setattr(
+            pmw, "get_worktree_info", lambda *a: self._detached_info())
+        monkeypatch.setattr(
+            pmw, "run_git", lambda *a, **k: _fake_proc(returncode=0))
+        monkeypatch.setattr(
+            pmw, "lookup_pr_for_detached_head",
+            lambda *a, **k: (_ for _ in ()).throw(
+                AssertionError("aucune PR ne porte une extraction de main")))
+        monkeypatch.setattr(
+            pmw, "recent_activity_age_hours", lambda *a, **k: age_hours)
+
+    def test_refused_without_the_flag(self, monkeypatch):
+        self._patch(monkeypatch, age_hours=24 * 30)
+        s = pmw.diagnose_worktree("C:/fake/wt", "C:/elsewhere")
+        assert s.decision == "REFUSE"
+        assert s.refusal_reason == "detached_on_main"
+
+    def test_removed_with_the_flag_and_old_activity(self, monkeypatch):
+        self._patch(monkeypatch, age_hours=24 * 30)
+        s = pmw.diagnose_worktree(
+            "C:/fake/wt", "C:/elsewhere",
+            include_detached_on_main=True, min_detached_age_days=3.0)
+        assert s.decision == "REMOVE"
+        assert s.refusal_reason is None
+        assert s.content_on_main is True
+        assert s.content_on_main_by == "detached_optin"
+
+    def test_recent_activity_refused_even_with_the_flag(self, monkeypatch):
+        self._patch(monkeypatch, age_hours=2.0)
+        s = pmw.diagnose_worktree(
+            "C:/fake/wt", "C:/elsewhere",
+            include_detached_on_main=True, min_detached_age_days=3.0)
+        assert s.decision == "REFUSE"
+        assert s.refusal_reason.startswith("detached_on_main_young")
+
+    def test_dirty_worktree_refused_even_with_the_flag(self, monkeypatch):
+        """La voie opt-in ne dispense d'aucun garde en amont.
+
+        Un arbre sale est refuse par le predicat `uncommitted_source_changes`
+        (#14509), qui PRECEDE la branche detachee : le drapeau ne doit pas
+        transformer ce refus historique en retrait.
+        """
+        monkeypatch.setattr(
+            pmw, "get_worktree_info",
+            lambda *a: dict(self._detached_info(), has_source_dirty=True))
+        monkeypatch.setattr(
+            pmw, "run_git", lambda *a, **k: _fake_proc(returncode=0))
+        monkeypatch.setattr(
+            pmw, "recent_activity_age_hours", lambda *a, **k: 24 * 30)
+        s = pmw.diagnose_worktree(
+            "C:/fake/wt", "C:/elsewhere",
+            include_detached_on_main=True, min_detached_age_days=3.0)
+        assert s.decision == "REFUSE"
+        assert s.refusal_reason == "uncommitted_source_changes"
+
+    def test_blocking_untracked_refused_even_with_the_flag(self, monkeypatch):
+        """Un residu non tolere bloque le retrait meme en voie opt-in.
+
+        `blocking_untracked` n'est pas filtre par le predicat des untracked
+        (qui ne regarde que `info["untracked"]`) : c'est la branche dediee du
+        retrait detache qui refuse, avec le motif `detached_on_main_dirty`.
+        """
+        monkeypatch.setattr(
+            pmw, "get_worktree_info",
+            lambda *a: dict(self._detached_info(),
+                            blocking_untracked=["src/keep.py"]))
+        monkeypatch.setattr(
+            pmw, "run_git", lambda *a, **k: _fake_proc(returncode=0))
+        monkeypatch.setattr(
+            pmw, "recent_activity_age_hours", lambda *a, **k: 24 * 30)
+        s = pmw.diagnose_worktree(
+            "C:/fake/wt", "C:/elsewhere",
+            include_detached_on_main=True, min_detached_age_days=3.0)
+        assert s.decision == "REFUSE"
+        assert s.refusal_reason == "detached_on_main_dirty"
+
+    def test_not_ancestor_refused_even_with_the_flag(self, monkeypatch):
+        """Un HEAD detache qui n'est PAS un ancetre de main n'est jamais retire.
+
+        La voie opt-in ne s'ouvre que sur un HEAD **ancetre** de
+        `origin/main` : un worktree detache dont le contenu n'est pas livre
+        reste hors de la branche, meme avec le drapeau.
+        """
+        def fake_git(cwd, *args, **kwargs):
+            if args[:2] == ("merge-base", "--is-ancestor"):
+                return _fake_proc(returncode=1)
+            return _fake_proc(returncode=0)
+
+        monkeypatch.setattr(
+            pmw, "get_worktree_info", lambda *a: self._detached_info())
+        monkeypatch.setattr(pmw, "run_git", fake_git)
+        monkeypatch.setattr(
+            pmw, "lookup_pr_for_detached_head", lambda *a, **k: None)
+        monkeypatch.setattr(
+            pmw, "recent_activity_age_hours", lambda *a, **k: 24 * 30)
+        s = pmw.diagnose_worktree(
+            "C:/fake/wt", "C:/elsewhere",
+            include_detached_on_main=True, min_detached_age_days=3.0)
+        assert s.decision == "REFUSE"
+        assert s.content_on_main_by != "detached_optin"
+
+    def test_reverify_refuses_when_the_tree_is_no_longer_clean(self, monkeypatch):
+        calls: list[tuple] = []
+
+        def fake_git(cwd, *args, **kwargs):
+            calls.append(args)
+            if args[:2] == ("rev-parse", "--abbrev-ref"):
+                return _fake_proc(returncode=0, stdout="HEAD\n")
+            if args[:2] == ("status", "--porcelain"):
+                return _fake_proc(returncode=0, stdout="src/keep.py\n")
+            return _fake_proc(returncode=0)
+
+        monkeypatch.setattr(pmw, "run_git", fake_git)
+        monkeypatch.setattr(
+            pmw, "recent_activity_age_hours", lambda *a, **k: 24 * 30)
+        status = pmw.WorktreeStatus(
+            path="C:/fake/wt", branch=None, is_current=False,
+            pr_state=None, pr_number=None, pr_url=None,
+            ahead_count=0, has_source_dirty=False, untracked_paths=[],
+            decision="REMOVE", refusal_reason=None, has_submodules=False,
+            blocking_untracked=[], ignored_extra=[], ignored_cache=[],
+            lane_owner=None, content_on_main=True,
+            content_on_main_by="detached_optin")
+        ok, why = pmw.reverify_detached_optin(status, 3.0)
+        assert ok is False
+        assert "propre" in why
+
+    def test_reverify_refuses_when_head_moved_off_main(self, monkeypatch):
+        def fake_git(cwd, *args, **kwargs):
+            if args[:2] == ("rev-parse", "--abbrev-ref"):
+                return _fake_proc(returncode=0, stdout="HEAD\n")
+            if args[:2] == ("merge-base", "--is-ancestor"):
+                return _fake_proc(returncode=1)
+            return _fake_proc(returncode=0)
+
+        monkeypatch.setattr(pmw, "run_git", fake_git)
+        monkeypatch.setattr(
+            pmw, "recent_activity_age_hours", lambda *a, **k: 24 * 30)
+        status = pmw.WorktreeStatus(
+            path="C:/fake/wt", branch=None, is_current=False,
+            pr_state=None, pr_number=None, pr_url=None,
+            ahead_count=0, has_source_dirty=False, untracked_paths=[],
+            decision="REMOVE", refusal_reason=None, has_submodules=False,
+            blocking_untracked=[], ignored_extra=[], ignored_cache=[],
+            lane_owner=None, content_on_main=True,
+            content_on_main_by="detached_optin")
+        ok, why = pmw.reverify_detached_optin(status, 3.0)
+        assert ok is False
+        assert "ancetre" in why
+
+
+class TestDiagnoseStatusCarriedFields:
+    """Les sorties de diagnose_worktree passent par une fabrique commune
+    (#26364 T7). Trois refus historiques ne portent PAS toutes les lectures
+    d'artefacts : la fabrique doit continuer de ne pas les leur mettre."""
+
+    @staticmethod
+    def _info(**overrides):
+        full = dict(
+            blocking_untracked=["bloquant.bin"],
+            ignored_extra=["extra.bin"],
+            ignored_cache=["cache.bin"],
+            lane_owner="myia-po-2028:CoursIA",
+        )
+        full.update(overrides)
+        return _fake_info(**full)
+
+    def _diagnose(self, monkeypatch, info, **kwargs):
+        monkeypatch.setattr(pmw, "get_worktree_info", lambda *a, **k: info)
+        return pmw.diagnose_worktree("C:/fake/wt", "C:/elsewhere", **kwargs)
+
+    def test_refus_ordinaire_porte_les_lectures(self, monkeypatch):
+        s = self._diagnose(monkeypatch, self._info(branch="main"))
+        assert s.refusal_reason == "protected_branch:main"
+        assert s.has_submodules is False
+        assert s.blocking_untracked == ["bloquant.bin"]
+        assert s.ignored_extra == ["extra.bin"]
+        assert s.ignored_cache == ["cache.bin"]
+        assert s.lane_owner == "myia-po-2028:CoursIA"
+
+    def test_contains_submodules_ne_porte_que_son_marqueur(self, monkeypatch):
+        s = self._diagnose(monkeypatch, self._info(has_submodules=True))
+        assert s.refusal_reason == "contains_submodules"
+        assert s.has_submodules is True
+        assert s.blocking_untracked == []
+        assert s.ignored_extra == []
+        assert s.ignored_cache == []
+        assert s.lane_owner == "myia-po-2028:CoursIA"
+
+    def test_untolerated_ne_porte_pas_les_artefacts(self, monkeypatch):
+        s = self._diagnose(
+            monkeypatch, self._info(untracked=["residu.bin"]))
+        assert s.refusal_reason == "untolerated_untracked:1"
+        assert s.has_submodules is False
+        assert s.blocking_untracked == []
+        assert s.ignored_extra == []
+        assert s.ignored_cache == []
+        assert s.lane_owner == "myia-po-2028:CoursIA"
+
+    def test_refus_terminal_ne_porte_pas_les_caches(self, monkeypatch):
+        monkeypatch.setattr(
+            pmw, "lookup_pr_for_branch", lambda b, head_sha=None: None)
+        monkeypatch.setattr(pmw, "remote_head_for_head", lambda *a, **k: None)
+        monkeypatch.setattr(pmw, "head_is_ancestor_of_main", lambda p: False)
+        monkeypatch.setattr(pmw, "content_delivered_by_patch_id", lambda p: None)
+        monkeypatch.setattr(
+            pmw, "content_delivered_by_branch_patch_id", lambda p: None)
+        monkeypatch.setattr(pmw, "_local_head_sha", lambda p: None)
+        s = self._diagnose(monkeypatch, self._info())
+        assert s.refusal_reason == "no_pr_match"
+        assert s.has_submodules is False
+        assert s.blocking_untracked == ["bloquant.bin"]
+        assert s.ignored_extra == ["extra.bin"]
+        assert s.ignored_cache == []
+        assert s.lane_owner == "myia-po-2028:CoursIA"
+
+    def test_pr_merged_porte_la_pr(self, monkeypatch):
+        monkeypatch.setattr(
+            pmw, "lookup_pr_for_branch",
+            lambda b, head_sha=None: dict(_MERGED_PR))
+        s = self._diagnose(monkeypatch, self._info())
+        assert s.decision == "REMOVE"
+        assert s.pr_state == "MERGED"
+        assert s.pr_number == _MERGED_PR["number"]
+        assert s.ignored_cache == ["cache.bin"]
