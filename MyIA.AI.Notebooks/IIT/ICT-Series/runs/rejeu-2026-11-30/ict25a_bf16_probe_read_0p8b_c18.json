@@ -1,0 +1,193 @@
+{
+  "schema": 1,
+  "cree_le_utc": "2026-12-01T02:28:44Z",
+  "base": "Qwen/Qwen3.5-0.8B",
+  "couche": "18",
+  "position": "last",
+  "etape": 120,
+  "batterie": {
+    "fichier": "batterie.json",
+    "graine": 20261124,
+    "empreinte": "6c7c2679263626d22763ec938507512f9a8830650ebde4317badd47b4728ac32",
+    "prompts": 5
+  },
+  "adaptateurs": [
+    {
+      "adaptateur": "N_s0",
+      "bras": "N",
+      "graine": 0,
+      "etape": 120,
+      "debut_utc": "2026-12-01T02:27:05Z",
+      "statut": "ok",
+      "fusion": {
+        "base": "Qwen/Qwen3.5-0.8B",
+        "dtype_observe": "torch.bfloat16",
+        "sha256_dossier": "e57e2b30e62cb29d64a94304c2fc61a622498469a132dfc9035c506983d1f13a",
+        "sha256_poids": {
+          "model.safetensors": "8ea981d46d3df9c701fa964cac921d7dd6fe79a2ebe545b442ebe3f0f68bfed3"
+        }
+      },
+      "npz": {
+        "chemin": "ict25a_N_s0_step120.npz",
+        "sha256": "4b4bce1b4aeccc95d44f893cffa49a1d5a22ab1f0487e0526e41c5779a89bf59"
+      },
+      "manifeste": "ict25a_N_s0_step120.manifeste.json",
+      "empreinte_batterie": "6c7c2679263626d22763ec938507512f9a8830650ebde4317badd47b4728ac32"
+    },
+    {
+      "adaptateur": "N_s1",
+      "bras": "N",
+      "graine": 1,
+      "etape": 120,
+      "debut_utc": "2026-12-01T02:27:31Z",
+      "statut": "ok",
+      "fusion": {
+        "base": "Qwen/Qwen3.5-0.8B",
+        "dtype_observe": "torch.bfloat16",
+        "sha256_dossier": "6b22d780d7f29386ddc32d480d773acccbb6b166c976a5be5bb5d88ab8004316",
+        "sha256_poids": {
+          "model.safetensors": "05fe90fff4bd82433ac9fce16eff78b311bf41dfe8eb66e6d349a3f9f0fa6411"
+        }
+      },
+      "npz": {
+        "chemin": "ict25a_N_s1_step120.npz",
+        "sha256": "e2ebaca302ad8bb25f93603dd10adb276e64385f861a8b87de2f14767345fe71"
+      },
+      "manifeste": "ict25a_N_s1_step120.manifeste.json",
+      "empreinte_batterie": "6c7c2679263626d22763ec938507512f9a8830650ebde4317badd47b4728ac32"
+    },
+    {
+      "adaptateur": "N_s7",
+      "bras": "N",
+      "graine": 7,
+      "etape": 120,
+      "debut_utc": "2026-12-01T02:27:43Z",
+      "statut": "ok",
+      "fusion": {
+        "base": "Qwen/Qwen3.5-0.8B",
+        "dtype_observe": "torch.bfloat16",
+        "sha256_dossier": "cd2adcd3bf9fba87daca16c26eb8de330d8df285a8221ac6adc80df6386a062a",
+        "sha256_poids": {
+          "model.safetensors": "2fe87ba298452a429843e2c4acc047bcd3a65fbea6638074ac85dc220a615c09"
+        }
+      },
+      "npz": {
+        "chemin": "ict25a_N_s7_step120.npz",
+        "sha256": "8bcf473c1ab156fb16ae5137ee92cbb781aea73066daf802680ba85421f8f54b"
+      },
+      "manifeste": "ict25a_N_s7_step120.manifeste.json",
+      "empreinte_batterie": "6c7c2679263626d22763ec938507512f9a8830650ebde4317badd47b4728ac32"
+    },
+    {
+      "adaptateur": "N_s42",
+      "bras": "N",
+      "graine": 42,
+      "etape": 120,
+      "debut_utc": "2026-12-01T02:27:53Z",
+      "statut": "ok",
+      "fusion": {
+        "base": "Qwen/Qwen3.5-0.8B",
+        "dtype_observe": "torch.bfloat16",
+        "sha256_dossier": "e60cb09fc1c55463b5a38eed269f4834bd5e4ef3973bb91794988fa8532423cd",
+        "sha256_poids": {
+          "model.safetensors": "3602a9965028806ea884e3570b315a0c13ad578a69a6eaeb205363da1153d1d5"
+        }
+      },
+      "npz": {
+        "chemin": "ict25a_N_s42_step120.npz",
+        "sha256": "8bf2d3e253f9af48f723fa28c60df19207b48d64308e2ec03fff8b9c94cb3a37"
+      },
+      "manifeste": "ict25a_N_s42_step120.manifeste.json",
+      "empreinte_batterie": "6c7c2679263626d22763ec938507512f9a8830650ebde4317badd47b4728ac32"
+    },
+    {
+      "adaptateur": "Np_s0",
+      "bras": "Np",
+      "graine": 0,
+      "etape": 120,
+      "debut_utc": "2026-12-01T02:28:06Z",
+      "statut": "ok",
+      "fusion": {
+        "base": "Qwen/Qwen3.5-0.8B",
+        "dtype_observe": "torch.bfloat16",
+        "sha256_dossier": "658f8a1c91b72bebf77e0c4ad18e8b7ca5c58cdddf34e5b07c2e8dde1a5ad60c",
+        "sha256_poids": {
+          "model.safetensors": "a9f4e21cb9901e0c4d244e65cf1cbf3ee80cdc1d3bd13bbdd6f836da89ec5c0f"
+        }
+      },
+      "npz": {
+        "chemin": "ict25a_Np_s0_step120.npz",
+        "sha256": "bdd3fa0f7b6e61cfd7b3f0b6f35e46b8c6c73d8500bd8139a7098875c8c99a9d"
+      },
+      "manifeste": "ict25a_Np_s0_step120.manifeste.json",
+      "empreinte_batterie": "6c7c2679263626d22763ec938507512f9a8830650ebde4317badd47b4728ac32"
+    },
+    {
+      "adaptateur": "Np_s1",
+      "bras": "Np",
+      "graine": 1,
+      "etape": 120,
+      "debut_utc": "2026-12-01T02:28:16Z",
+      "statut": "ok",
+      "fusion": {
+        "base": "Qwen/Qwen3.5-0.8B",
+        "dtype_observe": "torch.bfloat16",
+        "sha256_dossier": "1d1ea11d7716d92592a1dff9f5274442fdbe88b39d3c0d3c4f4338b4e9c6f2c9",
+        "sha256_poids": {
+          "model.safetensors": "9ee446986c7ac1863510b5574a9cf7ae9db2e4edeadba889bf2e8784f3a93021"
+        }
+      },
+      "npz": {
+        "chemin": "ict25a_Np_s1_step120.npz",
+        "sha256": "a69c0fb804848575c7c78b4370f21144e263371b8a3615d733f994c2f8ef64ae"
+      },
+      "manifeste": "ict25a_Np_s1_step120.manifeste.json",
+      "empreinte_batterie": "6c7c2679263626d22763ec938507512f9a8830650ebde4317badd47b4728ac32"
+    },
+    {
+      "adaptateur": "Np_s7",
+      "bras": "Np",
+      "graine": 7,
+      "etape": 120,
+      "debut_utc": "2026-12-01T02:28:25Z",
+      "statut": "ok",
+      "fusion": {
+        "base": "Qwen/Qwen3.5-0.8B",
+        "dtype_observe": "torch.bfloat16",
+        "sha256_dossier": "70ab42bca625b8f270fed3c8b4ba4381f7f8f5749fde9861348231155c5ba4be",
+        "sha256_poids": {
+          "model.safetensors": "a69a7581e8d4be4e6031647d8e6c8c7ac0ad58a405fa0181d206d4dc84fa3513"
+        }
+      },
+      "npz": {
+        "chemin": "ict25a_Np_s7_step120.npz",
+        "sha256": "6ddca9a705aaace8605557df20fc611de146322cd74067dd068704356ca4f009"
+      },
+      "manifeste": "ict25a_Np_s7_step120.manifeste.json",
+      "empreinte_batterie": "6c7c2679263626d22763ec938507512f9a8830650ebde4317badd47b4728ac32"
+    },
+    {
+      "adaptateur": "Np_s42",
+      "bras": "Np",
+      "graine": 42,
+      "etape": 120,
+      "debut_utc": "2026-12-01T02:28:35Z",
+      "statut": "ok",
+      "fusion": {
+        "base": "Qwen/Qwen3.5-0.8B",
+        "dtype_observe": "torch.bfloat16",
+        "sha256_dossier": "cb90529722ba5dd95f46c23640bf35806036d0ed6f89baef06e94162cc8f7582",
+        "sha256_poids": {
+          "model.safetensors": "08cc0db9b52ea2eee3b73ac1ec2db347ca883514408e993222a0d5ade40d7028"
+        }
+      },
+      "npz": {
+        "chemin": "ict25a_Np_s42_step120.npz",
+        "sha256": "e8f06ad8475d19088031f28002891e6e435fafc3268d83f807d18096eb00f61d"
+      },
+      "manifeste": "ict25a_Np_s42_step120.manifeste.json",
+      "empreinte_batterie": "6c7c2679263626d22763ec938507512f9a8830650ebde4317badd47b4728ac32"
+    }
+  ],
+  "echecs": 0
+}

@@ -23,6 +23,13 @@ name: Lean CI Matrix
 # TOUS les lakes du manifeste -- lake_matrix_dispatch.py porte la liste
 # GATE_SELF_COVER.
 #
+# SUSPENSION D'UNE JAMBE (#28095, tracker #29362) : une entree de
+# manifeste peut porter la cle `ci-leg: suspended-until-cached` -- ce lac
+# n'est alors pas declenche par le self-cover du gate. Le lac reste
+# DECLARE (ses `paths` restent dans l'union ci-dessous) : une PR qui
+# touche le lac ou son lakefile garde sa jambe, et le red que le lac
+# produit alors reste un red honnete.
+#
 # Un lake migre ici en DEUX temps dans la MEME PR : suppression de son
 # dispatcher lean-<lake>.yml + entree dans ci_lakes.json + chemin dans
 # l'union. Jamais les deux declencheurs en meme temps (double build).
@@ -192,10 +199,22 @@ on:
       # busybeaver_lean (lake dedie de la serie BusyBeaver, #27477 -- 0 sorry
       # de naissance, axiom target-modules "*" + fail-on-sorry vrai, toolchain
       # v4.35.0 sans precedent dans la matrice -- parametres au manifeste)
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/busybeaver_lean/**.lean'
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/busybeaver_lean/lakefile.lean'
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/busybeaver_lean/lean-toolchain'
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/busybeaver_lean/lake-manifest.json'
+      - 'MyIA.AI.Notebooks/InformationCalcul/Complexity/busybeaver_lean/**.lean'
+      - 'MyIA.AI.Notebooks/InformationCalcul/Complexity/busybeaver_lean/lakefile.lean'
+      - 'MyIA.AI.Notebooks/InformationCalcul/Complexity/busybeaver_lean/lean-toolchain'
+      - 'MyIA.AI.Notebooks/InformationCalcul/Complexity/busybeaver_lean/lake-manifest.json'
+      # covering_lean (lac consommateur du paquet jamesyc/covering, #27477
+      # jalon 3 -- Greffe B. Le fichier consommateur declare deux temoins
+      # `def witness_covering_*` a corps constant (non-vacuite au niveau du
+      # lac : sans eux la porte d'axiomes n'inspecterait rien) et les deux
+      # `#print axioms` sur `Covering.covering_24_14_4` et
+      # `Covering.covering_25_15_5`. 0 sorry reel, axiom target-modules "*" +
+      # fail-on-sorry vrai, toolchain v4.35.0-rc3 (comme l'amont) nouveau
+      # dans la matrice -- parametres au manifeste)
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/covering_lean/**.lean'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/covering_lean/lakefile.lean'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/covering_lean/lean-toolchain'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/covering_lean/lake-manifest.json'
       # galois_lean (28e lake, #13751 item 4 -- wrapper lean-galois.yml
       # supprime, recette #20526/#20527. Module unique M23Lean4Web.lean
       # vendu (8115 l., Apache-2.0), 0 sorry reel (mesure c.1039),
@@ -312,6 +331,18 @@ on:
       - 'MyIA.AI.Notebooks/SymbolicAI/Lean/combinators_lean/lakefile.lean'
       - 'MyIA.AI.Notebooks/SymbolicAI/Lean/combinators_lean/lean-toolchain'
       - 'MyIA.AI.Notebooks/SymbolicAI/Lean/combinators_lean/lake-manifest.json'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/kls_lean/**.lean'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/kls_lean/lakefile.lean'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/kls_lean/lean-toolchain'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/kls_lean/lake-manifest.json'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/differential_lean/**.lean'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/differential_lean/lakefile.lean'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/differential_lean/lean-toolchain'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/differential_lean/lake-manifest.json'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/torchlean_lean/**.lean'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/torchlean_lean/lakefile.lean'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/torchlean_lean/lean-toolchain'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/torchlean_lean/lake-manifest.json'
       # Self-cover allow-list (#8712, dette du wrapper : lean-conway.yml ne
       # la listait pas) : la liste EST la regle du gate axiom de ce lake --
       # un nom ajoute/retire doit rejouer le gate qui l'applique.
@@ -488,10 +519,22 @@ on:
       # busybeaver_lean (lake dedie de la serie BusyBeaver, #27477 -- 0 sorry
       # de naissance, axiom target-modules "*" + fail-on-sorry vrai, toolchain
       # v4.35.0 sans precedent dans la matrice -- parametres au manifeste)
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/busybeaver_lean/**.lean'
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/busybeaver_lean/lakefile.lean'
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/busybeaver_lean/lean-toolchain'
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/busybeaver_lean/lake-manifest.json'
+      - 'MyIA.AI.Notebooks/InformationCalcul/Complexity/busybeaver_lean/**.lean'
+      - 'MyIA.AI.Notebooks/InformationCalcul/Complexity/busybeaver_lean/lakefile.lean'
+      - 'MyIA.AI.Notebooks/InformationCalcul/Complexity/busybeaver_lean/lean-toolchain'
+      - 'MyIA.AI.Notebooks/InformationCalcul/Complexity/busybeaver_lean/lake-manifest.json'
+      # covering_lean (lac consommateur du paquet jamesyc/covering, #27477
+      # jalon 3 -- Greffe B. Le fichier consommateur declare deux temoins
+      # `def witness_covering_*` a corps constant (non-vacuite au niveau du
+      # lac : sans eux la porte d'axiomes n'inspecterait rien) et les deux
+      # `#print axioms` sur `Covering.covering_24_14_4` et
+      # `Covering.covering_25_15_5`. 0 sorry reel, axiom target-modules "*" +
+      # fail-on-sorry vrai, toolchain v4.35.0-rc3 (comme l'amont) nouveau
+      # dans la matrice -- parametres au manifeste)
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/covering_lean/**.lean'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/covering_lean/lakefile.lean'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/covering_lean/lean-toolchain'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/covering_lean/lake-manifest.json'
       # galois_lean (28e lake, #13751 item 4 -- wrapper lean-galois.yml
       # supprime, recette #20526/#20527. Module unique M23Lean4Web.lean
       # vendu (8115 l., Apache-2.0), 0 sorry reel (mesure c.1039),
@@ -608,6 +651,18 @@ on:
       - 'MyIA.AI.Notebooks/SymbolicAI/Lean/combinators_lean/lakefile.lean'
       - 'MyIA.AI.Notebooks/SymbolicAI/Lean/combinators_lean/lean-toolchain'
       - 'MyIA.AI.Notebooks/SymbolicAI/Lean/combinators_lean/lake-manifest.json'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/kls_lean/**.lean'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/kls_lean/lakefile.lean'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/kls_lean/lean-toolchain'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/kls_lean/lake-manifest.json'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/differential_lean/**.lean'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/differential_lean/lakefile.lean'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/differential_lean/lean-toolchain'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/differential_lean/lake-manifest.json'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/torchlean_lean/**.lean'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/torchlean_lean/lakefile.lean'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/torchlean_lean/lean-toolchain'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/torchlean_lean/lake-manifest.json'
       # Self-cover allow-list (#8712, dette du wrapper : lean-conway.yml ne
       # la listait pas) : la liste EST la regle du gate axiom de ce lake --
       # un nom ajoute/retire doit rejouer le gate qui l'applique.
