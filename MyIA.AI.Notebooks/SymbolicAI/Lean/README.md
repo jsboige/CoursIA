@@ -356,6 +356,7 @@ La table de réallocation de la série — pour chaque carnet : chemin actuel, d
 | 39 | [Lean-39-Capstone-GOL](Lean-39-Capstone-GOL.ipynb) | 4 | 3 | **NOUVEAU** (kernel `python3-lean`) |
 | 29 | [Lean-29-Capstone-Langlands-Python](Lean-29-Capstone-Langlands-Python.ipynb) | 9 | 3 | **NOUVEAU** (kernels `python3`, `rust`) |
 | 21 | [Lean-21-Capstone-MIMO-Python](Lean-21-Capstone-MIMO-Python.ipynb) | 3 | 0 | **NOUVEAU** (kernel `python3`) |
+| 42 | [Lean-42-Poincare-Conjecture-Lean](Lean-42-Poincare-Conjecture-Lean.ipynb) | 10 | 3 | **NOUVEAU** (kernel `python3`) |
 | 43 | [Lean-43-Borne-Couverture-C24-14-4-Lean](Lean-43-Borne-Couverture-C24-14-4-Lean.ipynb) | 9 | 3 | **NOUVEAU** (kernel `python3`) |
 | LINEAR-01 | [LINEAR/LINEAR-01-Espaces-Vectoriels-Lean](LINEAR/LINEAR-01-Espaces-Vectoriels-Lean.ipynb) | 10 | 0 | **NOUVEAU** (kernel `lean4-wsl-linear`, lake `linear_lean`, Fille 3.2 #24838) |
 | LINEAR-02 | [LINEAR/LINEAR-02-Applications-Lineaires-Lean](LINEAR/LINEAR-02-Applications-Lineaires-Lean.ipynb) | 9 | 0 | **NOUVEAU** (kernel `lean4-wsl-linear`, lake `linear_lean`) |
