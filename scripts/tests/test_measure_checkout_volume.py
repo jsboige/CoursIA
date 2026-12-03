@@ -44,6 +44,15 @@ from measure_checkout_volume import (  # noqa: E402
 
 BIG_BYTES = 6 * 1024 * 1024
 
+# Taille du blob de la fixture *minimale* : le temoin hors ligne porte sur la
+# PRESENCE du blob dans le magasin local, pas sur sa taille. Un blob de 6 Mio
+# fait dependre le temoin du debit du runner (ecriture du pack, lecture de
+# l'inventaire) -- facteur qui n'a rien a voir avec le contrat verifie, et
+# qui rend le verdict dependant du runner. Mesure du 03/12 : le meme temoin
+# bloquait 120 s sur `myia-po-2023-linux-docker-2` (deux tentatives
+# identiques de #29953), le poste etant l'inventaire local de l'organe.
+MINI_BLOB_BYTES = 64 * 1024
+
 # Delai maximal d'un appel git du test : un blocage devient un echec nomme au
 # lieu de figer le job. Ce n'est pas une commodite : le slot CI qui execute
 # ces tests exporte `GIT_HTTP_LOW_SPEED_LIMIT=1` /
@@ -181,7 +190,7 @@ def _clone(source, cible, *args):
     return proc
 
 
-def _make_repo(path):
+def _make_repo(path, blob_bytes=BIG_BYTES):
     path.mkdir(parents=True, exist_ok=True)
     _run(path, "init", "-q", "-b", "main")
     # Ecriture en octets explicites : `write_text` traduit le `\n` en `\r\n`
@@ -193,7 +202,7 @@ def _make_repo(path):
     (path / "scripts" / "x.py").write_bytes(b"x = 1\n")
     # Contenu incompressible : des zeros se compresseraient en quelques
     # kilo-octets et l'octet disque mesure ne vaudrait plus l'octet transfere.
-    (path / "big.bin").write_bytes(os.urandom(BIG_BYTES))
+    (path / "big.bin").write_bytes(os.urandom(blob_bytes))
     _run(path, "add", "-A")
     _run(path, "-c", "user.email=t@t", "-c", "user.name=t",
          "-c", "commit.gpgsign=false", "commit", "-q", "-m", "init")
@@ -546,15 +555,66 @@ def test_the_measurement_stays_offline_even_without_the_lazy_fetch_guard(tmp_pat
     Ce test neutralise donc le garde et verifie que la mesure reste
     hors-ligne : le blob distant n'est toujours pas dans le magasin local
     apres la mesure.
+
+    #29904 -- la neutralisation ne doit porter que sur le garde.
+    Mesure du 02/12 sur les journaux de CI : ce test bloquait 120 s sur le
+    runner `myia-po-2027-linux-docker-1` (job 143467056433) et passait sur
+    `myia-ai-01-linux-main-1`, a git identique (2.43.0). La cause exacte du
+    blocage n'est pas etablie ; ce qui l'est, c'est que le test neutralisait
+    l'hermetisme ENTIER de l'organe (l'environnement brut remplacait
+    `_git_env`) : la mesure heritait alors de la configuration globale, des
+    variables de redirection de depot et des invites de credentials du
+    runner, et son verdict dependait de la machine qui l'executait. La
+    neutralisation porte donc desormais sur le SEUL garde, et un
+    environnement ambient HOSTILE est plante pour que la mesure ne puisse
+    pas y lire : sans cette garantie, le test reste une mesure du runner.
+
+    Mesure du 03/12 : le meme temoin bloquait 120 s sur le runner
+    `myia-po-2023-linux-docker-2` -- deux tentatives identiques de #29953,
+    donc **pas un aleas**. Le mecanisme du blocage est nomme : le job
+    "Scripts Tests (CPU)" exporte `GIT_HTTP_LOW_SPEED_LIMIT=1` /
+    `GIT_HTTP_LOW_SPEED_TIME=300` (`.github/workflows/scripts-tests.yml`
+    l.324-325) -- un transfert qui stalle est alors tolere 300 s -- et le
+    delai maximal de l'organe (`GIT_TIMEOUT_S` = 120 s) fire AVANT lui. Un
+    blocage de 120 s n'est donc pas une lecture locale lente : c'est un
+    appel git parti sur le reseau. Deux facteurs sont donc retires du
+    temoin : la **taille** de la fixture (desormais miniature -- le contrat
+    porte sur la presence du blob, pas sur sa taille) et la **configuration
+    de l'hote** (desormais neutralisee -- c'est elle qui peut reecrire une
+    URL de depot vers le reseau, via `insteadOf`).
     """
-    source = _make_repo(tmp_path / "source")
+    source = _make_repo(tmp_path / "source", blob_bytes=MINI_BLOB_BYTES)
     _run(source, "config", "uploadpack.allowfilter", "true")
     partiel = tmp_path / "partiel"
     _clone(source, partiel, "--filter=blob:none", "--no-checkout")
 
-    # Simulation d'un git < 2.45 : le garde d'environnement est inerte.
-    env_sans_garde = {k: v for k, v in os.environ.items() if k != "GIT_NO_LAZY_FETCH"}
-    monkeypatch.setattr(measure_checkout_volume, "_git_env", lambda: env_sans_garde)
+    # Environnement AMBIANT hostile, plante AVANT la construction de
+    # l'environnement de la mesure : c'est lui que la mesure ne doit pas lire.
+    # - une configuration globale ILLISIBLE (ligne invalide) : git echoue net
+    #   sur tout appel qui la lit ;
+    # - une redirection de depot vers le magasin d'objets du depot source :
+    #   l'inventaire y compterait les blobs distants.
+    cfg_hostile = tmp_path / "gitconfig.hostile"
+    cfg_hostile.write_text(
+        "[core]\n\tautocrlf = true\nligne invalide\n", encoding="utf-8"
+    )
+    monkeypatch.setenv("GIT_CONFIG_GLOBAL", str(cfg_hostile))
+    monkeypatch.setenv(
+        "GIT_ALTERNATE_OBJECT_DIRECTORIES", str(source / ".git" / "objects")
+    )
+
+    # Simulation d'un git < 2.45 : le SEUL garde d'environnement est inerte.
+    # L'hermetisme de l'organe (configuration globale neutralisee, variables
+    # de redirection retirees, pas d'invite de credentials) est conserve.
+    env_hermetique = measure_checkout_volume._git_env()
+    env_sans_garde = {k: v for k, v in env_hermetique.items() if k != "GIT_NO_LAZY_FETCH"}
+    monkeypatch.setattr(
+        measure_checkout_volume, "_git_env", lambda hermetique=True: env_sans_garde
+    )
+
+    # Un blocage doit echouer VITE : la jambe CI execute 28 045 tests dans un
+    # budget de 44 min ; une lecture bloquee ne doit pas en consommer deux.
+    monkeypatch.setattr(measure_checkout_volume, "GIT_TIMEOUT_S", 30)
 
     assert _blob_is_missing(partiel, "big.bin"), (
         "le blob distant doit etre absent du magasin local avant la mesure"
@@ -562,6 +622,10 @@ def test_the_measurement_stays_offline_even_without_the_lazy_fetch_guard(tmp_pat
     report = measure_clone(partiel, big_blob_mib=BIG_BLOB_DEFAULT_MIB)
     assert report["clone_partiel"] is True
     assert report["filtre_partiel"] == "blob:none"
+    assert "blob" not in report["history"]["by_type"], (
+        "la mesure a lu le magasin d'objets AMBIANT : l'inventaire depend de "
+        "l'environnement du runner, pas du depot mesure"
+    )
     assert _blob_is_missing(partiel, "big.bin"), (
         "la mesure a declenche un fetch paresseux : le contrat hors-ligne "
         "repose encore sur la version de git"
