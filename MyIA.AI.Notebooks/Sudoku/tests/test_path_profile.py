@@ -325,6 +325,13 @@ def test_support_est_reconnu_pour_tout_pas_des_traces_reelles() -> None:
     assert rules_seen == set(InferenceSolver.RULE_ORDER) - {"avoidable_rectangle"}
 
 
+@pytest.mark.parametrize("rule", ["remote_pairs", "x_chain"])
+def test_support_regles_lot6_compte_les_cases_distinctes(rule: str) -> None:
+    premises = "chaine (0,0) (0,4) (4,4) (4,8) valeurs [1, 2]"
+    assert support(rule, premises, _state({})) == 4
+    assert support(rule, "aucune case citee", _state({})) is None
+
+
 @pytest.mark.parametrize("rule", ["xy_chain", "unique_rectangle",
                                   "hidden_rectangle", "avoidable_rectangle"])
 def test_support_regles_lot5_compte_les_cases_distinctes(rule: str) -> None:
