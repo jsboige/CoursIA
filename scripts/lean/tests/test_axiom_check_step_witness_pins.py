@@ -10,6 +10,9 @@ donc le contrat du step :
     deux parts (enumeration + commandes temoins), jamais un total ambigu ;
   - une pin qu'AUCUN module cible ne porte fait echouer la jambe -- une
     configuration morte ne se lit pas comme une pin active ;
+  - un nom porte que `lean` ne resout pas fait echouer la jambe, et le log ne
+    compte pas cet echec comme une mesure (ni « 0 probed », ni « non
+    applicable ») ;
   - sans pin (ou un env blanc), le kwarg n'est JAMAIS passe : le contrat
     historique et la signature minimale des bancs existants restent intacts.
 
@@ -53,6 +56,23 @@ class LeanVerifier:
                 fh.write("%s\\t%s\\t%s\\n" % (
                     module, ",".join(witness_declarations or []),
                     ",".join(carried)))
+        fail = os.environ.get("STUB_FAIL_MODULE", "")
+        if fail and module == fail:
+            # Forme du vrai moteur quand `lean --stdin` rend rc != 0
+            # (lean_server.check_axioms, branche build_failed_returncode_*) :
+            # rien n'est mesure, les noms portes restent dits.
+            return {
+                "declarations": [],
+                "axioms": [],
+                "forbidden": [],
+                "has_sorry": False,
+                "success": False,
+                "error": "build_failed_returncode_1",
+                "empty_reason": None,
+                "raw_output": os.environ.get(
+                    "STUB_FAIL_RAW", "error: unknown constant"),
+                "witness_declarations": carried,
+            }
         decls = [f"{module}.stubDecl{i}" for i in range(n)] + carried
         return {
             "declarations": decls,
@@ -85,7 +105,8 @@ def _build_workspace(root: Path) -> Path:
 
 
 def _run(root: Path, modules: str, pins: str = "", decls: int = 0,
-         carried: str = "", empty_reason: str = "") -> subprocess.CompletedProcess:
+         carried: str = "", empty_reason: str = "",
+         fail_module: str = "") -> subprocess.CompletedProcess:
     log = root / "stub_calls.log"
     if log.exists():
         log.unlink()
@@ -102,6 +123,7 @@ def _run(root: Path, modules: str, pins: str = "", decls: int = 0,
         "STUB_DECLS": str(decls),
         "STUB_WITNESS_CARRIED": carried,
         "STUB_EMPTY_REASON": empty_reason,
+        "STUB_FAIL_MODULE": fail_module,
         "STUB_LOG": str(log),
     })
     return subprocess.run(
@@ -171,6 +193,41 @@ def test_une_pin_que_rien_ne_porte_fait_echouer_la_jambe(
     assert "Pin.alpha" in fail[0] and "Pin.beta" in fail[0], fail[0]
     assert _lines(proc.stdout, "NOTE: lake-level vacuity by design"), (
         "la vacuite du lac doit rester dite : la pin inerte ne la masque pas")
+
+
+def test_un_nom_epingle_qui_ne_resout_pas_fait_echouer_la_jambe(
+    tmp_path: Path) -> None:
+    """Un nom porte que `lean` ne resout pas (`unknown constant`) : la jambe
+    est rouge, et le log ne compte pas l'echec comme une mesure -- ni « 0
+    probed », ni « non applicable », ni un « source gap » qu'il n'est pas.
+    Le jumeau qui resout, lui, reste lu comme une mesure."""
+    root = _build_workspace(tmp_path / "ws")
+    proc = _run(root, "Alpha,Alpha_en", pins=PINS, carried=PINS,
+                fail_module="Alpha")
+
+    assert proc.returncode == 1, proc.stdout
+    assert _lines(
+        proc.stdout,
+        "  declarations: (non mesuré -- la sonde a échoué, "
+        "2 pinned declaration(s) carried)"), proc.stdout
+    assert _lines(proc.stdout,
+                  "  decls: (non mesuré -- échec de build/lookup"), proc.stdout
+    assert _lines(proc.stdout, "  error: build_failed_returncode_1"), proc.stdout
+    assert any("unknown constant" in ln for ln in proc.stdout.splitlines()), (
+        proc.stdout)
+    assert not _lines(proc.stdout, "  declarations: 0 probed"), proc.stdout
+    assert "non applicable" not in proc.stdout, proc.stdout
+    assert not _lines(
+        proc.stdout, "  FAIL: no declarations enumerated -- source gap"), (
+        proc.stdout)
+    assert len(_lines(proc.stdout, "  FAIL")) == 1, proc.stdout
+    # Le jumeau qui resout reste une mesure : ses deux pins sont executees.
+    assert len(_lines(
+        proc.stdout,
+        "  declarations: 2 probed (0 enumerated + 2 witness command(s) pinned)"
+    )) == 1, proc.stdout
+    assert not _lines(proc.stdout, "NOTE: lake-level vacuity by design"), (
+        proc.stdout)
 
 
 def test_un_module_qui_enumere_garde_son_audit_et_gagne_sa_pin(

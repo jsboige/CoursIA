@@ -261,7 +261,13 @@ for mod in modules:
             pinned_carried[pin] += 1
     n_decls = len(result["declarations"])
     total_enumerated += n_decls
-    if carried:
+    if result.get("error"):
+        # Une sonde qui a echoue n'a rien mesure (#29362). Compter ses noms
+        # comme « 0 probed » ferait passer un nom epingle qui ne resout pas
+        # -- donc un build rouge -- pour une mesure propre a zero.
+        print(f"  declarations: (non mesuré -- la sonde a échoué, "
+              f"{len(carried)} pinned declaration(s) carried)")
+    elif carried:
         # Le compte dit ses deux parts : une pin ne se lit ni comme une
         # declaration de plus du module, ni comme un remplacement de
         # l'enumeration.
@@ -301,6 +307,10 @@ for mod in modules:
             # c'est la seule ligne qui prouve que la commande du fichier a
             # tourne (elle etait invisible a l'enumeration avant #29362).
             print(f"  pinned witness commands (executed): {', '.join(carried)}")
+    elif result.get("error"):
+        # Pas « non applicable » : la porte a bien ete interrogee, c'est la
+        # sonde qui a echoue -- le bloc `error:` ci-dessous en nomme la cause.
+        print("  decls: (non mesuré -- échec de build/lookup, voir `error`)")
     else:
         print(f"  enumerated decls: (none -- module is 'non applicable', "
               f"a gate that inspected nothing)")
@@ -372,8 +382,12 @@ for mod in modules:
     # lake level (below) so a lake whose EVERY module is zero-decl is
     # still caught without an exclusion list (ai-01: a list rots and
     # does not scale to 20 lakes).
+    # Sur le chemin d'erreur le module est deja en echec (`success` faux) et
+    # le bloc `error:` nomme la cause ; l'appeler ici « source gap » la
+    # renommerait en un defaut de resolution qu'il n'est pas.
     empty_reason = result.get("empty_reason")
-    if n_decls == 0 and empty_reason != "declaration_free_module":
+    if (n_decls == 0 and empty_reason != "declaration_free_module"
+            and not result.get("error")):
         module_ok = False
         print(f"  FAIL: no declarations enumerated -- source gap "
               f"(empty_reason={empty_reason})")
