@@ -400,7 +400,7 @@ s'est fusionnée entre la mesure v6 et le geste, si bien que la re-mesure les
 a trouvées supprimables. Les colonnes gardent les valeurs de la v6 — la
 règle de conservation (colonnes 1 à 5 byte-identiques dans la jointure
 v6 × v7) prime sur la réécriture de classe ; filtrer la classe A par la
-colonne 3 renvoie donc aussi ces 77 lignes, et leur jeton fait foi du geste.
+colonne 3 renvoie donc aussi ces mêmes lignes, et leur jeton fait foi du geste.
 
 ### La règle d'union appliquée
 
