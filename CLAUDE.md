@@ -79,6 +79,8 @@ Ce précis par domaine est une **vue** ; la commande fait foi : `grep -l '^paths
 
 ### B. Reviews PR — B.0 bloquant, puis 5 points
 
+**Critères de revue A à I et marqueurs de verdict** : skill `/pr-review`, chargé par le reviewer au moment de la revue (le corps ne se charge plus automatiquement) — pointeur et critères en une ligne : [pr-review-discipline.md](.claude/rules/pr-review-discipline.md).
+
 #### B.0 — Aucun nit non levé ne survit à un merge (HARD, mandat user 2026-08-15)
 
 **Prescription complète** : [pr-review-context.md §Prescription B.0](docs/reference/pr-review-context.md) — trois surfaces (`comments[]`, `reviews[].body`, `reviewThreads`), trois voies de levée (réponse écrite, thread résolu, issue nommée avant merge), auteur et heure obligatoires.
@@ -148,7 +150,7 @@ Détail G.1-G.9 + incidents : [regles-vigilance-detail.md](docs/reference/regles
 | G.1 | Vérifier claims ET verdicts contre la source | `grep`/`Read` avant d'affirmer une absence. **Un verdict d'un autre agent se relit contre le scope réel AVANT d'agir : le label n'est pas la preuve** |
 | G.2 | Métriques honnêtes pas binaires | sorry=0 sans lake build SUCCESS = invalide. BEATS sans multi-seed = invalide |
 | G.3 | Pas de « DONE » sur progrès marginal | Pourcentage explicite + liste résiduelle obligatoires |
-| G.4 | Composites trop larges = split | au-delà des seuils de taille = CHANGES_REQUESTED, sauf fournée homogène ; une PR trop fine attend sa fournée (seuils et exemptions : [pr-review-discipline.md](.claude/rules/pr-review-discipline.md) §A, §A bis) |
+| G.4 | Composites trop larges = split | au-delà des seuils de taille = CHANGES_REQUESTED, sauf fournée homogène ; une PR trop fine attend sa fournée (seuils et exemptions : skill `/pr-review`, [SKILL.md](.claude/skills/pr-review/SKILL.md) §A, §A bis) |
 | G.5 | Shopping cart interdit | 2 deep tracks max par agent + critères de sortie vérifiables |
 | G.6 | Audit avant merge cascade | Lire le diff + vérifier 1 claim par PR avant merge |
 | G.7 | Stagnation cross-cycle = escalade | Pas d'acceptation « BLOCKED » sans preuve concrète |
