@@ -28,9 +28,16 @@ import subprocess
 import sys
 import urllib.error
 import urllib.request
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any
+
+try:  # pragma: no cover - meme module que la source, selon le contexte
+    from matrix_legs import leg_matches
+except ImportError:  # invocation directe : `python scripts/ci/<module>.py`
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from matrix_legs import leg_matches
 
 DEFAULT_REPO = "jsboige/CoursIA"
 DEFAULT_WORKFLOW = "scripts-tests.yml"
@@ -117,13 +124,20 @@ def _parse(ts: str) -> datetime:
 def collect(
     api: Actions, workflow: str, branch: str, job_name: str, limit: int, split: datetime
 ) -> list[Measurement]:
-    """Relit les runs de la branche et retient la duree du job vise."""
+    """Relit les runs de la branche et retient la duree du job vise.
+
+    #29389 : un job en matrice produit PLUSIEURS jobs par run
+    (`Scripts Tests (CPU) (1)` et `Scripts Tests (CPU) (2)`). Chaque jambe
+    est retenue comme une mesure a part entiere ; c'est
+    `build_report` qui en tire le **mur du run**, c'est-a-dire la jambe la
+    plus longue -- celle que le gate attend.
+    """
     measurements: list[Measurement] = []
     for run in api.runs(workflow, branch, limit):
         if run.get("head_branch") != branch:
             continue
         for job in api.jobs(int(run["id"])):
-            if job.get("name") != job_name:
+            if not leg_matches(job.get("name"), job_name):
                 continue
             started = job.get("started_at")
             completed = job.get("completed_at")
@@ -137,7 +151,7 @@ def collect(
                     run_id=int(run["id"]),
                     head_sha=(run.get("head_sha") or "")[:12],
                     created_at=run.get("created_at") or "",
-                    job=job_name,
+                    job=job.get("name") or job_name,
                     conclusion=job.get("conclusion") or "",
                     started_at=started,
                     completed_at=completed,
@@ -146,6 +160,31 @@ def collect(
                 )
             )
     return measurements
+
+
+def run_walls(measurements: list[Measurement]) -> list[Measurement]:
+    """Mur de chaque run : la jambe la plus longue, et son verdict le plus grave.
+
+    Une run porte une ou plusieurs jambes (#29389). Le mur du run est la
+    jambe la plus longue : c'est celle que le gate attend. Le verdict retenu
+    est le plus grave parmi les jambes (une jambe rouge fait le run rouge).
+    """
+    worst = {"failure": 3, "cancelled": 2, "success": 1, "skipped": 0}
+
+    def rank(conclusion: str) -> int:
+        return worst.get(conclusion, 0)
+
+    grouped: dict[int, list[Measurement]] = {}
+    for measurement in measurements:
+        grouped.setdefault(measurement.run_id, []).append(measurement)
+
+    walls: list[Measurement] = []
+    for legs in grouped.values():
+        longest = max(legs, key=lambda m: m.duration_s)
+        failures = [leg for leg in legs if rank(leg.conclusion) > rank(longest.conclusion)]
+        wall = replace(longest, conclusion=(failures[0].conclusion if failures else longest.conclusion))
+        walls.append(wall)
+    return sorted(walls, key=lambda m: m.created_at)
 
 
 def stats(values: list[float]) -> dict[str, Any]:
@@ -170,11 +209,17 @@ def build_report(
     job: str,
     split: str,
 ) -> dict[str, Any]:
-    """Assemble le rapport : groupes avant/apres, repartition par conclusion, mesures."""
-    before = [m.duration_s for m in measurements if m.group == "before"]
-    after = [m.duration_s for m in measurements if m.group == "after"]
+    """Assemble le rapport : groupes avant/apres, repartition par conclusion, mesures.
+
+    Les statistiques `before` / `after` portent le **mur du run** (la jambe la
+    plus longue, #29389) et non la duree d'une jambe isolee : c'est ce que
+    le gate attend et ce que la chaine de plafonds contraint.
+    """
+    walls = run_walls(measurements)
+    before = [m.duration_s for m in walls if m.group == "before"]
+    after = [m.duration_s for m in walls if m.group == "after"]
     by_conclusion: dict[str, dict[str, Any]] = {}
-    for m in measurements:
+    for m in walls:
         key = f"{m.group}:{m.conclusion or 'unknown'}"
         by_conclusion.setdefault(key, {"durations_s": []})["durations_s"].append(m.duration_s)
     return {
@@ -190,11 +235,40 @@ def build_report(
         "by_conclusion": {
             key: stats(values["durations_s"]) for key, values in sorted(by_conclusion.items())
         },
+        "runs": [
+            {
+                "run_id": m.run_id,
+                "head_sha": m.head_sha,
+                "created_at": m.created_at,
+                "conclusion": m.conclusion,
+                "started_at": m.started_at,
+                "completed_at": m.completed_at,
+                "duration_s": m.duration_s,
+                "group": m.group,
+            }
+            for m in walls
+        ],
+        # `measurements` reste le MUR DU RUN (une entree par run) : c'est le
+        # sens historique de la cle, inchange quand le job n'a qu'une jambe.
         "measurements": [
             {
                 "run_id": m.run_id,
                 "head_sha": m.head_sha,
                 "created_at": m.created_at,
+                "conclusion": m.conclusion,
+                "started_at": m.started_at,
+                "completed_at": m.completed_at,
+                "duration_s": m.duration_s,
+                "group": m.group,
+            }
+            for m in walls
+        ],
+        "legs": [
+            {
+                "run_id": m.run_id,
+                "head_sha": m.head_sha,
+                "created_at": m.created_at,
+                "job": m.job,
                 "conclusion": m.conclusion,
                 "started_at": m.started_at,
                 "completed_at": m.completed_at,
