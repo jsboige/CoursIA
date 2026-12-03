@@ -128,6 +128,8 @@ Le chaînage est : racines et automorphismes → correspondance avec les sous-gr
 
 **Lecture franche :** la sous-série `Galois` n'a qu'un objet, le problème inverse M₂₃, décliné en deux noyaux. Le capstone thématique n'a pas d'accès propre : l'escalier élémentaire P0–P1 est vide, et les carnets `Serre100` commencent à la factorisation et au Frobenius. Le README de `Galois` renvoie à un capstone MIMO : il ne remplace pas une introduction à la théorie de Galois.
 
+**Décisions de numérotation (03/12, RENUM — coordinateur ai-01) :** l'escalier s'encode dans les numéros de carnet. Le capstone actuel `GALOIS-01` (M₂₃) devient **`GALOIS-03`**, dernier palier ; les deux marches d'entrée créées à P0 et P1 (aujourd'hui `VIDE`) porteront **`GALOIS-01`** et **`GALOIS-02`**. Les marches P2–P3 réemploient les carnets `Serre100` (17, 18, 25), sans numéro `GALOIS`. Les cinq marches sont tracées en issues filles de #30001 : P0 #30144, P1 #30145, P2 #30146, P3 #30147, capstone #30148. La mesure ci-dessus reflète l'état de `main` (P0/P1 vides, capstone sous le nom `GALOIS-01`) ; la renumération et la création de P0/P1 s'exécuteront par les PRs de ces issues.
+
 ### 4. Algèbre linéaire
 
 **Escalier proposé —** espaces vectoriels, sommes directes, familles libres, bases et dimension (P0) → applications linéaires, noyau, image, rang et isomorphismes (P1) → valeurs propres, produits scalaires et opérateurs (P2) → théorème spectral, formes canoniques, trace et déterminant, puis applications formelles (P3).
