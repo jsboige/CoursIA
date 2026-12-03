@@ -102,6 +102,12 @@ _GISEMENT = (
     "G:\\Mon Drive\\MyIA\\IA\\Bibliographie IA\\MachineLearning\\Computational Humor"
 )
 
+#: Racine du gisement bibliographique partage, au-dessus du rayon
+#: ``Computational Humor``. C'est l'**ancetre** de toutes les archives citees
+#: par le comparatif : le control de forme s'y accroche, sans jamais
+#: supposer que le volume soit monte.
+RACINE_GISEMENT = "G:\\Mon Drive\\MyIA\\IA\\Bibliographie IA"
+
 #: Les candidats publies depuis 2023, absents du registre de l'organe.
 #: Ils sont des ``CorpusCandidat`` : memes champs de droits, memes sources,
 #: meme vocabulaire de statut. Seule la grille (granularite, controles,
@@ -621,6 +627,36 @@ def droits_de(cle: str) -> CorpusCandidat:
         if candidat.cle == cle:
             return candidat
     return par_cle_organe(cle)
+
+
+def racine_gisible() -> bool:
+    """Le gisement est-il **monte** sur ce poste ?
+
+    Le gisement est un volume Google Drive monte sous ``G:``. La lecture
+    d'une archive est donc possible sur le poste qui porte ce lecteur, et
+    impossible partout ailleurs -- la CI tourne sur ``ubuntu-24.04``, ou ce
+    chemin Windows ne peut pas exister.
+
+    Cette fonction distingue les deux et **ne presume rien** : elle mesure
+    la presence de la racine, pas la presence des archives. Un ``False`` dit
+    « le volume n'est pas la », jamais « rien n'a ete archive ».
+
+    Le chemin est lu en **semantique Windows** (``PureWindowsPath``) quel que
+    soit le systeme : sur un poste non-Windows, ``Path(racine)`` traiterait
+    la chaine comme un nom de fichier relatif et designerait un faux
+    « present » ou un faux « absent » selon le repertoire courant.
+    """
+    from pathlib import Path, PureWindowsPath
+
+    racine = PureWindowsPath(RACINE_GISEMENT)
+    if not racine.drive:
+        # Cas degrade : une racine sans lettre de lecteur n'est pas le
+        # volume du gisement. On ne la declare pas visible.
+        return False
+    try:
+        return Path(str(racine)).exists()
+    except OSError:
+        return False
 
 
 def par_cle(cle: str) -> GrilleLigne:

@@ -42,6 +42,7 @@ from ict.humor_corpora import (
     PORTE_GATED,
     PORTE_OUVERTE,
     PORTE_SUR_DEMANDE,
+    RACINE_GISEMENT,
     STATUTS_PORTE,
     candidats_textuels,
     droits_de,
@@ -49,6 +50,7 @@ from ict.humor_corpora import (
     par_cle,
     porte_de,
     portes_ouvertes,
+    racine_gisible,
     recommandation,
     tableau_comparatif,
     verifier_registre,
@@ -426,11 +428,56 @@ def test_aucun_champ_ne_depasse_le_garde_de_l_organe() -> None:
 # --------------------------------------------------------------------------- #
 
 
+def test_les_archives_declarees_sont_des_pdf_du_gisement() -> None:
+    """Toute archive declaree est un PDF **du gisement** -- controle de forme.
+
+    Ce controle est **toujours** execute, sur tout poste : il ne touche pas
+    au volume, il lit la chaine. Il dit que la declaration est bien formee
+    (chemin sous la racine du gisement, extension PDF), ce qui est vrai
+    partout -- y compris sur la CI, ou le volume n'est pas monte.
+
+    Le chemin est lu en **semantique Windows** : sur un poste non-Windows,
+    ``Path`` traiterait ``G:\\...`` comme un nom de fichier relatif et
+    designerait un faux « present » ou un faux « absent ».
+    """
+    from pathlib import PureWindowsPath
+
+    racine = PureWindowsPath(RACINE_GISEMENT)
+    for ligne in GRILLE_LIGNES:
+        if not ligne.archive:
+            continue
+        chemin = PureWindowsPath(ligne.archive)
+        assert racine.drive, "racine du gisement sans lettre de lecteur"
+        assert chemin.drive == racine.drive, (
+            f"{ligne.cle}: archive sur un autre volume que le gisement : "
+            f"{ligne.archive}"
+        )
+        assert racine.parts == chemin.parts[: len(racine.parts)], (
+            f"{ligne.cle}: archive hors du gisement partage : {ligne.archive}"
+        )
+        assert chemin.suffix.lower() == ".pdf", (
+            f"{ligne.cle}: archive qui n'est pas un PDF : {ligne.archive}"
+        )
+
+
 def test_publications_citees_sont_archivees() -> None:
     """Toute publication dont le comparatif porte l'archive existe au gisement.
 
     La regle ``bibliography-hygiene`` impose l'archive avant l'attribution :
-    ce controle verifie que le chemin declare existe sur le volume.
+    ce controle verifie que le chemin declare existe **sur le volume**.
+
+    Le volume n'est visible que sur le poste qui porte le gisement (le lecteur
+    ``G:`` de Google Drive). La CI tourne sur ``ubuntu-24.04``, ou ce chemin
+    Windows ne peut pas exister : l'affirmation y serait un **faux vert**.
+    L'absence du volume est donc un **etat non mesure**, pas une reussite --
+    meme vocabulaire que l'organe d'ordre d'archivage
+    (``scripts/audit/check_distillation_archival_order.py``), dont le code 3
+    signifie « instrument indisponible (gisement absent) » et jamais
+    « aucune distillation fautive ».
+
+    Sur le poste qui porte le volume, l'archive est **exigee** : une
+    publication attribuee dont le PDF a disparu du gisement fait echouer
+    le test.
     """
     from pathlib import Path
 
@@ -438,7 +485,16 @@ def test_publications_citees_sont_archivees() -> None:
         if not ligne.archive:
             continue
         chemin = Path(ligne.archive)
-        assert chemin.exists(), f"{ligne.cle}: archive absente : {chemin}"
+        if not chemin.exists():
+            if not racine_gisible():
+                # Le volume n'est pas monte ici : la mesure n'est pas faite.
+                # On le dit, on ne le declare pas conforme.
+                pytest.skip(
+                    "gisement non visible sur ce poste -- existence des "
+                    "archives NON MESUREE ; invariants de forme verifies "
+                    "par ailleurs"
+                )
+            assert False, f"{ligne.cle}: archive absente : {chemin}"
         assert chemin.suffix.lower() == ".pdf"
 
 
