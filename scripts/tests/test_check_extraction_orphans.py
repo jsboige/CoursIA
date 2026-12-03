@@ -229,5 +229,253 @@ def test_historique_non_signale(tmp_path, monkeypatch):
     assert not any("snapshot" in c for c in consumers), out["findings"]
 
 
+def test_baseline_racine_carnets_nouveau_chemin(tmp_path, monkeypatch):
+    """Classe 1 (#29851) : cles/valeurs de baseline relatives a
+    MyIA.AI.Notebooks (convention de check_notebook_nav_coverage). La
+    baseline REALIGNEE porte le nouveau chemin -- dont la forme `tail`
+    retiree est un suffixe -- et ce chemin resout par la racine des carnets :
+    pas d'orphelin (avant le fix : la forme `tail` etait tiree a tort)."""
+    repo = tmp_path / "r10"
+    repo.mkdir()
+    _git(repo, "init", "-q")
+    nb = repo / "MyIA.AI.Notebooks" / "Physique"
+    nb.mkdir(parents=True)
+    (nb / "Physique-01-X.ipynb").write_text("{}", encoding="utf-8")
+    (repo / "scripts" / "tests").mkdir(parents=True)
+    (repo / "scripts" / "tests" / "baseline_nb_nav_coverage.json").write_text(
+        '{"Physique": ["Physique/Physique-01-X.ipynb"]}', encoding="utf-8")
+    _commit_all(repo, "base")
+    (repo / "MyIA.AI.Notebooks" / "SciencesCalcul" / "Physique").mkdir(parents=True)
+    _git(repo, "mv", "MyIA.AI.Notebooks/Physique/Physique-01-X.ipynb",
+         "MyIA.AI.Notebooks/SciencesCalcul/Physique/Physique-01-X.ipynb")
+    (repo / "scripts" / "tests" / "baseline_nb_nav_coverage.json").write_text(
+        '{"SciencesCalcul/Physique": '
+        '["SciencesCalcul/Physique/Physique-01-X.ipynb"]}', encoding="utf-8")
+    _commit_all(repo, "move + baseline realignee")
+    rc, out = _run(repo, monkeypatch)
+    assert rc == 0, out["findings"]
+
+
+def test_baseline_racine_carnets_stale_signalee(tmp_path, monkeypatch):
+    """Classe 1, temoin positif : la baseline NON realignee porte l'ancienne
+    valeur racine-carnets dont la cible a ete deplacee : le vrai orphelin
+    reste attrape (la resolution par la racine ne couvre que l'existant)."""
+    repo = tmp_path / "r11"
+    repo.mkdir()
+    _git(repo, "init", "-q")
+    nb = repo / "MyIA.AI.Notebooks" / "Physique"
+    nb.mkdir(parents=True)
+    (nb / "Physique-01-X.ipynb").write_text("{}", encoding="utf-8")
+    (repo / "scripts" / "tests").mkdir(parents=True)
+    (repo / "scripts" / "tests" / "baseline_nb_nav_coverage.json").write_text(
+        '{"Physique": ["Physique/Physique-01-X.ipynb"]}', encoding="utf-8")
+    _commit_all(repo, "base")
+    (repo / "MyIA.AI.Notebooks" / "SciencesCalcul" / "Physique").mkdir(parents=True)
+    _git(repo, "mv", "MyIA.AI.Notebooks/Physique/Physique-01-X.ipynb",
+         "MyIA.AI.Notebooks/SciencesCalcul/Physique/Physique-01-X.ipynb")
+    _commit_all(repo, "move (baseline non realignee)")
+    rc, out = _run(repo, monkeypatch)
+    assert rc == 1
+    hits = [f for f in out["findings"]
+            if f["consumer"].endswith("baseline_nb_nav_coverage.json")]
+    assert hits, out["findings"]
+
+
+def test_fixtures_figes_non_signales(tmp_path, monkeypatch):
+    """Classe 2 (#29851) : les fixtures figes sous `scripts/tests/fixtures/`
+    et l'organe + son test move_subtree (alignement avec move_subtree.py,
+    #28764) nomment un sous-arbre source qui doit le rester : ce ne sont pas
+    des consommateurs vivants."""
+    repo = tmp_path / "r12"
+    repo.mkdir()
+    _git(repo, "init", "-q")
+    nb = repo / "MyIA.AI.Notebooks" / "Physique"
+    nb.mkdir(parents=True)
+    (nb / "A.ipynb").write_text("{}", encoding="utf-8")
+    (repo / "scripts" / "tests" / "fixtures").mkdir(parents=True)
+    (repo / "scripts" / "tests" / "fixtures" /
+     "tapis_replay_cases.json").write_text(
+        '{"fil": ["MyIA.AI.Notebooks/Physique/A.ipynb"]}', encoding="utf-8")
+    (repo / "scripts" / "notebook_tools" / "tests").mkdir(parents=True)
+    (repo / "scripts" / "notebook_tools" / "tests" /
+     "test_move_subtree.py").write_text(
+        'SOURCE = "MyIA.AI.Notebooks/Physique/A.ipynb"\n', encoding="utf-8")
+    _commit_all(repo, "base")
+    (repo / "MyIA.AI.Notebooks" / "SciencesCalcul" / "Physique").mkdir(parents=True)
+    _git(repo, "mv", "MyIA.AI.Notebooks/Physique/A.ipynb",
+         "MyIA.AI.Notebooks/SciencesCalcul/Physique/A.ipynb")
+    _commit_all(repo, "move")
+    rc, out = _run(repo, monkeypatch)
+    assert rc == 0, out["findings"]
+
+
+def test_fixture_exclu_consommateur_vivant_signale(tmp_path, monkeypatch):
+    """Classe 2, temoin positif : dans le meme arbre, un consommateur vivant
+    (baseline) sur le chemin retire reste signe quand les fixtures sont
+    exclus -- l'exclusion n'etend pas la grace a toute la branche scripts/."""
+    repo = tmp_path / "r13"
+    repo.mkdir()
+    _git(repo, "init", "-q")
+    nb = repo / "MyIA.AI.Notebooks" / "Physique"
+    nb.mkdir(parents=True)
+    (nb / "A.ipynb").write_text("{}", encoding="utf-8")
+    (repo / "scripts" / "tests" / "fixtures").mkdir(parents=True)
+    (repo / "scripts" / "tests" / "fixtures" /
+     "tapis_replay_cases.json").write_text(
+        '{"fil": ["MyIA.AI.Notebooks/Physique/A.ipynb"]}', encoding="utf-8")
+    (repo / "scripts" / "tests" /
+     "baseline_nb_nav_coverage.json").write_text(
+        '{"MyIA.AI.Notebooks/Physique/A.ipynb": 3}', encoding="utf-8")
+    _commit_all(repo, "base")
+    (repo / "MyIA.AI.Notebooks" / "SciencesCalcul" / "Physique").mkdir(parents=True)
+    _git(repo, "mv", "MyIA.AI.Notebooks/Physique/A.ipynb",
+         "MyIA.AI.Notebooks/SciencesCalcul/Physique/A.ipynb")
+    _commit_all(repo, "move")
+    rc, out = _run(repo, monkeypatch)
+    assert rc == 1
+    consumers = {f["consumer"] for f in out["findings"]}
+    assert any(c.endswith("baseline_nb_nav_coverage.json") for c in consumers)
+    assert not any("fixtures" in c for c in consumers), out["findings"]
+
+
+def test_yaml_citation_prose_non_signalee(tmp_path, monkeypatch):
+    """Classe 3 (#29851) : un `](basename)` dans un .yaml est une citation en
+    prose (known_differences d'un registre de jumeaux), pas une cible de lien
+    vivante : les formes au nom nu sont exclues des consommateurs YAML."""
+    repo = tmp_path / "r14"
+    repo.mkdir()
+    _git(repo, "init", "-q")
+    ch = repo / "MyIA.AI.Notebooks" / "Chaines"
+    ch.mkdir(parents=True)
+    (ch / "Chaines-10-X-Rust.ipynb").write_text("{}", encoding="utf-8")
+    (ch / "audit.yaml").write_text(
+        "known_differences:\n"
+        "  - \"le jumeau porte le lien "
+        "`| [jumeau Rust](Chaines-10-X-Rust.ipynb)`\"\n", encoding="utf-8")
+    _commit_all(repo, "base")
+    (ch / "Chaines-10-X-Rust.ipynb").unlink()
+    _commit_all(repo, "extract")
+    rc, out = _run(repo, monkeypatch)
+    assert rc == 0, out["findings"]
+
+
+def test_yaml_chemin_complet_signale(tmp_path, monkeypatch):
+    """Classe 3, temoin positif : une reference a chemin complet dans un .yaml
+    (une cible reelle, pas un nom nu) reste signalee -- seule la reference
+    au nom nu est exclue."""
+    repo = tmp_path / "r15"
+    repo.mkdir()
+    _git(repo, "init", "-q")
+    ch = repo / "MyIA.AI.Notebooks" / "Chaines"
+    ch.mkdir(parents=True)
+    (ch / "Chaines-10-X-Rust.ipynb").write_text("{}", encoding="utf-8")
+    (repo / "configs").mkdir()
+    (repo / "configs" / "nav.yaml").write_text(
+        "cible: MyIA.AI.Notebooks/Chaines/Chaines-10-X-Rust.ipynb\n",
+        encoding="utf-8")
+    _commit_all(repo, "base")
+    (ch / "Chaines-10-X-Rust.ipynb").unlink()
+    _commit_all(repo, "extract")
+    rc, out = _run(repo, monkeypatch)
+    assert rc == 1
+    hits = [f for f in out["findings"] if f["consumer"].endswith("nav.yaml")]
+    assert hits and "path" in hits[0]["form"], out["findings"]
+
+
+def test_batch_lecture_accents_multilignes(tmp_path, monkeypatch):
+    """Classe 4 : la lecture batch par TAILLE (octets) capture un
+    consommateur multi-lignes a contenu accentue UTF-8 -- le cas de la
+    desynchronisation d'origine (entete nue sur un README de GenAI/Audio).
+    Le lien en fin de fichier doit survivre au parse par taille."""
+    repo = tmp_path / "r16"
+    repo.mkdir()
+    _git(repo, "init", "-q")
+    au = repo / "MyIA.AI.Notebooks" / "GenAI" / "Audio"
+    au.mkdir(parents=True)
+    (au / "X.ipynb").write_text("{}", encoding="utf-8")
+    lines = ["# Audio — génération de chansons", ""]
+    lines += [f"voix {i} : mélodie naïve à cánticos" for i in range(50)]
+    lines.append("[suite](X.ipynb)")
+    (au / "README.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    _commit_all(repo, "base")
+    (au / "X.ipynb").unlink()
+    _commit_all(repo, "extract")
+    rc, out = _run(repo, monkeypatch)
+    assert rc == 1
+    hits = [f for f in out["findings"] if f["consumer"].endswith("README.md")]
+    assert hits, out["findings"]
+
+
+def test_collision_readme_racine_carnets_signale(tmp_path, monkeypatch):
+    """Classe 1, temoin POSITIF (revue #30049) : un `](README.md)` same-dir
+    vers un README SUPPRIME doit rester signe alors qu'un README homonyme
+    existe a la racine des carnets. Avant le fix : la branche NOTEBOOKS_ROOT
+    (appliquee a tout consommateur) resolvait le token vers le README de la
+    racine et la PR passait rc=0."""
+    repo = tmp_path / "r19"
+    repo.mkdir()
+    _git(repo, "init", "-q")
+    audio = repo / "MyIA.AI.Notebooks" / "GenAI" / "Audio"
+    audio.mkdir(parents=True)
+    (repo / "MyIA.AI.Notebooks" / "README.md").write_text("index", encoding="utf-8")
+    (audio / "README.md").write_text("x", encoding="utf-8")
+    (audio / "NOTE.md").write_text("[suite](README.md)", encoding="utf-8")
+    _commit_all(repo, "base")
+    (audio / "README.md").unlink()
+    _commit_all(repo, "drop audio readme")
+    rc, out = _run(repo, monkeypatch)
+    assert rc == 1, out["findings"]
+    hits = [f for f in out["findings"] if f["consumer"].endswith("NOTE.md")]
+    assert hits, out["findings"]
+
+
+def test_trame_batch_tronquee_panne_instrument():
+    """Classe 4, temoin NEGATIF (revue #30049) : une trame batch tronquee
+    (corps plus court que la taille declaree) est une PANNE D'INSTRUMENT,
+    pas un dict partiel qui mène a un rc=0 avec scanned=0."""
+    with pytest.raises(mod.InstrumentFailure):
+        mod.parse_batch(b"abc123 blob 12\nline1\n", ["abc123"])
+
+
+def test_trame_batch_incomplete_panne_instrument():
+    """Classe 4 : un SHA demande qui n'est ni parse ni `missing` est une
+    panne d'instrument (parse_batch utilise enfin `shas`)."""
+    with pytest.raises(mod.InstrumentFailure):
+        mod.parse_batch(b"abc123 blob 3\nabc\n", ["abc123", "def456"])
+
+
+def test_rev_introuvable_panne_instrument_rc2(tmp_path, monkeypatch):
+    """Panne d'instrument = rc=2 (distinct d'un orphelin : rc=1)."""
+    repo = tmp_path / "r17"
+    repo.mkdir()
+    _git(repo, "init", "-q")
+    (repo / "a.md").write_text("x", encoding="utf-8")
+    _commit_all(repo, "base")
+    monkeypatch.setattr(mod, "REPO_ROOT", str(repo))
+    rc = mod.main(["--base", "refs/heads/absent", "--head", "HEAD"])
+    assert rc == 2
+
+
+def test_filtre_volume_avant_lecture(tmp_path, monkeypatch):
+    """Classe 4 : le filtre de volume porte sur la TAILLE issue du ls-tree,
+    AVANT la lecture batch -- un blob trop volumineux n'est ni lu ni compte,
+    il se compte dans `skipped_oversize`."""
+    repo = tmp_path / "r18"
+    repo.mkdir()
+    _git(repo, "init", "-q")
+    (repo / "serie").mkdir()
+    (repo / "serie" / "A.md").write_text("x", encoding="utf-8")
+    (repo / "serie" / "B.md").write_text("[suite](A.md)\n" + "y" * 50,
+                                         encoding="utf-8")
+    _commit_all(repo, "base")
+    (repo / "serie" / "A.md").unlink()
+    _commit_all(repo, "drop")
+    monkeypatch.setattr(mod, "MAX_CONSUMER_BYTES", 10)
+    rc, out = _run(repo, monkeypatch)
+    assert out["skipped_oversize"] == 1, out
+    assert out["scanned"] == 0, out
+    assert rc == 0, out["findings"]
+
+
 def test_self_test_zero_echec():
     assert mod.self_test() == 0

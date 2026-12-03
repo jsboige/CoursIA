@@ -19,6 +19,16 @@ Les scripts `scripts/fix_*.py` / `scripts/recycle_*.py` à la racine sont des on
 | `pyodide_suffisance.py` | Suffisance d'un carnet pour le bundle JupyterLite (publie des fichiers, n'installe rien) : un import n'est fourni que par la distribution, l'installation du carnet lui-meme, ou un module de sa serie livre avec le carnet. Trois classes d'ecart (`dependance_locale`, `hors_serie`, `absent_distribution`). **Organe natif** : le deploiement (#27699) l'importe, il ne le reimplemente pas |
 | `notebook_size_census.py` | Recense les sources des carnets dans un ref Git, sans checkout ni lecture des sorties : cellules, mots de markdown, lignes de code, titres, charge. Classe les béhémoths, les gros et les carnets trop petits (une seule classe par carnet, priorité behemoth > gros > trop petit) et compte ceux qui n'ont pas de verdict écrit. Périmètre et seuils versionnés : #29161 / Epic #29160 |
 
+### Parite entre jumeaux — tables de reference
+| Script | Usage |
+|--------|-------|
+| `export_choixsocial07_reference.py` | Reconstruit et exporte les entrees stochastiques d'un carnet Python que son jumeau C# doit rejouer par assertion (tirages Dirichlet des generateurs declares, profils du balayage), puis **prouve** l'export : chaque jeu est rejoue par les organes du carnet et compare aux agregats imprimes dans ses sorties commitees. Sortie : `assets/choixsocial07_reference.json` (digest sha256 affiche). Un export qui ne reproduit pas les sorties commitees sort en erreur et n'ecrit rien. Voir #28212 |
+
+```bash
+python scripts/notebook_tools/export_choixsocial07_reference.py           # ecrit le JSON
+python scripts/notebook_tools/export_choixsocial07_reference.py --check   # verifie sans ecrire
+```
+
 ### Conformite differentielle Rust
 | Script | Usage |
 |--------|-------|
