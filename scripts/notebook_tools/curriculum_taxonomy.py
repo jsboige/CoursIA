@@ -24,6 +24,7 @@ import curriculum_taxonomy_survey as survey
 REPO_ROOT = Path(__file__).resolve().parents[2]
 TAXONOMY_DIR = "docs/curriculum/taxonomy"
 SCHEMA_FILENAME = "schema.json"
+CATALOGUE_FILENAME = "COURSE_CATALOG.generated.json"
 DEFAULT_DATA = REPO_ROOT / TAXONOMY_DIR / "compression.json"
 VOCAB = Namespace("https://github.com/jsboige/CoursIA/vocab/cursus#")
 BASE = "https://github.com/jsboige/CoursIA/cursus/"
@@ -76,6 +77,22 @@ def _other_taxonomies(data: dict, corpus: dict[str, dict]) -> tuple[dict[str, li
             concepts[concept["id"]] = survey.prerequisites_of(concept)
         notebooks.update(survey.notebooks_of(other))
     return concepts, notebooks
+
+
+def load_catalogue(repo_root: Path = REPO_ROOT) -> list[dict]:
+    """Catalogue des carnets du dépôt : source de la structure série > sous-série > carnet.
+
+    Le catalogue est produit par l'automatisation (`COURSE_CATALOG.generated.json`) ;
+    il porte le rattachement de chaque carnet à sa série et à sa sous-série.
+    """
+    path = repo_root / CATALOGUE_FILENAME
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as error:
+        _fail(f"catalogue illisible {path}: {error}")
+    if not isinstance(data, list):
+        _fail(f"catalogue inattendu, une liste était attendue : {path}")
+    return [entry for entry in data if isinstance(entry, dict)]
 
 
 def _cell_ids(repo_root: Path, notebooks: list[str]) -> dict[str, set[str]]:
@@ -539,7 +556,8 @@ def generate_all(skos_output: Path, owl_output: Path, repo_root: Path = REPO_ROO
     return results
 
 
-def survey_report(repo_root: Path = REPO_ROOT, density: bool = True, bridges: bool = True) -> dict:
+def survey_report(repo_root: Path = REPO_ROOT, density: bool = True, bridges: bool = True,
+                  coverage: bool = False) -> dict:
     """Relevé demandé sur toutes les taxonomies lisibles du dossier (mesure, sans validation)."""
     corpus = load_corpus(repo_root)
     if not corpus:
@@ -549,6 +567,8 @@ def survey_report(repo_root: Path = REPO_ROOT, density: bool = True, bridges: bo
         report["density"] = survey.density(corpus)
     if bridges:
         report["bridges"] = survey.bridges(corpus)
+    if coverage:
+        report["coverage"] = survey.coverage(corpus, load_catalogue(repo_root))
     return report
 
 
@@ -599,6 +619,8 @@ def main(argv: list[str] | None = None) -> int:
                         help="relever la densité de toutes les taxonomies du dossier")
     parser.add_argument("--bridges", action="store_true",
                         help="relever les ponts entre les taxonomies du dossier")
+    parser.add_argument("--coverage", action="store_true",
+                        help="relever la couverture de chaque taxonomie contre le catalogue du dépôt")
     parser.add_argument("--check-density", action="store_true",
                         help="relever la densite et sortir en 1 si un carnet declare n'a aucun concept "
                              "(jambe CI advisory de #26646)")
@@ -607,14 +629,15 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--owl-output", type=Path)
     parser.add_argument("--repo-root", type=Path, default=REPO_ROOT)
     args = parser.parse_args(argv)
-    survey_mode = args.density or args.bridges or args.check_density
+    survey_mode = args.density or args.bridges or args.coverage or args.check_density
     export = args.skos_output is not None and args.owl_output is not None
     if (args.skos_output is None) != (args.owl_output is None):
         parser.error("--skos-output et --owl-output vont ensemble")
     if not (args.all or survey_mode or export):
-        parser.error("--skos-output et --owl-output sont requis (sauf avec --all, --density ou --bridges)")
+        parser.error("--skos-output et --owl-output sont requis "
+                     "(sauf avec --all, --density, --bridges ou --coverage)")
     if args.json and not survey_mode:
-        parser.error("--json accompagne --density ou --bridges")
+        parser.error("--json accompagne --density, --bridges, --coverage ou --check-density")
     if args.json and args.check_density:
         parser.error("--json ne se combine pas avec --check-density")
     reconfigure = getattr(sys.stdout, "reconfigure", None)
@@ -631,11 +654,13 @@ def main(argv: list[str] | None = None) -> int:
             elif export:
                 generate(args.data, args.skos_output, args.owl_output, args.repo_root)
         if survey_mode:
-            report = survey_report(args.repo_root, args.density or args.check_density, args.bridges)
+            report = survey_report(args.repo_root, args.density or args.check_density, args.bridges,
+                                   args.coverage)
             if args.json:
                 print(json.dumps(report, ensure_ascii=False, indent=2))
             else:
-                renderers = {"density": survey.render_density, "bridges": survey.render_bridges}
+                renderers = {"density": survey.render_density, "bridges": survey.render_bridges,
+                             "coverage": survey.render_coverage}
                 print("\n\n".join(renderers[name](part) for name, part in report.items()))
             if args.check_density:
                 return check_density(report)
