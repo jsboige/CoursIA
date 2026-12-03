@@ -759,7 +759,6 @@ def test_tapis_rapide_ne_lance_aucun_processus():
 # commits MERGES -- extraite de gh_bulk.py pour que la CLE DE SERVICE tienne
 # le plafond, #27393, 25/11);
 #
-#
 # 27/11 : tapis_rapide.py passe de 521 a 523 lignes et tapis_attente.py de 78
 # a 88, par la FUSION de #28440 (#28899) -- les deux portees du meme ecart
 # vivent desormais dans un seul appel a quatre arguments : la LANE
@@ -850,7 +849,8 @@ def test_tapis_rapide_ne_lance_aucun_processus():
                                               ("tapis_leger_rapport.py", 50),
                                               ("tapis_leger_texte_occupation.py", 33),
                                               ("tapis_blocs.py", 60),
-                                              ("tapis_citations_merges.py", 60)])
+                                              ("tapis_citations_merges.py", 60),
+                                              ("tapis_lisibles.py", 100)])
 
 def test_plafonds_de_lignes(nom, plafond):
     texte = (COORD / nom).read_text(encoding="utf-8")
