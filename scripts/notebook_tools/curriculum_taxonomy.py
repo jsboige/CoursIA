@@ -572,6 +572,43 @@ def survey_report(repo_root: Path = REPO_ROOT, density: bool = True, bridges: bo
     return report
 
 
+DENSITY_TARGET_MEDIAN = 5
+"""Cible de densite de #26646 : mediane d'au moins 5 concepts par carnet declare.
+
+Mesuree, pas encore bloquante : trois series sont sous la cible au 30/11
+(`iit` 3, `symbolicweb` 3, `tweety` 4). Le mode la nomme, il ne rougit pas
+dessus -- le bloquant viendra quand ces series auront ete densifiees, sinon
+la jambe serait rouge en permanence et ne mesurerait plus rien.
+"""
+
+
+def check_density(report: dict) -> int:
+    """rc 1 si un carnet declare d'une taxonomie n'est cite par aucun concept.
+
+    C'est l'invariant qui tient aujourd'hui (zero carnet a zero sur les dix
+    taxonomies) et le premier critere d'acceptation de #26646 : « plus aucun
+    carnet a zero concept dans une serie declaree couverte ». Une regression
+    qui viderait la couverture d'un carnet declare rougit donc la jambe
+    advisory, au lieu de passer en silence.
+    """
+    density_part = report["density"]
+    offenders = [(row["taxonomy"], notebook)
+                 for row in density_part["taxonomies"] for notebook in row["zero_notebooks"]]
+    for taxonomy, notebook in offenders:
+        print(f"CARNET SANS CONCEPT : {taxonomy} {notebook}", file=sys.stderr)
+    below = [row for row in density_part["taxonomies"]
+             if row["notebooks"] and row["concepts_per_notebook"]["median"] < DENSITY_TARGET_MEDIAN]
+    for row in below:
+        print(f"sous la cible de densite (mediane < {DENSITY_TARGET_MEDIAN}) : "
+              f"{row['taxonomy']} mediane {row['concepts_per_notebook']['median']}", file=sys.stderr)
+    if offenders:
+        print(f"{len(offenders)} carnet(s) declare(s) sans aucun concept", file=sys.stderr)
+        return 1
+    print(f"Densite : aucun carnet declare sans concept ; "
+          f"{len(below)} taxonomie(s) sous la mediane cible de {DENSITY_TARGET_MEDIAN}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data", type=Path, default=DEFAULT_DATA)
@@ -584,12 +621,15 @@ def main(argv: list[str] | None = None) -> int:
                         help="relever les ponts entre les taxonomies du dossier")
     parser.add_argument("--coverage", action="store_true",
                         help="relever la couverture de chaque taxonomie contre le catalogue du dépôt")
+    parser.add_argument("--check-density", action="store_true",
+                        help="relever la densite et sortir en 1 si un carnet declare n'a aucun concept "
+                             "(jambe CI advisory de #26646)")
     parser.add_argument("--json", action="store_true", help="écrire le relevé en JSON")
     parser.add_argument("--skos-output", type=Path)
     parser.add_argument("--owl-output", type=Path)
     parser.add_argument("--repo-root", type=Path, default=REPO_ROOT)
     args = parser.parse_args(argv)
-    survey_mode = args.density or args.bridges or args.coverage
+    survey_mode = args.density or args.bridges or args.coverage or args.check_density
     export = args.skos_output is not None and args.owl_output is not None
     if (args.skos_output is None) != (args.owl_output is None):
         parser.error("--skos-output et --owl-output vont ensemble")
@@ -597,7 +637,9 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("--skos-output et --owl-output sont requis "
                      "(sauf avec --all, --density, --bridges ou --coverage)")
     if args.json and not survey_mode:
-        parser.error("--json accompagne --density, --bridges ou --coverage")
+        parser.error("--json accompagne --density, --bridges, --coverage ou --check-density")
+    if args.json and args.check_density:
+        parser.error("--json ne se combine pas avec --check-density")
     reconfigure = getattr(sys.stdout, "reconfigure", None)
     if callable(reconfigure):
         reconfigure(encoding="utf-8")  # libellés hors de la page de code d'une console Windows
@@ -612,13 +654,16 @@ def main(argv: list[str] | None = None) -> int:
             elif export:
                 generate(args.data, args.skos_output, args.owl_output, args.repo_root)
         if survey_mode:
-            report = survey_report(args.repo_root, args.density, args.bridges, args.coverage)
+            report = survey_report(args.repo_root, args.density or args.check_density, args.bridges,
+                                   args.coverage)
             if args.json:
                 print(json.dumps(report, ensure_ascii=False, indent=2))
             else:
                 renderers = {"density": survey.render_density, "bridges": survey.render_bridges,
                              "coverage": survey.render_coverage}
                 print("\n\n".join(renderers[name](part) for name, part in report.items()))
+            if args.check_density:
+                return check_density(report)
         return 0
     except (OSError, json.JSONDecodeError, ValueError) as error:
         print(f"Erreur de taxonomie : {error}", file=sys.stderr)
