@@ -255,7 +255,7 @@ Révision mesurée : `origin/main` = `1cdc867124f34994a48d40dfa80a7c7736e9a771`.
 
 ### Comptes par théorie et par palier
 
-`Nb` est le nombre de fichiers placés ; les chemins sont relatifs à la racine du dépôt. La ligne « Analyse — approfondissements ANALYSE-14 » détaille le sous-ensemble P3bis inclus dans le total de 28 fichiers placés en analyse ; elle ne s'y additionne pas une seconde fois. Les théories à trois branches ont une ligne par branche, puis un total de chemins distincts.
+`Nb` est le nombre de fichiers placés ; les chemins sont relatifs à la racine du dépôt. La ligne « Analyse — approfondissements ANALYSE-14 » détaille le sous-ensemble P3bis inclus dans le total des fichiers placés en analyse ; elle ne s'y additionne pas une seconde fois. Les théories à trois branches ont une ligne par branche, puis un total de chemins distincts.
 
 | Théorie / branche | Palier | Nb | Chemin(s) |
 |---|---|---:|---|
@@ -352,7 +352,7 @@ Résultat à la révision mesurée :
 | LINEAR | 2 | 2 | 0 |
 | **Total** | **116** | **116** | **0** |
 
-La révision courante coïncide avec l'ancre de l'Epic : 116 fichiers, dont 27 sous `Analyse`. Le premier relevé de cette session, à `05bd1588163337f1871df972bac1251584347654`, en comptait 24 ; les trois carnets `ANALYSE-14b/c/d` ont depuis été ajoutés sur `origin/main`. Ce déplacement de l'arbre, et non une suppression inexpliquée, levait l'écart initial de trois. Les comptes par palier proviennent, eux, de la table détaillée ci-dessus ; leur reproduction consiste à dédupliquer les chemins par théorie et à vérifier chaque chemin par :
+Les comptes par palier proviennent de la table détaillée ci-dessus ; leur reproduction consiste à dédupliquer les chemins par théorie et à vérifier chaque chemin par :
 
 ```bash
 git -C d:/Dev/CoursIA-2 cat-file -e origin/main:'<chemin-du-carnet>'
