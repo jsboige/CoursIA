@@ -470,9 +470,9 @@ def main(argv: list[str] | None = None, run: gh_bulk.Run = gh_bulk.run_defaut,
     # REFUS (mesure impossible) ; retard ou module divergent DEGRADENT (0).
     fraicheur = None
     if not args.lecture:
-        from coordination import main_freshness
-        fraicheur = main_freshness.garder_et_dire(depot, allow_stale=args.allow_stale,
-                                                 echeance=echeance)
+        fraicheur = tapis_service.garde_de_fraicheur(depot, args.allow_stale, echeance)
+        if fraicheur.get("depas"):
+            print("TIRAGE DEGRADE [DEPAS_DU_TIRAGE] : le code execute differe de l'etat mesure : " + ", ".join(fraicheur["depas"]), file=sys.stderr)
         if fraicheur["refuse"]:
             return 4  # pas le repli picker : il fait rejouer le meme incident
     # Bascule (#27225) : le tirage par defaut est leger -- classement sur
