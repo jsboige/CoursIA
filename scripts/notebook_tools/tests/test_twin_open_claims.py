@@ -242,6 +242,9 @@ def _stub_gh(monkeypatch, *, counts, rows):
         if args[0] == "api":
             idx = min(state["i"], len(counts) - 1)
             state["i"] += 1
+            if args[1] == "graphql":
+                return json.dumps({"data": {"repository": {
+                    "pullRequests": {"totalCount": counts[idx]}}}})
             return json.dumps({"total_count": counts[idx]})
         limit = int(args[args.index("--limit") + 1])
         return json.dumps(rows[:limit])
@@ -297,6 +300,28 @@ def test_une_fermeture_survenue_entre_les_deux_appels_ne_leve_pas_d_erreur(monke
     _stub_gh(monkeypatch, counts=[500, 499], rows=_pr_rows(range(1, 500)))
     numbers = toc.open_prs_touching_registry("jsboige/CoursIA")
     assert numbers == []  # aucune PR de ce lot ne touche le registre
+
+
+def test_un_index_qui_sur_compte_est_tranche_par_la_base(monkeypatch):
+    """Mesure du 2026-12-02 : l'index de la recherche donnait 243 PRs ouvertes
+    pour 241 reelles pendant plus d'une heure, parce qu'il tenait encore pour
+    ouvertes des PRs deja fusionnees. Le second compte est lu dans la base
+    (GraphQL) : 241 lignes pour 241 PRs ouvertes, la lecture est complete."""
+    calls = _stub_gh(monkeypatch, counts=[243, 241],
+                     rows=_pr_rows(range(1, 242)))
+    assert toc.open_prs_touching_registry("jsboige/CoursIA") == []
+    second = [c for c in calls if c[0] == "api"][1]
+    assert second[1] == "graphql"
+    assert not any("search/issues" in a for a in second)
+
+
+def test_la_base_qui_confirme_l_ecart_leve_toujours(monkeypatch):
+    """Si la base confirme plus de PRs ouvertes que la liste n'en rend, la
+    liste est tronquee : fail-closed, comme avant."""
+    _stub_gh(monkeypatch, counts=[243, 243], rows=_pr_rows(range(1, 242)))
+    with pytest.raises(toc.GhError) as exc:
+        toc.open_prs_touching_registry("jsboige/CoursIA")
+    assert "tronquee" in str(exc.value)
 
 
 def test_une_revendication_au_dela_de_l_ancien_plafond_est_vue(monkeypatch):

@@ -45,5 +45,5 @@ survey.
   (tactics exercised on directly imported Mathlib) and
   `Lean-26-Munkres-Tribute.ipynb` (Munkres' course 18.901, executed on this lake).
 - **Fuller Lean projects**: [`calibration_lean/`](../calibration_lean/),
-  [`conway_lean/`](../conway_lean/), [`sensitivity_lean/`](../sensitivity_lean/)
+  [`conway_lean/`](../JeuDeLaVie/conway_lean/), [`sensitivity_lean/`](../sensitivity_lean/)
   — production Lean built on Mathlib.

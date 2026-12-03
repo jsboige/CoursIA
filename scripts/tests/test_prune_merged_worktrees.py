@@ -236,6 +236,10 @@ class TestParsePorcelain:
             "!! node_modules/x\n!! .pytest_cache/v/cache/lastfailed\n"
         )
         assert out["ignored_extra"] == []
+        # #29365 : ils sont nappes du RAPPORT, mais l'organe doit les
+        # connaitre -- une jonction parmi eux est suivie par le retrait.
+        assert out["ignored_cache"] == [
+            "node_modules/x", ".pytest_cache/v/cache/lastfailed"]
 
     def test_untracked_artifact_and_ignored_cache_are_disjoint(self):
         # Un artefact UNTRACKED bloque (git le refusera) ; le meme
@@ -3604,7 +3608,8 @@ class TestRefusalReport3895:
             pmw, "diagnose_worktree",
             lambda path, cur, head_sha=None, activity_window_h=6.0,
                    gh_unavailable_reason=None, quarantine_submodules=False,
-                   max_pr_open_days=None:
+                   max_pr_open_days=None, include_detached_on_main=False,
+                   min_detached_age_days=3.0:
                 next(s for s in statuses if s.path == path),
         )
         monkeypatch.setattr(
@@ -4294,6 +4299,172 @@ class TestWindowsJunctionIsLinkLike:
         # Garde de surete : on retire le LIEN, jamais la cible.
         assert target.is_dir(), "la cible de la jonction doit survivre"
         assert (target / "marker.txt").read_text(encoding="utf-8") == "x"
+
+
+# ---------------------------------------------------------------------------
+# #29365 -- jonction IGNOREE : `git worktree remove` suit le lien et vide
+# sa cible (rc 0, aucun stderr). Le meme geste que #20007, mais IGNORE.
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="#29365 : jonction NTFS")
+class TestIgnoredJunction29365:
+    """#29365 : une jonction GITIGNOREE n'est pas un untracked.
+
+    `clean_tolerated_artifacts` (#20007) ne detache que les liens
+    *untracked*. Une jonction ignoree (`node_modules/` dans le
+    `.gitignore`) sort en `!!` : l'organe la CONNAIT -- et, avant ce
+    correctif, la laissait en place -- et `git worktree remove`, nu, SUIT
+    le lien en effacant le repertoire recursivement : sa CIBLE part
+    VIDE, rc 0, aucun stderr (mesure de po-2023 sur la ferme `claudish`).
+
+    Le test rejoue #20007 avec la jonction IGNOREE : il doit tuer le
+    mutant -- rouge sur la base (cible videe apres le retrait), vert sur
+    la PR (cible intacte, lien detache).
+    """
+
+    def _farm_with_ignored_junction(self, tmp_path):
+        """Depot temoin + worktree + jonction IGNOREE + cible hors worktree.
+
+        La cible porte 3 fichiers : c'est elle que le defaut vidait.
+        """
+        super, wt = _make_repo_with_feature_worktree(tmp_path)
+        # Le `.gitignore` est pose DANS le worktree (sa branche) : c'est
+        # la que la jonction doit etre IGNOREE -- une jonction non
+        # ignoree serait un untracked, deja couvert par #20007.
+        (wt / ".gitignore").write_text("node_modules/\n", encoding="utf-8")
+        _git_ok(str(wt), "add", ".gitignore")
+        _git_ok(str(wt), "commit", "-m", "ignore node_modules")
+        cible = tmp_path / "shared_node_modules"
+        cible.mkdir()
+        for i in range(3):
+            (cible / f"pkg{i}.js").write_text(f"p{i}", encoding="utf-8")
+        _make_junction(wt / "node_modules", cible)
+        return super, wt, cible
+
+    def test_ignored_junction_is_detached_by_the_cleanup_alone(self, tmp_path):
+        """Le jumeau EXACT du test de #20007, mais la jonction est IGNOREE.
+
+        Meme geste, meme assertion : le lien part, la CIBLE survit. Sur la
+        base, `clean_tolerated_artifacts` ne regarde que `untracked_paths`
+        -- une jonction ignoree n'y est pas : le lien reste et la cible
+        partira avec le worktree. Ce test est le tueur de mutant.
+        """
+        target = tmp_path / "real"
+        target.mkdir()
+        (target / "marker.txt").write_text("x", encoding="utf-8")
+        link = tmp_path / "node_modules"
+        _make_junction(link, target)
+
+        wt = _make_status(path=str(tmp_path),
+                          ignored_extra=["node_modules/"])
+        removed = pmw.clean_tolerated_artifacts(wt)
+
+        assert "node_modules/" in removed, \
+            "la jonction ignoree doit etre detachee ET listee (#29365)"
+        assert not link.exists()
+        # Garde de surete : on retire le LIEN, jamais la cible.
+        assert target.is_dir(), "la cible de la jonction doit survivre"
+        assert (target / "marker.txt").read_text(encoding="utf-8") == "x"
+
+    def test_ignored_junction_is_detached_and_its_target_survives(
+            self, tmp_path, monkeypatch):
+        """Le chemin nominal : le lien est detache, la CIBLE SURVIT."""
+        super, wt, cible = self._farm_with_ignored_junction(tmp_path)
+        monkeypatch.setattr(
+            pmw, "lookup_pr_for_branch",
+            lambda branch, head_sha=None: {
+                "number": 424243, "state": "MERGED",
+                "url": "https://example/pr/424243",
+                "headRefName": branch,
+            },
+        )
+        monkeypatch.chdir(super)
+
+        s = pmw.diagnose_worktree(str(wt), str(super))
+        assert s.decision == "REMOVE", (
+            f"un lien ignore ne doit pas bloquer le retrait : "
+            f"{s.refusal_reason}")
+
+        # La sequence exacte de l'apply de main() : detacher les liens
+        # ignores, nettoyer les toleres, retirer.
+        liens, refus = pmw.unlink_ignored_links(s)
+        assert not refus, refus
+        assert [lien["chemin"] for lien in liens] == ["node_modules/"]
+        pmw.clean_tolerated_artifacts(s)
+        ok, stderr = pmw.apply_removal(s)
+        assert ok, f"retrait echoue : {stderr}"
+        assert not wt.exists(), "le worktree doit avoir quitté le disque"
+
+        # LA CIBLE : c'est elle que le defaut vidait.
+        assert cible.is_dir(), "la cible de la jonction doit survivre"
+        assert sorted(p.name for p in cible.iterdir()) == [
+            "pkg0.js", "pkg1.js", "pkg2.js"], "la cible a perdu des fichiers"
+        assert not pmw.verifier_cible_lien(liens), (
+            "la verification d'apres-retrait doit passer")
+
+    def test_ignored_junction_is_invisible_to_the_report_but_not_to_the_fix(
+            self, tmp_path, monkeypatch):
+        """Le lien ignore ne doit PAS inonder le rapport (`ignored_extra`),
+        mais l'organe doit malgre tout le connaitre : c'est le registre
+        `ignored_cache` qui porte ce cas (#29365)."""
+        super, wt, cible = self._farm_with_ignored_junction(tmp_path)
+        monkeypatch.setattr(
+            pmw, "lookup_pr_for_branch",
+            lambda branch, head_sha=None: {
+                "number": 424244, "state": "MERGED",
+                "url": "https://example/pr/424244",
+                "headRefName": branch,
+            },
+        )
+        monkeypatch.chdir(super)
+
+        s = pmw.diagnose_worktree(str(wt), str(super))
+        assert "node_modules/" not in s.ignored_extra, (
+            "le rapport ne doit pas inonder les artefacts de cache")
+        assert "node_modules/" in s.ignored_cache, (
+            "le lien ignore doit rester connu de l'organe (#29365)")
+
+    def test_dangling_junction_refuses_with_a_named_reason(self, tmp_path):
+        """Fail-closed : une cible absente = motif nomme, aucun retrait.
+
+        La cible a disparu (partage reseau, montage retire) : on ne peut
+        pas prouver sa preservation, donc le retrait est refuse et le
+        motif nomme -- jamais un retrait silencieux.
+        """
+        def _fixture(base):
+            cible = base / "partage"
+            cible.mkdir()
+            (cible / "pkg.js").write_text("p", encoding="utf-8")
+            link = base / "node_modules"
+            _make_junction(link, cible)
+            import shutil as _shutil
+            _shutil.rmtree(cible)
+            return link
+
+        # (1) le geste de l'organe : le nettoyage REFUSE, motif nomme.
+        base1 = tmp_path / "a"
+        base1.mkdir()
+        _fixture(base1)
+        wt = _make_status(path=str(base1),
+                          ignored_cache=["node_modules/"])
+        with pytest.raises(pmw.LienIgnoreRefuse) as exc:
+            pmw.clean_tolerated_artifacts(wt)
+        assert "cible-absente" in exc.value.motif, exc.value.motif
+        assert exc.value.motif.startswith("reparse_point:node_modules/"), \
+            exc.value.motif
+
+        # (2) le meme cas, vu par le geste bas niveau : un refus nomme.
+        base2 = tmp_path / "b"
+        base2.mkdir()
+        _fixture(base2)
+        wt2 = _make_status(path=str(base2),
+                           ignored_cache=["node_modules/"])
+        liens, refus = pmw.unlink_ignored_links(wt2)
+        assert not liens, "aucun lien ne peut etre declare detache"
+        assert len(refus) == 1, refus
+        assert refus[0].startswith("reparse_point:node_modules/"), refus[0]
+        assert "cible-absente" in refus[0], refus[0]
 
 
 class TestBranchPatchIdOnRealGit:
@@ -5146,3 +5317,249 @@ class TestReportIdentity:
         assert "sha256=" in out
         assert "LOCK D:/wt/locked" in out
         assert "pid=77056" in out
+
+
+class TestDetachedOnMainOptIn:
+    """#14195 (opt-in decide par le coordinateur le 2026-12-01).
+
+    Le refus historique `detached_on_main` (#17684) reste le comportement
+    PAR DEFAUT. Le drapeau `--include-detached-on-main` autorise le
+    retrait d'un worktree detache, propre, dont le HEAD est un ancetre de
+    `origin/main` et dont l'activite est plus vieille que le seuil.
+
+    Les deux cotes sont testes : refuse SANS le drapeau, retire AVEC.
+    """
+
+    def _detached_info(self):
+        return dict(
+            branch=None, ahead_count=0, untracked=[],
+            blocking_untracked=[], ignored_extra=[], tracked_modified=[],
+            has_source_dirty=False, has_submodules=False, is_current=False,
+        )
+
+    def _patch(self, monkeypatch, age_hours: float):
+        monkeypatch.setattr(
+            pmw, "get_worktree_info", lambda *a: self._detached_info())
+        monkeypatch.setattr(
+            pmw, "run_git", lambda *a, **k: _fake_proc(returncode=0))
+        monkeypatch.setattr(
+            pmw, "lookup_pr_for_detached_head",
+            lambda *a, **k: (_ for _ in ()).throw(
+                AssertionError("aucune PR ne porte une extraction de main")))
+        monkeypatch.setattr(
+            pmw, "recent_activity_age_hours", lambda *a, **k: age_hours)
+
+    def test_refused_without_the_flag(self, monkeypatch):
+        self._patch(monkeypatch, age_hours=24 * 30)
+        s = pmw.diagnose_worktree("C:/fake/wt", "C:/elsewhere")
+        assert s.decision == "REFUSE"
+        assert s.refusal_reason == "detached_on_main"
+
+    def test_removed_with_the_flag_and_old_activity(self, monkeypatch):
+        self._patch(monkeypatch, age_hours=24 * 30)
+        s = pmw.diagnose_worktree(
+            "C:/fake/wt", "C:/elsewhere",
+            include_detached_on_main=True, min_detached_age_days=3.0)
+        assert s.decision == "REMOVE"
+        assert s.refusal_reason is None
+        assert s.content_on_main is True
+        assert s.content_on_main_by == "detached_optin"
+
+    def test_recent_activity_refused_even_with_the_flag(self, monkeypatch):
+        self._patch(monkeypatch, age_hours=2.0)
+        s = pmw.diagnose_worktree(
+            "C:/fake/wt", "C:/elsewhere",
+            include_detached_on_main=True, min_detached_age_days=3.0)
+        assert s.decision == "REFUSE"
+        assert s.refusal_reason.startswith("detached_on_main_young")
+
+    def test_dirty_worktree_refused_even_with_the_flag(self, monkeypatch):
+        """La voie opt-in ne dispense d'aucun garde en amont.
+
+        Un arbre sale est refuse par le predicat `uncommitted_source_changes`
+        (#14509), qui PRECEDE la branche detachee : le drapeau ne doit pas
+        transformer ce refus historique en retrait.
+        """
+        monkeypatch.setattr(
+            pmw, "get_worktree_info",
+            lambda *a: dict(self._detached_info(), has_source_dirty=True))
+        monkeypatch.setattr(
+            pmw, "run_git", lambda *a, **k: _fake_proc(returncode=0))
+        monkeypatch.setattr(
+            pmw, "recent_activity_age_hours", lambda *a, **k: 24 * 30)
+        s = pmw.diagnose_worktree(
+            "C:/fake/wt", "C:/elsewhere",
+            include_detached_on_main=True, min_detached_age_days=3.0)
+        assert s.decision == "REFUSE"
+        assert s.refusal_reason == "uncommitted_source_changes"
+
+    def test_blocking_untracked_refused_even_with_the_flag(self, monkeypatch):
+        """Un residu non tolere bloque le retrait meme en voie opt-in.
+
+        `blocking_untracked` n'est pas filtre par le predicat des untracked
+        (qui ne regarde que `info["untracked"]`) : c'est la branche dediee du
+        retrait detache qui refuse, avec le motif `detached_on_main_dirty`.
+        """
+        monkeypatch.setattr(
+            pmw, "get_worktree_info",
+            lambda *a: dict(self._detached_info(),
+                            blocking_untracked=["src/keep.py"]))
+        monkeypatch.setattr(
+            pmw, "run_git", lambda *a, **k: _fake_proc(returncode=0))
+        monkeypatch.setattr(
+            pmw, "recent_activity_age_hours", lambda *a, **k: 24 * 30)
+        s = pmw.diagnose_worktree(
+            "C:/fake/wt", "C:/elsewhere",
+            include_detached_on_main=True, min_detached_age_days=3.0)
+        assert s.decision == "REFUSE"
+        assert s.refusal_reason == "detached_on_main_dirty"
+
+    def test_not_ancestor_refused_even_with_the_flag(self, monkeypatch):
+        """Un HEAD detache qui n'est PAS un ancetre de main n'est jamais retire.
+
+        La voie opt-in ne s'ouvre que sur un HEAD **ancetre** de
+        `origin/main` : un worktree detache dont le contenu n'est pas livre
+        reste hors de la branche, meme avec le drapeau.
+        """
+        def fake_git(cwd, *args, **kwargs):
+            if args[:2] == ("merge-base", "--is-ancestor"):
+                return _fake_proc(returncode=1)
+            return _fake_proc(returncode=0)
+
+        monkeypatch.setattr(
+            pmw, "get_worktree_info", lambda *a: self._detached_info())
+        monkeypatch.setattr(pmw, "run_git", fake_git)
+        monkeypatch.setattr(
+            pmw, "lookup_pr_for_detached_head", lambda *a, **k: None)
+        monkeypatch.setattr(
+            pmw, "recent_activity_age_hours", lambda *a, **k: 24 * 30)
+        s = pmw.diagnose_worktree(
+            "C:/fake/wt", "C:/elsewhere",
+            include_detached_on_main=True, min_detached_age_days=3.0)
+        assert s.decision == "REFUSE"
+        assert s.content_on_main_by != "detached_optin"
+
+    def test_reverify_refuses_when_the_tree_is_no_longer_clean(self, monkeypatch):
+        calls: list[tuple] = []
+
+        def fake_git(cwd, *args, **kwargs):
+            calls.append(args)
+            if args[:2] == ("rev-parse", "--abbrev-ref"):
+                return _fake_proc(returncode=0, stdout="HEAD\n")
+            if args[:2] == ("status", "--porcelain"):
+                return _fake_proc(returncode=0, stdout="src/keep.py\n")
+            return _fake_proc(returncode=0)
+
+        monkeypatch.setattr(pmw, "run_git", fake_git)
+        monkeypatch.setattr(
+            pmw, "recent_activity_age_hours", lambda *a, **k: 24 * 30)
+        status = pmw.WorktreeStatus(
+            path="C:/fake/wt", branch=None, is_current=False,
+            pr_state=None, pr_number=None, pr_url=None,
+            ahead_count=0, has_source_dirty=False, untracked_paths=[],
+            decision="REMOVE", refusal_reason=None, has_submodules=False,
+            blocking_untracked=[], ignored_extra=[], ignored_cache=[],
+            lane_owner=None, content_on_main=True,
+            content_on_main_by="detached_optin")
+        ok, why = pmw.reverify_detached_optin(status, 3.0)
+        assert ok is False
+        assert "propre" in why
+
+    def test_reverify_refuses_when_head_moved_off_main(self, monkeypatch):
+        def fake_git(cwd, *args, **kwargs):
+            if args[:2] == ("rev-parse", "--abbrev-ref"):
+                return _fake_proc(returncode=0, stdout="HEAD\n")
+            if args[:2] == ("merge-base", "--is-ancestor"):
+                return _fake_proc(returncode=1)
+            return _fake_proc(returncode=0)
+
+        monkeypatch.setattr(pmw, "run_git", fake_git)
+        monkeypatch.setattr(
+            pmw, "recent_activity_age_hours", lambda *a, **k: 24 * 30)
+        status = pmw.WorktreeStatus(
+            path="C:/fake/wt", branch=None, is_current=False,
+            pr_state=None, pr_number=None, pr_url=None,
+            ahead_count=0, has_source_dirty=False, untracked_paths=[],
+            decision="REMOVE", refusal_reason=None, has_submodules=False,
+            blocking_untracked=[], ignored_extra=[], ignored_cache=[],
+            lane_owner=None, content_on_main=True,
+            content_on_main_by="detached_optin")
+        ok, why = pmw.reverify_detached_optin(status, 3.0)
+        assert ok is False
+        assert "ancetre" in why
+
+
+class TestDiagnoseStatusCarriedFields:
+    """Les sorties de diagnose_worktree passent par une fabrique commune
+    (#26364 T7). Trois refus historiques ne portent PAS toutes les lectures
+    d'artefacts : la fabrique doit continuer de ne pas les leur mettre."""
+
+    @staticmethod
+    def _info(**overrides):
+        full = dict(
+            blocking_untracked=["bloquant.bin"],
+            ignored_extra=["extra.bin"],
+            ignored_cache=["cache.bin"],
+            lane_owner="myia-po-2028:CoursIA",
+        )
+        full.update(overrides)
+        return _fake_info(**full)
+
+    def _diagnose(self, monkeypatch, info, **kwargs):
+        monkeypatch.setattr(pmw, "get_worktree_info", lambda *a, **k: info)
+        return pmw.diagnose_worktree("C:/fake/wt", "C:/elsewhere", **kwargs)
+
+    def test_refus_ordinaire_porte_les_lectures(self, monkeypatch):
+        s = self._diagnose(monkeypatch, self._info(branch="main"))
+        assert s.refusal_reason == "protected_branch:main"
+        assert s.has_submodules is False
+        assert s.blocking_untracked == ["bloquant.bin"]
+        assert s.ignored_extra == ["extra.bin"]
+        assert s.ignored_cache == ["cache.bin"]
+        assert s.lane_owner == "myia-po-2028:CoursIA"
+
+    def test_contains_submodules_ne_porte_que_son_marqueur(self, monkeypatch):
+        s = self._diagnose(monkeypatch, self._info(has_submodules=True))
+        assert s.refusal_reason == "contains_submodules"
+        assert s.has_submodules is True
+        assert s.blocking_untracked == []
+        assert s.ignored_extra == []
+        assert s.ignored_cache == []
+        assert s.lane_owner == "myia-po-2028:CoursIA"
+
+    def test_untolerated_ne_porte_pas_les_artefacts(self, monkeypatch):
+        s = self._diagnose(
+            monkeypatch, self._info(untracked=["residu.bin"]))
+        assert s.refusal_reason == "untolerated_untracked:1"
+        assert s.has_submodules is False
+        assert s.blocking_untracked == []
+        assert s.ignored_extra == []
+        assert s.ignored_cache == []
+        assert s.lane_owner == "myia-po-2028:CoursIA"
+
+    def test_refus_terminal_ne_porte_pas_les_caches(self, monkeypatch):
+        monkeypatch.setattr(
+            pmw, "lookup_pr_for_branch", lambda b, head_sha=None: None)
+        monkeypatch.setattr(pmw, "remote_head_for_head", lambda *a, **k: None)
+        monkeypatch.setattr(pmw, "head_is_ancestor_of_main", lambda p: False)
+        monkeypatch.setattr(pmw, "content_delivered_by_patch_id", lambda p: None)
+        monkeypatch.setattr(
+            pmw, "content_delivered_by_branch_patch_id", lambda p: None)
+        monkeypatch.setattr(pmw, "_local_head_sha", lambda p: None)
+        s = self._diagnose(monkeypatch, self._info())
+        assert s.refusal_reason == "no_pr_match"
+        assert s.has_submodules is False
+        assert s.blocking_untracked == ["bloquant.bin"]
+        assert s.ignored_extra == ["extra.bin"]
+        assert s.ignored_cache == []
+        assert s.lane_owner == "myia-po-2028:CoursIA"
+
+    def test_pr_merged_porte_la_pr(self, monkeypatch):
+        monkeypatch.setattr(
+            pmw, "lookup_pr_for_branch",
+            lambda b, head_sha=None: dict(_MERGED_PR))
+        s = self._diagnose(monkeypatch, self._info())
+        assert s.decision == "REMOVE"
+        assert s.pr_state == "MERGED"
+        assert s.pr_number == _MERGED_PR["number"]
+        assert s.ignored_cache == ["cache.bin"]
