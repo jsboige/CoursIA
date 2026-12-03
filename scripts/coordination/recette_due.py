@@ -93,6 +93,14 @@ HOLD_STALE_HOURS = 48.0
 #: Comptes de la flotte. Toutes les lanes signent ``jsboige`` ; les bots finissent par ``[bot]``.
 FLEET_LOGINS = frozenset({"jsboige", "myia-ai-01", "clusterManager-Myia"})
 
+#: Prefixe des logins de la flotte. Toutes les lanes ne signent pas ``jsboige`` :
+#: une lane peut poster sous son propre login de siege (``myia-po-2023`` a
+#: repondu sur #17586 le 02/12 a 13:07Z). Un login de la flotte lu comme celui
+#: d'un validateur fait croire que la balle est revenue a la flotte alors que
+#: c'est la flotte qui vient de parler -- fausse alerte « REPONSE DUE PAR LA
+#: FLOTTE » (#17586). Le prefixe ferme la famille sans figer une liste.
+FLEET_LOGIN_PREFIX = "myia-"
+
 _VALIDATOR_RE = re.compile(r"^\s*\**\s*Validateur\s*\**\s*:\s*\**\s*@([A-Za-z0-9-]+)", re.IGNORECASE | re.MULTILINE)
 
 # Registre des destinataires (demande user 2026-11-16) : chaque issue de recette
@@ -115,7 +123,9 @@ IssueFetcher = Callable[[int], dict]
 def is_fleet(login: str | None) -> bool:
     if not login:
         return True
-    return login in FLEET_LOGINS or login.endswith("[bot]")
+    return (login in FLEET_LOGINS
+            or login.startswith(FLEET_LOGIN_PREFIX)
+            or login.endswith("[bot]"))
 
 
 def declared_validator(body: str) -> str | None:

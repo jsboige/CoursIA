@@ -44,8 +44,11 @@ contient le basename comme suffixe et etait re-signalé a tort.
 Limites documentees : une mention de PROSE sans extension (le stem du
 fichier) n'est pas attrapee ; les formes en backslash ne sont pas cherchees
 (le depot ecrit ses chemins en slashs) ; les artefacts derives regeneres par
-l'automatisation (COURSE_CATALOG.generated.*, translations/) sont exclus --
-leur regeneration a lieu au merge, pas dans la PR (mesure #27538).
+l'automatisation (COURSE_CATALOG.generated.*, translations/, le frontmatter
+Quarto _quarto.yml, et les pages de parcours generees par generate_parcours.py)
+sont exclus -- leur regeneration a lieu au merge, pas dans la PR (mesure
+#27538 ; #29328 : un renommage qui retire un chemin reference par ces artefacts
+ne doit pas rougir la PR).
 
 Sorties : rc=0 propre ; rc=1 orphelins trouves ; rc=2 panne d'instrument
 (git injoignable, rev introuvable). --self-test : pre-controle du moteur
@@ -70,6 +73,23 @@ REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__fi
 # main, cf catalog-pr-hygiene ; traductions derivees, cf #27538).
 DERIVED_PREFIXES = ("translations/",)
 DERIVED_BASENAME_PREFIXES = ("COURSE_CATALOG.generated", "CURRICULUM.generated")
+
+# Fichiers derives par CHEMIN EXACT ou BASENAME exact (pas de prefixe de
+# repertoire, pour garder le temoin negatif du self-test) :
+#  - _quarto.yml : le frontmatter Quarto, genere (chaque projet en porte un) ;
+#  - les 5 pages de parcours de docs/curriculum/ generees par
+#    generate_parcours.py (ids du dictionnaire PARCOURS).
+# #29328 : un renommage qui retire un chemin reference par l'un de ces
+# artefacts ne doit pas rougir la PR (16 constats sur la tete be77a14b11,
+# tous portes par _quarto.yml et docs/curriculum/genai.md).
+DERIVED_EXACT_BASENAMES = frozenset({"_quarto.yml"})
+DERIVED_EXACT_PATHS = frozenset({
+    "docs/curriculum/genai.md",
+    "docs/curriculum/ia-classique.md",
+    "docs/curriculum/ia-symbolique.md",
+    "docs/curriculum/recherche.md",
+    "docs/curriculum/trading.md",
+})
 
 # Extensions dont le contenu n'est pas du texte cherchable.
 BINARY_SUFFIXES = {
@@ -102,7 +122,9 @@ def git(*args: str) -> str:
 
 def is_derived(path: str) -> bool:
     name = posixpath.basename(path)
-    return (any(path.startswith(p) for p in DERIVED_PREFIXES)
+    return (name in DERIVED_EXACT_BASENAMES
+            or path in DERIVED_EXACT_PATHS
+            or any(path.startswith(p) for p in DERIVED_PREFIXES)
             or any(name.startswith(b) for b in DERIVED_BASENAME_PREFIXES))
 
 
@@ -242,6 +264,12 @@ def self_test() -> int:
         failures.append("translations/ non exclue")
     if not is_derived("docs/COURSE_CATALOG.generated.md"):
         failures.append("COURSE_CATALOG.generated non exclu")
+    if not is_derived("MyIA.AI.Notebooks/GenAI/Audio/_quarto.yml"):
+        failures.append("_quarto.yml (frontmatter genere) non exclu")
+    if not is_derived("docs/curriculum/genai.md"):
+        failures.append("page de parcours genai.md (generee) non exclue")
+    if not is_derived("docs/curriculum/trading.md"):
+        failures.append("page de parcours trading.md (generee) non exclue")
     if is_derived("docs/curriculum/symbolic-formalization.md"):
         failures.append("exclusion trop large")
     # registres d'historique : pas des consommateurs vivants
