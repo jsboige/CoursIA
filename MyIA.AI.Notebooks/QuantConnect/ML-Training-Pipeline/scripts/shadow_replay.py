@@ -708,6 +708,32 @@ def qc_publication_witness(candidate: dict, plan: dict, backtest: dict, benchmar
     return w_benchmark, who
 
 
+def _check_last_close_published(cid: str, chart: dict, benchmark: dict, last_day: str,
+                                of_whom: str = "") -> None:
+    """Refuse un temoin qui ne porte pas la cloture de la derniere seance tracee.
+
+    Le point du benchmark qui porte cette cloture est le premier point posterieur a son
+    instant. Sans lui, seul un echantillon au meme instant (arret du backtest) peut la
+    porter, a condition de differer du point precedent.
+    """
+    series = chart.get("series") or {}
+    last_close = max(t for key in QC_EQUITY_SERIES if (series.get(key) or {}).get("values")
+                     for t, _ in _chart_points(chart, key))
+    points = _chart_points(benchmark, QC_BENCHMARK_CHART)
+    if any(t > last_close for t, _ in points):
+        return
+    same = [v for t, v in points if t == last_close]
+    before = [v for t, v in points if t < last_close]
+    if not same:
+        raise ValueError(f"{cid}: chart {QC_BENCHMARK_CHART!r}{of_whom} has no point after the "
+                         f"last close {last_day} -- the publication of that session cannot "
+                         f"be read")
+    if before and same[-1] == before[-1]:
+        raise ValueError(f"{cid}: benchmark bar{of_whom} of the last session {last_day} repeats "
+                         f"the previous point -- the session was not published, the pass "
+                         f"measures a flat session")
+
+
 def ingest_qc(candidate: dict, plan: dict, backtest: dict, chart: dict, benchmark: dict,
               series_dir: Path | None = None, witness: dict | None = None) -> dict:
     """Ligne de CSV d'un passage QC, a partir de `read_backtest` et de ses deux graphiques.
@@ -771,6 +797,13 @@ def ingest_qc(candidate: dict, plan: dict, backtest: dict, chart: dict, benchmar
                          f"{benchmark_days[-1]}, before the last close {dates[-1]} -- "
                          f"truncated or incomplete, the publication of the last sessions "
                          f"cannot be read")
+    # Le jour ne suffit pas (#30061) : un point du benchmark porte la cloture de la VEILLE,
+    # et celui du minuit d'une seance precede sa cloture. Un passage rejoue apres la cloture
+    # de sa date trace cette seance sans point posterieur : le temoin ne la couvre pas, et
+    # `qc_frozen_sessions` ne lit pas la seance du passage. Un backtest arrete apres la
+    # derniere cloture ajoute un echantillon a cet instant (cas mhm676, passes des 01/12 et
+    # 02/12) : s'il repete le point precedent, la derniere seance est recopiee.
+    _check_last_close_published(candidate["id"], chart, benchmark, dates[-1], of_whom)
     try:
         frozen = qc_frozen_sessions(benchmark, plan["pass_date"])
     except ValueError as exc:

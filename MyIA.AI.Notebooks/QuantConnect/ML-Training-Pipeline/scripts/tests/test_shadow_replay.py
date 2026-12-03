@@ -850,8 +850,9 @@ def test_ingest_qc_names_the_candidate_of_an_incomplete_witness():
 def test_ingest_qc_accepts_a_flat_candidate_on_a_published_market():
     # Contre-epreuve : l'equite figee n'est pas ce que le garde refuse. Un portefeuille en
     # liquidites trace une equite constante ; si le marche, lui, cote, le passage est sain.
+    # Neuf points comme le backtest 273d04de : celui du vendredi 20 porte la cloture du 19.
     candidate, plan, backtest, chart = _passage_273d04de()
-    row = ingest_qc(candidate, plan, backtest, chart, _live_benchmark("2026-11-12", 8))
+    row = ingest_qc(candidate, plan, backtest, chart, _live_benchmark("2026-11-12", 9))
     assert row["period_end"] == "2026-11-19" and row["n_days"] == 5
     assert row["turnover"] == pytest.approx(0.9904392 / 5, abs=1e-6)
 
@@ -862,6 +863,50 @@ def test_ingest_qc_refuses_a_benchmark_that_stops_before_the_last_close():
     with pytest.raises(ValueError,
                        match=r"'Benchmark' ends on 2026-11-17, before the last close 2026-11-19"):
         ingest_qc(candidate, plan, backtest, chart, _live_benchmark("2026-11-12", 6))
+
+
+def _late_passage():
+    """Passage du 2026-11-20 rejoue apres la cloture du 20 (#30061) : l'equite trace la
+    seance du passage, dont la cloture tombe apres le point de minuit du 20."""
+    days = ["2026-11-12", "2026-11-13", "2026-11-16", "2026-11-17", "2026-11-18",
+            "2026-11-19", "2026-11-20"]
+    chart = _chart(days, [100000.0 + 10 * i for i in range(len(days))])
+    candidate = _frozen(id="tw-pit", kind="qc", sha=SHA, frozen_on=days[0],
+                        entrypoint="qcproj:4242", params={"weight": 0.6})[0]
+    plan = _qc_plan(candidate, pass_date="2026-11-20")
+    return candidate, plan, _backtest(plan), chart
+
+
+def _with_end_sample(benchmark: dict, day: str, close: float) -> dict:
+    """Echantillon final du benchmark a l'heure d'arret du backtest, apres la cloture."""
+    benchmark["series"]["Benchmark"]["values"].append([_close_ts(day), close])
+    return benchmark
+
+
+def test_ingest_qc_refuses_a_late_passage_whose_last_close_has_no_witness():
+    # Cas tw-pit du 03/12 : le dernier point du benchmark (minuit du 20) porte la cloture du
+    # 19 et precede celle du 20. La comparaison par jours le comptait comme couvrant le 20.
+    candidate, plan, backtest, chart = _late_passage()
+    with pytest.raises(ValueError, match=r"^tw-pit: chart 'Benchmark' has no point after "
+                                         r"the last close 2026-11-20"):
+        ingest_qc(candidate, plan, backtest, chart, _live_benchmark("2026-11-12", 9))
+
+
+def test_ingest_qc_refuses_an_end_sample_that_repeats_the_previous_point():
+    # Cas mhm676 du 03/12 : l'echantillon d'arret du 20 vaut le point de minuit du 20, qui
+    # porte la cloture du 19. La barre du 20 n'etait pas publiee.
+    candidate, plan, backtest, chart = _late_passage()
+    benchmark = _with_end_sample(_live_benchmark("2026-11-12", 9), "2026-11-20", 708.0)
+    with pytest.raises(ValueError, match=r"last session 2026-11-20 repeats the previous point"):
+        ingest_qc(candidate, plan, backtest, chart, benchmark)
+
+
+def test_ingest_qc_accepts_an_end_sample_that_carries_a_new_close():
+    # Contre-epreuve : la barre du 20 publiee, l'echantillon d'arret porte une cloture neuve.
+    candidate, plan, backtest, chart = _late_passage()
+    benchmark = _with_end_sample(_live_benchmark("2026-11-12", 9), "2026-11-20", 709.5)
+    row = ingest_qc(candidate, plan, backtest, chart, benchmark)
+    assert row["period_end"] == "2026-11-20" and row["n_days"] == 6
 
 
 def test_ingest_qc_refuses_a_passage_without_its_benchmark():
