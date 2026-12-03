@@ -216,7 +216,7 @@ WORKFLOW_COVERAGE: dict[str, list[str]] = {
         # quatre de ses modules importent chromadb, absent du pip install de ce
         # job (4 erreurs de collection mesurees), et trois tests de
         # test_matching_logics.py echouent deja sur main. Le fichier seul passe
-        # depuis la racine par tests/conftest.py : 26 tests verts en 1,22 s.
+        # depuis la racine par tests/conftest.py : 27 tests verts en 0,69 s.
         "MyIA.AI.Notebooks/cross-series/matching-cv/tests/unit/test_fairness.py",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_bg_tree_lock.py",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_prover_forensic_guards.py",

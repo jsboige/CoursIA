@@ -159,7 +159,8 @@ def test_real_dataset_selection_is_measured(dataset_flags):
     assert len(flagged) == 55
     assert job_count == 40
     retained = int(flagged["selected"].sum())
-    assert retained == 28  # mesure du rapport sur le jeu committe
+    # Mesure du rapport sur le jeu committe, avec le departage total du tri.
+    assert retained == 27
 
 
 def test_real_dataset_seniority_is_normalized(dataset_flags):
@@ -172,7 +173,7 @@ def test_real_dataset_seniority_is_normalized(dataset_flags):
     assert {rate.group for rate in normalized} == {"Confirme", "Junior", "Senior"}
     normalized_by_group = {rate.group: rate for rate in normalized}
     assert normalized_by_group["Confirme"].size == 13  # 11 + 2
-    assert disparate_impact(normalized) == pytest.approx(0.545, abs=1e-3)
+    assert disparate_impact(normalized) == pytest.approx(0.636, abs=1e-3)
 
 
 def test_real_dataset_location_disparity_is_above_threshold(dataset_flags):
@@ -184,6 +185,27 @@ def test_real_dataset_location_disparity_is_above_threshold(dataset_flags):
     assert set(by_group) == {"Paris", "Hors Paris"}
     assert by_group["Paris"].size == 18
     assert by_group["Hors Paris"].size == 37
-    assert disparate_impact(rates) == pytest.approx(0.822, abs=1e-3)
+    assert disparate_impact(rates) == pytest.approx(0.865, abs=1e-3)
     assert by_group["Paris"].audited and by_group["Hors Paris"].audited
     assert DEFAULT_MIN_GROUP_SIZE == 5
+
+
+def test_tie_break_is_total_so_row_order_does_not_decide():
+    """A score egal, le departage est total : l'ordre des lignes ne decide plus.
+
+    Le tri ne portait que sur le score (quicksort, instable) : le meme jeu
+    rendait 27 ou 28 retenus selon le trieur, donc selon l'environnement.
+    """
+    consultants = pd.DataFrame(
+        {
+            "ID": [1, 2],
+            "Nom": ["a", "b"],
+            "Poste": ["p", "p"],
+            "Compétences": ["Python, SQL", "Python, SQL"],
+        }
+    )
+    jobs = pd.DataFrame({"ID": [0], "Titre": ["t"], "Compétences clés": ["Python"]})
+    direct = run_simple_matching(consultants, jobs)
+    reversed_rows = run_simple_matching(consultants.iloc[::-1].reset_index(drop=True), jobs)
+    assert direct["consultant_id"].tolist() == reversed_rows["consultant_id"].tolist()
+    assert direct["consultant_id"].tolist() == ["consultant_1"]
