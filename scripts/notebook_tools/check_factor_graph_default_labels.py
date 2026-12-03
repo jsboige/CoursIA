@@ -81,9 +81,15 @@ from check_output_failure_text import (
 # (Discrete, Gaussian, Gamma, Bernoulli, Dirichlet, Vector, Matrix,
 # PositiveDefiniteMatrix, ...). Une majuscule inconnue est acceptee : un type
 # futur (`vTruncatedGaussian59`) doit etre attrape sans modification ici.
+#
+# La queue apres le numero est une CLASSE DE CARACTERES, pas un groupe
+# imbrique `(?:\[.*\])*` : ce dernier backtrackait exponentiellement sur
+# `vA0[][]...` (alerte CodeQL `py/redos` sur la PR #30183, ligne 86). Une
+# classe lineaire accepte les memes suffixes mesures (`[doc]`, `[index2]`,
+# `[vint[]0[index2]]`, `==index2`) sans ambiguite.
 DEFAULT_LABEL_RE = re.compile(
     r"^v(?:[A-Z][A-Za-z]*|bool|int|double|string|char|long|float|decimal)"
-    r"(?:\[\])*\d+(?:\[.*\])*(?:==index\d+)?$"
+    r"(?:\[\])*\d+[\w\[\]=.\-]*$"
 )
 
 # Une sortie `text/html` n'est une figure que si elle porte reellement le SVG
