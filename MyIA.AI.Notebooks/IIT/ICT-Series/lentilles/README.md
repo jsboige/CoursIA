@@ -42,18 +42,18 @@ Le modèle de langue lui-même comme substrat : ce qu'il porte (persona, workspa
 
 ## Escalier F-Lens et S-Lens — treize carnets
 
-La géométrie interne lue par sous-espaces et par sondes : le F-Lens factorise l'espace des représentations, le S-Lens demande si la représentation porte la bonne référence, et les accrétions lettrées (36b à 36h) montent des instruments externes sur le même terrain factorisé.
+La géométrie interne lue par sous-espaces et par sondes : le F-Lens factorise l'espace des représentations, le S-Lens demande si la représentation porte la bonne référence, et les accrétions lettrées (36b à 36h) montent des instruments externes sur le même terrain factorisé. Celles qui transposent le papier LSD (36c à 36h) se lisent dans l'ordre de l'[escalier « papier LSD »](#lescalier-papier-lsd--ordre-de-lecture-de-36c-à-36h) donné après la table, et non dans celui des lettres.
 
 | Carnet | Ce qu'il mesure |
 |---|---|
 | [ICT-36-FLens-FactoredGeometry-Python](ICT-36-FLens-FactoredGeometry-Python.ipynb) | **F-Lens, mode factored-geometry** — sous-espaces et additivité, primitives numpy seules, CPU |
 | [ICT-36b-RuzsaOnFactorGeometry-Python](ICT-36b-RuzsaOnFactorGeometry-Python.ipynb) | **Distance de Ruzsa appliquée à la factor geometry** — greffe des primitives entropiques de PFR (#18405) |
 | [ICT-36c-FLens-HiguchiBridge-Python](ICT-36c-FLens-HiguchiBridge-Python.ipynb) | **Pont F-Lens × Higuchi** — quatre instruments de dimensionnalité sur terrain à facteurs contrôlés |
-| [ICT-36d-FLens-DecorrelationTemporelle-Python](ICT-36d-FLens-DecorrelationTemporelle-Python.ipynb) | **Pont F-Lens × HFD, jambe 2** — la décorrélation temporelle à carte de facteurs constante |
-| [ICT-36e-FLens-SNR-Python](ICT-36e-FLens-SNR-Python.ipynb) | **Pont F-Lens × SNR, jambe 3** — la référence au plancher de bruit |
-| [ICT-36f-FLens-SpecParam-Python](ICT-36f-FLens-SpecParam-Python.ipynb) | **Pont F-Lens × specparam, jambe 4** — l'instrument spectral du papier LSD |
-| [ICT-36g-FLens-InteractionTransmodal-Python](ICT-36g-FLens-InteractionTransmodal-Python.ipynb) | **Pont F-Lens × interaction transmodale, jambe 5** — les instruments H3/H4 du papier LSD |
-| [ICT-36h-FLens-RFNestedCV-Python](ICT-36h-FLens-RFNestedCV-Python.ipynb) · [jumeau C#](ICT-36h-FLens-RFNestedCV-CSharp.ipynb) | **Pont F-Lens × décodeur Random Forest, jambe 6** — la validation de la section 2.10 du papier LSD |
+| [ICT-36d-FLens-DecorrelationTemporelle-Python](ICT-36d-FLens-DecorrelationTemporelle-Python.ipynb) | **Pont F-Lens × HFD** — la décorrélation temporelle à carte de facteurs constante |
+| [ICT-36e-FLens-SNR-Python](ICT-36e-FLens-SNR-Python.ipynb) | **Pont F-Lens × SNR** — la référence au plancher de bruit |
+| [ICT-36f-FLens-SpecParam-Python](ICT-36f-FLens-SpecParam-Python.ipynb) | **Pont F-Lens × specparam** — l'instrument spectral du papier LSD |
+| [ICT-36g-FLens-InteractionTransmodal-Python](ICT-36g-FLens-InteractionTransmodal-Python.ipynb) | **Pont F-Lens × interaction substance × musique** — le plan factoriel de l'hypothèse H3 et la complexité par région, dans les instruments du papier LSD |
+| [ICT-36h-FLens-RFNestedCV-Python](ICT-36h-FLens-RFNestedCV-Python.ipynb) · [jumeau C#](ICT-36h-FLens-RFNestedCV-CSharp.ipynb) | **Pont F-Lens × décodeur Random Forest** — le décodeur de la section 2.10 du papier LSD et l'honnêteté de sa validation croisée |
 | [ICT-37-FLens-BeliefState-Python](ICT-37-FLens-BeliefState-Python.ipynb) | **F-Lens, mode belief-state** — probing linéaire et géométrie prédictive held-out |
 | [ICT-38-SLens-SelfLocation-Python](ICT-38-SLens-SelfLocation-Python.ipynb) | **S-Lens — la représentation porte-t-elle la bonne référence ?** Quand la valeur à produire se trouve à un emplacement déterminé par la question |
 | [ICT-39-CompositionRegards-Python](ICT-39-CompositionRegards-Python.ipynb) | **Composition de regards** — distinguer la lecture avant (`get`/`play`) de la demande arrière (`put`/`coplay`) |
@@ -61,6 +61,27 @@ La géométrie interne lue par sous-espaces et par sondes : le F-Lens factorise 
 | [ICT-49-JLensFideliteCrossTaille-Python](ICT-49-JLensFideliteCrossTaille-Python.ipynb) · [jumeau C#](ICT-49-JLensFideliteCrossTaille-CSharp.ipynb) | **La fidélité J-Lens tient-elle quand le modèle grossit ?** — classement stable, magnitude non monotone |
 
 **ICT-49, entrée postérieure à la carte v2.** Le carnet n'appartient à aucun escalier de la carte parce qu'il a été produit après elle. Son sujet est la fidélité du J-Lens d'une taille de modèle à l'autre : il se range avec les lentilles qu'il compare, et non dans un escalier neuf qui ne contiendrait que lui.
+
+### L'escalier « papier LSD » — ordre de lecture de 36c à 36h
+
+Six accrétions d'ICT-36 transposent les instruments d'un même papier sur un terrain synthétique : Subramani et al. 2026, « LSD reconfigures cortical dynamics through faster brain rhythms and increased fractal dimension », *Communications Biology* 9:1244, doi:[10.1038/s42003-026-10629-7](https://doi.org/10.1038/s42003-026-10629-7). Elles ont pris la lettre libre au fil de leurs créations, et cet ordre n'est pas un ordre de lecture : en allant de `c` à `h`, on rencontre les instruments de complexité avant le spectre qui les conditionne, et l'analyse exploratoire du papier avant son décodeur. **Les noms et les chemins ne changent pas** ; l'ordre de lecture est la table ci-dessous, de haut en bas.
+
+Le papier pose trois hypothèses. **H1** : le LSD déplace les fréquences de pic des oscillations, région par région. **H2** : il atténue réellement la puissance oscillatoire, indépendamment du déplacement des pics. **H3** : la musique potentialise les effets du LSD. La hausse de HFD et de LZC sous LSD est un **résultat**, hors de ces hypothèses : le papier la rapporte à côté de l'aplatissement apériodique et de l'atténuation de la puissance oscillatoire, sans la conditionner à l'un ni à l'autre. C'est ce que la lecture des carnets risque de confondre, et 36d avec 36e posent la confusion côte à côte : **une HFD qui monte ne dit pas, à elle seule, si le signal s'est décorrélé dans le temps ou s'il a perdu de la puissance oscillatoire sur un fond inchangé.** Les deux causes donnent la même signature à ces instruments. Sous LSD, la puissance oscillatoire s'atténue ; le papier ne mesure pas, lui, de décorrélation temporelle. Laquelle des deux voies porte la hausse de complexité reste donc ouvert, et c'est la question que le pré-enregistrement pose sur données réelles.
+
+| Étape | Carnet | Ce qu'il transpose du papier, et pourquoi à cette place |
+|---|---|---|
+| 1 | [ICT-36f-FLens-SpecParam-Python](ICT-36f-FLens-SpecParam-Python.ipynb) | **Le spectre d'abord**, comme dans le papier : la paramétrisation spectrale, le déplacement des fréquences de pic (H1) et la puissance oscillatoire mesurée après retrait de l'apériodique (H2) |
+| 2 | [ICT-36c-FLens-HiguchiBridge-Python](ICT-36c-FLens-HiguchiBridge-Python.ipynb) | **La complexité face au nombre de facteurs** : à plancher de bruit fixe, HFD, LZC et les instruments géométriques décroissent quand le nombre de facteurs partagés augmente — une hausse de HFD ne s'explique donc pas par un plus grand nombre de facteurs ; le rapport signal sur bruit varie toutefois avec ce nombre, ce que le carnet ne contrôle pas |
+| 3 | [ICT-36d-FLens-DecorrelationTemporelle-Python](ICT-36d-FLens-DecorrelationTemporelle-Python.ipynb) | **La complexité face à la décorrélation temporelle** : carte de facteurs constante, seule varie la persistance des facteurs. C'est la première voie, que la HFD ne sépare que marginalement sur ce terrain ; la LZC y répond en dôme, et non comme la HFD |
+| 4 | [ICT-36e-FLens-SNR-Python](ICT-36e-FLens-SNR-Python.ipynb) | **La complexité face au plancher de bruit** : nombre de facteurs fixe, le bruit monte, et HFD et LZC montent avec lui. C'est la seconde voie, concurrente de la première |
+| 5 | [ICT-36h-FLens-RFNestedCV-Python](ICT-36h-FLens-RFNestedCV-Python.ipynb) | **Décoder la condition** (LSD contre placebo) par forêt aléatoire sous validation croisée imbriquée : une précision rapportée se juge contre une nulle par permutation, le biais d'une validation non imbriquée et les fuites entre sujets |
+| 6 | [ICT-36g-FLens-InteractionTransmodal-Python](ICT-36g-FLens-InteractionTransmodal-Python.ipynb) | **L'interaction substance × musique (H3) en dernier**, comme l'analyse exploratoire du papier : son plan factoriel et sa calibration, puis la lecture du résultat de complexité par région |
+
+**Ce que ces carnets établissent.** Chacun travaille sur des signaux synthétiques où la vérité est exacte, et y retrouve ce que le protocole y met. La jambe synthétique **valide l'instrument** ; elle ne reproduit aucun résultat du papier. Aucun de ces carnets ne recalcule de statistique du papier sur des enregistrements MEG.
+
+**La marche suivante.** Le jeu public PharmacoMEG contient des enregistrements MEG sous LSD et sous placebo. Son analyse est [pré-enregistrée](../../../../docs/ict/lsd-pharmacomeg-pre-enregistrement.md) avant tout calcul : la question est de savoir si la hausse de HFD survit au retrait de la puissance oscillatoire et du fond apériodique. Le carnet qui la portera entre ici comme septième étape ; sa place se décide alors, et non par la lettre libre suivante.
+
+**Pourquoi six carnets, et pas une fusion.** Une branche d'accrétions trop épaisse pour se lire a deux sorties : fusionner en carnets plus lourds, ou descendre en escalier, l'ancien numéro devenant un identifiant d'étape déclaré par la table ci-dessus. ICT-36 prend la seconde pour ses six carnets du papier LSD, et elle n'est pas une dérogation : chaque carnet porte un instrument distinct du papier, et une fusion réattribuerait ou retirerait des identifiants déjà publiés, dont les chemins cités dans la demande d'accès aux données. La fusion pourra se réexaminer sur argument de contenu, une fois la marche sur données réelles livrée, à la condition que ces chemins ne cassent pas.
 
 ## Escalier inoculation — six carnets
 
