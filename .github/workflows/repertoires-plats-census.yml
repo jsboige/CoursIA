@@ -115,7 +115,7 @@ jobs:
           set -o pipefail
           BASE="${{ github.event.inputs.base_ref || format('origin/{0}', github.base_ref) }}"
           {
-            echo '## Cliquet « une PR n'aplatit pas un repertoire »'
+            echo "## Cliquet « une PR n'aplatit pas un repertoire »"
             echo
             echo "Base : $BASE"
             echo
