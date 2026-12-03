@@ -63,6 +63,8 @@ OUTILLAGE_PATHS = ("scripts/", ".github/", "docs/", ".claude/", "docker-configur
 # Variables GIT_* heritees qui peuvent fausser ou bloquer un appel git.
 # - redirection de depot : l'appel porterait sur un AUTRE depot que celui
 #   demande ;
+# - configuration injectee : `GIT_CONFIG_COUNT` (avec `GIT_CONFIG_KEY_*` /
+#   `GIT_CONFIG_VALUE_*`) ajoute des clefs a la configuration heritee ;
 # - invite de credentials : `GIT_ASKPASS` peut lancer un programme qui attend
 #   une saisie.
 _GIT_ENV_DROP = (
@@ -74,12 +76,13 @@ _GIT_ENV_DROP = (
     "GIT_ALTERNATE_OBJECT_DIRECTORIES",
     "GIT_QUARANTINE_PATH",
     "GIT_NAMESPACE",
+    "GIT_CONFIG_COUNT",
     "GIT_ASKPASS",
 )
 
 
-def _git_env() -> dict[str, str]:
-    """Environnement des appels git : hors-ligne, et sans redirection.
+def _git_env(hermetique: bool = True) -> dict[str, str]:
+    """Environnement des appels git : hors-ligne, sans redirection, hermetique.
 
     Dans un clone partiel (`--filter=blob:none`), git peut aller chercher les
     objets manquants sur le distant pendant une simple lecture d'objets : le
@@ -88,7 +91,7 @@ def _git_env() -> dict[str, str]:
     ce fetch ; sur un git plus ancien la variable est ignoree, et le delai
     maximal prend le relais.
 
-    #26383 -- deux fuites d'environnement corrigees ici :
+    #26383 -- trois fuites d'environnement corrigees ici :
 
     - **redirection de depot** : `GIT_DIR`, `GIT_WORK_TREE`, `GIT_INDEX_FILE`
       et voisines font porter les appels sur un AUTRE depot que celui demande.
@@ -97,14 +100,34 @@ def _git_env() -> dict[str, str]:
     - **invite de credentials** : `GIT_ASKPASS` ou une invite terminal
       laissaient l'appel attendre une saisie, jusqu'au delai maximal.
       `GIT_TERMINAL_PROMPT=0` rend l'echec immediat et nomme.
+    - **configuration globale et systeme** : l'organe mesure un depot, pas la
+      machine qui l'execute. Or la configuration heritee peut *casser* l'appel
+      (un `include.path` vers un fichier absent fait echouer git net) ou le
+      *ralentir* (une configuration hote sur un volume lent bloque l'appel
+      jusqu'au delai maximal). Mesure du 02/12 sur les journaux de CI : le
+      test `test_the_measurement_stays_offline_even_without_the_lazy_fetch_guard`
+      bloquait 120 s sur le runner `myia-po-2027-linux-docker-1` (job
+      143467056433) et passait sur `myia-ai-01-linux-main-1`, a git identique
+      (2.43.0) ; la lecture de l'inventaire etait celle de l'organe, qui
+      lisait alors la configuration du runner. L'instrument est donc
+      hermetique : configuration globale ET systeme neutralisees.
+
+    `hermetique=False` est reserve a la mesure d'un MIROIR, ou la
+    configuration globale de l'hote EST l'objet mesure (`gc.auto`,
+    `insteadOf`) : la neutraliser y effacerait la ligne a remplir du tableau
+    hote par hote de #26383.
     """
     env = {k: v for k, v in os.environ.items() if k not in _GIT_ENV_DROP}
     env["GIT_NO_LAZY_FETCH"] = "1"
     env["GIT_TERMINAL_PROMPT"] = "0"
+    if hermetique:
+        env["GIT_CONFIG_GLOBAL"] = os.devnull
+        env["GIT_CONFIG_SYSTEM"] = os.devnull
+        env["GIT_CONFIG_NOSYSTEM"] = "1"
     return env
 
 
-def _git(repo: Path, *args: str) -> str:
+def _git(repo: Path, *args: str, hermetique: bool = True) -> str:
     try:
         proc = subprocess.run(
             ["git", "-c", "safe.directory=*", "-C", str(repo), *args],
@@ -113,7 +136,7 @@ def _git(repo: Path, *args: str) -> str:
             check=False,
             encoding="utf-8",
             errors="replace",
-            env=_git_env(),
+            env=_git_env(hermetique),
             timeout=GIT_TIMEOUT_S,
         )
     except subprocess.TimeoutExpired as exc:
@@ -430,7 +453,11 @@ def measure_mirror(mirror: Path, gitconfig: Path | None = None) -> dict[str, Any
     refs = [line for line in _git(mirror, "for-each-ref", "--format=%(refname)").splitlines() if line]
     backup_refs = [ref for ref in refs if ref.startswith("refs/backup/")]
 
-    config = _git(mirror, "config", "--list")
+    # La configuration globale de l'hote est ici l'OBJET MESURE (c'est elle
+    # qui porte `gc.auto` et le branchement `insteadOf` du miroir) : elle est
+    # donc lue telle quelle, sans neutralisation. Les autres appels de cette
+    # fonction (inventaire, refs) restent hermetiques.
+    config = _git(mirror, "config", "--list", hermetique=False)
     gc_auto = None
     for line in config.splitlines():
         if line.startswith("gc.auto="):
