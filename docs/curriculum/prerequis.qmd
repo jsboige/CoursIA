@@ -198,12 +198,12 @@ site, et la garde de fraîcheur de la PR compare le reste de la page.
 |---|---|---|---|
 | BioMedecine | 47 / 47 | 3 / 7 | 42 % |
 | Compression | 136 / 136 | 21 / 24 | 87 % |
-| GameTheory | 182 / 182 | 50 / 237 | 21 % |
-| IIT | 28 / 28 | 10 / 129 | 7 % |
+| GameTheory | 182 / 182 | 50 / 240 | 20 % |
+| IIT | 28 / 28 | 10 / 133 | 7 % |
 | Planners | 111 / 111 | 26 / 31 | 83 % |
-| Probas | 135 / 135 | 32 / 101 | 31 % |
-| Search | 121 / 121 | 26 / 217 | 11 % |
-| SymbolicAI (`semanticweb`) | 23 / 23 | 8 / 34 | 23 % |
+| Probas | 135 / 135 | 32 / 103 | 31 % |
+| Search | 121 / 121 | 26 / 228 | 11 % |
+| SymbolicAI (`semanticweb`) | 23 / 23 | 8 / 40 | 20 % |
 | SymbolicAI (`tweety`) | 21 / 21 | 5 / 39 | 12 % |
 | Z3-Linq2Z3 *(pilote)* | 227 / 227 | 20 / 20 | complète |
 
@@ -233,8 +233,32 @@ citée dans un carnet d'une autre série.
 |---|---|---|---|---|
 | Recherche en largeur (BFS) | Search | Planners | [Planners-03-State-Space-Python.ipynb](../../MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-Python.html) | `cell-10`, `cell-11` |
 
-1 alignement(s) déclaré(s) entre séries :
+25 alignement(s) déclaré(s) entre séries :
 
 | Notion | Série | Notion alignée | Série | Alignement |
 |---|---|---|---|---|
+| Prime de risque | GameTheory | Prime de risque | Probas | exact |
+| Insatisfiabilité comme preuve d'impossibilité | GameTheory | Insatisfiabilité comme preuve d'impossibilité | Z3-Linq2Z3 | exact |
+| Admissibilité et consistance des heuristiques | Planners | Admissibilité et consistance des heuristiques | Search | exact |
+| Comparaison de configurations de recherche | Planners | Comparaison de configurations de recherche | Search | close |
+| Problème dégénéré et banc d'essai significatif | Planners | Problème dégénéré et banc d'essai significatif | Search | exact |
+| Recherche A* | Planners | A* Search | Search | exact |
+| Recherche en profondeur (DFS) | Planners | Recherche en profondeur (DFS) | Search | exact |
+| Recherche informée | Planners | Recherche informée | Search | exact |
+| Recherche à coût uniforme (UCS) | Planners | Recherche à coût uniforme (UCS) | Search | exact |
+| Relations d'Allen entre intervalles | Planners | Relations d'Allen entre intervalles | Search | exact |
+| Validation d'une implémentation pédagogique par un moteur de référence | Planners | Validation d'une implémentation pédagogique par un moteur de référence | Search | exact |
+| Ordonnancement d'atelier (Job-Shop) | Planners | Ordonnancement d'atelier (job shop) | Z3-Linq2Z3 | close |
+| Aversion au risque | Probas | Aversion au risque | GameTheory | exact |
+| Équivalent certain | Probas | Équivalent certain | GameTheory | exact |
+| Jeu a somme nulle | Search | Jeu à somme nulle | GameTheory | exact |
+| Contraintes globales | Search | Contraintes globales | Planners | exact |
+| Modèle CSP : variables, domaines, contraintes | Search | Modèle CSP : variables, domaines, contraintes | Planners | exact |
+| Ordonnancement d'atelier (Job-Shop) | Search | Ordonnancement d'atelier (Job-Shop) | Planners | exact |
+| Problème des N-Reines | Search | Problème des N-Reines | Planners | exact |
+| Propagation de contraintes et retour arrière | Search | Propagation de contraintes et retour arrière | Planners | exact |
 | Recherche en largeur (BFS) | Search | Recherche en largeur (BFS) | Planners | exact |
+| Recherche gloutonne (Best-First) | Search | Recherche gloutonne (Best-First) | Planners | exact |
+| Recherche non informée | Search | Recherche non informée | Planners | exact |
+| Solveur CP-SAT (OR-Tools) | Search | Solveur CP-SAT (OR-Tools) | Planners | exact |
+| Ordonnancement d'atelier (Job-Shop) | Search | Ordonnancement d'atelier (job shop) | Z3-Linq2Z3 | close |
