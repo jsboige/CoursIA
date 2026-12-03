@@ -211,3 +211,78 @@ def test_le_critere_distingue_une_population_exhaustive_d_une_population_trop_pe
     deux = cm.verdict_critere(0.32, 0.10, None, taille_population=2)
     assert deux["verdict"] == "NON ATTEINT"
     assert deux["statut_conclusion"] == "NON ETABLI"
+
+
+# --- Runner et famille de slots (dispatch c0227, #22469) -------------------
+
+
+def test_le_runner_qui_a_porte_le_job_est_le_nom_du_runner():
+    # Contrepoint du pool : le pool dit ce que le job a DEMANDE (ses
+    # labels), le runner dit QUI l'a porte. C'est le runner qui identifie un
+    # hote lent -- un pool peut melanger un runner lent et des rapides.
+    assert cm.runner_de_job({"runner_name": "myia-po-2026-wsl-3"}) == "myia-po-2026-wsl-3"
+    # Un job qui n'a jamais demarre n'a pas de runner : c'est une MESURE
+    # (le runner manque), pas une duree nulle.
+    assert cm.runner_de_job({}) == "inconnu"
+    assert cm.runner_de_job({"runner_name": None}) == "inconnu"
+    assert cm.runner_de_job({"runner_name": "  "}) == "inconnu"
+
+
+def test_la_famille_de_slots_enleve_le_seul_suffixe_numerique():
+    # `myia-po-2026-wsl-3` : le suffixe numerique est l'unite de slot, pas
+    # l'identite de la machine. C'est a cette echelle qu'un geste se prend
+    # (sortir un runner d'un label se decide par machine).
+    assert cm.hote_de_runner("myia-po-2026-wsl-3") == "myia-po-2026-wsl"
+    assert cm.hote_de_runner("myia-po-2026-wsl-12") == "myia-po-2026-wsl"
+    # Un nom sans suffixe numerique reste tel quel.
+    assert cm.hote_de_runner("myia-po-2026-wsl") == "myia-po-2026-wsl"
+    assert cm.hote_de_runner("GitHub Actions 42") == "GitHub Actions 42"
+    # Un nom qui finit par un mot chiffre n'est pas un slot.
+    assert cm.hote_de_runner("runner-wsl-2a") == "runner-wsl-2a"
+
+
+def test_le_resume_par_cle_classe_les_lignes_par_temps_total_consomme():
+    parties = {
+        "lent": [[0.8]],
+        "rapide": [[0.1]],
+    }
+    sommes = {
+        "lent": [8.0, 10.0],
+        "rapide": [1.0, 10.0],
+    }
+    durees = {"lent": [8.0], "rapide": [1.0]}
+    lignes = cm.resume_par_cle(parties, sommes, {"lent": 4, "rapide": 1}, durees)
+    assert [ligne["cle"] for ligne in lignes] == ["lent", "rapide"]
+    # La part du checkout dans le job, et la duree BRUTE de l'etape : les
+    # deux grandeurs, parce que la question "qui est lent" se lit sur la
+    # seconde, et la question "ou le temps part" sur la premiere.
+    assert lignes[0]["mediane"] == 0.8
+    assert lignes[0]["checkout_med_min"] == 8.0
+    assert lignes[0]["checkout_max_min"] == 8.0
+    # `jobs_vus` compte l'activite, `jobs` les parts mesurees.
+    assert lignes[0]["jobs_vus"] == 4
+    assert lignes[0]["jobs"] == 1
+
+
+def test_le_resume_par_cle_garde_la_cle_de_l_intervalle_meme_sans_graine():
+    # Population EXHAUSTIVE : aucun intervalle n'est requis, mais la cle
+    # reste presente pour que le lecteur ne croie pas a une mesure oubliee.
+    ligne = cm.resume_par_cle({"a": [[0.5]]}, {"a": [5.0, 10.0]}, {"a": 1})[0]
+    assert "ic95_mediane" in ligne
+    assert ligne["ic95_mediane"] is None
+    # Avec une graine, l'intervalle est calcule.
+    ligne = cm.resume_par_cle({"a": [[0.5], [0.7]]}, {"a": [5.0, 10.0]}, {"a": 2}, None, 7)[0]
+    assert ligne["ic95_mediane"] is not None
+
+
+def test_le_bloc_ventilation_runner_porte_les_deux_axes():
+    bloc = cm.bloc_ventilation_runner(
+        {"r-1": [[0.5]]}, {"r-1": [5.0, 10.0]}, {"r-1": 3}, {"r-1": [5.0]},
+        {"hote-1": [[0.5]]}, {"hote-1": [5.0, 10.0]}, {"hote-1": 3}, {"hote-1": [5.0]},
+    )
+    assert bloc["par_runner"][0]["cle"] == "r-1"
+    assert bloc["par_hote"][0]["cle"] == "hote-1"
+    # Les colonnes annoncees sont celles que les lignes portent.
+    for ligne in bloc["par_runner"] + bloc["par_hote"]:
+        for colonne in bloc["colonnes"]:
+            assert colonne in ligne
