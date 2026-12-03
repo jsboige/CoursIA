@@ -434,17 +434,27 @@ def verdict(points: list[dict]) -> dict:
     Le seuil est **encadre** : le plus grand regime qui echoue et le plus petit
     qui tient. Si les deux se recouvrent, on le dit -- un seuil qui n'est pas
     monotone n'est pas un seuil.
+
+    Le sens de la monotonie est **croissant** : le long des regimes ranges par
+    regime croissant, la discrimination doit s'allumer une fois et ne jamais
+    s'eteindre. C'est le sens qu'impose la physique de l'instrument : la
+    condition « n_app >> 4^k » est **croissante** en n_app/V, donc un seuil
+    est une discrimination qui s'allume quand le regime croit (et `ict/mdl.py`
+    documente qu'a regime trop pauvre l'ordre eleve peut gagner par chance).
+    Parcourir les regimes dans le sens **decroissant** certifiait la forme
+    inverse -- celle que la physique contredit -- et rejetait la forme attendue
+    d'un seuil : le drapeau ne decidait donc pas « bande ou seuil ».
     """
     ordonnes = sorted(points, key=lambda p: p["n_apprentissage_sur_V"])
     tiennent = [p for p in ordonnes if p["discrimination"]]
     echouent = [p for p in ordonnes if not p["discrimination"]]
     seuil_bas = min((p["n_apprentissage_sur_V"] for p in tiennent), default=0.0)
     seuil_haut = max((p["n_apprentissage_sur_V"] for p in echouent), default=0.0)
-    # monotonie : le long des regimes ranges par regime decroissant, la
+    # monotonie : le long des regimes ranges par regime CROISSANT, la
     # discrimination doit s'allumer une fois et ne jamais s'eteindre.
     allume = False
     monotone = True
-    for p in reversed(ordonnes):
+    for p in ordonnes:
         if p["discrimination"]:
             allume = True
         elif allume:
@@ -474,11 +484,31 @@ def verdict(points: list[dict]) -> dict:
             max_par_corpus[p["corpus"]] = max(max_par_corpus.get(p["corpus"], 0.0),
                                               p["n_apprentissage_sur_V"])
         n_atteint_pas = [c for c, m in max_par_corpus.items() if m < seuil_bas]
-        lecture = (f"L'axe 3 NE SE TRANSPORTE PAS inconditionnellement : la discrimination "
-                   f"ne tient que dans une **bande** du regime de denombrement "
-                   f"(n_apprentissage/V entre {seuil_bas} et "
-                   f"{max((p['n_apprentissage_sur_V'] for p in tiennent), default=0.0)}), "
-                   f"et elle echoue des deux cotes.")
+        max_tenu = max((p["n_apprentissage_sur_V"] for p in tiennent), default=0.0)
+        if monotone:
+            # la discrimination s'allume en croissant le regime et ne s'eteint
+            # plus : c'est un SEUIL, pas une bande.
+            forme_zone = "le seuil"
+            lecture = (f"L'axe 3 NE SE TRANSPORTE PAS inconditionnellement : la discrimination "
+                       f"s'allume a partir de n_apprentissage/V = {seuil_bas} et ne s'eteint plus "
+                       f"jusqu'a {max_tenu} : c'est un **seuil**, pas une bande.")
+        elif bas and haut:
+            # la bande : elle echoue des deux cotes.
+            forme_zone = "la bande"
+            lecture = (f"L'axe 3 NE SE TRANSPORTE PAS inconditionnellement : la discrimination "
+                       f"ne tient que dans une **bande** du regime de denombrement "
+                       f"(n_apprentissage/V entre {seuil_bas} et {max_tenu}), "
+                       f"et elle echoue des deux cotes.")
+        else:
+            # la discrimination s'eteint quand le regime croit : elle ne suit
+            # pas une loi de seuil (les echecs sont tous au-dessus).
+            forme_zone = "la zone de discrimination"
+            lecture = (f"L'axe 3 NE SE TRANSPORTE PAS inconditionnellement : la discrimination "
+                       f"s'eteint quand le regime de denombrement croit (elle tient a "
+                       f"n_apprentissage/V = {seuil_bas} et echoue au-dela jusqu'a "
+                       f"{max((p['n_apprentissage_sur_V'] for p in haut), default=0.0)}) : "
+                       f"l'instrument ne voit la structure que dans les regimes les plus "
+                       f"pauvres en contexts, ce n'est pas un seuil.")
         if bas:
             lecture += (f" En dessous (jusqu'a {min(p['n_apprentissage_sur_V'] for p in bas)})"
                         f" : {_cotes(bas)}.")
@@ -486,7 +516,7 @@ def verdict(points: list[dict]) -> dict:
             lecture += (f" Au-dessus (jusqu'a {max(p['n_apprentissage_sur_V'] for p in haut)})"
                         f" : {_cotes(haut)}.")
         if n_atteint_pas:
-            lecture += (f" Le(s) corpus qui n'atteignent pas la bande "
+            lecture += (f" Le(s) corpus qui n'atteignent pas {forme_zone} "
                         f"({', '.join(n_atteint_pas)} : n_app/V max = "
                         f"{', '.join(str(max_par_corpus[c]) for c in n_atteint_pas)})"
                         f" ne peuvent donc pas recevoir le verdict du jouet.")
@@ -668,7 +698,8 @@ def _afficher(r: dict) -> None:
               + (f"  <- {pt['cause_echec']}" if pt.get("cause_echec") else ""))
     print(f"\n{r['verdict']['lecture']}")
     print(f"  monotonie de la discrimination : {r['verdict']['monotone']} "
-          f"(une lampe qui s'eteint apres s'etre allumee = une bande, pas un seuil)")
+          f"(sens CROISSANT : une lampe qui s'allume en croissant le regime et ne "
+          f"s'eteint plus = un seuil ; une lampe qui s'eteint = une bande, pas un seuil)")
     for d in r.get("doublons", []):
         print(f"  doublon retire : {d['corpus']}/{d['regime']} == {d['doublon_de']}")
     rob = r.get("robustesse")

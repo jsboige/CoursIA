@@ -3720,6 +3720,7 @@
    "source": "(garde natif de la voie rapide : aucun workflow d'origine)",
    "paths": [
     "MyIA.AI.Notebooks/**/*-Rust.ipynb",
+    "$rust_conformance_twin_paths",
     "scripts/notebook_tools/rust_conformance.d/**",
     "scripts/notebook_tools/check_rust_conformance.py",
     "scripts/tests/test_check_rust_conformance.py",
@@ -3770,6 +3771,38 @@
    "fail_on_all_warn": false,
    "iterate_paths": [],
    "pre_argv": [],
+   "commenters": []
+  }
+ ],
+ "TRANCHE60": [
+  {
+   "name": "Extraction orphans (base vs PR)",
+   "argv": [
+    "python",
+    "scripts/ci/check_extraction_orphans.py",
+    "--base",
+    "{base_ref}",
+    "--head",
+    "HEAD"
+   ],
+   "source": "(garde natif de la voie rapide : aucun workflow d'origine)",
+   "paths": [],
+   "blocking": true,
+   "needs_base": true,
+   "diff_bounded": true,
+   "delta_argv": [],
+   "swap_paths": [],
+   "iterates_paths": false,
+   "absorbed": true,
+   "shadow_reason": "",
+   "warn_rc": [],
+   "fail_on_all_warn": false,
+   "iterate_paths": [],
+   "pre_argv": [
+    "python",
+    "scripts/ci/check_extraction_orphans.py",
+    "--self-test"
+   ],
    "commenters": []
   }
  ]
