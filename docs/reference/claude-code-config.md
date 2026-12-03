@@ -68,7 +68,7 @@ Cet inventaire est **gardé** par `scripts/ci/check_rule_inventory.py` : toute r
 | `audit-reassessment` · `audit-cross-source-distillation` | protocole 4 étapes, sortie = dashboard/issue jamais un fichier |
 | `verify-before-claiming` | G.1, firsthand avant tout claim |
 | `coordinator-discipline` | R1-R7 ai-01 (merge actif, no languishing, lanes indépendantes, jamais sanctionner l'idle, steer qui atteint, adjoint, registre re-parcouru des arbitrages user) |
-| `proactive-coordination` | plancher 1 PR/wakeup, pool global, picker, never-idle, L721/L740/L898 |
+| `proactive-coordination` | **pointeur** : corps dans le skill `/proactive-coordination` — plancher multi-grain, pool global et tapis, variété, never-idle, leçons L721/L740/L898/L1356 |
 | `user-blocker-signaling` | anti-dilution des bloqueurs user |
 | `harness-hygiene` | 3 tiers harnais / docs / dashboard |
 | `bibliography-hygiene` | publications utilisées archivées sur le GDrive canonique, jamais dans Git |
