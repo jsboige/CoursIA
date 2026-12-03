@@ -158,7 +158,7 @@ L'organe `scripts/notebook_tools/check_obsolete_chat_model_outputs.py` la couvre
 
 **Déclaration documentaire.** Un carnet déclare que ses sorties nomment un modèle obsolète pour raison documentaire en portant `# obsolescence: DOC` (ou un équivalent reconnu) dans **une** de ses cellules — markdown compris, donc sans ré-exécution. Le marqueur vaut pour le carnet entier, et le rapport **compte les attestations qu'il couvre** : une exemption ne se prend jamais en silence.
 
-**Baseline mesurée le 2026-12-03 (`origin/main` `b7a6bcb401`)** : 2376 carnets, 30 314 cellules de code, 98 931 sorties lues, 0 carnet illisible.
+**Baseline mesurée le 2026-12-03 (`origin/main` `b7a6bcb401`)** : 0 carnet illisible. Les effectifs de cette lecture (carnets parcourus, sorties lues) dépendent de l'instant de la mesure et vivent dans le corps de la PR qui introduit l'organe ; le tableau ci-dessous donne la répartition par classe.
 
 | Classe | Attestations | Carnets |
 |---|---|---|
