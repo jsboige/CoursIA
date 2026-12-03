@@ -196,13 +196,13 @@ site, et la garde de fraîcheur de la PR compare le reste de la page.
 
 | Série | Notions citées | Carnets cités / réels | Couverture |
 |---|---|---|---|
-| BioMedecine | 47 / 47 | 3 / 6 | 50 % |
+| BioMedecine | 47 / 47 | 3 / 7 | 42 % |
 | Compression | 136 / 136 | 21 / 24 | 87 % |
 | GameTheory | 182 / 182 | 50 / 237 | 21 % |
 | IIT | 28 / 28 | 10 / 129 | 7 % |
 | Planners | 111 / 111 | 26 / 31 | 83 % |
-| Probas | 135 / 135 | 32 / 100 | 32 % |
-| Search | 121 / 121 | 26 / 216 | 12 % |
+| Probas | 135 / 135 | 32 / 101 | 31 % |
+| Search | 121 / 121 | 26 / 217 | 11 % |
 | SymbolicAI (`semanticweb`) | 23 / 23 | 8 / 34 | 23 % |
 | SymbolicAI (`tweety`) | 21 / 21 | 5 / 39 | 12 % |
 | Z3-Linq2Z3 *(pilote)* | 227 / 227 | 20 / 20 | complète |

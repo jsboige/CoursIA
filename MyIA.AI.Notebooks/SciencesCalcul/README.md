@@ -10,7 +10,7 @@ Comment passer d'une question scientifique à un calcul que l'on peut contrôler
 
 ## Comment lire ce README
 
-Choisissez une discipline et ouvrez sa première étape. Les parcours sont indépendants : revenez ensuite aux rapprochements proposés dans les approfondissements. La [carte Sciences et calcul](../../sciences-et-calcul.qmd) présente les quatre entrées et leurs prérequis.
+Choisissez une discipline et ouvrez sa première étape. Les parcours sont indépendants : revenez ensuite aux rapprochements proposés dans les approfondissements. La [carte Sciences et calcul](index.qmd) présente les quatre entrées et leurs prérequis.
 
 ## Choisir son entrée
 
@@ -18,7 +18,7 @@ Choisissez une discipline et ouvrez sa première étape. Les parcours sont indé
 |---|---|---|---|
 | **Mathématiques** | Objets et structures : l'énoncé exact d'un problème, sa solution fermée, et ce qu'une preuve ajoute au calcul. Le parcours se construit ; le calcul exact s'apprend avec l'outil, dans la série SymPy. | Dérivées et intégration ; Python pour les exemples numériques. | L'outil d'abord : la [série SymPy](../SymbolicAI/SymPy/README.md), dont l'étape sur [l'équation différentielle linéaire](../SymbolicAI/SymPy/SymPy-05-Equation-Differentielle-Lineaire-Python.ipynb) obtient une forme close, la contrôle et mesure l'écart d'un solveur ; le [triangle scalaire](../Physique/Integrales/Integrales-01-Triangle-Scalaire-Python.ipynb) présente les intégrales par plusieurs voies de calcul. |
 | **Physique** | Lois de conservation, symétries, intégrales et information quantique : confronter un modèle à un calcul et à ses limites. | Python et calcul différentiel pour débuter ; algèbre linéaire ou mécanique selon la branche. | [Parcours Physique](../Physique/README.md), puis [équation de Burgers et volumes finis](../Physique/Numerique/Numerique-01-Burgers-Volumes-Finis-Python.ipynb). |
-| **Biologie** | Croissance des populations, épidémies et structures moléculaires : contrôler un modèle du vivant par une référence indépendante. | Python et équations différentielles pour les dynamiques ; géométrie spatiale pour les structures. | [Bio & Médecine](../BioMedecine/README.md), puis [populations et épidémies](../BioMedecine/Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb). |
+| **Biologie** | Croissance des populations, épidémies et structures moléculaires : contrôler un modèle du vivant par une référence indépendante. | Python et équations différentielles pour les dynamiques ; géométrie spatiale pour les structures. | [Bio & Médecine](Biologie/README.md), puis [populations et épidémies](Biologie/Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb). |
 | **Information et calcul** | Entropie, compression, canaux bruités, automates et complexité : mesurer l'information et le coût des opérations. | Python et probabilités élémentaires pour l'entrée par l'entropie. | [Information et calcul](../InformationCalcul/README.md), puis [entropie et information mutuelle](../InformationCalcul/InformationTheory/InformationTheory-01-Entropie-Et-Information-Mutuelle.ipynb). |
 
 ## Approfondissements — relier les parcours
