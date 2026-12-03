@@ -41,6 +41,16 @@ garde sur la tete REPAREE de #27119 : un consommateur corrige qui porte le
 nouveau chemin (`.../GameTheory-17-MultiAgent-RL/GameTheory-17b-....ipynb`)
 contient le basename comme suffixe et etait re-signalé a tort.
 
+Resolution par la RACINE DES CARNETS : deux registres portent des valeurs
+RELATIVES a MyIA.AI.Notebooks/ (le baseline de couverture de navigation,
+les registres de jumeaux) -- leur reference se lit depuis la racine des
+carnets, pas depuis la racine du depot. Cette resolution est RESTREINTE :
+aux registres concernes, aux tokens de forme CHEMIN (un nom seul ne designe
+pas une position) et sans echappement par `..`. Sans ces garde-fous, un
+`](README.md)` vers un README SUPPRIME passait pour couvert parce qu'un
+README homonyme existait a la racine des carnets (collision mesuree, revue
+#30049) ; un `](../README.md)` remontait jusqu'a la racine du depot.
+
 Limites documentees : une mention de PROSE sans extension (le stem du
 fichier) n'est pas attrapee ; les formes en backslash ne sont pas cherchees
 (le depot ecrit ses chemins en slashs) ; les artefacts derives regeneres par
@@ -51,10 +61,10 @@ sont exclus -- leur regeneration a lieu au merge, pas dans la PR (mesure
 ne doit pas rougir la PR).
 
 Sorties : rc=0 propre ; rc=1 orphelins trouves ; rc=2 panne d'instrument
-(git injoignable, rev introuvable). --self-test : pre-controle du moteur
-(matcher, resolution, exclusions, parsing) sans depot -- un detecteur qui ne
-prouve pas qu'il tire est indiscernable d'un detecteur debranche (lecon
-#11685/#12817, pattern pre_argv de la TRANCHE54).
+(git injoignable, rev introuvable, trame batch incomplete). --self-test :
+pre-controle du moteur (matcher, resolution, exclusions, parsing) sans depot
+-- un detecteur qui ne prouve pas qu'il tire est indiscernable d'un detecteur
+debranche (lecon #11685/#12817, pattern pre_argv de la TRANCHE54).
 """
 
 from __future__ import annotations
@@ -100,6 +110,18 @@ DERIVED_EXACT_PATHS = frozenset({
 # nouveau chemin -- resolu par cette racine -- existe.
 NOTEBOOKS_ROOT = "MyIA.AI.Notebooks"
 
+# Consommateurs dont les valeurs sont RELATIVES a la racine des carnets :
+# le baseline de couverture de navigation (cles/valeurs relatives a
+# MyIA.AI.Notebooks/, convention de check_notebook_nav_coverage.py) et les
+# registres de jumeaux (etiquette `family:`). La resolution par la racine
+# des carnets n'a de sens QUE la : appliquée a tout consommateur et toute
+# forme, elle couvrait un lien same-dir vers un README supprime dès qu'un
+# README homonyme existait a la racine des carnets (collision, revue #30049).
+NOTEBOOKS_RELATIVE_CONSUMERS = frozenset({
+    "scripts/tests/baseline_nb_nav_coverage.json",
+})
+NOTEBOOKS_RELATIVE_PREFIXES = ("scripts/notebook_tools/twin_pairs.d/",)
+
 # Chemins figes (classe 2 du rejeu #29851), alignes sur l'organe sœur
 # move_subtree.py (EXCLUDED_PREFIXES + EXCLUDED_FILES, mesure du deplacement
 # de Physique, #28764) : des fixtures de test figes et l'organe + son test,
@@ -128,6 +150,15 @@ _PATH_CHARS = set(
     "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789._-/:~")
 
 
+class InstrumentFailure(Exception):
+    """Panne d'instrument : rc=2, distinct d'un orphelin (rc=1).
+
+    La docstring du module annonce rc=2 pour une panne d'instrument ; le
+    `SystemExit` d'avant rendait rc=1 -- un instrument casse se faisait
+    passer pour un verdict de fond (revue #30049).
+    """
+
+
 def git(*args: str) -> str:
     """git en mode texte ; toute panne leve (rc=2 en amont)."""
     r = subprocess.run(
@@ -135,9 +166,35 @@ def git(*args: str) -> str:
         capture_output=True, text=True, encoding="utf-8", errors="replace",
     )
     if r.returncode != 0:
-        raise SystemExit(
-            f"INSTRUMENT: git {' '.join(args)} -> rc={r.returncode}: {r.stderr.strip()}")
+        raise InstrumentFailure(
+            f"git {' '.join(args)} -> rc={r.returncode}: {r.stderr.strip()}")
     return r.stdout
+
+
+def is_notebooks_relative_consumer(path: str) -> bool:
+    """Vrai pour un registre dont les valeurs sont relatives aux carnets."""
+    return (path in NOTEBOOKS_RELATIVE_CONSUMERS
+            or any(path.startswith(p) for p in NOTEBOOKS_RELATIVE_PREFIXES))
+
+
+def resolves_under_notebooks_root(token: str, tree_files: set[str]) -> bool:
+    """Vrai si `token` designe un fichier vivant sous MyIA.AI.Notebooks/.
+
+    Trois garde-fous (revue #30049) :
+    - FORME DE CHEMIN : le token doit porter un separateur. Un nom seul
+      (`README.md`) ne designe pas une position dans l'arborescence des
+      carnets ; sans cette condition, un README homonyme a la racine des
+      carnets couvrait un lien same-dir vers un README SUPPRIME ;
+    - PAS D'ECHAPPEMENT : un token qui remonte sort de la racine des
+      carnets (`../README.md` resolvait la racine DU DEPOT) ;
+    - la cible doit exister dans l'arbre.
+    """
+    if "/" not in token:
+        return False
+    joined = posixpath.normpath(posixpath.join(NOTEBOOKS_ROOT, token))
+    if not joined.startswith(NOTEBOOKS_ROOT + "/"):
+        return False
+    return joined in tree_files
 
 
 def is_derived(path: str) -> bool:
@@ -216,7 +273,8 @@ def needles_for(removed: str, consumer: str, resolver) -> list[tuple[str, str]]:
 
 
 def occurrence_uncovered(blob: str, needle: str, consumer_dir: str,
-                         tree_files: set[str], require_link: bool = False) -> bool:
+                         tree_files: set[str], require_link: bool = False,
+                         notebooks_relative: bool = False) -> bool:
     """Vrai si AU MOINS une occurrence de `needle` n'est pas couverte.
 
     Une occurrence est COUVERTE quand son token -- l'aiguille etendue vers
@@ -234,6 +292,11 @@ def occurrence_uncovered(blob: str, needle: str, consumer_dir: str,
     du lake, material-map). Limitation declaree : une reference basename hors
     contexte markdown (un open() en Python) est hors scope ; elle est couverte
     par les formes path/relpath/tail des qu'elle porte un chemin.
+
+    notebooks_relative : le consommateur est un registre dont les valeurs
+    sont relatives a la racine des carnets (baseline de navigation,
+    registres de jumeaux). SEUL cas ou une occurrence peut en outre
+    resoudre sous MyIA.AI.Notebooks/ (classe 1, revue #30049).
     """
     start = 0
     while True:
@@ -250,15 +313,15 @@ def occurrence_uncovered(blob: str, needle: str, consumer_dir: str,
         token = blob[k:j]
         resolved = (posixpath.normpath(token) in tree_files
                     or posixpath.normpath(
-                        posixpath.join(consumer_dir, token)) in tree_files
-                    or posixpath.normpath(
-                        posixpath.join(NOTEBOOKS_ROOT, token)) in tree_files)
+                        posixpath.join(consumer_dir, token)) in tree_files)
+        if not resolved and notebooks_relative:
+            resolved = resolves_under_notebooks_root(token, tree_files)
         if not resolved:
             return True
         start = j
 
 
-def parse_batch(data: bytes, shas: list[str]) -> dict[str, bytes]:
+def parse_batch(data: bytes, shas: list[str]) -> tuple[dict[str, bytes], set[str]]:
     """Parse la sortie `git cat-file --batch` par TAILLE, en octets.
 
     Chaque enregistrement est `<sha> <type> <size>\n` suivi de <size> octets
@@ -268,28 +331,53 @@ def parse_batch(data: bytes, shas: list[str]) -> dict[str, bytes]:
     batch textuelle d'origine cassait (entete nue sur un README de GenAI/Audio)
     ; la lecture par taille en est immune. Un objet absent rend `<sha> missing`
     (deux champs, pas de corps) : il est saute sans interrompre la trame.
+
+    COMPLETUDE (classe 4, revue #30049) : `shas` est enfin UTILISE -- chaque
+    SHA demande doit etre soit parse, soit explicitement absent (`missing`).
+    Un `break` silencieux sur une trame tronquee rendait un dict partiel et la
+    garde terminait en rc=0 avec scanned=0 : un instrument qui ne prouve pas
+    qu'il tire est indiscernable d'un instrument debranche (lecon #11685).
+    Une trame incomplete est une PANNE D'INSTRUMENT (rc=2), jamais un verdict.
+
+    Rend (blobs, missing) : `missing` nomme les SHA que git a declares
+    absents -- ils ne sont ni lus ni comptes dans `scanned`.
     """
     out: dict[str, bytes] = {}
+    missing: set[str] = set()
     cur = 0
     n = len(data)
     while cur < n:
         nl = data.find(b"\n", cur)
         if nl < 0:
-            break
+            raise InstrumentFailure("trame batch tronquee (en-tete sans fin de ligne)")
         parts = data[cur:nl].decode("ascii", "replace").split()
+        if not parts:
+            # ligne vide : fin de flux toleree, sinon trame illisible
+            if nl + 1 >= n:
+                break
+            raise InstrumentFailure("trame batch illisible (ligne vide)")
         if len(parts) == 2 and parts[1] == "missing":
             out[parts[0]] = b""
+            missing.add(parts[0])
             cur = nl + 1
             continue
         if len(parts) < 3:
-            break
+            raise InstrumentFailure(f"trame batch illisible: {parts!r}")
         try:
             size = int(parts[2])
         except ValueError:
-            break
-        out[parts[0]] = data[nl + 1:nl + 1 + size]
+            raise InstrumentFailure(f"taille de blob illisible: {parts!r}")
+        body = data[nl + 1:nl + 1 + size]
+        if len(body) < size:
+            raise InstrumentFailure("corps de blob tronque dans la trame batch")
+        out[parts[0]] = body
         cur = nl + 1 + size + 1
-    return out
+    unresolved = [s for s in shas if s not in out]
+    if unresolved:
+        raise InstrumentFailure(
+            f"trame batch incomplete: {len(unresolved)} SHA(s) demande(s) "
+            f"non couvert(s) (ex. {unresolved[0]})")
+    return out, missing
 
 
 def self_test() -> int:
@@ -377,16 +465,55 @@ def self_test() -> int:
     # baseline `Physics/X.ipynb` resolve sous MyIA.AI.Notebooks/
     tree_nb = {"MyIA.AI.Notebooks/Physics/Physique-01-X.ipynb"}
     if occurrence_uncovered('"Physics/Physique-01-X.ipynb"',
-                            "Physique-01-X.ipynb", "scripts/tests", tree_nb):
+                            "Physique-01-X.ipynb", "scripts/tests", tree_nb,
+                            notebooks_relative=True):
         failures.append("valeur baseline racine carnets non couverte")
+    # classe 1 (revue #30049) -- collision : un `](README.md)` same-dir vers
+    # un README SUPPRIME ne doit pas etre couvert par un README homonyme a la
+    # racine des carnets ; le token n'est pas de forme CHEMIN.
+    tree_collide = {"MyIA.AI.Notebooks/README.md",
+                    "MyIA.AI.Notebooks/GenAI/Audio/X.ipynb"}
+    if not occurrence_uncovered("[suite](README.md)", "README.md",
+                                "MyIA.AI.Notebooks/GenAI/Audio", tree_collide,
+                                notebooks_relative=True):
+        failures.append("collision: README homonyme a la racine des carnets "
+                        "couvre un lien same-dir vers un README supprime")
+    # classe 1 (revue #30049) -- echappement : un token qui REMONTE sort de
+    # la racine des carnets et ne doit pas y resoudre (il resolvait la racine
+    # DU DEPOT).
+    tree_esc = {"README.md"}
+    if not occurrence_uncovered('"../README.md"', "README.md", "a/b", tree_esc,
+                                notebooks_relative=True):
+        failures.append("echappement par .. resolu par la racine des carnets")
+    # classe 1 -- la resolution par la racine ne s'applique PAS a un
+    # consommateur ordinaire (un README de serie ne resout pas sous la
+    # racine des carnets) : le lien same-dir reste orphelin.
+    if not occurrence_uncovered("[suite](README.md)", "README.md",
+                                "MyIA.AI.Notebooks/GenAI/Audio", tree_collide):
+        failures.append("resolution par la racine des carnets appliquee a un "
+                        "consommateur ordinaire")
     # trame batch parsee par TAILLE (classe 4) : multi-lignes + missing
     frame = (b"abc123 blob 12\nline1\nline2\n\n"
              b"def456 missing\n")
-    got = parse_batch(frame, ["abc123", "def456"])
+    got, miss = parse_batch(frame, ["abc123", "def456"])
     if got.get("abc123") != b"line1\nline2\n":
         failures.append(f"parse_batch corps multi-lignes: {got!r}")
     if got.get("def456") != b"":
         failures.append("parse_batch missing non absorbe")
+    if "def456" not in miss:
+        failures.append("parse_batch missing non declare")
+    # classe 4 (revue #30049) : trame tronquee ou incomplete = PANNE
+    # D'INSTRUMENT (rc=2), jamais un dict partiel -> rc=0 avec scanned=0.
+    try:
+        parse_batch(b"abc123 blob 12\nline1\n", ["abc123"])
+        failures.append("trame batch tronquee non detectee")
+    except InstrumentFailure:
+        pass
+    try:
+        parse_batch(b"abc123 blob 3\nabc\n", ["abc123", "def456"])
+        failures.append("trame batch incomplete non detectee")
+    except InstrumentFailure:
+        pass
 
     for f in failures:
         print(f"SELF-TEST FAIL: {f}")
@@ -395,6 +522,20 @@ def self_test() -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
+    """Point d'entree : rc=0 propre, rc=1 orphelins, rc=2 panne d'instrument.
+
+    La docstring du module annonce rc=2 pour une panne d'instrument ;
+    l'ancien code la levait en `SystemExit` (rc=1) -- un instrument casse se
+    faisait passer pour un verdict de fond (revue #30049).
+    """
+    try:
+        return _run(argv)
+    except InstrumentFailure as exc:
+        print(f"INSTRUMENT: {exc}", file=sys.stderr)
+        return 2
+
+
+def _run(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--base", help="rev de base du diff (ex: origin/main)")
     ap.add_argument("--head", default="HEAD", help="rev de tete (defaut: HEAD)")
@@ -429,15 +570,20 @@ def main(argv: list[str] | None = None) -> int:
 
     # Ensemble de resolution : TOUT fichier blob track a la tete, non filtre
     # (un lien peut resoudre vers un binaire ou un derive -- ce qui compte est
-    # que sa cible existe, pas sa nature).
+    # que sa cible existe, pas sa nature). `-l` ajoute la TAILLE du blob : le
+    # filtre de volume se fait AVANT la lecture (classe 4, revue #30049) --
+    # le filtre d'apres lecture payait le transfert pour rien.
     tree_files: set[str] = set()
     blob_sha: dict[str, str] = {}
-    for line in git("ls-tree", "-r", head).splitlines():
+    blob_size: dict[str, int] = {}
+    for line in git("ls-tree", "-r", "-l", head).splitlines():
         meta, _, path = line.partition("\t")
         parts = meta.split()
         if len(parts) >= 3 and parts[1] == "blob":
             tree_files.add(path)
             blob_sha[path] = parts[2]
+            if len(parts) >= 4 and parts[3].isdigit():
+                blob_size[path] = int(parts[3])
 
     def resolver(basename: str, consumer: str) -> bool:
         cdir = posixpath.dirname(consumer)
@@ -458,7 +604,7 @@ def main(argv: list[str] | None = None) -> int:
         capture_output=True, text=True, encoding="utf-8", errors="replace",
     )
     if r.returncode not in (0, 1):
-        raise SystemExit(f"INSTRUMENT: git grep -> rc={r.returncode}: {r.stderr.strip()}")
+        raise InstrumentFailure(f"git grep -> rc={r.returncode}: {r.stderr.strip()}")
     # git grep prefixe chaque chemin du rev (forme `<rev>:<path>`) ; -l rend
     # un chemin par ligne.
     prefix = f"{head}:"
@@ -469,6 +615,12 @@ def main(argv: list[str] | None = None) -> int:
                  and not is_historical_record(p)
                  and os.path.splitext(p)[1].lower() not in BINARY_SUFFIXES]
 
+    # Filtrage de VOLUME AVANT la lecture (classe 4, revue #30049) : un blob
+    # trop volumineux n'est pas lu du tout ; sa taille est connue depuis le
+    # ls-tree ci-dessus.
+    oversize = {p for p in consumers if blob_size.get(p, 0) > MAX_CONSUMER_BYTES}
+    consumers = [p for p in consumers if p not in oversize]
+
     # Lecture des contenus candidats en UN SEUL `git cat-file --batch` :
     # un sous-processus par fichier est le goulot d'etouffement mesure sur
     # #29851 (une PR qui retire un README produit ~3000 candidats, > 15 min
@@ -478,6 +630,7 @@ def main(argv: list[str] | None = None) -> int:
     # d'origine (entete nue sur un README de GenAI/Audio).
     shas = [blob_sha[p] for p in consumers if p in blob_sha]
     by_sha: dict[str, bytes] = {}
+    missing_shas: set[str] = set()
     if shas:
         proc = subprocess.run(
             ["git", "-C", REPO_ROOT, "cat-file", "--batch"],
@@ -485,20 +638,30 @@ def main(argv: list[str] | None = None) -> int:
             stdout=subprocess.PIPE,
         )
         if proc.returncode != 0:
-            raise SystemExit(
-                f"INSTRUMENT: git cat-file --batch -> rc={proc.returncode}")
-        by_sha = parse_batch(proc.stdout, shas)
+            raise InstrumentFailure(
+                f"git cat-file --batch -> rc={proc.returncode}")
+        by_sha, missing_shas = parse_batch(proc.stdout, shas)
 
     findings: list[dict[str, str]] = []
-    scanned = skipped_big = 0
+    scanned = 0
+    skipped_big = len(oversize)
     for path in consumers:
-        raw = by_sha.get(blob_sha.get(path, ""))
+        sha = blob_sha.get(path, "")
+        if sha in missing_shas:
+            # Objet que git a declare absent : ni lu ni compte (classe 4,
+            # revue #30049) -- un `missing` ne se fait pas passer pour un
+            # consommateur scanné.
+            continue
+        raw = by_sha.get(sha)
         if raw is None:
             # Chemin quote par git (accents) ou absent du batch : sans
             # consequence, la couverture de ce fichier est perdue sans faux
             # verdict.
             continue
         if len(raw) > MAX_CONSUMER_BYTES:
+            # filet de securite : le filtre principal est fait avant la
+            # lecture (taille issue du ls-tree) ; celui-ci ne mord que si la
+            # taille declaree diverge de la taille lue.
             skipped_big += 1
             continue
         blob = raw.decode("utf-8", "replace")
@@ -521,7 +684,8 @@ def main(argv: list[str] | None = None) -> int:
                      if not (is_yaml and needle == posixpath.basename(rem))
                      and occurrence_uncovered(
                          blob, needle, cdir, tree_files,
-                         require_link=(form == "basename"))]
+                         require_link=(form == "basename"),
+                         notebooks_relative=is_notebooks_relative_consumer(path))]
             if forms:
                 findings.append({
                     "consumer": path, "removed": rem,

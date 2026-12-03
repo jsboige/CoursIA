@@ -406,5 +406,76 @@ def test_batch_lecture_accents_multilignes(tmp_path, monkeypatch):
     assert hits, out["findings"]
 
 
+def test_collision_readme_racine_carnets_signale(tmp_path, monkeypatch):
+    """Classe 1, temoin POSITIF (revue #30049) : un `](README.md)` same-dir
+    vers un README SUPPRIME doit rester signe alors qu'un README homonyme
+    existe a la racine des carnets. Avant le fix : la branche NOTEBOOKS_ROOT
+    (appliquee a tout consommateur) resolvait le token vers le README de la
+    racine et la PR passait rc=0."""
+    repo = tmp_path / "r19"
+    repo.mkdir()
+    _git(repo, "init", "-q")
+    audio = repo / "MyIA.AI.Notebooks" / "GenAI" / "Audio"
+    audio.mkdir(parents=True)
+    (repo / "MyIA.AI.Notebooks" / "README.md").write_text("index", encoding="utf-8")
+    (audio / "README.md").write_text("x", encoding="utf-8")
+    (audio / "NOTE.md").write_text("[suite](README.md)", encoding="utf-8")
+    _commit_all(repo, "base")
+    (audio / "README.md").unlink()
+    _commit_all(repo, "drop audio readme")
+    rc, out = _run(repo, monkeypatch)
+    assert rc == 1, out["findings"]
+    hits = [f for f in out["findings"] if f["consumer"].endswith("NOTE.md")]
+    assert hits, out["findings"]
+
+
+def test_trame_batch_tronquee_panne_instrument():
+    """Classe 4, temoin NEGATIF (revue #30049) : une trame batch tronquee
+    (corps plus court que la taille declaree) est une PANNE D'INSTRUMENT,
+    pas un dict partiel qui mène a un rc=0 avec scanned=0."""
+    with pytest.raises(mod.InstrumentFailure):
+        mod.parse_batch(b"abc123 blob 12\nline1\n", ["abc123"])
+
+
+def test_trame_batch_incomplete_panne_instrument():
+    """Classe 4 : un SHA demande qui n'est ni parse ni `missing` est une
+    panne d'instrument (parse_batch utilise enfin `shas`)."""
+    with pytest.raises(mod.InstrumentFailure):
+        mod.parse_batch(b"abc123 blob 3\nabc\n", ["abc123", "def456"])
+
+
+def test_rev_introuvable_panne_instrument_rc2(tmp_path, monkeypatch):
+    """Panne d'instrument = rc=2 (distinct d'un orphelin : rc=1)."""
+    repo = tmp_path / "r17"
+    repo.mkdir()
+    _git(repo, "init", "-q")
+    (repo / "a.md").write_text("x", encoding="utf-8")
+    _commit_all(repo, "base")
+    monkeypatch.setattr(mod, "REPO_ROOT", str(repo))
+    rc = mod.main(["--base", "refs/heads/absent", "--head", "HEAD"])
+    assert rc == 2
+
+
+def test_filtre_volume_avant_lecture(tmp_path, monkeypatch):
+    """Classe 4 : le filtre de volume porte sur la TAILLE issue du ls-tree,
+    AVANT la lecture batch -- un blob trop volumineux n'est ni lu ni compte,
+    il se compte dans `skipped_oversize`."""
+    repo = tmp_path / "r18"
+    repo.mkdir()
+    _git(repo, "init", "-q")
+    (repo / "serie").mkdir()
+    (repo / "serie" / "A.md").write_text("x", encoding="utf-8")
+    (repo / "serie" / "B.md").write_text("[suite](A.md)\n" + "y" * 50,
+                                         encoding="utf-8")
+    _commit_all(repo, "base")
+    (repo / "serie" / "A.md").unlink()
+    _commit_all(repo, "drop")
+    monkeypatch.setattr(mod, "MAX_CONSUMER_BYTES", 10)
+    rc, out = _run(repo, monkeypatch)
+    assert out["skipped_oversize"] == 1, out
+    assert out["scanned"] == 0, out
+    assert rc == 0, out["findings"]
+
+
 def test_self_test_zero_echec():
     assert mod.self_test() == 0
