@@ -38,6 +38,11 @@ POOL_SELF_HOSTED = "self-hosted"
 POOL_HEBERGE = "hebergement"
 POOL_INCONNU = "inconnu"
 
+#: Le runner qui a porte le job, quand l'API ne le dit pas. Le POOL dit ce
+#: que le job a DEMANDE ; le runner dit QUI l'a porte -- les deux reponses
+#: different, et c'est le runner qui identifie un hote lent.
+RUNNER_INCONNU = "inconnu"
+
 
 def ts(value: str | None) -> datetime | None:
     if not value:
@@ -79,6 +84,41 @@ def pool_de_job(job: dict) -> str:
     if any(label == "self-hosted" for label in labels):
         return POOL_SELF_HOSTED
     return POOL_HEBERGE
+
+
+def runner_de_job(job: dict) -> str:
+    """Le runner qui a PORTE le job, d'apres son `runner_name`.
+
+    Contrepoint de `pool_de_job` : le pool dit ce que le job a demande
+    (ses labels), le runner dit qui l'a reellement porte. Un pool peut
+    contenir un runner lent et des runners rapides -- la question « quel
+    hote est le point chaud » n'a pas de reponse au niveau du pool.
+
+    Un job qui n'a jamais demarre n'a pas de runner : il compte comme
+    `inconnu`, ce qui est une MESURE (le runner manque), pas une duree nulle.
+
+    Fonction pure : elle lit le job rendu par l'API, elle ne l'appelle pas.
+    """
+    nom = str(job.get("runner_name") or "").strip()
+    return nom or RUNNER_INCONNU
+
+
+def hote_de_runner(nom: str) -> str:
+    """La famille de slots a laquelle appartient un runner.
+
+    `myia-po-2026-wsl-3` -> `myia-po-2026-wsl` : le suffixe numerique est
+    l'unite de slot, pas l'identite de la machine. Un nom sans suffixe
+    numerique reste tel quel (un runner unique sur son hote).
+
+    Cette famille est l'echelle a laquelle un geste se prend : sortir un
+    runner d'un label se decide au niveau de la machine, pas du slot.
+
+    Fonction pure.
+    """
+    tete, _, queue = nom.rpartition("-")
+    if tete and queue.isdigit():
+        return tete
+    return nom
 
 
 def verdict_critere(
@@ -247,3 +287,107 @@ def p90(values: list[float]) -> float | None:
 
 def maxi(values: list[float]) -> float | None:
     return round(max(values), 2) if values else None
+
+
+def resume_par_cle(
+    parties: dict[str, list[list[float]]],
+    sommes: dict[str, list[float]],
+    jobs_vus: dict[str, int] | None = None,
+    durees: dict[str, list[float]] | None = None,
+    graine: int | None = None,
+) -> list[dict]:
+    """Une ligne de resume par cle (runner, ou famille de slots).
+
+    `parties` range les parts de checkout par run (le bootstrap tire des
+    runs, pas des jobs : la meme structure que `par_pool`). `sommes` porte
+    les sommes de minutes de checkout et de minutes de job, par cle.
+    `durees` porte les minutes de checkout brutes, par cle -- c'est la
+    grandeur que la question « quel runner est lent » regarde, la part
+    n'etant qu'un rapport au job.
+
+    Les cles sont classees par temps total consomme, decroissant : c'est
+    l'ordre qui rend la liste decidable sans la trier a la main.
+
+    Fonction pure : aucune lecture d'API, aucun appel reseau.
+    """
+    cles = set(parties) | set(sommes) | set(jobs_vus or {}) | set(durees or {})
+    lignes = []
+    for index, cle in enumerate(sorted(cles)):
+        groupes = parties.get(cle, [])
+        valeurs = [part for groupe in groupes for part in groupe]
+        somme = sommes.get(cle, [0.0, 0.0])
+        resume = resume_parts(valeurs, somme[0], somme[1])
+        if graine is not None:
+            resume["ic95_mediane"] = bootstrap_median_ci(groupes, graine + index)
+        else:
+            # Population EXHAUSTIVE : aucun intervalle n'est requis, mais la
+            # cle reste presente pour que le lecteur ne croie pas a une
+            # mesure oubliee.
+            resume["ic95_mediane"] = None
+        ligne = {
+            "cle": cle,
+            "jobs_vus": (jobs_vus or {}).get(cle, 0),
+            **resume,
+        }
+        if durees is not None:
+            valeurs_duree = durees.get(cle, [])
+            ligne["checkout_med_min"] = mediane(valeurs_duree)
+            ligne["checkout_p90_min"] = p90(valeurs_duree)
+            ligne["checkout_max_min"] = maxi(valeurs_duree)
+        lignes.append(ligne)
+    lignes.sort(key=lambda ligne: -(ligne["part_du_temps_total"] or 0.0))
+    return lignes
+
+
+def bloc_ventilation_runner(
+    parts_par_runner: dict[str, list[list[float]]],
+    somme_par_runner: dict[str, list[float]],
+    jobs_par_runner: dict[str, int],
+    durees_par_runner: dict[str, list[float]],
+    parts_par_hote: dict[str, list[list[float]]],
+    somme_par_hote: dict[str, list[float]],
+    jobs_par_hote: dict[str, int],
+    durees_par_hote: dict[str, list[float]],
+    graine: int | None = None,
+) -> dict:
+    """Le bloc `ventilation_par_runner` du rapport, en entier.
+
+    Il repond a une question que le pool ne peut pas porter : un pool peut
+    melanger un runner lent et des runners rapides, et c'est le runner qui
+    identifie l'hote lent -- l'echelle a laquelle un geste se prend (sortir
+    un runner d'un label se decide par machine).
+
+    Meme population que `par_pool` (les jobs AVEC une etape de checkout),
+    re-agregee par runner : aucun appel API supplementaire.
+
+    La graine du second axe est decalee de 1000 pour que les deux bootstrap
+    n'exploitent pas le meme tirage.
+    """
+    return {
+        "definition": (
+            "ventilation par runner (le slot qui a porte le job) et par"
+            " famille de slots (l'hote) : meme population que `par_pool`"
+            " (jobs AVEC une etape de checkout), re-agregees par runner ;"
+            " aucun appel API supplementaire, les donnees sont celles du"
+            " meme passage"
+        ),
+        "note": (
+            "`checkout_med_min`/`checkout_p90_min`/`checkout_max_min` sont"
+            " les minutes BRUTES de l'etape de checkout ; `mediane`/`p90`"
+            " sont la PART du checkout dans le job. Un job qui n'a jamais"
+            " demarre n'a pas de runner : il compte `inconnu`."
+        ),
+        "colonnes": [
+            "cle", "jobs_vus", "jobs", "mediane", "p90", "checkout_min_somme",
+            "job_min_somme", "part_du_temps_total", "ic95_mediane",
+            "checkout_med_min", "checkout_p90_min", "checkout_max_min",
+        ],
+        "par_runner": resume_par_cle(
+            parts_par_runner, somme_par_runner, jobs_par_runner,
+            durees_par_runner, graine,
+        ),
+        "par_hote": resume_par_cle(
+            parts_par_hote, somme_par_hote, jobs_par_hote,
+            durees_par_hote, None if graine is None else graine + 1000,
+        ),
+    }
