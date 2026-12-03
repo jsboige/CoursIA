@@ -7,10 +7,16 @@ puisque le matcher est deterministe).
 
 from __future__ import annotations
 
+import sys
 from pathlib import Path
 
-import pandas as pd
-import pytest
+# Rendre `app` importable quel que soit le repertoire de lancement : le
+# workflow pytest tourne depuis la racine du depot, la suite voisine depuis le
+# dossier de l'application. Meme idiome que tests/unit/test_simple_matching.py.
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+
+import pandas as pd  # noqa: E402 - apres l'ajout du dossier de l'application
+import pytest  # noqa: E402
 
 from app.fairness import (
     DEFAULT_MIN_GROUP_SIZE,
