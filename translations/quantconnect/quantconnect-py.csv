@@ -43342,7 +43342,7 @@ Le backtest est lance via le MCP QuantConnect. Le workflow :
 
 Les résultats ci-dessous sont **simules** (reproduits d'un backtest QC de reference pour la demonstration) : ils servent de support de lecture et de calibration, pas de preuve de rentabilite. La méthode de lecture — comparer a un benchmark, ajuster au risque, douter des couts — est ce qui reste transferable.
 ",,,,,,,,6ee93d6c099401b1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-40-PaperTrading-Binance.ipynb,1bd078ca,code,fr,6840c8f3a9b245c7,"# Backtest QC Cloud -- Re-Phase C (issue #13117, c.701) : VERDICT INCONCLUSIVE
+MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-40-PaperTrading-Binance.ipynb,1bd078ca,code,fr,7496119e0e2451f2,"# Backtest QC Cloud -- Re-Phase C (issue #13117, c.701) : VERDICT INCONCLUSIVE
 # 4 versions du backtest (v3-v6) executees sur QC Cloud avec fee model 0.1% :
 # AUCUN trade execute. Voir `_results/QC-Py-40-Re-Phase-C.json` pour le
 # diagnostic detaille (warmup order, fee model API, entry condition).
@@ -43503,7 +43503,7 @@ print(""Detail dans _results/QC-Py-40-Re-Phase-C.json (4 attempts trail)."")
 # Verdict final Phase D : INCONCLUSIVE_CONFIRMED -- signal abondant, remplissage nul.
 # Cf. _results/QC-Py-40-Phase-D.json pour les 2 backtests + le diagnostic complet.
 #
-# Tell c.866-L4 (corrige c.909) : les ordres des deux variantes sont emis puis non
+# Mesure Phase D (_results/QC-Py-40-Phase-D.json, issue #13117) : les ordres des deux variantes sont emis puis non
 # remplis -- pour B1 (151653) comme pour B2 (487172). L'hypothese ""B2 discriminant
 # par 0 entry"" tombe avec la mesure corrigee : B2 emet PLUS que B1, pas moins.
 # Cause-racine avancee en Phase D : `liquidate(sym)` appele sans guard
@@ -43519,7 +43519,7 @@ print(""Detail dans _results/QC-Py-40-Re-Phase-C.json (4 attempts trail)."")
 # Phase D/E ci-dessous.
 #
 # Le notebook reste pedagogique (code correct, pas PNL).
-",,,,,,,,6840c8f3a9b245c7,,,,,,,,,,,,,,,
+",,,,,,,,7496119e0e2451f2,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-40-PaperTrading-Binance.ipynb,e3635270,code,fr,810d8d8a81d79003,"# Visualisation des metriques cles -- Re-Phase C (issue #13117) : INCONCLUSIVE
 # Re-Phase C : equity constante a $10,000 -- 0 trade execute, aucun mouvement.
 
@@ -43788,19 +43788,19 @@ for k, v in ecarts_analysis.items():
         print(f""  {k}: {v}"")
     else:
         print(f""  {k}: [A completer]"")",,,,,,,,bd65363ee064e001,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-40-PaperTrading-Binance.ipynb,0c381dd6,markdown,fr,5718a486c376662a,"## Conclusion
+MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-40-PaperTrading-Binance.ipynb,0c381dd6,markdown,fr,9991c3f208d31249,"## Conclusion
 
 Ce notebook a couvert le workflow complet :
 
 1. **Concepts** : paper trading vs live, architecture Binance sur QC
 2. **Stratégie** : mean-reversion Bollinger Bands sur BTC/ETH
-3. **Backtest** : wiring préparé (algo LEAN corrigé du masquage `self.bb`/`self.rsi` -- voir cellule `a28a5593` et issue #13117 Phase B) -- exécution réelle en **Phase C** sur QC Cloud, voir issue #13117
+3. **Backtest** : wiring préparé (algo LEAN corrigé du masquage `self.bb`/`self.rsi` -- voir cellule `a28a5593` et issue #13117 Phase B) -- exécution réelle en **Phase C** sur QC Cloud, voir issue #13117 ; puis Phases D à G (diagnostic du sur-trading, deux remèdes falsifiés, benchmarks buy & hold) et Phase H (changement de résolution, issue #26317)
 4. **Deploy** : workflow MCP QC pour lancer en paper trading
 5. **Monitoring** : surveillance quotidienne des performances
 6. **Exercice** : exploration des paramètres
 
 ### Prochaines étapes
-- **Phase C** (issue #13117) : backtest QC Cloud sur la période 2021-2024 + benchmarks BTC/ETH buy & hold sur la même fenêtre et les mêmes frais
+- **Buy & hold à exposition égale** (suite de la Phase H, issue #26317) : BTC et ETH à poids constant égal à l'exposition moyenne de la stratégie Daily, sur la même fenêtre -- le seul run qui sépare le signal de l'exposition
 - QC-Py-41 : Paper Trading IBKR (equities via Interactive Brokers)
 - Comparer les résultats paper avec le backtest sur la même période
 - Document `PAPER_TO_LIVE_TRANSITION.md` pour la transition vers le live
@@ -43808,11 +43808,11 @@ Ce notebook a couvert le workflow complet :
 **Ce qu'il faut retenir** :
 
 1. Le paper trading valide l'**implementation**, pas l'edge -- le backtest reste la seule preuve de stratégie. En etat Re-Phase C, **4 backtests ont ete executes sur QC Cloud** (v3-v6, cf. cellule `1bd078ca`) et ont produit **0 trade** : les cellules des sections 3 et 4 affichent le verdict INCONCLUSIVE (equity constante $10,000, histogramme vide) -- cf. `_results/QC-Py-40-Re-Phase-C.json` et le body de la PR. Ce n'est pas une absence de mesure : c'est un verdict de faisabilite, la stratégie ne se declenche pas a cette granularite.
-2. Le **principe pédagogique** qu'un résultat honnête peut être un échec instructif (la stratégie mean-reversion mean-revertie peut sous-performer son benchmark buy & hold en régime trending) reste **valide comme illustration générale** : la version Phase C tranchera sur des données réelles. La prose n'utilise plus les chiffres illustratifs antérieurs (`+45.2%`, `+67%`, `Sharpe 0.82`, etc.) comme exemples depuis la revue `clusterManager-Myia` du 26/08.
+2. Le **principe pédagogique** qu'un résultat honnête peut être un échec instructif (la stratégie mean-reversion mean-revertie peut sous-performer son benchmark buy & hold en régime trending) reste **valide comme illustration générale**, et les Phases D à H l'ont tranché sur des données réelles : en Daily, la stratégie gagne mais reste sous le buy & hold, y compris rapportée au risque pris (cellule de lecture de la Phase H). La prose n'utilise plus les chiffres illustratifs antérieurs (`+45.2%`, `+67%`, `Sharpe 0.82`, etc.) comme exemples depuis la revue `clusterManager-Myia` du 26/08.
 3. Binance paper est le simulateur le plus simple à mettre en route (testnet gratuit, zero prérequis) ; son point faible est l'absence de mises à jour d'ordre, compensée par un monitoring par interrogation.
 4. Le passage paper-to-live se gate sur des seuils quantitatifs (checklist de la section 6), jamais sur des impressions.
 
-**Et après** : QC-Py-41 transpose le même workflow chez Interactive Brokers (multi-asset, order updates, TWS) -- la comparaison des deux simulateurs est le fil rouge de la paire.",,,,,,,,5718a486c376662a,,,,,,,,,,,,,,,
+**Et après** : QC-Py-41 transpose le même workflow chez Interactive Brokers (multi-asset, order updates, TWS) -- la comparaison des deux simulateurs est le fil rouge de la paire.",,,,,,,,9991c3f208d31249,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-41-PaperTrading-IBKR.ipynb,e6874973,markdown,fr,97eaf39fd22eb653,"[<< Sommaire QC](../README.md) | [Précédent : QC-Py-40-PaperTrading-Binance <<](./QC-Py-40-PaperTrading-Binance.ipynb) | [Suivant : QC-Py-42-Alpha-Mining-Evolution >>](./QC-Py-42-Alpha-Mining-Evolution.ipynb)
 
 # QC-Py-41 : Paper Trading IBKR - SP500 Momentum
@@ -68008,3 +68008,283 @@ Le mécanisme attendu tient en trois ingrédients :
 3. **Une action de gradation** : plutôt qu’un on/off binaire, réduire la pondération du composite value et la basculer sur le benchmark — le filtre devient une exposition modulée, pas un interrupteur.
 
 Deux limites à garder en tête (elles sont celles de tout filtre de régime) : le lookback 252 jours **retarde** le basculement d’environ un trimestre (le régime de mars 2020 serait détecté en été) ; et le filtre optimisé a posteriori sur 2015-2024 surfit par construction — il faut le valider sur une période hors échantillon, ou l’accepter comme garde-fou conservateur plutôt que comme source d’alpha.",,,,,,,,7912caf71e869f9a,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-40-PaperTrading-Binance.ipynb,87bb837d,markdown,fr,83cb62e53fad1461,"B4 et B5 ont tourné sur QC Cloud, sur la même fenêtre 2021-2024 et le même compte USDT que B3. La cellule suivante lit leurs statistiques dans `_results/QC-Py-40-Phase-F.json`. Elle les place à côté de B3 (Phase E) pour qu'on voie l'effet de chaque remède sur le nombre d'ordres et sur le résultat net.",,,,,,,,83cb62e53fad1461,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-40-PaperTrading-Binance.ipynb,d8e1758d,markdown,fr,863ccb90494d3f2a,"### Phase H : changer d'échelle de temps -- B5 en Hour, puis en Daily
+
+La Phase F a laissé un suspect structurel : à la résolution Minute, une bande de Bollinger 20 périodes est si proche de sa médiane que le retour à la moyenne capté (~0,1-0,3 %) ne couvre pas les frais aller-retour (0,2 %). Si c'est vrai, l'effondrement des Phases D-F (-99,9 %) dit peu de chose de l'idée de retour à la moyenne : il dit qu'on l'a testée à une échelle où aucune stratégie de cette forme ne peut gagner. On parle alors de **substrat dégénéré** : un terrain d'essai sur lequel la méthode enseignée ne peut pas montrer ce qu'elle vaut, quoi qu'elle fasse.
+
+La Phase H sépare les deux parts du contre-résultat, celle qui tient au substrat et celle qui est un verdict honnête sur la stratégie :
+
+- **H1, H2 -- une variable changée par rapport à B5 : la résolution.** Même logique (BB 20 / 2,0, RSI < 35, entrée sur front montant, sortie à la médiane, stop-loss 5 %, cooldown 60 min, poids 0,4), même fenêtre 2021-2024 ; seules les barres passent de la minute à l'heure (H1), puis au jour (H2). Les indicateurs suivent la même résolution : une BB 20 en Daily couvre vingt jours.
+- **H3, H4 -- un cadran de fenêtre : l'année 2022 seule**, année baissière pour BTC et ETH, aux deux mêmes résolutions.
+- **H5, H6 -- les buy & hold BTC et ETH de 2022**, pour comparer à fenêtre égale (ceux de 2021-2024 sont ceux de la Phase G).
+
+L'algorithme B6 ajoute des compteurs (signaux, fronts, entrées, sorties, ordres remplis et invalides, part des barres investies), publiés comme statistiques d'exécution. Contrairement aux compteurs `B4_DIAG`/`B5_DIAG` de la Phase F, qui ne vivaient que dans les logs, ils se lisent par l'API, sans l'interface QC Cloud. Les deux branches de sortie de B5 (stop-loss, retour à la médiane) sont réunies en une seule, au comportement identique.",,,,,,,,863ccb90494d3f2a,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-40-PaperTrading-Binance.ipynb,5b2b3831,code,fr,b711140659c7d9a0,"# Algorithme LEAN Phase H : B6 = B5 a la resolution pres (parametre `resolution`).
+# Ce code est celui du projet QC Cloud de la Phase H ; son empreinte sha256 est
+# imprimee ci-dessous et comparee, dans la cellule de lecture, a celle du fichier
+# envoye a QC (champ sha256_main_py de QC-Py-40-Phase-H.json).
+import hashlib
+
+LEAN_ALGORITHM_B6 = """"""# region imports
+from AlgorithmImports import *
+# endregion
+
+from datetime import datetime, timedelta
+
+
+class BinanceMeanReversionBB_B6(QCAlgorithm):
+    '''
+    Phase H B6 = B5 a UNE seule variable pres : la RESOLUTION des donnees et des
+    indicateurs (parametre `resolution` : minute, hour ou daily ; B5 = minute).
+    En Minute, la bande basse d'une Bollinger 20 periodes est si proche de la
+    mediane que le retour a la moyenne capte (~0,1-0,3 %) ne couvre pas les frais
+    aller-retour (0,2 %). B6 garde B5 a l'identique (entree sur front montant,
+    RSI < 35, sortie a la mediane, stop-loss 5 %, cooldown 60 min, poids 0,4)
+    et change seulement l'horizon de la barre.
+
+    Deux parametres de cadran, hors logique de signal :
+    - `start` / `end` (AAAA-MM-JJ) : la fenetre du backtest ;
+    - `mode` : `strategy` (B6) ou `bnh_btc` / `bnh_eth` (reference buy-and-hold
+      de la meme fenetre : un seul set_holdings(symbole, 1.0) apres le warmup).
+    Instrumentation ajoutee (sans effet sur les ordres) : compteurs de sorties,
+    d'ordres invalides et de barres investies, publies en statistiques d'execution.
+    '''
+
+    RESOLUTIONS = {""minute"": Resolution.MINUTE, ""hour"": Resolution.HOUR, ""daily"": Resolution.DAILY}
+
+    def initialize(self):
+        self.res_name = (self.get_parameter(""resolution"") or ""hour"").lower()
+        self.mode = (self.get_parameter(""mode"") or ""strategy"").lower()
+        res = self.RESOLUTIONS[self.res_name]
+        start = datetime.strptime(self.get_parameter(""start"") or ""2021-01-01"", ""%Y-%m-%d"")
+        end = datetime.strptime(self.get_parameter(""end"") or ""2024-12-31"", ""%Y-%m-%d"")
+        self.set_start_date(start.year, start.month, start.day)
+        self.set_end_date(end.year, end.month, end.day)
+        self.set_account_currency(""USDT"")
+        self.set_cash(10000)
+        self.set_brokerage_model(BrokerageName.BINANCE, AccountType.CASH)
+
+        self.btc = self.add_crypto(""BTCUSDT"", res, Market.BINANCE)
+        self.eth = self.add_crypto(""ETHUSDT"", res, Market.BINANCE)
+        self.symbols = [self.btc.symbol, self.eth.symbol]
+
+        self.bb_period = 20
+        self.bb_std = 2.0
+        self.bb_indicator = {}
+        for sym in self.symbols:
+            self.bb_indicator[sym] = self.bb(sym, self.bb_period, self.bb_std, resolution=res)
+
+        self.rsi_indicator = {}
+        for sym in self.symbols:
+            self.rsi_indicator[sym] = self.rsi(sym, 14, resolution=res)
+
+        self.stop_loss_pct = 0.05
+        self.position_weight = 0.4
+        self.entry_prices = {}
+
+        self.set_warm_up(self.bb_period, res)
+
+        # Compteurs B1 (inchanges)
+        self.n_bars_total = 0
+        self.n_both = 0
+        self.n_entry_attempts = 0
+        self.n_trades_filled = 0
+        # Etat B4 : front montant
+        self.prev_entry_signal = {sym: False for sym in self.symbols}
+        self.n_entry_edges = 0
+        # B5 : cooldown 60 min apres sortie
+        self.cooldown = timedelta(minutes=60)
+        self.last_exit_time = {}
+        # Instrumentation Phase H
+        self.n_exits = 0
+        self.n_invalid = 0
+        self.n_bars_invested = 0
+        self.bnh_done = False
+
+    def on_data(self, data):
+        if self.is_warming_up:
+            return
+
+        if self.mode in (""bnh_btc"", ""bnh_eth""):
+            sym = self.btc.symbol if self.mode == ""bnh_btc"" else self.eth.symbol
+            if not self.bnh_done and sym in data and data[sym] is not None:
+                self.set_holdings(sym, 1.0)
+                self.bnh_done = True
+            return
+
+        for sym in self.symbols:
+            if sym not in data or data[sym] is None:
+                continue
+            if not self.bb_indicator[sym].is_ready or not self.rsi_indicator[sym].is_ready:
+                continue
+
+            self.n_bars_total += 1
+            if self.portfolio[sym].invested:
+                self.n_bars_invested += 1
+
+            price = data[sym].price
+            bb_lower = self.bb_indicator[sym].lower_band.current.value
+            bb_middle = self.bb_indicator[sym].middle_band.current.value
+            rsi_val = self.rsi_indicator[sym].current.value
+
+            entry_signal = price < bb_lower and rsi_val < 35
+            if entry_signal:
+                self.n_both += 1
+
+            entry_edge = entry_signal and not self.prev_entry_signal[sym]
+            self.prev_entry_signal[sym] = entry_signal
+            if entry_edge:
+                self.n_entry_edges += 1
+
+            if self.portfolio[sym].invested:
+                entry = self.entry_prices.get(sym, price)
+                pnl = (price - entry) / entry
+                if pnl < -self.stop_loss_pct or price > bb_middle:
+                    self.liquidate(sym)
+                    self.entry_prices.pop(sym, None)
+                    self.last_exit_time[sym] = self.time
+                    self.n_exits += 1
+                    continue
+
+            if not self.portfolio[sym].invested:
+                en_cooldown = (
+                    sym in self.last_exit_time
+                    and (self.time - self.last_exit_time[sym]) < self.cooldown
+                )
+                if entry_edge and not en_cooldown:
+                    self.n_entry_attempts += 1
+                    self.set_holdings(sym, self.position_weight)
+                    self.entry_prices[sym] = price
+
+    def on_order_event(self, order_event):
+        if order_event.status == OrderStatus.FILLED:
+            self.n_trades_filled += 1
+        elif order_event.status == OrderStatus.INVALID:
+            self.n_invalid += 1
+
+    def on_end_of_algorithm(self):
+        share = self.n_bars_invested / self.n_bars_total if self.n_bars_total else 0.0
+        stats = {
+            ""Mode"": self.mode,
+            ""Resolution"": self.res_name,
+            ""Barres"": self.n_bars_total,
+            ""Signaux"": self.n_both,
+            ""Fronts"": self.n_entry_edges,
+            ""Entrees"": self.n_entry_attempts,
+            ""Sorties"": self.n_exits,
+            ""Remplis"": self.n_trades_filled,
+            ""Invalides"": self.n_invalid,
+            ""Part investie"": f""{share:.4f}"",
+        }
+        for k, v in stats.items():
+            self.set_runtime_statistic(k, str(v))
+        self.log(""B6_DIAG "" + "" "".join(f""{k}={v}"" for k, v in stats.items()))
+""""""
+
+empreinte_b6 = hashlib.sha256(LEAN_ALGORITHM_B6.encode(""utf-8"")).hexdigest()
+print(""LEAN_ALGORITHM_B6 (Phase H, resolution parametree) pret pour backtest QC Cloud."")
+print(f""Taille B6 : {len(LEAN_ALGORITHM_B6)} caracteres"")
+print(""sha256 B6 :"", empreinte_b6)",,,,,,,,b711140659c7d9a0,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-40-PaperTrading-Binance.ipynb,2060afd0,markdown,fr,cee004352cff5b42,"Les six backtests de la Phase H ont tourné sur QC Cloud, dans un seul projet dont le code est celui de la cellule précédente. Leurs statistiques et les compteurs B6 sont rangés dans `_results/QC-Py-40-Phase-H.json`. La cellule suivante les lit et les dispose en deux tableaux, chacun à fenêtre égale :
+
+- **2021-2024** : B5 en Minute (Phase F), H1 (Hour), H2 (Daily) et les deux buy & hold de la Phase G ;
+- **2022** (année baissière) : H3 (Hour), H4 (Daily), H5 et H6 (buy & hold BTC et ETH de la même année).
+
+Trois colonnes s'ajoutent aux statistiques habituelles :
+
+- **Frais** : le total payé au courtier sur la période ;
+- **Avant frais** : le résultat net augmenté des frais. C'est une approximation, car chaque frais payé réduit aussi le capital des transactions suivantes ;
+- **Expo** : l'exposition moyenne au marché, estimée par la part du temps investie × 2 symboles × poids 0,4. Une stratégie investie 10 % du temps prend beaucoup moins de risque qu'un buy & hold investi en permanence. Son rendement ne se compare donc pas directement.",,,,,,,,cee004352cff5b42,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-40-PaperTrading-Binance.ipynb,b06c0fc2,code,fr,d269b4909f49aeb5,"# Phase H : lecture depuis JSON (meme convention que les Phases D-G :
+# resultats LUS depuis le fichier de mesures, jamais retapes a la main).
+import hashlib
+import json
+from pathlib import Path
+
+
+def _trouver(nom_fichier):
+    candidats = [
+        Path(""../_results"") / nom_fichier,
+        Path(""_results"") / nom_fichier,
+        Path(""MyIA.AI.Notebooks/QuantConnect/_results"") / nom_fichier,
+    ]
+    return next((p for p in candidats if p.exists()), None)
+
+
+chemins = {p: _trouver(f""QC-Py-40-Phase-{p}.json"") for p in (""F"", ""G"", ""H"")}
+if any(c is None for c in chemins.values()):
+    print(""Fichier de mesures introuvable depuis"", Path.cwd())
+else:
+    phase_f, phase_g, phase_h = (
+        json.loads(chemins[p].read_text(encoding=""utf-8"")) for p in (""F"", ""G"", ""H"")
+    )
+    h = phase_h[""results_summary""]
+
+    print(""Projet QC Cloud :"", phase_h[""qc_project_id""])
+    print(""sha256 du main.py envoye a QC :"", phase_h[""sha256_main_py""])
+    egal = phase_h[""sha256_main_py""] == hashlib.sha256(LEAN_ALGORITHM_B6.encode(""utf-8"")).hexdigest()
+    print(""Egal au code de la cellule B6 :"", egal)
+
+    fmt = ""%-12s %-7s %10s %8s %9s %10s %9s %12s %6s""
+
+    def ligne(nom, res, r, frais=""-"", avant=""-"", expo=""-""):
+        s = r[""statistics""]
+        print(fmt % (nom, res, r[""totalOrders""], s[""sharpeRatio""], s[""drawdown""],
+                     s[""totalNetProfit""], frais, avant, expo))
+
+    def strat(nom):
+        r = h[nom]
+        ligne(nom, r[""parametres""][""resolution""], r,
+              ""%.0f"" % r[""frais_USDT""],
+              ""%+.0f"" % r[""resultat_avant_frais_approx_USDT""],
+              ""%.0f %%"" % (100 * r[""exposition_moyenne_capital_estimee""]))
+
+    entete = fmt % (""Leg"", ""Resol."", ""Ordres"", ""Sharpe"", ""MaxDD"", ""Net"", ""Frais"", ""Avant frais"", ""Expo"")
+
+    print()
+    print(""Fenetre 2021-2024 (capital initial 10 000 USDT ; frais et avant-frais en USDT)"")
+    print(entete)
+    ligne(""B5 (F)"", ""minute"", phase_f[""results_summary""][""B5""])
+    strat(""H1"")
+    strat(""H2"")
+    ligne(""BnH BTC (G)"", ""minute"", phase_g[""results_summary""][""BnH_BTC""], expo=""100 %"")
+    ligne(""BnH ETH (G)"", ""minute"", phase_g[""results_summary""][""BnH_ETH""], expo=""100 %"")
+
+    print()
+    print(""Fenetre 2022 (annee baissiere)"")
+    print(entete)
+    strat(""H3"")
+    strat(""H4"")
+    ligne(""BnH BTC"", h[""BnH_BTC_2022""][""parametres""][""resolution""], h[""BnH_BTC_2022""], expo=""100 %"")
+    ligne(""BnH ETH"", h[""BnH_ETH_2022""][""parametres""][""resolution""], h[""BnH_ETH_2022""], expo=""100 %"")
+
+    print()
+    print(""Compteurs B6 (publies par l'algorithme, lus via l'API) :"")
+    cles = [""Barres"", ""Signaux"", ""Fronts"", ""Entrees"", ""Sorties"", ""Remplis"", ""Invalides"", ""Part investie""]
+    print(""%-4s "" % ""Leg"" + "" "".join(""%13s"" % k for k in cles))
+    for nom in (""H1"", ""H2"", ""H3"", ""H4""):
+        c = h[nom][""compteurs_B6""]
+        print(""%-4s "" % nom + "" "".join(""%13s"" % c[k] for k in cles))
+
+    print()
+    print(""Verdict enregistre :"")
+    print(phase_h[""verdict""])",,,,,,,,d269b4909f49aeb5,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-40-PaperTrading-Binance.ipynb,489d2dbe,markdown,fr,6d164e161afaaadf,"### Lecture du résultat : le substrat expliquait l'effondrement, pas l'écart au Buy & Hold
+
+**Ce qui revenait au substrat.** À logique identique, changer seulement la résolution fait passer le nombre d'ordres de 1 140 574 (Minute) à 1 794 (Hour), puis à 72 (Daily). Le résultat net passe de -99,9 % à -60,3 %, puis à +66,5 %. L'effondrement des Phases D à F ne condamnait donc pas l'idée de retour à la moyenne. Il venait de l'échelle de temps : en Minute, l'écart entre la bande basse et la médiane est plus petit que les frais d'un aller-retour.
+
+**Ce qui reste un verdict.** Les trois points suivants ne tiennent pas au substrat.
+
+1. **Hour perd avant même les frais.** Le résultat avant frais est d'environ -1 400 USDT, pour environ 4 600 USDT de frais. Réduire les frais n'y suffirait pas : à cette échelle, le signal lui-même ne gagne rien.
+2. **Daily gagne, mais reste sous le Buy & Hold**, en rendement comme en Sharpe : 0,70, contre 0,94 pour BTC et 1,22 pour ETH sur 2021-2024.
+3. **2022 est un piège de lecture.** La stratégie perd -20 %, contre -64 % et -68 % pour les Buy & Hold BTC et ETH, et son drawdown est bien plus faible. On peut croire à une protection, mais la stratégie n'est exposée qu'à environ 10 % en moyenne (7 % sur 2021-2024), contre 100 % pour le Buy & Hold. Rapporté au risque, son Sharpe (-0,98) n'est pas meilleur que celui des Buy & Hold (-0,92 et -0,66).
+
+**La confusion qui reste ouverte.** Le Sharpe de QC retranche un taux sans risque, ce qui pénalise davantage une stratégie peu exposée. Seul un Buy & Hold à exposition égale (investi à 7-10 % et le reste en cash) séparerait le signal de l'exposition. C'est la prochaine mesure, et elle est notée dans le fichier de résultats.
+
+Deux contrôles sont tenus :
+
+- les compteurs B6 affichent **0 ordre invalide** sur les quatre jambes ;
+- en Daily, le cooldown de 60 minutes ne joue plus, puisque deux barres successives sont espacées d'un jour. Il a été gardé pour ne changer qu'une seule variable.
+
+**Verdict : NO BEATS.** L'idée de retour à la moyenne n'est pas morte en Minute, elle y était mal mesurée. Mesurée à une échelle où elle peut gagner, elle reste sous le Buy & Hold. Retenir la méthode : on ne juge une idée de trading qu'à une échelle où elle peut gagner, et on ne lit un rendement qu'à exposition égale.",,,,,,,,6d164e161afaaadf,,,,,,,,,,,,,,,
