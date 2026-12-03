@@ -878,6 +878,13 @@ from variation_light_cap import canonicalize_genre  # noqa: E402
 # et le PENDING perime d'un rerun dans la liste lue comme jambes courantes.
 from check_run_state import fold_latest  # noqa: E402
 
+# #29389 : un job en matrice porte un nom de check-run suffixe
+# (`Scripts Tests (CPU) (1)`). La propagation « workflow rouge sur main »
+# -> « check rouge » compare le nom DECLARE du job au nom OBSERVE : sans
+# resolution, une jambe ne serait jamais designee. Resolution importee,
+# jamais recopiee.
+from matrix_legs import base_leg_name  # noqa: E402
+
 # Source de verite des organes bornes au diff (#19645) : un check qui ne lit
 # QUE les lignes ajoutees par la PR (ou compare base-vs-head par delta_argv)
 # ne peut pas heriter d'un rouge de main -- l'imputation a la base disait a
@@ -6757,6 +6764,19 @@ _WORKFLOW_YML_TO_CHECK_NAMES: dict[str, frozenset[str]] = {
 }
 
 
+def _observed_legs(names: set[str], declared: str) -> set[str]:
+    """Noms OBSERVES des jambes d'un job declare.
+
+    #29389 : un job porte une `strategy.matrix`, GitHub rend un check-run
+    par jambe -- `Scripts Tests (CPU) (1)` et `Scripts Tests (CPU) (2)`. Le
+    nom DECLARE (`Scripts Tests (CPU)`) n'apparait donc plus tel quel dans
+    le rollup. On rend les noms observes qui lui appartiennent, pour que
+    la propagation « workflow rouge sur main » -> « check rouge » continue
+    de nommer des checks du rollup reel.
+    """
+    return {n for n in names if base_leg_name(n) == declared}
+
+
 def _enrich_probe_with_workflow_runs(probe: dict | None,
                                      repo: str = "jsboige/CoursIA",
                                      ) -> dict | None:
@@ -6871,9 +6891,10 @@ def _enrich_probe_with_workflow_runs(probe: dict | None,
         if not unreadable:
             # Vert lisible (ou organe non consulte) : rien a declasser.
             return probe
-        undecided = {cn for y in unreadable
+        undecided = {obs
+                     for y in unreadable
                      for cn in _WORKFLOW_YML_TO_CHECK_NAMES.get(y, frozenset())
-                     if cn in names}
+                     for obs in _observed_legs(names, cn)}
         if not undecided:
             return probe
         # Le vert de ces checks n'est PAS prouvable : on le DIT au split
@@ -6895,8 +6916,7 @@ def _enrich_probe_with_workflow_runs(probe: dict | None,
         if display_name not in motif:
             continue
         for cn in _WORKFLOW_YML_TO_CHECK_NAMES.get(yml, frozenset()):
-            if cn in names:
-                enriched.add(cn)
+            enriched.update(_observed_legs(names, cn))
     return {"sha": probe.get("sha", ""), "red_keys": enriched,
             "names": names}
 

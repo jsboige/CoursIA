@@ -76,6 +76,10 @@ on:
       - 'MyIA.AI.Notebooks/GenAI/Audio/04-Applications/v4/tests/test_narration.py'
       # #19694 route Fish via audio.cpp (mirror of the push path above).
       - 'MyIA.AI.Notebooks/GenAI/Audio/04-Applications/v4/tests/test_p5_audiocpp_fish_route.py'
+      # #11556 canal de negociation de capacites (cote agent) : le temoin
+      # croise port Python <-> implementation du fork.
+      - 'MyIA.AI.Notebooks/GenAI/Vibe-Coding/Claudish/notebooks/helpers/claudish_needs.py'
+      - 'MyIA.AI.Notebooks/GenAI/Vibe-Coding/Claudish/notebooks/helpers/test_claudish_needs.py'
       # #11835 no-op guard (mirror of the push path above).
       - '.github/workflows/pr-gate-rerun.yml'
       # Mirror the push path above so fork workflow-only PRs execute the policy.
@@ -137,6 +141,29 @@ concurrency:
 jobs:
   scripts-tests:
     name: Scripts Tests (CPU)
+    # #29389 : la pleine suite (28 986 items, 31 min de mediane sur 44 min de
+    # plafond) est decoupee en DEUX jambes par `strategy.matrix`. La
+    # partition est un hachage stable du chemin du fichier de test
+    # (`scripts/ci/shard_pytest_paths.py`), donc elle ne depend ni du runner
+    # ni de l'ordre de parcours ; les deux jambes se completent exactement
+    # (union = la liste litterale des suites, qui reste la source unique de
+    # `guard_test_root` #18888 et de l'organe de portee #22468).
+    #
+    # `fail-fast: false` : une jambe rouge ne doit pas annuler sa jumelle --
+    # le gate (`PR gate`) doit voir le verdict des DEUX jambes, sinon il
+    # conflaterait un echec de test avec une disparition de constituant.
+    #
+    # Le nom du check-run devient `Scripts Tests (CPU) (1)` et
+    # `Scripts Tests (CPU) (2)` : GitHub suffixe le nom du job par les
+    # valeurs de matrice. Le seul check REQUIS par la protection de branche
+    # est `PR gate` (`required_status_checks.contexts = ["PR gate"]`), donc
+    # le renommage ne bloque rien a la plateforme ; en revanche les organes
+    # qui lisent le PLAFOND DECLARE d'un job par son nom doivent tolerer le
+    # suffixe de matrice (`scripts/ci/matrix_legs.py`).
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
     # Route vers la jambe Linux auto-hebergee (#13378 tranche 5, decision ai-01
     # 2026-09-02) : garde Python pur, sans secret. La garde same-repo ci-dessous
     # saute les PRs de fork (pr_gate.py compte `skipped` comme OK) : aucun code de
@@ -810,6 +837,22 @@ jobs:
         # est l'option ini `consider_namespace_packages` (pytest >= 8.0), qui
         # etend la resolution aux paquets-espace de noms et rend les noms de
         # modules uniques par chemin.
+        #
+        # #29389 : le plugin `shard_pytest_paths` (dans `scripts/ci/`, donc
+        # PYTHONPATH) repartit la collecte entre les deux jambes de la
+        # matrice. Il est INERTE si `SHARD_INDEX` / `SHARD_TOTAL` sont
+        # absents : les etapes de plancher de collecte (qui lancent leur
+        # propre pytest) collectent donc toujours l'integralite.
+        #
+        # L'option `-p` est placee APRES les options pytest du bloc litteral
+        # (`PYTEST_BLOCK_RE` s'arrete a `-n `) : le parseur qui alimente la
+        # garde `guard_test_root` (#18888) et l'organe de portee
+        # `changed_scripts_tests.py` (#22468) voit ainsi la liste des suites
+        # inchangee.
+        env:
+          SHARD_INDEX: ${{ matrix.shard }}
+          SHARD_TOTAL: '2'
+          PYTHONPATH: ${{ github.workspace }}/scripts/ci
         run: |
           mem_max=$(cat /sys/fs/cgroup/memory.max 2>/dev/null \
             || cat /sys/fs/cgroup/memory/memory.limit_in_bytes 2>/dev/null \
@@ -864,8 +907,17 @@ jobs:
             xdist_n=2
             echo "xdist workers: plafonne a 2 sur la pleine suite (#27215)"
           fi
+          # #29389 : le code de sortie de pytest est CAPTURE, pas laisse a
+          # `bash -e`. Raison : en portee RESTREINTE, la liste peut ne porter
+          # qu'un seul fichier de test -- une jambe peut alors ne collecter
+          # RIEN, ce que pytest signale par rc=5. Ce rc est legitime
+          # uniquement en portee restreinte ; en PLEINE SUITE il signifie que
+          # la collecte a disparu (plugin casse, PYTHONPATH faux) et doit
+          # rester ROUGE (fail-CLOSED). Les deux cas sont donc distingues
+          # explicitement, plutot que de tolerer rc=5 partout.
+          rc=0
           if [ "$SCOPE_MODE" = "restricted" ]; then
-            python scripts/ci/xdist_watchdog.py --idle-limit 480 -- pytest $SUITES -n "$xdist_n" --dist loadscope --tb=short -q
+            python scripts/ci/xdist_watchdog.py --idle-limit 480 -- pytest $SUITES -n "$xdist_n" --dist loadscope --tb=short -q -p shard_pytest_paths || rc=$?
           else
             python scripts/ci/xdist_watchdog.py --idle-limit 480 -- \
             pytest \
@@ -898,6 +950,7 @@ jobs:
             MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_structural_proof_gate.py \
             MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_mathlib_index.py \
             MyIA.AI.Notebooks/GenAI/Audio/04-Applications/v4/prosody_lab/test_bake_bank.py \
+            MyIA.AI.Notebooks/GenAI/Vibe-Coding/Claudish/notebooks/helpers/test_claudish_needs.py \
             MyIA.AI.Notebooks/GameTheory/gateway/test_openspiel_cfr_core.py \
             MyIA.AI.Notebooks/RL/gateway/test_mdp_policy_iteration_core.py \
             MyIA.AI.Notebooks/RL/gateway/test_mdp_value_iteration_core.py \
@@ -927,7 +980,14 @@ jobs:
             scripts/smartcontracts/tests \
             scripts/sudoku/tests \
             scripts/validation/tests \
-            -n "$xdist_n" --dist loadscope --tb=short -q
+            -n "$xdist_n" --dist loadscope --tb=short -q -p shard_pytest_paths || rc=$?
+          fi
+          if [ "$rc" -eq 5 ] && [ "$SCOPE_MODE" = "restricted" ]; then
+            echo "portee restreinte : aucun test collecte dans cette jambe (rc=5) -- tolere"
+            rc=0
+          fi
+          if [ "$rc" -ne 0 ]; then
+            exit $rc
           fi
         # Chien de garde xdist (#16288) : quand un worker meurt (`[gwN] node
         # down`), le master attend des workers morts SANS qu'aucun test soit en
