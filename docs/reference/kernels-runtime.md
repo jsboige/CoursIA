@@ -992,7 +992,7 @@ Le multi-agent Lean prover (`MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/prove
 | Provider type | Comportement attendu | Quand utiliser |
 |---------------|----------------------|----------------|
 | **Powerful reasoning** (e.g. GLM-5.1) | Heavy thinking : ~99% des completion_tokens en `reasoning_content`. Necessite `max_tokens >= 8192` et `timeout >= 300s` par call. | Multi-step proof discovery, theoremes non-triviaux |
-| **Fast/modest** (e.g. Qwen3.6 local 35B-A3B) | Moins de thinking, plus rapide (~5s/293 tokens). | Validation lemma, sorry guard, étapes routine |
+| **Fast/modest** (e.g. le vLLM local, servi sous l'alias `qwen3.6-35b-a3b` ; modèle chargé : Swift 1.5, dense 27B, cf [cluster-agents.md](cluster-agents.md)) | Moins de thinking, plus rapide (~5s/293 tokens, mesure de mai 2026 non refaite sur Swift). | Validation lemma, sorry guard, étapes routine |
 | **Openrouter** (Sonnet/Gemma fallback) | Free tier rate-limited. | Backup powerful quand endpoint principal down |
 | **Anthropic direct** | Reserve si on ajoute un client natif (le framework actuel = `OpenAIChatCompletionClient` seul). | A activer ulterieurement |
 
