@@ -46,7 +46,7 @@ d'entrée ; il ne la reprend pas sur parole, et il ne réécrit aucune preuve.
 
 ## Le second témoin — conjecture de Poincaré (Pli 1), dans le lac voisin
 
-`Poincare.lean` et son jumeau `Poincare_en.lean` vivent dans le lac voisin
+Les deux témoins, le module `Poincare` et son jumeau `Poincare_en`, vivent dans le lac voisin
 [`differential_poincare_lean/`](../differential_poincare_lean/), depuis l'option D de #29362
 (déplacement à l'octet identique, aucun contenu réécrit). Ce lac-ci n'importe plus le module
 amont qui énonce la conjecture : sa clôture d'imports passe ainsi de presque tout l'amont à
@@ -103,7 +103,7 @@ la signature de cette jonction, pas des modifications réelles des paquets.
 | Étape | rc | Temps | Jobs |
 |---|---:|---:|---:|
 | `lake build` (défaut : `DifferentialTour` + `_en`, `Poincare` + `_en`) | 0 | **11 253 s (3 h 07 min 33 s)** | 22 909 / 22 909 |
-| `lake env lean Poincare.lean` (`#print axioms`) | 0 | 31 s | — |
+| `lake env lean` sur le module `Poincare` (`#print axioms`), alors dans ce répertoire | 0 | 31 s | — |
 
 Le défaut `lake build` incluait pour la première fois la fermeture
 `RicciFlow/Surgery` (jusqu'à `Skeleton/PoincareEndgame`), absente du cache au moment
