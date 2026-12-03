@@ -22,10 +22,22 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
+import pytest
+
 CI_DIR = Path(__file__).resolve().parents[1] / "ci"
 sys.path.insert(0, str(CI_DIR))
 
 import measure_ci_two_tier as m  # noqa: E402
+
+
+@pytest.fixture(autouse=True)
+def _jeton_de_test(monkeypatch):
+    """Aucun test ne doit dependre d'un jeton reel ni de ``gh``.
+
+    Le module resout son jeton au premier appel ; le figer ici rend la suite
+    hermétique, y compris en CI ou ``gh auth token`` n'a pas de session.
+    """
+    monkeypatch.setattr(m, "_TOK", "jeton-de-test")
 
 
 def _run(run_id: int, path: str, created: str, status: str = "completed") -> dict:

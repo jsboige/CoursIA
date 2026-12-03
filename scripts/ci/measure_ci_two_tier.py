@@ -39,6 +39,7 @@ from __future__ import annotations
 import argparse
 import http.client
 import json
+import os
 import re
 import statistics
 import subprocess
@@ -88,6 +89,18 @@ PAGE = 100
 
 
 def token() -> str:
+    """Jeton de l'API, dans l'ordre : environnement, puis trousseau ``gh``.
+
+    L'environnement d'abord : un job de CI porte deja un jeton dans
+    ``GITHUB_TOKEN``, et exiger ``gh auth token`` y echoue (aucune session
+    interactive). Mesure du 2026-12-03 : les quatre tests de transport de cet
+    organe tombaient sur ``['gh','auth','token','--user','jsboige']`` sorti en
+    1, alors que le jeton etait disponible dans l'environnement.
+    """
+    for name in ("GH_TOKEN", "GITHUB_TOKEN"):
+        value = os.environ.get(name, "").strip()
+        if value:
+            return value
     out = subprocess.run(
         ["gh", "auth", "token", "--user", "jsboige"],
         capture_output=True, text=True, encoding="utf-8", errors="replace",
