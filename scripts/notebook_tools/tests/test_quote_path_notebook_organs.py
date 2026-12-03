@@ -41,20 +41,35 @@ ORGANS_DIR = Path(__file__).resolve().parent.parent
 # Reprise de l'invariant AST de #28808, appliquee aux organes en dehors de
 # scripts/notebook_tools/ (ci/, lean/, racine scripts/).
 SCRIPTS_ROOT = Path(__file__).resolve().parent.parent.parent
-_EXTRA_ORGANS = [
+# #28809, etape 2 : l'invariant porte sur des REPERTOIRES entiers, pas sur une
+# liste de noms. Une liste cueillie a la main s'arrete ou s'est arrete le
+# recensement du jour : le 03/12, 3 fichiers etaient nommes par le secretariat
+# et le balayage du repertoire en trouvait 9. Un organe nouveau sous l'un de
+# ces repertoires entre dans l'invariant sans que personne n'ait a y penser.
+_INVARIANT_DIRS = [
+    SCRIPTS_ROOT / "ci",
+    SCRIPTS_ROOT / "lean",
+    SCRIPTS_ROOT / "coordination",
+]
+# Les organes isoles a la racine de scripts/, hors repertoire dedie.
+_ROOT_ORGANS = [
     SCRIPTS_ROOT / "check_docs_links.py",
     SCRIPTS_ROOT / "orphan_branch_scan.py",
-    SCRIPTS_ROOT / "ci" / "check_eol_blobs.py",
-    SCRIPTS_ROOT / "ci" / "codeql_changed_languages.py",
-    SCRIPTS_ROOT / "ci" / "creation_budget.py",
-    SCRIPTS_ROOT / "ci" / "fast_lane.py",
-    SCRIPTS_ROOT / "ci" / "quarto_render_scope.py",
-    SCRIPTS_ROOT / "ci" / "regen_quarto_render.py",
-    SCRIPTS_ROOT / "ci" / "select_tests.py",
-    SCRIPTS_ROOT / "coordination" / "anti_entropy_register.py",
-    SCRIPTS_ROOT / "lean" / "check_added_axioms_cliquet.py",
-    SCRIPTS_ROOT / "lean" / "check_grothendieck_readme.py",
 ]
+# Repertoires sans source (bytecode, environnements) : pas des organes.
+_SKIP_DIRS = {"__pycache__", "venv", ".venv", "node_modules"}
+
+
+def _invariant_files():
+    """Tout `.py` des organes de carnets, des repertoires vises et de la racine."""
+    files = sorted(ORGANS_DIR.glob("*.py"))
+    for base in _INVARIANT_DIRS:
+        if base.exists():
+            files.extend(sorted(
+                p for p in base.rglob("*.py")
+                if not any(part in _SKIP_DIRS for part in p.parts)))
+    files.extend(p for p in _ROOT_ORGANS if p.exists())
+    return files
 
 # #28809 : `anti_entropy_register.py` declare ses commandes en TUPLES, executees
 # par un runner local. L'identite publique de l'instrument derive du litteral
@@ -252,9 +267,8 @@ def _safe(elements):
 
 @pytest.mark.parametrize(
     "path",
-    sorted(ORGANS_DIR.glob("*.py"))
-    + [p for p in _EXTRA_ORGANS if p.exists()],
-    ids=lambda p: p.name,
+    _invariant_files(),
+    ids=lambda p: p.relative_to(SCRIPTS_ROOT).as_posix(),
 )
 def test_path_emitting_git_calls_disable_path_quoting(path):
     """Aucun `git` qui emet des chemins ne doit citer les chemins non ASCII."""
