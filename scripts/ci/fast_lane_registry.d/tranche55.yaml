@@ -41,5 +41,6 @@ guards:
       - "scripts/notebook_tools/tests/test_dependency_manifest_refresh.py"
       - "scripts/ci/fast_lane.py"
       - "scripts/ci/fast_lane_registry.py"
+      - "scripts/ci/fast_lane_registry.d/**"
     blocking: false
     absorbed: false
