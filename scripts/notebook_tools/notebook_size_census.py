@@ -221,6 +221,15 @@ def census(ref: str, root: str, verdict_path: str | None,
 
 
 def statistics_median(values: list[int]) -> float:
+    """Return the median; an even population averages its two central values.
+
+    The caller truncates the result to an integer (see `census`), so an even
+    population keeps the floor of that average. The truncation is a deliberate,
+    documented rule: the thresholds are compared against integer loads, and a
+    half-unit shift is immaterial next to the 3x / 1/3x ratios. The rule is
+    stable for a given population: the same set of loads always yields the
+    same median, whatever the parity of the set.
+    """
     ordered = sorted(values)
     middle = len(ordered) // 2
     if len(ordered) % 2:
@@ -240,16 +249,22 @@ def classify(row: dict[str, Any], median: int, p95: int, giant_ratio: float,
     }
 
 
+def ref_has_path(ref: str, path: str, repository: str = ".") -> bool:
+    """Return True when `path` is present in the tree of `ref`.
+
+    The probe reads the tree instead of git's error wording: a missing path
+    yields an empty listing whatever the wording of the git version in use.
+    """
+    listing = git_bytes(["ls-tree", "-r", ref, "--", path], cwd=repository)
+    return bool(listing.strip())
+
+
 def load_verdicts(ref: str, path: str | None, repository: str = ".") -> dict[str, str]:
     if not path:
         return {}
-    try:
-        raw = git_bytes(["show", f"{ref}:{path}"], cwd=repository).decode("utf-8")
-    except RuntimeError as exc:
-        if ("Path '" in str(exc) or "exists on disk, but not in" in str(exc)
-                or "does not exist" in str(exc)):
-            return {}
-        raise
+    if not ref_has_path(ref, path, repository):
+        return {}
+    raw = git_bytes(["show", f"{ref}:{path}"], cwd=repository).decode("utf-8")
     try:
         import yaml
     except ImportError as exc:

@@ -126,6 +126,41 @@ def test_class_thresholds_verdicts_and_dashboard_summary(tmp_path: Path) -> None
                                      "trop petits 1 (sans verdict 1) · médiane 30 · p95 100 · carnets 3")
 
 
+def test_absent_verdicts_file_yields_no_verdict_and_no_error(tmp_path: Path) -> None:
+    """A verdicts file absent from the ref is tolerated, whatever git's wording.
+
+    The organ reads the tree to decide, it does not sniff git's error message.
+    """
+    repo = tmp_path / "repo"
+    _repo(repo)
+    root = repo / "MyIA.AI.Notebooks"
+    _write_notebook(root / "small.ipynb", [_cell("markdown", "tiny")])
+    _write_notebook(root / "middle.ipynb", [_cell("markdown", "word " * 30)])
+    ref = _commit(repo)
+
+    report = census(ref, "MyIA.AI.Notebooks/", "verdicts.yaml", 3, 100, 0.95, 75, 3, 12, str(repo))
+
+    assert report["notebook_count"] == 2
+    assert report["classes"]["behemoth"]["without_verdict"] == report["classes"]["behemoth"]["count"]
+    assert all(not row["verdict"] for row in report["notebooks"])
+
+
+def test_median_on_an_even_population_follows_the_documented_truncation(tmp_path: Path) -> None:
+    """The median of an even population is truncated, and the rule is documented."""
+    assert MODULE.statistics_median([1, 2, 5, 9]) == 3.5
+
+    repo = tmp_path / "repo"
+    _repo(repo)
+    root = repo / "MyIA.AI.Notebooks"
+    for name, words in (("a.ipynb", 1), ("b.ipynb", 2), ("c.ipynb", 5), ("d.ipynb", 9)):
+        _write_notebook(root / name, [_cell("markdown", " ".join(["w"] * words))])
+    ref = _commit(repo)
+
+    report = census(ref, "MyIA.AI.Notebooks/", None, 3, 100, 0.95, 75, 3, 12, str(repo))
+
+    assert report["median_source_load"] == 3
+
+
 def test_primary_classes_are_mutually_exclusive(tmp_path: Path) -> None:
     repo = tmp_path / "repo"
     _repo(repo)
