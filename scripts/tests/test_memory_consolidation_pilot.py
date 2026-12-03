@@ -716,6 +716,18 @@ def test_score_refuse_un_prompt_absent(passe) -> None:
     assert "absent" in rapport["refus"]
 
 
+def test_le_refus_de_notation_porte_la_portee_du_drapeau(passe) -> None:
+    """La branche qui ecrit un rapport de REFUS produit elle aussi un fichier
+    machine-lisible : il porte la portee, comme la sortie G0, pour qu'un
+    `promotion: false` ne se lise jamais comme une portee absente."""
+    (passe.run_dir / "prompt_C.md").unlink()
+    rapport = mcp._score(passe.run_dir, passe.racine, passe.protocole, True)
+    assert "absent" in rapport["refus"]
+    ecrit = json.loads((passe.run_dir / "report.json").read_text(encoding="utf-8"))
+    assert ecrit["promotion"] is False
+    assert ecrit["promotion_portee"] == "critere_du_scelle"
+
+
 def test_score_refuse_un_bras_anterieur_a_son_prompt(passe) -> None:
     """Le prompt est reecrit apres le bras : le bras ne peut pas en venir."""
     mcp._ecrire(passe.run_dir / "prompt_C.md",

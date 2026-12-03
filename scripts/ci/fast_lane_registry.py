@@ -50,6 +50,9 @@ LIVE_READ_REGISTRY = REPO_ROOT / "scripts" / "notebook_tools" / "live_read_regis
 
 LIVE_READ_WILDCARD = "MyIA.AI.Notebooks/**/*.ipynb"
 
+RUST_CONFORMANCE_TOOL = (
+    REPO_ROOT / "scripts" / "notebook_tools" / "check_rust_conformance.py")
+
 def live_read_source_paths(registry_path: Path | None = None) -> list[str]:
     """Chemins des fichiers LUS par les cellules live-read, d'apres le registre.
 
@@ -120,6 +123,28 @@ def live_read_guard_paths() -> list[str]:
             "rendre tout le registre inimportable (#22041).",
             file=sys.stderr,
         )
+        return [LIVE_READ_WILDCARD]
+
+def rust_conformance_guard_paths(tool: Path | None = None) -> list[str]:
+    """`paths` du garde Rust conformance : les jumeaux du registre (#29269).
+
+    Lus par l'organe (`check_rust_conformance.twin_paths`), jamais recopies.
+    `TRANCHE57` les resout au CHARGEMENT : une panne (organe ou registre)
+    retombe sur le motif large, SUPERSET des chemins declares -- le garde reste
+    selectionne et son propre argv rend le rouge (patron #22041).
+    """
+    import importlib.util
+
+    try:
+        spec = importlib.util.spec_from_file_location(
+            "check_rust_conformance", tool or RUST_CONFORMANCE_TOOL)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        return module.twin_paths()
+    except (ImportError, OSError, RuntimeError, AttributeError) as exc:
+        print(f"[fast-lane] registre rust-conformance inexploitable ({exc}) -- "
+              f"garde selectionne sur {LIVE_READ_WILDCARD} (#29269, patron #22041).",
+              file=sys.stderr)
         return [LIVE_READ_WILDCARD]
 
 @dataclass(frozen=True)
@@ -337,6 +362,8 @@ _REQUIRED_GROUPS = (
     "TRANCHE55",
     "TRANCHE56",
     "TRANCHE57",
+    "TRANCHE59",
+    "TRANCHE60",
 )
 
 # Marqueurs du YAML -> objets reels du module.
@@ -377,6 +404,8 @@ def _resolve_paths(items, rel):
             out.extend(NOTEBOOK_GLOBS)
         elif item == "$live_read_guard_paths":
             out.extend(live_read_guard_paths())
+        elif item == "$rust_conformance_twin_paths":
+            out.extend(rust_conformance_guard_paths())
         else:
             out.append(item)
     return out
@@ -534,4 +563,6 @@ TRANCHE54: list[Guard] = _LOADED["TRANCHE54"]
 TRANCHE55: list[Guard] = _LOADED["TRANCHE55"]
 TRANCHE56: list[Guard] = _LOADED["TRANCHE56"]
 TRANCHE57: list[Guard] = _LOADED["TRANCHE57"]
+TRANCHE59: list[Guard] = _LOADED["TRANCHE59"]
+TRANCHE60: list[Guard] = _LOADED["TRANCHE60"]
 

@@ -161,13 +161,23 @@ EXTRA_SELECTORS: dict[str, tuple[str, ...]] = {
         # arete #26269 : test_socialchoice_08.py relit le carnet ChoixSocial
         # 08 via une ancre __file__ (parents[2])
         "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-08-Kemeny-RankedPairs-Dodgson-Python.ipynb",
+        # arete #29742 : test_argumentation_bipolar_insight.py charge
+        # argumentation_lib (_bipolar_insight, _shared_state) depuis
+        # ArgumentAnalysis via une ancre __file__ (parents[2]) -- #29772
+        "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/",
     ),
     "tests": ("scripts/ci/", "scripts/notebook_tools/"),
     # arete #13737 V3 : test_quarto_csharp_kernel_fix.py relit scripts/ci/ via
     # une ancre __file__ (SCRIPT_DIR = parents[2] / "ci") -- le relogement V3
     # de quarto_csharp_kernel_fix.py en scripts/ci/ a cree cette arete, que la
     # derivation parent-dir ne voit pas (garde #22468).
-    "scripts/notebook_tools/tests": ("scripts/ci/",),
+    # arete #28892 : test_twin_attestation_squash.py relit
+    # scripts/coordination/merge_ready.py via une ancre __file__ (parents[2])
+    # pour y charger merge_ready.twin_attestation_reason -- #29363
+    "scripts/notebook_tools/tests": (
+        "scripts/ci/",
+        "scripts/coordination/merge_ready.py",
+    ),
     "scripts/lean/tests": ("scripts/ci/",),
     "scripts/translation/tests": ("scripts/ci/",),
 }

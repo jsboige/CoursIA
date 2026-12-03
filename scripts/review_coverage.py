@@ -230,7 +230,7 @@ def fetch_open_prs(threshold: int) -> list[dict]:
         "gh", "pr", "list",
         "--state", "open",
         "--base", "main",
-        "--json", "number,title,isDraft,baseRefName,additions,reviews,author,url,comments",
+        "--json", "number,title,isDraft,baseRefName,additions,reviews,author,url,comments,isCrossRepository",
         "--limit", "300",
     ]
     out = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", check=True)
@@ -372,6 +372,8 @@ def upsert_comment(pr_number: int, body: str) -> list[str]:
 def sweep(threshold: int, dry_run: bool, label: str) -> dict:
     """Run one sweep and return counts (for the dashboard / test fixtures)."""
     prs = fetch_open_prs(threshold)
+    skipped_fork = [pr["number"] for pr in prs if pr.get("isCrossRepository")]
+    prs = [pr for pr in prs if not pr.get("isCrossRepository")]
     flagged, cleared, skipped_draft, skipped_base = [], [], [], []
     errors: list[str] = []
     for pr in prs:
@@ -409,6 +411,8 @@ def sweep(threshold: int, dry_run: bool, label: str) -> dict:
         "dry_run": dry_run,
         "flagged": flagged,
         "cleared": cleared,
+        "skipped_fork": len(skipped_fork),
+        "skipped_fork_numbers": skipped_fork,
         "skipped_draft": skipped_draft,
         "skipped_base": skipped_base,
         "errors": errors,
