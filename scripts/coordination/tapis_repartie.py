@@ -46,14 +46,13 @@ from __future__ import annotations
 import functools
 import sys
 from dataclasses import replace
-from datetime import datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-import delivery_grammar
 from coordination import tapis_diff, tapis_fenetre
-from coordination.tapis_diff import COUVRE, TRANCHE, perimetre, pr_designee, verdict
-from coordination.tapis_marqueurs import OUVRE, _JAMAIS, _dt, evenements
+from coordination.tapis_diff import COUVRE, TRANCHE, verdict
+from coordination.tapis_lisibles import perimetre, pr_designee, revocation
+from coordination.tapis_marqueurs import evenements
 from coordination.tapis_perimetre import attribution, couvert_par
 
 #: Les PR les plus recentes lues au plus, par issue.
@@ -78,14 +77,6 @@ def _fusion(nouveau, ancien) -> str:
     return f"PR #{pr_designee(_ligne(nouveau))} -- paths: {', '.join(per)}"
 
 
-def revocation(comments: list[dict]) -> datetime:
-    """L'instant de la derniere retractation du fil (jamais s'il n'y en a pas)."""
-    instants = [_dt(c.get("created_at")) for c in comments
-                if delivery_grammar.DELIVERED_MARKER_REVOKED_RE.search(
-                    delivery_grammar.strip_code(c.get("body") or ""))]
-    return max((d for d in instants if d), default=_JAMAIS)
-
-
 def verifiables(comments: list[dict]) -> list:
     """Les livraisons VERIFIABLES, une par PR, de la plus recente a la plus ancienne.
 
@@ -108,11 +99,12 @@ def verifiables(comments: list[dict]) -> list:
 def attribution_du_fil(comments: list[dict]) -> list[str] | None:
     """L'attribution de l'issue -- `[]` des qu'un claim est GLOBAL : sans
     clause `paths:`, un marqueur attribue l'issue entiere, seul ou mele aux
-    claims bornes d'autres lanes, et un diff de chemins ne le prouve pas."""
-    evts = evenements(comments)
-    derniers = {e.lane: e for e in evts if e.marque in OUVRE and e.lane}
-    nus = [e for e in derniers.values() if not perimetre(f"[{e.marque}] {e.reste}")]
-    return [] if nus else attribution(evts)
+    claims bornes d'autres lanes, et un diff de chemins ne le prouve pas.
+
+    La regle est celle de `tapis_perimetre.attribution` (#24461, tranche 2) :
+    elle vaut pour les deux voies, celle-ci ne la reecrit plus.
+    """
+    return attribution(evenements(comments))
 
 
 def agreger(livres: list, attr: list[str] | None, preuve) -> tuple[str, str]:

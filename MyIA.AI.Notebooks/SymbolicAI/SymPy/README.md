@@ -41,7 +41,7 @@ Aucune séquence n'est imposée avec les autres séries. Les carnets de la sous-
 |---|---|---|---|
 | 1 | [Expressions et symboles](SymPy-01-Expressions-Symboles-Python.ipynb) | Symboles et hypothèses ; nombres exacts contre flottants ; substitution par `subs`, évaluation par `evalf` et `lambdify` ; arbre d'une expression lu par `srepr`, `func` et `args` | disponible |
 | 2 | [Simplification et réécriture](SymPy-02-Simplification-Reecriture-Python.ipynb) | Développer, factoriser, regrouper ; fonctions ciblées (`cancel`, `radsimp`, `sqrtdenest`, `trigsimp`) ; `rewrite` ; ce qu'une simplification qui n'aboutit pas dit et ne dit pas ; deux écritures égales comparées en flottants | disponible |
-| 3 | Résolution | `solve`, `solveset`, systèmes, solutions paramétriques, conditions d'existence | à écrire |
+| 3 | [Résolution](SymPy-03-Resolution-Python.ipynb) | `solve`, `solveset`, systèmes, solutions paramétriques, conditions d'existence | disponible |
 | 4 | Calcul différentiel et intégral | `diff`, `integrate`, limites, développements en série | à écrire |
 | 5 | [Équation différentielle linéaire](SymPy-05-Equation-Differentielle-Lineaire-Python.ipynb) | `dsolve` ; forme close contrôlée par substitution et par un candidat faux ; erreur d'un solveur SciPy mesurée sur plusieurs tolérances ; seuil de stabilité d'un schéma explicite ; lecture d'un énoncé Lean de la même classe d'équations | disponible |
 | 6 | Algèbre linéaire | Matrices exactes, déterminant, rang, valeurs propres, résolution | à écrire |
@@ -76,6 +76,20 @@ Le carnet part d'une constatation faite à l'étape 1 : deux écritures d'un mê
 - **L'écriture qui rend un résultat exact.** On veut $\cos(3\theta)$ sachant $\cos\theta = \frac13$. Ni l'appel direct ni `simplify` ne sortent de `cos(3*acos(1/3))`. La formule de l'angle triple change la nature du calcul : `expand_trig(cos(3*theta))` rend `4*cos(theta)**3 - 3*cos(theta)`, la substitution de $\cos\theta$ par un symbole $c$ donne le polynôme `4*c**3 - 3*c`, et l'évaluation en $c = \frac13$ rend le rationnel $-\frac{23}{27}$. Les deux écritures évaluées à 20 chiffres rendent le même développement décimal : l'accord en flottants est une vérification, la valeur exacte vient de la réécriture.
 
 **Exercices.** (1) Pour $d(x) = (x + 1)^4 - (x - 1)^4$, développer, factoriser et lire les racines, puis dire quelle forme répond à « $d$ est-elle impaire ? » et laquelle à « combien a-t-elle de racines réelles ? ». (2) Pour quatre expressions — un quotient rationnel, un radical au dénominateur, un radical imbriqué, une expression trigonométrique — choisir **une** fonction ciblée, l'appliquer, et contrôler le résultat en montrant que la différence se réduit à `0`. (3) Obtenir par `expand_trig` la formule de l'angle triple du sinus, en déduire une valeur exacte, puis composer pour $\cos(6\theta)$.
+
+### Étape 3 — Résolution : solve, solveset, systèmes, conditions d'existence
+
+Le carnet répond à la question que l'étape 2 a laissée ouverte : quand le calcul formel **cherche** une solution, que rend-il exactement, et que faut-il faire de ce qu'il ne rend pas ? Il n'utilise que `sympy` et la bibliothèque standard, tous sur CPU et sans aléa.
+
+- **Résoudre n'est pas prouver.** `solve` cherche les solutions *isolées* d'une égalité donnée : pour `2x + 3 = 11` il rend `[4]`. Pour l'identité `x^2 = x^2`, il rend `[]` — non pas « aucune solution », mais « rien à isoler ». Le retour d'un outil de résolution se lit comme une réponse à une question précise, jamais comme un verdict global.
+- **Une solution se vérifie, elle ne se présume pas.** La substitution de la solution dans l'équation d'origine et la mesure de la différence — nulle si la solution convient — sont le contrôle ; `checksol` en est la forme booléenne, et refuse une candidate voisine (`13` contre `11`).
+- **Le domaine décide.** `solveset` rend un *ensemble* avec son domaine : `x^2 + 1 = 0` donne `EmptySet` sur les réels et `{-I, I}` sur les complexes, là où `solve` rend `[-I, I]` dans les deux cas.
+- **Un `ConditionSet` porte la condition d'existence.** Pour `sin(x) = a`, l'ensemble rendu porte la condition `-1 <= a <= 1` : pour `a = 2`, il est vide. C'est la réponse que `solve` ne sait pas donner.
+- **Une formule conditionnelle n'est pas une solution.** `solve(a*x + 1 = 0, x)` rend `[-1/a]` sans dire que la formule n'a de sens que si `a ≠ 0` — et substituting `a = 0` ne donne pas un nombre mais `zoo`.
+- **Un système a trois issues.** Une solution isolée (`{x: 6, y: 4}`), une **famille** (`{x: 10 - y}`, la seconde équation étant redondante), ou un néant (`[]`, les deux équations se contredisant). La forme se lit dans le rang des équations, avant la résolution.
+- **Un refus explicite vaut mieux qu'un silence.** `solve` lève sur `|x| = 3` ; `solveset` y répond sur les réels mais refuse sur les complexes (la valeur absolue n'a pas d'inverse) ; `solveset` refuse les systèmes.
+
+**Exercices.** (1) Résoudre trois équations et vérifier chaque solution par substitution, puis remplacer une solution par une valeur voisine pour voir `checksol` la refuser, et traiter une équation dont `solve` rend `[]`. (2) Trouver la condition d'existence que la formule rendue par `solve` ne dit pas, en comparant avec l'ensemble et la condition que rend `solveset`. (3) Prédire la forme de la réponse de trois systèmes — isolée, famille ou néant — **avant** de résoudre, puis comparer.
 
 ### Étape 5 — Équation différentielle linéaire : forme close, erreur mesurée, preuve formelle
 

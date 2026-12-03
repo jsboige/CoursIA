@@ -99,6 +99,7 @@ NOTEBOOK_SUBTREES = (
     "MyIA.AI.Notebooks/NLP/",                    # tranche 19 #18423 (5, TAL/TALN)
     "MyIA.AI.Notebooks/Physique/",                 # serie Physique numerique (EPIC #23161) -- Integrales deplaces de Probas/Applications/ (T1)
     "MyIA.AI.Notebooks/SciencesCalcul/Biologie/",             # serie Bio & Medecine (#28135) -- pli Dynamiques, fondation de la serie
+    "MyIA.AI.Notebooks/SciencesCalcul/Droit/",                # serie Droit (#29888) -- pilote Successions de CDD, recherche bornee ; meme regime que Biologie, premiere serie du hub portee par un carnet
     "MyIA.AI.Notebooks/SymbolicAI/SymPy/",          # serie SymPy (#29532) -- etape 05, equation differentielle lineaire ; outil de calcul formel a cote de Lean
     "MyIA.AI.Notebooks/QuantConnect/",           # tranche 19 #18423 (203 rendus, 221 git-tracked - 18 sous /archive/ ; sous-familles : projects, Python, research, ML-Training-Pipeline, partner-course-quant-trading, kelly_lean)
     "MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/",  # tranche 19 #18423 (6)
@@ -482,7 +483,7 @@ def unmerged_paths() -> list[str]:
     fois, ce qui est exactement ce qu'un message d'erreur doit rendre.
     """
     out = subprocess.run(
-        ["git", "-C", str(REPO_ROOT), "diff", "--name-only", "--diff-filter=U"],
+        ["git", "-C", str(REPO_ROOT), "-c", "core.quotePath=false", "diff", "--name-only", "--diff-filter=U"],
         capture_output=True, text=True, encoding="utf-8", errors="replace", check=True,
     )
     return sorted({line.strip() for line in out.stdout.splitlines() if line.strip()},
