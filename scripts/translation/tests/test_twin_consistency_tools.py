@@ -118,6 +118,47 @@ def test_sortie_du_script_est_non_nulle_sur_dangling(tmp_path):
     assert widget.main(["--source", str(source), "--twin", str(twin)]) == 0
 
 
+@pytest.mark.parametrize("machine_output", [False, True])
+def test_apply_verifie_toutes_les_vues_avant_ecriture(tmp_path, capsys, machine_output):
+    source = tmp_path / "src.ipynb"
+    twin = tmp_path / "twin.ipynb"
+    cells = [("c1", "x", "source_only"), ("c2", "y", "twin_only")]
+    source.write_text(json.dumps(make_nb(cells, models=["source_only"])),
+                      encoding="utf-8")
+    # La seconde vue fonctionne deja et serait detruite par une recopie aveugle.
+    twin.write_text(json.dumps(make_nb(cells, models=["twin_only"]), indent=4) + "\n\n",
+                    encoding="utf-8")
+    argv = ["--source", str(source), "--twin", str(twin), "--apply"]
+    if machine_output:
+        argv.append("--json")
+    before = twin.read_bytes()
+    source_before = source.read_bytes()
+    assert widget.main(argv) == 1
+    assert twin.read_bytes() == before
+    assert source.read_bytes() == source_before
+    output = capsys.readouterr().out
+    if machine_output:
+        report = json.loads(output)
+        assert report["applied"] is False
+        assert report["blocked_source_copy"] == [{"cell": "c2", "model_id": "twin_only"}]
+    else:
+        assert "recopie refusee: cellule c2 model_id=twin_only" in output
+
+    # La source couvre maintenant les deux vues : la recopie peut aboutir.
+    source.write_text(json.dumps(make_nb(cells, models=["source_only", "twin_only"])),
+                      encoding="utf-8")
+    source_before = source.read_bytes()
+    assert widget.main(argv) == 0
+    repaired = twin.read_bytes()
+    assert repaired != before
+    repaired_nb = json.loads(repaired)
+    assert widget.analyse(json.loads(source_before), repaired_nb)["verdict"] == "OK"
+    assert repaired_nb["cells"] == json.loads(before)["cells"]
+    assert widget.main(argv) == 0
+    assert twin.read_bytes() == repaired
+    assert source.read_bytes() == source_before
+
+
 # --------------------------------------------------------------------------
 # sync_csv_from_twin
 # --------------------------------------------------------------------------
