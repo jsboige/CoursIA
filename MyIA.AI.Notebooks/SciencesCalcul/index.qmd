@@ -1,9 +1,9 @@
 ---
 title: "Sciences et calcul"
-subtitle: "Quatre portes d'entrée pour explorer, calculer et vérifier"
+subtitle: "Cinq portes d'entrée pour explorer, calculer et vérifier"
 ---
 
-Cette carte présente quatre entrées complémentaires. Choisissez une question plutôt qu'un outil : les séries restent à leur place et vous pouvez passer de l'une à l'autre selon vos besoins. Le [hub Sciences et calcul](../SciencesCalcul/README.md) rassemble leurs parcours.
+Cette carte présente cinq entrées complémentaires. Choisissez une question plutôt qu'un outil : les séries restent à leur place et vous pouvez passer de l'une à l'autre selon vos besoins. Le [hub Sciences et calcul](../SciencesCalcul/README.md) rassemble leurs parcours.
 
 ## Mathématiques
 
@@ -44,3 +44,13 @@ Cette carte présente quatre entrées complémentaires. Choisissez une question 
 **Point d'entrée.** [Populations et épidémies](Biologie/Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb) confronte les modèles logistique, Lotka-Volterra et SIR à des contrôles distincts.
 
 **Pour continuer.** La [série Bio & Médecine](Biologie/index.qmd) distingue le contenu disponible des autres thèmes prévus. La [physique](../Physique/index.qmd) partage cette démarche de vérification ; les [probabilités](../Probas/index.qmd) apportent une autre approche des modèles et de l'incertitude.
+
+## Droit
+
+**Notions.** Règles écrites traduites en hypothèses de modélisation déclarées : gardes booléennes, paramètres explicites, frontières de conformité calculées en entier — et les choix d'interprétation que la machine rend visibles mais ne tranche pas.
+
+**Prérequis.** Python et logique élémentaire ; aucun bagage juridique, le carnet énonçant ses hypothèses lui-même.
+
+**Point d'entrée.** [Successions de CDD, recherche bornée](Droit/Droit-01-Successions-CDD-Recherche-Bornee-Python.ipynb) mesure la frontière de carence et la plus longue chaîne de contrats conformes, avec témoin, contrôle indépendant et contre-témoin. Pilote de la recette [#29888](https://github.com/jsboige/CoursIA/issues/29888).
+
+**Pour continuer.** La [série Droit](Droit/README.md) dit ses sources, ses licences et le statut de la recette ; [GameTheory-23](../GameTheory/GameTheory-23-Loopholes-Fiscaux-Python-Lean.ipynb) montre le geste complet — règles, recherche bornée, preuves — que la phase A du pilote reprendrait.

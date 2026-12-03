@@ -98,6 +98,12 @@ sys.path.insert(0, str(REPO_ROOT / "scripts" / "ci"))
 # l'un ni l'autre.
 from measure_ci_two_tier import api, parse_ts  # noqa: E402
 
+# #29389 : un job en matrice (`Scripts Tests (CPU) (1)`) porte un nom qui
+# n'est plus celui du job declare dans le YAML. `matrix_legs` resout
+# l'observation vers son job declare : sans cela, une jambe qui heurte son
+# mur ne serait pas comptee comme une coupe (le plafond serait inconnu).
+from matrix_legs import resolve_declared_limit  # noqa: E402
+
 try:  # pragma: no cover - PyYAML est present dans l'env CI
     import yaml
 except ImportError:  # pragma: no cover
@@ -233,7 +239,7 @@ def resolve_limit(
     for stamp, limits in timeline:
         if stamp > when:
             break
-        limit = limits.get(name)
+        limit = resolve_declared_limit(name, limits)
     return limit
 
 
@@ -577,7 +583,12 @@ def cross_check(workflow: str, sample: int, job_name: str,
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(
+        description=(
+            "Mesure : un job CI a-t-il atteint le plafond declare de son "
+            "workflow ?"
+        )
+    )
     ap.add_argument("--workflow", default="scripts-tests.yml",
                     help="nom de fichier du workflow dans .github/workflows/")
     ap.add_argument("--hours", type=int, default=48,
