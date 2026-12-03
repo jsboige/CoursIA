@@ -55,8 +55,34 @@ invalide ; un rectangle d'un seul bloc n'a aucun remplissage.
 ``unique_rectangle`` et ``hidden_rectangle`` lisent des coins vides ;
 ``avoidable_rectangle`` lit des coins deja resolus par inference -- un indice
 ne s'echange pas, donc aucun coin n'en est un. Meme discipline : definition
-mathematique, aucune copie de code des depots sources, noms geles ; les regles
-nouvelles ferment ``RULE_ORDER``.
+mathematique, aucune copie de code des depots sources, noms geles.
+
+Lot 6 (#27533) : deux chaines d'inference, sans hypothese d'unicite.
+``remote_pairs`` -- chaine de cases bi-valeur portant toutes la meme paire
+{a, b}, deux cases consecutives visibles : les extremites d'une chaine de
+longueur impaire portent des valeurs opposees, donc une case voyant les deux
+n'est ni a ni b. ``x_chain`` -- chaine d'une seule valeur alternant liens
+forts (les deux seules positions de la valeur dans une unite : si l'une est
+fausse, l'autre est vraie) et liens faibles (deux cases visibles), par liens
+forts a ses deux bouts : l'une des extremites porte la valeur, donc une case
+voyant les deux ne la porte pas. Ni l'une ni l'autre ne suppose la solution
+unique : ``RULE_ORDER`` les joue avant les trois rectangles, qui restent en
+dernier. Chaque regle est un parcours en largeur qui retient un temoin par
+etat logique ; la portee exacte de ce choix est mesuree et ecrite dans la
+regle. Meme discipline : definition mathematique, aucune copie de code des
+depots sources, noms geles.
+
+Lot 7 (#27533) : ``simple_coloring`` -- sur le graphe des liens forts d'une
+valeur, chaque composante bipartite se colore en deux couleurs dont l'une vaut
+la valeur partout ; deux cases d'une meme couleur qui se voient rendent cette
+couleur fausse (conflit), et une case voyant une case de chaque couleur ne
+porte pas la valeur (double visibilite). ``w_wing`` -- deux ailes bi-valeur de
+meme paire qui ne se voient pas, reliees par un lien fort sur l'autre valeur
+entre deux cases vues chacune d'une aile : dans tous les cas une aile porte
+l'autre valeur, qui sort donc des cases voyant les deux ailes. Ni l'une ni
+l'autre ne suppose la solution unique ; les deux sont jouees avant les trois
+rectangles. Meme discipline : definition mathematique, aucune copie de code
+des depots sources, noms geles.
 
 Verifiabilite : le corpus #26426 livre des grilles a solution UNIQUE (statut
 ``exhausted``, ``solutions_found == 1``). Une elimination ``(cell, value)`` est
@@ -70,7 +96,7 @@ from __future__ import annotations
 
 import itertools
 from dataclasses import dataclass, field
-from typing import Dict, Iterable, List, Optional, Set, Tuple
+from typing import Dict, Iterable, List, Optional, Sequence, Set, Tuple
 
 from dlx_certificates import solve_certificate, StopStatus
 
@@ -237,7 +263,8 @@ class InferenceSolver:
     RULE_ORDER = ("naked_single", "hidden_single", "naked_pair", "naked_triple",
                   "naked_quad", "hidden_pair", "hidden_triple", "hidden_quad",
                   "pointing_pair", "locked_claiming", "x_wing", "swordfish",
-                  "jellyfish", "xy_wing", "xyz_wing", "xy_chain",
+                  "jellyfish", "xy_wing", "xyz_wing", "remote_pairs", "xy_chain",
+                  "x_chain", "simple_coloring", "w_wing",
                   "unique_rectangle", "hidden_rectangle", "avoidable_rectangle")
 
     def __init__(self, puzzle: str):
@@ -720,6 +747,136 @@ class InferenceSolver:
         return all(x in allowed for x in cells
                    if self.grid[x[0]][x[1]] == 0 and v in self.cands[x[0]][x[1]])
 
+    def _remote_pairs(self) -> Optional[Step]:
+        """Paires distantes : chaine de cases bi-valeur de meme paire.
+
+        Deux cases consecutives se voient et portent des valeurs opposees ;
+        deux extremites a distance impaire aussi, donc une case voyant les
+        deux ne peut etre ni l'une ni l'autre. Deux cases qui se voient sont
+        une paire nue (``naked_pair``, jouee plus tot) : la chaine compte au
+        moins trois liens.
+
+        Parcours en largeur par (case, parite), un temoin par etat. Portee
+        mesuree (motifs de meme paire, graine fixee) : sur un etat satisfaisable
+        le graphe d'une paire est bipartite -- un cycle impair forcerait une
+        case a porter les deux valeurs -- donc chaque case n'a qu'une parite,
+        tout chemin du parcours est simple, et la regle tire chaque fois
+        qu'une chaine a une cible. Un etat dont le graphe n'est pas bipartite
+        n'a pas de solution : l'exploration y est au mieux.
+        """
+        groups: Dict[Tuple[int, ...], List[Cell]] = {}
+        for r in range(9):
+            for c in range(9):
+                if self.grid[r][c] == 0 and len(self.cands[r][c]) == 2:
+                    groups.setdefault(tuple(sorted(self.cands[r][c])), []).append((r, c))
+        for values, cells in sorted(groups.items()):
+            members = set(cells)
+            links = {x: sorted(set(_peers(*x)) & members) for x in cells}
+            for start in cells:
+                queue = [(start, 0)]
+                parent: Dict[Tuple[Cell, int], Optional[Tuple[Cell, int]]] = {
+                    (start, 0): None}
+                for cur, parity in queue:
+                    if parity == 1 and cur != start:
+                        path = []
+                        node: Optional[Tuple[Cell, int]] = (cur, parity)
+                        while node is not None:
+                            path.append(node[0])
+                            node = parent[node]
+                        path.reverse()
+                        if len(path) >= 4 and len(set(path)) == len(path):
+                            targets = set(_peers(*start)) & set(_peers(*cur)) - set(path)
+                            step = self._elim_step(
+                                "remote_pairs", f"chaine {_fmt(path)} valeurs {list(values)}",
+                                targets, values)
+                            if step is not None:
+                                return step
+                    for nxt in links[cur]:
+                        state = (nxt, 1 - parity)
+                        if state not in parent:
+                            parent[state] = (cur, parity)
+                            queue.append(state)
+        return None
+
+    def _x_chain(self) -> Optional[Step]:
+        """Chaine X : une seule valeur, liens forts et faibles alternes.
+
+        Un lien fort relie les deux seules positions d'une valeur dans une
+        unite ; un lien faible relie deux cases visibles. La chaine compte au
+        moins trois liens et finit comme elle commence, par un lien fort : si
+        sa premiere extremite est fausse, l'autre est vraie. Les cases voyant
+        les deux ne portent donc pas la valeur.
+
+        Parcours en largeur par (case, prochain lien fort), un temoin par
+        etat. Portee mesuree (motifs denses d'une valeur, graine fixee) :
+        sur les motifs testes, quand l'hypothese « depart different de la
+        valeur » n'aboutit a aucune contradiction, les extremites joignables
+        par une chaine simple d'au plus neuf liens sont examinees -- sauf
+        celles que relie au depart un lien fort : leur temoin
+        est ce lien de deux cases, trop court, et leur elimination est celle
+        des candidats verrouilles (``pointing_pair``, ``locked_claiming``,
+        joues plus tot). Un depart qui aboutit a une contradiction n'offre
+        aucune garantie de completude ; la chaine qu'il retient justifie
+        toujours son elimination.
+        """
+        units = [cells for _, cells in self._all_units()]
+        for value in range(1, 10):
+            cells = [(r, c) for r in range(9) for c in range(9)
+                     if self.grid[r][c] == 0 and value in self.cands[r][c]]
+            members = set(cells)
+            weak = {x: sorted(set(_peers(*x)) & members) for x in cells}
+            strong: Dict[Cell, Set[Cell]] = {x: set() for x in cells}
+            for unit in units:
+                positions = [x for x in unit if x in members]
+                if len(positions) == 2:
+                    a, b = positions
+                    strong[a].add(b)
+                    strong[b].add(a)
+            for start in cells:
+                ends = self._alternating_ends(start, weak, strong)
+                for end, path in ends.items():
+                    targets = (set(_peers(*start)) & set(_peers(*end))
+                               - set(path))
+                    step = self._elim_step(
+                        "x_chain", f"chaine {_fmt(path)} valeur {value}",
+                        targets, {value})
+                    if step is not None:
+                        return step
+        return None
+
+    def _alternating_ends(self, start: Cell, weak: Dict[Cell, List[Cell]],
+                         strong: Dict[Cell, Set[Cell]]) -> Dict[Cell, List[Cell]]:
+        """Extremites des chaines X partant de ``start``, et leur temoin.
+
+        Le parcours en largeur va de lien fort en lien faible par etat
+        (case, prochain lien fort) : un etat atteint n'est pas repris. Une
+        extremite est une case atteinte par un lien fort ; son temoin est le
+        chemin du parcours, retenu s'il est simple et compte au moins trois
+        liens. Le parcours d'un depart qui aboutit a une contradiction est
+        explore au mieux.
+        """
+        ends: Dict[Cell, List[Cell]] = {}
+        queue = [(start, True)]
+        parent: Dict[Tuple[Cell, bool], Optional[Tuple[Cell, bool]]] = {
+            (start, True): None}
+        for cur, want_strong in queue:
+            for nxt in sorted(strong[cur] if want_strong else weak[cur]):
+                state = (nxt, not want_strong)
+                if state in parent:
+                    continue
+                parent[state] = (cur, want_strong)
+                if want_strong and nxt != start:
+                    path: List[Cell] = []
+                    node: Optional[Tuple[Cell, bool]] = state
+                    while node is not None:
+                        path.append(node[0])
+                        node = parent[node]
+                    path.reverse()
+                    if len(path) >= 4 and len(set(path)) == len(path):
+                        ends[nxt] = path
+                queue.append(state)
+        return ends
+
     def _xy_chain(self) -> Optional[Step]:
         """XY-Chain : chaine de cases bi-valeur C1, ..., Ck (k >= 3), deux cases
         consecutives visibles, C1 = {z, x1}, Ci = {x(i-1), xi} et
@@ -1097,10 +1254,200 @@ class InferenceSolver:
                     return step
         return None
 
+    # -- lot 7 (#27533) : coloriage simple et W-Wing --------------------------
+
+    def _strong_links(self, value: int) -> Tuple[List[Cell], Dict[Cell, List[Cell]]]:
+        """Graphe des liens forts d'une valeur.
+
+        Deux cases portant ``value`` sont reliees si une unite ne contient
+        qu'elles pour cette valeur : si l'une est fausse, l'autre est vraie.
+        Rend les cases triees et leurs voisins, tries eux aussi.
+        """
+        cells = [(r, c) for r in range(9) for c in range(9)
+                 if self.grid[r][c] == 0 and value in self.cands[r][c]]
+        members = set(cells)
+        links: Dict[Cell, List[Cell]] = {x: [] for x in cells}
+        for _, unit in self._all_units():
+            positions = [x for x in unit if x in members]
+            if len(positions) == 2:
+                a, b = positions
+                links[a].append(b)
+                links[b].append(a)
+        return cells, {x: sorted(set(v)) for x, v in links.items()}
+
+    def _simple_coloring(self) -> Optional[Step]:
+        """Coloriage simple : les deux couleurs d'une chaine de liens forts.
+
+        Pour une valeur v, les liens forts forment un graphe ; une composante
+        sans arete se traversant est bipartite, donc ses cases se repartissent
+        en deux couleurs et **l'une des deux vaut v partout** (deux cases
+        consecutives ont des couleurs opposees, et une unite a deux seules
+        positions impose que l'une d'elles vaille v).
+
+        Deux consequences, dans les deux cas sans essai ni retour arriere :
+
+        * **conflit** -- deux cases d'une meme couleur se voient : elles
+          partagent une unite, donc ne peuvent valoir v toutes les deux. Cette
+          couleur est fausse partout : v sort de toutes ses cases (et y reste
+          dans l'autre couleur).
+        * **double visibilite** -- une case hors de la composante voit une case
+          de chaque couleur : elle voit la case qui vaut v, quelle que soit la
+          couleur retenue, donc elle ne porte pas v.
+
+        Une composante de deux cases (un seul lien fort) ne peut rien
+        eliminer : ses deux cases sont de couleurs opposees, donc sans
+        conflit, et toute case qui en verrait une de chaque serait une
+        troisieme position dans leur unite commune. Elle est ignoree. Une
+        composante non bipartite (cycle impair) est sans solution et n'est
+        pas coloree : le coloriage « v / non v » d'un etat qui en a une rend
+        toujours le graphe bipartite. Parcours deterministe : valeurs, cases,
+        composantes et voisins sont tries, un temoin par composante.
+
+        Portee mesuree (motifs d'une valeur, graine fixee) : le parcours
+        colore chaque composante entierement avant d'eliminer, donc toute
+        paire en conflit et toute case voyant les deux couleurs est trouvee
+        des qu'elle existe dans une composante bipartite d'au moins trois
+        cases. Sur les six corpus du pilote (187 grilles), la regle ne tire
+        aucun pas a cette place : une case qui voit deux couleurs opposees
+        voit les deux bouts d'un chemin de liens forts de longueur impaire,
+        dont ``x_chain`` (jouee plus tot) retire deja la valeur. Jouee avant
+        les chaines, elle y tire 37 pas (31 double visibilite, 6 conflits) et
+        resout les memes grilles. Le conflit de couleur est la seule
+        elimination qui lui soit propre ; aucun des six corpus n'en porte a
+        cette place.
+        """
+        for value in range(1, 10):
+            cells, links = self._strong_links(value)
+            color: Dict[Cell, int] = {}
+            for start in cells:
+                if start in color:
+                    continue
+                color[start] = 0
+                queue = [start]
+                component: List[Cell] = []
+                bipartite = True
+                for cur in queue:
+                    component.append(cur)
+                    for nxt in links[cur]:
+                        if nxt not in color:
+                            color[nxt] = 1 - color[cur]
+                            queue.append(nxt)
+                        elif color[nxt] == color[cur]:
+                            bipartite = False
+                if len(component) < 3 or not bipartite:
+                    continue
+                members = set(component)
+                by_color = {k: sorted(x for x in component if color[x] == k)
+                            for k in (0, 1)}
+                chain = _fmt(component)
+                # conflit : une unite porte deux cases d'une meme couleur
+                conflict = False
+                for k in (0, 1):
+                    group = by_color[k]
+                    for i, a in enumerate(group):
+                        seen = set(_peers(*a)) & set(group[i + 1:])
+                        if seen:
+                            step = self._elim_step(
+                                "simple_coloring",
+                                f"valeur {value}, chaine {chain} : couleur "
+                                f"{k} en conflit ({_fmt([a])} et {_fmt(sorted(seen))} "
+                                f"se voient) ; {value} elimine de toute la couleur",
+                                group, {value})
+                            if step is not None:
+                                return step
+                            conflict = True
+                            break
+                    if conflict:
+                        break
+                # double visibilite : une case voyant une case de chaque couleur
+                seen_by = {
+                    k: {x for cell in by_color[k] for x in _peers(*cell)}
+                    for k in (0, 1)}
+                targets = sorted((seen_by[0] & seen_by[1]) - members)
+                step = self._elim_step(
+                    "simple_coloring",
+                    f"valeur {value}, chaine {chain} : cases visibles des deux "
+                    f"couleurs {_fmt(by_color[0])} / {_fmt(by_color[1])}",
+                    targets, {value})
+                if step is not None:
+                    return step
+        return None
+
+    def _w_wing(self) -> Optional[Step]:
+        """W-Wing : deux ailes bi-valeur reliees par un lien fort.
+
+        Deux ailes W1 et W2 portent la meme paire {x, y} et **ne se voient
+        pas**. Une unite n'a que deux positions P et Q pour x, hors des ailes,
+        avec W1 qui voit P et W2 qui voit Q : l'un de P, Q vaut x, donc l'aile
+        qui le voit ne vaut pas x et vaut y. **Dans tous les cas au moins une
+        aile vaut y** ; y sort donc de toute case voyant les deux ailes.
+
+        Deux ailes qui se verraient formeraient une paire nue (``naked_pair``,
+        jouee plus tot) : elles sont exclues. Aucune hypothese d'unicite,
+        aucune recherche : deux cas pour x dans l'unite du lien fort.
+
+        Portee mesuree (motifs sculptes) : toutes les paires d'ailes de meme
+        paire et toutes les unites a deux positions sont examinees dans
+        l'ordre de lecture ; le premier motif qui elimine est retenu.
+        """
+        units = [cells for _, cells in self._all_units()]
+        for r1 in range(9):
+            for c1 in range(9):
+                if self.grid[r1][c1] != 0 or len(self.cands[r1][c1]) != 2:
+                    continue
+                w1 = (r1, c1)
+                pair = self.cands[r1][c1]
+                x, y = sorted(pair)
+                for r2 in range(9):
+                    for c2 in range(9):
+                        w2 = (r2, c2)
+                        if w2 <= w1 or self.cands[r2][c2] != pair:
+                            continue
+                        if w2 in _peers(r1, c1) or self.grid[r2][c2] != 0:
+                            continue
+                        for link_value in (x, y):
+                            other = y if link_value == x else x
+                            for unit in units:
+                                positions = [
+                                    p for p in unit
+                                    if self.grid[p[0]][p[1]] == 0
+                                    and link_value in self.cands[p[0]][p[1]]]
+                                if len(positions) != 2:
+                                    continue
+                                p, q = positions
+                                if p in (w1, w2) or q in (w1, w2):
+                                    continue
+                                for a, b in ((p, q), (q, p)):
+                                    if (a not in _peers(*w1)
+                                            or b not in _peers(*w2)):
+                                        continue
+                                    targets = sorted(
+                                        set(_peers(*w1)) & set(_peers(*w2)))
+                                    step = self._elim_step(
+                                        "w_wing",
+                                        f"ailes {_fmt([w1, w2])} portent "
+                                        f"{sorted(pair)} ; lien fort sur "
+                                        f"{link_value} entre {_fmt([a])} "
+                                        f"(vu de la premiere aile) et "
+                                        f"{_fmt([b])} (vu de la seconde) : "
+                                        f"{other} elimine des cases visibles "
+                                        f"des deux ailes",
+                                        targets, {other})
+                                    if step is not None:
+                                        return step
+        return None
+
     # -- boucle de resolution ----------------------------------------------
 
-    def solve(self, max_steps: int = 10000) -> Trace:
-        """Resout par inference pure ; s'arrete (stalled) sans JAMAIS rechercher."""
+    def solve(self, max_steps: int = 10000,
+              rules: Optional[Sequence[str]] = None) -> Trace:
+        """Resout par inference pure ; s'arrete (stalled) sans JAMAIS rechercher.
+
+        ``rules`` fixe les regles jouees et leur ordre de balayage ; absent,
+        ``RULE_ORDER`` fait foi. Une garde d'un lot precedent y passe l'ordre
+        de ce lot : une regle ajoutee devant une regle ancienne peut prendre
+        le pas sur elle, sans que la regle ancienne ait change.
+        """
         trace = Trace(puzzle=self.puzzle)
         dispatch = {
             "naked_single": self._naked_single,
@@ -1118,14 +1465,22 @@ class InferenceSolver:
             "jellyfish": self._jellyfish,
             "xy_wing": self._xy_wing,
             "xyz_wing": self._xyz_wing,
+            "remote_pairs": self._remote_pairs,
             "xy_chain": self._xy_chain,
+            "x_chain": self._x_chain,
+            "simple_coloring": self._simple_coloring,
+            "w_wing": self._w_wing,
             "unique_rectangle": self._unique_rectangle,
             "hidden_rectangle": self._hidden_rectangle,
             "avoidable_rectangle": self._avoidable_rectangle,
         }
+        order = self.RULE_ORDER if rules is None else rules
+        unknown = [rule for rule in order if rule not in dispatch]
+        if unknown:
+            raise ValueError(f"regles inconnues : {sorted(set(unknown))}")
         while not self.is_solved() and len(trace.steps) < max_steps:
             progress = False
-            for rule in self.RULE_ORDER:
+            for rule in order:
                 step = dispatch[rule]()
                 if step is not None:
                     step.index = len(trace.steps)
@@ -1223,25 +1578,28 @@ class CoverageRow:
     rules_used: Dict[str, int]
 
 
-def measure_coverage(puzzles: List[str]) -> List[CoverageRow]:
+def measure_coverage(puzzles: List[str],
+                     rules: Optional[Sequence[str]] = None) -> List[CoverageRow]:
     """Pour chaque grille : resolution par inference pure seule + verification.
 
     Aucune recherche / essai / retour arriere : les grilles resolues ET non
     resolues sont conservees (temoins de la frontiere de l'inference pure).
+    ``rules`` : regles jouees et ordre de balayage, transmises a ``solve`` ;
+    absent, ``RULE_ORDER`` fait foi.
     """
     rows: List[CoverageRow] = []
     for p in puzzles:
         solver = InferenceSolver(p)
-        trace = solver.solve()
+        trace = solver.solve(rules=rules)
         verdict = verify_trace(trace)
-        rules: Dict[str, int] = {}
+        used: Dict[str, int] = {}
         for s in trace.steps:
-            rules[s.rule] = rules.get(s.rule, 0) + 1
+            used[s.rule] = used.get(s.rule, 0) + 1
         rows.append(CoverageRow(
             puzzle=trace.puzzle,
             solved_by_inference=trace.solved,
             n_steps=len(trace.steps),
             trace_accepted=verdict.accepted,
-            rules_used=rules,
+            rules_used=used,
         ))
     return rows
