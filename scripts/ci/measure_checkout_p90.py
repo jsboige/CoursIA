@@ -132,8 +132,10 @@ from checkout_mesure import (  # noqa: E402
     POOL_HEBERGE,
     POOL_INCONNU,
     POOL_SELF_HOSTED,
+    bloc_ventilation_runner,
     bootstrap_median_ci,
     draw_sample,
+    hote_de_runner,
     maxi,
     mediane,
     minutes,
@@ -141,6 +143,7 @@ from checkout_mesure import (  # noqa: E402
     pool_de_job,
     p90,
     resume_parts,
+    runner_de_job,
     step_minutes,
     ts,
     verdict_critere,
@@ -369,6 +372,18 @@ def main() -> int:
     parts_par_wf_pool: dict[tuple[str, str], list[list[float]]] = defaultdict(list)
     somme_par_wf_pool: dict[tuple[str, str], list[float]] = defaultdict(lambda: [0.0, 0.0])
     jobs_par_wf_pool: Counter = Counter()
+    # La ventilation par runner (le slot qui a porte le job) et par famille
+    # de slots (l'hote) : meme population que `par_pool`, rangee une fois de
+    # plus. C'est la seule echelle ou la question « quel hote est lent »
+    # a une reponse.
+    parts_par_runner: dict[str, list[list[float]]] = defaultdict(list)
+    somme_par_runner: dict[str, list[float]] = defaultdict(lambda: [0.0, 0.0])
+    durees_par_runner: dict[str, list[float]] = defaultdict(list)
+    jobs_par_runner: Counter = Counter()
+    parts_par_hote: dict[str, list[list[float]]] = defaultdict(list)
+    somme_par_hote: dict[str, list[float]] = defaultdict(lambda: [0.0, 0.0])
+    durees_par_hote: dict[str, list[float]] = defaultdict(list)
+    jobs_par_hote: Counter = Counter()
     avec_checkout_sans_duree = 0
     checkout_duree_inconnue = 0
     jobs_sans_duree = 0
@@ -381,6 +396,8 @@ def main() -> int:
         parts_avec_du_run: list[float] = []
         parts_pool_du_run: dict[str, list[float]] = defaultdict(list)
         parts_wf_pool_du_run: dict[tuple[str, str], list[float]] = defaultdict(list)
+        parts_runner_du_run: dict[str, list[float]] = defaultdict(list)
+        parts_hote_du_run: dict[str, list[float]] = defaultdict(list)
         for job in jobs:
             workflow = run.get("name", "?")
             bucket = per_workflow[workflow]
@@ -388,6 +405,10 @@ def main() -> int:
             pool = pool_de_job(job)
             jobs_par_pool[pool] += 1
             jobs_par_wf_pool[(workflow, pool)] += 1
+            runner = runner_de_job(job)
+            hote = hote_de_runner(runner)
+            jobs_par_runner[runner] += 1
+            jobs_par_hote[hote] += 1
             total = minutes(job.get("started_at"), job.get("completed_at"))
             if total is not None:
                 bucket["job"].append(total)
@@ -420,6 +441,8 @@ def main() -> int:
                         "workflow": run.get("name"),
                         "run_id": run.get("id"),
                         "job_id": job.get("id"),
+                        "runner": runner,
+                        "hote": hote,
                         "checkout_min": round(found, 2),
                         "heal_min": round(heal, 2) if heal is not None else None,
                         "entree_min": round(entree, 2),
@@ -461,12 +484,26 @@ def main() -> int:
                     parts_wf_pool_du_run[cle_wf_pool].append(part)
                     somme_par_wf_pool[cle_wf_pool][0] += found
                     somme_par_wf_pool[cle_wf_pool][1] += total
+                    # La meme part, rangee par runner et par famille de
+                    # slots : c'est l'echelle a laquelle un geste se prend.
+                    parts_runner_du_run[runner].append(part)
+                    parts_hote_du_run[hote].append(part)
+                    somme_par_runner[runner][0] += found
+                    somme_par_runner[runner][1] += total
+                    somme_par_hote[hote][0] += found
+                    somme_par_hote[hote][1] += total
+                    durees_par_runner[runner].append(found)
+                    durees_par_hote[hote].append(found)
         parts_tous.append(parts_du_run)
         parts_avec_checkout.append(parts_avec_du_run)
         for pool, valeurs in parts_pool_du_run.items():
             parts_par_pool[pool].append(valeurs)
         for cle, valeurs in parts_wf_pool_du_run.items():
             parts_par_wf_pool[cle].append(valeurs)
+        for cle, valeurs in parts_runner_du_run.items():
+            parts_par_runner[cle].append(valeurs)
+        for cle, valeurs in parts_hote_du_run.items():
+            parts_par_hote[cle].append(valeurs)
 
     rows = []
     for name, bucket in per_workflow.items():
@@ -662,6 +699,16 @@ def main() -> int:
         "lignes": lignes_wf_pool,
     }
 
+    # La ventilation par runner et par famille de slots. Elle repond a une
+    # question que le pool ne peut pas porter : un pool peut melanger un
+    # runner lent et des runners rapides, et c'est le runner qui identifie
+    # l'hote lent. Meme population, meme passage, aucun appel API de plus.
+    ventilation_par_runner = bloc_ventilation_runner(
+        parts_par_runner, somme_par_runner, jobs_par_runner, durees_par_runner,
+        parts_par_hote, somme_par_hote, jobs_par_hote, durees_par_hote,
+        graine=None if exhaustif else args.seed + 2000,
+    )
+
     # Le verdict du critere de sortie, machine-lisible. Il porte sur la
     # population que l'issue vise ; l'IC95 dit si la conclusion tient.
     populations_critere = {}
@@ -727,6 +774,7 @@ def main() -> int:
         },
         "selection": selection,
         "part_du_checkout": part_du_checkout,
+        "ventilation_par_runner": ventilation_par_runner,
         "rows": rows,
     }
     text = json.dumps(report, indent=2, ensure_ascii=False)
