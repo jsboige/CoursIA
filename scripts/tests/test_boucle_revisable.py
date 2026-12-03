@@ -30,7 +30,13 @@ class LoopTests(unittest.TestCase):
                     boucle.solve({"m1"}, remaining)
 
     def test_planner_failure_is_not_hidden(self):
-        with patch.object(boucle, "plan", return_value={"returncode": 1, "stderr": "erreur", "stdout": ""}):
+        # Le plan rendu est syntaxiquement plausible : seul le `returncode` peut
+        # faire echouer ce cas. Un `stdout` vide ferait tomber le flux sur les
+        # gardes de plan absent, et le test passerait sans que le garde d'echec
+        # du planificateur soit exerce (mutant survivant, revue Hermes 03/12).
+        plan_echec = {"returncode": 1, "stderr": "erreur",
+                      "stdout": "execute m1 j4 j4 (1)\n"}
+        with patch.object(boucle, "plan", return_value=plan_echec):
             with self.assertRaises(RuntimeError):
                 boucle.solve({"m1"}, {"j4"})
 
