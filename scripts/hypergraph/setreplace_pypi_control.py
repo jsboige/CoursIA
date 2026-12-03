@@ -43,8 +43,25 @@ import sys
 try:
     import setreplace as sr
 except ImportError:
-    print("setreplace absent : python -m pip install setreplace==0.2.0", file=sys.stderr)
-    raise SystemExit(2)
+    # L'import est **optionnel** : sans lui, seul le controle des cas ne peut
+    # pas s'executer. Mais l'aide doit rester lisible : un agent qui decouvre
+    # l'outil par `--help` ne doit pas lire une erreur d'installation comme
+    # un outil casse (#28964). L'absence est donc signalee au moment ou elle
+    # fait realmente defaut (dans `main`), pas au chargement du module.
+    sr = None
+
+
+def _setreplace_requis():
+    """Rend le module `setreplace`, ou echoue avec le message d'installation."""
+    global sr
+    if sr is None:
+        try:
+            import setreplace as sr
+        except ImportError:
+            print("setreplace absent : python -m pip install setreplace==0.2.0",
+                  file=sys.stderr)
+            raise SystemExit(2)
+    return sr
 
 RULE_INVERT = "{{x1, x2}} -> {{x2, x1}}"
 RULE_CHAIN = "{{x1, x2}, {x2, x3}} -> {{x1, x3}}"
@@ -55,7 +72,7 @@ _CASES: list[dict] = []
 
 
 def _parse(rule: str):
-    return sr.Rule.parse(rule)
+    return _setreplace_requis().Rule.parse(rule)
 
 
 def _norm(state) -> list[tuple[int, ...]]:
@@ -64,7 +81,9 @@ def _norm(state) -> list[tuple[int, ...]]:
 
 def _run(state, rule: str, events: int) -> list[tuple[int, ...]]:
     """Etat brut, ordre preserve : la semantique documentee est ordonnee."""
-    return [tuple(int(a) for a in e) for e in sr.set_replace(state, [_parse(rule)], events)]
+    module = _setreplace_requis()
+    return [tuple(int(a) for a in e)
+            for e in module.set_replace(state, [_parse(rule)], events)]
 
 
 def _atoms(state) -> list[int]:
@@ -92,7 +111,8 @@ def c1_semantique_des_evenements() -> None:
     check("C1b 2 evenements reecrivent les DEUX aretes",
           two == [(2, 1), (4, 3)], [(2, 1), (4, 3)], two, "deux substitutions disjointes")
 
-    allm = _norm(sr.set_replace_all([(1, 2), (3, 4)], [_parse(RULE_INVERT)], 1))
+    allm = _norm(_setreplace_requis().set_replace_all(
+        [(1, 2), (3, 4)], [_parse(RULE_INVERT)], 1))
     check("C1c SetReplaceAll = toutes les correspondances d'une generation",
           allm == [(2, 1), (4, 3)], [(2, 1), (4, 3)], allm,
           "confirme que l'ecart avec C1a est bien generations vs evenements")
@@ -130,11 +150,13 @@ def c4_fraicheur() -> None:
 
 
 def c5_complements_api() -> None:
-    states = sr.set_replace_list([(1, 1)], [_parse(RULE_LINE)], 4)
+    module = _setreplace_requis()
+    states = module.set_replace_list([(1, 1)], [_parse(RULE_LINE)], 4)
     check("C5 set_replace_list rend n+1 etats", len(states) == 5, 5, len(states),
           "l'etat initial compte, donc 0..n")
 
-    fixed = _norm(sr.set_replace_fixed_point([(1, 2), (2, 3), (3, 4)], [_parse(RULE_CHAIN)]))
+    fixed = _norm(module.set_replace_fixed_point(
+        [(1, 2), (2, 3), (3, 4)], [_parse(RULE_CHAIN)]))
     check("C6 point fixe converge vers l'arete unique",
           fixed == [(1, 4)], [(1, 4)], fixed, "la chaine se contracte jusqu'a (1,4)")
 
@@ -171,6 +193,10 @@ def main() -> int:
     ap.add_argument("--json", metavar="PATH", help="ecrit le rapport JSON a ce chemin")
     args = ap.parse_args()
 
+    # La dependance optionnelle n'est requise qu'a partir d'ici : l'aide a
+    # deja ete rendue par argparse, meme si `setreplace` est absent.
+    module = _setreplace_requis()
+
     for fn in (c1_semantique_des_evenements, c2_appariement_force, c3_regle_de_la_ligne,
                c4_fraicheur, c5_complements_api, c7_determinisme, c8_semantique_documentee):
         fn()
@@ -183,7 +209,7 @@ def main() -> int:
     if args.json:
         payload = {
             "package": "setreplace",
-            "version": getattr(sr, "__version__", None),
+            "version": getattr(module, "__version__", None),
             "origin": "PyPI, reimplementation tierce (github.com/kovasb/setreplace-py)",
             "reference": "maxitg/SetReplace (Wolfram Research, MIT)",
             "passed": passed,

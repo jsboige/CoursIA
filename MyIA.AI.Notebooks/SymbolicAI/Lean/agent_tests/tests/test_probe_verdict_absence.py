@@ -269,6 +269,43 @@ class TestPersistFailClosed:
         assert result["verdict_absent"] is None
         assert lake_project.read_text(encoding="utf-8") == _SOURCE
 
+    def test_relocalisation_refuse_un_sorry_d_une_autre_declaration(
+            self, lake_project):
+        source = (
+            "theorem premier : True := by\n"
+            "  exact True.intro\n"
+            "theorem second : True := by\n"
+            "  sorry\n"
+        )
+        lake_project.write_text(source, encoding="utf-8")
+        verifier = _ScriptedVerifier(_CLEAN, _CLEAN)
+        _ACTIVE["verifier"] = verifier
+
+        result = lu.verify_sorry_replacement(
+            str(lake_project), 2, "trivial", persist_on_success=True,
+        )
+
+        assert result["success"] is False
+        assert result["error_type"] == "p5_anchor_moved"
+        assert result["persisted"] is False
+        assert verifier.calls == []
+        assert lake_project.read_text(encoding="utf-8") == source
+
+    def test_relocalisation_reste_dans_la_meme_declaration(self, lake_project):
+        source = "theorem t : True := by\n  exact True.intro\n  sorry\n"
+        lake_project.write_text(source, encoding="utf-8")
+        verifier = _ScriptedVerifier(_CLEAN, _CLEAN)
+        _ACTIVE["verifier"] = verifier
+
+        result = lu.verify_sorry_replacement(
+            str(lake_project), 2, "trivial", persist_on_success=True,
+        )
+
+        assert result["success"] is True
+        assert result["resolved_sorry_line"] == 3
+        assert verifier.calls == ["Knots/_SorryVerify.lean", "Knots/SameFile.lean"]
+        assert "sorry" not in lake_project.read_text(encoding="utf-8")
+
 
 # ── 4. Le payload de l'agent porte l'absence ────────────────────────────────
 
