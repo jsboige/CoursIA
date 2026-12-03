@@ -53,7 +53,7 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
-          absent: "La cellule C# 5 imprime les entrees du zoo sans le statut « conjecture ouverte -> prouvee par la vague » du cote Python : cote declare absent, mesure a la generation ; la comparaison stricte porte sur Python et Rust."
+          absent: "La cellule C# 5 imprime les memes cinq entrees AVEC le meme statut (« conjecture ouverte -> prouvee par la vague »), mais sous une autre forme : en-tete « 5 entrees du mini-zoo (Mesure) : » absent, colonnes jointes par « ; » et enrichies d'annotations, pied « 4/5 entrees modifiees » au lieu de « Conjectures/questions bougees : 4/5 (Mesure) » -- 457 caracteres sur 11 lignes contre 420 sur 7 cote Python (mesure du 2026-12-03 sur les sorties commitees). Cote declare absent parce que le texte n'est pas identique, pas parce que le statut manque ; la comparaison stricte porte sur Python et Rust."
     - id: c7_text
       description: "Sortie de la cellule 7 -- facteurs asymptotiques du matmul, texte identique au jumeau Python"
       tolerance: 0
