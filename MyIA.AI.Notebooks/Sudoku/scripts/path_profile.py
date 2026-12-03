@@ -187,11 +187,14 @@ _GFISH_RULES = frozenset({"swordfish", "jellyfish"})
 # au format ``(ligne,colonne)``. Le lot 5 aussi : chaine XY (ses cases), les
 # trois rectangles (leurs coins et, pour un type, les cases cibles du motif).
 # Le lot 6 : paires distantes et chaine X (leurs cases).
+# Le lot 7 : coloriage simple (les cases de la chaine coloree) et W-Wing
+# (les deux ailes et les deux cases du lien fort).
 _PREMISE_CELLS = frozenset({
     "naked_single", "hidden_single", "naked_pair", "naked_triple", "naked_quad",
     "hidden_pair", "hidden_triple", "hidden_quad",
     "xy_wing", "xyz_wing",
     "remote_pairs", "xy_chain", "x_chain",
+    "simple_coloring", "w_wing",
     "unique_rectangle", "hidden_rectangle", "avoidable_rectangle",
 })
 
