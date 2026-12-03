@@ -173,8 +173,18 @@ class ProofState:
         return attempt_id
 
     def add_lemma(self, name: str, statement: str, namespace: str = "", relevance: float = 0.5) -> str:
-        """Ajoute un lemme decouvert a la liste."""
-        lemma_id = f"{namespace}.{name}" if namespace else name
+        """Ajoute un lemme decouvert a la liste.
+
+        ``name`` arrive deja qualifie dans tous les appels des agents et du
+        carnet (``"Nat.add_zero"``, ``"Eq.refl"``) ; le troisieme argument ne
+        nomme pas un espace de noms Lean mais la famille du lemme (``"Nat"``,
+        ``"Logic"``). Le concatener fabriquait ``"Nat.Nat.add_zero"`` et
+        ``"Logic.Eq.refl"`` : deux noms qui n'existent pas dans Lean, qu'un
+        etudiant recopie en vain dans son but. Un nom qui porte deja un point
+        est donc conserve tel quel ; le prefixe ne s'applique qu'aux noms nus
+        (``"add_zero"`` avec ``"Nat"``).
+        """
+        lemma_id = name if not namespace or "." in name else f"{namespace}.{name}"
         lemma_info = f"{lemma_id}: {statement} (relevance: {relevance})"
         if lemma_info not in self.discovered_lemmas:
             self.discovered_lemmas.append(lemma_info)
