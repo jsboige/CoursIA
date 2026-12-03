@@ -137,8 +137,41 @@ def test_one_copy_of_the_rule_workflow_calls_the_shared_script():
     step = comp_doc["runs"]["steps"][0]
     assert set(step["env"]) == {
         "MODULES", "ALLOW", "DISPLAY_NAME", "PROJECT_PATH",
-        "FAIL_ON_SORRY", "INCLUDE_I18N_SIBLINGS",
+        "FAIL_ON_SORRY", "INCLUDE_I18N_SIBLINGS", "AXIOM_DECLARATIONS",
     }, "the composite must feed the script's full env contract"
+
+
+def test_declarations_pinned_through_all_three_surfaces():
+    """La cle `axiom-declarations` doit traverser les trois surfaces qui la
+    separent du step -- manifeste -> matrice -> composite, et l'input du
+    workflow reutilisable pour l'autre appelant. Un joint rompu rend la
+    declaration epinglee inerte : le step garde son enumeration et les
+    commandes `#print axioms` du lac temoin ne sont toujours pas executees
+    (#29362). Le defaut du composite est '' -- l'enumeration historique --
+    donc une entree de manifeste sans la cle ne change pas de comportement."""
+    comp = yaml.safe_load(
+        (REPO / ".github/actions/lean-axiom/action.yml").read_text(encoding="utf-8"))
+    assert comp["inputs"]["declarations"]["default"] == ""
+    step = comp["runs"]["steps"][0]
+    assert step["env"]["AXIOM_DECLARATIONS"] == "${{ inputs.declarations }}"
+
+    doc = yaml.safe_load(
+        (REPO / ".github/workflows/lean-build.yml").read_text(encoding="utf-8"))
+    steps = doc["jobs"]["ci-matrix"]["steps"]
+    advisory = next(s for s in steps
+                    if s.get("uses", "").endswith("actions/lean-axiom")
+                    and "axiom-target-modules" in s["if"])
+    assert advisory["with"].get("declarations") == (
+        "${{ matrix.axiom-declarations || '' }}"), (
+        "la cle manifeste `axiom-declarations` ne rejoint pas l'input "
+        "composite `declarations` : la pin est morte")
+
+    wf = yaml.safe_load(
+        (REPO / ".github/workflows/lean-axiom.yml").read_text(encoding="utf-8"))
+    assert wf[True]["workflow_call"]["inputs"]["declarations"]["default"] == ""
+    run_step = next(s for s in wf["jobs"]["axiom-check"]["steps"]
+                    if "axiom_check_step.py" in str(s.get("run", "")))
+    assert run_step["env"]["AXIOM_DECLARATIONS"] == "${{ inputs.declarations }}"
 
 
 def test_axiom_gate_files_are_self_covered():
