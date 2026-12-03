@@ -258,6 +258,18 @@ def test_classer_verdict_respecte_son_contrat() -> None:
         org.classer_verdict(0.5, org.SEUIL_Z_DEFAUT, 0.0, org.SEUIL_P_DEFAUT)
         == "identifie"
     )
+    # Temoin du seuil de plat : un appel a variation_relative == 1e-3 PILE est
+    # plat (la comparaison est inclusive, ``<=``) ; juste au-dessus, il ne
+    # l'est plus. Pin explicite de la valeur du seuil, pas seulement sa lecture.
+    assert org.SEUIL_VARIATION_DEFAUT == 1e-3
+    assert (
+        org.classer_verdict(1e-3, 10.0, 0.0, 0.0)
+        == "n'identifie pas (objectif plat)"
+    )
+    assert org.classer_verdict(1.1e-3, 10.0, 0.0, 0.0) == "identifie"
+    # Temoin du plancher z : sa valeur vaut 2.0 explicitement (les tests plus
+    # haut le lisent par constante ; ceci epingle la valeur elle-meme).
+    assert org.SEUIL_Z_DEFAUT == 2.0
 
 
 # ---------------------------------------------------------------------------
@@ -421,9 +433,11 @@ def test_le_module_ne_contient_pas_d_emoji() -> None:
     source = (_PARENT_DIR / "causal_representation_organs.py").read_text(
         encoding="utf-8"
     )
+    # Blocs emoji. La sous-plage des indicateurs regionaux (U+1F1E6-U+1F1FF)
+    # est un SOUS-ENSEMBLE de U+1F000-U+1FAFF : on ne la repete pas. La classe
+    # ne contient aucun U+FFFD (verifie : `emoji.search(chr(0xFFFD))` est None).
     emoji = re.compile(
-        "[\U0001f000-\U0001faff\U0001f1e6-\U0001f1ff"
-        "\u2600-\u27bf\u2b00-\u2bff\ufe0f]"
+        "[\U0001f000-\U0001faff\u2600-\u27bf\u2b00-\u2bff\ufe0f]"
     )
     trouves = sorted({caractere for caractere in emoji.findall(source)})
     assert not trouves, f"emoji dans le module : {trouves}"
