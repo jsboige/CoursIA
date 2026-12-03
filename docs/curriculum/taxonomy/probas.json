@@ -495,7 +495,7 @@
           "cell_id": "cell-8be332b6"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits.ipynb",
           "cell_id": "decpymc7-thompson-anatomy"
         }
       ],
