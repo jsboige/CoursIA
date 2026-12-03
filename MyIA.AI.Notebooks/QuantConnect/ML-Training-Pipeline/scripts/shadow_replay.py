@@ -664,7 +664,8 @@ def _before_launch(chart: dict, launch: dt.datetime) -> dict:
 
 
 def qc_publication_witness(candidate: dict, plan: dict, backtest: dict, benchmark: dict,
-                           witness: dict | None) -> tuple[dict, str]:
+                           witness: dict | None,
+                           last_day: str | None = None) -> tuple[dict, str]:
     """Graphique qui temoigne de la publication des dernieres seances, et son auteur.
 
     La candidate dont le graphique `Benchmark` cote le marche est son propre temoin, et un
@@ -672,12 +673,18 @@ def qc_publication_witness(candidate: dict, plan: dict, backtest: dict, benchmar
     graphique vaut 0.0 partout en demande un (`QC_BENCHMARK_CHART`) : `witness` porte le
     `plan`, le `backtest` et le `benchmark` d'une autre candidate de la meme date de passage,
     dont le backtest termine a ete lance au plus tard en meme temps que celui-ci.
+
+    Un graphique qui cote le marche sans aucun point apres le minuit de la derniere seance
+    `last_day` ne lit pas la cloture de cette seance (cas tw-pit et short-intl-v2 du passage
+    du 01/12) : il admet alors un temoin, aux memes conditions. Un graphique qui la lit et la
+    trouve recopiee reste son propre temoin : il a mesure la seance non publiee.
     """
-    if not qc_benchmark_absent(benchmark):
+    readable = last_day is None or _last_close_readable(benchmark, last_day)
+    if not qc_benchmark_absent(benchmark) and (readable or witness is None):
         if witness is not None:
             raise ValueError(f"{candidate['id']}: chart {QC_BENCHMARK_CHART!r} quotes a market, "
                              f"it is its own witness -- a witness is only read for an absent "
-                             f"benchmark")
+                             f"benchmark, or one that cannot read the last close")
         return benchmark, candidate["id"]
     n_points = len(_chart_points(benchmark, QC_BENCHMARK_CHART))
     if witness is None:
@@ -708,26 +715,44 @@ def qc_publication_witness(candidate: dict, plan: dict, backtest: dict, benchmar
     return w_benchmark, who
 
 
-def _check_last_close_published(cid: str, chart: dict, benchmark: dict, last_day: str,
+def _session_midnight(day: str) -> int:
+    """Minuit de New York au debut de la seance `day` : l'heure du point quotidien du benchmark."""
+    return int(dt.datetime.combine(dt.date.fromisoformat(day), dt.time(0),
+                                   tzinfo=ZoneInfo("America/New_York")).timestamp())
+
+
+def _last_close_readable(benchmark: dict, last_day: str) -> bool:
+    """Le benchmark porte-t-il un point qui peut lire la cloture de la seance `last_day` ?
+
+    Le point quotidien d'une seance (son minuit) porte la cloture de la VEILLE. Celui qui
+    porte la cloture de `last_day` est donc soit un point d'une seance posterieure, soit un
+    echantillon pris dans la seance elle-meme apres son minuit (arret du backtest).
+    """
+    midnight = _session_midnight(last_day)
+    return any(t > midnight for t, _ in _chart_points(benchmark, QC_BENCHMARK_CHART))
+
+
+def _check_last_close_published(cid: str, benchmark: dict, last_day: str,
                                 of_whom: str = "") -> None:
     """Refuse un temoin qui ne porte pas la cloture de la derniere seance tracee.
 
-    Le point du benchmark qui porte cette cloture est le premier point posterieur a son
-    instant. Sans lui, seul un echantillon au meme instant (arret du backtest) peut la
-    porter, a condition de differer du point precedent.
+    La comparaison se fait par seance, pas a l'instant : l'equite et l'echantillon d'arret
+    du benchmark ne tombent pas toujours a la meme minute (equite tracee a 16:01, benchmark
+    arrete a 16:00, meme seance -- cas splits-lo du passage du 01/12). Un point d'une seance
+    posterieure porte la cloture ; a defaut, un echantillon de la seance pris apres son
+    minuit la porte, a condition de differer du point precedent.
     """
-    series = chart.get("series") or {}
-    last_close = max(t for key in QC_EQUITY_SERIES if (series.get(key) or {}).get("values")
-                     for t, _ in _chart_points(chart, key))
     points = _chart_points(benchmark, QC_BENCHMARK_CHART)
-    if any(t > last_close for t, _ in points):
+    if any(_session(t) > last_day for t, _ in points):
         return
-    same = [v for t, v in points if t == last_close]
-    before = [v for t, v in points if t < last_close]
+    midnight = _session_midnight(last_day)
+    same = [v for t, v in points if t > midnight]
+    before = [v for t, v in points if t <= midnight]
     if not same:
         raise ValueError(f"{cid}: chart {QC_BENCHMARK_CHART!r}{of_whom} has no point after the "
                          f"last close {last_day} -- the publication of that session cannot "
-                         f"be read")
+                         f"be read; give as witness another backtest of the same pass, "
+                         f"launched before this one, whose benchmark carries that close")
     if before and same[-1] == before[-1]:
         raise ValueError(f"{cid}: benchmark bar{of_whom} of the last session {last_day} repeats "
                          f"the previous point -- the session was not published, the pass "
@@ -738,7 +763,8 @@ def ingest_qc(candidate: dict, plan: dict, backtest: dict, chart: dict, benchmar
               series_dir: Path | None = None, witness: dict | None = None) -> dict:
     """Ligne de CSV d'un passage QC, a partir de `read_backtest` et de ses deux graphiques.
 
-    `witness` ne sert qu'a une candidate sans benchmark (`qc_publication_witness`).
+    `witness` ne sert qu'a une candidate sans benchmark, ou dont le benchmark ne lit pas la
+    cloture de la derniere seance (`qc_publication_witness`).
     """
     if (plan["candidate"], plan["sha"], plan["frozen_on"]) != (
             candidate["id"], candidate["sha"], candidate["frozen_on"]):
@@ -788,7 +814,8 @@ def ingest_qc(candidate: dict, plan: dict, backtest: dict, chart: dict, benchmar
     # une rupture de couverture : les seances du trou ne se lisent pas, le refus tombe
     # au nom de la candidate. Un graphique a 0.0 partout ne temoigne de rien : la lecture
     # se fait alors sur celui d'un autre backtest de la meme passe.
-    benchmark, who = qc_publication_witness(candidate, plan, backtest, benchmark, witness)
+    benchmark, who = qc_publication_witness(candidate, plan, backtest, benchmark, witness,
+                                            dates[-1])
     of_whom = "" if who == candidate["id"] else f" of witness {who}"
     benchmark_days = sorted({_session(t) for t, _ in
                              _chart_points(benchmark, QC_BENCHMARK_CHART)})
@@ -803,7 +830,7 @@ def ingest_qc(candidate: dict, plan: dict, backtest: dict, chart: dict, benchmar
     # `qc_frozen_sessions` ne lit pas la seance du passage. Un backtest arrete apres la
     # derniere cloture ajoute un echantillon a cet instant (cas mhm676, passes des 01/12 et
     # 02/12) : s'il repete le point precedent, la derniere seance est recopiee.
-    _check_last_close_published(candidate["id"], chart, benchmark, dates[-1], of_whom)
+    _check_last_close_published(candidate["id"], benchmark, dates[-1], of_whom)
     try:
         frozen = qc_frozen_sessions(benchmark, plan["pass_date"])
     except ValueError as exc:

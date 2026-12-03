@@ -909,6 +909,73 @@ def test_ingest_qc_accepts_an_end_sample_that_carries_a_new_close():
     assert row["period_end"] == "2026-11-20" and row["n_days"] == 6
 
 
+def _traced_one_minute_late(chart: dict) -> dict:
+    """La derniere cloture de l'equite tracee a 16:01, une minute apres l'arret du benchmark."""
+    for key in ("e0", "e1", "e2", "e3", "e4"):
+        values = chart["series"][key]["values"]
+        if values and values[-1][0] == max(v[0] for k in ("e0", "e1", "e2", "e3", "e4")
+                                           for v in chart["series"][k]["values"]):
+            values[-1][0] += 60
+    return chart
+
+
+def test_ingest_qc_reads_the_last_close_by_session_not_by_minute():
+    # Cas splits-lo du passage du 01/12 : equite tracee a 16:01, echantillon d'arret du
+    # benchmark a 16:00, meme seance. La comparaison a l'instant le refusait a tort.
+    candidate, plan, backtest, chart = _late_passage()
+    chart = _traced_one_minute_late(chart)
+    benchmark = _with_end_sample(_live_benchmark("2026-11-12", 9), "2026-11-20", 709.5)
+    row = ingest_qc(candidate, plan, backtest, chart, benchmark)
+    assert row["period_end"] == "2026-11-20" and row["n_days"] == 6
+
+
+def test_ingest_qc_still_refuses_a_repeated_end_sample_a_minute_early():
+    # Contre-epreuve du decalage : l'echantillon recopie reste refuse, a la minute pres.
+    candidate, plan, backtest, chart = _late_passage()
+    chart = _traced_one_minute_late(chart)
+    benchmark = _with_end_sample(_live_benchmark("2026-11-12", 9), "2026-11-20", 708.0)
+    with pytest.raises(ValueError, match=r"last session 2026-11-20 repeats the previous point"):
+        ingest_qc(candidate, plan, backtest, chart, benchmark)
+
+
+def _late_witness(created: str, close: float = 709.5) -> dict:
+    """Une autre candidate du passage du 20, dont le benchmark porte la cloture du 20."""
+    benchmark = _with_end_sample(_live_benchmark("2026-11-12", 9), "2026-11-20", close)
+    return _witness(pass_date="2026-11-20", created=created, benchmark=benchmark)
+
+
+def test_ingest_qc_reads_a_witness_when_its_own_benchmark_cannot_read_the_last_close():
+    # Cas tw-pit du passage du 01/12 : son benchmark cote le marche mais s'arrete au minuit
+    # de la derniere seance. Un temoin du meme passage, lance avant, porte la cloture.
+    candidate, plan, _, chart = _late_passage()
+    backtest = _backtest(plan, created="2026-11-20 22:00:00")
+    witness = _late_witness(created="2026-11-20 21:30:00")
+    row = ingest_qc(candidate, plan, backtest, chart, _live_benchmark("2026-11-12", 9),
+                    witness=witness)
+    assert row == ingest_qc(candidate, plan, backtest, chart, witness["benchmark"])
+    assert row["period_end"] == "2026-11-20"
+
+
+def test_ingest_qc_refuses_a_witness_launched_after_a_benchmark_that_cannot_read():
+    # Le temoin lance apres la candidate ne dit rien de ce qu'elle a lu a son lancement.
+    candidate, plan, _, chart = _late_passage()
+    backtest = _backtest(plan, created="2026-11-20 22:00:00")
+    with pytest.raises(ValueError, match="was launched after the candidate"):
+        ingest_qc(candidate, plan, backtest, chart, _live_benchmark("2026-11-12", 9),
+                  witness=_late_witness(created="2026-11-20 22:30:00"))
+
+
+def test_ingest_qc_keeps_its_own_reading_of_a_repeated_last_close():
+    # La candidate qui lit la seance et la trouve recopiee a mesure une seance non publiee :
+    # un temoin ne la rachete pas.
+    candidate, plan, _, chart = _late_passage()
+    backtest = _backtest(plan, created="2026-11-20 22:00:00")
+    own = _with_end_sample(_live_benchmark("2026-11-12", 9), "2026-11-20", 708.0)
+    with pytest.raises(ValueError, match="quotes a market, it is its own witness"):
+        ingest_qc(candidate, plan, backtest, chart, own,
+                  witness=_late_witness(created="2026-11-20 21:30:00"))
+
+
 def test_ingest_qc_refuses_a_passage_without_its_benchmark():
     # Sans temoin, la fraicheur des seances ne se mesure pas : le passage ne s'accepte pas.
     candidate, plan, backtest, chart = _passage_273d04de()
