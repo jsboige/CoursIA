@@ -162,8 +162,12 @@ def guard_applies(guard: Guard, changed: list[str]) -> bool:
 
 
 def _run_diff(base_ref: str) -> subprocess.CompletedProcess:
+    # `core.quotePath=false` : sans lui, un chemin non ASCII sort cite
+    # (`Cr\303\251ateur...ipynb`) et l'aiguillage des gardes ne reconnait plus
+    # le fichier -- un CI plus vert et plus rapide, exactement le faux negatif
+    # que le depot a deja paye (#28809).
     return subprocess.run(
-        ["git", "diff", "--name-only", f"{base_ref}...HEAD"],
+        ["git", "-c", "core.quotePath=false", "diff", "--name-only", f"{base_ref}...HEAD"],
         cwd=REPO_ROOT, capture_output=True, text=True,
         encoding="utf-8", errors="replace",
     )
@@ -327,7 +331,10 @@ def payload_of(log: str) -> str:
 
 
 def git(*args: str) -> subprocess.CompletedProcess:
-    return subprocess.run(["git", *args], cwd=REPO_ROOT,
+    # Le drapeau est ici, pour la famille entiere : `git("diff", "--name-only",
+    # ...)` et `git("diff", "--name-status", ...)` emettent des chemins, et un
+    # chemin cite n'existe pas sur le disque (#28809).
+    return subprocess.run(["git", "-c", "core.quotePath=false", *args], cwd=REPO_ROOT,
                           capture_output=True, text=True, encoding="utf-8", errors="replace")
 
 

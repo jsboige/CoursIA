@@ -47,11 +47,24 @@ _EXTRA_ORGANS = [
     SCRIPTS_ROOT / "ci" / "check_eol_blobs.py",
     SCRIPTS_ROOT / "ci" / "codeql_changed_languages.py",
     SCRIPTS_ROOT / "ci" / "creation_budget.py",
+    SCRIPTS_ROOT / "ci" / "fast_lane.py",
+    SCRIPTS_ROOT / "ci" / "quarto_render_scope.py",
     SCRIPTS_ROOT / "ci" / "regen_quarto_render.py",
     SCRIPTS_ROOT / "ci" / "select_tests.py",
+    SCRIPTS_ROOT / "coordination" / "anti_entropy_register.py",
     SCRIPTS_ROOT / "lean" / "check_added_axioms_cliquet.py",
     SCRIPTS_ROOT / "lean" / "check_grothendieck_readme.py",
 ]
+
+# #28809 : `anti_entropy_register.py` declare ses commandes en TUPLES, executees
+# par un runner local. L'identite publique de l'instrument derive du litteral
+# (`git:<commande>`) : y ajouter le drapeau romprait la serie deja publiee. Le
+# contrat est donc porte par le runner. Le test n'accorde l'exemption que si le
+# corps du runner injecte VRAIMENT le drapeau -- et rougit sinon, en nommant le
+# runner : retirer l'injection ne peut pas laisser le fichier en faux vert.
+_INJECTING_RUNNERS = {
+    "anti_entropy_register.py": "_run",
+}
 ACCENTED = "Créateur de mail personnalisé.ipynb"
 
 
@@ -169,10 +182,41 @@ def _strings_of(node):
 
 
 def _git_lists(tree):
-    """Listes Python dont le premier element est la chaine "git"."""
+    """Listes et tuples Python dont le premier element est la chaine "git".
+
+    Le tuple compte autant que la liste : `anti_entropy_register.py` declare
+    ses commandes en tuples (#28809), et un invariant qui ne lit que les
+    listes ne voit pas la moitie des appels.
+    """
     for node in ast.walk(tree):
-        if isinstance(node, ast.List) and _string_elements(node)[:1] == ["git"]:
+        if isinstance(node, (ast.List, ast.Tuple)) and _string_elements(node)[:1] == ["git"]:
             yield node
+
+
+def _direct_subprocess_argvs(tree):
+    """Identite des noeuds passes en position d'argv a `subprocess.<f>`.
+
+    Un litteral donne directement a `subprocess.run([...])` ne passe par
+    aucun runner : rien ne peut injecter le drapeau a sa place.
+    """
+    marked = set()
+    for node in ast.walk(tree):
+        if (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
+                and isinstance(node.func.value, ast.Name)
+                and node.func.value.id == "subprocess" and node.args):
+            marked.add(id(node.args[0]))
+    return marked
+
+
+def _runner_injects(tree, helper_name: str) -> bool:
+    """Le corps du runner porte-t-il litteralement `core.quotePath=false` ?"""
+    for node in ast.walk(tree):
+        if isinstance(node, ast.FunctionDef) and node.name == helper_name:
+            for sub in ast.walk(node):
+                if (isinstance(sub, ast.Constant)
+                        and str(sub.value).strip().lower() == "core.quotepath=false"):
+                    return True
+    return False
 
 
 def _helper_git_list(tree, helper_name):
@@ -215,11 +259,23 @@ def _safe(elements):
 def test_path_emitting_git_calls_disable_path_quoting(path):
     """Aucun `git` qui emet des chemins ne doit citer les chemins non ASCII."""
     tree = ast.parse(path.read_text(encoding="utf-8"))
+    direct = _direct_subprocess_argvs(tree)
+    runner = _INJECTING_RUNNERS.get(path.name)
+    runner_safe = bool(runner) and _runner_injects(tree, runner)
     offenders = []
     for lst in _git_lists(tree):
         elements = _string_elements(lst)
         if any(a in elements for a in PATH_EMITTING_ARGS) and not _safe(elements):
-            offenders.append(f"liste littérale ligne {lst.lineno}")
+            # Un litteral execute par un runner qui injecte le drapeau est
+            # couvert par ce runner -- mais seulement s'il injecte VRAIMENT :
+            # l'exemption se mesure sur le corps du runner a chaque passage,
+            # jamais sur son nom. Un litteral donne directement a subprocess
+            # ne passe par aucun runner, et reste un defaut.
+            if runner_safe and id(lst) not in direct:
+                continue
+            offenders.append(f"litteral ligne {lst.lineno}")
+    if runner and not runner_safe:
+        offenders.append(f"runner `{runner}()` sans core.quotePath=false")
     # helper `git(*args)` : le drapeau doit etre dans le List du helper
     helper = _helper_git_list(tree, "git")
     if helper is not None and _helper_calls_emitting_paths(tree, "git"):
