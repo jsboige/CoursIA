@@ -62,8 +62,12 @@ _SKIP_DIRS = {"__pycache__", "venv", ".venv", "node_modules"}
 
 def _invariant_files():
     """Tout `.py` des organes de carnets, des repertoires vises et de la racine."""
-    files = sorted(ORGANS_DIR.glob("*.py"))
-    for base in _INVARIANT_DIRS:
+    # `scripts/notebook_tools` est parcouru EN ENTIER, sous-repertoires compris :
+    # un balayage de la seule racine laissait passer `tests/` -- ou un temoin
+    # negatif a trouve deux appels fautifs le 03/12. Un invariant qui s'arrete
+    # a un niveau est la meme faute que la liste de noms, un cran plus bas.
+    files = []
+    for base in [ORGANS_DIR, *_INVARIANT_DIRS]:
         if base.exists():
             files.extend(sorted(
                 p for p in base.rglob("*.py")
