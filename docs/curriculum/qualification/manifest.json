@@ -98,8 +98,8 @@
             "exercices": 3,
             "cellules_code": 12,
             "cellules_md": 34,
-            "prose_chars": 19641,
-            "densite": 1636,
+            "prose_chars": 19802,
+            "densite": 1650,
             "densite_plancher": 1200,
             "kernel": ".NET (C#)",
             "exigences": {
