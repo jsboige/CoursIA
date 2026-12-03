@@ -20,7 +20,11 @@ etapes *fausses* a partir d'une trace *bonne*, jamais du code qui leve.
 """
 from __future__ import annotations
 
+import copy
+import random
+import re
 import sys
+from collections import deque
 from pathlib import Path
 
 import pytest
@@ -32,6 +36,8 @@ sys.path.insert(0, str(_SUDOKU / "scripts"))
 
 from dlx_certificates import solve_certificate  # noqa: E402
 from inference_trace import (  # noqa: E402
+    _RECTANGLES,
+    _peers,
     InferenceSolver,
     Step,
     Trace,
@@ -40,6 +46,7 @@ from inference_trace import (  # noqa: E402
     parse_grid,
     verify_trace,
 )
+from path_profile import support  # noqa: E402
 
 PUZZLES = _SUDOKU / "Puzzles"
 
@@ -594,3 +601,861 @@ def test_lot4_corpus_all_accepted_and_wings_fired():
     hard = measure_coverage(_load("Sudoku_gen_difficile.txt", 10))
     assert sum(r.solved_by_inference for r in hard) >= 2, (
         "couverture difficile : >= 2/10 (progression wings, garde lot 4)")
+
+# ---------------------------------------------------------------------------
+# Lot 5 (#27533) : chaine XY et rectangles d'unicite
+#
+# Meme discipline que les lots precedents : motifs sculptes sur une grille
+# vide a candidats pleins, un positif et des temoins par type. Les trois
+# rectangles supposent la solution unique : le lemme qui les fonde est
+# controle sur les solutions du pilote
+# (``test_deadly_pattern_never_without_a_given_corner``), et chaque pas
+# qu'ils tirent sur une grille reelle est verifie par l'oracle.
+# ---------------------------------------------------------------------------
+
+_Cell = tuple[int, int]
+_Keep = list[tuple[int, list[_Cell]]]
+_Exact = list[tuple[_Cell, set[int]]]
+
+_RECT = ((0, 0), (3, 0), (0, 1), (3, 1))     # a cheval sur deux blocs
+_A, _B, _C, _D = _RECT
+
+
+def _lot5_motif(keep: _Keep, exact: _Exact) -> InferenceSolver:
+    """``keep`` : (valeur, cases ou elle reste candidate) ; ``exact`` :
+    (case, candidats exacts), appliques ensuite."""
+    solver = _blank_solver()
+    for value, cells in keep:
+        _keep_only(solver, value, cells)
+    for (r, c), values in exact:
+        solver.cands[r][c] = set(values)
+    return solver
+
+
+def _lot5_state(solver: InferenceSolver) -> tuple:
+    """Etat des candidats, au format attendu par ``path_profile.support``."""
+    return tuple(frozenset(solver.cands[r][c]) for r in range(9) for c in range(9))
+
+
+# -- chaine XY ---------------------------------------------------------------
+
+_CHAIN = [((0, 0), {1, 2}), ((0, 1), {2, 3}), ((1, 1), {3, 4})]
+
+
+def _xy_chain_solver(ones: list[_Cell], far: tuple = (1, 4)) -> InferenceSolver:
+    """Chaine (0,0) {1,2} - (0,1) {2,3} - (1,1) {3,4} - (1,2) {1,4}, z = 1.
+    2, 3 et 4 n'ont d'autres candidatures que les cases de la chaine : aucune
+    autre chaine ne porte sur ces valeurs ; 1 n'est candidat que dans ``ones``."""
+    return _lot5_motif(
+        [(1, ones), (2, [(0, 0), (0, 1)]), (3, [(0, 1), (1, 1)]), (4, [(1, 1), (1, 2)])],
+        _CHAIN + [((1, 2), set(far))])
+
+
+def test_xy_chain_eliminates_z_from_cells_seeing_both_ends() -> None:
+    # (0,2) voit la premiere et la derniere case de la chaine ; (5,5) porte 1
+    # mais ne voit ni l'une ni l'autre.
+    solver = _xy_chain_solver([(0, 0), (1, 2), (0, 2), (5, 5)])
+    before = _lot5_state(solver)
+    step = solver._xy_chain()
+    assert step is not None and step.rule == "xy_chain"
+    assert step.eliminations == [(0, 2, 1)]
+    assert step.premises == (
+        "chaine (0,0) [1, 2] -> (0,1) [2, 3] -> (1,1) [3, 4] -> (1,2) [1, 4] : "
+        "1 elimine des cases visibles des deux extremites")
+    assert 1 in solver.cands[5][5], "hors de portee des deux extremites"
+    assert support(step.rule, step.premises, before) == 4
+
+
+def test_xy_chain_silent_when_no_cell_sees_both_ends() -> None:
+    # meme chaine ; la seule autre case qui porte 1, (5,5), ne voit aucune
+    # extremite : la chaine ne tire rien.
+    solver = _xy_chain_solver([(0, 0), (1, 2), (5, 5)])
+    assert solver._xy_chain() is None
+    assert 1 in solver.cands[5][5], "aucune elimination ne doit survenir"
+
+
+def test_xy_chain_silent_when_the_far_end_misses_z() -> None:
+    solver = _xy_chain_solver([(0, 0), (0, 2), (5, 5)], far=(4, 5))
+    assert solver._xy_chain() is None
+    assert 1 in solver.cands[0][2], "aucune elimination ne doit survenir"
+
+
+def test_xy_chain_requires_bivalue_cells() -> None:
+    solver = _xy_chain_solver([(0, 0), (1, 2), (0, 2), (5, 5)])
+    solver.cands[1][1] = {3, 4, 9}      # un maillon a trois candidats
+    assert solver._xy_chain() is None
+    assert 1 in solver.cands[0][2], "aucune elimination ne doit survenir"
+
+
+def test_xy_chain_is_not_a_naked_pair() -> None:
+    # deux cases de memes candidats : l'affaire de ``naked_pair`` ; une chaine
+    # XY compte au moins trois cases.
+    solver = _lot5_motif([(1, [(0, 0), (0, 1), (0, 2)])],
+                         [((0, 0), {1, 2}), ((0, 1), {1, 2})])
+    assert solver._xy_chain() is None
+    assert 1 in solver.cands[0][2], "aucune elimination ne doit survenir"
+
+
+# -- Unique Rectangle --------------------------------------------------------
+
+
+@pytest.mark.parametrize("kind,exact,keep,expected,spared", [
+    # type 1 : trois coins serres ; le quatrieme quitte 1 et 2
+    (1, [(_A, {1, 2}), (_B, {1, 2}), (_C, {1, 2}), (_D, {1, 2, 3})],
+     [(1, list(_RECT)), (2, list(_RECT)), (3, [_D, (7, 7)])],
+     [(3, 1, 1), (3, 1, 2)], ((7, 7), 3)),
+    # type 2 : deux coins laches alignes portent {1, 2, 3} ; l'un vaut 3
+    (2, [(_A, {1, 2}), (_B, {1, 2}), (_C, {1, 2, 3}), (_D, {1, 2, 3})],
+     [(1, list(_RECT)), (2, list(_RECT)), (3, [_C, _D, (2, 1), (7, 7)])],
+     [(2, 1, 3)], ((7, 7), 3)),
+    # type 5 : trois coins laches portent {1, 2, 3} ; l'un vaut 3
+    (5, [(_A, {1, 2, 3}), (_B, {1, 2, 3}), (_C, {1, 2, 3}), (_D, {1, 2})],
+     [(1, list(_RECT)), (2, list(_RECT)), (3, [_A, _B, _C, (1, 0), (2, 1)])],
+     [(1, 0, 3)], ((2, 1), 3)),
+    # type 6 : deux coins serres en diagonale valent 1
+    (6, [(_A, {1, 2}), (_B, {1, 2, 3}), (_C, {1, 2, 3}), (_D, {1, 2})],
+     [(1, list(_RECT)), (2, list(_RECT)), (3, [_B, _C])],
+     [(0, 0, 2), (3, 1, 2)], ((3, 0), 3)),
+], ids=["type1", "type2", "type5", "type6"])
+def test_unique_rectangle_types(kind: int, exact: _Exact, keep: _Keep,
+                                expected: list, spared: tuple) -> None:
+    """Quatre types sur le rectangle (0,0) (3,0) (0,1) (3,1), valeurs 1 et 2.
+    ``spared`` : une case qui ne voit pas tous les coins du motif et garde sa
+    valeur 3."""
+    solver = _lot5_motif(keep, exact)
+    before = _lot5_state(solver)
+    step = solver._unique_rectangle()
+    assert step is not None and step.rule == "unique_rectangle"
+    assert step.eliminations == expected
+    assert f", type {kind} :" in step.premises
+    assert spared[1] in solver.cands[spared[0][0]][spared[0][1]]
+    assert support(step.rule, step.premises, before) == 4
+
+
+@pytest.mark.parametrize("exact,keep,spared", [
+    # type 2 : (3,1) porte un autre extra que (0,1)
+    ([(_A, {1, 2}), (_B, {1, 2}), (_C, {1, 2, 3}), (_D, {1, 2, 4})],
+     [(1, list(_RECT) + [(1, 1)]), (2, list(_RECT) + [(1, 1)]),
+      (3, [_C, (2, 1), (7, 7)]), (4, [_D])], (2, 1)),
+    # type 5 : (0,1) porte un autre extra que (0,0) et (3,0)
+    ([(_A, {1, 2, 3}), (_B, {1, 2, 3}), (_C, {1, 2, 4}), (_D, {1, 2})],
+     [(1, list(_RECT)), (2, list(_RECT)),
+      (3, [_A, _B, (1, 0), (2, 1)]), (4, [_C])], (1, 0)),
+], ids=["type2", "type5"])
+def test_unique_rectangle_types_2_and_5_silent_when_extras_differ(
+        exact: _Exact, keep: _Keep, spared: _Cell) -> None:
+    # Dans le temoin du type 2, 1 et 2 ont une autre place ((1,1)) dans la
+    # colonne des deux coins laches : le type 4 ne prend pas le relais.
+    solver = _lot5_motif(keep, exact)
+    assert solver._unique_rectangle() is None
+    assert 3 in solver.cands[spared[0]][spared[1]], "aucune elimination ne doit survenir"
+
+
+def test_unique_rectangle_type3_removes_extras_from_the_rest_of_the_line() -> None:
+    # (0,0) {1,2,3} et (0,1) {1,2,4} : deux coins laches alignes. Avec (0,5)
+    # {3, 4}, les trois cases de la ligne 0 valent {3, 4} plus l'une de 1, 2.
+    exact = [(_A, {1, 2, 3}), (_B, {1, 2}), (_C, {1, 2, 4}), (_D, {1, 2}),
+             ((0, 5), {3, 4})]
+    keep = [(1, list(_RECT)), (2, list(_RECT)),
+            (3, [_A, (0, 5), (0, 2)]), (4, [_C, (0, 5), (0, 2)])]
+    solver = _lot5_motif(keep, exact)
+    before = _lot5_state(solver)
+    step = solver._unique_rectangle()
+    assert step is not None and step.eliminations == [(0, 2, 3), (0, 2, 4)]
+    assert ("type 3 : (0,0) (0,1) portent [1, 2] et [3, 4], avec (0,5) : [3, 4]"
+            in step.premises)
+    assert support(step.rule, step.premises, before) == 5
+
+
+def test_unique_rectangle_type3_silent_when_the_third_cell_carries_more() -> None:
+    # (0,5) porte {3, 4, 5} : les trois cases ne valent pas {3, 4} plus une
+    # valeur. 1 et 2 ont par ailleurs d'autres places dans la ligne et dans le
+    # bloc : le type 4 ne prend pas le relais. (0,2) garde ses candidats.
+    exact = [(_A, {1, 2, 3}), (_B, {1, 2}), (_C, {1, 2, 4}), (_D, {1, 2}),
+             ((0, 5), {3, 4, 5})]
+    keep = [(1, list(_RECT) + [(0, 8), (2, 2)]),
+            (2, list(_RECT) + [(0, 8), (2, 2)]),
+            (3, [_A, (0, 5), (0, 2)]), (4, [_C, (0, 5), (0, 2)]), (5, [(0, 5)])]
+    solver = _lot5_motif(keep, exact)
+    before = _lot5_state(solver)
+    assert {3, 4} <= solver.cands[0][2]
+    assert solver._unique_rectangle() is None
+    assert _lot5_state(solver) == before, "aucune elimination ne doit survenir"
+
+
+@pytest.mark.parametrize("ones,twos,expected", [
+    # ligne et bloc : 1 n'a d'autre place qu'en (0,0) et (0,1)
+    ([], [], [(0, 0, 2), (0, 1, 2)]),
+    # le bloc ne confine plus 1 ((2,2)) : la ligne suffit
+    ([(2, 2)], [], [(0, 0, 2), (0, 1, 2)]),
+    # la ligne ne confine plus 1 ((0,7)) : le bloc suffit
+    ([(0, 7)], [], [(0, 0, 2), (0, 1, 2)]),
+    # 1 n'est plus confinee, 2 l'est encore : la lecture inverse s'applique
+    ([(0, 7), (2, 2)], [], [(0, 0, 1), (0, 1, 1)]),
+    # ni 1 ni 2 : rien
+    ([(0, 7), (2, 2)], [(0, 8), (2, 1)], None),
+], ids=["ligne_et_bloc", "ligne_seule", "bloc_seul", "valeur_inverse", "aucune"])
+def test_unique_rectangle_type4_needs_one_confined_unit(
+        ones: list, twos: list, expected: list | None) -> None:
+    """Type 4 : deux coins laches alignes (0,0) {1,2,3} et (0,1) {1,2,4} ;
+    ``ones`` et ``twos`` sont les cases, hors rectangle, ou 1 et 2 ont encore
+    une autre place."""
+    solver = _lot5_motif([(1, list(_RECT) + ones), (2, list(_RECT) + twos),
+                          (3, [_A]), (4, [_C])],
+                         [(_A, {1, 2, 3}), (_B, {1, 2}), (_C, {1, 2, 4}), (_D, {1, 2})])
+    before = _lot5_state(solver)
+    step = solver._unique_rectangle()
+    assert (step.eliminations if step else None) == expected
+    if step is not None:
+        assert ", type 4 :" in step.premises
+        assert support(step.rule, step.premises, before) == 4
+
+
+def test_unique_rectangle_type6_silent_when_a_value_escapes_the_lines() -> None:
+    # 1 en (0,7) puis 2 en (0,8) : hors des deux lignes et des deux colonnes
+    # du rectangle, a chaque lecture.
+    solver = _lot5_motif([(1, list(_RECT) + [(0, 7)]), (2, list(_RECT) + [(0, 8)]),
+                          (3, [_B, _C])],
+                         [(_A, {1, 2}), (_B, {1, 2, 3}), (_C, {1, 2, 3}), (_D, {1, 2})])
+    assert solver._unique_rectangle() is None
+    assert solver.cands[0][0] == {1, 2}, "aucune elimination ne doit survenir"
+
+
+def test_deadly_rectangles_straddle_exactly_two_boxes() -> None:
+    assert len(_RECTANGLES) == 486
+    assert all(len({(r // 3, c // 3) for r, c in rect}) == 2 for rect in _RECTANGLES)
+    assert _RECT in _RECTANGLES
+    for rect in (((0, 0), (1, 0), (0, 1), (1, 1)),        # un seul bloc
+                 ((0, 0), (3, 0), (0, 4), (3, 4))):      # quatre blocs
+        assert rect not in _RECTANGLES
+
+
+@pytest.mark.parametrize("rect", [((0, 0), (1, 0), (0, 1), (1, 1)),
+                                  ((0, 0), (3, 0), (0, 4), (3, 4))],
+                         ids=["un_seul_bloc", "quatre_blocs"])
+def test_uniqueness_rules_silent_outside_a_two_block_rectangle(rect: tuple) -> None:
+    """Le motif mortel n'existe qu'a cheval sur exactement deux blocs : dans
+    un seul bloc, quatre cases n'ont que deux valeurs -- impossible dans une
+    solution ; sur quatre blocs, l'echange ne donne pas une seconde solution.
+    Les trois techniques ignorent ces rectangles."""
+    a, b, c, d = rect
+    solver = _lot5_motif([(1, list(rect)), (2, list(rect)), (3, [d, (7, 7)])],
+                         [(a, {1, 2}), (b, {1, 2}), (c, {1, 2}), (d, {1, 2, 3})])
+    assert solver._unique_rectangle() is None
+    assert solver.cands[d[0]][d[1]] == {1, 2, 3}
+    solver = _lot5_motif([(1, list(rect)), (2, list(rect)), (3, [d]), (4, [b]), (5, [c])],
+                         [(a, {1, 2}), (b, {1, 2, 4}), (c, {1, 2, 5}), (d, {1, 2, 3})])
+    assert solver._hidden_rectangle() is None
+    solver = _lot5_ar([(a, 1), (d, 1), (b, 2)])
+    solver.cands[c[0]][c[1]] = {2, 5}
+    assert solver._avoidable_rectangle() is None
+    assert 2 in solver.cands[c[0]][c[1]], "aucune elimination ne doit survenir"
+
+
+# -- Hidden Rectangle --------------------------------------------------------
+
+_HR = [(_A, {1, 2}), (_B, {1, 2, 4}), (_C, {1, 2, 5}), (_D, {1, 2, 3})]
+
+
+def _hidden_rectangle_solver(other_ones: list, other_twos: list) -> InferenceSolver:
+    """(0,0) serre {1, 2} ; son diagonal (3,1) porte {1, 2, 3}. Hors rectangle,
+    1 et 2 n'ont d'autres places que ``other_ones`` et ``other_twos``."""
+    return _lot5_motif([(1, list(_RECT) + other_ones),
+                        (2, list(_RECT) + other_twos),
+                        (3, [_D]), (4, [_B]), (5, [_C])], _HR)
+
+
+@pytest.mark.parametrize("other_ones,other_twos,expected", [
+    # 1 n'a d'autre place, dans la ligne et la colonne de (3,1), qu'en (3,1)
+    # ou un coin adjacent : (3,1) ne vaut pas 2
+    ([], [], [(3, 1, 2)]),
+    # 1 a une autre place en colonne ((7,1)) : la lecture inverse s'applique,
+    # 2 est confinee, (3,1) ne vaut pas 1
+    ([(7, 1)], [], [(3, 1, 1)]),
+    # 2 a une autre place en ligne ((3,7)) : la premiere lecture conclut
+    ([], [(3, 7)], [(3, 1, 2)]),
+    # ni 1 ni 2 : rien
+    ([(7, 1)], [(3, 7)], None),
+], ids=["1_confinee", "1_en_colonne", "2_en_ligne", "aucune"])
+def test_hidden_rectangle_removes_the_other_value_from_the_diagonal(
+        other_ones: list, other_twos: list, expected: list | None) -> None:
+    solver = _hidden_rectangle_solver(other_ones, other_twos)
+    before = _lot5_state(solver)
+    step = solver._hidden_rectangle()
+    assert (step.eliminations if step else None) == expected
+    if step is None:
+        assert solver.cands[3][1] == {1, 2, 3}, "aucune elimination ne doit survenir"
+    else:
+        assert "bi-valeur" in step.premises
+        assert support(step.rule, step.premises, before) == 4
+
+
+# -- Avoidable Rectangle -----------------------------------------------------
+
+
+def _lot5_ar(resolved: list, given_corner: bool = False) -> InferenceSolver:
+    """Coins resolus par l'inference sur une grille sans indice : la grille
+    d'origine est vide, sauf (0,0) quand ``given_corner``."""
+    solver = _blank_solver()
+    solver.puzzle = ("1" if given_corner else "0") + "0" * 80
+    for (r, c), value in resolved:
+        solver.grid[r][c] = value
+        solver.cands[r][c] = set()
+    return solver
+
+
+def test_avoidable_rectangle_type1_removes_q_from_the_fourth_corner() -> None:
+    # (0,0) et (3,1) valent 1, (3,0) vaut 2 : le motif complet exigerait 2 en
+    # (0,1), et la grille aurait une seconde solution.
+    resolved = [(_A, 1), (_D, 1), (_B, 2)]
+    solver = _lot5_ar(resolved)
+    solver.cands[0][1] = {2, 5}
+    before = _lot5_state(solver)
+    step = solver._avoidable_rectangle()
+    assert step is not None and step.rule == "avoidable_rectangle"
+    assert step.eliminations == [(0, 1, 2)]
+    assert support(step.rule, step.premises, before) == 4
+    # un coin indice : l'echange changerait l'enonce, l'argument tombe
+    solver = _lot5_ar(resolved, given_corner=True)
+    solver.cands[0][1] = {2, 5}
+    assert solver._avoidable_rectangle() is None
+    assert 2 in solver.cands[0][1], "aucune elimination ne doit survenir"
+    # les diagonaux portent deux valeurs : ce n'est pas le motif
+    solver = _lot5_ar([(_A, 1), (_B, 2), (_D, 3)])
+    solver.cands[0][1] = {2, 5}
+    assert solver._avoidable_rectangle() is None
+
+
+def _avoidable_type2(corner_c: set, corner_d: set, resolved: list,
+                     given_corner: bool = False) -> InferenceSolver:
+    """(0,0) et (3,0) resolus ; (0,1) et (3,1) vides, candidats imposes."""
+    solver = _lot5_ar(resolved, given_corner)
+    _keep_only(solver, 3, [_C, _D, (2, 1), (7, 7)])
+    solver.cands[0][1] = set(corner_c)
+    solver.cands[3][1] = set(corner_d)
+    return solver
+
+
+def test_avoidable_rectangle_type2_removes_the_common_extra() -> None:
+    # (0,0) = 1 et (3,0) = 2 : le motif complet demanderait 2 en (0,1) et 1
+    # en (3,1). Les deux coins vides portent en outre 3 : l'un d'eux vaut 3,
+    # retire des cases qui les voient tous deux ((2,1) ; (7,7) n'en voit aucun).
+    resolved = [(_A, 1), (_B, 2)]
+    solver = _avoidable_type2({2, 3}, {1, 3}, resolved)
+    before = _lot5_state(solver)
+    step = solver._avoidable_rectangle()
+    assert step is not None and step.eliminations == [(2, 1, 3)]
+    assert 3 in solver.cands[7][7], "ne voit pas les deux coins vides"
+    assert support(step.rule, step.premises, before) == 4
+    # extras differents, valeur du motif absente, coin indice, valeurs egales
+    for solver in (_avoidable_type2({2, 3}, {1, 3, 4}, resolved),
+                   _avoidable_type2({3, 4}, {1, 3}, resolved),
+                   _avoidable_type2({2, 3}, {1, 3}, resolved, given_corner=True),
+                   _avoidable_type2({1, 3}, {1, 3}, [(_A, 1), (_B, 1)])):
+        assert solver._avoidable_rectangle() is None
+        assert 3 in solver.cands[2][1], "aucune elimination ne doit survenir"
+
+
+# -- lemme du rectangle mortel, sur les solutions du pilote ------------------
+
+
+def test_deadly_pattern_never_without_a_given_corner() -> None:
+    """Controle reel du lemme de ``_deadly_rectangles`` sur les solutions
+    uniques des six corpus du pilote : aucun rectangle a cheval sur deux
+    blocs n'y prend deux valeurs sans coin indice -- l'echange donnerait une
+    seconde solution, que l'oracle ne trouve pas. Le motif avec un coin indice
+    s'y rencontre (mesure du 02/12 : 1917 rectangles), ainsi que le rectangle
+    a quatre blocs sans indice (366), qui n'est pas mortel."""
+    four_blocks = [((r1, c1), (r2, c1), (r1, c2), (r2, c2))
+                   for r1 in range(9) for r2 in range(r1 + 1, 9)
+                   for c1 in range(9) for c2 in range(c1 + 1, 9)
+                   if r1 // 3 != r2 // 3 and c1 // 3 != c2 // 3]
+    assert len(four_blocks) == 729
+    forbidden: list[str] = []
+    with_given = four_without = 0
+    for name in ("Sudoku_gen_facile.txt", "Sudoku_gen_moyen.txt",
+                 "Sudoku_gen_difficile.txt", "Sudoku_Easy51.txt",
+                 "Sudoku_hardest.txt", "Sudoku_top95.txt"):
+        for puzzle in _load(name):
+            solution = _solution(puzzle)
+            for rect in _RECTANGLES:
+                if len({solution[9 * r + c] for r, c in rect}) != 2:
+                    continue
+                if any(puzzle[9 * r + c] not in "0." for r, c in rect):
+                    with_given += 1
+                else:
+                    forbidden.append(f"{name} : {puzzle} {rect}")
+            for rect in four_blocks:
+                if (len({solution[9 * r + c] for r, c in rect}) == 2 and all(
+                        puzzle[9 * r + c] in "0." for r, c in rect)):
+                    four_without += 1
+    assert not forbidden, f"rectangle mortel sans coin indice : {forbidden[:3]}"
+    assert with_given > 0, "le controle doit rencontrer le motif avec coin indice"
+    assert four_without > 0, "le rectangle a quatre blocs sans indice doit se rencontrer"
+
+
+# -- garde d'integration sur les grilles reelles -----------------------------
+
+
+# Ordre fige au lot 5 : ne depend pas des ajouts ulterieurs a RULE_ORDER.
+_LOT5_RULES = ("naked_single", "hidden_single", "naked_pair", "naked_triple",
+               "naked_quad", "hidden_pair", "hidden_triple", "hidden_quad",
+               "pointing_pair", "locked_claiming", "x_wing", "swordfish",
+               "jellyfish", "xy_wing", "xyz_wing", "xy_chain",
+               "unique_rectangle", "hidden_rectangle", "avoidable_rectangle")
+
+
+def test_lot5_corpus_all_accepted_and_chain_and_rectangle_fired() -> None:
+    """Garde d'integration du lot 5 : toutes les traces des trois corpus
+    generes restent acceptees par l'oracle (30/30), la chaine XY et l'Unique
+    Rectangle tirent, et la couverture PROGRESSE par rapport au lot 4 (mesure
+    #27533 lot 5) : moyen 6/10 -> 9/10, difficile 2/10 -> 6/10."""
+    fired: set[str] = set()
+    for name, minimum in (("Sudoku_gen_facile.txt", 10), ("Sudoku_gen_moyen.txt", 9),
+                          ("Sudoku_gen_difficile.txt", 6)):
+        rows = measure_coverage(_load(name, 10), rules=_LOT5_RULES)
+        assert all(row.trace_accepted for row in rows), (
+            f"{name} : etape(s) invalide(s) apres le lot 5")
+        assert sum(row.solved_by_inference for row in rows) >= minimum, (
+            f"{name} : couverture attendue >= {minimum}/10 apres le lot 5")
+        for row in rows:
+            fired.update(row.rules_used)
+    assert {"xy_chain", "unique_rectangle"} <= fired, (
+        "la chaine XY et l'Unique Rectangle du lot 5 doivent tirer sur le corpus")
+
+
+# ---------------------------------------------------------------------------
+# Lot 6 (#27533) : paires distantes et chaine X
+#
+# Deux chaines sans hypothese d'unicite, jouees avant les trois rectangles.
+# Meme discipline : motifs sculptes sur une grille vide a candidats pleins,
+# puis garde d'integration sur les grilles reelles. Ces motifs ne sont pas des
+# grilles satisfaisables (une valeur manque dans certaines unites) : ils
+# fixent la logique locale de chaque regle. La portee du temoin que chaque
+# regle retient par etat logique est bornee ici par deux proprietes semees,
+# avec une reference exhaustive.
+# ---------------------------------------------------------------------------
+
+_CELL_RE = re.compile(r"\((\d),(\d)\)")
+_Weak = dict[_Cell, list[_Cell]]
+_Strong = dict[_Cell, set[_Cell]]
+
+
+def _cells_of(premises: str) -> list[_Cell]:
+    """Cases citees dans des premisses, au format ``(ligne,colonne)``."""
+    return [(int(r), int(c)) for r, c in _CELL_RE.findall(premises)]
+
+
+def _sees_both_ends(path: list[_Cell], cell: _Cell) -> bool:
+    return cell in set(_peers(*path[0])) & set(_peers(*path[-1]))
+
+
+# -- paires distantes --------------------------------------------------------
+
+
+def _pair_group(cells: list[_Cell], pair: set[int]) -> _Exact:
+    return [(cell, set(pair)) for cell in cells]
+
+
+def test_remote_pairs_eliminate_both_values() -> None:
+    # (0,0) et (4,8) sont a trois liens : valeurs opposees. (0,8) et (4,0)
+    # voient l'une et l'autre ; (5,5) ne voit ni l'une ni l'autre.
+    chain = [(0, 0), (0, 4), (4, 4), (4, 8)]
+    solver = _lot5_motif([], _pair_group(chain, {1, 2})
+                         + [((0, 8), {1, 2, 5}), ((4, 0), {1, 2, 5})])
+    before = _lot5_state(solver)
+    step = solver._remote_pairs()
+    assert step is not None and step.rule == "remote_pairs"
+    assert step.premises == "chaine (0,0) (0,4) (4,4) (4,8) valeurs [1, 2]"
+    assert step.eliminations == [(0, 8, 1), (0, 8, 2), (4, 0, 1), (4, 0, 2)]
+    assert solver.cands[0][8] == {5} and solver.cands[4][0] == {5}
+    assert all(solver.cands[r][c] == {1, 2} for r, c in chain)
+    assert {1, 2} <= solver.cands[5][5], "hors de portee des deux extremites"
+    assert support(step.rule, step.premises, before) == 4
+
+
+def test_remote_pairs_require_a_complete_chain() -> None:
+    # deux liens seulement : (0,0) et (4,4) portent la meme valeur, (0,8) ne
+    # voit pas (4,4).
+    chain = [(0, 0), (0, 4), (4, 4)]
+    solver = _lot5_motif([], _pair_group(chain, {1, 2}) + [((0, 8), {1, 2, 5})])
+    before = _lot5_state(solver)
+    assert solver._remote_pairs() is None
+    assert _lot5_state(solver) == before, "aucune elimination ne doit survenir"
+
+
+def test_remote_pairs_require_matching_bivalue_cells() -> None:
+    chain = [((0, 0), {1, 2}), ((0, 4), {1, 2}),
+             ((4, 4), {1, 3}), ((4, 8), {1, 2})]
+    solver = _lot5_motif([], chain + [((0, 8), {1, 2, 5})])
+    assert solver._remote_pairs() is None
+    assert solver.cands[0][8] == {1, 2, 5}, "aucune elimination ne doit survenir"
+
+
+def test_remote_pairs_require_bivalue_intermediate_cell() -> None:
+    chain = [((0, 0), {1, 2}), ((0, 4), {1, 2, 3}),
+             ((4, 4), {1, 2}), ((4, 8), {1, 2})]
+    solver = _lot5_motif([], chain + [((0, 8), {1, 2, 5})])
+    assert solver._remote_pairs() is None
+    assert solver.cands[0][8] == {1, 2, 5}, "aucune elimination ne doit survenir"
+
+
+def test_remote_pairs_require_an_odd_distance() -> None:
+    # Quatre cases, quatre liens : (0,0) et (4,4) portent la meme valeur, et
+    # (0,4) et (4,0) aussi. (2,2) ne voit que (0,0) parmi les cases du cycle.
+    ring = [(0, 0), (0, 4), (4, 4), (4, 0)]
+    solver = _lot5_motif([], _pair_group(ring, {1, 2}) + [((2, 2), {1, 2, 5})])
+    assert solver._remote_pairs() is None
+    assert solver.cands[2][2] == {1, 2, 5}, "aucune elimination ne doit survenir"
+
+
+def test_remote_pairs_leave_two_seeing_cells_to_naked_pair() -> None:
+    # Deux cases bi-valeur qui se voient : une paire nue, jouee plus tot.
+    solver = _lot5_motif([], [((0, 0), {1, 2}), ((0, 4), {1, 2}),
+                              ((0, 8), {1, 2, 5})])
+    assert solver._remote_pairs() is None
+    assert solver.cands[0][8] == {1, 2, 5}
+    step = solver._naked_pair()
+    assert step is not None and step.rule == "naked_pair"
+    assert solver.cands[0][8] == {5}
+
+
+def _pair_motif(rng: random.Random, size_max: int) -> tuple[InferenceSolver, set[int]]:
+    """Cases bi-valeur d'une meme paire posees au hasard ; les autres cases
+    perdent la paire, perdent l'une de ses valeurs, ou gardent tout."""
+    solver = _blank_solver()
+    a, b = sorted(rng.sample(range(1, 10), 2))
+    pair = {a, b}
+    cells = [(r, c) for r in range(9) for c in range(9)]
+    rng.shuffle(cells)
+    n = rng.randrange(4, size_max)
+    for (r, c) in cells[n:]:
+        k = rng.random()
+        if k < 0.35:
+            solver.cands[r][c] -= pair
+        elif k < 0.55:
+            solver.cands[r][c].discard(rng.choice((a, b)))
+    for (r, c) in cells[:n]:
+        solver.cands[r][c] = set(pair)
+    return solver, pair
+
+
+def _distances(start: _Cell, links: dict[_Cell, list[_Cell]]) -> dict[_Cell, int]:
+    """Nombre de liens de ``start`` a chaque case de sa composante."""
+    dist = {start: 0}
+    queue = deque([start])
+    while queue:
+        cur = queue.popleft()
+        for nxt in links[cur]:
+            if nxt not in dist:
+                dist[nxt] = dist[cur] + 1
+                queue.append(nxt)
+    return dist
+
+
+def _pair_reference(solver: InferenceSolver, pair: set[int]) -> tuple[bool, int]:
+    """(graphe de la paire bipartite ?, nombre de couples de cases du groupe a
+    distance impaire d'au moins trois liens, dont une case hors groupe portant
+    l'une des deux valeurs voit les deux)."""
+    members = {(r, c) for r in range(9) for c in range(9)
+               if solver.cands[r][c] == pair}
+    links = {x: sorted(set(_peers(*x)) & members) for x in members}
+    carriers = {(r, c) for r in range(9) for c in range(9)
+                if (r, c) not in members and solver.cands[r][c] & pair}
+    bipartite = True
+    done: set[_Cell] = set()
+    couples = 0
+    for s in sorted(members):
+        dist = _distances(s, links)
+        if s not in done:
+            # bipartite : chaque lien joint deux cases dont les distances
+            # d'une meme origine different exactement d'un
+            done.update(dist)
+            bipartite = bipartite and all(
+                abs(dist[x] - dist[y]) == 1 for x in dist for y in links[x])
+        for e, d in dist.items():
+            if d >= 3 and d % 2 == 1 and set(_peers(*s)) & set(_peers(*e)) & carriers:
+                couples += 1
+    return bipartite, couples
+
+
+def test_remote_pairs_find_each_elimination_of_a_bipartite_state() -> None:
+    """Portee mesuree de ``_remote_pairs``. Sur un etat dont le graphe d'une
+    paire est bipartite -- tout etat satisfaisable l'est --, la regle tire
+    chaque fois qu'une elimination existe, et jamais sans. Chaque pas rendu
+    est une chaine du groupe. Semence fixee, portee bornee."""
+    rng = random.Random(27533)
+    fired = quiet = 0
+    for _ in range(400):
+        solver, pair = _pair_motif(rng, size_max=24)
+        bipartite, couples = _pair_reference(solver, pair)
+        if not bipartite:
+            continue
+        step = copy.deepcopy(solver)._remote_pairs()
+        assert (step is not None) == (couples > 0), (sorted(pair), couples)
+        if step is None:
+            quiet += 1
+            continue
+        fired += 1
+        path = _cells_of(step.premises)
+        assert len(path) >= 4 and len(set(path)) == len(path), step.premises
+        assert all(solver.cands[r][c] == pair for r, c in path), step.premises
+        assert all(path[i + 1] in _peers(*path[i]) for i in range(len(path) - 1))
+        assert step.eliminations
+        assert all(v in pair and (r, c) not in path
+                   and solver.cands[r][c] != pair and _sees_both_ends(path, (r, c))
+                   for (r, c, v) in step.eliminations), step.premises
+    assert fired >= 10, "le controle doit rencontrer des etats ou la regle tire"
+    assert quiet >= 20, "le controle doit rencontrer des etats sans elimination"
+
+
+# -- chaine X ----------------------------------------------------------------
+
+
+def test_x_chain_eliminates_from_common_peers() -> None:
+    # (0,0) - ligne 0 - (0,4) - colonne 4 - (4,4) - ligne 4 - (4,1) : liens
+    # fort, faible, fort. (1,1) voit (0,0) et (4,1) ; (8,8) porte 1 sans voir
+    # aucune extremite.
+    cells = [(0, 0), (1, 1), (4, 1), (4, 4), (0, 4), (8, 8)]
+    solver = _lot5_motif([(1, cells)], [])
+    before = _lot5_state(solver)
+    step = solver._x_chain()
+    assert step is not None and step.rule == "x_chain"
+    assert step.premises == "chaine (0,0) (0,4) (4,4) (4,1) valeur 1"
+    assert step.eliminations == [(1, 1, 1)]
+    assert 1 in solver.cands[8][8], "hors de portee des deux extremites"
+    assert all(1 in solver.cands[r][c] for r, c in cells if (r, c) != (1, 1))
+    assert support(step.rule, step.premises, before) == 4
+
+
+def test_x_chain_silent_without_strong_links() -> None:
+    solver = _blank_solver()
+    before = _lot5_state(solver)
+    assert solver._x_chain() is None
+    assert _lot5_state(solver) == before, "aucune elimination ne doit survenir"
+
+
+def test_x_chain_needs_a_strong_link_at_each_end() -> None:
+    # (0,0) - ligne 0 - (0,4) - colonne 4 - (4,4) - ligne 4 - (4,0) ; (8,0)
+    # voit les deux extremites. Une troisieme position de 1 dans la ligne 0,
+    # puis dans la ligne 4, affaiblit le premier puis le dernier lien.
+    cells = [(0, 0), (0, 4), (4, 4), (4, 0), (8, 0)]
+    solver = _lot5_motif([(1, cells)], [])
+    before = _lot5_state(solver)
+    step = solver._x_chain()
+    assert step is not None and step.eliminations == [(8, 0, 1)]
+    assert step.premises == "chaine (0,0) (0,4) (4,4) (4,0) valeur 1"
+    assert support(step.rule, step.premises, before) == 4
+    for extra in ((0, 8), (4, 6)):
+        solver = _lot5_motif([(1, cells + [extra])], [])
+        before = _lot5_state(solver)
+        assert solver._x_chain() is None, extra
+        assert _lot5_state(solver) == before, "aucune elimination ne doit survenir"
+
+
+def test_x_chain_leaves_a_two_cell_link_to_the_locked_candidates() -> None:
+    """Un lien fort entre le depart et l'extremite donne un temoin de deux
+    cases, trop court. L'elimination est celle des candidats verrouilles,
+    jouee plus tot : les deux regles se partagent le travail."""
+    # Bloc : la chaine (1,3) - colonne 3 - (8,3) - bloc - (7,4) - colonne 4 -
+    # (1,4) justifierait de retirer 5 de (1,2), qui voit ses deux extremites.
+    # Mais (1,3) et (1,4) sont les deux seules positions de 5 du bloc (0,1) :
+    # leur lien fort, temoin de deux cases, est atteint le premier. La paire
+    # pointante fait ce retrait (5 confinee a la ligne 1 dans le bloc).
+    cells = [(1, 3), (1, 4), (1, 2), (8, 3), (7, 4)]
+    solver = _lot5_motif([(5, cells)], [])
+    before = _lot5_state(solver)
+    assert solver._x_chain() is None
+    assert _lot5_state(solver) == before, "aucune elimination ne doit survenir"
+    step = solver._pointing_pair()
+    assert step is not None and step.eliminations == [(1, 2, 5)]
+    # Ligne : 5 n'a que (0,0) et (0,2) dans la ligne 0. La chaine
+    # (0,0) - colonne 0 - (4,0) - ligne 4 - (4,2) - colonne 2 - (0,2)
+    # justifierait de retirer 5 de (1,1). Les candidats verrouilles font ce
+    # retrait (5 confinee au bloc (0,0) dans la ligne 0).
+    cells = [(0, 0), (4, 0), (4, 2), (0, 2), (1, 1)]
+    solver = _lot5_motif([(5, cells)], [])
+    before = _lot5_state(solver)
+    assert solver._x_chain() is None
+    assert _lot5_state(solver) == before, "aucune elimination ne doit survenir"
+    step = solver._locked_claiming()
+    assert step is not None and step.eliminations == [(1, 1, 5)]
+
+
+def _value_motif(rng: random.Random, size_max: int) -> tuple[InferenceSolver, int]:
+    """Une valeur garde de quatre a ``size_max`` - 1 positions, posees au hasard."""
+    solver = _blank_solver()
+    value = rng.randrange(1, 10)
+    cells = [(r, c) for r in range(9) for c in range(9)]
+    rng.shuffle(cells)
+    for (r, c) in cells:
+        solver.cands[r][c].discard(value)
+    for (r, c) in cells[:rng.randrange(4, size_max)]:
+        solver.cands[r][c].add(value)
+    return solver, value
+
+
+def _value_links(solver: InferenceSolver, value: int) -> tuple[list[_Cell], _Weak, _Strong]:
+    """Liens faibles (cases visibles) et forts (deux seules positions d'une
+    unite) entre les cases qui portent ``value``."""
+    cells = [(r, c) for r in range(9) for c in range(9) if value in solver.cands[r][c]]
+    members = set(cells)
+    weak = {x: sorted(set(_peers(*x)) & members) for x in cells}
+    strong: _Strong = {x: set() for x in cells}
+    for _, unit in solver._all_units():
+        positions = [x for x in unit if x in members]
+        if len(positions) == 2:
+            strong[positions[0]].add(positions[1])
+            strong[positions[1]].add(positions[0])
+    return cells, weak, strong
+
+
+def _start_is_consistent(start: _Cell, weak: _Weak, strong: _Strong) -> bool:
+    """L'hypothese « le depart ne porte pas la valeur » n'aboutit a aucune
+    contradiction : aucune case n'est a la fois forcee et ecartee."""
+    forced, ruled_out = set(), {start}
+    queue = deque([(start, False)])
+    while queue:
+        cur, is_forced = queue.popleft()
+        for nxt in (strong[cur] if not is_forced else weak[cur]):
+            if is_forced:
+                if nxt not in ruled_out:
+                    ruled_out.add(nxt)
+                    queue.append((nxt, False))
+            elif nxt not in forced:
+                forced.add(nxt)
+                queue.append((nxt, True))
+    return not forced & ruled_out
+
+
+def _assert_alternating_chain(path: list[_Cell], weak: _Weak, strong: _Strong) -> None:
+    assert len(path) >= 4 and len(set(path)) == len(path), path
+    for i in range(len(path) - 1):
+        assert path[i + 1] in (strong if i % 2 == 0 else weak)[path[i]], path
+
+
+def _simple_chain_ends(start: _Cell, weak: _Weak, strong: _Strong,
+                       max_links: int) -> set[_Cell]:
+    """Extremites des chaines simples alternantes partant de ``start`` : au
+    moins trois liens, liens forts aux deux bouts, au plus ``max_links``
+    liens (recherche exhaustive)."""
+    ends: set[_Cell] = set()
+    stack = [(start, (start,))]
+    while stack:
+        cur, path = stack.pop()
+        links = len(path) - 1
+        if links >= 3 and links % 2 == 1:
+            ends.add(path[-1])
+        if links < max_links:
+            for nxt in (strong[cur] if links % 2 == 0 else weak[cur]):
+                if nxt not in path:
+                    stack.append((nxt, path + (nxt,)))
+    return ends
+
+
+_X_CHAIN_MAX_LINKS = 9
+
+
+def test_x_chain_ends_match_the_simple_chains_of_a_consistent_start() -> None:
+    """Portee mesuree de ``_alternating_ends``. Sous un depart qui n'aboutit a
+    aucune contradiction, chaque extremite joignable par une chaine simple
+    d'au plus ``_X_CHAIN_MAX_LINKS`` liens est examinee, sauf celles que
+    relie au depart un lien fort (temoin de deux cases, trop court). Tout
+    temoin retenu, sur un depart quelconque, est une chaine simple, liens
+    forts aux deux bouts. Sur le meme etat, le pas de ``_x_chain`` a cette
+    forme. Semence fixee, portee bornee."""
+    rng = random.Random(27533)
+    fired = consistent = linked = examined = 0
+    for _ in range(100):
+        solver, value = _value_motif(rng, size_max=20)
+        cells, weak, strong = _value_links(solver, value)
+        step = copy.deepcopy(solver)._x_chain()
+        if step is not None:
+            fired += 1
+            path = _cells_of(step.premises)
+            _assert_alternating_chain(path, weak, strong)
+            assert step.eliminations
+            assert all(v == value and (r, c) not in path and _sees_both_ends(path, (r, c))
+                       for (r, c, v) in step.eliminations), step.premises
+        for start in cells:
+            ends = solver._alternating_ends(start, weak, strong)
+            for end, path in ends.items():
+                assert path[0] == start and path[-1] == end
+                _assert_alternating_chain(path, weak, strong)
+            if not _start_is_consistent(start, weak, strong):
+                continue
+            consistent += 1
+            reference = _simple_chain_ends(start, weak, strong, _X_CHAIN_MAX_LINKS)
+            missed = reference - set(ends)
+            assert missed <= strong[start], (value, start, sorted(missed))
+            linked += bool(missed)
+            examined += len(reference & set(ends))
+            for end in set(ends) - reference:
+                assert len(ends[end]) - 1 > _X_CHAIN_MAX_LINKS, (value, start, end)
+    assert fired >= 20, "le controle doit rencontrer des etats ou la regle tire"
+    assert consistent >= 400, "le controle doit rencontrer des departs coherents"
+    assert examined >= 300, "le controle doit rencontrer des extremites examinees"
+    assert linked >= 20, "le controle doit rencontrer le cas du lien fort"
+
+
+# -- selection des regles ----------------------------------------------------
+
+
+def test_solve_plays_only_the_selected_rules() -> None:
+    rules = ("hidden_single", "naked_single")
+    trace = InferenceSolver(EASY).solve(rules=rules)
+    assert trace.steps and all(step.rule in rules for step in trace.steps)
+    only_hidden = InferenceSolver(EASY).solve(rules=("hidden_single",))
+    assert only_hidden.steps and all(step.rule == "hidden_single" for step in only_hidden.steps)
+    with pytest.raises(ValueError, match="regles inconnues"):
+        InferenceSolver(EASY).solve(rules=("hidden_single", "no_such_rule"))
+
+
+# -- garde d'integration sur les grilles reelles -----------------------------
+
+
+def test_lot6_corpus_oracle_and_coverage() -> None:
+    """Ordre courant : toutes les traces des trois corpus generes restent
+    acceptees par l'oracle, la couverture progresse par rapport au lot 5
+    (mesure #27533 lot 6 : difficile 6/10 -> 9/10), et les deux regles du lot
+    tirent."""
+    fired: set[str] = set()
+    for name, minimum in (("Sudoku_gen_facile.txt", 10),
+                          ("Sudoku_gen_moyen.txt", 9),
+                          ("Sudoku_gen_difficile.txt", 9)):
+        rows = measure_coverage(_load(name, 10))
+        assert len(rows) == 10
+        assert all(row.trace_accepted for row in rows), name
+        assert sum(row.solved_by_inference for row in rows) >= minimum, name
+        for row in rows:
+            fired.update(row.rules_used)
+    assert {"remote_pairs", "x_chain"} <= fired, (
+        "les deux regles du lot 6 doivent tirer sur le corpus")
+
+
+def test_lot6_rules_fire_on_pilot_grids_and_the_oracle_accepts() -> None:
+    """Grilles reelles : la 6e grille du corpus difficile porte deux pas de
+    chaine X puis un pas de paires distantes ; la 17e grille du Top95 porte
+    un pas de paires distantes a deux cibles. Les traces sont acceptees."""
+    trace = InferenceSolver(_load("Sudoku_gen_difficile.txt", 6)[5]).solve()
+    assert verify_trace(trace).accepted
+    assert [step.rule for step in trace.steps].count("x_chain") == 2
+    pairs = [step for step in trace.steps if step.rule == "remote_pairs"]
+    assert len(pairs) == 1
+    assert pairs[0].premises == "chaine (3,5) (4,3) (8,3) (8,8) valeurs [2, 9]"
+    assert pairs[0].eliminations == [(3, 8, 2), (3, 8, 9)]
+    trace = InferenceSolver(_load("Sudoku_top95.txt", 17)[16]).solve()
+    assert verify_trace(trace).accepted
+    pairs = [step for step in trace.steps if step.rule == "remote_pairs"]
+    assert len(pairs) == 1
+    assert pairs[0].eliminations == [(0, 2, 4), (0, 2, 6), (1, 4, 4), (1, 4, 6)]
+
+
+def test_hidden_rectangle_fires_on_a_pilot_grid() -> None:
+    """Le Hidden Rectangle ne tire sur aucune des trente grilles generees ; il
+    tire sur des grilles du pilote (mesure : 8 pas sur le Top95). La grille 7
+    en porte un, accepte par l'oracle."""
+    trace = InferenceSolver(_load("Sudoku_top95.txt", 8)[7]).solve()
+    steps = [step for step in trace.steps if step.rule == "hidden_rectangle"]
+    assert len(steps) == 1
+    assert verify_trace(trace).accepted
