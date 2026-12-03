@@ -44,6 +44,15 @@ from measure_checkout_volume import (  # noqa: E402
 
 BIG_BYTES = 6 * 1024 * 1024
 
+# Taille du blob de la fixture *minimale* : le temoin hors ligne porte sur la
+# PRESENCE du blob dans le magasin local, pas sur sa taille. Un blob de 6 Mio
+# fait dependre le temoin du debit du runner (ecriture du pack, lecture de
+# l'inventaire) -- facteur qui n'a rien a voir avec le contrat verifie, et
+# qui rend le verdict dependant du runner. Mesure du 03/12 : le meme temoin
+# bloquait 120 s sur `myia-po-2023-linux-docker-2` (deux tentatives
+# identiques de #29953), le poste etant l'inventaire local de l'organe.
+MINI_BLOB_BYTES = 64 * 1024
+
 # Delai maximal d'un appel git du test : un blocage devient un echec nomme au
 # lieu de figer le job. Ce n'est pas une commodite : le slot CI qui execute
 # ces tests exporte `GIT_HTTP_LOW_SPEED_LIMIT=1` /
@@ -181,7 +190,7 @@ def _clone(source, cible, *args):
     return proc
 
 
-def _make_repo(path):
+def _make_repo(path, blob_bytes=BIG_BYTES):
     path.mkdir(parents=True, exist_ok=True)
     _run(path, "init", "-q", "-b", "main")
     # Ecriture en octets explicites : `write_text` traduit le `\n` en `\r\n`
@@ -193,7 +202,7 @@ def _make_repo(path):
     (path / "scripts" / "x.py").write_bytes(b"x = 1\n")
     # Contenu incompressible : des zeros se compresseraient en quelques
     # kilo-octets et l'octet disque mesure ne vaudrait plus l'octet transfere.
-    (path / "big.bin").write_bytes(os.urandom(BIG_BYTES))
+    (path / "big.bin").write_bytes(os.urandom(blob_bytes))
     _run(path, "add", "-A")
     _run(path, "-c", "user.email=t@t", "-c", "user.name=t",
          "-c", "commit.gpgsign=false", "commit", "-q", "-m", "init")
@@ -559,8 +568,22 @@ def test_the_measurement_stays_offline_even_without_the_lazy_fetch_guard(tmp_pat
     neutralisation porte donc desormais sur le SEUL garde, et un
     environnement ambient HOSTILE est plante pour que la mesure ne puisse
     pas y lire : sans cette garantie, le test reste une mesure du runner.
+
+    Mesure du 03/12 : le meme temoin bloquait 120 s sur le runner
+    `myia-po-2023-linux-docker-2` -- deux tentatives identiques de #29953,
+    donc **pas un aleas**. Le mecanisme du blocage est nomme : le job
+    "Scripts Tests (CPU)" exporte `GIT_HTTP_LOW_SPEED_LIMIT=1` /
+    `GIT_HTTP_LOW_SPEED_TIME=300` (`.github/workflows/scripts-tests.yml`
+    l.324-325) -- un transfert qui stalle est alors tolere 300 s -- et le
+    delai maximal de l'organe (`GIT_TIMEOUT_S` = 120 s) fire AVANT lui. Un
+    blocage de 120 s n'est donc pas une lecture locale lente : c'est un
+    appel git parti sur le reseau. Deux facteurs sont donc retires du
+    temoin : la **taille** de la fixture (desormais miniature -- le contrat
+    porte sur la presence du blob, pas sur sa taille) et la **configuration
+    de l'hote** (desormais neutralisee -- c'est elle qui peut reecrire une
+    URL de depot vers le reseau, via `insteadOf`).
     """
-    source = _make_repo(tmp_path / "source")
+    source = _make_repo(tmp_path / "source", blob_bytes=MINI_BLOB_BYTES)
     _run(source, "config", "uploadpack.allowfilter", "true")
     partiel = tmp_path / "partiel"
     _clone(source, partiel, "--filter=blob:none", "--no-checkout")
