@@ -4,7 +4,8 @@
 Le secretariat et l'adjoint rendent compte d'une visite par une ligne
 `[INFO]` : ils ne posent ni `[CLAIMED]` ni `[DELIVERED]`. Sans ces formes,
 `visit_coverage` ne voit pas leurs visites, et l'issue qu'ils ont regardee
-passe pour jamais servie.
+passe pour jamais servie. Le **double tag** d'une lane (`[INFO][SECRETARY]`)
+est l'une de ces formes : le secretariat l'ecrit sans le mot « visite ».
 
 Le **dossier de cloture** (`[CLOSURE PREFLIGHT]`) est la troisieme forme :
 c'est la lecture de l'issue par le secretariat, et l'organe ne la voyait pas
@@ -25,8 +26,18 @@ from coordination.tapis_marqueurs import (
 
 # `[INFO] Visite ...` : le mot suit immediatement le tag, une ligne `[INFO]`
 # quelconque ne vaut pas une visite (119 formes `lane ...` mesurees sur 7 j).
+#
+# Le **double tag d'une lane** (`[INFO][SECRETARY] ...`) est lu tel qu'il est
+# ecrit, sans exiger le mot « visite » : le secretariat pose ce prefixe sur sa
+# tenue d'urne (`c0588 : urne balayee`, mesure du 03/12 sur #16886 et #17040),
+# et c'est pourtant une lecture de l'issue par une lane (decision ai-01 du
+# 03/12 : l'organe lit ce que les lanes ecrivent). L'ensemble est ferme sur
+# purpose : un signal automatique (`## SIGNAL`, garde runner-variance) est un
+# bot, pas une lane, et sa forme ne porte ni `[INFO]` ni tag de lane.
+_TAGS_LANE = ("SECRETARY",)
 _INFO_VISITE_RE = re.compile(
-    _DECOR + r"\[INFO\][ \t]*visite\b[^\n]*", re.MULTILINE | re.IGNORECASE)
+    _DECOR + r"\[INFO\][ \t]*(?:\[\s*(?:" + "|".join(_TAGS_LANE) + r")\s*\][ \t]*[^\n]*"
+    r"|visite\b[^\n]*)", re.MULTILINE | re.IGNORECASE)
 #: Une visite **annulee** n'est pas une visite : la ligne dit que la lecture
 #: n'a pas eu lieu. Forme mesuree : `[INFO] Visite annulee -- ...`.
 _ANNULEE_RE = re.compile(r"\bvisite\s+annul", re.IGNORECASE)
@@ -61,9 +72,9 @@ def _ligne_de(texte: str, debut: int) -> str:
 def evenements_info(comments: list[dict]) -> list[Evt]:
     """Les evenements de visite portes par une lecture de lane.
 
-    Deux formes `[INFO]` (la visite, la livraison constatee) et le **dossier
-    de cloture** (`[CLOSURE PREFLIGHT]`), qui est une lecture de l'issue par
-    une lane comme les deux autres.
+    Trois formes `[INFO]` (la visite, le double tag d'une lane, la livraison
+    constatee) et le **dossier de cloture** (`[CLOSURE PREFLIGHT]`), qui est
+    une lecture de l'issue par une lane comme les trois autres.
 
     La deduplication se fait par **ligne**, pas par le fragment capture : une
     ligne qui repond aux deux formes (`[INFO] Visite ... candidate-delivered`)
