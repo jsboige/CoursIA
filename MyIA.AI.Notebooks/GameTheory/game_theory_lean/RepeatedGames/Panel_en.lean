@@ -52,7 +52,7 @@ the PR #24730 thread (c.6648328912) and is not written here, this file
 being read by the prover. -/
 theorem panel_pd_threshold_half :
     (panelPD.T - panelPD.R) / (panelPD.T - panelPD.P) = 1 / 2 := by
-  sorry  -- [LEAN-ANCHOR-DECLARED]
+  norm_num [panelPD]
 
 /-! ## Terrain P2 — comparative statics of punishment
 
