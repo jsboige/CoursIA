@@ -167,3 +167,61 @@ def test_une_visite_annulee_ne_compte_pas():
     assert _visites(
         "[INFO] Visite annulee -- la lecture n'a pas eu lieu, lane "
         "`myia-po-2028:CoursIA-3`") == []
+
+
+# --------------------------------------------------------------------------
+# Le dossier de cloture est une visite (dispatch c0242, 03/12)
+# --------------------------------------------------------------------------
+
+#: Le gabarit reel du secretariat, mesure sur les 11 issues du lot (16
+#: dossiers, 16/16 portant cette forme).
+DOSSIER = (
+    "[CLOSURE PREFLIGHT]\n"
+    "schema: 1\n"
+    "lane: myia-po-2028:CoursIA-3\n"
+    "issue: 27132\n"
+    "verdict: KEEP\n"
+    "acceptance:\n"
+    "  - le gabarit commun du pli 3 est publie\n"
+    "\n"
+    "[/CLOSURE PREFLIGHT]\n"
+)
+
+
+def test_le_dossier_de_cloture_vaut_une_visite():
+    """Le dossier `[CLOSURE PREFLIGHT]` est une lecture de l'issue.
+
+    Mesure du 03/12 (dispatch c0242) : 3 des 11 issues « a zero visite »
+    venaient d'etre examinees par le secretariat le jour meme -- l'organe ne
+    les voyait pas, sa forme de visite etant limitee aux deux lignes
+    `[INFO]`. Le dossier est la forme reellement employee.
+    """
+    evts = _visites(DOSSIER)
+    assert [e.marque for e in evts] == ["VISITE-INFO"]
+    assert evts[0].lane == "myia-po-2028:CoursIA-3"
+
+
+def test_une_mention_du_dossier_ne_compte_pas():
+    """Controle negatif : une mention en prose n'est pas un dossier.
+
+    Le marqueur cite dans une phrase (`Le dossier [CLOSURE PREFLIGHT] qui
+    suit ...`) ne vaut pas lecture : la forme retenue est le marqueur **seul
+    sur sa ligne**, suivi du gabarit `schema: 1`.
+    """
+    assert _visites(
+        "Le dossier [CLOSURE PREFLIGHT] qui suit nomme ce qui manque pour "
+        "une cloture reelle : un critere de retraite du garde.") == []
+
+
+def test_le_marqueur_de_fin_ne_compte_pas():
+    """Controle negatif : `[/CLOSURE PREFLIGHT]` clot le dossier, il ne l'ouvre pas."""
+    assert _visites("[/CLOSURE PREFLIGHT]\n") == []
+
+
+def test_un_dossier_ne_vaut_pas_une_avancee():
+    """Une lecture n'est pas une livraison : `avancee()` reste inchangee."""
+    etat = Etat(numero=27132, titre="Issue", labels=[], cree_le="2026-11-01",
+                parent=None, famille=0, conteneur=False, consolidation=False)
+    lecture = gh_bulk.Lecture(
+        issues=[{"number": 27132, "comments": _comment(DOSSIER)}], prs=[])
+    assert visit_coverage.avancee(etat, lecture, MAINTENANT) is None
