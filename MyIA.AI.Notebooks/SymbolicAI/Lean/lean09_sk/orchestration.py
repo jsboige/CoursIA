@@ -10,10 +10,86 @@ import traceback
 import uuid
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List
 
 from .agents import SK_AVAILABLE, SimpleAgent, create_agents
 from .state import ProofPhase, ProofState
+
+
+# Balisage d'appel d'outil que certains modeles serialisent dans le CONTENU du
+# message en plus de l'appel structure (observe avec GLM via la facade
+# Claudish) : le texte porte alors un bloc `<|DSML| calls> ... </|DSML| calls>`
+# avec les parametres de la delegation. Ce bloc n'est pas du texte d'agent :
+# l'appel a deja ete execute par le canal structure, le laisser dans la reponse
+# afficherait des jetons de controle au lecteur du carnet et fausserait
+# l'extraction de preuve faite sur le texte.
+_DSML_OPEN = re.compile(r"<\s*(?!/)\s*[\|｜]{0,2}\s*DSML\b[^>]*>")
+_DSML_ANY = re.compile(r"<\s*/?\s*[\|｜]{0,2}\s*DSML\b[^>]*>")
+
+# Marqueur affiche quand une reponse ne contenait QUE ce balisage : l'agent a
+# bien agi (par appel d'outil), il n'a simplement ecrit aucun texte.
+_TOOL_CALL_ONLY = "[appel d'outil, sans texte]"
+
+
+def _is_closing_tag(tag: str) -> bool:
+    """Vrai pour une balise de fermeture (``</...``), faux pour une ouverture."""
+    return tag.lstrip("<").lstrip().startswith("/")
+
+
+def _strip_markup_line(line: str, depth: int) -> tuple[str, int, bool]:
+    """Retire d'une ligne les balises et le contenu qu'elles encadrent.
+
+    ``depth`` est le nombre de balises ouvertes non refermees a l'entree de la
+    ligne. Le texte libre n'est garde que hors des blocs ; la profondeur est
+    rendue pour la ligne suivante, avec un drapeau disant si la ligne portait
+    au moins une balise.
+    """
+    kept = []
+    pos = 0
+    had_tag = False
+    for tag in _DSML_ANY.finditer(line):
+        if depth == 0:
+            segment = line[pos:tag.start()]
+            # apres un retrait, l'espace qui suivait la balise n'indente plus rien
+            kept.append(segment.lstrip() if had_tag else segment)
+        had_tag = True
+        depth = max(0, depth - 1) if _is_closing_tag(tag.group(0)) else depth + 1
+        pos = tag.end()
+    if depth == 0:
+        tail = line[pos:]
+        kept.append(tail.lstrip() if had_tag else tail)
+    return "".join(kept).rstrip(), depth, had_tag
+
+
+def clean_response(text: str) -> str:
+    """Nettoie une reponse LLM destinee a l'affichage et a l'historique.
+
+    Le bloc d'appel d'outil est retire ; la prose qui le precede ou le suit
+    est conservee. Le bloc est un balisage imbrique (``calls`` contient des
+    ``invoke``, qui contiennent des ``parameter``) et le modele observe ne le
+    referme pas toujours : on suit donc la profondeur des balises plutot que
+    de chercher une fermeture, et son contenu -- qui peut s'etaler sur
+    plusieurs lignes, lignes vides comprises -- est retire avec elles. Un bloc
+    laisse ouvert en fin de reponse emporte tout ce qui suit, car ce qui suit
+    est encore du contenu de parametre, pas de la prose.
+
+    Une ligne ne devient vide que si elle portait des balises ou si elle
+    tombait dans un bloc : elle disparait alors au lieu de laisser un blanc.
+    Une ligne vide d'origine separe deux paragraphes et reste.
+    """
+    had_markup = _DSML_OPEN.search(text) is not None
+    depth = 0
+    out = []
+    for line in text.split("\n"):
+        depth_in = depth
+        kept, depth, had_tag = _strip_markup_line(line, depth)
+        if not kept.strip() and (had_tag or depth_in > 0):
+            continue
+        out.append(kept)
+    cleaned = re.sub(r"\n{3,}", "\n\n", "\n".join(out)).strip()
+    if not cleaned and had_markup:
+        return _TOOL_CALL_ONLY
+    return cleaned
 
 
 # --- cellule 35 ---
@@ -53,14 +129,6 @@ class ProofAgentGroupChat:
         from semantic_kernel.contents.utils.author_role import AuthorRole
         from datetime import datetime
         import re
-
-        def clean_response(text: str) -> str:
-            """Nettoie les reponses LLM (supprime newlines excessifs)."""
-            # Remplacer sequences de 3+ newlines par 2
-            text = re.sub(r'\n{3,}', '\n\n', text)
-            # Supprimer espaces en debut/fin
-            text = text.strip()
-            return text
 
         def format_timestamp() -> str:
             """Retourne timestamp lisible."""
