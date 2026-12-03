@@ -320,9 +320,8 @@ def test_support_est_reconnu_pour_tout_pas_des_traces_reelles() -> None:
       sur les 187 grilles (mesure du lot 7) -- une case qui voit deux couleurs
       opposees voit les deux bouts d'un chemin de liens forts de longueur
       impaire, dont la chaine X retire deja la valeur. Jouee avant les
-      chaines, elle tire 37 pas et resout les memes 132 grilles : le conflit
-      de couleur est sa seule elimination propre, et aucun des six corpus
-      n'en porte a cette place.
+      chaines, elle tire 37 pas -- 31 double visibilite, 6 conflits (3 en
+      difficile, 3 dans le Top95) -- et resout les memes 132 grilles.
 
     Toutes les autres regles doivent apparaitre dans les traces -- dont
     ``w_wing``, qui tire cinq pas sur le Top95.
