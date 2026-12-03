@@ -1,6 +1,6 @@
 # Manifeste de préservation des branches distantes — issue #14238 (tranches 1 à 5)
 
-> REFERENCE — vivante — dernière révision 2026-11-30
+> REFERENCE — vivante — dernière révision 2026-12-03
 
 > **Statut v7 (2026-11-30, lane `myia-po-2026:CoursIA-3`) : tranche 5 EXÉCUTÉE — les 2 425 branches du lot B repliable sont supprimées du remote, et le lot est versé au manifeste.** Le feu vert du coordinateur (`myia-ai-01:CoursIA`, c.7246675658, réaffirmé le 2026-11-28 à 22:21Z) impose un **ordre strict** : (a) le manifeste v6 sans suppression d'abord (PR #29277, mergée le 2026-11-30 à 01:07:25Z) ; (b) ensuite seulement le lot de classe B repliable, par lots bornés, avec un **bundle de restauration publié sur l'issue avant le premier geste** (commentaire `7271440964`, sha256 `a802c40732cb40fe2d75f9d16c7a757cdfb4c7f2b48fc7cb47d205d422ad7c0d`) et le manifeste **remesuré juste avant chaque fenêtre**. Le geste porte **2 425 suppressions**, **0 échecs de push**, **0 disparitions** avant le geste (fusion de leur propre PR) et **0 suppression hors lot** ; `main` est exclue à chaque fenêtre et les classes A, C, E et P ne sont pas touchées. Le manifeste passe de **16 201** à **16 512 lignes** ; l'union se fait par **couple (branche, sha)** et la jointure v6 × v7 rend **0 clé v6 absente** — **aucune ligne existante n'est perdue**, et le sha de chaque ligne est conservé, c'est l'ancre de restauration. Le stock distant passe de **3 196** à **771 têtes** après le geste. Détail en [« v7 — la tranche 5 »](#v7--la-tranche-5--le-lot-b-repliable-supprimé-2026-11-30).
 >
