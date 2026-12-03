@@ -1,0 +1,481 @@
+"""Tests de la garde extraction-orphelins (#13902).
+
+Chaque test monte un depot jouet en tmp_path, y rejoue un scenario
+suppression/deplacement, et confronte le verdict de l'organe. Les scenarios
+sont les formes mesurees sur l'incident fondateur (#27119) : lien same-dir
+pendouillant, cle de baseline repo-relative, lien relatif ../, deplacement
+solidaire exempt de faux positif, artefact derive exclu.
+"""
+
+from __future__ import annotations
+
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ci"))
+import check_extraction_orphans as mod  # noqa: E402
+
+
+def _git(repo: Path, *args: str) -> None:
+    r = subprocess.run(
+        ["git", "-C", str(repo), *args],
+        capture_output=True, text=True, encoding="utf-8",
+    )
+    assert r.returncode == 0, f"git {args}: {r.stderr}"
+
+
+def _commit_all(repo: Path, msg: str) -> None:
+    _git(repo, "add", "-A")
+    _git(repo, "-c", "user.email=t@t.t", "-c", "user.name=t", "commit", "-m", msg)
+
+
+def _run(repo: Path, monkeypatch, head: str = "HEAD") -> tuple[int, dict]:
+    monkeypatch.setattr(mod, "REPO_ROOT", str(repo))
+    import io
+    import contextlib
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        rc = mod.main(["--base", "HEAD~1", "--head", head, "--json"])
+    return rc, json.loads(buf.getvalue())
+
+
+def test_lien_same_dir_orphelin(tmp_path, monkeypatch):
+    """Deplacement d'un carnet, voisin non deplace qui pointe dessus."""
+    repo = tmp_path / "r1"
+    repo.mkdir()
+    _git(repo, "init", "-q")
+    (repo / "serie").mkdir()
+    (repo / "serie" / "A-Python.ipynb").write_text('{"cells": []}', encoding="utf-8")
+    (repo / "serie" / "B-Python.ipynb").write_text(
+        '[suite](A-Python.ipynb) et voici la suite', encoding="utf-8")
+    _commit_all(repo, "base")
+    (repo / "serie" / "sous").mkdir()
+    _git(repo, "mv", "serie/A-Python.ipynb", "serie/sous/A-Python.ipynb")
+    _commit_all(repo, "move")
+    rc, out = _run(repo, monkeypatch)
+    assert rc == 1
+    hits = [f for f in out["findings"] if f["consumer"].endswith("B-Python.ipynb")]
+    assert hits and "basename" in hits[0]["form"]
+
+
+def test_cle_baseline_repo_relative(tmp_path, monkeypatch):
+    """Cle JSON pleine longueur vers le chemin retire (baseline)."""
+    repo = tmp_path / "r2"
+    repo.mkdir()
+    _git(repo, "init", "-q")
+    (repo / "nb").mkdir()
+    (repo / "nb" / "X.ipynb").write_text("{}", encoding="utf-8")
+    (repo / "tools").mkdir()
+    (repo / "tools" / "baseline.json").write_text(
+        '{"MyIA/nb/X.ipynb": 3}', encoding="utf-8")
+    _commit_all(repo, "base")
+    (repo / "nb" / "X.ipynb").unlink()
+    _commit_all(repo, "drop")
+    rc, out = _run(repo, monkeypatch)
+    assert rc == 1
+    hits = [f for f in out["findings"] if f["consumer"].endswith("baseline.json")]
+    assert hits and "path" in hits[0]["form"]
+
+
+def test_lien_relatif_parent(tmp_path, monkeypatch):
+    """Lien ../chemin vers un fichier retire d'un autre dossier."""
+    repo = tmp_path / "r3"
+    repo.mkdir()
+    _git(repo, "init", "-q")
+    (repo / "a").mkdir()
+    (repo / "b").mkdir()
+    (repo / "a" / "cible.md").write_text("x", encoding="utf-8")
+    (repo / "b" / "page.md").write_text("[voir](../a/cible.md)", encoding="utf-8")
+    _commit_all(repo, "base")
+    (repo / "a" / "cible.md").unlink()
+    _commit_all(repo, "drop")
+    rc, out = _run(repo, monkeypatch)
+    assert rc == 1
+    hits = [f for f in out["findings"] if f["consumer"].endswith("page.md")]
+    assert hits
+
+
+def test_deplacement_solaire_exempt(tmp_path, monkeypatch):
+    """Voisin deplace AVEC la cible : son lien same-dir resolve, pas d'orphelin."""
+    repo = tmp_path / "r4"
+    repo.mkdir()
+    _git(repo, "init", "-q")
+    (repo / "serie").mkdir()
+    (repo / "serie" / "A.ipynb").write_text("{}", encoding="utf-8")
+    (repo / "serie" / "B.ipynb").write_text("[suite](A.ipynb)", encoding="utf-8")
+    _commit_all(repo, "base")
+    (repo / "serie" / "new").mkdir()
+    (repo / "serie" / "A.ipynb").rename(repo / "serie" / "new" / "A.ipynb")
+    (repo / "serie" / "B.ipynb").rename(repo / "serie" / "new" / "B.ipynb")
+    _commit_all(repo, "move both")
+    rc, out = _run(repo, monkeypatch)
+    assert rc == 0, out["findings"]
+
+
+def test_derives_exclus(tmp_path, monkeypatch):
+    """Catalogue genere et traductions ne comptent pas comme consommateurs."""
+    repo = tmp_path / "r5"
+    repo.mkdir()
+    _git(repo, "init", "-q")
+    (repo / "nb").mkdir()
+    (repo / "nb" / "X.ipynb").write_text("{}", encoding="utf-8")
+    (repo / "COURSE_CATALOG.generated.md").write_text(
+        "- [X](nb/X.ipynb)", encoding="utf-8")
+    (repo / "translations").mkdir()
+    (repo / "translations" / "gen.csv").write_text("nb/X.ipynb,ok", encoding="utf-8")
+    _commit_all(repo, "base")
+    (repo / "nb" / "X.ipynb").unlink()
+    _commit_all(repo, "drop")
+    rc, out = _run(repo, monkeypatch)
+    assert rc == 0, out["findings"]
+
+
+def test_aucune_suppression_verte(tmp_path, monkeypatch):
+    """Une PR qui ne retire rien est verte par construction (borne au diff)."""
+    repo = tmp_path / "r6"
+    repo.mkdir()
+    _git(repo, "init", "-q")
+    (repo / "a.md").write_text("x", encoding="utf-8")
+    _commit_all(repo, "base")
+    (repo / "b.md").write_text("y", encoding="utf-8")
+    _commit_all(repo, "add")
+    rc, out = _run(repo, monkeypatch)
+    assert rc == 0 and out["removed"] == []
+
+
+def test_deja_repare_nouveau_chemin_non_signale(tmp_path, monkeypatch):
+    """Consommateur CORRIGE qui porte le nouveau chemin (le basename y est
+    suffixe) : la couverture par occurrence ne doit pas le re-signaler.
+
+    Forme mesuree sur #27119 tete reparee : pedagogy_density_baseline.json
+    et le README Actuariat portent GameTheory-17-MultiAgent-RL/<basename>.
+    """
+    repo = tmp_path / "r7"
+    repo.mkdir()
+    _git(repo, "init", "-q")
+    (repo / "serie").mkdir()
+    (repo / "tools").mkdir()
+    (repo / "serie" / "A.ipynb").write_text("{}", encoding="utf-8")
+    (repo / "tools" / "base.json").write_text('{"serie/A.ipynb": 1}', encoding="utf-8")
+    (repo / "other").mkdir()
+    (repo / "other" / "page.md").write_text(
+        "[a](../serie/new/A.ipynb) et cle new/serie", encoding="utf-8")
+    _commit_all(repo, "base")
+    (repo / "serie" / "new").mkdir()
+    _git(repo, "mv", "serie/A.ipynb", "serie/new/A.ipynb")
+    (repo / "tools" / "base.json").write_text(
+        '{"serie/new/A.ipynb": 1}', encoding="utf-8")
+    _commit_all(repo, "move + liens realignes")
+    rc, out = _run(repo, monkeypatch)
+    assert rc == 0, out["findings"]
+
+
+def test_mention_prose_non_signalee(tmp_path, monkeypatch):
+    """Un bare basename dans la prose est un NOM, pas une reference : seule
+    une CIBLE de lien `](basename)` compte pour la forme basename. Le fichier
+    porte un lien valide vers le nouveau chemin ET une mention de nom -- rc 0
+    (classe des mentions de nom mesuree sur #27119 tete reparee : README
+    consommateurs du lake, material-map)."""
+    repo = tmp_path / "r8"
+    repo.mkdir()
+    _git(repo, "init", "-q")
+    (repo / "serie").mkdir()
+    (repo / "serie" / "A.ipynb").write_text("{}", encoding="utf-8")
+    (repo / "other").mkdir()
+    (repo / "other" / "page.md").write_text(
+        "[a](../serie/new/A.ipynb) et le carnet A.ipynb", encoding="utf-8")
+    _commit_all(repo, "base")
+    (repo / "serie" / "new").mkdir()
+    _git(repo, "mv", "serie/A.ipynb", "serie/new/A.ipynb")
+    _commit_all(repo, "move")
+    rc, out = _run(repo, monkeypatch)
+    assert rc == 0, out["findings"]
+
+
+def test_historique_non_signale(tmp_path, monkeypatch):
+    """Un rename-ledger et un snapshot de PRs fermees portent les anciens
+    chemins PAR NATURE (registre d'historique) : ils ne sont pas des
+    consommateurs vivants et ne doivent pas etre signales. Un consommateur
+    vivant (baseline) sur le meme chemin reste signale dans la meme PR."""
+    repo = tmp_path / "r9"
+    repo.mkdir()
+    _git(repo, "init", "-q")
+    (repo / "serie").mkdir()
+    (repo / "serie" / "A.ipynb").write_text("{}", encoding="utf-8")
+    (repo / "tools").mkdir()
+    (repo / "tools" / "base.json").write_text('{"serie/A.ipynb": 1}', encoding="utf-8")
+    (repo / "docs").mkdir()
+    (repo / "docs" / "reference").mkdir()
+    (repo / "docs" / "reference" / "rename-ledger.tsv").write_text(
+        "serie/A.ipynb\tserie/old-A.ipynb\t2026-01-01\tlane", encoding="utf-8")
+    (repo / "scripts").mkdir()
+    (repo / "scripts" / "ci" / "tests" / "fixtures").mkdir(parents=True)
+    (repo / "scripts" / "ci" / "tests" / "fixtures" /
+     "list_closed_unmerged_prs_snapshot.json").write_text(
+        '{"x": {"files": [{"path": "serie/A.ipynb"}]}}', encoding="utf-8")
+    _commit_all(repo, "base")
+    (repo / "serie" / "new").mkdir()
+    _git(repo, "mv", "serie/A.ipynb", "serie/new/A.ipynb")
+    _commit_all(repo, "move")
+    rc, out = _run(repo, monkeypatch)
+    # seul le consommateur vivant (base.json) est signale ; ledger + snapshot non
+    consumers = {f["consumer"] for f in out["findings"]}
+    assert any(c.endswith("base.json") for c in consumers), out["findings"]
+    assert not any("rename-ledger" in c for c in consumers), out["findings"]
+    assert not any("snapshot" in c for c in consumers), out["findings"]
+
+
+def test_baseline_racine_carnets_nouveau_chemin(tmp_path, monkeypatch):
+    """Classe 1 (#29851) : cles/valeurs de baseline relatives a
+    MyIA.AI.Notebooks (convention de check_notebook_nav_coverage). La
+    baseline REALIGNEE porte le nouveau chemin -- dont la forme `tail`
+    retiree est un suffixe -- et ce chemin resout par la racine des carnets :
+    pas d'orphelin (avant le fix : la forme `tail` etait tiree a tort)."""
+    repo = tmp_path / "r10"
+    repo.mkdir()
+    _git(repo, "init", "-q")
+    nb = repo / "MyIA.AI.Notebooks" / "Physique"
+    nb.mkdir(parents=True)
+    (nb / "Physique-01-X.ipynb").write_text("{}", encoding="utf-8")
+    (repo / "scripts" / "tests").mkdir(parents=True)
+    (repo / "scripts" / "tests" / "baseline_nb_nav_coverage.json").write_text(
+        '{"Physique": ["Physique/Physique-01-X.ipynb"]}', encoding="utf-8")
+    _commit_all(repo, "base")
+    (repo / "MyIA.AI.Notebooks" / "SciencesCalcul" / "Physique").mkdir(parents=True)
+    _git(repo, "mv", "MyIA.AI.Notebooks/Physique/Physique-01-X.ipynb",
+         "MyIA.AI.Notebooks/SciencesCalcul/Physique/Physique-01-X.ipynb")
+    (repo / "scripts" / "tests" / "baseline_nb_nav_coverage.json").write_text(
+        '{"SciencesCalcul/Physique": '
+        '["SciencesCalcul/Physique/Physique-01-X.ipynb"]}', encoding="utf-8")
+    _commit_all(repo, "move + baseline realignee")
+    rc, out = _run(repo, monkeypatch)
+    assert rc == 0, out["findings"]
+
+
+def test_baseline_racine_carnets_stale_signalee(tmp_path, monkeypatch):
+    """Classe 1, temoin positif : la baseline NON realignee porte l'ancienne
+    valeur racine-carnets dont la cible a ete deplacee : le vrai orphelin
+    reste attrape (la resolution par la racine ne couvre que l'existant)."""
+    repo = tmp_path / "r11"
+    repo.mkdir()
+    _git(repo, "init", "-q")
+    nb = repo / "MyIA.AI.Notebooks" / "Physique"
+    nb.mkdir(parents=True)
+    (nb / "Physique-01-X.ipynb").write_text("{}", encoding="utf-8")
+    (repo / "scripts" / "tests").mkdir(parents=True)
+    (repo / "scripts" / "tests" / "baseline_nb_nav_coverage.json").write_text(
+        '{"Physique": ["Physique/Physique-01-X.ipynb"]}', encoding="utf-8")
+    _commit_all(repo, "base")
+    (repo / "MyIA.AI.Notebooks" / "SciencesCalcul" / "Physique").mkdir(parents=True)
+    _git(repo, "mv", "MyIA.AI.Notebooks/Physique/Physique-01-X.ipynb",
+         "MyIA.AI.Notebooks/SciencesCalcul/Physique/Physique-01-X.ipynb")
+    _commit_all(repo, "move (baseline non realignee)")
+    rc, out = _run(repo, monkeypatch)
+    assert rc == 1
+    hits = [f for f in out["findings"]
+            if f["consumer"].endswith("baseline_nb_nav_coverage.json")]
+    assert hits, out["findings"]
+
+
+def test_fixtures_figes_non_signales(tmp_path, monkeypatch):
+    """Classe 2 (#29851) : les fixtures figes sous `scripts/tests/fixtures/`
+    et l'organe + son test move_subtree (alignement avec move_subtree.py,
+    #28764) nomment un sous-arbre source qui doit le rester : ce ne sont pas
+    des consommateurs vivants."""
+    repo = tmp_path / "r12"
+    repo.mkdir()
+    _git(repo, "init", "-q")
+    nb = repo / "MyIA.AI.Notebooks" / "Physique"
+    nb.mkdir(parents=True)
+    (nb / "A.ipynb").write_text("{}", encoding="utf-8")
+    (repo / "scripts" / "tests" / "fixtures").mkdir(parents=True)
+    (repo / "scripts" / "tests" / "fixtures" /
+     "tapis_replay_cases.json").write_text(
+        '{"fil": ["MyIA.AI.Notebooks/Physique/A.ipynb"]}', encoding="utf-8")
+    (repo / "scripts" / "notebook_tools" / "tests").mkdir(parents=True)
+    (repo / "scripts" / "notebook_tools" / "tests" /
+     "test_move_subtree.py").write_text(
+        'SOURCE = "MyIA.AI.Notebooks/Physique/A.ipynb"\n', encoding="utf-8")
+    _commit_all(repo, "base")
+    (repo / "MyIA.AI.Notebooks" / "SciencesCalcul" / "Physique").mkdir(parents=True)
+    _git(repo, "mv", "MyIA.AI.Notebooks/Physique/A.ipynb",
+         "MyIA.AI.Notebooks/SciencesCalcul/Physique/A.ipynb")
+    _commit_all(repo, "move")
+    rc, out = _run(repo, monkeypatch)
+    assert rc == 0, out["findings"]
+
+
+def test_fixture_exclu_consommateur_vivant_signale(tmp_path, monkeypatch):
+    """Classe 2, temoin positif : dans le meme arbre, un consommateur vivant
+    (baseline) sur le chemin retire reste signe quand les fixtures sont
+    exclus -- l'exclusion n'etend pas la grace a toute la branche scripts/."""
+    repo = tmp_path / "r13"
+    repo.mkdir()
+    _git(repo, "init", "-q")
+    nb = repo / "MyIA.AI.Notebooks" / "Physique"
+    nb.mkdir(parents=True)
+    (nb / "A.ipynb").write_text("{}", encoding="utf-8")
+    (repo / "scripts" / "tests" / "fixtures").mkdir(parents=True)
+    (repo / "scripts" / "tests" / "fixtures" /
+     "tapis_replay_cases.json").write_text(
+        '{"fil": ["MyIA.AI.Notebooks/Physique/A.ipynb"]}', encoding="utf-8")
+    (repo / "scripts" / "tests" /
+     "baseline_nb_nav_coverage.json").write_text(
+        '{"MyIA.AI.Notebooks/Physique/A.ipynb": 3}', encoding="utf-8")
+    _commit_all(repo, "base")
+    (repo / "MyIA.AI.Notebooks" / "SciencesCalcul" / "Physique").mkdir(parents=True)
+    _git(repo, "mv", "MyIA.AI.Notebooks/Physique/A.ipynb",
+         "MyIA.AI.Notebooks/SciencesCalcul/Physique/A.ipynb")
+    _commit_all(repo, "move")
+    rc, out = _run(repo, monkeypatch)
+    assert rc == 1
+    consumers = {f["consumer"] for f in out["findings"]}
+    assert any(c.endswith("baseline_nb_nav_coverage.json") for c in consumers)
+    assert not any("fixtures" in c for c in consumers), out["findings"]
+
+
+def test_yaml_citation_prose_non_signalee(tmp_path, monkeypatch):
+    """Classe 3 (#29851) : un `](basename)` dans un .yaml est une citation en
+    prose (known_differences d'un registre de jumeaux), pas une cible de lien
+    vivante : les formes au nom nu sont exclues des consommateurs YAML."""
+    repo = tmp_path / "r14"
+    repo.mkdir()
+    _git(repo, "init", "-q")
+    ch = repo / "MyIA.AI.Notebooks" / "Chaines"
+    ch.mkdir(parents=True)
+    (ch / "Chaines-10-X-Rust.ipynb").write_text("{}", encoding="utf-8")
+    (ch / "audit.yaml").write_text(
+        "known_differences:\n"
+        "  - \"le jumeau porte le lien "
+        "`| [jumeau Rust](Chaines-10-X-Rust.ipynb)`\"\n", encoding="utf-8")
+    _commit_all(repo, "base")
+    (ch / "Chaines-10-X-Rust.ipynb").unlink()
+    _commit_all(repo, "extract")
+    rc, out = _run(repo, monkeypatch)
+    assert rc == 0, out["findings"]
+
+
+def test_yaml_chemin_complet_signale(tmp_path, monkeypatch):
+    """Classe 3, temoin positif : une reference a chemin complet dans un .yaml
+    (une cible reelle, pas un nom nu) reste signalee -- seule la reference
+    au nom nu est exclue."""
+    repo = tmp_path / "r15"
+    repo.mkdir()
+    _git(repo, "init", "-q")
+    ch = repo / "MyIA.AI.Notebooks" / "Chaines"
+    ch.mkdir(parents=True)
+    (ch / "Chaines-10-X-Rust.ipynb").write_text("{}", encoding="utf-8")
+    (repo / "configs").mkdir()
+    (repo / "configs" / "nav.yaml").write_text(
+        "cible: MyIA.AI.Notebooks/Chaines/Chaines-10-X-Rust.ipynb\n",
+        encoding="utf-8")
+    _commit_all(repo, "base")
+    (ch / "Chaines-10-X-Rust.ipynb").unlink()
+    _commit_all(repo, "extract")
+    rc, out = _run(repo, monkeypatch)
+    assert rc == 1
+    hits = [f for f in out["findings"] if f["consumer"].endswith("nav.yaml")]
+    assert hits and "path" in hits[0]["form"], out["findings"]
+
+
+def test_batch_lecture_accents_multilignes(tmp_path, monkeypatch):
+    """Classe 4 : la lecture batch par TAILLE (octets) capture un
+    consommateur multi-lignes a contenu accentue UTF-8 -- le cas de la
+    desynchronisation d'origine (entete nue sur un README de GenAI/Audio).
+    Le lien en fin de fichier doit survivre au parse par taille."""
+    repo = tmp_path / "r16"
+    repo.mkdir()
+    _git(repo, "init", "-q")
+    au = repo / "MyIA.AI.Notebooks" / "GenAI" / "Audio"
+    au.mkdir(parents=True)
+    (au / "X.ipynb").write_text("{}", encoding="utf-8")
+    lines = ["# Audio — génération de chansons", ""]
+    lines += [f"voix {i} : mélodie naïve à cánticos" for i in range(50)]
+    lines.append("[suite](X.ipynb)")
+    (au / "README.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    _commit_all(repo, "base")
+    (au / "X.ipynb").unlink()
+    _commit_all(repo, "extract")
+    rc, out = _run(repo, monkeypatch)
+    assert rc == 1
+    hits = [f for f in out["findings"] if f["consumer"].endswith("README.md")]
+    assert hits, out["findings"]
+
+
+def test_collision_readme_racine_carnets_signale(tmp_path, monkeypatch):
+    """Classe 1, temoin POSITIF (revue #30049) : un `](README.md)` same-dir
+    vers un README SUPPRIME doit rester signe alors qu'un README homonyme
+    existe a la racine des carnets. Avant le fix : la branche NOTEBOOKS_ROOT
+    (appliquee a tout consommateur) resolvait le token vers le README de la
+    racine et la PR passait rc=0."""
+    repo = tmp_path / "r19"
+    repo.mkdir()
+    _git(repo, "init", "-q")
+    audio = repo / "MyIA.AI.Notebooks" / "GenAI" / "Audio"
+    audio.mkdir(parents=True)
+    (repo / "MyIA.AI.Notebooks" / "README.md").write_text("index", encoding="utf-8")
+    (audio / "README.md").write_text("x", encoding="utf-8")
+    (audio / "NOTE.md").write_text("[suite](README.md)", encoding="utf-8")
+    _commit_all(repo, "base")
+    (audio / "README.md").unlink()
+    _commit_all(repo, "drop audio readme")
+    rc, out = _run(repo, monkeypatch)
+    assert rc == 1, out["findings"]
+    hits = [f for f in out["findings"] if f["consumer"].endswith("NOTE.md")]
+    assert hits, out["findings"]
+
+
+def test_trame_batch_tronquee_panne_instrument():
+    """Classe 4, temoin NEGATIF (revue #30049) : une trame batch tronquee
+    (corps plus court que la taille declaree) est une PANNE D'INSTRUMENT,
+    pas un dict partiel qui mène a un rc=0 avec scanned=0."""
+    with pytest.raises(mod.InstrumentFailure):
+        mod.parse_batch(b"abc123 blob 12\nline1\n", ["abc123"])
+
+
+def test_trame_batch_incomplete_panne_instrument():
+    """Classe 4 : un SHA demande qui n'est ni parse ni `missing` est une
+    panne d'instrument (parse_batch utilise enfin `shas`)."""
+    with pytest.raises(mod.InstrumentFailure):
+        mod.parse_batch(b"abc123 blob 3\nabc\n", ["abc123", "def456"])
+
+
+def test_rev_introuvable_panne_instrument_rc2(tmp_path, monkeypatch):
+    """Panne d'instrument = rc=2 (distinct d'un orphelin : rc=1)."""
+    repo = tmp_path / "r17"
+    repo.mkdir()
+    _git(repo, "init", "-q")
+    (repo / "a.md").write_text("x", encoding="utf-8")
+    _commit_all(repo, "base")
+    monkeypatch.setattr(mod, "REPO_ROOT", str(repo))
+    rc = mod.main(["--base", "refs/heads/absent", "--head", "HEAD"])
+    assert rc == 2
+
+
+def test_filtre_volume_avant_lecture(tmp_path, monkeypatch):
+    """Classe 4 : le filtre de volume porte sur la TAILLE issue du ls-tree,
+    AVANT la lecture batch -- un blob trop volumineux n'est ni lu ni compte,
+    il se compte dans `skipped_oversize`."""
+    repo = tmp_path / "r18"
+    repo.mkdir()
+    _git(repo, "init", "-q")
+    (repo / "serie").mkdir()
+    (repo / "serie" / "A.md").write_text("x", encoding="utf-8")
+    (repo / "serie" / "B.md").write_text("[suite](A.md)\n" + "y" * 50,
+                                         encoding="utf-8")
+    _commit_all(repo, "base")
+    (repo / "serie" / "A.md").unlink()
+    _commit_all(repo, "drop")
+    monkeypatch.setattr(mod, "MAX_CONSUMER_BYTES", 10)
+    rc, out = _run(repo, monkeypatch)
+    assert out["skipped_oversize"] == 1, out
+    assert out["scanned"] == 0, out
+    assert rc == 0, out["findings"]
+
+
+def test_self_test_zero_echec():
+    assert mod.self_test() == 0

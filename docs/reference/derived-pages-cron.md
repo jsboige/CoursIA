@@ -1,6 +1,6 @@
 # Pages à propriétaire — régénération sur `main` (`derived-pages-cron`)
 
-> REFERENCE — vivante — dernière révision 2026-11-30
+> REFERENCE — vivante — dernière révision 2026-12-02
 
 ## De quoi parle ce document
 
@@ -23,6 +23,29 @@ périmée »* — c'est le travail de
 — mais elles ne peuvent pas **garantir** que `main` est à jour.
 
 C'est le role du cron.
+
+## Qui est le propriétaire, et ce que la garde fait de la dérive
+
+Le **census Pyodide** a un propriétaire unique : le bot de régénération de ce
+document. Les PR de feature ne le régénèrent plus — c'est le modèle du
+catalogue (`catalog-drift.yml` détecte, `catalog-cron.yml` écrit).
+
+| | Census Pyodide | Pages Lean dérivées |
+| --- | --- | --- |
+| Qui régénère | le bot (`derived-pages-cron.yml`), sur `main` | le bot, sur `main` |
+| Ce que fait la garde de PR | **nomme** la dérive (`:notice`), ne bloque pas | **bloque** (la dérive Lean reste rouge) |
+| Post-condition du cron | l'organe en mode fail-closed, avant le push | idem |
+
+La bascule du census a une conséquence à écrire noir sur blanc : le contrôle
+négatif de #28841 (*« une PR qui ajoute un carnet sans régénérer le census
+reste rouge »*) est **retiré**. Il ne peut pas être gardé — il interdirait aux
+PR de feature exactement ce que le modèle leur demande de ne pas faire. Ce qui
+reste bloquant : la post-condition du cron, fail-closed, sur l'arbre régénéré
+avant le push, et la détection de la PR qui écrit les deux fichiers du census
+(qui reçoit alors l'instruction de les retirer de sa branche).
+
+Le coût de la bascule : entre deux runs du cron, `main` porte un census
+périmé. Le catalogue assume le même décalage.
 
 ## Le modele de livraison
 
@@ -83,9 +106,16 @@ python scripts/lean/lean_material_map.py --write
 python scripts/lean/lean_series_maturity.py --write
 ```
 
-Le geste a executer quand une jambe de fraicheur rougit : **regenerer sur la
-branche de la PR**, puis relancer la jambe. Regenere sur `main` est le role du
-cron, pas celui d'une lane.
+Le geste a executer **quand la jambe de fraicheur rougit** depend de la
+famille :
+
+- **pages Lean derivees** : la garde `lean-derived-pages-gate.yml` est
+  toujours bloquante — le geste est de **regenerer sur la branche de la PR**,
+  puis de relancer la jambe ;
+- **census Pyodide** : la garde ne bloque plus et le census n'appartient pas a
+  la PR. **Ne regenerez pas** : c'est le cron qui le regenere sur `main` (et
+  la branche de la PR ne doit pas porter les deux fichiers du census — la
+  garde les nomme et demande de les retirer).
 
 ## Les pieges
 
@@ -142,6 +172,13 @@ verifiable :
 Le temoin est **falsifiable** : lowered `fetch-depth` a 1 fait echouer
 `test_historique_complet_sans_clone_partiel`, et le remet au vert une fois
 restaure.
+
+Le **detecteur** a son propre temoin :
+`scripts/tests/test_pyodide_census_freshness_workflow.py` lit
+`pyodide-census-freshness.yml` structurellement et garde les trois
+invariants du contrat « advisory » : le marqueur `advisory` dans le **nom du
+job** (c'est ce nom que `pr_gate.py` lit, regle 6), l'appel de l'organe en
+mode `--advisory`, et le fait que le detecteur n'ecrit rien sur la branche.
 
 ## Voir aussi
 
