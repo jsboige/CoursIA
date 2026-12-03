@@ -91,6 +91,26 @@ DERIVED_EXACT_PATHS = frozenset({
     "docs/curriculum/trading.md",
 })
 
+# Racine des carnets (classe 1 du rejeu #29851) : les cles/valeurs des
+# baselines de navigation (check_notebook_nav_coverage.py) et les etiquettes
+# `family:` des registres de jumeaux sont relatives a cette racine, pas a la
+# racine du depot ni au dossier du consommateur. Une valeur baseline
+# `Physics/Physique-01-X.ipynb` denote `MyIA.AI.Notebooks/Physics/...`.
+# Sans cette racine de resolution, la forme `tail` etait tiree alors que le
+# nouveau chemin -- resolu par cette racine -- existe.
+NOTEBOOKS_ROOT = "MyIA.AI.Notebooks"
+
+# Chemins figes (classe 2 du rejeu #29851), alignes sur l'organe sœur
+# move_subtree.py (EXCLUDED_PREFIXES + EXCLUDED_FILES, mesure du deplacement
+# de Physique, #28764) : des fixtures de test figes et l'organe + son test,
+# qui nomment un sous-arbre source qui doit le rester. Ce ne sont pas des
+# consommateurs vivants -- les exposer bloquerait tout deplacement.
+EXCLUDED_PREFIXES = ("scripts/tests/fixtures/",)
+EXCLUDED_FILES = frozenset({
+    "scripts/notebook_tools/move_subtree.py",
+    "scripts/notebook_tools/tests/test_move_subtree.py",
+})
+
 # Extensions dont le contenu n'est pas du texte cherchable.
 BINARY_SUFFIXES = {
     ".png", ".jpg", ".jpeg", ".gif", ".ico", ".pdf", ".zip", ".7z", ".gz",
@@ -139,11 +159,20 @@ def is_historical_record(path: str) -> bool:
     de #27119 : `rename-ledger.tsv` et le snapshot `list_closed_unmerged_prs`.
     Les exclure ne falsifie rien : on ne reecrit pas l'historique pour apaiser
     un linter, on declare qu'un registre n'est pas un consommateur.
+
+    Alignement avec l'organe sœur move_subtree.py (mesure du deplacement de
+    Physique, #28764) : les fixtures figes sous `scripts/tests/fixtures/` et
+    l'organe + son test -- qui nomment un sous-arbre source qui doit le rester
+    -- ne sont pas des consommateurs vivants non plus.
     """
     name = posixpath.basename(path)
     if "rename-ledger" in name:
         return True
-    return "fixtures" in path.split("/") and "snapshot" in name
+    if "fixtures" in path.split("/") and "snapshot" in name:
+        return True
+    if any(path.startswith(p) for p in EXCLUDED_PREFIXES):
+        return True
+    return path in EXCLUDED_FILES
 
 
 def parse_name_status(out: str) -> tuple[set[str], dict[str, str]]:
@@ -221,10 +250,46 @@ def occurrence_uncovered(blob: str, needle: str, consumer_dir: str,
         token = blob[k:j]
         resolved = (posixpath.normpath(token) in tree_files
                     or posixpath.normpath(
-                        posixpath.join(consumer_dir, token)) in tree_files)
+                        posixpath.join(consumer_dir, token)) in tree_files
+                    or posixpath.normpath(
+                        posixpath.join(NOTEBOOKS_ROOT, token)) in tree_files)
         if not resolved:
             return True
         start = j
+
+
+def parse_batch(data: bytes, shas: list[str]) -> dict[str, bytes]:
+    """Parse la sortie `git cat-file --batch` par TAILLE, en octets.
+
+    Chaque enregistrement est `<sha> <type> <size>\n` suivi de <size> octets
+    de contenu et d'un `\n`. On avance un curseur d'octets en respectant
+    `size` -- jamais un split par lignes : un blob multi-octets (accents) ou
+    charge en newlines ne desynchronise pas la trame. C'est ce que la trame
+    batch textuelle d'origine cassait (entete nue sur un README de GenAI/Audio)
+    ; la lecture par taille en est immune. Un objet absent rend `<sha> missing`
+    (deux champs, pas de corps) : il est saute sans interrompre la trame.
+    """
+    out: dict[str, bytes] = {}
+    cur = 0
+    n = len(data)
+    while cur < n:
+        nl = data.find(b"\n", cur)
+        if nl < 0:
+            break
+        parts = data[cur:nl].decode("ascii", "replace").split()
+        if len(parts) == 2 and parts[1] == "missing":
+            out[parts[0]] = b""
+            cur = nl + 1
+            continue
+        if len(parts) < 3:
+            break
+        try:
+            size = int(parts[2])
+        except ValueError:
+            break
+        out[parts[0]] = data[nl + 1:nl + 1 + size]
+        cur = nl + 1 + size + 1
+    return out
 
 
 def self_test() -> int:
@@ -282,6 +347,14 @@ def self_test() -> int:
         failures.append("consommateur vivant confondu avec un registre")
     if is_historical_record("scripts/tests/fixtures_x/notasnapshot.json"):
         failures.append("fixture non-snapshot confondu avec un registre")
+    # alignement move_subtree.py : fixtures figes + organe/test qui nomment
+    # un sous-arbre source qui doit le rester
+    if not is_historical_record(
+            "scripts/tests/fixtures/tapis_replay_cases.json"):
+        failures.append("fixture scripts/tests/fixtures/ non exclu (align #28764)")
+    if not is_historical_record(
+            "scripts/notebook_tools/tests/test_move_subtree.py"):
+        failures.append("test_move_subtree.py non exclu (align #28764)")
     # couverture par occurrence : le nouveau chemin couvre le basename
     tree = {"new/x.txt", "other/keep.txt"}
     if occurrence_uncovered("voir [x](new/x.txt)", "x.txt", "", tree):
@@ -300,6 +373,20 @@ def self_test() -> int:
     if occurrence_uncovered("voir x.txt ici", "x.txt", "a/b", tree,
                             require_link=True):
         failures.append("mention de nom basename signalee a tort")
+    # resolution racine carnets (classe 1 du rejeu #29851) : une valeur
+    # baseline `Physics/X.ipynb` resolve sous MyIA.AI.Notebooks/
+    tree_nb = {"MyIA.AI.Notebooks/Physics/Physique-01-X.ipynb"}
+    if occurrence_uncovered('"Physics/Physique-01-X.ipynb"',
+                            "Physique-01-X.ipynb", "scripts/tests", tree_nb):
+        failures.append("valeur baseline racine carnets non couverte")
+    # trame batch parsee par TAILLE (classe 4) : multi-lignes + missing
+    frame = (b"abc123 blob 12\nline1\nline2\n\n"
+             b"def456 missing\n")
+    got = parse_batch(frame, ["abc123", "def456"])
+    if got.get("abc123") != b"line1\nline2\n":
+        failures.append(f"parse_batch corps multi-lignes: {got!r}")
+    if got.get("def456") != b"":
+        failures.append("parse_batch missing non absorbe")
 
     for f in failures:
         print(f"SELF-TEST FAIL: {f}")
@@ -344,11 +431,13 @@ def main(argv: list[str] | None = None) -> int:
     # (un lien peut resoudre vers un binaire ou un derive -- ce qui compte est
     # que sa cible existe, pas sa nature).
     tree_files: set[str] = set()
+    blob_sha: dict[str, str] = {}
     for line in git("ls-tree", "-r", head).splitlines():
         meta, _, path = line.partition("\t")
         parts = meta.split()
         if len(parts) >= 3 and parts[1] == "blob":
             tree_files.add(path)
+            blob_sha[path] = parts[2]
 
     def resolver(basename: str, consumer: str) -> bool:
         cdir = posixpath.dirname(consumer)
@@ -380,35 +469,57 @@ def main(argv: list[str] | None = None) -> int:
                  and not is_historical_record(p)
                  and os.path.splitext(p)[1].lower() not in BINARY_SUFFIXES]
 
-    # Lecture des contenus candidats. La pres election git grep rend le lot
-    # minuscule (dizaines de fichiers) : un sous-processus par fichier, pas de
-    # protocole --batch a cadrer. Une trame batch a desynchronise en mesure
-    # sur l'arbre reel (entete nue sur un README de GenAI/Audio) ; la lecture
-    # unitaire n'a pas de trame a casser.
+    # Lecture des contenus candidats en UN SEUL `git cat-file --batch` :
+    # un sous-processus par fichier est le goulot d'etouffement mesure sur
+    # #29851 (une PR qui retire un README produit ~3000 candidats, > 15 min
+    # sans aboutir). Les SHAs sont deja connus (carte path->sha du ls-tree
+    # ci-dessus) ; la sortie est parsee par TAILLE en octets (parse_batch),
+    # immune a la desynchronisation qui avait casse la trame batch textuelle
+    # d'origine (entete nue sur un README de GenAI/Audio).
+    shas = [blob_sha[p] for p in consumers if p in blob_sha]
+    by_sha: dict[str, bytes] = {}
+    if shas:
+        proc = subprocess.run(
+            ["git", "-C", REPO_ROOT, "cat-file", "--batch"],
+            input=("\n".join(shas) + "\n").encode("ascii"),
+            stdout=subprocess.PIPE,
+        )
+        if proc.returncode != 0:
+            raise SystemExit(
+                f"INSTRUMENT: git cat-file --batch -> rc={proc.returncode}")
+        by_sha = parse_batch(proc.stdout, shas)
+
     findings: list[dict[str, str]] = []
     scanned = skipped_big = 0
     for path in consumers:
-        r = subprocess.run(
-            ["git", "-C", REPO_ROOT, "cat-file", "blob", f"{head}:{path}"],
-            capture_output=True,
-        )
-        if r.returncode != 0:
-            # Chemin quote par git (accents) ou evasion : sans consequence,
-            # la couverture de ces fichiers est perdue sans faux verdict.
+        raw = by_sha.get(blob_sha.get(path, ""))
+        if raw is None:
+            # Chemin quote par git (accents) ou absent du batch : sans
+            # consequence, la couverture de ce fichier est perdue sans faux
+            # verdict.
             continue
-        if len(r.stdout) > MAX_CONSUMER_BYTES:
+        if len(raw) > MAX_CONSUMER_BYTES:
             skipped_big += 1
             continue
-        blob = r.stdout.decode("utf-8", "replace")
+        blob = raw.decode("utf-8", "replace")
         scanned += 1
         if not any(b in blob for b in basenames):
             continue
         cdir = posixpath.dirname(path)
+        # YAML n'est pas rendu en markdown : un `](basename)` y est une
+        # citation en prose (known_differences des registres de jumeaux), pas
+        # une cible de lien vivante. Un nom nu sans structure de chemin
+        # (forme basename, et forme relpath qui se reduit au basename pour un
+        # consommateur same-dir) n'est pas une reference : il est exclu des
+        # consommateurs .yaml/.yml. Les formes path/relpath/tail porteuses
+        # d'un vrai chemin restent actives.
+        is_yaml = path.lower().endswith((".yaml", ".yml"))
         for rem in sorted(removed):
             if posixpath.basename(rem) not in blob:
                 continue
             forms = [form for form, needle in needles_for(rem, path, resolver)
-                     if occurrence_uncovered(
+                     if not (is_yaml and needle == posixpath.basename(rem))
+                     and occurrence_uncovered(
                          blob, needle, cdir, tree_files,
                          require_link=(form == "basename"))]
             if forms:
