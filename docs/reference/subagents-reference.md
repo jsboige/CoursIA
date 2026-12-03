@@ -95,6 +95,7 @@ Les skills sont les slash-commands de `.claude/skills/`, plus un module de réf�
 | `/variation-protocol` | **Protocole de variation** : tag `Grain:` (litmus TIER, énumération GENRE, partition CONTENU/META), gates G-VAR-1/2/3, merge-gate du coordinateur, provisionnement. Corps de `rules/variation-protocol.md` (déplacé en #29600), à charger avant un `[CLAIMED]`, un body de PR ou une passe de merge | #29600 amincissement |
 | `/genai-iterate` | Itérer un notebook GenAI contre la stack (auth, sous-domaines, quant, GPU/VRAM) via CLI genai-stack. `--service`, `--quant`, `--validate`, `--bg` | #1385 GenAI |
 | `/check-cell-order` | Détecter les problèmes d'ordre des cellules (enchaînement, cellules oubliées ou mal placées, canonical-order slippage). `[target]`, `--severity HIGH\|MED\|LOW`, `--json`, `--fail-on`. Backed by `scan_cell_ordering.py` | #3240 structure notebooks |
+| `/pr-review` | **Règles de revue de PR** : verdict et marqueurs, taxonomie `[ACTION]`/`[DIAG]`/`[ASK]`, lecture des checks à la source, critères CHANGES_REQUESTED A à I. Corps de `rules/pr-review-discipline.md` (déplacé en #29600), chargé par le reviewer | #29600 amincissement |
 
 ### Skills de référence (chargés à la demande, pas de slash-command actif)
 
