@@ -143,6 +143,35 @@ Le périmètre **exécuté** de la migration est **complet au sens de l'organe**
 
 **Ce qui reste ouvert pour #14755** : le **périmètre config (tranche 5)** — `.env` → `gpt-5.6-sol` (cf. note ci-dessus, à confirmer avec le coordinateur) — et la **réexécution** des carnets dont la source a migré (C.2), à router vers une machine où le MCP Jupyter est vivant (RECOVERABLE-MACHINE ; mort sur po-2028 depuis le 02/11).
 
+## Garde des sorties commitées (#28606 volet 4)
+
+Le garde de source (`check_obsolete_chat_model.py`) analyse le **chemin d'exécution** : il lit le code des carnets et en déduit la cible d'un appel. Il ne regarde pas ce que le carnet **montre à l'écran** une fois exécuté. La famille « sorties commitées » — celle qui atteste le modèle réellement employé — n'était couverte par aucun garde automatique ; elle n'a été trouvée qu'à la main, par un `git grep` sur les sorties (constat de la lane `myia-po-2026:CoursIA-2`, 25/11).
+
+L'organe `scripts/notebook_tools/check_obsolete_chat_model_outputs.py` la couvre. Il réutilise la liste `OBSOLETE_CHAT_MODELS` et les marqueurs `DOC_MARKER_PATTERNS` du garde de source : une seule source de vérité pour la table, un seul vocabulaire pour la déclaration.
+
+| Classe | Ce qu'elle dit | Effet |
+|---|---|---|
+| `EXECUTION` | la sortie nomme un identifiant obsolète et la cellule qui l'a produite est un **site d'appel chat** (`chat.completions.create`, `responses.create`, `ChatCompletion.create`, `dspy.LM`, `ChatOpenAI`, HTTP brut `chat/completions`) | rougit sous `--strict`, **advisory par défaut** |
+| `DOC_MENTION` | la sortie nomme un identifiant obsolète mais la cellule n'appelle pas de chat (configuration imprimée, sonde `/models`, table de correspondance) | advisory, sans effet sur l'exit |
+| `DOC` | idem `EXECUTION`, mais le carnet **déclare** le marqueur documentaire | comptée et listée, sans effet sur l'exit |
+| `SPECIFIQUE` | TTS / transcribe / realtime / embeddings (`gpt-4o-mini-tts`, `text-embedding-*`) | jamais signalée — appariement exact, jamais par préfixe |
+
+**Déclaration documentaire.** Un carnet déclare que ses sorties nomment un modèle obsolète pour raison documentaire en portant `# obsolescence: DOC` (ou un équivalent reconnu) dans **une** de ses cellules — markdown compris, donc sans ré-exécution. Le marqueur vaut pour le carnet entier, et le rapport **compte les attestations qu'il couvre** : une exemption ne se prend jamais en silence.
+
+**Baseline mesurée le 2026-12-03 (`origin/main` `b7a6bcb401`)** : 2376 carnets, 30 314 cellules de code, 98 931 sorties lues, 0 carnet illisible.
+
+| Classe | Attestations | Carnets |
+|---|---|---|
+| `EXECUTION` | 5 | **1** — `GenAI/RAG-et-Memoire-Semantique/07-KernelMemory-Python-Quickstart.ipynb` (cellule 2, sorties 0-4, `gpt-4o-mini`) |
+| `DOC_MENTION` | 15 | 3 — `GenAI/Security/Oversight/Oversight-Scaling-Laws-Nim.ipynb` (12), `GenAI/Texte/10_LocalLlama.ipynb` (2), `SymbolicAI/ArgumentAnalysis/Argumentation-08b-Executor-Python.ipynb` (1) |
+| `DOC` déclarées | 0 | 1 carnet porte le marqueur sans attestation (`GenAI/Audio/03-Orchestration/Audio-03-3-Realtime-Voice-API-Python.ipynb`) |
+
+Les trois carnets de `DOC_MENTION` correspondent à des classes déjà déclarées côté source (D recherche comparative, F documentation, et une configuration imprimée) : le garde des sorties les voit comme advisory, ce qui est le comportement attendu.
+
+**L'unique attestation `EXECUTION` demande une décision, pas un correctif automatique.** La cellule 2 de `07-KernelMemory-Python-Quickstart` imprime une *sonde de compatibilité de la porte* (service KernelMemory contre générations OpenAI) dont les cinq sorties sont `gpt-4o-mini  <parametre>  200  accepte`. Le modèle obsolète y est **le sujet de la mesure** — au même titre que la classe D du tableau des conservations — mais la cellule appelle bien le service : l'organe a raison de la classer `EXECUTION`. Deux issues possibles, à trancher en fournée : migrer la sonde, ou la conserver en la déclarant (`# obsolescence: DOC`). Tant que la décision n'est pas prise, `--strict` rougirait sur ce carnet.
+
+**Ce que l'organe ne fait pas.** Il ne lit pas les `error`/`traceback` (l'instrument adéquat est `check_output_failure_text.py`), il ne scanne ni le markdown ni les cellules `raw`, et il ne corrige rien : il nomme. **Câblage CI : non fait dans la PR d'introduction** — l'organe se câble dans une fournée, après la décision ci-dessus, et en `--strict` seulement quand la baseline est propre ; l'entrée TRANCHE 30 reste celle du garde de source.
+
 ## Voir aussi
 
 - Issue **#14755** — mandat user + découpage en 5 tranches.
