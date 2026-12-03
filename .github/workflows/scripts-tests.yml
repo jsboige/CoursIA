@@ -285,7 +285,14 @@ jobs:
     # Re-mesurer : `python scripts/ci/measure_declared_ceiling.py
     # --workflow scripts-tests.yml --hours 48 --jobs-cache
     # .tmp/ceiling_jobs_v2.json --annotate --out .tmp/ceiling4.json`
-    timeout-minutes: 44
+    # Releve provisoire 44 -> 55 (#29389, 03/12) : sur main, l'etape `Run tests`
+    # de la pleine suite a `-n 2` mesure 30 min 43 s (run 47012768057, job
+    # 01:38:28Z -> 02:15:59Z, 37 min 31 s au total) ; la marge sous 44 min
+    # n'est plus que de ~6 min, et les PRs a pleine portee (#29593, #29636,
+    # #29903) sont coupees au mur. Ce releve ne repare rien : il tient la file
+    # pendant que la pleine suite est decoupee en jambes (#29389). A ramener
+    # sous 44 quand le decoupage est fusionne.
+    timeout-minutes: 55
 
     # #26468 (tranche 3) -- politique de debit git DE CE JOB.
     #
