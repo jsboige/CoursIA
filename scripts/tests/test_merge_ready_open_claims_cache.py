@@ -12,7 +12,8 @@ l'API des PRs ouvertes et lit les FICHIERS de chacune d'elles.
 Mesure du 2026-12-02 (c0227, machine de la lane) : **165 s** pour l'etat
 courant des PRs ouvertes. Rejouee par PR candidate, la passe payait N x 165 s
 alors que son budget (`PASS_BUDGET_S = 2700 s`) et l'echeance de PR
-(`PR_DEADLINE_S = 600 s`) n'en permettent qu'une poignee ; le delai commun
+(`PR_DEADLINE_S = 1200 s`) n'en permettent qu'une poignee (7 au plus par PR
+evaluee, 16 au plus par passe, a la mesure) ; le delai commun
 par sous-processus (`CMD_TIMEOUT_S = 300 s`) interrompait les lectures
 suivantes, et une PR mergeable etait refusee avec le motif
 `twin-collision-unreadable:open-claims` -- observe sur #29506 par le
@@ -33,6 +34,16 @@ LES QUATRE TEMOINS
    `twin-collision-unreadable:open-claims` ;
 4. une nouvelle passe RELIT les revendications (le cache ne survit pas a la
    passe), et un echec n'est pas memorise (il est rejoue au candidat suivant).
+
+LE CINQUIEME TEMOIN -- LE DELAI
+
+Le delai de la lecture est une constante d'ORGANE (`OPEN_CLAIMS_TIMEOUT_S`),
+posee sur le runner le temps de la lecture, puis restauree. Aucun temoin ne
+l'observait : le runner partage (`ScriptedRunner`) n'expose pas
+`set_cmd_timeout`, donc `_set_cmd_timeout` y est sans effet et le delai
+n'etait pose nulle part dans les tests. Le cinquieme temoin lit ce que le
+runner a REÇU : il observe les valeurs portees par `set_cmd_timeout`, et
+non une constante relue a part.
 
 Aucun reseau, aucun `gh` : la lecture est un script local, remplace par le
 runner fake.
@@ -63,6 +74,98 @@ def _lectures_claims(runner: ScriptedRunner) -> list[list[str]]:
         cmd for cmd in runner.cmds()
         if len(cmd) > 1 and "twin_open_claims.py" in cmd[1]
     ]
+
+
+class _RunnerQuiObserveLeDelai:
+    """Un runner local qui PORTE le delai et l'OBSERVE.
+
+    Le runner partage (`ScriptedRunner`) n'expose pas `set_cmd_timeout` :
+    `_set_cmd_timeout` y passe sans effet, et le delai de la lecture n'est
+    pose nulle part dans les tests -- le seul organe neuf de la PR qui
+    touche au temps n'etait tenu par rien.
+
+    Ce double expose la methode et enregistre DEUX choses : la suite des
+    delais poses, et le delai que chaque commande a recu.
+    """
+
+    def __init__(self, rc: int = 0, stdout: str = '{"claims": []}'):
+        self.delai_courant: float | None = None
+        self.delais: list[float | None] = []
+        self.received: list[tuple[list[str], float | None]] = []
+        self._rc = rc
+        self._stdout = stdout
+
+    def set_cmd_timeout(self, timeout_s: float | None) -> None:
+        self.delai_courant = timeout_s
+        self.delais.append(timeout_s)
+
+    def run(self, cmd, env=None):
+        self.received.append((cmd, self.delai_courant))
+        return mr.RunResult(self._rc, self._stdout, "")
+
+    def sleep(self, seconds: float) -> None:
+        return None
+
+
+def test_le_delai_de_la_lecture_est_pose_sur_le_runner():
+    """La lecture recoit SON delai, puis le delai commun est restaure.
+
+    La lecture des revendications rend 165 s a la mesure (2026-12-02) : le
+    delai commun (`CMD_TIMEOUT_S = 300 s`) est plus court que le double de
+    la mesure, et le rapport d'echec eut alors confondu un DELAI depasse et
+    un REGISTRE illisible. Le delai propre (`OPEN_CLAIMS_TIMEOUT_S`) est
+    pose sur le runner le temps de la lecture, puis restaure -- sans quoi
+    les sous-processus suivants de la meme PR heriterait de 600 s.
+
+    Le temoin lit ce que le runner a RECU : la suite des delais poses, et
+    le delai porte par la commande de lecture elle-meme.
+    """
+    runner = _RunnerQuiObserveLeDelai()
+    mr.reset_open_claims_cache()
+    try:
+        mr._read_open_claims(runner)
+    finally:
+        mr.reset_open_claims_cache()
+
+    assert runner.delais == [mr.OPEN_CLAIMS_TIMEOUT_S, None], runner.delais
+    assert len(runner.received) == 1, runner.received
+    cmd, delai_recu = runner.received[0]
+    assert "twin_open_claims.py" in cmd[1], cmd
+    assert delai_recu == mr.OPEN_CLAIMS_TIMEOUT_S, delai_recu
+
+
+def test_le_delai_de_la_lecture_est_borne_et_nomme():
+    """Le delai propre est une constante, et elle est superieure au delai
+    commun : une lecture mesuree a 165 s ne peut pas finir sur le delai
+    commun de 300 s sans marge."""
+    assert mr.OPEN_CLAIMS_TIMEOUT_S == 600.0
+    assert mr.OPEN_CLAIMS_TIMEOUT_S > mr.CMD_TIMEOUT_S
+
+
+def test_le_temoin_du_delai_meurt_avec_la_regle(monkeypatch):
+    """Falsification du cinquieme temoin : sans la pose du delai, le
+    temoin doit TOMBER.
+
+    La falsification porte sur la REGLE (pose + restauration), pas sur son
+    implementation : on neutralise `_set_cmd_timeout` -- c'est exactement
+    ce que fait le runner partage, qui n'expose pas la methode. Le temoin
+    qui lit ce que le runner a recu doit alors voir une liste de delais
+    vide, et non `[OPEN_CLAIMS_TIMEOUT_S, None]`.
+    """
+    runner = _RunnerQuiObserveLeDelai()
+    monkeypatch.setattr(mr, "_set_cmd_timeout", lambda runner, timeout_s: None)
+    mr.reset_open_claims_cache()
+    try:
+        mr._read_open_claims(runner)
+    finally:
+        mr.reset_open_claims_cache()
+
+    assert runner.delais != [mr.OPEN_CLAIMS_TIMEOUT_S, None], (
+        "la falsification n'a pas retire la pose du delai : le temoin ne "
+        "prouve rien s'il ne tombe pas"
+    )
+    assert runner.delais == [], runner.delais
+    assert runner.received[0][1] is None, runner.received
 
 
 def test_une_seule_lecture_pour_deux_candidats_qui_touchent_le_registre(tmp_path: Path):

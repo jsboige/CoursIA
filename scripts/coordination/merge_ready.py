@@ -2873,10 +2873,12 @@ def run_nits(runner: Runner, pr: int, gh_env: dict[str, str]) -> int:
 #: PRs ouvertes et lit les FICHIERS de chacune d'elles, donc une requete par PR
 #: ouverte. Mesure du 2026-12-02 (ai-01) : **165 s** pour l'etat courant des
 #: PRs ouvertes. Rejouee par PR candidate, la passe payait N x 165 s, alors que
-#: le budget de passe (`PASS_BUDGET_S = 2700 s`) et l'echeance de PR
-#: (`PR_DEADLINE_S = 600 s`) ne permettent qu'une poignee de lectures : le
-#: delai par sous-processus (`CMD_TIMEOUT_S = 300 s`) les interrompait, et la
-#: PR mergeable etait refusee avec le motif `twin-collision-unreadable:open-claims`
+#: l'echeance de PR (`PR_DEADLINE_S = 1200 s`) et le budget de passe
+#: (`PASS_BUDGET_S = 2700 s`) ne permettent qu'une poignee de lectures --
+#: 7 au plus par PR evaluee, 16 au plus par passe, a la mesure -- : le delai
+#: par sous-processus (`CMD_TIMEOUT_S = 300 s`) les interrompait des que la
+#: lecture depasse 300 s sous charge, et la PR mergeable etait refusee avec le
+#: motif `twin-collision-unreadable:open-claims`
 #: (observe sur #29506 par le coordinateur, c0227).
 #:
 #: Le cache est VALIDE POUR UNE PASSE (il est vide au debut de chaque passe,
@@ -2887,7 +2889,10 @@ def run_nits(runner: Runner, pr: int, gh_env: dict[str, str]) -> int:
 #: (`test_audit_index_unique_and_no_identical_duplicates_per_pair`). Le jugement
 #: par l'arbre de fusion, lui, reste PAR PR et sur un `fetch` frais : une
 #: collision introduite sur `main` pendant la passe reste vue.
-_OPEN_CLAIMS_CACHE: dict[str, tuple[int, str]] = {}
+#: La lecture REUSSIE de la passe, en cache. UN attribut de module, pas un
+#: `dict` : la cle est unique (une seule lecture par passe), et un `dict`
+#: invite a lire un cache multi-entrees qui n'existe pas.
+_OPEN_CLAIMS_CACHE: tuple[int, str] | None = None
 
 #: Delai PROPRE de la lecture des revendications d'ordinal, en secondes.
 #:
@@ -2895,19 +2900,31 @@ _OPEN_CLAIMS_CACHE: dict[str, tuple[int, str]] = {}
 #: machine de la lane (etat courant des PRs ouvertes), contre un delai commun
 #: de 300 s -- une marge de moins de deux fois, sur une lecture dont la
 #: duree depend du NOMBRE de PRs ouvertes. La lecture a donc SON delai,
-#: borne et nomme : 600 s, soit le double de la mesure, comme
-#: `COMBINED_TREE_TIMEOUT_S` pour l'arbre combine (#29100).
+#: borne et nomme : **600 s**.
 #:
-#: L'echeance de PR (`PR_DEADLINE_S = 600 s`) peut encore la reduire : le
-#: runner prend `min(delai de l'etape, reste)`. C'est voulu -- une PR ne doit
-#: pas retenir la passe au-dela de son budget -- et c'est pourquoi l'echec
-#: d'une lecture n'est PAS memorise (voir `_read_open_claims`).
+#: Le RAPPORT qu'on a reellement choisi : 600 s = **3,6 x la mesure** (165 s),
+#: et **2 x le delai commun** (300 s). Le choix reste defendable -- la marge
+#: absorbe la croissance du nombre de PRs ouvertes, qui allonge la lecture.
+#: L'analogie avec `COMBINED_TREE_TIMEOUT_S` (900 s pour l'arbre combine,
+#: #29100) ne porte PAS la meme symetrie : la-dou 900 s = 3 x le delai commun,
+#: et sa justification est le double de la mesure haute de l'ETAPE (327 s) --
+#: qui n'est pas la meme mesure que celle de la lecture des revendications.
+#: Comparer les deux constantes par leur seul rapport au delai commun serait
+#: faux : 600 s n'est le double d'aucune des deux mesures citees ici.
+#:
+#: L'echeance de PR (`PR_DEADLINE_S = 1200 s`) peut encore la reduire : le
+#: runner prend `min(delai de l'etape, reste)`. Au chemin nominal (reste
+#: superieur a 600 s), l'echeance ne mord donc pas -- elle ne reduit le delai
+#: de l'etape qu'apres 600 s deja consommees sur la PR. C'est voulu -- une PR
+#: ne doit pas retenir la passe au-dela de son budget -- et c'est pourquoi
+#: l'echec d'une lecture n'est PAS memorise (voir `_read_open_claims`).
 OPEN_CLAIMS_TIMEOUT_S = 600.0
 
 
 def reset_open_claims_cache() -> None:
     """Ouvre une nouvelle passe : les revendications sont relues."""
-    _OPEN_CLAIMS_CACHE.clear()
+    global _OPEN_CLAIMS_CACHE
+    _OPEN_CLAIMS_CACHE = None
 
 
 def _read_open_claims(runner: Runner) -> tuple[int, str]:
@@ -2921,10 +2938,14 @@ def _read_open_claims(runner: Runner) -> tuple[int, str]:
     Seule une lecture **reussie** est memorisee : un echec (delai depasse,
     registre casse) est rejoue au candidat suivant, qui a son propre budget.
     Memoriser un echec condamnerait toute la passe sur une lecture isolee.
+
+    Le delai pose sur le runner est PROPRE a la lecture
+    (`OPEN_CLAIMS_TIMEOUT_S`) et le delai commun est restaure dans le
+    `finally` -- y compris quand `run()` leve.
     """
-    hit = _OPEN_CLAIMS_CACHE.get("claims")
-    if hit is not None:
-        return hit
+    global _OPEN_CLAIMS_CACHE
+    if _OPEN_CLAIMS_CACHE is not None:
+        return _OPEN_CLAIMS_CACHE
     _set_cmd_timeout(runner, OPEN_CLAIMS_TIMEOUT_S)
     try:
         res = runner.run(
@@ -2934,7 +2955,7 @@ def _read_open_claims(runner: Runner) -> tuple[int, str]:
         _set_cmd_timeout(runner, None)
     valeur = (res.returncode, res.stdout)
     if res.returncode == 0:
-        _OPEN_CLAIMS_CACHE["claims"] = valeur
+        _OPEN_CLAIMS_CACHE = valeur
     return valeur
 
 
