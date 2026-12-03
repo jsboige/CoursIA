@@ -577,7 +577,12 @@ def cross_check(workflow: str, sample: int, job_name: str,
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(
+        description=(
+            "Mesure : un job CI a-t-il atteint le plafond declare de son "
+            "workflow ?"
+        )
+    )
     ap.add_argument("--workflow", default="scripts-tests.yml",
                     help="nom de fichier du workflow dans .github/workflows/")
     ap.add_argument("--hours", type=int, default=48,
