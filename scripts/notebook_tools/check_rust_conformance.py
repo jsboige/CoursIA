@@ -184,6 +184,28 @@ def load_registry(registry_dir: Path) -> list[dict]:
     return entries
 
 
+def twin_paths(registry_dir: Path = DEFAULT_REGISTRY) -> list[str]:
+    """Carnets declares par le registre, sur tous leurs cotes (#29269).
+
+    Le garde de la voie rapide se declenche sur ces chemins : une revision de
+    N'IMPORTE QUEL jumeau peut casser une grandeur-pivot, pas seulement le
+    carnet Rust (#29055 ne touchait que le jumeau Python de Z3-13). Fail-closed :
+    registre absent, illisible ou sans aucun chemin de carnet -> RuntimeError.
+    """
+    if not registry_dir.is_dir():
+        raise RuntimeError(f"registre rust-conformance absent : {registry_dir}")
+    try:
+        entries = load_registry(registry_dir)
+    except (OSError, yaml.YAMLError, TypeError, ValueError) as exc:
+        raise RuntimeError(f"registre rust-conformance illisible : {exc}") from exc
+    paths = {entry[side] for entry in entries for side in SIDE_ORDER
+             if isinstance(entry.get(side), str) and entry[side]}
+    if not paths:
+        raise RuntimeError(
+            f"registre rust-conformance sans aucun chemin de carnet : {registry_dir}")
+    return sorted(paths)
+
+
 def _values_match(left, right, tolerance: float,
                   case_insensitive: bool = False) -> bool:
     """Compare deux valeurs : numerique a la tolerance, sinon egalite stricte."""

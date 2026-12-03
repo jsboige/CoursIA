@@ -1,0 +1,319 @@
+"""Tests de scripts/ci/check_cited_paths.py (#26793, tranche T3).
+
+L'organe resout les **jetons de chemin cites** hors lien markdown : une
+cellule de carnet, un commentaire de code, une table, du texte libre. Le
+lien markdown reste le ressort de l'organe des liens ; celui-ci ne compte
+que ce que l'autre ne voit pas.
+
+Chaque famille d'exclusion a son temoin, et le fichier porte un **controle
+positif qui mord** : sans lui, « aucun jeton casse » serait indiscernable
+d'un chemin de detection mort (un scanner qui ne trouve plus rien parce
+qu'il ne regarde plus rien rend le meme verdict qu'un depot sain).
+"""
+
+import json
+import pathlib
+import subprocess
+import sys
+
+import pytest
+
+ICI = pathlib.Path(__file__).resolve().parent
+CI = ICI.parent
+sys.path.insert(0, str(CI))
+
+import check_cited_paths as C  # noqa: E402
+import check_docs_links as DOCS  # noqa: E402
+
+
+# ---------------------------------------------------------------------------
+# Outils
+# ---------------------------------------------------------------------------
+
+def _ecrire(root: pathlib.Path, rel: str, contenu: str) -> pathlib.Path:
+    """Ecrit un fichier dans le depot de test et le met sous git."""
+    chemin = root / rel
+    chemin.parent.mkdir(parents=True, exist_ok=True)
+    chemin.write_text(contenu, encoding="utf-8")
+    subprocess.run(["git", "-C", str(root), "add", "-A"],
+                   check=True, capture_output=True)
+    return chemin
+
+
+def _carnet(cellules: list[str]) -> str:
+    """Fabrique un carnet JSON dont les cellules sont des lignes de source."""
+    return json.dumps({
+        "cells": [{"cell_type": "code", "metadata": {}, "execution_count": None,
+                   "outputs": [], "source": [ligne] } for ligne in cellules],
+        "metadata": {"kernelspec": {"display_name": "Python 3", "language": "python",
+                                    "name": "python3"}},
+        "nbformat": 4, "nbformat_minor": 5,
+    }, ensure_ascii=False)
+
+
+@pytest.fixture
+def depot(tmp_path, monkeypatch):
+    """Un depot jetable, suivi par git, lie a l'oracle des liens.
+
+    `check_docs_links` lit son global `REPO_ROOT` pour savoir si un fichier
+    est dans un arbre de test et quels sont les entrees de premier niveau ;
+    sans ce rebind, tout fichier d'un depot hors racine serait classe
+    « fichier de test » et l'organe ne trouverait plus rien.
+    """
+    root = tmp_path / "depot"
+    (root / "scripts").mkdir(parents=True)
+    (root / "docs").mkdir()
+    # Un fichier suivi, d'une extension que l'organe ne scanne pas : le
+    # depot doit avoir un index non vide, sinon `git ls-files` ne rend rien
+    # et l'instrument le prendrait pour une panne (exit 2).
+    (root / "LICENSE").write_text("depot de test\n", encoding="utf-8")
+    monkeypatch.setattr(DOCS, "REPO_ROOT", root)
+    subprocess.run(["git", "init", "-q"], cwd=str(root), check=True,
+                   capture_output=True)
+    subprocess.run(["git", "-C", str(root), "add", "-A"],
+                   check=True, capture_output=True)
+    return root
+
+
+def _cibles(resultat: C.ScanResult) -> set[tuple[str, str]]:
+    return {(j.source, j.target) for j in resultat.non_resolus}
+
+
+def _familles(resultat: C.ScanResult) -> dict[tuple[str, str], str]:
+    return {(j.source, j.target): j.famille for j in resultat.jetons if j.famille}
+
+
+# ---------------------------------------------------------------------------
+# Detection
+# ---------------------------------------------------------------------------
+
+def test_un_jeton_casse_dans_une_cellule_de_carnet_est_signale(depot):
+    _ecrire(depot, "docs/serie/carnet.ipynb", _carnet(["voir scripts/absent.py"]))
+    resultat = C.scan(depot)
+    assert ("docs/serie/carnet.ipynb", "scripts/absent.py") in _cibles(resultat)
+
+
+def test_un_jeton_casse_dans_un_commentaire_de_code_est_signale(depot):
+    _ecrire(depot, "scripts/outil.py",
+            "# ce module suit docs/absent.md\nx = 1\n")
+    resultat = C.scan(depot)
+    assert ("scripts/outil.py", "docs/absent.md") in _cibles(resultat)
+    surfaces = {j.surface for j in resultat.non_resolus}
+    assert surfaces == {C.SURFACE_CODE}
+
+
+def test_un_jeton_valide_est_resolu(depot):
+    _ecrire(depot, "scripts/present.py", "x = 1\n")
+    _ecrire(depot, "docs/page.md", "Le script scripts/present.py fait le calcul.\n")
+    resultat = C.scan(depot)
+    assert ("docs/page.md", "scripts/present.py") not in _cibles(resultat)
+
+
+def test_le_chemin_resolu_par_l_echelle_des_ancetres(depot):
+    """`scripts/x.py` cite depuis une serie designe le `scripts/` de CETTE serie.
+
+    Sans l'echelle des ancetres, la citation serait declaree morte alors que
+    le fichier existe dans le sous-dossier de la serie.
+    """
+    _ecrire(depot, "docs/serie/scripts/local.py", "x = 1\n")
+    _ecrire(depot, "docs/serie/page.md", "Voir scripts/local.py pour le detail.\n")
+    resultat = C.scan(depot)
+    assert ("docs/serie/page.md", "scripts/local.py") not in _cibles(resultat)
+
+
+def test_un_chemin_ancore_est_resolu_contre_son_fichier(depot):
+    _ecrire(depot, "docs/serie/voisin.py", "x = 1\n")
+    _ecrire(depot, "docs/serie/page.md", "Voir ./voisin.py pour le detail.\n")
+    resultat = C.scan(depot)
+    assert ("docs/serie/page.md", "./voisin.py") not in _cibles(resultat)
+
+
+def test_le_lien_markdown_n_est_pas_compte_deux_fois(depot):
+    """Le lien markdown est le ressort de l'organe des liens, pas celui-ci."""
+    _ecrire(depot, "docs/page.md", "Voir [le script](scripts/absent.py).\n")
+    resultat = C.scan(depot)
+    assert resultat.non_resolus == []
+    assert resultat.occurrences == 0
+
+
+def test_un_bloc_de_code_est_un_exemple_pas_une_citation(depot):
+    _ecrire(depot, "docs/page.md",
+            "Exemple :\n\n```python\nimport scripts/absent.py\n```\n")
+    resultat = C.scan(depot)
+    assert resultat.non_resolus == []
+
+
+def test_un_fichier_non_suivi_par_git_n_est_pas_scanne(depot):
+    """Un scratch de lane ne doit pas changer le verdict de l'organe."""
+    (depot / "docs" / "brouillon.md").write_text(
+        "Voir scripts/absent.py\n", encoding="utf-8")
+    resultat = C.scan(depot)
+    assert resultat.non_resolus == []
+
+
+# ---------------------------------------------------------------------------
+# Familles d'exclusion -- une par une
+# ---------------------------------------------------------------------------
+
+def test_l_arbre_de_test_est_excuse(depot):
+    _ecrire(depot, "tests/fixtures/donnee.md", "Voir tests/fixtures/absent.md\n")
+    resultat = C.scan(depot)
+    assert _cibles(resultat) == set()
+    assert _familles(resultat)[("tests/fixtures/donnee.md",
+                                "tests/fixtures/absent.md")] == C.EXCL_ARBRE_DE_TEST
+
+
+def test_l_outil_embarque_est_excuse(depot):
+    _ecrire(depot, "Roo-Code/README.md", "Voir Roo-Code/absent.md\n")
+    resultat = C.scan(depot)
+    assert _cibles(resultat) == set()
+    assert _familles(resultat)[("Roo-Code/README.md",
+                                "Roo-Code/absent.md")] == C.EXCL_OUTIL_EMBARQUE
+
+
+def test_la_page_generee_est_excusee(depot):
+    _ecrire(depot, "docs/genere.md",
+            "<!-- FICHIER GENERE -->\nVoir docs/absent.md\n")
+    resultat = C.scan(depot)
+    assert _cibles(resultat) == set()
+    assert _familles(resultat)[("docs/genere.md",
+                                "docs/absent.md")] == C.EXCL_PAGE_GENEREE
+
+
+def test_une_position_de_sortie_est_excusee(depot):
+    _ecrire(depot, "scripts/outil.py",
+            "# on ecrit --out results/mesure.json\nx = 1\n")
+    resultat = C.scan(depot)
+    assert _cibles(resultat) == set()
+    assert _familles(resultat)[("scripts/outil.py",
+                                "results/mesure.json")] == C.EXCL_SORTIE
+
+
+def test_un_prefixe_de_sortie_est_excuse(depot):
+    _ecrire(depot, "scripts/outil.py",
+            "# le fichier results/mesure.json est conserve tel quel\nx = 1\n")
+    resultat = C.scan(depot)
+    assert _cibles(resultat) == set()
+    assert _familles(resultat)[("scripts/outil.py",
+                                "results/mesure.json")] == C.EXCL_SORTIE_PREFIXE
+
+
+def test_le_scratch_du_depot_est_excuse(depot):
+    """``.tmp/`` est le scratch du depot : un chemin qui y designe une sortie.
+
+    Mesure : ``scripts/ci/heavy_batch.py`` et
+    ``scripts/notebook_tools/pyodide_browser_run.py`` citent tous deux un plan
+    ou un lot qu'ils ecrivent dans ce scratch -- ces citations n'ont aucune
+    chance de resoudre, puisque rien n'y est versionne.
+    """
+    _ecrire(depot, "scripts/outil.py",
+            "# le plan .tmp/plan.json est conserve tel quel\nx = 1\n")
+    resultat = C.scan(depot)
+    assert _cibles(resultat) == set()
+    assert _familles(resultat)[("scripts/outil.py",
+                                ".tmp/plan.json")] == C.EXCL_SORTIE_PREFIXE
+
+
+def test_un_arbre_tiers_est_excuse(depot):
+    """Un premier segment hors de notre arbre designe l'arbre d'un tiers."""
+    _ecrire(depot, "docs/page.md", "Voir upstream/docs/absent.md\n")
+    resultat = C.scan(depot)
+    assert _cibles(resultat) == set()
+    assert _familles(resultat)[("docs/page.md",
+                                "upstream/docs/absent.md")] == C.EXCL_ARBRE_TIERS
+
+
+# ---------------------------------------------------------------------------
+# Controle positif qui mord
+# ---------------------------------------------------------------------------
+
+def test_le_controle_positif_mord_quand_le_compte_diffe(depot, capsys):
+    """Un jeton casse non annonce doit faire echouer l'organe.
+
+    C'est le temoin qui distingue « le depot est sain » de « le scan ne
+    regarde plus rien ».
+    """
+    _ecrire(depot, "docs/serie/carnet.ipynb", _carnet(["voir scripts/absent.py"]))
+    assert C.main(["--repo-root", str(depot), "--expect-broken", "1"]) == 0
+    assert C.main(["--repo-root", str(depot), "--expect-broken", "0"]) == 1
+
+
+def test_le_controle_positif_mord_si_la_detection_devient_morte(depot):
+    """Une detection qui ne trouve plus rien doit faire echouer l'organe.
+
+    Le depot est ici **sain** (aucun jeton casse) : `--expect-broken 1`
+    doit donc echouer. C'est le versant du temoin : il mord sur un scan
+    vivant, pas sur un scan mort.
+    """
+    _ecrire(depot, "scripts/present.py", "x = 1\n")
+    assert C.main(["--repo-root", str(depot), "--expect-broken", "1"]) == 1
+
+
+def test_un_scan_vide_est_une_erreur_d_instrument(tmp_path, capsys):
+    """Un depot que l'instrument ne lit pas ne peut pas rendre « sain ».
+
+    Le mutant `tracked_files -> []` laissait la suite verte : l'organe
+    rendait « 0 non resolus » sur un depot qu'il n'avait pas lu, et le
+    controle positif declarait « conforme ». Un scan vide est une panne
+    d'instrument (exit 2), pas un verdict.
+    """
+    # Un depot git sans fichier suivi : `git ls-files` ne rend rien.
+    vide = tmp_path / "vide"
+    vide.mkdir()
+    subprocess.run(["git", "init", "-q"], cwd=str(vide), check=True,
+                   capture_output=True)
+    assert C.main(["--repo-root", str(vide)]) == 2
+    # Une racine qui n'est pas un depot : `git ls-files` echoue.
+    assert C.main(["--repo-root", str(tmp_path / "absent")]) == 2
+    # La panne se dit sur stderr : un exit 2 sans explication serait lu
+    # comme un verdict manquant.
+    assert "instrument" in capsys.readouterr().err
+
+
+def test_le_controle_positif_mord_quand_un_jeton_remplace_un_autre(depot, tmp_path):
+    """Le cardinal seul n'est pas une preuve.
+
+    La baseline est figee sur deux jetons ; on remplace l'un des deux par un
+    jeton nouveau. Le total reste 2, mais l'un des deux n'est pas connu :
+    le controle positif doit donc echouer quand meme.
+    """
+    base = tmp_path / "baseline.json"
+    _ecrire(depot, "docs/serie/carnet.ipynb", _carnet(["voir scripts/absent.py"]))
+    _ecrire(depot, "docs/serie/carnet2.ipynb", _carnet(["voir scripts/absent2.py"]))
+    assert C.main(["--repo-root", str(depot), "--baseline", str(base),
+                   "--write-baseline"]) == 0
+    # Le jeton de `carnet.ipynb` pointe ailleurs : un disparu, un nouveau.
+    _ecrire(depot, "docs/serie/carnet.ipynb", _carnet(["voir scripts/absent3.py"]))
+    assert C.main(["--repo-root", str(depot), "--baseline", str(base),
+                   "--expect-broken", "2"]) == 1
+    # Sans nouveau jeton, le meme compte passe : on remet l'etat initial.
+    _ecrire(depot, "docs/serie/carnet.ipynb", _carnet(["voir scripts/absent.py"]))
+    assert C.main(["--repo-root", str(depot), "--baseline", str(base),
+                   "--expect-broken", "2"]) == 0
+
+
+def test_un_jeton_hors_baseline_est_un_rc_1(depot, tmp_path):
+    _ecrire(depot, "docs/serie/carnet.ipynb", _carnet(["voir scripts/absent.py"]))
+    base = tmp_path / "baseline.json"
+    assert C.main(["--repo-root", str(depot), "--baseline", str(base)]) == 1
+
+
+def test_un_jeton_connu_est_absorbe_par_la_baseline(depot, tmp_path):
+    _ecrire(depot, "docs/serie/carnet.ipynb", _carnet(["voir scripts/absent.py"]))
+    base = tmp_path / "baseline.json"
+    resultat = C.scan(depot)
+    C.ecrire_baseline(resultat, base)
+    assert C.main(["--repo-root", str(depot), "--baseline", str(base)]) == 0
+
+
+def test_le_json_expose_le_compte_et_les_jetons(depot, capsys):
+    _ecrire(depot, "docs/serie/carnet.ipynb", _carnet(["voir scripts/absent.py"]))
+    assert C.main(["--repo-root", str(depot), "--json"]) == 1
+    charge = json.loads(capsys.readouterr().out)
+    assert charge["non_resolus"] == 1
+    assert charge["jetons"][0]["target"] == "scripts/absent.py"
+    assert charge["par_surface"] == {C.SURFACE_NOTEBOOK: 1}
+
+
+if __name__ == "__main__":
+    raise SystemExit(pytest.main([__file__, "-q"]))
