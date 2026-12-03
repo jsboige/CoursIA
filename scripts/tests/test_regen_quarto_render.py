@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Tests for scripts/regen_quarto_render.py.
+"""Tests for scripts/ci/regen_quarto_render.py.
 
 Covers:
 - ``replace_render_block``: pure string-in / string-out replacement of the
@@ -300,7 +300,10 @@ class TestExcludeMarkers:
 
 class TestLandingPages:
     def test_root_qmd_first(self):
-        assert rqr.LANDING_PAGES[0] == '*.qmd'
+        assert rqr.LANDING_PAGES[0] == 'index.qmd'
+        assert '*.qmd' not in rqr.LANDING_PAGES
+        assert 'MyIA.AI.Notebooks/SciencesCalcul/index.qmd' in rqr.LANDING_PAGES
+        assert 'docs/curriculum/veille.qmd' in rqr.LANDING_PAGES
 
     def test_contains_main_indexes(self):
         # Indexes for the 5 main families + docs
@@ -1281,8 +1284,8 @@ def _run_check_step(tmp_path, scanner_rc: int):
     de la machine.
     """
     script = _check_step_script()
-    (tmp_path / "scripts").mkdir()
-    (tmp_path / "scripts" / "regen_quarto_render.py").write_text(
+    (tmp_path / "scripts" / "ci").mkdir(parents=True)
+    (tmp_path / "scripts" / "ci" / "regen_quarto_render.py").write_text(
         "import sys\n"
         'print("::error::liste perimee (bouchon)")\n'
         "sys.exit({})\n".format(scanner_rc),

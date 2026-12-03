@@ -1,5 +1,7 @@
 # Lane claim protocol — détail (référencé depuis `.claude/rules/lane-claim-protocol.md`)
 
+> REFERENCE — vivante — dernière révision 2026-11-30
+
 Documentation détaillée du protocole de claim cross-lane. Le **règle succincte** vit dans [`.claude/rules/lane-claim-protocol.md`](../../.claude/rules/lane-claim-protocol.md) ; ce fichier porte le **contexte, les incidents, les déviations sémantiques et le tie-break**.
 
 S'applique à tous les agents du cluster CoursIA (workers `po-*` + coordinateur `ai-01`), sur les deux workspaces. Source : mandat user 2026-08-06 (« mieux differencier les lanes CoursIA et CoursIA-2 pour eviter les collisions malheureusement trop courantes ») + sign-off user 2026-08-07 (session directe vscode).
@@ -114,3 +116,40 @@ Sans la clause, le `[CLAIMED]` reste **epic-wide** (bloque toutes les autres lan
 - `scripts/check_lane_claim.py` — organe de détection
 - `scripts/tests/test_check_lane_claim.py` — suite de tests
 - Issue #9774 (diagnostic + mandat) · PR #9775 (organe) · Issue #10223 (gate bloquant `lane-claim-guard.yml` + marqueur `[OVERRIDE]`)
+
+## Déporté de .claude/rules/lane-claim-protocol.md — amincissement #29600 (2026-11-30)
+
+Passages retirés du fichier auto-chargé `.claude/rules/lane-claim-protocol.md` (base `212c4a0ceef7`), recopiés verbatim avec leur numéro de ligne d'origine. Le fichier garde la prescription ; ce qui part ici, ce sont les récits, motifs, historiques datés et listes de détail.
+
+### slim-29600-detail-index
+
+Ligne(s) 3 d'origine, verbatim :
+
+```text
+S'applique à tous les agents du cluster CoursIA (workers `po-*` + coordinateur `ai-01`), sur les deux workspaces. **Détail** : [docs/reference/lane-claim-detail.md](../../docs/reference/lane-claim-detail.md) — incident fondateur #9774, organe PR #9775, déviations sémantiques #12740, tie-break #10223.
+```
+
+### slim-29600-lecture-entiere
+
+Ligne(s) 7 d'origine, verbatim :
+
+```text
+0. **Lire l'issue EN ENTIER avant tout geste** (claim, vérification, livraison, dossier de clôture) : le body, puis **tous** les commentaires dans l'ordre (`gh issue view N --comments`). Un `Concern` du user resté sans réponse passe **avant** le claim : la première réponse de la lane le cite et dit comment le grain en tient compte. **Motif** (mandat user du 2026-10-09) : la lecture coûte peu ; ce qui coûte, ce sont les tours supplémentaires et les tokens de sortie qu'une lecture partielle fait payer ensuite. Incident fondateur : #19898, où un claim et une vérification ont été posés sous un Concern qui cadrait la dimension sensible de l'issue, sans le traiter ; six issues étaient dans le même cas.
+```
+
+### slim-29600-amend-11703
+
+Ligne(s) 10 d'origine, verbatim :
+
+```text
+   - **Amender le scope** : `[CLAIMED-AMEND] lane <machine:workspace> -- paths: <scope corrigé COMPLET>` (même ligne). Sémantique #13022 : événement **open remplaçant**. Un amend **sans** clause `paths:` repasse la claim en **epic-wide** (fail-CLOSED, cf. #11703 incident fondateur).
+```
+
+### slim-29600-partition-6724
+
+Ligne(s) 27 d'origine, verbatim :
+
+```text
+6. **Partitionner explicitement par fichier** dès que plusieurs lanes convergent sur une même cible (précédent : `HashlifeCorrectness.lean` sur #6724). Syntaxe : `paths: glob1, glob2` — sans clause, le claim reste **epic-wide**. Détail partitionnement : [docs/reference/lane-claim-detail.md](../../docs/reference/lane-claim-detail.md#partitionnement-par-fichier-10419-11755).
+```
+

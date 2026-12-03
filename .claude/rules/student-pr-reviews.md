@@ -22,15 +22,11 @@ Après l'évaluation, lorsqu'une correction étudiante est distillée dans Cours
 
 ## Regle HARD — un seul reviewer public
 
-`@clusterManager-Myia` (reviewer principal) et `@jsboige self-bot` coordonnent via dashboard workspace CoursIA. Une seule review publique breve par PR. Pas de double review redondante ni contradictoire (incident 2026-05-17).
-
-## Incident reference
-
-2026-05-17 22:30Z, veille soutenance EPITA-PrCon. 6 reviews avec "### Questions pour la soutenance" postees sur PRs etudiantes — fuite directe des questions d'oral.
+`@clusterManager-Myia` (reviewer principal) et `@jsboige self-bot` coordonnent via dashboard workspace CoursIA. Une seule review publique breve par PR. Pas de double review redondante ni contradictoire.
 
 ## Voir aussi
 
 - [docs/student-pr-reviews-detail.md](../../docs/reference/student-pr-reviews-detail.md) — incident, format public, briefings internes, cooperation reviewers, bypass CI, anti-patterns, precedents
 - [exercise-example-labeling.md](exercise-example-labeling.md) — workflow exercices → exemples
 - [pr-review-discipline.md](pr-review-discipline.md) — NE PAS appliquer criteres A-G a PR etudiante
-- [GradeBookApp/configs/README.md](../../GradeBookApp/configs/README.md) — moteur de notation (pipelines par cohorte prives sur GDrive)
+- [configs/README.md](../../dotnet/GradeBookApp/configs/README.md) — moteur de notation (pipelines par cohorte prives sur GDrive)

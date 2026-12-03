@@ -78,6 +78,9 @@ NON_CONCESSION_CONTEXT_RE = re.compile(
 
 # Controle positif reel (#21433 attendu 2) : ce commit ajoute EXACTEMENT une
 # ligne de prose de concession (cellule 39, « le cote honnete du verdict »).
+# Le chemin est celui PORTE PAR LE COMMIT (avant le renommage #25195
+# Argument_Analysis -> ArgumentAnalysis) : commit_hits rend le chemin du
+# commit, pas le chemin courant.
 SELF_TEST_COMMIT = "6eb23754b7ee88856cc96a42bcd6fe2a5a5b8550"
 SELF_TEST_NOTEBOOK = ("MyIA.AI.Notebooks/SymbolicAI/Argument_Analysis/"
                       "Argumentation-Obs-04-Recollement-Strate6-Python.ipynb")
@@ -178,7 +181,7 @@ def added_concession_lines(parent_nb, head_nb):
 
 def git(*args, cwd=None):
     """Rend la sortie stdout d'une commande git, ou None si elle echoue."""
-    proc = subprocess.run(["git", *args], capture_output=True,
+    proc = subprocess.run(["git", "-c", "core.quotePath=false", *args], capture_output=True,
                           text=True, encoding="utf-8", errors="replace",
                           cwd=cwd)
     if proc.returncode != 0:

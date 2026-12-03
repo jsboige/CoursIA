@@ -1,3 +1,5 @@
+> REFERENCE — vivante — dernière révision 2026-11-16
+
 ## Note de conception — tranche ICT-12 « Valence / Animats » (ICT-12 + 12b + 12c + 12d + 12e) — phase 2
 
 Lane `myia-po-2027:CoursIA-2`, tranche de la consolidation par escaliers (#20298), après le palier 10 (ICT-15/, #22289), le palier 14 (ICT-19/, #22780) et la tranche ICT-14 (ICT-14/, #22798).
@@ -20,7 +22,7 @@ Le regroupement dans `ICT-12/` préserve ce récit ordonné (mesure → apprenti
 
 ### Mouvement (6 étapes)
 1. `git mv` des 5 carnets vers `MyIA.AI.Notebooks/IIT/ICT-Series/ICT-12/` (5 renames, **100 % de similarité**). **Aucun renommage de fichier** : les noms `ICT-12*` sont conservés, seul le dossier regroupe.
-2. **Réparation des liens** — ce qui distingue cette tranche des paliers 10/14/19 : les 5 carnets portent **26 liens relatifs sortants** vers le reste de la série (`../../Probas/…`, `../../../docs/…`, `ict/…`, les siblings `ICT-13/18/30`, `../README.md`, `ICT-0-Framing.md`). Descendre d'un niveau les casse tous : **26 liens sortants des cellules markdown** re-préfixés d'un `../` (les **14 liens intra-famille** `ICT-12*` restent sans préfixe — les 5 carnets sont désormais *siblings*). Côté entrant : **32 refs de chemin** préfixées d'`ICT-12/`, réparties sur les fichiers porteurs — `ICT-Series/README.md`, `thom-synthese-distillation.md`, le carnet frère `ICT-Synthese-CrossSubstrat`, et 7 docs (`cadrage/grothendieckian-lens`, `cadrage/magnifica-humanitas-dialogue`, `curriculum/recherche`, `ict/feuille-de-route-notebooks`, `ict/genealogy-representation-interne`, `ict/tresse-cartographie`, `notebook-metadata/scientific-review-registry`).
+2. **Réparation des liens** — ce qui distingue cette tranche des paliers 10/14/19 : les 5 carnets portent **26 liens relatifs sortants** vers le reste de la série (`../../Probas/…`, `../../../docs/…`, `ict/…`, les siblings `ICT-13/18/30`, `../README.md`, `ICT-0-Framing.md`). Descendre d'un niveau les casse tous : **26 liens sortants des cellules markdown** re-préfixés d'un `../` (les **14 liens intra-famille** `ICT-12*` restent sans préfixe — les 5 carnets sont désormais *siblings*). Côté entrant : **32 refs de chemin** préfixées d'`ICT-12/`, réparties sur les fichiers porteurs — `ICT-Series/README.md`, `thom-synthese-distillation.md`, le carnet frère `ICT-Synthese-CrossSubstrat-Python`, et 7 docs (`cadrage/grothendieckian-lens`, `cadrage/magnifica-humanitas-dialogue`, `curriculum/recherche`, `ict/feuille-de-route-notebooks`, `ict/genealogy-representation-interne`, `ict/tresse-cartographie`, `notebook-metadata/scientific-review-registry`).
 3. `docs/reference/rename-ledger.tsv` : 5 entrées append (ancien → nouveau chemin).
 4. `pedagogy_density_baseline.json` : 5 clés déportées (valeurs préservées) + `baseline_nb_nav_chain.json` : 1 clé (garde LOST_KEY/ORPHAN_KEY #13815/#16122).
 5. Note de conception committée.

@@ -1,0 +1,11 @@
+- name: Complexity-05 Permanente
+  family: Complexity
+  python: MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-05-CountingHarder-Permanent-Python.ipynb
+  csharp: MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-05-CountingHarder-Permanent-CSharp.ipynb
+  parity_level: semantic
+  bridge_verdict: SOTA-OK
+  bridge_verdict_reason: 'NumPy et MathNet.Numerics effectuent les factorisations LU réelles ; la permanente par définition est volontairement pédagogique dans les deux langages.'
+  known_differences:
+  - 'MathNet.Numerics 5.0.0 utilise son fournisseur Managed pour LU ; NumPy utilise son propre moteur. Les temps ne sont pas directement comparables.'
+  - 'La figure C# est un SVG statique ; les exercices sont répartis dans le parcours et le harnais chronomètre réellement la réponse étudiante.'
+  - 'Côté Python seulement (2026-11-25) : la section « Pour aller plus loin » renvoie vers Coalitions-04, le lake assignment_lean, Coalitions-05 et Sudoku-15. Côté C# (2026-11-28, myia-po-2028:CoursIA-2, #28329) : la même section renvoie vers Complexity-05c et Sudoku-15 (version C#) -- les liens de l''archipel permanente / affectation, dans la seule direction qui manquait pour que chaque arête existe dans les deux sens ; les deux jumeaux ne portent donc pas les mêmes liens. Édition markdown seule, aucune cellule de code ni sortie touchée : attestation, pas réparation, la parité sémantique déclarée est inchangée. --update en DERNIÈRE opération (cf #8957).'

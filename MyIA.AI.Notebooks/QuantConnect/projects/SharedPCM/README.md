@@ -10,7 +10,7 @@ deux sans (`Framework_Composite_FamaFrenchAllWeather`,
 `Framework_Composite_TrendWeather`). Les projets composites importent
 désormais ce module ; leurs copies sont retirées.
 
-## Sémantique (mode intent par défaut)
+## Sémantique
 
 - une poche de capital fixe par alpha (`alpha_allocations`) ;
 - dans chaque poche, le dernier insight actif par couple (symbole,
@@ -19,14 +19,24 @@ désormais ce module ; leurs copies sont retirées.
   tranche.
 
 Le mode `base` historique (un insight par symbole, dernier émetteur gagnant)
-reste disponible via `additive=False` pour les comparaisons A/B. Le
-reconstructeur du mode intent lit les insights actifs à travers l'algorithme :
-`additive=True` exige `algorithm=self` (le constructeur refuse le silence).
+est le **défaut** ; il reste disponible explicitement (`additive=False`) pour
+les comparaisons A/B. Le mode intent se demande (`additive=True`) et lit les
+insights actifs à travers l'algorithme : `additive=True` exige
+`algorithm=self` (le constructeur refuse le silence).
+
+**Le défaut est `additive=False` (#20188).** Le mode intent ne s'hérite pas :
+chaque consommateur écrit son mode explicitement, donc le défaut du canonique
+n'est atteint par aucun d'eux — le remettre ne change le comportement d'aucun
+projet. Un consommateur qui l'omet obtient le mode `base` historique. La garde
+`scripts/quantconnect/check_pcm_single_source.py` refuse un défaut
+`additive=True` sur le canonique, et refuse un consommateur qui instancie le
+canonique sans écrire `additive` (il hériterait du défaut, et son
+comportement changerait si le défaut change).
 
 ## Câblage sur QC Cloud — bibliothèque de projet
 
 Ce dossier est un projet QC comme les autres. Pour qu'un projet consommateur
-compile sur QC Cloud, il faut l'attacher une fois comme **bibliothèque de
+tourne sur QC Cloud, il faut l'attacher une fois comme **bibliothèque de
 projet** (fonctionnalité « Add Library » du panneau Projet —
 [docs](https://www.quantconnect.com/docs/v2/cloud-platform/projects/shared-libraries)),
 puis importer dans le `main.py` du consommateur :
@@ -35,17 +45,29 @@ puis importer dans le `main.py` du consommateur :
 from SharedPCM.pouches_pcm import MultiStrategyPouchesPCM
 ```
 
-L'attachement est un geste d'interface (ni l'API REST ni le MCP ne l'exposent).
-Tant qu'il n'est pas fait, la compilation du consommateur échoue sur
-l'`ImportError` ci-dessus — échec fermé et explicite, jamais une replique
-silencieuse du module.
+**L'attachement est automatisable par l'API (mesuré le 2026-11-25).** Le
+geste n'est pas réservé à l'interface : `POST /projects/update` accepte un
+champ `libraries` qui liste les identifiants **numériques** des bibliothèques
+à attacher. Le nom de la bibliothèque est refusé (« Given library ID is not
+valid ») ; l'identifiant passe. L'attachement cross-org fonctionne : la
+bibliothèque peut vivre dans une autre organisation que le consommateur, et
+`read_project` renvoie alors `access: true`.
+
+La preuve d'attachement est un `read_project` qui liste la bibliothèque, et un
+`/files/read` du consommateur où `pouches_pcm.py` apparaît avec
+`isLibrary: true`. **Une compilation verte ne prouve rien** : la compilation ne
+résout pas les imports de bibliothèque.
+
+Tant que l'attachement n'est pas fait, **le lancement du backtest** échoue
+dans `initialize()` sur l'`ImportError` ci-dessus — échec fermé et explicite,
+jamais une replique silencieuse du module.
 
 **Contrainte de nommage (mesurée au 2026-10-17) :** QC Cloud refuse les
 underscores dans les noms de bibliothèque (« Only letters, numbers and '/' are
 supported in library names ») — le dossier s'appelle donc `SharedPCM`, sans
 underscore, et le chemin d'import suit. Une bibliothèque cloud homonyme
-`Library/SharedPCM` porte ce module ; la compile du consommateur et le backtest
-d'équivalence sont cités dans la PR d'extraction.
+`Library/SharedPCM` porte ce module ; son déploiement sur les huit
+consommateurs et les backtests d'équivalence sont cités dans [#28076](https://github.com/jsboige/CoursIA/issues/28076).
 
 ## Consommateurs
 
@@ -61,6 +83,10 @@ Duplication restante hors périmètre de l'extraction : `TrendWeatherPointInTime
 conserve son `portfolio_construction.py` **par gel délibéré** — la candidate
 `tw-pit` du suivi en ombre #18923 épingle l'empreinte du fichier
 (`6c325cd73df0`), et le code gelé est le contrat des passages mensuels : la
-déduplication redevient possible à la fin de la campagne d'ombre. S'y ajoutent
+déduplication redevient possible à la fin de la campagne d'ombre. Mesure du
+2026-11-04 (PR #24631) : la copie gelée est équivalente en comportement au
+canonique sur ce projet — séries d'équité identiques bit pour bit, Sharpe net
+0,92, CAGR 19,9 %, pire baisse 36,6 % — et la déduplication est possible sans
+changement de résultat. S'y ajoutent
 `partner-course-quant-trading/kit-transitoire` et la cellule pédagogique du
 notebook `QC-Py-14` (déclarée copie d'enseignement).

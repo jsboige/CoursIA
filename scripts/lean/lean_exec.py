@@ -76,8 +76,9 @@ T3 (cette tranche) epingle le backend d'execution par lake :
    commandement ``backends`` expose le registre et les sondes.
 
 Tout run passe par l'admission sous verrou machine-wide, impose un parallelisme
-borne aux enfants (``LEAN_NUM_THREADS``, ``-Kjobs=N`` pour ``lake build``) et
-publie ses metriques en JSON.
+borne aux enfants (``LEAN_NUM_THREADS`` — le seul levier mesure qui borne la
+concurrence reelle de Lake ; ``-Kjobs=N`` est **inerte**, cf.
+``bound_command`` et #26480) et publie ses metriques en JSON.
 
 Interface operateur (case 8 de #15666) — diagnostic, arret d'urgence et
 recuperation :
@@ -141,6 +142,7 @@ import hashlib
 import json
 import os
 import platform
+import re
 import shlex
 import shutil
 import signal
@@ -169,6 +171,10 @@ EXIT_INTERRUPTED = 130
 CREATE_SUSPENDED = 0x00000004
 
 LEAN_PROC_NAMES = {"lean", "lean.exe", "lake", "lake.exe"}
+# Les COMPILATIONS, seules, portent le budget : `lake` est le scheduler et
+# ses aides, pas une compilation. Les compter decalait le seuil d'une unite
+# et rendait le budget inapplicable (#26480, mesure du 14/11).
+LEAN_WORKER_NAMES = {"lean", "lean.exe"}
 
 _STATE_SUBDIR_WIN = ("CoursIA", "lean_exec")
 _STATE_SUBDIR_POSIX = ("coursia", "lean_exec")
@@ -292,6 +298,25 @@ def _count_from_lines(lines: list[str]) -> int:
     return n
 
 
+def _count_live_posix_lines(lines: list[str]) -> int:
+    """Compte les processus Lean sauf les zombies, sans exclure les autres états."""
+    if not lines:
+        raise ValueError("sortie ps vide")
+    names = []
+    for line in lines:
+        fields = line.strip().split(maxsplit=1)
+        if len(fields) != 2:
+            raise ValueError("ligne ps sans état ou nom")
+        state, name = fields
+        # États Linux documentés et modificateurs de ps ; tout autre format
+        # refuse la mesure plutôt que de sous-compter silencieusement.
+        if not re.fullmatch(r"[RSDTtZXxKWPI][<NLsl+]*", state):
+            raise ValueError(f"état ps inconnu : {state!r}")
+        if not state.startswith("Z"):
+            names.append(name)
+    return _count_from_lines(names)
+
+
 def scan_native_population() -> tuple[int, str]:
     """Compte les lean/lake vivants cote natif. Echec = mesurable=false."""
     try:
@@ -308,11 +333,12 @@ def scan_native_population() -> tuple[int, str]:
             ]
             return _count_from_lines(names), "tasklist"
         out = subprocess.run(
-            ["ps", "-eo", "comm="], capture_output=True, text=True, timeout=15,
+            ["ps", "-eo", "stat=,comm="], capture_output=True, text=True, timeout=15,
             encoding="utf-8", errors="replace",
         )
-        return _count_from_lines(out.stdout.splitlines()), "ps"
-    except (OSError, subprocess.SubprocessError) as exc:
+        out.check_returncode()
+        return _count_live_posix_lines(out.stdout.splitlines()), "ps"
+    except (OSError, subprocess.SubprocessError, ValueError) as exc:
         return -1, f"unavailable: {exc}"
 
 
@@ -1508,6 +1534,89 @@ def descendants_of(root_pid: int, table: dict[int, int] | None = None) -> set[in
     return found
 
 
+def count_lean_workers(root_pid: int,
+                       table: dict[int, int] | None = None) -> int:
+    """Nombre de COMPILATIONS lean vivantes sous `root_pid`.
+
+    Seuls les processus `lean` sont comptes : `lake` est le scheduler du
+    build (et ses aides), pas une compilation. Le budget de l'organe porte
+    sur les compilations concurrentes -- la grandeur que la parallélisme
+    accordee controle reellement. Compter le scheduler decalait le seuil
+    d'une unite : le run etait tue alors qu'il hebergeait exactement la
+    parallélisme qu'on lui avait accordee (#26480).
+
+    La fonction est **pure** (table de processus fournie) : elle se teste
+    sans Windows, sans Lake et sans toolchain.
+    """
+    table = table if table is not None else snapshot_processes()
+    return sum(
+        1 for p in descendants_of(root_pid, table)
+        if _proc_name(p, table) in LEAN_WORKER_NAMES
+    )
+
+
+def budget_violation_reason(own: int, granted: int, budget: int) -> str | None:
+    """Raison d'une violation du budget de concurrence, ou ``None``.
+
+    Le seuil est la **parallélisme accordee** (`granted`), qui est elle-meme
+    bornee par les places reservees dans le cap machine (`budget`). Comparer
+    au seul `budget` tuait les runs qui utilisaient exactement la
+    parallélisme qu'on leur avait accordee (#26480) ; compter les processus
+    du scheduler `lake` decalait le seuil d'une unite.
+
+    Fonction **pure** : elle se teste sans Windows, sans Lake, sans
+    toolchain -- le temoin du defaut.
+    """
+    if own <= granted:
+        return None
+    return (f"{own} compilations lean > parallélisme accordée {granted} "
+            f"(places reservees {budget})")
+
+
+def effective_granted(granted: int, budget: int) -> int:
+    """Parallélisme effectivement accordee a un run.
+
+    Le cap machine-wide compte des PROCESSUS (`native_pop + budget <= cap`) :
+    le budget est donc le nombre de compilations que le run peut heberger.
+    Une parallélisme accordee superieure au budget produirait un run CONCU
+    pour violer son propre budget (#26480). On aligne les deux grandeurs.
+    """
+    return max(0, min(granted, budget))
+
+
+def cap_memoire(avail_mb: int, mem_per_job_mb: int) -> int:
+    """Nombre de compilations Lean que la memoire restante peut heberger.
+
+    Le cap machine-wide compte des PROCESSUS ; la memoire se paie par
+    COMPILATION. La grandeur qui doit tenir est donc le **produit**
+    ``places x mem_per_job_mb``, pas le seul nombre de processus : a
+    6144 Mo libres et 2048 Mo par compilation, trois compilations tiennent,
+    quel que soit le cap de processus (#28840).
+    """
+    return max(0, int(avail_mb) // max(1, int(mem_per_job_mb)))
+
+
+def raison_depassement_memoire(
+    engaged: int, avail_mb: int, mem_per_job_mb: int
+) -> str | None:
+    """Raison nommee quand ``engaged`` compilations engagees depassent la
+    borne memoire, ou ``None``.
+
+    ``engaged`` est le produit des places demandees par la memoire d'une
+    compilation : c'est lui qui doit tenir, jamais le compte de processus.
+    Fonction **pure** : elle se teste sans Windows, sans Lake, sans
+    toolchain -- le temoin du defaut #28840.
+    """
+    borne = cap_memoire(avail_mb, mem_per_job_mb)
+    if engaged <= borne:
+        return None
+    return (
+        f"concurrence effective {engaged} compilations > borne memoire "
+        f"{borne} ({avail_mb} Mo disponibles / {mem_per_job_mb} Mo par "
+        f"compilation)"
+    )
+
+
 def kill_pids(pids: list[int]) -> None:
     if os.name == "nt":
         k32 = ctypes.windll.kernel32
@@ -1560,7 +1669,25 @@ def config() -> dict:
 
 def bound_command(cmd: list[str], jobs: int) -> list[str]:
     """Parallelisme explicitement borne (regle interim de flotte #15666) :
-    ``-Kjobs=N`` insere pour ``lake build`` nu, le flag reste decidable."""
+    ``-Kjobs=N`` insere pour ``lake build`` nu, le flag reste decidable.
+
+    **Avertissement mesure (#26480, 14/11) : ce drapeau est INERTE.** Dans
+    Lake, ``-K`` est une CLE DE CONFIGURATION (``-K key[=value]``), pas le
+    nombre de jobs ; ni ``-j`` ni ``--jobs`` n'existent, et la source de
+    Lake 4.35 ne definit aucune option de configuration ``jobs``. Mesure :
+    4 modules independants de ~20 s, meme disque -- ``-Kjobs=1`` donne un
+    mural de 23,7 s / 18,4 s, ``-Kjobs=4`` un mural de 19,8 s / 24,3 s :
+    la concurrence reelle est la meme dans les deux bras.
+
+    Le seul levier mesure qui borne la concurrence reelle est
+    ``LEAN_NUM_THREADS`` (le nombre de heartbeats du runtime Lean, dont
+    depend le scheduler ``Task`` de Lake) : meme projet,
+    ``LEAN_NUM_THREADS=1`` -> mural 67,3 s / 77,1 s (modules serialises),
+    ``LEAN_NUM_THREADS=4`` -> mural 22,3 s / 21,4 s (modules paralleles).
+    C'est lui que l'organe pose (cf. `_attempt`). Le drapeau est conserve
+    parce qu'il est sans effet, pas parce qu'il bornerait quoi que ce soit :
+    le dire ici evite qu'un lecteur lui prête un pouvoir qu'il n'a pas.
+    """
     if (
         len(cmd) >= 2
         and cmd[0].rsplit("\\", 1)[-1].rsplit("/", 1)[-1].lower()
@@ -1609,6 +1736,30 @@ def _emit(result: dict, as_json: bool) -> int:
             if result.get(key) is not None:
                 print(f"[lean_exec] {key}: {result[key]}", file=sys.stderr)
     return result["exit_code"]
+
+
+def _terminate_run_tree(proc: subprocess.Popen, job: WindowsJob | None,
+                        confined: bool) -> list[int]:
+    """Tue l'arbre par tous les moyens, puis verifie la postcondition."""
+    if os.name == "nt":
+        if confined and job is not None and job.handle:
+            job.terminate()
+            time.sleep(1.0)
+        kill_pids(sorted(descendants_of(proc.pid), reverse=True))
+    else:
+        try:
+            os.killpg(proc.pid, signal.SIGKILL)
+        except OSError:
+            pass
+        kill_pids(sorted(descendants_of(proc.pid), reverse=True))
+    orphans = []
+    for _ in range(4):
+        time.sleep(1.5)
+        orphans = find_orphans(proc.pid, job if confined else None)
+        if not orphans:
+            break
+        kill_pids(orphans)
+    return orphans
 
 
 def run_command(
@@ -1693,10 +1844,10 @@ def run_command(
     # --- Admission machine-wide sous verrou (ferme count->spawn TOCTOU) ---
     def _attempt() -> str:
         """Un passage d'admission complet sous verrou : sweep, telemetrie,
-        budget, cap, backend epingle, lease d'arbre, spawn confine,
-        enregistrement. Rend 'ok', ou le kind du refus ('telemetry' |
-        'insufficient' | 'cap' | 'backend' | 'tree' | 'spawn' | 'internal')
-        pose dans result['reason']."""
+        budget, cap, borne memoire, backend epingle, lease d'arbre, spawn
+        confine, enregistrement. Rend 'ok', ou le kind du refus ('telemetry'
+        | 'insufficient' | 'cap' | 'memory' | 'backend' | 'tree' | 'spawn'
+        | 'internal') pose dans result['reason']."""
         nonlocal proc, job, confined, tree_lease, granted, budgets
         nonlocal child_out_fh, child_err_fh, child_in_fh
         with AdmissionLock():
@@ -1729,6 +1880,15 @@ def run_command(
                 return "telemetry"
             granted, budgets = compute_granted(
                 cfg["jobs"], resources, native_pop)
+            # Le cap machine-wide compte des PROCESSUS (`native_pop + budget
+            # <= cap`) : le budget est donc le nombre de compilations que ce
+            # run peut heberger. Si la parallélisme accordee le depasse, le
+            # run est CONCU pour violer son propre budget -- et la
+            # supervision le tue des qu'il l'atteint (mesure #26480 :
+            # `7 lean/lake descendants > budget 3` pour `granted_jobs=6`).
+            # On aligne donc la parallélisme accordee sur les places
+            # reservees : les deux grandeurs ne doivent jamais se contredire.
+            granted = effective_granted(granted, budget)
             result["granted_jobs"] = granted
             result["budgets"] = budgets
             if granted < 1:
@@ -1765,6 +1925,35 @@ def run_command(
                     population_before={"native": native_pop},
                 )
                 return "cap"
+            # La borne memoire, elle, se paie par COMPILATION : le produit
+            # `places engagees x mem_per_job_mb` doit tenir dans la memoire
+            # disponible. Sans cette regle, le cap de processus admet un
+            # nombre de compilations que la memoire ne peut pas heberger --
+            # et un run isole calcule sa propre borne RAM contre la memoire
+            # ENTIERE, donc chaque place simultanee la suppose libre
+            # (#28840).
+            mem_per_job_mb = cfg["mem_per_job_mb"]
+            avail_mb = int(resources["ram"].get("avail_mb") or 0)
+            for pop_name, pop in (("native population", native_pop),
+                                  ("live registered budgets", registered)):
+                raison_memoire = raison_depassement_memoire(
+                    pop + budget, avail_mb, mem_per_job_mb)
+                if raison_memoire is not None:
+                    # Retentable seulement si la contention peut se liberer :
+                    # le run tient dans la borne a lui seul, les autres runs
+                    # occupent la memoire. Si son budget depasse la borne a
+                    # lui seul, attendre ne changerait rien (refus structurel).
+                    result["memory_transient"] = (
+                        budget <= cap_memoire(avail_mb, mem_per_job_mb))
+                    result.update(
+                        status="refused", exit_code=EXIT_REFUSED,
+                        reason=(
+                            f"memory bound: {pop_name} {pop} + requested "
+                            f"budget {budget} -> {raison_memoire}"
+                        ),
+                        population_before={"native": native_pop},
+                    )
+                    return "memory"
             lean_backend, backend_detail = resolve_backend(
                 lake_root, requested=backend, repin=repin,
                 available=available)
@@ -1928,12 +2117,13 @@ def run_command(
         if kind == "ok":
             queue_remove(queue_file)
             if enqueued_at is not None:
-                result["queue_wait_s"] = round(time.time() - enqueued_at, 2)
+                result["queue_wait_s"] = round(time.monotonic() - enqueued_at, 2)
             queue_file = None
             break
         if kind in ("internal", "spawn", "backend"):
             return _emit(result, as_json)
-        retryable = kind in ("cap", "tree")
+        retryable = kind in ("cap", "tree") or (
+            kind == "memory" and bool(result.get("memory_transient")))
         if wait_deadline is None or not retryable:
             queue_remove(queue_file)
             queue_file = None
@@ -1954,7 +2144,7 @@ def run_command(
                     reason=f"queue full: {qreason}",
                 )
                 return _emit(result, as_json)
-            enqueued_at = time.time()
+            enqueued_at = time.monotonic()
         if time.monotonic() >= wait_deadline:
             queue_remove(queue_file)
             queue_file = None
@@ -1968,29 +2158,18 @@ def run_command(
             return _emit(result, as_json)
         time.sleep(0.5)
 
-    # --- Supervision : timeout / interruption / violation de budget ---
-    def terminate_tree() -> list[int]:
-        """Tue l'arbre par tous les moyens, puis verifie la postcondition."""
-        if os.name == "nt":
-            if confined and job is not None and job.handle:
-                job.terminate()
-                time.sleep(1.0)
-            kill_pids(sorted(descendants_of(proc.pid), reverse=True))
-        else:
-            try:
-                os.killpg(proc.pid, signal.SIGKILL)
-            except OSError:
-                pass
-            kill_pids(sorted(descendants_of(proc.pid), reverse=True))
-        orphans = []
-        for _ in range(4):  # grace ~6 s, re-sonde
-            time.sleep(1.5)
-            orphans = find_orphans(proc.pid, job if confined else None)
-            if not orphans:
-                break
-            kill_pids(orphans)
-        return orphans
+    return _supervise_run(proc, job, confined, granted, budget, timeout_s,
+                          started, result, child_out_fh, child_err_fh,
+                          child_in_fh, tree_lease, run_id, as_json)
 
+
+def _supervise_run(proc: subprocess.Popen, job: WindowsJob | None,
+                   confined: bool, granted: int, budget: int,
+                   timeout_s: float | None, started: float, result: dict,
+                   child_out_fh, child_err_fh, child_in_fh, tree_lease,
+                   run_id: str, as_json: bool) -> int:
+    """Surveille le processus admis, nettoie ses ressources et rend son verdict."""
+    # --- Supervision : timeout / interruption / violation de budget ---
     status = "ok"
     child_exit = None
     killed = False
@@ -2004,28 +2183,26 @@ def run_command(
                 if timeout_s is not None and time.time() - started > timeout_s:
                     status = "timeout"
                     killed = True
-                    orphans = terminate_tree()
+                    orphans = _terminate_run_tree(proc, job, confined)
                     break
                 # Budget supervise : ce run ne doit jamais heberger plus de
-                # lean/lake vivants que son budget declare.
+                # COMPILATIONS lean vivantes que la parallélisme accordee
+                # (qui est elle-meme bornee par les places reservees dans le
+                # cap machine). Le seuil n'est plus decale par les processus
+                # du scheduler `lake` (#26480).
                 if confined and os.name == "nt" and job is not None:
-                    table = snapshot_processes()
-                    own = sum(
-                        1 for p in descendants_of(proc.pid, table)
-                        if _proc_name(p, table) in LEAN_PROC_NAMES
-                    )
-                    if own > budget:
-                        result["budget_violation"] = (
-                            f"{own} lean/lake descendants > budget {budget}"
-                        )
+                    own = count_lean_workers(proc.pid)
+                    reason = budget_violation_reason(own, granted, budget)
+                    if reason is not None:
+                        result["budget_violation"] = reason
                         status = "timeout"
                         killed = True
-                        orphans = terminate_tree()
+                        orphans = _terminate_run_tree(proc, job, confined)
                         break
     except KeyboardInterrupt:
         status = "interrupted"
         killed = True
-        orphans = terminate_tree()
+        orphans = _terminate_run_tree(proc, job, confined)
 
     # --- Postcondition finale : zero descendant orphelin, echec visible ---
     if not killed:

@@ -1,5 +1,7 @@
 # Claim IMPLICIT — vérification cross-lane avant d'éditer
 
+> REFERENCE — vivante — dernière révision 2026-11-28
+
 > Statut : **procédure** (HARD). Tout grain substantiel qui éditerait un chemin
 > potentiellement revendiqué par une autre lane applique cette procédure **avant
 > de poser un `[CLAIMED]`**. Distincte du claim explicite
@@ -116,7 +118,7 @@ Si un worktree nommé pour le sujet existe :
 
 1. Identifier la branche : `git -C <worktree> branch --show-current`.
 2. Inspecter son dernier commit : `git -C <worktree> log -1 --oneline`.
-3. Vérifier qu'aucune PR n'est attachée : `gh pr list --state all --search "head:<branche>"`.
+3. Vérifier qu'aucune PR n'est attachée avec la [lecture PR par branche du runbook L576](orphan-branch-scan-l576.md#ancre-pr-par-branche), y compris son repli si REST ne permet pas de conclure.
 
 Si oui → **travail abandonné en cours de compaction** : reprendre le worktree
 ou fusionner avec l'auteur. Si non (la branche est orpheline) → créer le votre,
@@ -161,7 +163,7 @@ n'a pas eu le temps de répondre.
 |---|---|---|
 | `gh issue list --state open` seul | Ne voit pas les **PRs mergées** qui couvrent l'issue en rider. Tell fondateur #13562 (livrée en rider par #13608 sans `Closes`) | Étape 2 avec `--state all --search "<N>"` |
 | `git merge-base --is-ancestor` seul | Un squash-merge efface l'ascendance ; `is_ancestor` retourne `false` alors que la PR est MERGED | Étape 2 avec `gh pr list --state all` |
-| Croit qu'un worktree orphelin = travail abandonné | Le worker peut être en compaction, sa branche peut être attachée à une PR OPEN | Étape 3 + `gh pr list --state all --search "head:<br>"` |
+| Croit qu'un worktree orphelin = travail abandonné | Le worker peut être en compaction, sa branche peut être attachée à une PR OPEN | Étape 3 + [lecture PR par branche](orphan-branch-scan-l576.md#ancre-pr-par-branche) |
 | Édite puis pose `[CLAIMED]` | L'édition a déjà eu lieu ; si collision, retour arrière coûteux (commit revert + re-travail sur la bonne branche) | Appliquer cette procédure **avant** d'éditer |
 | Croit qu'un claim **explicite** sur une issue suffit | Une autre lane peut avoir une PR ouverte touchant le **chemin** sans claim d'issue | Étape 2 systématique — claim implicite ≠ claim explicite |
 
@@ -181,7 +183,28 @@ python scripts/check_lane_claim.py <ISSUE> --check-implicit --paths "<GLOB>"
 #   IMPLICIT (exit 3)     : aucune claim explicite, mais PR OPEN d'une autre lane
 #   DELIVERED (exit 4)    : PR MERGED sur le chemin (= grain déjà livré)
 #   NOT_SCOPED (exit 2)   : disjoint (cf. partitionnement §3)
+#   IMPLICIT_UNMEASURED (exit 2) : jambe IMPLICIT demandée et non tournée (#28869)
 ```
+
+**Un appelant branche sur « pas CLEAR », jamais sur un code autre que 0.**
+`exit 0` est la seule autorisation d'éditer ; tout code non nul — et toute
+sortie illisible — signifie « ne pas éditer » sans dire *pourquoi*. La ligne
+de verdict (`CLEAR:` / `BLOCKED:` / `IMPLICIT:` / `NOT_SCOPED` /
+`IMPLICIT_UNMEASURED`) porte la cause, le code de retour ne la porte pas :
+`exit 2` est partagé par `NOT_SCOPED`, par un `BLOCKED` sur des PRs ouvertes
+qui touchent les `--paths` (#16570) et par `IMPLICIT_UNMEASURED`.
+
+`IMPLICIT_UNMEASURED` (#28869, `check_lane_claim.py`, juste avant le
+`return 2` de la jambe) dit **« mesure absente »**, pas « libre » : la jambe
+IMPLICIT a été demandée et n'a pas pu tourner (slug `GH_REPO` mal formé,
+`gh` injoignable — le WARN sur stderr nomme la cause). L'organe n'a rien lu
+des PRs ouvertes d'une autre lane qui référencent le grain, donc il ne rend
+PAS `CLEAR`. Jusqu'ici ce cas imprimait `implicit_occupation_measured: false`
+puis `CLEAR` à `exit 0` : un appelant qui ne lisait que le code de retour y
+voyait une autorisation sur un périmètre jamais lu (#28097). Ce n'est ni
+`BLOCKED` (aucune lane n'est nommée) ni `IMPLICIT` (rien n'a été lu) :
+corriger la cause et relancer, sans lire l'exit comme l'occupation par une
+autre lane.
 
 Le nouvel exit code `IMPLICIT` rend visible **uniquement** ce que la procédure
 manuelle détecte aujourd'hui. C'est ce que cette PR ne fait pas — elle documente

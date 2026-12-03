@@ -1,5 +1,7 @@
 # STABLE_SNAPSHOT.md — Notebook Execution Forensic Audit
 
+> REFERENCE — vivante — dernière révision 2026-11-30
+
 **Date**: 2026-07-17
 **SHA**: `d8ea11a` (HEAD main)
 **Tool**: `python scripts/notebook_tools/forensic_scan.py --with-git --json-out`
@@ -99,7 +101,7 @@
 | `MyIA.AI.Notebooks/QuantConnect/projects/Research-Executor/research_long_short_harvest.ipynb` | QuantConnect | 2/4 | 2026-06-01 |
 | `MyIA.AI.Notebooks/QuantConnect/projects/Research-Executor/research_macro_factor_rotation.ipynb` | QuantConnect | 2/4 | 2026-06-01 |
 | `MyIA.AI.Notebooks/QuantConnect/projects/VIX-TermStructure/quantbook.ipynb` | QuantConnect | 2/10 | 2026-06-02 |
-| `MyIA.AI.Notebooks/SymbolicAI/Argument_Analysis/groupe-I2-contre-arguments-aspic/I2_Contre_arguments_ASPIC.ipynb` | SymbolicAI | 23/25 | 2026-07-16 |
+| `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/groupe-I2-contre-arguments-aspic/I2_Contre_arguments_ASPIC.ipynb` | SymbolicAI | 23/25 | 2026-07-16 |
 
 ---
 

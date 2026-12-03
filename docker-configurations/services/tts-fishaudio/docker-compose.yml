@@ -2,6 +2,9 @@
 # API server with CUDA support on GPU1 (RTX 3090 24GB)
 #
 # GPU: RTX 3090 24GB - ~20GB VRAM with the official fp16 snapshot (--half)
+#      GPU_PCI_INDEX 1. Convention #28423 : CUDA_DEVICE_ORDER=PCI_BUS_ID,
+#      index nvidia-smi (0 = 3080 Ti, 1 = 3090). L'ancienne cle FISHAUDIO_GPU_ID
+#      du .env n'est plus lue : elle ne portait pas d'ordre CUDA.
 # Port: 8197
 # API: POST /v1/tts, GET /v1/health
 # Docs: http://localhost:8197/docs
@@ -57,12 +60,20 @@ services:
     ports:
       - "127.0.0.1:${FISHAUDIO_PORT:-8197}:8080"
 
+    # Maintenance#303 bounds: mem_limit = memswap_limit = 16g (swap disabled),
+    # pids_limit 256. 16g covers the fp16 path (an ~11 GB safetensors that is
+    # streamed to the GPU at warm-up -- 20.33 GiB VRAM measured 2026-10-06)
+    # and is ample for the int4 wrapper route, whose resident set is ~2.8 GiB.
+    mem_limit: 16g
+    memswap_limit: 16g
+    pids_limit: 256
+
     deploy:
       resources:
         reservations:
           devices:
             - driver: nvidia
-              device_ids: ['${FISHAUDIO_GPU_ID:-1}']
+              device_ids: ['${GPU_PCI_INDEX:-1}']
               capabilities: [gpu]
 
     volumes:
@@ -81,7 +92,9 @@ services:
         target: /root/.cache
 
     environment:
-      - NVIDIA_VISIBLE_DEVICES=${FISHAUDIO_GPU_ID:-1}
+      - CUDA_DEVICE_ORDER=PCI_BUS_ID
+      - CUDA_VISIBLE_DEVICES=${GPU_PCI_INDEX:-1}
+      - NVIDIA_VISIBLE_DEVICES=${GPU_PCI_INDEX:-1}
       - LLAMA_CHECKPOINT_PATH=${LLAMA_CHECKPOINT_PATH:-checkpoints/s2-pro}
       - DECODER_CHECKPOINT_PATH=${DECODER_CHECKPOINT_PATH:-checkpoints/s2-pro/codec.pth}
       - DECODER_CONFIG_NAME=${DECODER_CONFIG_NAME:-modded_dac_vq}
@@ -134,6 +147,11 @@ services:
     working_dir: /app
 
     command: ["python", "service_idle_monitor.py"]
+
+    # Maintenance#303 bounds (sidecar): tiny poller.
+    mem_limit: 256m
+    memswap_limit: 256m
+    pids_limit: 64
 
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro

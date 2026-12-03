@@ -42,6 +42,11 @@ l'arbitrage mainteneur 25/09 (#17784 / #16231 c.5829840595) :
     -Lean-Python                       -> kernelspec `python3*` PILOTANT Lean
                                         (subprocess lake/lean, LeanDojo, REPL)
 
+Un nom de kernelspec ne prouve pas le moteur qui execute : `leandojo-v2` est
+un Python 3.12 (paquet `lean_dojo_v2` installe) qui PILOTE Lean, et
+`python3-lean` un Python des series Lean. Les deux sont lus comme Python --
+cf `PYTHON_ENV_PREFIXES` (#29040).
+
 L'exclusion mesuree de `-Lean` ("marque le contenu, pas le moteur") restait
 vraie pour l'ancien nommage ; la decision de nommage l'inverse : le suffixe est
 desormais TOUJOURS present et TOUJOURS dernier, `-Lean` nomme un notebook
@@ -112,14 +117,16 @@ CONFIG_PATH = Path(__file__).resolve().parent / "kernel_suffix_canon.json"
 # (`CSharp` / `Python`) et que l'arbitrage 25/09 l'etend (`Lean`,
 # `Lean-Python`).
 KERNEL_CANONICAL = {"csharp": "CSharp", "python": "Python",
-                    "lean": "Lean", "lean-python": "Lean-Python"}
+                    "lean": "Lean", "lean-python": "Lean-Python",
+                    "rust": "Rust"}
 
 # Quelles familles de NOYAU un suffixe peut nommer sans mentir. Cas non trivial :
 # `-Lean-Python` nomme un notebook PYTHON qui pilote Lean (subprocess lake/lean,
 # LeanDojo, REPL -- cf rename_notebooks.py) : son kernelspec est `python3*`, et
 # c'est COHERENT. Un kernelspec `lean4*` n'a pas besoin de suffixe compose.
 SUFFIX_KERNEL_COMPAT = {"csharp": {"csharp"}, "python": {"python"},
-                        "lean": {"lean"}, "lean-python": {"python"}}
+                        "lean": {"lean"}, "lean-python": {"python"},
+                        "rust": {"rust"}}
 
 # Environnements Python du depot dont le nom ne commence pas par `python`.
 # Mesures dans l'arbre, pas supposes : `coursia-ml-training` (27 notebooks),
@@ -129,6 +136,17 @@ SUFFIX_KERNEL_COMPAT = {"csharp": {"csharp"}, "python": {"python"},
 # VISIBLE, jamais un vert silencieux.
 PYTHON_ENV_NAMES = {"coursia-ml-training", "conda-torch", "pyphi", "global-3.13"}
 
+# Environnements PYTHON dont le NOM commence par `lean`. Un nom de noyau n'est
+# pas une preuve du moteur qui execute : `leandojo-v2` est un Python 3.12 ou
+# `lean_dojo_v2` est installee -- le carnet QUI PILOTE Lean depuis Python
+# (suffixe `-Lean-Python`, cf SUFFIX_KERNEL_COMPAT et la docstring du module).
+# Mesure du 28/11 (#29040) sur les 2257 carnets de l'arbre : les 76 carnets
+# sous `lean4-wsl*` declarent `language_info.name = lean4`, et le SEUL carnet
+# sous `leandojo-v2` declare `python`. Ces environments sont donc lus AVANT le
+# prefixe `lean`, sinon l'organe contredit sa propre docstring et renvoie un
+# `kernel_mismatch` sur un carnet parfaitement canonique.
+PYTHON_ENV_PREFIXES = ("leandojo",)
+
 
 def kernel_family(kernelspec: str | None) -> str | None:
     """Famille de noyau d'un `metadata.kernelspec.name`, ou None si non reconnue.
@@ -137,16 +155,23 @@ def kernel_family(kernelspec: str | None) -> str | None:
     `python3-wsl`, `python3-coursia2` et `coursia-ml-training` pour le meme
     noyau, et une table fermee de noms exacts rouvrirait le defaut au prochain
     environnement ajoute -- meme piege que la liste de suffixes incomplete.
+
+    L'ORDRE des tests est une decision, pas un detail : Python est lu avant
+    Lean (`PYTHON_ENV_PREFIXES`), parce qu'un environnement se nomme par son
+    contenu et qu'un nom qui commence par `lean` peut designer un Python.
     """
     if not kernelspec:
         return None
     low = kernelspec.strip().lower().lstrip(".")
     if "csharp" in low:
         return "csharp"
+    if (low.startswith("python") or low in PYTHON_ENV_NAMES
+            or low.startswith(PYTHON_ENV_PREFIXES)):
+        return "python"
     if low.startswith("lean"):
         return "lean"
-    if low.startswith("python") or low in PYTHON_ENV_NAMES:
-        return "python"
+    if low.startswith("rust"):
+        return "rust"
     return None
 
 
@@ -396,6 +421,9 @@ _FAMILY_CASES = [
     ("coursia-ml-training", "python"), ("conda-torch", "python"),
     ("pyphi", "python"), ("global-3.13", "python"),
     ("lean4-wsl", "lean"), ("lean4", "lean"), ("lean4-wsl-perc", "lean"),
+    # Python lu AVANT le prefixe `lean` (#29040) : `leandojo-v2` est un Python
+    # qui pilote Lean, `python3-lean` un Python des series Lean.
+    ("leandojo-v2", "python"), ("python3-lean", "python"),
     ("", None), (None, None), ("smartcontracts", None),
 ]
 

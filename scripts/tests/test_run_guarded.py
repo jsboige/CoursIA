@@ -10,6 +10,10 @@ Ce que ces tests doivent prouver, mecanisme par mecanisme :
   passer pour une raison étrangère au plafond) ;
 * la **garde de charge de commit** refuse un demarrage au-dessus du seuil, et
   refuse **aussi** quand la mesure est illisible (fail-CLOSED) ;
+* la **projection d'engagement** (#23531, #23546) refuse le demarrage quand la
+  charge de commit, une fois l'engagement du job ajoute, depasse le plafond
+  de l'hote -- et refuse quand l'engagement n'est pas borne, sauf opt-in
+  explicite ; la lecture de la charge est **unique** ;
 * le **verrou N=1** refuse un second lancement concurrent ;
 * le **fichier de PID** est ecrit ;
 * la **garde GPU** (#22456) : sans ``--gpu-entity`` AUCUN appel au ledger ;
@@ -35,6 +39,7 @@ import json
 import os
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 import pytest
@@ -137,7 +142,7 @@ def test_garde_de_charge_de_commit_refuse_au_dessus_du_seuil(guarded, tmp_path):
 
 def test_garde_de_charge_de_commit_illisible_refuse(guarded, tmp_path, monkeypatch):
     """Fail-CLOSED : une mesure ILLISIBLE refuse aussi le demarrage."""
-    monkeypatch.setattr(guarded, "_commit_charge_pct", lambda: None)
+    monkeypatch.setattr(guarded, "_commit_charge", lambda: None)
     log = tmp_path / "illisible.log"
     rc = guarded.main([
         "--limit-gib", "8", "--reserve-gib", "1",
@@ -148,6 +153,329 @@ def test_garde_de_charge_de_commit_illisible_refuse(guarded, tmp_path, monkeypat
     assert rc == 5, f"rc {rc} attendu (5 = refus fail-CLOSED)"
     journal = log.read_text(encoding="utf-8")
     assert "ILLISIBLE" in journal, journal
+
+
+# --- Projection de l'engagement (#23531, #23546) ----------------------------
+#
+# Le seuil de charge de l'hote compare un etat AVANT engagement a une valeur
+# qui ne dit rien de ce que le job va engager ensuite. Ces tests prouvent que
+# l'admission tient compte de l'engagement : une PR qui touche 356 GiB sur un
+# plafond de 400 GiB passe le seuil de 90 %, mais son job de 48 GiB porterait
+# l'hote a 101 % -- donc refus.
+#
+# La projection est bornee par le MEME seuil de sante que l'etat d'avant
+# (``--max-commit-charge-pct``), pas par 100 % du plafond de commit : 100 %,
+# c'est la famine de commit meme, et le vLLM de flotte (GPU 0/1) n'a alors
+# aucune marge. Le cas limite est donc celui ou l'etat AVANT passe et l'etat
+# APRES franchit le seuil : 80 % de charge + 48 GiB sur un plafond de
+# 399,8 GiB donnent 92 % de projection -> refus.
+#
+# La lecture est simulee (monkeypatch de `_commit_charge`) : aucun sous-processus
+# PowerShell, aucune mesure reelle de la machine dans les assertions.
+
+
+def _lecture(pct, committed_gib, limit_gib):
+    """Fabrique une lecture de charge de commit : (pct, engage, plafond)."""
+    return (pct, int(committed_gib * (2 ** 30)), int(limit_gib * (2 ** 30)))
+
+
+def test_projection_au_dela_du_plafond_refuse_le_lancement(guarded, tmp_path,
+                                                            monkeypatch):
+    """L'hote passe le seuil, mais pas avec l'engagement du job.
+
+    La projection est bornee par le meme seuil de sante que l'etat d'avant
+    (90 %), pas par 100 % du plafond de commit : ici 404 > 400 %, donc refus
+    au double titre.
+    """
+    monkeypatch.setattr(
+        guarded, "_commit_charge",
+        lambda: _lecture(89, 356.0, 400.0))   # 356 + 48 = 404 > 400
+    log = tmp_path / "projection.log"
+    rc = guarded.main([
+        "--limit-gib", "8", "--reserve-gib", "1",
+        "--max-commit-charge-pct", "90",
+        "--job-memory-limit-gib", "48",
+        "--log", str(log),
+        "--", sys.executable, "-c", TRIVIAL_CHILD,
+    ])
+    journal = log.read_text(encoding="utf-8")
+    assert rc == 5, f"rc {rc} attendu (5 = refus), journal :\n{journal}"
+    assert "projection" in journal.lower(), journal
+    assert "TRIVIAL_OK" not in journal, "rien ne doit avoir ete lance"
+    # Le refus doit nommer les quantites qui le produisent.
+    assert "48.0" in journal or "48 GiB" in journal, journal
+    assert "400.0" in journal or "400 GiB" in journal, journal
+
+
+def test_projection_sous_le_plafond_laisse_passer(guarded, tmp_path, monkeypatch):
+    """Temoin : a 78 % de charge, un job de 48 GiB laisse 89,5 % de projection.
+
+    C'est le cas limite favorable : sur un plafond de 400 GiB, la projection
+    franchit le seuil de sante (90 %) a partir de 80 % de charge courante.
+    """
+    monkeypatch.setattr(
+        guarded, "_commit_charge",
+        lambda: _lecture(78, 310.0, 400.0))   # 310 + 48 = 358 -> 89,5 %
+    log = tmp_path / "projection_ok.log"
+    rc = guarded.main([
+        "--limit-gib", "8", "--reserve-gib", "1",
+        "--max-commit-charge-pct", "90",
+        "--job-memory-limit-gib", "48",
+        "--log", str(log),
+        "--", sys.executable, "-c", TRIVIAL_CHILD,
+    ])
+    journal = log.read_text(encoding="utf-8")
+    assert rc == 0, f"rc {rc} attendu (0 = admis), journal :\n{journal}"
+    assert "TRIVIAL_OK" in journal, journal
+    assert "projection" in journal.lower(), journal
+
+
+def test_projection_au_dela_du_seuil_de_sante_refuse_le_lancement(
+        guarded, tmp_path, monkeypatch):
+    """Point limite : 80 % de charge + 48 GiB sur 399,8 GiB -> 92 % -> refus.
+
+    C'est le cas que la revue nomme : l'etat AVANT engagement (80 %) passe le
+    seuil de 90 %, l'etat APRES engagement (92 %) le franchit. Borne par 100 %
+    du plafond de commit, ce cas etait ADMIS -- et 100 % du plafond, c'est la
+    famine de commit qui affamerait le vLLM de flotte (GPU 0/1) autant que le
+    job. Mesure sur le plafond reel de `myia-ai-01` (399,8 GiB).
+    """
+    monkeypatch.setattr(
+        guarded, "_commit_charge",
+        lambda: _lecture(80, 319.84, 399.8))   # 319,84 + 48 = 367,84 -> 92,0 %
+    log = tmp_path / "projection_limite.log"
+    rc = guarded.main([
+        "--limit-gib", "8", "--reserve-gib", "1",
+        "--max-commit-charge-pct", "90",
+        "--job-memory-limit-gib", "48",
+        "--log", str(log),
+        "--", sys.executable, "-c", TRIVIAL_CHILD,
+    ])
+    journal = log.read_text(encoding="utf-8")
+    assert rc == 5, f"rc {rc} attendu (5 = refus), journal :\n{journal}"
+    assert "projection" in journal.lower(), journal
+    assert "TRIVIAL_OK" not in journal, "rien ne doit avoir ete lance"
+    # Le refus doit nommer la projection refusee et le plafond mesure.
+    assert "92.0" in journal, journal
+    assert "399.8" in journal, journal
+
+
+def test_le_seuil_de_charge_reste_un_predicat_independant(guarded, tmp_path,
+                                                         monkeypatch):
+    """Le seuil de l'hote (90 %) continue de refuser meme si la projection passe.
+
+    Les deux predicats ne se remplacent pas : le seuil borne l'etat de la
+    machine, la projection borne l'etat APRES engagement.
+    """
+    monkeypatch.setattr(
+        guarded, "_commit_charge",
+        lambda: _lecture(95, 100.0, 400.0))   # 95 % > 90 %, projection 37 %
+    log = tmp_path / "seuil.log"
+    rc = guarded.main([
+        "--limit-gib", "8", "--reserve-gib", "1",
+        "--max-commit-charge-pct", "90",
+        "--job-memory-limit-gib", "48",
+        "--log", str(log),
+        "--", sys.executable, "-c", TRIVIAL_CHILD,
+    ])
+    journal = log.read_text(encoding="utf-8")
+    assert rc == 5, f"rc {rc} attendu (5 = refus), journal :\n{journal}"
+    assert "charge de commit 95 %" in journal, journal
+    assert "TRIVIAL_OK" not in journal
+
+
+def test_engagement_non_borne_refuse_sans_opt_in(guarded, tmp_path, monkeypatch):
+    """Sans plafond de commit du job, la projection est INDEMONTRABLE : refus.
+
+    C'est le cas ou le predicat ne peut pas dire ce que le job va engager.
+    Refuser (fail-CLOSED) plutot que laisser passer : le lanceur ne
+    pretendant pas proteger la limite de commit de l'hote, il le dit.
+    """
+    monkeypatch.setattr(
+        guarded, "_commit_charge", lambda: _lecture(10, 40.0, 400.0))
+    log = tmp_path / "non_borne.log"
+    rc = guarded.main([
+        "--limit-gib", "8", "--reserve-gib", "1",
+        "--max-commit-charge-pct", "90",
+        "--log", str(log),
+        "--", sys.executable, "-c", TRIVIAL_CHILD,
+    ])
+    journal = log.read_text(encoding="utf-8")
+    assert rc == 5, f"rc {rc} attendu (5 = refus), journal :\n{journal}"
+    assert "NON BORNE" in journal, journal
+    assert "TRIVIAL_OK" not in journal
+
+
+def test_engagement_non_borne_assume_explicitement(guarded, tmp_path, monkeypatch):
+    """L'opt-in explicite laisse passer, et le journal dit que la limite n'est
+    PAS protegee : le risque reste visible, il n'est pas efface."""
+    monkeypatch.setattr(
+        guarded, "_commit_charge", lambda: _lecture(10, 40.0, 400.0))
+    log = tmp_path / "non_borne_assume.log"
+    rc = guarded.main([
+        "--limit-gib", "8", "--reserve-gib", "1",
+        "--max-commit-charge-pct", "90",
+        "--allow-unbounded-commit",
+        "--log", str(log),
+        "--", sys.executable, "-c", TRIVIAL_CHILD,
+    ])
+    journal = log.read_text(encoding="utf-8")
+    assert rc == 0, f"rc {rc} attendu (0 = admis sous opt-in), journal :\n{journal}"
+    assert "NON BORNE" in journal, journal
+    assert "TRIVIAL_OK" in journal, journal
+
+
+def test_la_lecture_de_charge_est_unique(guarded, tmp_path, monkeypatch):
+    """Une SEULE lecture par admission : pourcentage, engagement et plafond
+    viennent du meme instant.
+
+    Deux sondes successives pourraient voir deux etats differents -- la
+    projection ne serait alors pas un etat coherent de la machine.
+    """
+    appels = []
+
+    def faux():
+        appels.append(1)
+        return _lecture(78, 310.0, 400.0)
+
+    monkeypatch.setattr(guarded, "_commit_charge", faux)
+    log = tmp_path / "lecture_unique.log"
+    guarded.main([
+        "--limit-gib", "8", "--reserve-gib", "1",
+        "--max-commit-charge-pct", "90",
+        "--job-memory-limit-gib", "48",
+        "--log", str(log),
+        "--", sys.executable, "-c", TRIVIAL_CHILD,
+    ])
+    assert len(appels) == 1, f"la lecture doit etre unique, appels : {appels}"
+
+
+def test_la_charge_de_commit_est_lue_d_un_bloc(guarded):
+    """L'instrument rend le trio (pourcentage, engage, plafond) en une lecture.
+
+    Le pourcentage seul ne permet pas de projeter : il faut le PLAFOND de
+    commit de l'hote, qui n'est pas la memoire physique (RAM + pagefile).
+    """
+    lecture = guarded._commit_charge()
+    assert lecture is not None, "lecture impossible sur cette machine"
+    pct, committed, limit = lecture
+    assert 0 <= pct <= 100, lecture
+    assert 0 < committed <= limit, lecture
+    assert limit > committed, "la machine ne devrait pas etre au-dela de son plafond"
+
+
+# --- canal de secours de la charge de commit (2026-11-20) --------------------
+#
+# Mesure fondatrice : sur `myia-ai-01`, le fournisseur WMI s'est wedged le
+# 2026-11-20 -- TOUTE lecture CIM pendait, et le client `powershell` etait
+# intuable (il tenait son pipeline). La garde rendait alors `None` et
+# refusait tout lancement, et la sonde elle-meme pouvait figer le lanceur
+# (> 27 min observees). Deux corrections sont verifiees ici :
+#   1. la sonde de reference est BORDEE et lit sa sortie dans un FICHIER ;
+#   2. un canal de secours lit la MEME grandeur nommee (la charge de
+#      commit) sans WMI.
+
+
+def test_le_canal_de_secours_lit_la_charge_de_commit(guarded):
+    """Le canal de secours rend le trio (pourcentage, engage, plafond).
+
+    Meme grandeur nommee que la voie de reference : l'engagement de commit
+    et son plafond, pas la memoire physique.
+    """
+    lecture = guarded._commit_charge_global_memory()
+    assert lecture is not None, "canal de secours illisible sur cette machine"
+    pct, committed, limit = lecture
+    assert 0 <= pct <= 100, lecture
+    assert 0 < committed <= limit, lecture
+    assert limit > committed, "la machine ne devrait pas etre au-dela de son plafond"
+
+
+def test_le_canal_de_secours_ne_depend_pas_de_wmi(guarded, monkeypatch):
+    """Le canal de secours ne passe par aucun compteur de performance.
+
+    Si le fournisseur WMI est wedged, la voie de reference pend : le canal
+    de secours doit rester lisible, sinon le repli ne sert a rien.
+    """
+    import subprocess as real_subprocess
+
+    def percuteur_qui_pend(*args, **kwargs):
+        raise real_subprocess.TimeoutExpired(cmd="powershell", timeout=1)
+
+    monkeypatch.setattr(
+        guarded.subprocess, "run", percuteur_qui_pend, raising=False)
+    lecture = guarded._commit_charge_global_memory()
+    assert lecture is not None, "le canal de secours ne doit dependre d'aucune sonde WMI"
+
+
+def test_le_canal_de_secours_prend_le_relais_d_une_sonde_wmi_pendante(
+        guarded, monkeypatch):
+    """Sonde de reference illisible -> le canal de secours prend le relais.
+
+    La grandeur rendue reste la charge de commit : la panne d'instrument ne
+    doit pas se lire comme une machine sous le seuil.
+    """
+    monkeypatch.setattr(guarded, "_probe_perf_counter_commit", lambda *a, **k: None)
+    lecture = guarded._commit_charge()
+    assert lecture is not None, "le repli doit rendre une lecture exploitable"
+    pct, committed, limit = lecture
+    assert 0 <= pct <= 100, lecture
+    assert 0 < committed <= limit, lecture
+
+
+def test_deux_canaux_illisibles_refusent_le_lancement(guarded, monkeypatch):
+    """Les DEUX canaux illisibles -> lecture `None` -> refus (fail-CLOSED).
+
+    Une panne d'instrument ne doit JAMAIS se lire comme une machine sous le
+    seuil : sans lecture, la garde refuse.
+    """
+    monkeypatch.setattr(guarded, "_probe_perf_counter_commit", lambda *a, **k: None)
+    monkeypatch.setattr(guarded, "_commit_charge_global_memory", lambda: None)
+    assert guarded._commit_charge() is None
+    assert guarded._commit_charge_pct() is None
+
+
+def test_la_voie_de_reference_est_preferencee(guarded, monkeypatch):
+    """Quand la voie de reference rend une lecture, elle est retenue.
+
+    Le canal de secours est un repli, pas un remplacement : il ne doit pas
+    ecraser une lecture de reference valide.
+    """
+    reference = (42, 4000, 10000)
+    monkeypatch.setattr(
+        guarded, "_probe_perf_counter_commit", lambda *a, **k: reference)
+    monkeypatch.setattr(
+        guarded, "_commit_charge_global_memory",
+        lambda: (99, 9900, 10000))
+    assert guarded._commit_charge() == reference
+
+
+def test_la_sonde_wmi_pendante_ne_fige_pas_le_lanceur(guarded, monkeypatch):
+    """Une sonde qui ne rend jamais est ABANDONNEE au delai, sans second wait.
+
+    Regression mesuree le 2026-11-20 : le client WMI wedged tient son
+    pipeline, un `communicate()` attend un EOF qui ne vient jamais, et le
+    `timeout` de `subprocess.run` ne rendait pas la main -- le lanceur
+    restait bloque (> 27 min). Ici l'enfant pend reellement (dormant de 60 s),
+    la sonde doit rendre `None` en quelques secondes.
+    """
+    import subprocess as real_subprocess
+
+    vrai_popen = real_subprocess.Popen
+
+    def dormeur(*args, **kwargs):
+        # On garde le vrai Popen (donc le vrai comportement de processus et
+        # de capture de sortie) mais on remplace l'interpreteur par un
+        # dormant : la sonde pend exactement comme un client WMI wedge.
+        args = list(args)
+        args[0] = [sys.executable, "-c", "import time; time.sleep(60)"]
+        return vrai_popen(*args, **kwargs)
+
+    monkeypatch.setattr(guarded.subprocess, "Popen", dormeur)
+    debut = time.time()
+    lecture = guarded._probe_perf_counter_commit(timeout_s=3)
+    duree = time.time() - debut
+    assert lecture is None, "une sonde pendante ne doit pas rendre de lecture"
+    assert duree < 30, f"la sonde a fige le lanceur pendant {duree:.1f} s"
 
 
 def test_verrou_n1_refuse_un_second_lancement(guarded, tmp_path):

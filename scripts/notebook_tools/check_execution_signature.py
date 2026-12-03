@@ -48,7 +48,7 @@ from execution_signature import (  # noqa: E402
 )
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-NOTEBOOK_GLOBS = ("MyIA.AI.Notebooks", "GradeBookApp")
+NOTEBOOK_GLOBS = ("MyIA.AI.Notebooks", "dotnet/GradeBookApp")
 
 
 def iter_repo_notebooks(root: Path) -> list[Path]:
@@ -102,7 +102,11 @@ def changed_notebooks(root: Path, base_ref: str) -> list[Path]:
     """
     try:
         completed = subprocess.run(
-            ["git", "-C", str(root), "diff", "--name-only", f"{base_ref}...HEAD"],
+            # `-c core.quotePath=false` : git cite les chemins non ASCII, et le
+            # chemin cite n'existe pas sur le disque -- le carnet etait donc
+            # ignore en silence (faux vert). Precedent : `check_notebook_navlinks.py`.
+            ["git", "-C", str(root), "-c", "core.quotePath=false",
+             "diff", "--name-only", f"{base_ref}...HEAD"],
             capture_output=True,
             text=True,
             encoding="utf-8",

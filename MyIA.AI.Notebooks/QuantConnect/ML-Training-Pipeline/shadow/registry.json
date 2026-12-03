@@ -107,6 +107,182 @@
       "params": {},
       "fee_model": "modèle de frais par défaut de Lean pour ce courtier",
       "fingerprint": "eb4d52901ef24b9d"
+    },
+    {
+      "id": "drk-kernel",
+      "kind": "qc",
+      "sha": "d212d6befd4c1cbf3271f599734f3191387523e2",
+      "frozen_on": "2026-11-08",
+      "entrypoint": "MyIA.AI.Notebooks/QuantConnect/projects/DeterministicRiskKernel-QC:38955440",
+      "params": {},
+      "fee_model": "5 points de base par côté (ProportionalFeeModel)",
+      "fingerprint": "5f68bbeec3403e15"
+    },
+    {
+      "id": "halloween",
+      "kind": "qc",
+      "sha": "a03f54d1077214af6d212a55c687336866cbdb26",
+      "frozen_on": "2026-11-08",
+      "entrypoint": "MyIA.AI.Notebooks/QuantConnect/projects/HalloweenIndicator-QC:38763075",
+      "params": {},
+      "fee_model": "modèle de frais par défaut de Lean pour ce courtier (IBKR Margin)",
+      "fingerprint": "fe065b8d6de5b9a8"
+    },
+    {
+      "id": "btc-voltarget-v2",
+      "kind": "qc",
+      "sha": "fa1d63e7071faed29bb2c048f04c9b0feaa1a8b7",
+      "frozen_on": "2026-11-12",
+      "entrypoint": "MyIA.AI.Notebooks/QuantConnect/projects/BTC-VolTarget-QC:39243885",
+      "params": {},
+      "fee_model": "modèle de frais par défaut de Lean pour ce courtier (Bitfinex crypto, IBKR equity)",
+      "fingerprint": "4bc1ddf75eba4227"
+    },
+    {
+      "id": "short-intl-v2",
+      "kind": "qc",
+      "sha": "fa1d63e7071faed29bb2c048f04c9b0feaa1a8b7",
+      "frozen_on": "2026-11-12",
+      "entrypoint": "MyIA.AI.Notebooks/QuantConnect/projects/ShortUnprofitableIntl-QC:39243884",
+      "params": {},
+      "fee_model": "modèle de frais par défaut de Lean, sans courtier déclaré (frais IBKR sur les actions)",
+      "fingerprint": "7d02080d7db3635f"
+    },
+    {
+      "id": "x775-lev1",
+      "kind": "qc",
+      "sha": "6d5c3af5d01be01f0b8b5b8960641fcb3b09505b",
+      "frozen_on": "2026-11-20",
+      "entrypoint": "MyIA.AI.Notebooks/QuantConnect/projects/FourSleeve774:39713035",
+      "params": {
+        "layout": "775",
+        "lev": "1"
+      },
+      "fee_model": "barème de frais actions US intégré à Lean, multiplicateur fee_mult à 1",
+      "fingerprint": "bab80288133ee46b"
+    },
+    {
+      "id": "drk-kernel-v2",
+      "kind": "qc",
+      "sha": "fc56eec4cc09e0aa9adbea0287227bb980e4f761",
+      "frozen_on": "2026-11-22",
+      "entrypoint": "MyIA.AI.Notebooks/QuantConnect/projects/DeterministicRiskKernel-QC:39759406",
+      "params": {},
+      "fee_model": "5 points de base par côté (ProportionalFeeModel)",
+      "fingerprint": "0d0137663fe4c11a"
+    },
+    {
+      "id": "halloween-v2",
+      "kind": "qc",
+      "sha": "fc56eec4cc09e0aa9adbea0287227bb980e4f761",
+      "frozen_on": "2026-11-22",
+      "entrypoint": "MyIA.AI.Notebooks/QuantConnect/projects/HalloweenIndicator-QC:39759410",
+      "params": {},
+      "fee_model": "modèle de frais par défaut de Lean pour ce courtier (IBKR Margin)",
+      "fingerprint": "cbde5f3e5b5743d5"
+    },
+    {
+      "id": "halloween-v3",
+      "kind": "qc",
+      "sha": "bb8e7e2d84bdd1de3abbf41388748c01cd027526",
+      "frozen_on": "2026-11-28",
+      "entrypoint": "MyIA.AI.Notebooks/QuantConnect/projects/HalloweenIndicator-QC:40124236",
+      "params": {},
+      "fee_model": "modèle de frais par défaut de Lean pour le courtier déclaré, compte sur marge",
+      "fingerprint": "c77ef1c49dabe2e1"
+    },
+    {
+      "id": "btc-gate-settled",
+      "kind": "qc",
+      "sha": "bb8e7e2d84bdd1de3abbf41388748c01cd027526",
+      "frozen_on": "2026-11-28",
+      "entrypoint": "MyIA.AI.Notebooks/QuantConnect/projects/BitcoinRegimeGate-QC:40124387",
+      "params": {
+        "mode": "gate",
+        "execution": "settled"
+      },
+      "fee_model": "modèle de frais de Lean du courtier déclaré (actions US), sans majoration pour Xetra",
+      "fingerprint": "36b61357f075b801"
+    },
+    {
+      "id": "etf-rotation",
+      "kind": "local",
+      "sha": "cacfaf9e34f7ff99b68e928b418b72d6aeda44bb",
+      "frozen_on": "2026-12-01",
+      "entrypoint": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/scripts/shadow_etf_rotation.py:etf_rotation",
+      "params": {
+        "top": 2,
+        "look": 9,
+        "skip": 1,
+        "band": 0.02,
+        "fee": 0.001
+      },
+      "fee_model": "10 bps de la valeur échangée, ligne d'attente comprise (frais courants des ETF déjà dans les cours)",
+      "fingerprint": "d831972e312347a3"
+    },
+    {
+      "id": "drk-kernel-v3",
+      "kind": "qc",
+      "sha": "cacfaf9e34f7ff99b68e928b418b72d6aeda44bb",
+      "frozen_on": "2026-12-01",
+      "entrypoint": "MyIA.AI.Notebooks/QuantConnect/projects/DeterministicRiskKernel-QC:40124593",
+      "params": {},
+      "fee_model": "5 points de base par côté (ProportionalFeeModel)",
+      "fingerprint": "4263761d0b31591e"
+    },
+    {
+      "id": "emu-small-h1",
+      "kind": "local",
+      "sha": "2bd8581a90c0ba115b2e223dde3823296e7cc48c",
+      "frozen_on": "2026-12-01",
+      "entrypoint": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/scripts/shadow_emu_small_momentum.py:emu_small_momentum",
+      "params": {
+        "universe": "shadow/emu-small-universe-2026-12-01.csv",
+        "top": 20,
+        "look": 12,
+        "skip": 1,
+        "trend_filter": true,
+        "band": 0.01,
+        "fee": 0.0025
+      },
+      "fee_model": "25 bps de la valeur échangée, ligne d'attente comprise",
+      "fingerprint": "f3a522f2af5cd77f"
+    },
+    {
+      "id": "emu-small-h2",
+      "kind": "local",
+      "sha": "2bd8581a90c0ba115b2e223dde3823296e7cc48c",
+      "frozen_on": "2026-12-01",
+      "entrypoint": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/scripts/shadow_emu_small_momentum.py:emu_small_momentum",
+      "params": {
+        "universe": "shadow/emu-small-universe-2026-12-01.csv",
+        "top": 20,
+        "look": 12,
+        "skip": 1,
+        "trend_filter": false,
+        "band": 0.01,
+        "fee": 0.0025
+      },
+      "fee_model": "25 bps de la valeur échangée, ligne d'attente comprise",
+      "fingerprint": "3b9e9a3e8f7deb7c"
+    },
+    {
+      "id": "emu-small-h3",
+      "kind": "local",
+      "sha": "2bd8581a90c0ba115b2e223dde3823296e7cc48c",
+      "frozen_on": "2026-12-01",
+      "entrypoint": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/scripts/shadow_emu_small_momentum.py:emu_small_momentum",
+      "params": {
+        "universe": "shadow/emu-small-universe-2026-12-01.csv",
+        "top": 30,
+        "look": 12,
+        "skip": 1,
+        "trend_filter": true,
+        "band": 0.01,
+        "fee": 0.0025
+      },
+      "fee_model": "25 bps de la valeur échangée, ligne d'attente comprise",
+      "fingerprint": "6f4509abf2c70521"
     }
   ]
 }

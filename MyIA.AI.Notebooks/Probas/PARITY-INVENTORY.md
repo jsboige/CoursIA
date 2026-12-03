@@ -64,9 +64,21 @@ paire, du titre.
 | Notebook | Côté | Accrétion | Anomalie de nom |
 |---|---|---|---|
 | `Infer-1b-Premiers-Modeles.ipynb` | C# | `1b` | numéro non zero-padé (la série PyMC n'a pas de `01b`) — extension unilatérale C# à documenter, ou future paire `PyMC-01b` |
-| `Infer-08b-TrueSkill-Formules-Fermees-CSharp.ipynb` | C# | `08b` | **double non-canonicité** : (a) zero-pad `08b` alors que toute la série Infer est à numéro nu — incohérent dans les DEUX conventions ; (b) suffixe kernel `-CSharp` DANS le titre, redondant avec le préfixe de série `Infer` (doctrine : le kernel ne vit que dans le suffixe canonique) |
+| `Infer-07b-TrueSkill-Formules-Fermees-CSharp.ipynb` | C# | `08b` | **double non-canonicité** : (a) zero-pad `08b` alors que toute la série Infer est à numéro nu — incohérent dans les DEUX conventions ; (b) suffixe kernel `-CSharp` DANS le titre, redondant avec le préfixe de série `Infer` (doctrine : le kernel ne vit que dans le suffixe canonique) |
 
 Aucune extension unilatérale côté Python : les 19 carnets PyMC sont tous appariés.
+
+> **État au 2026-11-29** — la ligne `Infer-08b` est périmée : depuis le 2026-11-22 (#27229),
+> le carnet C# a un jumeau Python dans la même série,
+> `Infer-08b-TrueSkill-Formules-Fermees-Python.ipynb`. Les deux carnets forment la paire
+> enregistrée `Probas-7b TrueSkill Formules Fermees` (décision C, voir le bloc daté du §5).
+> La ligne `Infer-01b` reste exacte : extension unilatérale C#, sans `PyMC-01b` prévu (décision D).
+
+> **État au 2026-11-30** — alignement sur les noms de `main` (renommage #27229) : les deux
+> carnets sont `Infer-07b-TrueSkill-Formules-Fermees-{CSharp,Python}.ipynb`, la paire du
+> registre est `Probas-7b TrueSkill Formules Fermees` (fichier
+> `probas-7b-trueskill-formules-fermees.yaml`). La ligne `Infer-07b` du tableau ci-dessus et
+> le schéma du §1 décrivent l'état d'avant renommage (`08b`) ; ils ne sont pas réécrits.
 
 ## 3. Trous de l'arc
 
@@ -101,10 +113,10 @@ La reconciliation naturelle padding la série **Infer** sur la série **PyMC** :
   (ii) conserver les sous-titres distincts et documenter la paire comme extension
   partiellement distincte. Le `-Python` résiduel de `PyMC-02b-Debugging-Python` (#14873)
   ne correspond à aucune convention du corpus : à retirer dans les deux lectures.
-- **Tranche C — `Infer-08b-TrueSkill-Formules-Fermees-CSharp`** : après Tranche A, le
+- **Tranche C — `Infer-07b-TrueSkill-Formules-Fermees-CSharp`** : après Tranche A, le
   zero-pad devient cohérent ; reste à retirer le suffixe `-CSharp` redondant →
   `Infer-08b-TrueSkill-Formules-Fermees`. Décider en même temps si l'accrétion `08b` doit
-  être rapprochée de la paire 8 (companion formel de TrueSkill, comme `DecInfer-02-Lean-…`
+  être rapprochée de la paire 8 (companion formel de TrueSkill, comme `DecInfer-01b-Lean-…`
   dans DecisionTheory) et enregistrée comme extension unilatérale.
 - **Tranche D — `Infer-1b-Premiers-Modeles`** : zero-paddé par la Tranche A (`01b`) ;
   statut (extension unilatérale C# vs future paire `PyMC-01b`) à trancher au moment de la
@@ -121,6 +133,39 @@ jamais de composite renommage + contenu.
 > Les tranches B, C et D restent **non couvertes** — arbitrages coordinateur, mapping inchangé
 > ci-dessus. Le statut D (extension unilatérale de `01b`) est laissé ouvert : la Tranche A
 > a paddé le nom, sans trancher le statut de paire.
+
+> **État mesuré au 2026-11-24** — renumérotation [#26707](https://github.com/jsboige/CoursIA/issues/26707)
+> (lane `myia-po-2024:CoursIA` ; décision user Q214 b : un trou se comble par renumérotation
+> argumentée, ce qui remplace la consigne de conservation du §3) : le trou symétrique du numéro 6
+> est **comblé**. Des deux côtés, `07 … 19` deviennent `06 … 18` et l'accrétion `08b` devient
+> `07b` ; les paires `probas-7 … 19` du registre twin deviennent `probas-6 … 18`. Les sections 1 à 5
+> décrivent l'état au HEAD `bbde4dd0eb` et sont conservées comme historique de l'inventaire : leur
+> « pas de paire 6 » et leurs numéros 7 à 19 ne décrivent plus l'arbre courant.
+>
+> **État mesuré au 2026-11-29** (lane `myia-po-2024:CoursIA`, #29041) — tranches B, C et D
+> tranchées par le coordinateur (décisions c0179 du 2026-11-28) et appliquées **sans aucun
+> renommage** : un carnet ne se renomme pas sans argument pédagogique écrit, et le sort des
+> suffixes relève du canon des suffixes (#5081), pas de cet inventaire. Les renommages
+> qu'envisageait le mapping ci-dessus pour B (retrait de `-Python`) et pour C (retrait de
+> `-CSharp`) sont donc **écartés**.
+>
+> - **B — paire `2b`** : lecture (ii) retenue. Les sous-titres restent
+>   (`Infer-02b-Debugging-Bonnes-Pratiques` / `PyMC-02b-Debugging-Python`) et la paire est
+>   documentée comme **extension partiellement distincte** — ici et dans le README de la série
+>   Infer ; son entrée de registre (`Probas-2b Debugging`) est inchangée.
+> - **C — paire `07b`** : les deux suffixes restent. Le jumeau Python
+>   `Infer-07b-TrueSkill-Formules-Fermees-Python.ipynb` (ajouté le 2026-11-22, #27229) a
+>   retiré sa prémisse au retrait du suffixe `-CSharp` : les deux carnets forment la paire
+>   enregistrée `Probas-7b TrueSkill Formules Fermees`
+>   (`twin_pairs.d/probas-7b-trueskill-formules-fermees.yaml`, parité `semantic`),
+>   **compagnon déclaré de la paire `Probas-7 TrueSkill`** — et non une extension
+>   unilatérale.
+> - **D — `01b`** : `Infer-01b-Premiers-Modeles` reste une **extension unilatérale C#,
+>   documentée comme telle** dans le README de la série Infer. Pas de `PyMC-01b`, aucun port
+>   de jumeau.
+>
+> Organes après la tranche : `check_twin_parity.py --check` et `check_series_zero_pad.py`
+> rendent 0. Aucune cellule de carnet modifiée.
 
 ## 6. Ce que cette tranche ne fait pas
 

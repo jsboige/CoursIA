@@ -1,6 +1,6 @@
 # MANIFEST des figures README — IIT/ICT-Series
 
-Provenance des images de `assets/readme/` (EPIC #5654, source 1 = extraction d'outputs de notebooks Python, série `ict/`). Les index de cellule sont absolus (toutes cellules : markdown + code), conformément à la convention `extract_readme_figures.py`. Les figures couvrent les strates 1-5 de la série : les strates 1-4 sont stables ; la strate 5 a ICT-16 livré et le capstone [ICT-Synthese-CrossSubstrat](../../ICT-Synthese-CrossSubstrat.ipynb) illustré par sa convergence Φ/F/K et sa jambe temporelle de réversibilisation (Epic #4588 ; ICT-15..25 sinon gated).
+Provenance des images de `assets/readme/` (EPIC #5654, source 1 = extraction d'outputs de notebooks Python, série `ict/`). Les index de cellule sont absolus (toutes cellules : markdown + code), conformément à la convention `extract_readme_figures.py`. Les figures couvrent les strates 1-5 de la série : les strates 1-4 sont stables ; la strate 5 a ICT-16 livré et le capstone [ICT-Synthese-CrossSubstrat-Python](../../ICT-Synthese-CrossSubstrat-Python.ipynb) illustré par sa convergence Φ/F/K et sa jambe temporelle de réversibilisation (Epic #4588 ; ICT-15..25 sinon gated).
 
 **Audit visuel juillet 2026** : chaque PNG a été rouvert via l'outil `Read` (Claude vision) et son **contenu réel** documenté ci-dessous. Les figures ont été **ré-intégrées dans le flux narratif** du `README.md` (au niveau du notebook discuté, pas dans une section Galerie isolée), avec une légende qui décrit exactement ce qui est visible et signale honnêtement ce qui ne l'est pas (« limitation illustrative assumée »). Plusieurs noms de fichiers s'écartent du contenu rendu — c'est une dette de nommage connue, discloseée dans la légende de chaque figure concernée.
 
@@ -8,7 +8,7 @@ Provenance des images de `assets/readme/` (EPIC #5654, source 1 = extraction d'o
 
 ## ict1-phitrajectories.png
 
-- **Source** : notebook `ICT-01-PhiTrajectories-Python.ipynb` (cellule 12, output 0)
+- **Source** : notebook `ICT-02-PhiTrajectories-Python.ipynb` (cellule 12, output 0)
 - **Strate** : 1 (Phi-trajectories)
 - **Description visuelle** : Figure matplotlib unique (989×490, fond blanc, axes étiquetés) titrée « Trajectoires de Φ — reseau AND/OR ». Axe X = `pas de temps` (0 à 6, ticks entiers), axe Y = `Φ de l'état courant` (0 à ~2.3). **4 courbes en zigzag (markers cercles)** avec 4 départs : `depart 000` bleu (steep diagonale 2.3→0), `depart 100` orange (oscillation 2.3→0.2→2.3), `depart 010` vert (montée progressive vers pic 2.3 à pas 4 puis chute), `depart 111` rouge (montée pic 2.3 à pas 2 puis descente). Légende interne coin haut-droite avec marqueurs ronds. **Pulsations nettes** (alternance haut/bas) sans convergence asymptotique. Stats RGB PIL : moyenne (248.51, 248.06, 247.09), std (35.14, 35.48, 38.94) — std faible typique d'un scatter épars monochrome sur blanc. **Cohérent avec Φ PyPhi calculée par pulsations sur réseau AND/OR jouet**.
 - **Contenu réel vérifié** : 4 courbes superposées, axe X = `pas de temps` (0 à 6), axe Y = `Φ de l'état courant` (0 à ~2.3), légende interne en haut-droite (4 départs : `depart 000` bleu, `depart 100` orange, `depart 010` vert, `depart 111` rouge). Les 4 trajectoires oscillent entre 0 et ~2.3, marquant des **pulsations** (alternance haut/bas) plutôt qu'une convergence asymptotique unique. La Φ est ici calculée par **PyPhi** sur un réseau AND/OR (jouet).
@@ -18,7 +18,7 @@ Provenance des images de `assets/readme/` (EPIC #5654, source 1 = extraction d'o
 
 ## ict2-selfsorting.png
 
-- **Source** : notebook `ICT-02-SelfSortingMorphogenesis-Python.ipynb` (cellule 7, output 0)
+- **Source** : notebook `ICT-03-SelfSortingMorphogenesis-Python.ipynb` (cellule 7, output 0)
 - **Strate** : 1 (tri auto-organisé)
 - **Description visuelle** : Figure matplotlib 2 panneaux côte-à-côte (1189×390, fond blanc, axes étiquetés). **Gauche « Inversions (desordre global) »** : courbe rouge décroissante monotone de 60 à 0 sur axe X `pas` (0 à ~220), axe Y `inversions` (0 à 60). **Droite « Sortedness vs erreur de monotonie »** : courbe verte `sortedness` (0.5→1.0 croissante monotone), courbe orange `erreur de monotonie (locale)` (~0.5→0 décroissante avec fluctuations), axe X `pas` (0 à ~210), axe Y (0 à 1.0). Stats RGB PIL : moyenne (248.18, 247.65, 246.82), std (32.21, 32.27, 35.22) — std très faible = scatter épars lignes pures sur blanc. **Convergence des deux panneaux** = la séquence devient globalement ET localement monotone.
 - **Contenu réel vérifié** : 2 panneaux côte-à-côte mesurant le **tri auto-organisé** d'une séquence par un automate minimal. **Panneau gauche** : `Inversions (désordre global)`, axe X `pas` (0 à ~220), axe Y `inversions` (0 à 60), courbe rouge décroissante monotone de 60 à 0 (signature d'un tri efficace : le nombre de paires désordonnées chute vers 0). **Panneau droite** : `Sortedness vs erreur de monotonie`, axe X `pas` (0 à ~210), axe Y (0 à 1.0) ; courbe verte = `sortedness` (0.5→1.0 croissante, monotonie globale), courbe orange = `erreur de monotonie (locale)` (~0.5→0 décroissante avec fluctuations, monotonie locale). Les deux panneaux convergent : la séquence devient globalement ET localement monotone.
@@ -28,7 +28,7 @@ Provenance des images de `assets/readme/` (EPIC #5654, source 1 = extraction d'o
 
 ## ict8-attractor.png
 
-- **Source** : notebook `ICT-08-AttractorLandscapesEWS-Python.ipynb` (cellule 3, output 0)
+- **Source** : notebook `ICT-05-AttractorLandscapesEWS-Python.ipynb` (cellule 3, output 0)
 - **Strate** : 2 (paysages d'attracteurs)
 - **Description visuelle** : Figure matplotlib 4 courbes lisses superposées (839×440, fond blanc, axes étiquetés) titrée « Champ de vitesse : les zeros (dx/dt=0) sont les equilibres ». Axe X = `x (biomasse de vegetation)` (0 à 10), axe Y = `dx/dt` (-3.0 à +1.0), ligne horizontale noire `y=0` (équilibres). 4 courbes colorées : `c = 1.60` bleu (3 zéros = bistable : 2 stables + 1 instable), `c = 2.20` orange (2 zéros), `c = 2.60` vert (1 zéro + tangente), `c = 2.90` rouge (1 seul zéro, régime mono-stable). Légende interne coin haut-droite. **Bifurcation pli** lisible par la **disparition** des zéros entre `c=2.20` et `c=2.60`. Stats RGB PIL : moyenne (246.49, 245.72, 244.87), std (39.78, 39.74, 42.66) — std typique scatter épars sur blanc.
 - **Contenu réel vérifié** : 4 courbes, axe X = `x (biomasse de végétation)` (0 à 10), axe Y = `dx/dt` (-3.0 à +1.0), légende interne avec 4 valeurs du paramètre de pâturage `c ∈ {1.60, 2.20, 2.60, 2.90}`. À `c=1.60` (bleu), 3 zéros (bistabilité : 2 équilibres stables + 1 instable) ; à `c=2.90` (rouge), 1 seul zéro (régime mono-stable). La bifurcation pli est lisible par la **disparition** des zéros entre `c=2.20` et `c=2.60`.
@@ -38,7 +38,7 @@ Provenance des images de `assets/readme/` (EPIC #5654, source 1 = extraction d'o
 
 ## ict9-gray-scott.png
 
-- **Source** : notebook `ICT-09-AgencyRegeneration-Python.ipynb` (cellule 3, output 0)
+- **Source** : notebook `ICT-05b-AgencyRegeneration-Python.ipynb` (cellule 3, output 0)
 - **Strate** : 2 (agence et régénération)
 - **Description visuelle** : Figure **non-matplotlib** (heatmap numpy, 977×495) titrée « Morphogenese generative : la reaction-diffusion engendre un attracteur de forme » (sans `suptitle`, titre global inline au-dessus). **2 panneaux côte-à-côte** dark-field : **Gauche `t=0 : germe localise`** — carré rouge centré (germe pixelisé) sur fond bleu sombre uniforme quasi-noir (≈70% pixels noirs). **Droite `t=6000 : motif auto-entretenu (structure=0.0095)`** — ~25 taches rougeâtres-oranges (hot colormap) disposées en grille décalée, sur fond noir. Stats RGB PIL : moyenne (79.16, 72.30, 81.24), std (113.23, 110.50, 107.29) — **mean très bas** = fond noir dominant + **std très élevé** = signature d'un heatmap dark-field+rouge-oranger avec taches saturées. **Cohérent avec une réaction-diffusion Gray-Scott (Pearson 1993)** rendue via `imshow` (pas une courbe matplotlib).
 - **Contenu réel vérifié** : 2 panneaux côte-à-côte illustrant la **morphogenèse générative** par réaction-diffusion (Gray-Scott, Pearson 1993). Le titre interne est « Morphogenèse générative : la réaction-diffusion engendre un attracteur de forme ». **Panneau gauche** : `t=0 : germe localisé` (carré rouge centré sur fond bleu sombre uniforme). **Panneau droit** : `t=6000 : motif auto-entretenu` (structure=0.0095, ~25 taches rougeâtres disposées en grille décalée, sur fond noir). C'est la **dynamique de référence** qu'ICT-9 soumet ensuite à l'ablation `do(·)` pour mesurer le gain de réparation (`repair_gain`).
@@ -81,7 +81,7 @@ Provenance des images de `assets/readme/` (EPIC #5654, source 1 = extraction d'o
 
 ## ict-synthese-gate4-phifk.png
 
-- **Source** : notebook `ICT-Synthese-CrossSubstrat.ipynb` (cellule 23, output 5)
+- **Source** : notebook `ICT-Synthese-CrossSubstrat-Python.ipynb` (cellule 23, output 5)
 - **Strate** : 5 (capstone cross-substrat — convergence Φ/F/K)
 - **Description visuelle** : Diagramme en barres groupées vertical (740×349, fond blanc, axes étiquetés) titré « Gate 4 — convergence Φ/F/K sur 4 substrats ». Axe X = 4 substrats catégoriels (`S1_tri`, `S2_bistable`, `S3_replicateur`, `S4_LLM`), axe Y = `gain reel vs controle degénéré` (0 à 4.0). **3 séries de barres** : `Φ (ec_gain)` bleu, `F (fe_gain)` orange, `K (k_gain)` vert. **Lecture** : Φ et F ordonnent tri > réplicateur > bistable > LLM (covariant, τ Kendall = +1.00) ; K ordonne autrement (réplicateur et bistable au-dessus du tri). S4_LLM nettement plus faible (~0.1-0.3) sur les 3 jambes vs S1_tri dominant (~2.1-4.1). Légende interne coin haut-droit. Stats RGB PIL : moyenne (224.42, 224.42, 222.59), std (72.07, 62.44, 72.82) — **std très élevé** = signature de 12 barres colorées pleines sur fond blanc.
 - **Contenu réel vérifié** : barres groupées par substrat (tri auto-organisé, bistable, réplicateur d'Axelrod, activations SAE d'un LLM), trois jambes (Φ = ec_gain, F = fe_gain, K = k_gain). Φ et F covarient et ordonnent les substrats à l'identique (tri > réplicateur > bistable > LLM, τ de Kendall Φ-F = +1.00) ; K ordonne autrement (réplicateur et bistable au-dessus du tri). Le substrat LLM, le plus riche en représentations, est le plus faible sur les trois jambes.
@@ -91,7 +91,7 @@ Provenance des images de `assets/readme/` (EPIC #5654, source 1 = extraction d'o
 
 ## ict-synthese-gate5-reversibilisation.png
 
-- **Source** : notebook `ICT-Synthese-CrossSubstrat.ipynb` (cellule 26, output 2)
+- **Source** : notebook `ICT-Synthese-CrossSubstrat-Python.ipynb` (cellule 26, output 2)
 - **Strate** : 5 (capstone cross-substrat — jambe temporelle ICT-18)
 - **Description visuelle** : Diagramme en barres groupées vertical (740×330, fond blanc, axe Y **symlog** `asymetrie temporelle (echelle symlog)` 10⁻³ à ~3.0) titré « Gate 5 — reversibilisation : tri irreversibles, bistable reversible ». Axe X = 4 substrats catégoriels (`S1_tri`, `S2_bistable`, `S3_replicateur`, `S4_LLM`). **2 séries de barres** : `σ_real (production d'entropie)` violet (saturé pour S1_tri), `dist(reel, reversible)` cyan-clair. **Lecture** : S1_tri fortement irréversible (barres hautes >1, compression symlog), S2_bistable **quasi-nul invisible sur symlog** (équilibre détaillé = réversibilité thermodynamique), S3_replicateur et S4_LLM faibles mais visibles (>0). Légende interne coin haut-droit. Stats RGB PIL : moyenne (214.03, 220.79, 229.29), std (62.90, 61.08, 45.34) — **B mean > R mean** = signature de la dominante cyan-clair ; **R std > B std** = saturation violette S1_tri. **Cohérent avec un bar plot symlog matplotlib** (échelle log autour de 0).
 - **Contenu réel vérifié** : par substrat (tri, bistable, réplicateur, LLM), production d'entropie σ_real et distance à la chaîne réversibilisée, sur échelle symlog. Le tri est fortement irréversible (σ élevé, trajectoire directionnelle, barres visibles en haut) ; le bistable (S2) est **quasi-nul et donc invisible sur l'échelle symlog** — équilibre détaillé satisfait (réversibilité thermodynamique) ; le réplicateur et le LLM restent faibles mais leurs barres sont visibles car >0 après compression symlog. L'asymétrie temporelle discrimine les substrats de façon orthogonale aux jambes Φ/F/K.
@@ -101,7 +101,7 @@ Provenance des images de `assets/readme/` (EPIC #5654, source 1 = extraction d'o
 
 ## ict40-spatialcomputing.png
 
-- **Source** : notebook `ICT-40b-AnalogCognitionWaves-Python.ipynb` (cellule 12 en numérotation 1-based, index outil 11, output 0)
+- **Source** : notebook `ICT-05c-AnalogCognitionWaves-Python.ipynb` (cellule 12 en numérotation 1-based, index outil 11, output 0)
 - **Strate** : distillation externe — hors strates (grain [#16550](https://github.com/jsboige/CoursIA/issues/16550), Miller-Brincat-Roy 2026)
 - **Description visuelle** : Grille 2×3 de cartes de chaleur (downscale PIL 800px). Ligne 1 : « stencil — contexte 1 (premier) » en colormap **magma** (bandes diagonales claires sur fond sombre, colorbar verticale 0-1), puis « objet A — contexte 1 » et « objet B — contexte 1 » en **viridis** (blobs lisses jaune-vert sur fond violet sombre). Ligne 2 : mêmes panneaux pour le contexte 2, avec une bande diagonale nettement différente. Axes gradués 0-80 (x) / 0-40 (y) sur tous les panneaux. Vision-QA MiniMax M3 (po-2023, 2026-09-18) : aucun panneau vide, aucun texte tronqué.
 - **Contenu réel vérifié** : six panneaux rendus — deux stencils inhibiteurs (un par contexte) et, pour chaque contexte, l'expression spatiale des deux objets sous ce stencil. Les patterns d'expression diffèrent entre les deux lignes alors que les poids synaptiques sous-jacents sont identiques : c'est le gating Spatial Computing (Lundqvist et al. 2023) tel qu'opérationnalisé dans ICT-40.
@@ -111,7 +111,7 @@ Provenance des images de `assets/readme/` (EPIC #5654, source 1 = extraction d'o
 
 ## ict40-analogcombos.png
 
-- **Source** : notebook `ICT-40b-AnalogCognitionWaves-Python.ipynb` (cellule 21 en numérotation 1-based, index outil 20, output 0)
+- **Source** : notebook `ICT-05c-AnalogCognitionWaves-Python.ipynb` (cellule 21 en numérotation 1-based, index outil 20, output 0)
 - **Strate** : distillation externe — hors strates (grain [#16550](https://github.com/jsboige/CoursIA/issues/16550), Miller-Brincat-Roy 2026)
 - **Description visuelle** : Grille 2×4 de cartes de chaleur en colormap **magma** (downscale PIL 950px). Ligne 1 : « onde d'ordre — premier » (bande diagonale claire), « onde de mode — appariement » (bande horizontale), puis les deux patrons sommes étiquetés « premier·appariement » et « premier·rappel ». Ligne 2 : onde d'ordre « second » (diagonale miroir), onde de mode « rappel », et les deux autres sommes. Pas de colorbar sur cette figure (échelle implicite magma). Vision-QA MiniMax M3 (po-2023, 2026-09-18) : aucun panneau blanc ni texte tronqué.
 - **Contenu réel vérifié** : huit panneaux — les deux ondes de contrôle de chaque type de contexte (ordre : premier/second ; mode : appariement/rappel) et les quatre patrons obtenus par sommation, tous distincts à l'œil. C'est l'opérationnalisation de la Fig. 7 du préprint : l'intersection de contraintes par superposition, une combinaison = un patron.

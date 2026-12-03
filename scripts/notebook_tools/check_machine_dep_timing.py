@@ -348,7 +348,7 @@ def _is_range_bound(line: str, match_start: int, match_end: int) -> bool:
         return True
     # Test 2 : borne '< N' ou '<= N' / borne '> N' ou '>= N' -- la borne en
     # fin de fenetre. La borne inferieure stricte est le symetrique oublie
-    # de #10162 (04-12-Compilation-Audio c22 : « narration longs (> 10
+    # de #10162 (Audio-04-12-Compilation-Audio-Python c22 : « narration longs (> 10
     # secondes) » = seuil de classification d'exercice, pas une mesure).
     # NB : un '>' en DEBUT de ligne est un BLOCKQUOTE markdown, pas une
     # borne mathematique -- « > 25 s, zero barre minute chargee »
@@ -383,7 +383,7 @@ def _is_detached_approximate(line: str, match_start: int) -> bool:
     if re.search(r"[~≈]\s*$", window):
         return True
     # Forme FRANCAISE du marqueur d'ordre de grandeur : « de l'ordre de N s »,
-    # « de l'ordre de grandeur de N s » (04-11-Generation-TTS c10 : « chaque
+    # « de l'ordre de grandeur de N s » (Audio-04-11-Generation-TTS-Python c10 : « chaque
     # segment prend de l'ordre de 3 s a generer » -- deja le traitement
     # sanctionne par le mandat, mais ecrit en toutes lettres la ou le tilde
     # etait attendu). Fenetre elargie a 25 chars : le marqueur le plus long
@@ -502,7 +502,7 @@ def _categorize(line: str, snippet: str) -> str:
         return CATEGORY_DOMAIN_QUANTITY
     # Frontiere FP (frontier issue) : cout d'action dans une table de plan.
     # La duree est le RESULTAT d'une arithmetique « N + M = K unit » (ex
-    # Planners-8-Temporal cell[37] « 5 + 4 = 9 min » = duree d'une livraison
+    # Planners-08-Temporal-Python cell[37] « 5 + 4 = 9 min » = duree d'une livraison
     # drone). C'est un parametre DETERMINISTE du domaine planifie, pas une
     # duree machine. Le motif est precis (un vrai wallclock ne se rend presque
     # jamais comme une somme explicite `a + b = c unit`) -- Sudoku-13 (controle

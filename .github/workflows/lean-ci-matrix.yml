@@ -23,6 +23,13 @@ name: Lean CI Matrix
 # TOUS les lakes du manifeste -- lake_matrix_dispatch.py porte la liste
 # GATE_SELF_COVER.
 #
+# SUSPENSION D'UNE JAMBE (#28095, tracker #29362) : une entree de
+# manifeste peut porter la cle `ci-leg: suspended-until-cached` -- ce lac
+# n'est alors pas declenche par le self-cover du gate. Le lac reste
+# DECLARE (ses `paths` restent dans l'union ci-dessous) : une PR qui
+# touche le lac ou son lakefile garde sa jambe, et le red que le lac
+# produit alors reste un red honnete.
+#
 # Un lake migre ici en DEUX temps dans la MEME PR : suppression de son
 # dispatcher lean-<lake>.yml + entree dans ci_lakes.json + chemin dans
 # l'union. Jamais les deux declencheurs en meme temps (double build).
@@ -111,7 +118,13 @@ on:
       - 'MyIA.AI.Notebooks/GameTheory/game_theory_lean/lean-toolchain'
       # Contrat certifie SocialChoice (herite du wrapper lean-social-choice.yml
       # supprime, #17374) : le manifeste certifie est un declencheur du lake.
-      - 'MyIA.AI.Notebooks/GameTheory/game_theory_lean/SocialChoice/CERTIFIED.txt'
+      # T3 #24183 : lib descendue vers SocialChoice/social_choice_core_lean.
+      - 'MyIA.AI.Notebooks/GameTheory/SocialChoice/social_choice_core_lean/**.lean'
+      - 'MyIA.AI.Notebooks/GameTheory/SocialChoice/social_choice_core_lean/lakefile.lean'
+      - 'MyIA.AI.Notebooks/GameTheory/SocialChoice/social_choice_core_lean/lean-toolchain'
+      - 'MyIA.AI.Notebooks/GameTheory/SocialChoice/social_choice_core_lean/lake-manifest.json'
+      - 'MyIA.AI.Notebooks/GameTheory/SocialChoice/social_choice_core_lean/SocialChoice/CERTIFIED.txt'
+      - 'MyIA.AI.Notebooks/GameTheory/SocialChoice/social_choice_core_lean/SocialChoice/NOTICE.md'
       - 'MyIA.AI.Notebooks/SymbolicAI/Lean/mathlib_examples/**.lean'
       - 'MyIA.AI.Notebooks/SymbolicAI/Lean/mathlib_examples/lakefile.lean'
       - 'MyIA.AI.Notebooks/SymbolicAI/Lean/mathlib_examples/lean-toolchain'
@@ -153,9 +166,16 @@ on:
       # manifeste. Le wrapper declarait aussi lakefile.toml : le lake n'en a
       # pas (mesure au repertoire), le pattern mort n'est pas reporte.
       # lean_server.py / lean_utils.py sont self-cover globaux ci-dessous.)
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/formal_groups_lean/**.lean'
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/formal_groups_lean/lakefile.lean'
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/formal_groups_lean/lean-toolchain'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/formal_groups_lean/**.lean'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/formal_groups_lean/lakefile.lean'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/formal_groups_lean/lean-toolchain'
+      # gkdim_lean (lac dedie de l'EPIC #27589 : premier jalon formel de la
+      # dimension de Gelfand-Kirillov -- 0 sorry de naissance, axiom
+      # target-modules "*" -- parametres au manifeste)
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/gkdim_lean/**.lean'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/gkdim_lean/lakefile.lean'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/gkdim_lean/lean-toolchain'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/gkdim_lean/lake-manifest.json'
       # sensitivity_lean (herite du wrapper lean-sensitivity.yml supprime, #13751 :
       # 0 sorry verifie, axiom target-modules "*" + allow-axioms vide,
       # fail-on-sorry true par defaut -- parametres reportes au manifeste)
@@ -165,10 +185,10 @@ on:
       # compression_lean (lake dedie de l'EPIC #18706, decision D4 -- jumeau
       # formel de la serie Compression : 0 sorry de naissance, axiom
       # target-modules "*" -- parametres au manifeste)
-      - 'MyIA.AI.Notebooks/Compression/Compression_lean/**.lean'
-      - 'MyIA.AI.Notebooks/Compression/Compression_lean/lakefile.lean'
-      - 'MyIA.AI.Notebooks/Compression/Compression_lean/lean-toolchain'
-      - 'MyIA.AI.Notebooks/Compression/Compression_lean/lake-manifest.json'
+      - 'MyIA.AI.Notebooks/InformationCalcul/Compression/Compression_lean/**.lean'
+      - 'MyIA.AI.Notebooks/InformationCalcul/Compression/Compression_lean/lakefile.lean'
+      - 'MyIA.AI.Notebooks/InformationCalcul/Compression/Compression_lean/lean-toolchain'
+      - 'MyIA.AI.Notebooks/InformationCalcul/Compression/Compression_lean/lake-manifest.json'
       # riemann200_lean (lake dedie de la serie Riemann200, EPIC #20403
       # critere 2 -- 0 sorry verifie, axiom target-modules "*", Mathlib
       # epingle db584cd6d4 -- parametres au manifeste)
@@ -176,16 +196,36 @@ on:
       - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Riemann200/riemann200_lean/lakefile.lean'
       - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Riemann200/riemann200_lean/lean-toolchain'
       - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Riemann200/riemann200_lean/lake-manifest.json'
+      # busybeaver_lean (lake dedie de la serie BusyBeaver, #27477 -- 0 sorry
+      # de naissance, axiom target-modules "*" + fail-on-sorry vrai, toolchain
+      # v4.35.0 sans precedent dans la matrice -- parametres au manifeste)
+      - 'MyIA.AI.Notebooks/InformationCalcul/Complexity/busybeaver_lean/**.lean'
+      - 'MyIA.AI.Notebooks/InformationCalcul/Complexity/busybeaver_lean/lakefile.lean'
+      - 'MyIA.AI.Notebooks/InformationCalcul/Complexity/busybeaver_lean/lean-toolchain'
+      - 'MyIA.AI.Notebooks/InformationCalcul/Complexity/busybeaver_lean/lake-manifest.json'
+      # covering_lean (lac consommateur du paquet jamesyc/covering, #27477
+      # jalon 3 -- Greffe B. Le fichier consommateur declare deux temoins
+      # `def witness_covering_*` a corps constant (non-vacuite au niveau du
+      # lac : sans eux la porte d'axiomes n'inspecterait rien) et les deux
+      # `#print axioms` sur `Covering.covering_24_14_4` et
+      # `Covering.covering_25_15_5`. 0 sorry reel, axiom target-modules "*" +
+      # fail-on-sorry vrai, toolchain v4.35.0-rc3 (comme l'amont) nouveau
+      # dans la matrice -- parametres au manifeste)
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/covering_lean/**.lean'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/covering_lean/lakefile.lean'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/covering_lean/lean-toolchain'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/covering_lean/lake-manifest.json'
       # galois_lean (28e lake, #13751 item 4 -- wrapper lean-galois.yml
       # supprime, recette #20526/#20527. Module unique M23Lean4Web.lean
       # vendu (8115 l., Apache-2.0), 0 sorry reel (mesure c.1039),
       # axiom target-modules "*" + fail-on-sorry true (defaut matrice) =
       # parametres exacts du wrapper. lean_server/lean_utils deja
       # self-cover ci-dessous, cites au manifeste comme serre100.)
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/GALOIS/galois_lean/**.lean'
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/GALOIS/galois_lean/lakefile.lean'
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/GALOIS/galois_lean/lakefile.toml'
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/GALOIS/galois_lean/lean-toolchain'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/galois_lean/**.lean'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/galois_lean/lakefile.lean'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/galois_lean/lakefile.toml'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/galois_lean/lean-toolchain'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/galois_lean/lake-manifest.json'
       # planning_lean (herite du wrapper lean-planning.yml supprime, #13751 :
       # 0 sorry verifie de naissance, axiom target-modules "*" -- parametres
       # reportes au manifeste ; lake-manifest.json ajoute au declenchement,
@@ -231,14 +271,82 @@ on:
       # reste un declencheur (#8712) : un depin de Mathlib doit rejouer le
       # lake. lean_server.py / lean_utils.py restent des entrees de gate du
       # lac au manifeste, comme formal_groups.)
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/grothendieck_lean/**.lean'
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/grothendieck_lean/lakefile.lean'
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/grothendieck_lean/lean-toolchain'
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/grothendieck_lean/lake-manifest.json'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/**.lean'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/lakefile.lean'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/lean-toolchain'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/lake-manifest.json'
+      # knot_lean (herite du wrapper lean-knot.yml supprime, #13751 : 35e lake.
+      # sorry-baseline "8" = compte reel distinct_code_sorry mesure au
+      # commit (l'instrument fait foi ; le recit par declaration vit dans
+      # Noeuds/knot_lean/README.md §sorry, pas ici -- motif #15598). Parametres
+      # exacts du wrapper : axiom target-modules "*" + allow-axioms vide +
+      # fail-on-sorry false (les 8 sorries reconnus sont rapportes has_sorry,
+      # non gates) + include-i18n-siblings true (les 24 jumeaux _en portent
+      # 751 declarations que le filtre FR-only excluait, #22453). Le wrapper
+      # declarait lakefile.toml : le lake n'en a pas (mesure au repertoire),
+      # pattern mort non reporte. lake-manifest.json AJOUTE au declenchement
+      # (le wrapper ne l'avait pas), comme planning, mimo, compression et
+      # riemann200 : un depin de Mathlib doit rejouer le lake. La jambe
+      # advisory target-coverage du wrapper n'est pas portee : son audit
+      # comparait modules compiles vs cible liste-a-la-main, et la cible est
+      # "*" -- l'ecart etait nul par construction.)
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean/**.lean'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean/lakefile.lean'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean/lean-toolchain'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean/lake-manifest.json'
+      # linear_lean (LINEAR, marche 1 de la Fille 3.1 -- Epic Origami #24838,
+      # socle chapitres 1-2 d'Axler en marches .lean, Mathlib v4.33.0).
+      # Baseline "4" = sorry-cibles d'exercices documentees (mandat 2026-11-03).
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/LINEAR/linear_lean/**.lean'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/LINEAR/linear_lean/lakefile.lean'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/LINEAR/linear_lean/lean-toolchain'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/LINEAR/linear_lean/lake-manifest.json'
       # Self-cover B.3 herite du wrapper lean-serre.yml supprime (#17336) :
       # le moteur d'axiomes change -> le gate axiom de serre100 rejoue.
       - 'MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/lean_server.py'
       - 'MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/prover/lean_utils.py'
+      # conway_lean (GOL, migration du wrapper lean-conway.yml supprime --
+      # dernier per-lake, #13751 axe workflows). Baseline "1" = compte reel
+      # distinct_code_sorry mesure au move (98 fichiers, naive 200 -> 1 reel :
+      # HashlifeMarginFragment.lean, framework sorry documente). Le profil
+      # axiom porte le MODELE du wrapper : target "*" + fail-on-sorry false
+      # allow-axioms: 83 native_decide axioms via @allow_axioms_conway.txt
+      # (liste explicite, source de verite #21905 -- le compte de ce
+      # commentaire est mesure contre le fichier par test_axiom_allow_file)
+      # (advisory -- le gate sorry bloquant, lui, vit dans sorry-baseline
+      # bidirectionnel) + i18n true (les _en sont des modules compiles).
+      # build-threads "1" herite du #23247 : OOM d'elaboration sans cap.
+      # La jambe target-coverage du wrapper n'est pas portee : cible "*",
+      # ecart nul par construction (meme trancher que knot).
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/**.lean'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/lakefile.lean'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/lakefile.toml'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/lean-toolchain'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/lake-manifest.json'
+      # combinators_lean (lake dedie du pli 4 Origami #19742, grain B
+      # #25061 -- confluence S/K/I par l'organe Relation.church_rosser,
+      # 0 sorry de naissance, axiom target-modules "*", Mathlib epingle
+      # v4.33.0/rev db584cd6d4 -- parametres au manifeste)
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/combinators_lean/**.lean'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/combinators_lean/lakefile.lean'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/combinators_lean/lean-toolchain'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/combinators_lean/lake-manifest.json'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/kls_lean/**.lean'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/kls_lean/lakefile.lean'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/kls_lean/lean-toolchain'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/kls_lean/lake-manifest.json'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/differential_lean/**.lean'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/differential_lean/lakefile.lean'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/differential_lean/lean-toolchain'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/differential_lean/lake-manifest.json'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/torchlean_lean/**.lean'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/torchlean_lean/lakefile.lean'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/torchlean_lean/lean-toolchain'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/torchlean_lean/lake-manifest.json'
+      # Self-cover allow-list (#8712, dette du wrapper : lean-conway.yml ne
+      # la listait pas) : la liste EST la regle du gate axiom de ce lake --
+      # un nom ajoute/retire doit rejouer le gate qui l'applique.
+      - 'scripts/lean/allow_axioms_conway.txt'
       # Self-cover du contrat certifie herite du wrapper lean-social-choice.yml
       # supprime (#17374) : l'instrument ou son test change -> la jambe
       # certifiee de gametheory rejoue.
@@ -330,7 +438,13 @@ on:
       - 'MyIA.AI.Notebooks/GameTheory/game_theory_lean/lean-toolchain'
       # Contrat certifie SocialChoice (herite du wrapper lean-social-choice.yml
       # supprime, #17374) : le manifeste certifie est un declencheur du lake.
-      - 'MyIA.AI.Notebooks/GameTheory/game_theory_lean/SocialChoice/CERTIFIED.txt'
+      # T3 #24183 : lib descendue vers SocialChoice/social_choice_core_lean.
+      - 'MyIA.AI.Notebooks/GameTheory/SocialChoice/social_choice_core_lean/**.lean'
+      - 'MyIA.AI.Notebooks/GameTheory/SocialChoice/social_choice_core_lean/lakefile.lean'
+      - 'MyIA.AI.Notebooks/GameTheory/SocialChoice/social_choice_core_lean/lean-toolchain'
+      - 'MyIA.AI.Notebooks/GameTheory/SocialChoice/social_choice_core_lean/lake-manifest.json'
+      - 'MyIA.AI.Notebooks/GameTheory/SocialChoice/social_choice_core_lean/SocialChoice/CERTIFIED.txt'
+      - 'MyIA.AI.Notebooks/GameTheory/SocialChoice/social_choice_core_lean/SocialChoice/NOTICE.md'
       - 'MyIA.AI.Notebooks/SymbolicAI/Lean/mathlib_examples/**.lean'
       - 'MyIA.AI.Notebooks/SymbolicAI/Lean/mathlib_examples/lakefile.lean'
       - 'MyIA.AI.Notebooks/SymbolicAI/Lean/mathlib_examples/lean-toolchain'
@@ -372,9 +486,16 @@ on:
       # manifeste. Le wrapper declarait aussi lakefile.toml : le lake n'en a
       # pas (mesure au repertoire), le pattern mort n'est pas reporte.
       # lean_server.py / lean_utils.py sont self-cover globaux ci-dessous.)
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/formal_groups_lean/**.lean'
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/formal_groups_lean/lakefile.lean'
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/formal_groups_lean/lean-toolchain'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/formal_groups_lean/**.lean'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/formal_groups_lean/lakefile.lean'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/formal_groups_lean/lean-toolchain'
+      # gkdim_lean (lac dedie de l'EPIC #27589 : premier jalon formel de la
+      # dimension de Gelfand-Kirillov -- 0 sorry de naissance, axiom
+      # target-modules "*" -- parametres au manifeste)
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/gkdim_lean/**.lean'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/gkdim_lean/lakefile.lean'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/gkdim_lean/lean-toolchain'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/gkdim_lean/lake-manifest.json'
       # sensitivity_lean (herite du wrapper lean-sensitivity.yml supprime, #13751 :
       # 0 sorry verifie, axiom target-modules "*" + allow-axioms vide,
       # fail-on-sorry true par defaut -- parametres reportes au manifeste)
@@ -384,10 +505,10 @@ on:
       # compression_lean (lake dedie de l'EPIC #18706, decision D4 -- jumeau
       # formel de la serie Compression : 0 sorry de naissance, axiom
       # target-modules "*" -- parametres au manifeste)
-      - 'MyIA.AI.Notebooks/Compression/Compression_lean/**.lean'
-      - 'MyIA.AI.Notebooks/Compression/Compression_lean/lakefile.lean'
-      - 'MyIA.AI.Notebooks/Compression/Compression_lean/lean-toolchain'
-      - 'MyIA.AI.Notebooks/Compression/Compression_lean/lake-manifest.json'
+      - 'MyIA.AI.Notebooks/InformationCalcul/Compression/Compression_lean/**.lean'
+      - 'MyIA.AI.Notebooks/InformationCalcul/Compression/Compression_lean/lakefile.lean'
+      - 'MyIA.AI.Notebooks/InformationCalcul/Compression/Compression_lean/lean-toolchain'
+      - 'MyIA.AI.Notebooks/InformationCalcul/Compression/Compression_lean/lake-manifest.json'
       # riemann200_lean (lake dedie de la serie Riemann200, EPIC #20403
       # critere 2 -- 0 sorry verifie, axiom target-modules "*", Mathlib
       # epingle db584cd6d4 -- parametres au manifeste)
@@ -395,16 +516,36 @@ on:
       - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Riemann200/riemann200_lean/lakefile.lean'
       - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Riemann200/riemann200_lean/lean-toolchain'
       - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Riemann200/riemann200_lean/lake-manifest.json'
+      # busybeaver_lean (lake dedie de la serie BusyBeaver, #27477 -- 0 sorry
+      # de naissance, axiom target-modules "*" + fail-on-sorry vrai, toolchain
+      # v4.35.0 sans precedent dans la matrice -- parametres au manifeste)
+      - 'MyIA.AI.Notebooks/InformationCalcul/Complexity/busybeaver_lean/**.lean'
+      - 'MyIA.AI.Notebooks/InformationCalcul/Complexity/busybeaver_lean/lakefile.lean'
+      - 'MyIA.AI.Notebooks/InformationCalcul/Complexity/busybeaver_lean/lean-toolchain'
+      - 'MyIA.AI.Notebooks/InformationCalcul/Complexity/busybeaver_lean/lake-manifest.json'
+      # covering_lean (lac consommateur du paquet jamesyc/covering, #27477
+      # jalon 3 -- Greffe B. Le fichier consommateur declare deux temoins
+      # `def witness_covering_*` a corps constant (non-vacuite au niveau du
+      # lac : sans eux la porte d'axiomes n'inspecterait rien) et les deux
+      # `#print axioms` sur `Covering.covering_24_14_4` et
+      # `Covering.covering_25_15_5`. 0 sorry reel, axiom target-modules "*" +
+      # fail-on-sorry vrai, toolchain v4.35.0-rc3 (comme l'amont) nouveau
+      # dans la matrice -- parametres au manifeste)
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/covering_lean/**.lean'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/covering_lean/lakefile.lean'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/covering_lean/lean-toolchain'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/covering_lean/lake-manifest.json'
       # galois_lean (28e lake, #13751 item 4 -- wrapper lean-galois.yml
       # supprime, recette #20526/#20527. Module unique M23Lean4Web.lean
       # vendu (8115 l., Apache-2.0), 0 sorry reel (mesure c.1039),
       # axiom target-modules "*" + fail-on-sorry true (defaut matrice) =
       # parametres exacts du wrapper. lean_server/lean_utils deja
       # self-cover ci-dessous, cites au manifeste comme serre100.)
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/GALOIS/galois_lean/**.lean'
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/GALOIS/galois_lean/lakefile.lean'
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/GALOIS/galois_lean/lakefile.toml'
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/GALOIS/galois_lean/lean-toolchain'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/galois_lean/**.lean'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/galois_lean/lakefile.lean'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/galois_lean/lakefile.toml'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/galois_lean/lean-toolchain'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/galois_lean/lake-manifest.json'
       # planning_lean (herite du wrapper lean-planning.yml supprime, #13751 :
       # 0 sorry verifie de naissance, axiom target-modules "*" -- parametres
       # reportes au manifeste ; lake-manifest.json ajoute au declenchement,
@@ -450,14 +591,82 @@ on:
       # reste un declencheur (#8712) : un depin de Mathlib doit rejouer le
       # lake. lean_server.py / lean_utils.py restent des entrees de gate du
       # lac au manifeste, comme formal_groups.)
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/grothendieck_lean/**.lean'
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/grothendieck_lean/lakefile.lean'
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/grothendieck_lean/lean-toolchain'
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/grothendieck_lean/lake-manifest.json'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/**.lean'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/lakefile.lean'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/lean-toolchain'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/lake-manifest.json'
+      # knot_lean (herite du wrapper lean-knot.yml supprime, #13751 : 35e lake.
+      # sorry-baseline "8" = compte reel distinct_code_sorry mesure au
+      # commit (l'instrument fait foi ; le recit par declaration vit dans
+      # Noeuds/knot_lean/README.md §sorry, pas ici -- motif #15598). Parametres
+      # exacts du wrapper : axiom target-modules "*" + allow-axioms vide +
+      # fail-on-sorry false (les 8 sorries reconnus sont rapportes has_sorry,
+      # non gates) + include-i18n-siblings true (les 24 jumeaux _en portent
+      # 751 declarations que le filtre FR-only excluait, #22453). Le wrapper
+      # declarait lakefile.toml : le lake n'en a pas (mesure au repertoire),
+      # pattern mort non reporte. lake-manifest.json AJOUTE au declenchement
+      # (le wrapper ne l'avait pas), comme planning, mimo, compression et
+      # riemann200 : un depin de Mathlib doit rejouer le lake. La jambe
+      # advisory target-coverage du wrapper n'est pas portee : son audit
+      # comparait modules compiles vs cible liste-a-la-main, et la cible est
+      # "*" -- l'ecart etait nul par construction.)
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean/**.lean'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean/lakefile.lean'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean/lean-toolchain'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean/lake-manifest.json'
+      # linear_lean (LINEAR, marche 1 de la Fille 3.1 -- Epic Origami #24838,
+      # socle chapitres 1-2 d'Axler en marches .lean, Mathlib v4.33.0).
+      # Baseline "4" = sorry-cibles d'exercices documentees (mandat 2026-11-03).
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/LINEAR/linear_lean/**.lean'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/LINEAR/linear_lean/lakefile.lean'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/LINEAR/linear_lean/lean-toolchain'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/LINEAR/linear_lean/lake-manifest.json'
       # Self-cover B.3 herite du wrapper lean-serre.yml supprime (#17336) :
       # le moteur d'axiomes change -> le gate axiom de serre100 rejoue.
       - 'MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/lean_server.py'
       - 'MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/prover/lean_utils.py'
+      # conway_lean (GOL, migration du wrapper lean-conway.yml supprime --
+      # dernier per-lake, #13751 axe workflows). Baseline "1" = compte reel
+      # distinct_code_sorry mesure au move (98 fichiers, naive 200 -> 1 reel :
+      # HashlifeMarginFragment.lean, framework sorry documente). Le profil
+      # axiom porte le MODELE du wrapper : target "*" + fail-on-sorry false
+      # allow-axioms: 83 native_decide axioms via @allow_axioms_conway.txt
+      # (liste explicite, source de verite #21905 -- le compte de ce
+      # commentaire est mesure contre le fichier par test_axiom_allow_file)
+      # (advisory -- le gate sorry bloquant, lui, vit dans sorry-baseline
+      # bidirectionnel) + i18n true (les _en sont des modules compiles).
+      # build-threads "1" herite du #23247 : OOM d'elaboration sans cap.
+      # La jambe target-coverage du wrapper n'est pas portee : cible "*",
+      # ecart nul par construction (meme trancher que knot).
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/**.lean'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/lakefile.lean'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/lakefile.toml'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/lean-toolchain'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/lake-manifest.json'
+      # combinators_lean (lake dedie du pli 4 Origami #19742, grain B
+      # #25061 -- confluence S/K/I par l'organe Relation.church_rosser,
+      # 0 sorry de naissance, axiom target-modules "*", Mathlib epingle
+      # v4.33.0/rev db584cd6d4 -- parametres au manifeste)
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/combinators_lean/**.lean'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/combinators_lean/lakefile.lean'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/combinators_lean/lean-toolchain'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/combinators_lean/lake-manifest.json'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/kls_lean/**.lean'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/kls_lean/lakefile.lean'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/kls_lean/lean-toolchain'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/kls_lean/lake-manifest.json'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/differential_lean/**.lean'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/differential_lean/lakefile.lean'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/differential_lean/lean-toolchain'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/differential_lean/lake-manifest.json'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/torchlean_lean/**.lean'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/torchlean_lean/lakefile.lean'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/torchlean_lean/lean-toolchain'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/torchlean_lean/lake-manifest.json'
+      # Self-cover allow-list (#8712, dette du wrapper : lean-conway.yml ne
+      # la listait pas) : la liste EST la regle du gate axiom de ce lake --
+      # un nom ajoute/retire doit rejouer le gate qui l'applique.
+      - 'scripts/lean/allow_axioms_conway.txt'
       # Self-cover du contrat certifie herite du wrapper lean-social-choice.yml
       # supprime (#17374) : l'instrument ou son test change -> la jambe
       # certifiee de gametheory rejoue.
@@ -481,15 +690,28 @@ on:
 permissions:
   contents: read
 
+# Partage du pool `ubuntu-latest` avec roo-extensions (proposition du 03/11,
+# dashboard global) : sur une PR, un run depasse par un push plus recent rend
+# sa place au lieu de garder la file. Sur `push` (main), le groupe porte le SHA :
+# chaque commit a son propre groupe, rien n'est annule ni mis en attente.
+# Ce workflow ecoute aussi `edited` : une edition du titre ou du body annule le run
+# en cours de la PR et le relance au meme SHA.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}-${{ github.event.action == 'edited' && github.event.changes.base == null && 'meta-edit' || '' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   # Detection : quels lakes du manifeste sont touches par l'evenement.
-  # Les fichiers changes viennent de l'API REST (pull_request : fichiers
-  # de la PR ; push : compare avant..apres) -- pas d'un checkout profond
-  # du depot. Sur workflow_dispatch : tous les lakes (le declenchement
-  # manuel est une intention explicite de tout lancer ; le script y
-  # arrive par le self-cover).
+  # Les fichiers changes se lisent D'ABORD par git local (checkout
+  # fetch-depth: 2 : depuis le commit de fusion de test, le parent 1 =
+  # base, donc `git diff HEAD^1 HEAD` -- zero quota d'API, #22065), l'API
+  # REST en repli (pull_request : fichiers de la PR ; push : compare
+  # avant..apres) quand git ne peut pas repondre. Sur workflow_dispatch :
+  # tous les lakes (le declenchement manuel est une intention explicite
+  # de tout lancer ; le script y arrive par le self-cover).
   changes:
     name: lean-matrix-changes
+    if: (github.event.action != 'edited' || github.event.changes.base != null)
     # 2026-10-28 (#23053 famille (c), lane myia-ai-01:CoursIA-2) : forme hybride
     # de debordement CI (#22937/#22944/#23016). PR meme-depot ET
     # vars.CI_OVERFLOW_LOCAL == 'true' -> jambe Linux locale ; tout le reste
@@ -514,9 +736,14 @@ jobs:
       # donc le build Lean etait `skipped` -- et `skipped` se lit comme
       # un vert. Un build Lean qui n'a pas eu lieu s'affichait comme
       # fait (instance #21999, run 39814286963).
+      # Profondeur 2 (#22065) : depuis le commit de fusion de test, le
+      # parent 1 (la base) est present localement -- le lecteur peut
+      # differencer par git sans consommer de quota d'API. Sur push, le
+      # `before` peut manquer a cette profondeur : le repli API couvre.
       - name: Checkout (dispatch script + manifest only)
         uses: actions/checkout@v4
         with:
+          fetch-depth: 2
           sparse-checkout: |
             scripts/lean
       - name: Changed files for this event
@@ -547,7 +774,7 @@ jobs:
   # jamais ; il apparait comme check-run SKIPPED (inactif, jamais bloquant).
   lean-matrix:
     needs: changes
-    if: needs.changes.outputs.any == 'true'
+    if: (needs.changes.outputs.any == 'true') && (github.event.action != 'edited' || github.event.changes.base != null)
     # Ref LOCALE `./` (pas `jsboige/CoursIA/...@main`) : la resolution
     # per-PR est la condition meme de livrabilite de cette PR -- sur une
     # PR de test, `@main` appellerait le lean-build.yml de main, qui n'a

@@ -39,6 +39,42 @@ def get_tool_path(tool_name):
     return None
 
 
+def spass_candidate_paths(base_dirs, exe_suffix=""):
+    """Chemins candidats du binaire SPASS, dans l'ordre de preference.
+
+    Source unique partagee par le moteur (``_detect_tools``) et la sonde du
+    test de contrat, pour que la detection de l'un ne diverge jamais de
+    l'autre.
+
+    Le provisionneur Linux (``scripts/download_tweety_tools.py``) extrait
+    ``spass35pclinux*.tgz`` directement dans ``<base>/spass/`` : le binaire
+    3.5 vit au premier niveau (``spass/SPASS``). Windows s'installe
+    manuellement dans le dossier versionne ``spass/SPASS-3.0/`` (binaire
+    3.0). Les deux emplacements sont probed ; la presence de l'un ne masque
+    pas l'autre.
+    """
+    candidates = []
+    for base in base_dirs:
+        spass_dir = pathlib.Path(base) / "spass"
+        candidates.append(spass_dir / ("SPASS" + exe_suffix))             # Linux 3.5 (racine)
+        candidates.append(spass_dir / "SPASS-3.0" / ("SPASS" + exe_suffix))  # Windows 3.0 (versionne)
+    return candidates
+
+
+def find_spass():
+    """Trouve SPASS sur le PATH, près du module, puis selon le cwd historique."""
+    on_path = shutil.which("SPASS")
+    if on_path:
+        return on_path
+    suffix = ".exe" if platform.system() == "Windows" else ""
+    bases = [pathlib.Path(__file__).resolve().parent / "ext_tools",
+             pathlib.Path("ext_tools"), pathlib.Path("../ext_tools")]
+    for candidate in spass_candidate_paths(bases, suffix):
+        if candidate.is_file():
+            return str(candidate.resolve())
+    return None
+
+
 def _detect_tools():
     """Auto-détection des outils externes."""
     system = platform.system()
@@ -53,13 +89,10 @@ def _detect_tools():
             EXTERNAL_TOOLS["CLINGO"] = str(parent.resolve())
             break
 
-    # 2. SPASS (Modal logic prover) - dans SPASS-3.0/
-    for sp in [shutil.which("SPASS"),
-               pathlib.Path(f"ext_tools/spass/SPASS-3.0/SPASS{exe_suffix}"),
-               pathlib.Path(f"../ext_tools/spass/SPASS-3.0/SPASS{exe_suffix}")]:
-        if sp and (isinstance(sp, str) or sp.exists()):
-            EXTERNAL_TOOLS["SPASS"] = str(pathlib.Path(sp).resolve()) if isinstance(sp, pathlib.Path) else sp
-            break
+    # 2. SPASS : PATH prioritaire, installation provisionnée, puis replis historiques.
+    spass = find_spass()
+    if spass:
+        EXTERNAL_TOOLS["SPASS"] = spass
 
     # 3. EProver (FOL theorem prover)
     for ep in [shutil.which("eprover"),
@@ -89,7 +122,7 @@ def _detect_tools():
 def _find_jdk_portable():
     """Recherche le JDK portable dans l'arborescence."""
     for jdk_path in [pathlib.Path("jdk-17-portable"),
-                     pathlib.Path("../Argument_Analysis/jdk-17-portable")]:
+                     pathlib.Path("../ArgumentAnalysis/jdk-17-portable")]:
         if jdk_path.exists():
             zulu_dirs = list(jdk_path.glob("zulu*"))
             if zulu_dirs:
@@ -100,7 +133,7 @@ def _find_jdk_portable():
 def _find_libs_dir():
     """Recherche le dossier libs contenant les JARs Tweety.
 
-    Le repli `../Argument_Analysis/libs` est retire : l'arbitrage #23109 a
+    Le repli `../ArgumentAnalysis/libs` est retire : l'arbitrage #23109 a
     supprime ce dossier, et il ne portait de toute facon aucun JAR (mesure a la
     base 7e1b735ab : six `native/*`, zero `*.jar`), donc il ne pouvait jamais
     servir. Le second candidat est ancre sur __file__ : sous forme relative au
@@ -170,7 +203,7 @@ def init_tweety(verbose=True):
     # courant : lancé depuis un sous-dossier, un chemin relatif tombait sur
     # l'ancien emplacement, désormais supprimé, et l'absence de natives ne se
     # voit qu'à l'appel du solveur — silencieusement. L'ancien emplacement sous
-    # Argument_Analysis a disparu avec #23109 ; le garder ne protégerait aucun
+    # ArgumentAnalysis a disparu avec #23109 ; le garder ne protégerait aucun
     # clone, il ferait seulement croire la resolution possible.
     native_libs_dir = lib_dir / "native"
     if not native_libs_dir.exists():

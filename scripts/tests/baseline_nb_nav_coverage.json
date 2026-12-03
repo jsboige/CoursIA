@@ -1,0 +1,174 @@
+{
+  "deficit": {
+    "GameTheory/SocialChoice": [
+      "GameTheory/SocialChoice/ChoixSocial-01c-Paradoxe-NonParticipation-NoShow-CSharp.ipynb"
+    ],
+    "GenAI/Audio/02-Advanced": [
+      "GenAI/Audio/02-Advanced/Audio-02-7-YuE2-Song-Generation-Python.ipynb"
+    ],
+    "GenAI/Audio/04-Applications": [
+      "GenAI/Audio/04-Applications/Audio-04-15-MERT2-Music-Understanding-Python.ipynb",
+      "GenAI/Audio/04-Applications/Audio-04-20-Separation-Avancee-Qualite-Python.ipynb",
+      "GenAI/Audio/04-Applications/Audio-04-8-Lecture-Analytique-Python.ipynb"
+    ],
+    "GenAI/Audio/04-Applications/04-Musique": [
+      "GenAI/Audio/04-Applications/04-Musique/Audio-04-21-SI-SDR-Contre-Epreuve-Python.ipynb"
+    ],
+    "GenAI/Audio/05-Diffusion-from-scratch": [
+      "GenAI/Audio/05-Diffusion-from-scratch/Audio-05-1-AudioDiffusion-Latent-From-Scratch-Python.ipynb"
+    ],
+    "GenAI/FallacyDetection": [
+      "GenAI/FallacyDetection/02_fallacy_datasets_landscape.ipynb",
+      "GenAI/FallacyDetection/03_taxonomy_coverage_gap.ipynb",
+      "GenAI/FallacyDetection/04_coverage_matrix.ipynb",
+      "GenAI/FallacyDetection/05_dataset_builder.ipynb"
+    ],
+    "GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/03-Functional/03-5-Multi-Provider": [
+      "GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/03-Functional/03-5-Multi-Provider/brancher-plusieurs-providers-par-l-api.ipynb",
+      "GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/03-Functional/03-5-Multi-Provider/presenter-ai-engine-par-son-api.ipynb"
+    ],
+    "GenAI/_research": [
+      "GenAI/_research/RAG04-BPE-Parite-Natif-vs-Qwen-CSharp.ipynb"
+    ],
+    "IIT/ICT-Series": [
+      "IIT/ICT-Series/ICT-03b-RobustnessDelayedGratification-Python.ipynb",
+      "IIT/ICT-Series/ICT-05-AttractorLandscapesEWS-Python.ipynb",
+      "IIT/ICT-Series/ICT-05b-AgencyRegeneration-Python.ipynb",
+      "IIT/ICT-Series/ICT-06c-Turing1952-Thom-Morphogenese-Python.ipynb",
+      "IIT/ICT-Series/ICT-18-ArrowOfTimeReversibilization-Python.ipynb",
+      "IIT/ICT-Series/ICT-30-InhibitedInvention-Python.ipynb",
+      "IIT/ICT-Series/ICT-42e-InoculationNegativeWitness-Python.ipynb",
+      "IIT/ICT-Series/ICT-Dissociation-DehaeneF2-SelfReport-Python.ipynb",
+      "IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb"
+    ],
+    "IIT/ICT-Series/ICT-12-ValenceFieldsAndAnimats": [
+      "IIT/ICT-Series/ICT-12-ValenceFieldsAndAnimats/ICT-12-ValenceFieldsAndAnimats-Python.ipynb",
+      "IIT/ICT-Series/ICT-12-ValenceFieldsAndAnimats/ICT-12b-LearnedValence-Python.ipynb"
+    ],
+    "IIT/ICT-Series/ICT-15-IntegratedComplexity": [
+      "IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15b-SensitivityCanonicity-Python.ipynb",
+      "IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15c-MetaProxyObstruction-CSharp.ipynb",
+      "IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15d-CechObstruction-CSharp.ipynb",
+      "IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15e-Bridge2-RecoverabilityAgency-Python.ipynb",
+      "IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15g-EmpiricalHuangExploitation-Python.ipynb",
+      "IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15h-Bridge1bis-AsymmetricFamily-CSharp.ipynb"
+    ],
+    "InformationCalcul/Compression/Compression_lean": [
+      "InformationCalcul/Compression/Compression_lean/Compression-06b-MDLKolmogorov-Lean.ipynb"
+    ],
+    "InformationCalcul/Cryptography": [
+      "InformationCalcul/Cryptography/Cryptography-01-Hachage-Chiffrement-Hmac-CSharp.ipynb",
+      "InformationCalcul/Cryptography/Cryptography-04-Post-Quantique-CSharp.ipynb"
+    ],
+    "ML/DataScienceWithAgents/02-ML-Cours": [
+      "ML/DataScienceWithAgents/02-ML-Cours/2.11c-Lasso-SOTA-Comparison.ipynb",
+      "ML/DataScienceWithAgents/02-ML-Cours/2.11f-Comparaison-Optimisation-Convexe.ipynb",
+      "ML/DataScienceWithAgents/02-ML-Cours/2.8d-Lean-Novikoff-Convergence.ipynb"
+    ],
+    "ML/DataScienceWithAgents/04-Vision": [
+      "ML/DataScienceWithAgents/04-Vision/4.2b-Lean-GradientFlow-Vanishing.ipynb",
+      "ML/DataScienceWithAgents/04-Vision/4.3-TransferLearning-ResNet.ipynb"
+    ],
+    "ML/ML.Net": [
+      "ML/ML.Net/ML-01-Introduction-Python.ipynb"
+    ],
+    "Physique/Chaines": [
+      "Physique/Chaines/Chaines-02-Born-Unitarite-Incertitude-CSharp.ipynb",
+      "Physique/Chaines/Chaines-06-Integrale-Chemin-Somme-Finie-Enregistrements-CSharp.ipynb",
+      "Physique/Chaines/Chaines-07-Fonction-Wigner-Signe-N-Corps-CSharp.ipynb",
+      "Physique/Chaines/Chaines-08-Corollaires-Quantique-Racines-CSharp.ipynb",
+      "Physique/Chaines/Chaines-09-Coordonnee-Ordre-Chaine-Serie-Rust.ipynb",
+      "Physique/Chaines/Chaines-10-Groupe-Rotations-Automorphismes-Directions-CSharp.ipynb",
+      "Physique/Chaines/Chaines-11-Groupe-Lorentz-Signature-Un-Contre-Trois-Rust.ipynb",
+      "Physique/Chaines/Chaines-12-Boosts-Et-L-Unite-Une-CSharp.ipynb",
+      "Physique/Chaines/Chaines-13-Spin-Helicite-Groupe-Spin-C-CSharp.ipynb",
+      "Physique/Chaines/Chaines-14-P-C-T-Et-CPT-CSharp.ipynb",
+      "Physique/Chaines/Chaines-16-Invariance-Jauge-Groupe-Face-Python.ipynb"
+    ],
+    "Probas/DecisionTheory/DecPyMC": [
+      "Probas/DecisionTheory/DecPyMC/DecPyMC-05-Value-Information.ipynb"
+    ],
+    "Probas/PyMC": [
+      "Probas/PyMC/PyMC-16-Kalman-Filter.ipynb",
+      "Probas/PyMC/PyMC-18-Survival-Analysis.ipynb",
+      "Probas/PyMC/PyMC-Observabilite-OTel.ipynb"
+    ],
+    "QuantConnect/Python": [
+      "QuantConnect/Python/QC-Py-Cloud-05-MLP-Forecasting.ipynb"
+    ],
+    "QuantConnect/projects/Research-Executor": [
+      "QuantConnect/projects/Research-Executor/research_asset_class_momentum.ipynb",
+      "QuantConnect/projects/Research-Executor/research_commodity_term_structure.ipynb",
+      "QuantConnect/projects/Research-Executor/research_defensive_etf_rotation.ipynb",
+      "QuantConnect/projects/Research-Executor/research_long_short_harvest.ipynb",
+      "QuantConnect/projects/Research-Executor/research_macro_factor_rotation.ipynb",
+      "QuantConnect/projects/Research-Executor/research_piotroski_fscore.ipynb",
+      "QuantConnect/projects/Research-Executor/research_puppies_of_dow.ipynb",
+      "QuantConnect/projects/Research-Executor/research_volatility_regime_ml.ipynb",
+      "QuantConnect/projects/Research-Executor/runner.ipynb"
+    ],
+    "QuantConnect/research": [
+      "QuantConnect/research/research_fifty_two_week_high.ipynb"
+    ],
+    "RL": [
+      "RL/RL-06b-Actor-Critic-CSharp.ipynb",
+      "RL/RL-06c-PPO-Depuis-Zero-CSharp.ipynb",
+      "RL/RL-10-Reward-Shaping-Curriculum-CSharp.ipynb",
+      "RL/RL-17-Reward-Tampering-CSharp.ipynb"
+    ],
+    "Search/Part1-Foundations": [
+      "Search/Part1-Foundations/Search-06-AdversarialSearch-CSharp.ipynb"
+    ],
+    "Search/Part2-CSP": [
+      "Search/Part2-CSP/CSP-04-Scheduling-Rust.ipynb"
+    ],
+    "Search/Part4-Metaheuristics/MGS-vs-mealpy": [
+      "Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-22-MGS-vs-Mealpy.ipynb"
+    ],
+    "Sudoku": [
+      "Sudoku/Sudoku-14-BDD-Rust.ipynb"
+    ],
+    "SymbolicAI/ArgumentAnalysis": [
+      "SymbolicAI/ArgumentAnalysis/Argumentation-09-Guardrails-AI-Shield-Python.ipynb"
+    ],
+    "SymbolicAI/Lean/Analyse": [
+      "SymbolicAI/Lean/Analyse/ANALYSE-13-Smoothing-Local-Kakeya.ipynb",
+      "SymbolicAI/Lean/Analyse/ANALYSE-13-Smoothing-Local-Kakeya_en.ipynb"
+    ],
+    "SymbolicAI/Lean/Geometry": [
+      "SymbolicAI/Lean/Geometry/Geometry-05-Pont-Formel-Python.ipynb"
+    ],
+    "SymbolicAI/SMT/Z3-Linq2Z3": [
+      "SymbolicAI/SMT/Z3-Linq2Z3/20_Theorem_Rewriters.ipynb"
+    ],
+    "SymbolicAI/SemanticWeb": [
+      "SymbolicAI/SemanticWeb/SW-13-Reasoners-CSharp.ipynb",
+      "SymbolicAI/SemanticWeb/SW-14-Coup-Ontologique-CSharp.ipynb",
+      "SymbolicAI/SemanticWeb/SW-15-Coup-Argumentatif-CSharp.ipynb"
+    ],
+    "SymbolicAI/SymbolicLearning": [
+      "SymbolicAI/SymbolicLearning/SL-03-RelevanceLearning-CSharp.ipynb",
+      "SymbolicAI/SymbolicLearning/SL-04-InductiveLogicProgramming-CSharp.ipynb",
+      "SymbolicAI/SymbolicLearning/SL-05-InverseResolution-CSharp.ipynb",
+      "SymbolicAI/SymbolicLearning/SL-06-ModernILP-CSharp.ipynb",
+      "SymbolicAI/SymbolicLearning/SL-12-DifferentiableLogicGateNetworks-Python.ipynb",
+      "SymbolicAI/SymbolicLearning/SL-12c-PavlovDLS-Reproduction-Python.ipynb",
+      "SymbolicAI/SymbolicLearning/SL-12c-PavlovDLS-Reproduction-output-Python.ipynb",
+      "SymbolicAI/SymbolicLearning/SL-14-AIFeynman-Discover-Equations-Python.ipynb"
+    ],
+    "cross-series/AgentSystems": [
+      "cross-series/AgentSystems/AgentSystems-01-Perception-Vers-Action-CSharp.ipynb"
+    ]
+  },
+  "instrument": "2026-11-02.1",
+  "provenance": {
+    "behind_origin_main": 0,
+    "branch": "feature/24224-nav-coverage-cablage",
+    "dirty": false,
+    "head": "29eafba8f795b424507644c9b384c77cf376f2e1",
+    "instrument": "2026-11-02.1",
+    "non_main": true,
+    "origin_main": "a8fb65e3e04bd1480b31dc4a42a65a8de033717f",
+    "written_at": "2026-12-01T00:37:42Z"
+  }
+}

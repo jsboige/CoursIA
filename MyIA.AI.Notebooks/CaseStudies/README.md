@@ -2,20 +2,14 @@
 pagetitle: "CaseStudies - Études de cas interdisciplinaires"
 ---
 
-# CaseStudies - Études de cas interdisciplinaires
-
 <!-- CATALOG-STATUS
 series: CaseStudies
-pedagogical_count: 6
-breakdown: Diagnostic-Medical=2, Oncology-Planning=2, SmartGrid-Energy=2
-maturity: BETA=5, DRAFT=1
+pedagogical_count: 7
+breakdown: Reseau-Electrique-Intelligent=3, Diagnostic-Medical=2, Planification-Oncologie=2
+maturity: BETA=7
 -->
 
-> **Note éditoriale (counts)** : Le marqueur `CATALOG-STATUS` ci-dessus est autoritatif pour le compte agrégé (6 notebooks canoniques). Pour la **décomposition langagière par kernel** (`metadata.kernelspec.language`), ce README reste autoritatif car la granularité kernel n'est pas dans le marqueur agrégé ; elle est documentée ici par lecture directe des kernelspecs au 10/07/2026 :
->
-> **6 Python = python/python3 = 6/6 mono-kernel Python 100% ✓** (6 fichiers `*.ipynb` canoniques au total sur disque — 3 cas × {student + solution} : Diagnostic-Medical×2, Oncology-Planning×2, SmartGrid-Energy×2 — aucun `_output.ipynb` Papermill dans ce hub, exécution via MCP Jupyter `nbconvert --execute --to notebook` ou `jupyter nbconvert --execute --inplace`).
-
-CaseStudies est un cas de **mono-kernel Python 100%** : les trois projets combinent des instruments hétérogènes (Z3, A* `heapq`, génétique, OR-Tools CP-SAT, rdflib, Pyro probabiliste, scipy multi-objectif) implémentés tous en Python, soit via libraries SOTA authentiques (`z3-solver`, `ortools`, `rdflib`, `pyro-ppl`, `torch`, `numpy`, `pandas`), soit from-scratch en Python pur. C'est une **variante L392 #7 NEW** : deuxième cas de mono-kernel Python 100% après RL (#5927 c.403), tous deux owner-po-2025 strict. Contrairement à ML (#5915) qui a des jumeaux C#/Python intra-sous-série, Probas (#5916) qui a une mixité intra-série multi-paradigme (.NET C# + Python), QC (#5917) cloisonnée par sous-série, et Sudoku (#5923 c.388) qui a une mixité jumeaux dominante + 1 compagnon Lean intra-hub, CaseStudies a une uniformité mono-paradigme Python avec **6 paradigms combinatoires distincts** (symbolique CSP, A* recherche, génétique, OR-Tools CP-SAT, rdflib KG, Pyro bayésien). Registre EPIC #3801 entry #010 (#5930, stacked sur #5925, await merge).
+Le marqueur `CATALOG-STATUS` présente le décompte agrégé des carnets. Les études de cas combinent des outils hétérogènes en Python : résolution de contraintes avec Z3 et OR-Tools, recherche A*, algorithmes génétiques, graphes de connaissances avec rdflib, modélisation probabiliste avec Pyro et explicabilité d'un modèle scikit-learn par SHAP et LIME. Les carnets utilisent le noyau Python et peuvent être exécutés avec Jupyter (`jupyter nbconvert --execute --inplace <carnet.ipynb>`) ou via le serveur MCP Jupyter.
 
 **Régénération du marqueur** : `catalog-cron.yml` (cron quotidien 03:37 UTC sur `main`, commit `[skip ci]` par `github-actions[bot]`) — le bloc ci-dessus est régénéré automatiquement, ne pas le modifier manuellement sur une branche feature (catalog-pr-hygiene R1).
 
@@ -25,11 +19,11 @@ CaseStudies est un cas de **mono-kernel Python 100%** : les trois projets combin
 
 Études de cas interdisciplinaires combinant plusieurs domaines de l'IA dans des projets appliqués.
 
-La force des études de cas réside dans leur capacité à **fusionner les techniques apprises en silos** : un solveur SMT (Search), un algorithme génétique (Sudoku), une ontologie OWL (SemanticWeb) et un modèle bayésien (Probas) ne valent pas grand chose isolément face à une question réelle. C'est leur combinaison, orchestrée autour d'un problème métier (diagnostic médical, protocole oncologique, dispatch énergétique), qui transforme un catalogue d'outils en **système décisionnel cohérent**. Les trois projets de cette série illustrent ce passage : chacun mobilise **3 paradigmes IA** complémentaires qui se renforcent mutuellement plutôt que de se concurrencer.
+La force des études de cas réside dans leur capacité à **fusionner les techniques apprises en silos** : un solveur SMT (Search), un algorithme génétique (Sudoku), une ontologie OWL (SemanticWeb) et un modèle bayésien (Probas) ne valent pas grand chose isolément face à une question réelle. C'est leur combinaison, orchestrée autour d'un problème métier (diagnostic médical, protocole oncologique, dispatch énergétique), qui transforme un catalogue d'outils en **système décisionnel cohérent**. Les études de cas illustrent ce passage : les premières composent des techniques complémentaires pour construire un système, tandis que l'audit examine les décisions d'un modèle existant.
 
 ## À qui s'adresse cette série
 
-Cette série s'adresse aux **étudiants en fin de cycle** (M1/M2 ou équivalent ingénieur) ayant déjà parcouru les séries fondamentales (Search, SymbolicAI, Probas, SemanticWeb). Elle constitue typiquement un **devoir de contrôle continu intégrateur** ou un projet de groupe couvrant plusieurs paradigmes IA dans un même livrable. La pédagogie privilégie l'**autonomie** : chaque projet propose un template étudiant minimal et une solution de référence pour autoévaluation.
+Cette série s'adresse aux **étudiants en fin de cycle** (M1/M2 ou équivalent ingénieur) ayant déjà parcouru les séries fondamentales (Search, SymbolicAI, Probas, SemanticWeb, ML). Elle constitue typiquement un **devoir de contrôle continu intégrateur** ou un projet de groupe couvrant plusieurs paradigmes IA dans un même livrable. La pédagogie privilégie l'**autonomie** : chaque projet propose un template étudiant minimal et une solution de référence pour autoévaluation.
 
 Les profils types visés :
 
@@ -70,7 +64,15 @@ flowchart TD
 
 ### Le pattern "twin numérique"
 
-Les trois projets reposent sur un **modèle simulé** : un objet logiciel qui représente l'état d'un système — état clinique du patient ou réseau électrique — et réagit à des interventions (diagnostic proposé, traitement appliqué, dispatch injecté). Ce pattern, appelé **jumeau numérique** (digital twin), est devenu central en santé numérique, en industrie 4.0 et en simulation environnementale. L'apprendre sur 10 patients diabétiques (Diagnostic-Medical), un cas oncologique (Oncology-Planning) ou un réseau électrique sous incertitude (SmartGrid-Energy) prépare directement aux applications professionnelles.
+Les projets médicaux et le réseau électrique reposent sur un **modèle simulé** : un objet logiciel qui représente l'état d'un système — état clinique du patient ou réseau électrique — et réagit à des interventions (diagnostic proposé, traitement appliqué, dispatch injecté). Ce pattern, appelé **jumeau numérique** (digital twin), est devenu central en santé numérique, en industrie 4.0 et en simulation environnementale. L'apprendre sur 10 patients diabétiques (Diagnostic-Medical-Python), un cas oncologique (Planification-Oncologie-Python) ou un réseau électrique sous incertitude (Reseau-Electrique-Intelligent) prépare directement aux applications professionnelles.
+
+## Comment lire ce README — découverte
+
+Le principe [« Choisir sa vitesse de lecture »](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture) distingue parcours principal, approfondissements et prolongements de recherche.
+
+- **Vous découvrez** : partez du parcours principal et choisissez le projet dont vous avez déjà les prérequis — chaque étude de cas est autonome, aucun ordre n'est imposé entre elles. Les deux entrées les plus légères en prérequis sont l'**Audit d'algorithme** (un modèle supervisé déjà entraîné) et le **Diagnostic Médical** (recherche informée et CSP/Z3).
+- **Vous approfondissez** : travaillez le template étudiant (`student/`) puis confrontez-le à la solution de référence (`solution/`) ; les exercices d'extension de chaque projet prolongent le pipeline au-delà du barème (voir [Approfondissements](#approfondissements--les-exercices-dextension)).
+- **Vous cherchez des prolongements** : consultez [Pour aller plus loin](#pour-aller-plus-loin) pour les directions de recherche (MDP, LLM en boucle, multi-agent) et la cartographie des paradigmes mobilisés par série.
 
 ## Structure
 
@@ -82,21 +84,36 @@ CaseStudies/
 │   ├── student/           # Template étudiant
 │   ├── solution/          # Solution de référence
 │   └── data/              # Données de test (patients.csv, 10 patients diabète type 2)
-├── Oncology-Planning/     # Planification oncologique (CSP, Pyro probabiliste, ontologie, bonus smart contract)
+├── Planification-Oncologie/     # Planification oncologique (CSP, Pyro probabiliste, ontologie, bonus smart contract)
 │   ├── README.md          # Fiche projet
 │   ├── subject.md         # Sujet du devoir (CC2)
 │   ├── student/           # Template étudiant
 │   ├── solution/          # Solution de référence
 │   └── data/              # Données patients oncologie (patients_oncology.csv)
-├── SmartGrid-Energy/      # Dispatch énergétique sous incertitude (CP-SAT, bayésien, multi-objectif)
+├── Reseau-Electrique-Intelligent/      # Dispatch énergétique sous incertitude (CP-SAT, bayésien, multi-objectif)
 │   ├── README.md          # Fiche projet
 │   ├── subject.md         # Sujet du devoir (CC3)
 │   ├── student/           # Template étudiant
 │   └── solution/          # Solution de référence (3 centrales, 6 heures, réseau jumeau)
-└── requirements.txt       # Dépendances communes (9 packages)
+├── Audit-Algorithme/      # Audit d'un scoring de crédit (équité par sous-groupe, SHAP, LIME, contrefactuel, verdict)
+│   ├── README.md          # Fiche projet
+│   ├── subject.md         # Énoncé du cas (dossier d'audit à instruire)
+│   ├── student/           # Template étudiant (3 exercices)
+│   ├── solution/          # Solution de référence (dossier complet, sorties exécutées)
+│   └── data/              # Données synthétiques (demandes_credit.csv + générateur à graine fixe)
+└── requirements.txt       # Dépendances communes (12 packages)
 ```
 
-## Projets
+## Parcours principal — les quatre études de cas
+
+Chaque étude de cas est autonome : aucune n'exige d'avoir fait une autre, et le choix se fait par les prérequis. Le fil commun dépasse les outils — aucun paradigme ne suffit seul, et la compétence visée est la **composition ordonnée** (filtrer l'impossible, modéliser l'incertitude, puis optimiser) plutôt que la maîtrise isolée d'un solveur. Chaque projet se déroule sur le template étudiant puis la solution de référence (~3-4 h).
+
+| # | Étude de cas | Ce qu'on y apprend | Public et prérequis | Pour approfondir |
+|---|---|---|---|---|
+| 01 | [Diagnostic Médical](Diagnostic-Medical/README.md) | Composer quatre briques qui répondent à quatre facettes distinctes du problème — classer (agent à base de règles), chercher (A*), calibrer (algorithme génétique), vérifier (Z3) — en un pipeline d'aide à la décision appliqué au diabète de type 2. | Search Part 1 (recherche informée) et Part 2 (CSP/Z3) ; Python. | Exercices d'extension : score de risque composite, heuristique A* alternative, contraintes d'interaction médicamenteuse (voir Approfondissements). |
+| 02 | [Oncology Planning](Planification-Oncologie/README.md) | Placer la frontière entre le déterministe — ontologie des chimiothérapies, planification CSP — et le probabiliste — inférence Pyro du profil de toxicité — pour construire un jumeau numérique patient et simuler des scénarios « et si ? » (dose, report). | Probas (inférence bayésienne) ; idéalement Planners (CP-SAT). | Exercices d'extension : ontologie RDFLib étendue, sensibilité au prior, journal d'audit du smart contract (voir Approfondissements). |
+| 03 | [SmartGrid Energy](Reseau-Electrique-Intelligent/README.md) | Composer dans le bon ordre — dispatch faisable (CP-SAT), puis risque de défaillance (bayésien), puis arbitrage (multi-objectif coût/CO2) — un unit commitment sous incertitude renouvelable, et lire un compromis de type Pareto. | Planners (CP-SAT/OR-Tools) et Probas (risque bayésien) ; Python. | Exercices d'extension : réserve tournante n-1, sensibilité au prior, équité territoriale (voir Approfondissements). |
+| 04 | [Audit d'algorithme](Audit-Algorithme/README.md) | Instruire le dossier d'un système qui décide : mesurer l'équité de fait par sous-groupe à seuil identique, expliquer les décisions par SHAP puis LIME, éprouver un refus par contrefactuel, et rendre un verdict contre des seuils déclarés **avant** la mesure — y compris que le modèle ne reçoit jamais l'attribut sensible et reproduit pourtant l'écart. | Un modèle supervisé déjà entraîné (classification) ; Python, pandas. | Exercices : disparate impact recalculé par une voie indépendante, explication d'un second dossier, note de limites chiffrée (voir Approfondissements). |
 
 ### Diagnostic Médical
 
@@ -105,7 +122,7 @@ Système de diagnostic médical combinant recherche informée (A*), algorithmes 
 - **Technologies** : Python, z3-solver, heapq, pandas
 - **Concepts** : Recherche A*, algorithmes génétiques, CSP, validation par contraintes
 
-[README complet](Diagnostic-Medical/README.md) | 2 notebooks (student + solution) | ~3-4h
+[README complet](Diagnostic-Medical/README.md) | notebooks (student + solution) | ~3-4h
 
 ### Oncology Planning (OncoPlan)
 
@@ -114,7 +131,7 @@ Protocole oncologique adaptatif combinant IA symbolique (ontologie, CSP/OR-Tools
 - **Technologies** : Python, pyro-ppl, ortools, pandas
 - **Concepts** : Ontologies, planification CSP, inférence bayésienne, programmation probabiliste
 
-[README complet](Oncology-Planning/README.md) | 2 notebooks (student + solution) | ~3-4h
+[README complet](Planification-Oncologie/README.md) | notebooks (student + solution) | ~3-4h
 
 ### SmartGrid Energy
 
@@ -123,7 +140,31 @@ Ordonnancement de la production électrique (unit commitment) sous incertitude r
 - **Technologies** : Python, ortools (CP-SAT), numpy
 - **Concepts** : Unit commitment NP-difficile, modèle bayésien de l'incertitude, optimisation multi-objectif, architecture en couches (filtrer > modéliser > optimiser)
 
-[Sujet](SmartGrid-Energy/subject.md) | 2 notebooks (student + solution) | ~3-4h
+[Sujet](Reseau-Electrique-Intelligent/subject.md) | notebooks (student + solution) | ~3-4h
+
+### Audit d'algorithme
+
+Dossier d'audit d'un scoring de crédit synthétique : mesure de l'équité par sous-groupe (taux d'acceptation, TPR, FPR, disparate impact), attributions globales SHAP et par groupe, explication locale LIME d'un refus contesté, contrefactuel sur une variable actionnable, verdict calculé contre des critères posés avant la mesure, et limites chiffrées. Le cas exerce le geste que les trois autres n'exercent pas : juger un système au lieu d'en construire un.
+
+- **Technologies** : Python, scikit-learn, shap, lime, pandas
+- **Concepts** : disparité démographique et égalité des chances, discrimination par proxy, attribution additive, explication locale, contrefactuel, audit comme document opposable
+
+[README complet](Audit-Algorithme/README.md) | [énoncé](Audit-Algorithme/subject.md) | notebooks (student + solution) | ~3-4h
+
+## Approfondissements — les exercices d'extension
+
+Chaque projet laisse en squelette dans son notebook étudiant des exercices d'extension, au-delà du barème principal : ils transforment le pipeline livré en objet d'expérimentation personnelle.
+
+| Étude de cas | Exercices d'extension |
+|---|---|
+| [Diagnostic Médical](Diagnostic-Medical/README.md) | Un **score de risque composite** agrégeant plusieurs facteurs cliniques au-delà de la règle de classification ; une **heuristique alternative pour A\*** comparée à celle du carnet, avec l'effet mesuré sur le nombre de nœuds explorés ; des **contraintes d'interaction médicamenteuse** ajoutées au solveur Z3 pour enrichir la validation formelle du protocole. |
+| [Oncology Planning](Planification-Oncologie/README.md) | L'**ontologie médicamenteuse étendue** (RDFLib) avec de nouveaux traitements et interactions, puis re-vérification de la prescription ; la **sensibilité au prior** du profil patient dans l'inférence Pyro (comment évolue la probabilité d'adaptation) ; le **journal d'audit du smart contract** bonus pour rendre le calendrier de cures auditable. |
+| [SmartGrid Energy](Reseau-Electrique-Intelligent/README.md) | La **réserve tournante n-1** — couvrir la perte de la plus grosse centrale en service ; la **sensibilité au prior** — le risque quand l'incertitude renouvelable est divisée ou multipliée par 2 ; l'**équité territoriale** comme troisième objectif, évitant de concentrer les centrales polluantes sur une région. |
+| [Audit d'algorithme](Audit-Algorithme/README.md) | Le **disparate impact recalculé** par une voie indépendante (compteurs d'acceptation seuls) puis confronté au tableau ; l'**explication d'un second dossier** — un refus justifié cette fois — et ce qu'elle change à la lecture du premier ; la **note de limites chiffrée**, trois limites appuyées chacune sur une mesure produite par le carnet. |
+
+La méthode recommandée sur l'ensemble du parcours se joue en trois phases : (1) comprendre la solution de référence, (2) implémenter le template en s'appuyant sur les tests unitaires quand le cas en fournit, (3) étendre avec les exercices ci-dessus puis des variantes personnelles. Le template reste exécutable de bout en bout grâce aux stubs conformes (règle C.1 : `pass`, `return None`, jamais d'erreur volontaire).
+
+Les prolongements de recherche — reformuler OncoPlan en MDP, boucler un LLM, faire délibérer plusieurs agents — relèvent de [Pour aller plus loin](#pour-aller-plus-loin) : ce sont des directions après la série, pas des activités du devoir.
 
 ## Installation
 
@@ -131,9 +172,9 @@ Ordonnancement de la production électrique (unit commitment) sous incertitude r
 pip install -r requirements.txt
 ```
 
-Dépendances principales : numpy, pandas, matplotlib, seaborn, z3-solver, pyro-ppl, ortools
+Dépendances principales : numpy, pandas, matplotlib, seaborn, z3-solver, pyro-ppl, ortools, scikit-learn, shap, lime
 
-## Acquis d'apprentissage
+## Objectifs d'apprentissage
 
 À l'issue de cette série, l'étudiant est capable de :
 
@@ -161,7 +202,7 @@ Dépendances principales : numpy, pandas, matplotlib, seaborn, z3-solver, pyro-p
 
 ## Concepts clés transversaux
 
-Cette série consolide cinq concepts qui reviennent dans tous les systèmes IA appliqués modernes :
+Cette série consolide six concepts qui reviennent dans tous les systèmes IA appliqués modernes :
 
 | Concept | Définition | Manifestation dans CaseStudies | Cours connexes |
 |---------|------------|--------------------------------|----------------|
@@ -170,6 +211,7 @@ Cette série consolide cinq concepts qui reviennent dans tous les systèmes IA a
 | **Knowledge engineering** | Formalisation explicite des connaissances métier en classes/règles | Ontologie oncologique, règles de diagnostic | [SemanticWeb](../SymbolicAI/SemanticWeb/README.md) |
 | **Inférence sous contraintes** | Résolution conjointe d'un problème avec contraintes dures et incertitudes | OncoPlan : calendrier valide ET probable | [Search](../Search/README.md), [SymbolicAI/Tweety](../SymbolicAI/Tweety/README.md) |
 | **Décision sous incertitude** | Choisir entre options avec résultats probabilistes et regret asymétrique | OncoPlan : adapter ou non un protocole / SmartGrid : dispatch sous risque de panne | [Probas](../Probas/README.md), [GameTheory](../GameTheory/README.md) |
+| **Audit et équité algorithmique** | Éprouver un système qui décide : mesurer la disparité par sous-groupe, expliquer chaque décision, statuer contre des seuils posés avant la mesure | Audit : TPR et FPR par groupe, disparate impact, SHAP global et local, LIME, contrefactuel, verdict calculé | [ML](../ML/README.md), [Probas](../Probas/README.md) |
 
 Ces concepts ne sont pas exclusifs au domaine médical : on les retrouve à l'identique en **finance algorithmique** (jumeau de marché + contraintes réglementaires + signaux probabilistes), **logistique** (jumeau de flotte + planification + prévisions) et **maintenance prédictive** (jumeau équipement + règles métier + Bayésien). Le choix du médical est pédagogique : domaine riche en contraintes formelles et en incertitude irréductible.
 
@@ -201,11 +243,11 @@ Les systèmes IA appliqués au domaine médical sont soumis à des contraintes l
 - Audit éthique (CER, CNIL pour les données patient en France)
 - Explicabilité documentée de chaque décision automatisée
 
-Ces dimensions sont abordées en survol dans les notebooks mais méritent un module dédié pour une formation professionnelle complète.
+Ces dimensions sont abordées en survol dans les notebooks médicaux mais méritent un module dédié pour une formation professionnelle complète. La quatrième — l'explicabilité documentée de chaque décision automatisée — est traitée pour elle-même par [Audit d'algorithme](Audit-Algorithme/README.md), sur un scoring de crédit synthétique : le dossier y mesure la disparité par sous-groupe, explique les décisions, et rend un verdict contre des seuils déclarés avant la mesure. La validation clinique et la certification, elles, restent hors du périmètre de la série.
 
 ## Conclusion
 
-Cette série se veut un **capstone intégré** : le moment où les techniques apprises en silo au fil du cursus — la recherche heuristique de la série Search, les contraintes formelles de SymbolicAI, l'inférence bayésienne de Probas — cessent d'être des objets d'étude isolés pour devenir les couches d'un même système décisionnel. Les trois projets l'illustrent sous trois angles complémentaires : le **Diagnostic Médical** comme problème de *classification* (recherche dans l'espace des diagnostics + validation par contraintes Z3), l'**Oncology Planning** comme problème d'*optimisation* (planification CP-SAT + modèle probabiliste de réponse patient), et le **SmartGrid Energy** comme problème de *décision multi-objectif sous incertitude* (dispatch CP-SAT + modèle bayésien du risque de panne).
+Cette série se veut un **capstone intégré** : le moment où les techniques apprises en silo au fil du cursus — la recherche heuristique de la série Search, les contraintes formelles de SymbolicAI, l'inférence bayésienne de Probas — cessent d'être des objets d'étude isolés pour devenir les couches d'un même système décisionnel. Trois études de cas l'illustrent sous trois angles complémentaires : le **Diagnostic Médical** comme problème de *classification* (recherche dans l'espace des diagnostics + validation par contraintes Z3), l'**Oncology Planning** comme problème d'*optimisation* (planification CP-SAT + modèle probabiliste de réponse patient), et le **SmartGrid Energy** comme problème de *décision multi-objectif sous incertitude* (dispatch CP-SAT + modèle bayésien du risque de panne). La quatrième, l'**Audit d'algorithme**, se place en face d'un système déjà construit : elle mesure ses décisions par sous-groupe et rend un verdict contre des seuils déclarés avant la mesure.
 
 ### Ce que vous avez appris
 
@@ -217,7 +259,7 @@ L'arc pédagogique parcourt trois idées qui se renforcent :
 
 ### Prochaines étapes
 
-- **Consolider les fondations** : chaque paradigme mobilisé ici possède sa série dédiée. Si l'une des couches vous a paru opaque, c'est le signal pour la reprendre à la source — [Search](../Search/README.md) (A*, CSP, CP-SAT), [SymbolicAI](../SymbolicAI/README.md) (ontologies, Z3, Tweety), [Probas](../Probas/README.md) (Infer.NET, PyMC, Pyro). Le capstone révèle souvent les fondamentaux à approfondir.
+- **Consolider les fondations** : chaque paradigme mobilisé ici possède sa série dédiée. Si l'une des couches vous a paru opaque, c'est le signal pour la reprendre à la source — [Search](../Search/README.md) (A*, CSP, CP-SAT), [SymbolicAI](../SymbolicAI/README.md) (ontologies, Z3, Tweety), [Probas](../Probas/README.md) (Infer.NET, PyMC, Pyro), [ML](../ML/README.md) (régression logistique, explicabilité). Le capstone révèle souvent les fondamentaux à approfondir.
 - **Pousser vers les extensions** : la section [Pour aller plus loin](#extensions-possibles) esquisse les directions de recherche naturelles — reformuler OncoPlan en MDP ([RL](../RL/README.md)), boucler un LLM pour générer des hypothèses validées par Z3, faire délibérer plusieurs agents ([GameTheory](../GameTheory/README.md)). Chacune transforme l'une des couches en un composant appris ou distribué.
 - **Transposer le pattern** : l'architecture « jumeau + contraintes + incertitude + optimisation » n'est pas propre au médical. Projeter les cinq couches sur un autre domaine (logistique, énergie, finance) est le meilleur moyen de vérifier que la compétence acquise est la *composition*, pas la recette clinique.
 
@@ -229,7 +271,7 @@ Au-delà des techniques, la leçon transversale est une **discipline de l'archit
 
 ### Faut-il avoir suivi toutes les séries avant de commencer les études de cas ?
 
-Non, mais les prérequis varient par projet. Le **Diagnostic Médical** nécessite d'avoir vu Search Part 1 (recherche informée) et Search Part 2 (CSP/Z3). L'**Oncology Planning** nécessite Probas (inférence bayésienne) et idéalement Planners (CP-SAT). Le **SmartGrid Energy** nécessite Planners (CP-SAT / OR-Tools) et Probas (inférence bayésienne du risque de panne). Chaque projet indique les prérequis spécifiques dans sa section. Commencez par le projet dont vous maîtrisez les prérequis.
+Non, mais les prérequis varient par projet. Le **Diagnostic Médical** nécessite d'avoir vu Search Part 1 (recherche informée) et Search Part 2 (CSP/Z3). L'**Oncology Planning** nécessite Probas (inférence bayésienne) et idéalement Planners (CP-SAT). Le **SmartGrid Energy** nécessite Planners (CP-SAT / OR-Tools) et Probas (inférence bayésienne du risque de panne). L'**Audit d'algorithme** n'exige qu'un modèle supervisé déjà entraîné et pandas. Chaque projet indique les prérequis spécifiques dans sa section. Commencez par le projet dont vous maîtrisez les prérequis.
 
 ### Qu'est-ce qu'un jumeau numérique patient ?
 
@@ -241,7 +283,7 @@ Les notebooks utilisent des **données synthétiques** (générées pour être p
 
 ### Quels packages Python sont nécessaires ?
 
-`pip install -r requirements.txt` installe tout : numpy, pandas, matplotlib, seaborn, z3-solver, pyro-ppl, ortools. Aucune dépendance externe (API, Docker, GPU) n'est requise.
+`pip install -r requirements.txt` installe tout : numpy, pandas, matplotlib, seaborn, z3-solver, pyro-ppl, ortools, scikit-learn, shap, lime. Aucune dépendance externe (API, Docker, GPU) n'est requise.
 
 ### Quelle est la différence entre diagnostic médical et planification oncologique ?
 
@@ -249,18 +291,20 @@ Le **Diagnostic Médical** résout un problème de classification : étant donn�
 
 ### Quelle est la différence entre le template étudiant et la solution ?
 
-Le template étudiant (`student/`) contient le squelette du projet : classes avec méthodes `pass` ou `return None` (`# TODO étudiant`), structures de données pré-remplies, et tests unitaires pour valider chaque composant. La solution (`solution/`) implémente chaque méthode complètement. La pédagogie recommande un parcours en 3 phases : (1) comprendre la solution de référence, (2) implémenter le template en s'appuyant sur les tests, (3) étendre avec des variantes personnelles. Le template est exécutable end-to-end grâce aux stubs conformes (pas de `raise NotImplementedError`).
+Le template étudiant (`student/`) contient le squelette du projet : classes avec méthodes `pass` ou `return None` (`# TODO étudiant`), structures de données pré-remplies, et tests unitaires pour valider chaque composant. La solution (`solution/`) implémente chaque méthode complètement. La pédagogie recommande un parcours en 3 phases : (1) comprendre la solution de référence, (2) implémenter le template en s'appuyant sur les tests, (3) étendre avec des variantes personnelles. Le template est exécutable end-to-end grâce aux stubs conformes (pas de `raise NotImplementedError`). L'**Audit d'algorithme** suit une forme plus légère : son carnet étudiant porte le dossier complet et ne laisse en stub que ses trois exercices, à confronter au corrigé type.
 
-## Statistiques catalogue à jour
+## Études de cas et paradigmes
 
-| Sous-projet | Notebooks | Maturité (marqueur `CATALOG-STATUS`) | Paradigmes mobilisés |
-|-------------|-----------|--------------------------------------|----------------------|
-| [Diagnostic-Medical](Diagnostic-Medical/) | 2 (student + solution) | BETA + BETA | A* + génétique + Z3 (CSP) |
-| [Oncology-Planning](Oncology-Planning/) | 2 (student + solution) | BETA (solution) + DRAFT (student) | Ontologie + CSP/OR-Tools + Pyro (Pyro probabiliste) + bonus smart contract (`OncoContract`) |
-| [SmartGrid-Energy](SmartGrid-Energy/) | 2 (student + solution) | BETA + BETA | CP-SAT + bayésien (risque défaillance) + multi-objectif (coût/CO2) |
-| **Total** | **6 notebooks** | **BETA=5, DRAFT=1** | 4 paradigmes : symbolique (CSP/ontologie) + statistique (probabiliste/évolutionnaire) + recherche (A*) + optimisation (CP-SAT) |
+| Sous-projet | Parcours | Paradigmes mobilisés |
+|-------------|----------|----------------------|
+| [Diagnostic médical](Diagnostic-Medical/) | étudiant et solution | A* + génétique + Z3 (CSP) |
+| [Planification en oncologie](Planification-Oncologie/) | étudiant et solution | Ontologie + CSP/OR-Tools + Pyro probabiliste + bonus smart contract (`OncoContract`) |
+| [Réseau électrique intelligent](Reseau-Electrique-Intelligent/) | étudiant et solution | CP-SAT + modélisation bayésienne du risque de défaillance + optimisation multi-objectif (coût/CO2) |
+| [Audit d'algorithme](Audit-Algorithme/) | étudiant et solution | Régression logistique (scikit-learn) + équité par sous-groupe + SHAP + LIME + contrefactuel + verdict |
 
-Chaque notebook solution fait l'objet d'une **validation par assertions** (cellule terminale `tests_automatises()` ou prints discriminants) dans son sous-dossier `solution/` ; le template `student/` porte les stubs conformes (règle C.1 : `pass` / `return None` / `print("Exercice à compléter")` / jamais `raise NotImplementedError`) et reste exécutable end-to-end. La cohérence est garantie par `requirements.txt` au racine (`numpy`, `pandas`, `matplotlib`, `seaborn`, `z3-solver`, `rdflib`, `pyro-ppl`, `torch`, `ortools` — 9 dépendances communes aux 3 cas).
+Ces projets associent symbolique (CSP et ontologie), statistique (probabilités et évolution), recherche, optimisation et, pour l'audit, apprentissage supervisé et explicabilité.
+
+Chaque notebook solution fait l'objet d'une **validation par assertions** (cellule terminale `tests_automatises()` ou prints discriminants) dans son sous-dossier `solution/` ; le template `student/` porte les stubs conformes (règle C.1 : `pass` / `return None` / `print("Exercice à compléter")` / jamais `raise NotImplementedError`) et reste exécutable end-to-end. La cohérence est garantie par `requirements.txt` au racine (`numpy`, `pandas`, `matplotlib`, `seaborn`, `z3-solver`, `rdflib`, `pyro-ppl`, `torch`, `ortools` — 9 dépendances communes aux trois premiers cas, auxquelles s'ajoutent `scikit-learn`, `shap` et `lime` pour l'audit).
 
 ## Écosystème MCP et parenté cross-lane
 
@@ -268,9 +312,10 @@ Cette série est un **point de convergence** des autres séries du dépôt : cha
 
 | Étude de cas | [Search](../Search/README.md) | [Sudoku](../Sudoku/README.md) | [SymbolicAI](../SymbolicAI/README.md) | [Probas](../Probas/README.md) | [ML](../ML/README.md) |
 |---|---|---|---|---|---|
-| Diagnostic-Medical | A* (`Part1-Foundations`) | Génétique ([`Sudoku-03-Genetic-Python`](../Sudoku/Sudoku-03-Genetic-Python.ipynb)) | — | — | — |
-| Oncology-Planning | CSP / CP-SAT (`Part2-CSP`) | — | Ontologie OWL ([SemanticWeb](../SymbolicAI/SemanticWeb/README.md)) | Bayésien / Pyro | — |
-| SmartGrid-Energy | CP-SAT / OR-Tools (`Part2-CSP`) | — | — | Bayésien (risque) | — |
+| Diagnostic-Medical-Python | A* (`Part1-Foundations`) | Génétique ([`Sudoku-03-Genetic-Python`](../Sudoku/Sudoku-03-Genetic-Python.ipynb)) | — | — | — |
+| Planification-Oncologie-Python | CSP / CP-SAT (`Part2-CSP`) | — | Ontologie OWL ([SemanticWeb](../SymbolicAI/SemanticWeb/README.md)) | Bayésien / Pyro | — |
+| Reseau-Electrique-Intelligent | CP-SAT / OR-Tools (`Part2-CSP`) | — | — | Bayésien (risque) | — |
+| Audit-Algorithme-Python | — | — | — | — | Régression logistique (scikit-learn), SHAP, LIME |
 
 Trois familles d'**outils d'infrastructure** MCP rendent les projets interopérables :
 
@@ -281,5 +326,9 @@ Trois familles d'**outils d'infrastructure** MCP rendent les projets interopéra
 **Parenté cross-lane** : CaseStudies ne maintient pas un dépôt isolé, mais sert de **hub d'intégration** pour ~8 séries atomiques. Toute évolution d'une série fondamentale (nouvelle méthode de recherche dans Search, nouveau solveur dans Probas, nouveau moteur dans SymbolicAI) enrichit potentiellement les projets CaseStudies — c'est l'**effet de composition** qui justifie le découpage en couches plutôt qu'en silos.
 
 ---
+
+*Version 1.5.0 — Décembre 2026 — quatrième étude de cas, Audit d'algorithme (#28136) : parcours à quatre, prérequis et dépendances du cas, table des paradigmes et cartographie complétées.*
+
+*Version 1.4.0 — Novembre 2026 — mise à la forme cible des grands README (#3973) : section « Comment lire ce README », parcours principal numéroté avec la colonne « Ce qu'on y apprend », section « Approfondissements » portant les exercices d'extension des trois fiches projet (#25509).*
 
 *Version 1.3.0 — Juillet 2026 — audit §E whole-file gate (réconciliation disque↔catalogue 6 nb + correction 5 incohérences prose : 3 paradigmes / validation par assertions / requirements.txt 9 deps / Sudoku-03 référence génétique / `SVI+Trace_ELBO` au lieu de `poutine.scale` / tree structure avec README.md+subject.md par cas). EPIC #3975 tranche casestudies.*

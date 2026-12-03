@@ -22,7 +22,7 @@
 
 La série ICT a déjà rencontré Thom — mais en **pointillés** :
 
-- [ICT-10-CatastropheGrammar-Python](ICT-10-CatastropheGrammar-Python.ipynb)
+- [ICT-06-CatastropheGrammar-Python](ICT-06-CatastropheGrammar-Python.ipynb)
   nomme explicitement la **catastrophe fronce**, le **métathéorème** et le
   **lacet de prédation** (cycle d'hystérésis à 2 catastrophes avec
   perception J et capture K, aire signée non nulle, représentant interne
@@ -62,7 +62,7 @@ récupérer — avec le distinguo explicite matrice (c.728y+34) vs synthèse
 |---|---|---|---|
 | **Saillance** $s$ | Ce qui est perceptiblement présent dans l'écoulement | conceptuel, déjà nommé | socle strate 6 (Nom = saillance 0-valent) |
 | **Prégnance** $\pi$ | Ce qui donne de l'importance (charge, valence) | conceptuel, déjà nommé | socle strate 6 (Verbe = prégnance 1-4 actants) |
-| **Représentation** $q$ | Ce que le système croit de la cause/du futur ; `p̂` = cas simple (croyance réduite à un point) | [ICT-10](ICT-10-CatastropheGrammar-Python.ipynb), [ICT-12](ICT-12-ValenceFieldsAndAnimats-Python.ipynb), [ICT-14](ICT-14-FreeEnergySurprise/ICT-14-FreeEnergySurprise-Python.ipynb) | déjà mesurée (cf. lacet de prédation Ch.4 §C) |
+| **Représentation** $q$ | Ce que le système croit de la cause/du futur ; `p̂` = cas simple (croyance réduite à un point) | [ICT-06](ICT-06-CatastropheGrammar-Python.ipynb), [ICT-12](ICT-12-ValenceFieldsAndAnimats/ICT-12-ValenceFieldsAndAnimats-Python.ipynb), [ICT-14](ICT-14-FreeEnergySurprise-Python.ipynb) | déjà mesurée (cf. lacet de prédation Ch.4 §C) |
 | **Workspace** $W$ | Ce qui rend des composantes disponibles à d'autres mécanismes | [ICT-24](ICT-24-WorkspaceIgnition-Python.ipynb) (livré Gates 22-23, dissociation documentée) | transversal |
 
 Le présent document ne reproduit pas la matrice
@@ -124,7 +124,7 @@ elles passent par des points critiques (changement d'état), donc des
 catastrophes.
 
 **Usage ICT strate 6.** Les **régimes discursifs** de
-[ICT-Argumentation-BeliefTrajectories](ICT-Argumentation-BeliefTrajectories.ipynb)
+[ICT-Argumentation-BeliefTrajectories-Python](ICT-Argumentation-BeliefTrajectories-Python.ipynb) (volets 1 à 3 : instrument, spécimens, tier historique)
 — régimes structurels synthétiques (anneau délibératif, cascade populiste),
 deux fables La Fontaine en codage manuel (Loup et l'Agneau n=7, Loup et le
 Chien n=9), paire appariée de témoins Chaplin 1940 — sont des **espèces**
@@ -544,7 +544,7 @@ Hopf, des « **rivières** qui préfigurent les **variétés stables** du cycle
 d'hystérésis » — image topologique d'une anticipation structurelle.
 
 **Usage ICT strate 5-7.** Le **cycle d'hystérésis** est l'objet mesuré par
-[ICT-10-CatastropheGrammar-Python](ICT-10-CatastropheGrammar-Python.ipynb)
+[ICT-06-CatastropheGrammar-Python](ICT-06-CatastropheGrammar-Python.ipynb)
 (lacet de prédation = cycle à 2 catastrophes J/K) et
 [ICT-12c-PregnanceAnimat-Python](ICT-12-ValenceFieldsAndAnimats/ICT-12c-PregnanceAnimat-Python.ipynb)
 (prégnance = potentiel gradient). Les **« rivières »** de Diener sont une
@@ -795,7 +795,7 @@ le **« réveil » du prédateur** :
 **Pour la série ICT.** Le dédoublement perception/capture en deux cycles
 aux caractères temporels opposés (réveil *discontinu* en $R$,
 assoupissement *continu* sur l'arc $K_1 s$) est la structure que mesure
-[ICT-10-CatastropheGrammar-Python](ICT-10-CatastropheGrammar-Python.ipynb) :
+[ICT-06-CatastropheGrammar-Python](ICT-06-CatastropheGrammar-Python.ipynb) :
 périodicité du lacet, aire signée non nulle, verdict régime-dépendant
 (gagne en balistique, perd en erratique, perd sur source bruitée — 5/5 sur
 trajectoire lisse). La *discontinuité du réveil* est la signature
@@ -981,7 +981,7 @@ $h(Z)$ est une courbe du plan BP.
    *prêt à être investi* par une prégnance (stimulus saillant) qui s'y
    propagera. Un substrat n'est pas passif, il est **pré-formé** par les
    arcs lents qui l'attendent. Pont
-   [ICT-14](ICT-14-FreeEnergySurprise/ICT-14-FreeEnergySurprise-Python.ipynb)
+   [ICT-14](ICT-14-FreeEnergySurprise-Python.ipynb)
    (représentation = capture d'un saillant par un champ réceptif).
 3. **Pathologie = collapsus d'attracteur.** « Une pathologie est une
    simplification : un attracteur de faible dimension prenant la place
@@ -1114,9 +1114,9 @@ qualités sensorielles : odeur/couleur/son), itérables deux à trois
 
 1. **Discret observé, continu sous-jacent.** Le principe thomien (« tout
    être discret est réalisé par une figure continue ») offre un cadre de
-   lecture pour [ICT-17](ICT-17-EpsilonMachine-Python.ipynb)
+   lecture pour [ICT-17](ICT-17-EpsilonMachine/ICT-17-EpsilonMachine-Python.ipynb)
    (machine-ε : un automate discret extrait d'un processus continu) et
-   [ICT-17b](ICT-17b-Grokking-CompressionProgress-Python.ipynb)
+   [ICT-17b](ICT-17-EpsilonMachine/ICT-17b-Grokking-CompressionProgress-Python.ipynb)
    (grokking = compression progressive) : la **mesure discrète** (tokens,
    classes, états-ε) est toujours une section d'un **champ continu**
    sous-jacent. Un verdict de dissociation peut se relire comme l'écart
@@ -1179,7 +1179,7 @@ semi-cubique $B$ pour la barrière de capture, **représentant interne**
 $\hat{p}$ avec $v(\hat{p}) > v(p)$. Argémi : *coïncidence des coplis*.
 Van der Pol : projection $p \to p = $ segment paramétré par $\lambda$.
 
-**Référence :** [ICT-10-CatastropheGrammar-Python](ICT-10-CatastropheGrammar-Python.ipynb) — déjà mesuré, multi-graine (5/5 sur trajectoire lisse), verdict régime-dépendant (gagne en balistique, perd en erratique, perd sur source bruitée).
+**Référence :** [ICT-06-CatastropheGrammar-Python](ICT-06-CatastropheGrammar-Python.ipynb) — déjà mesuré, multi-graine (5/5 sur trajectoire lisse), verdict régime-dépendant (gagne en balistique, perd en erratique, perd sur source bruitée).
 
 ### Blastula physiologique (Ch.4 §D) — ICT-9 + ICT-19b
 
@@ -1192,7 +1192,7 @@ Affensattelpunkt chorde, métamérie, somites) est une **concaténation de
 cycles d'hystérésis** — Thom y voit un théorème de Poincaré : la scission
 d'un cycle correspond à la scission d'une singularité.
 
-**Référence :** [ICT-09-AgencyRegeneration-Python](ICT-09-AgencyRegeneration-Python.ipynb) (régénération Gray-Scott comme morphogenèse), [ICT-19b-EnjeuBattery-Raffinement-Python](ICT-19b-EnjeuBattery-Raffinement-Python.ipynb) (`repair_gain` +0.82±0.27 sur S4).
+**Référence :** [ICT-05b-AgencyRegeneration-Python](ICT-05b-AgencyRegeneration-Python.ipynb) (régénération Gray-Scott comme morphogenèse), [ICT-19b-EnjeuBattery-Raffinement-Python](ICT-19b-EnjeuBattery-Raffinement-Python.ipynb) (`repair_gain` +0.82±0.27 sur S4).
 
 ### Plan Général d'Organisation (Ch.5) — controverse Cuvier / Geoffroy
 
@@ -1280,7 +1280,7 @@ Cette distillation reste au **grade C-documentaire** :
 
 - Le **cadre mathématique** (catastrophes, dynamiques lentes-rapides,
   cuspides, fronces, plis) est au **grade A** : formalisé, mesurable,
-  reproductible. Cf. [ICT-10](ICT-10-CatastropheGrammar-Python.ipynb)
+  reproductible. Cf. [ICT-06](ICT-06-CatastropheGrammar-Python.ipynb)
   qui opère sur la fronce et le lacet de prédation avec des bancs
   multi-graines et des contrôles adverses.
 - La **lecture ICT** (les dissociations sont des obstructions cohomologiques,
@@ -1325,7 +1325,7 @@ extension, pas une redite.
 ### Cross-références Thom 1991 par chapitre
 
 - **Ch.1 — La théorie des catastrophes** : cf. usages
-  [ICT-10](ICT-10-CatastropheGrammar-Python.ipynb)
+  [ICT-06](ICT-06-CatastropheGrammar-Python.ipynb)
   (fronce, métathéorème, lacet de prédation).
 - **Ch.2 — Le langage** : cf. §Strate 6 ci-dessus (universalisme
   linguistique, valence Tesnière, transitivité prototypique).
@@ -1360,15 +1360,15 @@ extension, pas une redite.
   §Strate 2 (morphogenèse dynamique, catastrophes) — référence de base.
 - [ICT-0-Annexe-IntegratedComplexityTheory](ICT-0-Annexe-IntegratedComplexityTheory.md)
   — fondements théoriques complémentaires.
-- [ICT-10](ICT-10-CatastropheGrammar-Python.ipynb)
+- [ICT-06](ICT-06-CatastropheGrammar-Python.ipynb)
   — catastrophe fronce + lacet de prédation + `p̂`.
 - [ICT-12](ICT-12-ValenceFieldsAndAnimats/ICT-12-ValenceFieldsAndAnimats-Python.ipynb)
   — animats actantiels, mesure de la valence.
 - [ICT-13](ICT-13-AxelrodStrategicMorphodynamics-Python.ipynb)
   — préprogrammes morphologiques du dilemme itéré.
-- [ICT-14](ICT-14-FreeEnergySurprise/ICT-14-FreeEnergySurprise-Python.ipynb)
+- [ICT-14](ICT-14-FreeEnergySurprise-Python.ipynb)
   — jambe représentationnelle (surprise, free energy).
-- [ICT-17b](ICT-17b-Grokking-CompressionProgress-Python.ipynb)
+- [ICT-17b](ICT-17-EpsilonMachine/ICT-17b-Grokking-CompressionProgress-Python.ipynb)
   — compression progressive et dissociations.
 - [ICT-18b](ICT-18b-ReversibilityBudget-Python.ipynb)
   — triade moyen / fin / enjeu, dissociation $\sigma$ / Levin.
@@ -1376,8 +1376,25 @@ extension, pas une redite.
   — Gray-Scott S4, mesure espace de champ.
 - [ICT-24](ICT-24-WorkspaceIgnition-Python.ipynb)
   — workspace $W$ (Gates 22-23 livrés, dissociation documentée).
-- [ICT-Argumentation-BeliefTrajectories](ICT-Argumentation-BeliefTrajectories.ipynb)
+- [ICT-Argumentation-BeliefTrajectories-Python](ICT-Argumentation-BeliefTrajectories-Python.ipynb)
   — 5 classes Argumentum (espèces thomiennes).
+- [ICT-06c](ICT-06c-Turing1952-Thom-Morphogenese-Python.ipynb)
+  — **Turing 1952 contre Thom 1991** : la longueur d'onde chimique et le
+  canal. Confronte la phrase « la vie est essentiellement canalisation,
+  endiguement et lutte contre la diffusion » (Ch.3, p.60) au §8 de Turing
+  sur la morphogenèse, sur un banc de réaction-diffusion 1-D (Schnakenberg,
+  $D_v = 40$). Mesures : anneau libre 27 lobes pour 26,77 prédits
+  ($-0{,}84\,\%$ d'écart sur $\lambda_c$) ; **8/8** quantifications de paroi
+  dans $\{\lfloor s_c \rfloor, \lceil s_c \rceil\}$, mais seulement **3/8**
+  sur l'argmax linéaire — l'écart de $\sigma$ entre modes voisins (0,2–2,0 %)
+  explique pourquoi la règle des « deux entiers les plus proches » de Turing
+  ne se déduit pas linéairement ; exposant de seuil mesuré $0{,}466$
+  (trois estimations concordantes), soit la loi $\tfrac12$ d'une
+  catastrophe au sens de Thom, non une amplification linéaire. Témoins
+  asymétriques décisifs : sans asymétrie de diffusion, amplitude $0{,}000000$
+  **même avec parois** ; chimie seule (anneau libre) sans paroi, amplitude
+  $0{,}897909$ — le canal quantifie, il ne crée pas. Voir
+  [#28772](https://github.com/jsboige/CoursIA/issues/28772).
 
 ### Documents de synthèse
 
@@ -1414,7 +1431,7 @@ exploiter :
 
 - **Thom Ch.1, Ch.2 lus mais non exploités directement** ici — Ch.1
   (introduction à la théorie des catastrophes) est en partie couvert par
-  [ICT-10](ICT-10-CatastropheGrammar-Python.ipynb),
+  [ICT-06](ICT-06-CatastropheGrammar-Python.ipynb),
   Ch.2 (le langage) est exploité en strate 6 mais son contenu propre
   (formalisme des schémas linguistiques) reste à creuser.
 - **Ch.5 §E-G** (régulation physiologique, préprogramme génétique,

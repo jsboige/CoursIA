@@ -45,6 +45,8 @@ from __future__ import annotations
 import argparse
 import dataclasses
 import datetime as dt
+import hashlib
+import io
 import json
 import os
 import pathlib
@@ -52,6 +54,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import tokenize
 
 RACINE = pathlib.Path(__file__).resolve().parent.parent.parent
 if str(RACINE) not in sys.path:
@@ -94,12 +97,23 @@ class Reference:
     Sans elle, une reference n'est pas comparable a la valeur du jour : deux
     instruments qui ne sont pas le meme ne produisent pas la meme grandeur
     (cf `comparables` et `identite_instrument`).
+
+    `empreinte` est le meme instrument sous une identite QUI NE NOMME AUCUN
+    COMMIT : le sha256 de son CODE (commentaires et lignes vides retires, la
+    grandeur de `instrument_inchange`). Un sha de branche meurt a la fusion
+    en squash -- l'objet n'existe plus dans un clone frais -- et la voie de
+    la date ne le retrouve que si le squash tombe le jour meme de la mesure
+    (mesure du 2026-11-29 sur #29127 : reference du 28, squash date du 29,
+    `INSTRUMENT ILLEGIBLE`). L'empreinte, elle, suit le contenu. Elle se
+    releve par `empreinte_du_script` sur l'identite de l'instrument qui a
+    produit la mesure.
     """
 
     valeur: float
     mesure_le: str
     source: str = ""
     instrument: str = ""
+    empreinte: str = ""
 
 
 @dataclasses.dataclass(frozen=True)
@@ -211,16 +225,168 @@ REGISTRE: tuple[Entree, ...] = (
         # l'instrument aura sept jours : la reference sera alors relue
         # dans le commentaire publie, avec l'identite a cote de la valeur.
         # TROISIEME rebasage (2026-11-02, correctif UTF-8 #23175) : le
-        # correctif a de nouveau touche l'instrument LUI-MEME (735ada5ba),
-        # meme raison que le second -- l'identite portee par la reference
-        # (6144b71eb) n'etait plus celle de l'instrument courant, et la
-        # comparaison serait tombee sur « reference transverse refusee ».
+        # correctif a de nouveau touche l'instrument LUI-MEME, meme raison
+        # que le second -- l'identite portee par la reference (6144b71eb)
+        # n'etait plus celle de l'instrument courant, et la comparaison
+        # serait tombee sur « reference transverse refusee ».
         # Correctif d'encodage seul, sans effet sur le classement : la
-        # valeur est 39 avant et apres sur le meme arbre aligne.
-        reference=Reference(39.0, "2026-11-02", "issue #23175",
+        # valeur est 39 avant et apres sur le meme arbre aligne. Il ne
+        # produit donc pas un point de serie distinct : sa mesure est celle
+        # du 2026-10-31 (39, instrument 6144b71eb), et le sha de branche
+        # qu'il declarait n'est pas un ancetre de `main` (cf `historique`).
+        #
+        # QUATRIEME rebasage (2026-11-05, #24678) -- et le premier qui
+        # change la GRANDEUR, pas seulement l'instrument :
+        # `_index_zero_padded` lit la lettre d'accretion, donc 14 carnets
+        # zero-pades (`03b_`, `09e_`, `01b-`) sortent du bucket `ambigu`.
+        # Comparer 26 a 39 fabriquerait un AVANCE qui ne dit rien du depot :
+        # exactement ce que la doctrine de ce module interdit, et ce qui a
+        # produit le verdict « AVANCE » fabrique de #23193. L'entree repart
+        # donc d'une reference NEUVE, comme le demande le critere 2 de
+        # l'issue. Le point d'avant le correctif reste dans la serie
+        # (`historique`, valeur 40).
+        #
+        # L'instrument declare est le commit de branche du correctif
+        # (687bb25856a) : il ne survivra pas au squash, et c'est prevu --
+        # `instrument_inchange` compare la SOURCE du script, et
+        # `reference_comparable` retombe sur l'identite derivee a la fin du
+        # jour de la reference. C'est ce qui manquait aux trois rebasages
+        # precedents, chacun n'ayant tenu que jusqu'a la fusion suivante.
+        #
+        # CINQUIEME rebasage (2026-11-06, #23655) : le correctif du protocole
+        # `_kernelspecs_at` (compter les blobs lus, pas les kernelspec
+        # trouves) touche l'instrument LUI-MEME, meme raison que le
+        # troisieme -- l'identite portee par la reference (687bb25856a)
+        # n'est plus celle de l'instrument courant, et la comparaison
+        # tomberait sur « reference transverse refusee ». Correctif de
+        # protocole seul, sans effet sur la grandeur : `ambigu` vaut 26
+        # avant et apres sur le meme arbre aligne (`origin/main` a
+        # a284df8293f). Il ne produit donc pas un point de serie distinct :
+        # sa mesure reste celle du 2026-11-05 (26, instrument 687bb25856a).
+        # Meme mecanique d'instrument declare que le quatrieme : le sha de
+        # branche (18c887da79d) ne survivra pas au squash, la comparaison
+        # tiendra par la SOURCE du script puis par l'identite derivee a la
+        # fin du jour de la reference.
+        #
+        # SIXIEME rebasage (2026-11-13, #5081, arrive sur main entre-temps)
+        # -- et le deuxieme qui change la GRANDEUR : l'instrument reconnait
+        # desormais le prefixe de kernel d'env `coursia-py313` (publie dans
+        # la table des kernels du depot : `coursia-py313-argu`, meme
+        # mecanique que le bloc #23193). Deux carnets au nom canonique
+        # sortent du bucket (`Argumentation-08b-Executor-Python`, nomme le
+        # 09/11 dans la visite du registre, et `Complexity-02c-XOR-SAT-
+        # Phase-Transition-Python`, meme famille de nommage). Comparer 25 a
+        # 26 fabriquerait un AVANCE qui ne dit rien du depot : l'entree
+        # repart d'une reference NEUVE, comme le demande le critere 2 de
+        # l'issue.
+        #
+        # SEPTIEME rebasage (2026-11-13, PR #26349) : le renommage T8 de
+        # SocialChoice touche l'instrument par son balayage de referents
+        # (un cas de self-test et un exemple de docstring citaient l'ancien
+        # nom), puis le correctif du cas (idx attendu None pour une serie a
+        # prefixe). Correctif sans effet sur la grandeur : la logique de
+        # classification ne change pas, `ambigu` vaut 27 sur l'arbre de la
+        # PR comme sur `origin/main` nu (eac923be842) -- l'ecart 26 -> 27
+        # depuis la reference du 2026-11-06 vient de l'arbre main (un
+        # carnet de plus dans le bucket), pas de l'instrument ni des 16
+        # renommages (net neutres : mesure egale sur les deux arbres).
+        #
+        # HUITIEME rebasage (2026-11-13, PR #26349, review ai-01 point 2) :
+        # l'organe APPREND l'index d'accretion des series a prefixe -- le
+        # nom livre ChoixSocial-01b-...-Lean echouait l'organe d'inventaire
+        # que la PR modifie (self-test KO). Correctif qui change ce que
+        # l'instrument COMPTE, comme le quatrieme rebasage : un nom a
+        # prefixe PORTANT une lettre d'accretion rend son numero+lettre
+        # comme index, et la conformite se lit alors sur le NOM seul
+        # (zero-pad) au lieu de la branche base implicite gatee sur le
+        # kernel. Sur le meme arbre, ambigu passe de 27 a 21 : 6 carnets
+        # paddes (`02b`, `01b`) a kernel non lu quittent le bucket. En
+        # retour, 2 dettes reelles non paddes (SC-7b, SL-1b) deviennent
+        # visibles `rename_proposed` -- hors de cette grandeur, mais
+        # documentees ici pour la lecture croisee.
+        #
+        # NEUVIEME point (2026-11-15, PR #26349, merge de main b73e66c94e4)
+        # : les deux correctifs se COMBINENT dans l'instrument du merge --
+        # prefixe coursia-py313 (#5081) ET index d'accretion (PR #26349).
+        # Ils se recouvrent sur les carnets a lettre d'accretion ET kernel
+        # d'env (Argumentation-08b, Complexity-02c : sortis par l'une ou
+        # l'autre voie) : la re-mesure sur l'arbre fusionne rend 21. La
+        # reference NEUVE du #5081 (25, instrument e7c3de1b, arbre
+        # 9f2ffff292b9) rejoint l'historique comme point reel de la serie
+        # de CET instrument. Meme mecanique d'instrument declare : le sha
+        # de branche ne survivra pas au squash, la comparaison tiendra par
+        # la SOURCE du script puis par l'identite derivee a la fin du jour
+        # de la reference.
+        #
+        # NEUVIEME REBASAGE (2026-11-22, #23175) -- et le troisieme qui
+        # change la GRANDEUR : l'instrument reconnait le kernel `rust`.
+        # La vague de portage Python->Rust a pose 25 carnets `-Rust.ipynb`
+        # sur main entre le 19 et le 22/11 (git log --diff-filter=A), plus
+        # le temoin docker `witness-rust.ipynb` — soit 26 kernelspec
+        # `rust` -- kernel absent de la liste connue, meme
+        # classe de retard que .net-csharp (245), coursia-ml-training (49),
+        # pyphi (10) et coursia-py313 (2). Sur le meme arbre aligne
+        # (origin/main = cd62365c02), l'instrument d'avant rend 46 et
+        # l'instrument corrige 28 : le pouls RECULE publie ce jour par
+        # l'organe (25 -> 46) portait donc 18 unites d'artefact d'instrument
+        # pour ~3 d'increment reel du depot. Comparer 28 a 21 fabriquerait
+        # un verdict sur deux grandeurs : la reference repart NEUVE, comme
+        # le demande le critere 2 de l'issue. Le suffixe `-rust` reste
+        # hors LANG_SUFFIXES (langue potentiellement single-rendering) :
+        # c'est le kernel connu qui empeche l'ambiguite, pas le suffixe.
+        #
+        # Instrument re-declare le 2026-11-23 sur le squash de #28037 dans
+        # main (19644801). Le sha de branche 60e0bd6f portait un blob que le
+        # squash n'a pas garde : un commentaire du script a ete retouche
+        # APRES la declaration (diff de commentaire seul, 2+/1-, aucune
+        # ligne de code), donc ni la voie « meme source » ni la voie
+        # « identite a la fin du 22/11 » (instrument d'avant la fusion du
+        # 23/11) ne tenaient, et `test_la_reference_du_padding_est_celle_de_l_issue`
+        # rougissait `Scripts Tests (CPU)` sur toutes les PRs. La mesure 28
+        # reste celle du 22/11 : le code de l'instrument est identique.
+        #
+        # DIXIEME rebasage (2026-11-28, #29039, canon #5081) -- et le
+        # quatrieme qui change la GRANDEUR : la connaissance d'un kernel ne
+        # se deduit plus d'une liste de prefixes, elle se lit dans une TABLE
+        # DE FAMILLES (langues du depot + noyaux d'environnement declares,
+        # chacun avec sa source publiee) ; et les carnets temoins du
+        # notebook-runner Docker sortent du corpus pedagogique par une
+        # regle de chemin explicite. Sur le meme arbre aligne (origin/main =
+        # 8c1391e8b7d), l'instrument d'avant rend 31 et l'instrument corrige
+        # 5 : 23 carnets au nom canonique y etaient `ambigu` pour un noyau
+        # mesure et publie mais absent de la liste, et 3 temoins pour un
+        # chemin jamais declare ; les 5 qui restent nomment leur raison
+        # (`noyau-absent` : le carnet ne porte pas de `metadata.kernelspec`).
+        # Quatre autres temoins, deja classes `conforme`, sortent du corpus
+        # en `exception` sans toucher a cette grandeur. Comparer 5 a 28
+        # fabriquerait un verdict sur deux grandeurs : la reference repart
+        # NEUVE, comme le demande le critere 2 de l'issue, et la reference
+        # precedente (28) rejoint l'historique.
+        #
+        # L'instrument declare est le commit de branche du correctif
+        # (ba4592df110). Ce sha ne survivra pas au squash : l'objet de
+        # branche est absent d'un clone frais, et l'identite derivee a la
+        # fin du 2026-11-28 est l'instrument d'AVANT des que le squash est
+        # date d'un jour ulterieur -- mesure du 2026-11-29 sur la PR : un
+        # squash date du 29 rendait la reference `INSTRUMENT ILLEGIBLE` sur
+        # `main`. Meme classe que les deux fois ou cette reference a deja
+        # ete `INSTRUMENT ILLEGIBLE` sur `main` (#24678 le 05/11, #28257
+        # le 23/11, cf `instrument_inchange`) : la reference declare
+        # desormais aussi l'EMPREINTE du code de l'instrument, qui ne nomme
+        # aucun commit. C'est elle qui tient apres la fusion, quel que soit
+        # le jour du squash ; le sha de branche reste l'identite declaree du
+        # produisant (c'est elle qui groupe la serie).
+        reference=Reference(5.0, "2026-11-28",
+                            "issue #29039 (canon #5081), visite du 2026-11-28 "
+                            "-- re-mesure sur l'arbre aligne origin/main = "
+                            "d4f9ee1a7e9 (meme valeur 5 sur 8c1391e8b7d), "
+                            "instrument corrige (table des familles de "
+                            "noyaux, temoins du notebook-runner hors corpus)",
                             instrument=("scripts/notebook_tools/"
                                         "inventory_notebook_names.py"
-                                        "@735ada5ba11cd900dee9649c71fedb38fd6fe52c")),
+                                        "@ba4592df1107dd7e03ddd9925e28f3812bf8ee8d"),
+                            empreinte=("a1c5927fc3ee612c2b3d5f6a476d554d7e8f0"
+                                       "dd27e6763e91aa16ecc5077ed63")),
         # Les points anterieurs de la serie, avec leur SOURCE et
         # l'IDENTITE de l'instrument qui les a produits. L'identite
         # declaree est celle du PRODUISANT : c'est elle qui fait le
@@ -252,14 +418,137 @@ REGISTRE: tuple[Entree, ...] = (
                                   "@d818b008b5558d9a755c81d3d05e29ac23a9f823")),
             # La reference precedente (39), mesuree le 2026-10-31 sur
             # l'arbre aligne a f798021d4 avec l'instrument 6144b71eb.
-            # Point de mesure reel : le correctif UTF-8 (735ada5ba) ne
-            # change pas la valeur sur le meme arbre -- 39 avant et apres.
+            # Point de mesure reel : le correctif UTF-8 ne change pas la
+            # valeur sur le meme arbre -- 39 avant et apres.
+            #
+            # Le 3e rebasage (2026-11-02) ne fait donc PAS un point de plus :
+            # meme valeur, meme instrument. Le sha de branche qu'il declarait
+            # (735ada5ba) n'est pas un ancetre de `main` -- mesure du
+            # 2026-11-05, `compare/735ada5ba...main` rend « diverged » -- et
+            # le declarer dans la serie rejouerait exactement le defaut que ce
+            # correctif retire : une identite de branche, morte au squash.
             Reference(39.0, "2026-10-31",
                       "issue #23175, reference rebasee precedente (arbre "
                       "aligne a f798021d4, instrument 6144b71eb)",
                       instrument=("scripts/notebook_tools/"
                                   "inventory_notebook_names.py"
                                   "@6144b71ebfcd588d5347e16e7d2ba984dd6af2e5")),
+            # Mesure du 2026-11-05 sur l'arbre 536cf434700, AVANT le
+            # correctif de la lettre d'accretion : 40. C'est le point qui
+            # documente la croissance de l'arbre depuis 39 (et non une
+            # derive de l'instrument). Identite resolvable sur `main`.
+            Reference(40.0, "2026-11-05",
+                      "issue #24678, mesure du 2026-11-05 sur l'arbre "
+                      "536cf434700, avant le correctif",
+                      instrument=("scripts/notebook_tools/"
+                                  "inventory_notebook_names.py"
+                                  "@30c90b42b6b19ead9d2872495cba9547d6bf1c58")),
+            # Mesure du 2026-11-06 (cinquieme rebasage, #23655) : 26.
+            # Reference vivante jusqu'au sixieme rebasage. En serie,
+            # l'identite declaree ne peut pas etre le sha de branche
+            # (18c887da79d, mort au squash -- meme defaut que le 3e
+            # rebasage documente pour 735ada5ba) : le point declare
+            # l'identite RESOLVABLE de main (400799b0f43, meme contenu,
+            # mesurant 26 puis 27 sur les arbres de l'epoque).
+            Reference(26.0, "2026-11-06",
+                      "issue #23655, re-mesure du 2026-11-06 sur "
+                      "l'arbre a284df8293f (contenu = 400799b0f4 sur main)",
+                      instrument=("scripts/notebook_tools/"
+                                  "inventory_notebook_names.py"
+                                  "@400799b0f4362e2c87982cd5631f6a745d0b3ab4")),
+            # Mesure du 2026-11-13 (septieme rebasage, PR #26349) : 27, sur
+            # l'instrument AVANT l'apprentissage de l'index d'accretion des
+            # series a prefixe. Reference vivante jusqu'au huitieme
+            # rebasage (meme PR, review ai-01 point 2). Le sha de branche
+            # 8434d7f3a8f (blob b7fd82ef de l'instrument) est mort au
+            # squash de #26349 (27e3e88afb7) : il n'est ancetre de rien sur
+            # main, et le test d'identite a la date rougissait main. Le
+            # septieme rebasage ne touchait pas la classification : la
+            # mesure vaut 27 sur l'origin/main nu du jour (eac923be842),
+            # dont l'instrument est le blob 8d3dd65 de 400799b0f43. Le
+            # point declare donc cette identite, resoluble sur main, comme
+            # le 3e rebasage (735ada5ba) et le point de #23655 ci-dessus.
+            Reference(27.0, "2026-11-13",
+                      "PR #26349, re-mesure du 2026-11-13 ; meme valeur "
+                      "27 sur origin/main nu eac923be842, instrument de "
+                      "main 400799b0f43",
+                      instrument=("scripts/notebook_tools/"
+                                  "inventory_notebook_names.py"
+                                  "@400799b0f4362e2c87982cd5631f6a745d0b3ab4")),
+            # Mesure du 2026-11-13 (sixieme rebasage, #5081, sur main) :
+            # 25 -- l'instrument reconnait le prefixe `coursia-py313`, la
+            # grandeur change (26 -> 25), la comparaison transverse est
+            # refusee. La valeur 27 mesuree les 09/11 et 12/11 documentait
+            # deux carnets arrives sur main ; le correctif les reconnait,
+            # ils ne comptent plus. Le producteur vivait sur la branche
+            # #5081 (e7c3de1b, arbre 9f2ffff292b9) : comme pour le point
+            # #23655, la serie declare l'identite RESOLVABLE de main -- le
+            # squash #26304 (dfa29e000a1, 2026-11-14T23:52+01:00, meme
+            # contenu de l'instrument) -- et date le point du jour ou
+            # cette identite est devenue derivable. Un sha de branche
+            # mort n'est l'ancetre de rien : le declarer ferait rougir le
+            # controle d'ancetre sur tout arbre qui ne porte pas la
+            # branche.
+            Reference(25.0, "2026-11-14",
+                      "issue #5081, re-mesure du 2026-11-13 sur "
+                      "l'arbre 9f2ffff292b9",
+                      instrument=("scripts/notebook_tools/"
+                                  "inventory_notebook_names.py"
+                                  "@dfa29e000a1cb77d13b825b90f0d5a2165214ab6")),
+            # Reference rebassee precedente (neuvieme point) : la mesure
+            # combinee des correctifs #5081 et #26349 sur l'arbre fusionne
+            # b73e66c94e4 (merge de branche 0ed9229a, 2026-11-15). Le sha
+            # de branche est mort au squash : comme pour le point 25
+            # ci-dessus, la serie declare l'identite RESOLVABLE de main —
+            # le squash #26349 (27e3e88afb, 2026-11-17, instrument
+            # byte-identique au merge : diff vide sur le fichier) — et date
+            # le point du jour ou cette identite est devenue derivable.
+            Reference(21.0, "2026-11-17",
+                      "issue #23175, reference rebassee precedente "
+                      "(PR #26349 merge de main b73e66c94e4 ; identite "
+                      "resoluble = squash 27e3e88afb)",
+                      instrument=("scripts/notebook_tools/"
+                                  "inventory_notebook_names.py"
+                                  "@27e3e88afb76b73335b7651e064629573c96ec45")),
+            # Pouls du 2026-11-22 AVANT le neuvieme rebasage, publie par
+            # l'organe sur #5081 : la vague de portage -Rust (25 carnets
+            # `-Rust.ipynb` + le temoin docker witness-rust, kernelspec
+            # rust non reconnu) portait
+            # la grandeur de 21 a 46 -- dont 18 unites d'artefact
+            # d'instrument, revelees par le correctif (46 -> 28 sur le meme
+            # arbre). Le point reste dans la serie : l'increment REEL du
+            # depot se lit 21 -> 28, pas 21 -> 46.
+            # Produit par l'instrument au merge de branche 0ed9229a
+            # (2026-11-15), sha mort au squash et non ancetre de main :
+            # comme pour les points 25 et 21 ci-dessus, le point declare
+            # l'identite RESOLVABLE de main -- le squash #26349
+            # (27e3e88afb, instrument byte-identique au merge, diff vide
+            # sur le fichier) -- ancetre de toute derivee du 2026-11-22.
+            Reference(46.0, "2026-11-22",
+                      "issue #23175, pouls du 2026-11-22 publie par "
+                      "l'organe sur #5081 (avant correctif kernel rust ; "
+                      "identite resoluble = squash 27e3e88afb)",
+                      instrument=("scripts/notebook_tools/"
+                                  "inventory_notebook_names.py"
+                                  "@27e3e88afb76b73335b7651e064629573c96ec45")),
+            # Reference rebassee precedente (neuvieme rebasage, #23175) :
+            # la mesure 28 du 2026-11-22 sur l'arbre aligne cd62365c02,
+            # reference vivante jusqu'au dixieme rebasage (#29039). Le sha
+            # de branche (60e0bd6f) est mort au squash de #28037 ; comme
+            # pour les points 25, 21 et 46 ci-dessus, le point declare
+            # l'identite RESOLVABLE de main -- le squash 19644801
+            # (2026-11-23T05:48+01:00, meme code que la branche, diff de
+            # commentaire seul) -- et date le point du jour ou cette
+            # identite est devenue derivable : a la fin du 22/11
+            # l'instrument de main est encore 27e3e88afb, et 19644801 n'y
+            # est l'ancetre de rien.
+            Reference(28.0, "2026-11-23",
+                      "issue #23175, reference rebassee precedente (mesuree "
+                      "le 2026-11-22 sur l'arbre aligne cd62365c02 ; "
+                      "identite resoluble = squash 19644801 de #28037)",
+                      instrument=("scripts/notebook_tools/"
+                                  "inventory_notebook_names.py"
+                                  "@19644801035d0fcd2085f399898033d5ca6ec362")),
         ),
         note="`ambigu` = nom non parsé ou kernel non verifie.",
         # L'instrument prend sa LISTE de carnets dans `origin/main` et lit
@@ -385,21 +674,54 @@ def identite_instrument_a(commande, au: str) -> str:
     Sans elle, la serie historique disparaitrait — et avec elle, la seule
     comparaison qui dise si le chantier recule.
 
-    La resolution est au JOUR, par `git log --before=<date>`. Attention :
-    git interprete une date SANS heure avec l'HEURE COURANTE du moment
-    ou la commande est lancee (son `approxidate` remplit les champs
-    d'heure manquants par l'heure de l'horloge). L'identite derivee d'un
-    jour passe depend donc de l'heure a laquelle on interroge le depot :
-    le meme jour rend une identite differente apres le passage d'un
-    commit de ce jour-la. C'est pourquoi l'identite DECLAREE d'un point
-    — celle de l'instrument qui l'a produit — est verifiee contre
-    l'identite derivee par un rapport d'ANCETRE et non d'egalite :
-    l'instrument peut avoir evolue depuis la mesure, et c'est alors
-    l'ecart qui doit rester visible. Une identite declaree qui n'est
-    ni l'identite derivee ni un de ses ancetres — ou qui porte un
-    autre script — est un mensonge, et c'est ce que le controle refuse.
+    La resolution est au JOUR, par `git log --before=<date>`, la date
+    etant remplacee par la FIN de ce jour (`_borne_de`) : un jour se
+    resout a sa fin, jamais a l'heure de l'horloge — git interprete
+    une date SANS heure avec l'HEURE COURANTE du moment ou la commande
+    est lancee (son `approxidate` remplit les champs d'heure manquants
+    par l'heure de l'horloge), et une identite derivee qui bouge avec
+    l'heure n'est pas une identite.
+
+    L'identite DECLAREE d'un point — celle de l'instrument qui l'a
+    produit — est verifiee contre l'identite derivee par un rapport
+    d'ANCETRE et non d'egalite : l'instrument peut avoir evolue depuis
+    la mesure (le point a ete produit par une version anterieure de
+    celle qui existe en fin de jour), et c'est alors l'ecart qui doit
+    rester visible. Une identite declaree qui n'est ni l'identite
+    derivee ni un de ses ancetres — ou qui porte un autre script —
+    est un mensonge, et c'est ce que le controle refuse.
     """
     return _identite(commande, au)
+
+
+#: Une date SANS heure (`2026-10-31`) designe un JOUR, pas un instant.
+_DATE_SEULE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+
+
+def _borne_de(au: str) -> str:
+    """La borne haute d'un jour : la FIN de ce jour.
+
+    `git log --before=2026-10-31` lit la date SANS heure avec l'HEURE
+    COURANTE de l'horloge : l'identite derivee d'un jour passe depend
+    donc de l'heure a laquelle on interroge le depot, et le meme jour
+    rend une identite differente apres le passage d'un commit de ce
+    jour-la. Un point declare par un instrument modifie PLUS TARD dans
+    la journee se retrouvait alors posterieur a l'identite derivee, et
+    le controle d'ANCETRE le lisait comme un mensonge -- alors que la
+    mesure etait exacte. C'est ce que le job `Scripts Tests (CPU)`
+    mesurait le 05/11 (CI a 01:27Z) : un point du 2026-10-31 declare par
+    l'instrument de 05:18, compare a une identite derivee du 30/10.
+
+    Resoudre le jour a sa FIN rend l'identite derivee STABLE : c'est la
+    derniere version de l'instrument qui a existe CE JOUR-LA, donc celle
+    qui a pu produire le point -- et l'identite declaree en est toujours
+    l'egalite ou un ancetre. Une date qui porte DEJA une heure n'est pas
+    touchee : l'appelant a demande un instant, pas un jour.
+    """
+    au = str(au).strip()
+    if _DATE_SEULE.match(au):
+        return au + " 23:59:59"
+    return au
 
 
 def _identite(commande, au: str | None) -> str:
@@ -408,15 +730,32 @@ def _identite(commande, au: str | None) -> str:
     script = _script_de_la_commande(commande)
     if not script:
         return "git:" + " ".join(str(m) for m in commande)
-    for ref in ("origin/main", "HEAD"):
+    # HEAD d'abord : c'est le code qui TOURNE. `origin/main` ne decrit le
+    # script execute que si le checkout est sur la branche par defaut, ce
+    # qui n'est vrai ni sur une branche de PR, ni sur un clone en retard
+    # (le clone principal de ce depot l'est de plus de mille commits). Une
+    # identite qui nomme un autre fichier que celui qui tourne est une
+    # identite fausse, meme quand les deux se ressemblent aujourd'hui.
+    for ref in ("HEAD", "origin/main"):
         if au:
-            cmd = ("git", "log", "-1", "--format=%H", f"--before={au}",
+            cmd = ("git", "log", "-1", "--format=%H",
+                   f"--before={_borne_de(au)}",
                    ref, "--", script)
         else:
             cmd = ("git", "log", "-1", "--format=%H", ref, "--", script)
         code, out, _ = _run(cmd)
         sha = out.strip()
         if code == 0 and sha:
+            # L'identite doit decrire le code qui TOURNE. Un script modifie
+            # dans l'arbre de travail n'est pas le script du sha : le
+            # declarer identique fabrique un verdict sur une mesure que
+            # personne ne peut reproduire depuis le depot. Mesure du
+            # 2026-11-05 (#24678) : instrument edite non commite => le
+            # registre rendait `AVANCE` 39 -> 26, un progres fabrique par
+            # l'edition elle-meme. Sale = identite inconnue, donc refus.
+            statut, modifs, _ = _run(("git", "status", "--porcelain", "--", script))
+            if statut == 0 and modifs.strip():
+                return ""
             return f"{script}@{sha}"
     return ""
 
@@ -429,6 +768,175 @@ def comparables(identite: str, identite_reference: str) -> bool:
     permet pas de comparer, donc elle ne vaut pas comparaison.
     """
     return bool(identite) and bool(identite_reference) and identite == identite_reference
+
+
+def _blob_du_script(identite: str) -> str:
+    """Blob du script nomme par une identite `<script>@<sha>`, ou "".
+
+    C'est le CONTENU de l'instrument, pas son sha : deux fusions differentes
+    qui posent le meme contenu designent le meme instrument.
+    """
+    if "@" not in identite:
+        return ""
+    script, sha = identite.rsplit("@", 1)
+    if not script or not sha:
+        return ""
+    code, out, _ = _run(("git", "rev-parse", "%s:%s" % (sha, script)))
+    return out.strip() if code == 0 else ""
+
+
+def _lignes_avec_code(source: str) -> list[str] | None:
+    """Les lignes qui portent du CODE, commentaires retires.
+
+    `tokenize` fait le travail pour du Python : une ligne qui ne porte
+    qu'un commentaire (ou rien) disparait, une ligne de code reste. Les
+    chaines et les docstrings restent -- les retirer changerait le sens
+    d'un instrument.
+
+    Un jeton qui s'etend sur plusieurs lignes (chaine triple-quotee,
+    docstring) conserve **tout** son contenu, pas seulement sa ligne de
+    depart : ne garder que l'ouverture faisait normaliser a l'identique
+    deux scripts dont la **seconde** ligne d'une chaine differe, et
+    l'instrument paraissait alors inchange (reserve du 25/11, #28259).
+
+    `None` quand `tokenize` ne sait pas lire la source (script non Python,
+    fichier tronque) : l'appelant compare alors les octets (reserve du
+    26/11, #28259).
+    """
+    try:
+        jetons = tokenize.generate_tokens(io.StringIO(source).readline)
+        numeros = set()
+        for jeton in jetons:
+            if jeton.type in (tokenize.COMMENT, tokenize.NL,
+                               tokenize.NEWLINE, tokenize.INDENT,
+                               tokenize.DEDENT, tokenize.ENDMARKER):
+                continue
+            numeros.update(range(jeton.start[0], jeton.end[0] + 1))
+    except (tokenize.TokenError, IndentationError, SyntaxError, ValueError):
+        return None
+    lignes = source.splitlines()
+    return [ligne for numero, ligne in enumerate(lignes, 1)
+            if numero in numeros]
+
+
+def _code_normalise(source: str, python: bool = True) -> str:
+    """Le CODE d'un script : commentaires et lignes vides retires.
+
+    C'est la grandeur qui dit « l'instrument a-t-il change ? ». Un
+    commentaire retouche ne change pas l'instrument ; le comparer blob par
+    blob le rendait change a chaque retouche (#28257).
+
+    Cette lecture est celle du **Python** : `tokenize` y distingue le code
+    d'un commentaire. Hors Python (un script `.sh`), et quand `tokenize` ne
+    sait pas lire la source, la comparaison est **exacte** : le repli
+    ligne-a-ligne applique `strip()` a chaque ligne, et rendait identiques
+    deux documents dont une ligne differe par son indentation -- alors que
+    le shell imprime des octets differents (reserve du 26/11, #28259).
+    """
+    if not python:
+        return source
+    lignes = _lignes_avec_code(source)
+    if lignes is None:
+        # `tokenize` ne sait pas lire la source : on compare les octets.
+        return source
+    return "\n".join(lignes)
+
+
+def _code_du_script(identite: str) -> str:
+    """Le CODE du script nomme par une identite `<script>@<sha>`, ou "".
+
+    Le contenu est lu par `git cat-file` puis normalise : commentaires et
+    lignes vides retires pour le Python, comparaison exacte sinon. Un script
+    illisible (blob absent, source illisible) rend "" -- jamais de code a
+    moitie.
+    """
+    blob = _blob_du_script(identite)
+    if not blob:
+        return ""
+    code, out, _ = _run(("git", "cat-file", "blob", blob))
+    if code != 0:
+        return ""
+    script = identite.rsplit("@", 1)[0]
+    return _code_normalise(out, python=script.endswith(".py"))
+
+
+def empreinte_du_script(identite: str) -> str:
+    """sha256 du CODE du script nomme par une identite `<script>@<sha>`, ou "".
+
+    Meme grandeur que `instrument_inchange` (le code normalise), ecrite sous
+    une forme qui ne nomme AUCUN commit : une reference la declare une fois,
+    et la comparaison ne demande plus au depot que le script execute ait ce
+    code-la. Un code illisible rend "" -- jamais une empreinte fabriquee sur
+    un contenu a moitie lu.
+    """
+    code = _code_du_script(identite)
+    if not code:
+        return ""
+    return hashlib.sha256(code.encode("utf-8")).hexdigest()
+
+
+def instrument_inchange(identite: str, identite_reference: str) -> bool:
+    """Les deux identites designent-elles le MEME instrument (meme code) ?
+
+    L'egalite des shas est un PROXY de « meme instrument », et ce proxy se
+    casse a chaque fusion : une PR mergee en squash laisse sur `main` un sha
+    different de celui de sa branche, donc une reference qui declare le sha
+    de la branche n'est plus jamais comparable une fois mergee. C'est ce qui
+    a rendu `padding-nommage` `INSTRUMENT ILLEGIBLE` sur `main` (mesure du
+    2026-11-05, #24678) apres trois rebasages successifs -- et ce qui a fait
+    passer le controle pour vert, la constante de test recopiant la meme
+    identite que le registre.
+
+    L'egalite des BLOBS a le meme defaut, un cran plus bas : un COMMENTAIRE
+    retouche apres la declaration d'une reference suffisait a re-orpheliner
+    la reference au squash suivant, alors que l'instrument n'avait pas
+    change (mesure du 2026-11-23, #28257 : les blobs `ea8f8263` et
+    `c1697629` de `scripts/notebook_tools/inventory_notebook_names.py` ne
+    different que par des commentaires).
+
+    La grandeur qui compte est donc le CODE du script, commentaires et
+    lignes vides retires. Aucune presomption : un code illisible d'un des
+    deux cotes ne rend pas `True`.
+    """
+    if not identite or not identite_reference:
+        return False
+    code_reference = _code_du_script(identite_reference)
+    code_courant = _code_du_script(identite)
+    return bool(code_reference) and code_reference == code_courant
+
+
+def reference_comparable(commande, identite: str, ref: "Reference") -> bool:
+    """La reference est-elle comparable a la mesure du jour ?
+
+    Quatre voies, de la plus stricte a la plus toleree, aucune n'etant une
+    presomption :
+
+      1. egalite des identites -- le meme sha, donc le meme instrument ;
+      2. MEME EMPREINTE (`empreinte_du_script`), quand la reference en
+         declare une : le code execute est celui que la reference a nomme,
+         et aucun commit n'a a exister dans le clone. C'est la seule voie
+         qui tient sur `main` apres un squash date d'un autre jour que la
+         mesure ;
+      3. MEME SOURCE du script (`instrument_inchange`) : une fusion en
+         squash reecrit le sha sans changer le contenu -- tant que l'objet
+         de la branche est encore dans le clone ;
+      4. identite derivee a la FIN du jour de la reference (l'instrument tel
+         qu'il etait dans `main` ce jour-la).
+
+    Deux shas introuvables ne rendent jamais `True`.
+    """
+    if comparables(identite, ref.instrument):
+        return True
+    if ref.empreinte and empreinte_du_script(identite) == ref.empreinte:
+        return True
+    if instrument_inchange(identite, ref.instrument):
+        return True
+    if ref.mesure_le:
+        derivee = identite_instrument_a(commande, ref.mesure_le + "T23:59:59")
+        if derivee and (comparables(identite, derivee)
+                        or instrument_inchange(identite, derivee)):
+            return True
+    return False
 
 
 # ---------------------------------------------------------------------------
@@ -587,7 +1095,11 @@ def arbre_aligne(commande, rayon: str = "") -> tuple[bool, str]:
     travail, commits non compris) : c'est exactement ce que l'instrument
     lit. Comparer les SHA de HEAD et de la revision serait trop grossier
     — une branche de travail qui ne touche que des scripts diverge
-    aussi, alors que les carnets qu'elle mesure sont identiques.
+    aussi, alors que les carnets qu'elle mesure sont identiques. Les
+    divergences qui sont des gitlinks (mode 160000) sont exclues : le
+    depot parent ne contient pas les fichiers de ces sous-modules, et
+    `git ls-tree -r`/`git cat-file` de la revision nommee n'y accedent pas.
+    Les changements dans les fichiers suivis du rayon restent bloquants.
 
     Mesure (2026-10-31, meme `origin/main` = 6135a06, deux checkouts) :
     un checkout aligne rend **38** carnets `ambigu`, un checkout en retard
@@ -605,13 +1117,23 @@ def arbre_aligne(commande, rayon: str = "") -> tuple[bool, str]:
     if code != 0:
         return False, f"la revision nommee `{ref}` n'est pas lisible"
     divergents = [l.strip() for l in out.splitlines() if l.strip()]
-    if not divergents:
+    divergences_reelles = []
+    for chemin in divergents:
+        code, entree, _ = _run(("git", "ls-tree", ref, "--", chemin))
+        if code != 0:
+            return False, f"impossible de classifier la divergence `{chemin}` dans `{ref}`"
+        # ls-tree sans -r rend l'entree directe, dont le mode 160000
+        # distingue un gitlink du contenu versionne dans le depot parent.
+        if not any(l.split(maxsplit=1)[0] == "160000"
+                   for l in entree.splitlines() if l.strip()):
+            divergences_reelles.append(chemin)
+    if not divergences_reelles:
         return True, (f"l arbre local porte le meme contenu que `{ref}` "
-                      f"sur `{rayon}`")
+                      f"sur `{rayon}` (divergences de gitlinks exclues)")
     return False, (
         f"l arbre local ne porte pas le contenu de `{ref}` sur `{rayon}` "
-        f"({len(divergents)} fichier(s) divergent, dont "
-        f"`{divergents[0]}`) : l'instrument prend sa liste dans `{ref}` et "
+        f"({len(divergences_reelles)} fichier(s) divergent(s), dont "
+        f"`{divergences_reelles[0]}`) : l'instrument prend sa liste dans `{ref}` et "
         f"lit son contenu dans l'arbre local — les deux ne concordent "
         f"pas, et la valeur mesuree n'est pas celle de l'arbre nomme")
 
@@ -1375,7 +1897,7 @@ def mesurer_tout(registre: tuple[Entree, ...] = REGISTRE,
             # conditions decrirait un melange de deux arbres.
             non_comparable = f"mesure refusee : {motif_alignement}"
             ref = None
-        elif ref is not None and not comparables(identite, ref.instrument):
+        elif ref is not None and not reference_comparable(entree.commande, identite, ref):
             # La reference vient d'une publication qui n'a pas ete mesuree
             # par l'instrument courant : la comparer fabriquerait un verdict
             # qui ne dit rien du depot. Elle est refusee, et le motif est
@@ -1387,7 +1909,7 @@ def mesurer_tout(registre: tuple[Entree, ...] = REGISTRE,
                 f"l instrument courant est `{identite or 'instrument d identite inconnue'}`")
             ref = None
         if ref is None and aligne and entree.reference is not None:
-            if comparables(identite, entree.reference.instrument):
+            if reference_comparable(entree.commande, identite, entree.reference):
                 ref = entree.reference
                 origine_reference = "rebase"
             elif not non_comparable:

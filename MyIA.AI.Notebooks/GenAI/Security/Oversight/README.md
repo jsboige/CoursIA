@@ -1,0 +1,42 @@
+# Série Oversight — mesurer la surveillance d'un agent
+
+Cette série produit des **mesures** autour d'une question : que peut-on savoir,
+chiffrer, et anticiper de la capacité d'un système à superviser un agent ?
+Les carnets s'appuient sur le jeu de Nim modifié et les scénarios de R12
+(Engels et al., NeurIPS 2025, arXiv:2504.18530) tels qu'ils y sont définis ;
+chaque carnet porte sa propre méthodologie et ses propres sorties.
+
+## Comment lire ce README (Découverte)
+
+- **Vous voulez le cœur de la série** : lisez les carnets dans l'ordre indiqué — le carnet de tête établit la mesure, les suivants l'étendent, l'analysent ou la consolident.
+- **Vous venez pour la contre-mesure** : les deux derniers carnets forment une autre entrée dans la série, celle de la porte dérobée — elle se lit en parallèle, pas à la place.
+- **Vous cherchez la source canonique** : les références de R12 et les autres sources sont listées dans le [README de la section sécurité](../README.md).
+
+## Parcours principal (Découverte)
+
+| # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
+|---|---|---|---|---|
+| 1 | [Oversight-Scaling-Laws-Nim](Oversight-Scaling-Laws-Nim.ipynb) | Le carnet de tête : mesure empirique sur le jeu de Nim modifié, stratégie résolue par force brute, win rates contre un joueur parfait, fit des lois d'échelle. | Découverte | [GenAI Security](../README.md) |
+| 2 | [Oversight-Scaling-Laws-Analytics](Oversight-Scaling-Laws-Analytics.ipynb) | Étend le premier carnet en appliquant les formules analytiques de R12 sur un balayage paramétrique exhaustif. | Découverte | [GenAI Security](../README.md) |
+| 3 | [Oversight-Scaling-Laws-Statistics](Oversight-Scaling-Laws-Statistics.ipynb) | Le module statistique consolidé : validation de l'inversion Elo sur données contrôlées et consolidation des carnets antérieurs du parcours. | Découverte | [GenAI Security](../README.md) |
+| 4 | [Oversight-Scaling-Laws-Wargames](Oversight-Scaling-Laws-Wargames.ipynb) | Le scénario Wargames de R12, section 5, en simulation stochastique pure, sans LLM externe. | Découverte | [GenAI Security](../README.md) |
+| 5 | [Backdoor-Code-From-Scratch](Backdoor-Code-From-Scratch.ipynb) | L'autre face de la série : un pipeline de backdoor construit et mesuré de bout en bout. | Découverte | [GenAI Security](../README.md) |
+| 6 | [Backdoor-Dormant-Neurons](Backdoor-Dormant-Neurons.ipynb) | La porte dérobée par les poids : la reprogrammation d'un neurone dormant, mesurée de bout en bout (ASR, fuite, dérive bénigne). | Recherche | [GenAI Security](../README.md) |
+| 7 | [Backdoor-Detection-Spectral-Clustering](Backdoor-Detection-Spectral-Clustering.ipynb) | La détection de la porte par **activation** : signature spectrale (Tran) et clustering des activations (Chen) sur un petit classifieur de texte empoisonné, nettoyage et mesure multi-graine, limite du déclencheur paraphrasé. | Recherche | [GenAI Security](../README.md) |
+
+Chaque carnet porte, en fin de corps, sa ligne de navigation vers le précédent,
+cet index et le suivant.
+
+## Approfondissements (Découverte)
+
+Cette série ne porte aucun palier lettré : la gradation est portée par la numérotation du parcours principal, et la bifurcation « mesure de la surveillance / porte dérobée » par les axes frères de la section. Tout ce qui accompagne la lecture se trouve dans le [README de la section sécurité](../README.md) :
+
+- **les sources canoniques** de la série et leurs archives hors dépôt, dont R12 (Engels et al., *Scaling Laws For Scalable Oversight*) ;
+- **l'axe frère** : le contrôle par interprétabilité, mesuré de la même façon, dans [Control](../Control/README.md) ;
+- **la règle de lecture** des README de série, exposée à la racine du dépôt, dans [« Choisir sa vitesse de lecture »](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
+
+## Fichiers annexes
+
+Le dossier contient les caches d'exécution (`*.json`, `llm_cache/`) et les
+générateurs (`oversight_*_cachegen.py`) produits par les carnets : ils ne font
+pas partie de la lecture.

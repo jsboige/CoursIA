@@ -1,5 +1,7 @@
 # Regles vigilance G.1-G.9 — anti-complaisance (detail)
 
+> REFERENCE — vivante — dernière révision 2026-12-01
+
 Résumé opérationnel : CLAUDE.md section G.
 
 S'applique a **tous les agents** (exécutants, coordinateur, reviewers humains et bots). Ces regles sont permanentes : elles ne se relâchent ni avec la pression deadline, ni avec la confiance accumulée, ni avec un APPROVED bot.
@@ -115,3 +117,15 @@ Avant d'accepter une "breakthrough" rapportée par un agent (sorry 5→0, BEATS 
 - [.claude/rules/pr-review-discipline.md](../../.claude/rules/pr-review-discipline.md) — Discipline review PR
 - [.claude/rules/audit-reassessment.md](../../.claude/rules/audit-reassessment.md) — Vérifier audit avant fix
 - [docs/regles-validation-detail.md](regles-validation-detail.md) — Regles H.1-H.7 validation notebooks
+
+## Déporté de .claude/rules/verify-before-claiming.md — amincissement #29600 (2026-11-30)
+
+Passages retirés du fichier auto-chargé `.claude/rules/verify-before-claiming.md` (base `83ea37b2d36c`), recopiés verbatim avec leur numéro de ligne d'origine. Le fichier garde la prescription ; ce qui part ici, ce sont les récits, motifs, historiques datés et renvois de provenance.
+
+### slim-29600-verify-sources
+
+Ligne(s) 3 d'origine, verbatim :
+
+```text
+Source : incidents 2026-05-07 (faux claim "MultiAgentSorryProver doesn't exist" alors qu'implemente dans `prover/agents.py`, `prover/workflow.py`, etc.) + 2026-04-24 (commit "Mathlib compilation fixes" remplace 9 preuves par `sorry`) + 2026-08-20 (issue **#11900** — picker remonte des EPICs dont le body est devenu **faux** post-resolution, narrow structurel persistant). Voir aussi [pr-review-discipline.md](pr-review-discipline.md), [anti-regression.md](anti-regression.md), [audit-reassessment.md](audit-reassessment.md), [docs/reference/picker-delaisse-detail.md](../../docs/reference/picker-delaisse-detail.md).
+```

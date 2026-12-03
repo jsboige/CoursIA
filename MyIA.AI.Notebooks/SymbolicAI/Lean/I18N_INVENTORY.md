@@ -262,7 +262,7 @@ pattern sibling canonique.
 
 ### 7. `conway_lean` — EXCELLENT (82 % nominal, pédagogique 100 %) (gros volume) ↻08-28
 
-**Chemin** : `MyIA.AI.Notebooks/SymbolicAI/Lean/conway_lean/`
+**Chemin** : `MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/`
 
 **39 fichiers FR canoniques**, **32 fichiers EN siblings** (↻08-28).
 Le plus gros contributeur de lignes FR du repo. Lake
@@ -292,7 +292,7 @@ L'état « PARTIEL 60 % » du 07-15 (3 siblings + 15 markers inline) est **super
 
 ### 9. `grothendieck_lean` — EXCELLENT (98 %) ↻08-28
 
-**Chemin** : `MyIA.AI.Notebooks/SymbolicAI/Lean/grothendieck_lean/`
+**Chemin** : `MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/`
 
 **60 fichiers FR canoniques**, **59 fichiers EN siblings** (↻08-28 — l'expansion de
 l'hommage Grothendieck a plus que doublé le lake depuis le 14/07, et la bilinguisation
@@ -512,6 +512,6 @@ sudoku_lean: fr_files=4 en_files=4
 - [GameTheory/LEAN_INVENTORY.md](../../GameTheory/LEAN_INVENTORY.md) — version GameTheory
 - Issue [#4980](https://github.com/jsboige/CoursIA/issues/4980) — parente (open, tranche 1/3)
 - Issue [#1650](https://github.com/jsboige/CoursIA/issues/1650) — EPIC traduction multilingue
-- [`readme-french-first.md`](../../.claude/rules/readme-french-first.md) — convention sister `README.en.md`
+- [`readme-french-first.md`](../../../.claude/rules/readme-french-first.md) — convention sister `README.en.md`
 - PR #6048 (c.356 RepeatedGames root bilingue FR+EN) — convention ratifiée
 - PR #6040 (c.357 Lean regroupement SocialChoice) — multi-lib lean_lib pattern

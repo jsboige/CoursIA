@@ -1,3 +1,8 @@
+# GPU: RTX 3080 Ti (16GB) - GPU_PCI_INDEX 0. Convention #28423 :
+#      CUDA_DEVICE_ORDER=PCI_BUS_ID, index nvidia-smi (0 = 3080 Ti, 1 = 3090).
+#      Les cles GPU_DEVICE_ID, CUDA_VISIBLE_DEVICES et NVIDIA_VISIBLE_DEVICES du
+#      .env ne sont plus lues : elles portent l'ancienne convention d'index.
+# Partage la carte avec tts-api et le serveur d'embeddings (decision #28423, paragraphe 2).
 services:
   comfyui-qwen:
     image: python:3.11
@@ -8,15 +13,22 @@ services:
     # root-owned), installs gosu, then drops to uid 1000 (bonsai) before
     # launching the server. See entrypoint.sh privilege-drop block. (axe-2 #3164)
 
+    # Maintenance#303 bounds: the whole limits block moved from
+    # deploy.resources.limits to the service-level spellings (compose v5
+    # refuses to mix them, and deploy limits cannot express memory-swap).
+    # Result: --cpus=4 --memory=28g --memory-swap=28g --pids-limit=512. The 28g
+    # ceiling is unchanged. Only the GPU reservation stays under deploy.
+    cpus: '4'
+    mem_limit: 28g
+    memswap_limit: 28g
+    pids_limit: 512
+
     deploy:
       resources:
-        limits:
-          cpus: '4'
-          memory: 28G
         reservations:
           devices:
             - driver: nvidia
-              device_ids: ['${GPU_DEVICE_ID:-0}']
+              device_ids: ['${GPU_PCI_INDEX:-0}']
               capabilities: [gpu]
 
     # Shared memory for CUDA/PyTorch IPC. Default 64M causes OOM during Qwen
@@ -49,8 +61,9 @@ services:
         target: /entrypoint.sh
     
     environment:
-      - CUDA_VISIBLE_DEVICES=${CUDA_VISIBLE_DEVICES:-0}
-      - NVIDIA_VISIBLE_DEVICES=${NVIDIA_VISIBLE_DEVICES:-0}
+      - CUDA_DEVICE_ORDER=PCI_BUS_ID
+      - CUDA_VISIBLE_DEVICES=${GPU_PCI_INDEX:-0}
+      - NVIDIA_VISIBLE_DEVICES=${GPU_PCI_INDEX:-0}
       - PYTHONUNBUFFERED=1
       - PYTHONDONTWRITEBYTECODE=1
       # The server runs as uid 1000 (bonsai) after the entrypoint privilege
@@ -103,7 +116,7 @@ services:
     
     labels:
       - "com.myia.service=comfyui-qwen"
-      - "com.myia.gpu=rtx-3090"
+      - "com.myia.gpu=rtx-3080ti"
       - "com.myia.model=qwen-image-edit-2509"
       - "com.myia.phase=production-secure"
 
@@ -137,6 +150,11 @@ services:
     working_dir: /app
 
     command: ["python", "comfyui_idle_monitor.py"]
+
+    # Maintenance#303 bounds (sidecar).
+    mem_limit: 256m
+    memswap_limit: 256m
+    pids_limit: 64
 
     depends_on:
       comfyui-qwen:
