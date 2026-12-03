@@ -128,7 +128,7 @@ Le chaînage est : racines et automorphismes → correspondance avec les sous-gr
 
 **Lecture franche :** la sous-série `Galois` n'a qu'un objet, le problème inverse M₂₃, décliné en deux noyaux. Le capstone thématique n'a pas d'accès propre : l'escalier élémentaire P0–P1 est vide, et les carnets `Serre100` commencent à la factorisation et au Frobenius. Le README de `Galois` renvoie à un capstone MIMO : il ne remplace pas une introduction à la théorie de Galois.
 
-**Décisions de numérotation (03/12, RENUM — coordinateur ai-01) :** l'escalier s'encode dans les numéros de carnet. Le capstone actuel `GALOIS-01` (M₂₃) devient **`GALOIS-03`**, dernier palier ; les deux marches d'entrée créées à P0 et P1 (aujourd'hui `VIDE`) porteront **`GALOIS-01`** et **`GALOIS-02`**. Les marches P2–P3 réemploient les carnets `Serre100` (17, 18, 25), sans numéro `GALOIS`. Les cinq marches sont tracées en issues filles de #30001 : P0 #30144, P1 #30145, P2 #30146, P3 #30147, capstone #30148. La mesure ci-dessus reflète l'état de `main` (P0/P1 vides, capstone sous le nom `GALOIS-01`) ; la renumération et la création de P0/P1 s'exécuteront par les PRs de ces issues.
+**Numérotation prévue :** l'escalier s'encode dans les numéros de carnet. Le capstone actuel `GALOIS-01` (M₂₃) devient **`GALOIS-03`**, dernier palier ; les deux marches d'entrée créées à P0 et P1 (aujourd'hui `VIDE`) porteront **`GALOIS-01`** et **`GALOIS-02`**. Les marches P2–P3 réemploient les carnets `Serre100` (17, 18, 25), sans numéro `GALOIS`. Les cinq marches sont tracées en issues filles de #30001 : P0 #30144, P1 #30145, P2 #30146, P3 #30147, capstone #30148. La mesure ci-dessus reflète l'état de `main` (P0/P1 vides, capstone sous le nom `GALOIS-01`) ; la renumération et la création de P0/P1 s'exécuteront par les PRs de ces issues.
 
 ### 4. Algèbre linéaire
 
@@ -328,20 +328,21 @@ Les théories dont le **capstone n'a pas d'accès complet** sont donc : **théor
 
 ### Commandes de reproduction des comptes d'inventaire
 
-Ces commandes reproduisent les comptes **par sous-série**, indépendamment de la proposition de paliers :
+Ces commandes reproduisent les comptes **par sous-série**, indépendamment de la proposition de paliers. Elles se lancent depuis la racine du clone, à la révision mesurée ci-dessus ; y substituer `origin/main` donne les comptes courants :
 
 ```bash
+rev=1cdc867124f3
 for sous in Serre100 Analyse Riemann200 Grothendieck Geometry Noeuds Langlands Galois LINEAR; do
   printf '%s=' "$sous"
-  git -C d:/Dev/CoursIA-2 ls-tree -r --name-only origin/main \
+  git ls-tree -r --name-only "$rev" \
     -- "MyIA.AI.Notebooks/SymbolicAI/Lean/$sous" \
     | grep '\.ipynb$' | grep -v '_en\.ipynb$' | wc -l
 done
 ```
 
-Résultat à la révision mesurée :
+Résultat à la révision mesurée, comparé au compte de référence de l'Epic #30001 :
 
-| Sous-série | Compte mesuré | Ancre de l'Epic (02/12) | Écart |
+| Sous-série | Compte mesuré | Compte de référence | Écart |
 |---|---:|---:|---:|
 | Serre100 | 34 | 34 | 0 |
 | Analyse | 27 | 27 | 0 |
@@ -357,5 +358,5 @@ Résultat à la révision mesurée :
 Les comptes par palier proviennent de la table détaillée ci-dessus ; leur reproduction consiste à dédupliquer les chemins par théorie et à vérifier chaque chemin par :
 
 ```bash
-git -C d:/Dev/CoursIA-2 cat-file -e origin/main:'<chemin-du-carnet>'
+git cat-file -e 1cdc867124f3:'<chemin-du-carnet>'
 ```
