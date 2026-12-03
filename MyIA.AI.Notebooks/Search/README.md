@@ -51,6 +51,23 @@ flowchart LR
     E2 --> E5
 ```
 
+## Objectifs d'apprentissage — découverte
+
+À l'issue des cinq étapes, vous savez :
+
+1. **Formaliser** un problème réel en espace d'états `(S, s₀, A, T, G)` et choisir l'algorithme de recherche adapté ;
+2. **Comparer** recherche systématique (A\*), programmation par contraintes (CP-SAT) et métaheuristiques (GA, SA) sur un même problème — la série le fait plusieurs fois, dont le voyageur de commerce résolu quatre fois dans la partie 3 ;
+3. **Modéliser** un problème industriel en CSP — ordonnancement, tournées, emplois du temps — et le confier à OR-Tools CP-SAT, à Choco ou à un solveur SMT ;
+4. **Évaluer** les compromis garantie, performance et généralisation, et lire honnêtement ce qu'un solveur garantit ;
+5. **Combiner** des approches complémentaires — CP+SAT, LLM+CSP, MCTS avec apprentissage — quand aucune ne suffit seule.
+
+## Par où entrer selon votre profil — découverte
+
+- **Vous découvrez la recherche en IA** : [Search-01-StateSpace](Part1-Foundations/Search-01-StateSpace.ipynb), puis [Search-02-Uninformed](Part1-Foundations/Search-02-Uninformed.ipynb) et [Search-03-Informed](Part1-Foundations/Search-03-Informed.ipynb). C'est le socle commun : formalisation, exploration, A\*.
+- **Vous venez de la programmation par contraintes** : [CSP-01-Fundamentals-Python](Part2-CSP/CSP-01-Fundamentals-Python.ipynb) et [CSP-02-Consistency-Python](Part2-CSP/CSP-02-Consistency-Python.ipynb), puis les applications industrielles, [App-03-NurseScheduling-Python](Part3-Cas-pratiques/App-03-NurseScheduling-Python.ipynb) et [App-04-JobShopScheduling-Python](Part3-Cas-pratiques/App-04-JobShopScheduling-Python.ipynb).
+- **Vous préparez un entretien technique** : Search-01 à Search-03 (espaces d'états, BFS/DFS, A\*), [Search-06-AdversarialSearch](Part1-Foundations/Search-06-AdversarialSearch.ipynb) (Minimax, Alpha-Beta) et CSP-01 à CSP-02 (retour arrière, propagation) — les algorithmes les plus demandés.
+- **Vous voulez résoudre un problème industriel** : allez à l'application de votre domaine — App-03 et App-04 (ordonnancement), [App-13-TSP-Metaheuristics-Python](Part3-Cas-pratiques/App-13-TSP-Metaheuristics-Python.ipynb) et [App-17-VRP-Logistics-Python](Part3-Cas-pratiques/App-17-VRP-Logistics-Python.ipynb) (tournées), [App-05-Timetabling-Python](Part3-Cas-pratiques/App-05-Timetabling-Python.ipynb) (emplois du temps), [App-10-Portfolio-Python](Part3-Cas-pratiques/App-10-Portfolio-Python.ipynb) (allocation de portefeuille). Chaque application est autonome, avec ses prérequis dans le README de la [partie 3](Part3-Cas-pratiques/README.md).
+
 ## Approfondissements
 
 ### Les trois familles d'approches, et leur garantie
@@ -81,15 +98,32 @@ Deux lacs accompagnent la série ; leur inventaire tenu à jour est [LEAN_INVENT
 
 La double culture, simulation et preuve, se lit ainsi : les carnets Python montrent qu'une heuristique admissible *conduit* à l'optimum sur les instances essayées ; le lac formalise la borne en `f` qui rend cette garantie rigoureuse. [Search-09d-BeckFiala-Lean-Python](Part1-Foundations/Search-09d-BeckFiala-Lean-Python.ipynb) est le pont Python vers `discrepancy_lean`, avec CP-SAT en oracle exact.
 
+La cartographie inter-familles — un théorème-phare par série, avec son lac et le carnet qui l'enseigne — vit au hub central, dans [« Pont vers les Preuves Formelles »](../README.md#lean) ; cette page ne la recopie pas.
+
 ### Jumeaux C# et Rust
 
 La série n'est pas mono-langage. La plupart des étapes des parties 1 à 3 existent en version C# sous .NET Interactive, jumelle du carnet Python : même arc, mêmes problèmes, et de chaque côté un solveur reconnu plutôt qu'une réimplémentation simplifiée — OR-Tools CP-SAT, Choco par IKVM, GeneticSharp. Plusieurs étapes ont en outre un jumeau en Rust (kernel evcxr) ; la crate `cp_sat` y lie le moteur natif d'OR-Tools, ce qui suppose Linux ou WSL. La partie 4 est en C# par conception. Lire un carnet et son jumeau côte à côte compare les bibliothèques sur un même problème ; la table de parcours de chaque partie indique, étape par étape, les versions disponibles.
 
+Le levier .NET retenu dépend de la dépendance sous-jacente du carnet source :
+
+| Cible | Dépendance Python | Levier .NET |
+|-------|-------------------|-------------|
+| CSP-01, 02, 03, 04, 05, 07 | `ortools`, `python-constraint` | Choco-solver via IKVM |
+| CSP-06, CSP-08 | `ortools` | Google.OrTools NuGet natif (CP-SAT) |
+| CSP-09 (CSP distribués) | aucune | algorithme distribué de Yokoo (1992), écrit de bout en bout |
+| Search-09 (programmation linéaire) | `pulp` | Google.OrTools (`LinearSolver`, GLOP/CBC) |
+| Search-10 (automates symboliques) | `automata-lib`, z3-solver | `Microsoft.Z3` — union, intersection et complément vérifiés exacts |
+| Search-01 à 08 et 11 | stdlib, `networkx` | .NET Interactive pur, structures réécrites sans paquet |
+
+Le portage s'est fait une tranche par contribution — un carnet .NET exécuté de bout en bout avec ses exercices —, jamais en passe monolithique ; le suivi d'ensemble est l'EPIC [#4956](https://github.com/jsboige/CoursIA/issues/4956).
+
 ### Ponts vers les autres séries
 
-- **IA symbolique** — [SymbolicAI](../SymbolicAI/README.md) : les CSP y deviennent du *satisfiability solving* (Z3, SMT), et la modélisation par contraintes se généralise en raisonnement logique et en planification. [Search-10-SymbolicAutomata](Part1-Foundations/Search-10-SymbolicAutomata.ipynb) en pose le premier pont, avec des transitions qui sont des prédicats Z3.
+- **IA symbolique** — [SymbolicAI](../SymbolicAI/README.md) : les CSP y deviennent du *satisfiability solving* (Z3, SMT), et la modélisation par contraintes se généralise en raisonnement logique et en planification. [Search-10-SymbolicAutomata](Part1-Foundations/Search-10-SymbolicAutomata.ipynb) en pose le premier pont, avec des transitions qui sont des prédicats Z3 ; côté contraintes, [CSP-03-Advanced-Python](Part2-CSP/CSP-03-Advanced-Python.ipynb) mène au [cours Z3 et SMT](../SymbolicAI/SMT/Z3-API/README.md), [CSP-04-Scheduling-Python](Part2-CSP/CSP-04-Scheduling-Python.ipynb) aux [planners](../SymbolicAI/Planners/README.md) — PDDL, planification hiérarchique —, et [CSP-08-Temporal-Python](Part2-CSP/CSP-08-Temporal-Python.ipynb) à la planification temporelle.
+- **Du fondement à l'application** — [Search-08-DancingLinks](Part1-Foundations/Search-08-DancingLinks.ipynb) mène à [App-11-Picross-Python](Part3-Cas-pratiques/App-11-Picross-Python.ipynb) ; [Search-09-LinearProgramming](Part1-Foundations/Search-09-LinearProgramming.ipynb) à [CSP-05-Optimization-Python](Part2-CSP/CSP-05-Optimization-Python.ipynb), puis à [App-10-Portfolio-Python](Part3-Cas-pratiques/App-10-Portfolio-Python.ipynb).
 - **Jeux et apprentissage** — [GameTheory](../GameTheory/README.md) reprend la recherche adversariale sous l'angle de la théorie des jeux ; les carnets de la partie 3 sur le Puissance 4 y renvoient.
-- **Puzzles combinatoires** — [Sudoku](../Sudoku/README.md) applique les Dancing Links et les automates symboliques à une famille de puzzles concrets.
+- **Apprentissage par renforcement** — [RL](../RL/README.md) reprend MCTS et l'architecture AlphaGo (MCTS + DQN) sous l'angle de l'apprentissage, là où Search-07 les présente comme recherche.
+- **Puzzles combinatoires** — [Sudoku](../Sudoku/README.md) applique les Dancing Links et les automates symboliques à une famille de puzzles concrets ; [Sudoku-02-DancingLinks](../Sudoku/Sudoku-02-DancingLinks-Python.ipynb) est la contrepartie directe de Search-08.
 - **Pratique du pont LLM + CSP** — [CSP-06-Hybridization-Python](Part2-CSP/CSP-06-Hybridization-Python.ipynb) : comment un modèle de langage peut amorcer un solveur par contraintes, et où l'hybridation gagne ou perd face au CP-SAT pur.
 - **Activité de vulgarisation** — [Exploration : cannibales et missionnaires](../GenAI/activites/Activites-Vulgarisation.md#1-exploration--cannibales-et-missionnaires) met la modélisation d'états et l'arbre d'exploration en situation de jeu d'équipe.
 
@@ -101,7 +135,7 @@ Chaque partie a son propre README : ouverture, table de parcours avec prérequis
 
 ### Partie 1 — fondements de la recherche (`Part1-Foundations/`)
 
-Comment passer d'une énumération exhaustive à une exploration intelligemment guidée ? La partie couvre les trois grands paradigmes de la recherche — systématique, locale, évolutive —, ajoute la recherche dans les jeux, et referme sur les métaheuristiques comparées sur des bancs communs. Trois extensions complètent le panorama : la couverture exacte et les Dancing Links de Knuth, la programmation linéaire avec PuLP, les automates symboliques dont les transitions sont des prédicats Z3. Les extensions lettrées creusent chaque palier : recherche continue par RRT, bases de motifs, optimalité de A\*, Limited Discrepancy Search, discrépance combinatoire. Entrée : [Search-01-StateSpace](Part1-Foundations/Search-01-StateSpace.ipynb) ; table et prérequis dans le [README de la partie 1](Part1-Foundations/README.md).
+Comment passer d'une énumération exhaustive à une exploration intelligemment guidée ? La partie couvre les trois grands paradigmes de la recherche — systématique, locale, évolutive —, ajoute la recherche dans les jeux, et referme sur les métaheuristiques comparées sur des bancs communs. Trois extensions complètent le panorama : la couverture exacte et les Dancing Links de Knuth, la programmation linéaire avec PuLP, les automates symboliques dont les transitions sont des prédicats Z3. Les extensions lettrées creusent chaque palier : [recherche continue par RRT](Part1-Foundations/Search-02d-RRT-Recherche-Continue.ipynb) et son [jumeau C#](Part1-Foundations/Search-02d-RRT-Recherche-Continue-CSharp.ipynb), bases de motifs, optimalité de A\*, Limited Discrepancy Search, discrépance combinatoire. Entrée : [Search-01-StateSpace](Part1-Foundations/Search-01-StateSpace.ipynb) ; table et prérequis dans le [README de la partie 1](Part1-Foundations/README.md).
 
 ### Partie 2 — programmation par contraintes (`Part2-CSP/`)
 
@@ -119,7 +153,11 @@ Le versant .NET de la série. Elle reconstruit les métaheuristiques publiées �
 
 La frontière entre le cours et la recherche : des carnets qui ne traitent pas un problème classique pour l'apprendre — ils **auditent une garantie** (vérifier empiriquement ce qu'un solveur ou un théorème récent autorise réellement à affirmer) ou **distillent un preprint** (rendre opérable un résultat publié). Chaque carnet confronte une affirmation récente à un oracle indépendant, un certificat ou un témoin vérifiable à la main, et rapporte un verdict honnête : garantie établie, écart mesuré, ou non comparable. Entrée : [Frontieres-01-EdgeColoring-Tutte-Python](Part5-Frontieres/Frontieres-01-EdgeColoring-Tutte-Python.ipynb).
 
-## Installation
+### Autres fichiers du dossier
+
+Autour des cinq parties, le dossier de la série porte `requirements.txt` (les dépendances des carnets), `search_helpers.py` (les utilitaires partagés, couverts par `tests/`), `index.qmd` (la page d'entrée Quarto), `LEAN_INVENTORY.md` (l'inventaire des lacs) et le sous-module `MetaGeneticSharp/` que consomme la partie 4 ; `assets/` porte les figures des README, et `_archive/` deux carnets racine historiques, remplacés par Search-02/03 et CSP-01.
+
+## Prérequis et installation
 
 ### Python
 
@@ -128,6 +166,8 @@ python -m venv venv
 # Ou : conda create -n search python=3.10
 pip install -r requirements.txt
 ```
+
+Python 3.10 ou plus récent. `requirements.txt` porte les bibliothèques des carnets — OR-Tools, Z3, python-constraint, DEAP, PyGAD, MEALPy, NetworkX, automata-lib, PuLP, cvxpy — et le paquet Python `graphviz` suppose l'exécutable Graphviz installé.
 
 Les carnets Python s'exécutent avec le kernel `python3`. MiniZinc, utilisé par les carnets App-08 de la partie 3, demande l'installation de l'IDE [MiniZinc](https://www.minizinc.org/software.html) (le solveur Gecode est inclus) puis `pip install minizinc` ; il n'y a pas de wheel pip sous Windows.
 
@@ -149,10 +189,10 @@ Les deux carnets câblés sur les lacs utilisent le kernel `lean4-wsl` ; chaque 
 
 | Symptôme | Piste |
 |----------|-------|
-| `import ortools` échoue | Installer `ortools` dans l'environnement du kernel ; vérifier que `jupyter kernelspec list` désigne bien cet interpréteur. |
+| `import ortools` échoue | Installer `ortools` dans l'environnement du kernel ; vérifier que `jupyter kernelspec list` désigne bien cet interpréteur. Si aucune wheel pip ne s'installe, `conda install -c conda-forge ortools-python`. |
 | Le kernel `.net-csharp` est absent | `dotnet tool install --global Microsoft.dotnet-interactive`, puis `dotnet interactive jupyter install`. |
-| DEAP ou PyGAD ne s'importent pas | Installer `deap` ou `pygad` dans l'environnement du kernel ; un conflit de NumPy se règle par la mise à jour conjointe. |
-| CP-SAT est lent | Borner le temps (`max_time_in_seconds`), préférer les contraintes globales aux contraintes binaires équivalentes, laisser plusieurs workers (`num_workers`). |
+| DEAP ou PyGAD ne s'importent pas | Installer `deap` ou `pygad` dans l'environnement du kernel ; un conflit de NumPy se règle par la mise à jour conjointe. MEALPy (Search-11) tire beaucoup de dépendances : un environnement dédié évite les conflits. |
+| CP-SAT est lent | Borner le temps (`max_time_in_seconds`), préférer les contraintes globales aux contraintes binaires équivalentes, laisser plusieurs workers (`num_workers`) ; sur un problème NP-difficile sous limite de temps, la recherche à grand voisinage (LNS) est décrite dans le [CP-SAT Primer](https://d-krupke.github.io/cpsat-primer/). |
 | MiniZinc introuvable | Installer l'IDE depuis [minizinc.org](https://www.minizinc.org/software.html), puis `pip install minizinc`. |
 
 ## Concepts clés
