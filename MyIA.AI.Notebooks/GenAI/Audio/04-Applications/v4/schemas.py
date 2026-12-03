@@ -327,6 +327,12 @@ class TTSResult(BaseModel):
     # The seed the runtime reports (e.g. the ZONOS3 X-Seed header); None when
     # the engine reports none — never a substituted value (acceptance #6).
     seed: int | None = None
+    # The engine that rendered this segment (#19694): one of "qwen_voicedesign",
+    # "cosyvoice3", "customvoice", "zonos3", "audiocpp", "fishaudio". On a failed
+    # segment it names the engine that was last tried, so a run report reads
+    # which engine failed without replaying the dispatch. "" only for a result
+    # written before the field existed.
+    engine: str = ""
     status: str = "pending"
     whisper_wer: float = -1.0
     attempts: int = 0

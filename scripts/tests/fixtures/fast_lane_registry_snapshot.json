@@ -269,6 +269,37 @@
    "commenters": []
   },
   {
+   "name": "check-nav-coverage (advisory, #24224)",
+   "argv": [
+    "python",
+    "scripts/notebook_tools/check_notebook_nav_coverage.py",
+    "--check",
+    "--quiet",
+    "--diff-base",
+    "{base_ref}"
+   ],
+   "source": "notebook-nav-coverage-advisory.yml",
+   "paths": [
+    "**/*.ipynb",
+    "scripts/notebook_tools/check_notebook_nav_coverage.py",
+    "scripts/tests/baseline_nb_nav_coverage.json",
+    ".github/workflows/notebook-nav-coverage-advisory.yml"
+   ],
+   "blocking": false,
+   "needs_base": true,
+   "diff_bounded": true,
+   "delta_argv": [],
+   "swap_paths": [],
+   "iterates_paths": false,
+   "absorbed": true,
+   "shadow_reason": "",
+   "warn_rc": [],
+   "fail_on_all_warn": false,
+   "iterate_paths": [],
+   "pre_argv": [],
+   "commenters": []
+  },
+  {
    "name": "Audit README -> .ipynb links",
    "argv": [
     "python",
@@ -552,8 +583,8 @@
    "delta_argv": [],
    "swap_paths": [],
    "iterates_paths": false,
-   "absorbed": false,
-   "shadow_reason": "phase pilote #11835, garde natif : aucun workflow d'origine, donc aucun autre emetteur du nom de check-run. Critere de bascule : absorber (convention des tranches depuis TRANCHE8).",
+   "absorbed": true,
+   "shadow_reason": "",
    "warn_rc": [],
    "fail_on_all_warn": false,
    "iterate_paths": [],
@@ -3521,6 +3552,7 @@
     "docs/curriculum/taxonomy/**",
     "docs/curriculum/prerequis.qmd",
     "scripts/curriculum/generate_prereq_map.py",
+    "scripts/curriculum/prereq_map_derive.py",
     "scripts/curriculum/tests/test_generate_prereq_map.py",
     "scripts/ci/fast_lane.py",
     "scripts/ci/fast_lane_registry.py"
@@ -3532,6 +3564,37 @@
    "swap_paths": [],
    "iterates_paths": false,
    "absorbed": true,
+   "shadow_reason": "",
+   "warn_rc": [],
+   "fail_on_all_warn": false,
+   "iterate_paths": [],
+   "pre_argv": [],
+   "commenters": []
+  },
+  {
+   "name": "curriculum-density-advisory",
+   "argv": [
+    "python",
+    "scripts/notebook_tools/curriculum_taxonomy.py",
+    "--check-density"
+   ],
+   "source": "(garde natif de la voie rapide : aucun workflow d'origine)",
+   "paths": [
+    "docs/curriculum/taxonomy/**",
+    "scripts/notebook_tools/curriculum_taxonomy.py",
+    "scripts/notebook_tools/curriculum_taxonomy_survey.py",
+    "scripts/tests/test_curriculum_taxonomy_density_check.py",
+    "scripts/tests/test_curriculum_taxonomy_bridges.py",
+    "scripts/ci/fast_lane.py",
+    "scripts/ci/fast_lane_registry.py"
+   ],
+   "blocking": false,
+   "needs_base": false,
+   "diff_bounded": false,
+   "delta_argv": [],
+   "swap_paths": [],
+   "iterates_paths": false,
+   "absorbed": false,
    "shadow_reason": "",
    "warn_rc": [],
    "fail_on_all_warn": false,
@@ -3688,6 +3751,7 @@
    "source": "(garde natif de la voie rapide : aucun workflow d'origine)",
    "paths": [
     "MyIA.AI.Notebooks/**/*-Rust.ipynb",
+    "$rust_conformance_twin_paths",
     "scripts/notebook_tools/rust_conformance.d/**",
     "scripts/notebook_tools/check_rust_conformance.py",
     "scripts/tests/test_check_rust_conformance.py",
@@ -3706,6 +3770,70 @@
    "fail_on_all_warn": false,
    "iterate_paths": [],
    "pre_argv": [],
+   "commenters": []
+  }
+ ],
+ "TRANCHE59": [
+  {
+   "name": "Prose walls census (advisory, non-blocking)",
+   "argv": [
+    "python",
+    "scripts/notebook_tools/check_prose_walls.py",
+    "--all",
+    "--json"
+   ],
+   "source": "(garde natif de la voie rapide : aucun workflow d'origine)",
+   "paths": [
+    "MyIA.AI.Notebooks/**/*.ipynb",
+    "scripts/notebook_tools/check_prose_walls.py",
+    "scripts/notebook_tools/tests/test_check_prose_walls.py",
+    "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/tranche59.yaml"
+   ],
+   "blocking": false,
+   "needs_base": false,
+   "diff_bounded": false,
+   "delta_argv": [],
+   "swap_paths": [],
+   "iterates_paths": false,
+   "absorbed": false,
+   "shadow_reason": "",
+   "warn_rc": [],
+   "fail_on_all_warn": false,
+   "iterate_paths": [],
+   "pre_argv": [],
+   "commenters": []
+  }
+ ],
+ "TRANCHE60": [
+  {
+   "name": "Extraction orphans (base vs PR)",
+   "argv": [
+    "python",
+    "scripts/ci/check_extraction_orphans.py",
+    "--base",
+    "{base_ref}",
+    "--head",
+    "HEAD"
+   ],
+   "source": "(garde natif de la voie rapide : aucun workflow d'origine)",
+   "paths": [],
+   "blocking": true,
+   "needs_base": true,
+   "diff_bounded": true,
+   "delta_argv": [],
+   "swap_paths": [],
+   "iterates_paths": false,
+   "absorbed": true,
+   "shadow_reason": "",
+   "warn_rc": [],
+   "fail_on_all_warn": false,
+   "iterate_paths": [],
+   "pre_argv": [
+    "python",
+    "scripts/ci/check_extraction_orphans.py",
+    "--self-test"
+   ],
    "commenters": []
   }
  ]

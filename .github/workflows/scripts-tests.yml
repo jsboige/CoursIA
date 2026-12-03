@@ -76,6 +76,10 @@ on:
       - 'MyIA.AI.Notebooks/GenAI/Audio/04-Applications/v4/tests/test_narration.py'
       # #19694 route Fish via audio.cpp (mirror of the push path above).
       - 'MyIA.AI.Notebooks/GenAI/Audio/04-Applications/v4/tests/test_p5_audiocpp_fish_route.py'
+      # #11556 canal de negociation de capacites (cote agent) : le temoin
+      # croise port Python <-> implementation du fork.
+      - 'MyIA.AI.Notebooks/GenAI/Vibe-Coding/Claudish/notebooks/helpers/claudish_needs.py'
+      - 'MyIA.AI.Notebooks/GenAI/Vibe-Coding/Claudish/notebooks/helpers/test_claudish_needs.py'
       # #11835 no-op guard (mirror of the push path above).
       - '.github/workflows/pr-gate-rerun.yml'
       # Mirror the push path above so fork workflow-only PRs execute the policy.
@@ -335,7 +339,9 @@ jobs:
         shell: bash
         run: |
           df -h / /tmp
-          du -sh ~/.local/state/CoursIA 2>/dev/null || true
+          # #29460 : borne a 30 s. Le 30/11 sur myia-ai-01-linux-main-1,
+          # ce `du` sur 14 Go a coute 6 min 04 s du budget de 44 min.
+          timeout 30 du -sh ~/.local/state/CoursIA 2>/dev/null || echo "du : borne de 30 s atteinte ou repertoire absent"
 
       # ------------------------------------------------------------------
       # HEAL (#15387) : le pool self-hosted REUTILISE le work dir entre jobs.
@@ -531,9 +537,16 @@ jobs:
       # de ~610 Mo par ref de PR (mesure 2026-11-21 : 6.1 Go du
       # quota de 10 Go, dont 5.3 Go de duplication pure) et
       # evictait les caches lake-* en quelques heures.
+      # #29460 : le telechargement d'un segment est borne a 3 min (defaut
+      # 10). Le 30/11, ~1 Go a 0,7 Mo/s a dure 10 min avant d'etre abandonne
+      # en cache manque ; l'installation pip sans cache prend ~20 s ici.
+      # Un segment abandonne reste un cache manque : la cle primaire est
+      # toujours rendue, l'etape de sauvegarde garde une cle valide.
       - name: Restore pip cache
         id: pip-cache
         uses: actions/cache/restore@v4
+        env:
+          SEGMENT_DOWNLOAD_TIMEOUT_MINS: '3'
         with:
           path: ~/.cache/pip
           key: pip-${{ runner.os }}-py${{ steps.py.outputs.python-version }}-${{ hashFiles('**/requirements.txt') }}
@@ -887,8 +900,12 @@ jobs:
             MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_prover_reverify_forces_compile.py \
             MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_prover_persist_organ_refused.py \
             MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_structural_proof_gate.py \
+            MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_mathlib_index.py \
             MyIA.AI.Notebooks/GenAI/Audio/04-Applications/v4/prosody_lab/test_bake_bank.py \
+            MyIA.AI.Notebooks/GenAI/Vibe-Coding/Claudish/notebooks/helpers/test_claudish_needs.py \
             MyIA.AI.Notebooks/GameTheory/gateway/test_openspiel_cfr_core.py \
+            MyIA.AI.Notebooks/RL/gateway/test_mdp_policy_iteration_core.py \
+            MyIA.AI.Notebooks/RL/gateway/test_mdp_value_iteration_core.py \
             MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/gateway/test_z3_sudoku_core.py \
             MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/gateway/test_run_gateway.py \
             MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/gateway/test_flagship_endpoint.py \

@@ -26,9 +26,9 @@ prérequis) se propage au prochain rendu du site, sans retouche de cette page.
 - L'arête est **dérivée, pas déclarée** : elle existe parce qu'une notion citée
   dans B référence comme prérequis une notion citée dans A. Les références non
   résolues sont comptées sous la carte plutôt que silencieusement ignorées.
-- La série pilote est **Z3-Linq2Z3**, la seule dont la taxonomie couvre
-  aujourd'hui l'inventaire réel de ses carnets — la table « Couverture des
-  séries » mesure l'état des autres contre le disque.
+- La série pilote est **Z3-Linq2Z3**. La table « Couverture des séries »,
+  plus bas, mesure chaque série — la pilote comprise — contre l'inventaire
+  réel du disque.
 
 ## Carte — Z3-Linq2Z3 (série pilote)
 
@@ -196,22 +196,45 @@ site, et la garde de fraîcheur de la PR compare le reste de la page.
 
 | Série | Notions citées | Carnets cités / réels | Couverture |
 |---|---|---|---|
-| BioMedecine | 47 / 47 | 3 / 5 | 60 % |
+| BioMedecine | 47 / 47 | 3 / 7 | 42 % |
 | Compression | 136 / 136 | 21 / 24 | 87 % |
-| GameTheory | 182 / 182 | 50 / 234 | 21 % |
+| GameTheory | 182 / 182 | 50 / 237 | 21 % |
 | IIT | 28 / 28 | 10 / 129 | 7 % |
 | Planners | 111 / 111 | 26 / 31 | 83 % |
-| Probas | 135 / 135 | 32 / 99 | 32 % |
-| Search | 121 / 121 | 26 / 210 | 12 % |
-| SymbolicAI (`semanticweb`) | 23 / 23 | 8 / 33 | 24 % |
+| Probas | 135 / 135 | 32 / 101 | 31 % |
+| Search | 121 / 121 | 26 / 217 | 11 % |
+| SymbolicAI (`semanticweb`) | 23 / 23 | 8 / 34 | 23 % |
 | SymbolicAI (`tweety`) | 21 / 21 | 5 / 39 | 12 % |
-| Z3-Linq2Z3 *(pilote)* | 227 / 227 | 20 / 73 | 27 % |
+| Z3-Linq2Z3 *(pilote)* | 227 / 227 | 20 / 20 | complète |
+
+
+Notes de mesure : `z3-linq2z3` : 1 carnet(s) cité(s) rangé(s) hors du dossier de la série (`MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API`), compté(s) à part — le dossier hôte n'entre pas dans l'inventaire.
 
 <!-- COVERAGE-INVENTAIRE-DISQUE:END -->
 
 ## Liens inter-séries
 
-Aucune arête inter-séries dans la taxonomie aujourd'hui : les prérequis
-référencés résolvent tous dans leur série d'origine. Dès que la densification
-conceptuelle (#26646) croise les séries, les liens apparaissent ici
-automatiquement — cette section, comme la carte, est régénérée.
+Deux relations franchissent une frontière de série, et la carte publie les
+deux, mesurées à la génération : un **prérequis** dont la notion appartient à
+une autre série (une arête), ou une **notion** enseignée ou alignée de part et
+d'autre (un pont de notion). Le compte suit la taxonomie, pas un dessin.
+
+### Arêtes de prérequis inter-séries
+
+Aucune : sur 1346 référence(s) de prérequis lue(s), 0 non résolue(s), aucune ne résout dans une autre série —
+les prérequis référencés restent tous dans leur série d'origine.
+
+### Notions qui relient les séries
+
+1 pont(s) de notion mesuré(s) à la génération : une notion
+citée dans un carnet d'une autre série.
+
+| Notion | Série de la notion | Série du carnet | Carnet | Cellules |
+|---|---|---|---|---|
+| Recherche en largeur (BFS) | Search | Planners | [Planners-03-State-Space-Python.ipynb](../../MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-Python.html) | `cell-10`, `cell-11` |
+
+1 alignement(s) déclaré(s) entre séries :
+
+| Notion | Série | Notion alignée | Série | Alignement |
+|---|---|---|---|---|
+| Recherche en largeur (BFS) | Search | Recherche en largeur (BFS) | Planners | exact |

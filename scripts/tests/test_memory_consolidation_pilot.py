@@ -26,7 +26,9 @@ dans le document. Ces tests verrouillent ce contrat :
   9. **octets** — la lecture d'un fichier preserve les fins de ligne : un
      corps ecrit sous Windows (CRLF) doit rester identique a son sha256 ;
  10. **artefact publie** — le rapport ne depend pas de la machine qui l'a
-     produit, et nomme sur disque le fichier qui le contient.
+     produit, et nomme sur disque le fichier qui le contient ;
+ 11. **publication** — la provenance publiee ne retient que la *forme* de la
+     requete : une adresse de proxy ecrite par un lanceur n'est pas republiee.
 
 Le document de test est une **synthese** : deux sources, trois taches, deux
 items. Il reproduit la structure du document scelle, pas son contenu.
@@ -714,6 +716,18 @@ def test_score_refuse_un_prompt_absent(passe) -> None:
     assert "absent" in rapport["refus"]
 
 
+def test_le_refus_de_notation_porte_la_portee_du_drapeau(passe) -> None:
+    """La branche qui ecrit un rapport de REFUS produit elle aussi un fichier
+    machine-lisible : il porte la portee, comme la sortie G0, pour qu'un
+    `promotion: false` ne se lise jamais comme une portee absente."""
+    (passe.run_dir / "prompt_C.md").unlink()
+    rapport = mcp._score(passe.run_dir, passe.racine, passe.protocole, True)
+    assert "absent" in rapport["refus"]
+    ecrit = json.loads((passe.run_dir / "report.json").read_text(encoding="utf-8"))
+    assert ecrit["promotion"] is False
+    assert ecrit["promotion_portee"] == "critere_du_scelle"
+
+
 def test_score_refuse_un_bras_anterieur_a_son_prompt(passe) -> None:
     """Le prompt est reecrit apres le bras : le bras ne peut pas en venir."""
     mcp._ecrire(passe.run_dir / "prompt_C.md",
@@ -803,6 +817,46 @@ def test_score_lit_les_timings_du_lanceur(passe) -> None:
     assert rapport["bras"]["C"]["temps_s"] == 12.0
     assert rapport["bras"]["D"]["temps_s"] is None
     assert "partiel" in rapport["timings"]["lecture"]
+
+
+def test_provenance_publiee_ne_retenit_pas_l_adresse_du_proxy(passe) -> None:
+    """Une adresse de proxy ecrit par un lanceur ne se recopie pas dans
+    l'artefact publie : seule la forme de la requete est publiee, comme pour
+    le rendu des sorties."""
+    meta = {
+        "modele_servi": "un-modele",
+        "duree_s": 12.0,
+        "requete": {
+            "messages": [{"role": "user", "content": "une consigne"}],
+            "system": "les regles du protocole",
+            "tools": [],
+            "max_tokens": 900,
+            "base_url": "http://127.0.0.1:3000",
+        },
+    }
+    mcp._ecrire(passe.run_dir / "arm_B.meta.json",
+                json.dumps(meta, ensure_ascii=False))
+    rapport = mcp._score(passe.run_dir, passe.racine, passe.protocole, True)
+    requete = rapport["provenance"]["B"]["requete"]
+    assert "base_url" not in requete
+    assert set(requete) == {"messages", "system", "tools", "max_tokens"}
+    # le reste des metadonnees de production est publie tel quel
+    assert rapport["provenance"]["B"]["modele_servi"] == "un-modele"
+
+
+def test_provenance_publiee_ne_contient_une_adresse_pour_aucun_bras(passe) -> None:
+    """Le controle porte sur les trois bras : un seul bras nettoye laisserait
+    passer l'adresse par un autre."""
+    for bras in ("B", "C", "D"):
+        meta = {"modele_servi": "un-modele",
+                "requete": {"messages": [], "base_url": "http://127.0.0.1:3000"}}
+        mcp._ecrire(passe.run_dir / f"arm_{bras}.meta.json",
+                    json.dumps(meta, ensure_ascii=False))
+    rapport = mcp._score(passe.run_dir, passe.racine, passe.protocole, True)
+    for bras in ("B", "C", "D"):
+        requete = rapport["provenance"][bras]["requete"]
+        assert "base_url" not in requete
+        assert "127.0.0.1" not in json.dumps(rapport["provenance"][bras])
 
 
 def test_chemin_du_document_publie_ne_depend_pas_de_la_machine(passe) -> None:

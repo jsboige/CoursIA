@@ -570,7 +570,7 @@ def _run_main_auto(pr_rows, extra, argv=()):
     with mock.patch("pr_gate_missing.ensure_label", lambda *a, **k: None), \
          mock.patch("pr_gate_missing.list_open_prs", lambda repo: rows), \
          mock.patch("pr_gate_missing.labeled_prs", lambda repo, label: {}), \
-         mock.patch("pr_gate_missing.enrich_candidate", lambda repo, n: extra), \
+         mock.patch("pr_gate_missing.enrich_candidate", lambda repo, n: extra(n) if callable(extra) else extra), \
          mock.patch("pr_gate_missing.existing_comment", lambda repo, n: None), \
          mock.patch("pr_gate_missing.apply_label"), \
          mock.patch("pr_gate_missing.post_comment"), \
@@ -595,6 +595,32 @@ def test_retarget_cause_dispatches_the_absent_aggregation():
     assert dispatched[0][0][2] == "pr-gate-rerun.yml"
     flat = " ".join(dispatched[0][0])
     assert "pr_number=16574" in flat and "head_sha=" + "b" * 40 in flat
+
+
+def test_bot_cause_dispatches_the_absent_aggregation():
+    # #28962 : la PR de livraison du catalogue est un PR bot poussee chaque
+    # jour par catalog-cron ; sans dispatch elle reste sans gate jusqu'a ce
+    # qu'une lane le fasse a la main (15 h mesurees sur #29482).
+    row = classify_input(29482, "main", False, "github-actions[bot]", _codeql_only_rollup())
+    extra = {"mergeable_state": "clean", "head_sha": "d" * 40,
+             "head_subject": "chore(catalog): scheduled auto-regenerate",
+             "base_changed_at": None, "last_pr_run_at": None}
+    rc, write = _run_main_auto([row], extra)
+    assert rc == 0
+    dispatched = [a for a, _ in write.call_args_list
+                  if a[0][:2] == ["workflow", "run"]]
+    assert len(dispatched) == 1, write.call_args_list
+    flat = " ".join(dispatched[0][0])
+    assert "pr-gate-rerun.yml" in flat and "pr_number=29482" in flat
+
+
+def test_bot_remedy_names_the_automatic_catchup():
+    remedy = remediation_for("bot", "auteur github-actions[bot]")
+    assert "Rattrapage automatique" in remedy
+    assert "pr-gate-rerun.yml" in remedy
+    assert "#29482" in remedy
+    # L'ancienne prescription, inversee par la mesure, est partie.
+    assert "merge admin" not in remedy
 
 
 def test_non_retarget_causes_never_dispatch():
@@ -648,3 +674,68 @@ def test_auto_remediation_is_capped_per_pass():
     dispatched = [a for a, _ in write.call_args_list
                   if a[0][:2] == ["workflow", "run"]]
     assert len(dispatched) == MAX_AUTO_REMEDIATE
+
+
+def test_auto_remediation_cap_is_shared_by_retarget_and_bot():
+    from pr_gate_missing import MAX_AUTO_REMEDIATE
+
+    rows = [classify_input(16000 + i, "main", False,
+                           "github-actions[bot]" if i % 2 else "jsboige",
+                           _codeql_only_rollup())
+            for i in range(MAX_AUTO_REMEDIATE + 3)]
+    extras = {16000 + i: (_retarget_extra() if i % 2 == 0 else
+              {**_retarget_extra(), "base_changed_at": None})
+              for i in range(len(rows))}
+    rc, write = _run_main_auto(rows, extras.__getitem__)
+    assert rc == 0
+    dispatched = [args[0] for args, _ in write.call_args_list
+                  if args[0][:2] == ["workflow", "run"]]
+    assert len(dispatched) == MAX_AUTO_REMEDIATE
+    dispatched_text = [" ".join(args) for args in dispatched]
+    assert any("pr_number=16000" in args for args in dispatched_text)
+    assert any("pr_number=16001" in args for args in dispatched_text)
+    assert not any(f"pr_number={16000 + MAX_AUTO_REMEDIATE}" in args
+                   for args in dispatched_text)
+
+
+def test_fork_pr_is_skipped_at_collection_and_never_labelled(capsys):
+    """#28872 : une PR venue d'un fork ne recoit ni label, ni commentaire,
+    ni dispatch -- ses gardes ont un sens sur la PR interne qui la reintegre.
+    L'exclusion a lieu a la collecte (pas d'appel /check-runs) et reste
+    visible par un compteur."""
+    def fake_rows(args):
+        if "/check-runs" in args[1]:
+            return []  # porte absente : sans le filtre, ce serait `missing`
+        return [_collector_row(28184), {**_collector_row(7), "fork": True},
+                _collector_row(9)]
+    calls = []
+    with mock.patch("pr_gate_missing._gh_rows",
+                    lambda a: (calls.append(a), fake_rows(a))[1]):
+        rows = list_open_prs("jsboige/CoursIA")
+    assert [r["number"] for r in rows if not r.get("fork")] == [28184, 9]
+    assert [r["number"] for r in rows if r.get("fork")] == [7]
+    # aucune jambe /check-runs pour le fork
+    assert not [a for a in calls if "/check-runs" in a[1] and a[1].startswith("repos/x/commits/sha7")]
+    assert [a for a in calls if "/check-runs" in a[1] and "/commits/sha7/" in a[1]] == []
+
+    written = []
+    pr_row = {"number": 7, "fork": True}
+    with mock.patch("pr_gate_missing.list_open_prs", lambda repo: [pr_row]),          mock.patch("pr_gate_missing.labeled_prs", lambda repo, label: {}),          mock.patch("pr_gate_missing._remediate_for",
+                    lambda *a, **k: written.append(a[1])),          mock.patch("pr_gate_missing.apply_label",
+                    lambda *a, **k: written.append(a[1])),          mock.patch("pr_gate_missing.remove_label",
+                    lambda *a, **k: written.append(a[1])),          mock.patch("pr_gate_missing.post_comment",
+                    lambda *a, **k: written.append(a[1])):
+        main(["--dry-run"])
+    assert written == []
+    assert "skipped_fork: 1 numbers=[7]" in capsys.readouterr().out
+
+
+def test_internal_pr_still_flows_through_main():
+    """Le filtre ne touche pas une PR interne : elle est classee et traitee."""
+    gate = {"number": 28184, "base_ref_name": "main", "is_draft": False,
+            "author_login": "jsboige", "statusCheckRollup": [], "labels": []}
+    treated = []
+    with mock.patch("pr_gate_missing.list_open_prs", lambda repo: [gate]),          mock.patch("pr_gate_missing.labeled_prs", lambda repo, label: {}),          mock.patch("pr_gate_missing.enrich_candidate", lambda repo, n: gate),          mock.patch("pr_gate_missing._remediate_for",
+                    lambda *a, **k: treated.append(a[1])):
+        main(["--dry-run"])
+    assert treated == [28184]
