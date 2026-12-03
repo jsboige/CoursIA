@@ -22,10 +22,22 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
+import pytest
+
 CI_DIR = Path(__file__).resolve().parents[1] / "ci"
 sys.path.insert(0, str(CI_DIR))
 
 import measure_ci_two_tier as m  # noqa: E402
+
+
+@pytest.fixture(autouse=True)
+def _jeton_de_test(monkeypatch):
+    """Aucun test ne doit dependre d'un jeton reel ni de ``gh``.
+
+    Le module resout son jeton au premier appel ; le figer ici rend la suite
+    hermétique, y compris en CI ou ``gh auth token`` n'a pas de session.
+    """
+    monkeypatch.setattr(m, "_TOK", "jeton-de-test")
 
 
 def _run(run_id: int, path: str, created: str, status: str = "completed") -> dict:
@@ -175,3 +187,99 @@ def test_une_page_de_jobs_illisible_ne_fait_pas_tomber_la_mesure(monkeypatch) ->
     mesure, couverture = m.mesurer_jobs(runs, par_workflow=3, plafond=10)
     assert mesure["rows"] == []
     assert couverture["runs_sans_jobs_lisibles"] == 1
+
+
+# --- Le transport : une reponse coupee se rejoue, un verdict ne se rejoue pas -
+#
+# Incident fondateur (2026-12-03) : la re-mesure du plafond de
+# ``Scripts Tests (CPU)`` -- la requete que le workflow documente pour citer
+# ses 44 minutes -- est tombee sur ``IncompleteRead(447048 lus, 852999
+# attendus)``. ``api()`` ne rejouait que les 403/429 : la mesure mourait sur un
+# incident reseau d'une seconde, et l'organe ne pouvait plus rejouer sa propre
+# requete.
+
+
+class _Reponse:
+    def __init__(self, corps: bytes) -> None:
+        self._corps = corps
+
+    def __enter__(self) -> "_Reponse":
+        return self
+
+    def __exit__(self, *_exc) -> None:
+        return None
+
+    def read(self) -> bytes:
+        return self._corps
+
+
+def _urlopen_qui(monkeypatch, evenements: list[object]):
+    """Installe un ``urlopen`` qui sert ``evenements`` dans l'ordre.
+
+    Un evenement est soit une exception (levee), soit un corps ``bytes``
+    (servi). Rend la liste des appels, pour compter les rejeux.
+    """
+    appels: list[object] = []
+
+    def fake_urlopen(req, timeout: int = 90):
+        appels.append(req)
+        evenement = evenements[len(appels) - 1]
+        if isinstance(evenement, BaseException):
+            raise evenement
+        return _Reponse(evenement)
+
+    monkeypatch.setattr(m.urllib.request, "urlopen", fake_urlopen)
+    monkeypatch.setattr(m.time, "sleep", lambda _s: None)
+    return appels
+
+
+def test_une_reponse_tronquee_est_rejouee(monkeypatch) -> None:
+    appels = _urlopen_qui(
+        monkeypatch,
+        [
+            m.http.client.IncompleteRead(b"x" * 10, 90),
+            m.http.client.IncompleteRead(b"x" * 10, 90),
+            b'{"workflow_runs": []}',
+        ],
+    )
+    assert m.api("/repos/a/b/actions/runs?page=1") == {"workflow_runs": []}
+    assert len(appels) == 3
+
+
+def test_un_jeton_invalide_n_est_pas_rejoue(monkeypatch) -> None:
+    import urllib.error
+
+    appels = _urlopen_qui(
+        monkeypatch,
+        [urllib.error.HTTPError("u", 404, "Not Found", {}, None)],
+    )
+    try:
+        m.api("/repos/a/b/inexistant")
+    except urllib.error.HTTPError:
+        pass
+    else:
+        raise AssertionError("un 404 doit remonter, pas etre rejoue")
+    assert len(appels) == 1
+
+
+def test_une_panne_serveur_est_rejouee(monkeypatch) -> None:
+    import urllib.error
+
+    appels = _urlopen_qui(
+        monkeypatch,
+        [
+            urllib.error.HTTPError("u", 502, "Bad Gateway", {}, None),
+            b'{"ok": true}',
+        ],
+    )
+    assert m.api("/repos/a/b/actions/runs") == {"ok": True}
+    assert len(appels) == 2
+
+
+def test_un_json_tronque_est_rejoue(monkeypatch) -> None:
+    appels = _urlopen_qui(
+        monkeypatch,
+        [b'{"workflow_runs": [{"id": 1', b'{"workflow_runs": []}'],
+    )
+    assert m.api("/repos/a/b/actions/runs") == {"workflow_runs": []}
+    assert len(appels) == 2
