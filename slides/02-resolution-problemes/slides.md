@@ -190,6 +190,11 @@ Un **problème** est défini par les éléments suivants :
 
 ---
 
+<style scoped>
+/* Figure absolue a droite (400 px) : le texte s'arrete avant elle. */
+h1, ul { max-width: 480px; }
+</style>
+
 # Problème jouet: Le taquin
 
 <img src="./images/img_005.png" style="position:absolute; top:60px; right:30px; width:400px;" alt="Le taquin 8-puzzle" />
@@ -377,12 +382,30 @@ Les stratégies non informées (aveugle) utilisent uniquement la définition du 
 
 # Exploration en largeur d'abord (BFS)
 
-<img src="./images/img_011.png" style="position:absolute; top:130px; right:20px; width:440px;" alt="Expansion BFS" />
-
 - Développé les noeuds les **moins profonds** en premier
 - La frontière est une **queue** (File ou FIFO)
 
-<img src="./images/img_012.png" style="display:block; margin:8px 0 0 0; max-width:55%; max-height:34vh;" alt="Pseudocode BFS" />
+<div style="display:flex; gap:16px; align-items:flex-start; margin-top:14px;">
+<div style="flex:1; background:#0f172a; color:#e2e8f0; border-left:4px solid #2563EB; border-radius:6px; padding:8px 14px; font-size:0.66em; line-height:1.4;">
+<strong style="color:#60a5fa;">Notre implémentation</strong> · <code style="color:#93c5fd;">Search-02-Uninformed.ipynb</code> → <code style="color:#93c5fd;">breadth_first_search()</code>
+<pre style="margin:6px 0 0; background:transparent; color:#e2e8f0; font-family:monospace; white-space:pre-wrap;">frontier = deque([node])      # frontiere = file FIFO
+explored = set()               # etats deja explores
+while frontier:
+    node = frontier.popleft()  # FIFO : le moins profond d'abord
+    explored.add(node.state)</pre>
+</div>
+<img src="./images/img_bfs_arbre.png" style="width:46%; max-height:175px; object-fit:contain;" alt="Expansion BFS : noeuds developpes (plein) et frontiere en file FIFO (tirets verts)" />
+</div>
+
+<div style="margin:10px auto 0; max-width:78%; padding:8px 14px; background:#f1f5f9; border-left:4px solid #2563EB; font-size:0.62em; line-height:1.35;">
+<strong>Pseudocode BFS</strong>
+<pre style="margin:4px 0 0; background:transparent; color:#1e293b; font-family:monospace; white-space:pre-wrap;">frontiere ← file FIFO contenant le noeud initial
+explore ← ensemble vide
+tant que frontiere non vide :
+    noeud ← defiler(frontiere)
+    si but(noeud) : retourner solution(noeud)
+    ajouter les fils non explores a la fin de frontiere</pre>
+</div>
 
 ---
 
@@ -528,6 +551,11 @@ fonction Exploration-Iterative-Profondeur(probleme) retourne une solution, ou ec
 
 ---
 
+<style scoped>
+/* police du cadre (#29716) */
+.slidev-layout { font-size: 0.8em; }
+</style>
+
 # Résumé Exploration non informée
 
 ## Nécessite d'une abstraction du monde réel
@@ -547,6 +575,8 @@ fonction Exploration-Iterative-Profondeur(probleme) retourne une solution, ou ec
 | Temps | O(b^(d+1)) | O(b^(1+C*/epsilon)) | O(b^m) | O(b^l) | O(b^d) | O(b^(d/2)) |
 | Espace | O(b^(d+1)) | O(b^(1+C*/epsilon)) | O(b^m) | O(b^l) | O(b^d) | O(b^(d/2)) |
 | Optimal? | Oui (coût=1) | Oui | Non | Non | Oui (coût=1) | Oui |
+
+<img src="./images/img_018.png" alt="Diagramme de regions de l'espace d'exploration : resume compare des strategies non informees" style="display:block; margin:4px auto 0; width:auto; max-width:100%; object-fit:contain; max-height:16vh;" />
 
 
 ---
@@ -589,9 +619,15 @@ layout: section
 
 ---
 
+<style scoped>
+/* Figure absolue a droite (330 px) : le texte s'arrete avant elle. */
+.slidev-layout { font-size: 0.85em; }
+h1, h2, ul { max-width: 560px; }
+</style>
+
 # Exploration A*
 
-<img src="./images/img_022.png" style="position:absolute; top:110px; right:30px; width:395px;" alt="Triangle consistance A*" />
+<img src="./images/img_022.png" style="position:absolute; top:110px; right:30px; width:330px;" alt="Triangle consistance A*" />
 
 ## Idee
 
@@ -730,9 +766,14 @@ layout: section
 
 ---
 
+<style scoped>
+/* police du cadre (#29716) */
+.slidev-layout { font-size: 0.9em; }
+</style>
+
 # Paysage de l'espace des états
 
-<img src="./images/img_025.png" style="display:block; margin:8px auto; max-height:38vh;" alt="Paysage espace des états" />
+<img src="./images/img_025.png" style="display:block; margin:8px auto; max-height:25vh;" alt="Paysage espace des états" />
 
 ## Problèmes d'optimisation
 
@@ -745,6 +786,11 @@ layout: section
 - **Optimal**: trouve maximum global
 
 ---
+
+<style scoped>
+/* police du cadre (#29716) */
+.slidev-layout { font-size: 0.92em; }
+</style>
 
 # Exploration par escalade (HCS)
 
@@ -770,7 +816,7 @@ retourne maximum local
 
 ## Escalade reprise aléatoire (complet)
 
-<img src="./images/img_026.png" alt="Escalade : l'amelioration locale peut se bloquer sur un maximum local du paysage" style="display:block; margin:4px auto 0; max-height:120px; width:auto; max-width:100%; object-fit:contain;">
+<img src="./images/img_026.png" alt="Escalade : l'amelioration locale peut se bloquer sur un maximum local du paysage" style="display:block; margin:4px auto 0; max-height:100px; width:auto; max-width:100%; object-fit:contain;">
 
 ---
 
@@ -848,11 +894,13 @@ algorithme génétique (selection, reproduction, mutation, retour meilleur indiv
    +150px de colonne libellé +12px de gap = ~777px de rangée. À 230px, le bloc
    « Phénotype » était éjecté sous le canvas (commit 72c10a3e). Ne pas remonter
    sans re-mesurer l'encre au bas de la diapo (scanner slidev_overflow). */
-.slidev-layout img { height: 160px !important; width: auto !important; }
+.slidev-layout img { height: 150px !important; width: auto !important; }
 /* Trois figures depuis l'ajout de « Le but » : 190px etait mesure pour DEUX
    (380px de figures). A trois, 160+160+110 = 430px tient le canvas a 720px ;
    190x3 le depassait (encre 14,6 % au bas de la diapo, mesuree au scanner).
-   Re-mesurer au scanner slidev_overflow avant toute remontee. */
+   Re-mesurer au scanner slidev_overflow avant toute remontee.
+    2026-12-01 : 160 -> 150 px, la diapo debordait de 18 px du cadre
+    (scripts/slides/measure_deck_parity.py, garde de debordement). */
 .slidev-layout img.but-solution { height: 110px !important; }
 h2 { margin-top: 0.2em !important; margin-bottom: 0.1em !important; }
 </style>
@@ -959,8 +1007,6 @@ layout: section
 
 - Analogue à non déterministe
 - État de croyance : états physiques possibles
-
-<img src="./images/img_pptx_53_belief.png" alt="Etats de croyance : chaque croyance regroupe les etats physiques compatibles avec les observations passees" style="display:block; margin:4px auto 0; max-height:55px; width:auto; max-width:100%; object-fit:contain;">
 
 ## Exploration sans observation : problème conformant
 
@@ -1144,7 +1190,7 @@ $$
 
 # Algorithme Minimax
 
-<img src="./images/img_039.png" style="position:absolute; top:120px; right:20px; width:420px;" alt="Pseudocode Minimax: DECISION-MINIMAX, VALEUR-MAX, VALEUR-MIN" />
+<img src="./images/img_minimax_arbre.png" style="position:absolute; top:120px; right:20px; width:420px;" alt="Arbre Minimax illustratif de profondeur deux : MAX choisit le maximum des valeurs MIN" />
 
 <div class="dense-list">
 
@@ -1172,7 +1218,20 @@ $$
 
 </div>
 
+<div style="background:#0f172a; color:#e2e8f0; border-left:4px solid #7c3aed; border-radius:6px; padding:3px 10px; margin:4px 0 0; font-size:0.44em; line-height:1.05;">
+<strong style="color:#c4b5fd;">Notre implémentation</strong> · <code style="color:#d8b4fe;">Search-06-AdversarialSearch.ipynb</code> → <code style="color:#d8b4fe;">minimax()</code>
+<pre style="margin:2px 0 0; background:transparent; color:#e2e8f0; font-family:monospace; white-space:pre-wrap;">if jeu.est_terminal(etat): return jeu.utilite(etat, joueur_max), None
+# Pour chaque action : valeur = minimax(fils)[0]
+# MAX choisit l'action de valeur max ; MIN, celle de valeur min
+return meilleure_valeur, meilleure_action</pre>
+</div>
+
 ---
+
+<style scoped>
+/* Figure absolue a droite (420 px) : le texte s'arrete avant elle. */
+h1, .dense-list { max-width: 475px; }
+</style>
 
 # Élagage Alpha-Bêta
 
@@ -1325,7 +1384,7 @@ Go, Échecs (AlphaZero), planification en jeux partiellement observables.
 
 <div style="display:grid; grid-template-columns:repeat(2,1fr); gap:6px; align-items:center; margin-top:8px;">
   <img src="./images/img_043.png" alt="StarCraft II : jeu strategique temps reel partiellement observable, cas d'ecole d'AlphaStar" style="max-height:110px; width:auto; max-width:100%; margin:0 auto; object-fit:contain;">
-  <img src="./images/img_044.png" alt="Jeu complexe multi-agents : l'explosion combinatoire des etats empeche l'exploration exhaustive" style="max-height:150px; width:auto; max-width:100%; margin:0 auto; object-fit:contain;">
+  <img src="./images/img_044.png" alt="Jeu complexe multi-agents : l'explosion combinatoire des etats empeche l'exploration exhaustive" style="max-height:112px; width:auto; max-width:100%; margin:0 auto; object-fit:contain;">
 </div>
 
 ---

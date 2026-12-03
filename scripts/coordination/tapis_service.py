@@ -126,3 +126,15 @@ def texte(r: dict, source: str) -> str:
     else:
         lignes.append(f"Parcage Origami : NON MESURE ({orig.get('reason') or 'inconnu'})")
     return "\n".join(lignes)
+
+
+def garde_de_fraicheur(depot: Path, allow_stale: bool = False, echeance: float | None = None) -> dict:
+    """La garde de fraicheur, MESUREE sur le checkout de LANCEMENT (#30112) ; DEPAS = code execute != etat mesure."""
+    from coordination import main_freshness as mf, tapis_etat_commit
+    lance = tapis_etat_commit.checkout_de_lancement() or depot
+    verdict = mf.garder_et_dire(lance, allow_stale=allow_stale, echeance=echeance)
+    ecart = [r for r in mf.ORGANES if (depot / r).is_file() and (lance / r).is_file()
+             and (depot / r).read_bytes() != (lance / r).read_bytes()]
+    if ecart and not verdict["refuse"]:
+        verdict["depas"] = ecart
+    return verdict

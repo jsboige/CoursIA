@@ -51,6 +51,7 @@ from fast_lane_registry import TOPLEVEL_SERIES_GUARDS  # noqa: E402
 from fast_lane_registry import TRANCHE52  # noqa: E402  # #27231, meme motif
 from fast_lane_registry import TRANCHE54  # noqa: E402  # #27611, meme motif
 from fast_lane_registry import CURRICULUM_PREREQ_GUARDS  # noqa: E402  # #27657, meme motif
+from fast_lane_registry import TRANCHE60  # noqa: E402  # #13902, meme motif (renumeree : 55-59 pris sur main)
 
 from fast_lane_registry import (  # noqa: E402
     PILOT, TRANCHE1, TRANCHE2, TRANCHE3, TRANCHE4, TRANCHE5, TRANCHE6,
@@ -88,6 +89,14 @@ from fast_lane_registry import TRANCHE57  # noqa: E402
 # #27611 et la 55 par #27544 sur `main` ; sans renumerotation, cet import
 # masquait celui de #27544 et son garde sortait de la chaine.
 from fast_lane_registry import TRANCHE56  # noqa: E402
+
+# #29036 : tranche 58 (census des carnets compliques, garde advisory), isolee
+# comme les 53, 55, 56 et 57 -- meme raison : les tranches voisines sont
+# modifiees par d'autres PRs en vol, et une ligne isolee fusionne sans conflit.
+# La 59 et non une autre : 58 est pris par #29593 (source-output-ratchet,
+# ouverte avant cette PR) et les 54 a 57 sur origin/main (#27611, #27544,
+# #27676, #27132).
+from fast_lane_registry import TRANCHE59  # noqa: E402
 
 SHADOW_PREFIX = "fast-lane (ombre): "
 GUARD_TIMEOUT_S = 600
@@ -945,6 +954,15 @@ def main(argv: list[str] | None = None) -> int:
               # Rust) -- renumerotee le 27/11, TRANCHE56 etant pris par #27676
               # sur main ; ligne isolee, meme motif que les 53 a 56.
               + TRANCHE57
+              # #29036 : tranche 59 (census des carnets compliques, garde
+              # advisory) -- renumerotee, TRANCHE58 etant pris par #29593 ;
+              # ligne isolee, meme motif que les 53 a 57.
+              + TRANCHE59
+              # #13902 : tranche 60 (orphelins d'extraction, base vs PR) --
+              # renumerotee au merge du 02/12 : TRANCHE55-59 pris sur main
+              # (#27544, #27676, #27132, #29593, #29036) ; ligne isolee,
+              # meme motif.
+              + TRANCHE60
               + TRANCHE1 + TRANCHE2 + TRANCHE3 + TRANCHE4
               + TRANCHE5 + TRANCHE6 + TRANCHE7 + TRANCHE8 + TRANCHE9
               + TRANCHE10 + TRANCHE11 + TRANCHE12 + TRANCHE13 + TRANCHE14
