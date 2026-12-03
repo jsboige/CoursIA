@@ -2834,6 +2834,42 @@ def test_wall_hit_is_a_timeout_not_a_non_conclusion():
     assert "this is not a code failure" not in msg
 
 
+def test_matrix_leg_hits_the_declared_wall_of_its_job():
+    """#29389 : une jambe de matrice (`Scripts Tests (CPU) (1)`) porte le
+    plafond declare de son job (`Scripts Tests (CPU)`). Sans cette
+    resolution, la jambe serait annoncee « n'a jamais conclu » -- une
+    annotation fausse sur la cause de la mort du job."""
+    code, msg = _decide_with_walls([_timed("Scripts Tests (CPU) (1)", 20, 21)],
+                                   {"Scripts Tests (CPU)": 20})
+    assert code == 1
+    assert "hit their declared timeout-minutes" in msg
+    assert "declared timeout-minutes: 20" in msg
+    assert "never concluded" not in msg
+
+
+def test_canary_counts_a_matrix_leg_as_the_declared_job():
+    """#29389 : un job en matrice s'observe avec son suffixe numerique
+    (`Scripts Tests (CPU) (1)`) alors que le nom DECLARE n'en porte pas.
+
+    Le canary de livraison (regle 8) compare le nom observe au nom declare :
+    sans tolerance, le job que la matrice decoupe cesserait de compter comme
+    livre -- le canary resterait VERT sur une PR que la plateforme n'a pas
+    livree, exactement le trou que le canary existe pour fermer.
+    """
+    canary = frozenset({"Scripts Tests (CPU)"})
+    assert pr_gate.platform_delivered(
+        [run("Scripts Tests (CPU) (1)", "success")], canary
+    ) is True
+    assert pr_gate.platform_delivered(
+        [run("Scripts Tests (CPU) (2)", "success")], canary
+    ) is True
+    # Un groupe NON numerique n'est pas un suffixe de matrice : le nom garde
+    # son groupe et ne doit pas matcher un job declare plus court.
+    assert pr_gate.platform_delivered(
+        [run("Scripts Tests (CPU)", "success")], frozenset({"Scripts Tests"})
+    ) is False
+
+
 def test_cancelled_under_the_wall_reports_the_duration_without_claiming_a_timeout():
     """Une annulation SOUS le mur n'est pas un timeout : le gate rapporte ce
     qu'il a lu et n'attribue aucune cause."""

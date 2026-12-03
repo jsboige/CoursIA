@@ -4,9 +4,9 @@ pagetitle: "Search - Algorithmes de Recherche et Programmation par Contraintes"
 
 <!-- CATALOG-STATUS
 series: Search
-pedagogical_count: 207
-breakdown: Part1-Foundations=63, Part3-Cas-pratiques=60, Part4-Metaheuristics=39, Part5-Frontieres=23, Part2-CSP=22
-maturity: BETA=202, ALPHA=5
+pedagogical_count: 225
+breakdown: Part1-Foundations=71, Part3-Cas-pratiques=62, Part4-Metaheuristics=41, Part2-CSP=27, Part5-Frontieres=24
+maturity: BETA=219, ALPHA=6
 -->
 
 [← Notebooks](../README.md) | [↑ ..](../README.md) | [→ SymbolicAI](../SymbolicAI/README.md)

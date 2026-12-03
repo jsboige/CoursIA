@@ -1883,3 +1883,103 @@ def test_26739_depth_measurement_plan_is_pure() -> None:
     assert mod.depth_measurement_plan(800, 800) == "measure"
     assert mod.depth_measurement_plan(900, 800) == "measure"
     assert mod.depth_measurement_plan(None, 800) == "measure"
+
+
+# ---------------------------------------------------------------------------
+# #29866 -- the transport is rate-limit-aware. A 403 "API rate limit
+# exceeded" is a quota condition, not a defect of the instrument: the
+# transport raises the specific RateLimitError so the BROKEN payload can
+# name its cause, and a plain transport failure keeps the base type.
+# ---------------------------------------------------------------------------
+
+
+def test_29866_gh_api_json_raises_rate_limit_error(monkeypatch) -> None:
+    """A 403 rate-limit stderr yields RateLimitError, not a generic InstrumentError."""
+    sys.path.insert(0, str(SCRIPT.parent))
+    import gh_queue_health as mod  # noqa: WPS433
+
+    class _Proc:
+        returncode = 1
+        stdout = ""
+        stderr = ("gh: API rate limit exceeded for installation. If you reach "
+                  "out to GitHub Support for help, please include the request "
+                  "ID C92F:1002E9 and timestamp 2026-12-01 22:44:50 UTC "
+                  "(HTTP 403)")
+
+    def fake_run(cmd, **kwargs):
+        return _Proc()
+
+    # Kill the 5-second backoff so the witness is instant (2 attempts).
+    monkeypatch.setattr(mod.subprocess, "run", fake_run)
+    monkeypatch.setattr(mod.time, "sleep", lambda *_a, **_k: None)
+
+    try:
+        mod._gh_api_json("repos/jsboige/CoursIA/actions/runs?per_page=1")
+    except mod.RateLimitError as exc:
+        # (asserts live in the block: Python deletes `exc` when it exits)
+        assert "rate limit" in str(exc)
+        # RateLimitError IS an InstrumentError: every existing BROKEN path
+        # keeps working unchanged.
+        assert isinstance(exc, mod.InstrumentError)
+    else:
+        raise AssertionError("expected RateLimitError on a rate-limit 403")
+
+
+def test_29866_gh_api_json_plain_instrument_error_on_other_failure(monkeypatch) -> None:
+    """Control: a non-rate-limit transport failure keeps the base type.
+
+    The rate-limit signature is a DISCRIMINATOR, not a blanket re-label: a
+    generic `gh api` failure (a 404, a network reset) must not be mislabelled
+    as a rate limit.
+    """
+    sys.path.insert(0, str(SCRIPT.parent))
+    import gh_queue_health as mod  # noqa: WPS433
+
+    class _Proc:
+        returncode = 1
+        stdout = ""
+        stderr = "gh: Not Found (HTTP 404)"
+
+    def fake_run(cmd, **kwargs):
+        return _Proc()
+
+    monkeypatch.setattr(mod.subprocess, "run", fake_run)
+    monkeypatch.setattr(mod.time, "sleep", lambda *_a, **_k: None)
+
+    try:
+        mod._gh_api_json("repos/jsboige/CoursIA/actions/runs?per_page=1")
+    except mod.InstrumentError as exc:
+        assert not isinstance(exc, mod.RateLimitError)
+    else:
+        raise AssertionError("expected InstrumentError on a 404")
+
+
+def test_29866_broken_payload_carries_broken_cause_rate_limit(
+    tmp_path: Path, monkeypatch,
+) -> None:
+    """The BROKEN payload names its cause: a rate limit labels `rate-limit`.
+
+    End-to-end on the `--watch --repo` path: the live fetch is refused by the
+    quota, and the payload written for the workflow's BROKEN step carries
+    `broken_cause: rate-limit` -- the daily alarm now self-diagnoses.
+    """
+    sys.path.insert(0, str(SCRIPT.parent))
+    import gh_queue_health as mod  # noqa: WPS433
+
+    class _Proc:
+        returncode = 1
+        stdout = ""
+        stderr = "gh: API rate limit exceeded for installation (HTTP 403)"
+
+    def fake_run(cmd, **kwargs):
+        return _Proc()
+
+    monkeypatch.setattr(mod.subprocess, "run", fake_run)
+    monkeypatch.setattr(mod.time, "sleep", lambda *_a, **_k: None)
+
+    out = tmp_path / "broken.json"
+    rc = mod.main(["--repo", "jsboige/CoursIA", "--watch", "--output", str(out)])
+    assert rc == mod.EXIT_BROKEN
+    payload = json.loads(out.read_text(encoding="utf-8"))
+    assert payload["verdict_watch"] == "BROKEN"
+    assert payload["broken_cause"] == "rate-limit"
