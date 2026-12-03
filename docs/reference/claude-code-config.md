@@ -77,7 +77,7 @@ Cet inventaire est **gardé** par `scripts/ci/check_rule_inventory.py` : toute r
 | `three-exercises-per-notebook` | richesse pédagogique |
 | `sota-not-workaround` | 5 verdicts, checklist 6 axes INTRINSIC, Prong B |
 | `readme-french-first` | français d'abord, anglais préservé en `.en.md` |
-| `variation-protocol` | tag `Grain:`, gates G-VAR-1/2/3, merge-gate |
+| `variation-protocol` | **pointeur** : corps dans le skill `/variation-protocol` — tag `Grain:` (format gardé dans le pointeur), litmus TIER, énumération GENRE, gates G-VAR-1/2/3, merge-gate coordinateur |
 | `lane-claim-protocol` | claim = commentaire d'issue, `paths:`, anti-collision cross-lane |
 | `cell-interpretation-ordering` | ancrage sémantique des cellules d'interprétation |
 | `consecutive-code-cells` | cellules de code consécutives : markdown intermédiaire ou fusion (advisory) |
