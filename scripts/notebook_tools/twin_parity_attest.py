@@ -53,6 +53,69 @@ def _refusal_block(name: str, label: str, rel_path, repo_root, kind: str) -> str
     return "\n".join(lignes)
 
 
+def _refus_drift(name: str, classification: dict) -> str:
+    """Bloc de refus d'une variation dont la parite ne se presume pas.
+
+    Trois classes sont refusees (#22267) :
+    - `asymetrique` : au moins un cote a bouge sans que les autres suivent --
+      c'est la forme d'une rupture de parite, QUEL QUE SOIT le delta du cote
+      qui a bouge : l'empreinte structurelle ne voit ni la valeur d'une sortie
+      ni le texte d'une cellule ;
+    - `divergent` : tous les cotes ont bouge, mais differemment -- deux
+      editions distinctes, la parite ne se presume pas ;
+    - `indetermine` : le MOUVEMENT lui-meme est impossible a mesurer (carnet
+      illisible a HEAD, ou aucune reference enregistree pour ce cote) --
+      l'asymetrie peut se cacher derriere, l'ecriture aussi.
+
+    `non-comparable` n'est PAS refusee : c'est le cas ou le mouvement de
+    chaque cote EST mesure (les deux ont bouge) mais la comparaison
+    structurelle est impossible (empreinte d'avant illisible). L'asymetrie
+    y est ecartee par le mouvement lui-meme ; l'ecriture porte une raison
+    qui le dit et un genre d'attestation `indeterminate`.
+
+    L'echappement est explicite et nomme : `--reason "<ce qui a ete relu>"`
+    avec `--audit-kind manual` (lecture humaine) ou `--audit-kind
+    indeterminate` (comparaison impossible).
+    """
+    cls = classification.get("classification", "?")
+    cotes = classification.get("sides", [])
+    etat = ", ".join(
+        f"{s.get('side', '?')}={s.get('status') or '?'}"
+        for s in cotes)
+    lignes = [
+        f"[REFUS] paire '{name}' : variation {cls.upper()} depuis l'audit du "
+        f"{classification.get('last_audit_date') or '?'} "
+        f"({classification.get('last_audit_by') or '?'}) -- {etat}.",
+    ]
+    if cls == "asymetrique":
+        lignes.append(
+            "  Un cote qui bouge sans que les autres suivent est la forme "
+            "d'une rupture de parite -- meme quand son delta structurel est "
+            "nul : l'empreinte ne voit ni la valeur des sorties ni le texte "
+            "des cellules. Relire TOUS les carnets, puis rejouer avec "
+            "--reason \"<ce qui a ete relu>\" --audit-kind manual.")
+    elif cls == "divergent":
+        lignes.append(
+            "  Les cotes ont bouge differemment : la parite ne se presume pas "
+            "sur deux editions distinctes. Relire TOUS les carnets, puis "
+            "rejouer avec --reason \"<ce qui a ete relu>\" "
+            "--audit-kind manual.")
+    else:  # indetermine
+        raisons = []
+        for s in cotes:
+            if s.get("unreadable"):
+                raisons.append(f"{s.get('side', '?')} : {s['unreadable']}")
+        detail = " ; ".join(raisons) if raisons else "empreinte d'avant indisponible"
+        lignes.append(
+            f"  Mouvement non mesure ({detail}) : on ignore si ce cote a bouge "
+            "depuis le dernier audit, donc l'asymetrie peut se cacher "
+            "derriere. Rejouer depuis le bon arbre (l'attestation lit HEAD, "
+            "pas le disque) ; a defaut, relire les carnets et nommer ce qui "
+            "a ete relu : --reason \"<ce qui a ete relu>\" "
+            "--audit-kind manual.")
+    return "\n".join(lignes)
+
+
 def run_update(args, organ, reg_path, repo_root):
     """Mode --update, extrait verbatim (T7, #26364)."""
     _audit_dir = organ._audit_dir
@@ -68,6 +131,8 @@ def run_update(args, organ, reg_path, repo_root):
     load_registry = organ.load_registry
     surgical_rebaseline = organ.surgical_rebaseline
     update_pair = organ.update_pair
+    classify_pair_drift = organ.classify_pair_drift
+    twin_parity_fingerprint = organ.twin_parity_fingerprint
     write_registry_text = organ.write_registry_text
     # Les cotes DECLARES d'une entree (#27098) : python + csharp, ou python +
     # rust quand `csharp:` est absent. Meme regle que l'organe -- une entree
@@ -145,6 +210,46 @@ def run_update(args, organ, reg_path, repo_root):
             refusals.append(_refusal_block(
                 name, cote, pp.get(cote), repo_root, "null"))
             continue
+        # #22267 : ce qui a bouge depuis le dernier audit, cote par cote. Le
+        # registre atteste « lu a parite » ; sans cette mesure, un re-stamp
+        # aveugle daterait une attestation qui n'affirme rien. La mesure sert
+        # a DEUX choses : ecrire une raison dans l'attestation, et REFUSER
+        # d'ecrire une attestation mesuree quand la parite ne se presume pas.
+        classification = classify_pair_drift(repo_root, pp)
+        cls = classification["classification"]
+        premiere_attestation = bool(classification.get("first_audit"))
+        if args.reason:
+            audit["reason"] = args.reason
+            audit["audit_kind"] = args.audit_kind or "manual"
+        elif premiere_attestation:
+            # Premiere attestation de la paire : il n'y a rien a comparer ni
+            # a mesurer. Ce n'est pas un re-stamp, et l'organe n'ecrit donc
+            # aucune raison mesuree (elle n'aurait rien dit).
+            pass
+        elif cls in twin_parity_fingerprint.REFUSED_CLASSES:
+            # `asymetrique` (un cote a bouge sans que les autres suivent),
+            # `divergent` (tous ont bouge, differemment) et `indetermine`
+            # (la mesure est impossible) : dans les trois cas, la parite ne se
+            # presume pas -- la lecture humaine des cotes est requise, et sa
+            # raison se nomme.
+            refusals.append(_refus_drift(name, classification))
+            continue
+        else:
+            # Une raison MESUREE dans l'attestation : elle dit ce qui a bouge
+            # cote par cote, et ce qu'elle n'etablit pas. L'organe n'ecrit
+            # seul que les variations ou la parite est PLAUSIBLE :
+            # `symetrique` (tous les cotes ont bouge de facon equivalente) et
+            # `non-structurel` (tous les cotes ont bouge sans changement de
+            # structure). `ok` (rien n'a bouge) est un re-stamp sans apport.
+            audit["reason"] = twin_parity_fingerprint.describe(
+                cls, classification.get("sides", []))
+            # `non-comparable` : le MOUVEMENT est mesure (chaque cote a bouge,
+            # donc l'asymetrie est ecartee par le mouvement lui-meme), mais la
+            # COMPARAISON structurelle est impossible -- l'empreinte d'avant
+            # n'a pas pu etre relue. L'ecriture est honnee : la raison le dit,
+            # et le genre de l'attestation le dit aussi.
+            audit["audit_kind"] = ("indeterminate" if cls == "non-comparable"
+                                   else "measured")
         if cur_py is None:
             skipped.append(pp.get("name", "?"))
             continue
