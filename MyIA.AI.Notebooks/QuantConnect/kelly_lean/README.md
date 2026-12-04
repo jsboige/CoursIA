@@ -1,8 +1,8 @@
 <!-- CATALOG-STATUS
 series: QuantConnect-kelly_lean
-pedagogical_count: 6
-breakdown: kelly_lean=6
-maturity: BETA=6
+pedagogical_count: 9
+breakdown: kelly_lean=9
+maturity: BETA=9
 -->
 
 # kelly_lean — optimalité du critère de Kelly (log-croissance)

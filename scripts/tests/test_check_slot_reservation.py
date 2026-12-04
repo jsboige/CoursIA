@@ -743,7 +743,12 @@ class TestAccretionOnRealHistory(unittest.TestCase):
     """
 
     def _findings(self, sha):
+        # `--no-reservations` : ces temoins rejouent l'HISTOIRE. La table publiee
+        # (`slot_reservations.json`) est une declaration vivante, pas une propriete
+        # du commit rejoue : une `pending_table` posee aujourd'hui sur ICT ne doit
+        # pas rendre sale un reclassement fait il y a deux mois.
         r = subprocess.run([sys.executable, str(_SCRIPT), "--offline", "--json",
+                            "--no-reservations",
                             "--base", sha + "^", "--head", sha],
                            cwd=str(_REPO_ROOT), capture_output=True, text=True,
                            encoding="utf-8", errors="replace")
