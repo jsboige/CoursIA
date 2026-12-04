@@ -169,6 +169,19 @@ _NEUTRAL_PREFIXES = (
     # principal retire, contenu porte par le canonique) -- jamais supprime,
     # donc lui aussi neutre pour la posteriorite d'un dossier.
     "<!-- coursia:advisory-sticky:forwarded -->",
+    # #30054 : les marqueurs de protocole de lane-claim et la ligne de visite
+    # du secretariat ne changent pas l'etat du depot -- ils ne periment donc
+    # pas la posteriorite d'un dossier de fermeture. Mesure du secretariat
+    # (cycle c0588, 03/12) : 7 des 12 dossiers perimes l'etaient par de la
+    # tenue de protocole pure. Chaque prefixe se termine par sa crochet
+    # fermante, donc `[CLAIMED]` et `[CLAIMED-AMEND]` ne se neutralisent pas
+    # l'un l'autre par accident. `[DELIVERED]` reste volontairement ABSENT :
+    # une livraison est un fait sur le depot (elle peut ajouter une PR que le
+    # dossier ne mesure pas).
+    "[CLAIMED]",
+    "[CLAIMED-AMEND]",
+    "[RELEASED]",
+    "[INFO][SECRETARY]",
 )
 
 
