@@ -46,7 +46,7 @@ Aucune séquence n'est imposée avec les autres séries. Les carnets de la sous-
 | 5 | [Équation différentielle linéaire](SymPy-05-Equation-Differentielle-Lineaire-Python.ipynb) | `dsolve` ; forme close contrôlée par substitution et par un candidat faux ; erreur d'un solveur SciPy mesurée sur plusieurs tolérances ; seuil de stabilité d'un schéma explicite ; lecture d'un énoncé Lean de la même classe d'équations | disponible |
 | 6 | [Algèbre linéaire exacte](SymPy-06-Algebre-Lineaire-Exacte-Python.ipynb) | Matrices de rationnels ; déterminant et inversibilité ; rang lu sur `rref` et théorème du rang vérifié par `nullspace` ; valeurs propres exactes et diagonalisation contrôlée par `P D P⁻¹` ; matrice non diagonalisable et Cayley-Hamilton ; `solve` contre `linsolve`, famille de solutions et `EmptySet` | disponible |
 | 7 | [Du symbole au nombre : `lambdify`](SymPy-07-Passage-Au-Numerique-Lambdify-Python.ipynb) | Ce que `lambdify` fabrique (code généré identique, cible dans `__globals__`) ; sort d'un nombre exact selon NumPy, `math`, `mpmath` et `sympy` ; domaine de `log(-1)` selon la cible ; hypothèse devenue précondition muette ; petite racine instable et différence finie ; `Function('f')` fourni par `modules` et `Piecewise` compilé en `select` | disponible |
-| 8 | Dialogue avec Lean | Ce que SymPy calcule et ce que Lean certifie ; vérifier un résultat calculé | à écrire |
+| 8 | [Dialogue avec Lean](SymPy-08-Dialogue-Avec-Lean-Python.ipynb) | Ce que SymPy calcule et ce que Lean certifie : une somme calculée par deux chemins et une identité vérifiée des deux côtés ; les trois obligations d'une preuve (membre de gauche, membre de droite, exactitude) et le résidu mesuré ; `hypothesis` — symétrie et positivité, et ce qui échoue sans hypothèse ; `zeros_grid_count` confronté à huit tailles de grille, puis calculé côté SymPy (`factor`, `solve`, `solveset`, `diophantine`) ; le fichier Lean lu depuis le dépôt et le manifeste de CI | disponible |
 
 Les carnets disponibles sont exécutés et accompagnés de leurs sorties réelles et d'exercices.
 
@@ -147,9 +147,15 @@ Le carnet prend l'outil que l'étape 5 avait utilisé sans le détailler : `lamb
 
 **Exercices.** (1) Compiler `sqrt(x)` pour cinq cibles et appeler en `-4` : cinq comportements à observer, dont deux complexes de formats différents. (2) Rendre explicite la précondition de `sqrt(x**2)` par une fonction qui refuse les entrées négatives. (3) Refaire la petite racine par la forme stable et vérifier que l'écart à la valeur exacte disparaît.
 
-### Étapes annoncées
+### Étape 8 — Dialogue avec Lean : ce que le calcul montre, ce que la preuve certifie
 
-Seule l'étape 8 n'est pas encore écrite. Sa ligne du tableau donne l'intention, rien de plus : la distinction entre ce que SymPy calcule et ce que Lean certifie pour le dialogue avec la preuve. Le lecteur qui veut avancer dès maintenant les aborde par les carnets disponibles et par les séries voisines citées plus bas.
+Le dernier carnet prend pour objet l'écart que les étapes précédentes laissent ouvert : un calcul juste n'est pas une preuve. Il mène deux vérifications des deux côtés — une somme de carrés calculée par deux chemins, puis une identité dont chaque membre est évalué séparément, le résidu servant de témoin. Une preuve s'y lit comme trois obligations : le membre de gauche, le membre de droite, et l'exactitude de ce qui les relie.
+
+- **Hypothèses.** Sans positivité, `log(x) + log(y)` ne se réécrit pas en `log(x*y)` ; la substitution `x = y = -1` rend `-2iπ`, et c'est le résultat, pas une erreur. Côté Lean, la même distinction vaut : une hypothèse manquante laisse un énoncé faux, pas seulement indémontré.
+- **Conjecturer puis calculer.** `zeros_grid_count` affirme que le nombre de zéros sur une grille de côté $s$ vaut $4s + 1$. Huit tailles le confirment ; `factor`, `solve`, `solveset` et `diophantine` rendent ensuite les mêmes solutions, sur la branche $u = 0$ comme sur la branche $v = -u$.
+- **Lire le fichier.** Le carnet lit `FromFigureToEquation.lean` depuis le dépôt plutôt que d'en recopier un extrait ; le manifeste de CI porte le nom du lac et un plancher de `sorry` à zéro. Un fichier sans `sorry` reste un texte : ce qui le transforme en théorème vérifié, c'est la compilation, que le carnet ne refait pas et dont il lit l'exigence.
+
+**Exercices.** (1) Retrouver la branche perdue de `a*b - a = 0` et dire ce que le comptage avait manqué. (2) Trois points déterminent un polynôme de degré minimal : le vérifier, puis l'étendre à un point de plus. (3) `n**2 + n + 17` reste premier pour les premières valeurs de `n` — trouver la première qui échoue.
 
 ## Approfondissements — la série à côté de Lean
 
@@ -163,7 +169,7 @@ Le hub [Sciences et calcul](../../SciencesCalcul/README.md) porte les domaines. 
 
 ### Pas de capstone
 
-Pas de capstone : le parcours n'est pas encore écrit d'un bout à l'autre, et un carnet de synthèse n'aurait rien à consommer.
+Pas de capstone : les huit étapes forment le parcours de bout en bout, et aucun carnet de synthèse n'est prévu à ce stade.
 
 ## Installation — pratique, tous niveaux
 
