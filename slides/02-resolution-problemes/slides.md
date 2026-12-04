@@ -304,8 +304,6 @@ fonction EXPLORER-GRAPHE(probleme) retourne une solution, ou echec
     seulement si ils ne sont ni dans la frontiere, ni dans l'ensemble explores.
 ```
 
-<img src="./images/img_008.png" alt="Regions de l'espace d'exploration : partie exploree, frontiere (en tirets) et region inconnue" style="display:block; margin:4px auto 0; max-height:70px; width:auto; max-width:100%; object-fit:contain;">
-
 ---
 
 # Infrastructure: États vs Noeuds
@@ -489,8 +487,6 @@ fonction EPL-Recursive(noeud, probleme, limite) retourne une solution, ou echec/
       sinon si resultat != echec alors retourner resultat
     si arret_rencontre? alors retourner coupure sinon retourner echec
 ```
-
-<img src="./images/img_015.png" alt="Exploration en profondeur limitee sur un graphe : le developpement s'arrete a la limite fixee" style="display:block; margin:4px auto 0; max-height:65px; width:auto; max-width:100%; object-fit:contain;">
 
 ---
 
@@ -815,7 +811,7 @@ retourne maximum local
 
 # Exploration par recuit simulé (SA)
 
-<img src="./images/img_027.png" style="position:absolute; top:120px; right:30px; width:120px;" alt="Courbes temperature SA" />
+<img src="./images/img_027.png" style="position:absolute; top:66px; right:30px; width:120px;" alt="Courbes temperature SA" />
 
 ## Idee : echapper aux maxima locaux
 
@@ -836,8 +832,6 @@ boucle t -> infini
 
 - T diminue doucement -> proba optimum global -> 1
 - Utilise dans circuits, ordonnancement (ex: carton de babioles)
-
-<img src="./images/img_029.png" alt="Un carton de babioles : exemple d'ordonnancement traite par recuit simule" style="display:block; margin:4px auto 0; max-height:80px; width:auto; max-width:100%; object-fit:contain;">
 
 ---
 
@@ -860,6 +854,13 @@ boucle t -> infini
 
 # Algorithmes génétiques (GAs)
 
+<style scoped>
+.slidev-layout { font-size: 0.85em; }
+h2 { font-size: 0.85em !important; margin-top: 0.2em !important; margin-bottom: 0 !important; }
+.slidev-layout ul { margin-top: 0 !important; margin-bottom: 0.1em !important; }
+.slidev-layout .slidev-code, .slidev-layout pre { font-size: 0.9em !important; line-height: 1.3 !important; }
+</style>
+
 ## Variante faisceau stochastique
 
 - Successeurs = combinaisons (approx reproduction)
@@ -873,10 +874,23 @@ boucle t -> infini
 ## Code
 
 ```
-algorithme génétique (selection, reproduction, mutation, retour meilleur individu)
-```
+fonction ALGORITHME-GENETIQUE(population, FN-ADAPTATION) retourne un individu
+  repeter
+    nouvelle_population <- ensemble vide
+    pour i = 1 jusqu'a TAILLE(population) faire
+      x <- SELECTION-ALEATOIRE(population, FN-ADAPTATION)
+      y <- SELECTION-ALEATOIRE(population, FN-ADAPTATION)
+      enfant <- REPRODUCTION(x, y)
+      si (petite probabilite aleatoire) alors enfant <- MUTATION(enfant)
+      ajouter enfant a nouvelle_population
+    population <- nouvelle_population
+  jusqu'a ce qu'un individu soit suffisamment adapte, ou que suffisamment de temps se soit ecoule
+  retourner le meilleur individu de population selon FN-ADAPTATION
 
-<img src="./images/img_030.png" alt="Figure illustrant les algorithmes genetiques : population d'individus et generations successives" style="display:block; margin:4px auto 0; max-height:100px; width:auto; max-width:100%; object-fit:contain;">
+fonction REPRODUCTION(x, y) retourne un individu
+  n <- LONGUEUR(x); c <- nombre aleatoire compris entre 1 et n
+  retourner AJOUTER(SOUS-CHAINE(x, 1, c), SOUS-CHAINE(y, c+1, n))
+```
 
 ---
 
@@ -1353,6 +1367,9 @@ Go, Échecs (AlphaZero), planification en jeux partiellement observables.
 .slidev-layout { font-size: 0.85em; }
 </style>
 
+<div style="display:grid; grid-template-columns:1fr auto; gap:0 10px; align-items:center;">
+<div>
+
 ## Jeux stochastiques
 
 - Presence d'aléatoire (des, cartes)
@@ -1361,6 +1378,17 @@ Go, Échecs (AlphaZero), planification en jeux partiellement observables.
   - `EU(n) = Σ P(résultat) × Minimax(résultat)`
 - Ex : Backgammon, Monopoly, jeux de cartes
 
+</div>
+<div>
+
+<img src="./images/img_043.png" alt="Arbre de jeu avec noeuds MAX, CHANCE et MIN : les noeuds chance intercalent le hasard dans l'arbre minimax" style="max-height:150px; width:auto; max-width:100%; object-fit:contain;">
+
+</div>
+</div>
+
+<div style="display:grid; grid-template-columns:1fr auto; gap:0 10px; align-items:center;">
+<div>
+
 ## Jeux partiellement observables
 
 - **Information cachee** : cartes adverses, positions non révélées
@@ -1368,15 +1396,18 @@ Go, Échecs (AlphaZero), planification en jeux partiellement observables.
 - Décision optimale : maximiser l'utilité **moyennée sur la croyance**
 - Ex : Poker, Bridge, jeux de guerre à brouillard de guerre
 
+</div>
+<div>
+
+<img src="./images/img_044.png" alt="Arbre de jeu aux echecs partiellement observable : apres le coup Kc3, issues OK ou Illegal, puis Rc3 et Check" style="max-height:190px; width:auto; max-width:100%; object-fit:contain;">
+
+</div>
+</div>
+
 ## Defis
 
 - **Explosion combinatoire** des états de croyance
 - Approches modernes : **CFR** (Counterfactual Regret Minimization, Libratus/Pluribus au poker)
-
-<div style="display:grid; grid-template-columns:repeat(2,1fr); gap:6px; align-items:center; margin-top:8px;">
-  <img src="./images/img_043.png" alt="StarCraft II : jeu strategique temps reel partiellement observable, cas d'ecole d'AlphaStar" style="max-height:110px; width:auto; max-width:100%; margin:0 auto; object-fit:contain;">
-  <img src="./images/img_044.png" alt="Jeu complexe multi-agents : l'explosion combinatoire des etats empeche l'exploration exhaustive" style="max-height:112px; width:auto; max-width:100%; margin:0 auto; object-fit:contain;">
-</div>
 
 ---
 
