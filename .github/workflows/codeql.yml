@@ -153,21 +153,85 @@ jobs:
         with:
           languages: ${{ matrix.language }}
 
+      # L'analyse ecrit son SARIF sans le televerser (#30383 volet 2). Mesure
+      # fondatrice : run 47021346036, job 143981271769, tentative 1 -- a
+      # 03:48:35Z « Uploading code scanning results », a 03:48:50Z
+      # « API rate limit exceeded for installation », analyse Python de 5 min
+      # deja payee ; la tentative 2 a rejoue l'ANALYSE ENTIERE pour televerser
+      # le meme SARIF. Separes, seul le televersement se rejoue.
+      #
+      # `failure-only` (alias deprecie de `false`) et non `never` : cette valeur
+      # ne change rien au televersement du succes -- `analyze` n'uploade jamais
+      # hors `always` (src/upload-sarif.ts:67) -- mais elle laisse le pas `post`
+      # de `init` publier le SARIF d'echec quand l'analyse elle-meme casse
+      # (src/init-action-post-helper.ts:150), le comportement d'aujourd'hui.
       - name: Analyze
         id: analyze
         uses: github/codeql-action/analyze@v4
+        with:
+          upload: failure-only
+          output: ${{ runner.temp }}/sarif-results
+
+      # Televersement separe, et rejouable seul. `continue-on-error` : un
+      # echec ici ne doit pas court-circuiter l'attente et la reprise.
+      - name: Upload SARIF
+        id: upload
+        if: steps.analyze.outcome == 'success'
+        continue-on-error: true
+        uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: ${{ runner.temp }}/sarif-results
+          # Sans categorie, deux langages televerses sur la meme tete se
+          # recouvrent dans Code Scanning. C'est la valeur que l'action
+          # applique elle-meme par defaut.
+          category: "/language:${{ matrix.language }}"
+          wait-for-processing: true
+
+      # Attente bornee du reset annonce, decidee par un organe teste
+      # (`scripts/ci/wait_quota_reset.py`) et non par un `sleep` en dur : il
+      # distingue un quota reellement epuise d'un echec qui n'est pas un quota.
+      # Il imprime `retente=0|1`, que l'etape suivante lit.
+      - name: Wait for the announced quota reset if the upload failed
+        id: attente
+        if: steps.upload.outcome == 'failure'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sortie=$(python3 scripts/ci/wait_quota_reset.py --cap-seconds 900)
+          printf '%s\n' "$sortie"
+          echo "retente=$(printf '%s\n' "$sortie" | sed -n 's/^retente=//p' | tail -n1)" >> "$GITHUB_OUTPUT"
+
+      - name: Upload SARIF (retry after the reset)
+        id: upload_reprise
+        if: steps.upload.outcome == 'failure' && steps.attente.outputs.retente == '1'
+        uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: ${{ runner.temp }}/sarif-results
+          category: "/language:${{ matrix.language }}"
+          wait-for-processing: true
 
       # Verdict publie, repris de la jambe CodeQL de slow-lane.yml (#12856
       # tranche 2) que ce fichier remplace : un run muet se lit comme un run
-      # vert.
+      # vert. Il rend le rouge LUI-MEME (`exit 1`) : le televersement porte
+      # `continue-on-error`, donc sans cela un SARIF jamais televerse laisserait
+      # la jambe verte -- exactement le faux vert que #30383 existe pour fermer.
       - name: Publish verdict
         if: always()
         env:
           ANALYZE_OUTCOME: ${{ steps.analyze.outcome }}
+          UPLOAD_OUTCOME: ${{ steps.upload.outcome }}
+          UPLOAD_RETRY_OUTCOME: ${{ steps.upload_reprise.outcome }}
+          RETENTE: ${{ steps.attente.outputs.retente }}
           LANGUAGE: ${{ matrix.language }}
         run: |
-          if [ "${ANALYZE_OUTCOME}" = "success" ]; then
-            echo "::notice title=CodeQL (${LANGUAGE}) (PASS)::Analyse ${LANGUAGE} terminee."
-          else
+          if [ "${ANALYZE_OUTCOME}" != "success" ]; then
             echo "::error title=CodeQL (${LANGUAGE}) (rouge)::Analyse ${LANGUAGE} echouee (outcome=${ANALYZE_OUTCOME})."
+            exit 1
           fi
+          if [ "${UPLOAD_OUTCOME}" = "success" ] || [ "${UPLOAD_RETRY_OUTCOME}" = "success" ]; then
+            echo "::notice title=CodeQL (${LANGUAGE}) (PASS)::Analyse ${LANGUAGE} terminee, resultats televerses."
+            exit 0
+          fi
+          echo "::error title=CodeQL (${LANGUAGE}) (rouge)::Analyse ${LANGUAGE} terminee mais resultats NON televerses (televersement=${UPLOAD_OUTCOME}, reprise=${UPLOAD_RETRY_OUTCOME:-non jouee}, retente=${RETENTE:-non mesure})."
+          exit 1
