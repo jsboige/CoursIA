@@ -18,7 +18,10 @@ Ce que ces tests prouvent, dans l'ordre :
    et la boucle comme l'audit rendent les memes verdicts que le noyau ;
 5. l'ecran de soundness rend les quatre verdicts attendus (utile, sonore sans
    changement, non sonore, aucune liaison) et refuse une solution absente ;
-6. la couverture ne recule pas quand on ajoute une recette a un jeu.
+6. la couverture ne recule pas quand on ajoute une recette a un jeu ;
+7. une conclusion ``aligned`` dont la liaison n'aligne pas deux lignes de meme
+   axe est une inference vide -- et l'ecran de la longueur 4, qui en produit
+   par centaines, s'acheve au lieu de lever.
 
 Le corpus de test est un sous-ensemble borne (six grilles) : la couverture
 complete appartient a la mesure de recherche, rapportee dans le corps de la PR.
@@ -26,6 +29,7 @@ complete appartient a la mesure de recherche, rapportee dans le corps de la PR.
 from __future__ import annotations
 
 import sys
+from collections.abc import Sequence
 from pathlib import Path
 
 import pytest
@@ -359,3 +363,83 @@ def test_coverage_does_not_decrease_when_a_recipe_is_added(subset) -> None:
 def test_coverage_counts_only_solved_grids(subset) -> None:
     """Une recette muette ne resout rien : le compte est celui des grilles resolues."""
     assert rs.coverage([[_NEVER]], subset[:3]) == [0]
+
+
+# --------------------------------------------------------------------------- #
+# 7. Conclusion ``aligned`` sans premisse d'alignement
+# --------------------------------------------------------------------------- #
+
+#: L'X-Wing prive de son ``EQ_ALIGNED`` : la seconde unite est libre, et la
+#: plupart des liaisons la prennent dans une colonne ou un bloc.
+_XWING_WITHOUT_ALIGNMENT = rk.Recipe(
+    "xwing_without_alignment",
+    (rk.Binder("U", ("r",)), rk.Binder("U", ("s",)), rk.Binder("V", ("v",)),
+     rk.Atom("SPOTS", ("r", "v"), 2, 2)),
+    rk.Conclusion("ELIM_U", ("aligned", "r", "s"), ("value", "v")),
+)
+
+#: Convention du noyau, recopiee ici comme oracle independent : 0..8 lignes,
+#: 9..17 colonnes, 18..26 blocs ; seules deux lignes de meme axe s'alignent.
+_AXIS_OF = {unit: 0 for unit in range(9)} | {unit: 1 for unit in range(9, 18)}
+
+
+def _aligned_without_premise(recipes: Sequence[rk.Recipe]) -> list[rk.Recipe]:
+    """Recettes a conclusion ``aligned`` dont le motif ne porte pas d'``EQ_ALIGNED``."""
+    return [recipe for recipe in recipes
+            if recipe.conclusion.kind == "ELIM_U"
+            and recipe.conclusion.target[0] == "aligned"
+            and not any(isinstance(term, rk.Atom) and term.pred == "EQ_ALIGNED"
+                        for term in recipe.motif)]
+
+
+def _misaligned_bindings(recipe: rk.Recipe, state: rk.State) -> list[dict[str, int]]:
+    """Liaisons dont les deux unites de la conclusion ne sont pas de meme axe."""
+    found: list[dict[str, int]] = []
+    for binding in rs.eager_match(recipe, state):
+        first, second = (binding[name] for name in recipe.conclusion.target[1:])
+        axis = _AXIS_OF.get(first)
+        if axis is None or axis != _AXIS_OF.get(second):
+            found.append(binding)
+    return found
+
+
+def test_misaligned_aligned_conclusion_is_an_idle_inference(subset) -> None:
+    """Deux unites qui ne sont pas deux lignes de meme axe : rien, pas d'erreur.
+
+    ``EQ_ALIGNED`` declarait deja fausse une telle liaison ; la conclusion,
+    elle, levait ``RecipeError``. Une liaison dont la conclusion n'a pas de
+    prise rend une inference vide, comme les cibles ``sole`` (candidat unique
+    absent) et ``spot`` (place unique absente) -- c'est l'appelant qui passe a
+    la liaison suivante.
+    """
+    state = rk.State.from_puzzle(subset[0])
+    for second in (9, 18):                      # colonne 0, puis bloc 0
+        binding = {"r": 0, "s": second, "v": 1}
+        inference = rk.apply_recipe(_XWING_WITHOUT_ALIGNMENT, state, binding)
+        assert inference.recipe == _XWING_WITHOUT_ALIGNMENT.name
+        assert not inference.changed
+        assert not inference.eliminations and not inference.placements
+
+
+def test_screen_survives_the_grammar_of_length_four(subset, solutions) -> None:
+    """L'ecran acheve la longueur 4 : aucune liaison ne leve, les jumeaux s'accordent.
+
+    A la longueur 4, une conclusion ``aligned`` loge avec deux unites, une
+    valeur et **un seul** atome : l'enumeration produit donc des X-Wing prives
+    de leur ``EQ_ALIGNED``, dont la seconde unite est libre. La precondition
+    nomme le temoin -- sans liaison non alignee, ce test ne prouverait rien.
+    """
+    free = _aligned_without_premise(rs.enumerate_recipes(max_length=4))
+    assert rs.canonical_key(_XWING_WITHOUT_ALIGNMENT) in {
+        rs.canonical_key(recipe) for recipe in free}
+    grid = subset[0]
+    table = {grid: solutions[grid]}
+    state = rk.State.from_puzzle(grid)
+    touching = [recipe for recipe in free if _misaligned_bindings(recipe, state)]
+    assert touching, "aucune recette libre ne lie un couple non aligne sur cette grille"
+    for recipe in touching:
+        reference = [vars(verdict) for verdict in rk.audit_recipe(recipe, [grid], table)]
+        eager = [vars(verdict) for verdict in rs.audit_eager(recipe, [grid], table)]
+        assert reference == eager, recipe.name
+    statuses = {entry.status for entry in rs.screen(touching, [grid], solutions)}
+    assert statuses <= {"no_match", "sound_idle", "sound_useful", "unsound"}
