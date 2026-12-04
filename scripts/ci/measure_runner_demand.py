@@ -28,6 +28,7 @@ import json
 import re
 import subprocess
 import sys
+import time
 from collections import Counter, defaultdict
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -97,23 +98,48 @@ def host_of(runner_name: object) -> str | None:
     return match.group("host") if match else None
 
 
+_TRANSIENT_HTTP = re.compile(r"HTTP 5\d\d")
+GH_API_ATTEMPTS = 3
+GH_API_BACKOFF_SECONDS = 2.0
+
+
 def gh_api(endpoint: str) -> object:
-    completed = subprocess.run(
-        ["gh", "api", endpoint],
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-        check=False,
-    )
-    if completed.returncode != 0:
+    """Lit un endpoint de l'API GitHub, en rejouant un 5xx transitoire.
+
+    Mesure fondatrice (04/12) : deux passes consecutives sur une fenetre de
+    quatre heures sont mortes sur un ``HTTP 502`` isole, a deux endroits
+    differents de la collecte (``runs/47314241541/jobs``, puis
+    ``runs/47306386070/jobs``), alors que les deux endpoints repondaient
+    normalement deux minutes plus tard. Un 5xx ne dit rien des donnees : la
+    page se rejoue, elle ne conclut pas quatre heures de collecte.
+
+    Un ``rate limit`` garde son chemin immediat (``RateLimitError``) : rejouer
+    un quota epuise le consomme, il ne le rend pas.
+    """
+    detail = ""
+    for attempt in range(1, GH_API_ATTEMPTS + 1):
+        completed = subprocess.run(
+            ["gh", "api", endpoint],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            check=False,
+        )
+        if completed.returncode == 0:
+            try:
+                return json.loads(completed.stdout)
+            except json.JSONDecodeError as exc:
+                raise MeasurementError(
+                    f"gh api returned invalid JSON for {endpoint}"
+                ) from exc
         detail = completed.stderr.strip() or completed.stdout.strip()
         if "rate limit" in detail.lower():
             raise RateLimitError(f"gh api rate-limited for {endpoint}: {detail}")
+        if attempt < GH_API_ATTEMPTS and _TRANSIENT_HTTP.search(detail):
+            time.sleep(GH_API_BACKOFF_SECONDS * attempt)
+            continue
         raise MeasurementError(f"gh api failed for {endpoint}: {detail}")
-    try:
-        return json.loads(completed.stdout)
-    except json.JSONDecodeError as exc:
-        raise MeasurementError(f"gh api returned invalid JSON for {endpoint}") from exc
+    raise MeasurementError(f"gh api failed for {endpoint}: {detail}")
 
 
 def _run_endpoint(repo: str, start: datetime, end: datetime, page: int) -> str:

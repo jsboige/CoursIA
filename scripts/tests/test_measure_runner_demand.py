@@ -482,3 +482,62 @@ def test_runners_inventory_does_not_invent_a_host_for_an_unattributable_name():
     inv = mod.analyze(snap)["runners_inventory"]
     assert inv["unplaced_runners"] == 1
     assert inv["hosts"] == []
+
+
+class _Completed:
+    """Sortie de `gh api` simulee, sans lancer de processus."""
+
+    def __init__(self, returncode, stdout="", stderr=""):
+        self.returncode = returncode
+        self.stdout = stdout
+        self.stderr = stderr
+
+
+def test_transient_5xx_is_retried_with_backoff(monkeypatch):
+    answers = [
+        _Completed(1, stderr="gh: Server Error (HTTP 502)"),
+        _Completed(1, stderr="gh: Server Error (HTTP 503)"),
+        _Completed(0, stdout=json.dumps({"total_count": 1})),
+    ]
+    calls = []
+    sleeps = []
+
+    def fake_run(*args, **kwargs):
+        calls.append(args[0] if args else kwargs)
+        return answers.pop(0)
+
+    monkeypatch.setattr(mod.subprocess, "run", fake_run)
+    monkeypatch.setattr(mod.time, "sleep", lambda seconds: sleeps.append(seconds))
+
+    assert mod.gh_api("repos/x/y/actions/runs") == {"total_count": 1}
+    assert len(calls) == 3
+    assert sleeps == [2.0, 4.0]
+
+
+def test_persistent_5xx_still_breaks_the_collection(monkeypatch):
+    def fake_run(*args, **kwargs):
+        return _Completed(1, stderr="gh: Server Error (HTTP 502)")
+
+    monkeypatch.setattr(mod.subprocess, "run", fake_run)
+    monkeypatch.setattr(mod.time, "sleep", lambda seconds: None)
+
+    with pytest.raises(mod.MeasurementError) as excinfo:
+        mod.gh_api("repos/x/y/actions/runs")
+    assert "HTTP 502" in str(excinfo.value)
+
+
+def test_rate_limit_is_not_retried(monkeypatch):
+    calls = []
+
+    def fake_run(*args, **kwargs):
+        calls.append(1)
+        return _Completed(1, stderr="gh: API rate limit exceeded for user ID 1.")
+
+    monkeypatch.setattr(mod.subprocess, "run", fake_run)
+    monkeypatch.setattr(
+        mod.time, "sleep", lambda seconds: pytest.fail("slept on a rate limit")
+    )
+
+    with pytest.raises(mod.RateLimitError):
+        mod.gh_api("repos/x/y/actions/runs")
+    assert len(calls) == 1
