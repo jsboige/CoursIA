@@ -31,6 +31,18 @@ import pr_gate  # noqa: E402
 
 
 @pytest.fixture(autouse=True)
+def _clear_jobs_cache():
+    """#30383 -- `pr_gate._JOBS_BY_RUN` is a process-level cache keyed by run
+    id. Two tests that fake the SAME run id with different payloads would
+    otherwise read each other's listing (measured: the unresolved-job test
+    saw the previous test's job and attempted a PATCH). Hermeticity is the
+    test's job here; the cache itself is the feature under test."""
+    pr_gate._JOBS_BY_RUN.clear()
+    yield
+    pr_gate._JOBS_BY_RUN.clear()
+
+
+@pytest.fixture(autouse=True)
 def _no_publication_env(monkeypatch):
     """Keep unit-test runs of main() from publishing into the pytest job's own
     surfaces.
@@ -3279,8 +3291,117 @@ def test_annotation_reads_the_deduped_latest_job():
         return _death_job(step="Audit tests collection floor (455)")
 
     annotated = pr_gate._annotate_runner_deaths("o/r", bad, checks, fetch_job=fetch_job)
-    assert seen == ["repos/o/r/actions/jobs/222"], seen
+    # #30383 -- the run's jobs listing is tried first (one read for the whole
+    # run); this fake answers it with no listing shape, so the single-job
+    # fallback still resolves the LATEST job id, which is what the test pins.
+    assert seen[-1] == "repos/o/r/actions/jobs/222", seen
     assert 'at "Audit tests collection floor (455)"' in annotated[0]
+
+
+def test_three_reds_of_one_run_cost_one_listing():
+    """#30383 -- the batching premise, measured: N reds of the SAME run used
+    to spend N `actions/jobs/<id>` reads. One listing now answers all of
+    them, and no unit read happens at all when the listing carries the jobs.
+    """
+    checks = [
+        _death_check(name="Scripts Tests (CPU)", job_id=11),
+        _death_check(name="Notebooks Gate", job_id=12),
+        _death_check(name="Lean Build", job_id=13),
+    ]
+    _pending, bad, _ok, _adv = pr_gate.classify(checks, "PR gate")
+    seen = []
+
+    def fetch_job(path):
+        seen.append(path)
+        if path.endswith("/jobs?per_page=100&page=1"):
+            return {
+                "total_count": 3,
+                "jobs": [
+                    {"id": job_id, **_death_job(step=f"Run {job_id}")}
+                    for job_id in (11, 12, 13)
+                ],
+            }
+        raise AssertionError(f"unit job read must not happen: {path}")
+
+    annotated = pr_gate._annotate_runner_deaths(
+        "o/r", bad, checks, fetch_job=fetch_job
+    )
+    assert seen == ["repos/o/r/actions/runs/99/jobs?per_page=100&page=1"], seen
+    assert len(annotated) == 3
+    # `bad` is classified in name order, not job-id order: key the expectation
+    # by the entry's own name so the test pins the MATCHING, not a sort.
+    expected = {
+        "Scripts Tests (CPU)": "Run 11",
+        "Notebooks Gate": "Run 12",
+        "Lean Build": "Run 13",
+    }
+    for entry in annotated:
+        for name, step in expected.items():
+            if entry.startswith(name + " (failure"):
+                assert f'runner lost mid-step at "{step}"' in entry, entry
+                break
+        else:
+            pytest.fail(f"unexpected entry: {entry}")
+
+
+def test_annotation_falls_back_to_the_unit_read_when_the_listing_misses_it():
+    """A run listing that does not carry the job (pruned attempt, pagination
+    edge) must degrade to the historical single read, never to a lost
+    annotation."""
+    checks = [_death_check()]
+    _pending, bad, _ok, _adv = pr_gate.classify(checks, "PR gate")
+    seen = []
+
+    def fetch_job(path):
+        seen.append(path)
+        if "/jobs?" in path:
+            return {"total_count": 0, "jobs": []}
+        return _death_job()
+
+    annotated = pr_gate._annotate_runner_deaths(
+        "o/r", bad, checks, fetch_job=fetch_job
+    )
+    assert seen[-1] == "repos/o/r/actions/jobs/4242", seen
+    assert 'runner lost mid-step at "Run tests"' in annotated[0]
+
+
+def test_jobs_of_run_is_read_once_per_run_in_production():
+    """`own_job_id` runs twice per gate (publication, re-aggregation); the
+    second must hit `_JOBS_BY_RUN`, not the API."""
+    pr_gate._JOBS_BY_RUN.clear()
+    calls = []
+
+    def fake_api(path):
+        calls.append(path)
+        return {"total_count": 1, "jobs": [
+            {"id": 777, "name": pr_gate.DEFAULT_SELF_NAME, "run_attempt": 1}
+        ]}
+
+    original = pr_gate._gh_api
+    pr_gate._gh_api = fake_api
+    try:
+        first = pr_gate.own_job_id("o/r", "123", pr_gate.DEFAULT_SELF_NAME)
+        second = pr_gate.own_job_id("o/r", "123", pr_gate.DEFAULT_SELF_NAME)
+    finally:
+        pr_gate._gh_api = original
+        pr_gate._JOBS_BY_RUN.clear()
+    assert first == second == 777
+    assert len(calls) == 1, calls
+
+
+def test_endpoint_family_labels_the_measured_call_sites():
+    """The per-endpoint counter must fold ids into families -- the point of
+    #30383 is to SEE that `actions/jobs/<id>` was N calls, not N families."""
+    fam = pr_gate._endpoint_family
+    assert fam("repos/o/r/actions/runs/55/jobs?per_page=100&page=1") == (
+        "actions/runs/jobs"
+    )
+    assert fam("repos/o/r/actions/jobs/999") == "actions/jobs (one per id)"
+    assert fam("repos/o/r/commits/deadbeef/check-runs?per_page=100") == (
+        "commits/check-runs"
+    )
+    assert fam("repos/o/r/check-runs/42") == "check-runs/<id> (PATCH)"
+    assert fam("repos/o/r/pulls/7") == "repos/o/r/pulls/7"
 
 
 def test_wait_loop_fail_fast_carries_the_annotation():
