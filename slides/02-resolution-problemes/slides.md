@@ -569,14 +569,7 @@ fonction Exploration-Iterative-Profondeur(probleme) retourne une solution, ou ec
 
 ## Comparaison des explorations non informées
 
-| Critere | Largeur d'abord | Coût uniforme | Profondeur d'abord | Profondeur limitée | Profondeur iterative | Bidirectionnelle |
-|--------|-----------------|---------------|--------------------|--------------------|-----------------------|------------------|
-| Complete? | Oui | Oui | Non | Oui (si l>=d) | Oui | Oui |
-| Temps | O(b^(d+1)) | O(b^(1+C*/epsilon)) | O(b^m) | O(b^l) | O(b^d) | O(b^(d/2)) |
-| Espace | O(b^(d+1)) | O(b^(1+C*/epsilon)) | O(b^m) | O(b^l) | O(b^d) | O(b^(d/2)) |
-| Optimal? | Oui (coût=1) | Oui | Non | Non | Oui (coût=1) | Oui |
-
-<img src="./images/img_018.png" alt="Diagramme de regions de l'espace d'exploration : resume compare des strategies non informees" style="display:block; margin:4px auto 0; width:auto; max-width:100%; object-fit:contain; max-height:16vh;" />
+<img src="./images/img_018.png" alt="Tableau de comparaison des strategies d'exploration non informee, extrait de la diapositive de reference : completude, temps, espace et optimalite par strategie (largeur d'abord, cout uniforme, profondeur d'abord, profondeur limitee, profondeur iterative, bidirectionnelle)" style="display:block; margin:4px auto 0; width:850px; height:auto; max-width:100%; object-fit:contain;" />
 
 
 ---
@@ -990,8 +983,6 @@ layout: section
 ## Ex: Aspirateur glissant
 
 - Où l'action de déplacement peut échouer
-
-<img src="./images/img_pptx_52_aspirateur.png" alt="Monde de l'aspirateur a deux pieces : les emplacements et la salete forment les etats accessibles a l'agent" style="display:block; margin:4px auto 0; max-height:90px; width:auto; max-width:100%; object-fit:contain;">
 
 <img src="./images/img_034.png" style="position:absolute; bottom:20px; right:20px; max-height:45vh;" alt="Arbre ET-OU aspirateur glissant" />
 
