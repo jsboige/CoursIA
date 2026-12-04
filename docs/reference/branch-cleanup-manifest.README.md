@@ -537,8 +537,8 @@ sur le dépôt et le remote : aucun `git push`, aucune suppression distante ; se
 Les deux livres que la lecture **écrit** — le manifeste (gzip déterministe) et le
 JSON des verdicts — vivent dans le module voisin
 [`scripts/ci/l576_ledgers.py`](../../scripts/ci/l576_ledgers.py), extrait le
-2026-12-04 quand l'organe a dépassé le plafond des scripts neufs (**800** lignes,
-cliquet #26364). Les contrats sont inchangés : l'organe ré-exporte les noms, et
+2026-12-04 quand l'organe a dépassé le plafond des scripts neufs du cliquet
+#26364. Les contrats sont inchangés : l'organe ré-exporte les noms, et
 les tests passent par lui.
 
 | Option | Effet |
