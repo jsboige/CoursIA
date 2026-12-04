@@ -53,7 +53,7 @@ Cette partie n'en contient pas. Elle est elle-même une **sous-série** de [Smar
   - **SC-20** : le mini-interpréteur tourne en stdlib (`hashlib`) ; `pip install python-bitcoinlib` optionnel ;
   - **SC-21** : Sui CLI (Move compiler) ;
   - **SC-22** : Solana CLI + Anchor (`cargo install anchor-cli`) + toolchain Rust.
-- **Compagnon C# SC-22** : .NET 9 avec le noyau `.net-csharp` ; le portage n'utilise que la bibliothèque de base (aucun paquet NuGet).
+- **Compagnon C# SC-22** : .NET 10 avec le noyau `.net-csharp` (`RuntimeInformation.FrameworkDescription` imprime `.NET 10.0.15` dans la cellule d'attestation) ; le portage n'utilise que la bibliothèque de base (aucun paquet NuGet).
 - **Sans ces CLI installés**, les notebooks s'affranchissent proprement : sorties documentées comme illustration, replis disclose (audit #3164).
 
 ## Pour aller plus loin — niveau Recherche
