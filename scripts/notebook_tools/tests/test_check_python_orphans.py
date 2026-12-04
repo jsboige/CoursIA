@@ -276,3 +276,156 @@ def test_le_controle_negatif_de_l_issue_ne_signale_pas_cooperative_games():
         "MyIA.AI.Notebooks/GameTheory/cooperative_games/__init__.py"
         not in orphelins
     )
+
+
+def test_un_module_charge_par_importlib_est_expose(tmp_path):
+    """Regle 4 : `spec_from_file_location("coeur", "coeur.py")` expose `coeur`.
+
+    Le carnet ne fait pas `import coeur` : il charge le fichier par son
+    chemin. Sans la regle 4, `coeur.py` serait declare invisible.
+    """
+    racine = _arbre(tmp_path)
+    _carnet(
+        racine,
+        "MyIA.AI.Notebooks/Serie/Carnet.ipynb",
+        [
+            "import importlib.util",
+            "_spec = importlib.util.spec_from_file_location('coeur', 'coeur.py')",
+        ],
+    )
+    _ecrire(racine, "MyIA.AI.Notebooks/Serie/coeur.py", "def f(): return 1")
+    rapport = cpo.analyser(racine)
+    assert "MyIA.AI.Notebooks/Serie/coeur.py" in rapport["exposes"]
+    assert rapport["orphelins_total"] == 0
+
+
+def test_un_litteral_cite_dans_un_message_n_est_pas_une_exposition(tmp_path):
+    """CONTROLE NEGATIF de la regle 4 : une citation n'est pas un chargement.
+
+    Le carnet nomme `data/generateur.py` dans un message d'erreur, sans
+    aucun idiome de chargement. Le module reste invisible : l'organe ne
+    confond pas « le carnet parle de ce fichier » avec « le carnet
+    l'execute ».
+    """
+    racine = _arbre(tmp_path)
+    _carnet(
+        racine,
+        "MyIA.AI.Notebooks/Serie/Carnet.ipynb",
+        ["raise FileNotFoundError('voir data/generateur.py')"],
+    )
+    _ecrire(racine, "MyIA.AI.Notebooks/Serie/data/generateur.py",
+            "def f(): return 1")
+    rapport = cpo.analyser(racine)
+    assert "MyIA.AI.Notebooks/Serie/data/generateur.py" in (
+        rapport["orphelins_non_couverts"]
+    )
+
+
+def test_une_cellule_magic_run_expose_le_script(tmp_path):
+    """Regle 4, voie TEXTE : `%run data/generateur.py` execute le fichier.
+
+    La cellule ne parse pas en Python ; le magic est lu en texte. C'est le
+    seul cas ou l'organe lit autre chose que des imports.
+    """
+    racine = _arbre(tmp_path)
+    _carnet(
+        racine,
+        "MyIA.AI.Notebooks/Serie/Carnet.ipynb",
+        ["%run data/generateur.py"],
+    )
+    _ecrire(racine, "MyIA.AI.Notebooks/Serie/data/generateur.py",
+            "def f(): return 1")
+    rapport = cpo.analyser(racine)
+    assert "MyIA.AI.Notebooks/Serie/data/generateur.py" in rapport["exposes"]
+
+
+def test_un_litteral_ambigu_ne_resout_pas_tous_les_homonymes(tmp_path):
+    """Regle 4, precision : un nom de fichier ambigu ne resout rien.
+
+    Deux series portent un `coeur.py` charge par chemin. Le repli par nom
+    ne doit pas declarer les DEUX visibles : sans non-ambiguite, il ne
+    resout rien, et les deux restent signales (l'organe sous-signale
+    plutot que d'absoudre a tort).
+    """
+    racine = _arbre(tmp_path)
+    _carnet(
+        racine,
+        "MyIA.AI.Notebooks/SerieA/Carnet.ipynb",
+        ["import importlib.util",
+         "_s = importlib.util.spec_from_file_location('coeur', 'coeur.py')"],
+    )
+    _ecrire(racine, "MyIA.AI.Notebooks/SerieA/coeur.py", "def f(): return 1")
+    _ecrire(racine, "MyIA.AI.Notebooks/SerieB/coeur.py", "def f(): return 1")
+    rapport = cpo.analyser(racine)
+    # L'ancre exacte du carnet resout SerieA, et seulement elle.
+    assert "MyIA.AI.Notebooks/SerieA/coeur.py" in rapport["exposes"]
+    assert "MyIA.AI.Notebooks/SerieB/coeur.py" not in rapport["exposes"]
+
+
+def test_un_chargement_litteral_se_transmet_comme_un_import(tmp_path):
+    """Regle 4, voie transitive : `a.py` lance `b.py`, `b.py` devient vu.
+
+    Le comparateur `run_comparison.py` est charge par un carnet puis lance
+    l'adaptateur `pymc_voi.py` par `subprocess` avec un chemin litteral :
+    la visibilite se transmet comme celle d'un import.
+    """
+    racine = _arbre(tmp_path)
+    _carnet(racine, "MyIA.AI.Notebooks/Serie/Carnet.ipynb", ["import a"])
+    _ecrire(
+        racine,
+        "MyIA.AI.Notebooks/Serie/a.py",
+        "import subprocess, sys\n"
+        "def run():\n"
+        "    return subprocess.run([sys.executable, 'b.py'])\n",
+    )
+    _ecrire(racine, "MyIA.AI.Notebooks/Serie/b.py", "def f(): return 1")
+    rapport = cpo.analyser(racine)
+    assert "MyIA.AI.Notebooks/Serie/a.py" in rapport["exposes"]
+    assert "MyIA.AI.Notebooks/Serie/b.py" in rapport["exposes"]
+
+
+def test_un_helper_local_qui_lance_subprocess_expose_son_argument(tmp_path):
+    """Regle 4, un saut : un module qui passe par `run_cmd(...)` autour de
+    `subprocess.run` charge bien le script qu'il nomme.
+
+    Mesure fondatrice : `Probas/DecisionTheory/voi/run_comparison.py` lance
+    `pymc_voi.py` par `run_cmd`, jamais par `subprocess` direct.
+    """
+    racine = _arbre(tmp_path)
+    _carnet(racine, "MyIA.AI.Notebooks/Serie/Carnet.ipynb", ["import a"])
+    _ecrire(
+        racine,
+        "MyIA.AI.Notebooks/Serie/a.py",
+        "import subprocess, sys\n"
+        "def run_cmd(cmd):\n"
+        "    return subprocess.run(cmd)\n"
+        "def compare():\n"
+        "    return run_cmd([sys.executable, 'b.py'])\n",
+    )
+    _ecrire(racine, "MyIA.AI.Notebooks/Serie/b.py", "def f(): return 1")
+    rapport = cpo.analyser(racine)
+    assert "MyIA.AI.Notebooks/Serie/b.py" in rapport["exposes"]
+
+
+def test_un_litteral_d_une_autre_fonction_n_est_pas_un_chargement(tmp_path):
+    """Regle 4 bornee a l'UNITE dans un fichier `.py`.
+
+    Un module qui appelle `subprocess` ici et cite `b.py` dans un message
+    la-bas ne charge pas `b.py` : le garde s'applique par fonction, pas par
+    fichier (meme exigence que la cellule d'un carnet).
+    """
+    racine = _arbre(tmp_path)
+    _carnet(racine, "MyIA.AI.Notebooks/Serie/Carnet.ipynb", ["import a"])
+    _ecrire(
+        racine,
+        "MyIA.AI.Notebooks/Serie/a.py",
+        "import subprocess\n"
+        "def run():\n"
+        "    return subprocess.run(['ls'])\n"
+        "def message():\n"
+        "    return 'voir b.py'\n",
+    )
+    _ecrire(racine, "MyIA.AI.Notebooks/Serie/b.py", "def f(): return 1")
+    rapport = cpo.analyser(racine)
+    assert "MyIA.AI.Notebooks/Serie/a.py" in rapport["exposes"]
+    assert "MyIA.AI.Notebooks/Serie/b.py" in rapport["orphelins_non_couverts"]
