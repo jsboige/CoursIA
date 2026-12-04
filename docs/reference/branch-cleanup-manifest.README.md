@@ -534,6 +534,13 @@ neuf dans cette tranche. `build_branch_cleanup_manifest.py` **classe** (classes 
 sur le dépôt et le remote : aucun `git push`, aucune suppression distante ; seul
 `--apply` réécrit le manifeste **local**, et c'est la PR qui le porte.
 
+Les deux livres que la lecture **écrit** — le manifeste (gzip déterministe) et le
+JSON des verdicts — vivent dans le module voisin
+[`scripts/ci/l576_ledgers.py`](../../scripts/ci/l576_ledgers.py), extrait le
+2026-12-04 quand l'organe a dépassé le plafond des scripts neufs (**800** lignes,
+cliquet #26364). Les contrats sont inchangés : l'organe ré-exporte les noms, et
+les tests passent par lui.
+
 | Option | Effet |
 |---|---|
 | `--repo-dir . --out-json <fichier>` | mesure le lot filtré et écrit les preuves chiffrées |
