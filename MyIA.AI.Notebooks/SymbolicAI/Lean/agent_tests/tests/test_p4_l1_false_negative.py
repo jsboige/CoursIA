@@ -33,6 +33,9 @@ import re
 import sys
 import types
 from pathlib import Path
+from unittest import mock
+
+import pytest
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -75,11 +78,26 @@ def _parse_lean_errors_stub(raw_output):
     return errors
 
 
-# Stub ``prover.tools`` BEFORE loading p4_final_verify so the helper's
-# late-import ``from prover.tools import _parse_lean_errors`` resolves.
+# Replica of ``prover.tools``, installed for the duration of each TEST only.
+# The helper resolves ``from prover.tools import _parse_lean_errors`` at call
+# time, so a test-scoped patch is enough. A module-level
+# ``sys.modules.setdefault`` leaked into the whole collection process and
+# shadowed the REAL module for every later-collected file: the four suites
+# that do ``from prover.tools import TacticTools`` in their own header then
+# failed with "cannot import name 'TacticTools' from 'prover.tools'
+# (unknown location)" (the fake module has no ``__file__``). The leak only
+# stayed invisible while an earlier-collected module had already imported the
+# real ``prover.tools`` -- true of the whole-directory local run, broken by
+# the CI shard split (#25366, run of 2026-12-04).
 _fake_tools = types.ModuleType("prover.tools")
 _fake_tools._parse_lean_errors = _parse_lean_errors_stub
-sys.modules.setdefault("prover.tools", _fake_tools)
+
+
+@pytest.fixture(autouse=True)
+def _stub_prover_tools():
+    """Scope the ``prover.tools`` replica to a single test (no leak)."""
+    with mock.patch.dict(sys.modules, {"prover.tools": _fake_tools}):
+        yield
 
 
 # Load p4_final_verify.py DIRECTLY by file path (bypasses prover/__init__.py
