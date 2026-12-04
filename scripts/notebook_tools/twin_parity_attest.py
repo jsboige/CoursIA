@@ -166,6 +166,13 @@ def run_update(args, organ, reg_path, repo_root):
     # null (carnet absent) ou fantome (carnet a un autre etat), sans erreur.
     # Une paire refusee n'est JAMAIS ecrite ; l'exit non nul en rend compte.
     refusals: list[str] = []
+    # Deux causes distinctes partagent cette liste depuis #22267 : la garde du
+    # cwd (#27724 : cote absent, sha null, paire illisible) et le refus d'une
+    # variation mesuree (asymetrique / divergent / indetermine). Le bilan final
+    # les compte separement -- un worker qui lit « piege du cwd » alors que le
+    # remede est de relire les carnets est mal dirige (review NanoClaw du
+    # 2026-12-04 sur #30340, R1).
+    refusals_drift = 0
     # No-op detection (#9399 critere 2) : un rebaseline qui n'apporte
     # aucune information nouvelle (SHAs de comparaison identiques au
     # `_latest_audit`) est un "faux audit" -- dater une attestation
@@ -210,6 +217,20 @@ def run_update(args, organ, reg_path, repo_root):
             refusals.append(_refusal_block(
                 name, cote, pp.get(cote), repo_root, "null"))
             continue
+        # Les deux sorties SANS ecriture passent avant la mesure (review
+        # NanoClaw du 2026-12-04 sur #30340, R4) : `classify_pair_drift` coute
+        # jusqu'a trois `git` par cote, et sur un `--update` de flotte son
+        # verdict pour une paire no-op (`ok`, rien n'a bouge) ne peut rien
+        # changer -- ces paires ne sont pas ecrites.
+        if cur_py is None:
+            skipped.append(pp.get("name", "?"))
+            continue
+        if is_noop and not args.force:
+            # Refuse par defaut : message comprehensible + n'ecrit rien.
+            # Le worker peut relancer avec --force s'il a une raison
+            # explicite de re-attester (rare, mais legitime).
+            no_op.append(pp.get("name", "?"))
+            continue
         # #22267 : ce qui a bouge depuis le dernier audit, cote par cote. Le
         # registre atteste « lu a parite » ; sans cette mesure, un re-stamp
         # aveugle daterait une attestation qui n'affirme rien. La mesure sert
@@ -233,6 +254,7 @@ def run_update(args, organ, reg_path, repo_root):
             # presume pas -- la lecture humaine des cotes est requise, et sa
             # raison se nomme.
             refusals.append(_refus_drift(name, classification))
+            refusals_drift += 1
             continue
         else:
             # Une raison MESUREE dans l'attestation : elle dit ce qui a bouge
@@ -250,15 +272,6 @@ def run_update(args, organ, reg_path, repo_root):
             # et le genre de l'attestation le dit aussi.
             audit["audit_kind"] = ("indeterminate" if cls == "non-comparable"
                                    else "measured")
-        if cur_py is None:
-            skipped.append(pp.get("name", "?"))
-            continue
-        if is_noop and not args.force:
-            # Refuse par defaut : message comprehensible + n'ecrit rien.
-            # Le worker peut relancer avec --force s'il a une raison
-            # explicite de re-attester (rare, mais legitime).
-            no_op.append(pp.get("name", "?"))
-            continue
         if is_noop and args.force:
             forced_no_op.append(pp.get("name", "?"))
         updates[pp["name"]] = audit
@@ -360,11 +373,30 @@ def run_update(args, organ, reg_path, repo_root):
         # le bilan final les contienne.
         for bloc in refusals:
             print(bloc, file=sys.stderr)
+        # Deux causes, deux remèdes (review NanoClaw du 2026-12-04 sur #30340,
+        # R1) : le total seul envoyait un worker relire son cwd alors que le
+        # refus portait sur une variation mesuree. Chaque ligne ne s'imprime
+        # que si sa cause a effectivement refusé une paire.
+        refus_cwd = len(refusals) - refusals_drift
         print(
-            f"[REFUS] {len(refusals)} attestation(s) refusee(s) -- piege du "
-            f"cwd (#27724) : aucune ecriture pour ces paires.",
+            f"[REFUS] {len(refusals)} attestation(s) refusee(s) -- aucune "
+            f"ecriture pour ces paires.",
             file=sys.stderr,
         )
+        if refus_cwd:
+            print(
+                f"        {refus_cwd} par la garde du cwd (#27724) : cote "
+                f"absent, sha null ou paire illisible -- relancer depuis la "
+                f"racine ou le carnet existe (cf. la commande de chaque bloc).",
+                file=sys.stderr,
+            )
+        if refusals_drift:
+            print(
+                f"        {refusals_drift} par une variation mesuree "
+                f"non presumable (#22267) : relire les cotes, puis re-attester "
+                f"avec --reason \"<ce qui a ete relu>\" --audit-kind manual.",
+                file=sys.stderr,
+            )
     # Bilan no-op vs reelles (#9399 critere 2) -- informe le worker de
     # la portee reelle de sa commande. Sans --force, les paires no-op ne
     # sont PAS ecrites ; le worker voit la liste et peut relancer --force

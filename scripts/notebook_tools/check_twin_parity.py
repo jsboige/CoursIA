@@ -658,7 +658,12 @@ def _fingerprint_of_blob(repo_root: Path, blob_sha: str | None) -> dict | None:
     indisponible, et la classification est `indetermine` -- prudente, jamais
     presumee symetrique.
     """
-    if not blob_sha or len(blob_sha) != 40:
+    # Un blob git est exactement 40 caracteres hexadecimaux (SHA-1). La seule
+    # longueur validait n'importe quelle chaine de 40 caracteres, y compris un
+    # `content_<side>_sha` de 40 caracteres ou une ligne tronquee : elle
+    # rendait alors None sans dire pourquoi (review NanoClaw du 2026-12-04 sur
+    # #30340, R2).
+    if not blob_sha or not re.fullmatch(r"[0-9a-f]{40}", blob_sha):
         return None
     r = _run_git(["git", "cat-file", "-p", blob_sha], cwd=str(repo_root), text=False,
                  extra_env=_NO_LAZY_FETCH)

@@ -312,9 +312,11 @@ def classify(*sides: tuple[bool | None, dict | None]) -> str:
         # Ce verdict ne depend d'aucun delta : il se lit sur le mouvement.
         return "asymetrique"
     deltas = [delta for _, delta in sides]
-    if len(deltas) < 2:
-        # Un seul cote declare : il n'y a rien a comparer.
-        return "indetermine"
+    # Pas de garde `len(deltas) < 2` ici (retiree, review NanoClaw du
+    # 2026-12-04 sur #30340, R3) : on est arrive par `all(mouvements)` sur une
+    # liste non vide, donc `sides` compte au moins deux entrees et cette garde
+    # n'avait aucune entree possible -- une branche qui nomme une mesure
+    # impossible se lit comme une couverture qui n'existe pas.
     if any(d is None for d in deltas):
         # Tous les cotes ont bouge -- l'asymetrie est ecartee -- mais la
         # comparaison structurelle est impossible (empreinte d'avant
@@ -329,6 +331,9 @@ def classify(*sides: tuple[bool | None, dict | None]) -> str:
 
 LIMITE_DECLAREE = ("cette mesure est structurelle : elle ne compare ni la "
                    "valeur des sorties ni le texte des cellules")
+
+# Combien d'en-tetes une raison d'attestation cite avant d'elider le reste.
+_MAX_HEADINGS = 6
 
 
 def describe(classification: str, sides: list[dict]) -> str:
@@ -347,10 +352,20 @@ def describe(classification: str, sides: list[dict]) -> str:
               if k not in ("headings_added", "headings_removed") and v}
         txt = ", ".join(f"{k} {v:+d}" for k, v in sorted(mv.items())) or "aucun compteur bouge"
         add, rem = d.get("headings_added", []), d.get("headings_removed", [])
-        if add:
-            txt += f" ; sections ajoutees : {len(add)}"
-        if rem:
-            txt += f" ; sections retirees : {len(rem)}"
+        # Les en-tetes sont cites (normalises par `_norm_title`), pas seulement
+        # comptes : un relecteur qui doit verifier la parite a besoin de savoir
+        # QUELLE section a bouge, et deux sections ajoutees d'un cote contre
+        # deux autres de l'autre ne se distinguent pas sur un compte (review
+        # NanoClaw du 2026-12-04 sur #30340, R5). Liste bornee : au-dela de
+        # `_MAX_HEADINGS` la raison d'attestation deviendrait un mur.
+        for libelle, items in (("ajoutees", add), ("retirees", rem)):
+            if not items:
+                continue
+            montres = ", ".join(items[:_MAX_HEADINGS])
+            reste = len(items) - _MAX_HEADINGS
+            if reste > 0:
+                montres += f", ... ({reste} autre(s))"
+            txt += f" ; sections {libelle} : {montres}"
         return f"{label} : {txt}"
 
     parts = [part(s.get("side", "?"), s.get("delta")) for s in sides]
