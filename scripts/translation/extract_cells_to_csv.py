@@ -541,7 +541,7 @@ def main() -> int:
         "répertoires de série dérivés du CSV (#21514) : tout nouveau notebook FR "
         "trouvé là est appendé, mais aucun notebook d'une autre série ne l'est. "
         "La borne est la RACINE de la série, dérivée des dossiers qui portent la "
-        "majorité (90 %) des lignes ; une ligne étrangère déjà présente ne déplace "
+        "majorité (90 %%) des lignes ; une ligne étrangère déjà présente ne déplace "
         "donc plus la borne vers sa propre série (#21490). "
         "Les chemins passés en input ne servent que de repli, quand aucune borne "
         "n'est dérivable du CSV. Sans --full, seuls les notebooks passés en input "
