@@ -40,6 +40,7 @@ Documentation vivante, active et liée depuis CLAUDE.md / `.claude/rules/`.
 | [reference/procedures-recurrentes.md](reference/procedures-recurrentes.md) | Workflow PR, dispatch, validation, pré-commit |
 | [reference/architecture_mcp_roo.md](reference/architecture_mcp_roo.md) | Cycle de vie, logs et diagnostic des serveurs MCP (l'inventaire des 15 outils roo-state-manager vit en amont : [HARNESS-OVERVIEW.md](https://github.com/jsboige/roo-extensions/blob/main/docs/harness/HARNESS-OVERVIEW.md) §2) |
 | [reference/kernels-runtime.md](reference/kernels-runtime.md) | .NET, Python, WSL, conda envs |
+| [reference/kernel-gateway-bridge.md](reference/kernel-gateway-bridge.md) | Contrat du pont kernel_gateway — lanceur du Jupyter Kernel Gateway (invariants de sécurité, CLI, chaque point cite le code) — issue #28965 |
 | [reference/env-python-reparation.md](reference/env-python-reparation.md) | Réparation environnements Python |
 | [reference/STABLE_SNAPSHOT.md](reference/STABLE_SNAPSHOT.md) | Matrice d'état d'exécution des carnets — snapshot canonique, régénéré selon le plan H.7 (prescriptions P1/P4 de [regles-validation-detail.md](reference/regles-validation-detail.md)) ; déplacé de la racine du dépôt, fenêtre 1 de #13751 |
 | [reference/claude-code-config.md](reference/claude-code-config.md) | Agents, skills, rules, model selection |
@@ -101,12 +102,14 @@ Documentation vivante, active et liée depuis CLAUDE.md / `.claude/rules/`.
 | [reference/notebook-quantitative-prose.md](reference/notebook-quantitative-prose.md) | Valeurs quantitatives en prose de notebook — détail de la règle C.5 |
 | [reference/picker-delaisse-detail.md](reference/picker-delaisse-detail.md) | Picker delaisse — verification FIRSTHAND (detail) |
 | [reference/tapis-rapide.md](reference/tapis-rapide.md) | Tapis rapide (#22983) — voie légère du tirage des grains : la commande, les écarts, les poids, les non-reprises de l'ancienne voie |
+| [reference/tapis-historique.md](reference/tapis-historique.md) | Tapis — tout l'historique (vingt versions), les modes d'échec et le mécanisme consolidé sur l'échéance (#29540) ; à lire avant toute retouche du tapis |
 | [reference/prevalidation-dossier-order-detail.md](reference/prevalidation-dossier-order-detail.md) | Prévalidation — pourquoi l'ordre compte, et ce que la tête vient périmer |
 | [reference/sota-verdicts-detail.md](reference/sota-verdicts-detail.md) | SOTA — détail : mandat verbatim, incidents d'axes, mesures anti-fabrication |
 | [reference/submodule-maintenance-detail.md](reference/submodule-maintenance-detail.md) | Sous-modules — détail : état vérifié, incidents et mesures datées |
 | [reference/variation-protocol-detail.md](reference/variation-protocol-detail.md) | Protocole de variation — détail, justifications mesurées, incidents fondateurs |
 | [reference/subagent-launch-detail.md](reference/subagent-launch-detail.md) | Lancement des sous-agents — détail : mesure (713 appels, refus d'isolation), conduite après un refus, plafond de 20, et ce qui relève de la machine. Détail de `.claude/rules/model-delegation.md` (points 8-9) |
 | [reference/github-access-policy.md](reference/github-access-policy.md) | Politique d'accès GitHub — arbre des usages, quotas et révocation (#27124, proposition) |
+| [reference/derived-pages-cron.md](reference/derived-pages-cron.md) | Pages à propriétaire — régénération sur `main` : le cron `derived-pages-cron` remet le census Pyodide et les pages Lean dérivées au canonique (voie 2 de #28841, la voie 1 étant le ratchet base/tête de `scripts/ci/freshness_attribution.py`) ; modèle de livraison par PR de longue durée, piège du clone tronqué, invariants gardés par `scripts/tests/test_derived_pages_cron_workflow.py` |
 
 ### Outils & méthodologie (docs/reference/)
 
@@ -118,6 +121,7 @@ Documentation vivante, active et liée depuis CLAUDE.md / `.claude/rules/`.
 | [reference/dotnet-plotly-zero-restore.md](reference/dotnet-plotly-zero-restore.md) | Pattern .NET Interactive — figures Plotly « zero-restore » (technique C548-L2) |
 | [reference/notebook-formatting.md](reference/notebook-formatting.md) | Mise en forme visuelle des notebooks — directives + vérification de rendu |
 | [reference/notebook-parity-table.md](reference/notebook-parity-table.md) | Table de parité cross-série — notebooks Python ⇄ .NET |
+| [reference/twin-alignment-organ.md](reference/twin-alignment-organ.md) | Organe d'alignement de structure des carnets jumeaux (#29531 fille 1) — sections, exercices, interprétations comparés d'un côté à l'autre, écarts déclarés ou non, relevé du registre et câblage CI advisory. Outil `scripts/notebook_tools/check_twin_alignment.py` |
 | [archive/reference/notebook-counts-reconciliation.md](archive/reference/notebook-counts-reconciliation.md) | **Archivé 2026-08-08** (était [reference/](reference/)) : réconciliation forensic des 4 sources de comptage notebooks (disque 946 / forensic 944 / catalogue 830 / STABLE_SNAPSHOT 934) — écart catalogue-disque = 116 = 84 drift + 30 exclusions par design, filtre `scripts/audit/check_denominators.py`. SHA daté 2026-07-23. **Record historique** — superseded pour usage live par [`reference/notebook-counters.md`](reference/notebook-counters.md) (#9857). Linked #8050 |
 | [reference/stale-tree-drift-scan.md](reference/stale-tree-drift-scan.md) | Scan de drift sur worktree frais (anti-phantom) |
 | [reference/orphan-branch-scan-l576.md](reference/orphan-branch-scan-l576.md) | Scan de branche orpheline (L576 ★★) — compound gate 3 ancres (`merge-base` + REST `commits/<sha>/pulls` + `gh pr list --search head:<branch>`) anti-FPOS du REST, decision matrix à cinq entrées. Détail de référence pour la section « Orphan-branch scan » de `.claude/rules/git-workflow.md`. Origine : investigation 5 branches `jsboige/*` attachées à #7086-#7091 (c.576) |
@@ -139,6 +143,7 @@ Documentation vivante, active et liée depuis CLAUDE.md / `.claude/rules/`.
 | [reference/shared-keyring-myia-keys.md](reference/shared-keyring-myia-keys.md) | Trousseau partagé MyIA-Keys — organe d'accès, bootstrap par machine, empreinte de preuve |
 | [reference/tricephale-circulation.md](reference/tricephale-circulation.md) | Tricéphalie — coordinateur, titulaire, secrétaire |
 | [reference/lean-theorem-duplicates.md](reference/lean-theorem-duplicates.md) | Théorèmes Lean prouvés **deux fois** dans des lacs différents — paires de déclarations dont les noms se recouvrent et dont les docstrings décrivent le même résultat. Régénérée par `scripts/lean/lean_theorem_duplicates.py`, `--check` rend 1 quand page et arbre divergent. Contrôle positif : les paires Arrow et Sen. See #24183 (T0) |
+| [reference/cited-paths-scanner.md](reference/cited-paths-scanner.md) | Scanner des **jetons de chemin cités** hors lien markdown (tranche T3 de #26793) : cellules de carnet, commentaires, prose — l'ancrage (chemin explicite vs échelle des ancêtres), les six familles d'exclusion nommées, le reliquat mesuré (451 jetons) que T4 traitera en lots, la baseline et le contrôle positif qui mord ; organe : `scripts/ci/check_cited_paths.py` |
 
 ## GenAI (docs/genai/)
 
@@ -149,6 +154,7 @@ Documentation détaillée de l'infrastructure GenAI (ComfyUI, Docker, modèles l
 | [genai/3d-socle-reproductibilite.md](genai/3d-socle-reproductibilite.md) | Reproductibilité des socles 3D (NeRF, splats) — mesure sur deux postes : écart 0,07 dB et reproduction exacte |
 | [reference/genai-3dtiles-public-measurements.md](reference/genai-3dtiles-public-measurements.md) | 3D Tiles — mesures du viewer public et prototype hiérarchique local, avec limites de comparaison |
 | [genai/genai-services.md](genai/genai-services.md) | Architectures Qwen/Lumina, mapping notebooks |
+| [genai/vllm-endpoint-auth.md](genai/vllm-endpoint-auth.md) | Contrat d'authentification vLLM — la clé propagée authentifie-t-elle l'endpoint que les carnets désignent ? (#28498, organe `genai.py auth check-endpoints`) |
 | [genai/tts-fishaudio-int4.md](genai/tts-fishaudio-int4.md) | La route int4 réelle de tts-fishaudio — quantification amont weight-only, quatre correctifs, mesures VRAM/qualité (#23415) |
 | [genai/audio-fish-decision.md](genai/audio-fish-decision.md) | Décision Fish Audio S2 Pro — evidence mesurée et recommandation hybride (critère 5, #19694) |
 | [genai/audio-embed-pattern.md](genai/audio-embed-pattern.md) | Pattern d'embed audio GenAI + leçons de réparation |
@@ -162,6 +168,7 @@ Documentation détaillée de l'infrastructure GenAI (ComfyUI, Docker, modèles l
 | [genai/audio-bakeoff-bank.md](genai/audio-bakeoff-bank.md) | Format de banc bakeoff audio (schema v1 : `bank_schema_v1.json`, `bake_append.py`, `bake_report.py`, `test_bake_bank.py`) — référence pour les comparaisons inter-modèles ASR/TTS/prosodie (#19695) |
 | [genai/decision-models.md](genai/decision-models.md) | Modèles de décision — relevé et shortlist |
 | [genai/decision-models-local-verification.md](genai/decision-models-local-verification.md) | Vérification locale du Decision Index — mesure sur carte 8 Go, obstacle de données (charges utiles non publiées) et limites (#21910) |
+| [genai/decision-models-9b-local-verification.md](genai/decision-models-9b-local-verification.md) | Palier autoregressif 4-9B sur le banc typé — KnowLine-4B servi localement, 0,583 d'exactitude sur 12 tickets, calibration en ECE, verdict INCONCLUSIVE (#28972) |
 | [genai/dm-jepa-local-validation.md](genai/dm-jepa-local-validation.md) | Validation locale du moteur DM-JEPA 1.7 — rang contre tri aléatoire, entrées adverses, latence et findings de l'artefact (#21997) |
 | [genai/darksnail-pli1-reconnaissance.md](genai/darksnail-pli1-reconnaissance.md) | EPIC DarkSnail — page de persistance Pli 1 : sources et licence CC0, micro-vérification Lean, audit ARC-AGI-1 (PLAUSIBLE), inventaire des modèles H_L/H_R (#21310) |
 | [genai/model-mapping-openai.md](genai/model-mapping-openai.md) | Mapping des modèles OpenAI — génération courante |
@@ -268,6 +275,7 @@ Suivi d'origine, par livrable : grille des trois régimes de lecture #7399 · ma
 | [ict/hoffman-interface-distillation.md](ict/hoffman-interface-distillation.md) | Case 11 — Hoffman interface theory : toy falsifiable en 2-bit |
 | [ict/ict12-valence-note-de-conception.md](ict/ict12-valence-note-de-conception.md) | Note de conception — tranche ICT-12 « Valence / Animats » : pourquoi le regroupement en `ICT-12/` suit l'escalier valence → animat, mouvement et validation |
 | [ict/ict14-freenergy-note-de-conception.md](ict/ict14-freenergy-note-de-conception.md) | Note de conception du palier 09 (ICT-14) — déplacement de la famille ICT-14 en sous-série `ICT-Series/ICT-14-FreeEnergySurprise/` (#20298) |
+| [ict/contrat-falsifiabilite-strate6.md](ict/contrat-falsifiabilite-strate6.md) | Contrat de falsifiabilité de la thèse unificatrice (strate 6) — promotion en doc durable du fil de #7291 : consigne les prédictions/bandes/verdicts, prend aucune décision de clôture (§ 8 → arbitrage ai-01 / user) |
 
 ### Pré-enregistrements, distillations et prototypes (docs/ict/)
 
@@ -352,6 +360,7 @@ Infrastructure de synchronisation et moteur de traduction du dépôt (EPIC #4957
 | [translation/epic-4957-status.md](translation/epic-4957-status.md) | Référence pérenne — état de clôture Phase 1 infra traduction (#4957 → #1650), continuation Phase 2 |
 | [transients/2026-08-06-translations-root-diagnostic.md](transients/2026-08-06-translations-root-diagnostic.md) | Diagnostic du répertoire `translations/` à la racine : état des lieux et options de disposition. **Doc-only, sans action destructive** — le diagnostic est écrit et arbitrable avant qu'une ligne ne soit supprimée |
 | [translation/translation-override-protocol.md](translation/translation-override-protocol.md) | Voie normale du double-clé `translation-override` : quand resynchroniser un CSV par `T1 --update`, à qui le demander, motif type. Transpose l'arbitrage ai-01 du dispatch `c2760` (#20232) |
+| [reference/localized-repos-generation-plan.md](reference/localized-repos-generation-plan.md) | Plan de génération des dépôts localisés `CoursIA-<lang>` (Epic #29530) : arborescence cible, copié / rendu / exclu, sens aller et retour, règle de conflit, état mesuré du corpus, décisions ouvertes |
 
 ## Recherche (docs/research/)
 

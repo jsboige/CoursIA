@@ -640,6 +640,29 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
             "re-mesurable a la commande de la section « Verification du v6 »."
         ),
     ),
+    # v7 (tranche 5, 2026-11-30) : meme classe que la v5 et la v6 — le total
+    # du manifeste au snapshot du jour du geste et la taille du .tsv.gz sont
+    # des faits FIGES de la curation (le fichier est joint, et se recompte a
+    # la commande de la section « Verification du v7 »), pas des etats qui
+    # deriveraient a chaque ajout. Les supprimer reecrirait la preuve.
+    ArtifactExemption(
+        path="docs/reference/branch-cleanup-manifest.README.md",
+        motif=re.compile(r"16 512\*\* lignes"),
+        raison=(
+            "« 16 512 lignes » = total du manifeste a la date de la v7 "
+            "(tranche 5, 2026-11-30) : fait fige de la curation, jamais un "
+            "etat du depot resynchronise a chaque version."
+        ),
+    ),
+    ArtifactExemption(
+        path="docs/reference/branch-cleanup-manifest.README.md",
+        motif=re.compile(r"16 512 lignes"),
+        raison=(
+            "« 16 512 lignes » = taille du .tsv.gz a la v7 (2026-11-30), "
+            "reformulee dans l'en-tete de format : mesure figee au snapshot, "
+            "re-mesurable a la commande de la section « Verification du v7 »."
+        ),
+    ),
     # Cartographie de la soumission externe yang-mills-group/OpenAI-YM-20261028
     # (PR #25826) : chaque nombre mesure le depot externe tel que fige au pin
     # audite (main 2026-11-05, clone verifie par scripts/ym_openai_20261028/
@@ -831,6 +854,39 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
             "grille Sudoku 4x4 enseignee. Propriete du domaine."
         ),
     ),
+    # Meme grille, cote Rust : le jumeau Rust de Z3-18 porte la PROSE
+    # identique du jumeau Python (c'est la condition d'un jumeau : les
+    # contraintes enseignees sont les memes, donc les memes « 16 cellules »
+    # et « 4 cellules par rangee/colonne/bloc »). Sans ces deux entrees,
+    # `prose-counts` refuse le carnet NEUF alors qu'il accepte le jumeau
+    # Python deja en place : meme nombre, meme domaine, verdict oppose.
+    # Les motifs restent identiques a ceux du jumeau Python -- seule la
+    # clause de chemin change, et elle est exacte (jamais un glob).
+    ArtifactExemption(
+        path=(
+            "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/"
+            "Z3-18-Sudoku-Modes-Rust.ipynb"
+        ),
+        motif=re.compile(r"(par \*\*16 cellules\*\*|ces 16 cellules)"),
+        raison=(
+            "« 16 cellules » = cases de la grille Sudoku 4x4 encodant le "
+            "probleme (4x4 = 16) ; deux modeles d'encodage de CES cases "
+            "sont compares. Cellules de grille, pas de carnet. Jumeau Rust "
+            "du fichier precedent, meme domaine, meme nombre."
+        ),
+    ),
+    ArtifactExemption(
+        path=(
+            "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/"
+            "Z3-18-Sudoku-Modes-Rust.ipynb"
+        ),
+        motif=re.compile(r"les 4 cellules de chaque (rangée|colonne|bloc)"),
+        raison=(
+            "« 4 cellules » par rangee/colonne/bloc 2x2 = structure de la "
+            "grille Sudoku 4x4 enseignee. Propriete du domaine. Jumeau Rust "
+            "du fichier precedent, meme domaine, meme nombre."
+        ),
+    ),
     ArtifactExemption(
         path=(
             "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/"
@@ -937,7 +993,7 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
     ArtifactExemption(
         path=(
             "MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/"
-            "Audio-02-9-AceStep-Music-Generation-Python.ipynb"
+            "Audio-02-9-Text-to-Song-Multilingue-Python.ipynb"
         ),
         motif=re.compile(r"Chaque section devrait contenir 2-6 lignes de texte"),
         raison=(
@@ -962,7 +1018,7 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
     ArtifactExemption(
         path=(
             "MyIA.AI.Notebooks/GenAI/Audio/04-Applications/"
-            "04-2-Transcription-Pipeline.ipynb"
+            "Audio-04-2-Transcription-Pipeline-Python.ipynb"
         ),
         motif=re.compile(r"chaque bloc a 2 lignes maximum"),
         raison=(
@@ -974,7 +1030,7 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
     ArtifactExemption(
         path=(
             "MyIA.AI.Notebooks/GenAI/Audio/04-Applications/"
-            "04-2-Transcription-Pipeline.ipynb"
+            "Audio-04-2-Transcription-Pipeline-Python.ipynb"
         ),
         motif=re.compile(r"2 lignes max"),
         raison=(
@@ -1436,6 +1492,26 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
             "Meme compteur OCR sur le film entier livre (182 trames) : total "
             "des lignes de texte lues sur les trames du film, qui est fige. "
             "Pas un decompte de lignes de CoursIA."
+        ),
+    ),
+    # Gabarit de SYNTAXE d'une clause d'asymetrie de famille (doc de l'organe
+    # d'alignement des carnets jumeaux, #29531). La clause RECONNAIT
+    # obligatoirement un compte en chiffres : le motif de l'organe de jumeaux
+    # est `(python|c#|csharp|rust) \(\d+ cellules\)` -- une clause sans compte
+    # n'est pas reconnue et ne declare rien. Les nombres de l'exemple sont
+    # donc un GABARIT, pas un etat du depot : la verification reelle se fait
+    # ailleurs, `check_twin_alignment.py` confrontant chaque declaration
+    # REELLE au nombre de cellules du carnet (une declaration qui cite un
+    # compte perime devient un finding `declaration_perimee`).
+    ArtifactExemption(
+        path="docs/reference/twin-alignment-organ.md",
+        motif=re.compile(r"(Python|C#) \(\d+ cellules\)"),
+        raison=(
+            "Gabarit de syntaxe de la clause d'asymetrie de famille : le "
+            "compte en chiffres y est OBLIGATOIRE (motif de l'organe de "
+            "jumeaux), donc l'exemple doit en montrer un. Ce nombre ne "
+            "decrit aucun etat du depot -- la mesure reelle est faite par "
+            "check_twin_alignment.py sur chaque declaration concrete."
         ),
     ),
 )

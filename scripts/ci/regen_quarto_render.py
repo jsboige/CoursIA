@@ -40,19 +40,20 @@ QUARTO_YML = REPO_ROOT / "_quarto.yml"
 
 # Files always rendered first (landing pages). Order matters for build log only.
 LANDING_PAGES = [
-    "*.qmd",
+    "index.qmd",
+    "MyIA.AI.Notebooks/SciencesCalcul/index.qmd",
+    "docs/curriculum/veille.qmd",
     "MyIA.AI.Notebooks/index.qmd",
     "MyIA.AI.Notebooks/Search/index.qmd",
     "MyIA.AI.Notebooks/Sudoku/index.qmd",
     "MyIA.AI.Notebooks/GameTheory/index.qmd",
     "MyIA.AI.Notebooks/Probas/index.qmd",
     "MyIA.AI.Notebooks/Physique/index.qmd",
-    "MyIA.AI.Notebooks/BioMedecine/index.qmd",
-    "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/CalculScientifique/index.qmd",
+    "MyIA.AI.Notebooks/SciencesCalcul/Biologie/index.qmd",
+    "MyIA.AI.Notebooks/SymbolicAI/SymPy/index.qmd",
     "docs/index.qmd",
     # Page parcours : deplacee de la racine vers docs/ (#13751, fenetre Quarto)
-    # — la racine ne garde que index.qmd ; le glob "*.qmd" ci-dessus ne la
-    # couvre plus, elle est listee explicitement.
+    # — la racine ne garde que index.qmd ; elle est listee explicitement.
     "docs/parcours.qmd",
     # Carte des prerequis (#27556) : page GENERE par
     # scripts/curriculum/generate_prereq_map.py depuis docs/curriculum/taxonomy/.
@@ -97,8 +98,10 @@ NOTEBOOK_SUBTREES = (
     "MyIA.AI.Notebooks/InformationCalcul/Complexity/",             # tranche 19 #18423 (9 notebooks, complexite computationnelle)
     "MyIA.AI.Notebooks/NLP/",                    # tranche 19 #18423 (5, TAL/TALN)
     "MyIA.AI.Notebooks/Physique/",                 # serie Physique numerique (EPIC #23161) -- Integrales deplaces de Probas/Applications/ (T1)
-    "MyIA.AI.Notebooks/BioMedecine/",             # serie Bio & Medecine (#28135) -- pli Dynamiques, fondation de la serie
-    "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/CalculScientifique/",  # serie Calcul scientifique (#28765) -- pli Calcul-01, sous le hub Sciences et calcul (#28764)
+    "MyIA.AI.Notebooks/SciencesCalcul/Biologie/",             # serie Bio & Medecine (#28135) -- pli Dynamiques, fondation de la serie
+    "MyIA.AI.Notebooks/SciencesCalcul/Droit/",                # serie Droit (#29888) -- pilote Successions de CDD, recherche bornee ; meme regime que Biologie, premiere serie du hub portee par un carnet
+    "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/",        # serie Mathematiques (#29871) -- premier dossier de l'entree Mathematiques du hub Sciences et calcul
+    "MyIA.AI.Notebooks/SymbolicAI/SymPy/",          # serie SymPy (#29532) -- etape 05, equation differentielle lineaire ; outil de calcul formel a cote de Lean
     "MyIA.AI.Notebooks/QuantConnect/",           # tranche 19 #18423 (203 rendus, 221 git-tracked - 18 sous /archive/ ; sous-familles : projects, Python, research, ML-Training-Pipeline, partner-course-quant-trading, kelly_lean)
     "MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/",  # tranche 19 #18423 (6)
     "MyIA.AI.Notebooks/GenAI/3D/",                # serie 3D Pli 2 #19949 (2, NeRF from scratch + critique des limitations)
@@ -199,6 +202,11 @@ NOTEBOOKS_HORS_PERIMETRE = {
     "docker-configurations/notebook-runner/witness/witness-net-powershell.ipynb",
     "docker-configurations/notebook-runner/witness/witness-rust.ipynb",
     "docker-configurations/notebook-runner/witness/witness-lean4.ipynb",
+    # Source du demonstrateur « Agent d'artiste » (#29900) : le livrable de
+    # l'aperçu est le HTML autonome demos/agent-artiste/agent-artiste-demo.html,
+    # ouvert en local (MODE-EMPLOI.md du dossier) ; le carnet n'est qu'une
+    # vue du code pour qui la demande, pas une page du site pedagogique.
+    "demos/agent-artiste/agent-artiste-demo.ipynb",
 }
 
 # Sous-arbres `docs/` dont les `*.md` non-README sont rendus en HTML par
@@ -476,7 +484,7 @@ def unmerged_paths() -> list[str]:
     fois, ce qui est exactement ce qu'un message d'erreur doit rendre.
     """
     out = subprocess.run(
-        ["git", "-C", str(REPO_ROOT), "diff", "--name-only", "--diff-filter=U"],
+        ["git", "-C", str(REPO_ROOT), "-c", "core.quotePath=false", "diff", "--name-only", "--diff-filter=U"],
         capture_output=True, text=True, encoding="utf-8", errors="replace", check=True,
     )
     return sorted({line.strip() for line in out.stdout.splitlines() if line.strip()},

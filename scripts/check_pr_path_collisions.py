@@ -354,6 +354,7 @@ class PrRow:
     head_ref: str = ""
     state: str = "open"
     merged_at: str = ""
+    is_fork: bool = False
 
     @property
     def is_merged(self) -> bool:
@@ -375,6 +376,7 @@ class PrRow:
             head_ref=(d.get("headRefName") or "").strip(),
             state=(d.get("state") or "open").strip().lower(),
             merged_at=(d.get("mergedAt") or "").strip(),
+            is_fork=d.get("isCrossRepository", False),
         )
 
     def cited_issues(self) -> set[int]:
@@ -787,7 +789,7 @@ def list_open_prs(repo: str, limit: int) -> list[PrRow]:
     raw = _gh_json([
         "pr", "list", "--repo", repo, "--state", "open",
         "--limit", str(limit),
-        "--json", "number,title,body,baseRefName,headRefName,files",
+        "--json", "number,title,body,baseRefName,headRefName,files,isCrossRepository",
     ]) or []
     return [PrRow.from_gh_dict(d) for d in raw]
 
@@ -813,7 +815,7 @@ def list_recently_merged_prs(
         "--search", f"merged:>={since_date}",
         "--limit", str(limit),
         "--json",
-        "number,title,body,baseRefName,headRefName,files,state,mergedAt",
+        "number,title,body,baseRefName,headRefName,files,state,mergedAt,isCrossRepository",
     ]) or []
     rows: list[PrRow] = []
     for d in raw:
@@ -1351,6 +1353,9 @@ def _cli(argv: list[str] | None = None) -> int:
                 file=sys.stderr,
             )
 
+    skipped_fork = [p.number for p in open_prs + merged_prs if p.is_fork]
+    open_prs = [p for p in open_prs if not p.is_fork]
+    merged_prs = [p for p in merged_prs if not p.is_fork]
     prs = open_prs + merged_prs
     open_numbers = {p.number for p in open_prs}
     result = detect_path_collisions(prs)
@@ -1364,7 +1369,10 @@ def _cli(argv: list[str] | None = None) -> int:
             {n for c in result.collisions for n in (c.a_number, c.b_number)}
         )
 
-    print(json.dumps(result.as_dict(), ensure_ascii=False, indent=2))
+    payload = result.as_dict()
+    payload["skipped_fork"] = len(skipped_fork)
+    payload["skipped_fork_numbers"] = skipped_fork
+    print(json.dumps(payload, ensure_ascii=False, indent=2))
     print(_format_human_summary(result), file=sys.stderr)
 
     # Plan over the UNION (colliding ∩ open) ∪ marker-carriers (#13489).

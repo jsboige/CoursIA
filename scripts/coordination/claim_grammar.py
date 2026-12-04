@@ -40,6 +40,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 # Lecteur de lane partage (#9485) -- meme lecteur que l'original.
 from grain_tag import extract_lane, lane_marker_residues  # noqa: E402
+# Predicat de discrimination levee B.0 / arbitrage de claim (#30136).
+from lift_grammar import est_levee_b0  # noqa: E402
 
 
 # --- markers -----------------------------------------------------------------
@@ -564,6 +566,14 @@ def _parse_claim_events(comment: dict,
         else:
             action = "close"
         paths = _extract_paths_clause(line) if line else None
+        # #30136 -- une `[OVERRIDE]` de LEVEE B.0 n'est pas un acte de claim :
+        # lue comme un arbitrage epic-wide, elle verrouillait toute la surface
+        # aux autres lanes (5 PRs ouvertes bloquees au 03/12). Le predicat
+        # (`scripts/lift_grammar.py`) est fail-CLOSED : sans preuve (surface
+        # PR + absence de clause `paths:` + forme de levee dans la tete), le
+        # marqueur reste un arbitrage et son effet est conserve.
+        if marker in _OVERRIDE and est_levee_b0(masked_body, url, paths):
+            continue
         # #12320 -- [DELIVERED] carries an optional `PR #N` reference on the
         # same marker line. Parse it here so downstream consumers (the JSON
         # summary, future v2 conditional logic) can read the PR number without
