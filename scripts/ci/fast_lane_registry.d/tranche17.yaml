@@ -14,7 +14,7 @@ guards:
     name: "twin-parity-guard"
     argv: ["python", "scripts/translation/check_twin_parity_changed.py", "--diff", "{base_ref}...HEAD"]
     source: "native"
-    paths: ["**/*.ipynb", "scripts/translation/check_translation_parity.py", "scripts/translation/check_twin_parity_changed.py", "scripts/translation/tests/test_check_twin_parity_changed.py", "scripts/ci/fast_lane.py", "scripts/ci/fast_lane_registry.py"]
+    paths: ["**/*.ipynb", "scripts/translation/check_translation_parity.py", "scripts/translation/check_twin_parity_changed.py", "scripts/translation/tests/test_check_twin_parity_changed.py", "scripts/ci/fast_lane.py", "scripts/ci/fast_lane_registry.py", "scripts/ci/fast_lane_registry.d/**"]
     blocking: true
     needs_base: true
     absorbed: true

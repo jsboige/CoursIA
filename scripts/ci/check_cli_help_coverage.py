@@ -31,6 +31,18 @@ Verdicts par outil
     EXIT_NONZERO    ``--help`` sort en erreur
     TIMEOUT         ``--help`` depasse le delai borne
 
+Reproductibilite du verdict
+---------------------------
+Deux verdicts d'echec -- ``EXIT_NONZERO`` et ``TIMEOUT`` -- sont **rejoues en
+serie** apres la passe parallele : un outil lance seul, sans charge concurrente,
+doit reproduire l'echec. Mesure du 2026-12-03 sur cet arbre : deux passes
+paralleles consecutives rendaient 684 puis 694 outils couverts sur 698, les dix
+ecarts etant des ``EXIT_NONZERO`` qui rendaient ``--help`` en rc=0 une fois
+lances seuls (imports lourds concurrents). Un organe de mesure fabrique des
+defauts s'il rapporte une charge comme une propriete de l'outil : la
+confirmation en serie coute une seconde execution des seuls echecs, et elle est
+portee dans le verdict (``retente_serie`` / ``verdict_parallele`` dans le JSON).
+
 Usage:
     python scripts/ci/check_cli_help_coverage.py                        # Mesure globale
     python scripts/ci/check_cli_help_coverage.py --dir scripts/ci       # Un dossier
@@ -69,6 +81,16 @@ SCRIPTS_DIR = REPO_ROOT / "scripts"
 # (TIMEOUT), jamais une attente indefinite : le temps de mesure doit rester
 # fini meme sur un arbre malade.
 DEFAULT_TIMEOUT = 20.0
+
+# Verdicts d'echec rejoues en serie : un outil qui echoue sous charge
+# concurrente (imports lourds, memoire) ne doit pas etre rapporte comme
+# defectueux s'il rend son aide une fois lance seul.
+VERDICTS_A_CONFIRMER = ("EXIT_NONZERO", "TIMEOUT")
+
+# Trace d'erreur conservee pour un echec confirme : de quoi diagnostiquer sans
+# rejouer l'outil a la main, sans verser la sortie entiere dans le JSON.
+STDERR_HEAD_LINES = 3
+STDERR_HEAD_CHARS = 300
 
 # En-tetes de groupes argparse : la description se situe entre le bloc
 # ``usage:`` et le premier de ces en-tetes. Un texte qui se termine par ":"
@@ -152,6 +174,18 @@ def chemin_relatif(script: Path) -> str:
         return script.as_posix()
 
 
+def _tete_stderr(texte: str) -> str:
+    """Les premieres lignes non vides de stderr, bornees.
+
+    Un echec confirme doit etre diagnosable depuis le JSON : la cause
+    (``ModuleNotFoundError``, ``OSError``, ``SystemExit``) tient dans les
+    premieres lignes, et la sortie complete n'a pas sa place dans une mesure
+    de 700 outils.
+    """
+    lignes = [ligne.strip() for ligne in (texte or "").splitlines() if ligne.strip()]
+    return " | ".join(lignes[:STDERR_HEAD_LINES])[:STDERR_HEAD_CHARS]
+
+
 def mesurer_outil(script: Path, timeout: float) -> dict[str, object]:
     """Execute ``python <script> --help`` et rend son verdict.
 
@@ -201,12 +235,15 @@ def mesurer_outil(script: Path, timeout: float) -> dict[str, object]:
             verdict = "OK"
         else:
             verdict = "NO_DESCRIPTION"
-    return {
+    mesure: dict[str, object] = {
         "path": chemin_relatif(script),
         "verdict": verdict,
         "rc": termine.returncode,
         "description": description,
     }
+    if verdict == "EXIT_NONZERO":
+        mesure["stderr_head"] = _tete_stderr(termine.stderr or "")
+    return mesure
 
 
 def dossier_de(chemin: str) -> str:
@@ -234,7 +271,47 @@ def agreger(mesures: list[dict[str, object]]) -> list[dict[str, object]]:
     return lignes
 
 
-def rendre_texte(mesures: list[dict[str, object]], dossiers: list[dict[str, object]]) -> str:
+def confirmer_en_serie(
+    outils: list[Path], mesures: list[dict[str, object]], timeout: float
+) -> tuple[list[dict[str, object]], int]:
+    """Rejoue seule chaque mesure d'echec, et rend les verdicts retenus.
+
+    Un echec obtenu en parallele n'est pas encore une propriete de l'outil :
+    c'est une observation sous charge (imports lourds, memoire, antivirus).
+    Chaque ``EXIT_NONZERO`` et chaque ``TIMEOUT`` est donc rejoue seul, sans
+    autre mesure en vol, et c'est le verdict de cette passe serie qui est
+    retenu -- elle seule se prononce sur l'outil.
+
+    Le second terme du retour compte les verdicts que la passe parallele avait
+    fausses (``verdict_parallele`` porte la valeur d'origine) : c'est une
+    mesure de la charge, pas du depot, et elle est rendue au lieu d'etre
+    effacee.
+    """
+    par_chemin = {chemin_relatif(script): script for script in outils}
+    retenues: list[dict[str, object]] = []
+    corrigees = 0
+    for mesure in mesures:
+        if mesure.get("verdict") not in VERDICTS_A_CONFIRMER:
+            retenues.append(mesure)
+            continue
+        script = par_chemin.get(str(mesure.get("path")))
+        if script is None:
+            retenues.append(mesure)
+            continue
+        serie = mesurer_outil(script, timeout)
+        serie["retente_serie"] = True
+        if serie.get("verdict") != mesure.get("verdict"):
+            serie["verdict_parallele"] = mesure.get("verdict")
+            corrigees += 1
+        retenues.append(serie)
+    return retenues, corrigees
+
+
+def rendre_texte(
+    mesures: list[dict[str, object]],
+    dossiers: list[dict[str, object]],
+    confirmations_serie: int = 0,
+) -> str:
     """Rendu humain : couverture par dossier, puis les manques nommes."""
     total = len(mesures)
     couverts = sum(1 for m in mesures if m["verdict"] == "OK")
@@ -258,9 +335,16 @@ def rendre_texte(mesures: list[dict[str, object]], dossiers: list[dict[str, obje
 
     manquants = [m for m in mesures if m["verdict"] != "OK"]
     lignes.append("")
+    if confirmations_serie:
+        lignes.append(
+            "VERDICTS CORRIGES PAR LA CONFIRMATION EN SERIE : %d "
+            "(echec sous charge parallele, non reproduit seul)" % confirmations_serie
+        )
     lignes.append("SANS DESCRIPTION NATIVE : %d" % len(manquants))
     for mesure in manquants:
         lignes.append("  %-12s %s" % (mesure["verdict"], mesure["path"]))
+        if mesure.get("stderr_head"):
+            lignes.append("               %s" % mesure["stderr_head"])
     return "\n".join(lignes)
 
 
@@ -349,6 +433,11 @@ def main(argv: list[str] | None = None) -> int:
     with ThreadPoolExecutor(max_workers=max(1, args.jobs)) as pool:
         mesures = list(pool.map(lambda s: mesurer_outil(s, args.timeout), outils))
 
+    # Les echecs de la passe parallele sont rejoues seuls avant d'etre
+    # rapportes : sans cela, la charge de mesure se lit comme un defaut du
+    # depot (mesure du 2026-12-03 : 10 faux EXIT_NONZERO sur 698 outils).
+    mesures, confirmations_serie = confirmer_en_serie(outils, mesures, args.timeout)
+
     dossiers = agreger(mesures)
     total = len(mesures)
     couverts = sum(1 for m in mesures if m["verdict"] == "OK")
@@ -376,6 +465,7 @@ def main(argv: list[str] | None = None) -> int:
                     "couverts": couverts,
                     "part": part,
                     "par_dossier": dossiers,
+                    "confirmations_serie": confirmations_serie,
                     "mesures": mesures,
                 },
                 ensure_ascii=False,
@@ -383,7 +473,7 @@ def main(argv: list[str] | None = None) -> int:
             )
         )
     else:
-        print(rendre_texte(mesures, dossiers))
+        print(rendre_texte(mesures, dossiers, confirmations_serie))
 
     if args.min_coverage is not None and part < args.min_coverage:
         return EXIT_BELOW_THRESHOLD
