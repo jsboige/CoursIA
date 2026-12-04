@@ -1,7 +1,7 @@
 - name: "ICT-36b Ruzsa OnFactorGeometry"
   family: ICT-Series
-  python: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-36b-RuzsaOnFactorGeometry-Python.ipynb
-  csharp: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-36b-RuzsaOnFactorGeometry-CSharp.ipynb
+  python: MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36b-RuzsaOnFactorGeometry-Python.ipynb
+  csharp: MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36b-RuzsaOnFactorGeometry-CSharp.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
   known_differences:
