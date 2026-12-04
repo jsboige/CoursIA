@@ -1,5 +1,5 @@
 ---
-pagetitle: "Mathématiques — le résidu fractionnaire et le calcul d'une intégrale réelle"
+pagetitle: "Mathématiques — résidus, intégrales et l'algèbre linéaire d'Axler"
 ---
 
 [↑ Sciences et calcul](../README.md)
@@ -21,6 +21,24 @@ Le principe [« Choisir sa vitesse de lecture »](https://github.com/jsboige/Cou
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|
 | 01 | [Résidu fractionnaire — le théorème 3.2 et le calcul de $\int \frac{dz}{(z^2+a^2)^m}$](Mathematiques-01-Residu-Fractionnaire-Python.ipynb) | Le théorème des résidus classique, puis la notion qui le généralise : le pseudo-résidu d'un point de branche, où la dérivée est d'ordre fractionnaire et où la borne inférieure n'est plus une constante d'intégration indifférente. L'outil numérique est construit et **contrôlé par une voie qui ne partage pas son code** — l'inversion de la transformée de Laplace. L'application est l'exemple 1 de l'article : la forme fermée est reconstituée à partir d'un lemme de l'article, puis comparée à la quadrature ; la route numérique, elle, converge vers l'intégrale quand le contour grandit, avec un ordre mesuré. Deux contre-témoins disent où la méthode s'arrête : la divergence logarithmique à $m=\tfrac12$, et la dépendance de la valeur à la forme du contour — que le cas classique, lui, ne connaît pas. | Licence avancée : intégration complexe, fonctions gamma, dérivation fractionnaire. Outil : `mpmath`. | La Reconstruction de la forme fermée par le lemme 4.1, et la comparaison classique / fractionnaire. |
+
+## Sous-série LINEAR — l'algèbre linéaire d'Axler en marches Lean
+
+Hébergée ici depuis le délestage de `SymbolicAI/Lean`
+([#29533](https://github.com/jsboige/CoursIA/issues/29533)), la sous-série
+[LINEAR](AlgebreLineaire/README.md) transpose *Linear Algebra Done Right*
+(Sheldon Axler, 4e éd.) en **marches `.lean`** et en carnets natifs Lean 4 exécutés
+dans WSL : le lac [`linear_lean`](AlgebreLineaire/linear_lean/README.md) porte les
+énoncés — les marches encore ouvertes y sont documentées comme sorry-cibles et
+comptées par la baseline CI du lac — et les carnets les lisent dans l'ordre.
+
+| # | Notebook | Ce qu'on y apprend | Public |
+|---|---|---|---|
+| 01 | [Espaces vectoriels et dimension finie](AlgebreLineaire/LINEAR-01-Espaces-Vectoriels-Lean.ipynb) | Sommes directes, bases, dimension finie, critères de bonne taille, Grassmann (Axler ch. 1-2) | Licence / Master |
+| 02 | [Applications linéaires](AlgebreLineaire/LINEAR-02-Applications-Lineaires-Lean.ipynb) | Noyau, image, théorème du rang, isomorphismes (Axler ch. 3) | Licence / Master |
+
+Le capstone qui referme l'ascension, `Lean-11c-Escalier-Algebre-Lineaire`,
+reste dans la série [SymbolicAI/Lean](../../SymbolicAI/Lean/README.md).
 
 ## La méthode — le contrat du carnet
 
