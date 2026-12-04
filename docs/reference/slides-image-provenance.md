@@ -115,11 +115,11 @@ grande majorité, et c'est la mesure, pas un oubli.
 | S3-acculturation | 124 | 119 | 3 | 2 | PPTX-media 121, genere 1, nomme 2 | partiel (123/135) | 2 | 65 |
 | S4-trading-algorithmique | 0 | 0 | 0 | 0 | — | — | — | 243 |
 
-**599 images référencées** : 582 d'origine non établie, 11 d'origine déclarée sans licence
+**599 images référencées** : 582 d'origine non établie, 12 d'origine déclarée sans licence
 établie, hors EPIC. Les fichiers d'image qu'aucun `slides.md` ne montre sont hors du census,
 comptés par deck dans la dernière colonne du tableau.
 
-**41 médias du PPTX sont sur le disque sans être montrés** par le `slides.md` de leur deck
+**40 médias du PPTX sont sur le disque sans être montrés** par le `slides.md` de leur deck
 (`06-apprentissage` en porte 22) : un lecteur du PPTX les voit, pas un lecteur du deck. Ils ont
 leur propre colonne et restent compris dans « sur disque, non référencées » ; l'univers des
 lignes est l'image montrée.
