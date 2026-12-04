@@ -31,7 +31,12 @@ Additional exclusions:
     a wrapped line) is legitimate;
   - the character AFTER the queue must not continue a word -- TeX command
     names are maximal alpha runs, so `$	o$` matches (`\\to`) but a TAB
-    before "optionnel" does not (`op` is not `\\top` there).
+    before "optionnel" does not (`op` is not `\\top` there);
+  - in a display block written in layout (`$$` alone on its first line AND
+    on its last one), the FIRST line break is layout, not an eaten `\\n`:
+    a formula starting with the utility `u_1(x, y)` was read as `\\nu`
+    (#30299, four false positives). The line breaks that follow the first
+    formula line are still examined.
 
 Exit codes:
     0 -- no occurrence found
@@ -69,7 +74,15 @@ CTRL = {
 # two measured `\approx` went undetected -- the coverage test compares
 # against the seven escapes, never against this table.
 QUEUES = {
-    "t": {"heta", "imes", "ext", "op", "au", "ilde", "o"},
+    # #30299 -- census of the corpus (75 355 command occurrences in 2 379
+    # notebooks): the t-commands with at least 10 occurrences whose queue
+    # was missing. `frac` alone weighs 506 (`\tfrac`), and six eaten ones in
+    # a single cell (GameTheory-11e, 30d92c4f) stayed invisible to the organ
+    # while it reported four false positives on the same sweep. Below that
+    # count (`\textstyle`, `\triangleright`, `\triangle`) the queue is not
+    # added: each one is a new surface for a false positive.
+    "t": {"heta", "imes", "ext", "op", "au", "ilde", "o",
+          "frac", "anh", "exttt", "ag", "an"},
     "n": {"eg", "abla", "otin", "ewline", "eq", "e", "u"},
     "r": {"ightarrow", "angle", "ho", "floor", "ight"},
     "f": {"orall", "rac", "rown", "lat"},
@@ -155,6 +168,18 @@ def find_defects(source) -> list[dict]:
     hits = []
     for start, end in math_scopes(text):
         seg = text[start:end]
+        # #30299 -- display block in layout: the opener `$$` and the closer
+        # `$$` each sit alone on their line. Its first line break is layout,
+        # not an eaten `\n`. Measured on 87 blocks of the corpus: the 4 false
+        # positives (GameTheory-02c and 11f, Python and C# twins) all have
+        # this shape, with a formula starting with `u_1(x, y)` / `u_i(I, I)`
+        # that the queue `u` of `\nu` matched. BOTH sides are required: when
+        # the closer is glued to the formula, the leading line break is still
+        # examined, so a glued eaten `\nu` / `\nabla` stays a hit; and in a
+        # block whose first formula line starts with an eaten `\n`, the
+        # escape is caught one position later (the second LF).
+        block_layout = (seg.startswith("\n")
+                        and seg.rstrip(" \t").endswith("\n"))
         k = 0
         while k < len(seg):
             ch = seg[k]
@@ -169,6 +194,9 @@ def find_defects(source) -> list[dict]:
                 # with a command queue is the eaten-`\n` defect
                 prev = text[glob - 1] if glob >= 1 else ""
                 if prev == "\\":
+                    k += 1
+                    continue
+                if k == 0 and block_layout:
                     k += 1
                     continue
             # The measured form is `<controle> + LF + queue`: the newline
