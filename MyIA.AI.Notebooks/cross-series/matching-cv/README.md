@@ -17,6 +17,7 @@ L'objectif principal est de fournir un outil robuste, testable et performant pou
 -   **Pour une vue d'ensemble complète, commencez par le [document d'introduction](docs/INTRODUCTION.md).**
 -   Pour comprendre le fonctionnement interne, consultez l'[**architecture technique**](docs/ARCHITECTURE.md).
 -   Pour lancer l'application, suivez le [**guide de démarrage**](docs/GETTING_STARTED.md).
+-   Pour mesurer ce que le matcher retient **par sous-groupe** (séniorité, localisation), lisez l'[**audit d'équité**](docs/FAIRNESS.md) et lancez son rapport exécutable : `python scripts/fairness_report.py`.
 
 ## Lancement Rapide
 
