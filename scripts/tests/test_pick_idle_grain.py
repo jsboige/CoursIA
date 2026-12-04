@@ -6070,3 +6070,96 @@ def test_le_mode_nu_ne_declenche_pas_l_enumeration_des_prs_ouvertes(
     rc = pig.main(["--lane", "myia-po-2026:CoursIA"])
     assert rc == 0
     assert calls == [], "l'enumeration des PRs ouvertes a ete declenchee"
+
+
+# #23500 (remede 2, jambe « worktrees nommes ») -- L1356 : avant tout claim,
+# on inspecte les worktrees orphelins nommes pour l'issue (la compaction
+# efface le souvenir du travail, pas le disque). Le verdict FREE ne derive
+# plus du SEUL protocol de claim : cette jambe est mesuree, en LOCAL, et le
+# grain n'est plus presente comme « libre » quand un worktree porte son
+# numero.
+
+_WORKTREE_PORCELAIN = """worktree D:/CoursIA-2-wt/24823-open-cover
+HEAD 419a27f4eda761bf4a8effbbc486e40504c6657e
+branch refs/heads/fix/24823-open-cover
+
+worktree D:/CoursIA-2
+HEAD b109dfce9ba1cb15f741acc24299c24e625e6189
+branch refs/heads/feature/26597-implicit-scope-paths
+
+worktree D:/CoursIA-2-wt/main-check
+HEAD 29345a963d09c
+detached
+"""
+
+
+def _fake_git_read(cwd, *args):
+    """Faux `_git_read` : repond a la lecture des worktrees, rien d'autre."""
+    if args[:2] == ("worktree", "list"):
+        return _WORKTREE_PORCELAIN
+    return None
+
+
+def test_issue_numbers_of_branch_ignore_les_jetons_non_isoles():
+    """Le numero du grain est un jeton isole dans le nom de branche."""
+    assert pig._issue_numbers_of_branch("fix/24823-open-cover") == [24823]
+    assert pig._issue_numbers_of_branch("feature/27722-z3-09-rust") == [27722]
+    assert pig._issue_numbers_of_branch("main-baseline") == []
+    assert pig._issue_numbers_of_branch("tmp/merge-ref") == []
+    # un compteur de scratch n'est pas un numero de grain
+    assert pig._issue_numbers_of_branch("c0202-nav") == []
+
+
+def test_named_worktree_leg_nomme_le_grain(monkeypatch):
+    """#23500 : un worktree nomme pour le grain retire la lecture « libre »."""
+    monkeypatch.setattr(pig, "_git_read", _fake_git_read)
+    pig._reset_named_worktree_index()
+    try:
+        verdicts = pig._apply_named_worktree_leg({
+            24823: (pig.CLAIM_CODE_FREE, pig.CLAIM_HUMAN_FREE),
+            26597: (pig.CLAIM_CODE_FREE, pig.CLAIM_HUMAN_FREE),
+            11111: (pig.CLAIM_CODE_FREE, pig.CLAIM_HUMAN_FREE),
+        })
+    finally:
+        pig._reset_named_worktree_index()
+    # le grain dont un worktree porte le numero n'est plus « libre »
+    code, human = verdicts[24823]
+    assert code == pig.CLAIM_CODE_FREE_OCCUPIED
+    assert "24823-open-cover" in human
+    assert "24823" in human
+    # un grain sans worktree garde son verdict
+    assert verdicts[11111][0] == pig.CLAIM_CODE_FREE
+    assert verdicts[11111][1] == pig.CLAIM_HUMAN_FREE
+    # le clone principal, pose sur une branche de grain, est lui aussi un
+    # worktree nomme : la jambe mesure, elle ne juge pas la propriete.
+    assert verdicts[26597][0] == pig.CLAIM_CODE_FREE_OCCUPIED
+    assert "26597-implicit-scope-paths" in verdicts[26597][1]
+
+
+def test_named_worktree_leg_ne_touche_pas_les_verdicts_bloques(monkeypatch):
+    """La jambe ne peut pas transformer un BLOCKED en grain servable."""
+    monkeypatch.setattr(pig, "_git_read", _fake_git_read)
+    pig._reset_named_worktree_index()
+    try:
+        verdicts = pig._apply_named_worktree_leg({
+            24823: (pig.CLAIM_CODE_BLOCKED, "BLOQUE par myia-po-2026:CoursIA"),
+            26597: (pig.CLAIM_CODE_OWNED_BY_ME, "deja claim par cette lane"),
+        })
+    finally:
+        pig._reset_named_worktree_index()
+    assert verdicts[24823][0] == pig.CLAIM_CODE_BLOCKED
+    assert verdicts[26597][0] == pig.CLAIM_CODE_OWNED_BY_ME
+
+
+def test_named_worktree_leg_ne_conclut_rien_sans_lecture(monkeypatch):
+    """Un `git` muet ne fabrique aucune occupation : la jambe se tait."""
+    monkeypatch.setattr(pig, "_git_read", lambda *a, **k: None)
+    pig._reset_named_worktree_index()
+    try:
+        verdicts = pig._apply_named_worktree_leg({
+            24823: (pig.CLAIM_CODE_FREE, pig.CLAIM_HUMAN_FREE),
+        })
+    finally:
+        pig._reset_named_worktree_index()
+    assert verdicts[24823][0] == pig.CLAIM_CODE_FREE
+    assert verdicts[24823][1] == pig.CLAIM_HUMAN_FREE

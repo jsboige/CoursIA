@@ -5253,6 +5253,122 @@ CLAIM_HUMAN_FREE = "aucun claim (activite non mesuree)"
 # pas N verdicts divergents.
 CLAIM_HUMAN_SNAPSHOT_ABSENT = (
     "instantane local indisponible : claim non lu (fail-CLOSED, aucun grain servi)")
+# #23500 (remede 2, jambe « worktrees nommes ») -- L1356 demande, avant tout
+# claim, d'inspecter les worktrees ORPHELINS nommes pour l'issue : la
+# compaction efface le souvenir du travail, pas le disque. Le verdict FREE ne
+# derive donc plus du SEUL protocol de claim -- cette jambe est mesuree.
+#
+# La mesure est LOCALE (`git worktree list --porcelain`), sans appel reseau,
+# et elle est lue UNE fois par processus (memoisee).
+#
+# Le numero du grain est cherche dans le NOM DE BRANCHE du worktree, pas dans
+# le nom du repertoire : le repertoire est une convention de travail (les
+# scratch `c0202-nav` portent un compteur, pas un numero de grain), la
+# branche porte l'identite du grain (`feature/27722-z3-09-rust`).
+#
+# POLITIQUE : la jambe NOMME le grain (code `FREE_OCCUPIED`, service conserve)
+# et ne le RETIENT PAS. Retenir un grain dont un worktree porte le numero
+# produirait l'idle fabrique par l'instrument que #23500 decrit, et le
+# worktree peut etre celui de la lane qui tire. Le residu de politique
+# (nommer ou retenir) est une decision de coordination : le code livre la
+# mesure et la nomme.
+CLAIM_HUMAN_WORKTREE_NAMED = (
+    "servable -- worktree nomme pour le grain : {refs} (L1356) -- une "
+    "session anterieure y travaille peut-etre : verifier avant d'ecrire")
+
+# Memoisee par processus : la lecture des worktrees est locale mais pas
+# gratuite ; une passe de tirage ne la paie qu'une fois.
+_WORKTREE_NAMED_INDEX: dict[int, list[str]] | None = None
+
+
+def _reset_named_worktree_index() -> None:
+    """Ouvre la memoire de la jambe « worktrees nommes » (tests)."""
+    global _WORKTREE_NAMED_INDEX
+    _WORKTREE_NAMED_INDEX = None
+
+
+def _issue_numbers_of_branch(short: str) -> list[int]:
+    """Numeros de grain portes par un nom de branche.
+
+    Un numero est un jeton de 4 a 6 chiffres, non adjacent a une lettre ni a
+    un chiffre : `feature/27722-z3-09-rust` -> 27722 (`09` est trop court),
+    `fix/24823-open-cover` -> 24823, `main-baseline` -> aucun.
+    """
+    return [int(m) for m in
+            re.findall(r"(?<![0-9A-Za-z])(\d{4,6})(?![0-9])", short)]
+
+
+def _worktree_blocks(raw: str) -> list[tuple[str, str | None]]:
+    """(chemin, branche) des worktrees d'une sortie `worktree list --porcelain`."""
+    blocks: list[tuple[str, str | None]] = []
+    path: str | None = None
+    branch: str | None = None
+    for line in raw.splitlines():
+        if line.startswith("worktree "):
+            if path is not None:
+                blocks.append((path, branch))
+            path = line[len("worktree "):].strip()
+            branch = None
+        elif line.startswith("branch "):
+            branch = line[len("branch "):].strip()
+    if path is not None:
+        blocks.append((path, branch))
+    return blocks
+
+
+def _named_worktree_index() -> dict[int, list[str]]:
+    """Index {numero de grain: [worktrees]} des worktrees nommes pour un grain.
+
+    Mesure LOCALE, memoisee par processus. Un `git` muet ou absent ne
+    fabrique aucun verdict : la jambe ne conclut rien, et le dit.
+    """
+    global _WORKTREE_NAMED_INDEX
+    if _WORKTREE_NAMED_INDEX is not None:
+        return _WORKTREE_NAMED_INDEX
+    index: dict[int, list[str]] = {}
+    raw = _git_read(os.getcwd(), "worktree", "list", "--porcelain")
+    if raw is None:
+        print("[23500] lecture des worktrees illisible -- la jambe "
+              "« worktrees nommes » ne conclut rien (le verdict reste celui "
+              "du seul claim)", file=sys.stderr)
+    else:
+        for path, branch in _worktree_blocks(raw):
+            if not branch:
+                # worktree detache : il ne porte aucune identite de grain.
+                continue
+            short = branch.rsplit("/", 1)[-1]
+            for number in _issue_numbers_of_branch(short):
+                index.setdefault(number, []).append(
+                    f"{path} (branche {short})")
+    _WORKTREE_NAMED_INDEX = index
+    return index
+
+
+def _apply_named_worktree_leg(
+        verdicts: dict[int, tuple[str, str]]) -> dict[int, tuple[str, str]]:
+    """Nomme les grains dont un worktree porte le numero (#23500, L1356).
+
+    La jambe change le CODE machine (`FREE_OCCUPIED`, service conserve) et la
+    phrase lisible : le grain n'est plus presente comme « libre », et le
+    travail anterieur reste visible. Elle ne le RETIENT pas -- voir la note
+    de politique au-dessus de `CLAIM_HUMAN_WORKTREE_NAMED`.
+    """
+    if not verdicts:
+        return verdicts
+    index = _named_worktree_index()
+    if not index:
+        return verdicts
+    out = dict(verdicts)
+    for number, (code, human) in list(out.items()):
+        if code not in (CLAIM_CODE_FREE, CLAIM_CODE_FREE_STALE):
+            continue
+        refs = index.get(number)
+        if not refs:
+            continue
+        out[number] = (
+            CLAIM_CODE_FREE_OCCUPIED,
+            CLAIM_HUMAN_WORKTREE_NAMED.format(refs=" ; ".join(refs)))
+    return out
 
 
 def _summarize_claim(out: str, returncode: int) -> tuple[str, str]:
@@ -5684,7 +5800,10 @@ def check_claims(numbers: list[int], lane: str, *,
         in_process = _claims_in_process(numbers, lane, _BELT_OPEN_PRS_CACHE,
                                         local_only=True)
         if in_process is not None:
-            return in_process
+            # #23500 (remede 2) -- la jambe « worktrees nommes » est
+            # appliquee AU REDUCTEUR : c'est la que le verdict FREE est
+            # rendu, donc c'est la qu'elle doit etre consultee.
+            return _apply_named_worktree_leg(in_process)
         # fail-CLOSED : le tapis ne sert aucun grain, et l'appelant le dit.
         return {n: (CLAIM_CODE_BLOCKED, CLAIM_HUMAN_SNAPSHOT_ABSENT)
                 for n in numbers}
@@ -5695,7 +5814,9 @@ def check_claims(numbers: list[int], lane: str, *,
     try:
         in_process = _claims_in_process(numbers, lane, cache_path)
         if in_process is not None:
-            return in_process
+            # #23500 (remede 2) -- meme jambe qu'en mode STRICT : elle est
+            # consultee au moment du verdict, pas apres.
+            return _apply_named_worktree_leg(in_process)
     finally:
         if cache_path is not None:
             try:
