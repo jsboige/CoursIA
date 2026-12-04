@@ -158,8 +158,50 @@ def test_started_cancelled_job_consumes_runner_but_skipped_does_not():
         "incomplete_or_untimed_jobs": 1,
         "timestamp_skew_jobs": 0,
         "skipped_without_start": 1,
+        "skipped_jobs": 1,
+        "cancelled_without_runner": 0,
+        "published_check_runs": 0,
         "timing_coverage": 0.5,
     }
+
+
+def test_skipped_job_with_timestamps_is_never_a_zero_duration():
+    # Constat terrain (fenetre 09:00Z-13:00Z du 2026-12-04) : GitHub remplit
+    # created = started = completed sur un job `skipped`. Il etait compte comme
+    # un job temporise a 0 min, alors que la documentation dit qu'un job
+    # `skipped` « ne devient jamais une duree zero ».
+    skipped = job(1, dt(), dt(), dt(), conclusion="skipped")
+    result = mod.analyze(snapshot([with_jobs(run(1, dt()), [skipped])]))
+    assert result["denominators"]["timed_jobs"] == 0
+    assert result["denominators"]["skipped_jobs"] == 1
+    assert result["denominators"]["incomplete_or_untimed_jobs"] == 1
+    assert result["denominators"]["timestamp_skew_jobs"] == 0
+    assert result["runner"]["runner_minutes"] == 0.0
+    label = result["by_label"][0]
+    assert label["skipped_jobs"] == 1
+    assert label["timed_jobs"] == 0
+    assert label["queue_wait_minutes"]["p50"] is None
+
+
+def test_cancelled_without_runner_is_unrun_sojourn_not_runner_work():
+    # Job 144940059128 (2026-12-04) : annule sans runner, started == created a la
+    # seconde, runner_id 0 et zero etape cote API. Sa duree est un sejour en
+    # attente avant annulation, pas du travail runner.
+    cancelled = job(1, dt(), dt(), dt(0, 25), conclusion="cancelled")
+    cancelled["runner_name"] = None
+    result = mod.analyze(snapshot([with_jobs(run(1, dt()), [cancelled])]))
+    assert result["runner"]["runner_minutes"] == 0.0
+    assert result["denominators"]["timed_jobs"] == 0
+    assert result["denominators"]["cancelled_without_runner"] == 1
+    assert result["denominators"]["incomplete_or_untimed_jobs"] == 1
+    assert result["unrun_jobs"]["cancelled_without_runner_sojourn_minutes"] == {
+        "p50": 25.0,
+        "p90": 25.0,
+        "max": 25.0,
+    }
+    runners = {row["runner_name"]: row for row in result["by_runner"]}
+    assert runners["<unassigned>"]["cancelled_without_runner"] == 1
+    assert runners["<unassigned>"]["timed_jobs"] == 0
 
 
 def test_one_second_github_timestamp_skew_is_counted_not_zeroed():
@@ -243,7 +285,7 @@ def test_label_and_runner_breakdowns_include_percentiles_and_denominators():
 
 
 def test_group_breakdowns_expose_incomplete_skew_and_missing_identity():
-    incomplete = job(1, dt(), None, None, labels=[])
+    incomplete = job(1, dt(), None, None, labels=["self-hosted"])
     skew = job(
         2, dt(), dt(0, 2), dt(0, 1), runner_name="runner-z",
         labels=["self-hosted"],
@@ -251,14 +293,48 @@ def test_group_breakdowns_expose_incomplete_skew_and_missing_identity():
     result = mod.analyze(snapshot([with_jobs(run(1, dt()), [incomplete, skew])]))
 
     labels = {row["label"]: row for row in result["by_label"]}
-    assert labels["<unlabelled>"]["incomplete_or_untimed_jobs"] == 1
-    assert labels["<unlabelled>"]["queue_wait_minutes"]["p50"] is None
+    assert "<unlabelled>" not in labels
+    assert labels["self-hosted"]["incomplete_or_untimed_jobs"] == 1
     assert labels["self-hosted"]["timestamp_skew_jobs"] == 1
     assert labels["self-hosted"]["timed_jobs"] == 0
 
     runners = {row["runner_name"]: row for row in result["by_runner"]}
     assert runners["<unassigned>"]["incomplete_or_untimed_jobs"] == 1
     assert runners["runner-z"]["timestamp_skew_jobs"] == 1
+
+
+def test_published_check_run_is_not_a_runner_job():
+    # Constat terrain (fenetre 09:00Z-13:00Z du 2026-12-04) : le job « PR gate »
+    # publie le verdict de chaque garde par l'API. Ces check-runs apparaissent
+    # dans la liste des jobs du run, sans `runs-on`, sans runner et avec
+    # started == completed (2 712 objets, 37 % des objets de l'endpoint). Ils
+    # n'attendent aucun creneau : ni job temporise a zero, ni incomplete.
+    check_run = job(1, dt(0, 5), dt(0, 5), dt(0, 5), labels=[])
+    check_run["runner_name"] = None
+    real = job(2, dt(), dt(0, 1), dt(0, 3), runner_name="runner-a",
+               labels=["self-hosted"])
+    result = mod.analyze(snapshot([with_jobs(run(1, dt()), [check_run, real])]))
+    assert result["denominators"]["published_check_runs"] == 1
+    assert result["denominators"]["jobs"] == 1
+    assert result["denominators"]["timed_jobs"] == 1
+    assert result["denominators"]["incomplete_or_untimed_jobs"] == 0
+    assert result["denominators"]["timing_coverage"] == 1.0
+    assert [row["label"] for row in result["by_label"]] == ["self-hosted"]
+    assert [row["runner_name"] for row in result["by_runner"]] == ["runner-a"]
+    by_name = {row["workflow"]: row for row in result["by_workflow"]}
+    assert by_name["Build"]["jobs"] == 1
+
+
+def test_label_less_object_that_looks_like_a_runner_job_is_broken():
+    # Population inconnue : sans `runs-on`, mais avec un runner ou une duree
+    # strictement positive. L'instrument refuse plutot que de classer en silence.
+    with_runner = job(1, dt(), dt(0, 1), dt(0, 3), runner_name="runner-a",
+                      labels=[])
+    with pytest.raises(mod.MeasurementError, match="looks like a runner job"):
+        mod.analyze(snapshot([with_jobs(run(1, dt()), [with_runner])]))
+    with_duration = job(2, dt(), dt(0, 1), dt(0, 3), labels=[])
+    with pytest.raises(mod.MeasurementError, match="looks like a runner job"):
+        mod.analyze(snapshot([with_jobs(run(1, dt()), [with_duration])]))
 
 
 def test_non_string_job_label_is_broken():
