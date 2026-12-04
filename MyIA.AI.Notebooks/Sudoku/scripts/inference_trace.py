@@ -84,6 +84,17 @@ l'autre ne suppose la solution unique ; les deux sont jouees avant les trois
 rectangles. Meme discipline : definition mathematique, aucune copie de code
 des depots sources, noms geles.
 
+Lot 8 (#27533) : ``skyscraper`` -- deux lignes (ou deux colonnes) a deux
+positions pour une valeur, dont les deux bases se voient : au moins un des deux
+toits porte la valeur, qui sort des cases voyant les deux toits.
+``two_string_kite`` -- un lien fort de ligne et un de colonne dont deux cases
+tombent dans un meme bloc : au moins une des deux pinces porte la valeur, qui
+sort des cases voyant les deux pinces ; une charniere (case commune aux deux
+liens) n'est pas un kite et ne conclut rien. Ni l'une ni l'autre ne suppose la
+solution unique ; les deux sont jouees apres les poissons et avant les ailes.
+Meme discipline : definition mathematique, aucune copie de code des depots
+sources, noms geles.
+
 Verifiabilite : le corpus #26426 livre des grilles a solution UNIQUE (statut
 ``exhausted``, ``solutions_found == 1``). Une elimination ``(cell, value)`` est
 donc valide si et seulement si la solution unique ne place PAS ``value`` en
@@ -206,8 +217,8 @@ class Step:
         index: rang de l'etape dans la trace (0-based)
         rule: nom precis de la regle (cf. ``InferenceSolver.RULE_ORDER`` :
             singles, tuples nus et caches d'ordre 2 a 4, candidats verrouilles,
-            X-Wing, Swordfish, Jellyfish) -- le volet 4 (Lean) prouvera la
-            correction de ces regles nommees
+            X-Wing, Swordfish, Jellyfish, Skyscraper, Two-string kite) -- le
+            volet 4 (Lean) prouvera la correction de ces regles nommees
         premises: justification lisible (cases/valeurs qui fondent la regle)
         placements: [(row, col, value)] valeurs placees par cette etape
         eliminations: [(row, col, value)] candidats elimines par cette etape
@@ -263,7 +274,8 @@ class InferenceSolver:
     RULE_ORDER = ("naked_single", "hidden_single", "naked_pair", "naked_triple",
                   "naked_quad", "hidden_pair", "hidden_triple", "hidden_quad",
                   "pointing_pair", "locked_claiming", "x_wing", "swordfish",
-                  "jellyfish", "xy_wing", "xyz_wing", "remote_pairs", "xy_chain",
+                  "jellyfish", "skyscraper", "two_string_kite",
+                  "xy_wing", "xyz_wing", "remote_pairs", "xy_chain",
                   "x_chain", "simple_coloring", "w_wing",
                   "unique_rectangle", "hidden_rectangle", "avoidable_rectangle")
 
@@ -623,6 +635,130 @@ class InferenceSolver:
 
     def _jellyfish(self) -> Optional[Step]:
         return self._fish(4, "jellyfish")
+
+    # -- lot 8 (#27533) : motifs a liens forts hors poissons -----------------
+
+    def _line_pairs(self, value: int) -> Tuple[List[Tuple[int, List[int]]],
+                                               List[Tuple[int, List[int]]]]:
+        """Positions de ``value`` en exactement deux exemplaires.
+
+        Rend ``([(ligne, [colonnes])], [(colonne, [lignes])])`` : seules les
+        unites qui portent la valeur dans deux cases exactement, celles dont
+        les deux cases forment un lien fort.
+        """
+        rows_two: List[Tuple[int, List[int]]] = []
+        cols_two: List[Tuple[int, List[int]]] = []
+        for r in range(9):
+            cols = [c for c in range(9)
+                    if self.grid[r][c] == 0 and value in self.cands[r][c]]
+            if len(cols) == 2:
+                rows_two.append((r, cols))
+        for c in range(9):
+            rows = [r for r in range(9)
+                    if self.grid[r][c] == 0 and value in self.cands[r][c]]
+            if len(rows) == 2:
+                cols_two.append((c, rows))
+        return rows_two, cols_two
+
+    def _skyscraper(self) -> Optional[Step]:
+        """Skyscraper : deux unites paralleles a deux positions pour ``v``.
+
+        Deux lignes (ou deux colonnes) ne portent ``v`` que dans deux cases
+        chacune ; si l'une de ces cases est commune aux deux unites -- la
+        base --, les deux bases se voient, donc au plus une est vraie. Le lien
+        fort de chaque unite impose alors que l'un des deux autres bouts (les
+        toits) soit vrai : ``v`` sort des cases qui voient les deux toits.
+        Le motif ne suppose pas la solution unique. Orientation lignes puis
+        colonnes, cases et valeurs triees, un temoin par motif.
+        """
+        for v in range(1, 10):
+            rows_two, _ = self._line_pairs(v)
+            for i in range(len(rows_two)):
+                r1, cols1 = rows_two[i]
+                for j in range(i + 1, len(rows_two)):
+                    r2, cols2 = rows_two[j]
+                    shared = sorted(set(cols1) & set(cols2))
+                    if len(shared) != 1:
+                        continue
+                    base = shared[0]
+                    top1 = (r1, cols1[0] if cols1[1] == base else cols1[1])
+                    top2 = (r2, cols2[0] if cols2[1] == base else cols2[1])
+                    if top1[1] == top2[1]:
+                        continue  # meme paire de colonnes : c'est un x_wing
+                    targets = (set(_peers(*top1)) & set(_peers(*top2))) - {
+                        top1, top2, (r1, base), (r2, base)}
+                    step = self._elim_step(
+                        "skyscraper",
+                        f"valeur {v} : lignes {r1},{r2} ancrees en colonne "
+                        f"{base}, toits ({top1[0]},{top1[1]}) et "
+                        f"({top2[0]},{top2[1]})",
+                        targets, [v])
+                    if step is not None:
+                        return step
+            _, cols_two = self._line_pairs(v)
+            for i in range(len(cols_two)):
+                c1, rows1 = cols_two[i]
+                for j in range(i + 1, len(cols_two)):
+                    c2, rows2 = cols_two[j]
+                    shared = sorted(set(rows1) & set(rows2))
+                    if len(shared) != 1:
+                        continue
+                    base = shared[0]
+                    top1 = (rows1[0] if rows1[1] == base else rows1[1], c1)
+                    top2 = (rows2[0] if rows2[1] == base else rows2[1], c2)
+                    if top1[0] == top2[0]:
+                        continue
+                    targets = (set(_peers(*top1)) & set(_peers(*top2))) - {
+                        top1, top2, (base, c1), (base, c2)}
+                    step = self._elim_step(
+                        "skyscraper",
+                        f"valeur {v} : colonnes {c1},{c2} ancrees en ligne "
+                        f"{base}, toits ({top1[0]},{top1[1]}) et "
+                        f"({top2[0]},{top2[1]})",
+                        targets, [v])
+                    if step is not None:
+                        return step
+        return None
+
+    def _two_string_kite(self) -> Optional[Step]:
+        """Two-string kite : un lien fort de ligne et un de colonne.
+
+        Une ligne ne porte ``v`` que dans deux cases, une colonne aussi ; si
+        une case de la ligne et une case de la colonne tombent dans le meme
+        bloc sans etre la meme case, les deux autres bouts -- les pinces --
+        ne peuvent pas etre faux tous les deux : les deux cases du bloc
+        seraient alors vraies ensemble, ce que le bloc interdit. ``v`` sort
+        donc des cases qui voient les deux pinces. Une case commune aux deux
+        liens est une charniere et non un kite : vraie, elle rend les deux
+        pinces fausses, le motif ne conclut rien ; elle est ecartee. Balayage
+        deterministe, un temoin par motif, sans hypothese d'unicite.
+        """
+        for v in range(1, 10):
+            rows_two, cols_two = self._line_pairs(v)
+            for (r, cols) in rows_two:
+                row_cells = [(r, c) for c in cols]
+                for (c, rows) in cols_two:
+                    col_cells = [(rr, c) for rr in rows]
+                    for a in row_cells:
+                        for b in col_cells:
+                            if a == b or not _same_block(a, b):
+                                continue
+                            free_a = (row_cells[1] if a == row_cells[0]
+                                      else row_cells[0])
+                            free_b = (col_cells[1] if b == col_cells[0]
+                                      else col_cells[0])
+                            targets = (set(_peers(*free_a))
+                                       & set(_peers(*free_b))) - {
+                                a, b, free_a, free_b}
+                            step = self._elim_step(
+                                "two_string_kite",
+                                f"valeur {v} : ligne {r} et colonne {c} relient "
+                                f"({a[0]},{a[1]}) ({free_a[0]},{free_a[1]}) "
+                                f"et ({b[0]},{b[1]}) ({free_b[0]},{free_b[1]})",
+                                targets, [v])
+                            if step is not None:
+                                return step
+        return None
 
     # -- lot 4 (#27533) : wings ----------------------------------------------
 
@@ -1463,6 +1599,8 @@ class InferenceSolver:
             "x_wing": self._x_wing,
             "swordfish": self._swordfish,
             "jellyfish": self._jellyfish,
+            "skyscraper": self._skyscraper,
+            "two_string_kite": self._two_string_kite,
             "xy_wing": self._xy_wing,
             "xyz_wing": self._xyz_wing,
             "remote_pairs": self._remote_pairs,
