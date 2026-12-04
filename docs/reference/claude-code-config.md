@@ -1,6 +1,6 @@
 # Claude Code Extension Points
 
-> REFERENCE — vivante — dernière révision 2026-11-28
+> REFERENCE — vivante — dernière révision 2026-12-03
 
 ## Agents (`.claude/agents/`)
 
@@ -47,12 +47,14 @@ Agents are auto-discovered by Claude Code. Each has YAML frontmatter with model,
 
 **Auto-chargées à chaque session, sauf celles portant un frontmatter `paths:`** (voir [CLAUDE.md §Règles modulaires](../../CLAUDE.md)) — leur contenu est déjà en contexte pour un agent en cours de travail. Cet inventaire sert à qui lit le dépôt sans session active, ou cherche quelle règle porte quel sujet.
 
+**Troisième mode, depuis #29600 : le pointeur.** Une règle dont le corps ne sert qu'à un rôle garde un fichier court dans `.claude/rules/` — le pointeur, auto-chargé, qui dit quand charger le corps — et son corps vit dans un skill `.claude/skills/<nom>/SKILL.md`, chargé par ce rôle. Le pointeur garde le nom de fichier dans l'inventaire ci-dessous, donc les liens vers l'ancienne règle continuent de résoudre.
+
 Cet inventaire est **gardé** par `scripts/ci/check_rule_inventory.py` : toute règle présente sur disque doit figurer dans la table ci-dessous, toute règle path-gatée doit être annoncée dans le bloc « Règles modulaires » du `CLAUDE.md`, et aucune entrée ne doit pointer vers une règle absente du disque.
 
 | Règle | Ce qu'elle porte |
 |---|---|
 | `git-workflow` | branches, messages de commit, périmètre force-push, scan de branche orpheline |
-| `pr-review-discipline` | critères CHANGES_REQUESTED §A-H (composites, Lean, ML multi-seed, notebooks, docs, audit, QC, SOTA) |
+| `pr-review-discipline` | **pointeur** : corps dans le skill `/pr-review` — critères CHANGES_REQUESTED §A-I (composites, Lean, ML multi-seed, notebooks, docs, audit, QC, SOTA, organe neuf), verdict et marqueurs, lecture des checks à la source |
 | `anti-regression` | patterns red-flag, protocole avant suppression de preuve/implémentation |
 | `notebook-conventions` | structure, exécution kernel, C.1-C.5 |
 | `exercise-example-labeling` | classification par contenu, fin du flip-flop exercice/exemple |
@@ -68,7 +70,7 @@ Cet inventaire est **gardé** par `scripts/ci/check_rule_inventory.py` : toute r
 | `audit-reassessment` · `audit-cross-source-distillation` | protocole 4 étapes, sortie = dashboard/issue jamais un fichier |
 | `verify-before-claiming` | G.1, firsthand avant tout claim |
 | `coordinator-discipline` | R1-R7 ai-01 (merge actif, no languishing, lanes indépendantes, jamais sanctionner l'idle, steer qui atteint, adjoint, registre re-parcouru des arbitrages user) |
-| `proactive-coordination` | plancher 1 PR/wakeup, pool global, picker, never-idle, L721/L740/L898 |
+| `proactive-coordination` | **pointeur** : corps dans le skill `/proactive-coordination` — plancher multi-grain, pool global et tapis, variété, never-idle, leçons L721/L740/L898/L1356 |
 | `user-blocker-signaling` | anti-dilution des bloqueurs user |
 | `harness-hygiene` | 3 tiers harnais / docs / dashboard |
 | `bibliography-hygiene` | publications utilisées archivées sur le GDrive canonique, jamais dans Git |
@@ -77,7 +79,7 @@ Cet inventaire est **gardé** par `scripts/ci/check_rule_inventory.py` : toute r
 | `three-exercises-per-notebook` | richesse pédagogique |
 | `sota-not-workaround` | 5 verdicts, checklist 6 axes INTRINSIC, Prong B |
 | `readme-french-first` | français d'abord, anglais préservé en `.en.md` |
-| `variation-protocol` | tag `Grain:`, gates G-VAR-1/2/3, merge-gate |
+| `variation-protocol` | **pointeur** : corps dans le skill `/variation-protocol` — tag `Grain:` (format gardé dans le pointeur), litmus TIER, énumération GENRE, gates G-VAR-1/2/3, merge-gate coordinateur |
 | `lane-claim-protocol` | claim = commentaire d'issue, `paths:`, anti-collision cross-lane |
 | `cell-interpretation-ordering` | ancrage sémantique des cellules d'interprétation |
 | `consecutive-code-cells` | cellules de code consécutives : markdown intermédiaire ou fusion (advisory) |
@@ -119,3 +121,72 @@ Table déportée de `CLAUDE.md` §Règles modulaires (tranche #11554, verdict de
 - Before executing GenAI notebooks, **validate the stack** with `/validate-genai`
 - When encountering repeated errors, **record the pattern** in memory for future reference
 - When working with notebooks, **use the helper scripts** (not ad-hoc Python)
+
+## Déporté de CLAUDE.md — amincissement #29600 (2026-11-30)
+
+Passages retirés du fichier auto-chargé `CLAUDE.md` (base `212c4a0ceef7`), recopiés verbatim avec leur numéro de ligne d'origine. Le fichier garde la prescription ; ce qui part ici, ce sont les récits, motifs, historiques datés et listes de détail.
+
+### slim-29600-claude-md-session-cloud
+
+Ligne(s) 11 d'origine, verbatim :
+
+```text
+**Cas nommé — la session cloud d'agnosticisme du mainteneur.** Ouverte par le mainteneur dans son environnement cloud, elle contribue directement à ce dépôt : elle rejoue sur un clone vierge le parcours d'un visiteur et corrige ce qui empêche le dépôt d'être agnostique de son type de visiteur. Elle reste hors flotte, avec les mêmes dispenses ; ses PRs portent une branche `claude/*` et la mention `Hors flotte` (exemption #17713), et la flotte les porte jusqu'au merge. Rôle et circulation : [agent-cloud-agnosticisme.md](docs/reference/agent-cloud-agnosticisme.md).
+```
+
+### slim-29600-claude-md-index-docs
+
+Ligne(s) 38 d'origine, verbatim :
+
+```text
+**L'index fait foi dans [docs/README.md](docs/README.md)** — racine, `reference/`, `genai/`, `qc/`, `lean/`, `ledger`, transients : il recense et décrit chaque document, tenu à jour à chaque ajout. **La liste n'est pas recopiée ici** : une copie dérive au premier document ajouté, et c'est l'index qui la reçoit.
+```
+
+### slim-29600-claude-md-regles-modulaires
+
+Ligne(s) 44 d'origine, verbatim :
+
+```text
+**Les règles sans frontmatter `paths:` sont auto-chargées** : leur contenu est déjà en contexte, les ré-énumérer ici le dupliquerait. **Celles qui portent un frontmatter `paths:`** ne se chargent que si la session touche les fichiers visés. Deux protocoles restent **toujours chargés** (exemptions délibérées, quel que soit le type de fichier) : `audit-reassessment`, car il s’applique à tout fix fondé sur un audit automatisé, et `bibliography-hygiene`, car les publications se récupèrent, s’utilisent et se citent depuis les carnets et les docstrings Lean — hors de tout glob.
+```
+
+### slim-29600-claude-md-secretaire
+
+Ligne(s) 70 d'origine, verbatim :
+
+```text
+**Trois têtes de coordination** : le coordinateur `myia-ai-01:CoursIA`, le titulaire `myia-po-2025:CoursIA-2` et le secrétaire `myia-po-2028:CoursIA-3` (siège de `myia-po-2026:CoursIA-3` jusqu'au 2026-10-20), dont l'artefact est le dashboard `workspace-CoursIA-3` (« le secrétariat », « le troisième dashboard »). Rôles et circulation : [tricephale-circulation.md](docs/reference/tricephale-circulation.md).
+```
+
+### slim-29600-claude-md-tour-coordination
+
+Ligne(s) 72 d'origine, verbatim :
+
+```text
+**Tour de coordination type** : (1) **drainer l'inbox RooSync** (`status:"unread", deep:true` — sans `deep`, le compte de non-lus peut être un faux zéro) — elle porte souvent le **DM nominatif qui change la priorité du cycle** ; (2) **énumérer** les dashboards (`roosync_dashboard(action:"list")`) puis lire en `section:"all"` **chaque clé pertinente**, en entier (`Read` sur le fichier persisté si tronqué) — jamais une liste apprise par cœur, qui serait **structurellement aveugle** à une clé forkée (mesure fondatrice #17197 : `workspace-CoursIA (2)`, 23 messages vivants jamais lus) ; (3) heartbeat cluster ; (4) sans mission assignée : envoyer un message à ai-01, ne pas attendre passivement.
+```
+
+### slim-29600-claude-md-merge-ready
+
+Ligne(s) 76 d'origine, verbatim :
+
+```text
+**Git** : pas de push direct sur `main`. **Force push** : interdit sur `main` (porté par `allow_force_pushes: false`), autorisé sur une branche de PR qu'une **seule** lane manipule (`--force-with-lease`, l'alternative merge d'abord) — décision user 2026-08-08. Pas de `reset --hard` sur `main` ni sur une branche partagée. Branches `feature/<sujet>` ou `fix/<sujet>`, un sujet par PR. Le coordinateur (ai-01) review et merge ; les agents ne mergent pas eux-mêmes. **Exception outillée** (mandat user 2026-09-22, resserré le 2026-09-28) : l'organe `scripts/coordination/merge_ready.py`, exécuté sous l'identité ai-01, merge sans attendre le cycle coordinateur une PR **hors harnais** (ni `.claude/`, ni `CLAUDE.md`, ni `.github/`) — `DEEP` et PRs hors flotte `claude/*` comprises depuis le 2026-10-19 (Q131) — **que le coordinateur a approuvée au préalable**, et rien d'autre — review `APPROVED` de `myia-ai-01` qui couvre le contenu de la tête (posée sur elle, ou séparée d'elle par des seuls rafraîchissements de base sans conflit) — et qui passe, à la tête exacte, B.0 rc=0, la porte de pile, les collisions d'index, les tests d'intégrité sur l'arbre fusionné avec `main` et `mergeable_state: clean`. Depuis le 2026-11-05 (mandat user), aucun dossier n'est exigé : l'organe revérifie lui-même, au moment du merge, ce qu'un dossier attestait. Il ne remplace pas la lecture du coordinateur, que porte l'approbation. Tout le reste reste au coordinateur. Cf [git-workflow.md](.claude/rules/git-workflow.md).
+```
+
+### slim-29600-claude-md-c3
+
+Ligne(s) 108 d'origine, verbatim :
+
+```text
+**C.3 — Scope strict des re-exécutions Papermill.** Un agent ne commit QUE les notebooks dont il a modifié une cellule source (`git diff "$nb" | grep -cE '^\+\s*"source"' > 0`). Audit/inventaire : Papermill hors repo, rapport sur dashboard. Deux collisions de PR par re-exécutions parallèles en 2026-04-25 fondent cette règle.
+```
+
+### slim-29600-claude-md-modele-explicite
+
+Ligne(s) 186 d'origine, verbatim :
+
+```text
+**Modèle explicite obligatoire** : tout `Agent()` DOIT porter un modèle explicite — `subagent_type: "swift-reader"` (lecture en volume, gratuit) sans argument `model`, sinon `model: "sonnet"` ou `"haiku"`. `"opus"` jamais sur po-* (mandat user 2026-10-10), sauf lane autorisée nommément (cf [model-delegation.md](.claude/rules/model-delegation.md) point 3).
+```
+

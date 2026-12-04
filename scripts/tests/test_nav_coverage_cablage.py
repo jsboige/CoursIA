@@ -18,8 +18,9 @@ Trois proprietes sont figees ici, chacune avec son mode d'echec :
    `scripts/ci/check_absorbed_argv_scope.py` exige que le workflow source
    d'un garde ABSORBE soit lisible sur `origin/main` (sans quoi le bornage
    au diff n'est pas prouve). Le registre ne peut donc pas porter l'entree
-   dans la meme PR que le workflow. Le temoin de l'absorption porte un
-   `xfail` documente, deverrouille par la PR de suivi.
+   dans la meme PR que le workflow. Cette PR est l'etape 2 : le workflow
+   est sur `main`, l'entree de registre est ajoutee, et le marqueur `xfail`
+   que le temoin portait dans l'etape 1 est retire.
 
 2. **La porte** : une fois cable, la porte detecte reellement l'entree dans
    le deficit (rc=1) et se referme a la restitution (rc=0). Le controle
@@ -91,19 +92,13 @@ def test_le_workflow_invoque_l_organe():
     assert "--check" in texte, "le workflow n'exige pas le cliquet (--check)"
 
 
-@pytest.mark.xfail(strict=False, reason=(
-    "L'ABSORPTION (entree du registre de la voie rapide) est une PR de "
-    "suivi, contrainte par l'organe fail-closed "
-    "`scripts/ci/check_absorbed_argv_scope.py` : un garde ABSORBE doit "
-    "avoir son workflow source lisible sur `origin/main`, sinon le bornage "
-    "au diff n'est pas prouve. Le workflow n'etant sur `main` qu'apres le "
-    "merge de cette PR, l'entree de registre ne peut pas y figurer. Le "
-    "temoin se deverrouille (marqueur retire) dans la PR de suivi, une fois "
-    "le workflow sur `main`."))
 def test_le_registre_de_la_voie_rapide_porte_l_organe():
     """Le registre doit porter une entree qui invoque l'organe.
 
-    En attente de l'absorption (PR de suivi) : voir le marqueur `xfail`.
+    Temoin de l'ABSORPTION (etape 2 du cablage de #24224). Le marqueur
+    `xfail` qui le portait dans la PR d'etape 1 est RETIRE ici : le
+    workflow est desormais sur `main`, ce qui rend l'absorption possible
+    (invariant fail-closed de `scripts/ci/check_absorbed_argv_scope.py`).
     """
     import fast_lane_registry as reg
 

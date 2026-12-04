@@ -269,6 +269,37 @@
    "commenters": []
   },
   {
+   "name": "check-nav-coverage (advisory, #24224)",
+   "argv": [
+    "python",
+    "scripts/notebook_tools/check_notebook_nav_coverage.py",
+    "--check",
+    "--quiet",
+    "--diff-base",
+    "{base_ref}"
+   ],
+   "source": "notebook-nav-coverage-advisory.yml",
+   "paths": [
+    "**/*.ipynb",
+    "scripts/notebook_tools/check_notebook_nav_coverage.py",
+    "scripts/tests/baseline_nb_nav_coverage.json",
+    ".github/workflows/notebook-nav-coverage-advisory.yml"
+   ],
+   "blocking": false,
+   "needs_base": true,
+   "diff_bounded": true,
+   "delta_argv": [],
+   "swap_paths": [],
+   "iterates_paths": false,
+   "absorbed": true,
+   "shadow_reason": "",
+   "warn_rc": [],
+   "fail_on_all_warn": false,
+   "iterate_paths": [],
+   "pre_argv": [],
+   "commenters": []
+  },
+  {
    "name": "Audit README -> .ipynb links",
    "argv": [
     "python",
@@ -390,7 +421,8 @@
     ".github/workflows/*.yaml",
     "scripts/ci/check_self_hosted_runner_policy.py",
     "scripts/tests/test_check_self_hosted_runner_policy.py",
-    "scripts/ci/fast_lane_registry.py"
+    "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/**"
    ],
    "blocking": true,
    "needs_base": false,
@@ -1220,7 +1252,8 @@
     "scripts/notebook_tools/audit_engine_named_not_invoked.py",
     "scripts/notebook_tools/tests/test_audit_engine_named_not_invoked.py",
     "scripts/ci/fast_lane.py",
-    "scripts/ci/fast_lane_registry.py"
+    "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/**"
    ],
    "blocking": true,
    "needs_base": true,
@@ -1261,7 +1294,8 @@
     "scripts/notebook_tools/detect_smartcontract_drift.py",
     "scripts/notebook_tools/tests/test_detect_smartcontract_drift.py",
     "scripts/ci/fast_lane.py",
-    "scripts/ci/fast_lane_registry.py"
+    "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/**"
    ],
    "blocking": true,
    "needs_base": true,
@@ -1300,7 +1334,8 @@
     "MyIA.AI.Notebooks/**/*.ipynb",
     "scripts/notebook_tools/check_interval_kind_consistency.py",
     "scripts/ci/fast_lane.py",
-    "scripts/ci/fast_lane_registry.py"
+    "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/**"
    ],
    "blocking": true,
    "needs_base": false,
@@ -1333,7 +1368,8 @@
     "MyIA.AI.Notebooks/**/*.ipynb",
     "scripts/notebook_tools/check_notebook_outputs_required.py",
     ".github/workflows/notebook-outputs-required.yml",
-    "scripts/ci/fast_lane_registry.py"
+    "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/**"
    ],
    "blocking": true,
    "needs_base": true,
@@ -1367,7 +1403,8 @@
     "scripts/notebook_tools/tests/test_check_source_collapse.py",
     ".claude/rules/pr-review-discipline.md",
     "scripts/ci/fast_lane.py",
-    "scripts/ci/fast_lane_registry.py"
+    "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/**"
    ],
    "blocking": false,
    "needs_base": true,
@@ -1407,7 +1444,8 @@
     "scripts/notebook_tools/check_reading_anchor.py",
     "scripts/notebook_tools/tests/test_check_reading_anchor.py",
     "scripts/ci/fast_lane.py",
-    "scripts/ci/fast_lane_registry.py"
+    "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/**"
    ],
    "blocking": false,
    "needs_base": true,
@@ -1444,7 +1482,8 @@
     "slides/**/slides.md",
     "scripts/notebook_tools/check_link_label_agreement.py",
     "scripts/notebook_tools/tests/test_check_link_label_agreement.py",
-    "scripts/ci/fast_lane_registry.py"
+    "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/**"
    ],
    "blocking": false,
    "needs_base": false,
@@ -1516,7 +1555,8 @@
     "scripts/lean/lake_direct_allowlist.json",
     "scripts/lean/tests/test_check_lake_direct_invocation.py",
     "scripts/ci/fast_lane.py",
-    "scripts/ci/fast_lane_registry.py"
+    "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/**"
    ],
    "blocking": true,
    "needs_base": false,
@@ -1548,7 +1588,8 @@
     "scripts/ci/check_control_chars_in_cells.py",
     "scripts/tests/test_check_control_chars_in_cells.py",
     "scripts/ci/fast_lane.py",
-    "scripts/ci/fast_lane_registry.py"
+    "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/**"
    ],
    "blocking": true,
    "needs_base": true,
@@ -1583,7 +1624,8 @@
     "scripts/translation/check_twin_parity_changed.py",
     "scripts/translation/tests/test_check_twin_parity_changed.py",
     "scripts/ci/fast_lane.py",
-    "scripts/ci/fast_lane_registry.py"
+    "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/**"
    ],
    "blocking": true,
    "needs_base": true,
@@ -1641,7 +1683,8 @@
     "scripts/ci/check_docs_index.py",
     "scripts/tests/test_check_docs_index.py",
     "scripts/ci/fast_lane.py",
-    "scripts/ci/fast_lane_registry.py"
+    "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/**"
    ],
    "blocking": true,
    "needs_base": false,
@@ -1706,6 +1749,7 @@
     "scripts/notebook_tools/tests/test_live_read_freshness.py",
     "scripts/ci/fast_lane.py",
     "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/**",
     "scripts/tests/test_fast_lane.py",
     "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/Conway/Life/Pillars.lean",
     "MyIA.AI.Notebooks/GameTheory/game_theory_lean/Swaps/Basic.lean",
@@ -1801,7 +1845,8 @@
     "scripts/notebook_tools/tests/test_fix_markdown_cell_schema.py",
     "scripts/notebook_tools/tests/test_check_markdown_cell_schema_ratchet.py",
     "scripts/ci/fast_lane.py",
-    "scripts/ci/fast_lane_registry.py"
+    "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/**"
    ],
    "blocking": true,
    "needs_base": false,
@@ -1904,7 +1949,8 @@
     "scripts/lean/check_added_axioms_cliquet.py",
     "scripts/lean/tests/test_check_added_axioms_cliquet.py",
     "scripts/ci/fast_lane.py",
-    "scripts/ci/fast_lane_registry.py"
+    "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/**"
    ],
    "blocking": true,
    "needs_base": true,
@@ -1937,7 +1983,8 @@
     "translations/translation_golden_set.json",
     "scripts/translation/build_golden_set.py",
     "scripts/ci/fast_lane.py",
-    "scripts/ci/fast_lane_registry.py"
+    "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/**"
    ],
    "blocking": false,
    "needs_base": false,
@@ -2279,7 +2326,8 @@
     "docs/reference/git-workflow-detail.md",
     "scripts/tests/test_dwell_rule_matches_organ.py",
     "scripts/ci/fast_lane.py",
-    "scripts/ci/fast_lane_registry.py"
+    "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/**"
    ],
    "blocking": true,
    "needs_base": false,
@@ -2312,7 +2360,8 @@
     "scripts/notebook_tools/lib_versions_manifest.json",
     "scripts/notebook_tools/tests/test_check_lib_versions.py",
     "scripts/ci/fast_lane.py",
-    "scripts/ci/fast_lane_registry.py"
+    "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/**"
    ],
    "blocking": true,
    "needs_base": true,
@@ -2345,7 +2394,8 @@
     "docker-configurations/services/**/docker-compose*.yaml",
     "scripts/genai-stack/check_quant_doc_divergence.py",
     "scripts/tests/test_check_quant_doc_divergence.py",
-    "scripts/ci/fast_lane_registry.py"
+    "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/**"
    ],
    "blocking": false,
    "needs_base": false,
@@ -2376,7 +2426,8 @@
     "scripts/notebook_tools/check_obsolete_chat_model.py",
     "scripts/notebook_tools/tests/test_check_obsolete_chat_model.py",
     "scripts/ci/fast_lane.py",
-    "scripts/ci/fast_lane_registry.py"
+    "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/**"
    ],
    "blocking": false,
    "needs_base": false,
@@ -2419,7 +2470,8 @@
     "scripts/notebook_tools/check_twin_index_collisions.py",
     "scripts/notebook_tools/twin_open_claims.py",
     "scripts/ci/fast_lane.py",
-    "scripts/ci/fast_lane_registry.py"
+    "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/**"
    ],
    "blocking": true,
    "needs_base": true,
@@ -2454,7 +2506,8 @@
     "scripts/ci/check_twin_attestation_orphans.py",
     "scripts/notebook_tools/check_twin_parity.py",
     "scripts/ci/fast_lane.py",
-    "scripts/ci/fast_lane_registry.py"
+    "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/**"
    ],
    "blocking": true,
    "needs_base": true,
@@ -2488,7 +2541,8 @@
     "**/*.ipynb",
     "scripts/notebook_tools/check_twin_execution_heritage.py",
     "scripts/ci/fast_lane.py",
-    "scripts/ci/fast_lane_registry.py"
+    "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/**"
    ],
    "blocking": true,
    "needs_base": true,
@@ -2521,7 +2575,8 @@
     "scripts/notebook_tools/check_series_denominator.py",
     "scripts/tests/test_check_series_denominator.py",
     "scripts/ci/fast_lane.py",
-    "scripts/ci/fast_lane_registry.py"
+    "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/**"
    ],
    "blocking": false,
    "needs_base": false,
@@ -2619,7 +2674,8 @@
     "scripts/ci/check_papermill_machine_paths.py",
     "scripts/notebook_tools/scrub_papermill_paths.py",
     "scripts/ci/fast_lane.py",
-    "scripts/ci/fast_lane_registry.py"
+    "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/**"
    ],
    "blocking": true,
    "needs_base": true,
@@ -2693,7 +2749,8 @@
     "scripts/quantconnect/pcm_single_source.json",
     "scripts/quantconnect/tests/test_check_pcm_single_source.py",
     "scripts/ci/fast_lane.py",
-    "scripts/ci/fast_lane_registry.py"
+    "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/**"
    ],
    "blocking": true,
    "needs_base": false,
@@ -2767,7 +2824,8 @@
     "scripts/ci/check_harness_weight_delta.py",
     "scripts/tests/test_check_harness_weight_delta.py",
     "scripts/ci/fast_lane.py",
-    "scripts/ci/fast_lane_registry.py"
+    "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/**"
    ],
    "blocking": true,
    "needs_base": true,
@@ -2841,7 +2899,8 @@
     "MyIA.AI.Notebooks/**/*.ipynb",
     "scripts/notebook_tools/check_notebook_outputs_required.py",
     ".github/workflows/notebook-outputs-required.yml",
-    "scripts/ci/fast_lane_registry.py"
+    "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/**"
    ],
    "blocking": false,
    "needs_base": false,
@@ -2894,7 +2953,8 @@
     "**/*.ipynb",
     "scripts/notebook_tools/check_cell_source_parses.py",
     ".github/workflows/notebook-cell-source-parses.yml",
-    "scripts/ci/fast_lane_registry.py"
+    "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/**"
    ],
    "blocking": true,
    "needs_base": true,
@@ -2928,7 +2988,8 @@
     "**/*.ipynb",
     "scripts/notebook_tools/check_papermill_ratchet.py",
     ".github/workflows/notebook-papermill-ratchet.yml",
-    "scripts/ci/fast_lane_registry.py"
+    "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/**"
    ],
    "blocking": true,
    "needs_base": true,
@@ -2964,7 +3025,8 @@
     "scripts/notebook_tools/fix_cell_ids.py",
     "scripts/notebook_tools/tests/test_cell_id_schema.py",
     ".github/workflows/notebook-cell-id-ratchet.yml",
-    "scripts/ci/fast_lane_registry.py"
+    "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/**"
    ],
    "blocking": true,
    "needs_base": true,
@@ -3000,7 +3062,8 @@
     "**/*[Ss]etup*.ipynb",
     "scripts/ci/check_companion_coverage.py",
     ".github/workflows/bios-companion-coverage.yml",
-    "scripts/ci/fast_lane_registry.py"
+    "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/**"
    ],
    "blocking": true,
    "needs_base": false,
@@ -3034,7 +3097,8 @@
     "scripts/tests/test_check_latex_control_chars.py",
     ".github/workflows/notebook-latex-control-chars.yml",
     "scripts/ci/fast_lane.py",
-    "scripts/ci/fast_lane_registry.py"
+    "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/**"
    ],
    "blocking": false,
    "needs_base": true,
@@ -3179,7 +3243,8 @@
     "scripts/notebook_tools/check_uncommented_code.py",
     "scripts/notebook_tools/tests/test_check_uncommented_code.py",
     "scripts/ci/fast_lane.py",
-    "scripts/ci/fast_lane_registry.py"
+    "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/**"
    ],
    "blocking": true,
    "needs_base": true,
@@ -3286,7 +3351,8 @@
     "scripts/notebook_tools/check_rust_notebook_contract.py",
     "scripts/notebook_tools/tests/test_check_rust_notebook_contract.py",
     "scripts/ci/fast_lane.py",
-    "scripts/ci/fast_lane_registry.py"
+    "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/**"
    ],
    "blocking": true,
    "needs_base": true,
@@ -3353,7 +3419,8 @@
     "scripts/notebook_tools/detect_svg_html_only.py",
     "scripts/notebook_tools/tests/test_detect_svg_html_only.py",
     "scripts/ci/fast_lane.py",
-    "scripts/ci/fast_lane_registry.py"
+    "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/**"
    ],
    "blocking": false,
    "needs_base": true,
@@ -3386,7 +3453,8 @@
     "scripts/notebook_tools/check_rich_output_as_text.py",
     "scripts/notebook_tools/tests/test_check_rich_output_as_text.py",
     "scripts/ci/fast_lane.py",
-    "scripts/ci/fast_lane_registry.py"
+    "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/**"
    ],
    "blocking": false,
    "needs_base": true,
@@ -3459,7 +3527,8 @@
     "scripts/ci/toplevel_series_allowlist.txt",
     "scripts/ci/tests/test_check_toplevel_series.py",
     "scripts/ci/fast_lane.py",
-    "scripts/ci/fast_lane_registry.py"
+    "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/**"
    ],
    "blocking": true,
    "needs_base": true,
@@ -3491,7 +3560,8 @@
     "scripts/quantconnect/check_risk_kernel_copies.py",
     "scripts/quantconnect/tests/test_check_risk_kernel_copies.py",
     "scripts/ci/fast_lane.py",
-    "scripts/ci/fast_lane_registry.py"
+    "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/**"
    ],
    "blocking": true,
    "needs_base": false,
@@ -3524,7 +3594,8 @@
     "scripts/curriculum/prereq_map_derive.py",
     "scripts/curriculum/tests/test_generate_prereq_map.py",
     "scripts/ci/fast_lane.py",
-    "scripts/ci/fast_lane_registry.py"
+    "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/**"
    ],
    "blocking": true,
    "needs_base": false,
@@ -3533,6 +3604,38 @@
    "swap_paths": [],
    "iterates_paths": false,
    "absorbed": true,
+   "shadow_reason": "",
+   "warn_rc": [],
+   "fail_on_all_warn": false,
+   "iterate_paths": [],
+   "pre_argv": [],
+   "commenters": []
+  },
+  {
+   "name": "curriculum-density-advisory",
+   "argv": [
+    "python",
+    "scripts/notebook_tools/curriculum_taxonomy.py",
+    "--check-density"
+   ],
+   "source": "(garde natif de la voie rapide : aucun workflow d'origine)",
+   "paths": [
+    "docs/curriculum/taxonomy/**",
+    "scripts/notebook_tools/curriculum_taxonomy.py",
+    "scripts/notebook_tools/curriculum_taxonomy_survey.py",
+    "scripts/tests/test_curriculum_taxonomy_density_check.py",
+    "scripts/tests/test_curriculum_taxonomy_bridges.py",
+    "scripts/ci/fast_lane.py",
+    "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/**"
+   ],
+   "blocking": false,
+   "needs_base": false,
+   "diff_bounded": false,
+   "delta_argv": [],
+   "swap_paths": [],
+   "iterates_paths": false,
+   "absorbed": false,
    "shadow_reason": "",
    "warn_rc": [],
    "fail_on_all_warn": false,
@@ -3588,7 +3691,8 @@
     "scripts/notebook_tools/check_end_block_answers.py",
     "scripts/notebook_tools/tests/test_check_end_block_answers.py",
     "scripts/ci/fast_lane.py",
-    "scripts/ci/fast_lane_registry.py"
+    "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/**"
    ],
    "blocking": false,
    "needs_base": false,
@@ -3628,7 +3732,8 @@
     "scripts/notebook_tools/dependency_manifest_policy.json",
     "scripts/notebook_tools/tests/test_dependency_manifest_refresh.py",
     "scripts/ci/fast_lane.py",
-    "scripts/ci/fast_lane_registry.py"
+    "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/**"
    ],
    "blocking": false,
    "needs_base": false,
@@ -3689,11 +3794,13 @@
    "source": "(garde natif de la voie rapide : aucun workflow d'origine)",
    "paths": [
     "MyIA.AI.Notebooks/**/*-Rust.ipynb",
+    "$rust_conformance_twin_paths",
     "scripts/notebook_tools/rust_conformance.d/**",
     "scripts/notebook_tools/check_rust_conformance.py",
     "scripts/tests/test_check_rust_conformance.py",
     "scripts/ci/fast_lane.py",
-    "scripts/ci/fast_lane_registry.py"
+    "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/**"
    ],
    "blocking": true,
    "needs_base": false,
@@ -3707,6 +3814,70 @@
    "fail_on_all_warn": false,
    "iterate_paths": [],
    "pre_argv": [],
+   "commenters": []
+  }
+ ],
+ "TRANCHE59": [
+  {
+   "name": "Prose walls census (advisory, non-blocking)",
+   "argv": [
+    "python",
+    "scripts/notebook_tools/check_prose_walls.py",
+    "--all",
+    "--json"
+   ],
+   "source": "(garde natif de la voie rapide : aucun workflow d'origine)",
+   "paths": [
+    "MyIA.AI.Notebooks/**/*.ipynb",
+    "scripts/notebook_tools/check_prose_walls.py",
+    "scripts/notebook_tools/tests/test_check_prose_walls.py",
+    "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/tranche59.yaml"
+   ],
+   "blocking": false,
+   "needs_base": false,
+   "diff_bounded": false,
+   "delta_argv": [],
+   "swap_paths": [],
+   "iterates_paths": false,
+   "absorbed": false,
+   "shadow_reason": "",
+   "warn_rc": [],
+   "fail_on_all_warn": false,
+   "iterate_paths": [],
+   "pre_argv": [],
+   "commenters": []
+  }
+ ],
+ "TRANCHE60": [
+  {
+   "name": "Extraction orphans (base vs PR)",
+   "argv": [
+    "python",
+    "scripts/ci/check_extraction_orphans.py",
+    "--base",
+    "{base_ref}",
+    "--head",
+    "HEAD"
+   ],
+   "source": "(garde natif de la voie rapide : aucun workflow d'origine)",
+   "paths": [],
+   "blocking": true,
+   "needs_base": true,
+   "diff_bounded": true,
+   "delta_argv": [],
+   "swap_paths": [],
+   "iterates_paths": false,
+   "absorbed": true,
+   "shadow_reason": "",
+   "warn_rc": [],
+   "fail_on_all_warn": false,
+   "iterate_paths": [],
+   "pre_argv": [
+    "python",
+    "scripts/ci/check_extraction_orphans.py",
+    "--self-test"
+   ],
    "commenters": []
   }
  ]
