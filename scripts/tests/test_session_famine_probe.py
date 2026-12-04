@@ -23,6 +23,7 @@ Ce que ces tests verrouillent, dans l'ordre du degre de dommage si on se trompe 
 
 Run: python -m pytest scripts/tests/test_session_famine_probe.py
 """
+import json
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -217,6 +218,64 @@ def test_le_rendu_texte_annonce_le_piege():
     texte = sfp.rendre_texte(verdict)
     assert "System/Id 26" in texte
     assert "piege de journal : OUI" in texte
+
+
+# --------------------------------------------------------------------------
+# 7. Le fixture mesure -- rejeu de la fenetre de 30 jours
+# --------------------------------------------------------------------------
+
+FIXTURE_30J = Path(__file__).resolve().parent / "fixtures" / "famine_po2025_30j.jsonl"
+
+
+def _lire_fixture():
+    """Relit le dump JSONL du siege (70 lignes : 55 System/26 + 15 System/1074)."""
+    evenements = []
+    for ligne in FIXTURE_30J.read_text(encoding="utf-8").splitlines():
+        if not ligne.strip():
+            continue
+        evenements.append(json.loads(ligne))
+    return evenements
+
+
+def _fixture_popups():
+    """Les 55 System/26 du fixture, rendus comme la sonde les recevrait."""
+    return [{"t": sfp.parse_horodatage(e["t"]), "id": 26,
+             "msg": "x - Erreur - Application : {0} - ({1})".format(
+                 e["app"] or "x.exe", ("0x" + e["code"]) if e["code"] else "sans-code")}
+            for e in _lire_fixture() if e["id"] == 26]
+
+
+def _fixture_arrets():
+    return [{"t": sfp.parse_horodatage(e["t"])}
+            for e in _lire_fixture() if e["id"] == 1074]
+
+
+def test_le_fixture_30j_est_bien_forme():
+    evenements = _lire_fixture()
+    assert len(evenements) == 70
+    assert sum(1 for e in evenements if e["id"] == 26) == 55
+    assert sum(1 for e in evenements if e["id"] == 1074) == 15
+    # Les RecordId sont uniques : le dedoublonnage ne doit rien retirer.
+    assert len({e["rid"] for e in evenements}) == 70
+
+
+def test_le_fixture_30j_reproduit_le_recount_de_la_lane_coursia_c6():
+    """55 = 52 en 0xc0000142 + 2 en 0xc000012d + 1 sans code ; 41 + 11."""
+    verdict = sfp.resumer(_fixture_popups(), _fixture_arrets(), [], [])
+    assert verdict["popup_system_26_total"] == 55
+    assert verdict["popup_system_26"] == 52
+    assert verdict["popup_system_26_autres_codes"] == {"c000012d": 2, "sans-code": 1}
+    assert verdict["classes"][sfp.CLASSE_ARTEFACT] == 41
+    assert verdict["classes"][sfp.CLASSE_REEL] == 11
+    assert verdict["classes"][sfp.CLASSE_INDETERMINE] == 0
+
+
+def test_le_fixture_30j_reproduit_les_quatre_evenements_de_l_episode_du_06_11():
+    verdict = sfp.resumer(_fixture_popups(), _fixture_arrets(), [], [])
+    novembre = [ep for ep in verdict["episodes_reels"] if ep["t"].startswith("2026-11-06")]
+    assert len(novembre) == 4
+    assert [ep["app"] for ep in novembre] == [
+        "rg.exe", "WerFault.exe", "conhost.exe", "rg.exe"]
 
 
 # --------------------------------------------------------------------------
