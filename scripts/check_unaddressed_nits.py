@@ -5449,7 +5449,7 @@ _SAV_SHA_RE = re.compile(r"`([0-9a-f]{7,40})`")
 
 
 def _sav_diff_hint(body: str) -> dict | None:
-    """#30414 : un `[SAV]` qui JOINT un diff applicable n'est pas une prose.
+    """Un `[SAV]` qui JOINT un diff applicable n'est pas une prose.
 
     Mesure fondatrice du 04/12 : les deux `[SAV]` de la lane `astra:CoursIA`
     sur #30341 (commentaire 7405858487) et #30346 (7405859143) portent un
@@ -6498,7 +6498,7 @@ def analyse(pr_data: dict, threads: list[dict], cutoff: datetime,
             "after_last_commit": bool(last_commit and when > last_commit),
             "body": body,
         }
-        # #30414 : annoter, pas classer. Un `[SAV]` qui joint un diff
+        # Annoter, pas classer. Un `[SAV]` qui joint un diff
         # applicable n'a pas besoin d'un arbitrage, il a besoin d'un geste ;
         # le lecteur doit le voir dans le bloc « A RELIRE ». `blocked` et le
         # rc de l'organe ne changent pas : l'absence du champ sur les autres

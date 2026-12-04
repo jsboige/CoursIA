@@ -1,4 +1,4 @@
-"""Tests #30414 — un `[SAV]` qui joint un diff applicable est ANNOTE, sans bloquer.
+"""Tests — un `[SAV]` qui joint un diff applicable est ANNOTE, sans bloquer.
 
 Ce que l'organe savait deja : un commentaire non classable tombe dans
 `unevaluated` et son compte voyage dans la ligne de verdict (#13779). Ce qu'il
@@ -114,14 +114,14 @@ def _run(comments):
     return mod.analyse(_pr(comments), [], CUTOFF)
 
 
-def test_30414_precondition_the_live_sav_body_is_genuinely_unclassified():
+def test_savdiff_precondition_the_live_sav_body_is_genuinely_unclassified():
     """Sans ca, le test passerait pour la mauvaise raison : un corps classe
     irait dans `blocking`, et l'annotation ne serait jamais atteinte."""
     assert mod.classify("jsboige", SAV_30346) is None
     assert mod.classify("jsboige", SAV_SANS_DIFF) is None
 
 
-def test_30414_hint_names_the_cited_head_and_the_diff():
+def test_savdiff_hint_names_the_cited_head_and_the_diff():
     hint = mod._sav_diff_hint(SAV_30346)
     assert hint is not None, "un [SAV] avec un bloc diff ferme doit etre vu"
     assert hint["head"] == "546999361d"
@@ -129,7 +129,7 @@ def test_30414_hint_names_the_cited_head_and_the_diff():
     assert hint["lines"] > 0
 
 
-def test_30414_the_cited_head_is_taken_before_the_fence_not_from_index():
+def test_savdiff_the_cited_head_is_taken_before_the_fence_not_from_index():
     """`index 8c1281..bb2dc7` porte des hex plus longs que la tete citee :
     les lire donnerait une tete fausse, donc un geste sur le mauvais commit."""
     hint = mod._sav_diff_hint(SAV_30346)
@@ -137,21 +137,21 @@ def test_30414_the_cited_head_is_taken_before_the_fence_not_from_index():
     assert hint["head"] == "546999361d"
 
 
-def test_30414_negative_witness_sav_without_diff():
+def test_savdiff_negative_witness_sav_without_diff():
     assert mod._sav_diff_hint(SAV_SANS_DIFF) is None
 
 
-def test_30414_negative_witness_diff_without_sav_marker():
+def test_savdiff_negative_witness_diff_without_sav_marker():
     assert mod._sav_diff_hint(DIFF_SANS_SAV) is None
 
 
-def test_30414_negative_witness_unclosed_fence():
+def test_savdiff_negative_witness_unclosed_fence():
     """Un bloc non ferme est tronque : l'annoncer applicable ferait pousser
     un demi-correctif."""
     assert mod._sav_diff_hint(SAV_FERME_ABSENT) is None
 
 
-def test_30414_analyse_attaches_the_hint_to_the_unevaluated_row():
+def test_savdiff_analyse_attaches_the_hint_to_the_unevaluated_row():
     res = _run([_c("2026-12-04T09:30:00Z", SAV_30346)])
     rows = res["unevaluated"]
     assert len(rows) == 1
@@ -159,14 +159,14 @@ def test_30414_analyse_attaches_the_hint_to_the_unevaluated_row():
     assert res["unevaluated_total"] == 1
 
 
-def test_30414_the_row_is_unchanged_for_a_sav_without_diff():
+def test_savdiff_the_row_is_unchanged_for_a_sav_without_diff():
     """Le champ n'apparait QUE sur les lignes concernees : la sortie JSON des
     autres lignes reste identique a l'existant."""
     res = _run([_c("2026-12-04T09:30:00Z", SAV_SANS_DIFF)])
     assert "sav_diff" not in res["unevaluated"][0]
 
 
-def test_30414_the_annotation_never_blocks():
+def test_savdiff_the_annotation_never_blocks():
     """Avertissement, pas verdict : `blocked` et la ligne `OK` ne changent pas."""
     res = _run([_c("2026-12-04T09:30:00Z", SAV_30346)])
     assert res["blocked"] is False
@@ -174,7 +174,7 @@ def test_30414_the_annotation_never_blocks():
     assert mod._ok_line(30346, res).startswith("OK  PR #30346 — aucun nit non leve")
 
 
-def test_30414_print_names_the_joint_diff_and_its_head():
+def test_savdiff_print_names_the_joint_diff_and_its_head():
     res = _run([_c("2026-12-04T09:30:00Z", SAV_30346)])
     buf = io.StringIO()
     with contextlib.redirect_stdout(buf):
@@ -185,7 +185,7 @@ def test_30414_print_names_the_joint_diff_and_its_head():
     assert "git apply" in out
 
 
-def test_30414_print_is_silent_about_diff_for_a_sav_without_one():
+def test_savdiff_print_is_silent_about_diff_for_a_sav_without_one():
     res = _run([_c("2026-12-04T09:30:00Z", SAV_SANS_DIFF)])
     buf = io.StringIO()
     with contextlib.redirect_stdout(buf):

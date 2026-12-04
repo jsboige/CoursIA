@@ -79,7 +79,7 @@ def print_unevaluated(result: dict) -> None:
             print(f"      {line[:160]}")
         if len(lines) > 8:
             print(f"      ... (+{len(lines) - 8} ligne(s))")
-        # #30414 : dire qu'un correctif est JOINT et sur quelle tete il
+        # Dire qu'un correctif est JOINT et sur quelle tete il
         # porte. Sans cette ligne, la reserve se lit comme une discussion
         # alors qu'elle demande un geste (`git apply` + push) ; c'est
         # exactement ce qui a laisse #30341 et #30346 vertes et armees.
