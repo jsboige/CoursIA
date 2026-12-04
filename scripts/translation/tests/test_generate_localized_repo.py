@@ -285,9 +285,11 @@ def test_contributor_templates_are_emitted_at_repo_root(hub, tmp_path):
     for name in g.EMITTED_TEMPLATES:
         emitted = out / name
         assert emitted.is_file(), f"gabarit {name} non emis"
-        assert emitted.read_bytes() == (g.TEMPLATES_DIR / name).read_bytes(), (
-            f"{name} n'est pas la copie byte-identique du gabarit du hub"
-        )
+        # LF quelle que soit la fin de ligne du checkout (autocrlf) : deux
+        # generations du meme hub emettent le meme fichier.
+        expected = (g.TEMPLATES_DIR / name).read_bytes().replace(b"\r\n", b"\n")
+        assert emitted.read_bytes() == expected, f"{name} : contenu emis different du gabarit"
+        assert b"\r\n" not in emitted.read_bytes(), f"{name} : CRLF dans l'arbre genere"
     # Les gabarits ne sont pas des fichiers du hub copie : ils ne comptent pas
     # comme des candidats de `COPIED_TOP_LEVEL`.
     assert report.copied_candidates == 2

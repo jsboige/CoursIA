@@ -274,6 +274,17 @@ def iter_template_files() -> List[Path]:
     return [TEMPLATES_DIR / name for name in EMITTED_TEMPLATES]
 
 
+def _template_bytes(src: Path) -> bytes:
+    """Contenu d'un gabarit, en LF quelle que soit la fin de ligne du checkout.
+
+    Un checkout Windows (``core.autocrlf``) livre du CRLF, un checkout Linux du
+    LF : sans normalisation, deux generations du meme hub emettraient deux
+    fichiers differents. Le gabarit est du texte, la normalisation est sans
+    perte.
+    """
+    return src.read_bytes().replace(b"\r\n", b"\n")
+
+
 # --------------------------------------------------------------------------
 # Generation
 # --------------------------------------------------------------------------
@@ -386,7 +397,7 @@ def generate(
     # copie. En dry-run ils sont seulement annonces.
     if out is not None:
         for src in templates:
-            shutil.copy2(src, out / src.name)
+            (out / src.name).write_bytes(_template_bytes(src))
 
     totals = {
         "csv": len(series),

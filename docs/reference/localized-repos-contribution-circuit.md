@@ -68,6 +68,7 @@ Trois décisions de conception :
 - **Un gabarit absent refuse la génération** (`exit 2`, aucun arbre écrit). Un dépôt de langue muet sur la contribution n'est pas le dépôt de la fille 7 ; le produire en silence contredirait ce document.
 - **Les gabarits ne sont pas des fichiers du hub copiés** : ils ne figurent pas dans `COPIED_TOP_LEVEL` et ne comptent pas dans les candidats de copie. Le rapport les annonce séparément (`templates`), en dry-run comme en écriture.
 - **Ils sont en anglais**, langue véhicule par défaut des dépôts enfants, et **nomment le hub** (`jsboige/CoursIA`) plutôt que le dépôt de langue, dont le nom est encore une décision ouverte (plan §7). Le hub ne change pas de nom : le lien reste valable quelle que soit la décision.
+- **Ils sont émis en LF**, quelle que soit la fin de ligne du checkout de l'organe (`core.autocrlf` sous Windows) : deux générations du même hub produisent le même fichier, sur la machine d'un contributeur comme dans la CI.
 
 ## 6. Ce que le circuit n'est pas
 
