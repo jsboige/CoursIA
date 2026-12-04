@@ -26,7 +26,31 @@ Pour chaque paire dont la PR touche le registre (`twin_pairs.d/`) :
 3. chaque sha atteste (`python_sha`, `csharp_sha`, `rust_sha`) est compare au
    blob que l'arbre de fusion porte au path declare.
 
-Verdicts : `OK` / `MISMATCH` / `NODESC` / `CONFLICT` / `PATH-ABSENT`.
+Verdicts : `OK` / `MISMATCH` / `NODESC` / `CONFLICT`. Le verdict
+d'ensemble est `OK` sans defaut, sinon la classe du defaut trouve : `MISMATCH`
+l'emporte sur `NODESC`. Un carnet absent de l'arbre de fusion est un
+`MISMATCH` (detail « absent de l'arbre de fusion »), pas un verdict a part.
+
+Le remede (`remedy`), quand l'attestation ne decrit pas l'arbre
+----------------------------------------------------------------
+Deux MISMATCH se ressemblent et ne se voient pas par les memes organes :
+
+- le carnet a bouge SUR LA BRANCHE apres l'attestation (23/11) : la branche
+  elle-meme est en derive, un check de PR la voit ;
+- l'attestation est EXACTE pour la branche, et `main` a bouge depuis la base
+  sur le meme carnet (27/11, #28892) : #28532 atteste `python_sha 47311f41`,
+  le blob de sa branche ; #28520 ajoute deux liens sur `main` entre-temps ;
+  le squash pose un troisieme blob, `45868ebb`, que personne n'a atteste.
+  Aucun check de PR ne la voit : il a joue sur l'ancien arbre de fusion et
+  ne rejoue pas quand `main` avance. Seule une porte jouee a l'instant du
+  merge la voit.
+
+Sur un MISMATCH le rapport porte un champ `remedy` : rafraichir la branche,
+relire la parite sur le carnet fusionne, puis rebaseliner. La commande vient
+du gabarit unique `REBASELINE_TEMPLATE` de l'organe de parite. Sans elle, la
+lane lit « atteste X / arbre de fusion Y » et n'a pas le geste. `NODESC`,
+`CONFLICT` et une lecture impossible n'en portent pas : leur geste n'est pas
+une re-attestation.
 
 Fail-closed
 -----------
@@ -56,6 +80,10 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import twin_parity_base
+
+#: Gabarit UNIQUE de la commande de rebaseline : il vit dans l'organe de
+#: parite et n'est pas recopie ici.
+from check_twin_parity import REBASELINE_TEMPLATE  # noqa: E402
 
 #: Repertoire du registre des paires jumelles (relatif a la racine du depot).
 REGISTRY = "scripts/notebook_tools/twin_pairs.d"
@@ -254,6 +282,27 @@ def _attested_shas(raw: str | None) -> dict[str, str]:
     return found
 
 
+def _remedy(bad: list[dict]) -> str:
+    """Le geste qui rend chaque paire fusionnable ; vide sans ecart de blob.
+
+    Seul un sha atteste qui DIFFERE du blob de l'arbre de fusion appelle une
+    re-attestation. Les autres defauts ne s'y reparent pas : un descripteur
+    sans ce cote, un carnet absent de l'arbre (deplace ou supprime -- le
+    rebaseline n'efface rien), un `NODESC`, un `CONFLICT`. Leur nommer la
+    commande enverrait la lane sur une fausse piste.
+    """
+    lines: list[str] = []
+    for entry in bad:
+        if not entry.get("diverged"):
+            continue
+        lines.append(
+            "rafraichir la branche sur main (gh pr update-branch), relire la "
+            "parite sur le carnet fusionne, puis "
+            + REBASELINE_TEMPLATE % entry["pair"]
+        )
+    return " ; ".join(lines)
+
+
 def check(repo: Path, base: str, head: str) -> dict:
     """Verdict d'ensemble sur l'arbre de fusion."""
     # Les deux refs doivent resoudre : une ref inconnue est une MESURE
@@ -269,6 +318,7 @@ def check(repo: Path, base: str, head: str) -> dict:
             "tree": None,
             "pairs": [],
             "reason": incident,
+            "remedy": "",
         }
     pairs = _touched_pairs(repo, base, head)
     if not pairs:
@@ -279,6 +329,7 @@ def check(repo: Path, base: str, head: str) -> dict:
             "tree": tree,
             "pairs": [],
             "reason": "",
+            "remedy": "",
         }
     blobs = _tree_blobs(repo, tree)
     # Derniere attestation de chaque paire : la numerotation est append-only,
@@ -300,7 +351,8 @@ def check(repo: Path, base: str, head: str) -> dict:
     entries: list[dict] = []
     for pair in pairs:
         entry = {"pair": pair, "verdict": "OK",
-                 "attestation": attestations.get(pair), "details": []}
+                 "attestation": attestations.get(pair), "details": [],
+                 "diverged": []}
         paths = _descriptor_paths(contents.get(f"{REGISTRY}/{pair}.yaml"))
         if not paths:
             entry["verdict"] = "NODESC"
@@ -339,6 +391,7 @@ def check(repo: Path, base: str, head: str) -> dict:
                 continue
             if blob != sha:
                 entry["verdict"] = "MISMATCH"
+                entry["diverged"].append(side)
                 entry["details"].append(
                     f"{side}_sha atteste {sha[:12]} / arbre de fusion {blob[:12]} "
                     f"({declared})"
@@ -346,8 +399,17 @@ def check(repo: Path, base: str, head: str) -> dict:
         entries.append(entry)
 
     bad = [e for e in entries if e["verdict"] != "OK"]
+    # Le verdict d'ensemble nomme la CLASSE du defaut : sans cela un
+    # descripteur illisible se rapportait « MISMATCH », et la porte
+    # (`merge_ready`) publiait `twin-attestation-mismatch:` sur un cas ou
+    # aucune attestation n'avait ete comparee a un blob.
+    verdict = "OK"
+    for classe in ("MISMATCH", "NODESC"):
+        if any(e["verdict"] == classe for e in bad):
+            verdict = classe
+            break
     return {
-        "verdict": "MISMATCH" if bad else "OK",
+        "verdict": verdict,
         "base": base,
         "head": head,
         "tree": tree,
@@ -359,6 +421,7 @@ def check(repo: Path, base: str, head: str) -> dict:
             )
             if bad else ""
         ),
+        "remedy": _remedy(bad),
     }
 
 
@@ -386,6 +449,7 @@ def main(argv: list[str] | None = None) -> int:
             "tree": None,
             "pairs": [],
             "reason": str(exc),
+            "remedy": "",
         }
 
     verdict = report["verdict"]
@@ -400,6 +464,8 @@ def main(argv: list[str] | None = None) -> int:
             print(f"  {entry['pair']} [{entry['verdict']}] {detail}")
         if report.get("reason"):
             print(f"raison : {report['reason']}")
+        if report.get("remedy"):
+            print(f"remede : {report['remedy']}")
 
     if verdict == "UNREADABLE":
         # Fail-closed : « je n'ai pas pu lire » n'est jamais « c'est propre ».

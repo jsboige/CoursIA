@@ -5,7 +5,7 @@ guards:
     name: "End-block answers (per-notebook, advisory)"
     argv: ["python", "scripts/notebook_tools/check_end_block_answers.py", "--fail"]
     source: "native"
-    paths: ["MyIA.AI.Notebooks/**/*.ipynb", "scripts/notebook_tools/check_end_block_answers.py", "scripts/notebook_tools/tests/test_check_end_block_answers.py", "scripts/ci/fast_lane.py", "scripts/ci/fast_lane_registry.py"]
+    paths: ["MyIA.AI.Notebooks/**/*.ipynb", "scripts/notebook_tools/check_end_block_answers.py", "scripts/notebook_tools/tests/test_check_end_block_answers.py", "scripts/ci/fast_lane.py", "scripts/ci/fast_lane_registry.py", "scripts/ci/fast_lane_registry.d/**"]
     blocking: false
     absorbed: true
     pre_argv: ["python", "scripts/notebook_tools/check_end_block_answers.py", "--self-test"]
