@@ -291,20 +291,11 @@ A=Arad, F=Fagaras, O=Oradea, Rv=Rimnicu Vilcea, L=Lugoj
 
 ## Fonction EXPLORER-GRAPHE
 
-```
-fonction EXPLORER-GRAPHE(probleme) retourne une solution, ou echec
-  initialiser la frontiere avec l'etat initial de probleme
-  initialiser l'ensemble des noeuds explores a vide
-  faire en boucle
-    si la frontiere est vide alors retourner echec
-    choisir un noeud feuille et l'enlever de la frontiere
-    si le noeud contient un etat but alors retourner la solution correspondante
-    ajouter le noeud a l'ensemble des noeuds explores
-    developper le noeud choisi, en ajoutant les noeuds obtenus a la frontiere
-    seulement si ils ne sont ni dans la frontiere, ni dans l'ensemble explores.
-```
-
-<img src="./images/img_008.png" alt="Regions de l'espace d'exploration : partie exploree, frontiere (en tirets) et region inconnue" style="display:block; margin:4px auto 0; max-height:70px; width:auto; max-width:100%; object-fit:contain;">
+<!-- La reference PPTX (slide-18.png) porte l'algorithme UNE fois, en figure
+     pleine largeur (57,3 % du cadre, 40,9 % de la hauteur). Le bloc de code
+     natif qui doublait cette figure est retire : meme contenu, et la figure
+     extraite du media PPTX fait foi (issue #29716, critere 4). -->
+<img src="./images/img_008.png" alt="Fonction EXPLORER-GRAPHE : pseudo-code de l'exploration en largeur (initialisation de la frontiere, choix d'un noeud feuille, developpement des noeuds non explorés)" style="display:block; margin:6px auto 0; max-height:334px; width:auto; max-width:100%; object-fit:contain;">
 
 ---
 
@@ -473,24 +464,10 @@ tant que frontiere non vide :
 
 ## Implementation récursive
 
-```
-fonction Exploration-Profondeur-Limitee(probleme, limite) retourne une solution, ou echec/arret
-  retourner EPL-Recursive(Creer-Noeud(probleme.Etat-Initial), probleme, limite)
-
-fonction EPL-Recursive(noeud, probleme, limite) retourne une solution, ou echec/arret
-  si probleme.Test-But(noeud.Etat) alors retourner Solution(noeud)
-  sinon si limite = 0 alors retourner coupure
-  sinon
-    arret_rencontre? <- faux
-    pour chaque action dans probleme.Actions(noeud.Etat) faire
-      fils <- Noeud-Fils(probleme, noeud, action)
-      resultat <- EPL-Recursive(fils, probleme, limite - 1)
-      si resultat = coupure alors arret_rencontre? <- vrai
-      sinon si resultat != echec alors retourner resultat
-    si arret_rencontre? alors retourner coupure sinon retourner echec
-```
-
-<img src="./images/img_015.png" alt="Exploration en profondeur limitee sur un graphe : le developpement s'arrete a la limite fixee" style="display:block; margin:4px auto 0; max-height:65px; width:auto; max-width:100%; object-fit:contain;">
+<!-- Idem diapo 18 : la reference PPTX (slide-26.png) porte l'algorithme UNE
+     fois, en figure (55,8 % du cadre, 43,7 % de la hauteur). Le bloc de code
+     natif qui doublait la figure est retire (#29716, critere 4). -->
+<img src="./images/img_015.png" alt="Fonction Exploration-Profondeur-Limitee et sa version recursive EPL-Recursive : le developpement s'arrete a la limite fixee" style="display:block; margin:6px auto 0; max-height:356px; width:auto; max-width:100%; object-fit:contain;">
 
 ---
 
@@ -828,23 +805,16 @@ retourne maximum local
 
 - Autoriser mauvais deplacements, diminuer leur frequence progressivement
 
-## Code
-
-```python
-boucle t -> infini
-  si T=1 retourner courant
-  sinon -> voisin aléatoire
-  DeltaE = voisin - courant
-  suivant si DeltaE > 0
-  sinon courant avec proba e^(DeltaE/T)
-```
+<!-- La reference PPTX (slide-46.png) ordonne la diapo : idee, algorithme en
+     figure (36,35 % du cadre, 31,6 % de la hauteur), puis frequence. Le bloc
+     de code natif qui paraphrasait l'algorithme est retire : meme contenu, et
+     la figure extraite du media PPTX fait foi (#29716, critere 4). -->
+<img src="./images/img_029.png" alt="Fonction RECUIT-SIMULE : pseudo-code du recuit simule (schema des temperatures, choix d'un successeur, acceptation d'un deplacement selon DeltaE/T)" style="display:block; margin:6px auto 0; max-height:258px; width:auto; max-width:100%; object-fit:contain;">
 
 ## Frequence <- temperature T
 
 - T diminue doucement -> proba optimum global -> 1
 - Utilise dans circuits, ordonnancement (ex: carton de babioles)
-
-<img src="./images/img_029.png" alt="Un carton de babioles : exemple d'ordonnancement traite par recuit simule" style="display:block; margin:4px auto 0; max-height:80px; width:auto; max-width:100%; object-fit:contain;">
 
 ---
 
@@ -867,6 +837,20 @@ boucle t -> infini
 
 # Algorithmes génétiques (GAs)
 
+<!-- La reference PPTX (slide-48.png) porte l'algorithme EN FIGURE, a droite, en
+     pleine taille (48,67 % du cadre, 62,2 % de la hauteur) ; le deck le
+     reduisait a une vignette de 14,16 %. La figure extraite du media PPTX fait
+     foi et est restauree a sa taille de reference (#29716, critere 4) ; la
+     transcription native du code est conservee en legende.
+     Deux colonnes plutot qu'une figure flottante : les titres et le bloc de
+     code tiennent dans la colonne de gauche, la figure (477 px, soit 48,67 %
+     du canevas de 980 px) dans celle de droite, et aucun bloc ne passe sous
+     la figure. Dans une colonne de 399 px, le bloc de code revient a la ligne
+     (style de la diapo) : en une ligne non retirable, il debordait sous la
+     figure et sous le cadre. -->
+<div style="display:grid; grid-template-columns:1fr 477px; gap:24px; align-items:start;">
+<div>
+
 ## Variante faisceau stochastique
 
 - Successeurs = combinaisons (approx reproduction)
@@ -883,45 +867,63 @@ boucle t -> infini
 algorithme génétique (selection, reproduction, mutation, retour meilleur individu)
 ```
 
-<img src="./images/img_030.png" alt="Figure illustrant les algorithmes genetiques : population d'individus et generations successives" style="display:block; margin:4px auto 0; max-height:100px; width:auto; max-width:100%; object-fit:contain;">
+</div>
+<div>
+
+<img src="./images/img_030.png" alt="Fonctions ALGORITHME-GENETIQUE et REPRODUCE : selection, recombinaison, mutation et retour du meilleur individu" style="display:block; width:477px; height:auto; max-width:100%; object-fit:contain;">
+
+</div>
+</div>
+
+<style scoped>
+/* Meme echelle de texte que les diapos 43 et 46 (0.85em) : a l'echelle par
+   defaut, cinq titres de niveau 2, dont quatre sur deux lignes dans une
+   colonne de 399 px, et le bloc de code debordaient du cadre. */
+.slidev-layout { font-size: 0.85em; }
+h2 { margin-top: 0.4em !important; margin-bottom: 0.15em !important; }
+.slidev-layout pre,
+.slidev-layout code { white-space: pre-wrap !important; overflow-wrap: anywhere !important; }
+</style>
 
 ---
 
 <style scoped>
 .slidev-layout { font-size: 0.85em; }
-/* 190px = 380px pour 2 figures ; >210px sort du canvas à 720px (mesuré diapo 46).
-   À 190px : img_031 680x210 -> 615px de large, img_032 721x223 -> 614px ;
-   +150px de colonne libellé +12px de gap = ~777px de rangée. À 230px, le bloc
-   « Phénotype » était éjecté sous le canvas (commit 72c10a3e). Ne pas remonter
-   sans re-mesurer l'encre au bas de la diapo (scanner slidev_overflow). */
-.slidev-layout img { height: 150px !important; width: auto !important; }
-/* Trois figures depuis l'ajout de « Le but » : 190px etait mesure pour DEUX
-   (380px de figures). A trois, 160+160+110 = 430px tient le canvas a 720px ;
-   190x3 le depassait (encre 14,6 % au bas de la diapo, mesuree au scanner).
-   Re-mesurer au scanner slidev_overflow avant toute remontee.
-    2026-12-01 : 160 -> 150 px, la diapo debordait de 18 px du cadre
-    (scripts/slides/measure_deck_parity.py, garde de debordement). */
-.slidev-layout img.but-solution { height: 110px !important; }
+/* Reference PPTX (slide-49.png) : « Genétique » puis « Phenotype », figures a
+   53,47 % et 56,33 % du cadre, soit 524 px et 552 px sur un canevas de 980 px.
+   Les trois figures empilees feraient 238 + 251 + 275 = 764 px de figures pour
+   ~711 px utiles : la diapo deborderait. Les regles de hauteur forcee qui
+   donnaient 615 px de large aux deux panneaux (150 px) et 110 px a « Le but »
+   sont retirees ; historique des seuils : 190px etait mesure pour DEUX figures
+   (380px), >210px ejectait le bloc « Phenotype » sous le canvas
+   (commit 72c10a3e), et 160 -> 150 px le 2026-12-01 parce que la diapo
+   debordait de 18 px (scripts/slides/measure_deck_parity.py, garde de
+   debordement). D'ou deux colonnes : les deux panneaux de la reference a
+   gauche a leur largeur de reference (530 px et 560 px), « Le but » a droite
+   (200 px), son libelle au-dessus de la figure. */
 h2 { margin-top: 0.2em !important; margin-bottom: 0.1em !important; }
 </style>
 
 # Algorithme génétique pour les 8 reines
 
-<div style="display:grid; grid-template-columns:150px 1fr; gap:12px; align-items:center; margin:2px 0;">
-<span style="font-weight:600; font-size:1.15em;">Génétique</span>
-<img src="./images/img_031.png" alt="Algorithme génétique: population, fitness, sélection, crossover, mutation" />
+<div style="display:grid; grid-template-columns:1fr 200px; gap:18px; align-items:start;">
+<div>
+  <div style="display:grid; grid-template-columns:100px 1fr; gap:10px; align-items:center; margin:2px 0;">
+    <span style="font-weight:600; font-size:1.15em;">Génétique</span>
+    <img src="./images/img_031.png" alt="Algorithme génétique: population, fitness, sélection, crossover, mutation" style="width:530px; height:auto; max-width:100%;" />
+  </div>
+  <div style="display:grid; grid-template-columns:100px 1fr; gap:10px; align-items:center; margin:2px 0;">
+    <span style="font-weight:600; font-size:1.15em;">Phénotype</span>
+    <img src="./images/img_032.png" alt="Croisement 8 reines" style="width:560px; height:auto; max-width:100%;" />
+  </div>
+  <ul style="margin:6px 0 0 110px;">
+    <li>Diagramme: 3 échiquiers (addition de deux, résultat)</li>
+  </ul>
 </div>
-
-<div style="display:grid; grid-template-columns:150px 1fr; gap:12px; align-items:center; margin:2px 0;">
-<span style="font-weight:600; font-size:1.15em;">Phénotype</span>
-<img src="./images/img_032.png" alt="Croisement 8 reines" />
+<div>
+  <div style="font-weight:600; font-size:1.15em; margin:2px 0;">Le but</div>
+  <img src="./images/img_ga_8queens_solution.png" alt="Solution du problème des 8 reines : huit reines dont aucune ne se menace" style="width:200px; height:auto; max-width:100%;" />
 </div>
-
-- Diagramme: 3 échiquiers (addition de deux, résultat)
-
-<div style="display:grid; grid-template-columns:150px 1fr; gap:12px; align-items:center; margin:2px 0;">
-<span style="font-weight:600; font-size:1.15em;">Le but</span>
-<img src="./images/img_ga_8queens_solution.png" class="but-solution" alt="Solution du problème des 8 reines : huit reines dont aucune ne se menace" />
 </div>
 
 ---
@@ -1362,6 +1364,17 @@ Go, Échecs (AlphaZero), planification en jeux partiellement observables.
 .slidev-layout { font-size: 0.85em; }
 </style>
 
+<!-- La reference PPTX (slide-66.png) porte les figures a droite : l'arbre de
+     jeu (30,8 % du cadre) puis l'arbre de croyance (19,75 %), ce dernier
+     coupe par le bord bas de la reference. Le deck les montrait cote a cote
+     en bas de diapo, a 27,3 % et 11,77 % de largeur. Les alt etaient faux
+     (StarCraft II / multi-agents) : ce sont les arbres MAX-CHANCE-MIN et de
+     croyance (#29716, critere 4). -->
+<div style="float:right; margin:0 0 8px 20px; width:460px;">
+  <img src="./images/img_043.png" alt="Arbre de jeu MAX / CHANCE / MIN : valeur esperee et bornes de l'exploration" style="display:block; margin:0 auto 6px; width:443px; height:auto; max-width:100%; object-fit:contain;" />
+  <img src="./images/img_044.png" alt="Arbre de croyance d'un echiquier partiellement observe : etats compatibles et leur probabilite" style="display:block; margin:0 auto; width:284px; height:auto; max-width:100%; object-fit:contain;" />
+</div>
+
 ## Jeux stochastiques
 
 - Presence d'aléatoire (des, cartes)
@@ -1381,11 +1394,6 @@ Go, Échecs (AlphaZero), planification en jeux partiellement observables.
 
 - **Explosion combinatoire** des états de croyance
 - Approches modernes : **CFR** (Counterfactual Regret Minimization, Libratus/Pluribus au poker)
-
-<div style="display:grid; grid-template-columns:repeat(2,1fr); gap:6px; align-items:center; margin-top:8px;">
-  <img src="./images/img_043.png" alt="StarCraft II : jeu strategique temps reel partiellement observable, cas d'ecole d'AlphaStar" style="max-height:110px; width:auto; max-width:100%; margin:0 auto; object-fit:contain;">
-  <img src="./images/img_044.png" alt="Jeu complexe multi-agents : l'explosion combinatoire des etats empeche l'exploration exhaustive" style="max-height:112px; width:auto; max-width:100%; margin:0 auto; object-fit:contain;">
-</div>
 
 ---
 
