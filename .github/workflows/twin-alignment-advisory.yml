@@ -45,7 +45,7 @@ permissions:
   pull-requests: write
 
 concurrency:
-  group: twin-alignment-advisory-${{ github.ref }}
+  group: twin-alignment-advisory-${{ github.ref }}-${{ github.event.action == 'edited' && github.event.changes.base == null && 'meta-edit' || '' }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
@@ -55,7 +55,16 @@ jobs:
     # carnet. Il tient sur un runner public (28 s pour le registre entier),
     # donc il ne consomme pas le pool auto-heberge partage -- celui qui
     # sature (20 runs en attente mesures le 2026-12-01).
-    runs-on: ubuntu-latest
+    # FORME HYBRIDE DE DEBORDEMENT (#22944/#23016) : la jambe self-hosted
+    # n'est atteinte QUE si la PR vient du depot ET que l'operateur a
+    # bascule `vars.CI_OVERFLOW_LOCAL` ; sinon le job resout sur
+    # ubuntu-latest. Par defaut (variable absente ou false), l'organe est
+    # donc entierement heberge : pas de legende d'allowlist, pas de
+    #exception au ratchet hosted-pr (#23053).
+    runs-on: ${{ (github.event.pull_request.head.repo.full_name == github.repository && vars.CI_OVERFLOW_LOCAL == 'true') && fromJSON('["self-hosted","coursia-ephemeral","coursia-linux"]') || 'ubuntu-latest' }}
+    # Garde anti-fork : une PR de fork n'a pas le droit d'ecrire chez nous,
+    # et son token read-only ne pourrait pas poser de label de toute facon.
+    if: ((github.event.pull_request.head.repo.full_name == null || github.event.pull_request.head.repo.full_name == github.repository)) && (github.event.action != 'edited' || github.event.changes.base != null)
     timeout-minutes: 15
     steps:
       - name: Checkout PR
