@@ -9,6 +9,8 @@ Le fixture est un repo git temporaire portant :
 """
 from __future__ import annotations
 
+import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -17,7 +19,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "notebook_tools"))
 
-from census_series_progression import census  # noqa: E402
+from census_series_progression import census, last_content_commit, _normalize_renamed_refs  # noqa: E402
 
 
 def _git(repo: Path, *args: str) -> None:
@@ -133,3 +135,90 @@ def test_tri_par_severite(repo: Path) -> None:
     sevs = [r.severity for r in ordered]
     assert sevs == sorted(sevs, reverse=True)
     assert ordered[0].series == "Alpha"
+
+
+def _commit_at(repo: Path, message: str, date: str) -> None:
+    _git(repo, "add", "-A")
+    env = dict(os.environ, GIT_AUTHOR_DATE=date, GIT_COMMITTER_DATE=date)
+    subprocess.run(["git", "-C", str(repo), "commit", "-qm", message], env=env, check=True)
+
+
+def test_date_de_contenu_suit_rename_et_ignore_sorties(tmp_path: Path) -> None:
+    repo = tmp_path / "dates"
+    repo.mkdir()
+    _git(repo, "init", "-q")
+    _git(repo, "config", "user.email", "test@example.com")
+    _git(repo, "config", "user.name", "Test")
+    notebook = {"cells": [{"cell_type": "code", "source": ["print(1)"], "outputs": []}]}
+    path = repo / "old.ipynb"
+    path.write_text(json.dumps(notebook))
+    _commit_at(repo, "creation", "2026-01-01T12:00:00+00:00")
+    notebook["cells"][0]["source"] = ["print(2)"]
+    path.write_text(json.dumps(notebook))
+    _commit_at(repo, "une lecon", "2026-01-02T12:00:00+00:00")
+    _git(repo, "mv", "old.ipynb", "new.ipynb")
+    _commit_at(repo, "renommage", "2026-01-03T12:00:00+00:00")
+    path = repo / "new.ipynb"
+    notebook["cells"][0]["outputs"] = [{"output_type": "stream", "text": "2"}]
+    notebook["metadata"] = {"execution": "nouvelle"}
+    path.write_text(json.dumps(notebook))
+    _commit_at(repo, "sorties et metadonnees", "2026-01-04T12:00:00+00:00")
+    assert last_content_commit(repo, "new.ipynb").startswith("2026-01-02T12:00:00")
+    notebook["cells"][0]["source"] = ["print(3)"]
+    path.write_text(json.dumps(notebook))
+    _commit_at(repo, "densite pedagogique", "2026-01-05T12:00:00+00:00")
+    assert last_content_commit(repo, "new.ipynb").startswith("2026-01-05T12:00:00")
+    notebook["cells"].append({"cell_type": "markdown", "source": ["Une nouvelle explication"]})
+    path.write_text(json.dumps(notebook))
+    _commit_at(repo, "densite de probabilite", "2026-01-06T12:00:00+00:00")
+    assert last_content_commit(repo, "new.ipynb").startswith("2026-01-06T12:00:00")
+    notebook["cells"].append({"cell_type": "markdown", "source": ["Bilan de la seance"]})
+    path.write_text(json.dumps(notebook))
+    _commit_at(repo, "Add(audio,#13410): densite pedagogique", "2026-01-07T12:00:00+00:00")
+    assert last_content_commit(repo, "new.ipynb").startswith("2026-01-06T12:00:00")
+
+
+def test_remplacement_de_reference_ne_masque_pas_une_autre_modification(tmp_path: Path) -> None:
+    repo = tmp_path / "references"
+    repo.mkdir()
+    _git(repo, "init", "-q")
+    _git(repo, "config", "user.email", "test@example.com")
+    _git(repo, "config", "user.name", "Test")
+    target = repo / "cible.ipynb"
+    target.write_text("une cible assez longue pour etre reconnue par git")
+    path = repo / "lecon.ipynb"
+
+    def write(source: str) -> None:
+        path.write_text(json.dumps({"cells": [{"cell_type": "code", "source": [source]}]}))
+
+    write('nom = "cible"\nvaleur = 1')
+    _commit_at(repo, "creation", "2026-01-01T12:00:00Z")
+    _git(repo, "mv", "cible.ipynb", "nouvelle.ipynb")
+    write('nom = "nouvelle"\nvaleur = 2')
+    _commit_at(repo, "renomme et change la lecon", "2026-01-02T12:00:00Z")
+    date = subprocess.check_output(["git", "-C", str(repo), "log", "-1", "--format=%cI"], text=True).strip()
+    assert last_content_commit(repo, "lecon.ipynb") == date
+
+
+def test_rename_sans_rapport_ne_masque_pas_un_lien_qualifie(tmp_path: Path) -> None:
+    repo = tmp_path / "liens"
+    repo.mkdir()
+    _git(repo, "init", "-q")
+    _git(repo, "config", "user.email", "test@example.com")
+    _git(repo, "config", "user.name", "Test")
+    (repo / "serie" / "unrelated").mkdir(parents=True)
+    (repo / "serie" / "unrelated" / "old.ipynb").write_text("carnet ancien assez distinct")
+    path = repo / "lecon.ipynb"
+
+    def write(link: str) -> None:
+        path.write_text(json.dumps({"cells": [{"cell_type": "markdown", "source": [link]}]}))
+
+    write("[lecon](other/old.ipynb)")
+    _commit_at(repo, "creation", "2026-01-01T12:00:00Z")
+    _git(repo, "mv", "serie/unrelated/old.ipynb", "serie/unrelated/new.ipynb")
+    write("[lecon](other/new.ipynb)")
+    _commit_at(repo, "changement", "2026-01-02T12:00:00Z")
+    assert last_content_commit(repo, "lecon.ipynb").startswith("2026-01-02T12:00:00")
+    sha = subprocess.check_output(["git", "-C", str(repo), "rev-parse", "HEAD"], text=True).strip()
+    cells = (("markdown", "unrelated/old.ipynb et other/old.ipynb"),)
+    assert _normalize_renamed_refs(repo, sha, cells) == (("markdown", "unrelated/new.ipynb et other/old.ipynb"),)

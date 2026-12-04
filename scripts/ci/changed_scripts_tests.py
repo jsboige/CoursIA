@@ -120,6 +120,7 @@ AGENT_TESTS = "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests"
 V4 = "MyIA.AI.Notebooks/GenAI/Audio/04-Applications/v4"
 WATCH_OVERRIDES: dict[str, tuple[str, ...]] = {
     "tests": ("tests/",),
+    f"{AGENT_TESTS}/tests/test_add_lemma_id.py": (f"{AGENT_TESTS}/",),
     f"{AGENT_TESTS}/tests/test_bg_tree_lock.py": (f"{AGENT_TESTS}/",),
     f"{AGENT_TESTS}/tests/test_prover_guards.py": (f"{AGENT_TESTS}/",),
     f"{AGENT_TESTS}/tests/test_lean_utils.py": (f"{AGENT_TESTS}/",),
