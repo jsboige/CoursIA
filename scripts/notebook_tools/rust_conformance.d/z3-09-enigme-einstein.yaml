@@ -108,6 +108,23 @@
           cell: 5
           pattern: "(?m:^(1\\s+Norvegien\\s+Jaune\\s+Eau\\s+Dunhill\\s+Chat)[ \\t]*\\r?$)"
           transform: text
+    - id: c5_maison3
+      description: "Cellule 5 — troisième maison (Britannique / Rouge / Lait / Pall Mall / Oiseau) : ligne identique sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "(?m:^(3\\s+Britannique\\s+Rouge\\s+Lait\\s+Pall Mall\\s+Oiseau)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 5
+          pattern: "(?m:^(3\\s+Britannique\\s+Rouge\\s+Lait\\s+Pall Mall\\s+Oiseau)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "(?m:^(3\\s+Britannique\\s+Rouge\\s+Lait\\s+Pall Mall\\s+Oiseau)[ \\t]*\\r?$)"
+          transform: text
     - id: c5_maison5
       description: "Cellule 5 — cinquième maison (Suedois / Blanche / Biere / BlueMaster / Chien) : ligne identique sur les trois côtés"
       tolerance: 0
@@ -176,6 +193,23 @@
           cell: 9
           pattern: "(?m:^Brute force estime \\(~1e8/s\\)\\s+:\\s+([0-9.,]+) s \\(hors test des 15 indices\\)\\r?$)"
           transform: float
+    - id: c13_sat
+      description: "Cellule 13 — verdict sat de l'exemple guidé 1 (Cat == Water) : identique sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "(?m:^(Verdict avec Cat == Water : sat)\\r?$)"
+          transform: text
+        csharp:
+          cell: 13
+          pattern: "(?m:^(Verdict avec Cat == Water : sat)\\r?$)"
+          transform: text
+        rust:
+          cell: 13
+          pattern: "(?m:^(Verdict avec Cat == Water : sat)\\r?$)"
+          transform: text
     - id: c18_solutions
       description: "Cellule 18 — nombre de solutions de l'énigme d'Einstein (unicité prouvée) : identique sur les trois côtés"
       tolerance: 0
