@@ -333,17 +333,18 @@ class TestAccentPairs:
             "defaut": "défaut", "defauts": "défauts",
             "ecrite": "écrite", "ecrites": "écrites",
             "ecrit": "écrit", "ecrits": "écrits",
-            "detecter": "détecter", "prefere": "préfère",
+            "detecter": "détecter",
         }
         for k, v in added.items():
             assert k in ACCENT_PAIRS, f"missing fournée pair {k!r}"
             assert ACCENT_PAIRS[k] == v, f"wrong mapping for {k!r}"
 
     def test_extension_29162_excludes_ambiguous_forms(self):
-        # `detecte`/`detectes` (present 3e personne OU participe passe) et
-        # `pense` (present OU participe) : la forme accentuee n'est pas unique,
-        # donc la table ne les porte pas. Cure a la main, forme par forme.
-        for w in ("detecte", "detectes", "pense"):
+        # `detecte`/`detectes` (present 3e personne OU participe passe),
+        # `pense` (present OU participe) et `prefere` (present OU participe
+        # passe) : la forme accentuee n'est pas unique, donc la table ne les
+        # porte pas. Cure a la main, forme par forme.
+        for w in ("detecte", "detectes", "pense", "prefere"):
             assert w not in ACCENT_PAIRS, w
 
     def test_extension_29162_sixieme_fournee_pairs_present(self):

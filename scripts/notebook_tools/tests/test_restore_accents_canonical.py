@@ -1093,11 +1093,12 @@ class TestFourneeSemanticWeb:
             assert form in src, form
 
     def test_ambiguous_forms_stay_out_of_both_tables(self):
-        # `detecte`/`detectes` (present 3e personne ou participe passe) et
-        # `pense` (present ou participe) : la forme accentuee n'est pas unique.
-        # Elles n'entrent dans AUCUNE table -- cure a la main, forme par forme,
-        # sur preuve de contexte.
-        for w in ("detecte", "detectes", "pense"):
+        # `detecte`/`detectes` (present 3e personne ou participe passe),
+        # `pense` (present ou participe) et `prefere` (present ou participe
+        # passe) : la forme accentuee n'est pas unique. Elles n'entrent dans
+        # AUCUNE table -- cure a la main, forme par forme, sur preuve de
+        # contexte.
+        for w in ("detecte", "detectes", "pense", "prefere"):
             assert w not in rac.ACCENT_PAIRS, w
             assert w not in rac.CONTEXTUAL_PAIRS, w
 
@@ -1108,7 +1109,7 @@ class TestFourneeSemanticWeb:
                 ("completude", "entite", "entites", "propriete", "proprietes",
                  "echelle", "densite", "unicite", "denominateur", "entierement",
                  "defaut", "defauts", "ecrite", "ecrites", "ecrit", "ecrits",
-                 "detecter", "prefere")]
+                 "detecter")]
         assert len(vals) == len(set(vals))
         for v in vals:
             # la forme accentuee porte un caractere non ASCII : c'est ce qui

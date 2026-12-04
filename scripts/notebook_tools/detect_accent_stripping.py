@@ -453,7 +453,11 @@ ACCENT_PAIRS = {
     "ecrit": "écrit",
     "ecrits": "écrits",
     "detecter": "détecter",
-    "prefere": "préfère",
+    # `prefere` n'entre PAS dans la table : la graphie desaccentuee tombe sur
+    # deux formes accentuees -- le present ("préfère") et le participe passe
+    # ("préféré"). Dans "le modèle préféré", la cure produirait "le modèle
+    # préfère". Même cas que `detecte`, `genere`, `degenere` et `pondere` :
+    # cure a la main, forme par forme, sur preuve de contexte.
     # #29162, sixieme fournee : residu mesure sur la tranche 4 de la serie
     # SemanticWeb (prose de la section 4 de `SW-11`, deplacee dans
     # `SW-11d-CurriculumGraph-Python.ipynb`) : 39 occurrences de 15 formes
