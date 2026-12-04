@@ -615,6 +615,72 @@ def _fence_line_indices(text: str) -> tuple[set[int], int | None]:
     return indices, orphan_opener
 
 
+
+_EXCLUDED_SCOPE_HEADING = re.compile(
+    r"^(?:hors[ -]+(?:périmètre|perimetre|scope)|"
+    r"out[ -]+of[ -]+scope|excluded[ -]+from[ -]+scope|"
+    r"outside[ -]+(?:the[ -]+)?scope)\s*:?$", re.IGNORECASE,
+)
+
+
+def _mask_excluded_sections(text: str) -> str:
+    """Masque les rubriques explicitement exclues, sans décaler les lignes."""
+    lines = text.splitlines(keepends=True)
+    fenced, _ = _fence_line_indices(text)
+    excluded_level = None
+    in_comment = False
+    html_block = None
+    out = []
+    for idx, line in enumerate(lines):
+        heading = None
+        # Seuls les commentaires blocs affectent les lignes suivantes ; un
+        # marqueur cité en prose ou en code inline ne les ouvre pas.
+        literal_comment = in_comment or html_block is not None
+        if idx not in fenced and html_block is not None:
+            if re.search(r"</" + html_block + r"\s*>", line, re.IGNORECASE):
+                html_block = None
+        elif idx not in fenced:
+            html_open = re.match(r"^ {0,3}<(pre|script|style|textarea)(?:\s|>|$)", line, re.IGNORECASE)
+            if html_open:
+                literal_comment = True
+                tag = html_open.group(1)
+                if not re.search(r"</" + tag + r"\s*>", line, re.IGNORECASE):
+                    html_block = tag
+        if idx not in fenced and html_block is None and not literal_comment:
+            if in_comment:
+                if "-->" in line:
+                    in_comment = False
+            elif re.match(r"^ {0,3}<!--", line):
+                literal_comment = True
+                if "-->" not in line:
+                    in_comment = True
+        # Un commentaire inline fermé sur un titre laisse son texte visible.
+        visible_line = re.sub(r"<!--.*?-->", "", line)
+        if idx not in fenced and not literal_comment:
+            match = re.match(r"^ {0,3}(#{1,6})(?:\s+|$)(.*)$", visible_line.rstrip("\r\n"))
+            if match:
+                titre = re.sub(r"\s+#+\s*$", "", match.group(2)).strip()
+                heading = (len(match.group(1)), titre)
+            elif idx + 1 < len(lines) and idx + 1 not in fenced:
+                underline = re.fullmatch(r" {0,3}(=+|-+)\s*", lines[idx + 1].rstrip("\r\n"))
+                if (underline and line.strip() and (idx == 0 or not lines[idx - 1].strip())
+                        and re.match(r"^ {0,3}\S", line)
+                        and not re.match(r"^ {0,3}(?:[-+*]\s|\d+[.)]\s|>)", line)):
+                    heading = (1 if underline.group(1)[0] == "=" else 2, line.strip())
+        if heading:
+            level, title = heading
+            title = re.sub(r"^(?:\*\*|__)(.*?)(?:\*\*|__)$", r"\1", title).strip()
+            if excluded_level is not None and level <= excluded_level:
+                excluded_level = None
+            # Un sous-titre reste dans la rubrique exclue de son parent.
+            if excluded_level is None and _EXCLUDED_SCOPE_HEADING.fullmatch(title):
+                excluded_level = level
+        if excluded_level is not None:
+            out.append("\n" if line.endswith(("\n", "\r")) else "")
+        else:
+            out.append(line)
+    return "".join(out)
+
 def _paragraph_prefix(text: str, idx: int) -> str:
     """#13335: the markdown paragraph ABOVE line `idx` -- contiguous non-empty
     lines joined by newlines, read top-down. A blank line is a paragraph
@@ -662,10 +728,12 @@ def _paragraph_block(text: str, idx: int) -> str:
     return "\n".join(l.strip() for l in lines[low:hi + 1])
 
 
-def _extract_line_candidates(text: str) -> list[tuple[int, str]]:
+def _extract_line_candidates(text: str, *, masked: bool = False) -> list[tuple[int, str]]:
     """Index-carrying core of extract_perimeter_assertions: returns
     (line_index, stripped_line) pairs so callers can re-attach body context
     (#13335 paragraph prefix) without re-parsing."""
+    if not masked:
+        text = _mask_excluded_sections(text)
     fence_indices, _unterminated = _fence_line_indices(text)
     candidates: list[tuple[int, str]] = []
     for idx, raw_line in enumerate(text.splitlines()):
@@ -735,21 +803,24 @@ def extract_perimeter_assertions_with_context(text: str) -> list[tuple[str, str]
     """#13335: candidates paired with their enclosing paragraph prefix, for
     wrap-invariant classification. Same candidate set as
     extract_perimeter_assertions -- only the context differs."""
+    text = _mask_excluded_sections(text)
     return [
         (line, _paragraph_prefix(text, idx))
-        for idx, line in _extract_line_candidates(text)
+        for idx, line in _extract_line_candidates(text, masked=True)
     ]
 
 
-def extract_perimeter_assertions_with_block(text: str) -> list[tuple[str, str, str]]:
+def extract_perimeter_assertions_with_block(text: str, *, _masked: bool = False) -> list[tuple[str, str, str]]:
     """#13791: candidates paired with (paragraph prefix, enclosing paragraph
     BLOCK). The block extends the #13335 prefix to the lines BELOW the
     candidate -- the unit an additive enumeration ("- 1 fichier modifie" /
     "- 1 fichier de test modifie" on two bullets, founder #13736) spans.
     Same candidate set; only the carried context differs."""
+    if not _masked:
+        text = _mask_excluded_sections(text)
     return [
         (line, _paragraph_prefix(text, idx), _paragraph_block(text, idx))
-        for idx, line in _extract_line_candidates(text)
+        for idx, line in _extract_line_candidates(text, masked=True)
     ]
 
 
@@ -1649,12 +1720,13 @@ def select_candidates(
             _, opener = _fence_line_indices(body)
             if opener is not None:
                 orphan_opener = opener
+        masked_body = _mask_excluded_sections(body)
         body_candidates = [
             Candidate(
                 text, item["kind"], item["author"], "body",
-                context=ctx, block=blk, body_text=body,
+                context=ctx, block=blk, body_text=masked_body,
             )
-            for text, ctx, blk in extract_perimeter_assertions_with_block(body)
+            for text, ctx, blk in extract_perimeter_assertions_with_block(masked_body, _masked=True)
         ]
         if n_files is not None and any(
             not _is_incidental_assertion(c.text, c.context)
