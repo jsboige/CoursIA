@@ -8,7 +8,7 @@ guards:
     name: "Notebook outputs required (H.4 schema)"
     argv: ["python", "scripts/notebook_tools/check_notebook_outputs_required.py", "--pr-diff", "{base_ref}", "HEAD", "--json"]
     source: "notebook-outputs-required.yml"
-    paths: ["MyIA.AI.Notebooks/**/*.ipynb", "scripts/notebook_tools/check_notebook_outputs_required.py", ".github/workflows/notebook-outputs-required.yml", "scripts/ci/fast_lane_registry.py"]
+    paths: ["MyIA.AI.Notebooks/**/*.ipynb", "scripts/notebook_tools/check_notebook_outputs_required.py", ".github/workflows/notebook-outputs-required.yml", "scripts/ci/fast_lane_registry.py", "scripts/ci/fast_lane_registry.d/**"]
     blocking: true
     needs_base: true
     absorbed: true
