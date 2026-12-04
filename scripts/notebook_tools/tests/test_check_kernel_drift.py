@@ -322,6 +322,36 @@ def test_diff_signatures_added_cell_printing_intervals_not_reported():
     ) == []
 
 
+# --- #29907 : la classe « carnet qui chronomètre » -------------------------
+
+def test_timing_cell_remeasurement_not_reported():
+    """#29907 founding case.
+
+    A cell whose SOURCE measures wall-clock time (``time.perf_counter()``)
+    prints a duration vector that is NOT reproducible: every re-execution
+    reports a different value. That re-measurement is not a NumPy 1.x -> 2.x
+    format drift, so the guard stays silent on the cell.
+    """
+    assert _id_aligned_diffs(
+        [("c-time", "[1.234, 2.345]\n", "t0 = time.perf_counter()")],
+        [("c-time", "[1.301, 2.412]\n", "t0 = time.perf_counter()")],
+    ) == []
+
+
+def test_real_drift_on_non_timing_cell_still_reported():
+    """#29907 positive control: the exemption must not blind the gate.
+
+    The timing cell is filtered out, but a REAL drift (2 ULP) on a NON-timing
+    cell in the same notebook is still flagged.
+    """
+    assert _id_aligned_diffs(
+        [("c-time", "[1.234, 2.345]\n", "t0 = time.perf_counter()"),
+         ("c-work", "[1.0, 1.0]\n", "compute()")],
+        [("c-time", "[1.301, 2.412]\n", "t0 = time.perf_counter()"),
+         ("c-work", "[1.0, 0.9999999999999998]\n", "compute()")],
+    ) == ["c-work"]
+
+
 def test_diff_signatures_common_cell_gaining_float_not_reported():
     """#25413 etendu -- cas mesure PR #27915, cellule c371d193.
 

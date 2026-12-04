@@ -22,6 +22,13 @@ classes observed:
   - Machine path leak: a fresh execution under a different temp dir
     injects new ``MACHINE_PATH`` strings (covered by
     check_output_failure_text.py, not this gate).
+  - Wall-clock timing (exempted since #29907): a cell whose SOURCE
+    measures real elapsed time (``time.time()``, ``time.perf_counter()``,
+    ``%timeit``, ``datetime.now()`` ...) prints a duration that is NOT
+    reproducible -- every re-execution reports a different value. That
+    re-measurement is not a NumPy 1.x -> 2.x format drift, so a
+    float-array-shaped duration in such a cell is exempted from the
+    signature gate (the rest of the notebook keeps full detection).
 
 This gate compares each changed notebook's kernel/version metadata
 between base and HEAD, plus a sampled output signature for cells whose
@@ -218,6 +225,20 @@ FLOAT_ARRAY_RE = re.compile(
     r"-?\d+\.\d+(?:[eE][+-]?\d+)?j?\s*"
     r"(?:,\s*-?\d+\.\d+(?:[eE][+-]?\d+)?j?\s*){1,}"
     r"[\]\)]"
+)
+
+# #29907 : une cellule qui MESURE un temps d'horloge murale (time.time,
+# time.perf_counter, %timeit, datetime.now, ...) produit des sorties NON
+# REPRODUCTIBLES par nature : chaque re-execution reporte une duree
+# differente, et le garde ne doit pas confondre cette re-mesure avec une
+# derive de format NumPy 1.x -> 2.x. Le motif cherche un APPEL de mesure
+# (pas un simple `import time`, qui n'est pas une mesure en soi).
+_TIMING_SOURCE_RE = re.compile(
+    r"\btime\s*\.\s*(?:time|perf_counter(?:_ns)?|monotonic|process_time|clock)\s*\("
+    r"|\btimeit\s*\.\s*timeit\s*\("
+    r"|%time(?:it)?\b"
+    r"|\bdatetime\s*\.\s*(?:now|utcnow)\s*\("
+    r"|\bperf_counter(?:_ns)?\s*\(",
 )
 
 
@@ -980,12 +1001,57 @@ def _partition_output_added(diffs, base_nb, head_nb, base_sig=None):
     return drift, added
 
 
+def _cell_is_timing(cell):
+    """#29907 : True si la source d'une cellule CODE mesure le temps reel.
+
+    Une telle cellule produit des sorties non reproductibles (duree
+    differente a chaque re-execution) : sa re-mesure n'est pas une derive
+    de format et ne doit pas bloquer le garde.
+    """
+    if not isinstance(cell, dict) or cell.get("cell_type") != "code":
+        return False
+    src = cell.get("source", "")
+    if isinstance(src, list):
+        src = "".join(src)
+    return bool(_TIMING_SOURCE_RE.search(src))
+
+
+def _filter_timing_cells(diffs, head_nb):
+    """#29907 : retirer de `diffs` les cellules qui mesurent le temps reel.
+
+    `diffs` porte des ids (branch id-alignee) ou des ordinaux (repli
+    legacy) ; dans les deux cas on remappe a la cellule CODE de tete pour
+    tester sa source. Sans `head_nb` on ne peut pas lire la source : on
+    renvoie `diffs` inchange (jamais plus permissif qu'avant sans indice).
+    """
+    if not diffs or head_nb is None:
+        return diffs
+    head_code = [c for c in head_nb.get("cells", [])
+                 if c.get("cell_type") == "code"]
+    head_by_id = {c.get("id"): c for c in head_code if c.get("id")}
+    out = []
+    for d in diffs:
+        if isinstance(d, int):
+            if d < len(head_code) and _cell_is_timing(head_code[d]):
+                continue
+        else:
+            if _cell_is_timing(head_by_id.get(d, {})):
+                continue
+        out.append(d)
+    return out
+
+
 def diff_signatures(base_sig, head_sig, base_nb=None, head_nb=None):
     """Compare signatures; use actual outputs when notebooks are available."""
     diffs = _diff_signatures_raw(base_sig, head_sig, base_nb, head_nb)
     if base_nb is not None and head_nb is not None:
-        return _partition_output_added(diffs, base_nb, head_nb,
-                                       base_sig=base_sig)[0]
+        drift = _partition_output_added(diffs, base_nb, head_nb,
+                                        base_sig=base_sig)[0]
+        # #29907 : une cellule qui chronometre le temps reel re-mesure des
+        # durees non reproductibles a chaque re-execution ; ce n'est pas une
+        # derive de format et ne doit pas bloquer (les autres cellules
+        # conservent leur detection).
+        return _filter_timing_cells(drift, head_nb)
     return [i for i in diffs if not (i < len(base_sig)
             and _is_output_added(base_sig[i], head_sig[i] if i < len(head_sig) else ()))]
 
