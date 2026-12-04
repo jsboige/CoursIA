@@ -5,7 +5,7 @@ guards:
     name: "Rust notebook contract (:dep head, C.1, C.2)"
     argv: ["python", "scripts/notebook_tools/check_rust_notebook_contract.py", "--diff", "{base_ref}...HEAD"]
     source: "native"
-    paths: ["MyIA.AI.Notebooks/**/*-Rust.ipynb", "scripts/notebook_tools/check_rust_notebook_contract.py", "scripts/notebook_tools/tests/test_check_rust_notebook_contract.py", "scripts/ci/fast_lane.py", "scripts/ci/fast_lane_registry.py"]
+    paths: ["MyIA.AI.Notebooks/**/*-Rust.ipynb", "scripts/notebook_tools/check_rust_notebook_contract.py", "scripts/notebook_tools/tests/test_check_rust_notebook_contract.py", "scripts/ci/fast_lane.py", "scripts/ci/fast_lane_registry.py", "scripts/ci/fast_lane_registry.d/**"]
     blocking: true
     needs_base: true
     diff_bounded: true
