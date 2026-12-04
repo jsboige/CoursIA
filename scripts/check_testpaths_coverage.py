@@ -363,11 +363,17 @@ WORKFLOW_COVERAGE: dict[str, list[str]] = {
     # (derive declaration <-> reel du meme garde), et `test_path_profile.py`
     # (#27214), que la CI ne collectait pas. Une cible déclarée doit
     # apparaitre VERBATIM dans un bloc `run:` du workflow
-    # (verify_declared_targets) : retirer l'une des trois du pytest rougit.
+    # (verify_declared_targets) : retirer l'une des quatre du pytest rougit.
+    # #27214 (PR #30379) : `test_rule_class_coverage.py` était le cas
+    # suivant de la même dérive — fichier de test présent sur disque depuis
+    # #27214, collecté par aucune jambe, donc signalé NOUVEAU par ce garde.
+    # Il rejoint la jambe sudoku (7 tests, plancher 72 -> 79) plutôt que la
+    # baseline : un test que la CI ne joue jamais est un test mort.
     ".github/workflows/sudoku-tests.yml": [
         "MyIA.AI.Notebooks/Sudoku/tests/test_dlx_certificates.py",
         "MyIA.AI.Notebooks/Sudoku/tests/test_inference_trace.py",
         "MyIA.AI.Notebooks/Sudoku/tests/test_path_profile.py",
+        "MyIA.AI.Notebooks/Sudoku/tests/test_rule_class_coverage.py",
     ],
     # geometry-tests.yml : dir entier (issue #23359) — 13 tests Z3/sympy du
     # pont réel real_geometry_bridge.py (tests/test_real_geometry_bridge.py
