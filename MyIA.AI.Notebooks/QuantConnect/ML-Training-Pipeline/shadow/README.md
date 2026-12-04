@@ -227,6 +227,14 @@ python scripts/league_local_series.py etf-rotation --end <fin exclue> \
     --out <traces>/28992-etf-rotation/strategy --closes-dir <traces>/28992-etf-rotation/closes
 ```
 
+## Relégation trimestrielle des poches
+
+`scripts/league_relegation.py` rejoue, sur les mêmes séries hebdomadaires, un panier de M poches où les plus faibles au Sharpe des 52 dernières semaines cèdent leur place à des challengers à chaque fin de trimestre. Le panier est comparé à quatre règles : détenir tout le pool, garder les meilleures choisies une fois, sortir une poche de son enveloppe historique, remplacer au hasard (témoin négatif). Le protocole, les seuils et les verdicts sont pré-inscrits dans #30403 ; la mesure et son verdict sont dans le body de la PR qui a livré le script.
+
+```bash
+python scripts/league_relegation.py --traces-root <dossier des traces> --json mesure.json
+```
+
 ## Cadence
 
 Un passage par mois, à la première séance du mois. Chaque passage est une PR qui ne touche que `passes.csv`. Elle cite la sortie de `validate` et le dossier des séries.
