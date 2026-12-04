@@ -23,11 +23,13 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
+from string import Template
 from typing import Iterable
 
 
@@ -40,9 +42,8 @@ PROFILE_KEYS: dict[str, tuple[str, ...]] = {
     "genai": ("HF_TOKEN", "OPENAI_API_KEY"),
 }
 
-# Noyaux Jupyter attendus par profil. Le script ne lance PAS jupyter pour
-# les decouvrir : il lit `jupyter kernelspec list` et verifie que le nom
-# est present (la sortie textuelle suffit pour un premier palier).
+# Noyaux Jupyter attendus par profil. L’inventaire JSON est lu sans lancer
+# de kernel ; pour local, le lanceur est aussi vérifié quand il est résoluble.
 PROFILE_KERNELS: dict[str, tuple[str, ...]] = {
     "local": ("python3",),
     "dotnet": ("python3", ".net-csharp"),
@@ -174,11 +175,11 @@ def _jupyter_present() -> Finding:
     )
 
 
-def _kernels_present(expected: Iterable[str]) -> list[Finding]:
+def _kernels_present(expected: Iterable[str], verifier_lanceur: bool = False) -> list[Finding]:
     expected_list = list(expected)
     try:
         out = subprocess.run(
-            ["jupyter", "kernelspec", "list"],
+            ["jupyter", "kernelspec", "list", "--json"],
             check=False,
             capture_output=True,
             text=True, encoding="utf-8", errors="replace",
@@ -198,40 +199,87 @@ def _kernels_present(expected: Iterable[str]) -> list[Finding]:
             detail=f"`jupyter kernelspec list` a échoué (rc={out.returncode})",
             repair="Vérifier la configuration Jupyter et relancer le préflight.",
         )]
-    # Seul stdout est l'inventaire : stderr peut contenir des avertissements
-    # dont les premiers mots ressemblent à un nom de noyau.
-    text = out.stdout or ""
-    installed = set()
-    for line in text.splitlines():
-        line = line.strip()
-        if not line or line.startswith("Available"):
-            continue
-        # Format : "<kernel_name><whitespace><kernel_dir>". Le nom est le
-        # premier token, le chemin contient au moins un séparateur (slash
-        # Unix ou antislash Windows).
-        first = line.split()[0] if line.split() else ""
-        if not first:
-            continue
-        # Filtre les en-têtes de colonnes parasites si le format change.
-        if first.lower() in {"kernel"}:
-            continue
-        installed.add(first)
-    missing = [k for k in expected_list if k not in installed]
-    if not missing:
-        return [Finding(
-            name="kernels",
-            ok=True,
-            detail=f"Kernels présents : {', '.join(expected_list)}",
-        )]
-    return [Finding(
-        name="kernels",
-        ok=False,
-        detail=f"Kernels manquants : {', '.join(missing)} (requis : {', '.join(expected_list)})",
-        repair=(
-            "Voir docs/reference/kernels-runtime.md pour la pose du noyau "
-            "manquant (Python, .NET Interactive, Lean 4)."
-        ),
-    )]
+    try:
+        specs = json.loads(out.stdout)["kernelspecs"]
+        if not isinstance(specs, dict):
+            raise ValueError("kernelspecs doit être un objet")
+    except (ValueError, KeyError, TypeError):
+        return [Finding("kernels", False, "Inventaire JSON des kernels illisible",
+                        "Vérifier la configuration Jupyter et relancer le préflight.")]
+    missing = [k for k in expected_list if k not in specs]
+    if missing:
+        return [Finding("kernels", False, f"Kernels manquants : {', '.join(missing)}",
+                        "Installer les kernels requis ; voir docs/reference/kernels-runtime.md.")]
+    incertains = []
+    if verifier_lanceur:
+        for name in expected_list:
+            try:
+                spec = specs[name]
+                argv = spec["spec"]["argv"]
+                if (not isinstance(argv, list) or not argv
+                        or not all(isinstance(arg, str) for arg in argv) or not argv[0]):
+                    raise ValueError("lanceur invalide")
+                executable = argv[0]
+            except (KeyError, TypeError, ValueError):
+                return [Finding("kernels", False, f"Kernel {name} : lanceur invalide",
+                                "Réinstaller le kernelspec ; voir docs/reference/kernels-runtime.md.")]
+            if "{resource_dir}" in executable:
+                resource_dir = spec.get("resource_dir")
+                if not isinstance(resource_dir, str) or not resource_dir:
+                    incertains.append(name)
+                    continue
+                executable = executable.replace("{resource_dir}", resource_dir)
+            # Le serveur peut employer un autre Python que le préflight : son
+            # KernelManager réécrit python, python3 et sa propre version mineure.
+            if executable in {"python", "python3"}:
+                continue
+            if "{" in executable or "}" in executable:
+                incertains.append(name)
+                continue
+            # Un chemin relatif avec séparateur dépend du cwd du futur kernel.
+            if not os.path.isabs(executable) and (os.sep in executable or (os.altsep and os.altsep in executable)):
+                incertains.append(name)
+                continue
+            if os.path.isabs(executable):
+                if shutil.which(executable) is None:
+                    return [Finding("kernels", False, f"Kernel {name} : lanceur introuvable ou non exécutable : {executable}",
+                                    "Réinstaller le kernelspec dans l'environnement actif ; voir docs/reference/kernels-runtime.md.")]
+                continue
+            env_spec = spec["spec"].get("env", {})
+            if not isinstance(env_spec, dict):
+                incertains.append(name)
+                continue
+            # Jupyter applique Template.safe_substitute sur l'environnement
+            # hérité avant de superposer les variables du kernelspec.
+            path_key = next((k for k in env_spec if k == "PATH" or (os.name == "nt" and k.upper() == "PATH")), None)
+            chemin = None
+            if path_key is not None:
+                valeur = env_spec[path_key]
+                if not isinstance(valeur, str):
+                    incertains.append(name)
+                    continue
+                try:
+                    chemin = Template(valeur).safe_substitute(os.environ)
+                except ValueError:
+                    incertains.append(name)
+                    continue
+                if "$" in chemin:
+                    incertains.append(name)
+                    continue
+            # which utilise PATHEXT du processus courant sous Windows.
+            if os.name == "nt" and any(k.upper() == "PATHEXT" for k in env_spec):
+                incertains.append(name)
+                continue
+            if shutil.which(executable, path=chemin) is None:
+                if re.fullmatch(r"python3\.\d+", executable):
+                    incertains.append(name)
+                    continue
+                return [Finding("kernels", False, f"Kernel {name} : lanceur introuvable ou non exécutable : {executable}",
+                                "Réinstaller le kernelspec dans l'environnement actif ; voir docs/reference/kernels-runtime.md.")]
+    detail = f"Kernels présents : {', '.join(expected_list)}"
+    if incertains:
+        detail += f" ; lanceur à vérifier côté serveur Jupyter : {', '.join(incertains)}"
+    return [Finding("kernels", True, detail)]
 
 
 def _dotnet_sdk_present(minimum: str = "9.0") -> Finding:
@@ -514,7 +562,7 @@ def run_preflight(profile: str) -> Report:
     report.stage = 1
     report.findings.append(_python_version_ok())
     report.findings.append(_jupyter_present())
-    report.findings.extend(_kernels_present(PROFILE_KERNELS[profile]))
+    report.findings.extend(_kernels_present(PROFILE_KERNELS[profile], verifier_lanceur=(profile == "local")))
     if not report.ready:
         return report
 

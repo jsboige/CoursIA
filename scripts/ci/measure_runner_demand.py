@@ -50,6 +50,17 @@ class MeasurementError(RuntimeError):
     """The instrument cannot prove that its result is complete or coherent."""
 
 
+class RateLimitError(MeasurementError):
+    """Plateforme rate-limit: le plafond d'API n'est plus joignable, l'instrument
+    lui-meme est sain (#18763).
+
+    Sous-classe de MeasurementError : les gestionnaires fail-loud existants
+    continuent de l'attraper. Les appelants qui doivent distinguer un etat
+    transitoire de la plateforme d'un instrument casse branchent sur cette
+    sous-classe (verdict degrade au lieu d'un rouge).
+    """
+
+
 def parse_time(value: str) -> datetime:
     text = value.strip()
     if text.endswith("Z"):
@@ -96,6 +107,8 @@ def gh_api(endpoint: str) -> object:
     )
     if completed.returncode != 0:
         detail = completed.stderr.strip() or completed.stdout.strip()
+        if "rate limit" in detail.lower():
+            raise RateLimitError(f"gh api rate-limited for {endpoint}: {detail}")
         raise MeasurementError(f"gh api failed for {endpoint}: {detail}")
     try:
         return json.loads(completed.stdout)
@@ -153,10 +166,13 @@ def _collect_run_slice(
             )
         rows.extend(chunk)
         page += 1
-    if len(rows) != total:
-        raise MeasurementError(
-            f"actions/runs pagination mismatch: total_count={total}, collected={len(rows)}"
-        )
+    # Un sur-ensemble est une derive, pas un defaut : un run cree dans la
+    # fenetre pendant la pagination rend le total_count de la PREMIERE page
+    # une borne basse stale, tandis que les pages suivantes sont servies sur
+    # le jeu grossi (#18763 : total_count=459, collected=460). Les lignes en
+    # surplus sont toutes des runs valables de la fenetre ; collect_runs les
+    # reborne par created_at. Un deficit est impossible : la boucle s'arrete
+    # des que len(rows) >= total.
     return rows
 
 
