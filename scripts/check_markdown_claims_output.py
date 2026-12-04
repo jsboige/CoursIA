@@ -1171,6 +1171,195 @@ def _anchored_output_cells(
 
 
 # ---------------------------------------------------------------------------
+# #30367 -- famille 2 : EXPRESSIONS DERIVEES EN PROSE
+#
+# La prose d'un carnet pedagogique calcule : « la demande `328` divisee par
+# la capacite `60` donne `5,47` », « le rapport `328/360 = 0,91` », « le
+# 2-opt recupere `3,00` unites, soit `0,72 %` du total ». La valeur annoncee
+# est le RESULTAT d'une operation que le lecteur recalcule a l'oeil : elle
+# n'est pas fabriquee, et l'organe ne doit pas la traiter comme telle.
+#
+# Deux voies, de la plus forte a la plus faible :
+#
+# * E -- l'operation est ECRITE dans le meme paragraphe (« 328/360 = 0,91 »).
+#   Aucune donnee exterieure n'est necessaire pour verifier l'egalite : le
+#   paragraphe se controle lui-meme. C'est la voie la plus forte, et elle
+#   est donc sans condition de provenance.
+# * N -- la RELATION est nommee sans ecriture complete (« le rapport `0,31` »,
+#   « `0,72 %` du total »). Les operandes sont alors des valeurs que le
+#   carnet DECLARE (imprimees par une sortie) : sans cette condition, un
+#   nombre fabrique trouverait toujours un couple plausible dans le
+#   paragraphe, et l'organe perdrait son pouvoir de confrontation.
+# ---------------------------------------------------------------------------
+
+# Un operande en prose : un nombre francais (virgule decimale) ou groupe
+# par espaces ('2 071'). Le separateur decimal est la virgule ; le point
+# reste le point (notation anglo-saxonne des sorties).
+_PROSE_OPERAND_RE = re.compile(
+    r"(?<![\w.,])(\d{1,3}(?:[   ]\d{3})+(?:[.,]\d+)?|\d+(?:[.,]\d+)?)(?![\d])"
+)
+
+# Une operation ecrite entre deux nombres. L'operateur doit avoir un chiffre
+# AVANT lui : '-0,7 %' est un nombre negatif, pas une soustraction.
+_PROSE_OPERATOR_RE = re.compile(
+    r"(?<![\d.,])(\d+(?:[.,]\d+)?)\s*(?P<op>/|\*|×|·|\+|-|−)\s*(\d+(?:[.,]\d+)?)(?![\d])"
+)
+
+_PROSE_RATIO_RELATION_RE = re.compile(
+    r"(?i)\b(?:rapports?|ratios?|quotients?|fractions?|proportions?|"
+    r"divis[eé]es?\s+par|divis[ée]s?\s+par|divisent)\b"
+)
+
+_PROSE_DIFFERENCE_RELATION_RE = re.compile(
+    r"(?i)\b(?:[ée]carts?|diff[eé]rences?|deltas?|variations?|"
+    r"s[ée]parent|s[ée]pare)\b"
+)
+
+
+def _prose_paragraph(prose: str, match_pos: int, match_end: int) -> tuple[int, int]:
+    """Bornes du paragraphe (bloc de lignes non vides) qui porte le claim."""
+    start = prose.rfind("\n\n", 0, match_pos)
+    start = 0 if start < 0 else start + 2
+    end = prose.find("\n\n", match_end)
+    end = len(prose) if end < 0 else end
+    return start, end
+
+
+def _apply_operator(op: str, left: Decimal, right: Decimal) -> Decimal | None:
+    """Evalue une operation binaire ecrite dans la prose."""
+    if op == "/":
+        if right == 0:
+            return None
+        return left / right
+    if op in ("*", "×", "·"):
+        return left * right
+    if op == "+":
+        return left + right
+    if op in ("-", "−"):
+        return left - right
+    return None
+
+
+def _prose_derived_value(
+    norm: str,
+    raw: str,
+    prose: str,
+    match_pos: int,
+    match_end: int,
+    printed: set[Decimal],
+) -> bool:
+    """VRAI si la valeur annoncee est le resultat d'une operation ecrite
+    dans le meme paragraphe (voie E) ou d'une relation nommee dont les
+    operandes sont declares (voie N).
+
+    La tolerance est celle du calcul de l'organe : la MOITIE d'une unite du
+    dernier chiffre affiche ('5,47' tolere 5,4667 ; '21,9' tolere 21,87).
+    """
+    try:
+        claimed = Decimal(norm)
+    except Exception:
+        return False
+    places = len(norm.partition(".")[2]) if "." in norm else 0
+    tolerance = Decimal("0.5") * (Decimal(10) ** -places)
+    is_rate = raw.rstrip().endswith("%")
+
+    def matches(value: Decimal) -> bool:
+        return abs(value - claimed) <= tolerance
+
+    p_start, p_end = _prose_paragraph(prose, match_pos, match_end)
+    paragraph = prose[p_start:p_end]
+
+    # --- voie E : l'operation est ecrite dans le paragraphe ----------------
+    for match in _PROSE_OPERATOR_RE.finditer(paragraph):
+        left = _parse_decimal(_ungroup_number(match.group(1)))
+        right = _parse_decimal(_ungroup_number(match.group(3)))
+        if left is None or right is None:
+            continue
+        value = _apply_operator(match.group("op"), left, right)
+        if value is None:
+            continue
+        if matches(value) or (is_rate and matches(value * 100)):
+            return True
+
+    # --- voie N : la relation est nommee, les operandes sont declares ------
+    relations: set[str] = set()
+    if is_rate:
+        relations.add("rate")
+    if _PROSE_RATIO_RELATION_RE.search(paragraph):
+        relations.add("ratio")
+    if _PROSE_DIFFERENCE_RELATION_RE.search(paragraph):
+        relations.add("difference")
+    if not relations:
+        return False
+    operands: list[Decimal] = []
+    for match in _PROSE_OPERAND_RE.finditer(paragraph):
+        start = p_start + match.start()
+        end = p_start + match.end()
+        if start < match_end and end > match_pos:
+            continue  # le token du claim lui-meme
+        value = _parse_decimal(_ungroup_number(match.group(1)))
+        if value is not None:
+            operands.append(value)
+    if len(operands) < 2:
+        return False
+    seen = set()
+    for index, left in enumerate(operands):
+        for right in operands[index + 1:]:
+            # Les deux orientations sont essayees : la prose ecrit
+            # « recupere `3,00` unites, soit `0,72 %` » (petit sur grand)
+            # comme « `417,49` puis `414,49` » (grand sur petit).
+            for first, second in ((left, right), (right, left)):
+                if (first, second) in seen:
+                    continue
+                seen.add((first, second))
+                if first not in printed or second not in printed:
+                    continue
+                if "ratio" in relations and second != 0 and matches(first / second):
+                    return True
+                if "rate" in relations and second != 0 and matches(
+                    first / second * 100
+                ):
+                    return True
+                if "difference" in relations and matches(abs(first - second)):
+                    return True
+    return False
+
+
+def _is_output_row_ratio(
+    norm: str,
+    prose: str,
+    match_pos: int,
+    match_end: int,
+    output_texts: list[tuple[int, str]],
+) -> bool:
+    """VRAI si la valeur est le RAPPORT de deux colonnes d'une meme ligne de
+    sortie, et que la prose nomme le rapport.
+
+    Mesure sur #30367 : « Le rapport A*/BFS reste dans une fourchette
+    etroite -- `3,29` a `4,33` selon l'instance » (App-25 md[29]). La
+    cellule 28 imprime le tableau ; le rapport 481/146 = 3,29 se lit ligne
+    par ligne, sans jamais etre imprime tel quel. La provenance reste
+    stricte : les deux operandes viennent de la MEME ligne de sortie.
+    """
+    line = _line_around(prose, match_pos, match_end)
+    if not _PROSE_RATIO_RELATION_RE.search(line):
+        return False
+    try:
+        claimed = Decimal(norm)
+    except Exception:
+        return False
+    places = len(norm.partition(".")[2]) if "." in norm else 0
+    tolerance = Decimal("0.5") * (Decimal(10) ** -places)
+    for _, text in output_texts:
+        for row in _output_line_numbers(text):
+            for left, right in zip(row, row[1:]):
+                if right == 0:
+                    continue
+                if abs(left / right - claimed) <= tolerance:
+                    return True
+    return False
+
+
 # #15430 -- monetary / external-fact provenance: a price is a documented
 # external fact, never a value the previous code cell measured. Measured
 # baseline on GenAI/SemanticKernel + ML (21 notebooks): 14 of 33 findings
@@ -1669,6 +1858,10 @@ def check_notebook(path: Path, window: int = WINDOW) -> dict:
     # Integer values printed by any code cell -- the operand pool of the
     # famille-3 ratio resolver below (48 and 120 resolve "40 %").
     all_output_ints: set[int] = set()
+    # Decimal values printed by any code cell -- the provenance condition of
+    # the #30367 prose-derivation prover (voie N) : un operande annonce en
+    # prose doit etre une valeur que le carnet DECLARE.
+    all_output_decimals: set[Decimal] = set()
 
     for idx, cell in enumerate(cells):
         if cell.get("cell_type") != "markdown":
@@ -1680,6 +1873,10 @@ def check_notebook(path: Path, window: int = WINDOW) -> dict:
                         _normalize_output_text(text)
                     )
                     all_output_numbers.update(tokens)
+                    for tok in tokens:
+                        parsed = _parse_decimal(_ungroup_number(tok))
+                        if parsed is not None:
+                            all_output_decimals.add(parsed)
                     for tok in tokens:
                         try:
                             v = float(tok)
@@ -1819,6 +2016,17 @@ def check_notebook(path: Path, window: int = WINDOW) -> dict:
             # #15430: prices are documented external facts (provenance, not
             # form): currency around the number or a tariff unit after it.
             if _is_monetary_value(prose, match_pos, match_end):
+                continue
+            # #30367 famille 2 : la valeur annoncee est le resultat d'une
+            # operation ecrite dans le meme paragraphe, ou le rapport de deux
+            # colonnes d'une meme ligne de sortie.
+            if _prose_derived_value(
+                norm, raw, prose, match_pos, match_end, all_output_decimals
+            ):
+                continue
+            if _is_output_row_ratio(
+                norm, prose, match_pos, match_end, output_texts
+            ):
                 continue
             # #24289 famille C: an anchor governs the SENTENCE that cites
             # it, not every claim of the line.

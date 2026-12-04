@@ -2868,3 +2868,103 @@ class TestFpFamilies30367:
         result = self._scan_tmp(tmp_path, cells)
         assert result["verdict"] == "FABRICATION_DETECTED", result
         assert any(f["normalized"] == "0.75" for f in result["findings"])
+
+    # --- famille 2 : l'operation ecrite en prose se verifie sur la page --
+
+    def test_famille2_equation_ecrite_en_prose(self, tmp_path):
+        """FP donne (App-17 md[6]) : « le rapport `328/360 = 0,91` » -- le
+        quotient est ecrit noir sur blanc a cote de la valeur : elle est
+        verifiable sur la page, sans cellule de code qui l'imprime."""
+        cells = [
+            _code_cell("tour()", [_stream_output(
+                "Demande totale: 328\nCapacite vehicule: 60\n")]),
+            _md_cell(
+                "### Lecture\n\n"
+                "Le rapport `328/360 = 0,91` mesure cette tension."),
+        ]
+        result = self._scan_tmp(tmp_path, cells)
+        assert result["verdict"] == "CLEAN", result["findings"]
+        assert not result["derived_claims"]
+
+    def test_famille2_equation_fausse_reste_detectee(self, tmp_path):
+        """Faux negatif donne : la MEME forme avec un quotient faux
+        (`328/360 = 0,95`) -- l'arithmetique de la page ne donne pas la
+        valeur annoncee, le finding reste."""
+        cells = [
+            _code_cell("tour()", [_stream_output(
+                "Demande totale: 328\nCapacite vehicule: 60\n")]),
+            _md_cell(
+                "### Lecture\n\n"
+                "Le rapport `328/360 = 0,95` mesure cette tension."),
+        ]
+        result = self._scan_tmp(tmp_path, cells)
+        assert result["verdict"] == "FABRICATION_DETECTED", result
+        assert any(f["normalized"] == "0.95" for f in result["findings"])
+
+    def test_famille2_derivee_operandes_imprimes(self, tmp_path):
+        """FP donne (App-17 md[27]) : « le 2-opt recupere `3,00` unites,
+        soit `0,72 %` du total » -- le taux se deduit des deux operandes
+        imprimes par la cellule (417,49 et 3,00)."""
+        cells = [
+            _code_cell("two_opt()", [_stream_output(
+                "Avant 2-opt: 417.49\nApres 2-opt: 414.49\n"
+                "Amelioration: 3.00\n")]),
+            _md_cell(
+                "### Lecture : un gain reel\n\n"
+                "`417,49` puis `414,49` : le 2-opt recupere `3,00` unites, "
+                "soit `0,72 %` du total."),
+        ]
+        result = self._scan_tmp(tmp_path, cells)
+        assert result["verdict"] == "CLEAN", result["findings"]
+        assert not result["derived_claims"]
+
+    def test_famille2_derivee_sans_operandes_imprimes_reste_detectee(
+            self, tmp_path):
+        """Faux negatif donne : la MEME prose sans la cellule qui imprime
+        les operandes -- rien ne permet de verifier le taux, le finding
+        reste."""
+        cells = [
+            _code_cell("two_opt()", [_stream_output("aucune mesure\n")]),
+            _md_cell(
+                "### Lecture : un gain reel\n\n"
+                "`417,49` puis `414,49` : le 2-opt recupere `3,00` unites, "
+                "soit `0,72 %` du total."),
+        ]
+        result = self._scan_tmp(tmp_path, cells)
+        assert result["verdict"] != "CLEAN", result
+        marked = [c["normalized"] for c in result["derived_claims"]]
+        marked += [f["normalized"] for f in result["findings"]]
+        assert "0.72" in marked
+
+    def test_famille2_rapport_de_deux_colonnes(self, tmp_path):
+        """FP donne (App-25-CSharp md[29]) : « le rapport A*/BFS ... `3,29` »
+        -- le rapport de deux colonnes d'une MEME ligne de sortie (481/146)
+        est lisible dans le tableau."""
+        cells = [
+            _code_cell("bench()", [_stream_output(
+                "# | BFS etats | A* etats | glouton etats | optimum coups\n"
+                "3 | 481 | 146 | 135 | 3\n")]),
+            _md_cell(
+                "Le rapport A*/BFS reste dans une fourchette etroite -- "
+                "`3,29` selon l'instance."),
+        ]
+        result = self._scan_tmp(tmp_path, cells)
+        assert result["verdict"] == "CLEAN", result["findings"]
+        assert not result["derived_claims"]
+
+    def test_famille2_rapport_sans_mot_de_rapport_reste_detecte(
+            self, tmp_path):
+        """Faux negatif donne : la MEME sortie et la MEME valeur, mais sans
+        le mot qui nomme le rapport -- rien ne dit de diviser ces deux
+        colonnes, le finding reste."""
+        cells = [
+            _code_cell("bench()", [_stream_output(
+                "# | BFS etats | A* etats | glouton etats | optimum coups\n"
+                "3 | 481 | 146 | 135 | 3\n")]),
+            _md_cell(
+                "Le cout de l'heuristique admissible reste a "
+                "`3,29` selon l'instance."),
+        ]
+        result = self._scan_tmp(tmp_path, cells)
+        assert result["verdict"] == "FABRICATION_DETECTED", result
+        assert any(f["normalized"] == "3.29" for f in result["findings"])
