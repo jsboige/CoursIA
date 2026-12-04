@@ -59,7 +59,7 @@ if _REPO_ROOT not in sys.path:
     sys.path.insert(0, _REPO_ROOT)
 
 try:
-    from scripts.notebook_tools.naming_canon import parse_name
+    from scripts.notebook_tools.naming_canon import lang_of, parse_name
 except ImportError as e:  # pragma: no cover - garde d'invocation
     sys.stderr.write(
         "error: numbering_holes.py depends on naming_canon.parse_name. "
@@ -106,6 +106,16 @@ def _is_output_artifact(path: str) -> bool:
     return _OUTPUT_SUFFIX.search(_base(path)) is not None
 
 
+def _is_translation(path: str) -> bool:
+    """Miroirs i18n, sans confondre langue naturelle et noyau Python/CSharp."""
+    components = path.replace("\\", "/").split("/")
+    if lang_of(components[-1]) in {"en", "fr"}:
+        return True
+    return any(part.lower() == "translations" or
+               part.lower().endswith(("_en", "-en", "_fr", "-fr"))
+               for part in components[:-1])
+
+
 def git_ls_tree_ipynb(ref: str) -> list[str]:
     """Chemins `.ipynb` suivis d'une révision git, artfacts `_output` exclus.
 
@@ -140,10 +150,12 @@ def measure_paths(paths: list[str], prefix: str | None = None,
     la numérotation continue d'un sous-dossier à l'autre, sans confondre une
     sous-série de préfixe distinct.
 
-    Retourne un dict : `prefix`, `notebook_count` (tous les carnets), `matched`
+    Les miroirs de traduction sont exclus avant le choix du préfixe dominant.
+    Retourne un dict : `prefix`, `notebook_count` (carnets hors traductions), `matched`
     (ceux du préfixe mesuré), `max` (numéro nu max, ou None), `holes`,
     `orphan_letters`.
     """
+    paths = [p for p in paths if not _is_translation(p)]
     names = [parse_name(_base(p)) for p in paths]
     prefix_counts = Counter(n.series for n in names if n.series is not None)
     if prefix is None:
