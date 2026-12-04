@@ -58,11 +58,11 @@ def test_invariance_au_suffixe_de_noyau(tmp_path):
 
 def test_sans_candidat_leve_en_nommant_les_vus(tmp_path):
     """Fail-closed : aucune famille ne correspond -> erreur, jamais un zero."""
-    _ecrire(tmp_path, "TV-02-MoE-SOTA.ipynb", ".net-csharp")
+    _ecrire(tmp_path, "TV-02-MoE-SOTA-Python.ipynb", ".net-csharp")
 
     with pytest.raises(FileNotFoundError) as exc:
         loc.carnet_index("TV-02", base=tmp_path)
-    assert "TV-02-MoE-SOTA.ipynb" in str(exc.value)
+    assert "TV-02-MoE-SOTA-Python.ipynb" in str(exc.value)
     assert ".net-csharp" in str(exc.value)
 
 

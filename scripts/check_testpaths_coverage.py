@@ -208,10 +208,23 @@ WORKFLOW_COVERAGE: dict[str, list[str]] = {
         # n'importe hypothesis, et la suite passe depuis la racine dans un
         # venv nu (155 tests, 1,9 s ; ib_insync installe par le job).
         "MyIA.AI.Notebooks/QuantConnect/projects/Portfolio-IBKR-Coinbase-Hybrid/paper_harness/tests",
+        # cross-series/matching-cv : le fichier d'equite seul (#30077), cable
+        # des DEUX cotes qui valent pour une cible fichier (bloc pytest litteral
+        # de ce workflow, ce dict) ; pytest.ini reste inchange, car une cible
+        # fichier ne couvre aucun testpath (cf. lignes qui ne gardent que les
+        # cibles-dossier). Le dossier tests/unit/ entier n'est PAS cable :
+        # quatre de ses modules importent chromadb, absent du pip install de ce
+        # job (4 erreurs de collection mesurees), et trois tests de
+        # test_matching_logics.py echouent deja sur main. Le fichier seul passe
+        # depuis la racine par tests/conftest.py : 27 tests verts en 0,69 s.
+        "MyIA.AI.Notebooks/cross-series/matching-cv/tests/unit/test_fairness.py",
         # agent_tests/tests : dossier entier (#25366, 2026-11-30). Le bloc pytest
         # ne jouait que dix fichiers nommes ; les 41 autres n'etaient collectes
         # par aucune jambe. Mesure locale (Python 3.13) sur le dossier entier :
-        # 611 tests verts, 4 sautes, 17 s.
+        # 611 tests verts, 4 sautes, 17 s. Resolution de fusion du 2026-12-04 :
+        # les fichiers nommes que main ajoutait de son cote (test_bg_tree_lock,
+        # test_prover_guards, test_prover_forensic_guards, ...) sont tous dans ce
+        # dossier — les garder en plus les collecterait deux fois.
         "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests",
         "MyIA.AI.Notebooks/ML/DataScienceWithAgents/01-Python-For-Data-Science/tests",
         # Probas/Causalite/tests (T1-finale #25366) : dernier dossier non
