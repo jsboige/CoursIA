@@ -557,3 +557,131 @@ def test_main_update_mode_preserves_other_entries(tmp_path, monkeypatch):
     # L'entrée other a gardé sa traduction en.
     other = [r for r in rows if r["notebook"] == "other.ipynb"][0]
     assert other["text_en"] == "trad en"
+
+
+# --------------------------------------------------------------------------
+# derive_series_bound — borne du scan --full (#21490)
+#
+# Le defaut ferme ici : la borne etait l'union des repertoires parents trouves
+# dans le CSV. Un CSV contamine heritait donc de la contamination comme borne,
+# et le run suivant l'elargissait encore (iit.csv absorbait complexity,
+# ml-datascience et genai/posttraining : 8 565 cles en double entre CSV).
+# --------------------------------------------------------------------------
+
+def test_derive_series_bound_clean_series_stops_at_its_root():
+    # Deux sous-dossiers d'une meme serie : la borne est la SERIE, pas l'union
+    # des deux feuilles -- elle couvre donc les deux (temoin negatif).
+    bound, competitors = e.derive_series_bound([
+        "MyIA.AI.Notebooks/IIT/a.ipynb",
+        "MyIA.AI.Notebooks/IIT/lentilles/b.ipynb",
+    ])
+    assert bound == ("MyIA.AI.Notebooks", "IIT")
+    assert sorted(competitors) == [(".", 1), ("lentilles", 1)]
+
+
+def test_derive_series_bound_single_directory():
+    bound, _ = e.derive_series_bound(["MyIA.AI.Notebooks/Sudoku/a.ipynb"])
+    assert bound == ("MyIA.AI.Notebooks", "Sudoku")
+
+
+def test_derive_series_bound_contaminated_stops_at_corpus_root():
+    # Deux series distinctes dans le meme CSV : la descente s'arrete au corpus,
+    # et les concurrents sont nommes (c'est ce que le message d'echec imprime).
+    bound, competitors = e.derive_series_bound([
+        "MyIA.AI.Notebooks/IIT/a.ipynb",
+        "MyIA.AI.Notebooks/IIT/b.ipynb",
+        "MyIA.AI.Notebooks/InformationCalcul/Complexity/c.ipynb",
+    ])
+    assert bound == ("MyIA.AI.Notebooks",)
+    assert competitors[0] == ("IIT", 2)
+    assert ("InformationCalcul", 1) in competitors
+
+
+def test_derive_series_bound_empty_csv():
+    assert e.derive_series_bound([]) == (None, [])
+
+
+def _series_tree(tmp_path):
+    """Arbre synthetique : une serie IIT propre, une serie Complexity etrangere."""
+    root = tmp_path / "MyIA.AI.Notebooks"
+    (root / "IIT").mkdir(parents=True)
+    (root / "IIT" / "lentilles").mkdir()
+    (root / "Complexity").mkdir()
+    for rel in ("IIT/a.ipynb", "IIT/lentilles/b.ipynb", "Complexity/c.ipynb",
+                "Complexity/new.ipynb"):
+        _write_nb(root / rel, "", [{"id": "c1", "type": "markdown",
+                                    "source": ["# titre " + rel]}])
+    return root
+
+
+def _csv_with(root, rows, path):
+    e.write_csv(rows, path)
+    return path
+
+
+def _run(monkeypatch, argv):
+    monkeypatch.setattr(sys, "argv", ["extract_cells_to_csv.py"] + argv)
+    return e.main()
+
+
+def test_full_update_fails_closed_on_contaminated_csv(tmp_path, monkeypatch, capsys):
+    # CONTROLE POSITIF (#21490) : un CSV qui reference une autre serie n'est PAS
+    # scanne ; l'erreur nomme les series concurrentes et l'exit code est 2.
+    root = _series_tree(tmp_path)
+    csv_path = tmp_path / "iit.csv"
+    _csv_with(root, [
+        _row("MyIA.AI.Notebooks/IIT/a.ipynb", "c1"),
+        _row("MyIA.AI.Notebooks/Complexity/c.ipynb", "c1"),
+    ], csv_path)
+    rc = _run(monkeypatch, ["--update", str(csv_path), "--full",
+                            "--repo-root", str(tmp_path), str(root / "IIT")])
+    err = capsys.readouterr().err
+    assert rc == 2
+    assert "ne se rattachent pas" in err
+    assert "IIT (1 lignes)" in err and "Complexity (1 lignes)" in err
+
+
+def test_full_update_bounded_to_declared_series_dir(tmp_path, monkeypatch, capsys):
+    # Echappatoire --series-dir : la borne declaree est la seule scannee, donc le
+    # carnet neuf de la serie ETRANGERE (new.ipynb) n'est pas absorbe.
+    root = _series_tree(tmp_path)
+    csv_path = tmp_path / "iit.csv"
+    _csv_with(root, [
+        _row("MyIA.AI.Notebooks/IIT/a.ipynb", "c1"),
+        _row("MyIA.AI.Notebooks/Complexity/c.ipynb", "c1"),
+    ], csv_path)
+    rc = _run(monkeypatch, ["--update", str(csv_path), "--full",
+                            "--series-dir", "MyIA.AI.Notebooks/IIT",
+                            "--repo-root", str(tmp_path), str(root / "IIT")])
+    err = capsys.readouterr().err
+    assert rc == 0
+    assert "hors de la borne déclarée" in err
+    with csv_path.open(encoding="utf-8", newline="") as f:
+        notebooks = {r["notebook"] for r in csv.DictReader(f)}
+    assert "MyIA.AI.Notebooks/Complexity/new.ipynb" not in notebooks
+
+
+def test_full_update_clean_series_loses_no_key(tmp_path, monkeypatch, capsys):
+    # TEMOIN NEGATIF : sur une serie propre, --full n'enleve aucune cle et
+    # attrape le carnet neuf de SA serie.
+    root = _series_tree(tmp_path)
+    _write_nb(root / "IIT" / "neuf.ipynb", "", [{"id": "c1", "type": "markdown",
+                                                 "source": ["# neuf"]}])
+    csv_path = tmp_path / "iit.csv"
+    _csv_with(root, [_row("MyIA.AI.Notebooks/IIT/a.ipynb", "c1")], csv_path)
+    before = {("MyIA.AI.Notebooks/IIT/a.ipynb", "c1")}
+    rc = _run(monkeypatch, ["--update", str(csv_path), "--full",
+                            "--repo-root", str(tmp_path), str(root / "IIT")])
+    capsys.readouterr()
+    assert rc == 0
+    with csv_path.open(encoding="utf-8", newline="") as f:
+        after = {(r["notebook"], r["cell_id"]) for r in csv.DictReader(f)}
+    assert before <= after
+    assert "MyIA.AI.Notebooks/IIT/neuf.ipynb" in {n for n, _ in after}
+
+
+def test_derive_series_bound_no_parent_dir_means_no_bound():
+    # Une ligne sans repertoire parent ne borne rien : c'est le repli documente
+    # sur l'input CLI (pinne bout-en-bout par
+    # test_full_mode_falls_back_to_cli_input_without_derivable_bound).
+    assert e.derive_series_bound(["nb.ipynb"]) == (None, [(".", 1)])

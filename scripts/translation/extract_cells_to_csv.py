@@ -40,7 +40,7 @@ import io
 import json
 import re
 import sys
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 # Langues vivantes côté Argumentum (8 langues, #4957 §1).
 # Le pivot (fr en Phase 0.5) est la source ; les autres sont cibles de traduction.
@@ -254,6 +254,75 @@ def load_existing_csv(csv_path: Path) -> list[dict]:
                 row.setdefault(col, "")
             rows.append(row)
     return rows
+
+
+CORPUS_ROOT = "MyIA.AI.Notebooks"
+
+
+def derive_series_bound(
+    notebook_paths: list[str],
+) -> tuple[tuple[str, ...] | None, list[tuple[str, int]]]:
+    """Dérive la racine de série d'un CSV à partir des carnets qu'il référence.
+
+    Descend depuis la racine du dépôt le long de l'unique groupe d'enfants qui
+    porte des lignes, et s'arrête au **premier nœud où deux groupes distincts
+    apparaissent**. Ce nœud est l'ancêtre commun le plus profond de tous les
+    carnets du CSV : il couvre donc, par construction, chacun de leurs
+    répertoires — une série propre ne perd aucune clé (témoin négatif).
+
+    Le défaut fermé en #21514 venait d'une autre dérivation : la borne était
+    l'**union des répertoires parents trouvés dans le CSV**. Un CSV déjà
+    contaminé par un run antérieur héritait donc de la contamination comme
+    borne, et le run suivant l'élargissait encore — la contamination se
+    perpétuait au lieu d'être bornée. Ici un CSV contaminé fait diverger la
+    descente en haut de l'arbre, et l'appelant **échoue fermé** au lieu de
+    scanner : c'est `iit.csv` (IIT 2840 lignes, puis GenAI, ML et
+    InformationCalcul) qui a servi de contrôle positif.
+
+    Args:
+        notebook_paths: chemins POSIX relatifs au dépôt, tels que portés par
+            la colonne ``notebook`` du CSV.
+
+    Returns:
+        ``(bound_parts, competitors)``. ``bound_parts`` est le chemin de la
+        racine de série découpé en segments (``None`` si aucune ligne
+        exploitable). ``competitors`` liste les ``(segment, nb_lignes)`` du
+        nœud d'arrêt, du plus lourd au plus léger — c'est ce que le message
+        d'échec nomme.
+    """
+    dirs = [
+        PurePosixPath(p).parent.parts
+        for p in notebook_paths
+        if p
+    ]
+    if not dirs:
+        return None, []
+
+    node: tuple[str, ...] = ()
+    while True:
+        groups: dict[str, int] = {}
+        for parts in dirs:
+            if parts[: len(node)] != node:
+                continue
+            if len(parts) == len(node):
+                groups["."] = groups.get(".", 0) + 1
+            else:
+                seg = parts[len(node)]
+                groups[seg] = groups.get(seg, 0) + 1
+        if len(groups) != 1:
+            return node, sorted(groups.items(), key=lambda kv: (-kv[1], kv[0]))
+        (only,) = groups
+        if only == ".":
+            # Toutes les lignes sont directement dans ``node`` : aucune
+            # descente supplémentaire n'est possible. Si ``node`` est la racine
+            # du dépôt, c'est qu'aucune ligne ne porte de répertoire parent —
+            # il n'y a donc AUCUNE borne dérivable (l'appelant replie sur
+            # l'input CLI, comportement documenté et pinné par
+            # test_full_mode_falls_back_to_cli_input_without_derivable_bound).
+            if not node:
+                return None, [(".", groups["."])]
+            return node, [(".", groups["."])]
+        node = node + (only,)
 
 
 def update_existing_csv(
@@ -472,12 +541,28 @@ def main() -> int:
         action="store_true",
         help="Mode plein périmètre (étape 2 #10329). Quand combiné avec --update, "
         "rafraîchit TOUS les notebooks référencés dans le CSV, même ceux dont la "
-        "dernière modif git est antérieure au dernier run. Le scan est BORNÉ aux "
-        "répertoires de série dérivés du CSV (#21514) : tout nouveau notebook FR "
-        "trouvé là est appendé, mais aucun notebook d'une autre série ne l'est. "
-        "Les chemins passés en input ne servent que de repli, quand aucune borne "
-        "n'est dérivable du CSV. Sans --full, seuls les notebooks passés en input "
-        "sont rafraîchis.",
+        "dernière modif git est antérieure au dernier run. Le scan est BORNÉ à la "
+        "RACINE DE SÉRIE du CSV, dérivée de ses lignes (#21514, durci #21490) : "
+        "tout nouveau notebook FR trouvé là est appendé, mais aucun notebook d'une "
+        "autre série ne l'est. Si les lignes du CSV divergent en haut de l'arbre "
+        "(CSV contaminé par un run antérieur), le run ÉCHOUE FERMÉ en nommant les "
+        "séries concurrentes, au lieu de scanner un corpus trop large. Les chemins "
+        "passés en input ne servent que de repli, quand aucune borne n'est "
+        "dérivable du CSV. Sans --full, seuls les notebooks passés en input sont "
+        "rafraîchis.",
+    )
+    parser.add_argument(
+        "--series-dir",
+        type=Path,
+        action="append",
+        default=None,
+        metavar="DIR",
+        help="Déclare explicitement la racine de série du CSV, en remplacement de "
+        "la borne dérivée de ses lignes (répétable). À n'employer que pour un CSV "
+        "dont la contamination est assumée le temps de sa régénération : la borne "
+        "déclarée est la seule scannée, et les lignes du CSV qui tombent en dehors "
+        "sont listées sur stderr. Sans cette option, la borne est dérivée "
+        "(comportement par défaut).",
     )
     args = parser.parse_args()
 
@@ -504,62 +589,99 @@ def main() -> int:
     # est scanné (mode incrémental = comportement historique, post-#4957).
     repo_root = (args.repo_root or Path.cwd()).resolve()
     if args.full and args.update is not None:
-        # Si --full + --update, on scanne récursivement chaque répertoire
-        # parent des notebooks déjà référencés dans le CSV, ce qui attrape
-        # les nouveaux notebooks FR jamais encore extraits (etape 2 de
-        # #10329 : comble la dette de 78 lignes désynchronisées détectée
-        # par c.199 / PR #10347).
+        # La borne du scan --full est la RACINE DE SÉRIE du CSV (#21514) — et
+        # non plus l'union des répertoires parents de ses lignes. Cette union
+        # se perpétuait : un CSV contaminé par un run antérieur portait la
+        # contamination dans sa propre borne, et le run suivant l'élargissait
+        # encore. Mesuré sur iit.csv (#21490) : il absorbait complexity,
+        # ml-datascience et genai/posttraining, d'où 8 565 clés en double
+        # entre CSV (deux CSV sources pour une même cellule).
         existing_csv_rows = load_existing_csv(args.update)
-        ref_dirs = set()
-        for row in existing_csv_rows:
-            # "notebook" est un chemin POSIX relatif au repo. On prend le
-            # dossier parent (jusqu'à 3 niveaux) pour borner le scan sans
-            # exploser sur tout le dépôt.
-            nb_path = row["notebook"]
-            # On prend juste le répertoire parent immédiat (le dossier de
-            # série). Pour les chemins type "translations/foo/bar.csv",
-            # c'est bar.csv ; ici c'est "MyIA.AI.Notebooks/..." qu'on
-            # cherche — pas un CSV. Donc on prend le dossier parent du
-            # notebook.
-            # Heuristique : on prend le dossier qui contient 2+ notebooks
-            # existants dans le CSV = dossier de série.
-            parts = nb_path.split("/")
-            if len(parts) >= 2:
-                ref_dirs.add("/".join(parts[:-1]))
-        # Les ref_dirs sont la BORNE du scan en mode --full (#21514). Les
-        # étendre sans retirer l'input CLI laissait un input large absorber
-        # tout le corpus : `--update <csv> --full` avec "MyIA.AI.Notebooks"
-        # faisait passer un CSV de 31 lignes à 49 978 (mesuré sur
-        # compression.csv, 2026-10-20), parce que update_existing_csv appende
-        # toute ligne fraîche absente de l'index. L'input CLI n'est donc plus
-        # qu'un repli, utilisé seulement quand aucune borne n'est dérivable
-        # (notebook référencé sans répertoire parent).
+        nb_paths = [row["notebook"] for row in existing_csv_rows if row["notebook"]]
         bounded_inputs: list[Path] = []
-        missing_bounds: list[str] = []
-        for rd in sorted(ref_dirs):
-            abs_rd = (repo_root / rd).resolve() if not Path(rd).is_absolute() else Path(rd)
-            if abs_rd.exists() and abs_rd.is_dir() and abs_rd not in bounded_inputs:
-                bounded_inputs.append(abs_rd)
+
+        if args.series_dir:
+            # Borne DÉCLARÉE : elle seule est scannée. Les lignes du CSV qui
+            # tombent dehors ne sont pas perdues (elles restent dans le CSV,
+            # update_existing_csv les conserve verbatim) — elles ne sont
+            # simplement plus des racines de scan, et on les nomme.
+            for declared in args.series_dir:
+                abs_d = declared if declared.is_absolute() else (repo_root / declared)
+                abs_d = abs_d.resolve()
+                if not abs_d.is_dir():
+                    print(
+                        f"ERROR : --series-dir déclaré introuvable : {declared} "
+                        f"(résolu : {abs_d}). Rien n'a été scanné.",
+                        file=sys.stderr,
+                    )
+                    return 2
+                if abs_d not in bounded_inputs:
+                    bounded_inputs.append(abs_d)
+            outside = [
+                p
+                for p in nb_paths
+                if not any(
+                    b in (repo_root / p).resolve().parents or (repo_root / p).resolve() == b
+                    for b in bounded_inputs
+                )
+            ]
+            if outside:
+                print(
+                    f"NOTE : --series-dir déclaré ; {len(outside)} ligne(s) du "
+                    "CSV hors de la borne déclarée ne sont pas scannées : "
+                    + ", ".join(outside[:5])
+                    + (" ..." if len(outside) > 5 else ""),
+                    file=sys.stderr,
+                )
+        else:
+            bound_parts, competitors = derive_series_bound(nb_paths)
+            bound_rel = "/".join(bound_parts) if bound_parts else ""
+            if bound_parts is not None and (bound_parts == () or bound_rel == CORPUS_ROOT):
+                # Les lignes du CSV divergent en haut de l'arbre : le CSV est
+                # contaminé (il référence des carnets d'autres séries). Scanner
+                # l'ancêtre commun ferait absorber tout le corpus — c'est le
+                # défaut de #21514 (compression.csv : 31 -> 49 978 lignes).
+                # Échec fermé, et l'erreur NOMME les séries concurrentes.
+                print(
+                    f"ERROR : les lignes de {args.update.name} ne se rattachent "
+                    "pas à une seule série ; leur ancêtre commun est "
+                    f"{(bound_rel or 'la racine du dépôt')}, et elles se "
+                    "répartissent entre "
+                    + ", ".join(f"{seg} ({n} lignes)" for seg, n in competitors)
+                    + ". Rien n'a été scanné. Ce CSV est contaminé : retirer les "
+                    "lignes des séries étrangères (décision b) de #21490), ou "
+                    "déclarer la série à scanner avec --series-dir.",
+                    file=sys.stderr,
+                )
+                return 2
+            if bound_parts:
+                abs_bound = (repo_root / bound_rel).resolve()
+                if not abs_bound.is_dir():
+                    # #22212 : la borne EST dérivable, mais n'existe pas sur
+                    # disque -- la série a été déplacée ou renommée. Replier sur
+                    # l'input CLI ferait absorber tout le corpus par un CSV de
+                    # série périmé : échec fermé, en nommant la borne.
+                    print(
+                        f"ERROR : la racine de série dérivée du CSV n'existe pas "
+                        f"sur disque : {bound_rel} (racine : {repo_root}). Rien "
+                        "n'a été scanné : replier sur l'input CLI ferait absorber "
+                        "tout le corpus par ce CSV (#21514). Mettre à jour les "
+                        "chemins 'notebook' du CSV (série déplacée ou renommée), "
+                        "puis relancer.",
+                        file=sys.stderr,
+                    )
+                    return 2
+                bounded_inputs = [abs_bound]
             else:
-                missing_bounds.append(rd)
-        if ref_dirs and not bounded_inputs:
-            # #22212 : des bornes SONT dérivables du CSV, mais AUCUNE n'existe
-            # sur disque -- la série a été déplacée ou renommée. Replier ici sur
-            # l'input CLI ferait absorber tout le corpus par un CSV de série
-            # périmé : c'est le défaut de #21514 (31 -> 49 978 lignes) par un
-            # autre chemin que celui fermé en #21518. Échec fermé : on ne scanne
-            # rien, et l'erreur nomme les répertoires à faire correspondre.
-            print(
-                "ERROR : les répertoires de série dérivés du CSV n'existent pas "
-                "sur disque : "
-                + ", ".join(missing_bounds)
-                + f" (racine : {repo_root}). Rien n'a été scanné : replier sur "
-                "l'input CLI ferait absorber tout le corpus par ce CSV (#21514). "
-                "Mettre à jour les chemins 'notebook' du CSV (série déplacée ou "
-                "renommée), puis relancer.",
-                file=sys.stderr,
-            )
-            return 2
+                # Aucune ligne exploitable : le CSV ne porte aucun notebook, il
+                # n'y a donc rien à borner. L'input CLI reste le repli documenté.
+                print(
+                    "NOTE : aucune borne dérivable de "
+                    f"{args.update.name} (colonne 'notebook' vide) ; l'input CLI "
+                    "sert de racine de scan.",
+                    file=sys.stderr,
+                )
+
         if bounded_inputs:
             def _covered_by_bound(p: Path) -> bool:
                 # Un input égal à une borne, ou situé DESSOUS, voit ses carnets
