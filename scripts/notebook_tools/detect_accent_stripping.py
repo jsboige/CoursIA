@@ -422,6 +422,38 @@ ACCENT_PAIRS = {
     #   (c) la forme accentuee est unique ("prerequis" est invariable,
     #       nom/adjectif ; pas d'hesitation participe/present).
     "prerequis": "prérequis",
+    # #29162, cinquieme fournee : residu mesure sur la serie SemanticWeb
+    # (`SW-11c-GraphQuality-Python.ipynb`, 16 formes auto / 57 occurrences de
+    # prose markdown). MEME critere que les fournees precedentes, forme par
+    # forme :
+    #   (a) la graphie desaccentuee n'est PAS un mot francais valide
+    #       ("completude" n'existe pas sans accent) -- pas d'homographe ;
+    #   (b) la forme accentuee est unique (pas d'hesitation
+    #       participe/present) : `detecte`, `detectes` et `pense` en sont
+    #       EXCLUS pour cette raison -- ils restent cures a la main, forme
+    #       par forme, sur preuve de contexte ;
+    #   (c) les cognats anglais (`coherence`, `interpretable`, `reference`)
+    #       n'entrent PAS ici : la detection s'en servirait pour signaler des
+    #       carnets anglais. Ils sont cures par `CONTEXTUAL_PAIRS`, dans
+    #       `restore_accents_canonical.py`, sur preuve de contexte FR.
+    "completude": "complétude",
+    "entite": "entité",
+    "entites": "entités",
+    "propriete": "propriété",
+    "proprietes": "propriétés",
+    "echelle": "échelle",
+    "densite": "densité",
+    "unicite": "unicité",
+    "denominateur": "dénominateur",
+    "entierement": "entièrement",
+    "defaut": "défaut",
+    "defauts": "défauts",
+    "ecrite": "écrite",
+    "ecrites": "écrites",
+    "ecrit": "écrit",
+    "ecrits": "écrits",
+    "detecter": "détecter",
+    "prefere": "préfère",
 }
 
 

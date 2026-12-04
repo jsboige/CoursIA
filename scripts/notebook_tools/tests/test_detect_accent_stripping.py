@@ -318,6 +318,34 @@ class TestAccentPairs:
             assert k in ACCENT_PAIRS, f"missing extension pair {k!r}"
             assert ACCENT_PAIRS[k] == v, f"wrong mapping for {k!r}"
 
+    def test_extension_29162_pairs_present(self):
+        # #29162, cinquieme fournee : residu mesure sur la serie SemanticWeb
+        # (`SW-11c-GraphQuality-Python.ipynb`, 16 formes auto / 57 occurrences).
+        # Meme doctrine que les fournees precedentes : graphie desaccentuee
+        # invalide en francais, forme accentuee unique, pas de cognat anglais
+        # (ceux-la sont cures par `CONTEXTUAL_PAIRS`, dans l'organe).
+        added = {
+            "completude": "complétude", "entite": "entité",
+            "entites": "entités", "propriete": "propriété",
+            "proprietes": "propriétés", "echelle": "échelle",
+            "densite": "densité", "unicite": "unicité",
+            "denominateur": "dénominateur", "entierement": "entièrement",
+            "defaut": "défaut", "defauts": "défauts",
+            "ecrite": "écrite", "ecrites": "écrites",
+            "ecrit": "écrit", "ecrits": "écrits",
+            "detecter": "détecter", "prefere": "préfère",
+        }
+        for k, v in added.items():
+            assert k in ACCENT_PAIRS, f"missing fournée pair {k!r}"
+            assert ACCENT_PAIRS[k] == v, f"wrong mapping for {k!r}"
+
+    def test_extension_29162_excludes_ambiguous_forms(self):
+        # `detecte`/`detectes` (present 3e personne OU participe passe) et
+        # `pense` (present OU participe) : la forme accentuee n'est pas unique,
+        # donc la table ne les porte pas. Cure a la main, forme par forme.
+        for w in ("detecte", "detectes", "pense"):
+            assert w not in ACCENT_PAIRS, w
+
     def test_accented_forms_are_idempotent(self):
         # CRITICAL anti-loop invariant: the accented suggestion MUST NOT itself
         # match _STRIP_RE (otherwise restoration would re-trigger on the cured

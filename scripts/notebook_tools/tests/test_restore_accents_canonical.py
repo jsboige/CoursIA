@@ -1018,7 +1018,14 @@ class Test21277CitationMask:
         assert "\x00" not in src
         assert "MS0" not in src
         # la cible de lien (titre entre guillemets inclus) est integre
-        assert '[la reference](notes/model.md "The Selection Model")' in src
+        # #29162 : le libelle "la reference" est de la PROSE (il ne nomme ni le
+        # fichier cible ni une sous-chaine de la cible) -- il suit donc la
+        # regle "un libelle de prose garde sa cure" (cf
+        # `test_prose_label_still_cured`) et devient "la référence" depuis la
+        # cinquieme fournee. Ce qui doit rester byte-identique, c'est la
+        # CIBLE et le titre -- c'est ce que ce test mesure.
+        assert '](notes/model.md "The Selection Model")' in src
+        assert '[la référence](notes/model.md "The Selection Model")' in src
         # la prose FR avoisinante reste curee
         assert "modèle" in src
 
@@ -1039,3 +1046,75 @@ class TestNestedMaskRestoration:
     def test_citation_with_bare_url(self):
         text = 'La citation dit "the element https://example.org/x is central".'
         assert rac._cure_line(text, fr_context=True) == (text, 0)
+
+
+# ---------------------------------------------------------------------------
+# #29162 -- cinquieme fournee du dictionnaire (residu mesure sur la serie
+# SemanticWeb, `SW-11c-GraphQuality-Python.ipynb` : 16 formes auto /
+# 57 occurrences de prose markdown).
+# ---------------------------------------------------------------------------
+class TestFourneeSemanticWeb:
+    """Les formes du residu SemanticWeb sont curees -- ou explicitement exclues.
+
+    Deux regimes, comme les fournees precedentes :
+      - `ACCENT_PAIRS` (table de detection) pour les formes dont la graphie
+        desaccentuee n'est pas un mot francais valide ET dont la forme
+        accentuee est unique ;
+      - `CONTEXTUAL_PAIRS` pour les cognats anglais (`coherence`,
+        `interpretable`, `reference`), cures sur preuve de contexte FR.
+    """
+
+    def test_fournee_cures_french_cell(self, tmp_path):
+        nb = _nb([("markdown", "La completude des entites et des proprietes "
+                               "sert d'echelle : la densite et l'unicite du "
+                               "denominateur entierement defaut, la coherence "
+                               "du graphe, sa reference et un controle "
+                               "interpretable.")])
+        p = tmp_path / "nb.ipynb"
+        p.write_text(json.dumps(nb), encoding="utf-8")
+        res = rac.cure_notebook(p, write=True)
+        src = json.loads(p.read_text(encoding="utf-8"))["cells"][0]["source"]
+        for form in ["complétude", "entités", "propriétés", "échelle",
+                     "densité", "unicité", "dénominateur", "entièrement",
+                     "défaut", "cohérence", "référence", "interprétable"]:
+            assert form in src, form
+        assert res["cures"] >= 12
+
+    def test_fournee_spares_english_cell(self, tmp_path):
+        # Les cognats anglais de la fournee restent intacts dans une cellule
+        # anglaise : ils n'entrent pas dans la table de detection.
+        nb = _nb([("markdown", "The coherence of the reference and the "
+                               "interpretable model is the default.")])
+        p = tmp_path / "nb.ipynb"
+        p.write_text(json.dumps(nb), encoding="utf-8")
+        rac.cure_notebook(p, write=True)
+        src = json.loads(p.read_text(encoding="utf-8"))["cells"][0]["source"]
+        for form in ["coherence", "reference", "interpretable"]:
+            assert form in src, form
+
+    def test_ambiguous_forms_stay_out_of_both_tables(self):
+        # `detecte`/`detectes` (present 3e personne ou participe passe) et
+        # `pense` (present ou participe) : la forme accentuee n'est pas unique.
+        # Elles n'entrent dans AUCUNE table -- cure a la main, forme par forme,
+        # sur preuve de contexte.
+        for w in ("detecte", "detectes", "pense"):
+            assert w not in rac.ACCENT_PAIRS, w
+            assert w not in rac.CONTEXTUAL_PAIRS, w
+
+    def test_fournee_forms_are_unique_and_ordered(self):
+        # Chaque forme accentuee de la fournee est distincte (une forme ne
+        # peut pas pointer sur deux graphies).
+        vals = [rac.ACCENT_PAIRS[k] for k in
+                ("completude", "entite", "entites", "propriete", "proprietes",
+                 "echelle", "densite", "unicite", "denominateur", "entierement",
+                 "defaut", "defauts", "ecrite", "ecrites", "ecrit", "ecrits",
+                 "detecter", "prefere")]
+        assert len(vals) == len(set(vals))
+        for v in vals:
+            # la forme accentuee porte un caractere non ASCII : c'est ce qui
+            # distingue la graphie curee de la graphie de depart
+            assert any(ord(ch) > 127 for ch in v), v
+        ctx = [rac.CONTEXTUAL_PAIRS[k] for k in
+               ("coherence", "coherente", "coherents", "incoherent",
+                "incoherente", "interpretable", "reference")]
+        assert len(ctx) == len(set(ctx))
