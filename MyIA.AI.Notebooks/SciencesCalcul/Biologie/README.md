@@ -37,7 +37,7 @@ Deux règles s'y ajoutent :
 
 | Question | Pli et premier carnet | Ce qu'on y apprend | Prérequis et public | Pour approfondir |
 |---|---|---|---|---|
-| Comment une population ou une épidémie évolue-t-elle ? | [Dynamiques](Dynamiques/README.md) → [Populations et épidémies](Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb) | Croissance logistique et solution exacte, Lotka-Volterra et son intégrale première, SIR avec $R_0$ et taille finale ; ordre de convergence mesuré. | Licence : Python, équations différentielles ordinaires. | L'épidémie sur réseau de contacts ([Dynamiques-02](Dynamiques/Dynamiques-02-Epidemies-sur-Reseau-Python.ipynb)), puis l'inférence des paramètres avec `Probas/PyMC/`. |
+| Comment une population ou une épidémie évolue-t-elle ? | [Dynamiques](Dynamiques/README.md) → [Populations et épidémies](Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb) | Croissance logistique et solution exacte, Lotka-Volterra et son intégrale première, SIR avec $R_0$ et taille finale ; ordre de convergence mesuré. | Licence : Python, équations différentielles ordinaires. | L'épidémie sur réseau de contacts ([Dynamiques-02](Dynamiques/Dynamiques-02-Epidemies-sur-Reseau-Python.ipynb)), les trois règles de la génétique mendélienne ([Dynamiques-03](Dynamiques/Dynamiques-03-Mendel-Sturtevant-Cartes-Geniques-Python.ipynb)), puis l'inférence des paramètres avec `Probas/PyMC/`. |
 | Comment comparer et lire des séquences d'ADN ou de protéines ? | [Séquences](Sequences/README.md) → [Alignement par programmation dynamique](Sequences/Sequences-01-Alignement-Programmation-Dynamique-Python.ipynb) | Alignements global et local à brèches affines, écrits à partir de zéro et contrôlés par énumération exhaustive ; matrices de substitution construites depuis un modèle de mutation, et contrôle par la bibliothèque de référence sur des protéines publiques. La feuille suivante : recherche de motif et matrice de poids positionnelle. | Licence : algorithmique de base, probabilités. | Les HMM de profil et l'inférence du motif planté avec `Probas/Infer/`. |
 | Comment l'évolution se calcule-t-elle ? | Évolution — à venir | Hardy-Weinberg, Wright-Fisher et Moran, probabilité de fixation, coalescent, reconstruction phylogénétique, jeux évolutionnaires. | Licence : probabilités, génétique de population élémentaire. | La dynamique des réplicateurs de `GameTheory/Dynamics/`, qui est la même mécanique. |
 | Comment un réseau de gènes produit-il un comportement ? | Réseaux du vivant — à venir | Action de masse, Michaelis-Menten, Hill, interrupteur bistable, répressilateur, motifs de Turing. | Licence avancée : cinétique chimique, équations différentielles. | Les motifs de réaction-diffusion de `IIT/ICT-Series/`. |
@@ -54,6 +54,8 @@ Les plis marqués « à venir » sont décrits dans l'Epic de la série et se d�
 [Dynamiques](Dynamiques/README.md) mesure ce que trois modèles classiques du vivant disent réellement. [Dynamiques-01](Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb) traite la croissance logistique, le système proie-prédateur de Lotka-Volterra et le modèle SIR. Chacun reçoit un contrôle qui ne partage pas son code : la solution exacte de l'équation logistique, l'intégrale première conservée de Lotka-Volterra, la taille finale de l'épidémie obtenue par dichotomie sur une équation transcendante. Trois contre-témoins montrent que ces contrôles savent échouer — notamment un schéma d'Euler explicite trop grossier, qui viole l'invariant de Lotka-Volterra et sort même du domaine positif.
 
 [Dynamiques-02](Dynamiques/Dynamiques-02-Epidemies-sur-Reseau-Python.ipynb) quitte la population homogène : le SIR y court sur un graphe de contacts, simulé par une file d'événements et jugé par la percolation statique. Le carnet mesure l'écart entre les deux voies, l'attribue au partage de l'horloge de guérison, et construit un anneau où la formule de seuil elle-même se trompe.
+
+[Dynamiques-03](Dynamiques/Dynamiques-03-Mendel-Sturtevant-Cartes-Geniques-Python.ipynb) change de temps : le carnet ne simule plus une dérivée, il calcule une génération. La règle de Mendel y est un produit de deux formes linéaires, contrôlé par une énumération indépendante ; l'équilibre de Hardy-Weinberg un point fixe, contrôlé par la formule de Hardy ; la recombinaison multilocus, un théorème — l'équilibre de Robbins-Geiringer — contrôlé par l'entropie mesurée. Son contre-témoin est un couple de gènes que rien ne sépare, où la distance à l'équilibre reste figée à `0,5`.
 
 La sous-série s'étendra à la simulation stochastique de Gillespie comparée à l'équation déterministe, et à l'inférence des paramètres d'un modèle mécaniste.
 
@@ -87,7 +89,7 @@ La sous-série s'étendra à la recherche de motif — matrice de poids position
 
 ## Installation — pratique, tous niveaux
 
-Les carnets de Dynamiques, de Structures et de Séquences tournent sur le noyau `python3`, sans GPU, et sont livrés avec leurs sorties. Dynamiques-01 et Structures-01 demandent NumPy, SciPy et Matplotlib ; Dynamiques-02 se contente de NumPy et de la bibliothèque standard (`heapq`), aucune bibliothèque de graphes n'étant employée à dessein ; Séquences-01 demande NumPy, Matplotlib et Biopython. Seul Séquences-01 appelle le réseau, une fois, pour charger quatre séquences publiques.
+Les carnets de Dynamiques, de Structures et de Séquences tournent sur le noyau `python3`, sans GPU, et sont livrés avec leurs sorties. Dynamiques-01 et Structures-01 demandent NumPy, SciPy et Matplotlib ; Dynamiques-02 se contente de NumPy et de la bibliothèque standard (`heapq`), aucune bibliothèque de graphes n'étant employée à dessein ; Dynamiques-03 se contente de NumPy et de la bibliothèque standard ; Séquences-01 demande NumPy, Matplotlib et Biopython. Seul Séquences-01 appelle le réseau, une fois, pour charger quatre séquences publiques.
 
 Depuis la racine du dépôt :
 
@@ -98,6 +100,7 @@ python -m pip install jupyterlab ipykernel numpy scipy matplotlib biopython
 python -m ipykernel install --user --name coursia-biomedecine --display-name "Python — Bio & Médecine"
 jupyter lab MyIA.AI.Notebooks/SciencesCalcul/Biologie/Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb
 jupyter lab MyIA.AI.Notebooks/SciencesCalcul/Biologie/Dynamiques/Dynamiques-02-Epidemies-sur-Reseau-Python.ipynb
+jupyter lab MyIA.AI.Notebooks/SciencesCalcul/Biologie/Dynamiques/Dynamiques-03-Mendel-Sturtevant-Cartes-Geniques-Python.ipynb
 jupyter lab MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-01-Liaisons-Hydrogene-Squelette-Proteique-Python.ipynb
 jupyter lab MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb
 jupyter lab MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-03-ARN-Circulaire-Repliement-Paires-Python.ipynb
