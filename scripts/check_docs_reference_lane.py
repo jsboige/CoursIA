@@ -118,12 +118,14 @@ ARCHIVE_REL = Path("docs") / "archive"
 #   lean-material-map.md, slides-image-provenance.md -- sont hors vague : leur
 #   generateur reecrit le fichier entier, la balise doit y etre portee par le
 #   generateur, pas a la main)
+#   vague 7 docs/harness/ 1 + docs/probas/ 1 + docs/cadrage/ 1 = 3 (index et
+#   lecture croisee qui s'auto-declarent references durables)
 # The count is the measurement, not a claim about which PR marked what: a
 # wave's PR is one contribution among several (the permanent index #25274 and
 # #25439 also carry headers). The nit ai-01 of the 2026-11-11 asked for the
 # comment to stop carrying a stale count -- it is now the measured one.
 # Raise it as perenne waves land; it is a monotone floor, never a target.
-DEFAULT_BASELINE = 145  # 133 (main) + 12 docs/reference/ -- a ajuster sur la mesure
+DEFAULT_BASELINE = 160  # mesure de l'arbre apres la vague 7 (157 + 3)
 
 # "> REFERENCE — vivante — dernière révision 2026-10-31"
 # (marker, then "vivante", then "derniere revision" with its trailing date --
