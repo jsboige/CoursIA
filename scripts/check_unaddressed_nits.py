@@ -5003,6 +5003,8 @@ def _bullet_carries_prose(item: str) -> bool:
     """La puce porte-t-elle de la prose, une fois code inline et chemins otes ?"""
     txt = _PATHLIKE_RE.sub(" ", _INLINE_CODE_RE.sub(" ", item))
     return len(re.findall(r"[^\W\d_]{2,}", txt)) >= 2
+
+
 _UI_WEB_NIT_PHRASE_RE = re.compile(
     r"\b(?:attention|heads[- ]?up|warning|please|merci[,\s]|"
     r"il (?:va falloir|reste|y a|n'?y a pas)|pourrais[- ]tu|"
