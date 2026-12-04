@@ -192,6 +192,33 @@ _LABEL_WORD_RE = re.compile(r"[A-Za-zÀ-ɏ][\w-]{3,}")
 _PRECEDING_WORD_RE = re.compile(r"([A-Za-zÀ-ɏ][\w'’-]*)[ \t]+$")
 _SEGMENT_END = ".!?,;"
 
+# G4 -- LIBELLE DE LIEN EN TITRE ANGLAIS. Mesure sur la tranche QC/Python
+# (#30354) : `[QCAlgorithm API Reference](...)`, `[History API Reference]`,
+# `[Greeks Reference]`, `[QuantBook API Reference]`. Le libelle est le TITRE
+# d'une page de documentation anglaise ; `_mask_filename_label` ne le voit pas
+# (il ne nomme aucun fichier) et la preuve FR de la cellule autorise la cure ->
+# `API Reference` devenait `API Référence`. Discriminant : celui de G2
+# (`_is_name_span` : >= 2 capitalises, aucun mot-outil FR), qui laisse
+# `[le modele de selection]` curable.
+
+# G5 -- GLOSE DE TRADUCTION `mot (Mot)`. `crypto (Crypto)`, `forex (Forex)` : une
+# forme capitalisee entre parentheses IMMEDIATEMENT apres son equivalent francais
+# nomme le terme anglais, ce n'est pas de la prose. Mesure : 2 occurrences dans
+# la tranche QC/Python, les deux sur-curees. Test : les deux formes sont egales
+# une fois deaccentuees, la premiere minuscule, la seconde capitalisee -- une
+# parenthese de prose (`le modele (nouveau)`) ne peut pas le satisfaire.
+_GLOSS_RE = re.compile(r"(\b[A-Za-zÀ-ɏ][\w'’-]*)(\s*)\(([A-Za-zÀ-ɏ][\w'’-]*)\)")
+
+# G6 -- TETE DE TITRE. `### Piège classique : Resolution mismatch` : dans un
+# TITRE markdown, une forme ASCII capitalisee de la table CONTEXTUELLE qui suit
+# un separateur `:` est le TERME nomme par le titre, pas la prose francaise.
+# Hors titre, la meme forme reste curee (`> **Reference** : Voir ...` garde sa
+# cure) : c'est le seul endroit ou la casse et la preuve FR de cellule se
+# contredisent. Le titre entier n'est pas gele -- `### Proprietes de
+# CoarseFundamental` garde ses deux cures.
+_HEADING_PREFIX_RE = re.compile(r"^\s{0,3}#{1,6}\s")
+_CAP_WORD_ASCII_RE = re.compile(r"\b[A-Z][a-z]{2,}\b")
+
 
 def _in_name_run(masked: str, start: int, match: str) -> bool:
     """True si `match` (capitalise) prolonge une suite de mots capitalises (G3)."""
@@ -281,11 +308,18 @@ def _cure_line(line: str, fr_context: bool = False) -> tuple[str, int]:
         filelike = any(
             any(c.isdigit() or c == "-" for c in w) and w.lower() in flat_target
             for w in _LABEL_WORD_RE.findall(_deaccent(label)))
-        if whole or filelike:
+        # (c) G4 (#30354) : le libelle est le TITRE d'une page anglaise
+        # (`[QCAlgorithm API Reference](https://...)`). Seul le LIBELLE est
+        # masque : la cible est masquee juste apres par `_LINK_TARGET_RE`.
+        title = _is_name_span(label)
+        if whole or filelike or title:
             masked_spans.append("[" + label + "]")
             ph_label = "\x00MS{}\x00".format(len(masked_spans) - 1)
-            masked_spans.append(target)
-            ph_target = "\x00MS{}\x00".format(len(masked_spans) - 1)
+            if whole or filelike:
+                masked_spans.append(target)
+                ph_target = "\x00MS{}\x00".format(len(masked_spans) - 1)
+            else:
+                ph_target = target
             return ph_label + ph_target
         return m.group(0)
 
@@ -298,6 +332,37 @@ def _cure_line(line: str, fr_context: bool = False) -> tuple[str, int]:
     # code (gras, tableau, puce). Masques AVANT les citations : ces tokens ne
     # portent pas de prose.
     masked = _IDENTIFIER_RE.sub(_mask, masked)
+
+    # G5 (#30354) : glose de traduction `mot (Mot)` -- seul le terme entre
+    # parentheses est masque, l'equivalent francais garde sa cure.
+    def _mask_gloss(m):
+        fr, gap, en = m.group(1), m.group(2), m.group(3)
+        if not fr[:1].islower() or not en[:1].isupper():
+            return m.group(0)
+        if _deaccent(fr).lower() != _deaccent(en).lower():
+            return m.group(0)
+        masked_spans.append("(" + en + ")")
+        return fr + gap + "\x00MS{}\x00".format(len(masked_spans) - 1)
+
+    masked = _GLOSS_RE.sub(_mask_gloss, masked)
+
+    # G6 (#30354) : dans un TITRE, l'element capitalise qui suit le dernier
+    # separateur `:` est le TERME nomme, pas de la prose.
+    if _HEADING_PREFIX_RE.match(masked):
+        colon = masked.rfind(":")
+        if colon != -1:
+            head, tail = masked[:colon + 1], masked[colon + 1:]
+
+            def _mask_title_term(m):
+                word = m.group(0)
+                if (_deaccent(word) == word
+                        and word.lower() in CONTEXTUAL_PAIRS):
+                    masked_spans.append(word)
+                    return "\x00MS{}\x00".format(len(masked_spans) - 1)
+                return word
+
+            masked = head + _CAP_WORD_ASCII_RE.sub(_mask_title_term, tail)
+
     # G2 (#30354) : span italique ou gras qui est un NOM/TITRE anglais.
     def _mask_name_span(m):
         if _is_name_span(m.group(0)):

@@ -1146,6 +1146,68 @@ class Test30354NameAndIdentifierGuards:
         assert "modèle" in cured
         assert "sélection" in cured
 
+    # -- G4/G5/G6 (#30354, tranche QC/Python) --------------------------------
+    # Les trois gardes fermees apres la restitution d'ai-01 : le fixer canonique
+    # RE-ACCENTUAIT les corrections faites a la main sur ces formes. Sans garde,
+    # `--apply` rejouait la sur-cure au premier passage.
+
+    def test_english_link_label_title_not_cured(self):
+        # G4 : libelle = titre d'une page de documentation anglaise.
+        line = ("- [QCAlgorithm API Reference]"
+                "(https://www.quantconnect.com/docs/v2/writing-algorithms/api-reference)")
+        cured, _ = rac._cure_line(line, fr_context=True)
+        assert "[QCAlgorithm API Reference]" in cured
+        assert "Référence" not in cured
+        assert "https://www.quantconnect.com/docs/v2/writing-algorithms/api-reference" in cured
+
+    def test_french_link_label_still_cured_g4(self):
+        # Contre-exemple de G4 : un mot-outil FR dans le libelle -> prose FR.
+        line = "Voir [le modele de selection](Infer-09-Model-Selection.ipynb)."
+        cured, _ = rac._cure_line(line, fr_context=True)
+        assert "modèle" in cured
+
+    def test_translation_gloss_keeps_english_term(self):
+        # G5 : `resolution (Resolution)` est le cas DISCRIMINANT -- `Resolution`
+        # est un cognat contextuel, donc sans garde la preuve FR de la cellule
+        # le cure en `Résolution` et la glose devient absurde.
+        line = "On choisit la résolution (Resolution) du carnet d'ordres."
+        cured, _ = rac._cure_line(line, fr_context=True)
+        assert "résolution (Resolution)" in cured
+
+    def test_translation_gloss_measured_on_qcpy05(self):
+        # G5 : formes mesurees dans la tranche (QC-Py-05, cellule 8).
+        line = "Classes d'actifs disponibles : crypto (Crypto) et forex (Forex)."
+        cured, _ = rac._cure_line(line, fr_context=True)
+        assert "crypto (Crypto)" in cured
+        assert "forex (Forex)" in cured
+
+    def test_gloss_guard_does_not_mask_prose_parenthesis(self):
+        # Contre-exemple de G5 : parenthese de prose, formes differentes.
+        line = "On reprend le modele (nouveau) pour la selection."
+        cured, _ = rac._cure_line(line, fr_context=True)
+        assert "modèle" in cured
+        assert "sélection" in cured
+
+    def test_heading_title_term_not_cured(self):
+        # G6 : extrait exact de QC-Py-05, titre du piege classique.
+        line = "### Piège classique : Resolution mismatch"
+        cured, _ = rac._cure_line(line, fr_context=True)
+        assert "Résolution" not in cured
+        assert "Resolution mismatch" in cured
+
+    def test_heading_french_head_still_cured(self):
+        # Contre-exemple de G6 : la tete du titre (avant le `:`) garde sa cure,
+        # extrait reel de QC-Py-05.
+        line = "### Proprietes de CoarseFundamental"
+        cured, _ = rac._cure_line(line, fr_context=True)
+        assert "Propriétés" in cured
+
+    def test_prose_bold_reference_still_cured(self):
+        # Contre-exemple de G6 : hors titre, la meme forme reste curee.
+        line = "> **Reference** : Voir le dossier de l'exemple complet."
+        cured, _ = rac._cure_line(line, fr_context=True)
+        assert "Référence" in cured
+
 # ---------------------------------------------------------------------------
 # #29162 -- cinquieme fournee du dictionnaire (residu mesure sur la serie
 # SemanticWeb, `SW-11c-GraphQuality-Python.ipynb` : 16 formes auto /
