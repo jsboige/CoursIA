@@ -15,6 +15,11 @@ Method (frozen on 2026-11-27, see issue #25773):
   image over a scale sweep, not an eyeball estimate.
 * Per pair: coverage (fraction of the frame occupied) per axis. Height is the
   primary axis, width the secondary one.
+* Width axis (corrected on 2026-12-03): the reference render is 4:3 and the
+  deck frame is 16:9, so the same figure at the same height share covers a
+  smaller share of the deck width. The reference width share is converted into
+  the deck frame before the comparison; the raw shares are kept in the report
+  (``ref_w_pct``, ``w_ratio_raw``).
 * Noise floor: a guard finding counts only beyond 1.4 px.
 """
 from __future__ import annotations
@@ -35,6 +40,7 @@ NOISE_PX = 1.4          # below this, a guard finding is rendering noise
 UNDER_RATIO = 0.85      # "under the reference" on an axis
 NCC_MIN = 0.5           # below this, the figure is not located in the reference
 REF_RENDER = (1500, 1125)
+DECK_FRAME = (1440, 811)  # Slidev frame at the 1440 x 900 viewport of the method
 GRID_COLS, GRID_ROWS = 40, 24
 INK_LUMA = 140.0        # Rec.601 luminance below which a pixel is ink
 INK_CELL_PCT = 3.0      # a grid cell is occupied beyond this ink share
@@ -65,6 +71,10 @@ def size_verdict(ref_w: float | None, ref_h: float | None, w_pct: float, h_pct: 
     ``MIEUX`` when one axis reaches the reference while the other stays at or
     above 85 %, ``EQUIVALENT`` otherwise, ``NON MESURE`` without a located
     reference.
+
+    The two reference shares must be expressed in the same frame as the
+    measured ones: ``ref_width_in_frame`` does it for the width axis, whose
+    reference is measured in the 4:3 render while the deck frame is 16:9.
     """
     if ref_w is None or ref_h is None:
         return VERDICT_UNMEASURED
@@ -410,6 +420,20 @@ def pct_of_frame(rect: Rect, frame: Rect) -> tuple[float, float]:
     return (round(100.0 * rect["w"] / frame["w"], 2), round(100.0 * rect["h"] / frame["h"], 2))
 
 
+def ref_width_in_frame(ref_w_pct: float | None, frame_w: float, frame_h: float,
+                       render: tuple[int, int] = REF_RENDER) -> float | None:
+    """Reference width share converted into the deck frame, at the same height share.
+
+    The reference render is 4:3 and the deck frame 16:9: the same figure at the
+    same height share covers a smaller share of the deck width (x 0.75). The
+    converted share is the one the reference figure would occupy in the deck
+    frame, the only share comparable with the measured ``w_pct``.
+    """
+    if ref_w_pct is None:
+        return None
+    return round(ref_w_pct * (frame_h / frame_w) / (render[1] / render[0]), 2)
+
+
 def analyze_images(images: list[dict], frame: Rect, matches: dict[str, dict],
                    captures: set[str]) -> list[dict]:
     """One row per rendered image: coverage per axis, reference, size verdict.
@@ -426,13 +450,17 @@ def analyze_images(images: list[dict], frame: Rect, matches: dict[str, dict],
         row = {"src": src, "w_pct": w_pct, "h_pct": h_pct, "rect": im["rect"],
                "ref_slide": m.get("ref_slide"), "shifted": bool(m.get("shifted")),
                "ncc": m.get("ncc"), "ref_w_pct": None, "ref_h_pct": None,
-               "w_ratio": None, "h_ratio": None, "slide_capture": capture}
+               "ref_w_frame_pct": None, "w_ratio": None, "w_ratio_raw": None,
+               "h_ratio": None, "slide_capture": capture}
         if m.get("found") and not capture:
+            ref_w_frame = ref_width_in_frame(m["ref_w_pct"], frame["w"], frame["h"])
             row.update(ref_w_pct=m["ref_w_pct"], ref_h_pct=m["ref_h_pct"],
-                       w_ratio=round(w_pct / m["ref_w_pct"], 3),
+                       ref_w_frame_pct=ref_w_frame,
+                       w_ratio_raw=round(w_pct / m["ref_w_pct"], 3),
+                       w_ratio=round(w_pct / ref_w_frame, 3),
                        h_ratio=round(h_pct / m["ref_h_pct"], 3))
-        row["size_verdict"] = size_verdict(row["ref_w_pct"], row["ref_h_pct"], w_pct, h_pct)
-        row["verdict"] = verdict(row["ref_w_pct"], row["ref_h_pct"], w_pct, h_pct,
+        row["size_verdict"] = size_verdict(row["ref_w_frame_pct"], row["ref_h_pct"], w_pct, h_pct)
+        row["verdict"] = verdict(row["ref_w_frame_pct"], row["ref_h_pct"], w_pct, h_pct,
                                  ncc=row["ncc"], named_defect=capture)
         rows.append(row)
     return rows
@@ -505,12 +533,13 @@ def pairs_markdown(pairs: list[dict]) -> str:
 
 
 def images_markdown(pairs: list[dict]) -> str:
-    lines = ["| slide | image | height % | width % | reference H x W % | ratio H / W | size verdict | verdict |",
-             "|---|---|---|---|---|---|---|---|"]
+    lines = ["| slide | image | height % | width % | reference H x W % (4:3) | reference W % in the deck frame | ratio H / W | size verdict | verdict |",
+             "|---|---|---|---|---|---|---|---|---|"]
     for p in pairs:
         for r in p["images"]:
             lines.append(f"| {p['slide']} | `{r['src']}` | {_fmt(r['h_pct'])} | {_fmt(r['w_pct'])} | "
                          f"{_fmt(r['ref_h_pct'])} x {_fmt(r['ref_w_pct'])} | "
+                         f"{_fmt(r.get('ref_w_frame_pct'))} | "
                          f"{_fmt(r['h_ratio'], 2)} / {_fmt(r['w_ratio'], 2)} | "
                          f"{r['size_verdict']} | {r['verdict']} |")
     return "\n".join(lines)
