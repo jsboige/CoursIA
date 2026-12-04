@@ -140,6 +140,51 @@ def test_sans_index_la_mesure_n_est_pas_faite():
         "source": "historique.json du tapis (PR effectives fusionnees)"}
 
 
+# --- la completude de l'historique : le chemin REEL de `main` (#29540, R3) ---
+
+def _historique(dossier: Path, complete: bool, par_issue=None) -> Path:
+    """Un historique v2 minimal : `remontee.complete` porte le signal."""
+    dossier.mkdir(parents=True, exist_ok=True)
+    (dossier / "historique.json").write_text(json.dumps({
+        "version": 2,
+        "remontee": {"complete": complete},
+        "par_issue": {str(k): v for k, v in (par_issue or {}).items()},
+    }), encoding="utf-8")
+    return dossier
+
+
+def test_sans_historique_la_mesure_n_est_pas_faite(tmp_path):
+    # Avant le correctif, l'index etait {} et `mesuree` disait vrai : toutes
+    # les visitees comptaient comme non avancees (mesure de la revue, R3).
+    assert vc.avancees_fusionnees(tmp_path) is None
+
+
+def test_une_remontee_incomplete_ne_fait_pas_une_mesure(tmp_path):
+    _historique(tmp_path, complete=False, par_issue={1: _fusion(3)})
+    assert vc.avancees_fusionnees(tmp_path) is None
+
+
+def test_une_remontee_complete_rend_l_index(tmp_path):
+    _historique(tmp_path, complete=True, par_issue={1: _fusion(3)})
+    assert vc.avancees_fusionnees(tmp_path) == {1: _fusion(3)}
+
+
+def test_le_bilan_dit_non_mesure_quand_l_historique_manque(tmp_path):
+    lec = lecture([issue(1)])
+    r = vc.bilan([_etat(1, visites=1)], lec, NOW,
+                 par_issue=vc.avancees_fusionnees(tmp_path))
+    assert r["avancee"]["mesuree"] is False
+    assert r["avancee"]["issues_indexees"] == 0
+
+
+def test_une_entree_de_cache_mal_formee_n_avance_pas_et_ne_leve_pas():
+    # R4 : une entree `dict` au lieu d'une liste faisait lever `KeyError: 0`.
+    lec = lecture([issue(1)])
+    assert vc.avancee(etat(lec, 1), lec, NOW, par_issue={1: {"date": 1}}) is None
+    r = vc.bilan([_etat(1, visites=1)], lec, NOW, par_issue={1: {"x": 1}})
+    assert r["visitees_non_avancees"] == 1  # sans preuve lue, jamais une exception
+
+
 # --- l'invariant du 16/11 ----------------------------------------------------
 
 def test_invariant_viole_et_respecte():
@@ -303,6 +348,40 @@ def test_main_rc1_invariant_viole(tmp_path, capsysbinary):
     assert code == 1
     assert r["invariant"]["viole"] and r["invariant"]["a_zero"] == [1]
     assert r["invariant"]["a_deux"] == [2]
+
+
+def test_main_dit_non_mesure_sans_historique(tmp_path, capsysbinary, monkeypatch):
+    # Le defaut de R3 etait dans le chemin REEL de `main` : l'index etait
+    # toujours fourni, donc `mesuree` disait vrai sur un historique absent.
+    monkeypatch.setenv("TAPIS_SIMPLE_DIR", str(tmp_path / "tapis"))
+    dossier = _dossier(tmp_path, [issue(1)])
+    code = vc.main(["--lecture", str(dossier), "--json"], run=_sans_reseau)
+    r = json.loads(capsysbinary.readouterr().out.decode("utf-8"))
+    assert code == 0
+    assert r["avancee"] == {"mesuree": False, "issues_indexees": 0,
+                            "source": "historique.json du tapis "
+                                      "(PR effectives fusionnees)"}
+
+
+def test_main_mesure_avec_un_historique_complet(tmp_path, capsysbinary, monkeypatch):
+    store = _historique(tmp_path / "tapis", complete=True, par_issue={1: _fusion(3)})
+    monkeypatch.setenv("TAPIS_SIMPLE_DIR", str(store))
+    dossier = _dossier(tmp_path, [issue(1)])
+    code = vc.main(["--lecture", str(dossier), "--json"], run=_sans_reseau)
+    r = json.loads(capsysbinary.readouterr().out.decode("utf-8"))
+    assert code == 0
+    assert r["avancee"]["mesuree"] is True
+    assert r["avancee"]["issues_indexees"] == 1
+
+
+def test_le_texte_dit_quand_les_avancees_ne_sont_pas_mesurees(tmp_path, capsysbinary,
+                                                              monkeypatch):
+    monkeypatch.setenv("TAPIS_SIMPLE_DIR", str(tmp_path / "tapis"))
+    dossier = _dossier(tmp_path, [issue(1)])
+    code = vc.main(["--lecture", str(dossier)], run=_sans_reseau)
+    out = capsysbinary.readouterr().out.decode("utf-8")
+    assert code == 0
+    assert "Avancees NON MESUREES" in out
 
 
 def test_main_rc1_urgence_urne_sans_visite(tmp_path, capsysbinary):

@@ -82,6 +82,35 @@ def _numero_lu(nd: object) -> int | None:
     return None
 
 
+def entree_lue(valeur: object) -> Sequence | None:
+    """Une entree du cache BIEN FORME, ou ``None``.
+
+    Le cache est ``{issue: [date de fusion, numero de PR]}`` : une sequence de
+    deux elements au moins, la date en texte ISO et le numero convertible en
+    entier. La doctrine du module -- ne pas lever sur une donnee qu'il ne
+    comprend pas -- ne valait que pour ``closingIssuesReferences``
+    (``_numero_lu``) ; la revue de la tranche T1 (#29540) a mesure qu'elle
+    manquait au cache : une entree ``dict`` a la place d'une liste faisait
+    lever ``KeyError: 0`` dans ``noter`` et dans le bilan de couverture.
+    ``ecrire_historique`` n'ecrit que des listes, mais ``lire_historique``
+    relit un fichier qu'il n'a pas ecrit.
+
+    Une entree illisible se lit donc comme ABSENTE : on ne sait pas ce qu'elle
+    dit, ce qui n'est pas la meme chose qu'une entree disant « aucune
+    avancee ». L'appelant retombe sur son propre defaut (attente depuis la
+    creation), sans exception.
+    """
+    if isinstance(valeur, (str, bytes)) or not isinstance(valeur, Sequence):
+        return None
+    if len(valeur) < 2 or not isinstance(valeur[0], str) or not valeur[0]:
+        return None
+    try:
+        int(valeur[1])
+    except (TypeError, ValueError):
+        return None
+    return valeur
+
+
 def noter(par_issue: dict[int, list], pr: Mapping) -> set[int]:
     """Range une PR dans le cache : pour chaque issue visee, la fusion la plus
     recente gagne. Rend les cibles enregistrees -- vide pour une PR non
@@ -92,7 +121,7 @@ def noter(par_issue: dict[int, list], pr: Mapping) -> set[int]:
         return set()
     cibles = cibles_de_pr(pr)
     for numero in cibles:
-        avant = par_issue.get(numero)
+        avant = entree_lue(par_issue.get(numero))
         if avant is None or quand > avant[0]:
             par_issue[numero] = [quand, int(pr["number"])]
     return cibles
@@ -110,13 +139,13 @@ def derniere_fusion(numero: int, par_issue: Mapping[int, Sequence],
     indirecte se lit sur la chaine des filles ouvertes, pas par remontee
     recursive dans un passe inconnu.
     """
-    entree = par_issue.get(numero)
+    entree = entree_lue(par_issue.get(numero))
     if not parents:
         return entree
     for fille, parent in parents.items():
         if parent != numero:
             continue
-        autre = par_issue.get(fille)
+        autre = entree_lue(par_issue.get(fille))
         if autre and (not entree or autre[0] > entree[0]):
             entree = autre
     return entree

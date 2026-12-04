@@ -48,6 +48,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from coordination import (
     gh_bulk,
+    service_effectif,
     tapis_equilibre,
     tapis_origami,
     tapis_rapide,
@@ -122,15 +123,26 @@ def parer_origami(etats_: list[Etat], lecture: gh_bulk.Lecture, *,
     return etat
 
 
-def avancees_fusionnees(dossier: Path | None = None) -> dict[int, list]:
+def avancees_fusionnees(dossier: Path | None = None) -> dict[int, list] | None:
     """Les PR effectives FUSIONNEES, par issue : ``par_issue`` de l'historique.
 
     C'est l'index que ``tapis_simple`` tient deja, en appliquant le canon
     ``service_effectif.cibles_de_pr`` aux PR fusionnees : ``{issue: [date de
-    fusion, numero de PR]}``. Un historique absent rend un index vide -- il se
-    lit alors comme « aucune avancee mesuree », jamais comme « rien n'a avance ».
+    fusion, numero de PR]}``.
+
+    ``None`` quand la remontee de l'historique n'est pas COMPLETE
+    (``remontee.complete`` faux : fichier absent, illisible, ou lecture
+    arretee avant le filigrane). C'est le signal que ``tapis_simple`` porte
+    deja (``historique_exact``) ; sans lui, ``main`` fournissait toujours un
+    dict -- vide sur un historique absent -- et le bilan disait
+    ``mesuree: vrai`` en comptant comme non avancees des issues dont la PR
+    avait pu fusionner avant le point d'arret de la remontee (mesure de la
+    revue #29540, R3). ``bilan`` rend ce ``None`` par ``mesuree: faux``.
     """
-    return tapis_simple.lire_historique(dossier or tapis_simple.store_dir())["par_issue"]
+    etat = tapis_simple.lire_historique(dossier or tapis_simple.store_dir())
+    if not (etat.get("remontee") or {}).get("complete"):
+        return None
+    return etat["par_issue"]
 
 
 def avancee(etat: Etat, lecture: gh_bulk.Lecture, maintenant: datetime,
@@ -162,8 +174,10 @@ def avancee(etat: Etat, lecture: gh_bulk.Lecture, maintenant: datetime,
     """
     if par_issue is None:
         return None
-    entree = par_issue.get(etat.numero)
-    if not entree:
+    # Une entree mal formee (dict, liste tronquee) se lit comme absente, par
+    # le canon du cache -- jamais une exception dans le bilan (revue R4).
+    entree = service_effectif.entree_lue(par_issue.get(etat.numero))
+    if entree is None:
         return None
     quand = _dt(entree[0])
     if quand is None or quand < maintenant - timedelta(days=jours):
@@ -279,7 +293,8 @@ def bilan(etats_: list[Etat], lecture: gh_bulk.Lecture, maintenant: datetime,
     ``par_issue`` est l'index des PR effectives fusionnees (canon #29540 T1) ;
     sans lui, rien n'est declare avance et ``avancee.mesuree`` dit FAUX dans le
     bilan : une liste vide se lit « aucune avancee mesuree », pas « rien n'a
-    avance ». ``main`` fournit toujours l'index lu dans l'historique du tapis.
+    avance ». ``main`` fournit l'index lu dans l'historique du tapis, et
+    ``None`` quand sa remontee n'est pas complete (``avancees_fusionnees``).
     """
     index = {} if par_issue is None else par_issue
     par_role = {r: {"issues": 0, "sans_visite": 0, "visitees_non_avancees": 0,
@@ -422,6 +437,11 @@ def _texte(r: dict, source: str) -> str:
     if len(r["autres"]) > LIMITE_LISTE:
         lignes.append(f"Autre role (motif non mappe) : ... et "
                       f"{len(r['autres']) - LIMITE_LISTE} autre(s)")
+    if not (r.get("avancee") or {}).get("mesuree"):
+        lignes.append("Avancees NON MESUREES : la remontee de l'historique du "
+                      "tapis n'est pas complete -- les « non avancees » ci-dessus "
+                      "sont des visites sans preuve lue, pas des visites sans "
+                      "service.")
     return "\n".join(lignes)
 
 

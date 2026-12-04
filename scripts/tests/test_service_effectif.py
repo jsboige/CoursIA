@@ -257,3 +257,38 @@ def test_attente_d_un_parent_porte_sur_la_fille():
     assert se.attente(issue(500), cache, FILLES) == (FUSION, 9001)
     # Sans la table des parents, le parent n'a rien recu.
     assert se.attente(issue(500), cache) == ("2026-10-01T00:00:00Z", None)
+
+
+# --- la forme du cache : une entree illisible se lit comme absente (R4) ------
+
+@pytest.mark.parametrize("valeur", [
+    {"date": FUSION, "pr": 9000},   # un dict a la place d'une liste
+    [FUSION],                      # liste tronquee
+    [FUSION, "pas-un-numero"],     # numero illisible
+    ["", 9000],                    # date vide
+    "2026-11-28T10:00:00Z",        # une chaine n'est pas une entree
+])
+def test_une_entree_mal_formee_est_lue_comme_absente(valeur):
+    assert se.entree_lue(valeur) is None
+
+
+def test_une_entree_bien_formee_est_rendue_telle_quelle():
+    assert se.entree_lue([FUSION, 9000]) == [FUSION, 9000]
+    assert se.entree_lue([FUSION, "9000"]) == [FUSION, "9000"]
+
+
+def test_noter_ecrit_sur_une_entree_mal_formee_sans_lever():
+    # Avant le correctif : `KeyError: 0` -- le cache n'etait pas relu par le
+    # canon qui l'ecrit (mesure de la revue #29540, R4).
+    cache: dict[int, list] = {500: {"date": "2020-01-01T00:00:00Z"}}
+    se.noter(cache, pr(9000, "Fix(x,#500): la sienne"))
+    assert cache[500] == [FUSION, 9000]
+
+
+def test_derniere_fusion_ignore_une_entree_mal_formee():
+    cache = {500: {"date": FUSION}, 501: [FUSION, 9001]}
+    assert se.derniere_fusion(500, cache) is None
+    assert se.attente(issue(500), cache) == ("2026-10-01T00:00:00Z", None)
+    # une fille illisible ne masque pas une entree lisible du parent
+    cache = {500: ["2026-11-01T10:00:00Z", 8000], 501: {"date": FUSION}}
+    assert se.derniere_fusion(500, cache, {501: 500}) == ["2026-11-01T10:00:00Z", 8000]
