@@ -2,7 +2,9 @@
 
 Fixtures are built by hand: no browser, no deck. The thresholds under test
 are the ones frozen on 2026-11-27 (issue #25773): 85 % under the reference,
-100 % on one axis for MIEUX, 1.4 px noise floor on both guards.
+100 % on one axis for MIEUX, 1.4 px noise floor on both guards. The width
+axis is corrected on 2026-12-03: the 4:3 reference width share is converted
+into the 16:9 deck frame before the comparison.
 """
 
 import numpy as np
@@ -21,6 +23,7 @@ from deck_parity_core import (
     ncc_map,
     overflow_findings,
     overlap_findings,
+    ref_width_in_frame,
     size_verdict,
     verdict,
     worst_verdict,
@@ -115,6 +118,61 @@ def test_analyze_pair_slide_verdict_and_named_defects():
     assert pair["images"][0]["ref_w_pct"] is None and pair["verdict"] == VERDICT_DEFECT
     # no rendered image: nothing to compare
     assert analyze_pair(1, 1, frame, [], {}, set(), [])["verdict"] == VERDICT_UNMEASURED
+
+
+# --------------------------------------------------------------------------
+# Width axis: the 4:3 reference converted into the 16:9 deck frame
+# --------------------------------------------------------------------------
+DECK_FRAME = (1440.0, 811.1)      # measured Slidev frame at the 1440 x 900 viewport
+REF_ASPECT = (0.50 * 1500) / (0.40 * 1125)   # pixel aspect of the reference figure 50 % x 40 %
+
+
+def _same_figure_in_the_deck_frame(height_share: float) -> tuple[dict, list[dict], dict]:
+    """The reference figure (50 % x 40 % of the render) at a given height share in the deck."""
+    frame = {"x": 0.0, "y": 44.4, "w": DECK_FRAME[0], "h": DECK_FRAME[1]}
+    h = height_share * frame["h"]
+    w = h * REF_ASPECT
+    images = [{"src": "fig.png", "rect": {"x": 100.0, "y": 100.0, "w": w, "h": h}}]
+    matches = {"fig.png": {"found": True, "ncc": 0.95, "ref_slide": "slide-01.png", "shifted": False,
+                           "ref_w_pct": 50.0, "ref_h_pct": 40.0}}
+    return frame, images, matches
+
+
+def test_ref_width_in_frame_converts_the_reference_share():
+    # same figure, same height share: the reference is 4:3, the deck frame 16:9
+    assert ref_width_in_frame(50.0, *DECK_FRAME) == pytest.approx(37.55, abs=0.01)
+    # a 4:3 reference in a 4:3 frame, a square reference in a square frame: identity
+    assert ref_width_in_frame(50.0, 1440.0, 1080.0) == pytest.approx(50.0)
+    assert ref_width_in_frame(50.0, 1000.0, 1000.0, (1000, 1000)) == pytest.approx(50.0)
+    assert ref_width_in_frame(None, *DECK_FRAME) is None
+
+
+def test_same_figure_at_reference_height_is_better_on_both_axes():
+    frame, images, matches = _same_figure_in_the_deck_frame(0.40)
+    row = analyze_pair(1, 1, frame, images, matches, set(), [])["images"][0]
+    assert row["w_pct"] == pytest.approx(37.55, abs=0.02) and row["h_pct"] == pytest.approx(40.0)
+    assert row["ref_w_frame_pct"] == pytest.approx(37.55, abs=0.01)
+    assert row["h_ratio"] == pytest.approx(1.0, abs=0.002)
+    assert row["w_ratio"] == pytest.approx(1.0, abs=0.005)
+    assert row["size_verdict"] == VERDICT_BETTER and row["verdict"] == VERDICT_BETTER
+    # the raw width shares compared directly read 0.75, under the 85 % threshold:
+    # the same figure judged EQUIVALENT by the rule as frozen on 2026-11-27
+    assert row["w_ratio_raw"] == pytest.approx(0.751, abs=0.002)
+    assert size_verdict(row["ref_w_pct"], row["ref_h_pct"], row["w_pct"], row["h_pct"]) == VERDICT_EQUIV
+
+
+def test_a_true_size_defect_stays_a_defect_after_the_conversion():
+    # the same figure at half the reference height: under on both axes
+    frame, images, matches = _same_figure_in_the_deck_frame(0.20)
+    row = analyze_pair(1, 1, frame, images, matches, set(), [])["images"][0]
+    assert row["h_ratio"] == pytest.approx(0.5, abs=0.005)
+    assert row["w_ratio"] == pytest.approx(0.5, abs=0.005)
+    assert row["verdict"] == VERDICT_DEFECT
+    # 90 % of the reference height: neither axis reaches it, neither is under 85 %
+    frame, images, matches = _same_figure_in_the_deck_frame(0.36)
+    row = analyze_pair(1, 1, frame, images, matches, set(), [])["images"][0]
+    assert row["w_ratio"] == pytest.approx(0.90, abs=0.005)
+    assert row["verdict"] == VERDICT_EQUIV
 
 
 # --------------------------------------------------------------------------
