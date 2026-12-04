@@ -68,7 +68,10 @@ flowchart BT
 | SW-11 | [SW-11-Python-KnowledgeGraphs](SW-11-Python-KnowledgeGraphs.ipynb) | Construire un graphe de connaissances complet (import CSV/JSON, kglab, OWLReady2) et l'interroger en SPARQL | 45 min | STANDARD |
 | SW-11 (C#) | [SW-11-CSharp-KnowledgeGraphs](SW-11-CSharp-KnowledgeGraphs.ipynb) | Le KG côté .NET : construction dotNetRDF, SPARQL, parcours BFS, qualité, centralité | 45 min | JUMEAU |
 | SW-11b | [SW-11b-Analyse-Graphe-Python](SW-11b-Analyse-Graphe-Python.ipynb) | Analyser un graphe de connaissances : conversion RDF vers NetworkX, rendus matplotlib et pyvis, sous-graphe filtré par SPARQL, mesures de centralité | 40 min | STANDARD |
-| SW-12 | [SW-12-GraphRAG-Python](SW-12-GraphRAG-Python.ipynb) | GraphRAG : extraction d'entités par LLM, communautés, RAG structuré anti-hallucination | 50 min | STANDARD |
+| SW-12 | [SW-12-GraphRAG-Python](SW-12-GraphRAG-Python.ipynb) | GraphRAG : le fil de la série — architecture du pipeline, exemple guidé complet sur un domaine libre et exercices de synthèse | 50 min | STANDARD |
+| SW-12b | [SW-12b-Extraction-LLM-et-Graphe-RDF-Python](SW-12b-Extraction-LLM-et-Graphe-RDF-Python.ipynb) | Extraction d'entités par LLM et construction du graphe RDF : triplets, URI, cache de sérialisation, évaluation contre un gold standard | 50 min | STANDARD |
+| SW-12c | [SW-12c-Interrogation-et-Evaluation-Python](SW-12c-Interrogation-et-Evaluation-Python.ipynb) | Interrogation augmentée par le graphe : sous-graphes, questions multi-hop, baseline TF-IDF et verdict par classe | 50 min | STANDARD |
+| SW-12d | [SW-12d-Communautes-et-Cles-API-Python](SW-12d-Communautes-et-Cles-API-Python.ipynb) | Détection de communautés par modularité gloutonne, approche Microsoft GraphRAG, gestion robuste des clés API | 40 min | STANDARD |
 | SW-13 | [SW-13-Reasoners-Python](SW-13-Reasoners-Python.ipynb) | Les raisonneurs OWL comparés (owlrl, HermiT, reasonable, Growl) : compromis et benchmarks | 45 min | STANDARD |
 | SW-13 (C#) | [SW-13-Reasoners-CSharp](SW-13-Reasoners-CSharp.ipynb) | Le raisonnement RDFS forward-chaining avec dotNetRDF | 40 min | JUMEAU |
 | SW-13 (Rust) | [SW-13-Reasoners-Rust](SW-13-Reasoners-Rust.ipynb) | Les raisonneurs OWL vus du côté Rust : deux raisonneurs OWL 2 RL, les crates `reasonable` et `growl`, mesurés sur les mêmes graphes (42 et 126 triplets inférés sur l'ontologie de test), le modèle d'axiomes `horned-owl`, un raisonneur OWL 2 DL (`rustdl`) sur un cas d'incohérence, et l'absence **nommée** de `owlrl` et HermiT — avec le graphe de l'exemple de classification rejoué à l'identique pour trancher la règle `cls-svf1` | 45 min | MIROIR |
@@ -81,7 +84,7 @@ flowchart BT
 | SW-16 (C#) | [SW-16-ProofCarryingOntologies-CSharp](SW-16-ProofCarryingOntologies-CSharp.ipynb) | Le même contrat en C# sur la seule BCL : checker découplé prouvé par scan IL, jambe réelle open-ontologies v1.4.0 invoquée par Process (SHA256 vérifié) | 50 min | JUMEAU |
 | Legacy | [RDF.Net-Legacy/RDF.Net](RDF.Net-Legacy/RDF.Net.ipynb) | Démonstration RDF.NET historique, antérieure à la double pile — archive de référence, non maintenue | — | ARCHIVE |
 
-**Durée totale** : ~10 h (parcours principal), ~4 h de plus (miroirs, jumeaux et extensions).
+**Durée totale du parcours** : celle du [catalogue du dépôt](../../../COURSE_CATALOG.generated.md), régénéré à chaque ajout de carnet ; ce README n'en garde pas de copie manuelle.
 
 > **Ce que vaut la colonne « Durée »** : une **estimation** de lecture guidée, pas une mesure — elle ne compte ni la préparation de l'environnement ni les reprises. Les carnets Rust y ajoutent la compilation Cargo du **premier** lancement des crates, qui n'est payée qu'une fois (cache Cargo ensuite). Pour SW-14, sur deux exécutions le 2026-11-30 en kernel evcxr : **3 min 13 s** et **3 min 25 s** pour la cellule d'installation (`oxigraph`, `oxrdf`, `oxttl`, `shacl`, `reasonable`), **4 min 8 s** et **5 min 6 s** pour le carnet entier, exécution comprise. C'est l'écart entre les 60 min annoncés et les 40 min du jumeau Python : le même contenu, plus la compilation.
 
@@ -123,17 +126,17 @@ Un **graphe de connaissances** intègre tout ce qui précède : SW-11 construit 
 
 *SW-11 (exemple guide 2) : même requête SPARQL rejouée sur les films de **Quentin Tarantino** — la taille des noeuds-films est **proportionnelle à la note** (`aggregateRating`), illustrant un enrichissement du graphe de base.*
 
-**GraphRAG** (SW-12) ferme la boucle avec les LLMs : extraction d'entités et de relations d'un corpus par LLM, construction du graphe, détection de communautés par modularité, puis interrogation augmentée — le sous-graphe extrait est injecté dans le prompt, la réponse s'appuie sur des faits structurés (RAG vectoriel vs RAG structuré, évalués sur neuf questions ; cache de l'extraction pour ne pas relancer le LLM).
+**GraphRAG** (SW-12 et accrétions SW-12b à SW-12d) ferme la boucle avec les LLMs. Le carnet de tête **SW-12** pose le fil — architecture du pipeline, exemple guidé complet sur un domaine libre, exercices de synthèse — et les trois carnets d'accretion traitent le pipeline en détail : **SW-12b** l'extraction d'entités et de relations par LLM et la construction du graphe RDF (le cache de l'extraction évite de relancer le LLM) ; **SW-12c** l'interrogation augmentée — le sous-graphe extrait est injecté dans le prompt, la réponse s'appuie sur des faits structurés (RAG vectoriel vs RAG structuré, évalués sur neuf questions) ; **SW-12d** la détection de communautés par modularité et la gestion robuste des clés API.
 
 **Figures — pipeline GraphRAG en action.**
 
-![Graphe orienté des entités extraites par LLM, noeuds colorés par type et arêtes étiquetées](assets/readme/sw12_graphrag_c18_o0.png)
+![Graphe orienté des entités extraites par LLM, noeuds colorés par type et arêtes étiquetées](assets/readme/sw12b_graphrag_c12_o0.png)
 
-*SW-12 (cellule 18) : **graphe orienté des entités extraites par LLM** (filmographie Nolan) — noeuds colorés par type d'entité **extrait** (Person / Movie / Organization / Award ; les types `Genre` et `Concept`, présents dans le vocabulaire `TYPE_MAP`, ne sont pas dessinés sur cette figure), arêtes orientées étiquetées par la relation extraite.*
+*SW-12b (section 4) : **graphe orienté des entités extraites par LLM** (filmographie Nolan) — noeuds colorés par type d'entité **extrait** (Person / Movie / Organization / Award ; les types `Genre` et `Concept`, présents dans le vocabulaire `TYPE_MAP`, ne sont pas dessinés sur cette figure), arêtes orientées étiquetées par la relation extraite.*
 
-![Communautés détectées par modularité gloutonne (networkx) sur le graphe non-dirigé](assets/readme/sw12_graphrag_c30_o1.png)
+![Communautés détectées par modularité gloutonne (networkx) sur le graphe non-dirigé](assets/readme/sw12d_graphrag_c7_o1.png)
 
-*SW-12 (cellule 30) : **détection de communautés par modularité gloutonne** (`networkx.algorithms.community.greedy_modularity_communities` sur le graphe non-dirigé) — chaque couleur = une communauté, partition des entités pour la synthèse multi-niveau.*
+*SW-12d (section 7) : **détection de communautés par modularité gloutonne** (`networkx.algorithms.community.greedy_modularity_communities` sur le graphe non-dirigé) — chaque couleur = une communauté, partition des entités pour la synthèse multi-niveau.*
 
 Enfin SW-13 compare les **raisonneurs OWL** (owlrl Python pur, HermiT via pont Java, reasonable en Rust, Growl en C) sur performance et intégration — le coût et le rendement de la couche logique :
 
