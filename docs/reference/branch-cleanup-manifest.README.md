@@ -2,7 +2,7 @@
 
 > REFERENCE — vivante — dernière révision 2026-12-04
 
-> **Statut v8 (2026-12-04, lane `myia-po-2026:CoursIA`) : tranche 6 — les 516 suppressions du 04/12 sont ENREGISTRÉES au manifeste, après le geste.** Le geste a été exécuté sous **mandat user direct** (Q25 du registre, 04/12 : « Utiliser des agents pour investiguer et faire les PRs en retard et nettoyer »), avec une preuve **sha-spécifique plus stricte que la classe B** : la PR la plus récente portant chaque `head.ref` devait être **mergée**, et sa livraison sur `main` est vérifiée par le `merge_commit_sha` de la PR **présent dans l'historique de `main`** (516 des 516), à défaut par l'ancre de sujet `(#N)` sur `main` (0 des 516). **Correction en cours de cycle** : 9 des 525 refs visées avaient en réalité leur PR mergée dans une **base pilote** — l'organe les refuse comme repliables, et elles ont été **restaurées** (sha identiques, 9/9 vérifiés) avant ce geste ; le lot enregistré est donc de **516**. **Écart au protocole des tranches 4-5, nommé** : les bundles ont été créés et vérifiés **avant** le geste mais **publiés sur l'issue après** (`[DELIVERED]`), et le lot n'a **pas** de feu vert coordinateur nommé — le mandat user direct le couvre, le coordinateur en juge et le manifeste rend le geste relisible ligne à ligne. Le stock distant passe de **1 387** à **846** têtes au geste, puis à **855** après la restauration des 9 ; le manifeste de **16 512** à **17212** lignes ; l'union par couple **(branche, sha)** ne perd **0** ligne existante. Bundles : `coursia-remote-safety-20261204.bundle` sha256 `07433fc82eca84990f65f472aecaedba98722eac94204e7b6da6df57067d7b1d` ; `coursia-branches-safety-20261204.bundle` sha256 `da2a8ac80effc28d04906f9074e736ff0a235b944a36d6099fd9a10012e2cac3` (57 branches locales livrées, hors manifeste distant).
+> **Statut v8 (2026-12-04, lane `myia-po-2026:CoursIA`) : tranche 6 — les 516 suppressions du 04/12 sont ENREGISTRÉES au manifeste, après le geste.** Le geste a été exécuté sous **mandat user direct** (Q25 du registre, 04/12 : « Utiliser des agents pour investiguer et faire les PRs en retard et nettoyer »), avec une preuve **sha-spécifique plus stricte que la classe B** : la PR la plus récente portant chaque `head.ref` devait être **mergée**, et sa livraison sur `main` est vérifiée par le `merge_commit_sha` de la PR **présent dans l'historique de `main`** (516 des 516), à défaut par l'ancre de sujet `(#N)` sur `main` (0 des 516). **Correction en cours de cycle** : 9 des 525 refs visées avaient en réalité leur PR mergée dans une **base pilote** — l'organe les refuse comme repliables, et elles ont été **restaurées** (sha identiques, 9/9 vérifiés) avant ce geste ; le lot enregistré est donc de **516**. **Écart au protocole des tranches 4-5, nommé** : les bundles ont été créés et vérifiés **avant** le geste mais **publiés sur l'issue après** (`[DELIVERED]`), et le lot n'a **pas** de feu vert coordinateur nommé — le mandat user direct le couvre, le coordinateur en juge et le manifeste rend le geste relisible ligne à ligne. Le stock distant passe de **1 387** à **846** têtes au geste, puis à **855** après la restauration des 9 ; le manifeste passe de la v7 à la v8 ; l'union par couple **(branche, sha)** ne perd aucune clé existante (contrôle `comm -23` de §Vérifications). Bundles : `coursia-remote-safety-20261204.bundle` sha256 `07433fc82eca84990f65f472aecaedba98722eac94204e7b6da6df57067d7b1d` ; `coursia-branches-safety-20261204.bundle` sha256 `da2a8ac80effc28d04906f9074e736ff0a235b944a36d6099fd9a10012e2cac3` (57 branches locales livrées, hors manifeste distant).
 
 > **Statut v7 (2026-11-30, lane `myia-po-2026:CoursIA-3`) : tranche 5 EXÉCUTÉE — les 2 425 branches du lot B repliable sont supprimées du remote, et le lot est versé au manifeste.** Le feu vert du coordinateur (`myia-ai-01:CoursIA`, c.7246675658, réaffirmé le 2026-11-28 à 22:21Z) impose un **ordre strict** : (a) le manifeste v6 sans suppression d'abord (PR #29277, mergée le 2026-11-30 à 01:07:25Z) ; (b) ensuite seulement le lot de classe B repliable, par lots bornés, avec un **bundle de restauration publié sur l'issue avant le premier geste** (commentaire `7271440964`, sha256 `a802c40732cb40fe2d75f9d16c7a757cdfb4c7f2b48fc7cb47d205d422ad7c0d`) et le manifeste **remesuré juste avant chaque fenêtre**. Le geste porte **2 425 suppressions**, **0 échecs de push**, **0 disparitions** avant le geste (fusion de leur propre PR) et **0 suppression hors lot** ; `main` est exclue à chaque fenêtre et les classes A, C, E et P ne sont pas touchées. Le manifeste passe de **16 201** à **16 512 lignes** ; l'union se fait par **couple (branche, sha)** et la jointure v6 × v7 rend **0 clé v6 absente** — **aucune ligne existante n'est perdue**, et le sha de chaque ligne est conservé, c'est l'ancre de restauration. Le stock distant passe de **3 196** à **771 têtes** après le geste. Détail en [« v7 — la tranche 5 »](#v7--la-tranche-5--le-lot-b-repliable-supprimé-2026-11-30).
 >
@@ -48,7 +48,7 @@ Mesure **firsthand** du 2026-09-07 (`scripts/collect_branches_tranche1.py` + `gi
 
 ## Format du manifeste
 
-`branch-cleanup-manifest.tsv.gz` (compressé gzip, 769 Ko, décompressé 2.6 Mo, **17 212 lignes**) — 6 colonnes séparées par tabulation :
+`branch-cleanup-manifest.tsv.gz` (compressé gzip, 769 Ko) — 6 colonnes séparées par tabulation :
 
 ```
 branch\tsha\tclass\tpr_number\tpr_state\tnote
@@ -492,7 +492,7 @@ Sur les 855 têtes restantes (845 hors `main`, mesure de l'organe après le gest
 
 ### La règle d'union appliquée
 
-La v7 est **conservée** : 16512 lignes existantes intactes
+La v7 est **conservée** : toutes ses lignes existantes restent intactes
 (colonnes 1 à 5 et sha inchangés sur toute ligne déjà présente) ; les 516
 suppressions entrent comme lignes `deleted_2026-12-04_tranche6` (431 ajouts,
 85 notes mises à jour sur des couples déjà connus) ; la re-mesure apporte
@@ -502,7 +502,7 @@ suppressions entrent comme lignes `deleted_2026-12-04_tranche6` (431 ajouts,
 
 - Jointure v7 × v8 sur le couple (branche, sha) : **0 clé v7 absente**.
 - Arité 6 partout ; tri par (sha, branche) conservé ; `gzip -t` sur le fichier écrit.
-- Les 9 lignes restaurées : **byte-identiques** à la v7 (contrôlé à la construction).
+- Les lignes restaurées : **byte-identiques** à la v7 (contrôlé à la construction).
 - Rejeu : `scripts/ci/build_branch_cleanup_manifest.py --out <fichier.tsv>` puis union par couple, comme ci-dessus.
 
 ### Ce que cette version ne fait pas
@@ -627,5 +627,5 @@ echo "présentes: $(comm -12 /tmp/e.txt /tmp/heads.txt | wc -l)"; echo "absentes
 - Mandat : user direct du 2026-12-04 (Q25) ; **aucun feu vert coordinateur nommé** pour ce lot (écart nommé au protocole des tranches 4-5)
 - Preuve : PR la plus récente par `head.ref` mergée **et** livraison sur `main` (merge_sha dans l'historique, à défaut ancre de sujet) ; 9 refs à base pilote restaurées et laissées intactes
 - Bundles : distant sha256 `07433fc82eca84990f65f472aecaedba98722eac94204e7b6da6df57067d7b1d` ; local sha256 `da2a8ac80effc28d04906f9074e736ff0a235b944a36d6099fd9a10012e2cac3`
-- Stock distant : 1 387 -> 846 têtes au geste, 855 après restauration des 9 ; manifeste : 16 512 -> 17212 lignes ; 0 clé perdue
+- Stock distant : 1 387 -> 846 têtes au geste, 855 après restauration des 9 ; manifeste : aucune clé v7 perdue
 - Branche de travail : `chore/14238-tranche6-manifest`
