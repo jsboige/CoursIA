@@ -106,6 +106,12 @@ on:
       # sans ce chemin, une PR qui ne touche que le harness n'executerait
       # jamais sa suite (le motif #10416 du bloc ArgumentAnalysis).
       - 'MyIA.AI.Notebooks/QuantConnect/projects/Portfolio-IBKR-Coinbase-Hybrid/paper_harness/**'
+      # #30077 : le module d'equite, son rapport et son test vivent sous
+      # cross-series/ et non sous scripts/** -- sans ces chemins, une PR qui ne
+      # touche qu'eux n'executerait jamais la suite (le motif #10416).
+      - 'MyIA.AI.Notebooks/cross-series/matching-cv/app/fairness.py'
+      - 'MyIA.AI.Notebooks/cross-series/matching-cv/scripts/fairness_report.py'
+      - 'MyIA.AI.Notebooks/cross-series/matching-cv/tests/unit/test_fairness.py'
       - 'MyIA.AI.Notebooks/ML/DataScienceWithAgents/01-Python-For-Data-Science/tests/**'
       - 'dotnet/GradeBookApp/**'
       # #21104 pli 0 Origami (mirror of the push path above).
@@ -942,6 +948,7 @@ jobs:
             MyIA.AI.Notebooks/QuantConnect/projects/Option-Wheel/tests \
             MyIA.AI.Notebooks/QuantConnect/projects/BitcoinRegimeGate-QC/tests \
             MyIA.AI.Notebooks/QuantConnect/projects/Portfolio-IBKR-Coinbase-Hybrid/paper_harness/tests \
+            MyIA.AI.Notebooks/cross-series/matching-cv/tests/unit/test_fairness.py \
             MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_bg_tree_lock.py \
             MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_prover_guards.py \
             MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_probe_verdict_absence.py \
