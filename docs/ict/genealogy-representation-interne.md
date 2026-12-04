@@ -1,3 +1,4 @@
+> REFERENCE — vivante — dernière révision 2026-12-01
 > REFERENCE — vivante — dernière révision 2026-11-25
 
 # ICT — 4e fil de lecture : le problème de la représentation interne (généalogie de `p̂`, ICT-10 → ICT-17)
@@ -63,7 +64,7 @@ L'audit GitHub cross-notebooks **ne trouve aucun transport formel** de `p̂` ver
 
 ### Garde-fou 2 — Le global workspace n'est PAS une version structurée de `p̂`
 
-[`ICT-24-WorkspaceIgnition-Python`](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-24-WorkspaceIgnition-Python.ipynb) (strate 5, axe Global Workspace Dehaene/Baars) mesure l'**opérateur `W_t`** — ce qui rend des composantes disponibles à d'autres mécanismes (décision, raisonnement, rapport, contrôle). `W_t` n'est **pas** `p̂` *structuré*. `p̂` = un *contenu* (représentation de la proie future) ; `W_t` = une *organisation de l'accès* (qui rend quoi disponible à quel mécanisme). Un contenu entre dans un workspace ; le workspace n'est pas ce contenu. La distinction est soulignée par la matrice de dissociations ([`docs/ict/dissociations-matrix.md`](dissociations-matrix.md)) : la dissociation `q_t` bon / `W_t` sélectif (pattern « bien représenté non globalement accessible », ICT-24) **est exactement le contraire** d'un workspace qui serait `p̂` structuré — c'est la preuve par dissociation que les deux grandeurs ne se réduisent pas l'une à l'autre.
+[`ICT-24-WorkspaceIgnition-Python`](../../MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-24-WorkspaceIgnition-Python.ipynb) (strate 5, axe Global Workspace Dehaene/Baars) mesure l'**opérateur `W_t`** — ce qui rend des composantes disponibles à d'autres mécanismes (décision, raisonnement, rapport, contrôle). `W_t` n'est **pas** `p̂` *structuré*. `p̂` = un *contenu* (représentation de la proie future) ; `W_t` = une *organisation de l'accès* (qui rend quoi disponible à quel mécanisme). Un contenu entre dans un workspace ; le workspace n'est pas ce contenu. La distinction est soulignée par la matrice de dissociations ([`docs/ict/dissociations-matrix.md`](dissociations-matrix.md)) : la dissociation `q_t` bon / `W_t` sélectif (pattern « bien représenté non globalement accessible », ICT-24) **est exactement le contraire** d'un workspace qui serait `p̂` structuré — c'est la preuve par dissociation que les deux grandeurs ne se réduisent pas l'une à l'autre.
 
 ## Lien avec les chantiers actifs
 

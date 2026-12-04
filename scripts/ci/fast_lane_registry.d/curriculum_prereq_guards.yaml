@@ -63,6 +63,7 @@ guards:
       - "scripts/curriculum/tests/test_generate_prereq_map.py"
       - "scripts/ci/fast_lane.py"
       - "scripts/ci/fast_lane_registry.py"
+      - "scripts/ci/fast_lane_registry.d/**"
     blocking: true
     absorbed: true
   -
@@ -89,4 +90,5 @@ guards:
       - "scripts/tests/test_curriculum_taxonomy_bridges.py"
       - "scripts/ci/fast_lane.py"
       - "scripts/ci/fast_lane_registry.py"
+      - "scripts/ci/fast_lane_registry.d/**"
     blocking: false

@@ -214,7 +214,8 @@ def _mark_captures(results: list[dict], deck: Path) -> None:
         for im in r["images"]:
             if core.is_slide_capture(deck / "images" / im["src"], render):
                 im["slide_capture"] = True
-                im.update(ref_w_pct=None, ref_h_pct=None, w_ratio=None, h_ratio=None,
+                im.update(ref_w_pct=None, ref_h_pct=None, ref_w_frame_pct=None,
+                          w_ratio=None, w_ratio_raw=None, h_ratio=None,
                           size_verdict=core.VERDICT_UNMEASURED, verdict=core.VERDICT_DEFECT)
         r["named_defects"] = [d for d in r["named_defects"] if d["guard"] != "slide-capture"] + [
             {"guard": "slide-capture", "subject": im["src"], "other": f"pptx {r['pptx']}",
@@ -226,12 +227,14 @@ def _mark_captures(results: list[dict], deck: Path) -> None:
 def build_report(base_url: str, deck: Path, raw: dict) -> dict:
     pairs = raw["pairs"]
     return {
-        "tool": "measure_deck_parity", "version": 1,
+        "tool": "measure_deck_parity", "version": 2,
         "generated_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
         "deck": str(deck), "base_url": base_url, "deck_total": raw["deck_total"],
         "constants": {"noise_px": core.NOISE_PX, "under_ratio": core.UNDER_RATIO,
                       "ncc_min": core.NCC_MIN, "grid": [core.GRID_COLS, core.GRID_ROWS],
-                      "ink_luma": core.INK_LUMA, "ink_cell_pct": core.INK_CELL_PCT},
+                      "ink_luma": core.INK_LUMA, "ink_cell_pct": core.INK_CELL_PCT,
+                      "ref_render": list(core.REF_RENDER), "deck_frame": list(core.DECK_FRAME),
+                      "width_in_frame": core.ref_width_in_frame(100.0, *core.DECK_FRAME)},
         "pairs": pairs, "incomplete": raw["incomplete"],
         "summary": core.summarize(pairs), "complete": not raw["incomplete"],
     }
@@ -262,6 +265,10 @@ def render_markdown(report: dict, diff: list[dict] | None) -> str:
         "",
         core.images_markdown(report["pairs"]),
         "",
+        "Reference sizes are measured in the 4:3 render (1500 x 1125). Their width share is "
+        "converted into the 16:9 deck frame at the same height share before the comparison: a "
+        "figure at the reference height and aspect reads 1.00 on both axes, where the raw width "
+        "ratio (kept in the JSON as `w_ratio_raw`) reads 0.75.",
         "## Vertical anchoring (bottom-half ink, 40 x 24 grid)",
         "",
         core.ink_markdown(report["pairs"]),

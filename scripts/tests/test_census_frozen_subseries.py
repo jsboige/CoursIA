@@ -42,6 +42,32 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "notebook_tools"
 
 import census_frozen_subseries as census  # noqa: E402
 
+
+def test_issues_sans_gh_sont_inconnues_et_non_vides(monkeypatch, tmp_path):
+    monkeypatch.setenv("PATH", str(tmp_path))
+    assert census.open_issues(tmp_path) == ([], False)
+
+
+def test_issues_vides_sont_une_mesure_valide(monkeypatch, tmp_path):
+    monkeypatch.setattr(census.subprocess, "run", lambda *a, **kw:
+                        subprocess.CompletedProcess(a, 0, "[]", ""))
+    assert census.open_issues(tmp_path) == ([], True)
+
+
+def test_plan_ignore_exemple_et_accepte_lien_avec_fragment():
+    famille = census.family_of(Path("Foo-07b-Thing.ipynb"))
+    membre = census.Member(path="Foo-07b-Thing.ipynb", accr="b", lang=None, concept="x")
+    exemple = "```md\n[exemple](Foo-07b-Thing.ipynb)\n```"
+    assert census.plan_in(exemple, famille, [membre]) == (False, None)
+    trouve, preuve = census.plan_in(exemple + "\n[leçon](Foo-07b-Thing.ipynb#exercice)", famille, [membre])
+    assert trouve and "#exercice" in preuve
+    assert census.plan_in('[x](Foo-07b-Thing.ipynb "titre")', famille, [membre])[0]
+    assert not census.plan_in('[x](https://example.org/Foo-07b-Thing.ipynb)', famille, [membre])[0]
+    assert not census.plan_in('~~~md\n| 07b | exemple |\n~~~', famille, [membre])[0]
+    assert not census.plan_in('~~~md\n~~~not-a-close\n| 07b | exemple |\n~~~  ', famille, [membre])[0]
+    assert not census.plan_in('    | 07b | code indente |', famille, [membre])[0]
+    assert census.plan_in('[x](https://[invalid)\n[ok](Foo-07b-Thing.ipynb)', famille, [membre])[0]
+
 SCRIPT = Path(__file__).resolve().parent.parent / "notebook_tools" / "census_frozen_subseries.py"
 
 #: Le "jour" du test : fixe, pour que l'anciennete soit deterministe.
