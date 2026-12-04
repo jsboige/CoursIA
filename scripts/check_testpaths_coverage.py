@@ -208,6 +208,16 @@ WORKFLOW_COVERAGE: dict[str, list[str]] = {
         # n'importe hypothesis, et la suite passe depuis la racine dans un
         # venv nu (155 tests, 1,9 s ; ib_insync installe par le job).
         "MyIA.AI.Notebooks/QuantConnect/projects/Portfolio-IBKR-Coinbase-Hybrid/paper_harness/tests",
+        # cross-series/matching-cv : le fichier d'equite seul (#30077), cable
+        # des DEUX cotes qui valent pour une cible fichier (bloc pytest litteral
+        # de ce workflow, ce dict) ; pytest.ini reste inchange, car une cible
+        # fichier ne couvre aucun testpath (cf. lignes qui ne gardent que les
+        # cibles-dossier). Le dossier tests/unit/ entier n'est PAS cable :
+        # quatre de ses modules importent chromadb, absent du pip install de ce
+        # job (4 erreurs de collection mesurees), et trois tests de
+        # test_matching_logics.py echouent deja sur main. Le fichier seul passe
+        # depuis la racine par tests/conftest.py : 27 tests verts en 0,69 s.
+        "MyIA.AI.Notebooks/cross-series/matching-cv/tests/unit/test_fairness.py",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_bg_tree_lock.py",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_prover_forensic_guards.py",
         "MyIA.AI.Notebooks/ML/DataScienceWithAgents/01-Python-For-Data-Science/tests",
@@ -261,6 +271,15 @@ WORKFLOW_COVERAGE: dict[str, list[str]] = {
         # cible-fichier jouee, le dir prosody_lab/tests (test_onset_chunk.py
         # seul, non joue) reste du ressort du volet A.
         "MyIA.AI.Notebooks/GenAI/Audio/04-Applications/v4/prosody_lab/test_bake_bank.py",
+        # #11556 : le temoin du canal de negociation de capacites (port
+        # Python cote agent contre implementation TypeScript du fork). Il
+        # vit dans notebooks/helpers/, hors de tout dir de tests joue par
+        # defaut : sans cible litterale, le ratchet inventaire #25366 T4 le
+        # signalait « non collecte » — NOUVEAU, donc rouge. Cable des deux
+        # cotes (bloc pytest partage + ce dict), jamais ajoute a la
+        # baseline de dette : hermetique (stdlib + pytest, zero reseau,
+        # zero appel au proxy), 20 tests verts mesures en local (0,09 s).
+        "MyIA.AI.Notebooks/GenAI/Vibe-Coding/Claudish/notebooks/helpers/test_claudish_needs.py",
         # agent_tests : le dict declarait deja test_bg_tree_lock.py et
         # test_prover_forensic_guards.py ; le run joue trois fichiers de plus.
         "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_prover_guards.py",
@@ -285,6 +304,16 @@ WORKFLOW_COVERAGE: dict[str, list[str]] = {
         # build propre (2 tests), hermetiques (lac factice en tmp_path,
         # verificateur substitute, zero reseau).
         "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_prover_persist_organ_refused.py",
+        # #29828 (T4) : l'index local des declarations Mathlib apporte son
+        # fichier de temoin. Hors du bloc pytest litteral, le ratchet
+        # inventaire #25366 T4 le signalait « non collecte » — NOUVEAU, donc
+        # rouge — et entrainait avec lui le temoin de meta
+        # `test_cli_ratchet_vert_sur_main_avec_baseline` (il exige rc 0 du
+        # garde sur l'arbre). Cable des deux cotes (bloc pytest partage +
+        # ce dict), jamais ajoute a la baseline de dette : hermetique
+        # (stdlib + pytest, zero reseau, zero appel lake/lean), 15 tests
+        # verts mesures en local (1,01 s).
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_mathlib_index.py",
         # Tests co-localises avec du code (gateway), motif test-cwd sans
         # testpath : ni dans pytest.ini ni dir, cibles-fichier seules.
         "MyIA.AI.Notebooks/GameTheory/gateway/test_openspiel_cfr_core.py",

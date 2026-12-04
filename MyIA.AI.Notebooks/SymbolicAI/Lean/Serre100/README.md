@@ -9,7 +9,7 @@ Le geste « distillation » : prendre un énoncé ou une construction centrale d
 | # | Notebook | Ce qu'on y apprend | Source / écho | Outil | Pour approfondir |
 |---|----------|-------------------|---------------|-------|-------------------|
 | 01 | [01-corps-finis-borne-hasse.ipynb](01-corps-finis-borne-hasse.ipynb) | Compter les points d'une courbe elliptique sur un corps fini, et mesurer la borne de Hasse-Weil qui les encadre | *A Course in Arithmetic* ch. 1-2 (et en fond, la borne de Hasse-Weil que Serre a tant maniée) | Python stdlib + matplotlib | [01b](#autour-de-01) |
-| 02 | [02-valeurs-zeta-multiples-finies.ipynb](02-valeurs-zeta-multiples-finies.ipynb) | Les valeurs zêta multiples finies : l'anneau des adèles du pauvre, où la parité et l'information réapparaissent couche par couche | Adèles et valeurs zêta multiples finies | Python stdlib | |
+| 02 | [02-valeurs-zeta-multiples-finies.ipynb](02-valeurs-zeta-multiples-finies.ipynb) | Les valeurs zêta multiples finies : l'anneau des adèles du pauvre, où la parité et l'information réapparaissent couche par couche ; **§ hors gel (2026-12-02, #29845)** : qualifier l'annonce « ζ(5) irrationnel » (AxiomMath, préprint) — congruence finie vs irrationalité réelle, exercice d'évaluation critique | Adèles et valeurs zêta multiples finies | Python stdlib | |
 | 03 | [03-cohomologie-cech-espaces-finis.ipynb](03-cohomologie-cech-espaces-finis.ipynb) | La cohomologie de Čech calculée sur des espaces topologiques finis : le pont Serre–Grothendieck | Pont Serre–Grothendieck : cohomologie de Čech calculée sur espaces finis | Python stdlib | |
 | 04 | [04-lemme-yoneda-categories-finies.ipynb](04-lemme-yoneda-categories-finies.ipynb) | Le lemme de Yoneda sur des catégories finies : la dualité comme calcul | Lemme de Yoneda calculé sur catégories finies | Python stdlib | |
 | 05 | [05-table-de-caracteres.ipynb](05-table-de-caracteres.ipynb) | La table de caractères comme squelette combinatoire d'un groupe fini | Tables de caractères — squelette combinatoire des groupes finis | Python stdlib | |
@@ -55,6 +55,8 @@ Pour qui vient de la géométrie algébrique ou de la théorie des nombres : 24 
 Les paliers 01b (Chevalley-Warning), 20b (les groupes abéliens finis) et 20c (la cohomologie de groupe) prolongent leur carnet mère sans le couper du parcours : ils vivent dans la section « Approfondissements », et la ligne mère y renvoie.
 
 Le carnet 03 (la cohomologie de Čech) appartient à la voie décorélée : il pointe vers le lac `Grothendieck` plutôt que vers celui-ci — voir plus bas.
+
+Le carnet 25 porte en outre le **palier P3** de la marche Galois (EPIC [#30001](https://github.com/jsboige/CoursIA/issues/30001)) : ses sections 6 et 7 réalisent neuf groupes comme groupes de Galois sur ℚ — de `C₃` à `S₅`, la colonne « résoluble » coupant entre `S₄` et `A₅` sur la frontière d'Abel–Ruffini — puis ouvrent sur le dixième témoin, `M₂₃`, traité par le lac [`Galois/`](../Galois/README.md).
 
 ## Approfondissements
 
