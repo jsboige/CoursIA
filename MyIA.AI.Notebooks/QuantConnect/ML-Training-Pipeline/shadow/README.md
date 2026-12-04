@@ -235,6 +235,14 @@ python scripts/league_local_series.py etf-rotation --end <fin exclue> \
 python scripts/league_relegation.py --traces-root <dossier des traces> --json mesure.json
 ```
 
+## Coût fixe d'un nœud par poche
+
+`scripts/league_fixed_cost.py` ajoute à la mesure précédente le coût fixe annuel de l'hébergement d'une poche, un nœud par algorithme. Le capital s'exprime en multiples R du coût annuel d'un nœud : le script ne lit et n'écrit aucun montant. Il rend la courbe de diversification d'un panier tiré au hasard, le nombre de poches qui maximise le Sharpe net à chaque R, le seuil R_10 au-delà duquel un panier de dix poches perd au plus 0,10 de Sharpe à ses coûts fixes, et l'écart avec un seul algorithme composite qui porte toutes les poches sur un nœud. Protocole et grille de lecture pré-inscrits dans #30494 ; résultats dans le body de la PR qui a livré le script.
+
+```bash
+python scripts/league_fixed_cost.py --traces-root <dossier des traces> --json mesure.json
+```
+
 ## Cadence
 
 Un passage par mois, à la première séance du mois. Chaque passage est une PR qui ne touche que `passes.csv`. Elle cite la sortie de `validate` et le dossier des séries.
