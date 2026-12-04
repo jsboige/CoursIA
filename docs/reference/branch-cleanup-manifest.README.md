@@ -50,7 +50,7 @@ Mesure **firsthand** du 2026-09-07 (`scripts/collect_branches_tranche1.py` + `gi
 
 ## Format du manifeste
 
-`branch-cleanup-manifest.tsv.gz` (compressé gzip, 780 Ko à la v9) — 6 colonnes séparées par tabulation :
+`branch-cleanup-manifest.tsv.gz` (compressé gzip, 780 Ko, décompressé 2.6 Mo) — 6 colonnes séparées par tabulation :
 
 ```
 branch\tsha\tclass\tpr_number\tpr_state\tnote
@@ -718,7 +718,9 @@ gunzip -c docs/reference/branch-cleanup-manifest.tsv.gz | awk -F'\t' '$6 ~ /^orp
 gzip -t docs/reference/branch-cleanup-manifest.tsv.gz
 gunzip -c docs/reference/branch-cleanup-manifest.tsv.gz | awk -F'\t' 'NF!=6{bad++} END{print bad+0}'   # 0
 
-# 4. Seule la colonne 6 a bougé, et sur exactement 170 lignes (v8 = tête de #30385) :
+# 4. Seule la colonne 6 a bougé, et sur exactement 170 lignes (v8 = tête de #30385 ;
+#    au moment de la fusion de `main` dans la branche, le manifeste de `main` portait
+#    le même blob, 8122d74bf53e) :
 git show 65a0c412de:docs/reference/branch-cleanup-manifest.tsv.gz | gunzip | cut -f1-5 | sort > /tmp/v8.c15
 gunzip -c docs/reference/branch-cleanup-manifest.tsv.gz | cut -f1-5 | sort > /tmp/v9.c15
 cmp /tmp/v8.c15 /tmp/v9.c15 && echo "colonnes 1-5 identiques"
@@ -745,9 +747,10 @@ python scripts/ci/measure_branch_cleanup_l576.py --repo-dir . --from-json /tmp/l
 - Elle ne lit **pas** la classe C (416 lignes `closed_unmerged`) : ce sera la
   tranche 8, même organe.
 - Elle ne réécrit aucune note hors les 170 lignes lues.
-- Elle ne retargète pas #30385 : le versement se fait sur la v8, et
-  `pr-gate.yml` ne tire que sur une base `main` — la jambe naîtra après
-  retarget ou merge (vacuité connue d'une PR empilée).
+- Elle s'est construite empilée sur #30385 (manifeste v8). Depuis la fusion de
+  celle-ci, la PR est à base `main` : le versement porte sur le manifeste v8,
+  byte-identique à celui de `main`, et la jambe `pr-gate.yml` est due à la tête
+  — elle ne l'était pas tant que la base était une branche.
 
 ## Pourquoi versionner ce manifeste
 
@@ -875,5 +878,5 @@ echo "présentes: $(comm -12 /tmp/e.txt /tmp/heads.txt | wc -l)"; echo "absentes
 - Preuve : quatre ancres, dont l'identité de contenu (égalité de ligne entière, égalité de sujet) et la livraison par `merge_commit_sha` ancêtre de `main` ; les 170 mesures chiffrées sont dans `branch-cleanup-manifest.verdicts.json`, bloc `lecture_l576_classe_e_2026-12-04`, écrit par l'organe (`--verdicts-json`)
 - Re-mesure après durcissement des ancres 4b et 4c (première lecture par inclusion) : 0 verdict changé sur 170, 40 ratios déplacés d'au plus 4,1 points, 9 comptages de sujets corrigés
 - Versement : 170 notes remplacées, 17 042 lignes intactes, 0 ligne sans correspondance ; colonnes 1-5 et sha inchangés ; union des clés (branche, sha) inchangée
-- Empile sur : #30385 (manifeste v8) — `pr-gate.yml` ne tire que sur une base `main` ; la jambe naîtra après retarget ou merge
+- Empile sur : #30385 (manifeste v8), fusionnée depuis — la PR est à base `main`, la jambe `pr-gate.yml` est due à la tête
 - Branche de travail : `chore/14238-tranche7-classe-e-l576`
