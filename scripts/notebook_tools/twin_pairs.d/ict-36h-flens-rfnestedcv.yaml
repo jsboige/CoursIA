@@ -1,7 +1,7 @@
 - name: "ICT-36h FLens RFNestedCV"
   family: ICT-Series
-  python: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-36h-FLens-RFNestedCV-Python.ipynb
-  csharp: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-36h-FLens-RFNestedCV-CSharp.ipynb
+  python: MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36h-FLens-RFNestedCV-Python.ipynb
+  csharp: MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36h-FLens-RFNestedCV-CSharp.ipynb
   parity_level: semantic
   known_differences:
     - "2026-11-25 (myia-po-2023:CoursIA) : jumeau C# ecrit en BCL pure -- ni scikit-learn ni NumPy, aucun paquet NuGet. Le terrain synthetique (AR(1) par region, gradient anterieur-posterieur, dimension de Higuchi, complexite de Lempel-Ziv binarisee a la mediane) est reimplemente a la main, avec un generateur SplitMix64 + Box-Muller a la place du PCG64 de NumPy : les valeurs ne sont pas comparables chiffre a chiffre, et le carnet le declare dans son en-tete."
