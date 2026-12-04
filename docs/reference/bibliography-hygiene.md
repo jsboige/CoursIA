@@ -1,6 +1,6 @@
 # Bibliographie IA partagée
 
-> REFERENCE — vivante — dernière révision 2026-11-11
+> REFERENCE — vivante — dernière révision 2026-12-04
 
 ## Source canonique
 
