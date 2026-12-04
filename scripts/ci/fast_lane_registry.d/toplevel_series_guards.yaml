@@ -5,7 +5,7 @@ guards:
     name: "toplevel-series-guard"
     argv: ["python", "scripts/ci/check_toplevel_series.py", "--diff", "{base_ref}...HEAD"]
     source: "native"
-    paths: ["MyIA.AI.Notebooks/**", "scripts/ci/check_toplevel_series.py", "scripts/ci/toplevel_series_allowlist.txt", "scripts/ci/tests/test_check_toplevel_series.py", "scripts/ci/fast_lane.py", "scripts/ci/fast_lane_registry.py"]
+    paths: ["MyIA.AI.Notebooks/**", "scripts/ci/check_toplevel_series.py", "scripts/ci/toplevel_series_allowlist.txt", "scripts/ci/tests/test_check_toplevel_series.py", "scripts/ci/fast_lane.py", "scripts/ci/fast_lane_registry.py", "scripts/ci/fast_lane_registry.d/**"]
     blocking: true
     needs_base: true
     diff_bounded: true
