@@ -343,7 +343,13 @@ def test_decoupe_identique_a_count_slidev_slides() -> None:
 def test_arbre_reel_sans_reference_cassee() -> None:
     census = ip.recenser(REPO / "slides", REPO / ip.DECLARATIONS)
     lignes = census["lignes"]
-    assert len(lignes) > 600
+    # Plancher recale sur l'arbre mesure : #30190 (deck 02, cinq diapositives remises
+    # dans le cadre) a retire 4 references d'images sans regenerer le census -- la page
+    # et la table commitees ont garde 4 lignes perimees, et l'arbre mesure est tombe a
+    # 599 images referencees (605 au 2026-11-28, #28995). La derive reste detectee par
+    # test_page_et_table_commitees_sont_a_jour ; ce plancher garde le filet contre une
+    # regeneration qui perdrait une masse d'images.
+    assert len(lignes) >= 599
     assert census["non_resolues"] == []
     assert census["distantes"] == []
     assert not any(l.porteur == ip.PORTEUR_INCONNU for l in lignes)
