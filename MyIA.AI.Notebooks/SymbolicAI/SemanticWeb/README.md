@@ -4,9 +4,9 @@
 
 <!-- CATALOG-STATUS
 series: SymbolicAI-SemanticWeb
-pedagogical_count: 33
-breakdown: SemanticWeb=33
-maturity: BETA=31, ALPHA=2
+pedagogical_count: 37
+breakdown: SemanticWeb=37
+maturity: BETA=35, ALPHA=2
 -->
 
 Le Web Sémantique est la promesse d'un Web où les machines comprennent la signification des données, pas seulement leur syntaxe. RDF, SPARQL, OWL, SHACL : ces standards du W3C définissent un langage commun pour décrire, interroger, valider et raisonner sur des graphes de connaissances. Cette série vous mène des fondations (.NET C# avec dotNetRDF) aux applications modernes (Python avec rdflib, pySHACL, GraphRAG), en passant par les ontologies, les données liées et les standards émergents (RDF 1.2, JSON-LD 1.1).
@@ -51,8 +51,8 @@ flowchart BT
 | SW-03 (Rust) | [SW-03-GraphOperations-Rust](SW-03-GraphOperations-Rust.ipynb) | Les mêmes opérations de graphes avec les crates oxigraph (oxrdf, oxttl, oxrdfxml) — streaming natif et listes RDF à la main | 50 min | MIROIR |
 | SW-04 | [SW-04-SPARQL-CSharp](SW-04-SPARQL-CSharp.ipynb) | SPARQL : SELECT, FILTER, jointures implicites, OPTIONAL, UNION, ORDER BY / LIMIT | 45 min | FONDATION |
 | SW-04 (Py) | [SW-04-SPARQL-Python](SW-04-SPARQL-Python.ipynb) | SPARQL avec rdflib | 45 min | MIROIR |
-| SW-05 | [SW-05-LinkedData-CSharp](SW-05-LinkedData-CSharp.ipynb) | Les endpoints publics DBpedia et Wikidata, le client SPARQL distant, les requêtes fédérées avec SERVICE | 50 min | FONDATION |
-| SW-05 (Py) | [SW-05-LinkedData-Python](SW-05-LinkedData-Python.ipynb) | DBpedia / Wikidata avec SPARQLWrapper | 50 min | MIROIR |
+| SW-05 | [SW-05-LinkedData-CSharp](SW-05-LinkedData-CSharp.ipynb) | Les endpoints publics DBpedia et Wikidata, le client SPARQL distant, les requêtes fédérées avec SERVICE, le catalogue public français en DCAT | 50 min | FONDATION |
+| SW-05 (Py) | [SW-05-LinkedData-Python](SW-05-LinkedData-Python.ipynb) | DBpedia / Wikidata avec SPARQLWrapper, catalogue DCAT de data.europa.eu | 50 min | MIROIR |
 | SW-06 | [SW-06-RDFS-CSharp](SW-06-RDFS-CSharp.ipynb) | Le vocabulaire RDFS, les hiérarchies de classes, l'inférence et sa matérialisation | 40 min | FONDATION |
 | SW-06 (Py) | [SW-06-RDFS-Python](SW-06-RDFS-Python.ipynb) | RDFS avec rdflib / owlrl | 40 min | MIROIR |
 | SW-07 | [SW-07-OWL-CSharp](SW-07-OWL-CSharp.ipynb) | OWL 2 et ses profils (EL, QL, RL), les constructeurs logiques, les restrictions, le raisonnement | 50 min | FONDATION |
@@ -65,24 +65,32 @@ flowchart BT
 | SW-10 | [SW-10-RDFStar-Python](SW-10-RDFStar-Python.ipynb) | RDF-Star : quoted triples, provenance, confiance — et la réification classique qui la remplace sous rdflib | 45 min | STANDARD |
 | SW-10 (C#) | [SW-10-RDFStar-CSharp](SW-10-RDFStar-CSharp.ipynb) | La réification, les annotations de confiance et les graphes nommés avec dotNetRDF | 40 min | JUMEAU |
 | SW-10 (Rust) | [SW-10-RDFStar-Rust](SW-10-RDFStar-Rust.ipynb) | La même matière avec la famille oxigraph (oxrdf, oxttl, oxrdfxml, oxjsonld) et un moteur SPARQL en mémoire (`oxigraph::Store`) — quoted triples derrière la feature `rdf-12`, réification et graphes nommés en attendant | 45 min | MIROIR |
-| SW-11 | [SW-11-Python-KnowledgeGraphs](SW-11-Python-KnowledgeGraphs.ipynb) | Construire un graphe de connaissances complet (import CSV/JSON, kglab, OWLReady2), le visualiser (NetworkX, pyvis) | 55 min | STANDARD |
+| SW-11 | [SW-11-Python-KnowledgeGraphs](SW-11-Python-KnowledgeGraphs.ipynb) | Construire un graphe de connaissances complet (import CSV/JSON, kglab, OWLReady2) et l'interroger en SPARQL | 45 min | STANDARD |
 | SW-11 (C#) | [SW-11-CSharp-KnowledgeGraphs](SW-11-CSharp-KnowledgeGraphs.ipynb) | Le KG côté .NET : construction dotNetRDF, SPARQL, parcours BFS, qualité, centralité | 45 min | JUMEAU |
-| SW-12 | [SW-12-GraphRAG-Python](SW-12-GraphRAG-Python.ipynb) | GraphRAG : extraction d'entités par LLM, communautés, RAG structuré anti-hallucination | 50 min | STANDARD |
+| SW-11b | [SW-11b-Analyse-Graphe-Python](SW-11b-Analyse-Graphe-Python.ipynb) | Analyser un graphe de connaissances : conversion RDF vers NetworkX, rendus matplotlib et pyvis, sous-graphe filtré par SPARQL, mesures de centralité | 40 min | STANDARD |
+| SW-12 | [SW-12-GraphRAG-Python](SW-12-GraphRAG-Python.ipynb) | GraphRAG : le fil de la série — architecture du pipeline, exemple guidé complet sur un domaine libre et exercices de synthèse | 50 min | STANDARD |
+| SW-12b | [SW-12b-Extraction-LLM-et-Graphe-RDF-Python](SW-12b-Extraction-LLM-et-Graphe-RDF-Python.ipynb) | Extraction d'entités par LLM et construction du graphe RDF : triplets, URI, cache de sérialisation, évaluation contre un gold standard | 50 min | STANDARD |
+| SW-12c | [SW-12c-Interrogation-et-Evaluation-Python](SW-12c-Interrogation-et-Evaluation-Python.ipynb) | Interrogation augmentée par le graphe : sous-graphes, questions multi-hop, baseline TF-IDF et verdict par classe | 50 min | STANDARD |
+| SW-12d | [SW-12d-Communautes-et-Cles-API-Python](SW-12d-Communautes-et-Cles-API-Python.ipynb) | Détection de communautés par modularité gloutonne, approche Microsoft GraphRAG, gestion robuste des clés API | 40 min | STANDARD |
 | SW-13 | [SW-13-Reasoners-Python](SW-13-Reasoners-Python.ipynb) | Les raisonneurs OWL comparés (owlrl, HermiT, reasonable, Growl) : compromis et benchmarks | 45 min | STANDARD |
 | SW-13 (C#) | [SW-13-Reasoners-CSharp](SW-13-Reasoners-CSharp.ipynb) | Le raisonnement RDFS forward-chaining avec dotNetRDF | 40 min | JUMEAU |
+| SW-13 (Rust) | [SW-13-Reasoners-Rust](SW-13-Reasoners-Rust.ipynb) | Les raisonneurs OWL vus du côté Rust : deux raisonneurs OWL 2 RL, les crates `reasonable` et `growl`, mesurés sur les mêmes graphes (42 et 126 triplets inférés sur l'ontologie de test), le modèle d'axiomes `horned-owl`, un raisonneur OWL 2 DL (`rustdl`) sur un cas d'incohérence, et l'absence **nommée** de `owlrl` et HermiT — avec le graphe de l'exemple de classification rejoué à l'identique pour trancher la règle `cls-svf1` | 45 min | MIROIR |
 | SW-14 | [SW-14-Coup-Ontologique-Python](SW-14-Coup-Ontologique-Python.ipynb) | Étendre un vocabulaire comme diff de graphe : le juge SHACL, le delta owlrl, la provenance par réification | 40 min | EXTENSION |
 | SW-14 (C#) | [SW-14-Coup-Ontologique-CSharp](SW-14-Coup-Ontologique-CSharp.ipynb) | Le même geste en dotNetRDF, avec OWL-RL via Python.NET (recette Linux de préparation du pont incluse) | 90 min | EXTENSION |
+| SW-14 (Rust) | [SW-14-Coup-Ontologique-Rust](SW-14-Coup-Ontologique-Rust.ipynb) | Le même geste avec les crates de l'écosystème Cargo : `oxrdf`, `shacl`, `reasonable`, `oxigraph` | 60 min | MIROIR |
 | SW-15 | [SW-15-Coup-Argumentatif-Python](SW-15-Coup-Argumentatif-Python.ipynb) | Greffer un graphe d'argumentation AIF : le coup bascule l'extension grounded de Dung | 45 min | EXTENSION |
 | SW-15 (C#) | [SW-15-Coup-Argumentatif-CSharp](SW-15-Coup-Argumentatif-CSharp.ipynb) | Le coup argumentatif en dotNetRDF : SHACL natif, fermeture OWL-RL via le pont Python.NET, bascule de Dung calculee en C# | 90 min | EXTENSION |
 | SW-16 | [SW-16-ProofCarryingOntologies-Python](SW-16-ProofCarryingOntologies-Python.ipynb) | Le certificat d'inférence : une conclusion vérifiable par un checker indépendant | 50 min | EXTENSION |
 | SW-16 (C#) | [SW-16-ProofCarryingOntologies-CSharp](SW-16-ProofCarryingOntologies-CSharp.ipynb) | Le même contrat en C# sur la seule BCL : checker découplé prouvé par scan IL, jambe réelle open-ontologies v1.4.0 invoquée par Process (SHA256 vérifié) | 50 min | JUMEAU |
 | Legacy | [RDF.Net-Legacy/RDF.Net](RDF.Net-Legacy/RDF.Net.ipynb) | Démonstration RDF.NET historique, antérieure à la double pile — archive de référence, non maintenue | — | ARCHIVE |
 
-**Durée totale** : ~10 h (parcours principal), ~4 h de plus (miroirs, jumeaux et extensions).
+**Durée totale du parcours** : celle du [catalogue du dépôt](../../../COURSE_CATALOG.generated.md), régénéré à chaque ajout de carnet ; ce README n'en garde pas de copie manuelle.
+
+> **Ce que vaut la colonne « Durée »** : une **estimation** de lecture guidée, pas une mesure — elle ne compte ni la préparation de l'environnement ni les reprises. Les carnets Rust y ajoutent la compilation Cargo du **premier** lancement des crates, qui n'est payée qu'une fois (cache Cargo ensuite). Pour SW-14, sur deux exécutions le 2026-11-30 en kernel evcxr : **3 min 13 s** et **3 min 25 s** pour la cellule d'installation (`oxigraph`, `oxrdf`, `oxttl`, `shacl`, `reasonable`), **4 min 8 s** et **5 min 6 s** pour le carnet entier, exécution comprise. C'est l'écart entre les 60 min annoncés et les 40 min du jumeau Python : le même contenu, plus la compilation.
 
 > **Parité .NET ⇄ Python** : la double pile est un choix pédagogique assumé de la série — un même raisonnement rendu par deux runtimes (dotNetRDF côté C# typé, rdflib côté Python expressif), la parité devenant un objet d'étude en soi. Les jumeaux C# sont comptés dans le `pedagogical_count` de la sous-série ; les statuts du tableau les distinguent des carnets d'origine.
 
-Le dossier porte aussi : `data/` (ontologies et fixtures de test : `animals.ttl`, `university.owl`, `pizza.owl`, shapes SHACL, exemples SPARQL), `assets/readme/` (figures de ce README), `movie_kg_interactive.html` (livrable interactif pyvis du SW-11) et `RDF.Net-Legacy/` (l'archive). Pour le format RDF actuel, voir SW-2.
+Le dossier porte aussi : `data/` (ontologies et fixtures de test : `animals.ttl`, `university.owl`, `pizza.owl`, shapes SHACL, exemples SPARQL), `assets/readme/` (figures de ce README), `movie_kg_interactive.html` (livrable interactif pyvis du SW-11b) et `RDF.Net-Legacy/` (l'archive). Pour le format RDF actuel, voir SW-2.
 
 ## Parcours d'apprentissage
 
@@ -106,29 +114,29 @@ Trois standards récents, pile principale Python avec jumeaux C# :
 
 ### Étape 4 : graphes de connaissances et IA (SW-11 à SW-13)
 
-Un **graphe de connaissances** intègre tout ce qui précède : SW-11 construit un KG complet depuis des données brutes (import CSV/JSON, kglab, raisonnement HermiT) jusqu'à la visualisation interactive (pyvis) ; le jumeau C# y ajoute parcours BFS, métriques de qualité et centralité de degré.
+Un **graphe de connaissances** intègre tout ce qui précède : SW-11 construit un KG complet depuis des données brutes (import CSV/JSON, kglab, raisonnement HermiT) et l'interroge en SPARQL ; SW-11b en tire l'analyse — conversion du RDF en graphe NetworkX, rendus statique et interactif, sous-graphe filtré par SPARQL, mesures de centralité ; le jumeau C# y ajoute parcours BFS, métriques de qualité et centralité de degré.
 
-**Figures — sous-graphes RDF interrogés en SPARQL.** `SW-11-Python-KnowledgeGraphs.ipynb` construit un graphe RDF (vocabulaire `schema.org`), l'interroge en SPARQL (`UNION` sur `actor` / `genre` / `director`) et visualise le sous-graphe filtré par réalisateur — la brique élémentaire d'un KG opérationnel :
+**Figures — sous-graphes RDF interrogés en SPARQL.** `SW-11b-Analyse-Graphe-Python.ipynb` construit un graphe RDF (vocabulaire `schema.org`), l'interroge en SPARQL (`UNION` sur `actor` / `genre` / `director`) et visualise le sous-graphe filtré par réalisateur — la brique élémentaire d'un KG opérationnel :
 
 ![Sous-graphe RDF filtré par réalisateur (Christopher Nolan) — graphe orienté schema.org Movie](assets/readme/sw11_kg_c46_o0.png)
 
-*SW-11 : sous-graphe orienté filtré par SPARQL sur les films de **Christopher Nolan** (cellule 46) — noeuds colorés par type (Film / Personne / Genre), arêtes orientées étiquetées par relation (`director`, `actor`, `genre`).*
+*SW-11b (section 2.3) : sous-graphe orienté filtré par SPARQL sur les films de **Christopher Nolan** — noeuds colorés par type (Film / Personne / Genre), arêtes orientées étiquetées par relation (`director`, `actor`, `genre`).*
 
-![Sous-graphe RDF filtré par réalisateur (Quentin Tarantino, Exercice 2)](assets/readme/sw11_kg_c71_o0.png)
+![Sous-graphe RDF filtré par réalisateur (Quentin Tarantino, exemple guide 2)](assets/readme/sw11_kg_c71_o0.png)
 
-*SW-11 (Exercice 2, cellule 71) : même requête SPARQL rejouée sur les films de **Quentin Tarantino** — la taille des noeuds-films est **proportionnelle à la note** (`aggregateRating`), illustrant un enrichissement du graphe de base.*
+*SW-11 (exemple guide 2) : même requête SPARQL rejouée sur les films de **Quentin Tarantino** — la taille des noeuds-films est **proportionnelle à la note** (`aggregateRating`), illustrant un enrichissement du graphe de base.*
 
-**GraphRAG** (SW-12) ferme la boucle avec les LLMs : extraction d'entités et de relations d'un corpus par LLM, construction du graphe, détection de communautés par modularité, puis interrogation augmentée — le sous-graphe extrait est injecté dans le prompt, la réponse s'appuie sur des faits structurés (RAG vectoriel vs RAG structuré, évalués sur neuf questions ; cache de l'extraction pour ne pas relancer le LLM).
+**GraphRAG** (SW-12 et accrétions SW-12b à SW-12d) ferme la boucle avec les LLMs. Le carnet de tête **SW-12** pose le fil — architecture du pipeline, exemple guidé complet sur un domaine libre, exercices de synthèse — et les trois carnets d'accretion traitent le pipeline en détail : **SW-12b** l'extraction d'entités et de relations par LLM et la construction du graphe RDF (le cache de l'extraction évite de relancer le LLM) ; **SW-12c** l'interrogation augmentée — le sous-graphe extrait est injecté dans le prompt, la réponse s'appuie sur des faits structurés (RAG vectoriel vs RAG structuré, évalués sur neuf questions) ; **SW-12d** la détection de communautés par modularité et la gestion robuste des clés API.
 
 **Figures — pipeline GraphRAG en action.**
 
-![Graphe orienté des entités extraites par LLM, noeuds colorés par type et arêtes étiquetées](assets/readme/sw12_graphrag_c18_o0.png)
+![Graphe orienté des entités extraites par LLM, noeuds colorés par type et arêtes étiquetées](assets/readme/sw12b_graphrag_c12_o0.png)
 
-*SW-12 (cellule 18) : **graphe orienté des entités extraites par LLM** (filmographie Nolan) — noeuds colorés par type d'entité **extrait** (Person / Movie / Organization / Award ; les types `Genre` et `Concept`, présents dans le vocabulaire `TYPE_MAP`, ne sont pas dessinés sur cette figure), arêtes orientées étiquetées par la relation extraite.*
+*SW-12b (section 4) : **graphe orienté des entités extraites par LLM** (filmographie Nolan) — noeuds colorés par type d'entité **extrait** (Person / Movie / Organization / Award ; les types `Genre` et `Concept`, présents dans le vocabulaire `TYPE_MAP`, ne sont pas dessinés sur cette figure), arêtes orientées étiquetées par la relation extraite.*
 
-![Communautés détectées par modularité gloutonne (networkx) sur le graphe non-dirigé](assets/readme/sw12_graphrag_c30_o1.png)
+![Communautés détectées par modularité gloutonne (networkx) sur le graphe non-dirigé](assets/readme/sw12d_graphrag_c7_o1.png)
 
-*SW-12 (cellule 30) : **détection de communautés par modularité gloutonne** (`networkx.algorithms.community.greedy_modularity_communities` sur le graphe non-dirigé) — chaque couleur = une communauté, partition des entités pour la synthèse multi-niveau.*
+*SW-12d (section 7) : **détection de communautés par modularité gloutonne** (`networkx.algorithms.community.greedy_modularity_communities` sur le graphe non-dirigé) — chaque couleur = une communauté, partition des entités pour la synthèse multi-niveau.*
 
 Enfin SW-13 compare les **raisonneurs OWL** (owlrl Python pur, HermiT via pont Java, reasonable en Rust, Growl en C) sur performance et intégration — le coût et le rendement de la couche logique :
 
@@ -140,11 +148,14 @@ Enfin SW-13 compare les **raisonneurs OWL** (owlrl Python pur, HermiT via pont J
 
 *SW-13 (cellule 52) : **diagramme en barres du nombre de triples inférés** par raisonneur (Y = nombre de triples, profil OWL 2 RL) — comparaison du rendement de l'inférence entre raisonneurs, pas une matérialisation des triples eux-mêmes.*
 
+Le jumeau Rust ajoute la contre-face : là où le carnet Python compare `owlrl`, HermiT, `reasonable` et Growl entre eux — Growl y étant déclaré non disponible — le carnet Rust travaille avec ce que l'écosystème Cargo fournit réellement. Deux raisonneurs OWL 2 RL, les crates `reasonable` et `growl` (un raisonneur écrit en SLOP et compilé en C, qui exige donc `gcc` ou `clang`), sont mesurés sur le même graphe : sur l'ontologie de test, `reasonable` infère 42 triplets et `growl` 126, dont 24 communs ; sur la Pizza Ontology complète, 934 contre 5188. Un modèle d'axiomes, `horned-owl`, complète le tableau, et un raisonneur OWL 2 DL, la crate `rustdl`, tranche un cas d'incohérence que les deux raisonneurs RL traitent autrement : `reasonable` signale le conflit et poursuit, `growl` refuse le graphe, `rustdl` répond vrai ou faux par saturation. Ce qui n'existe pas dans Cargo est **nommé** : ni `owlrl`, ni HermiT. Le carnet rejoue par ailleurs le graphe de l'exemple de classification automatique du jumeau Python à l'identique, ce qui permet de trancher une question restée ouverte côté Python : la règle `cls-svf1` est-elle impliquée ? La mesure répond oui pour les deux raisonneurs RL — ils dérivent la classification attendue, et un contre-exemple à topping modifié montre que la réponse négative, elle, était la bonne.
+
 ### Étape 5 : extensions — composer les standards (SW-14 à SW-16)
 
 La trilogie finale compose les gestes de la série autour d'un même objet :
 
 - **SW-14, le coup ontologique** : étendre le vocabulaire d'une ontologie jouet (bibliothèque) comme **diff de graphe exécutable** — OWL déclare, SHACL juge l'admissibilité du coup (contrôle négatif à l'appui : une extension rejetée doit produire un rapport de violation), owlrl mesure le delta d'inférences (le **coup nul** est un résultat, pas un échec), la réification RDF + PROV attribue l'auteur. Le jumeau C# rejoue le pipeline en dotNetRDF avec OWL-RL via Python.NET.
+- **SW-14, version Rust** : le jumeau Rust reprend le même fil cellule à cellule, un moteur Cargo par geste — `oxrdf` pour le modèle, la crate `shacl` pour le verdict, `reasonable` pour la fermeture OWL 2 RL, `oxigraph` pour la requête de provenance. Il retrouve les mêmes verdicts (conforme en cas A, `ex:ebook2` en défaut sur `ex:format` en cas B), le même coup nul et le même compte de provenance (26 puis 32 triplets). Les fermetures ne se comptent pas d'un moteur à l'autre : 32 et 43 triplets ici, contre 174 et 196 avec `owlrl`. Le carnet mesure l'écart et l'explique au lieu de le masquer ; `reasonable` ne dérive pas `ex:Book rdfs:subClassOf owl:Thing`, et le coup nul affirme donc un autre triplet déjà présent dans la fermeture.
 - **SW-15, le coup argumentatif** : le même geste transplanté sur un **graphe d'argumentation AIF** (ontologie Argumentum du dépôt) — le débat porte sur l'adoption de la classe `Ebook` elle-même, et le coup **bascule l'extension grounded de Dung** de `{RA4}` à `{RA3, RA5}` : l'attaque du coup réhabilite l'argument du pilote.
 - **SW-16, les proof-carrying ontologies** : chaque conclusion de raisonneur s'accompagne d'un **certificat** qu'un checker **indépendant** accepte ou rejette (règle connue, substitution unique, prémisses disponibles dans l'ordre, claim atteint) ; cinq familles de forges rejetées nommément démontrent que le checker mord. La jambe réelle invoque le binaire open-ontologies v1.4.0 (moteur Rust, SHA256 vérifié) sur la fixture `data/pizza.owl` — 1 944 triplets, 258 dérivations `rdfs11` — et le théorème de *soundness* du checker Lean 4 est cité, pas rejoué. Vérifier ne coûte que lire : pas de point fixe, pas de raisonnement.
 
@@ -178,6 +189,12 @@ La **provenance des assertions** reste une limite écrite des certificats du SW-
 
 - Python 3.10+
 - `pip install -r requirements.txt`
+
+### Pour le jumeau Rust du SW-14
+
+- Le noyau Jupyter `rust` (evcxr) : `cargo install evcxr_jupyter`, puis `evcxr_jupyter --install`
+- Une chaîne Cargo (les crates se compilent à la première exécution de la cellule de dépendances)
+- `reasonable` se déclare avec `features = ["rdf-12"]`, sans quoi son noyau avorte au premier appel
 
 ### Pour SW-12 (GraphRAG)
 

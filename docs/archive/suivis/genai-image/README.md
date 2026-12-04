@@ -38,7 +38,7 @@ genai-image/
 ├── phase-12b-tests/             # ✨ Tests génération workflows
 ├── phase-12c-architecture/      # ✨ Architecture workflows pédagogiques
 ├── phase-13a-bridge/            # ✨ Bridge Python ComfyUI (Complété)
-└── phase-30-validation-sanctuarisation-docker-qwen/  # ✨ Validation et Sanctuarisation Docker Qwen (Complété)
+└── phase-30-qwen-docker/  # ✨ Validation et Sanctuarisation Docker Qwen (Complété)
 
 ---
 
@@ -64,7 +64,7 @@ genai-image/
 - Tests validation Docker
 - Déploiement standalone fonctionnel
 
-**Documentation** : [phase-30-validation-sanctuarisation-docker-qwen/](phase-30-validation-sanctuarisation-docker-qwen/)
+**Documentation** : [phase-30-qwen-docker/](phase-30-qwen-docker/)
 **Synthèse** : [`SYNTHESE_FINALE_PHASE_30_EXHAUSTIVITE.md`](SYNTHESE_FINALE_PHASE_30_EXHAUSTIVITE.md)
 
 ---

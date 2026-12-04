@@ -33,7 +33,25 @@ needs user sign-off; this is the mechanism that the rule will call):
     Defaut 2 (local time wearing a `Z` suffix) is impossible by construction.
 
   - **--release [--note "..."]**: post a `[RELEASED]` comment, closing the
-    active claim of this lane on the issue.
+    active claim of this lane on the issue. It ALWAYS posts the simple
+    hand-back marker, and NEVER the delivery one (#28873).
+
+  - **--deliver "<PR#>"**: post a `[DELIVERED] lane <machine:workspace> -- PR #N`
+    comment, the attestation that the substance of the grain is carried by that
+    PR. It is an EXPLICIT, NAMED gesture: the release path never posts it.
+    The marker is state-bound: while the PR stays OPEN the lane keeps an
+    active claim on the issue (it blocks cross-lane claims, and it is the
+    bound the LOCKED verdict reads), and once the PR reaches MERGED on main
+    the claim becomes `locked: True` -- reopening the issue then needs an
+    `[OVERRIDE]`.
+    Without a `paths:` clause the marker arms the WHOLE issue (epic-wide):
+    that is why the release path must not choose it on the lane's behalf. A
+    lane that stops, or that delivers, has two distinct gestures --
+    `--release` (the hand-back) and `--deliver <PR>` (the delivery). The
+    first is the common case; the second names the PR it attests to.
+    Measured on #16231 (comment 7213719654): a `--release` had posted
+    `[DELIVERED] … -- PR #N` without a clause, and the issue stayed locked
+    to a lane that had just handed it back.
 
   - **--paths PATH [PATH ...]** (path mode, #9959): given one or more file
     paths/globs, list the OPEN PRs whose `files[]` intersect any of them and
@@ -111,6 +129,8 @@ from pathlib import Path
 from grain_tag import extract_lane, lane_marker_residues
 from claim_cap_advice import cap_action_line, open_daughters
 from pr_catalogue import est_catalogue
+# Predicat de discrimination levee B.0 / arbitrage de claim (#30136).
+from lift_grammar import est_levee_b0
 
 # Provenance Git des tetes de PR (#21436) -- see scripts/pr_provenance.py.
 import pr_provenance
@@ -808,6 +828,14 @@ def _parse_claim_events(comment: dict,
         else:
             action = "close"
         paths = _extract_paths_clause(line) if line else None
+        # #30136 -- une `[OVERRIDE]` de LEVEE B.0 n'est pas un acte de claim :
+        # lue comme un arbitrage epic-wide, elle verrouillait toute la surface
+        # aux autres lanes (5 PRs ouvertes bloquees au 03/12). Le predicat
+        # (`scripts/lift_grammar.py`) est fail-CLOSED : sans preuve (surface
+        # PR + absence de clause `paths:` + forme de levee dans la tete), le
+        # marqueur reste un arbitrage et son effet est conserve.
+        if marker in _OVERRIDE and est_levee_b0(masked_body, url, paths):
+            continue
         # #12320 -- [DELIVERED] carries an optional `PR #N` reference on the
         # same marker line. Parse it here so downstream consumers (the JSON
         # summary, future v2 conditional logic) can read the PR number without
@@ -5631,12 +5659,15 @@ def epic_visit_cap(payload: dict, *, now: datetime | None = None,
     return verdict
 
 
-def _qualification_grain(payload: dict, my_lane: str, now: datetime | None = None,
-                         chemins: list[str] | None = None) -> tuple[str, str] | None:
+def _qualification_grain(payload: dict, my_lane: str, now: datetime | None = None) -> tuple[str, str] | None:
     """Shim : la qualification du grain est portee par `coordination.tapis_qualification_fil`
-    (module dedie) ; `chemins` = les `--paths` de l'appelant, lus par la remise de main (#28899)."""
+    (module dedie).
+
+    Les `--paths` de l'appelant n'y entrent PLUS : la seule regle de la
+    qualification qui les lisait -- la remise de main, bornee a sa clause
+    `paths:` (#28899) -- est retiree le 30/11 (#27726)."""
     from coordination import tapis_qualification_fil  # import tardif : pas de cycle
-    return tapis_qualification_fil.qualification_grain(payload, my_lane, now, chemins)
+    return tapis_qualification_fil.qualification_grain(payload, my_lane, now)
 
 
 def _run_check(payload: dict, my_lane: str, stale_threshold=None,
@@ -5709,7 +5740,7 @@ def _run_check(payload: dict, my_lane: str, stale_threshold=None,
     # qualification n'est ni reclame ni edite. La decision vient du meme
     # organe que le tirage (`tapis_rapide.etats`), applique au FIL COMPLET
     # que cette lecture a deja rendu -- pas d'appel reseau supplementaire.
-    code_motif = _qualification_grain(payload, my_lane, now, my_paths)
+    code_motif = _qualification_grain(payload, my_lane, now)
     if code_motif:
         code, motif = code_motif
         print(f"[QUALIFICATION] {code} : {motif} -- grain non qualifie : "
@@ -5874,6 +5905,9 @@ def _run_check(payload: dict, my_lane: str, stale_threshold=None,
     # `my_scope` garde le perimetre livre pour la confrontation aux claims des
     # autres lanes : seule la jambe PR-ouverte change de perimetre.
     open_pr_scope = _open_pr_leg_scope(my_paths, mine)
+    # #29837 -- le perimetre LARGE du claim actif, pour un conflit nomme
+    # (information) quand un `--paths` explicite a restreint la jambe.
+    wide_scope = _open_pr_leg_wide_scope(my_paths, mine)
     if (check_open_pr_paths and mine is not None and mine.get("locked")
             and mine.get("paths")):
         print(
@@ -5885,10 +5919,17 @@ def _run_check(payload: dict, my_lane: str, stale_threshold=None,
             file=sys.stderr,
         )
     open_pr_collisions: list[PathCollision] = []
+    wide_collisions: list[PathCollision] = []
     if check_open_pr_paths and open_pr_scope:
         try:
             open_pr_collisions, _own = _compute_open_pr_collisions(
                 open_pr_scope, my_lane)
+            if wide_scope:
+                # #29837 -- la liste des PRs ouvertes est memoisee en
+                # processus : cette seconde lecture ne coute pas un appel
+                # `gh` de plus.
+                wide_collisions, _own_wide = _compute_open_pr_collisions(
+                    wide_scope, my_lane)
         except OpenPrsIncompleteError as exc:
             # #21742 -- l'enumeration des PRs ouvertes n'a pas pu etre
             # completee : ce CLEAR ne dit rien des PRs OUVERTES, comme le
@@ -6057,6 +6098,19 @@ def _run_check(payload: dict, my_lane: str, stale_threshold=None,
         try:
             implicit_occupation = _find_open_prs_referencing_issue(
                 int(payload["number"]), my_lane)
+            # c0180: on an issue-level request scoped to concrete paths, an
+            # occupying PR only blocks when its changed files intersect that
+            # declared scope. Unknown/empty path data remains conservative.
+            if my_paths:
+                filtered_occupation = []
+                for finding in implicit_occupation:
+                    files = finding.get("files")
+                    if not isinstance(files, list) or not files:
+                        filtered_occupation.append(finding)
+                        continue
+                    if any(_path_matches(path, my_paths) for path in files):
+                        filtered_occupation.append(finding)
+                implicit_occupation = filtered_occupation
             if mine is not None:
                 # #26751 -- la lane appelante detient son claim : le filtre
                 # chronologique ne vaut que pour une PR dont le tag de lane est
@@ -6550,6 +6604,13 @@ def _run_check(payload: dict, my_lane: str, stale_threshold=None,
         # le claim propre est une tranche livree et mergee : sans cette cle,
         # un `open_pr_collisions: []` ne dit pas sur quels chemins il porte.
         "open_pr_scope": open_pr_scope,
+        # #29837 -- le perimetre LARGE du claim actif, et les conflits
+        # detectes la-dessus : ils sont NOMMES (stderr), pas bloquants.
+        # Sans ces deux cles, un `open_pr_collisions: []` ne dirait pas que
+        # la jambe a ete restreinte a l'intention immediate.
+        "open_pr_wide_scope": wide_scope,
+        "open_pr_wide_collisions": [
+            _serialise_path_collision(c) for c in wide_collisions],
         # #14300 -- the IMPLICIT leg's finding, same single-report contract
         # as open_pr_collisions above. Non-empty routes the verdict below
         # to `IMPLICIT` at exit 3 -- distinct from claim-BLOCKED (exit 1)
@@ -6910,6 +6971,25 @@ def _run_check(payload: dict, my_lane: str, stale_threshold=None,
         # historiquement liee.
         print("\n".join(lines), file=sys.stderr)
         return 2
+    # #29837 -- le conflit HORS `--paths` est NOMME, pas bloquant : la jambe
+    # PR-ouverte est restreinte a l'intention immediate (les `--paths` de
+    # l'appel), mais la lane doit voir qu'une PR d'une autre lane touche un
+    # fichier qu'elle revendique encore dans son claim actif.
+    if wide_collisions:
+        lines = [
+            f"\nINFO: {len(wide_collisions)} PR(s) ouverte(s) d'autres lanes "
+            f"touchent des fichiers de VOTRE claim actif, HORS des `--paths` "
+            f"de cet appel. La jambe PR-ouverte est restreinte a vos "
+            f"`--paths` (intention immediate de la tranche, #29837) : ce "
+            f"conflit n'est PAS un blocage, mais il est a surveiller.",
+            "",
+        ]
+        for c in wide_collisions:
+            lines.append(
+                f"  - #{c.number} lane={c.lane or 'UNREADABLE'} "
+                f"head={c.headRefName} files=[{', '.join(c.files)}] -- {c.title}"
+            )
+        print("\n".join(lines), file=sys.stderr)
     # #14300 -- IMPLICIT: an OPEN PR of another lane references this issue
     # while no [CLAIMED] marker exists. Distinct verdict by mandate: the
     # occupation is real (code is already pushed on the other lane's
@@ -7898,11 +7978,52 @@ def _open_pr_leg_scope(
     `locked` : le travail est en vol, son perimetre reste confronte.
 
     Rend None quand il ne reste aucun chemin : la jambe est alors sans objet.
+
+    #29837 -- un `--paths` EXPLICITE exprime l'intention IMMEDIATE de la
+    tranche : il RESTREINT la jambe PR-ouverte a lui-meme. L'union avec la
+    clause `paths:` du claim actif (introduite par #18341) elargissait le
+    perimetre demande : une PR d'une autre lane sur un fichier DU claim mais
+    HORS `--paths` bloquait l'appel, alors que le chemin demande etait
+    libre. Mesure (2026-12-01, issue #29837) : reproduction sur #29608,
+    `rc=2` et `BLOCKED` citant #29539 et #29629, dont aucun des deux
+    fichiers n'etait dans le `--paths` demande.
+
+    La portee LARGE n'est pas perdue : `_open_pr_leg_wide_scope` la rend
+    pour un conflit NOMME (information, pas blocage), et la jambe
+    claim-vs-claim continue de confronter le claim de la lane aux claims
+    ACTIFS des autres lanes -- l'autre lane reste bloquee de son cote.
     """
     mine_paths = (mine.get("paths") if mine else None) or []
     if mine is not None and mine.get("locked"):
         mine_paths = []
-    return list(dict.fromkeys((my_paths or []) + list(mine_paths))) or None
+    if my_paths:
+        # `--paths` explicite : la jambe ne porte QUE sur lui.
+        return list(dict.fromkeys(my_paths))
+    return list(dict.fromkeys(mine_paths)) or None
+
+
+def _open_pr_leg_wide_scope(
+    my_paths: list[str] | None,
+    mine: ClaimEvent | None,
+) -> list[str] | None:
+    """Perimetre LARGE du claim actif, pour un conflit NOMME (#29837).
+
+    Rend la clause `paths:` du claim actif lorsqu'un `--paths` explicite a
+    restreint la jambe PR-ouverte a lui-meme. Le conflit detecte la-dessus
+    n'est pas bloquant -- il est hors du perimetre demande -- mais il est
+    nomme : la lane sait qu'une PR d'une autre lane touche un fichier
+    qu'elle revendique encore.
+
+    Rend None quand rien ne sort du perimetre etroit (rien a nommer).
+    """
+    if not my_paths:
+        return None
+    mine_paths = (mine.get("paths") if mine else None) or []
+    if mine is not None and mine.get("locked"):
+        mine_paths = []
+    etroits = set(my_paths)
+    large = [p for p in dict.fromkeys(mine_paths) if p not in etroits]
+    return large or None
 
 
 def _compute_open_pr_collisions(
@@ -8268,6 +8389,10 @@ def main(argv: list[str] | None = None) -> int:
                           "rendered into the marker, never dropped (#11064).")
     act.add_argument("--release", nargs="?", const="", default=None,
                      metavar="NOTE", help="post a [RELEASED] comment")
+    act.add_argument("--deliver", metavar="PR", default=None,
+                     help="post a [DELIVERED] comment naming the PR that "
+                          "carries the substance. An EXPLICIT gesture: the "
+                          "release path never posts it (#28873).")
     p.add_argument("--force", action="store_true",
                    help="post a [CLAIMED] even when the pre-claim check is "
                         "blocked (#11064). Coordinator arbitration only -- "
@@ -8345,7 +8470,7 @@ def main(argv: list[str] | None = None) -> int:
     # --release (l'écriture reste unitaire, et l'asymétrie est documentée
     # dans la sortie : posting leg exige 1 issue).
     if len(args.issues) >= 2:
-        if args.claim is not None or args.release is not None:
+        if args.claim is not None or args.release is not None or args.deliver is not None:
             print("error: --claim and --release are not supported in batch "
                   "mode (>= 2 issues). Run posting modes per-issue.",
                   file=sys.stderr)
@@ -8434,77 +8559,55 @@ def main(argv: list[str] | None = None) -> int:
         print(f"posted [CLAIMED] lane {args.lane} on #{issue}{scope}")
         return 0
     if args.release is not None:
-        # #12386 v2 -- smart DELIVERED-vs-RELEASED selection. A `[RELEASED]`
-        # would only free the active_claims slot and lose the merged-link
-        # that powers the LOCKED verdict above. When the caller has a single
-        # OPEN PR in their lane referencing the issue, we post
-        # `[DELIVERED] … -- PR #N` instead; the PR-state gate then stays
-        # live until the PR reaches MERGED (`locked: True`).
-        #
-        # Smart-selection rules (the `--note` arg can override):
-        #   1. `--note` literal starting with `delivered:#N` forces
-        #      `[DELIVERED]` with that exact PR (escape hatch for the
-        #      multi-PR ambiguity case).
-        #   2. Else, `_find_open_pr_for_issue_by_lane` returns a single
-        #      PR or None.
-        #   3. Single match -> `[DELIVERED]` with that PR.
-        #   4. None match -> `[RELEASED]` (back-compat: caller may be
-        #      releasing without an OPEN PR referencing this issue).
-        #   5. Multi-match -> `[RELEASED]` (the WARN has been emitted by
-        #      the helper; the caller should disambiguate next cycle).
+        # #28873 -- `--release` pose TOUJOURS le marqueur de levee simple.
+        # La selection intelligente (un `[DELIVERED]` quand la lane avait une
+        # PR ouverte citant l'issue) reverrouillait l'issue ENTIERE tant que
+        # cette PR restait ouverte -- et meme apres son merge, faute de
+        # clause `paths:` -- alors que la lane rendait la main (mesure du
+        # coordinateur : #16231, commentaire 7213719654). Le marqueur de
+        # livraison devient un geste NOMME (`--deliver <PR>`), jamais un
+        # effet de bord du geste de levee.
         note = args.release or "released"
-        chosen_kind = "RELEASED"
-        chosen_pr: int | None = None
-        forced = note.lower().startswith("delivered:#")
-        if forced:
-            forced_str = note.split(":", 1)[1].strip()
-            try:
-                chosen_pr = int(forced_str.lstrip("#"))
-                chosen_kind = "DELIVERED"
-            except ValueError:
-                print(
-                    f"WARN: --note {note!r} starts with 'delivered:#' but "
-                    f"cannot be parsed as an integer; falling back to "
-                    f"[RELEASED].",
-                    file=sys.stderr,
-                )
-                chosen_kind = "RELEASED"
-                chosen_pr = None
-        else:
-            try:
-                chosen_pr = _find_open_pr_for_issue_by_lane(
-                    int(issue), args.lane,
-                )
-            except (RuntimeError, ValueError) as exc:
-                # gh failure or non-integer issue -- degrade to RELEASED
-                # rather than refusing the post (the comment is the
-                # primary contract; the PR-binding is a nicety).
-                print(
-                    f"WARN: could not scan OPEN PRs to bind "
-                    f"[DELIVERED]: {exc}. Falling back to [RELEASED].",
-                    file=sys.stderr,
-                )
-                chosen_pr = None
-            if chosen_pr is not None:
-                chosen_kind = "DELIVERED"
-        if chosen_kind == "DELIVERED":
-            body = _DELIVERED_BODY_TMPL.format(
-                lane=args.lane, pr_ref=chosen_pr,
-                paths_clause=_paths_clause(args.paths),
-            )
-        else:
-            body = _RELEASE_BODY_TMPL.format(
-                lane=args.lane, note=note,
-                paths_clause=_paths_clause(args.paths),
-            )
+        if note.lower().startswith("delivered:"):
+            print("WARN: le marqueur de livraison n'est plus pose par "
+                  "--release ; la levee reste simple. Utilisez `--deliver "
+                  "<PR>` pour poser `[DELIVERED]` (#28873).",
+                  file=sys.stderr)
+        body = _RELEASE_BODY_TMPL.format(
+            lane=args.lane, note=note,
+            paths_clause=_paths_clause(args.paths),
+        )
         try:
             _post_comment(issue, body)
         except RuntimeError as exc:
             print(f"error: {exc}", file=sys.stderr)
             return 2
         scope = f" (paths: {', '.join(args.paths)})" if args.paths else ""
-        marker = "[DELIVERED]" if chosen_kind == "DELIVERED" else "[RELEASED]"
-        print(f"posted {marker} lane {args.lane} on #{issue}{scope}")
+        print(f"posted [RELEASED] lane {args.lane} on #{issue}{scope}")
+        return 0
+
+    if args.deliver is not None:
+        # Le marqueur de livraison est un geste NOMME : la lane designe la PR
+        # qui porte la substance. Il ne peut jamais etre la consequence d'une
+        # levee (#28873) -- c'est ce qui reverrouillait l'issue.
+        try:
+            pr_ref = int(str(args.deliver).lstrip("#"))
+        except ValueError:
+            print(f"error: --deliver attend un numero de PR "
+                  f"(recu {args.deliver!r})", file=sys.stderr)
+            return 2
+        body = _DELIVERED_BODY_TMPL.format(
+            lane=args.lane, pr_ref=pr_ref,
+            paths_clause=_paths_clause(args.paths),
+        )
+        try:
+            _post_comment(issue, body)
+        except RuntimeError as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            return 2
+        scope = f" (paths: {', '.join(args.paths)})" if args.paths else ""
+        print(f"posted [DELIVERED] lane {args.lane} -- PR #{pr_ref} "
+              f"on #{issue}{scope}")
         return 0
 
     # Check mode (default). `--paths` (when supplied with an issue) threads

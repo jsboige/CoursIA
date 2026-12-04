@@ -620,8 +620,7 @@ class TestWindowLookup:
     """The scan window covers the previous N code cells (default 3)."""
 
     def test_preceding_code_within_window(self, tmp_path: Path):
-        """A claim present in code[idx-2] is accepted via window=2 even
-        if code[idx-1] has no output."""
+        """A claim present in code[idx-2] is accepted when the window is 2."""
         nb = _mk_nb([
             _code_cell("print('ratio: 0.24')", [_stream_output("ratio: 0.24")]),
             _code_cell("x = 1", []),  # no output
@@ -629,9 +628,45 @@ class TestWindowLookup:
         ])
         nb_path = tmp_path / "window.ipynb"
         nb_path.write_text(json.dumps(nb), encoding="utf-8")
-        res = check_notebook(nb_path)
-        # With window=3 (default), the 2 preceding code cells are both scanned
+        res = check_notebook(nb_path, window=2)
         assert res["verdict"] == "CLEAN", res
+
+    def test_custom_window_limits_local_code_cells(self, tmp_path: Path):
+        nb = _mk_nb([
+            _code_cell("print('ratio: 0.24')", [_stream_output("ratio: 0.24")]),
+            _code_cell("x = 1", []),
+            _code_cell("y = 2", [_stream_output("unrelated")]),
+            _code_cell("z = 3", []),
+            _md_cell("Le ratio observé est 0,24."),
+        ])
+        nb_path = tmp_path / "custom_window.ipynb"
+        nb_path.write_text(json.dumps(nb), encoding="utf-8")
+        res = check_notebook(nb_path, window=2)
+        assert res["window_size"] == 2
+        assert res["findings"]
+        assert res["findings"][0]["window"] == [3, 2]
+        assert res["verdict"] == "FABRICATION_DETECTED", res
+
+    def test_cli_rejects_non_positive_window(self, tmp_path: Path):
+        import subprocess
+        import sys
+
+        nb_path = tmp_path / "window_cli.ipynb"
+        nb_path.write_text(json.dumps(_mk_nb([])), encoding="utf-8")
+        completed = subprocess.run(
+            [sys.executable, str(Path(__file__).parents[1] / "check_markdown_claims_output.py"),
+             "--window", "0", str(nb_path)],
+            capture_output=True, text=True, encoding="utf-8", check=False,
+        )
+        assert completed.returncode == 2
+        assert "--window must be a positive integer" in completed.stderr
+
+    def test_non_positive_window_is_rejected(self, tmp_path: Path):
+        nb_path = tmp_path / "window_invalid.ipynb"
+        nb_path.write_text(json.dumps(_mk_nb([])), encoding="utf-8")
+        res = check_notebook(nb_path, window=0)
+        assert res["verdict"] == "ERROR"
+        assert res["errors"] == ["window must be a positive integer"]
 
 
 class TestVerdictLogic:
@@ -914,6 +949,47 @@ class TestSectionReferenceFilter:
     def test_not_section_at_start(self):
         prose = "0.09% de parametres"
         assert not _is_section_reference(prose, 0)
+
+    def test_bibliographic_pointer_tokens(self):
+        """#24289: a theorem / definition / remark / figure / equation /
+        proposition / corollary / lemma / table number is a pointer to a
+        place in the document, not a measurement. Measured on
+        GameTheory/** : 73 of 877 findings were exactly this shape
+        (GT-11d alone carried 26 per twin, all 'Th. 12.1' / 'Rem. 11.1' /
+        'Definition 10.2' / 'Fig. 10.9')."""
+        cases = [
+            ("PBE raffine SPE et WSE** (Th. 12.1) et SE implique PBE", "12.1"),
+            ("**Definition 10.2 (Bonanno).** sigma est sequentielle", "10.2"),
+            ("(Rem. 11.1) et de **SPE** (Th. 11.1), que **PBE raffine**", "11.1"),
+            ("incomparables** (Fig. 10.9), que **SE est un raffinement", "10.9"),
+            ("voir la proposition (Prop. 4.2) pour le detail", "4.2"),
+            ("le corollaire (Cor. 5.1) en decoule directement", "5.1"),
+            ("reduit au cas (Lem. 2.3) deja traite", "2.3"),
+            ("l'equation (Eq. 3.4) donne la valeur stationnaire", "3.4"),
+            ("le tableau (Tableau 2) resume les paiements", "2"),
+            ("le theoreme (Theoreme 4) garantit l'existence", "4"),
+        ]
+        for prose, needle in cases:
+            pos = prose.find(needle)
+            assert pos > 0, (prose, needle)
+            assert _is_section_reference(prose, pos), (prose, needle)
+
+    def test_bibliographic_filter_keeps_a_stale_value(self):
+        """The negative control of #24289: widening the vocabulary must
+        NOT swallow a real stale claim. These are the values that entered
+        main on GT-18c before #24241 corrected them."""
+        for prose, needle in [
+            ("Le score F1 vaut 0,435 sur le banc", "0,435"),
+            ("la precision atteint 0,294 seulement", "0,294"),
+            ("On attend ~0,09 % des parametres", "0,09"),
+            # "par exemple" is how French states a VALUE: the token must not
+            # be treated as a pointer to "Example N" (measured on
+            # Coalitions-03, where 0.5 is a quota read from the output).
+            ("c un quota alpha (par exemple 0.5) du total", "0.5"),
+        ]:
+            pos = prose.find(needle)
+            assert pos > 0, (prose, needle)
+            assert not _is_section_reference(prose, pos), (prose, needle)
 
     def test_section_ref_cleared_on_gt16_shape(self, tmp_path: Path):
         """The exact GT-16 FPs: 'La section 4.5' / 'section 4.5' /
@@ -1489,6 +1565,38 @@ class TestDerivedClaims:
         result = check_notebook(path)
         assert result["verdict"] == "CLEAN", result
         assert not result["findings"]
+
+    def test_section_heading_binds_first_code_output_in_that_section(self, tmp_path: Path):
+        nb = _mk_nb([
+            _md_cell("## §4 — Mesure"),
+            _code_cell("print('score')", [_stream_output("score : 3.332 niveaux")]),
+            _code_cell("step_1()", [_stream_output("étape 1")]),
+            _code_cell("step_2()", [_stream_output("étape 2")]),
+            _code_cell("step_3()", [_stream_output("étape 3")]),
+            _md_cell("La valeur vraie est 3.332 niveaux (§4)."),
+        ])
+        path = tmp_path / "section_heading_anchor.ipynb"
+        path.write_text(json.dumps(nb), encoding="utf-8")
+        result = check_notebook(path)
+        assert result["verdict"] == "CLEAN", result
+        assert not result["findings"]
+
+    def test_section_heading_stops_at_next_same_level_heading(self, tmp_path: Path):
+        nb = _mk_nb([
+            _md_cell("## §4 — Mesure"),
+            _code_cell("print('score')", [_stream_output("score : 3.332 niveaux")]),
+            _md_cell("## §5 — Autre mesure"),
+            _code_cell("print('other')", [_stream_output("score : 9.999 niveaux")]),
+            _code_cell("step_1()", [_stream_output("étape 1")]),
+            _code_cell("step_2()", [_stream_output("étape 2")]),
+            _code_cell("step_3()", [_stream_output("étape 3")]),
+            _md_cell("La valeur vraie est 9.999 niveaux (§4)."),
+        ])
+        path = tmp_path / "section_heading_boundary.ipynb"
+        path.write_text(json.dumps(nb), encoding="utf-8")
+        result = check_notebook(path)
+        assert result["verdict"] == "FABRICATION_DETECTED", result
+        assert [finding["normalized"] for finding in result["findings"]] == ["9.999"]
 
     def test_ambiguous_section_anchor_does_not_prove_value(self, tmp_path: Path):
         nb = _mk_nb([
