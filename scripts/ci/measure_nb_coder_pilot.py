@@ -1020,13 +1020,27 @@ def formater(rapport: dict) -> str:
     c4 = colonnes["4_durees"]
     ouv = c4["ouverture_merge_h"]
     pap = c4["papermill_duration_s"]
+
+    def _fragment(stats: dict, cle: str, unite: str) -> str:
+        """Fragment « , moyenne 12 h » — vide quand la valeur n'est pas mesuree.
+
+        Construit par concatenation, JAMAIS par une f-string imbriquee : les
+        f-strings imbriquees sont interdites avant Python 3.12 (PEP 701), et
+        la CI de ce repo interprete en 3.11 — une f-string imbriquee y est
+        une SyntaxError de parsing, pas un simple avertissement.
+        """
+        valeur = stats.get(cle)
+        if valeur is None:
+            return ""
+        return ", " + cle + " " + str(valeur) + " " + unite
+
+    detail_ouverture = "".join(_fragment(ouv, cle, "h") for cle in ("moyenne", "min", "max"))
+    detail_papermill = _fragment(pap, "moyenne", "s") or ", " + NON_MESURE
     lignes.append(
         f"| 4 | Durée par carnet | ouverture→merge : n={ouv['n']}"
-        f"{f', moyenne {ouv['moyenne']} h' if ouv['moyenne'] is not None else ''}"
-        f"{f', min {ouv['min']} h' if ouv['min'] is not None else ''}"
-        f"{f', max {ouv['max']} h' if ouv['max'] is not None else ''}"
+        f"{detail_ouverture}"
         f" · papermill : n={pap['n']}"
-        f"{f', moyenne {pap['moyenne']} s' if pap['moyenne'] is not None else ', ' + NON_MESURE} | "
+        f"{detail_papermill} | "
         f"`{c4['provenance']}` |"
     )
     c5 = colonnes["5_tokens_par_modele"]
