@@ -30,7 +30,7 @@ Le tableau ci-dessous resume l'etat mesure au 22/11 (lane
 | I3 autonomie | tenu | le tirage ne lit aucun artefact du coordinateur |
 | I4 degrade jamais bloque | tenu (22/11, ce PR) | `main_freshness` rend `degrade`, plus la sortie 4 (`TIRAGE REFUSE`) |
 | I5 exclusions en donnees | tenu (23/11, ce PR) | la regle LABEL lit la table des labels d'exclusion (`tapis_labels.py`) : `candidate-delivered` et `pause`, sur le tirage complet **et** sur la voie legere |
-| I6 borne de temps | tenu (23/11, ce PR) | une echeance monotone unique (`gh_bulk.MUR_TIRAGE_S`) partagee par les etages ; budgets declares cumules : 30 + 15 + 15 = 60 s |
+| I6 borne de temps | tenu (23/11, ce PR) | une echeance monotone unique (`gh_bulk.MUR_TIRAGE_S`) partagee par les etages ; budgets declares cumules : 30 + 15 + 15 = 60 s -- version **etat** : le repli local est hors budget reseau (02/12, arbitrage ai-01) |
 | I7 consolidation puis anciennete | **tenu** (23/11, ce PR) | la consolidation est posee EN PREMIER (`tapis_avantages.bonus_dixiemes`) : elle passe devant l'ordinary la plus agee, a visites egales |
 
 I2 est devenu **executable** dans ce PR : hors reseau, la voie legere lit le
@@ -73,6 +73,13 @@ sa part voit l'etage suivant etre coupe plutot qu'attendu. Les budgets
 DECLARES tiennent desormais dans la borne du contrat (30 + 15 + 15 = 60 s
 pour 60 s), au lieu de 60 + 90 + 90 = 240 s. Le marqueur `xfail` du test I6
 est donc retire : le test passe, et le CI le prouve.
+
+I6 est **amende** (02/12, arbitrage ai-01) : le repli chronologique est
+**hors du budget reseau** de la commande. L'echeance borne les lectures
+RESEAU ; le repli n'en fait aucune, et sa seule borne est l'AGE du cache
+(12 h). Applique au repli, l'echeance le rendait inutile precisement quand
+il sert -- et c'est la panne du reseau qui le declenche. Le temoin est dans
+`scripts/tests/test_tapis_service_rescue.py`.
 
 Ce que ce fichier ne couvre pas (a dire, pas a cacher) : l'exclusion des
 **doublons de meme carnet** (I5) n'a pas de cle de carnet definie par le

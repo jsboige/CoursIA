@@ -41,8 +41,8 @@ Aucune séquence n'est imposée avec les autres séries. Les carnets de la sous-
 |---|---|---|---|
 | 1 | [Expressions et symboles](SymPy-01-Expressions-Symboles-Python.ipynb) | Symboles et hypothèses ; nombres exacts contre flottants ; substitution par `subs`, évaluation par `evalf` et `lambdify` ; arbre d'une expression lu par `srepr`, `func` et `args` | disponible |
 | 2 | [Simplification et réécriture](SymPy-02-Simplification-Reecriture-Python.ipynb) | Développer, factoriser, regrouper ; fonctions ciblées (`cancel`, `radsimp`, `sqrtdenest`, `trigsimp`) ; `rewrite` ; ce qu'une simplification qui n'aboutit pas dit et ne dit pas ; deux écritures égales comparées en flottants | disponible |
-| 3 | Résolution | `solve`, `solveset`, systèmes, solutions paramétriques, conditions d'existence | à écrire |
-| 4 | Calcul différentiel et intégral | `diff`, `integrate`, limites, développements en série | à écrire |
+| 3 | [Résolution](SymPy-03-Resolution-Python.ipynb) | `solve`, `solveset`, systèmes, solutions paramétriques, conditions d'existence | disponible |
+| 4 | [Calcul différentiel et intégral](SymPy-04-Calcul-Differentiel-Integral-Python.ipynb) | `diff` et le contrôle par la définition ; `integrate`, la fermeture et les primitives contrôlées par le théorème fondamental ; limites à direction ; développements en série, terme d'erreur et écart mesuré au degré | disponible |
 | 5 | [Équation différentielle linéaire](SymPy-05-Equation-Differentielle-Lineaire-Python.ipynb) | `dsolve` ; forme close contrôlée par substitution et par un candidat faux ; erreur d'un solveur SciPy mesurée sur plusieurs tolérances ; seuil de stabilité d'un schéma explicite ; lecture d'un énoncé Lean de la même classe d'équations | disponible |
 | 6 | Algèbre linéaire | Matrices exactes, déterminant, rang, valeurs propres, résolution | à écrire |
 | 7 | `lambdify` | De l'expression exacte à une fonction NumPy ou SciPy ; ce que le passage perd | à écrire |
@@ -77,6 +77,33 @@ Le carnet part d'une constatation faite à l'étape 1 : deux écritures d'un mê
 
 **Exercices.** (1) Pour $d(x) = (x + 1)^4 - (x - 1)^4$, développer, factoriser et lire les racines, puis dire quelle forme répond à « $d$ est-elle impaire ? » et laquelle à « combien a-t-elle de racines réelles ? ». (2) Pour quatre expressions — un quotient rationnel, un radical au dénominateur, un radical imbriqué, une expression trigonométrique — choisir **une** fonction ciblée, l'appliquer, et contrôler le résultat en montrant que la différence se réduit à `0`. (3) Obtenir par `expand_trig` la formule de l'angle triple du sinus, en déduire une valeur exacte, puis composer pour $\cos(6\theta)$.
 
+### Étape 3 — Résolution : solve, solveset, systèmes, conditions d'existence
+
+Le carnet répond à la question que l'étape 2 a laissée ouverte : quand le calcul formel **cherche** une solution, que rend-il exactement, et que faut-il faire de ce qu'il ne rend pas ? Il n'utilise que `sympy` et la bibliothèque standard, tous sur CPU et sans aléa.
+
+- **Résoudre n'est pas prouver.** `solve` cherche les solutions *isolées* d'une égalité donnée : pour `2x + 3 = 11` il rend `[4]`. Pour l'identité `x^2 = x^2`, il rend `[]` — non pas « aucune solution », mais « rien à isoler ». Le retour d'un outil de résolution se lit comme une réponse à une question précise, jamais comme un verdict global.
+- **Une solution se vérifie, elle ne se présume pas.** La substitution de la solution dans l'équation d'origine et la mesure de la différence — nulle si la solution convient — sont le contrôle ; `checksol` en est la forme booléenne, et refuse une candidate voisine (`13` contre `11`).
+- **Le domaine décide.** `solveset` rend un *ensemble* avec son domaine : `x^2 + 1 = 0` donne `EmptySet` sur les réels et `{-I, I}` sur les complexes, là où `solve` rend `[-I, I]` dans les deux cas.
+- **Un `ConditionSet` porte la condition d'existence.** Pour `sin(x) = a`, l'ensemble rendu porte la condition `-1 <= a <= 1` : pour `a = 2`, il est vide. C'est la réponse que `solve` ne sait pas donner.
+- **Une formule conditionnelle n'est pas une solution.** `solve(a*x + 1 = 0, x)` rend `[-1/a]` sans dire que la formule n'a de sens que si `a ≠ 0` — et substituting `a = 0` ne donne pas un nombre mais `zoo`.
+- **Un système a trois issues.** Une solution isolée (`{x: 6, y: 4}`), une **famille** (`{x: 10 - y}`, la seconde équation étant redondante), ou un néant (`[]`, les deux équations se contredisant). La forme se lit dans le rang des équations, avant la résolution.
+- **Un refus explicite vaut mieux qu'un silence.** `solve` lève sur `|x| = 3` ; `solveset` y répond sur les réels mais refuse sur les complexes (la valeur absolue n'a pas d'inverse) ; `solveset` refuse les systèmes.
+
+**Exercices.** (1) Résoudre trois équations et vérifier chaque solution par substitution, puis remplacer une solution par une valeur voisine pour voir `checksol` la refuser, et traiter une équation dont `solve` rend `[]`. (2) Trouver la condition d'existence que la formule rendue par `solve` ne dit pas, en comparant avec l'ensemble et la condition que rend `solveset`. (3) Prédire la forme de la réponse de trois systèmes — isolée, famille ou néant — **avant** de résoudre, puis comparer.
+
+### Étape 4 — Calcul différentiel et intégral : un résultat se contrôle par un second calcul
+
+Le carnet prend les quatre gestes du calcul infinitésimal symbolique — dériver, intégrer, prendre une limite, développer — et applique à chacun le même protocole : le résultat de l'outil est une candidature, et c'est un second calcul, de nature différente, qui le vérifie. Il n'utilise que `sympy` et la bibliothèque standard, tous sur CPU et sans aléa.
+
+- **Dériver, c'est rendre une expression, pas un nombre.** `diff(sin(x**2), x)` rend `2*x*cos(x**2)`, et sur le polynôme `x**3 - 3*x` la dérivée troisième vaut `6` — un constant, signature d'un degré trois, dont la quatrième dérivée serait `0`. L'évaluation en un point est une décision séparée : `2*cos(1)` est exact, `1.08060461174` approché, et les deux ne se lisent pas de la même façon.
+- **Le contrôle indépendant d'une dérivée est sa définition.** La limite du taux d'accroissement redonne exactement la même expression, et la différence entre les deux calculs se ramène à `0`. Sur le polynôme au point `1`, le taux se simplifie en `h*(h + 3)` — et non en une constante —, dont la limite et `diff` valent tous deux `0` : deux mécanismes, l'un syntaxique et l'autre analytique, s'accordent sur une expression.
+- **Ce que `integrate` ne ferme pas, il le dit.** `x*exp(-x)` rend `(-x - 1)*exp(-x)` et son intégrale sur `[0, 1]` vaut `1 - 2*exp(-1)` ; `exp(-x**2)` se ferme dans un vocabulaire plus large, `sqrt(pi)*erf(x)/2` ; `exp(sin(x))` revient intacte, une `Integral` non évaluée. Le type du retour est l'information : une réponse exacte dans un vocabulaire qui ne réduit pas n'est pas un échec, et « fermer » dépend du couple intégrande-vocabulaire, non de l'outil.
+- **Une primitive se contrôle par le théorème fondamental.** Dériver la primitive doit redonner l'intégrande : trois écarts se ramènent à `0`, et `atan` apparaît au passage parce que `1/(1 + x**2)` n'a pas de primitive élémentaire autre. La forme fonctionnelle du théorème transforme une intégrale définie en fonction de sa borne — `integrate(sin(t), (t, 0, x))` rend `1 - cos(x)`, de dérivée `sin(x)` — à condition de nommer borne et variable autrement : écrire `x` des deux côtés rend `x*sin(x)`, un résultat faux né d'une ambiguïté de notation.
+- **Une limite est un comportement, et il dépend de la direction.** `sin(x)/x` vaut `1` en `0` là où l'expression n'est pas définie ; `1/x` rend `oo` à droite et `-oo` à gauche, deux objets différents, donc pas de limite au sens strict. `oo` est un objet symbolique : un code qui testerait `float('inf')` ne le verrait pas, c'est le type qu'il faut lire.
+- **Un développement en série est approximatif par construction, et l'approximation se mesure.** Le terme `O(...)` dit ce qui a été négligé ; approcher `sin(1)` par des troncatures de degré croissant donne des écarts qui passent de `8,1e-3` à degré 3 à `2,5e-8` à degré 9, soit environ deux ordres de grandeur par degré. Développer autour d'un autre point se fait par déplacement de variable — `cos(pi/2 + y)` en `y = 0` rend `-y + y**3/6 + O(y**4)` —, la série suivant son point de développement.
+
+**Exercices.** (1) Dériver trois fonctions dont les règles diffèrent — produit, quotient, composition —, contrôler chacune par la limite de son taux d'accroissement, puis évaluer les trois dérivées en `0`. (2) Intégrer trois intégrandes de nature différente, dont une qui ne se ferme pas, lire le type de chaque retour avant de dériver, et calculer une intégrale définie. (3) Développer `exp(x)` à l'ordre 6, mesurer l'écart en trois points pour constater qu'il croît avec la distance au point de développement, puis éprouver le rayon de convergence de `log(1 + x)`.
+
 ### Étape 5 — Équation différentielle linéaire : forme close, erreur mesurée, preuve formelle
 
 Le carnet met côte à côte trois voies sur un même problème : le calcul exact, la mesure numérique et l'énoncé formel. Il utilise `numpy`, `scipy`, `sympy` et `matplotlib`, tous sur CPU et sans aléa.
@@ -95,7 +122,7 @@ L'équation est un refroidissement de Newton à coefficient d'échange modulé p
 
 ### Étapes annoncées
 
-Les étapes 3, 4, 6, 7 et 8 ne sont pas encore écrites. Leurs lignes du tableau donnent l'intention de chacune, rien de plus : `solve` et `solveset` pour la résolution ; `diff`, `integrate`, les limites et les développements en série pour le calcul différentiel ; matrices exactes, déterminant, rang et valeurs propres pour l'algèbre linéaire ; le passage à une fonction NumPy ou SciPy pour `lambdify` ; la distinction entre ce que SymPy calcule et ce que Lean certifie pour le dialogue avec la preuve. Le lecteur qui veut avancer dès maintenant les aborde par les carnets disponibles et par les séries voisines citées plus bas.
+Les étapes 6, 7 et 8 ne sont pas encore écrites. Leurs lignes du tableau donnent l'intention de chacune, rien de plus : matrices exactes, déterminant, rang et valeurs propres pour l'algèbre linéaire ; le passage à une fonction NumPy ou SciPy pour `lambdify` ; la distinction entre ce que SymPy calcule et ce que Lean certifie pour le dialogue avec la preuve. Le lecteur qui veut avancer dès maintenant les aborde par les carnets disponibles et par les séries voisines citées plus bas.
 
 ## Approfondissements — la série à côté de Lean
 
