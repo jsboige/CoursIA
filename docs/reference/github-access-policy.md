@@ -1,6 +1,6 @@
 # Politique d'accès GitHub — comptes, Apps et quotas
 
-> REFERENCE — vivante — dernière révision 2026-11-30
+> REFERENCE — vivante — dernière révision 2026-12-04
 
 **Source :** #27124 (conception, arbitrage user 17/11) · parent #17315 (saturation du quota GraphQL, incident du 21/09).
 **Statut :** PROPOSITION. Ce document conçoit la politique ; il n'accomplit aucun geste d'administration. Les points qui engagent le mainteneur sont listés en §6 et restent au registre des questions user jusqu'à tranchage.
