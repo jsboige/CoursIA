@@ -5,6 +5,6 @@ guards:
     name: "Link-label agreement (per-notebook, advisory)"
     argv: ["python", "scripts/notebook_tools/check_link_label_agreement.py", "--fail"]
     source: "native"
-    paths: ["MyIA.AI.Notebooks/**/*.ipynb", "MyIA.AI.Notebooks/**/README.md", "docs/**/*.md", "slides/**/slides.md", "scripts/notebook_tools/check_link_label_agreement.py", "scripts/notebook_tools/tests/test_check_link_label_agreement.py", "scripts/ci/fast_lane_registry.py"]
+    paths: ["MyIA.AI.Notebooks/**/*.ipynb", "MyIA.AI.Notebooks/**/README.md", "docs/**/*.md", "slides/**/slides.md", "scripts/notebook_tools/check_link_label_agreement.py", "scripts/notebook_tools/tests/test_check_link_label_agreement.py", "scripts/ci/fast_lane_registry.py", "scripts/ci/fast_lane_registry.d/**"]
     blocking: false
     absorbed: true

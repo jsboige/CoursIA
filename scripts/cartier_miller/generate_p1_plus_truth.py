@@ -353,7 +353,12 @@ def generate_truth(primes: list) -> dict:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(
+        description=(
+            "Genere les donnees de reference Python pour les 92 nombres premiers "
+            "admissibles de la verification croisee Cartier-Miller."
+        )
+    )
     parser.add_argument(
         "--out-dir",
         default=EXAMPLE_RESULTS_DIR,
