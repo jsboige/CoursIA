@@ -34,7 +34,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import check_lane_claim
-from coordination.tapis_marqueurs import OUVRE
+from coordination.tapis_lisibles import ouverture_par_lane
 
 #: Les caracteres qui font d'un perimetre un **glob** plutot qu'un chemin.
 GLOBS = ("*", "?", "[")
@@ -73,16 +73,18 @@ def attribution(evts) -> list[str] | None:
     perimetre **inconnu**), `[]` (marqueur sans `paths:` -- perimetre
     **global**, l'issue entiere), une liste non vide (perimetre
     **explicite**, que la livraison doit couvrir).
+
+    **Un claim sans clause attribue l'issue entiere, seul ou mele** (#24461,
+    tranche 2) : `check_lane_claim.py` le lit epic-wide, l'attribution de meme.
     """
-    par_lane: dict[str, object] = {}
-    for e in evts:
-        if e.marque in OUVRE and e.lane:
-            par_lane[e.lane] = e
+    par_lane = ouverture_par_lane(evts)
     if not par_lane:
         return None
     per: list[str] = []
     for e in par_lane.values():
         clause = check_lane_claim._extract_paths_clause(f"[{e.marque}] {e.reste}") or []
+        if not clause:
+            return []
         for p in clause:
             if p not in per:
                 per.append(p)

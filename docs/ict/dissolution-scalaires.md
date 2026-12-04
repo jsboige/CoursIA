@@ -1,4 +1,5 @@
-> REFERENCE — vivante — dernière révision 2026-11-16
+> REFERENCE — vivante — dernière révision 2026-12-01
+> REFERENCE — vivante — dernière révision 2026-11-25
 
 # ICT — 5e fil de lecture : la dissolution des scalaires (Φ / F / K → faisceau de proxys, ICT-1 → ICT-22)
 
@@ -27,7 +28,7 @@ Chaque palier marque une **rupture** dans la carrière d'un scalaire fondateur �
 
 ### Palier 1 — ICT-1 : Φ comme scalaire-suffisant
 
-[`ICT-01-PhiTrajectories-Python`](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01-PhiTrajectories-Python.ipynb) (strate 1, cellule [7] `def phi_landscape`) mesure Φ directement sur des TPM 3-nœuds AND/OR et trace la **trajectoire de Φ** (cellule [11]) le long de 4 états. Le verdict est **scalaire-suffisant** : Φ distingue les régimes AND/OR,Φ varie de manière monotone avec l'amplitude de perturbation (cellule [15]). **Statut** : Φ est ici **mesuré** (sortie brute du package PyPhi).
+[`ICT-02-PhiTrajectories-Python`](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-02-PhiTrajectories-Python.ipynb) (strate 1, cellule [7] `def phi_landscape`) mesure Φ directement sur des TPM 3-nœuds AND/OR et trace la **trajectoire de Φ** (cellule [11]) le long de 4 états. Le verdict est **scalaire-suffisant** : Φ distingue les régimes AND/OR,Φ varie de manière monotone avec l'amplitude de perturbation (cellule [15]). **Statut** : Φ est ici **mesuré** (sortie brute du package PyPhi).
 
 **Ce que ce palier ne dit pas.** Φ est mesuré sur des **TPM discrètes à 3 nœuds** : un substrat-jouet. La dissolution ne commence pas par manque de mesure, elle commence par **manque de substrat**.
 
@@ -77,7 +78,7 @@ Trois notebooks frères appliquent à la triade Φ/F/K des **proxys alternatifs*
 
 ### Palier 7 — ICT-21 / ICT-22 : Φ/F/K sur substrat S4 — dissolution continue
 
-[`ICT-21-SAETrajectoires-Python`](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-20-FeatureCatastrophes/ICT-21-SAETrajectoires-Python.ipynb) (strate 5, cellule [19] Lecture honnête) ajoute le substrat S4 (LLM + SAE features) :
+[`ICT-21-SAETrajectoires-Python`](../../MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-21-SAETrajectoires-Python.ipynb) (strate 5, cellule [19] Lecture honnête) ajoute le substrat S4 (LLM + SAE features) :
 
 - **Φ/F/K restent concluants** (Gate 13 ICT-22, cellule [13]) — la triade tient sur 4 substrats (S1/S2/S3/S4).
 - **Mais l'émergence créditée est régime-dépendante** (Gate 12 ICT-22, cellule [11]) — vs shuffle, le verdict est **nuancé et majoritairement négatif** : S4 affiche le `ec_gain` le plus bas, **renforce** la convergence (triade) mais **affaiblit** la discrimination (émergence). Le LLM **ne casse pas** la triade mais **ajoute une strate de nuance** : la triade mesure **la convergence**, pas **l'émergence**.
