@@ -3,22 +3,17 @@
 
 Une regle, et une seule : le **dernier** marqueur du fil est un `[RELEASED]`
 qui porte une **condition** (`attend: #N` ou `attend: Q<id>`). L'ecart ne
-porte **aucun delai** : il tient jusqu'a la levee de la condition -- l'issue
-ou la PR citee fermee -- ou jusqu'a un marqueur posterieur, qui rend le
-grain de nouveau servable. Une condition sans numero (une question user)
-n'est pas mesurable par la lecture : elle tient jusqu'a un marqueur
-posterieur.
+porte **aucun delai** : il tient jusqu'a la levee de la condition (l'issue
+ou la PR citee fermee) ou jusqu'a un marqueur posterieur. `attend: Q-...`
+gele la flotte (arbitrage externe) ; `attend: #N` est une **retenue** : elle
+ne gele que la lane qui l'a posee (#29540, T4). `attend: flotte #N` retablit
+le gel general ; une lane illisible gele la flotte (fail-closed, #28440).
 
-**La regle RELACHEE a ete retiree le 30/11 (#27726).** Un `[RELEASED]`
-sans `attend:` ne gele plus rien : il veut dire « je rends la main », et le
-grain est prunable tout de suite -- par le tapis comme par
-`scripts/check_lane_claim.py`. Le motif d'un rendu (barriere, echec d'outil)
-ne vaut plus un gel. Restent les ecarts de recul qui mesurent autre chose :
-`COUVERTE` (une PR ouverte cite l'issue) et `PLAFOND` (une EPIC deja
-visitee).
+**La regle RELACHEE a ete retiree le 30/11 (#27726)** : un `[RELEASED]` sans
+`attend:` ne gele plus rien, il veut dire « je rends la main ».
 
-Vocabulaire, mesures et traces de la regle retiree :
-`docs/reference/tapis-rapide.md` (section « La regle RELACHEE -- retiree »).
+Detail, mesures et traces : `docs/reference/tapis-rapide.md` (section
+« La pause explicite », et « La regle RELACHEE -- retiree »).
 """
 from __future__ import annotations
 
@@ -36,5 +31,9 @@ def pause(evts: list, ctx: dict) -> str | None:
     cites = [int(x) for x in _CITE_RE.findall(ev.attend)]
     if cites and not any(n in ctx["ouverts"] for n in cites):
         return None  # condition levee : l'issue redevient servable
+    if cites and not ev.attend.lstrip().lower().startswith("flotte"):
+        if ev.lane and ev.lane != ctx["lane"]:
+            return None  # retenue d'une autre lane : le grain reste servable
+        # lane illisible : fail-closed, la pause gele la flotte (#28440)
     age = round((ctx["maintenant"] - ev.quand).total_seconds() / 86400, 1)
     return f"pause de {ev.lane or '?'} il y a {age} j : attend {ev.attend}"
