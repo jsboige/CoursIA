@@ -388,6 +388,9 @@ def test_extract_jlens_device_cpu_is_explicit():
     affichait « RAM totale 0.0 GiB », c'est-a-dire une machine sans memoire.
     Le test epingle la mesure, pas seulement le type du device.
     """
+    # L'organe importe torch au niveau module ; le job CI « ICT tests/ » ne
+    # l'installe pas, d'ou le skip explicite plutot qu'un ImportError.
+    pytest.importorskip("torch")
     from scripts.extract_jlens_traces import resolve_device, total_ram_gib
 
     assert resolve_device("cpu").type == "cpu"
@@ -400,6 +403,7 @@ def test_extract_jlens_refuses_cross_attributed_lens(tmp_path):
     Meme exigence que ``load_published_lens`` de l'organe de fidelite : le nom
     de fichier est la seule attribution disponible cote publie.
     """
+    pytest.importorskip("torch")
     from scripts.extract_jlens_traces import load_published_lens_file
 
     path = tmp_path / "Qwen3-8B_jacobian_lens.pt"
