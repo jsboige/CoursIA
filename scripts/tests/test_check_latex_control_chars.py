@@ -244,6 +244,23 @@ class TestIssue30299LeadingLineBreakOfDisplayBlock(unittest.TestCase):
         hits = clc.find_defects("$$\n\nu(S) = 1\n$$")
         self.assertEqual([h["command"] for h in hits], ["\\nu"])
 
+    def test_block_layout_opener_with_trailing_blanks_is_still_layout(self):
+        # R1 of the review: the two sides were tested asymmetrically -- the
+        # closer tolerated trailing blanks, the opener required a newline at
+        # position 0. Markdown renders `$$  ` and `$$` identically, so an
+        # editor can leave those blanks behind and the false positive came
+        # back through that door. Both sides now use the same blank test.
+        for opener in ("$$  \n", "$$\t\n", "$$ \t \n"):
+            with self.subTest(opener=opener):
+                self.assertEqual(
+                    clc.find_defects(opener + "u_1(x, y) = x + y\n$$"), [])
+
+    def test_glued_opener_keeps_its_line_breaks_examined(self):
+        # negative control of the same fix: `$$x = 1` is NOT a layout
+        # opener, so the line break that follows stays a defect candidate
+        hits = clc.find_defects("$$x = 1 \nu_2(a, b) = a + b\n$$")
+        self.assertEqual([h["command"] for h in hits], ["\\nu"])
+
     def test_block_layout_later_line_breaks_are_still_examined(self):
         # the rule covers the FIRST line break only
         hits = clc.find_defects("$$\nx = 1, \neg y\n$$")

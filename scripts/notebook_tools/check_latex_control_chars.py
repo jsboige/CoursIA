@@ -33,10 +33,17 @@ Additional exclusions:
     names are maximal alpha runs, so `$	o$` matches (`\\to`) but a TAB
     before "optionnel" does not (`op` is not `\\top` there);
   - in a display block written in layout (`$$` alone on its first line AND
-    on its last one), the FIRST line break is layout, not an eaten `\\n`:
-    a formula starting with the utility `u_1(x, y)` was read as `\\nu`
-    (#30299, four false positives). The line breaks that follow the first
-    formula line are still examined.
+    on its last one -- "alone" meaning blanks only, so an opener carrying
+    trailing spaces or tabs still counts), the FIRST line break is layout,
+    not an eaten `\\n`: a formula starting with the utility `u_1(x, y)` was
+    read as `\\nu` (#30299, four false positives). The line breaks that
+    follow the first formula line are still examined: an eaten `\\n` on the
+    second line of such a block is indistinguishable from a formula line
+    that merely starts with a queue letter (`u_2(a, b)`, `e^{i\\pi}`), and
+    closing the hole would blind the organ to the measured defect form
+    (#20145: `VT + LF + arepsilon`). The residual is declared, not hidden:
+    measured 2026-12-04 over the corpus, 87 display blocks have the layout
+    shape and ZERO of them has a later line starting with a queue letter.
 
 Exit codes:
     0 -- no occurrence found
@@ -178,7 +185,17 @@ def find_defects(source) -> list[dict]:
         # examined, so a glued eaten `\nu` / `\nabla` stays a hit; and in a
         # block whose first formula line starts with an eaten `\n`, the
         # escape is caught one position later (the second LF).
-        block_layout = (seg.startswith("\n")
+        # Both sides are tested on the SAME footing: the opener line must be
+        # blank up to its first LF, whatever trailing blanks it carries
+        # (`$$  ` then a newline is still an opener alone on its line), and
+        # the closer line must be blank after its last LF. Testing the raw
+        # `seg.startswith("\n")` made the two sides asymmetric and re-opened
+        # the false positive on `$$  \\n u_1(x, y) = ...` (measured: the
+        # trailing blanks of an opener are invisible in rendered markdown,
+        # so editors keep them).
+        first_lf = seg.find("\n")
+        block_layout = (first_lf != -1
+                        and seg[:first_lf].strip(" \t") == ""
                         and seg.rstrip(" \t").endswith("\n"))
         k = 0
         while k < len(seg):
@@ -196,7 +213,11 @@ def find_defects(source) -> list[dict]:
                 if prev == "\\":
                     k += 1
                     continue
-                if k == 0 and block_layout:
+                # `k == first_lf`, not `k == 0`: an opener carrying trailing
+                # blanks (`$$  ` then a newline) puts the layout break a few
+                # characters in, and testing position 0 alone let the same
+                # false positive back in through that door.
+                if k == first_lf and block_layout:
                     k += 1
                     continue
             # The measured form is `<controle> + LF + queue`: the newline
