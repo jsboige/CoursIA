@@ -1568,3 +1568,152 @@ def test_un_passage_mesure_ecrit_le_marqueur(monkeypatch, capsys, tmp_path):
     stamp, motif = ctl.read_local_marker(marker)
     assert motif == ""
     assert stamp is not None
+
+
+# --- Repli d'inventaire : le jeton DEDIE rejete ne doit pas perdre la
+# mesure quand le jeton de MESURE porte le droit.
+#
+# Incident mesure le 2026-12-01 : `RUNNERS_READ_PAT` (PAT classique pose le
+# 2026-09-02) est REJETE par l'API (`gh: Bad credentials (HTTP 401)`).
+# `collect_local` rendait alors `UNREADABLE`, le controleur n'ecrivait rien,
+# et `CI_OVERFLOW_LOCAL` restait figee a `true` : les jobs qui demandent
+# `coursia-linux` restaient en file alors que la sonde LOCALE rendait
+# deja `SWITCH_FALSE`. Un jeton REJETE ne doit pas etre traite comme un
+# jeton ABSENT : l'absence etait deja traitee (repli sur le jeton courant),
+# le rejet doit l'etre aussi -- et le dire.
+
+def _inventaire_rejete_pour(jeton_rejete: str, raison: str = "gh: Bad credentials (HTTP 401)"):
+    """Fabrique un `fetch_inventory` qui rejette UN jeton et accepte les autres."""
+
+    def fake_inventory(repo, label, token):
+        if token == jeton_rejete:
+            return ctl.crs.InventoryUnavailable(reason=raison)
+        return ctl.crs.RunnerInventory(online=["slot-1"], idle=["slot-1"])
+
+    return fake_inventory
+
+
+def test_un_jeton_dedie_rejete_retombe_sur_le_jeton_de_mesure(monkeypatch):
+    appeles: list[str] = []
+    fake = _inventaire_rejete_pour("pat-runners")
+
+    def fake_inventory(repo, label, token):
+        appeles.append(token)
+        return fake(repo, label, token)
+
+    monkeypatch.setattr(ctl.crs, "fetch_inventory", fake_inventory)
+    sample = ctl.collect_local(
+        "jsboige/CoursIA", 15.0, 40, NOW, "ghs_workflow",
+        measure_starvation=False, runners_token="pat-runners",
+    )
+    # La mesure ESTABLIE : le jeton de mesure a le droit.
+    assert sample.complete is True
+    assert sample.free == 1
+    # Le repli est DECLARE, avec la cause du rejet.
+    assert sample.inventory_fallback != ""
+    assert "RUNNERS_READ_PAT" in sample.inventory_fallback
+    assert "HTTP 401" in sample.inventory_fallback
+    assert "jeton de mesure" in sample.inventory_fallback
+    # Le jeton de mesure a bien ete tente.
+    assert "ghs_workflow" in appeles
+
+
+def test_un_jeton_dedie_accepte_ne_declare_aucun_repli(monkeypatch):
+    # Falsification du declencheur : la declaration doit etre LIE au rejet,
+    # pas un texte toujours present. Sans rejet, aucun repli.
+    monkeypatch.setattr(
+        ctl.crs, "fetch_inventory",
+        lambda repo, label, token: ctl.crs.RunnerInventory(
+            online=["slot-1"], idle=["slot-1"]
+        ),
+    )
+    sample = ctl.collect_local(
+        "jsboige/CoursIA", 15.0, 40, NOW, "ghs_workflow",
+        measure_starvation=False, runners_token="pat-runners",
+    )
+    assert sample.complete is True
+    assert sample.inventory_fallback == ""
+
+
+def test_un_jeton_dedie_ET_le_jeton_de_mesure_rejetes_nomment_les_deux_causes(monkeypatch):
+    # Les DEUX jetons rejetes : la mesure reste ILLISIBLE, et la raison
+    # nomme les DEUX echecs (fail-CLOSED : jamais un OK par defaut).
+    monkeypatch.setattr(
+        ctl.crs, "fetch_inventory",
+        lambda repo, label, token: ctl.crs.InventoryUnavailable(
+            reason="gh: Bad credentials (HTTP 401)"
+        ),
+    )
+    sample = ctl.collect_local(
+        "jsboige/CoursIA", 15.0, 40, NOW, "ghs_workflow",
+        measure_starvation=False, runners_token="pat-runners",
+    )
+    assert sample.complete is False
+    assert "RUNNERS_READ_PAT" in sample.reason
+    assert "HTTP 401" in sample.reason
+    assert "actions/runners" in sample.reason
+    # Aucun repli n'a abouti : rien n'est declare comme porte.
+    assert sample.inventory_fallback == ""
+
+
+def test_le_temoin_meurt_avec_la_regle(monkeypatch):
+    # Falsification : le meme etat des jetons, lu SANS repli (un seul jeton
+    # consulte, comme avant le correctif), donne UNREADABLE. C'est la
+    # difference que le temoin principal mesure : si le repli est retire du
+    # code, `complete is True` tombe et ce temoin bascule avec lui.
+    monkeypatch.setattr(
+        ctl.crs, "fetch_inventory", _inventaire_rejete_pour("pat-runners")
+    )
+    avant = ctl.collect_local(
+        "jsboige/CoursIA", 15.0, 40, NOW, "pat-runners",
+        measure_starvation=False,
+    )
+    assert avant.complete is False
+    assert "HTTP 401" in avant.reason
+
+    apres = ctl.collect_local(
+        "jsboige/CoursIA", 15.0, 40, NOW, "ghs_workflow",
+        measure_starvation=False, runners_token="pat-runners",
+    )
+    assert apres.complete is True
+
+
+def test_le_rapport_json_expose_le_repli(monkeypatch, capsys):
+    _env(monkeypatch)
+    monkeypatch.setattr(ctl, "read_variable", lambda *a, **k: ("false", OLD, ""))
+    monkeypatch.setattr(ctl, "collect_hosted",
+                        lambda *a, **k: hosted(queued=0, old=0, oldest=0.0))
+    # La cohorte est simulee : ce temoin porte le RAPPORT, pas le reseau.
+    monkeypatch.setattr(ctl, "derive_cohort_workflows",
+                        lambda root: ({".github/workflows/x.yml"}, ""))
+    monkeypatch.setattr(ctl, "collect_cohort_charge",
+                        lambda *a, **k: cohort(queued=0, in_progress=0))
+    sample = ctl.LocalSample(
+        online=1, free=1, complete=True,
+        inventory_fallback=(
+            "jeton d'inventaire dedie (RUNNERS_READ_PAT) REJETE par l'API "
+            "(gh: Bad credentials (HTTP 401)) -- la mesure a ete portee par "
+            "le jeton de mesure"
+        ),
+    )
+    monkeypatch.setattr(ctl, "collect_local", lambda *a, **k: sample)
+    rc = ctl.main(["--repo", "jsboige/CoursIA", "--json", "--now", NOW_ISO])
+    report = json.loads(capsys.readouterr().out)
+    assert rc == ctl.EXIT_OK
+    assert "RUNNERS_READ_PAT" in report["local"]["inventory_fallback"]
+
+
+def test_le_rapport_json_porte_un_repli_vide_sans_repli(monkeypatch, capsys):
+    _env(monkeypatch)
+    monkeypatch.setattr(ctl, "read_variable", lambda *a, **k: ("false", OLD, ""))
+    monkeypatch.setattr(ctl, "collect_hosted",
+                        lambda *a, **k: hosted(queued=0, old=0, oldest=0.0))
+    monkeypatch.setattr(ctl, "derive_cohort_workflows",
+                        lambda root: ({".github/workflows/x.yml"}, ""))
+    monkeypatch.setattr(ctl, "collect_cohort_charge",
+                        lambda *a, **k: cohort(queued=0, in_progress=0))
+    monkeypatch.setattr(ctl, "collect_local",
+                        lambda *a, **k: ctl.LocalSample(online=1, free=1, complete=True))
+    ctl.main(["--repo", "jsboige/CoursIA", "--json", "--now", NOW_ISO])
+    report = json.loads(capsys.readouterr().out)
+    assert report["local"]["inventory_fallback"] == ""

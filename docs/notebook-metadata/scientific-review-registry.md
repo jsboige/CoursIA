@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-12-01
+> REFERENCE — vivante — dernière révision 2026-12-02
 
 # Registre des revues scientifiques — `scientific_reviewed_by`
 
@@ -464,49 +464,49 @@ fera se périmer dès que le code de la série bougera.
   review_date: "2026-09-21"
   evidence_pr: "#14831"
   notes: "Recherche active — appréciation posée au sign-off du schéma."
-- notebook_path: IIT/ICT-Series/ICT-20-FeatureCatastrophes/ICT-20-FeatureCatastrophes-Python.ipynb
+- notebook_path: IIT/ICT-Series/lentilles/ICT-20-FeatureCatastrophes-Python.ipynb
   confidence: research
   reviewed_code_sha: bc3430cf2d0aade5f19f62a39424a35dd020cc0487b64d96d3eeb9f839176f48
   review_date: "2026-09-21"
   evidence_pr: "#14831"
   notes: "Recherche active — appréciation posée au sign-off du schéma."
-- notebook_path: IIT/ICT-Series/ICT-20-FeatureCatastrophes/ICT-21-SAETrajectoires-Python.ipynb
+- notebook_path: IIT/ICT-Series/lentilles/ICT-21-SAETrajectoires-Python.ipynb
   confidence: research
   reviewed_code_sha: cdbb163a010f2e9ddf3260e9cf86791ad48052d778f1612fec3fc0b09d7bb552
   review_date: "2026-09-21"
   evidence_pr: "#14831"
   notes: "Recherche active — appréciation posée au sign-off du schéma."
-- notebook_path: IIT/ICT-Series/ICT-20-FeatureCatastrophes/ICT-21b-SAECalibration-Python.ipynb
+- notebook_path: IIT/ICT-Series/lentilles/ICT-21b-SAECalibration-Python.ipynb
   confidence: research
   reviewed_code_sha: da68c98b375c7dfdb07e2be5b563b12591b62b22635d92a033a008c67894af92
   review_date: "2026-09-21"
   evidence_pr: "#14831"
   notes: "Recherche active — appréciation posée au sign-off du schéma."
-- notebook_path: IIT/ICT-Series/ICT-20-FeatureCatastrophes/ICT-21c-SAECatastrophes-Python.ipynb
+- notebook_path: IIT/ICT-Series/lentilles/ICT-21c-SAECatastrophes-Python.ipynb
   confidence: research
   reviewed_code_sha: a2208b38b240a6d3c2c72525d6f7e4ee5a45002701c0d17f1acf24b6e7942e3c
   review_date: "2026-09-21"
   evidence_pr: "#14831"
   notes: "Recherche active — appréciation posée au sign-off du schéma."
-- notebook_path: IIT/ICT-Series/ICT-20-FeatureCatastrophes/ICT-22-LLMSubstrat-Python.ipynb
+- notebook_path: IIT/ICT-Series/lentilles/ICT-22-LLMSubstrat-Python.ipynb
   confidence: research
   reviewed_code_sha: ea2c658be67e6d872e7342793f9b767e01f7752ce9ad6f768390a00eae7aa54e
   review_date: "2026-09-21"
   evidence_pr: "#14831"
   notes: "Recherche active — appréciation posée au sign-off du schéma."
-- notebook_path: IIT/ICT-Series/ICT-20-FeatureCatastrophes/ICT-22b-CausalInterventionEngine-Python.ipynb
+- notebook_path: IIT/ICT-Series/lentilles/ICT-22b-CausalInterventionEngine-Python.ipynb
   confidence: research
   reviewed_code_sha: 979d9d74381da4989af304a459232c5650235e8292419ea8630131e9feb06a43
   review_date: "2026-09-21"
   evidence_pr: "#14831"
   notes: "Recherche active — appréciation posée au sign-off du schéma."
-- notebook_path: IIT/ICT-Series/ICT-23-PersonaCatastrophe-Python.ipynb
+- notebook_path: IIT/ICT-Series/lentilles/ICT-23-PersonaCatastrophe-Python.ipynb
   confidence: research
   reviewed_code_sha: 3f8486094a815e35a0125779eccf46f747d9085f9a693d138cf868686e7d613b
   review_date: "2026-09-21"
   evidence_pr: "#14831"
   notes: "Recherche active — appréciation posée au sign-off du schéma."
-- notebook_path: IIT/ICT-Series/ICT-24-WorkspaceIgnition-Python.ipynb
+- notebook_path: IIT/ICT-Series/lentilles/ICT-24-WorkspaceIgnition-Python.ipynb
   confidence: research
   reviewed_code_sha: 581cab3a625a3c038a4f8f4c3ba0849c800607f5ec6216cf4c4526c16d0659e5
   review_date: "2026-09-21"
@@ -590,31 +590,31 @@ fera se périmer dès que le code de la série bougera.
   review_date: "2026-09-21"
   evidence_pr: "#14831"
   notes: "Recherche active — appréciation posée au sign-off du schéma."
-- notebook_path: IIT/ICT-Series/ICT-36-FLens-FactoredGeometry-Python.ipynb
+- notebook_path: IIT/ICT-Series/lentilles/ICT-36-FLens-FactoredGeometry-Python.ipynb
   confidence: research
   reviewed_code_sha: c1da486357cf298755b24eeff56245494aa5e0c2ca2caa11de92abb17db09112
   review_date: "2026-09-21"
   evidence_pr: "#14831"
   notes: "Recherche active — appréciation posée au sign-off du schéma."
-- notebook_path: IIT/ICT-Series/ICT-37-FLens-BeliefState-Python.ipynb
+- notebook_path: IIT/ICT-Series/lentilles/ICT-37-FLens-BeliefState-Python.ipynb
   confidence: research
   reviewed_code_sha: 2f70560d65c76788c5b256ffe867b2c222b498ba826c5baeffa28627d98f8f3a
   review_date: "2026-09-21"
   evidence_pr: "#14831"
   notes: "Recherche active — appréciation posée au sign-off du schéma."
-- notebook_path: IIT/ICT-Series/ICT-38-SLens-SelfLocation-Python.ipynb
+- notebook_path: IIT/ICT-Series/lentilles/ICT-38-SLens-SelfLocation-Python.ipynb
   confidence: research
   reviewed_code_sha: e9a6b1608aa7acf747104405d4e3772918168c8e68d5bef703105dd5ef65fbc9
   review_date: "2026-09-21"
   evidence_pr: "#14831"
   notes: "Recherche active — appréciation posée au sign-off du schéma."
-- notebook_path: IIT/ICT-Series/ICT-39-CompositionRegards-Python.ipynb
+- notebook_path: IIT/ICT-Series/lentilles/ICT-39-CompositionRegards-Python.ipynb
   confidence: research
   reviewed_code_sha: 2790130a43e6f78fb127fdef5d30ea14d43137f82fd0ebf66d17e05ca5fe7491
   review_date: "2026-09-21"
   evidence_pr: "#14831"
   notes: "Recherche active — appréciation posée au sign-off du schéma."
-- notebook_path: IIT/ICT-Series/ICT-40a-TriangulationCausale-Python.ipynb
+- notebook_path: IIT/ICT-Series/lentilles/ICT-40a-TriangulationCausale-Python.ipynb
   confidence: research
   reviewed_code_sha: cf5b73098eb68068f39b7fb8241cfabec4971173de15cd8da1cfb73cec9ea54f
   review_date: "2026-09-21"
@@ -680,7 +680,7 @@ fera se périmer dès que le code de la série bougera.
   review_date: "2026-09-21"
   evidence_pr: "#14831"
   notes: "Recherche active — appréciation posée au sign-off du schéma."
-- notebook_path: IIT/ICT-Series/ICT-SAE-JLens-TeteATete-Python.ipynb
+- notebook_path: IIT/ICT-Series/lentilles/ICT-SAE-JLens-TeteATete-Python.ipynb
   confidence: research
   reviewed_code_sha: cfd3b01f84cc4e455e1ff9faea8260eae4a01fad436b9fa11678f86f3ce7317f
   review_date: "2026-09-21"
