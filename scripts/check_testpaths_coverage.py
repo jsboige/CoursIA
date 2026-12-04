@@ -360,7 +360,7 @@ WORKFLOW_COVERAGE: dict[str, list[str]] = {
     # par aucune CI : le guard restait vert parce qu'il ne compare que les
     # testpaths DÉCLARÉS (même angle mort que #17248 sur ArgumentAnalysis).
     ".github/workflows/geometry-tests.yml": [
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/tests",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/tests",
     ],
 }
 
