@@ -40,8 +40,14 @@ from collections.abc import Mapping, Sequence
 TITRE_RE = re.compile(r"#(\d{2,6})\b")
 # Reference FERMANTE du corps. `Part of` n'est pas lue par GitHub comme une
 # fermeture, mais elle nomme l'issue que la PR sert : le mandat la compte.
+# La borne gauche n'est pas `\b` : `\b` tombe apres un tiret, si bien que
+# « fail-CLOSED #10958 » (corps des PR #22457, #23722 et #21465, ou il decrit
+# le comportement fail-closed de l'issue, pas un service) se lisait comme une
+# fermeture et rangeait une avance sur une issue que la PR ne sert pas -- de
+# fait, `historique.json` portait `10958 -> [... 23722]`. Un mot-cle colle a un
+# tiret est un mot compose, pas la forme fermante.
 CORPS_RE = re.compile(
-    r"(?i)\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?|part\s+of)\b\s*:?\s*#(\d{2,6})\b")
+    r"(?i)(?<![\w-])(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?|part\s+of)\b\s*:?\s*#(\d{2,6})\b")
 
 
 def cibles_de_pr(pr: Mapping) -> set[int]:

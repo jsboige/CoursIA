@@ -71,6 +71,22 @@ def test_prefixe_d_un_mot_plus_long_ne_compte_pas():
     assert se.cibles_de_pr(pr(90, corps="unfixed #12, prefix #34, part #56")) == set()
 
 
+def test_mot_cle_colle_a_un_tiret_n_est_pas_une_fermeture():
+    # Temoin du faux positif mesure le 04/12 (R2) : « fail-CLOSED #10958 » dans
+    # les corps des PR #22457, #23722 et #21465 se lisait comme une fermeture de
+    # #10958, une issue que ces PR ne servent pas (le cache la portait deja :
+    # `10958 -> [... 23722]`). Un mot-cle precede d'un tiret appartient a un mot
+    # compose ; la forme fermante suit une espace ou une ponctuation.
+    for corps in ("par le fail-CLOSED #10958",
+                  "le garde fail-closed #10958",
+                  "un test non-closing #12",
+                  "auto-fixes #12",
+                  "le label fail-RESOLVED: #12"):
+        assert se.cibles_de_pr(pr(90, corps=corps)) == set(), corps
+    # Un tiret separe par une espace ne colle pas le mot-cle : la forme reste lue.
+    assert se.cibles_de_pr(pr(90, corps="-- closes #12")) == {12}
+
+
 def test_liens_de_fermeture_github_en_liste_plate():
     assert se.cibles_de_pr(pr(90, liens=[12, 34])) == {12, 34}
 
