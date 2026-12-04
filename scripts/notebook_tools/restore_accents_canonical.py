@@ -180,6 +180,38 @@ def _is_name_span(text: str) -> bool:
 # figure dans la cible.
 _LABEL_WORD_RE = re.compile(r"[A-Za-zÀ-ɏ][\w-]{3,}")
 
+# G3 -- TITRE EN PROSE NUE. `- Markowitz, H. (1952). Portfolio Selection. The
+# Journal of Finance ...` n'a ni italique ni guillemets : aucune garde de span ne
+# le voit, et la cellule francaise fournit la preuve FR qui autorise la cure.
+# Discriminant typographique : une forme CAPITALISEE appartenant a une suite de
+# mots capitalises non francais, elle-meme ouverte par un separateur de segment
+# (`. ! ? , ;`), est un NOM. Deux contre-exemples figes : `Le Parametre general`
+# (le mot precedent est un mot-outil FR, la cure passe) et `title: "Web
+# Semantique"` (titre en casse de titre, ouvert par un guillemet, pas par un
+# separateur -- la cure passe).
+_PRECEDING_WORD_RE = re.compile(r"([A-Za-zÀ-ɏ][\w'’-]*)[ \t]+$")
+_SEGMENT_END = ".!?,;"
+
+
+def _in_name_run(masked: str, start: int, match: str) -> bool:
+    """True si `match` (capitalise) prolonge une suite de mots capitalises (G3)."""
+    if not match[:1].isupper():
+        return False
+    pos = start
+    run_start = None
+    while True:
+        prev = _PRECEDING_WORD_RE.search(masked[:pos])
+        if prev is None or not prev.group(1)[:1].isupper():
+            break
+        if _FR_MARKER_RE.fullmatch(prev.group(1).lower()) is not None:
+            break
+        pos = prev.start()
+        run_start = pos
+    if run_start is None:
+        return False
+    head = masked[:run_start].rstrip()
+    return bool(head) and head[-1] in _SEGMENT_END
+
 
 def _preserve_case(match_str: str, suggestion: str) -> str:
     """Ajuste la casse de la suggestion a celle du match.
@@ -301,6 +333,8 @@ def _cure_line(line: str, fr_context: bool = False) -> tuple[str, int]:
         suggestion = ACCENT_PAIRS.get(key)
         if suggestion is None:
             return m.group(0)
+        if _in_name_run(masked, m.start(), m.group(0)):
+            return m.group(0)  # G3 : maillon d'un NOM/TITRE anglais
         n[0] += 1
         return _preserve_case(m.group(0), suggestion)
 
@@ -312,6 +346,8 @@ def _cure_line(line: str, fr_context: bool = False) -> tuple[str, int]:
             suggestion = CONTEXTUAL_PAIRS.get(m.group(0).lower())
             if suggestion is None:
                 return m.group(0)
+            if _in_name_run(masked, m.start(), m.group(0)):
+                return m.group(0)  # G3 : maillon d'un NOM/TITRE anglais
             n[0] += 1
             return _preserve_case(m.group(0), suggestion)
 

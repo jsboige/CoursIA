@@ -1109,3 +1109,32 @@ class Test30354NameAndIdentifierGuards:
         cured, _ = rac._cure_line(line, fr_context=True)
         assert "modèle" in cured
         assert "sélection" in cured
+
+    def test_english_title_in_plain_prose(self):
+        # G3 : ni italique ni guillemets -- seule la suite de capitalises apres
+        # un separateur de segment trahit le titre. Extrait reel de QC-Py-08.
+        line = ("- Markowitz, H. (1952). Portfolio Selection. The Journal of "
+                "Finance 7(1):77-91.")
+        cured, _ = rac._cure_line(line, fr_context=True)
+        assert "Portfolio Selection" in cured
+        assert "Sélection" not in cured
+
+    def test_french_capitalised_sentence_still_cured(self):
+        # Contre-exemple fige : un mot-outil FR devant le capitalise -> prose FR.
+        line = "- Le Parametre general reste le meme."
+        cured, _ = rac._cure_line(line, fr_context=True)
+        assert "Paramètre" in cured
+
+    def test_title_case_heading_still_cured(self):
+        # Contre-exemple fige : casse de titre ouverte par un guillemet (valeur
+        # YAML `title:` des decks), pas par un separateur de segment. Le chemin
+        # est celui de l'adaptateur markdown, pas `_cure_line` nu.
+        cured, _ = rac._cure_markdown_line('title: "Web Semantique - dotNetRDF"')
+        assert "Sémantique" in cured
+
+    def test_lowercase_french_word_after_capital_still_cured(self):
+        # Un nom propre capitalise ne doit pas geler le mot FR qui le suit.
+        line = "Le modele de Markowitz reste la selection de reference."
+        cured, _ = rac._cure_line(line, fr_context=True)
+        assert "modèle" in cured
+        assert "sélection" in cured
