@@ -171,6 +171,7 @@ ORGANES = (
     "scripts/coordination/tapis_leger_rapport.py",
     "scripts/coordination/tapis_leger_texte.py",
     "scripts/coordination/tapis_leger_texte_occupation.py",
+    "scripts/coordination/tapis_lisibles.py",
     "scripts/coordination/tapis_lot.py",
     "scripts/coordination/tapis_marqueurs.py",
     "scripts/coordination/tapis_nature.py",
