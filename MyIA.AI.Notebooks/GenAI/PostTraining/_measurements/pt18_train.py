@@ -207,7 +207,9 @@ def main():
     train_items = [all_items[i] for i in sorted(order[n_calib:])]
     if args.max_items and args.max_items < len(train_items):
         random.Random(args.seed).shuffle(train_items)
-        train_items = sorted(train_items[: args.max_items])
+        # L'ordre est deja celui du brassage seedé : le trier est impossible
+        # (les items sont des dict) et romrait la reproductibilité de la graine.
+        train_items = train_items[: args.max_items]
 
     EPOCHS = args.epochs
     MICRO_BATCH = 8
