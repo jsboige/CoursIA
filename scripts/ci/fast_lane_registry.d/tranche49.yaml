@@ -14,7 +14,7 @@ guards:
     name: "SVG html-only ratchet (base vs PR, advisory)"
     argv: ["python", "scripts/notebook_tools/detect_svg_html_only.py", "{base_ref}"]
     source: "native"
-    paths: ["**.ipynb", "scripts/notebook_tools/detect_svg_html_only.py", "scripts/notebook_tools/tests/test_detect_svg_html_only.py", "scripts/ci/fast_lane.py", "scripts/ci/fast_lane_registry.py"]
+    paths: ["**.ipynb", "scripts/notebook_tools/detect_svg_html_only.py", "scripts/notebook_tools/tests/test_detect_svg_html_only.py", "scripts/ci/fast_lane.py", "scripts/ci/fast_lane_registry.py", "scripts/ci/fast_lane_registry.d/**"]
     blocking: false
     needs_base: true
     diff_bounded: true
@@ -24,7 +24,7 @@ guards:
     name: "Rich output as text ratchet (base vs PR, advisory)"
     argv: ["python", "scripts/notebook_tools/check_rich_output_as_text.py", "{base_ref}"]
     source: "native"
-    paths: ["**.ipynb", "scripts/notebook_tools/check_rich_output_as_text.py", "scripts/notebook_tools/tests/test_check_rich_output_as_text.py", "scripts/ci/fast_lane.py", "scripts/ci/fast_lane_registry.py"]
+    paths: ["**.ipynb", "scripts/notebook_tools/check_rich_output_as_text.py", "scripts/notebook_tools/tests/test_check_rich_output_as_text.py", "scripts/ci/fast_lane.py", "scripts/ci/fast_lane_registry.py", "scripts/ci/fast_lane_registry.d/**"]
     blocking: false
     needs_base: true
     diff_bounded: true
