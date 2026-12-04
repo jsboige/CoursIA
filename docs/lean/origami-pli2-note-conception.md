@@ -167,7 +167,7 @@ Trois exercices ferment le carnet, sans erreur volontaire (C.1) et mesurant chac
 
 `Lean-38` porte sur la **géométrie du triangle** (« l'escalier d'entrée : de la figure au noyau ») : le voisinage est thématique mais le sujet est distinct — 3-variétés, flot de Ricci et graphe d'imports d'un paquet amont volumineux, contre un triangle et quatre méthodes. `Lean-38` sert en revanche de **gabarit de structure** : même escalier, même place des exercices.
 
-Le titre proposé suit la forme des carnets voisins : `Lean-42-Poincare-Conjecture-Lean.ipynb`.
+Le titre proposé suit la forme des carnets voisins : `Lean-42-Poincare-Conjecture-Python.ipynb`.
 
 ## 6. Ce que le carnet devra prouver
 

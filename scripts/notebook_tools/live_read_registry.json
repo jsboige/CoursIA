@@ -141,7 +141,7 @@
       "note": "Code 3.1 -- extraction des signatures des declarations de Shapley.lean, source de verite de la loi de Mobius ; chemin SocialChoice/06b depuis le re-lettrage T5b (#20316)"
     },
     {
-      "notebook": "MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-42-Poincare-Conjecture-Lean.ipynb",
+      "notebook": "MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-42-Poincare-Conjecture-Python.ipynb",
       "cell_id": "397a501c",
       "source": "DifferentialGeometry/Topology/ThreeManifold/Poincare.lean",
       "source_kind": "external",
