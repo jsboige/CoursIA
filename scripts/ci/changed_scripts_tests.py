@@ -150,6 +150,12 @@ WATCH_OVERRIDES: dict[str, tuple[str, ...]] = {
 # basse : ancres ``__file__`` et ``parents[N] / "seg"`` uniquement) et
 # verifie la reciproque : chaque entree repertoirique doit correspondre a
 # une arete relue, sinon elle rougit.
+# Selecteurs de plancher : couverture volontairement large, distincte des
+# aretes inter-dossiers verifiees par test_watch_area_edges.py.
+POLICY_SELECTORS: dict[str, tuple[str, ...]] = {
+    "scripts/tests": ("MyIA.AI.Notebooks",),
+}
+
 EXTRA_SELECTORS: dict[str, tuple[str, ...]] = {
     # registre #17850 + modules prosody_lab relus via ancres __file__ par la
     # generique (garde #22468 : test_bakeoff_small_import, test_syllable_pitch_verdict)
@@ -193,12 +199,13 @@ def watch_areas(suite: str) -> tuple[str, ...]:
     par elle). Les suites dossiers non-``tests`` (ArgumentAnalysis,
     GradeBookApp) veillent leur propre arbre.
     """
+    policy = POLICY_SELECTORS.get(suite, ())
     if suite in WATCH_OVERRIDES:
-        return WATCH_OVERRIDES[suite] + EXTRA_SELECTORS.get(suite, ())
+        return WATCH_OVERRIDES[suite] + EXTRA_SELECTORS.get(suite, ()) + policy
     if suite.endswith("/tests"):
         parent = suite[: -len("/tests")]
-        return (parent + "/",) + EXTRA_SELECTORS.get(suite, ())
-    return (suite + "/",) + EXTRA_SELECTORS.get(suite, ())
+        return (parent + "/",) + EXTRA_SELECTORS.get(suite, ()) + policy
+    return (suite + "/",) + EXTRA_SELECTORS.get(suite, ()) + policy
 
 
 def _norm(path: str) -> str:

@@ -185,6 +185,17 @@ def test_registre_arxiv_selectionne_la_suite_generique():
     assert suites == ["scripts/tests"]
 
 
+def test_carnet_selectionne_suite_generique_plancher_positif():
+    """Le controle positif notebook inclut la suite generique de lecteurs."""
+    mode, suites, reason = _scope(
+        "pull_request",
+        ["MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/01-Recherche-donnees.ipynb"],
+    )
+    assert mode == "restricted"
+    assert suites == ["scripts/tests"]
+    assert "source diff" in reason
+
+
 # ----------------------------------------------------------------- 3. fail-open
 
 def test_lecteurs_en_echec_pleine_suite_raisons_nommees():
