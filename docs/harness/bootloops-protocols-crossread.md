@@ -1,6 +1,6 @@
 # Lecture croisée — les 12 protocoles BootLoops contre notre harnais
 
-> REFERENCE — vivante — dernière révision 2026-11-05
+> REFERENCE — vivante — dernière révision 2026-12-04
 
 **Ce que c'est.** Une lecture comparée, protocole par protocole, des douze `skills` publiés par l'organisation GitHub `BootLoops-ai` contre les règles que ce dépôt applique déjà. Elle répond à quatre questions pour chacun : *que font-ils*, *avons-nous un équivalent*, *que faudrait-il adopter*, *que refusons-nous et pourquoi*.
 
