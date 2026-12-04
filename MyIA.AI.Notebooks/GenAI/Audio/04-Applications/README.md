@@ -160,6 +160,10 @@ pip install pydub    # manipulation audio
 # FFmpeg requis pour la compilation (04-12) et la synchronisation (04-4)
 ```
 
+### Noyaux dédiés
+
+La plupart des carnets tournent sur le noyau `python3`. Ceux de la sous-série musique qui chargent un modèle demandent le leur : [04-15](04-Musique/Audio-04-15-MERT2-Music-Understanding-Python.ipynb) sur `mert2-gpu`, [04-16](04-Musique/Audio-04-16-SheetSage2-Audio-To-Score-Python.ipynb) sur `sheetsage2-gpu` et [04-18](04-Musique/Audio-04-18-Basic-Pitch-Transcription-Python.ipynb) sur `basicpitch-t4`, qui tourne sur CPU. Les versions des bibliothèques de chaque noyau sont celles de son environnement, pas de cette page.
+
 ## Pour aller plus loin — Recherche
 
 - [Audio](../README.md) — la famille complète et sa progression, du fondement à la diffusion.
