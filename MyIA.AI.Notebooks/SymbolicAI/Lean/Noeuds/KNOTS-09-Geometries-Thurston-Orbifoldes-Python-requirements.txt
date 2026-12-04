@@ -1,0 +1,21 @@
+# KNOTS-09 — les huit géométries de Thurston et les orbifoldes 2D — dependances Python
+# Install: pip install -r KNOTS-09-Geometries-Thurston-Orbifoldes-Python-requirements.txt
+#
+# Le volume du tetraedre ideal regulier est calcule par la formule de Bloch-Wigner
+# (mpmath.polylog) et contre-verifie par la fonction de Lobachevsky (mpmath.quad) ;
+# l'aire du triangle ideal est integree dans le demi-espace superieur (Simpson apres
+# substitution trigonometrique, densite ecrite sans soustraction de nombres voisins) ;
+# les groupes de Heisenberg et de Sol sont manipules par numpy ; la figure en deux
+# panneaux est tracee par matplotlib.
+#
+# Versions de l'execution enregistree dans le carnet : numpy 2.5.3, mpmath 1.3.0,
+# matplotlib 3.11.2.
+
+# numpy — matrices des groupes de Heisenberg et de Sol, figure
+numpy>=2.0
+
+# mpmath — dilogarithme (volume de Bloch-Wigner) et quadrature adaptative (Lobachevsky)
+mpmath>=1.3
+
+# matplotlib — figure en deux panneaux
+matplotlib>=3.8
