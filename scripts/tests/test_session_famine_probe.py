@@ -278,6 +278,35 @@ def test_le_fixture_30j_reproduit_les_quatre_evenements_de_l_episode_du_06_11():
         "rg.exe", "WerFault.exe", "conhost.exe", "rg.exe"]
 
 
+def test_les_deux_lectures_du_compte_sont_distinctes_et_verifiees():
+    """41 + 11 = 52 (cible) contre 41 + 14 = 55 (tous codes classes par distance).
+
+    La sonde filtre PAR CODE avant de classer : « 11 episodes reels » est le
+    compte de la cible `0xc0000142`. Si l'on classait les 55 par la seule
+    distance, on obtiendrait 14 reels -- les 3 evenements a code etranger
+    etant tous a plus de 600 s d'un arret. Les deux lectures sont justes ;
+    les confondre serait faux.
+    """
+    evenements = _lire_fixture()
+    popups = _fixture_popups()
+    arrets = _fixture_arrets()
+
+    cible = sfp.resumer(popups, arrets, [], [])
+    assert cible["popup_system_26"] == 52
+    assert (cible["classes"][sfp.CLASSE_ARTEFACT]
+            + cible["classes"][sfp.CLASSE_REEL]) == 52
+
+    # Lecture par distance seule, sans filtrer par code.
+    tous = {"ARTEFACT_DEMONTAGE": 0, "EPISODE_REEL": 0, "INDETERMINE": 0}
+    for ev in popups:
+        delta = sfp.distance_arret_plus_proche(ev["t"], [a["t"] for a in arrets])
+        tous[sfp.classer(delta)] += 1
+    assert tous[sfp.CLASSE_ARTEFACT] == 41
+    assert tous[sfp.CLASSE_REEL] == 14
+    assert sum(tous.values()) == 55
+    assert len(evenements) == 70
+
+
 # --------------------------------------------------------------------------
 # 6. Les codes non-cible et le dedoublonnage
 # --------------------------------------------------------------------------
