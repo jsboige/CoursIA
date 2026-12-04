@@ -1,0 +1,102 @@
+name: Notebook Factor Graph Labels Ratchet
+
+# #30139 (mandat user du 2026-12-03 : « un organe au CI qui fait une
+# recherche sur les vboolxx, vdoublexx etc. — je veux dire dans le svg
+# produit ») — un graphe de facteurs committe ne doit pas porter de libelles
+# fabriques par le compilateur Infer.NET.
+#
+# Sans `.Named("...")`, le compilateur nomme lui-meme la variable
+# (`vdouble24`, `vbool59`, `vDiscrete2`, `vdouble[]48[doc]`) et ce nom
+# s'affiche sur le noeud : l'etudiant ne peut pas le relier a son code.
+# Mesure de pose sur `main` (2026-12-03, `--all` de l'organe) : 243 libelles
+# dans 14 carnets de la serie Probas/Infer. Les trois surfaces consultees au
+# merge restent vertes dessus : 0 sortie `error`, execution_counts reels,
+# volume de sortie stable. Aucun organe ne lisait le CONTENU d'une figure.
+#
+# Cliquet, pas un balayage : seuls les carnets MODIFIES entre le merge base
+# et la tete sont juges, et seulement en HAUSSE. Un carnet ajoute par la PR
+# est juge contre une base vide -- c'est par la qu'un carnet neuf entrerait
+# avec le defaut. L'etat preexistant de `main` ne rouge jamais une PR qui ne
+# l'aggrave pas : sa remede est portee par les fournees de #30139.
+#
+# Contrastes reels a la pose : la fournée 0 (#30182, 40 -> 0 sur 4 carnets)
+# rend exit 0 ; le sens inverse (0 -> 25, 3, 9, 3) rend exit 1.
+#
+# Hors voie rapide pour l'instant : `scripts/ci/fast_lane_registry.py` et
+# `fast_lane_registry.d/*.yaml` sont tenus par deux PR ouvertes d'autres
+# lanes (#29593, #30126). L'enregistrement dans le registre est la suite
+# naturelle de cet organe des que ces fichiers sont libres ; ce workflow
+# garde alors `workflow_dispatch`, comme les freres absorbes.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - '**/*.ipynb'
+      - 'scripts/notebook_tools/check_factor_graph_default_labels.py'
+      - 'scripts/notebook_tools/tests/test_check_factor_graph_default_labels.py'
+      - '.github/workflows/notebook-factor-graph-labels-ratchet.yml'
+  workflow_dispatch:
+    inputs:
+      base_ref:
+        description: 'Base ref to ratchet against (default origin/main)'
+        required: false
+        default: 'origin/main'
+
+# Cle sur la PR : tout workflow touche sans bloc concurrency en recoit un
+# (arbitrage #19426).
+concurrency:
+  group: notebook-factor-graph-labels-ratchet-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  ratchet:
+    name: Factor-graph default labels ratchet (base vs PR)
+    # Routage hybride des gardes notebooks (#22461, phase A) : PR meme-depot
+    # avec CI_OVERFLOW_LOCAL == 'true' -> parc Linux local ; sinon ubuntu-latest.
+    # La garde anti-fork ci-dessous est conservee (exigee par
+    # check_self_hosted_runner_policy.py) : aucun code de fork n'atteint le runner.
+    runs-on: ${{ (github.event.pull_request.head.repo.full_name == github.repository && vars.CI_OVERFLOW_LOCAL == 'true') && fromJSON('["self-hosted","coursia-ephemeral","coursia-linux"]') || 'ubuntu-latest' }}
+    if: github.event.pull_request.head.repo.full_name == null || github.event.pull_request.head.repo.full_name == github.repository
+    # 15 min : couvre le clone froid heberge (286 s mesures sur #22937), le
+    # controle lui-meme lisant quelques carnets seulement.
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          filter: blob:none
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      # Le self-test passe FIRST et gate le garde : un detecteur dont on ne
+      # peut pas montrer qu'il tire est indiscernable d'un detecteur debranche
+      # (lecon #11685/#12817).
+      - name: Detector self-test (positive + negative control)
+        run: python scripts/notebook_tools/check_factor_graph_default_labels.py --self-test
+
+      # Le ref atteint le script par l'environnement, jamais inline dans le
+      # script de run (garde anti-injection, comme les freres).
+      - name: Ratchet check
+        env:
+          BASE_REF: ${{ github.event.inputs.base_ref }}
+          PR_BASE: ${{ github.base_ref }}
+        run: |
+          BASE="${BASE_REF:-origin/${PR_BASE:-main}}"
+          python scripts/notebook_tools/check_factor_graph_default_labels.py "$BASE" --json > factor-graph-labels.json
+          rc=$?
+          cat factor-graph-labels.json
+          echo "Exit code: ${rc}"
+          exit ${rc}
+
+      - name: Install test dependency
+        run: python -m pip install --quiet pytest
+
+      - name: Factor-graph labels axis unit tests
+        run: python -m pytest scripts/notebook_tools/tests/test_check_factor_graph_default_labels.py -q

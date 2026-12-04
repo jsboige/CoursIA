@@ -2,9 +2,9 @@
 
 <!-- CATALOG-STATUS
 series: GenAI-Texte
-pedagogical_count: 56
-breakdown: Texte=56
-maturity: BETA=48, ALPHA=4, DRAFT=4
+pedagogical_count: 58
+breakdown: Texte=58
+maturity: BETA=50, ALPHA=4, DRAFT=4
 -->
 
 [← Documentation GenAI](../README.md) | [↑ ..](../README.md) | [→ Semantic Kernel](../SemanticKernel/README.md)
@@ -70,6 +70,7 @@ Les lettres prolongent le numéro nu du même palier. Les prérequis techniques 
 - **3b — [03b_Typed_Decisions_System1.ipynb](03b_Typed_Decisions_System1.ipynb)** : Décisions typées « système 1 » : contrat choice/score/noul, LLM gelé lu sur ses logits, tête d'attention fine-tunée (jevlike) et moteur de décision pré-entraîné (laya : zéro-shot puis fine-tuné) contre témoin classique, calibration (NLL, Brier, ECE, température), escalade, banc tiers CC0 hors domaine (v1/v2, chute mesurée) — **60 min**
 - **3c — [03c_Constrained_Decoding_Python.ipynb](03c_Constrained_Decoding_Python.ipynb)** : Décodage contraint au niveau du token : automate fini (DFA) codé à la main pour le format date ISO `\d{4}-\d{2}-\d{2}`, dérivation du masque de logits depuis les états de l'automate, génération pas à pas d'une date valide — le complément token-level du 3 (JSON Schema agit au niveau API, le masque agit sur la distribution elle-même)
 - **3d — [03d_JEPA_PredictionLatente_System1.ipynb](03d_JEPA_PredictionLatente_System1.ipynb)** : Prédiction latente sans génération : DM-JEPA 1.7 (moteur non-autorégressif, 349 M paramètres) exécuté via le harnais de validation local (#21997) — le distracteur qui partage l'ancre coule (rang moyen 5,7 sur 6), la négation reste au rang du hasard (3,75 contre 3,5), baseline du tri aléatoire à côté ; les chiffres de la page de validation reproduits en direct — **35 min**
+- **3e — [03e-DecisionAutoregressive-Comparaison-Python.ipynb](03e-DecisionAutoregressive-Comparaison-Python.ipynb)** : Le palier autoregressive 4-9B du banc typé (le run committé mesure un candidat de 4,21 milliards de paramètres), servi localement sur la carte : même contrat que 3b (48 tickets, split 24/12/12), exactitude dedans et hors domaine (banc tiers épinglé par empreinte), NLL / Brier / ECE avant et après température, latence locale ; verdict nommé par comparaison avec les six familles de 3b — **INCONCLUSIVE** sur 12 tickets, exécution unique, sans multi-seed ni test de Diebold-Mariano
 
 ### Autour de 09
 - **9b — [09b_Prompt_Security_RedTeam.ipynb](09b_Prompt_Security_RedTeam.ipynb)** : Versant **adversarial** du 9 : taxonomie de l'injection (directe / indirecte RAG / jailbreak / exfiltration), 3 attaques mesurées sur le routeur DeepSeek self-hosted (≥1 réussie avant défense), défenses testées + tableau attaque × défense, suite de tests rejouable (propriété « PWNED jamais délivré »), 3 exercices stubs C.1 — **70 min**
@@ -111,10 +112,10 @@ La sous-série part du notebook [TV-00a — RoPE from scratch](TransformerVarian
 | # | Notebook | Ce qu’on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|
 | TV-00a | [RoPE from scratch](TransformerVariants/TV-00a-RoPE-from-scratch-Python.ipynb) | Rotation par paires de dimensions, invariance de position relative mesurée et comparaison au PE additif | Bloc A (CPU) | [README de la sous-série](TransformerVariants/README.md) |
-| TV-00b | [Attention variants from scratch](TransformerVariants/TV-00b-Attention-Variants-from-scratch.ipynb) | Comparaison MHA, MQA, GQA et fenêtre glissante SWA | Bloc A (CPU) | [README de la sous-série](TransformerVariants/README.md) |
+| TV-00b | [Attention variants from scratch](TransformerVariants/TV-00b-Attention-Variants-from-scratch-Python.ipynb) | Comparaison MHA, MQA, GQA et fenêtre glissante SWA | Bloc A (CPU) | [README de la sous-série](TransformerVariants/README.md) |
 | TV-00d | [Encodeurs from scratch](TransformerVariants/TV-00d-Encodeurs-from-scratch-Python.ipynb) | Encodeur seul et encodeur-décodeur, avec ablations de position, transfert de masque et génération seq2seq | Bloc A (CPU) | [README de la sous-série](TransformerVariants/README.md) |
 | TV-01 | [Attention variants SOTA](TransformerVariants/TV-01-Attention-Variants-SOTA-Python.ipynb) | Mesures d’attention, KV-cache, champ réceptif, préremplissage et décodage sur Mistral-7B | Bloc B (GPU) | [README de la sous-série](TransformerVariants/README.md) |
-| TV-02 | [MoE SOTA](TransformerVariants/TV-02-MoE-SOTA.ipynb) | Routage et charge mesurés sur OLMoE, comparés au notebook 3.4c | Bloc B (GPU) | [README de la sous-série](TransformerVariants/README.md) |
+| TV-02 | [MoE SOTA](TransformerVariants/TV-02-MoE-SOTA-Python.ipynb) | Routage et charge mesurés sur OLMoE, comparés au notebook 3.4c | Bloc B (GPU) | [README de la sous-série](TransformerVariants/README.md) |
 | TV-03 | [Internalisation du CoT](TransformerVariants/TV-03-Internalisation-CoT-Python.ipynb) | Comparaison multi-seed entre CoT supervisé et entraînement answer-only | Recherche | [README de la sous-série](TransformerVariants/README.md) |
 | TV-04 | [DiscoLoop](TransformerVariants/TV-04-DiscoLoop-Python.ipynb) | Boucles et canaux mixtes sur une tâche d’indirection double | Recherche | [README de la sous-série](TransformerVariants/README.md) |
 

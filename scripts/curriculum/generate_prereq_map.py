@@ -10,6 +10,12 @@ Algorithme (dérivation carnet -> carnet) :
     concept enseigné dans le carnet B crée l'arête B --> A (« B précède A »).
     Les références de prérequis se résolvent par id (UUID) puis par chemin.
 
+Les liens inter-séries se publient en deux mesures séparées (`derive_edges` pour
+les arêtes de prérequis, `derive_notion_bridges` pour les ponts de notion) : une
+notion citée dans un carnet d'une autre série, ou alignée par `matches` avec une
+notion d'une autre série, relève de la seconde — un prérequis ne la fait pas
+apparaître.
+
 Usage :
     python3 scripts/curriculum/generate_prereq_map.py            # écrit la page
     python3 scripts/curriculum/generate_prereq_map.py --check    # exit 1 si périmée
@@ -18,7 +24,8 @@ Usage :
 La couverture de chaque série est mesurée contre l'inventaire RÉEL du disque
 (*.ipynb sous le dossier de la série), jamais contre la liste auto-déclarée par
 la taxonomie : une série qui ne cite qu'une partie de ses carnets est partielle
-même si sa liste `notebooks` est courte.
+même si sa liste `notebooks` est courte. Un carnet rangé hors du dossier de sa
+série compte pour lui-même, jamais pour son dossier hôte (`real_inventory`).
 
 `--check` compare UNIQUEMENT la partie dérivée de la taxonomie (#27657, DM
 coordinateur 2026-11-24) : le bloc « Couverture des séries » est mesuré contre
@@ -34,16 +41,23 @@ Issue : #27556 (carte des prérequis, Pli 4.2 de l'Epic #24993).
 
 from __future__ import annotations
 
-import json
-import os
 import sys
-from pathlib import Path
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
-TAXONOMY_DIR = REPO_ROOT / "docs" / "curriculum" / "taxonomy"
+from prereq_map_derive import (
+    REPO_ROOT,
+    TAXONOMY_DIR,
+    derive_edges,
+    derive_notion_bridges,
+    group_citation_bridges,
+    load_series,
+    nb_base,
+    real_inventory,
+    relocated_notebooks,
+    tree_notebooks,
+)
+
 OUTPUT = REPO_ROOT / "docs" / "curriculum" / "prerequis.qmd"
 PILOT = "z3-linq2z3"
-SCHEMA = "schema.json"
 
 # Bloc de couverture : mesuré contre le disque, donc HORS du prédicat `--check`.
 # Les marqueurs restent dans la page commise pour que la comparaison soit stable.
@@ -75,144 +89,7 @@ def site_url(repo_path: str) -> str:
     return SITE_ROOT_FROM_PAGE + repo_path
 
 
-def nb_base(repo_path: str) -> str:
-    return repo_path.replace("\\", "/").rsplit("/", 1)[-1]
-
-
-def dec_key(decimal_path: str) -> tuple[int, ...]:
-    """Clé de tri NUMÉRIQUE : 1.10 vient après 1.2 (un tri de chaînes l'inverse)."""
-    return tuple(int(part) for part in str(decimal_path or "").replace(".", " ").split())
-
-
 # -------------------------------------------------------------------- données --
-
-
-def load_series() -> tuple[list[dict], dict, dict]:
-    """Charge toutes les séries, indexe les concepts par id et par chemin.
-
-    L'index est GLOBAL : une arête inter-séries apparaît dès que la taxonomie en
-    porte une, sans changement de ce script.
-    """
-    series_list: list[dict] = []
-    by_id: dict[str, tuple[dict, dict]] = {}
-    by_path: dict[str, tuple[dict, dict]] = {}
-
-    for path in sorted(TAXONOMY_DIR.glob("*.json")):
-        if path.name == SCHEMA:
-            continue
-        data = json.loads(path.read_text(encoding="utf-8"))
-        concepts = data.get("concepts")
-        if not concepts:
-            continue
-        series = {
-            "key": path.stem,
-            "name": data.get("series") or path.stem,
-            "notebooks": data.get("notebooks") or [],
-            "tree": data.get("notebook_tree") or [],
-            "concepts": concepts,
-            "taught": {},  # concept id -> {repo_path: True}
-            "concepts_in_nb": {},  # repo_path -> [label_fr, ...] (ordre du fichier)
-        }
-        for concept in concepts:
-            if concept.get("id"):
-                by_id[concept["id"]] = (series, concept)
-            if concept.get("path"):
-                by_path[concept["path"]] = (series, concept)
-            seen_nb: set[str] = set()
-            for citation in concept.get("citations") or []:
-                nb = citation.get("notebook")
-                if not nb:
-                    continue
-                nb = nb.replace("\\", "/")
-                series["taught"].setdefault(concept["id"], {})[nb] = True
-                if nb not in seen_nb:
-                    seen_nb.add(nb)
-                    labels = series["concepts_in_nb"].setdefault(nb, [])
-                    labels.append(concept.get("label_fr") or concept.get("path") or concept["id"])
-        series_list.append(series)
-    return series_list, by_id, by_path
-
-
-def derive_edges(
-    series_list: list[dict],
-    by_id: dict[str, tuple[dict, dict]],
-    by_path: dict[str, tuple[dict, dict]],
-) -> tuple[dict[tuple[str, str], int], list[dict], int, int]:
-    """Dérive les arêtes carnet -> carnet sur toutes les séries.
-
-    Retourne (edges, cross, unresolved, total_refs) où edges est un dict
-    (source, cible) -> poids, et cross la liste des arêtes inter-séries.
-    """
-    edges: dict[tuple[str, str], int] = {}
-    cross: list[dict] = []
-    unresolved = 0
-    total_refs = 0
-
-    for series in series_list:
-        for concept in series["concepts"]:
-            sources = series["taught"].get(concept["id"])
-            if not sources:
-                continue
-            for ref in concept.get("prerequisites") or []:
-                total_refs += 1
-                target = by_id.get(ref) or by_path.get(ref)
-                if target is None:
-                    unresolved += 1
-                    continue
-                target_series, target_concept = target
-                for before in sources:
-                    for after in target_series["taught"].get(target_concept["id"], {}):
-                        if before == after:
-                            continue
-                        key = (after, before)
-                        edges[key] = edges.get(key, 0) + 1
-                        if target_series is not series:
-                            cross.append(
-                                {
-                                    "from": after,
-                                    "to": before,
-                                    "concept": target_concept.get("label_fr") or target_concept["id"],
-                                    "needed_by": concept.get("label_fr") or concept["id"],
-                                }
-                            )
-    return edges, cross, unresolved, total_refs
-
-
-def tree_notebooks(series: dict) -> list[dict]:
-    """Carnets de la série, triés par chemin décimal numérique."""
-    entries = [
-        entry
-        for entry in series["tree"]
-        if entry.get("level") == "notebook" and entry.get("repository_path")
-    ]
-    if entries:
-        return sorted(entries, key=lambda e: dec_key(e.get("decimal_path")))
-    # repli : pas d'arbre -> liste `notebooks`, ordre du fichier
-    return [
-        {"repository_path": path, "path": nb_base(path), "label_fr": nb_base(path)}
-        for path in series["notebooks"]
-    ]
-
-
-def real_inventory(series: dict) -> set[str]:
-    """Carnets RÉELS sur le disque, sous le dossier commun de la série.
-
-    Dénominateur honnête de la couverture : la liste `notebooks` de la taxonomie
-    dit ce qu'elle couvre, pas ce qui existe.
-    """
-    notebooks = [n.replace("\\", "/") for n in series["notebooks"]]
-    dirs = sorted({n.rsplit("/", 1)[0] for n in notebooks if "/" in n})
-    if not dirs:
-        return set()
-    common = dirs[0] if len(dirs) == 1 else os.path.commonpath(dirs)
-    root = REPO_ROOT / common
-    if not root.is_dir():
-        return set()
-    return {
-        p.relative_to(REPO_ROOT).as_posix()
-        for p in root.rglob("*.ipynb")
-        if ".ipynb_checkpoints" not in p.parts and not p.name.endswith("_output.ipynb")
-    }
 
 
 # --------------------------------------------------------------------- sortie --
@@ -394,6 +271,17 @@ def coverage_table(series_list: list[dict], pilot: dict | None) -> tuple[str, li
         if not real_set:
             mark = "non mesurée"
             notes.append(f"`{series['key']}` : aucun carnet réel trouvé sous le dossier de la série")
+        else:
+            relocated = sorted(relocated_notebooks(series))
+            if relocated:
+                hosts = sorted({nb.rsplit("/", 1)[0] for nb in relocated})
+                notes.append(
+                    f"`{series['key']}` : {len(relocated)} carnet(s) cité(s) rangé(s) hors du dossier "
+                    f"de la série ({', '.join(f'`{h}`' for h in hosts)}), compté(s) à part — "
+                    "le dossier hôte n'entre pas dans l'inventaire"
+                )
+        if not real_set:
+            mark = "non mesurée"
         elif len(cited_real) == len(real_set):
             mark = "complète"
         else:
@@ -405,10 +293,235 @@ def coverage_table(series_list: list[dict], pilot: dict | None) -> tuple[str, li
     return "\n".join(rows), notes
 
 
+def series_display(series_list: list[dict]) -> dict[str, str]:
+    """Nom affiché de chaque série, départagé par sa clé quand le nom est partagé."""
+    counts: dict[str, int] = {}
+    for series in series_list:
+        counts[series["name"]] = counts.get(series["name"], 0) + 1
+    return {
+        series["key"]: series["name"]
+        + (f" (`{series['key']}`)" if counts[series["name"]] > 1 else "")
+        for series in series_list
+    }
+
+
+def series_of_paths(series_list: list[dict]) -> dict[str, str]:
+    """Chemin de carnet -> clé de la série qui le déclare.
+
+    Une arête inter-séries est dérivée sur des chemins de carnets ; la carte, elle,
+    se dessine par série. Le premier déclarant gagne, l'ordre de `series_list`
+    étant stable, pour que deux séries qui citent le même carnet ne fassent pas
+    osciller la page.
+    """
+    mapping: dict[str, str] = {}
+    for series in series_list:
+        for entry in tree_notebooks(series):
+            path = entry["repository_path"].replace("\\", "/")
+            mapping.setdefault(path, series["key"])
+    return mapping
+
+
+def _short(text: str, limit: int = 34) -> str:
+    """Raccourcit une étiquette à un mot près : un libellé de notion peut faire 60 c.
+
+    Mesuré au rendu (2026-12-03) : deux libellés longs sur des arêtes voisines se
+    chevauchent, et la ligne du graphe devient illisible bien avant de déborder.
+    Les tables sous la carte portent le libellé entier — la carte n'a besoin que
+    d'identifier la notion.
+    """
+    text = str(text)
+    if len(text) <= limit:
+        return text
+    cut = text[:limit].rsplit(" ", 1)[0].rstrip(",;:")
+    return f"{cut}…"
+
+
+def _edge_label(notions: list[str], plural: str) -> str:
+    """Étiquette d'arête, QUOTÉE : une parenthèse non quotée casse le parse mermaid.
+
+    Mesuré le 2026-12-03 contre le moteur (mermaid 10.9.1) : `A ---|Ordonnancement
+    d'atelier (Job-Shop)| B` lève « Parse error » — la parenthèse ouvrante y est lue
+    comme une forme de nœud — alors que la même étiquette entre guillemets passe.
+    Les étiquettes de nœuds sont déjà quotées ; celle de l'arête l'est ici.
+    """
+    if len(notions) == 1:
+        return esc_label(_short(notions[0]))
+    return esc_label(f"{len(notions)} {plural}")
+
+
+def inter_series_source(
+    series_list: list[dict],
+    cross: list[dict],
+    bridges: list[dict],
+    display: dict[str, str],
+) -> str:
+    """Carte des liens inter-séries : flèche pointillée = prérequis, trait plein = notion.
+
+    Deux relations distinctes, deux styles : `cross` porte les prérequis dont la
+    notion appartient à une autre série (`derive_edges`), `bridges` les notions
+    citées ou alignées de part et d'autre (`derive_notion_bridges`). Aucune n'est
+    déduite de l'autre — c'est la leçon du 28/11, où la carte publiait un zéro de
+    prérequis comme si c'était un zéro de liens.
+
+    Le prérequis garde sa flèche : il se lit « A exige une notion de B ». Les ponts
+    de notion se dessinent **sans direction** : deux séries qui se citent
+    mutuellement ne sont pas deux flèches opposées, c'est une notion partagée. Le
+    sens déclaré (qui cite qui, qui aligne quoi) reste dans les tables en dessous.
+
+    Rend la chaîne vide quand il n'y a rien à dessiner : une section sans arête
+    ne porte pas de diagramme vide, qui se lirait comme un rendu cassé.
+    """
+    by_path = series_of_paths(series_list)
+    needs: dict[tuple[str, str], list[str]] = {}
+    shared: dict[tuple[str, str], list[str]] = {}
+    for edge in cross:
+        source = by_path.get(str(edge["from"]).replace("\\", "/"))
+        target = by_path.get(str(edge["to"]).replace("\\", "/"))
+        if not source or not target or source == target:
+            continue
+        needs.setdefault((source, target), []).append(edge["concept"])
+    for bridge in bridges:
+        source, target = bridge.get("from_key") or "", bridge.get("to_key") or ""
+        if not source or not target or source == target:
+            continue
+        shared.setdefault(tuple(sorted((source, target))), []).append(bridge["notion"])
+
+    if not needs and not shared:
+        return ""
+
+    ordered = sorted(set(needs) | set(shared))
+    keys: list[str] = []
+    for source, target in ordered:
+        for key in (source, target):
+            if key not in keys:
+                keys.append(key)
+    direction = flowchart_direction(keys, list(ordered))
+
+    node_id: dict[str, str] = {key: f"s{index}" for index, key in enumerate(keys)}
+    lines = [f"flowchart {direction}"]
+    for key in keys:
+        lines.append(f'    {node_id[key]}["{esc_label(display.get(key, key))}"]')
+    for (source, target), notions in sorted(needs.items()):
+        label = _edge_label(notions, "prérequis")
+        lines.append(f'    {node_id[source]} -.->|"{label}"| {node_id[target]}')
+    for (source, target), notions in sorted(shared.items()):
+        label = _edge_label(notions, "notions")
+        lines.append(f'    {node_id[source]} ---|"{label}"| {node_id[target]}')
+    return "\n".join(lines)
+
+
+def inter_series_section(
+    series_list: list[dict],
+    cross: list[dict],
+    bridges: list[dict],
+    unresolved: int,
+    total_refs: int,
+) -> str:
+    """Section « Liens inter-séries » : arêtes de prérequis et ponts de notion.
+
+    Les deux frontières se mesurent séparément : une arête de prérequis ne dit
+    pas qu'une notion est partagée, et un pont de notion ne dit pas qu'un carnet
+    en exige un autre. La section publie les deux, chacune avec son compte.
+    """
+    display = series_display(series_list)
+    parts = [
+        "## Liens inter-séries\n",
+        "Deux relations franchissent une frontière de série, et la carte publie les\n"
+        "deux, mesurées à la génération : un **prérequis** dont la notion appartient à\n"
+        "une autre série (une arête), ou une **notion** enseignée ou alignée de part et\n"
+        "d'autre (un pont de notion). Le compte suit la taxonomie, pas un dessin.\n",
+    ]
+
+    graph = inter_series_source(series_list, cross, bridges, display)
+    if graph:
+        parts.append(
+            "### Carte des liens inter-séries\n"
+            "\n"
+            "Une flèche pointillée est un prérequis dont la notion appartient à une autre\n"
+            "série ; un trait plein relie deux séries qui partagent une notion citée ou\n"
+            "alignée. Les deux se mesurent à la génération, sur la taxonomie seule.\n"
+            "\n"
+            "```{mermaid}\n" + graph + "\n```\n"
+        )
+
+    parts.append("### Arêtes de prérequis inter-séries\n")
+    if cross:
+        rows = ["| Depuis (prérequis) | Vers | Notion requise | Pour |", "|---|---|---|---|"]
+        for edge in cross:
+            rows.append(
+                f"| [{nb_base(edge['from'])}]({site_url(edge['from'])}) "
+                f"| [{nb_base(edge['to'])}]({site_url(edge['to'])}) "
+                f"| {esc_cell(edge['concept'])} "
+                f"| {esc_cell(edge['needed_by'])} |"
+            )
+        parts.append(
+            f"{len(cross)} arête(s) inter-séries mesurée(s) à la génération :\n\n"
+            + "\n".join(rows)
+            + "\n"
+        )
+    else:
+        parts.append(
+            f"Aucune : sur {total_refs} référence(s) de prérequis lue(s), "
+            f"{unresolved} non résolue(s), aucune ne résout dans une autre série —\n"
+            "les prérequis référencés restent tous dans leur série d'origine.\n"
+        )
+
+    parts.append("### Notions qui relient les séries\n")
+    citations = group_citation_bridges(bridges)
+    alignements = [bridge for bridge in bridges if bridge["kind"] == "alignement"]
+    if not citations and not alignements:
+        parts.append(
+            "Aucune : aucune notion d'une série n'est citée dans un carnet d'une autre\n"
+            "série, et aucun alignement entre séries n'est déclaré dans la taxonomie.\n"
+        )
+        return "\n".join(parts).rstrip("\n") + "\n"
+
+    if citations:
+        rows = [
+            "| Notion | Série de la notion | Série du carnet | Carnet | Cellules |",
+            "|---|---|---|---|---|",
+        ]
+        for row in citations:
+            cells = ", ".join(f"`{cell}`" for cell in row["cells"]) or "—"
+            rows.append(
+                f"| {esc_cell(row['notion'])} "
+                f"| {esc_cell(display.get(row['from_key'], row['from_name']))} "
+                f"| {esc_cell(display.get(row['to_key'], row['to_name']))} "
+                f"| [{nb_base(row['notebook'])}]({site_url(row['notebook'])}) "
+                f"| {cells} |"
+            )
+        parts.append(
+            f"{len(citations)} pont(s) de notion mesuré(s) à la génération : une notion\n"
+            "citée dans un carnet d'une autre série.\n\n"
+            + "\n".join(rows)
+            + "\n"
+        )
+    if alignements:
+        rows = [
+            "| Notion | Série | Notion alignée | Série | Alignement |",
+            "|---|---|---|---|---|",
+        ]
+        for bridge in alignements:
+            rows.append(
+                f"| {esc_cell(bridge['notion'])} "
+                f"| {esc_cell(display.get(bridge['from_key'], bridge['from_name']))} "
+                f"| {esc_cell(bridge['target_notion'])} "
+                f"| {esc_cell(display.get(bridge['to_key'], bridge['to_name']))} "
+                f"| {esc_cell(bridge.get('match_kind') or '—')} |"
+            )
+        parts.append(
+            f"{len(alignements)} alignement(s) déclaré(s) entre séries :\n\n"
+            + "\n".join(rows)
+            + "\n"
+        )
+    return "\n".join(parts).rstrip("\n") + "\n"
+
+
 def render_page(
     series_list: list[dict],
     edges: dict[tuple[str, str], int],
     cross: list[dict],
+    bridges: list[dict],
     unresolved: int,
     total_refs: int,
 ) -> str:
@@ -462,9 +575,9 @@ def render_page(
         "- L'arête est **dérivée, pas déclarée** : elle existe parce qu'une notion citée\n"
         "  dans B référence comme prérequis une notion citée dans A. Les références non\n"
         "  résolues sont comptées sous la carte plutôt que silencieusement ignorées.\n"
-        "- La série pilote est **Z3-Linq2Z3**, la seule dont la taxonomie couvre\n"
-        "  aujourd'hui l'inventaire réel de ses carnets — la table « Couverture des\n"
-        "  séries » mesure l'état des autres contre le disque.\n"
+        f"- La série pilote est **{pilot['name']}**. La table « Couverture des séries »,\n"
+        "  plus bas, mesure chaque série — la pilote comprise — contre l'inventaire\n"
+        "  réel du disque.\n"
     )
     parts.append(f"## Carte — {pilot['name']} (série pilote)\n")
     parts.append(
@@ -516,28 +629,7 @@ def render_page(
     if notes:
         parts.append("\nNotes de mesure : " + " ; ".join(notes) + ".\n")
     parts.append(COVERAGE_END + "\n")
-    parts.append("## Liens inter-séries\n")
-    if not cross:
-        parts.append(
-            "Aucune arête inter-séries dans la taxonomie aujourd'hui : les prérequis\n"
-            "référencés résolvent tous dans leur série d'origine. Dès que la densification\n"
-            "conceptuelle (#26646) croise les séries, les liens apparaissent ici\n"
-            "automatiquement — cette section, comme la carte, est régénérée.\n"
-        )
-    else:
-        rows = ["| Depuis (prérequis) | Vers | Notion requise | Pour |", "|---|---|---|---|"]
-        for edge in cross:
-            rows.append(
-                f"| [{nb_base(edge['from'])}]({site_url(edge['from'])}) "
-                f"| [{nb_base(edge['to'])}]({site_url(edge['to'])}) "
-                f"| {esc_cell(esc_label(edge['concept']))} "
-                f"| {esc_cell(esc_label(edge['needed_by']))} |"
-            )
-        parts.append(
-            f"{len(cross)} arête(s) inter-séries mesurée(s) à la génération :\n\n"
-            + "\n".join(rows)
-            + "\n"
-        )
+    parts.append(inter_series_section(series_list, cross, bridges, unresolved, total_refs))
 
     return "\n".join(parts).rstrip("\n") + "\n"
 
@@ -564,7 +656,8 @@ def strip_disk_measured(page: str) -> str:
 def main(argv: list[str]) -> int:
     series_list, by_id, by_path = load_series()
     edges, cross, unresolved, total_refs = derive_edges(series_list, by_id, by_path)
-    page = render_page(series_list, edges, cross, unresolved, total_refs)
+    bridges = derive_notion_bridges(series_list, by_id)
+    page = render_page(series_list, edges, cross, bridges, unresolved, total_refs)
 
     if "--stdout" in argv:
         sys.stdout.write(page)
@@ -599,7 +692,8 @@ def main(argv: list[str]) -> int:
         f"mesure : {drawn} arêtes dessinées sur {nodes} carnets (pilote {PILOT}), "
         f"{len(edges)} arêtes toutes séries, "
         f"{unresolved} référence(s) non résolue(s) / {total_refs}, "
-        f"{len(cross)} arête(s) inter-séries, {len(series_list)} séries"
+        f"{len(cross)} arête(s) de prérequis inter-séries, "
+        f"{len(bridges)} pont(s) de notion inter-séries, {len(series_list)} séries"
     )
     return 0
 

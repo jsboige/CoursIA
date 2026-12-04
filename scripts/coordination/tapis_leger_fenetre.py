@@ -34,7 +34,8 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-from coordination import gh_bulk, tapis_cap_livraisons, tapis_leger_rapport
+from coordination import (gh_bulk, tapis_cap_livraisons, tapis_leger_rapport,
+                         tapis_repli, tapis_repli_cause)
 from coordination import tapis_service_secours
 from coordination import tapis_qualification as tq
 
@@ -202,7 +203,7 @@ def servir(classe: dict, file: list, fenetre: dict, origami: dict, lane: str,
         pool_ouvert=bool(classe["grains"]),
         repli=lambda: tapis_service_secours.repli_borne(
             lane, grains, maintenant, jours, graine, depot,
-            "le cap de livraisons a vide la file", echeance=echeance))
+            tapis_repli_cause.cap_livraisons(tapis_cap_livraisons.FENETRE_J)))
     if rendu is not None:
         return rendu
     file, qualif, erreur = qualifier(file, lane, maintenant, jours,
@@ -213,7 +214,7 @@ def servir(classe: dict, file: list, fenetre: dict, origami: dict, lane: str,
         try:
             return tapis_service_secours.repli_borne(
                 lane, grains, maintenant, jours, graine, depot,
-                f"qualification en echec ({erreur})")
+                tapis_repli_cause.qualification_echec(erreur))
         except gh_bulk.LectureIncomplete as exc:
             raise gh_bulk.LectureIncomplete(exc.lecture, exc.page,
                                             f"qualification : {erreur} ; repli : {exc.cause}") from exc
@@ -229,7 +230,9 @@ def servir(classe: dict, file: list, fenetre: dict, origami: dict, lane: str,
         try:
             r, code = tapis_service_secours.repli_borne(
                 lane, grains, maintenant, jours, graine, depot,
-                "aucun grain confirme par la qualification", echeance=echeance)
+                tapis_repli_cause.file_vide(
+                    "budget de qualification epuise" if qualif.get("budget_epuise")
+                    else "aucun grain confirme par la qualification"))
         except gh_bulk.LectureIncomplete as exc:
             cause = ("budget de qualification epuise" if qualif.get("budget_epuise")
                      else "aucun grain confirme par la qualification")

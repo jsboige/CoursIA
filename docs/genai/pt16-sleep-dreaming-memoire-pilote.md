@@ -18,6 +18,10 @@ n'est revendiquée.**
 - Artefacts : `scripts/results/pt16-memoire-pilote-2026-11-28/`
 - Mandat : See #27376
 
+Le rapport `report.json` a été généré le 29/11 à 00:33Z (`genere_le`, l'heure de
+rendu de l'artefact par l'instrument) ; la passe qu'il décrit est celle du
+répertoire `pt16-memoire-pilote-2026-11-28`.
+
 ## 1. Portée
 
 Ce document rapporte **une** passe du pilote décrit par le protocole scellé :
@@ -46,7 +50,10 @@ fait un motif d'invalidité.
 
 **Les six portes passent.** Le critère de promotion du scellé est la
 conjonction des six portes (section 8) : il est ici satisfait, et le rapport
-porte cette conjonction dans le champ `promotion`. **Aucune promotion n'est
+porte cette conjonction dans le champ `promotion`, dont la portée est écrite
+dans le champ `promotion_portee` (`critere_du_scelle`) : il ne dit pas que la
+passe est valide — c'est `passe_valide`, ici `false` — et il ne vaut aucune
+promotion d'une mémoire. **Aucune promotion n'est
 revendiquée** : la passe est invalide, elle s'est déroulée sous trois écarts
 au protocole (section 4), et le scellé interdit de réviser le protocole pour
 obtenir un résultat.
