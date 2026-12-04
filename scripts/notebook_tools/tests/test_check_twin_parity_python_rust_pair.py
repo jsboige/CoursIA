@@ -370,6 +370,31 @@ def test_27098_cli_check_une_paire_python_rust_passe(tmp_path):
     assert rapport["pairs"][0]["status"] == "OK"
 
 
+@pytest.mark.parametrize("champ,valeur", [
+    ("bridge_verdict", "RECOVERBLE-LOCAL"),
+    ("numbering_exception", True),
+], ids=["bridge_verdict_invalide", "numbering_exception_booleen"])
+def test_30207_cli_per_pair_refuse_schema_structurel_tete(tmp_path, champ, valeur):
+    """Le gate per-pair refuse les champs structurels invalides de HEAD."""
+    repo, reg = _depot_ci(tmp_path)
+    _commit_all(repo, "base attestee")
+    _pose_origin_main(repo)
+
+    entree_path = reg / f"{_slug('PR-10')}.yaml"
+    entree = yaml.safe_load(entree_path.read_text(encoding="utf-8"))
+    entree[champ] = valeur
+    entree_path.write_text(yaml.safe_dump(entree, sort_keys=False), encoding="utf-8")
+    _commit_all(repo, f"schema invalide: {champ}")
+
+    out, err, rc = _cli(
+        ["--check", "--per-pair", "--base", "origin/main", "--json"], repo, reg,
+    )
+    assert rc == 2, (rc, out, err)
+    assert out == "", out
+    assert "SCHEMA ERROR" in err and "PR-10" in err and champ in err, err
+    assert "Traceback" not in err, err
+
+
 def test_27098_cli_per_pair_une_paire_python_rust_ok(tmp_path):
     repo, reg = _depot_ci(tmp_path)
     _commit_all(repo, "attestation")

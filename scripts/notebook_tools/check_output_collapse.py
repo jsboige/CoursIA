@@ -1010,8 +1010,7 @@ JUSTIFICATION_HEADER = re.compile(
 JUSTIFICATION_CELL = re.compile(
     r"^\s*[-*]\s*"
     r"(?P<notebook>[^#\s:]+(?:\.ipynb))"
-    r"(?:\s*cell\s+|\s*#)(?P<cell>[A-Za-z0-9_-]+)"
-    r"\b",
+    r"(?:\s*cell\s+|\s*#)(?P<cell>@[0-9]+(?=$|[\s:;])|[A-Za-z0-9_-]+\b)",
     re.IGNORECASE,
 )
 
