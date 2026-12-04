@@ -72,6 +72,7 @@ import argparse
 import json
 import re
 import sys
+import unicodedata
 from pathlib import Path
 
 # Reutilisation de la source unique de verite : dictionnaire + regex de detection.
@@ -118,6 +119,66 @@ _INLINE_QUOTE_RE = re.compile(r"«[^»\n]*»|\"[^\"]*\"")
 # Le test est volontairement conservateur -- laisser une prose non curee est
 # benin, corrompre une reference de fichier ne l'est pas.
 _LABELLED_LINK_RE = re.compile(r"\[([^\]\n]*)\](\([^)\n]*\))")
+
+# #30354 -- trois guards mesures sur la tranche QuantConnect/Python, ou la cure a
+# accentue 24 occurrences qui doivent rester ASCII. Chacune est une FAMILLE, pas
+# un cas isole : les corriger par une liste d'exceptions aurait laisse la famille
+# ouverte a la tranche suivante.
+#
+# G1 -- IDENTIFIANTS. `Resolution.Daily`, `UniverseSettings.Resolution`,
+# `sklearn.decomposition.PCA`, `Resolution/Expiry`, `nouvelles_donnees`,
+# `Prix_il_y_a_N_periodes`, `z_credit`. Un identifiant accentue ne compile pas et
+# ne resout pas : ces formes vivent souvent HORS span de code (gras, tableau,
+# puce), donc `_INLINE_SPAN_RE` ne les couvre pas. Le masque est volontairement
+# LARGE (tout token pointe / a slash unique / a underscore) : sous-curer une
+# puce est benin, accentuer un identifiant ne l'est pas.
+_DOTTED_RE = re.compile(r"(?<![\w.])\w+(?:\.\w+)+")
+_SLASH_PAIR_RE = re.compile(r"(?<![\w/])\w+/\w+(?![\w/])")
+_UNDERSCORE_RE = re.compile(r"(?<!\w)\w*_\w+(?!\w)")
+_IDENTIFIER_RE = re.compile(
+    "(?:{}|{}|{})".format(_DOTTED_RE.pattern, _SLASH_PAIR_RE.pattern,
+                          _UNDERSCORE_RE.pattern))
+
+# G2 -- TITRES. `*A New Interpretation of Information Rate*`,
+# `*The Evaluation and Optimization of Trading Strategies*`,
+# `*An Empirical Evaluation of Accounting Income Numbers*`, `"Portfolio
+# Selection"`. Un titre anglais est un NOM : ses mots sont aussi des mots de la
+# table (`Evaluation` -> `Evaluation` accentue) et la cellule francaise qui le
+# porte fournit la preuve FR qui autorise la cure. Le span italique n'etait
+# masque par RIEN, et la citation ne l'etait que sur le signal `_is_english_quote`
+# -- absent de « Portfolio Selection » (aucun mot-outil anglais).
+_ITALIC_SPAN_RE = re.compile(r"\*\*[^*\n]+\*\*|\*[^*\n]+\*")
+_CAP_WORD_RE = re.compile(r"[A-Za-zÀ-ɏ][\w'’-]*")
+
+
+def _deaccent(text: str) -> str:
+    """Forme sans diacritique (comparaison libelle <-> cible de lien, G1)."""
+    decomposed = unicodedata.normalize("NFKD", text)
+    return "".join(c for c in decomposed if not unicodedata.combining(c))
+
+
+def _is_name_span(text: str) -> bool:
+    """True si le span ressemble a un NOM/TITRE plutot qu'a de la prose FR (G2).
+
+    Deux caps au moins (un titre anglais en porte toujours) ET aucun mot-outil
+    francais : `*Precision*` (1 cap) ou `*Boucle temporelle*` (0 cap) restent
+    cures normalement, `*Portfolio Selection*` et `*A New Interpretation of
+    Information Rate*` sont masques.
+    """
+    if _is_english_quote(text):
+        return True
+    caps = [w for w in _CAP_WORD_RE.findall(text) if w[:1].isupper()]
+    return len(caps) >= 2 and not _fr_markers(text.lower())
+
+
+# G1bis -- un libelle qui NOMME le fichier cible peut porter de la prose autour
+# du nom (`[Precedent : QC-Py-05-Universe-Selection <<](./QC-Py-05-Universe-
+# Selection.ipynb)`, les 8 breadcrumbs de la tranche). L'ancien test exigeait que
+# le libelle ENTIER soit contenu dans la cible : faux des qu'un prefixe ou un
+# chevron l'entoure, et le nom accentue se decouplait du fichier reel. Test
+# retenu : au moins un MOT (4 lettres et plus, diacritiques retires) du libelle
+# figure dans la cible.
+_LABEL_WORD_RE = re.compile(r"[A-Za-zÀ-ɏ][\w-]{3,}")
 
 
 def _preserve_case(match_str: str, suggestion: str) -> str:
@@ -177,8 +238,18 @@ def _cure_line(line: str, fr_context: bool = False) -> tuple[str, int]:
 
     def _mask_filename_label(m):
         label, target = m.group(1), m.group(2)
-        stripped = label.strip().lower()
-        if stripped and stripped in target.lower():
+        flat_target = _deaccent(target).lower()
+        stripped = _deaccent(label.strip().lower())
+        # (a) ancien test : le libelle entier est contenu dans la cible.
+        whole = bool(stripped) and stripped in flat_target
+        # (b) G1bis (#30354) : un mot en forme de NOM DE FICHIER (chiffre ou
+        # tiret) du libelle figure dans la cible -- couvre les breadcrumbs
+        # `[Precedent : QC-Py-05-Universe-Selection <<](...)`. Le garde de forme
+        # laisse la prose (« le modele de selection ») curable.
+        filelike = any(
+            any(c.isdigit() or c == "-" for c in w) and w.lower() in flat_target
+            for w in _LABEL_WORD_RE.findall(_deaccent(label)))
+        if whole or filelike:
             masked_spans.append("[" + label + "]")
             ph_label = "\x00MS{}\x00".format(len(masked_spans) - 1)
             masked_spans.append(target)
@@ -191,6 +262,18 @@ def _cure_line(line: str, fr_context: bool = False) -> tuple[str, int]:
     masked = _INLINE_SPAN_RE.sub(_mask, masked)
     masked = _BARE_URL_RE.sub(_mask, masked)
     masked = _PROTECTED_TERMS_RE.sub(_mask, masked)
+    # G1 (#30354) : identifiants pointes / a slash / a underscore, hors span de
+    # code (gras, tableau, puce). Masques AVANT les citations : ces tokens ne
+    # portent pas de prose.
+    masked = _IDENTIFIER_RE.sub(_mask, masked)
+    # G2 (#30354) : span italique ou gras qui est un NOM/TITRE anglais.
+    def _mask_name_span(m):
+        if _is_name_span(m.group(0)):
+            masked_spans.append(m.group(0))
+            return "\x00MS{}\x00".format(len(masked_spans) - 1)
+        return m.group(0)
+
+    masked = _ITALIC_SPAN_RE.sub(_mask_name_span, masked)
     # guillemets inline «...» / "..." : masques s'ils ne portent PAS de preuve
     # FR, UNIQUEMENT dans un contexte deja francais (fr_context), et APRES les
     # spans de lien/code/URL ci-dessus -- une citation en PROSE seule. Un titre
@@ -199,7 +282,9 @@ def _cure_line(line: str, fr_context: bool = False) -> tuple[str, int]:
     # la restauration n'aurait pas levé -> fuite \x00MS0\x00 (#25613).
     if fr_context:
         def _mask_quote(m):
-            if _is_english_quote(m.group(0)):
+            # G2 (#30354) : `_is_name_span` elargit `_is_english_quote` aux
+            # titres sans mot-outil anglais (« Portfolio Selection »).
+            if _is_name_span(m.group(0)):
                 masked_spans.append(m.group(0))
                 return "\x00MS{}\x00".format(len(masked_spans) - 1)
             return m.group(0)  # citation FR : reste curee

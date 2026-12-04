@@ -1039,3 +1039,73 @@ class TestNestedMaskRestoration:
     def test_citation_with_bare_url(self):
         text = 'La citation dit "the element https://example.org/x is central".'
         assert rac._cure_line(text, fr_context=True) == (text, 0)
+
+
+class Test30354NameAndIdentifierGuards:
+    """Guards mesures sur la tranche QuantConnect/Python (#30354).
+
+    La cure avait accentue 24 occurrences qui doivent rester ASCII : titres
+    bibliographiques anglais, identifiants d'API et libelles de liens nommant un
+    fichier. Chaque test porte le TEMOIN de sa famille ET une prose francaise
+    avoisinante qui doit rester curee (le guard ne doit rien couter).
+    """
+
+    def test_dotted_identifier_in_bold(self):
+        line = "- **Resolution.Daily** : Donnees journalieres pour ce mode"
+        cured, _ = rac._cure_line(line, fr_context=True)
+        assert "Resolution.Daily" in cured
+        assert "Résolution" not in cured
+        assert "Données" in cured  # la prose FR reste curee
+
+    def test_slash_pair_outside_code_span(self):
+        line = "| `rebalancingPeriod` | Resolution/Expiry | Frequence de rebalancement |"
+        cured, _ = rac._cure_line(line, fr_context=True)
+        assert "Resolution/Expiry" in cured
+        assert "Résolution" not in cured
+        assert "Fréquence" in cured or "Frequence" in cured
+
+    def test_dotted_api_path(self):
+        line = "Utilisez sklearn.decomposition.PCA sur les log-prix du parametre."
+        cured, _ = rac._cure_line(line, fr_context=True)
+        assert "sklearn.decomposition.PCA" in cured
+        assert "décomposition" not in cured
+        assert "paramètre" in cured
+
+    def test_underscore_identifier(self):
+        line = "puis pipeline.transform(nouvelles_donnees) sur la colonne cible"
+        cured, _ = rac._cure_line(line, fr_context=True)
+        assert "nouvelles_donnees" in cured
+        assert "nouvelles_données" not in cured
+
+    def test_english_title_in_italics(self):
+        line = ("- **Kelly, J. L.** (1956). *A New Interpretation of Information "
+                "Rate*. Bell System Technical Journal.")
+        cured, _ = rac._cure_line(line, fr_context=True)
+        assert "Interpretation of Information Rate" in cured
+        assert "Interprétation" not in cured
+
+    def test_english_title_in_quotes_without_function_word(self):
+        # « Portfolio Selection » ne porte aucun mot-outil anglais : l'ancien
+        # signal `_is_english_quote` seul le laissait passer.
+        line = '- **Markowitz original** : "Portfolio Selection" (1952) — base'
+        cured, _ = rac._cure_line(line, fr_context=True)
+        assert '"Portfolio Selection"' in cured
+        assert "Sélection" not in cured
+
+    def test_french_italic_still_cured(self):
+        line = "Le *modele* de reference reste applicable."
+        cured, _ = rac._cure_line(line, fr_context=True)
+        assert "modèle" in cured
+
+    def test_breadcrumb_label_naming_a_file(self):
+        line = ("[Precedent : QC-Py-05-Universe-Selection <<]"
+                "(./QC-Py-05-Universe-Selection.ipynb)")
+        cured, _ = rac._cure_line(line, fr_context=True)
+        assert "QC-Py-05-Universe-Sélection" not in cured
+        assert "./QC-Py-05-Universe-Selection.ipynb" in cured
+
+    def test_prose_label_still_cured(self):
+        line = "Voir [le modele de selection](Infer-09-Model-Selection.ipynb)."
+        cured, _ = rac._cure_line(line, fr_context=True)
+        assert "modèle" in cured
+        assert "sélection" in cured
