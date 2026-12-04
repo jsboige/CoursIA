@@ -138,8 +138,11 @@ def main(argv: list[str] | None = None) -> int:
             projected = analyse(source_nb, candidate)
             if projected["verdict"] == "OK":
                 _dump(args.twin, candidate)
-                report = projected
-                applied = True
+                # Le verdict final doit décrire les octets effectivement écrits.
+                # Une écriture qui retourne sans persister le candidat ne doit
+                # pas annoncer une réparation réussie.
+                report = analyse(source_nb, _load(args.twin))
+                applied = report["verdict"] == "OK"
             else:
                 report["blocked_source_copy"] = projected["dangling"]
     report["applied"] = applied

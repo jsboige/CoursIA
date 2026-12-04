@@ -159,6 +159,26 @@ def test_apply_verifie_toutes_les_vues_avant_ecriture(tmp_path, capsys, machine_
     assert source.read_bytes() == source_before
 
 
+def test_apply_relit_le_fichier_ecrit_avant_d_annoncer_le_succes(tmp_path, monkeypatch, capsys):
+    source = tmp_path / "src.ipynb"
+    twin = tmp_path / "twin.ipynb"
+    source.write_text(json.dumps(make_nb([("c1", "x", "m1")], models=["m1"])),
+                      encoding="utf-8")
+    twin.write_text(json.dumps(make_nb([("c1", "x", "m1")], models=["autre"])),
+                    encoding="utf-8")
+    before = twin.read_bytes()
+
+    # Simule un write path qui retourne normalement sans enregistrer les octets.
+    monkeypatch.setattr(widget, "_dump", lambda _path, _nb: None)
+    rc = widget.main(["--source", str(source), "--twin", str(twin), "--apply"])
+
+    assert rc == 1
+    assert twin.read_bytes() == before
+    output = capsys.readouterr().out
+    assert "verdict: DANGLING_FROM_SOURCE" in output
+    assert "etat widgets recopie depuis la source" not in output
+
+
 # --------------------------------------------------------------------------
 # sync_csv_from_twin
 # --------------------------------------------------------------------------
