@@ -346,6 +346,33 @@ class TestAccentPairs:
         for w in ("detecte", "detectes", "pense"):
             assert w not in ACCENT_PAIRS, w
 
+    def test_extension_29162_sixieme_fournee_pairs_present(self):
+        # #29162, sixieme fournee : residu mesure sur la tranche 4 de la serie
+        # SemanticWeb (prose de la section 4 de SW-11, deplacee dans
+        # `SW-11d-CurriculumGraph-Python.ipynb` : 39 occurrences dans les huit
+        # cellules reecrites). Meme doctrine que les fournees precedentes.
+        added = {
+            "ancetre": "ancêtre", "ancetres": "ancêtres",
+            "declaree": "déclarée", "echelles": "échelles",
+            "fantome": "fantôme", "independantes": "indépendantes",
+            "qualifiee": "qualifiée", "reelle": "réelle",
+            "repond": "répond", "temoin": "témoin",
+            "validees": "validées", "verite": "vérité",
+        }
+        for k, v in added.items():
+            assert k in ACCENT_PAIRS, f"missing fournee pair {k!r}"
+            assert ACCENT_PAIRS[k] == v, f"wrong mapping for {k!r}"
+
+    def test_extension_29162_sixieme_fournee_exclusions(self):
+        # `genere` : le present ("génère") et le participe ("généré") tombent
+        # sur la meme graphie -- forme accentuee non unique, hors table, comme
+        # `degenere` et `pondere`.
+        # `series` et `qualifies` : mots anglais ordinaires -- hors table,
+        # sinon la detection signale des carnets anglais qui les portent
+        # (#21277) ; leur cure releve de `CONTEXTUAL_PAIRS`.
+        for w in ("genere", "series", "qualifies"):
+            assert w not in ACCENT_PAIRS, w
+
     def test_accented_forms_are_idempotent(self):
         # CRITICAL anti-loop invariant: the accented suggestion MUST NOT itself
         # match _STRIP_RE (otherwise restoration would re-trigger on the cured

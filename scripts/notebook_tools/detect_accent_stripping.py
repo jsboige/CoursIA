@@ -454,6 +454,41 @@ ACCENT_PAIRS = {
     "ecrits": "écrits",
     "detecter": "détecter",
     "prefere": "préfère",
+    # #29162, sixieme fournee : residu mesure sur la tranche 4 de la serie
+    # SemanticWeb (prose de la section 4 de `SW-11`, deplacee dans
+    # `SW-11d-CurriculumGraph-Python.ipynb`) : 39 occurrences de 15 formes
+    # candidates relevees dans les huit cellules reecrites (en-tete, titre de
+    # section, cinq interpretations, resume). Les 12 formes retenues curent
+    # 23 occurrences de plus sur le SW-11 d'avant la tranche (essai a blanc
+    # de la cure : 296 -> 319).
+    # MEME critere que les fournees precedentes, forme par forme :
+    #   (a) la graphie desaccentuee n'est PAS un mot francais valide
+    #       ("ancetre", "temoin", "verite" n'existent pas sans accent) ;
+    #   (b) la forme accentuee est unique : `genere` hesite entre le present
+    #       ("génère") et le participe ("généré"), qui tombent sur la meme
+    #       graphie -- comme `degenere` et `pondere`, hors table ; `qualifie`
+    #       et `declare` (participes ici, presents legitimes ailleurs),
+    #       `valide` et `interroge` (presents legitimes, ici a l'indicatif)
+    #       restent HORS table aussi et se curent a la main, sur preuve de
+    #       contexte ;
+    #   (c) les mots anglais valides restent hors table : `series` et
+    #       `qualifies` sont des mots anglais ordinaires -- la detection
+    #       signalerait des carnets anglais qui les portent (#21277). Leur
+    #       cure, si elle est voulue, releve de
+    #       `restore_accents_canonical.CONTEXTUAL_PAIRS`, sur preuve de
+    #       contexte francais.
+    "ancetre": "ancêtre",
+    "ancetres": "ancêtres",
+    "declaree": "déclarée",
+    "echelles": "échelles",
+    "fantome": "fantôme",
+    "independantes": "indépendantes",
+    "qualifiee": "qualifiée",
+    "reelle": "réelle",
+    "repond": "répond",
+    "temoin": "témoin",
+    "validees": "validées",
+    "verite": "vérité",
 }
 
 
