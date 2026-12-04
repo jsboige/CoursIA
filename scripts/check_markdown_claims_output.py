@@ -809,13 +809,115 @@ def _is_input_specification(prose: str, match_pos: int, match_end: int) -> bool:
     apposition ('(moyenne 0.8)' spec vs '(ecart-type 74.93)' cited
     statistic -- Lab1 fleet collateral) is indistinguishable by form, so it
     stays flagged.
+
+    Two more INPUT forms were measured on #30367 (App-02, 4 findings) and
+    added below: a parameterized object notation ($G(50,0{,}4)$) and a
+    statistical level (the quantiles 2,5 % / 97,5 %).
     """
     return (
         _is_math_parameter_definition(prose, match_pos, match_end)
         or _is_numeric_list_literal(prose, match_pos, match_end)
         or _is_labeled_enumeration_value(prose, match_pos, match_end)
         or _is_prose_input_specification(prose, match_pos, match_end)
+        or _is_math_parameter_tuple(prose, match_pos, match_end)
+        or _is_statistical_level_specification(prose, match_pos, match_end)
     )
+
+
+# ---------------------------------------------------------------------------
+# #30367 -- famille 1 : PARAMETRES D'INSTANCE ET NIVEAUX STATISTIQUES
+# (des entrees declarees, que rien ne mesure)
+# ---------------------------------------------------------------------------
+
+# Un objet applique a un tuple numerique -- `$G(50,0{,}4)$` -- est la
+# NOTATION d'un parametre d'instance, pas une mesure. La virgule '{,}' est
+# la typographie francaise de l'espace fine insécable : le tokenizer la lit
+# comme un separateur decimal et en extrait '50,0' -- le faux positif
+# mesure sur App-02 md[6].
+_MATH_PARAMETER_TUPLE_RE = re.compile(
+    r"^[A-Za-z\\][A-Za-z0-9_^\\{}\\.]*\((?P<args>[^()]*)\)$"
+)
+
+
+def _is_math_parameter_tuple(prose: str, match_pos: int, match_end: int) -> bool:
+    """Family D5 (#30367) : le match est un ARGUMENT d'un objet applique a
+    un tuple numerique -- `$G(50,0{,}4)$`, la notation de l'instance de
+    graphe d'App-02.
+
+    Le discriminant est la FORME : un symbole suivi d'une parenthese fermee
+    sur un contenu numerique. Une equation (`$\\chi(G) = 12$`) en est
+    exclue : elle porte un `=` et reste un claim controle (cf. le rappel de
+    `_is_math_parameter_definition` sur `$R^2 = 0.85$`, qui cite une
+    mesure et non une entree).
+    """
+    span = _nearest_math_span(prose, match_pos)
+    if span is None or "=" in span:
+        return False
+    match = _MATH_PARAMETER_TUPLE_RE.match(span.strip())
+    if not match:
+        return False
+    args = match.group("args")
+    if not re.search(r"\d", args):
+        return False
+    # Un contenu alphabetique est une formule ($f(x)$), pas un tuple.
+    return not re.search(r"[A-Za-z]{2,}", args.replace("\\", ""))
+
+
+# Un NIVEAU statistique (quantile, percentile, seuil, intervalle de
+# confiance) est une valeur CHOISIE : la cellule de code qui suit ne la
+# mesure pas, elle l'applique.
+_STATISTICAL_LEVEL_RE = re.compile(
+    r"(?i)\b(?:quantiles?|percentiles?|seuils?|niveaux?\s+de\s+confiance|"
+    r"intervalles?\s+de\s+confiance)\b"
+)
+
+# Un connecteur de RESULTAT entre le mot de niveau et la valeur : la valeur
+# n'est plus le niveau, c'est ce que le niveau a produit.
+_LEVEL_RESULT_LINK_RE = re.compile(
+    r"(?i)(?:=|:|→|->|\b(?:est|vaut|donn(?:e|[ée]))\b)"
+)
+
+
+def _is_statistical_level_specification(
+    prose: str, match_pos: int, match_end: int,
+) -> bool:
+    """Family D6 (#30367) : le match est un NIVEAU statistique annonce dans
+    la prose -- « les quantiles 2,5 % et 97,5 % des moyennes » (App-02
+    md[15]).
+
+    Le mot de niveau doit preceder la valeur sur la meme ligne, et AUCUN
+    connecteur de resultat ne doit s'intercaler : « le quantile 0,75 observe »
+    reste un claim, car c'est une MESURE de quantile, pas un niveau choisi.
+
+    Le NIVEAU est une fraction : un pourcentage (« 97,5 % ») ou une valeur
+    dans ]0, 1[ (« le quantile de 0,75 »). Un entier brut (« le quantile a
+    99 % des latences est de 12 ms ») n'est pas un niveau -- c'est une
+    mesure, et la regle doit le laisser au controle.
+    """
+    line_start = prose.rfind("\n", 0, match_pos) + 1
+    prefix = prose[line_start:match_pos]
+    levels = list(_STATISTICAL_LEVEL_RE.finditer(prefix))
+    if not levels:
+        return False
+    level = levels[-1]
+    between = prefix[level.end():]
+    if _RESULT_CONTEXT_RE.search(between):
+        return False
+    if _LEVEL_RESULT_LINK_RE.search(between):
+        return False
+    # Le niveau doit qualifier la valeur : pas plus de 80 caracteres de
+    # prose entre le mot et la valeur (une ligne de lecture longue ne
+    # rattache pas un niveau a une valeur-loin de lui).
+    if len(between) > 80:
+        return False
+    # Un pourcentage est un niveau ; sinon la valeur doit etre une fraction.
+    # Le match NUMERIC porte deja le '%' ('97,5 %') : c'est le TOKEN qu'il
+    # faut lire, pas ce qui suit.
+    raw = prose[match_pos:match_end].strip()
+    if raw.endswith("%"):
+        return True
+    parsed = _parse_decimal(_ungroup_number(raw))
+    return parsed is not None and 0 < parsed < 1
 
 
 _INPUT_LABEL_RE = re.compile(

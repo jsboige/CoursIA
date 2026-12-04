@@ -2776,3 +2776,95 @@ class TestFpFamilies24289Residual:
         assert result["verdict"] == "FABRICATION_DETECTED", result
         assert any(f["normalized"] == "0.8217" for f in result["findings"])
 
+
+class TestFpFamilies30367:
+    """#30367 / #24289 -- les 12 faux positifs de l'organe
+    `Markdown claims anchored to previous output`, mesures sur la tete de
+    PR #30367 (serie Search/Part3-Cas-pratiques) avec l'organe de `main`.
+
+    Les douze findings de `main` se reparagent en trois familles, chacune
+    avec son faux positif donne et son faux negatif donne (contrat
+    d'acceptance de l'issue) :
+
+    * famille 1 (entrees) -- un parametre d'instance ecrit en math
+      (`$G(50,0{,}4)$`) et un niveau statistique annonce en prose
+      (« les quantiles 2,5 % et 97,5 % ») ne sont pas des mesures ;
+    * famille 2 (derivation en prose) -- l'operation ecrite noir sur
+      blanc (`328/360 = 0,91`) et le rapport de deux colonnes d'une meme
+      ligne de sortie (« le rapport A*/BFS vaut `3,29` ») se verifient sur
+      la page ;
+    * famille 3 (renvoi en aval) -- une valeur annoncee « a la section
+      suivante » ou « (section 7) » est verifiee par le carnet lui-meme,
+      plus bas.
+
+    Chaque fixture ci-dessous est un extrait fidelise de la cellule mesuree.
+    """
+
+    def _scan_tmp(self, tmp_path, cells):
+        nb = _mk_nb(cells)
+        p = tmp_path / "fixture30367.ipynb"
+        p.write_text(json.dumps(nb, ensure_ascii=False), encoding="utf-8")
+        return check_notebook(p)
+
+    # --- famille 1 : un parametre d'instance n'est pas une mesure -------
+
+    def test_famille1_parametre_instance_en_math(self, tmp_path):
+        """FP donne (App-02 md[6]) : « une instance $G(50,0{,}4)$ » -- le
+        tokenizer lit la virgule '{,}' (espace fine insecable) comme un
+        separateur decimal et en extrait '50,0'. C'est la NOTATION de
+        l'instance, pas une mesure."""
+        cells = [
+            _code_cell("setup()", [_stream_output(
+                "networkx 3.6.1 ; scipy 1.18.1\n")]),
+            _md_cell(
+                "## 2. Le piege de l'instance unique\n\n"
+                "Une instance $G(50,0{,}4)$ illustre une comparaison "
+                "ponctuelle. Un nombre obtenu avec le statut `Feasible` est "
+                "une borne superieure, pas une preuve de $\\chi$."),
+        ]
+        result = self._scan_tmp(tmp_path, cells)
+        assert result["verdict"] == "CLEAN", result["findings"]
+        assert not result["derived_claims"]
+
+    def test_famille1_valeur_en_math_bare_reste_detectee(self, tmp_path):
+        """Faux negatif donne : une valeur mesuree ecrite en math, sans
+        parenthese d'arguments (`$12,5$`), n'est PAS un parametre
+        d'instance -- le finding reste."""
+        cells = [
+            _code_cell("eval()", [_stream_output("rien\n")]),
+            _md_cell("Le cout mesure vaut $12,5$."),
+        ]
+        result = self._scan_tmp(tmp_path, cells)
+        assert result["verdict"] == "FABRICATION_DETECTED", result
+        assert any(f["normalized"] == "12.5" for f in result["findings"])
+
+    # --- famille 1 : un niveau statistique n'est pas une mesure --------
+
+    def test_famille1_niveau_statistique_annonce(self, tmp_path):
+        """FP donne (App-02 md[15]) : « les quantiles 2,5 % et 97,5 % des
+        moyennes » -- un niveau CHOISI, applique par la cellule qui suit,
+        jamais mesure par elle."""
+        cells = [
+            _code_cell("stats()", [_stream_output(
+                "Glouton   moyenne=10.90 mediane=11.0 ecart-type=0.83\n")]),
+            _md_cell(
+                "## 4. Intervalle de confiance bootstrap\n\n"
+                "Reechantillonnons $B=2000$ fois avec remise, puis prenons les "
+                "quantiles 2,5 % et 97,5 % des moyennes."),
+        ]
+        result = self._scan_tmp(tmp_path, cells)
+        assert result["verdict"] == "CLEAN", result["findings"]
+        assert not result["derived_claims"]
+
+    def test_famille1_quantile_observe_reste_detecte(self, tmp_path):
+        """Faux negatif donne : « le quantile observe est de 0,75 » -- la
+        valeur est une MESURE de quantile, pas un niveau choisi : le mot
+        de niveau est suivi d'un connecteur de resultat, le finding
+        reste."""
+        cells = [
+            _code_cell("stats()", [_stream_output("rien\n")]),
+            _md_cell("Le quantile observe est de 0,75."),
+        ]
+        result = self._scan_tmp(tmp_path, cells)
+        assert result["verdict"] == "FABRICATION_DETECTED", result
+        assert any(f["normalized"] == "0.75" for f in result["findings"])
