@@ -2968,3 +2968,85 @@ class TestFpFamilies30367:
         result = self._scan_tmp(tmp_path, cells)
         assert result["verdict"] == "FABRICATION_DETECTED", result
         assert any(f["normalized"] == "3.29" for f in result["findings"])
+
+    # --- famille 3 : le renvoi en aval est verifie par le carnet --------
+
+    def test_famille3_renvoi_section_suivante(self, tmp_path):
+        """FP donne (App-17 md[9]) : « l'objectif mesure a la section
+        suivante (`417,49`) » -- la valeur est annoncee comme mesuree
+        PLUS BAS, et le carnet l'y imprime reellement (cellule 26)."""
+        cells = [
+            _code_cell("greedy()", [_stream_output("Demande totale: 328\n")]),
+            _md_cell(
+                "### Lecture : ce que la carte annonce avant tout calcul\n\n"
+                "Le depot est central : c'est un choix pedagogique explicite. "
+                "Ici, l'objectif mesure a la section suivante\n"
+                "(`417,49`) sera donc domine par les trajets entre clients."),
+        ]
+        cells += [_code_cell(f"noise{i}()", [_stream_output(f"bruit {i}\n")])
+                  for i in range(6)]
+        cells.append(_code_cell("two_opt()", [_stream_output(
+            "objectif 2-opt : 417.49\n")]))
+        result = self._scan_tmp(tmp_path, cells)
+        assert result["verdict"] == "CLEAN", result["findings"]
+        assert not result["derived_claims"]
+
+    def test_famille3_valeur_absente_en_aval_reste_detectee(self, tmp_path):
+        """Faux negatif donne : la MEME prose, mais la cellule en aval
+        n'imprime PAS la valeur annoncee -- le renvoi ne prouve rien, le
+        finding reste."""
+        cells = [
+            _code_cell("greedy()", [_stream_output("Demande totale: 328\n")]),
+            _md_cell(
+                "### Lecture : ce que la carte annonce avant tout calcul\n\n"
+                "Le depot est central : c'est un choix pedagogique explicite. "
+                "Ici, l'objectif mesure a la section suivante\n"
+                "(`417,49`) sera donc domine par les trajets entre clients."),
+        ]
+        cells += [_code_cell(f"noise{i}()", [_stream_output(f"bruit {i}\n")])
+                  for i in range(6)]
+        cells.append(_code_cell("two_opt()", [_stream_output(
+            "objectif 2-opt : 418.49\n")]))
+        result = self._scan_tmp(tmp_path, cells)
+        assert result["verdict"] == "FABRICATION_DETECTED", result
+        assert any(f["normalized"] == "417.49" for f in result["findings"])
+
+    def test_famille3_renvoi_section_numerotee(self, tmp_path):
+        """FP donne (App-17 md[27]) : « le `-0,7 %` du 2-opt face au
+        `-3,4 %` d'OR-Tools (section 7) » -- la section 7 est APRES la
+        cellule de lecture, et son tableau imprime les deux taux."""
+        cells = [
+            _code_cell("two_opt()", [_stream_output(
+                "Avant 2-opt: 417.49\nApres 2-opt: 414.49\n")]),
+            _md_cell(
+                "### Lecture\n\n"
+                "Le `-0,7 %` du 2-opt face au `-3,4 %` d'OR-Tools (section 7) "
+                "situe le probleme."),
+            _md_cell("## 7. Le solveur de reference : OR-Tools Routing"),
+            _md_cell(
+                "Le solveur de reference ne demande aucun reglage manuel."),
+            _code_cell("compare()", [_stream_output(
+                "Greedy + 2-opt               414.49       -0.7%\n"
+                "OR-Tools (GLS)               403.45       -3.4%\n")]),
+        ]
+        result = self._scan_tmp(tmp_path, cells)
+        assert result["verdict"] == "CLEAN", result["findings"]
+        assert not result["derived_claims"]
+
+    def test_famille3_section_passee_ne_prouve_rien(self, tmp_path):
+        """Faux negatif donne : la valeur n'est imprimee que PLUS BAS, et
+        la phrase cite une section PASSEE (antérieure) -- un renvoi vers
+        l'arriere ne peut pas autoriser une valeur mesuree apres coup, le
+        finding reste."""
+        cells = [
+            _code_cell("setup()", [_stream_output("rien\n")]),
+            _md_cell("## 2. Mise en place"),
+            _md_cell(
+                "### Lecture\n\n"
+                "Le gain annonce en section 2 (`417,49`) reste a verifier."),
+            _code_cell("two_opt()", [_stream_output("objectif : 417.49\n")]),
+        ]
+        result = self._scan_tmp(tmp_path, cells)
+        assert result["verdict"] == "FABRICATION_DETECTED", result
+        assert any(f["normalized"] == "417.49" for f in result["findings"])
+

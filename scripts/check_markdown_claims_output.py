@@ -1360,6 +1360,116 @@ def _is_output_row_ratio(
     return False
 
 
+# --- famille 3 : RENVOIS VERS L'AVANT ---------------
+
+# Une source annoncee PLUS BAS dans le carnet : la valeur est mesuree plus
+# loin, la prose l'annonce en avance.
+_FORWARD_HINT_RE = re.compile(
+    r"(?i)\b(?:sections?\s+suivantes?|section\s+qui\s+suit|"
+    r"plus\s+loin|ci[- ]dessous|plus\s+bas|en\s+aval|"
+    r"tableaux?\s+suivants?|chapitres?\s+suivants?|plus\s+tard)\b"
+)
+
+_HEADING_RE = re.compile(r"(?im)^\s{0,3}(#+)\s+(.+?)\s*#*\s*$")
+
+
+def _forward_section_cells(
+    cells: list[dict], markdown_cell: int, section: str,
+) -> list[int]:
+    """Cellules de code de la section `section`, SI cette section est
+    POSTERIEURE a la cellule markdown (une reference vers l'arriere est deja
+    resolue par `_anchored_output_cells`).
+
+    Le titre doit etre UNIQUE : une reference ambigue ne prouve rien.
+    """
+    section_number_re = re.compile(
+        rf"(?i)(?:§\s*|\bsection\s+){re.escape(section)}(?![\d.])"
+    )
+    headings: list[tuple[int, int]] = []
+    for idx, cell in enumerate(cells):
+        if cell.get("cell_type") != "markdown":
+            continue
+        source = "".join(
+            cell.get("source", [])
+            if isinstance(cell.get("source"), list)
+            else [str(cell.get("source", ""))]
+        )
+        for heading in _HEADING_RE.finditer(source):
+            text = heading.group(2)
+            match = section_number_re.search(text)
+            if not match:
+                match = re.match(
+                    r"^\s*" + re.escape(section) + r"(?:\s*[.):-]|\s+)", text
+                )
+            if match:
+                headings.append((idx, len(heading.group(1))))
+    if len(headings) != 1:
+        return []
+    heading_cell, heading_level = headings[0]
+    if heading_cell <= markdown_cell:
+        return []
+    section_end = len(cells)
+    for idx in range(heading_cell + 1, len(cells)):
+        cell = cells[idx]
+        if cell.get("cell_type") != "markdown":
+            continue
+        source = "".join(
+            cell.get("source", [])
+            if isinstance(cell.get("source"), list)
+            else [str(cell.get("source", ""))]
+        )
+        next_heading = re.search(r"(?m)^\s{0,3}(#+)\s+", source)
+        if next_heading and len(next_heading.group(1)) <= heading_level:
+            section_end = idx
+            break
+    return [
+        idx for idx in range(heading_cell + 1, section_end)
+        if cells[idx].get("cell_type") == "code"
+    ]
+
+
+def _is_forward_referenced_value(
+    norm: str,
+    prose: str,
+    match_pos: int,
+    match_end: int,
+    cells: list[dict],
+    markdown_cell: int,
+) -> bool:
+    """VRAI si la valeur est annoncee comme mesuree PLUS BAS dans le carnet
+    et que le carnet l'y imprime reellement.
+
+    Mesure sur #30367 : « l'objectif mesure a la section suivante
+    (`417,49`) » (App-17 md[9], valeur imprimee par la cellule 26) et « le
+    `-0,7 %` du 2-opt face au `-3,4 %` d'OR-Tools (section 7) » (App-17
+    md[27], valeurs imprimees par la cellule 31). Sans cela, une valeur
+    verifiee par le carnet lui-meme est traitee comme une fabrication.
+    """
+    # Le renvoi est cherche dans le PARAGRAPHE du claim, pas dans sa seule
+    # ligne : mesure sur App-17 md[9], la mention « a la section suivante »
+    # termine la ligne precedente et la valeur `417,49` ouvre la suivante.
+    p_start, p_end = _prose_paragraph(prose, match_pos, match_end)
+    paragraph = prose[p_start:p_end]
+    scopes: list[int] = []
+    if _FORWARD_HINT_RE.search(paragraph):
+        scopes = [
+            idx for idx in range(markdown_cell + 1, len(cells))
+            if cells[idx].get("cell_type") == "code"
+        ]
+    for match in _SECTION_ANCHOR_RE.finditer(paragraph):
+        scopes.extend(_forward_section_cells(cells, markdown_cell, match.group(1)))
+    if not scopes:
+        return False
+    for idx in scopes:
+        text = _output_text(cells[idx].get("outputs") or [])
+        if not text:
+            continue
+        if norm in _normalize_output_text(text) or _fuzzy_present(norm, text):
+            return True
+    return False
+
+
+# ---------------------------------------------------------------------------
 # #15430 -- monetary / external-fact provenance: a price is a documented
 # external fact, never a value the previous code cell measured. Measured
 # baseline on GenAI/SemanticKernel + ML (21 notebooks): 14 of 33 findings
@@ -2026,6 +2136,12 @@ def check_notebook(path: Path, window: int = WINDOW) -> dict:
                 continue
             if _is_output_row_ratio(
                 norm, prose, match_pos, match_end, output_texts
+            ):
+                continue
+            # #30367 famille 3 : la valeur est annoncee comme mesuree plus
+            # bas dans le carnet, et le carnet l'y imprime reellement.
+            if _is_forward_referenced_value(
+                norm, prose, match_pos, match_end, cells, idx
             ):
                 continue
             # #24289 famille C: an anchor governs the SENTENCE that cites
