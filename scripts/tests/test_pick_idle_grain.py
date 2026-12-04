@@ -27,6 +27,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ci"))
 
 import pick_idle_grain as pig  # noqa: E402
+# #23500 -- la jambe « worktrees nommes » vit dans `scripts/coordination/` ;
+# on parle au MEME module que le picker (meme forme d'import).
+from coordination import named_worktrees  # noqa: E402
 from merge_dwell import evaluate as _md_evaluate  # noqa: E402
 
 
@@ -6100,31 +6103,36 @@ def _fake_git_read(cwd, *args):
     return None
 
 
-def test_issue_numbers_of_branch_ignore_les_jetons_non_isoles():
+def test_le_module_de_la_jambe_est_le_meme_que_celui_du_picker():
+    """Le test parle au MEME module que le picker (pas une copie)."""
+    assert pig.named_worktrees is named_worktrees
+
+
+def test_numeros_de_branche_ignore_les_jetons_non_isoles():
     """Le numero du grain est un jeton isole dans le nom de branche."""
-    assert pig._issue_numbers_of_branch("fix/24823-open-cover") == [24823]
-    assert pig._issue_numbers_of_branch("feature/27722-z3-09-rust") == [27722]
-    assert pig._issue_numbers_of_branch("main-baseline") == []
-    assert pig._issue_numbers_of_branch("tmp/merge-ref") == []
+    assert named_worktrees.numeros_de_branche("fix/24823-open-cover") == [24823]
+    assert named_worktrees.numeros_de_branche("feature/27722-z3-09-rust") == [27722]
+    assert named_worktrees.numeros_de_branche("main-baseline") == []
+    assert named_worktrees.numeros_de_branche("tmp/merge-ref") == []
     # un compteur de scratch n'est pas un numero de grain
-    assert pig._issue_numbers_of_branch("c0202-nav") == []
+    assert named_worktrees.numeros_de_branche("c0202-nav") == []
 
 
-def test_named_worktree_leg_nomme_le_grain(monkeypatch):
+def test_named_worktree_leg_nomme_le_grain():
     """#23500 : un worktree nomme pour le grain retire la lecture « libre »."""
-    monkeypatch.setattr(pig, "_git_read", _fake_git_read)
-    pig._reset_named_worktree_index()
+    named_worktrees.reset()
     try:
+        named_worktrees.prepare(_WORKTREE_PORCELAIN)
         verdicts = pig._apply_named_worktree_leg({
             24823: (pig.CLAIM_CODE_FREE, pig.CLAIM_HUMAN_FREE),
             26597: (pig.CLAIM_CODE_FREE, pig.CLAIM_HUMAN_FREE),
             11111: (pig.CLAIM_CODE_FREE, pig.CLAIM_HUMAN_FREE),
         })
     finally:
-        pig._reset_named_worktree_index()
+        named_worktrees.reset()
     # le grain dont un worktree porte le numero n'est plus « libre »
     code, human = verdicts[24823]
-    assert code == pig.CLAIM_CODE_FREE_OCCUPIED
+    assert code == pig.CLAIM_CODE_FREE_NAMED
     assert "24823-open-cover" in human
     assert "24823" in human
     # un grain sans worktree garde son verdict
@@ -6132,34 +6140,70 @@ def test_named_worktree_leg_nomme_le_grain(monkeypatch):
     assert verdicts[11111][1] == pig.CLAIM_HUMAN_FREE
     # le clone principal, pose sur une branche de grain, est lui aussi un
     # worktree nomme : la jambe mesure, elle ne juge pas la propriete.
-    assert verdicts[26597][0] == pig.CLAIM_CODE_FREE_OCCUPIED
+    assert verdicts[26597][0] == pig.CLAIM_CODE_FREE_NAMED
     assert "26597-implicit-scope-paths" in verdicts[26597][1]
 
 
-def test_named_worktree_leg_ne_touche_pas_les_verdicts_bloques(monkeypatch):
+def test_named_worktree_leg_nomme_sans_retenir():
+    """La politique « nomme sans retenir » : le code reste consommable."""
+    assert pig.CLAIM_CODE_FREE_NAMED in pig.BOARD_CONSUMABLE_CLAIMS
+    # et il est DISTINCT du code #25873 (les CHEMINS occupes par un claim
+    # borne), qui n'est PAS consommable : le reutiliser retiendrait le grain
+    # sur le chemin du tableau, contredisant la politique.
+    assert pig.CLAIM_CODE_FREE_NAMED != pig.CLAIM_CODE_FREE_OCCUPIED
+
+
+def test_named_worktree_leg_ne_touche_pas_les_verdicts_bloques():
     """La jambe ne peut pas transformer un BLOCKED en grain servable."""
-    monkeypatch.setattr(pig, "_git_read", _fake_git_read)
-    pig._reset_named_worktree_index()
+    named_worktrees.reset()
     try:
+        named_worktrees.prepare(_WORKTREE_PORCELAIN)
         verdicts = pig._apply_named_worktree_leg({
             24823: (pig.CLAIM_CODE_BLOCKED, "BLOQUE par myia-po-2026:CoursIA"),
             26597: (pig.CLAIM_CODE_OWNED_BY_ME, "deja claim par cette lane"),
         })
     finally:
-        pig._reset_named_worktree_index()
+        named_worktrees.reset()
     assert verdicts[24823][0] == pig.CLAIM_CODE_BLOCKED
     assert verdicts[26597][0] == pig.CLAIM_CODE_OWNED_BY_ME
 
 
-def test_named_worktree_leg_ne_conclut_rien_sans_lecture(monkeypatch):
+def test_named_worktree_leg_ne_conclut_rien_sans_lecture():
     """Un `git` muet ne fabrique aucune occupation : la jambe se tait."""
-    monkeypatch.setattr(pig, "_git_read", lambda *a, **k: None)
-    pig._reset_named_worktree_index()
+    named_worktrees.reset()
     try:
+        named_worktrees.prepare(None)
         verdicts = pig._apply_named_worktree_leg({
             24823: (pig.CLAIM_CODE_FREE, pig.CLAIM_HUMAN_FREE),
         })
     finally:
-        pig._reset_named_worktree_index()
+        named_worktrees.reset()
     assert verdicts[24823][0] == pig.CLAIM_CODE_FREE
     assert verdicts[24823][1] == pig.CLAIM_HUMAN_FREE
+
+
+def test_check_claims_nomme_le_grain_sans_lancer_d_enfant(monkeypatch):
+    """TEMOIN DU CORRECTIF : la jambe agit DANS le reducteur, sans enfant.
+
+    #22983 a retire le transport `subprocess` de `check_claims` : la mesure
+    est donc faite AVANT (hors du reducteur) et INJECTEE ; la jambe
+    s'applique au moment du verdict, et `check_claims` ne lance toujours
+    aucun enfant.
+    """
+    def refuse(*a, **k):
+        pytest.fail("un sous-processus a ete lance : le transport est retire")
+    monkeypatch.setattr(pig.subprocess, "run", refuse)
+    monkeypatch.setattr(pig, "_run_bounded", refuse)
+    monkeypatch.setattr(pig, "_claims_in_process",
+                        lambda numbers, lane, cache=None, **kw: {
+                            n: (pig.CLAIM_CODE_FREE, pig.CLAIM_HUMAN_FREE)
+                            for n in numbers})
+    named_worktrees.reset()
+    try:
+        named_worktrees.prepare(_WORKTREE_PORCELAIN)
+        verdicts = pig.check_claims([24823, 11111], "lane",
+                                    strict_snapshot=True)
+    finally:
+        named_worktrees.reset()
+    assert verdicts[24823][0] == pig.CLAIM_CODE_FREE_NAMED
+    assert verdicts[11111][0] == pig.CLAIM_CODE_FREE

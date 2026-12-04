@@ -313,6 +313,24 @@ except ImportError:
     except ImportError:
         tapis_hors_flotte = None  # type: ignore[assignment]
 
+# #23500 (remède 2) -- l'analyse de la jambe « worktrees nommes » est
+# extraite dans `scripts/coordination/named_worktrees.py` : le cliquet de
+# taille exige que le gros du bloc sorte du script de 16 000 lignes.
+# Import best-effort, comme `tapis_hors_flotte` : sans module, la jambe ne
+# conclut rien (fail-OPEN sur la leg, jamais l'inverse).
+# La forme `from coordination import ...` est celle que la fermeture d'import
+# STATIQUE de la garde de fraicheur voit (`test_main_freshness_organes.py`) :
+# un module du tirage hors liste y serait un trou silencieux.
+try:
+    from coordination import named_worktrees
+except ImportError:
+    try:
+        sys.path.insert(0, os.path.join(
+            os.path.dirname(os.path.abspath(__file__)), "coordination"))
+        import named_worktrees
+    except ImportError:
+        named_worktrees = None  # type: ignore[assignment]
+
 REPO = "jsboige/CoursIA"
 
 # c.1115 voie 1 (msg-20260912T165428-k6rbfc, ai-01 spec) : klass `delivered`
@@ -5259,116 +5277,37 @@ CLAIM_HUMAN_SNAPSHOT_ABSENT = (
 # derive donc plus du SEUL protocol de claim -- cette jambe est mesuree.
 #
 # La mesure est LOCALE (`git worktree list --porcelain`), sans appel reseau,
-# et elle est lue UNE fois par processus (memoisee).
-#
-# Le numero du grain est cherche dans le NOM DE BRANCHE du worktree, pas dans
-# le nom du repertoire : le repertoire est une convention de travail (les
-# scratch `c0202-nav` portent un compteur, pas un numero de grain), la
-# branche porte l'identite du grain (`feature/27722-z3-09-rust`).
-#
-# POLITIQUE : la jambe NOMME le grain (code `FREE_OCCUPIED`, service conserve)
-# et ne le RETIENT PAS. Retenir un grain dont un worktree porte le numero
-# produirait l'idle fabrique par l'instrument que #23500 decrit, et le
-# worktree peut etre celui de la lane qui tire. Le residu de politique
-# (nommer ou retenir) est une decision de coordination : le code livre la
-# mesure et la nomme.
+# lue UNE fois par processus, HORS DU REDUCTEUR : depuis #22983, `check_claims`
+# ne lance aucun enfant. L'analyse -- et la POLITIQUE de la jambe (elle
+# NOMME le grain sans le RETENIR) -- sont dans
+# `scripts/coordination/named_worktrees.py`.
 CLAIM_HUMAN_WORKTREE_NAMED = (
     "servable -- worktree nomme pour le grain : {refs} (L1356) -- une "
     "session anterieure y travaille peut-etre : verifier avant d'ecrire")
 
-# Memoisee par processus : la lecture des worktrees est locale mais pas
-# gratuite ; une passe de tirage ne la paie qu'une fois.
-_WORKTREE_NAMED_INDEX: dict[int, list[str]] | None = None
-
-
-def _reset_named_worktree_index() -> None:
-    """Ouvre la memoire de la jambe « worktrees nommes » (tests)."""
-    global _WORKTREE_NAMED_INDEX
-    _WORKTREE_NAMED_INDEX = None
-
-
-def _issue_numbers_of_branch(short: str) -> list[int]:
-    """Numeros de grain portes par un nom de branche.
-
-    Un numero est un jeton de 4 a 6 chiffres, non adjacent a une lettre ni a
-    un chiffre : `feature/27722-z3-09-rust` -> 27722 (`09` est trop court),
-    `fix/24823-open-cover` -> 24823, `main-baseline` -> aucun.
-    """
-    return [int(m) for m in
-            re.findall(r"(?<![0-9A-Za-z])(\d{4,6})(?![0-9])", short)]
-
-
-def _worktree_blocks(raw: str) -> list[tuple[str, str | None]]:
-    """(chemin, branche) des worktrees d'une sortie `worktree list --porcelain`."""
-    blocks: list[tuple[str, str | None]] = []
-    path: str | None = None
-    branch: str | None = None
-    for line in raw.splitlines():
-        if line.startswith("worktree "):
-            if path is not None:
-                blocks.append((path, branch))
-            path = line[len("worktree "):].strip()
-            branch = None
-        elif line.startswith("branch "):
-            branch = line[len("branch "):].strip()
-    if path is not None:
-        blocks.append((path, branch))
-    return blocks
-
-
-def _named_worktree_index() -> dict[int, list[str]]:
-    """Index {numero de grain: [worktrees]} des worktrees nommes pour un grain.
-
-    Mesure LOCALE, memoisee par processus. Un `git` muet ou absent ne
-    fabrique aucun verdict : la jambe ne conclut rien, et le dit.
-    """
-    global _WORKTREE_NAMED_INDEX
-    if _WORKTREE_NAMED_INDEX is not None:
-        return _WORKTREE_NAMED_INDEX
-    index: dict[int, list[str]] = {}
-    raw = _git_read(os.getcwd(), "worktree", "list", "--porcelain")
-    if raw is None:
-        print("[23500] lecture des worktrees illisible -- la jambe "
-              "« worktrees nommes » ne conclut rien (le verdict reste celui "
-              "du seul claim)", file=sys.stderr)
-    else:
-        for path, branch in _worktree_blocks(raw):
-            if not branch:
-                # worktree detache : il ne porte aucune identite de grain.
-                continue
-            short = branch.rsplit("/", 1)[-1]
-            for number in _issue_numbers_of_branch(short):
-                index.setdefault(number, []).append(
-                    f"{path} (branche {short})")
-    _WORKTREE_NAMED_INDEX = index
-    return index
+# #23500 (remede 2) -- code machine de la jambe « worktrees nommes ».
+# DISTINCT de `CLAIM_CODE_FREE_OCCUPIED` (#25873 : ce sont les CHEMINS occupes
+# par un claim borne), qui n'est pas consommable par le tableau : le
+# reutiliser RETIENDRAIT le grain sur ce chemin, contre la politique « nomme
+# sans retenir ».
+CLAIM_CODE_FREE_NAMED = "FREE_NAMED"
 
 
 def _apply_named_worktree_leg(
         verdicts: dict[int, tuple[str, str]]) -> dict[int, tuple[str, str]]:
     """Nomme les grains dont un worktree porte le numero (#23500, L1356).
 
-    La jambe change le CODE machine (`FREE_OCCUPIED`, service conserve) et la
-    phrase lisible : le grain n'est plus presente comme « libre », et le
-    travail anterieur reste visible. Elle ne le RETIENT pas -- voir la note
-    de politique au-dessus de `CLAIM_HUMAN_WORKTREE_NAMED`.
+    Le code machine change (`FREE_NAMED`, service conserve) et la phrase
+    lisible avec : le grain n'est plus presente comme « libre », et le travail
+    anterieur reste visible. La MESURE a ete faite HORS du reducteur : ici,
+    aucun processus n'est lance -- `check_claims` ne doit plus en lancer
+    depuis #22983.
     """
-    if not verdicts:
+    if named_worktrees is None:
         return verdicts
-    index = _named_worktree_index()
-    if not index:
-        return verdicts
-    out = dict(verdicts)
-    for number, (code, human) in list(out.items()):
-        if code not in (CLAIM_CODE_FREE, CLAIM_CODE_FREE_STALE):
-            continue
-        refs = index.get(number)
-        if not refs:
-            continue
-        out[number] = (
-            CLAIM_CODE_FREE_OCCUPIED,
-            CLAIM_HUMAN_WORKTREE_NAMED.format(refs=" ; ".join(refs)))
-    return out
+    return named_worktrees.apply(
+        verdicts, (CLAIM_CODE_FREE, CLAIM_CODE_FREE_STALE),
+        CLAIM_CODE_FREE_NAMED, CLAIM_HUMAN_WORKTREE_NAMED)
 
 
 def _summarize_claim(out: str, returncode: int) -> tuple[str, str]:
@@ -11818,8 +11757,13 @@ BOARD_ITEM_KEYS: tuple[tuple[str, str], ...] = (
 #: Verdicts de claim qui laissent le candidat consommable par cette lane.
 #: `OWNED_BY_ME` en fait partie : un claim pose par MA lane est celui que je
 #: viens travailler, pas une collision.
+#: `FREE_NAMED` (#23500) en fait partie pour la meme raison que `FREE` : la
+#: jambe « worktrees nommes » NOMME le grain (un worktree peut en porter le
+#: numero) sans le RETENIR -- le retenir produirait l'idle fabrique par
+#: l'instrument que #23500 decrit.
 BOARD_CONSUMABLE_CLAIMS = frozenset(
-    {CLAIM_CODE_FREE, CLAIM_CODE_FREE_STALE, CLAIM_CODE_OWNED_BY_ME}
+    {CLAIM_CODE_FREE, CLAIM_CODE_FREE_STALE, CLAIM_CODE_OWNED_BY_ME,
+     CLAIM_CODE_FREE_NAMED}
 )
 
 
@@ -14605,6 +14549,15 @@ def main(argv: list[str] | None = None) -> int:
     _belt_t0 = None
     if args.belt:
         _belt_t0 = _arm_belt_run_clock(args.belt_time_budget)
+
+    # #23500 (remede 2) -- la jambe « worktrees nommes » (L1356) est MESUREE
+    # ici, AVANT toute reduction de verdict : depuis #22983, `check_claims` ne
+    # lance aucun enfant, la mesure se fait donc hors du reducteur. Lecture
+    # locale, unique par processus, par le point de couture `_git_read` ; une
+    # lecture muete ne fabrique aucun verdict (la jambe se tait, et le dit).
+    if named_worktrees is not None:
+        named_worktrees.prepare(
+            _git_read(os.getcwd(), "worktree", "list", "--porcelain"))
 
     # #20053 consommateur : court-circuit AVANT tout fetch de pool. C'est tout
     # l'objet du chemin -- une tete lue sur un instantane frais coute un
