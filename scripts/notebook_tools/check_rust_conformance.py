@@ -34,8 +34,9 @@ Les deux controles exiges par le pli
 Regles fail-CLOSED
 ------------------
 - un cote declare sans extraction lisible -> **finding** (pas un silence) ;
-- un cote explicitement `absent:` (avec son motif) -> signale, mais n'echoue
-  pas : l'absence est un fait declare, pas une mesure absence ;
+- un cote `absent:` est qualifie : cellule localisee verifiee, constat lexical
+  sur les sorties sans cellule cible, ou absence non mesurable. Le constat
+  lexical ne prouve pas qu'une grandeur n'existe pas sous une autre forme ;
 - une tolerance declaree s'applique aux grandeurs numeriques ; les grandeurs
   non numeriques se comparent a l'egalite stricte ; la transformation
   `labels` compare un ENSEMBLE d'etiquettes, sans tenir compte de leur
@@ -146,6 +147,8 @@ def extract_value(text: str, spec: dict) -> tuple[str | float | int | None, str]
     cell = spec.get("cell")
     if cell is None:
         return None, "aucune cellule declaree"
+    if not isinstance(cell, int) or isinstance(cell, bool) or cell < 0:
+        return None, "cellule invalide"
     if cell not in text:
         # `text` est le dict {index: texte} passe par l'appelant -- cette
         # branche est atteinte par le appelant, pas ici.
@@ -156,10 +159,18 @@ def extract_value(text: str, spec: dict) -> tuple[str | float | int | None, str]
     pattern = spec.get("pattern")
     if not pattern:
         return None, "aucun motif declare"
-    match = re.search(pattern, body, re.DOTALL)
+    transform = spec.get("transform", "text")
+    if transform not in ("digits", "float", "int", "text", "text_lf", "labels"):
+        return None, f"transformation inconnue : {transform!r}"
+    try:
+        match = re.search(pattern, body, re.DOTALL)
+    except (re.error, TypeError) as exc:
+        return None, f"motif invalide : {exc}"
     if not match:
         return None, f"motif absent dans la cellule {cell}"
     region = match.group(1) if match.groups() else match.group(0)
+    if region is None:
+        return None, "groupe de capture non renseigne"
     try:
         return _transform(region, spec.get("transform", "text")), ""
     except ValueError as exc:
@@ -218,6 +229,70 @@ def _values_match(left, right, tolerance: float,
 
 # --- controle ----------------------------------------------------------------
 
+def _check_unlocated_absence(side: str, entry: dict, reference: str,
+                             ref_spec: dict, extracted: dict, outputs: dict) -> dict:
+    """Cherche le seul motif de reference, sans supposer de correspondance."""
+    if side not in outputs:
+        reason = ("aucun carnet declare pour ce cote ; grandeur non localisee"
+                  if not entry.get(side) else "carnet indisponible")
+        return {"status": "unmeasured", "reason": reason}
+    texts = [text for text in outputs[side].values() if text.strip()]
+    if reference not in extracted or not texts:
+        return {"status": "unmeasured", "reason": "reference ou sorties indisponibles"}
+    pattern = ref_spec.get("pattern")
+    try:
+        found = any(re.search(pattern, text, re.DOTALL) for text in texts)
+    except (re.error, TypeError) as exc:
+        return {"status": "invalid", "reason": f"motif de reference invalide : {exc}"}
+    if found:
+        return {"status": "unmeasured", "reason":
+                "motif de reference present ; cellule cible non localisee"}
+    return {"status": "pattern_not_found", "reason":
+            "motif de reference absent des sorties non vides ; autre forme possible"}
+
+
+def _check_absence(side: str, spec: dict, entry: dict, reference: str,
+                   ref_spec: dict, extracted: dict, outputs: dict,
+                   tolerance: float, case_insensitive: bool) -> dict:
+    """Verifie une declaration d'absence et rend son statut et son motif."""
+    spec = dict(spec)
+    if "cell" not in spec and "pattern" not in spec:
+        return _check_unlocated_absence(side, entry, reference, ref_spec, extracted, outputs)
+    selector_origin = "motif du cote"
+    if "pattern" not in spec:
+        spec["pattern"] = ref_spec.get("pattern")
+        spec["transform"] = ref_spec.get("transform", "text")
+        selector_origin = "motif de reference"
+    cell, pattern = spec.get("cell"), spec["pattern"]
+    transform = spec.get("transform", "text")
+    if not isinstance(cell, int) or isinstance(cell, bool) or cell < 0:
+        return {"status": "invalid", "reason": "cellule invalide ou non declaree"}
+    if not isinstance(pattern, str) or not pattern:
+        return {"status": "invalid", "reason": "motif invalide ou vide"}
+    if transform not in ("digits", "float", "int", "text", "text_lf", "labels"):
+        return {"status": "invalid", "reason": f"transformation inconnue : {transform!r}"}
+    try:
+        re.compile(pattern)
+    except re.error as exc:
+        return {"status": "invalid", "reason": f"motif invalide : {exc}"}
+    if side not in outputs or cell not in outputs[side]:
+        return {"status": "invalid", "reason": "cote ou cellule declaree introuvable"}
+    if not outputs[side][cell].strip():
+        return {"status": "unmeasured", "reason": "cellule sans sortie"}
+    if reference not in extracted:
+        return {"status": "unmeasured", "reason": "reference illisible"}
+    value, reason = extract_value(outputs[side], spec)
+    if value is None and reason.startswith("motif absent"):
+        return {"status": "confirmed", "reason": f"{reason} ({selector_origin})"}
+    if value is None:
+        return {"status": "invalid", "reason": reason}
+    if _values_match(extracted[reference], value, tolerance, case_insensitive):
+        return {"status": "contradicted", "reason":
+                f"valeur presente et egale a {reference} : {value!r}"}
+    return {"status": "confirmed", "reason":
+            f"valeur differente de la reference ({selector_origin})"}
+
+
 def check_measure(entry: dict, measure: dict, outputs: dict[str, dict[int, str]]
                   ) -> dict:
     """Controle une grandeur declaree sur tous ses cotes."""
@@ -229,6 +304,7 @@ def check_measure(entry: dict, measure: dict, outputs: dict[str, dict[int, str]]
     extracted: dict[str, object] = {}
     absent: dict[str, str] = {}
     failures: list[str] = []
+    absent_checks: dict[str, dict[str, str]] = {}
 
     for side in SIDE_ORDER:
         spec = sides.get(side)
@@ -256,6 +332,16 @@ def check_measure(entry: dict, measure: dict, outputs: dict[str, dict[int, str]]
                     f"{side} != {reference_side} : {value!r} vs {reference!r} "
                     f"(tolerance {tolerance})")
 
+    for side in absent:
+        result = _check_absence(side, sides[side], entry, reference_side,
+                                sides.get(reference_side) or {}, extracted, outputs,
+                                tolerance, case_insensitive)
+        absent_checks[side] = result
+        if result["status"] == "invalid":
+            failures.append(f"{side}: selecteur ou extraction d'absence invalide : {result['reason']}")
+        elif result["status"] == "contradicted":
+            failures.append(f"{side}: absence dementie : {result['reason']}")
+
     return {
         "id": measure.get("id"),
         "description": measure.get("description", ""),
@@ -264,6 +350,7 @@ def check_measure(entry: dict, measure: dict, outputs: dict[str, dict[int, str]]
         "values": {k: (v if isinstance(v, (int, float)) else str(v))
                    for k, v in sorted(extracted.items())},
         "absent": absent,
+        "absent_checks": absent_checks,
         "failures": failures,
         "status": "OK" if not failures else "DIVERGENCE",
     }
@@ -376,7 +463,9 @@ def main(argv=None) -> int:
         for measure in entry["measures"]:
             values = ", ".join(f"{k}={v}" for k, v in measure["values"].items())
             absent = "".join(
-                f" | absent: {k} ({why})" for k, why in measure["absent"].items())
+                f" | absent {measure['absent_checks'][k]['status']}: {k} ({why}; "
+                f"{measure['absent_checks'][k]['reason']})"
+                for k, why in measure["absent"].items())
             print(f"   {measure['status']:<10} {measure['id']}: {values}{absent}")
             for failure in measure["failures"]:
                 print(f"       -> {failure}")

@@ -56,6 +56,8 @@ Les paliers 01b (Chevalley-Warning), 20b (les groupes abéliens finis) et 20c (l
 
 Le carnet 03 (la cohomologie de Čech) appartient à la voie décorélée : il pointe vers le lac `Grothendieck` plutôt que vers celui-ci — voir plus bas.
 
+Le carnet 25 porte en outre le **palier P3** de la marche Galois (EPIC [#30001](https://github.com/jsboige/CoursIA/issues/30001)) : ses sections 6 et 7 réalisent neuf groupes comme groupes de Galois sur ℚ — de `C₃` à `S₅`, la colonne « résoluble » coupant entre `S₄` et `A₅` sur la frontière d'Abel–Ruffini — puis ouvrent sur le dixième témoin, `M₂₃`, traité par le lac [`Galois/`](../Galois/README.md).
+
 ## Approfondissements
 
 ### Autour de 01
