@@ -175,6 +175,15 @@ except ImportError:  # charge via importlib dans les tests (hors scripts/)
     # #13737 tranche 2 : gh_identity est reloge dans scripts/ci/.
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "ci"))
     import gh_identity
+try:
+    # #29389 : un job en matrice (`Scripts Tests (CPU) (1)`) porte un nom
+    # qui n'est plus celui du job declare dans le YAML. `matrix_legs` resout
+    # l'observation vers son job declare, pour que l'annotation « a atteint
+    # son plafond declare » reste exacte sur une jambe de matrice.
+    from matrix_legs import base_leg_name, resolve_declared_limit
+except ImportError:  # pragma: no cover - meme repli que gh_identity
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "ci"))
+    from matrix_legs import base_leg_name, resolve_declared_limit
 import time
 import traceback
 from datetime import datetime
@@ -506,14 +515,24 @@ def platform_delivered(checks: Sequence[dict], always_on_jobs: frozenset[str]) -
     A check matches an always-on job when the normalised names are equal, or when
     the observed name ends with " / <job>" (GitHub's "<workflow> / <job>"
     rendering for multi-job workflows).
+
+    #29389 : a job in a matrix is OBSERVED with its numeric suffix
+    (`Scripts Tests (CPU) (1)`) while the declared name carries none. Without
+    that tolerance, the matrix would silence the canary on the very job it
+    splits -- the canary would keep the other always-on jobs, but the one
+    being split would stop counting.
     """
     observed = {_norm(c.get("name") or "") for c in checks}
+    observed_bases = {base_leg_name(name) for name in observed}
     for job in always_on_jobs:
         target = _norm(job)
         if not target:
             continue
         for name in observed:
             if name == target or name.endswith(" / " + target):
+                return True
+        for base in observed_bases:
+            if base == target or base.endswith(" / " + target):
                 return True
     return False
 
@@ -961,7 +980,7 @@ def _split_timed_out(
             unknown.append(entry)
             continue
         name, _conclusion, seconds = parsed
-        limit = declared_timeouts.get(name)
+        limit = resolve_declared_limit(name, declared_timeouts)
         if seconds is not None and limit is not None and seconds >= limit * 60:
             timed_out.append(f"{entry[:-1]}, declared timeout-minutes: {limit})")
         else:
@@ -1921,6 +1940,10 @@ def wait_and_decide(
     adv_jobs = advisory_jobs or frozenset()
     timeouts = declared_timeouts or {}
     transient_reads = 0
+    # #26739 -- cumulative no-reset installation-quota fallback sleep (s).
+    # Capped at INSTALLATION_QUOTA_MAX_WAIT_SEC so a no-reset 403 cannot hold
+    # a runner through the full escalating backoff (~32 min).
+    quota_fallback_sleeped = 0.0
     polls_seen = 0
     all_queued_streak = 0
 
@@ -2010,6 +2033,29 @@ def wait_and_decide(
                         INSTALLATION_QUOTA_BACKOFF_SEC[stage],
                         max(deadline - now_ts, 0.0),
                     )
+                    # #26739 -- the no-reset fallback is capped at the SAME
+                    # 300 s cumulative horizon as the far-reset cap above.
+                    # The escalating backoff (30/120/300/600/900) would
+                    # otherwise hold a runner ~32 min on a no-reset
+                    # installation-quota 403 before the retry cap rendered
+                    # INCONCLUSIVE; past the cap the stale sweep replays this
+                    # leg cheaper than a held runner, so stop and release.
+                    if (quota_fallback_sleeped + wait_sec
+                            > INSTALLATION_QUOTA_MAX_WAIT_SEC):
+                        print(
+                            f"[pr-gate] installation-quota 403 (no announced "
+                            f"reset) -- cumulative no-reset backoff would "
+                            f"reach {quota_fallback_sleeped + wait_sec:.0f}s "
+                            f"(> {INSTALLATION_QUOTA_MAX_WAIT_SEC:.0f}s cap): "
+                            "rendering INCONCLUSIVE now and releasing the "
+                            "runner; pr-gate-stale-sweep replays this leg",
+                            flush=True,
+                        )
+                        raise QuotaInconclusive(
+                            _quota_inconclusive_message(exc, transient_reads)
+                            + " -- cumulative no-reset fallback cap reached"
+                        ) from exc
+                    quota_fallback_sleeped += wait_sec
                 print(
                     f"[pr-gate] installation-quota 403 (GitHub App quota, "
                     "shared, hourly reset -- not a check verdict), backoff "
