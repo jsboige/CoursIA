@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-11-14
+> REFERENCE — vivante — dernière révision 2026-12-04
 
 # Registre datasets — open-courseware CoursIA
 
