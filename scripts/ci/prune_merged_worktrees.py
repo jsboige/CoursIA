@@ -2938,6 +2938,23 @@ def _diagnose_status(wt_path: str, info: dict, decision: str,
     return WorktreeStatus(**fields)
 
 
+def _activity_age_hours(wt_path: str) -> float:
+    """Age d'activite borne a zero, pour la comparaison a la fenetre.
+
+    `recent_activity_age_hours` est une lecture d'horloge fidele : elle peut
+    rendre un age NEGATIF quand le mtime du worktree est posterieur a
+    `time.time()` (pas de temps du runner, granularite du systeme de
+    fichiers). Comparer un age negatif a la fenetre par une stricte
+    inegalite le fait passer pour « recent » : une fenetre de 0 h ne
+    desactiveait donc pas la garde, et le retrait etait refuse malgre la
+    mesure. On borne ici l'age a zero ; la protection d'un agent vivant
+    reste inchangee (fenetre > 0 -> REFUSE).
+
+    Chemin illisible : l'age reste infini (aucune activite prouvable).
+    """
+    return max(0.0, recent_activity_age_hours(wt_path))
+
+
 def _preserved_verdict(wt_path: str, info: dict, activity_window_h: float,
                        **markers) -> WorktreeStatus:
     """Verdict d'un contenu juge deja preserve (predicats 5 a 7).
@@ -2946,7 +2963,7 @@ def _preserved_verdict(wt_path: str, info: dict, activity_window_h: float,
     contenu est preserve ; un marqueur d'activite recent fait REFUSER, sinon
     REMOVE. Meme marqueurs des deux cotes.
     """
-    age_h = recent_activity_age_hours(wt_path)
+    age_h = _activity_age_hours(wt_path)
     if age_h < activity_window_h:
         return _diagnose_status(
             wt_path, info, "REFUSE", f"recent_activity:{age_h:.1f}h", **markers)
@@ -2966,7 +2983,7 @@ def _pr_open_verdict(wt_path: str, info: dict, pr: dict,
     age_days = _pr_open_age_days(pr)
     if (max_pr_open_days is not None and age_days is not None
             and age_days > max_pr_open_days):
-        age_h = recent_activity_age_hours(wt_path)
+        age_h = _activity_age_hours(wt_path)
         if age_h < activity_window_h:
             return _diagnose_status(
                 wt_path, info, "REFUSE", f"recent_activity:{age_h:.1f}h", pr,

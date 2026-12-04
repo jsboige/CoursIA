@@ -311,9 +311,20 @@ def test_support_d_un_recomptage_nul_vaut_none() -> None:
 def test_support_est_reconnu_pour_tout_pas_des_traces_reelles() -> None:
     """Aucun pas d'une regle connue ne rend ``support`` non defini.
 
-    Sur les six corpus du pilote, ``avoidable_rectangle`` ne tire pas : son
-    support est controle sur des premisses sculptees dans un test distinct.
-    Les autres regles doivent toutes apparaitre dans les traces.
+    Sur les six corpus du pilote, deux regles ne tirent pas : leur support est
+    controle sur des premisses sculptees dans un test distinct.
+
+    * ``avoidable_rectangle`` : aucun rectangle avec coin indice dans le
+      pilote (mesure du lot 6).
+    * ``simple_coloring`` : jouee apres ``x_chain``, elle ne tire aucun pas
+      sur les 187 grilles (mesure du lot 7) -- une case qui voit deux couleurs
+      opposees voit les deux bouts d'un chemin de liens forts de longueur
+      impaire, dont la chaine X retire deja la valeur. Jouee avant les
+      chaines, elle tire 37 pas -- 31 double visibilite, 6 conflits (3 en
+      difficile, 3 dans le Top95) -- et resout les memes 132 grilles.
+
+    Toutes les autres regles doivent apparaitre dans les traces -- dont
+    ``w_wing``, qui tire cinq pas sur le Top95.
     """
     rules_seen = set()
     for name in CORPUS_PILOTE:
@@ -322,7 +333,23 @@ def test_support_est_reconnu_pour_tout_pas_des_traces_reelles() -> None:
                 rules_seen.add(pas.rule)
                 assert support(pas.rule, pas.step.premises, pas.before) is not None
                 assert support(pas.rule, pas.step.premises, pas.before) >= 1
-    assert rules_seen == set(InferenceSolver.RULE_ORDER) - {"avoidable_rectangle"}
+    assert rules_seen == set(InferenceSolver.RULE_ORDER) - {
+        "avoidable_rectangle", "simple_coloring"}
+
+
+@pytest.mark.parametrize("rule", ["simple_coloring", "w_wing"])
+def test_support_regles_lot7_compte_les_cases_distinctes(rule: str) -> None:
+    premises = ("valeur 5, chaine (0,0) (1,1) (1,4) (0,5) : cases visibles "
+                "des deux couleurs (0,0) (1,4) / (1,1) (0,5)")
+    assert support(rule, premises, _state({})) == 4
+    assert support(rule, "aucune case citee", _state({})) is None
+
+
+@pytest.mark.parametrize("rule", ["remote_pairs", "x_chain"])
+def test_support_regles_lot6_compte_les_cases_distinctes(rule: str) -> None:
+    premises = "chaine (0,0) (0,4) (4,4) (4,8) valeurs [1, 2]"
+    assert support(rule, premises, _state({})) == 4
+    assert support(rule, "aucune case citee", _state({})) is None
 
 
 @pytest.mark.parametrize("rule", ["xy_chain", "unique_rectangle",
