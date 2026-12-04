@@ -220,9 +220,24 @@ $ErrorActionPreference = 'Stop'
 $h = {HOURS}
 $since = (Get-Date).AddHours(-$h)
 
+# Lisibilite : un journal qu'on ne peut pas lire doit etre DIT, pas rendu vide.
+# Un journal vide et un journal inaccessible produisent tous deux zero ; le
+# confondre transformerait la sonde en decor.
+$illisibles = @()
+foreach ($log in @('System', 'Application')) {
+    try {
+        $null = Get-WinEvent -LogName $log -MaxEvents 1 -ErrorAction Stop
+    } catch {
+        $illisibles += $log
+    }
+}
+
 function Get-Ev([string]$log, [int[]]$ids, [string]$prov) {
     $fh = @{ LogName = $log; Id = $ids; StartTime = $since }
     if ($prov) { $fh['ProviderName'] = $prov }
+    # `-ErrorAction SilentlyContinue` : une fenetre VIDE ne doit pas lever
+    # (Get-WinEvent leve "no events found"). L'illisibilite, elle, est
+    # traitee plus haut et remonte separement.
     $ev = @(Get-WinEvent -FilterHashtable $fh -ErrorAction SilentlyContinue)
     $out = @()
     foreach ($e in $ev) {
@@ -239,10 +254,11 @@ function Get-Ev([string]$log, [int[]]$ids, [string]$prov) {
 }
 
 $out = [pscustomobject]@{
-    popups   = @(Get-Ev 'System'     @(26)            $null)
-    arrets   = @(Get-Ev 'System'     @(1074)          $null)
-    scm      = @(Get-Ev 'System'     @(7000, 7009, 7031) $null)
-    erreurs  = @(Get-Ev 'Application' @(1000)          $null)
+    popups       = @(Get-Ev 'System'     @(26)            $null)
+    arrets       = @(Get-Ev 'System'     @(1074)          $null)
+    scm          = @(Get-Ev 'System'     @(7000, 7009, 7031) $null)
+    erreurs      = @(Get-Ev 'Application' @(1000)          $null)
+    journaux_illisibles = @($illisibles)
 }
 $out | ConvertTo-Json -Depth 5 -Compress
 """
@@ -284,6 +300,9 @@ def _liste(brut, cle: str):
         return [valeur]
     if isinstance(valeur, list):
         return valeur
+    if isinstance(valeur, str):
+        # Un tableau d'une seule chaine est rendu comme la chaine elle-meme.
+        return [valeur]
     return []
 
 
@@ -325,6 +344,16 @@ def evenements_de(brut: dict, cle: str, avec_message: bool = True) -> list:
 def mesurer(heures: int = 24) -> dict:
     """Mesure la fenetre et rend le verdict. Leve `MesureImpossible` sinon."""
     brut = _executer_powershell(heures)
+
+    # Un journal illisible doit etre dit. Rendu vide, il produirait un zero
+    # indiscernable d'une machine saine -- exactement le defaut que la sonde
+    # combat sur le journal Application.
+    illisibles = _liste(brut, "journaux_illisibles")
+    if illisibles:
+        raise MesureImpossible(
+            "journal(s) illisible(s) : {0} -- la mesure ne peut pas etre "
+            "faite (un zero ici serait un faux zero)".format(
+                ", ".join(str(j) for j in illisibles)))
 
     # Tous les System/26 sont passes a `resumer` : c'est lui qui separe la
     # signature cible des autres codes (mesure po-2025 : 52 en `0xc0000142`

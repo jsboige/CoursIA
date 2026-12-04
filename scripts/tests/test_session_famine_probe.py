@@ -269,6 +269,42 @@ def test_le_code_cible_est_extrait_du_message():
     assert sfp.extraire_code("") is None
 
 
+def test_un_journal_illisible_remonte_une_erreur_de_measure():
+    """Un journal inaccessible ne doit JAMAIS rendre un zero."""
+    class _FauxPowershell:
+        @staticmethod
+        def _executer_powershell(heures):
+            return {"popups": [], "arrets": [], "scm": [], "erreurs": [],
+                    "journaux_illisibles": ["System"]}
+
+    original = sfp._executer_powershell
+    sfp._executer_powershell = _FauxPowershell._executer_powershell
+    try:
+        with pytest.raises(sfp.MesureImpossible) as exc:
+            sfp.mesurer(24)
+        assert "System" in str(exc.value)
+    finally:
+        sfp._executer_powershell = original
+
+
+def test_une_fenetre_vide_ne_leve_pas():
+    """Une fenetre sans evenement est une mesure valide : zero mesure."""
+    class _FauxPowershell:
+        @staticmethod
+        def _executer_powershell(heures):
+            return {"popups": [], "arrets": [], "scm": [], "erreurs": [],
+                    "journaux_illisibles": []}
+
+    original = sfp._executer_powershell
+    sfp._executer_powershell = _FauxPowershell._executer_powershell
+    try:
+        verdict = sfp.mesurer(24)
+    finally:
+        sfp._executer_powershell = original
+    assert verdict["popup_system_26"] == 0
+    assert verdict["journal_trap"] is False
+
+
 # --------------------------------------------------------------------------
 # 5. Le parsing des evenements
 # --------------------------------------------------------------------------
