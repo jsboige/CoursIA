@@ -32,6 +32,8 @@ Une image par renvoi. Deux images pour un même paragraphe diluent ce qu'il déc
 3. **Insérer** la retenue **compressée** — l'application mesurée est un PNG de 69 441 octets ; JPEG ou WebP conviennent aussi quand ils rendent le fichier plus léger — et **jamais la mosaïque**.
 4. **La mosaïque reste hors dépôt.** Elle sert au choix et se montre par un lien ou une pièce jointe à la PR.
 
+Aucun organe ne contrôle ce point (relevé du 2026-12-04 : `grep -riE "mosa[ïi]que|mosaic"` ne trouve rien dans `.github/` ni `.pre-commit-config.yaml`, et dans `scripts/` un seul motif, sans rapport — une exemption de prose sur une figure GenAI). Le contrôle se fait à la revue de la PR : `git diff --name-only --diff-filter=A origin/main...HEAD -- '*/assets/*'` liste les images ajoutées, et chacune s'ouvre — une mosaïque se reconnaît à sa grille de frames. C'est un jugement visuel, soumis à la même règle que l'étape 2.
+
 État des outils au 2026-12-04 sur le siège qui a rédigé cette page : `ffmpeg` présent, `yt-dlp` absent. Il s'installe (`pip install yt-dlp`) — une capture d'écran ne remplace pas l'extraction, elle perd l'horodatage exact qui fait la valeur du renvoi.
 
 ## Le choix demande un agent qui voit
@@ -44,7 +46,13 @@ La capacité vision est une propriété de la route et du modèle, pas du siège
 
 Lire d'abord, à la source, ce que la chaîne dit de la réutilisation de ses images, et citer ce passage.
 
-Relevé le 2026-12-04 sur <https://www.3blue1brown.com/faq> — qui redirige (301) vers `/about#faqs` —, section « Can I license these videos? Is it okay to use the material in my own work? ». La page est rendue côté serveur : `curl` simple rend le passage dans le HTML brut (`grep -i "60 seconds"` le retrouve), et une copie figée est au gisement. Conséquence de méthode : la citation ci-dessous se rejoue contre ce fichier, pas contre la mémoire de qui l'a lue.
+Relevé le 2026-12-04 sur <https://www.3blue1brown.com/faq>, section « Can I license these videos? Is it okay to use the material in my own work? ». L'URL redirige (301) et la page est rendue côté serveur : le passage se lit en HTTP simple, à condition de **suivre les redirections**.
+
+```bash
+curl -sL https://www.3blue1brown.com/faq | grep -i "60 seconds"
+```
+
+Mesuré : 2 redirections, réponse 200, 105 787 octets, et le passage est dans le HTML brut. Sans `-L`, on ne reçoit qu'un corps de 26 octets : de quoi croire à tort que la page est rendue en JavaScript. Une copie figée est au gisement, empreinte ci-dessous. Conséquence de méthode : la citation qui suit se rejoue contre ce fichier, pas contre la mémoire de qui l'a lue.
 
 > You may use still images or clips from 3b1b videos as long as you **follow all of these criteria**:
 >
