@@ -227,13 +227,21 @@ python scripts/league_local_series.py etf-rotation --end <fin exclue> \
     --out <traces>/28992-etf-rotation/strategy --closes-dir <traces>/28992-etf-rotation/closes
 ```
 
+## Relégation trimestrielle des poches
+
+`scripts/league_relegation.py` rejoue, sur les mêmes séries hebdomadaires, un panier de M poches où les plus faibles au Sharpe des 52 dernières semaines cèdent leur place à des challengers à chaque fin de trimestre. Le panier est comparé à quatre règles : détenir tout le pool, garder les meilleures choisies une fois, sortir une poche de son enveloppe historique, remplacer au hasard (témoin négatif). Le protocole, les seuils et les verdicts sont pré-inscrits dans #30403 ; la mesure et son verdict sont dans le body de la PR qui a livré le script.
+
+```bash
+python scripts/league_relegation.py --traces-root <dossier des traces> --json mesure.json
+```
+
 ## Cadence
 
 Un passage par mois, à la première séance du mois. Chaque passage est une PR qui ne touche que `passes.csv`. Elle cite la sortie de `validate` et le dossier des séries.
 
 ## Ce qui n'est pas encore là
 
-- **Les candidates dues** : `btc-voltarget-v2` a eu son premier passage accepté le 2026-11-15 (`passes.csv`). `short-intl-v2` a eu le sien le 2026-11-22 (`passes.csv`, fin de période 2026-11-20, 6 séances). Un premier essai, daté du 2026-11-20, avait été retiré de #27480 : les barres journalières des dernières séances n'étaient pas encore publiées et le backtest mesurait des séances plates. La garde est posée côté candidate (règle 2, #27482) et côté harnais (`ingest-qc` refuse un passage dont les barres du benchmark n'étaient pas publiées). `drk-kernel` et `halloween`, gelées le 2026-11-08, sont hors contrat (dates lues par défaut, ni `fees` ni `turnover`, projet de la mesure publiée au point d'entrée) : la correction est livrée sur `main` (#27482), leur gel en `drk-kernel-v2` et `halloween-v2` sur un projet dédié est fait (2026-11-22, SHA `fc56eec4cc09`) ; leur projet vit dans l'espace QC sponsorisé, qui ramène la fin du backtest à J-90 : leurs passages seront refusés (#28997). `halloween-v3` est re-gelée le 2026-11-28 sur un projet du compte perso, contrôle passé ; `drk-kernel-v3` attendait la garde de la règle 2 dans `DeterministicRiskKernel-QC` ; elle est sur `main` (#29001), le gel suit. `btc-gate-settled` est gelée le même jour, directement sur un projet du compte perso. Un passage QC demande le MCP QuantConnect, absent de plusieurs sièges : sur un siège sans MCP, les candidates QC restent dues.
+- **Les candidates dues** : `btc-voltarget-v2` a eu son premier passage accepté le 2026-11-15 (`passes.csv`). `short-intl-v2` a eu le sien le 2026-11-22 (`passes.csv`, fin de période 2026-11-20, 6 séances). Un premier essai, daté du 2026-11-20, avait été retiré de #27480 : les barres journalières des dernières séances n'étaient pas encore publiées et le backtest mesurait des séances plates. La garde est posée côté candidate (règle 2, #27482) et côté harnais (`ingest-qc` refuse un passage dont les barres du benchmark n'étaient pas publiées). `drk-kernel` et `halloween`, gelées le 2026-11-08, sont hors contrat (dates lues par défaut, ni `fees` ni `turnover`, projet de la mesure publiée au point d'entrée) : la correction est livrée sur `main` (#27482), leur gel en `drk-kernel-v2` et `halloween-v2` sur un projet dédié est fait (2026-11-22, SHA `fc56eec4cc09`) ; leur projet vit dans l'espace QC sponsorisé, qui ramène la fin du backtest à J-90 : leurs passages seront refusés (#28997). `halloween-v3` est re-gelée le 2026-11-28 sur un projet du compte perso, contrôle passé ; `drk-kernel-v3` a reçu la garde de la règle 2 dans `DeterministicRiskKernel-QC` (#29001) et est gelée le 2026-12-01 sur un projet du compte perso ; son premier passage mensuel tombe en janvier 2027. `btc-gate-settled` est gelée le même jour, directement sur un projet du compte perso. Un passage QC demande le MCP QuantConnect, absent de plusieurs sièges : sur un siège sans MCP, les candidates QC restent dues.
 - **Le rythme automatique** (étape 3 de #18923) : le décideur existe (`scripts/shadow_schedule.py`), aucun déclencheur planifié ne l'appelle — la cadence est encore tenue à la main.
 
 Un passage pris en cours de mois plutôt qu'à la première séance ne fausse pas la lecture : la fenêtre hors échantillon ne fait que s'allonger de D à la date du passage, et `due` ne l'ouvre qu'une fois par mois et par candidate.

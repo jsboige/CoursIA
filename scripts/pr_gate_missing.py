@@ -31,9 +31,10 @@ presence is the signal, conclusion is not (acceptance #1 -- a young PR has the
 check-run with no conclusion yet, which is normal).
 
 The classification core (``classify``) is a PURE function -- no network -- so it
-is unit-tested with fixtures in ``scripts/tests/test_pr_gate_missing.py``. The
-``main`` driver wires it to ``gh`` and applies/removes labels and comments
-idempotently.
+is unit-tested with fixtures in ``scripts/tests/test_pr_gate_missing.py`` (core)
+and ``test_pr_gate_missing_synthetic.py`` (posted-gate class). The ``main``
+driver wires it to ``gh`` and applies/removes labels and comments idempotently.
+Labels and remediation texts live in ``pr_gate_missing_texts.py``.
 
 Usage::
 
@@ -52,60 +53,18 @@ import json
 import subprocess
 import sys
 
-LABEL_DEFAULT = "pr-gate-missing"
-LABEL_BOT_DEFAULT = "pr-gate-missing-bot"
-LABEL_COLOR = "b60205"  # red -- "invisible required-context blocker, needs a push"
-LABEL_BOT_COLOR = "d93f0b"  # orange -- "structural bot case (GITHUB_TOKEN anti-recursion)"
-# GitHub rejette toute description de label de plus de 100 caracteres, et
-# `ensure_label` avalait ce refus (mesure #15621 : 108 c ici, 121 c et 145 c
-# plus bas -- les trois labels etaient absents du depot tandis que le sweep
-# lisait `mode=apply`). La limite est epinglee par
-# `test_label_descriptions_within_github_limit` : elles derivent facilement.
-LABEL_DESC = ("PR gate absent du rollup: contexte requis jamais rapporte, "
-              "PR bloquee, checks verts (#10928)")
-LABEL_BOT_DESC = ("PR du bot sans PR gate: un push GITHUB_TOKEN ne cree pas "
-                  "de workflow run -- merge admin (#10928)")
-
-# Issue #14477 (cause 5, mesuree 2026-09-03 sur #14220) : une PR en conflit
-# avec main ne recoit AUCUN run `pull_request` -- GitHub ne calcule pas de
-# merge-ref, donc ne dispatche rien. La re-poussee a vide, remede des causes
-# 1/3/4, y est INERTE (mesuree : un commit vide sous identite humaine n'a cree
-# aucun run). Label distinct : le remede n'est pas un push, c'est un conflit.
-LABEL_CONFLICT_DEFAULT = "pr-gate-conflict"
-
-# #16624 -- cap on automatic retarget remediations per pass. Each dispatch
-# parks an ephemeral runner for a short aggregation and posts one comment's
-# worth of notification; the measured population was 1 PR, and a burst of
-# retargets arriving together would otherwise fire them all in one sweep.
-MAX_AUTO_REMEDIATE = 5
-# Causes dont le rattrapage passe par le dispatch de pr-gate-rerun.yml.
-# Le plafond MAX_AUTO_REMEDIATE est partage entre ces causes sur chaque passe.
-# retarget : #16624. bot : mesure #28962 (2026-12-01) -- le dispatch a pose
-# le verdict sur la tete d'un PR bot (#29482, 06:34Z) la ou le conseil seul
-# la laissait sans gate pendant 15 h.
-AUTO_REMEDIATE_CAUSES = ("retarget", "bot")
-LABEL_CONFLICT_COLOR = "fdd0a2"  # saumon -- "PR dirty, remede = resoudre le conflit"
-LABEL_CONFLICT_DESC = ("PR gate absent: PR en conflit avec main, aucun run "
-                       "pull_request tant que le conflit dure (#14477)")
-
-# The exact check-run name posted by pr_gate.py --self-name "PR gate" and
-# required by main's branch protection. Renaming here silently detaches the
-# detector (same invariant as pr-gate.yml: keep the string stable).
-GATE_NAME = "PR gate"
-
-# Le bot du depot n'a pas UNE orthographe : elle depend de l'API qui le rend.
-# Mesure #15758 (2026-09-12, sur #15678) : REST -- la source du collecteur,
-# `/pulls` puis `.user.login` -- ecrit `github-actions[bot]` ; GraphQL (`gh pr
-# view --json author`) ecrit `app/github-actions` ; le champ brut
-# `author.login` ecrit `github-actions`. La constante unique d'origine portait
-# l'orthographe GraphQL pendant que le collecteur lisait en REST, donc
-# l'egalite etait fausse pour TOUTE PR du bot : `bot_missing` et la cause
-# `bot` etaient structurellement inatteignables. Les trois orthographes
-# mesurees sont ici, comme dans les autres organes qui lisent un auteur
-# (`ci/guard_comment_upsert.py` GUARD_BOT_LOGINS, `pick_idle_grain.py`
-# AUTOMATION_AUTHORS, `review_coverage.py`).
-BOT_LOGINS = frozenset({"app/github-actions", "github-actions[bot]",
-                        "github-actions"})
+# Libelles, marqueurs et textes de remede : pr_gate_missing_texts.py. Le
+# balayage horaire execute ce detecteur depuis un checkout eparpille
+# (pr-gate-stale-sweep.yml) : tout module importe ici doit y etre liste.
+from pr_gate_missing_texts import (
+    AUTO_REMEDIATE_CAUSES, BOT_LOGINS, COMMENT_MARKER_END, COMMENT_MARKER_START,
+    COMMENT_TITLE_ABSENT, COMMENT_TITLE_SYNTHETIC, GATE_NAME, GATE_REAL_SEGMENT,
+    LABEL_BOT_COLOR, LABEL_BOT_DEFAULT, LABEL_BOT_DESC, LABEL_COLOR,
+    LABEL_CONFLICT_COLOR, LABEL_CONFLICT_DEFAULT, LABEL_CONFLICT_DESC,
+    LABEL_DEFAULT, LABEL_DESC, LABEL_SYNTHETIC_COLOR, LABEL_SYNTHETIC_DEFAULT,
+    LABEL_SYNTHETIC_DESC, MAX_AUTO_REMEDIATE, REMEDIATION_BOT,
+    REMEDIATION_CONFLICT, REMEDIATION_RETARGET, REMEDIATION_SKIP_CI,
+    REMEDIATION_SYNTHETIC, REMEDIATION_UNKNOWN)
 
 
 def is_bot_author(login: object) -> bool:
@@ -118,99 +77,57 @@ def is_bot_author(login: object) -> bool:
     return (login or "") in BOT_LOGINS
 
 
-# Marker framing the advisory comment, so re-runs can find and update it.
-COMMENT_MARKER_START = "<!-- PR-GATE-MISSING:START -->"
-COMMENT_MARKER_END = "<!-- PR-GATE-MISSING:END -->"
+def _entry_name(entry: object) -> str:
+    """Nom d'une entree de rollup -- deux formes tolerees.
 
-# Issue #14477 -- the remediation is now CAUSE-DEPENDENT (design-gate tranche
-# par le coordinateur, acceptance : "la prescription est fonction de la cause,
-# jamais un texte unique"). Une re-poussee a vide est le bon remede pour
-# `skip_ci` / `retarget`, le MAUVAIS pour `conflict` (inerte, mesuree #14220).
-# Les textes doivent nommer la cause mesuree, jamais une cause supposee --
-# `prescribe()` produit le detail, `remediation_for()` le texte.
+    Le collecteur REST emet des dicts (``name`` + ``details_url``) ; les
+    fixtures et d'anciens consommateurs emettent des chaines nues. Lire les
+    deux formes ici evite un second dialecte (meme invariant que
+    ``classify_input``, #15621).
+    """
+    if isinstance(entry, str):
+        return entry
+    if isinstance(entry, dict):
+        return entry.get("name") or entry.get("context") or ""
+    return ""
 
-REMEDIATION_SKIP_CI = (
-    "`PR gate` est absent du rollup de cette PR : elle est bloquee par un "
-    "contexte requis qui n'a jamais ete rapporte, malgre des checks verts "
-    "(issue #10928). Cause mesuree : le sujet du commit de tete porte le token "
-    "`[skip ci]` -- GitHub a ignore tous les workflows `pull_request`.\n\n"
-    "- Remede : **un nouveau push** dont le message ne porte pas le token "
-    "(`git merge origin/main` puis push, ou un commit a message nu).\n"
-    "- `close` / `reopen` **ne relance rien** : seul un evenement `synchronize` "
-    "refait partir les workflows `pull_request`."
-)
 
-REMEDIATION_CONFLICT = (
-    "`PR gate` est absent du rollup de cette PR car elle est **en conflit "
-    "avec `main`** (`mergeable_state = dirty`). Tant que le conflit n'est pas "
-    "resolu, GitHub ne calcule pas de merge-ref, donc n'emet AUCUN workflow "
-    "`pull_request` -- une re-poussee a vide est inerte (mesuree sur #14220, "
-    "2026-09-03 : un commit vide sous identite humaine n'a cree aucun run, "
-    "issue #14477 cause 5).\n\n"
-    "- Remede : resoudre le conflit -- `git merge origin/main`, resolution "
-    "deliberee, push.\n"
-    "- Ne pas depenser un commit vide : il ne sera pas lu tant que la PR "
-    "reste `dirty`."
-)
+def _entry_details_url(entry: object) -> str:
+    """``details_url`` d'une entree de rollup (vide si la forme n'en porte pas)."""
+    if isinstance(entry, dict):
+        return entry.get("details_url") or entry.get("detailsUrl") or ""
+    return ""
 
-REMEDIATION_RETARGET = (
-    "`PR gate` est absent du rollup de cette PR : sa base a change apres son "
-    "dernier run `pull_request` (issue #14477 cause 4). Le retarget emet "
-    "l'action `edited`, que pr-gate.yml n'ecoute pas (types par defaut "
-    "`opened` / `synchronize` / `reopened`, et `edited` y est tenu hors types "
-    "de facon deliberee -- #16624 rev. ai-01 2026-09-18 : un job-level guard "
-    "emettrait un check-run `skipped` homonyme qui, en latest-wins, "
-    "recouvrirait un verdict et debloquerait une PR rouge). Aucune fenetre "
-    "n'a donc rerendu le check -- le rattrapage passe par ce balayage.\n\n"
-    "- **Rattrapage automatique** : ce balayage dispatch desormais une "
-    "agregation pour la tete (`gh workflow run pr-gate-rerun.yml -f "
-    "pr_number=... -f head_sha=...`) -- un `workflow_dispatch` est l'exception "
-    "documentee a l'anti-recursion GITHUB_TOKEN, et le verdict POSTE sur la "
-    "tete est calcule par le meme `pr_gate.py` que le gate reel (jamais "
-    "asserte).\n"
-    "- Remede manuel (harnais indisponible) : **`gh pr close N && gh pr reopen "
-    "N` depuis un token UTILISATEUR** -- `reopened` EST un type de "
-    "declenchement par defaut ; mesure sur #16574 (2026-09-18, issue #16624) : "
-    "tete inchangee, `reviewDecision` conserve, DWELL non reset, run du gate "
-    "parti dans la minute. NB : le meme geste fait par un token bot "
-    "(GITHUB_TOKEN) est INERT -- l'anti-recursion GitHub ne cree aucun run.\n"
-    "- Remede lourd (valide mais cher) : **commit vide a arbre identique** "
-    "(declenche un `synchronize` sans toucher au contenu) -- la nouvelle tete "
-    "RESET le DWELL et invalide un `APPROVED` exact-head (re-review due, "
-    "#16624) : ne le preferer que si le close/reopen utilisateur est "
-    "impossible. Mesure d'efficacite sur #14441 : 7 runs -> 31 runs, le `PR "
-    "gate` et `Secret Scan` sont re-dispatchs.\n"
-    "  TREE=$(git rev-parse HEAD^{tree}); PARENT=$(git rev-parse HEAD)\n"
-    "  NEW=$(git commit-tree \"$TREE\" -p \"$PARENT\" -m \"chore: wake pull_request workflows after base retarget\")\n"
-    "  git push origin \"$NEW:<branche>\"\n"
-)
 
-REMEDIATION_UNKNOWN = (
-    "`PR gate` est absent du rollup de cette PR et **la cause n'est pas "
-    "determinee** : les mesures suivantes ont ete faites, aucune ne tranche.\n"
-    "- `mergeable_state` = {ms} (pas `dirty`) ;\n"
-    "- aucun evenement `base_ref_changed` dans la timeline ;\n"
-    "- le sujet du commit de tete ne porte pas le token `[skip ci]` ;\n"
-    "- auteur : {author} (pas une PR bot).\n\n"
-    "Un remede au hasard coute un commit sans effet (issue #14477 : la "
-    "prescription est fonction de la cause). Signaler ce cas sur le dashboard "
-    "de coordination pour investigation manuelle -- c'est le cas non "
-    "identifie #10902 qui reste en suspens."
-)
+def gate_entries(pr: dict) -> list:
+    """Les entrees de rollup nommees exactement ``PR gate``."""
+    return [e for e in (pr.get("statusCheckRollup") or [])
+            if _entry_name(e) == GATE_NAME]
 
-REMEDIATION_BOT = (
-    "PR ouverte par le bot du depot (son login est nomme dans la ligne "
-    "« Cause mesuree » ci-dessous ; il s'ecrit `github-actions[bot]` en REST et "
-    "`app/github-actions` en GraphQL) sans `PR gate` dans son "
-    "rollup (issue #10928).\n\n"
-    "- **Rattrapage automatique** : ce balayage dispatch une aggregation pour "
-    "la tete (`gh workflow run pr-gate-rerun.yml -f pr_number=... -f "
-    "head_sha=...`) -- le verdict POSTE est calcule par le meme `pr_gate.py` "
-    "que le gate reel, jamais asserte. Mesure #28962 (2026-12-01) : sur la "
-    "PR bot #29482, le dispatch a pose `PR gate` en succes sur la tete "
-    "`c63fd992acc` a 06:34Z.\n"
-    "- Un `close` / `reopen` fait par le token du bot ne relance rien."
-)
+
+def gate_is_real(pr: dict) -> bool:
+    """Un run de WORKFLOW a-t-il rapporte ``PR gate`` sur cette tete ?
+
+    Vrai des qu'une entree porte le segment ``/actions/runs/`` dans son
+    ``details_url`` -- signature d'un check-run de job. Une entree sans
+    ``details_url`` ne tranche pas : on la compte comme reelle (comportement
+    inchange, fail-open, aucune classe nouvelle inventee).
+    """
+    return any(GATE_REAL_SEGMENT in _entry_details_url(e) for e in gate_entries(pr))
+
+
+def gate_is_synthetic_only(pr: dict) -> bool:
+    """``PR gate`` present, et AUCUNE entree rattachee a un run de workflow.
+
+    Ne rend Vrai que si TOUTES les entrees portent un ``details_url`` et
+    qu'aucune ne porte ``/actions/runs/`` : une forme sans ``details_url``
+    reste indeterminee et n'est jamais reclassee (pas de faux positif).
+    """
+    entries = gate_entries(pr)
+    if not entries:
+        return False
+    details = [_entry_details_url(e) for e in entries]
+    return all(details) and not any(GATE_REAL_SEGMENT in d for d in details)
 
 
 def rollup_names(pr: dict) -> list[str]:
@@ -222,7 +139,7 @@ def rollup_names(pr: dict) -> list[str]:
     """
     names = []
     for entry in (pr.get("statusCheckRollup") or []):
-        name = entry.get("name") or entry.get("context")
+        name = _entry_name(entry)
         if name:
             names.append(name)
     return names
@@ -241,7 +158,11 @@ def classify(pr: dict) -> tuple[str, str]:
             ``pull_request: branches: [main]``, so the check never appears here
             by design (false positive if flagged)
         ``"draft"``         -- draft PR: not mergeable yet, flagging is noise
-        ``"has_gate"``      -- ``PR gate`` present (any conclusion) -- not a defect
+        ``"has_gate"``      -- ``PR gate`` present and reported by a workflow run
+            (any conclusion) -- not a defect
+        ``"synthetic_gate"``-- ``PR gate`` present but ONLY as a Checks-API POST
+            (foreign suite, no ``pr-gate.yml`` run on the head): GitHub does not
+            count it as the required context, the PR stays BLOCKED (#30051)
         ``"bot_missing"``   -- bot PR, no ``PR gate`` (structural GITHUB_TOKEN case)
         ``"missing"``       -- the defect: no ``PR gate``, non-bot, non-draft
     """
@@ -250,6 +171,11 @@ def classify(pr: dict) -> tuple[str, str]:
         return ("excluded_base", f"#{number} base={pr['base_ref_name']} (pr-gate.yml ne tire que sur main)")
     if pr.get("is_draft"):
         return ("draft", f"#{number} draft PR, non mergeable")
+    if gate_is_synthetic_only(pr):
+        return ("synthetic_gate",
+                (f"#{number} PR gate present mais POSTe (details_url sans "
+                 f"{GATE_REAL_SEGMENT}) : aucun run de pr-gate.yml sur la tete, "
+                 f"contexte requis non satisfait"))
     if GATE_NAME in rollup_names(pr):
         return ("has_gate", f"#{number} PR gate present (conclusion: {len(rollup_names(pr))} checks)")
     if is_bot_author(pr.get("author_login")):
@@ -422,11 +348,15 @@ def list_open_prs(repo: str) -> list[dict]:
         if p.get("base") == "main" and not p.get("draft"):
             # --paginate : un `PR gate` range en page 2 (> 100 jambes) etait
             # lu comme absent. Un tableau par page -> flux, d'ou _gh_rows.
-            names = _gh_rows([
+            # `details_url` voyage avec le nom : c'est lui qui distingue un
+            # check-run de job (`/actions/runs/...`) d'un POST de l'API Checks
+            # (`/runs/<id>`), donc un `PR gate` qui satisfait le contexte requis
+            # d'un `PR gate` vert que GitHub ne compte pas (#30051).
+            rollup = _gh_rows([
                 "api", f"repos/{repo}/commits/{p['sha']}/check-runs?per_page=100",
-                "--paginate", "--jq", "[.check_runs[].name]",
+                "--paginate", "--jq",
+                "[.check_runs[] | {name: .name, details_url: .details_url}]",
             ])
-            rollup = [{"name": n} for n in names]
         out.append(classify_input(p["number"], p.get("base"), p.get("draft"),
                                   p.get("author"), rollup, p.get("labels")))
     return out
@@ -556,13 +486,39 @@ def remove_label(repo: str, number: int, name: str, dry_run: bool) -> None:
 
 
 def existing_comment(repo: str, number: int) -> int | None:
-    """Return the id of an existing PR-gate-missing comment, or None."""
-    comments = _gh_json(["pr", "view", str(number), "--repo", repo,
-                         "--json", "comments"]) or {}
-    for c in (comments.get("comments") or []):
-        if COMMENT_MARKER_START in (c.get("body") or ""):
-            return c["id"]
-    return None
+    """Return the NUMERIC REST id of an existing PR-gate-missing comment, or None.
+
+    L'id se lit par l'API REST. ``gh pr view --json comments`` rend un id de
+    noeud GraphQL (``IC_...``), auquel ``issues/comments/{id}`` repond 404 --
+    mesure du 2026-12-04 sur #29552 : noeud ``IC_kwDOH2Odns8AAAABtlwMKQ`` ->
+    404, id REST 7354453033. Lu par la commande `pr view`, l'id rendu ici ne
+    pouvait donc servir ni a relire le corps ni a le reecrire en place.
+    """
+    rows = _gh_rows([
+        "api", f"repos/{repo}/issues/{number}/comments", "--paginate", "--jq",
+        f'[.[] | select(.body | contains("{COMMENT_MARKER_START}")) | .id]',
+    ])
+    return next((int(r) for r in rows if str(r).isdigit()), None)
+
+
+def comment_is_stale(repo: str, comment_id: int, remediation: str) -> bool:
+    """Un commentaire marque porte-t-il une AUTRE remediation que l'actuelle ?
+
+    Vrai seulement si le corps est lisible ET que le texte prescrit aujourd'hui
+    n'y est pas. Un corps illisible (echec de lecture) est laisse tel quel --
+    jamais de reecriture sur un faux « perime ». La comparaison porte le texte
+    de remediation entier, pas seulement le titre : un changement de classe
+    (`missing` -> `synthetic_gate`) et un remede corrige par une mesure
+    reecrivent tous deux.
+    """
+    try:
+        raw = _gh_json(["api", f"repos/{repo}/issues/comments/{comment_id}"])
+    except RuntimeError:
+        return False
+    body = raw.get("body") if isinstance(raw, dict) else None
+    if not isinstance(body, str) or not body:
+        return False
+    return remediation not in body
 
 
 def _remediate_for(repo: str, number: int, extra: dict, verdict: str,
@@ -590,20 +546,41 @@ def _remediate_for(repo: str, number: int, extra: dict, verdict: str,
         label = args.label_conflict
     elif verdict == "bot_missing":
         label = args.label_bot
+    elif verdict == "synthetic_gate":
+        label = args.label_synthetic
     remediation = remediation_for(cause, detail)
+    if verdict == "synthetic_gate":
+        # Le verdict vert est deja la : la prescription par cause (retarget ->
+        # "dispatch pr-gate-rerun.yml") est INSUFFISANTE et dangereuse ici --
+        # ce harnais POSTe, donc il ne satisfait pas le contexte requis et
+        # recree le meme check synthetique. Le remede nomme un run REEL.
+        remediation = REMEDIATION_SYNTHETIC
 
     if not has_label(enriched, label):
         apply_label(repo, number, label, args.dry_run)
-    if not args.dry_run and existing_comment(repo, number) is None:
-        post_comment(repo, number,
-                     _comment_body(remediation, f"Cause mesuree : {detail}"),
-                     args.dry_run)
+    if not args.dry_run:
+        body = _comment_body(
+            remediation, f"Cause mesuree : {detail}",
+            COMMENT_TITLE_SYNTHETIC
+            if verdict == "synthetic_gate" else COMMENT_TITLE_ABSENT)
+        comment_id = existing_comment(repo, number)
+        if comment_id is None:
+            post_comment(repo, number, body, args.dry_run)
+        elif comment_is_stale(repo, comment_id, remediation):
+            # Le commentaire marque decrit un etat qui n'est plus celui de la
+            # PR : un `missing` disparait des que le dispatch POSTe son
+            # verdict, et le commentaire « absent du rollup » restait seul
+            # face a un gate present mais POSTe (#30051). Reecrit en place --
+            # un PATCH garde le `createdAt`, il ne re-arme rien.
+            retract_comment(repo, comment_id, body, args.dry_run)
+            print(f"  #{number:<6} comment rewritten (class or remedy changed)")
     if cause == "conflict" and has_label(enriched, args.label):
         # The PR was flagged under the generic label by an earlier pass; the
         # conflict label now carries the accurate, choice-determining cause.
         remove_label(repo, number, args.label, args.dry_run)
     if (cause in AUTO_REMEDIATE_CAUSES and not args.dry_run
             and not getattr(args, "no_auto_remediate", False)
+            and verdict != "synthetic_gate"
             and extra.get("head_sha")):
         if counters.get("auto_remediated", 0) >= MAX_AUTO_REMEDIATE:
             print(f"  #{number:<6} {cause} auto-remediation capped at "
@@ -664,6 +641,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--label-bot", default=LABEL_BOT_DEFAULT, help=f"bot label name (default: {LABEL_BOT_DEFAULT})")
     ap.add_argument("--label-conflict", default=LABEL_CONFLICT_DEFAULT,
                     help=f"conflict label name (default: {LABEL_CONFLICT_DEFAULT})")
+    ap.add_argument("--label-synthetic", default=LABEL_SYNTHETIC_DEFAULT,
+                    help=f"posted-verdict label name (default: {LABEL_SYNTHETIC_DEFAULT})")
     ap.add_argument("--limit", type=int, default=0, help="cap PRs processed (0 = all)")
     ap.add_argument("--no-auto-remediate", action="store_true",
                     help="#16624: label/comment only -- never dispatch pr-gate-rerun.yml "
@@ -679,6 +658,7 @@ def main(argv: list[str] | None = None) -> int:
         ensure_label(repo, args.label, LABEL_COLOR, LABEL_DESC, args.dry_run)
         ensure_label(repo, args.label_bot, LABEL_BOT_COLOR, LABEL_BOT_DESC, args.dry_run)
         ensure_label(repo, args.label_conflict, LABEL_CONFLICT_COLOR, LABEL_CONFLICT_DESC, args.dry_run)
+        ensure_label(repo, args.label_synthetic, LABEL_SYNTHETIC_COLOR, LABEL_SYNTHETIC_DESC, args.dry_run)
 
     prs = list_open_prs(repo)
     skipped_fork = [pr["number"] for pr in prs if pr.get("fork")]
@@ -691,8 +671,10 @@ def main(argv: list[str] | None = None) -> int:
     labeled = labeled_prs(repo, args.label)
     labeled_bot = labeled_prs(repo, args.label_bot)
     labeled_conflict = labeled_prs(repo, args.label_conflict)
+    labeled_synthetic = labeled_prs(repo, args.label_synthetic)
 
-    counts = {"missing": 0, "bot_missing": 0, "has_gate": 0, "draft": 0, "excluded_base": 0}
+    counts = {"missing": 0, "bot_missing": 0, "has_gate": 0, "draft": 0,
+              "excluded_base": 0, "synthetic_gate": 0}
     causes = {}
     print(f"[pr-gate-missing] repo={repo} mode={'dry-run' if args.dry_run else 'apply'} "
           f"open_prs={len(prs)} label={args.label}")
@@ -706,7 +688,7 @@ def main(argv: list[str] | None = None) -> int:
         verdict, why = classify(enriched)
         counts[verdict] = counts.get(verdict, 0) + 1
 
-        if verdict in ("missing", "bot_missing"):
+        if verdict in ("missing", "bot_missing", "synthetic_gate"):
             _remediate_for(repo, number, enrich_candidate(repo, number),
                            verdict, enriched, args, causes)
         elif verdict == "has_gate":
@@ -722,23 +704,30 @@ def main(argv: list[str] | None = None) -> int:
             if number in labeled_conflict:
                 remove_label(repo, number, args.label_conflict, args.dry_run)
                 print(f"  #{number:<6} has_gate   {why}  (conflict label retracted)")
+            if number in labeled_synthetic:
+                # Un run REEL a fini par rapporter le gate (push/reopen) : la
+                # classe synthetique est resolue, son label se retire.
+                remove_label(repo, number, args.label_synthetic, args.dry_run)
+                print(f"  #{number:<6} has_gate   {why}  (synthetic label retracted)")
         elif verdict in ("draft", "excluded_base"):
             # Hermes #15621 (c.16h54, point 3) : la retombee de label n'existait
             # que sur `has_gate` -- une PR signee « missing » par l'ancien
             # collapse de forme puis correctement reclassee gardait son label et
             # son commentaire FAUX a vie. Retrait symetrique, idempotent.
             _retract_reclassified(repo, number, verdict, why, args,
-                                  labeled, labeled_bot, labeled_conflict)
+                                  labeled, labeled_bot, labeled_conflict,
+                                  labeled_synthetic)
 
     print(f"[pr-gate-missing] done: {counts} causes={causes} "
           f"auto_remediated={causes.get('auto_remediated', 0)}")
     return 0
 
 
-def _comment_body(remediation: str, cause_line: str = "") -> str:
+def _comment_body(remediation: str, cause_line: str = "",
+                  title: str = COMMENT_TITLE_ABSENT) -> str:
     parts = [
         COMMENT_MARKER_START,
-        "## PR gate absent du rollup (advisory, #10928)",
+        title,
         "",
         remediation,
     ]
@@ -764,7 +753,8 @@ def _retraction_body(verdict: str, why: str) -> str:
 
 def _retract_reclassified(repo: str, number: int, verdict: str, why: str,
                           args: object, labeled: dict, labeled_bot: dict,
-                          labeled_conflict: dict) -> None:
+                          labeled_conflict: dict,
+                          labeled_synthetic: dict | None = None) -> None:
     """Idempotent retraction of a misclassification's artifacts.
 
     Symetrique au `has_gate` ci-dessus, mais la reecriture du commentaire est
@@ -777,7 +767,9 @@ def _retract_reclassified(repo: str, number: int, verdict: str, why: str,
     """
     for present, label in ((number in labeled, args.label),
                            (number in labeled_bot, args.label_bot),
-                           (number in labeled_conflict, args.label_conflict)):
+                           (number in labeled_conflict, args.label_conflict),
+                           (number in (labeled_synthetic or {}),
+                            args.label_synthetic)):
         if present:
             remove_label(repo, number, label, args.dry_run)
             print(f"  #{number:<6} {verdict:<8} {why}  (label {label} retracted)")
