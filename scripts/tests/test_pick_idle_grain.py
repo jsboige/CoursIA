@@ -5949,19 +5949,24 @@ def test_producer_reuses_the_reader_enumeration_and_never_runs_gh(
     assert calls == [1], "l'enumeration doit etre memoisee (une par passe)"
 
 
-def test_cover_probe_decides_on_the_complete_enumeration(
+def test_cover_probe_decides_on_the_complete_enumeration_without_search(
         monkeypatch, _reset_open_prs_state):
-    """#21757 critere 4 : la couverture est decidee sur l'enumeration."""
+    """#24823 : enumeration complete, sans sonde reseau par candidat."""
     prs = [
-        {"number": 30001, "title": "couvre #4242", "body": "", "files": []},
-        {"number": 30002, "title": "rien", "body": "aucune ancre",
-         "files": []},
+        {"number": 30002, "title": "couvre #4242", "body": "", "files": [],
+         "isDraft": True},
+        {"number": 30001, "title": "couvre aussi #4242", "body": "", "files": [],
+         "isDraft": False},
+        {"number": 30003, "title": "rien", "body": "aucune ancre",
+         "files": [], "isDraft": False},
     ]
     monkeypatch.setattr(pig, "_complete_open_prs", lambda: prs)
-    # La recherche serveur ne rend rien (plafond, quota) : la decision
-    # vient de l'enumeration complete, qui est complete par construction.
-    monkeypatch.setattr(pig, "open_cover_signal", lambda n: None)
-    assert pig.open_cover_signal_complete(4242) == "PR #30001"
+
+    def no_per_candidate_search(_number):
+        raise AssertionError("la recherche `gh` par candidat doit etre absente")
+
+    monkeypatch.setattr(pig, "open_cover_signal", no_per_candidate_search)
+    assert pig.open_cover_signal_complete(4242) == "PR #30001 (+1 autre(s) : #30002)"
     assert pig.open_cover_signal_complete(9999) == ""
 
 

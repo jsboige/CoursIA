@@ -4410,9 +4410,10 @@ def open_cover_signal_complete(issue_number: int) -> str | None:
     d'aujourd'hui -- le fail-OPEN est conserve (le candidat est conserve
     quand rien n'est trouve), et l'issue est signalee par la sonde.
 
-    Une enumeration incomplete (plafond franchi, delai) n'est PAS une
-    preuve d'absence : dans ce cas on ne tranche pas sur l'enumeration et
-    l'on rend la sonde d'aujourd'hui, qui reste fail-OPEN et dite.
+    Le descripteur est construit depuis la meme enumeration complete : cette
+    fonction n'emets donc aucune recherche GitHub par candidat. Une enumeration
+    incomplete (plafond franchi, delai) n'est PAS une preuve d'absence : dans
+    ce cas on utilise la sonde historique, qui reste fail-OPEN et dite.
     """
     try:
         prs = _complete_open_prs()
@@ -4425,15 +4426,12 @@ def open_cover_signal_complete(issue_number: int) -> str | None:
     ]
     if not covered:
         return ""
-    descriptor = open_cover_signal(issue_number)
-    if descriptor:
-        return descriptor
-    # La recherche serveur n'a rien rendu (plafond, quota) : on BATIT le
-    # descripteur sur l'enumeration, qui est complete.
     first = min(covered, key=lambda pr: pr["number"])
     others = [pr["number"] for pr in covered
               if pr["number"] != first["number"]]
     out = f"PR #{first['number']}"
+    if first.get("isDraft"):
+        out += " [draft]"
     if others:
         out += " (+{} autre(s) : {})".format(
             len(others), ", ".join(f"#{x}" for x in others))
