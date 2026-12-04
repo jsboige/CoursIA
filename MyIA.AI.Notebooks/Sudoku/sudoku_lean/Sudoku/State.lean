@@ -111,6 +111,21 @@ theorem hasUniqueSolution_iff {scopes : Scopes ι} {st : State ι V} :
   · rintro ⟨σ, hσ, huniq⟩
     exact ⟨σ, hσ, huniq⟩
 
+/-- **Témoin de non-vacuité.** Sur une grille à une cellule et une valeur, l'état vide
+    admet une unique solution compatible : la définition `HasUniqueSolution` n'est pas
+    vide. C'est un témoin de cohérence, pas un résultat de Sudoku. -/
+theorem hasUniqueSolution_one :
+    HasUniqueSolution ({(Finset.univ : Finset (Fin 1))} : Scopes (Fin 1))
+      (empty : State (Fin 1) (Fin 1)) := by
+  refine ⟨fun _ => 0, ⟨?_, ?_⟩, ?_⟩
+  · intro s _ c c' _ _ _
+    exact Subsingleton.elim c c'
+  · intro c v hv
+    cases hv
+  · intro τ _
+    funext i
+    exact Subsingleton.elim (τ i) 0
+
 end State
 
 end Sudoku

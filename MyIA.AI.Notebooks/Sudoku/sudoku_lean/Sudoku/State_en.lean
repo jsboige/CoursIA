@@ -110,6 +110,21 @@ theorem hasUniqueSolution_iff {scopes : Scopes ι} {st : State ι V} :
   · rintro ⟨σ, hσ, huniq⟩
     exact ⟨σ, hσ, huniq⟩
 
+/-- **Non-vacuity witness.** On a one-cell, one-value grid, the empty state has a
+    unique compatible solution: `HasUniqueSolution` is not empty. This is a
+    consistency witness, not a Sudoku result. -/
+theorem hasUniqueSolution_one :
+    HasUniqueSolution ({(Finset.univ : Finset (Fin 1))} : Scopes (Fin 1))
+      (empty : State (Fin 1) (Fin 1)) := by
+  refine ⟨fun _ => 0, ⟨?_, ?_⟩, ?_⟩
+  · intro s _ c c' _ _ _
+    exact Subsingleton.elim c c'
+  · intro c v hv
+    cases hv
+  · intro τ _
+    funext i
+    exact Subsingleton.elim (τ i) 0
+
 end State
 
 end Sudoku_en
