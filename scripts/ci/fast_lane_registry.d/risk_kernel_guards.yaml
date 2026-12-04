@@ -5,6 +5,6 @@ guards:
     name: "risk-kernel-copies-guard"
     argv: ["python", "scripts/quantconnect/check_risk_kernel_copies.py"]
     source: "native"
-    paths: ["MyIA.AI.Notebooks/QuantConnect/projects/**/*.py", "scripts/quantconnect/check_risk_kernel_copies.py", "scripts/quantconnect/tests/test_check_risk_kernel_copies.py", "scripts/ci/fast_lane.py", "scripts/ci/fast_lane_registry.py"]
+    paths: ["MyIA.AI.Notebooks/QuantConnect/projects/**/*.py", "scripts/quantconnect/check_risk_kernel_copies.py", "scripts/quantconnect/tests/test_check_risk_kernel_copies.py", "scripts/ci/fast_lane.py", "scripts/ci/fast_lane_registry.py", "scripts/ci/fast_lane_registry.d/**"]
     blocking: true
     absorbed: true

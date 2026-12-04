@@ -115,6 +115,86 @@ def test_attribution_ne_credite_que_les_alignes(tmp_path: Path) -> None:
     assert {round(p["angle_degres"], 6) for p in tournees} == {90.0}
 
 
+@pytest.fixture
+def donnees_variees(tmp_path: Path):
+    """Base partagee, directions de graine et de prompt, et bruit centre par paire."""
+    axes = np.eye(30)
+    commune = 0.3 * axes[0]
+    # Une direction distincte par paire, moins leur moyenne : bruit centre.
+    directions_bruit = axes[10:]
+    bruit_moyen = directions_bruit.mean(axis=0)
+    references, rejeux = {}, {}
+    for i, graine in enumerate(m.GRAINES):
+        ref, rej = {}, {}
+        for j, prompt in enumerate(m.PROMPTS):
+            ref[prompt] = axes[0] + axes[1 + i] + 0.2 * (j + 1) * axes[5 + j]
+            bruit = 0.1 * (directions_bruit[5 * i + j] - bruit_moyen)
+            rej[prompt] = ref[prompt] + commune + bruit
+            references[graine, prompt] = ref[prompt]
+            rejeux[graine, prompt] = rej[prompt]
+        ecrire_npz(m.chemin_npz(tmp_path, "reference", graine), graine, ref)
+        ecrire_npz(m.chemin_npz(tmp_path, "rejeu", graine), graine, rej)
+    return tmp_path, references, rejeux
+
+
+def test_difference_commune_et_residu(donnees_variees) -> None:
+    runs, _, _ = donnees_variees
+    c = m.mesurer(runs)["composante_commune_de_la_difference"]
+    # Le bruit centre a une norme constante : 0,1 sqrt(19/20).
+    residu = 0.1 * math.sqrt(19 / 20)
+    assert c["norme_difference_commune"] == pytest.approx(0.3)
+    assert c["norme_residu_moyenne_par_paire"] == pytest.approx(residu)
+    assert c["norme_difference_moyenne_par_paire"] == pytest.approx(math.hypot(0.3, residu))
+    assert 0 < c["norme_residu_moyenne_par_paire"] < c["norme_difference_moyenne_par_paire"]
+
+
+def cosinus_attendu(a: np.ndarray, b: np.ndarray) -> float:
+    """Oracle : produit scalaire des vecteurs normalises."""
+    return float((a / np.linalg.norm(a)) @ (b / np.linalg.norm(b)))
+
+
+def test_croises_rejeu_contre_reference(donnees_variees) -> None:
+    runs, ref, rej = donnees_variees
+    resultat = m.mesurer(runs)["rejeu_contre_graine_differente"]
+    # Les 4 x 4 comparaisons par prompt comprennent aussi les diagonales.
+    valeurs = [cosinus_attendu(rej[g, p], ref[h, p])
+               for p in m.PROMPTS for g in m.GRAINES for h in m.GRAINES]
+    rejeu_rejeu = [cosinus_attendu(rej[g, p], rej[h, p])
+                   for p in m.PROMPTS for g in m.GRAINES for h in m.GRAINES]
+    assert resultat["n"] == 80
+    assert resultat["min"] == pytest.approx(min(valeurs))
+    assert resultat["mediane"] == pytest.approx(np.median(valeurs))
+    assert resultat["max"] == pytest.approx(max(valeurs))
+    assert resultat["mediane"] != pytest.approx(np.median(rejeu_rejeu))
+
+
+def test_dispersion_et_attribution_non_orthogonales(donnees_variees) -> None:
+    runs, ref, rej = donnees_variees
+    r = m.mesurer(runs)
+    dispersion = r["dispersion_inter_graines_meme_prompt"]
+    for campagne, vecteurs in (("reference", ref), ("rejeu", rej)):
+        lignes = [ligne for ligne in dispersion["paires"] if ligne["campagne"] == campagne]
+        assert len(lignes) == 30
+        attendus = []
+        for ligne in lignes:
+            a = vecteurs[int(ligne["a"][1:]), ligne["prompt"]]
+            b = vecteurs[int(ligne["b"][1:]), ligne["prompt"]]
+            attendu = cosinus_attendu(a, b)
+            assert 0 < attendu < 1
+            assert ligne["cosinus"] == pytest.approx(attendu)
+            attendus.append(attendu)
+        assert dispersion[campagne]["n"] == 30
+        assert dispersion[campagne]["mediane"] == pytest.approx(np.median(attendus))
+    attribution = r["attribution_de_graine"]
+    assert attribution["sur"] == attribution["bonne_graine_la_plus_proche"] == 20
+    for ligne in attribution["detail"]:
+        g, p = ligne["graine_rejeu"], ligne["prompt"]
+        assert ligne["bonne_graine"] and ligne["graine_reference_la_plus_proche"] == g
+        for h in m.GRAINES:
+            attendu = cosinus_attendu(rej[g, p], ref[h, p])
+            assert ligne["cosinus"][f"s{h}"] == pytest.approx(attendu)
+
+
 def test_artefact_publie_se_recalcule() -> None:
     series = SCRIPTS.parent
     runs, artefact = series / "runs", series / "runs" / "ict25a_N_2B_rejeu_cosinus.json"

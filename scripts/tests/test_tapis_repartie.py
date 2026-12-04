@@ -51,6 +51,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from coordination import tapis_diff, tapis_qualification as tq
 from coordination import tapis_repartie as tr
+from coordination.tapis_marqueurs import _JAMAIS
 from coordination.tapis_preuve import Preuve
 
 pytestmark = pytest.mark.usefixtures("forbid_shell_escape")
@@ -331,11 +332,11 @@ def test_au_dela_du_mur_de_lectures_le_grain_differe_est_refuse():
 def test_l_instant_de_la_derniere_retractation():
     """Seule une retractation EN TETE DE LIGNE, hors code, est lue."""
     fil = _repertorie()
-    assert tr.revocation(fil) == tr._JAMAIS
+    assert tr.revocation(fil) == _JAMAIS
     fil.insert(3, _commentaire("un commentaire quelconque", "2026-11-13T00:00:00Z"))
-    assert tr.revocation(fil) == tr._JAMAIS
+    assert tr.revocation(fil) == _JAMAIS
     fil[3]["body"] = "> `[NOT-DELIVERED]` : le marqueur, cite, n'est pas une retractation"
-    assert tr.revocation(fil) == tr._JAMAIS
+    assert tr.revocation(fil) == _JAMAIS
     fil[3]["body"] = "[INFO] candidate-delivered-revoked lane myia-po-2028:CoursIA -- PR #102"
     assert tr.revocation(fil) == datetime(2026, 11, 13, tzinfo=UTC)
 
