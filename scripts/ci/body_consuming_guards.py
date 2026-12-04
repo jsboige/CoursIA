@@ -601,6 +601,17 @@ REFERENCE: dict[str, dict[str, dict]] = {
             "env:FAST_LANE_PR_BODY": {
                 "cabled_in": ["always-on-commenters.yml"],
             },
+            # #22209 tranche 58 : le canal `PR_BODY` est exporte par le
+            # bootstrap "Body live" du job `Always-on guards` (lecture LIVE
+            # par API, #15697), dans le job qui execute `fast_lane.py
+            # --shadow`. Il rend le corps de la PR lisible par un garde
+            # NON-commentaire -- c'est ce qui permet d'absorber un workflow
+            # dont le detecteur applique des exemptions par-cellules
+            # ecrites dans le body (porte d'escape du ratchet
+            # source-output).
+            "env:PR_BODY": {
+                "cabled_in": ["always-on-guards.yml"],
+            },
         },
     },
     "scripts/ci/variation_adjacency_guard.py": {

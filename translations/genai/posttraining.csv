@@ -9311,13 +9311,13 @@ MyIA.AI.Notebooks/GenAI/PostTraining/PT_19_stratification_inter_tailles.ipynb,71
 - **[ICT-0 — Cadrage de la série](../../IIT/ICT-Series/ICT-0-Framing.md)** : le principe directeur de la série ICT.
 
 [← PT-18 — Ablation de distillation](PT_18_laya_ablation_distillation.ipynb) | [↑ PostTraining](README.md)",,,,,,,,b2b50290d1b00619,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/PostTraining/PT_20_instrument_axe_douleur.ipynb,p47b-title,markdown,fr,fb2e6045690270dd,"[← PT-19 — Stratification inter-tailles](PT_19_stratification_inter_tailles.ipynb) | [↑ PostTraining](README.md) | [PT-21 Onset/SAE agrégat →](PT_21_onset_9b_agregat.ipynb)
+MyIA.AI.Notebooks/GenAI/PostTraining/PT_20_instrument_axe_douleur.ipynb,p47b-title,markdown,fr,34024e2b48f1d280,"[← PT-19 — Stratification inter-tailles](PT_19_stratification_inter_tailles.ipynb) | [↑ PostTraining](README.md) | [PT-21 Onset/SAE agrégat →](PT_21_onset_9b_agregat.ipynb)
 
 ***
 
 # PT-20 — L'instrument change-t-il la géométrie ? (ICT-47b)
 
-> **Provenance** — carnet déplacé depuis la série ICT (`ICT-47b-PainAxisInstrument-Python.ipynb`) vers PostTraining (#20298, fournée F3-2) : la mesure de l'instrument (quantification LoRA 4 bits de l'axe douleur) relève de l'instrumentation post-training. La cellule d'origine [ICT-47 — L'axe douleur](../../IIT/ICT-Series/ICT-47-PainAxisDistillation-Python.ipynb) reste dans la série ICT.
+> **Provenance** — carnet déplacé depuis la série ICT (`ICT-47b-PainAxisInstrument-Python.ipynb`) vers PostTraining (#20298, fournée F3-2) : la mesure de l'instrument (quantification LoRA 4 bits de l'axe douleur) relève de l'instrumentation post-training. La cellule d'origine [ICT-47 — L'axe douleur](../../IIT/ICT-Series/lentilles/ICT-47-PainAxisDistillation-Python.ipynb) reste dans la série ICT.
 
 **Sibling d'ICT-47**, même famille de substrats (Qwen3.5-**Base**), même corpus, même pipeline.
 Une seule chose change : le **nombre de bits** des poids.
@@ -9329,8 +9329,8 @@ d'échelle ». Y répondre demande une échelle supérieure ; l'atteindre sur ce
 ininterprétable : l'effet cherché et l'effet de l'instrument deviendraient indiscernables.
 
 Ce carnet paie donc la première moitié du prix : il **mesure l'instrument**, et il **mesure la
-barrière** qui empêche la seconde.",,,,,,,,fb2e6045690270dd,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/PostTraining/PT_20_instrument_axe_douleur.ipynb,statut-epistemique,markdown,fr,35f6698a812c4a9e,> **Statut épistémique** — **Sans verdict à ce jour** : aucune ligne de la [matrice de dissociations](../../../docs/ict/dissociations-matrix.md) ne concerne ce notebook ; les verdicts de la famille pain-axis sont ancrés sur [ICT-47](../../IIT/ICT-Series/ICT-47-PainAxisDistillation-Python.ipynb).,,,,,,,,35f6698a812c4a9e,,,,,,,,,,,,,,,
+barrière** qui empêche la seconde.",,,,,,,,34024e2b48f1d280,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/PostTraining/PT_20_instrument_axe_douleur.ipynb,statut-epistemique,markdown,fr,af613840d9740d76,> **Statut épistémique** — **Sans verdict à ce jour** : aucune ligne de la [matrice de dissociations](../../../docs/ict/dissociations-matrix.md) ne concerne ce notebook ; les verdicts de la famille pain-axis sont ancrés sur [ICT-47](../../IIT/ICT-Series/lentilles/ICT-47-PainAxisDistillation-Python.ipynb).,,,,,,,,af613840d9740d76,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/PostTraining/PT_20_instrument_axe_douleur.ipynb,p47b-plan,markdown,fr,6890d3a8d56c24f1,"## Plan
 
 1. Le corpus — hérité verbatim d'ICT-47 (9 groupes × 24 énoncés)
