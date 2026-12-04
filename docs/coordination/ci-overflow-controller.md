@@ -1,6 +1,6 @@
 # Controleur de debordement CI (phase B) — `CI_OVERFLOW_LOCAL`
 
-> REFERENCE — vivante — dernière révision 2026-11-28
+> REFERENCE — vivante — dernière révision 2026-12-03
 
 Volet 1 de [#22937](https://github.com/jsboige/CoursIA/issues/22937) : la **phase B** de la repartition hebergee / local.
 
@@ -192,6 +192,16 @@ Codes de retour : `0` nominal (HOLD ou bascule), `1` mesure illisible ou **etat 
 Cet usage est un **troisieme canal**, distinct des deux autres : il ne mesure ni la file ni la variable, il ne porte aucun droit d'ecriture.
 
 En **local**, l'operateur n'a rien a poser : le jeton `jsboige` a le droit sur l'inventaire, et l'organe retombe sur le jeton courant quand aucun jeton dedie n'est present. **Secret absent** : le verdict vaut `UNREADABLE` et la raison nomme « jeton d'inventaire des runners absent (RUNNERS_READ_PAT) » -- jamais un `OK` par defaut (test `test_cli_sans_jeton_d_inventaire_sort_unreadable_nomme`).
+
+### Jeton dedie REJETE : un repli DECLARE (canal de l'inventaire)
+
+Un secret d'inventaire **perime** est **REJETE** par l'API (`gh: Bad credentials (HTTP 401)`) -- et l'echec etait muet pour l'organe : il rendait `UNREADABLE`, n'ecrivait rien, et laissait `CI_OVERFLOW_LOCAL` figee. Mesure du 2026-12-01 : la variable etait figee a `true` depuis 06:29:35Z (le `RUNNERS_READ_PAT`, pose le 2026-09-02, est perime) alors que la sonde **locale** rendait deja `SWITCH_FALSE` -- le parc local etait lui-meme affame (108 jobs `coursia-linux` en file), et les jobs qui demandent ce label restaient en file.
+
+Depuis le correctif du 2026-12-03, un jeton dedie **rejete** ne se traite plus comme un jeton **absent** : il retombe sur le jeton de **MESURE** -- exactement comme le cas deja documente de l'operateur en local, qui n'a rien a poser. La mesure reste un fait mesure, mais elle est **portee par un autre jeton** : le repli est donc **DECLARE** dans le rapport (`local.inventory_fallback`), avec la cause du rejet. Si les **deux** jetons sont rejetes, le verdict reste `UNREADABLE` et la raison nomme les **deux** echecs (fail-CLOSED, jamais un `OK` par defaut).
+
+Ce repli ne touche **que** le canal de l'**inventaire**. La doctrine « aucun repli » du canal d'**ecriture** reste inchangee : un jeton sans le droit d'ecrire n'est pas un jeton de secours.
+
+Temoins (`scripts/tests/test_ci_overflow_controller.py`) : `test_un_jeton_dedie_rejete_retombe_sur_le_jeton_de_mesure` · `test_un_jeton_dedie_accepte_ne_declare_aucun_repli` (la declaration est liee au rejet, pas toujours presente) · `test_un_jeton_dedie_ET_le_jeton_de_mesure_rejetes_nomment_les_deux_causes` · `test_le_temoin_meurt_avec_la_regle` (falsification) · `test_le_rapport_json_expose_le_repli`.
 
 ## Qui ecrit — arbitrage (a) du user (c.6441695482, 27/10)
 
