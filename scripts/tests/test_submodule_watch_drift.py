@@ -30,6 +30,7 @@ mesure reelle est celle du rapport de l'organe, pas celle d'un test.
 from __future__ import annotations
 
 import importlib.util
+import http.client
 import json
 import os
 import sys
@@ -126,6 +127,22 @@ def test_compare_ahead_zero_is_a_measurement():
 def test_compare_ahead_http_error_is_unknown():
     err = HTTPError("https://api.github.com", 404, "Not Found", {}, None)
     assert submodule_watch.compare_ahead("o/r", "aaa", "bbb", _opener(err)) is None
+
+
+class _TruncatedResponse(_FakeResponse):
+    """Reponse dont la lecture s'interrompt en transit (``IncompleteRead``)."""
+
+    def read(self):
+        raise http.client.IncompleteRead(b"{", 10)
+
+
+def test_compare_ahead_truncated_payload_is_unknown():
+    # Un compare tronque (IncompleteRead, sous-classe de HTTPException et non
+    # d'OSError) rend l'inconnu au lieu de faire planter tout l'organe.
+    def opener(request, timeout=None):
+        return _TruncatedResponse(None)
+
+    assert submodule_watch.compare_ahead("o/r", "aaa", "bbb", opener) is None
 
 
 def test_compare_ahead_payload_without_field_is_unknown():
