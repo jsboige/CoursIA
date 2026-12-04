@@ -4,5 +4,12 @@
 # Le carnet ne demande qu'une bibliothèque : les mots du groupe libre sont des
 # tuples d'entiers (arithmétique exacte, aucune dépendance), et seul le spectre
 # des matrices de transition passe par l'algèbre linéaire numérique.
+#
+# Borne alignée sur l'image d'apprentissage (#29054) : numpy>=1.24,<2.0. Le
+# carnet n'emploie de numpy que des API présentes en 1.x et inchangées en 2.x
+# (tableaux, valeurs propres d'une matrice, fonctions trigonométriques).
+#
+# Versions de l'exécution enregistrée dans le carnet : numpy 1.26.4
+# (image d'apprentissage, Python 3.12.3).
 
-numpy>=2.0
+numpy>=1.24,<2.0

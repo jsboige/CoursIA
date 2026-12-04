@@ -364,7 +364,7 @@ class NotebookCatalog:
         root = pathlib.Path(repo_root) if repo_root else pathlib.Path.cwd()
         try:
             out = subprocess.run(
-                ["git", "-C", str(root), "ls-tree", "-r", ref, "--name-only"],
+                ["git", "-C", str(root), "-c", "core.quotePath=false", "ls-tree", "-r", ref, "--name-only"],
                 capture_output=True, text=True, check=True, timeout=60,
                 encoding="utf-8",
             ).stdout
