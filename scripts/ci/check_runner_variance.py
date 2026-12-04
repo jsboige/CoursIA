@@ -49,6 +49,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from measure_runner_demand import (  # noqa: E402
     MeasurementError,
+    RateLimitError,
     _minimal_run,
     collect_jobs,
     collect_runs,
@@ -268,6 +269,23 @@ def main(argv: list[str] | None = None) -> int:
     now = parse_time(args.now) if args.now else datetime.now(timezone.utc)
     try:
         runs = collect_window(args.repo, now, args.window_minutes)
+    except RateLimitError as exc:
+        # Quota d'installation cote plateforme : l'instrument est sain et le
+        # passage suivant mesurera. Verdict degrade (measured=false) et exit 0 :
+        # une famine de quota ne doit ni rougir la garde ni toucher le corps de
+        # l'issue de suivi (#18763 : 2 des 3 echecs mesures).
+        degraded = {
+            "measured": False,
+            "reason": "installation rate limit",
+            "detail": str(exc),
+            "window_minutes": args.window_minutes,
+            "advisory": True,
+        }
+        if args.json:
+            print(json.dumps(degraded, ensure_ascii=False, indent=1))
+        else:
+            print(f"MESURE_IMPOSSIBLE (installation rate limit): {exc}")
+        return 0
     except MeasurementError as exc:
         print(f"BROKEN INSTRUMENT: {exc}", file=sys.stderr)
         return 2

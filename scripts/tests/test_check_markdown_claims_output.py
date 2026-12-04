@@ -950,6 +950,47 @@ class TestSectionReferenceFilter:
         prose = "0.09% de parametres"
         assert not _is_section_reference(prose, 0)
 
+    def test_bibliographic_pointer_tokens(self):
+        """#24289: a theorem / definition / remark / figure / equation /
+        proposition / corollary / lemma / table number is a pointer to a
+        place in the document, not a measurement. Measured on
+        GameTheory/** : 73 of 877 findings were exactly this shape
+        (GT-11d alone carried 26 per twin, all 'Th. 12.1' / 'Rem. 11.1' /
+        'Definition 10.2' / 'Fig. 10.9')."""
+        cases = [
+            ("PBE raffine SPE et WSE** (Th. 12.1) et SE implique PBE", "12.1"),
+            ("**Definition 10.2 (Bonanno).** sigma est sequentielle", "10.2"),
+            ("(Rem. 11.1) et de **SPE** (Th. 11.1), que **PBE raffine**", "11.1"),
+            ("incomparables** (Fig. 10.9), que **SE est un raffinement", "10.9"),
+            ("voir la proposition (Prop. 4.2) pour le detail", "4.2"),
+            ("le corollaire (Cor. 5.1) en decoule directement", "5.1"),
+            ("reduit au cas (Lem. 2.3) deja traite", "2.3"),
+            ("l'equation (Eq. 3.4) donne la valeur stationnaire", "3.4"),
+            ("le tableau (Tableau 2) resume les paiements", "2"),
+            ("le theoreme (Theoreme 4) garantit l'existence", "4"),
+        ]
+        for prose, needle in cases:
+            pos = prose.find(needle)
+            assert pos > 0, (prose, needle)
+            assert _is_section_reference(prose, pos), (prose, needle)
+
+    def test_bibliographic_filter_keeps_a_stale_value(self):
+        """The negative control of #24289: widening the vocabulary must
+        NOT swallow a real stale claim. These are the values that entered
+        main on GT-18c before #24241 corrected them."""
+        for prose, needle in [
+            ("Le score F1 vaut 0,435 sur le banc", "0,435"),
+            ("la precision atteint 0,294 seulement", "0,294"),
+            ("On attend ~0,09 % des parametres", "0,09"),
+            # "par exemple" is how French states a VALUE: the token must not
+            # be treated as a pointer to "Example N" (measured on
+            # Coalitions-03, where 0.5 is a quota read from the output).
+            ("c un quota alpha (par exemple 0.5) du total", "0.5"),
+        ]:
+            pos = prose.find(needle)
+            assert pos > 0, (prose, needle)
+            assert not _is_section_reference(prose, pos), (prose, needle)
+
     def test_section_ref_cleared_on_gt16_shape(self, tmp_path: Path):
         """The exact GT-16 FPs: 'La section 4.5' / 'section 4.5' /
         'La section 6.1' / '(§3.2)' are all CLEAN (not fabricated)."""
