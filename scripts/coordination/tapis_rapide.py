@@ -36,9 +36,9 @@ from coordination.tapis_labels import ecart_label
 from coordination.tapis_service import texte  # sortie texte, aussi lue par les tests
 from coordination.tapis_visites import evenements_info
 # Le predicat du plafond hebdomadaire des EPICs (#30488) : le MEME module que
-# le controle de claim appelle (`scripts/plafond_epic.py`) -- une seule regle
-# pour les deux organes.
-import plafond_epic
+# le controle de claim appelle (`scripts/coordination/plafond_epic.py`), dans
+# la forme d'import que la fermeture statique voit -- une seule regle.
+from coordination import plafond_epic
 
 # Part au plus des conteneurs (EPIC, parapluie) : la lane recoit des grains, pas des Epics ;
 # ils completent la liste apres les grains, avec leur procedure --paths (#26926).
@@ -157,7 +157,7 @@ def _plafond(e: Etat, evts: list[Evt], naissances: list[tuple[int, str | None]],
     """Plafond hebdo des conteneurs hors consolidation (#22500 point 3) : le
     tapis ne sert pas un EPIC que le gate L898 refuserait.
 
-    Le predicat ET le rapport sont dans `scripts/plafond_epic.py` -- le module
+    Le predicat ET le rapport sont dans `scripts/coordination/plafond_epic.py` -- le module
     que le controle de claim appelle aussi (#30488) : une visite passee et
     close de la lane qui tire arme le plafond, comme celle d'une autre lane
     (#25443 tranche 2). Le tapis lisait la tranche 1 -- « une visite par

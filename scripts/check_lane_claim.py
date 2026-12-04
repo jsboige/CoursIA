@@ -133,8 +133,8 @@ from pr_catalogue import est_catalogue
 from lift_grammar import est_levee_b0
 # Predicat du plafond hebdomadaire des EPICs (#30488) -- partage avec le
 # tirage (`scripts/coordination/tapis_rapide.py`), une seule regle pour les
-# deux organes.
-import plafond_epic
+# deux organes ; l'import est dans la forme que la fermeture statique voit.
+from coordination import plafond_epic
 
 # Provenance Git des tetes de PR (#21436) -- see scripts/pr_provenance.py.
 import pr_provenance
@@ -427,7 +427,7 @@ def _mask_fenced_blocks(body: str) -> str:
 _OPEN = {"CLAIMED", "CLAIMED-AMEND"}
 # Le vocabulaire de CLOTURE est celui de l'organe du plafond (#30488) : une
 # seule definition, verifiee par `scripts/tests/test_plafond_epic.py` (le
-# predicat du plafond est partage avec le tirage -- `scripts/plafond_epic.py`).
+# predicat du plafond est partage avec le tirage -- `scripts/coordination/plafond_epic.py`).
 _CLOSE = plafond_epic.CLOSE
 # #20128 -- vocabulaire de RECONNAISSANCE, distinct de `_CLOSE` ci-dessus (celui
 # que le reduceur LIT). Il sert au seul AVERTISSEMENT (#12624/#15982) : reconnaitre
@@ -5419,7 +5419,7 @@ def _claim_visit_excluding(comments: list[dict],
     (#22687 constat 1).
 
     #30488 : le FILTRE (retirer la visite en cours) et le CHOIX de la visite
-    qui arme le plafond sont dans `scripts/plafond_epic.py` -- le module que
+    qui arme le plafond sont dans `scripts/coordination/plafond_epic.py` -- le module que
     le tirage (`scripts/coordination/tapis_rapide.py`) appelle aussi. Les deux
     organes lisaient la regle dans leur propre copie, et le tirage lisait la
     tranche 1 de #25443 : il servait un EPIC que ce controle refusait.

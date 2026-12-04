@@ -27,7 +27,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import check_lane_claim as clc  # noqa: E402
-import plafond_epic  # noqa: E402
+from coordination import plafond_epic  # noqa: E402
 from coordination import gh_bulk  # noqa: E402
 from coordination import tapis_marqueurs as tm  # noqa: E402
 from coordination import tapis_rapide as tr  # noqa: E402
