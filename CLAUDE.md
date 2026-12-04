@@ -67,6 +67,8 @@ Ce précis par domaine est une **vue** ; la commande fait foi : `grep -l '^paths
 
 **Coordination cross-machine = RooSync uniquement.** Dashboard workspace CoursIA + messages directs. GitHub = code, **jamais** de `*_TEST_REPORT.md` / `*_COORDINATION.md` / rapports d'audit dans le repo.
 
+**Règle de cycle worker — chargée à la demande** : le corps de [proactive-coordination.md](.claude/rules/proactive-coordination.md) vit dans le skill `/proactive-coordination` (plancher multi-grain, pool global et tapis, never-idle, leçons ancrées) ; à charger au début de chaque cycle et avant chaque `[DONE]` — le pointeur auto-chargé dit quand.
+
 **Trois têtes de coordination** : le coordinateur `myia-ai-01:CoursIA`, le titulaire `myia-po-2025:CoursIA-2` et le secrétaire `myia-po-2028:CoursIA-3`, dont l'artefact est le dashboard `workspace-CoursIA-3` (« le secrétariat », « le troisième dashboard »). Rôles et circulation : [tricephale-circulation.md](docs/reference/tricephale-circulation.md).
 
 **Tour de coordination type** : (1) **drainer l'inbox RooSync** (`status:"unread", deep:true` — sans `deep`, le compte de non-lus peut être un faux zéro) ; (2) **énumérer** les dashboards (`roosync_dashboard(action:"list")`) puis lire en `section:"all"` **chaque clé pertinente**, en entier (`Read` sur le fichier persisté si tronqué) — jamais une liste apprise par cœur, qui serait **structurellement aveugle** à une clé forkée ; (3) heartbeat cluster ; (4) sans mission assignée : envoyer un message à ai-01, ne pas attendre passivement.
@@ -80,6 +82,8 @@ Ce précis par domaine est une **vue** ; la commande fait foi : `grep -l '^paths
 **Gouvernance des règles** : tout changement normatif substantiel du harnais (`CLAUDE.md`, `.claude/rules/**`) exige une PR et un sign-off user avant merge. Est substantiel ce qui ajoute une obligation ou une interdiction, crée une règle HARD, durcit ou élargit une prescription, change une autorité, un droit d'action ou une escalade, ou transforme une recommandation en gate. Un mandat user direct vaut sign-off. Une correction de typo ou de lien, une clarification qui ne change aucune prescription, un déplacement fidèle du détail vers `docs/`, ou un slimming qui préserve exactement la règle n'exige pas de sign-off supplémentaire ; la PR et la review restent obligatoires dans tous les cas.
 
 ### B. Reviews PR — B.0 bloquant, puis 5 points
+
+**Critères de revue A à I et marqueurs de verdict** : skill `/pr-review`, chargé par le reviewer au moment de la revue (le corps ne se charge plus automatiquement) — pointeur et critères en une ligne : [pr-review-discipline.md](.claude/rules/pr-review-discipline.md).
 
 #### B.0 — Aucun nit non levé ne survit à un merge (HARD, mandat user 2026-08-15)
 
@@ -150,7 +154,7 @@ Détail G.1-G.9 + incidents : [regles-vigilance-detail.md](docs/reference/regles
 | G.1 | Vérifier claims ET verdicts contre la source | `grep`/`Read` avant d'affirmer une absence. **Un verdict d'un autre agent se relit contre le scope réel AVANT d'agir : le label n'est pas la preuve** |
 | G.2 | Métriques honnêtes pas binaires | sorry=0 sans lake build SUCCESS = invalide. BEATS sans multi-seed = invalide |
 | G.3 | Pas de « DONE » sur progrès marginal | Pourcentage explicite + liste résiduelle obligatoires |
-| G.4 | Composites trop larges = split | au-delà des seuils de taille = CHANGES_REQUESTED, sauf fournée homogène ; une PR trop fine attend sa fournée (seuils et exemptions : [pr-review-discipline.md](.claude/rules/pr-review-discipline.md) §A, §A bis) |
+| G.4 | Composites trop larges = split | au-delà des seuils de taille = CHANGES_REQUESTED, sauf fournée homogène ; une PR trop fine attend sa fournée (seuils et exemptions : skill `/pr-review`, [SKILL.md](.claude/skills/pr-review/SKILL.md) §A, §A bis) |
 | G.5 | Shopping cart interdit | 2 deep tracks max par agent + critères de sortie vérifiables |
 | G.6 | Audit avant merge cascade | Lire le diff + vérifier 1 claim par PR avant merge |
 | G.7 | Stagnation cross-cycle = escalade | Pas d'acceptation « BLOCKED » sans preuve concrète |
