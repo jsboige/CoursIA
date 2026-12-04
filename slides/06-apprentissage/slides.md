@@ -243,7 +243,14 @@ layout: dense
 - But: trouver un petit arbre consistant avec les exemples
 - Idée: choisir (récursivement) l’attribut le plus important comme racine de l’arbre (du sous arbre)
 
-<img src="./images/img_007.png" alt="Pseudocode APPRENTISSAGE-ARBRE-DECISION (AIMA)" style="display:block; margin:10px auto; max-width:100%;" width="762">
+<img src="./images/img_007.png" alt="Pseudocode APPRENTISSAGE-ARBRE-DECISION (AIMA)" style="display:block; margin:8px auto 0; max-width:100%;" width="640">
+
+<div style="margin:6px auto 0; max-width:86%; background:#0f172a; color:#e2e8f0; border-left:4px solid #2563EB; border-radius:6px; padding:6px 12px; font-size:0.56em; line-height:1.3;">
+<strong style="color:#60a5fa;">Notre implémentation</strong> · <code style="color:#93c5fd;">2.4-Arbres-Forets-Ensembles.ipynb</code> → <code style="color:#93c5fd;">DecisionTreeClassifier.fit</code>
+<pre style="margin:3px 0 0; background:transparent; color:#e2e8f0; font-family:monospace; white-space:pre-wrap;">arbre = DecisionTreeClassifier(random_state=42)   # critere de purete : Gini par defaut
+arbre.fit(X_train, y_train)                       # deduit recursivement les coupures
+# accuracy mesuree dans le carnet : entrainement 1.000, test 0.918 (jeu du sein)</pre>
+</div>
 
 
 ---
@@ -837,9 +844,19 @@ layout: two-cols
 - Mise a jour des poids : W_j ← W_j - alpha * dE/dW_j
 - Permet d'entrainer des réseaux multi-couches (invention cle du deep learning)
 
-<img src="./images/img_031.png" alt="Pseudocode BACK-PROP-LEARNING (AIMA)" style="display:block; margin:10px auto; max-width:100%;" width="326">
+<div style="display:flex; gap:14px; align-items:flex-start; margin-top:8px;">
+<img src="./images/img_031.png" alt="Pseudocode BACK-PROP-LEARNING (AIMA)" style="width:32%; max-height:230px; object-fit:contain;">
+<div style="flex:1; background:#0f172a; color:#e2e8f0; border-left:4px solid #2563EB; border-radius:6px; padding:6px 12px; font-size:0.56em; line-height:1.3;">
+<strong style="color:#60a5fa;">Notre implémentation</strong> · <code style="color:#93c5fd;">3.1-Retropropagation.ipynb</code> → <code style="color:#93c5fd;">backward()</code>
+<pre style="margin:3px 0 0; background:transparent; color:#e2e8f0; font-family:monospace; white-space:pre-wrap;">dZ2 = (fwd["P"] - Y) / n      # softmax + cross-entropy combines
+dW2 = fwd["A1"].T @ dZ2
+dA1 = dZ2 @ params["W2"].T
+dZ1 = dA1 * (fwd["Z1"] &gt; 0)   # ReLU'(z) : 1 si z &gt; 0, sinon 0
+dW1 = X.T @ dZ1</pre>
+</div>
+</div>
 
-<p class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.2-Descente-de-gradient.ipynb">2.2-Descente-de-gradient.ipynb</a>.</p>
+<p class="notebook-reference">Références : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.1-Retropropagation.ipynb">3.1-Retropropagation.ipynb</a> (gradients ecrits a la main, verifies par differences centrales), <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.2-Descente-de-gradient.ipynb">2.2-Descente-de-gradient.ipynb</a> (la mise a jour des poids).</p>
 
 
 ---
