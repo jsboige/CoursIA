@@ -17,9 +17,9 @@ Les numéros de la table ci-dessous renvoient à l'ancien identifiant de série 
 
 ## Comment lire ce README
 
-Le parcours canonique est **MIMO-01 → MIMO-02 → MIMO-04** : 01 est autonome (`Descent.lean` n'a aucune dépendance Mathlib, le build est court, et la descente s'y lit sans prérequis formel), 02 apporte le problème et son seuil, 04 digère les énoncés en Python. Pour qui veut le lac complet, 03 s'intercale après 02 : c'est la lecture de référence, celle où chaque module est interrogé, plutôt qu'un jalon.
+Le parcours canonique est **MIMO-01 → MIMO-02 → MIMO-04** : 01 est autonome (`Descent.lean` n'a aucune dépendance Mathlib, le build est court, et la descente s'y lit sans prérequis formel), 02 apporte le problème et son seuil, 04 digère les énoncés — [en Python](MIMO-04-Capstone-Digestion-Python.ipynb) comme dans son [jumeau C#](MIMO-04-Capstone-Digestion-CSharp.ipynb), qui fait le même geste sur le noyau .NET. Pour qui veut le lac complet, 03 s'intercale après 02 : c'est la lecture de référence, celle où chaque module est interrogé, plutôt qu'un jalon.
 
-MIMO-02 et MIMO-03 supposent les tactiques et Mathlib du tutoriel de la série principale (numéros 1 à 6) et une disposition à lire des énoncés Lean. MIMO-04 ne demande que Python et NumPy : c'est le carnet de sortie, lisible après n'importe lequel des trois.
+MIMO-02 et MIMO-03 supposent les tactiques et Mathlib du tutoriel de la série principale (numéros 1 à 6) et une disposition à lire des énoncés Lean. MIMO-04 ne demande, dans sa version Python, que Python et NumPy, et son jumeau C# le noyau `.net-csharp` (.NET 9) à la place : ce sont les deux carnets de sortie, lisibles après n'importe lequel des trois.
 
 **Statut du lac** : `mimo_lean` est **sorry-free** (baseline 0), sûr par les deux gates CI — build et intégrité de preuve (matrice `lean-ci-matrix.yml`, entrée `mimo` de `scripts/lean/ci_lakes.json`
 depuis #13751 — cibles dérivées au runtime, siblings i18n inclus). Il compose avec un lake externe vérifié (`YuanheZ/lean-stat-learning-theory`, épinglé via le fork `jsboige/lean-stat-learning-theory`) : la concentration de Lipschitz et Hanson–Wright sont empruntées, tout le reste — l'instanciation MIMO, le converse chi-carré, le pont vers l'erreur ML — est prouvé ici. Détail des phases et des énoncés : [`mimo_lean/README.md`](../mimo_lean/README.md).
