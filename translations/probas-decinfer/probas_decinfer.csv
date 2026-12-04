@@ -2379,7 +2379,7 @@ Le modèle Infer.NET a mis a jour nos croyances sur la propension au risque de l
 - Permet d'incorporer des connaissances prealables (prior informatif)
 - Converge vers le vrai paramètre avec plus d'observations
 - Fournit une distribution complete, pas seulement une moyenne",,,,,,,,22fcdfd4725496ac,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-02-Utility-Money.ipynb,536fb4f3,code,fr,3f0a0af62a649dc1,"// Visualisation du Factor Graph pour l'inference du profil de risque
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-02-Utility-Money.ipynb,536fb4f3,code,fr,38b07fa727bafd72,"// Visualisation du Factor Graph pour l'inference du profil de risque
 
 // Recreer le modele et l'engine pour generer le factor graph
 int[] choixData = { 0, 0, 1, 0, 1, 0, 0, 0, 1, 0 };
@@ -2397,7 +2397,9 @@ engineFG.ShowFactorGraph = true;
 try
 {
     var _ = engineFG.Infer<Beta>(probRisqueFG);
-    FactorGraphHelper.GetLatestFactorGraphHtml(700).DisplayAs(""text/html"");
+    // Variante dual-mime : le SVG est emis a la fois en image/svg+xml et en text/html,
+    // de sorte qu'il reste visible quand le rendu HTML est bloque (cf. #26783).
+    FactorGraphHelper.GetLatestFactorGraphDisplay(700).Display();
     
     Console.WriteLine(""Le factor graph montre :"");
     Console.WriteLine(""  - probRisque : variable latente Beta (cercle)"");
@@ -2408,7 +2410,7 @@ catch (Exception ex)
 {
     Console.WriteLine(""Factor graph non genere (Graphviz requis)."");
     Console.WriteLine($""Erreur : {ex.Message}"");
-}",,,,,,,,3f0a0af62a649dc1,,,,,,,,,,,,,,,
+}",,,,,,,,38b07fa727bafd72,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-02-Utility-Money.ipynb,c5cfce09,markdown,fr,1f036b09e7244917,"### Lecture : le factor graph, carte du modèle bayésien
 
 Le graphe affiché n'est pas une illustration décorative : c'est le modèle **tel que le compilateur d'Infer.NET le voit**. On y lit la structure complète de l'inférence de la section 9 : la variable latente `probRisque` (cercle), alimentée par son facteur *prior* Beta(2, 2) (carré), chaque observation `choix[i]` (les 10 choix observés), et les facteurs Bernoulli qui relient le tout. Les arcs portent le sens de la **génération** — la probabilité latente *produit* les choix — mais l'inférence circule en sens inverse : ayant observé les choix, le moteur renvoie la distribution révisée de `probRisque`. C'est le même posterior que la cellule précédente, vu cette fois comme un **programme** : `ShowFactorGraph = true` demande au compilateur d'exposer son graphe intermédiaire, avant même que l'algorithme d'inférence ne s'exécute.
@@ -2602,7 +2604,7 @@ Pour un agent à utilité espérée, les deux choix sont **liés** : les issues 
 Le décideur humain, lui, ne simplifie pas : la **certitude** a un statut psychologique à part (effet de conséquence commune), et le passage de 1 % à 0 % de ruine pèse plus que ne le dit la probabilité. Ce que Saint-Petersbourg était à la valeur espérée, Allais l'est à l'utilité espérée : la limite **descriptive** du modèle.
 
 Faut-il jeter l'utilité espérée pour autant ? Non — et le carnet entier dit pourquoi : elle reste le standard **normatif** (comment décider de façon cohérente), le socle des sections 5 à 9 (primes, dominance, calibration, inférence). Les théories descriptives qui la corrigent — pondération des probabilités, théorie des perspectives de Kahneman-Tversky — modifient la forme fonctionnelle, pas la méthode : on mesure toujours des utilités face à des loteries. La leçon d'Allais tient en un périmètre d'emploi : l'EU est la bonne machine pour **décider**, pas toujours pour **prédire** ce qu'un humain fera.",,,,,,,,0375ad7cdf4ecd5a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-02-Utility-Money.ipynb,466e4868,markdown,fr,c3bbb45f0e5c28e9,"## 10. Resume et Navigation
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-02-Utility-Money.ipynb,466e4868,markdown,fr,54df5cc3eaf6c06c,"## 10. Resume et Navigation
 
 ### Concepts clés
 
@@ -2616,23 +2618,7 @@ MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-02-Utility-Money.ipynb
 | **Équivalent certain** | CE tel que U(CE) = E[U(L)] |
 | **Dominance stochastique** | Comparaison sans connaitre U exactement |
 | **Part α∗(W) en actif risqué** | CRRA : constante ; CARA : exposition EUR constante ; HARA : exposition EUR croissante |
-| **Paradoxe d'Allais** | Violation comportementale de l'axiome d'indépendance |
-
-### Pour aller plus loin
-
-| Si vous voulez... | Consultez... |
-|-------------------|-------------|
-| Decisions multi-critères | [DecInfer-03-Multi-Attribute](DecInfer-03-Multi-Attribute.ipynb) |
-| Réseaux de decision | [DecInfer-04-Decision-Networks](DecInfer-04-Decision-Networks.ipynb) |
-| Valeur de l'information | [DecInfer-05-Value-Information](DecInfer-05-Value-Information.ipynb) |
-
-### References
-
-- Arrow (1965) : Aspects of the Theory of Risk Bearing
-- Pratt (1964) : Risk Aversion in the Small and in the Large
-- Bernoulli (1738) : Specimen Theoriae Novae de Mensura Sortis
-- Allais (1953) : Le comportement de l'homme rationnel devant le risque
-- Merton (1969) : Lifetime Portfolio Sélection under Uncertainty (allocation CRRA constante)",,,,,,,,c3bbb45f0e5c28e9,,,,,,,,,,,,,,,
+| **Paradoxe d'Allais** | Violation comportementale de l'axiome d'indépendance |",,,,,,,,54df5cc3eaf6c06c,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-03-Multi-Attribute.ipynb,81b16659,markdown,fr,f0ca949eb0b95fc4,"# DecInfer-03-Multi-Attribute : Utilite Multi-Attributs
 **Série** : Programmation Probabiliste avec Infer.NET (4/10)  
 **Durée estimee** : 50 minutes  
@@ -6427,7 +6413,7 @@ EVSI > 0  <=>  (EVPI > 0) AND (test informatif) AND (posterieurs changent decisi
 - Infer.NET calcule automatiquement les posterieurs bayesiens
 - Elimine les calculs manuels de la règle de Bayes
 - Permet de se concentrer sur la modélisation du problème",,,,,,,,7b76d1122272175f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-05-Value-Information.ipynb,8654b22c,markdown,fr,63ba0266c7186ba8,"## 8. Resume
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-05-Value-Information.ipynb,8654b22c,markdown,fr,794e369aab077b2e,"## 8. Resume
 
 | Concept | Formule | Interprétation |
 |---------|---------|----------------|
@@ -6439,24 +6425,7 @@ MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-05-Value-Information.i
 
 1. L'information doit être **pertinente** (changer les posterieurs)
 2. Les posterieurs doivent **changer la decision**
-3. Le coût de l'information doit être inferieur a l'EVSI
-
-***
-
-## Pour aller plus loin
-
-| Si vous voulez... | Consultez... |
-|-------------------|-------------|
-| Decisions robustes | [DecInfer-06-Expert-Systems](DecInfer-06-Expert-Systems.ipynb) |
-| Decisions séquentielles | [DecInfer-07-Sequential](DecInfer-07-Sequential.ipynb) |
-
-***
-
-## References
-
-- Raiffa & Schlaifer (1961) : Applied Statistical Decision Theory
-- Russell & Norvig : AI, Chapter 16.6
-- Howard (1966) : Information Value Theory",,,,,,,,63ba0266c7186ba8,,,,,,,,,,,,,,,
+3. Le coût de l'information doit être inferieur a l'EVSI",,,,,,,,794e369aab077b2e,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-05-Value-Information.ipynb,c7ce7f7f,markdown,fr,b5c03a9c8b6f58f1,"### Exercice 3 : VoI pour un Portfolio d'Investissement
 
 **Objectif** : Calculez l'EVPI et l'EVSI pour un problème de decision d'investissement avec 3 états economiques et 3 actions possibles.
@@ -13457,3 +13426,30 @@ MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01-Utility-Foundations
 double rhoLoterieA = 0.0;  // TODO etudiant : rho déduit de la loterie A
 Console.WriteLine(""Exercice 4 a completer : deduction de l'aversion au risque"");
 ",,,,,,,,ac95bb03bf1b5feb,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-02-Utility-Money.ipynb,b5756c45,markdown,fr,22d4a2ef9dcdce3d,"## Pour aller plus loin
+
+| Si vous voulez... | Consultez... |
+|-------------------|-------------|
+| Decisions multi-critères | [DecInfer-03-Multi-Attribute](DecInfer-03-Multi-Attribute.ipynb) |
+| Réseaux de decision | [DecInfer-04-Decision-Networks](DecInfer-04-Decision-Networks.ipynb) |
+| Valeur de l'information | [DecInfer-05-Value-Information](DecInfer-05-Value-Information.ipynb) |
+
+## References
+
+- Arrow (1965) : Aspects of the Theory of Risk Bearing
+- Pratt (1964) : Risk Aversion in the Small and in the Large
+- Bernoulli (1738) : Specimen Theoriae Novae de Mensura Sortis
+- Allais (1953) : Le comportement de l'homme rationnel devant le risque
+- Merton (1969) : Lifetime Portfolio Sélection under Uncertainty (allocation CRRA constante)",,,,,,,,22d4a2ef9dcdce3d,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-05-Value-Information.ipynb,c4c1d4f4,markdown,fr,8e9ade41370e8034,"## Pour aller plus loin
+
+| Si vous voulez... | Consultez... |
+|-------------------|-------------|
+| Decisions robustes | [DecInfer-06-Expert-Systems](DecInfer-06-Expert-Systems.ipynb) |
+| Decisions séquentielles | [DecInfer-07-Sequential](DecInfer-07-Sequential.ipynb) |
+
+## References
+
+- Raiffa & Schlaifer (1961) : Applied Statistical Decision Theory
+- Russell & Norvig : AI, Chapter 16.6
+- Howard (1966) : Information Value Theory",,,,,,,,8e9ade41370e8034,,,,,,,,,,,,,,,
