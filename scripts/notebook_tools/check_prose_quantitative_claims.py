@@ -1471,6 +1471,26 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
             "Pas un decompte de lignes de CoursIA."
         ),
     ),
+    # Gabarit de SYNTAXE d'une clause d'asymetrie de famille (doc de l'organe
+    # d'alignement des carnets jumeaux, #29531). La clause RECONNAIT
+    # obligatoirement un compte en chiffres : le motif de l'organe de jumeaux
+    # est `(python|c#|csharp|rust) \(\d+ cellules\)` -- une clause sans compte
+    # n'est pas reconnue et ne declare rien. Les nombres de l'exemple sont
+    # donc un GABARIT, pas un etat du depot : la verification reelle se fait
+    # ailleurs, `check_twin_alignment.py` confrontant chaque declaration
+    # REELLE au nombre de cellules du carnet (une declaration qui cite un
+    # compte perime devient un finding `declaration_perimee`).
+    ArtifactExemption(
+        path="docs/reference/twin-alignment-organ.md",
+        motif=re.compile(r"(Python|C#) \(\d+ cellules\)"),
+        raison=(
+            "Gabarit de syntaxe de la clause d'asymetrie de famille : le "
+            "compte en chiffres y est OBLIGATOIRE (motif de l'organe de "
+            "jumeaux), donc l'exemple doit en montrer un. Ce nombre ne "
+            "decrit aucun etat du depot -- la mesure reelle est faite par "
+            "check_twin_alignment.py sur chaque declaration concrete."
+        ),
+    ),
 )
 
 # ----------------------------------------------------------------------------

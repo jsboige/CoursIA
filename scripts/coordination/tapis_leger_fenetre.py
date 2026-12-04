@@ -203,8 +203,7 @@ def servir(classe: dict, file: list, fenetre: dict, origami: dict, lane: str,
         pool_ouvert=bool(classe["grains"]),
         repli=lambda: tapis_service_secours.repli_borne(
             lane, grains, maintenant, jours, graine, depot,
-            tapis_repli_cause.cap_livraisons(tapis_cap_livraisons.FENETRE_J),
-            echeance=echeance))
+            tapis_repli_cause.cap_livraisons(tapis_cap_livraisons.FENETRE_J)))
     if rendu is not None:
         return rendu
     file, qualif, erreur = qualifier(file, lane, maintenant, jours,
@@ -215,7 +214,7 @@ def servir(classe: dict, file: list, fenetre: dict, origami: dict, lane: str,
         try:
             return tapis_service_secours.repli_borne(
                 lane, grains, maintenant, jours, graine, depot,
-                tapis_repli_cause.qualification_echec(erreur), echeance)
+                tapis_repli_cause.qualification_echec(erreur))
         except gh_bulk.LectureIncomplete as exc:
             raise gh_bulk.LectureIncomplete(exc.lecture, exc.page,
                                             f"qualification : {erreur} ; repli : {exc.cause}") from exc
@@ -233,8 +232,7 @@ def servir(classe: dict, file: list, fenetre: dict, origami: dict, lane: str,
                 lane, grains, maintenant, jours, graine, depot,
                 tapis_repli_cause.file_vide(
                     "budget de qualification epuise" if qualif.get("budget_epuise")
-                    else "aucun grain confirme par la qualification"),
-                echeance=echeance)
+                    else "aucun grain confirme par la qualification"))
         except gh_bulk.LectureIncomplete as exc:
             cause = ("budget de qualification epuise" if qualif.get("budget_epuise")
                      else "aucun grain confirme par la qualification")
