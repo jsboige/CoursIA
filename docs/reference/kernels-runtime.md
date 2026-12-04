@@ -1,6 +1,6 @@
 # Kernels & Runtime — Cluster CoursIA
 
-> REFERENCE — vivante — dernière révision 2026-12-01
+> REFERENCE — vivante — dernière révision 2026-12-03
 
 Document de référence détaillant l'inventaire kernels obligatoire sur toute machine du cluster (cf CLAUDE.md règle H.2).
 
@@ -339,23 +339,38 @@ Papermill **n'a pas** de traducteur Rust (seuls `python`, `R`, `Julia`, `.NET` s
 
 **Canon de re-exécution po-2023** : `python3` → **(3.13.16, numpy 2.5.2)**, conda `coursia-canonical`. Sur ce siège, `coursia-ml-training` est un **troisième nom** du même environnement (avec `coursia-py313-argu`) : son `kernel.json` pointe sur le canon depuis au moins le [relevé du 26/11/2026](https://github.com/jsboige/CoursIA/issues/24883#issuecomment-7181826318), l'env conda `coursia-ml-training` existe toujours (cause du repointage non mesurée). Quatre specs de la classe #23997 (`cleanenv-k`, `py3137`, `coursia-venv-21078`, `qdrant120`) ont été **retirées** au passage du relevé (pointeurs morts sous `%TEMP%`, 0 consommateur sur `main`, `kernel.json` sauvegardés avant retrait).
 
-### MYIA-PO-2028 (mesuré 2026-11-05T21:50Z — rangée d'origine : #24883, commentaires `6670474664` et `6670983139` pour la réparation `py311-po2028`)
+### MYIA-PO-2028 (re-mesuré 2026-12-03T16:12Z — rangée d'origine : #24883, commentaires `6670474664` et `6670983139` pour la réparation `py311-po2028` ; relevé du 2026-11-05T21:50Z conservé dans l'historique de l'issue)
 
-| Kernelspec | Python | numpy | Executable |
+**22 kernelspecs enregistrés, 19 mesurés au lancement du noyau, 3 non mesurables** (voir la note WSL plus bas). Collecteur : `scripts/notebook_tools/measure_kernels_runtime.py` (sonde au lancement, jamais `kernel.json`).
+
+| Kernelspec | Python | numpy | Executable déclaré (`argv[0]`) |
 |---|---|---|---|
-| `.net-csharp` / `.net-fsharp` / `.net-powershell` | non-Python (dotnet-interactive) | - | dotnet-interactive |
-| `coursia-canonical` | 3.13.16 | 2.2.6 | `%USERPROFILE%/miniconda3/envs/mcp-jupyter/python.exe` |
+| `.net-csharp` / `.net-fsharp` / `.net-powershell` | non-Python (dotnet-interactive) | - | `%USERPROFILE%\.dotnet\tools\dotnet-interactive.exe` |
+| `coursia-canonical` | 3.13.16 | 2.5.2 | `%USERPROFILE%/miniconda3/envs/mcp-jupyter/python.exe` |
 | `coursia-ml-training` | 3.12.15 | 2.5.4 | `%USERPROFILE%/miniconda3/envs/coursia-ml-training/python.exe` |
 | `coursia-ml-training-py310` | 3.10.22 | 2.2.6 | `%USERPROFILE%/miniconda3/envs/coursia-ml-training-py310/python.exe` |
-| `coursia-pymc` | 3.13.16 | 2.2.6 | `%USERPROFILE%/miniconda3/envs/mcp-jupyter/python.exe` |
-| `lean4-wsl` / `lean4-wsl-perc` / `python3-wsl` | non-Python (wsl) | - | wsl |
+| `coursia-pymc` | 3.13.16 | 2.5.2 | `%USERPROFILE%/miniconda3/envs/mcp-jupyter/python.exe` |
+| `ict-py313` | 3.13.18 | 2.5.4 | `%USERPROFILE%/miniconda3/envs/ict-py313/python.exe` |
+| `ict-py39` | 3.9.23 | 1.26.4 | `%USERPROFILE%/miniconda3/envs/ict-py39/python.exe` |
+| `mcp-jupyter-py313` | 3.13.16 | 2.5.2 | `%USERPROFILE%/miniconda3/envs/mcp-jupyter-py313/python.exe` |
 | `py311-po2028` | 3.11.17 | 2.4.6 | `%USERPROFILE%\.venvs\py311-po2028\Scripts\python.exe` — **réparé le 05/11** (venv reconstruit hors `%TEMP%`, règle F ; tuple d'origine : venv cassé sous `%TEMP%`, numpy AttributeError) |
 | `pymc-528` | 3.12.16 | 2.4.6 | `%USERPROFILE%/miniconda3/envs/pymc528/python.exe` |
 | `pyphi` / `pyphi-iit` | 3.9.23 | 1.23.5 | `%USERPROFILE%/miniconda3/envs/pyphi/python.exe` |
-| `python3` | 3.13.16 | 2.2.6 | `%USERPROFILE%/miniconda3/envs/mcp-jupyter/python.exe` |
-| `python3-lean` | 3.13.16 | 2.2.6 | `%USERPROFILE%/miniconda3/envs/mcp-jupyter-py313/python.exe` |
+| `python3` | 3.13.16 | **2.5.2** | `%USERPROFILE%/miniconda3/envs/mcp-jupyter/python.exe` |
+| `python3-lean` | 3.13.16 | 2.5.2 | `%USERPROFILE%/miniconda3/envs/mcp-jupyter-py313/python.exe` |
+| `python3-llm` | 3.13.16 | 2.5.2 | `%USERPROFILE%/miniconda3/envs/mcp-jupyter/python.exe` |
+| `rust` | non-Python (evcxr) | - | `%USERPROFILE%/miniconda3/envs/mcp-jupyter/python.exe` (lanceur du pont evcxr) |
+| `lean4-wsl` | **non mesurable au lancement** — `startup_error` (`RuntimeError`) | - | `wsl.exe` → `/home/jesse/.lean4-venv/bin/python3` = **3.14.4** (mesuré directement, **sans numpy**) |
+| `lean4-wsl-perc` | **non mesurable au lancement** — `timeout` (étape `readiness`) | - | `wsl.exe --cd /home/jesse/perc19494` → même interpréteur **3.14.4** (sans numpy) |
+| `python3-wsl` | **non mesurable au lancement** — `timeout` (étape `readiness`) | - | `wsl` → `/home/jesse/.venvs/lean/bin/python` = **3.12.15** (mesuré directement, **sans numpy**) |
 
-**Canon de re-exécution po-2028** : `python3` → **(3.13.16, numpy 2.2.6)**, env `mcp-jupyter`.
+**Canon de re-exécution po-2028** : `python3` → **(3.13.16, numpy 2.5.2)**, env `mcp-jupyter`.
+
+**Ce que la re-mesure change, et pourquoi la date de la rangée porte l'information.** Le relevé du 05/11 donnait pour le même interpréteur `(3.13.16, numpy 2.2.6)` : le **Python n'a pas bougé, numpy a pris deux versions mineures** (2.2.6 → 2.5.2) en quatre semaines. Un tuple publié sans sa date de mesure se périme en silence — c'est la raison d'être du critère de fermeture de #24883, et non un détail de forme. Quatre noms sont apparus depuis (`ict-py313`, `ict-py39`, `mcp-jupyter-py313`, `python3-llm`, plus le pont `rust`).
+
+**Le nom ne dénote pas l'environnement, dans les deux sens, sur ce siège.** Quatre noms — `python3`, `coursia-canonical`, `coursia-pymc`, `python3-llm` — résolvent **un seul** interpréteur (`envs/mcp-jupyter`). À l'inverse, `mcp-jupyter-py313` et `python3-lean` désignent un **autre** répertoire d'environnement pour un tuple **identique** au précédent, et trois couples de noms partagent le même Python avec un numpy différent : `3.9.23` porte `1.26.4` sous `ict-py39` mais `1.23.5` sous `pyphi`. Une consigne de re-exécution qui nomme le kernelspec ne dit donc rien du numpy obtenu, même à Python égal.
+
+**Les trois kernelspecs WSL ne sont pas mesurables par lancement au budget de l'organe** — deux `timeout` à l'étape `readiness` et un `startup_error`, **identiques à 60 s et à 180 s** : ce n'est pas un budget trop court. WSL lui-même est sain (`wsl -l -v` → `Ubuntu Running 2`), `ipykernel 7.4.0` est présent dans les deux venvs, et l'interpréteur déclaré répond quand on l'invoque directement — c'est donc l'amorçage du noyau à travers `wsl.exe` qui échoue, pas l'environnement. **Cause non établie ici** : l'hypothèse la plus probable est le chemin du fichier de connexion (une forme Windows que la distribution ne peut pas ouvrir), les deux noyaux lean la contournant par un script d'enrobage (`/home/jesse/.lean4-kernel-wrapper.py`) que `python3-wsl` n'a pas. Les tuples publiés ci-dessus pour ces trois lignes viennent d'un appel direct de l'interpréteur déclaré, **pas** d'un lancement de noyau — ils disent l'environnement, pas la santé du noyau.
 
 ### MYIA-PO-2024 (mesuré 2026-11-14T02:30Z, re-mesuré 2026-11-14T04:02Z après réparation des enregs morts — heure UTC, celle du commit `f9a38a6f878` qui porte la fermeture des 5 pointeurs morts ; l'heure portée avant était l'heure locale +01:00 suffixée `Z` — rangée d'origine : #24883, commentaire `6870260888`)
 
@@ -469,12 +484,12 @@ Les cinq interpréteurs **existent encore** (l'organe les classe `present`) : il
 
 ### Ce que les cinq rangées mesurées établissent
 
-1. **Même nom, même Python, numpy différent** : `python3` → numpy **2.5.2** (po-2023), **2.2.6** (po-2028), **2.4.2** (po-2024), **2.5.4** (po-2027), **2.5.3** (ai-01). Le cas fondateur de #24883 en version mineure, désormais complet sur les cinq sièges mesurés — une re-exécution « python3 » produit des sorties non interchangeables dès que le carnet dépend de numpy.
-2. **Plusieurs noms, un seul environnement** (dual du cas fondateur) : ai-01 `python3` == `python3-lean` == `coursia-py313` == `coursia-py313-argu` (conda `coursia-py313`), `coursia-genai-audio` == `python3-coursia2` ; po-2028 `python3` == `coursia-canonical` == `coursia-pymc` (même exécutable) ; po-2023 `python3` == `coursia-py313-argu`, `python3-lean` == `smartcontracts`, `argu-reexec-310` == `mcp-jupyter-py310` ; po-2027 `python3` == `coursia-venv-cu126`, `coursia-ml-training` == `python3-coursia2` == `sw14-coursia16120` (venv du second checkout), `py313` == `py313gpu` == `python3-lean`. Dans les deux sens, le nom ne dénote pas l'artefact.
+1. **Même nom, même Python, numpy différent** : `python3` → numpy **2.5.2** (po-2023), **2.5.2** (po-2028, re-mesuré le 2026-12-03 ; **2.2.6** au relevé du 2026-11-05), **2.4.2** (po-2024), **2.5.4** (po-2027), **2.5.3** (ai-01). Le cas fondateur de #24883 en version mineure, désormais complet sur les cinq sièges mesurés — une re-exécution « python3 » produit des sorties non interchangeables dès que le carnet dépend de numpy.
+2. **Plusieurs noms, un seul environnement** (dual du cas fondateur) : ai-01 `python3` == `python3-lean` == `coursia-py313` == `coursia-py313-argu` (conda `coursia-py313`), `coursia-genai-audio` == `python3-coursia2` ; po-2028 `python3` == `coursia-canonical` == `coursia-pymc` == `python3-llm` (même exécutable), et `mcp-jupyter-py313` == `python3-lean` (autre environnement, tuple identique) ; po-2023 `python3` == `coursia-py313-argu`, `python3-lean` == `smartcontracts`, `argu-reexec-310` == `mcp-jupyter-py310` ; po-2027 `python3` == `coursia-venv-cu126`, `coursia-ml-training` == `python3-coursia2` == `sw14-coursia16120` (venv du second checkout), `py313` == `py313gpu` == `python3-lean`. Dans les deux sens, le nom ne dénote pas l'artefact.
 3. **`coursia-ml-training` lui-même diverge** : (3.13.16, 2.5.2) sur po-2023 depuis le relevé du 2026-12-01 ((3.11.16, 2.4.6) au relevé du 2026-11-08), (3.12.15, 2.5.4) sur po-2028, (3.11.15, 2.4.6) sur po-2024, (3.13.15, 2.4.6) sur po-2027, **(3.11.15, 2.4.3) sur ai-01** — cinq environnements pour le nom le plus « canonique » du dépôt ; sur po-2027 il pointe sur le venv de l'autre checkout (`CoursIA-2`), partagé avec deux autres enregs.
 4. **Les enregs WSL rendent du Python réel mesuré** : po-2027 — trois enregs `*-wsl` exécutent des interpréteurs Linux distincts (`venv-coursia`, `.lean4-venv`, conda `rvc` — numpy 1.23.5, la plus ancienne du siège) ; ai-01 — `python3-wsl` → `~/.lean4-venv/bin/python3` (3.12.3 / numpy **2.4.6**) et `leandojo-v2` → `~/venvs/leandojo-v2/bin/python` (3.12.3 / numpy **2.5.3**) : **même numéro de Python, deux numpy**. Le préfixe « wsl » ne dénote ni un environnement unique, ni même un Python unique.
 5. **Le nom ne dénote pas l'emplacement non plus** (nouveau sur ai-01) : les 5 enregs de la classe #23997 portent des noms anodins (`search313`, `py313-mpl310`) qui ne disent rien de leur fragilité de chemin, et les 5 ont **0 consommateur sur `main`** — le prédicat de #23997 doit donc porter sur le **chemin** (`argv[0]`), jamais sur le nom.
-6. **Une rangée publiée ne périme pas toute seule** (re-mesure ai-01 du 2026-12-01T01:26Z, six jours après la rangée du 25/11) : les **23 tuples** de la rangée du 25/11 sont **inchangés**, un enreg **s'est ajouté** (`coursia-ds-agents`), et l'organe #23997 rend **la même liste** de 5 enregs à reprendre. La dérive constatée par #24883 est donc **inter-sièges**, pas temporelle : un même nom peut changer de tuple d'un poste à l'autre (point 1) sans bouger d'une semaine sur un poste donné. C'est ce qui autorise une consigne de re-exécution à nommer un **tuple mesuré et daté** plutôt qu'un nom.
+6. **Une rangée publiée se périme — et la dérive est des deux natures.** Sur ai-01, la re-mesure du 2026-12-01T01:26Z (six jours après la rangée du 25/11) retrouve les **23 tuples inchangés**, un enreg ajouté (`coursia-ds-agents`) et la même liste de 5 enregs à reprendre : sur une semaine, un siège donné ne bouge pas. Mais **po-2028 réfute la généralisation** : son canon `python3` est passé de `(3.13.16, numpy 2.2.6)` le 2026-11-05 à `(3.13.16, numpy 2.5.2)` le 2026-12-03, **Python inchangé, numpy +2 versions mineures en 28 jours**. La dérive est donc **inter-sièges ET temporelle** ; ce qui borne l'usage d'une rangée n'est ni le nom ni même la stabilité observée sur un autre poste, c'est **sa date de mesure**. C'est ce qui autorise — et oblige — une consigne de re-exécution à nommer un **tuple mesuré et daté**.
 
 ### Sièges restants
 
@@ -560,7 +575,9 @@ d'environnement ; conserver la mesure datée antérieure comme historique.
 **Inventaire flotte complet : non mesuré dans cette session.** Les mesures
 cloud ci-dessus ne remplissent aucune ligne de flotte. Le commentaire de suivi
 MYIA-PO-2028 du 2026-11-05 dans [#24883](https://github.com/jsboige/CoursIA/issues/24883)
-fournit une observation datée de ce seul siège ; il ne constitue pas un relevé
+fournit une observation datée de ce seul siège, **re-mesurée le 2026-12-03T16:12Z
+au lancement des 22 kernelspecs du poste** (voir la rangée MYIA-PO-2028 plus haut,
+qui porte les deux dates et l'écart mesuré) ; cela ne constitue pas un relevé
 actuel ni exhaustif des autres sièges. L'issue reste ouverte jusqu'à la collecte
 des sièges manquants et à la publication de leurs mesures réelles.
 

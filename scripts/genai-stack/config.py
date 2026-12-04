@@ -240,7 +240,7 @@ NOTEBOOK_SERVICE_MAP = {
         "Audio-01-5-TTS-Local-ONNX-Python.ipynb",
     ],
     "audio_tts_heavy": [
-        "Audio-02-1-Chatterbox-TTS-Python.ipynb",
+        "Audio-02-1-TTS-Expressif-Controle-Emotion-Python.ipynb",
         "Audio-02-2-XTTS-Voice-Cloning-Python.ipynb",
     ],
     "audio_music": [

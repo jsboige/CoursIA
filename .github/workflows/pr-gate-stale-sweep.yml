@@ -1524,6 +1524,10 @@ jobs:
       # traitee a la source (pool dedie coursia-linux, #14283) et la cadence
       # est horaire : le cout n'est plus le meme, la promesse de fond (la
       # re-aggregation reste sans checkout) tient.
+      # scripts/pr_gate_missing_texts.py porte les libelles et les textes de
+      # remede que scripts/pr_gate_missing.py importe (#30300) : oublier cette
+      # ligne arrete la jambe gate-absent sur un ImportError, lu comme un
+      # simple warning -- plus rien n'est etiquete tant qu'elle manque.
       - name: Checkout sparse (gate-absent + tir-cadence organs)
         # if: always() -- la jambe tir (#15197) est elle-meme always() :
         # quand la re-aggregation echoue (garde NO-OP fail-closed
@@ -1541,6 +1545,7 @@ jobs:
         with:
           sparse-checkout: |
             scripts/pr_gate_missing.py
+            scripts/pr_gate_missing_texts.py
             scripts/ci/pr_gate_stale_sweep_tir.py
           sparse-checkout-cone-mode: false
           # #15197 voie (i) : mesure du taux de tir schedule. Ajouté sous
