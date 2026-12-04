@@ -139,6 +139,12 @@
       "cell_id": "ea6530ce",
       "source": "MyIA.AI.Notebooks/GameTheory/game_theory_lean/CooperativeGames/Shapley.lean",
       "note": "Code 3.1 -- extraction des signatures des declarations de Shapley.lean, source de verite de la loi de Mobius ; chemin SocialChoice/06b depuis le re-lettrage T5b (#20316)"
+    },
+    {
+      "notebook": "MyIA.AI.Notebooks/SymbolicAI/SymPy/SymPy-08-Dialogue-Avec-Lean-Python.ipynb",
+      "cell_id": "s08-p6-code",
+      "source": "MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/geometry_lean/Geometry/FromFigureToEquation.lean",
+      "note": "Partie 6 -- nombre de lignes, declarations `theorem` et occurrences de `sorry` du fichier Lean lu en direct ; trouvee par la garde live-read au push de la ligne README de l'etape 8 (#30257)"
     }
   ]
 }
