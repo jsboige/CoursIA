@@ -14,6 +14,10 @@ Construit un mini-hub temporaire (marqueur ``MyIA.AI.Notebooks/``,
 6. Refus quand le controle de perimetre echoue (violation declaree).
 7. Les comptes du rapport sont exacts (references, perimetre, rendus, sautes
    par motif, cellules manquantes, executions de rendu, fichiers copies).
+8. Les gabarits contributeur de la fille 7 (``CONTRIBUTING.md``, ``AGENTS.md``)
+   sont emis a la racine du depot de langue, byte-identiques au hub, annonces
+   dans le rapport, et jamais ecrits en dry-run.
+9. Un gabarit absent fait refuser la generation (exit 2, rien n'est ecrit).
 """
 
 import csv
@@ -270,3 +274,39 @@ def test_orphan_rows_skip_the_render(hub, tmp_path):
     assert a.status == "skipped" and a.reason == g.SKIP_ORPHAN_ROWS
     assert report.totals["rendered"] == 0
     assert report.rendering_executions == 1
+
+
+def test_contributor_templates_are_emitted_at_repo_root(hub, tmp_path):
+    # Fille 7 de #29530 : un depot de langue porte les instructions qui disent
+    # ou va une correction (prose ici, code au pivot, nouveau carnet au hub).
+    out = tmp_path / "CoursIA-en"
+    report = g.generate(hub, "en", out=out)
+    assert report.templates == list(g.EMITTED_TEMPLATES)
+    for name in g.EMITTED_TEMPLATES:
+        emitted = out / name
+        assert emitted.is_file(), f"gabarit {name} non emis"
+        assert emitted.read_bytes() == (g.TEMPLATES_DIR / name).read_bytes(), (
+            f"{name} n'est pas la copie byte-identique du gabarit du hub"
+        )
+    # Les gabarits ne sont pas des fichiers du hub copie : ils ne comptent pas
+    # comme des candidats de `COPIED_TOP_LEVEL`.
+    assert report.copied_candidates == 2
+
+
+def test_templates_announced_in_dry_run_without_writing(hub, tmp_path):
+    before = sorted(p.relative_to(hub).as_posix() for p in hub.rglob("*"))
+    dry = g.generate(hub, "en")
+    assert dry.templates == list(g.EMITTED_TEMPLATES)
+    assert sorted(p.relative_to(hub).as_posix() for p in hub.rglob("*")) == before
+    assert [p.name for p in tmp_path.iterdir()] == ["hub"]
+
+
+def test_missing_template_refuses_generation(hub, tmp_path, monkeypatch, capsys):
+    # Sans ses gabarits, l'organe ne produit pas un depot muet sur la
+    # contribution : il refuse AVANT d'ecrire (aucun arbre a moitie rendu).
+    monkeypatch.setattr(g, "TEMPLATES_DIR", tmp_path / "vide")
+    out = tmp_path / "CoursIA-en"
+    rc = g.main(["--lang", "en", "--out", str(out), "--repo-root", str(hub)])
+    assert rc == 2
+    assert "gabarit contributeur absent" in capsys.readouterr().err
+    assert not out.exists()

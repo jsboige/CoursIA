@@ -14,13 +14,22 @@ vide est comptee comme ``missing_translation`` et son notebook est **saute**
 §3). Il n'appelle ni le reseau ni un moteur LLM, ne cree jamais de depot git,
 et n'ecrit jamais dans le hub.
 
+Le depot porte aussi les **gabarits contributeur** de la fille 7
+(``CONTRIBUTING.md`` et ``AGENTS.md``), copies depuis
+``scripts/translation/templates/child-repo/`` a la racine de l'arbre : ils
+decrivent le circuit de contribution d'une edition localisee (prose, code,
+nouveau carnet) et la frontiere qu'un contributeur -- ou son agent -- ne
+franchit pas.
+
 Refus (exit 2, rien n'est ecrit) :
 
 * ``--out`` resout a l'interieur du hub ;
 * ``--lang`` hors ``check_perimeter.TARGET_LANGS``, ou colonne ``text_<lang>``
   absente de tout CSV ;
 * le controle de perimetre ``check_perimeter`` en echec (violation ou
-  PERIMETER.md illisible).
+  PERIMETER.md illisible) ;
+* un gabarit contributeur absent (un depot genere sans instructions
+  contributeur n'est pas le depot de la fille 7).
 
 Par defaut (sans ``--out``) l'organe tourne en **dry-run** : il calcule le
 rapport complet sans rien ecrire.
@@ -71,6 +80,10 @@ COPIED_TOP_LEVEL = ("MyIA.AI.Notebooks", "docker-configurations",
                     "LICENSE", "THIRD_PARTY_NOTICES.md")
 # Jamais copies, ou jamais rendus.
 EXCLUDED_DIR_NAMES = {".claude", "bin", "obj", "__pycache__"}
+# Gabarits contributeur emis a la racine du depot de langue (fille 7, #29530).
+# Ils vivent dans le hub, pas dans l'arbre copie : ils sont ecrits, pas copies.
+TEMPLATES_DIR = HERE / "templates" / "child-repo"
+EMITTED_TEMPLATES = ("CONTRIBUTING.md", "AGENTS.md")
 
 SKIP_LANG_OUT = "lang_out_of_perimeter"
 SKIP_SOURCE_MISSING = "source_missing"
@@ -121,6 +134,7 @@ class Report:
     csv_count: int
     copied_candidates: int  # fichiers qui seraient copies (ou ont ete copies)
     copied_files: int  # fichiers effectivement copies (0 en dry-run)
+    templates: List[str]  # gabarits contributeur emis a la racine (noms)
     rendering_executions: int  # appels a render_notebook.render
     elapsed_seconds: float
     totals: Dict[str, int]
@@ -243,6 +257,23 @@ def iter_copied_files(repo_root: Path) -> List[Path]:
     return out
 
 
+def iter_template_files() -> List[Path]:
+    """Gabarits contributeur du hub (fille 7) ; :class:`Refusal` si l'un manque.
+
+    Un depot de langue sans instructions contributeur ne dit pas a son lecteur
+    ou va une correction -- la fille 7 est une partie du depot, pas un
+    supplement. Un gabarit absent fait donc refuser la generation plutot que
+    produire un arbre incomplet en silence.
+    """
+    missing = [name for name in EMITTED_TEMPLATES if not (TEMPLATES_DIR / name).is_file()]
+    if missing:
+        raise Refusal(
+            f"gabarit contributeur absent : {', '.join(missing)} dans {TEMPLATES_DIR}. "
+            f"Un depot de langue porte les instructions de contribution (fille 7, #29530)."
+        )
+    return [TEMPLATES_DIR / name for name in EMITTED_TEMPLATES]
+
+
 # --------------------------------------------------------------------------
 # Generation
 # --------------------------------------------------------------------------
@@ -271,6 +302,9 @@ def generate(
 
     series: List[SeriesReport] = []
     executions = 0
+    # Precondition verifiee AVANT le premier ecrit : un gabarit absent refuse la
+    # generation sans laisser un arbre a moitie rendu.
+    templates = iter_template_files()
     for csv_path in csv_paths:
         rel_csv = csv_path.relative_to(repo_root).as_posix() \
             if _is_inside(csv_path, repo_root) else csv_path.as_posix()
@@ -348,6 +382,12 @@ def generate(
             shutil.copy2(src, dst)
             copied_files += 1
 
+    # Gabarits contributeur (fille 7) : ecrits a la racine, hors du repertoire
+    # copie. En dry-run ils sont seulement annonces.
+    if out is not None:
+        for src in templates:
+            shutil.copy2(src, out / src.name)
+
     totals = {
         "csv": len(series),
         "notebooks_referenced": sum(s.notebooks_referenced for s in series),
@@ -365,6 +405,7 @@ def generate(
         repo_root=str(repo_root), out=str(out) if out else None,
         perimeter_verdict="OK", csv_count=len(csv_paths),
         copied_candidates=len(copied), copied_files=copied_files,
+        templates=[src.name for src in templates],
         rendering_executions=executions, elapsed_seconds=round(time.perf_counter() - t0, 3),
         totals=totals, series=series,
     )
@@ -384,6 +425,8 @@ def format_summary(report: Report) -> str:
         f"  cellules sans traduction     : {t['missing_translation_cells']}",
         f"  fichiers copies              : {report.copied_candidates} candidats, "
         f"{report.copied_files} copies",
+        f"  gabarits contributeur        : {len(report.templates)} "
+        f"({', '.join(report.templates)})",
         f"  executions de rendu          : {report.rendering_executions}",
         f"  temps ecoule (s)             : {report.elapsed_seconds}",
     ]
@@ -430,7 +473,11 @@ def main(argv: Optional[List[str]] = None) -> int:
         print(f"REFUS : {exc}", file=sys.stderr)
         return 2
 
-    report = generate(repo_root, args.lang, out=out, translations_root=translations_root)
+    try:
+        report = generate(repo_root, args.lang, out=out, translations_root=translations_root)
+    except Refusal as exc:
+        print(f"REFUS : {exc}", file=sys.stderr)
+        return 2
     report.perimeter_verdict = verdict
     payload = asdict(report)
     if report_path is not None:
