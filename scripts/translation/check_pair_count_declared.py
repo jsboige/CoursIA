@@ -23,19 +23,12 @@ PR" has no carrier at PR time. This cliquet is the carrier.
 
 What it does
 ------------
-
-1. ``git diff --name-status base..head -- 'MyIA.AI.Notebooks/**/*.ipynb'``:
-   list every notebook file with status ``A`` (added), ``D`` (deleted),
-   ``R<score>`` (renamed) or ``M`` (modified).
-2. For each ``A``/``D``/``R`` translation file (``*_en.ipynb`` or
-   ``*_ru.ipynb``), check whether a corresponding ``X.ipynb`` (FR source)
-   exists at the head side of the diff. If so, the change creates or
-   destroys a pair.
-3. If the diff adds or destroys at least one pair AND
-   ``EXPECTED_PAIR_COUNT`` was not modified in the same diff: ROUGE,
-   naming the affected pairs and the exact line to edit.
-4. If the diff modified the constant, verify the new value matches the
-   count of ``discover_pairs`` at head. ROUGE otherwise.
+Compare les noms des carnets en/ru dans les deux arbres Git, sans lire les
+blobs des notebooks. Le nombre canonique compte aussi les traductions sans
+source ; la relation orphaned/restored est donc distincte du delta du nombre.
+Un ajout ou retrait net exige un ajustement correspondant de la constante.
+Une source absente est signalee sans demander de diminuer le nombre. Un
+renommage coordonne ou un remplacement a cardinalite constante ne le change pas.
 
 Acceptance (``#21391``):
   1. POSITIVE on #19943 (commit ``c91ad9872d`` vs parent): ROUGE,
@@ -89,7 +82,8 @@ from typing import Iterable
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import check_translation_parity as par  # noqa: E402
 
-TARGET_LANGS = tuple(par.TARGET_LANGS)
+# Le test qui porte EXPECTED_PAIR_COUNT ne compte que ces deux langues.
+TARGET_LANGS = ("en", "ru")
 CONSTANT_PATH = Path("scripts/translation/tests/test_check_translation_parity.py")
 CONSTANT_LINE = re.compile(
     r"^EXPECTED_PAIR_COUNT\s*=\s*(?P<value>\d+)\s*$", re.MULTILINE
@@ -105,7 +99,7 @@ CONSTANT_LINE = re.compile(
 class PairChange:
     status: str                # "added" or "removed" or "renamed" (the translation file)
     translation_path: str      # posix path of the *_<lang>.ipynb
-    source_path: str           # posix path of the X.ipynb (resolved at head)
+    source_path: str           # posix path of the expected X.ipynb
     stem: str
     lang: str
 
@@ -144,14 +138,26 @@ class CheckReport:
         this distinction, no honest constant value could satisfy the guard
         on a rename (see #21391, reproduction on PRs #22932/#22670).
         """
-        return [pc for pc in self.pair_changes if pc.status != "renamed"]
+        return [pc for pc in self.pair_changes
+                if pc.status in ("added", "orphan_added", "removed")]
 
     @property
     def rouge(self) -> bool:
         if not self.has_pair_change and not self.constant_modified:
             return False
         # pair added/removed WITHOUT a constant bump = rouge
-        if self.count_changing_pairs and not self.constant_modified:
+        if (self.has_pair_change and
+                (self.constant_change.old_value is None or self.constant_change.new_value is None)):
+            return True
+        if any(pc.status in ("orphaned", "orphan_added") for pc in self.pair_changes):
+            return True
+        delta = sum(1 if pc.status in ("added", "orphan_added") else -1
+                    for pc in self.count_changing_pairs)
+        if delta and not self.constant_modified:
+            return True
+        if (self.constant_modified and self.constant_change.old_value is not None
+                and self.constant_change.new_value is not None
+                and self.constant_change.new_value != self.constant_change.old_value + delta):
             return True
         # constant modified but value doesn't match the actual count = rouge
         if self.constant_modified and self.actual_count is not None:
@@ -184,24 +190,19 @@ def _git_diff_name_status(
     ``-M50%`` detects renames with a similarity threshold of 50 %.
     ``new`` is always populated; ``old`` is populated for renames (status R).
     """
-    out = _git(
-        "git", "diff", "--name-status", "-M50%", f"{base}..{head}", "--", *paths,
-        repo_root=repo_root, check=False,
-    )
+    out = _git("git", "diff", "--name-status", "-z", "-M50%",
+               f"{base}..{head}", "--", *paths, repo_root=repo_root)
+    parts = iter(out.split("\0"))
     rows: list[tuple[str, str, str | None]] = []
-    for raw in out.splitlines():
-        if not raw:
-            continue
-        parts = raw.split("\t")
-        if len(parts) < 2:
-            continue
-        status = parts[0]
-        if status.startswith("R") and len(parts) >= 3:
-            # R<score>\told\tnew
-            rows.append(("R", parts[2], parts[1]))
+    for status in parts:
+        if not status:
+            break
+        old_or_new = next(parts)
+        if status.startswith("R"):
+            rows.append(("R", next(parts), old_or_new))
         else:
-            new = parts[1]
-            rows.append((status, new, None))
+            rows.append((status, old_or_new, None))
+
     return rows
 
 
@@ -290,47 +291,60 @@ def check_pair_count_declared(
     report = CheckReport(base=base, head=head)
 
     rows = _git_diff_name_status(base, head, path_list, repo_root=repo_root)
+    # Compare les noms dans les deux arbres Git, sans charger les blobs.
+    def tree_paths(ref: str) -> set[str]:
+        output = _git("git", "ls-tree", "-r", "--name-only", "-z", ref,
+                      repo_root=repo_root)
+        return set(output.split("\0")) - {""}
+
+    before, after = tree_paths(base), tree_paths(head)
+    candidates: set[str] = set()
+    root = Path(repo_root) if repo_root else Path.cwd()
     for status, new, old in rows:
         if status not in ("A", "D", "R"):
             continue
-        info = _classify_translation(new)
-        if info is None:
+        for path in (new, old):
+            if not path or not path.endswith(".ipynb"):
+                continue
+            if not par._is_scannable(root / path, root):
+                continue
+            info = _classify_translation(path)
+            if info:
+                candidates.add(path)
+            # Une traduction peut aussi etre la source d'une autre langue.
+            src = Path(path)
+            candidates.update(src.with_name(src.stem + "_" + lang + ".ipynb").as_posix()
+                              for lang in TARGET_LANGS)
+
+    def pair_exists(path: str, tree: set[str]) -> bool:
+        stem, _, _ = _classify_translation(path)
+        source = Path(path).with_name(stem + ".ipynb").as_posix()
+        return path in tree and source in tree
+
+    # discover_pairs compte les traductions en/ru meme si la source manque.
+    # La relation source/traduction et la cardinalite sont deux faits distincts.
+    removed = {path for path in candidates if path in before and path not in after}
+    added = {path for path in candidates if path in after and path not in before}
+    for status, new, old in rows:
+        if (status != "R" or old not in removed or new not in added
+                or not pair_exists(old, before) or not pair_exists(new, after)):
             continue
-        stem, lang, _name = info
-        src_path = str(Path(new).with_name(stem + ".ipynb"))
-        if status == "D":
-            # Deletion: if the source still exists at head, the translation
-            # was removed but the pair partner is still there. The pair is
-            # destroyed. If the source was also deleted, the diff handles
-            # it independently.
-            if not _pair_at_head(head, new, repo_root=repo_root):
-                continue
-            report.pair_changes.append(PairChange(
-                status="removed", translation_path=Path(new).as_posix(),
-                source_path=Path(src_path).as_posix(),
-                stem=stem, lang=lang,
-            ))
-        else:
-            # A or R: check the source exists at head
-            if not _pair_at_head(head, new, repo_root=repo_root):
-                continue
-            # An R whose OLD path was itself a translation file is a pure
-            # rename (same pair under a new name): the pair count is
-            # preserved. An R whose old path was NOT a translation (a
-            # non-notebook renamed into a *_<lang>.ipynb path) creates a
-            # pair where none existed: classify it as an addition so the
-            # bump requirement still applies.
-            is_pure_rename = (
-                status == "R"
-                and old is not None
-                and _classify_translation(old) is not None
-            )
-            report.pair_changes.append(PairChange(
-                status="renamed" if is_pure_rename else "added",
-                translation_path=Path(new).as_posix(),
-                source_path=Path(src_path).as_posix(),
-                stem=stem, lang=lang,
-            ))
+        stem, lang, _ = _classify_translation(new)
+        report.pair_changes.append(PairChange(
+            "renamed", new, Path(new).with_name(stem + ".ipynb").as_posix(), stem, lang))
+        removed.remove(old)
+        added.remove(new)
+    changes = [("removed", path) for path in sorted(removed)]
+    changes += [("added" if pair_exists(path, after) else "orphan_added", path)
+                for path in sorted(added)]
+    for path in sorted(candidates & before & after):
+        was_pair, is_pair = pair_exists(path, before), pair_exists(path, after)
+        if was_pair != is_pair:
+            changes.append(("restored" if is_pair else "orphaned", path))
+    for status, path in changes:
+        stem, lang, _ = _classify_translation(path)
+        report.pair_changes.append(PairChange(
+            status, path, Path(path).with_name(stem + ".ipynb").as_posix(), stem, lang))
 
     if report.pair_changes:
         report.constant_change = _git_diff_constant(
@@ -377,6 +391,16 @@ def _rouge_message(report: CheckReport, repo_root: Path | None = None) -> str:
     names = ", ".join(
         f"{Path(pc.translation_path).stem}" for pc in report.pair_changes
     )
+    if (report.pair_changes and
+            (report.constant_change.old_value is None or report.constant_change.new_value is None)):
+        return ("ROUGE: EXPECTED_PAIR_COUNT absent ou invalide dans une reference ; "
+                "une declaration numerique est requise dans les deux arbres.")
+    orphans = [pc for pc in report.pair_changes
+               if pc.status in ("orphaned", "orphan_added")]
+    if orphans:
+        return ("ROUGE: source absente pour " + ", ".join(pc.translation_path for pc in orphans)
+                + "; le compteur inclut les traductions orphelines. "
+                  "Restaurer la source, ne pas diminuer le compteur pour cette seule raison.")
     if report.pair_changes and not report.constant_modified:
         # Compute the next count (assume base + adds - removes)
         old = report.constant_change.old_value or 0
@@ -407,6 +431,13 @@ def _rouge_message(report: CheckReport, repo_root: Path | None = None) -> str:
             f"    #   sur main pur et sur toute PR path-filtree scripts/**.\n"
             f"    #   Total apres fusion : M + N = <next>.\n"
         )
+    if report.constant_modified:
+        delta = sum(1 if pc.status in ("added", "orphan_added") else -1
+                    for pc in report.count_changing_pairs)
+        old, new = report.constant_change.old_value, report.constant_change.new_value
+        if old is not None and new is not None and new != old + delta:
+            return (f"ROUGE: EXPECTED_PAIR_COUNT {old} -> {new}, "
+                    f"mais le changement net est {delta:+d} (attendu {old + delta}).")
     if report.constant_modified and report.actual_count is not None:
         if report.constant_change.new_value != report.actual_count:
             return (
