@@ -206,8 +206,7 @@ def census(
     results: list[NotebookStats] = []
     for abs_p, rel in collect_notebooks(root, tracked_only):
         st = measure_notebook(abs_p, rel, min_wall_chars)
-        if st is not None:
-            results.append(st)
+        results.append(st)
 
     tracked = len(results)
     read = [s for s in results if s.read]
@@ -286,10 +285,11 @@ def self_test() -> int:
         _write_nb(root, "positive.ipynb", [("markdown", wall_text)])
         # Controle NEGATIF 1 : un enonce « ## Exercice 1 » de 4001 car. = pas de mur.
         _write_nb(root, "exercise.ipynb", [("markdown", "## Exercice 1\n" + wall_text)])
-        # Controle NEGATIF 2 : un jumeau « _en » est exclu du perimetre.
-        _write_nb(root, "twin_en.ipynb", [("markdown", wall_text)])
         # Apres les deux fichiers illisibles, un notebook valide doit etre lu.
-        _write_nb(root, "z-after-invalid.ipynb", [("markdown", "suite") for _ in range(15)])
+        _write_nb(
+            root, "z-after-invalid.ipynb",
+            [("markdown", "suite") for _ in range(DEFAULT_MIN_CELLS)],
+        )
 
         unreadable = [
             measure_notebook(invalid_utf8, Path(invalid_utf8.name), DEFAULT_MIN_WALL_CHARS),
@@ -305,10 +305,22 @@ def self_test() -> int:
             size_threshold=DEFAULT_SIZE_THRESHOLD,
         )
 
+        # Isoler le controle du jumeau anglais du jeu de recuperation illisible.
+        twin_root = root / "twin-check"
+        twin_root.mkdir()
+        _write_nb(twin_root, "twin_en.ipynb", [("markdown", wall_text)])
+        twin_out = census(
+            twin_root, tracked_only=False,
+            min_wall_chars=DEFAULT_MIN_WALL_CHARS,
+            min_cells=DEFAULT_MIN_CELLS,
+            image_threshold=DEFAULT_IMAGE_THRESHOLD,
+            size_threshold=DEFAULT_SIZE_THRESHOLD,
+        )
+
     checks = [
         ("perimetre exclut le jumeau _en",
-         out["tracked"] == 5,
-         f"tracked={out['tracked']} (attendu 5, sans le jumeau _en)"),
+         twin_out["tracked"] == 0,
+         f"tracked={twin_out['tracked']} (attendu 0)"),
         ("controle positif : 4001 car. = 1 mur",
          out["one_wall"] == 1,
          f"one_wall={out['one_wall']} (attendu 1)"),
