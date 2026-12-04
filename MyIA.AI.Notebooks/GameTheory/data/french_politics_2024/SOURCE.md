@@ -21,8 +21,11 @@ candidatures et des résultats aux élections » (data.gouv.fr, licence
 
 ## Génération
 
-Le générateur est **unique et versionné** :
-`scripts/notebook_tools/build_french_politics_dataset.py`. Il télécharge les
+Le générateur est **unique et versionné**, en deux modules :
+`scripts/notebook_tools/french_politics_officiel.py` (grille officielle et
+lecture des fichiers officiels) et
+`scripts/notebook_tools/build_french_politics_dataset.py` (les deux étapes de
+construction et la ligne de commande). Il télécharge les
 ressources ci-dessus (avec cache local), n'en conserve **aucune donnée
 nominative** — uniquement des agrégats — et écrit les trois fichiers ci-dessous.
 

@@ -7,7 +7,8 @@ a une coalition a partir des **resultats officiels** des legislatives 2024.
 
 Il consomme les **agregats** produits par
 ``scripts/notebook_tools/build_french_politics_dataset.py`` (source unique des
-donnees) :
+donnees, avec la grille officielle et la lecture des fichiers dans
+``scripts/notebook_tools/french_politics_officiel.py``) :
 
 - ``data/french_politics_2024/elections_2024.csv`` : une ligne par
   circonscription (voix par bloc aux deux tours, force propre de chaque parti
