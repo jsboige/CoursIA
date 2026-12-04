@@ -201,6 +201,12 @@ jobs:
           sortie=$(python3 scripts/ci/wait_quota_reset.py --cap-seconds 900)
           printf '%s\n' "$sortie"
           echo "retente=$(printf '%s\n' "$sortie" | sed -n 's/^retente=//p' | tail -n1)" >> "$GITHUB_OUTPUT"
+          # Le reset annonce part au verdict : quand il tombe hors de la borne
+          # d'attente (cas mesure le 04/12 : reset dans 1037 s, borne 900 s),
+          # `retente=0` est correct mais laisse un rouge muet. Nommer l'heure
+          # de reprise evite de rejouer a l'aveugle -- le defaut qui a fait
+          # consommer six lectures de seau pour rien ce jour-la.
+          echo "reset=$(printf '%s\n' "$sortie" | sed -n 's/^reset_at=//p' | tail -n1)" >> "$GITHUB_OUTPUT"
 
       - name: Upload SARIF (retry after the reset)
         id: upload_reprise
@@ -223,6 +229,7 @@ jobs:
           UPLOAD_OUTCOME: ${{ steps.upload.outcome }}
           UPLOAD_RETRY_OUTCOME: ${{ steps.upload_reprise.outcome }}
           RETENTE: ${{ steps.attente.outputs.retente }}
+          RESET: ${{ steps.attente.outputs.reset }}
           LANGUAGE: ${{ matrix.language }}
         run: |
           if [ "${ANALYZE_OUTCOME}" != "success" ]; then
@@ -233,5 +240,5 @@ jobs:
             echo "::notice title=CodeQL (${LANGUAGE}) (PASS)::Analyse ${LANGUAGE} terminee, resultats televerses."
             exit 0
           fi
-          echo "::error title=CodeQL (${LANGUAGE}) (rouge)::Analyse ${LANGUAGE} terminee mais resultats NON televerses (televersement=${UPLOAD_OUTCOME}, reprise=${UPLOAD_RETRY_OUTCOME:-non jouee}, retente=${RETENTE:-non mesure})."
+          echo "::error title=CodeQL (${LANGUAGE}) (rouge)::Analyse ${LANGUAGE} terminee mais resultats NON televerses (televersement=${UPLOAD_OUTCOME}, reprise=${UPLOAD_RETRY_OUTCOME:-non jouee}, retente=${RETENTE:-non mesure}, reset annonce=${RESET:-non annonce})."
           exit 1

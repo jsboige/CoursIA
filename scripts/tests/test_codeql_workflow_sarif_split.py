@@ -110,3 +110,21 @@ def test_le_verdict_rougit_par_lui_meme_quand_le_sarif_manque():
     assert script.count("exit 1") >= 2, (
         "deux rouges : analyse echouee, et analyse reussie sans televersement"
     )
+
+
+def test_le_verdict_nomme_l_heure_de_reprise_quand_il_n_a_pas_attendu():
+    """Mesure du 04/12 sur #30395 : reset annonce dans 1037 s, borne 900 s,
+    donc `retente=0` -- correct, mais le rouge ne disait pas quand rejouer.
+    Six jambes `PR gate` ont ete rejouees a l'aveugle le meme jour."""
+    attente = _etape("attente")
+    assert "reset_at" in attente["run"], (
+        "l'organe imprime `reset_at=` ; l'attente doit le transmettre"
+    )
+    verdict = next(
+        (e for e in _etapes() if e.get("name") == "Publish verdict"), None
+    )
+    assert verdict is not None
+    assert "RESET" in verdict["env"]
+    assert "reset annonce" in verdict["run"], (
+        "le rouge doit nommer l'heure de reprise, pas seulement `retente=0`"
+    )
