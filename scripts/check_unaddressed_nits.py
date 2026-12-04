@@ -5442,6 +5442,63 @@ def _adjoint_liftable_reserve(nit_author: str, nit_body: str) -> bool:
     return False
 
 
+_SAV_MARKER_RE = re.compile(r"^\s*\[SAV\]", re.IGNORECASE)
+_SAV_FENCE_RE = re.compile(r"^\s*`{3,4}diff\s*$")
+_SAV_CLOSE_RE = re.compile(r"^\s*`{3,4}\s*$")
+_SAV_SHA_RE = re.compile(r"`([0-9a-f]{7,40})`")
+
+
+def _sav_diff_hint(body: str) -> dict | None:
+    """#30414 : un `[SAV]` qui JOINT un diff applicable n'est pas une prose.
+
+    Mesure fondatrice du 04/12 : les deux `[SAV]` de la lane `astra:CoursIA`
+    sur #30341 (commentaire 7405858487) et #30346 (7405859143) portent un
+    correctif **relu, `git apply --check`-vert, applicable a la tete publique
+    qu'ils citent** -- et rien ne le pousse. Ils tombent en `unevaluated`
+    (leur corps n'a pas les retours CRLF de l'UI web, donc `classify` rend
+    `None`), la ligne de verdict dit seulement « N commentaire(s) NON
+    EVALUE(S) », et les deux PRs sont vertes avec `rc=0`. Un coordinateur qui
+    lit la ligne de verdict n'a aucun moyen de savoir qu'un correctif
+    attend, ni qu'il n'y a rien a arbitrer : la levee est un geste.
+
+    Ce detecteur ne classe rien et ne bloque rien : il ANNOTE. Il exige trois
+    marqueurs structurels, dans cet ordre -- le marqueur `[SAV]` en tete du
+    corps, une cloture de bloc de code ouverte par ```diff (trois ou quatre
+    accents graves, la forme mesuree en porte quatre), et au moins une ligne
+    `diff --git` entre les deux. Un `[SAV]` sans diff, ou un diff non ferme
+    (donc tronque, donc non applicable), ne rend rien.
+
+    La tete citee est le premier jeton hexadecimal entre accents graves du
+    corps AVANT le bloc de code : `index 8c1281..bb2dc7` n'est pas entre
+    accents graves et ne peut donc pas etre pris pour elle.
+
+    Returns:
+        `{"head", "files", "lines"}` ou `None`. `head` vaut `None` quand le
+        corps ne cite aucune tete : l'appelant l'imprime tel quel, il ne
+        devine pas.
+    """
+    if not _SAV_MARKER_RE.match(body or ""):
+        return None
+    lines = body.split("\n")
+    open_idx = next((i for i, ln in enumerate(lines) if _SAV_FENCE_RE.match(ln)),
+                    None)
+    if open_idx is None:
+        return None
+    close_idx = next((j for j in range(open_idx + 1, len(lines))
+                      if _SAV_CLOSE_RE.match(lines[j])), None)
+    if close_idx is None:
+        return None
+    diff = lines[open_idx + 1:close_idx]
+    files = sum(1 for ln in diff if ln.startswith("diff --git "))
+    if files == 0 or not diff:
+        return None
+    before = "\n".join(lines[:open_idx])
+    sha = _SAV_SHA_RE.search(before)
+    return {"head": sha.group(1) if sha else None,
+            "files": files,
+            "lines": len(diff)}
+
+
 def _diag_loop(pr_data: dict, cutoff: datetime) -> dict:
     """#15511 (P1) : plus longue serie de [DIAG] sans [ACTION] intercale.
 
@@ -6435,12 +6492,21 @@ def analyse(pr_data: dict, threads: list[dict], cutoff: datetime,
             continue  # deja porte par `blocking`, ou explicitement neutralise
         if (when, login) in lift_keys:
             continue  # compte comme levee : deja lu par l'etage lift
-        unevaluated.append({
+        row = {
             "author": login,
             "at": c.get("createdAt"),
             "after_last_commit": bool(last_commit and when > last_commit),
             "body": body,
-        })
+        }
+        # #30414 : annoter, pas classer. Un `[SAV]` qui joint un diff
+        # applicable n'a pas besoin d'un arbitrage, il a besoin d'un geste ;
+        # le lecteur doit le voir dans le bloc « A RELIRE ». `blocked` et le
+        # rc de l'organe ne changent pas : l'absence du champ sur les autres
+        # lignes garde la sortie JSON identique a l'existant.
+        hint = _sav_diff_hint(body)
+        if hint is not None:
+            row["sav_diff"] = hint
+        unevaluated.append(row)
     # Ce qui suit le dernier commit est le plus a risque (rien ne peut
     # pretendre l'avoir traite) ; s'y ajoute la queue -- exactement les
     # `comments[-3:]` que la regle demande de relire avant `gh pr merge`.
