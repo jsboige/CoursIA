@@ -405,6 +405,12 @@
       ],
       "prerequisites": [
         "cceeb7e5-2921-4d8a-a4ec-ab3564b274cd"
+      ],
+      "matches": [
+        {
+          "concept": "d04350f7-bfb1-46b3-bcc9-7cec0274897f",
+          "kind": "exact"
+        }
       ]
     },
     {
@@ -533,6 +539,12 @@
       ],
       "prerequisites": [
         "afd3b74a-f1dd-443b-abd9-064217a34a95"
+      ],
+      "matches": [
+        {
+          "concept": "9c4eebff-d62f-4daf-aeac-2f606a9eb1d2",
+          "kind": "exact"
+        }
       ]
     },
     {
@@ -841,7 +853,13 @@
           "cell_id": "game-class"
         }
       ],
-      "prerequisites": []
+      "prerequisites": [],
+      "matches": [
+        {
+          "concept": "db683fb0-55ab-4fdd-88f0-448532b6fa93",
+          "kind": "exact"
+        }
+      ]
     },
     {
       "id": "ab69ec04-49ec-4855-8914-88fdddbff4d5",
@@ -1030,6 +1048,12 @@
       ],
       "prerequisites": [
         "89117d37-532a-483f-9659-367cd808e550"
+      ],
+      "matches": [
+        {
+          "concept": "eb72e575-0784-4249-896f-af818cb93c4e",
+          "kind": "exact"
+        }
       ]
     },
     {
@@ -1158,6 +1182,12 @@
       "prerequisites": [
         "89117d37-532a-483f-9659-367cd808e550",
         "4ee7c80e-d9f5-419b-adaa-f8bf74627a89"
+      ],
+      "matches": [
+        {
+          "concept": "bda1016d-3fc6-43f8-a778-da27e1f81cc3",
+          "kind": "exact"
+        }
       ]
     },
     {
@@ -1833,6 +1863,12 @@
       "prerequisites": [
         "1303494f-0bb9-413d-a0c5-be09ded1c027",
         "b983cdd6-441b-40fb-9c2e-0b6a1949ddb7"
+      ],
+      "matches": [
+        {
+          "concept": "4aae8886-1c27-4720-a07c-a2fec104f589",
+          "kind": "exact"
+        }
       ]
     },
     {
@@ -1889,6 +1925,12 @@
       "prerequisites": [
         "1303494f-0bb9-413d-a0c5-be09ded1c027",
         "442d06ab-a03e-42f5-bb22-afb076f17f79"
+      ],
+      "matches": [
+        {
+          "concept": "23d93818-4eaa-454e-b226-c81d0f4067b7",
+          "kind": "exact"
+        }
       ]
     },
     {
@@ -2319,6 +2361,12 @@
       "prerequisites": [
         "e1381ece-164a-4776-8713-8b1deaf2cf1c",
         "0231500b-53f9-4e0a-8b55-1958f854f36d"
+      ],
+      "matches": [
+        {
+          "concept": "fa03681a-a338-4b9c-9192-72f6e2e44e12",
+          "kind": "exact"
+        }
       ]
     },
     {
@@ -2736,6 +2784,16 @@
       "prerequisites": [
         "208c3691-9b89-4645-8c82-9c6e84348403",
         "e3561810-dc6a-4bd2-a119-ea184112ef0f"
+      ],
+      "matches": [
+        {
+          "concept": "3fcd56b2-112b-406e-8202-de042268aecd",
+          "kind": "exact"
+        },
+        {
+          "concept": "b038674c-e6bc-451a-93ce-cc5bd922d10d",
+          "kind": "close"
+        }
       ]
     },
     {

@@ -422,6 +422,77 @@ ACCENT_PAIRS = {
     #   (c) la forme accentuee est unique ("prerequis" est invariable,
     #       nom/adjectif ; pas d'hesitation participe/present).
     "prerequis": "prérequis",
+    # #29162, cinquieme fournee : residu mesure sur la serie SemanticWeb
+    # (`SW-11c-GraphQuality-Python.ipynb`, 16 formes auto / 57 occurrences de
+    # prose markdown). MEME critere que les fournees precedentes, forme par
+    # forme :
+    #   (a) la graphie desaccentuee n'est PAS un mot francais valide
+    #       ("completude" n'existe pas sans accent) -- pas d'homographe ;
+    #   (b) la forme accentuee est unique (pas d'hesitation
+    #       participe/present) : `detecte`, `detectes` et `pense` en sont
+    #       EXCLUS pour cette raison -- ils restent cures a la main, forme
+    #       par forme, sur preuve de contexte ;
+    #   (c) les cognats anglais (`coherence`, `interpretable`, `reference`)
+    #       n'entrent PAS ici : la detection s'en servirait pour signaler des
+    #       carnets anglais. Ils sont cures par `CONTEXTUAL_PAIRS`, dans
+    #       `restore_accents_canonical.py`, sur preuve de contexte FR.
+    "completude": "complétude",
+    "entite": "entité",
+    "entites": "entités",
+    "propriete": "propriété",
+    "proprietes": "propriétés",
+    "echelle": "échelle",
+    "densite": "densité",
+    "unicite": "unicité",
+    "denominateur": "dénominateur",
+    "entierement": "entièrement",
+    "defaut": "défaut",
+    "defauts": "défauts",
+    "ecrite": "écrite",
+    "ecrites": "écrites",
+    "ecrit": "écrit",
+    "ecrits": "écrits",
+    "detecter": "détecter",
+    # `prefere` n'entre PAS dans la table : la graphie desaccentuee tombe sur
+    # deux formes accentuees -- le present ("préfère") et le participe passe
+    # ("préféré"). Dans "le modèle préféré", la cure produirait "le modèle
+    # préfère". Même cas que `detecte`, `genere`, `degenere` et `pondere` :
+    # cure a la main, forme par forme, sur preuve de contexte.
+    # #29162, sixieme fournee : residu mesure sur la tranche 4 de la serie
+    # SemanticWeb (prose de la section 4 de `SW-11`, deplacee dans
+    # `SW-11d-CurriculumGraph-Python.ipynb`) : 39 occurrences de 15 formes
+    # candidates relevees dans les huit cellules reecrites (en-tete, titre de
+    # section, cinq interpretations, resume). Les 12 formes retenues curent
+    # 23 occurrences de plus sur le SW-11 d'avant la tranche (essai a blanc
+    # de la cure : 296 -> 319).
+    # MEME critere que les fournees precedentes, forme par forme :
+    #   (a) la graphie desaccentuee n'est PAS un mot francais valide
+    #       ("ancetre", "temoin", "verite" n'existent pas sans accent) ;
+    #   (b) la forme accentuee est unique : `genere` hesite entre le present
+    #       ("génère") et le participe ("généré"), qui tombent sur la meme
+    #       graphie -- comme `degenere` et `pondere`, hors table ; `qualifie`
+    #       et `declare` (participes ici, presents legitimes ailleurs),
+    #       `valide` et `interroge` (presents legitimes, ici a l'indicatif)
+    #       restent HORS table aussi et se curent a la main, sur preuve de
+    #       contexte ;
+    #   (c) les mots anglais valides restent hors table : `series` et
+    #       `qualifies` sont des mots anglais ordinaires -- la detection
+    #       signalerait des carnets anglais qui les portent (#21277). Leur
+    #       cure, si elle est voulue, releve de
+    #       `restore_accents_canonical.CONTEXTUAL_PAIRS`, sur preuve de
+    #       contexte francais.
+    "ancetre": "ancêtre",
+    "ancetres": "ancêtres",
+    "declaree": "déclarée",
+    "echelles": "échelles",
+    "fantome": "fantôme",
+    "independantes": "indépendantes",
+    "qualifiee": "qualifiée",
+    "reelle": "réelle",
+    "repond": "répond",
+    "temoin": "témoin",
+    "validees": "validées",
+    "verite": "vérité",
 }
 
 

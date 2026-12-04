@@ -1,0 +1,11 @@
+- name: "SignalProcessing-02-Convolution-Et-Filtrage C#"
+  family: InformationCalcul/SignalProcessing
+  python: MyIA.AI.Notebooks/InformationCalcul/SignalProcessing/SignalProcessing-02-Convolution-Et-Filtrage-Python.ipynb
+  csharp: MyIA.AI.Notebooks/InformationCalcul/SignalProcessing/SignalProcessing-02-Convolution-Et-Filtrage-CSharp.ipynb
+  parity_level: semantic
+  known_differences:
+    - "Enregistrement de livraison (myia-po-2023:CoursIA, portage écrit à la main, sans harnais nb_coder) : portage C# de SignalProcessing-02-Convolution-Et-Filtrage-Python.ipynb, 22 cellules comme la source (11 code, 11 markdown), entrées, paramètres et vérifications conservés cellule par cellule. Exécution réelle sur kernel .net-csharp, noyau neuf (dotnet_executor.py) : 11 cellules, 0 erreur. Première attestation écrite par check_twin_parity --update, en DERNIÈRE opération (cf #8957). Parité semantic : portage écrit à la main des deux côtés, sans moteur externe nommable. Aucun verdict de pont porté : jugement de première main, laissé à la review."
+    - "Bruit : la source tire son bruit gaussien avec numpy (MT19937, graine 0) ; le jumeau avec xorshift64* (graine 0), même loi, autre séquence. Les échantillons affichés (x[0..4], y[0..4], y_iir[0..4]) et les figures sont les résultats réels de chaque carnet. Les grandeurs indépendantes du bruit (|H(f)|, 56 Hz, 91 Hz, 36 Hz) sont identiques au dernier chiffre imprimé."
+    - "Transformée de Fourier : np.fft dans la source ; dans le jumeau une TFD écrite dans le carnet (radix-2, plus Bluestein pour la taille 2000 = 2^4 x 5^3), de même taille nfft = 2N = 2000 que la source. Les écarts d'arrondi affichés dépendent de l'implémentation et du tirage : 1.271e-13 (identique à la source) et 1.110e-15 contre 5.551e-16."
+    - "Figures : matplotlib (PNG) dans la source ; SVG dessiné à la main dans le jumeau, bibliothèque standard .NET seule, aucun paquet NuGet."
+    - "Lien entrant : ajouté le 2026-12-03 par la fournée InformationCalcul de la campagne #13410 (PR #30099, lane myia-po-2025:CoursIA) : la cellule 0 du carnet Python porte désormais un lien [jumeau C#] en fin de ligne de navigation, libellé déjà utilisé côté Python dans la série (SignalProcessing-03-Quantification-Python), le côté C# écrivant [Version Python]. Le manque avait été consigné ici au moment du portage."

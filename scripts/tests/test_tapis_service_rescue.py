@@ -15,6 +15,10 @@ Ces tests prouvent les quatre mesures du coordinateur :
 3. la voie legere ecrit, apres une lecture complete, le cache qu'elle lit ;
 4. un tirage rendu en repli ne consume pas le tirage unique de la session.
 
+Une cinquieme mesure s'y ajoute (I6 amendé, #28114, arbitrage ai-01 du
+02/12) : le repli est **hors du budget reseau** de la commande -- il sert
+apres l'echeance reseau depassee, sa seule borne etant l'AGE du cache.
+
 Deux temoins de plus pinnent les DEUX defauts de composition mesures le
 29/11 (#29288) : une lecture VIDE ne doit pas detruire un cache utilisable,
 et un grain NON QUALIFIE (non decide) reste un candidat que le repli sert.
@@ -131,6 +135,61 @@ def test_le_repli_de_13_h_est_refuse(monkeypatch, tmp_path, capsys):
     assert "cache_age=13.0 h" in capture.err, capture.err
     assert '"grains"' not in capture.out or not json.loads(capture.out).get("grains"), \
         "rien ne doit etre servi"
+
+
+# --- 2 bis. le repli est HORS du budget reseau de la commande -----------------
+
+def test_le_repli_est_servi_apres_l_echeance_reseau_depassee(monkeypatch,
+                                                              tmp_path):
+    """Le repli sert meme quand l'echeance RESEAU est depassee.
+
+    L'echeance de commande borne les lectures RESEAU ; le repli n'en fait
+    aucune. L'appliquer au repli le rendait inutile precisement quand il
+    sert -- et c'est la panne du reseau qui le declenche, donc le cas le
+    plus courant (reseau lent ou epuise).
+
+    Temoin : l'echeance est DEPASSEE (maintenant - 1 s), le reseau ne repond
+    pas, le cache est frais : le repli est SERVI.
+    """
+    _vieillir(monkeypatch, tmp_path, 0.5)
+    rapport, code = tapis_leger.tirage(
+        LANE, 3, NOW, JOURS, "graine", Path("."), run=_panne_502(),
+        echeance=time.monotonic() - 1.0)
+    assert code == 0, "un repli dont l'echeance reseau est depassee reste servi"
+    assert rapport["voie"] == "repli"
+    assert rapport["grains"], "le repli doit rendre une file"
+
+
+def test_le_repli_annonce_seulement_le_service_quil_a_rendu(monkeypatch, tmp_path,
+                                                              capsys):
+    """L'annonce « servi » ne peut pas PRECEDER le service.
+
+    Le defaut mesure (02/12, 15:14Z) : stderr disait « repli chronologique
+    servi : cause=… ; cache_age=0.1 h » et la commande rendait 3 avec « budget
+    de commande epuise » -- rien n'avait ete servi. L'annonce precedait le
+    service, et elle n'etait jamais retiree.
+
+    Ici le service REFUSE (le repli leve) : l'annonce doit porter « REFUSE »,
+    jamais « servi ».
+    """
+    from coordination import tapis_repli
+    _vieillir(monkeypatch, tmp_path, 0.1)
+
+    def refuse(*args, **kwargs):
+        raise gh_bulk.LectureIncomplete("selection", "repli",
+                                        "budget de commande epuise")
+
+    monkeypatch.setattr(tapis_repli, "replir", refuse)
+    with pytest.raises(gh_bulk.LectureIncomplete):
+        tapis_service_secours.repli_borne(LANE, 3, NOW, JOURS, "graine",
+                                          Path("."), "panne reseau")
+    capture = capsys.readouterr()
+    assert "repli chronologique servi" not in capture.err, capture.err
+    assert "repli chronologique REFUSE" in capture.err, capture.err
+    assert "rien n'est servi" in capture.err, capture.err
+    # L'annonce garde ses diagnostics : la cause, l'age du cache, son `lu_a`.
+    assert "cache_age=0.1 h" in capture.err, capture.err
+    assert "panne reseau" in capture.err, capture.err
 
 
 def test_la_borne_de_12_h_est_la_meme_dans_les_deux_voies():
