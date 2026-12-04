@@ -11,6 +11,9 @@ Un test par verdict, et deux tests de non-régression payés par la mesure :
 from __future__ import annotations
 
 import importlib.util
+import json
+import os
+import subprocess
 import sys
 from pathlib import Path
 
@@ -263,3 +266,100 @@ def test_un_depends_on_n_est_pas_une_declaration(tmp_path: Path) -> None:
     )
     assert organ.Loader(repo).declares_service("consommateur", "tts-kokoro") is False
 
+
+
+def _commit_fixture(repo: Path, quote_path: str = "true") -> None:
+    def git(*args: str) -> None:
+        subprocess.run(["git", "-C", str(repo), *args], check=True, capture_output=True)
+
+    git("init", "-q")
+    git("config", "user.email", "test@example.invalid")
+    git("config", "user.name", "Test")
+    git("config", "commit.gpgsign", "false")
+    git("config", "core.quotePath", quote_path)
+    git("add", ".")
+    git("commit", "-qm", "fixture")
+    git("tag", "quant-doc/test")
+
+
+def _cli(repo: Path, *args: str, encoding: str = "utf-8") -> tuple[int, dict]:
+    proc = subprocess.run(
+        [sys.executable, str(_MODULE_PATH), "--repo", str(repo), "--json", *args],
+        capture_output=True, env={**os.environ, "PYTHONIOENCODING": encoding},
+    )
+    return proc.returncode, json.loads(proc.stdout.decode(encoding))
+
+
+@pytest.mark.parametrize("quote_path", ["true", "false"])
+@pytest.mark.parametrize(
+    "services,rows,subdir,expected",
+    [
+        ({"café": "services:\n  s:\n    command: --half\n"},
+         "| café | h | m | fp16 | 1 |\n", None, ("café", "OK")),
+        ({"aaa": "services:\n  s:\n    command: --load-in-4bit # alias\n",
+          "zé": "services:\n  alias:\n    command: --half\n"},
+         "| alias | h | m | fp16 | 1 |\n", None, ("alias", "OK")),
+        ({"aaa": "services:\n  s:\n    command: --load-in-4bit # café\n",
+          "zzz": "services:\n  s:\n    command: --half # café\n"},
+         "| café | h | m | fp16 | 1 |\n", "café", ("café", "OK")),
+        ({"café": "services:\n  s:\n    runtime: nvidia\n"},
+         "", None, ("café", "ORPHAN-SERVICE")),
+        pytest.param({"tab\tservice": "services:\n  s:\n    runtime: nvidia\n"},
+                     "", None, ("tab\tservice", "ORPHAN-SERVICE"),
+                     marks=pytest.mark.skipif(os.name == "nt", reason="nom POSIX")),
+        pytest.param({"z\t\r\n ": "services:\n  alias:\n    command: --half\n"},
+                     "| alias | h | m | fp16 | 1 |\n", None, ("alias", "OK"),
+                     marks=pytest.mark.skipif(os.name == "nt", reason="nom POSIX")),
+        pytest.param({"z\\ propriétaire": "services:\n  alias:\n    command: --half\n"},
+                     "| alias | h | m | fp16 | 1 |\n", None, ("alias", "OK"),
+                     marks=pytest.mark.skipif(os.name == "nt", reason="nom POSIX")),
+    ],
+)
+def test_cli_revision_et_arbre_noms_git_cites(
+    tmp_path: Path, quote_path: str, services: dict[str, str], rows: str,
+    subdir: str | None, expected: tuple[str, str],
+) -> None:
+    """Les chemins Git cités doivent donner les mêmes résultats que l'arbre."""
+    repo = _make_repo(tmp_path, services, rows)
+    if subdir:
+        path = repo / "docker-configurations" / "services" / "zzz" / subdir
+        path.mkdir()
+        (path / "file").write_text("present\n", encoding="utf-8")
+    _commit_fixture(repo, quote_path)
+    tree = _cli(repo)
+    revision = _cli(repo, "--as-of", "refs/tags/quant-doc/test")
+    assert (expected[0], expected[1]) in {
+        (finding["service"], finding["verdict"]) for finding in tree[1]["findings"]
+    }
+    assert revision == tree
+    assert tree[0] == (1 if expected[1] == "ORPHAN-SERVICE" else 0)
+
+
+@pytest.mark.skipif(os.name == "nt", reason="noms POSIX en octets non UTF-8")
+@pytest.mark.parametrize("stdout_encoding", ["utf-8", "cp1252"])
+def test_cli_noms_octets_non_utf8_roundtrip(tmp_path: Path, stdout_encoding: str) -> None:
+    owner = os.fsdecode(b"owner-\xff")
+    orphan = os.fsdecode(b"owner-\xfe")
+    repo = _make_repo(
+        tmp_path,
+        {owner: "services:\n  alias:\n    command: --half\n",
+         orphan: "services:\n  s:\n    runtime: nvidia\n"},
+        "| alias | h | m | fp16 | 1 |\n",
+    )
+    _commit_fixture(repo)
+    tree = _cli(repo, encoding=stdout_encoding)
+    assert _cli(repo, "--as-of", "refs/tags/quant-doc/test", encoding=stdout_encoding) == tree
+    assert tree[0] == 1
+    findings = {item["service"]: item for item in tree[1]["findings"]}
+    assert findings["alias"]["verdict"] == "OK"
+    assert os.fsencode(findings["alias"]["source"].split("/")[2]) == b"owner-\xff"
+    assert findings[orphan]["verdict"] == "ORPHAN-SERVICE"
+    assert os.fsencode(findings[orphan]["service"]) == b"owner-\xfe"
+
+
+@pytest.mark.parametrize("encoding", ["utf-8", "cp1252"])
+def test_cli_json_caractere_hors_cp1252(tmp_path: Path, encoding: str) -> None:
+    repo = _make_repo(tmp_path, {}, "| service-😀 | h | m | fp16 | 1 |\n")
+    code, result = _cli(repo, encoding=encoding)
+    assert code == 1
+    assert result["findings"][0]["service"] == "service-😀"
