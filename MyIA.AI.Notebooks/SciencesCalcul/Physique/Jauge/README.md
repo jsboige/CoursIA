@@ -27,7 +27,7 @@ Le principe [« Choisir sa vitesse de lecture »](https://github.com/jsboige/Cou
 
 ## Approfondissements — Master et Recherche
 
-La sous-série n'a pas de palier lettré. Ses approfondissements sont des sections des carnets.
+Un seul palier lettré, 03b, prolonge Jauge-03 dans son propre carnet ; les autres approfondissements sont des sections des carnets.
 
 ### Autour de 03 : la boucle de Wilson hors du réseau
 
