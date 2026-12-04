@@ -211,13 +211,11 @@ def run_per_pair(args, organ, reg_path, repo_root):
     # le fichier legacy.
     pairs_head = load_registry(reg_path)
 
-    # Entree sans second cote (#27098) : ce mode retourne avant la garde de
-    # schema du mode fleet-wide. Sans la sienne, `check_pair` leverait un
-    # ValueError en traceback sur la premiere entree fautive ; le meme
-    # message est dit ici en SCHEMA ERROR, rc 2.
-    errs = [e for pp in pairs_head for e in organ.twin_parity_base.erreurs_cotes(pp)]
-    if errs:
-        for e in errs:
+    # Meme garde partagee que les modes fleet-wide : valide les champs
+    # structurels et les cotes declares avant toute classification.
+    schema_errs = _garde_schema(organ, pairs_head)
+    if schema_errs:
+        for e in schema_errs:
             print(f"SCHEMA ERROR: {e}", file=sys.stderr)
         return 2
 
