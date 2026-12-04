@@ -91,7 +91,7 @@ Chaque marche ci-dessous descend vers le carnet de tête de sa sous-série ; en 
 
 | Sous-série | Ce qu'on y redescend | Carnets |
 |---|---|---|
-| [`ICT-08-ValenceFieldsAndAnimats/`](ICT-08-ValenceFieldsAndAnimats/ICT-12-ValenceFieldsAndAnimats-Python.ipynb) | Champs de valence et animats — les rôles de la scène actantielle de Thom cessent d'être des correspondances nommées et deviennent des grandeurs mesurées, puis apprises, incarnées, inhibées, et enfin valorisées par l'information | ICT-12, 12b, 12c, 12d, 12e |
+| [capstone `ICT-08`](ICT-08-DissociationSaillancePregnance-Python.ipynb) → [`ICT-08-ValenceFieldsAndAnimats/`](ICT-08-ValenceFieldsAndAnimats/ICT-12-ValenceFieldsAndAnimats-Python.ipynb) | Champs de valence et animats — les rôles de la scène actantielle de Thom cessent d'être des correspondances nommées et deviennent des grandeurs mesurées, puis apprises, incarnées, inhibées, et enfin valorisées par l'information | 08 (capstone), ICT-12, 12b, 12c, 12d, 12e |
 | [`ICT-15-IntegratedComplexity/`](ICT-15-IntegratedComplexity/ICT-15-IntegratedComplexity-Python.ipynb) | La convergence Φ/F/K sur le banc cross-substrat, puis ses obstructions : sensibilité, méta-proxy, cochaîne de Čech, nerf simplicial, recollement des macrocells | ICT-15, puis 15b à 15l |
 | [`ICT-17-EpsilonMachine/`](ICT-17-EpsilonMachine/ICT-17-EpsilonMachine-Python.ipynb) | L'$\epsilon$-machine de Crutchfield et ses instruments d'inspection — les états causaux et la complexité statistique contre Hoel, leur chute mesurée au moment du grokking, puis la lecture directe des représentations internes du réseau par sonde et patching (TorchLens) | ICT-17, 17b, 17c |
 
