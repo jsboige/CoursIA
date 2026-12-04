@@ -4647,3 +4647,94 @@ def test_a_readable_diff_is_never_re_fetched(monkeypatch):
     monkeypatch.setattr(perim, "_run_gh_rc", fake_run_gh_rc)
     assert perim._pr_diff_text(22341) == "diff --git a/z b/z\n"
     assert len(calls) == 1
+
+
+def _verdict_30267(body):
+    files = [{'path': f'f{i}.py', 'additions': 1, 'deletions': 0} for i in range(5)]
+    items = [{'kind': 'PR body', 'author': 'a', 'source': 'body', 'body': body}]
+    candidats, _ = select_candidates(items, n_files=len(files))
+    blocs, signaux = [], []
+    for c in candidats:
+        for problem in check_assertion(files, c.text, block=c.block, body_hint=c.body_text):
+            (blocs if c.blocking and not is_downgradable_mismatch(c, problem) else signaux).append(problem)
+    return candidats, blocs, signaux
+
+
+def test_30267_hors_perimetre_ne_bloque_pas():
+    candidats, blocs, _ = _verdict_30267('## Hors périmètre\nNe renomme pas 2114 fichiers.\n')
+    assert candidats == [] and blocs == []
+
+
+def test_30267_hors_perimetre_ne_valide_pas_compte_errone():
+    candidats, blocs, signaux = _verdict_30267('## Périmètre\n4 fichiers modifiés.\n\n## Hors périmètre\n5 fichiers exclus.\n')
+    assert [c.text for c in candidats] == ['4 fichiers modifiés.']
+    assert blocs and not signaux
+
+
+@pytest.mark.parametrize('titre', ['Hors périmètre', 'Hors perimetre', 'Hors scope', 'Out of scope', 'Out-of-scope', 'Excluded from scope', 'Outside the scope'])
+def test_30267_sections_sous_titres_et_fin(titre):
+    body = f'## {titre}\n2114 fichiers exclus.\n### Détails\n7 fichiers hors sujet.\n## Périmètre\n4 fichiers modifiés.\n'
+    candidats, blocs, _ = _verdict_30267(body)
+    assert [c.text for c in candidats] == ['4 fichiers modifiés.']
+    assert blocs
+
+
+def test_30267_titres_fictifs_dans_fence_et_retour_hierarchique():
+    body = '```md\n## Hors périmètre\n```\n4 fichiers modifiés.\n## Hors périmètre\n5 fichiers exclus.\n### Périmètre\n5 fichiers exclus encore.\n# Suite\n3 fichiers modifiés.\n'
+    candidats, blocs, _ = _verdict_30267(body)
+    assert [c.text for c in candidats] == ['4 fichiers modifiés.', '3 fichiers modifiés.']
+    assert len(blocs) == 2
+
+
+def test_30267_titre_setext():
+    candidats, blocs, _ = _verdict_30267('Hors périmètre\n---------------\n2114 fichiers exclus.\n\nPérimètre\n----------\n4 fichiers modifiés.\n')
+    assert [c.text for c in candidats] == ['4 fichiers modifiés.']
+    assert blocs
+
+
+def test_30267_separateur_apres_item_ne_rouvre_pas_perimetre():
+    body = '## Hors périmètre\n- premier point\n---\n- 5 fichiers exclus\n## Périmètre\n4 fichiers modifiés.\n'
+    candidats, blocs, signaux = _verdict_30267(body)
+    assert [c.text for c in candidats] == ['4 fichiers modifiés.']
+    assert blocs and not signaux
+
+
+@pytest.mark.parametrize('body', [
+    '<!--\n## Hors périmètre\n-->\n\n4 fichiers modifiés.',
+    '    Hors périmètre\n---\n\n4 fichiers modifiés.',
+    '\tHors périmètre\n---\n\n4 fichiers modifiés.',
+])
+def test_30267_titre_litteral_ne_masque_pas_assertion(body):
+    candidats, blocs, _ = _verdict_30267(body)
+    assert any(c.text == '4 fichiers modifiés.' for c in candidats)
+    assert blocs
+
+
+def test_30267_titre_avec_commentaire_ferme_rend_assertion_visible():
+    body = '## Hors périmètre\n2114 fichiers exclus.\n\n## Périmètre <!-- note -->\n4 fichiers modifiés.\n'
+    candidats, blocs, _ = _verdict_30267(body)
+    assert [c.text for c in candidats] == ['4 fichiers modifiés.']
+    assert blocs
+
+
+def test_30267_commentaire_cite_inline_nouvre_pas_bloc():
+    body = 'Référence de syntaxe `<!--`.\n\n## Hors périmètre\n2114 fichiers exclus.\n'
+    candidats, blocs, _ = _verdict_30267(body)
+    assert candidats == [] and not blocs
+
+
+@pytest.mark.parametrize('body', [
+    'Juste une mention du\nHors périmètre\n---\n\n4 fichiers modifiés.',
+    '<pre>\n## Hors périmètre\n</pre>\n\n4 fichiers modifiés.',
+    '<script>\n## Hors périmètre\n</script>\n\n4 fichiers modifiés.',
+])
+def test_30267_setext_multiligne_ou_html_litteral(body):
+    candidats, blocs, _ = _verdict_30267(body)
+    assert any(c.text == '4 fichiers modifiés.' for c in candidats)
+    assert blocs
+
+
+def test_30267_lignes_cr_preservent_indice():
+    from check_pr_perimeter import _extract_line_candidates
+    texte = "## Hors périmètre\r2114 fichiers exclus.\r## Périmètre\r4 fichiers modifiés."
+    assert _extract_line_candidates(texte) == [(3, "4 fichiers modifiés.")]
