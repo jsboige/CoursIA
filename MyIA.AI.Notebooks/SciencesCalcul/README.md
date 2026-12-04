@@ -6,11 +6,11 @@ pagetitle: "Sciences et calcul"
 
 # Sciences et calcul
 
-Comment passer d'une question scientifique à un calcul que l'on peut contrôler ? Ce parcours rassemble quatre portes d'entrée : les mathématiques construisent des objets et des méthodes ; la physique et la biologie proposent des modèles de phénomènes ; les sciences de l'information étudient ce qu'une machine peut représenter, transmettre et calculer. Les disciplines restent distinctes : un calcul exact, une simulation et une preuve ne répondent pas nécessairement à la même question.
+Comment passer d'une question scientifique à un calcul que l'on peut contrôler ? Ce parcours rassemble cinq portes d'entrée : les mathématiques construisent des objets et des méthodes ; la physique et la biologie proposent des modèles de phénomènes ; les sciences de l'information étudient ce qu'une machine peut représenter, transmettre et calculer ; le droit apporte des règles écrites, dont la formalisation mesure ce que la mécanisation peut trouver — et ce qu'elle ne peut pas décider. Les disciplines restent distinctes : un calcul exact, une simulation et une preuve ne répondent pas nécessairement à la même question.
 
 ## Comment lire ce README
 
-Choisissez une discipline et ouvrez sa première étape. Les parcours sont indépendants : revenez ensuite aux rapprochements proposés dans les approfondissements. La [carte Sciences et calcul](../../sciences-et-calcul.qmd) présente les quatre entrées et leurs prérequis.
+Choisissez une discipline et ouvrez sa première étape. Les parcours sont indépendants : revenez ensuite aux rapprochements proposés dans les approfondissements. La [carte Sciences et calcul](index.qmd) présente les cinq entrées et leurs prérequis.
 
 ## Choisir son entrée
 
@@ -20,6 +20,7 @@ Choisissez une discipline et ouvrez sa première étape. Les parcours sont indé
 | **Physique** | Lois de conservation, symétries, intégrales et information quantique : confronter un modèle à un calcul et à ses limites. | Python et calcul différentiel pour débuter ; algèbre linéaire ou mécanique selon la branche. | [Parcours Physique](../Physique/README.md), puis [équation de Burgers et volumes finis](../Physique/Numerique/Numerique-01-Burgers-Volumes-Finis-Python.ipynb). |
 | **Biologie** | Croissance des populations, épidémies et structures moléculaires : contrôler un modèle du vivant par une référence indépendante. | Python et équations différentielles pour les dynamiques ; géométrie spatiale pour les structures. | [Bio & Médecine](Biologie/README.md), puis [populations et épidémies](Biologie/Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb). |
 | **Information et calcul** | Entropie, compression, canaux bruités, automates et complexité : mesurer l'information et le coût des opérations. | Python et probabilités élémentaires pour l'entrée par l'entropie. | [Information et calcul](../InformationCalcul/README.md), puis [entropie et information mutuelle](../InformationCalcul/InformationTheory/InformationTheory-01-Entropie-Et-Information-Mutuelle.ipynb). |
+| **Droit** | Règles écrites traduites en hypothèses déclarées : frontières de conformité, chaînes maximales et témoins — et la frontière où l'interprétation, qui n'est pas un calcul, commence. | Python et logique élémentaire. | [Droit](Droit/README.md), pilote de la recette [#29888](https://github.com/jsboige/CoursIA/issues/29888), puis [successions de CDD, recherche bornée](Droit/Droit-01-Successions-CDD-Recherche-Bornee-Python.ipynb). |
 
 ## Approfondissements — relier les parcours
 

@@ -1,6 +1,6 @@
 # Claude Code Extension Points
 
-> REFERENCE — vivante — dernière révision 2026-11-30
+> REFERENCE — vivante — dernière révision 2026-12-03
 
 ## Agents (`.claude/agents/`)
 
@@ -47,12 +47,14 @@ Agents are auto-discovered by Claude Code. Each has YAML frontmatter with model,
 
 **Auto-chargées à chaque session, sauf celles portant un frontmatter `paths:`** (voir [CLAUDE.md §Règles modulaires](../../CLAUDE.md)) — leur contenu est déjà en contexte pour un agent en cours de travail. Cet inventaire sert à qui lit le dépôt sans session active, ou cherche quelle règle porte quel sujet.
 
+**Troisième mode, depuis #29600 : le pointeur.** Une règle dont le corps ne sert qu'à un rôle garde un fichier court dans `.claude/rules/` — le pointeur, auto-chargé, qui dit quand charger le corps — et son corps vit dans un skill `.claude/skills/<nom>/SKILL.md`, chargé par ce rôle. Le pointeur garde le nom de fichier dans l'inventaire ci-dessous, donc les liens vers l'ancienne règle continuent de résoudre.
+
 Cet inventaire est **gardé** par `scripts/ci/check_rule_inventory.py` : toute règle présente sur disque doit figurer dans la table ci-dessous, toute règle path-gatée doit être annoncée dans le bloc « Règles modulaires » du `CLAUDE.md`, et aucune entrée ne doit pointer vers une règle absente du disque.
 
 | Règle | Ce qu'elle porte |
 |---|---|
 | `git-workflow` | branches, messages de commit, périmètre force-push, scan de branche orpheline |
-| `pr-review-discipline` | critères CHANGES_REQUESTED §A-H (composites, Lean, ML multi-seed, notebooks, docs, audit, QC, SOTA) |
+| `pr-review-discipline` | **pointeur** : corps dans le skill `/pr-review` — critères CHANGES_REQUESTED §A-I (composites, Lean, ML multi-seed, notebooks, docs, audit, QC, SOTA, organe neuf), verdict et marqueurs, lecture des checks à la source |
 | `anti-regression` | patterns red-flag, protocole avant suppression de preuve/implémentation |
 | `notebook-conventions` | structure, exécution kernel, C.1-C.5 |
 | `exercise-example-labeling` | classification par contenu, fin du flip-flop exercice/exemple |
@@ -68,7 +70,7 @@ Cet inventaire est **gardé** par `scripts/ci/check_rule_inventory.py` : toute r
 | `audit-reassessment` · `audit-cross-source-distillation` | protocole 4 étapes, sortie = dashboard/issue jamais un fichier |
 | `verify-before-claiming` | G.1, firsthand avant tout claim |
 | `coordinator-discipline` | R1-R7 ai-01 (merge actif, no languishing, lanes indépendantes, jamais sanctionner l'idle, steer qui atteint, adjoint, registre re-parcouru des arbitrages user) |
-| `proactive-coordination` | plancher 1 PR/wakeup, pool global, picker, never-idle, L721/L740/L898 |
+| `proactive-coordination` | **pointeur** : corps dans le skill `/proactive-coordination` — plancher multi-grain, pool global et tapis, variété, never-idle, leçons L721/L740/L898/L1356 |
 | `user-blocker-signaling` | anti-dilution des bloqueurs user |
 | `harness-hygiene` | 3 tiers harnais / docs / dashboard |
 | `bibliography-hygiene` | publications utilisées archivées sur le GDrive canonique, jamais dans Git |
@@ -77,7 +79,7 @@ Cet inventaire est **gardé** par `scripts/ci/check_rule_inventory.py` : toute r
 | `three-exercises-per-notebook` | richesse pédagogique |
 | `sota-not-workaround` | 5 verdicts, checklist 6 axes INTRINSIC, Prong B |
 | `readme-french-first` | français d'abord, anglais préservé en `.en.md` |
-| `variation-protocol` | tag `Grain:`, gates G-VAR-1/2/3, merge-gate |
+| `variation-protocol` | **pointeur** : corps dans le skill `/variation-protocol` — tag `Grain:` (format gardé dans le pointeur), litmus TIER, énumération GENRE, gates G-VAR-1/2/3, merge-gate coordinateur |
 | `lane-claim-protocol` | claim = commentaire d'issue, `paths:`, anti-collision cross-lane |
 | `cell-interpretation-ordering` | ancrage sémantique des cellules d'interprétation |
 | `consecutive-code-cells` | cellules de code consécutives : markdown intermédiaire ou fusion (advisory) |

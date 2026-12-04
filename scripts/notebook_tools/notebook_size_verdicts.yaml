@@ -1,0 +1,3 @@
+# Written dispositions for notebooks classified by notebook_size_census.py.
+# Use one of: garde (reason), decoupe (PR reference), fusion (PR reference), etoffe (PR reference).
+verdicts: {}
