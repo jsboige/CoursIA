@@ -20,6 +20,7 @@ monkeypatched verifier that raises — no real Lean build is spawned.
 from __future__ import annotations
 
 import sys
+import types
 from pathlib import Path
 from unittest import mock
 
@@ -95,7 +96,29 @@ def test_sweep_never_raises_on_missing_files(tmp_path: Path) -> None:
 # --- get_goal_state try/finally (root cause) ------------------------------
 
 
-def test_get_goal_state_cleans_probe_when_verifier_raises(tmp_path: Path) -> None:
+def _verifier_stub(verifier: mock.Mock) -> types.ModuleType:
+    """Fake ``prover.verifier`` whose ``get_verifier`` returns ``verifier``.
+
+    The real ``prover.verifier`` imports ``prover.config``, which imports
+    ``agent_framework_openai``: on a bare runner it cannot be imported, and
+    ``mock.patch("prover.verifier.get_verifier")`` then dies with
+    ``AttributeError: module 'prover' has no attribute 'verifier'``
+    (``pkgutil.resolve_name`` imports the longest dotted prefix it can and
+    walks the rest with ``getattr`` only). That ``AttributeError`` is not the
+    ``ModuleNotFoundError`` the conftest hermeticity guard reclassifies as a
+    skip, so the test fails instead of running. Installing the fake module in
+    ``sys.modules`` makes the test independent of the LLM stack -- the idiom
+    already used by ``test_probe_verdict_absence.py`` and
+    ``test_prover_persist_organ_refused.py`` (#25366, run of 2026-12-04).
+    """
+    stub = types.ModuleType("prover.verifier")
+    stub.get_verifier = lambda project_dir=None: verifier
+    return stub
+
+
+def test_get_goal_state_cleans_probe_when_verifier_raises(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     """Root cause: a verifier crash must not strand the probe file."""
     target = tmp_path / "ConwayDemo.lean"
     target.write_text(
@@ -107,9 +130,11 @@ def test_get_goal_state_cleans_probe_when_verifier_raises(tmp_path: Path) -> Non
     fake_verifier = mock.Mock()
     fake_verifier.verify_project_file.side_effect = RuntimeError("kernel died")
 
-    with mock.patch("prover.verifier.get_verifier", return_value=fake_verifier):
-        with pytest.raises(RuntimeError, match="kernel died"):
-            get_goal_state(str(target), sorry_line=2)
+    monkeypatch.setitem(
+        sys.modules, "prover.verifier", _verifier_stub(fake_verifier)
+    )
+    with pytest.raises(RuntimeError, match="kernel died"):
+        get_goal_state(str(target), sorry_line=2)
 
     assert not probe.exists(), (
         "C4 regression: the GoalExtract probe survived a verifier crash"
@@ -117,7 +142,7 @@ def test_get_goal_state_cleans_probe_when_verifier_raises(tmp_path: Path) -> Non
 
 
 def test_get_goal_state_cleans_probe_on_exception_no_target_write(
-    tmp_path: Path,
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """The probe write itself failing must not leave a partial file either.
 
@@ -136,11 +161,11 @@ def test_get_goal_state_cleans_probe_on_exception_no_target_write(
     fake_verifier = mock.Mock()
     fake_verifier.verify_project_file.side_effect = _boom
 
-    with mock.patch(
-        "prover.verifier.get_verifier", return_value=fake_verifier
-    ):
-        with pytest.raises(RuntimeError, match="subprocess spawn failed"):
-            get_goal_state(str(target), sorry_line=2)
+    monkeypatch.setitem(
+        sys.modules, "prover.verifier", _verifier_stub(fake_verifier)
+    )
+    with pytest.raises(RuntimeError, match="subprocess spawn failed"):
+        get_goal_state(str(target), sorry_line=2)
 
     probe = tmp_path / "_GoalExtract.lean"
     assert not probe.exists()
