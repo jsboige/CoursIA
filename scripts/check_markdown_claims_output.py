@@ -345,7 +345,30 @@ _VERSION_PREFIX_RE = re.compile(
 _SECTION_REF_PREFIX_RE = re.compile(
     r"(?i)(?:\b(?:section|sous[- ]?section|chapitre|chapter|annexe|appendix|"
     r"partie|part|module|unite|unit|etape|legon|lesson|titre|semaine|week|"
-    r"tranche|volet)\b|§)\s*$"
+    r"tranche|volet|"
+    # #24289 : bibliographic pointers. A theorem, definition, remark,
+    # proposition, corollary, lemma, figure, equation, exercise, algorithm
+    # or table number names a PLACE in the document, never a measured value
+    # -- same structural status as a section. Measured on GameTheory/**
+    # (2026-12-03): every such finding in the corpus was a false positive
+    # ("Th. 12.1", "Definition 10.2", "Rem. 11.1", "Fig. 10.9",
+    # "lemme 3.6", "exercice 7.5"). The abbreviated forms are real, hence
+    # the short tokens and the optional dot.
+    # "exemple"/"example" is deliberately ABSENT: "par exemple 0,5" is an
+    # everyday French way to state a VALUE, not a pointer to "Example 0.5"
+    # (measured on Coalitions-03: the token swallowed a real quota claim).
+    r"th[eé]or[eè]me|theorem|thm|th|"
+    r"d[ée]finition|definition|def|d[ée]f|"
+    r"remarque|remark|rem|"
+    r"proposition|prop|"
+    r"corollaire|corollary|cor|"
+    r"lemme|lemma|lem|"
+    r"figure|fig|"
+    r"[ée]quation|equation|eq|"
+    r"exercice|exercise|"
+    r"algorithme|algorithm|algo|"
+    r"tableau|table"
+    r")\b\.?|§)\s*$"
 )
 
 

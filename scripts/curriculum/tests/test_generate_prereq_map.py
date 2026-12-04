@@ -577,6 +577,111 @@ class TestInterSeriesSection:
         assert "### Notions qui relient les séries" in section
 
 
+class TestInterSeriesSource:
+    """La carte des liens : deux styles d'arete, aucune direction inventee, rien si vide."""
+
+    @staticmethod
+    def _taxonomie():
+        search = _series_declaring(
+            "search",
+            [_cited("bfs", "Recherche en largeur (BFS)", [("Planners/nb03.ipynb", "cell-10")])],
+            ["Search/nb01.ipynb"],
+            name="Search",
+        )
+        planners = _series_declaring(
+            "planners", [_concept("p1", [], [])], ["Planners/nb03.ipynb"], name="Planners"
+        )
+        return [search, planners]
+
+    def test_aucun_lien_ne_dessine_rien(self):
+        """Une section sans arete ne porte pas de diagramme vide (il se lirait casse)."""
+        series_list = self._taxonomie()
+        display = gpm.series_display(series_list)
+        assert gpm.inter_series_source(series_list, [], [], display) == ""
+
+    def test_un_pont_de_notion_dessine_un_trait_sans_fleche(self):
+        series_list = self._taxonomie()
+        by_id, _by_path = _index(series_list)
+        bridges = gpm.derive_notion_bridges(series_list, by_id)
+        source = gpm.inter_series_source(
+            series_list, [], bridges, gpm.series_display(series_list)
+        )
+        assert source.startswith("flowchart ")
+        assert "Recherche en largeur (BFS)" in source
+        assert '---|"' in source
+        # Un pont de notion ne porte pas de direction : ni fleche pleine, ni pointee.
+        assert "-->" not in source
+        assert "-.->" not in source
+
+    def test_deux_ponts_reciproques_ne_font_qu_une_ligne(self):
+        series_list = self._taxonomie()
+        display = gpm.series_display(series_list)
+        bridges = [
+            {"kind": "alignement", "notion": "Prime de risque", "from_key": "planners", "to_key": "search"},
+            {"kind": "alignement", "notion": "Prime de risque", "from_key": "search", "to_key": "planners"},
+        ]
+        source = gpm.inter_series_source(series_list, [], bridges, display)
+        assert source.count('---|"') == 1
+
+    def test_plusieurs_notions_sur_une_paire_donnent_un_compte(self):
+        series_list = self._taxonomie()
+        display = gpm.series_display(series_list)
+        bridges = [
+            {"kind": "alignement", "notion": notion, "from_key": "search", "to_key": "planners"}
+            for notion in ("A", "B", "C")
+        ]
+        source = gpm.inter_series_source(series_list, [], bridges, display)
+        assert '|"3 notions"|' in source
+        assert '|"A"|' not in source
+
+    def test_un_prerequis_inter_series_garde_sa_fleche(self):
+        series_list = self._taxonomie()
+        display = gpm.series_display(series_list)
+        cross = [
+            {
+                "from": "Search/nb01.ipynb",
+                "to": "Planners/nb03.ipynb",
+                "concept": "Concept p1",
+                "needed_by": "Concept search",
+            }
+        ]
+        source = gpm.inter_series_source(series_list, cross, [], display)
+        assert '-.->|"Concept p1"|' in source
+        assert '---|"' not in source
+
+    def test_une_parenthese_dans_l_etiquette_est_quotee(self):
+        """Mesure du 2026-12-03 : une parenthese non quotee casse le parse mermaid."""
+        series_list = self._taxonomie()
+        display = gpm.series_display(series_list)
+        bridges = [
+            {
+                "kind": "alignement",
+                "notion": "Ordonnancement (Job-Shop)",
+                "from_key": "search",
+                "to_key": "planners",
+            }
+        ]
+        source = gpm.inter_series_source(series_list, [], bridges, display)
+        assert '|"Ordonnancement (Job-Shop)"|' in source
+
+    def test_un_libelle_long_est_raccourci_sur_un_mot(self):
+        """Deux libelles longs se chevauchaient au rendu : la carte les borne."""
+        notions = ["Insatisfiabilité comme preuve d'impossibilité"]
+        assert gpm._short(notions[0]) == "Insatisfiabilité comme preuve…"
+        assert gpm._short("Court") == "Court"
+
+    def test_une_notion_a_diese_est_neutralisee(self):
+        """`#` ouvre une entite mermaid : l'etiquette le remplace au lieu de casser le rendu."""
+        series_list = self._taxonomie()
+        display = gpm.series_display(series_list)
+        bridges = [
+            {"kind": "citation", "notion": "LC#12 tri", "from_key": "search", "to_key": "planners"}
+        ]
+        source = gpm.inter_series_source(series_list, [], bridges, display)
+        assert "LC♯12 tri" in source
+        assert "LC#12" not in source
+
+
 class TestCorpusActuel:
     """Le corpus commite : le critere d'acceptance de #27556, lu sur la donnee.
 

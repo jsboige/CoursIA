@@ -305,6 +305,111 @@ def series_display(series_list: list[dict]) -> dict[str, str]:
     }
 
 
+def series_of_paths(series_list: list[dict]) -> dict[str, str]:
+    """Chemin de carnet -> clé de la série qui le déclare.
+
+    Une arête inter-séries est dérivée sur des chemins de carnets ; la carte, elle,
+    se dessine par série. Le premier déclarant gagne, l'ordre de `series_list`
+    étant stable, pour que deux séries qui citent le même carnet ne fassent pas
+    osciller la page.
+    """
+    mapping: dict[str, str] = {}
+    for series in series_list:
+        for entry in tree_notebooks(series):
+            path = entry["repository_path"].replace("\\", "/")
+            mapping.setdefault(path, series["key"])
+    return mapping
+
+
+def _short(text: str, limit: int = 34) -> str:
+    """Raccourcit une étiquette à un mot près : un libellé de notion peut faire 60 c.
+
+    Mesuré au rendu (2026-12-03) : deux libellés longs sur des arêtes voisines se
+    chevauchent, et la ligne du graphe devient illisible bien avant de déborder.
+    Les tables sous la carte portent le libellé entier — la carte n'a besoin que
+    d'identifier la notion.
+    """
+    text = str(text)
+    if len(text) <= limit:
+        return text
+    cut = text[:limit].rsplit(" ", 1)[0].rstrip(",;:")
+    return f"{cut}…"
+
+
+def _edge_label(notions: list[str], plural: str) -> str:
+    """Étiquette d'arête, QUOTÉE : une parenthèse non quotée casse le parse mermaid.
+
+    Mesuré le 2026-12-03 contre le moteur (mermaid 10.9.1) : `A ---|Ordonnancement
+    d'atelier (Job-Shop)| B` lève « Parse error » — la parenthèse ouvrante y est lue
+    comme une forme de nœud — alors que la même étiquette entre guillemets passe.
+    Les étiquettes de nœuds sont déjà quotées ; celle de l'arête l'est ici.
+    """
+    if len(notions) == 1:
+        return esc_label(_short(notions[0]))
+    return esc_label(f"{len(notions)} {plural}")
+
+
+def inter_series_source(
+    series_list: list[dict],
+    cross: list[dict],
+    bridges: list[dict],
+    display: dict[str, str],
+) -> str:
+    """Carte des liens inter-séries : flèche pointillée = prérequis, trait plein = notion.
+
+    Deux relations distinctes, deux styles : `cross` porte les prérequis dont la
+    notion appartient à une autre série (`derive_edges`), `bridges` les notions
+    citées ou alignées de part et d'autre (`derive_notion_bridges`). Aucune n'est
+    déduite de l'autre — c'est la leçon du 28/11, où la carte publiait un zéro de
+    prérequis comme si c'était un zéro de liens.
+
+    Le prérequis garde sa flèche : il se lit « A exige une notion de B ». Les ponts
+    de notion se dessinent **sans direction** : deux séries qui se citent
+    mutuellement ne sont pas deux flèches opposées, c'est une notion partagée. Le
+    sens déclaré (qui cite qui, qui aligne quoi) reste dans les tables en dessous.
+
+    Rend la chaîne vide quand il n'y a rien à dessiner : une section sans arête
+    ne porte pas de diagramme vide, qui se lirait comme un rendu cassé.
+    """
+    by_path = series_of_paths(series_list)
+    needs: dict[tuple[str, str], list[str]] = {}
+    shared: dict[tuple[str, str], list[str]] = {}
+    for edge in cross:
+        source = by_path.get(str(edge["from"]).replace("\\", "/"))
+        target = by_path.get(str(edge["to"]).replace("\\", "/"))
+        if not source or not target or source == target:
+            continue
+        needs.setdefault((source, target), []).append(edge["concept"])
+    for bridge in bridges:
+        source, target = bridge.get("from_key") or "", bridge.get("to_key") or ""
+        if not source or not target or source == target:
+            continue
+        shared.setdefault(tuple(sorted((source, target))), []).append(bridge["notion"])
+
+    if not needs and not shared:
+        return ""
+
+    ordered = sorted(set(needs) | set(shared))
+    keys: list[str] = []
+    for source, target in ordered:
+        for key in (source, target):
+            if key not in keys:
+                keys.append(key)
+    direction = flowchart_direction(keys, list(ordered))
+
+    node_id: dict[str, str] = {key: f"s{index}" for index, key in enumerate(keys)}
+    lines = [f"flowchart {direction}"]
+    for key in keys:
+        lines.append(f'    {node_id[key]}["{esc_label(display.get(key, key))}"]')
+    for (source, target), notions in sorted(needs.items()):
+        label = _edge_label(notions, "prérequis")
+        lines.append(f'    {node_id[source]} -.->|"{label}"| {node_id[target]}')
+    for (source, target), notions in sorted(shared.items()):
+        label = _edge_label(notions, "notions")
+        lines.append(f'    {node_id[source]} ---|"{label}"| {node_id[target]}')
+    return "\n".join(lines)
+
+
 def inter_series_section(
     series_list: list[dict],
     cross: list[dict],
@@ -326,6 +431,18 @@ def inter_series_section(
         "une autre série (une arête), ou une **notion** enseignée ou alignée de part et\n"
         "d'autre (un pont de notion). Le compte suit la taxonomie, pas un dessin.\n",
     ]
+
+    graph = inter_series_source(series_list, cross, bridges, display)
+    if graph:
+        parts.append(
+            "### Carte des liens inter-séries\n"
+            "\n"
+            "Une flèche pointillée est un prérequis dont la notion appartient à une autre\n"
+            "série ; un trait plein relie deux séries qui partagent une notion citée ou\n"
+            "alignée. Les deux se mesurent à la génération, sur la taxonomie seule.\n"
+            "\n"
+            "```{mermaid}\n" + graph + "\n```\n"
+        )
 
     parts.append("### Arêtes de prérequis inter-séries\n")
     if cross:
