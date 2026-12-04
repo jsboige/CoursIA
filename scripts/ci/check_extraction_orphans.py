@@ -233,9 +233,18 @@ def is_historical_record(path: str) -> bool:
     Physique, #28764) : les fixtures figes sous `scripts/tests/fixtures/` et
     l'organe + son test -- qui nomment un sous-arbre source qui doit le rester
     -- ne sont pas des consommateurs vivants non plus.
+
+    Un `*REALLOCATION.md` (mesure du deplacement LINEAR, #30452) est le même
+    objet que le rename-ledger : sa colonne `Carnet` nomme chaque carnet par
+    son chemin d'AVANT, la colonne `Destination` porte le chemin d'apres.
+    Signaler ses lignes des que le deplacement qu'il planifie est execute
+    reviendrait a exiger qu'il cesse de dire ce qu'il a deplace -- c'est
+    l'historique du registre, pas une reference pendante.
     """
     name = posixpath.basename(path)
     if "rename-ledger" in name:
+        return True
+    if "REALLOCATION" in name:
         return True
     if "fixtures" in path.split("/") and "snapshot" in name:
         return True
@@ -286,7 +295,8 @@ def needles_for(removed: str, consumer: str, resolver) -> list[tuple[str, str]]:
 
 def occurrence_uncovered(blob: str, needle: str, consumer_dir: str,
                          tree_files: set[str], require_link: bool = False,
-                         notebooks_relative: bool = False) -> bool:
+                         notebooks_relative: bool = False,
+                         live_tails: set[str] | None = None) -> bool:
     """Vrai si AU MOINS une occurrence de `needle` n'est pas couverte.
 
     Une occurrence est COUVERTE quand son token -- l'aiguille etendue vers
@@ -309,6 +319,22 @@ def occurrence_uncovered(blob: str, needle: str, consumer_dir: str,
     sont relatives a la racine des carnets (baseline de navigation,
     registres de jumeaux). SEUL cas ou une occurrence peut en outre
     resoudre sous MyIA.AI.Notebooks/ (classe 1, revue #30049).
+
+    live_tails (forme `tail` seule) : les deux derniers segments d'un chemin
+    designent le FICHIER, pas son parent. Une citation qui nomme un fichier
+    du lac (`Linear/DimensionFinie.lean`) reste exacte quand le lac entier
+    demenage : le token ne resout plus depuis le consommateur, mais un blob
+    vivant porte toujours cette queue. Mesure fondatrice (#30452) : la cellule
+    d'exercice du carnet Lean-11c cite ce fichier DU LAC, qui a suivi le lac
+    vers SciencesCalcul ; la signaler exigerait une re-execution Lean pour
+    reformuler une citation que le deplacement n'a pas rendue fausse.
+
+    `live_tails` ne s'applique JAMAIS a un consommateur `notebooks_relative` :
+    dans un registre dont les valeurs sont relatives a la racine des carnets,
+    une valeur dont la cible a demenage est une entree BASELINE PERIMEE, pas
+    une citation qui a suivi son parent -- c'est la classe de defaut que
+    l'organe existe pour attraper (temoin positif
+    `test_baseline_racine_carnets_stale_signalee`).
     """
     start = 0
     while True:
@@ -328,6 +354,9 @@ def occurrence_uncovered(blob: str, needle: str, consumer_dir: str,
                         posixpath.join(consumer_dir, token)) in tree_files)
         if not resolved and notebooks_relative:
             resolved = resolves_under_notebooks_root(token, tree_files)
+        if (not resolved and live_tails is not None and not notebooks_relative
+                and needle in live_tails):
+            resolved = True
         if not resolved:
             return True
         start = j
@@ -611,6 +640,14 @@ def _run(argv: list[str] | None = None) -> int:
 
     basenames = {posixpath.basename(p) for p in removed}
 
+    # Queues vivantes (deux derniers segments) : une forme `tail` est couverte
+    # quand le FICHIER vit encore ailleurs, seul son parent ayant bouge.
+    live_tails: set[str] = set()
+    for p in tree_files:
+        seg = p.split("/")
+        if len(seg) >= 2:
+            live_tails.add("/".join(seg[-2:]))
+
     # Pres election native : le basename est suffixe de TOUTES les formes
     # d'aiguille, donc un consommateur possible contient necessairement l'un
     # des basenames. `git grep -F` scanne l'arbre a la vitesse C et ne rend
@@ -705,7 +742,8 @@ def _run(argv: list[str] | None = None) -> int:
                      and occurrence_uncovered(
                          blob, needle, cdir, tree_files,
                          require_link=(form == "basename"),
-                         notebooks_relative=is_notebooks_relative_consumer(path))]
+                         notebooks_relative=is_notebooks_relative_consumer(path),
+                         live_tails=(live_tails if form == "tail" else None))]
             if forms:
                 findings.append({
                     "consumer": path, "removed": rem,

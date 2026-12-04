@@ -477,5 +477,81 @@ def test_filtre_volume_avant_lecture(tmp_path, monkeypatch):
     assert rc == 0, out["findings"]
 
 
+def test_registre_reallocation_non_signale(tmp_path, monkeypatch):
+    """Un `*REALLOCATION.md` est un registre d'historique comme le
+    rename-ledger : sa colonne `Carnet` nomme les chemins d'AVANT, sa colonne
+    `Destination` les chemins d'apres. Une fois le deplacement execute, ses
+    lignes ne sont pas des liens pendants (#30452, tranche LINEAR). Un
+    consommateur vivant sur le meme chemin reste signale."""
+    repo = tmp_path / "r19"
+    repo.mkdir()
+    _git(repo, "init", "-q")
+    (repo / "serie").mkdir()
+    (repo / "serie" / "A.ipynb").write_text("{}", encoding="utf-8")
+    (repo / "serie" / "REALLOCATION.md").write_text(
+        chr(10).join(["| Carnet | Destination |", "| `A.ipynb` | `new/` |"]),
+        encoding="utf-8")
+    (repo / "tools").mkdir()
+    (repo / "tools" / "base.json").write_text('{"serie/A.ipynb": 1}',
+                                              encoding="utf-8")
+    _commit_all(repo, "base")
+    (repo / "serie" / "new").mkdir()
+    _git(repo, "mv", "serie/A.ipynb", "serie/new/A.ipynb")
+    _commit_all(repo, "move")
+    rc, out = _run(repo, monkeypatch)
+    consumers = {f["consumer"] for f in out["findings"]}
+    assert any(c.endswith("base.json") for c in consumers), out["findings"]
+    assert not any("REALLOCATION" in c for c in consumers), out["findings"]
+    assert rc == 1, out
+
+
+def test_queue_vivante_apres_deplacement_non_signalee(tmp_path, monkeypatch):
+    """Une citation qui nomme un FICHIER du lac par ses deux derniers segments
+    reste exacte quand le lac demenage en bloc : le token ne resout plus
+    depuis le consommateur, mais un blob vivant porte la meme queue. Mesure
+    fondatrice #30452 : `Linear/DimensionFinie.lean` cite dans une cellule du
+    carnet Lean-11c, alors que le lac a suivi vers SciencesCalcul."""
+    repo = tmp_path / "r20"
+    repo.mkdir()
+    _git(repo, "init", "-q")
+    (repo / "serie" / "LINEAR" / "linear_lean" / "Linear").mkdir(parents=True)
+    (repo / "serie" / "LINEAR" / "linear_lean" / "Linear" /
+     "DimensionFinie.lean").write_text("theorem x : True := trivial" + chr(10),
+                                       encoding="utf-8")
+    (repo / "serie" / "N.ipynb").write_text(
+        '{"source": ["ouvre Linear/DimensionFinie.lean dans le lac"]}',
+        encoding="utf-8")
+    _commit_all(repo, "base")
+    (repo / "serie" / "new" / "linear_lean" / "Linear").mkdir(parents=True)
+    _git(repo, "mv", "serie/LINEAR/linear_lean/Linear/DimensionFinie.lean",
+         "serie/new/linear_lean/Linear/DimensionFinie.lean")
+    _commit_all(repo, "move")
+    rc, out = _run(repo, monkeypatch)
+    assert out["findings"] == [], out["findings"]
+    assert rc == 0, out
+
+
+def test_queue_morte_signalee(tmp_path, monkeypatch):
+    """Controle negatif : une queue qui ne vit NULLE PART reste signalee --
+    la regle ne couvre que le fichier qui a suivi son parent."""
+    repo = tmp_path / "r21"
+    repo.mkdir()
+    _git(repo, "init", "-q")
+    (repo / "serie" / "LINEAR" / "linear_lean" / "Linear").mkdir(parents=True)
+    (repo / "serie" / "LINEAR" / "linear_lean" / "Linear" /
+     "Disparu.lean").write_text("x" + chr(10), encoding="utf-8")
+    (repo / "serie" / "N.ipynb").write_text(
+        '{"source": ["ouvre Linear/Disparu.lean dans le lac"]}',
+        encoding="utf-8")
+    _commit_all(repo, "base")
+    (repo / "serie" / "LINEAR" / "linear_lean" / "Linear" /
+     "Disparu.lean").unlink()
+    _commit_all(repo, "drop")
+    rc, out = _run(repo, monkeypatch)
+    consumers = {f["consumer"] for f in out["findings"]}
+    assert any(c.endswith("N.ipynb") for c in consumers), out["findings"]
+    assert rc == 1, out
+
+
 def test_self_test_zero_echec():
     assert mod.self_test() == 0
