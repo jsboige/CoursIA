@@ -1,0 +1,27 @@
+date: '2026-12-04'
+by: myia-po-2026:CoursIA
+python_sha: 63933cb82d813515a30151fb6591a639e8cc2046
+csharp_sha: 8d2b46f8200360a335ca09a50f88d7787f537af6
+content_python_sha: a0adea37a185605720f620fd03d54a53c48db62c954163dd5f06bdce3202fc33
+content_csharp_sha: f377105a8cc71de30dae63b63b4fe1a740cd9e61b7a4aca6fc94e80f74d20737
+reason: >-
+  Re-audit apres correction de derive de contenu sur le jumeau C# (#30458). Le cote
+  C# imprimait en dur "moyenne 1232 km, ecart-type 473 km" (cellule 15, chaine
+  litterale, pas les valeurs calculees) et sa prose (cellules 0, 8, 16, 39) presentait
+  ces valeurs de tirage comme une identite C#/Python, alors que la cellule 11 portait
+  deja la doctrine correcte (cout optimal 7390 km et statut Optimal invariants,
+  calendrier non unique). Mesure : 14 executions de la meme source, trois calendriers
+  distincts (ecart-type 473/419/365 km), tous de somme 7390 km et de statut Optimal.
+  Remede : cellule 15 imprime l'invariant calcule ; cellules 0/8/16/24/39 nomment le
+  calendrier comme un tirage. Audit cellule par cellule du jumeau Python (source) :
+  aucun des trois nombres n'apparait dans une source Python -- ils ne vivent que dans
+  les sorties des cellules 15 et 48 (preuve d'execution), et ses markdown decrivent
+  deja des plages ('~1000-1500 km par equipe', 'Variable'). La doctrine des deux cotes
+  est donc la meme ; l'ecart de blob est la correction d'une auto-contradiction interne
+  au C#, pas une divergence entre jumeaux. parity_level native-both intacte. Blob
+  atteste = HEAD de la PR ; aucune normalisation outillee posterieure (--update en
+  derniere operation, cf #8957). Correction du 05/12 : le tirage a ecart-type 365 km
+  n'avait pas ete relu sur 04/12 ; la mesure du 05/12 (24 resolutions dans une
+  session, cellule 15) a rendu trois calendriers distincts, tous de meme somme
+  optimale et de statut Optimal, ce qui etablit la phrase precedente. Voir 0019 et
+  0020.

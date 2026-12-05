@@ -99,6 +99,22 @@ MIRROR="$BASE/objects-mirror.git"
 MIRROR_REMOTE="${MIRROR_REMOTE:-https://github.com/jsboige/CoursIA.git}"
 MIRROR_REFRESH_EVERY="${MIRROR_REFRESH_EVERY:-300}"
 
+# Alternate par VARIABLE, pas seulement par FICHIER (mesure du 04/12, incident
+# #30381 jambe 1) : le semis et la restauration ecrivent bien
+# `.git/objects/info/alternates`, mais l'etat MESURE des quatre depots de slot en
+# service etait `objects/info` VIDE — depots recrees par `checkout@v4` (remote
+# `[blob:none]`, `promisor=true`), donc sans le fichier que le pool venait de
+# poser. Consequence : chaque job re-materialisait ses blobs par le reseau ; sur
+# la jambe citee, ce transfert a dure 16 min et s'est casse (`RPC failed; curl 92
+# HTTP/2 stream 5`, `early EOF`). `GIT_ALTERNATE_OBJECT_DIRECTORIES` est heritee
+# par run.sh -> Runner.Worker -> etapes du job, donc elle couvre AUSSI un depot
+# que le pool n'a pas cree. Fail-open : miroir absent => variable non posee, le
+# parc se comporte exactement comme avant. Valeur preexistante conservee (append,
+# separateur `:` de git), pour ne pas ecraser un alternate pose par le lanceur.
+if [ -d "$MIRROR/objects" ]; then
+  export GIT_ALTERNATE_OBJECT_DIRECTORIES="$MIRROR/objects${GIT_ALTERNATE_OBJECT_DIRECTORIES:+:$GIT_ALTERNATE_OBJECT_DIRECTORIES}"
+fi
+
 # mirror_refresh — fetch incrementalement le miroir (append-only : les objets sont
 # immuables, les refs se deplacent atomiquement ; les emprunteurs alternates lisent
 # sans verrou). Throttle par horodatage pour que le tick de 30 s du superviseur ne
@@ -165,6 +181,7 @@ if [ -n "${POOL_PROBE:-}" ]; then
     mirror-refresh) mirror_refresh; rc=$?; echo "$(date -Is) PROBE mirror-refresh rc=$rc"; exit $rc ;;
     seed) seed_work probe; rc=$?; echo "$(date -Is) PROBE seed rc=$rc"; exit $rc ;;
     alternates) ensure_alternates "$BASE/probe-warm/CoursIA/CoursIA"; rc=$?; echo "$(date -Is) PROBE alternates rc=$rc"; exit $rc ;;
+    alternate-env) echo "$(date -Is) PROBE alternate-env valeur=${GIT_ALTERNATE_OBJECT_DIRECTORIES:-}"; exit 0 ;;
     *) echo "$(date -Is) PROBE inconnue: $POOL_PROBE"; exit 2 ;;
   esac
 fi
@@ -333,6 +350,12 @@ spawn_slot() { # $1 = slot — bloque jusqu'a la fin du job (ephemere = 1 job)
   RUNNER_TOOL_CACHE="$TOOLCACHE_BASE/slot-$slot"; export RUNNER_TOOL_CACHE
   mkdir -p "$RUNNER_TOOL_CACHE"
   restore_work "$slot"
+  # Visibilite (incident #30381, jambe 1) : l'absence d'alternate etait
+  # SILENCIEUSE — `ensure_alternates` rend 0 sans rien poser quand le miroir
+  # manque, et un depot recree par checkout n'en porte aucun, sans qu'aucune ligne
+  # ne le dise. Une ligne par spawn rend l'etat lisible dans pool.log au lieu
+  # d'etre deduit d'une enquete de deux heures.
+  echo "$(date -Is) slot$slot: alternate-fichier=$([ -s "$dir/_work/CoursIA/CoursIA/.git/objects/info/alternates" ] && echo oui || echo non) alternate-env=$([ -n "${GIT_ALTERNATE_OBJECT_DIRECTORIES:-}" ] && echo oui || echo non)"
   ( cd "$dir" && \
     ./config.sh --url "https://github.com/$REPO" --token "$tok" \
       --labels "coursia-ephemeral,coursia-linux" --ephemeral \
