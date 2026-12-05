@@ -1,0 +1,48 @@
+/-
+  Lac du temoin Poincare — qinz1yang/differential-geometry
+  ========================================================
+
+  Second lake d'enveloppe de l'EPIC #18205 (Pli 1, sub-grain 2). Il porte le
+  seul temoin `Poincare.lean` (et son miroir anglais `Poincare_en.lean`) et
+  declare la meme dependance que `../differential_lean`, au meme tag de
+  release v0.1.3 (commit 7a48598d35109aa99d1cc678e2724c213cdf4ff3).
+
+  Pourquoi deux lacs : l'import `Topology.ThreeManifold.Poincare` clot a
+  lui seul sur 14 197 modules de l'amont, alors que les trois imports de
+  `DifferentialTour.lean` en demandent 443 (mesure du 30/11 sur #29362).
+  Dans un seul lake, `lake build` construisait les 14 198 et la jambe CI ne
+  finissait pas (9 departs pour 0 verdict). Ce lac reste DECLARE au manifeste
+  CI, avec sa jambe suspendue jusqu'au cache du rev epingle (#29362, option A
+  sur l'issue fille #29465).
+
+  Aucune source de l'amont n'est recopiee, aucun fork n'est fait. Le temoin
+  est deplace ici a l'octet identique, non reecrit.
+
+  Le lake reste en Lean v4.33.1 alors que le parc CoursIA est en v4.33.0 :
+  exception documentee, comme pour `differential_lean` — l'amont declare
+  lui-meme `leanprover/lean4:v4.33.1` dans son lean-toolchain.
+
+  Reference : https://github.com/qinz1yang/differential-geometry
+  Licence   : Apache-2.0
+  Issue     : #18205 (EPIC origami geometrie differentielle), #29362
+-/
+
+import Lake
+open Lake DSL
+
+package «differential_poincare_lean» where
+  leanOptions := #[
+    ⟨`pp.unicode.fun, true⟩,
+    ⟨`autoImplicit, false⟩
+  ]
+
+require DifferentialGeometry from git
+  "https://github.com/qinz1yang/differential-geometry" @ "v0.1.3"
+
+@[default_target]
+lean_lib «Poincare» where
+  -- globs incluent le sibling EN (i18n #4980) pour que `lake build` l'elabore
+  -- aussi : sans cela, Poincare_en.lean n'est jamais compile et un Lean CI
+  -- vert est un faux pass (orphan-trap #6749). Meme pattern que
+  -- differential_lean, social_choice_lean_peters et sudoku_lean.
+  globs := #[`Poincare, `Poincare_en]

@@ -84,7 +84,7 @@ bouge pas -- donc l'invariant de fraicheur n'a pas d'objet. Mais la
 resolution par nom de fichier de l'invariant inverse confond alors la source
 amont avec un fichier du depot de MEME nom (mesure : la source amont
 ``DifferentialGeometry/Topology/ThreeManifold/Poincare.lean`` et le temoin
-``differential_lean/Poincare.lean`` du depot), ce qui produit un rouge sans
+``differential_poincare_lean/Poincare.lean`` du depot), ce qui produit un rouge sans
 remede dans le cadre d'une source repo.
 
 Une entree de registre declare alors ``source_kind: "external"``, le ``pin``
