@@ -235,6 +235,14 @@ python scripts/league_local_series.py etf-rotation --end <fin exclue> \
 python scripts/league_relegation.py --traces-root <dossier des traces> --json mesure.json
 ```
 
+## Plancher de commission par ordre
+
+`scripts/league_commission_floor.py` reprend les paniers de la relégation et facture chaque ordre `max(minimum par ordre, taux × montant)`. Un rebalancement à parts égales passe M + k ordres par décision, dont M − k petits ajustements de dérive : ce sont eux que le minimum frappe en premier. Le capital s'exprime en multiples R_c du minimum par ordre et le taux parcourt une grille générique : le script ne lit et n'écrit aucun montant ni aucun tarif. Il rend le nombre d'ordres par décision et la taille des ajustements, la commission annuelle selon M et R_c, et le seuil R_c^10 au-delà duquel un panier de dix lignes perd au plus 0,10 de Sharpe au minimum par ordre, en comptant tous les ordres puis les seuls échanges (ce que coûterait une bande qui saute les ajustements). Protocole et grille de lecture pré-inscrits dans #30641 ; résultats dans le body de la PR qui a livré le script.
+
+```bash
+python scripts/league_commission_floor.py --traces-root <dossier des traces> --json mesure.json
+```
+
 ## Cadence
 
 Un passage par mois, à la première séance du mois. Les lignes d'un passage vont dans **une seule PR**, avec ce que le passage change dans ce document : une ligne de CSV est une PR trop fine pour s'ouvrir seule (§A bis de la discipline de review). Un passage refusé par `ingest-qc` se rejoue dès que la séance est publiée, et sa ligne rejoint `passes.csv` dans la PR qui la porte. La PR cite la sortie de `validate` et le dossier des séries.
