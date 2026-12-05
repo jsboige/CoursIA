@@ -1,0 +1,17 @@
+date: '2026-12-05'
+by: astra:CoursIA
+python_sha: a17a3a7aea4834a160b0c0d9efda65d2ac387aa3
+csharp_sha: e647a463fbd6f137a6e105accb05319a97a4c822
+content_python_sha: 4685a6b2034cdf0aaed308e66194cd45398d164246ba1c3a1500128dad07faa7
+content_csharp_sha: 44ec1f7d2e91afd800730ff9dba5b3ee6abb65cd4c349a931504f5cafe38b39a
+rust_sha: 86be603ce6261ff912e4480c2809851b48068a78
+content_rust_sha: 04e7d7c642ca5080eb3980827279f5d50d82052b6957701d97d35b8046736da2
+reason: 'Audit manuel des trois sources Python, C# (dont section 6) et Rust : sur
+  les grilles Sudoku valides, encodage en couverture exacte des contraintes cellule,
+  ligne, colonne et bloc. Python verifie dimensions, entiers 0..9 et conflits puis
+  refuse les entrees invalides ; les API et leurs comportements divergent hors domaine
+  : C# DlxLib traite hors 1..9 comme vide, C# DlxCustomized reserve 0 au vide, Rust
+  lit une chaine et ignore les caracteres hors 1..9. Reexecution du seul Python :
+  12 cellules et 21 puzzles, puis 13 cas de domaine dont numpy int8, uint8 et int64.
+  Aucune execution C# ou Rust revendiquee.'
+audit_kind: manual
