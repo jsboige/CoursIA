@@ -310,7 +310,7 @@ La table de réallocation de la série — pour chaque carnet : chemin actuel, d
 | 16b | [Lean-16b-Conway-FRACTRAN-Lean-Native](Lean-16b-Conway-FRACTRAN-Lean-Native.ipynb) | 8 | 3 | **NOUVEAU** (kernel `lean4-wsl`) |
 | GOL-04 | [JeuDeLaVie/GOL-04-Canons](JeuDeLaVie/GOL-04-Canons.ipynb) | 9 | 3 | **NOUVEAU** |
 | GOL-05 | [JeuDeLaVie/GOL-05-Pattern-Tour](JeuDeLaVie/GOL-05-Pattern-Tour.ipynb) | 9 | 3 | **NOUVEAU** (kernel `lean4-wsl`, Epic #11703) |
-| GOL-06 | [JeuDeLaVie/GOL-06-Translateur-Life](JeuDeLaVie/GOL-06-Translateur-Life.ipynb) | 4 | 0 | **NOUVEAU** |
+| GOL-06 | [JeuDeLaVie/GOL-06-Translateur-Life](JeuDeLaVie/GOL-06-Translateur-Life.ipynb) | 8 | 3 | **NOUVEAU** |
 | GOL-07 | [JeuDeLaVie/GOL-07-Hashlife-Correctness](JeuDeLaVie/GOL-07-Hashlife-Correctness.ipynb) | 20 | 3 | **NOUVEAU** (kernel `lean4-wsl`, Epic #11703) |
 | GOL-08 | [JeuDeLaVie/GOL-08-Loi-II-Translateur-Life](JeuDeLaVie/GOL-08-Loi-II-Translateur-Life.ipynb) | 10 | 3 | **NOUVEAU** (kernel `python3`) |
 | GOL-09 | [JeuDeLaVie/GOL-09-Perplexite-Structurelle-Hashlife](JeuDeLaVie/GOL-09-Perplexite-Structurelle-Hashlife.ipynb) | 6 | 0 | **NOUVEAU** (kernel `python3`) |

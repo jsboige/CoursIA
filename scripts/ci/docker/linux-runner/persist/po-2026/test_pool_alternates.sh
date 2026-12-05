@@ -99,6 +99,27 @@ else
   ko "fail-open (rc=$NORC, _work créé: $([ -d "$TEST_DIR/home2/CoursIA-runners-p0/slot-probe/_work" ] && echo oui || echo non))"
 fi
 
+# --- 6. alternate par VARIABLE : survit a un depot recree par checkout --------
+# Incident #30381 (04/12) : le fichier alternates est bien pose par le semis, mais
+# les depots de slot en service avaient `objects/info` VIDE — `checkout@v4` les
+# recree (remote `[blob:none]`, `promisor=true`) et les blobs repartent par le
+# reseau. La variable d'environnement, elle, ne depend pas du depot : on la verifie
+# sur un depot NEUF, sans aucun fichier alternates.
+probe alternate-env
+if [ "$PROBE_RC" -eq 0 ] && grep -qF "$MIRROR/objects" "$LOG"; then
+  ok "alternate-env : pool.sh exporte GIT_ALTERNATE_OBJECT_DIRECTORIES vers le miroir"
+else
+  ko "alternate-env (rc=$PROBE_RC, valeur: $(grep -o 'valeur=.*' "$LOG" | head -1))"
+fi
+PRISTINE="$TEST_DIR/pristine"
+G init -q -b main "$PRISTINE"
+if GIT_ALTERNATE_OBJECT_DIRECTORIES="$MIRROR/objects" git -C "$PRISTINE" cat-file -e "$C1^{commit}" 2>/dev/null \
+   && [ ! -s "$PRISTINE/.git/objects/info/alternates" ]; then
+  ok "alternate-env : la variable resolut un objet absent du depot, sans fichier alternates"
+else
+  ko "alternate-env (resolution: $(GIT_ALTERNATE_OBJECT_DIRECTORIES="$MIRROR/objects" git -C "$PRISTINE" cat-file -e "$C1^{commit}" 2>/dev/null && echo oui || echo non))"
+fi
+
 PASSES=$(grep -c '^PASS ' "$RESULTS")
 FAILS=$(grep -c '^FAIL ' "$RESULTS")
 echo
