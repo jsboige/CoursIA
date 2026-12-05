@@ -699,6 +699,168 @@ class TestPreexistingBrokenAgainstRealGit:
         assert [r.target for r in from_content] == ["./y.md"]
 
 
+class TestDestinationFragment:
+    """#30214: the file is checked even when the destination carries a fragment.
+
+    A fragment or a query selects a position INSIDE a page; it does not name
+    another file. The file check and the anchor check are two distinct
+    operations -- this organ answers the first, and answers it on the whole
+    destination.
+    """
+
+    def test_existing_file_with_fragment(self, tmp_path):
+        (tmp_path / "target.md").write_text("# Target\n", encoding="utf-8")
+        source = tmp_path / "source.md"
+        assert check_link("target.md#section", source, root=tmp_path) is True
+
+    def test_missing_file_with_fragment(self, tmp_path):
+        source = tmp_path / "source.md"
+        assert check_link("missing.md#section", source, root=tmp_path) is False
+
+    def test_existing_file_with_query(self, tmp_path):
+        (tmp_path / "target.md").write_text("# Target\n", encoding="utf-8")
+        source = tmp_path / "source.md"
+        assert check_link("target.md?v=2", source, root=tmp_path) is True
+
+    def test_missing_file_with_query(self, tmp_path):
+        source = tmp_path / "source.md"
+        assert check_link("missing.md?v=2", source, root=tmp_path) is False
+
+    def test_pure_anchor_stays_internal(self):
+        """An anchor alone names no file: it is a link inside the document."""
+        assert _is_valid_target("#section") is False
+
+    def test_scanner_captures_a_destination_with_fragment(self):
+        refs = scan_content("[a](missing.md#section)\n", "page.md")
+        assert [r.target for r in refs] == ["missing.md#section"]
+
+    def test_optional_markdown_title_is_stripped(self):
+        """`[a](missing.md#s "Title")` names `missing.md`, not the title."""
+        refs = scan_content('[a](missing.md#s "Title")\n', "page.md")
+        assert [r.target for r in refs] == ["missing.md#s"]
+
+    @pytest.mark.parametrize("title", ["\"Title\"", "'single quoted'", "(parenthesised)"])
+    def test_optional_markdown_title_all_three_forms(self, title):
+        line = f"[a](missing.md#s {title})\n"
+        assert [r.target for r in scan_content(line, "page.md")] == ["missing.md#s"]
+
+    def test_optional_markdown_title_present_and_absent(self, tmp_path):
+        """With a title, the destination is checked like any other: present or absent."""
+        (tmp_path / "present.md").write_text("# Present\n", encoding="utf-8")
+        source = tmp_path / "source.md"
+        assert scan_content('[a](present.md#s "T")\n', "s.md")[0].target == "present.md#s"
+        assert check_link("present.md#s", source, root=tmp_path) is True
+        assert check_link("missing.md#s", source, root=tmp_path) is False
+
+    def test_title_with_a_closing_paren_still_ends_at_the_link(self):
+        """A `)` inside the title does not truncate the link."""
+        line = '[a](missing.md#s "a ) b")\n'
+        assert [r.target for r in scan_content(line, "page.md")] == ["missing.md#s"]
+
+    def test_broken_link_with_a_title_is_reported(self, tmp_path, monkeypatch):
+        (tmp_path / "README.md").write_text('[b](docs/missing.md "T")\n',
+                                            encoding="utf-8")
+        monkeypatch.setattr(check_docs_links, "REPO_ROOT", tmp_path)
+
+        result = run_scan()
+        assert [r.target for r in result.broken] == ["docs/missing.md"]
+
+    def test_external_url_with_fragment_is_not_a_file_link(self):
+        assert _is_valid_target("https://example.com/page#section") is False
+
+    def test_encoded_file_name_with_fragment(self, tmp_path):
+        """Percent-encoding in the NAME is decoded; the fragment is not."""
+        (tmp_path / "my file.md").write_text("# File\n", encoding="utf-8")
+        source = tmp_path / "source.md"
+        assert check_link("my%20file.md#section", source, root=tmp_path) is True
+
+    def test_encoded_hash_stays_in_the_file_name(self, tmp_path):
+        """`%23` is a literal `#` in the name, not a fragment separator."""
+        (tmp_path / "a#b.md").write_text("# Hash\n", encoding="utf-8")
+        source = tmp_path / "source.md"
+        assert check_link("a%23b.md", source, root=tmp_path) is True
+
+    def test_tree_oracle_mirrors_check_link(self):
+        files = {"docs/a.md", "README.md"}
+        dirs = _tree_dirs(files)
+        assert _link_exists_in_tree("./a.md#section", "docs/a.md", files, dirs, None)
+        assert not _link_exists_in_tree("./gone.md#section", "docs/a.md",
+                                        files, dirs, None)
+
+    def test_orphan_detection_resolves_the_file_part(self, tmp_path, monkeypatch):
+        """A page cited with a fragment is referenced, not an orphan."""
+        docs = tmp_path / "docs"
+        docs.mkdir()
+        (docs / "cited.md").write_text("# Cited\n", encoding="utf-8")
+        (tmp_path / "README.md").write_text("[c](docs/cited.md#part)\n",
+                                            encoding="utf-8")
+        monkeypatch.setattr(check_docs_links, "REPO_ROOT", tmp_path)
+
+        result = run_scan(report_orphans=True)
+        assert "docs/cited.md" not in result.orphans
+
+    def test_broken_link_with_fragment_is_reported(self, tmp_path, monkeypatch):
+        """The whole point: the destination was invisible before the fix."""
+        (tmp_path / "README.md").write_text("[b](docs/missing.md#section)\n",
+                                            encoding="utf-8")
+        monkeypatch.setattr(check_docs_links, "REPO_ROOT", tmp_path)
+
+        result = run_scan()
+        assert [r.target for r in result.broken] == ["docs/missing.md#section"]
+
+
+class TestFragmentBaseComparison:
+    """#30214: the comparison with the base revision excuses what it already saw."""
+
+    @staticmethod
+    def _git(root: Path, *args: str) -> None:
+        subprocess.run(
+            ["git", "-c", "user.email=t@example.com", "-c", "user.name=t", *args],
+            cwd=root, check=True, capture_output=True,
+        )
+
+    def _fixture(self, tmp_path: Path, monkeypatch) -> Path:
+        root = tmp_path / "repo"
+        (root / "docs").mkdir(parents=True)
+        self._git(root, "init", "-q")
+        (root / "docs" / "present.md").write_text("# present\n", encoding="utf-8")
+        (root / "docs" / "a.md").write_text(
+            "[gone](./missing.md#section)\n[ok](./present.md#part)\n",
+            encoding="utf-8")
+        self._git(root, "add", "-A")
+        self._git(root, "commit", "-q", "-m", "base")
+        monkeypatch.setattr(check_docs_links, "REPO_ROOT", root)
+        return root
+
+    def test_link_broken_at_base_with_a_fragment_is_excused(self, tmp_path, monkeypatch):
+        self._fixture(tmp_path, monkeypatch)
+        refs = [
+            LinkRef(source="docs/a.md", target="./missing.md#section",
+                    line=1, text="gone"),
+        ]
+        excused = preexisting_broken(refs, "HEAD")
+
+        assert excused == {("docs/a.md", "./missing.md#section")}
+        assert check_regression(ScanResult(broken=refs), {}, excused) == []
+
+    def test_target_deleted_at_head_is_a_regression(self, tmp_path, monkeypatch):
+        """A file that EXISTED at base and is gone at head stays a regression."""
+        root = self._fixture(tmp_path, monkeypatch)
+        (root / "docs" / "present.md").unlink()
+        self._git(root, "add", "-A")
+        self._git(root, "commit", "-q", "-m", "head")
+
+        refs = [
+            LinkRef(source="docs/a.md", target="./present.md#part",
+                    line=2, text="ok"),
+        ]
+        excused = preexisting_broken(refs, "HEAD~1")
+
+        assert excused == set()
+        remaining = check_regression(ScanResult(broken=refs), {}, excused)
+        assert [r.target for r in remaining] == ["./present.md#part"]
+
+
 class TestSelfCheck:
     """Acceptance: the script itself does not break anything."""
 
