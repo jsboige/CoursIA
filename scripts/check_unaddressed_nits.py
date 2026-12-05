@@ -6470,6 +6470,7 @@ def analyse(pr_data: dict, threads: list[dict], cutoff: datetime,
             "at": c.get("createdAt"),
             "after_last_commit": bool(last_commit and when > last_commit),
             "body": body,
+            "diff_files": nit_rapport.diff_payload_files(body),
         })
     # Ce qui suit le dernier commit est le plus a risque (rien ne peut
     # pretendre l'avoir traite) ; s'y ajoute la queue -- exactement les
@@ -6494,6 +6495,19 @@ def analyse(pr_data: dict, threads: list[dict], cutoff: datetime,
     after_lc = [u for u in unevaluated if u["after_last_commit"]]
     before_lc = [u for u in unevaluated if not u["after_last_commit"]]
     to_read = sorted(after_lc + before_lc[-3:], key=lambda u: u["at"] or "")
+
+    # #30341/#30346 -- un diff colle n'est pas une phrase de levee. L'organe
+    # ne l'evalue pas (`classify` lit des marqueurs) et rendait rc=0 ; le
+    # coordinateur ne fusionne pas une phrase que la sortie commitee contredit.
+    # Avertissement SEUL : ni `blocked`, ni le rc. Il porte sur TOUS les non
+    # evalues, pas seulement sur `to_read` -- un diff colle dans un commentaire
+    # omis de l'affichage doit quand meme etre signale (`unevaluated_total`
+    # compte deja le total ; ceci en nomme le sous-ensemble le plus dangereux).
+    diff_payload_warnings = [
+        {"author": u["author"], "at": u["at"],
+         "after_last_commit": u["after_last_commit"], "files": u["diff_files"]}
+        for u in unevaluated if u["diff_files"]
+    ]
 
     # #15511 (P1) -- boucle de diagnostic sans action : > 3 [DIAG]
     # consecutifs sans [ACTION] intercale. Ne lit QUE les commentaires
@@ -6522,6 +6536,7 @@ def analyse(pr_data: dict, threads: list[dict], cutoff: datetime,
         "rewind_artifacts": rewind_artifacts,
         "unevaluated": to_read,
         "unevaluated_total": len(unevaluated),
+        "diff_payload_warnings": diff_payload_warnings,
         "diag_loop": diag_loop,
     }
 
@@ -6545,6 +6560,11 @@ def _ok_line(pr: int, result: dict) -> str:
 def _print_unevaluated(result: dict) -> None:
     """Delegate a `scripts/ci/nit_rapport.py` (#27874, extraction T5)."""
     nit_rapport.print_unevaluated(result)
+
+
+def _print_diff_warnings(result: dict) -> None:
+    """Delegate a `scripts/ci/nit_rapport.py` (#30341/#30346, avertissement seul)."""
+    nit_rapport.print_diff_warnings(result)
 
 
 def _print_sha_notes(result: dict) -> None:
@@ -6638,6 +6658,7 @@ def gate(pr: int, as_json: bool) -> int:
         print(_ok_line(pr, result))
         _print_sha_notes(result)
         _print_unevaluated(result)
+        _print_diff_warnings(result)
     else:
         print(f"BLOCKED  PR #{pr} — {len(result['blocking'])} nit(s) non leve(s) :\n")
         for b in result["blocking"]:
@@ -6655,6 +6676,7 @@ def gate(pr: int, as_json: bool) -> int:
         print("Lever chaque nit (reponse explicite, thread inline resolu, ou issue de suivi nommee)")
         print("avant `gh pr merge`. Cf CLAUDE.md section B.0.")
         _print_unevaluated(result)
+        _print_diff_warnings(result)
     return 1 if result["blocked"] else 0
 
 

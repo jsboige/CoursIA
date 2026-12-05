@@ -44,6 +44,9 @@ def texte(r: dict) -> str:
                       f"re-tirez quand le reseau est revenu.")
     for g in r["grains"]:
         lignes.append(f"  #{g['numero']}  {g['titre'][:80]}")
+        for note in g.get("notes") or ():
+            if note not in g["action"]:
+                lignes.append(f"      note : {note}")
         lignes.append(f"      {g['action']}")
     occ = r.get("occupations") or {}
     lignes += tapis_leger_texte_occupation.occupation(occ)
