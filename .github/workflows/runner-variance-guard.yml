@@ -72,6 +72,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
+          # Verdict degrade (rate limit de la plateforme, #18763) : ne PAS
+          # ecraser le corps de l'issue de suivi avec un log non mesure.
+          if [ "$(jq -r '.measured // true' verdict.json)" = "false" ]; then
+            echo "degraded verdict (measured=false) -- tracking issue left untouched"
+            exit 0
+          fi
           ISSUE_TITLE="runner-variance-guard #15574 (suivi 24 h)"
           EXISTING=$(gh api -X GET "search/issues" -f q='repo:jsboige/CoursIA is:issue is:open in:title "runner-variance-guard #15574"' --jq '.items | if length > 0 then .[0].number else 0 end' 2>/dev/null || echo 0)
           if [ "${EXISTING:-0}" = "0" ]; then
@@ -87,6 +93,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
+          if [ "$(jq -r '.measured // true' verdict.json)" = "false" ]; then
+            echo "degraded verdict -- no signal to post"
+            exit 0
+          fi
           # .signals ne porte que les NOUVEAUX signaux (compte croissant
           # depuis le dernier passage) : un runner deja signale au meme
           # compte n'est pas re-poste (relecture ai-01 e04d4e3f3b).

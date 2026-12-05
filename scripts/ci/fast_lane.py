@@ -90,6 +90,11 @@ from fast_lane_registry import TRANCHE57  # noqa: E402
 # masquait celui de #27544 et son garde sortait de la chaine.
 from fast_lane_registry import TRANCHE56  # noqa: E402
 
+# #22209 : tranche 58 (absorption du ratchet source-output), isolee comme les
+# 53, 55 et 56 -- meme raison : les tranches voisines sont modifiees par
+# d'autres PRs en vol, et une ligne isolee fusionne sans conflit. 58 et non 57,
+# pris par #27132 sur origin/main le 27/11.
+from fast_lane_registry import TRANCHE58  # noqa: E402
 # #29036 : tranche 58 (census des carnets compliques, garde advisory), isolee
 # comme les 53, 55, 56 et 57 -- meme raison : les tranches voisines sont
 # modifiees par d'autres PRs en vol, et une ligne isolee fusionne sans conflit.
@@ -242,7 +247,12 @@ def substitute(argv: list[str], ctx: dict[str, str]) -> list[str]:
         for key, value in ctx.items():
             token = token.replace("{" + key + "}", value)
         out.append(token)
-    return out
+    # Un placeholder peut designer une valeur ABSENTE (pas de corps de PR
+    # dans ce job, pas de `base_sha` hors CI) : `--body-file ""` ferait
+    # echouer le detecteur sur une valeur vide. La compaction retire le
+    # jeton vide ET son drapeau precedent -- c'est ce que fait deja le
+    # workflow d'origine, qui construit sa ligne de commande en deux temps.
+    return drop_empty_pairs(out)
 
 
 def run_argv(argv: list[str], ctx: dict[str, str]) -> tuple[int, str]:
@@ -954,6 +964,9 @@ def main(argv: list[str] | None = None) -> int:
               # Rust) -- renumerotee le 27/11, TRANCHE56 etant pris par #27676
               # sur main ; ligne isolee, meme motif que les 53 a 56.
               + TRANCHE57
+              # #22209 : tranche 58 (absorption du ratchet source-output) --
+              # ligne isolee, meme motif que les 53 a 57.
+              + TRANCHE58
               # #29036 : tranche 59 (census des carnets compliques, garde
               # advisory) -- renumerotee, TRANCHE58 etant pris par #29593 ;
               # ligne isolee, meme motif que les 53 a 57.
@@ -1013,6 +1026,24 @@ def main(argv: list[str] | None = None) -> int:
     tmp.mkdir(parents=True, exist_ok=True)
 
     effect_failures: list[str] = []
+    # Le CORPS de la PR est un canal de la voie rapide (#22209, tranche 58).
+    # Deux sources, un seul etat :
+    #   - `FAST_LANE_PR_BODY` : pose par le job `Always-on commenters` ;
+    #   - `PR_BODY` : exporte par le bootstrap "Body live" du job
+    #     `Always-on guards` (lecture LIVE par API, #15697).
+    # Un garde NON-commentaire doit pouvoir le lire : c'est ce qui permet
+    # d'absorber un workflow dont le detecteur applique des exemptions
+    # par-cellules ecrites dans le corps de la PR (porte d'escape du
+    # ratchet source-output). Le corps est ECRIT DANS UN FICHIER et passe par
+    # chemin : c'est du texte non fiable (du repo), jamais inline dans une
+    # ligne de commande.
+    body_raw = os.environ.get("FAST_LANE_PR_BODY")
+    if body_raw is None:
+        body_raw = os.environ.get("PR_BODY")
+    if body_raw:
+        body_path = tmp / "pr_body.txt"
+        body_path.write_text(body_raw, encoding="utf-8")
+        ctx["pr_body_file"] = str(body_path)
     if args.effects:
         # Contexte des detecteurs a effets de bord, construit UNE fois. La
         # base est le merge-base (ce que les workflows sources utilisent),
@@ -1025,11 +1056,6 @@ def main(argv: list[str] | None = None) -> int:
             print("[fast-lane][effets] merge-base introuvable : les "
                   "detecteurs s'abstiennent, aucun verdict n'est fabrique",
                   file=sys.stderr)
-        body_raw = os.environ.get("FAST_LANE_PR_BODY") or ""
-        if body_raw:
-            body_path = tmp / "pr_body.txt"
-            body_path.write_text(body_raw, encoding="utf-8")
-            ctx["pr_body_file"] = str(body_path)
         if args.base_sha:
             ns = git("diff", "-M", "--name-status",
                      f"{args.base_sha}...{args.head_sha or 'HEAD'}",
