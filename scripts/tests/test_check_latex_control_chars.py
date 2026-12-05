@@ -153,6 +153,127 @@ class TestPositiveControls(unittest.TestCase):
                          ["\\varepsilon", "\\to"])
 
 
+# --- #30299: two measured defects of the organ itself -----------------------
+#
+# Same convention as above: a SINGLE backslash is the defect's ghost
+# (`\t` a real TAB, `\n` a real LF). The two classes below are the blind
+# spot (a queue missing from the table) and the false positive (a layout
+# line break read as an eaten `\n`) measured on the 2026-12-04 sweep:
+# 13 real TABs in 4 notebooks, of which the organ saw 7, plus 4 false
+# positives that sent a correction request to a lane whose notebook was
+# correct.
+
+
+class TestIssue30299MissingQueues(unittest.TestCase):
+    """The `t` row of QUEUES derived from a 2026-09 measurement, not from an
+    enumeration of LaTeX: `frac` (506 `\\tfrac` in the corpus) was absent, so
+    six eaten `\\tfrac` in GameTheory-11e cell 30d92c4f were invisible. The
+    census of the corpus (75 355 command occurrences, 2 379 notebooks) names
+    the five t-commands with at least 10 occurrences whose queue was
+    missing."""
+
+    def hit(self, text):
+        hits = clc.find_defects(text)
+        self.assertEqual(len(hits), 1, f"expected 1 hit, got {hits}")
+        return hits[0]
+
+    def test_tab_frac_tfrac_measured_blind_spot(self):
+        # GameTheory-11e 30d92c4f: `$m = <TAB>frac{v\,s}{\sigma^2}$`
+        h = self.hit("$$m = \tfrac{v\\,s}{\\sigma^2}$$")
+        self.assertEqual(h["command"], "\\tfrac")
+
+    def test_other_measured_t_queues(self):
+        cases = [
+            ("$y = \tanh(x)$", "\\tanh"),
+            ("un $\texttt{id}$ lisible", "\\texttt"),
+            ("$$\tag{3.1}$$", "\\tag"),
+            ("$\\alpha = \tan\\beta$", "\\tan"),
+        ]
+        for text, cmd in cases:
+            with self.subTest(text=text):
+                self.assertEqual([h["command"] for h in clc.find_defects(text)],
+                                 [cmd])
+
+    def test_longest_queue_wins(self):
+        # `\texttt` is reported as itself: `ext` followed by `t` continues
+        # the word and is not `\text`
+        h = self.hit("un $\texttt{id}$ lisible")
+        self.assertEqual(h["command"], "\\texttt")
+
+    def test_new_t_queues_obey_word_boundary(self):
+        # each added queue is a new false-positive surface: a TAB before a
+        # word that merely starts with the queue is not a command
+        self.assertEqual(
+            clc.find_defects("$x \tfraction$ et $\textension$"), [])
+        # and the TAB-as-spacing controls above must stay clean
+        hits = clc.find_defects("le sommet $\top$ mais $\toptionnel$")
+        self.assertEqual([h["command"] for h in hits], ["\\top"])
+
+
+class TestIssue30299LeadingLineBreakOfDisplayBlock(unittest.TestCase):
+    """A display block written `$$` alone on its first and last lines is the
+    ordinary layout. The organ read its first line break as an eaten `\\n`
+    whenever the formula started with `u...` / `e...` (queues of `\\nu`,
+    `\\ne`). Measured: 87 blocks of the corpus start with a line break, the
+    4 false positives (GameTheory-02c 98a7c129 / gt02c-payrule, 11f
+    gt11e-01 / 1b1f6d84) are all of this shape, and their code cells define
+    `def u1` / call `u_i(`."""
+
+    def test_block_layout_first_lf_is_not_an_eaten_nu(self):
+        # bytes of GameTheory-02c: `$$` alone, then `u_1(x, y) = ...`
+        for closer in ("\n$$", "\n  $$"):  # an indented closer is still layout
+            with self.subTest(closer=closer):
+                self.assertEqual(
+                    clc.find_defects("$$\nu_1(x, y) = x + y" + closer), [])
+
+    def test_block_layout_first_lf_is_not_an_eaten_ne(self):
+        self.assertEqual(clc.find_defects("$$\ne^{i\\pi} + 1 = 0\n$$"), [])
+
+    def test_glued_closer_keeps_the_leading_lf_a_defect(self):
+        # the layout test needs BOTH sides: with the closer glued to the
+        # formula, the leading line break is not the ordinary layout and an
+        # eaten `\nu` there stays a hit (`\nu(S)` is the customary
+        # characteristic function of a cooperative game)
+        hits = clc.find_defects("$$\nu(S) = 1$$")
+        self.assertEqual([h["command"] for h in hits], ["\\nu"])
+
+    def test_block_layout_with_an_eaten_escape_on_its_first_formula_line(self):
+        # `$$` alone, then a formula line that starts with an eaten `\nu`:
+        # the escape sits on the SECOND line break, one position after the
+        # layout one -- it is still caught
+        hits = clc.find_defects("$$\n\nu(S) = 1\n$$")
+        self.assertEqual([h["command"] for h in hits], ["\\nu"])
+
+    def test_block_layout_opener_with_trailing_blanks_is_still_layout(self):
+        # R1 of the review: the two sides were tested asymmetrically -- the
+        # closer tolerated trailing blanks, the opener required a newline at
+        # position 0. Markdown renders `$$  ` and `$$` identically, so an
+        # editor can leave those blanks behind and the false positive came
+        # back through that door. Both sides now use the same blank test.
+        for opener in ("$$  \n", "$$\t\n", "$$ \t \n"):
+            with self.subTest(opener=opener):
+                self.assertEqual(
+                    clc.find_defects(opener + "u_1(x, y) = x + y\n$$"), [])
+
+    def test_glued_opener_keeps_its_line_breaks_examined(self):
+        # negative control of the same fix: `$$x = 1` is NOT a layout
+        # opener, so the line break that follows stays a defect candidate
+        hits = clc.find_defects("$$x = 1 \nu_2(a, b) = a + b\n$$")
+        self.assertEqual([h["command"] for h in hits], ["\\nu"])
+
+    def test_block_layout_later_line_breaks_are_still_examined(self):
+        # the rule covers the FIRST line break only
+        hits = clc.find_defects("$$\nx = 1, \neg y\n$$")
+        self.assertEqual([h["command"] for h in hits], ["\\neg"])
+
+    def test_scan_notebook_stays_silent_on_the_measured_shape(self):
+        nb = {"cells": [md("Regre de l'utilite :\n\n$$\nu_1(x, y) = x + y\n$$\n")]}
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "n.ipynb"
+            p.write_text(json.dumps(nb), encoding="utf-8")
+            self.assertEqual(clc.scan_notebook(p), [])
+
+
 # --- Negative controls: shapes a looser detector gets wrong ----------------
 
 class TestNegativeControls(unittest.TestCase):
