@@ -64,10 +64,14 @@ Surface d'un carnet : un .ipynb n'est consommateur que par ce qui s'y REND --
 la source de ses cellules et ses sorties de type riche (text/markdown,
 text/html). Une sortie `stream` ou `text/plain` est affichee dans un bloc
 `<pre>` : le nom de fichier qu'elle contient y est montre, pas suivi (meme
-argument que l'exemption basename YAML). Mesure #30531 : trois constats
+argument que l'exemption basename YAML). Une sortie `error` n'est pas lue non
+plus : son traceback est le compte rendu d'une execution PASSEE (revue #30557,
+R4). Mesure #30531 : trois constats
 portes par des sorties `stream` alors que les sources etaient deja correctes
 ou le devenaient, et que les regles C.2 / regle 6 interdisent de rafraichir
-une sortie a la main. Un blob illisible rend son texte entier (fail-closed).
+une sortie a la main. Un blob illisible rend son texte entier (fail-closed) ;
+une cellule malformee rend son JSON brut, cellule par cellule (fail-closed
+par cellule, revue #30557, R2).
 
 Sorties : rc=0 propre ; rc=1 orphelins trouves ; rc=2 panne d'instrument
 (git injoignable, rev introuvable, trame batch incomplete). --self-test :
@@ -79,6 +83,7 @@ debranche (lecon #11685/#12817, pattern pre_argv de la TRANCHE54).
 from __future__ import annotations
 
 import argparse
+import datetime
 import json
 import os
 import posixpath
@@ -159,7 +164,8 @@ EXCLUDED_FILES = frozenset({
 # #29533 (tete 9019c037e03 de #30518), 13 constats que la branche ne pouvait
 # pas lever honnetement :
 #
-# - le PLAN DE REALLOCATION (`*REALLOCATION.md`, livrable de la PR 1 de #29533)
+# - le PLAN DE REALLOCATION (livrable de la PR 1 de #29533 ; chemin exact,
+#   voir REALLOCATION_PLANS)
 #   est une table « ancien chemin, destination, motif ». Sa premiere colonne
 #   est PAR DEFINITION l'ancien chemin : la reecrire vers la destination ferait
 #   mentir le plan sur ce qu'il ordonne d'executer -- c'est le rename-ledger
@@ -172,9 +178,19 @@ EXCLUDED_FILES = frozenset({
 # Les deux gardes restent etroites : un autre document de la serie (un README
 # qui liste un arbre) reste un consommateur vivant, et un fichier de results
 # SANS date reste un consommateur vivant.
-REALLOCATION_SUFFIX = "REALLOCATION.md"
+#
+# Bornage (revue #30557, R1 et R3) :
+# - le plan de reallocation est exempte par CHEMIN EXACT, pas par suffixe :
+#   un seul fichier du depot porte ce nom, et un document vivant a venir qui
+#   s'appellerait ainsi ne doit pas echapper silencieusement a la garde ;
+# - la date d'un artefact de resultat doit etre une date de CALENDRIER valide
+#   et pas dans le futur : `x_2026-13-99.json` n'est pas une mesure d'un jour
+#   donne.
+REALLOCATION_PLANS = frozenset({
+    "MyIA.AI.Notebooks/SymbolicAI/Lean/LEAN_REALLOCATION.md",
+})
 DATED_RESULTS_PREFIX = "scripts/results/"
-DATED_RESULTS_RE = re.compile(r".*_\d{4}-\d{2}-\d{2}\.\w+$")
+DATED_RESULTS_RE = re.compile(r"^.*_(\d{4}-\d{2}-\d{2})\.\w+$")
 
 # Extensions dont le contenu n'est pas du texte cherchable.
 BINARY_SUFFIXES = {
@@ -254,6 +270,35 @@ def is_derived(path: str) -> bool:
             or any(name.startswith(b) for b in DERIVED_BASENAME_PREFIXES))
 
 
+def is_dated_results_artifact(path: str) -> bool:
+    """Vrai pour un ARTEFACT DE RESULTAT DATE : une mesure d'un jour donne.
+
+    Trois conditions, toutes necessaires (revue #30557, R3) :
+
+    - le chemin est sous `scripts/results/` : un fichier date ailleurs dans
+      l'arbre reste un consommateur vivant ;
+    - la date du suffixe est une date de CALENDRIER valide -- le motif de nom
+      seul acceptait `x_2026-13-99.json` ;
+    - elle n'est pas dans le futur : un artefact date d'un jour qui n'est pas
+      encore arrive ne decrit pas le depot tel qu'il etait ce jour.
+
+    Portee assume : l'exemption est une CLASSE (tout `scripts/results/*` dont
+    le nom porte une date passee), pas une liste de fichiers. Un consommateur
+    reellement casse qui porterait un tel nom ne serait pas signale ; c'est le
+    prix pour ne pas reecrire une mesure (regle 6).
+    """
+    if not path.startswith(DATED_RESULTS_PREFIX):
+        return False
+    m = DATED_RESULTS_RE.match(posixpath.basename(path))
+    if not m:
+        return False
+    try:
+        day = datetime.date.fromisoformat(m.group(1))
+    except ValueError:
+        return False
+    return day <= datetime.date.today()
+
+
 def is_historical_record(path: str) -> bool:
     """Vrai pour un registre d'HISTORIQUE, qui n'est pas un consommateur vivant.
 
@@ -272,16 +317,16 @@ def is_historical_record(path: str) -> bool:
     -- ne sont pas des consommateurs vivants non plus.
 
     Deux classes ajoutees sur la tranche Geometry de #29533 (#30518) : le
-    plan de reallocation (`*REALLOCATION.md`) et l'artefact de resultat date
-    (`scripts/results/*_<date>.json`). Voir les constantes et leur motif.
+    plan de reallocation (chemin exact, cf. REALLOCATION_PLANS) et l'artefact
+    de resultat date (cf. is_dated_results_artifact). Voir les constantes et
+    leur motif.
     """
     name = posixpath.basename(path)
     if "rename-ledger" in name:
         return True
-    if name.endswith(REALLOCATION_SUFFIX):
+    if path in REALLOCATION_PLANS:
         return True
-    if (path.startswith(DATED_RESULTS_PREFIX)
-            and DATED_RESULTS_RE.match(name)):
+    if is_dated_results_artifact(path):
         return True
     if "fixtures" in path.split("/") and "snapshot" in name:
         return True
@@ -308,8 +353,18 @@ def notebook_living_text(blob: str) -> str:
     l'autre), et C.2 / regle 6 interdisent d'editer une sortie a la main : une
     garde qui exige l'impossible rougit pour toujours.
 
-    Fail-closed : un blob qui ne se lit pas comme un carnet rend le TEXTE
-    ENTIER (comportement d'avant) -- l'absence de parse ne vaut pas exemption.
+    Fail-closed, PAR CELLULE (revue #30557, R2) : le fail-closed d'avant ne
+    valait que par blob -- un carnet JSON VALIDE mais malforme perdait sa
+    surface en silence (une cellule non-dict etait sautee, une entree de
+    `source` non-str etait jetee : `{"cells": ["open('old/x.txt')"]}` rendait
+    un texte vivant VIDE). Desormais une cellule malformee, ou une entree de
+    `source` illisible, rend son `json.dumps` : l'absence de lecture d'une
+    cellule ne vaut pas exemption.
+
+    Une sortie `error` n'est pas lue non plus (revue #30557, R4) : son
+    traceback est le compte rendu d'une execution PASSEE, affiche en bloc et
+    jamais suivi -- meme argument que `stream`. La SOURCE de la cellule est,
+    elle, lue : c'est par elle qu'un chemin ouvert par le code est signale.
     """
     try:
         nb = json.loads(blob)
@@ -321,29 +376,40 @@ def notebook_living_text(blob: str) -> str:
     if not isinstance(cells, list):
         return blob
     parts: list[str] = []
+
+    def rendu(valeur: object) -> str:
+        """Texte d'une valeur lue ; une valeur illisible rend son JSON brut."""
+        if isinstance(valeur, str):
+            return valeur
+        return json.dumps(valeur, ensure_ascii=False)
+
     for cell in cells:
         if not isinstance(cell, dict):
+            parts.append(rendu(cell))
             continue
         src = cell.get("source")
-        if isinstance(src, str):
-            parts.append(src)
-        elif isinstance(src, list):
-            parts.extend(s for s in src if isinstance(s, str))
+        if src is not None:
+            if isinstance(src, list):
+                parts.extend(rendu(s) for s in src)
+            else:
+                parts.append(rendu(src))
         outputs = cell.get("outputs")
+        if outputs is None:
+            continue
         if not isinstance(outputs, list):
+            parts.append(rendu(outputs))
             continue
         for out in outputs:
             if not isinstance(out, dict):
+                parts.append(rendu(out))
                 continue
             data = out.get("data")
             if not isinstance(data, dict):
                 continue
             for mime in NOTEBOOK_RICH_MIMES:
                 payload = data.get(mime)
-                if isinstance(payload, str):
-                    parts.append(payload)
-                elif isinstance(payload, list):
-                    parts.extend(s for s in payload if isinstance(s, str))
+                if payload is not None:
+                    parts.append(rendu(payload))
     return "\n".join(parts)
 
 
@@ -565,12 +631,26 @@ def self_test() -> int:
         failures.append("plan de reallocation non exclu (historique)")
     if is_historical_record("MyIA.AI.Notebooks/SymbolicAI/Lean/README.md"):
         failures.append("README de la serie confondu avec un plan de reallocation")
+    # R1 (revue #30557) : l'exemption du plan est bornee au CHEMIN EXACT -- le
+    # suffixe seul n'exempte rien.
+    if is_historical_record("docs/PLAN_REALLOCATION.md"):
+        failures.append("suffixe REALLOCATION.md exonere hors du plan mesure")
+    if is_historical_record("MyIA/somewhere/notes_REALLOCATION.md"):
+        failures.append("suffixe REALLOCATION.md exonere n'importe ou")
     # artefact de resultat date : une mesure d'un jour donne
     if not is_historical_record(
             "scripts/results/arxiv_rescan_2026-09-27.json"):
         failures.append("artefact de resultat date non exclu (historique)")
     if is_historical_record("scripts/results/ict24_gate24_rerun.json"):
         failures.append("artefact de resultat sans date confondu avec une mesure")
+    # R3 (revue #30557) : la date doit etre de CALENDRIER et pas dans le futur ;
+    # l'exemption reste bornee a scripts/results/.
+    if is_historical_record("scripts/results/x_2026-13-99.json"):
+        failures.append("date de calendrier impossible acceptee comme mesure")
+    if is_historical_record("scripts/results/x_2999-01-01.json"):
+        failures.append("date future acceptee comme mesure d'un jour passe")
+    if is_historical_record("docs/notes_2026-09-27.json"):
+        failures.append("fichier date hors de scripts/results/ exempte")
     # alignement move_subtree.py : fixtures figes + organe/test qui nomment
     # un sous-arbre source qui doit le rester
     if not is_historical_record(
@@ -635,6 +715,40 @@ def self_test() -> int:
         failures.append("blob illisible: le carnet n'est pas fail-closed")
     if notebook_living_text('{"nbformat": 4}') != '{"nbformat": 4}':
         failures.append("dict sans cells: le carnet n'est pas fail-closed")
+    # R2 (revue #30557) : le fail-closed est PAR CELLULE -- une cellule non-dict
+    # ou une entree de `source` non-str rend son JSON brut au lieu d'etre
+    # jetee en silence (`{"cells": ["open('old/x.txt')"]}` rendait un texte VIDE).
+    nb_bad_cell = json.dumps({"cells": ["open('old/x.txt')"]})
+    if not occurrence_uncovered(notebook_living_text(nb_bad_cell),
+                                "old/x.txt", "a/b", tree):
+        failures.append("cellule non-dict: surface vivante perdue (fail-open)")
+    nb_bad_src = json.dumps({"cells": [{
+        "cell_type": "code", "source": ["ok", 42], "outputs": []}]})
+    if "42" not in notebook_living_text(nb_bad_src):
+        failures.append("entree de source non-str jetee (fail-open)")
+    nb_bad_src_path = json.dumps({"cells": [{
+        "cell_type": "code", "source": {"path": "old/x.txt"}, "outputs": []}]})
+    if not occurrence_uncovered(notebook_living_text(nb_bad_src_path),
+                                "old/x.txt", "a/b", tree):
+        failures.append("source non-liste illisible: surface vivante perdue")
+    # R4 (revue #30557) : une sortie `error` est un traceback d'une execution
+    # PASSEE -- affiche, pas suivi (meme argument que `stream`).
+    nb_err = json.dumps({"cells": [{
+        "cell_type": "code", "source": ["1"],
+        "outputs": [{"output_type": "error", "ename": "FileNotFoundError",
+                     "evalue": "old/x.txt",
+                     "traceback": ["FileNotFoundError: old/x.txt"]}]}]})
+    if "old/x.txt" in notebook_living_text(nb_err):
+        failures.append("sortie error traitee comme surface vivante")
+    # sortie riche en chaine (forme employee par nbformat pour les sorties
+    # courtes) : le fail-closed par cellule n'a pas change la surface rendue.
+    nb_md_str = json.dumps({"cells": [{
+        "cell_type": "code", "source": "1",
+        "outputs": [{"output_type": "display_data",
+                     "data": {"text/html": "<a href=\"x.txt\">x</a>"}}]}]})
+    if "x.txt" not in notebook_living_text(nb_md_str):
+        failures.append("sortie text/html en chaine absente de la surface "
+                        "vivante")
     # resolution racine carnets (classe 1 du rejeu #29851) : une valeur
     # baseline `Physics/X.ipynb` resolve sous MyIA.AI.Notebooks/
     tree_nb = {"MyIA.AI.Notebooks/Physics/Physique-01-X.ipynb"}
