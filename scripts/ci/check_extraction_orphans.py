@@ -73,6 +73,7 @@ import argparse
 import json
 import os
 import posixpath
+import re
 import subprocess
 import sys
 
@@ -217,7 +218,59 @@ def is_derived(path: str) -> bool:
             or any(name.startswith(b) for b in DERIVED_BASENAME_PREFIXES))
 
 
-def is_historical_record(path: str) -> bool:
+# Registre de REALLOCATION (revue #30452, R2). La premiere version de la
+# regle exemptait tout fichier dont le NOM contenait `REALLOCATION` : un
+# brouillon (`REALLOCATION-brouillon.md`) comme un rapport echappait alors
+# a la garde pour TOUTES ses citations -- la regle ne se deduisait plus de
+# rien d'autre que d'un fragment de nom.
+#
+# La regle est desormais bornee par FORME :
+#   - le nom se termine par `REALLOCATION.md` (suffixe exact, pas fragment) ;
+#   - le fichier porte un EN-TETE DE TABLEAU (ligne de pipe suivie d'une
+#     ligne de separateur) dont les colonnes nomment le carnet et sa
+#     destination. C'est la forme reelle du registre de #30452 :
+#     `| # | Sous-serie | Carnets | PRs ouvertes qui bloquent | Lac(s) |
+#     Destination |`.
+# Un fichier qui ne remplit pas les deux reste un consommateur vivant : la
+# garde le signale (fail-closed), et le defaut se voit.
+REALLOCATION_SUFFIX = "REALLOCATION.md"
+_TABLE_ROW_RE = re.compile(r"^\s*\|.*\|\s*$")
+_TABLE_SEPARATOR_RE = re.compile(r"^\s*\|(?:\s*:?-{2,}:?\s*\|)+\s*$")
+
+
+def is_reallocation_register(path: str, blob: str) -> bool:
+    """Vrai pour un REGISTRE DE REALLOCATION : un document dont l'OBJET est de
+    nommer des chemins d'AVANT et leur destination.
+
+    Deux conditions, toutes deux necessaires (revue #30452, R2) :
+    - le nom se termine par `REALLOCATION.md` ;
+    - le contenu porte un en-tete de tableau (ligne de pipe suivie d'une
+      ligne de separateur) dont les colonnes nomment un carnet et sa
+      destination. La forme reelle du registre de #30452 est
+      `| # | Sous-serie | Carnets | ... | Destination |` : la colonne
+      `Carnets` porte le chemin d'AVANT, `Destination` le chemin d'apres.
+
+    Un fichier qui ne porte pas cette forme -- un brouillon, un rapport, un
+    registre d'une autre nomenclature -- n'est PAS un registre : il reste
+    un consommateur vivant, et ses citations pendantes sont signalees.
+    """
+    if not posixpath.basename(path).endswith(REALLOCATION_SUFFIX):
+        return False
+    lines = blob.splitlines()
+    for i, line in enumerate(lines[:-1]):
+        if not _TABLE_ROW_RE.match(line):
+            continue
+        if not _TABLE_SEPARATOR_RE.match(lines[i + 1]):
+            continue
+        cells = [c.strip().lower() for c in line.strip().strip("|").split("|")]
+        if any(c.startswith("carnet") for c in cells) and \
+                any(c.startswith("destination") for c in cells):
+            return True
+    return False
+
+
+def is_historical_record(path: str,
+                         reallocation_registers: frozenset[str] = frozenset()) -> bool:
     """Vrai pour un registre d'HISTORIQUE, qui n'est pas un consommateur vivant.
 
     Un rename-ledger enregistre PAR DEFINITION les anciens chemins (c'est son
@@ -234,17 +287,24 @@ def is_historical_record(path: str) -> bool:
     l'organe + son test -- qui nomment un sous-arbre source qui doit le rester
     -- ne sont pas des consommateurs vivants non plus.
 
-    Un `*REALLOCATION.md` (mesure du deplacement LINEAR, #30452) est le même
-    objet que le rename-ledger : sa colonne `Carnet` nomme chaque carnet par
-    son chemin d'AVANT, la colonne `Destination` porte le chemin d'apres.
+    Un REGISTRE DE REALLOCATION (mesure du deplacement LINEAR, #30452) est le
+    même objet que le rename-ledger : sa colonne `Carnets` nomme chaque carnet
+    par son chemin d'AVANT, la colonne `Destination` porte le chemin d'apres.
     Signaler ses lignes des que le deplacement qu'il planifie est execute
     reviendrait a exiger qu'il cesse de dire ce qu'il a deplace -- c'est
     l'historique du registre, pas une reference pendante.
+
+    L'exemption est bornee par FORME (revue #30452, R2) : le registre est
+    reconnu par `is_reallocation_register` (suffixe exact + en-tete de table
+    `Carnets`/`Destination`), et le fichier reconnu est passe ici par son
+    chemin. Un fichier nomme `REALLOCATION-brouillon.md`, ou un registre
+    d'une autre forme, reste un consommateur vivant : la regle ne se deduit
+    plus du seul NOM.
     """
     name = posixpath.basename(path)
     if "rename-ledger" in name:
         return True
-    if "REALLOCATION" in name:
+    if path in reallocation_registers:
         return True
     if "fixtures" in path.split("/") and "snapshot" in name:
         return True
@@ -328,6 +388,10 @@ def occurrence_uncovered(blob: str, needle: str, consumer_dir: str,
     d'exercice du carnet Lean-11c cite ce fichier DU LAC, qui a suivi le lac
     vers SciencesCalcul ; la signaler exigerait une re-execution Lean pour
     reformuler une citation que le deplacement n'a pas rendue fausse.
+
+    Les queues fournies sont deja BORNEES PAR UNICITE (revue #30452, R1) :
+    une queue portee par plusieurs fichiers ne designe pas un fichier et ne
+    couvre donc rien. Ici `live_tails` est un ensemble de queues UNIQUES.
 
     `live_tails` ne s'applique JAMAIS a un consommateur `notebooks_relative` :
     dans un registre dont les valeurs sont relatives a la racine des carnets,
@@ -492,6 +556,23 @@ def self_test() -> int:
     if not is_historical_record(
             "scripts/notebook_tools/tests/test_move_subtree.py"):
         failures.append("test_move_subtree.py non exclu (align #28764)")
+    # registre de reallocation : la FORME decide, pas le nom (revue #30452, R2)
+    if not is_reallocation_register(
+            "serie/REALLOCATION.md",
+            "| # | Carnets | Destination |\n|---|---|---|\n"):
+        failures.append("registre de reallocation (forme) non reconnu")
+    if is_reallocation_register("serie/REALLOCATION.md", "rien\n"):
+        failures.append("fichier sans forme de registre pris pour un registre")
+    if is_reallocation_register(
+            "serie/REALLOCATION-brouillon.md",
+            "| # | Carnets | Destination |\n|---|---|---|\n"):
+        failures.append("fragment de nom pris pour un registre")
+    if not is_historical_record(
+            "serie/REALLOCATION.md",
+            reallocation_registers=frozenset({"serie/REALLOCATION.md"})):
+        failures.append("registre de reallocation non exclu (historique)")
+    if is_historical_record("serie/REALLOCATION.md"):
+        failures.append("registre de reallocation exclu sans forme verifiee")
     # couverture par occurrence : le nouveau chemin couvre le basename
     tree = {"new/x.txt", "other/keep.txt"}
     if occurrence_uncovered("voir [x](new/x.txt)", "x.txt", "", tree):
@@ -642,11 +723,29 @@ def _run(argv: list[str] | None = None) -> int:
 
     # Queues vivantes (deux derniers segments) : une forme `tail` est couverte
     # quand le FICHIER vit encore ailleurs, seul son parent ayant bouge.
-    live_tails: set[str] = set()
+    #
+    # BORNE PAR UNICITE (revue #30452, R1) : une queue portee par PLUSIEURS
+    # fichiers ne designe PAS un fichier -- elle ne prouve donc rien. Mesure
+    # sur l'arbre de la tete : 311 queues sur 20 012 sont partagees
+    # (`readme/MANIFEST.md` x44, `docs/guide-agent.md` x18,
+    # `tests/__init__.py` x14, `pptx-reference/slide-01.png` x11 ...) et
+    # 1 485 fichiers de l'arbre portent une queue partagee. Sous la regle
+    # non bornee, TOUTE citation pendante portant l'une de ces queues etait
+    # silencieusement acceptee, ou qu'elle vive : les queues les plus citees
+    # du depot sont justement des README et des MANIFEST. Desormais seule
+    # une queue UNIQUE couvre une citation : les queues partagees perdent
+    # l'exemption et leurs citations pendantes sont signalees (fail-closed).
+    #
+    # Le deplacement qui a motive la regle reste couvert : a la tete de
+    # #30452, `Linear/DimensionFinie.lean`, `Linear/ApplicationsLineaires.lean`
+    # et `Linear/EspacesVectoriels.lean` sont UNIQUES dans l'arbre (x1).
+    tail_counts: dict[str, int] = {}
     for p in tree_files:
         seg = p.split("/")
         if len(seg) >= 2:
-            live_tails.add("/".join(seg[-2:]))
+            tail = "/".join(seg[-2:])
+            tail_counts[tail] = tail_counts.get(tail, 0) + 1
+    live_tails: set[str] = {t for t, n in tail_counts.items() if n == 1}
 
     # Pres election native : le basename est suffixe de TOUTES les formes
     # d'aiguille, donc un consommateur possible contient necessairement l'un
@@ -667,9 +766,36 @@ def _run(argv: list[str] | None = None) -> int:
     prefix = f"{head}:"
     candidates = [ln[len(prefix):] for ln in r.stdout.splitlines()
                   if ln.startswith(prefix)]
+    # Registres de REALLOCATION reconnus (revue #30452, R2) : la FORME du
+    # fichier est lue AVANT le filtre des consommateurs, car l'exemption
+    # porte sur l'en-tete de table `Carnets`/`Destination` et pas sur le seul
+    # nom. Les candidats sont rares (un registre par plan de deplacement) :
+    # une lecture de lot dediee suffit.
+    register_paths = sorted(p for p in tree_files
+                            if p == REALLOCATION_SUFFIX
+                            or p.endswith("/" + REALLOCATION_SUFFIX))
+    reallocation_registers: frozenset[str] = frozenset()
+    register_shas = [blob_sha[p] for p in register_paths if p in blob_sha]
+    if register_shas:
+        reg_proc = subprocess.run(
+            ["git", "-C", REPO_ROOT, "cat-file", "--batch"],
+            input=("\n".join(register_shas) + "\n").encode("ascii"),
+            stdout=subprocess.PIPE,
+        )
+        if reg_proc.returncode != 0:
+            raise InstrumentFailure(
+                "git cat-file --batch (registres de reallocation) "
+                f"-> rc={reg_proc.returncode}")
+        reg_by_sha, _ = parse_batch(reg_proc.stdout, register_shas)
+        reallocation_registers = frozenset(
+            p for p in register_paths
+            if p in blob_sha
+            and is_reallocation_register(
+                p, reg_by_sha.get(blob_sha[p], b"").decode("utf-8", "replace")))
+
     consumers = [p for p in candidates
                  if p not in new_sides and p not in removed and not is_derived(p)
-                 and not is_historical_record(p)
+                 and not is_historical_record(p, reallocation_registers)
                  and os.path.splitext(p)[1].lower() not in BINARY_SUFFIXES]
 
     # Filtrage de VOLUME AVANT la lecture (classe 4, revue #30049) : un blob
