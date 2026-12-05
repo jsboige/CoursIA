@@ -341,3 +341,67 @@ def test_toutes_les_pages_de_la_recherche_sont_lues(tmp_path):
     d, _ = tt.decisions_gh([{"number": 7, "updatedAt": "u"}, {"number": 8, "updatedAt": "u"}],
                            tmp_path / "t.json", lire=lire)
     assert sorted(d) == [7, 8]
+
+
+# --- integration : la commande `tirer` elle-meme -------------------------------
+
+
+def _main(monkeypatch, tmp_path, *, tampons: dict, journal: list[dict], projet, projet_dec):
+    """`main()` sans reseau ni store machine : issues, pages de PR et tampons injectes.
+
+    Le patch porte sur le module que `tapis_simple` tient VRAIMENT (`ts.tapis_tampon`),
+    pas sur `tt` : le fichier est importable sous deux noms (`tapis_tampon` par chemin,
+    `coordination.tapis_tampon` en paquet) et ce sont deux objets distincts -- patchers
+    `tt` laissait la vrai lecture reseau partir.
+    """
+    monkeypatch.setattr(ts, "store_dir", lambda: tmp_path)
+    monkeypatch.setattr(ts, "lister_issues", _issues)
+    monkeypatch.setattr(ts, "projet_cible", lambda: projet)
+    monkeypatch.setattr(ts, "lire_decisions_gh", lambda *a, **k: projet_dec)
+    monkeypatch.setattr(ts, "lire_page_gh",
+                        lambda *a, **k: ([], {"hasNextPage": False, "endCursor": None}))
+    monkeypatch.setattr(ts, "lister_prs_ouvertes_gh", list)
+    monkeypatch.setattr(ts.tapis_tampon, "decisions_gh", lambda *a, **k: (tampons, journal))
+
+
+_LU = {"numero": 2, "quand": MAINTENANT, "lane": SIEGE, "verdict": "lu",
+       "motif": "prochain/cadence applique"}
+
+
+def test_tirer_fait_prevaloir_le_tampon_sur_la_decision_du_projet(monkeypatch, tmp_path, capsys):
+    """Le Projet dit « echeance passee » (l'issue serait servie) ; le tampon dit
+    « a venir » : c'est le tampon qui fait foi."""
+    _main(monkeypatch, tmp_path,
+          tampons={2: {"source": "tampon", "lane": SIEGE, "quand": MAINTENANT,
+                       "prochain": "2027-01-01", "motif": "revue"}},
+          journal=[_LU], projet=("jsboige", 73),
+          projet_dec={2: {"source": "projet", "prochain": "2026-01-02"}})
+    assert ts.main(["tirer", "--n", "5", "--json"]) == 0
+    r = json.loads(capsys.readouterr().out)
+    assert [g["numero"] for g in r["grains"]] == [1, 3, 4, 5]
+    assert r["en_attente"] == 1 and r["couverture"]["retenues"] == 1
+    assert r["tampons"] == {"lus": 1, "journal": [_LU]}
+    assert "jsboige/73" in r["decisions"] and "1 tampon(s) [TAMPON], 0 ecarte(s)" in r["decisions"]
+
+
+def test_tirer_rend_un_tampon_ecarte_sans_retenir(monkeypatch, tmp_path, capsys):
+    """Un worker ne retient rien -- et son tampon refuse n'est pas silencieux : le
+    tirage en texte porte la ligne du journal, l'issue garde sa place."""
+    ecarte = {"numero": 2, "quand": MAINTENANT, "lane": WORKER, "verdict": "ignore",
+              "motif": f"lane {WORKER} non autorisee : seuls les trois sieges posent un tampon"}
+    _main(monkeypatch, tmp_path, tampons={}, journal=[ecarte], projet=None, projet_dec={})
+    assert ts.main(["tirer", "--n", "5"]) == 0
+    out = capsys.readouterr().out
+    assert "aucun Project configure ; 0 tampon(s) [TAMPON], 1 ecarte(s)" in out
+    assert f"Tampon #2 -- ignore (lane {WORKER}, {MAINTENANT}) : lane {WORKER} non autorisee" in out
+    assert "  2. #2 attend depuis" in out
+
+
+def test_tirer_sans_tampon_ne_rapporte_rien(monkeypatch, tmp_path, capsys):
+    """Sans tampon ni ecart, ni la ligne d'etat ni le journal ne changent : c'est le
+    tirage d'avant, mot pour mot sur la ligne d'etat."""
+    _main(monkeypatch, tmp_path, tampons={}, journal=[], projet=None, projet_dec={})
+    assert ts.main(["tirer", "--n", "5"]) == 0
+    out = capsys.readouterr().out
+    assert "decisions : aucun Project configure ; PR ouvertes : 0 lues." in out
+    assert "Tampon #" not in out and "[TAMPON]" not in out
