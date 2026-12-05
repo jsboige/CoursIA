@@ -9,6 +9,7 @@ Validates all acceptance criteria from issue #2453:
 """
 
 import json
+import os
 import subprocess
 import textwrap
 from pathlib import Path
@@ -33,6 +34,7 @@ from check_docs_links import (
     find_deck_files,
     find_repo_scan_files,
     find_orphan_docs,
+    find_readme_files,
     find_scan_files,
     format_report,
     load_baseline,
@@ -152,6 +154,32 @@ class TestSiteArtifactSkip:
         assert "_site/" in gitignore
 
 
+class TestMathlibCacheSkip:
+    """`.mathlib-cache/` (Mathlib store) is not repository source (#30653).
+
+    It holds the full Mathlib checkouts that Lake package junctions point at
+    (docs/lean/junctions-apply-*.md), several gigabytes of third-party source
+    that git ignores entirely. Same class as `.lake/` and `_site/`: the README
+    sweep used to collect its READMEs -- measured 108 on the po-2026 seat
+    against 0 tracked -- so the local verdict carried Mathlib's links while CI,
+    which never checks the directory out, saw none.
+    """
+
+    def test_mathlib_cache_root_skipped(self):
+        p = REPO_ROOT / ".mathlib-cache" / "leanprover_lean4_v4.31.0" / "mathlib" / "Archive" / "README.md"
+        assert _should_skip(p) is True
+
+    def test_mathlib_cache_nested_skipped(self):
+        """The skip is by directory NAME, so a series-local store is covered."""
+        p = REPO_ROOT / "MyIA.AI.Notebooks" / "GameTheory" / ".mathlib-cache" / "x" / "README.md"
+        assert _should_skip(p) is True
+
+    def test_mathlib_cache_is_gitignored(self):
+        """The skip list and `.gitignore` must agree, as for `_site/`."""
+        gitignore = (REPO_ROOT / ".gitignore").read_text(encoding="utf-8")
+        assert ".mathlib-cache/" in gitignore
+
+
 class TestScratchSkip:
     """`.tmp/` (agent scratch) is not repository source either (#24410).
 
@@ -243,6 +271,114 @@ class TestShouldSkipArchiveVariants:
         rel = {str(f.relative_to(REPO_ROOT)).replace("\\", "/") for f in files}
         archive_readmes = [p for p in rel if "/_archive/" in p and p.endswith("README.md")]
         assert len(archive_readmes) >= 1, "Expected _archive/ READMEs to be scanned"
+
+
+class TestFindReadmeFiles:
+    """The README sweep is pruned at directory level (#30653).
+
+    ``Path.rglob`` entered ``SKIP_DIRS`` before ``_should_skip`` ever saw a
+    path, so the sweep read whatever the machine kept under its tree. On a
+    Windows seat whose ``.lake/packages`` holds a dangling package junction,
+    the walk raised ``OSError [WinError 1920]`` halfway through and the organ
+    exited 2 with no verdict -- three ``TestSelfCheck`` tests red on that
+    seat, green in CI, where the gitignored directory does not exist.
+    """
+
+    @staticmethod
+    def _tree(root: Path) -> None:
+        (root / "README.md").write_text("# root\n", encoding="utf-8")
+        (root / "series" / "sub").mkdir(parents=True)
+        (root / "series" / "sub" / "README.md").write_text("# sub\n", encoding="utf-8")
+        for skipped in (".lake/packages/batteries", ".tmp/scratch", "node_modules/pkg"):
+            (root / skipped).mkdir(parents=True)
+            (root / skipped / "README.md").write_text("# hidden\n", encoding="utf-8")
+
+    def test_only_readmes_outside_skip_dirs(self, tmp_path, monkeypatch):
+        monkeypatch.setattr(check_docs_links, "REPO_ROOT", tmp_path)
+        self._tree(tmp_path)
+        found = [p.relative_to(tmp_path).as_posix() for p in find_readme_files()]
+        assert found == ["README.md", "series/sub/README.md"]
+
+    def test_skip_dir_is_never_listed(self, tmp_path, monkeypatch):
+        """Pruned, not filtered after the fact: the walk never opens `.lake`.
+
+        The control is the failure being fixed -- listing `.lake` raises the
+        measured error. A pruned walk never calls it; the former ``rglob``
+        did, and died.
+        """
+        monkeypatch.setattr(check_docs_links, "REPO_ROOT", tmp_path)
+        self._tree(tmp_path)
+        real_scandir = os.scandir
+        listed: list[str] = []
+
+        def scandir(path="."):
+            listed.append(Path(path).as_posix())
+            if Path(path).name == ".lake":
+                raise OSError(1920, "Le systeme ne peut pas acceder au fichier")
+            return real_scandir(path)
+
+        monkeypatch.setattr(os, "scandir", scandir)
+        found = [p.relative_to(tmp_path).as_posix() for p in find_readme_files()]
+        assert found == ["README.md", "series/sub/README.md"]
+        assert not any(p.endswith("/.lake") for p in listed)
+
+    def test_unlistable_directory_is_reported_not_dropped(self, tmp_path, monkeypatch):
+        """A directory outside SKIP_DIRS that cannot be listed is named aloud."""
+        monkeypatch.setattr(check_docs_links, "REPO_ROOT", tmp_path)
+        self._tree(tmp_path)
+        (tmp_path / "sealed").mkdir()
+        (tmp_path / "sealed" / "README.md").write_text("# unseen\n", encoding="utf-8")
+        real_scandir = os.scandir
+
+        def scandir(path="."):
+            if Path(path).name == "sealed":
+                raise PermissionError(13, "Permission denied", str(path))
+            return real_scandir(path)
+
+        monkeypatch.setattr(os, "scandir", scandir)
+        with pytest.warns(UserWarning, match=r"1 directory\(ies\) unreadable") as record:
+            found = [p.relative_to(tmp_path).as_posix() for p in find_readme_files()]
+        assert "sealed/README.md" not in found
+        assert "README.md" in found
+        assert "sealed" in str(record[0].message)
+
+    def test_git_scope_takes_tracked_and_untracked_but_not_ignored(self, tmp_path, monkeypatch):
+        """With git, the scope is tracked + untracked-unignored, nothing ignored.
+
+        The two sides CI and a workstation can disagree on are exactly the
+        ignored trees (build caches, virtualenvs, generated outputs): a page
+        there is not repository content, so it neither reddens nor greens the
+        local verdict.
+        """
+        def git(*args):
+            out = subprocess.run(["git", "-C", str(tmp_path), *args],
+                                 capture_output=True, text=True,
+                                 encoding="utf-8", errors="replace")
+            assert out.returncode == 0, out.stderr
+            return out
+
+        git("init", "-q")
+        (tmp_path / ".gitignore").write_text(".mathlib-cache/\n", encoding="utf-8")
+        (tmp_path / "tracked").mkdir()
+        (tmp_path / "tracked" / "README.md").write_text("# t\n", encoding="utf-8")
+        git("add", ".gitignore", "tracked/README.md")
+        (tmp_path / "fresh").mkdir()
+        (tmp_path / "fresh" / "README.md").write_text("# f\n", encoding="utf-8")
+        ignored = tmp_path / ".mathlib-cache" / "store" / "mathlib"
+        ignored.mkdir(parents=True)
+        (ignored / "README.md").write_text("# i\n", encoding="utf-8")
+
+        monkeypatch.setattr(check_docs_links, "REPO_ROOT", tmp_path)
+        found = [p.relative_to(tmp_path).as_posix() for p in find_readme_files()]
+        assert found == ["fresh/README.md", "tracked/README.md"]
+
+    def test_name_matches_case_sensitively_as_on_the_ci_runner(self, tmp_path, monkeypatch):
+        """`readme.md` is not a README: the Windows rglob used to take it."""
+        monkeypatch.setattr(check_docs_links, "REPO_ROOT", tmp_path)
+        (tmp_path / "README.md").write_text("# a\n", encoding="utf-8")
+        (tmp_path / "readme.md").write_text("# b\n", encoding="utf-8")
+        found = [p.relative_to(tmp_path).as_posix() for p in find_readme_files()]
+        assert found == ["README.md"]
 
 
 class TestScanFile:
