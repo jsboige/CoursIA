@@ -38,10 +38,10 @@ so it is unit-tested with fixtures in
 
 Usage::
 
-    python scripts/review_coverage.py --dry-run        # log only, no labels
-    python scripts/review_coverage.py                  # apply (CI cron)
-    python scripts/review_coverage.py --threshold 200  # override default
-    python scripts/review_coverage.py --label NAME     # override label name
+    python scripts/coordination/review_coverage.py --dry-run        # log only, no labels
+    python scripts/coordination/review_coverage.py                  # apply (CI cron)
+    python scripts/coordination/review_coverage.py --threshold 200  # override default
+    python scripts/coordination/review_coverage.py --label NAME     # override label name
 
 Exit code is always 0 (advisory). The actionable payload is the set of
 labeled PRs and their comments, NEVER the green conclusion.
@@ -70,6 +70,8 @@ from typing import Iterable
 # `**[NanoClaw]**` doit compter, #14503) et une copie locale divergerait en
 # silence. Cf. `review_pass_in_comments`.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+# #13737 tranche 4 : `check_unaddressed_nits` reste a la racine de scripts/.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import check_unaddressed_nits as nits  # noqa: E402
 
 # The label is the *signal* -- a current-state flag the reviewer/coordinator
@@ -110,7 +112,7 @@ REMEDIATION = (
     "Cette PR depasse le seuil de couverture review (par defaut 300 "
     "additions) et n'a recu **aucune review** -- ni bot, ni humaine.\n\n"
     "Le label ``large-pr-no-review`` est pose par l'organe "
-    "[`scripts/review_coverage.py`](../../scripts/review_coverage.py) "
+    "[`scripts/coordination/review_coverage.py`](../../scripts/coordination/review_coverage.py) "
     "porte par l'issue #11232. Aucun remede automatique : il faut "
     "**obtenir une review** (Hermes, ai-01, ou review humaine).\n\n"
     "Le label est **retire au balayage suivant** (quotidien) des qu'une "
