@@ -32,6 +32,10 @@ tapis. Il ne donne aucune priorite. Deux exclusions, par label :
 EPIC sont rendus dans une liste a part, ``conteneurs`` : leur tour venu, le
 coordinateur leur decoupe une issue fille.
 
+La **pose** -- ecrire une decision, dans le Project des decisions ou en marqueur
+``[TAMPON]`` -- vit dans ``tapis_pose.py`` : ce module lit et ordonne, l'autre
+ecrit. La ligne de commande reste celle-ci, qui delegue.
+
 L'historique des PR fusionnees vit dans ``store_dir()/historique.json`` : une
 remontee unique (les PR creees jusqu'a la plus vieille issue ouverte, par pages
 de 50, reprise la ou elle s'est arretee), puis, a chaque tirage, les seules PR
@@ -71,6 +75,14 @@ try:
     import tapis_tampon
 except ImportError:  # importe en paquet : coordination.tapis_simple
     from coordination import tapis_tampon
+
+try:
+    # La pose (ecriture). Importe ici, comme les autres freres : c'est cette
+    # identite que ``main`` emploie, et un test qui remplace une fonction doit
+    # viser ``tapis_simple.tapis_pose``, pas une seconde copie du module.
+    import tapis_pose
+except ImportError:  # importe en paquet : coordination.tapis_simple
+    from coordination import tapis_pose
 
 DEPOT = "jsboige/CoursIA"
 LABELS_URNE = {"candidate-delivered"}
@@ -502,89 +514,6 @@ def verifier_decision(prochain: str | None, cadence: int | None, consolidation: 
     return None
 
 
-_M_CLEAR = """mutation($p:ID!,$i:ID!,$f:ID!){ clearProjectV2ItemFieldValue(
- input:{projectId:$p,itemId:$i,fieldId:$f}){ projectV2Item{ id } } }"""
-_M_DATE = """mutation($p:ID!,$i:ID!,$f:ID!,$v:Date!){ updateProjectV2ItemFieldValue(
- input:{projectId:$p,itemId:$i,fieldId:$f,value:{date:$v}}){ projectV2Item{ id } } }"""
-_M_NOMBRE = """mutation($p:ID!,$i:ID!,$f:ID!,$v:Float!){ updateProjectV2ItemFieldValue(
- input:{projectId:$p,itemId:$i,fieldId:$f,value:{number:$v}}){ projectV2Item{ id } } }"""
-
-
-def _projet_et_champs(proprio: str, numero: int) -> tuple[str, dict]:
-    """L'identifiant du Project et, par nom, l'identifiant de ses champs."""
-    meta = _graphql("""query($o:String!,$n:Int!){ user(login:$o){ projectV2(number:$n){ id
-      fields(first:50){ nodes{ ... on ProjectV2Field{ id name } } } } } }""",
-                    {"o": proprio, "n": numero})
-    projet = (meta.get("user") or {}).get("projectV2") or {}
-    champs = {f.get("name"): f.get("id")
-              for f in (projet.get("fields") or {}).get("nodes") or [] if f}
-    manquants = [c for c in (CHAMP_PROCHAIN, CHAMP_CADENCE, CHAMP_RESTANTS) if c not in champs]
-    if manquants:
-        raise ValueError(f"champs absents du Project : {manquants}")
-    return projet["id"], champs
-
-
-def planifier_gh(proprio: str, numero: int, issues: list[int], prochain: str | None,
-                 effacer_prochain: bool, cadence: int | None, restants: int | None) -> None:
-    pid, champs = _projet_et_champs(proprio, numero)
-    depot_proprio, depot_nom = DEPOT.split("/")
-    for num in issues:
-        iid = _graphql("""query($o:String!,$r:String!,$n:Int!){ repository(owner:$o,name:$r){
-          issue(number:$n){ id } } }""", {"o": depot_proprio, "r": depot_nom, "n": num})
-        contenu = iid["repository"]["issue"]["id"]
-        item = _graphql("""mutation($p:ID!,$c:ID!){ addProjectV2ItemById(
-          input:{projectId:$p, contentId:$c}){ item{ id } } }""",
-                        {"p": pid, "c": contenu})["addProjectV2ItemById"]["item"]["id"]
-        base = {"p": pid, "i": item}
-        if effacer_prochain:
-            _graphql(_M_CLEAR, {**base, "f": champs[CHAMP_PROCHAIN]})
-        elif prochain:
-            _graphql(_M_DATE, {**base, "f": champs[CHAMP_PROCHAIN], "v": prochain})
-        if cadence == 0:
-            _graphql(_M_CLEAR, {**base, "f": champs[CHAMP_CADENCE]})
-        elif cadence is not None:
-            _graphql(_M_NOMBRE, {**base, "f": champs[CHAMP_CADENCE], "v": int(cadence)})
-        if restants is not None:
-            _graphql(_M_NOMBRE, {**base, "f": champs[CHAMP_RESTANTS], "v": int(restants)})
-
-
-_Q_ITEM = """query($o:String!,$r:String!,$n:Int!){ repository(owner:$o,name:$r){
-  issue(number:$n){ projectItems(first:20){ nodes{ id project{ number } } } } } }"""
-
-
-def effacer_decision_gh(pid: str, champs: dict, numero: int, num: int, decision: dict) -> bool:
-    """Efface du Project ``numero`` les champs poses de ``decision`` sur l'issue ``num``.
-
-    Rend Faux si l'issue n'est pas dans ce Project (rien a effacer). N'efface que
-    les champs qui portent une valeur : « Grains restants » est une prevision,
-    pas une decision du tapis, et reste au Project.
-    """
-    depot_proprio, depot_nom = DEPOT.split("/")
-    d = _graphql(_Q_ITEM, {"o": depot_proprio, "r": depot_nom, "n": num})
-    noeuds = (((d.get("repository") or {}).get("issue") or {}).get("projectItems") or {})
-    item = next((n["id"] for n in noeuds.get("nodes") or []
-                 if n and (n.get("project") or {}).get("number") == numero), None)
-    if item is None:
-        return False
-    for cle, nom in (("prochain", CHAMP_PROCHAIN), ("cadence", CHAMP_CADENCE)):
-        if decision.get(cle):
-            _graphql(_M_CLEAR, {"p": pid, "i": item, "f": champs[nom]})
-    return True
-
-
-def creer_projet_gh(proprio: str, titre: str) -> int:
-    oid = _graphql("query($o:String!){ user(login:$o){ id } }", {"o": proprio})["user"]["id"]
-    p = _graphql("""mutation($o:ID!,$t:String!){ createProjectV2(input:{ownerId:$o,title:$t}){
-      projectV2{ id number } } }""", {"o": oid, "t": titre})["createProjectV2"]["projectV2"]
-    for nom, genre in ((CHAMP_PROCHAIN, "DATE"), (CHAMP_CADENCE, "NUMBER"),
-                       (CHAMP_RESTANTS, "NUMBER")):
-        _graphql("mutation($p:ID!,$n:String!){ createProjectV2Field(input:{projectId:$p,"
-                 f"dataType:{genre},name:$n}}){{ projectV2Field{{ ... on ProjectV2Field{{ id }} }} }} }}",
-                 {"p": p["id"], "n": nom})
-    return int(p["number"])
-
-
-
 # --- couverture : le tapis atteint-il les issues en souffrance ? ---------------
 
 def concentration(etat: dict, maintenant: str, heures: int = 24) -> dict:
@@ -722,202 +651,6 @@ def texte(r: dict) -> str:
     return "\n".join(lignes)
 
 
-def _date_decision(args: argparse.Namespace) -> tuple[str | None, bool]:
-    if args.jamais:
-        return JAMAIS, False
-    if args.queue:
-        return None, True
-    if args.le:
-        return args.le, False
-    if args.dans is not None:
-        return plus_jours(maintenant_iso(), args.dans)[:10], False
-    return None, False
-
-
-def _planifier_tampon(args: argparse.Namespace) -> int:
-    """``planifier --tampon`` : la decision devient un marqueur public par issue.
-
-    Sechage par defaut : sans ``--poser``, la ligne est imprimee et le reseau
-    n'est pas touche. Aucune decision partielle : les lignes de toutes les issues
-    sont ecrites (et relues par le parseur) avant que la premiere soit postee.
-    """
-    if args.restants is not None:
-        print("refuse : --restants est un champ du Project, absent du marqueur [TAMPON]",
-              file=sys.stderr)
-        return 2
-    prochain, effacer = _date_decision(args)
-    motif = verifier_decision(prochain, args.cadence, args.consolidation, maintenant_iso())
-    if motif:
-        print(f"refuse : {motif}", file=sys.stderr)
-        return 2
-    lignes: dict[int, str] = {}
-    for num in args.numeros:
-        try:
-            lignes[num] = tapis_tampon.forme_tampon(
-                args.lane or "", prochain=prochain, cadence=args.cadence,
-                attend=args.attend, motif=args.motif, retire=effacer)
-        except ValueError as exc:
-            print(f"refuse : {exc}", file=sys.stderr)
-            return 2
-    if not args.poser:
-        for num, ligne in lignes.items():
-            print(f"#{num} : {ligne}")
-        print(f"sechage : {len(lignes)} marqueur(s) a poser ; ajouter --poser pour poster.",
-              file=sys.stderr)
-        return 0
-    for num, ligne in lignes.items():
-        try:
-            pose = tapis_tampon.poser_tampon(num, ligne)
-        except (RuntimeError, subprocess.SubprocessError, OSError, ValueError) as exc:
-            print(f"#{num} : tampon NON pose, ou pose et non relu : {exc}", file=sys.stderr)
-            return 1
-        print(f"#{num} : tampon pose (commentaire {pose['id']}) -- {ligne}")
-    print(f"{len(lignes)} tampon(s) pose(s) ; l'index de recherche de GitHub les rend au "
-          "tirage suivant, rarement a celui en cours.", file=sys.stderr)
-    return 0
-
-
-def _migrer(args: argparse.Namespace) -> int:
-    """``migrer`` : chaque decision du Project devient un marqueur public.
-
-    La lecture vient du Project, l'ecriture passe par ``forme_tampon`` puis
-    ``poser_tampon`` : memes gardes que ``planifier --tampon``. Une issue dont le
-    fil porte deja un tampon est passee -- le marqueur fait foi sur le Project,
-    et un tampon migre laisserait la date ancienne l'emporter sur la decision
-    d'un siege. Aucune decision partielle : toutes les lignes sont ecrites (et
-    relues par le parseur) avant que la premiere soit postee.
-    """
-    if args.vider_projet and not args.poser:
-        print("refuse : --vider-projet s'emploie avec --poser", file=sys.stderr)
-        return 2
-    try:
-        tapis_tampon.siege(args.lane)
-    except ValueError as exc:
-        print(f"refuse : {exc}", file=sys.stderr)
-        return 2
-    cible = projet_cible()
-    if args.projet:
-        proprio, _, num = args.projet.partition("/")
-        try:
-            cible = (proprio, int(num)) if proprio else None
-        except ValueError:
-            cible = None
-        if cible is None:
-            print(f"refuse : --projet illisible ({args.projet}) : attendu <proprietaire/numero>",
-                  file=sys.stderr)
-            return 2
-    if cible is None:
-        print("aucun Project configure : --projet <proprietaire/numero> (ou `creer-projet` "
-              "la premiere fois)", file=sys.stderr)
-        return 1
-    decisions_projet = lire_decisions_gh(*cible)
-    if decisions_projet is None:
-        print(f"Project {cible[0]}/{cible[1]} illisible (portee `read:project` requise) : "
-              "rien n'est migre", file=sys.stderr)
-        return 1
-    try:
-        issues = lister_issues()
-    except (subprocess.SubprocessError, OSError, ValueError) as exc:
-        print(f"liste des issues ouvertes impossible : {exc}", file=sys.stderr)
-        return 1
-    ouverts = {it["number"] for it in issues}
-    demandes = set(args.numeros)
-    visees = {n for n in decisions_projet if not demandes or n in demandes}
-    candidats = {n: d for n, d in decisions_projet.items()
-                 if n in visees and n in ouverts and (d.get("prochain") or d.get("cadence"))}
-    fermees = sum(1 for n in visees if n not in ouverts)
-    porteurs: set[int] = set()
-    if candidats:
-        # Un tampon deja en fil -- lu, ecarte ou retire -- fait foi sur le Project.
-        tampons, journal = tapis_tampon.decisions_gh(issues, store_dir() / "tampons.json")
-        porteurs = set(tampons) | {j["numero"] for j in journal if j["numero"]}
-    aujourdhui = maintenant_iso()
-    lignes: dict[int, str] = {}
-    passes: list[int] = []
-    refus: dict[int, str] = {}
-    for num in sorted(candidats):
-        if num in porteurs:
-            passes.append(num)
-            continue
-        d = candidats[num]
-        motif = verifier_decision(d.get("prochain"), d.get("cadence"), args.consolidation,
-                                  aujourdhui)
-        if not motif:
-            try:
-                lignes[num] = tapis_tampon.forme_tampon(
-                    args.lane, prochain=d.get("prochain"), cadence=d.get("cadence"),
-                    motif=args.motif or tapis_tampon.MOTIF_MIGRATION)
-            except ValueError as exc:
-                motif = str(exc)
-        if motif:
-            refus[num] = motif
-    for num in sorted(demandes - set(decisions_projet)):
-        print(f"#{num} : aucune decision dans le Project -- rien a migrer")
-    if refus:
-        for num, motif in sorted(refus.items()):
-            print(f"#{num} : refuse -- {motif}", file=sys.stderr)
-        print(f"refuse : {len(refus)} decision(s) non migree(s) (motifs ci-dessus) ; rien "
-              "n'est poste -- "
-              + ("une date a moins de 7 j exige --consolidation, sinon limiter aux numeros"
-                 if any("moins de" in m for m in refus.values()) else
-                 "corriger la cause ci-dessus"), file=sys.stderr)
-        return 2
-    for num in passes:
-        print(f"#{num} : le fil porte deja un tampon -- passe")
-    if not lignes:
-        print(f"rien a migrer : {len(passes)} issue(s) portent deja un tampon, "
-              f"{fermees} fermee(s).", file=sys.stderr)
-        return 0
-    if not args.poser:
-        for num, ligne in lignes.items():
-            print(f"#{num} : {ligne}")
-        print(f"sechage : {len(lignes)} marqueur(s) a poser, {len(passes)} deja tamponnee(s), "
-              f"{fermees} fermee(s) ; ajouter --poser pour poster"
-              + (", --vider-projet pour retirer ensuite les dates du Project"
-                 if args.vider_projet else "."), file=sys.stderr)
-        return 0
-    pid_champs: tuple[str, dict] | None = None
-    if args.vider_projet:
-        try:
-            pid_champs = _projet_et_champs(*cible)
-        except (subprocess.SubprocessError, OSError, ValueError, KeyError) as exc:
-            print(f"Project {cible[0]}/{cible[1]} : champs illisibles ({exc}) ; les marqueurs "
-                  "seront poses et le Project restera porte de ses dates", file=sys.stderr)
-    poses = non_vides = 0
-    for num, ligne in lignes.items():
-        try:
-            pose = tapis_tampon.poser_tampon(num, ligne)
-        except (RuntimeError, subprocess.SubprocessError, OSError, ValueError) as exc:
-            print(f"#{num} : tampon NON pose, ou pose et non relu : {exc}", file=sys.stderr)
-            print(f"{poses} tampon(s) pose(s) avant l'arret ; la commande se relance : une "
-                  "issue deja tamponnee est passee.", file=sys.stderr)
-            return 1
-        poses += 1
-        print(f"#{num} : tampon pose (commentaire {pose['id']}) -- {ligne}")
-        if args.vider_projet and pid_champs is not None:
-            # Le Project ne se vide qu'apres le marqueur pose ET relu : la date a
-            # alors une copie publique, relue mot pour mot.
-            try:
-                vide = effacer_decision_gh(pid_champs[0], pid_champs[1], cible[1], num,
-                                           candidats[num])
-            except (subprocess.SubprocessError, OSError, ValueError, KeyError) as exc:
-                non_vides += 1
-                print(f"#{num} : Project NON vide (portee `project` requise) : {exc}",
-                      file=sys.stderr)
-            else:
-                print(f"#{num} : Project vide (Prochain tirage, Cadence)" if vide else
-                      f"#{num} : absente du Project, rien a vider")
-    if args.vider_projet and pid_champs is None:
-        non_vides += poses
-    print(f"{poses} tampon(s) pose(s), {len(passes)} passe(s), {fermees} fermee(s)"
-          + (f", {non_vides} au Project NON vide(s)" if non_vides else "")
-          + (" ; une issue passee garde sa date au Project (le tampon du fil fait foi)"
-             if args.vider_projet and passes else "")
-          + " ; l'index de recherche de GitHub les rend au tirage suivant, rarement a celui "
-          "en cours.", file=sys.stderr)
-    return 1 if non_vides else 0
-
-
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     sous = p.add_subparsers(dest="cmd", required=True)
@@ -947,37 +680,16 @@ def main(argv: list[str] | None = None) -> int:
     pl.add_argument("--motif", help="avec --tampon : la raison du decalage, une phrase")
     pl.add_argument("--poser", action="store_true",
                     help="avec --tampon : poster ; sans lui, la ligne est imprimee")
-    cp = sous.add_parser("creer-projet", help="creer le Project des decisions et ses champs")
-    cp.add_argument("--owner", default=DEPOT.split("/")[0])
-    cp.add_argument("--titre", default="CoursIA -- Tapis")
-    mi = sous.add_parser("migrer",
-                         help="les decisions du Project deviennent des marqueurs [TAMPON]")
-    mi.add_argument("numeros", nargs="*", type=int, help="limiter la migration a ces issues")
-    mi.add_argument("--lane", help="la lane du siege qui pose les marqueurs")
-    mi.add_argument("--projet", help="proprietaire/numero du Project (sinon celui configure)")
-    mi.add_argument("--motif", help="la raison du decalage (sinon : date migree du Project)")
-    mi.add_argument("--consolidation", action="store_true",
-                    help="autorise moins de 7 j (issues de consolidation seulement)")
-    mi.add_argument("--poser", action="store_true",
-                    help="poster ; sans lui, les lignes sont imprimees")
-    mi.add_argument("--vider-projet", action="store_true",
-                    help="avec --poser : effacer ensuite la date (et la cadence) du Project, "
-                         "une fois le marqueur pose et relu -- seulement quand le tirage de "
-                         "main lit les tampons, sinon la retenue disparait")
+    # La pose recoit l'identite que l'appelant tient deja : c'est elle que les
+    # remplacements visent (tapis_simple.projet_cible, ._graphql, .lire_decisions_gh).
+    base = sys.modules[__name__]
+    tapis_pose.ajouter_sous_commandes(sous, base)
     args = p.parse_args(argv)
 
     if args.cmd == "migrer":
-        return _migrer(args)
+        return tapis_pose.migrer(args, base)
     if args.cmd == "creer-projet":
-        try:
-            num = creer_projet_gh(args.owner, args.titre)
-        except (subprocess.SubprocessError, OSError, ValueError, KeyError) as exc:
-            print(f"creation impossible (scope `project` requis) : {exc}", file=sys.stderr)
-            return 1
-        store_dir().mkdir(parents=True, exist_ok=True)
-        (store_dir() / "projet.txt").write_text(f"{args.owner}/{num}\n", encoding="utf-8")
-        print(f"Project {args.owner}/{num} cree avec ses trois champs.")
-        return 0
+        return tapis_pose.creer_projet(args, base)
     if args.cmd == "planifier":
         hors_tampon = [nom for nom, pose in (("--lane", args.lane), ("--motif", args.motif),
                                              ("--attend", args.attend), ("--poser", args.poser))
@@ -986,25 +698,8 @@ def main(argv: list[str] | None = None) -> int:
             print(f"refuse : {', '.join(hors_tampon)} s'emploie avec --tampon", file=sys.stderr)
             return 2
         if args.tampon:
-            return _planifier_tampon(args)
-        cible = projet_cible()
-        if cible is None:
-            print("aucun Project configure : `creer-projet` d'abord (scope `project`)",
-                  file=sys.stderr)
-            return 1
-        prochain, effacer = _date_decision(args)
-        motif = verifier_decision(prochain, args.cadence, args.consolidation, maintenant_iso())
-        if motif:
-            print(f"refuse : {motif}", file=sys.stderr)
-            return 2
-        try:
-            planifier_gh(cible[0], cible[1], args.numeros, prochain, effacer,
-                         args.cadence, args.restants)
-        except (subprocess.SubprocessError, OSError, ValueError, KeyError) as exc:
-            print(f"ecriture impossible : {exc}", file=sys.stderr)
-            return 1
-        print(f"{len(args.numeros)} decision(s) posee(s) dans {cible[0]}/{cible[1]}.")
-        return 0
+            return tapis_pose.planifier_tampon(args, base)
+        return tapis_pose.planifier_projet(args, base)
     try:
         issues = lister_issues()
     except (subprocess.SubprocessError, OSError, ValueError) as exc:
