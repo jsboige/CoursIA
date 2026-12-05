@@ -112,14 +112,14 @@ grande majorité, et c'est la mesure, pas un oubli.
 | 09-traitement-automatique-langues | 0 | 0 | 0 | 0 | — | — | — | 6 |
 | S1-argumentation | 20 | 19 | 0 | 1 | PPTX-media 9, nomme 11 | certifié | 0 | 30 |
 | S2-ia-exploratoire-symbolique | 54 | 54 | 0 | 0 | PPTX-media 54 | certifié | 0 | 54 |
-| S3-acculturation | 124 | 119 | 4 | 1 | PPTX-media 122, genere 1, nomme 1 | partiel (123/135) | 1 | 64 |
+| S3-acculturation | 124 | 119 | 3 | 2 | PPTX-media 121, genere 1, nomme 2 | partiel (123/135) | 2 | 65 |
 | S4-trading-algorithmique | 0 | 0 | 0 | 0 | — | — | — | 243 |
 
-**599 images référencées** : 580 d'origine non établie, 12 d'origine déclarée sans licence
+**599 images référencées** : 580 d'origine non établie, 11 d'origine déclarée sans licence
 établie, hors EPIC. Les fichiers d'image qu'aucun `slides.md` ne montre sont hors du census,
 comptés par deck dans la dernière colonne du tableau.
 
-**42 médias du PPTX sont sur le disque sans être montrés** par le `slides.md` de leur deck
+**43 médias du PPTX sont sur le disque sans être montrés** par le `slides.md` de leur deck
 (`06-apprentissage` en porte 22) : un lecteur du PPTX les voit, pas un lecteur du deck. Ils ont
 leur propre colonne et restent compris dans « sur disque, non référencées » ; l'univers des
 lignes est l'image montrée.
@@ -193,11 +193,10 @@ carnet est souvent la seule voie, et la déclaration doit le dire.
 - `images/trolley_problem.png` (diapo Slidev 14) — Wikimedia Commons
 - `images/turing_test.png` (diapo Slidev 8) — Wikimedia Commons
 
-### S3-acculturation — 4 image(s)
+### S3-acculturation — 3 image(s)
 
-- `images/img_004.png` (diapo Slidev 2, PPTX 2) — alt : « Couverture AIMA Russell & Norvig »
-- `images/img_016.png` (diapo Slidev 17, PPTX 11) — alt : « Carte de la Roumanie : Arad, Sibiu, Bucharest et distances routières (exemple canonique AIMA) »
-- `images/img_020.png` (diapo Slidev 19, PPTX 15) — alt : « Arbre d'exploration Arad → Bucharest (Roumanie, AIMA) — exemple canonique de recherche dans un graphe d'états »
+- `images/img_004.png` (diapo Slidev 2, PPTX 2) — couverture de l'ouvrage de reference (Russell et Norvig, Intelligence artificielle : une approche moderne, 4e edition, Pearson), reprise du PPTX
+- `images/img_020.png` (diapo Slidev 19, PPTX 15) — figure de l'ouvrage de reference (Russell et Norvig, AIMA) : arbre d'exploration Arad-Bucharest, reprise du PPTX
 - `images/img_robot_extracted.png` (diapo Slidev 18) — extrait du PPTX du deck S3
 
 ## Hors EPIC — origine et licence établies
@@ -219,9 +218,10 @@ Ces images sortent de l'EPIC : leur origine est déclarée et leur licence est �
 
 - `images/argumentum_qrcode.png` — QR code encodant https://www.argumentum.games/fallacies_fr.html ; remplaçable : nc
 
-### S3-acculturation — 1 image(s)
+### S3-acculturation — 2 image(s)
 
 - `images/img_101.png` — figure generee par slides/S3-acculturation/images/gen_img_101.py ; remplaçable : nc
+- `images/romania_map_ours.png` — figure generee par slides/S3-acculturation/images/gen_romania_map.py : villes et distances routieres d'AIMA (chapitre 3), dessin et plus court chemin calcules par le script ; remplaçable : nc
 
 ## Frontière du census
 

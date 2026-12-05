@@ -601,6 +601,78 @@ python scripts/notebook_tools/check_twin_parity.py --json
 > bouge, et le worker comme le coordinateur ne peuvent le deviner sans relire
 > cette sequence.
 
+### Ce qui a bouge depuis le dernier audit (#22267)
+
+Le registre atteste qu'une paire a ete relue « a parite » ; il ne dit pas si
+les deux cotes ont bouge ensemble. Le mode `--fingerprint` mesure ce qui a bouge
+cote par cote (empreinte structurelle : cellules, sections, exercices,
+corrections, assertions, sorties) et classe le drift :
+
+| Classe | Signification | Effet sur `--update` sans `--reason` |
+|---|---|---|
+| `ok` | aucun cote n'a bouge | attestation ecrite (no-op refuse sans `--force`) |
+| `non-structurel` | **tous** les cotes ont bouge, aucun structurellement | attestation ecrite avec une raison **mesuree** |
+| `symetrique` | tous les cotes ont bouge, de facon equivalente | attestation ecrite avec une raison **mesuree** |
+| `indetermine` | le **mouvement** d'un cote est impossible a mesurer (carnet illisible a HEAD, aucune reference enregistree pour ce cote) | **REFUSE** d'ecrire : on ignore si ce cote a bouge, l'asymetrie peut se cacher derriere |
+| `non-comparable` | le mouvement de chaque cote est mesure, mais la **comparaison** structurelle est impossible (blob d'avant absent de l'historique, clone partiel) | attestation ecrite avec `audit_kind: indeterminate` et une raison qui dit que la comparaison n'a pas ete faite |
+| `divergent` | tous les cotes ont bouge, mais differemment | **REFUSE** d'ecrire : deux editions distinctes |
+| `asymetrique` | au moins un cote a bouge sans que les autres suivent | **REFUSE** d'ecrire : c'est la forme d'une rupture de parite |
+
+```bash
+# ce qui a bouge sur toutes les paires (read-only)
+python scripts/notebook_tools/check_twin_parity.py --fingerprint
+# sortie machine
+python scripts/notebook_tools/check_twin_parity.py --fingerprint --json
+# exit 1 si au moins une paire est asymetrique ou divergente
+python scripts/notebook_tools/check_twin_parity.py --fingerprint --check
+# apres une lecture de TOUS les cotes : la raison se nomme
+python scripts/notebook_tools/check_twin_parity.py --update --pair "<nom>" \
+    --by "<machine:workspace>" --reason "<ce qui a ete relu>" --audit-kind manual
+```
+
+Une variation asymetrique l'est **quel que soit son delta structurel** :
+l'empreinte compte cellules, sections, exercices, corrections et assertions,
+mais elle ne voit ni la **valeur** d'une sortie re-executee ni le **texte**
+d'une cellule de prose ou de code. Un cote seul dont une cellule de prose
+change est donc asymetrique avec un delta nul — et c'est bien une divergence
+quand l'autre cote dit autre chose (mesure : `Complexity-03d`, une cellule
+markdown d'un seul cote, deux formulations differentes — commentaire
+7259581133 de #22267). La parite ne se presume pas d'un delta nul : elle se
+lit.
+
+Sans `--reason`, l'organe ecrit une raison **mesuree** dans l'attestation
+(`audit_kind: measured`) : elle dit ce qui a bouge, cote par cote, et ce
+qu'elle n'etablit pas. Il ne l'ecrit que lorsque rien ne s'y oppose : `ok`
+sous `--force`, `symetrique`, `non-structurel` ; `asymetrique`, `divergent`
+et `indetermine` sont refuses. Le cas `non-comparable` est ecrit avec
+`audit_kind: indeterminate` et une raison qui dit que la comparaison
+structurelle n'a pas ete faite. L'echappement est explicite et se nomme :
+`--reason "<ce qui a ete relu>" --audit-kind manual` apres lecture de tous
+les carnets, ou `--reason "<pourquoi>" --audit-kind indeterminate` quand la
+mesure est impossible — apres avoir tente de ramener le blob d'avant
+(`git fetch origin <sha>`) : une mesure impossible ici ne l'est pas
+necessairement ailleurs. Il remplace le
+re-stamp aveugle. Une premiere attestation n'est pas un re-stamp : rien n'a
+encore ete enregistree, il n'y a ni comparaison ni raison mesuree a ecrire.
+
+La classification se lit en **deux temps**, et c'est la charniere de #22267 :
+
+1. **le mouvement** — chaque cote a-t-il bouge depuis le dernier audit ?
+   Cette mesure ne depend pas de la lisibilite du blob d'avant (elle
+   compare le contenu courant a l'empreinte enregistree, ou les SHAs de
+   blob) : elle est toujours disponible ;
+2. **la comparaison structurelle** — qu'est-ce qui a bouge dans chaque cote ?
+   Elle exige l'empreinte d'AVANT de chaque cote.
+
+Une variation **asymetrique** se lit sur le mouvement seul : elle reste donc
+detectable meme quand le blob enregistre a disparu de l'historique — c'est
+precisement la classe que #22267 veut voir passer en premier. `indetermine`
+(reserve) signifie « le mouvement d'un cote est inconnu » : on ignore si ce
+cote a bouge, donc l'asymetrie peut se cacher derriere. `non-comparable`
+(ecrit, `audit_kind: indeterminate`) signifie « le mouvement de chaque cote
+est connu, la comparaison ne l'est pas » : l'asymetrie est ecartee par le
+mouvement lui-meme, et la raison portee dans l'attestation le dit.
+
 ### CI integration (`.github/workflows/twin-parity.yml`, c.818)
 
 Le workflow `.github/workflows/twin-parity.yml` **fail** toute PR qui
@@ -609,7 +681,7 @@ exemple un fix doc-honesty sur un seul cote), le worker doit :
 
 1. **Re-auditer la paire firsthand** (lecture cellule-par-cellule des deux
    jumeaux, verdict ecrit dans `known_differences` du registre).
-2. **Rebaseline les SHAs** : `python scripts/notebook_tools/check_twin_parity.py --update [--family ...]`. **En dernier** -- apres toute normalisation outillee du notebook (`strip_probe_banner.py --apply` deplace le blob SHA ; cf. *Ordre des outils* ci-dessus, #8957).
+2. **Rebaseline les SHAs** : `python scripts/notebook_tools/check_twin_parity.py --update --pair "<nom>"` (ou `--family <f>`). **En dernier** -- apres toute normalisation outillee du notebook (`strip_probe_banner.py --apply` deplace le blob SHA ; cf. *Ordre des outils* ci-dessus, #8957). Depuis #22267, un cote qui a derive seul est une variation `asymetrique` : l'organe refuse d'ecrire l'attestation tant que la relecture n'est pas nommee -- `--reason "<verdict de la relecture>" --audit-kind manual` (cf. *Ce qui a bouge depuis le dernier audit* ci-dessus) ; le verdict de l'etape 1 est cette raison.
 3. Committer le registre rebaseline **dans la meme PR** que l'edit du cote
    modifie (le PR porte a la fois le diff du notebook et le diff du
    registre).
