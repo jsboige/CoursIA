@@ -139,6 +139,89 @@ from coordination import plafond_epic
 # Provenance Git des tetes de PR (#21436) -- see scripts/pr_provenance.py.
 import pr_provenance
 
+# --- Couche de lecture : deux seaux, separes site par site (#17437) --------
+#
+# Le seau est PAR COMPTE : toutes les lanes sortent sous `jsboige` et vident le
+# meme quota -- les lectures de cette lane ont ete refusees le 03/12 vers 12:04Z
+# pendant que les 9 Apps installees restaient a 0 appel. Une App porte un seau
+# PAR INSTALLATION : les LECTURES de ce module peuvent donc partir ailleurs.
+#
+# L'ECRITURE ne bascule pas, et ce n'est pas une precaution de style : un jeton
+# d'installation ne peut pas commenter (`Resource not accessible by
+# integration`, 403 mesure). Ce module ecrit son `[CLAIMED]`, son `[RELEASED]`
+# et son `[DELIVERED]` : une bascule globale casserait le geste central de
+# l'organe. D'ou deux fonctions distinctes, employees site par site -- chaque
+# site dit dans quel seau il lit ou ecrit, et la relecture le voit.
+#
+# Les deux rendent l'environnement herite quand il n'y a rien a poser :
+# c'est-a-dire le comportement d'avant #17437. Une couche de lecture en panne
+# degrade le QUOTA, jamais le verdict.
+
+#: [module | None] -- une seule resolution de `gh_identity` par processus.
+_GH_IDENTITY: list = []
+#: [env | None] -- une seule forge de jeton de lecture par processus.
+_READ_ENV: list = []
+
+
+def _gh_identity():
+    """`scripts/ci/gh_identity.py`, importe a la demande.
+
+    Tardif et defensif : l'organe forge un jeton (coffre, sous-processus), donc
+    il ne doit rien couter au chemin qui n'appelle jamais GitHub (une lecture
+    d'aide, un test hors ligne). S'il est injoignable, la lecture retombe sur
+    l'identite de base et l'organe rend son verdict quand meme.
+    """
+    if _GH_IDENTITY:
+        return _GH_IDENTITY[0]
+    module = None
+    try:
+        ci_dir = Path(__file__).resolve().parent / "ci"
+        if str(ci_dir) not in sys.path:
+            sys.path.insert(0, str(ci_dir))
+        import gh_identity  # noqa: PLC0415
+        module = gh_identity
+    except Exception:  # noqa: BLE001 -- couche de lecture optionnelle
+        module = None
+    _GH_IDENTITY.append(module)
+    return module
+
+
+def _read_env() -> dict | None:
+    """L'environnement des LECTURES : jeton de l'App de la lane, ou None.
+
+    `gh_identity.read_env()` copie l'environnement et y pose `GH_TOKEN` = jeton
+    d'installation ; sans App exploitable, il annonce le repli sur stderr une
+    fois par processus et rend l'environnement inchange (None ici = heritage).
+    """
+    if _READ_ENV:
+        return _READ_ENV[0]
+    env = None
+    module = _gh_identity()
+    if module is not None:
+        try:
+            env = module.read_env()
+        except Exception:  # noqa: BLE001
+            env = None
+    _READ_ENV.append(env)
+    return env
+
+
+def _write_env() -> dict:
+    """L'environnement des ECRITURES : le jeton du compte, jamais celui de l'App.
+
+    Rend une COPIE de `os.environ` (gh resout alors l'identite de base, comme
+    avant #17437). Le seul geste utile est l'ecartement : si un jeton d'App
+    avait ete pose dans l'environnement du processus, il est retire ici pour
+    qu'il ne puisse pas atteindre un POST -- c'est la propriete que le 403
+    mesure impose.
+    """
+    env = dict(os.environ)
+    if _READ_ENV and _READ_ENV[0]:
+        jeton = _READ_ENV[0].get("GH_TOKEN")
+        if jeton and env.get("GH_TOKEN") == jeton:
+            env.pop("GH_TOKEN", None)
+    return env
+
 # #19643 / c.1753 -- borne sur l'appel `gh pr list` interne (autrefois sans
 # `timeout=`). Le picker belt (pick_idle_grain.py:2355) appelle ce script
 # une fois par candidat, et chaque appel re-telecharge la liste des PRs
@@ -1621,10 +1704,11 @@ def _rest_issue_payload(issue: str, repo: str | None = None) -> dict:
             # Flag CLI de gh : pagination cote client, pages concatenees.
             cmd.append("--paginate")
         cmd.append(f"repos/{slug}/{path}")
+        # LECTURE (#17437) : seau de l'App de la lane.
         proc = subprocess.run(
             cmd,
             capture_output=True, text=True, shell=False,
-            encoding="utf-8", errors="replace",
+            encoding="utf-8", errors="replace", env=_read_env(),
         )
         if proc.returncode != 0:
             raise RuntimeError(
@@ -1787,6 +1871,7 @@ def _gh_issue_comments(issue: str) -> dict:
     snapshot_payload = _snapshot_issue_payload(issue)
     if snapshot_payload is not None:
         return snapshot_payload
+    # LECTURE (#17437) : seau de l'App de la lane.
     proc = subprocess.run(
         [
             "gh", "issue", "view", str(issue),
@@ -1806,7 +1891,7 @@ def _gh_issue_comments(issue: str) -> dict:
         # locale (cp1252), which raises UnicodeDecodeError on issue bodies
         # carrying bytes at cp1252-undefined positions (0x81/0x8D/0x8F/0x90/
         # 0x9D -- common in the UTF-8 of ICT symbols) and kills the guard.
-        capture_output=True, text=True, shell=False,
+        capture_output=True, text=True, shell=False, env=_read_env(),
         encoding="utf-8", errors="replace",
     )
     if proc.returncode != 0:
@@ -2006,10 +2091,11 @@ def _fetch_pr_files(pr_ref: int) -> list[str] | None:
         return _PR_FILES_CACHE[pr_ref]
     files: list[str] | None = None
     try:
+        # LECTURE (#17437) : seau de l'App de la lane.
         proc = subprocess.run(
             ["gh", "pr", "view", str(pr_ref), "--json", "files"],
             capture_output=True, text=True, shell=False,
-            encoding="utf-8", errors="replace",  # #12811
+            encoding="utf-8", errors="replace", env=_read_env(),  # #12811
         )
         if proc.returncode == 0:
             payload = json.loads(proc.stdout)
@@ -2157,12 +2243,13 @@ def _fetch_pr_state(pr_ref: int) -> tuple[str | None, str | None]:
     if pr_ref in _PR_STATE_CACHE:
         return _PR_STATE_CACHE[pr_ref]
     try:
+        # LECTURE (#17437) : seau de l'App de la lane.
         proc = subprocess.run(
             [
                 "gh", "pr", "view", str(pr_ref),
                 "--json", "state,mergedAt",
             ],
-            capture_output=True, text=True, shell=False,
+            capture_output=True, text=True, shell=False, env=_read_env(),
             encoding="utf-8", errors="replace",  # #12811
         )
     except Exception as exc:  # pragma: no cover -- defensive
@@ -2271,10 +2358,11 @@ def _issue_comment_count(issue: str, repo: str | None = None) -> int:
     un appelant qui ne peut pas compter ne peut pas constater un succes.
     """
     slug = repo or _repo_slug()
+    # LECTURE (#17437) : seau de l'App de la lane, sur les deux transports.
     proc = subprocess.run(
         ["gh", "api", f"repos/{slug}/issues/{issue}", "--jq", ".comments"],
         capture_output=True, text=True, shell=False,
-        encoding="utf-8", errors="replace",
+        encoding="utf-8", errors="replace", env=_read_env(),
     )
     if proc.returncode == 0:
         try:
@@ -2299,7 +2387,7 @@ def _issue_comment_count(issue: str, repo: str | None = None) -> int:
     proc = subprocess.run(
         cmd,
         capture_output=True, text=True, shell=False,
-        encoding="utf-8", errors="replace",
+        encoding="utf-8", errors="replace", env=_read_env(),
     )
     if proc.returncode == 0:
         try:
@@ -2334,13 +2422,14 @@ def _post_comment_rest(issue: str, body: str, repo: str | None = None) -> None:
         json.dump({"body": body}, fh)
         payload_path = fh.name
     try:
+        # ECRITURE (#17437) : jeton du compte, jamais celui de l'App.
         proc = subprocess.run(
             [
                 "gh", "api", f"repos/{slug}/issues/{issue}/comments",
                 "--method", "POST", "--input", payload_path,
             ],
             capture_output=True, text=True, shell=False,
-            encoding="utf-8", errors="replace",
+            encoding="utf-8", errors="replace", env=_write_env(),
         )
     finally:
         Path(payload_path).unlink(missing_ok=True)
@@ -2381,10 +2470,12 @@ def _post_comment(issue: str, body: str, repo: str | None = None) -> None:
     ) as fh:
         fh.write(body)
         path = fh.name
+    # ECRITURE (#17437) : jeton du compte, jamais celui de l'App -- un jeton
+    # d'installation ne peut pas commenter (403 mesure sur `/user` & co).
     proc = subprocess.run(
         ["gh", "issue", "comment", str(issue), "--body-file", path],
         capture_output=True, text=True, shell=False,
-        encoding="utf-8", errors="replace",  # #12811
+        encoding="utf-8", errors="replace", env=_write_env(),  # #12811
     )
     Path(path).unlink(missing_ok=True)
     if proc.returncode != 0:
@@ -2584,6 +2675,7 @@ def _gh_repo_name_with_owner() -> str:
             ["gh", "repo", "view", "--json", "nameWithOwner",
              "-q", ".nameWithOwner"],
             timeout=_GH_OPEN_PRS_TIMEOUT_S,
+            env=_read_env(),  # LECTURE (#17437)
         )
     except subprocess.TimeoutExpired as exc:
         raise RuntimeError(
@@ -2617,7 +2709,8 @@ def _gh_graphql(query: str, variables: dict[str, str] | None = None) -> dict:
     try:
         # #21436 -- transport borne : la pile du tapis bloquait ICI, dans la
         # reprise sur expiration de `subprocess.run` (Windows).
-        proc = _run_bounded(cmd, timeout=_GH_OPEN_PRS_TIMEOUT_S)
+        proc = _run_bounded(cmd, timeout=_GH_OPEN_PRS_TIMEOUT_S,
+                            env=_read_env())  # LECTURE (#17437)
     except subprocess.TimeoutExpired as exc:
         raise OpenPrsIncompleteError(
             "delai de l'appel GraphQL depasse",
@@ -2676,6 +2769,7 @@ def _gh_pr_files_rest(owner: str, name: str, number: int,
                 f"repos/{owner}/{name}/pulls/{number}/files?per_page=100",
             ],
             timeout=_GH_OPEN_PRS_TIMEOUT_S,
+            env=_read_env(),  # LECTURE (#17437)
         )
     except subprocess.TimeoutExpired as exc:
         # #21742 -- un delai ici EST une incompletude (la liste des fichiers
@@ -3693,7 +3787,7 @@ def _pr_last_lane_activity(pr_number: int, lane: str):
         proc = subprocess.run(
             ["gh", "pr", "view", str(pr_number), "--json", "commits,comments"],
             capture_output=True, text=True, shell=False,
-            encoding="utf-8", errors="replace",
+            encoding="utf-8", errors="replace", env=_read_env(),  # LECTURE (#17437)
             timeout=_GH_PR_ACTIVITY_TIMEOUT_S,
         )
     except subprocess.TimeoutExpired:
