@@ -202,7 +202,14 @@ theorem card_pointsAffines_eq_sum (a b : ZMod p) :
 /-- The identity of notebook exercise 2: the Frobenius trace is the
 negated sum of the quadratic character over the abscissas,
 `∑ x, χ (x³ + ax + b) = -t`, for every curve (even a singular one — the
-identity is purely combinatorial). -/
+identity is purely combinatorial).
+
+Declared duplicate (R4): `mathlib_examples/MathLibExamples/CartierMillerTrace.lean`
+reaches the same identity for the `j = 1728` curve (`a = 1`, `b = 0`) taken as
+Mathlib's `WeierstrassCurve.Affine.Point`, point at infinity included, and counts
+over any finite field of odd characteristic. The comparison runs both ways: here the
+statement is more general on the curve (every `a b`, singular ones included, with no
+primality assumption); there it is more general on the field of the count. -/
 theorem trace_eg_moins_somme_caractere (hp2 : p ≠ 2) (a b : ZMod p) :
     traceFrobenius p a b
       = -∑ x : ZMod p, quadraticChar (ZMod p) (x ^ 3 + a * x + b) := by
