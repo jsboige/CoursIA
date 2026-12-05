@@ -44,6 +44,8 @@ Usage ::
     python scripts/coordination/tapis_simple.py planifier <N>... --dans 14            # Project
     python scripts/coordination/tapis_simple.py planifier <N> --tampon --lane <siege> \
         --dans 14 --motif "<phrase>" [--poser]                  # marqueur [TAMPON]
+    python scripts/coordination/tapis_simple.py migrer --lane <siege> [N ...] [--poser \
+        --vider-projet]                                        # Project -> [TAMPON]
 
 Sorties : 0 tirage rendu ; 1 lecture en bloc impossible ; 2 usage.
 """
@@ -508,8 +510,8 @@ _M_NOMBRE = """mutation($p:ID!,$i:ID!,$f:ID!,$v:Float!){ updateProjectV2ItemFiel
  input:{projectId:$p,itemId:$i,fieldId:$f,value:{number:$v}}){ projectV2Item{ id } } }"""
 
 
-def planifier_gh(proprio: str, numero: int, issues: list[int], prochain: str | None,
-                 effacer_prochain: bool, cadence: int | None, restants: int | None) -> None:
+def _projet_et_champs(proprio: str, numero: int) -> tuple[str, dict]:
+    """L'identifiant du Project et, par nom, l'identifiant de ses champs."""
     meta = _graphql("""query($o:String!,$n:Int!){ user(login:$o){ projectV2(number:$n){ id
       fields(first:50){ nodes{ ... on ProjectV2Field{ id name } } } } } }""",
                     {"o": proprio, "n": numero})
@@ -519,7 +521,12 @@ def planifier_gh(proprio: str, numero: int, issues: list[int], prochain: str | N
     manquants = [c for c in (CHAMP_PROCHAIN, CHAMP_CADENCE, CHAMP_RESTANTS) if c not in champs]
     if manquants:
         raise ValueError(f"champs absents du Project : {manquants}")
-    pid = projet["id"]
+    return projet["id"], champs
+
+
+def planifier_gh(proprio: str, numero: int, issues: list[int], prochain: str | None,
+                 effacer_prochain: bool, cadence: int | None, restants: int | None) -> None:
+    pid, champs = _projet_et_champs(proprio, numero)
     depot_proprio, depot_nom = DEPOT.split("/")
     for num in issues:
         iid = _graphql("""query($o:String!,$r:String!,$n:Int!){ repository(owner:$o,name:$r){
@@ -539,6 +546,30 @@ def planifier_gh(proprio: str, numero: int, issues: list[int], prochain: str | N
             _graphql(_M_NOMBRE, {**base, "f": champs[CHAMP_CADENCE], "v": int(cadence)})
         if restants is not None:
             _graphql(_M_NOMBRE, {**base, "f": champs[CHAMP_RESTANTS], "v": int(restants)})
+
+
+_Q_ITEM = """query($o:String!,$r:String!,$n:Int!){ repository(owner:$o,name:$r){
+  issue(number:$n){ projectItems(first:20){ nodes{ id project{ number } } } } } }"""
+
+
+def effacer_decision_gh(pid: str, champs: dict, numero: int, num: int, decision: dict) -> bool:
+    """Efface du Project ``numero`` les champs poses de ``decision`` sur l'issue ``num``.
+
+    Rend Faux si l'issue n'est pas dans ce Project (rien a effacer). N'efface que
+    les champs qui portent une valeur : « Grains restants » est une prevision,
+    pas une decision du tapis, et reste au Project.
+    """
+    depot_proprio, depot_nom = DEPOT.split("/")
+    d = _graphql(_Q_ITEM, {"o": depot_proprio, "r": depot_nom, "n": num})
+    noeuds = (((d.get("repository") or {}).get("issue") or {}).get("projectItems") or {})
+    item = next((n["id"] for n in noeuds.get("nodes") or []
+                 if n and (n.get("project") or {}).get("number") == numero), None)
+    if item is None:
+        return False
+    for cle, nom in (("prochain", CHAMP_PROCHAIN), ("cadence", CHAMP_CADENCE)):
+        if decision.get(cle):
+            _graphql(_M_CLEAR, {"p": pid, "i": item, "f": champs[nom]})
+    return True
 
 
 def creer_projet_gh(proprio: str, titre: str) -> int:
@@ -746,6 +777,147 @@ def _planifier_tampon(args: argparse.Namespace) -> int:
     return 0
 
 
+def _migrer(args: argparse.Namespace) -> int:
+    """``migrer`` : chaque decision du Project devient un marqueur public.
+
+    La lecture vient du Project, l'ecriture passe par ``forme_tampon`` puis
+    ``poser_tampon`` : memes gardes que ``planifier --tampon``. Une issue dont le
+    fil porte deja un tampon est passee -- le marqueur fait foi sur le Project,
+    et un tampon migre laisserait la date ancienne l'emporter sur la decision
+    d'un siege. Aucune decision partielle : toutes les lignes sont ecrites (et
+    relues par le parseur) avant que la premiere soit postee.
+    """
+    if args.vider_projet and not args.poser:
+        print("refuse : --vider-projet s'emploie avec --poser", file=sys.stderr)
+        return 2
+    try:
+        tapis_tampon.siege(args.lane)
+    except ValueError as exc:
+        print(f"refuse : {exc}", file=sys.stderr)
+        return 2
+    cible = projet_cible()
+    if args.projet:
+        proprio, _, num = args.projet.partition("/")
+        try:
+            cible = (proprio, int(num)) if proprio else None
+        except ValueError:
+            cible = None
+        if cible is None:
+            print(f"refuse : --projet illisible ({args.projet}) : attendu <proprietaire/numero>",
+                  file=sys.stderr)
+            return 2
+    if cible is None:
+        print("aucun Project configure : --projet <proprietaire/numero> (ou `creer-projet` "
+              "la premiere fois)", file=sys.stderr)
+        return 1
+    decisions_projet = lire_decisions_gh(*cible)
+    if decisions_projet is None:
+        print(f"Project {cible[0]}/{cible[1]} illisible (portee `read:project` requise) : "
+              "rien n'est migre", file=sys.stderr)
+        return 1
+    try:
+        issues = lister_issues()
+    except (subprocess.SubprocessError, OSError, ValueError) as exc:
+        print(f"liste des issues ouvertes impossible : {exc}", file=sys.stderr)
+        return 1
+    ouverts = {it["number"] for it in issues}
+    demandes = set(args.numeros)
+    visees = {n for n in decisions_projet if not demandes or n in demandes}
+    candidats = {n: d for n, d in decisions_projet.items()
+                 if n in visees and n in ouverts and (d.get("prochain") or d.get("cadence"))}
+    fermees = sum(1 for n in visees if n not in ouverts)
+    porteurs: set[int] = set()
+    if candidats:
+        # Un tampon deja en fil -- lu, ecarte ou retire -- fait foi sur le Project.
+        tampons, journal = tapis_tampon.decisions_gh(issues, store_dir() / "tampons.json")
+        porteurs = set(tampons) | {j["numero"] for j in journal if j["numero"]}
+    aujourdhui = maintenant_iso()
+    lignes: dict[int, str] = {}
+    passes: list[int] = []
+    refus: dict[int, str] = {}
+    for num in sorted(candidats):
+        if num in porteurs:
+            passes.append(num)
+            continue
+        d = candidats[num]
+        motif = verifier_decision(d.get("prochain"), d.get("cadence"), args.consolidation,
+                                  aujourdhui)
+        if not motif:
+            try:
+                lignes[num] = tapis_tampon.forme_tampon(
+                    args.lane, prochain=d.get("prochain"), cadence=d.get("cadence"),
+                    motif=args.motif or tapis_tampon.MOTIF_MIGRATION)
+            except ValueError as exc:
+                motif = str(exc)
+        if motif:
+            refus[num] = motif
+    for num in sorted(demandes - set(decisions_projet)):
+        print(f"#{num} : aucune decision dans le Project -- rien a migrer")
+    if refus:
+        for num, motif in sorted(refus.items()):
+            print(f"#{num} : refuse -- {motif}", file=sys.stderr)
+        print(f"refuse : {len(refus)} decision(s) non migree(s) (motifs ci-dessus) ; rien "
+              "n'est poste -- "
+              + ("une date a moins de 7 j exige --consolidation, sinon limiter aux numeros"
+                 if any("moins de" in m for m in refus.values()) else
+                 "corriger la cause ci-dessus"), file=sys.stderr)
+        return 2
+    for num in passes:
+        print(f"#{num} : le fil porte deja un tampon -- passe")
+    if not lignes:
+        print(f"rien a migrer : {len(passes)} issue(s) portent deja un tampon, "
+              f"{fermees} fermee(s).", file=sys.stderr)
+        return 0
+    if not args.poser:
+        for num, ligne in lignes.items():
+            print(f"#{num} : {ligne}")
+        print(f"sechage : {len(lignes)} marqueur(s) a poser, {len(passes)} deja tamponnee(s), "
+              f"{fermees} fermee(s) ; ajouter --poser pour poster"
+              + (", --vider-projet pour retirer ensuite les dates du Project"
+                 if args.vider_projet else "."), file=sys.stderr)
+        return 0
+    pid_champs: tuple[str, dict] | None = None
+    if args.vider_projet:
+        try:
+            pid_champs = _projet_et_champs(*cible)
+        except (subprocess.SubprocessError, OSError, ValueError, KeyError) as exc:
+            print(f"Project {cible[0]}/{cible[1]} : champs illisibles ({exc}) ; les marqueurs "
+                  "seront poses et le Project restera porte de ses dates", file=sys.stderr)
+    poses = non_vides = 0
+    for num, ligne in lignes.items():
+        try:
+            pose = tapis_tampon.poser_tampon(num, ligne)
+        except (RuntimeError, subprocess.SubprocessError, OSError, ValueError) as exc:
+            print(f"#{num} : tampon NON pose, ou pose et non relu : {exc}", file=sys.stderr)
+            print(f"{poses} tampon(s) pose(s) avant l'arret ; la commande se relance : une "
+                  "issue deja tamponnee est passee.", file=sys.stderr)
+            return 1
+        poses += 1
+        print(f"#{num} : tampon pose (commentaire {pose['id']}) -- {ligne}")
+        if args.vider_projet and pid_champs is not None:
+            # Le Project ne se vide qu'apres le marqueur pose ET relu : la date a
+            # alors une copie publique, relue mot pour mot.
+            try:
+                vide = effacer_decision_gh(pid_champs[0], pid_champs[1], cible[1], num,
+                                           candidats[num])
+            except (subprocess.SubprocessError, OSError, ValueError, KeyError) as exc:
+                non_vides += 1
+                print(f"#{num} : Project NON vide (portee `project` requise) : {exc}",
+                      file=sys.stderr)
+            else:
+                print(f"#{num} : Project vide (Prochain tirage, Cadence)" if vide else
+                      f"#{num} : absente du Project, rien a vider")
+    if args.vider_projet and pid_champs is None:
+        non_vides += poses
+    print(f"{poses} tampon(s) pose(s), {len(passes)} passe(s), {fermees} fermee(s)"
+          + (f", {non_vides} au Project NON vide(s)" if non_vides else "")
+          + (" ; une issue passee garde sa date au Project (le tampon du fil fait foi)"
+             if args.vider_projet and passes else "")
+          + " ; l'index de recherche de GitHub les rend au tirage suivant, rarement a celui "
+          "en cours.", file=sys.stderr)
+    return 1 if non_vides else 0
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     sous = p.add_subparsers(dest="cmd", required=True)
@@ -778,8 +950,24 @@ def main(argv: list[str] | None = None) -> int:
     cp = sous.add_parser("creer-projet", help="creer le Project des decisions et ses champs")
     cp.add_argument("--owner", default=DEPOT.split("/")[0])
     cp.add_argument("--titre", default="CoursIA -- Tapis")
+    mi = sous.add_parser("migrer",
+                         help="les decisions du Project deviennent des marqueurs [TAMPON]")
+    mi.add_argument("numeros", nargs="*", type=int, help="limiter la migration a ces issues")
+    mi.add_argument("--lane", help="la lane du siege qui pose les marqueurs")
+    mi.add_argument("--projet", help="proprietaire/numero du Project (sinon celui configure)")
+    mi.add_argument("--motif", help="la raison du decalage (sinon : date migree du Project)")
+    mi.add_argument("--consolidation", action="store_true",
+                    help="autorise moins de 7 j (issues de consolidation seulement)")
+    mi.add_argument("--poser", action="store_true",
+                    help="poster ; sans lui, les lignes sont imprimees")
+    mi.add_argument("--vider-projet", action="store_true",
+                    help="avec --poser : effacer ensuite la date (et la cadence) du Project, "
+                         "une fois le marqueur pose et relu -- seulement quand le tirage de "
+                         "main lit les tampons, sinon la retenue disparait")
     args = p.parse_args(argv)
 
+    if args.cmd == "migrer":
+        return _migrer(args)
     if args.cmd == "creer-projet":
         try:
             num = creer_projet_gh(args.owner, args.titre)

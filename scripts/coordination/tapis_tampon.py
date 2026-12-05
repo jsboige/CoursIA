@@ -31,8 +31,9 @@ Deux choix de cette tranche, nommes :
 La lecture et la **pose** vivent ici, une seule grammaire pour les deux :
 `forme_tampon` rend la ligne et la relit par le parseur avant de la livrer,
 `poser_tampon` la poste et relit le corps publie ; les sieges passent par
-`tapis_simple.py planifier --tampon`. La migration des 25 dates du Projet 73 et
-la propagation fille vers parent dans la cle sont des PR separees.
+`tapis_simple.py planifier --tampon`. La **migration** des dates du Project des
+decisions en marqueurs passe par les deux (`tapis_simple.py migrer`). La
+propagation fille vers parent dans la cle est une PR separee.
 
 La grammaire (decoration de tete de ligne, blocs de code, lecture de `lane`) est
 celle de `tapis_marqueurs` : une seule source, jamais une copie.
@@ -399,6 +400,28 @@ def _relire(ligne: str, lane: str, *, prochain: str | None, cadence: int | None,
             raise ValueError(f"condition relue autrement ({lus} pour {cites})")
 
 
+def siege(lane: str) -> str:
+    """La lane demandee, si c'est un siege de coordination, ou ``ValueError``.
+
+    La garde fail-closed de la pose, en miroir de la liste blanche de la
+    lecture : une autre lane ne produit aucune ligne. La migration des dates du
+    Project l'invoque avant toute lecture, pour refuser sans attendre le reseau.
+    """
+    lane = (lane or "").strip()
+    if not lane:
+        raise ValueError("aucune lane : un tampon sans lane ne peut pas etre autorise "
+                         "(--lane <machine:workspace>)")
+    if lane not in LANES_AUTORISEES:
+        raise ValueError(f"lane {lane} non autorisee : seuls les trois sieges de "
+                         "coordination posent un tampon")
+    return lane
+
+
+#: Le motif d'un tampon migre : le Project garde une date, jamais la raison du
+#: decalage, et un marqueur qui n'est pas un retrait exige un motif.
+MOTIF_MIGRATION = "date migree du Project des decisions, posee au tableau sans motif"
+
+
 def forme_tampon(lane: str, *, prochain: str | None = None, cadence: int | None = None,
                  attend: str | None = None, motif: str | None = None,
                  retire: bool = False) -> str:
@@ -413,13 +436,7 @@ def forme_tampon(lane: str, *, prochain: str | None = None, cadence: int | None 
     marqueur gagnant) : ``cadence`` nulle s'ecrit donc absente -- ``cadence: 0``
     ne se lit pas (test de la lecture).
     """
-    lane = (lane or "").strip()
-    if not lane:
-        raise ValueError("aucune lane : un tampon sans lane ne peut pas etre autorise "
-                         "(--lane <machine:workspace>)")
-    if lane not in LANES_AUTORISEES:
-        raise ValueError(f"lane {lane} non autorisee : seuls les trois sieges de "
-                         "coordination posent un tampon")
+    lane = siege(lane)
     if prochain and prochain != JAMAIS:
         valide = _date(prochain)
         if not valide:
