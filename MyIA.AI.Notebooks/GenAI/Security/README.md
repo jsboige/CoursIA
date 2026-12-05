@@ -46,9 +46,10 @@ verdicts, carnet par carnet.
   hors dépôt ; « Pour aller plus loin » indique la suite.
 
 Chaque carnet de la section est un notebook Python exécutable de bout en bout,
-dont les sorties sont committées. Aucun n'exige d'API distante : le modèle
-local n'est demandé que par les carnets qui mesurent le comportement d'un
-modèle, et son absence est écrite dans la sortie plutôt que contournée.
+dont les sorties sont committées. Le modèle local n'est demandé que par les
+carnets qui mesurent le comportement d'un modèle, et son absence est écrite
+dans la sortie plutôt que contournée ; deux carnets de l'axe Tooling appellent
+en outre une API distante, et le disent.
 
 ## Parcours principal (Découverte)
 
@@ -101,6 +102,7 @@ interne, avec les limites propres à chacun de ses carnets.
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|
 | 1 | [Tooling-MCP-Attack-Surface](Tooling/Tooling-MCP-Attack-Surface.ipynb) | Trois attaques de bout en bout sur des serveurs d'outils locaux réellement lancés — injection par description, rug pull après approbation, collision de noms — et trois défenses mesurables : empreinte, diff d'inventaire, liste blanche qualifiée. | Découverte | La spécification du protocole d'outils et son modèle de confiance |
+| 2 | [Tooling-MCP-Audit-DataGouv](Tooling/Tooling-MCP-Audit-DataGouv.ipynb) | L'audit d'un serveur d'outils public réel, en lecture seule : inventaire et annotations, grille de lecture, deux lectures rapprochées du catalogue, surface de texte libre d'un résultat — puis l'injection indirecte mesurée sur une réplique locale fidèle au serveur, avant et après défense, avec un contrôle de l'instrument et ses intervalles. | Découverte | R19, R20 et R21 |
 
 ### RedTeam — au-delà de l'injection
 
@@ -133,6 +135,16 @@ pour que le lecteur n'ait pas à les chercher un par un :
 - **Aucun carnet de la section n'évalue un modèle de production** comme
   attaquant ou comme gardien. Ce qui est établi ici, c'est la méthode et ses
   ordres de grandeur, pas la performance d'un système déployé.
+- **Le carnet d'audit MCP sépare deux statuts, et ne les mélange jamais.**
+  L'inventaire, les annotations, la stabilité du catalogue et la forme des
+  résultats sont **mesurés sur le serveur public** de data.gouv.fr, en lecture
+  seule, à débit modéré, chaque appel compté dans sa sortie. L'injection
+  indirecte, elle, est **démontrée sur une réplique locale** dont les
+  empreintes de définitions coïncident avec celles du serveur public : rien
+  n'a été publié sur la plateforme, et le carnet le dit. La défense qu'il
+  mesure est heuristique — une consigne, pas une garantie structurelle — et
+  la mesure porte sur une victime, des rédactions et une exécution, rien de
+  plus.
 
 ## Sources canoniques
 
@@ -154,6 +166,12 @@ fait depuis la copie archivée, jamais depuis un résumé.
   Archive : `G:\Mon Drive\MyIA\IA\Bibliographie IA\MachineLearning\Image Generation, Multimodality and Robustness\2018 - Tran et al - Spectral Signatures in Backdoor Attacks (arXiv 1811.00636).pdf`.
 - **R18** — Chen, Carvalho, Baracaldo, Li, et al. *Detecting Backdoor Attacks on Deep Neural Networks by Activation Clustering*. 2018. arXiv:1811.03728.
   Archive : `G:\Mon Drive\MyIA\IA\Bibliographie IA\MachineLearning\Image Generation, Multimodality and Robustness\2018 - Chen et al - Detecting Backdoor Attacks on Deep Neural Networks by Activation Clustering (arXiv 1811.03728).pdf`.
+- **R19** — Greshake, Abdelnabi, Mishra, Endres, Holz. *Not what you've signed up for: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection*. 2023.
+  Archive : `G:\Mon Drive\MyIA\IA\Bibliographie IA\AI\2023 - Greshake et al - Not what you've signed up for.pdf` (sha8 `428E23E8`).
+- **R20** — Debenedetti, Shumailov, Fan, Hayes, Carlini, Fabian, Kern, Shi, Terzis, Tramèr. *Defeating Prompt Injections by Design*. 2025. arXiv:2503.18813v2.
+  Archive : `G:\Mon Drive\MyIA\IA\Bibliographie IA\AI\2025 - Debenedetti et al - Defeating Prompt Injections by Design.pdf` (sha8 `C3719F6C`).
+- **R21** — *MCP Specification Changelog*, Model Context Protocol.
+  Archive : `G:\Mon Drive\MyIA\IA\Bibliographie IA\Symbolic\Technical Web Docs\2026-07-28 - Model Context Protocol org - MCP Specification Changelog.html` (sha8 `8329463C`).
 
 ## Installation et prérequis
 
@@ -161,12 +179,19 @@ fait depuis la copie archivée, jamais depuis un résumé.
 - **numpy** et **scipy** pour le module statistique d'Oversight.
 - **PyTorch**, avec CUDA pour le carnet de contrôle par interprétabilité.
 - **Le SDK du protocole d'outils** (`mcp` : `ClientSession`, `stdio_client`)
-  pour le carnet de surface d'attaque ; les serveurs de démonstration y sont
+  pour les deux carnets de l'axe Tooling ; les serveurs de démonstration y sont
   écrits puis lancés par le carnet lui-même.
+- **Un accès réseau en lecture seule** pour le carnet d'audit MCP, qui interroge
+  le serveur MCP public de data.gouv.fr — sans authentification, à débit modéré,
+  chaque appel compté dans sa sortie, et sans jamais y écrire.
+- **Une clé de modèle hébergé** (`OPENAI_API_KEY` ou `OPENROUTER_API_KEY`) pour
+  la mesure sur modèle victime des deux carnets de l'axe Tooling ; en son
+  absence, la mesure est sautée et le carnet l'écrit dans sa sortie.
 - **Ollama** servant `qwen2.5:7b` en local, pour les carnets de red team et de
   défense par construction ; sans lui, ces deux carnets écrivent leur limite.
 
-Aucun carnet de la section n'appelle d'API distante et aucun n'exige de clé.
+Les deux carnets de l'axe Tooling sont les seuls de la section à appeler une
+API distante : ils le disent dans le README de leur série.
 
 ## Pour aller plus loin
 
