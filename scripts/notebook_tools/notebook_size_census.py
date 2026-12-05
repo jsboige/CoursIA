@@ -23,10 +23,11 @@ EXCLUSION_RULES = (
     "Notebook twins ending -CSharp, -Rust, or _en",
     "QuantConnect/{projects,research,ML-Training-Pipeline,kelly_lean}",
     "QuantConnect/partner-course-quant-trading (vendored course tree)",
-    "Template directories/files, gateway, _probes, archives, and _output.ipynb",
+    "Template directories and canonical Template/Notebook-Template/Workbook-Template names with optional Python/CSharp/Rust suffixes, gateway, _probes, archives, and _output.ipynb",
     "All other repository paths are excluded unless listed by --include-path.",
     "Behemoth, large, and small criteria are independent and may overlap.",
     "A notebook belongs to at most one primary class, by priority behemoth > large > small.",
+    "Small means source load <= median / small ratio OR cells <= small cells; --small-cells -1 disables the cell criterion.",
 )
 
 
@@ -41,13 +42,16 @@ def included(path: str, root: str, extra_paths: tuple[str, ...]) -> bool:
             return False
         if normalized.endswith("_output.ipynb"):
             return False
+        stem = PurePosixPath(normalized).stem
+        if re.fullmatch(r"(?:Template|Notebook-Template|Workbook-Template)(?:-(?:Python|CSharp|Rust))?",
+                        stem, flags=re.IGNORECASE):
+            return False
         if (len(parts) > 2 and tuple(part.lower() for part in parts[:2])
                 == ("myia.ai.notebooks", "quantconnect") and any(
                     part.lower() in {"projects", "research", "ml-training-pipeline", "kelly_lean"}
                     for part in parts[2:]
                 )):
             return False
-        stem = PurePosixPath(normalized).stem
         if stem.endswith(("-CSharp", "-Rust", "_en")):
             return False
         return True
@@ -147,14 +151,21 @@ def is_large(row: dict[str, Any], p95: int, large_cells: int) -> bool:
 
 def is_small(row: dict[str, Any], median: int, small_ratio: float,
               small_cells: int) -> bool:
-    """Small is decided on charge alone.
+    """Small means low source load or few cells.
 
-    The cell-count clause is measured separately (`small_by_cells`): on the
-    measured corpus it only adds notebooks whose charge sits just above the
-    threshold, so folding it into the class would move the baseline away
-    from the value of control without naming what changed.
+    A negative cell threshold disables that branch and preserves historical
+    charge-only behavior; zero remains an inclusive cell-count threshold.
     """
+    return (is_small_by_load(row, median, small_ratio)
+            or is_small_by_cells(row, small_cells))
+
+
+def is_small_by_load(row: dict[str, Any], median: int, small_ratio: float) -> bool:
     return row["source_load"] <= median / small_ratio
+
+
+def is_small_by_cells(row: dict[str, Any], small_cells: int) -> bool:
+    return small_cells >= 0 and row["cells"] <= small_cells
 
 
 def census(ref: str, root: str, verdict_path: str | None,
@@ -216,6 +227,12 @@ def census(ref: str, root: str, verdict_path: str | None,
             "without_verdict": sum(not row["verdict"] for row in by_cells),
             "paths": [row["path"] for row in by_cells],
         },
+        "small_by_load": {
+            "count": sum(row["classes"]["small_by_load"] for row in rows),
+            "without_verdict": sum(not row["verdict"] for row in rows
+                                    if row["classes"]["small_by_load"]),
+            "paths": [row["path"] for row in rows if row["classes"]["small_by_load"]],
+        },
         "notebooks": rows,
     }
 
@@ -241,11 +258,14 @@ def classify(row: dict[str, Any], median: int, p95: int, giant_ratio: float,
              giant_cells: int, large_cells: int, small_ratio: float,
              small_cells: int) -> dict[str, bool]:
     """Return each independently met class criterion; classes can overlap."""
+    small_by_load = is_small_by_load(row, median, small_ratio)
+    small_by_cells = is_small_by_cells(row, small_cells)
     return {
         "behemoth": is_behemoth(row, median, giant_ratio, giant_cells),
         "large": is_large(row, p95, large_cells),
         "small": is_small(row, median, small_ratio, small_cells),
-        "small_by_cells": row["cells"] <= small_cells,
+        "small_by_load": small_by_load,
+        "small_by_cells": small_by_cells,
     }
 
 

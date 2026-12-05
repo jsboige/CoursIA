@@ -161,6 +161,48 @@ def _gh_token_hermetique():
     env.restore()
 
 
+@pytest.fixture(autouse=True)
+def _lecture_app_hermetique(monkeypatch, request):
+    """Filet de securite : aucun test ne forge le jeton d'App de la lane (#17437).
+
+    `gh_identity.lecture_token()` ouvre le coffre et lance un sous-processus
+    (la PEM est injectee chez l'enfant). Dans une suite, ce lancement dependrait
+    du poste -- vert la ou le coffre porte l'entree, repli ailleurs -- et il
+    consommerait une reponse simulee chez les tests qui simulent les appels de
+    `gh` un par un : `subprocess.run` simule rendrait son JSON au forgeur. Le
+    jeton n'y existe donc pas, et son annonce de repli (stderr, une fois par
+    processus) est tuee aussi : un test qui lit `capsys` ne depend pas de
+    l'ordre des fichiers.
+
+    EXEMPTION, par nom de fichier : `test_gh_identity_read.py` eprouve
+    l'organe lui-meme -- neutraliser `lecture_token` y supprimerait le sujet.
+    Ce fichier tient deja son propre filet (`_cache_vide` : cache vide et
+    annonce remise a faux avant chaque test), et chaque test y simule ce dont
+    il a besoin ; l'exemption ne rouvre donc pas le coffre du poste.
+
+    Un test qui veut le jeton le simule APRES cette fixture : son
+    `monkeypatch.setattr(gh_identity, "lecture_token", ...)` s'applique apres
+    le notre et l'emporte.
+    """
+    chemin = getattr(request, "path", None) or getattr(request.node, "fspath", "")
+    if Path(str(chemin)).name == "test_gh_identity_read.py":
+        yield
+        return
+    try:
+        ci_dir = Path(__file__).resolve().parents[1] / "ci"
+        if str(ci_dir) not in sys.path:
+            sys.path.insert(0, str(ci_dir))
+        import gh_identity
+    except Exception:  # noqa: BLE001 -- couche absente : rien a neutraliser
+        yield
+        return
+    monkeypatch.setattr(gh_identity, "lecture_token", lambda *a, **k: None)
+    monkeypatch.setattr(gh_identity, "_LECTURE_JETON", {})
+    monkeypatch.setattr(gh_identity, "_LECTURE_ANNONCE", True)
+    monkeypatch.setattr(gh_identity, "_annonce_repli_lecture", lambda: None)
+    yield
+
+
 def _reset_belt_deadline() -> None:
     mod = sys.modules.get("pick_idle_grain")
     deadline = getattr(mod, "_BELT_DEADLINE", None) if mod else None

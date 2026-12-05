@@ -101,6 +101,7 @@ import re
 import subprocess
 import sys
 from datetime import datetime, timezone
+from http.client import HTTPException
 from pathlib import Path
 from typing import Callable
 from urllib.error import HTTPError, URLError
@@ -378,7 +379,10 @@ def compare_ahead(slug: str | None, base: str | None, head: str | None, opener=N
     try:
         with open_fn(Request(url, headers=headers), timeout=30) as resp:
             payload = json.loads(resp.read().decode("utf-8"))
-    except (OSError, ValueError, HTTPError, URLError):
+    # HTTPException couvre IncompleteRead : un payload de compare tronque en
+    # transit (mesure 04/12 : 474 505 octets lus sur 492 533) est une mesure
+    # absente, pas une panne de l'organe.
+    except (OSError, ValueError, HTTPError, URLError, HTTPException):
         return None
     value = payload.get("ahead_by") if isinstance(payload, dict) else None
     return value if isinstance(value, int) and not isinstance(value, bool) else None
