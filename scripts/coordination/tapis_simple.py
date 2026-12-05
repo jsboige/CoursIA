@@ -41,6 +41,9 @@ Usage ::
 
     python scripts/coordination/tapis_simple.py tirer [--n 60] [--conteneurs 15] [--json]
     python scripts/coordination/tapis_simple.py historique      # remontee seule
+    python scripts/coordination/tapis_simple.py planifier <N>... --dans 14            # Project
+    python scripts/coordination/tapis_simple.py planifier <N> --tampon --lane <siege> \
+        --dans 14 --motif "<phrase>" [--poser]                  # marqueur [TAMPON]
 
 Sorties : 0 tirage rendu ; 1 lecture en bloc impossible ; 2 usage.
 """
@@ -700,6 +703,49 @@ def _date_decision(args: argparse.Namespace) -> tuple[str | None, bool]:
     return None, False
 
 
+def _planifier_tampon(args: argparse.Namespace) -> int:
+    """``planifier --tampon`` : la decision devient un marqueur public par issue.
+
+    Sechage par defaut : sans ``--poser``, la ligne est imprimee et le reseau
+    n'est pas touche. Aucune decision partielle : les lignes de toutes les issues
+    sont ecrites (et relues par le parseur) avant que la premiere soit postee.
+    """
+    if args.restants is not None:
+        print("refuse : --restants est un champ du Project, absent du marqueur [TAMPON]",
+              file=sys.stderr)
+        return 2
+    prochain, effacer = _date_decision(args)
+    motif = verifier_decision(prochain, args.cadence, args.consolidation, maintenant_iso())
+    if motif:
+        print(f"refuse : {motif}", file=sys.stderr)
+        return 2
+    lignes: dict[int, str] = {}
+    for num in args.numeros:
+        try:
+            lignes[num] = tapis_tampon.forme_tampon(
+                args.lane or "", prochain=prochain, cadence=args.cadence,
+                attend=args.attend, motif=args.motif, retire=effacer)
+        except ValueError as exc:
+            print(f"refuse : {exc}", file=sys.stderr)
+            return 2
+    if not args.poser:
+        for num, ligne in lignes.items():
+            print(f"#{num} : {ligne}")
+        print(f"sechage : {len(lignes)} marqueur(s) a poser ; ajouter --poser pour poster.",
+              file=sys.stderr)
+        return 0
+    for num, ligne in lignes.items():
+        try:
+            pose = tapis_tampon.poser_tampon(num, ligne)
+        except (RuntimeError, subprocess.SubprocessError, OSError, ValueError) as exc:
+            print(f"#{num} : tampon NON pose, ou pose et non relu : {exc}", file=sys.stderr)
+            return 1
+        print(f"#{num} : tampon pose (commentaire {pose['id']}) -- {ligne}")
+    print(f"{len(lignes)} tampon(s) pose(s) ; l'index de recherche de GitHub les rend au "
+          "tirage suivant, rarement a celui en cours.", file=sys.stderr)
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     sous = p.add_subparsers(dest="cmd", required=True)
@@ -718,10 +764,17 @@ def main(argv: list[str] | None = None) -> int:
     quand.add_argument("--le", help="date AAAA-MM-JJ du prochain tirage")
     quand.add_argument("--jamais", action="store_true", help="retenir l'issue indefiniment")
     quand.add_argument("--queue", action="store_true", help="effacer la date : retour en queue")
+    quand.add_argument("--attend", help="avec --tampon : retenir jusqu'a la levee de #N ou Q<id>")
     pl.add_argument("--cadence", type=int, help="jours entre deux tirages (0 efface)")
     pl.add_argument("--restants", type=int, help="grains restants prevus")
     pl.add_argument("--consolidation", action="store_true",
                     help="autorise moins de 7 j (issues de consolidation seulement)")
+    pl.add_argument("--tampon", action="store_true",
+                    help="poser la decision en marqueur public [TAMPON], pas dans le Project")
+    pl.add_argument("--lane", help="avec --tampon : la lane du siege qui pose")
+    pl.add_argument("--motif", help="avec --tampon : la raison du decalage, une phrase")
+    pl.add_argument("--poser", action="store_true",
+                    help="avec --tampon : poster ; sans lui, la ligne est imprimee")
     cp = sous.add_parser("creer-projet", help="creer le Project des decisions et ses champs")
     cp.add_argument("--owner", default=DEPOT.split("/")[0])
     cp.add_argument("--titre", default="CoursIA -- Tapis")
@@ -738,6 +791,14 @@ def main(argv: list[str] | None = None) -> int:
         print(f"Project {args.owner}/{num} cree avec ses trois champs.")
         return 0
     if args.cmd == "planifier":
+        hors_tampon = [nom for nom, pose in (("--lane", args.lane), ("--motif", args.motif),
+                                             ("--attend", args.attend), ("--poser", args.poser))
+                       if pose]
+        if hors_tampon and not args.tampon:
+            print(f"refuse : {', '.join(hors_tampon)} s'emploie avec --tampon", file=sys.stderr)
+            return 2
+        if args.tampon:
+            return _planifier_tampon(args)
         cible = projet_cible()
         if cible is None:
             print("aucun Project configure : `creer-projet` d'abord (scope `project`)",
