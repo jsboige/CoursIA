@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-11-14
+> REFERENCE — vivante — dernière révision 2026-12-04
 
 # Registre datasets — open-courseware CoursIA
 
@@ -155,7 +155,7 @@ Chaque ligne du registre respecte le schéma :
 
 | Famille | Datasets futurs | Cycle prévu |
 |---------|-----------------|-------------|
-| `ML/ML.Net/taxi-fare.csv` | **NON-TRACKED** dans `origin/main` (`git ls-tree origin/main MyIA.AI.Notebooks/ML/ML.Net/` ne le contient pas). Présent localement comme artefact 25 MB non commit, référencé par ML-2/ML-4 notebooks Python+dotnet mais **non-reproductible par fork**. → **HORS REGISTRE** (validateur rejetterait avec `MISSING CRITICAL` cf c.826). Issue à ouvrir : soit commit, soit supprimer la référence. | hors registre |
+| `ML/ML.Net/taxi-fare.csv` | **Non suivi dans CoursIA**, mais [disponible publiquement en amont](https://github.com/dotnet/csharp-notebooks/blob/main/machine-learning/data/taxi-fare.csv). ML-02 et ML-04 **C#** cherchent d’abord `data/taxi-fare.csv`, puis `taxi-fare.csv`, relativement au répertoire courant du noyau ; s’ils sont absents, le fichier est téléchargé dans ce répertoire courant. Hors ligne, y placer une copie auparavant. Les jumeaux Python utilisent des données synthétiques en mémoire. L’URL automatique pointe vers `main` : pour identifier une version fixe et vérifier son SHA-256, voir la [procédure ML.NET](../../MyIA.AI.Notebooks/ML/ML.Net/README.md#accéder-à-taxi-farecsv-ml-02-et-ml-04-c). Ce fichier externe reste hors des entrées suivies et contrôlées par le registre. | hors registre |
 | `QuantConnect/datasets/yfinance/` | 7 fichiers restants (ADA/AVAX/DOT/LINK/LTC/MATIC/XRP) | c.796+ |
 | `QuantConnect/ML-Training-Pipeline/results/` | résultats training (run-specific, pas dataset canonique) | hors registre |
 | `translations/*/*.csv` | traductions i18n (non-dataset) | hors registre |

@@ -1,0 +1,7 @@
+date: '2026-12-03'
+by: astra:CoursIA
+python_sha: f157bc6c2745f8a5bfdbd10fd51432a595be27d5
+csharp_sha: b457b0a5683f9f2eadfc5e0bf9bd22e0090e071f
+content_python_sha: 9319676a94518f307da1f24fbeb995d9ccb51374a33f5efc8f69c848171f2c77
+content_csharp_sha: f1701829d98fe12479c6eccfcdac2bd1c49da2101ae2ca94ca55545691b19bc1
+reason: "Relecture des quatre corrections Markdown Python : mélange asymétrique, support Blotto, comparaison maximin/minimax et méthodes LP/Nashpy. Le jumeau C# a été relu sur ces points ; son contenu est inchangé. Les cellules de code et les sorties Python sont inchangées."
