@@ -74,7 +74,10 @@ layout: cover
 
 </div>
 <div class="flex items-center justify-center">
-<img src="./images/img_004.png" class="rounded shadow-lg max-h-[420px] w-full object-contain" alt="Couverture AIMA Russell & Norvig" />
+<figure class="m-0 text-center">
+<img src="./images/img_004.png" class="rounded shadow-lg max-h-[380px] w-full object-contain" alt="Couverture de l'ouvrage de référence : Intelligence artificielle, une approche moderne (Russell et Norvig, 4e édition, Pearson)" />
+<figcaption class="text-xs text-slate-500 mt-2 px-2">Couverture de l'ouvrage de référence : Russell et Norvig, <em>Intelligence artificielle — Une approche moderne</em>, 4<sup>e</sup> édition, Pearson.</figcaption>
+</figure>
 </div>
 </div>
 
@@ -501,7 +504,10 @@ layout: section
 - Passe du réactif au délibératif
 - Planifie ses actions par exploration
 
-<img src="./images/img_016.png" class="w-full max-h-[220px] object-contain" alt="Carte de la Roumanie : Arad, Sibiu, Bucharest et distances routières (exemple canonique AIMA)" />
+<figure class="m-0">
+<img src="./images/romania_map_ours.png" class="w-full max-h-[220px] object-contain" alt="Carte routière simplifiée de la Roumanie : 20 villes et leurs distances en kilomètres ; le plus court chemin d'Arad à Bucharest (Arad, Sibiu, Rimnicu Vilcea, Pitesti, Bucharest ; 418 km) est tracé en bleu" />
+<figcaption class="text-xs text-slate-500 mt-1 leading-snug">Carte redessinée par <code>gen_romania_map.py</code> d'après les distances d'AIMA (chapitre 3) ; plus court chemin calculé par Dijkstra : 418 km.</figcaption>
+</figure>
 
 </div>
 <div>
@@ -570,7 +576,10 @@ layout: section
   - Jamais + de cannibales
 
 <div class="grid grid-cols-3 gap-3 mt-2 px-6 items-center">
-  <img src="./images/img_020.png" class="max-h-[130px] w-full object-contain" alt="Arbre d'exploration Arad → Bucharest (Roumanie, AIMA) — exemple canonique de recherche dans un graphe d'états" />
+  <figure class="m-0">
+    <img src="./images/img_020.png" class="max-h-[130px] w-full object-contain" alt="Arbre d'exploration Arad → Bucharest, figure de l'ouvrage de référence (Russell et Norvig, AIMA) — exemple canonique de recherche dans un graphe d'états" />
+    <figcaption class="text-xs text-slate-500 mt-1 leading-snug">Arbre d'exploration Arad → Bucharest : figure d'AIMA (Russell et Norvig).</figcaption>
+  </figure>
   <img src="./images/img_023.png" class="max-h-[130px] w-full object-contain" alt="Graphe d'états avec frontière de recherche en pointillés rouges et valeurs d'évaluation 380-420" />
   <img src="./images/img_024.png" class="max-h-[130px] w-full object-contain" alt="Séquence d'arbres binaires A-G avec curseur sur le nœud en cours d'exploration" />
 </div>
