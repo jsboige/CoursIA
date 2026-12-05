@@ -514,9 +514,15 @@ def kernel_language(nb: dict) -> str | None:
 # Statistiques d'un carnet.
 # ---------------------------------------------------------------------------
 
-def notebook_stats(nb: dict) -> dict:
-    """Compte par langue + densite agregee du carnet."""
-    klang = kernel_language(nb)
+def notebook_stats(nb: dict, forced_lang: str | None = None) -> dict:
+    """Compte par langue + densite agregee du carnet.
+
+    ``forced_lang`` sert a remesurer une base dont le noyau ne dit pas la
+    langue (kernelspec absent ou vide) sous la langue de la tete : sans lui,
+    ses cellules tombent toutes en ``unknown_language_cells`` et la base se
+    lit « sans code » alors que son code est intact.
+    """
+    klang = kernel_language(nb) or _norm(forced_lang)
     per_lang: dict[str, dict] = {}
     long_lines = 0
     long_blocks = 0
@@ -783,6 +789,21 @@ def compare(base_ref, head_ref, paths, cwd=None):
             continue
         base_stats = notebook_stats(base_nb) if base_nb is not None else None
         head_stats = notebook_stats(head_nb)
+        # Base sans langue resoluble (kernelspec absent ou vide -- l'etat des
+        # carnets qu'une PR de noyau dote) alors que la tete en a une : la base
+        # n'est pas « sans code », elle est sans langue. On la remesure sous la
+        # langue de la tete, sinon une dette heritee se lit comme un apport de
+        # la PR et rougit la PR qui la rend seulement mesurable (#26782 : dette
+        # heritee -> ALREADY_BELOW, jamais gate). Une base sans cellule code
+        # reste « sans code » : le hint ne s'applique qu'aux cellules non
+        # resolues.
+        base_hint = None
+        if (base_stats is not None and base_stats["code_lines"] == 0
+                and base_stats["unknown_language_cells"] > 0):
+            langs = set(head_stats["per_language"])
+            if len(langs) == 1:
+                base_hint = next(iter(langs))
+                base_stats = notebook_stats(base_nb, forced_lang=base_hint)
         v = verdict(base_stats, head_stats)
         rows.append({
             "notebook": path,
@@ -790,6 +811,9 @@ def compare(base_ref, head_ref, paths, cwd=None):
             "base": ({k: base_stats[k] for k in
                       ("code_lines", "comment_lines", "density")}
                      if base_stats else None),
+            # Langue sous laquelle une base sans noyau a ete remesuree : le
+            # JSON le dit, la sortie texte aussi (mesure declaree, pas cachee).
+            "base_measured_with": base_hint,
             "head": {k: head_stats[k] for k in
                      ("code_lines", "comment_lines", "density")},
             # Cellules Python mesurees par le repli : visible en JSON comme
@@ -899,6 +923,20 @@ def self_test() -> int:
           stats["code_lines"] >= 40 and stats["density"] == 0,
           f"code={stats['code_lines']} dens={stats['density']} "
           f"perlang={stats['per_language']}")
+
+    # Base sans noyau (kernelspec vide) : ses cellules ne se resolvent pas
+    # seules -- le hint de la tete les remesure, la dette reste heritee.
+    kernelless = _nb([("py", PY_45_UNCOMMENTED)])
+    kernelless["metadata"]["kernelspec"] = {"name": "", "display_name": ""}
+    stats_k = notebook_stats(kernelless)
+    check("base sans noyau : cellules non resolues",
+          stats_k["code_lines"] == 0 and stats_k["unknown_language_cells"] > 0,
+          str(stats_k))
+    stats_k_hint = notebook_stats(kernelless, forced_lang="python")
+    check("hint remesure la base sous la langue de la tete",
+          stats_k_hint["code_lines"] >= 40 and stats_k_hint["density"] == 0,
+          f"code={stats_k_hint['code_lines']} "
+          f"dens={stats_k_hint['density']}")
 
     stats = notebook_stats(_nb([("py", PY_20_PERCENT)]))
     v = verdict(None, stats)
@@ -1055,6 +1093,9 @@ def main(argv=None) -> int:
             if r.get("py_degraded"):
                 line += (f"  -- {r['py_degraded']} cellule(s) Python au repli "
                          "(tokenize en echec, mesure approchee)")
+            if r.get("base_measured_with"):
+                line += ("  -- base sans noyau : mesuree sous la langue de la "
+                         "tete (" + r["base_measured_with"] + ")")
             if r.get("reason"):
                 line += "  -- " + r["reason"]
             print(line)
