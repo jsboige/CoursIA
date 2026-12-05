@@ -17,7 +17,9 @@ Construit un mini-hub temporaire (marqueur ``MyIA.AI.Notebooks/``,
 8. Les gabarits contributeur de la fille 7 (``CONTRIBUTING.md``, ``AGENTS.md``)
    sont emis a la racine du depot de langue, byte-identiques au hub, annonces
    dans le rapport, et jamais ecrits en dry-run.
-9. Un gabarit absent fait refuser la generation (exit 2, rien n'est ecrit).
+9. Un gabarit absent fait refuser la generation en mode ecriture (``--out`` :
+   exit 2, rien n'est ecrit) ; en dry-run, il est annonce dans le rapport
+   (``templates_missing``) sans interrompre l'execution.
 """
 
 import csv
