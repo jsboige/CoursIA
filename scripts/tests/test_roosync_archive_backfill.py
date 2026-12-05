@@ -1,4 +1,4 @@
-"""Tests pour scripts/roosync_archive_backfill.py.
+"""Tests pour scripts/coordination/roosync_archive_backfill.py.
 
 Couvre :
 - parse_frontmatter : format verbatim documente, tolerance champs manquants
@@ -18,7 +18,8 @@ from pathlib import Path
 
 import pytest
 
-SCRIPT = Path(__file__).resolve().parent.parent / "roosync_archive_backfill.py"
+SCRIPT = (Path(__file__).resolve().parent.parent / "coordination"
+          / "roosync_archive_backfill.py")
 
 # --- Fixtures : frontmatter verbatim du body #8889 ---------------------------
 
