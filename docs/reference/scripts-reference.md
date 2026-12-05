@@ -276,6 +276,7 @@ Pipeline d'audit qualité et de **matrice de coût** (EPIC #8056) + audit séman
 | `scripts/environment/setup_environment.ps1` | Setup environnement (alignement machine) |
 | `scripts/environment/audit_environment.ps1` | Audit de l'environnement local |
 | `scripts/environment/install-ffmpeg.{ps1,sh}` | Installer ffmpeg (audio/vidéo) |
+| `scripts/bibliography/scan_video_overlays.py` | **Repérer les incrustations d'une vidéo par ses coupures** (#30486, réponse au Concern de #28772) : `ffmpeg` + `select='gt(scene,SEUIL)'` + `metadata=print` rend, pour chaque coupure du flux, son horodatage et son score ; une frame juste après et une juste avant sont extraites, des planches de vignettes étiquetées (index, horodatage) sont composées, et un manifeste JSON fait l'index (index -> fichier, horodatage, score). `--from`/`--to` bornent la fenêtre, `--interval S` échantillonne régulièrement (incrustations en fondu, que le mode coupures ne voit pas), `--select 3,7,12` agrandit les frames retenues. Genre `tooling` : exit 0 même sans coupure (c'est un résultat, le contre-témoin l'exige), exit 2 sur erreur. Tests : `scripts/tests/test_scan_video_overlays.py` |
 | `scripts/kernels/lean4-wsl/` | Kernel Lean 4 WSL |
 | `scripts/kernels/validate_lean11.py` | Validation Lean-11 |
 | `scripts/lean/setup_lean4_all.py` | **Point d'entrée unique** setup kernel Lean 4 : `--wsl-only` / `--register` / `--validate` / `--check-wrapper` (orchestre WSL install + registration Windows + validation) — cf [docs/wsl-kernels-detail.md](wsl-kernels-detail.md) |
