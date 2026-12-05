@@ -1695,7 +1695,7 @@ class TestTwoLevelSeriesSlots(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             repo = Path(td)
             old = AUD + "/02-2-XTTS-Voice-Cloning.ipynb"
-            new = AUD + "/Audio-02-2-XTTS-Voice-Cloning-Python.ipynb"
+            new = AUD + "/Audio-02-02-XTTS-Voice-Cloning-Python.ipynb"
             base = _init_repo(repo, [old])
             _git(repo, "mv", old, new)
             _commit(repo, "prefixe de serie pose")

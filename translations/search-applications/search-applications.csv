@@ -25167,8 +25167,8 @@ de la dominante vers la sous-dominante).
 ## 6. Pont GenAI : post-traitement voice leading d'une progression générée
 
 Ce module est une **brique de post-traitement** pour la veine de génération musicale du dépôt (série [`GenAI/Audio`](../../GenAI/Audio/README.md)) :
-[`Audio-02-6-MIDI-Generation-Python.ipynb`](../../GenAI/Audio/02-Advanced/Audio-02-6-MIDI-Generation-Python.ipynb) génère des progressions
-d'accords (mode diatonique) et [`Audio-04-3-Music-Composition-Workflow-Python.ipynb`](../../GenAI/Audio/04-Applications/Audio-04-3-Music-Composition-Workflow-Python.ipynb)
+[`Audio-02-06-MIDI-Generation-Python.ipynb`](../../GenAI/Audio/02-Advanced/Audio-02-06-MIDI-Generation-Python.ipynb) génère des progressions
+d'accords (mode diatonique) et [`Audio-04-03-Music-Composition-Workflow-Python.ipynb`](../../GenAI/Audio/04-Applications/Audio-04-03-Music-Composition-Workflow-Python.ipynb)
 les assemble en workflows. Ces générateurs produisent des **suites de pitch classes** ; le *voicing* —
 quelle octave, quelle voix — est précisément ce que notre affectation décide. Brancher ce notebook en
 aval, c'est ajouter au pipeline une étape « choriste » : prendre chaque progression générée et la rendre
