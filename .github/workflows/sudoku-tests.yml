@@ -25,6 +25,16 @@ name: Sudoku-DLX-Tests
 # ferait collecter le test torch par un `pytest` nu ailleurs. Le cablage
 # passe par la cible explicite ci-dessous, enregistree dans
 # `scripts/check_testpaths_coverage.py` (WORKFLOW_COVERAGE, cible-fichier).
+#
+# Cinquieme cible : `test_recipe_language.py` entre avec #26242 (etape 1,
+# fonction objectif de memorisabilite des regles, 40 tests), avec son module
+# `scripts/recipe_language.py`. Sa declaration dans `WORKFLOW_COVERAGE` est
+# DIFFEREE : au moment de la livraison, le fichier
+# `scripts/check_testpaths_coverage.py` est aussi touche par deux PRs ouvertes
+# d'autres lanes (#29450, #29847). Le garde verifie declaration -> workflow ;
+# une cible jouee sans etre declaree ne le rougit pas, mais creuse l'ecart
+# que #28619 avait ferme : l'entree est due des que l'une des deux PR est
+# mergee (ou par la lane qui ferme cet ecart, le fichier alors libre).
 
 on:
   push:
@@ -34,10 +44,12 @@ on:
       - 'MyIA.AI.Notebooks/Sudoku/scripts/inference_trace.py'
       - 'MyIA.AI.Notebooks/Sudoku/scripts/path_profile.py'
       - 'MyIA.AI.Notebooks/Sudoku/scripts/rule_class_coverage.py'
+      - 'MyIA.AI.Notebooks/Sudoku/scripts/recipe_language.py'
       - 'MyIA.AI.Notebooks/Sudoku/tests/test_dlx_certificates.py'
       - 'MyIA.AI.Notebooks/Sudoku/tests/test_inference_trace.py'
       - 'MyIA.AI.Notebooks/Sudoku/tests/test_path_profile.py'
       - 'MyIA.AI.Notebooks/Sudoku/tests/test_rule_class_coverage.py'
+      - 'MyIA.AI.Notebooks/Sudoku/tests/test_recipe_language.py'
       - 'MyIA.AI.Notebooks/Sudoku/Sudoku-02-DancingLinks-Python.ipynb'
       - 'MyIA.AI.Notebooks/Sudoku/Sudoku-08-HumanStrategies-Python.ipynb'
       - '.github/workflows/sudoku-tests.yml'
@@ -48,10 +60,12 @@ on:
       - 'MyIA.AI.Notebooks/Sudoku/scripts/inference_trace.py'
       - 'MyIA.AI.Notebooks/Sudoku/scripts/path_profile.py'
       - 'MyIA.AI.Notebooks/Sudoku/scripts/rule_class_coverage.py'
+      - 'MyIA.AI.Notebooks/Sudoku/scripts/recipe_language.py'
       - 'MyIA.AI.Notebooks/Sudoku/tests/test_dlx_certificates.py'
       - 'MyIA.AI.Notebooks/Sudoku/tests/test_inference_trace.py'
       - 'MyIA.AI.Notebooks/Sudoku/tests/test_path_profile.py'
       - 'MyIA.AI.Notebooks/Sudoku/tests/test_rule_class_coverage.py'
+      - 'MyIA.AI.Notebooks/Sudoku/tests/test_recipe_language.py'
       - 'MyIA.AI.Notebooks/Sudoku/Sudoku-02-DancingLinks-Python.ipynb'
       - 'MyIA.AI.Notebooks/Sudoku/Sudoku-08-HumanStrategies-Python.ipynb'
       - '.github/workflows/sudoku-tests.yml'
@@ -66,26 +80,27 @@ concurrency:
 
 jobs:
   sudoku-dlx-tests:
-    name: Sudoku DLX certificates pytest (79 collected)
+    name: Sudoku DLX certificates pytest (211 collected)
     if: (github.event.action != 'edited' || github.event.changes.base != null)
     runs-on: ${{ (github.event.pull_request.head.repo.full_name == github.repository && vars.CI_OVERFLOW_LOCAL == 'true') && fromJSON('["self-hosted","coursia-ephemeral","coursia-linux"]') || 'ubuntu-latest' }}
     timeout-minutes: 10
     env:
-      # Plancher = borne INFERIEURE, pas une egalite. Il valait 72 sur les
-      # trois cibles (mesure CI du 2026-11-26, branche de #28619) ; le
-      # quatrieme fichier (test_rule_class_coverage.py, #27214) en ajoute 7
-      # mesures localement le 2026-12-04 -> 79.
+      # Plancher mesure firsthand, borne INFERIEURE. Il valait 72 (trois
+      # cibles, mesure CI du 2026-11-26, branche de #28619), puis 79 avec le
+      # quatrieme fichier (test_rule_class_coverage.py, #27214, 7 tests).
       #
-      # La collecte locale (Windows, pytest 9.1.1, 2026-12-04) rend 171 sur
-      # les quatre cibles : 17 + 102 + 45 + 7. La collecte CI de #28619 en
-      # rendait 72 pour trois d'entre elles (17 + 22 + 33) : les deux
-      # comptes divergent (parametrisation resolue par environnement), donc
-      # le plancher garde la valeur basse, celle que la jambe atteint de
-      # facon sure. La ligne `OK : N tests collectes` du floor-guard donne
-      # le compte CI reel a chaque run ; c'est elle qui fait foi, pas cette
-      # arithmetique. Si des tests sont retires INTENTIONNELLEMENT, ajuster
-      # cette valeur dans la meme PR.
-      SUDOKU_DLX_TEST_FLOOR: 79
+      # #26242 : le plancher passe a 211 parce que les deux valeurs
+      # precedentes etaient restees basses apres des ajouts de tests sur main
+      # -- le plancher ne garde que les BAISSES, donc il ne les avait pas
+      # vues. Mesure locale (Windows, pytest 9.1.1, 2026-12-04) sur les cinq
+      # cibles : 17 + 102 + 45 + 7 + 40 = 211. Les comptes sont STATIQUES :
+      # la collecte CI de #30379 (run 47367993660, Python 3.11) a rendu
+      # `OK : 171 tests collectes`, egal au compte local de ses quatre cibles
+      # (17 + 102 + 45 + 7) ; l'ecart 72 contre 171 datait du calendrier des
+      # mesures, pas de l'environnement. La ligne `OK : N tests collectes` du
+      # floor-guard confirme le compte CI a chaque run. Si des tests sont
+      # retires INTENTIONNELLEMENT, ajuster cette valeur dans la meme PR.
+      SUDOKU_DLX_TEST_FLOOR: 211
 
     steps:
       - uses: actions/checkout@v4
@@ -115,7 +130,7 @@ jobs:
 
       - name: Run Sudoku DLX certificate tests
         run: |
-          pytest MyIA.AI.Notebooks/Sudoku/tests/test_dlx_certificates.py MyIA.AI.Notebooks/Sudoku/tests/test_inference_trace.py MyIA.AI.Notebooks/Sudoku/tests/test_path_profile.py MyIA.AI.Notebooks/Sudoku/tests/test_rule_class_coverage.py --tb=short -v
+          pytest MyIA.AI.Notebooks/Sudoku/tests/test_dlx_certificates.py MyIA.AI.Notebooks/Sudoku/tests/test_inference_trace.py MyIA.AI.Notebooks/Sudoku/tests/test_path_profile.py MyIA.AI.Notebooks/Sudoku/tests/test_rule_class_coverage.py MyIA.AI.Notebooks/Sudoku/tests/test_recipe_language.py --tb=short -v
 
       # Collection floor-guard (meme semantique que gametheory-tests.yml /
       # ict-tests.yml) : eviter qu'un pytest vert cache la disparition
@@ -126,10 +141,13 @@ jobs:
       # #27214 : test_rule_class_coverage.py ajoute 7 tests (72 -> 79) —
       # le fichier existait depuis #27214 sans qu'aucun workflow ne le
       # collecte ; `check_testpaths_coverage.py` le refusait a juste titre.
-      - name: Collection floor-guard (79)
+      # #26242 : test_recipe_language.py ajoute 40 tests ; le plancher passe
+      # de 79 a 211 parce que les trois premieres cibles en collectaient deja
+      # 164 (cf. env ci-dessus).
+      - name: Collection floor-guard (211)
         if: always()
         run: |
-          COLLECTED=$(pytest MyIA.AI.Notebooks/Sudoku/tests/test_dlx_certificates.py MyIA.AI.Notebooks/Sudoku/tests/test_inference_trace.py MyIA.AI.Notebooks/Sudoku/tests/test_path_profile.py MyIA.AI.Notebooks/Sudoku/tests/test_rule_class_coverage.py --collect-only -q 2>&1 | grep -oE '[0-9]+ tests? collected' | grep -oE '[0-9]+' | head -1)
+          COLLECTED=$(pytest MyIA.AI.Notebooks/Sudoku/tests/test_dlx_certificates.py MyIA.AI.Notebooks/Sudoku/tests/test_inference_trace.py MyIA.AI.Notebooks/Sudoku/tests/test_path_profile.py MyIA.AI.Notebooks/Sudoku/tests/test_rule_class_coverage.py MyIA.AI.Notebooks/Sudoku/tests/test_recipe_language.py --collect-only -q 2>&1 | grep -oE '[0-9]+ tests? collected' | grep -oE '[0-9]+' | head -1)
           if [ -z "$COLLECTED" ]; then
             echo "::error::Le collect-only n'a renvoye aucune ligne 'N tests collected' -- la collecte a plante (infra, cf #9387)."
             exit 1
