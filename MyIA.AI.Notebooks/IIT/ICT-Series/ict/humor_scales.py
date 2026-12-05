@@ -43,9 +43,19 @@ profil se conserve et que seul le niveau d'accord bouge. Les paliers
 atteints sont compares au palier de tete ; le module ne compare pas deux
 paliers entre eux sans passer par la tete.
 
-Usage :
-    python -m ict.humor_scales ict/results/humor_llm_chain_20299_*.json \\
-        --markdown
+La **taille d'un palier se lit au modele servi** (``trace.model_asked``), jamais
+au nom de son fichier : une etiquette de fichier peut nommer un rung que la
+campagne n'a pas mesure (constat du 05/12 : un artefact ``..._27b.json`` dont la
+trace sert ``qwen3.6-35b-a3b``). Le rapport porte donc une table de couverture
+de l'echelle, ou chaque rung sans artefact sort ``non atteint``.
+
+Usage (le palier de tete en dernier ; la variante de graine ``_seed2`` ne doit
+pas entrer dans la comparaison, son protocole different la fait refuser) :
+
+    python -m ict.humor_scales \\
+        ict/results/humor_llm_chain_20299_0p8b.json \\
+        ict/results/humor_llm_chain_20299_4b.json \\
+        ict/results/humor_llm_chain_20299_35b_a3b.json --markdown
 """
 
 from __future__ import annotations
@@ -53,6 +63,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import re
 import statistics
 import sys
 from pathlib import Path
@@ -64,6 +75,16 @@ PROTOCOL_FIELDS = ("seed", "prompt_version", "temperature", "top_p", "max_tokens
 
 #: Au-dela de cette part du label modal, le modele ne discrimine plus.
 DEGENERATE_SHARE = 0.8
+
+#: Echelle de tailles du phenomene (#20299), en milliards de parametres. La
+#: couverture se lit contre ces rungs, pas contre les fichiers presents : c'est
+#: ce qui rend visible un rung nomme par une etiquette mais jamais mesure.
+LADDER_B = (0.8, 2.0, 4.0, 9.0, 27.0, 35.0)
+
+#: Premier jeton de taille d'un identifiant de modele (``qwen3.6-35b-a3b`` ->
+#: 35). Le ``3`` de ``qwen3.6`` n'est pas un jeton de taille : il n'est pas
+#: suivi de ``b``.
+_SIZE_TOKEN = re.compile(r"(\d+(?:\.\d+)?)b", re.IGNORECASE)
 
 #: En-tete de l'annotateur principal (celui qui porte l'accord avec la
 #: reference) dans les mesures de la chaine.
@@ -274,7 +295,7 @@ def comparer(artifacts: Sequence[tuple[str, Mapping[str, Any]]]) -> dict:
             ligne["motif"] = "palier de tete de la comparaison"
         lignes.append(ligne)
 
-    return {
+    rapport = {
         "tete": tete_etiquette,
         "tete_model": tete["model"],
         "paliers": lignes,
@@ -284,8 +305,11 @@ def comparer(artifacts: Sequence[tuple[str, Mapping[str, Any]]]) -> dict:
             "top_p ou budget de tokens different",
             "appariement": "refus si les ensembles d'items different",
             "palier_absent": "liste en non_atteints avec sa raison, jamais un zero",
+            "taille_d_un_palier": "lue au modele servi (trace.model_asked), jamais au nom du fichier",
         },
     }
+    rapport["couverture"] = couverture(rapport)
+    return rapport
 
 
 def _fmt(valeur: Any, digits: int = 3) -> str:
@@ -296,6 +320,42 @@ def _fmt(valeur: Any, digits: int = 3) -> str:
     return str(valeur)
 
 
+def _taille_b(modele: Any) -> float | None:
+    """La taille portee par un identifiant de modele, en milliards (``None`` sinon)."""
+    if not isinstance(modele, str):
+        return None
+    trouve = _SIZE_TOKEN.search(modele)
+    return float(trouve.group(1)) if trouve else None
+
+
+def couverture(rapport: Mapping[str, Any]) -> list[dict]:
+    """Les rungs de l'echelle et l'artefact qui les couvre, s'il existe.
+
+    La correspondance se fait sur le **modele servi** : un fichier dont
+    l'etiquette nomme un rung absent ne couvre ce rung que si sa trace sert un
+    modele de cette taille. Un rung sans artefact sort ``non atteint``, jamais
+    un zero -- meme regle que pour un palier absent.
+    """
+    mesurees: dict[float, str] = {}
+    for pal in rapport.get("paliers") or []:
+        taille = _taille_b(pal.get("model"))
+        if taille is not None and taille not in mesurees:
+            mesurees[taille] = f"{pal.get('model')} (`{pal.get('etiquette')}`)"
+    lignes = []
+    for rung in LADDER_B:
+        lignes.append(
+            {
+                "taille_b": rung,
+                "modele": mesurees.get(rung),
+                "etat": "mesure" if rung in mesurees else "non atteint",
+            }
+        )
+    hors_echelle = sorted(t for t in mesurees if t not in LADDER_B)
+    for taille in hors_echelle:
+        lignes.append({"taille_b": taille, "modele": mesurees[taille], "etat": "hors echelle"})
+    return lignes
+
+
 def markdown(rapport: Mapping[str, Any]) -> str:
     """Rend le rapport en markdown (tableau par palier, sans agregation)."""
     lignes = ["# Chaine humour ICT-35 : comparaison inter-tailles (#20299)", ""]
@@ -303,6 +363,11 @@ def markdown(rapport: Mapping[str, Any]) -> str:
     lignes.append("- protocole identique a chaque palier : meme graine, meme version de prompt, "
                   "meme temperature, meme `top_p`, meme budget de tokens, meme ensemble d'items")
     lignes.append("- aucune moyenne entre paliers : chaque ligne est un palier")
+    lignes.append(
+        "- **une seule graine par palier** dans le tableau (graine "
+        f"{rapport['paliers'][0]['protocole'].get('seed')}) : la variante de graine "
+        "mesuree sur le palier 0.8B est en fin de document"
+    )
     lignes.append("")
     lignes.append("| palier | modele | kappa vs reference (n) | auto-accord banc (n) | "
                   "au-dessus du hasard | rho profil | part label modal | tokens/item | lecture |")
@@ -336,6 +401,23 @@ def markdown(rapport: Mapping[str, Any]) -> str:
             lignes.append(f"- ecart d'accord avec la tete : {pal['delta_kappa_vs_tete']:+.3f}")
         lignes.append(f"- bande du hasard (auto-accord banc) : p95 = {_fmt(pal.get('chance_p95_banc'))}")
         lignes.append("")
+    lignes.append("## Couverture de l'echelle (#20299)")
+    lignes.append("")
+    lignes.append(
+        "La taille d'un palier se lit au **modele servi** (`trace.model_asked`), jamais au nom "
+        "de son fichier : une etiquette peut nommer un rung que la campagne n'a pas mesure. "
+        "Un rung sans artefact est `non atteint`, jamais un zero."
+    )
+    lignes.append("")
+    lignes.append("| taille | modele mesure | etat |")
+    lignes.append("|---|---|---|")
+    for ligne in couverture(rapport):
+        lignes.append(
+            "| {taille} | {modele} | **{etat}** |".format(
+                taille=f"{ligne['taille_b']:g}B", modele=ligne["modele"] or "—", etat=ligne["etat"]
+            )
+        )
+    lignes.append("")
     return "\n".join(lignes) + "\n"
 
 
