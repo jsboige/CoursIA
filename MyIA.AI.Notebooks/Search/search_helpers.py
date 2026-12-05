@@ -5,6 +5,8 @@ Module fournissant des fonctions de visualisation et d'aide
 pour les notebooks de la serie Search.
 """
 
+import warnings
+
 import matplotlib.pyplot as plt
 import matplotlib.patches as mpatches
 import numpy as np
@@ -182,11 +184,19 @@ def draw_csp_graph(variables: list, domains: dict, constraints: list,
              ``AUSTRALIA_POS`` ci-dessus est la source unique partagee par les
              carnets de la serie (positions AIMA-compatible, nord en haut, pour
              que NT/WA/SA/Q/NSW/V/T apparaissent a l'endroit ; #30636).
+             Le dict recu n'est jamais modifie.
 
     Raises:
         TypeError: si ``variables`` n'est pas iterable (None / str / bytes),
             si ``constraints`` n'est pas iterable (None), ou si ``pos`` n'est
             ni ``None`` ni un ``dict``.
+
+    Warns:
+        UserWarning: si ``pos`` ne couvre pas toutes les ``variables``. Les
+            variables manquantes sont alors placees par ``nx.spring_layout``,
+            donc la figure melange deux referentiels (geographique + ressort
+            force-directed) et n'est plus une carte ; l'avertissement le dit
+            plutot que de le laisser passer.
     """
     # ``variables`` doit etre iterable (list/tuple/set), pas None ni str/bytes.
     if variables is None or isinstance(variables, (str, bytes)):
@@ -222,10 +232,23 @@ def draw_csp_graph(variables: list, domains: dict, constraints: list,
     if pos is None:
         pos = nx.spring_layout(G, seed=42)
     else:
-        # Verifier que toutes les variables sont couvertes ; retomber sur
-        # spring_layout pour les variables manquantes (defensif).
+        # Ne jamais ecrire dans le dict de l'appelant : ``AUSTRALIA_POS`` est la
+        # source unique du module, et un noyau Jupyter conserve son etat d'une
+        # cellule a l'autre -- une mutation le polluerait pour toute la suite.
+        pos = dict(pos)
+        # Verifier que toutes les variables sont couvertes. Un repli silencieux
+        # melangerait deux referentiels (positions geographiques connues +
+        # ressort force-directed) et produirait une figure qui ressemble a une
+        # carte sans en etre une : c'est la famille du defaut corrige en
+        # #30636, on la signale donc bruyamment.
         missing = [v for v in variables if v not in pos]
         if missing:
+            warnings.warn(
+                f"positions canoniques incompletes : {missing} -- repli "
+                f"force-directed pour ces variables, la figure n'est plus une "
+                f"carte geographique",
+                stacklevel=2,
+            )
             fallback = nx.spring_layout(G, seed=42)
             for v in missing:
                 pos[v] = fallback[v]
