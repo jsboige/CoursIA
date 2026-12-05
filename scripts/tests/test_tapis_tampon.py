@@ -187,6 +187,11 @@ def test_la_sentinelle_est_celle_du_tapis():
     """Le tampon produit l'echeance que `tapis_simple.echeance` sait lire."""
     assert tt.JAMAIS == ts.JAMAIS
     assert ts.echeance({"prochain": tt.JAMAIS}, None) == f"{tt.JAMAIS}T00:00:00Z"
+    # un tampon `cadence:` seul remet l'issue a derniere PR + cadence (doc D.2),
+    # et ne retient rien sans PR effective : la formule est celle du Projet.
+    cadence_seule = dec(tampon("cadence: 7"))[0]
+    assert ts.echeance(cadence_seule, "2026-11-30T00:00:00Z") == "2026-12-07T00:00:00Z"
+    assert ts.echeance(cadence_seule, None) is None
 
 
 # --- integration : le tirage honore le tampon ----------------------------------
