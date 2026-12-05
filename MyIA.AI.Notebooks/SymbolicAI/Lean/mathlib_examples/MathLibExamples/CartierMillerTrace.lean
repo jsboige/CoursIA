@@ -33,13 +33,24 @@ Trois étages :
 
 **Maison canonique de l'identité trace/caractère** sur `ZMod p` :
 `Serre100/HasseComputee.lean`, `Serre100.trace_eg_moins_somme_caractere` (preuve
-autonome, par cas sur la fibre du carré, sur un `Finset` de couples). Ici la même
-identité est atteinte pour un **objet différent** — `WeierstrassCurve.Affine.Point`
-de Mathlib, point à l'infini compris — par un **autre chemin** — la fibre est prise
-dans `Mathlib.NumberTheory.LegendreSymbol.QuadraticChar` et la somme se réarrange en
-`Finset` — et dans une **plus grande généralité** pour le comptage (corps fini
-quelconque de caractéristique impaire). Doublon déclaré au sens de la doctrine des
-lakes (R4) : les deux énoncés coexistent, aucun n'est une copie de l'autre.
+autonome, par cas sur la fibre du carré, sur un `Finset` de couples). Doublon
+déclaré au sens de la doctrine des lakes (R4) : les deux énoncés coexistent, aucun
+n'est une copie de l'autre. Comparaison, dans les deux sens :
+
+- **Plus général côté canonique** : toute courbe `y² = x³ + ax + b`, singulière
+  comprise, sans hypothèse de primalité. Ici une seule courbe (`a = 1`, `b = 0`),
+  sous `p` premier impair.
+- **Plus général ici, pour le comptage** : `card_sq_fiber` et `card_sq_solutions`
+  valent sur tout corps fini de caractéristique impaire.
+- **Autre objet** : le cardinal est celui de `WeierstrassCurve.Affine.Point` de
+  Mathlib, point à l'infini compris, et non d'un `Finset` d'équation local.
+- **Autre chemin** : la fibre du carré est prise dans
+  `Mathlib.NumberTheory.LegendreSymbol.QuadraticChar`, elle n'est pas re-démontrée.
+
+Ce qu'enseigne chaque stratégie : l'énoncé canonique montre le mécanisme du comptage
+par fibres, de rien ; celui-ci montre comment ancrer ce comptage sur l'objet de
+courbe elliptique de la bibliothèque. Le renvoi inverse — de `HasseComputee.lean`
+vers ce module — n'est **pas encore** écrit : il appartient au lake `serre100_lean`.
 
 **Non établi ici, et à ne pas lire dans ces énoncés** : l'identification `a_n = a_p`
 pour tout `p ≡ 1 (mod 4)`. Elle demande la théorie CM (`p = u² + v²`, `a_p = 2u`),

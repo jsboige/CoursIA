@@ -33,13 +33,24 @@ Three tiers:
 
 **Canonical home of the trace/character identity** over `ZMod p`:
 `Serre100/HasseComputee.lean`, `Serre100.trace_eg_moins_somme_caractere` (a
-self-contained proof, by cases on the square fibre, over a `Finset` of pairs). Here the
-same identity is reached for a **different object** — Mathlib's
-`WeierstrassCurve.Affine.Point`, point at infinity included — by **another route** — the
-fibre is taken from `Mathlib.NumberTheory.LegendreSymbol.QuadraticChar` and the sum is
-rearranged as a `Finset` — and in **greater generality** for the count (an arbitrary
-finite field of odd characteristic). Declared duplicate in the sense of the lake doctrine
-(R4): the two statements coexist, neither is a copy of the other.
+self-contained proof, by cases on the square fibre, over a `Finset` of pairs). Declared
+duplicate in the sense of the lake doctrine (R4): the two statements coexist, neither is
+a copy of the other. The comparison, both ways:
+
+- **More general on the canonical side**: every curve `y² = x³ + ax + b`, singular ones
+  included, with no primality assumption. Here a single curve (`a = 1`, `b = 0`), under
+  an odd prime `p`.
+- **More general here, for the count**: `card_sq_fiber` and `card_sq_solutions` hold over
+  any finite field of odd characteristic.
+- **Another object**: the cardinality is that of Mathlib's `WeierstrassCurve.Affine.Point`,
+  point at infinity included, not that of a local equation `Finset`.
+- **Another route**: the square fibre is taken from
+  `Mathlib.NumberTheory.LegendreSymbol.QuadraticChar`, not proved again.
+
+What each strategy teaches: the canonical statement shows the mechanism of counting by
+fibres, from nothing; this one shows how to anchor that count on the library's elliptic
+curve object. The reverse pointer — from `HasseComputee.lean` to this module — is **not
+yet** written: it belongs to the `serre100_lean` lake.
 
 **Not established here, and not to be read into these statements**: the identification
 `a_n = a_p` for every `p ≡ 1 (mod 4)`. It requires CM theory (`p = u² + v²`,
