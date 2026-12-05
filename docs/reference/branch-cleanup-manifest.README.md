@@ -1,6 +1,8 @@
-# Manifeste de préservation des branches distantes — issue #14238 (tranches 1 à 7)
+# Manifeste de préservation des branches distantes — issue #14238 (tranches 1 à 8)
 
 > REFERENCE — vivante — dernière révision 2026-12-05
+
+> **Statut v10 (2026-12-05, lane `myia-po-2026:CoursIA`) : tranche 8 — les lignes de classe C (`closed_unmerged`) portent un jeton MESURÉ, avec sa preuve, versé au manifeste ; AUCUNE suppression.** La v9 annonçait cette tranche (« même organe, sans changement de code ») ; la population mesurée est de **508** entrées (le chiffre de 416 était figé au plateau du 2026-11-29), **508/508 encore sur le remote**, **0 erreur REST**. Jetons : **433 `arbitration_pending`**, **73 `superseded`**, **1 `delivered`**, **1 `keep`**. La lecture a révélé **un défaut de l'organe** — un gitlink lu comme un blob, qui refusait la lecture entière au 306ᵉ/508 — corrigé, testé (57 passed) et documenté ci-dessous. Détail en [« v10 — la tranche 8 »](#v10--la-tranche-8--lecture-l576-des-lignes-de-classe-c-2026-12-05).
 
 > **Statut v9 (2026-12-04, lane `myia-po-2026:CoursIA`) : tranche 7 — les lignes de classe E portent un jeton MESURÉ, avec sa preuve, versé au manifeste ; AUCUNE suppression.** Le GO c0208 d'ai-01 demandait la lecture L576 des classes C et E ; cette tranche sert la **classe E** du plateau mesuré au 2026-11-29 (note `orphan_no_pr`), avec l'organe neuf [`scripts/ci/measure_branch_cleanup_l576.py`](../../scripts/ci/measure_branch_cleanup_l576.py) et les quatre ancres de [`orphan-branch-scan-l576.md`](orphan-branch-scan-l576.md) — identité de contenu comprise, parce qu'un squash ne laisse pas d'ancêtre. Sur les **170** entrées lues : **64 `keep`**, **8 `superseded`**, **3 `delivered`**, **95 `arbitration_pending`**, **0** erreur de lecture REST. Aucune ligne n'est supprimée ici : `superseded` et `delivered` disent ce que la lecture **autorise**, pas ce que cette version **fait**. Deux constats mesurés pèsent plus que les compteurs : **61 des 63 refs de préservation** (`backup/`, `preserve/`) portent du contenu absent de `main` — un contenu cumulé qui n'est pas redondant ; et les **95 `arbitration_pending`** portent, elles aussi, du contenu absent de `main`, dont celui des **41** branches `claude/astra-*` de la session cloud. Les deux cumuls se **reconstruisent** depuis `on_main_ratio` du JSON de verdicts (ratio arrondi à 10⁻⁴) : la prose n'en garde pas la mesure, les tables de la section v9 en donnent les plus grosses parts. Détail en [« v9 — la tranche 7 »](#v9--la-tranche-7--lecture-l576-des-lignes-de-classe-e-2026-12-04).
 
@@ -241,6 +243,10 @@ d'autre**. Les **8** branches `merged_into_pilot_base` sont le piège le plus
 discret de cette mesure : elles portent une PR *mergée*, et leur contenu n'est
 pas sur `main` — les supprimer sur la seule foi de la note « merged » perdrait
 du contenu.
+
+*Compteurs datés du plateau v6.* Depuis la **v10** (2026-12-05), la lecture L576
+couvre **508** entrées `closed_unmerged` (le plateau a bougé depuis les 416
+d'alors) : voir [« v10 — la tranche 8 »](#v10--la-tranche-8--lecture-l576-des-lignes-de-classe-c-2026-12-05).
 
 ### La règle d'union appliquée
 
@@ -805,6 +811,93 @@ python scripts/ci/measure_branch_cleanup_l576.py --repo-dir . \
   celle-ci, la PR est à base `main` : le versement porte sur le manifeste v8,
   byte-identique à celui de `main`, et la jambe `pr-gate.yml` est due à la tête
   — elle ne l'était pas tant que la base était une branche.
+
+## v10 — la tranche 8 : lecture L576 des lignes de classe C (2026-12-05)
+
+### Pourquoi cette tranche
+
+La v9 annonçait la tranche 8 en une ligne : « la classe C (**416** entrées
+`closed_unmerged` figées au 2026-11-29) suit avec **le même organe, sans
+changement de code** ». C'est celle-ci. Population **mesurée au départ**, pas
+reprise du chiffre figé : le manifeste v9 porte **508** lignes dont la note
+contient `closed_unmerged` (505 en forme canonique, plus 3 cas particuliers —
+un `ancestor_of_main`, une tête à deux PR fermées, une PR fermée doublée d'une
+fusion à une tête plus ancienne), et **508/508 sont encore sur le remote**.
+
+Comme la tranche 7 : **aucune suppression**, un jeton **mesuré** par ligne avec
+sa preuve, versé au manifeste et au JSON de verdicts.
+
+### Le défaut que la lecture a trouvé dans l'organe
+
+La première lecture est tombée au **306ᵉ/508** sur
+`LECTURE INCOMPLETE : invalid literal for int() with base 10: 'submodule'`.
+Cause mesurée : `git cat-file --batch` rend, pour l'entrée d'un sous-module dont
+l'objet n'est pas dans le dépôt, l'en-tête `<sha> submodule` — **sans taille ni
+contenu**. `blobs()` supposait `<sha> <type> <taille>` et lisait le dernier champ
+comme un entier. Une entrée au milieu du lot refusait **la lecture entière** :
+le fail-closed a fait son travail, rien n'a été versé sur une lecture partielle.
+
+Correctif : une en-tête dont le dernier champ n'est pas numérique rend `None`
+(absent, jamais un contenu supposé) et ne consomme rien derrière l'en-tête,
+puisque git n'émet rien pour cet objet ; le fichier suivant reprend sa lecture.
+Test dédié construit par `update-index --cacheinfo 160000,<sha absent>,sub`.
+Mesures : `pytest scripts/tests/test_measure_branch_cleanup_l576.py` = **57
+passed**.
+
+### Les résultats
+
+| Jeton | Lignes | Ce qu'il dit |
+|---|---:|---|
+| `arbitration_pending` | **433** | le contenu mesuré ne permet pas de conclure : la branche porte une part non livrée, l'arbitrage est humain |
+| `superseded` | **73** | le contenu des ajouts est déjà sur `main` : la branche est **repliable** |
+| `delivered` | **1** | tête ancêtre de `main` (ancre 1) : `feature/informationcalcul-subtrees` |
+| `keep` | **1** | travail vivant : `feature/29162-sw11c-qualite-graph` est la **base** d'une PR ouverte (#30293) |
+| **Total** | **508** | 0 erreur REST, 508/508 sur le remote |
+
+Ce que les compteurs ne disent pas, et qu'il faut lire avant tout geste :
+
+- Les **73 `superseded`** portent ensemble **7 842** lignes ajoutées, dont
+  **7 805 déjà sur `main`** (99,5 %), sur 165 fichiers. Mais leurs diffs
+  suppriment aussi **1 584** lignes **absentes de `main`** : replier une branche
+  sans regarder le côté suppression reste un geste qui perd du contenu.
+- Les **433 `arbitration_pending`** portent **177 233** lignes ajoutées, dont
+  **67 712** mesurées présentes sur `main` (38,2 %), et **42 392** lignes
+  supprimées absentes. Les plus lourdes : `feature/27544-kernel-manifest`
+  (6 465 lignes absentes), `claude/marathon2-sav16-complexity-05b-06b-06d`
+  (5 737), `feature/20298-p13-arrowoftime` (2 660), `feature/25013-chaines-16`
+  (2 389). Ce ne sont pas des branches mortes : ce sont des deltas non livrés.
+- Le **`keep`** est un cas que l'ancêtre et le nom n'auraient pas vu : la branche
+  est la base d'une PR ouverte, sa suppression casserait la PR.
+
+### Une étiquette corrigée, sans re-mesure
+
+La lecture a été produite avec la valeur par défaut de `--tranche` (`tranche7`),
+donc ses jetons portaient `_2026-12-05_tranche7`. Avant `--apply`, seule la
+chaîne du jeton a été réétiquetée en `_2026-12-05_tranche8` (champ `verdict` des
+508 entrées et `_tranche` du document) : **aucune mesure n'a bougé** — ni jeton,
+ni preuve, ni ratio. La re-mesure complète aurait coûté 25 minutes de REST pour
+changer une étiquette.
+
+### Vérification
+
+- Manifeste : **17 212** lignes avant et après, en-tête identique, **colonnes 1
+  à 5 identiques sur 17 212/17 212**, exactement **508** lignes modifiées.
+  `--apply` rapporte `{"remplacees": 508, "intactes": 16704, "sans_ligne": 0}`.
+- JSON de verdicts : bloc `lecture_l576_classe_c_2026-12-05` **créé**, 508
+  branches, le reste du fichier byte-identique.
+- Lecture : `{"superseded": 73, "delivered": 1, "arbitration_pending": 433,
+  "keep": 1}`, `exit 0`.
+
+### Ce que cette tranche ne fait pas
+
+- Elle ne **supprime rien** : `superseded` et `delivered` disent ce que la
+  lecture **autorise**.
+- Elle **n'arbitre pas** les 433 `arbitration_pending` : chaque ligne porte sa
+  preuve, mais la décision (livrer, abandonner, garder) appartient au
+  coordinateur, et le côté suppression absent de `main` doit être lu avant tout
+  geste, comme pour les `superseded`.
+- Elle ne **relit pas** les ancres PR d'un bloc versé (`--rejouer`) : la
+  relecture a été écrite et testée en tranche 7, elle reste disponible.
 
 ## Pourquoi versionner ce manifeste
 
