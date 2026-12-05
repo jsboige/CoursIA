@@ -223,7 +223,7 @@ ordre     = échéance (jour) croissante ; même jour : consolidation, puis cré
 - ai-01 : jetons `myia-ai-01` ou `jsboige` ;
 - adjoint po-2025 et secrétaire po-2028 : leur jeton de lane, déjà autorisé à commenter.
 
-**Migration** : les 25 dates du Projet 73 deviennent 25 marqueurs. Le Projet cesse alors d'être un état ; on le supprime, ou il devient une vue régénérée (jamais deux listes).
+**Migration** : les 25 dates du Projet 73 deviennent 25 marqueurs. Le Projet cesse alors d'être un état ; on le supprime, ou il devient une vue régénérée (jamais deux listes). L'organe est `tapis_simple.py migrer --lane <siège>` : séchage par défaut, `--poser` pour poster, `--vider-projet` pour retirer ensuite la date du Projet, une fois le marqueur posé et relu. Une issue dont le fil porte déjà un tampon est passée : le marqueur fait foi sur le Projet. `--vider-projet` ne s'emploie que lorsque le tirage de `main` lit les tampons : avant cela, vider le Projet retire la retenue.
 
 **Modulations** :
 - **cadence longue** (14 ou 21 j), pour un EPIC lent ;
