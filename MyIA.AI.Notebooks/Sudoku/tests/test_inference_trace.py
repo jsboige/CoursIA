@@ -369,6 +369,62 @@ def test_locked_claiming_silent_when_spans_two_blocks():
 
 
 # ---------------------------------------------------------------------------
+# X-Wing (#30443) : les deux orientations de base
+# ---------------------------------------------------------------------------
+
+
+def test_x_wing_base_columns_eliminates_from_cover_rows():
+    """Un X-Wing peut se former sur la base colonnes.
+
+    v=6 : colonnes 1 et 4 n'ont de position qu'aux lignes 0 et 5 (les memes) ;
+    les lignes 0 et 5 portent en outre une position hors couverture, donc
+    elles ne peuvent pas etre une base LIGNE (trois positions chacune).
+    Seule la base colonnes peut tirer, et elle elimine le 6 des lignes de
+    couverture hors colonnes de base.
+    """
+    solver = _blank_solver()
+    _keep_only(solver, 6, [(0, 1), (5, 1),
+                           (0, 4), (5, 4),
+                           (0, 8), (5, 8)])
+    step = solver._x_wing()
+    assert step is not None and step.rule == "x_wing"
+    assert step.premises == "valeur 6 : colonnes 1,4 partagent lignes [0, 5]"
+    assert sorted(step.eliminations) == [(0, 8, 6), (5, 8, 6)]
+
+
+def test_x_wing_row_base_still_plays_first_with_its_original_text():
+    """Temoin negatif de la generalisation : la base lignes est inchangee.
+
+    Le meme motif existe dans les deux orientations (lignes 0,5 sur les
+    colonnes 1,4 et colonnes 7,8 sur les lignes 2,6) ; la base lignes est
+    jouee d'abord, avec le texte et l'elimination de la version precedente.
+    """
+    solver = _blank_solver()
+    _keep_only(solver, 7, [(0, 1), (0, 4),
+                           (5, 1), (5, 4),
+                           (3, 1), (3, 4), (3, 7),
+                           (2, 3),
+                           (2, 7), (6, 7),
+                           (2, 8), (6, 8)])
+    step = solver._x_wing()
+    assert step is not None and step.rule == "x_wing"
+    assert step.premises == "valeur 7 : lignes 0,5 partagent colonnes [1, 4]"
+    assert (3, 1, 7) in step.eliminations
+    assert (3, 4, 7) in step.eliminations
+    assert 7 in solver.cands[2][3], "le motif de l'autre orientation reste intact"
+
+
+def test_x_wing_silent_when_no_orientation_forms_a_pattern():
+    """Temoin negatif : trois positions par ligne et par colonne, aucune paire."""
+    solver = _blank_solver()
+    _keep_only(solver, 8, [(0, 1), (0, 4), (0, 7),
+                           (5, 1), (5, 4), (5, 7),
+                           (8, 1), (8, 4), (8, 7)])
+    assert solver._x_wing() is None
+    assert 8 in solver.cands[0][1], "aucune elimination ne doit survenir"
+
+
+# ---------------------------------------------------------------------------
 # Lot 3 (#27533) : fish d'ordre 3 et 4 -- swordfish, jellyfish
 # ---------------------------------------------------------------------------
 
@@ -533,11 +589,18 @@ def test_lot2_corpus_all_accepted_and_progress_measured():
 
 def test_lot3_corpus_all_accepted_and_fish_fired():
     """Garde d'integration du lot 3 : toutes les traces du corpus restent
-    acceptees par l'oracle (30/30), le jellyfish tire sur la strate difficile
-    (grille 0 : 19 -> 21 etapes de stall, mesure #27533 lot 3), et les gardes
-    des strates facile/moyen tiennent (sans regression). Le swordfish, onboarded et
-    teste par sculptures unitaires, ne tire pas encore sur ces 30 grilles --
-    les grilles qui l'exigent vivent au-dela de la frontiere actuelle."""
+    acceptees par l'oracle (30/30) et les gardes des strates facile/moyen
+    tiennent (sans regression). Le swordfish, onboarde et teste par
+    sculptures unitaires, ne tire pas sur ces 30 grilles -- les grilles qui
+    l'exigent vivent au-dela de la frontiere actuelle.
+
+    Depuis #30443, le X-Wing couvre aussi la base colonnes, et il precede le
+    jellyfish dans ``RULE_ORDER`` : sur les 186 grilles du pilote, la mesure
+    donne jellyfish 2 -> 0 pas et x_wing 8 -> 11 pas, les grilles resolues
+    restant a 131. Trois traces changent, toutes acceptees par l'oracle ; le
+    jellyfish reste couvert par ses tests unitaires, ce corpus ne l'exerce
+    plus.
+    """
     fired: set = set()
     for name in ("Sudoku_gen_facile.txt", "Sudoku_gen_moyen.txt",
                  "Sudoku_gen_difficile.txt"):
@@ -546,8 +609,8 @@ def test_lot3_corpus_all_accepted_and_fish_fired():
             f"{name} : etape(s) invalide(s) apres le lot 3")
         for r in rows:
             fired |= set(r.rules_used)
-    assert "jellyfish" in fired, (
-        "le jellyfish du lot 3 doit tirer sur le corpus difficile")
+    assert "jellyfish" not in fired, (
+        "depuis #30443 le X-Wing base colonnes joue ces pas plus tot")
     easy = measure_coverage(_load("Sudoku_gen_facile.txt", 10))
     assert all(r.solved_by_inference for r in easy), "facile : 10/10 attendues"
     medium = measure_coverage(_load("Sudoku_gen_moyen.txt", 10))
