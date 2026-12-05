@@ -354,7 +354,8 @@ WORKFLOW_COVERAGE: dict[str, list[str]] = {
         "MyIA.AI.Notebooks/Sudoku/tests/test_rule_class_coverage.py",
     ],
     # geometry-tests.yml : dir entier (issue #23359) — 13 tests Z3/sympy du
-    # pont réel real_geometry_bridge.py (tests/test_real_geometry_bridge.py
+    # pont réel real_geometry_bridge.py
+    # (MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/tests/test_real_geometry_bridge.py
     # seul fichier), 1.7 s, deps sympy + z3-solver au pip install du job.
     # Avant ce câblage, le dossier n'était ni dans pytest.ini ni collecté
     # par aucune CI : le guard restait vert parce qu'il ne compare que les

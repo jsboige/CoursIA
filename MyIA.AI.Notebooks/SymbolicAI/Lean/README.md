@@ -576,7 +576,6 @@ Lean/
 ├── VERIF/VERIF-01-Confiance-Preuves-Native.ipynb # Lean4 (WSL) kernel - fiabilité d'un certificat : mis-définition, axiomes de secours (#print axioms), certificat vs headline (lake mathlib_examples)
 ├── Lean-36-Structures-Finies-MUH-Lean.ipynb # Lean4 (WSL) kernel - Annexe A de Tegmark : structures finies, encodage/complexité, C₃/C₂/NAND, Aut(S), frontière du décideur exhibée (lake tegmark_muh_lean, sans Mathlib)
 ├── Lean-37-Capstone-Serre100.ipynb # Python kernel - escalier capstone vers la sous-série Serre 100 : entrée, démos, prérequis de la série distillations
-├── Lean-38-Capstone-Geometry-Lean-Python.ipynb # Python kernel - escalier capstone vers la sous-série Geometry : le fil rouge (milieu de l'hypoténuse) monté de la figure numérique au noyau du lac geometry_lean
 ├── Lean-29-Capstone-Langlands-Python.ipynb # Python kernel - escalier capstone vers la sous-série Langlands : la relation de Hecke de la table de Ramanujan au lac hecke_lean, et le pont Moonshine
 ├── Lean-21-Capstone-MIMO-Python.ipynb # Python kernel - escalier capstone vers la sous-série MIMO : table de routage des quatre carnets (MIMO-01..04), lac mimo_lean (13 .lean, 0 sorry mesuré par l'organe canonique), prérequis d'entrée, surface mesurée, écart 56/57 expliqué
 ├── Lean-43-Borne-Couverture-C24-14-4-Lean-Python.ipynb # Python kernel - Greffe B (jalon 3 de #27477) : borne de couverture C(24,14,4) ≥ 20 certifiée, paquet covering de jamesyc/covering consommé tel quel (lake covering_lean, CONSUMER_PINNÉ, toolchain amont v4.35.0-rc3), build borné + audit d'axiomes concordant avec le comparateur amont
@@ -594,7 +593,7 @@ Lean/
 │   ├── ANALYSE-09-Tuilage-Aperiodique_en.ipynb # Jumeau EN (code byte-identique)
 │   ├── ANALYSE-14-Euler-Navier-Stokes-Python.ipynb # Reproduction pinée Euler/Navier-Stokes (openai/NavierStokesAndEuler, ex-Lean-31) : gates séparés, confinement, chronologie sourcée, GIFs animés
 │   └── README.md
-# Geometry/ — déplacée sous SciencesCalcul/Mathematiques/Geometry/ (tranche 8 de #29533) : sous-série géométrie formelle et automatisation des preuves (EPIC #18601), Wu, Ritt, DD+AR, lac companion — [README](../../SciencesCalcul/Mathematiques/Geometry/README.md)
+# Geometry/ — déplacée sous SciencesCalcul/Mathematiques/Geometry/ (tranche 8 de #29533), avec son capstone d'entrée : sous-série géométrie formelle et automatisation des preuves (EPIC #18601), Wu, Ritt, DD+AR, lac companion — [README](../../SciencesCalcul/Mathematiques/Geometry/README.md)
 ├── JeuDeLaVie/                           # Sous-série Jeu de la Vie comme modèle de calcul : échelle des témoins (règle, canons, Hashlife prouvé) — réorg #20204, filière Conway de l'EPIC #1647 — [README](JeuDeLaVie/README.md)
 │   ├── GOL-01-Regles-Vie-Lean.ipynb       # La règle B3/S23 formalisée et prouvée (python3-lean)
 │   ├── GOL-02-Golly.ipynb                 # Compagnon Golly : RLE et témoins réels OTCA/turingmachine/gemini (python3)

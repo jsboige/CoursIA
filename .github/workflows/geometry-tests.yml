@@ -15,7 +15,9 @@ name: Geometry-Tests
 # Bornes mesurées firsthand (worktree 2f1291f01, 2026-10-29) :
 #   - `pytest MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/tests` =
 #     **13 tests, 13 passed en 1.70 s** (local Windows, python 3.11).
-#   - deps du test tests/test_real_geometry_bridge.py : pytest, sympy
+#   - deps du test
+#     MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/tests/test_real_geometry_bridge.py :
+#     pytest, sympy
 #     (1.14 local), et z3 via real_geometry_bridge.py (l.38-39 :
 #     `import sympy`, `import z3`) — le module vit à l'étage parent du
 #     dossier tests/ et s'importe par sys.path relatif au fichier de
