@@ -558,6 +558,32 @@ def test_registre_reallocation_fragment_de_nom_signale(tmp_path, monkeypatch):
     assert rc == 1, out
 
 
+def test_registre_reallocation_prefixe_non_signale(tmp_path, monkeypatch):
+    """TEMOIN POSITIF (revue #30452, R2) : le registre REEL porte un
+    PREFIXE de serie (`LEAN_REALLOCATION.md`), pas un segment de chemin
+    exactement nomme `REALLOCATION.md`. La selection des registres se fait
+    donc sur le BASENAME ; exiger le dernier segment exact laissait le
+    registre reel hors de l'ensemble pre-lu, et toutes ses citations
+    pendantes restaient signalees."""
+    repo = tmp_path / "r26"
+    repo.mkdir()
+    _git(repo, "init", "-q")
+    (repo / "serie").mkdir()
+    (repo / "serie" / "A.ipynb").write_text("{}", encoding="utf-8")
+    (repo / "serie" / "LEAN_REALLOCATION.md").write_text(
+        chr(10).join(["| # | Sous-serie | Carnets | Destination |",
+                      "|---|---|---|---|",
+                      "| 1 | `linear` | 2 | `autre/` |"]),
+        encoding="utf-8")
+    _commit_all(repo, "base")
+    (repo / "serie" / "new").mkdir()
+    _git(repo, "mv", "serie/A.ipynb", "serie/new/A.ipynb")
+    _commit_all(repo, "move")
+    rc, out = _run(repo, monkeypatch)
+    consumers = {f["consumer"] for f in out["findings"]}
+    assert not any("REALLOCATION" in c for c in consumers), out["findings"]
+
+
 def test_queue_vivante_apres_deplacement_non_signalee(tmp_path, monkeypatch):
     """Une citation qui nomme un FICHIER du lac par ses deux derniers segments
     reste exacte quand le lac demenage en bloc : le token ne resout plus

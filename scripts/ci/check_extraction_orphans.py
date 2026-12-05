@@ -771,9 +771,13 @@ def _run(argv: list[str] | None = None) -> int:
     # porte sur l'en-tete de table `Carnets`/`Destination` et pas sur le seul
     # nom. Les candidats sont rares (un registre par plan de deplacement) :
     # une lecture de lot dediee suffit.
+    # Le nom reel porte un PREFIXE de serie (`LEAN_REALLOCATION.md`) : la
+    # selection se fait sur le BASENAME (suffixe), pas sur le dernier segment
+    # de chemin -- exiger un segment exactement nomme `REALLOCATION.md`
+    # exclurait tous les registres prefixes et laisserait leurs citations
+    # pendantes signalees.
     register_paths = sorted(p for p in tree_files
-                            if p == REALLOCATION_SUFFIX
-                            or p.endswith("/" + REALLOCATION_SUFFIX))
+                            if posixpath.basename(p).endswith(REALLOCATION_SUFFIX))
     reallocation_registers: frozenset[str] = frozenset()
     register_shas = [blob_sha[p] for p in register_paths if p in blob_sha]
     if register_shas:
