@@ -237,6 +237,20 @@ def is_historical_record(path: str) -> bool:
     name = posixpath.basename(path)
     if "rename-ledger" in name:
         return True
+    # Un registre de REALLOCATION est le meme objet qu'un rename-ledger sous un
+    # autre nom : sa colonne 1 est le chemin d'ORIGINE (mesure #30518 sur
+    # `LEAN_REALLOCATION.md`, la table ancien -> nouveau de #29563). Le lire
+    # comme un consommateur vivant rougirait la PR qui realise le deplacement
+    # qu'il documente.
+    if "reallocation" in name.lower():
+        return True
+    # `scripts/results/` porte des artefacts de MESURE DATES : ils citent les
+    # carnets tels qu'ils etaient le jour de la mesure, et les reecrire
+    # falsifierait la mesure (results-artifact-policy). Mesure #30518 :
+    # `arxiv_rescan_2026-09-27.json` cite trois carnets Geometry a leur
+    # emplacement de septembre.
+    if path.startswith("scripts/results/"):
+        return True
     if "fixtures" in path.split("/") and "snapshot" in name:
         return True
     if any(path.startswith(p) for p in EXCLUDED_PREFIXES):
@@ -455,6 +469,16 @@ def self_test() -> int:
         failures.append("consommateur vivant confondu avec un registre")
     if is_historical_record("scripts/tests/fixtures_x/notasnapshot.json"):
         failures.append("fixture non-snapshot confondu avec un registre")
+    # #30518 : registre de reallocation (colonne 1 = chemin d'origine) et
+    # artefact de mesure date sous scripts/results/ ; le temoin negatif
+    # `actuariat.json` ci-dessus garde l'exclusion etroite.
+    if not is_historical_record(
+            "MyIA.AI.Notebooks/SymbolicAI/Lean/LEAN_REALLOCATION.md"):
+        failures.append("registre de reallocation non exclu (historique)")
+    if not is_historical_record("scripts/results/arxiv_rescan_2026-09-27.json"):
+        failures.append("artefact de resultats date non exclu (historique)")
+    if is_historical_record("scripts/ci/check_extraction_orphans.py"):
+        failures.append("organe vivant confondu avec un registre")
     # alignement move_subtree.py : fixtures figes + organe/test qui nomment
     # un sous-arbre source qui doit le rester
     if not is_historical_record(
