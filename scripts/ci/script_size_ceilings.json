@@ -76,7 +76,7 @@
       "lines": 2343,
       "note": "Grammaire de claim : module NEUF, cree le 16/11 par la tranche T4 de #26364 (#26781). Il est le FRUIT de la scission de check_lane_claim.py, pas une croissance de celui-ci : epingle ici avec son motif pour que le cliquet le fasse BAISSER. Cible T4 (sortir la grammaire des marqueurs et l'automate de claim) ; depasse le plafond des scripts neufs (800) des sa creation.. Releve au 19/11 sur origin/main : le script a grossi de 32 lignes de plus (2237 -> 2269) -- le cliquet bloque la PR tant que le plafond n'est pas releve ici. Releve au 26/11 dans cette PR (#28750) : la qualification du marqueur de claim (perime / vivant) est ajoutee a la grammaire -- 2269 -> 2333 lignes (+64) ; meme cause que check_lane_claim.py, et meme dette : ce plafond redescend avec la suite de la scission T4. Releve du 03/12 dans cette PR (#30136) : +10 lignes (2333 -> 2343) -- meme cause que `check_lane_claim.py` : une `[OVERRIDE]` de LEVEE B.0 ne produit plus aucun effet de claim (predicat `scripts/lift_grammar.py`, appele a l'identique dans les deux jumeaux) ; meme dette, ce plafond redescend avec la suite de la scission T4."
     },
-    "scripts/lift_grammar.py": {
+    "scripts/coordination/lift_grammar.py": {
       "lines": 106,
       "note": "Grammaire de la LEVEE B.0 : predicat de discrimination entre une levee de reserve (B.0) et un arbitrage de claim, tous deux portes par le marqueur [OVERRIDE] (#30136). Module NEUF : l'organe de claims lisait les deux comme un arbitrage epic-wide, et une levee bloquait alors toute la surface aux autres lanes (5 PRs ouvertes au 03/12). Regle mesuree sur 235 marqueurs releves depuis le 01/10 : surface PR + absence de clause paths: + forme de levee dans les 3 premieres lignes -> levee (170 cas, sans effet de claim) ; sinon arbitrage conserve (65 cas, dont 9 sur PR, lus un par un). Le predicat est fail-CLOSED : sans preuve, rien ne change. Ce module NE REMPLACE PAS la grammaire de l'organe B.0 (LIFT_MARKERS, module reseau) : la question n'est pas la meme (ce commentaire dissipe-t-il un nit ? vs ce marqueur est-il un acte de claim ?) et l'ecart est mesure (2 faux positifs et 2 faux negatifs sur PR, 3 faux positifs sur issue). Il porte son propre plafond pour que la grammaire puisse grossir sans faire grossir les deux jumeaux (modele nit_markers #27882)."
     },
@@ -161,11 +161,11 @@
     "scripts/ci/variation_adjacency_guard.py",
     "scripts/coordination/anti_entropy_register.py",
     "scripts/coordination/belt_service_balance.py",
+    "scripts/coordination/detect_family_recurrence.py",
     "scripts/coordination/gh_snapshot.py",
     "scripts/coordination/merge_ready.py",
     "scripts/coordination/series_saturation.py",
     "scripts/coordination/session_hygiene.py",
-    "scripts/detect_family_recurrence.py",
     "scripts/fallacy_detection/baseline_branch_detection.py",
     "scripts/fallacy_detection/tests/test_generate_teacher_corpus.py",
     "scripts/genai-stack/_archive/core/validate_genai_ecosystem.py",

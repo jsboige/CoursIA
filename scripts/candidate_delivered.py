@@ -130,8 +130,17 @@ import subprocess
 import sys
 import time
 from typing import Iterable
+from pathlib import Path
 
-import issue_containers
+#13737 tranche 4 : le cluster coordination est reloge dans scripts/coordination/.
+# Ce module tourne en CI depuis un checkout REDUIT : le repertoire
+# voisin doit etre sur le chemin par le module lui-meme, jamais par
+# l'appelant (test de replica : test_candidate_delivered_sparse_import).
+_SCRIPTS_COORD_DIR = Path(__file__).resolve().parent / "coordination"
+if str(_SCRIPTS_COORD_DIR) not in sys.path:
+    sys.path.insert(0, str(_SCRIPTS_COORD_DIR))
+
+import issue_containers  # noqa: E402
 from grain_tag import find_close_keyword_pr_refs, find_non_closing_refs
 # The coverage predicate is imported, not re-implemented: `[RELEASED]` means
 # two different things and the picker is the organ that already tells them
