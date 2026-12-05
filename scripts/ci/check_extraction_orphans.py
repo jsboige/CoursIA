@@ -455,7 +455,8 @@ def needles_for(removed: str, consumer: str, resolver) -> list[tuple[str, str]]:
 
 def occurrence_uncovered(blob: str, needle: str, consumer_dir: str,
                          tree_files: set[str], require_link: bool = False,
-                         notebooks_relative: bool = False) -> bool:
+                         notebooks_relative: bool = False,
+                         live_tails: set[str] | None = None) -> bool:
     """Vrai si AU MOINS une occurrence de `needle` n'est pas couverte.
 
     Une occurrence est COUVERTE quand son token -- l'aiguille etendue vers
@@ -478,6 +479,27 @@ def occurrence_uncovered(blob: str, needle: str, consumer_dir: str,
     sont relatives a la racine des carnets (baseline de navigation,
     registres de jumeaux). SEUL cas ou une occurrence peut en outre
     resoudre sous MyIA.AI.Notebooks/ (classe 1, revue #30049).
+
+    live_tails (forme `tail` seule) : les deux derniers segments d'un chemin
+    designent le FICHIER, pas son parent. Une citation qui nomme un fichier
+    du lac (`Linear/DimensionFinie.lean`) reste exacte quand le lac entier
+    demenage : le token ne resout plus depuis le consommateur, mais un blob
+    vivant porte toujours cette queue. Mesure fondatrice (tranche LINEAR de
+    #29533, PR #30452) : une cellule du carnet Lean-11c cite ce fichier DU
+    LAC, qui a suivi le lac vers SciencesCalcul ; la signaler exigerait une
+    re-execution Lean pour reformuler une citation que le deplacement n'a
+    pas rendue fausse.
+
+    Les queues fournies sont deja BORNEES PAR UNICITE (revue #30452, R1) :
+    une queue portee par plusieurs fichiers ne designe pas un fichier et ne
+    couvre donc rien. Ici `live_tails` est un ensemble de queues UNIQUES.
+
+    `live_tails` ne s'applique JAMAIS a un consommateur `notebooks_relative` :
+    dans un registre dont les valeurs sont relatives a la racine des carnets,
+    une valeur dont la cible a demenage est une entree BASELINE PERIMEE, pas
+    une citation qui a suivi son parent -- c'est la classe de defaut que
+    l'organe existe pour attraper (temoin positif
+    `test_baseline_racine_carnets_stale_signalee`).
     """
     start = 0
     while True:
@@ -497,6 +519,9 @@ def occurrence_uncovered(blob: str, needle: str, consumer_dir: str,
                         posixpath.join(consumer_dir, token)) in tree_files)
         if not resolved and notebooks_relative:
             resolved = resolves_under_notebooks_root(token, tree_files)
+        if (not resolved and live_tails is not None and not notebooks_relative
+                and needle in live_tails):
+            resolved = True
         if not resolved:
             return True
         start = j
@@ -677,6 +702,36 @@ def self_test() -> int:
     if occurrence_uncovered("voir x.txt ici", "x.txt", "a/b", tree,
                             require_link=True):
         failures.append("mention de nom basename signalee a tort")
+    # queues vivantes (forme tail, tranche LINEAR de #29533) : une citation
+    # lake-relative reste exacte quand le lac demenage en bloc -- un blob
+    # vivant porte toujours la queue. Cinq temoins : la queue couverte, la
+    # queue MORTE, la queue PARTAGEE (hors de l'ensemble), le registre
+    # `notebooks_relative` (la regle ne s'y applique jamais) et l'appel sans
+    # bornes (formes path/relpath : aucune couverture additionnelle).
+    lake_tree = {
+        "SciencesCalcul/AlgebreLineaire/linear_lean/Linear/DimensionFinie.lean",
+        "d1/readme/MANIFEST.md", "d2/readme/MANIFEST.md"}
+    lake_tails = {"Linear/DimensionFinie.lean"}
+    if occurrence_uncovered("ouvre Linear/DimensionFinie.lean dans le lac",
+                            "Linear/DimensionFinie.lean", "serie", lake_tree,
+                            live_tails=lake_tails):
+        failures.append("citation lake-relative couverte signalee (queue vivante)")
+    if not occurrence_uncovered("ouvre Linear/Disparu.lean dans le lac",
+                                "Linear/Disparu.lean", "serie", lake_tree,
+                                live_tails=lake_tails):
+        failures.append("queue morte couverte a tort")
+    if not occurrence_uncovered("ouvre readme/MANIFEST.md",
+                                "readme/MANIFEST.md", "serie", lake_tree,
+                                live_tails=lake_tails):
+        failures.append("queue partagee couverte a tort")
+    if not occurrence_uncovered(
+            "ouvre Linear/DimensionFinie.lean dans le lac",
+            "Linear/DimensionFinie.lean", "serie", lake_tree,
+            notebooks_relative=True, live_tails=lake_tails):
+        failures.append("queue vivante appliquee a un registre notebooks_relative")
+    if not occurrence_uncovered("ouvre Linear/DimensionFinie.lean dans le lac",
+                                "Linear/DimensionFinie.lean", "serie", lake_tree):
+        failures.append("queue couverte sans bornes fournies")
     # surface vivante d'un carnet (#30531) : la SOURCE et les sorties RICHES
     # sont rendues (liens vivants) ; `stream`/`text/plain` sont du texte en
     # bloc `<pre>` et ne pendent pas.
@@ -879,6 +934,32 @@ def _run(argv: list[str] | None = None) -> int:
 
     basenames = {posixpath.basename(p) for p in removed}
 
+    # Queues vivantes (deux derniers segments) : une forme `tail` est couverte
+    # quand le FICHIER vit encore ailleurs, seul son parent ayant bouge.
+    #
+    # BORNE PAR UNICITE (revue #30452, R1) : une queue portee par PLUSIEURS
+    # fichiers ne designe PAS un fichier -- elle ne prouve donc rien. Mesure
+    # du 2026-12-05 : 311 queues sur 20 012 sont partagees sur l'arbre de la
+    # tranche LINEAR (`readme/MANIFEST.md` x44, `docs/guide-agent.md` x18,
+    # `tests/__init__.py` x14 ...) et 1 485 fichiers de l'arbre portent une
+    # queue partagee. Sous la regle non bornee, TOUTE citation pendante
+    # portant l'une de ces queues etait silencieusement acceptee, ou qu'elle
+    # vive : les queues les plus citees du depot sont justement des README et
+    # des MANIFEST. Desormais seule une queue UNIQUE couvre une citation :
+    # les queues partagees perdent l'exemption et leurs citations pendantes
+    # sont signalees (fail-closed).
+    #
+    # Le deplacement qui a motive la regle reste couvert : sur cette meme
+    # tete, `Linear/DimensionFinie.lean`, `Linear/ApplicationsLineaires.lean`
+    # et `Linear/EspacesVectoriels.lean` sont UNIQUES dans l'arbre (x1).
+    tail_counts: dict[str, int] = {}
+    for p in tree_files:
+        seg = p.split("/")
+        if len(seg) >= 2:
+            tail = "/".join(seg[-2:])
+            tail_counts[tail] = tail_counts.get(tail, 0) + 1
+    live_tails: set[str] = {t for t, n in tail_counts.items() if n == 1}
+
     # Pres election native : le basename est suffixe de TOUTES les formes
     # d'aiguille, donc un consommateur possible contient necessairement l'un
     # des basenames. `git grep -F` scanne l'arbre a la vitesse C et ne rend
@@ -978,7 +1059,8 @@ def _run(argv: list[str] | None = None) -> int:
                      and occurrence_uncovered(
                          blob, needle, cdir, tree_files,
                          require_link=(form == "basename"),
-                         notebooks_relative=is_notebooks_relative_consumer(path))]
+                         notebooks_relative=is_notebooks_relative_consumer(path),
+                         live_tails=(live_tails if form == "tail" else None))]
             if forms:
                 findings.append({
                     "consumer": path, "removed": rem,

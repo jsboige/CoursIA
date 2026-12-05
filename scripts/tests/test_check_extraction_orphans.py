@@ -691,5 +691,88 @@ def test_carnet_malforme_est_fail_closed(tmp_path, monkeypatch, contenu):
     assert "B.ipynb" in consumers, out["findings"]
 
 
+def test_queue_vivante_apres_deplacement_non_signalee(tmp_path, monkeypatch):
+    """Une citation qui nomme un FICHIER du lac par ses deux derniers segments
+    reste exacte quand le lac demenage en bloc : le token ne resout plus
+    depuis le consommateur, mais un blob vivant porte la meme queue. Mesure
+    fondatrice (tranche LINEAR de #29533, #30452) : `Linear/DimensionFinie.lean`
+    cite dans une cellule du carnet Lean-11c, alors que le lac a suivi vers
+    SciencesCalcul."""
+    repo = tmp_path / "lake1"
+    repo.mkdir()
+    _git(repo, "init", "-q")
+    (repo / "serie" / "LINEAR" / "linear_lean" / "Linear").mkdir(parents=True)
+    (repo / "serie" / "LINEAR" / "linear_lean" / "Linear" /
+     "DimensionFinie.lean").write_text("theorem x : True := trivial" + chr(10),
+                                       encoding="utf-8")
+    (repo / "serie" / "N.ipynb").write_text(_nb([{
+        "cell_type": "markdown",
+        "source": ["ouvre Linear/DimensionFinie.lean dans le lac"],
+        "outputs": []}]), encoding="utf-8")
+    _commit_all(repo, "base")
+    (repo / "serie" / "new" / "linear_lean" / "Linear").mkdir(parents=True)
+    _git(repo, "mv", "serie/LINEAR/linear_lean/Linear/DimensionFinie.lean",
+         "serie/new/linear_lean/Linear/DimensionFinie.lean")
+    _commit_all(repo, "move")
+    rc, out = _run(repo, monkeypatch)
+    assert out["findings"] == [], out["findings"]
+    assert rc == 0, out
+
+
+def test_queue_morte_signalee(tmp_path, monkeypatch):
+    """Controle negatif : une queue qui ne vit NULLE PART reste signalee --
+    la regle ne couvre que le fichier qui a suivi son parent."""
+    repo = tmp_path / "lake2"
+    repo.mkdir()
+    _git(repo, "init", "-q")
+    (repo / "serie" / "LINEAR" / "linear_lean" / "Linear").mkdir(parents=True)
+    (repo / "serie" / "LINEAR" / "linear_lean" / "Linear" /
+     "Disparu.lean").write_text("x" + chr(10), encoding="utf-8")
+    (repo / "serie" / "N.ipynb").write_text(_nb([{
+        "cell_type": "markdown",
+        "source": ["ouvre Linear/Disparu.lean dans le lac"],
+        "outputs": []}]), encoding="utf-8")
+    _commit_all(repo, "base")
+    (repo / "serie" / "LINEAR" / "linear_lean" / "Linear" /
+     "Disparu.lean").unlink()
+    _commit_all(repo, "drop")
+    rc, out = _run(repo, monkeypatch)
+    consumers = {f["consumer"] for f in out["findings"]}
+    assert any(c.endswith("N.ipynb") for c in consumers), out["findings"]
+    assert rc == 1, out
+
+
+def test_queue_partagee_signalee(tmp_path, monkeypatch):
+    """TEMOIN NEGATIF de la borne par unicite (revue #30452, R1) : une queue
+    portee par PLUSIEURS fichiers ne designe pas un fichier -- la citation
+    pendante reste donc signalee.
+
+    Mesure du 2026-12-05 sur l'arbre de la tranche LINEAR : 311 queues sur
+    20 012 sont partagees entre repertoires distincts (`readme/MANIFEST.md`
+    x44, `docs/guide-agent.md` x18, `tests/__init__.py` x14), et 1 485
+    fichiers de l'arbre portent une queue partagee. Sous la regle non bornee,
+    toute citation pendante portant l'une de ces queues etait silencieusement
+    acceptee, ou qu'elle vive."""
+    repo = tmp_path / "lake3"
+    repo.mkdir()
+    _git(repo, "init", "-q")
+    for d in ("d1", "d2", "d3"):
+        (repo / d / "readme").mkdir(parents=True)
+        (repo / d / "readme" / "MANIFEST.md").write_text(
+            "x" + chr(10), encoding="utf-8")
+    (repo / "serie").mkdir()
+    (repo / "serie" / "N.ipynb").write_text(_nb([{
+        "cell_type": "markdown",
+        "source": ["ouvre readme/MANIFEST.md"],
+        "outputs": []}]), encoding="utf-8")
+    _commit_all(repo, "base")
+    _git(repo, "rm", "-q", "d3/readme/MANIFEST.md")
+    _commit_all(repo, "drop")
+    rc, out = _run(repo, monkeypatch)
+    consumers = {f["consumer"] for f in out["findings"]}
+    assert any(c.endswith("N.ipynb") for c in consumers), out["findings"]
+    assert rc == 1, out
+
+
 def test_self_test_zero_echec():
     assert mod.self_test() == 0
