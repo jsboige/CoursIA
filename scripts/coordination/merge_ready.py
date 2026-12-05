@@ -581,7 +581,12 @@ PR_EVALUATION_FLOOR_S = 275.0
 #: aucune fusion.
 PR_DEADLINE_DEGRADED_S = PR_EVALUATION_FLOOR_S
 
-#: Nombre minimal d'evaluations vise par passe meme si les PRs expirent.
+#: Nombre d'evaluations que visait l'ANCIEN plancher degrade (20 s).
+#:
+#: Il ne commande plus rien : le nombre d'evaluations vise par passe DECOULE
+#: de l'echeance mesuree (`PR_EVALUATION_FLOOR_S`). Il reste comme la
+#: reference du defaut mesure -- 20 evaluations a 20 s n'aboutissaient
+#: aucune (38 PRs approuvees ont expire a la suite).
 MIN_EVALUATIONS_PER_PASS = 20
 
 #: rc d'un delai depasse -- convention `timeout(1)` (124).
@@ -1001,7 +1006,113 @@ def write_pass_cursor(journal_path: Path, after: int | None) -> None:
         pass
 
 
-def read_pass_deferred(journal_path: Path) -> set[int]:
+#: Fenetre de temps (s) sur laquelle une expiration reste retenue pour le
+#: report en fin d'ordre (#30525, review du 05/12).
+#:
+#: La fenetre est une DUREE, pas un nombre de lignes : une passe ecrit une
+#: ligne par PR du pool, donc les lignes `timeout` d'une passe peuvent se
+#: trouver a plus de 50 lignes de la fin. Sur le journal de production
+#: (187 Mo, 05/12), les 300 dernieres lignes portaient 31 expirations --
+#: les 50 dernieres, ZERO.
+PASS_DEFERRED_WINDOW_S = 7200.0
+
+#: Taille du bloc lu EN ARRIERE (`seek`) pour trouver la queue du journal.
+#:
+#: Le journal de production fait 187 Mo : le lire entierement coute 3,0 s et
+#: 1,6 Gio de pic par passe, pour une poignee de lignes utiles.
+JOURNAL_TAIL_BLOCK_BYTES = 1024 * 1024
+
+
+def _ts_de_ligne(ligne: str) -> float | None:
+    """L'horodatage d'une ligne de journal, en secondes UTC (`None` sinon)."""
+    try:
+        row = json.loads(ligne)
+    except ValueError:
+        return None
+    ts = row.get("ts") if isinstance(row, dict) else None
+    if not isinstance(ts, str):
+        return None
+    try:
+        moment = _dt.datetime.strptime(ts, "%Y-%m-%dT%H:%M:%SZ")
+    except ValueError:
+        return None
+    return moment.replace(tzinfo=_dt.timezone.utc).timestamp()
+
+
+def _lignes_recentes(journal_path: Path, window_s: float) -> list[str]:
+    """Les lignes de journal des `window_s` dernieres SECONDES.
+
+    La lecture se fait PAR BLOCS EN ARRIERE (`seek`), et s'arrete des que la
+    fenetre est couverte : le journal de production fait 187 Mo et le lire
+    entierement coute 3,0 s et 1,6 Gio de pic par passe.
+
+    La fenetre est elle-mesuree par le JOURNAL (son horodatage le plus
+    recent), pas par l'horloge du poste : une machine qui dort entre deux
+    passes ne voit donc pas ses expirations disparaitre.
+    """
+    try:
+        taille = journal_path.stat().st_size
+    except OSError:
+        return []
+    if taille <= 0:
+        return []
+    lignes: list[str] = []
+    position = taille
+    limite: float | None = None
+    try:
+        with journal_path.open("rb") as fh:
+            while position > 0:
+                bloc = min(JOURNAL_TAIL_BLOCK_BYTES, position)
+                position -= bloc
+                fh.seek(position)
+                texte = fh.read(bloc).decode("utf-8", errors="replace")
+                if position > 0:
+                    # La premiere ligne du bloc est COPEE : elle est jetee.
+                    coupure = texte.find("\n")
+                    if coupure < 0:
+                        lignes = []
+                        continue
+                    texte = texte[coupure + 1:]
+                lignes = texte.splitlines() + lignes
+                if limite is None:
+                    ts_max = None
+                    for ligne in lignes[-64:]:
+                        ts = _ts_de_ligne(ligne)
+                        if ts is not None:
+                            ts_max = ts
+                    if ts_max is None:
+                        continue
+                    limite = ts_max - window_s
+                ts_min = None
+                for ligne in lignes[:64]:
+                    ts = _ts_de_ligne(ligne)
+                    if ts is not None:
+                        ts_min = ts
+                        break
+                if ts_min is not None and ts_min < limite:
+                    break
+    except OSError:
+        return lignes
+    # Fenetre appliquee : une ligne plus ancienne que la limite n'appartient
+    # pas a la fenetre des passes recentes.
+    ts_max = None
+    for ligne in lignes[-64:]:
+        ts = _ts_de_ligne(ligne)
+        if ts is not None:
+            ts_max = ts
+    if ts_max is None:
+        return lignes
+    limite = ts_max - window_s
+    return [
+        ligne
+        for ligne in lignes
+        if (ts := _ts_de_ligne(ligne)) is None or ts >= limite
+    ]
+
+
+def read_pass_deferred(
+    journal_path: Path, window_s: float = PASS_DEFERRED_WINDOW_S
+) -> set[int]:
     """Les PRs dont l'evaluation a expire, a remettre en fin d'ordre.
 
     Issue #28973 : une PR qui rend `*-timeout` ne doit pas consommer le
@@ -1009,17 +1120,21 @@ def read_pass_deferred(journal_path: Path) -> set[int]:
     (elle n'est jamais ecartee) -- mais elle passe en fin d'ordre, pour que
     les PRs qui aboutissent soient servies d'abord.
 
-    La memoire est courte et lue dans le JOURNAL (dernieres lignes), comme
-    demande par #28973 : pas de fichier d'etat de plus. Un journal absent,
+    La memoire est lue dans le JOURNAL, sur une FENETRE DE TEMPS -- jamais
+    sur un nombre de lignes (#30525, review du 05/12) : une passe ecrit une
+    ligne par PR du pool, donc les lignes `timeout` d'une passe se trouvent
+    a plus de 50 lignes de la fin, et la lecture des "50 dernieres lignes"
+    ne les voyait jamais. La lecture se fait par `seek` : le journal de
+    production fait 187 Mo.
+
+    Une PR dont l'evaluation a ABOUTI n'est plus differee : le journal porte
+    son `merged`, et le report est donc passager. Un journal absent,
     illisible ou une ligne malformee valent une memoire VIDE : la fairness
     ameliore le service, elle ne bloque jamais une passe (fail-OPEN).
     """
-    try:
-        lignes = journal_path.read_text(encoding="utf-8").splitlines()[-50:]
-    except OSError:
-        return set()
-    differees: set[int] = set()
-    for ligne in lignes:
+    expirees: set[int] = set()
+    reussies: set[int] = set()
+    for ligne in _lignes_recentes(journal_path, window_s):
         ligne = ligne.strip()
         if not ligne:
             continue
@@ -1027,13 +1142,17 @@ def read_pass_deferred(journal_path: Path) -> set[int]:
             row = json.loads(ligne)
         except ValueError:
             continue
-        motif = row.get("reason")
-        if not isinstance(motif, str) or "timeout" not in motif:
+        if not isinstance(row, dict):
             continue
         pr = row.get("pr")
-        if isinstance(pr, int):
-            differees.add(pr)
-    return differees
+        if not isinstance(pr, int):
+            continue
+        motif = row.get("reason")
+        if isinstance(motif, str) and "timeout" in motif:
+            expirees.add(pr)
+        if row.get("merged") is True:
+            reussies.add(pr)
+    return expirees - reussies
 
 
 def _ordonner_avec_differees(prs: list[int], differees: set[int]) -> list[int]:
@@ -4628,11 +4747,11 @@ def emit_output(
             % (
                 timeouts.get("cumul_s"),
                 timeouts.get("plafond_s"),
-                " -- MODE DEGRADE (echeance max %s s, plancher %s s, minimum %s PRs)"
+                " -- MODE DEGRADE (echeance max %s s, plancher %s s, %s evaluations visees)"
                 % (
                     timeouts.get("echeance_degradee_s"),
                     timeouts.get("plancher_evaluation_s"),
-                    timeouts.get("minimum_prs"),
+                    timeouts.get("evaluations_par_passe"),
                 )
                 if timeouts.get("degrade")
                 else "",
@@ -5133,7 +5252,7 @@ def run(argv: list[str] | None = None, runner: Runner | None = None) -> int:
             "degrade": mode_degrade,
             "echeance_degradee_s": args.pr_deadline_degraded_s,
             "plancher_evaluation_s": evaluation_min_s,
-            "minimum_prs": MIN_EVALUATIONS_PER_PASS,
+            "evaluations_par_passe": evaluations_par_passe,
         },
         priority=priorite,
     )
@@ -5236,8 +5355,9 @@ def _parse_args(argv: list[str] | None) -> argparse.Namespace:
         help=(
             "echeance d'evaluation d'UNE PR en mode degrade, en secondes "
             f"(defaut {int(PR_DEADLINE_DEGRADED_S)} s). Elle est plafonnee "
-            "par le plancher derive du budget de passe / "
-            f"{MIN_EVALUATIONS_PER_PASS} evaluations."
+            "par le seuil MESURE d'une evaluation qui aboutit "
+            f"({int(PR_EVALUATION_FLOOR_S)} s) ; le nombre d'evaluations vise "
+            "par passe en decoule (budget de passe / echeance)."
         ),
     )
     parser.add_argument(

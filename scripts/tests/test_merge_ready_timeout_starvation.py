@@ -21,6 +21,7 @@ witnesses below prove the wall is gone:
   the deferred set on its own.
 """
 
+import datetime as dt
 import importlib.util
 import json
 import sys
@@ -420,4 +421,171 @@ def test_a_merged_pr_is_not_deferred_anymore(tmp_path, clock):
     ordre = [pr for pr, _ in runner.vuees]
     assert ordre[0] == 901, (
         f"PR 901 (which merged) must not be deferred, order: {ordre}"
+    )
+
+
+# --- #30525 (review du 05/12) : le report voit la PAUSE REELLE -----------
+#
+# La premiere version du report lisait les "50 dernieres lignes" du journal.
+# Sur le journal de production (187 Mo, 05/12), une passe ecrit UNE LIGNE
+# PAR PR du pool : d'abord les PRs qu'elle EVALUE (dont celles qui
+# expirent), puis le bloc des PRs qu'elle n'a pas evaluees. Les 50 dernieres
+# lignes ne contenaient donc AUCUNE expiration -- le report etait
+# structurellement AVEUGLE, et la lecture coutait 3,0 s et 1,6 Gio de pic
+# par passe (read_text des 187 Mo).
+#
+# Les temoins ci-dessous sont construits sur un journal REALISTE : une passe
+# complete, bloc "non evaluees" compris.
+
+
+def _ligne_journal(ts, pr, reason, verdict="skipped", merged=False):
+    """Une ligne de journal, dans la forme reelle du 05/12."""
+    return json.dumps(
+        {
+            "ts": ts,
+            "pr": pr,
+            "head": "abc",
+            "verdict": verdict,
+            "reason": reason,
+            "merged": merged,
+            "review": "approved",
+            "stack": "measured",
+        }
+    )
+
+
+def _journal_de_passe_reelle(path, n_expirations=30, n_non_evaluees=80):
+    """Une PAUSE REELLE : les expirations, puis le bloc des PRs non evaluees.
+
+    Forme mesuree sur le journal de production le 05/12 : la passe ecrit
+    d'abord les PRs qu'elle EVALUE (dont celles qui expirent), puis une
+    ligne par PR qu'elle n'a pas evaluee. Le bloc final compte plus de 50
+    lignes `pass-budget-exceeded` -- c'est exactement ce qui rendait la
+    lecture par nombre de lignes aveugle.
+
+    Rend le jeu des PRs expirees.
+    """
+    ts = dt.datetime(2026, 12, 5, 1, 36, 27, tzinfo=dt.timezone.utc)
+    lignes = []
+    expirations = set()
+    for i in range(n_expirations):
+        pr = 30000 + i
+        motif = ("combined-tree-timeout", "slot-collision-timeout", "b0-timeout")[i % 3]
+        lignes.append(_ligne_journal(ts.strftime("%Y-%m-%dT%H:%M:%SZ"), pr, motif))
+        expirations.add(pr)
+        ts += dt.timedelta(seconds=20)
+    for i in range(n_non_evaluees):
+        pr = 31000 + i
+        # Le bloc des PRs NON EVALUEES : d'abord celles que la passe n'a pas
+        # atteint (budget epuise), puis celles qu'elle a ecartees d'emblee.
+        motif = (
+            "unevaluated / pass-budget-exceeded"
+            if i < n_non_evaluees - 20
+            else "no-coordinator-approval"
+        )
+        lignes.append(_ligne_journal(ts.strftime("%Y-%m-%dT%H:%M:%SZ"), pr, motif))
+        ts += dt.timedelta(seconds=1)
+    path.write_text("\n".join(lignes) + "\n", encoding="utf-8")
+    return expirations
+
+
+def test_le_report_voit_les_expirations_d_une_passe_reelle(tmp_path):
+    """Le report doit voir les expirations d'une passe REELLE.
+
+    Sur le journal de production, les 50 dernieres lignes ne contenaient
+    aucune expiration (le bloc des PRs non evaluees les precedait de plus de
+    50 lignes) : le report etait structurellement aveugle.
+    """
+    journal = tmp_path / "journal.jsonl"
+    attendus = _journal_de_passe_reelle(journal)
+    differees = mr.read_pass_deferred(journal)
+    assert differees == attendus, (
+        f"{len(differees)} expiration(s) vue(s), {len(attendus)} attendues : "
+        "le report doit lire une FENETRE DE TEMPS, pas les N dernieres lignes"
+    )
+
+
+def test_le_journal_n_est_pas_lu_entierement(tmp_path, monkeypatch):
+    """Le journal de production fait 187 Mo : il ne doit pas etre lu en bloc.
+
+    La lecture par `read_text` coutait 3,0 s et 1,6 Gio de pic par passe
+    (#30525, review du 05/12). Le temoin interdit la lecture integrale.
+    """
+    journal = tmp_path / "journal.jsonl"
+    _journal_de_passe_reelle(journal)
+
+    def _interdit(*args, **kwargs):
+        raise AssertionError(
+            "le journal ne doit pas etre lu entierement (187 Mo en production)"
+        )
+
+    monkeypatch.setattr(Path, "read_text", _interdit)
+    differees = mr.read_pass_deferred(journal)
+    assert len(differees) == 30, len(differees)
+
+
+def test_une_expiration_hors_fenetre_est_oubliee(tmp_path):
+    """Le report porte sur les PASSES RECENTES, pas sur toute l'histoire.
+
+    Une expiration vieille de trois heures ne vaut plus report : la passe
+    qui suit n'a pas a en tenir compte (la PR sera de nouveau evaluee, et
+    si elle expire a nouveau, elle sera reportee a ce moment-la).
+    """
+    journal = tmp_path / "journal.jsonl"
+    base = dt.datetime(2026, 12, 5, 1, 36, 27, tzinfo=dt.timezone.utc)
+    vieille = (base - dt.timedelta(hours=3)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    recente = base.strftime("%Y-%m-%dT%H:%M:%SZ")
+    journal.write_text(
+        "\n".join(
+            [
+                _ligne_journal(vieille, 40001, "combined-tree-timeout"),
+                _ligne_journal(recente, 40002, "combined-tree-timeout"),
+            ]
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    differees = mr.read_pass_deferred(journal)
+    assert 40002 in differees, differees
+    assert 40001 not in differees, (
+        "une expiration hors de la fenetre des passes recentes ne vaut plus "
+        "report : le report est un report de PASSES, pas une sanction"
+    )
+
+
+def test_une_pr_qui_aboutit_apres_son_expiration_n_est_plus_differee(tmp_path):
+    """Le report est PASSAGER : une PR qui aboutit n'est plus differee."""
+    journal = tmp_path / "journal.jsonl"
+    base = dt.datetime(2026, 12, 5, 1, 36, 27, tzinfo=dt.timezone.utc)
+    ts1 = base.strftime("%Y-%m-%dT%H:%M:%SZ")
+    ts2 = (base + dt.timedelta(minutes=5)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    journal.write_text(
+        "\n".join(
+            [
+                _ligne_journal(ts1, 50001, "combined-tree-timeout"),
+                _ligne_journal(ts2, 50001, None, verdict="merged", merged=True),
+            ]
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    assert mr.read_pass_deferred(journal) == set()
+
+
+def test_le_report_remet_en_fin_une_pr_expiree_d_une_passe_reelle(tmp_path, clock):
+    """Bout-en-bout sur un journal REALISTE : l'expiree passe en fin d'ordre."""
+    journal = tmp_path / "journal.jsonl"
+    expirations = _journal_de_passe_reelle(journal)
+    expiree = min(expirations)
+    autre = 32000
+
+    runner = RunnerDuree(durees={expiree: 5.0, autre: 5.0}, prs=(expiree, autre))
+    runner.clock = clock
+    rc, _lines, _journal = _run_apply(tmp_path, runner)
+
+    assert rc == 0
+    ordre = [pr for pr, _ in runner.vuees]
+    assert ordre[-1] == expiree, (
+        f"PR {expiree} (expiree dans la passe precedente) doit etre evaluee "
+        f"en dernier, ordre: {ordre}"
     )
