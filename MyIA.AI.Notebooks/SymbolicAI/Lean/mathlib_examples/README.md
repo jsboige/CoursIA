@@ -131,9 +131,10 @@ Lean, et ce module est le terrain d'entraînement minimal pour l'acquérir.
   sert comme **environnement d'exécution** du kernel `lean4-wsl` (résolution des
   olean Mathlib), sans consommer son contenu ;
   `Lean-44-Trace-Frobenius-1728-Lean.ipynb` est le **premier carnet à en importer
-  un module** (`import MathLibExamples.CartierMillerTrace`), et il vit dans le
-  dossier du lake — la place que la doctrine des lakes assigne au site d'un lake
-  consommé.
+  un module** (`import MathLibExamples.CartierMillerTrace`). Le carnet vit dans le
+  dossier de la série `SymbolicAI/Lean/`, un niveau au-dessus du lake : la
+  doctrine des lakes (R1 — le site suit le consommateur) place le lake dans le
+  dossier de la série dont les carnets l'importent, jamais l'inverse.
 - Partie de la série pédagogique SymbolicAI/Lean
 
 ## Conclusion

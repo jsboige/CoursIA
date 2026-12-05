@@ -48,7 +48,7 @@ n'est une copie de l'autre. Comparaison, dans les deux sens :
   `Mathlib.NumberTheory.LegendreSymbol.QuadraticChar`, elle n'est pas re-démontrée.
 
 Ce qu'enseigne chaque stratégie : l'énoncé canonique montre le mécanisme du comptage
-par fibres, de rien ; celui-ci montre comment ancrer ce comptage sur l'objet de
+par fibres, à partir de rien ; celui-ci montre comment ancrer ce comptage sur l'objet de
 courbe elliptique de la bibliothèque. Le renvoi inverse — de `HasseComputee.lean`
 vers ce module — n'est **pas encore** écrit : il appartient au lake `serre100_lean`.
 

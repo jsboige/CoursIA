@@ -28,8 +28,10 @@ Basic Mathlib usage examples for the SymbolicAI/Lean series.
   **execution environment** for the `lean4-wsl` kernel (Mathlib olean
   resolution), without consuming its content;
   `Lean-44-Trace-Frobenius-1728-Lean.ipynb` is the **first notebook to import one
-  of its modules** (`import MathLibExamples.CartierMillerTrace`), and it lives in
-  the lake folder — where the lakes doctrine places the site of a consumed lake.
+  of its modules** (`import MathLibExamples.CartierMillerTrace`). The notebook
+  lives in the series folder `SymbolicAI/Lean/`, one level above the lake: the
+  lakes doctrine (R1 — the site follows the consumer) places the lake in the
+  folder of the series whose notebooks import it, never the other way round.
 - Part of the SymbolicAI/Lean pedagogical series
 
 ## Conclusion

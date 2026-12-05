@@ -48,7 +48,7 @@ a copy of the other. The comparison, both ways:
   `Mathlib.NumberTheory.LegendreSymbol.QuadraticChar`, not proved again.
 
 What each strategy teaches: the canonical statement shows the mechanism of counting by
-fibres, from nothing; this one shows how to anchor that count on the library's elliptic
+fibres, from scratch; this one shows how to anchor that count on the library's elliptic
 curve object. The reverse pointer — from `HasseComputee.lean` to this module — is **not
 yet** written: it belongs to the `serre100_lean` lake.
 
