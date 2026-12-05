@@ -158,6 +158,8 @@ jobs:
       # #26242 : test_recipe_language.py ajoute 40 tests ; le plancher passe
       # de 79 a 211 parce que les trois premieres cibles en collectaient deja
       # 164 (cf. env ci-dessus).
+      # #26242 etape 2 : test_recipe_budget_curve.py ajoute 5 tests
+      # (211 -> 216).
       - name: Collection floor-guard (216)
         if: always()
         run: |
