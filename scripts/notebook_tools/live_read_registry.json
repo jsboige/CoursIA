@@ -145,6 +145,12 @@
       "cell_id": "g00c03",
       "source": "MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/galois_lean/Galois/M23Lean4Web.lean",
       "note": "Section 1.1 -- extraction des trois generateurs (List.formPerm) du certificat Lean, compte de ses lignes (8115) et ancrage L<n>: texte de chacune des lignes des trois definitions ; le certificat est lu comme un fichier de donnees, jamais execute ici (#29986)"
+    },
+    {
+      "notebook": "MyIA.AI.Notebooks/InformationCalcul/InformationTheory/InformationTheory-01b-Cout-En-Bits-De-L-Anglais.ipynb",
+      "cell_id": "b1b01003",
+      "source": "MyIA.AI.Notebooks/InformationCalcul/InformationTheory/data/alice_en.txt",
+      "note": "Section 0 -- corpus anglais versionne : taille, nombre de lignes et empreinte SHA-256 du texte lu, publies dans la sortie (#30676)"
     }
   ]
 }
