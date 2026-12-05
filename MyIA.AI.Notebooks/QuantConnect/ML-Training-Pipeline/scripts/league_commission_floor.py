@@ -242,6 +242,18 @@ def _thr(x: float | None) -> str:
     return f"< {BRACKET[0]:g}" if x is None else f"{x:.0f}"
 
 
+def _pct(x: float, sign: bool = False) -> str:
+    """Pourcentage à 3 chiffres significatifs : les petits surcoûts gardent leur ordre de
+    grandeur au lieu de s'écraser sur deux décimales."""
+    v = 100.0 * x
+    plus = "+" if sign else ""
+    if v == 0.0:
+        return f"{plus}0%"
+    if abs(v) < 0.001:  # sous le millième de point, .3g passerait en notation scientifique
+        return f"{plus}< 0.001%" if v > 0 else "> -0.001%"
+    return f"{v:+.3g}%" if sign else f"{v:.3g}%"
+
+
 def report(res: dict) -> str:
     tau = res["primary_tau"]
     ratios = res["ratios"]
@@ -257,7 +269,7 @@ def report(res: dict) -> str:
              "|---|---:|---:|---:|---:|---:|---:|---:|---|"]
     for name, e in res["rules"].items():
         t = e["trims"]
-        tq = (f"{t['median']:.2%} | [{t['q05']:.2%} ; {t['q95']:.2%}]"
+        tq = (f"{_pct(t['median'])} | [{_pct(t['q05'])} ; {_pct(t['q95'])}]"
               if t["n"] else "- | -")
         lines.append(f"| `{name}` | {e['orders_initial']} | {e['orders_mean']['complet']:.1f} | "
                      f"{e['orders_mean']['echanges']:.1f} | "
@@ -272,7 +284,7 @@ def report(res: dict) -> str:
             cells = []
             for r in ratios:
                 a, s = e["annual"][(mode, r)], e["surcharge"][(mode, r)]
-                cells.append(f"{a:.2%}" if math.isinf(r) else f"{a:.2%} ({s:+.2%})")
+                cells.append(_pct(a) if math.isinf(r) else f"{_pct(a)} ({_pct(s, sign=True)})")
             lines.append(f"| `{name}` | " + " | ".join(cells) + " |")
     key = f"releg_{PRIMARY_M}"
     if "readings" in res:
@@ -285,8 +297,8 @@ def report(res: dict) -> str:
         for r in ratios:
             if math.isinf(r):
                 continue
-            lines.append(f"| {_r(r)} | {e['annual'][('complet', r)]:.2%} | "
-                         f"{e['loss'][('complet', r)]:.3f} | {e['annual'][('echanges', r)]:.2%} | "
+            lines.append(f"| {_r(r)} | {_pct(e['annual'][('complet', r)])} | "
+                         f"{e['loss'][('complet', r)]:.3f} | {_pct(e['annual'][('echanges', r)])} | "
                          f"{e['loss'][('echanges', r)]:.3f} | {res['readings'][r]} |")
         th = res["thresholds"]
         gf = res["grid_first"]

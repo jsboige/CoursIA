@@ -144,6 +144,14 @@ def test_readings_follow_the_preregistration():
     assert cf.reading(100, 2000, None).startswith("BANDE REQUISE")
 
 
+def test_percent_format_keeps_small_values():
+    assert cf._pct(0.0949) == "9.49%"
+    assert cf._pct(0.000291, sign=True) == "+0.0291%"
+    assert cf._pct(0.0, sign=True) == "+0%"
+    assert cf._pct(1e-7, sign=True) == "+< 0.001%"
+    assert cf._pct(-1e-7) == "> -0.001%"
+
+
 def test_invalid_inputs_are_refused():
     with pytest.raises(ValueError):
         cf.order_sizes(np.zeros(2), np.ones(2) / 2, "bande")
