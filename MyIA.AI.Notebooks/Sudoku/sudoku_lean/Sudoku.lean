@@ -4,6 +4,7 @@ import Sudoku.ExactCover
 import Sudoku.Certificate
 import Sudoku.State
 import Sudoku.Step
+import Sudoku.Singles
 
 /-!
 # Sudoku — soundness de la propagation + réduction exact-cover (Lean 4)
@@ -47,6 +48,16 @@ Voir issue #4055 (roadmap Lean #4038).
   induction sur une trace, 0 `sorry`. Deux témoins bornent la prémisse : elle est
   satisfiable (`witness_place_fin_one`) et non gratuite
   (`witness_place_fin_two_not_justified`).
+- `Sudoku.Singles` : les **deux singles reliés à l'état** — le jeu de candidats
+  calculé par le code Python (`candidateBoard`), l'**hypothèse manquante**
+  `CandidatesComplete` (le jeu de candidats ne perd aucune solution) et sa
+  démonstration `candidateBoard_complete`, le pont `compatible_candidateBoard_iff`,
+  puis les deux instances `naked_single_justified` et `hidden_single_justified` et
+  leurs corollaires de préservation, 0 `sorry`. Sur le 9×9, `sudokuScopes_full_house`
+  établit l'hypothèse de maison pleine et `hidden_single_justified_nine` en tire
+  l'instance pour les 27 portées du Sudoku standard. Deux témoins négatifs montrent
+  que les prémisses ne sont pas gratuites
+  (`witness_naked_single_not_justified`, `witness_hidden_single_not_justified`).
 
 ## Statut
 - Prouvé sans `sorry` : (1) la soundness des règles naked/hidden single (clé de
