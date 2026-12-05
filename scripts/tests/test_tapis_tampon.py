@@ -16,6 +16,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from coordination import tapis_simple as ts
 from coordination import tapis_tampon as tt
 
+#: L'identite de ``tapis_pose`` que ``tapis_simple`` tient vraiment. Un import
+#: ``from coordination import tapis_pose`` fabriquerait une seconde copie du
+#: module (les deux chemins sont sur ``sys.path``) : un remplacement pose sur
+#: elle ne vaudrait pas pour la commande.
+tp = ts.tapis_pose
+
 pytestmark = pytest.mark.usefixtures("forbid_shell_escape")
 
 SIEGE = "myia-ai-01:CoursIA"
@@ -698,12 +704,38 @@ def test_les_options_du_tampon_sans_tampon_sont_refusees(monkeypatch, capsys):
 
 def test_la_voie_du_projet_est_inchangee(monkeypatch, capsys):
     """Sans `--tampon`, ni les arguments ni la sortie ne changent, et aucun marqueur
-    n'est poste : c'est le `planifier` d'avant."""
+    n'est poste : c'est le `planifier` d'avant. L'ecriture vit dans `tapis_pose`."""
     ecritures: list = []
     poses: list = []
     _tampon_sans_reseau(monkeypatch, poses)
     monkeypatch.setattr(ts, "projet_cible", lambda: ("jsboige", 73))
-    monkeypatch.setattr(ts, "planifier_gh", lambda *a: ecritures.append(a))
+    monkeypatch.setattr(tp, "planifier_gh", lambda *a: ecritures.append(a))
     assert ts.main(["planifier", "7", "--dans", "14", "--cadence", "21", "--restants", "3"]) == 0
-    assert len(ecritures) == 1 and ecritures[0][2] == [7] and ecritures[0][5] == 21
+    assert len(ecritures) == 1 and ecritures[0][3] == [7] and ecritures[0][6] == 21
     assert "1 decision(s) posee(s) dans jsboige/73." in capsys.readouterr().out and poses == []
+
+
+def test_la_pose_vit_dans_son_module_et_le_lecteur_ne_la_porte_plus(monkeypatch):
+    """Le cliquet de taille (#26364) : l'ecriture a quitte le lecteur.
+
+    Un retour de `planifier_gh` ou d'un corps de commande dans `tapis_simple` le
+    repasserait au-dessus du plafond des 800 lignes -- le rouge que la scission
+    repare. La pose recoit le lecteur qu'elle remplace : c'est bien l'identite
+    chargee par le test qui recoit ses appels.
+    """
+    for nom in ("planifier_gh", "creer_projet_gh", "_planifier_tampon", "_date_decision",
+                "_M_DATE"):
+        assert not hasattr(ts, nom), nom
+    for nom in ("planifier_gh", "planifier_tampon", "planifier_projet", "creer_projet"):
+        assert getattr(tp, nom).__module__ == tp.__name__, nom
+    appels: list = []
+
+    def planifier(base, proprio, numero, issues, *suite) -> None:
+        appels.append((base, proprio, numero, issues))
+
+    poses: list = []
+    _tampon_sans_reseau(monkeypatch, poses)
+    monkeypatch.setattr(ts, "projet_cible", lambda: ("jsboige", 73))
+    monkeypatch.setattr(tp, "planifier_gh", planifier)
+    assert ts.main(["planifier", "7", "--le", "2026-12-19"]) == 0
+    assert appels == [(ts, "jsboige", 73, [7])]
