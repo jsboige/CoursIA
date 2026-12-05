@@ -2,6 +2,7 @@ import Sudoku.Basic
 import Sudoku.Propagation
 import Sudoku.ExactCover
 import Sudoku.Certificate_en
+import Sudoku.Uniqueness_en
 
 /-!
 # Sudoku — soundness of propagation + exact-cover reduction (Lean 4)
@@ -31,6 +32,11 @@ OR-Tools, .NET). See issue #4055 (Lean roadmap #4038).
   exact cover, clue respect), and the soundness bridge `checkOk_isExactCover`:
   checker acceptance entails `ExactCover.IsExactCover`, then `checkOk_givesSolution`
   extracts a real `Solution`, 0 `sorry`.
+- `Sudoku.Uniqueness`: **uniqueness** — `UniqueSolution` and `UniqueExactCover`, and
+  the transfer lemma `unique_solution_iff_unique_exact_cover` under the "full house"
+  hypothesis (both directions readable separately), with a non-vacuity witness and a
+  negative witness, 0 `sorry`. The study of a refutation-tree checker concludes with a
+  motivated abandonment, dependency T7 named (tranche T8 of #29197).
 
 ## Status
 - Proved without `sorry`: (1) the soundness of the naked/hidden single rules
@@ -38,7 +44,10 @@ OR-Tools, .NET). See issue #4055 (Lean roadmap #4038).
   **complete equivalence** Sudoku ⇔ exact cover — `(∃ σ, IsSolution scopes σ) ↔
   (∃ sel, IsExactCover sel scopes)` under the "full house" hypothesis (satisfied by
   the 9×9 where each scope has 9 cells for 9 values), in two steps: forward
-  `solution_imp_exact_cover` + reverse `exact_cover_imp_solution`.
+  `solution_imp_exact_cover` + reverse `exact_cover_imp_solution`; (3) the
+  **uniqueness transfer** `unique_solution_iff_unique_exact_cover` — solution
+  uniqueness and exact-cover uniqueness are the same property, still under "full
+  house".
 - Axioms: the standard Lean 4 kernel trio (`propext`, `Classical.choice`,
   `Quot.sound`) — `Classical.choice` is used for the non-constructive construction
   `fromSelection` (extracting a witness per cell from the `∃!` of cover). No ad-hoc
