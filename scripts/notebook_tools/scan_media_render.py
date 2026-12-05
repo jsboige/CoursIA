@@ -72,7 +72,8 @@ IMPORT_LINE_RE = re.compile(r"^\s*(?:from|import)\s+\S+.*$", re.MULTILINE)
 # Definition de fonction `def image(v)` n'est pas un appel (angle mort 5,
 # mesure sur mesurer-la-derive-dun-copilot : `def image(v)` matchait Image()).
 DEF_LINE_RE = re.compile(r"^\s*def\s+\w+\s*\(", re.MULTILINE)
-# Data-URI media, partout dans les outputs (pas seulement text/html, pas besoin de
+# Data-URI media dans les representations des outputs sauf text/plain (une
+# representation textuelle ne prouve pas un rendu). Pas besoin de
 # `src="` : le format committe par papermill n'a pas d'attribut src — mesure c.109 :
 # 0 data-URI avec src= vs 175 verifiables par magic dans GenAI (angle mort 1).
 DATA_URI_RE = re.compile(
@@ -179,6 +180,8 @@ def _count_outputs(nb: dict) -> tuple[dict[str, int], dict[str, int]]:
             for mime, payload in data.items():
                 if MIME_SEPARATED_RE.match(mime):
                     mimes[mime] = mimes.get(mime, 0) + 1
+                if mime == "text/plain":
+                    continue
                 p = "".join(payload) if isinstance(payload, list) else str(payload)
                 for m in DATA_URI_RE.finditer(p):
                     media_type = _verify_media_payload(m.group(2))
