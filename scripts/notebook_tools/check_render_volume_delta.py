@@ -516,7 +516,7 @@ def scan_notebook(nb_path: Path, base_ref: str, head_ref: str | None = None,
             "stats": {
                 "base_total_bytes": 0,
                 "head_total_bytes": sum(head_agg.values()),
-                # La branche « carnet nouveau » doit honoring le meme contrat
+                # La branche « carnet nouveau » doit respecter le meme contrat
                 # de cles que la branche normale : l'affichage texte lit
                 # `base_mime_families` inchange (KeyError #30598). La base
                 # n'ayant aucune sortie, la famille y est vide.
