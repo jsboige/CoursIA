@@ -128,3 +128,121 @@ def test_main_refuses_divergent_duplicates_without_write(tmp_path):
     rc = dedup_cells_csv.main([str(path)])
     assert rc == 1
     assert path.read_bytes() == before
+
+# #30246 : les trois champs d'une cible ont la meme provenance.
+def _resolve_fixture(tmp_path, *, legacy=False, split=False):
+    import json
+    import extract_cells_to_csv as ex
+    columns = [c for c in ex.COLUMNS if not legacy or (not c.startswith("src_hash_") and c != "translate_policy")]
+    def notebook(path, text):
+        path.write_text(json.dumps({"nbformat": 4, "nbformat_minor": 5, "metadata": {},
+            "cells": [{"cell_type": "markdown", "id": "c1", "metadata": {}, "source": [text]}]}),
+            encoding="utf-8")
+    notebook(tmp_path / "n.ipynb", "Nouveau texte")
+    notebook(tmp_path / "n_en.ipynb", "Fresh English" if split else "Old English")
+    old = {c: "" for c in columns}
+    old.update(notebook="n.ipynb", cell_id="c1", cell_type="markdown", src_lang="fr",
+               src_hash=ex.cell_hash("Ancien texte"), text_fr="Ancien texte",
+               hash_fr=ex.cell_hash("Ancien texte"), text_en="Old English",
+               hash_en=ex.cell_hash("Old English"))
+    if not legacy:
+        old["src_hash_en"] = ex.cell_hash("Ancien texte")
+    current = {c: "" for c in columns}
+    current.update(notebook="n.ipynb", cell_id="c1", cell_type="markdown", src_lang="fr",
+                   src_hash=ex.cell_hash("Nouveau texte"), text_fr="Nouveau texte",
+                   hash_fr=ex.cell_hash("Nouveau texte"))
+    if split:
+        current["hash_en"] = ex.cell_hash("Fresh English")
+        if not legacy:
+            current["src_hash_en"] = ex.cell_hash("Nouveau texte")
+    path = tmp_path / "data.csv"
+    with path.open("w", encoding="utf-8", newline="") as f:
+        writer = csv.DictWriter(f, columns, lineterminator="\n")
+        writer.writeheader()
+        writer.writerows([old, current])
+    return path
+
+
+def _run_resolve(path, root, *extra):
+    import subprocess
+    return subprocess.run([sys.executable, str(TRANSLATION_DIR / "dedup_cells_csv.py"),
+                           "--resolve", str(path), "--repo-root", str(root), *extra],
+                          capture_output=True, text=True)
+
+
+def test_resolve_cli_conserve_provenance_et_signale_stale(tmp_path):
+    import extract_cells_to_csv as ex
+    import check_translation_sync as sync
+    path = _resolve_fixture(tmp_path)
+    result = _run_resolve(path, tmp_path)
+    assert result.returncode == 0, result.stderr
+    with path.open(encoding="utf-8", newline="") as f:
+        rows = list(csv.DictReader(f))
+    assert len(rows) == 1
+    row = rows[0]
+    assert row["text_en"] == "Old English"
+    assert row["hash_en"] == ex.cell_hash("Old English")
+    assert row["src_hash_en"] == ex.cell_hash("Ancien texte")
+    assert any(x["verdict"] == "STALE_TRAD" and x["lang"] == "en"
+               for x in sync.check_csv(path, tmp_path))
+    first = path.read_bytes()
+    assert _run_resolve(path, tmp_path).returncode == 0
+    assert path.read_bytes() == first
+
+
+def test_resolve_cli_refuse_hash_et_texte_provenant_de_lignes_incompatibles(tmp_path):
+    path = _resolve_fixture(tmp_path, split=True)
+    before = path.read_bytes()
+    result = _run_resolve(path, tmp_path)
+    assert result.returncode == 1
+    assert "ambigue" in result.stderr and "lang=en" in result.stderr
+    assert path.read_bytes() == before
+    result = _run_resolve(path, tmp_path, "--check")
+    assert result.returncode == 1 and path.read_bytes() == before
+
+
+def test_resolve_cli_ancien_schema_sans_provenance(tmp_path):
+    import extract_cells_to_csv as ex
+    path = _resolve_fixture(tmp_path, legacy=True)
+    assert _run_resolve(path, tmp_path).returncode == 0
+    with path.open(encoding="utf-8", newline="") as f:
+        row = next(csv.DictReader(f))
+    assert "src_hash_en" not in row
+    assert row["text_en"] == "Old English"
+    assert row["hash_en"] == ex.cell_hash("Old English")
+
+
+def test_resolve_cli_refuse_provenance_contradictoire_sans_perte(tmp_path):
+    import extract_cells_to_csv as ex
+    path = _resolve_fixture(tmp_path)
+    with path.open(encoding="utf-8", newline="") as f:
+        reader = csv.DictReader(f)
+        fields, rows = reader.fieldnames, list(reader)
+    rows[1]["src_hash_en"] = ex.cell_hash("Nouveau texte")
+    with path.open("w", encoding="utf-8", newline="") as f:
+        writer = csv.DictWriter(f, fields, lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(rows)
+    before = path.read_bytes()
+    result = _run_resolve(path, tmp_path)
+    assert result.returncode == 1 and "lang=en" in result.stderr
+    assert path.read_bytes() == before
+
+
+def test_resolve_refuse_atomiquement_apres_groupe_valide(tmp_path):
+    path = _resolve_fixture(tmp_path, split=True)
+    with path.open(encoding="utf-8", newline="") as f:
+        rows = list(csv.reader(f))
+    # Un groupe byte-identique, trie avant n.ipynb, serait supprime en premier.
+    first = rows[1].copy()
+    first[0] = "a.ipynb"
+    combined = [rows[0], first, first.copy(), *rows[1:]]
+    _write_csv(path, combined)
+    before = path.read_bytes()
+    snapshot = [row.copy() for row in combined]
+    with pytest.raises(dedup_cells_csv.AmbiguousTargetError, match="lang=en"):
+        dedup_cells_csv.resolve(combined, tmp_path)
+    assert combined == snapshot
+    result = _run_resolve(path, tmp_path)
+    assert result.returncode == 1 and "ambigue" in result.stderr
+    assert path.read_bytes() == before

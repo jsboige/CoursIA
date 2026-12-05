@@ -4994,7 +4994,30 @@ def _opens_on_lift(body: str) -> bool:
 # centrée « nit/reserve »). Les posts CLI Windows — multi-lignes status,
 # chemins, SHAs, « All tests green » — n'ont aucune de ces structures et
 # retournent False, donc le CRLF proxy les laisse passer (None).
-_UI_WEB_NIT_BULLET_RE = re.compile(r"\r\n\s*(?:[-*]\s|\d+\.\s)\S")
+_UI_WEB_NIT_BULLET_RE = re.compile(
+    r"\r\n[ \t]*(?:[-*]|\d+\.)[ \t]+(?P<item>[^\r\n]*)")
+# #19810 (2e instance, 2026-12-04) — une puce n'est une structure de plainte
+# que si elle porte de la PROSE. Mesure fondatrice : les tranches T1 de #21490
+# postent le marqueur que le translation-guard reclame lui-meme (« no override
+# label ... no comment marker '[TRANSLATION-OVERRIDE] <motif>' ») sous forme
+# d'une LISTE DE CHEMINS en puces ; le transport CLI Windows fournit le CRLF,
+# la puce fournissait le HUMAN, et l'organe bloquait chaque PR sur le
+# commentaire de sa propre lane (PR #30422, #30429, #30433 : live_concern
+# False, phrase-repere plainte absente, seule la puce matchait). Un inventaire
+# de chemins ou d'identifiants n'est pas une reserve ; le corpus USER_NIT
+# (« - il va falloir splitter ») reste HUMAN.
+_INLINE_CODE_RE = re.compile(r"`[^`\r\n]*`")
+_PATHLIKE_RE = re.compile(
+    r"\S*[/\\]\S*"
+    r"|[\w.-]+\.(?:csv|tsv|py|json|ipynb|lean|cs|md|txt|ya?ml)\b")
+
+
+def _bullet_carries_prose(item: str) -> bool:
+    """La puce porte-t-elle de la prose, une fois code inline et chemins otes ?"""
+    txt = _PATHLIKE_RE.sub(" ", _INLINE_CODE_RE.sub(" ", item))
+    return len(re.findall(r"[^\W\d_]{2,}", txt)) >= 2
+
+
 _UI_WEB_NIT_PHRASE_RE = re.compile(
     r"\b(?:attention|heads[- ]?up|warning|please|merci[,\s]|"
     r"il (?:va falloir|reste|y a|n'?y a pas)|pourrais[- ]tu|"
@@ -5019,8 +5042,15 @@ def _looks_like_ui_web_nit(body: str) -> bool:
 
     Windows CLI : multi-lignes status (chemins absolus, SHAs 728146a78e,
     « All tests green », « CI passing »). Aucun marqueur de plainte → False.
+
+    #30473 — la puce n'est une plainte que si elle porte de la PROSE
+    (`_bullet_carries_prose`) : une liste de chemins ou d'identifiants est un
+    inventaire. Sans ce resserrement, le marqueur `[TRANSLATION-OVERRIDE]`
+    que le translation-guard reclame bloque sa propre PR (mesure : 6 des 9
+    tranches T1 de #21490).
     """
-    if _UI_WEB_NIT_BULLET_RE.search(body):
+    if any(_bullet_carries_prose(m.group("item"))
+           for m in _UI_WEB_NIT_BULLET_RE.finditer(body)):
         return True
     if _UI_WEB_NIT_PHRASE_RE.search(body):
         return True
