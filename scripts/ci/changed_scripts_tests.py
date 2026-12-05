@@ -120,6 +120,7 @@ AGENT_TESTS = "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests"
 V4 = "MyIA.AI.Notebooks/GenAI/Audio/04-Applications/v4"
 WATCH_OVERRIDES: dict[str, tuple[str, ...]] = {
     "tests": ("tests/",),
+    f"{AGENT_TESTS}/tests/test_add_lemma_id.py": (f"{AGENT_TESTS}/",),
     f"{AGENT_TESTS}/tests/test_bg_tree_lock.py": (f"{AGENT_TESTS}/",),
     f"{AGENT_TESTS}/tests/test_prover_guards.py": (f"{AGENT_TESTS}/",),
     f"{AGENT_TESTS}/tests/test_lean_utils.py": (f"{AGENT_TESTS}/",),
@@ -178,7 +179,14 @@ EXTRA_SELECTORS: dict[str, tuple[str, ...]] = {
         "scripts/ci/",
         "scripts/coordination/merge_ready.py",
     ),
-    "scripts/lean/tests": ("scripts/ci/",),
+    # arete #29450 : la suite MyIA.AI.Notebooks/SymbolicAI/Lean/tests entre dans
+    # le run partage ; sa derivation parent-dir fait de SymbolicAI/Lean/ une
+    # aire de veille. Les cibles que scripts/lean/tests relit via une ancre
+    # __file__ (test_lean_exec_run_cwd.py -> SymbolicAI/Lean ;
+    # test_life_synthesize_sat.py -> JeuDeLaVie/conway_lean/.../Spaceships.lean)
+    # tombent desormais dans l'aire d'une AUTRE suite : une PR qui les casse ne
+    # selectionnerait que Lean/tests -- la suite qui les lit doit suivre.
+    "scripts/lean/tests": ("scripts/ci/", "MyIA.AI.Notebooks/SymbolicAI/Lean/"),
     "scripts/translation/tests": ("scripts/ci/",),
 }
 

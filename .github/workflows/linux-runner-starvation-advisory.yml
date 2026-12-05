@@ -230,9 +230,19 @@ jobs:
       # CI_OVERFLOW_LOCAL lue par l'organe) : c'est un etat gere par la
       # flotte, pas une perte de routage silencieuse -- ce que le rouge doit
       # attraper.
+      #
+      # #30592 : le mode de debordement est passe par le CONTEXTE du workflow
+      # (`vars.CI_OVERFLOW_LOCAL`), la valeur que GitHub evalue lui-meme dans
+      # les `runs-on` des formes hybrides. L'organe la lisait par l'API REST
+      # avec le jeton du job : la lecture echouait pendant les debordements,
+      # et l'echec valait `false` -- donc l'exemption ci-dessus ne se
+      # declenchait jamais et ce pas sortait en rouge pendant toute la duree
+      # d'un debordement. Meme cause, rc 3 : aucune jambe ET mode illisible
+      # (instrument aveugle, pas un rouge).
       - name: Verifier que le heartbeat a une jambe GitHub-hosted (#23195)
         env:
           GH_TOKEN: ${{ github.token }}
+          CI_OVERFLOW_LOCAL: ${{ vars.CI_OVERFLOW_LOCAL }}
         run: |
           set -e
           if [ "$GITHUB_EVENT_NAME" != "schedule" ] \
@@ -246,6 +256,10 @@ jobs:
           cat anchor.json
           if [ "$rc" -eq 2 ]; then
             echo "::warning::heartbeat anchor UNKNOWN (API illisible) -- instrument aveugle, pas un rouge"
+            exit 0
+          fi
+          if [ "$rc" -eq 3 ]; then
+            echo "::warning::heartbeat sans jambe hebergee ET mode de debordement illisible -- instrument aveugle, pas un rouge (#30592)"
             exit 0
           fi
           if [ "$rc" -eq 1 ] && [ "$(jq -r '.ci_overflow_local // false' anchor.json)" = "true" ]; then
