@@ -547,18 +547,33 @@ PR_DEADLINE_S = 1200.0
 
 #: Plafond du TEMPS CUMULE perdu en timeouts dans UNE passe (s).
 #: Apres une echeance complete de PR perdue en timeout, la passe entre en
-#: mode degrade. Les evaluations suivantes utilisent l'echeance courte
-#: `PR_EVALUATION_FLOOR_S`, ce qui borne le cout avant l'arret de passe.
+#: mode degrade. Les evaluations suivantes recoivent l'echeance
+#: `PR_DEADLINE_DEGRADED_S`, qui borne le cout avant l'arret de passe.
 PASS_TIMEOUT_BUDGET_S = 600.0
 
-#: Echeance d'evaluation d'UNE PR en MODE DEGRADE (s).
-#: Une PR expiree reste saisie, jamais rougie, et sera retentee au cycle suivant.
-PR_DEADLINE_DEGRADED_S = 120.0
+#: Cout MESURE d'une evaluation qui ABOUTIT (s).
+#:
+#: Mesure du 05/12 (#30525) sur le journal `merge_ready` (823 225 lignes,
+#: 2 137 fusions depuis le 10/11) : p10 = 117 s, mediane = 186 s,
+#: p75 = 273 s, p90 = 374 s. Seules 16 fusions sur 2 137 ont dure moins de
+#: 20 s : une echeance d'evaluation plus courte que ce cout ne rend pas
+#: l'evaluation plus rapide, elle la rend IMPOSSIBLE (un refus sur).
+#:
+#: Le p75 est la borne retenue : dans 75 % des fusions mesurees, l'evaluation
+#: tient dans 273 s.
+PR_EVALUATION_COST_P75_S = 273.0
 
-#: Nombre minimal d'evaluations vise par passe meme si les PRs expirent.
-MIN_EVALUATIONS_PER_PASS = 20
-#: Duree maximale de l'evaluation d'une PR en mode degrade.
-PR_EVALUATION_FLOOR_S = min(20.0, PASS_BUDGET_S / MIN_EVALUATIONS_PER_PASS)
+#: Echeance d'evaluation d'UNE PR en MODE DEGRADE (s).
+#: Elle vaut le COUT MESURE d'une evaluation ordinaire (ci-dessus) : sous
+#: ce seuil, l'evaluation expire AVANT d'aboutir et le refus est CERTAIN
+#: (38 PRs approuvees ont expire a la file le 04/12 -- constat #30525).
+#: Une PR expiree reste saisie, jamais rougie, et sera retentee au cycle
+#: suivant.
+#:
+#: Consequence assumee : la passe degradee evalue MOINS de PRs qu'avant (le
+#: budget de passe se partage entre des evaluations moins nombreuses mais
+#: plus longues en duree) -- c'est le compromis que le constat demande.
+PR_DEADLINE_DEGRADED_S = PR_EVALUATION_COST_P75_S
 
 #: rc d'un delai depasse -- convention `timeout(1)` (124).
 TIMEOUT_RC = 124
@@ -977,6 +992,64 @@ def write_pass_cursor(journal_path: Path, after: int | None) -> None:
         pass
 
 
+#: Fenetre de la MEMOIRE COURTE des PRs qui ont rendu un timeout (lignes de
+#: journal lues en queue).
+TIMEOUT_MEMORY_LINES = 400
+
+#: Taille maximale lue en queue de journal pour cette memoire (octets).
+TIMEOUT_MEMORY_BYTES = 512 * 1024
+
+
+def read_timeout_memory(journal_path: Path, limit: int = TIMEOUT_MEMORY_LINES) -> set[int]:
+    """Les PRs dont le DERNIER verdict connu est un timeout (queue courte).
+
+    Le journal porte une ligne de verdict par PR evaluee. On en lit les
+    `limit` dernieres lignes -- pas le fichier entier (187 Mo au 05/12) --
+    et on retient les PRs dont le motif nomme un delai expire.
+
+    Le DERNIER verdict l'emporte : une PR qui a rendu un timeout puis a
+    fusionne n'est plus une PR qui expire, et la memoire ne doit pas la
+    remettre en queue.
+
+    Cette memoire sert la REMISE EN FIN D'ORDRE (voie b de #28973) : une PR
+    qui vient de perdre son evaluation en timeout passe en queue de la passe
+    suivante, pour que les PRs qui ABOUTISSENT passent avant elle.
+
+    Fail-OPEN : un journal absent, illisible ou sans ligne exploitable rend
+    un ensemble VIDE -- la memoire ameliore la fairness, elle ne bloque
+    jamais une passe.
+    """
+    derniers: dict[int, bool] = {}
+    try:
+        with journal_path.open("rb") as handle:
+            handle.seek(0, os.SEEK_END)
+            taille = handle.tell()
+            handle.seek(max(0, taille - TIMEOUT_MEMORY_BYTES))
+            brut = handle.read().decode("utf-8", errors="replace")
+    except OSError:
+        return set()
+    for ligne in brut.splitlines()[-limit:]:
+        ligne = ligne.strip()
+        if not ligne:
+            continue
+        try:
+            rec = json.loads(ligne)
+        except json.JSONDecodeError:
+            # La premiere ligne lue peut etre TRONQUEE (la lecture commence
+            # au milieu du fichier) : elle est ignoree, pas un echec.
+            continue
+        if not isinstance(rec, dict):
+            continue
+        try:
+            pr = int(rec["pr"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        # Le journal est en ordre chronologique : la derniere ligne lue
+        # pour cette PR est son DERNIER verdict connu.
+        derniers[pr] = _est_un_timeout(rec.get("reason"))
+    return {pr for pr, expire in derniers.items() if expire}
+
+
 def _ordonner_apres_curseur(prs: list[int], curseur: int | None) -> list[int]:
     """Les PRs **au-dessus** du curseur d'abord, puis celles du dessous.
 
@@ -989,7 +1062,24 @@ def _ordonner_apres_curseur(prs: list[int], curseur: int | None) -> list[int]:
     return sorted(prs, key=lambda n: (0 if n > curseur else 1, n))
 
 
-def _ordonner_par_priorite(prs: list[int], approuvees: set[int]) -> list[int]:
+def _fin_de_groupe(prs: list[int], memoire_timeout: set[int] | frozenset[int]) -> list[int]:
+    """Les PRs de la memoire courte des timeouts passent en FIN du groupe.
+
+    L'ordre relatif des autres est conserve. Le groupe garde sa position
+    dans la file : une PR approuvee reste dans le groupe des PRs approuvees.
+    """
+    if not memoire_timeout:
+        return list(prs)
+    tete = [pr for pr in prs if pr not in memoire_timeout]
+    queue = [pr for pr in prs if pr in memoire_timeout]
+    return tete + queue
+
+
+def _ordonner_par_priorite(
+    prs: list[int],
+    approuvees: set[int],
+    memoire_timeout: set[int] | frozenset[int] = frozenset(),
+) -> list[int]:
     """Les PRs **approuvees a la tete exacte** d'abord, puis les autres.
 
     Ordre du coordinateur (#28009) : une PR approuvee est la seule qui puisse
@@ -999,10 +1089,15 @@ def _ordonner_par_priorite(prs: list[int], approuvees: set[int]) -> list[int]:
     une passe reprend donc apres sa derniere PR evaluee, lui aussi -- sans
     cela la passe repartirait des memes PRs approuvees et affamerait la fin du
     groupe, le defaut meme que le curseur ferme pour la file entiere.
+
+    Au sein de chaque groupe, les PRs de la `memoire_timeout` (celles qui
+    viennent de perdre une evaluation en timeout) passent en FIN (voie b de
+    #28973) : une PR qui vient d'expirer ne doit pas rester en tete de file
+    pendant que les PRs qui ABOUTISSENT attendent derriere elle.
     """
     avant = [pr for pr in prs if pr in approuvees]
     reste = [pr for pr in prs if pr not in approuvees]
-    return avant + reste
+    return _fin_de_groupe(avant, memoire_timeout) + _fin_de_groupe(reste, memoire_timeout)
 
 
 # --- lecture GROUPEE des approbations (ordre de service, #28009) -----------------
@@ -4554,11 +4649,11 @@ def emit_output(
             % (
                 timeouts.get("cumul_s"),
                 timeouts.get("plafond_s"),
-                " -- MODE DEGRADE (echeance max %s s, plancher %s s, minimum %s PRs)"
+                " -- MODE DEGRADE (echeance %s s = cout mesure d'une evaluation"
+                " qui aboutit, %s evaluation(s) maximum par passe)"
                 % (
                     timeouts.get("echeance_degradee_s"),
-                    timeouts.get("plancher_evaluation_s"),
-                    timeouts.get("minimum_prs"),
+                    timeouts.get("evaluations_max_par_passe"),
                 )
                 if timeouts.get("degrade")
                 else "",
@@ -4714,8 +4809,13 @@ def run(argv: list[str] | None = None, runner: Runner | None = None) -> int:
     # l'ordre du curseur seul.
     priorite = lire_priorite(active_runner, gh_env)
     approuvees = set(priorite.get("approuvees") or ())
-    if approuvees:
-        prs = _ordonner_par_priorite(prs, approuvees & set(prs))
+    # Memoire courte des PRs qui ont rendu un timeout recemment (voie b de
+    # #28973) : elles passent en FIN de leur groupe, pour que les PRs qui
+    # ABOUTISSENT passent avant elles. La memoire vient du journal -- pas
+    # d'un etat conserve en memoire de processus -- et elle est courte : une
+    # PR qui ne rend plus de timeout sort de la fenetre et rend sa place.
+    memoire_timeout = read_timeout_memory(journal_path)
+    prs = _ordonner_par_priorite(prs, approuvees & set(prs), memoire_timeout)
 
     merged_count = 0
     #: Derniere PR **EVALUEE** de cette passe : c'est le curseur que la
@@ -4768,8 +4868,21 @@ def run(argv: list[str] | None = None, runner: Runner | None = None) -> int:
     temps_timeout_cumule = 0.0
     mode_degrade = False
     temps_timeout_par_pr: dict[int, float] = {}
-    evaluation_min_s = min(
-        PR_EVALUATION_FLOOR_S, args.pass_budget_s / MIN_EVALUATIONS_PER_PASS
+    #: L'echeance degradee : le COUT MESURE d'une evaluation qui aboutit
+    #: (`PR_EVALUATION_COST_P75_S`), ou la valeur explicitement demandee par
+    #: l'appelant. Elle n'est plus ecrassee par un plancher de 20 s : sous
+    #: ce seuil, l'evaluation expire AVANT d'aboutir et le refus est
+    #: CERTAIN (constat #30525).
+    echeance_degradee = float(args.pr_deadline_degraded_s)
+    #: Combien d'evaluations la passe peut se permettre au cout de
+    #: l'echeance degradee : le budget de passe partage. C'est la mesure
+    #: qui remplace l'ancien « au moins 20 evaluations » : a 20 s
+    #: d'echeance la passe en faisait 20 (toutes refusees), a 273 s elle
+    #: en fait 9 -- et chacune peut aboutir.
+    evaluations_max_par_passe = (
+        max(1, int(args.pass_budget_s // echeance_degradee))
+        if echeance_degradee > 0
+        else 1
     )
     echeance_en_cours = args.pr_deadline_s
     pr_en_cours: int | None = None
@@ -4777,7 +4890,7 @@ def run(argv: list[str] | None = None, runner: Runner | None = None) -> int:
     def _echeance_de_pr() -> float:
         if not mode_degrade:
             return args.pr_deadline_s
-        return min(args.pr_deadline_degraded_s, evaluation_min_s)
+        return echeance_degradee
 
     def _compter_timeout(pr_num: int, motif: str | None) -> None:
         nonlocal temps_timeout_cumule, mode_degrade
@@ -5029,9 +5142,10 @@ def run(argv: list[str] | None = None, runner: Runner | None = None) -> int:
             "cumul_s": round(temps_timeout_cumule, 1),
             "plafond_s": args.timeout_budget_s,
             "degrade": mode_degrade,
-            "echeance_degradee_s": args.pr_deadline_degraded_s,
-            "plancher_evaluation_s": evaluation_min_s,
-            "minimum_prs": MIN_EVALUATIONS_PER_PASS,
+            "echeance_degradee_s": echeance_degradee,
+            "cout_evaluation_mesure_s": PR_EVALUATION_COST_P75_S,
+            "evaluations_max_par_passe": evaluations_max_par_passe,
+            "memoire_timeout": sorted(memoire_timeout),
         },
         priority=priorite,
     )
@@ -5133,9 +5247,11 @@ def _parse_args(argv: list[str] | None) -> argparse.Namespace:
         metavar="S",
         help=(
             "echeance d'evaluation d'UNE PR en mode degrade, en secondes "
-            f"(defaut {int(PR_DEADLINE_DEGRADED_S)} s). Elle est plafonnee "
-            "par le plancher derive du budget de passe / "
-            f"{MIN_EVALUATIONS_PER_PASS} evaluations."
+            f"(defaut {int(PR_DEADLINE_DEGRADED_S)} s = COUT MESURE d'une "
+            "evaluation qui aboutit, p75 du journal `merge_ready`). Elle "
+            "n'est plus ecrassee par un plancher : sous le cout mesure, "
+            "l'evaluation expire AVANT d'aboutir et le refus est certain "
+            "(#30525)."
         ),
     )
     parser.add_argument(
@@ -5186,6 +5302,18 @@ def _parse_args(argv: list[str] | None) -> argparse.Namespace:
             f"({args.pr_deadline_s:g} s) plus courte que le delai de l'etape "
             f"arbre combine ({delai_etape:g} s) : l'etape sera tronquee a "
             "l'echeance de la PR",
+            file=sys.stderr,
+        )
+    if args.pr_deadline_degraded_s < PR_EVALUATION_COST_P75_S:
+        # AVERTISSEMENT, pas une erreur : le bouton reste libre (les passes
+        # de test l'utilisent). Mais la MESURE dit ce que la valeur coute :
+        # sous 273 s, une evaluation qui aboutit n'a pas fini -- chaque PR
+        # de la passe degradee expirera (constat #30525).
+        print(
+            f"merge_ready : ATTENTION -- echeance degradee "
+            f"({args.pr_deadline_degraded_s:g} s) sous le COUT MESURE d'une "
+            f"evaluation qui aboutit ({int(PR_EVALUATION_COST_P75_S)} s) : "
+            "chaque PR de la passe degradee expirera",
             file=sys.stderr,
         )
     return args
