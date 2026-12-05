@@ -87,7 +87,7 @@ Lake déclaré dans `scripts/lean/ci_lakes.json` (`linear`,
 ## Build local
 
 ```bash
-cd MyIA.AI.Notebooks/SymbolicAI/Lean/LINEAR/linear_lean
+cd MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/linear_lean
 lake exe cache get   # ou copie du .lake d'un lake frère au même pin v4.33.0
 lake build
 ```
