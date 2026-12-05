@@ -216,6 +216,7 @@ La strate 3 se conclut par son capstone [ICT-Synthese-CrossSubstrat-Python](ICT-
 | Document | Contenu | Issue |
 |----------|---------|-------|
 | [ICT-14b-ActiveInferenceEFE-Python](ICT-14b-ActiveInferenceEFE-Python.ipynb) | **Inférence active — l'expected free energy pilote l'action** — banc d'inférence active (FEP épaisse) : l'EFE devient opérateur d'action, l'agent sélectionne les observations futures qui minimisent la surprise attendue. Prolonge ICT-14 (surprise passive → contrôle actif) | [#9532](https://github.com/jsboige/CoursIA/issues/9532) |
+| [ICT-14c-DouleurComplexiteNonCapturee-Python](ICT-14c-DouleurComplexiteNonCapturee-Python.ipynb) | **La douleur est-elle une modélisation qui échoue ?** — accrétion d'ICT-14, distillation d'une prédiction de Ruffini (2007, arXiv:0704.1147, §2.2) : la valence d'`ict/valence.py` et la surprise d'`ict/free_energy.py` croisées sur les animats d'ICT-12, avec un contrôle positif et un contrôle nul joués **avant** la mesure. Verdict **non concluant** : l'instrument est déclaré non informatif (contrôle positif raté, aucun pas de douleur au seuil scellé, nul circulaire plus large que sa bande), et les trois causes sont mesurées — un bruit calibré sur l'écart-type d'une série à queue lourde mélange l'ordre du gros de la série, un seuil d'événement se scelle après avoir vérifié qu'il est atteignable, et le nul réel d'une série temporelle est une distribution. 3 exercices | [#30657](https://github.com/jsboige/CoursIA/issues/30657) |
 
 ### Strate 4 (suite) — la théorie fondatrice hors LLM (cross-substrat, MDL, $\epsilon$-machine)
 
@@ -321,6 +322,23 @@ Les grains de **distillation externe** (veille → notebook) s'ajoutent aux stra
 ![Calcul analogique — quatre combinaisons par superposition](assets/readme/ict40-analogcombos.png)
 
 *Figure extraite de `ICT-05c-AnalogCognitionWaves-Python.ipynb` (cellule 21, output 0) — la somme de deux ondes de contexte (ordre × mode) produit quatre patrons tous distincts : l'intersection de contraintes est calculée par la physique de la superposition, en une opération parallèle, sans re-câblage synaptique. Limitation illustrative assumée : deux ondes planes jouet, pas la base de fonctions spatio-temporelles complète du préprint.*
+
+#### Ruffini (2007), arXiv:0704.1147 — les résonances, état mesuré
+
+Le manifeste de Ruffini n'apporte aucune preuve : c'est un programme de questions. La série le distille en claims mesurables (issue [#30657](https://github.com/jsboige/CoursIA/issues/30657)), un par résonance. Le tableau ci-dessous reprend les dix résonances relevées à l'ouverture de l'issue et remplace, là où un carnet existe, l'état supposé par l'état **mesuré**.
+
+| # | Ce que dit le texte | Organe du dépôt | État |
+|---|---|---|---|
+| R1 | K n'est pas calculable ; un compresseur n'en donne qu'une borne supérieure ; π a une entropie de Shannon maximale et un programme court | [`Compression-06`](../../InformationCalcul/Compression/Compression-06-MDL-Kolmogorov-Python.ipynb) (§3 : cinq chaînes, trois compresseurs, π par la formule de Machin) | **couvert** — le point BBP de Ruffini y est déjà mesuré |
+| R2 | Le code en deux parties ; « la valeur d'une théorie scientifique » tient à sa compression (§1.7) | `ict/mdl.py` (`two_part_code`, `kt_codelength`), `ict/compression.py` (contraste shuffle) | **couvert** |
+| R3 | Le cerveau est une « pattern lock loop machine » : il se verrouille sur les régularités du flux | `ict/epsilon_machine.py` (ICT-17), `ict/free_energy.py` (ICT-14) | **partiel** — des modèles qui compriment, aucun agent mesuré contre la limite |
+| R4 | « Pain may be equated to poor modeling » ; le flux d'alerte porte « the uncaptured complexity » (§2.2) | `ict/free_energy.py`, `ict/valence.py`, [ICT-14c](ICT-14c-DouleurComplexiteNonCapturee-Python.ipynb) | **mesuré — non concluant** : le protocole pré-enregistré déclare son instrument non informatif et mesure les trois causes du refus |
+| R5 | Le sujet « will tend to select the simplest explanation » : main de caoutchouc, illusion de Pinocchio (§2.1) | `ict/self_model_minimal.py`, `ict/attention_schema.py` | **absent** — aucun banc de sélection entre modèles concurrents (C4 de #30657, à servir) |
+| R6 | Musique et humour : « we are addicted to pattern catching » (§2.5) | ICT-35, 35b, 35c, 35d | **partiel** — l'humour est mesuré, pas comme plaisir de compression |
+| R7 | « Can we make a chaotic system capable of "tuning" to patterns? » (§2.7) | `ict/analog_waves.py` (ICT-05c), `ict/kuramoto_boundary.py`, `lentilles/ICT-36f-FLens-SpecParam-Python.ipynb` | **partiel** — oscillateurs et ondes mesurés, pas la convergence vers un motif |
+| R8 | Gödel et les énoncés incompressibles (§1.4) ; machines de Turing dans les systèmes dynamiques (§1.5) ; règle 110 et algorithmes génétiques (§1.6) | `Complexity-08` (règle 30 / 110), `Complexity-08c` (Gödel), `Complexity-08d` (Busy Beaver), `ict/life.py`, ICT-48 | **couvert sauf l'AG** — l'esquisse de §1.6 n'est implémentée nulle part |
+| R9 | Le temps, « abstraction atteinte par les changements des choses » ; problème de Tait ; flèche du temps « from simple to complex » (§4.1, §4.4) | `ict/time_arrow.py` (ICT-18), ICT-18b, ICT-46 ; `Compression-10` | **en cours** — le problème de Tait a son carnet dans la série Compression (`Compression-10`) ; la flèche du temps n'est pas encore relue en compression (C2 de #30657) |
+| R10 | « The universe is just a number » ; la réalité comme sous-produit du traitement de l'information ; mécaniques statistique et quantique = travail sur information partielle (§4.5-4.7) | `ICT-MUH-FibreTegmark`, `ict/hoffman_interface_toy.py`, `ict/mixed_state.py` | **cité, non mesurable ici** |
 
 ### Strates 6 et 7
 
