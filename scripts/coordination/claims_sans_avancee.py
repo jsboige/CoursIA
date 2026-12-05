@@ -65,6 +65,11 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Callable
 
+try:
+    import service_effectif
+except ImportError:  # importe en paquet : coordination.claims_sans_avancee
+    from coordination import service_effectif
+
 RACINE = Path(__file__).resolve().parents[2]
 DEPOT = "jsboige/CoursIA"
 
@@ -88,9 +93,9 @@ PREFIXES_PRESERVATION = ("backup/", "preserve/")
 
 _LANE_TRAILER = re.compile(r"(?im)^\s*Lane\s*:\s*(\S+)")
 _LANE_GRAIN = re.compile(r"(?im)^\s*Grain\s*:.*?\blane\s+([^\s,;)\]]+)")
+#: Titre seul : encore lu par ``branches_parquees``. La reference fermante du
+#: corps ne vit plus ici -- elle est le canon ``service_effectif.CORPS_RE``.
 _ISSUE_TITRE = re.compile(r"#(\d{1,7})")
-_ISSUE_FERMETURE = re.compile(
-    r"(?i)\b(?:closes|fixes|resolves|part\s+of)\s*:?\s*#(\d{1,7})")
 _ISSUE_LIBRE = re.compile(r"(?<!\d)(\d{4,5})(?!\d)")
 
 Run = Callable[[list[str], int], str]
@@ -351,13 +356,16 @@ def lire_references_pr(numeros: list[int], run: Run = run_defaut, depot: str = D
 # --- section claims : analyse (pure) -----------------------------------------
 
 def issues_citees(pr: dict) -> set[int]:
-    """Les numeros d'issue qu'une PR cite (titre large, corps fermant)."""
-    vus: set[int] = set()
-    for m in _ISSUE_TITRE.finditer(pr.get("title") or ""):
-        vus.add(int(m.group(1)))
-    for m in _ISSUE_FERMETURE.finditer(pr.get("body") or ""):
-        vus.add(int(m.group(1)))
-    return vus
+    """Les numeros d'issue qu'une PR avance -- le canon de ``service_effectif``
+    (#29540, T1) : ``#N`` du titre, reference fermante ou ``Part of`` du corps,
+    liens de fermeture GitHub.
+
+    Jusqu'a T1, la lecture locale ne reconnaissait que ``closes|fixes|resolves``
+    (ni ``closed``/``fixed``/``resolved``, ni ``closingIssuesReferences``) : une
+    PR de la forme sure de ``git-workflow.md`` pouvait donc ne compter pour
+    aucune avancee. Le canon elargit, et c'est l'effet voulu du mandat du 18/11.
+    """
+    return service_effectif.cibles_de_pr(pr)
 
 
 def _attribution_pr(corps: str, lane: str) -> str:
