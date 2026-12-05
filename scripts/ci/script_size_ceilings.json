@@ -135,6 +135,10 @@
     "scripts/coordination/gh_bulk.py": {
       "lines": 243,
       "note": "Lectures groupees gh du tapis (#22983, tranche T1 de #26364) : la tranche T1 annonce un plafond de 230 lignes, verifie par un test -- il etait ecrit dans l'issue et mesure nulle part. Epingle ici a la taille mesuree le 04/12 (`wc -l` sur origin/main, tete 9dbcc4f355b) : 243 lignes, cible 230 que le cliquet doit faire BAISSER. Le module voisin `scripts/coordination/tapis_rapide.py` (495 lignes pour un plafond de 480) n'est PAS epingle dans cette PR : #30504 (`fix/30488-plafond-epic`) est ouverte sur ce fichier et le ramene a environ 493 lignes ; l'epingler a 495 des maintenant la rendrait rouge sur la regle de taille exacte. Celui qui fait atterrir #30504 epingle `tapis_rapide.py` a sa taille post-merge, puis les deux modules descendent sous 230 et 480."
+    },
+    "scripts/notebook_tools/check_python_orphans.py": {
+      "lines": 826,
+      "note": "Orphelins Python des carnets : epingle au passage du plafond des scripts neufs (800). Releve du 05/12 dans cette PR (#30523, #29128) : +51 lignes -- 775 -> 826. Les deux regles manquantes tiennent en deux constantes regex commentees (`_IDIOMES_CHARGEMENT_HORS_PYTHON`, `_LITTERAL_PY_TEXTE`), en deux raccords (la cellule non-Python dans `_chargements_de_sources`, le repertoire `data/` traite comme support dans `analyser`) et en les deux blocs de docstring qui les documentent. Epinglage plutot que scission dans la PR qui livre l'instrument : la scission sortirait le moteur de resolution du module, ce qui n'est pas une tranche de ce correctif et ferait diverger l'instrument livre de l'instrument mesure. La taille mesuree est epinglee, le plafond ne fait que retrecir."
     }
   },
   "known_large": [
