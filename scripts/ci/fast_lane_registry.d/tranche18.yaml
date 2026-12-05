@@ -18,7 +18,7 @@ guards:
     name: "docs-index-guard"
     argv: ["python", "scripts/ci/check_docs_index.py"]
     source: "native"
-    paths: ["docs/**", "scripts/ci/check_docs_index.py", "scripts/tests/test_check_docs_index.py", "scripts/ci/fast_lane.py", "scripts/ci/fast_lane_registry.py"]
+    paths: ["docs/**", "scripts/ci/check_docs_index.py", "scripts/tests/test_check_docs_index.py", "scripts/ci/fast_lane.py", "scripts/ci/fast_lane_registry.py", "scripts/ci/fast_lane_registry.d/**"]
     blocking: true
     absorbed: true
   -

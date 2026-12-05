@@ -304,8 +304,6 @@ fonction EXPLORER-GRAPHE(probleme) retourne une solution, ou echec
     seulement si ils ne sont ni dans la frontiere, ni dans l'ensemble explores.
 ```
 
-<img src="./images/img_008.png" alt="Regions de l'espace d'exploration : partie exploree, frontiere (en tirets) et region inconnue" style="display:block; margin:4px auto 0; max-height:70px; width:auto; max-width:100%; object-fit:contain;">
-
 ---
 
 # Infrastructure: États vs Noeuds
@@ -490,8 +488,6 @@ fonction EPL-Recursive(noeud, probleme, limite) retourne une solution, ou echec/
     si arret_rencontre? alors retourner coupure sinon retourner echec
 ```
 
-<img src="./images/img_015.png" alt="Exploration en profondeur limitee sur un graphe : le developpement s'arrete a la limite fixee" style="display:block; margin:4px auto 0; max-height:65px; width:auto; max-width:100%; object-fit:contain;">
-
 ---
 
 <style scoped>
@@ -569,14 +565,7 @@ fonction Exploration-Iterative-Profondeur(probleme) retourne une solution, ou ec
 
 ## Comparaison des explorations non informées
 
-| Critere | Largeur d'abord | Coût uniforme | Profondeur d'abord | Profondeur limitée | Profondeur iterative | Bidirectionnelle |
-|--------|-----------------|---------------|--------------------|--------------------|-----------------------|------------------|
-| Complete? | Oui | Oui | Non | Oui (si l>=d) | Oui | Oui |
-| Temps | O(b^(d+1)) | O(b^(1+C*/epsilon)) | O(b^m) | O(b^l) | O(b^d) | O(b^(d/2)) |
-| Espace | O(b^(d+1)) | O(b^(1+C*/epsilon)) | O(b^m) | O(b^l) | O(b^d) | O(b^(d/2)) |
-| Optimal? | Oui (coût=1) | Oui | Non | Non | Oui (coût=1) | Oui |
-
-<img src="./images/img_018.png" alt="Diagramme de regions de l'espace d'exploration : resume compare des strategies non informees" style="display:block; margin:4px auto 0; width:auto; max-width:100%; object-fit:contain; max-height:16vh;" />
+<img src="./images/img_018.png" alt="Tableau de comparaison des strategies d'exploration non informee, extrait de la diapositive de reference : completude, temps, espace et optimalite par strategie (largeur d'abord, cout uniforme, profondeur d'abord, profondeur limitee, profondeur iterative, bidirectionnelle)" style="display:block; margin:4px auto 0; width:850px; height:auto; max-width:100%; object-fit:contain;" />
 
 
 ---
@@ -822,7 +811,7 @@ retourne maximum local
 
 # Exploration par recuit simulé (SA)
 
-<img src="./images/img_027.png" style="position:absolute; top:120px; right:30px; width:120px;" alt="Courbes temperature SA" />
+<img src="./images/img_027.png" style="position:absolute; top:66px; right:30px; width:120px;" alt="Courbes temperature SA" />
 
 ## Idee : echapper aux maxima locaux
 
@@ -843,8 +832,6 @@ boucle t -> infini
 
 - T diminue doucement -> proba optimum global -> 1
 - Utilise dans circuits, ordonnancement (ex: carton de babioles)
-
-<img src="./images/img_029.png" alt="Un carton de babioles : exemple d'ordonnancement traite par recuit simule" style="display:block; margin:4px auto 0; max-height:80px; width:auto; max-width:100%; object-fit:contain;">
 
 ---
 
@@ -867,6 +854,13 @@ boucle t -> infini
 
 # Algorithmes génétiques (GAs)
 
+<style scoped>
+.slidev-layout { font-size: 0.85em; }
+h2 { font-size: 0.85em !important; margin-top: 0.2em !important; margin-bottom: 0 !important; }
+.slidev-layout ul { margin-top: 0 !important; margin-bottom: 0.1em !important; }
+.slidev-layout .slidev-code, .slidev-layout pre { font-size: 0.9em !important; line-height: 1.3 !important; }
+</style>
+
 ## Variante faisceau stochastique
 
 - Successeurs = combinaisons (approx reproduction)
@@ -880,10 +874,23 @@ boucle t -> infini
 ## Code
 
 ```
-algorithme génétique (selection, reproduction, mutation, retour meilleur individu)
-```
+fonction ALGORITHME-GENETIQUE(population, FN-ADAPTATION) retourne un individu
+  repeter
+    nouvelle_population <- ensemble vide
+    pour i = 1 jusqu'a TAILLE(population) faire
+      x <- SELECTION-ALEATOIRE(population, FN-ADAPTATION)
+      y <- SELECTION-ALEATOIRE(population, FN-ADAPTATION)
+      enfant <- REPRODUCTION(x, y)
+      si (petite probabilite aleatoire) alors enfant <- MUTATION(enfant)
+      ajouter enfant a nouvelle_population
+    population <- nouvelle_population
+  jusqu'a ce qu'un individu soit suffisamment adapte, ou que suffisamment de temps se soit ecoule
+  retourner le meilleur individu de population selon FN-ADAPTATION
 
-<img src="./images/img_030.png" alt="Figure illustrant les algorithmes genetiques : population d'individus et generations successives" style="display:block; margin:4px auto 0; max-height:100px; width:auto; max-width:100%; object-fit:contain;">
+fonction REPRODUCTION(x, y) retourne un individu
+  n <- LONGUEUR(x); c <- nombre aleatoire compris entre 1 et n
+  retourner AJOUTER(SOUS-CHAINE(x, 1, c), SOUS-CHAINE(y, c+1, n))
+```
 
 ---
 
@@ -893,7 +900,12 @@ algorithme génétique (selection, reproduction, mutation, retour meilleur indiv
    À 190px : img_031 680x210 -> 615px de large, img_032 721x223 -> 614px ;
    +150px de colonne libellé +12px de gap = ~777px de rangée. À 230px, le bloc
    « Phénotype » était éjecté sous le canvas (commit 72c10a3e). Ne pas remonter
-   sans re-mesurer l'encre au bas de la diapo (scanner slidev_overflow). */
+   sans re-mesurer l'encre au bas de la diapo (scanner slidev_overflow).
+   2026-12-04 : img_031 remplacée par fig_ga_pipeline.svg (960x300, ratio 3,20
+   contre 3,24) -> 480px de large à 150px de haut, soit 6px de moins que les
+   486px de img_031 : la rangée « Génétique » passe de 648 à 642px, sous les
+   777px mesurés. Emprise au DOM (?clicks=99, viewport 1400) : image en
+   (210 ; 75,7) 480x150, bord droit a 690px du canvas. */
 .slidev-layout img { height: 150px !important; width: auto !important; }
 /* Trois figures depuis l'ajout de « Le but » : 190px etait mesure pour DEUX
    (380px de figures). A trois, 160+160+110 = 430px tient le canvas a 720px ;
@@ -909,7 +921,7 @@ h2 { margin-top: 0.2em !important; margin-bottom: 0.1em !important; }
 
 <div style="display:grid; grid-template-columns:150px 1fr; gap:12px; align-items:center; margin:2px 0;">
 <span style="font-weight:600; font-size:1.15em;">Génétique</span>
-<img src="./images/img_031.png" alt="Algorithme génétique: population, fitness, sélection, crossover, mutation" />
+<img src="./images/fig_ga_pipeline.svg" alt="Algorithme génétique: population, fitness, sélection, crossover, mutation" />
 </div>
 
 <div style="display:grid; grid-template-columns:150px 1fr; gap:12px; align-items:center; margin:2px 0;">
@@ -977,6 +989,18 @@ layout: section
 
 # Exploration avec actions non déterministes
 
+<style scoped>
+/* La figure de l'aspirateur (345x286) occupe le coin bas-droit a partir de
+   x = 615 px et y = 246 px du canvas 980x552 (mesure au DOM, ?clicks=99).
+   Les listes restent a gauche de cette emprise : sans cette largeur max, la
+   fin de la puce « Solutions cycliques ... » passait sous l'image. Defaut
+   preexistant, vu a la verification visuelle du remplacement de l'image.
+   L'arbre ET-OU est un SVG de 690x570 (#30396) : sa boite d'affichage est
+   figee a 345x286, celle du media remplace — l'asset est le double de
+   l'affichage, et l'emprise ne bouge pas. */
+.slidev-layout ul { max-width: 560px; }
+</style>
+
 ## Cf. cours précédent → utilité des percepts
 
 - Solution != séquence → plan contingent ou stratégie
@@ -991,9 +1015,7 @@ layout: section
 
 - Où l'action de déplacement peut échouer
 
-<img src="./images/img_pptx_52_aspirateur.png" alt="Monde de l'aspirateur a deux pieces : les emplacements et la salete forment les etats accessibles a l'agent" style="display:block; margin:4px auto 0; max-height:90px; width:auto; max-width:100%; object-fit:contain;">
-
-<img src="./images/img_034.png" style="position:absolute; bottom:20px; right:20px; max-height:45vh;" alt="Arbre ET-OU aspirateur glissant" />
+<img src="./images/fig_andor_aspirateur.svg" style="position:absolute; bottom:20px; right:20px; width:345px; height:286px;" alt="Arbre ET-OU aspirateur glissant" />
 
 ---
 
@@ -1362,6 +1384,9 @@ Go, Échecs (AlphaZero), planification en jeux partiellement observables.
 .slidev-layout { font-size: 0.85em; }
 </style>
 
+<div style="display:grid; grid-template-columns:1fr auto; gap:0 10px; align-items:center;">
+<div>
+
 ## Jeux stochastiques
 
 - Presence d'aléatoire (des, cartes)
@@ -1370,6 +1395,17 @@ Go, Échecs (AlphaZero), planification en jeux partiellement observables.
   - `EU(n) = Σ P(résultat) × Minimax(résultat)`
 - Ex : Backgammon, Monopoly, jeux de cartes
 
+</div>
+<div>
+
+<img src="./images/img_043.png" alt="Arbre de jeu avec noeuds MAX, CHANCE et MIN : les noeuds chance intercalent le hasard dans l'arbre minimax" style="max-height:150px; width:auto; max-width:100%; object-fit:contain;">
+
+</div>
+</div>
+
+<div style="display:grid; grid-template-columns:1fr auto; gap:0 10px; align-items:center;">
+<div>
+
 ## Jeux partiellement observables
 
 - **Information cachee** : cartes adverses, positions non révélées
@@ -1377,15 +1413,18 @@ Go, Échecs (AlphaZero), planification en jeux partiellement observables.
 - Décision optimale : maximiser l'utilité **moyennée sur la croyance**
 - Ex : Poker, Bridge, jeux de guerre à brouillard de guerre
 
+</div>
+<div>
+
+<img src="./images/img_044.png" alt="Arbre de jeu aux echecs partiellement observable : apres le coup Kc3, issues OK ou Illegal, puis Rc3 et Check" style="max-height:190px; width:auto; max-width:100%; object-fit:contain;">
+
+</div>
+</div>
+
 ## Defis
 
 - **Explosion combinatoire** des états de croyance
 - Approches modernes : **CFR** (Counterfactual Regret Minimization, Libratus/Pluribus au poker)
-
-<div style="display:grid; grid-template-columns:repeat(2,1fr); gap:6px; align-items:center; margin-top:8px;">
-  <img src="./images/img_043.png" alt="StarCraft II : jeu strategique temps reel partiellement observable, cas d'ecole d'AlphaStar" style="max-height:110px; width:auto; max-width:100%; margin:0 auto; object-fit:contain;">
-  <img src="./images/img_044.png" alt="Jeu complexe multi-agents : l'explosion combinatoire des etats empeche l'exploration exhaustive" style="max-height:112px; width:auto; max-width:100%; margin:0 auto; object-fit:contain;">
-</div>
 
 ---
 

@@ -18,3 +18,15 @@ ivol-U,a92539de9b41bff5cf5963c12e5c062d044c425a,2026-10-06,2026-12-01,2026-11-30
 ivol-F,a92539de9b41bff5cf5963c12e5c062d044c425a,2026-10-06,2026-12-01,2026-11-30,39,-0.8937,-0.1009,-0.0395,0.031008,0.000601,5 bps de la valeur échangée
 btc-voltarget-v2,fa1d63e7071faed29bb2c048f04c9b0feaa1a8b7,2026-11-12,2026-12-01,2026-11-28,16,-7.4368,-0.9488,-0.1241,0.044639,0.001429,"modèle de frais par défaut de Lean pour ce courtier (Bitfinex crypto, IBKR equity)"
 lsh-lag,fd068a90ff9117e0b42634d6137c951690d23645,2026-10-09,2026-12-01,2026-11-30,35,-3.2242,-0.6264,-0.2005,0.28961,0.00116,modèle de frais par défaut de Lean pour ce courtier
+mhm676,bb7d7b61c5a48158d314693253c33b94a300cd35,2026-10-05,2026-12-01,2026-12-01,40,-0.6999,-0.1933,-0.1134,0.073549,0.000274,modèle de frais par défaut de Lean pour ce courtier
+tw-pit,793d624e6ed49eac9d9d2f39223580027f9693db,2026-10-06,2026-12-01,2026-12-01,39,-0.1991,-0.0539,-0.0636,0.031807,0.00018,modèle de frais par défaut de Lean pour ce courtier
+short-intl-v2,fa1d63e7071faed29bb2c048f04c9b0feaa1a8b7,2026-11-12,2026-12-01,2026-12-01,12,-1.5792,-0.0928,-0.0101,0.09005,0.000842,"modèle de frais par défaut de Lean, sans courtier déclaré (frais IBKR sur les actions)"
+fs774,f2027d3287e332d129b1f7cee1901a4e7fcdb43f,2026-10-04,2026-12-01,2026-12-01,40,-1.7157,-0.4046,-0.1331,0.095584,0.001219,modèle de frais par défaut de Lean pour ce courtier
+splits-lo,1fef19f77483a5fb0dab02681aeda7b6d9ed1a4c,2026-10-05,2026-12-01,2026-12-01,40,-1.301,-0.4164,-0.1024,0.114331,0.023129,modèle de frais par défaut de Lean pour ce courtier
+levetf-base,f1a93779396b77398ed23ad8a02678acd786adfd,2026-10-10,2026-12-01,2026-12-01,35,-2.7575,-0.9639,-0.4537,0.17461,0.000258,modèle de frais par défaut de Lean pour ce courtier
+levetf-postfix,51f26ad1bcbf9bcc325ca86a92fbc83662a3bfeb,2026-10-27,2026-12-01,2026-12-01,24,-4.0029,-0.9922,-0.4011,0.385768,0.000375,modèle de frais par défaut de Lean pour ce courtier
+x775-lev1,6d5c3af5d01be01f0b8b5b8960641fcb3b09505b,2026-11-20,2026-12-01,2026-12-01,6,-5.9048,-0.4705,-0.0197,0.409108,0.000304,"barème de frais actions US intégré à Lean, multiplicateur fee_mult à 1"
+etf-rotation,cacfaf9e34f7ff99b68e928b418b72d6aeda44bb,2026-12-01,2026-12-04,2026-12-03,3,0.8104,0.0794,-0.0019,0.333333,0.001,"10 bps de la valeur échangée, ligne d'attente comprise (frais courants des ETF déjà dans les cours)"
+emu-small-h1,2bd8581a90c0ba115b2e223dde3823296e7cc48c,2026-12-01,2026-12-04,2026-12-03,3,11.8854,41.3514,-0.0025,0.333333,0.0025,"25 bps de la valeur échangée, ligne d'attente comprise"
+emu-small-h2,2bd8581a90c0ba115b2e223dde3823296e7cc48c,2026-12-01,2026-12-04,2026-12-03,3,11.8854,41.3514,-0.0025,0.333333,0.0025,"25 bps de la valeur échangée, ligne d'attente comprise"
+emu-small-h3,2bd8581a90c0ba115b2e223dde3823296e7cc48c,2026-12-01,2026-12-04,2026-12-03,3,13.8233,86.37,-0.0025,0.333333,0.0025,"25 bps de la valeur échangée, ligne d'attente comprise"
