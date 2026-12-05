@@ -325,11 +325,12 @@ Le [carnet Python](GameTheory-04h-Routing-PriceOfAnarchy-Python.ipynb) et son [j
 | 16h | [Coopération LLM](GameTheory-16h-Cooperation-LLM-Python.ipynb) · [C#](GameTheory-16h-Cooperation-LLM-CSharp.ipynb) · [Rust](GameTheory-16h-Cooperation-LLM-Rust.ipynb) | Populations hétérogènes d'agents de langage au dilemme du prisonnier itéré : protocole multi-seed pré-enregistré (5 graines), politiques TFT scriptées, modèle nul uniforme, contrôle négatif `always_defect`, verdict H0/H1 par hétérogénéité (Vallinder–Hughes 2024, Payne–Alloui–Cros 2025) | Python / C# / Rust | Recherche |
 | 16i | [Appariage stable & stratégie](GameTheory-16i-Appariage-Stable-Gale-Shapley-Python.ipynb) · [C#](GameTheory-16i-Appariage-Stable-Gale-Shapley-CSharp.ipynb) · [Rust](GameTheory-16i-Appariage-Stable-Gale-Shapley-Rust.ipynb) | Gale–Shapley, certificat de stabilité, deux instances et énumération bornée des déclarations ; les mesures ne généralisent pas les théorèmes | Python / C# / Rust | Licence |
 | 16k | [Théorie des enchères](GameTheory-16k-Theorie-des-Encheres-Myerson-Python.ipynb) | Le prix mesuré de l'information : vrais-facité de Vickrey, réserve optimale de Myerson, saut de revenu et équivalence de revenu | Python | Recherche |
-| 16m | [Appariement calibré sur Parcoursup](GameTheory-16m-Appariement-Parcoursup-Python.ipynb) | Compagnon de 16i : acceptation différée **avec quotas** calibrée sur les agrégats Parcoursup 2025 (Toulouse / Droit, 21 formations) ; les préférences individuelles sont **synthétiques** (les agrégats n'en contiennent aucune) et le taux simulé est confronté à l'observé — l'écart est le résultat | Python | Recherche |
 
 **Parité de 16c — dimension paiement** : [Python](GameTheory-16c-Extraction-de-Revenu-DSIC-IR-Python.ipynb) · [C#](GameTheory-16c-Extraction-de-Revenu-DSIC-IR-CSharp.ipynb). Énumération native des 4 096 mécanismes et comparaison des contraintes locales explicites, sans solveur externe.
 
 16d a rejoint la [sous-série Coalitions](Coalitions/README.md) (carnet 03) : l'échange de reins est un mécanisme d'appariement — de la famille de Kuhn-Munkres, carnets 04 et 05 — et non un mécanisme de révélation.
+
+16m a rejoint la [sous-série SocialChoice](SocialChoice/README.md) (carnet ChoixSocial-13) : l'acceptation différée **avec quotas** de Gale-Shapley est de la famille de l'appariement stable (carnet ChoixSocial-02), c'est la sous-série qui en porte le capstone 21 qui l'accueille.
 
 **Parité de 16k — enchères** : [Python](GameTheory-16k-Theorie-des-Encheres-Myerson-Python.ipynb) · [C#](GameTheory-16k-Theorie-des-Encheres-Myerson-CSharp.ipynb). Les simulations NumPy et BCL .NET conservent les mêmes budgets ; leurs générateurs pseudo-aléatoires et trajectoires diffèrent.
 
