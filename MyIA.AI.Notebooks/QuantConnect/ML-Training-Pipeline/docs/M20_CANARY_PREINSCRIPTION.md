@@ -17,7 +17,7 @@ de prévision du rendement mensuel des six poches, contre le momentum 13612W **e
 contre la persistance.
 
 **Attente a priori honnête** : la famille a mesuré **NO BEATS hors biais** sur le
-terrain ETF quotidien en euros (M4, #12695 : 9/9 cellules négatives hors biais ;
+terrain ETF quotidien en euros (M4, #12695 : toutes les cellules négatives hors biais ;
 M15 réfuté 3/3). L'attente a priori est donc **INCONCLUSIVE ou NO BEATS**. Un BEATS
 sur une graine seule est un signal d'alerte, pas un verdict (§C : conjonction
 2σ + DM).
