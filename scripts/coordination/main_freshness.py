@@ -211,9 +211,11 @@ ORGANES = (
     "scripts/coordination/tapis_voie_leger.py",
 
     # Les PERIPHERIES du tirage : le parcage, la journalisation, les
-    # campagnes gelees, la garde elle-meme et le tapis lourd.
+    # campagnes gelees, la jambe « worktrees nommes » (#23500 remede 2), la
+    # garde elle-meme et le tapis lourd.
     "scripts/coordination/frozen_campaigns.py",
     "scripts/coordination/main_freshness.py",
+    "scripts/coordination/named_worktrees.py",
     "scripts/coordination/origami_parking.py",
     "scripts/coordination/tirage_journal.py",
     "scripts/pick_idle_grain.py",
