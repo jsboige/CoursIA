@@ -56,7 +56,7 @@ Paramètres **scellés** (défauts des organes, sauf mention) :
 | horizon de prédiction | `lead = 1` pour les deux modèles | même horizon : comparable |
 | lissage de vitesse | `alpha = 0.25` | défaut de `predict_source` |
 | lissage de précision | `alpha_prec = 0.3` | défaut d'`adaptive_precision` |
-| graines | `0, 1, 7, 42, 99` | convention maison, cinq courses par cellule (6 cellules = 30 courses) |
+| graines | `0, 1, 7, 42, 99` | convention maison, cinq courses par case (six cases = trente courses) |
 
 **Les deux grandeurs appariées, par pas `t ≥ burn`.**
 
