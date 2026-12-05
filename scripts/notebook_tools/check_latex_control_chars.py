@@ -91,14 +91,23 @@ QUEUES = {
     "t": {"heta", "imes", "ext", "op", "au", "ilde", "o",
           "frac", "anh", "exttt", "ag", "an"},
     "n": {"eg", "abla", "otin", "ewline", "eq", "e", "u"},
-    "r": {"ightarrow", "angle", "ho", "floor", "ight"},
+    # #30308, corpus census 2026-12-04: \rceil 73, \rvert 67,
+    # \rVert 63 occurrences.
+    "r": {"ightarrow", "angle", "ho", "floor", "ight",
+          "ceil", "vert", "Vert"},
     "f": {"orall", "rac", "rown", "lat"},
     "v": {"ee", "dash", "arphi", "ec", "ert", "arnothing", "arepsilon"},
-    "b": {"eta", "egin", "igcup", "ot", "ar", "inom"},
+    # #30308, corpus census 2026-12-04: \big 441, \bmod 106,
+    # \bigr 62, \bigl 61,
+    # \boxed 41, \bigcap 31 occurrences.
+    "b": {"eta", "egin", "igcup", "ot", "ar", "inom",
+          "ig", "mod", "igr", "igl", "oxed", "igcap"},
+    # #30308, corpus census 2026-12-04: \arg 47 occurrences.
     "a": {"pprox", "lpha", "ngle", "leph", "st", "top",
-          "rccos", "rcsin", "rctan", "rray", "malg"},
+          "rccos", "rcsin", "rctan", "rray", "malg", "rg"},
 }
-MAXQ = 10
+# Derive the bound so every declared queue remains reachable.
+MAXQ = max(len(queue) for queues in QUEUES.values() for queue in queues)
 EXCLUDED_DIRS = ("/_archive/", "/.ipynb_checkpoints/", "/.lake/")
 EXCLUDED_SUFFIX = "_output.ipynb"
 
@@ -223,10 +232,10 @@ def find_defects(source) -> list[dict]:
             # The measured form is `<controle> + LF + queue`: the newline
             # sits BETWEEN the control character and its queue, so it is
             # skipped before matching (12 of the 16 sites on ANALYSE-05
-            # carry `VT + LF + arepsilon`, i.e. `\varepsilon`). One extra
-            # character is taken so that skipping the LF does not eat the
+            # carry `VT + LF + arepsilon`, i.e. `\varepsilon`). The slice
+            # reserves one character for the optional LF and one for the
             # word-boundary lookahead -- `arepsilonXYZ` must stay unmatched.
-            after = seg[k + 1 : k + 2 + MAXQ]
+            after = seg[k + 1 : k + 3 + MAXQ]
             if after[:1] == "\n":
                 after = after[1:]
             queue = _match_queue(after, first)
