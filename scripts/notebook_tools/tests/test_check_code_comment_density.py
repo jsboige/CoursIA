@@ -384,3 +384,104 @@ def test_py_degraded_propagates_to_compare_rows(tmp_path):
     rows = compare(base, None, pairs, cwd=tmp_path)
     assert rows, "aucun carnet vu par le garde"
     assert rows[0]["py_degraded"] == 1, rows[0]
+
+
+# ---------------------------------------------------------------------------
+# Base sans noyau (kernelspec vide) : la PR qui dote le carnet ne doit pas
+# lire sa dette heritee comme un apport (mesure du 04/12, PR #30478).
+# ---------------------------------------------------------------------------
+
+def _write_raw(path, nb):
+    path.write_text(json.dumps(nb), encoding="utf-8")
+
+
+def _kernelless(src):
+    nb = _nb([src])
+    nb["metadata"]["kernelspec"] = {"name": "", "display_name": ""}
+    return nb
+
+
+def _py_45_uncommented():
+    return "\n".join(["import math"] +
+                     [f"v{i} = math.sqrt({i}) + {i} * 2"
+                      for i in range(44)]) + "\n"
+
+
+def test_kernelless_base_measured_under_head_language(tmp_path):
+    """Base sans noyau, tete identique sous noyau python3 : ALREADY_BELOW.
+
+    Defaut mesure (04/12, PR #30478) : `kernel_language` rend None sur un
+    kernelspec vide, toutes les cellules de la base tombent en
+    `unknown_language_cells`, `code_lines == 0`, et la tete se lit « code
+    introduit sous le seuil (base sans code) » -> RED. La PR ne touchait
+    pourtant que le bloc `metadata` ; la dette, elle, etait deja la.
+    """
+    src = _py_45_uncommented()
+    _git(tmp_path, "init", "-q")
+    _write_raw(tmp_path / "carnet.ipynb", _kernelless(src))
+    _git(tmp_path, "add", "-A")
+    _git(tmp_path, "commit", "-qm", "base sans noyau")
+    _write_nb(tmp_path / "carnet.ipynb", src)
+    _git(tmp_path, "add", "-A")
+    _git(tmp_path, "commit", "-qm", "noyau pose")
+
+    base = resolve_base("HEAD~1", cwd=tmp_path)
+    pairs = diff_notebooks(base, "HEAD", cwd=tmp_path)
+    rows = compare(base, None, pairs, cwd=tmp_path)
+    assert rows, "aucun carnet vu par le garde"
+    row = rows[0]
+    assert row["verdict"] == "ALREADY_BELOW", row
+    assert row["base"]["code_lines"] >= 40, row
+    assert row["base"]["density"] == 0, row
+    assert row["base_measured_with"] == "python", row
+
+
+def test_prose_base_without_code_stays_red(tmp_path):
+    """Base de prose (aucune cellule code) : le hint ne s'applique pas.
+
+    Le carnet introduit reellement du code ; il reste un ajout rouge, meme
+    quand la tete porte un noyau. Controle negatif du correctif.
+    """
+    prose = {"cells": [{"cell_type": "markdown", "metadata": {},
+                        "source": ["# Carnet de prose\n"]}],
+             "metadata": {"kernelspec": {"name": "", "display_name": ""}},
+             "nbformat": 4, "nbformat_minor": 5}
+    _git(tmp_path, "init", "-q")
+    _write_raw(tmp_path / "carnet.ipynb", prose)
+    _git(tmp_path, "add", "-A")
+    _git(tmp_path, "commit", "-qm", "prose")
+    _write_nb(tmp_path / "carnet.ipynb", _py_45_uncommented())
+    _git(tmp_path, "add", "-A")
+    _git(tmp_path, "commit", "-qm", "code ajoute")
+
+    base = resolve_base("HEAD~1", cwd=tmp_path)
+    pairs = diff_notebooks(base, "HEAD", cwd=tmp_path)
+    rows = compare(base, None, pairs, cwd=tmp_path)
+    assert rows, "aucun carnet vu par le garde"
+    assert rows[0]["verdict"] == "RED", rows[0]
+    assert rows[0]["base_measured_with"] is None, rows[0]
+
+
+def test_kernelless_head_is_not_judged(tmp_path):
+    """Tete et base sans noyau : rien n'est mesurable, rien n'est juge.
+
+    Le correctif ne devine pas la langue quand la tete elle-meme n'en donne
+    aucune : NOT_JUDGED, jamais un rouge fonde sur une langue supposee.
+    """
+    src = _py_45_uncommented()
+    _git(tmp_path, "init", "-q")
+    _write_raw(tmp_path / "carnet.ipynb", _kernelless(src))
+    _git(tmp_path, "add", "-A")
+    _git(tmp_path, "commit", "-qm", "base sans noyau")
+    _write_raw(tmp_path / "carnet.ipynb",
+               _kernelless(src + "# un commentaire de plus\n"))
+    _git(tmp_path, "add", "-A")
+    _git(tmp_path, "commit", "-qm", "tete sans noyau")
+
+    base = resolve_base("HEAD~1", cwd=tmp_path)
+    pairs = diff_notebooks(base, "HEAD", cwd=tmp_path)
+    rows = compare(base, None, pairs, cwd=tmp_path)
+    assert rows, "aucun carnet vu par le garde"
+    assert rows[0]["verdict"] == "NOT_JUDGED", rows[0]
+    assert rows[0]["base_measured_with"] is None, rows[0]
+
