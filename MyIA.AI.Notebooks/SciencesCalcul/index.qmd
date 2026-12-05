@@ -1,9 +1,9 @@
 ---
 title: "Sciences et calcul"
-subtitle: "Cinq portes d'entrée pour explorer, calculer et vérifier"
+subtitle: "Six portes d'entrée pour explorer, calculer et vérifier"
 ---
 
-Cette carte présente cinq entrées complémentaires. Choisissez une question plutôt qu'un outil : les séries restent à leur place et vous pouvez passer de l'une à l'autre selon vos besoins. Le [hub Sciences et calcul](../SciencesCalcul/README.md) rassemble leurs parcours.
+Cette carte présente six entrées complémentaires. Choisissez une question plutôt qu'un outil : les séries restent à leur place et vous pouvez passer de l'une à l'autre selon vos besoins. Le [hub Sciences et calcul](../SciencesCalcul/README.md) rassemble leurs parcours.
 
 ## Mathématiques
 
@@ -54,3 +54,13 @@ Cette carte présente cinq entrées complémentaires. Choisissez une question pl
 **Point d'entrée.** [Successions de CDD, recherche bornée](Droit/Droit-01-Successions-CDD-Recherche-Bornee-Python.ipynb) mesure la frontière de carence et la plus longue chaîne de contrats conformes, avec témoin, contrôle indépendant et contre-témoin. Pilote de la recette [#29888](https://github.com/jsboige/CoursIA/issues/29888).
 
 **Pour continuer.** La [série Droit](Droit/README.md) dit ses sources, ses licences et le statut de la recette ; [GameTheory-23](../GameTheory/GameTheory-23-Loopholes-Fiscaux-Lean-Python.ipynb) montre le geste complet — règles, recherche bornée, preuves — que la phase A du pilote reprendrait.
+
+## Géographie
+
+**Notions.** Projections et systèmes de référence : ce qu'une carte déforme (angles, aires, distances) quand elle pose une surface courbe sur un plan — et comment le mesurer.
+
+**Prérequis.** Python et géométrie élémentaire ; aucune connaissance cartographique préalable, le carnet introduit sur place les repères EPSG.
+
+**Point d'entrée.** [Projections et systèmes de référence](Geographie/SIG-01-Projections-Systemes-Reference-Python.ipynb) transforme des coordonnées entre WGS 84 et Lambert-93, mesure l'étirement des aires (conforme face à équivalente), l'écart géodésique/planaire à l'échelle de la France, et l'effet de la simplification du contour, sur des départements réels.
+
+**Pour continuer.** La [série Géographie](Geographie/README.md) dit ses sources (contours administratifs, licence ODbL), son plan de cinq carnets et son installation ; le jumeau C# (NetTopologySuite) sera évalué au carnet 2.
