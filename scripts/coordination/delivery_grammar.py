@@ -51,6 +51,15 @@ porte pas.
 from __future__ import annotations
 
 import re
+import sys
+from pathlib import Path
+
+# #13737 tranche 4 : le module est reloge dans scripts/coordination/ ; son
+# voisin `released_covers` doit rester importable quelle que soit la forme
+# d'entree (script, import nu, import paquet).
+_SCRIPTS_COORD_DIR = str(Path(__file__).resolve().parent)
+if _SCRIPTS_COORD_DIR not in sys.path:
+    sys.path.insert(0, _SCRIPTS_COORD_DIR)
 
 # --- Les formes de marqueur de livraison --------------------------------------
 #
