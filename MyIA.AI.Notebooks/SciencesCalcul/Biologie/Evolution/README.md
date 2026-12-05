@@ -113,6 +113,32 @@ Enfin, le carnet ne lit **aucune donnée biologique** : ni génome, ni protéine
 
 Ses exercices ouvrent trois pistes : la borne LZ78 sur un alphabet de trois lettres, l'indice quand le pool ne partage rien — où l'indice rejoint une longueur de description —, et la construction d'un ensemble sélectionné dont l'indice maximal reste plus faible que celui d'un ensemble aléatoire.
 
+### Autour de 04 : l'invariance, et le témoin négatif qu'elle fixe
+
+Le carnet 04 garde l'indice de la première feuille et change la nature des pièces : les symboles ne sont plus des lettres mais des résidus de masse connue — `G` à `57` Da, `A` à `71`, `S` à `87`, `V` à `99`, des daltons entiers pris comme convention du modèle. Donner une masse à un symbole ne change rien à l'algorithme, qui ne teste que l'égalité : renommer l'alphabet préserve l'indice et transporte les témoins. C'est un théorème, démontré dans le carnet.
+
+La vérification qui suit n'établit donc pas le théorème — elle contrôle que l'organe le respecte, et elle vaut par ce qu'elle fixe : un **témoin négatif**. Sur les `510` chaînes binaires de longueur au plus huit et les `1 092` chaînes ternaires de longueur au plus six, l'indice calculé sur l'alphabet renommé et l'indice calculé sur l'alphabet d'origine ne désaccordent jamais. Une évolution future de l'organe qui introduirait une dépendance au symbole lui-même — un ordre imposé sur l'alphabet, par exemple — tomberait au premier désaccord, là où les tests unitaires de l'organe, écrits sur des mots imposés, ne verraient rien : c'est ce que le carnet écrit. La borne est explicite : $n \le 8$ en binaire, $n \le 6$ en ternaire ; le théorème, lui, n'en a pas.
+
+### Autour de 04 : la masse est une projection, et l'ordre reste
+
+Ce que la masse ajoute n'est pas dans l'indice mais à côté : une seconde description du même objet, plus grossière. À longueur fixée sur quatre résidus, le nombre de masses distinctes croît moins vite que le nombre de séquences : `31` masses à $n = 4$ pour `256` séquences, `46` à $n = 5$ pour `1 024`, `64` à $n = 6$ pour `4 096`. La comparaison qui compte est celle des **compositions** : `84` compositions à $n = 6$, soit `C(9, 3)`, se répartissent sur `64` masses, et chaque collision rassemble sous une même valeur deux familles entières d'isomères.
+
+Si la masse suffisait à décrire l'objet, l'indice serait constant sur une classe. Il ne l'est pas. Sur la classe la plus peuplée de $n = 6$ (masse `470`, `210` membres), l'indice ne prend que deux valeurs : `4` pour `36` objets, `5` pour `174` — la masse contraint fortement, sans fixer. L'étendue maximale vaut `2` à $n = 6$ (masse `384`, `26` objets, indices `3` à `5`) et `3` à $n = 8$ sur trois résidus (masse `512`, `70` objets, indices `3` à `6`), et les témoins des deux extrêmes passent `validate_witness`.
+
+Le contre-témoin serre encore : trois paires de même longueur, même composition et même masse, dont seul l'ordre des fragments distingue les membres — `AGGAGG` (indice `3`) contre `GGGAAG` (`5`) à la masse `370`, `SVVSVV` (`3`) contre `VVVSSV` (`5`) à `570`, `ASASASAS` (`3`) contre `SSSASAAA` (`6`) à `632`. Sur l'ensemble des `4 096` séquences de longueur six, le `rho` de Spearman entre la masse et l'indice vaut `−0,0010` : la masse ne classe pas les objets par difficulté d'assemblage. La formulation compte — la masse n'est pas inutile, elle contraint ; elle ne **détermine pas** l'objet.
+
+### Ce que le carnet 04 n'établit pas
+
+La masse sommée n'est pas une masse moléculaire : la table additionne des masses de résidus, et une chaîne de $n$ résidus pèse cette somme plus une molécule d'eau, soit un écart constant d'environ `18` Da — non mesuré dans le carnet, et sans effet sur les classes. Écrire « masse `470` » comme une masse lue au spectromètre serait faux.
+
+L'alphabet chimique n'est pas modélisé : aucune réaction n'est simulée, ni énergétique, ni barrière d'activation, ni réseau métabolique. Les fragments sont des pièces que l'on colle, comme les lettres l'étaient ; ce que le carnet teste est la théorie de l'assemblage sur un alphabet pondéré, pas une chimie.
+
+Les vérifications sont bornées : invariance contrôlée exhaustivement jusqu'à $n = 8$ en binaire et $n = 6$ en ternaire, classes et isomères explorés jusqu'à $n = 8$ sur trois résidus et $n = 6$ sur quatre. Rien n'est extrapolé à des longueurs de protéines réelles.
+
+Rien n'est dit de l'abondance : le carnet énumère des objets possibles, pas ceux qui existent dans une cellule, et la question de la sélection — celle des feuilles 02 et 03 — n'y est pas reprise. L'isomérie y est combinatoire : des permutations de symboles, sans stéréochimie ni ramification, et la feuille ne prétend pas que ce sont des isomères au sens du chimiste. Enfin, aucune publication n'est citée : les mesures sont produites par l'organe du dépôt sur des objets générés.
+
+Ses exercices ouvrent trois pistes : l'effet de deux fragments de plus (`L` à `113`, `T` à `119`) sur le nombre de classes à la longueur quatre, l'étendue maximale à la longueur cinq sur `GASV` comparée à celle mesurée en section 4, et une troisième paire d'isomères de la masse `370` absente de la section 5, dont les deux membres diffèrent d'indice.
+
 ## Installation — pratique, tous niveaux
 
 Le carnet tourne sur le noyau `python3`, sans GPU, et il est déterministe : toutes les chaînes sont tirées avec une graine fixée, et chaque exécution rejoue les mêmes nombres. Comptez de trois à cinq minutes, dont `23,6` s pour la cellule qui calcule les indices exacts et vérifie la borne sur les `2 046` chaînes (durée de l'exécution committée ; elle varie d'une machine à l'autre).
@@ -125,6 +151,12 @@ jupyter lab MyIA.AI.Notebooks/SciencesCalcul/Biologie/Evolution/Evolution-01-The
 ```
 
 L'environnement commun aux sous-séries est décrit dans la section « Installation » de [Bio & Médecine](../README.md).
+
+Le carnet 04 tourne sur le même noyau `python3`, sans GPU, et il est déterministe : la table des masses est fixe et toutes les énumérations sont exhaustives, donc deux exécutions donnent les mêmes nombres. Comptez environ `71` s, dont `66,65` s pour la cellule qui explore la classe la plus peuplée et la classe d'étendue maximale (durée de l'exécution committée ; elle varie d'une machine à l'autre). Il importe le même organe, `ict.assembly_index`, résolu depuis le dossier du carnet comme depuis la racine du dépôt.
+
+```bash
+jupyter lab MyIA.AI.Notebooks/SciencesCalcul/Biologie/Evolution/Evolution-04-Alphabet-Chimique-Python.ipynb
+```
 
 ## Pour aller plus loin — Recherche
 
