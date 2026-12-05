@@ -172,7 +172,34 @@ jobs:
     # annees ; le diagnostic de #26337 y evaluait ~3 mois de pousse.
     # Le rendu reste sur `ubuntu-latest` (hosted, minutes gratuites) : le pool
     # auto-heberge ne tient pas 2846 documents.
-    timeout-minutes: 75
+    #
+    # Re-mesure du 04/12 (myia-po-2028:CoursIA, #26337) : la marge de 75 est
+    # CONSOMMEE. Deux jobs reussis, mesures de bout en bout dans leur log :
+    #   run 45340506900 (24/11, job 138265765580) -- 3037 documents, phase
+    #     `documents` 41:28, post-rendu 5:30, `Output created` a 46:58,
+    #     avant-rendu 2:02 => fin de job 49,47 min ;
+    #   run 47249165190 (04/12, job 144760120252, dernier deploiement,
+    #     02:07Z) -- 3371 documents, `documents` 58:34, post-rendu 10:56,
+    #     `Output created` a 69:30, avant-rendu 2:59 => fin de job
+    #     **73,12 min**, soit 1,9 min de marge. Zero deploiement depuis.
+    # Depuis ce dernier succes, les SEPT builds `push` demarres ont tous ete
+    # coupes dans la fenetre du plafond (75,07-75,28 min) : aucun
+    # deploiement. Le run 47308168311
+    # (job 144958189430) avait FINI son rendu -- 3383 documents, post-rendu
+    # 13:05, `Output created` a 72:36 -- et a ete tue 7 s plus tard, pendant
+    # les steps d'apres-rendu (0,5 min sur un job reussi) : le plafond scie
+    # desormais un travail deja fait.
+    # Croissance mesuree : 23 min 39 s de job en 9,8 jours (~2,4 min/jour),
+    # le corpus passant de 3037 a 3371 documents (+35/jour). Le debit par
+    # document varie de 0,82 a 1,04 s/doc entre ces deux jobs (bruit de
+    # runner) : la part attribuable au seul corpus vaut ~0,8 min/jour, le
+    # reste est heterogeneite d'execution.
+    # 120 min est un DEPANAGE (option 1 de #26337, merge au coordinateur) :
+    # ~47 min de marge au job mesure, soit ~3 semaines a la tendance du temps
+    # de job, ~9 semaines si la croissance du seul corpus reste le moteur.
+    # Le levier structurel reste le rendu incremental (option 2) : un plafond
+    # fixe est un compte a rebours.
+    timeout-minutes: 120
     permissions:
       contents: read
     steps:
