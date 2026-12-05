@@ -147,11 +147,11 @@ def tirage(lane: str, grains: int, maintenant: datetime, jours: int, graine: str
         classe = classer(lane, maintenant, jours, graine, depot, run, budget_s,
                           echeance=echeance)
     except gh_bulk.LectureIncomplete as exc:
-        # Le repli **nomme** sa cause (dispatch `c0035b`) ET il est **borne** a
-        # 12 h (#29256) : les deux garanties, dans un seul appel.
+        # Le repli **nomme** sa cause (dispatch `c0035b`), il est **borne** a
+        # 12 h (#29256), et il est **hors du budget reseau** (I6 amendé).
         return tapis_service_secours.repli_borne(
             lane, grains, maintenant, jours, graine, depot,
-            tapis_repli_cause.lecture_incomplete(exc), echeance)
+            tapis_repli_cause.lecture_incomplete(exc))
     ancres = tapis_ancre.lire(lane)
     # SELECTION PAR AGE (mandat du 22/11) : les issues ANCIENNES d'abord.
     ages, exclus, reinit = tapis_age.tour(classe["grains"], ancres, maintenant,

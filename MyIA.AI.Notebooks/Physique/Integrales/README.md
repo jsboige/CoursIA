@@ -101,7 +101,7 @@ Les carnets sont déterministes : aucun tirage aléatoire. L'environnement commu
 
 **L'étage suivant.** Le classement que suit la série va des polylogarithmes aux courbes elliptiques, puis aux surfaces K3 et aux variétés de Calabi–Yau. Ces deux derniers étages demandent des graphes à trois boucles ; la série s'arrête à l'étage elliptique.
 
-**Ponts.** [Marches-01](../../Probas/Applications/Marches-01-Retour-Polya-Watson-Python.ipynb) calcule aussi une fonction de Green, sur un réseau discret, avec les mêmes règles de méthode. [Numérique](../Numerique/README.md) applique la même discipline à des schémas numériques. [Jauge-01](../Jauge/Jauge-01-Theoreme-Noether-Python.ipynb) ouvre l'arc des symétries et des champs de jauge.
+**Ponts.** [Marches-01](../../Probas/Applications/Marches/Marches-01-Retour-Polya-Watson-Python.ipynb) calcule aussi une fonction de Green, sur un réseau discret, avec les mêmes règles de méthode. [Numérique](../Numerique/README.md) applique la même discipline à des schémas numériques. [Jauge-01](../Jauge/Jauge-01-Theoreme-Noether-Python.ipynb) ouvre l'arc des symétries et des champs de jauge.
 
 ## Ressources — tous niveaux
 
