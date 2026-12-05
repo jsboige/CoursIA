@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-11-08
+> REFERENCE — vivante — dernière révision 2026-12-05
 
 # Review-coverage threshold — pourquoi 300, comment l'ajuster
 
