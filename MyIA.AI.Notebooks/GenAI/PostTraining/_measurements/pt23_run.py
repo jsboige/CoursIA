@@ -59,7 +59,7 @@ def main():
     pt18_train.RUNS_DIR = os.path.join(RUNS_ROOT, args.model)
 
     argv = ["pt18_train.py", args.arm, str(args.seed),
-            "--epochs", str(args.epochs), "--tag", args.tag]
+            "--epochs", str(args.epochs), "--tag=" + args.tag]
     if args.max_items:
         argv += ["--max-items", str(args.max_items)]
     if args.max_steps:

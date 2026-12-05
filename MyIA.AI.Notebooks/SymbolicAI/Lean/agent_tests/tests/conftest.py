@@ -21,13 +21,33 @@ install stub modules: ``prover/trace.py`` (and any other consumer) keeps its
 graceful ``try/except ImportError`` degradation working untouched, and on a
 machine where the stack IS installed nothing is intercepted at all.
 
+Since #25366 the whole directory runs in CI. A test module that imports the
+stack in its own header (``from prover.provers import ...``) never reaches
+that run-time guard: pytest reports a collection ERROR while importing the
+file. When the stack is absent, ``_StackGuardModule`` (below) reclassifies
+exactly that collection failure as a module-level SKIP, under the same
+narrow condition (a ``ModuleNotFoundError`` naming a stack package). Measured
+2026-11-30 with the stack simulated absent: 720 passed, 162 skipped, 0 error;
+with the stack installed nothing is intercepted (1026 passed).
+
 Precedent: ``test_bg_tree_lock.py`` runs 14 pass / 3 skip on a bare runner
 by ``importorskip``; this guard extends the same contract to the mixed
 suites without touching their 116 deferred import sites.
 """
 
 import importlib.util
+import sys
+from pathlib import Path
+
 import pytest
+from _pytest.python import Module
+
+# ``prover`` lives one level up. 35 test modules insert this path in their
+# own header; the others (16, measured 2026-11-30, #25366) only imported it
+# because an alphabetically earlier module had already done so.
+_HERE = Path(__file__).resolve().parent
+if str(_HERE.parent) not in sys.path:
+    sys.path.insert(0, str(_HERE.parent))
 
 _STACK_PACKAGES = ("agent_framework", "agent_framework_openai")
 
@@ -39,11 +59,53 @@ _STACK_PRESENT = all(
 def _is_stack_absence(exc: BaseException) -> bool:
     return (
         isinstance(exc, ModuleNotFoundError)
-        and exc.name in _STACK_PACKAGES
+        and (exc.name or "").split(".")[0] in _STACK_PACKAGES
     )
 
 
 if not _STACK_PRESENT:
+
+    class _StackGuardModule(Module):
+        """Module whose COLLECTION dies on a missing stack package.
+
+        #25366 plays this whole directory in CI. The run-time guard below
+        cannot help a test module that imports the stack in its own header
+        (``from prover.provers import ...``): the ImportError is raised while
+        pytest imports the module, before any test exists, and the file is
+        reported as a collection ERROR (25 files measured on the bare runner,
+        2026-11-30). Skipping the module gives those files the same
+        classification as the run-time guard: nothing intercepted when the
+        stack is installed.
+        """
+
+        def collect(self):
+            try:
+                return list(super().collect())
+            except BaseException as exc:
+                if not _chain_names_stack_package(exc):
+                    raise
+                pytest.skip(
+                    "SKIPPED: LLM-stack module not collected on bare runner "
+                    "(#21331, #25366)",
+                    allow_module_level=True,
+                )
+                raise
+
+    def _chain_names_stack_package(exc: BaseException) -> bool:
+        seen: set[int] = set()
+        cur: BaseException | None = exc
+        while cur is not None and id(cur) not in seen:
+            seen.add(id(cur))
+            if _is_stack_absence(cur):
+                return True
+            cur = cur.__cause__ or cur.__context__
+        return False
+
+    @pytest.hookimpl
+    def pytest_pycollect_makemodule(module_path, parent):
+        module = Module.from_parent(parent, path=module_path)
+        module.__class__ = _StackGuardModule
+        return module
 
     @pytest.hookimpl(hookwrapper=True)
     def pytest_runtest_makereport(item, call):

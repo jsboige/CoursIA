@@ -295,6 +295,11 @@ class LocalSample:
     # (`coursia-ephemeral` ET `coursia-linux`) : affirmation POSITIVE,
     # insensible a la troncature de la lecture des runs.
     cohort_free: int = 0
+    # Le jeton d'inventaire DEDIE (`RUNNERS_READ_PAT`) a ete REJETE par
+    # l'API et la mesure a ete portee par le jeton de mesure : la mesure
+    # reste etablie, mais elle est PORTEE par un autre jeton, et le rapport
+    # doit le dire (vide = aucun repli).
+    inventory_fallback: str = ""
 
     @property
     def charge(self) -> int:
@@ -1076,7 +1081,35 @@ def collect_local(
     """
     if token:
         os.environ["GH_TOKEN"] = token
-    inv = crs.fetch_inventory(repo, LOCAL_LABEL, runners_token or token)
+    jeton_inventaire = runners_token or token
+    inv = crs.fetch_inventory(repo, LOCAL_LABEL, jeton_inventaire)
+    repli = ""
+    if not inv.available and runners_token and token and runners_token != token:
+        # Le jeton DEDIE est REJETE par l'API (401 : PAT expire, droit
+        # retire) -- il ne doit pas faire perdre la mesure. On retombe sur le
+        # jeton de MESURE, exactement comme quand le jeton dedie est
+        # ABSENT (comportement documente, § « En local, l'operateur n'a rien
+        # a poser »). Le repli est DECLARE : la mesure reste un fait
+        # mesure, mais elle est portee par un autre jeton.
+        motif_dedie = inv.reason or "jeton d'inventaire rejete"
+        inv_repli = crs.fetch_inventory(repo, LOCAL_LABEL, token)
+        if inv_repli.available:
+            inv = inv_repli
+            jeton_inventaire = token
+            repli = (
+                "jeton d'inventaire dedie (RUNNERS_READ_PAT) REJETE par l'API"
+                f" ({motif_dedie}) -- la mesure a ete portee par le jeton de"
+                " mesure"
+            )
+        else:
+            motif_repli = inv_repli.reason or "inventaire illisible"
+            inv = crs.InventoryUnavailable(
+                reason=(
+                    f"jeton d'inventaire dedie (RUNNERS_READ_PAT) REJETE par"
+                    f" l'API ({motif_dedie}) ET jeton de mesure sans droit sur"
+                    f" actions/runners -- {motif_repli}"
+                )
+            )
     if not inv.available:
         reason = inv.reason or "inventaire des runners illisible"
         if not runners_token:
@@ -1101,12 +1134,13 @@ def collect_local(
                 f"({local_paths_reason}) -- « le parc local n'est pas affame » "
                 f"n'est PAS etablie"
             ),
+            inventory_fallback=repli,
         )
     # Slots de la COHORTE (tous labels), lus sur l'inventaire deja paye pour
     # le label local : c'est l'organe qui etablit la premisse quand la
     # lecture des runs tronque (tranche du 31/10, #22937).
     cohort_free, cohort_readable, cohort_reason = fetch_cohort_idle(
-        repo, runners_token or token, local_inventory=inv
+        repo, jeton_inventaire, local_inventory=inv
     )
     starved = 0
     truncated = False
@@ -1130,6 +1164,7 @@ def collect_local(
                 complete=False,
                 inventory_read=cohort_readable,
                 cohort_free=cohort_free,
+                inventory_fallback=repli,
                 reason="lecture de la file locale incomplete"
                 + (f" ; {cohort_reason}" if cohort_reason else ""),
             )
@@ -1162,6 +1197,7 @@ def collect_local(
         unknown=len(inv.unknown),
         inventory_read=cohort_readable,
         cohort_free=cohort_free,
+        inventory_fallback=repli,
     )
 
 
@@ -2143,6 +2179,9 @@ def main(argv: list[str] | None = None) -> int:
             # rapport, pas le deduire du motif.
             "inventory_read": local.inventory_read,
             "cohort_free": local.cohort_free,
+            # Repli d'inventaire : le jeton DEDIE a ete rejete et la mesure
+            # a ete portee par le jeton de mesure. Vide = aucun repli.
+            "inventory_fallback": local.inventory_fallback,
         },
         # La cohorte, ce sont les workflows qui LISENT la variable : la liste
         # est derivee du depot a chaque passage (`derive_cohort_workflows`),
