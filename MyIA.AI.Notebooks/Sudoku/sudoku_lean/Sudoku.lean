@@ -7,6 +7,7 @@ import Sudoku.Step
 import Sudoku.Uniqueness
 import Sudoku.Singles
 import Sudoku.NakedSets
+import Sudoku.HiddenSets
 
 /-!
 # Sudoku — soundness de la propagation + réduction exact-cover (Lean 4)
@@ -78,6 +79,21 @@ Voir issue #4055 (roadmap Lean #4038).
   sans égalité des cardinaux est fausse
   (`counterexample_naked_combo_unbalanced`), et sans contrainte rien n'est justifié
   (`witness_naked_combo_not_justified`).
+- `Sudoku.HiddenSets` : les **ensembles cachés** (T5b de #29197), la règle duale des
+  ensembles nus — la prémisse `HiddenCombo` (`n` valeurs d'une portée dont les
+  positions candidates sont confinées à `n` cellules libres), la prémisse de
+  **présence** que la règle exige de plus (`hidden_present_of_full_house`), le cœur
+  `HiddenCombo.values_eq_image`, l'énoncé `hidden_combo_elim_justified` et son
+  corollaire `hidden_combo_preserves`, puis les trois instances `n = 2`, `3`, `4`
+  (`hidden_pair_elim_justified`, `hidden_triple_elim_justified`,
+  `hidden_quad_elim_justified`) et l'instance 9×9
+  `hidden_combo_elim_justified_nine`, 0 `sorry`. Quatre témoins bornent l'énoncé :
+  la paire cachée élimine une valeur encore candidate
+  (`witness_hidden_pair_fires`), elle ne dit rien des cellules hors du combo
+  (`witness_hidden_pair_outside_not_justified`) ni de la case du combo qui porte
+  chaque valeur (`witness_hidden_pair_inside_not_justified`), et sans la maison
+  pleine un vrai `HiddenCombo` justifie une élimination fausse
+  (`counterexample_hidden_combo_without_presence`).
 
 ## Statut
 - Prouvé sans `sorry` : (1) la soundness des règles naked/hidden single (clé de
