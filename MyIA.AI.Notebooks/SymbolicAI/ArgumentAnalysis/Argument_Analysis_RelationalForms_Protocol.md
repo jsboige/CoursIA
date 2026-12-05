@@ -134,4 +134,4 @@ Ce notebook porte : différence-en-différences, contrôle synthétique (Synthet
 - #12680 — humour (cas 1)
 - #12682 — désir (cas 2)
 - #12683 — attachement (cas 3)
-- #12445 — livraison de l'outillage (`CausalBridges-07-Quasi-Experimental.ipynb`, MERGED ; carnet devenu `Probas/Causalite/Causalite-07-Quasi-Experimentales-Python.ipynb`, puis `Probas/Causalite/Causalite-06-Quasi-Experimentales-Python.ipynb` par #29627)
+- #12445 — livraison de l'outillage (`CausalBridges-07-Quasi-Experimental.ipynb`, MERGED) ; le carnet a changé de nom deux fois : la série Causal-Bridges est devenue `Probas/Causalite/` (#26392), puis l'inversion des carnets 06 et 07 lui a donné son numéro actuel (#29627). Emplacement actuel : [`Causalite-06-Quasi-Experimentales-Python.ipynb`](../../Probas/Causalite/Causalite-06-Quasi-Experimentales-Python.ipynb)
