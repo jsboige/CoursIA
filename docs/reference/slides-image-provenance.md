@@ -114,7 +114,6 @@ grande majorité, et c'est la mesure, pas un oubli.
 | S2-ia-exploratoire-symbolique | 54 | 54 | 0 | 0 | PPTX-media 54 | certifié | 0 | 54 |
 | S3-acculturation | 124 | 119 | 3 | 2 | PPTX-media 121, genere 1, nomme 2 | partiel (123/135) | 2 | 65 |
 | S4-trading-algorithmique | 0 | 0 | 0 | 0 | — | — | — | 243 |
-| _tools | 0 | 0 | 0 | 0 | — | — | — | 8 |
 
 **599 images référencées** : 580 d'origine non établie, 11 d'origine déclarée sans licence
 établie, hors EPIC. Les fichiers d'image qu'aucun `slides.md` ne montre sont hors du census,
