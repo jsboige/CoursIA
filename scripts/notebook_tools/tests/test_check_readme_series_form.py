@@ -213,6 +213,40 @@ def test_paths_with_head_ref_use_reference_inventory(tmp_path, monkeypatch, caps
     assert [x["path"] for x in json.loads(capsys.readouterr().out)["results"]] == ["MyIA.AI.Notebooks/GitOnly/README.md"]
 
 
+def test_paths_mode_skips_archived_folders(tmp_path, monkeypatch, capsys):
+    """L'entree `--paths <dossier>` applique la meme exclusion que le recensement.
+
+    Mesure fondatrice (revue du 2026-12-05) : le recensement rendait 158 series
+    dont 0 `_archive/`, et `--paths MyIA.AI.Notebooks` sans `--head-ref` en
+    rendait 162 dont 4 -- deux entrees du meme organe, deux residus differents.
+    """
+    repo = tmp_path / "repo"
+    notebooks = repo / "MyIA.AI.Notebooks"
+    folders = (notebooks / "Series", notebooks / "Series" / "_archive",
+               notebooks / "Other" / "my_archive")
+    for folder in folders:
+        folder.mkdir(parents=True)
+        (folder / "a.ipynb").write_text("{}")
+        (folder / "b.ipynb").write_text("{}")
+        (folder / "README.md").write_text((FIXTURES / "nonconforming.md").read_text())
+    _git(repo, "init", "-q")
+    _git(repo, "config", "user.email", "test@example.com")
+    _git(repo, "config", "user.name", "Test")
+    _git(repo, "add", ".")
+    _git(repo, "commit", "-qm", "base")
+    base = subprocess.run(["git", "rev-parse", "HEAD"], cwd=repo, check=True, text=True, encoding="utf-8", errors="replace", capture_output=True).stdout.strip()
+    monkeypatch.setattr(check, "ROOT", repo)
+    monkeypatch.setattr(check, "NOTEBOOKS", notebooks)
+
+    assert check.main(["--base-ref", base, "--paths", "MyIA.AI.Notebooks", "--json"]) == 0
+    import json
+    data = json.loads(capsys.readouterr().out)
+    # Le segment `_archive` est ecarte ; un nom voisin qui n'est pas ce segment reste inspecte.
+    assert [x["path"] for x in data["results"]] == [
+        "MyIA.AI.Notebooks/Other/my_archive/README.md", "MyIA.AI.Notebooks/Series/README.md"]
+    assert data["delta"] == []
+
+
 # --- Regle V2 et doctrine #3973 : la forme autorisee n'est pas un defaut
 #
 # La mesure fondatrice (2026-11-12, `origin/main`) : sur les 132 READMEs de

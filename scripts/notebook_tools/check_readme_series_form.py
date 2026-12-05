@@ -27,10 +27,10 @@ de cette docstring alors que le code le portait ; le bloc d'état du
 le réécrire, quatre jours après le merge de #25152.
 
 **Dossiers archivés.** Un `_archive/` est un contenu retiré du parcours par
-la convention du dépôt (`.claude/rules/_archive-convention.md`) : il n'a pas
+la convention du dépôt (`docs/reference/_archive-convention.md`) : il n'a pas
 de forme de série à respecter, et le compter comme non conforme ajoutait des
 findings de catégorie qui diluaient le résidu réel. L'organe l'écarte du
-recensement et du delta.
+recensement, du delta et de l'entrée `--paths`.
 """
 from __future__ import annotations
 
@@ -317,7 +317,8 @@ def main(argv: list[str] | None = None) -> int:
                     folders = sorted({n.parent for n in p.rglob("*.ipynb")})
                     results.extend(inspect_text((folder / "README.md").relative_to(ROOT).as_posix(),
                                                 (folder / "README.md").read_text(encoding="utf-8") if (folder / "README.md").is_file() else "")
-                                   for folder in folders if len(list(folder.glob("*.ipynb"))) >= 2 and (folder / "README.md").is_file())
+                                   for folder in folders if len(list(folder.glob("*.ipynb"))) >= 2 and (folder / "README.md").is_file()
+                                   and not _is_archived(folder.relative_to(ROOT).as_posix()))
                 else:
                     results.append(inspect_text(p.relative_to(ROOT).as_posix(), p.read_text(encoding="utf-8")))
         else:
