@@ -30,6 +30,7 @@ projets plus ambitieux (`calibration_lean`, `JeuDeLaVie/conway_lean`, `sensitivi
 | [`MathLibExamples/CartierMiller.lean`](MathLibExamples/CartierMiller.lean) | [`MathLibExamples/CartierMiller_en.lean`](MathLibExamples/CartierMiller_en.lean) | 0 | Certificat de télescopage, identité préfixe et identité du point de quart sous une récurrence locale ; base `j = 1728` via `WeierstrassCurve` |
 | [`MathLibExamples/CartierMillerCoefficients.lean`](MathLibExamples/CartierMillerCoefficients.lean) | [`MathLibExamples/CartierMillerCoefficients_en.lean`](MathLibExamples/CartierMillerCoefficients_en.lean) | 0 | La suite binomiale du point de quart et sa récurrence à tout indice ; congruence en `ZMod p` pour tout premier `p ≡ 1 (mod 4)` |
 | [`MathLibExamples/CartierMillerQuarterPoint.lean`](MathLibExamples/CartierMillerQuarterPoint.lean) | [`MathLibExamples/CartierMillerQuarterPoint_en.lean`](MathLibExamples/CartierMillerQuarterPoint_en.lean) | 0 | Le facteur `8⁻ⁿ` entre les deux énoncés du point de quart : `a_n · 8ⁿ = C(2n,n)`, l'équivalence sous `τ ≡ C(2n,n)`, et le contre-exemple chiffré `p = 97`, `n = 24` |
+| [`MathLibExamples/CartierMillerTrace.lean`](MathLibExamples/CartierMillerTrace.lean) | [`MathLibExamples/CartierMillerTrace_en.lean`](MathLibExamples/CartierMillerTrace_en.lean) | 0 | La trace de Frobenius de la courbe `j = 1728` sur l'objet de Mathlib : comptage des points, `a_p = -∑ x, χ (x³ + x)`, et le cas chiffré `p = 97` calculé par le noyau |
 
 ## Après le jeu : un premier module
 
@@ -53,7 +54,7 @@ lake ni remplacer le parcours d'installation du jeu.
 
 ## La couche Cartier–Miller
 
-Trois modules prolongent la série sur un même objet, le point de quart
+Quatre modules prolongent la série autour d'un même objet, le point de quart
 d'une courbe elliptique. Ils se lisent dans cet ordre.
 
 [`CartierMiller.lean`](MathLibExamples/CartierMiller.lean) déduit l'identité
@@ -71,11 +72,22 @@ isole enfin le seul terme qui sépare cette suite du coefficient central :
 manuscrit `τ ≡ a_n` équivaut à `8ⁿ ≡ 1` ou `C(2n,n) ≡ 0`. Son exemple chiffré
 (`p = 97`, `n = 24`) en est le contre-exemple le plus net : `8²⁴ ≡ -1` et
 `C(48,24) ≡ 18`, donc `a_24 ≡ 79 ≡ -18` — aucun `τ` ne porte les deux résidus.
+[`CartierMillerTrace.lean`](MathLibExamples/CartierMillerTrace.lean) construit
+enfin la trace de Frobenius elle-même, sur l'objet de Mathlib et non sur une
+convention locale. Les points de `WeierstrassCurve.Affine.Point` de la courbe
+`y² = x³ + x`, point à l'infini compris, ont le cardinal de l'équation ; d'où
+`a_p = -∑ x, χ (x³ + x)` pour tout premier impair, et `a_p = 0` quand
+`p ≡ 3 (mod 4)`. Son exemple chiffré est celui du manuscrit, `p = 97` : le noyau
+calcule `a_97 = 18`, le résidu de la trace est donc `C(48,24) ≡ 18`, et non
+`a_24 ≡ 79`.
 
 Ce que la couche **ne** prouve pas, et qu'il ne faut pas y lire : l'identification
 de la somme des coefficients à l'évaluation de Cartier–Miller, l'égalité de `a_n`
-avec la trace de Frobenius de la courbe, et tout énoncé sur les courbes
-elliptiques au-delà de la base de Weierstrass. Les énoncés sont transcrits des
+avec la trace de Frobenius de la courbe, et, au-delà de la base de Weierstrass et
+du comptage des points, tout énoncé sur les courbes elliptiques. La trace est
+construite et calculée en `p = 97`, mais sa congruence avec `C(2n,n)` n'y est
+établie que pour cette valeur : le cas général demande la théorie de la
+multiplication complexe, absente de Mathlib. Les énoncés sont transcrits des
 transcriptions du dépôt d'un manuscrit de travail non révisé par les pairs ;
 l'oracle numérique de `scripts/cartier_miller/` corrobore les calculs par
 l'exécution, il ne les prouve pas.
@@ -83,9 +95,10 @@ l'exécution, il ne les prouve pas.
 ```sh
 lake build MathLibExamples.CartierMillerCoefficients MathLibExamples.CartierMillerCoefficients_en
 lake build MathLibExamples.CartierMillerQuarterPoint MathLibExamples.CartierMillerQuarterPoint_en
+lake build MathLibExamples.CartierMillerTrace MathLibExamples.CartierMillerTrace_en
 ```
 
-Les quatre cibles importent Mathlib, comme `Basic.lean`.
+Les six cibles importent Mathlib, comme `Basic.lean`.
 
 ## Résultats clés
 
