@@ -491,6 +491,22 @@ CONTEXTUAL_PAIRS = {
     "serie": "série",
     "region": "région",
     "regions": "régions",
+    # #29162, tranche SemanticWeb/SW-11c (cinquieme fournee, meme doctrine que
+    # les fournees precedentes) : cognats anglais du residu mesure sur la
+    # serie (`SW-11c`, 16 formes auto / 57 occurrences). Ces formes SONT des
+    # mots anglais valides (`coherence`, `interpretable`, `reference`) -- elles
+    # n'entrent donc pas dans `das.ACCENT_PAIRS` (la detection s'en servirait
+    # pour signaler des carnets anglais). Cure contextuelle seulement, sur
+    # preuve de contexte FR (>= 2 marqueurs distincts, #21277).
+    # Formes a participe/present hesitants (`detecte`, `pense`) : EXCLUSES --
+    # la forme accentuee n'est pas unique, elles se cure a la main.
+    "coherence": "cohérence",
+    "coherente": "cohérente",
+    "coherents": "cohérents",
+    "incoherent": "incohérent",
+    "incoherente": "incohérente",
+    "interpretable": "interprétable",
+    "reference": "référence",
 }
 
 

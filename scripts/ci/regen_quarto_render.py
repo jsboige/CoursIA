@@ -100,6 +100,7 @@ NOTEBOOK_SUBTREES = (
     "MyIA.AI.Notebooks/Physique/",                 # serie Physique numerique (EPIC #23161) -- Integrales deplaces de Probas/Applications/ (T1)
     "MyIA.AI.Notebooks/SciencesCalcul/Biologie/",             # serie Bio & Medecine (#28135) -- pli Dynamiques, fondation de la serie
     "MyIA.AI.Notebooks/SciencesCalcul/Droit/",                # serie Droit (#29888) -- pilote Successions de CDD, recherche bornee ; meme regime que Biologie, premiere serie du hub portee par un carnet
+    "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/",        # serie Mathematiques (#29871) -- premier dossier de l'entree Mathematiques du hub Sciences et calcul
     "MyIA.AI.Notebooks/SymbolicAI/SymPy/",          # serie SymPy (#29532) -- etape 05, equation differentielle lineaire ; outil de calcul formel a cote de Lean
     "MyIA.AI.Notebooks/QuantConnect/",           # tranche 19 #18423 (203 rendus, 221 git-tracked - 18 sous /archive/ ; sous-familles : projects, Python, research, ML-Training-Pipeline, partner-course-quant-trading, kelly_lean)
     "MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/",  # tranche 19 #18423 (6)
