@@ -1,0 +1,278 @@
+"""Tests de `move_subtree.py` (#28764) : un sous-arbre deplace, chaque lien recalcule.
+
+Chaque test monte un depot git jetable, y pose une petite serie et ses
+referents, puis rejoue l'organe. Les controles positifs nomment ce qui DOIT
+changer, les controles negatifs ce qui ne doit PAS bouger.
+"""
+from __future__ import annotations
+
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import move_subtree as ms
+
+SRC = "MyIA.AI.Notebooks/Physique"
+DST = "MyIA.AI.Notebooks/SciencesCalcul/Physique"
+
+
+def _nb(markdown: str, code: str = "x = 1", output: str = "1") -> str:
+    cells = [
+        {"cell_type": "markdown", "metadata": {}, "source": [markdown]},
+        {"cell_type": "code", "execution_count": 1, "metadata": {},
+         "source": [code],
+         "outputs": [{"output_type": "stream", "name": "stdout",
+                      "text": [output]}]},
+    ]
+    return json.dumps({"cells": cells, "metadata": {}, "nbformat": 4,
+                       "nbformat_minor": 5}, indent=1) + "\n"
+
+
+def _repo(tmp_path: Path, files: dict[str, str]) -> Path:
+    subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
+    for rel, text in files.items():
+        p = tmp_path / rel
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(text, encoding="utf-8", newline="")
+    subprocess.run(["git", "-C", str(tmp_path), "add", "-A"], check=True)
+    return tmp_path
+
+
+def _base_files() -> dict[str, str]:
+    return {
+        f"{SRC}/README.md": (
+            "# Physique\n[Jauge](Jauge/README.md) "
+            "[Probas](../Probas/README.md) [ext](https://example.org/a.md) "
+            "[ancre](#plan)\n"),
+        f"{SRC}/Jauge/README.md": "[retour](../README.md) [config](../../Config/x.md)\n",
+        f"{SRC}/Jauge/Jauge-01.ipynb": _nb(
+            "[suite](Jauge-02.ipynb) [probas](../../Probas/README.md#loi)",
+            code='print("[pas un lien](../../Probas/README.md)")'),
+        f"{SRC}/Jauge/Jauge-02.ipynb": _nb("[retour](Jauge-01.ipynb)"),
+        "MyIA.AI.Notebooks/Probas/README.md": (
+            "[jauge](../Physique/Jauge/README.md) [moi](./README.md)\n"),
+        "MyIA.AI.Notebooks/Config/x.md": "x\n",
+        "README.md": (
+            "Voir `MyIA.AI.Notebooks/Physique/` et "
+            "[physique](MyIA.AI.Notebooks/Physique/README.md).\n"
+            "Pas touche : MyIA.AI.Notebooks/PhysiqueBis.\n"),
+        "scripts/notebook_tools/twin_pairs.d/jauge.yaml": (
+            "- name: jauge\n  family: Physique/Jauge\n"
+            "  csharp: MyIA.AI.Notebooks/Physique/Jauge/Jauge-01.ipynb\n"),
+        "docs/rapport.md": (
+            "<!-- Genere par scripts/x.py -- ne pas editer a la main. -->\n"
+            "MyIA.AI.Notebooks/Physique/Jauge/Jauge-01.ipynb\n"),
+        "docs/rapport.json": '{"p": "MyIA.AI.Notebooks/Physique/Jauge/Jauge-01.ipynb"}\n',
+        "_quarto.yml": "render:\n  - MyIA.AI.Notebooks/Physique/README.md\n",
+        # l'organe et son test nomment SRC dans leurs exemples : jamais reecrits
+        "scripts/notebook_tools/move_subtree.py": (
+            '"""python move_subtree.py MyIA.AI.Notebooks/Physique ..."""\n'),
+        "scripts/notebook_tools/tests/test_move_subtree.py": (
+            'SRC = "MyIA.AI.Notebooks/Physique"\n'),
+    }
+
+
+def test_new_target_cases():
+    # dehors -> dedans : la cible suit le deplacement
+    assert ms.new_target("../Physique/Jauge/README.md",
+                         "MyIA.AI.Notebooks/Probas/README.md",
+                         "MyIA.AI.Notebooks/Probas/README.md", SRC, DST) \
+        == "../SciencesCalcul/Physique/Jauge/README.md"
+    # dedans -> dehors : un `../` de plus, ancre conservee
+    assert ms.new_target("../../Probas/README.md#loi",
+                         f"{SRC}/Jauge/Jauge-01.ipynb",
+                         f"{DST}/Jauge/Jauge-01.ipynb", SRC, DST) \
+        == "../../../Probas/README.md#loi"
+    # dedans -> dedans : inchange
+    assert ms.new_target("Jauge-02.ipynb", f"{SRC}/Jauge/Jauge-01.ipynb",
+                         f"{DST}/Jauge/Jauge-01.ipynb", SRC, DST) is None
+    # dehors -> dehors : inchange, meme non normalise
+    assert ms.new_target("./README.md", "MyIA.AI.Notebooks/Probas/README.md",
+                         "MyIA.AI.Notebooks/Probas/README.md", SRC, DST) is None
+    # non relatifs : jamais touches
+    for t in ("https://example.org/a.md", "#plan", "/abs/x.md", "mailto:a@b"):
+        assert ms.new_target(t, f"{SRC}/README.md", f"{DST}/README.md",
+                             SRC, DST) is None
+
+
+def test_plan_rewrites_and_exclusions(tmp_path):
+    repo = _repo(tmp_path, _base_files())
+    plan = ms.build_plan(repo, SRC, DST)
+    assert len(plan.moves) == 4
+    olds = {old for old, _o, _n in plan.rewrites.values()}
+    # positifs
+    assert "MyIA.AI.Notebooks/Probas/README.md" in olds
+    assert "README.md" in olds
+    assert f"{SRC}/Jauge/README.md" in olds
+    assert f"{SRC}/Jauge/Jauge-01.ipynb" in olds
+    assert "scripts/notebook_tools/twin_pairs.d/jauge.yaml" in olds
+    # negatifs : genere (en-tete) et son jumeau, _quarto.yml, lien interne seul
+    assert plan.generated == ["docs/rapport.json", "docs/rapport.md"]
+    assert "_quarto.yml" not in olds
+    assert "scripts/notebook_tools/move_subtree.py" not in olds
+    assert "scripts/notebook_tools/tests/test_move_subtree.py" not in olds
+    assert f"{SRC}/Jauge/Jauge-02.ipynb" not in olds
+    assert not plan.refused
+
+    readme = plan.rewrites["README.md"][1]
+    assert "`MyIA.AI.Notebooks/SciencesCalcul/Physique/`" in readme
+    assert "(MyIA.AI.Notebooks/SciencesCalcul/Physique/README.md)" in readme
+    assert "MyIA.AI.Notebooks/PhysiqueBis" in readme  # prefixe voisin intact
+
+    yaml_out = plan.rewrites["scripts/notebook_tools/twin_pairs.d/jauge.yaml"][1]
+    assert "family: SciencesCalcul/Physique/Jauge" in yaml_out
+    assert f"csharp: {DST}/Jauge/Jauge-01.ipynb" in yaml_out
+
+    sub = plan.rewrites[f"{DST}/README.md"][1]
+    assert "[Jauge](Jauge/README.md)" in sub          # interne inchange
+    assert "[Probas](../../Probas/README.md)" in sub  # sortant recalcule
+    assert "(https://example.org/a.md)" in sub and "(#plan)" in sub
+
+
+def test_code_cells_never_change(tmp_path):
+    repo = _repo(tmp_path, _base_files())
+    plan = ms.build_plan(repo, SRC, DST)
+    old, out, _n = plan.rewrites[f"{DST}/Jauge/Jauge-01.ipynb"]
+    before = json.loads((repo / old).read_text(encoding="utf-8"))
+    after = json.loads(out)
+    assert before["cells"][1] == after["cells"][1]   # cellule de code intacte
+    assert "(../../../Probas/README.md#loi)" in after["cells"][0]["source"][0]
+
+
+def test_notebook_refused_when_code_would_change(tmp_path):
+    files = _base_files()
+    files[f"{SRC}/Jauge/Jauge-03.ipynb"] = _nb(
+        "texte", code='open("MyIA.AI.Notebooks/Physique/data.csv")')
+    repo = _repo(tmp_path, files)
+    plan = ms.build_plan(repo, SRC, DST)
+    assert plan.refused == [f"{SRC}/Jauge/Jauge-03.ipynb"]
+
+
+def _sorted_registry() -> dict:
+    # Une cle du sous-arbre renommee sur place passerait devant `Probas/` :
+    # `SciencesCalcul/...` se trie apres `Probas/...`, `Physique/...` avant.
+    return {
+        "_comment": "registre trie par chemin",
+        "notebooks": {
+            "MyIA.AI.Notebooks/Config/a.ipynb": 1.0,
+            f"{SRC}/Jauge/Jauge-01.ipynb": 2.0,
+            "MyIA.AI.Notebooks/Probas/b.ipynb": 3.0,
+        },
+    }
+
+
+def test_sorted_json_registry_stays_sorted(tmp_path):
+    files = _base_files()
+    files["scripts/notebook_tools/registry.json"] = json.dumps(
+        _sorted_registry(), indent=2, ensure_ascii=False) + "\n"
+    repo = _repo(tmp_path, files)
+    plan = ms.build_plan(repo, SRC, DST)
+    out = plan.rewrites["scripts/notebook_tools/registry.json"][1]
+    keys = list(json.loads(out)["notebooks"])
+    assert keys == sorted(keys)
+    assert f"{DST}/Jauge/Jauge-01.ipynb" in keys
+    # la forme du fichier est celle de son organe : indent=2, saut final
+    assert out == json.dumps(json.loads(out), indent=2, ensure_ascii=False) + "\n"
+    assert not plan.refused
+
+
+def test_unsorted_json_keeps_its_order(tmp_path):
+    files = _base_files()
+    reg = {"notebooks": {"MyIA.AI.Notebooks/Probas/b.ipynb": 3.0,
+                         f"{SRC}/Jauge/Jauge-01.ipynb": 2.0}}
+    raw = json.dumps(reg, indent=2) + "\n"
+    files["scripts/notebook_tools/registry.json"] = raw
+    repo = _repo(tmp_path, files)
+    plan = ms.build_plan(repo, SRC, DST)
+    out = plan.rewrites["scripts/notebook_tools/registry.json"][1]
+    assert out == raw.replace(SRC, DST)  # reecriture au texte, ordre d'origine
+
+
+def test_sorted_json_not_canonical_is_refused(tmp_path):
+    files = _base_files()
+    # tri casse par la reecriture, mais forme non canonique (indent=3) :
+    # la reserialiser changerait tout le fichier, l'organe la refuse
+    files["scripts/notebook_tools/registry.json"] = json.dumps(
+        _sorted_registry(), indent=3) + "\n"
+    repo = _repo(tmp_path, files)
+    plan = ms.build_plan(repo, SRC, DST)
+    assert plan.refused == ["scripts/notebook_tools/registry.json"]
+
+
+def _nb_with_papermill(markdown: str, path: str) -> str:
+    nb = json.loads(_nb(markdown))
+    nb["metadata"] = {"papermill": {"input_path": path, "output_path": path}}
+    return json.dumps(nb, indent=1) + "\n"
+
+
+def test_notebook_metadata_never_changes(tmp_path):
+    """I2 couvre les metadonnees : le chemin papermill dit ou le carnet a ete
+    execute. Le deplacement de Physique (#28764) l'avait reecrit dans deux
+    carnets jumeaux, ce qui deplacait l'empreinte attestee de la paire."""
+    files = _base_files()
+    nb_old = f"{SRC}/Jauge/Jauge-04.ipynb"
+    files[nb_old] = _nb_with_papermill("[probas](../../Probas/README.md)", nb_old)
+    files[f"{SRC}/Jauge/Jauge-05.ipynb"] = _nb_with_papermill(
+        "sans lien", f"{SRC}/Jauge/Jauge-05.ipynb")
+    repo = _repo(tmp_path, files)
+    plan = ms.build_plan(repo, SRC, DST)
+    assert not plan.refused
+    # lien markdown reecrit, metadonnees intactes
+    old, out, _n = plan.rewrites[f"{DST}/Jauge/Jauge-04.ipynb"]
+    after = json.loads(out)
+    assert after["metadata"]["papermill"]["input_path"] == nb_old
+    assert after["metadata"]["papermill"]["output_path"] == nb_old
+    assert "(../../../Probas/README.md)" in after["cells"][0]["source"][0]
+    # rien a reecrire en markdown : le carnet est seulement deplace
+    assert f"{DST}/Jauge/Jauge-05.ipynb" not in plan.rewrites
+
+
+def test_non_canonical_notebook_without_link_moves_untouched(tmp_path):
+    """Serialisation non canonique (indent=2) et chemin dans les seules
+    metadonnees : rien a reecrire, donc ni refus ni reserialisation (cas de
+    Chaines-15 lors du deplacement de Physique, #28764)."""
+    files = _base_files()
+    p = f"{SRC}/Jauge/Jauge-06.ipynb"
+    nb = json.loads(_nb_with_papermill("sans lien", p))
+    files[p] = json.dumps(nb, indent=2) + "\n"
+    repo = _repo(tmp_path, files)
+    plan = ms.build_plan(repo, SRC, DST)
+    assert p not in plan.refused
+    assert f"{DST}/Jauge/Jauge-06.ipynb" not in plan.rewrites
+
+
+def test_apply_two_commits_shape(tmp_path, monkeypatch):
+    repo = _repo(tmp_path, _base_files())
+    subprocess.run(["git", "-C", str(repo), "-c", "user.name=t", "-c",
+                    "user.email=t@t", "commit", "-qm", "base"], check=True)
+    monkeypatch.chdir(repo)
+    assert ms.main([SRC, DST, "--apply"]) == 0
+    staged = subprocess.run(["git", "diff", "--cached", "--name-status", "-M"],
+                            capture_output=True, text=True, encoding="utf-8",
+                            errors="replace", check=True).stdout
+    assert all(line.startswith("R100") for line in staged.splitlines()), staged
+    unstaged = subprocess.run(["git", "diff", "--name-only"], capture_output=True,
+                              text=True, encoding="utf-8", errors="replace",
+                              check=True).stdout.split()
+    assert "README.md" in unstaged
+    assert f"{DST}/Jauge/Jauge-01.ipynb" in unstaged
+    assert not (repo / SRC).exists()
+
+
+def test_refuses_occupied_destination(tmp_path, monkeypatch):
+    files = _base_files()
+    files[f"{DST}/README.md"] = "deja la\n"
+    repo = _repo(tmp_path, files)
+    monkeypatch.chdir(repo)
+    assert ms.main([SRC, DST]) == 1
+
+
+@pytest.mark.parametrize("src,dst", [(SRC, f"{SRC}/X"), (f"{SRC}/X", SRC)])
+def test_refuses_nested(tmp_path, monkeypatch, src, dst):
+    repo = _repo(tmp_path, _base_files())
+    monkeypatch.chdir(repo)
+    assert ms.main([src, dst]) == 2

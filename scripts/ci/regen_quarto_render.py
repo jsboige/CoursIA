@@ -48,7 +48,7 @@ LANDING_PAGES = [
     "MyIA.AI.Notebooks/Sudoku/index.qmd",
     "MyIA.AI.Notebooks/GameTheory/index.qmd",
     "MyIA.AI.Notebooks/Probas/index.qmd",
-    "MyIA.AI.Notebooks/Physique/index.qmd",
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/index.qmd",
     "MyIA.AI.Notebooks/SciencesCalcul/Biologie/index.qmd",
     "MyIA.AI.Notebooks/SymbolicAI/SymPy/index.qmd",
     "docs/index.qmd",
@@ -97,7 +97,7 @@ NOTEBOOK_SUBTREES = (
     "MyIA.AI.Notebooks/CaseStudies/",            # tranche 15 #10923 (6)
     "MyIA.AI.Notebooks/InformationCalcul/Complexity/",             # tranche 19 #18423 (9 notebooks, complexite computationnelle)
     "MyIA.AI.Notebooks/NLP/",                    # tranche 19 #18423 (5, TAL/TALN)
-    "MyIA.AI.Notebooks/Physique/",                 # serie Physique numerique (EPIC #23161) -- Integrales deplaces de Probas/Applications/ (T1)
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/",                 # serie Physique numerique (EPIC #23161) -- Integrales deplaces de Probas/Applications/ (T1)
     "MyIA.AI.Notebooks/SciencesCalcul/Biologie/",             # serie Bio & Medecine (#28135) -- pli Dynamiques, fondation de la serie
     "MyIA.AI.Notebooks/SciencesCalcul/Droit/",                # serie Droit (#29888) -- pilote Successions de CDD, recherche bornee ; meme regime que Biologie, premiere serie du hub portee par un carnet
     "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/",        # serie Mathematiques (#29871) -- premier dossier de l'entree Mathematiques du hub Sciences et calcul
@@ -136,7 +136,7 @@ NOTEBOOK_SUBTREES = (
     "MyIA.AI.Notebooks/SymbolicAI/Lean/",             # tranche 13 #10923 (33 notebooks .ipynb pedagogique Lean)
     "MyIA.AI.Notebooks/cross-series/",                # tranche 13 #10923 (1)
     "MyIA.AI.Notebooks/InformationCalcul/Compression/",                 # tranche finale #18423 (1, codes prefixes Shannon-Fano -> Huffman)
-    "MyIA.AI.Notebooks/Physique/",                     # serie Physique #23161 (Jauge : Noether, jauge U(1)/SU(2), reseau de Wilson)
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/",                     # serie Physique #23161 (Jauge : Noether, jauge U(1)/SU(2), reseau de Wilson)
     # Prefix famille : couvre OR-tools-Stiegler.ipynb au niveau racine de
     # SymbolicAI/ (38 cellules, pedagogique). Les sous-repertoires deja
     # couverts par leurs entrees individuelles ci-dessus restent dedup

@@ -119,7 +119,7 @@ SCAN_SCOPES = [
     # entry points above, so a move that breaks a link in one becomes a finding.
     "MyIA.AI.Notebooks/index.qmd",
     "MyIA.AI.Notebooks/GameTheory/index.qmd",
-    "MyIA.AI.Notebooks/Physique/index.qmd",
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/index.qmd",
     "MyIA.AI.Notebooks/Probas/index.qmd",
     "MyIA.AI.Notebooks/Search/index.qmd",
     "MyIA.AI.Notebooks/Sudoku/index.qmd",
