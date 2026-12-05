@@ -4,6 +4,7 @@ import Sudoku.ExactCover
 import Sudoku.Certificate_en
 import Sudoku.State_en
 import Sudoku.Step_en
+import Sudoku.Singles_en
 
 /-!
 # Sudoku — soundness of propagation + exact-cover reduction (Lean 4)
@@ -45,6 +46,16 @@ OR-Tools, .NET). See issue #4055 (Lean roadmap #4038).
   solutions (an equality, not an inclusion) — then `traceJustified_preserves` by
   induction over a trace, 0 `sorry`. Two witnesses bound the premise: it is satisfiable
   (`witness_place_fin_one`) and not free (`witness_place_fin_two_not_justified`).
+- `Sudoku.Singles`: the **two singles linked to the state** — the candidate set
+  computed by the Python code (`candidateBoard`), the **missing hypothesis**
+  `CandidatesComplete` (the candidate set loses no solution) and its proof
+  `candidateBoard_complete`, the bridge `compatible_candidateBoard_iff`, then the two
+  instances `naked_single_justified` and `hidden_single_justified` and their
+  preservation corollaries, 0 `sorry`. On the 9×9, `sudokuScopes_full_house`
+  establishes the full-house hypothesis and `hidden_single_justified_nine` deduces
+  from it the instance for the 27 scopes of the standard Sudoku. Two negative
+  witnesses show that the premises are not free
+  (`witness_naked_single_not_justified`, `witness_hidden_single_not_justified`).
 
 ## Status
 - Proved without `sorry`: (1) the soundness of the naked/hidden single rules
