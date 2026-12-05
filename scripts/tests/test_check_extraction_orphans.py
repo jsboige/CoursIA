@@ -229,6 +229,40 @@ def test_historique_non_signale(tmp_path, monkeypatch):
     assert not any("snapshot" in c for c in consumers), out["findings"]
 
 
+def test_plan_reallocation_et_resultat_date_non_signales(tmp_path, monkeypatch):
+    """Deux registres d'historique mesures sur la tranche Geometry de #29533
+    (#30518) : le plan de reallocation (table ancien chemin -> destination) et
+    l'artefact de resultat date (mesure d'un jour donne). Ni l'un ni l'autre
+    n'est un consommateur vivant. Deux temoins negatifs restent signales dans
+    la meme PR : le README de la serie et un fichier de results SANS date."""
+    repo = tmp_path / "r9b"
+    repo.mkdir()
+    _git(repo, "init", "-q")
+    (repo / "serie").mkdir()
+    (repo / "serie" / "A.ipynb").write_text("{}", encoding="utf-8")
+    (repo / "serie" / "X_REALLOCATION.md").write_text(
+        "| `A.ipynb` | sujet | `ailleurs/` | motif |\n", encoding="utf-8")
+    (repo / "serie" / "README.md").write_text("[suite](A.ipynb)", encoding="utf-8")
+    (repo / "scripts" / "results").mkdir(parents=True)
+    (repo / "scripts" / "results" / "scan_2026-09-27.json").write_text(
+        '{"notebooks": ["serie/A.ipynb"]}', encoding="utf-8")
+    (repo / "scripts" / "results" / "rerun.json").write_text(
+        '{"notebooks": ["serie/A.ipynb"]}', encoding="utf-8")
+    _commit_all(repo, "base")
+    (repo / "serie" / "new").mkdir()
+    _git(repo, "mv", "serie/A.ipynb", "serie/new/A.ipynb")
+    _commit_all(repo, "move")
+    rc, out = _run(repo, monkeypatch)
+    assert rc == 1, out["findings"]
+    consumers = {f["consumer"] for f in out["findings"]}
+    # temoins negatifs : la garde tire encore sur le meme scenario
+    assert any(c.endswith("README.md") for c in consumers), out["findings"]
+    assert any(c.endswith("rerun.json") for c in consumers), out["findings"]
+    # registres d'historique : non signales
+    assert not any(c.endswith("X_REALLOCATION.md") for c in consumers), out["findings"]
+    assert not any(c.endswith("scan_2026-09-27.json") for c in consumers), out["findings"]
+
+
 def test_baseline_racine_carnets_nouveau_chemin(tmp_path, monkeypatch):
     """Classe 1 (#29851) : cles/valeurs de baseline relatives a
     MyIA.AI.Notebooks (convention de check_notebook_nav_coverage). La

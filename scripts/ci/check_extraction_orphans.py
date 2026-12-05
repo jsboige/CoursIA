@@ -73,6 +73,7 @@ import argparse
 import json
 import os
 import posixpath
+import re
 import subprocess
 import sys
 
@@ -144,6 +145,27 @@ EXCLUDED_FILES = frozenset({
     "scripts/notebook_tools/move_subtree.py",
     "scripts/notebook_tools/tests/test_move_subtree.py",
 })
+
+# Deux classes de registres d'historique mesurees sur la tranche Geometry de
+# #29533 (tete 9019c037e03 de #30518), 13 constats que la branche ne pouvait
+# pas lever honnetement :
+#
+# - le PLAN DE REALLOCATION (`*REALLOCATION.md`, livrable de la PR 1 de #29533)
+#   est une table « ancien chemin, destination, motif ». Sa premiere colonne
+#   est PAR DEFINITION l'ancien chemin : la reecrire vers la destination ferait
+#   mentir le plan sur ce qu'il ordonne d'executer -- c'est le rename-ledger
+#   sous un autre nom ;
+# - l'ARTEFACT DE RESULTAT DATE (`scripts/results/*_<AAAA-MM-JJ>.json`) est
+#   une mesure d'un jour donne : un `rescan_date` decrit le depot tel qu'il
+#   etait cette date. Re-ecrire les chemins qu'il a lus a la date du scan
+#   falsifie la mesure (regle 6 : jamais hand-editer une sortie).
+#
+# Les deux gardes restent etroites : un autre document de la serie (un README
+# qui liste un arbre) reste un consommateur vivant, et un fichier de results
+# SANS date reste un consommateur vivant.
+REALLOCATION_SUFFIX = "REALLOCATION.md"
+DATED_RESULTS_PREFIX = "scripts/results/"
+DATED_RESULTS_RE = re.compile(r".*_\d{4}-\d{2}-\d{2}\.\w+$")
 
 # Extensions dont le contenu n'est pas du texte cherchable.
 BINARY_SUFFIXES = {
@@ -233,9 +255,18 @@ def is_historical_record(path: str) -> bool:
     Physique, #28764) : les fixtures figes sous `scripts/tests/fixtures/` et
     l'organe + son test -- qui nomment un sous-arbre source qui doit le rester
     -- ne sont pas des consommateurs vivants non plus.
+
+    Deux classes ajoutees sur la tranche Geometry de #29533 (#30518) : le
+    plan de reallocation (`*REALLOCATION.md`) et l'artefact de resultat date
+    (`scripts/results/*_<date>.json`). Voir les constantes et leur motif.
     """
     name = posixpath.basename(path)
     if "rename-ledger" in name:
+        return True
+    if name.endswith(REALLOCATION_SUFFIX):
+        return True
+    if (path.startswith(DATED_RESULTS_PREFIX)
+            and DATED_RESULTS_RE.match(name)):
         return True
     if "fixtures" in path.split("/") and "snapshot" in name:
         return True
@@ -455,6 +486,19 @@ def self_test() -> int:
         failures.append("consommateur vivant confondu avec un registre")
     if is_historical_record("scripts/tests/fixtures_x/notasnapshot.json"):
         failures.append("fixture non-snapshot confondu avec un registre")
+    # plan de reallocation : la table « ancien chemin, destination, motif »
+    # (tranche Geometry de #29533, #30518)
+    if not is_historical_record(
+            "MyIA.AI.Notebooks/SymbolicAI/Lean/LEAN_REALLOCATION.md"):
+        failures.append("plan de reallocation non exclu (historique)")
+    if is_historical_record("MyIA.AI.Notebooks/SymbolicAI/Lean/README.md"):
+        failures.append("README de la serie confondu avec un plan de reallocation")
+    # artefact de resultat date : une mesure d'un jour donne
+    if not is_historical_record(
+            "scripts/results/arxiv_rescan_2026-09-27.json"):
+        failures.append("artefact de resultat date non exclu (historique)")
+    if is_historical_record("scripts/results/ict24_gate24_rerun.json"):
+        failures.append("artefact de resultat sans date confondu avec une mesure")
     # alignement move_subtree.py : fixtures figes + organe/test qui nomment
     # un sous-arbre source qui doit le rester
     if not is_historical_record(
