@@ -195,6 +195,32 @@ def test_jeton_pr_fusionnee_a_une_autre_tete_mais_contenu_livre_est_superseded()
     assert verdict.startswith("superseded") and "deja sur main" in preuve
 
 
+def test_jeton_pr_fusionnee_dans_main_sans_commit_de_fusion_ancetre_n_est_pas_delivered():
+    """Le mutant « and True » de ``livrant`` (revue 6202120011, R3).
+
+    La PR est fusionnee dans main, a la tete de la ligne, mais son commit de
+    fusion n'est pas ancetre de main : remplacer la garde par « and True » la
+    declarerait delivered. La suite doit la refuser.
+    """
+    prs = [dict(numero=6, ancre="ancre 2", state="closed",
+                merged_at="2026-10-01T00:00:00Z", head_sha=SHA_A, base_ref="main",
+                merge_commit_sha=SHA_C, merge_sur_main=False)]
+    verdict, preuve = O.jeton(mesure(prs=prs, on_main_ratio=0.4), "2026-12-04", "tranche7")
+    assert verdict.startswith("arbitration_pending")
+    assert "absent de main" in preuve
+
+
+def test_une_pr_vue_par_les_deux_ancres_n_est_dite_qu_une_fois():
+    """Revue 6202120011, nit : la note repetait « PR #N (ancre 2) ; PR #N (ancre 3) »."""
+    a2 = dict(numero=7, ancre="ancre 2", state="open", merged_at=None,
+              merge_commit_sha=None, head_sha=SHA_A, base_ref="main")
+    a3 = dict(a2, ancre="ancre 3")
+    prs = O.une_fois_par_pr([a2, a3])
+    assert len(prs) == 1 and prs[0]["ancre"] == "ancre 2 et ancre 3"
+    verdict, preuve = O.jeton(mesure(prs=prs, on_main_ratio=0.2), "2026-12-04", "tranche7")
+    assert verdict.startswith("keep") and preuve.count("PR #7") == 1
+
+
 def test_jeton_ratio_livre_est_superseded():
     verdict, preuve = O.jeton(mesure(on_main_ratio=1.0), "2026-12-04", "tranche7")
     assert verdict.startswith("superseded") and "deja sur main" in preuve
@@ -317,6 +343,109 @@ def test_bloc_verdicts_compte_et_champs():
     assert bloc["_population"] == "170 lignes"
     ligne = bloc["branches"][1]
     assert ligne["verdict"] == "arbitration_pending"   # jamais « arbitration »
+
+
+def test_ligne_verdict_porte_les_ancres_de_chaque_pr():
+    """Revue 6202120011, R4 : tete, date et commit de fusion sont dans la ligne."""
+    m = mesure(branch="feature/z", on_main_ratio=0.4, prs=[
+        dict(numero=8, ancre="ancre 2", state="closed", merged_at="2026-11-14T13:23:40Z",
+             merge_commit_sha=SHA_C, head_sha=SHA_A, base_ref="main", merge_sur_main=True)],
+        pr_nommee=dict(numero=9, ancre="ancre 4a", state="open", merged_at=None,
+                       merge_commit_sha=None, head_sha=SHA_B, base_ref="main",
+                       merge_sur_main=None))
+    m["verdict"], m["preuve"] = O.jeton(m, "2026-12-04", "tranche7")
+    ligne = O.ligne_verdict(m)
+    assert ligne["prs"][0]["head_sha"] == SHA_A
+    assert ligne["prs"][0]["merged_at"] == "2026-11-14T13:23:40Z"
+    assert ligne["prs"][0]["merge_commit_sha"] == SHA_C
+    assert ligne["pr_nommee"]["ancre"] == "ancre 4a"
+    assert ligne["ancres_pr_mesurees"] is True
+
+
+def test_le_jeton_delivered_se_re_derive_de_la_ligne_seule():
+    """R4 : un bloc verse doit suffire a re-deriver ses ``delivered``."""
+    m = mesure(on_main_ratio=0.049, prs=[
+        dict(numero=2, ancre="ancre 2", state="closed", merged_at="2026-10-01T00:00:00Z",
+             head_sha=SHA_A, base_ref="main", merge_commit_sha=SHA_C, merge_sur_main=True)])
+    m["verdict"], m["preuve"] = O.jeton(m, "2026-12-04", "tranche7")
+    ligne = O.ligne_verdict(m)
+    assert O.relire(ligne) == "delivered"
+    ligne["prs"][0]["head_sha"] = None        # la tete est la piece portante
+    assert O.relire(ligne) == "arbitration_pending"
+
+
+def test_le_jeton_vanished_se_re_derive_de_la_ligne_seule():
+    m = mesure(objet_local=False, sur_remote=False, commits_ahead=None)
+    m["verdict"], m["preuve"] = O.jeton(m, "2026-12-04", "tranche7")
+    assert O.relire(O.ligne_verdict(m)) == "vanished"
+
+
+def test_rejouer_confirme_un_bloc_et_refuse_un_ecart():
+    """La relecture enrichit sans re-mesurer, et refuse toute contradiction."""
+    ancienne = {"branch": "feature/a", "sha": SHA_A, "ancetre_de_main": False,
+                "commits_ahead": 1, "files_changed": 1, "added": 10, "deleted": 0,
+                "on_main_ratio": 0.4, "sujets_presents": 0, "sujets_absents": 1,
+                "sur_remote": True, "pr_nommee": None, "verdict": "delivered",
+                "note": "PR #2 (ancre 2) fusionnee le 2026-10-01 dans main",
+                "prs": [dict(numero=2, state="closed", base_ref="main",
+                             merge_sur_main=True)]}
+    ancien = {"_measured_against": SHA_B, "branches": [ancienne]}
+    relu = dict(numero=2, ancre="ancre 2", state="closed", base_ref="main",
+                merged_at="2026-10-01T00:00:00Z", head_sha=SHA_A,
+                merge_commit_sha=SHA_C, merge_sur_main=True)
+
+    def ancres(_b, _s, _base):
+        return [dict(relu)], [], None, None
+
+    mesures, posterieures = O.rejouer(ancien, ancres=ancres, jeton=O.jeton)
+    ligne = O.ligne_verdict(mesures[0])
+    assert ligne["prs"][0]["merged_at"] == "2026-10-01T00:00:00Z"
+    assert (ligne["verdict"], O.relire(ligne)) == ("delivered", "delivered")
+    assert posterieures == {}
+
+    def ancres_ecart(_b, _s, _base):
+        return [dict(relu, state="open")], [], None, None
+
+    with pytest.raises(RuntimeError, match="contredit"):
+        O.rejouer(ancien, ancres=ancres_ecart, jeton=O.jeton)
+
+
+def test_rejouer_laisse_dehors_une_pr_posterieure_a_la_lecture():
+    """Une ligne sans PR garde sa lecture ; la PR trouvee est dite posterieure."""
+    ancienne = {"branch": "feature/b", "sha": SHA_A, "ancetre_de_main": False,
+                "commits_ahead": 1, "files_changed": 1, "added": 10, "deleted": 0,
+                "on_main_ratio": 0.4, "sujets_presents": 0, "sujets_absents": 1,
+                "sur_remote": True, "prs": [], "pr_nommee": None,
+                "verdict": "arbitration_pending", "note": "delta non livre"}
+    ancien = {"_measured_against": SHA_B, "branches": [ancienne]}
+    tardive = dict(numero=11, ancre="ancre 3", state="open", base_ref="main",
+                   merged_at=None, head_sha=SHA_A, merge_commit_sha=None,
+                   merge_sur_main=None)
+    mesures, posterieures = O.rejouer(
+        ancien, ancres=lambda _b, _s, _base: ([], [tardive], None, None),
+        jeton=O.jeton)
+    ligne = O.ligne_verdict(mesures[0])
+    assert ligne["prs"] == [] and O.relire(ligne) == "arbitration_pending"
+    assert posterieures == {"feature/b": [11]}
+
+
+BLOC_V9 = "lecture_l576_classe_e_2026-12-04"
+
+
+def test_le_bloc_verse_se_re_derive_de_ses_lignes():
+    """R4, de bout en bout : chaque jeton du bloc verse se relit de sa ligne seule.
+
+    Le temoin reste branche sur le fichier commite : une ligne compacte qui
+    perdrait une ancre de sa preuve (tete, date de fusion) rougirait ici.
+    """
+    chemin = (Path(__file__).resolve().parents[2] / "docs" / "reference"
+              / "branch-cleanup-manifest.verdicts.json")
+    bloc = json.loads(chemin.read_text(encoding="utf-8"))[BLOC_V9]
+    ecarts = [(l["branch"], l["verdict"], O.relire(l)) for l in bloc["branches"]
+              if O.relire(l) != l["verdict"]]
+    assert ecarts == []
+    assert all("head_sha" in p and "ancre" in p
+               for l in bloc["branches"] for p in l["prs"])
 
 
 def test_verser_verdicts_cree_puis_remplace_et_preserve_le_reste(tmp_path):

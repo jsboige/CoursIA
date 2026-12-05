@@ -64,6 +64,8 @@ Usage ::
         --population "<la population lue>"   # verse les preuves chiffrees au JSON
     ... --limit 20                        # un lot borne
     ... --offline                         # ancres 2, 3 et 4a non mesurees
+    ... --rejouer verdicts.json --bloc <nom> --out-json relu.json
+                                          # relit les ancres PR d'un bloc verse
 
 Sortie 0 : lecture faite (un jeton ``arbitration_pending`` n'est pas un echec).
 Sortie 1 : lecture incomplete (git, manifeste ou fichier de lecture illisible) --
@@ -73,7 +75,11 @@ rien n'est verse. Sortie 2 : usage. Le manifeste n'est reecrit que sur
 Les deux livres que cette lecture ecrit -- le manifeste (lecture, reecriture,
 cles, versement de la NOTE) et le JSON des verdicts (bloc d'une lecture et son
 versement) -- sont dans le module voisin ``scripts/ci/l576_ledgers.py`` : cette
-lecture y est nee a 857 lignes, pour un plafond de 800 (cliquet #26364).
+lecture y est nee a 857 lignes, pour un plafond de 800 (cliquet #26364). La
+relecture d'un bloc verse (``--rejouer`` : ancres PR relues a la base de la
+lecture, jeton re-derive de la ligne seule) est dans
+``scripts/ci/l576_relecture.py``, pour la meme raison ; la mesure et la
+decision restent ici et lui sont injectees.
 """
 from __future__ import annotations
 
@@ -90,9 +96,10 @@ from pathlib import Path
 # depuis que cette lecture a depasse le plafond des scripts neufs (800 lignes)
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from l576_ledgers import (  # noqa: E402
-    bloc_verdicts, cles, ecrire_manifeste, lire_manifeste, nom_du_jeton,
-    verser, verser_verdicts,
+    bloc_verdicts, cles, ecrire_manifeste, ligne_verdict, lire_manifeste,
+    nom_du_jeton, une_fois_par_pr, verser, verser_verdicts,
 )
+from l576_relecture import rejouer, relire as _relire  # noqa: E402
 
 SEUIL_LIVRE = 0.99       # part du contenu deja sur main qui vaut « deja livre »
 SEUIL_SUJET = 0.5        # part exigee quand l'ancre 4b (sujets) est satisfaite
@@ -345,6 +352,29 @@ def _pr(p: dict, ancre: str) -> dict:
     }
 
 
+def ancres_pr(branche: str, sha: str, *, depot: Path, main: str, repo: str,
+              run: Execution) -> tuple[list[dict], list[dict], dict | None, str | None]:
+    """Les ancres 2 et 3 (listes brutes) et 4a d'une ligne, preuve de fusion comprise.
+
+    ``merge_sur_main`` est calcule ici contre ``main`` : le commit de fusion de
+    la PR doit exister localement ET etre ancetre de ``main`` (tranche 6). Les
+    listes restent brutes, doublons compris : une relecture de bloc verse doit
+    pouvoir comparer ce qui a ete mesure.
+    """
+    liste2, erreur2 = prs_du_commit(sha, repo, run)
+    liste3, erreur3 = prs_de_branche(branche, repo, run)
+    numero = numero_echafaudage(branche)
+    nommee, erreur4 = pr_nommee(numero, run) if numero is not None else (None, None)
+    for p in liste2 + liste3 + ([nommee] if nommee else []):
+        p["merge_sur_main"] = None
+        fusion = p.get("merge_commit_sha")
+        if p.get("merged_at") and fusion:
+            p["merge_sur_main"] = (objet_local(fusion, depot)
+                                   and est_ancetre(fusion, main, depot))
+    erreurs = [e for e in (erreur2, erreur3, erreur4) if e]
+    return liste2, liste3, nommee, " ; ".join(erreurs) or None
+
+
 def prs_du_commit(sha: str, repo: str, run: Execution
                   ) -> tuple[list[dict], str | None]:
     """Ancre 2 -- les PR qui contiennent ce commit (faux negatif possible)."""
@@ -552,33 +582,24 @@ def mesurer(branche: str, sha: str, *, depot: Path, main: str, main_sha: str,
     m["sujets_presents"], m["sujets_absents"] = sujets_sur_main(sujets, sujets_main)
 
     if run is not None:
-        erreurs: list[str] = []
-        prs: list[dict] = []
-        liste, erreur = prs_du_commit(sha, repo, run)
-        prs += liste
-        erreurs += [erreur] if erreur else []
-        liste, erreur = prs_de_branche(branche, repo, run)
-        prs += liste
-        erreurs += [erreur] if erreur else []
-        numero = numero_echafaudage(branche)
-        if numero is not None:
-            nommee, erreur = pr_nommee(numero, run)
-            m["pr_nommee"] = nommee
-            erreurs += [erreur] if erreur else []
-        m["prs"] = prs
+        liste2, liste3, nommee, erreur = ancres_pr(branche, sha, depot=depot,
+                                                   main=main, repo=repo, run=run)
+        m["prs"] = une_fois_par_pr(liste2 + liste3)
         # la PR nommee (ancre 4a) recoit la meme preuve de livraison que les
-        # autres : sans ce calcul, ``delivered`` ne pouvait jamais venir d'elle
-        # et sa preuve se taisait sur le commit de fusion.
-        for p in prs + ([m["pr_nommee"]] if m.get("pr_nommee") else []):
-            p["merge_sur_main"] = None
-            fusion = p.get("merge_commit_sha")
-            if p.get("merged_at") and fusion:
-                p["merge_sur_main"] = (objet_local(fusion, depot)
-                                       and est_ancetre(fusion, main, depot))
-        m["erreur_pr"] = " ; ".join(erreurs) or None
-        m["ancres_pr_mesurees"] = m["erreur_pr"] is None
+        # autres : sans elle, ``delivered`` ne pouvait jamais venir d'elle
+        m["pr_nommee"] = nommee
+        m["erreur_pr"] = erreur
+        m["ancres_pr_mesurees"] = erreur is None
     m["verdict"], m["preuve"] = jeton(m, date, tranche)
     return m
+
+
+# ------------------------------------------------------------------ relecture
+
+
+def relire(ligne: dict) -> str:
+    """Le jeton re-derive d'une ligne du JSON de verdicts (``l576_relecture``)."""
+    return _relire(ligne, jeton)
 
 
 def _tetes_distantes(depot: Path, fichier: Path | None) -> tuple[set[str], int]:
@@ -602,6 +623,9 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--out-json", required=True, help="preuves mesurees a ecrire")
     p.add_argument("--from-json", default=None,
                    help="reutiliser une lecture deja faite (pas d'appel reseau)")
+    p.add_argument("--rejouer", default=None,
+                   help="relire les ancres PR d'un bloc verse (JSON de verdicts), a "
+                        "sa base _measured_against ; requiert --bloc et --out-json")
     p.add_argument("--apply", action="store_true",
                    help="verser les jetons au manifeste local")
     p.add_argument("--main", default="origin/main")
@@ -623,8 +647,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--population", default="",
                    help="la population lue, en clair, a inscrire dans le bloc")
     args = p.parse_args(argv)
-    if args.verdicts_json and not (args.bloc and args.lane):
-        p.error("--verdicts-json requiert --bloc et --lane")
+    if args.verdicts_json and not (args.bloc and (args.lane or args.rejouer)):
+        p.error("--verdicts-json requiert --bloc et --lane (ou --rejouer, qui la relit)")
 
     depot = Path(args.repo_dir).resolve()
     date = args.date or datetime.now(timezone.utc).date().isoformat()
@@ -642,7 +666,45 @@ def main(argv: list[str] | None = None) -> int:
     if args.limit:
         cibles = cibles[:args.limit]
 
-    if args.from_json:
+    if args.rejouer:
+        if not args.bloc:
+            p.error("--rejouer requiert --bloc")
+        tout = json.loads(Path(args.rejouer).read_text(encoding="utf-8"))
+        if args.bloc not in tout:
+            p.error(f"--rejouer : bloc {args.bloc} absent de {args.rejouer}")
+        ancien = tout[args.bloc]
+        if args.offline:
+            p.error("--rejouer relit GitHub : il n'a pas de mode hors ligne")
+        mesures, posterieures = rejouer(ancien, ancres=lambda b, s, base: ancres_pr(
+            b, s, depot=depot, main=base, repo=args.repo, run=executer), jeton=jeton)
+        args.lane = args.lane or ancien.get("_lane", "")
+        args.population = args.population or ancien.get("_population", "")
+        document = {
+            "_doc": "relecture des ancres PR d'un bloc verse (--rejouer)",
+            "_mesure_le": ancien["_measured_at"],
+            "_main": ancien["_measured_against"],
+            "_filtre_note": ancien["_filtre_note"],
+            "_seuils": ancien["_seuils"],
+            "_relecture": {
+                "_doc": ("Ancres PR relues chez GitHub apres la lecture, a sa base. "
+                         "Chaque PR versee est confirmee (numero, etat, base, preuve "
+                         "de fusion) et chaque jeton re-derive de sa ligne (relire) ; "
+                         "la note garde le texte verse, qui cite une PR une fois PAR "
+                         "ANCRE, alors que les lectures suivantes n'en portent qu'une "
+                         "par PR (une_fois_par_pr). Une ligne sans PR versee dont la "
+                         "relecture en trouve garde sa lecture -- ces PR lui sont "
+                         "posterieures -- et figure dans _prs_posterieures."),
+                "_le": datetime.now(timezone.utc).date().isoformat(),
+                "_confirmees": len(ancien["branches"]) - len(posterieures),
+                "_prs_posterieures": posterieures,
+            },
+            "compte": {},
+            "branches": mesures,
+        }
+        for m in mesures:
+            k = nom_du_jeton(m["verdict"])
+            document["compte"][k] = document["compte"].get(k, 0) + 1
+    elif args.from_json:
         document = json.loads(Path(args.from_json).read_text(encoding="utf-8"))
         mesures = document["branches"]
     else:
@@ -690,6 +752,8 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.verdicts_json:
         contenu = bloc_verdicts(document, lane=args.lane, population=args.population)
+        if document.get("_relecture"):
+            contenu["_relecture"] = document["_relecture"]
         action = verser_verdicts(Path(args.verdicts_json), args.bloc, contenu)
         print(json.dumps({"bloc": args.bloc, "action": action,
                           "branches": len(contenu["branches"])}, ensure_ascii=False))

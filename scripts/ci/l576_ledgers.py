@@ -37,6 +37,35 @@ def nom_du_jeton(jeton_ecrit: str) -> str:
     return jeton_ecrit
 
 
+def ligne_pr(p: dict | None) -> dict | None:
+    """Une PR mesuree, au format compact du JSON de verdicts.
+
+    La ligne doit suffire a re-deriver le jeton (``relire``) : elle porte donc
+    les quatre faits de la preuve de livraison -- tete, date de fusion, commit
+    de fusion, base -- et pas seulement leur conclusion ``merge_sur_main``
+    (revue Hermes 6202120011, R4).
+    """
+    if not p:
+        return None
+    return {cle: p.get(cle) for cle in (
+        "ancre", "numero", "state", "merged_at", "merge_commit_sha",
+        "head_sha", "base_ref", "merge_sur_main")}
+
+
+def une_fois_par_pr(prs: list[dict]) -> list[dict]:
+    """Une PR trouvee par les deux ancres n'est dite qu'une fois (revue 6202120011).
+
+    Les ancres 2 et 3 rendent souvent la meme PR ; la note la repetait
+    (« PR #29542 (ancre 2) ... ; PR #29542 (ancre 3) ... »).
+    """
+    vues: dict[int, dict] = {}
+    for p in prs:
+        deja = vues.setdefault(p["numero"], p)
+        if deja is not p:
+            deja["ancre"] = f"{deja['ancre']} et {p['ancre']}"
+    return list(vues.values())
+
+
 def ligne_verdict(m: dict) -> dict:
     """Une ligne mesuree, au format compact du JSON de verdicts."""
     return {
@@ -51,10 +80,9 @@ def ligne_verdict(m: dict) -> dict:
         "sujets_presents": m.get("sujets_presents"),
         "sujets_absents": m.get("sujets_absents"),
         "sur_remote": m.get("sur_remote"),
-        "prs": [{"numero": p.get("numero"), "state": p.get("state"),
-                 "base_ref": p.get("base_ref"),
-                 "merge_sur_main": p.get("merge_sur_main")}
-                for p in (m.get("prs") or [])],
+        "prs": [ligne_pr(p) for p in (m.get("prs") or [])],
+        "pr_nommee": ligne_pr(m.get("pr_nommee")),
+        "ancres_pr_mesurees": m.get("ancres_pr_mesurees"),
         "verdict": nom_du_jeton(m["verdict"]),
         "note": m["preuve"],
     }
@@ -76,10 +104,17 @@ def bloc_verdicts(document: dict, *, lane: str, population: str) -> dict:
             "des ajouts deja sur main, compte LIGNE ENTIERE EGALE (indentation "
             "ignoree), ou, pour une branche qui ne fait que supprimer, part des "
             "suppressions deja faites ; sujets_* = ancre 4b (sujet egal sur main, ou "
-            "suivi du suffixe de squash (#N)) ; prs = les PR des ancres 2 et 3, avec "
-            "merge_sur_main = preuve que leur commit de fusion est ancetre de main ; "
+            "suivi du suffixe de squash (#N)) ; prs = les PR des ancres 2 et 3, une "
+            "fois par PR, avec leur ancre ; pr_nommee = la PR de l'ancre 4a ; chaque "
+            "PR porte sa tete (head_sha), sa date de fusion (merged_at), son commit "
+            "de fusion (merge_commit_sha), sa base et merge_sur_main = preuve que ce "
+            "commit est ancetre de main -- de quoi re-deriver le jeton de la ligne "
+            "seule (relire(), scripts/ci) ; ancres_pr_mesurees = les ancres 2, 3 et "
+            "4a ont repondu ; "
             "note = la preuve versee au manifeste. Fail-CLOSED : arbitration_pending "
-            "documente un delta mesure non livre, il n autorise aucune suppression."),
+            "documente un delta mesure non livre, il n autorise aucune suppression. "
+            "Un jeton superseded ou delivered porte la date implicite de "
+            "_measured_against : le relire contre le main du jour avant tout geste."),
         "_measured_at": document["_mesure_le"],
         "_measured_against": document["_main"],
         "_lane": lane,

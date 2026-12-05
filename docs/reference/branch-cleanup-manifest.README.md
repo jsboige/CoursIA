@@ -539,7 +539,11 @@ JSON des verdicts — vivent dans le module voisin
 [`scripts/ci/l576_ledgers.py`](../../scripts/ci/l576_ledgers.py), extrait le
 2026-12-04 quand l'organe a dépassé le plafond des scripts neufs du cliquet
 #26364. Les contrats sont inchangés : l'organe ré-exporte les noms, et
-les tests passent par lui.
+les tests passent par lui. La **relecture d'un bloc versé** — ancres PR relues
+chez GitHub à la base de la lecture, jeton re-dérivé de la ligne seule — vit
+dans [`scripts/ci/l576_relecture.py`](../../scripts/ci/l576_relecture.py),
+extrait le 2026-12-05 pour la même raison ; la mesure et la décision restent
+dans l'organe et lui sont injectées.
 
 | Option | Effet |
 |---|---|
@@ -548,6 +552,7 @@ les tests passent par lui.
 | `--verdicts-json <fichier> --bloc <nom> --lane <lane>` | verse les preuves chiffrées au JSON de verdicts : le bloc du même nom est créé ou remplacé, **le reste du fichier reste byte-identique** — l'organe refuse d'écrire s'il ne peut le garantir |
 | `--limit N` / `--skip M` | lots bornés — un plateau long se mesure par tranches de 20 à 30 |
 | `--offline` | ancres 2, 3 et 4a non mesurées : chaque ligne concernée tombe en `arbitration_pending`, fail-CLOSED |
+| `--rejouer <verdicts.json> --bloc <nom>` | relit les ancres PR d'un bloc **versé**, à sa base `_measured_against` : chaque PR déjà versée doit être confirmée (numéro, état, base, preuve de fusion) et chaque jeton re-dérivé de sa ligne. Un écart **refuse** la relecture ; une PR trouvée sur une ligne qui n'en avait aucune est dite **postérieure** (la ligne garde sa lecture, la PR est consignée dans `_relecture`) |
 
 Sorties : `0` lecture faite (un `arbitration_pending` n'est **pas** un échec) ;
 `1` lecture incomplète, rien n'est versé ; `2` usage.
@@ -579,13 +584,41 @@ Deux gardes méritent d'être nommées, parce qu'elles ont changé des verdicts 
 - **`delivered` exige le commit de fusion, pas le mot « merged ».** Le
   `merge_commit_sha` de la PR doit exister localement **et** être ancêtre de
   `main` (leçon de la base pilote, v8). C'est ce garde qui explique
-  `fix/26448-marathon-reserves` : sa PR a été fusionnée sous une **autre**
-  référence de tête, `main` a beaucoup avancé depuis, son ratio de contenu tombe
-  à **0,049** — et seule l'ancre du merge commit la déclare livrée.
+  `fix/26448-marathon-reserves` : la tête de la ligne est **égale** à la
+  `head_sha` de sa PR (#26448, fusionnée le 2026-11-14, commit de fusion
+  `b905fe0fb6` ancêtre de `main`) et son ratio de contenu tombe pourtant à
+  **0,049** — parce que le dossier du carnet a été déplacé (`Complexity/` →
+  `InformationCalcul/Complexity/`) et que l'ancre 4c cherche chaque ligne « dans
+  le fichier correspondant de `main` », au **même chemin** : relu au nouveau
+  chemin, le même contenu monte à 402/528. Seule l'ancre du merge commit la
+  déclare livrée.
 - **Une branche qui ne fait que supprimer se mesure à l'envers** : ses
   suppressions sont « déjà sur `main` » quand les lignes ont **disparu** du
   fichier de `main`. Sans ce sens de lecture, un nettoyage livré passerait pour
   un delta non livré.
+
+Deux limites de lecture, mesurées le 2026-12-05 après la revue Hermes
+`6202120011` et écrites ici parce qu'elles changent la portée d'une note, pas
+le code :
+
+- **Un jeton porte une date : celle du `main` mesuré (`_measured_against`).**
+  La note versée dit « déjà sur `main` » au présent ; elle est vraie à cette
+  base-là, pas au `main` du jour. `repair/27814-search02c` est le cas mesuré :
+  son ratio passait le seuil à la base de la lecture et ne le passe plus
+  aujourd'hui, les lignes d'horodatage d'exécution du carnet ayant toutes
+  disparu du `main` du jour après la ré-exécution de `Search-02c` (`80a67d384b`,
+  2026-12-05). **Avant tout geste de suppression, relire la ligne contre le
+  `main` du jour**, jamais contre le manifeste.
+- **Sur un carnet, l'ancre 4c pèse surtout des sorties.** Ces horodatages
+  (`start_time`, `duration`, `iopub.*`) comptaient parmi les ajouts « déjà sur
+  `main` » ; une ré-exécution du carnet cible, sans changement de contenu
+  authored, suffit à faire tomber un `superseded` sous son seuil. Le contenu
+  authored, lui, reste livré — les trois mesures, au même instrument :
+
+| Lecture | Horodatage d'exécution | Contenu authored | Total |
+|---|---:|---:|---:|
+| base `94e83bd` | 113/113 | 346/350 | 459/463 (0,991) |
+| `main` du 2026-12-05 | 0/113 | 296/350 | 296/463 (0,639) |
 
 ### La population lue
 
@@ -630,7 +663,11 @@ note sans correspondance ; colonnes 1 à 5 et sha **inchangés** sur les 170 ; u
 **Quatre de ces huit reposent sur une seule ligne significative (1/1).** La
 lecture est littéralement vraie — cette ligne est déjà sur `main` — et **mince** :
 c'est pourquoi chaque note porte le compte et le total, pas seulement le
-pourcentage. Le nombre se lit **avant** le ratio.
+pourcentage. Le nombre se lit **avant** le ratio. Le plus mince des quatre
+autres est `fix/29163-census-pyodide-main` : 11/19 (0,579) **et** ses sujets sur
+`main` (ancre 4b) — un tableau de census absorbé par squash, sur une branche
+absente du remote ; 0,579 passe `SEUIL_SUJET` (0,5) de neuf centièmes, et c'est
+pourquoi il est nommé ici alors qu'un ratio seul ne l'aurait pas suffi.
 
 ### Les 3 `delivered` — la tête de la ligne est dans `main`
 
@@ -745,6 +782,15 @@ python scripts/ci/measure_branch_cleanup_l576.py --repo-dir . --from-json /tmp/l
     --verdicts-json docs/reference/branch-cleanup-manifest.verdicts.json \
     --bloc lecture_l576_classe_e_2026-12-04 --lane <machine:workspace> \
     --population "<la population lue, en clair>"
+
+# 6. Relire les ancres PR du bloc verse, a la meme base (aucune re-mesure de
+#    contenu) : chaque PR versee est confirmee, chaque jeton re-derive de sa
+#    ligne seule ; la relecture refuse au premier ecart et laisse dehors les PR
+#    posterieures a la lecture (_prs_posterieures du bloc).
+python scripts/ci/measure_branch_cleanup_l576.py --repo-dir . \
+    --rejouer docs/reference/branch-cleanup-manifest.verdicts.json \
+    --bloc lecture_l576_classe_e_2026-12-04 --out-json /tmp/l576-relu.json \
+    --verdicts-json docs/reference/branch-cleanup-manifest.verdicts.json
 ```
 
 ### Ce que la v9 ne fait pas
@@ -886,5 +932,6 @@ echo "présentes: $(comm -12 /tmp/e.txt /tmp/heads.txt | wc -l)"; echo "absentes
 - Preuve : quatre ancres, dont l'identité de contenu (égalité de ligne entière, égalité de sujet) et la livraison par `merge_commit_sha` ancêtre de `main` ; les 170 mesures chiffrées sont dans `branch-cleanup-manifest.verdicts.json`, bloc `lecture_l576_classe_e_2026-12-04`, écrit par l'organe (`--verdicts-json`)
 - Re-mesure après durcissement des ancres 4b et 4c (première lecture par inclusion) : 0 verdict changé sur 170, 40 ratios déplacés d'au plus 4,1 points, 9 comptages de sujets corrigés
 - Versement : 170 notes remplacées, reste du fichier intact, aucune note sans correspondance ; colonnes 1-5 et sha inchangés ; union des clés (branche, sha) inchangée
+- Relecture du bloc versé (2026-12-05) : les ancres PR de chaque ligne relues à la base `94e83bd`, chaque jeton re-dérivé de sa ligne seule — la ligne compacte porte désormais ancre, tête, date de fusion et commit de fusion de chaque PR. Seule exception, mesurée : quinze branches `claude/astra-*` ont reçu une PR **après** la lecture (de 17:21Z le 04/12 à 06:10Z le 05/12) ; elles gardent leur lecture et la PR est consignée dans `_prs_posterieures`, pour la relecture suivante
 - Empile sur : #30385 (manifeste v8), fusionnée depuis — la PR est à base `main`, la jambe `pr-gate.yml` est due à la tête
 - Branche de travail : `chore/14238-tranche7-classe-e-l576`

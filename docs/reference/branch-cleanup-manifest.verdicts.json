@@ -110,7 +110,7 @@
     }
   ],
   "lecture_l576_classe_e_2026-12-04": {
-    "_doc": "Preuve chiffree d une lecture L576 du manifeste de branches (issue #14238), faite par scripts/ci/measure_branch_cleanup_l576.py. Champs numeriques : added / deleted = lignes significatives ajoutees / supprimees par la branche contre sa base de merge ; on_main_ratio = part des ajouts deja sur main, compte LIGNE ENTIERE EGALE (indentation ignoree), ou, pour une branche qui ne fait que supprimer, part des suppressions deja faites ; sujets_* = ancre 4b (sujet egal sur main, ou suivi du suffixe de squash (#N)) ; prs = les PR des ancres 2 et 3, avec merge_sur_main = preuve que leur commit de fusion est ancetre de main ; note = la preuve versee au manifeste. Fail-CLOSED : arbitration_pending documente un delta mesure non livre, il n autorise aucune suppression.",
+    "_doc": "Preuve chiffree d une lecture L576 du manifeste de branches (issue #14238), faite par scripts/ci/measure_branch_cleanup_l576.py. Champs numeriques : added / deleted = lignes significatives ajoutees / supprimees par la branche contre sa base de merge ; on_main_ratio = part des ajouts deja sur main, compte LIGNE ENTIERE EGALE (indentation ignoree), ou, pour une branche qui ne fait que supprimer, part des suppressions deja faites ; sujets_* = ancre 4b (sujet egal sur main, ou suivi du suffixe de squash (#N)) ; prs = les PR des ancres 2 et 3, une fois par PR, avec leur ancre ; pr_nommee = la PR de l'ancre 4a ; chaque PR porte sa tete (head_sha), sa date de fusion (merged_at), son commit de fusion (merge_commit_sha), sa base et merge_sur_main = preuve que ce commit est ancetre de main -- de quoi re-deriver le jeton de la ligne seule (relire(), scripts/ci) ; ancres_pr_mesurees = les ancres 2, 3 et 4a ont repondu ; note = la preuve versee au manifeste. Fail-CLOSED : arbitration_pending documente un delta mesure non livre, il n autorise aucune suppression. Un jeton superseded ou delivered porte la date implicite de _measured_against : le relire contre le main du jour avant tout geste.",
     "_measured_at": "2026-12-04",
     "_measured_against": "94e83bdbc693d8426c48ea971d907296dcaa144d",
     "_lane": "myia-po-2026:CoursIA",
@@ -143,6 +143,8 @@
         "sujets_absents": 11,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "keep",
         "note": "ref de preservation (prefixe backup/ ou preserve/), pas du travail parque -- scripts/coordination/claims_sans_avancee.py, PREFIXES_PRESERVATION ; lecture quand meme : 153/427 lignes ajoutees deja sur main (0.358), 12 commit(s) d'avance, 14 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -159,6 +161,8 @@
         "sujets_absents": 1,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "keep",
         "note": "ref de preservation (prefixe backup/ ou preserve/), pas du travail parque -- scripts/coordination/claims_sans_avancee.py, PREFIXES_PRESERVATION ; lecture quand meme : 0/110 lignes ajoutees deja sur main (0.000), 1 commit(s) d'avance, 1 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -176,12 +180,18 @@
         "sur_remote": true,
         "prs": [
           {
+            "ancre": "ancre 2",
             "numero": 25685,
             "state": "closed",
+            "merged_at": "2026-11-11T04:48:18Z",
+            "merge_commit_sha": "8ac52e66e39b6e03f552a032a36ccf1065b7b303",
+            "head_sha": "04114a35a91a4c1e9b6325f9ea8a5c73e108d64a",
             "base_ref": "main",
             "merge_sur_main": true
           }
         ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "keep",
         "note": "ref de preservation (prefixe backup/ ou preserve/), pas du travail parque -- scripts/coordination/claims_sans_avancee.py, PREFIXES_PRESERVATION ; lecture quand meme : 219/567 lignes ajoutees deja sur main (0.386), 2 commit(s) d'avance, 1 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -198,6 +208,8 @@
         "sujets_absents": 2,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "keep",
         "note": "ref de preservation (prefixe backup/ ou preserve/), pas du travail parque -- scripts/coordination/claims_sans_avancee.py, PREFIXES_PRESERVATION ; lecture quand meme : 51/161 lignes ajoutees deja sur main (0.317), 3 commit(s) d'avance, 8 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -214,6 +226,8 @@
         "sujets_absents": 4,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "keep",
         "note": "ref de preservation (prefixe backup/ ou preserve/), pas du travail parque -- scripts/coordination/claims_sans_avancee.py, PREFIXES_PRESERVATION ; lecture quand meme : 2059/2059 lignes ajoutees deja sur main (1.000), 6 commit(s) d'avance, 3 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -230,6 +244,8 @@
         "sujets_absents": 1,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "arbitration_pending",
         "note": "delta non livre : 8/51 lignes ajoutees deja sur main (0.157), 1 commit(s) d'avance, 2 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -246,6 +262,8 @@
         "sujets_absents": 1,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "arbitration_pending",
         "note": "delta non livre : 55/660 lignes ajoutees deja sur main (0.083), 1 commit(s) d'avance, 7 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -262,6 +280,8 @@
         "sujets_absents": 5,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "keep",
         "note": "ref de preservation (prefixe backup/ ou preserve/), pas du travail parque -- scripts/coordination/claims_sans_avancee.py, PREFIXES_PRESERVATION ; lecture quand meme : 1384/1880 lignes ajoutees deja sur main (0.736), 6 commit(s) d'avance, 13 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -278,6 +298,8 @@
         "sujets_absents": 4,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "keep",
         "note": "ref de preservation (prefixe backup/ ou preserve/), pas du travail parque -- scripts/coordination/claims_sans_avancee.py, PREFIXES_PRESERVATION ; lecture quand meme : 206/380 lignes ajoutees deja sur main (0.542), 10 commit(s) d'avance, 24 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -294,6 +316,8 @@
         "sujets_absents": 1,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "keep",
         "note": "ref de preservation (prefixe backup/ ou preserve/), pas du travail parque -- scripts/coordination/claims_sans_avancee.py, PREFIXES_PRESERVATION ; lecture quand meme : 0/10 lignes ajoutees deja sur main (0.000), 2 commit(s) d'avance, 1 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -310,6 +334,8 @@
         "sujets_absents": 1,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "arbitration_pending",
         "note": "delta non livre : 0/77 lignes ajoutees deja sur main (0.000), 1 commit(s) d'avance, 2 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -327,12 +353,18 @@
         "sur_remote": true,
         "prs": [
           {
+            "ancre": "ancre 3",
             "numero": 27683,
             "state": "closed",
+            "merged_at": "2026-11-22T09:45:13Z",
+            "merge_commit_sha": "76a0812fad3c9a5d3ca32d026b3247cb3a5f0b6a",
+            "head_sha": "b606dcf584b0396f4f34e456a9b340e4b8bb1def",
             "base_ref": "main",
             "merge_sur_main": true
           }
         ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "arbitration_pending",
         "note": "delta non livre : aucun changement significatif (0 ligne(s) triviale(s)), 9 commit(s) d'avance, 0 fichier(s) ; PR #27683 (ancre 3) fusionnee a une autre tete (b606dcf584)"
       },
@@ -349,6 +381,8 @@
         "sujets_absents": 5,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "keep",
         "note": "ref de preservation (prefixe backup/ ou preserve/), pas du travail parque -- scripts/coordination/claims_sans_avancee.py, PREFIXES_PRESERVATION ; lecture quand meme : 355/576 lignes ajoutees deja sur main (0.616), 8 commit(s) d'avance, 2 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -365,6 +399,8 @@
         "sujets_absents": 2,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "keep",
         "note": "ref de preservation (prefixe backup/ ou preserve/), pas du travail parque -- scripts/coordination/claims_sans_avancee.py, PREFIXES_PRESERVATION ; lecture quand meme : 0/73 lignes ajoutees deja sur main (0.000), 3 commit(s) d'avance, 1 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -381,6 +417,8 @@
         "sujets_absents": 1,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "superseded",
         "note": "contenu deja sur main : 991/997 lignes ajoutees deja sur main (0.994), 2 commit(s) d'avance, 3 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -398,12 +436,18 @@
         "sur_remote": true,
         "prs": [
           {
+            "ancre": "ancre 2",
             "numero": 27469,
             "state": "closed",
+            "merged_at": "2026-11-20T13:08:07Z",
+            "merge_commit_sha": "11c38b4f935017e5784c32f1da91a66caf0985e1",
+            "head_sha": "d0f3cc1d019c2f818452fe1319265ac5d8aa55fd",
             "base_ref": "fix/27242-non-tente-couverture",
             "merge_sur_main": false
           }
         ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "arbitration_pending",
         "note": "delta non livre : 4174/4659 lignes ajoutees deja sur main (0.896), 28 commit(s) d'avance, 60 fichier(s) ; PR #27469 (ancre 2) fusionnee dans fix/27242-non-tente-couverture, pas main"
       },
@@ -420,6 +464,8 @@
         "sujets_absents": 1,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "superseded",
         "note": "contenu deja sur main : 1/1 lignes ajoutees deja sur main (1.000), 1 commit(s) d'avance, 1 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -436,6 +482,8 @@
         "sujets_absents": 6,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "keep",
         "note": "ref de preservation (prefixe backup/ ou preserve/), pas du travail parque -- scripts/coordination/claims_sans_avancee.py, PREFIXES_PRESERVATION ; lecture quand meme : 25/15291 lignes ajoutees deja sur main (0.002), 10 commit(s) d'avance, 17 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -452,6 +500,8 @@
         "sujets_absents": 2,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "arbitration_pending",
         "note": "delta non livre : 0/256 lignes ajoutees deja sur main (0.000), 2 commit(s) d'avance, 2 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -468,6 +518,8 @@
         "sujets_absents": 3,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "keep",
         "note": "ref de preservation (prefixe backup/ ou preserve/), pas du travail parque -- scripts/coordination/claims_sans_avancee.py, PREFIXES_PRESERVATION ; lecture quand meme : 221/240 lignes ajoutees deja sur main (0.921), 4 commit(s) d'avance, 8 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -484,6 +536,8 @@
         "sujets_absents": 1,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "arbitration_pending",
         "note": "delta non livre : 4/203 lignes ajoutees deja sur main (0.020), 1 commit(s) d'avance, 3 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -500,6 +554,8 @@
         "sujets_absents": 2,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "keep",
         "note": "ref de preservation (prefixe backup/ ou preserve/), pas du travail parque -- scripts/coordination/claims_sans_avancee.py, PREFIXES_PRESERVATION ; lecture quand meme : 6/9 lignes ajoutees deja sur main (0.667), 3 commit(s) d'avance, 1 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -516,6 +572,8 @@
         "sujets_absents": 1,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "keep",
         "note": "ref de preservation (prefixe backup/ ou preserve/), pas du travail parque -- scripts/coordination/claims_sans_avancee.py, PREFIXES_PRESERVATION ; lecture quand meme : 0/51 lignes ajoutees deja sur main (0.000), 1 commit(s) d'avance, 1 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -532,6 +590,8 @@
         "sujets_absents": 1,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "arbitration_pending",
         "note": "delta non livre : 0/18 lignes ajoutees deja sur main (0.000), 1 commit(s) d'avance, 1 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -548,6 +608,8 @@
         "sujets_absents": 1,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "arbitration_pending",
         "note": "delta non livre : 0/11 lignes ajoutees deja sur main (0.000), 1 commit(s) d'avance, 1 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -565,12 +627,18 @@
         "sur_remote": true,
         "prs": [
           {
+            "ancre": "ancre 2",
             "numero": 28615,
             "state": "closed",
+            "merged_at": "2026-11-27T19:28:19Z",
+            "merge_commit_sha": "c787e05faa9b7a4c0a6bb141d476b4b5fcc69295",
+            "head_sha": "eee03365827f3c15a16093cdc8186ad92658d140",
             "base_ref": "main",
             "merge_sur_main": true
           }
         ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "arbitration_pending",
         "note": "delta non livre : 165/364 lignes ajoutees deja sur main (0.453), 4 commit(s) d'avance, 22 fichier(s) ; PR #28615 (ancre 2) fusionnee a une autre tete (eee0336582)"
       },
@@ -587,6 +655,8 @@
         "sujets_absents": 52,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "keep",
         "note": "ref de preservation (prefixe backup/ ou preserve/), pas du travail parque -- scripts/coordination/claims_sans_avancee.py, PREFIXES_PRESERVATION ; lecture quand meme : 4363/4367 lignes ajoutees deja sur main (0.999), 101 commit(s) d'avance, 6 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -603,6 +673,8 @@
         "sujets_absents": 1,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "arbitration_pending",
         "note": "delta non livre : 29/165 lignes ajoutees deja sur main (0.176), 1 commit(s) d'avance, 3 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -620,12 +692,18 @@
         "sur_remote": true,
         "prs": [
           {
+            "ancre": "ancre 2",
             "numero": 22492,
             "state": "closed",
+            "merged_at": "2026-10-30T14:16:42Z",
+            "merge_commit_sha": "884a4a4fc4d6511095bf62c68f654e0fdf55a811",
+            "head_sha": "e442c2e4cfd60bdc9c0d89e27e23d5db3d365590",
             "base_ref": "main",
             "merge_sur_main": true
           }
         ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "keep",
         "note": "ref de preservation (prefixe backup/ ou preserve/), pas du travail parque -- scripts/coordination/claims_sans_avancee.py, PREFIXES_PRESERVATION ; lecture quand meme : 417/439 lignes ajoutees deja sur main (0.950), 2 commit(s) d'avance, 2 fichier(s) ; PR #22492 (ancre 2) fusionnee a une autre tete (e442c2e4cf)"
       },
@@ -643,12 +721,18 @@
         "sur_remote": true,
         "prs": [
           {
+            "ancre": "ancre 2",
             "numero": 22492,
             "state": "closed",
+            "merged_at": "2026-10-30T14:16:42Z",
+            "merge_commit_sha": "884a4a4fc4d6511095bf62c68f654e0fdf55a811",
+            "head_sha": "e442c2e4cfd60bdc9c0d89e27e23d5db3d365590",
             "base_ref": "main",
             "merge_sur_main": true
           }
         ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "keep",
         "note": "ref de preservation (prefixe backup/ ou preserve/), pas du travail parque -- scripts/coordination/claims_sans_avancee.py, PREFIXES_PRESERVATION ; lecture quand meme : 417/439 lignes ajoutees deja sur main (0.950), 2 commit(s) d'avance, 2 fichier(s) ; PR #22492 (ancre 2) fusionnee a une autre tete (e442c2e4cf)"
       },
@@ -665,6 +749,8 @@
         "sujets_absents": 1,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "arbitration_pending",
         "note": "delta non livre : 0/30 lignes ajoutees deja sur main (0.000), 1 commit(s) d'avance, 3 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -681,6 +767,8 @@
         "sujets_absents": 2,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "arbitration_pending",
         "note": "delta non livre : 202/1438 lignes ajoutees deja sur main (0.141), 2 commit(s) d'avance, 5 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -697,6 +785,8 @@
         "sujets_absents": 1,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "arbitration_pending",
         "note": "delta non livre : 0/31 lignes ajoutees deja sur main (0.000), 1 commit(s) d'avance, 1 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -713,6 +803,8 @@
         "sujets_absents": 1,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "arbitration_pending",
         "note": "delta non livre : 0/22 lignes ajoutees deja sur main (0.000), 1 commit(s) d'avance, 3 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -729,6 +821,8 @@
         "sujets_absents": 1,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "arbitration_pending",
         "note": "delta non livre : 188/473 lignes ajoutees deja sur main (0.398), 1 commit(s) d'avance, 2 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -745,6 +839,8 @@
         "sujets_absents": 1,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "arbitration_pending",
         "note": "delta non livre : 0/10 lignes ajoutees deja sur main (0.000), 1 commit(s) d'avance, 1 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -761,6 +857,8 @@
         "sujets_absents": 9,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "keep",
         "note": "ref de preservation (prefixe backup/ ou preserve/), pas du travail parque -- scripts/coordination/claims_sans_avancee.py, PREFIXES_PRESERVATION ; lecture quand meme : 121/503 lignes ajoutees deja sur main (0.241), 9 commit(s) d'avance, 5 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -778,18 +876,28 @@
         "sur_remote": false,
         "prs": [
           {
+            "ancre": "ancre 2",
             "numero": 29542,
             "state": "closed",
+            "merged_at": "2026-11-30T20:15:54Z",
+            "merge_commit_sha": "22b58f6a2e5292c8e06629b51f4436eb7238ec01",
+            "head_sha": "5671c2b618317bfd72605f6a6d6481be9f5242bf",
             "base_ref": "main",
             "merge_sur_main": true
           },
           {
+            "ancre": "ancre 3",
             "numero": 29542,
             "state": "closed",
+            "merged_at": "2026-11-30T20:15:54Z",
+            "merge_commit_sha": "22b58f6a2e5292c8e06629b51f4436eb7238ec01",
+            "head_sha": "5671c2b618317bfd72605f6a6d6481be9f5242bf",
             "base_ref": "main",
             "merge_sur_main": true
           }
         ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "arbitration_pending",
         "note": "delta non livre : 1027/1664 lignes ajoutees deja sur main (0.617), 2 commit(s) d'avance, 6 fichier(s) ; PR #29542 (ancre 2) fusionnee a une autre tete (5671c2b618) ; PR #29542 (ancre 3) fusionnee a une autre tete (5671c2b618) ; absente du remote"
       },
@@ -806,6 +914,8 @@
         "sujets_absents": 1,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "arbitration_pending",
         "note": "delta non livre : 0/97 lignes ajoutees deja sur main (0.000), 1 commit(s) d'avance, 3 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -823,12 +933,18 @@
         "sur_remote": true,
         "prs": [
           {
+            "ancre": "ancre 2",
             "numero": 19676,
             "state": "closed",
+            "merged_at": "2026-10-10T23:59:35Z",
+            "merge_commit_sha": "280fc3eaaeee65cc89434fef85aceab9b2676309",
+            "head_sha": "5826d5fa156fb4e527f9a0a8a11d5d97d0de30a2",
             "base_ref": "main",
             "merge_sur_main": true
           }
         ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "keep",
         "note": "ref de preservation (prefixe backup/ ou preserve/), pas du travail parque -- scripts/coordination/claims_sans_avancee.py, PREFIXES_PRESERVATION ; lecture quand meme : 20/28 lignes ajoutees deja sur main (0.714), 3 commit(s) d'avance, 8 fichier(s) ; PR #19676 (ancre 2) fusionnee a une autre tete (5826d5fa15)"
       },
@@ -846,12 +962,18 @@
         "sur_remote": true,
         "prs": [
           {
+            "ancre": "ancre 3",
             "numero": 27821,
             "state": "closed",
+            "merged_at": "2026-11-22T01:04:39Z",
+            "merge_commit_sha": "7492bfa949dbaf0e69c72d6f9fd0f5485edfcff7",
+            "head_sha": "42093ea368537dfcee36589a68f38e2369748f35",
             "base_ref": "main",
             "merge_sur_main": true
           }
         ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "arbitration_pending",
         "note": "delta non livre : 0/4 lignes ajoutees deja sur main (0.000), 8 commit(s) d'avance, 1 fichier(s) ; PR #27821 (ancre 3) fusionnee a une autre tete (42093ea368)"
       },
@@ -868,6 +990,8 @@
         "sujets_absents": 2,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "arbitration_pending",
         "note": "delta non livre : 174/1121 lignes ajoutees deja sur main (0.155), 2 commit(s) d'avance, 5 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -884,6 +1008,8 @@
         "sujets_absents": 2,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "arbitration_pending",
         "note": "delta non livre : 0/12 lignes ajoutees deja sur main (0.000), 2 commit(s) d'avance, 4 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -900,6 +1026,8 @@
         "sujets_absents": 4,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "keep",
         "note": "ref de preservation (prefixe backup/ ou preserve/), pas du travail parque -- scripts/coordination/claims_sans_avancee.py, PREFIXES_PRESERVATION ; lecture quand meme : 411/814 lignes ajoutees deja sur main (0.505), 7 commit(s) d'avance, 9 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -916,6 +1044,8 @@
         "sujets_absents": 6,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "keep",
         "note": "ref de preservation (prefixe backup/ ou preserve/), pas du travail parque -- scripts/coordination/claims_sans_avancee.py, PREFIXES_PRESERVATION ; lecture quand meme : 76/190 lignes ajoutees deja sur main (0.400), 6 commit(s) d'avance, 49 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -933,12 +1063,18 @@
         "sur_remote": true,
         "prs": [
           {
+            "ancre": "ancre 2",
             "numero": 25188,
             "state": "closed",
+            "merged_at": "2026-11-20T15:09:48Z",
+            "merge_commit_sha": "458f02934a470aebca6d69edb77554e3409290e6",
+            "head_sha": "352de515749694389e0afa8d5c1c07ac27c025dd",
             "base_ref": "main",
             "merge_sur_main": true
           }
         ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "arbitration_pending",
         "note": "delta non livre : 107/397 lignes ajoutees deja sur main (0.270), 20 commit(s) d'avance, 11 fichier(s) ; PR #25188 (ancre 2) fusionnee a une autre tete (352de51574)"
       },
@@ -955,6 +1091,8 @@
         "sujets_absents": 1,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "keep",
         "note": "ref de preservation (prefixe backup/ ou preserve/), pas du travail parque -- scripts/coordination/claims_sans_avancee.py, PREFIXES_PRESERVATION ; lecture quand meme : 31674/41113 lignes ajoutees deja sur main (0.770), 2 commit(s) d'avance, 23 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -971,6 +1109,8 @@
         "sujets_absents": 1,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "arbitration_pending",
         "note": "delta non livre : 0/46 lignes ajoutees deja sur main (0.000), 1 commit(s) d'avance, 2 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -987,6 +1127,8 @@
         "sujets_absents": 4,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "keep",
         "note": "ref de preservation (prefixe backup/ ou preserve/), pas du travail parque -- scripts/coordination/claims_sans_avancee.py, PREFIXES_PRESERVATION ; lecture quand meme : 3/160 lignes ajoutees deja sur main (0.019), 5 commit(s) d'avance, 11 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -1004,12 +1146,18 @@
         "sur_remote": true,
         "prs": [
           {
+            "ancre": "ancre 3",
             "numero": 28801,
             "state": "closed",
+            "merged_at": "2026-11-27T22:36:21Z",
+            "merge_commit_sha": "cfe8046d6461f341eb104667e2d55da50a89fe19",
+            "head_sha": "cafce3fed0c920c6bbea43054da1f5871aa5fa68",
             "base_ref": "main",
             "merge_sur_main": true
           }
         ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "arbitration_pending",
         "note": "delta non livre : aucun changement significatif (0 ligne(s) triviale(s)), 10 commit(s) d'avance, 0 fichier(s) ; PR #28801 (ancre 3) fusionnee a une autre tete (cafce3fed0)"
       },
@@ -1026,6 +1174,8 @@
         "sujets_absents": 5,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "keep",
         "note": "ref de preservation (prefixe backup/ ou preserve/), pas du travail parque -- scripts/coordination/claims_sans_avancee.py, PREFIXES_PRESERVATION ; lecture quand meme : 264/358 lignes ajoutees deja sur main (0.737), 7 commit(s) d'avance, 2 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -1042,6 +1192,8 @@
         "sujets_absents": 2,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "keep",
         "note": "ref de preservation (prefixe backup/ ou preserve/), pas du travail parque -- scripts/coordination/claims_sans_avancee.py, PREFIXES_PRESERVATION ; lecture quand meme : 306/697 lignes ajoutees deja sur main (0.439), 3 commit(s) d'avance, 2 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -1059,12 +1211,18 @@
         "sur_remote": true,
         "prs": [
           {
+            "ancre": "ancre 3",
             "numero": 29693,
             "state": "closed",
+            "merged_at": "2026-12-02T12:39:19Z",
+            "merge_commit_sha": "d2dde32bd4bf6705122ed119970983ccd07517e8",
+            "head_sha": "fb603a436c99336045e9ed8c3cecde6595b1c9b7",
             "base_ref": "main",
             "merge_sur_main": true
           }
         ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "arbitration_pending",
         "note": "delta non livre : 51/52 lignes ajoutees deja sur main (0.981), 4 commit(s) d'avance, 8 fichier(s) ; PR #29693 (ancre 3) fusionnee a une autre tete (fb603a436c)"
       },
@@ -1081,6 +1239,8 @@
         "sujets_absents": 1,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "arbitration_pending",
         "note": "delta non livre : 3/66 lignes ajoutees deja sur main (0.045), 1 commit(s) d'avance, 2 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -1097,6 +1257,8 @@
         "sujets_absents": 1,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "arbitration_pending",
         "note": "delta non livre : 0/17 lignes ajoutees deja sur main (0.000), 1 commit(s) d'avance, 2 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -1113,6 +1275,8 @@
         "sujets_absents": 1,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "arbitration_pending",
         "note": "delta non livre : 0/17 lignes ajoutees deja sur main (0.000), 1 commit(s) d'avance, 2 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -1129,6 +1293,8 @@
         "sujets_absents": 1,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "arbitration_pending",
         "note": "delta non livre : 0/13 lignes ajoutees deja sur main (0.000), 1 commit(s) d'avance, 4 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -1145,6 +1311,8 @@
         "sujets_absents": 7,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "arbitration_pending",
         "note": "delta non livre : 5/8 lignes ajoutees deja sur main (0.625), 7 commit(s) d'avance, 5 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -1162,12 +1330,18 @@
         "sur_remote": true,
         "prs": [
           {
+            "ancre": "ancre 2",
             "numero": 22811,
             "state": "closed",
+            "merged_at": "2026-10-31T10:46:06Z",
+            "merge_commit_sha": "b1c11dc6a212442a41514f28ecfe9362e89a6d8f",
+            "head_sha": "486f1837be52c12f6baffa403a78819d21c10fe5",
             "base_ref": "main",
             "merge_sur_main": true
           }
         ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "delivered",
         "note": "PR #22811 (ancre 2) fusionnee le 2026-10-31 dans main, tete = sha de la ligne, commit de fusion b1c11dc6a2 ancetre de main"
       },
@@ -1184,6 +1358,8 @@
         "sujets_absents": 2,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "arbitration_pending",
         "note": "delta non livre : 6/203 lignes ajoutees deja sur main (0.030), 2 commit(s) d'avance, 3 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -1200,6 +1376,8 @@
         "sujets_absents": 2,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "arbitration_pending",
         "note": "delta non livre : 59/459 lignes ajoutees deja sur main (0.129), 2 commit(s) d'avance, 3 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -1216,6 +1394,8 @@
         "sujets_absents": 1,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "arbitration_pending",
         "note": "delta non livre : 0/13 lignes ajoutees deja sur main (0.000), 1 commit(s) d'avance, 2 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -1232,6 +1412,8 @@
         "sujets_absents": 1,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "arbitration_pending",
         "note": "delta non livre : 0/106 lignes ajoutees deja sur main (0.000), 1 commit(s) d'avance, 2 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -1248,6 +1430,8 @@
         "sujets_absents": 6,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "arbitration_pending",
         "note": "delta non livre : 571/928 lignes ajoutees deja sur main (0.615), 7 commit(s) d'avance, 2 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -1264,6 +1448,8 @@
         "sujets_absents": 1,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "arbitration_pending",
         "note": "delta non livre : 16/647 lignes ajoutees deja sur main (0.025), 1 commit(s) d'avance, 3 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -1280,6 +1466,8 @@
         "sujets_absents": 1,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "arbitration_pending",
         "note": "delta non livre : 2/4 lignes ajoutees deja sur main (0.500), 1 commit(s) d'avance, 1 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -1297,12 +1485,18 @@
         "sur_remote": true,
         "prs": [
           {
+            "ancre": "ancre 2",
             "numero": 26448,
             "state": "closed",
+            "merged_at": "2026-11-14T13:23:40Z",
+            "merge_commit_sha": "b905fe0fb6941bf9c2efc9e3a4173fdaa968f579",
+            "head_sha": "590341f6d804fb3b580d3506e434b6fcaf3a54c2",
             "base_ref": "main",
             "merge_sur_main": true
           }
         ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "delivered",
         "note": "PR #26448 (ancre 2) fusionnee le 2026-11-14 dans main, tete = sha de la ligne, commit de fusion b905fe0fb6 ancetre de main"
       },
@@ -1319,6 +1513,8 @@
         "sujets_absents": 1,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "arbitration_pending",
         "note": "delta non livre : 0/435 lignes ajoutees deja sur main (0.000), 1 commit(s) d'avance, 2 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -1335,6 +1531,8 @@
         "sujets_absents": 35,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "arbitration_pending",
         "note": "delta non livre : 59/1006 lignes ajoutees deja sur main (0.059), 57 commit(s) d'avance, 45 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -1352,12 +1550,18 @@
         "sur_remote": true,
         "prs": [
           {
+            "ancre": "ancre 3",
             "numero": 22058,
             "state": "closed",
+            "merged_at": null,
+            "merge_commit_sha": null,
+            "head_sha": "2a425e5d95eaaf384b89bda5c9791b1258471ea0",
             "base_ref": "main",
             "merge_sur_main": null
           }
         ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "arbitration_pending",
         "note": "delta non livre : 0/4 lignes ajoutees deja sur main (0.000), 2 commit(s) d'avance, 5 fichier(s) ; PR #22058 (ancre 3) fermee sans fusion"
       },
@@ -1374,6 +1578,8 @@
         "sujets_absents": 3,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "arbitration_pending",
         "note": "delta non livre : 65/319 lignes ajoutees deja sur main (0.204), 3 commit(s) d'avance, 4 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -1390,6 +1596,8 @@
         "sujets_absents": 4,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "keep",
         "note": "ref de preservation (prefixe backup/ ou preserve/), pas du travail parque -- scripts/coordination/claims_sans_avancee.py, PREFIXES_PRESERVATION ; lecture quand meme : 0/44 lignes ajoutees deja sur main (0.000), 4 commit(s) d'avance, 8 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -1406,6 +1614,8 @@
         "sujets_absents": 1,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "superseded",
         "note": "contenu deja sur main : 1/1 lignes ajoutees deja sur main (1.000), 1 commit(s) d'avance, 1 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -1422,6 +1632,8 @@
         "sujets_absents": 5,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "keep",
         "note": "ref de preservation (prefixe backup/ ou preserve/), pas du travail parque -- scripts/coordination/claims_sans_avancee.py, PREFIXES_PRESERVATION ; lecture quand meme : 48/71 lignes ajoutees deja sur main (0.676), 6 commit(s) d'avance, 10 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -1438,6 +1650,8 @@
         "sujets_absents": 2,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "keep",
         "note": "ref de preservation (prefixe backup/ ou preserve/), pas du travail parque -- scripts/coordination/claims_sans_avancee.py, PREFIXES_PRESERVATION ; lecture quand meme : 6/9 lignes ajoutees deja sur main (0.667), 3 commit(s) d'avance, 1 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -1454,6 +1668,8 @@
         "sujets_absents": 1,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "keep",
         "note": "ref de preservation (prefixe backup/ ou preserve/), pas du travail parque -- scripts/coordination/claims_sans_avancee.py, PREFIXES_PRESERVATION ; lecture quand meme : 0/136 lignes ajoutees deja sur main (0.000), 1 commit(s) d'avance, 1 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -1470,6 +1686,8 @@
         "sujets_absents": 1,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "keep",
         "note": "ref de preservation (prefixe backup/ ou preserve/), pas du travail parque -- scripts/coordination/claims_sans_avancee.py, PREFIXES_PRESERVATION ; lecture quand meme : 0/136 lignes ajoutees deja sur main (0.000), 1 commit(s) d'avance, 1 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -1486,6 +1704,8 @@
         "sujets_absents": 4,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "arbitration_pending",
         "note": "delta non livre : 68/505 lignes ajoutees deja sur main (0.135), 4 commit(s) d'avance, 4 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -1503,12 +1723,18 @@
         "sur_remote": true,
         "prs": [
           {
+            "ancre": "ancre 3",
             "numero": 27154,
             "state": "closed",
+            "merged_at": null,
+            "merge_commit_sha": null,
+            "head_sha": "fe1af3ffb21b10232f19beb6a6da13926a9b4b74",
             "base_ref": "main",
             "merge_sur_main": null
           }
         ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "arbitration_pending",
         "note": "delta non livre : 0/718 lignes ajoutees deja sur main (0.000), 1 commit(s) d'avance, 4 fichier(s) ; PR #27154 (ancre 3) fermee sans fusion"
       },
@@ -1526,12 +1752,18 @@
         "sur_remote": true,
         "prs": [
           {
+            "ancre": "ancre 2",
             "numero": 27814,
             "state": "closed",
+            "merged_at": "2026-11-24T17:28:00Z",
+            "merge_commit_sha": "37a0aeb38dc0350cddd59da1664cd9ee5e3e5894",
+            "head_sha": "97815ca7ca4b470cf6b1a19e1afa5f5ac479abde",
             "base_ref": "main",
             "merge_sur_main": true
           }
         ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "superseded",
         "note": "contenu deja sur main : 459/463 lignes ajoutees deja sur main (0.991), 4 commit(s) d'avance, 1 fichier(s) ; PR #27814 (ancre 2) fusionnee a une autre tete (97815ca7ca)"
       },
@@ -1548,6 +1780,8 @@
         "sujets_absents": 1,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "arbitration_pending",
         "note": "delta non livre : 0/17 lignes ajoutees deja sur main (0.000), 1 commit(s) d'avance, 1 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -1564,6 +1798,8 @@
         "sujets_absents": 1,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "arbitration_pending",
         "note": "delta non livre : 0/137 lignes ajoutees deja sur main (0.000), 1 commit(s) d'avance, 2 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -1580,6 +1816,8 @@
         "sujets_absents": 13,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "keep",
         "note": "ref de preservation (prefixe backup/ ou preserve/), pas du travail parque -- scripts/coordination/claims_sans_avancee.py, PREFIXES_PRESERVATION ; lecture quand meme : 1067/5390 lignes ajoutees deja sur main (0.198), 16 commit(s) d'avance, 20 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -1596,6 +1834,8 @@
         "sujets_absents": 3,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "arbitration_pending",
         "note": "delta non livre : 0/90 lignes ajoutees deja sur main (0.000), 4 commit(s) d'avance, 1 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -1612,6 +1852,8 @@
         "sujets_absents": 1,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "arbitration_pending",
         "note": "delta non livre : 30/132 lignes ajoutees deja sur main (0.227), 1 commit(s) d'avance, 3 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -1628,6 +1870,8 @@
         "sujets_absents": 3,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "arbitration_pending",
         "note": "delta non livre : 0/89 lignes ajoutees deja sur main (0.000), 3 commit(s) d'avance, 3 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -1644,6 +1888,8 @@
         "sujets_absents": 2,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "keep",
         "note": "ref de preservation (prefixe backup/ ou preserve/), pas du travail parque -- scripts/coordination/claims_sans_avancee.py, PREFIXES_PRESERVATION ; lecture quand meme : 272/627 lignes ajoutees deja sur main (0.434), 3 commit(s) d'avance, 5 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -1660,6 +1906,8 @@
         "sujets_absents": 49,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "keep",
         "note": "ref de preservation (prefixe backup/ ou preserve/), pas du travail parque -- scripts/coordination/claims_sans_avancee.py, PREFIXES_PRESERVATION ; lecture quand meme : 2269/2271 lignes ajoutees deja sur main (0.999), 88 commit(s) d'avance, 4 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -1676,6 +1924,8 @@
         "sujets_absents": 1,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "arbitration_pending",
         "note": "nom de temoin ou de controle (witness/) : la suppression est la decision du proprietaire du gate, pas de la lecture ; 0/1 lignes ajoutees deja sur main (0.000), 1 commit(s) d'avance, 1 fichier(s)"
       },
@@ -1692,6 +1942,8 @@
         "sujets_absents": 1,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "arbitration_pending",
         "note": "delta non livre : 60/288 lignes ajoutees deja sur main (0.208), 2 commit(s) d'avance, 2 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -1708,6 +1960,8 @@
         "sujets_absents": 1,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "arbitration_pending",
         "note": "delta non livre : 21/78 lignes ajoutees deja sur main (0.269), 1 commit(s) d'avance, 1 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -1725,12 +1979,18 @@
         "sur_remote": true,
         "prs": [
           {
+            "ancre": "ancre 3",
             "numero": 29831,
             "state": "closed",
+            "merged_at": "2026-12-03T01:18:49Z",
+            "merge_commit_sha": "20b94372515425bd29714d971b06e47e9ab560e6",
+            "head_sha": "fd6cdfc196b8f8c0d826806123397750cc9dd438",
             "base_ref": "main",
             "merge_sur_main": true
           }
         ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "arbitration_pending",
         "note": "delta non livre : aucun changement significatif (0 ligne(s) triviale(s)), 5 commit(s) d'avance, 0 fichier(s) ; PR #29831 (ancre 3) fusionnee a une autre tete (fd6cdfc196)"
       },
@@ -1748,12 +2008,18 @@
         "sur_remote": true,
         "prs": [
           {
+            "ancre": "ancre 3",
             "numero": 27361,
             "state": "closed",
+            "merged_at": "2026-11-20T08:58:27Z",
+            "merge_commit_sha": "13a6c69cac793be8233683c7c024d79e621460fa",
+            "head_sha": "2b1f25943ade46c5481c942ba049afe339ddf573",
             "base_ref": "main",
             "merge_sur_main": true
           }
         ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "arbitration_pending",
         "note": "delta non livre : 27/115 lignes ajoutees deja sur main (0.235), 3 commit(s) d'avance, 1 fichier(s) ; PR #27361 (ancre 3) fusionnee a une autre tete (2b1f25943a)"
       },
@@ -1770,6 +2036,8 @@
         "sujets_absents": 1,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "keep",
         "note": "ref de preservation (prefixe backup/ ou preserve/), pas du travail parque -- scripts/coordination/claims_sans_avancee.py, PREFIXES_PRESERVATION ; lecture quand meme : 9/9 lignes ajoutees deja sur main (1.000), 2 commit(s) d'avance, 2 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -1786,6 +2054,8 @@
         "sujets_absents": 4,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "arbitration_pending",
         "note": "delta non livre : 1/32 lignes ajoutees deja sur main (0.031), 4 commit(s) d'avance, 2 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -1803,12 +2073,18 @@
         "sur_remote": true,
         "prs": [
           {
+            "ancre": "ancre 3",
             "numero": 27616,
             "state": "closed",
+            "merged_at": "2026-11-21T23:08:55Z",
+            "merge_commit_sha": "bf6324786b9e465d79785a955f057a468b7a8acb",
+            "head_sha": "96346067197c9a5b931cc95658940f7b0cc10bf8",
             "base_ref": "main",
             "merge_sur_main": true
           }
         ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "arbitration_pending",
         "note": "delta non livre : aucun changement significatif (0 ligne(s) triviale(s)), 9 commit(s) d'avance, 0 fichier(s) ; PR #27616 (ancre 3) fusionnee a une autre tete (9634606719)"
       },
@@ -1825,6 +2101,8 @@
         "sujets_absents": 7,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "keep",
         "note": "ref de preservation (prefixe backup/ ou preserve/), pas du travail parque -- scripts/coordination/claims_sans_avancee.py, PREFIXES_PRESERVATION ; lecture quand meme : 605/653 lignes ajoutees deja sur main (0.926), 9 commit(s) d'avance, 4 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -1841,6 +2119,8 @@
         "sujets_absents": 4,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "keep",
         "note": "ref de preservation (prefixe backup/ ou preserve/), pas du travail parque -- scripts/coordination/claims_sans_avancee.py, PREFIXES_PRESERVATION ; lecture quand meme : 86/371 lignes ajoutees deja sur main (0.232), 6 commit(s) d'avance, 3 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -1857,6 +2137,8 @@
         "sujets_absents": 2,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "arbitration_pending",
         "note": "delta non livre : 0/24 lignes ajoutees deja sur main (0.000), 2 commit(s) d'avance, 2 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -1874,12 +2156,18 @@
         "sur_remote": true,
         "prs": [
           {
+            "ancre": "ancre 3",
             "numero": 21242,
             "state": "closed",
+            "merged_at": "2026-10-24T02:51:56Z",
+            "merge_commit_sha": "1e48207ba429074662b952e3a3e9f7ef97587835",
+            "head_sha": "edc7a6bd7b2adec011a95b97924673575e984fc6",
             "base_ref": "main",
             "merge_sur_main": true
           }
         ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "arbitration_pending",
         "note": "delta non livre : 3/132 lignes ajoutees deja sur main (0.023), 1 commit(s) d'avance, 3 fichier(s) ; PR #21242 (ancre 3) fusionnee a une autre tete (edc7a6bd7b)"
       },
@@ -1897,18 +2185,28 @@
         "sur_remote": true,
         "prs": [
           {
+            "ancre": "ancre 2",
             "numero": 30377,
             "state": "open",
+            "merged_at": null,
+            "merge_commit_sha": "891da87a9ea54470ce04b9d193270dd68a925c5d",
+            "head_sha": "c61c96ef3859137daf1e12c7f820d6ec1b7570b7",
             "base_ref": "main",
             "merge_sur_main": null
           },
           {
+            "ancre": "ancre 3",
             "numero": 30377,
             "state": "open",
+            "merged_at": null,
+            "merge_commit_sha": "891da87a9ea54470ce04b9d193270dd68a925c5d",
+            "head_sha": "c61c96ef3859137daf1e12c7f820d6ec1b7570b7",
             "base_ref": "main",
             "merge_sur_main": null
           }
         ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "keep",
         "note": "PR #30377 (ancre 2) ouverte : travail en cours"
       },
@@ -1925,6 +2223,8 @@
         "sujets_absents": 1,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "keep",
         "note": "ref de preservation (prefixe backup/ ou preserve/), pas du travail parque -- scripts/coordination/claims_sans_avancee.py, PREFIXES_PRESERVATION ; lecture quand meme : 0/2 lignes ajoutees deja sur main (0.000), 1 commit(s) d'avance, 2 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -1941,6 +2241,8 @@
         "sujets_absents": 51,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "keep",
         "note": "ref de preservation (prefixe backup/ ou preserve/), pas du travail parque -- scripts/coordination/claims_sans_avancee.py, PREFIXES_PRESERVATION ; lecture quand meme : 3509/3512 lignes ajoutees deja sur main (0.999), 95 commit(s) d'avance, 5 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -1957,6 +2259,8 @@
         "sujets_absents": 1,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "arbitration_pending",
         "note": "delta non livre : 56/94 lignes ajoutees deja sur main (0.596), 1 commit(s) d'avance, 2 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -1973,6 +2277,8 @@
         "sujets_absents": 1,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "keep",
         "note": "ref de preservation (prefixe backup/ ou preserve/), pas du travail parque -- scripts/coordination/claims_sans_avancee.py, PREFIXES_PRESERVATION ; lecture quand meme : 112/355 lignes ajoutees deja sur main (0.316), 1 commit(s) d'avance, 1 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -1989,6 +2295,8 @@
         "sujets_absents": 2,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "arbitration_pending",
         "note": "delta non livre : 80/661 lignes ajoutees deja sur main (0.121), 2 commit(s) d'avance, 4 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -2005,6 +2313,8 @@
         "sujets_absents": 6,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "arbitration_pending",
         "note": "delta non livre : 252/266 lignes ajoutees deja sur main (0.947), 7 commit(s) d'avance, 14 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -2021,6 +2331,8 @@
         "sujets_absents": 0,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "keep",
         "note": "ref de preservation (prefixe backup/ ou preserve/), pas du travail parque -- scripts/coordination/claims_sans_avancee.py, PREFIXES_PRESERVATION ; lecture quand meme : 0/48 lignes ajoutees deja sur main (0.000), 1 commit(s) d'avance, 1 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -2037,6 +2349,8 @@
         "sujets_absents": 3,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "superseded",
         "note": "contenu deja sur main : 1/1 lignes ajoutees deja sur main (1.000), 3 commit(s) d'avance, 1 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -2053,6 +2367,8 @@
         "sujets_absents": 3,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "arbitration_pending",
         "note": "delta non livre : 0/17 lignes ajoutees deja sur main (0.000), 3 commit(s) d'avance, 3 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -2069,6 +2385,8 @@
         "sujets_absents": 1,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "arbitration_pending",
         "note": "delta non livre : 10/154 lignes ajoutees deja sur main (0.065), 1 commit(s) d'avance, 2 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -2085,6 +2403,8 @@
         "sujets_absents": 4,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "keep",
         "note": "ref de preservation (prefixe backup/ ou preserve/), pas du travail parque -- scripts/coordination/claims_sans_avancee.py, PREFIXES_PRESERVATION ; lecture quand meme : 0/7358 lignes ajoutees deja sur main (0.000), 6 commit(s) d'avance, 5 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -2101,6 +2421,8 @@
         "sujets_absents": 18,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "arbitration_pending",
         "note": "delta non livre : 0/2668 lignes ajoutees deja sur main (0.000), 45 commit(s) d'avance, 10 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -2117,6 +2439,8 @@
         "sujets_absents": 2,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "arbitration_pending",
         "note": "delta non livre : 1/279 lignes ajoutees deja sur main (0.004), 2 commit(s) d'avance, 3 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -2133,6 +2457,8 @@
         "sujets_absents": 2,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "arbitration_pending",
         "note": "delta non livre : 0/318 lignes ajoutees deja sur main (0.000), 2 commit(s) d'avance, 2 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -2149,6 +2475,8 @@
         "sujets_absents": 1,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "arbitration_pending",
         "note": "delta non livre : 0/17 lignes ajoutees deja sur main (0.000), 1 commit(s) d'avance, 3 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -2165,6 +2493,8 @@
         "sujets_absents": 5,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "keep",
         "note": "ref de preservation (prefixe backup/ ou preserve/), pas du travail parque -- scripts/coordination/claims_sans_avancee.py, PREFIXES_PRESERVATION ; lecture quand meme : 110/212 lignes ajoutees deja sur main (0.519), 5 commit(s) d'avance, 3 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -2181,6 +2511,8 @@
         "sujets_absents": 1,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "arbitration_pending",
         "note": "delta non livre : 0/18 lignes ajoutees deja sur main (0.000), 1 commit(s) d'avance, 1 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -2197,6 +2529,8 @@
         "sujets_absents": 28,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "arbitration_pending",
         "note": "delta non livre : 1/843 lignes ajoutees deja sur main (0.001), 38 commit(s) d'avance, 54 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -2214,12 +2548,18 @@
         "sur_remote": true,
         "prs": [
           {
+            "ancre": "ancre 3",
             "numero": 21107,
             "state": "closed",
+            "merged_at": "2026-10-25T16:19:53Z",
+            "merge_commit_sha": "eb66ff16226b6473ad28f425beb7b2667f614e35",
+            "head_sha": "4ffabc32d83fea43e1ea2c436475b56e6b4d0534",
             "base_ref": "main",
             "merge_sur_main": true
           }
         ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "arbitration_pending",
         "note": "delta non livre : 0/2207 lignes ajoutees deja sur main (0.000), 2 commit(s) d'avance, 8 fichier(s) ; PR #21107 (ancre 3) fusionnee a une autre tete (4ffabc32d8) ; sujets des commits sur main mais contenu divergent (ancre 4b)"
       },
@@ -2237,18 +2577,28 @@
         "sur_remote": false,
         "prs": [
           {
+            "ancre": "ancre 2",
             "numero": 29272,
             "state": "closed",
+            "merged_at": "2026-11-30T04:35:55Z",
+            "merge_commit_sha": "894bc45de6655912a604e26f4984dbc0271bed4c",
+            "head_sha": "79ded777721e98e327e64e6ad86464bf9ac8077a",
             "base_ref": "main",
             "merge_sur_main": true
           },
           {
+            "ancre": "ancre 3",
             "numero": 29272,
             "state": "closed",
+            "merged_at": "2026-11-30T04:35:55Z",
+            "merge_commit_sha": "894bc45de6655912a604e26f4984dbc0271bed4c",
+            "head_sha": "79ded777721e98e327e64e6ad86464bf9ac8077a",
             "base_ref": "main",
             "merge_sur_main": true
           }
         ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "superseded",
         "note": "sujets des 1 commit(s) sur main (ancre 4b) et 11/19 lignes ajoutees deja sur main (0.579), 1 commit(s) d'avance, 2 fichier(s) ; PR #29272 (ancre 2) fusionnee a une autre tete (79ded77772) ; PR #29272 (ancre 3) fusionnee a une autre tete (79ded77772) ; absente du remote"
       },
@@ -2265,6 +2615,8 @@
         "sujets_absents": 2,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "arbitration_pending",
         "note": "delta non livre : 0/484 lignes ajoutees deja sur main (0.000), 2 commit(s) d'avance, 8 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -2281,6 +2633,8 @@
         "sujets_absents": 1,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "keep",
         "note": "ref de preservation (prefixe backup/ ou preserve/), pas du travail parque -- scripts/coordination/claims_sans_avancee.py, PREFIXES_PRESERVATION ; lecture quand meme : 0/297 lignes ajoutees deja sur main (0.000), 6 commit(s) d'avance, 5 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -2297,6 +2651,8 @@
         "sujets_absents": 1,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "keep",
         "note": "ref de preservation (prefixe backup/ ou preserve/), pas du travail parque -- scripts/coordination/claims_sans_avancee.py, PREFIXES_PRESERVATION ; lecture quand meme : 0/297 lignes ajoutees deja sur main (0.000), 6 commit(s) d'avance, 5 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -2314,18 +2670,28 @@
         "sur_remote": true,
         "prs": [
           {
+            "ancre": "ancre 2",
             "numero": 28046,
             "state": "closed",
+            "merged_at": "2026-11-23T12:55:44Z",
+            "merge_commit_sha": "b299ce6f795cec1eb4aa0f909a8e10bdb613c301",
+            "head_sha": "e9669463e6b449afaeefffc5b1beb93d110d759b",
             "base_ref": "fix/26783-svg-factorgraph",
             "merge_sur_main": false
           },
           {
+            "ancre": "ancre 3",
             "numero": 28029,
             "state": "closed",
+            "merged_at": "2026-11-22T23:59:09Z",
+            "merge_commit_sha": "47aeca8f72d19f1d7aeb17319ad02122c9dcd3f1",
+            "head_sha": "00d53b1678861adb7b6812e8ea43e4d40e30d744",
             "base_ref": "main",
             "merge_sur_main": true
           }
         ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "arbitration_pending",
         "note": "delta non livre : 2104/6871 lignes ajoutees deja sur main (0.306), 4 commit(s) d'avance, 46 fichier(s) ; PR #28046 (ancre 2) fusionnee dans fix/26783-svg-factorgraph, pas main ; PR #28029 (ancre 3) fusionnee a une autre tete (00d53b1678)"
       },
@@ -2342,6 +2708,8 @@
         "sujets_absents": 7,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "arbitration_pending",
         "note": "delta non livre : 821/1446 lignes ajoutees deja sur main (0.568), 10 commit(s) d'avance, 12 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -2358,6 +2726,8 @@
         "sujets_absents": 14,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "arbitration_pending",
         "note": "delta non livre : 5/8 lignes ajoutees deja sur main (0.625), 14 commit(s) d'avance, 5 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -2374,6 +2744,8 @@
         "sujets_absents": 1,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "arbitration_pending",
         "note": "delta non livre : 491/512 lignes ajoutees deja sur main (0.959), 1 commit(s) d'avance, 1 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -2390,6 +2762,8 @@
         "sujets_absents": 1,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "arbitration_pending",
         "note": "delta non livre : 0/141 lignes ajoutees deja sur main (0.000), 1 commit(s) d'avance, 1 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -2406,6 +2780,8 @@
         "sujets_absents": 5,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "keep",
         "note": "ref de preservation (prefixe backup/ ou preserve/), pas du travail parque -- scripts/coordination/claims_sans_avancee.py, PREFIXES_PRESERVATION ; lecture quand meme : 5/20 lignes ajoutees deja sur main (0.250), 5 commit(s) d'avance, 5 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -2422,6 +2798,8 @@
         "sujets_absents": 5,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "keep",
         "note": "ref de preservation (prefixe backup/ ou preserve/), pas du travail parque -- scripts/coordination/claims_sans_avancee.py, PREFIXES_PRESERVATION ; lecture quand meme : 5/20 lignes ajoutees deja sur main (0.250), 5 commit(s) d'avance, 5 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -2438,6 +2816,8 @@
         "sujets_absents": 1,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "arbitration_pending",
         "note": "delta non livre : 0/26 lignes ajoutees deja sur main (0.000), 1 commit(s) d'avance, 3 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -2454,6 +2834,8 @@
         "sujets_absents": 1,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "arbitration_pending",
         "note": "delta non livre : 0/400 lignes ajoutees deja sur main (0.000), 1 commit(s) d'avance, 3 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -2470,6 +2852,8 @@
         "sujets_absents": 2,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "arbitration_pending",
         "note": "delta non livre : 3352/11701 lignes ajoutees deja sur main (0.286), 2 commit(s) d'avance, 356 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -2486,6 +2870,8 @@
         "sujets_absents": 6,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "keep",
         "note": "ref de preservation (prefixe backup/ ou preserve/), pas du travail parque -- scripts/coordination/claims_sans_avancee.py, PREFIXES_PRESERVATION ; lecture quand meme : 0/1137 lignes ajoutees deja sur main (0.000), 7 commit(s) d'avance, 6 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -2502,6 +2888,8 @@
         "sujets_absents": 0,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "keep",
         "note": "ref de preservation (prefixe backup/ ou preserve/), pas du travail parque -- scripts/coordination/claims_sans_avancee.py, PREFIXES_PRESERVATION ; lecture quand meme : 2134/2145 lignes ajoutees deja sur main (0.995), 1 commit(s) d'avance, 4 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -2519,12 +2907,18 @@
         "sur_remote": true,
         "prs": [
           {
+            "ancre": "ancre 2",
             "numero": 26455,
             "state": "closed",
+            "merged_at": "2026-11-15T10:40:37Z",
+            "merge_commit_sha": "35cddcff3b037fb15606581978b7fb42c02e1271",
+            "head_sha": "0e1af1a2d46418f57ac676f96e61bfb04d7539b7",
             "base_ref": "main",
             "merge_sur_main": true
           }
         ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "arbitration_pending",
         "note": "delta non livre : 1224/1421 lignes ajoutees deja sur main (0.861), 6 commit(s) d'avance, 6 fichier(s) ; PR #26455 (ancre 2) fusionnee a une autre tete (0e1af1a2d4)"
       },
@@ -2541,6 +2935,8 @@
         "sujets_absents": 15,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "arbitration_pending",
         "note": "delta non livre : 1062/1904 lignes ajoutees deja sur main (0.558), 25 commit(s) d'avance, 71 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -2558,12 +2954,18 @@
         "sur_remote": true,
         "prs": [
           {
+            "ancre": "ancre 3",
             "numero": 27880,
             "state": "closed",
+            "merged_at": "2026-11-23T15:16:50Z",
+            "merge_commit_sha": "b31ab53218c24da69662ba3d0cd893ac016bac13",
+            "head_sha": "25b372356f21acd7c686c6eedf8552cac7535f09",
             "base_ref": "main",
             "merge_sur_main": true
           }
         ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "arbitration_pending",
         "note": "delta non livre : aucun changement significatif (0 ligne(s) triviale(s)), 6 commit(s) d'avance, 0 fichier(s) ; PR #27880 (ancre 3) fusionnee a une autre tete (25b372356f)"
       },
@@ -2580,6 +2982,8 @@
         "sujets_absents": 11,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "superseded",
         "note": "contenu deja sur main : 1/1 lignes ajoutees deja sur main (1.000), 13 commit(s) d'avance, 1 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -2596,6 +3000,8 @@
         "sujets_absents": 1,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "arbitration_pending",
         "note": "delta non livre : 7/229 lignes ajoutees deja sur main (0.031), 1 commit(s) d'avance, 2 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -2612,6 +3018,8 @@
         "sujets_absents": 2,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "keep",
         "note": "ref de preservation (prefixe backup/ ou preserve/), pas du travail parque -- scripts/coordination/claims_sans_avancee.py, PREFIXES_PRESERVATION ; lecture quand meme : 26/32 lignes ajoutees deja sur main (0.812), 5 commit(s) d'avance, 2 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -2629,12 +3037,18 @@
         "sur_remote": true,
         "prs": [
           {
+            "ancre": "ancre 2",
             "numero": 29894,
             "state": "closed",
+            "merged_at": "2026-12-03T07:25:31Z",
+            "merge_commit_sha": "cd4b4e0f9574567135b638f420453206a8ee5365",
+            "head_sha": "cfd462e510f909c9d958289e4f9c43f523b2f7e8",
             "base_ref": "main",
             "merge_sur_main": true
           }
         ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "delivered",
         "note": "PR #29894 (ancre 2) fusionnee le 2026-12-03 dans main, tete = sha de la ligne, commit de fusion cd4b4e0f95 ancetre de main"
       },
@@ -2651,6 +3065,8 @@
         "sujets_absents": 2,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "superseded",
         "note": "contenu deja sur main : 752/752 lignes ajoutees deja sur main (1.000), 2 commit(s) d'avance, 4 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -2667,6 +3083,8 @@
         "sujets_absents": 1,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "keep",
         "note": "ref de preservation (prefixe backup/ ou preserve/), pas du travail parque -- scripts/coordination/claims_sans_avancee.py, PREFIXES_PRESERVATION ; lecture quand meme : 0/11 lignes ajoutees deja sur main (0.000), 3 commit(s) d'avance, 4 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -2684,12 +3102,18 @@
         "sur_remote": true,
         "prs": [
           {
+            "ancre": "ancre 2",
             "numero": 28687,
             "state": "closed",
+            "merged_at": "2026-11-27T12:49:06Z",
+            "merge_commit_sha": "88dfde0f8d7d471877bef5ee533ea7ab1d395fe8",
+            "head_sha": "d15d52086f83d16017091ee397c9d618eab48276",
             "base_ref": "main",
             "merge_sur_main": true
           }
         ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "arbitration_pending",
         "note": "delta non livre : 683/710 lignes ajoutees deja sur main (0.962), 2 commit(s) d'avance, 4 fichier(s) ; PR #28687 (ancre 2) fusionnee a une autre tete (d15d52086f)"
       },
@@ -2706,6 +3130,8 @@
         "sujets_absents": 2,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "keep",
         "note": "ref de preservation (prefixe backup/ ou preserve/), pas du travail parque -- scripts/coordination/claims_sans_avancee.py, PREFIXES_PRESERVATION ; lecture quand meme : 0/295 lignes ajoutees deja sur main (0.000), 2 commit(s) d'avance, 1 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -2722,6 +3148,8 @@
         "sujets_absents": 2,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "keep",
         "note": "ref de preservation (prefixe backup/ ou preserve/), pas du travail parque -- scripts/coordination/claims_sans_avancee.py, PREFIXES_PRESERVATION ; lecture quand meme : 0/295 lignes ajoutees deja sur main (0.000), 2 commit(s) d'avance, 1 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -2738,6 +3166,8 @@
         "sujets_absents": 1,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "arbitration_pending",
         "note": "delta non livre : 15/82 lignes ajoutees deja sur main (0.183), 1 commit(s) d'avance, 2 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -2754,6 +3184,8 @@
         "sujets_absents": 1,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "arbitration_pending",
         "note": "delta non livre : 0/1853 lignes ajoutees deja sur main (0.000), 1 commit(s) d'avance, 1 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -2770,6 +3202,8 @@
         "sujets_absents": 5,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "arbitration_pending",
         "note": "delta non livre : 54/117 lignes ajoutees deja sur main (0.462), 5 commit(s) d'avance, 8 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -2786,6 +3220,8 @@
         "sujets_absents": 1,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "keep",
         "note": "ref de preservation (prefixe backup/ ou preserve/), pas du travail parque -- scripts/coordination/claims_sans_avancee.py, PREFIXES_PRESERVATION ; lecture quand meme : 0/51 lignes ajoutees deja sur main (0.000), 1 commit(s) d'avance, 1 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -2802,6 +3238,8 @@
         "sujets_absents": 2,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "keep",
         "note": "ref de preservation (prefixe backup/ ou preserve/), pas du travail parque -- scripts/coordination/claims_sans_avancee.py, PREFIXES_PRESERVATION ; lecture quand meme : 491/510 lignes ajoutees deja sur main (0.963), 2 commit(s) d'avance, 2 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -2818,6 +3256,8 @@
         "sujets_absents": 2,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "keep",
         "note": "ref de preservation (prefixe backup/ ou preserve/), pas du travail parque -- scripts/coordination/claims_sans_avancee.py, PREFIXES_PRESERVATION ; lecture quand meme : 491/510 lignes ajoutees deja sur main (0.963), 2 commit(s) d'avance, 2 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -2834,6 +3274,8 @@
         "sujets_absents": 4,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "keep",
         "note": "ref de preservation (prefixe backup/ ou preserve/), pas du travail parque -- scripts/coordination/claims_sans_avancee.py, PREFIXES_PRESERVATION ; lecture quand meme : 733/1161 lignes ajoutees deja sur main (0.631), 4 commit(s) d'avance, 1 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -2850,6 +3292,8 @@
         "sujets_absents": 4,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "keep",
         "note": "ref de preservation (prefixe backup/ ou preserve/), pas du travail parque -- scripts/coordination/claims_sans_avancee.py, PREFIXES_PRESERVATION ; lecture quand meme : 733/1161 lignes ajoutees deja sur main (0.631), 4 commit(s) d'avance, 1 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -2866,6 +3310,8 @@
         "sujets_absents": 1,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "arbitration_pending",
         "note": "delta non livre : 6/243 lignes ajoutees deja sur main (0.025), 1 commit(s) d'avance, 2 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -2882,6 +3328,8 @@
         "sujets_absents": 2,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "keep",
         "note": "ref de preservation (prefixe backup/ ou preserve/), pas du travail parque -- scripts/coordination/claims_sans_avancee.py, PREFIXES_PRESERVATION ; lecture quand meme : 0/7 lignes ajoutees deja sur main (0.000), 2 commit(s) d'avance, 2 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -2899,12 +3347,18 @@
         "sur_remote": true,
         "prs": [
           {
+            "ancre": "ancre 3",
             "numero": 20993,
             "state": "closed",
+            "merged_at": null,
+            "merge_commit_sha": "956cb134ebb165294a5a2d6f5bb9fd5c308bae09",
+            "head_sha": "ff07a0c12fe815dd52502100cfcdb61a31e6f5fb",
             "base_ref": "main",
             "merge_sur_main": null
           }
         ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "arbitration_pending",
         "note": "delta non livre : 538/555 lignes ajoutees deja sur main (0.969), 6 commit(s) d'avance, 6 fichier(s) ; PR #20993 (ancre 3) fermee sans fusion"
       },
@@ -2922,12 +3376,18 @@
         "sur_remote": true,
         "prs": [
           {
+            "ancre": "ancre 3",
             "numero": 21884,
             "state": "closed",
+            "merged_at": null,
+            "merge_commit_sha": "a7572f09a14a8f6a7ecc011f1bf1d570ed0cca5e",
+            "head_sha": "f0838c2bfc225cabd3bcdbca41490b0e5a62466b",
             "base_ref": "main",
             "merge_sur_main": null
           }
         ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "arbitration_pending",
         "note": "delta non livre : 207/473 lignes ajoutees deja sur main (0.438), 3 commit(s) d'avance, 3 fichier(s) ; PR #21884 (ancre 3) fermee sans fusion"
       },
@@ -2944,6 +3404,8 @@
         "sujets_absents": 4,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "arbitration_pending",
         "note": "delta non livre : 0/1031 lignes ajoutees deja sur main (0.000), 4 commit(s) d'avance, 6 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -2960,6 +3422,8 @@
         "sujets_absents": 3,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "keep",
         "note": "ref de preservation (prefixe backup/ ou preserve/), pas du travail parque -- scripts/coordination/claims_sans_avancee.py, PREFIXES_PRESERVATION ; lecture quand meme : 0/362 lignes ajoutees deja sur main (0.000), 4 commit(s) d'avance, 1 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -2976,6 +3440,8 @@
         "sujets_absents": 1,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "keep",
         "note": "ref de preservation (prefixe backup/ ou preserve/), pas du travail parque -- scripts/coordination/claims_sans_avancee.py, PREFIXES_PRESERVATION ; lecture quand meme : 0/433 lignes ajoutees deja sur main (0.000), 1 commit(s) d'avance, 1 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -2992,6 +3458,8 @@
         "sujets_absents": 2,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "arbitration_pending",
         "note": "delta non livre : 42/649 lignes ajoutees deja sur main (0.065), 2 commit(s) d'avance, 2 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -3008,6 +3476,8 @@
         "sujets_absents": 2,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "keep",
         "note": "ref de preservation (prefixe backup/ ou preserve/), pas du travail parque -- scripts/coordination/claims_sans_avancee.py, PREFIXES_PRESERVATION ; lecture quand meme : 48039/67349 lignes ajoutees deja sur main (0.713), 3 commit(s) d'avance, 898 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -3024,6 +3494,8 @@
         "sujets_absents": 2,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "keep",
         "note": "ref de preservation (prefixe backup/ ou preserve/), pas du travail parque -- scripts/coordination/claims_sans_avancee.py, PREFIXES_PRESERVATION ; lecture quand meme : 414/422 lignes ajoutees deja sur main (0.981), 3 commit(s) d'avance, 2 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -3040,6 +3512,8 @@
         "sujets_absents": 2,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "keep",
         "note": "ref de preservation (prefixe backup/ ou preserve/), pas du travail parque -- scripts/coordination/claims_sans_avancee.py, PREFIXES_PRESERVATION ; lecture quand meme : 414/422 lignes ajoutees deja sur main (0.981), 3 commit(s) d'avance, 2 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -3056,6 +3530,8 @@
         "sujets_absents": 1,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "arbitration_pending",
         "note": "delta non livre : 517/1366 lignes ajoutees deja sur main (0.379), 1 commit(s) d'avance, 4 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -3072,6 +3548,8 @@
         "sujets_absents": 1,
         "sur_remote": true,
         "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "arbitration_pending",
         "note": "delta non livre : 1/17 lignes ajoutees deja sur main (0.059), 1 commit(s) d'avance, 1 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
       },
@@ -3089,15 +3567,73 @@
         "sur_remote": true,
         "prs": [
           {
+            "ancre": "ancre 3",
             "numero": 26685,
             "state": "closed",
+            "merged_at": "2026-11-15T21:12:47Z",
+            "merge_commit_sha": "5f498402b7d0de34b4e8ec63b38fa865dd4df9f3",
+            "head_sha": "b11308ffd786ba95e0617f28b5295d090434d05b",
             "base_ref": "main",
             "merge_sur_main": true
           }
         ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
         "verdict": "arbitration_pending",
         "note": "delta non livre : aucun changement significatif (0 ligne(s) triviale(s)), 5 commit(s) d'avance, 0 fichier(s) ; PR #26685 (ancre 3) fusionnee a une autre tete (b11308ffd7) ; sujets des commits sur main mais contenu divergent (ancre 4b)"
       }
-    ]
+    ],
+    "_relecture": {
+      "_doc": "Ancres PR relues chez GitHub apres la lecture, a sa base. Chaque PR versee est confirmee (numero, etat, base, preuve de fusion) et chaque jeton re-derive de sa ligne (relire) ; la note garde le texte verse, qui cite une PR une fois PAR ANCRE, alors que les lectures suivantes n'en portent qu'une par PR (une_fois_par_pr). Une ligne sans PR versee dont la relecture en trouve garde sa lecture -- ces PR lui sont posterieures -- et figure dans _prs_posterieures.",
+      "_le": "2026-12-05",
+      "_confirmees": 155,
+      "_prs_posterieures": {
+        "claude/astra-closure-liens-readme-30242": [
+          30436
+        ],
+        "claude/astra-closure-exercices-qbf": [
+          30551
+        ],
+        "claude/astra-closure-lecture-derive": [
+          30562
+        ],
+        "claude/astra-closure-marges-nlp-30243": [
+          30558
+        ],
+        "claude/astra-closure-ml-lectures-comparees": [
+          30584
+        ],
+        "claude/astra-closure-29164-fallacy-taches": [
+          30440
+        ],
+        "claude/astra-closure-huffman-singleton": [
+          30487
+        ],
+        "claude/astra-closure-sav-decpymc-tigre": [
+          30435
+        ],
+        "claude/astra-closure-vote-adaboost": [
+          30550
+        ],
+        "claude/astra-closure-18874-complexity07b": [
+          30438
+        ],
+        "claude/astra-closure-gametheory-minimax-exploitabilite": [
+          30538
+        ],
+        "claude/astra-closure-provenance-traductions": [
+          30541
+        ],
+        "claude/astra-closure-17073-mgs14": [
+          30537
+        ],
+        "claude/astra-closure-sw12b-graphe-demo": [
+          30565
+        ],
+        "claude/astra-closure-parite-chemins": [
+          30449
+        ]
+      }
+    }
   }
 }
