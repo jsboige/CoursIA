@@ -46,13 +46,13 @@ Usage
 ::
 
     # Scan the last 600 issues (default), 60 s window (default):
-    python scripts/detect_duplicate_issues.py
+    python scripts/coordination/detect_duplicate_issues.py
 
     # Tighten the window (10 s) and the lookback (2000 issues):
-    python scripts/detect_duplicate_issues.py --window-seconds 10 --limit 2000
+    python scripts/coordination/detect_duplicate_issues.py --window-seconds 10 --limit 2000
 
     # Self-test (must include the #13050/#13051 pair, otherwise exit 2):
-    python scripts/detect_duplicate_issues.py --self-test
+    python scripts/coordination/detect_duplicate_issues.py --self-test
 
     # The live self-test is wired daily (network trigger) by
     # .github/workflows/detect-dup-selftest.yml -- DETECT_DUP_NETWORK gates
