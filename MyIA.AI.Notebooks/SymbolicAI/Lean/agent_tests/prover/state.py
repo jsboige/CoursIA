@@ -288,7 +288,17 @@ class ProofState:
 
     def add_lemma(self, name: str, statement: str = "", namespace: str = "",
                   relevance: float = 0.5) -> str:
-        lemma_id = f"{namespace}.{name}" if namespace else name
+        """Enregistre un lemme decouvert dans l'etat partage.
+
+        ``name`` arrive deja qualifie dans les appels du modele et des agents
+        (``"Nat.add_zero"``, ``"Eq.refl"``) ; ``namespace`` ne nomme pas un
+        espace de noms Lean mais la famille du lemme (``"Nat"``, ``"Logic"``).
+        Les concatener fabriquait ``"Nat.Nat.add_zero"`` et ``"Logic.Eq.refl"``
+        -- deux noms qui n'existent pas dans Lean, que le modele recopie ensuite
+        dans son but. Un nom deja qualifie est donc conserve tel quel ; le
+        prefixe ne s'applique qu'aux noms nus (``"add_zero"`` + ``"Nat"``).
+        """
+        lemma_id = name if not namespace or "." in name else f"{namespace}.{name}"
         lemma_info = f"{lemma_id}: {statement} (relevance: {relevance})"
         if lemma_info not in self.discovered_lemmas:
             self.discovered_lemmas.append(lemma_info)

@@ -55,10 +55,10 @@ Limites documentees : une mention de PROSE sans extension (le stem du
 fichier) n'est pas attrapee ; les formes en backslash ne sont pas cherchees
 (le depot ecrit ses chemins en slashs) ; les artefacts derives regeneres par
 l'automatisation (COURSE_CATALOG.generated.*, translations/, le frontmatter
-Quarto _quarto.yml, et les pages de parcours generees par generate_parcours.py)
-sont exclus -- leur regeneration a lieu au merge, pas dans la PR (mesure
-#27538 ; #29328 : un renommage qui retire un chemin reference par ces artefacts
-ne doit pas rougir la PR).
+Quarto _quarto.yml, les pages de parcours generees par generate_parcours.py,
+et le census Pyodide) sont exclus -- leur regeneration a lieu au merge, pas
+dans la PR (mesure #27538 ; #29328 : un renommage qui retire un chemin
+reference par ces artefacts ne doit pas rougir la PR).
 
 Sorties : rc=0 propre ; rc=1 orphelins trouves ; rc=2 panne d'instrument
 (git injoignable, rev introuvable, trame batch incomplete). --self-test :
@@ -92,6 +92,16 @@ DERIVED_BASENAME_PREFIXES = ("COURSE_CATALOG.generated", "CURRICULUM.generated")
 # #29328 : un renommage qui retire un chemin reference par l'un de ces
 # artefacts ne doit pas rougir la PR (16 constats sur la tete be77a14b11,
 # tous portes par _quarto.yml et docs/curriculum/genai.md).
+#
+# Census Pyodide (#27538, #30004) : `pyodide-eligibilite.md` et
+# `pyodide-refus.tsv` sont GENERES, et leur seul regenerateur designe est
+# `derived-pages-cron.yml` sur main (l.180/205 ; `--out` / `--refus-out` de
+# `pyodide_eligibility_report.py`). Une branche en porte les octets de main a
+# l'identique (decision ai-01 du 2026-12-03, comme COURSE_CATALOG) : elle ne
+# peut donc PAS y aligner un renommage de carnet -- c'est le cron, au merge,
+# qui les regenere. Les compter comme consommateurs vivants rendait rouge
+# toute PR renommant un carnet censé : 4 constats sur la tete 4f398b9bd018 de
+# #27538, tous dans `pyodide-refus.tsv`, alors que la PR n'y touche pas.
 DERIVED_EXACT_BASENAMES = frozenset({"_quarto.yml"})
 DERIVED_EXACT_PATHS = frozenset({
     "docs/curriculum/genai.md",
@@ -99,6 +109,8 @@ DERIVED_EXACT_PATHS = frozenset({
     "docs/curriculum/ia-symbolique.md",
     "docs/curriculum/recherche.md",
     "docs/curriculum/trading.md",
+    "docs/reference/pyodide-eligibilite.md",
+    "docs/reference/pyodide-refus.tsv",
 })
 
 # Racine des carnets (classe 1 du rejeu #29851) : les cles/valeurs des
@@ -425,6 +437,14 @@ def self_test() -> int:
         failures.append("page de parcours trading.md (generee) non exclue")
     if is_derived("docs/curriculum/symbolic-formalization.md"):
         failures.append("exclusion trop large")
+    # census Pyodide : genere sur main par derived-pages-cron.yml, jamais
+    # aligne par une branche (decision ai-01 du 2026-12-03, #30004)
+    if not is_derived("docs/reference/pyodide-refus.tsv"):
+        failures.append("census Pyodide (pyodide-refus.tsv) non exclu")
+    if not is_derived("docs/reference/pyodide-eligibilite.md"):
+        failures.append("census Pyodide (pyodide-eligibilite.md) non exclu")
+    if is_derived("docs/reference/genai-services.md"):
+        failures.append("exclusion du census debordee sur docs/reference/")
     # registres d'historique : pas des consommateurs vivants
     if not is_historical_record("docs/reference/rename-ledger.tsv"):
         failures.append("rename-ledger non exclu (historique)")
