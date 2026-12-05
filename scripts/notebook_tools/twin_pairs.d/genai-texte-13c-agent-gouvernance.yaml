@@ -1,0 +1,10 @@
+- name: GenAI-Texte 13c Agent Gouvernance
+  family: GenAI/Texte
+  python: MyIA.AI.Notebooks/GenAI/Texte/13c_Agent_Gouvernance-Python.ipynb
+  csharp: MyIA.AI.Notebooks/GenAI/Texte/13c_Agent_Gouvernance-CSharp.ipynb
+  parity_level: semantic
+  bridge_verdict: SOTA-OK
+  bridge_verdict_reason: 'Le jumeau C# re-implémente le MT19937 de CPython (init_genrand + vrillage, bit-a-bit identique) : les traces simulées des 17 cellules de code sont identiques aux sorties Python. Seule la Monte-Carlo (cellule 38) diverge, par conception.'
+  known_differences:
+  - 'La Monte-Carlo de la cellule 38 tire avec un xorshift64* seedé (20261129) côté C#, contre le PCG64 de numpy côté Python : l''estimation affichée est le résultat réel de chaque générateur, la formule p ** n reste la référence commune.'
+  - 'Les figures Matplotlib Python sont rendues en SVG statique côté C#'
