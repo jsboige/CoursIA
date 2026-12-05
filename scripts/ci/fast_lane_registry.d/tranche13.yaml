@@ -5,7 +5,7 @@ guards:
     name: "Reading-anchor advisory (lecture sans output, #16695)"
     argv: ["python", "scripts/notebook_tools/check_reading_anchor.py", "--base", "{base_ref}", "--head", "HEAD", "--fail", "--json"]
     source: "native"
-    paths: ["**.ipynb", "scripts/notebook_tools/check_reading_anchor.py", "scripts/notebook_tools/tests/test_check_reading_anchor.py", "scripts/ci/fast_lane.py", "scripts/ci/fast_lane_registry.py"]
+    paths: ["**.ipynb", "scripts/notebook_tools/check_reading_anchor.py", "scripts/notebook_tools/tests/test_check_reading_anchor.py", "scripts/ci/fast_lane.py", "scripts/ci/fast_lane_registry.py", "scripts/ci/fast_lane_registry.d/**"]
     blocking: false
     needs_base: true
     absorbed: true

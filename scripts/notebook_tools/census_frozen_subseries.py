@@ -442,11 +442,14 @@ def open_issues(repo_root: Path) -> tuple[list[tuple[int, str]], bool]:
     `disponible` est False et l'issue porteuse est INCONNUE : le census le
     dit plutot que de pretendre qu'aucune issue ne porte la famille.
     """
-    proc = subprocess.run(
-        ["gh", "issue", "list", "--state", "open", "--limit", "1000",
-         "--json", "number,title"],
-        cwd=str(repo_root), capture_output=True, text=True, check=False,
-        encoding="utf-8", errors="replace")
+    try:
+        proc = subprocess.run(
+            ["gh", "issue", "list", "--state", "open", "--limit", "1000",
+             "--json", "number,title"],
+            cwd=str(repo_root), capture_output=True, text=True, check=False,
+            encoding="utf-8", errors="replace")
+    except OSError:
+        return [], False
     if proc.returncode != 0:
         return [], False
     try:
