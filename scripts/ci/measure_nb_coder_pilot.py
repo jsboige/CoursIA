@@ -772,7 +772,10 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     markdown = formater(rapport)
-    print(markdown)
+    # Les fichiers s'écrivent AVANT l'affichage. Sous Windows, une console
+    # cp1252 lève UnicodeEncodeError sur la flèche que `nb_coder_format` place
+    # dans la colonne 4 : la mesure déjà calculée ne doit pas être perdue
+    # (05/12 : 181 PR lues, exit 1, zéro fichier écrit).
     if arguments.out:
         with open(arguments.out, "w", encoding="utf-8", newline="\n") as flux:
             flux.write(markdown + "\n")
@@ -780,7 +783,22 @@ def main(argv: list[str] | None = None) -> int:
         with open(arguments.json_sortie, "w", encoding="utf-8", newline="\n") as flux:
             json.dump(rapport, flux, ensure_ascii=False, indent=2, sort_keys=True)
             flux.write("\n")
+    _imprimer(markdown)
     return 0
+
+
+def _imprimer(markdown: str) -> None:
+    """Affiche le rapport sans faire d'un échec d'encodage un échec de mesure.
+
+    Les fichiers gardent la sortie exacte en UTF-8 ; sur une console qui ne
+    peut pas représenter un caractère, on affiche la version remplacée. La
+    commande rend alors 0, ce qui est le verdict de la mesure, pas de l'écran.
+    """
+    try:
+        print(markdown)
+    except UnicodeEncodeError:
+        encodage = getattr(sys.stdout, "encoding", None) or "ascii"
+        print(markdown.encode(encodage, "replace").decode(encodage))
 
 
 if __name__ == "__main__":
