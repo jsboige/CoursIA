@@ -145,6 +145,15 @@
       "cell_id": "g00c03",
       "source": "MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/galois_lean/Galois/M23Lean4Web.lean",
       "note": "Section 1.1 -- extraction des trois generateurs (List.formPerm) du certificat Lean, compte de ses lignes (8115) et ancrage L<n>: texte de chacune des lignes des trois definitions ; le certificat est lu comme un fichier de donnees, jamais execute ici (#29986)"
+    },
+    {
+      "notebook": "MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-42-Poincare-Conjecture-Python.ipynb",
+      "cell_id": "397a501c",
+      "source": "DifferentialGeometry/Topology/ThreeManifold/Poincare.lean",
+      "source_kind": "external",
+      "pin": "qinz1yang/differential-geometry@v0.1.3",
+      "sha256": "d4c8441788aa7e101fa2cafed792d08678f79ea6bc3ec53519a8a7e15f578ddc",
+      "note": "Lecture du module amont Poincare.lean epingle par qinz1yang/differential-geometry v0.1.3 ; la cellule imprime le SHA-256 de ses octets"
     }
   ]
 }
