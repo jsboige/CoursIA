@@ -49,7 +49,7 @@ ADVISORY, never auto-close (#10466 "Ce que l'organe ne doit pas faire"):
     most, so "merged + silent" is the NORMAL state of a container, never
     close-ready evidence (measured 2026-09-26 crible: 7 of 29 READY verdicts
     were partition audits, 7 of 7 wrong). The predicate lives in
-    ``issue_containers.py`` and is shared with ``verifier_cleanup.py`` so the
+    ``scripts/coordination/issue_containers.py`` and is shared with ``verifier_cleanup.py`` so the
     labeler and the closure pass cannot drift (#17956 constraint 1).
   - An OPEN PR referencing the issue means work in flight -- excluded as
     ``in_flight`` (#11100): the correct `See #N` syntax for a partial delivery
@@ -250,7 +250,7 @@ def _is_bot(actor: str) -> bool:
 # independently written rule diverged from it on the very first real comment
 # (measured 2026-10-27, Hermes review of this PR): `[RELEASED]` has TWO
 # senses -- a lane hands the item back on a real barrier, or it reports the
-# acceptance as already covered. `released_covers.py` (ex-pick_idle_grain)
+# acceptance as already covered. `scripts/coordination/released_covers.py` (ex-pick_idle_grain)
 # separates them with ``_released_covers_acceptance``; this module IMPORTS
 # that predicate
 # instead of re-deriving it, so the label decision and the belt decision
@@ -414,7 +414,7 @@ def classify(
     # #17956: same shape-exclusion class as EPIC -- a container (audit
     # partition, sub-issue task list) is excluded BEFORE any reference
     # heuristic, because "merged + silent" is its normal mid-rollout state.
-    # Shares the predicate with verifier_cleanup.py (issue_containers.py) so
+    # Shares the predicate with verifier_cleanup.py (scripts/coordination/issue_containers.py) so
     # the label decision and the closure verdict cannot diverge.
     if issue_containers.looks_container(title, labels, issue.get("body")):
         return ("container",

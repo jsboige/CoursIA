@@ -24,7 +24,7 @@ needed to decide ``close / keep / triage``:
   - CONTAINER   : the issue is a container of many work targets (audit
                   partition title ``[Audit #N] ... partition``, EPIC by
                   title/label, or a task list naming >= 2 sub-issues -- cf
-                  ``issue_containers.py``, #17956). One merged PR delivers at
+                  ``scripts/coordination/issue_containers.py``, #17956). One merged PR delivers at
                   most one tranche of it, so it NEVER reaches READY.
                   Measured 2026-09-26: 7 of 29 READY verdicts were partition
                   audits of series -- the dominant failure class of the
