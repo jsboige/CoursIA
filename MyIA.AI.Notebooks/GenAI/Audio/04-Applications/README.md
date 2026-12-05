@@ -56,11 +56,11 @@ Les sections de cet index sont **thématiques** : deux carnets peuvent y voisine
 
 | # | Notebook | Contenu | Service | VRAM |
 |---|----------|---------|---------|------|
-| 1 | [Audio-04-1-Educational-Audio-Content-Python](Audio-04-01-Educational-Audio-Content-Python.ipynb) | Narration automatique de cours | Mixed | ~10 GB |
-| 2 | [Audio-04-2-Transcription-Pipeline-Python](Audio-04-02-Transcription-Pipeline-Python.ipynb) | Batch transcription, sous-titres SRT | Mixed | ~12 GB |
-| 3 | [Audio-04-3-Music-Composition-Workflow-Python](Audio-04-03-Music-Composition-Workflow-Python.ipynb) | Création musicale multi-étapes | Local GPU | ~14 GB |
-| 4 | [Audio-04-4-Audio-Video-Sync-Python](Audio-04-04-Audio-Video-Sync-Python.ipynb) | Synchronisation audio-video | Mixed | ~10 GB |
-| 5 | [Audio-04-5-LiveCoding-LLM-Music-Python](Audio-04-05-LiveCoding-LLM-Music-Python.ipynb) | Strudel.cc + LLM, live coding musical | OpenAI API | 0 |
+| 1 | [Audio-04-01-Educational-Audio-Content-Python](Audio-04-01-Educational-Audio-Content-Python.ipynb) | Narration automatique de cours | Mixed | ~10 GB |
+| 2 | [Audio-04-02-Transcription-Pipeline-Python](Audio-04-02-Transcription-Pipeline-Python.ipynb) | Batch transcription, sous-titres SRT | Mixed | ~12 GB |
+| 3 | [Audio-04-03-Music-Composition-Workflow-Python](Audio-04-03-Music-Composition-Workflow-Python.ipynb) | Création musicale multi-étapes | Local GPU | ~14 GB |
+| 4 | [Audio-04-04-Audio-Video-Sync-Python](Audio-04-04-Audio-Video-Sync-Python.ipynb) | Synchronisation audio-video | Mixed | ~10 GB |
+| 5 | [Audio-04-05-LiveCoding-LLM-Music-Python](Audio-04-05-LiveCoding-LLM-Music-Python.ipynb) | Strudel.cc + LLM, live coding musical | OpenAI API | 0 |
 
 ### Pipeline Audiobook Agentique (Epic #1028)
 
@@ -68,10 +68,10 @@ Pipeline complet pour générer un audiobook à partir d'un texte littéraire, a
 
 | # | Notebook | Pass | Contenu | Service | VRAM |
 | --- | ---------- | ------ | --------- | --------- | ------ |
-| 6 | [Audio-04-6-Audiobook-Pipeline-Python](04-Audiobook/Audio-04-06-Audiobook-Pipeline-Python.ipynb) | P0 | Pipeline audiobook orchestrateur | Mixed | ~5 GB |
-| 7 | [Audio-04-7-TTS-Voice-Benchmark-Python](04-Voix/Audio-04-07-TTS-Voice-Benchmark-Python.ipynb) | P0 | Benchmark comparatif des modèles TTS | Kokoro + Qwen3 TTS + OpenAI | ~2 GB |
-| 8 | [Audio-04-8-Lecture-Analytique-Python](04-Audiobook/Audio-04-08-Lecture-Analytique-Python.ipynb) | P1 | Analyse littéraire, segmentation dialogues/narration | OpenAI API | 0 |
-| 9 | [Audio-04-9-Voice-Casting-Python](04-Voix/Audio-04-09-Voice-Casting-Python.ipynb) | P2 | Attribution de voix par personnage, casting vocal | OpenAI API | 0 |
+| 6 | [Audio-04-06-Audiobook-Pipeline-Python](04-Audiobook/Audio-04-06-Audiobook-Pipeline-Python.ipynb) | P0 | Pipeline audiobook orchestrateur | Mixed | ~5 GB |
+| 7 | [Audio-04-07-TTS-Voice-Benchmark-Python](04-Voix/Audio-04-07-TTS-Voice-Benchmark-Python.ipynb) | P0 | Benchmark comparatif des modèles TTS | Kokoro + Qwen3 TTS + OpenAI | ~2 GB |
+| 8 | [Audio-04-08-Lecture-Analytique-Python](04-Audiobook/Audio-04-08-Lecture-Analytique-Python.ipynb) | P1 | Analyse littéraire, segmentation dialogues/narration | OpenAI API | 0 |
+| 9 | [Audio-04-09-Voice-Casting-Python](04-Voix/Audio-04-09-Voice-Casting-Python.ipynb) | P2 | Attribution de voix par personnage, casting vocal | OpenAI API | 0 |
 | 10 | [Audio-04-10-Annotation-Prosodique-Python](04-Audiobook/Audio-04-10-Annotation-Prosodique-Python.ipynb) | P3 | Tags prosodiques FishAudio S2-Pro | OpenAI API | 0 |
 | 11 | [Audio-04-11-Generation-TTS-Python](04-Audiobook/Audio-04-11-Generation-TTS-Python.ipynb) | P4 | Génération audio Kokoro multi-voix | Kokoro TTS | ~2 GB |
 | 12 | [Audio-04-12-Compilation-Audio-Python](04-Audiobook/Audio-04-12-Compilation-Audio-Python.ipynb) | P5 | Concaténation FFmpeg + normalisation loudness | FFmpeg | 0 |
@@ -119,7 +119,7 @@ P0 Benchmark voix → P1 Analyse littéraire → P2 Casting vocal
 
 ### Évaluation subjective — protocole MOS
 
-Un rating subjectif n'est interprétable qu'accompagné de son protocole : dans quel ordre présenter les échantillons, comment repérer un auditeur qui note à l'envers du groupe, et quelle incertitude attacher au score. Le carnet ci-dessous importe l'organe `scripts/tts_verification/mos_protocol.py`, lit la rubrique **depuis** `Audio-04-7-TTS-Voice-Benchmark-Python` (source de vérité unique), puis exerce l'agrégateur sur une campagne de notes **fictives** : la grille du `04-7` reste vide, c'est l'auditeur qui la remplit. Les proxies automatiques (SNR, SI-SDR, distance log-spectrale, STOI) sont mesurés sur une référence de laboratoire synthétique, pour montrer ce qu'ils capent — et ce qu'ils ne captent pas.
+Un rating subjectif n'est interprétable qu'accompagné de son protocole : dans quel ordre présenter les échantillons, comment repérer un auditeur qui note à l'envers du groupe, et quelle incertitude attacher au score. Le carnet ci-dessous importe l'organe `scripts/tts_verification/mos_protocol.py`, lit la rubrique **depuis** `Audio-04-07-TTS-Voice-Benchmark-Python` (source de vérité unique), puis exerce l'agrégateur sur une campagne de notes **fictives** : la grille du `04-7` reste vide, c'est l'auditeur qui la remplit. Les proxies automatiques (SNR, SI-SDR, distance log-spectrale, STOI) sont mesurés sur une référence de laboratoire synthétique, pour montrer ce qu'ils capent — et ce qu'ils ne captent pas.
 
 | # | Notebook | Contenu | Service | VRAM |
 |---|----------|---------|---------|------|

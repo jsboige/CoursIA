@@ -105,15 +105,15 @@ Un podcast de qualité demande une voix naturelle et une identité sonore distin
 
 | Notebook | Contenu | Service | VRAM |
 |----------|---------|---------|------|
-| [Audio-02-1-TTS-Expressif-Controle-Emotion-Python](02-Advanced/Audio-02-01-TTS-Expressif-Controle-Emotion-Python.ipynb) | Chatterbox Turbo, émotions, prosodie | Local GPU | ~8 GB |
-| [Audio-02-2-XTTS-Voice-Cloning-Python](02-Advanced/Audio-02-02-XTTS-Voice-Cloning-Python.ipynb) | XTTS v2, clonage vocal zero-shot | Local GPU | ~6 GB |
-| [Audio-02-3-MusicGen-Generation-Python](02-Advanced/Audio-02-03-MusicGen-Generation-Python.ipynb) | Meta MusicGen, text-to-music | Local GPU | ~10 GB |
-| [Audio-02-4-Demucs-Source-Separation-Python](02-Advanced/Audio-02-04-Demucs-Source-Separation-Python.ipynb) | Demucs v4, extraction stems | Local GPU | ~4 GB |
-| [Audio-02-5-Multi-Model-TTS-Gateway-Python](02-Advanced/Audio-02-05-Multi-Model-TTS-Gateway-Python.ipynb) | Gateway multi-TTS (Kokoro, TADA, Qwen3) | tts-api.myia.io | ~12 GB |
-| [Audio-02-6-MIDI-Generation-Python](02-Advanced/Audio-02-06-MIDI-Generation-Python.ipynb) | midi-model (SkyTNT), génération symbolique | Local GPU | ~2-4 GB |
-| [Audio-02-7-Generation-Chanson-Complete-Python](02-Advanced/Audio-02-07-Generation-Chanson-Complete-Python.ipynb) | YuE2-3B : zero-shot, cover, édition agentique | Routée GPU 24 GB (Linux) | ~24 GB |
+| [Audio-02-01-TTS-Expressif-Controle-Emotion-Python](02-Advanced/Audio-02-01-TTS-Expressif-Controle-Emotion-Python.ipynb) | Chatterbox Turbo, émotions, prosodie | Local GPU | ~8 GB |
+| [Audio-02-02-XTTS-Voice-Cloning-Python](02-Advanced/Audio-02-02-XTTS-Voice-Cloning-Python.ipynb) | XTTS v2, clonage vocal zero-shot | Local GPU | ~6 GB |
+| [Audio-02-03-MusicGen-Generation-Python](02-Advanced/Audio-02-03-MusicGen-Generation-Python.ipynb) | Meta MusicGen, text-to-music | Local GPU | ~10 GB |
+| [Audio-02-04-Demucs-Source-Separation-Python](02-Advanced/Audio-02-04-Demucs-Source-Separation-Python.ipynb) | Demucs v4, extraction stems | Local GPU | ~4 GB |
+| [Audio-02-05-Multi-Model-TTS-Gateway-Python](02-Advanced/Audio-02-05-Multi-Model-TTS-Gateway-Python.ipynb) | Gateway multi-TTS (Kokoro, TADA, Qwen3) | tts-api.myia.io | ~12 GB |
+| [Audio-02-06-MIDI-Generation-Python](02-Advanced/Audio-02-06-MIDI-Generation-Python.ipynb) | midi-model (SkyTNT), génération symbolique | Local GPU | ~2-4 GB |
+| [Audio-02-07-Generation-Chanson-Complete-Python](02-Advanced/Audio-02-07-Generation-Chanson-Complete-Python.ipynb) | YuE2-3B : zero-shot, cover, édition agentique | Routée GPU 24 GB (Linux) | ~24 GB |
 | [Audio-02-8-Expressive-TTS-Python](02-Advanced/Audio-02-8-Expressive-TTS-Python.ipynb) | Fish S2 Pro, Dia TTS, tags expressifs | Local GPU | 6-18 GB |
-| [Audio-02-9-Text-to-Song-Multilingue-Python](02-Advanced/Audio-02-09-Text-to-Song-Multilingue-Python.ipynb) | ACE-Step v1.5, text-to-song multilingue | Local GPU | <4 GB |
+| [Audio-02-09-Text-to-Song-Multilingue-Python](02-Advanced/Audio-02-09-Text-to-Song-Multilingue-Python.ipynb) | ACE-Step v1.5, text-to-song multilingue | Local GPU | <4 GB |
 | [Audio-02-10-Effets-Sonores-Diffusion-Latente-Python](02-Advanced/Audio-02-10-Effets-Sonores-Diffusion-Latente-Python.ipynb) | AudioLDM2, text-to-SFX, descripteurs mesurés | Local GPU | <3 GB |
 | [Audio-02-11-Text-to-Audio-Bruitages-Python](02-Advanced/Audio-02-11-Text-to-Audio-Bruitages-Python.ipynb) | AudioGen (`audiocraft`), text-to-audio autoregressif en tokens, bruitages et scènes sonores | Local GPU | ~6 GB |
 | [Audio-02-12-Conversion-Voix-Chantee-Python](02-Advanced/Audio-02-12-Conversion-Voix-Chantee-Python.ipynb) | RVC v2, conversion de voix chantée sur CPU | Kernel WSL (CPU) | — |
@@ -152,15 +152,15 @@ Chaque sous-série a de plus sa propre page, en parcours à trois étages (Déco
 
 | Notebook | Contenu | Service | VRAM |
 |----------|---------|---------|------|
-| [Audio-04-1-Educational-Audio-Content-Python](04-Applications/Audio-04-01-Educational-Audio-Content-Python.ipynb) | Narration automatique de cours | Mixed | ~10 GB |
-| [Audio-04-2-Transcription-Pipeline-Python](04-Applications/Audio-04-02-Transcription-Pipeline-Python.ipynb) | Batch transcription, sous-titres SRT | Mixed | ~12 GB |
-| [Audio-04-3-Music-Composition-Workflow-Python](04-Applications/Audio-04-03-Music-Composition-Workflow-Python.ipynb) | Création musicale multi-étapes | Local GPU | ~14 GB |
-| [Audio-04-4-Audio-Video-Sync-Python](04-Applications/Audio-04-04-Audio-Video-Sync-Python.ipynb) | Synchronisation audio-vidéo | Mixed | ~10 GB |
-| [Audio-04-5-LiveCoding-LLM-Music-Python](04-Applications/Audio-04-05-LiveCoding-LLM-Music-Python.ipynb) | Strudel.cc + LLM, live coding musical | OpenAI API | 0 |
-| [Audio-04-6-Audiobook-Pipeline-Python](04-Applications/04-Audiobook/Audio-04-06-Audiobook-Pipeline-Python.ipynb) | Pipeline audiobook orchestrateur | Mixed | ~10 GB |
-| [Audio-04-7-TTS-Voice-Benchmark-Python](04-Applications/04-Voix/Audio-04-07-TTS-Voice-Benchmark-Python.ipynb) | Benchmark comparatif TTS | Kokoro + OpenAI | ~2 GB |
-| [Audio-04-8-Lecture-Analytique-Python](04-Applications/04-Audiobook/Audio-04-08-Lecture-Analytique-Python.ipynb) | Analyse littéraire, segmentation | OpenAI API | 0 |
-| [Audio-04-9-Voice-Casting-Python](04-Applications/04-Voix/Audio-04-09-Voice-Casting-Python.ipynb) | Attribution voix par personnage | OpenAI API | 0 |
+| [Audio-04-01-Educational-Audio-Content-Python](04-Applications/Audio-04-01-Educational-Audio-Content-Python.ipynb) | Narration automatique de cours | Mixed | ~10 GB |
+| [Audio-04-02-Transcription-Pipeline-Python](04-Applications/Audio-04-02-Transcription-Pipeline-Python.ipynb) | Batch transcription, sous-titres SRT | Mixed | ~12 GB |
+| [Audio-04-03-Music-Composition-Workflow-Python](04-Applications/Audio-04-03-Music-Composition-Workflow-Python.ipynb) | Création musicale multi-étapes | Local GPU | ~14 GB |
+| [Audio-04-04-Audio-Video-Sync-Python](04-Applications/Audio-04-04-Audio-Video-Sync-Python.ipynb) | Synchronisation audio-vidéo | Mixed | ~10 GB |
+| [Audio-04-05-LiveCoding-LLM-Music-Python](04-Applications/Audio-04-05-LiveCoding-LLM-Music-Python.ipynb) | Strudel.cc + LLM, live coding musical | OpenAI API | 0 |
+| [Audio-04-06-Audiobook-Pipeline-Python](04-Applications/04-Audiobook/Audio-04-06-Audiobook-Pipeline-Python.ipynb) | Pipeline audiobook orchestrateur | Mixed | ~10 GB |
+| [Audio-04-07-TTS-Voice-Benchmark-Python](04-Applications/04-Voix/Audio-04-07-TTS-Voice-Benchmark-Python.ipynb) | Benchmark comparatif TTS | Kokoro + OpenAI | ~2 GB |
+| [Audio-04-08-Lecture-Analytique-Python](04-Applications/04-Audiobook/Audio-04-08-Lecture-Analytique-Python.ipynb) | Analyse littéraire, segmentation | OpenAI API | 0 |
+| [Audio-04-09-Voice-Casting-Python](04-Applications/04-Voix/Audio-04-09-Voice-Casting-Python.ipynb) | Attribution voix par personnage | OpenAI API | 0 |
 | [Audio-04-10-Annotation-Prosodique-Python](04-Applications/04-Audiobook/Audio-04-10-Annotation-Prosodique-Python.ipynb) | Tags prosodiques FishAudio S2-Pro ; mesure de la prosodie par partition syllabique (pyin, verdict bourdon/mélodie, seuil 60 syllabes) | OpenAI API + local | 0 |
 | [Audio-04-11-Generation-TTS-Python](04-Applications/04-Audiobook/Audio-04-11-Generation-TTS-Python.ipynb) | Génération TTS multi-voix Kokoro | Kokoro TTS | ~2 GB |
 | [Audio-04-12-Compilation-Audio-Python](04-Applications/04-Audiobook/Audio-04-12-Compilation-Audio-Python.ipynb) | FFmpeg concat + normalisation | FFmpeg | 0 |
