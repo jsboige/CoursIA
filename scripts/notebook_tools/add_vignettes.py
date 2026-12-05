@@ -45,7 +45,6 @@ import base64
 import json
 import os
 import sys
-import uuid
 
 NOTEBOOKS_ROOT = "MyIA.AI.Notebooks"
 
@@ -122,12 +121,14 @@ def insert_raw_cell(text: str, relpath: str) -> str:
     # indent of the first existing cell's opening brace
     rest = text[insert_pos:]
     cell_indent = len(rest) - len(rest.lstrip(" "))
-    cell_id = uuid.uuid4().hex[:8]
+    # fixed ID, the repo convention for vignette cells (series Search,
+    # e.g. MGS-04-Islands): deterministic diffs across runs (Hermes R4)
+    cell_id = "quarto-vignette"
     block = build_raw_cell(relpath, cell_indent, cell_id)
     return text[:insert_pos] + block + text[insert_pos:]
 
 
-def process(nb_path_abs: str, rel_path: str, dry_run: bool) -> tuple[bool, str]:
+def process(nb_path_abs: str, rel_path: str, dry_run: bool, root: str = ".") -> tuple[bool, str]:
     with open(nb_path_abs, encoding="utf-8") as fh:
         text = fh.read()
     # validate + inspect the parsed form (never trust the text alone)
@@ -144,10 +145,12 @@ def process(nb_path_abs: str, rel_path: str, dry_run: bool) -> tuple[bool, str]:
     depth = depth_from_series(rel_path)
     relpath = ("../" * depth) + f"assets/vignettes/{stem}.png"
     series_root = series_root_for(rel_path)
+    # resolve the PNG against the REPO ROOT, not the process cwd: a relative
+    # series_root joined against a bare dirname used to land the file outside
+    # the tree whenever --cwd was given (Hermes R1)
     png_abs = os.path.normpath(os.path.join(
-        os.path.dirname(nb_path_abs),
-        os.path.relpath(series_root, os.path.dirname(nb_path_abs)),
-        "assets", "vignettes", f"{stem}.png",
+        os.path.abspath(root),
+        series_root, "assets", "vignettes", f"{stem}.png",
     ))
 
     if dry_run:
@@ -187,7 +190,7 @@ def main(argv: list[str]) -> int:
             print(f"MISS  {rel_n}  (file not found)")
             continue
         try:
-            ok, msg = process(abs_path, rel_n, args.dry_run)
+            ok, msg = process(abs_path, rel_n, args.dry_run, args.cwd)
         except Exception as exc:  # noqa: BLE001 - report and continue
             ok = False
             msg = f"ERROR {rel_n}  ({exc})"
