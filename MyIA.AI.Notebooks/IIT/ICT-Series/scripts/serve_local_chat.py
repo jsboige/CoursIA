@@ -14,8 +14,12 @@ rung 2B y est mesurable.
 
 Ce script rend donc **le meme contrat** que le endpoint vLLM
 (`/v1/chat/completions`), pour que `scripts/run_humor_llm_chain.py`
-s'execute **sans modification** et que l'arteface produit soit comparable
-aux paliers deja mesures.
+s'y branche **sans adaptation du transport**, et que l'artefact produit
+soit comparable aux paliers deja mesures. Le client, lui, a evolue depuis
+(#30602 : lecture d'une sortie tronquee) : les champs de protocole sont
+restes identiques, et la coupure est tracee dans l'artefact
+(`measures.raisons_tronquees`), ce qui rend visible la difference de
+traitement avec les paliers mesures avant ce correctif.
 
 Trois garanties de fidelite au protocole de la chaine
 -----------------------------------------------------
@@ -35,8 +39,14 @@ Trois garanties de fidelite au protocole de la chaine
    en revanche inverser une quasi-egalite (bf16, bourrage a gauche) :
    mesure sur un item (`arg-1.3.4`), qui part en derive en lot de 4
    (2 000 jetons) et s'arrete a 123 jetons seul. Une sortie tronquee
-   n'est jamais acceptee : le client de la chaine la rejette et reessaie
-   a budget double.
+   n'est plus rejetee en bloc : depuis le correctif d'etiqueteur
+   (#30602), le client de la chaine lit l'etiquette telle que le modele
+   l'a emise quand elle est complete, conserve la justification coupee
+   comme prefixe et trace la coupure (`raison_complete`,
+   `measures.raisons_tronquees`). Avant ce correctif, le client rejetait
+   la sortie entiere et reessayait a budget double. La regle de mesure
+   reste la meme : ce qui est lu est ce que le modele a ecrit, jamais une
+   reinterpretation du script.
 
 Le lot (plusieurs requetes regroupees) est un choix de **debit**, qui
 change le temps, pas la mesure. Mesure sur un lot de 4 (128 jetons pour la
