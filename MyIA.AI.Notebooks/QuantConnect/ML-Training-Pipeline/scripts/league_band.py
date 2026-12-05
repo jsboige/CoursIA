@@ -361,8 +361,8 @@ def report(res: dict) -> str:
               "|---|" + "---|" * len(betas)]
     for name, e in res["rules"].items():
         cells = [f"{e['bands'][b]['skipped_share']:.0%} / {e['bands'][b]['fallbacks']} / "
-                 f"{e['bands'][b]['max_skipped_drift']:.2f} / "
-                 f"{e['bands'][b]['max_receiver_gap']:.2f} / "
+                 f"{e['bands'][b]['max_skipped_drift']:.3f} / "
+                 f"{e['bands'][b]['max_receiver_gap']:.3f} / "
                  f"{e['bands'][b]['max_weight']:.3f}" for b in betas]
         lines.append(f"| `{name}` | " + " | ".join(cells) + " |")
     key = f"releg_{PRIMARY_M}"
