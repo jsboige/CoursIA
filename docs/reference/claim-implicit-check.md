@@ -150,7 +150,7 @@ python scripts/check_lane_claim.py <ISSUE_CLAIMED> --paths "<MES_GLOB_PATTERNS>"
 Si `NOT_SCOPED` → poser un `[CLAIMED-AMEND] lane <self> -- paths:
 <mon_scope_partitionne>` sur **la même issue**, ou ouvrir une issue de suivi
 qui n'intersecte pas. Détail de la clause `paths:` matchable :
-[docs/reference/lane-claim-detail.md](reference/lane-claim-detail.md#forme-canonique-de-la-clause-paths-10597-10958-11064-12052) (référence).
+[docs/reference/lane-claim-detail.md](lane-claim-detail.md#forme-canonique-de-la-clause-paths-10597-10958-11064-12052) (référence).
 
 Si la collision est **non partitionnable** (même fichier, même section) →
 DM co-claim à l'autre lane, attendre réponse avant d'éditer. C'est l'organe
