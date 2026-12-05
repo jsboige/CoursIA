@@ -60,6 +60,15 @@ et le census Pyodide) sont exclus -- leur regeneration a lieu au merge, pas
 dans la PR (mesure #27538 ; #29328 : un renommage qui retire un chemin
 reference par ces artefacts ne doit pas rougir la PR).
 
+Surface d'un carnet : un .ipynb n'est consommateur que par ce qui s'y REND --
+la source de ses cellules et ses sorties de type riche (text/markdown,
+text/html). Une sortie `stream` ou `text/plain` est affichee dans un bloc
+`<pre>` : le nom de fichier qu'elle contient y est montre, pas suivi (meme
+argument que l'exemption basename YAML). Mesure #30531 : trois constats
+portes par des sorties `stream` alors que les sources etaient deja correctes
+ou le devenaient, et que les regles C.2 / regle 6 interdisent de rafraichir
+une sortie a la main. Un blob illisible rend son texte entier (fail-closed).
+
 Sorties : rc=0 propre ; rc=1 orphelins trouves ; rc=2 panne d'instrument
 (git injoignable, rev introuvable, trame batch incomplete). --self-test :
 pre-controle du moteur (matcher, resolution, exclusions, parsing) sans depot
@@ -177,6 +186,12 @@ BINARY_SUFFIXES = {
 
 MAX_CONSUMER_BYTES = 10 * 1024 * 1024
 
+# Sorties de carnet RENDUES comme contenu : leur texte est interprete (un lien
+# markdown ou un <a href> y est vivant). Les sorties `stream` et `text/plain`
+# sont affichees en bloc `<pre>` : un nom de fichier y est du texte montre, pas
+# une cible -- meme argument que l'exemption basename des .yaml.
+NOTEBOOK_RICH_MIMES = ("text/markdown", "text/html")
+
 # Caracteres sur lesquels un token-chemin s'etend vers la gauche depuis une
 # occurrence d'aiguille. Tout caractere hors de ce set (guillemets,
 # espaces, parentheses...) borne le token : c'est un delimiteur de contexte.
@@ -273,6 +288,63 @@ def is_historical_record(path: str) -> bool:
     if any(path.startswith(p) for p in EXCLUDED_PREFIXES):
         return True
     return path in EXCLUDED_FILES
+
+
+def notebook_living_text(blob: str) -> str:
+    """Surface VIVANTE d'un carnet : ce qui s'y rend comme contenu.
+
+    Un carnet se lit comme un document rendu. Ce qui y fait reference est donc
+    ce que le rendu interprete : la SOURCE de chaque cellule (markdown rendu en
+    liens, code qui ouvre un fichier) et les sorties de type riche
+    (`text/markdown`, `text/html`), affichees telles quelles. Une sortie
+    `stream` ou `text/plain` est du texte dans un bloc `<pre>` : le nom de
+    fichier qu'elle contient est montre, pas suivi -- meme argument que
+    l'exemption basename des .yaml (un `](x)` y est une citation en prose).
+
+    Mesure fondatrice (#30531) : trois constats portes par des sorties
+    `stream` recopiees d'une execution anterieure, alors que la SOURCE de ces
+    carnets est deja correcte (ou le devient par la PR). Rafraichir la sortie
+    n'est pas possible localement (GPU AudioGen pour l'un, service TTS pour
+    l'autre), et C.2 / regle 6 interdisent d'editer une sortie a la main : une
+    garde qui exige l'impossible rougit pour toujours.
+
+    Fail-closed : un blob qui ne se lit pas comme un carnet rend le TEXTE
+    ENTIER (comportement d'avant) -- l'absence de parse ne vaut pas exemption.
+    """
+    try:
+        nb = json.loads(blob)
+    except (json.JSONDecodeError, ValueError):
+        return blob
+    if not isinstance(nb, dict):
+        return blob
+    cells = nb.get("cells")
+    if not isinstance(cells, list):
+        return blob
+    parts: list[str] = []
+    for cell in cells:
+        if not isinstance(cell, dict):
+            continue
+        src = cell.get("source")
+        if isinstance(src, str):
+            parts.append(src)
+        elif isinstance(src, list):
+            parts.extend(s for s in src if isinstance(s, str))
+        outputs = cell.get("outputs")
+        if not isinstance(outputs, list):
+            continue
+        for out in outputs:
+            if not isinstance(out, dict):
+                continue
+            data = out.get("data")
+            if not isinstance(data, dict):
+                continue
+            for mime in NOTEBOOK_RICH_MIMES:
+                payload = data.get(mime)
+                if isinstance(payload, str):
+                    parts.append(payload)
+                elif isinstance(payload, list):
+                    parts.extend(s for s in payload if isinstance(s, str))
+    return "\n".join(parts)
 
 
 def parse_name_status(out: str) -> tuple[set[str], dict[str, str]]:
@@ -525,6 +597,44 @@ def self_test() -> int:
     if occurrence_uncovered("voir x.txt ici", "x.txt", "a/b", tree,
                             require_link=True):
         failures.append("mention de nom basename signalee a tort")
+    # surface vivante d'un carnet (#30531) : la SOURCE et les sorties RICHES
+    # sont rendues (liens vivants) ; `stream`/`text/plain` sont du texte en
+    # bloc `<pre>` et ne pendent pas.
+    nb_src = json.dumps({"cells": [{
+        "cell_type": "markdown", "source": ["voir [x](x.txt)"],
+        "outputs": []}]})
+    if not occurrence_uncovered(notebook_living_text(nb_src), "x.txt",
+                                "a/b", tree, require_link=True):
+        failures.append("lien de SOURCE de carnet non signale")
+    nb_path_src = json.dumps({"cells": [{
+        "cell_type": "code", "source": ["open('old/x.txt')"],
+        "outputs": []}]})
+    if not occurrence_uncovered(notebook_living_text(nb_path_src),
+                                "old/x.txt", "a/b", tree):
+        failures.append("chemin ouvert par la SOURCE d'un carnet non signale")
+    nb_stream = json.dumps({"cells": [{
+        "cell_type": "code", "source": ["print('ok')"],
+        "outputs": [{"output_type": "stream", "name": "stdout",
+                     "text": ["produit par Audio-04-8-X.ipynb\n"]}]}]})
+    if "Audio-04-8-X.ipynb" in notebook_living_text(nb_stream):
+        failures.append("sortie stream traitee comme surface vivante")
+    nb_plain = json.dumps({"cells": [{
+        "cell_type": "code", "source": ["1"],
+        "outputs": [{"output_type": "execute_result",
+                     "data": {"text/plain": ["old/x.txt"]}}]}]})
+    if "x.txt" in notebook_living_text(nb_plain):
+        failures.append("sortie text/plain traitee comme surface vivante")
+    nb_md_out = json.dumps({"cells": [{
+        "cell_type": "code", "source": ["1"],
+        "outputs": [{"output_type": "display_data",
+                     "data": {"text/markdown": ["[x](x.txt)"]}}]}]})
+    if not occurrence_uncovered(notebook_living_text(nb_md_out), "x.txt",
+                                "a/b", tree, require_link=True):
+        failures.append("lien d'une sortie text/markdown non signale")
+    if notebook_living_text("{ pas du json") != "{ pas du json":
+        failures.append("blob illisible: le carnet n'est pas fail-closed")
+    if notebook_living_text('{"nbformat": 4}') != '{"nbformat": 4}':
+        failures.append("dict sans cells: le carnet n'est pas fail-closed")
     # resolution racine carnets (classe 1 du rejeu #29851) : une valeur
     # baseline `Physics/X.ipynb` resolve sous MyIA.AI.Notebooks/
     tree_nb = {"MyIA.AI.Notebooks/Physics/Physique-01-X.ipynb"}
@@ -729,6 +839,11 @@ def _run(argv: list[str] | None = None) -> int:
             skipped_big += 1
             continue
         blob = raw.decode("utf-8", "replace")
+        if path.lower().endswith(".ipynb"):
+            # Un carnet n'est consommateur que par ce qui s'y REND (source des
+            # cellules + sorties riches) ; une sortie `stream` de texte
+            # affiche ne pend pas. Cf. notebook_living_text (#30531).
+            blob = notebook_living_text(blob)
         scanned += 1
         if not any(b in blob for b in basenames):
             continue

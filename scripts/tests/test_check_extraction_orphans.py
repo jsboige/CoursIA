@@ -511,5 +511,74 @@ def test_filtre_volume_avant_lecture(tmp_path, monkeypatch):
     assert rc == 0, out["findings"]
 
 
+def _nb(cells: list[dict]) -> str:
+    return json.dumps({"cells": cells, "nbformat": 4, "nbformat_minor": 5})
+
+
+def test_carnet_sortie_stream_ne_pend_pas(tmp_path, monkeypatch):
+    """Surface vivante (#30531) : un carnet qui ne nomme le chemin retire que
+    dans une sortie `stream` n'est pas un consommateur. La sortie est du texte
+    affiche en `<pre>` ; la rafraichir localement est impossible et la regle 6
+    interdit de l'editer a la main -- la garde ne doit pas exiger l'impossible."""
+    repo = tmp_path / "r20"
+    repo.mkdir()
+    _git(repo, "init", "-q")
+    (repo / "serie").mkdir()
+    (repo / "serie" / "A.ipynb").write_text(_nb([]), encoding="utf-8")
+    (repo / "serie" / "B.ipynb").write_text(_nb([{
+        "cell_type": "code", "source": ["print('ok')"],
+        "outputs": [{"output_type": "stream", "name": "stdout",
+                     "text": ["produit par A.ipynb\n"]}],
+    }]), encoding="utf-8")
+    _commit_all(repo, "base")
+    (repo / "serie" / "A.ipynb").unlink()
+    _commit_all(repo, "drop")
+    rc, out = _run(repo, monkeypatch)
+    assert rc == 0, out["findings"]
+
+
+def test_carnet_lien_markdown_source_signale(tmp_path, monkeypatch):
+    """Temoin POSITIF de la surface vivante : un lien markdown dans la SOURCE
+    d'une cellule est rendu par le carnet et pend quand sa cible disparait."""
+    repo = tmp_path / "r21"
+    repo.mkdir()
+    _git(repo, "init", "-q")
+    (repo / "serie").mkdir()
+    (repo / "serie" / "A.ipynb").write_text(_nb([]), encoding="utf-8")
+    (repo / "serie" / "B.ipynb").write_text(_nb([{
+        "cell_type": "markdown", "source": ["[suite](A.ipynb)"],
+        "outputs": [],
+    }]), encoding="utf-8")
+    _commit_all(repo, "base")
+    (repo / "serie" / "A.ipynb").unlink()
+    _commit_all(repo, "drop")
+    rc, out = _run(repo, monkeypatch)
+    assert rc == 1, out["findings"]
+    hits = [f for f in out["findings"] if f["consumer"].endswith("B.ipynb")]
+    assert hits and "basename" in hits[0]["form"], out["findings"]
+
+
+def test_carnet_sortie_markdown_riche_signale(tmp_path, monkeypatch):
+    """Temoin POSITIF : une sortie `text/markdown` est rendue, donc un lien
+    qu'elle porte est vivant -- contrairement a `text/plain`."""
+    repo = tmp_path / "r22"
+    repo.mkdir()
+    _git(repo, "init", "-q")
+    (repo / "serie").mkdir()
+    (repo / "serie" / "A.ipynb").write_text(_nb([]), encoding="utf-8")
+    (repo / "serie" / "B.ipynb").write_text(_nb([{
+        "cell_type": "code", "source": ["1"],
+        "outputs": [{"output_type": "display_data",
+                     "data": {"text/markdown": ["[suite](A.ipynb)"]}}],
+    }]), encoding="utf-8")
+    _commit_all(repo, "base")
+    (repo / "serie" / "A.ipynb").unlink()
+    _commit_all(repo, "drop")
+    rc, out = _run(repo, monkeypatch)
+    assert rc == 1, out["findings"]
+    hits = [f for f in out["findings"] if f["consumer"].endswith("B.ipynb")]
+    assert hits, out["findings"]
+
+
 def test_self_test_zero_echec():
     assert mod.self_test() == 0
