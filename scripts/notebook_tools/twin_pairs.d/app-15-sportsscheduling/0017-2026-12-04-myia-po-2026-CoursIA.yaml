@@ -20,4 +20,8 @@ reason: >-
   est donc la meme ; l'ecart de blob est la correction d'une auto-contradiction interne
   au C#, pas une divergence entre jumeaux. parity_level native-both intacte. Blob
   atteste = HEAD de la PR ; aucune normalisation outillee posterieure (--update en
-  derniere operation, cf #8957).
+  derniere operation, cf #8957). Correction du 05/12 : le tirage a ecart-type 365 km
+  n'avait pas ete relu sur 04/12 ; la mesure du 05/12 (24 resolutions dans une
+  session, cellule 15) a rendu trois calendriers distincts, tous de meme somme
+  optimale et de statut Optimal, ce qui etablit la phrase precedente. Voir 0019 et
+  0020.
