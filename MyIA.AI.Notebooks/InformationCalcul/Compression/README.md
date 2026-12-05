@@ -113,6 +113,8 @@ Le projet [Compression_lean](Compression_lean/) outille le [compagnon 01b](Compr
 
 Les taux de 02–04 doivent se lire avec le périmètre annoncé : plusieurs comparaisons isolent les flux sans compter tout l'en-tête d'un format de fichier. Dans 05, annuler un poids ne réduit pas à lui seul un stockage dense ; le mode de représentation compte autant que le taux de zéros. Le résultat sur le réseau synthétique ne préjuge pas du comportement d'un grand modèle.
 
+La [distillation de la partie 1 de la trilogie « Compression & Intelligence » de 3Blue1Brown](distillation-3b1b-compression-01-entropie.md) retrace le chemin qui mène à l'entropie sans en partir : un code préfixe pour une source à quatre symboles, sa longueur moyenne de 1,75 bit, puis la formule de Shannon comme nom de ce calcul. Elle met chaque passage en regard des carnets 01, 02, 09b et d'InformationTheory-01, et vérifie deux citations sur leur copie archivée.
+
 Dans 06, la comparaison des décimales de π et de chiffres aléatoires illustre la limite des régularités reconnues par les codecs choisis. Une courte description algorithmique peut leur échapper. La complexité de Kolmogorov est non calculable : un compresseur fournit une description possible, pas sa valeur exacte.
 
 ### Liens avec les autres parcours
