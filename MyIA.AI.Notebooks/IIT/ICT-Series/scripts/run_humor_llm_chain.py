@@ -29,15 +29,25 @@ Usage (machine locale, endpoint vLLM de la flotte) :
     python scripts/run_humor_llm_chain.py \\
         --env-file ../../GenAI/.env --out-dir .tmp/humor_chain
 
-Garde de commit
-----------------
+Garde memoire
+-------------
 Une campagne tient en cinq passes reseau (bras A, B, C, puis les deux du
-bras D). La marge de commit de la machine est mesuree au demarrage puis
-avant chacune ; sous ``--min-commit-headroom-go`` (defaut 4 Go), la campagne
-s'arrete (code 4) **avant** la passe suivante : une passe n'est jamais
-interrompue, et une campagne arretee n'ecrit ni annotations ni rapport --
-seulement un temoin d'arret. La mesure est celle d'ICT-25
-(``ict25_commit_guard``, meme dossier) ; elle n'est pas refaite ici.
+bras D). Deux grandeurs sont mesurees au demarrage puis avant chacune, par
+l'organe pur d'ICT-25 (``ict25_commit_guard``, meme dossier -- la mesure
+n'est pas refaite ici) :
+
+* la **marge de commit** de la machine : sous ``--min-commit-headroom-go``
+  (defaut 20 Go, le seuil de demarrage d'ICT-25) la campagne s'arrete ;
+* la **RAM physique disponible** : sous ``--min-phys-avail-go`` (defaut
+  4 Go, la reserve du lanceur de flotte ``scripts/ci/run_guarded.py``) elle
+  s'arrete aussi.
+
+Les deux sont necessaires parce qu'elles divergent : sur un siege au
+pagefile grand, le commit reste confortable alors que la RAM est epuisee
+(po-2023, 05/12 : 14,7 Go de marge de commit pour 0,5 Go de RAM disponible,
+#20299). L'arret (code 4) tombe **avant** la passe suivante : une passe
+n'est jamais interrompue, et une campagne arretee n'ecrit ni annotations
+ni rapport -- seulement un temoin d'arret.
 """
 from __future__ import annotations
 
@@ -62,13 +72,14 @@ from ict.humor_agreement import (  # noqa: E402
     read_annotations_jsonl,
 )
 
-# La garde de commit est l'organe pur d'ICT-25 (``ict25_commit_guard``, meme
-# dossier) : la mesure de la marge -- Windows (GlobalMemoryStatusEx) comme
-# Linux (mode d'overcommit du noyau) -- n'est pas refaite ici. Ce qui est
-# propre a la chaine, c'est l'endroit ou l'arret tombe : entre deux passes.
+# La garde memoire est l'organe pur d'ICT-25 (``ict25_commit_guard``, meme
+# dossier) : la mesure de la marge de commit et de la RAM disponible --
+# Windows (GlobalMemoryStatusEx) comme Linux (mode d'overcommit du noyau) --
+# n'est pas refaite ici. Ce qui est propre a la chaine, c'est l'endroit ou
+# l'arret tombe : entre deux passes.
 try:
     from ict25_commit_guard import (  # noqa: E402
-        DEFAULT_MIN_RUN_HEADROOM_GO,
+        DEFAULT_MIN_START_HEADROOM_GO,
         CommitGuardAbort,
         CommitStatus,
         commit_status,
@@ -76,7 +87,7 @@ try:
 except ImportError:  # execution depuis un autre repertoire
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     from ict25_commit_guard import (  # noqa: E402
-        DEFAULT_MIN_RUN_HEADROOM_GO,
+        DEFAULT_MIN_START_HEADROOM_GO,
         CommitGuardAbort,
         CommitStatus,
         commit_status,
@@ -103,6 +114,13 @@ DEFAULT_OUT_DIR = REPO_ROOT / ".tmp" / "humor_chain"
 #: **heuristique de categorie** Argumentum (et non par un jugement humain).
 #: La regle vit dans le module : ``ict.humor_llm_chain.ARGUMENTUM_SOURCE``.
 ARGUMENTUM_SOURCE = chain.ARGUMENTUM_SOURCE
+
+#: Plancher de **RAM physique disponible** (Go) avant une passe. Ce n'est pas
+#: un detail du commit : sur un siege au pagefile grand les deux grandeurs
+#: divergent (po-2023, 05/12 : commit a 90,8 %, soit 14,7 Go de marge, pour
+#: 0,5 Go de RAM disponible -- #20299). La valeur est la reserve du lanceur
+#: de flotte (``scripts/ci/run_guarded.py --reserve-gib``, defaut 4.0).
+DEFAULT_MIN_PHYS_AVAIL_GO = 4.0
 
 
 def parse_args() -> argparse.Namespace:
@@ -173,12 +191,25 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--min-commit-headroom-go",
         type=float,
-        default=DEFAULT_MIN_RUN_HEADROOM_GO,
+        default=DEFAULT_MIN_START_HEADROOM_GO,
         help=(
             "plancher de marge de commit de la machine (Go), mesure au "
             "demarrage puis avant chaque passe reseau ; sous le plancher la "
             f"campagne s'arrete (code 4) sans ecrire d'artefact. Defaut : "
-            f"{DEFAULT_MIN_RUN_HEADROOM_GO:.1f}. 0 desactive la garde"
+            f"{DEFAULT_MIN_START_HEADROOM_GO:.1f}, le seuil de demarrage "
+            "d'ICT-25 (chaque passe est un burst qui va demarrer). 0 desarme "
+            "cette jambe"
+        ),
+    )
+    parser.add_argument(
+        "--min-phys-avail-go",
+        type=float,
+        default=DEFAULT_MIN_PHYS_AVAIL_GO,
+        help=(
+            "plancher de RAM physique disponible (Go), mesure au demarrage "
+            "puis avant chaque passe reseau ; sous le plancher la campagne "
+            f"s'arrete (code 4). Defaut : {DEFAULT_MIN_PHYS_AVAIL_GO:.1f}, la "
+            "reserve du lanceur de flotte run_guarded.py. 0 desarme cette jambe"
         ),
     )
     parser.add_argument(
@@ -193,7 +224,7 @@ def parse_args() -> argparse.Namespace:
 
 
 # --------------------------------------------------------------------------- #
-# Garde de commit : arret entre deux passes
+# Garde memoire : arret entre deux passes
 # --------------------------------------------------------------------------- #
 
 #: Code de sortie quand la garde arrete la campagne -- celui du plancher
@@ -208,34 +239,45 @@ PREFIXE_TEMOIN_ARRET = "humor_chain_commit_abort_"
 
 
 class GardeCommit:
-    """Mesure la marge de commit de la machine avant chaque passe reseau.
+    """Mesure la memoire de la machine avant chaque passe reseau.
 
-    Sous le plancher, la campagne s'arrete **avant** la passe suivante : la
-    passe en cours n'est jamais interrompue. Une marge non mesurable n'arrete
-    rien -- hors Windows et Linux il n'y a pas de mesure, et une garde aveugle
-    n'est pas un refus. ``status_fn`` est injectable : l'arret se teste sans
-    famine reelle.
+    Deux jambes, une seule lecture de l'organe (``status_fn``) :
+
+    * **commit** : la marge de commit passe sous ``plancher_go`` ;
+    * **RAM physique** : la memoire physique disponible passe sous
+      ``plancher_phys_go``.
+
+    Sous l'une ou l'autre, la campagne s'arrete **avant** la passe suivante :
+    la passe en cours n'est jamais interrompue. Une grandeur non mesurable
+    n'arrete rien -- hors Windows et Linux il n'y a aucune mesure, et sous
+    Linux en mode strict l'organe ne lit pas la RAM ; une garde aveugle
+    n'est pas un refus, elle previent une fois. ``status_fn`` est injectable :
+    l'arret se teste sans famine reelle.
     """
 
     def __init__(
         self,
-        plancher_go: float = DEFAULT_MIN_RUN_HEADROOM_GO,
+        plancher_go: float = DEFAULT_MIN_START_HEADROOM_GO,
+        plancher_phys_go: float = DEFAULT_MIN_PHYS_AVAIL_GO,
         status_fn: Callable[[], CommitStatus | None] = commit_status,
     ) -> None:
         self.plancher_go = float(plancher_go)
+        self.plancher_phys_go = float(plancher_phys_go)
         self._status_fn = status_fn
         self.passes: list[str] = []
         self.marges_go: list[float] = []
+        self.marges_phys_go: list[float] = []
         self.non_mesurable = False
+        self.phys_non_mesurable = False
 
     def verifier(self, passe: str) -> CommitStatus | None:
-        """Mesure la marge avant ``passe`` ; leve ``CommitGuardAbort`` sous le plancher."""
+        """Mesure avant ``passe`` ; leve ``CommitGuardAbort`` sous un plancher."""
         statut = self._status_fn()
         if statut is None:
             if not self.non_mesurable:
                 self.non_mesurable = True
                 print(
-                    "[chaine humour] garde de commit : marge non mesurable sur ce "
+                    "[chaine humour] garde memoire : memoire non mesurable sur ce "
                     "systeme, arret entre les passes desarme",
                     file=sys.stderr,
                     flush=True,
@@ -243,15 +285,34 @@ class GardeCommit:
             return None
         self.passes.append(passe)
         self.marges_go.append(statut.avail_gb)
-        print(
-            f"[chaine humour] garde de commit avant {passe} : {statut.describe()}",
-            file=sys.stderr,
-            flush=True,
-        )
+        ram = statut.phys_avail_gb
+        message = f"[chaine humour] garde memoire avant {passe} : {statut.describe()}"
+        if ram is not None:
+            self.marges_phys_go.append(ram)
+            message += f", RAM disponible {ram:.1f} Go"
+        print(message, file=sys.stderr, flush=True)
         if statut.avail_gb < self.plancher_go:
             raise CommitGuardAbort(
                 f"marge de commit {statut.avail_gb:.1f} Go < plancher "
                 f"{self.plancher_go:.1f} Go, mesuree avant {passe} "
+                f"({statut.describe()})"
+            )
+        if ram is None:
+            if not self.phys_non_mesurable:
+                self.phys_non_mesurable = True
+                if self.plancher_phys_go > 0:
+                    print(
+                        "[chaine humour] garde memoire : RAM physique disponible "
+                        "non mesurable sur ce systeme, ce plancher ne peut pas "
+                        "arreter la campagne",
+                        file=sys.stderr,
+                        flush=True,
+                    )
+            return statut
+        if ram < self.plancher_phys_go:
+            raise CommitGuardAbort(
+                f"RAM physique disponible {ram:.1f} Go < plancher "
+                f"{self.plancher_phys_go:.1f} Go, mesuree avant {passe} "
                 f"({statut.describe()})"
             )
         return statut
@@ -260,9 +321,14 @@ class GardeCommit:
         """Etat de la garde, destine au rapport de campagne."""
         return {
             "plancher_go": self.plancher_go,
+            "plancher_phys_go": self.plancher_phys_go,
             "passes": list(self.passes),
             "marge_minimale_go": (None if not self.marges_go else round(min(self.marges_go), 2)),
+            "marge_phys_minimale_go": (
+                None if not self.marges_phys_go else round(min(self.marges_phys_go), 2)
+            ),
             "non_mesurable": self.non_mesurable,
+            "phys_non_mesurable": self.phys_non_mesurable,
             "scope": (
                 "une mesure au demarrage puis avant chacune des passes reseau, "
                 "jamais pendant une passe"
@@ -271,7 +337,7 @@ class GardeCommit:
 
 
 def _avant_passe(garde: GardeCommit | None, passe: str) -> None:
-    """Mesure la marge avant une passe ; sans garde, ne fait rien."""
+    """Mesure la memoire avant une passe ; sans garde, ne fait rien."""
     if garde is not None:
         garde.verifier(passe)
 
@@ -495,8 +561,10 @@ def main() -> int:
     # La garde protege les passes reseau : une re-analyse hors ligne
     # (``--reuse-annotations``) n'en a aucune, elle n'est donc pas gardee.
     garde: GardeCommit | None = None
-    if not args.reuse_annotations and args.min_commit_headroom_go > 0:
-        garde = GardeCommit(args.min_commit_headroom_go)
+    if not args.reuse_annotations and (
+        args.min_commit_headroom_go > 0 or args.min_phys_avail_go > 0
+    ):
+        garde = GardeCommit(args.min_commit_headroom_go, args.min_phys_avail_go)
     if garde is None:
         return _campagne(args, out_dir, garde)
     try:
@@ -510,17 +578,20 @@ def main() -> int:
 
 
 def _arret_de_la_garde(out_dir: Path, garde: GardeCommit, exc: CommitGuardAbort) -> int:
-    """Sortie volontaire de la campagne : la machine n'a plus de marge de commit.
+    """Sortie volontaire de la campagne : la machine n'a plus la marge requise.
 
-    Aucun artefact n'est ecrit -- un artefact partiel se lirait comme une
-    campagne complete ; seul le temoin d'arret porte la trace.
+    La marge requise est celle du commit ou celle de la RAM physique -- les
+    deux planchers de ``GardeCommit``. Aucun artefact n'est ecrit -- un
+    artefact partiel se lirait comme une campagne complete ; seul le temoin
+    d'arret porte la trace.
     """
     temoin = ecrire_temoign_arret(out_dir, garde, exc)
     print(f"[chaine humour] ARRET DE LA GARDE : {exc}", file=sys.stderr)
     print(
         f"[chaine humour] temoin d'arret ecrit : {temoin.name} (fichier temoin, "
-        "pas un artefact) ; relancer quand le siege a de la marge de commit, "
-        "ou changer le plancher avec --min-commit-headroom-go",
+        "pas un artefact) ; relancer quand le siege a de la marge de memoire, "
+        "ou changer les planchers avec --min-commit-headroom-go et "
+        "--min-phys-avail-go",
         file=sys.stderr,
     )
     return EXIT_COMMIT_FLOOR
