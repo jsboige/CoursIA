@@ -235,6 +235,14 @@ python scripts/league_local_series.py etf-rotation --end <fin exclue> \
 python scripts/league_relegation.py --traces-root <dossier des traces> --json mesure.json
 ```
 
+## Coût fixe d'un nœud par poche
+
+`scripts/league_fixed_cost.py` ajoute à la mesure précédente le coût fixe annuel de l'hébergement d'une poche, un nœud par algorithme. Le capital s'exprime en multiples R du coût annuel d'un nœud : le script ne lit et n'écrit aucun montant. Il rend la courbe de diversification d'un panier tiré au hasard, le nombre de poches qui maximise le Sharpe net à chaque R, le seuil R_10 au-delà duquel un panier de dix poches perd au plus 0,10 de Sharpe à ses coûts fixes, et l'écart avec un seul algorithme composite qui porte toutes les poches sur un nœud. Protocole et grille de lecture pré-inscrits dans #30494 ; résultats dans le body de la PR qui a livré le script.
+
+```bash
+python scripts/league_fixed_cost.py --traces-root <dossier des traces> --json mesure.json
+```
+
 ## Plancher de commission par ordre
 
 `scripts/league_commission_floor.py` reprend les paniers de la relégation et facture chaque ordre `max(minimum par ordre, taux × montant)`. Un rebalancement à parts égales passe M + k ordres par décision, dont M − k petits ajustements de dérive : ce sont eux que le minimum frappe en premier. Le capital s'exprime en multiples R_c du minimum par ordre et le taux parcourt une grille générique : le script ne lit et n'écrit aucun montant ni aucun tarif. Il rend le nombre d'ordres par décision et la taille des ajustements, la commission annuelle selon M et R_c, et le seuil R_c^10 au-delà duquel un panier de dix lignes perd au plus 0,10 de Sharpe au minimum par ordre, en comptant tous les ordres puis les seuls échanges (ce que coûterait une bande qui saute les ajustements). Protocole et grille de lecture pré-inscrits dans #30641 ; résultats dans le body de la PR qui a livré le script.
