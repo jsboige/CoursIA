@@ -15,12 +15,14 @@ Ce qui est verrouille :
 1. l'etape `analyze` n'uploade pas elle-meme et nomme un repertoire de SARIF ;
 2. le televersement est une etape distincte, non bloquante, meme `sarif_file`
    et une `category` par langage ;
-3. l'attente passe par l'organe `scripts/ci/wait_quota_reset.py`, avec une
-   borne explicite -- jamais un `sleep` en dur ;
-4. la reprise ne part que si l'attente l'a dit (`retente == '1'`) ;
-5. le verdict rougit par lui-meme quand le SARIF n'a pas ete televerse : le
-   televersement porte `continue-on-error`, donc sans `exit 1` la jambe
-   resterait verte.
+3. la lecture du reset passe par l'organe `scripts/ci/wait_quota_reset.py`, en
+   `--dry-run` : aucune attente en dur, la jambe ne tient pas un runner ;
+4. `upload-sarif` n'est invoque qu'UNE fois par job : l'action refuse la
+   seconde invocation du meme job et du meme couple (tool, category), meme
+   quand la premiere a echoue -- mesure du 04/12, job 145429627656,
+   `JOB_STATUS_CONFIGURATION_ERROR` ;
+5. le verdict rougit par lui-meme quand le SARIF n'a pas ete televerse, et
+   nomme la commande de rejeu de la jambe (`gh run rerun ... --job ...`).
 
 Run: python -m pytest scripts/tests/test_codeql_workflow_sarif_split.py
 """
@@ -73,25 +75,41 @@ def test_le_televersement_est_une_etape_separee_non_bloquante():
     assert upload.get("if", "").find("steps.analyze.outcome") >= 0
 
 
-def test_l_attente_passe_par_l_organe_et_porte_une_borne():
+def test_la_lecture_du_reset_ne_tient_pas_de_runner():
     attente = _etape("attente")
     commande = attente["run"]
     assert "scripts/ci/wait_quota_reset.py" in commande
-    assert "--cap-seconds" in commande, "une attente sans borne tient un runner"
+    assert "--dry-run" in commande, (
+        "la reprise ne peut pas jouer dans ce job : attendre le reset ne "
+        "ferait que retarder le rouge, jamais televerser (mesure du 04/12)"
+    )
+    assert "--cap-seconds" not in commande, (
+        "une borne d'attente n'a plus d'objet : rien ne televerse apres elle"
+    )
     assert "sleep" not in commande.replace("sleep_", ""), (
         "la duree se decide dans l'organe teste, jamais en dur ici"
     )
     assert attente.get("if", "").find("steps.upload.outcome == 'failure'") >= 0
 
 
-def test_la_reprise_ne_part_que_si_l_attente_le_dit():
-    reprise = _etape("upload_reprise")
-    assert reprise["uses"] == "github/codeql-action/upload-sarif@v4"
-    condition = reprise["if"]
-    assert "steps.upload.outcome == 'failure'" in condition
-    assert "steps.attente.outputs.retente == '1'" in condition
-    assert "continue-on-error" not in reprise, (
-        "la reprise est le dernier mot du televersement : son echec doit rougir"
+def test_une_seule_invocation_de_upload_sarif_par_job():
+    """Mesure du 04/12 (PR #30503, job 145429627656) : la reprise ajoutee par
+    #30395 re-invoquait `upload-sarif` dans le meme job. L'action refuse la
+    seconde invocation -- « only one run of the codeql/analyze or
+    codeql/upload-sarif actions is allowed per job per tool/category » -- et le
+    job rougit en `JOB_STATUS_CONFIGURATION_ERROR`. La premiere invocation
+    consomme le creneau `(tool, category)` MEME quand elle echoue : toute
+    seconde invocation est morte par construction."""
+    invocations = [
+        e for e in _etapes() if e.get("uses") == "github/codeql-action/upload-sarif@v4"
+    ]
+    assert len(invocations) == 1, (
+        "une seule invocation de `upload-sarif` par job : la seconde est "
+        "refusee par l'action, meme apres un echec de la premiere (#30383)"
+    )
+    assert invocations[0].get("id") == "upload"
+    assert not any(e.get("id") == "upload_reprise" for e in _etapes()), (
+        "la reprise en seconde etape a ete retiree : elle ne pouvait que rougir"
     )
 
 
@@ -102,13 +120,17 @@ def test_le_verdict_rougit_par_lui_meme_quand_le_sarif_manque():
     assert verdict is not None
     script = verdict["run"]
     assert "UPLOAD_OUTCOME" in verdict["env"]
-    assert "UPLOAD_RETRY_OUTCOME" in verdict["env"]
     assert "exit 1" in script, (
         "le televersement porte `continue-on-error` : sans `exit 1` un SARIF "
         "jamais televerse laisserait la jambe verte"
     )
     assert script.count("exit 1") >= 2, (
         "deux rouges : analyse echouee, et analyse reussie sans televersement"
+    )
+    assert "gh run rerun" in script, (
+        "le rouge doit nommer la commande de rejeu de la jambe : c'est la "
+        "seule reprise qui fonctionne (une seconde invocation du meme job est "
+        "refusee par l'action, #30383)"
     )
 
 

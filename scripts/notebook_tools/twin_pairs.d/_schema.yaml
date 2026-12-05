@@ -37,6 +37,53 @@
 # toujours. Les content_sha sont ajoutés A COTE des blob SHA (anti-regression :
 # ces derniers restent enregistres pour inspection humaine).
 #
+# Depuis #22267, un enregistrement d'audit peut porter DEUX champs de plus :
+#   `reason`     : la raison de l'audit, ecrite dans le YAML.
+#                  - `audit_kind: measured`  -> la raison est MESUREE par
+#                    l'organe : elle dit ce qui a bouge cote par cote depuis
+#                    le dernier audit (empreinte de contenu enregistree
+#                    contre empreinte a HEAD, delta structurel quand les deux
+#                    different), et elle dit ce qu'elle n'etablit pas.
+#                  - `audit_kind: manual`   -> la raison est une lecture
+#                    humaine de TOUS les cotes, fournie via `--reason`.
+#                  - `audit_kind: indeterminate` -> aucune comparaison
+#                    structurelle possible (le MOUVEMENT est mesure, la
+#                    comparaison ne l'est pas : blob d'avant absent de
+#                    l'historique, ou clone partiel). L'attestation le
+#                    declare au lieu de pretendre comparer.
+#   `audit_kind` : nature de l'audit (voir ci-dessus).
+# Ces champs sont OPTIONNELS : les attestations anterieures a #22267 n'en
+# portent pas, et une attestation sans `reason` est explicitement signalee
+# comme « attestation sans preuve de lecture » par le mode `--fingerprint`.
+#
+# Pourquoi (#22267) : `--update` ecrivait les SHAs courants sans dire ce qui
+# avait bouge. Un re-stamp AVEUGLE daterait alors une attestation qui
+# n'affirmait rien, et une variation ASYMETRIQUE (un seul cote modifie --
+# la forme exacte d'une rupture de parite) passerait inapercue. L'organe
+# refuse donc d'ecrire une attestation mesuree sur une variation dont la
+# parite ne se presume pas : ASYMETRIQUE (un cote a bouge, un autre non),
+# DIVERGENTE (tous ont bouge, differemment) ou INDETERMINEE (le MOUVEMENT
+# d'un cote est impossible a mesurer -- carnet illisible a HEAD, aucune
+# reference enregistree pour ce cote). Une variation asymetrique l'est quel
+# que soit son delta structurel : l'empreinte compte cellules, sections,
+# exercices, corrections et assertions, mais elle ne voit ni la valeur d'une
+# sortie re-executee ni le texte d'une cellule de prose ou de code.
+# La classification se lit EN DEUX TEMPS : le mouvement de chaque cote
+# (empreinte de contenu enregistree contre empreinte a HEAD -- toujours
+# disponible), puis la comparaison structurelle (delta d'avant / d'apres --
+# qui exige l'empreinte d'avant). Une asymetrie se lit sur le mouvement
+# seul : elle reste detectable meme quand le blob enregistre a disparu du
+# depot. Le cas NON-COMPARABLE (mouvement mesure, comparaison impossible)
+# n'est donc PAS refuse : l'asymetrie est ecartee par le mouvement lui-meme,
+# et l'ecriture porte `audit_kind: indeterminate` avec une raison qui le dit.
+# L'echappement est explicite et nomme : la lecture des cotes est requise,
+# et sa raison se nomme (`--reason "..." --audit-kind manual`). Un re-stamp
+# aveugle ne peut donc plus se produire par defaut.
+# Ce que l'organe ecrit seul, sans `--reason` : les variations ou la parite
+# est plausible -- `symetrique` (tous les cotes ont bouge de facon
+# equivalente) et `non-structurel` (tous les cotes ont bouge sans changement
+# de structure).
+#
 # Le check `check_twin_parity.py` compare le SHA courant (git ls-tree HEAD) au
 # SHA audite : DRIFT = un cote a evolue sans re-audit -> parite a reverifier.
 # Apres une audit firsthand, rebaseline UNE paire avec :
