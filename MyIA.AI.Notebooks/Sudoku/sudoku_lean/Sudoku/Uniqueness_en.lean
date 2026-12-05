@@ -41,10 +41,18 @@ the statement of T2 (`State.HasUniqueSolution`, over solutions compatible with a
 state), and transferring it to exact covers would require encoding the clues in
 the selection — T6's work, outside this tranche.
 
-The "full house" hypothesis is the one of `sudoku_iff_exact_cover`. Its necessity
-for the uniqueness transfer alone is **not settled here**: lifting it (or showing
-that a non-full scope forbids any exact cover, so that both sides fail together)
-is a distinct statement, not proven in this module.
+The "full house" hypothesis is the one of `sudoku_iff_exact_cover`, and the module
+establishes that it **cannot be dropped**. Two statements bracket it:
+
+- `card_le_of_isExactCover`: as soon as an exact cover exists, every declared
+  scope carries at least `card V` cells — each value is carried there, and two
+  values do not share a cell. Hence `not_exists_exactCover_of_card_lt`: a non-full
+  scope forbids any exact cover.
+- `uniqueSolution_not_imp_uniqueExactCover`: without the hypothesis, solution
+  uniqueness does **not** imply exact-cover uniqueness. Witness on one cell and
+  one value, empty scope: the solution is unique, no exact cover exists. The
+  transfer therefore assumes the hypothesis rightly, and does not read off the
+  existence bijection alone.
 
 ## Study — a refutation-tree checker for uniqueness
 
@@ -189,5 +197,82 @@ theorem witness_not_unique_two_solutions :
     subst hs
     rw [Finset.mem_singleton] at hc hc'
     rw [hc, hc']
+
+/-! ## The "full house" hypothesis cannot be dropped
+
+The transfer above assumes it, as `sudoku_iff_exact_cover` does. The two
+statements below show it is no notational convenience: it is **necessary for
+existence** of an exact cover, and the uniqueness statement alone does not imply
+it. -/
+
+/-- **Full house is necessary for existence.** If `sel` covers `scopes` exactly and
+    `s ∈ scopes`, then `card V ≤ s.card`: each value is carried by a cell of `s`
+    (second component of `IsExactCover`), and two distinct values cannot share a
+    cell (uniqueness of a cell's value, first component). The injection `V → s`
+    so built forces the lower bound. -/
+theorem card_le_of_isExactCover (scopes : Scopes ι) (sel : ExactCover.Sel ι V)
+    (hec : ExactCover.IsExactCover sel scopes) {s : Finset ι} (hs : s ∈ scopes) :
+    Fintype.card V ≤ s.card := by
+  classical
+  set g : V → ι := fun v => (hec.2 s hs v).choose with hg
+  have hgs : ∀ v, g v ∈ s := fun v => ((hec.2 s hs v).choose_spec.1).1
+  have hgm : ∀ v, (g v, v) ∈ sel := fun v => ((hec.2 s hs v).choose_spec.1).2
+  have hinj : Function.Injective g := by
+    intro v v' hvv
+    have h1 : (g v', v) ∈ sel := by
+      have := hgm v
+      rwa [hvv] at this
+    obtain ⟨w, _, huniq⟩ := hec.1 (g v')
+    exact (huniq v h1).trans (huniq v' (hgm v')).symm
+  have himg : (Finset.univ.image g).card = Fintype.card V := by
+    rw [Finset.card_image_of_injective (Finset.univ : Finset V) hinj, Finset.card_univ]
+  have hsub : Finset.univ.image g ⊆ s := by
+    intro c hc
+    obtain ⟨v, -, rfl⟩ := Finset.mem_image.mp hc
+    exact hgs v
+  calc Fintype.card V = (Finset.univ.image g).card := himg.symm
+    _ ≤ s.card := Finset.card_le_card hsub
+
+/-- **A non-full scope forbids any exact cover.** Direct corollary: as soon as a
+    declared scope carries fewer cells than there are values, no exact cover
+    exists — full house is therefore a condition of existence, not a convenience
+    of the capstone statement. -/
+theorem not_exists_exactCover_of_card_lt (scopes : Scopes ι) {s : Finset ι}
+    (hs : s ∈ scopes) (hlt : s.card < Fintype.card V) :
+    ¬ ∃ sel : ExactCover.Sel ι V, ExactCover.IsExactCover sel scopes := by
+  rintro ⟨sel, hec⟩
+  exact absurd (card_le_of_isExactCover scopes sel hec hs) (not_le.mpr hlt)
+
+/-- On one cell and one value, the empty scope constrains nothing: the assignment
+    is unique. -/
+theorem uniqueSolution_empty_scope :
+    UniqueSolution (V := Fin 1) ({∅} : Finset (Finset (Fin 1))) := by
+  refine ⟨fun _ => (0 : Fin 1), ?_, ?_⟩
+  · intro s _ c c' _ _ _
+    exact Subsingleton.elim c c'
+  · intro σ _
+    funext c
+    exact Subsingleton.elim _ _
+
+/-- On the same instance, no selection is an exact cover: the empty scope can carry
+    no value. -/
+theorem not_exists_exactCover_empty_scope :
+    ¬ ∃ sel : ExactCover.Sel (Fin 1) (Fin 1),
+      ExactCover.IsExactCover sel ({∅} : Finset (Finset (Fin 1))) := by
+  rintro ⟨sel, hec⟩
+  obtain ⟨c, hc, -⟩ := hec.2 ∅ (Finset.mem_singleton_self ∅) (0 : Fin 1)
+  exact absurd hc.1 (Finset.notMem_empty c)
+
+/-- **The transfer fails without the hypothesis.** Witness: on one cell and one
+    value, with the empty scope as the only scope, solution uniqueness holds but
+    exact-cover uniqueness is false (there is no exact cover at all). The
+    implication "solution uniqueness ⟹ exact-cover uniqueness" therefore requires
+    full house, and does not read off the existence bijection alone. -/
+theorem uniqueSolution_not_imp_uniqueExactCover :
+    ¬ (UniqueSolution (V := Fin 1) ({∅} : Finset (Finset (Fin 1))) →
+        UniqueExactCover (V := Fin 1) ({∅} : Finset (Finset (Fin 1)))) := by
+  intro h
+  obtain ⟨sel, hsel, -⟩ := h uniqueSolution_empty_scope
+  exact not_exists_exactCover_empty_scope ⟨sel, hsel⟩
 
 end Sudoku_en

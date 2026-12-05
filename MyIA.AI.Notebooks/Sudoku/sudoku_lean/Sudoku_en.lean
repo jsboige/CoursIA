@@ -35,7 +35,9 @@ OR-Tools, .NET). See issue #4055 (Lean roadmap #4038).
 - `Sudoku.Uniqueness`: **uniqueness** — `UniqueSolution` and `UniqueExactCover`, and
   the transfer lemma `unique_solution_iff_unique_exact_cover` under the "full house"
   hypothesis (both directions readable separately), with a non-vacuity witness and a
-  negative witness, 0 `sorry`. The study of a refutation-tree checker concludes with a
+  negative witness; the hypothesis is bracketed there — necessary for existence
+  (`card_le_of_isExactCover`, `not_exists_exactCover_of_card_lt`) and not droppable
+  (`uniqueSolution_not_imp_uniqueExactCover`), 0 `sorry`. The study of a refutation-tree checker concludes with a
   motivated abandonment, dependency T7 named (tranche T8 of #29197).
 
 ## Status

@@ -35,7 +35,9 @@ Voir issue #4055 (roadmap Lean #4038).
 - `Sudoku.Uniqueness` : l'**unicité** — `UniqueSolution` et `UniqueExactCover`, et le
   lemme de transfert `unique_solution_iff_unique_exact_cover` sous l'hypothèse « pleine
   maison » (les deux sens lisibles séparément), avec un témoin de non-vacuité et un
-  témoin négatif, 0 `sorry`. L'étude d'un checker d'arbre de réfutation conclut à un
+  témoin négatif ; l'hypothèse y est bornée — nécessaire à l'existence
+  (`card_le_of_isExactCover`, `not_exists_exactCover_of_card_lt`) et non retirable
+  (`uniqueSolution_not_imp_uniqueExactCover`), 0 `sorry`. L'étude d'un checker d'arbre de réfutation conclut à un
   abandon motivé, dépendance T7 nommée (tranche T8 de #29197).
 
 ## Statut

@@ -42,10 +42,18 @@ compatibles avec un état) et son transfert vers les couvertures exactes
 demanderait d'encoder les indices dans la sélection — travail de T6, hors de
 cette tranche.
 
-L'hypothèse « pleine maison » est celle de `sudoku_iff_exact_cover`. Sa nécessité
-pour le seul transfert d'unicité n'est **pas** tranchée ici : la lever (ou
-montrer qu'une portée non pleine interdit toute couverture exacte, donc que les
-deux côtés échouent ensemble) est un énoncé distinct, non prouvé dans ce module.
+L'hypothèse « pleine maison » est celle de `sudoku_iff_exact_cover`, et le module
+établit qu'elle **ne se retire pas**. Deux énoncés la bordent :
+
+- `card_le_of_isExactCover` : dès qu'une couverture exacte existe, toute portée
+  déclarée porte au moins `card V` cellules — chaque valeur y est portée, et deux
+  valeurs ne partagent pas une cellule. D'où `not_exists_exactCover_of_card_lt` :
+  une portée non pleine interdit toute couverture exacte.
+- `uniqueSolution_not_imp_uniqueExactCover` : sans l'hypothèse, l'unicité de
+  solution n'implique **pas** l'unicité de la couverture exacte. Témoin sur une
+  cellule et une valeur, portée vide : la solution est unique, aucune couverture
+  exacte n'existe. Le transfert suppose donc l'hypothèse à juste titre, et ne se
+  lit pas sur la seule bijection d'existence.
 
 ## Étude — un checker d'arbre de réfutation pour l'unicité
 
@@ -190,5 +198,84 @@ theorem witness_not_unique_two_solutions :
     subst hs
     rw [Finset.mem_singleton] at hc hc'
     rw [hc, hc']
+
+/-! ## L'hypothèse « pleine maison » ne se retire pas
+
+Le transfert ci-dessus la suppose, comme `sudoku_iff_exact_cover`. Les deux
+énoncés qui suivent montrent qu'elle n'est pas un confort d'écriture : elle est
+**nécessaire à l'existence** d'une couverture exacte, et l'énoncé d'unicité seul
+ne l'implique pas. -/
+
+/-- **Nécessité de la pleine maison pour l'existence.** Si `sel` couvre exactement
+    `scopes` et que `s ∈ scopes`, alors `card V ≤ s.card` : chaque valeur est portée
+    par une cellule de `s` (seconde composante de `IsExactCover`), et deux valeurs
+    distinctes ne peuvent partager la même cellule (unicité de la valeur d'une
+    cellule, première composante). L'injection `V → s` ainsi construite force la
+    minoration. -/
+theorem card_le_of_isExactCover (scopes : Scopes ι) (sel : ExactCover.Sel ι V)
+    (hec : ExactCover.IsExactCover sel scopes) {s : Finset ι} (hs : s ∈ scopes) :
+    Fintype.card V ≤ s.card := by
+  classical
+  set g : V → ι := fun v => (hec.2 s hs v).choose with hg
+  have hgs : ∀ v, g v ∈ s := fun v => ((hec.2 s hs v).choose_spec.1).1
+  have hgm : ∀ v, (g v, v) ∈ sel := fun v => ((hec.2 s hs v).choose_spec.1).2
+  have hinj : Function.Injective g := by
+    intro v v' hvv
+    have h1 : (g v', v) ∈ sel := by
+      have := hgm v
+      rwa [hvv] at this
+    obtain ⟨w, _, huniq⟩ := hec.1 (g v')
+    exact (huniq v h1).trans (huniq v' (hgm v')).symm
+  have himg : (Finset.univ.image g).card = Fintype.card V := by
+    rw [Finset.card_image_of_injective (Finset.univ : Finset V) hinj, Finset.card_univ]
+  have hsub : Finset.univ.image g ⊆ s := by
+    intro c hc
+    obtain ⟨v, -, rfl⟩ := Finset.mem_image.mp hc
+    exact hgs v
+  calc Fintype.card V = (Finset.univ.image g).card := himg.symm
+    _ ≤ s.card := Finset.card_le_card hsub
+
+/-- **Une portée non pleine interdit toute couverture exacte.** Corollaire direct :
+    dès qu'une portée déclarée porte moins de cellules que de valeurs, il n'existe
+    aucune couverture exacte — la pleine maison n'est donc pas une commodité de
+    l'énoncé capstone, c'est une condition d'existence. -/
+theorem not_exists_exactCover_of_card_lt (scopes : Scopes ι) {s : Finset ι}
+    (hs : s ∈ scopes) (hlt : s.card < Fintype.card V) :
+    ¬ ∃ sel : ExactCover.Sel ι V, ExactCover.IsExactCover sel scopes := by
+  rintro ⟨sel, hec⟩
+  exact absurd (card_le_of_isExactCover scopes sel hec hs) (not_le.mpr hlt)
+
+/-- Sur une cellule et une valeur, la portée vide ne contraint rien : l'affectation
+    est unique. -/
+theorem uniqueSolution_empty_scope :
+    UniqueSolution (V := Fin 1) ({∅} : Finset (Finset (Fin 1))) := by
+  refine ⟨fun _ => (0 : Fin 1), ?_, ?_⟩
+  · intro s _ c c' _ _ _
+    exact Subsingleton.elim c c'
+  · intro σ _
+    funext c
+    exact Subsingleton.elim _ _
+
+/-- Sur la même instance, aucune sélection n'est une couverture exacte : la portée
+    vide ne peut porter aucune valeur. -/
+theorem not_exists_exactCover_empty_scope :
+    ¬ ∃ sel : ExactCover.Sel (Fin 1) (Fin 1),
+      ExactCover.IsExactCover sel ({∅} : Finset (Finset (Fin 1))) := by
+  rintro ⟨sel, hec⟩
+  obtain ⟨c, hc, -⟩ := hec.2 ∅ (Finset.mem_singleton_self ∅) (0 : Fin 1)
+  exact absurd hc.1 (Finset.notMem_empty c)
+
+/-- **Le transfert échoue sans l'hypothèse.** Témoin : sur une cellule et une
+    valeur, avec la portée vide pour seule portée, l'unicité de la solution est
+    acquise mais l'unicité de la couverture exacte est fausse (il n'y a aucune
+    couverture exacte). L'implication « unicité de solution ⟹ unicité de
+    couverture exacte » exige donc la pleine maison, et ne se lit pas sur la seule
+    bijection d'existence. -/
+theorem uniqueSolution_not_imp_uniqueExactCover :
+    ¬ (UniqueSolution (V := Fin 1) ({∅} : Finset (Finset (Fin 1))) →
+        UniqueExactCover (V := Fin 1) ({∅} : Finset (Finset (Fin 1)))) := by
+  intro h
+  obtain ⟨sel, hsel, -⟩ := h uniqueSolution_empty_scope
+  exact not_exists_exactCover_empty_scope ⟨sel, hsel⟩
 
 end Sudoku
