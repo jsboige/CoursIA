@@ -15,7 +15,9 @@ Trois verdicts :
 ``DANGLING_FROM_SOURCE``
     Les references non resolues existent toutes dans l'etat du carnet source :
     la sortie vient du source, l'etat doit en venir aussi. ``--apply`` recopie
-    l'etat du source et rend le jumeau coherent.
+    l'etat du source uniquement si la recopie projetee resout toutes les vues.
+    Sinon, ``blocked_source_copy`` identifie les vues qui perdraient leur modele
+    et le fichier reste intact.
 ``DANGLING_UNRESOLVABLE``
     Au moins une reference n'existe dans aucun des deux etats : l'etat manquant
     ne peut pas etre reconstitue par recopie — le jumeau doit etre re-execute.
@@ -30,6 +32,7 @@ Sortie : 0 si OK (ou si ``--apply`` a rendu le jumeau coherent), 1 sinon.
 from __future__ import annotations
 
 import argparse
+import copy
 import json
 import pathlib
 import sys
@@ -130,10 +133,18 @@ def main(argv: list[str] | None = None) -> int:
 
     applied = False
     if args.apply and report["verdict"] == "DANGLING_FROM_SOURCE":
-        if apply_source_state(source_nb, twin_nb):
-            _dump(args.twin, twin_nb)
-            report = analyse(source_nb, _load(args.twin))
-            applied = True
+        candidate = copy.deepcopy(twin_nb)
+        if apply_source_state(source_nb, candidate):
+            projected = analyse(source_nb, candidate)
+            if projected["verdict"] == "OK":
+                _dump(args.twin, candidate)
+                # Le verdict final doit décrire les octets effectivement écrits.
+                # Une écriture qui retourne sans persister le candidat ne doit
+                # pas annoncer une réparation réussie.
+                report = analyse(source_nb, _load(args.twin))
+                applied = report["verdict"] == "OK"
+            else:
+                report["blocked_source_copy"] = projected["dangling"]
     report["applied"] = applied
 
     if args.json:
@@ -144,6 +155,9 @@ def main(argv: list[str] | None = None) -> int:
               f"references={report['refs']} orphelins={report['orphan_models_in_twin']}")
         for d in report["dangling"]:
             print(f"  reference non resolue: cellule {d['cell']} model_id={d['model_id']}")
+        for d in report.get("blocked_source_copy", []):
+            print(f"  recopie refusee: cellule {d['cell']} model_id={d['model_id']} "
+                  "non resolu dans l'etat source; fichier inchange")
         if applied:
             print("  etat widgets recopie depuis la source")
 
