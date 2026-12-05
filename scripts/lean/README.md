@@ -16,6 +16,7 @@ Outils pour le cycle de vie des projets Lean 4 du dépôt.
 | `lean_exec.py` | Organe canonique d'execution Lean : cap de population machine-wide, confinement de l'arbre (Job Object `kill-on-close` / scope POSIX), backend epingle par lake, postcondition zero-orphelin, procedure operateur (`doctor` / `dry-run` / `stop` / `recover`) (voir ci-dessous, #15666) |
 | `rle_to_lean_grid.py` | Convertit un motif RLE Golly en litteral `Grid` (`List (Int × Int)`) — tranche 1 de #19989 (temoins non-vacuous de `Pillars.lean`) |
 | `lean_prebuilt.py` | Etat pre-build d'un lake : empreinte deterministe (sources + toolchain + manifeste, hors `.lake/`), stamp apres build reussi, verdicts `PREBUILT`/`STALE`/`UNSTAMPED`/`ABSENT`, resolution d'un checkout equivalent deja buildé — voie 2 tranche 1 de #21410 |
+| `audit_nf185_axioms.py` | Audit de l'artefact NF185 epingle : telecharge a la revision amont, verifie l'empreinte publiee, parse les deux inventaires d'axiomes et les confronte a la liste blanche nommee — jalon 2 de #27537 (voir ci-dessous) |
 
 Tests unitaires dans `tests/`.
 
@@ -340,6 +341,69 @@ marqueurs assumes (`theorem *_prerequisites` du `MathlibPrerequisites.lean` de
 knot_lean) sont taggues `is_marker` et ignores par `--strict` — ils sont la
 dette explicite d'un port, pas des faux verts. Hors perimetre (statu quo i18n
 #4980) : `.lake/packages/`, `_peters/`, `reference_docs/`, libs vendored.
+
+---
+
+## `audit_nf185_axioms.py` — l'artefact NF185 epingle, verifie (jalon 2 de #27537)
+
+### Pourquoi cet organe existe
+
+Le carnet `Complexity-08e-NF-MachinesCompteARebours-Python.ipynb` consomme un
+paquet publie par le depot amont `wlad-svennik/notes`. Ce depot publie, pour le
+paquet 185, une archive de verification **accompagnee de ses sommes de
+controle** — l'amont a donc fait le travail d'empreinte, et ce travail peut etre
+verifie sans copier quoi que ce soit dans cet arbre.
+
+Citer un rapport d'axiomes ne le verifie pas : un rapport peut announces
+« 3 axiomes standard » la ou l'inventaire en compte 14, et une ancre
+`native_decide` peut s'y glisser sans avoir ete nommee. L'organe fait trois
+choses, dans cet ordre :
+
+1. **telecharger a la revision epinglee** (`604f0f54fd564de283a92776e3c874ed9b529f9c`),
+   jamais sur `main` de l'amont — l'URL porte le commit, le contenu est donc
+   immuable ;
+2. **verifier l'empreinte** de l'archive contre la somme publiee par l'amont
+   (`nf-bb185/pa/SHA256SUMS`) ;
+3. **parser les deux inventaires d'axiomes** — le rapport `#print axioms`
+   (format A) et l'inventaire par declaration `nf-bb185/pa/AXIOMS.txt`
+   (format B) — puis **confronter** les ancres `native_decide` a une liste
+   blanche nommee, une par une, jamais par joker.
+
+La normalisation des noms d'ancres est celle du gate `proof-integrity` :
+`normalize_axiom_name` (`agent_tests/lean_server.py`) retire la decoration
+finale `✝` que Lean imprime, de sorte que la comparaison ignore ce qui n'est
+qu'un habillage.
+
+### Usage
+
+```bash
+# Audit complet (telechargement puis verdict) ; exit 0 conforme, 1 non conforme
+python scripts/lean/audit_nf185_axioms.py
+
+# Hors-ligne : le cache local suffit
+python scripts/lean/audit_nf185_axioms.py --offline
+
+# JSON machine
+python scripts/lean/audit_nf185_axioms.py --json
+```
+
+### Portee
+
+L'organe couvre le **theoreme** de l'amont, `NFMachine185.halts_iff_nf_refutation`
+(14 axiomes : 3 standard + 11 ancres `native_decide` nommees dans
+`allow_axioms_nf185.txt`). L'inventaire `pa/AXIOMS.txt` est **rapporte** mais
+hors perimetre du gate : ses 65 ancres `_private.FrozenSite...` relevent d'une
+decision de liste blanche distincte, encore ouverte (question Q44).
+
+Ce que l'organe **ne** prouve pas : que le rapport amont est fidele. Il
+prouve que l'archive est intacte et que l'inventaire qu'elle publie est
+interne coherent. La fidelite du rapport — c'est-a-dire que Lean repondrait
+aujourd'hui la meme chose — exige le build Lean du paquet, qui n'est pas dans
+cette tranche (build RAM-gé, `RECOVERABLE-MACHINE`).
+
+Tests : `scripts/lean/tests/test_audit_nf185_axioms.py` (19 tests, tous
+hors-ligne — les fixtures reproduisent les deux formats publies par l'amont,
+et le test bout-en-bout construit un cache local).
 
 ---
 

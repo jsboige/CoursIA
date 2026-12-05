@@ -4,9 +4,9 @@
 
 <!-- CATALOG-STATUS
 series: SymbolicAI-SemanticWeb
-pedagogical_count: 33
-breakdown: SemanticWeb=33
-maturity: BETA=31, ALPHA=2
+pedagogical_count: 40
+breakdown: SemanticWeb=40
+maturity: BETA=37, ALPHA=3
 -->
 
 Le Web Sémantique est la promesse d'un Web où les machines comprennent la signification des données, pas seulement leur syntaxe. RDF, SPARQL, OWL, SHACL : ces standards du W3C définissent un langage commun pour décrire, interroger, valider et raisonner sur des graphes de connaissances. Cette série vous mène des fondations (.NET C# avec dotNetRDF) aux applications modernes (Python avec rdflib, pySHACL, GraphRAG), en passant par les ontologies, les données liées et les standards émergents (RDF 1.2, JSON-LD 1.1).
@@ -51,8 +51,8 @@ flowchart BT
 | SW-03 (Rust) | [SW-03-GraphOperations-Rust](SW-03-GraphOperations-Rust.ipynb) | Les mêmes opérations de graphes avec les crates oxigraph (oxrdf, oxttl, oxrdfxml) — streaming natif et listes RDF à la main | 50 min | MIROIR |
 | SW-04 | [SW-04-SPARQL-CSharp](SW-04-SPARQL-CSharp.ipynb) | SPARQL : SELECT, FILTER, jointures implicites, OPTIONAL, UNION, ORDER BY / LIMIT | 45 min | FONDATION |
 | SW-04 (Py) | [SW-04-SPARQL-Python](SW-04-SPARQL-Python.ipynb) | SPARQL avec rdflib | 45 min | MIROIR |
-| SW-05 | [SW-05-LinkedData-CSharp](SW-05-LinkedData-CSharp.ipynb) | Les endpoints publics DBpedia et Wikidata, le client SPARQL distant, les requêtes fédérées avec SERVICE | 50 min | FONDATION |
-| SW-05 (Py) | [SW-05-LinkedData-Python](SW-05-LinkedData-Python.ipynb) | DBpedia / Wikidata avec SPARQLWrapper | 50 min | MIROIR |
+| SW-05 | [SW-05-LinkedData-CSharp](SW-05-LinkedData-CSharp.ipynb) | Les endpoints publics DBpedia et Wikidata, le client SPARQL distant, les requêtes fédérées avec SERVICE, le catalogue public français en DCAT | 50 min | FONDATION |
+| SW-05 (Py) | [SW-05-LinkedData-Python](SW-05-LinkedData-Python.ipynb) | DBpedia / Wikidata avec SPARQLWrapper, catalogue DCAT de data.europa.eu | 50 min | MIROIR |
 | SW-06 | [SW-06-RDFS-CSharp](SW-06-RDFS-CSharp.ipynb) | Le vocabulaire RDFS, les hiérarchies de classes, l'inférence et sa matérialisation | 40 min | FONDATION |
 | SW-06 (Py) | [SW-06-RDFS-Python](SW-06-RDFS-Python.ipynb) | RDFS avec rdflib / owlrl | 40 min | MIROIR |
 | SW-07 | [SW-07-OWL-CSharp](SW-07-OWL-CSharp.ipynb) | OWL 2 et ses profils (EL, QL, RL), les constructeurs logiques, les restrictions, le raisonnement | 50 min | FONDATION |
@@ -65,10 +65,14 @@ flowchart BT
 | SW-10 | [SW-10-RDFStar-Python](SW-10-RDFStar-Python.ipynb) | RDF-Star : quoted triples, provenance, confiance — et la réification classique qui la remplace sous rdflib | 45 min | STANDARD |
 | SW-10 (C#) | [SW-10-RDFStar-CSharp](SW-10-RDFStar-CSharp.ipynb) | La réification, les annotations de confiance et les graphes nommés avec dotNetRDF | 40 min | JUMEAU |
 | SW-10 (Rust) | [SW-10-RDFStar-Rust](SW-10-RDFStar-Rust.ipynb) | La même matière avec la famille oxigraph (oxrdf, oxttl, oxrdfxml, oxjsonld) et un moteur SPARQL en mémoire (`oxigraph::Store`) — quoted triples derrière la feature `rdf-12`, réification et graphes nommés en attendant | 45 min | MIROIR |
-| SW-11 | [SW-11-Python-KnowledgeGraphs](SW-11-Python-KnowledgeGraphs.ipynb) | Construire un graphe de connaissances complet (import CSV/JSON, kglab, OWLReady2) et l'interroger en SPARQL | 45 min | STANDARD |
+| SW-11 | [SW-11-Python-KnowledgeGraphs](SW-11-Python-KnowledgeGraphs.ipynb) | Construire un graphe de connaissances (import CSV, kglab en annexe B) et l'interroger en SPARQL ; les ontologies OWL et le raisonnement se pratiquent dans SW-07 et SW-13 | 45 min | STANDARD |
 | SW-11 (C#) | [SW-11-CSharp-KnowledgeGraphs](SW-11-CSharp-KnowledgeGraphs.ipynb) | Le KG côté .NET : construction dotNetRDF, SPARQL, parcours BFS, qualité, centralité | 45 min | JUMEAU |
 | SW-11b | [SW-11b-Analyse-Graphe-Python](SW-11b-Analyse-Graphe-Python.ipynb) | Analyser un graphe de connaissances : conversion RDF vers NetworkX, rendus matplotlib et pyvis, sous-graphe filtré par SPARQL, mesures de centralité | 40 min | STANDARD |
-| SW-12 | [SW-12-GraphRAG-Python](SW-12-GraphRAG-Python.ipynb) | GraphRAG : extraction d'entités par LLM, communautés, RAG structuré anti-hallucination | 50 min | STANDARD |
+| SW-11c | [SW-11c-GraphQuality-Python](SW-11c-GraphQuality-Python.ipynb) | Mesurer la qualité d'un graphe : complétude par propriété, contrôles de cohérence, statistiques structurelles — les mesures sont pratiquées sur un graphe de référence, puis sur un graphe volontairement amputé et corrompu | 45 min | STANDARD |
+| SW-12 | [SW-12-GraphRAG-Python](SW-12-GraphRAG-Python.ipynb) | GraphRAG : le fil de la série — architecture du pipeline, exemple guidé complet sur un domaine libre et exercices de synthèse | 50 min | STANDARD |
+| SW-12b | [SW-12b-Extraction-LLM-et-Graphe-RDF-Python](SW-12b-Extraction-LLM-et-Graphe-RDF-Python.ipynb) | Extraction d'entités par LLM et construction du graphe RDF : triplets, URI, cache de sérialisation, évaluation contre un gold standard | 50 min | STANDARD |
+| SW-12c | [SW-12c-Interrogation-et-Evaluation-Python](SW-12c-Interrogation-et-Evaluation-Python.ipynb) | Interrogation augmentée par le graphe : sous-graphes, questions multi-hop, baseline TF-IDF et verdict par classe | 50 min | STANDARD |
+| SW-12d | [SW-12d-Communautes-et-Cles-API-Python](SW-12d-Communautes-et-Cles-API-Python.ipynb) | Détection de communautés par modularité gloutonne, approche Microsoft GraphRAG, gestion robuste des clés API | 40 min | STANDARD |
 | SW-13 | [SW-13-Reasoners-Python](SW-13-Reasoners-Python.ipynb) | Les raisonneurs OWL comparés (owlrl, HermiT, reasonable, Growl) : compromis et benchmarks | 45 min | STANDARD |
 | SW-13 (C#) | [SW-13-Reasoners-CSharp](SW-13-Reasoners-CSharp.ipynb) | Le raisonnement RDFS forward-chaining avec dotNetRDF | 40 min | JUMEAU |
 | SW-13 (Rust) | [SW-13-Reasoners-Rust](SW-13-Reasoners-Rust.ipynb) | Les raisonneurs OWL vus du côté Rust : deux raisonneurs OWL 2 RL, les crates `reasonable` et `growl`, mesurés sur les mêmes graphes (42 et 126 triplets inférés sur l'ontologie de test), le modèle d'axiomes `horned-owl`, un raisonneur OWL 2 DL (`rustdl`) sur un cas d'incohérence, et l'absence **nommée** de `owlrl` et HermiT — avec le graphe de l'exemple de classification rejoué à l'identique pour trancher la règle `cls-svf1` | 45 min | MIROIR |
@@ -81,7 +85,7 @@ flowchart BT
 | SW-16 (C#) | [SW-16-ProofCarryingOntologies-CSharp](SW-16-ProofCarryingOntologies-CSharp.ipynb) | Le même contrat en C# sur la seule BCL : checker découplé prouvé par scan IL, jambe réelle open-ontologies v1.4.0 invoquée par Process (SHA256 vérifié) | 50 min | JUMEAU |
 | Legacy | [RDF.Net-Legacy/RDF.Net](RDF.Net-Legacy/RDF.Net.ipynb) | Démonstration RDF.NET historique, antérieure à la double pile — archive de référence, non maintenue | — | ARCHIVE |
 
-**Durée totale** : ~10 h (parcours principal), ~4 h de plus (miroirs, jumeaux et extensions).
+**Durée totale du parcours** : celle du [catalogue du dépôt](../../../COURSE_CATALOG.generated.md), régénéré à chaque ajout de carnet ; ce README n'en garde pas de copie manuelle.
 
 > **Ce que vaut la colonne « Durée »** : une **estimation** de lecture guidée, pas une mesure — elle ne compte ni la préparation de l'environnement ni les reprises. Les carnets Rust y ajoutent la compilation Cargo du **premier** lancement des crates, qui n'est payée qu'une fois (cache Cargo ensuite). Pour SW-14, sur deux exécutions le 2026-11-30 en kernel evcxr : **3 min 13 s** et **3 min 25 s** pour la cellule d'installation (`oxigraph`, `oxrdf`, `oxttl`, `shacl`, `reasonable`), **4 min 8 s** et **5 min 6 s** pour le carnet entier, exécution comprise. C'est l'écart entre les 60 min annoncés et les 40 min du jumeau Python : le même contenu, plus la compilation.
 
@@ -111,7 +115,7 @@ Trois standards récents, pile principale Python avec jumeaux C# :
 
 ### Étape 4 : graphes de connaissances et IA (SW-11 à SW-13)
 
-Un **graphe de connaissances** intègre tout ce qui précède : SW-11 construit un KG complet depuis des données brutes (import CSV/JSON, kglab, raisonnement HermiT) et l'interroge en SPARQL ; SW-11b en tire l'analyse — conversion du RDF en graphe NetworkX, rendus statique et interactif, sous-graphe filtré par SPARQL, mesures de centralité ; le jumeau C# y ajoute parcours BFS, métriques de qualité et centralité de degré.
+Un **graphe de connaissances** intègre tout ce qui précède : SW-11 construit un KG depuis des données brutes (import CSV, kglab) et l'interroge en SPARQL ; SW-11b en tire l'analyse — conversion du RDF en graphe NetworkX, rendus statique et interactif, sous-graphe filtré par SPARQL, mesures de centralité ; SW-11c en mesure la qualité — complétude par propriété, contrôles de cohérence, statistiques structurelles, chaque mesure étant replacée sur un graphe de référence puis sur un graphe volontairement amputé et corrompu ; le jumeau C# y ajoute parcours BFS, métriques de qualité et centralité de degré.
 
 **Figures — sous-graphes RDF interrogés en SPARQL.** `SW-11b-Analyse-Graphe-Python.ipynb` construit un graphe RDF (vocabulaire `schema.org`), l'interroge en SPARQL (`UNION` sur `actor` / `genre` / `director`) et visualise le sous-graphe filtré par réalisateur — la brique élémentaire d'un KG opérationnel :
 
@@ -123,17 +127,17 @@ Un **graphe de connaissances** intègre tout ce qui précède : SW-11 construit 
 
 *SW-11 (exemple guide 2) : même requête SPARQL rejouée sur les films de **Quentin Tarantino** — la taille des noeuds-films est **proportionnelle à la note** (`aggregateRating`), illustrant un enrichissement du graphe de base.*
 
-**GraphRAG** (SW-12) ferme la boucle avec les LLMs : extraction d'entités et de relations d'un corpus par LLM, construction du graphe, détection de communautés par modularité, puis interrogation augmentée — le sous-graphe extrait est injecté dans le prompt, la réponse s'appuie sur des faits structurés (RAG vectoriel vs RAG structuré, évalués sur neuf questions ; cache de l'extraction pour ne pas relancer le LLM).
+**GraphRAG** (SW-12 et accrétions SW-12b à SW-12d) ferme la boucle avec les LLMs. Le carnet de tête **SW-12** pose le fil — architecture du pipeline, exemple guidé complet sur un domaine libre, exercices de synthèse — et les trois carnets d'accretion traitent le pipeline en détail : **SW-12b** l'extraction d'entités et de relations par LLM et la construction du graphe RDF (le cache de l'extraction évite de relancer le LLM) ; **SW-12c** l'interrogation augmentée — le sous-graphe extrait est injecté dans le prompt, la réponse s'appuie sur des faits structurés (RAG vectoriel vs RAG structuré, évalués sur neuf questions) ; **SW-12d** la détection de communautés par modularité et la gestion robuste des clés API.
 
 **Figures — pipeline GraphRAG en action.**
 
-![Graphe orienté des entités extraites par LLM, noeuds colorés par type et arêtes étiquetées](assets/readme/sw12_graphrag_c18_o0.png)
+![Graphe orienté des entités extraites par LLM, noeuds colorés par type et arêtes étiquetées](assets/readme/sw12b_graphrag_c12_o0.png)
 
-*SW-12 (cellule 18) : **graphe orienté des entités extraites par LLM** (filmographie Nolan) — noeuds colorés par type d'entité **extrait** (Person / Movie / Organization / Award ; les types `Genre` et `Concept`, présents dans le vocabulaire `TYPE_MAP`, ne sont pas dessinés sur cette figure), arêtes orientées étiquetées par la relation extraite.*
+*SW-12b (section 4) : **graphe orienté des entités extraites par LLM** (filmographie Nolan) — noeuds colorés par type d'entité **extrait** (Person / Movie / Organization / Award ; les types `Genre` et `Concept`, présents dans le vocabulaire `TYPE_MAP`, ne sont pas dessinés sur cette figure), arêtes orientées étiquetées par la relation extraite.*
 
-![Communautés détectées par modularité gloutonne (networkx) sur le graphe non-dirigé](assets/readme/sw12_graphrag_c30_o1.png)
+![Communautés détectées par modularité gloutonne (networkx) sur le graphe non-dirigé](assets/readme/sw12d_graphrag_c7_o1.png)
 
-*SW-12 (cellule 30) : **détection de communautés par modularité gloutonne** (`networkx.algorithms.community.greedy_modularity_communities` sur le graphe non-dirigé) — chaque couleur = une communauté, partition des entités pour la synthèse multi-niveau.*
+*SW-12d (section 7) : **détection de communautés par modularité gloutonne** (`networkx.algorithms.community.greedy_modularity_communities` sur le graphe non-dirigé) — chaque couleur = une communauté, partition des entités pour la synthèse multi-niveau.*
 
 Enfin SW-13 compare les **raisonneurs OWL** (owlrl Python pur, HermiT via pont Java, reasonable en Rust, Growl en C) sur performance et intégration — le coût et le rendement de la couche logique :
 
@@ -243,6 +247,7 @@ Le jumeau C# du SW-14 contient une recette Linux de préparation de CPython 3.13
 | **JSON-LD** | Du JSON avec un contexte sémantique (le pont Web classique ↔ Web Sémantique) | SW-9 |
 | **RDF-Star** | Des métadonnées sur les triplets (provenance, confiance, annotations) | SW-10 |
 | **Graphe de connaissances** | Un RDF riche, visualisable, requêtable, ancré dans une ontologie | SW-11 |
+| **Qualité d'un graphe** | Complétude, cohérence et richesse mesurées sur les triplets eux-mêmes, avant d'en interroger le sens | SW-11c |
 | **GraphRAG** | Un KG ancré dans un LLM pour du RAG structuré (anti-hallucination) | SW-12 |
 | **Raisonneurs OWL/RDFS** | Moteurs d'inférence (owlrl, HermiT, reasonable, Growl, StaticRdfsReasoner) — compromis Python/Java/Rust | SW-13 |
 | **Coup ontologique** | Extension de vocabulaire exécutable : triplets ajoutés, verdict pySHACL, delta owlrl, provenance par réification RDF | SW-14 |
@@ -257,7 +262,7 @@ Le jumeau C# du SW-14 contient une recette Linux de préparation de CPython 3.13
 | dotNetRDF | 3.4.0 / 3.4.1 | Jumeaux C# SW-8 à SW-13 | Standards modernes en .NET (SW-9 en 3.4.0, les autres en 3.4.1) |
 | rdflib | 7.6.0 | Miroirs, SW-8 à SW-16 | Core RDF/SPARQL en Python (version des sorties commitées) |
 | pySHACL | 0.31.0 à 0.40.1 | SW-8, SW-14, SW-15 | Validation SHACL (version des sorties commitées) |
-| OWLReady2 | 0.50+ | SW-07-Python, SW-11 | Manipulation ontologies |
+| OWLReady2 | 0.50+ | SW-07-Python | Manipulation ontologies |
 | SPARQLWrapper | 2.0+ | SW-05-Python | Requêtes endpoints distants |
 | kglab | 0.6.1+ | SW-11 | Abstraction graphes de connaissances |
 | owlrl | 6.0+ | SW-06-Python, SW-13, SW-14 | Raisonneur OWL 2 RL Python pur |

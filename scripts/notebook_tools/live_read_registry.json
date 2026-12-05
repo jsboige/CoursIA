@@ -129,7 +129,7 @@
       "note": "Section 1 -- taille et nombre de lignes du corpus, empreinte SHA-256 des 128 premiers Kio et entropie de la tranche de 16 Kio"
     },
     {
-      "notebook": "MyIA.AI.Notebooks/GameTheory/GameTheory-23-Loopholes-Fiscaux-Python-Lean.ipynb",
+      "notebook": "MyIA.AI.Notebooks/GameTheory/GameTheory-23-Loopholes-Fiscaux-Lean-Python.ipynb",
       "cell_id": "c15",
       "source": "MyIA.AI.Notebooks/GameTheory/game_theory_lean/LegalLoophole/Toy.lean",
       "note": "Compte de lignes et inventaire des declarations de LegalLoophole/Toy.lean, module compagnon du carnet (#25686) ; trouvee par la garde live-read au push de la reponse Hermes (#26022)"
@@ -139,6 +139,12 @@
       "cell_id": "ea6530ce",
       "source": "MyIA.AI.Notebooks/GameTheory/game_theory_lean/CooperativeGames/Shapley.lean",
       "note": "Code 3.1 -- extraction des signatures des declarations de Shapley.lean, source de verite de la loi de Mobius ; chemin SocialChoice/06b depuis le re-lettrage T5b (#20316)"
+    },
+    {
+      "notebook": "MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-00-Groupe-M23-Design-Witt-Python.ipynb",
+      "cell_id": "g00c03",
+      "source": "MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/galois_lean/Galois/M23Lean4Web.lean",
+      "note": "Section 1.1 -- extraction des trois generateurs (List.formPerm) du certificat Lean, compte de ses lignes (8115) et ancrage L<n>: texte de chacune des lignes des trois definitions ; le certificat est lu comme un fichier de donnees, jamais execute ici (#29986)"
     }
   ]
 }

@@ -1,6 +1,6 @@
 # Tapis rapide — la voie légère du tirage des grains
 
-> REFERENCE — vivante — dernière révision 2026-12-01
+> REFERENCE — vivante — dernière révision 2026-12-04
 
 Issue : [#22983](https://github.com/jsboige/CoursIA/issues/22983). Code : `scripts/coordination/tapis_rapide.py`
 (fonctions pures et CLI), `scripts/coordination/tapis_marqueurs.py` (lecture des marqueurs de fil, extraite
@@ -104,7 +104,7 @@ groupée, sans sonde par issue.
 | `LIVREE` | dernier commentaire `[INFO] candidate-delivered`, le mot pouvant suivre `lane X —` sur la ligne du tag (forme de #20603), sauf s'il est nié juste avant (`pas`, `non`, `not`) ; ou, hors conteneur et hors consolidation, `[DELIVERED]` sans clause `paths:` que rien ne rouvre ensuite |
 | `MERGEE` | hors conteneur et hors consolidation : un commit de `origin/main` la **ferme** depuis moins de `--jours` jours (mot de fermeture devant `#N`, ou `#N` dans la portée du sujet `type(zone,#N):` ; un `See #N` ou `Part of #N` compte comme une visite, pas comme une livraison), et aucun `[NOT-DELIVERED]`, `[RELEASED]`, `[CLAIMED]`, `[CLAIMED-AMEND]` ou `[CLOSURE REVIEW] verdict: KEEP` postérieur ne la rouvre |
 | `COUVERTE` | hors conteneur : une PR ouverte (brouillons compris) cite `#N` ; si la PR porte `lane <votre lane>`, le motif dit « votre PR » |
-| `PAUSE` | le **dernier** marqueur du fil est un `[RELEASED]` qui porte une **condition** `attend: #N` (issue ou PR visée) ou `attend: Q<id>` (question user). L'écart ne porte **aucun délai** : il tient jusqu'à la levée de la condition — la cible visée fermée, ou un marqueur postérieur. Un `[RELEASED]` qui porte `attend:` est une **pause**, jamais une simple remise de main (voir [la pause explicite](#la-pause-explicite--attend-n-27726)) |
+| `PAUSE` | le **dernier** marqueur du fil est un `[RELEASED]` qui porte une **condition** `attend: #N` (issue ou PR visée) ou `attend: Q<id>` (question user). L'écart ne porte **aucun délai** : il tient jusqu'à la levée de la condition — la cible visée fermée, ou un marqueur postérieur. Un `[RELEASED]` qui porte `attend:` est une **pause**, jamais une simple remise de main. **Portée (#29540)** : `Q-…` gèle la flotte ; `#N` ne gèle que la lane qui l'a posée (`attend: flotte #N` = opt-in général) (voir [la pause explicite](#la-pause-explicite--attend-n-27726)) |
 | `PLAFOND` | conteneur hors `consolidation` : une visite d'une **autre** lane de moins de 7 jours (`PLAFOND_EPIC_J`, même fenêtre que l'organe `check_lane_claim.py epic_visit_cap`, #22500) — un marqueur `[CLAIMED]`/`[CLAIMED-AMEND]`/`[DELIVERED]` dans son fil ou la création d'une de ses filles ouvertes. Le tapis ne sert pas un EPIC que le gate L898 refuserait ; les visites de **votre** lane n'arment rien (#25443) |
 | `RECLAMEE` | claim ouvert d'une autre lane de moins de 48 h ; sur un conteneur, un claim récent d'une autre lane écarte déjà via `PLAFOND` (une remise de main `[OVERRIDE]` bornée `paths:` reste une note) |
 | `ORIGAMI` | EPIC Origami dont **tous les plis matérialisés sont terminés** et dont le pli suivant n'est pas annoncé : le dépliage est réservé au coordinateur, aucune lane worker ne peut le lever. Le motif dit quel pli attend. Comme sur le tapis lourd, l'écart est appliqué **après** les autres : un EPIC déjà livré reste `LIVREE` |
@@ -171,6 +171,26 @@ PR visée fermée, la pause tombe et le grain redevient servable. Une condition 
 **Ce que la pause ne prétend pas lire.** Toutes les lanes écrivent sous le login partagé `jsboige` :
 un commentaire du mainteneur ne se distingue pas d'un commentaire de lane. La forme lit donc un
 **état** (la cible fermée) ou un **marqueur**, pas une intention.
+
+**La portée de la pause — une retenue n'est pas un gel (#29540, T4, 03/12).** Le critère
+d'acceptation de la tranche T4 de #29540 est « une pause ne gèle pas une autre lane ». Il est
+réalisé **par classe de condition**, pas globalement, et la distinction est écrite ici parce que
+le choix précédent n'avait jamais été tranché nommément :
+
+| Forme de la condition | Portée | Pourquoi |
+|---|---|---|
+| `attend: Q-<id>` (question user) | **gel de flotte** | un arbitrage du mainteneur s'impose à toutes les lanes ; aucune ne peut lever la question à la place d'une autre. |
+| `attend: #N` (issue ou PR visée) | **retenue de la seule lane qui l'a posée** | la lane qui tient le plan ou la capacité attend la levée ; une autre lane peut avancer le grain pendant ce temps. C'est le défaut mesuré au 21/11 : la même attente servie à chaque lane, re-mesurée chaque fois. |
+| `attend: flotte #N` | **gel de flotte, opt-in** | à écrire quand la barrière est commune (une PR dont la fusion doit être absorbée par toutes les lanes). |
+| marqueur dont la lane est illisible | **gel de flotte** (fail-closed, #28440) | une retenue dont on ne sait pas à qui elle appartient ne se lève pas par conjecture. |
+
+Une retenue qui ne gèle plus une autre lane **n'efface pas** la condition : quand la cible se ferme,
+la retenue tombe aussi pour celle qui l'a posée, et les autres écarts continuent de s'appliquer
+(`COUVERTE` si une PR ouverte cite l'issue, `RECLAMEE` si une autre lane y tient un claim vivant).
+Écrire `flotte` est donc le seul geste à faire pour retrouver l'ancien comportement sur une barrière
+commune numérotée. La règle vit dans `coordination/tapis_attente.pause`, dont la porte
+`scripts/check_lane_claim.py` et la requalification sur fil complet consomment le même organe :
+elle s'applique au claim comme au tirage.
 
 **Et une remise de main sans condition ne gèle plus rien.** Depuis le 30/11 (#27726), un `[RELEASED]`
 sans `attend:` ne produit **aucun** écart : il signifie « je rends la main », et le grain est prenable
@@ -659,6 +679,7 @@ personne ne pouvait nommer, et laissait passer des modules du chemin qui ne l'é
 | `scripts/coordination/tapis_leger.py` | la voie légère : rotation universelle sur les métadonnées, file de grains avec état et action |
 | `scripts/coordination/tapis_leger_rapport.py` | le **rapport** du tirage léger : l'état de chaque grain et l'action à faire — extrait de `tapis_leger.py` |
 | `scripts/coordination/tapis_leger_texte_occupation.py` | la section **occupation** de la sortie texte du tirage léger — extraite de `tapis_leger_texte.py` |
+| `scripts/coordination/tapis_lisibles.py` | ce que le fil rend **lisible** : le dernier claim de chaque lane et les livraisons qu'un diff peut vérifier (#24461) — extraite de `tapis_diff.py` |
 | `scripts/coordination/tapis_occupation.py` | l'**occupation** d'un grain : l'urne de clôture (`candidate-delivered`) et la PR qui le tient — les deux marques, une seule décision, sur métadonnées seules (#28090) |
 | `scripts/coordination/tapis_public.py` | le **lot public** : la proposition comprise (la tranche, les ancres) — la voie que les tests rejouent |
 | `scripts/coordination/tapis_avance.py` | l'**avance** du curseur, bornée au lot : les trois états (décidé / parqué / sauté) |
@@ -670,6 +691,7 @@ personne ne pouvait nommer, et laissait passer des modules du chemin qui ne l'é
 | `scripts/coordination/tapis_prise_en_charge.py` | le CLI de la **prise en charge** : qualifier un grain avant d'agir (le corps, le fil complet, les neuf règles) |
 | `scripts/coordination/tapis_qualification.py` | la qualification elle-même : le corps, la fenêtre, la re-décision des neuf règles |
 | `scripts/coordination/tapis_qualification_fil.py` | la qualification **côté consommateur** : le fil complet déjà lu, rejoué sans appel réseau (`tapis_rapide.etats`) — extrait de `check_lane_claim.py` (#27242) |
+| `scripts/coordination/named_worktrees.py` | la jambe **worktrees nommés** (#23500 remède 2, L1356) : un worktree orphelin dont la branche porte le numéro du grain signale une session antérieure que le seul claim ne voit pas — extrait de `pick_idle_grain.py` |
 | `scripts/coordination/tapis_reprise_livree.py` | la **reprise** d'un grain dont la livraison n'est pas prouvée : les règles sont rejouées avec `LIVREE` muet, puis l'occupation s'applique — un marqueur non prouvé ne rend pas le grain plus servable que son absence (#28114) |
 | `scripts/coordination/tapis_fil_complet.py` | le **fil complet** des seuls candidats retenus : lever le doute de la fenêtre (`gh_snapshot`, REST paginé) |
 | `scripts/coordination/gh_issues.py` | la lecture **ciblée** des issues nommées, aux champs demandés — une porte pour tous les lecteurs ciblés (`gh_selection.qualifier`) |
