@@ -29,7 +29,7 @@ Ce hub se lit de trois façons — choisissez celle qui correspond à ce que vou
 
 **Ce que les nombres de ce hub veulent dire.** Les volumes (carnets par série, maturité) viennent **uniquement** du marqueur `CATALOG-STATUS` ci-dessus, régénéré chaque jour — c'est lui qui fait foi, jamais la prose. Les claims techniques précis (exemples du livre *Hands-On AI Trading*, lake Lean phare par famille, substrats de l'ICT) restent dans la prose parce qu'ils sont stables et vérifiés dans le README de série correspondant : un renvoi explicite est ajouté chaque fois.
 
-**Où sont les preuves.** Les sorties committées sont des exécutions réelles (la [galerie de rendus](#galerie-de-rendus--un-aperçu-visuel-du-dépôt) en montre quatre), la [parité Python / .NET / Lean](#parité-python--net--lean--différenciant-structurant) dit ce que chaque famille prouve mécaniquement, et le [pont vers les preuves formelles](#lean) cartographie les lakes Lean 4 branchés sur les carnets.
+**Où sont les preuves.** Les sorties committées sont des exécutions réelles (la [galerie de rendus](#galerie-de-rendus--un-aperçu-visuel-du-dépôt) en montre quatre), la [parité Python / .NET / Lean](#parité-python--net--lean--différenciant-structurant) dit ce que chaque famille prouve mécaniquement, et le [pont vers les preuves formelles](#pont-vers-les-preuves-formelles-lean-4--différenciant-coursia) cartographie les lakes Lean 4 branchés sur les carnets.
 
 ## Vue d'ensemble
 
@@ -51,7 +51,7 @@ Ce hub se lit de trois façons — choisissez celle qui correspond à ce que vou
 | **RL** | Apprendre en agissant : Stable-Baselines3, Gym, et un arc *from scratch* en PyTorch jusqu'à GRPO. | [RL](RL/README.md) |
 | **CaseStudies** | Des études de cas interdisciplinaires où plusieurs séries convergent sur un même problème. | [CaseStudies](CaseStudies/README.md) |
 | **IIT** | La théorie de l'information intégrée et la mesure Phi, prolongée vers les trajectoires causales et l'émergence — la frontière la plus spéculative. | [IIT](IIT/README.md) |
-| **cross-series** | Des projets capstones qui rejouent plusieurs séries sur une application de bout en bout. | [cross-series](cross-series/README.md) |
+| **cross-series** | Annexe transversale : des projets capstones qui rejouent plusieurs séries sur une application de bout en bout. | [cross-series](cross-series/README.md) |
 
 ### Les familles en détail
 
@@ -159,7 +159,7 @@ Physique
 └── Numerique/ - Volumes finis, schémas d'ordre deux MUSCL, Burgers et Maxwell
 
 NLP
-└── (à plat) - 01..12 : du mot aux dépendances, n-grammes, CRF, PCFG/CYK, HMM-Viterbi, TF-IDF/BM25, PPMI/SVD, word2vec, fastText, classement de texte — chaque carnet Python a son jumeau C#
+└── (à plat) - 01..12 : du mot aux dépendances, n-grammes, CRF, PCFG/CYK, HMM-Viterbi, TF-IDF/BM25, PPMI/SVD, word2vec, fastText, classement de texte — la plupart des carnets Python ont leur jumeau C#
 
 SciencesCalcul
 ├── Mathematiques/ - Calculs exacts et résidus
@@ -224,7 +224,7 @@ Le dépôt pratique **explicitement** la double culture IA : Python (PyTorch, Di
 | IIT / ICT | ● | ◐ | — | PyPhi Python + Tweety C# (causalité commune) |
 | InformationCalcul | ● | ● | ◐ | Python et jumeaux C# ; `Compression_lean` et `busybeaver_lean` |
 | Physique | ● | ● | — | Python et jumeaux C# ; un carnet Rust (`Constructeur`) |
-| NLP | ● | ● | — | Chaque carnet Python a son jumeau C# |
+| NLP | ● | ● | — | La plupart des carnets Python ont leur jumeau C# |
 | SciencesCalcul | ● | ◐ | — | Python dominant ; C# sur une porte |
 
 Légende : ● = présent en masse ; ◐ = présent ciblé ; — = absent.
@@ -417,7 +417,7 @@ Le parcours en trois niveaux suffit pour traverser le dépôt de bout en bout. C
 
 ### Parcours thématiques
 
-Ces niveaux ordonnent par difficulté. Pour une entrée **par centre d'intérêt**, transversale aux niveaux, le dépôt propose cinq parcours thématiques détaillés :
+Les trois niveaux ci-dessus ordonnent le parcours par difficulté ; pour une entrée **par centre d'intérêt**, transversale aux niveaux, le dépôt propose cinq parcours thématiques détaillés :
 
 - [IA classique](../docs/curriculum/ia-classique.md) - recherche, CSP, Sudoku, planification
 - [IA symbolique](../docs/curriculum/ia-symbolique.md) - Lean, Tweety, SemanticWeb, Planning
