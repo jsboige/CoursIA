@@ -1944,6 +1944,57 @@ def test_gh_api_304_reuses_last_readable_body(monkeypatch):
     assert pr_gate._GH_API_304 == 1
 
 
+def test_gh_api_endpoint_tally_counts_no_free_read(monkeypatch):
+    """#30383 (revue du 05/12, R4) : la ligne s'appelle « api-quota by
+    endpoint ». Une lecture servie par un 304 ne coute AUCUN quota ; elle ne
+    doit pas peser dans le releve par famille -- sinon un lecteur cherche le
+    poste qui brule le quota dans une famille dont tous les appels etaient
+    gratuits."""
+    import json as _json
+    path = "repos/o/r/actions/runs/55/jobs?per_page=100&page=1"
+    etag = '"w/2"'
+    ok = f'HTTP/2.0 200 OK\nEtag: {etag}\n\n{_json.dumps({"total_count": 0, "jobs": []})}\n'
+    not_modified = f'HTTP/2.0 304 Not Modified\nEtag: {etag}\n'
+
+    def fake_run(cmd, **_kw):
+        if f"If-None-Match: {etag}" in cmd:
+            return _gh_process(1, not_modified, "gh: HTTP 304")
+        return _gh_process(0, ok)
+
+    monkeypatch.setattr(pr_gate.subprocess, "run", fake_run)
+    pr_gate._GITHUB_READ_CACHE.clear()
+    pr_gate._GH_API_304 = 0
+    monkeypatch.setattr(pr_gate, "_GH_API_CALLS_BY_ENDPOINT", {})
+
+    pr_gate._gh_api(path)  # 200 : une lecture qui peut consommer du quota
+    pr_gate._gh_api(path)  # 304 : gratuite
+    pr_gate._gh_api(path)  # 304 : gratuite
+
+    assert pr_gate._GH_API_304 == 2
+    assert pr_gate._GH_API_CALLS_BY_ENDPOINT == {"actions/runs/jobs": 1}
+
+
+def test_gh_api_endpoint_tally_counts_a_failed_read(monkeypatch):
+    """Contrepartie : une lecture en echec a bien consomme un appel (un 403
+    de quota est exactement ce cas) -- elle reste comptee, sinon le releve
+    masquerait le poste qu'il sert a montrer."""
+    forbidden = (
+        'HTTP/2.0 403 Forbidden\n\n'
+        '{"message": "API rate limit exceeded for installation"}'
+    )
+    monkeypatch.setattr(
+        pr_gate.subprocess, "run",
+        lambda *_a, **_k: _gh_process(1, forbidden, "gh: rate limit"),
+    )
+    pr_gate._GITHUB_READ_CACHE.clear()
+    monkeypatch.setattr(pr_gate, "_GH_API_CALLS_BY_ENDPOINT", {})
+
+    with pytest.raises(pr_gate.GateError):
+        pr_gate._gh_api("repos/o/r/actions/jobs/999")
+
+    assert pr_gate._GH_API_CALLS_BY_ENDPOINT == {"actions/jobs (one per id)": 1}
+
+
 def test_gh_api_unreadable_read_is_a_failure_not_a_reuse(monkeypatch):
     """A non-zero exit raises, even when a readable body is cached."""
     import json as _json
@@ -3503,6 +3554,92 @@ def test_quota_verdict_is_a_distinct_code_not_a_fail(monkeypatch, capsys):
     # d'infrastructure comme un defaut de la PR.
     assert "::warning::[pr-gate] INCONCLUSIVE" in captured.err
     assert "::error::" not in captured.err
+
+
+def test_the_rendered_verdict_names_the_spent_bucket(monkeypatch, capsys):
+    """#30383 (revue du 05/12, R1) : le verdict que LIT l'operateur nomme le
+    seau epuise. Avant, `main()` codait « quota d'installation » en dur : le
+    `kind` machine disait `quota-user`, la prose disait l'autre seau."""
+    def user_boom(*_args, **_kwargs):
+        raise pr_gate.QuotaInconclusive(
+            "rate limit exceeded for user (3 user-quota read failure(s) "
+            "in a row: the check state stayed unreadable (rule 1))",
+            family="user",
+        )
+
+    monkeypatch.setattr(pr_gate, "wait_and_decide", user_boom)
+    # Le motif d'auto-annulation n'est imprime que si le gate a un run a
+    # annuler : on lui en donne un, et on neutralise l'annulation.
+    monkeypatch.setenv("GITHUB_RUN_ID", "4242")
+    monkeypatch.setattr(pr_gate, "cancel_own_run", lambda *_a, **_k: False)
+    code = pr_gate.main(["--repo", "o/r", "--sha", "deadbeef"])
+    captured = capsys.readouterr()
+
+    assert code == pr_gate.QUOTA_INCONCLUSIVE_CODE
+    assert ("INCONCLUSIVE -- quota utilisateur epuise (jeton du titulaire) : "
+            "l'etat des checks est INCONNU, pas faux. REJOUABLE : ") in captured.out
+    assert "quota d'installation" not in captured.out
+    # Le motif d'auto-annulation dit le meme seau que le verdict.
+    assert "user quota exhausted, check state UNKNOWN" in captured.out
+    assert "installation quota exhausted" not in captured.out
+    assert parse_inconclusive_kind(captured.out) == "quota-user"
+
+
+def test_the_rendered_verdict_keeps_the_installation_bytes(monkeypatch, capsys):
+    """TEMOIN NEGATIF du refactor : pour le seau installation, pas un octet ne
+    bouge -- la chaine de rejeu (le sweep, le picker, gate_verdicts) lit ces
+    octets-la, et le detail est elu par parse_inconclusive_message."""
+    def installation_boom(*_args, **_kwargs):
+        raise pr_gate.QuotaInconclusive(
+            "rate limit exceeded for installation (3 installation-quota read "
+            "failure(s) in a row: the check state stayed unreadable (rule 1))"
+        )
+
+    monkeypatch.setattr(pr_gate, "wait_and_decide", installation_boom)
+    monkeypatch.setenv("GITHUB_RUN_ID", "4242")
+    monkeypatch.setattr(pr_gate, "cancel_own_run", lambda *_a, **_k: False)
+    pr_gate.main(["--repo", "o/r", "--sha", "deadbeef"])
+    captured = capsys.readouterr()
+
+    assert ("INCONCLUSIVE -- quota d'installation GitHub App epuisee : "
+            "l'etat des checks est INCONNU, pas faux. REJOUABLE : ") in captured.out
+    assert "installation quota exhausted, check state UNKNOWN" in captured.out
+    assert "quota utilisateur" not in captured.out
+    assert "user quota exhausted" not in captured.out
+
+
+def test_the_step_summary_names_the_bucket_of_the_verdict():
+    """Le resume d'etape (deuxieme surface publiee) lit le seau DANS le
+    verdict : il ne peut pas nommer un seau que le verdict n'a pas nomme."""
+    user_body = pr_gate.verdict_body(
+        "INCONCLUSIVE -- quota utilisateur epuise : Source : x -- 3 "
+        "user-quota read failure(s) in a row"
+    )
+    assert "quota utilisateur epuise" in user_body
+    assert "quota d'installation" not in user_body
+
+    installation_body = pr_gate.verdict_body(
+        "INCONCLUSIVE -- quota d'installation GitHub App epuisee : Source : x "
+        "-- 3 installation-quota read failure(s) in a row"
+    )
+    assert "(quota d'installation GitHub App epuise)" in installation_body
+    assert "quota utilisateur" not in installation_body
+
+
+def parse_inconclusive_kind(rendered: str) -> str | None:
+    """Read back the `kind` of the RENDERED VERDICT line of a capture.
+
+    The capture also holds the self-cancel log line, which starts with
+    `INCONCLUSIVE -- <reason>`; the verdict is the line that carries the
+    replay gesture, and it is the one the consumers parse.
+    """
+    for line in rendered.splitlines():
+        marker = "INCONCLUSIVE -- "
+        if marker in line and "REJOUABLE" in line:
+            pos = line.find(marker)
+            parsed = pr_gate.parse_inconclusive_message(line[pos:])
+            return parsed["kind"] if parsed else None
+    raise AssertionError("no rendered INCONCLUSIVE verdict in the capture")
 
 
 def test_unreadable_state_other_than_quota_stays_a_fail(monkeypatch, capsys):
