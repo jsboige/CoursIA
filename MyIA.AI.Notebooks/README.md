@@ -10,9 +10,9 @@ Le catalogue rassemble **plusieurs centaines de notebooks pédagogiques** répar
 
 <!-- CATALOG-STATUS
 series: ALL
-total: 2219
-breakdown: SymbolicAI=516, GenAI=357, GameTheory=240, Search=225, ML=166, QuantConnect=133, IIT=132, InformationCalcul=122, Probas=103, Physique=66, Sudoku=57, RL=55, NLP=21, cross-series=10, CaseStudies=9, SciencesCalcul=7
-maturity: BETA=2066, DRAFT=86, ALPHA=63, TEMPLATE=4
+total: 2252
+breakdown: SymbolicAI=525, GenAI=357, GameTheory=241, Search=227, ML=166, IIT=136, QuantConnect=136, InformationCalcul=127, Probas=107, Physique=69, Sudoku=57, RL=56, NLP=21, cross-series=10, CaseStudies=9, SciencesCalcul=8
+maturity: BETA=2096, DRAFT=87, ALPHA=65, TEMPLATE=4
 -->
 
 <sub>*Marqueur auto-régénéré quotidiennement par `.github/workflows/catalog-cron.yml` (file [`COURSE_CATALOG.generated.md`](../COURSE_CATALOG.generated.md) — source de vérité sur les volumes et la maturité). Toute PR qui modifierait ce bloc est signalée par `catalog-drift.yml` (read-only, catalog-pr-hygiene R1).*</sub>

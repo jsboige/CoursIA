@@ -4,9 +4,9 @@ pagetitle: "Search - Algorithmes de Recherche et Programmation par Contraintes"
 
 <!-- CATALOG-STATUS
 series: Search
-pedagogical_count: 225
-breakdown: Part1-Foundations=71, Part3-Cas-pratiques=62, Part4-Metaheuristics=41, Part2-CSP=27, Part5-Frontieres=24
-maturity: BETA=219, ALPHA=6
+pedagogical_count: 227
+breakdown: Part1-Foundations=71, Part3-Cas-pratiques=62, Part4-Metaheuristics=41, Part2-CSP=28, Part5-Frontieres=25
+maturity: BETA=221, ALPHA=6
 -->
 
 # Search — algorithmes de recherche et programmation par contraintes

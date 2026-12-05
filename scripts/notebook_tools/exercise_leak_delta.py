@@ -128,5 +128,27 @@ def main(argv=None):
     return 1
 
 
+def _force_utf8_stdio() -> None:
+    """Emit stdout/stderr in UTF-8 whatever the console code page.
+
+    Windows (cp1252 or another legacy page) cannot encode the summary glyph
+    below: the ``print`` raises ``UnicodeEncodeError`` and the guard dies with
+    **exit 1** where it should have returned a verdict. Measured 2026-12-03 on
+    the local fast lane (po-2028, PR #30179): the guard was reported red while
+    its delta was zero -- a crash read as a content defect.
+
+    ``PYTHONIOENCODING`` is only inherited: a direct ``python
+    exercise_leak_delta.py base.txt head.txt`` -- the invocation one types to
+    diagnose -- carries no guarantee that the pipe is UTF-8. Protect it at the
+    source, as ``scripts/check_lane_claim.py`` does. Called from ``__main__``
+    rather than ``main`` so the test suite's capture streams are left
+    untouched.
+    """
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
+
+
 if __name__ == "__main__":
+    _force_utf8_stdio()
     sys.exit(main())

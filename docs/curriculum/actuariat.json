@@ -15,7 +15,7 @@
     },
     {
       "id": "decision-sous-incertitude",
-      "description": "DecPyMC-04 à 07 : réseaux de décision, valeur de l'information, systèmes experts et décisions séquentielles, avant les cas d'assurance.",
+      "description": "DecPyMC-04 à 07 : réseaux de décision, valeur de l'information, systèmes experts et décisions séquentielles (07b bandits multi-bras, 07c POMDP), avant les cas d'assurance.",
       "prerequisites": [
         "fondations-probabilistes"
       ],
@@ -24,6 +24,8 @@
         "Probas/DecisionTheory/DecPyMC/DecPyMC-05-Value-Information.ipynb",
         "Probas/DecisionTheory/DecPyMC/DecPyMC-06-Expert-Systems.ipynb",
         "Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential.ipynb",
+        "Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits.ipynb",
+        "Probas/DecisionTheory/DecPyMC/DecPyMC-07c-POMDP.ipynb",
         "Probas/DecisionTheory/DecPyMC/DecPyMC-08-Actuariat-Capstone.ipynb"
       ]
     },

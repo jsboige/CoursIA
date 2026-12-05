@@ -204,7 +204,7 @@ Aucun carnet de cette famille n'est écrit en Lean, jumeaux compris ; les énonc
 
 ### Fonctions de Green et probabilités
 
-Le carnet [Marches — retour de Pólya et intégrales de Watson](../Probas/Applications/Marches-01-Retour-Polya-Watson-Python.ipynb), dans [Probas/Applications](../Probas/Applications/README.md), offre un pont précis vers les fonctions de Green des marches sur réseau. Comparer les objets, leurs singularités et leurs représentations aide à reconnaître une structure mathématique commune sans confondre les modèles physiques et probabilistes.
+Le carnet [Marches — retour de Pólya et intégrales de Watson](../Probas/Applications/Marches/Marches-01-Retour-Polya-Watson-Python.ipynb), dans la sous-série [Marches de Probas/Applications](../Probas/Applications/Marches/README.md), offre un pont précis vers les fonctions de Green des marches sur réseau. Comparer les objets, leurs singularités et leurs représentations aide à reconnaître une structure mathématique commune sans confondre les modèles physiques et probabilistes.
 
 ### Géométrie et rendu
 

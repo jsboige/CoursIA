@@ -176,6 +176,16 @@ theorem toSelection_fromSelection (sel : ExactCover.Sel ι V)
   ext ⟨c, v⟩
   rw [mem_toSelection_iff, mem_fromSelection_iff]
 
+/-- **The other direction.** `toSelection_fromSelection` starts from a
+    selection in which every cell is covered exactly once. Here we start from
+    a solution: reconstructing the assignment from its own selection gives
+    back the solution itself. -/
+theorem fromSelection_toSelection (σ : Solution ι V) :
+    fromSelection (toSelection σ) (toSelection_cell_unique σ) = σ := by
+  funext c
+  have hmem := fromSelection_mem (toSelection σ) (toSelection_cell_unique σ) c
+  exact (mem_toSelection_iff σ c _ |>.mp hmem).symm
+
 /-- **Backward direction of the equivalence.** An exact cover yields a solution: the
     reconstructed assignment is all-distinct on each scope (since two cells of the same
     scope carrying the same value would violate the `∃!` uniqueness of the

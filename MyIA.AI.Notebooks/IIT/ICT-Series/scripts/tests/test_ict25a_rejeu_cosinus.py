@@ -9,8 +9,10 @@ Ce que ce test prouve
   3. Un `.npz` d'une autre couche est refuse.
   4. Une attribution : quatre graines dont une seule est alignee sur la
      reference -- seuls ses prompts sont credites, les autres non.
-  5. L'artefact publie se **recalcule a l'identique** depuis les `.npz` du
-     depot (s'ils sont presents) : aucune valeur n'est lue d'un texte.
+  5. L'artefact publie se **recalcule depuis** les `.npz` du depot (s'ils
+     sont presents), flottants a 1e-12 pres : aucune valeur n'est lue d'un
+     texte. Un temoin negatif prouve que cette tolerance refuse encore un
+     ecart reel.
 """
 from __future__ import annotations
 
@@ -195,6 +197,43 @@ def test_dispersion_et_attribution_non_orthogonales(donnees_variees) -> None:
             assert ligne["cosinus"][f"s{h}"] == pytest.approx(attendu)
 
 
+TOLERANCE_RELATIVE = 1e-12
+TOLERANCE_ABSOLUE = 1e-15
+
+
+def _affirmer_recalcul_egal(calcule: object, publie: object, chemin: str = "artefact") -> None:
+    """Compare le recalcul a l'artefact publie et nomme la premiere feuille qui differe.
+
+    L'egalite exacte des flottants n'est pas reproductible d'une machine a l'autre :
+    `cosinus`, `np.dot` et `np.linalg.norm` sont des reductions BLAS dont l'ordre de
+    sommation suit le processeur du runner. Mesure du 2026-12-04 (run 47377487604) :
+    le recalcul reproduit a l'identique 10 des 13 items, dont les 80 cosinus de
+    l'attribution, et differe d'un ulp sur quelques feuilles de normes, ratios et
+    projections. La tolerance laisse quatre ordres de grandeur au bruit d'arrondi et
+    reste huit ordres sous les ecarts que l'attribution interprete (de -4,2e-4 a
+    +2,7e-4 entre la meme graine et la meilleure autre). Les cles, longueurs, entiers,
+    booleens et textes restent compares exactement.
+    """
+    if isinstance(publie, dict):
+        assert isinstance(calcule, dict), chemin
+        assert set(calcule) == set(publie), chemin
+        for cle, valeur in publie.items():
+            _affirmer_recalcul_egal(calcule[cle], valeur, f"{chemin}.{cle}")
+    elif isinstance(publie, list):
+        assert isinstance(calcule, list), chemin
+        assert len(calcule) == len(publie), chemin
+        for index, valeur in enumerate(publie):
+            _affirmer_recalcul_egal(calcule[index], valeur, f"{chemin}[{index}]")
+    elif isinstance(publie, bool):
+        assert calcule is publie, chemin
+    elif isinstance(publie, int):
+        assert calcule == publie and isinstance(calcule, int), chemin
+    elif isinstance(publie, float):
+        assert calcule == pytest.approx(publie, rel=TOLERANCE_RELATIVE, abs=TOLERANCE_ABSOLUE), chemin
+    else:
+        assert calcule == publie, chemin
+
+
 def test_artefact_publie_se_recalcule() -> None:
     series = SCRIPTS.parent
     runs, artefact = series / "runs", series / "runs" / "ict25a_N_2B_rejeu_cosinus.json"
@@ -202,4 +241,23 @@ def test_artefact_publie_se_recalcule() -> None:
         pytest.skip("npz ou artefact absents de ce checkout")
     recalcule = m.mesurer(runs)
     publie = json.loads(artefact.read_text(encoding="utf-8"))
-    assert recalcule == publie
+    _affirmer_recalcul_egal(recalcule, publie)
+
+
+def test_oracle_du_recalcul_refuse_un_ecart_reel() -> None:
+    """La tolerance absorbe l'arrondi BLAS, jamais un changement de mesure ni de forme."""
+    publie = {"cosinus": 0.9821481015335402, "graine": 0, "bonne": True, "prompt": "p01", "paires": [1.0, 2.0]}
+    _affirmer_recalcul_egal(publie, publie)
+    _affirmer_recalcul_egal({**publie, "cosinus": publie["cosinus"] * (1 + 1e-14)}, publie)
+    with pytest.raises(AssertionError):
+        _affirmer_recalcul_egal({**publie, "cosinus": publie["cosinus"] * (1 - 1e-9)}, publie)
+    with pytest.raises(AssertionError):
+        _affirmer_recalcul_egal({**publie, "cosinus": 1}, publie)  # un flottant devenu entier
+    with pytest.raises(AssertionError):
+        _affirmer_recalcul_egal({**publie, "bonne": 1}, publie)  # un booleen devenu entier
+    with pytest.raises(AssertionError):
+        _affirmer_recalcul_egal({k: v for k, v in publie.items() if k != "prompt"}, publie)  # cle absente
+    with pytest.raises(AssertionError):
+        _affirmer_recalcul_egal({**publie, "paires": [1.0]}, publie)  # liste raccourcie
+    with pytest.raises(AssertionError):
+        _affirmer_recalcul_egal({**publie, "prompt": "p02"}, publie)  # texte change

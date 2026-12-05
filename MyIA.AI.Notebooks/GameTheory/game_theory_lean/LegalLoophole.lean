@@ -13,5 +13,5 @@ Contenu : le modele jouet « regles fiscales comme jeu formel » —
 `LegalLoophole.Toy` — 3 comptes, 4 coups, semantique executable et deux
 theoremes (conservation + plafond, temoin backdoor atteignant le
 plafond), grain #25686, compagnon Lean du carnet
-`GameTheory-23-Loopholes-Fiscaux-Python-Lean`.
+`GameTheory-23-Loopholes-Fiscaux-Lean-Python`.
 -/

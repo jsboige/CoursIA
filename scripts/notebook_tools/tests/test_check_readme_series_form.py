@@ -140,6 +140,44 @@ def test_delta_allows_new_series_with_two_of_three_markers(tmp_path, monkeypatch
     assert check._delta(base, None) == []
 
 
+def test_census_skips_archived_folders(tmp_path, monkeypatch):
+    """Un `_archive/` est du contenu retiré : il ne compte ni au recensement ni au delta.
+
+    Mesure fondatrice : au 2026-12-05, le recensement sur `origin/main` rendait
+    39 séries non conformes, dont quatre `_archive/` qui n'ont aucune forme de
+    série à respecter — ces findings de catégorie diluaient le résidu réel.
+    """
+    repo = tmp_path / "repo"
+    notebooks = repo / "MyIA.AI.Notebooks"
+    live = notebooks / "Series"
+    archived = notebooks / "Series" / "_archive"
+    for folder in (live, archived):
+        folder.mkdir(parents=True)
+        (folder / "a.ipynb").write_text("{}")
+        (folder / "b.ipynb").write_text("{}")
+        (folder / "README.md").write_text((FIXTURES / "nonconforming.md").read_text())
+    _git(repo, "init", "-q")
+    _git(repo, "config", "user.email", "test@example.com")
+    _git(repo, "config", "user.name", "Test")
+    _git(repo, "add", ".")
+    _git(repo, "commit", "-qm", "base")
+    base = subprocess.run(["git", "rev-parse", "HEAD"], cwd=repo, check=True, text=True, encoding="utf-8", errors="replace", capture_output=True).stdout.strip()
+    monkeypatch.setattr(check, "ROOT", repo)
+    monkeypatch.setattr(check, "NOTEBOOKS", notebooks)
+
+    worktree = check._series_at(None, worktree=True)
+    assert "MyIA.AI.Notebooks/Series/README.md" in worktree
+    assert not [path for path in worktree if "_archive" in path]
+
+    referenced = check._series_at(base)
+    assert "MyIA.AI.Notebooks/Series/README.md" in referenced
+    assert not [path for path in referenced if "_archive" in path]
+
+    # Un `_archive/` ne peut pas non plus fabriquer une dégradation dans le delta.
+    (archived / "README.md").write_text("## Comment lire ce README\n")
+    assert [f for f in check._delta(base, None) if "_archive" in f["path"]] == []
+
+
 def test_paths_with_head_ref_use_reference_inventory(tmp_path, monkeypatch, capsys):
     repo = tmp_path / "repo"
     folder = repo / "MyIA.AI.Notebooks" / "Series"
@@ -173,6 +211,40 @@ def test_paths_with_head_ref_use_reference_inventory(tmp_path, monkeypatch, caps
     assert {x["path"] for x in data["delta"]} == {x["path"] for x in data["results"]}
     assert check.main(["--base-ref", base, "--head-ref", "HEAD", "--paths", "MyIA.AI.Notebooks/GitOnly/README.md", "--json"]) == 1
     assert [x["path"] for x in json.loads(capsys.readouterr().out)["results"]] == ["MyIA.AI.Notebooks/GitOnly/README.md"]
+
+
+def test_paths_mode_skips_archived_folders(tmp_path, monkeypatch, capsys):
+    """L'entree `--paths <dossier>` applique la meme exclusion que le recensement.
+
+    Mesure fondatrice (revue du 2026-12-05) : le recensement rendait 158 series
+    dont 0 `_archive/`, et `--paths MyIA.AI.Notebooks` sans `--head-ref` en
+    rendait 162 dont 4 -- deux entrees du meme organe, deux residus differents.
+    """
+    repo = tmp_path / "repo"
+    notebooks = repo / "MyIA.AI.Notebooks"
+    folders = (notebooks / "Series", notebooks / "Series" / "_archive",
+               notebooks / "Other" / "my_archive")
+    for folder in folders:
+        folder.mkdir(parents=True)
+        (folder / "a.ipynb").write_text("{}")
+        (folder / "b.ipynb").write_text("{}")
+        (folder / "README.md").write_text((FIXTURES / "nonconforming.md").read_text())
+    _git(repo, "init", "-q")
+    _git(repo, "config", "user.email", "test@example.com")
+    _git(repo, "config", "user.name", "Test")
+    _git(repo, "add", ".")
+    _git(repo, "commit", "-qm", "base")
+    base = subprocess.run(["git", "rev-parse", "HEAD"], cwd=repo, check=True, text=True, encoding="utf-8", errors="replace", capture_output=True).stdout.strip()
+    monkeypatch.setattr(check, "ROOT", repo)
+    monkeypatch.setattr(check, "NOTEBOOKS", notebooks)
+
+    assert check.main(["--base-ref", base, "--paths", "MyIA.AI.Notebooks", "--json"]) == 0
+    import json
+    data = json.loads(capsys.readouterr().out)
+    # Le segment `_archive` est ecarte ; un nom voisin qui n'est pas ce segment reste inspecte.
+    assert [x["path"] for x in data["results"]] == [
+        "MyIA.AI.Notebooks/Other/my_archive/README.md", "MyIA.AI.Notebooks/Series/README.md"]
+    assert data["delta"] == []
 
 
 # --- Regle V2 et doctrine #3973 : la forme autorisee n'est pas un defaut

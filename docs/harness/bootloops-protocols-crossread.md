@@ -1,5 +1,7 @@
 # Lecture croisée — les 12 protocoles BootLoops contre notre harnais
 
+> REFERENCE — vivante — dernière révision 2026-12-04
+
 **Ce que c'est.** Une lecture comparée, protocole par protocole, des douze `skills` publiés par l'organisation GitHub `BootLoops-ai` contre les règles que ce dépôt applique déjà. Elle répond à quatre questions pour chacun : *que font-ils*, *avons-nous un équivalent*, *que faudrait-il adopter*, *que refusons-nous et pourquoi*.
 
 **Ce que ce n'est pas.** Ni une adoption, ni une revendication de supériorité dans un sens ou dans l'autre. **Ce document n'ajoute aucune obligation** : il ne modifie ni `CLAUDE.md`, ni `.claude/rules/**`. Toute adoption qui ajouterait une obligation relèverait de la gouvernance du §A de `CLAUDE.md` — une PR par protocole, avec sign-off user.

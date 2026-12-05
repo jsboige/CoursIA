@@ -107,6 +107,7 @@ from __future__ import annotations
 import argparse
 import datetime as _dt
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -147,14 +148,76 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--model", default=DEFAULT_MODEL)
     p.add_argument("--lens-repo", default=DEFAULT_LENS_REPO)
     p.add_argument("--lens-filename", default=DEFAULT_LENS_FILENAME)
+    p.add_argument("--lens-path", default=None,
+                   help="fichier .pt d'une lentille PUBLIEE deja telechargee "
+                        "(ex qwen3-14b/jlens/Salesforce-wikitext/Qwen3-14B_jacobian_lens.pt) : "
+                        "evite tout appel reseau au chargement. Le nom du fichier doit "
+                        "encoder le modele, comme pour --lens-repo (refus d'attribution croisee).")
+    p.add_argument("--device", choices=["cuda", "cpu"], default="cuda",
+                   help="cuda = garde-fou GPU unique inchange (defaut). cpu = extraction "
+                        "sur un modele qui ne tient pas en VRAM (ex 14B bf16 = 29,5 Go) : "
+                        "aucun GPU n'est touche, le run declare son device dans __meta__.")
     p.add_argument("--k", type=int, default=50,
                    help="top-k token logits gardes par position (analogue du k=50 SAE)")
     p.add_argument("--out-dir",
                    default=str(Path(__file__).resolve().parent.parent / "traces"))
+    p.add_argument("--out-prefix", default="ict24_jlens",
+                   help="prefixe du .npz produit : <prefix>_layer<L>_<variant>.npz. "
+                        "Prefixe distinct par taille pour ne pas ecraser la trace 9B.")
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--attn", default=None,
                    help="attn_implementation a forcer (ex: eager) si le defaut echoue")
     return p.parse_args()
+
+
+def resolve_device(which: str) -> torch.device:
+    """Device de l'extraction, choisi explicitement et jamais deduit.
+
+    ``cuda`` garde le garde-fou HARD historique (exactement 1 GPU visible, cf
+    :func:`guard_single_gpu`). ``cpu`` existe pour les tailles dont les poids
+    bf16 depassent toute VRAM de la flotte (14B = 29,5 Go, 27B = 53,9 Go) : il
+    ne touche aucun GPU et l'imprime, pour qu'un journal de run ne puisse pas
+    faire passer une extraction CPU pour une extraction GPU.
+    """
+    if which == "cuda":
+        return guard_single_gpu()
+    import platform
+    print(f"[cpu] mode CPU explicite (aucun GPU touche) : "
+          f"{platform.processor() or platform.machine()}, RAM totale {total_ram_gib():.1f} GiB",
+          flush=True)
+    return torch.device("cpu")
+
+
+def total_ram_gib() -> float:
+    """RAM physique totale, en GiB. Mesure, jamais supposée : ``os.sysconf``
+    n'existe pas sous Windows (il rendait 0.0 et faisait afficher une machine
+    sans mémoire), d'où la branche ``GlobalMemoryStatusEx``."""
+    if hasattr(os, "sysconf"):
+        try:
+            return os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES") / 2**30
+        except (ValueError, OSError):
+            return 0.0
+    if os.name == "nt":
+        import ctypes
+
+        class _MemoryStatusEx(ctypes.Structure):
+            _fields_ = [
+                ("dwLength", ctypes.c_ulong),
+                ("dwMemoryLoad", ctypes.c_ulong),
+                ("ullTotalPhys", ctypes.c_ulonglong),
+                ("ullAvailPhys", ctypes.c_ulonglong),
+                ("ullTotalPageFile", ctypes.c_ulonglong),
+                ("ullAvailPageFile", ctypes.c_ulonglong),
+                ("ullTotalVirtual", ctypes.c_ulonglong),
+                ("ullAvailVirtual", ctypes.c_ulonglong),
+                ("ullAvailExtendedVirtual", ctypes.c_ulonglong),
+            ]
+
+        status = _MemoryStatusEx()
+        status.dwLength = ctypes.sizeof(_MemoryStatusEx)
+        if ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(status)):
+            return status.ullTotalPhys / 2**30
+    return 0.0
 
 
 def probe_lens_fit_n(lens_repo: str, lens_filename: str) -> int | None:
@@ -197,6 +260,35 @@ def load_jlens(lens_repo: str, lens_filename: str):
     lens = jlens.JacobianLens.from_pretrained(lens_repo, filename=lens_filename)
     print(f"[lens] {lens_repo}/{lens_filename} charge.")
     return lens
+
+
+def load_published_lens_file(lens_path: str, model: str):
+    """Charge une lentille publiée depuis un fichier déjà téléchargé.
+
+    Même exigence d'attribution que :func:`load_published_lens` de
+    ``extract_jlens_fidelity`` : le nom du fichier publié encode le modèle
+    (``<Model>_jacobian_lens.pt``). On refuse un fichier qui n'encode pas le
+    modèle demandé, et on rend l'empreinte sha256 pour que le ``__meta__`` de
+    la trace porte la provenance exacte de l'artefact.
+    """
+    import hashlib
+
+    import jlens
+
+    path = Path(lens_path)
+    if not path.is_file():
+        raise FileNotFoundError(f"lentille introuvable : {path}")
+    if model.split("/")[-1] not in path.name:
+        raise ValueError(
+            f"Le fichier de lentille {path.name!r} n'encode pas le modele demande "
+            f"{model!r} — refus d'attribution croisee."
+        )
+    digest = hashlib.sha256(path.read_bytes()).hexdigest()
+    lens = jlens.JacobianLens.load(str(path))
+    print(f"[lens] PUBLIE (local) {path.name} "
+          f"({len(lens.source_layers)} couches sources, n={lens.n_prompts}, "
+          f"sha256={digest[:16]})", flush=True)
+    return lens, digest
 
 
 def jlens_readout_topk(lens, model, tokenizer, text: str, layer: int, k: int):
@@ -243,7 +335,7 @@ def main() -> None:
     args = parse_args()
     t0 = time.time()
     torch.manual_seed(args.seed)
-    device = guard_single_gpu()
+    device = resolve_device(args.device)
 
     import transformers
     import jlens  # [CONFIRM garde-fou #4] dépendance officielle Anthropic, jamais copiée
@@ -252,15 +344,21 @@ def main() -> None:
     cfg_kwargs: dict = {"dtype": torch.bfloat16}
     if args.attn:
         cfg_kwargs["attn_implementation"] = args.attn
+    if device.type == "cpu":
+        # low_cpu_mem_usage : le state dict entier materialise en fp32 ferait
+        # ~57 Go pour un 14B et tuerait un poste de 64 Go ; ce chemin charge
+        # shard par shard en bf16.
+        cfg_kwargs["low_cpu_mem_usage"] = True
     hf = transformers.AutoModelForCausalLM.from_pretrained(args.model, **cfg_kwargs).to(device)
     hf.eval()
     tokenizer = transformers.AutoTokenizer.from_pretrained(args.model)
     d_model = getattr(hf.config, "hidden_size", None)
     n_layers = getattr(hf.config, "num_hidden_layers", None)
     vocab_size = hf.config.vocab_size
+    footprint = (f"vram={torch.cuda.memory_allocated() / 2**30:.1f} GiB"
+                 if device.type == "cuda" else "device=cpu (aucune VRAM)")
     print(f"[model] classe={type(hf).__name__} n_layers={n_layers} "
-          f"d_model={d_model} vocab={vocab_size} "
-          f"vram={torch.cuda.memory_allocated() / 2**30:.1f} GiB")
+          f"d_model={d_model} vocab={vocab_size} {footprint}")
 
     # [CONFIRM garde-fou #1] Track S = BASE explicite (structure, pas persona).
     if "instruct" in args.model.lower():
@@ -276,8 +374,13 @@ def main() -> None:
     model = jlens.from_hf(hf, tokenizer)
     print(f"[jlens] HF model wrappé via jlens.from_hf.")
 
-    lens = load_jlens(args.lens_repo, args.lens_filename)
-    lens_fit_n = probe_lens_fit_n(args.lens_repo, args.lens_filename)
+    lens_sha256 = None
+    if args.lens_path:
+        lens, lens_sha256 = load_published_lens_file(args.lens_path, args.model)
+        lens_fit_n = getattr(lens, "n_prompts", None)
+    else:
+        lens = load_jlens(args.lens_repo, args.lens_filename)
+        lens_fit_n = probe_lens_fit_n(args.lens_repo, args.lens_filename)
     print(f"[lens] fit n={lens_fit_n} (garde-fou #2 #5681)")
 
     sets = PROMPT_SETS
@@ -317,12 +420,15 @@ def main() -> None:
 
     print(f"\n[sanity] {pos_total} positions, top-k={args.k} par position "
           f"(base unembedding, ~vocab={vocab_size})")
-    print(f"[sanity] vram pic={torch.cuda.max_memory_allocated() / 2**30:.1f} GiB")
+    if device.type == "cuda":
+        print(f"[sanity] vram pic={torch.cuda.max_memory_allocated() / 2**30:.1f} GiB")
+    else:
+        print(f"[sanity] device=cpu : aucune VRAM consommee")
 
     if args.stage == "full":
         out_dir = Path(args.out_dir)
         out_dir.mkdir(parents=True, exist_ok=True)
-        out = out_dir / f"ict24_jlens_layer{args.layer}_{args.variant}.npz"
+        out = out_dir / f"{args.out_prefix}_layer{args.layer}_{args.variant}.npz"
         meta = {
             # --- schema commun sae_traces (consommé par ict.workspace inchangé) ---
             "model": args.model, "layer": args.layer, "k": args.k,
@@ -340,6 +446,10 @@ def main() -> None:
             "d_sae_semantics": "vocab_size (topk_ids = token ids, base unembedding)",
             "lens_repo": args.lens_repo, "lens_filename": args.lens_filename,
             "lens_fit_n": lens_fit_n,            # garde-fou #2 de #5681
+            # --- provenance de l'appareil et de l'artefact (declaration, pas defaut) ---
+            "device": str(device),
+            "lens_sha256": lens_sha256,          # None si lentille lue par le Hub
+            "lens_path": args.lens_path,
             # --- garde-fous d'honnêteté #5681 (reportés côté notebook ICT-24) ---
             "track": "S (base, structure -- pas persona)",
             "lens_is_dependency": "jlens = git+https://github.com/anthropics/jacobian-lens "

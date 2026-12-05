@@ -31,11 +31,11 @@ cas où il doit échouer.
 
 ## Vue d'ensemble
 
-Sept plis, un même contrat de méthode. Trois sont ouverts à ce jour : **Dynamiques**, où la série prend son départ, **Structures**, qui compte trois feuilles, et **Séquences**, qui compare deux séquences sans les énumérer.
+Sept plis, un même contrat de méthode. Trois sont ouverts à ce jour : **Dynamiques**, où la série prend son départ et qui compte trois feuilles, **Structures**, qui compte trois feuilles, et **Séquences**, qui compare deux séquences sans les énumérer.
 
 | Pli | Objet | Ce qui sert de vérité | État |
 |-----|-------|-----------------------|------|
-| **Dynamiques** | Populations et épidémies : logistique, Lotka-Volterra, SIR et $R_0$ | La solution exacte de la logistique ; l'intégrale première de Lotka-Volterra ; l'équation transcendante de la taille finale de l'épidémie | **Livré** : [Dynamiques-01](Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb) |
+| **Dynamiques** | Populations et épidémies : logistique, Lotka-Volterra, SIR et $R_0$ ; puis génétique mendélienne : règle de Mendel, équilibre de Hardy-Weinberg, recombinaison et carte génétique | La solution exacte de la logistique ; l'intégrale première de Lotka-Volterra ; l'équation transcendante de la taille finale de l'épidémie ; puis l'énumération des quatre issues de Mendel, le point fixe de Hardy-Weinberg et l'entropie de l'équilibre de Robbins-Geiringer | **Livré** : [Dynamiques-01](Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb), [Dynamiques-02](Dynamiques/Dynamiques-02-Epidemies-sur-Reseau-Python.ipynb) et [Dynamiques-03](Dynamiques/Dynamiques-03-Mendel-Sturtevant-Cartes-Geniques-Python.ipynb) |
 | **Séquences** | Alignements global et local à brèches affines, matrices de substitution, motifs | L'énumération exhaustive de tous les alignements, puis le score calculé par une bibliothèque de référence sur des protéines publiques ; le motif planté retrouvé, dans la feuille suivante | **Livré** : [Séquences-01](Sequences/Sequences-01-Alignement-Programmation-Dynamique-Python.ipynb) |
 | **Évolution** | Wright-Fisher et Moran, fixation, coalescent, phylogénie, jeux évolutionnaires | La probabilité de fixation de Kimura ; l'arbre retrouvé sur des séquences simulées le long d'un arbre connu | À venir |
 | **Réseaux du vivant** | Cinétique enzymatique, interrupteurs bistables, répressilateur, motifs de Turing | L'approximation quasi stationnaire contre la cinétique complète ; la bifurcation localisée analytiquement puis numériquement | À venir |
@@ -72,6 +72,8 @@ vérifie une équation transcendante, résolue par dichotomie sans jamais intég
 Les contre-témoins ne sont pas décoratifs : un schéma d'Euler explicite trop grossier sort
 du domaine positif sur Lotka-Volterra, et sous le seuil épidémique la taille finale n'est
 pas nulle — elle vaut ce que prédit $I_0/(1-R_0)$, ce qui est un résultat en soi.
+
+La troisième feuille du pli change de temps : elle ne simule plus une dérivée, elle calcule une génération. Elle applique le même contrat à trois règles de la génétique mendélienne — la règle de Mendel, l'équilibre de Hardy-Weinberg, le postulat de Sturtevant — et son contre-témoin montre ce qu'un chromosome devient quand deux de ses gènes ne sont jamais séparés : la distance à l'équilibre reste figée à `0,5`, et la mesure converge vers un produit par blocs plutôt que vers l'équilibre complet.
 
 ::: {#dynamiques}
 :::

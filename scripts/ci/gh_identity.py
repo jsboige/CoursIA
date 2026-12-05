@@ -46,6 +46,7 @@ import re
 import socket
 import subprocess
 import sys
+import threading
 import time
 from pathlib import Path
 
@@ -367,28 +368,67 @@ def _app_id_fiche(slug: str, key_dir: Path | None = None) -> str | None:
     return str(identifiant) if identifiant else None
 
 
-def _app_id_coffre(slug: str) -> str | None:
+#: Delai au-dela duquel la lecture du coffre est abandonnee. Le coffre vit sur
+#: un Drive synchronise (`agent_keyring.DEFAULT_VAULT`) : quand son blob n'est
+#: pas en cache local, `PyKeePass` bloque le processus appelant sans echeance.
+#: Mesure du 2026-12-04 (po-2026, #30469) : `open_vault(quiet=True)` rendait la
+#: main apres 182,3 s. L'enveloppe d'une commande de tirage est de 55 s
+#: (`tapis_borne.BUDGET_S`, I6 de #28114) et `read_env()` la consommait avant
+#: la premiere lecture GitHub : le tirage tombait sur son cache a chaque appel,
+#: et le qualificateur mesurait `appels: 0`. L'App ID n'est pas un secret :
+#: le perdre ne coute que l'identite nominative, pas une capacite.
+COFFRE_LECTURE_S = 10.0
+
+
+def _app_id_coffre(slug: str, timeout: float = COFFRE_LECTURE_S) -> str | None:
     """L'App ID, lu dans l'entree du coffre partage (`github-app <slug>`).
+
+    La lecture est BORNEE (`timeout`, 10 s par defaut) : elle tourne dans un
+    fil, et la fonction rend `None` -- donc l'identite de base -- si le coffre
+    ne repond pas dans le delai. Sans borne, un coffre lent tient l'appelant
+    aussi longtemps qu'il lui faut (#30469).
+
+    Le fil est `daemon` et n'ecrit que dans son dictionnaire local : un appel
+    abandonne ne mute aucun etat du module, et il meurt avec le processus.
+    Le cache d'echec de `lecture_token` (300 s) borne le nombre de fils
+    abandonnes a un par slug et par tranche de cinq minutes.
 
     L'import du coffre est LOCAL : `gh_identity` est importe par des organes
     qui n'ont ni `pykeepass` ni besoin de l'App.
     """
-    try:
-        secrets_dir = str(Path(__file__).resolve().parents[1] / "secrets")
-        if secrets_dir not in sys.path:
-            sys.path.insert(0, secrets_dir)
-        import agent_keyring  # noqa: PLC0415
-        kp = agent_keyring.open_vault(quiet=True)
-        entree = agent_keyring.find_entry(
-            kp, f"{APP_VAULT_ENTRY}{slug}", agent_keyring.DEFAULT_GROUP)
-    except (Exception, SystemExit) as exc:  # pragma: no cover - coffre absent, module absent
-        # `SystemExit` inclus : `open_vault` leve `SystemExit(EXIT_UNKNOWN)`
-        # quand le module `pykeepass` est absent, et `SystemExit` herite de
-        # `BaseException` -- un `except Exception` seul laisse l'exception
-        # remonter et tue l'organe au lieu de retomber sur le jeton normal.
-        print(f"GH-IDENTITY (INFO): coffre illisible pour l'App {slug} : "
-              f"{type(exc).__name__}", file=sys.stderr)
+    resultat: dict[str, object] = {}
+
+    def _lire() -> None:
+        try:
+            secrets_dir = str(Path(__file__).resolve().parents[1] / "secrets")
+            if secrets_dir not in sys.path:
+                sys.path.insert(0, secrets_dir)
+            import agent_keyring  # noqa: PLC0415
+            kp = agent_keyring.open_vault(quiet=True)
+            entree = agent_keyring.find_entry(
+                kp, f"{APP_VAULT_ENTRY}{slug}", agent_keyring.DEFAULT_GROUP)
+        except (Exception, SystemExit) as exc:  # pragma: no cover - coffre absent, module absent
+            # `SystemExit` inclus : `open_vault` leve `SystemExit(EXIT_UNKNOWN)`
+            # quand le module `pykeepass` est absent, et `SystemExit` herite de
+            # `BaseException` -- un `except Exception` seul laisse l'exception
+            # remonter et tue l'organe au lieu de retomber sur le jeton normal.
+            resultat["erreur"] = exc
+            return
+        resultat["entree"] = entree
+
+    fil = threading.Thread(target=_lire, name=f"coffre-{slug}", daemon=True)
+    fil.start()
+    fil.join(timeout)
+    if fil.is_alive():
+        print(f"GH-IDENTITY (INFO): coffre muet au-dela de {timeout:.0f} s pour "
+              f"l'App {slug} -- identite de base", file=sys.stderr)
         return None
+    erreur = resultat.get("erreur")
+    if erreur is not None:
+        print(f"GH-IDENTITY (INFO): coffre illisible pour l'App {slug} : "
+              f"{type(erreur).__name__}", file=sys.stderr)
+        return None
+    entree = resultat.get("entree")
     if entree is None:
         return None
     return (entree.username or "").strip() or None

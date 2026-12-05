@@ -137,12 +137,12 @@ def _is_wall(md_source: str, min_wall_chars: int) -> bool:
     return True
 
 
-def measure_notebook(nb_path: Path, rel: Path, min_wall_chars: int) -> NotebookStats | None:
-    """Mesure un carnet. Rend None si le fichier n'est pas lisible (pas ``read``)."""
+def measure_notebook(nb_path: Path, rel: Path, min_wall_chars: int) -> NotebookStats:
+    """Mesure un carnet; rend ses stats avec ``read=False`` si le fichier est illisible."""
     stats = NotebookStats(path=rel.as_posix())
     try:
         nb = json.loads(nb_path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError):
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
         return stats  # read=False : compte dans « suivis », pas dans « lus »
     cells = nb.get("cells", [])
     stats.read = True
@@ -206,8 +206,7 @@ def census(
     results: list[NotebookStats] = []
     for abs_p, rel in collect_notebooks(root, tracked_only):
         st = measure_notebook(abs_p, rel, min_wall_chars)
-        if st is not None:
-            results.append(st)
+        results.append(st)
 
     tracked = len(results)
     read = [s for s in results if s.read]
@@ -278,12 +277,25 @@ def self_test() -> int:
     wall_text = "x" * (DEFAULT_MIN_WALL_CHARS + 1)  # 4001 caracteres
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
+        invalid_utf8 = root / "a-invalid-utf8.ipynb"
+        invalid_utf8.write_bytes(b"\xff")
+        invalid_json = root / "b-invalid-json.ipynb"
+        invalid_json.write_text("{", encoding="utf-8")
         # Controle POSITIF : une cellule markdown de 4001 caracteres = un mur.
         _write_nb(root, "positive.ipynb", [("markdown", wall_text)])
         # Controle NEGATIF 1 : un enonce « ## Exercice 1 » de 4001 car. = pas de mur.
         _write_nb(root, "exercise.ipynb", [("markdown", "## Exercice 1\n" + wall_text)])
-        # Controle NEGATIF 2 : un jumeau « _en » est exclu du perimetre.
-        _write_nb(root, "twin_en.ipynb", [("markdown", wall_text)])
+        # Apres les deux fichiers illisibles, un notebook valide doit etre lu.
+        _write_nb(
+            root, "z-after-invalid.ipynb",
+            [("markdown", "suite") for _ in range(DEFAULT_MIN_CELLS)],
+        )
+
+        unreadable = [
+            measure_notebook(invalid_utf8, Path(invalid_utf8.name), DEFAULT_MIN_WALL_CHARS),
+            measure_notebook(invalid_json, Path(invalid_json.name), DEFAULT_MIN_WALL_CHARS),
+            measure_notebook(root / "missing.ipynb", Path("missing.ipynb"), DEFAULT_MIN_WALL_CHARS),
+        ]
 
         out = census(
             root, tracked_only=False,
@@ -293,16 +305,33 @@ def self_test() -> int:
             size_threshold=DEFAULT_SIZE_THRESHOLD,
         )
 
+        # Isoler le controle du jumeau anglais du jeu de recuperation illisible.
+        twin_root = root / "twin-check"
+        twin_root.mkdir()
+        _write_nb(twin_root, "twin_en.ipynb", [("markdown", wall_text)])
+        twin_out = census(
+            twin_root, tracked_only=False,
+            min_wall_chars=DEFAULT_MIN_WALL_CHARS,
+            min_cells=DEFAULT_MIN_CELLS,
+            image_threshold=DEFAULT_IMAGE_THRESHOLD,
+            size_threshold=DEFAULT_SIZE_THRESHOLD,
+        )
+
     checks = [
         ("perimetre exclut le jumeau _en",
-         out["tracked"] == 2,
-         f"tracked={out['tracked']} (attendu 2 : positive + exercise)"),
+         twin_out["tracked"] == 0,
+         f"tracked={twin_out['tracked']} (attendu 0)"),
         ("controle positif : 4001 car. = 1 mur",
          out["one_wall"] == 1,
          f"one_wall={out['one_wall']} (attendu 1)"),
         ("controle negatif : enonce d'exercice non compté",
          out["two_walls"] == 0,
          f"two_walls={out['two_walls']} (attendu 0)"),
+        ("fichiers illisibles : read=false et poursuite du census",
+         all(not stats.read for stats in unreadable)
+         and out["tracked"] == 5 and out["read"] == 3 and out["min_cells"] == 1,
+         f"unreadable={[stats.read for stats in unreadable]}, tracked={out['tracked']} "
+         f"(attendu 5), read={out['read']} (attendu 3), min_cells={out['min_cells']} (attendu 1)"),
     ]
     ok = True
     for label, passed, detail in checks:

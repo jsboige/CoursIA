@@ -176,7 +176,7 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
-          cell: 8
+          cell: 9
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
     - id: c8_sanite
@@ -193,7 +193,7 @@
           pattern: "(?m:^Sanite\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         csharp:
-          cell: 8
+          cell: 9
           pattern: "(?m:^Sanite\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
     - id: c10_text
@@ -225,7 +225,7 @@
           pattern: "(?m:^LPA\\*\\ repair\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         csharp:
-          cell: 10
+          cell: 11
           pattern: "(?m:^LPA\\*\\ repair\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
     - id: c10_expansions_du_repair
@@ -242,7 +242,7 @@
           pattern: "(?m:^Expansions\\ du\\ repair\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         csharp:
-          cell: 10
+          cell: 11
           pattern: "(?m:^Expansions\\ du\\ repair\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
     - id: c10_reutilisation
@@ -259,7 +259,7 @@
           pattern: "(?m:^Reutilisation\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         csharp:
-          cell: 10
+          cell: 11
           pattern: "(?m:^Reutilisation\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
     - id: c13_text
@@ -291,7 +291,7 @@
           pattern: "(?m:^t=0\\ murs\\ \\+\\[\\(12,\\ 13\\)\\]\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         csharp:
-          cell: 13
+          cell: 14
           pattern: "(?m:^t=0\\ murs\\ \\+\\[\\(12,\\ 13\\)\\]\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
     - id: c13_t_1_murs_6_2
@@ -308,7 +308,7 @@
           pattern: "(?m:^t=1\\ murs\\ \\+\\[\\(6,\\ 2\\)\\]\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         csharp:
-          cell: 13
+          cell: 14
           pattern: "(?m:^t=1\\ murs\\ \\+\\[\\(6,\\ 2\\)\\]\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
     - id: c13_t_2_murs_12_13
@@ -325,7 +325,7 @@
           pattern: "(?m:^t=2\\ murs\\ \\-\\[\\(12,\\ 13\\)\\]\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         csharp:
-          cell: 13
+          cell: 14
           pattern: "(?m:^t=2\\ murs\\ \\-\\[\\(12,\\ 13\\)\\]\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
     - id: c13_t_3_murs_2_6
@@ -342,7 +342,7 @@
           pattern: "(?m:^t=3\\ murs\\ \\+\\[\\(2,\\ 6\\)\\]\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         csharp:
-          cell: 13
+          cell: 14
           pattern: "(?m:^t=3\\ murs\\ \\+\\[\\(2,\\ 6\\)\\]\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
     - id: c13_t_4_murs_3_5
@@ -359,7 +359,7 @@
           pattern: "(?m:^t=4\\ murs\\ \\+\\[\\(3,\\ 5\\)\\]\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         csharp:
-          cell: 13
+          cell: 14
           pattern: "(?m:^t=4\\ murs\\ \\+\\[\\(3,\\ 5\\)\\]\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
     - id: c13_t_5_murs_6_2
@@ -376,7 +376,7 @@
           pattern: "(?m:^t=5\\ murs\\ \\-\\[\\(6,\\ 2\\)\\]\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         csharp:
-          cell: 13
+          cell: 14
           pattern: "(?m:^t=5\\ murs\\ \\-\\[\\(6,\\ 2\\)\\]\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
     - id: c13_t_6_murs_4_3
@@ -393,7 +393,7 @@
           pattern: "(?m:^t=6\\ murs\\ \\+\\[\\(4,\\ 3\\)\\]\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         csharp:
-          cell: 13
+          cell: 14
           pattern: "(?m:^t=6\\ murs\\ \\+\\[\\(4,\\ 3\\)\\]\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
     - id: c13_t_7_murs_14_10
@@ -410,7 +410,7 @@
           pattern: "(?m:^t=7\\ murs\\ \\+\\[\\(14,\\ 10\\)\\]\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         csharp:
-          cell: 13
+          cell: 14
           pattern: "(?m:^t=7\\ murs\\ \\+\\[\\(14,\\ 10\\)\\]\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
     - id: c13_concordances
@@ -427,7 +427,7 @@
           pattern: "(?m:^Concordances\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         csharp:
-          cell: 13
+          cell: 14
           pattern: "(?m:^Concordances\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
     - id: c15_text
@@ -474,7 +474,7 @@
           pattern: "(?m:^Goulet\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         csharp:
-          cell: 17
+          cell: 18
           pattern: "(?m:^Goulet\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
     - id: c17_a_sans_propagation
@@ -491,7 +491,7 @@
           pattern: "(?m:^\\(a\\)\\ sans\\ propagation\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         csharp:
-          cell: 17
+          cell: 18
           pattern: "(?m:^\\(a\\)\\ sans\\ propagation\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
     - id: c17_b_optimum_reel_apres_blocage
@@ -508,7 +508,7 @@
           pattern: "(?m:^\\(b\\)\\ optimum\\ reel\\ apres\\ blocage\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         csharp:
-          cell: 17
+          cell: 18
           pattern: "(?m:^\\(b\\)\\ optimum\\ reel\\ apres\\ blocage\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
     - id: c17_c_lpa_repair
@@ -525,7 +525,7 @@
           pattern: "(?m:^\\(c\\)\\ LPA\\*\\ repair\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         csharp:
-          cell: 17
+          cell: 18
           pattern: "(?m:^\\(c\\)\\ LPA\\*\\ repair\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
     - id: c17_ecart_de_croyance
@@ -542,7 +542,7 @@
           pattern: "(?m:^Ecart\\ de\\ croyance\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         csharp:
-          cell: 17
+          cell: 18
           pattern: "(?m:^Ecart\\ de\\ croyance\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
     - id: c21_text
@@ -574,7 +574,7 @@
           pattern: "(?m:^Triple\\ chevauchement\\ \\(A\\ et\\ B\\ et\\ C\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         csharp:
-          cell: 21
+          cell: 22
           pattern: "(?m:^Triple\\ chevauchement\\ \\(A\\ et\\ B\\ et\\ C\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
     - id: c23_text
@@ -636,7 +636,7 @@
           pattern: "(?m:^Points\\ fixes\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         csharp:
-          cell: 27
+          cell: 28
           pattern: "(?m:^Points\\ fixes\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
     - id: c27_points_deplaces
@@ -653,7 +653,7 @@
           pattern: "(?m:^Points\\ deplaces\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         csharp:
-          cell: 27
+          cell: 28
           pattern: "(?m:^Points\\ deplaces\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
     - id: c27_notation_cyclique_de_sigma
@@ -670,7 +670,7 @@
           pattern: "(?m:^Notation\\ cyclique\\ de\\ sigma\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         csharp:
-          cell: 27
+          cell: 28
           pattern: "(?m:^Notation\\ cyclique\\ de\\ sigma\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
     - id: c29_text
@@ -702,7 +702,7 @@
           pattern: "(?m:^Numerotations\\ globales\\ coherentes\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         csharp:
-          cell: 29
+          cell: 30
           pattern: "(?m:^Numerotations\\ globales\\ coherentes\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
     - id: c29_lab_3_4
@@ -719,7 +719,7 @@
           pattern: "(?m:^lab\\[\\(3,4\\)\\]\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         csharp:
-          cell: 29
+          cell: 30
           pattern: "(?m:^lab\\[\\(3,4\\)\\]\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
     - id: c31_text
@@ -751,7 +751,7 @@
           pattern: "(?m:^Requete\\ physique\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         csharp:
-          cell: 31
+          cell: 32
           pattern: "(?m:^Requete\\ physique\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
     - id: c33_text
@@ -783,7 +783,7 @@
           pattern: "(?m:^Position\\ reelle\\ de\\ l'agent\\ \\ \\ \\ \\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         csharp:
-          cell: 33
+          cell: 34
           pattern: "(?m:^Position\\ reelle\\ de\\ l'agent\\ \\ \\ \\ \\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
     - id: c33_ce_que_la_colle_croit
@@ -800,7 +800,7 @@
           pattern: "(?m:^Ce\\ que\\ la\\ colle\\ croit\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         csharp:
-          cell: 33
+          cell: 34
           pattern: "(?m:^Ce\\ que\\ la\\ colle\\ croit\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
     - id: c33_plan_retourne_depuis_la_croyance
@@ -817,7 +817,7 @@
           pattern: "(?m:^Plan\\ retourne\\ \\(depuis\\ la\\ croyance\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         csharp:
-          cell: 33
+          cell: 34
           pattern: "(?m:^Plan\\ retourne\\ \\(depuis\\ la\\ croyance\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
     - id: c33_arrivee_revendiquee
@@ -834,7 +834,7 @@
           pattern: "(?m:^Arrivee\\ revendiquee\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         csharp:
-          cell: 33
+          cell: 34
           pattern: "(?m:^Arrivee\\ revendiquee\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
     - id: c33_position_reelle_finale
@@ -851,7 +851,7 @@
           pattern: "(?m:^Position\\ reelle\\ finale\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         csharp:
-          cell: 33
+          cell: 34
           pattern: "(?m:^Position\\ reelle\\ finale\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
     - id: c33_optimum_reel_3_4_4_4
@@ -868,7 +868,7 @@
           pattern: "(?m:^Optimum\\ reel\\ \\(3,\\ 4\\)\\ \\->\\ \\(4,\\ 4\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         csharp:
-          cell: 33
+          cell: 34
           pattern: "(?m:^Optimum\\ reel\\ \\(3,\\ 4\\)\\ \\->\\ \\(4,\\ 4\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
     - id: c33_cout_du_defaut
@@ -885,7 +885,7 @@
           pattern: "(?m:^Cout\\ du\\ defaut\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         csharp:
-          cell: 33
+          cell: 34
           pattern: "(?m:^Cout\\ du\\ defaut\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
     - id: c35_text
@@ -917,7 +917,7 @@
           pattern: "(?m:^Numerotations\\ globales\\ coherentes\\ apres\\ reparation\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         csharp:
-          cell: 35
+          cell: 36
           pattern: "(?m:^Numerotations\\ globales\\ coherentes\\ apres\\ reparation\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
     - id: c35_univalence
@@ -934,7 +934,7 @@
           pattern: "(?m:^Univalence\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         csharp:
-          cell: 35
+          cell: 36
           pattern: "(?m:^Univalence\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
     - id: c38_text
@@ -996,7 +996,7 @@
           pattern: "(?m:^Attendu\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         csharp:
-          cell: 40
+          cell: 41
           pattern: "(?m:^Attendu\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
     - id: c42_text
@@ -1028,7 +1028,7 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
-          cell: 44
+          cell: 45
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
     - id: c46_text
@@ -1045,7 +1045,7 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
-          cell: 46
+          cell: 47
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
     - id: c46_exercice_a_completer
@@ -1062,7 +1062,7 @@
           pattern: "(?m:^Exercice\\ a\\ completer\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         csharp:
-          cell: 46
+          cell: 47
           pattern: "(?m:^Exercice\\ a\\ completer\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
     - id: c48_text
@@ -1079,7 +1079,7 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
-          cell: 48
+          cell: 49
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
     - id: c53_text
@@ -1111,7 +1111,7 @@
           pattern: "(?m:^graine\\ 1\\ \\|\\ h\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         csharp:
-          cell: 53
+          cell: 54
           pattern: "(?m:^graine\\ 1\\ \\|\\ h\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
     - id: c53_graine_2_h
@@ -1128,7 +1128,7 @@
           pattern: "(?m:^graine\\ 2\\ \\|\\ h\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         csharp:
-          cell: 53
+          cell: 54
           pattern: "(?m:^graine\\ 2\\ \\|\\ h\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
     - id: c53_graine_3_h
@@ -1145,7 +1145,7 @@
           pattern: "(?m:^graine\\ 3\\ \\|\\ h\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         csharp:
-          cell: 53
+          cell: 54
           pattern: "(?m:^graine\\ 3\\ \\|\\ h\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
     - id: c56_text
@@ -1207,7 +1207,7 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
-          cell: 68
+          cell: 69
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
     - id: c70_text
@@ -1224,7 +1224,7 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
-          cell: 70
+          cell: 71
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
     - id: c72_text
@@ -1241,7 +1241,7 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
-          cell: 72
+          cell: 73
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
     - id: c72_exercice_9_a_completer
@@ -1258,6 +1258,6 @@
           pattern: "(?m:^Exercice\\ 9\\ a\\ completer\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         csharp:
-          cell: 72
+          cell: 73
           pattern: "(?m:^Exercice\\ 9\\ a\\ completer\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text

@@ -193,6 +193,58 @@ def test_identity_failure_leaves_every_target_untouched(tmp_path, capsys, monkey
     assert not list(tmp_path.rglob("*.split-tmp")), "les fichiers d'attente sont retires"
 
 
+def test_final_newline_is_tolerated_and_preserved(tmp_path, capsys):
+    """`NotebookHelper.save()` termine par un saut de ligne : tolere, et reproduit."""
+    path = _write(tmp_path, _nb())
+    path.write_bytes(json.dumps(_nb(), indent=1, ensure_ascii=False).encode("utf-8") + b"\n")
+    plan = _plan(tmp_path, [{"path": "src/carnet.ipynb", "cells": [{"from": [0, 1]}]},
+                            {"path": "out/b.ipynb", "cells": [{"from": [2, 2]}]}])
+    assert sn.main([str(plan), "--allow-in-place", "capstone"]) == sn.RC_OK, capsys.readouterr().out
+    assert sn.main([str(plan), "--apply", "--allow-in-place", "capstone"]) == sn.RC_OK
+    assert (tmp_path / "src" / "carnet.ipynb").read_bytes().endswith(b"\n")
+    assert (tmp_path / "out" / "b.ipynb").read_bytes().endswith(b"\n")
+    b = json.loads((tmp_path / "out" / "b.ipynb").read_text(encoding="utf-8"))
+    assert b["cells"] == [TAIL]
+
+
+def test_dry_run_announces_overwrite_without_writing(tmp_path, capsys):
+    """Garantie 5 : les motifs se donnent en dry-run, ou ils n'ecrivent rien."""
+    src = _write(tmp_path, _nb())
+    before = src.read_bytes()
+    (tmp_path / "out").mkdir()
+    (tmp_path / "out" / "b.ipynb").write_text("ancien", encoding="utf-8")
+    plan = _plan(tmp_path, [{"path": "src/carnet.ipynb", "cells": [{"from": [0, 1]}]},
+                            {"path": "out/b.ipynb", "cells": [{"from": [2, 2]}]}])
+    assert sn.main([str(plan), "--allow-in-place", "capstone", "--overwrite", "relance"]) == sn.RC_OK
+    out = capsys.readouterr().out
+    assert "ECRASE le carnet source" in out and "ECRASE un fichier existant" in out
+    assert "dry-run : rien ecrit" in out
+    assert src.read_bytes() == before
+    assert (tmp_path / "out" / "b.ipynb").read_text(encoding="utf-8") == "ancien"
+
+
+def test_yaml_plan_rewrites_markdown_cells(tmp_path, capsys):
+    """En YAML, `rewritten: 0: |` donne une cle entiere : la reecriture doit porter."""
+    pytest.importorskip("yaml")
+    _write(tmp_path, _nb())
+    plan = tmp_path / "plan.yaml"
+    plan.write_text(
+        "source: src/carnet.ipynb\n"
+        "rewritten:\n"
+        "  0: |\n"
+        "    ## Plan neuf\n"
+        "outputs:\n"
+        "  - path: o.ipynb\n"
+        "    cells:\n"
+        "      - from: [0, 2]\n",
+        encoding="utf-8",
+    )
+    assert sn.main([str(plan), "--apply"]) == sn.RC_OK, capsys.readouterr().out
+    out = json.loads((tmp_path / "o.ipynb").read_text(encoding="utf-8"))
+    assert out["cells"][0]["source"] == ["## Plan neuf"]
+    assert out["cells"][1] == CODE and out["cells"][2] == TAIL
+
+
 def _nb44() -> dict:
     strip = [{k: v for k, v in c.items() if k != "id"} for c in (MD, CODE, TAIL)]
     return {"cells": strip, "metadata": {}, "nbformat": 4, "nbformat_minor": 4}

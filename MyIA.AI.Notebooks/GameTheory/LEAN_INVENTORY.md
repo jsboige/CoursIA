@@ -76,7 +76,7 @@ Une cinquième suit dans le même mouvement : `LegalLoophole` (grain #25686, 10�
 Lexifina) — modèle jouet « règles fiscales comme jeu formel » : 3 comptes, 4 coups, sémantique
 exécutable `step`/`run` sur `Option`, **volontairement sans Mathlib** (compilable en quelques
 secondes par `lean` seul). Ce n'est pas une absorption : lib neuve, compagnon du carnet
-`GameTheory-23-Loopholes-Fiscaux-Python-Lean`. Contrairement aux huit autres elle n'est pas
+`GameTheory-23-Loopholes-Fiscaux-Lean-Python`. Contrairement aux huit autres elle n'est pas
 `@[default_target]` — la jambe CI `gametheory` la couvre via les globs `game_theory_lean/**.lean`
 du manifeste.
 

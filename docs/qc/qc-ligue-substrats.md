@@ -4,7 +4,7 @@
 
 **Issue** : [#26318](https://github.com/jsboige/CoursIA/issues/26318) (sous-grain **D4** de [#24282](https://github.com/jsboige/CoursIA/issues/24282), programme de mesure de la ligue [#19821](https://github.com/jsboige/CoursIA/issues/19821), protocole [#22828](https://github.com/jsboige/CoursIA/issues/22828))
 
-**Dernière re-vérification** : 2026-11-19, contre `origin/main` (lane `myia-po-2023:CoursIA-2`)
+**Dernière re-vérification** : 2026-12-04, contre `origin/main` (`222aef6633`) — lane `myia-po-2028:CoursIA-2` (instantanée initiale du 2026-11-19, lane `myia-po-2023:CoursIA-2`)
 
 ---
 
@@ -34,16 +34,16 @@ Exemples représentatifs portés par l'issue :
 
 ---
 
-## Recensement re-vérifié (2026-11-19)
+## Recensement re-vérifié (2026-12-04)
 
-**43 carnets** sur `origin/main` : **25** dans `research/` + **18** dans `ML-Training-Pipeline/`.
+**44 carnets** sur `origin/main` : **26** dans `research/` + **18** dans `ML-Training-Pipeline/`.
 
 Colonne **Origine** :
 
 - `scan 11-13` — présent dans le recensement one-shot de l'issue (2026-11-13), avec sa qualification CONFIRME / PLAUSIBLE ;
 - `+ post-11-13` — ajouté **après** ce scan, donc absent du recensement d'origine.
 
-### `QuantConnect/research/` (25)
+### `QuantConnect/research/` (26)
 
 | Carnet | Origine |
 |---|---|
@@ -62,6 +62,7 @@ Colonne **Origine** :
 | `research_m12_hf_dm_test` | + post-11-13 |
 | `research_month_of_year` | scan 11-13 (PLAUSIBLE) |
 | `research_quality_lowvol` | scan 11-13 (PLAUSIBLE) |
+| `research_regime_pairs` | + post-11-13 |
 | `research_risk_parity` | + post-11-13 |
 | `research_rl_grpo` | scan 11-13 (PLAUSIBLE) |
 | `research_rl_intro` | scan 11-13 (CONFIRME) |
@@ -87,7 +88,7 @@ Colonne **Origine** :
 | `m3_har_asymmetric_semivariance` | + post-11-13 |
 | `m4_dlinear_vol_research` | + post-11-13 |
 | `m4_dlinear_vol_sc_validation` | scan 11-13 (CONFIRME) |
-| `m5_hmm_regime_research` | scan 11-13 (PLAUSIBLE) |
+| `m5_hmm_regime_research` | scan 11-13 (CONFIRME) |
 | `m9_tft_vol_research` | scan 11-13 (CONFIRME) |
 | `research_l1_tsmom` | scan 11-13 (CONFIRME) |
 | `research_l2_dual_momentum` | scan 11-13 (CONFIRME) |
@@ -96,13 +97,15 @@ Colonne **Origine** :
 | `research_what_dl_can_predict` | + post-11-13 |
 | `xrp_dt_foldwise_research` | + post-11-13 |
 
+> **Note de re-qualification** : `m5_hmm_regime_research` est porté **CONFIRME** (et non PLAUSIBLE, comme le classait le scan du 11-13). L'instruction D1–D3 du fil [#26318](https://github.com/jsboige/CoursIA/issues/26318) (commentaire 6875532524) l'a requalifié : sa section dédiée, multi-phrases, interprétant le verdict existait déjà. La répartition effective sur les 28 d'origine est donc **19 CONFIRME / 9 PLAUSIBLE**.
+
 ---
 
 ## Conservation
 
-**28/28** du recensement d'origine (scan 11-13) sont **présents** sur `origin/main` à la date de cette re-vérification ; **15** carnets ont été ajoutés depuis (14 substrats de stratégie + 1 template `ML-Research-Template`) ; **43** au total. **Aucun carnet du recensement d'origine n'a été perdu.**
+**28/28** du recensement d'origine (scan 11-13) sont **présents** sur `origin/main` à la date de cette re-vérification ; **16** carnets ont été ajoutés depuis (15 substrats de stratégie + 1 template `ML-Research-Template`) ; **44** au total. **Aucun carnet du recensement d'origine n'a été perdu.**
 
-Le recensement d'origine de l'issue (2026-11-13) comptait **28** carnets (18 CONFIRME + 10 PLAUSIBLE) ; la dérive mesurée ici est donc de **+15** entre le 13/11 et le 19/11 — cohérent avec un programme de mesure de la ligue **en production** (de nouveaux substrats s'ajoutent au fil des grains `qc`).
+Le recensement d'origine de l'issue (2026-11-13) comptait **28** carnets (18 CONFIRME + 10 PLAUSIBLE, avant la re-qualification de `m5_hmm_regime_research`) ; la dérive mesurée ici est donc de **+16** entre le 13/11 et le 04/12 — cohérent avec un programme de mesure de la ligue **en production** (de nouveaux substrats s'ajoutent au fil des grains `qc`).
 
 ---
 

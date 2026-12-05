@@ -459,7 +459,21 @@ jobs:
             # a 98 fichiers test_*.py sur disque : test_factor_geometry_regimes.py
             # se saute lui-meme a la collecte sans torch
             # (pytest.skip allow_module_level), il n'entre pas dans le compte.
-            test-floor: 1823
+            # Floor 1823 -> 1926 (2026-12-03, #20301) : +102 items de DRIFT
+            # ASCENDANT main, rattrape ici -- la jambe ict/tests/ de la CI
+            # affichait Collected: 1925 tests (floor: 1823) sur le run
+            # 46867731763 (tete 82ae4135f9), soit 1823 + 102 de derive de
+            # main depuis le dernier rattrapage. Decomposition : 1925 (mesure
+            # CI, main + apport de la branche) + 1 (test de forme du
+            # controle d'archivage, ajoute par CETTE PR) = 1926.
+            # Mesure locale, forme de l'env CI : Linux + CPython 3.9.25 +
+            # numpy<2 + sans torch (venv `/tmp/ict39ci`, `pip install -e
+            # ".[iit]"`), `pytest --co -q` depuis ict/tests/ -- le meme
+            # `test-cwd` et le meme `test-args` que la matrice : 1926 items
+            # collectes, 0 erreur de collection. L'accord avec la mesure CI
+            # (1925 = 1926 - 1, le test ajoute) est exact, ce qui etablit que
+            # l'env de mesure reproduit la forme de l'env CI.
+            test-floor: 1926
 
     steps:
       - uses: actions/checkout@v4

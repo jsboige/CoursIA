@@ -66,7 +66,7 @@ construction connue 42) et la propagation par la borne de Schonheim (25 -> 34,
 arithmetique du theoreme, appliquee par le carnet ; le paquet ne les formalise
 pas, et l'amont le dit explicitement.
 
-Le carnet `Lean-43-Borne-Couverture-C24-14-4-Lean` (et son jumeau anglais)
+Le carnet `Lean-43-Borne-Couverture-C24-14-4-Lean-Python` (et son jumeau anglais)
 montre le build et l'audit depuis Python, puis discute le resultat sans le
 re-demontrer.
 

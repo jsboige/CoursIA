@@ -16,6 +16,12 @@ name: Search-MGS-TSP-Tests
 #     test_mgs_tsp_gateway_driver.py 18). Le floor suit dans la PR qui introduit
 #     ces tests (convention d'ict-tests.yml, #15471 : sinon une suppression
 #     future jusqu'a l'ancien floor resterait verte).
+#   - 2026-12-04 (worktree CoursIA-30417, noyau executable des recettes de
+#     #30417) : meme commande = **80 tests collected** (les 40 precedents +
+#     test_recipe_kernel.py 40). Ses oracles sont suivis et sans dependance
+#     tierce : Sudoku/scripts/inference_trace.py, Sudoku/dlx_certificates.py
+#     (stdlib seuls) et quatre fichiers de Sudoku/Puzzles/. Le floor suit dans
+#     la PR qui introduit ces tests.
 #   - Deps reelles du test : le coeur est pur Python (stdlib math/random) ; la
 #     pile transport ajoute fastapi, httpx, uvicorn (loopback), pytest, pydantic
 #     (via fastapi). Aucun appel reseau externe -- le loopback couvre tout.
@@ -42,7 +48,7 @@ concurrency:
 
 jobs:
   search-mgs-tsp-tests:
-    name: Search MGS TSP pytest (40 collected)
+    name: Search MGS TSP pytest (80 collected)
     if: (github.event.action != 'edited' || github.event.changes.base != null)
     # Forme hybride de debordement (#22461 phase A) -- PR meme-depot ET
     # vars.CI_OVERFLOW_LOCAL == 'true' -> jambe Linux locale ; sinon ubuntu-latest.
@@ -51,10 +57,11 @@ jobs:
     env:
       # Floor mesure firsthand : 22 le 2026-11-18 (worktree CoursIA-mgs-tsp),
       # 40 le 2026-11-28 avec test_mgs_tsp_gateway_driver.py (worktree
-      # CoursIA-27071-tspcli). Quand des tests sont retires INTENTIONNELLEMENT,
-      # ajuster cette valeur dans la meme PR (le message d'erreur du guard la
-      # nomme).
-      SEARCH_MGS_TSP_TEST_FLOOR: 40
+      # CoursIA-27071-tspcli), 80 le 2026-12-04 avec test_recipe_kernel.py
+      # (worktree CoursIA-30417). Quand des tests sont retires
+      # INTENTIONNELLEMENT, ajuster cette valeur dans la meme PR (le message
+      # d'erreur du guard la nomme).
+      SEARCH_MGS_TSP_TEST_FLOOR: 80
 
     steps:
       - uses: actions/checkout@v4
@@ -97,7 +104,7 @@ jobs:
       # Collection floor-guard (meme semantique que search-automata-tests.yml :
       # detecter pytest vert avec N tests silencieusement disparus du chemin
       # de collecte). Pas de `|| true` : le grep doit pouvoir echouer.
-      - name: Collection floor-guard (40)
+      - name: Collection floor-guard (80)
         if: always()
         run: |
           COLLECTED=$(pytest MyIA.AI.Notebooks/Search/Part4-Metaheuristics --collect-only -q 2>&1 | grep -oE '[0-9]+ tests? collected' | grep -oE '[0-9]+' | head -1)

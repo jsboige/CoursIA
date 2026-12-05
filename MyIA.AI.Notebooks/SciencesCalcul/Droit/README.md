@@ -26,7 +26,7 @@ Une règle propre à cette série : **le carnet ne rend aucun verdict juridique*
 
 Le carnet mesure : la **frontière de carence** (l'écart minimal requis entre deux contrats, pour chaque couple de motifs et chaque lecture de l'exemption L. 1244-1), et la **plus longue chaîne de CDD conformes** dans un horizon de 24 jours d'ouverture, avec témoin et taux de couverture. Deux lectures du texte sont formalisées — l'une exempte les cas L. 1244-1 de la carence, l'autre l'exige toujours — et l'écart entre elles est mesuré, pas tranché. Le contrôle indépendant confronte la programmation dynamique à une force brute sans mémoïsation et à des verdicts établis à la main ; le contre-témoin, une variante amnésique de la DP, est réfuté par la force brute. Trois exercices accompagnent le carnet (carence de branche L. 1244-4, verdict d'un calendrier, propriété des écarts cumulés — le pont vers les preuves de la phase A).
 
-La suite dépend de la recette : si la maîtrise d'ouvrage retient le terrain, la phase A suivra le geste de [GameTheory-23 — Loopholes fiscaux](../../GameTheory/GameTheory-23-Loopholes-Fiscaux-Python-Lean.ipynb) — articles écrits en règles exécutables, recherche bornée, puis propriétés prouvées dans un assistant de preuve.
+La suite dépend de la recette : si la maîtrise d'ouvrage retient le terrain, la phase A suivra le geste de [GameTheory-23 — Loopholes fiscaux](../../GameTheory/GameTheory-23-Loopholes-Fiscaux-Lean-Python.ipynb) — articles écrits en règles exécutables, recherche bornée, puis propriétés prouvées dans un assistant de preuve.
 
 ## Sources et licences
 

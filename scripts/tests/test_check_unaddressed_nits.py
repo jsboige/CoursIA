@@ -7424,6 +7424,63 @@ def test_19810_no_regression_on_existing_crlf_positive_verdict():
     assert mod.classify("jsboige", body) is None
 
 
+def test_19810_crlf_bullet_path_list_not_human():
+    """Faux positif mesure le 2026-12-04 (tranches T1 de #21490, PR #30422,
+    #30429, #30433) : une LISTE DE CHEMINS en puces, postee par le CLI
+    Windows (CRLF), tombait dans HUMAN par la branche bullet. L'organe
+    bloquait alors chaque PR sur le commentaire que le bot de traduction
+    reclame lui-meme (« no override ... marker '[TRANSLATION-OVERRIDE]
+    <motif>' »). Le corps mesure : live_concern False, phrase-repere plainte
+    absente, seule la puce matchait. Une puce qui ne porte que du code
+    inline ou un chemin est un INVENTAIRE, pas une plainte."""
+    body = (
+        "[TRANSLATION-OVERRIDE] Rejeu mecanique T1 : l'override couvre "
+        "uniquement l'ecriture des colonnes pivot.\r\n"
+        "\r\n"
+        "Perimetre couvert :\r\n"
+        "\r\n"
+        "- `translations/casestudies/casestudies.csv`\r\n"
+        "- `translations/genai/finetuning.csv`\r\n"
+        "- `translations/probas/pymc.csv`"
+    )
+    assert mod.classify("myia-po-2023", body) is None
+
+
+def test_19810_crlf_bullet_bare_path_list_not_human():
+    """Meme inventaire, chemins SANS backticks : la discrimination ne doit
+    pas dependre du balisage markdown. Un chemin nu reste un chemin."""
+    body = (
+        "Perimetre couvert :\r\n"
+        "- translations/genai/video.csv\r\n"
+        "- translations/mlnet/mlnet.csv\r\n"
+        "- translations/planners/planners.csv"
+    )
+    assert mod.classify("myia-po-2023", body) is None
+
+
+def test_19810_crlf_bullet_with_prose_still_human():
+    """Controle positif du resserrement : une puce qui porte de la PROSE
+    reste une structure de plainte, donc HUMAN. C'est le corpus USER_NIT
+    reproduit a la main, isole du run() complet."""
+    body = (
+        "Attention 2 nits:\r\n"
+        "- il va falloir splitter\r\n"
+        "- l'attribution est fausse"
+    )
+    assert mod.classify("jsboige", body) == "HUMAN"
+
+
+def test_19810_crlf_mixed_bullets_still_human():
+    """Une liste MIXTE (chemins + une puce en prose) reste HUMAN : la
+    plainte n'est pas effacee par les puces techniques qui l'entourent."""
+    body = (
+        "Deux points a reprendre :\r\n"
+        "- `translations/genai/video.csv`\r\n"
+        "- la colonne hash_fr ne suit pas la cellule"
+    )
+    assert mod.classify("jsboige", body) == "HUMAN"
+
+
 # ---------------------------------------------------------------------------
 # #21882 (Option C) : budget de temps de passe nits
 # ---------------------------------------------------------------------------

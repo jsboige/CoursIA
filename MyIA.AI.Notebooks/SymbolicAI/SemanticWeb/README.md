@@ -4,9 +4,9 @@
 
 <!-- CATALOG-STATUS
 series: SymbolicAI-SemanticWeb
-pedagogical_count: 37
-breakdown: SemanticWeb=37
-maturity: BETA=35, ALPHA=2
+pedagogical_count: 40
+breakdown: SemanticWeb=40
+maturity: BETA=37, ALPHA=3
 -->
 
 Le Web Sémantique est la promesse d'un Web où les machines comprennent la signification des données, pas seulement leur syntaxe. RDF, SPARQL, OWL, SHACL : ces standards du W3C définissent un langage commun pour décrire, interroger, valider et raisonner sur des graphes de connaissances. Cette série vous mène des fondations (.NET C# avec dotNetRDF) aux applications modernes (Python avec rdflib, pySHACL, GraphRAG), en passant par les ontologies, les données liées et les standards émergents (RDF 1.2, JSON-LD 1.1).
@@ -68,6 +68,7 @@ flowchart BT
 | SW-11 | [SW-11-Python-KnowledgeGraphs](SW-11-Python-KnowledgeGraphs.ipynb) | Construire un graphe de connaissances (import CSV, kglab en annexe B) et l'interroger en SPARQL ; les ontologies OWL et le raisonnement se pratiquent dans SW-07 et SW-13 | 45 min | STANDARD |
 | SW-11 (C#) | [SW-11-CSharp-KnowledgeGraphs](SW-11-CSharp-KnowledgeGraphs.ipynb) | Le KG côté .NET : construction dotNetRDF, SPARQL, parcours BFS, qualité, centralité | 45 min | JUMEAU |
 | SW-11b | [SW-11b-Analyse-Graphe-Python](SW-11b-Analyse-Graphe-Python.ipynb) | Analyser un graphe de connaissances : conversion RDF vers NetworkX, rendus matplotlib et pyvis, sous-graphe filtré par SPARQL, mesures de centralité | 40 min | STANDARD |
+| SW-11c | [SW-11c-GraphQuality-Python](SW-11c-GraphQuality-Python.ipynb) | Mesurer la qualité d'un graphe : complétude par propriété, contrôles de cohérence, statistiques structurelles — les mesures sont pratiquées sur un graphe de référence, puis sur un graphe volontairement amputé et corrompu | 45 min | STANDARD |
 | SW-12 | [SW-12-GraphRAG-Python](SW-12-GraphRAG-Python.ipynb) | GraphRAG : le fil de la série — architecture du pipeline, exemple guidé complet sur un domaine libre et exercices de synthèse | 50 min | STANDARD |
 | SW-12b | [SW-12b-Extraction-LLM-et-Graphe-RDF-Python](SW-12b-Extraction-LLM-et-Graphe-RDF-Python.ipynb) | Extraction d'entités par LLM et construction du graphe RDF : triplets, URI, cache de sérialisation, évaluation contre un gold standard | 50 min | STANDARD |
 | SW-12c | [SW-12c-Interrogation-et-Evaluation-Python](SW-12c-Interrogation-et-Evaluation-Python.ipynb) | Interrogation augmentée par le graphe : sous-graphes, questions multi-hop, baseline TF-IDF et verdict par classe | 50 min | STANDARD |
@@ -114,7 +115,7 @@ Trois standards récents, pile principale Python avec jumeaux C# :
 
 ### Étape 4 : graphes de connaissances et IA (SW-11 à SW-13)
 
-Un **graphe de connaissances** intègre tout ce qui précède : SW-11 construit un KG depuis des données brutes (import CSV, kglab) et l'interroge en SPARQL ; SW-11b en tire l'analyse — conversion du RDF en graphe NetworkX, rendus statique et interactif, sous-graphe filtré par SPARQL, mesures de centralité ; le jumeau C# y ajoute parcours BFS, métriques de qualité et centralité de degré.
+Un **graphe de connaissances** intègre tout ce qui précède : SW-11 construit un KG depuis des données brutes (import CSV, kglab) et l'interroge en SPARQL ; SW-11b en tire l'analyse — conversion du RDF en graphe NetworkX, rendus statique et interactif, sous-graphe filtré par SPARQL, mesures de centralité ; SW-11c en mesure la qualité — complétude par propriété, contrôles de cohérence, statistiques structurelles, chaque mesure étant replacée sur un graphe de référence puis sur un graphe volontairement amputé et corrompu ; le jumeau C# y ajoute parcours BFS, métriques de qualité et centralité de degré.
 
 **Figures — sous-graphes RDF interrogés en SPARQL.** `SW-11b-Analyse-Graphe-Python.ipynb` construit un graphe RDF (vocabulaire `schema.org`), l'interroge en SPARQL (`UNION` sur `actor` / `genre` / `director`) et visualise le sous-graphe filtré par réalisateur — la brique élémentaire d'un KG opérationnel :
 
@@ -246,6 +247,7 @@ Le jumeau C# du SW-14 contient une recette Linux de préparation de CPython 3.13
 | **JSON-LD** | Du JSON avec un contexte sémantique (le pont Web classique ↔ Web Sémantique) | SW-9 |
 | **RDF-Star** | Des métadonnées sur les triplets (provenance, confiance, annotations) | SW-10 |
 | **Graphe de connaissances** | Un RDF riche, visualisable, requêtable, ancré dans une ontologie | SW-11 |
+| **Qualité d'un graphe** | Complétude, cohérence et richesse mesurées sur les triplets eux-mêmes, avant d'en interroger le sens | SW-11c |
 | **GraphRAG** | Un KG ancré dans un LLM pour du RAG structuré (anti-hallucination) | SW-12 |
 | **Raisonneurs OWL/RDFS** | Moteurs d'inférence (owlrl, HermiT, reasonable, Growl, StaticRdfsReasoner) — compromis Python/Java/Rust | SW-13 |
 | **Coup ontologique** | Extension de vocabulaire exécutable : triplets ajoutés, verdict pySHACL, delta owlrl, provenance par réification RDF | SW-14 |

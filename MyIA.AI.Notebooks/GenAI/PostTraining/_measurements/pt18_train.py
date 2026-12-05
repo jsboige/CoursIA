@@ -207,7 +207,13 @@ def main():
     train_items = [all_items[i] for i in sorted(order[n_calib:])]
     if args.max_items and args.max_items < len(train_items):
         random.Random(args.seed).shuffle(train_items)
-        train_items = sorted(train_items[: args.max_items])
+        # Les items sont des dict : `sorted(...)` levait
+        # TypeError('< not supported between instances of dict and dict').
+        # L'ordre n'a pas besoin d'etre conserve : la boucle d'entrainement
+        # remelange a chaque epoque (random.seed(1000 + epoch), plus bas dans ce
+        # fichier), si bien que ce shuffle ne fixe que la COMPOSITION du
+        # sous-ensemble, pas l'ordre des lots.
+        train_items = train_items[: args.max_items]
 
     EPOCHS = args.epochs
     MICRO_BATCH = 8

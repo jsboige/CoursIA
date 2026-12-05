@@ -1822,7 +1822,7 @@ class: nb-map nb-k96
 
 <div class="nb-card"><p class="nb-step">Processus gaussiens</p><p class="nb-what">Une loi a priori sur les fonctions ; classification probit, base parcimonieuse.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-15-Sparse-Gaussian-Process.ipynb" target="_blank" rel="noopener">Infer-15-Sparse-Gaussian-Process</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-15-Sparse-Gaussian-Process.ipynb" target="_blank" rel="noopener">PyMC-15</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Marches aléatoires</p><p class="nb-what">Théorème de Pólya : la marche revient-elle à l’origine ? Intégrale de Watson, marche anisotrope.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Applications/Marches-01-Retour-Polya-Watson-Python.ipynb" target="_blank" rel="noopener">Marches-01</a></p></div>
+<div class="nb-card"><p class="nb-step">Marches aléatoires</p><p class="nb-what">Théorème de Pólya : la marche revient-elle à l’origine ? Intégrale de Watson, marche anisotrope.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Applications/Marches/Marches-01-Retour-Polya-Watson-Python.ipynb" target="_blank" rel="noopener">Marches-01</a></p></div>
 
 </div>
 

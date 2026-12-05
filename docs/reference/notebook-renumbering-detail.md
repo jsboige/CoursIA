@@ -1,6 +1,6 @@
 # Renumerotation de notebooks — corpus des precedents
 
-> REFERENCE — vivante — dernière révision 2026-11-16
+> REFERENCE — vivante — dernière révision 2026-12-05
 
 Detail de [`.claude/rules/notebook-accretion-numbering.md`](../../.claude/rules/notebook-accretion-numbering.md). La regle porte le geste ; ce fichier porte les precedents qui l'ont produite, mesures le 2026-09-04.
 
@@ -132,3 +132,26 @@ Le §4ter de la regle porte trois conventions. Le mainteneur les a acceptees le 
 - Freebits, mecanismes sociaux et metamecanismes (strate 7).
 
 La carte cible, carnet par carnet, vit dans le body de #20298.
+
+## 8. Deux formes de sous-serie et deux places pour un escalier (2026-12-02)
+
+Le §4ter decrit la descente en sous-serie sans dire quelle place son escalier occupe dans la serie mere. Le mainteneur a repondu le 2026-12-02, puis precise le 2026-12-04 (#29933). Les deux messages valent mandat sur le fond ; ils sont cites ici pour que la regle ne s'en separe pas.
+
+**La doctrine, en citation** (2026-12-02) :
+
+> « je vois un peu de partout dans le dépôt que les approfondissements sont des les acrétions de la numérotation et que les sous-séries consacrent la recherche.
+> Ca n'est pas vraiment ce qui est observé pour ce dernier point. Les sous-séries consacrent généralement des sous-domaines du domaine principal qui méritent leur espace à part entière (e.g. Probas vs DecisionTheory, GameTheory vs SocialChoice)
+> Le mouvement de création est soit ex-nihilo soit par "redescente" d'une grappe de Notebooks avec un escalier capstone dans la série principal. Ce mouvement peut consacrer l'isolation dans son répertoire d'une partie recherche, mais tout aussi bien mettre en avant des connaissances formant sa propre unité et dont le contenu est pour autant aussi accessible et important que celui de la série principale. Dans ce dernier cas d'ailleurs, il faudrait s'assurer qu'on a des escaliers assez tôt dans la numérotation de série principale, consacrant le fait que leurs connaissances ne sont pas plus profondes car plus obscures, mais au contraire tellement importantes qu'elles méritaient leur propre développement, et pas seulement des capstones en extension à la fin de la numérotation principale comme c'est plus acceptable pour des bancs de recherche plus spéculatifs et pas nécessaire au parcours principal. »
+
+**La precision du 2026-12-04**, en citation :
+
+> « on a dit que les capstones des séries issues de numéros resdescendues devraient se trouver au même endroit dans la numérotation et pas être renvoyées à la fin.
+> Exemple à corriger: https://github.com/jsboige/CoursIA/blob/e50355181f1043f9898a7663c64296e4ad542e70/MyIA.AI.Notebooks/GameTheory/GameTheory-19-Capstone-Dynamics-CSharp.ipynb »
+
+**Ce que les deux messages changent dans la lecture du §4ter.**
+
+1. Une sous-serie n'est pas une matiere de recherche par defaut. Elle est soit un **sous-domaine**, qui forme sa propre unite et est aussi accessible et aussi important que la serie mere, soit un **banc de recherche**, plus speculatif, qui n'est pas necessaire au parcours principal. Le sous-domaine est le cas general.
+2. La forme decide de la place de l'escalier : **tot dans la numerotation principale**, au palier ou son sujet entre, pour un sous-domaine ; un capstone en extension, **en fin** de numerotation, est acceptable pour un banc de recherche, a condition d'etre presente comme une extension du parcours principal et non comme une de ses etapes.
+3. Un capstone en queue de numerotation n'est donc un defaut que pour un sous-domaine.
+4. **La naissance passe avant la forme.** Une sous-serie nee d'une descente garde le palier dont les carnets sont descendus : son capstone reste a ce numero, quelle que soit sa forme. C'est la convention 1 du §4ter, et l'instance citee en est l'exemple : le capstone de Dynamics, descendu du palier 06, avait ete pose en 19 ; il est revenu au 06l (#30389). Les deux formes ne decident de la place de l'escalier que pour une sous-serie nee ex nihilo.
+5. La forme d'une sous-serie se lit dans ses carnets — public annonce, prerequis reels, besoin du parcours principal — et non dans une declaration de principe. L'analyse par sous-serie et la mise en conformite de la presentation des series sont portees par #29933 ; la facon dont l'organe de recensement de #29557 lit la forme d'une sous-serie est decidee dans la PR de cet organe.

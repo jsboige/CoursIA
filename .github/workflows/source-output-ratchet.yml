@@ -32,15 +32,19 @@ name: Source-Output Ratchet
 #   - github-actions[bot] author (catalog/automation commits)
 
 on:
-  pull_request:
-    # #10600 tranche 2: the ratchet only has something to diff when a
-    # notebook changed -- a PR without .ipynb made it pay a full-history
-    # checkout + python setup to render "no changed notebooks". Script and
-    # workflow self-cover included.
-    paths:
-      - '**/*.ipynb'
-      - 'scripts/notebook_tools/check_source_output_ratchet.py'
-      - '.github/workflows/source-output-ratchet.yml'
+  # ABSORBE PAR LA VOIE RAPIDE sur `pull_request` (#22209, tranche 58 du
+  # 2026-11-30) : le declencheur `pull_request` est retire et le garde est
+  # execute par `always-on-guards.yml` -> `scripts/ci/fast_lane.py --shadow`,
+  # dans le checkout partage (un checkout de moins, un `setup-python` de
+  # moins, un job self-hosted de moins par PR de carnet). Le `name:` du job
+  # est INCHANGE : il est byte-identique au `guard.name` du registre
+  # ("Source-output ratchet (advisory)"), et le mot `advisory` qu'il porte
+  # est ce que `pr_gate.py` lit pour classer un check non bloquant
+  # (cf #22216 du 26/10) -- le renommer changerait le traitement du check
+  # cote porte. Les `paths:` du declencheur retire sont reproduits dans
+  # `Guard.paths` (scripts/ci/fast_lane_registry.d/tranche58.yaml), verifies
+  # par `scripts/ci/check_absorbed_path_parity.py`. Le declencheur
+  # `workflow_dispatch` reste : la relance manuelle continue de fonctionner.
   workflow_dispatch:
 
 # Condition jointe a l'arbitrage #19426 (c.6300191475) : tout workflow

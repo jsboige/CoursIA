@@ -1,0 +1,12 @@
+- name: "Marches-01 Retour Polya Watson"
+  family: Probas/Applications/Marches
+  python: MyIA.AI.Notebooks/Probas/Applications/Marches/Marches-01-Retour-Polya-Watson-Python.ipynb
+  csharp: MyIA.AI.Notebooks/Probas/Applications/Marches/Marches-01-Retour-Polya-Watson-CSharp.ipynb
+  parity_level: semantic
+  bridge_verdict: SOTA-OK
+  bridge_verdict_reason: "Aucune asymetrie de machinerie a corriger : la source travaille en mpmath a 40 chiffres, le jumeau en double BCL avec quadrature exp-sinh, serie de Bessel I0 et Gamma de Lanczos reimplementees. L'integrale de Watson et la marche anisotrope n'ont pas de solveur .NET atteignable, et les deux cotes font le meme travail mathematique sur les memes protocoles."
+  known_differences:
+    - "Le C# travaille en double (~15 chiffres) la ou la source travaille a 40 chiffres : les 22 chiffres de coincidence de la forme fermee et l'ecart de 8.9e-24 sont cites, jamais recalcules. Chaque assertion du C# vaut une unite du dernier chiffre imprime, derivee de la propagation de la formule (1e-15 pour W, 3e-15 pour G = 3W, 2e-15 pour R = 1 - 1/G)."
+    - "NumPy tire avec PCG64, le C# avec un xorshift64* seme : les trajectoires different, les lois, tailles, horizons, graines declarees et criteres d'acceptation sont conserves. La fraction de retour par dimension est donc proche sans etre identique (d=2 : 0.7008 contre 0.6915, environ trois ecarts-types)."
+    - "L'integrale anisotrope construit p3 = 1 - p1 - p2 et asserte que la somme vaut exactement 1.0 en double, avant de retirer le terme lineaire t*(somme-1) de l'exponentielle : la source obtient le meme effet en multipliant l'exposant par (p1+p2+p3) en arithmetique mpmath."
+    - "La conclusion du C# n'attribue pas au carnet les 22 chiffres de coincidence, que seule la source mesure ; les trois exercices sont des stubs / TODO etudiant qui compilent et s'executent incomplets, comme dans la source."

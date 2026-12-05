@@ -8,11 +8,18 @@
 # triees, comme `sorted(dict)` sur des entiers) ; l'exception `Contradiction`
 # devient une valeur propagee par `Result`.
 #
-# Les trois cotes ont la MEME structure de cellules (28 cellules, 9 code aux
-# memes index) : la correspondance des cellules est donc directe. Les index
-# ci-dessous sont ceux du carnet a 28 cellules : sa cellule markdown 5 (le
-# renvoi au module Lean `ProgramGames.Payor`, #29739) a decale d'un cran
-# toutes les cellules qui la suivent.
+# Les trois cotes ont la MEME structure de code (9 cellules de code, aux memes
+# index jusqu'a la cellule 16) : la correspondance des cellules est directe.
+# Les index ci-dessous sont ceux du carnet courant. Deux insertions markdown
+# les ont decales par rapport aux jumeaux :
+#
+# 1. la cellule markdown 5 (le renvoi court au module Lean `ProgramGames.Payor`,
+#    #29739) a decale d'un cran toutes les cellules qui la suivent ;
+# 2. la cellule markdown 19 (`### Le compagnon formel — ProgramGames/Payor.lean`,
+#    section detaillee du meme module) decale encore d'un cran les cellules
+#    Python a partir de 19 : le carnet Python porte 29 cellules la ou les
+#    jumeaux en portent 28. Les trois cellules d'exercice y sont donc en 23,
+#    25 et 27 cote Python, et restent en 22, 24 et 26 cote Rust et C#.
 #
 # Ecarts de forme DECLARES :
 #
@@ -518,7 +525,7 @@
       reference: python
       sides:
         python:
-          cell: 22
+          cell: 23
           pattern: "Exercice 1 — (refute_branche reste a completer\\.)"
         rust:
           cell: 22
@@ -534,7 +541,7 @@
       reference: python
       sides:
         python:
-          cell: 22
+          cell: 23
           pattern: "(Controle attendu une fois complete : les quatre cas de la section 3)"
         rust:
           cell: 22
@@ -548,7 +555,7 @@
       reference: python
       sides:
         python:
-          cell: 22
+          cell: 23
           pattern: "(doivent rendre exactement les memes \\(statut, borne\\) que le tableau\\.)"
         rust:
           cell: 22
@@ -562,7 +569,7 @@
       reference: python
       sides:
         python:
-          cell: 24
+          cell: 25
           pattern: "Exercice 2 — (COND_PRUDENT et les deux refutations restent a completer\\.)"
         rust:
           cell: 24
@@ -576,7 +583,7 @@
       reference: python
       sides:
         python:
-          cell: 24
+          cell: 25
           pattern: "(Rappel : la negation de ~P developpe deux branches, \\[\\]P et ~Q d'une part,)"
         rust:
           cell: 24
@@ -593,7 +600,7 @@
       reference: python
       sides:
         python:
-          cell: 24
+          cell: 25
           pattern: "(\\[\\]~P et Q de l'autre\\.)"
         rust:
           cell: 24
@@ -608,7 +615,7 @@
       reference: python
       sides:
         python:
-          cell: 26
+          cell: 27
           pattern: "Exercice 3 — (compte_mondes et le releve restent a completer\\.)"
         rust:
           cell: 26

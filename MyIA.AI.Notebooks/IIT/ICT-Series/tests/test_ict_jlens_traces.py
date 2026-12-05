@@ -25,7 +25,12 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+_SERIES = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, _SERIES)
+# Les organes de ``scripts/`` s'importent entre eux par nom nu (ils tournent
+# avec leur propre dossier dans sys.path) : les tests doivent reproduire ce
+# contexte, sinon ``extract_jlens_traces`` echoue sur son import sibling.
+sys.path.insert(0, os.path.join(_SERIES, "scripts"))
 
 from ict import jlens_traces as jt
 from ict import sae_traces as st
@@ -374,3 +379,34 @@ def test_real_jlens_traces_schema(variant):
     assert len(tr["prompts"]) >= 20                      # >=5 jeux x 4 prompts
     for e in tr["prompts"].values():
         assert e["ids"].shape[1] == K_TOPK
+
+
+def test_extract_jlens_device_cpu_is_explicit():
+    """Le mode cpu ne touche aucun GPU, et la RAM annoncee est une mesure.
+
+    ``os.sysconf`` n'existe pas sous Windows : la premiere version du mode cpu
+    affichait « RAM totale 0.0 GiB », c'est-a-dire une machine sans memoire.
+    Le test epingle la mesure, pas seulement le type du device.
+    """
+    # L'organe importe torch au niveau module ; le job CI « ICT tests/ » ne
+    # l'installe pas, d'ou le skip explicite plutot qu'un ImportError.
+    pytest.importorskip("torch")
+    from scripts.extract_jlens_traces import resolve_device, total_ram_gib
+
+    assert resolve_device("cpu").type == "cpu"
+    assert total_ram_gib() > 0.0
+
+
+def test_extract_jlens_refuses_cross_attributed_lens(tmp_path):
+    """Une lentille publiee dont le nom n'encode pas le modele est refusee.
+
+    Meme exigence que ``load_published_lens`` de l'organe de fidelite : le nom
+    de fichier est la seule attribution disponible cote publie.
+    """
+    pytest.importorskip("torch")
+    from scripts.extract_jlens_traces import load_published_lens_file
+
+    path = tmp_path / "Qwen3-8B_jacobian_lens.pt"
+    path.write_bytes(b"pas-une-lentille")
+    with pytest.raises(ValueError, match="attribution croisee"):
+        load_published_lens_file(str(path), "Qwen/Qwen3-14B")

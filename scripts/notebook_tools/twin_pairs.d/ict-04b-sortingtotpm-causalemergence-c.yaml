@@ -1,0 +1,13 @@
+- name: "ICT-04b-SortingToTPM-CausalEmergence C#"
+  family: IIT/ICT-Series
+  python: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-04b-SortingToTPM-CausalEmergence-Python.ipynb
+  csharp: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-04b-SortingToTPM-CausalEmergence-CSharp.ipynb
+  parity_level: semantic
+  bridge_verdict: SOTA-OK
+  bridge_verdict_reason: "Pair solver-free by design on both sides: the self-sorting model and the CE 2.0 primitives are hand-written on each side (ict package in Python, BCL-only C#); the CE 2.0 reference repository carries no licence, so no production engine is reachable to branch on either side."
+  known_differences:
+    - "Portage C# de ICT-04b-SortingToTPM-CausalEmergence-Python.ipynb (myia-po-2024:CoursIA-2, #30326). Execution reelle sur kernel .net-csharp : 15 cellules code, 0 erreur. Parite semantic : moteur ecrit a la main des deux cotes, sans moteur externe nommable (le niveau natif en exige un par cote)."
+    - "Le generateur pseudo-alatoire est porte bit a bit : la classe Mt19937 rejoue le MT19937 de CPython (init_by_array, getrandbits avec rejet, randbelow, choice, shuffle de Fisher-Yates). Toute la chaine deterministe (trajectoire de demonstration, 240 trajectoires, TPM 24 x 24, profil causal, macro niveau de tri, chemin de 22 paliers, EC, portes G1 et G2) est identique chiffre a chiffre : la derniere cellule du carnet C# re-mesure ces grandeurs depuis zero et rapporte 25 controles conformes sur 25."
+    - "Porte G3 (seuil nul) : le nul Dirichlet est tire avec le MT19937 porte (exponentielles normalisees, uniforme CPython a 53 bits) a la place du PCG64 de NumPy. Meme loi, memes tailles, memes effectifs, meme seuil ; les tirages ne sont pas comparables chiffre a chiffre. Parts du nul atteignant le gain du temoin (n = 3, 4, 5, 6, 8) : 0,455 / 0,218 / 0,115 / 0,043 / 0,018 cote C# contre 0,427 / 0,223 / 0,092 / 0,058 / 0,013 cote Python ; maximum du nul a n = 24 : 0,0007 cote C# contre 0,0014 cote Python ; a n = 6 le 95e centile tombe sous la frontiere 0,5 cote C# (0,1024) et au-dessus cote Python (0,8026). Le verdict des trois portes est identique. Le carnet le declare dans son en-tete, dans la lecture de la section 6bis et dans son attestation de parite."
+    - "Les figures sont en caracteres. Le carnet Python trace avec matplotlib ; le portage n'installe aucun paquet, donc les courbes de tri, la carte de TPM et les profils d'echelles sont redessines en caracteres depuis les valeurs mesurees."
+    - "Fin de ligne : les sorties du kernel .NET sont terminees par CRLF, celles du kernel Python par LF. La comparaison se fait apres normalisation."

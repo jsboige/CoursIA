@@ -8,10 +8,10 @@ devraient être servies en premier ».
 
 Une seule cle, la date depuis laquelle l'issue attend :
 
-- la date de fusion de sa derniere PR **effective** : une PR fusionnee qui la
-  vise par son titre (``#N``, convention ``Type(scope,#N)``), par une ligne
-  ``Closes|Fixes|Resolves #N`` ou ``Part of #N`` de son corps, ou par un lien
-  de fermeture GitHub (``closingIssuesReferences``) ;
+- la date de fusion de sa derniere PR **effective** -- le canon de
+  ``service_effectif.py`` : ``#N`` du titre (convention ``Type(scope,#N)``),
+  ``Closes|Fixes|Resolves|Part of #N`` du corps, ou lien de fermeture GitHub
+  (``closingIssuesReferences``) ;
 - sans PR effective, sa date de creation.
 
 L'attente la plus longue passe en tete. A egalite (meme jour d'attente), une
@@ -54,14 +54,16 @@ from collections.abc import Callable
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+try:
+    import service_effectif
+except ImportError:  # importe en paquet : coordination.tapis_simple
+    from coordination import service_effectif
+
 DEPOT = "jsboige/CoursIA"
 LABELS_URNE = {"candidate-delivered"}
 LABELS_PAUSE = {"pause"}
 LABEL_CONSOLIDATION = "consolidation"
 CONTENEUR_RE = re.compile(r"\b(EPIC|Epic|epic|umbrella|Umbrella|Tracker|parapluie)\b")
-TITRE_RE = re.compile(r"#(\d{2,6})\b")
-CORPS_RE = re.compile(
-    r"(?i)\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?|part\s+of)\b\s*:?\s*#(\d{2,6})\b")
 PAGE = 50
 PAGES_REPLI = (20, 5)
 MARGE_FILIGRANE_H = 2
@@ -105,18 +107,11 @@ def jours_entre(debut: str, fin: str) -> float:
 # --- ce qui fait d'une PR une PR effective pour une issue ---------------------
 
 def cibles_de_pr(pr: dict) -> set[int]:
-    """Les issues qu'une PR vise : ``#N`` du titre, mot de fermeture ou ``Part of`` du corps,
-    liens de fermeture GitHub. Une simple mention dans le corps ne compte pas."""
-    out = {int(m) for m in TITRE_RE.findall(pr.get("title") or "")}
-    out |= {int(m) for m in CORPS_RE.findall(pr.get("body") or "")}
-    liens = pr.get("closingIssuesReferences") or []
-    if isinstance(liens, dict):
-        liens = liens.get("nodes") or []
-    for nd in liens:
-        if isinstance(nd, dict) and nd.get("number") is not None:
-            out.add(int(nd["number"]))
-    out.discard(pr.get("number"))
-    return out
+    """Les issues qu'une PR vise -- le canon, defini une seule fois dans
+    ``service_effectif`` (#29540, T1) : ``#N`` du titre, reference fermante ou
+    ``Part of`` du corps, liens de fermeture GitHub. Une simple mention dans le
+    corps ne compte pas. Ce nom reste l'entree historique du module."""
+    return service_effectif.cibles_de_pr(pr)
 
 
 # --- l'historique des PR fusionnees ------------------------------------------
@@ -157,15 +152,15 @@ def ecrire_historique(dossier: Path, etat: dict) -> None:
 
 
 def noter(etat: dict, pr: dict, maintenant: str) -> None:
-    """Range une PR lue : pour chaque issue visee, la fusion la plus recente."""
+    """Range une PR lue : pour chaque issue visee, la fusion la plus recente.
+
+    L'ecriture du cache ``par_issue`` est celle du canon (``service_effectif.noter``,
+    #29540 T1) ; ce module ne tient plus que la liste des fusions recentes, qui
+    sert a la mesure de concentration et n'est pas une avancee."""
     quand = pr.get("mergedAt")
     if not quand:
         return
-    cibles = cibles_de_pr(pr)
-    for n in cibles:
-        avant = etat["par_issue"].get(n)
-        if avant is None or quand > avant[0]:
-            etat["par_issue"][n] = [quand, int(pr["number"])]
+    cibles = service_effectif.noter(etat["par_issue"], pr)
     if cibles and quand >= plus_jours(maintenant, -RECENTES_J):
         etat["recentes"][int(pr["number"])] = [quand, sorted(cibles)]
 
@@ -249,13 +244,13 @@ def est_consolidation(issue: dict) -> bool:
     return LABEL_CONSOLIDATION in {lab.lower() for lab in issue.get("labels_noms", [])}
 
 
-def attente(issue: dict, par_issue: dict[int, list]) -> tuple[str, int | None]:
-    """Depuis quand l'issue attend, et la PR effective qui fixe cette date (ou ``None``)."""
-    cree = issue.get("createdAt") or ""
-    e = par_issue.get(issue["number"])
-    if e and e[0] >= cree:
-        return e[0], int(e[1])
-    return cree, None
+def attente(issue: dict, par_issue: dict[int, list],
+            parents: dict[int, int | None] | None = None) -> tuple[str, int | None]:
+    """Depuis quand l'issue attend -- le canon ``service_effectif.attente``
+    (#29540, T1) : sa derniere PR effective, ou celle d'une de ses filles
+    (mandat du 19/11), sinon sa creation. Le tirage ne passe pas encore la
+    table des parents : la propagation dans la CLE est la tranche T2."""
+    return service_effectif.attente(issue, par_issue, parents)
 
 
 def cle_de_tri(issue: dict, par_issue: dict[int, list]) -> tuple[str, int, str, int]:
