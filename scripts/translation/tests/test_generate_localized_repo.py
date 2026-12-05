@@ -312,3 +312,39 @@ def test_missing_template_refuses_generation(hub, tmp_path, monkeypatch, capsys)
     assert rc == 2
     assert "gabarit contributeur absent" in capsys.readouterr().err
     assert not out.exists()
+
+
+def test_missing_template_does_not_refuse_dry_run(hub, tmp_path, monkeypatch, capsys):
+    # Reserve 1 de la review hermes du 04/12 : un dry-run n'ecrit rien, donc le
+    # refus n'a pas d'objet et priverait le diagnostic (« que produirait cette
+    # generation ? ») sur un hub qui n'a pas encore pose ses gabarits. Les
+    # gabarits manquants sont annonces dans le rapport.
+    monkeypatch.setattr(g, "TEMPLATES_DIR", tmp_path / "vide")
+    report = g.generate(hub, "en")
+    assert report.templates == []
+    assert report.templates_missing == list(g.EMITTED_TEMPLATES)
+    rc = g.main(["--lang", "en", "--repo-root", str(hub)])
+    assert rc == 0
+    printed = capsys.readouterr().out
+    assert "gabarits absents (non emis)" in printed
+    assert not (tmp_path / "vide").exists()
+
+
+def test_lone_cr_is_normalised_like_crlf(tmp_path):
+    # Reserve 2 de la review hermes du 04/12 : la docstring promet LF quelle que
+    # soit la fin de ligne du checkout ; la normalisation ne traitait que CRLF.
+    src = tmp_path / "gabarit.md"
+    src.write_bytes(b"a\rb\r")
+    assert g._template_bytes(src) == b"a\nb\n"
+    src.write_bytes(b"a\r\nb\r\n")
+    assert g._template_bytes(src) == b"a\nb\n"
+
+
+def test_overwritten_template_is_counted(hub, tmp_path):
+    # Reserve 3 de la review hermes du 04/12 : le rapport distingue un gabarit
+    # emis d'un gabarit qui a remplace une correction locale du contributeur.
+    out = tmp_path / "CoursIA-en"
+    first = g.generate(hub, "en", out=out)
+    assert first.templates_overwritten == 0
+    second = g.generate(hub, "en", out=out)
+    assert second.templates_overwritten == len(g.EMITTED_TEMPLATES)

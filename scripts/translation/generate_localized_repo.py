@@ -135,6 +135,8 @@ class Report:
     copied_candidates: int  # fichiers qui seraient copies (ou ont ete copies)
     copied_files: int  # fichiers effectivement copies (0 en dry-run)
     templates: List[str]  # gabarits contributeur emis a la racine (noms)
+    templates_missing: List[str]  # gabarits absents (annonces en dry-run, refus en ecriture)
+    templates_overwritten: int  # gabarits qui ont remplace un fichier deja present
     rendering_executions: int  # appels a render_notebook.render
     elapsed_seconds: float
     totals: Dict[str, int]
@@ -257,21 +259,27 @@ def iter_copied_files(repo_root: Path) -> List[Path]:
     return out
 
 
-def iter_template_files() -> List[Path]:
+def iter_template_files(strict: bool = True) -> List[Path]:
     """Gabarits contributeur du hub (fille 7) ; :class:`Refusal` si l'un manque.
 
     Un depot de langue sans instructions contributeur ne dit pas a son lecteur
     ou va une correction -- la fille 7 est une partie du depot, pas un
     supplement. Un gabarit absent fait donc refuser la generation plutot que
     produire un arbre incomplet en silence.
+
+    ``strict=False`` (dry-run) : les gabarits presents sont rendus, les absents
+    sont annonces dans le rapport. Un dry-run n'ecrit rien, donc le refus n'a
+    pas d'objet et priverait le diagnostic sur un hub qui pose ses gabarits.
     """
-    missing = [name for name in EMITTED_TEMPLATES if not (TEMPLATES_DIR / name).is_file()]
-    if missing:
+    present = [TEMPLATES_DIR / name for name in EMITTED_TEMPLATES
+               if (TEMPLATES_DIR / name).is_file()]
+    if strict and len(present) != len(EMITTED_TEMPLATES):
+        missing = [name for name in EMITTED_TEMPLATES if not (TEMPLATES_DIR / name).is_file()]
         raise Refusal(
             f"gabarit contributeur absent : {', '.join(missing)} dans {TEMPLATES_DIR}. "
             f"Un depot de langue porte les instructions de contribution (fille 7, #29530)."
         )
-    return [TEMPLATES_DIR / name for name in EMITTED_TEMPLATES]
+    return present
 
 
 def _template_bytes(src: Path) -> bytes:
@@ -282,7 +290,7 @@ def _template_bytes(src: Path) -> bytes:
     fichiers differents. Le gabarit est du texte, la normalisation est sans
     perte.
     """
-    return src.read_bytes().replace(b"\r\n", b"\n")
+    return src.read_bytes().replace(b"\r\n", b"\n").replace(b"\r", b"\n")
 
 
 # --------------------------------------------------------------------------
@@ -314,8 +322,11 @@ def generate(
     series: List[SeriesReport] = []
     executions = 0
     # Precondition verifiee AVANT le premier ecrit : un gabarit absent refuse la
-    # generation sans laisser un arbre a moitie rendu.
-    templates = iter_template_files()
+    # generation sans laisser un arbre a moitie rendu. Un dry-run n'ecrit rien :
+    # il annonce les gabarits manquants au lieu de refuser.
+    templates = iter_template_files(strict=out is not None)
+    templates_missing = [name for name in EMITTED_TEMPLATES
+                         if name not in {p.name for p in templates}]
     for csv_path in csv_paths:
         rel_csv = csv_path.relative_to(repo_root).as_posix() \
             if _is_inside(csv_path, repo_root) else csv_path.as_posix()
@@ -395,9 +406,13 @@ def generate(
 
     # Gabarits contributeur (fille 7) : ecrits a la racine, hors du repertoire
     # copie. En dry-run ils sont seulement annonces.
+    templates_overwritten = 0
     if out is not None:
         for src in templates:
-            (out / src.name).write_bytes(_template_bytes(src))
+            dst = out / src.name
+            if dst.exists():
+                templates_overwritten += 1
+            dst.write_bytes(_template_bytes(src))
 
     totals = {
         "csv": len(series),
@@ -417,6 +432,8 @@ def generate(
         perimeter_verdict="OK", csv_count=len(csv_paths),
         copied_candidates=len(copied), copied_files=copied_files,
         templates=[src.name for src in templates],
+        templates_missing=templates_missing,
+        templates_overwritten=templates_overwritten,
         rendering_executions=executions, elapsed_seconds=round(time.perf_counter() - t0, 3),
         totals=totals, series=series,
     )
@@ -437,10 +454,16 @@ def format_summary(report: Report) -> str:
         f"  fichiers copies              : {report.copied_candidates} candidats, "
         f"{report.copied_files} copies",
         f"  gabarits contributeur        : {len(report.templates)} "
-        f"({', '.join(report.templates)})",
+        f"({', '.join(report.templates) or 'aucun'})",
         f"  executions de rendu          : {report.rendering_executions}",
         f"  temps ecoule (s)             : {report.elapsed_seconds}",
     ]
+    if report.templates_missing:
+        lines.append("  gabarits absents (non emis)  : "
+                     + ", ".join(report.templates_missing))
+    if report.mode == "write" and report.templates_overwritten:
+        lines.append(f"  gabarits ecrases             : {report.templates_overwritten} "
+                     f"fichier(s) preexistant(s) remplace(s)")
     if report.mode == "dry-run":
         lines.append("  dry-run : rien n'a ete ecrit.")
     return "\n".join(lines)
