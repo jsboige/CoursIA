@@ -11,7 +11,7 @@ Le marqueur `[OVERRIDE] lane <lane>` porte DEUX actes distincts :
 L'organe lisait les deux comme un arbitrage epic-wide : une levée B.0
 verrouillait alors la surface aux autres lanes (cas d'espèce #29963 : 7 h de
 verrou sur la lane porteuse). La discrimination vit dans
-`scripts/lift_grammar.py` (`est_levee_b0`) et est câblée dans l'organe
+`scripts/coordination/lift_grammar.py` (`est_levee_b0`) et est câblée dans l'organe
 (#30137, mergée le 2026-12-03).
 
 Ce témoin **épingle la discrimination sur le corpus réel** : les 12
@@ -195,7 +195,7 @@ def test_clause_paths_garde_un_arbitrage():
 def test_la_surface_et_la_forme_priment_sur_l_auteur():
     """La discrimination est FORME + SURFACE, pas identité d'auteur.
 
-    Contrat mesuré du canon fusionné (`scripts/lift_grammar.py`) : surface PR,
+    Contrat mesuré du canon fusionné (`scripts/coordination/lift_grammar.py`) : surface PR,
     absence de clause `paths:`, phrase de levée en tête. L'AUTEUR n'en fait
     pas partie -- un `[OVERRIDE]` posté sous l'identité partagée `jsboige`,
     sur une PR, avec une phrase de levée en tête, est donc lu comme une levée
