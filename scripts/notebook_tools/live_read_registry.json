@@ -141,6 +141,12 @@
       "note": "Code 3.1 -- extraction des signatures des declarations de Shapley.lean, source de verite de la loi de Mobius ; chemin SocialChoice/06b depuis le re-lettrage T5b (#20316)"
     },
     {
+      "notebook": "MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-00-Groupe-M23-Design-Witt-Python.ipynb",
+      "cell_id": "g00c03",
+      "source": "MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/galois_lean/Galois/M23Lean4Web.lean",
+      "note": "Section 1.1 -- extraction des trois generateurs (List.formPerm) du certificat Lean, compte de ses lignes (8115) et ancrage L<n>: texte de chacune des lignes des trois definitions ; le certificat est lu comme un fichier de donnees, jamais execute ici (#29986)"
+    },
+    {
       "notebook": "MyIA.AI.Notebooks/SymbolicAI/SymPy/SymPy-08-Dialogue-Avec-Lean-Python.ipynb",
       "cell_id": "s08-p6-code",
       "source": "MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/geometry_lean/Geometry/FromFigureToEquation.lean",
