@@ -69,7 +69,8 @@ The organ runs in TWO modes (review of #22527, squash-merge convention):
   coverage    (both modes) a monotone ratchet over the whole perennial set: the
               number of documents carrying the header must not drop below
               ``--baseline`` (default = ``DEFAULT_BASELINE``, the coverage
-              measured on the tree -- 113 at the 2026-11-16, after wave 5).
+              measured on the tree -- 160 of 376 at the 2026-12-05, after
+              wave 7).
               Coverage may only grow; it is deliberately NOT required to be
               100% on day one, so the lane is adopted wave by wave and the
               floor is raised as waves land.
@@ -120,10 +121,21 @@ ARCHIVE_REL = Path("docs") / "archive"
 #   generateur, pas a la main)
 #   vague 7 docs/harness/ 1 + docs/probas/ 1 + docs/cadrage/ 1 = 3 (index et
 #   lecture croisee qui s'auto-declarent references durables)
+#   somme annoncee par les vagues                 148
+# The floor is NOT that sum: it is the MEASUREMENT on the tree. Twelve more
+# perennial documents carry the header without belonging to a wave's PR --
+# 148 + 12 = 160, measured at the 2026-12-05 on `docs/` outside `archive/`
+# and `transients/`, as the excess of each directory over the waves above:
+#   docs/reference/ 6, docs/ict/ 1, docs/genai/ 1, docs/translation/ 1,
+#   docs/audit/ 1, docs/lean/ 1, docs/ledgers/ 1
+# Directory totals on that measurement (they sum to 160): reference 90,
+# ict 21, genai 17, notebook-metadata 9, qc 8, ci 3, coordination 3,
+# translation 3, audit 1, cadrage 1, harness 1, lean 1, ledgers 1, probas 1.
 # The count is the measurement, not a claim about which PR marked what: a
 # wave's PR is one contribution among several (the permanent index #25274 and
 # #25439 also carry headers). The nit ai-01 of the 2026-11-11 asked for the
-# comment to stop carrying a stale count -- it is now the measured one.
+# comment to stop carrying a stale count -- the count and its difference from
+# the waves are now both the measured ones.
 # Raise it as perenne waves land; it is a monotone floor, never a target.
 DEFAULT_BASELINE = 160  # mesure de l'arbre apres la vague 7 (157 + 3)
 
@@ -473,8 +485,8 @@ def main(argv: list[str] | None = None) -> int:
         default=DEFAULT_BASELINE,
         help=(
             "plancher de couverture : nombre minimal de docs perennes balises "
-            "(defaut {} = premiere vague)".format(DEFAULT_BASELINE)
-        ),
+            "(defaut {} = couverture mesuree sur l'arbre, vague 7 comprise)"
+        ).format(DEFAULT_BASELINE),
     )
     parser.add_argument(
         "--base",
