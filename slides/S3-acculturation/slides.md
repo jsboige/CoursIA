@@ -499,14 +499,14 @@ layout: section
 <div class="grid grid-cols-2 gap-8 items-start">
 <div>
 
-**Agent fonde sur des buts**
+**Agent fondé sur des buts**
 
 - Passe du réactif au délibératif
 - Planifie ses actions par exploration
 
 <figure class="m-0">
-<img src="./images/romania_map_ours.png" class="w-full max-h-[220px] object-contain" alt="Carte routière simplifiée de la Roumanie : 20 villes et leurs distances en kilomètres ; le plus court chemin d'Arad à Bucharest (Arad, Sibiu, Rimnicu Vilcea, Pitesti, Bucharest ; 418 km) est tracé en bleu" />
-<figcaption class="text-xs text-slate-500 mt-1 leading-snug">Carte redessinée par <code>gen_romania_map.py</code> d'après les distances d'AIMA (chapitre 3) ; plus court chemin calculé par Dijkstra : 418 km.</figcaption>
+<img src="./images/france_map_ours.png" class="w-full max-h-[285px] object-contain" alt="Carte routière simplifiée de la France : 20 villes et 26 routes annotées de leurs distances en kilomètres ; le plus court chemin de Paris à Marseille (Paris, Dijon, Lyon, Avignon, Marseille ; 838 km) est tracé en bleu" />
+<figcaption class="text-xs text-slate-500 mt-1 leading-snug">Carte dessinée par <code>gen_france_map.py</code> : villes OpenStreetMap, distances OSRM (<span class="whitespace-nowrap">© OpenStreetMap contributors</span>, ODbL), 2026-12-05. Dijkstra = 838 km ; glouton piégé par Clermont-Ferrand = 961 km (+15 %).</figcaption>
 </figure>
 
 </div>
@@ -518,7 +518,10 @@ layout: section
 - Actions ?
 - Représentation ?
 
-<img src="./images/img_017.png" class="w-full max-h-[220px] object-contain" alt="Résolution de problèmes" />
+<figure class="m-0">
+<img src="./images/romania_map_ours.png" class="w-full max-h-[185px] object-contain" alt="Carte routière simplifiée de la Roumanie : 20 villes et 23 routes annotées de leurs distances en kilomètres ; le plus court chemin d'Arad à Bucharest (Arad, Sibiu, Rimnicu Vilcea, Pitesti, Bucharest ; 418 km) est tracé en bleu" />
+<figcaption class="text-xs text-slate-500 mt-1 leading-snug">Le cas d'école du chapitre 3 d'AIMA : même problème, autre territoire. Objectif, actions et représentation se lisent sur la carte ; plus court chemin calculé par <code>gen_romania_map.py</code> (418 km).</figcaption>
+</figure>
 
 </div>
 </div>
