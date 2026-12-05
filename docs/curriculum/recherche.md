@@ -173,8 +173,8 @@ Inférence probabiliste (Infer.NET, Pyro, PyMC), théorie de l'information inté
 | 142 | [GameTheory-18c : Banc de calibration — humour, forme…](../../MyIA.AI.Notebooks/GameTheory/GameTheory-18c-Humour-Banc-Python.ipynb) | BETA | Non |
 | 143 | [GameTheory-06l : Capstone — la sous-série Dynamics en…](../../MyIA.AI.Notebooks/GameTheory/GameTheory-06l-Capstone-Dynamics-CSharp.ipynb) | BETA | Oui |
 | 144 | [GameTheory-06l : Capstone — la sous-série Dynamics en…](../../MyIA.AI.Notebooks/GameTheory/GameTheory-06l-Capstone-Dynamics-Python.ipynb) | BETA | Oui |
-| 145 | [GameTheory-20 : Capstone — la sous-série Coalitions en…](../../MyIA.AI.Notebooks/GameTheory/GameTheory-15f-Capstone-Coalitions-CSharp.ipynb) | BETA | Oui |
-| 146 | [GameTheory-20 : Capstone — la sous-série Coalitions en…](../../MyIA.AI.Notebooks/GameTheory/GameTheory-15f-Capstone-Coalitions-Python.ipynb) | BETA | Oui |
+| 145 | [GameTheory-20 : Capstone — la sous-série Coalitions en…](../../MyIA.AI.Notebooks/GameTheory/GameTheory-15g-Capstone-Coalitions-CSharp.ipynb) | BETA | Oui |
+| 146 | [GameTheory-20 : Capstone — la sous-série Coalitions en…](../../MyIA.AI.Notebooks/GameTheory/GameTheory-15g-Capstone-Coalitions-Python.ipynb) | BETA | Oui |
 | 147 | [GameTheory-21 : Capstone — la sous-série SocialChoice…](../../MyIA.AI.Notebooks/GameTheory/GameTheory-16l-Capstone-Choix-Social-CSharp.ipynb) | BETA | Oui |
 | 148 | [GameTheory-21 : Capstone — la sous-série SocialChoice…](../../MyIA.AI.Notebooks/GameTheory/GameTheory-16l-Capstone-Choix-Social-Python.ipynb) | BETA | Oui |
 | 149 | [GameTheory-21 : Capstone — la sous-série SocialChoice…](../../MyIA.AI.Notebooks/GameTheory/GameTheory-16l-Capstone-Choix-Social-Rust.ipynb) | BETA | Oui |

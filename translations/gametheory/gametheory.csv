@@ -160636,16 +160636,16 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-18c-Humour-Banc-Python.ipynb,cdfd4f13,ma
 - **Yang, D., Lavie, A., Dyer, C., Hovy, E. (2015).** ""Humor Recognition and Humor Anchor Extraction."" *Proceedings of the 2015 Conference on Empirical Methods in Natural Language Processing (EMNLP 2015), Lisboa*, 2367-2376 (D15-1284). -- la taxonomie en trois formes (pun / sociale / topical) reprise par la decomposition en 3 formes du banc GT-18c, et l'instrument d'ancrage (anchor types) qui separe la charge humoristique entre element noyau et elements secondaires (cf TACHE 3, grille d'explication).
 - **Cattle, A. & Ma, X. (2018).** ""Recognizing Humour using Word Associations and Humour Anchor Extraction."" *Proceedings of the 27th International Conference on Computational Linguistics (COLING 2018)*, 1849-1858, ACL Anthology C18-1157. -- l'évaluation explicite de word associations (features lexicales) et l'extraction de l'anchor humoristique qui distingue la charge humoristique entre élément noyau et éléments secondaires ; le choix de features du banc GT-18c (cell[3] inst[features] : laugh/reframe/uptake/refus) s'inscrit dans cette lignée d'features textuelles/lexicales observées plutôt que sémantiques, restreignant volontairement la palette pour ne pas répliquer le piège circulaire (cf Hand 2006).
 ",,,,,,,,e5b5b2d89aedb59c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-19-Capstone-Dynamics-CSharp.ipynb,cell-000,markdown,fr,547bf9b8a33270f9,"# GameTheory-19 : Capstone — la sous-série Dynamics en une heure
+MyIA.AI.Notebooks/GameTheory/GameTheory-19-Capstone-Dynamics-CSharp.ipynb,cell-000,markdown,fr,78dc64b245002f35,"# GameTheory-19 : Capstone — la sous-série Dynamics en une heure
 
-**Navigation** : [<< 17-MultiAgent-RL](GameTheory-17-MultiAgent-RL-CSharp.ipynb) | [Index](README.md) | [Capstone 20 >>](GameTheory-15f-Capstone-Coalitions-Python.ipynb) · sous-série [Dynamics](Dynamics/README.md)
+**Navigation** : [<< 17-MultiAgent-RL](GameTheory-17-MultiAgent-RL-CSharp.ipynb) | [Index](README.md) | [Capstone 20 >>](GameTheory-15g-Capstone-Coalitions-Python.ipynb) · sous-série [Dynamics](Dynamics/README.md)
 
 **Side tracks** : ce carnet EST l'escalier vers la sous-série [Dynamics](Dynamics/README.md) — il la présente et n'en remplace aucun carnet.
 
 Ce carnet est le **capstone** de la sous-série Dynamics : comment la coopération devient **crédible** quand la menace — ou la preuve — est **dégradée**. La sous-série y répond par quatre voies : la répétition ([01](Dynamics/Dynamics-01-Jeux-Repetes-Folk-Theorem-CSharp.ipynb), [02](Dynamics/Dynamics-02-Jeux-Repetes-Lean-Python.ipynb)), la transparence des programmes ([04](Dynamics/Dynamics-04-Open-Source-Game-Theory-Python.ipynb), [07](Dynamics/Dynamics-07-Equilibres-par-Simulation-Python.ipynb), [08](Dynamics/Dynamics-08-Institutions-Transparentes-Python.ipynb)), la preuve mutuelle elle-même ([04b](Dynamics/Dynamics-04b-FairBot-Loeb-Lean.ipynb), [05](Dynamics/Dynamics-05-Agents-Bornes-Python.ipynb), [06](Dynamics/Dynamics-06-Preuves-Bornees-Cout-du-Raisonnement-Python.ipynb)) — et ce qu'il en survit quand le joueur est borné, jusqu'au LLM ([09](Dynamics/Dynamics-09-Biens-Publics-N-Personnes-Python.ipynb), [10](Dynamics/Dynamics-10-Joueur-LLM-Python.ipynb)).
 
 Trois expériences de dix minutes tracent le fil ; puis l'inventaire mesuré de ce que le lake `game_theory_lean` prouve réellement.
-",,,,,,,,547bf9b8a33270f9,,,,,,,,,,,,,,,
+",,,,,,,,78dc64b245002f35,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/GameTheory-19-Capstone-Dynamics-CSharp.ipynb,cell-001,markdown,fr,34652664b4609f92,"## 1. Ce que ce carnet suppose
 
 Chaque prérequis renvoie au carnet qui le pose :
@@ -161115,15 +161115,15 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-19-Capstone-Dynamics-CSharp.ipynb,cell-0
 
 > Carnet issu de l'EPIC #26534.
 ",,,,,,,,e707b30a997aac6c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-19-Capstone-Dynamics-Python.ipynb,4cae989c,markdown,fr,23f21ce2cf1150b5,"# GameTheory-19 : Capstone — la sous-série Dynamics en une heure
+MyIA.AI.Notebooks/GameTheory/GameTheory-19-Capstone-Dynamics-Python.ipynb,4cae989c,markdown,fr,b32b65d69c855a1c,"# GameTheory-19 : Capstone — la sous-série Dynamics en une heure
 
-**Navigation** : [<< 17-MultiAgent-RL](GameTheory-17-MultiAgent-RL-Python.ipynb) | [Index](README.md) | [Capstone 20 >>](GameTheory-15f-Capstone-Coalitions-Python.ipynb) · sous-série [Dynamics](Dynamics/README.md) | [Version C#](GameTheory-19-Capstone-Dynamics-CSharp.ipynb)
+**Navigation** : [<< 17-MultiAgent-RL](GameTheory-17-MultiAgent-RL-Python.ipynb) | [Index](README.md) | [Capstone 20 >>](GameTheory-15g-Capstone-Coalitions-Python.ipynb) · sous-série [Dynamics](Dynamics/README.md) | [Version C#](GameTheory-19-Capstone-Dynamics-CSharp.ipynb)
 
 **Side tracks** : ce carnet EST l'escalier vers la sous-série [Dynamics](Dynamics/README.md) — il la présente et n'en remplace aucun carnet.
 
 Ce carnet est le **capstone** de la sous-série Dynamics : comment la coopération devient **crédible** quand la menace — ou la preuve — est **dégradée**. La sous-série y répond par quatre voies : la répétition ([01](Dynamics/Dynamics-01-Jeux-Repetes-Folk-Theorem-Python.ipynb), [02](Dynamics/Dynamics-02-Jeux-Repetes-Lean-Python.ipynb)), la transparence des programmes ([04](Dynamics/Dynamics-04-Open-Source-Game-Theory-Python.ipynb), [07](Dynamics/Dynamics-07-Equilibres-par-Simulation-Python.ipynb), [08](Dynamics/Dynamics-08-Institutions-Transparentes-Python.ipynb)), la preuve mutuelle elle-même ([04b](Dynamics/Dynamics-04b-FairBot-Loeb-Lean.ipynb), [05](Dynamics/Dynamics-05-Agents-Bornes-Python.ipynb), [06](Dynamics/Dynamics-06-Preuves-Bornees-Cout-du-Raisonnement-Python.ipynb)) — et ce qu'il en survit quand le joueur est borné, jusqu'au LLM ([09](Dynamics/Dynamics-09-Biens-Publics-N-Personnes-Python.ipynb), [10](Dynamics/Dynamics-10-Joueur-LLM-Python.ipynb)).
 
-Trois expériences de dix minutes tracent le fil ; puis l'inventaire mesuré de ce que le lake `game_theory_lean` prouve réellement.",,,,,,,,23f21ce2cf1150b5,,,,,,,,,,,,,,,
+Trois expériences de dix minutes tracent le fil ; puis l'inventaire mesuré de ce que le lake `game_theory_lean` prouve réellement.",,,,,,,,b32b65d69c855a1c,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/GameTheory-19-Capstone-Dynamics-Python.ipynb,69faf444,markdown,fr,0dedac2f241d5745,"## 1. Ce que ce carnet suppose
 
 Chaque prérequis renvoie au carnet qui le pose :
@@ -161449,13 +161449,13 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-19-Capstone-Dynamics-Python.ipynb,7aab95
 - **Prouvé vs mesuré** : le lake porte 4 sorry distincts, tous localisés et documentés ; les grilles Python mesurent des issues calculées, jamais des équilibres (Dynamics-07).
 
 **Poursuivre** : [Capstone 21 — Choix social](GameTheory-16l-Capstone-Choix-Social-Python.ipynb) · sous-série [Dynamics](Dynamics/README.md) · [Index](README.md)",,,,,,,,7b03d117229bc053,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15f-Capstone-Coalitions-CSharp.ipynb,gt20cs-00,markdown,fr,384b600eeec484b3,"# GameTheory-20 : Capstone — la sous-série Coalitions en une heure
+MyIA.AI.Notebooks/GameTheory/GameTheory-15g-Capstone-Coalitions-CSharp.ipynb,gt20cs-00,markdown,fr,e3581b46a2fcc083,"# GameTheory-20 : Capstone — la sous-série Coalitions en une heure
 
 **Série** : GameTheory — jumeau C# du carnet Python
-**Source du portage** : [GameTheory-15f-Capstone-Coalitions-Python.ipynb](GameTheory-15f-Capstone-Coalitions-Python.ipynb)
+**Source du portage** : [GameTheory-15g-Capstone-Coalitions-Python.ipynb](GameTheory-15g-Capstone-Coalitions-Python.ipynb)
 **Kernel** : `.net-csharp` (BCL seule, aucun NuGet) — mêmes témoins recalculés : Banzhaf, cycles et chaînes altruistes, Kuhn-Munkres et son certificat dual, inventaire du lake Lean
 
-**Navigation** : [<< 17-MultiAgent-RL](GameTheory-17-MultiAgent-RL-Python.ipynb) | [Index](README.md) | [Capstone 21 >>](GameTheory-16l-Capstone-Choix-Social-Python.ipynb) · sous-série [Coalitions](Coalitions/README.md) | [Version Python](GameTheory-15f-Capstone-Coalitions-Python.ipynb)
+**Navigation** : [<< 17-MultiAgent-RL](GameTheory-17-MultiAgent-RL-Python.ipynb) | [Index](README.md) | [Capstone 21 >>](GameTheory-16l-Capstone-Choix-Social-Python.ipynb) · sous-série [Coalitions](Coalitions/README.md) | [Version Python](GameTheory-15g-Capstone-Coalitions-Python.ipynb)
 
 **Side tracks** : ce carnet EST l'escalier vers la sous-série [Coalitions](Coalitions/README.md) — il la présente et n'en remplace aucun carnet.
 
@@ -161466,8 +161466,8 @@ Il suppose lu le parcours principal de la série (théorie des jeux non-coopéra
 ## Le fil en une phrase
 
 Poids n'est pas pouvoir ; une coalition ne vaut pas son poids mais ce que ses membres pivots peuvent obtenir ; et la valeur d'une coalition se décline en **garanties de force croissante** : mesurée (simulation), prouvée (certificat vérifiable), ou démontrée (théorème formel).
-",,,,,,,,384b600eeec484b3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15f-Capstone-Coalitions-CSharp.ipynb,gt20cs-01,markdown,fr,f0a25ab544b3fe25,"## 1. Ce que la sous-série démontre
+",,,,,,,,e3581b46a2fcc083,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/GameTheory-15g-Capstone-Coalitions-CSharp.ipynb,gt20cs-01,markdown,fr,f0a25ab544b3fe25,"## 1. Ce que la sous-série démontre
 
 | Carnet | Ce qu'il démontre | Niveau de garantie |
 |---|---|---|
@@ -161478,7 +161478,7 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-15f-Capstone-Coalitions-CSharp.ipynb,gt2
 | [Coalitions-05 — Lean Affectation](Coalitions/Coalitions-05-Lean-Affectation-Lean.ipynb) | le lake `assignment_lean` par son certificat : quatre modules, valeur d'une affectation, ce que la preuve garantit | preuve **formelle** (théorème machine-vérifié) |
 
 Le fil que la sous-série tisse : une même question — combien vaut coopérer — reçoit des réponses de force croissante. Le capstone fait tenir trois de ces niveaux dans la même fenêtre d'expérience.",,,,,,,,f0a25ab544b3fe25,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15f-Capstone-Coalitions-CSharp.ipynb,gt20cs-02,markdown,fr,a591732da310a258,"## 2. Ce que ce notebook suppose
+MyIA.AI.Notebooks/GameTheory/GameTheory-15g-Capstone-Coalitions-CSharp.ipynb,gt20cs-02,markdown,fr,a591732da310a258,"## 2. Ce que ce notebook suppose
 
 - **Un jeu coopératif pondéré** : des joueurs dotés de poids, un quota, des coalitions gagnantes — posé par [Coalitions-01](Coalitions/Coalitions-01-Pouvoir-Coalitionnel-SMT-Python.ipynb), dont nous reprenons le noyau tel quel.
 - **Un graphe de compatibilité dirigé** entre paires donneur-receveur — posé par [Coalitions-03](Coalitions/Coalitions-03-Echange-de-Reins-Lean-Python.ipynb).
@@ -161487,7 +161487,7 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-15f-Capstone-Coalitions-CSharp.ipynb,gt2
 
 Aucun prérequis hors la série : la **BCL .NET suffit** — aucun paquet NuGet, aucune dépendance externe, aucun service en ligne. Le carnet s'exécute de bout en bout, exercices non complétés compris.
 ",,,,,,,,a591732da310a258,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15f-Capstone-Coalitions-CSharp.ipynb,gt20cs-03,code,fr,7eeeaf47c98e6cd4,"using System;
+MyIA.AI.Notebooks/GameTheory/GameTheory-15g-Capstone-Coalitions-CSharp.ipynb,gt20cs-03,code,fr,7eeeaf47c98e6cd4,"using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -161579,12 +161579,12 @@ public static class Table
     }
 }
 ",,,,,,,,7eeeaf47c98e6cd4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15f-Capstone-Coalitions-CSharp.ipynb,gt20cs-04,markdown,fr,9e5e81b80888de0d,"## 3. Expérience 1 — Le président pénalisé
+MyIA.AI.Notebooks/GameTheory/GameTheory-15g-Capstone-Coalitions-CSharp.ipynb,gt20cs-04,markdown,fr,9e5e81b80888de0d,"## 3. Expérience 1 — Le président pénalisé
 
 *Ancrée dans [Coalitions-01](Coalitions/Coalitions-01-Pouvoir-Coalitionnel-SMT-Python.ipynb), dont nous reprenons le noyau en place.*
 
 Un président détient le plus gros poids d'une assemblée. La question contrefactuelle de Coalitions-01 : si son parti obtient **un vote de quota de plus** à faire adopter, que devient son pouvoir réel ? L'indice de Banzhaf compte pour chaque joueur les coalitions où son adhésion fait basculer la victoire — les *swings* — et normalise. C'est la garantie de niveau 1 : une énumération exacte, vérifiable par le SMT de 01 en seconde voie.",,,,,,,,9e5e81b80888de0d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15f-Capstone-Coalitions-CSharp.ipynb,gt20cs-05,code,fr,9f45b68510603672,"// Noyau repris de Coalitions-01 (VotingGame), compacte pour le capstone.
+MyIA.AI.Notebooks/GameTheory/GameTheory-15g-Capstone-Coalitions-CSharp.ipynb,gt20cs-05,code,fr,9f45b68510603672,"// Noyau repris de Coalitions-01 (VotingGame), compacte pour le capstone.
 var president = new VotingGame(new int[] { 3, 2, 1 }, 4, new string[] { ""President"", ""B"", ""C"" });
 Console.WriteLine(""Jeu de depart [4; 3, 2, 1] — coalitions gagnantes minimales :"");
 
@@ -161708,7 +161708,7 @@ public static class Noyau01
     }
 }
 ",,,,,,,,9f45b68510603672,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15f-Capstone-Coalitions-CSharp.ipynb,gt20cs-06,code,fr,1f4b9586d6f72625,"// L'experience : un seul vote de quota de plus (4 -> 5), memes poids.
+MyIA.AI.Notebooks/GameTheory/GameTheory-15g-Capstone-Coalitions-CSharp.ipynb,gt20cs-06,code,fr,1f4b9586d6f72625,"// L'experience : un seul vote de quota de plus (4 -> 5), memes poids.
 var avant = new VotingGame(new int[] { 3, 2, 1 }, 4, new string[] { ""President"", ""B"", ""C"" });
 var apres = new VotingGame(new int[] { 3, 2, 1 }, 5, new string[] { ""President"", ""B"", ""C"" });
 
@@ -161741,7 +161741,7 @@ if (lignes[0][0] != ""3"" || lignes[0][1] != ""3"") throw new Exception(""poids 
 if (lignes[3][0] != ""0.6"" || lignes[3][1] != ""0.5"") throw new Exception(""banzhaf President : "" + string.Join("","", lignes[3]));
 if (lignes[6][0] != ""False"" || lignes[6][1] != ""True"") throw new Exception(""C nul : "" + string.Join("","", lignes[6]));
 ",,,,,,,,1f4b9586d6f72625,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15f-Capstone-Coalitions-CSharp.ipynb,gt20cs-07,markdown,fr,f05284833398122b,"### Lecture du résultat — un vote de quota, trois destins
+MyIA.AI.Notebooks/GameTheory/GameTheory-15g-Capstone-Coalitions-CSharp.ipynb,gt20cs-07,markdown,fr,f05284833398122b,"### Lecture du résultat — un vote de quota, trois destins
 
 La mesure ci-dessus est celle de Coalitions-01, resserrée sur un seul levier. Au quota 4, le président (poids 3, soit 50 % de l'assemblée) domine : son Banzhaf vaut 0,6 contre 0,2 pour chacun des autres. Au quota 5, **un seul vote de plus à réunir** :
 
@@ -161750,14 +161750,14 @@ La mesure ci-dessus est celle de Coalitions-01, resserrée sur un seul levier. A
 - C tombe à **0,0** et devient nul (`is_dummy` vrai) : son poids existe, son pouvoir a disparu.
 
 C'est le cœur de « poids n'est pas pouvoir » : la valeur d'un membre d'une coalition ne se lit pas dans son poids mais dans ses **swings** — les situations où son adhésion bascule la coalition. Coalitions-01 pousse cette énumération jusqu'à la garantie SMT (`UNSAT`/`SAT` sur les jeux croisés) ; le capstone s'arrête à l'indice exact, et renvoie au carnet source pour la seconde voie.",,,,,,,,f05284833398122b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15f-Capstone-Coalitions-CSharp.ipynb,gt20cs-08,markdown,fr,dd9b55c42b38da88,"## 4. Expérience 2 — Cycle contre chaîne
+MyIA.AI.Notebooks/GameTheory/GameTheory-15g-Capstone-Coalitions-CSharp.ipynb,gt20cs-08,markdown,fr,dd9b55c42b38da88,"## 4. Expérience 2 — Cycle contre chaîne
 
 *Ancrée dans [Coalitions-03](Coalitions/Coalitions-03-Echange-de-Reins-Lean-Python.ipynb), dont nous reprenons la construction du graphe.*
 
 L'échange de reins est l'institution réelle de la sous-série : des paires donneur-receveur incompatibles entre elles cherchent un échange. Deux mécanismes s'affrontent : les **cycles** entre paires (chacune donne à la suivante, la boucle se referme) et les **chaînes** amorcées par un donneur altruiste (la chaîne peut s'arrêter sans refermer de boucle — un donneur « terminal » peut donner à la liste d'attente). La question de 03 : que change un altruiste, en cardinalité **et** en équité ? C'est la garantie de niveau 2 : une institution avec les contraintes du monde, où la couverture se mesure, ne se démontre pas.
 
 Le paramètre qui décide est le **groupe du donneur altruiste** : il détermine quelles paires il peut atteindre, et donc ce que la chaîne ajoute réellement aux cycles — la cellule de mesure le fait varier sur la même instance.",,,,,,,,dd9b55c42b38da88,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15f-Capstone-Coalitions-CSharp.ipynb,gt20cs-09,code,fr,961892d9597138be,"// Noyau repris de Coalitions-03 : graphe de compatibilite, cycles, chaines altruistes.
+MyIA.AI.Notebooks/GameTheory/GameTheory-15g-Capstone-Coalitions-CSharp.ipynb,gt20cs-09,code,fr,961892d9597138be,"// Noyau repris de Coalitions-03 : graphe de compatibilite, cycles, chaines altruistes.
 // Instance fixee (meme semence que 03, reproductible) : le generateur ci-dessous
 // reproduit le flux de random.Random(12240) de CPython terme a terme, donc les
 // six paires mesurees sont celles du carnet Python.
@@ -162075,7 +162075,7 @@ public static class Noyau03
     public static string Tuple(string id) => ""('"" + id.Substring(0, 1) + ""', "" + id.Substring(1) + "")"";
 }
 ",,,,,,,,961892d9597138be,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15f-Capstone-Coalitions-CSharp.ipynb,gt20cs-10,code,fr,707e122249ba28c7,"// La mesure : les cycles d'abord, puis la chaine sur le graphe RESIDUEL.
+MyIA.AI.Notebooks/GameTheory/GameTheory-15g-Capstone-Coalitions-CSharp.ipynb,gt20cs-10,code,fr,707e122249ba28c7,"// La mesure : les cycles d'abord, puis la chaine sur le graphe RESIDUEL.
 // Le groupe du donneur altruiste est le seul parametre qui varie.
 foreach (var groupe in groupes)
 {
@@ -162105,7 +162105,7 @@ foreach (var groupe in groupes)
 }
 if (plan.servies.Count != 6) throw new Exception(""couverture du plan retenu : "" + plan.servies.Count);
 ",,,,,,,,707e122249ba28c7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15f-Capstone-Coalitions-CSharp.ipynb,gt20cs-11,markdown,fr,2a5bb21883e185af,"### Lecture du résultat — ce que la chaîne déverrouille, et à quelle condition
+MyIA.AI.Notebooks/GameTheory/GameTheory-15g-Capstone-Coalitions-CSharp.ipynb,gt20cs-11,markdown,fr,2a5bb21883e185af,"### Lecture du résultat — ce que la chaîne déverrouille, et à quelle condition
 
 La couverture par cycles seuls plafonne à **4/6** : deux boucles de deux paires (P0↔P2 et P1↔P3). Aucune boucle ne peut accueillir P4 — son receveur AB ne matche que les donneurs de P1 et P3, déjà engagés — ni P5, dont le receveur B n'est atteignable que par les donneurs de P0 et P2, eux aussi engagés.
 
@@ -162114,12 +162114,12 @@ La chaîne ne se mesure pas sur le graphe complet. Un donneur ne donne qu'une fo
 Ce que la chaîne déverrouille est donc une **liberté conditionnelle** : elle peut terminer sans refermer de boucle — le donneur de la dernière paire donne à la liste d'attente — mais cette liberté ne sert à rien si le groupe de l'altruiste n'atteint qu'une paire déjà engagée par les cycles. Sur cette instance, P5 n'est débloquée que par un altruiste `B`, et c'est alors P4 qui suit dans la même chaîne : un seul donneur altruiste, deux paires gagnées.
 
 Le prix se lit dans cette dépendance : un donneur altruiste est rare, et son groupe décide de qui il débloque. La question d'arbitrage cardinalité/équité — quelles paires sacrifie-t-on quand la pool est trop petite — est celle de Coalitions-03, tranchée là-bas par le front de Pareto.",,,,,,,,2a5bb21883e185af,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15f-Capstone-Coalitions-CSharp.ipynb,gt20cs-12,markdown,fr,1b8cb19adb29bc72,"## 5. Expérience 3 — L'heuristique, l'optimum, le certificat
+MyIA.AI.Notebooks/GameTheory/GameTheory-15g-Capstone-Coalitions-CSharp.ipynb,gt20cs-12,markdown,fr,1b8cb19adb29bc72,"## 5. Expérience 3 — L'heuristique, l'optimum, le certificat
 
 *Ancrée dans [Coalitions-04](Coalitions/Coalitions-04-Munkres-Affectation-Python.ipynb) (dont l'algorithme est repris intégralement) et [Coalitions-05](Coalitions/Coalitions-05-Lean-Affectation-Lean.ipynb) (dont le lake fournit le certificat).*
 
 Trois réponses à « quelle est la meilleure affectation de n agents sur n tâches » : l'**heuristique** gloutonne (rapide, sans garantie), l'**optimum** de Kuhn-Munkres (garanti par le couple dual), et le **théorème** du lake (la garantie elle-même devient un objet machine-vérifié). Nous mettons les trois sur le **même objet** : une matrice 3×3, puis une série de matrices aléatoires seedées.",,,,,,,,1b8cb19adb29bc72,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15f-Capstone-Coalitions-CSharp.ipynb,gt20cs-13,code,fr,01c86d4836523bcf,"// Kuhn-Munkres repris INTEGRALEMENT de Coalitions-04 (methode hongroise pedagogique,
+MyIA.AI.Notebooks/GameTheory/GameTheory-15g-Capstone-Coalitions-CSharp.ipynb,gt20cs-13,code,fr,01c86d4836523bcf,"// Kuhn-Munkres repris INTEGRALEMENT de Coalitions-04 (methode hongroise pedagogique,
 // arithmetique entiere exacte, chaque iteration construit une fois l'arbre hongrois).
 var C3 = new long[3, 3] { { 4, 1, 3 }, { 2, 0, 5 }, { 3, 2, 2 } };
 var resultat = Noyau04.KuhnMunkres(C3);
@@ -162229,7 +162229,7 @@ public static class Noyau04
     }
 }
 ",,,,,,,,01c86d4836523bcf,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15f-Capstone-Coalitions-CSharp.ipynb,gt20cs-14,code,fr,5799667cdec3989d,"// L'ecart systematique : 500 matrices aleatoires seedees, 4x4.
+MyIA.AI.Notebooks/GameTheory/GameTheory-15g-Capstone-Coalitions-CSharp.ipynb,gt20cs-14,code,fr,5799667cdec3989d,"// L'ecart systematique : 500 matrices aleatoires seedees, 4x4.
 // Attention : le flux de NumPy (PCG64) n'est pas reproductible en C#, on utilise
 // donc System.Random(2026) -- l'ecart mesure est sur la meme experience (500
 // matrices 4x4, memes bornes), pas sur le meme tir. La divergence de tirage est
@@ -162254,7 +162254,7 @@ Console.WriteLine(""  ecart max : "" + ecarts.Max() + "" | matrices ou le glouto
 if (ecarts.Any(e => e < 0)) throw new Exception(""ecart negatif : le glouton aurait batu l'optimum"");
 if (ecarts.Max() > 60) throw new Exception(""ecart max hors bornes attendues : "" + ecarts.Max());
 ",,,,,,,,5799667cdec3989d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15f-Capstone-Coalitions-CSharp.ipynb,gt20cs-15,code,fr,35005273b7343ed7,"// Le CERTIFICAT : pourquoi croire Munkres ? Le couple dual rendu par l'algorithme.
+MyIA.AI.Notebooks/GameTheory/GameTheory-15g-Capstone-Coalitions-CSharp.ipynb,gt20cs-15,code,fr,35005273b7343ed7,"// Le CERTIFICAT : pourquoi croire Munkres ? Le couple dual rendu par l'algorithme.
 // Realisabilite duale : u_i + v_j <= c_ij partout ; valeur duale = somme(u) + somme(v).
 // Si valeur duale = valeur primaire, l'ecart de dualite est nul : optimalite, le
 // schema EXACT du theoreme Assignment.optimality_of_zero_gap du lake (Coalitions-05).
@@ -162285,14 +162285,14 @@ if (File.Exists(racineLake))
 if (!dualOk) throw new Exception(""realisabilite duale rompue"");
 if (resultat.valeur != dualVal) throw new Exception(""ecart de dualite non nul : "" + (resultat.valeur - dualVal));
 ",,,,,,,,35005273b7343ed7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15f-Capstone-Coalitions-CSharp.ipynb,gt20cs-16,markdown,fr,dc4847657327a139,"### Lecture du résultat — trois garanties sur un seul objet
+MyIA.AI.Notebooks/GameTheory/GameTheory-15g-Capstone-Coalitions-CSharp.ipynb,gt20cs-16,markdown,fr,dc4847657327a139,"### Lecture du résultat — trois garanties sur un seul objet
 
 Sur C3, le glouton tombe sur l'optimum par chance (écart 0) — c'est possible, jamais garanti : la loterie se mesure sur les 500 matrices seedées, où le glouton n'est optimal que **208 fois sur 500**, avec un écart moyen de **4,604** et un pire cas à **26**. (Le tirage C# passe par `System.Random(2026)` : ce n'est pas le flux de NumPy, donc ces nombres diffèrent de ceux du jumeau Python — même expérience, valeurs distinctes.) Munkres, lui, **rend la preuve avec le résultat** : le couple `(u, v)` est réalisable (`u_i + v_j <= c_ij`, vérifié ci-dessus en une ligne), et sa somme égale la valeur de l'affectation — écart de dualité nul, donc optimalité, par le théorème de dualité faible que le lake `assignment_lean` énonce (`Assignment.weak_duality`) et dont `Assignment.optimality_of_zero_gap` fait le critère. C'est le saut de garantie : le glouton *affirme*, Munkres *certifie*, le lake *démontre le certificat*. L'inventaire complet du lake fait l'objet de la section suivante.
 ",,,,,,,,dc4847657327a139,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15f-Capstone-Coalitions-CSharp.ipynb,gt20cs-17,markdown,fr,d7a7b4479dd0eea2,"## 6. Ce que le lake Lean prouve — inventaire mesuré
+MyIA.AI.Notebooks/GameTheory/GameTheory-15g-Capstone-Coalitions-CSharp.ipynb,gt20cs-17,markdown,fr,d7a7b4479dd0eea2,"## 6. Ce que le lake Lean prouve — inventaire mesuré
 
 Le lake `assignment_lean` vit sous `MyIA.AI.Notebooks/GameTheory/assignment_lean/`. Nous l'inventorions **par lecture directe de ses sources** (le pattern de Coalitions-03 et 05) : modules, théorèmes, définitions, `sorry`. Le lake n'est jamais invoqué ici — sa preuve de build vit dans la CI de Coalitions-05.",,,,,,,,d7a7b4479dd0eea2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15f-Capstone-Coalitions-CSharp.ipynb,gt20cs-18,code,fr,9ad1d28d4f364b32,"// Inventaire par lecture directe des sources (pattern Coalitions-03/05, sans lake).
+MyIA.AI.Notebooks/GameTheory/GameTheory-15g-Capstone-Coalitions-CSharp.ipynb,gt20cs-18,code,fr,9ad1d28d4f364b32,"// Inventaire par lecture directe des sources (pattern Coalitions-03/05, sans lake).
 var lake = Path.Combine(racine.FullName, ""MyIA.AI.Notebooks"", ""GameTheory"", ""assignment_lean"", ""Assignment"");
 var lignesInventaire = new List<string[]>();
 int totalThm = 0, totalDef = 0, totalSorry = 0;
@@ -162320,10 +162320,10 @@ Console.WriteLine($""Totaux FR : {totalThm} theoremes, {totalDef} definitions, {
 if (totalThm != 9 || totalDef != 7 || totalSorry != 0 || jumeauxEn != 5)
     throw new Exception($""inventaire inattendu : {totalThm}/{totalDef}/{totalSorry}, jumeaux {jumeauxEn}"");
 ",,,,,,,,9ad1d28d4f364b32,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15f-Capstone-Coalitions-CSharp.ipynb,gt20cs-19,markdown,fr,dde25d9ca755e6b0,"### Lecture de l'inventaire — la colonne vertébrale de la garantie
+MyIA.AI.Notebooks/GameTheory/GameTheory-15g-Capstone-Coalitions-CSharp.ipynb,gt20cs-19,markdown,fr,dde25d9ca755e6b0,"### Lecture de l'inventaire — la colonne vertébrale de la garantie
 
 L'inventaire mesuré ci-dessus donne la structure de la preuve : les **définitions** posent les objets (`Assignment.value`, la valeur d'une affectation ; `DualFeasible`, la réalisabilité duale), les **théorèmes** enchaînent les garanties — `weak_duality` (toute affectation vaut au plus tout dual réalisable), `optimality_of_zero_gap` (écart nul = optimalité : le critère invoqué à l'expérience 3), `kuhn_munkres_correct` (l'algorithme lui-même, prouvé) — et la colonne `sorry` à **zéro** dit qu'aucune maille n'est laissée en trémie : ce qui est énoncé est démontré. Chaque module FR a son jumeau `_en` byte-identique hors commentaires (la convention i18n du lac). C'est le niveau de garantie terminal : pas « l'algorithme est correct » affirmé, mais **démontré par un noyau qui ne croit que ce qu'il vérifie** — et ce noyau, c'est la CI de [Coalitions-05](Coalitions/Coalitions-05-Lean-Affectation-Lean.ipynb) qui le relit à chaque changement.",,,,,,,,dde25d9ca755e6b0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15f-Capstone-Coalitions-CSharp.ipynb,gt20cs-20,markdown,fr,b95a14f8f0d5beec,"## 7. Par où y entrer
+MyIA.AI.Notebooks/GameTheory/GameTheory-15g-Capstone-Coalitions-CSharp.ipynb,gt20cs-20,markdown,fr,b95a14f8f0d5beec,"## 7. Par où y entrer
 
 Trois parcours dans la sous-série, selon le temps et la question :
 
@@ -162334,7 +162334,7 @@ Trois parcours dans la sous-série, selon le temps et la question :
 ## 8. Exercices
 
 Trois exercices non résolus, un par palier de garantie. Les stubs s'exécutent sans erreur ; à vous de les remplir.",,,,,,,,b95a14f8f0d5beec,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15f-Capstone-Coalitions-CSharp.ipynb,gt20cs-21,code,fr,4604887f703b1863,"// Exercice 1 (suite directe de 01, exercice 2) : le jeu de rupture.
+MyIA.AI.Notebooks/GameTheory/GameTheory-15g-Capstone-Coalitions-CSharp.ipynb,gt20cs-21,code,fr,4604887f703b1863,"// Exercice 1 (suite directe de 01, exercice 2) : le jeu de rupture.
 // Un jeu ou un joueur de poids MINIMAL detient un pouvoir de veto mesurable.
 // TODO etudiant :
 // Etape 1 : construire un VotingGame de la forme [q; 1, 1, 1, 1, w] ou le petit
@@ -162352,7 +162352,7 @@ void JeuDeRupture()
 
 JeuDeRupture();
 ",,,,,,,,4604887f703b1863,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15f-Capstone-Coalitions-CSharp.ipynb,gt20cs-22,code,fr,ad49cc14b39bdaf4,"// Exercice 2 (a partir de 02) : le budget de l'apprenant.
+MyIA.AI.Notebooks/GameTheory/GameTheory-15g-Capstone-Coalitions-CSharp.ipynb,gt20cs-22,code,fr,ad49cc14b39bdaf4,"// Exercice 2 (a partir de 02) : le budget de l'apprenant.
 // EXP3 garantit un regret en racine(T) ; que reste-t-il avec un budget d'essais borne ?
 // TODO etudiant :
 // Etape 1 : relire la boucle EXP3 de Coalitions-02 (section bench).
@@ -162369,7 +162369,7 @@ void RegretBudget()
 
 RegretBudget();
 ",,,,,,,,ad49cc14b39bdaf4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15f-Capstone-Coalitions-CSharp.ipynb,gt20cs-23,code,fr,1adf4d18324865b6,"// Exercice 3 (04/05) : l'instance ou le glouton egale Munkres — et pourquoi le certificat reste du.
+MyIA.AI.Notebooks/GameTheory/GameTheory-15g-Capstone-Coalitions-CSharp.ipynb,gt20cs-23,code,fr,1adf4d18324865b6,"// Exercice 3 (04/05) : l'instance ou le glouton egale Munkres — et pourquoi le certificat reste du.
 // TODO etudiant :
 // Etape 1 : reprendre la boucle de l'experience 3 et isoler les matrices 3x3 OU le
 //           glouton est optimal (ecart nul) — il en existe (mesure ci-dessus).
@@ -162387,7 +162387,7 @@ void GloutonOptimalInstance()
 
 GloutonOptimalInstance();
 ",,,,,,,,1adf4d18324865b6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15f-Capstone-Coalitions-CSharp.ipynb,gt20cs-24,markdown,fr,a94e1509bd8eb0e6,"## À retenir
+MyIA.AI.Notebooks/GameTheory/GameTheory-15g-Capstone-Coalitions-CSharp.ipynb,gt20cs-24,markdown,fr,a94e1509bd8eb0e6,"## À retenir
 
 La sous-série Coalitions répond à « combien vaut une coalition » par une **échelle de garanties**, et le capstone a fait monter trois de ses barreaux sur les mêmes objets :
 
@@ -162396,11 +162396,11 @@ La sous-série Coalitions répond à « combien vaut une coalition » par une **
 3. **Certifié, démontré** — le glouton mesure, Munkres certifie (`u_i + v_j <= c_ij` + écart nul), le lake démontre le critère du certificat, sans un `sorry` ([04](Coalitions/Coalitions-04-Munkres-Affectation-Python.ipynb), [05](Coalitions/Coalitions-05-Lean-Affectation-Lean.ipynb)).
 
 Et entre les deux, [02](Coalitions/Coalitions-02-Assistance-Games-Python.ipynb) rappelle que la coopération a aussi un prix temporel : la borne no-regret est le niveau de garantie de l'apprenant qui n'a pas d'oracle. Cinq carnets, une échelle : chaque fois que la question « est-ce prouvé ? » se pose, la sous-série a un barreau à offrir.",,,,,,,,a94e1509bd8eb0e6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15f-Capstone-Coalitions-Python.ipynb,3dac334f,markdown,fr,384dc966172f365d,"# GameTheory-20 : Capstone — la sous-série Coalitions en une heure
+MyIA.AI.Notebooks/GameTheory/GameTheory-15g-Capstone-Coalitions-Python.ipynb,3dac334f,markdown,fr,48fd4a4d4787137c,"# GameTheory-20 : Capstone — la sous-série Coalitions en une heure
 
-**Navigation** : [<< 17-MultiAgent-RL](GameTheory-17-MultiAgent-RL-Python.ipynb) | [Index](README.md) | [Capstone 21 >>](GameTheory-16l-Capstone-Choix-Social-Python.ipynb) · sous-série [Coalitions](Coalitions/README.md) | [Version C#](GameTheory-15f-Capstone-Coalitions-CSharp.ipynb)
+**Navigation** : [<< 17-MultiAgent-RL](GameTheory-17-MultiAgent-RL-Python.ipynb) | [Index](README.md) | [Capstone 21 >>](GameTheory-16l-Capstone-Choix-Social-Python.ipynb) · sous-série [Coalitions](Coalitions/README.md) | [Version C#](GameTheory-15g-Capstone-Coalitions-CSharp.ipynb)
 
-> **Version C#** : [GameTheory-15f-Capstone-Coalitions-CSharp](GameTheory-15f-Capstone-Coalitions-CSharp.ipynb) — le portage .NET de ce carnet (BCL seule, les mêmes témoins recalculés).
+> **Version C#** : [GameTheory-15g-Capstone-Coalitions-CSharp](GameTheory-15g-Capstone-Coalitions-CSharp.ipynb) — le portage .NET de ce carnet (BCL seule, les mêmes témoins recalculés).
 
 **Side tracks** : ce carnet EST l'escalier vers la sous-série [Coalitions](Coalitions/README.md) — il la présente et n'en remplace aucun carnet.
 
@@ -162410,8 +162410,8 @@ Il suppose lu le parcours principal de la série (théorie des jeux non-coopéra
 
 ## Le fil en une phrase
 
-Poids n'est pas pouvoir ; une coalition ne vaut pas son poids mais ce que ses membres pivots peuvent obtenir ; et la valeur d'une coalition se décline en **garanties de force croissante** : mesurée (simulation), prouvée (certificat vérifiable), ou démontrée (théorème formel).",,,,,,,,384dc966172f365d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15f-Capstone-Coalitions-Python.ipynb,c1135b36,markdown,fr,f0a25ab544b3fe25,"## 1. Ce que la sous-série démontre
+Poids n'est pas pouvoir ; une coalition ne vaut pas son poids mais ce que ses membres pivots peuvent obtenir ; et la valeur d'une coalition se décline en **garanties de force croissante** : mesurée (simulation), prouvée (certificat vérifiable), ou démontrée (théorème formel).",,,,,,,,48fd4a4d4787137c,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/GameTheory-15g-Capstone-Coalitions-Python.ipynb,c1135b36,markdown,fr,f0a25ab544b3fe25,"## 1. Ce que la sous-série démontre
 
 | Carnet | Ce qu'il démontre | Niveau de garantie |
 |---|---|---|
@@ -162422,7 +162422,7 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-15f-Capstone-Coalitions-Python.ipynb,c11
 | [Coalitions-05 — Lean Affectation](Coalitions/Coalitions-05-Lean-Affectation-Lean.ipynb) | le lake `assignment_lean` par son certificat : quatre modules, valeur d'une affectation, ce que la preuve garantit | preuve **formelle** (théorème machine-vérifié) |
 
 Le fil que la sous-série tisse : une même question — combien vaut coopérer — reçoit des réponses de force croissante. Le capstone fait tenir trois de ces niveaux dans la même fenêtre d'expérience.",,,,,,,,f0a25ab544b3fe25,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15f-Capstone-Coalitions-Python.ipynb,40cc6dd7,markdown,fr,b0a88bf891b55178,"## 2. Ce que ce notebook suppose
+MyIA.AI.Notebooks/GameTheory/GameTheory-15g-Capstone-Coalitions-Python.ipynb,40cc6dd7,markdown,fr,b0a88bf891b55178,"## 2. Ce que ce notebook suppose
 
 - **Un jeu coopératif pondéré** : des joueurs dotés de poids, un quota, des coalitions gagnantes — posé par [Coalitions-01](Coalitions/Coalitions-01-Pouvoir-Coalitionnel-SMT-Python.ipynb), dont nous reprenons le noyau tel quel.
 - **Un graphe de compatibilité dirigé** entre paires donneur-receveur — posé par [Coalitions-03](Coalitions/Coalitions-03-Echange-de-Reins-Lean-Python.ipynb).
@@ -162430,7 +162430,7 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-15f-Capstone-Coalitions-Python.ipynb,40c
 - Les sorties du lake `assignment_lean` sont **lues** (noms des théorèmes, structure des modules), jamais ré-exécutées ici : la preuve de build vit dans [Coalitions-05](Coalitions/Coalitions-05-Lean-Affectation-Lean.ipynb) et sa CI.
 
 Aucun prérequis hors la série : numpy, pandas, networkx et itertools suffisent.",,,,,,,,b0a88bf891b55178,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15f-Capstone-Coalitions-Python.ipynb,d8f9a208,code,fr,ed973d381f23e539,"from dataclasses import dataclass
+MyIA.AI.Notebooks/GameTheory/GameTheory-15g-Capstone-Coalitions-Python.ipynb,d8f9a208,code,fr,ed973d381f23e539,"from dataclasses import dataclass
 from itertools import combinations
 from math import factorial
 from pathlib import Path
@@ -162453,12 +162453,12 @@ def find_repo_root():
 REPO_ROOT = find_repo_root()
 print(""imports OK — numpy"", np.__version__, ""| pandas"", pd.__version__, ""| networkx"", nx.__version__)
 print(""racine resolue :"", REPO_ROOT.name)",,,,,,,,ed973d381f23e539,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15f-Capstone-Coalitions-Python.ipynb,73e80458,markdown,fr,9e5e81b80888de0d,"## 3. Expérience 1 — Le président pénalisé
+MyIA.AI.Notebooks/GameTheory/GameTheory-15g-Capstone-Coalitions-Python.ipynb,73e80458,markdown,fr,9e5e81b80888de0d,"## 3. Expérience 1 — Le président pénalisé
 
 *Ancrée dans [Coalitions-01](Coalitions/Coalitions-01-Pouvoir-Coalitionnel-SMT-Python.ipynb), dont nous reprenons le noyau en place.*
 
 Un président détient le plus gros poids d'une assemblée. La question contrefactuelle de Coalitions-01 : si son parti obtient **un vote de quota de plus** à faire adopter, que devient son pouvoir réel ? L'indice de Banzhaf compte pour chaque joueur les coalitions où son adhésion fait basculer la victoire — les *swings* — et normalise. C'est la garantie de niveau 1 : une énumération exacte, vérifiable par le SMT de 01 en seconde voie.",,,,,,,,9e5e81b80888de0d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15f-Capstone-Coalitions-Python.ipynb,a7b5a835,code,fr,6271a797c6119313,"# Noyau repris de Coalitions-01 (VotingGame), compacte pour le capstone.
+MyIA.AI.Notebooks/GameTheory/GameTheory-15g-Capstone-Coalitions-Python.ipynb,a7b5a835,code,fr,6271a797c6119313,"# Noyau repris de Coalitions-01 (VotingGame), compacte pour le capstone.
 @dataclass(frozen=True)
 class VotingGame:
     weights: tuple[int, ...]
@@ -162506,7 +162506,7 @@ def banzhaf(game):
 president = VotingGame((3, 2, 1), 4, (""President"", ""B"", ""C""))
 print(""Jeu de depart [4; 3, 2, 1] — coalitions gagnantes minimales :"")
 print([[president.names[i] for i in s] for s in president.minimal_winning()])",,,,,,,,6271a797c6119313,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15f-Capstone-Coalitions-Python.ipynb,506d159d,code,fr,07ee2cd83fb0cf89,"# L'experience : un seul vote de quota de plus (4 -> 5), memes poids.
+MyIA.AI.Notebooks/GameTheory/GameTheory-15g-Capstone-Coalitions-Python.ipynb,506d159d,code,fr,07ee2cd83fb0cf89,"# L'experience : un seul vote de quota de plus (4 -> 5), memes poids.
 avant = VotingGame((3, 2, 1), 4, (""President"", ""B"", ""C""))
 apres = VotingGame((3, 2, 1), 5, (""President"", ""B"", ""C""))
 
@@ -162521,7 +162521,7 @@ for label, jeu in ((""quota 4"", avant), (""quota 5"", apres)):
     })
 mesure = pd.DataFrame(rows).set_index(""jeu"").T
 print(mesure.to_string())",,,,,,,,07ee2cd83fb0cf89,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15f-Capstone-Coalitions-Python.ipynb,cababe0c,markdown,fr,f05284833398122b,"### Lecture du résultat — un vote de quota, trois destins
+MyIA.AI.Notebooks/GameTheory/GameTheory-15g-Capstone-Coalitions-Python.ipynb,cababe0c,markdown,fr,f05284833398122b,"### Lecture du résultat — un vote de quota, trois destins
 
 La mesure ci-dessus est celle de Coalitions-01, resserrée sur un seul levier. Au quota 4, le président (poids 3, soit 50 % de l'assemblée) domine : son Banzhaf vaut 0,6 contre 0,2 pour chacun des autres. Au quota 5, **un seul vote de plus à réunir** :
 
@@ -162530,14 +162530,14 @@ La mesure ci-dessus est celle de Coalitions-01, resserrée sur un seul levier. A
 - C tombe à **0,0** et devient nul (`is_dummy` vrai) : son poids existe, son pouvoir a disparu.
 
 C'est le cœur de « poids n'est pas pouvoir » : la valeur d'un membre d'une coalition ne se lit pas dans son poids mais dans ses **swings** — les situations où son adhésion bascule la coalition. Coalitions-01 pousse cette énumération jusqu'à la garantie SMT (`UNSAT`/`SAT` sur les jeux croisés) ; le capstone s'arrête à l'indice exact, et renvoie au carnet source pour la seconde voie.",,,,,,,,f05284833398122b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15f-Capstone-Coalitions-Python.ipynb,da60908b,markdown,fr,dd9b55c42b38da88,"## 4. Expérience 2 — Cycle contre chaîne
+MyIA.AI.Notebooks/GameTheory/GameTheory-15g-Capstone-Coalitions-Python.ipynb,da60908b,markdown,fr,dd9b55c42b38da88,"## 4. Expérience 2 — Cycle contre chaîne
 
 *Ancrée dans [Coalitions-03](Coalitions/Coalitions-03-Echange-de-Reins-Lean-Python.ipynb), dont nous reprenons la construction du graphe.*
 
 L'échange de reins est l'institution réelle de la sous-série : des paires donneur-receveur incompatibles entre elles cherchent un échange. Deux mécanismes s'affrontent : les **cycles** entre paires (chacune donne à la suivante, la boucle se referme) et les **chaînes** amorcées par un donneur altruiste (la chaîne peut s'arrêter sans refermer de boucle — un donneur « terminal » peut donner à la liste d'attente). La question de 03 : que change un altruiste, en cardinalité **et** en équité ? C'est la garantie de niveau 2 : une institution avec les contraintes du monde, où la couverture se mesure, ne se démontre pas.
 
 Le paramètre qui décide est le **groupe du donneur altruiste** : il détermine quelles paires il peut atteindre, et donc ce que la chaîne ajoute réellement aux cycles — la cellule de mesure le fait varier sur la même instance.",,,,,,,,dd9b55c42b38da88,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15f-Capstone-Coalitions-Python.ipynb,4d2bdae2,code,fr,0812e0f8c4367fe3,"# Noyau repris de Coalitions-03 : graphe de compatibilite, cycles, chaines altruistes.
+MyIA.AI.Notebooks/GameTheory/GameTheory-15g-Capstone-Coalitions-Python.ipynb,4d2bdae2,code,fr,0812e0f8c4367fe3,"# Noyau repris de Coalitions-03 : graphe de compatibilite, cycles, chaines altruistes.
 def construire_graphe_avec_altruistes(paires, altruistes):
     g = nx.DiGraph()
     for i, (d, r) in enumerate(paires):
@@ -162601,7 +162601,7 @@ g_avec = construire_graphe_avec_altruistes(paires, altruistes)
 print(""Paires (donneur, receveur) :"", paires)
 print(""Altruistes :"", altruistes)
 print(""Aretes sans altruiste :"", g_sans.number_of_edges(), ""| avec :"", g_avec.number_of_edges())",,,,,,,,0812e0f8c4367fe3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15f-Capstone-Coalitions-Python.ipynb,427ad60e,code,fr,76dc44f7704e78cd,"# La mesure : les cycles d'abord, puis la chaine sur le graphe RESIDUEL.
+MyIA.AI.Notebooks/GameTheory/GameTheory-15g-Capstone-Coalitions-Python.ipynb,427ad60e,code,fr,76dc44f7704e78cd,"# La mesure : les cycles d'abord, puis la chaine sur le graphe RESIDUEL.
 # Contrainte du monde : un donneur ne donne qu'une fois. Une paire servie par un
 # cycle ne peut donc pas etre traversee par une chaine -- enumerer les chaines sur
 # le graphe complet fabriquerait des plans infaisables ou une meme paire donne deux fois.
@@ -162639,7 +162639,7 @@ print(""  chaine :"", list(meilleure), ""-> orphelines servies :"",
       sorted({x for x in meilleure if x[0] == ""P""} - servies_par_cycles))
 print(""  couverture :"", len(servies), ""/"", len(paires), ""| taux :"", round(len(servies) / len(paires), 3))
 print(""  paires non servies :"", [paires[i] for i in range(len(paires)) if (""P"", i) not in servies])",,,,,,,,76dc44f7704e78cd,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15f-Capstone-Coalitions-Python.ipynb,a915d757,markdown,fr,2a5bb21883e185af,"### Lecture du résultat — ce que la chaîne déverrouille, et à quelle condition
+MyIA.AI.Notebooks/GameTheory/GameTheory-15g-Capstone-Coalitions-Python.ipynb,a915d757,markdown,fr,2a5bb21883e185af,"### Lecture du résultat — ce que la chaîne déverrouille, et à quelle condition
 
 La couverture par cycles seuls plafonne à **4/6** : deux boucles de deux paires (P0↔P2 et P1↔P3). Aucune boucle ne peut accueillir P4 — son receveur AB ne matche que les donneurs de P1 et P3, déjà engagés — ni P5, dont le receveur B n'est atteignable que par les donneurs de P0 et P2, eux aussi engagés.
 
@@ -162648,12 +162648,12 @@ La chaîne ne se mesure pas sur le graphe complet. Un donneur ne donne qu'une fo
 Ce que la chaîne déverrouille est donc une **liberté conditionnelle** : elle peut terminer sans refermer de boucle — le donneur de la dernière paire donne à la liste d'attente — mais cette liberté ne sert à rien si le groupe de l'altruiste n'atteint qu'une paire déjà engagée par les cycles. Sur cette instance, P5 n'est débloquée que par un altruiste `B`, et c'est alors P4 qui suit dans la même chaîne : un seul donneur altruiste, deux paires gagnées.
 
 Le prix se lit dans cette dépendance : un donneur altruiste est rare, et son groupe décide de qui il débloque. La question d'arbitrage cardinalité/équité — quelles paires sacrifie-t-on quand la pool est trop petite — est celle de Coalitions-03, tranchée là-bas par le front de Pareto.",,,,,,,,2a5bb21883e185af,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15f-Capstone-Coalitions-Python.ipynb,9bcb8b50,markdown,fr,1b8cb19adb29bc72,"## 5. Expérience 3 — L'heuristique, l'optimum, le certificat
+MyIA.AI.Notebooks/GameTheory/GameTheory-15g-Capstone-Coalitions-Python.ipynb,9bcb8b50,markdown,fr,1b8cb19adb29bc72,"## 5. Expérience 3 — L'heuristique, l'optimum, le certificat
 
 *Ancrée dans [Coalitions-04](Coalitions/Coalitions-04-Munkres-Affectation-Python.ipynb) (dont l'algorithme est repris intégralement) et [Coalitions-05](Coalitions/Coalitions-05-Lean-Affectation-Lean.ipynb) (dont le lake fournit le certificat).*
 
 Trois réponses à « quelle est la meilleure affectation de n agents sur n tâches » : l'**heuristique** gloutonne (rapide, sans garantie), l'**optimum** de Kuhn-Munkres (garanti par le couple dual), et le **théorème** du lake (la garantie elle-même devient un objet machine-vérifié). Nous mettons les trois sur le **même objet** : une matrice 3×3, puis une série de matrices aléatoires seedées.",,,,,,,,1b8cb19adb29bc72,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15f-Capstone-Coalitions-Python.ipynb,f91e8411,code,fr,64334e0cc2c8b8d5,"# Kuhn-Munkres repris INTEGRALEMENT de Coalitions-04 (methode hongroise pedagogique,
+MyIA.AI.Notebooks/GameTheory/GameTheory-15g-Capstone-Coalitions-Python.ipynb,f91e8411,code,fr,64334e0cc2c8b8d5,"# Kuhn-Munkres repris INTEGRALEMENT de Coalitions-04 (methode hongroise pedagogique,
 # arithmetique entiere exacte, chaque iteration construit une fois l'arbre hongrois).
 def kuhn_munkres(C):
     """"""Retourne (valeur, assignment, u, v) avec u_i + v_j <= c_ij pour tout (i, j).""""""
@@ -162728,7 +162728,7 @@ print(""Matrice C3 :"", C3.tolist())
 print(""Glouton  : affectation"", [int(j) + 1 for j in glouton(C3)[0]], ""-> valeur"", val_gl)
 print(""Munkres  : affectation"", [int(j) + 1 for j in aff_km], ""-> valeur"", val_km)
 print(""Ecart glouton - optimum :"", val_gl - val_km)",,,,,,,,64334e0cc2c8b8d5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15f-Capstone-Coalitions-Python.ipynb,4c48b1ea,code,fr,6fe55eef5ed11a0c,"# L'ecart systematique : 500 matrices aleatoires seedees, 4x4.
+MyIA.AI.Notebooks/GameTheory/GameTheory-15g-Capstone-Coalitions-Python.ipynb,4c48b1ea,code,fr,6fe55eef5ed11a0c,"# L'ecart systematique : 500 matrices aleatoires seedees, 4x4.
 rng = np.random.default_rng(2026)
 ecarts = []
 for _ in range(500):
@@ -162740,7 +162740,7 @@ ecarts = np.array(ecarts)
 print(""500 matrices 4x4 (seed 2026) :"")
 print(""  ecart moyen glouton - optimum :"", round(float(ecarts.mean()), 3))
 print(""  ecart max :"", int(ecarts.max()), ""| matrices ou le glouton est optimal :"", int((ecarts == 0).sum()), ""/ 500"")",,,,,,,,6fe55eef5ed11a0c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15f-Capstone-Coalitions-Python.ipynb,3fccfb91,code,fr,9f6988614f09429b,"# Le CERTIFICAT : pourquoi croire Munkres ? Le couple dual rendu par l'algorithme.
+MyIA.AI.Notebooks/GameTheory/GameTheory-15g-Capstone-Coalitions-Python.ipynb,3fccfb91,code,fr,9f6988614f09429b,"# Le CERTIFICAT : pourquoi croire Munkres ? Le couple dual rendu par l'algorithme.
 # Realisabilite duale : u_i + v_j <= c_ij partout ; valeur duale = somme(u) + somme(v).
 # Si valeur duale = valeur primaire, l'ecart de dualite est nul : optimalite, le
 # schema EXACT du theoreme Assignment.optimality_of_zero_gap du lake (Coalitions-05).
@@ -162758,13 +162758,13 @@ if racine_lake.exists():
     exposes = [l.split()[1] for l in source.splitlines()
                if l.startswith((""theorem "", ""lemma "", ""def ""))]
     print(""API exposee par KuhnMunkres.lean :"", exposes)",,,,,,,,9f6988614f09429b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15f-Capstone-Coalitions-Python.ipynb,6bf45f14,markdown,fr,87378ec0e8487eb3,"### Lecture du résultat — trois garanties sur un seul objet
+MyIA.AI.Notebooks/GameTheory/GameTheory-15g-Capstone-Coalitions-Python.ipynb,6bf45f14,markdown,fr,87378ec0e8487eb3,"### Lecture du résultat — trois garanties sur un seul objet
 
 Sur C3, le glouton tombe sur l'optimum par chance (écart 0) — c'est possible, jamais garanti : la loterie se mesure sur les 500 matrices seedées, où le glouton n'est optimal que **186 fois sur 500**, avec un écart moyen de **4,83** et un pire cas à **30**. Munkres, lui, **rend la preuve avec le résultat** : le couple `(u, v)` est réalisable (`u_i + v_j <= c_ij`, vérifié ci-dessus en une ligne), et sa somme égale la valeur de l'affectation — écart de dualité nul, donc optimalité, par le théorème de dualité faible que le lake `assignment_lean` énonce (`Assignment.weak_duality`) et dont `Assignment.optimality_of_zero_gap` fait le critère. C'est le saut de garantie : le glouton *affirme*, Munkres *certifie*, le lake *démontre le certificat*. L'inventaire complet du lake fait l'objet de la section suivante.",,,,,,,,87378ec0e8487eb3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15f-Capstone-Coalitions-Python.ipynb,52d18082,markdown,fr,d7a7b4479dd0eea2,"## 6. Ce que le lake Lean prouve — inventaire mesuré
+MyIA.AI.Notebooks/GameTheory/GameTheory-15g-Capstone-Coalitions-Python.ipynb,52d18082,markdown,fr,d7a7b4479dd0eea2,"## 6. Ce que le lake Lean prouve — inventaire mesuré
 
 Le lake `assignment_lean` vit sous `MyIA.AI.Notebooks/GameTheory/assignment_lean/`. Nous l'inventorions **par lecture directe de ses sources** (le pattern de Coalitions-03 et 05) : modules, théorèmes, définitions, `sorry`. Le lake n'est jamais invoqué ici — sa preuve de build vit dans la CI de Coalitions-05.",,,,,,,,d7a7b4479dd0eea2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15f-Capstone-Coalitions-Python.ipynb,3dcd94a5,code,fr,00d578f53fd9c7e9,"# Inventaire par lecture directe des sources (pattern Coalitions-03/05, sans lake).
+MyIA.AI.Notebooks/GameTheory/GameTheory-15g-Capstone-Coalitions-Python.ipynb,3dcd94a5,code,fr,00d578f53fd9c7e9,"# Inventaire par lecture directe des sources (pattern Coalitions-03/05, sans lake).
 import re
 
 lake = REPO_ROOT / ""MyIA.AI.Notebooks/GameTheory/assignment_lean/Assignment""
@@ -162786,10 +162786,10 @@ for f in sorted(lake.glob(""*.lean"")):
 jumeaux_en = len(list(lake.glob(""*_en.lean"")))
 print(pd.DataFrame(lignes_inventaire).to_string(index=False))
 print(f""Totaux FR : {total_thm} theoremes, {total_def} definitions, {total_sorry} sorry | jumeaux _en : {jumeaux_en}"")",,,,,,,,00d578f53fd9c7e9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15f-Capstone-Coalitions-Python.ipynb,41c8e56d,markdown,fr,dde25d9ca755e6b0,"### Lecture de l'inventaire — la colonne vertébrale de la garantie
+MyIA.AI.Notebooks/GameTheory/GameTheory-15g-Capstone-Coalitions-Python.ipynb,41c8e56d,markdown,fr,dde25d9ca755e6b0,"### Lecture de l'inventaire — la colonne vertébrale de la garantie
 
 L'inventaire mesuré ci-dessus donne la structure de la preuve : les **définitions** posent les objets (`Assignment.value`, la valeur d'une affectation ; `DualFeasible`, la réalisabilité duale), les **théorèmes** enchaînent les garanties — `weak_duality` (toute affectation vaut au plus tout dual réalisable), `optimality_of_zero_gap` (écart nul = optimalité : le critère invoqué à l'expérience 3), `kuhn_munkres_correct` (l'algorithme lui-même, prouvé) — et la colonne `sorry` à **zéro** dit qu'aucune maille n'est laissée en trémie : ce qui est énoncé est démontré. Chaque module FR a son jumeau `_en` byte-identique hors commentaires (la convention i18n du lac). C'est le niveau de garantie terminal : pas « l'algorithme est correct » affirmé, mais **démontré par un noyau qui ne croit que ce qu'il vérifie** — et ce noyau, c'est la CI de [Coalitions-05](Coalitions/Coalitions-05-Lean-Affectation-Lean.ipynb) qui le relit à chaque changement.",,,,,,,,dde25d9ca755e6b0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15f-Capstone-Coalitions-Python.ipynb,ea1e728b,markdown,fr,b95a14f8f0d5beec,"## 7. Par où y entrer
+MyIA.AI.Notebooks/GameTheory/GameTheory-15g-Capstone-Coalitions-Python.ipynb,ea1e728b,markdown,fr,b95a14f8f0d5beec,"## 7. Par où y entrer
 
 Trois parcours dans la sous-série, selon le temps et la question :
 
@@ -162800,7 +162800,7 @@ Trois parcours dans la sous-série, selon le temps et la question :
 ## 8. Exercices
 
 Trois exercices non résolus, un par palier de garantie. Les stubs s'exécutent sans erreur ; à vous de les remplir.",,,,,,,,b95a14f8f0d5beec,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15f-Capstone-Coalitions-Python.ipynb,22c4e217,code,fr,7ded87c1f9933f4d,"# Exercice 1 (suite directe de 01, exercice 2) : le jeu de rupture.
+MyIA.AI.Notebooks/GameTheory/GameTheory-15g-Capstone-Coalitions-Python.ipynb,22c4e217,code,fr,7ded87c1f9933f4d,"# Exercice 1 (suite directe de 01, exercice 2) : le jeu de rupture.
 # Un jeu ou un joueur de poids MINIMAL detient un pouvoir de veto mesurable.
 # TODO etudiant :
 # Etape 1 : construire un VotingGame de la forme [q; 1, 1, 1, 1, w] ou le petit
@@ -162815,7 +162815,7 @@ def jeu_de_rupture():
     print(""Exercice 1 a completer : jeu_de_rupture()"")
 
 jeu_de_rupture()",,,,,,,,7ded87c1f9933f4d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15f-Capstone-Coalitions-Python.ipynb,cb6cd546,code,fr,bc3036a5ab9bf383,"# Exercice 2 (a partir de 02) : le budget de l'apprenant.
+MyIA.AI.Notebooks/GameTheory/GameTheory-15g-Capstone-Coalitions-Python.ipynb,cb6cd546,code,fr,bc3036a5ab9bf383,"# Exercice 2 (a partir de 02) : le budget de l'apprenant.
 # EXP3 garantit un regret en racine(T) ; que reste-t-il avec un budget d'essais borne ?
 # TODO etudiant :
 # Etape 1 : relire la boucle EXP3 de Coalitions-02 (section bench).
@@ -162829,7 +162829,7 @@ def regret_budget():
     print(""Exercice 2 a completer : regret_budget()"")
 
 regret_budget()",,,,,,,,bc3036a5ab9bf383,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15f-Capstone-Coalitions-Python.ipynb,c864bc9a,code,fr,d83f7eff1ab0eab7,"# Exercice 3 (04/05) : l'instance ou le glouton egale Munkres — et pourquoi le certificat reste du.
+MyIA.AI.Notebooks/GameTheory/GameTheory-15g-Capstone-Coalitions-Python.ipynb,c864bc9a,code,fr,d83f7eff1ab0eab7,"# Exercice 3 (04/05) : l'instance ou le glouton egale Munkres — et pourquoi le certificat reste du.
 # TODO etudiant :
 # Etape 1 : reprendre la boucle de l'experience 3 et isoler les matrices 3x3 OU le
 #           glouton est optimal (ecart nul) — il en existe (mesure ci-dessus).
@@ -162844,7 +162844,7 @@ def glouton_optimal_instance():
     print(""Exercice 3 a completer : glouton_optimal_instance()"")
 
 glouton_optimal_instance()",,,,,,,,d83f7eff1ab0eab7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15f-Capstone-Coalitions-Python.ipynb,18841320,markdown,fr,a94e1509bd8eb0e6,"## À retenir
+MyIA.AI.Notebooks/GameTheory/GameTheory-15g-Capstone-Coalitions-Python.ipynb,18841320,markdown,fr,a94e1509bd8eb0e6,"## À retenir
 
 La sous-série Coalitions répond à « combien vaut une coalition » par une **échelle de garanties**, et le capstone a fait monter trois de ses barreaux sur les mêmes objets :
 
@@ -162853,13 +162853,13 @@ La sous-série Coalitions répond à « combien vaut une coalition » par une **
 3. **Certifié, démontré** — le glouton mesure, Munkres certifie (`u_i + v_j <= c_ij` + écart nul), le lake démontre le critère du certificat, sans un `sorry` ([04](Coalitions/Coalitions-04-Munkres-Affectation-Python.ipynb), [05](Coalitions/Coalitions-05-Lean-Affectation-Lean.ipynb)).
 
 Et entre les deux, [02](Coalitions/Coalitions-02-Assistance-Games-Python.ipynb) rappelle que la coopération a aussi un prix temporel : la borne no-regret est le niveau de garantie de l'apprenant qui n'a pas d'oracle. Cinq carnets, une échelle : chaque fois que la question « est-ce prouvé ? » se pose, la sous-série a un barreau à offrir.",,,,,,,,a94e1509bd8eb0e6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-16l-Capstone-Choix-Social-CSharp.ipynb,448df283,markdown,fr,e30fa52d49f4ca2b,"# GameTheory-21 : Capstone — la sous-série SocialChoice en une heure
+MyIA.AI.Notebooks/GameTheory/GameTheory-16l-Capstone-Choix-Social-CSharp.ipynb,448df283,markdown,fr,2a07d1cf62ed0f92,"# GameTheory-21 : Capstone — la sous-série SocialChoice en une heure
 
 **Série** : GameTheory — jumeau C# du carnet Python
 **Source du portage** : [GameTheory-16l-Capstone-Choix-Social-Python.ipynb](GameTheory-16l-Capstone-Choix-Social-Python.ipynb)
 **Kernel** : `.net-csharp` (BCL seule, aucun NuGet) — mêmes témoins recalculés : census d'Arrow, cycle de Condorcet, Gale-Shapley, lecture du lake Lean
 
-**Navigation** : [<< 20-Capstone-Coalitions](GameTheory-15f-Capstone-Coalitions-Python.ipynb) | [Index](README.md) | [Sous-série SocialChoice >>](SocialChoice/README.md) | [Version Python](GameTheory-16l-Capstone-Choix-Social-Python.ipynb) | [jumeau Rust](GameTheory-16l-Capstone-Choix-Social-Rust.ipynb)
+**Navigation** : [<< 20-Capstone-Coalitions](GameTheory-15g-Capstone-Coalitions-Python.ipynb) | [Index](README.md) | [Sous-série SocialChoice >>](SocialChoice/README.md) | [Version Python](GameTheory-16l-Capstone-Choix-Social-Python.ipynb) | [jumeau Rust](GameTheory-16l-Capstone-Choix-Social-Rust.ipynb)
 
 **Side tracks** : ce carnet EST l'escalier vers la sous-série [SocialChoice](SocialChoice/README.md) — il la présente et n'en remplace aucun carnet.
 
@@ -162877,7 +162877,7 @@ Il le fait en **trois expériences de dix minutes** (une simulation du théorèm
 
 - **Prérequis** : le parcours [GameTheory 01-16](README.md), en particulier la [forme normale](GameTheory-02-NormalForm-Python.ipynb) (préférences ordonnées, notations) et le [palier 16](GameTheory-16-MechanismDesign-Python.ipynb) (le principe de révélation et l'appariement stable, dont Gale-Shapley est le moteur). Aucun prérequis en théorie du choix social : tout est introduit ici.
 - **Outil** : .NET Interactive (C#), **BCL seule** — aucun paquet NuGet, aucune dépendance externe. Le carnet s'exécute de bout en bout, exercices non complétés compris.
-- **Public** : **Licence**. Les extensions vers la recherche (formalisation Lean, encodage SAT, dividendes de Harsanyi) sont citées et liées, pas supposées.",,,,,,,,e30fa52d49f4ca2b,,,,,,,,,,,,,,,
+- **Public** : **Licence**. Les extensions vers la recherche (formalisation Lean, encodage SAT, dividendes de Harsanyi) sont citées et liées, pas supposées.",,,,,,,,2a07d1cf62ed0f92,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/GameTheory-16l-Capstone-Choix-Social-CSharp.ipynb,fd488bde,markdown,fr,ef6593e78763bd25,"## 1. Ce que la sous-série démontre
 
 La théorie du choix social étudie une question qui paraît simple : **comment transformer des préférences individuelles en une décision collective ?** Un vote, un classement, un comité, un appariement — dans chaque cas, une règle agrège des ordres individuels en un ordre (ou un choix) social.
@@ -163802,9 +163802,9 @@ Ce capstone a refermé une boucle : le parcours GameTheory vous a appris à **ch
 - Le lake formel : `SocialChoice/social_choice_core_lean/SocialChoice/` (certifié sans `sorry` par la CI), visité en détail par [SC-02](SocialChoice/ChoixSocial-01b-Lean-SocialChoice-Formal-Lean.ipynb).
 
 **Ce que ce notebook suppose** était en tête de carnet ; ce qu'il laisse ouvert est dans les exercices — le capstone se referme sur eux.",,,,,,,,b5159a27e579b007,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-16l-Capstone-Choix-Social-Python.ipynb,cap-titre,markdown,fr,3d44abad80b47dbb,"# GameTheory-21 : Capstone — la sous-série SocialChoice en une heure
+MyIA.AI.Notebooks/GameTheory/GameTheory-16l-Capstone-Choix-Social-Python.ipynb,cap-titre,markdown,fr,aa687699d6452ed9,"# GameTheory-21 : Capstone — la sous-série SocialChoice en une heure
 
-**Navigation** : [<< 20-Capstone-Coalitions](GameTheory-15f-Capstone-Coalitions-Python.ipynb) | [Index](README.md) | [Sous-série SocialChoice >>](SocialChoice/README.md) | [jumeau Rust](GameTheory-16l-Capstone-Choix-Social-Rust.ipynb) | [Version C#](GameTheory-16l-Capstone-Choix-Social-CSharp.ipynb)
+**Navigation** : [<< 20-Capstone-Coalitions](GameTheory-15g-Capstone-Coalitions-Python.ipynb) | [Index](README.md) | [Sous-série SocialChoice >>](SocialChoice/README.md) | [jumeau Rust](GameTheory-16l-Capstone-Choix-Social-Rust.ipynb) | [Version C#](GameTheory-16l-Capstone-Choix-Social-CSharp.ipynb)
 
 > **Version C#** : [GameTheory-16l-Capstone-Choix-Social-CSharp](GameTheory-16l-Capstone-Choix-Social-CSharp.ipynb) — le portage .NET de ce carnet (BCL seule, les mêmes témoins recalculés).
 
@@ -163824,7 +163824,7 @@ Il le fait en **trois expériences de dix minutes** (une simulation du théorèm
 
 - **Prérequis** : le parcours [GameTheory 01-16](README.md), en particulier la [forme normale](GameTheory-02-NormalForm-Python.ipynb) (préférences ordonnées, notations) et le [palier 16](GameTheory-16-MechanismDesign-Python.ipynb) (le principe de révélation et l'appariement stable, dont Gale-Shapley est le moteur). Aucun prérequis en théorie du choix social : tout est introduit ici.
 - **Outil** : Python 3, bibliothèque standard uniquement. Le carnet s'exécute de bout en bout, exercices non complétés compris.
-- **Public** : **Licence**. Les extensions vers la recherche (formalisation Lean, encodage SAT, dividendes de Harsanyi) sont citées et liées, pas supposées.",,,,,,,,3d44abad80b47dbb,,,,,,,,,,,,,,,
+- **Public** : **Licence**. Les extensions vers la recherche (formalisation Lean, encodage SAT, dividendes de Harsanyi) sont citées et liées, pas supposées.",,,,,,,,aa687699d6452ed9,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/GameTheory-16l-Capstone-Choix-Social-Python.ipynb,cap-sec1-intro,markdown,fr,ef6593e78763bd25,"## 1. Ce que la sous-série démontre
 
 La théorie du choix social étudie une question qui paraît simple : **comment transformer des préférences individuelles en une décision collective ?** Un vote, un classement, un comité, un appariement — dans chaque cas, une règle agrège des ordres individuels en un ordre (ou un choix) social.
@@ -164321,13 +164321,13 @@ Ce capstone a refermé une boucle : le parcours GameTheory vous a appris à **ch
 
 **Ce que ce notebook suppose** était en tête de carnet ; ce qu'il laisse ouvert est dans les exercices — le capstone se referme sur eux.
 ",,,,,,,,b5159a27e579b007,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-16l-Capstone-Choix-Social-Rust.ipynb,cell-00,markdown,fr,da23284a2fd813ee,"# GameTheory-21 : Capstone — la sous-série SocialChoice en une heure
+MyIA.AI.Notebooks/GameTheory/GameTheory-16l-Capstone-Choix-Social-Rust.ipynb,cell-00,markdown,fr,dc102cf7f4c2abe6,"# GameTheory-21 : Capstone — la sous-série SocialChoice en une heure
 
 **Série** : GameTheory — jumeau Rust du carnet Python
 **Source du portage** : [GameTheory-16l-Capstone-Choix-Social-Python.ipynb](GameTheory-16l-Capstone-Choix-Social-Python.ipynb)
 **Kernel** : `rust` (evcxr, `std` seul) — mêmes témoins recalculés : census d'Arrow, cycle de Condorcet, Gale-Shapley, lecture du lake Lean
 
-**Navigation** : [<< 20-Capstone-Coalitions](GameTheory-15f-Capstone-Coalitions-Python.ipynb) | [Index](README.md) | [Sous-série SocialChoice >>](SocialChoice/README.md) | [Version Python](GameTheory-16l-Capstone-Choix-Social-Python.ipynb)
+**Navigation** : [<< 20-Capstone-Coalitions](GameTheory-15g-Capstone-Coalitions-Python.ipynb) | [Index](README.md) | [Sous-série SocialChoice >>](SocialChoice/README.md) | [Version Python](GameTheory-16l-Capstone-Choix-Social-Python.ipynb)
 
 **Side tracks** : ce carnet EST l'escalier vers la sous-série [SocialChoice](SocialChoice/README.md) — il la présente et n'en remplace aucun carnet.
 
@@ -164345,7 +164345,7 @@ Il le fait en **trois expériences de dix minutes** (une simulation du théorèm
 
 - **Prérequis** : le parcours [GameTheory 01-16](README.md), en particulier la [forme normale](GameTheory-02-NormalForm-Python.ipynb) (préférences ordonnées, notations) et le [palier 16](GameTheory-16-MechanismDesign-Python.ipynb) (le principe de révélation et l'appariement stable, dont Gale-Shapley est le moteur). Aucun prérequis en théorie du choix social : tout est introduit ici.
 - **Outil** : Rust (noyau evcxr), bibliothèque standard uniquement. Le carnet s'exécute de bout en bout, exercices non complétés compris.
-- **Public** : **Licence**. Les extensions vers la recherche (formalisation Lean, encodage SAT, dividendes de Harsanyi) sont citées et liées, pas supposées.",,,,,,,,da23284a2fd813ee,,,,,,,,,,,,,,,
+- **Public** : **Licence**. Les extensions vers la recherche (formalisation Lean, encodage SAT, dividendes de Harsanyi) sont citées et liées, pas supposées.",,,,,,,,dc102cf7f4c2abe6,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/GameTheory-16l-Capstone-Choix-Social-Rust.ipynb,cell-01,markdown,fr,82e142df8f066ae7,"## 1. Ce que la sous-série démontre
 
 La théorie du choix social étudie une question qui paraît simple : **comment transformer des préférences individuelles en une décision collective ?** Un vote, un classement, un comité, un appariement — dans chaque cas, une règle agrège des ordres individuels en un ordre (ou un choix) social.
