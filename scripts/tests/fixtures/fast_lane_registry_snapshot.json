@@ -3818,6 +3818,40 @@
    "commenters": []
   }
  ],
+ "TRANCHE58": [
+  {
+   "name": "Source-output ratchet (advisory)",
+   "argv": [
+    "python",
+    "scripts/notebook_tools/check_source_output_ratchet.py",
+    "{base_ref}",
+    "--body-file",
+    "{pr_body_file}",
+    "--advisory"
+   ],
+   "source": "source-output-ratchet.yml",
+   "paths": [
+    "**.ipynb",
+    "scripts/notebook_tools/check_source_output_ratchet.py",
+    ".github/workflows/source-output-ratchet.yml",
+    "scripts/ci/fast_lane.py",
+    "scripts/ci/fast_lane_registry.py"
+   ],
+   "blocking": false,
+   "needs_base": true,
+   "diff_bounded": true,
+   "delta_argv": [],
+   "swap_paths": [],
+   "iterates_paths": false,
+   "absorbed": true,
+   "shadow_reason": "",
+   "warn_rc": [],
+   "fail_on_all_warn": false,
+   "iterate_paths": [],
+   "pre_argv": [],
+   "commenters": []
+  }
+ ],
  "TRANCHE59": [
   {
    "name": "Prose walls census (advisory, non-blocking)",

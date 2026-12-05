@@ -29,6 +29,16 @@ python scripts/notebook_tools/export_choixsocial07_reference.py           # ecri
 python scripts/notebook_tools/export_choixsocial07_reference.py --check   # verifie sans ecrire
 ```
 
+### Parite entre jumeaux — tables de reference
+| Script | Usage |
+|--------|-------|
+| `export_choixsocial07_reference.py` | Reconstruit et exporte les entrees stochastiques d'un carnet Python que son jumeau C# doit rejouer par assertion (tirages Dirichlet des generateurs declares, profils du balayage), puis **prouve** l'export : chaque jeu est rejoue par les organes du carnet et compare aux agregats imprimes dans ses sorties commitees. Sortie : `assets/choixsocial07_reference.json` (digest sha256 affiche). Un export qui ne reproduit pas les sorties commitees sort en erreur et n'ecrit rien. Voir #28212 |
+
+```bash
+python scripts/notebook_tools/export_choixsocial07_reference.py           # ecrit le JSON
+python scripts/notebook_tools/export_choixsocial07_reference.py --check   # verifie sans ecrire
+```
+
 ### Conformite differentielle Rust
 | Script | Usage |
 |--------|-------|
