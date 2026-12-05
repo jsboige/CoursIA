@@ -3,7 +3,7 @@
   "comment": "Cellules qui lisent en direct un fichier du depot et en committent la sortie. Chaque entree est verifiee par check_live_read_freshness.py : la sortie committee doit rester coherente avec l'etat COURANT du fichier lu. Ajouter une entree des qu'une cellule declare une telle lecture.",
   "cells": [
     {
-      "notebook": "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean.ipynb",
+      "notebook": "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb",
       "cell_id": "50dcfe8c",
       "source": "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/Conway/Life/Pillars.lean",
       "note": "Annexe F -- compte des lignes de Pillars.lean et citations L<n> des declarations des temoins"
@@ -45,19 +45,19 @@
       "note": "Lecture directe du module Panel.lean (terrains du panel prover, EPIC #1453) ; declaree par la reponse Hermes (#27484) -- la cellule 18 lit le fichier en direct"
     },
     {
-      "notebook": "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean.ipynb",
+      "notebook": "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb",
       "cell_id": "life-lean-stats",
       "source": "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/Conway/Life.lean",
       "note": "Statistiques des modules Life -- Life.lean"
     },
     {
-      "notebook": "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean.ipynb",
+      "notebook": "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb",
       "cell_id": "life-lean-stats",
       "source": "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/Conway/Life/Spaceships.lean",
       "note": "Statistiques des modules Life -- Spaceships.lean"
     },
     {
-      "notebook": "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean.ipynb",
+      "notebook": "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb",
       "cell_id": "life-lean-stats",
       "source": "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/Conway/Life/Oscillators.lean",
       "note": "Statistiques des modules Life -- Oscillators.lean"
