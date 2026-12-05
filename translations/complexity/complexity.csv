@@ -2393,14 +2393,16 @@ for x in echantillon:
     accord_b &= (rep_P == rep_NP)
     print(f""x={x}  P^B(x)={rep_P} ({requetes} requete)  NP^B(x)={rep_NP}  accord={rep_P == rep_NP}"")
 print(""Monde B : la machine P a une requete egale la machine NP exhaustive :"", accord_b)",,,,,,,,85a1fa129c55ab28,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-03c-ComplexityZoo-Navigation-Python.ipynb,a6853689,markdown,fr,482478d7f07c3655,"### Lecture du résultat — la barrière de relativisation, vue du jouet
+MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-03c-ComplexityZoo-Navigation-Python.ipynb,a6853689,markdown,fr,c944c3ffb501e04e,"### Lecture du résultat — la barrière de relativisation, vue du jouet
 
 Monde A : $P^O \ne NP^O$, par construction. Monde B : $P^B = NP^B$ — le langage existentiel
 « $\exists y, h(x,y)$ » est **lui-même** une formule quantifiée, et une machine $P$ armée de l'oracle
 le décide en une requête. Les deux mondes sont cohérents avec les mêmes axiomes : **aucune méthode qui
 se contente de simuler des machines relativisées** — la diagonalisation en premier — ne peut donc trancher
 $P$ vs $NP$. C'est la raison pour laquelle la carte du Zoo a un centre ouvert, et pourquoi il a fallu des
-techniques non relativisantes (arithmétisation, IP = PSPACE) pour les séparations qui ont été prouvées.",,,,,,,,482478d7f07c3655,,,,,,,,,,,,,,,
+techniques non relativisantes (arithmétisation, IP = PSPACE) pour les séparations qui ont été prouvées.
+
+La relativisation n'est pas la seule barrière connue. Le carnet [Complexity-03g — Les trois barrières](Complexity-03g-Trois-Barrieres-Python.ipynb) mesure les deux autres sur des objets exécutables : les *natural proofs* sur la population complète des fonctions booléennes à 4 variables (densité et coût de calcul mesurés, le caractère « utile » nommé comme le mur), et l'*algébrisation* par un petit jeu d'oracles où deux mondes de même densité et de même degré algébrique ne se séparent que par une question algébrique. Rien de ce carnet n'y est re-démontré.",,,,,,,,c944c3ffb501e04e,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-03c-ComplexityZoo-Navigation-Python.ipynb,5d8c6cd4,markdown,fr,8f0e5440e06cd1e0,"## 3. La carte du Zoo — ce qui est mesuré, ce qui est cité, ce qui est ouvert
 
 Les trois niveaux épistémiques de la série ([04b](Complexity-04b-OnlineConjectures-Secretary-KServer-Python.ipynb))

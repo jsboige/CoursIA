@@ -131,7 +131,8 @@ Ce README suit le principe des parcours a plusieurs vitesses du depot ([choisir 
 
 - Vous decouvrez le sujet : lisez le **Parcours principal**, dans l'ordre des numeros.
 - Vous voulez creuser un palier : ouvrez sa section dans **Approfondissements**.
-- Vous cherchez la recherche en cours : **Sous-series** et **Pour aller plus loin**.
+- Vous cherchez la recherche en cours : **Pour aller plus loin**.
+- Vous cherchez une sous-serie : la section **Sous-series** dit sa forme. Une sous-serie n'est pas une vitesse de lecture, c'est un espace a part entiere.
 
 ## Parcours principal
 
@@ -143,7 +144,7 @@ Ce README suit le principe des parcours a plusieurs vitesses du depot ([choisir 
 
 ## Sous-series
 
-(Dossier de la sous-serie, notebook d'escalier (capstone) qui la presente depuis le parcours principal, et sa propre table au meme format. La ligne du capstone dans la table du parcours principal renvoie a la sous-serie.)
+(Dossier de la sous-serie, notebook d'escalier (capstone) qui la presente depuis le parcours principal, et sa propre table au meme format. La ligne du capstone dans la table du parcours principal renvoie a la sous-serie. La section annonce la forme de la sous-serie : sous-domaine -- aussi accessible et aussi important que la serie mere, escalier tot dans la numerotation principale, au palier ou son sujet entre ; banc de recherche -- plus speculatif, non necessaire au parcours principal, capstone en extension.)
 
 ## Installation
 
@@ -168,7 +169,7 @@ Ce README suit le principe des parcours a plusieurs vitesses du depot ([choisir 
 - [ ] Chaque section porte son niveau de lecture, et la matiere de niveau Recherche est placee apres le parcours principal
 - [ ] « Comment lire ce README » s'ouvre sur le rappel du principe, avec le lien vers la section racine `#choisir-sa-vitesse-de-lecture`
 - [ ] Aucun lake Lean dans la table du parcours principal ; les lakes sont presentes sous l'approfondissement qui les consomme et dans la seule section « Formalisations Lean »
-- [ ] Chaque sous-serie a son escalier : une ligne du parcours principal (idealement son capstone) qui la presente et y renvoie
+- [ ] Chaque sous-serie a son escalier, et sa forme annoncee : une ligne du parcours principal (idealement son capstone) qui la presente et y renvoie, et une section qui dit si elle est sous-domaine ou banc de recherche
 - [ ] Les liens vers les notebooks sont corrects (format: `texte` + `(chemin.ipynb)`)
 - [ ] Les durees estimees sont coherentes
 - [ ] Les kernels sont correctement identifies
