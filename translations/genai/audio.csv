@@ -2635,7 +2635,7 @@ MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-3-Basic-Audio-Operations-Py
 | Mel Spectrogram | Entree Whisper, classification | (128, T) |
 | MFCC | Classification traditionnelle | (13-20, T) |
 | Raw waveform | WaveNet, modèles end-to-end | (N,) |",,,,,,,,bbe95198289e209e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-3-Basic-Audio-Operations-Python.ipynb,cell-stats,code,fr,9105aba408c86db3,"# Statistiques de session et prochaines etapes
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-3-Basic-Audio-Operations-Python.ipynb,cell-stats,code,fr,c3c35708d79a054e,"# Statistiques de session et prochaines etapes
 print(""STATISTIQUES DE SESSION"")
 print(""="" * 45)
 
@@ -2662,7 +2662,7 @@ print(f""3. Explorer le voice cloning (Audio-02-02-XTTS-Voice-Cloning-Python)"")
 print(f""4. Decouvrir la separation de sources (02-4-Demucs)"")
 
 print(f""\nNotebook Operations Audio termine - {datetime.now().strftime('%H:%M:%S')}"")
-",,,,,,,,9105aba408c86db3,,,,,,,,,,,,,,,
+",,,,,,,,c3c35708d79a054e,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-3-Basic-Audio-Operations-Python.ipynb,1128bb37,markdown,fr,823cfc882755bbbc,"### Exercice 3 : Pipeline de preprocessing audio pour le ML
 
 Vous devez créer une fonction qui prend un fichier audio brut et le prepare pour un modèle de classification audio en extrayant les features necessaires.
@@ -4939,7 +4939,7 @@ Pour produire des sous-titres, le carnet 01-2 devait **estimer** les instants de
 
 > **Exemple guidé (crédité #21036).** La résolution ci-dessous est celle du groupe de la PR #21036, conservée telle quelle : horaires exacts par cumul des échantillons (répliques aux positions paires, silences aux impaires), écriture du `.srt`, contrôle de cohérence sur la durée totale, puis dialogue à trois voix avec vitesses d'intention. Le nouveau **Exercice 3** qui suit reprend ce SRT pour lui imposer une contrainte de **largeur de ligne** — le format lisible, pas seulement le format juste.
 ",,,,,,,,2da6d25f3e8ee79e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-01-TTS-Expressif-Controle-Emotion-Python.ipynb,cell-header,markdown,fr,b09d09dec0327b23,"# Chatterbox TTS - Synthese Vocale Expressive
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-01-TTS-Expressif-Controle-Emotion-Python.ipynb,cell-header,markdown,fr,0a76e6fe1372c73b,"# Chatterbox TTS - Synthese Vocale Expressive
 
 **Module :** 02-Audio-Advanced  
 **Niveau :** Intermediaire  
@@ -4962,7 +4962,7 @@ MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-01-TTS-Expressif-Controle-Emo
 - `pip install chatterbox-tts`
 - Notebook 01-5 recommande (pour la comparaison avec Kokoro)
 
-**Navigation :** [<< 01-5](../01-Foundation/Audio-01-5-TTS-Local-ONNX-Python.ipynb) | [Index](../README.md) | [Suivant >>](Audio-02-02-XTTS-Voice-Cloning-Python.ipynb)",,,,,,,,b09d09dec0327b23,,,,,,,,,,,,,,,
+**Navigation :** [<< 01-5](../01-Foundation/Audio-01-5-TTS-Local-ONNX-Python.ipynb) | [Index](../README.md) | [Suivant >>](Audio-02-02-XTTS-Voice-Cloning-Python.ipynb)",,,,,,,,0a76e6fe1372c73b,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-01-TTS-Expressif-Controle-Emotion-Python.ipynb,cell-params,code,fr,249344918bcbee5c,"# Parametres Papermill - JAMAIS modifier ce commentaire
 
 # Configuration notebook
@@ -5988,7 +5988,7 @@ MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-01-TTS-Expressif-Controle-Emo
 - Experimenter avec des textes multilingues (si disponible)
 
 ***",,,,,,,,44c33fcc8175aaae,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-XTTS-Voice-Cloning-Python.ipynb,cell-header,markdown,fr,9c53606bd1c6ebe1,"# XTTS v2 - Clonage Vocal Zero-Shot
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-XTTS-Voice-Cloning-Python.ipynb,cell-header,markdown,fr,ec28f3e043ab960b,"# XTTS v2 - Clonage Vocal Zero-Shot
 
 **Module :** 02-Audio-Advanced  
 **Niveau :** Intermediaire  
@@ -6011,7 +6011,7 @@ MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-XTTS-Voice-Cloning-Python.
 - `pip install TTS`
 - Notebook 02-1 recommande (pour comparaison avec Chatterbox)
 
-**Navigation :** [<< 02-1](Audio-02-01-TTS-Expressif-Controle-Emotion-Python.ipynb) | [Index](../README.md) | [Suivant >>](Audio-02-03-MusicGen-Generation-Python.ipynb)",,,,,,,,9c53606bd1c6ebe1,,,,,,,,,,,,,,,
+**Navigation :** [<< 02-1](Audio-02-01-TTS-Expressif-Controle-Emotion-Python.ipynb) | [Index](../README.md) | [Suivant >>](Audio-02-03-MusicGen-Generation-Python.ipynb)",,,,,,,,ec28f3e043ab960b,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-XTTS-Voice-Cloning-Python.ipynb,cell-params,code,fr,03023c6e52237131,"# Parametres Papermill - JAMAIS modifier ce commentaire
 
 # Configuration notebook
@@ -6851,7 +6851,7 @@ MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-XTTS-Voice-Cloning-Python.
 - Implementer une evaluation MOS (Mean Opinion Score) subjective
 - Comparer XTTS v2 avec Chatterbox pour le clonage vocal
 - Créer un pipeline de clonage avec verification automatique de qualite",,,,,,,,ca2be23193a32128,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-MusicGen-Generation-Python.ipynb,cell-header,markdown,fr,24420fd27522e2ea,"# MusicGen - Generation Musicale par IA
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-MusicGen-Generation-Python.ipynb,cell-header,markdown,fr,1b7edbb26787148f,"# MusicGen - Generation Musicale par IA
 
 **Module :** 02-Audio-Advanced  
 **Niveau :** Intermediaire  
@@ -6874,7 +6874,7 @@ MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-MusicGen-Generation-Python
 - `pip install audiocraft`
 - Connaissances de base en traitement audio
 
-**Navigation :** [<< 02-2](Audio-02-02-XTTS-Voice-Cloning-Python.ipynb) | [Index](../README.md) | [Suivant >>](Audio-02-04-Demucs-Source-Separation-Python.ipynb)",,,,,,,,24420fd27522e2ea,,,,,,,,,,,,,,,
+**Navigation :** [<< 02-2](Audio-02-02-XTTS-Voice-Cloning-Python.ipynb) | [Index](../README.md) | [Suivant >>](Audio-02-04-Demucs-Source-Separation-Python.ipynb)",,,,,,,,1b7edbb26787148f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-MusicGen-Generation-Python.ipynb,cell-params,code,fr,f3d7b3d2fdf55436,"# Parametres Papermill - JAMAIS modifier ce commentaire
 
 # Configuration notebook
@@ -7849,7 +7849,7 @@ La Section 3 montre l'impact des paramètres:
 
 **Soumission** : PR avec titre ""Challenge #6 - [Votre Nom]"", description, paramètres testés et justification du choix
 ",,,,,,,,c694761e1ae62341,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Demucs-Source-Separation-Python.ipynb,cell-header,markdown,fr,653004ddf5ca296f,"# Demucs v4 - Separation de Sources Audio
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Demucs-Source-Separation-Python.ipynb,cell-header,markdown,fr,40ddb6795d69b930,"# Demucs v4 - Separation de Sources Audio
 
 **Module :** 02-Audio-Advanced  
 **Niveau :** Intermediaire  
@@ -7872,7 +7872,7 @@ MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Demucs-Source-Separation-P
 - `pip install demucs`
 - Un fichier audio pour tester (ou utiliser le fichier synthetique genere)
 
-**Navigation :** [<< 02-3](Audio-02-03-MusicGen-Generation-Python.ipynb) | [Index](../README.md) | [Suivant >>](Audio-02-05-Multi-Model-TTS-Gateway-Python.ipynb) | [03-1 >>](../03-Orchestration/Audio-03-1-Multi-Model-Audio-Comparison-Python.ipynb)",,,,,,,,653004ddf5ca296f,,,,,,,,,,,,,,,
+**Navigation :** [<< 02-3](Audio-02-03-MusicGen-Generation-Python.ipynb) | [Index](../README.md) | [Suivant >>](Audio-02-05-Multi-Model-TTS-Gateway-Python.ipynb) | [03-1 >>](../03-Orchestration/Audio-03-1-Multi-Model-Audio-Comparison-Python.ipynb)",,,,,,,,40ddb6795d69b930,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Demucs-Source-Separation-Python.ipynb,cell-params,code,fr,27c1f2ec3473cbb7,"# Parametres Papermill - JAMAIS modifier ce commentaire
 
 # Configuration notebook
@@ -8784,7 +8784,7 @@ Ce notebook a permis d'explorer les aspects essentiels de 02 4 demucs source sep
 - Les résultats obtenus permettent de valider la comprehension
 
 **Pour aller plus loin** : approfondir les aspects avances du sujet et explorer les liens avec d'autres domaines.",,,,,,,,a97ba7c8339446ca,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-05-Multi-Model-TTS-Gateway-Python.ipynb,cell-header,markdown,fr,053761eca9eab7c1,"# Multi-Model TTS Gateway - Synthese Vocale Multi-Modèles
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-05-Multi-Model-TTS-Gateway-Python.ipynb,cell-header,markdown,fr,b15266bb6c450bf3,"# Multi-Model TTS Gateway - Synthese Vocale Multi-Modèles
 
 **Module :** 02-Audio-Advanced  
 **Niveau :** Avance  
@@ -8806,7 +8806,7 @@ MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-05-Multi-Model-TTS-Gateway-Py
 - Notebooks 01-5 (Kokoro) et 02-1 (Chatterbox) recommandes
 - Comprehension de l'API OpenAI TTS
 
-**Navigation :** [<< 02-4](Audio-02-04-Demucs-Source-Separation-Python.ipynb) | [Index](../README.md) | [Suivant >>](Audio-02-06-MIDI-Generation-Python.ipynb)",,,,,,,,053761eca9eab7c1,,,,,,,,,,,,,,,
+**Navigation :** [<< 02-4](Audio-02-04-Demucs-Source-Separation-Python.ipynb) | [Index](../README.md) | [Suivant >>](Audio-02-06-MIDI-Generation-Python.ipynb)",,,,,,,,b15266bb6c450bf3,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-05-Multi-Model-TTS-Gateway-Python.ipynb,cell-params,code,fr,9d77dc264271e50a,"import os
 
 # Parametres Papermill - JAMAIS modifier ce commentaire
@@ -9607,7 +9607,7 @@ else:
 - Kokoro est le plus stable et le plus rapide, donc bon fallback
 
 > **Note technique** : Ajoutez un système de cache pour les textes repetitifs. Utilisez un hash du texte comme cle de cache pour eviter de regenerer le même audio.",,,,,,,,7dec71c219b6ebfe,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-06-MIDI-Generation-Python.ipynb,2724266b,markdown,fr,4bad6fb79d8e6838,"# Generation MIDI avec midi-model (SkyTNT)
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-06-MIDI-Generation-Python.ipynb,2724266b,markdown,fr,074938fd0e68bfe7,"# Generation MIDI avec midi-model (SkyTNT)
 
 **Module :** 02-Audio-Advanced  
 **Niveau :** Intermediaire  
@@ -9631,7 +9631,7 @@ MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-06-MIDI-Generation-Python.ipy
 - `pip install torch safetensors peft transformers pyfluidsynth tqdm huggingface_hub`
 - Connaissances de base en théorie musicale (gammes, accords) utiles mais pas indispensables
 
-**Navigation :** [<< 02-5](Audio-02-05-Multi-Model-TTS-Gateway-Python.ipynb) | [Index](../README.md) | [Suivant >>](Audio-02-07-Generation-Chanson-Complete-Python.ipynb) | [03-1 >>](../03-Orchestration/Audio-03-1-Multi-Model-Audio-Comparison-Python.ipynb)",,,,,,,,4bad6fb79d8e6838,,,,,,,,,,,,,,,
+**Navigation :** [<< 02-5](Audio-02-05-Multi-Model-TTS-Gateway-Python.ipynb) | [Index](../README.md) | [Suivant >>](Audio-02-07-Generation-Chanson-Complete-Python.ipynb) | [03-1 >>](../03-Orchestration/Audio-03-1-Multi-Model-Audio-Comparison-Python.ipynb)",,,,,,,,074938fd0e68bfe7,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-06-MIDI-Generation-Python.ipynb,bdd0ca09,code,fr,3061d97a2dfbd2fb,"# Parametres Papermill - JAMAIS modifier ce commentaire
 
 # Configuration notebook
@@ -10779,7 +10779,7 @@ Composer une piece MIDI multi-instruments en utilisant les prompts musicaux et c
 ***
 
 **Soumission** : PR avec titre ""Exercice MIDI - [Votre Nom]"", fichiers générés et tableau comparatif",,,,,,,,7fbc1006edfd4ed6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-07-Generation-Chanson-Complete-Python.ipynb,1749c38e,markdown,fr,d59866605fa430b0,"# Generation de Chansons Completes : YuE vs SongGeneration 2
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-07-Generation-Chanson-Complete-Python.ipynb,1749c38e,markdown,fr,41a55d17c00fb67e,"# Generation de Chansons Completes : YuE vs SongGeneration 2
 
 **Module :** 02-Audio-Advanced  
 **Niveau :** Avance  
@@ -10808,7 +10808,7 @@ MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-07-Generation-Chanson-Complet
 
 **Valeurs quantitatives :** les chiffres cites (PER 8.55%, RTF 0.82, temps de generation) proviennent de benchmarks publies par les auteurs des modeles -- ils ne sont pas mesures dans ce notebook (aucune generation n'est executee sans modele installe).
 
-**Navigation :** [<< 02-6](Audio-02-06-MIDI-Generation-Python.ipynb) | [Index](../README.md) | [03-1 >>](../03-Orchestration/Audio-03-1-Multi-Model-Audio-Comparison-Python.ipynb)",,,,,,,,d59866605fa430b0,,,,,,,,,,,,,,,
+**Navigation :** [<< 02-6](Audio-02-06-MIDI-Generation-Python.ipynb) | [Index](../README.md) | [03-1 >>](../03-Orchestration/Audio-03-1-Multi-Model-Audio-Comparison-Python.ipynb)",,,,,,,,41a55d17c00fb67e,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-07-Generation-Chanson-Complete-Python.ipynb,75e87992,code,fr,74daf23b20421a88,"# Parametres Papermill - JAMAIS modifier ce commentaire
 
 # Configuration notebook
@@ -12105,7 +12105,7 @@ Ce notebook a presente les deux modèles open-source les plus avances pour la ge
 **Le champ de la generation audio est en evolution rapide. Les modèles presentes ici representent l'etat de l'art en 2025, mais des itérations plus performantes sont attendues dans les mois a venir.**
 
 |",,,,,,,,ac78d21a22c392ed,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-8-Expressive-TTS-Python.ipynb,ca0cf66a,markdown,fr,94c22d7c79cf4db6,"# TTS Expressif : Fish S2 Pro et Modèles SOTA
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-8-Expressive-TTS-Python.ipynb,ca0cf66a,markdown,fr,53d2c4d2aa0fb716,"# TTS Expressif : Fish S2 Pro et Modèles SOTA
 
 **Module :** 02-Audio-Advanced  
 **Niveau :** Avance  
@@ -12127,7 +12127,7 @@ MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-8-Expressive-TTS-Python.ipynb
 - `pip install fish-speech` ou `pip install fish-audio-sdk` (API cloud)
 - Connaissances TTS de base (notebooks 01-1, 01-5, 02-1)
 
-**Navigation :** [<< 02-7](Audio-02-07-Generation-Chanson-Complete-Python.ipynb) | [Index](../README.md) | [Suivant >>](Audio-02-09-Text-to-Song-Multilingue-Python.ipynb) | [03-1 >>](../03-Orchestration/Audio-03-1-Multi-Model-Audio-Comparison-Python.ipynb)",,,,,,,,94c22d7c79cf4db6,,,,,,,,,,,,,,,
+**Navigation :** [<< 02-7](Audio-02-07-Generation-Chanson-Complete-Python.ipynb) | [Index](../README.md) | [Suivant >>](Audio-02-09-Text-to-Song-Multilingue-Python.ipynb) | [03-1 >>](../03-Orchestration/Audio-03-1-Multi-Model-Audio-Comparison-Python.ipynb)",,,,,,,,53d2c4d2aa0fb716,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-8-Expressive-TTS-Python.ipynb,16459442,code,fr,c345d205d178be56,"# Parametres Papermill - JAMAIS modifier ce commentaire
 
 # Configuration notebook
@@ -13400,7 +13400,7 @@ Ce notebook presente l'evolution du TTS vers l'expressivite et le controle granu
 2. **Qualite percu** : non machine-verifiable -- ce notebook rapporte des mesures objectives (duree, RTF, generation multilingue, voice cloning)
 3. **Langues Tier 3** : qualite variable pour les langues peu representees (non mesure)
 ",,,,,,,,973a91020a9e8a87,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-09-Text-to-Song-Multilingue-Python.ipynb,ad29238d,markdown,fr,17f315dd9f91d1c6,"# Ace-Step v1.5 - Generation Musicale avec Paroles
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-09-Text-to-Song-Multilingue-Python.ipynb,ad29238d,markdown,fr,a4fe50644bdc9c83,"# Ace-Step v1.5 - Generation Musicale avec Paroles
 
 **Module :** 02-Audio-Advanced  
 **Niveau :** Intermediaire  
@@ -13421,7 +13421,7 @@ MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-09-Text-to-Song-Multilingue-P
 - `pip install git+https://github.com/ace-step/ACE-Step.git`
 - Connaissances de base en generation audio (voir [02-3-MusicGen](Audio-02-03-MusicGen-Generation-Python.ipynb))
 
-**Navigation :** [<< 02-8](Audio-02-8-Expressive-TTS-Python.ipynb) | [Index](../README.md) | [Suivant >>](../03-Orchestration/README.md)",,,,,,,,17f315dd9f91d1c6,,,,,,,,,,,,,,,
+**Navigation :** [<< 02-8](Audio-02-8-Expressive-TTS-Python.ipynb) | [Index](../README.md) | [Suivant >>](../03-Orchestration/README.md)",,,,,,,,a4fe50644bdc9c83,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-09-Text-to-Song-Multilingue-Python.ipynb,5dc5d9a2,code,fr,41bf6bb07659ed94,"# Parametres Papermill - JAMAIS modifier ce commentaire
 
 # Configuration notebook
@@ -14670,7 +14670,7 @@ Tags de genre + Paroles structurees → LM Encoder → DiT Diffusion → VAE Dec
 | Artefacts sur longues durees | Limite du contexte | Segmenter en morceaux de 2-3 min |
 | Anglais dominant | Données d'entrainement | Ajuster `guidance_scale` pour autres langues |
 | Pas de contrôle fin du chant | Pas de melodie de reference | Combiner avec un modèle de voix |",,,,,,,,bda41c66c63b6b7d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/Audio-03-1-Multi-Model-Audio-Comparison-Python.ipynb,cell-header,markdown,fr,56b9be7baaab67cd,"# Comparaison Multi-Modèles Audio
+MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/Audio-03-1-Multi-Model-Audio-Comparison-Python.ipynb,cell-header,markdown,fr,80446643fd6112e0,"# Comparaison Multi-Modèles Audio
 
 **Module :** 03-Audio-Orchestration  
 **Niveau :** Avance  
@@ -14694,7 +14694,7 @@ MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/Audio-03-1-Multi-Model-Audio-Comp
 - Cle API OpenAI configuree (`OPENAI_API_KEY` dans `.env`)
 - `pip install faster-whisper chatterbox-tts kokoro soundfile matplotlib`
 
-**Navigation :** [<< 02-4](../02-Advanced/Audio-02-04-Demucs-Source-Separation-Python.ipynb) | [Index](../README.md) | [Suivant >>](Audio-03-2-Audio-Pipeline-Orchestration-Python.ipynb)",,,,,,,,56b9be7baaab67cd,,,,,,,,,,,,,,,
+**Navigation :** [<< 02-4](../02-Advanced/Audio-02-04-Demucs-Source-Separation-Python.ipynb) | [Index](../README.md) | [Suivant >>](Audio-03-2-Audio-Pipeline-Orchestration-Python.ipynb)",,,,,,,,80446643fd6112e0,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/Audio-03-1-Multi-Model-Audio-Comparison-Python.ipynb,cell-params,code,fr,08cd94ec5006af4f,"# Parametres Papermill - JAMAIS modifier ce commentaire
 
 # Configuration notebook
@@ -17288,7 +17288,7 @@ MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/Audio-03-2-Audio-Pipeline-Orchest
 - [ ] Comparer 2 modèles LLM différents (gpt-5.6-luna vs gpt-4o)
 - [ ] Créer une interface interactive (input utilisateur)
 - [ ] Sauvegarder l'historique des conversations",,,,,,,,439289417840fdd3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/Audio-03-3-Realtime-Voice-API-Python.ipynb,cell-header,markdown,fr,e5a84120d54a0ae7,"# OpenAI Realtime Voice API
+MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/Audio-03-3-Realtime-Voice-API-Python.ipynb,cell-header,markdown,fr,95f80486225d77eb,"# OpenAI Realtime Voice API
 
 **Module :** 03-Audio-Orchestration  
 **Niveau :** Avance  
@@ -17312,7 +17312,7 @@ MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/Audio-03-3-Realtime-Voice-API-Pyt
 - `pip install websockets openai`
 - Pas de GPU necessaire (API cloud)
 
-**Navigation :** [<< 03-2](Audio-03-2-Audio-Pipeline-Orchestration-Python.ipynb) | [Index](../README.md) | [Suivant >>](../04-Applications/Audio-04-01-Educational-Audio-Content-Python.ipynb)",,,,,,,,e5a84120d54a0ae7,,,,,,,,,,,,,,,
+**Navigation :** [<< 03-2](Audio-03-2-Audio-Pipeline-Orchestration-Python.ipynb) | [Index](../README.md) | [Suivant >>](../04-Applications/Audio-04-01-Educational-Audio-Content-Python.ipynb)",,,,,,,,95f80486225d77eb,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/Audio-03-3-Realtime-Voice-API-Python.ipynb,cell-params,code,fr,3ce47e204b93a462,"# Parametres Papermill - JAMAIS modifier ce commentaire
 
 # Configuration notebook
@@ -18490,7 +18490,7 @@ MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/Audio-03-3-Realtime-Voice-API-Pyt
 
 **Note** : Ce notebook couvre les fondamentaux de l'API Realtime. Pour une utilisation en production, consultez la documentation officielle OpenAI pour les mises a jour de l'API et les bonnes pratiques de securite.
 ",,,,,,,,2af01bf53c38fdd4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/Audio-04-01-Educational-Audio-Content-Python.ipynb,cell-header,markdown,fr,b7e46a9ddd8ba12a,"# Création de Contenu Audio Educatif
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/Audio-04-01-Educational-Audio-Content-Python.ipynb,cell-header,markdown,fr,d2eca4ca6892c6be,"# Création de Contenu Audio Educatif
 
 **Module :** 04-Audio-Applications  
 **Niveau :** Applications  
@@ -18514,7 +18514,7 @@ MyIA.AI.Notebooks/GenAI/Audio/04-Applications/Audio-04-01-Educational-Audio-Cont
 - pydub installe (manipulation audio)
 - Comprehension de base du TTS et du STT
 
-**Navigation :** [Index](../README.md) | [<< Précédent](../03-Orchestration/Audio-03-3-Realtime-Voice-API-Python.ipynb) | [Suivant >>](Audio-04-02-Transcription-Pipeline-Python.ipynb)",,,,,,,,b7e46a9ddd8ba12a,,,,,,,,,,,,,,,
+**Navigation :** [Index](../README.md) | [<< Précédent](../03-Orchestration/Audio-03-3-Realtime-Voice-API-Python.ipynb) | [Suivant >>](Audio-04-02-Transcription-Pipeline-Python.ipynb)",,,,,,,,d2eca4ca6892c6be,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/04-Applications/Audio-04-01-Educational-Audio-Content-Python.ipynb,cell-params,code,fr,4c9e659c4ed75357,"# Parametres Papermill - JAMAIS modifier ce commentaire
 
 # Configuration notebook
@@ -19495,7 +19495,7 @@ else:
     print(""Mode batch - Interface interactive desactivee"")
 ",,,,,,,,c394e41c9e17441a,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/04-Applications/Audio-04-01-Educational-Audio-Content-Python.ipynb,e3nscvs2w,markdown,fr,5073b85b09d3c2c2,"Le module de statistiques consolide les metriques collectees durant la session : nombre de fichiers generes, modèles utilises, durees de traitement et couts API estimés.",,,,,,,,5073b85b09d3c2c2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/Audio-04-01-Educational-Audio-Content-Python.ipynb,cell-stats,code,fr,77e9ffe2674b89e5,"# Statistiques de session et recapitulatif
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/Audio-04-01-Educational-Audio-Content-Python.ipynb,cell-stats,code,fr,ff2e3fe286ab075b,"# Statistiques de session et recapitulatif
 print(""STATISTIQUES DE SESSION"")
 print(""="" * 50)
 
@@ -19523,7 +19523,7 @@ print(f""2. Explorer la composition musicale (Audio-04-03-Music-Composition-Work
 print(f""3. Synchroniser audio et video (Audio-04-04-Audio-Video-Sync-Python)"")
 
 print(f""\nNotebook termine - {datetime.now().strftime('%H:%M:%S')}"")
-",,,,,,,,77e9ffe2674b89e5,,,,,,,,,,,,,,,
+",,,,,,,,ff2e3fe286ab075b,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/04-Applications/Audio-04-01-Educational-Audio-Content-Python.ipynb,fd5a10e6,markdown,fr,401931ee3ca562a6,"***
 
 ## Synthese des apprentissages
@@ -19659,7 +19659,7 @@ MyIA.AI.Notebooks/GenAI/Audio/04-Applications/Audio-04-01-Educational-Audio-Cont
 - [ ] Créer des sous-titres synchronises
 - [ ] Ajouter une musique de fond discrete
 - [ ] Generer un PDF du cours avec transcription",,,,,,,,131728730a4e1888,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-10-Annotation-Prosodique-Python.ipynb,182567ea,markdown,fr,8482d76a71202f2f,"# P3 - Annotation Prosodique pour TTS Agentique
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-10-Annotation-Prosodique-Python.ipynb,182567ea,markdown,fr,7494333694725a6e,"# P3 - Annotation Prosodique pour TTS Agentique
 
 **Navigation** : [Index](../README.md) | [<< Précédent](../04-Voix/Audio-04-09-Voice-Casting-Python.ipynb) | [Suivant >>](Audio-04-11-Generation-TTS-Python.ipynb)
 
@@ -19677,7 +19677,7 @@ Ce notebook enrichit les repliques identifiees en P1 avec des tags expressifs Fi
 **Duree estimee** : 8-10 minutes
 
 ***
-",,,,,,,,8482d76a71202f2f,,,,,,,,,,,,,,,
+",,,,,,,,7494333694725a6e,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-10-Annotation-Prosodique-Python.ipynb,2be00eeb,markdown,fr,9a434f7c22517d88,"## 1. Configuration et imports
 
 Le notebook **P3 — Annotation prosodique** prend les **résultats combinés de P1 (analyse textuelle) et P2 (voice casting)** et produit un **livre enrichi SSML** prêt à être synthétisé par P4 (TTS). C'est la passe qui transforme un texte brut en **partition d'acteur audio** : pour chaque réplique, le moteur choisit les tags expressifs FishAudio S2-Pro qui correspondent au contexte émotionnel.
@@ -19932,7 +19932,7 @@ P3 manipule des **données structurées simples** (des fichiers CSV plats). `pan
 ### Pourquoi `tuple` de retour, pas `dict`
 
 Le retour `(analysis, utterances, characters, segments)` est positionnel et stable : `analysis` (json brut), puis les 3 CSV. L'appelant déballe en 4 variables, et Python sait à la compilation que c'est un `tuple[dict, list[dict], list[dict], list[dict]]`. Un `dict` aurait ajouté 4 niveaux d'indirection (`p1[""segments""]`) pour 0 gain de clarté. Pattern inverse à P2 où `dict` était préféré pour sa flexibilité — voir cell[1] ci-dessus pour la justification détaillée.",,,,,,,,20fabcaa7d9188f7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-10-Annotation-Prosodique-Python.ipynb,8afb14e7,code,fr,8eab6cc05a7a8569,"# Contrat P1 canonique v1.0 -- MEME organe que 04-9 (manifeste p1_contract.json).
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-10-Annotation-Prosodique-Python.ipynb,8afb14e7,code,fr,0875e16113c2244f,"# Contrat P1 canonique v1.0 -- MEME organe que 04-9 (manifeste p1_contract.json).
 # Le manifeste est la reference de provenance : il nomme le producteur, la
 # version et les comptes attendus. Sans lui, rien n'atteste la generation des
 # fichiers charges -- des artefacts d'une generation anterieure ont deja ete
@@ -20045,7 +20045,7 @@ print(f""P1 - Segments: {len(segments)}, Repliques: {len(utterances)}, Personnag
 print(f""P2 - Personnages castes: {len(voice_config['characters'])}"")
 print(f""\nPremieres repliques:"")
 for u in utterances[:5]:
-    print(f""  [{u['speaker']}] {u['text'][:70]}..."")",,,,,,,,8eab6cc05a7a8569,,,,,,,,,,,,,,,
+    print(f""  [{u['speaker']}] {u['text'][:70]}..."")",,,,,,,,0875e16113c2244f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-10-Annotation-Prosodique-Python.ipynb,7f85c58c,markdown,fr,ab415c33c75ef0a9,"## 4. Moteur d'annotation prosodique
 
 Le moteur d'annotation fonctionne en trois étapes pour chaque replique :
@@ -22775,7 +22775,7 @@ superieure avec les 15000+ tags expressifs (`[whisper]`, `[shout]`, `[cold]`, et
 - Jingles/musique d'ambiance entre chapitres
 - Variation de vitesse par type de segment (narration vs dialogue)
 - Stereo spatial pour separer narrateur et personnages",,,,,,,,8e347eaea3f122d8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-13-Audiobook-FishAudio-S2Pro-Python.ipynb,c96aaa95,markdown,fr,a5723bdf6df07c45,"# Audiobook Agentique avec FishAudio S2-Pro
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-13-Audiobook-FishAudio-S2Pro-Python.ipynb,c96aaa95,markdown,fr,e31c531d8c88f786,"# Audiobook Agentique avec FishAudio S2-Pro
 
 **Module :** 04-Audio-Applications  
 **Niveau :** Applications avancees  
@@ -22800,7 +22800,7 @@ MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-13-Audiobook
 - Service Whisper STT actif (Docker, port 8190)
 
 **Navigation :** [Index](../README.md) | [<< Précédent](Audio-04-12-Compilation-Audio-Python.ipynb) | [Suivant >>](../Audio-04-14-VoiceLeading-Rendu-GenAI-Python.ipynb)
-**Chaine audiobook dont ce carnet est le capstone** : [P0 04-7](../04-Voix/Audio-04-07-TTS-Voice-Benchmark-Python.ipynb) | [P1 04-8](Audio-04-08-Lecture-Analytique-Python.ipynb) | [P2 04-9](../04-Voix/Audio-04-09-Voice-Casting-Python.ipynb) | [P3 04-10](Audio-04-10-Annotation-Prosodique-Python.ipynb) | [P4 04-11](Audio-04-11-Generation-TTS-Python.ipynb) | [P5 04-12](Audio-04-12-Compilation-Audio-Python.ipynb)",,,,,,,,a5723bdf6df07c45,,,,,,,,,,,,,,,
+**Chaine audiobook dont ce carnet est le capstone** : [P0 04-7](../04-Voix/Audio-04-07-TTS-Voice-Benchmark-Python.ipynb) | [P1 04-8](Audio-04-08-Lecture-Analytique-Python.ipynb) | [P2 04-9](../04-Voix/Audio-04-09-Voice-Casting-Python.ipynb) | [P3 04-10](Audio-04-10-Annotation-Prosodique-Python.ipynb) | [P4 04-11](Audio-04-11-Generation-TTS-Python.ipynb) | [P5 04-12](Audio-04-12-Compilation-Audio-Python.ipynb)",,,,,,,,e31c531d8c88f786,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-13-Audiobook-FishAudio-S2Pro-Python.ipynb,893e7da1,code,fr,671eed226147ba9b,"# Parametres Papermill - JAMAIS modifier ce commentaire
 
 # Configuration notebook
@@ -23537,7 +23537,7 @@ MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-13-Audiobook
 - [ ] Tester 3 combinaisons de balises différentes sur le même segment
 - [ ] Generer un spectrogramme comparatif avec `librosa`
 - [ ] Mesurer la duree des pauses generees par `[pause]` vs `[long pause]`",,,,,,,,0642d6e8085be7eb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/Audio-04-02-Transcription-Pipeline-Python.ipynb,cell-header,markdown,fr,480366e7741d1178,"# Pipeline de Transcription et Sous-titrage
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/Audio-04-02-Transcription-Pipeline-Python.ipynb,cell-header,markdown,fr,4498b88a253938ac,"# Pipeline de Transcription et Sous-titrage
 
 **Module :** 04-Audio-Applications  
 **Niveau :** Applications  
@@ -23561,7 +23561,7 @@ MyIA.AI.Notebooks/GenAI/Audio/04-Applications/Audio-04-02-Transcription-Pipeline
 - faster-whisper installe (transcription locale)
 - Comprehension du STT et des formats de sous-titres
 
-**Navigation :** [Index](../README.md) | [<< Précédent](Audio-04-01-Educational-Audio-Content-Python.ipynb) | [Suivant >>](Audio-04-03-Music-Composition-Workflow-Python.ipynb)",,,,,,,,480366e7741d1178,,,,,,,,,,,,,,,
+**Navigation :** [Index](../README.md) | [<< Précédent](Audio-04-01-Educational-Audio-Content-Python.ipynb) | [Suivant >>](Audio-04-03-Music-Composition-Workflow-Python.ipynb)",,,,,,,,4498b88a253938ac,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/04-Applications/Audio-04-02-Transcription-Pipeline-Python.ipynb,cell-params,code,fr,40199ea43f33f1f9,"# Parametres Papermill - JAMAIS modifier ce commentaire
 
 # Configuration notebook
@@ -24589,7 +24589,7 @@ else:
     print(""Mode batch - Interface interactive desactivee"")
 ",,,,,,,,b3d719367afe4317,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/04-Applications/Audio-04-02-Transcription-Pipeline-Python.ipynb,4i1dn48x0b,markdown,fr,e05079a738b3af21,"Le module de statistiques consolide les metriques de la session : fichiers traites, durees de transcription, taux de confiance moyens et couts API cumules.",,,,,,,,e05079a738b3af21,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/Audio-04-02-Transcription-Pipeline-Python.ipynb,cell-stats,code,fr,3f8f57e95e17e4f6,"# Statistiques de session
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/Audio-04-02-Transcription-Pipeline-Python.ipynb,cell-stats,code,fr,e6ec287e4ce36eba,"# Statistiques de session
 print(""STATISTIQUES DE SESSION"")
 print(""="" * 50)
 
@@ -24615,7 +24615,7 @@ print(f""1. Explorer la composition musicale (Audio-04-03-Music-Composition-Work
 print(f""2. Synchroniser audio et video (Audio-04-04-Audio-Video-Sync-Python)"")
 
 print(f""\nNotebook termine - {datetime.now().strftime('%H:%M:%S')}"")
-",,,,,,,,3f8f57e95e17e4f6,,,,,,,,,,,,,,,
+",,,,,,,,e6ec287e4ce36eba,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/04-Applications/Audio-04-02-Transcription-Pipeline-Python.ipynb,i7mxrt2imh,markdown,fr,0967c2893816970e,"***
 
 ## Exemple guide : Pipeline de Sous-Titrage Video
@@ -24749,7 +24749,7 @@ Ce notebook a permis d'explorer les aspects essentiels de 04 2 transcription pip
 - Les résultats obtenus permettent de valider la comprehension
 
 **Pour aller plus loin** : approfondir les aspects avances du sujet et explorer les liens avec d'autres domaines.",,,,,,,,a5e86bdbb0d62450,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/Audio-04-03-Music-Composition-Workflow-Python.ipynb,cell-header,markdown,fr,f1f4f46fbbb77c95,"# Workflow de Composition Musicale
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/Audio-04-03-Music-Composition-Workflow-Python.ipynb,cell-header,markdown,fr,5161b72b5eef3872,"# Workflow de Composition Musicale
 
 **Module :** 04-Audio-Applications  
 **Niveau :** Applications  
@@ -24772,7 +24772,7 @@ MyIA.AI.Notebooks/GenAI/Audio/04-Applications/Audio-04-03-Music-Composition-Work
 - GPU avec au moins 14 GB VRAM (RTX 3090 recommande)
 - transformers (port MusicGen), demucs, pydub installes
 
-**Navigation :** [Index](../README.md) | [<< Précédent](Audio-04-02-Transcription-Pipeline-Python.ipynb) | [Suivant >>](Audio-04-04-Audio-Video-Sync-Python.ipynb)",,,,,,,,f1f4f46fbbb77c95,,,,,,,,,,,,,,,
+**Navigation :** [Index](../README.md) | [<< Précédent](Audio-04-02-Transcription-Pipeline-Python.ipynb) | [Suivant >>](Audio-04-04-Audio-Video-Sync-Python.ipynb)",,,,,,,,5161b72b5eef3872,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/04-Applications/Audio-04-03-Music-Composition-Workflow-Python.ipynb,cell-params,code,fr,a3144df64425ced7,"# Parametres Papermill - JAMAIS modifier ce commentaire
 
 # Configuration notebook
@@ -25803,7 +25803,7 @@ else:
     print(""Mode batch - Interface interactive desactivee"")
 ",,,,,,,,11c5eb8b2e47c61b,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/04-Applications/Audio-04-03-Music-Composition-Workflow-Python.ipynb,bjzni69ahla,markdown,fr,fb566c91c750591d,"Le module de statistiques recapitule les résultats de la session : pieces generees, durees, formats exportes et ressources consommees par chaque étape de la composition.",,,,,,,,fb566c91c750591d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/Audio-04-03-Music-Composition-Workflow-Python.ipynb,cell-stats,code,fr,bffa97d008059290,"# Statistiques de session
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/Audio-04-03-Music-Composition-Workflow-Python.ipynb,cell-stats,code,fr,305e77521c6096f4,"# Statistiques de session
 print(""STATISTIQUES DE SESSION"")
 print(""="" * 50)
 
@@ -25837,7 +25837,7 @@ print(f""1. Synchroniser audio et video (Audio-04-04-Audio-Video-Sync-Python)"")
 print(f""2. Explorer la serie Video (Video/01-Foundation)"")
 
 print(f""\nNotebook termine - {datetime.now().strftime('%H:%M:%S')}"")
-",,,,,,,,bffa97d008059290,,,,,,,,,,,,,,,
+",,,,,,,,305e77521c6096f4,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/04-Applications/Audio-04-03-Music-Composition-Workflow-Python.ipynb,45mpupy75yc,markdown,fr,a41c8123e0964a5b,"***
 
 ## Exemple guide : Remix Musical Creatif
@@ -25988,7 +25988,7 @@ MyIA.AI.Notebooks/GenAI/Audio/04-Applications/Audio-04-03-Music-Composition-Work
 - [ ] Créer un drop musical (transition percussive)
 - [ ] Ajouter des samples sonores externes
 - [ ] Exporter en format WAV haute qualite + metadonnees",,,,,,,,a0502655b030c465,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/Audio-04-03-Music-Composition-Workflow-Python.ipynb,e35d433f,markdown,fr,7bba1fcfff56e485,"***
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/Audio-04-03-Music-Composition-Workflow-Python.ipynb,e35d433f,markdown,fr,1c82f9dc3ff84e82,"***
 
 ## Synthese du module
 
@@ -26013,8 +26013,8 @@ Ce notebook a presente un pipeline complet de composition musicale assistee par 
 - La qualite audio (32kHz mono) est limitee pour la production professionnelle
 - Les transitions automatiques ne tiennent pas compte du tempo ou de l'harmonie
 
-**Prochaine étape** : Synchroniser audio et video dans le notebook Audio-04-04-Audio-Video-Sync-Python",,,,,,,,7bba1fcfff56e485,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/Audio-04-04-Audio-Video-Sync-Python.ipynb,cell-header,markdown,fr,4ab8491d173ceebf,"# Synchronisation Audio-Video (Passerelle)
+**Prochaine étape** : Synchroniser audio et video dans le notebook Audio-04-04-Audio-Video-Sync-Python",,,,,,,,1c82f9dc3ff84e82,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/Audio-04-04-Audio-Video-Sync-Python.ipynb,cell-header,markdown,fr,79ed902171d0dd74,"# Synchronisation Audio-Video (Passerelle)
 
 **Module :** 04-Audio-Applications  
 **Niveau :** Applications  
@@ -26040,7 +26040,7 @@ MyIA.AI.Notebooks/GenAI/Audio/04-Applications/Audio-04-04-Audio-Video-Sync-Pytho
 
 > **Note** : Ce notebook est la **passerelle** entre la serie Audio et la serie Video. Il utilise des techniques audio pour enrichir du contenu video. La serie Video (`Video/01-Foundation/`) approfondit la generation et l'edition video.
 
-**Navigation :** [Index](../README.md) | [<< Précédent](Audio-04-03-Music-Composition-Workflow-Python.ipynb) | [Suivant >>](Audio-04-05-LiveCoding-LLM-Music-Python.ipynb) | [Serie Video >>](../../Video/01-Foundation/01-1-Video-Operations-Basics.ipynb)",,,,,,,,4ab8491d173ceebf,,,,,,,,,,,,,,,
+**Navigation :** [Index](../README.md) | [<< Précédent](Audio-04-03-Music-Composition-Workflow-Python.ipynb) | [Suivant >>](Audio-04-05-LiveCoding-LLM-Music-Python.ipynb) | [Serie Video >>](../../Video/01-Foundation/01-1-Video-Operations-Basics.ipynb)",,,,,,,,79ed902171d0dd74,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/04-Applications/Audio-04-04-Audio-Video-Sync-Python.ipynb,cell-params,code,fr,fc0e422c6c6f52e6,"# Parametres Papermill - JAMAIS modifier ce commentaire
 
 # Configuration notebook
@@ -27379,7 +27379,7 @@ assert final_video.exists(), ""Video finale manquante""
 assert final_video.stat().st_size > 1000, ""Video trop petite (corrompue?)""
 print(f""Video OK: {final_video.stat().st_size/1024:.1f} KB"")
 ```",,,,,,,,b8f689f6b02a877b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/Audio-04-05-LiveCoding-LLM-Music-Python.ipynb,1c39ca21,markdown,fr,c91c94dbc0fdc3eb,"# Live Coding Musical pilote par LLM
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/Audio-04-05-LiveCoding-LLM-Music-Python.ipynb,1c39ca21,markdown,fr,2c01b4891c519cc0,"# Live Coding Musical pilote par LLM
 
 **Module :** 04-Audio-Applications  
 **Niveau :** Avance  
@@ -27403,7 +27403,7 @@ MyIA.AI.Notebooks/GenAI/Audio/04-Applications/Audio-04-05-LiveCoding-LLM-Music-P
 - Navigateur web avec JavaScript active (pour Strudel.cc)
 - Optionnel : SuperCollider + `pip install supriya` (pour synthese avancee)
 
-**Navigation :** [Index](../README.md) | [<< Précédent](Audio-04-04-Audio-Video-Sync-Python.ipynb) | [Suivant >>](04-Audiobook/Audio-04-06-Audiobook-Pipeline-Python.ipynb) | [Image >>](../../Image/README.md)",,,,,,,,c91c94dbc0fdc3eb,,,,,,,,,,,,,,,
+**Navigation :** [Index](../README.md) | [<< Précédent](Audio-04-04-Audio-Video-Sync-Python.ipynb) | [Suivant >>](04-Audiobook/Audio-04-06-Audiobook-Pipeline-Python.ipynb) | [Image >>](../../Image/README.md)",,,,,,,,2c01b4891c519cc0,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/04-Applications/Audio-04-05-LiveCoding-LLM-Music-Python.ipynb,2d2adb6d,code,fr,a9e98d27b3dd64bc,"# Parametres Papermill - JAMAIS modifier ce commentaire
 
 # Configuration notebook
@@ -28600,7 +28600,7 @@ Ce notebook est une introduction. Pour aller plus loin :
 4. **Performance live** : Système temps reel avec feedback visuel
 
 > **Vision** : L'avenir du live coding n'est pas de remplacer le musicien, mais de lui donner des ""super-pouvoirs"" creatifs - generer des idees, explorer des variations, et repousser les limites de l'improvisation.",,,,,,,,5d9a15a74e0fd227,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-06-Audiobook-Pipeline-Python.ipynb,e9f5e8dc,markdown,fr,59955ffb2e61dffd,"# Pipeline Audiobook Agentique
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-06-Audiobook-Pipeline-Python.ipynb,e9f5e8dc,markdown,fr,fa3d2745bc0777a7,"# Pipeline Audiobook Agentique
 
 **Module :** 04-Audio-Applications  
 **Niveau :** Applications  
@@ -28622,7 +28622,7 @@ MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-06-Audiobook
 - pydub installe (manipulation audio)
 - Comprehension de base du TTS et du parsing de texte
 
-**Navigation :** [Index](../README.md) | [<< Précédent](../Audio-04-05-LiveCoding-LLM-Music-Python.ipynb) | [Suivant >>](../04-Voix/Audio-04-07-TTS-Voice-Benchmark-Python.ipynb)",,,,,,,,59955ffb2e61dffd,,,,,,,,,,,,,,,
+**Navigation :** [Index](../README.md) | [<< Précédent](../Audio-04-05-LiveCoding-LLM-Music-Python.ipynb) | [Suivant >>](../04-Voix/Audio-04-07-TTS-Voice-Benchmark-Python.ipynb)",,,,,,,,fa3d2745bc0777a7,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-06-Audiobook-Pipeline-Python.ipynb,b251a606,code,fr,711cdce76b4d8eed,"# Parametres Papermill - JAMAIS modifier ce commentaire
 
 # Configuration notebook
@@ -28738,7 +28738,7 @@ if llm_client:
     print(f""vLLM disponible sur {vllm_base} (modele: {llm_model})"")
 else:
     print(""VLLM_API_KEY non definie - analyse LLM desactivee"")",,,,,,,,856923b04ed95ea0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-06-Audiobook-Pipeline-Python.ipynb,a84db7b9,markdown,fr,e21bc896d76c1ac6,"***
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-06-Audiobook-Pipeline-Python.ipynb,a84db7b9,markdown,fr,4fa2dc6b84c5724a,"***
 
 ## Architecture 5 passes de l'audiobook agentique
 
@@ -28783,7 +28783,7 @@ Texte litteraire brut
   audiobook_chapitre.mp3
 ```
 
-***",,,,,,,,e21bc896d76c1ac6,,,,,,,,,,,,,,,
+***",,,,,,,,4fa2dc6b84c5724a,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-06-Audiobook-Pipeline-Python.ipynb,9d0d89d8,markdown,fr,819d437e58c53d81,"## Section 1 : Pass 1 - Analyse du texte litteraire
 
 La première passe analyse le texte pour identifier les personnages, leurs traits, et extraire les dialogues. Pour un audiobook, cette analyse est cruciale car elle determine le nombre de voix necessaires et la structure de la narration.
@@ -29309,7 +29309,7 @@ MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-06-Audiobook
 > **Note technique** : Pour un audiobook complet, decouper en chapitres de 10-15 minutes et assembler les chapitres en un second niveau de concatenation avec des silences de 3 secondes entre chapitres.
 
 **Note drainage wallclock** : la duree totale est un *runtime machine-dep* -- elle depend du nombre de segments concatenes, de la longueur de chaque segment TTS (lui-même runtime), et des silences config (frozen). La fourchette `~30-120s` est preservee comme **ordre de grandeur indicatif** pour un extrait de 3-5 segments, pas comme une mesure reproductible (la sortie audio runtime exacte varie d'une exécution a l'autre selon le modèle OpenAI TTS charge, la latence réseau, etc.). Les autres paramètres du tableau (silences 800-1500ms, normalisation -20 dBFS, format MP3 192kbps) sont des **valeurs de configuration pydub** -- frozen, non-runtime. Cf PR #9716 (4-6 drainage initial 3 wall-clock claims equivalents) et rapport inventaire residuel #10538 pour l'inventaire exhaustif 308 wallclock residuels / 190 drainables.",,,,,,,,32d285d32200bb32,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-06-Audiobook-Pipeline-Python.ipynb,8cca62c3,markdown,fr,e7ec737087e76c28,"## Section 5 : Architecture 5 passes - Synthese
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-06-Audiobook-Pipeline-Python.ipynb,8cca62c3,markdown,fr,cd3a44f18b431fcc,"## Section 5 : Architecture 5 passes - Synthese
 
 Ce notebook a implemente les passes P1, P4 et P5 du pipeline audiobook agentique. Voici la vue d'ensemble complete :
 
@@ -29328,7 +29328,7 @@ Ce notebook a implemente les passes P1, P4 et P5 du pipeline audiobook agentique
 - P2 (Voice casting) : premiere version par regles dans `04-8` (section 6, recommandations de voix) ; approfondissement `Audio-04-09-Voice-Casting-Python.ipynb` ; `Audio-02-02-XTTS-Voice-Cloning-Python.ipynb` pour le clonage vocal
 - P3 (Annotation prosodique) : `Audio-04-10-Annotation-Prosodique-Python.ipynb` dans cette serie ; `Audio-02-8-Expressive-TTS-Python.ipynb` pour les tags d'emotion et de rythme
 - P4 (Generation TTS) : `Audio-04-11-Generation-TTS-Python.ipynb` — moteurs locaux Kokoro et FishAudio
-",,,,,,,,e7ec737087e76c28,,,,,,,,,,,,,,,
+",,,,,,,,cd3a44f18b431fcc,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-06-Audiobook-Pipeline-Python.ipynb,0faf1728,markdown,fr,5975d7132aef0738,"***
 
 ## Exercice : Detecteur de personnages et classificateur de voix
@@ -29389,7 +29389,7 @@ def auto_voice_cast(text: str) -> dict:
 # print(f""Personnages : {result['characters']}"")
 # print(f""Mapping voix : {result['voice_mapping']}"")
 print(""Exercice a completer"")",,,,,,,,fb86f75f7cb124f7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-06-Audiobook-Pipeline-Python.ipynb,00f10c9d,code,fr,2c66a73f0b1fbef3,"# Statistiques de session et recapitulatif
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-06-Audiobook-Pipeline-Python.ipynb,00f10c9d,code,fr,6fe67e41c3d7b690,"# Statistiques de session et recapitulatif
 print(""STATISTIQUES DE SESSION"")
 print(""="" * 50)
 
@@ -29422,7 +29422,7 @@ print(f""1. Explorer le clonage vocal (Audio-02-02-XTTS-Voice-Cloning-Python)"")
 print(f""2. Ajouter des annotations prosodiques (Audio-02-8-Expressive-TTS-Python)"")
 print(f""3. Tester avec un texte personnalise (exercice ci-dessous)"")
 
-print(f""\nNotebook termine - {datetime.now().strftime('%H:%M:%S')}"")",,,,,,,,2c66a73f0b1fbef3,,,,,,,,,,,,,,,
+print(f""\nNotebook termine - {datetime.now().strftime('%H:%M:%S')}"")",,,,,,,,6fe67e41c3d7b690,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-06-Audiobook-Pipeline-Python.ipynb,0f8b59eb,markdown,fr,420b2dc8848aa6df,"***
 
 ## Synthese des apprentissages
@@ -29543,7 +29543,7 @@ MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-06-Audiobook
 - [ ] Generer les sous-titres synchronises via Whisper
 - [ ] Comparer différentes voix pour un même personnage
 - [ ] Paralleliser la synthese TTS avec asyncio",,,,,,,,7b42a6ca78974cc0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Voix/Audio-04-07-TTS-Voice-Benchmark-Python.ipynb,f888a10f,markdown,fr,62fa2ccbc2bea2c0,"# Benchmark TTS : Comparaison des Modèles Vocaux pour l'Audiobook Agentique
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Voix/Audio-04-07-TTS-Voice-Benchmark-Python.ipynb,f888a10f,markdown,fr,b4632eabf48c9dd4,"# Benchmark TTS : Comparaison des Modèles Vocaux pour l'Audiobook Agentique
 
 **Navigation** : [Index](../README.md) | [<< Précédent](../04-Audiobook/Audio-04-06-Audiobook-Pipeline-Python.ipynb) | [Suivant >>](../04-Audiobook/Audio-04-08-Lecture-Analytique-Python.ipynb)
 
@@ -29576,7 +29576,7 @@ Extrait de *Boule de Suif* de Guy de Maupassant — dataset demo pour l'epic #10
 
 **Comment lire ce notebook** : chaque section suit le même triptyque *protocole -> mesure -> lecture*. Les mesures (latences, tailles de fichiers, status) sont celles du run committe ; les cellules `Lecture` les interpretent une par une. Un troisieme service, Qwen3 TTS, est present dans le protocole mais repond en erreur 401 (*bearer* exige) durant tout le run -- ce fait est lui-même un résultat (section 4), pas un echec du notebook : un benchmark honnete documente les chutes, il ne les efface pas.
 
-**Position dans la serie Audio** : après les notebooks de synthese vocale mono-modèle, ce notebook est le premier a croiser *plusieurs* services sur un même corpus. Le comparatif porte sur trois axes complémentaires : la **latence** (temps de reponse end-to-end), le **cout de sortie** (taille du fichier produit, proxy du bitrate), et la **qualite subjective** (grille MOS, section 10). Le fil conducteur reste l'application cible : un audiobook agentique ou le routeur devra choisir un modèle par segment de texte.",,,,,,,,62fa2ccbc2bea2c0,,,,,,,,,,,,,,,
+**Position dans la serie Audio** : après les notebooks de synthese vocale mono-modèle, ce notebook est le premier a croiser *plusieurs* services sur un même corpus. Le comparatif porte sur trois axes complémentaires : la **latence** (temps de reponse end-to-end), le **cout de sortie** (taille du fichier produit, proxy du bitrate), et la **qualite subjective** (grille MOS, section 10). Le fil conducteur reste l'application cible : un audiobook agentique ou le routeur devra choisir un modèle par segment de texte.",,,,,,,,b4632eabf48c9dd4,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Voix/Audio-04-07-TTS-Voice-Benchmark-Python.ipynb,317c8936,markdown,fr,a8e297fa86a474b7,"## 1. Configuration et imports
 
 **Pourquoi ce notebook compare trois services TTS hétérogènes plutôt qu'un seul** : l'audiobook agentique doit choisir, par segment de texte, la voix la plus adaptée (narration descriptive, dialogue, monologue intérieur). Chaque service a un profil distinct — **Kokoro** (modèle local 82M, auto-hébergé sur le stack GenAI), **Qwen3 TTS** (modèle local via gateway multi-TTS), **OpenAI tts-1** (API cloud payante). Les comparer sur les **mêmes extraits** (Boule de Suif, Maupassant 1880) révèle les compromis latence/qualité/coût qui détermineront le routage production. Les *import guards* rendent chaque dépendance optionnelle : le notebook s'exécute en mode dégradé si un service est indisponible (cas réel ci-dessous avec Qwen3), ce qui est la robustesse attendue d'un benchmark reproductible.
@@ -30396,7 +30396,7 @@ def route_tts_pipeline(segments: list, benchmark_data: list = None) -> dict:
 # print(f""Cout estime : ${plan['total_cost_estimate_usd']:.4f}"")
 print(""Exercice a completer"")
 ",,,,,,,,756842b44bcf6688,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-08-Lecture-Analytique-Python.ipynb,7b679189,markdown,fr,179c26ad12c92e68,"# Lecture Analytique pour Audiobook
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-08-Lecture-Analytique-Python.ipynb,7b679189,markdown,fr,7f145a1e5d0225ce,"# Lecture Analytique pour Audiobook
 
 [< Retour aux applications audio](../README.md) | Plan du cours Audio >
 
@@ -30417,7 +30417,7 @@ MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-08-Lecture-A
 
 **Duree estimee** : 30 minutes
 
----",,,,,,,,179c26ad12c92e68,,,,,,,,,,,,,,,
+---",,,,,,,,7f145a1e5d0225ce,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-08-Lecture-Analytique-Python.ipynb,b57b69ea,code,fr,f7b84cc20534f50d,"import json
 import re
 import os
@@ -30848,7 +30848,7 @@ print(f""Fichiers exportes dans {OUTPUT_DIR}/ :"")
 for p in sorted(OUTPUT_DIR.iterdir()):
     size_kb = p.stat().st_size / 1024
     print(f""  {p.name:35s} {size_kb:8.1f} KB"")",,,,,,,,a54e29bfccea632c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-08-Lecture-Analytique-Python.ipynb,e1b40424,markdown,fr,adeba5fbd354ac3c,"## 8. Conclusion
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-08-Lecture-Analytique-Python.ipynb,e1b40424,markdown,fr,cd24995e33c8ae11,"## 8. Conclusion
 
 Ce notebook a mis en place un pipeline d'analyse textuelle pour la production d'audiobooks :
 
@@ -30872,8 +30872,8 @@ Ce notebook a mis en place un pipeline d'analyse textuelle pour la production d'
 
 - [Audio-04-06-Audiobook-Pipeline-Python](Audio-04-06-Audiobook-Pipeline-Python.ipynb) : Pipeline complet de production audio
 - [Audio-04-07-TTS-Voice-Benchmark-Python](Audio-04-07-TTS-Voice-Benchmark-Python.ipynb) : Comparaison des modèles TTS
-- [03-Texte](../../Texte/) : Techniques avancees de traitement du texte",,,,,,,,adeba5fbd354ac3c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Voix/Audio-04-09-Voice-Casting-Python.ipynb,10fb2ec5,markdown,fr,3ec9301295015009,"# Voice Casting : Attribution de voix TTS par personnage
+- [03-Texte](../../Texte/) : Techniques avancees de traitement du texte",,,,,,,,cd24995e33c8ae11,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Voix/Audio-04-09-Voice-Casting-Python.ipynb,10fb2ec5,markdown,fr,1f08b0c3042437fa,"# Voice Casting : Attribution de voix TTS par personnage
 
 **Navigation** : [Index](../README.md) | [<< Précédent](Audio-04-07-TTS-Voice-Benchmark-Python.ipynb) | [Suivant >>](Audio-04-10-Annotation-Prosodique-Python.ipynb)
 
@@ -30896,7 +30896,7 @@ Ce notebook prend les résultats de la lecture analytique (P1) et attribue une v
 - **FishAudio S2-Pro** (prevu production) : voice cloning, tags expressifs — non deploye en Docker
 
 **Note** : En production, FishAudio S2-Pro sera le modèle principal avec voice cloning zero-shot et tags expressifs natifs. Ce notebook utilise Kokoro + OpenAI comme substituts demo.
-",,,,,,,,3ec9301295015009,,,,,,,,,,,,,,,
+",,,,,,,,1f08b0c3042437fa,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Voix/Audio-04-09-Voice-Casting-Python.ipynb,270ccfd0,markdown,fr,677f4d5eaab7f983,"## 7. Tableau comparatif des résultats
 
 Cette étape agrège les **18 mesures de synthèse** (9 personnages × 2 modèles TTS) en un tableau comparatif qui sert de **bilan quantitatif** du casting P2. C'est le **contrat de mesure** P4 (génération TTS) : P4 consommera ces latences/tailles pour calibrer son propre cache et son timeout.
@@ -32945,7 +32945,7 @@ BATCH_MODE = ""true""
 MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-05-Multi-Model-TTS-Gateway-Python.ipynb,08d53a6f,code,fr,d8cfd07b7b0f3965,"# Parameters
 BATCH_MODE = ""true""
 ",,,,,,,,d8cfd07b7b0f3965,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-07-Generation-Chanson-Complete-Python.ipynb,01fe578a,markdown,fr,a44a05ecb2c71e91,"# Generation de Chansons Completes : YuE2
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-07-Generation-Chanson-Complete-Python.ipynb,01fe578a,markdown,fr,357545fc3bc9f7fa,"# Generation de Chansons Completes : YuE2
 
 | | |
 |---|---|
@@ -32967,7 +32967,7 @@ MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-07-Generation-Chanson-Complet
 4. Pratiquer les trois usages marques de YuE2 : **generation zero-shot**, **cover zero-shot** (`cot=""melody""`), **edition agentique** d'une partition ABC.
 5. Comparer honnetement, sur **meme prompt et meme seed**, YuE2-3B, MusicGen-medium et l'etat de l'art documente YuE-v1.
 
-**Navigation :** [<< 02-6](Audio-02-06-MIDI-Generation-Python.ipynb) | [Index](../README.md) | [Suivant >>](Audio-02-8-Expressive-TTS-Python.ipynb)",,,,,,,,a44a05ecb2c71e91,,,,,,,,,,,,,,,
+**Navigation :** [<< 02-6](Audio-02-06-MIDI-Generation-Python.ipynb) | [Index](../README.md) | [Suivant >>](Audio-02-8-Expressive-TTS-Python.ipynb)",,,,,,,,357545fc3bc9f7fa,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-07-Generation-Chanson-Complete-Python.ipynb,ca85baf3,code,fr,6e81a50fd3c77385,"# Parametres Papermill - JAMAIS modifier ce commentaire
 
 # Configuration notebook
@@ -34053,7 +34053,7 @@ Deux enseignements latéraux. D'abord, la ligne `INSUFFICIENT` : la narration Op
 MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-08-Lecture-Analytique-Python.ipynb,cd2a215f,code,fr,d8cfd07b7b0f3965,"# Parameters
 BATCH_MODE = ""true""
 ",,,,,,,,d8cfd07b7b0f3965,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-08-Lecture-Analytique-Python.ipynb,2f4f7763,markdown,fr,e4b17858762c9e1f,"# Lecture Analytique pour Audiobook
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-08-Lecture-Analytique-Python.ipynb,2f4f7763,markdown,fr,99467391ebd2ae20,"# Lecture Analytique pour Audiobook
 
 **Navigation :** [Index](../README.md) | [<< Précédent](../04-Voix/Audio-04-07-TTS-Voice-Benchmark-Python.ipynb) | [Suivant >>](../04-Voix/Audio-04-09-Voice-Casting-Python.ipynb)
 
@@ -34077,7 +34077,7 @@ MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-08-Lecture-A
 **Duree estimee** : 30 minutes
 
 ***
-",,,,,,,,e4b17858762c9e1f,,,,,,,,,,,,,,,
+",,,,,,,,99467391ebd2ae20,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-08-Lecture-Analytique-Python.ipynb,aef220df,code,fr,21aa22059b545b7e,"import json
 import re
 import os
@@ -34960,7 +34960,7 @@ def recommend_voice_adaptive(profile, catalog):
 # TODO etudiant : iterer sur profiles et appeler recommend_voice_adaptive
 
 print(""Exercice a completer"")",,,,,,,,38146c58d57d22fc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-08-Lecture-Analytique-Python.ipynb,ec1b643f,markdown,fr,163cacb61ea9eeb6,"## 7. Synthese et export
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-08-Lecture-Analytique-Python.ipynb,ec1b643f,markdown,fr,5245bd34ed7d6c59,"## 7. Synthese et export
 
 Nous consolidons tous les résultats en structures exportables : JSON pour l'integration avec un pipeline audio, CSV pour l'analyse tabulaire.
 
@@ -34978,8 +34978,8 @@ En plus des artefacts d'analyse (JSON consolidate + CSV), cette cellule exporte 
 | `segments.csv` | CSV | Déjà exporte ci-dessus — mêmes colonnes que le contrat |
 | `p1_contract.json` | JSON | **Manifeste** : version du contrat, producteur, source (Gutenberg ID, `TEXT_SOURCE`), et nombre d'entrees attendu par fichier |
 
-Le manifeste permet au consommateur de **verifier le contrat** : il lit `p1_contract.json`, affiche la version et les compteurs declares, puis exige les 4 fichiers en **mode pipeline** (echec clair si manquant) ou les remplace par le fallback embarque en **mode demo** (annonce comme tel). Le mapping `personnages.csv` -> `characters.json` (aplatissement : `full_name` -> `name`, `utterances` -> `utterance_count`, + `first_utterance` derivee de la premiere replique du personnage) est fait ici, cote producteur, pour que P2 n'ait **aucune transformation a faire**.",,,,,,,,163cacb61ea9eeb6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-08-Lecture-Analytique-Python.ipynb,6c1221ba,code,fr,b4899380d714d1a5,"import csv
+Le manifeste permet au consommateur de **verifier le contrat** : il lit `p1_contract.json`, affiche la version et les compteurs declares, puis exige les 4 fichiers en **mode pipeline** (echec clair si manquant) ou les remplace par le fallback embarque en **mode demo** (annonce comme tel). Le mapping `personnages.csv` -> `characters.json` (aplatissement : `full_name` -> `name`, `utterances` -> `utterance_count`, + `first_utterance` derivee de la premiere replique du personnage) est fait ici, cote producteur, pour que P2 n'ait **aucune transformation a faire**.",,,,,,,,5245bd34ed7d6c59,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-08-Lecture-Analytique-Python.ipynb,6c1221ba,code,fr,76d2949dde03baab,"import csv
 
 analysis_results = {
     ""metadata"": {
@@ -35094,8 +35094,8 @@ print()
 print(f""Fichiers exportes dans {OUTPUT_DIR.name}/ :"")
 for p in sorted(OUTPUT_DIR.iterdir()):
     size_kb = p.stat().st_size / 1024
-    print(f""  {p.name:35s} {size_kb:8.1f} KB"")",,,,,,,,b4899380d714d1a5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-08-Lecture-Analytique-Python.ipynb,de80bf91,markdown,fr,23936b09f534f5fb,"### Lecture du résultat : synthese et export
+    print(f""  {p.name:35s} {size_kb:8.1f} KB"")",,,,,,,,76d2949dde03baab,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-08-Lecture-Analytique-Python.ipynb,de80bf91,markdown,fr,d1bfe6f9de97173e,"### Lecture du résultat : synthese et export
 
 La cellule ci-dessus orchestre la consolidation finale du pipeline d'analyse en
 **huit artefacts** exportes dans le dossier `output_analytique/`. Le **JSON agrege**
@@ -35119,8 +35119,8 @@ declares, puis exige les fichiers en mode pipeline ou bascule en mode demo (anno
 comme tel) le cas echeant. La separation JSON/CSV est deliberee : le JSON porte la
 structure sémantique complete, les CSV offrent un regard plat pour pandas ou un
 tableur.
-",,,,,,,,23936b09f534f5fb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-08-Lecture-Analytique-Python.ipynb,1f5e4edc,markdown,fr,08336d9afb60885e,"## 8. Conclusion
+",,,,,,,,d1bfe6f9de97173e,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-08-Lecture-Analytique-Python.ipynb,1f5e4edc,markdown,fr,aa2ec88f04948de1,"## 8. Conclusion
 
 Ce notebook a mis en place un pipeline d'analyse textuelle pour la production d'audiobooks, applique au texte integral (vendu dans le depot) de *Boule de Suif* :
 
@@ -35155,7 +35155,7 @@ Ce notebook a mis en place un pipeline d'analyse textuelle pour la production d'
 - [Audio-04-06-Audiobook-Pipeline-Python](Audio-04-06-Audiobook-Pipeline-Python.ipynb) : Pipeline complet de production audio
 - [Audio-04-07-TTS-Voice-Benchmark-Python](../04-Voix/Audio-04-07-TTS-Voice-Benchmark-Python.ipynb) : Comparaison des modèles TTS
 - [03-Texte](../../Texte/) : Techniques avancees de traitement du texte
-",,,,,,,,08336d9afb60885e,,,,,,,,,,,,,,,
+",,,,,,,,aa2ec88f04948de1,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Voix/Audio-04-09-Voice-Casting-Python.ipynb,402c63cc,markdown,fr,cd0e4e448bee286c,"### Tirades de casting — pourquoi une ligne ne mesure rien
 
 Les `first_utterance` de P1 sont des répliques d'UNE ligne (~10 syllabes). Suffisant pour reconnaître un timbre à l'oreille, insuffisant pour l'instrument mélodique : le détecteur structurel (`MIN_SYLL_FOR_STRUCTURE = 60`) s'abstiendrait sur les 18 clips, et la section 6bis n'aurait rien à mesurer. Or le casting se joue précisément sur ce que mesure l'instrument : une voix de personnage qui **dérive vers le bourdon sur une tirade** est un casting raté — sur une ligne, ça ne se voit pas.
@@ -36084,7 +36084,7 @@ print(""Exercice a completer"")",,,,,,,,1f2006e070c12631,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Voix/Audio-04-09-Voice-Casting-Python.ipynb,cfb4c4ed,code,fr,d8cfd07b7b0f3965,"# Parameters
 BATCH_MODE = ""true""
 ",,,,,,,,d8cfd07b7b0f3965,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Voix/Audio-04-09-Voice-Casting-Python.ipynb,0a9a55a6,markdown,fr,e1d52ed9604a2898,"# Voice Casting : Attribution de voix TTS par personnage
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Voix/Audio-04-09-Voice-Casting-Python.ipynb,0a9a55a6,markdown,fr,eece29d899184882,"# Voice Casting : Attribution de voix TTS par personnage
 
 **Navigation** : [Index](../README.md) | [<< Précédent](../04-Audiobook/Audio-04-08-Lecture-Analytique-Python.ipynb) | [Suivant >>](../04-Audiobook/Audio-04-10-Annotation-Prosodique-Python.ipynb)
 
@@ -36107,7 +36107,7 @@ Ce notebook prend les résultats de la lecture analytique (P1) et attribue une v
 - **FishAudio S2-Pro** (prevu production) : voice cloning, tags expressifs — non deploye en Docker
 
 **Note** : En production, FishAudio S2-Pro sera le modèle principal avec voice cloning zero-shot et tags expressifs natifs. Ce notebook utilise Kokoro + OpenAI comme substituts demo.
-",,,,,,,,e1d52ed9604a2898,,,,,,,,,,,,,,,
+",,,,,,,,eece29d899184882,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Voix/Audio-04-09-Voice-Casting-Python.ipynb,426f5cf1,markdown,fr,cb590f399cf432da,## 1. Configuration et imports,,,,,,,,cb590f399cf432da,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Voix/Audio-04-09-Voice-Casting-Python.ipynb,63ce1acb,code,fr,2a39899b48c43e4c,"# Import guards - availability flags for external dependencies
 
@@ -36207,7 +36207,7 @@ if HELPERS_PATH.exists():
     sys.path.insert(0, str(HELPERS_PATH.parent))
     from helpers.audio_helpers import display_audio_bundle, display_audio_file
     print(""Helpers audio importes"")",,,,,,,,2a39899b48c43e4c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Voix/Audio-04-09-Voice-Casting-Python.ipynb,7142b2c3,markdown,fr,d5595ed8f9301e4d,"## 2. Chargement des résultats P1 (contrat canonique v1)
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Voix/Audio-04-09-Voice-Casting-Python.ipynb,7142b2c3,markdown,fr,3b1da3c9cbffe583,"## 2. Chargement des résultats P1 (contrat canonique v1)
 
 Le notebook **P1 — Lecture analytique** (`Audio-04-08-Lecture-Analytique-Python.ipynb`) exporte dans `output_analytique/` un **contrat d'interface versionné** (manifeste `p1_contract.json`, version `1.0`) accompagné de 4 artefacts à noms et structures fixes :
 
@@ -36238,8 +36238,8 @@ Exécution **pipeline** (mode par défaut) sur les artefacts fraîchement produi
 
 ### Pourquoi `load_p1_results()` retourne un dict et non un tuple
 
-Le pattern `dict` permet l'**accès par clé sémantique** (`p1[""characters""]`, `p1[""voice_specs""]`) plutôt que par index positionnel — un notebook pédagogique se relit plus facilement quand le nom de la donnée apparaît dans le code. C'est aussi extensible : un futur artefact `scenes.json` s'ajouterait comme `p1[""scenes""]` sans casser le code en aval.",,,,,,,,d5595ed8f9301e4d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Voix/Audio-04-09-Voice-Casting-Python.ipynb,ae90f94d,code,fr,ef1067f99e1b2cca,"# Charger les resultats P1 selon le contrat canonique v1.
+Le pattern `dict` permet l'**accès par clé sémantique** (`p1[""characters""]`, `p1[""voice_specs""]`) plutôt que par index positionnel — un notebook pédagogique se relit plus facilement quand le nom de la donnée apparaît dans le code. C'est aussi extensible : un futur artefact `scenes.json` s'ajouterait comme `p1[""scenes""]` sans casser le code en aval.",,,,,,,,3b1da3c9cbffe583,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Voix/Audio-04-09-Voice-Casting-Python.ipynb,ae90f94d,code,fr,a2591abdb19ee273,"# Charger les resultats P1 selon le contrat canonique v1.
 # Deux modes EXPLICITES (P1_MODE, defaut ""pipeline"" — cf. section 2) :
 #   pipeline : artefacts EXIGES + schema VALIDE ; tout manquement -> RuntimeError clair.
 #   demo     : session isolee ; le fallback embarque est autorise mais ANNONCE.
@@ -36322,9 +36322,9 @@ if p1.get(""characters""):
     print(chars_df[[""name"", ""gender"", ""role"", ""utterance_count""]].to_string())
 elif P1_MODE == ""demo"":
     print(""Aucun personnage charge depuis P1 : fallback embarque (annonce) ci-dessous."")
-",,,,,,,,ef1067f99e1b2cca,,,,,,,,,,,,,,,
+",,,,,,,,a2591abdb19ee273,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Voix/Audio-04-09-Voice-Casting-Python.ipynb,caaa1955,markdown,fr,88d88c723f25df69,### Données de fallback (mode `demo` uniquement),,,,,,,,88d88c723f25df69,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Voix/Audio-04-09-Voice-Casting-Python.ipynb,c51f052c,code,fr,5cb5306de5aef82c,"# Donnees de fallback si les fichiers P1 ne sont pas disponibles
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Voix/Audio-04-09-Voice-Casting-Python.ipynb,c51f052c,code,fr,6a4b0164d00429c7,"# Donnees de fallback si les fichiers P1 ne sont pas disponibles
 # Ces donnees correspondent aux resultats attendus du notebook Audio-04-08-Lecture-Analytique-Python.ipynb
 
 if not p1.get(""characters""):
@@ -36396,7 +36396,7 @@ if not p1.get(""characters""):
 
 chars_df = pd.DataFrame.from_dict(p1[""characters""], orient=""index"")
 print(""\n=== Personnages pour le voice casting ==="")
-print(chars_df[[""name"", ""gender"", ""role"", ""utterance_count""]].to_string())",,,,,,,,5cb5306de5aef82c,,,,,,,,,,,,,,,
+print(chars_df[[""name"", ""gender"", ""role"", ""utterance_count""]].to_string())",,,,,,,,6a4b0164d00429c7,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Voix/Audio-04-09-Voice-Casting-Python.ipynb,bc801d49,markdown,fr,73a26cbbc318bdd1,"## 3. Mapping profils FishAudio vers voix TTS disponibles
 
 Le P1 a genere des profils FishAudio (timbre, tags expressifs, preset). Cette étape mappe chaque profil vers une voix concrete sur les services TTS disponibles.
@@ -37075,7 +37075,7 @@ MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/Audio-03-3-Realtime-Voice-API-Pyt
 notebook_mode = ""batch""
 skip_widgets = True
 ",,,,,,,,3e4ebee39c2b49ed,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-12-Compilation-Audio-Python.ipynb,bf4f2404,markdown,fr,9d1511de98bbb987,"### Lecture du résultat : mesure du corpus segmenté
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-12-Compilation-Audio-Python.ipynb,bf4f2404,markdown,fr,6b476f3595cc2763,"### Lecture du résultat : mesure du corpus segmenté
 
 La cellule ci-dessus ouvre le manifeste produit par P4 (Kokoro TTS)
 pour **vérifier l'intégrité du corpus de segments audio générés**.
@@ -37090,7 +37090,7 @@ garde-fou de robustesse essentiel, car un fichier manquant se
 traduirait par un silence parasite ou un crash de FFmpeg lors de
 la concaténation. Ce check d'intégrité est volontairement positionné
 en tête de pipeline pour échouer tôt — avant tout traitement long.
-",,,,,,,,9d1511de98bbb987,,,,,,,,,,,,,,,
+",,,,,,,,6b476f3595cc2763,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-12-Compilation-Audio-Python.ipynb,8af2911f,markdown,fr,df7c9bb4c092022a,"### Lecture du résultat : caractérisation audio de l'audiobook final
 
 La cellule ci-dessus inspecte les **propriétés techniques** du
