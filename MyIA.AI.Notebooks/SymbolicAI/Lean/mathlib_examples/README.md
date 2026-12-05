@@ -125,12 +125,15 @@ Lean, et ce module est le terrain d'entraînement minimal pour l'acquérir.
 
 ## Notes
 
-- **Rôle assumé : smoke-test / environnement de validation** — ce lake vérifie
-  que la toolchain et Mathlib résolvent les quatre automatiseurs du quotidien.
-  Aucun notebook n'importe le module `MathLibExamples` : les notebooks de la
-  série importent Mathlib directement ; `Lean-26-Munkres-Tribute.ipynb` utilise
-  ce lake comme **environnement d'exécution** du kernel `lean4-wsl` (résolution
-  des olean Mathlib), sans consommer son contenu.
+- **Rôle assumé : smoke-test, environnement de validation, et — depuis Lean-44 —
+  un module consommé** : ce lake vérifie que la toolchain et Mathlib résolvent
+  les quatre automatiseurs du quotidien ; `Lean-26-Munkres-Tribute.ipynb` s'en
+  sert comme **environnement d'exécution** du kernel `lean4-wsl` (résolution des
+  olean Mathlib), sans consommer son contenu ;
+  `Lean-44-Trace-Frobenius-1728-Lean.ipynb` est le **premier carnet à en importer
+  un module** (`import MathLibExamples.CartierMillerTrace`), et il vit dans le
+  dossier du lake — la place que la doctrine des lakes assigne au site d'un lake
+  consommé.
 - Partie de la série pédagogique SymbolicAI/Lean
 
 ## Conclusion
@@ -138,15 +141,21 @@ Lean, et ce module est le terrain d'entraînement minimal pour l'acquérir.
 Un **lake de référence** avec un smoke-test minimal de schémas d'utilisation basique de Mathlib
 (`MathLibExamples/Basic.lean`, 0 `sorry`, `lake build MathLibExamples` SUCCESS) :
 un **smoke-test** de l'installation Mathlib — et l'environnement d'exécution
-Mathlib du kernel `lean4-wsl` pour Lean-26 — pas un compagnon module-à-notebook.
-Il est volontairement minimal : un point de départ pour les étudiants, pas un
-aperçu exhaustif.
+Mathlib du kernel `lean4-wsl` pour Lean-26. Depuis Lean-44, il est aussi le
+support d'une couche consommée : la trace de Frobenius de la courbe `j = 1728`
+est exposée par `Lean-44-Trace-Frobenius-1728-Lean.ipynb`, premier carnet à
+importer un module du lake. Il reste volontairement minimal : un point de départ
+pour les étudiants, pas un aperçu exhaustif.
 
 ### Où aller ensuite
 
 - **Prise en main Mathlib côté notebook** : `Lean-06-Mathlib-Essentials-Lean.ipynb`
   (tactiques exercées sur Mathlib importé directement) et
   `Lean-26-Munkres-Tribute.ipynb` (cours 18.901 de Munkres, exécuté sur ce lake).
+- **La couche Cartier–Miller exposée** : `Lean-44-Trace-Frobenius-1728-Lean.ipynb`
+  importe `MathLibExamples.CartierMillerTrace` et la déroule de bout en bout —
+  comptage des points, identité `a_p = -∑ x, χ (x³ + x)`, cas supersingulier,
+  exemple `p = 97` du manuscrit.
 - **Projets Lean plus complets** : [`calibration_lean/`](../calibration_lean/),
   [`conway_lean/`](../JeuDeLaVie/conway_lean/), [`sensitivity_lean/`](../sensitivity_lean/)
   — projets Lean de production bâtis sur Mathlib.
