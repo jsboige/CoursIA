@@ -1,6 +1,6 @@
 # Deploiement JupyterLite du lot Python (pli 2.2 de l'Epic #27543)
 
-> REFERENCE — vivante — dernière révision 2026-11-30
+> REFERENCE — vivante — dernière révision 2026-12-05
 
 Ce document decrit le deploiement du lot de carnets Python **executes dans le
 navigateur** (noyau Pyodide) sous `/jupyterlite/` du site Quarto publie.
