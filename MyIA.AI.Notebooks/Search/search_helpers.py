@@ -143,6 +143,23 @@ def _find_solution_path(node):
 # Visualisation de graphes CSP
 # =============================================================================
 
+# Positions geographiques canoniques de la carte d'Australie (exemple AIMA de
+# coloration de carte). Nord en haut (y > 0), ouest a gauche (x < 0) : sans ces
+# positions, ``nx.spring_layout`` produit un layout force-directed qui ne suit
+# aucune geographie et peut afficher la carte a l'envers (#30636).
+# Source unique : les carnets de la serie Search importent ce dict plutot que
+# d'en recopier une copie locale.
+AUSTRALIA_POS = {
+    "WA": (-1.5, 0.5),   # ouest, mi-latitude
+    "NT": (0.0, 1.5),    # nord (Territoire du Nord)
+    "SA": (0.0, 0.0),    # centre (hub de contraintes, degre 5)
+    "Q": (1.0, 1.5),     # nord-est (Queensland)
+    "NSW": (1.0, -0.5),  # est, mi-sud (New South Wales)
+    "V": (0.5, -1.3),    # sud-est, sous NSW (Victoria)
+    "T": (1.0, -2.3),    # ile isolee au sud (Tasmanie, degre 0)
+}
+
+
 def draw_csp_graph(variables: list, domains: dict, constraints: list,
                    assignment: dict = None,
                    title: str = "Graphe de contraintes",
@@ -161,9 +178,10 @@ def draw_csp_graph(variables: list, domains: dict, constraints: list,
         figsize: taille de la figure matplotlib.
         pos: dictionnaire optionnel {variable: (x, y)} de positions fixes.
              Si None (defaut), utilise nx.spring_layout (force-directed, non
-             geographique). Passer un dict explicite pour une carte geographique
-             (cf. CSP-01-Fundamentals-Python Australie : positions AIMA-compatible
-             pour que NT/WA/SA/Q/NSW/V/T apparaissent a l'endroit).
+             geographique). Passer un dict explicite pour une carte geographique :
+             ``AUSTRALIA_POS`` ci-dessus est la source unique partagee par les
+             carnets de la serie (positions AIMA-compatible, nord en haut, pour
+             que NT/WA/SA/Q/NSW/V/T apparaissent a l'endroit ; #30636).
 
     Raises:
         TypeError: si ``variables`` n'est pas iterable (None / str / bytes),
