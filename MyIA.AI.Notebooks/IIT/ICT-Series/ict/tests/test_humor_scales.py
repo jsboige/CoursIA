@@ -245,3 +245,42 @@ def test_markdown_porte_le_palier_de_tete_et_ses_numeros():
     assert "0.300" in texte
     assert "0.650" in texte
     assert "AMPLITUDE" in texte
+
+
+# --- couverture de l'echelle ------------------------------------------------
+
+
+def test_couverture_lit_la_taille_au_modele_servi_pas_au_nom_de_fichier():
+    """Une etiquette qui nomme un rung absent ne couvre pas ce rung.
+
+    Constat du 05/12 : l'artefact ``humor_llm_chain_20299_27b.json`` sert
+    ``qwen3.6-35b-a3b``. Le rung 27B n'a donc jamais ete mesure, et la
+    couverture doit le dire.
+    """
+    tete = _artefact(model="qwen3.6-35b-a3b", kappa=0.65)
+    petit = _artefact(model="qwen3.5-0.8b", kappa=0.30)
+    rapport = comparer(
+        [("humor_llm_chain_20299_0p8b", petit), ("humor_llm_chain_20299_27b", tete)]
+    )
+    etats = {ligne["taille_b"]: ligne["etat"] for ligne in rapport["couverture"]}
+    assert etats[35.0] == "mesure"
+    assert etats[27.0] == "non atteint"
+    assert etats[2.0] == "non atteint"
+    assert etats[9.0] == "non atteint"
+
+
+def test_markdown_declare_les_rungs_non_atteints():
+    tete = _artefact(model="qwen3.6-35b-a3b", kappa=0.65)
+    petit = _artefact(model="qwen3.5-0.8b", kappa=0.30)
+    texte = markdown(comparer([("petit", petit), ("tete", tete)]))
+    assert "Couverture de l'echelle" in texte
+    assert "| 27B | — | **non atteint** |" in texte
+    assert "| 35B | qwen3.6-35b-a3b (`tete`) | **mesure** |" in texte
+
+
+def test_taille_hors_echelle_est_signalee():
+    autre = _artefact(model="qwen3.5-30b-a3b", kappa=0.4)
+    tete = _artefact(model="qwen3.6-35b-a3b", kappa=0.65)
+    rapport = comparer([("a", autre), ("b", tete)])
+    etats = {ligne["taille_b"]: ligne["etat"] for ligne in rapport["couverture"]}
+    assert etats[30.0] == "hors echelle"
