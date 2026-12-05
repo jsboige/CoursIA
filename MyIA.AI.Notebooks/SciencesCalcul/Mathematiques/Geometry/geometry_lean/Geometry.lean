@@ -2,7 +2,7 @@
   Geometry — racine du lac `geometry_lean`
   =======================================
 
-  * Racine du lac companion de la série Geometry (`SymbolicAI/Lean/Geometry/`,
+  * Racine du lac companion de la série Geometry (`SciencesCalcul/Mathematiques/Geometry/`,
     EPIC #18601 volet B), présentée selon la convention i18n #4980 :
     `Geometry.lean` canonique FR ; les siblings `_en` suivront si une
     audience externe les justifie (l'umbrella les globbe via `.submodules`).
