@@ -3,13 +3,18 @@
 # dependance tierce. Le transport (mgs_tsp_service.py + test_mgs_tsp_core.py)
 # ajoute la pile FastAPI : serveur loopback uvicorn + client httpx pour le test
 # de transport, pydantic via fastapi pour la validation du corps.
-fastapi
-# Meme incompatibilite que requirements-automata.txt : fastapi 0.165.1 appelle
-# opentelemetry._logs.get_logger en positionnel, opentelemetry-api 1.46.0 (2026-12-04)
-# l'a rendu keyword-only -> 500 sur chaque requete du service loopback.
-# Mesure du 2026-12-04 sur le service Automata (meme pile) : 1.46.0 -> 2 echecs
-# sur 18, 1.45.3 -> 18/18. Retirer le plafond quand fastapi acceptera la signature.
-opentelemetry-api<1.46
+#
+# Epingles mesurees le 2026-12-04 (rouge CI de #30441). fastapi 0.165.1 construit
+# sa telemetrie avec opentelemetry._logs.get_logger(nom, version, provider,
+# schema_url=...) en POSITIONNEL ; opentelemetry-api 1.46.0 a rendu version et
+# provider keyword-only, donc tout appel HTTP du transport rend 500 :
+#   TypeError: get_logger() takes 1 positional argument but 3 positional
+#   arguments (and 1 keyword-only argument) were given
+# La paire ci-dessous est la seule mesuree verte : 100 passed / 2 skipped en venv
+# jetable, contre 5 echecs avec otel 1.46.0 sur la meme roue fastapi. Relever ces
+# deux bornes ensemble, jamais l'une sans l'autre.
+fastapi==0.165.1
+opentelemetry-api==1.45.2
 httpx
 uvicorn
 pytest
