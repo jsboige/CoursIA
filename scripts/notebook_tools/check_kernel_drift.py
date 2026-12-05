@@ -22,13 +22,25 @@ classes observed:
   - Machine path leak: a fresh execution under a different temp dir
     injects new ``MACHINE_PATH`` strings (covered by
     check_output_failure_text.py, not this gate).
-  - Wall-clock timing (exempted since #29907): a cell whose SOURCE
-    measures real elapsed time (``time.time()``, ``time.perf_counter()``,
-    ``%timeit``, ``datetime.now()`` ...) prints a duration that is NOT
-    reproducible -- every re-execution reports a different value. That
-    re-measurement is not a NumPy 1.x -> 2.x format drift, so a
-    float-array-shaped duration in such a cell is exempted from the
-    signature gate (the rest of the notebook keeps full detection).
+  - Declared non-reproducible measurement (#29907): some cells print
+    values no correct re-execution can reproduce -- wall-clock timings
+    (``perf_counter``) and unseeded stochastic estimates. Their float
+    signature differs on every run by construction, so the ULP
+    comparison can never pass and a healthy notebook reddens every PR
+    that re-executes it (C.2 imposes the re-execution). The cell
+    declares itself in its own source::
+
+        # kernel-drift: machine -- temps d'horloge murale, non reproductible
+
+    Recognised classes: ``machine`` (wall-clock) and ``stochastic``
+    (unseeded estimate). For a declared cell the organ compares the
+    *shape* of the signature only -- number of arrays, arity of each,
+    real/complex pattern -- and never the values. The cell is reported
+    in ``non_reproducible_cells`` on every run (a declaration is never a
+    silent skip). A declared cell whose shape changes still blocks, and
+    a marker naming an unknown class exempts nothing: it is reported in
+    ``declaration_errors`` and the run FAILS, so the typo surfaces in the
+    PR that wrote it rather than at the next re-execution (fail-closed).
 
 This gate compares each changed notebook's kernel/version metadata
 between base and HEAD, plus a sampled output signature for cells whose
@@ -227,20 +239,6 @@ FLOAT_ARRAY_RE = re.compile(
     r"[\]\)]"
 )
 
-# #29907 : une cellule qui MESURE un temps d'horloge murale (time.time,
-# time.perf_counter, %timeit, datetime.now, ...) produit des sorties NON
-# REPRODUCTIBLES par nature : chaque re-execution reporte une duree
-# differente, et le garde ne doit pas confondre cette re-mesure avec une
-# derive de format NumPy 1.x -> 2.x. Le motif cherche un APPEL de mesure
-# (pas un simple `import time`, qui n'est pas une mesure en soi).
-_TIMING_SOURCE_RE = re.compile(
-    r"\btime\s*\.\s*(?:time|perf_counter(?:_ns)?|monotonic|process_time|clock)\s*\("
-    r"|\btimeit\s*\.\s*timeit\s*\("
-    r"|%time(?:it)?\b"
-    r"|\bdatetime\s*\.\s*(?:now|utcnow)\s*\("
-    r"|\bperf_counter(?:_ns)?\s*\(",
-)
-
 
 def _flatten_text(value):
     """Normalize a text field (string OR list of strings) to a single string.
@@ -374,6 +372,94 @@ def _is_output_added(base_sig, head_sig):
     motivait a tort.
     """
     return (not base_sig) and bool(head_sig)
+
+
+# --- Declared non-reproducible measurements (#29907) ---------------------
+#
+# Some cells print values no correct re-execution can reproduce: wall-clock
+# timings and unseeded stochastic estimates. Their float signature differs on
+# every run by construction, so ``_signatures_equivalent`` can never accept
+# them and a healthy notebook reddens every PR that re-executes it (C.2
+# imposes the re-execution as soon as one code cell changes). The cell
+# declares itself in its own source, so the declaration travels in the same
+# diff as the measurement and stays visible to review:
+#
+#     # kernel-drift: machine -- temps d'horloge murale, non reproductible
+#
+# Only the SHAPE of a declared cell's signature is compared (number of
+# arrays, arity of each, real/complex pattern): that much is reproducible,
+# and a genuine representation change still blocks. The declarations are
+# reported on every run in ``non_reproducible_cells`` -- never a silent skip.
+# An unknown class exempts nothing (fail-closed), is reported in
+# ``declaration_errors``, and fails the run.
+
+NON_REPRODUCIBLE_CLASSES = ("machine", "stochastic")
+
+#: ``# kernel-drift: <class> [-- justification]`` anywhere in a code cell.
+NON_REPRODUCIBLE_MARKER_RE = re.compile(
+    r"^[ \t]*#[ \t]*kernel-drift[ \t]*:[ \t]*([A-Za-z][A-Za-z_-]*)([^\n]*)$",
+    re.MULTILINE,
+)
+
+
+def _array_shape(array_text):
+    """Shape of one matched float array: arity + real/complex pattern."""
+    inner = array_text.strip().lstrip("[(").rstrip("])")
+    tokens = [token.strip() for token in inner.split(",")]
+    return (len(tokens), tuple(token.endswith("j") for token in tokens))
+
+
+def signature_shape(sig):
+    """Reproducible part of a cell signature: arrays, arity, kinds.
+
+    The values of a declared non-reproducible cell change at every run; the
+    count of printed arrays, the arity of each and the real/complex pattern
+    do not. Comparing them keeps a representation change detectable while
+    the measurement itself is free to vary.
+    """
+    return (len(sig), tuple(_array_shape(array) for array in sig))
+
+
+def declared_non_reproducible_cells(nb):
+    """Read ``# kernel-drift: <class>`` markers from a notebook's code cells.
+
+    Returns ``(declarations, errors)``:
+      * ``declarations``: code-cell id -> ``{"class", "justification"}``;
+      * ``errors``: list of ``{"cell", "class", "reason"}`` for markers that
+        exempt nothing -- unknown class, or a cell carrying no id (a
+        declaration is addressed by id; without one it cannot apply).
+    """
+    declarations = {}
+    errors = []
+    for cell in nb.get("cells", []):
+        if cell.get("cell_type") != "code":
+            continue
+        source = cell.get("source", "")
+        if isinstance(source, list):
+            source = "".join(source)
+        cid = cell.get("id")
+        for match in NON_REPRODUCIBLE_MARKER_RE.finditer(source):
+            raw_class = match.group(1).strip().lower()
+            tail = (match.group(2) or "").strip()
+            justification = tail.lstrip("-—–").strip()
+            if raw_class not in NON_REPRODUCIBLE_CLASSES:
+                errors.append({
+                    "cell": cid,
+                    "class": raw_class,
+                    "reason": ("classe inconnue (attendu: "
+                               + " | ".join(NON_REPRODUCIBLE_CLASSES) + ")"),
+                })
+                continue
+            if not cid:
+                errors.append({
+                    "cell": None,
+                    "class": raw_class,
+                    "reason": "cellule sans id : declaration non applicable",
+                })
+                continue
+            declarations[cid] = {"class": raw_class,
+                                 "justification": justification}
+    return declarations, errors
 
 
 def kernel_info(nb):
@@ -1001,57 +1087,12 @@ def _partition_output_added(diffs, base_nb, head_nb, base_sig=None):
     return drift, added
 
 
-def _cell_is_timing(cell):
-    """#29907 : True si la source d'une cellule CODE mesure le temps reel.
-
-    Une telle cellule produit des sorties non reproductibles (duree
-    differente a chaque re-execution) : sa re-mesure n'est pas une derive
-    de format et ne doit pas bloquer le garde.
-    """
-    if not isinstance(cell, dict) or cell.get("cell_type") != "code":
-        return False
-    src = cell.get("source", "")
-    if isinstance(src, list):
-        src = "".join(src)
-    return bool(_TIMING_SOURCE_RE.search(src))
-
-
-def _filter_timing_cells(diffs, head_nb):
-    """#29907 : retirer de `diffs` les cellules qui mesurent le temps reel.
-
-    `diffs` porte des ids (branch id-alignee) ou des ordinaux (repli
-    legacy) ; dans les deux cas on remappe a la cellule CODE de tete pour
-    tester sa source. Sans `head_nb` on ne peut pas lire la source : on
-    renvoie `diffs` inchange (jamais plus permissif qu'avant sans indice).
-    """
-    if not diffs or head_nb is None:
-        return diffs
-    head_code = [c for c in head_nb.get("cells", [])
-                 if c.get("cell_type") == "code"]
-    head_by_id = {c.get("id"): c for c in head_code if c.get("id")}
-    out = []
-    for d in diffs:
-        if isinstance(d, int):
-            if d < len(head_code) and _cell_is_timing(head_code[d]):
-                continue
-        else:
-            if _cell_is_timing(head_by_id.get(d, {})):
-                continue
-        out.append(d)
-    return out
-
-
 def diff_signatures(base_sig, head_sig, base_nb=None, head_nb=None):
     """Compare signatures; use actual outputs when notebooks are available."""
     diffs = _diff_signatures_raw(base_sig, head_sig, base_nb, head_nb)
     if base_nb is not None and head_nb is not None:
-        drift = _partition_output_added(diffs, base_nb, head_nb,
-                                        base_sig=base_sig)[0]
-        # #29907 : une cellule qui chronometre le temps reel re-mesure des
-        # durees non reproductibles a chaque re-execution ; ce n'est pas une
-        # derive de format et ne doit pas bloquer (les autres cellules
-        # conservent leur detection).
-        return _filter_timing_cells(drift, head_nb)
+        return _partition_output_added(diffs, base_nb, head_nb,
+                                       base_sig=base_sig)[0]
     return [i for i in diffs if not (i < len(base_sig)
             and _is_output_added(base_sig[i], head_sig[i] if i < len(head_sig) else ()))]
 
@@ -1332,6 +1373,8 @@ def _measure(base, args_obj):
 
     findings = []
     output_added = []
+    non_reproducible = []
+    declaration_errors_all = []
     for nb_path in notebooks:
         base_nb = read_blob(base, nb_path)
         head_nb = read_blob("HEAD", nb_path)
@@ -1356,12 +1399,48 @@ def _measure(base, args_obj):
                                          base_nb=base_nb, head_nb=head_nb)
         if added_cells:
             output_added.append({"notebook": nb_path, "cells": added_cells})
+        # #29907 : une cellule qui se declare non reproductible (temps
+        # d'horloge murale, estimation non semee) ne compare que la FORME de
+        # sa signature -- ses valeurs changent a chaque execution correcte.
+        declarations, declaration_errors = declared_non_reproducible_cells(
+            head_nb)
+        for err in declaration_errors:
+            err["notebook"] = nb_path
+            declaration_errors_all.append(err)
+        declared_here = []
+        declared_shape_changed = []
+        if declarations and sig_diffs:
+            base_ids = _code_index_by_id(base_nb)
+            head_ids = _code_index_by_id(head_nb)
+            kept = []
+            for diff in sig_diffs:
+                # Sans id (alignement ordinal), aucune declaration ne peut
+                # s'appliquer : le drift reste bloquant (fail-closed).
+                if isinstance(diff, int) or diff not in declarations:
+                    kept.append(diff)
+                    continue
+                b_idx = base_ids.get(diff, -1)
+                h_idx = head_ids.get(diff, -1)
+                b_sig = base_sig[b_idx] if 0 <= b_idx < len(base_sig) else ()
+                h_sig = head_sig[h_idx] if 0 <= h_idx < len(head_sig) else ()
+                if signature_shape(b_sig) == signature_shape(h_sig):
+                    entry = {"notebook": nb_path, "cell": diff}
+                    entry.update(declarations[diff])
+                    declared_here.append(entry)
+                    non_reproducible.append(entry)
+                else:
+                    kept.append(diff)
+                    declared_shape_changed.append(diff)
+            sig_diffs = kept
         if kernel_diffs or sig_diffs:
             finding = {
                 "notebook": nb_path,
                 "kernel_diffs": kernel_diffs,
                 "signature_drift_cells": sig_diffs,
                 "output_added_cells": added_cells,
+                "declared_non_reproducible_cells": [
+                    d["cell"] for d in declared_here],
+                "declared_shape_changed_cells": declared_shape_changed,
                 "base_kernel": base_kernel,
                 "head_kernel": head_kernel,
                 "body_exemption": body_exempts,
@@ -1423,6 +1502,8 @@ def _measure(base, args_obj):
             findings.append(finding)
 
     return {"findings": findings, "output_added": output_added,
+            "non_reproducible_cells": non_reproducible,
+            "declaration_errors": declaration_errors_all,
             "base": base, "body_exempts": body_exempts,
             "changed_notebooks": len(notebooks)}
 
@@ -1450,6 +1531,25 @@ def _infrastructure_rc(result, as_json):
     return 1
 
 
+def _report_declarations(result):
+    """Emit the #29907 advisories (declarations, malformed markers).
+
+    A declaration is never a silent skip: every run says which cells were
+    treated as non-reproducible and why. A marker that exempts nothing
+    (unknown class, cell without id) is named here; it also makes the run
+    fail, so a typo surfaces in the PR that wrote it instead of at the next
+    re-execution, where it would look like an unexplained drift.
+    """
+    for item in result.get("non_reproducible_cells", []):
+        print(f"  (advisory) {item['notebook']} cell {item['cell']}: "
+              f"declared non-reproducible ({item['class']}); "
+              f"signature shape unchanged.")
+    for err in result.get("declaration_errors", []):
+        print(f"[WARN] {err.get('notebook')} cell {err.get('cell')}: "
+              f"kernel-drift marker ignored -- {err['reason']}",
+              file=sys.stderr)
+
+
 def main():
     """Defect 3 fix: parse argv once, build args, call _run ONCE."""
     p = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
@@ -1464,13 +1564,24 @@ def main():
     infra_rc = _infrastructure_rc(result, args.json)
     if infra_rc is not None:
         return infra_rc
+    if not args.json:
+        _report_declarations(result)
     findings = result["findings"]
+    decl_errors = result.get("declaration_errors") or []
 
     if args.json:
         # Defect 3: emit a SINGLE JSON document
         print(json.dumps(result, indent=2))
+        if decl_errors:
+            return 1
         return 0 if not findings or all(f.get("acknowledged") for f in findings) else 1
     else:
+        if decl_errors:
+            print(f"FAIL: {len(decl_errors)} invalid kernel-drift "
+                  f"declaration(s) -- a marker that exempts nothing is a "
+                  f"defect in the source, see the [WARN] lines above.",
+                  file=sys.stderr)
+            return 1
         if not findings:
             print(f"OK: 0 kernel-drift regression across "
                   f"{result.get('changed_notebooks', 0)} changed notebooks "
@@ -1499,6 +1610,10 @@ def main():
             if f.get("output_added_cells"):
                 print(f"    - (advisory) output added on cells: "
                       f"{f['output_added_cells']}", file=sys.stderr)
+            if f.get("declared_shape_changed_cells"):
+                print(f"    - declared non-reproducible cell whose signature "
+                      f"shape changed: "
+                      f"{f['declared_shape_changed_cells']}", file=sys.stderr)
         for f in acquittes:
             print(f"  {f['notebook']} [ACKNOWLEDGED via ## Diagnostic dérive]",
                   file=sys.stderr)
@@ -1520,11 +1635,21 @@ def main_with_args(argv):
     infra_rc = _infrastructure_rc(result, args.json)
     if infra_rc is not None:
         return infra_rc
+    if not args.json:
+        _report_declarations(result)
     findings = result["findings"]
+    decl_errors = result.get("declaration_errors") or []
     if args.json:
         # Single JSON emission
         print(json.dumps(result, indent=2))
+        if decl_errors:
+            return 1
         return 0 if not findings or all(f.get("acknowledged") for f in findings) else 1
+    if decl_errors:
+        print(f"FAIL: {len(decl_errors)} invalid kernel-drift declaration(s) -- "
+              f"a marker that exempts nothing is a defect in the source, see "
+              f"the [WARN] lines above.", file=sys.stderr)
+        return 1
     if not findings:
         print(f"OK: 0 kernel-drift regression across "
               f"{result.get('changed_notebooks', 0)} changed notebooks "
