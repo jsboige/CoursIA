@@ -397,33 +397,63 @@ class InferenceSolver:
                                     grid_after=grid_to_string(self.grid))
         return None
 
-    def _x_wing(self) -> Optional[Step]:
+    def _x_wing_base(self, base: str) -> Optional[Step]:
+        """X-Wing sur une orientation de base : deux unites de base portant la
+        valeur ``v`` aux MEMES deux positions de couverture ; la valeur est
+        alors eliminee du reste des deux unites de couverture.
+
+        ``base`` vaut ``"ligne"`` (deux lignes partagent deux colonnes) ou
+        ``"colonne"`` (deux colonnes partagent deux lignes). Le motif est le
+        meme, transpose : la correction de #30443 a mesure que la base
+        colonnes atteint des grilles que la base lignes n'atteint pas.
+
+        Couplage d'ordre : la base lignes est jouee en premier, avec
+        l'iteration de la version precedente (valeur, puis paires d'unites) et
+        le meme texte ; une trace enregistree qui portait deja une etape
+        X-Wing garde donc exactement la meme etape a cet etat, et la base
+        colonnes ne peut ajouter une etape qu'a un etat ou la base lignes n'en
+        produit aucune.
+        """
+        base_is_row = base != "colonne"
         for v in range(1, 10):
-            rows_two = []
-            for r in range(9):
-                cols = [c for c in range(9)
-                        if self.grid[r][c] == 0 and v in self.cands[r][c]]
-                if len(cols) == 2:
-                    rows_two.append((r, cols))
-            for i in range(len(rows_two)):
-                for j in range(i + 1, len(rows_two)):
-                    r1, cols1 = rows_two[i]
-                    r2, cols2 = rows_two[j]
-                    if cols1 == cols2:
+            units_two: List[Tuple[int, List[int]]] = []
+            for idx in range(9):
+                spots = [other for other in range(9)
+                         if self.grid[idx][other] == 0
+                         and v in self.cands[idx][other]] if base_is_row else \
+                        [other for other in range(9)
+                         if self.grid[other][idx] == 0
+                         and v in self.cands[other][idx]]
+                if len(spots) == 2:
+                    units_two.append((idx, spots))
+            for i in range(len(units_two)):
+                for j in range(i + 1, len(units_two)):
+                    b1, spots1 = units_two[i]
+                    b2, spots2 = units_two[j]
+                    if spots1 == spots2:
                         elims: List[Tuple[int, int, int]] = []
-                        for c in cols1:
-                            for r in range(9):
-                                if r not in (r1, r2) and self.grid[r][c] == 0 \
-                                        and v in self.cands[r][c]:
+                        for k in spots1:
+                            for other in range(9):
+                                if other in (b1, b2):
+                                    continue
+                                r, c = (other, k) if base_is_row else (k, other)
+                                if self.grid[r][c] == 0 and v in self.cands[r][c]:
                                     self.cands[r][c].discard(v)
                                     elims.append((r, c, v))
                         if elims:
                             return Step(0, "x_wing",
-                                        f"valeur {v} : lignes {r1},{r2} partagent "
-                                        f"colonnes {cols1}",
+                                        f"valeur {v} : {base}s {b1},{b2} partagent "
+                                        f"{'colonnes' if base_is_row else 'lignes'} "
+                                        f"{spots1}",
                                         eliminations=elims,
                                         grid_after=grid_to_string(self.grid))
         return None
+
+    def _x_wing(self) -> Optional[Step]:
+        step = self._x_wing_base("ligne")
+        if step is not None:
+            return step
+        return self._x_wing_base("colonne")
 
     # -- lot 2 (#27533) : tuples nus/caches et candidats verrouilles --------
 
@@ -583,10 +613,9 @@ class InferenceSolver:
         vivent dans exactement n unites de COUVERTURE de l'autre orientation
         -- la valeur est eliminee du reste des unites de couverture.
 
-        Le X-Wing du volet 3 couvre le fish n=2 en base lignes uniquement ;
-        cette generalisation couvre les DEUX orientations de base pour n=3
-        et n=4 (l'extension base colonnes du n=2 reste a la regle ``x_wing``
-        du volet 3, non reprise ici).
+        Le X-Wing du volet 3 couvre le fish n=2 sur les DEUX orientations de
+        base depuis #30443 ; cette generalisation couvre les deux orientations
+        pour n=3 et n=4.
 
         Couplage d'ordre (invariant) : ``naked_single``/``hidden_single``
         precedent dans ``RULE_ORDER`` et chaque pas reprend au sommet, donc
