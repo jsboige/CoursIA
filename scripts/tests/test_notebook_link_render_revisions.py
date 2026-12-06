@@ -14,7 +14,7 @@ WORKFLOW = ROOT / '.github/workflows/notebook-link-render-check.yml'
 
 
 def git(repo, *args):
-    return subprocess.run(['git', '-C', str(repo), *args], check=True, capture_output=True, text=True).stdout.strip()
+    return subprocess.run(['git', '-C', str(repo), *args], check=True, capture_output=True, text=True, encoding='utf-8', errors='replace').stdout.strip()
 
 
 @pytest.fixture
@@ -35,7 +35,7 @@ def depot(tmp_path):
 
 
 def cli(repo, *args, cwd=None):
-    return subprocess.run([sys.executable, str(SCRIPT), *map(str, args)], cwd=cwd or repo, capture_output=True, text=True)
+    return subprocess.run([sys.executable, str(SCRIPT), *map(str, args)], cwd=cwd or repo, capture_output=True, text=True, encoding='utf-8', errors='replace')
 
 
 def commit(repo):
@@ -64,7 +64,7 @@ def test_suppression_cible_bloc_reel(depot, tmp_path):
     shutil.copy(SCRIPT, chemin)
     output = tmp_path / 'github-output'
     env = {**os.environ, 'GITHUB_WORKSPACE': str(depot), 'GITHUB_OUTPUT': str(output)}
-    proc = subprocess.run(['bash', '-c', script], cwd=depot, env=env, capture_output=True, text=True)
+    proc = subprocess.run(['bash', '-c', script], cwd=depot, env=env, capture_output=True, text=True, encoding='utf-8', errors='replace')
     assert proc.returncode == 0, proc.stderr
     assert 'MANQUE: 1 vs 0 (+1)' in proc.stdout and 'scan-errors: 0' in proc.stdout
     assert 'delta_manque=1' in output.read_text()
@@ -129,7 +129,7 @@ def test_erreur_lecture_signalee_et_aucun_arbre_sans_readme(depot, monkeypatch):
 
     def simuler(args, **kwargs):
         appels.append(args)
-        if args[:2] == ['git', 'show']:
+        if args[0] == 'git' and 'show' in args:
             raise subprocess.CalledProcessError(1, args)
         return original(args, **kwargs)
 

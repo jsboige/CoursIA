@@ -56,7 +56,7 @@ def tracked_files(root: Path) -> set[str] | None:
         repo = Path(subprocess.run(
             ["git", "-C", str(root.resolve() if root.is_dir() else root.resolve().parent),
              "rev-parse", "--show-toplevel"], capture_output=True,
-            text=True, check=True,
+            text=True, encoding="utf-8", errors="replace", check=True,
         ).stdout.strip()).resolve()
         relative = root.resolve().relative_to(repo).as_posix()
         out = subprocess.run(
@@ -224,7 +224,7 @@ def emit_human(summary: dict, records: list[dict], verbose: bool, head: str) -> 
 def compare_revisions(base: str, head: str) -> dict:
     """Mesure les README modifiés et leurs cibles dans chaque arbre Git."""
     def git(*args: str) -> bytes:
-        return subprocess.run(["git", *args], stdout=subprocess.PIPE,
+        return subprocess.run(["git", "-c", "core.quotePath=false", *args], stdout=subprocess.PIPE,
                               stderr=subprocess.PIPE, check=True).stdout
 
     def arbre(ref: str) -> set[str]:
