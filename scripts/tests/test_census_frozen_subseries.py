@@ -504,3 +504,27 @@ def test_le_cli_rend_le_json_et_la_ligne(tmp_path):
         capture_output=True, text=True, check=True,
         encoding="utf-8", errors="replace")
     assert sortie.stdout.strip().count("\n") == 0
+
+
+@pytest.mark.parametrize(
+    ('instant', 'figee', 'relation'),
+    [
+        ('2026-12-04T10:59:59.999999+01:00', True, 'avant le seuil'),
+        ('2026-12-04T11:00:00+01:00', False, 'au seuil ou après le seuil'),
+        ('2026-12-04T11:00:00.000001+01:00', False, 'au seuil ou après le seuil'),
+    ],
+)
+def test_verdict_explique_la_relation_exacte_au_seuil(instant, figee, relation):
+    """Même jour et fuseaux différents : le texte doit suivre la comparaison réelle."""
+    seuil = datetime(2026, 12, 4, 10, 0, tzinfo=timezone.utc)
+    famille = census.family_of(Path('SerieA-01b-Exemple-Python.ipynb'))
+    assert famille is not None
+    membre = census.Member(path='SerieA-01b-Exemple-Python.ipynb', accr='b',
+                           lang='Python', concept='exemple', birth=instant,
+                           a_accretion=True)
+    rapport = census.FamilyReport(family=famille, members=[membre])
+    verdict, raison = census._verdict(rapport, seuil, max_notebooks=2)
+    assert verdict is figee
+    assert relation in raison
+    assert instant in raison
+    assert seuil.isoformat() in raison

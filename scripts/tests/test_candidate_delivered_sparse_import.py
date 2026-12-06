@@ -51,8 +51,9 @@ def test_le_workflow_declare_les_quatre_fichiers_attendus():
     files = sparse_checkout_files()
     for required in (
         "scripts/candidate_delivered.py",
-        "scripts/issue_containers.py",
-        "scripts/released_covers.py",
+        "scripts/coordination/delivery_grammar.py",
+        "scripts/coordination/issue_containers.py",
+        "scripts/coordination/released_covers.py",
     ):
         assert required in files, f"{required} absent du sparse-checkout"
 
@@ -89,6 +90,11 @@ def test_import_depuis_le_seul_sparse_checkout():
             ), "candidate_delivered a tire un module hors sparse-checkout"
             assert Path(candidate_delivered.__file__).resolve().is_relative_to(root)
             assert Path(grain_tag.__file__).resolve().is_relative_to(root)
+            # #13737 tranche 4 : les predicats reloges dans scripts/coordination/
+            # sont ceux de la COPIE (le module insere lui-meme son repertoire
+            # voisin), jamais ceux du depot de travail.
+            for name in ("issue_containers", "delivery_grammar", "released_covers"):
+                assert Path(sys.modules[name].__file__).resolve().is_relative_to(root), name
 
             verdict = candidate_delivered._released_covers_acceptance(
                 "[RELEASED] lane x -- acceptance deja couverte, rien a reparer"
@@ -96,6 +102,8 @@ def test_import_depuis_le_seul_sparse_checkout():
             assert verdict is True
         finally:
             sys.path.remove(str(root / "scripts"))
+            if str(root / "scripts" / "coordination") in sys.path:
+                sys.path.remove(str(root / "scripts" / "coordination"))
             sys.modules.pop("candidate_delivered", None)
             sys.modules.pop("issue_containers", None)
             sys.modules.pop("grain_tag", None)
