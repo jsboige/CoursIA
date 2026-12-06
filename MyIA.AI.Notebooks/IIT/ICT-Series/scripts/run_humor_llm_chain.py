@@ -334,6 +334,22 @@ def reference_distribution(
     return dict(sorted(counts.items()))
 
 
+def raisons_tronquees(records: list[dict[str, Any]]) -> dict[str, Any]:
+    """Justifications coupees par le budget de tokens : compte et items.
+
+    L'etiquette d'un tel item est complete (le modele l'a ecrite avant la
+    coupure) ; sa justification ne l'est pas. Le compte est publie avec la
+    mesure pour que la coupure se lise dans le rapport, pas seulement dans
+    le fichier d'annotations (hors depot).
+    """
+    coupes = sorted(
+        str(record["id"])
+        for record in records
+        if not record.get("raison_complete", True)
+    )
+    return {"n": len(coupes), "ids": coupes}
+
+
 def main() -> int:
     args = parse_args()
     out_dir = Path(args.out_dir)
@@ -606,6 +622,7 @@ def main() -> int:
             "n_items": report["n_items"],
             "predicted_distribution": predicted_distribution(records_p1),
             "reference_distribution": reference_distribution(corpus, records_p1),
+            "raisons_tronquees": raisons_tronquees(annotation_records),
         },
         "provenance_invariant": invariant,
         "artifacts": {
@@ -629,6 +646,10 @@ def main() -> int:
             "communicationnel, pas une verite de terrain : un.item sans marqueur "
             "d'effet comique peut rester un humour reussi pour un lecteur, et le "
             "kappa mesure une convergence de jugements, pas une justesse",
+            "une justification coupee par le budget de tokens est conservee telle "
+            "quelle et comptee dans mesures.raisons_tronquees : l'etiquette, elle, "
+            "est la decision complete du modele, et l'accord mesure ne lit que "
+            "l'etiquette",
         ],
     }
 
