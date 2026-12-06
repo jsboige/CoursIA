@@ -190,7 +190,9 @@ LIVE_READ_REGISTRY = REPO_ROOT / "scripts" / "notebook_tools" / "live_read_regis
 
 
 def _live_read_cells() -> list[dict]:
-    return json.loads(LIVE_READ_REGISTRY.read_text(encoding="utf-8"))["cells"]
+    from check_live_read_freshness import load_registry
+
+    return load_registry(LIVE_READ_REGISTRY)["cells"]
 
 
 def test_le_garde_live_read_declenche_sur_la_seule_source_lue():
