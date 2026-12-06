@@ -302,21 +302,23 @@ def test_un_module_charge_par_importlib_est_expose(tmp_path):
 def test_un_litteral_cite_dans_un_message_n_est_pas_une_exposition(tmp_path):
     """CONTROLE NEGATIF de la regle 4 : une citation n'est pas un chargement.
 
-    Le carnet nomme `data/generateur.py` dans un message d'erreur, sans
+    Le carnet nomme `calcul.py` dans un message d'erreur, sans
     aucun idiome de chargement. Le module reste invisible : l'organe ne
     confond pas « le carnet parle de ce fichier » avec « le carnet
-    l'execute ».
+    l'execute ». (Un module sous `data/` servirait mal ce controle : il est
+    classe support par la regle #29128 -- cf.
+    `test_un_generateur_sous_data_est_du_support`.)
     """
     racine = _arbre(tmp_path)
     _carnet(
         racine,
         "MyIA.AI.Notebooks/Serie/Carnet.ipynb",
-        ["raise FileNotFoundError('voir data/generateur.py')"],
+        ["raise FileNotFoundError('voir calcul.py')"],
     )
-    _ecrire(racine, "MyIA.AI.Notebooks/Serie/data/generateur.py",
+    _ecrire(racine, "MyIA.AI.Notebooks/Serie/calcul.py",
             "def f(): return 1")
     rapport = cpo.analyser(racine)
-    assert "MyIA.AI.Notebooks/Serie/data/generateur.py" in (
+    assert "MyIA.AI.Notebooks/Serie/calcul.py" in (
         rapport["orphelins_non_couverts"]
     )
 
@@ -429,3 +431,79 @@ def test_un_litteral_d_une_autre_fonction_n_est_pas_un_chargement(tmp_path):
     rapport = cpo.analyser(racine)
     assert "MyIA.AI.Notebooks/Serie/a.py" in rapport["exposes"]
     assert "MyIA.AI.Notebooks/Serie/b.py" in rapport["orphelins_non_couverts"]
+
+
+def test_une_cellule_non_python_qui_lance_un_script_l_expose(tmp_path):
+    """Regle 4 hors Python (#29128) : une cellule C# qui COMPOSE un chemin et
+    LANCE un processus execute le script qu'elle nomme.
+
+    Mesure fondatrice : `Search/Part4-Metaheuristics/MGS-07-TSP.ipynb`
+    cellule 29 -- `Path.Combine(dir, "mgs_tsp_gateway_driver.py")`, garde
+    `File.Exists`, puis `new ProcessStartInfo` / `Process.Start`. La cellule
+    ne parse pas en Python : le nom est lu en TEXTE.
+    """
+    racine = _arbre(tmp_path)
+    cellule_csharp = (
+        'using System.Diagnostics;\n'
+        'using System.IO;\n'
+        'string dir = Directory.GetCurrentDirectory();\n'
+        'string candidate = Path.Combine(dir, "mgs_tsp_gateway_driver.py");\n'
+        'if (!File.Exists(candidate)) throw new FileNotFoundException('
+        '"mgs_tsp_gateway_driver.py introuvable");\n'
+        'var psi = new ProcessStartInfo { FileName = "python", '
+        'Arguments = candidate };\n'
+        'using (var proc = Process.Start(psi)) { proc.WaitForExit(); }\n'
+    )
+    _carnet(racine, "MyIA.AI.Notebooks/Serie/Carnet.ipynb", [cellule_csharp])
+    _ecrire(racine, "MyIA.AI.Notebooks/Serie/mgs_tsp_gateway_driver.py",
+            "def run(payload): return payload")
+    rapport = cpo.analyser(racine)
+    assert ("MyIA.AI.Notebooks/Serie/mgs_tsp_gateway_driver.py"
+            in rapport["exposes"])
+    assert rapport["orphelins_total"] == 0
+
+
+def test_une_cellule_non_python_qui_cite_le_nom_dans_une_exception_ne_l_expose_pas(
+        tmp_path):
+    """Le pendant negatif de la regle 4 hors Python : sans idiome de
+    composition ou de lancement, le nom reste une citation.
+
+    Un garde (`File.Exists`) et un message (`FileNotFoundException`) ne
+    chargent rien -- meme distinction que `open` en Python.
+    """
+    racine = _arbre(tmp_path)
+    cellule_csharp = (
+        'using System.IO;\n'
+        'if (!File.Exists("driver.py")) '
+        'throw new FileNotFoundException("driver.py introuvable");\n'
+    )
+    _carnet(racine, "MyIA.AI.Notebooks/Serie/Carnet.ipynb", [cellule_csharp])
+    _ecrire(racine, "MyIA.AI.Notebooks/Serie/driver.py",
+            "def run(payload): return payload")
+    rapport = cpo.analyser(racine)
+    assert ("MyIA.AI.Notebooks/Serie/driver.py"
+            in rapport["orphelins_non_couverts"])
+
+
+def test_un_generateur_sous_data_est_du_support(tmp_path):
+    """`**/data/**` est exclu de l'univers (#29128) : un repertoire de
+    donnees porte des fixtures et leurs generateurs, du support par
+    definition.
+
+    Mesure du 2026-12-05 : les deux seuls `.py` suivis sous un `data/` sont
+    des generateurs (`generer_demandes_credit.py`,
+    `frontieres-learned-inputs/generate_inputs.py`).
+    """
+    racine = _arbre(tmp_path)
+    _carnet(racine, "MyIA.AI.Notebooks/Serie/Carnet.ipynb", ["import serie"])
+    _ecrire(racine, "MyIA.AI.Notebooks/Serie/serie.py", "def f(): return 1")
+    _ecrire(racine,
+            "MyIA.AI.Notebooks/Serie/data/generate_inputs.py",
+            "def main(): pass")
+    rapport = cpo.analyser(racine)
+    assert rapport["orphelins_total"] == 0
+    assert all("generate_inputs.py" not in p
+               for p in rapport["orphelins_non_couverts"]
+               + rapport["orphelins_fond"])
+    # Le generateur reste dans l'univers -- il est seulement classe support.
+    assert rapport["modules_support_exclus"] >= 1
