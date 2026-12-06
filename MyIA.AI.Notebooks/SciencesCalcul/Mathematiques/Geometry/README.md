@@ -4,13 +4,13 @@ La série **Geometry** applique le raisonnement symbolique aux théorèmes de g�
 
 Le programme est **gradué** : chaque notebook principal ne suppose que ce qui le précède, un même théorème fil rouge (le milieu de l'hypoténuse équidistant des trois sommets) est traversé par les méthodes successives, et les résultats de recherche restent dans les accrétions `b` — le chemin principal se lit sans ouvrir de lettre. Cadre complet : Epic #17544.
 
-**Escalier depuis la série principale** : [Lean-38 — Capstone Geometry](../Lean-38-Capstone-Geometry-Lean-Python.ipynb) présente la sous-série et en monte une première marche complète — de la figure numérique jusqu'à la preuve formelle du fil rouge dans le lac companion [`geometry_lean`](geometry_lean/).
+**Escalier depuis la série principale** : [Lean-38 — Capstone Geometry](Lean-38-Capstone-Geometry-Lean-Python.ipynb) présente la sous-série et en monte une première marche complète — de la figure numérique jusqu'à la preuve formelle du fil rouge dans le lac companion [`geometry_lean`](geometry_lean/).
 
 ## Le programme
 
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|
-| 00 | [Lean-38 — L'escalier d'entrée](../Lean-38-Capstone-Geometry-Lean-Python.ipynb) | De la figure au noyau : la montée Python ⟹ Lean relie les méthodes de la série jusqu'à la preuve formelle du fil rouge dans le lac companion. C'est le carnet de la série parente, livré. | Découverte | — |
+| 00 | [Lean-38 — L'escalier d'entrée](Lean-38-Capstone-Geometry-Lean-Python.ipynb) | De la figure au noyau : la montée Python ⟹ Lean relie les méthodes de la série jusqu'à la preuve formelle du fil rouge dans le lac companion. C'est le carnet de la série parente, livré. | Découverte | — |
 | 01 | [Geometry-01-From-Figure-To-Equation.ipynb](Geometry-01-From-Figure-To-Equation.ipynb) | Coordonnées, hypothèses et conclusion en polynômes ; vérification numérique sur des figures aléatoires, ses limites comme preuve, Schwartz–Zippel et la preuve probabiliste. Livré. | Découverte | — |
 | 02 | [Geometry-02-From-Equation-To-Proof.ipynb](Geometry-02-From-Equation-To-Proof.ipynb) | Idéal engendré par les hypothèses, appartenance, bases de Gröbner (`sympy.groebner`) et conditions de non-dégénérescence. Livré (#17588). | Licence | [02b](#autour-de-02) |
 | 03 | [Geometry-03-Wu-Method-Python.ipynb](Geometry-03-Wu-Method-Python.ipynb) | Pseudo-division, ensemble caractéristique (basic-set de Chou), test de Wu, non-dégénérescences auto-générées ; vérification croisée Gröbner (Rabinowitsch), fil rouge (milieu de l'hypoténuse), Ceva et témoin négatif (un énoncé faux rejeté). Livré (#17511). | Licence | [03b](#autour-de-03) |
@@ -57,7 +57,7 @@ Six regards sur le même objet — on compare des *méthodes*, pas des exemples.
 ## Prérequis et coût
 
 - **Environnement** : Python 3.10+, `sympy` + `numpy` + `matplotlib` (déjà présents dans le venv projet), kernel `python3`. Aucune API payante, aucun GPU, aucun réseau.
-- **00** (escalier [Lean-38](../Lean-38-Capstone-Geometry-Lean-Python.ipynb), série parente) : ~15 s de bout en bout (numpy + sympy exact + lecture du lac), aucune dépendance réseau — reproductibilité HIGH, sorties committées.
+- **00** (escalier [Lean-38](Lean-38-Capstone-Geometry-Lean-Python.ipynb), série parente) : ~15 s de bout en bout (numpy + sympy exact + lecture du lac), aucune dépendance réseau — reproductibilité HIGH, sorties committées.
 - **01** : ~5 s de bout en bout (10 000 tirages vectorisés), générateur semé — reproductibilité HIGH.
 - **02b** : ~3 s de bout en bout (élimination 7 variables pour l'idéal saturé, Nullstellensatz à cofacteurs, deux appels Z3 via l'organe `real_geometry_bridge`) — reproductibilité HIGH ; détail coût : bloc `metadata.cost` du notebook.
 - **03** : ~3 s de bout en bout (chaînes caractéristiques déterministes, tie-break par expression) — reproductibilité HIGH, sorties committées sur `main`. Détail coût : bloc `metadata.cost` du notebook.
@@ -78,4 +78,4 @@ Les systèmes de preuve géométriques automatisés connaissent un regain avec l
 - J. F. Ritt, *Differential Algebra* (1950) — théorie des ensembles caractéristiques, base de la décomposition (accrétion 03b).
 - Sinha et al., *Wu's Method can Boost Symbolic AI to Rival Silver Medalists and AlphaGeometry to Outperform Gold Medalists at IMO Geometry* (2024), arXiv:2404.06405 — cité en « Pourquoi une série de plus ».
 
-Série parente : [Lean](../README.md) — solveur mathématique et vérification formelle (grand-parente : [SymbolicAI](../../README.md), le cycle complet du raisonnement vérifiable).
+Série parente : [Lean](../../../SymbolicAI/Lean/README.md) — solveur mathématique et vérification formelle (grand-parente : [SciencesCalcul](../../README.md), le cycle complet du raisonnement vérifiable).
