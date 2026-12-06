@@ -547,18 +547,47 @@ PR_DEADLINE_S = 1200.0
 
 #: Plafond du TEMPS CUMULE perdu en timeouts dans UNE passe (s).
 #: Apres une echeance complete de PR perdue en timeout, la passe entre en
-#: mode degrade. Les evaluations suivantes utilisent l'echeance courte
-#: `PR_EVALUATION_FLOOR_S`, ce qui borne le cout avant l'arret de passe.
+#: mode degrade. Les evaluations suivantes recoivent l'echeance degradee
+#: (`PR_DEADLINE_DEGRADED_S`), tiree de la mesure.
 PASS_TIMEOUT_BUDGET_S = 600.0
+
+#: Duree d'evaluation d'une PR en mode degrade : le seuil tire de la MESURE.
+#:
+#: Mesure (dispatch c0259, #30525) : une evaluation qui aboutit a une fusion
+#: coute **117 s (p10) / 186 s (mediane) / 372 s (p90)** sur 2 118 fusions
+#: depuis le 10/11. L'echeance degradee doit laisser passer les evaluations
+#: TYPIQUES : on retient le **p75** (~275 s). En deca, on ne laisse passer
+#: que le quart le plus rapide ; au-dela, on laisse trainer la queue.
+#:
+#: Le defaut mesure (2026-12-04) : l'echeance degradee effective etait de
+#: **20 s** (`min(20.0, PASS_BUDGET_S / 20)`), soit SOUS la mediane (186 s).
+#: Aucune evaluation ne pouvait donc aboutir : 38 PRs approuvees ont expire
+#: tour a tour, a 20 s chacune, entre 22:36Z et 23:48Z. Le mode degrade
+#: etait devenu un MUR, pas une economie.
+#:
+#: C'est un seuil de REFERENCE mesure, pas une convention : la valeur
+#: retenue est bornee par le `--pr-deadline-degraded-s` de l'exploitant et
+#: par le budget de passe. La borne haute de 20 s disparait : elle n'etait
+#: mesure par rien.
+PR_EVALUATION_FLOOR_S = 275.0
 
 #: Echeance d'evaluation d'UNE PR en MODE DEGRADE (s).
 #: Une PR expiree reste saisie, jamais rougie, et sera retentee au cycle suivant.
-PR_DEADLINE_DEGRADED_S = 120.0
+#:
+#: Elle vaut le seuil MESURE (`PR_EVALUATION_FLOOR_S`) : 120 s etait sous la
+#: mediane (186 s), donc sous le seuil d'aboutissement d'une evaluation
+#: typique. Mesure du 2026-12-04 : 38 PRs approuvees ont recu l'echeance
+#: degradee et ont toutes expire -- le mode degrade ne laissait passer
+#: aucune fusion.
+PR_DEADLINE_DEGRADED_S = PR_EVALUATION_FLOOR_S
 
-#: Nombre minimal d'evaluations vise par passe meme si les PRs expirent.
+#: Nombre d'evaluations que visait l'ANCIEN plancher degrade (20 s).
+#:
+#: Il ne commande plus rien : le nombre d'evaluations vise par passe DECOULE
+#: de l'echeance mesuree (`PR_EVALUATION_FLOOR_S`). Il reste comme la
+#: reference du defaut mesure -- 20 evaluations a 20 s n'aboutissaient
+#: aucune (38 PRs approuvees ont expire a la suite).
 MIN_EVALUATIONS_PER_PASS = 20
-#: Duree maximale de l'evaluation d'une PR en mode degrade.
-PR_EVALUATION_FLOOR_S = min(20.0, PASS_BUDGET_S / MIN_EVALUATIONS_PER_PASS)
 
 #: rc d'un delai depasse -- convention `timeout(1)` (124).
 TIMEOUT_RC = 124
@@ -975,6 +1004,170 @@ def write_pass_cursor(journal_path: Path, after: int | None) -> None:
         chemin.write_text(json.dumps({"after": int(after)}), encoding="utf-8")
     except (OSError, TypeError, ValueError):
         pass
+
+
+#: Fenetre de temps (s) sur laquelle une expiration reste retenue pour le
+#: report en fin d'ordre (#30525, review du 05/12).
+#:
+#: La fenetre est une DUREE, pas un nombre de lignes : une passe ecrit une
+#: ligne par PR du pool, donc les lignes `timeout` d'une passe peuvent se
+#: trouver a plus de 50 lignes de la fin. Sur le journal de production
+#: (187 Mo, 05/12), les 300 dernieres lignes portaient 31 expirations --
+#: les 50 dernieres, ZERO.
+PASS_DEFERRED_WINDOW_S = 7200.0
+
+#: Taille du bloc lu EN ARRIERE (`seek`) pour trouver la queue du journal.
+#:
+#: Le journal de production fait 187 Mo : le lire entierement coute 3,0 s et
+#: 1,6 Gio de pic par passe, pour une poignee de lignes utiles.
+JOURNAL_TAIL_BLOCK_BYTES = 1024 * 1024
+
+
+def _ts_de_ligne(ligne: str) -> float | None:
+    """L'horodatage d'une ligne de journal, en secondes UTC (`None` sinon)."""
+    try:
+        row = json.loads(ligne)
+    except ValueError:
+        return None
+    ts = row.get("ts") if isinstance(row, dict) else None
+    if not isinstance(ts, str):
+        return None
+    try:
+        moment = _dt.datetime.strptime(ts, "%Y-%m-%dT%H:%M:%SZ")
+    except ValueError:
+        return None
+    return moment.replace(tzinfo=_dt.timezone.utc).timestamp()
+
+
+def _lignes_recentes(journal_path: Path, window_s: float) -> list[str]:
+    """Les lignes de journal des `window_s` dernieres SECONDES.
+
+    La lecture se fait PAR BLOCS EN ARRIERE (`seek`), et s'arrete des que la
+    fenetre est couverte : le journal de production fait 187 Mo et le lire
+    entierement coute 3,0 s et 1,6 Gio de pic par passe.
+
+    La fenetre est elle-mesuree par le JOURNAL (son horodatage le plus
+    recent), pas par l'horloge du poste : une machine qui dort entre deux
+    passes ne voit donc pas ses expirations disparaitre.
+    """
+    try:
+        taille = journal_path.stat().st_size
+    except OSError:
+        return []
+    if taille <= 0:
+        return []
+    lignes: list[str] = []
+    position = taille
+    limite: float | None = None
+    try:
+        with journal_path.open("rb") as fh:
+            while position > 0:
+                bloc = min(JOURNAL_TAIL_BLOCK_BYTES, position)
+                position -= bloc
+                fh.seek(position)
+                texte = fh.read(bloc).decode("utf-8", errors="replace")
+                if position > 0:
+                    # La premiere ligne du bloc est COPEE : elle est jetee.
+                    coupure = texte.find("\n")
+                    if coupure < 0:
+                        lignes = []
+                        continue
+                    texte = texte[coupure + 1:]
+                lignes = texte.splitlines() + lignes
+                if limite is None:
+                    ts_max = None
+                    for ligne in lignes[-64:]:
+                        ts = _ts_de_ligne(ligne)
+                        if ts is not None:
+                            ts_max = ts
+                    if ts_max is None:
+                        continue
+                    limite = ts_max - window_s
+                ts_min = None
+                for ligne in lignes[:64]:
+                    ts = _ts_de_ligne(ligne)
+                    if ts is not None:
+                        ts_min = ts
+                        break
+                if ts_min is not None and ts_min < limite:
+                    break
+    except OSError:
+        return lignes
+    # Fenetre appliquee : une ligne plus ancienne que la limite n'appartient
+    # pas a la fenetre des passes recentes.
+    ts_max = None
+    for ligne in lignes[-64:]:
+        ts = _ts_de_ligne(ligne)
+        if ts is not None:
+            ts_max = ts
+    if ts_max is None:
+        return lignes
+    limite = ts_max - window_s
+    return [
+        ligne
+        for ligne in lignes
+        if (ts := _ts_de_ligne(ligne)) is None or ts >= limite
+    ]
+
+
+def read_pass_deferred(
+    journal_path: Path, window_s: float = PASS_DEFERRED_WINDOW_S
+) -> set[int]:
+    """Les PRs dont l'evaluation a expire, a remettre en fin d'ordre.
+
+    Issue #28973 : une PR qui rend `*-timeout` ne doit pas consommer le
+    budget des passes suivantes AVANT les autres. Elle reste dans la file
+    (elle n'est jamais ecartee) -- mais elle passe en fin d'ordre, pour que
+    les PRs qui aboutissent soient servies d'abord.
+
+    La memoire est lue dans le JOURNAL, sur une FENETRE DE TEMPS -- jamais
+    sur un nombre de lignes (#30525, review du 05/12) : une passe ecrit une
+    ligne par PR du pool, donc les lignes `timeout` d'une passe se trouvent
+    a plus de 50 lignes de la fin, et la lecture des "50 dernieres lignes"
+    ne les voyait jamais. La lecture se fait par `seek` : le journal de
+    production fait 187 Mo.
+
+    Une PR dont l'evaluation a ABOUTI n'est plus differee : le journal porte
+    son `merged`, et le report est donc passager. Un journal absent,
+    illisible ou une ligne malformee valent une memoire VIDE : la fairness
+    ameliore le service, elle ne bloque jamais une passe (fail-OPEN).
+    """
+    expirees: set[int] = set()
+    reussies: set[int] = set()
+    for ligne in _lignes_recentes(journal_path, window_s):
+        ligne = ligne.strip()
+        if not ligne:
+            continue
+        try:
+            row = json.loads(ligne)
+        except ValueError:
+            continue
+        if not isinstance(row, dict):
+            continue
+        pr = row.get("pr")
+        if not isinstance(pr, int):
+            continue
+        motif = row.get("reason")
+        if isinstance(motif, str) and "timeout" in motif:
+            expirees.add(pr)
+        if row.get("merged") is True:
+            reussies.add(pr)
+    return expirees - reussies
+
+
+def _ordonner_avec_differees(prs: list[int], differees: set[int]) -> list[int]:
+    """Les PRs dont l'evaluation a expire passent EN FIN de liste.
+
+    L'ordre relatif des PRs non differees est conserve (#28973) : la passe
+    continue a tourner dans le meme ordre, seule la PR qui a expire change
+    de place. Une PR differee qui ABOUTIT sort de la memoire (le journal ne
+    porte plus de timeout pour elle) : le report est donc passager.
+    """
+    if not differees:
+        return list(prs)
+    tete = [pr for pr in prs if pr not in differees]
+    queue = [pr for pr in prs if pr in differees]
+    return tete + queue
 
 
 def _ordonner_apres_curseur(prs: list[int], curseur: int | None) -> list[int]:
@@ -4554,11 +4747,11 @@ def emit_output(
             % (
                 timeouts.get("cumul_s"),
                 timeouts.get("plafond_s"),
-                " -- MODE DEGRADE (echeance max %s s, plancher %s s, minimum %s PRs)"
+                " -- MODE DEGRADE (echeance max %s s, plancher %s s, %s evaluations visees)"
                 % (
                     timeouts.get("echeance_degradee_s"),
                     timeouts.get("plancher_evaluation_s"),
-                    timeouts.get("minimum_prs"),
+                    timeouts.get("evaluations_par_passe"),
                 )
                 if timeouts.get("degrade")
                 else "",
@@ -4717,6 +4910,19 @@ def run(argv: list[str] | None = None, runner: Runner | None = None) -> int:
     if approuvees:
         prs = _ordonner_par_priorite(prs, approuvees & set(prs))
 
+    # Remise en fin d'ordre des PRs dont l'evaluation a expire (#28973).
+    #
+    # Elle s'applique APRÈS la priorite, jamais avant : une PR qui a expire
+    # est le plus souvent une PR APPROUVEE, donc le tri par priorite la
+    # renverrait en tete et annulerait le report.
+    #
+    # La memoire est courte et lue dans le journal (dernieres lignes) : une
+    # PR qui ABOUTIT ne porte plus de ligne de timeout, elle sort donc de la
+    # memoire toute seule -- le report est passager, jamais une sanction.
+    differees = read_pass_deferred(journal_path)
+    if differees:
+        prs = _ordonner_avec_differees(prs, differees)
+
     merged_count = 0
     #: Derniere PR **EVALUEE** de cette passe : c'est le curseur que la
     #: passe suivante reprend (revue du 22/11).
@@ -4768,8 +4974,23 @@ def run(argv: list[str] | None = None, runner: Runner | None = None) -> int:
     temps_timeout_cumule = 0.0
     mode_degrade = False
     temps_timeout_par_pr: dict[int, float] = {}
+    #: Echeance d'evaluation d'une PR en mode degrade.
+    #:
+    #: Elle est tiree de la MESURE (`PR_EVALUATION_FLOOR_S` = p75 des durees
+    #: d'evaluation qui aboutissent), bornee par le budget de passe pour que
+    #: la passe tienne dans son budget, et par `--pr-deadline-degraded-s`
+    #: (que l'exploitant peut abaisser pour borner le cout d'une passe).
+    #:
+    #: Le nombre d'evaluations vise par passe **decoule** de cette echeance :
+    #: une echeance plus longue, c'est moins d'evaluations par passe. C'est
+    #: la contrepartie mesuree du defaut (dispatch c0259) -- avant, 20 s
+    #: donnaient 20 evaluations qui ABOUTIRAIENT toutes a expirer.
+    evaluations_par_passe = max(
+        1, int(args.pass_budget_s // PR_EVALUATION_FLOOR_S)
+    )
     evaluation_min_s = min(
-        PR_EVALUATION_FLOOR_S, args.pass_budget_s / MIN_EVALUATIONS_PER_PASS
+        args.pr_deadline_degraded_s,
+        args.pass_budget_s / evaluations_par_passe,
     )
     echeance_en_cours = args.pr_deadline_s
     pr_en_cours: int | None = None
@@ -4777,7 +4998,7 @@ def run(argv: list[str] | None = None, runner: Runner | None = None) -> int:
     def _echeance_de_pr() -> float:
         if not mode_degrade:
             return args.pr_deadline_s
-        return min(args.pr_deadline_degraded_s, evaluation_min_s)
+        return evaluation_min_s
 
     def _compter_timeout(pr_num: int, motif: str | None) -> None:
         nonlocal temps_timeout_cumule, mode_degrade
@@ -5031,7 +5252,7 @@ def run(argv: list[str] | None = None, runner: Runner | None = None) -> int:
             "degrade": mode_degrade,
             "echeance_degradee_s": args.pr_deadline_degraded_s,
             "plancher_evaluation_s": evaluation_min_s,
-            "minimum_prs": MIN_EVALUATIONS_PER_PASS,
+            "evaluations_par_passe": evaluations_par_passe,
         },
         priority=priorite,
     )
@@ -5134,8 +5355,9 @@ def _parse_args(argv: list[str] | None) -> argparse.Namespace:
         help=(
             "echeance d'evaluation d'UNE PR en mode degrade, en secondes "
             f"(defaut {int(PR_DEADLINE_DEGRADED_S)} s). Elle est plafonnee "
-            "par le plancher derive du budget de passe / "
-            f"{MIN_EVALUATIONS_PER_PASS} evaluations."
+            "par le seuil MESURE d'une evaluation qui aboutit "
+            f"({int(PR_EVALUATION_FLOOR_S)} s) ; le nombre d'evaluations vise "
+            "par passe en decoule (budget de passe / echeance)."
         ),
     )
     parser.add_argument(
