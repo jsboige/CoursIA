@@ -112,6 +112,7 @@ LABEL_UNMEASURED = "pedagogy-density-unmeasured"
 #: a set of hashes. Population derives from `git ls-files` (amendment
 #: 19:40Z), never an rglob -- untracked files would silently skew it.
 BASELINE_FILE = _TOOLS_DIR / "pedagogy_density_baseline.json"
+BASELINE_FRAGMENTS_DIR = BASELINE_FILE.with_name("pedagogy_density_baseline.d")
 
 #: A UNKEYED_FILE is reported for every judged notebook the baseline does not
 #: key, because that is the population the ratchet silently exempts (#16122).
@@ -391,14 +392,26 @@ _BASELINE_COMMENT = (
 
 
 def _read_baseline_payload() -> dict:
-    """The baseline as it stands on disk (``{}`` when absent or unreadable)."""
+    """Frozen baseline plus deterministic fragment union (``{}`` on failure)."""
     if not BASELINE_FILE.exists():
         return {}
     try:
         data = json.loads(BASELINE_FILE.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError):
+        if not isinstance(data, dict) or not isinstance(data.get("notebooks"), dict):
+            return {}
+        merged = dict(data)
+        notebooks = dict(data["notebooks"])
+        if BASELINE_FRAGMENTS_DIR.is_dir():
+            for fragment in sorted(BASELINE_FRAGMENTS_DIR.glob("*.json")):
+                payload = json.loads(fragment.read_text(encoding="utf-8"))
+                additions = payload.get("notebooks") if isinstance(payload, dict) else None
+                if not isinstance(additions, dict):
+                    raise ValueError(f"fragment density mal forme : {fragment}")
+                notebooks.update(additions)
+        merged["notebooks"] = notebooks
+        return merged
+    except (OSError, ValueError, json.JSONDecodeError):
         return {}
-    return data if isinstance(data, dict) else {}
 
 
 def _repo_relative_key(path: str) -> str:
@@ -820,7 +833,10 @@ def _check_orphans(base_ref: str | None = None) -> int:
     the message names which question failed instead of collapsing distinct
     failures into one count.
     """
-    data = json.loads(BASELINE_FILE.read_text(encoding="utf-8"))
+    data = _read_baseline_payload()
+    if not data:
+        print(f"REFUS : baseline illisible : {BASELINE_FILE}", file=sys.stderr)
+        return 2
     baseline = data.get("notebooks", {})
     tracked = _tracked_notebook_paths()
     orphans = _baseline_orphan_keys(baseline, tracked)
