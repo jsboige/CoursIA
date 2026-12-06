@@ -61,7 +61,7 @@ Commencer par [01](InformationTheory-01-Entropie-Et-Information-Mutuelle.ipynb),
 - [Complexity](../Complexity/README.md) mesure le coût de **calculer** les objets que cette série mesure — la complexité de Kolmogorov y apparaît comme miroir de la compression.
 - [SignalProcessing](../SignalProcessing/README.md) calcule la capacité du canal **continu** : son carnet 04 mesure la bande passante et le rapport signal sur bruit d'un canal simulé et vérifie la formule de Shannon-Hartley, `C = B·log₂(1 + S/N)`, là où le 01 d'ici calcule celle du canal binaire symétrique, `C = 1 − H_b(δ)`. Le même carnet mesure aussi l'écart entre la capacité et le débit d'une transmission sans codage, l'écart que les codes du 03 viennent combler.
 - [Cryptography](../Cryptography/README.md) change la nature du canal : le tiers ne dégrade plus le message, il l'observe. Son carnet sur le post-quantique y construit un chiffrement à base de codes (McEliece), qui renvoie au code de Hamming du 03 ; la sécurité au sens de l'information qu'annonce le 08 (canal *wiretap*) est le pont entre les deux séries.
-- [Information quantique](../../Physique/InformationQuantique/README.md) transporte l'entropie et le codage aux états quantiques.
+- [Information quantique](../../SciencesCalcul/Physique/InformationQuantique/README.md) transporte l'entropie et le codage aux états quantiques.
 
 ## Ressources — tous niveaux
 
