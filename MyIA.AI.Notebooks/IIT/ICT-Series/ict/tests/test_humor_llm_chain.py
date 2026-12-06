@@ -11,6 +11,7 @@ la compatibilite de format avec l'instrument d'accord existant
 
 from __future__ import annotations
 
+import importlib.util
 import json
 import re
 import tempfile
@@ -85,6 +86,35 @@ ITEMS = [
     {"id": "i2", "texte": "une phrase plate"},
     {"id": "i3", "texte": "une autre blague"},
 ]
+
+
+class StubEndpoint(LocalLLMAnnotator):
+    """Annotateur dont l'endpoint est un script : aucun reseau, reponses imposees.
+
+    Les reponses sont rendues dans l'ordre des appels ; chaque payload recu
+    est garde, pour que le test puisse lire ce que l'annotateur a rejoue
+    (budgets, nombre d'appels).
+    """
+
+    def __init__(self, reponses: list[dict], **kwargs):
+        super().__init__(**kwargs)
+        self._reponses = list(reponses)
+        self.payloads: list[dict] = []
+
+    def _post(self, payload):
+        self.payloads.append(dict(payload))
+        return self._reponses.pop(0)
+
+
+def _reponse(contenu: str, finish_reason: str) -> dict:
+    """Reponse d'endpoint minimale, dans la forme OpenAI-compatible."""
+    return {
+        "model": "stub-model",
+        "choices": [
+            {"message": {"content": contenu}, "finish_reason": finish_reason}
+        ],
+        "usage": {"prompt_tokens": 40, "completion_tokens": 12},
+    }
 
 
 class TestTaxonomie(unittest.TestCase):
@@ -369,6 +399,135 @@ class TestTemoinNegatif(unittest.TestCase):
         chance = chance_kappa_distribution(reference, list(reference), n_draws=50, seed=1)
         self.assertEqual(chance["n_draws"], 50)
         self.assertIsNotNone(chance["p95"])
+
+
+class TestSortieTronquee(unittest.TestCase):
+    """Une sortie coupee par le budget n'est pas une sortie sans etiquette.
+
+    Mesure fondatrice (palier 2B de #20299) : un modele qui boucle sur sa
+    justification epuise son budget de tokens, le JSON reste incomplet, et
+    l'etiquette -- ecrite en tete de sortie, avant la boucle -- etait perdue
+    avec la campagne entiere. Le rejouer ne rendait rien : la requete est
+    deterministe, c'est la boucle qui empeche la sortie de se completer.
+    """
+
+    #: Forme relevee dans le journal de la campagne : etiquette complete,
+    #: justification coupee en boucle.
+    SORTIE_COUPEE = (
+        '{\n  "label": "humour_reussi"\n  ,\n  "raison": "Le texte utilise un jeu'
+        " de mots sur le mot 'baratineur' (qui signifie 'baratin' ou 'baratin'"
+        " dans le sens de 'baratin' ou 'baratin' da"
+    )
+
+    def _rejouable(self, contenu: str, finish_reason: str) -> StubEndpoint:
+        """Annotateur dont la meme reponse est servie a chaque tentative."""
+        return StubEndpoint([_reponse(contenu, finish_reason) for _ in range(3)])
+
+    def test_etiquette_lue_dans_une_sortie_coupee(self):
+        annotateur = StubEndpoint([_reponse(self.SORTIE_COUPEE, "length")])
+        resultat = annotateur.label("une blague")
+        self.assertEqual(resultat["label"], "humour_reussi")
+        self.assertFalse(resultat["raison_complete"])
+        self.assertEqual(resultat["finish_reason"], "length")
+        self.assertEqual(resultat["attempts"], 1)
+        self.assertEqual(resultat["max_tokens"], annotateur.max_tokens)
+        self.assertTrue(resultat["raison"].startswith("Le texte utilise un jeu"))
+
+    def test_une_sortie_coupee_n_est_pas_rejouee(self):
+        annotateur = self._rejouable(self.SORTIE_COUPEE, "length")
+        annotateur.label("une blague")
+        self.assertEqual(len(annotateur.payloads), 1)
+
+    def test_etiquette_coupee_avant_sa_fin_leve(self):
+        annotateur = self._rejouable('{"label": "humour_', "length")
+        with self.assertRaisesRegex(RuntimeError, "sortie non JSON"):
+            annotateur.label("une blague")
+        n = annotateur.max_tokens
+        budgets = [payload["max_tokens"] for payload in annotateur.payloads]
+        self.assertEqual(budgets, [n, 2 * n, 4 * n])
+
+    def test_etiquette_hors_taxonomie_leve(self):
+        annotateur = self._rejouable('{"label": "blague"', "length")
+        with self.assertRaisesRegex(RuntimeError, "hors taxonomie"):
+            annotateur.label("une blague")
+        self.assertEqual(len(annotateur.payloads), 1)
+
+    def test_sortie_non_json_non_tronquee_leve(self):
+        annotateur = self._rejouable("je ne reponds pas en JSON", "stop")
+        with self.assertRaisesRegex(RuntimeError, "sortie non JSON"):
+            annotateur.label("une blague")
+        self.assertEqual(len(annotateur.payloads), 3)
+
+    def test_justification_complete_dans_une_sortie_coupee(self):
+        """Etiquette et justification ecrites, accolade finale absente."""
+        annotateur = StubEndpoint(
+            [_reponse('{"label": "rien", "raison": "une phrase plate"', "length")]
+        )
+        resultat = annotateur.label("une phrase plate")
+        self.assertEqual(resultat["label"], "rien")
+        self.assertTrue(resultat["raison_complete"])
+        self.assertEqual(resultat["raison"], "une phrase plate")
+
+    def test_sortie_complete_inchangee(self):
+        annotateur = StubEndpoint(
+            [_reponse('{"label": "rien", "raison": "une phrase plate"}', "stop")]
+        )
+        resultat = annotateur.label("une phrase plate")
+        self.assertEqual(resultat["label"], "rien")
+        self.assertTrue(resultat["raison_complete"])
+        self.assertEqual(resultat["finish_reason"], "stop")
+
+    def test_echappements_decodes_dans_une_justification_coupee(self):
+        contenu = '{"label": "rire_sans_recadrage", "raison": "elle dit \\"haha\\" puis'
+        annotateur = StubEndpoint([_reponse(contenu, "length")])
+        resultat = annotateur.label("un eclat de rire")
+        self.assertEqual(resultat["label"], "rire_sans_recadrage")
+        self.assertEqual(resultat["raison"], 'elle dit "haha" puis')
+        self.assertFalse(resultat["raison_complete"])
+
+    def test_enregistrement_porte_la_trace_de_la_coupure(self):
+        annotateur = StubEndpoint(
+            [
+                _reponse(self.SORTIE_COUPEE, "length"),
+                _reponse('{"label": "rien", "raison": "une phrase plate"}', "stop"),
+            ]
+        )
+        records = annotate_items(
+            ITEMS[:2], annotateur, annotator_name="vllm:stub:p1", corpus="humour_banc"
+        )
+        self.assertFalse(records[0]["raison_complete"])
+        self.assertTrue(records[0]["raison"].startswith("Le texte utilise"))
+        self.assertTrue(records[1]["raison_complete"])
+
+
+class TestCompteDesRaisonsTronquees(unittest.TestCase):
+    """Le rapport de campagne compte les justifications coupees.
+
+    Le fichier d'annotations est hors depot : sans ce compte, une coupure
+    ne se lirait nulle part dans le rapport commite.
+    """
+
+    @classmethod
+    def setUpClass(cls):
+        chemin = Path(__file__).resolve().parents[2] / "scripts" / "run_humor_llm_chain.py"
+        spec = importlib.util.spec_from_file_location("run_humor_llm_chain", chemin)
+        assert spec is not None and spec.loader is not None
+        cls.runner = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cls.runner)
+
+    def test_aucune_coupure_sur_des_enregistrements_complets(self):
+        records = [{"id": "i1", "raison_complete": True}, {"id": "i2"}]
+        self.assertEqual(self.runner.raisons_tronquees(records), {"n": 0, "ids": []})
+
+    def test_les_coupees_sont_comptees_et_nommes(self):
+        records = [
+            {"id": "i2", "raison_complete": False},
+            {"id": "i1", "raison_complete": False},
+            {"id": "i3", "raison_complete": True},
+        ]
+        self.assertEqual(
+            self.runner.raisons_tronquees(records), {"n": 2, "ids": ["i1", "i2"]}
+        )
 
 
 class TestPointeurPortable(unittest.TestCase):
