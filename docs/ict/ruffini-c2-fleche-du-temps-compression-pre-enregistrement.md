@@ -60,7 +60,7 @@ La trajectoire est la suite des configurations enregistrées par `Probe` (un ét
 
 **Grandeur 3 — témoins de la flèche** : `ict.time_arrow.compare_real_reversed_reversibilized(trajectoire)` → `sigma_real`, `db_error_real`, `sigma_reversibilized`, `db_error_reversibilized`.
 
-**Jumeau réversibilisé** : `P = transition_matrix(encode_states(trajectoire))`, `pi = stationary_distribution(P)`, `P_rev = reversibilize(P, pi)` ; une trajectoire de **même longueur** est **échantillonnée** dans `P_rev` par inverse-CDF, graine fixe. L'échantillonneur (3 lignes) est déclaré dans le carnet : la matrice vient de l'organe, seul le tirage est local.
+**Jumeau réversibilisé** : `P = transition_matrix(encode_states(trajectoire))`, `pi = stationary_distribution(P)`, `P_rev = reversibilize(P, pi)` ; une trajectoire de **même longueur** est **échantillonnée** dans `P_rev` par inverse-CDF, graine fixe. L'échantillonneur est déclaré dans le carnet : la matrice vient de l'organe, seul le tirage est local.
 
 **Plancher de bruit** : deux tirages **indépendants** du jumeau (graines `2026` et `2027`) ; `plancher = |L(z1) − L(z2)| / min(L(z1), L(z2))`. C'est la variabilité du code entre deux échantillons de la **même** loi : une asymétrie réelle/ inversée **inférieure à ce plancher n'est pas mesurable**, et sera rapportée comme telle, jamais comme un effet.
 
