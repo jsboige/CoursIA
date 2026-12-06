@@ -120,7 +120,7 @@ pip install -r requirements-audio.txt
 - [Audio avancé](../02-Advanced/README.md) — clonage vocal, musique, séparation.
 - [Orchestration audio](../03-Orchestration/README.md) — comparer et assembler les modèles.
 - [Applications audio](../04-Applications/README.md) — les cas d'usage de production, dont le cours narré et l'audiobook.
-- [Pipeline de transcription](../04-Applications/Audio-04-2-Transcription-Pipeline-Python.ipynb) et [évaluation subjective](../04-Applications/04-Voix/Audio-04-19-Evaluation-MOS-Python.ipynb) — prolonger 01-2.
+- [Pipeline de transcription](../04-Applications/Audio-04-02-Transcription-Pipeline-Python.ipynb) et [évaluation subjective](../04-Applications/04-Voix/Audio-04-19-Evaluation-MOS-Python.ipynb) — prolonger 01-2.
 - [Environnement GenAI](../../00-GenAI-Environment/README.md) — mise en place du dossier `GenAI` et de son fichier `.env`.
 - [Services GenAI](../../../../docs/genai/genai-services.md) — services auto-hébergés, quantification et allocation GPU.
 
