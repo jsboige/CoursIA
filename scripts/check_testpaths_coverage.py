@@ -292,6 +292,14 @@ WORKFLOW_COVERAGE: dict[str, list[str]] = {
         # test_provider_gate_18709), avaient ajoutées ici en sont couvertes.
         # Leur règle tient : un témoin ajouté pour prouver un correctif
         # tourne, il n'entre pas dans la baseline de dette.
+        # #29450 : marqueur CI-EXCLUDED leve sur SymbolicAI/Lean/tests. Le tri
+        # T1 l'avait range en « hermeticite runner a demontrer » ; mesure du
+        # 03/12 : 32 tests, 3,9 s, stdlib + pytest seuls, cwd-independants
+        # (ancres __file__, sous-processus en -I -S), `python -I -m pytest`
+        # depuis la racine du depot. Cible-dossier cablee dans le bloc pytest
+        # partage et declaree ici : le dossier veille son parent Lean/
+        # (derivation parent-dir de changed_scripts_tests.py).
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/tests",
         # Tests co-localises avec du code (gateway), motif test-cwd sans
         # testpath : ni dans pytest.ini ni dir, cibles-fichier seules.
         "MyIA.AI.Notebooks/GameTheory/gateway/test_openspiel_cfr_core.py",
@@ -426,7 +434,6 @@ CI_EXCLUDED_PLAN: dict[str, str] = {
     "MyIA.AI.Notebooks/GenAI/Audio/04-Applications/v4/prosody_lab/tests": "jambe-pr",
     "MyIA.AI.Notebooks/GenAI/Vibe-Coding/Claude-Code/notebooks/examples/sample_project/tests": "jambe-pr",
     "MyIA.AI.Notebooks/ML/ML.Net/tests": "jambe-pr",
-    "MyIA.AI.Notebooks/SymbolicAI/Lean/tests": "jambe-pr",
     "MyIA.AI.Notebooks/SymbolicAI/scripts/tests": "jambe-pr",
     # Volumes lourds ou environnement a part : l'etage quotidien.
     "MyIA.AI.Notebooks/GenAI/Audio/04-Applications/v4/tests": "quotidien",
@@ -512,7 +519,14 @@ CI_EXCLUDED_PLAN: dict[str, str] = {
 # 21 precedents. Marqueurs et fichiers ne bougent pas : 23, 60,
 # 1026 + 12 = 1038 items, re-mesure sur l'arbre fusionne avec main le
 # 30/11 (tete b75045bce69). L'exclusion du dossier reste en place.
-CI_EXCLUDED_BASELINE = {"marqueurs": 23, "fichiers": 60, "items": 1038}
+# #29450 : `SymbolicAI/Lean/tests` quitte la population (marqueur leve,
+# dossier cable dans le bloc pytest partage et dans WORKFLOW_COVERAGE ;
+# 32 tests, 3,9 s, stdlib + pytest seuls, cwd-independants). 22 marqueurs,
+# 60 - 1 = 59 fichiers, 1038 - 21 = 1017 items, re-mesure par cet organe
+# sur l'arbre fusionne avec main le 03/12 (tete dfd42e65b25). Les deux
+# fichiers de test de la PR ne comptent pas dans la population : leur
+# dossier est couvert, donc le cliquet du dossier exclu ne les voit pas.
+CI_EXCLUDED_BASELINE = {"marqueurs": 22, "fichiers": 59, "items": 1017}
 
 # Une suite de tests de la famille `scripts/**/tests/` : le repertoire doit
 # porter au moins un `test_*.py` pour compter comme suite (#22735).

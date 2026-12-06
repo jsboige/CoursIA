@@ -54,7 +54,7 @@ lake ni remplacer le parcours d'installation du jeu.
 
 ## La couche Cartier–Miller
 
-Quatre modules prolongent la série autour d'un même objet, le point de quart
+Quatre modules prolongent la série sur un même objet, le point de quart
 d'une courbe elliptique. Ils se lisent dans cet ordre.
 
 [`CartierMiller.lean`](MathLibExamples/CartierMiller.lean) déduit l'identité
