@@ -34,6 +34,9 @@ import unicodedata
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+# #13737 tranche 4 : `delivery_grammar` et `released_covers` sont reloges
+# dans ce repertoire.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from delivery_grammar import container_delivery_state  # noqa: E402
 
