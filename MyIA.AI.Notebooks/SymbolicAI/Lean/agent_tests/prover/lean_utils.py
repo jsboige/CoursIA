@@ -1473,6 +1473,57 @@ def build_def_type_warnings(filepath: str, goal_state: str) -> str:
 # proof itself (smoke ``zero_add_smoke``, 2026-11-03).
 _INLINE_BY_SORRY_RE = re.compile(r"^(?P<prefix>.*\bby)\s+sorry\s*(?:--.*)?$")
 
+# #1453 (pass 29, forensic of RepeatedGames/Panel.lean:67): the splice wrote
+# every replacement line at the sorry's column, so the body of a nested block
+# (``have h : T := by`` and the lines under it) landed OUTSIDE the ``by`` and
+# the verify probe answered ``unsolved goals`` for a harness reason, not a
+# model one. The other splicer of the repo (``file_replace_sorry``) preserves
+# the relative indentation. The rule below stays additive: a line more
+# indented than the one before it is a block body only when that line opens a
+# block; any other extra indentation is cosmetic and the line stays a sibling,
+# as before.
+_BLOCK_OPENER_TAIL_RE = re.compile(r"(?:\b(?:by|in|with|then|else|do)|=>|:=)\s*$")
+_BLOCK_OPENER_HEAD_RE = re.compile(r"^(?:calc|conv)\b")
+_BULLET_ONLY_RE = re.compile(r"^·$")
+_TRAILING_COMMENT_RE = re.compile(r"--.*$")
+_NEST_STEP = 2
+
+
+def _opens_indented_block(stripped_line: str) -> bool:
+    """True when an indented line that follows is the BODY of a block."""
+    code = _TRAILING_COMMENT_RE.sub("", stripped_line).rstrip()
+    return bool(_BULLET_ONLY_RE.match(code)
+                or _BLOCK_OPENER_TAIL_RE.search(code)
+                or _BLOCK_OPENER_HEAD_RE.match(code))
+
+
+def _replacement_lines(replacement: str, indent: int) -> List[str]:
+    """Replacement lines at the sorry's column, block bodies one step deeper.
+
+    The first non-empty line sets the base column; a line more indented than
+    the previous one goes ``_NEST_STEP`` deeper when that line opens a block.
+    """
+    out: List[str] = []
+    # Stack of (column in ``replacement``, indent relative to the first line).
+    stack: List[Tuple[int, int]] = []
+    opens_block = False
+    for raw in replacement.split("\n"):
+        if not raw.strip():
+            continue
+        stripped = raw.strip()
+        width = len(raw) - len(raw.lstrip())
+        if not stack:
+            stack.append((width, 0))
+        else:
+            while len(stack) > 1 and width < stack[-1][0]:
+                stack.pop()
+            top_width, top_rel = stack[-1]
+            if width > top_width and opens_block:
+                stack.append((width, top_rel + _NEST_STEP))
+        out.append(" " * (indent + stack[-1][1]) + stripped)
+        opens_block = _opens_indented_block(stripped)
+    return out
+
 
 def splice_sorry_replacement(lines: List[str], sorry_line: int,
                              replacement: str) -> Tuple[List[str], int, int]:
@@ -1485,6 +1536,10 @@ def splice_sorry_replacement(lines: List[str], sorry_line: int,
     - A line ending in ``... by sorry`` keeps its prefix (the declaration
       signature); the replacement goes on the following lines, indented two
       columns under that line.
+    - Inside the replacement, the line after a block opener (``by``, ``=>``,
+      ``with``, ``calc``, a bare ``·``...) keeps its nesting: it goes two
+      columns deeper than the opener. Extra indentation that follows no
+      opener is cosmetic and is dropped.
 
     Returns ``(new_lines, n_replacement_lines, line_shift)`` where
     ``line_shift`` is how many lines the region after the sorry moved down.
@@ -1497,9 +1552,7 @@ def splice_sorry_replacement(lines: List[str], sorry_line: int,
         if m:
             prefix_lines = [m.group("prefix")]
             indent += 2
-    indent_str = " " * indent
-    replacement_lines = [indent_str + ln.strip()
-                         for ln in replacement.strip().split("\n") if ln.strip()]
+    replacement_lines = _replacement_lines(replacement, indent)
     new_lines = (lines[:sorry_line - 1] + prefix_lines + replacement_lines
                  + lines[sorry_line:])
     line_shift = len(prefix_lines) + max(0, len(replacement_lines) - 1)
