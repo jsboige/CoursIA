@@ -18,6 +18,8 @@ name: GenAI-Texte-Tests
 #     pydantic ; via structured_outputs_core : openai, jsonschema ; via
 #     structured_outputs_service : fastapi. Aucun appel réseau externe —
 #     le loopback et les clients injectés couvrent tout (SimpleNamespace).
+#     Leurs versions viennent de requirements-structured-outputs.txt, seul
+#     fichier installé par le job — ne pas les remettre en dur.
 
 on:
   push:
@@ -75,10 +77,15 @@ jobs:
           key: pip-${{ runner.os }}-py${{ steps.py.outputs.python-version }}-${{ hashFiles('**/requirements.txt') }}
           restore-keys: pip-${{ runner.os }}-
 
-      - name: Install deps (pytest httpx uvicorn pydantic openai jsonschema fastapi)
+      # Le fichier de requirements de la famille est la seule source des
+      # versions : une liste de paquets en dur ici ignore silencieusement
+      # tout plafond qu'il porte (incident du 2026-12-04 : opentelemetry-api
+      # 1.46.0 epinglee dans requirements-structured-outputs.txt, mais le job
+      # installait `fastapi` nu et resolvait 1.46.0 -> 4 tests rouges).
+      - name: Install deps (pytest + requirements-structured-outputs.txt)
         run: |
           python -m pip install --upgrade pip
-          pip install pytest httpx uvicorn pydantic openai jsonschema fastapi
+          pip install pytest -r MyIA.AI.Notebooks/GenAI/Texte/requirements-structured-outputs.txt
 
       - name: Save pip cache (main only)
         if: github.ref == 'refs/heads/main' && steps.pip-cache.outputs.cache-hit != 'true'

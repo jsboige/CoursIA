@@ -24,7 +24,7 @@ needed to decide ``close / keep / triage``:
   - CONTAINER   : the issue is a container of many work targets (audit
                   partition title ``[Audit #N] ... partition``, EPIC by
                   title/label, or a task list naming >= 2 sub-issues -- cf
-                  ``issue_containers.py``, #17956). One merged PR delivers at
+                  ``scripts/coordination/issue_containers.py``, #17956). One merged PR delivers at
                   most one tranche of it, so it NEVER reaches READY.
                   Measured 2026-09-26: 7 of 29 READY verdicts were partition
                   audits of series -- the dominant failure class of the
@@ -61,9 +61,15 @@ import json
 import subprocess
 import sys
 from typing import Any
+from pathlib import Path
 
-import candidate_delivered
-import issue_containers
+#13737 tranche 4 : le cluster coordination est reloge dans scripts/coordination/.
+_SCRIPTS_COORD_DIR = Path(__file__).resolve().parent / "coordination"
+if str(_SCRIPTS_COORD_DIR) not in sys.path:
+    sys.path.insert(0, str(_SCRIPTS_COORD_DIR))
+
+import candidate_delivered  # noqa: E402
+import issue_containers  # noqa: E402
 
 LABEL = "candidate-delivered"
 
