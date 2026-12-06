@@ -1,0 +1,19 @@
+date: '2026-12-05'
+by: myia-po-2023:CoursIA-2
+python_sha: 63763e39b1fa9ad85b49983fa654fca0ea282c5f
+csharp_sha: 00b19418b063de62efdd63b08ac1541d2c9e778e
+content_python_sha: 4ddeda4584b0196dd88f777cf2b83fba1897e83618d7f798b9be6ae23bd69c8b
+content_csharp_sha: 36771ec61eef63806f25c07f1ac71a5b3740dbcf27d68ee7555885978020461e
+reason: 'symetrique : tous les cotes ont bouge de facon equivalente (python, csharp)
+  : python : cells +5, markdown_cells +5 ; sections ajoutees : ce que le billet de
+  gil kalai du 28112026 ajoute, la divergence du billet polynomial time contre strongly
+  polynomial, la question du sink la borne sur le diametre nest pas une impossibilite
+  dalgorithme, le volet stochastique backgammon, les deux problemes polymath tombent
+  le meme jour et lencadrement sans chaine unique ; csharp : cells +5, markdown_cells
+  +5 ; sections ajoutees : ce que le billet de gil kalai du 28112026 ajoute, la divergence
+  du billet polynomial time contre strongly polynomial, la question du sink la borne
+  sur le diametre nest pas une impossibilite dalgorithme, le volet stochastique backgammon,
+  les deux problemes polymath tombent le meme jour et lencadrement sans chaine unique.
+  Parite structurelle plausible ; cette mesure est structurelle : elle ne compare
+  ni la valeur des sorties ni le texte des cellules.'
+audit_kind: measured
