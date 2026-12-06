@@ -334,7 +334,7 @@ class TestTorusAndTrefoil:
         assert c.torus_knot_winding(t3, p3) != c.torus_knot_winding(t5, p5)
 
     def test_alexander_trefoil_matches_the_lean_theorem(self):
-        # knot_lean, Knots/Conway.lean : alexander_trefoil = X^2 - X + 1.
+        # knot_lean, Knots/AlexanderTrivial.lean : alexander_trefoil = X^2 - X + 1.
         assert np.allclose(c.alexander_torus_knot(3), [1.0, -1.0, 1.0])
 
     def test_alexander_cinquefoil_is_the_degree_four_alternating_polynomial(self):
@@ -358,6 +358,158 @@ class TestTorusAndTrefoil:
     def test_alexander_rejects_degenerate_order(self):
         with pytest.raises(ValueError):
             c.alexander_torus_knot(0)
+
+    def test_milnor_number_of_the_cusp_is_two(self):
+        # f = y^2 - x^3 : la jacobienne est (x^2, y), d'où la base {1, x} du
+        # quotient et mu = 2 -- le A_2 d'Arnold, que la fonction énumère au lieu
+        # de le déclarer.
+        assert c.milnor_number_torus_singularity(3) == 2
+
+    def test_milnor_number_grows_by_one_per_cusp(self):
+        # A_{n-1} : mu = n - 1, et mu = 2g pour une singularité de courbe plane
+        # irréductible (g = genre du nœud (2, n)).
+        for n in (3, 5, 7, 9):
+            assert c.milnor_number_torus_singularity(n) == n - 1
+
+    def test_milnor_number_rejects_the_smooth_case(self):
+        # y^2 - x est lisse : pas de singularité dont mesurer le nombre de Milnor.
+        for n in (1, 0, -3):
+            with pytest.raises(ValueError):
+                c.milnor_number_torus_singularity(n)
+
+    def test_seifert_matrix_size_is_the_milnor_number(self):
+        # La fibre de Milnor de y^2 = x^n est une surface de Seifert du nœud
+        # (2, n) : sa matrice a pour taille le nombre de Milnor, mesuré par
+        # l'énumérateur -- pas une seconde valeur déclarée à côté.
+        for n in (3, 5, 7, 9):
+            V = c.seifert_matrix_torus_knot(n)
+            assert V.shape == (c.milnor_number_torus_singularity(n),) * 2
+
+    def test_seifert_matrix_rejects_even_order(self):
+        # (2, n) n'est un nœud que pour n impair : sinon c'est un entrelacs.
+        with pytest.raises(ValueError):
+            c.seifert_matrix_torus_knot(4)
+
+    def test_seifert_intersection_form_gives_the_knot_determinant(self):
+        # det(V + V^T) = Delta(-1) = n pour le nœud torique (2, n) : la forme
+        # d'intersection et le polynôme d'Alexander disent le même déterminant.
+        for n in (3, 5, 7, 9):
+            V = c.seifert_matrix_torus_knot(n)
+            delta = c.alexander_from_seifert(V)
+            determinant = int(round(np.linalg.det((V + V.T).astype(float))))
+            assert determinant == n == int(round(np.polyval(delta, -1)))
+
+    def test_alexander_from_seifert_matches_the_independent_organ(self):
+        # Deux chemins indépendants : le déterminant de la matrice de Seifert et
+        # la formule du nœud torique. Le désaccord serait un bug, pas un choix.
+        for n in (3, 5, 7, 9, 11, 15):
+            V = c.seifert_matrix_torus_knot(n)
+            assert np.array_equal(c.alexander_from_seifert(V), c.alexander_torus_knot(n))
+
+    def test_alexander_from_seifert_interpolates_the_determinant(self):
+        # Le résultat est bien det(V - t V^T) : réévalué hors des points
+        # d'interpolation, il rend le déterminant calculé directement.
+        V = c.seifert_matrix_torus_knot(9)
+        delta = c.alexander_from_seifert(V)
+        for t in (-4, 3, 6, 10):
+            attendu = round(np.linalg.det(V - t * V.T))
+            assert round(np.polyval(delta, t)) == attendu
+        assert c.alexander_from_seifert(np.zeros((0, 0), dtype=int)).tolist() == [1.0]
+
+    def test_alexander_from_seifert_rejects_malformed_matrices(self):
+        with pytest.raises(ValueError):
+            c.alexander_from_seifert(np.zeros((2, 3), dtype=int))
+        with pytest.raises(ValueError):
+            c.alexander_from_seifert(np.array([[1.0, 0.5], [0.0, 1.0]]))
+
+    def test_bareiss_determinant_is_exact(self):
+        # _det_entier contre un calcul en rationnels (référence indépendante),
+        # y compris les matrices qui exigent un échange de lignes.
+        from fractions import Fraction
+
+        def determinant_rationnel(M):
+            A = [[Fraction(x) for x in ligne] for ligne in M.tolist()]
+            determinant = Fraction(1)
+            for k in range(len(A)):
+                pivot = next((i for i in range(k, len(A)) if A[i][k] != 0), None)
+                if pivot is None:
+                    return Fraction(0)
+                if pivot != k:
+                    A[k], A[pivot] = A[pivot], A[k]
+                    determinant = -determinant
+                determinant *= A[k][k]
+                for i in range(k + 1, len(A)):
+                    facteur = A[i][k] / A[k][k]
+                    for j in range(k, len(A)):
+                        A[i][j] -= facteur * A[k][j]
+            return determinant
+
+        assert c._det_entier([]) == 1
+        assert c._det_entier([[0, 1], [1, 0]]) == -1
+        assert c._det_entier([[0, 0, 1], [0, 1, 0], [1, 0, 0]]) == -1
+        assert c._det_entier([[1, 2], [2, 4]]) == 0
+        generateur = np.random.default_rng(19333)
+        for taille in (1, 2, 3, 5, 8):
+            for _ in range(5):
+                M = generateur.integers(-9, 10, size=(taille, taille))
+                assert c._det_entier(M) == determinant_rationnel(M)
+
+    def test_monodromy_of_the_trefoil_is_the_companion_matrix(self):
+        V = c.seifert_matrix_torus_knot(3)
+        h = c.monodromy_matrix(V)
+        assert np.array_equal(h, np.array([[0, 1], [-1, 1]]))
+        # L'identité qui définit la monodromie : V h = V^T.
+        assert np.array_equal(V @ h, V.T)
+
+    def test_monodromy_preserves_the_intersection_form(self):
+        # h^T (V - V^T) h = V - V^T : la monodromie est symplectique pour la
+        # forme d'intersection, à coefficients entiers exacts.
+        for n in (3, 5, 9):
+            V = c.seifert_matrix_torus_knot(n)
+            h = c.monodromy_matrix(V)
+            forme = V - V.T
+            assert np.array_equal(h.T @ forme @ h, forme)
+
+    def test_monodromy_eigenvalues_are_the_alexander_roots(self):
+        # Valeurs propres de h : sur le monome x^j (j = 0..n-2), l'action
+        # ponderee (x, y) -> (exp(2 i pi / n) x, -y) donne exp(i pi (2j + 2 + n) / n).
+        # Ce sont les racines de Delta -- racines 2n-iemes de l'unite, toutes
+        # primitives quand n est premier -- : la quasi-unipotence est mesurée sur
+        # la matrice, pas déclarée.
+        for n in (3, 5, 7, 9):
+            h = c.monodromy_matrix(c.seifert_matrix_torus_knot(n))
+            valeurs_propres = np.linalg.eigvals(h)
+            attendues = np.exp((2 * np.arange(n - 1) + 2 + n) * 1j * np.pi / n)
+            for racine in attendues:
+                assert float(np.min(np.abs(valeurs_propres - racine))) < 1e-9
+            for racine in c.alexander_roots_torus_knot(n):
+                assert float(np.min(np.abs(valeurs_propres - racine))) < 1e-6
+
+    def test_monodromy_order_is_twice_n(self):
+        # h^6 = Id pour le trèfle, h^10 pour le cinquefoil, et pas avant :
+        # l'ordre mesuré vaut 2 n -- ni mu, ni 2 mu.
+        for n in (3, 5, 7, 9):
+            V = c.seifert_matrix_torus_knot(n)
+            assert c.monodromy_order(V) == 2 * n
+
+    def test_monodromy_order_respects_its_search_bound(self):
+        V = c.seifert_matrix_torus_knot(5)
+        with pytest.raises(ValueError, match="borne de recherche"):
+            c.monodromy_order(V, max_power=5)
+        with pytest.raises(ValueError):
+            c.monodromy_order(V, max_power=0)
+
+    def test_monodromy_rejects_matrices_without_an_integer_inverse(self):
+        # det = -2 : l'inverse n'est pas entière ; matrice nulle : pas inversible ;
+        # matrice non carrée ou vide : pas de monodromie.
+        with pytest.raises(ValueError):
+            c.monodromy_matrix(np.array([[1, 2], [3, 4]]))
+        with pytest.raises(ValueError):
+            c.monodromy_matrix(np.zeros((2, 2), dtype=int))
+        with pytest.raises(ValueError):
+            c.monodromy_matrix(np.zeros((2, 3), dtype=int))
+        with pytest.raises(ValueError):
+            c.monodromy_matrix(np.zeros((0, 0), dtype=int))
 
 
 def test_importing_catastrophe_does_not_pull_matplotlib():
