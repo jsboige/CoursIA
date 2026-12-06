@@ -8,7 +8,7 @@ Le Transformer canonique (attention multi-tête, PE additif) reste couvert par l
 
 - Vous voulez voir chaque composant **from scratch** : suivez le bloc A dans l'ordre (`TV-00a` RoPE, `TV-00b` variantes d'attention, `TV-00d` encodeurs), entièrement CPU et sans `transformers`.
 - Vous voulez la **confrontation à l'industrie** : passez au bloc B (`TV-01` attention, `TV-02` MoE), qui charge les vrais modèles et rejoue les mêmes mesures — GPU CUDA requis.
-- Vous creusez la **recherche** : `TV-03` (internalisation du CoT) et `TV-04` (DiscoLoop) s'appuient sur les organes du dossier [`tv/`](tv/), que `TV-00d` importe également.
+- Vous creusez la **recherche** : `TV-03` (internalisation du CoT), `TV-04` (DiscoLoop) et `TV-05` (modèles bouclés) s'appuient sur les organes du dossier [`tv/`](tv/), que `TV-00d` importe également.
 
 Cette navigation par niveaux suit le principe des séries à plusieurs vitesses décrit dans [« Choisir sa vitesse de lecture »](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
 
@@ -25,6 +25,7 @@ Cette navigation par niveaux suit le principe des séries à plusieurs vitesses 
 | Bloc B — SOTA | livre | TV-01 (attention) + TV-02 (MoE) livres — les memes mesures sur des modeles industriels charges via `transformers` |
 | `TV-03-Internalisation-CoT-Python.ipynb` | livre | internalisation du raisonnement (Huang et al. 2026, arXiv 2605.28600) sur tache marqueurs multi-sauts : CoT supervise vs answer-only multi-seed, indirection a chaine informative (separation non reproduite — resultat negatif mesure), marche guidee K=2/K=3 (cloturee sans separation positive), organes `tv/model.py` + `tv/task.py` extraits du carnet |
 | `TV-04-DiscoLoop-Python.ipynb` | livre | boucles et canaux mixtes (Fu et al. 2026, arXiv 2607.00341) sur l'indirection double (two-hop a entite-pont) : boucle a poids partages egale le profond a 2,9x moins de parametres, DiscoLoop deux-canaux juge NO BEATS a l'echelle jouet (edge -1,99 sigma, DM p < 0.0001), diagnostic decodabilite/alignement du pont dans la direction du papier, realignement sans re-entrainement neutre (deficit situe en amont, dans le stockage du pont, selon les lectures testees), organe `tv/loop.py` |
+| `TV-05-ModelesBoucles-Python.ipynb` | livre | les modeles boucles actuels et les deux cadres de 2026 qui les expliquent : Inkling 2 Mini (26,4 Md de parametres, 3,4 Md actifs, les couches du milieu rejouees trois fois par jeton) et son derive Swift (distillation anti-sur-pensee, -58,6 % de jetons de raisonnement), *Thinking with Looped Flows* (arXiv 2609.11801) et *A Mechanistic Analysis of Looped Reasoning Language Models* (arXiv 2604.11791) ; mesure locale sur l'organe `tv/loop.py` : parametres constants en boucle (52 928) contre lineaires en empilement (52 928 puis 102 656 puis 202 112), exactitude **egalee** a celle de l'empilement a deux couches pour la moitie des parametres (boucle `T=2` : 0,60 ; empilement `n=2` : 0,58 — un ecart que quatre graines ne separent pas), stabilisation de l'etat latent d'une iteration a l'autre (cosinus 0,886 puis 0,998) |
 
 ## Approfondissements
 
@@ -34,13 +35,17 @@ Cette navigation par niveaux suit le principe des séries à plusieurs vitesses 
 |-----------|----------|-------------------|-------------------|-------|
 | TV-00c | [3.4c-MoE-from-scratch](../../../ML/DataScienceWithAgents/03-Deep-Learning/3.4c-MoE-from-scratch.ipynb) | Routage top-k, facteur de capacité, perte d'équilibrage — accrétion du 3.4 dans la série 03-Deep-Learning ([#16151](https://github.com/jsboige/CoursIA/issues/16151) §5.2) | La même architecture Transformer posée en amont | `python3` |
 
-### Autour de TV-03 et TV-04 — les organes de recherche
+### Autour de TV-03, TV-04 et TV-05 — les organes de recherche
 
-Les deux carnets de recherche extraient leur moteur dans le dossier partagé [`tv/`](tv/) :
+Les trois carnets de recherche extraient leur moteur dans le dossier partagé [`tv/`](tv/) :
 [`tv/model.py`](tv/model.py) (le Transformer jouet), [`tv/task.py`](tv/task.py) (tâches à indirection) et
 [`tv/loop.py`](tv/loop.py) (boucles à poids partagés). `TV-00d` importe lui aussi cet organe, et `TV-01`/`TV-02`
 empruntent `tv.loc` pour retrouver le dépôt. Le lecteur qui veut reproduire une mesure hors carnet
 importe l'organe plutôt que de recopier le modèle.
+
+`TV-05` est le pendant **ingénierie** du carnet `IIT/IIT-10-ModeleBoucle-PhiSubstratVsDeroule-Python.ipynb`
+(PR #30198) : celui-ci mesure Φ sur substrat récurrent, celui-ci décrit les modèles bouclés de production
+et mesure le mécanisme de la récurrence sur le même organe. Aucun des deux ne mesure l'autre.
 
 ### Les voisins hors série
 
