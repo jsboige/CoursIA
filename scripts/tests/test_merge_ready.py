@@ -249,6 +249,13 @@ class ScriptedRunner:
         # 0 (defaut) = lecture reussie ; autre chose = lecture ILLISIBLE
         # (fail-closed : la retenue doit rester).
         job_steps_rc: dict[str, int] | None = None,
+        # #30734 : log du job (`gh api .../actions/jobs/<id>/logs`), lu par
+        # la sentinelle quand une `failure` sans test nomme vient de l'etape
+        # de test. La CLE est l'identifiant de job. Vide par defaut : aucune
+        # signature de mort de session. `job_log_rc` non nul simule une
+        # lecture ILLISIBLE (fail-closed : la retenue doit rester).
+        job_logs: dict[str, str] | None = None,
+        job_log_rc: dict[str, int] | None = None,
         # Log d'echec du run (`gh run view --log-failed`). Vide par defaut :
         # aucun test n'y est identifie.
         run_log: str = "",
@@ -308,6 +315,8 @@ class ScriptedRunner:
             set(coordinator_voices) if coordinator_voices is not None else None
         )
         self.job_steps_rc = job_steps_rc or {}
+        self.job_logs = job_logs or {}
+        self.job_log_rc = job_log_rc or {}
         self.run_log = run_log
         self.token = token
         self.token_rc = token_rc
@@ -547,6 +556,16 @@ class ScriptedRunner:
             # l'URL des check-runs porte `/commits/` et serait capturee par
             # elle (le SHA extrait serait `check-runs?per_page=100`).
             return mr.RunResult(0, self.check_runs, "")
+        if (c[:2] == ["gh", "api"] and "/actions/jobs/" in c[2]
+                and c[2].endswith("/logs")):
+            # #30734 : log du job associe au check-run (mort de session
+            # xdist). Cette branche PRECEDE la lecture des etapes : l'URL
+            # porte aussi `/actions/jobs/`.
+            job_id = c[2].rsplit("/", 2)[-2]
+            rc = self.job_log_rc.get(job_id, 0)
+            if rc != 0:
+                return mr.RunResult(rc, "", "gh failed")
+            return mr.RunResult(0, self.job_logs.get(job_id, ""), "")
         if c[:2] == ["gh", "api"] and "/actions/jobs/" in c[2]:
             # #25510 T-J : etapes du job associe au check-run. La reponse
             # est la LISTE des etapes (nom `n`, numero `o`, statut `s`,
@@ -2443,6 +2462,213 @@ def test_sentinelle_une_etape_en_echec_emporte_la_retenue(tmp_path):
     assert f"sha={tete}" in contenu
 
 
+# --- #30734 : mort de SESSION xdist vs verdict de code ------------------------
+# Une `failure` sans test nomme dont la premiere etape en echec est l'etape
+# de test peut encore etre une panne du parc : les workers pytest-xdist
+# meurent en masse, pytest leve INTERNALERROR et n'imprime AUCUN resume de
+# tests en echec. La sentinelle lisait un verdict de code la ou le parc
+# etait tombe, et retenait toute la flotte sur un episode sans correctif.
+
+# Extrait du log du job 145896940945 (run 47589465456, commit juge
+# `6827e335a25`, 2026-12-06T00:45Z, runner `myia-ai-01-linux-main-1`) : les
+# lignes qui signent la mort de session, verbatim et dans l'ordre du log. Les
+# lignes de progression et de diagnostic entre elles sont abregees.
+LOG_MORT_DE_WORKERS_145896940945 = (
+    "........................................................................ [ 85%]\n"
+    "........................................[gw1] node down: Not properly terminated\n"
+    "F\n"
+    "replacing crashed worker gw1\n"
+    "........................................................................ [ 88%]\n"
+    "...................................................................[gw0] node down: Not properly terminated\n"
+    "\n"
+    "replacing crashed worker gw0\n"
+    "[gw2] node down: Not properly terminated\n"
+    "\n"
+    "replacing crashed worker gw2\n"
+    "[gw3] node down: Not properly terminated\n"
+    "\n"
+    "replacing crashed worker gw3\n"
+    "INTERNALERROR> Traceback (most recent call last):\n"
+    "INTERNALERROR>   File \"/home/runner/_work/_tool/Python/3.11.18/x64/lib/python3.11"
+    "/site-packages/xdist/scheduler/loadscope.py\", line 275, in _assign_work_unit\n"
+    "INTERNALERROR>     worker_collection = self.registered_collections[node]\n"
+    "INTERNALERROR> KeyError: <WorkerController gw5>\n"
+    "= 1 failed, 15841 passed, 178 skipped, 3 xfailed, 3 warnings in 1037.24s (0:17:17) =\n"
+    "##[error]Process completed with exit code 1.\n"
+)
+
+RESUME_PYTEST_AVEC_TEST_NOMME = (
+    "=========================== short test summary info ============================\n"
+    "FAILED scripts/tests/test_guard.py::test_case - AssertionError: assert 1 == 2\n"
+    "= 1 failed, 15841 passed in 1037.24s (0:17:17) =\n"
+)
+
+
+def _etapes_de_test_en_echec():
+    """Etapes mesurees sur le job 145896940945 : checkout reussi, etape de
+    test en echec."""
+    return [
+        {"n": "Run actions/checkout@v4", "o": 5, "s": "completed", "c": "success"},
+        {"n": "Run tests", "o": 11, "s": "completed", "c": "failure"},
+    ]
+
+
+def test_sentinelle_mort_de_workers_remonte_au_commit_precedent(tmp_path, capsys):
+    """CONTROLE POSITIF (#30734) : une mort de SESSION xdist est une panne du
+    parc, pas un verdict de code.
+
+    Mesure du 2026-12-06 (run 47589465456, job 145896940945) : a 85 % de la
+    suite, `gw1` rend `node down: Not properly terminated` ; `gw0`, `gw2` et
+    `gw3` suivent ; le scheduleur `loadscope` leve `KeyError:
+    <WorkerController gw5>` et pytest s'arrete sur INTERNALERROR, sans
+    resume de tests en echec. Le `1 failed` du bilan est le test qui tournait
+    sur `gw1` a l'instant de sa mort. Le check conclut `failure`, la premiere
+    etape en echec est `Run tests`, aucun test n'est nomme : la sentinelle
+    retenait `main` sur `test-non-identifie-dans-le-check` et ouvrait une
+    issue de reparation pour un episode sans correctif a ecrire.
+    """
+    tete = "7a" * 20
+    ancien = "7b" * 20
+    runner = ScriptedRunner(
+        main_sha=tete,
+        main_history=[tete, ancien],
+        main_checks_by_sha={
+            tete: _scripts_check("failure", summary="", details_url=_job_url(145896940945)),
+            ancien: _scripts_check("success"),
+        },
+        job_steps={"145896940945": _etapes_de_test_en_echec()},
+        job_logs={"145896940945": LOG_MORT_DE_WORKERS_145896940945},
+    )
+    hold = tmp_path / "hold.txt"
+    rc = mr.run(
+        ["--journal", str(tmp_path / "j.jsonl"), "--hold-file", str(hold), "--apply"],
+        runner=runner,
+    )
+    assert rc == 0
+    contenu = hold.read_text(encoding="utf-8") if hold.exists() else ""
+    assert "main-red-sentinel" not in contenu, "une mort de workers a retenu main"
+    assert runner.main_red_created == [], "une issue de reparation a ete ouverte"
+    out = capsys.readouterr().out
+    assert "sentinelle main-red" in out
+    assert "mort de session xdist" in out
+    assert tete[:9] in out
+
+
+def test_sentinelle_mort_de_workers_remonte_jusqu_au_verdict_de_code_suivant(tmp_path):
+    """Meme mecanisme, verdict rouge en amont : le commit mort est ecarte, la
+    retenue nomme le commit JUGE (l'ancien), pas le commit du parc."""
+    tete = "7c" * 20
+    ancien = "7d" * 20
+    runner = ScriptedRunner(
+        main_sha=tete,
+        main_history=[tete, ancien],
+        main_checks_by_sha={
+            tete: _scripts_check("failure", summary="", details_url=_job_url(145896940945)),
+            ancien: _scripts_check(
+                "failure",
+                summary="FAILED scripts/tests/test_x.py::test_y - assertion",
+            ),
+        },
+        job_steps={"145896940945": _etapes_de_test_en_echec()},
+        job_logs={"145896940945": LOG_MORT_DE_WORKERS_145896940945},
+    )
+    hold = tmp_path / "hold.txt"
+    rc = mr.run(
+        ["--journal", str(tmp_path / "j.jsonl"), "--hold-file", str(hold), "--apply"],
+        runner=runner,
+    )
+    assert rc == 0
+    contenu = hold.read_text(encoding="utf-8")
+    assert f"sha={tete}" not in contenu
+    assert f"sha={ancien}" in contenu
+    assert "test=scripts/tests/test_x.py::test_y" in contenu
+
+
+def test_sentinelle_mort_de_workers_avec_tests_nommes_reste_un_verdict_de_code(tmp_path):
+    """CONTROLE NEGATIF (#30734) : la signature de mort ne reclasse JAMAIS un
+    log ou pytest a NOMME ses tests en echec.
+
+    Un rouge de contenu peut preceder un teardown qui echoue, et des
+    workers peuvent tomber APRES l'echec legitime. Ce cas doit rester un
+    verdict de code : c'est le garde-fou du classifieur du depot
+    (`classify_job_deaths.worker_death_from_log`), que la sentinelle
+    reutilise telle quelle.
+    """
+    tete = "8a" * 20
+    runner = ScriptedRunner(
+        main_sha=tete,
+        main_history=[tete],
+        main_checks_by_sha={
+            tete: _scripts_check("failure", summary="", details_url=_job_url(77)),
+        },
+        job_steps={"77": _etapes_de_test_en_echec()},
+        job_logs={
+            "77": RESUME_PYTEST_AVEC_TEST_NOMME + LOG_MORT_DE_WORKERS_145896940945,
+        },
+    )
+    hold = tmp_path / "hold.txt"
+    rc = mr.run(
+        ["--journal", str(tmp_path / "j.jsonl"), "--hold-file", str(hold), "--apply"],
+        runner=runner,
+    )
+    assert rc == 0
+    contenu = hold.read_text(encoding="utf-8")
+    assert f"sha={tete}" in contenu
+    assert "test=test-non-identifie-dans-le-check" in contenu
+
+
+def test_sentinelle_log_de_job_illisible_garde_la_retenue(tmp_path):
+    """CONTROLE NEGATIF (#30734) : un log de job ILLISIBLE ne prouve rien.
+
+    Le log qui porterait la signature est absent (expire, quota, 5xx) : la
+    lecture reste fail-closed, elle ne devient jamais une mort de session.
+    """
+    tete = "8b" * 20
+    runner = ScriptedRunner(
+        main_sha=tete,
+        main_history=[tete],
+        main_checks_by_sha={
+            tete: _scripts_check("failure", summary="", details_url=_job_url(78)),
+        },
+        job_steps={"78": _etapes_de_test_en_echec()},
+        job_logs={"78": LOG_MORT_DE_WORKERS_145896940945},
+        job_log_rc={"78": 1},
+    )
+    hold = tmp_path / "hold.txt"
+    rc = mr.run(
+        ["--journal", str(tmp_path / "j.jsonl"), "--hold-file", str(hold), "--apply"],
+        runner=runner,
+    )
+    assert rc == 0
+    contenu = hold.read_text(encoding="utf-8")
+    assert f"sha={tete}" in contenu
+    assert "test=test-non-identifie-dans-le-check" in contenu
+
+
+def test_sentinelle_log_sans_mort_de_session_garde_la_retenue(tmp_path):
+    """CONTROLE NEGATIF (#30734) : un log LISSIBLE mais sans signature de
+    mort est un verdict de code -- le log ne reclasse que sur sa signature."""
+    tete = "8c" * 20
+    runner = ScriptedRunner(
+        main_sha=tete,
+        main_history=[tete],
+        main_checks_by_sha={
+            tete: _scripts_check("failure", summary="", details_url=_job_url(79)),
+        },
+        job_steps={"79": _etapes_de_test_en_echec()},
+        job_logs={"79": "tests/reel.py::test_cas ... ok\n##[error]Process completed with exit code 1.\n"},
+    )
+    hold = tmp_path / "hold.txt"
+    rc = mr.run(
+        ["--journal", str(tmp_path / "j.jsonl"), "--hold-file", str(hold), "--apply"],
+        runner=runner,
+    )
+    assert rc == 0
+    contenu = hold.read_text(encoding="utf-8")
+    assert f"sha={tete}" in contenu
+    assert "test=test-non-identifie-dans-le-check" in contenu
+
+
 def test_sentinelle_lecture_de_job_illisible_garde_la_retenue(tmp_path):
     """CONTROLE NEGATIF (#25510 T-J) : une lecture ILLISIBLE reste
     fail-closed -- elle ne devient jamais un « runner perdu ».
@@ -2549,8 +2775,9 @@ def test_sentinelle_success_ne_lit_aucun_job(tmp_path):
 
 
 def test_sentinelle_lit_le_job_une_seule_fois_par_commit_juge(tmp_path):
-    """Une seule lecture de job par commit juge, et seulement en cas de
-    `failure` sans test identifiable."""
+    """Une seule lecture d'ETAPES par commit juge, et seulement en cas de
+    `failure` sans test identifiable ; dans ce cas, UNE lecture de LOG au
+    plus (#30734), jamais deux."""
     tete = "f6" * 20
     runner = ScriptedRunner(
         main_sha=tete,
@@ -2566,7 +2793,34 @@ def test_sentinelle_lit_le_job_une_seule_fois_par_commit_juge(tmp_path):
     )
     assert rc == 0
     lectures = [c for c, _ in runner.calls if "/actions/jobs/" in " ".join(c)]
-    assert len(lectures) == 1
+    assert len(lectures) == 2, "une lecture d'etapes, une lecture de log"
+    assert sum(1 for c in lectures if c[2].endswith("/logs")) == 1
+    assert sum(1 for c in lectures if not c[2].endswith("/logs")) == 1
+
+
+def test_sentinelle_ne_lit_aucun_log_sur_une_etape_d_infrastructure(tmp_path):
+    """Cout nul (#30734) : le log du job n'est lu que si la premiere etape
+    en echec est une etape de TEST. Un checkout en echec se conclut sur les
+    etapes seules, sans lecture du log."""
+    tete = "9d" * 20
+    runner = ScriptedRunner(
+        main_sha=tete,
+        main_history=[tete, "9e" * 20],
+        main_checks_by_sha={
+            tete: _scripts_check("failure", summary="", details_url=_job_url(49)),
+            "9e" * 20: _scripts_check("success"),
+        },
+        job_steps={"49": "Run actions/checkout@v4"},
+        job_logs={"49": LOG_MORT_DE_WORKERS_145896940945},
+    )
+    rc = mr.run(
+        ["--journal", str(tmp_path / "j.jsonl"), "--hold-file", str(tmp_path / "h.txt"), "--apply"],
+        runner=runner,
+    )
+    assert rc == 0
+    lectures_de_log = [c for c, _ in runner.calls
+                       if "/actions/jobs/" in " ".join(c) and c[2].endswith("/logs")]
+    assert lectures_de_log == []
 
 
 def test_sentinelle_identifie_un_test_et_ne_lit_aucun_job(tmp_path):
