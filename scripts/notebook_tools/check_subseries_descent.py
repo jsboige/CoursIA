@@ -44,9 +44,13 @@ from pathlib import Path
 from typing import Any
 
 REPO_ROOT_DEFAULT = Path(__file__).resolve().parents[2]
-LEDGER_DEFAULT = "docs/reference/rename-ledger.tsv"
 TRANSLATIONS_DEFAULT = "translations"
 TRADUCTIONS_CAP = 20
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import rename_ledger_io  # noqa: E402  (lecteur partage du registre, #30717)
+
+LEDGER_DEFAULT = rename_ledger_io.FROZEN_RELPATH
 
 # Prefixes de cibles ignores par l'extraction de liens.
 IGNORED_TARGET_PREFIXES = ("http://", "https://", "mailto:", "#")
@@ -194,7 +198,11 @@ def extract_links(text: str, base_dir: Path) -> list[str]:
 # ---------------------------------------------------------------------------
 
 def load_ledger(path: Path) -> list[dict[str, str]]:
-    """Lignes du ledger TSV (colonnes ancien/nouveau). Fichier absent : []."""
+    """Lignes d'UN fichier de ledger TSV (colonnes ancien/nouveau). Absent : [].
+
+    Mode `--ledger <fichier>` : ce fichier seul. Le mode par defaut passe par
+    `load_ledger_repo`, qui couvre le fichier gele et `rename-ledger.d/*.tsv`.
+    """
     if not path.is_file():
         return []
     rows: list[dict[str, str]] = []
@@ -206,6 +214,12 @@ def load_ledger(path: Path) -> list[dict[str, str]]:
                 continue
             rows.append({"ancien": parts[0].strip(), "nouveau": parts[1].strip()})
     return rows
+
+
+def load_ledger_repo(repo_root: Path) -> list[dict[str, str]]:
+    """Lignes du registre complet du depot (gele puis repertoire, #30717)."""
+    return [{"ancien": row.ancien, "nouveau": row.nouveau}
+            for row in rename_ledger_io.iter_rows(repo_root)]
 
 
 def load_translation_lines(translations_dir: Path) -> dict[str, list[str]]:
@@ -648,8 +662,9 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument(
         "--ledger",
-        default=LEDGER_DEFAULT,
-        help="TSV du ledger de renommage, relatif au repo racine",
+        default=None,
+        help="un seul TSV de ledger de renommage, relatif au repo racine "
+             f"(defaut : {LEDGER_DEFAULT} + docs/reference/rename-ledger.d/)",
     )
     parser.add_argument(
         "--translations",
@@ -674,7 +689,10 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     repo_root = Path(args.repo_root).absolute()
-    ledger_rows = load_ledger(repo_root / args.ledger)
+    if args.ledger is not None:
+        ledger_rows = load_ledger(repo_root / args.ledger)
+    else:
+        ledger_rows = load_ledger_repo(repo_root)
     translation_lines = load_translation_lines(repo_root / args.translations)
 
     roots_data: list[dict[str, Any]] = []
