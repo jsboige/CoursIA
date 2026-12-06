@@ -25,6 +25,11 @@ Ce que ce test prouve
      commit (``CommitLimit``/``Committed_AS``) en mode strict 2, seul mode ou le
      noyau l'applique ; la memoire disponible (``MemAvailable``+``SwapFree``)
      en modes 0, 1 ou inconnu -- cas mesure sur les runners d'ai-01 (#24800).
+  11. La **RAM physique disponible** est exposee a part (``phys_avail_bytes``) :
+     ``MemAvailable`` hors mode strict, rien en mode strict (la decision retourne
+     sur le commit avant de la lire), ``ullAvailPhys`` sous Windows. Elle ne
+     sert pas a la decision d'ICT-25 ; un consommateur qui demarre un burst a
+     chaque passe en a besoin (#20299).
 
 Le test n'a **aucune dependance lourde** (ni torch, ni transformers) : il
 tourne partout, y compris en CI sans GPU. Il est executable par pytest et
@@ -336,6 +341,58 @@ def test_ict25_arms_wires_the_guard():
     }
     manquants = [nom for nom, motif in preuves.items() if motif not in source]
     assert not manquants, f"branchement absent de ict25_arms.py : {manquants}"
+
+
+def test_linux_status_expose_la_ram_physique_disponible():
+    # Hors mode strict, la RAM disponible est lue a part du commit : sur un
+    # siege au pagefile grand les deux grandeurs divergent (po-2023, 05/12 :
+    # 14,7 Go de marge de commit pour 0,5 Go de RAM disponible, #20299).
+    meminfo = (
+        "MemTotal:       32613564 kB\n"
+        "MemAvailable:   20000000 kB\n"
+        "SwapTotal:       8388604 kB\n"
+        "SwapFree:        8000000 kB\n"
+    )
+    for mode in (0, 1, None):
+        statut = _linux_status_from_text(meminfo, overcommit_mode=mode)
+        assert statut is not None, f"mode {mode} : aucune mesure"
+        assert statut.phys_avail_bytes == 20000000 * 1024, f"mode {mode} : RAM"
+        # La grandeur de decision d'ICT-25 n'a pas change.
+        assert statut.avail_bytes == (20000000 + 8000000) * 1024, f"mode {mode} : avail"
+    assert statut is not None and round(statut.phys_avail_gb, 2) == round(
+        20000000 * 1024 / GO, 2)
+    # Sans MemAvailable, la RAM n'est pas mesuree -- et ce n'est pas un zero.
+    sans_ram = "MemTotal: 1000 kB\nSwapTotal: 8388604 kB\nSwapFree: 8000000 kB\n"
+    statut = _linux_status_from_text(sans_ram, overcommit_mode=0)
+    assert statut is not None and statut.phys_avail_bytes is None
+    assert statut.phys_avail_gb is None
+
+
+def test_linux_status_strict_ne_renseigne_pas_la_ram():
+    # Mode strict : la decision retourne sur le commit avant de lire la RAM.
+    meminfo = (
+        "MemTotal:       32613564 kB\n"
+        "MemAvailable:   20000000 kB\n"
+        "CommitLimit:    41000772 kB\n"
+        "Committed_AS:   33423360 kB\n"
+    )
+    statut = _linux_status_from_text(meminfo, overcommit_mode=2)
+    assert statut is not None
+    assert statut.avail_bytes == (41000772 - 33423360) * 1024
+    assert statut.phys_avail_bytes is None, "la RAM ne doit pas etre inventee"
+    assert statut.phys_avail_gb is None
+
+
+def test_windows_status_expose_la_ram_physique_disponible():
+    # Sous Windows, le meme appel GlobalMemoryStatusEx fournit la RAM
+    # disponible (``ullAvailPhys``).
+    if sys.platform != "win32":
+        print("  (hors Windows : lecture non exercee ici)")
+        return
+    statut = commit_status()
+    assert statut is not None, "marge non mesurable sur ce siege Windows"
+    assert statut.phys_avail_bytes is not None and statut.phys_avail_bytes > 0
+    assert statut.phys_avail_gb is not None
 
 
 def main():
