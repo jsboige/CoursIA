@@ -1,7 +1,7 @@
 - name: "Chaines-06 Integrale chemin somme finie enregistrements"
-  family: Physique/Chaines
-  python: MyIA.AI.Notebooks/Physique/Chaines/Chaines-06-Integrale-Chemin-Somme-Finie-Enregistrements-Python.ipynb
-  csharp: MyIA.AI.Notebooks/Physique/Chaines/Chaines-06-Integrale-Chemin-Somme-Finie-Enregistrements-CSharp.ipynb
+  family: SciencesCalcul/Physique/Chaines
+  python: MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-06-Integrale-Chemin-Somme-Finie-Enregistrements-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-06-Integrale-Chemin-Somme-Finie-Enregistrements-CSharp.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Solver-free by design : le chapitre 45 (Open result 45.1) porte sur le recomptage exact des enregistrements et du keying QFT. Python calcule en fractions.Fraction ; C# en rationnel exact local sur System.Numerics.BigInteger. Aucun moteur externe canonique : les deux cotes recomptent les memes valeurs a la main."
