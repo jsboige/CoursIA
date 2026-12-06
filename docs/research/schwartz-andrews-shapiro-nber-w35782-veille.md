@@ -16,7 +16,7 @@
 - Le travail est en cours : « les valeurs rapportées sont celles de cette version », le calcul est « largement achevé » pour les valeurs imprimées dans les articles, moins pour celles des annexes (§1).
 - Les auteurs déclarent que des LLM ont servi dans l'analyse et la rédaction, et que Schwartz a travaillé pour ce projet comme prestataire d'Anthropic, dont les résultats n'engagent pas la société (page de garde).
 
-**Ce que j'ai lu, et ce que je n'ai pas lu.** Le papier : en entier, 14 pages. Le dépôt public du flux de travail (§5) : le `README.md` et la `NOTICE` en entier, et de `WORKFLOW.md` le plan seulement (2 350 lignes, non lues dans le corps). Je n'ai exécuté aucun des outils et je n'ai pas rejoué le flux sur quelque package que ce soit : les chiffres de la section 3 sont **ce que le papier rapporte**, pas des mesures du dépôt.
+**Ce que j'ai lu, et ce que je n'ai pas lu.** Le papier : en entier, 14 pages. Le dépôt public du flux de travail (§5) : le `README.md` et la `NOTICE` en entier, et de `WORKFLOW.md` le plan seulement — un document long, dont le corps n'a pas été lu. Je n'ai exécuté aucun des outils et je n'ai pas rejoué le flux sur quelque package que ce soit : les chiffres de la section 3 sont **ce que le papier rapporte**, pas des mesures du dépôt.
 
 ## 2. Ce que fait le flux de travail
 
