@@ -368,7 +368,7 @@ section ont été vérifiées dans un clone local du dépôt, au commit `f56a316
 
 | # | Module du lac | Énoncés | Couverts | Partiels | Absents | Divergents | Renvois par énoncé |
 |---|---|---|---|---|---|---|---|
-| 1 | `GodementComplex.lean` | 68 | 5 | 16 | 47 | 0 | #29220 |
+| 1 | `GodementComplex.lean` | 71 | 5 | 16 | 50 | 0 | #29220 |
 | 2 | `Godement.lean` | 10 | 2 | 7 | 1 | 0 | #28700 |
 | 3 | `GodementResolution.lean` | 3 | 0 | 3 | 0 | 0 | #28700 |
 | 4 | `GodementExactness.lean` | 23 | 4 | 13 | 6 | 0 | #28792 |
@@ -385,7 +385,7 @@ section ont été vérifiées dans un clone local du dépôt, au commit `f56a316
 | 12 | `SheafCohomology/Cech.lean` | 8 | 5 | 2 | 1 | 0 | #28711 |
 | 12 | `SheafCohomology/Godement.lean` | 7 | 0 | 1 | 4 | 2 | #28711 |
 | 12 | `SheafCohomology/MayerVietoris.lean` | 8 | 8 | 0 | 0 | 0 | #28711 |
-| **Total des énoncés classés (lignes 1 à 12)** | | **185** | **38** | **57** | **88** | **2** | |
+| **Total des énoncés classés (lignes 1 à 12)** | | **188** | **38** | **57** | **91** | **2** | |
 
 ### Ancres et écarts de cadre
 
@@ -413,7 +413,7 @@ Le verdict de chaque énoncé classé est écrit dans la docstring de sa déclar
 du théorème de Stacks et l'écart — les deux tables n'en donnent que le compte et l'ancre de
 tête.
 
-**Ce que le classement de `GodementComplex.lean` ajoute.** Ses 68 énoncés publics sont classés
+**Ce que le classement de `GodementComplex.lean` ajoute.** Ses 71 énoncés publics sont classés
 un par un (#29220) ; la table de leurs verdicts est écrite dans l'en-tête du module et de son
 jumeau anglais. Cinq sont couverts : trois par le tag 0FKS — clauses (3) et (5) pour
 l'exactitude et l'annulation des tiges, flasquité de chaque terme pour la tour — et deux par
@@ -422,5 +422,7 @@ fait qu'aucun énoncé nommé de Stacks ne donne : que `C⁰` préserve les épi
 l'exactitude à travers un complexe court et les suites exactes courtes. Les autres absences
 sont des briques internes au lac — recalages `rfl`, route par conoyaux, lectures de
 définition, évaluation en un ouvert —, la formule de récurrence des différentielles, des
-formes appliquées de la préservation du morphisme nul et le carré des unités. Les douze
+formes appliquées de la préservation du morphisme nul et le carré des unités — sur les
+sections, puis comme carré cartésien global, dont la Partie 106 tire la moitié **mono** de
+la suite exacte courte des étages au cran `1` (relecture au commit `0fda2261`). Les douze
 modules du relevé sont classés.

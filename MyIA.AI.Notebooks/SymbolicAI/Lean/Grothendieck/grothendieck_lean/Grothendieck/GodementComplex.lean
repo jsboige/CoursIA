@@ -100,7 +100,7 @@ cadre ne déclasse pas ; « partiel » — même contenu, autre forme ou autre
 route ; « absent » — aucun énoncé nommé dans le périmètre lu, le pendant
 cité entre parenthèses ; « divergent » — même mot, deux objets (aucun ici).
 
-Les **68 énoncés publics** du module sont classés un par un ; le lemme
+Les **71 énoncés publics** du module sont classés un par un ; le lemme
 `private` `jointlyReflectIsomorphisms_evaluationPresheaf` est une brique
 d'implémentation, sans contrepartie à classer chez Stacks.
 
@@ -174,8 +174,21 @@ d'implémentation, sans contrepartie à classer chez Stacks.
 | `godementUnits_pullback_unique` | absent | — (idem) | l'unicité du relèvement — l'injectivité de `S.f` **sur les sections**, qui ne demande que la monicité de `f` |
 | `godementUnits_pullback_res` | absent | — (idem) | la compatibilité du carré des unités avec la **restriction** à un ouvert plus petit : le couple (relèvement, unité) se restreint au couple attendu |
 | `godementUnits_pullback_res_unique` | absent | — (idem) | l'unicité du relèvement restreint, parmi les sections qui vérifient la première équation |
+| `isPullback_godementUnits` | absent | — (aucun énoncé nommé chez Stacks ne dit que le carré des unités est cartésien ; le pendant le plus proche : `Basic.lean:475` `godementAugmentation`, l'unité de Godement, et — côté préfaisceaux — `Cohomology/CechDerivedEffaceability/GodementResolution.lean:204` `mono_godUnit`, l'unité d'un préfaisceau de modules, qui est mono) | le **carré des unités global** : un `IsPullback` dans la catégorie des préfaisceaux de groupes abéliens, déduit de la bijection de fibre de la Partie 104 par la réflexion conjointe des limites par les évaluations |
+| `mono_cokernelMap_godementUnits` | absent | — (idem) | la moitié **mono** de la suite des conoyaux `0 → coker μ₁ → coker μ₂ → coker μ₃ → 0`, lue par `Abelian.mono_cokernel_map_of_isPullback` sur le carré cartésien |
+| `mono_godementCanonicalMap_one` | absent | — (aucun énoncé nommé chez Stacks ne dit que l'image par `f_* f^*` de la flèche d'étage en degré `1` est mono ; le pendant le plus proche, autre contenu : `StalkHomotopy.lean:558` `quasiIso_godementAugmentation` (0FKS clause (3)), qui porte sur le complexe augmenté d'un **seul** faisceau) | la moitié **mono** de la suite exacte courte des étages au cran `1` — la flèche `C⁰(coker μ₁ → coker μ₂)` est injective —, transportée par `godementMapHom_mono` : premier cran prouvé de l'exactitude, degré par degré, des étages pour une suite exacte courte, que Stacks n'énonce pas (il obtient l'exactitude du complexe d'un seul faisceau par homotopie sur les tiges) |
 
-**Décompte** : 5 couverts, 16 partiels, 47 absents — sur 68 énoncés publics.
+**Décompte** : 5 couverts, 16 partiels, 50 absents — sur 71 énoncés publics.
+
+**Relecture des trois derniers rangs (2026-12-06, commit `0fda2261`).** Les quatre
+fichiers qui, dans tout le dépôt, nomment `godementComplex`,
+`godementAugmentation` ou `godementComonad`, sont tous dans le périmètre lu ;
+aucun ne contient `IsPullback`, `ShortExact` ni `cokernel`. Les quatre fichiers
+hors de `Topology/Sheaves/` qui mêlent « godement » à `ShortExact` ou
+`cokernel` sont des fichiers du complexe cotangent et de la descente —
+résolutions d'une comonade ou d'une monade en algèbre commutative, sans
+rapport avec le complexe de Godement d'un faisceau. La Partie 106 ne
+reprend aucune preuve de Stacks : elle établit ce qui manque chez Stacks.
 
 **Écarts de cadre, énoncés.** Stacks travaille en **faisceaux de modules sur
 un espace annelé** (`X : RingedSpace`,
@@ -2168,7 +2181,10 @@ ici par la voie du carré cartésien, sans serpent.
 **Renvoi Stacks** — *absent* : aucun énoncé nommé chez Stacks ne dit que le
 carré des unités `f_* f^*` est cartésien ; le pendant le plus proche,
 `Cohomology/GodementResolution/Basic.lean:475` `godementAugmentation`, est
-l'unité de Godement, sans propriété de carré cartésien. Le carré des unités
+l'unité de Godement, sans propriété de carré cartésien — et, côté
+préfaisceaux de modules,
+`Cohomology/CechDerivedEffaceability/GodementResolution.lean:204`
+`mono_godUnit` dit seulement que l'unité est mono. Le carré des unités
 est un pullback — ouvert par ouvert, puis globalement -/
 
 /-- **Le carré des unités est un carré cartésien** : pour une suite courte
@@ -2187,8 +2203,11 @@ point par point se composent en un morphisme de préfaisceaux sans qu'aucune
 hypothèse ne porte sur `X₁`.
 
 **Renvoi Stacks** — *absent* : le pendant le plus proche —
-`Cohomology/GodementResolution/Basic.lean:475` `godementAugmentation`. Le
-carré des unités, cartésien dans les préfaisceaux de groupes abéliens -/
+`Cohomology/GodementResolution/Basic.lean:475` `godementAugmentation`, et
+côté préfaisceaux de modules
+`Cohomology/CechDerivedEffaceability/GodementResolution.lean:204`
+`mono_godUnit`, l'unité qui est mono. Le carré des unités, cartésien dans
+les préfaisceaux de groupes abéliens -/
 theorem isPullback_godementUnits {S : ShortComplex (X.Presheaf AddCommGrpCat.{u})}
     (hS : S.ShortExact) (hsep : Mono (toGodement S.X₃)) :
     IsPullback (toGodement S.X₁) S.f (godementMapHom S.f) (toGodement S.X₂) := by

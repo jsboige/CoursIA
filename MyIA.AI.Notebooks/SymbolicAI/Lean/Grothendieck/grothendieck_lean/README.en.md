@@ -358,7 +358,7 @@ verified in a local clone of the repository, at commit `f56a316d` (2026-11-18).
 
 | # | Lake module | Statements | Covered | Partial | Absent | Divergent | Statement-level references |
 |---|---|---|---|---|---|---|---|
-| 1 | `GodementComplex.lean` | 68 | 5 | 16 | 47 | 0 | #29220 |
+| 1 | `GodementComplex.lean` | 71 | 5 | 16 | 50 | 0 | #29220 |
 | 2 | `Godement.lean` | 10 | 2 | 7 | 1 | 0 | #28700 |
 | 3 | `GodementResolution.lean` | 3 | 0 | 3 | 0 | 0 | #28700 |
 | 4 | `GodementExactness.lean` | 23 | 4 | 13 | 6 | 0 | #28792 |
@@ -375,7 +375,7 @@ verified in a local clone of the repository, at commit `f56a316d` (2026-11-18).
 | 12 | `SheafCohomology/Cech.lean` | 8 | 5 | 2 | 1 | 0 | #28711 |
 | 12 | `SheafCohomology/Godement.lean` | 7 | 0 | 1 | 4 | 2 | #28711 |
 | 12 | `SheafCohomology/MayerVietoris.lean` | 8 | 8 | 0 | 0 | 0 | #28711 |
-| **Total of classified statements (rows 1 to 12)** | | **185** | **38** | **57** | **88** | **2** | |
+| **Total of classified statements (rows 1 to 12)** | | **188** | **38** | **57** | **91** | **2** | |
 
 ### Anchors and gaps of setting
 
@@ -403,7 +403,7 @@ The verdict of every classified statement is written in the docstring of its dec
 the name of the Stacks theorem and the gap — the two tables give only the count and the
 leading anchor.
 
-**What the classification of `GodementComplex.lean` adds.** Its 68 public statements are
+**What the classification of `GodementComplex.lean` adds.** Its 71 public statements are
 classified one by one (#29220); the table of their verdicts is written in the header of the
 module and of its English twin. Five are covered: three by tag 0FKS — clauses (3) and (5) for
 the exactness and the vanishing on stalks, flaqueness of every term for the tower — and two by
@@ -412,4 +412,6 @@ that no named statement of Stacks gives: that `C⁰` preserves epimorphisms, exa
 a short complex and short exact sequences. The other absences are bricks internal to the lake
 — `rfl` calibrations, the cokernel route, readings of definitions, evaluation at an open —
 the recursion formula of the differentials, applied forms of the preservation of the zero
-morphism and the square of units. The twelve modules of the survey are classified.
+morphism and the square of units — on sections, then as a global cartesian square, from which
+Part 106 draws the **mono** half of the short exact sequence of the stages at rank `1`
+(re-reading at commit `0fda2261`). The twelve modules of the survey are classified.

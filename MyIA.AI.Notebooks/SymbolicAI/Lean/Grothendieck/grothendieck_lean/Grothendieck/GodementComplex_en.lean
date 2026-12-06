@@ -95,7 +95,7 @@ other route; "absent" — no named statement in the read perimeter, the
 counterpart cited in parentheses; "divergent" — same word, two objects (none
 here).
 
-The **68 public statements** of the module are classified one by one; the
+The **71 public statements** of the module are classified one by one; the
 `private` lemma `jointlyReflectIsomorphisms_evaluationPresheaf` is an
 implementation brick, with no counterpart to classify at Stacks.
 
@@ -169,8 +169,21 @@ implementation brick, with no counterpart to classify at Stacks.
 | `godementUnits_pullback_unique` | absent | — (idem) | the uniqueness of the lift — the injectivity of `S.f` **on sections**, which asks only for `f` mono |
 | `godementUnits_pullback_res` | absent | — (idem) | the compatibility of the square of the units with the **restriction** to a smaller open: the pair (lift, unit) restricts to the expected pair |
 | `godementUnits_pullback_res_unique` | absent | — (idem) | the uniqueness of the restricted lift, among the sections that satisfy the first equation |
+| `isPullback_godementUnits` | absent | — (no named statement at Stacks says that the square of the units is cartesian; closest counterpart: `Basic.lean:475` `godementAugmentation`, the Godement unit, and — on the presheaf side — `Cohomology/CechDerivedEffaceability/GodementResolution.lean:204` `mono_godUnit`, the unit of a presheaf of modules, which is mono) | the **global square of the units**: an `IsPullback` in the category of presheaves of abelian groups, deduced from the fibre bijection of Part 104 through the joint reflection of limits by the evaluations |
+| `mono_cokernelMap_godementUnits` | absent | — (idem) | the **mono** half of the sequence of cokernels `0 → coker μ₁ → coker μ₂ → coker μ₃ → 0`, read through `Abelian.mono_cokernel_map_of_isPullback` on the cartesian square |
+| `mono_godementCanonicalMap_one` | absent | — (no named statement at Stacks says that the image by `f_* f^*` of the degree-`1` stage arrow is mono; closest counterpart, other content: `StalkHomotopy.lean:558` `quasiIso_godementAugmentation` (0FKS clause (3)), which bears on the augmented complex of a **single** sheaf) | the **mono** half of the short exact sequence of the stages at rank `1` — the arrow `C⁰(coker μ₁ → coker μ₂)` is injective —, transported by `godementMapHom_mono`: the first proved step of the exactness, degree by degree, of the stages for a short exact sequence, which Stacks does not state (it obtains the exactness of the complex of a single sheaf through a homotopy on stalks) |
 
-**Count**: 5 covered, 16 partial, 47 absent — over 68 public statements.
+**Count**: 5 covered, 16 partial, 50 absent — over 71 public statements.
+
+**Re-reading of the three last rows (2026-12-06, commit `0fda2261`).** The four
+files which, in the whole repository, name `godementComplex`,
+`godementAugmentation` or `godementComonad`, all lie in the read perimeter;
+none contains `IsPullback`, `ShortExact` or `cokernel`. The four files
+outside `Topology/Sheaves/` which mix "godement" with `ShortExact` or
+`cokernel` are files of the cotangent complex and of descent — resolutions of
+a comonad or of a monad in commutative algebra, unrelated to the Godement
+complex of a sheaf. Part 106 takes up no proof of Stacks: it establishes what
+is missing at Stacks.
 
 **Framework gaps, stated.** Stacks works with **sheaves of modules on a
 ringed space** (`X : RingedSpace`,
@@ -612,6 +625,14 @@ coker μ₂ → coker μ₃`), whose instance on the diagram of the units is not
 here. Under `hsep`, `ker μ₃` is zero — the connecting map vanishes, and the
 injectivity of `coker μ₁ → coker μ₂` is obtained here along the cartesian
 square, without the snake.
+
+**Stacks reference** — *absent*: no named statement at Stacks says that the
+square of the units `f_* f^*` is cartesian; the closest counterpart,
+`Cohomology/GodementResolution/Basic.lean:475` `godementAugmentation`, is the
+Godement unit, with no cartesian-square property — and, on the presheaf side,
+`Cohomology/CechDerivedEffaceability/GodementResolution.lean:204`
+`mono_godUnit` only says that the unit is mono. The square of the units is a
+pullback — open by open, then globally.
 -/
 
 end Grothendieck_en
