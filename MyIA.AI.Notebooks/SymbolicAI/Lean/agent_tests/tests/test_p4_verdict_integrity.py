@@ -841,7 +841,7 @@ def test_probe_runner_sends_the_whole_file_then_every_probe(monkeypatch):
         return 0, "out", "err"
 
     monkeypatch.setattr(lean_server, "_organ_run", fake_run)
-    monkeypatch.setattr(lean_server, "_lake_build_timeout_s", lambda: 900.0)
+    monkeypatch.setattr(lean_server, "_lean_probe_timeout_s", lambda: 900.0)
     monkeypatch.setattr(lean_utils, "resolve_lake_module",
                         lambda path: ("/lake", "M"))
     rc, out, err = p4._lake_lean_probe_runner("/lake/M.lean")(
@@ -858,6 +858,40 @@ def test_probe_runner_sends_the_whole_file_then_every_probe(monkeypatch):
           "#eval IO.println \"COURSIA_TYPE_PROBE_V1 1\"\n"
           "set_option pp.all true in\n#check @u\n")
     assert not Path(seen["stdin_file"]).exists(), "The payload goes after the run."
+
+
+def test_probe_runner_has_its_own_budget(monkeypatch):
+    """#29847: a type probe pays `$LEAN_PROBE_TIMEOUT_S`, not the build budget.
+
+    Raising `LEAN_LAKE_BUILD_TIMEOUT_S` for a heavy project must not move the
+    cost of a verdict decision with it, and the probe budget parses with the
+    same fail-closed rules as the build one.
+    """
+    import lean_server
+    import prover.lean_utils as lean_utils
+
+    seen = []
+    monkeypatch.setattr(
+        lean_server, "_organ_run",
+        lambda project, cmd_args, timeout, stdin_file=None: (
+            seen.append(timeout) or (0, "", "")))
+    monkeypatch.setattr(lean_utils, "resolve_lake_module",
+                        lambda path: ("/lake", "M"))
+
+    monkeypatch.setenv("LEAN_PROBE_TIMEOUT_S", "75")
+    monkeypatch.setenv("LEAN_LAKE_BUILD_TIMEOUT_S", "900")
+    p4._lake_lean_probe_runner("/lake/M.lean")("theorem t : True := by\n  sorry", ["t"])
+    assert seen == [75], (
+        "The probe pays LEAN_PROBE_TIMEOUT_S; the build budget must not steer it."
+    )
+
+    monkeypatch.delenv("LEAN_PROBE_TIMEOUT_S")
+    assert lean_server._lean_probe_timeout_s() == 600.0
+    for bad in ("not-a-number", "0", "-5", "inf", "nan"):
+        monkeypatch.setenv("LEAN_PROBE_TIMEOUT_S", bad)
+        assert lean_server._lean_probe_timeout_s() == 600.0, (
+            f"non-parsable or unbounded probe budget {bad!r} must fail closed"
+        )
 
 
 def test_default_runner_is_built_on_the_first_ask_only(monkeypatch, tmp_path):

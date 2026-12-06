@@ -1116,8 +1116,10 @@ def _lake_lean_probe_runner(filepath: str):
     streams stay apart: the caller reads types from ``out`` (see
     ``_split_probe_output``). The ``lake`` command itself lives in
     ``lean_server._run_lean_stdin``, the one place allowed to name it.
+    The budget is the probe's own (``$LEAN_PROBE_TIMEOUT_S``): raising the
+    build budget does not move it (#29847).
     """
-    from lean_server import _lake_build_timeout_s, _run_lean_stdin
+    from lean_server import _lean_probe_timeout_s, _run_lean_stdin
     from prover.lean_utils import resolve_lake_module
 
     lake_root, _module = resolve_lake_module(filepath)
@@ -1128,7 +1130,7 @@ def _lake_lean_probe_runner(filepath: str):
             _type_probe_source(tag, name)
             for tag, name in enumerate(probe_names))
         return _run_lean_stdin(
-            str(lake_root), payload, _lake_build_timeout_s())
+            str(lake_root), payload, _lean_probe_timeout_s())
 
     return run_probes
 

@@ -160,6 +160,29 @@ def _lake_build_timeout_s() -> float:
     return val
 
 
+def _lean_probe_timeout_s() -> float:
+    """Wall-clock budget (seconds) for ONE ``lean --stdin`` type probe.
+
+    Distinct from ``_lake_build_timeout_s`` on purpose (#29847): a probe
+    elaborates a file, it does not compile a Lake target, and an operator
+    who raises the build budget for a heavy project must not silently raise
+    the cost of a verdict decision with it. Read from
+    ``$LEAN_PROBE_TIMEOUT_S`` at every call, same env-knob idiom and same
+    fail-closed parsing as the build budget (unparsable, non-positive or
+    non-finite values fall back to the 600 s default).
+    """
+    raw = os.getenv("LEAN_PROBE_TIMEOUT_S")
+    if raw is None:
+        return 600.0
+    try:
+        val = float(raw)
+    except ValueError:
+        return 600.0
+    if not math.isfinite(val) or val <= 0:
+        return 600.0
+    return val
+
+
 def _has_lakefile(p: Path) -> bool:
     """True if directory ``p`` holds a Lake manifest (lakefile.lean/.toml)."""
     return (p / "lakefile.lean").exists() or (p / "lakefile.toml").exists()
