@@ -215,6 +215,19 @@ def test_lister_parents_rend_la_table_ou_none(monkeypatch):
     assert ts.lister_parents() is None
 
 
+def test_lister_parents_atteint_pages_max_rend_none(monkeypatch):
+    """R1 de la revue Hermes (#30606) : `pages_max` atteint est une lecture
+    interrompue -- une panne, jamais une table partielle. Un mutant qui rend la
+    table au lieu de `None` fait echouer ce test."""
+    def page_infinie(requete, variables):
+        return {"repository": {"issues": {
+            "pageInfo": {"hasNextPage": True, "endCursor": "c"},
+            "nodes": [{"number": 12, "parent": {"number": 11}}]}}}
+
+    monkeypatch.setattr(ts, "_graphql", page_infinie)
+    assert ts.lister_parents(pages_max=3) is None
+
+
 def _tirage_cli(monkeypatch, tmp_path, parents):
     monkeypatch.setattr(ts, "lister_issues", lambda: [issue(11, "2026-01-10T00:00:00Z")])
     monkeypatch.setattr(ts, "store_dir", lambda: tmp_path)
