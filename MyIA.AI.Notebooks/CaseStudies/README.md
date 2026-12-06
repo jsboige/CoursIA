@@ -4,9 +4,9 @@ pagetitle: "CaseStudies - Études de cas interdisciplinaires"
 
 <!-- CATALOG-STATUS
 series: CaseStudies
-pedagogical_count: 9
-breakdown: Reseau-Electrique-Intelligent=3, Audit-Algorithme=2, Diagnostic-Medical=2, Planification-Oncologie=2
-maturity: BETA=9
+pedagogical_count: 10
+breakdown: Reseau-Electrique-Intelligent=3, Audit-Algorithme=2, Diagnostic-Medical=2, Planification-Oncologie=2, root=1
+maturity: BETA=9, ALPHA=1
 -->
 
 Le marqueur `CATALOG-STATUS` présente le décompte agrégé des carnets. Les études de cas combinent des outils hétérogènes en Python : résolution de contraintes avec Z3 et OR-Tools, recherche A*, algorithmes génétiques, graphes de connaissances avec rdflib, modélisation probabiliste avec Pyro et explicabilité d'un modèle scikit-learn par SHAP et LIME. Les carnets utilisent le noyau Python et peuvent être exécutés avec Jupyter (`jupyter nbconvert --execute --inplace <carnet.ipynb>`) ou via le serveur MCP Jupyter.
