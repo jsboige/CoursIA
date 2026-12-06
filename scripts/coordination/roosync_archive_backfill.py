@@ -383,7 +383,7 @@ def apply_summary_to_archive(text: str, summary: str, *, model: str,
         f"{SUMMARY_BLOCK_MARKER} {n} messages archivés\n\n"
         f"{summary}\n\n"
         f"> Résumé généré rétroactivement le {now_iso} par `{model}` via "
-        f"`scripts/roosync_archive_backfill.py --summarize` (fenêtre "
+        f"`scripts/coordination/roosync_archive_backfill.py --summarize` (fenêtre "
         f"initialement archivée sans résumé, cf #8889)."
     )
 

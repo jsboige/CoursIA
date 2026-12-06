@@ -202,7 +202,14 @@ theorem card_pointsAffines_eq_sum (a b : ZMod p) :
 /-- L'identité de l'exercice 2 du notebook : la trace de Frobenius est
 l'opposée de la somme du caractère quadratique sur les abscisses,
 `∑ x, χ (x³ + ax + b) = -t`, pour toute courbe (même singulière —
-l'identité est purement comptable). -/
+l'identité est purement comptable).
+
+Doublon déclaré (R4) : `mathlib_examples/MathLibExamples/CartierMillerTrace.lean`
+atteint la même identité pour la courbe `j = 1728` (`a = 1`, `b = 0`) prise comme
+`WeierstrassCurve.Affine.Point` de Mathlib, point à l'infini compris, et compte sur
+tout corps fini de caractéristique impaire. La comparaison va dans les deux sens :
+ici l'énoncé est plus général sur la courbe (toute `a b`, singulières comprises, sans
+hypothèse de primalité), là-bas il l'est sur le corps du comptage. -/
 theorem trace_eg_moins_somme_caractere (hp2 : p ≠ 2) (a b : ZMod p) :
     traceFrobenius p a b
       = -∑ x : ZMod p, quadraticChar (ZMod p) (x ^ 3 + a * x + b) := by
