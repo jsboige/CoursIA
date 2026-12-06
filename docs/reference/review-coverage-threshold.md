@@ -1,8 +1,8 @@
-> REFERENCE — vivante — dernière révision 2026-11-08
+> REFERENCE — vivante — dernière révision 2026-12-05
 
 # Review-coverage threshold — pourquoi 300, comment l'ajuster
 
-Document de support pour l'organe [`scripts/review_coverage.py`](../../scripts/review_coverage.py)
+Document de support pour l'organe [`scripts/coordination/review_coverage.py`](../../scripts/coordination/review_coverage.py)
 et le workflow [`.github/workflows/review-coverage-advisory.yml`](../../.github/workflows/review-coverage-advisory.yml).
 Source : issue **#11232** (review-coverage), mandat 2026-08-16.
 
@@ -59,7 +59,7 @@ Deux mécanismes, **sans toucher au code** :
 1. **Workflow dispatch** (one-shot, pour un test) : Actions → "Review coverage
    advisory" → Run workflow → champ `threshold` (default 300).
 2. **Cron** (permanent, nécessite un edit du YAML) : modifier la ligne
-   `python scripts/review_coverage.py $DRY --threshold 300 --label ...` dans
+   `python scripts/coordination/review_coverage.py $DRY --threshold 300 --label ...` dans
    [`.github/workflows/review-coverage-advisory.yml`](../../.github/workflows/review-coverage-advisory.yml).
    À faire dans une PR dédiée `chore(review-coverage): bump threshold to NNN`.
 
@@ -103,7 +103,7 @@ review`) et explique pourquoi close/reopen ne suffit pas. Le label est
 ## Liens
 
 - Issue : [#11232](https://github.com/jsboige/CoursIA/issues/11232) (CLOSED — l'organe est sur `main`)
-- Organe : [`scripts/review_coverage.py`](../../scripts/review_coverage.py)
+- Organe : [`scripts/coordination/review_coverage.py`](../../scripts/coordination/review_coverage.py)
 - Workflow : [`.github/workflows/review-coverage-advisory.yml`](../../.github/workflows/review-coverage-advisory.yml)
 - Tests : `scripts/tests/test_review_coverage.py`
 - Règle B.0 : [`.claude/rules/pr-review-discipline.md`](../../.claude/rules/pr-review-discipline.md)
