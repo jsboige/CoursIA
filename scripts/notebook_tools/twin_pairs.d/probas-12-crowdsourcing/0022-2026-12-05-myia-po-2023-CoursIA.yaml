@@ -1,6 +1,12 @@
 date: '2026-12-05'
 by: myia-po-2023:CoursIA
 python_sha: 4c0cd7bcb203786c649efab3b7411ec03e85e37b
-csharp_sha: 5d7a47b4baf6a9bb119d8502cb63b4d6fb2cec53
+csharp_sha: b1d9158578c9f1d5c741b7943444300b66e237e8
 content_python_sha: 496ebb6a7cf3df45de239e06293050cf043f526ad5542e3aee7a244bae167618
-content_csharp_sha: e9f31cb3e36c0dce3e8184f61c45e07f0875cfc39d64af48f88299cf3c26987a
+content_csharp_sha: 5e4a00b9c0d53f2322ec57559088c6f2b5df9d6bda1cf1cd319c9ef9b183882f
+reason: 'Renommage de la serie Causalite (Causalite-11 -> Causalite-04b) : lien de
+  navigation de PyMC-12 seul, cote C# Infer-12 byte-identique a main. Correction de
+  la premiere redaction de cette entree, qui portait un csharp_sha inexistant
+  (5d7a47b4) et un content_csharp_sha qui ne correspondait a aucun etat du fichier ;
+  les valeurs portees ici sont celles mesurees a HEAD.'
+audit_kind: manual

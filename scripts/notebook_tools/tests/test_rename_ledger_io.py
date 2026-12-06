@@ -2,8 +2,9 @@
 
 Quatre proprietes mesurees, une par groupe :
 
-1. **egalite** -- sur le depot courant, ou `rename-ledger.d/` ne porte que son
-   README, le lecteur partage rend exactement les lignes du fichier gele ;
+1. **egalite** -- sur le depot courant, les lignes que le lecteur partage rend
+   pour le fichier gele sont exactement celles d'une lecture directe de ce
+   fichier, quel que soit le nombre de fichiers que porte `rename-ledger.d/` ;
 2. **merge serveur** -- deux branches qui creent chacune un fichier different
    dans le repertoire fusionnent sans conflit (`git merge-tree --write-tree`),
    alors que deux branches qui ajoutent chacune une ligne en fin du fichier
@@ -84,8 +85,13 @@ def test_shared_reader_equals_direct_parse_of_frozen_file():
         parts += [""] * (4 - len(parts))
         expected.append((parts[0], parts[1], parts[2], parts[3]))
 
+    # Le repertoire peut porter des deplacements : la propriete visee est que le
+    # fichier gele traverse le lecteur sans perte ni reecriture, pas que le
+    # repertoire soit vide (hypothese d'un depot neuf, que tout usage legitime
+    # de `rename-ledger.d/` invalide).
     got = [(row.ancien, row.nouveau, row.date, row.lane)
-           for row in ledger_io.read_rows(REPO_ROOT)]
+           for row in ledger_io.read_rows(REPO_ROOT)
+           if row.source == ledger_io.FROZEN_RELPATH]
 
     assert got == expected
     assert len(got) == ledger_io.FROZEN_ROW_COUNT

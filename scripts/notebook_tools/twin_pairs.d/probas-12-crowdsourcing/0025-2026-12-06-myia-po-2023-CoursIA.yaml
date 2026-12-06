@@ -1,0 +1,15 @@
+date: '2026-12-06'
+by: myia-po-2023:CoursIA
+python_sha: 4c0cd7bcb203786c649efab3b7411ec03e85e37b
+csharp_sha: b1d9158578c9f1d5c741b7943444300b66e237e8
+content_python_sha: 496ebb6a7cf3df45de239e06293050cf043f526ad5542e3aee7a244bae167618
+content_csharp_sha: 5e4a00b9c0d53f2322ec57559088c6f2b5df9d6bda1cf1cd319c9ef9b183882f
+reason: 'Attestation de la correction de renommage de la serie Causalite (PR #30647,
+  renommage Causalite-11 -> Causalite-04b) : seul le lien de navigation de PyMC-12
+  a change, mouvement NON STRUCTUREL mesure par --fingerprint (delta cells = 0,
+  code_cells = 0, markdown_cells = 0, asserts = 0) ; cote C# Infer-12 byte-identique
+  a main (blob b1d91585). L audit 0024 de myia-po-2027 decrit le blob de main
+  (4411d51f / 206ad211), perime sur cette branche ; l audit 0022 de ma lane portait
+  un csharp_sha inexistant (5d7a47b4) et est supersede par la presente entree.
+  Parite inchangee : attestation, pas reparation.'
+audit_kind: manual
