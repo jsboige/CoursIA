@@ -149789,7 +149789,7 @@ C'est le fondement des mécanismes de §16 (conception de mécanismes) : tout co
 - **Le coût croît de façon concave** avec l'écart de type : de `0.042` pour `θ_H = 1.25` à `0.100` pour `θ_H = 3.00`.
 
 **Réserve de portée.** Les valeurs sont calculées sous les paramètres posés au §1 (production linéaire `V = θa`, coût d'effort `a²/(2θ)`, `p_H = 0.5`) : le partage loyer/distorsion en est une **conséquence**, pas une loi générale. La réponse à l'exercice 3 — le seuil où loyer et distorsion s'égalisent — est précisément l'endroit où ce partage bouge.",,,,,,,,f9d91f07a91d4f0b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-16j-Screening-Loyer-Information-CSharp.ipynb,f2399fa7,markdown,fr,de2f3700d4a041fe,"## Vérifiez votre compréhension
+MyIA.AI.Notebooks/GameTheory/GameTheory-16j-Screening-Loyer-Information-CSharp.ipynb,f2399fa7,markdown,fr,568a6e4a9be3e278,"## Vérifiez votre compréhension
 
 1. Qui paie et qui reçoit le loyer d'information ?
 
@@ -149837,7 +149837,7 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-16j-Screening-Loyer-Information-CSharp.i
 
 - [GameTheory-16 — Mécanismes](GameTheory-16-MechanismDesign-Python.ipynb) -- le carnet owner : conception de mécanismes, principe de révélation, et les bornes que le théorème d'impossibilité pose à toute promesse d'incitation.
 - [GameTheory-17b — Asymmetric Information](GameTheory-17b-Asymmetric-Information-Python.ipynb) -- la famille voisine qui traite l'asymétrie d'information hors du cadre des mécanismes.
-- [GameTheory-21 — Capstone Choix social](GameTheory-16l-Capstone-Choix-Social-Python.ipynb) -- le capstone qui assemble les pièces du choix social.",,,,,,,,de2f3700d4a041fe,,,,,,,,,,,,,,,
+- [GameTheory-16l — Capstone Choix social](GameTheory-16l-Capstone-Choix-Social-Python.ipynb) -- le capstone qui assemble les pièces du choix social.",,,,,,,,568a6e4a9be3e278,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/GameTheory-16j-Screening-Loyer-Information-Python.ipynb,d0b57ac9,markdown,fr,668884058bce44a6,"# GameTheory 16j — Screening et loyer d'information
 
 **Objectifs** : calculer les contrats, vérifier l’auto-sélection et décomposer le coût du screening.
@@ -150115,7 +150115,7 @@ C'est le fondement des mécanismes de §16 (conception de mécanismes) : tout co
 - **Le coût croît de façon concave** avec l'écart de type : de `0.042` pour `θ_H = 1.25` à `0.100` pour `θ_H = 3.00`.
 
 **Réserve de portée.** Les valeurs sont calculées sous les paramètres posés au §1 (production linéaire `V = θa`, coût d'effort `a²/(2θ)`, `p_H = 0.5`) : le partage loyer/distorsion en est une **conséquence**, pas une loi générale. La réponse à l'exercice 3 — le seuil où loyer et distorsion s'égalisent — est précisément l'endroit où ce partage bouge.",,,,,,,,f9d91f07a91d4f0b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-16j-Screening-Loyer-Information-Python.ipynb,f2399fa7,markdown,fr,de2f3700d4a041fe,"## Vérifiez votre compréhension
+MyIA.AI.Notebooks/GameTheory/GameTheory-16j-Screening-Loyer-Information-Python.ipynb,f2399fa7,markdown,fr,568a6e4a9be3e278,"## Vérifiez votre compréhension
 
 1. Qui paie et qui reçoit le loyer d'information ?
 
@@ -150163,7 +150163,7 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-16j-Screening-Loyer-Information-Python.i
 
 - [GameTheory-16 — Mécanismes](GameTheory-16-MechanismDesign-Python.ipynb) -- le carnet owner : conception de mécanismes, principe de révélation, et les bornes que le théorème d'impossibilité pose à toute promesse d'incitation.
 - [GameTheory-17b — Asymmetric Information](GameTheory-17b-Asymmetric-Information-Python.ipynb) -- la famille voisine qui traite l'asymétrie d'information hors du cadre des mécanismes.
-- [GameTheory-21 — Capstone Choix social](GameTheory-16l-Capstone-Choix-Social-Python.ipynb) -- le capstone qui assemble les pièces du choix social.",,,,,,,,de2f3700d4a041fe,,,,,,,,,,,,,,,
+- [GameTheory-16l — Capstone Choix social](GameTheory-16l-Capstone-Choix-Social-Python.ipynb) -- le capstone qui assemble les pièces du choix social.",,,,,,,,568a6e4a9be3e278,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/GameTheory-16j-Screening-Loyer-Information-Rust.ipynb,cell-00,markdown,fr,badf9b20d4d4fa70,"# GameTheory 16j — Screening et loyer d'information
 
 **Série** : GameTheory — jumeau Rust du carnet Python
@@ -150519,7 +150519,7 @@ C'est le fondement des mécanismes de §16 (conception de mécanismes) : tout co
 - **Le coût croît de façon concave** avec l'écart de type : de `0.042` pour `θ_H = 1.25` à `0.100` pour `θ_H = 3.00`.
 
 **Réserve de portée.** Les valeurs sont calculées sous les paramètres posés au §1 (production linéaire `V = θa`, coût d'effort `a²/(2θ)`, `p_H = 0.5`) : le partage loyer/distorsion en est une **conséquence**, pas une loi générale. La réponse à l'exercice 3 — le seuil où loyer et distorsion s'égalisent — est précisément l'endroit où ce partage bouge.",,,,,,,,f9d91f07a91d4f0b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-16j-Screening-Loyer-Information-Rust.ipynb,cell-23,markdown,fr,de2f3700d4a041fe,"## Vérifiez votre compréhension
+MyIA.AI.Notebooks/GameTheory/GameTheory-16j-Screening-Loyer-Information-Rust.ipynb,cell-23,markdown,fr,568a6e4a9be3e278,"## Vérifiez votre compréhension
 
 1. Qui paie et qui reçoit le loyer d'information ?
 
@@ -150567,7 +150567,7 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-16j-Screening-Loyer-Information-Rust.ipy
 
 - [GameTheory-16 — Mécanismes](GameTheory-16-MechanismDesign-Python.ipynb) -- le carnet owner : conception de mécanismes, principe de révélation, et les bornes que le théorème d'impossibilité pose à toute promesse d'incitation.
 - [GameTheory-17b — Asymmetric Information](GameTheory-17b-Asymmetric-Information-Python.ipynb) -- la famille voisine qui traite l'asymétrie d'information hors du cadre des mécanismes.
-- [GameTheory-21 — Capstone Choix social](GameTheory-16l-Capstone-Choix-Social-Python.ipynb) -- le capstone qui assemble les pièces du choix social.",,,,,,,,de2f3700d4a041fe,,,,,,,,,,,,,,,
+- [GameTheory-16l — Capstone Choix social](GameTheory-16l-Capstone-Choix-Social-Python.ipynb) -- le capstone qui assemble les pièces du choix social.",,,,,,,,568a6e4a9be3e278,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/GameTheory-16k-Theorie-des-Encheres-Myerson-CSharp.ipynb,5a807a6b,markdown,fr,8c7d561f7ab7d1d9,"# GameTheory 16k — Théorie des enchères : le prix mesuré de l'information
 
 **Objectifs** : analyser la vérité, les revenus et la réserve optimale ; comparer deux formats.
@@ -161449,13 +161449,13 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-19-Capstone-Dynamics-Python.ipynb,7aab95
 - **Prouvé vs mesuré** : le lake porte 4 sorry distincts, tous localisés et documentés ; les grilles Python mesurent des issues calculées, jamais des équilibres (Dynamics-07).
 
 **Poursuivre** : [Capstone 21 — Choix social](GameTheory-16l-Capstone-Choix-Social-Python.ipynb) · sous-série [Dynamics](Dynamics/README.md) · [Index](README.md)",,,,,,,,7b03d117229bc053,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15g-Capstone-Coalitions-CSharp.ipynb,gt20cs-00,markdown,fr,e3581b46a2fcc083,"# GameTheory-20 : Capstone — la sous-série Coalitions en une heure
+MyIA.AI.Notebooks/GameTheory/GameTheory-15g-Capstone-Coalitions-CSharp.ipynb,gt20cs-00,markdown,fr,05097324bdc27bc7,"# GameTheory-15g : Capstone — la sous-série Coalitions en une heure
 
 **Série** : GameTheory — jumeau C# du carnet Python
 **Source du portage** : [GameTheory-15g-Capstone-Coalitions-Python.ipynb](GameTheory-15g-Capstone-Coalitions-Python.ipynb)
 **Kernel** : `.net-csharp` (BCL seule, aucun NuGet) — mêmes témoins recalculés : Banzhaf, cycles et chaînes altruistes, Kuhn-Munkres et son certificat dual, inventaire du lake Lean
 
-**Navigation** : [<< 17-MultiAgent-RL](GameTheory-17-MultiAgent-RL-Python.ipynb) | [Index](README.md) | [Capstone 21 >>](GameTheory-16l-Capstone-Choix-Social-Python.ipynb) · sous-série [Coalitions](Coalitions/README.md) | [Version Python](GameTheory-15g-Capstone-Coalitions-Python.ipynb)
+**Navigation** : [<< 17-MultiAgent-RL](GameTheory-17-MultiAgent-RL-Python.ipynb) | [Index](README.md) | [Capstone 16l >>](GameTheory-16l-Capstone-Choix-Social-Python.ipynb) · sous-série [Coalitions](Coalitions/README.md) | [Version Python](GameTheory-15g-Capstone-Coalitions-Python.ipynb)
 
 **Side tracks** : ce carnet EST l'escalier vers la sous-série [Coalitions](Coalitions/README.md) — il la présente et n'en remplace aucun carnet.
 
@@ -161466,7 +161466,7 @@ Il suppose lu le parcours principal de la série (théorie des jeux non-coopéra
 ## Le fil en une phrase
 
 Poids n'est pas pouvoir ; une coalition ne vaut pas son poids mais ce que ses membres pivots peuvent obtenir ; et la valeur d'une coalition se décline en **garanties de force croissante** : mesurée (simulation), prouvée (certificat vérifiable), ou démontrée (théorème formel).
-",,,,,,,,e3581b46a2fcc083,,,,,,,,,,,,,,,
+",,,,,,,,05097324bdc27bc7,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/GameTheory-15g-Capstone-Coalitions-CSharp.ipynb,gt20cs-01,markdown,fr,f0a25ab544b3fe25,"## 1. Ce que la sous-série démontre
 
 | Carnet | Ce qu'il démontre | Niveau de garantie |
@@ -162396,21 +162396,21 @@ La sous-série Coalitions répond à « combien vaut une coalition » par une **
 3. **Certifié, démontré** — le glouton mesure, Munkres certifie (`u_i + v_j <= c_ij` + écart nul), le lake démontre le critère du certificat, sans un `sorry` ([04](Coalitions/Coalitions-04-Munkres-Affectation-Python.ipynb), [05](Coalitions/Coalitions-05-Lean-Affectation-Lean.ipynb)).
 
 Et entre les deux, [02](Coalitions/Coalitions-02-Assistance-Games-Python.ipynb) rappelle que la coopération a aussi un prix temporel : la borne no-regret est le niveau de garantie de l'apprenant qui n'a pas d'oracle. Cinq carnets, une échelle : chaque fois que la question « est-ce prouvé ? » se pose, la sous-série a un barreau à offrir.",,,,,,,,a94e1509bd8eb0e6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15g-Capstone-Coalitions-Python.ipynb,3dac334f,markdown,fr,48fd4a4d4787137c,"# GameTheory-20 : Capstone — la sous-série Coalitions en une heure
+MyIA.AI.Notebooks/GameTheory/GameTheory-15g-Capstone-Coalitions-Python.ipynb,3dac334f,markdown,fr,e504248b17be9beb,"# GameTheory-15g : Capstone — la sous-série Coalitions en une heure
 
-**Navigation** : [<< 17-MultiAgent-RL](GameTheory-17-MultiAgent-RL-Python.ipynb) | [Index](README.md) | [Capstone 21 >>](GameTheory-16l-Capstone-Choix-Social-Python.ipynb) · sous-série [Coalitions](Coalitions/README.md) | [Version C#](GameTheory-15g-Capstone-Coalitions-CSharp.ipynb)
+**Navigation** : [<< 17-MultiAgent-RL](GameTheory-17-MultiAgent-RL-Python.ipynb) | [Index](README.md) | [Capstone 16l >>](GameTheory-16l-Capstone-Choix-Social-Python.ipynb) · sous-série [Coalitions](Coalitions/README.md) | [Version C#](GameTheory-15g-Capstone-Coalitions-CSharp.ipynb)
 
 > **Version C#** : [GameTheory-15g-Capstone-Coalitions-CSharp](GameTheory-15g-Capstone-Coalitions-CSharp.ipynb) — le portage .NET de ce carnet (BCL seule, les mêmes témoins recalculés).
 
 **Side tracks** : ce carnet EST l'escalier vers la sous-série [Coalitions](Coalitions/README.md) — il la présente et n'en remplace aucun carnet.
 
-Ce carnet est le **capstone** de la sous-série Coalitions, consacrée à une question que la théorie des jeux coopératifs pose depuis von Neumann et Morgenstern : **combien vaut une coalition, et à quel niveau de garantie**. La sous-série y répond par paliers — un indice calculé, une borne no-regret, une institution réelle, un optimum dual, une preuve formelle — et ce capstone les fait dialoguer sur les mêmes objets : chaque expérience confronte **deux niveaux de garantie** sur **un seul exemple**.
+Ce carnet est le **capstone** de la sous-série Coalitions, consacrée à une question que la théorie des jeux coopératifs pose depuis von Neumann et Morgenstern : **combien vaut une coalition, et à quel niveau de garantie**. La sous-série y répond par paliers — un indice calculé, une borne no-regret, une institution réelle, un optimum dual, une preuve formelle — et ce capstone les font dialoguer sur les mêmes objets : chaque expérience confronte **deux niveaux de garantie** sur **un seul exemple**.
 
 Il suppose lu le parcours principal de la série (théorie des jeux non-coopérative, équilibres) et referme la branche coopération ouverte par les carnets [01](Coalitions/Coalitions-01-Pouvoir-Coalitionnel-SMT-Python.ipynb) à [05](Coalitions/Coalitions-05-Lean-Affectation-Lean.ipynb).
 
 ## Le fil en une phrase
 
-Poids n'est pas pouvoir ; une coalition ne vaut pas son poids mais ce que ses membres pivots peuvent obtenir ; et la valeur d'une coalition se décline en **garanties de force croissante** : mesurée (simulation), prouvée (certificat vérifiable), ou démontrée (théorème formel).",,,,,,,,48fd4a4d4787137c,,,,,,,,,,,,,,,
+Poids n'est pas pouvoir ; une coalition ne vaut pas son poids mais ce que ses membres pivots peuvent obtenir ; et la valeur d'une coalition se décline en **garanties de force croissante** : mesurée (simulation), prouvée (certificat vérifiable), ou démontrée (théorème formel).",,,,,,,,e504248b17be9beb,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/GameTheory-15g-Capstone-Coalitions-Python.ipynb,c1135b36,markdown,fr,f0a25ab544b3fe25,"## 1. Ce que la sous-série démontre
 
 | Carnet | Ce qu'il démontre | Niveau de garantie |
@@ -162853,13 +162853,13 @@ La sous-série Coalitions répond à « combien vaut une coalition » par une **
 3. **Certifié, démontré** — le glouton mesure, Munkres certifie (`u_i + v_j <= c_ij` + écart nul), le lake démontre le critère du certificat, sans un `sorry` ([04](Coalitions/Coalitions-04-Munkres-Affectation-Python.ipynb), [05](Coalitions/Coalitions-05-Lean-Affectation-Lean.ipynb)).
 
 Et entre les deux, [02](Coalitions/Coalitions-02-Assistance-Games-Python.ipynb) rappelle que la coopération a aussi un prix temporel : la borne no-regret est le niveau de garantie de l'apprenant qui n'a pas d'oracle. Cinq carnets, une échelle : chaque fois que la question « est-ce prouvé ? » se pose, la sous-série a un barreau à offrir.",,,,,,,,a94e1509bd8eb0e6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-16l-Capstone-Choix-Social-CSharp.ipynb,448df283,markdown,fr,2a07d1cf62ed0f92,"# GameTheory-21 : Capstone — la sous-série SocialChoice en une heure
+MyIA.AI.Notebooks/GameTheory/GameTheory-16l-Capstone-Choix-Social-CSharp.ipynb,448df283,markdown,fr,a50ef2578c68026f,"# GameTheory-16l : Capstone — la sous-série SocialChoice en une heure
 
 **Série** : GameTheory — jumeau C# du carnet Python
 **Source du portage** : [GameTheory-16l-Capstone-Choix-Social-Python.ipynb](GameTheory-16l-Capstone-Choix-Social-Python.ipynb)
 **Kernel** : `.net-csharp` (BCL seule, aucun NuGet) — mêmes témoins recalculés : census d'Arrow, cycle de Condorcet, Gale-Shapley, lecture du lake Lean
 
-**Navigation** : [<< 20-Capstone-Coalitions](GameTheory-15g-Capstone-Coalitions-Python.ipynb) | [Index](README.md) | [Sous-série SocialChoice >>](SocialChoice/README.md) | [Version Python](GameTheory-16l-Capstone-Choix-Social-Python.ipynb) | [jumeau Rust](GameTheory-16l-Capstone-Choix-Social-Rust.ipynb)
+**Navigation** : [<< 15g-Capstone-Coalitions](GameTheory-15g-Capstone-Coalitions-Python.ipynb) | [Index](README.md) | [Sous-série SocialChoice >>](SocialChoice/README.md) | [Version Python](GameTheory-16l-Capstone-Choix-Social-Python.ipynb) | [jumeau Rust](GameTheory-16l-Capstone-Choix-Social-Rust.ipynb)
 
 **Side tracks** : ce carnet EST l'escalier vers la sous-série [SocialChoice](SocialChoice/README.md) — il la présente et n'en remplace aucun carnet.
 
@@ -162877,7 +162877,7 @@ Il le fait en **trois expériences de dix minutes** (une simulation du théorèm
 
 - **Prérequis** : le parcours [GameTheory 01-16](README.md), en particulier la [forme normale](GameTheory-02-NormalForm-Python.ipynb) (préférences ordonnées, notations) et le [palier 16](GameTheory-16-MechanismDesign-Python.ipynb) (le principe de révélation et l'appariement stable, dont Gale-Shapley est le moteur). Aucun prérequis en théorie du choix social : tout est introduit ici.
 - **Outil** : .NET Interactive (C#), **BCL seule** — aucun paquet NuGet, aucune dépendance externe. Le carnet s'exécute de bout en bout, exercices non complétés compris.
-- **Public** : **Licence**. Les extensions vers la recherche (formalisation Lean, encodage SAT, dividendes de Harsanyi) sont citées et liées, pas supposées.",,,,,,,,2a07d1cf62ed0f92,,,,,,,,,,,,,,,
+- **Public** : **Licence**. Les extensions vers la recherche (formalisation Lean, encodage SAT, dividendes de Harsanyi) sont citées et liées, pas supposées.",,,,,,,,a50ef2578c68026f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/GameTheory-16l-Capstone-Choix-Social-CSharp.ipynb,fd488bde,markdown,fr,ef6593e78763bd25,"## 1. Ce que la sous-série démontre
 
 La théorie du choix social étudie une question qui paraît simple : **comment transformer des préférences individuelles en une décision collective ?** Un vote, un classement, un comité, un appariement — dans chaque cas, une règle agrège des ordres individuels en un ordre (ou un choix) social.
@@ -163802,9 +163802,9 @@ Ce capstone a refermé une boucle : le parcours GameTheory vous a appris à **ch
 - Le lake formel : `SocialChoice/social_choice_core_lean/SocialChoice/` (certifié sans `sorry` par la CI), visité en détail par [SC-02](SocialChoice/ChoixSocial-01b-Lean-SocialChoice-Formal-Lean.ipynb).
 
 **Ce que ce notebook suppose** était en tête de carnet ; ce qu'il laisse ouvert est dans les exercices — le capstone se referme sur eux.",,,,,,,,b5159a27e579b007,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-16l-Capstone-Choix-Social-Python.ipynb,cap-titre,markdown,fr,aa687699d6452ed9,"# GameTheory-21 : Capstone — la sous-série SocialChoice en une heure
+MyIA.AI.Notebooks/GameTheory/GameTheory-16l-Capstone-Choix-Social-Python.ipynb,cap-titre,markdown,fr,dbd1bcf22e3abc01,"# GameTheory-16l : Capstone — la sous-série SocialChoice en une heure
 
-**Navigation** : [<< 20-Capstone-Coalitions](GameTheory-15g-Capstone-Coalitions-Python.ipynb) | [Index](README.md) | [Sous-série SocialChoice >>](SocialChoice/README.md) | [jumeau Rust](GameTheory-16l-Capstone-Choix-Social-Rust.ipynb) | [Version C#](GameTheory-16l-Capstone-Choix-Social-CSharp.ipynb)
+**Navigation** : [<< 15g-Capstone-Coalitions](GameTheory-15g-Capstone-Coalitions-Python.ipynb) | [Index](README.md) | [Sous-série SocialChoice >>](SocialChoice/README.md) | [jumeau Rust](GameTheory-16l-Capstone-Choix-Social-Rust.ipynb) | [Version C#](GameTheory-16l-Capstone-Choix-Social-CSharp.ipynb)
 
 > **Version C#** : [GameTheory-16l-Capstone-Choix-Social-CSharp](GameTheory-16l-Capstone-Choix-Social-CSharp.ipynb) — le portage .NET de ce carnet (BCL seule, les mêmes témoins recalculés).
 
@@ -163824,7 +163824,7 @@ Il le fait en **trois expériences de dix minutes** (une simulation du théorèm
 
 - **Prérequis** : le parcours [GameTheory 01-16](README.md), en particulier la [forme normale](GameTheory-02-NormalForm-Python.ipynb) (préférences ordonnées, notations) et le [palier 16](GameTheory-16-MechanismDesign-Python.ipynb) (le principe de révélation et l'appariement stable, dont Gale-Shapley est le moteur). Aucun prérequis en théorie du choix social : tout est introduit ici.
 - **Outil** : Python 3, bibliothèque standard uniquement. Le carnet s'exécute de bout en bout, exercices non complétés compris.
-- **Public** : **Licence**. Les extensions vers la recherche (formalisation Lean, encodage SAT, dividendes de Harsanyi) sont citées et liées, pas supposées.",,,,,,,,aa687699d6452ed9,,,,,,,,,,,,,,,
+- **Public** : **Licence**. Les extensions vers la recherche (formalisation Lean, encodage SAT, dividendes de Harsanyi) sont citées et liées, pas supposées.",,,,,,,,dbd1bcf22e3abc01,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/GameTheory-16l-Capstone-Choix-Social-Python.ipynb,cap-sec1-intro,markdown,fr,ef6593e78763bd25,"## 1. Ce que la sous-série démontre
 
 La théorie du choix social étudie une question qui paraît simple : **comment transformer des préférences individuelles en une décision collective ?** Un vote, un classement, un comité, un appariement — dans chaque cas, une règle agrège des ordres individuels en un ordre (ou un choix) social.
@@ -164321,13 +164321,13 @@ Ce capstone a refermé une boucle : le parcours GameTheory vous a appris à **ch
 
 **Ce que ce notebook suppose** était en tête de carnet ; ce qu'il laisse ouvert est dans les exercices — le capstone se referme sur eux.
 ",,,,,,,,b5159a27e579b007,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-16l-Capstone-Choix-Social-Rust.ipynb,cell-00,markdown,fr,dc102cf7f4c2abe6,"# GameTheory-21 : Capstone — la sous-série SocialChoice en une heure
+MyIA.AI.Notebooks/GameTheory/GameTheory-16l-Capstone-Choix-Social-Rust.ipynb,cell-00,markdown,fr,ce03c01b2872c1d7,"# GameTheory-16l : Capstone — la sous-série SocialChoice en une heure
 
 **Série** : GameTheory — jumeau Rust du carnet Python
 **Source du portage** : [GameTheory-16l-Capstone-Choix-Social-Python.ipynb](GameTheory-16l-Capstone-Choix-Social-Python.ipynb)
 **Kernel** : `rust` (evcxr, `std` seul) — mêmes témoins recalculés : census d'Arrow, cycle de Condorcet, Gale-Shapley, lecture du lake Lean
 
-**Navigation** : [<< 20-Capstone-Coalitions](GameTheory-15g-Capstone-Coalitions-Python.ipynb) | [Index](README.md) | [Sous-série SocialChoice >>](SocialChoice/README.md) | [Version Python](GameTheory-16l-Capstone-Choix-Social-Python.ipynb)
+**Navigation** : [<< 15g-Capstone-Coalitions](GameTheory-15g-Capstone-Coalitions-Python.ipynb) | [Index](README.md) | [Sous-série SocialChoice >>](SocialChoice/README.md) | [Version Python](GameTheory-16l-Capstone-Choix-Social-Python.ipynb)
 
 **Side tracks** : ce carnet EST l'escalier vers la sous-série [SocialChoice](SocialChoice/README.md) — il la présente et n'en remplace aucun carnet.
 
@@ -164345,7 +164345,7 @@ Il le fait en **trois expériences de dix minutes** (une simulation du théorèm
 
 - **Prérequis** : le parcours [GameTheory 01-16](README.md), en particulier la [forme normale](GameTheory-02-NormalForm-Python.ipynb) (préférences ordonnées, notations) et le [palier 16](GameTheory-16-MechanismDesign-Python.ipynb) (le principe de révélation et l'appariement stable, dont Gale-Shapley est le moteur). Aucun prérequis en théorie du choix social : tout est introduit ici.
 - **Outil** : Rust (noyau evcxr), bibliothèque standard uniquement. Le carnet s'exécute de bout en bout, exercices non complétés compris.
-- **Public** : **Licence**. Les extensions vers la recherche (formalisation Lean, encodage SAT, dividendes de Harsanyi) sont citées et liées, pas supposées.",,,,,,,,dc102cf7f4c2abe6,,,,,,,,,,,,,,,
+- **Public** : **Licence**. Les extensions vers la recherche (formalisation Lean, encodage SAT, dividendes de Harsanyi) sont citées et liées, pas supposées.",,,,,,,,ce03c01b2872c1d7,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/GameTheory-16l-Capstone-Choix-Social-Rust.ipynb,cell-01,markdown,fr,82e142df8f066ae7,"## 1. Ce que la sous-série démontre
 
 La théorie du choix social étudie une question qui paraît simple : **comment transformer des préférences individuelles en une décision collective ?** Un vote, un classement, un comité, un appariement — dans chaque cas, une règle agrège des ordres individuels en un ordre (ou un choix) social.
