@@ -93,7 +93,7 @@ L'environnement commun aux sous-séries est décrit dans la section « Installat
 
 **Questions ouvertes.** À quel volume la moyenne de Gillespie se confond-elle avec la solution déterministe, et à quel volume en diverge-t-elle qualitativement ? Quelle expression donne la taille finale d'un SIR dont les transmissions partagent une horloge, là où la percolation n'en donne qu'une borne ? Que devient le seuil quand les degrés sont corrélés, comme dans un réseau social réel ? Dynamiques-03 en pose de son côté : jusqu'où l'ordre d'un chromosome se laisse-t-il reconstruire quand les fréquences de séparation ne sont plus additives, et que reste-t-il d'un chromosome quand deux de ses gènes ne sont jamais séparés ?
 
-**Ponts.** [Physique/Numerique](../../../Physique/Numerique/README.md) mesure ce qu'un schéma fait à une équation de conservation ; les mêmes questions d'ordre et de stabilité reviennent ici. [GameTheory/Dynamics](../../../GameTheory/Dynamics/README.md) porte la dynamique des réplicateurs, qui est la mécanique de sélection de l'évolution. [Search](../../../Search/README.md) fournit les parcours sur graphe dont Dynamiques-02 emploie une variante minimale.
+**Ponts.** [Physique/Numerique](../../Physique/Numerique/README.md) mesure ce qu'un schéma fait à une équation de conservation ; les mêmes questions d'ordre et de stabilité reviennent ici. [GameTheory/Dynamics](../../../GameTheory/Dynamics/README.md) porte la dynamique des réplicateurs, qui est la mécanique de sélection de l'évolution. [Search](../../../Search/README.md) fournit les parcours sur graphe dont Dynamiques-02 emploie une variante minimale.
 
 ## Ressources — tous niveaux
 
