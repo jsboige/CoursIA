@@ -125,6 +125,12 @@ from datetime import datetime, timezone
 from functools import lru_cache
 from pathlib import Path
 
+#13737 tranche 4 : le cluster coordination est reloge dans scripts/coordination/.
+# Les predicats de claim (`claim_cap_advice`, `lift_grammar`) y vivent.
+_SCRIPTS_COORD_DIR = Path(__file__).resolve().parent / "coordination"
+if str(_SCRIPTS_COORD_DIR) not in sys.path:
+    sys.path.insert(0, str(_SCRIPTS_COORD_DIR))
+
 # Shared lane reader (#9485) -- see scripts/grain_tag.py.
 from grain_tag import extract_lane, lane_marker_residues
 from claim_cap_advice import cap_action_line, open_daughters
@@ -921,7 +927,7 @@ def _parse_claim_events(comment: dict,
         # #30136 -- une `[OVERRIDE]` de LEVEE B.0 n'est pas un acte de claim :
         # lue comme un arbitrage epic-wide, elle verrouillait toute la surface
         # aux autres lanes (5 PRs ouvertes bloquees au 03/12). Le predicat
-        # (`scripts/lift_grammar.py`) est fail-CLOSED : sans preuve (surface
+        # (`scripts/coordination/lift_grammar.py`) est fail-CLOSED : sans preuve (surface
         # PR + absence de clause `paths:` + forme de levee dans la tete), le
         # marqueur reste un arbitrage et son effet est conserve.
         if marker in _OVERRIDE and est_levee_b0(masked_body, url, paths):
