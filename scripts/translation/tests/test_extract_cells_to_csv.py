@@ -557,3 +557,106 @@ def test_main_update_mode_preserves_other_entries(tmp_path, monkeypatch):
     # L'entrée other a gardé sa traduction en.
     other = [r for r in rows if r["notebook"] == "other.ipynb"][0]
     assert other["text_en"] == "trad en"
+
+
+# --------------------------------------------------------------------------
+# derive_series_root — la borne du scan --full est la racine de la série,
+# pas l'union des dossiers de toutes les lignes (#21490).
+# --------------------------------------------------------------------------
+
+def test_derive_series_root_ignores_foreign_dirs():
+    """Une poignée de lignes étrangères ne déplace pas la racine de série."""
+    paths = ["A/Series/nb1.ipynb"] * 10 + ["B/Other/nb2.ipynb"]
+    root, kept, dropped = e.derive_series_root(paths)
+    assert root == "A/Series"
+    assert [d for d, _ in kept] == ["A/Series"]
+    assert dropped == [("B/Other", 1)]
+
+
+def test_derive_series_root_nested_dirs_collapse_to_root():
+    """Les sous-dossiers de la série se replient sur leur préfixe commun."""
+    paths = (
+        ["A/S/nb1.ipynb"] * 5
+        + ["A/S/lentilles/nb2.ipynb"] * 3
+        + ["A/S/x/nb3.ipynb"] * 2
+    )
+    root, kept, dropped = e.derive_series_root(paths)
+    assert root == "A/S"
+    assert kept[0] == ("A/S", 5)
+    # Aucun dossier écarté : le sous-dossier est sous la racine.
+    assert dropped == []
+
+
+def test_derive_series_root_without_common_prefix_returns_empty():
+    """CSV réellement à cheval sur deux séries : pas de racine, on garde les dossiers."""
+    paths = ["A/S/nb1.ipynb"] * 5 + ["B/T/nb2.ipynb"] * 5
+    root, kept, dropped = e.derive_series_root(paths)
+    assert root == ""
+    assert {d for d, _ in kept} == {"A/S", "B/T"}
+    assert dropped == []
+
+
+def test_derive_series_root_single_dir():
+    root, kept, dropped = e.derive_series_root(["A/S/nb1.ipynb"])
+    assert root == "A/S"
+    assert kept == [("A/S", 1)]
+    assert dropped == []
+
+
+def test_derive_series_root_ignores_root_level_notebooks():
+    """Un notebook à la racine du dépôt ne définit aucune série."""
+    root, kept, dropped = e.derive_series_root(["top.ipynb", "A/S/nb1.ipynb"])
+    assert root == "A/S"
+    assert kept == [("A/S", 1)]
+
+
+def test_derive_series_root_empty_input():
+    assert e.derive_series_root([]) == ("", [], [])
+
+
+def test_full_update_does_not_scan_foreign_series(tmp_path, monkeypatch):
+    """--full borne le scan à la série : le notebook neuf d'une autre série,
+    présent seulement par une ligne étrangère du CSV, n'est pas absorbé."""
+    series_dir = tmp_path / "Series"
+    other_dir = tmp_path / "Other"
+    series_dir.mkdir()
+    other_dir.mkdir()
+    # 9 cellules de la série pour 1 ligne étrangère : la série porte bien la
+    # majorité des lignes du CSV (seuil SERIES_MAJORITY_SHARE).
+    cells = [
+        {"id": f"c{i}", "type": "markdown", "source": f"Texte {i} de la série."}
+        for i in range(1, 10)
+    ]
+    _write_nb(series_dir, "nb1.ipynb", cells)
+    _write_nb(other_dir, "nb2.ipynb", [
+        {"id": "o1", "type": "markdown", "source": "Texte étranger déjà présent."},
+    ])
+    _write_nb(other_dir, "new.ipynb", [
+        {"id": "n1", "type": "markdown", "source": "Texte neuf, jamais extrait."},
+    ])
+    existing = tmp_path / "series.csv"
+    header = ",".join(e.COLUMNS)
+    series_rows = "".join(
+        f"Series/nb1.ipynb,c{i},markdown,fr,OLD,ancien {i},,\n"
+        for i in range(1, 10)
+    )
+    existing.write_text(
+        header + "\n"
+        + series_rows
+        + "Other/nb2.ipynb,o1,markdown,fr,keep,étranger,,\n",
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(sys, "argv", [
+        "extract_cells_to_csv.py", str(series_dir), "--update",
+        str(existing), "--full", "--repo-root", str(tmp_path),
+    ])
+    assert e.main() == 0
+    with existing.open(encoding="utf-8", newline="") as f:
+        rows = list(csv.DictReader(f))
+    notebooks = {r["notebook"] for r in rows}
+    assert "Series/nb1.ipynb" in notebooks
+    # La ligne étrangère est PRÉSERVÉE (contrat --update) ...
+    assert "Other/nb2.ipynb" in notebooks
+    # ... mais sa série n'est pas scannée : le notebook neuf n'est pas absorbé.
+    assert "Other/new.ipynb" not in notebooks
+

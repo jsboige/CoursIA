@@ -478,3 +478,62 @@ def test_stack_down_cas_repare_c98e48196(tmp_path):
         f"attendu 0 STACK_DOWN sur le commit remede c98e48196, "
         f"observe {len(stack_hits)}"
     )
+
+
+# ---------------------------------------------------------------------------
+# #30598 -- le carnet NEUF ne doit pas casser l'affichage texte
+# ---------------------------------------------------------------------------
+
+
+def test_cli_new_file_text_output_does_not_crash(tmp_path):
+    """#30598 : la branche « carnet absent de la base » renvoyait un
+    ``stats`` reduit a ``{"findings_count": 0}``, alors que l'affichage
+    TEXTE (sans ``--json``) lit quatre compteurs absents ->
+    ``KeyError: 'base_confessions_total'``.
+
+    Le replay local documente dans le commentaire sticky du workflow est en
+    mode texte : ce chemin doit rester jouable sur un carnet neuf. La
+    branche conserve le contrat de cles complet de la branche normale
+    (base a zero, head mesure), et l'affichage lit ses compteurs avec
+    ``.get()`` pour ne plus dependre de ce contrat.
+    """
+    _init_repo_with_nb(tmp_path, _nb(["ok"]))
+    _write_nb(tmp_path / "new.ipynb", _nb([KOKORO_CONFESSION]))
+    subprocess.run(["git", "add", "new.ipynb"], cwd=tmp_path,
+                   capture_output=True, check=True)
+    subprocess.run(["git", "commit", "-q", "-m", "new nb"], cwd=tmp_path,
+                   capture_output=True, check=True)
+    head_sha = subprocess.run(["git", "rev-parse", "HEAD"], cwd=tmp_path,
+                               capture_output=True, text=True, encoding="utf-8",
+                               errors="replace", check=True).stdout.strip()
+    base_sha = subprocess.run(
+        ["git", "rev-parse", "HEAD~2"], cwd=tmp_path,
+        capture_output=True, text=True, encoding="utf-8", errors="replace",
+        check=True).stdout.strip()
+    result = subprocess.run(
+        [sys.executable, str(TOOL), "new.ipynb", "--base", base_sha,
+         "--head", head_sha, "--check"],
+        capture_output=True, text=True, encoding="utf-8",
+        cwd=tmp_path, check=False,
+    )
+    assert "KeyError" not in result.stderr, (
+        f"l'affichage texte ne doit PAS lever KeyError, "
+        f"stderr={result.stderr[:800]}"
+    )
+    assert result.returncode == 0, (
+        f"carnet neuf = exempt, rc attendu 0, got {result.returncode} "
+        f"stderr={result.stderr[:500]}"
+    )
+    assert "NEW FILE" in result.stdout, (
+        f"la branche « carnet neuf » doit etre signalee, "
+        f"got stdout={result.stdout[:500]}"
+    )
+    # Les quatre compteurs sont affiches et valides (base vide, head mesure).
+    assert "heritees base=0 head=" in result.stdout, (
+        f"la branche « carnet neuf » doit afficher les compteurs de "
+        f"confession, got stdout={result.stdout[:800]}"
+    )
+    assert "volume 0 ->" in result.stdout, (
+        f"la branche « carnet neuf » doit afficher les compteurs de volume, "
+        f"got stdout={result.stdout[:800]}"
+    )

@@ -1,0 +1,429 @@
+#!/usr/bin/env python3
+"""Deplacement d'un sous-arbre de series, liens recalcules (#28764, #29529).
+
+POURQUOI CET ORGANE
+-------------------
+`rename_notebooks.py` renomme des CARNETS : il reecrit les mentions d'un nom
+de fichier, et refuse (#19154) tout lien relatif dont le prefixe change avec le
+dossier. Pour le deplacement d'un sous-arbre entier (Physique, Biologie,
+Information et calcul passant sous `SciencesCalcul/`), ce refus est la regle,
+pas l'exception : le dry-run sur Physique rend 99 liens refuses, dont la
+plupart relient deux fichiers qui se deplacent ensemble et restent donc
+valides.
+
+Le deplacement d'un sous-arbre obeit a une regle plus simple, sans heuristique
+de nom : chaque lien relatif se resout depuis l'emplacement ANCIEN de son
+porteur, sa cible est transportee si elle est dans le sous-arbre, et le lien
+est recalcule depuis l'emplacement NOUVEAU du porteur.
+
+    lien entre deux fichiers deplaces        -> inchange
+    lien d'un fichier deplace vers dehors    -> un `../` de plus (ou de moins)
+    lien de dehors vers le sous-arbre        -> chemin vers la destination
+    chemin ancre a la racine du depot        -> prefixe remplace
+
+INVARIANTS
+----------
+  I1  edition au texte : hors les cibles de lien et les chemins ancres, le
+      fichier reste identique octet par octet.
+  I2  carnets : seules les cellules markdown changent. Apres reecriture, les
+      cellules de code (source et sorties) sont comparees a l'original ; un
+      carnet dont une cellule de code changerait est refuse et liste.
+  I3  fichiers generes (catalogue, `_quarto.yml`) et fixtures de test : exclus.
+      `_quarto.yml` se regenere par `scripts/ci/regen_quarto_render.py`.
+  I4  dry-run par defaut ; `--apply` fait le `git mv` (index : renommages purs)
+      puis ecrit les reecritures dans l'arbre de travail, NON indexees. Deux
+      commits en sortent naturellement : `git commit` (renommages seuls), puis
+      `git add` + `git commit` (referents).
+
+USAGE
+-----
+    python scripts/notebook_tools/move_subtree.py MyIA.AI.Notebooks/Physique \\
+        MyIA.AI.Notebooks/SciencesCalcul/Physique            (dry-run)
+    python scripts/notebook_tools/move_subtree.py SRC DST --apply
+
+Sortie : 0 = plan ou execution complets ; 1 = refus (destination existante,
+carnet dont le code changerait) ; 2 = erreur d'invocation.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import posixpath
+import re
+import subprocess
+import sys
+from dataclasses import dataclass, field
+from pathlib import Path
+
+TEXT_SUFFIXES = frozenset({
+    ".md", ".qmd", ".ipynb", ".yml", ".yaml", ".json", ".py", ".txt", ".csv",
+    ".cs", ".lean", ".sh", ".ps1", ".toml", ".cfg", ".ini", ".rst", ".html",
+})
+
+#: Fichiers produits par une automatisation : jamais edites ici.
+EXCLUDED_FILES = frozenset({
+    "_quarto.yml",
+    "COURSE_CATALOG.generated.md",
+    "COURSE_CATALOG.generated.json",
+    "CURRICULUM.generated.ttl",
+    # L'organe et son test : leur exemple d'usage et leurs fixtures synthetiques
+    # nomment un sous-arbre source qui doit le rester (mesure du deplacement de
+    # Physique, #28764 : sans cette exclusion, l'organe reecrivait son propre test).
+    "scripts/notebook_tools/move_subtree.py",
+    "scripts/notebook_tools/tests/test_move_subtree.py",
+})
+EXCLUDED_PREFIXES = ("scripts/tests/fixtures/",)
+
+#: Un fichier qui se declare genere dans ses premieres lignes n'est pas edite :
+#: il est liste pour etre regenere par son organe (sinon sa garde de fraicheur
+#: le trouverait desaligne de toute facon).
+GENERATED_MARK_RE = re.compile(r"(?i)ne pas [eé]diter a la main|do not edit")
+GENERATED_HEAD = 800
+
+#: Racine des series : les etiquettes `family:` des registres de jumeaux et de
+#: conformite Rust sont des chemins relatifs a elle (precedent : la descente de
+#: Complexity sous InformationCalcul/, #26901).
+NOTEBOOKS_ROOT = "MyIA.AI.Notebooks"
+
+#: Cible de lien markdown `](cible)` ou `](cible "titre")`, et attributs
+#: `href=`/`src=` (guillemets eventuellement echappes dans un carnet JSON).
+MD_LINK_RE = re.compile(r"\]\((?P<t>[^)\s]+)(?:\s+\"[^\"]*\")?\)")
+HTML_LINK_RE = re.compile(r"(?:href|src)=\\?\"(?P<t>[^\"\\\s]+)\\?\"")
+SKIP_PREFIXES = ("http:", "https:", "mailto:", "#", "/", "{", "<", "data:")
+
+
+def repo_root() -> Path:
+    out = subprocess.run(["git", "rev-parse", "--show-toplevel"],
+                         capture_output=True, text=True, encoding="utf-8",
+                         errors="replace", check=True)
+    return Path(out.stdout.strip())
+
+
+def tracked_files(repo: Path) -> list[str]:
+    out = subprocess.run(["git", "ls-files", "-z"], cwd=repo,
+                         capture_output=True, check=True)
+    return [p for p in out.stdout.decode("utf-8").split("\0") if p]
+
+
+def under(path: str, prefix: str) -> bool:
+    return path == prefix or path.startswith(prefix + "/")
+
+
+def transport(path: str, src: str, dst: str) -> str:
+    return dst + path[len(src):] if under(path, src) else path
+
+
+def new_target(target: str, carrier_old: str, carrier_new: str,
+               src: str, dst: str) -> str | None:
+    """Cible recalculee, ou None si le lien ne change pas (ou n'est pas relatif)."""
+    if not target or target.startswith(SKIP_PREFIXES) or "://" in target:
+        return None
+    m = re.match(r"^([^#?]*)(.*)$", target, re.DOTALL)
+    if m is None or not m.group(1):
+        return None
+    path, suffix = m.group(1), m.group(2)
+    old_dir = posixpath.dirname(carrier_old)
+    resolved = posixpath.normpath(posixpath.join(old_dir, path))
+    if resolved.startswith("../") or resolved == "..":
+        return None  # hors du depot : pas notre affaire
+    # Seul un lien dont UN SEUL des deux bouts bouge change de forme : entre
+    # deux fichiers deplaces ensemble, ou entre deux fichiers immobiles, le
+    # texte du lien reste tel quel (aucune normalisation cosmetique).
+    if (carrier_old != carrier_new) == under(resolved, src):
+        return None
+    moved = transport(resolved, src, dst)
+    new_dir = posixpath.dirname(carrier_new)
+    rel = posixpath.relpath(moved, new_dir or ".")
+    if path.startswith("./") and not rel.startswith("../"):
+        rel = "./" + rel
+    if path.endswith("/") and not rel.endswith("/"):
+        rel += "/"
+    if rel == path:
+        return None
+    return rel + suffix
+
+
+def rewrite_text(raw: str, carrier_old: str, carrier_new: str,
+                 src: str, dst: str) -> tuple[str, int]:
+    """Reecrit les cibles de liens relatifs puis les chemins ancres a la racine."""
+    count = 0
+
+    def _repl(m: re.Match[str]) -> str:
+        nonlocal count
+        t = m.group("t")
+        nt = new_target(t, carrier_old, carrier_new, src, dst)
+        if nt is None:
+            return m.group(0)
+        count += 1
+        start, end = m.span("t")
+        base = m.start(0)
+        whole = m.group(0)
+        return whole[: start - base] + nt + whole[end - base:]
+
+    out = MD_LINK_RE.sub(_repl, raw)
+    out = HTML_LINK_RE.sub(_repl, out)
+    anchored = re.compile(r"(?<![\w.\-])" + re.escape(src)
+                          + r"(?=[/\"'\s)\]`>,;:|]|$)")
+    out, n = anchored.subn(dst, out)
+    count += n
+    root = NOTEBOOKS_ROOT + "/"
+    is_yaml = carrier_old.endswith((".yaml", ".yml"))
+    if is_yaml and src.startswith(root) and dst.startswith(root):
+        srel, drel = src[len(root):], dst[len(root):]
+        family = re.compile(r"^(\s*family:\s*[\"']?)" + re.escape(srel)
+                            + r"(?=[/\"'\s]|$)", re.MULTILINE)
+        out, n = family.subn(lambda m: m.group(1) + drel, out)
+        count += n
+    return out, count
+
+
+def code_cells_signature(raw: str) -> dict:
+    """Tout le carnet sauf la source des cellules markdown (invariant I2).
+
+    Les metadonnees du carnet et des cellules en font partie : un chemin ancre
+    dans `metadata.papermill.input_path` dit ou le carnet a ete EXECUTE, pas ou
+    il vit. Le reecrire falsifierait cette trace et deplacerait l'empreinte
+    attestee d'une paire de jumeaux sans aucun changement de contenu (mesure du
+    deplacement de Physique, #28764 : Chaines-01 et Chaines-15).
+    """
+    nb = json.loads(raw)
+    cells = []
+    for cell in nb.get("cells", []):
+        if cell.get("cell_type") == "markdown":
+            cell = {k: v for k, v in cell.items() if k != "source"}
+        cells.append(cell)
+    return {**nb, "cells": cells}
+
+
+def markdown_only_rewrite(raw: str, carrier_old: str, carrier_new: str,
+                          src: str, dst: str) -> tuple[str, int] | None:
+    """Repli carnet : reecrit les seules cellules markdown, ou None si refus.
+
+    Sert quand la reecriture au texte toucherait une cellule de code (une
+    chaine qui ressemble a un lien dans un `print`, par exemple). Refus si la
+    serialisation nbformat (indent=1, UTF-8) ne reproduit pas le fichier a
+    l'octet, ou si une cellule de code cite le chemin ancre du sous-arbre :
+    elle dependrait alors de l'ancien emplacement, et cela se repare a la main
+    (re-execution comprise), pas par un outil de deplacement.
+    """
+    try:
+        nb = json.loads(raw)
+    except json.JSONDecodeError:
+        return None
+    crlf = "\r\n" in raw
+    anchored = re.compile(r"(?<![\w.\-])" + re.escape(src) + r"(?=[/\"'\s]|$)")
+    total = 0
+    for cell in nb.get("cells", []):
+        src_lines = cell.get("source", [])
+        text = "".join(src_lines) if isinstance(src_lines, list) else src_lines
+        if cell.get("cell_type") == "code":
+            if anchored.search(text):
+                return None
+            continue
+        if cell.get("cell_type") != "markdown":
+            continue
+        new_text, n = rewrite_text(text, carrier_old, carrier_new, src, dst)
+        if n:
+            total += n
+            if isinstance(src_lines, list):
+                cell["source"] = new_text.splitlines(keepends=True)
+            else:
+                cell["source"] = new_text
+    if not total:
+        return raw, 0  # rien a reecrire en markdown : le carnet reste tel quel
+    # La forme canonique n'est exigee que si le fichier doit etre reserialise :
+    # un carnet non canonique sans lien a recalculer se deplace tel quel.
+    if _dump_nb(json.loads(raw)) != raw.replace("\r\n", "\n"):
+        return None
+    out = _dump_nb(nb)
+    return (out.replace("\n", "\r\n") if crlf else out), total
+
+
+def _dump_nb(nb: dict) -> str:
+    """Serialisation nbformat du depot : indent=1, UTF-8 litteral, saut final."""
+    return json.dumps(nb, indent=1, ensure_ascii=False) + "\n"
+
+
+def _resort(orig, new):
+    """Retrie dans `new` chaque dictionnaire dont les cles etaient triees dans `orig`.
+
+    La reecriture au texte garde l'ordre des cles : `orig` et `new` se
+    parcourent donc en parallele, position par position. Rend
+    `(objet, change)`.
+    """
+    changed = False
+    if isinstance(orig, dict) and isinstance(new, dict) and len(orig) == len(new):
+        items = []
+        for (_ko, vo), (kn, vn) in zip(orig.items(), new.items()):
+            vn, c = _resort(vo, vn)
+            changed |= c
+            items.append((kn, vn))
+        okeys = list(orig)
+        if len(okeys) >= 2 and okeys == sorted(okeys):
+            ordered = sorted(items, key=lambda kv: kv[0])
+            if [k for k, _ in ordered] != [k for k, _ in items]:
+                changed = True
+            items = ordered
+        return dict(items), changed
+    if isinstance(orig, list) and isinstance(new, list) and len(orig) == len(new):
+        out = []
+        for vo, vn in zip(orig, new):
+            vn, c = _resort(vo, vn)
+            changed |= c
+            out.append(vn)
+        return out, changed
+    return new, changed
+
+
+def resort_json(raw: str, out: str) -> str | None:
+    """Garde triees les cles d'un JSON que la reecriture a desordonnees.
+
+    Un registre trie par chemin (`pedagogy_density_baseline.json`) le reste
+    apres le deplacement : une cle renommee sur place casserait l'ordre que
+    son organe ecrit et que ses tests verifient (mesure du deplacement de
+    Physique, #28764). Rend `out` tel quel si aucun ordre n'est casse, le JSON
+    retrie si le fichier d'origine est une serialisation canonique
+    (`json.dumps`, indent 1, 2 ou 4, UTF-8 litteral, saut final), et None
+    sinon : le fichier se regenere alors par son organe.
+    """
+    try:
+        orig_obj, new_obj = json.loads(raw), json.loads(out)
+    except json.JSONDecodeError:
+        return out
+    fixed, changed = _resort(orig_obj, new_obj)
+    if not changed:
+        return out
+    crlf = "\r\n" in raw
+    lf = raw.replace("\r\n", "\n")
+    for indent in (2, 1, 4):
+        if json.dumps(orig_obj, indent=indent, ensure_ascii=False) + "\n" == lf:
+            text = json.dumps(fixed, indent=indent, ensure_ascii=False) + "\n"
+            return text.replace("\n", "\r\n") if crlf else text
+    return None
+
+
+@dataclass
+class Plan:
+    moves: list[tuple[str, str]] = field(default_factory=list)
+    rewrites: dict[str, tuple[str, str, int]] = field(default_factory=dict)
+    refused: list[str] = field(default_factory=list)
+    generated: list[str] = field(default_factory=list)
+
+
+def build_plan(repo: Path, src: str, dst: str) -> Plan:
+    plan = Plan()
+    files = tracked_files(repo)
+    for p in files:
+        if under(p, src):
+            plan.moves.append((p, transport(p, src, dst)))
+    for p in files:
+        if p in EXCLUDED_FILES or p.startswith(EXCLUDED_PREFIXES):
+            continue
+        if Path(p).suffix.lower() not in TEXT_SUFFIXES:
+            continue
+        try:
+            with open(repo / p, encoding="utf-8", newline="") as fh:
+                raw = fh.read()  # fins de ligne conservees (CRLF sous autocrlf)
+        except (UnicodeDecodeError, FileNotFoundError):
+            continue
+        if src not in raw and "](" not in raw and "href=" not in raw \
+                and "src=" not in raw:
+            continue
+        new_path = transport(p, src, dst)
+        out, n = rewrite_text(raw, p, new_path, src, dst)
+        if n == 0 or out == raw:
+            continue
+        if GENERATED_MARK_RE.search(raw[:GENERATED_HEAD]):
+            plan.generated.append(p)
+            continue
+        if p.endswith(".ipynb"):
+            try:
+                same = code_cells_signature(raw) == code_cells_signature(out)
+            except json.JSONDecodeError:
+                same = False
+            if not same:
+                fallback = markdown_only_rewrite(raw, p, new_path, src, dst)
+                if fallback is None:
+                    plan.refused.append(p)
+                    continue
+                out, n = fallback
+                if n == 0:
+                    continue  # seules des metadonnees auraient change
+        elif p.endswith(".json"):
+            resorted = resort_json(raw, out)
+            if resorted is None:
+                plan.refused.append(p)
+                continue
+            out = resorted
+        plan.rewrites[new_path] = (p, out, n)
+    # Le jumeau d'un fichier genere (meme nom, autre extension : le `.json`
+    # d'un rapport `.md`) sort du meme organe, meme sans en-tete qui le dise.
+    stems = {posixpath.splitext(g)[0] for g in plan.generated}
+    for new_path, (old, _out, _n) in list(plan.rewrites.items()):
+        if posixpath.splitext(old)[0] in stems:
+            del plan.rewrites[new_path]
+            plan.generated.append(old)
+    plan.generated.sort()
+    return plan
+
+
+def report(plan: Plan, src: str, dst: str) -> None:
+    print(f"== deplacement {src} -> {dst} : {len(plan.moves)} fichier(s) suivi(s)")
+    moved = sum(1 for k, (old, _o, _n) in plan.rewrites.items() if old != k)
+    print(f"== referents reecrits : {len(plan.rewrites)} fichier(s) "
+          f"({moved} dans le sous-arbre, {len(plan.rewrites) - moved} dehors), "
+          f"{sum(n for _p, _o, n in plan.rewrites.values())} occurrence(s)")
+    for new_path, (old, _out, n) in sorted(plan.rewrites.items()):
+        print(f"   {old} : {n}")
+    if plan.generated:
+        print(f"== fichiers generes NON edites, a regenerer par leur organe : "
+              f"{len(plan.generated)}")
+        for p in plan.generated:
+            print(f"   {p}")
+    if plan.refused:
+        print(f"== REFUS (une cellule de code changerait, ou un JSON trie ne se "
+              f"reserialise pas a l'identique) : {len(plan.refused)}")
+        for p in plan.refused:
+            print(f"   {p}")
+
+
+def apply(repo: Path, plan: Plan, src: str, dst: str) -> None:
+    (repo / dst).parent.mkdir(parents=True, exist_ok=True)
+    subprocess.run(["git", "mv", src, dst], cwd=repo, check=True)
+    for new_path, (_old, out, _n) in plan.rewrites.items():
+        with open(repo / new_path, "w", encoding="utf-8", newline="") as fh:
+            fh.write(out)
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
+    ap.add_argument("src")
+    ap.add_argument("dst")
+    ap.add_argument("--apply", action="store_true", help="sinon : dry-run")
+    args = ap.parse_args(argv)
+    repo = repo_root()
+    src, dst = args.src.rstrip("/"), args.dst.rstrip("/")
+    if under(dst, src) or under(src, dst):
+        print("source et destination imbriquees", file=sys.stderr)
+        return 2
+    plan = build_plan(repo, src, dst)
+    if not plan.moves:
+        print(f"aucun fichier suivi sous {src}", file=sys.stderr)
+        return 2
+    if any((repo / new).exists() for _old, new in plan.moves):
+        print(f"destination deja occupee sous {dst}", file=sys.stderr)
+        return 1
+    report(plan, src, dst)
+    if plan.refused:
+        return 1
+    if args.apply:
+        apply(repo, plan, src, dst)
+        print("[apply] renommages indexes ; reecritures dans l'arbre de travail, "
+              "non indexees : `git commit` puis `git add` + `git commit`.")
+    else:
+        print("[dry-run] rien n'a ete ecrit.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

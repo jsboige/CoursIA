@@ -384,8 +384,8 @@
             "exercices": 3,
             "cellules_code": 14,
             "cellules_md": 24,
-            "prose_chars": 15243,
-            "densite": 1088,
+            "prose_chars": 18995,
+            "densite": 1356,
             "densite_plancher": 1200,
             "kernel": ".NET (C#)",
             "exigences": {
@@ -462,8 +462,8 @@
             "exercices": 3,
             "cellules_code": 9,
             "cellules_md": 18,
-            "prose_chars": 14992,
-            "densite": 1665,
+            "prose_chars": 16028,
+            "densite": 1780,
             "densite_plancher": 1200,
             "kernel": "Python 3",
             "exigences": {
@@ -488,8 +488,8 @@
             "exercices": 3,
             "cellules_code": 9,
             "cellules_md": 18,
-            "prose_chars": 15395,
-            "densite": 1710,
+            "prose_chars": 16431,
+            "densite": 1825,
             "densite_plancher": 1200,
             "kernel": ".NET (C#)",
             "exigences": {

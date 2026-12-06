@@ -208,6 +208,9 @@ class Run:
     cost: float
     swaps_by_decision: list[int]
     events: list[tuple[str, str, str]]
+    # Une entrée par décision : (poids dérivés juste avant, poids cibles), dans l'ordre de
+    # `panel.ids`. Lu par `league_commission_floor` pour compter les ordres (#30641).
+    rebalances: list[tuple[np.ndarray, np.ndarray]] = field(default_factory=list)
 
 
 def simulate(ctx: Context, rule: str, size: int | None = None, k: int = 2, tenure_min: int = 1,
@@ -235,7 +238,7 @@ def simulate(ctx: Context, rule: str, size: int | None = None, k: int = 2, tenur
         active = sorted(ids, key=lambda m: (-first[m], m))[:size]
     tenure = {m: 0 for m in active}
     weights = np.zeros(len(ids))
-    net, per_decision, events = [], [], []
+    net, per_decision, events, rebalances = [], [], [], []
     turnover = cost_total = 0.0
     last = len(panel.weeks) - 1
     for q, d in enumerate(decisions):
@@ -276,6 +279,7 @@ def simulate(ctx: Context, rule: str, size: int | None = None, k: int = 2, tenur
         charge = fee * delta
         turnover += delta / 2.0
         cost_total += charge
+        rebalances.append((weights.copy(), target.copy()))
         weights = target
         stop = decisions[q + 1] if q + 1 < len(decisions) else last
         for t in range(d + 1, stop + 1):
@@ -283,7 +287,8 @@ def simulate(ctx: Context, rule: str, size: int | None = None, k: int = 2, tenur
             gross = float(weights @ r)
             net.append((1.0 - charge) * (1.0 + gross) - 1.0 if t == d + 1 else gross)
             weights = weights * (1.0 + r) / (1.0 + gross)
-    return Run(np.asarray(net), sum(per_decision), turnover, cost_total, per_decision, events)
+    return Run(np.asarray(net), sum(per_decision), turnover, cost_total, per_decision, events,
+               rebalances)
 
 
 def metrics(run: Run) -> dict:
