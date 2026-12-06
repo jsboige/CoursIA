@@ -17,11 +17,11 @@ Deux blocs de diffusion audio s'ajoutent à ces quatre niveaux, et se lisent l'u
 
 ## Pourquoi cette série
 
-Les cas d'usage qui motivent cette série sont concrets et variés : rendre un cours accessible en version audio narrée ([04-1](04-Applications/Audio-04-1-Educational-Audio-Content-Python.ipynb)), transcrire un épisode ou un corpus entier ([04-2](04-Applications/Audio-04-2-Transcription-Pipeline-Python.ipynb)), produire un jingle ou une bande sonore ([04-3](04-Applications/Audio-04-3-Music-Composition-Workflow-Python.ipynb)), cloner une voix pour obtenir un narrateur cohérent, ou assembler un podcast ou un livre audio de bout en bout. Chaque niveau répond à un de ces besoins.
+Les cas d'usage qui motivent cette série sont concrets et variés : rendre un cours accessible en version audio narrée ([04-1](04-Applications/Audio-04-01-Educational-Audio-Content-Python.ipynb)), transcrire un épisode ou un corpus entier ([04-2](04-Applications/Audio-04-02-Transcription-Pipeline-Python.ipynb)), produire un jingle ou une bande sonore ([04-3](04-Applications/Audio-04-03-Music-Composition-Workflow-Python.ipynb)), cloner une voix pour obtenir un narrateur cohérent, ou assembler un podcast ou un livre audio de bout en bout. Chaque niveau répond à un de ces besoins.
 
 Spécificité technique : l'audio est un signal continu — échantillonnage, spectre, coefficients cepstraux (MFCC, voir [01-3](01-Foundation/Audio-01-3-Basic-Audio-Operations-Python.ipynb)) — très différent du texte et de l'image discrets. La reconnaissance (STT) et la synthèse (TTS) en sont les deux faces symétriques, que les niveaux Foundation et Advanced déclinent. Le contrôle fin de l'identité (clonage vocal) et de l'émotion (prosodie) s'ajoute ensuite, puis l'orchestration assemble ces briques en pipelines, jusqu'au temps réel avec l'OpenAI Realtime API ([03-3](03-Orchestration/Audio-03-3-Realtime-Voice-API-Python.ipynb)) et au TTS streaming local servi par pipecat ([03-4](03-Orchestration/Audio-03-4-TTS-Streaming-Local-Pipecat-Python.ipynb)).
 
-Là où les séries Texte et Image traitent des signaux discrets (tokens, pixels), l'audio impose une contrainte de flux et de temps : il faut produire des dizaines de milliers d'échantillons par seconde, synchronisables avec une piste vidéo. C'est cette contrainte temporelle qui justifie l'accent sur l'orchestration et les pipelines dans les niveaux 3 et 4, ainsi que le pont naturel avec la série Video (synchronisation audio-vidéo, [04-4](04-Applications/Audio-04-4-Audio-Video-Sync-Python.ipynb)).
+Là où les séries Texte et Image traitent des signaux discrets (tokens, pixels), l'audio impose une contrainte de flux et de temps : il faut produire des dizaines de milliers d'échantillons par seconde, synchronisables avec une piste vidéo. C'est cette contrainte temporelle qui justifie l'accent sur l'orchestration et les pipelines dans les niveaux 3 et 4, ainsi que le pont naturel avec la série Video (synchronisation audio-vidéo, [04-4](04-Applications/Audio-04-04-Audio-Video-Sync-Python.ipynb)).
 
 ## Fil rouge : construire un podcast automatisé
 
@@ -105,15 +105,15 @@ Un podcast de qualité demande une voix naturelle et une identité sonore distin
 
 | Notebook | Contenu | Service | VRAM |
 |----------|---------|---------|------|
-| [Audio-02-1-TTS-Expressif-Controle-Emotion-Python](02-Advanced/Audio-02-1-TTS-Expressif-Controle-Emotion-Python.ipynb) | Chatterbox Turbo, émotions, prosodie | Local GPU | ~8 GB |
-| [Audio-02-2-XTTS-Voice-Cloning-Python](02-Advanced/Audio-02-2-XTTS-Voice-Cloning-Python.ipynb) | XTTS v2, clonage vocal zero-shot | Local GPU | ~6 GB |
-| [Audio-02-3-MusicGen-Generation-Python](02-Advanced/Audio-02-3-MusicGen-Generation-Python.ipynb) | Meta MusicGen, text-to-music | Local GPU | ~10 GB |
-| [Audio-02-4-Demucs-Source-Separation-Python](02-Advanced/Audio-02-4-Demucs-Source-Separation-Python.ipynb) | Demucs v4, extraction stems | Local GPU | ~4 GB |
-| [Audio-02-5-Multi-Model-TTS-Gateway-Python](02-Advanced/Audio-02-5-Multi-Model-TTS-Gateway-Python.ipynb) | Gateway multi-TTS (Kokoro, TADA, Qwen3) | tts-api.myia.io | ~12 GB |
-| [Audio-02-6-MIDI-Generation-Python](02-Advanced/Audio-02-6-MIDI-Generation-Python.ipynb) | midi-model (SkyTNT), génération symbolique | Local GPU | ~2-4 GB |
-| [Audio-02-7-Generation-Chanson-Complete-Python](02-Advanced/Audio-02-7-Generation-Chanson-Complete-Python.ipynb) | YuE2-3B : zero-shot, cover, édition agentique | Routée GPU 24 GB (Linux) | ~24 GB |
+| [Audio-02-01-TTS-Expressif-Controle-Emotion-Python](02-Advanced/Audio-02-01-TTS-Expressif-Controle-Emotion-Python.ipynb) | Chatterbox Turbo, émotions, prosodie | Local GPU | ~8 GB |
+| [Audio-02-02-XTTS-Voice-Cloning-Python](02-Advanced/Audio-02-02-XTTS-Voice-Cloning-Python.ipynb) | XTTS v2, clonage vocal zero-shot | Local GPU | ~6 GB |
+| [Audio-02-03-MusicGen-Generation-Python](02-Advanced/Audio-02-03-MusicGen-Generation-Python.ipynb) | Meta MusicGen, text-to-music | Local GPU | ~10 GB |
+| [Audio-02-04-Demucs-Source-Separation-Python](02-Advanced/Audio-02-04-Demucs-Source-Separation-Python.ipynb) | Demucs v4, extraction stems | Local GPU | ~4 GB |
+| [Audio-02-05-Multi-Model-TTS-Gateway-Python](02-Advanced/Audio-02-05-Multi-Model-TTS-Gateway-Python.ipynb) | Gateway multi-TTS (Kokoro, TADA, Qwen3) | tts-api.myia.io | ~12 GB |
+| [Audio-02-06-MIDI-Generation-Python](02-Advanced/Audio-02-06-MIDI-Generation-Python.ipynb) | midi-model (SkyTNT), génération symbolique | Local GPU | ~2-4 GB |
+| [Audio-02-07-Generation-Chanson-Complete-Python](02-Advanced/Audio-02-07-Generation-Chanson-Complete-Python.ipynb) | YuE2-3B : zero-shot, cover, édition agentique | Routée GPU 24 GB (Linux) | ~24 GB |
 | [Audio-02-8-Expressive-TTS-Python](02-Advanced/Audio-02-8-Expressive-TTS-Python.ipynb) | Fish S2 Pro, Dia TTS, tags expressifs | Local GPU | 6-18 GB |
-| [Audio-02-9-Text-to-Song-Multilingue-Python](02-Advanced/Audio-02-9-Text-to-Song-Multilingue-Python.ipynb) | ACE-Step v1.5, text-to-song multilingue | Local GPU | <4 GB |
+| [Audio-02-09-Text-to-Song-Multilingue-Python](02-Advanced/Audio-02-09-Text-to-Song-Multilingue-Python.ipynb) | ACE-Step v1.5, text-to-song multilingue | Local GPU | <4 GB |
 | [Audio-02-10-Effets-Sonores-Diffusion-Latente-Python](02-Advanced/Audio-02-10-Effets-Sonores-Diffusion-Latente-Python.ipynb) | AudioLDM2, text-to-SFX, descripteurs mesurés | Local GPU | <3 GB |
 | [Audio-02-11-Text-to-Audio-Bruitages-Python](02-Advanced/Audio-02-11-Text-to-Audio-Bruitages-Python.ipynb) | AudioGen (`audiocraft`), text-to-audio autoregressif en tokens, bruitages et scènes sonores | Local GPU | ~6 GB |
 | [Audio-02-12-Conversion-Voix-Chantee-Python](02-Advanced/Audio-02-12-Conversion-Voix-Chantee-Python.ipynb) | RVC v2, conversion de voix chantée sur CPU | Kernel WSL (CPU) | — |
@@ -121,11 +121,11 @@ Un podcast de qualité demande une voix naturelle et une identité sonore distin
 | [Audio-02-14-Transcription-Audio-ASR-Python](02-Advanced/Audio-02-14-Transcription-Audio-ASR-Python.ipynb) | Qwen3-ASR-1.7B : transcription et identification de langue (52 langues), sur les deux extraits du dépôt, contre témoin faster-whisper | Local GPU (`qwen-asr`) | ~4 Go |
 | [Audio-02-15-Comprehension-Audio-Omni-Modale-Python](02-Advanced/Audio-02-15-Comprehension-Audio-Omni-Modale-Python.ipynb) | Qwen3-Omni-30B-A3B : écouter et répondre en texte avec le checkpoint officiel quantifié NF4 — empreinte et prix de la conversion mesurés | Local GPU (4 bits) | ~17,6 Go |
 
-La séparation de sources en est l'exemple le plus visuel : plutôt que de régénérer, Demucs ([02-4](02-Advanced/Audio-02-4-Demucs-Source-Separation-Python.ipynb)) décompose un mix stéréo en quatre stems (batterie, basse, autre, voix) et en mesure l'énergie RMS :
+La séparation de sources en est l'exemple le plus visuel : plutôt que de régénérer, Demucs ([02-4](02-Advanced/Audio-02-04-Demucs-Source-Separation-Python.ipynb)) décompose un mix stéréo en quatre stems (batterie, basse, autre, voix) et en mesure l'énergie RMS :
 
 <p align="center">
-  <a href="02-Advanced/Audio-02-4-Demucs-Source-Separation-Python.ipynb"><img src="assets/readme/audio4-demucs.png" width="360" alt="Cinq panneaux verticaux (axe X Temps 0–9 s, axe Y Amplitude ±0,4) — Mix original gris dense sur 9 s, DRUMS (rouge, RMS 0,0307) montrant 14 hits rythmés discrets, BASS (vert, RMS 0,1626) ondulations continues serrées, OTHER (bleu, RMS 0,1524) dense et étalé, VOCALS (orange, RMS 0,0117) faible et quasi-absent sauf une salve concentrée entre 1,5–3 s."></a><br>
-  <em>Sortie du notebook <a href="02-Advanced/Audio-02-4-Demucs-Source-Separation-Python.ipynb">02-4</a> : 5 panneaux — le mix original puis les stems DRUMS, BASS, OTHER et VOCALS isolés, avec le RMS mesuré pour chacun (voix ≈ 0,012, basse ≈ 0,163).</em>
+  <a href="02-Advanced/Audio-02-04-Demucs-Source-Separation-Python.ipynb"><img src="assets/readme/audio4-demucs.png" width="360" alt="Cinq panneaux verticaux (axe X Temps 0–9 s, axe Y Amplitude ±0,4) — Mix original gris dense sur 9 s, DRUMS (rouge, RMS 0,0307) montrant 14 hits rythmés discrets, BASS (vert, RMS 0,1626) ondulations continues serrées, OTHER (bleu, RMS 0,1524) dense et étalé, VOCALS (orange, RMS 0,0117) faible et quasi-absent sauf une salve concentrée entre 1,5–3 s."></a><br>
+  <em>Sortie du notebook <a href="02-Advanced/Audio-02-04-Demucs-Source-Separation-Python.ipynb">02-4</a> : 5 panneaux — le mix original puis les stems DRUMS, BASS, OTHER et VOCALS isolés, avec le RMS mesuré pour chacun (voix ≈ 0,012, basse ≈ 0,163).</em>
 </p>
 
 ### 03-Orchestration - Multi-modèles & Temps réel
@@ -152,15 +152,15 @@ Chaque sous-série a de plus sa propre page, en parcours à trois étages (Déco
 
 | Notebook | Contenu | Service | VRAM |
 |----------|---------|---------|------|
-| [Audio-04-1-Educational-Audio-Content-Python](04-Applications/Audio-04-1-Educational-Audio-Content-Python.ipynb) | Narration automatique de cours | Mixed | ~10 GB |
-| [Audio-04-2-Transcription-Pipeline-Python](04-Applications/Audio-04-2-Transcription-Pipeline-Python.ipynb) | Batch transcription, sous-titres SRT | Mixed | ~12 GB |
-| [Audio-04-3-Music-Composition-Workflow-Python](04-Applications/Audio-04-3-Music-Composition-Workflow-Python.ipynb) | Création musicale multi-étapes | Local GPU | ~14 GB |
-| [Audio-04-4-Audio-Video-Sync-Python](04-Applications/Audio-04-4-Audio-Video-Sync-Python.ipynb) | Synchronisation audio-vidéo | Mixed | ~10 GB |
-| [Audio-04-5-LiveCoding-LLM-Music-Python](04-Applications/Audio-04-5-LiveCoding-LLM-Music-Python.ipynb) | Strudel.cc + LLM, live coding musical | OpenAI API | 0 |
-| [Audio-04-6-Audiobook-Pipeline-Python](04-Applications/04-Audiobook/Audio-04-6-Audiobook-Pipeline-Python.ipynb) | Pipeline audiobook orchestrateur | Mixed | ~10 GB |
-| [Audio-04-7-TTS-Voice-Benchmark-Python](04-Applications/04-Voix/Audio-04-7-TTS-Voice-Benchmark-Python.ipynb) | Benchmark comparatif TTS | Kokoro + OpenAI | ~2 GB |
-| [Audio-04-8-Lecture-Analytique-Python](04-Applications/04-Audiobook/Audio-04-8-Lecture-Analytique-Python.ipynb) | Analyse littéraire, segmentation | OpenAI API | 0 |
-| [Audio-04-9-Voice-Casting-Python](04-Applications/04-Voix/Audio-04-9-Voice-Casting-Python.ipynb) | Attribution voix par personnage | OpenAI API | 0 |
+| [Audio-04-01-Educational-Audio-Content-Python](04-Applications/Audio-04-01-Educational-Audio-Content-Python.ipynb) | Narration automatique de cours | Mixed | ~10 GB |
+| [Audio-04-02-Transcription-Pipeline-Python](04-Applications/Audio-04-02-Transcription-Pipeline-Python.ipynb) | Batch transcription, sous-titres SRT | Mixed | ~12 GB |
+| [Audio-04-03-Music-Composition-Workflow-Python](04-Applications/Audio-04-03-Music-Composition-Workflow-Python.ipynb) | Création musicale multi-étapes | Local GPU | ~14 GB |
+| [Audio-04-04-Audio-Video-Sync-Python](04-Applications/Audio-04-04-Audio-Video-Sync-Python.ipynb) | Synchronisation audio-vidéo | Mixed | ~10 GB |
+| [Audio-04-05-LiveCoding-LLM-Music-Python](04-Applications/Audio-04-05-LiveCoding-LLM-Music-Python.ipynb) | Strudel.cc + LLM, live coding musical | OpenAI API | 0 |
+| [Audio-04-06-Audiobook-Pipeline-Python](04-Applications/04-Audiobook/Audio-04-06-Audiobook-Pipeline-Python.ipynb) | Pipeline audiobook orchestrateur | Mixed | ~10 GB |
+| [Audio-04-07-TTS-Voice-Benchmark-Python](04-Applications/04-Voix/Audio-04-07-TTS-Voice-Benchmark-Python.ipynb) | Benchmark comparatif TTS | Kokoro + OpenAI | ~2 GB |
+| [Audio-04-08-Lecture-Analytique-Python](04-Applications/04-Audiobook/Audio-04-08-Lecture-Analytique-Python.ipynb) | Analyse littéraire, segmentation | OpenAI API | 0 |
+| [Audio-04-09-Voice-Casting-Python](04-Applications/04-Voix/Audio-04-09-Voice-Casting-Python.ipynb) | Attribution voix par personnage | OpenAI API | 0 |
 | [Audio-04-10-Annotation-Prosodique-Python](04-Applications/04-Audiobook/Audio-04-10-Annotation-Prosodique-Python.ipynb) | Tags prosodiques FishAudio S2-Pro ; mesure de la prosodie par partition syllabique (pyin, verdict bourdon/mélodie, seuil 60 syllabes) | OpenAI API + local | 0 |
 | [Audio-04-11-Generation-TTS-Python](04-Applications/04-Audiobook/Audio-04-11-Generation-TTS-Python.ipynb) | Génération TTS multi-voix Kokoro | Kokoro TTS | ~2 GB |
 | [Audio-04-12-Compilation-Audio-Python](04-Applications/04-Audiobook/Audio-04-12-Compilation-Audio-Python.ipynb) | FFmpeg concat + normalisation | FFmpeg | 0 |
@@ -183,7 +183,7 @@ Le notebook [03-1](03-Orchestration/Audio-03-1-Multi-Model-Audio-Comparison-Pyth
 
 ### 05-Diffusion-from-scratch - La chaîne écrite à la main
 
-Ce bloc existe pour une raison précise : dans [02-3](02-Advanced/Audio-02-3-MusicGen-Generation-Python.ipynb), on écrit `MusicGen.generate(...)` et on obtient de la musique — sans voir ce qui se passe. Ici, la même famille de modèles est réécrite à la main, sans `diffusers`, sans `TTS`, sans `audiocraft` : la diffusion latente d'un côté, le vocodeur adversarial de l'autre.
+Ce bloc existe pour une raison précise : dans [02-3](02-Advanced/Audio-02-03-MusicGen-Generation-Python.ipynb), on écrit `MusicGen.generate(...)` et on obtient de la musique — sans voir ce qui se passe. Ici, la même famille de modèles est réécrite à la main, sans `diffusers`, sans `TTS`, sans `audiocraft` : la diffusion latente d'un côté, le vocodeur adversarial de l'autre.
 
 Parcours de lecture de ce bloc, de la représentation latente au vocodeur : [05-Diffusion-from-scratch/README.md](05-Diffusion-from-scratch/README.md).
 
@@ -234,11 +234,11 @@ Le carnet [06-3](06-Diffusion-SOTA/Audio-06-3-AudioDiffusion-Comparison-A-vs-B-P
 
 - **STT (Speech-to-Text)** — reconnaître la parole pour la transcrire en texte. Cœur des notebooks [01-2](01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb) (API cloud) et [01-4](01-Foundation/Audio-01-4-Whisper-Local-Python.ipynb) (Whisper local).
 - **TTS (Text-to-Speech)** — synthétiser de la parole à partir de texte. Cœur des notebooks [01-1](01-Foundation/Audio-01-1-OpenAI-TTS-Intro-Python.ipynb) (OpenAI) et [01-5](01-Foundation/Audio-01-5-TTS-Local-ONNX-Python.ipynb) (Kokoro local).
-- **Voice cloning** — reproduire l'identité vocale d'un locuteur à partir d'un court échantillon, pour un narrateur cohérent. Notebook [02-2](02-Advanced/Audio-02-2-XTTS-Voice-Cloning-Python.ipynb) (XTTS v2).
+- **Voice cloning** — reproduire l'identité vocale d'un locuteur à partir d'un court échantillon, pour un narrateur cohérent. Notebook [02-2](02-Advanced/Audio-02-02-XTTS-Voice-Cloning-Python.ipynb) (XTTS v2).
 - **Singing voice conversion (SVC)** — remplacer le timbre d'un chant enregistré en préservant la mélodie, mesurée note par note. Notebook [02-12](02-Advanced/Audio-02-12-Conversion-Voix-Chantee-Python.ipynb) (RVC v2, CPU).
 - **LLM audio omni-modal** — un modèle unique qui écoute de l'audio (parole, mais aussi son non verbal) et répond en texte, dans le même tour de conversation qu'un chat textuel ; la génération Qwen3 sépare cette capacité de la transcription dédiée (Qwen3-ASR). Notebooks [02-13](02-Advanced/Audio-02-13-Dialogue-Audio-LLM-Python.ipynb) (Qwen2-Audio), [02-14](02-Advanced/Audio-02-14-Transcription-Audio-ASR-Python.ipynb) (Qwen3-ASR) et [02-15](02-Advanced/Audio-02-15-Comprehension-Audio-Omni-Modale-Python.ipynb) (Qwen3-Omni).
 - **Prosodie** — l'intonation, le rythme et l'émotion qui rendent une voix naturelle ; pilotable par tags expressifs, et mesurable objectivement par partition syllabique (notes effectives, recouvrement top-3, motifs répétés — [04-10, section 10](04-Applications/04-Audiobook/Audio-04-10-Annotation-Prosodique-Python.ipynb)). Notebooks [02-8](02-Advanced/Audio-02-8-Expressive-TTS-Python.ipynb), [04-10](04-Applications/04-Audiobook/Audio-04-10-Annotation-Prosodique-Python.ipynb) (tags + mesure) et [04-13](04-Applications/04-Audiobook/Audio-04-13-Audiobook-FishAudio-S2Pro-Python.ipynb) (FishAudio S2-Pro, 29 tags).
-- **Source separation** — isoler les composantes d'un mix (voix, batterie, basse...). Notebook [02-4](02-Advanced/Audio-02-4-Demucs-Source-Separation-Python.ipynb) (Demucs v4).
+- **Source separation** — isoler les composantes d'un mix (voix, batterie, basse...). Notebook [02-4](02-Advanced/Audio-02-04-Demucs-Source-Separation-Python.ipynb) (Demucs v4).
 - **Text-to-SFX (effets sonores)** — générer un effet sonore (impact, pluie, verre brisé) à partir d'une description, et le distinguer d'une musique par des descripteurs mesurés (flatness, centroïde, attaques). Notebook [02-10](02-Advanced/Audio-02-10-Effets-Sonores-Diffusion-Latente-Python.ipynb) (AudioLDM2).
 - **Spectrogramme / MFCC** — représentations temps-fréquence du signal audio, base de l'analyse. Notebook [01-3](01-Foundation/Audio-01-3-Basic-Audio-Operations-Python.ipynb).
 
@@ -296,11 +296,11 @@ Le fil rouge de cette série est la création d'un podcast généré par IA. Voi
 
 1. **01-Foundation** (TTS + STT) : [01-1](01-Foundation/Audio-01-1-OpenAI-TTS-Intro-Python.ipynb) et [01-5](01-Foundation/Audio-01-5-TTS-Local-ONNX-Python.ipynb) vous donnent les bases de la synthèse vocale. [01-2](01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb) et [01-4](01-Foundation/Audio-01-4-Whisper-Local-Python.ipynb) couvrent la reconnaissance vocale. À la fin de ce niveau, vous savez transformer du texte en audio et inversement.
 
-2. **02-Advanced** (voix + musique + effets) : [02-2](02-Advanced/Audio-02-2-XTTS-Voice-Cloning-Python.ipynb) clone une voix pour créer un narrateur cohérent. [02-3](02-Advanced/Audio-02-3-MusicGen-Generation-Python.ipynb) génère le jingle et le fond sonore. [02-4](02-Advanced/Audio-02-4-Demucs-Source-Separation-Python.ipynb) isole les pistes si besoin, et [02-8](02-Advanced/Audio-02-8-Expressive-TTS-Python.ipynb) ajoute de l'expressivité. Pour l'habillage, [02-10](02-Advanced/Audio-02-10-Effets-Sonores-Diffusion-Latente-Python.ipynb) peut fournir les effets sonores décrits par le texte.
+2. **02-Advanced** (voix + musique + effets) : [02-2](02-Advanced/Audio-02-02-XTTS-Voice-Cloning-Python.ipynb) clone une voix pour créer un narrateur cohérent. [02-3](02-Advanced/Audio-02-03-MusicGen-Generation-Python.ipynb) génère le jingle et le fond sonore. [02-4](02-Advanced/Audio-02-04-Demucs-Source-Separation-Python.ipynb) isole les pistes si besoin, et [02-8](02-Advanced/Audio-02-8-Expressive-TTS-Python.ipynb) ajoute de l'expressivité. Pour l'habillage, [02-10](02-Advanced/Audio-02-10-Effets-Sonores-Diffusion-Latente-Python.ipynb) peut fournir les effets sonores décrits par le texte.
 
 3. **03-Orchestration** (assemblage) : [03-1](03-Orchestration/Audio-03-1-Multi-Model-Audio-Comparison-Python.ipynb) compare les modèles pour choisir le meilleur STT/TTS selon le budget. [03-2](03-Orchestration/Audio-03-2-Audio-Pipeline-Orchestration-Python.ipynb) assemble le pipeline STT vers LLM vers TTS qui constitue le cœur du podcast automatisé. [03-4](03-Orchestration/Audio-03-4-TTS-Streaming-Local-Pipecat-Python.ipynb) mesure la brique TTS en local : débit et latence premier audio, sans dépendance cloud.
 
-4. **04-Applications** (production) : [04-1](04-Applications/Audio-04-1-Educational-Audio-Content-Python.ipynb) applique le pipeline à la narration de cours. [04-2](04-Applications/Audio-04-2-Transcription-Pipeline-Python.ipynb) gère la transcription batch pour les épisodes longs. [04-4](04-Applications/Audio-04-4-Audio-Video-Sync-Python.ipynb) synchronise avec la piste vidéo si le podcast a une composante visuelle.
+4. **04-Applications** (production) : [04-1](04-Applications/Audio-04-01-Educational-Audio-Content-Python.ipynb) applique le pipeline à la narration de cours. [04-2](04-Applications/Audio-04-02-Transcription-Pipeline-Python.ipynb) gère la transcription batch pour les épisodes longs. [04-4](04-Applications/Audio-04-04-Audio-Video-Sync-Python.ipynb) synchronise avec la piste vidéo si le podcast a une composante visuelle.
 
 Le schéma ci-dessous résume comment les niveaux s'articulent pour construire un podcast automatisé : de la synthèse et reconnaissance vocales one-shot (niveau 1) au pipeline STT→LLM→TTS assemblé puis déployé en production (niveaux 3-4), en passant par le clonage vocal et l'identité sonore (niveau 2).
 
