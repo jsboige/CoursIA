@@ -448,6 +448,12 @@ def main(argv=None):
     report["errors"] = errors
 
     baseline = load_baseline(args.baseline_path)
+    fragments = (BASELINE_FRAGMENTS if not args.baseline_path
+                 else Path(args.baseline_path).with_name("baseline_nb_nav_coverage.d"))
+    if baseline is None and fragments.is_dir():
+        print(f"error: baseline nav illisible : {args.baseline_path or BASELINE_PATH}",
+              file=sys.stderr)
+        return 2
     new_folders, new_notebooks = _new_deficit(report, baseline)
 
     if args.baseline:

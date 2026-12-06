@@ -393,7 +393,7 @@ def test_run_desactive_l_axe_sur_demande(tmp_path, monkeypatch):
 
 
 def test_registry_is_well_formed():
-    reg = load_registry()
+    reg = load_registry(REGISTRY)
     assert reg["cells"], "le registre est vide : l'organe ne verifie rien"
 
 
