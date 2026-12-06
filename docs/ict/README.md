@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-12-01
+> REFERENCE — vivante — dernière révision 2026-12-06
 
 # ICT — Index de la documentation de cadrage et de synthèse
 
