@@ -8,9 +8,10 @@ invariants :
 - un fichier dont le round-trip CSV n'est pas **byte-identique** est refuse,
   et le refus porte sur l'ensemble (`--apply` n'ecrit alors rien) ;
 - un orphelin n'est rattache que par une **preuve** : un renommage trouve
-  dans l'historique, ou l'unique carnet courant qui porte ses identifiants
-  de cellule (le `cell_id` est l'identifiant stable nbformat, il survit a un
-  deplacement) ; en cas d'ambiguite, rien n'est tranche.
+  dans l'historique seulement si aucun `cell_id` exploitable ne le contredit,
+  ou l'unique carnet courant qui porte tous ses identifiants de cellule (le
+  `cell_id` stable nbformat survit a un deplacement) ; en cas d'ambiguite ou
+  de correspondance partielle, rien n'est tranche.
 
 Couvre : renommage simple, renommage avec jumeau `_en`, refus sur un
 aller-retour non identique (CRLF), rattachement par l'historique, rattachement
@@ -310,8 +311,9 @@ def test_repair_refuse_l_ambiguite_d_une_decoupe(tmp_path):
     (repo / "nb" / "Book.ipynb").write_text(
         _notebook([("c1", "print('a')"), ("c2", "print('b')")]), encoding="utf-8"
     )
-    # Deux carnets distincts portent le meme identifiant de cellule : le
-    # carnet a ete decoupe, l'orphelin ne peut pas etre rattache a un seul.
+    # Deux carnets distincts portent chacun un identifiant : l'historique
+    # Git peut en apparence rattacher Book à Partie1 par similarite, mais
+    # la preuve cell_id montre que le carnet a ete decoupe.
     (repo / "nb" / "Partie1.ipynb").write_text(
         _notebook([("c1", "print('a')")]), encoding="utf-8"
     )
@@ -336,3 +338,40 @@ def test_repair_refuse_l_ambiguite_d_une_decoupe(tmp_path):
     assert report["attached_notebooks"] == 0
     assert report["remaining_rows"] == 2
     assert "decoupe" in report["unattached"][0]["cause"]
+
+
+def test_repair_refuse_renommage_historique_avec_ids_partiels(tmp_path):
+    """Un R071 git ne peut pas masquer la repartition reelle des cellules."""
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    _init_repo(repo)
+    (repo / "nb").mkdir()
+    (repo / "nb" / "Book.ipynb").write_text(
+        _notebook([(f"c{i}", f"print({i})") for i in range(1, 4)]),
+        encoding="utf-8",
+    )
+    csv_path = repo / "translations" / "demo" / "demo.csv"
+    _write_csv(
+        csv_path,
+        [HEADER] + [
+            ["nb/Book.ipynb", f"c{i}", "code", "fr", f"h{i}"]
+            for i in range(1, 4)
+        ],
+    )
+    _commit(repo, "base")
+    _git(repo, "mv", "nb/Book.ipynb", "nb/Partie1.ipynb")
+    (repo / "nb" / "Partie1.ipynb").write_text(
+        _notebook([(f"c{i}", f"print({i})") for i in range(1, 3)]),
+        encoding="utf-8",
+    )
+    (repo / "nb" / "Partie2.ipynb").write_text(
+        _notebook([("c3", "print(3)")]), encoding="utf-8"
+    )
+    _commit(repo, "decoupe avec similarite suffisante")
+
+    report = remap.run_repair(repo, "HEAD", "translations")
+    assert report["orphan_notebooks"] == 1
+    assert report["attached_notebooks"] == 0
+    assert report["remaining_rows"] == 3
+    assert "decoupe" in report["unattached"][0]["cause"]
+    assert csv_path.read_text(encoding="utf-8").count("nb/Book.ipynb") == 3

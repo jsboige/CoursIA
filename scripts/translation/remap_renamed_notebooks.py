@@ -356,29 +356,32 @@ def attach_by_cell_ids(
             cache[rel] = notebook_cell_ids(repo, rel)
 
     for orphan, ids in orphan_ids.items():
-        best: tuple[str, int] | None = None
-        runner_up = 0
-        for rel, cell_ids in cache.items():
-            overlap = len(ids & cell_ids)
-            if overlap == 0:
-                continue
-            if best is None or overlap > best[1]:
-                runner_up = best[1] if best else runner_up
-                best = (rel, overlap)
-            elif overlap > runner_up:
-                runner_up = overlap
-        if best is None:
+        exact = [
+            (rel, len(ids))
+            for rel, cell_ids in cache.items()
+            if ids and ids.issubset(cell_ids)
+        ]
+        if len(exact) == 1:
+            attached[orphan] = exact[0]
+            continue
+        if len(exact) > 1:
+            reasons[orphan] = (
+                "plusieurs carnets courants portent tous les identifiants de "
+                "cellule de ces lignes (rattachement ambigu)"
+            )
+            continue
+        partial = [rel for rel, cell_ids in cache.items() if ids & cell_ids]
+        if partial:
+            reasons[orphan] = (
+                "les identifiants de cellule se repartissent sur plusieurs "
+                "carnets ou ne sont portés que partiellement (decoupe de "
+                "carnet) -- " + ", ".join(partial)
+            )
+        else:
             reasons[orphan] = (
                 "aucun carnet courant ne porte les identifiants de cellule "
                 "de ces lignes (cellules editees ou carnet supprime)"
             )
-        elif runner_up == best[1]:
-            reasons[orphan] = (
-                f"les identifiants de cellule se repartissent sur au moins "
-                f"deux carnets (decoupe de carnet) -- {best[0]} et un autre"
-            )
-        else:
-            attached[orphan] = (best[0], best[1])
     return attached, reasons
 
 
@@ -497,32 +500,30 @@ def run_repair(repo: Path, head: str, translations_dir: str) -> dict:
     sources: dict[str, str] = {}
     unattached: list[dict] = []
     reasons: dict[str, str] = {}
-    for nb, count in sorted(orphans.items()):
-        new_path, cause = resolve_orphan(nb, history, files_head)
-        if new_path:
-            attached[nb] = new_path
-            sources[nb] = "renommage-historique"
-        else:
-            reasons[nb] = cause
 
-    # Seconde source : la preuve par identifiants de cellule (survit a un
-    # deplacement). Elle ne sert que pour les orphelins que l'historique
-    # n'a pas su rattacher.
-    still_orphan = {
-        nb: ids
-        for nb, ids in collect_orphan_cell_ids(
-            repo, head, translations_dir, files_head
-        ).items()
-        if nb not in attached
-    }
-    if still_orphan:
+    # La preuve stable par identifiants de cellule prime sur la similarite
+    # heuristique de l'historique Git : une decoupe peut sembler un renommage.
+    cell_ids = collect_orphan_cell_ids(repo, head, translations_dir, files_head)
+    if cell_ids:
         by_cells, cell_reasons = attach_by_cell_ids(
-            repo, head, still_orphan, files_head
+            repo, head, cell_ids, files_head
         )
         for nb, (rel, overlap) in by_cells.items():
             attached[nb] = rel
             sources[nb] = f"identifiants-de-cellule ({overlap} ids communs)"
         for nb, cause in cell_reasons.items():
+            reasons[nb] = cause
+
+    # L'historique reste un repli pour les anciennes lignes sans cell_id
+    # exploitable. Une ambiguite de decoupe ne peut jamais etre contournee.
+    for nb in sorted(orphans):
+        if nb in attached or nb in reasons:
+            continue
+        new_path, cause = resolve_orphan(nb, history, files_head)
+        if new_path:
+            attached[nb] = new_path
+            sources[nb] = "renommage-historique"
+        else:
             reasons[nb] = cause
 
     for nb, count in sorted(orphans.items()):
