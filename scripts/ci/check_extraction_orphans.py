@@ -155,6 +155,8 @@ NOTEBOOKS_RELATIVE_PREFIXES = ("scripts/notebook_tools/twin_pairs.d/",)
 # qui nomment un sous-arbre source qui doit le rester. Ce ne sont pas des
 # consommateurs vivants -- les exposer bloquerait tout deplacement.
 EXCLUDED_PREFIXES = ("scripts/tests/fixtures/",)
+# #30717 : registre des renommages en un fichier par deplacement.
+RENAME_LEDGER_DIR_PREFIX = "docs/reference/rename-ledger.d/"
 EXCLUDED_FILES = frozenset({
     "scripts/notebook_tools/move_subtree.py",
     "scripts/notebook_tools/tests/test_move_subtree.py",
@@ -323,6 +325,11 @@ def is_historical_record(path: str) -> bool:
     """
     name = posixpath.basename(path)
     if "rename-ledger" in name:
+        return True
+    # #30717 : le registre des renommages vit aussi en un fichier par
+    # deplacement sous `docs/reference/rename-ledger.d/` ; ces fichiers
+    # enregistrent PAR DEFINITION les anciens chemins, comme le fichier gele.
+    if path.startswith(RENAME_LEDGER_DIR_PREFIX):
         return True
     if path in REALLOCATION_PLANS:
         return True
@@ -642,6 +649,8 @@ def self_test() -> int:
     # registres d'historique : pas des consommateurs vivants
     if not is_historical_record("docs/reference/rename-ledger.tsv"):
         failures.append("rename-ledger non exclu (historique)")
+    if not is_historical_record("docs/reference/rename-ledger.d/2026-12-06-x.tsv"):
+        failures.append("rename-ledger.d non exclu (historique)")
     if not is_historical_record(
             "scripts/ci/tests/fixtures/list_closed_unmerged_prs_snapshot.json"):
         failures.append("snapshot fixtures non exclu (historique)")
