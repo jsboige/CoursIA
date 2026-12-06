@@ -75,8 +75,10 @@ def live_read_source_paths(registry_path: Path | None = None) -> list[str]:
     """
     path = Path(registry_path) if registry_path is not None else LIVE_READ_REGISTRY
     try:
-        data = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, ValueError) as exc:
+        from check_live_read_freshness import load_registry
+
+        data = load_registry(path)
+    except (ImportError, OSError, ValueError, RuntimeError) as exc:
         raise RuntimeError(f"registre live-read illisible : {path} ({exc})") from exc
     sources: list[str] = []
     for cell in data.get("cells", []):
