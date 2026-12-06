@@ -145,6 +145,12 @@ from coordination import plafond_epic
 # Provenance Git des tetes de PR (#21436) -- see scripts/pr_provenance.py.
 import pr_provenance
 
+# Registre des renommages : lecteur partage (#30717), gele + `rename-ledger.d/`.
+_NB_TOOLS = str(Path(__file__).resolve().parent / "notebook_tools")
+if _NB_TOOLS not in sys.path:
+    sys.path.insert(0, _NB_TOOLS)
+import rename_ledger_io  # noqa: E402
+
 # --- Couche de lecture : deux seaux, separes site par site (#17437) --------
 #
 # Le seau est PAR COMPTE : toutes les lanes sortent sous `jsboige` et vident le
@@ -1346,7 +1352,7 @@ def _claim_live_paths(ev: ClaimEvent) -> list[str] | None:
 # l'appelant et injectes (`pr_files`), comme `pr_states`. Sans injection,
 # l'univers est l'arbre local -- aucun verdict ne change.
 
-LEDGER_RELPATH = "docs/reference/rename-ledger.tsv"
+LEDGER_RELPATH = rename_ledger_io.FROZEN_RELPATH
 _RENAME_LEDGER_CACHE: dict[str, dict[str, str]] = {}
 
 
@@ -1360,7 +1366,8 @@ def _rename_ledger_map(repo_root: str | None = None) -> dict[str, str]:
     lisait un scope renomme comme MORT. Le registre est le seul temoin
     cense du deplacement : sans lui, un glob mort n'a pas de resolution.
 
-    TSV `ancien<TAB>nouveau<TAB>date<TAB>lane`, avec une ligne d'en-tete.
+    Lecteur PARTAGE `notebook_tools/rename_ledger_io.py` (#30717) : fichier
+    gele puis `rename-ledger.d/*.tsv`, TSV `ancien<TAB>nouveau<TAB>date<TAB>lane`.
     Lecture best-effort : registre absent ou illisible -> dict VIDE (aucune
     resolution, donc le fail-CLOSED reste).
     """
@@ -1370,17 +1377,10 @@ def _rename_ledger_map(repo_root: str | None = None) -> dict[str, str]:
         return cached
     mapping: dict[str, str] = {}
     try:
-        with open(os.path.join(root, LEDGER_RELPATH), "r",
-                  encoding="utf-8", errors="replace") as fh:
-            for line in fh:
-                cols = line.rstrip("\n").split("\t")
-                if len(cols) < 2:
-                    continue
-                old, new = cols[0].strip(), cols[1].strip()
-                if not old or not new or old == new or old == "ancien":
-                    continue
-                mapping[old] = new
-    except OSError:
+        for row in rename_ledger_io.iter_rows(root):
+            if row.ancien and row.nouveau and row.ancien != row.nouveau:
+                mapping[row.ancien] = row.nouveau
+    except (OSError, ValueError):
         mapping = {}
     _RENAME_LEDGER_CACHE[root] = mapping
     return mapping
