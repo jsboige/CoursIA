@@ -427,7 +427,7 @@ Comment savoir si un calcul physique représente bien le phénomène annoncé ? 
 
 Une solution analytique, une identité symbolique, une simulation et la reproduction d'un résultat publié apportent des contrôles différents -- apprendre à les distinguer fait partie du cours. Il n'y a pas de séquence unique imposée entre les branches : le public va de la Licence (Numérique, Jauge) à la Recherche (Chaînes), et le pont vers [Probas/Applications](MyIA.AI.Notebooks/Probas/Applications/README.md) -- marches de Pólya et intégrales de Watson -- relie fonctions de Green physiques et probabilistes.
 
-Python | [README détaillé](MyIA.AI.Notebooks/Physique/README.md)
+Python | [README détaillé](MyIA.AI.Notebooks/SciencesCalcul/Physique/README.md)
 
 ### CaseStudies -- Études de cas interdisciplinaires
 

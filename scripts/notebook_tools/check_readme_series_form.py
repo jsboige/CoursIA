@@ -16,6 +16,21 @@ première cellule est un numéro lettré, ou un lien lettré dans une colonne
 autre que la dernière. Compter toute ligne contenant un lien lettré
 signalait la forme conforme comme un défaut (9 fichiers sur 9, mesuré le
 2026-11-12 sur `origin/main`).
+
+**Mode recensement.** Sans `--paths`, l'organe inspecte toutes les séries de
+la référence de tête — `--head-ref origin/main` lit l'arbre du commit,
+l'absence de `--head-ref` lit le worktree. C'est ce mode qui rend le résidu
+mesurable : `--base-ref origin/main --head-ref origin/main` compte l'état
+courant sans rien sanctionner (delta vide par construction). Il était absent
+de cette docstring alors que le code le portait ; le bloc d'état du
+2026-11-15 de #3973 en a conclu qu'aucun détecteur n'existait et proposé de
+le réécrire, quatre jours après le merge de #25152.
+
+**Dossiers archivés.** Un `_archive/` est un contenu retiré du parcours par
+la convention du dépôt (`docs/reference/_archive-convention.md`) : il n'a pas
+de forme de série à respecter, et le compter comme non conforme ajoutait des
+findings de catégorie qui diluaient le résidu réel. L'organe l'écarte du
+recensement, du delta et de l'entrée `--paths`.
 """
 from __future__ import annotations
 
@@ -200,6 +215,11 @@ def _read_at(ref: str, rel: str) -> str | None:
     return proc.stdout if proc.returncode == 0 else None
 
 
+def _is_archived(folder: str) -> bool:
+    """Un dossier `_archive` est un contenu retiré : il n'a pas de forme de série."""
+    return "_archive" in folder.split("/")
+
+
 def _series_at(ref: str | None, worktree: bool = False) -> dict[str, dict]:
     if worktree:
         files = sorted(NOTEBOOKS.rglob("*.ipynb"))
@@ -210,6 +230,8 @@ def _series_at(ref: str | None, worktree: bool = False) -> dict[str, dict]:
         result = {}
         for folder, count in grouped.items():
             if count < 2 or not (ROOT / folder / "README.md").is_file():
+                continue
+            if _is_archived(folder):
                 continue
             p = ROOT / folder / "README.md"
             result[folder + "/README.md"] = inspect_text(folder + "/README.md", p.read_text(encoding="utf-8"))
@@ -223,7 +245,7 @@ def _series_at(ref: str | None, worktree: bool = False) -> dict[str, dict]:
             counts[folder] = counts.get(folder, 0) + 1
     result = {}
     for folder, count in counts.items():
-        if count >= 2 and folder + "/README.md" in paths:
+        if count >= 2 and folder + "/README.md" in paths and not _is_archived(folder):
             path = folder + "/README.md"
             text = _read_at(ref, path)
             result[path] = inspect_text(path, text or "")
@@ -295,7 +317,8 @@ def main(argv: list[str] | None = None) -> int:
                     folders = sorted({n.parent for n in p.rglob("*.ipynb")})
                     results.extend(inspect_text((folder / "README.md").relative_to(ROOT).as_posix(),
                                                 (folder / "README.md").read_text(encoding="utf-8") if (folder / "README.md").is_file() else "")
-                                   for folder in folders if len(list(folder.glob("*.ipynb"))) >= 2 and (folder / "README.md").is_file())
+                                   for folder in folders if len(list(folder.glob("*.ipynb"))) >= 2 and (folder / "README.md").is_file()
+                                   and not _is_archived(folder.relative_to(ROOT).as_posix()))
                 else:
                     results.append(inspect_text(p.relative_to(ROOT).as_posix(), p.read_text(encoding="utf-8")))
         else:
