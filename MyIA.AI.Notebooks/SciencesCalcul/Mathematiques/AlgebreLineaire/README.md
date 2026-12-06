@@ -1,7 +1,9 @@
 # Sous-série LINEAR — l'algèbre linéaire d'Axler en marches Lean
 
-Sous-série (11ᵉ, schéma canonique) de la série [SymbolicAI/Lean](../README.md), née de l'Epic
-Origami [#24838](https://github.com/jsboige/CoursIA/issues/24838) (Fille 3.1 : les marches `.lean`,
+Sous-série née dans la série [SymbolicAI/Lean](../../../SymbolicAI/Lean/README.md)
+(11ᵉ du schéma canonique) et hébergée depuis le délestage
+[#29533](https://github.com/jsboige/CoursIA/issues/29533) sous
+`SciencesCalcul/Mathematiques/AlgebreLineaire/`. Elle est née de l'Epic Origami [#24838](https://github.com/jsboige/CoursIA/issues/24838) (Fille 3.1 : les marches `.lean`,
 Fille 3.2 : les carnets) : le socle d'algèbre linéaire exigé par `Lean-12` (sensibilité) et
 `Lean-13` (Kochen-Specker/CHSH) — produits scalaires sur ℂ compris — avant que le capstone
 `Lean-11c-Escalier-Algebre-Lineaire.ipynb` ne referme l'ascension dans la série principale.

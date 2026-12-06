@@ -21362,7 +21362,7 @@
       ]
     },
     {
-      "group": "MyIA.AI.Notebooks/SymbolicAI/Lean/LINEAR",
+      "group": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire",
       "series": "SymbolicAI",
       "subseries": "Lean",
       "kernel_families": [

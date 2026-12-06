@@ -211,6 +211,11 @@ entrants** (fichiers de `main` qui citent le carnet, hors catalogue généré et
 | `LINEAR/LINEAR-01-Espaces-Vectoriels-Lean.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/` | l'algèbre linéaire devient calculable ; sujet : Espaces vectoriels et dimension finie : les marches d'Axler face a Mathlib | `linear_lean` | 5 | #29518 |
 | `LINEAR/LINEAR-02-Applications-Lineaires-Lean.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/` | l'algèbre linéaire devient calculable ; sujet : Applications lineaires : noyau, image, theoreme du rang | `linear_lean` | 5 | #29520 |
 
+> Etat mesure au 2026-12-04 (lane `myia-po-2025:CoursIA`) : la tranche LINEAR est livree --
+> deplacement `git mv` des carnets et du lac (blobs identiques), referents et surfaces de CI
+> reecrits, baseline `distinct_code_sorry` du lac `linear_lean` inchangee (4 avant, 4 apres,
+> `count_code_sorry.py --json`). La PR et sa discussion sont reliees sur #29533.
+
 ### `Noeuds` — 9 carnets
 
 | Carnet | Classe | Destination | Motif | Lac | Liens entrants | PRs bloquantes |
