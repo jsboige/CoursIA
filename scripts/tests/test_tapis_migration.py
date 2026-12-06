@@ -83,6 +83,27 @@ def test_migrer_seche_une_ligne_par_issue_ouverte(monkeypatch, capsys):
     assert "sechage : 2 marqueur(s) a poser" in sortie.err
 
 
+def test_migrer_relit_chaque_ligne_par_le_parseur(monkeypatch, capsys):
+    """R1 de la revue Hermes (#30601) : la ligne que `migrer` pose repasse par le
+    parseur de lecture, pas seulement par la forme generee. Un `forme_tampon` qui
+    deformerait la date serait vu avant la pose, pas au tirage suivant."""
+    relues: list[str] = []
+    # L'identite de module que `tapis_pose` tient vraiment est celle de
+    # `tapis_simple` (cf. l'alias `tp` ci-dessus) : c'est elle qu'il faut espionner.
+    vrai = ts.tapis_tampon._relire
+
+    def espion(ligne, lane, **reste):
+        relues.append(ligne)
+        return vrai(ligne, lane, **reste)
+
+    monkeypatch.setattr(ts.tapis_tampon, "_relire", espion)
+    poses: list = []
+    _migration(monkeypatch, {7: {"prochain": "2099-12-31"}}, [7], poses=poses)
+    assert ts.main(_migrer_argv("--poser")) == 0 and len(poses) == 1
+    assert relues == [poses[0][1]]
+    capsys.readouterr()
+
+
 def test_migrer_un_motif_donne_remplace_celui_de_la_migration(monkeypatch, capsys):
     _migration(monkeypatch, {7: {"prochain": "2099-12-31"}}, [7])
     assert ts.main(_migrer_argv("--motif", "attente d'un arbitrage")) == 0
@@ -209,7 +230,7 @@ def test_effacer_decision_gh_efface_les_champs_de_l_item(monkeypatch):
             return {"repository": {"issue": {"projectItems": {"nodes": [
                 {"id": "PVTI_autre", "project": {"number": 72}},
                 {"id": "PVTI_73", "project": {"number": 73}}]}}}}
-        return {}
+        return {"clearProjectV2ItemFieldValue": {"projectV2Item": {"id": "PVTI_73"}}}
 
     monkeypatch.setattr(ts, "_graphql", faux)
     champs = {ts.CHAMP_PROCHAIN: "F_DATE", ts.CHAMP_CADENCE: "F_CAD",
@@ -219,6 +240,23 @@ def test_effacer_decision_gh_efface_les_champs_de_l_item(monkeypatch):
     mutations = [v for q, v in appels if q.startswith("mutation")]
     assert [m["f"] for m in mutations] == ["F_DATE", "F_CAD"]
     assert all(m["i"] == "PVTI_73" and m["p"] == "PVT_x" for m in mutations)
+
+
+def test_effacer_decision_gh_exige_une_reponse_de_mutation(monkeypatch):
+    """R2 de la revue Hermes (#30601) : un `clearProjectV2ItemFieldValue` qui ne
+    rend pas l'item vise n'a rien efface -- l'appelant doit le dire, jamais
+    afficher « Project vide » sur la foi de l'envoi."""
+
+    def faux(requete: str, variables: dict) -> dict:
+        if "projectItems" in requete:
+            return {"repository": {"issue": {"projectItems": {"nodes": [
+                {"id": "PVTI_73", "project": {"number": 73}}]}}}}
+        return {}
+
+    monkeypatch.setattr(ts, "_graphql", faux)
+    with pytest.raises(ValueError, match="n'est pas confirme efface"):
+        tp.effacer_decision_gh(ts, "PVT_x", {ts.CHAMP_PROCHAIN: "F_DATE"}, 73, 7,
+                               {"prochain": "2099-12-31"})
 
 
 def test_effacer_decision_gh_dit_quand_l_issue_n_est_pas_du_projet(monkeypatch):
