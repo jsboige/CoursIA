@@ -51,6 +51,9 @@
       "IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15g-EmpiricalHuangExploitation-Python.ipynb",
       "IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15h-Bridge1bis-AsymmetricFamily-CSharp.ipynb"
     ],
+    "InformationCalcul/Complexity": [
+      "InformationCalcul/Complexity/Complexity-03i-ExposantLogarithmique-Fourier-CSharp.ipynb"
+    ],
     "InformationCalcul/Compression/Compression_lean": [
       "InformationCalcul/Compression/Compression_lean/Compression-06b-MDLKolmogorov-Lean.ipynb"
     ],
@@ -174,7 +177,6 @@
       "GameTheory/GameTheory-14c-Jeux-Spatiaux-Cooperation-Python.ipynb",
       "GameTheory/GameTheory-15-CooperativeGames-CSharp.ipynb",
       "GameTheory/GameTheory-17-MultiAgent-RL-CSharp.ipynb",
-      "GameTheory/GameTheory-17c-Lean-Lemons-Certificat-Lean.ipynb",
       "GameTheory/GameTheory-18c-Humour-Banc-Python.ipynb"
     ],
     "GenAI/Integrations-DotNet/Aspire": [
@@ -327,13 +329,13 @@
   },
   "instrument": "2026-11-02.1",
   "provenance": {
-    "behind_origin_main": 0,
-    "branch": "feature/24224-nav-coverage-cablage",
-    "dirty": false,
-    "head": "29eafba8f795b424507644c9b384c77cf376f2e1",
+    "behind_origin_main": 104,
+    "branch": "local-27119",
+    "dirty": true,
+    "head": "ebcbefbe442f3e3716507be79f75c5981215e6f3",
     "instrument": "2026-11-02.1",
     "non_main": true,
-    "origin_main": "a8fb65e3e04bd1480b31dc4a42a65a8de033717f",
-    "written_at": "2026-12-01T00:37:42Z"
+    "origin_main": "f2da6d956b59095a79972f2158f5930de92addbd",
+    "written_at": "2026-12-01T19:33:21Z"
   }
 }
