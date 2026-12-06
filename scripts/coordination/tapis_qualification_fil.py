@@ -21,7 +21,36 @@ from datetime import UTC, datetime
 #: sont deja decidees ici, en plus fin (override, scopes disjoints, etat de
 #: la PR qui porte le DELIVERED -- mesuré : 14 tests de la grammaire
 #: DELIVERED s'appuient sur ce comportement).
+#:
+#: PAUSE depend elle aussi d'une autre cible (l'issue ou la PR que cite
+#: `attend: #N`) : son etat se lit dans le cache frais du tirage, ou il est
+#: INCONNU -- et l'inconnu n'est pas une levee (#30613).
 CODES_QUALIFICATION = ("HORSFLOTTE", "LABEL", "GEL", "PAUSE")
+
+#: La fin du motif quand la porte n'a pas pu mesurer l'etat de la cible.
+INCONNU = (" ; etat de la cible inconnu a cette porte (aucune lecture fraiche "
+           "du tirage) : la pause tient jusqu'a un marqueur posterieur ; son "
+           "etat se mesure au tirage suivant (#30613)")
+
+
+def _cibles_ouvertes(cites: set[int], connus: set[int] | None) -> list[dict]:
+    """Les cibles d'une pause que la lecture doit voir comme OUVERTES (#30613).
+
+    Une pause se leve quand sa cible est fermee. Cette porte lit l'issue
+    seule : sans les numeros encore ouverts, toute cible paraissait fermee,
+    et une pause sur une PR ouverte etait toujours jugee levee. Les cibles
+    sont rendues a l'organe sous forme de numeros nus -- ni titre ni corps :
+    elles ne citent rien, donc ne decident ni MERGEE ni COUVERTE.
+
+    `connus` : les numeros encore ouverts d'une lecture fraiche du tirage.
+    Une cible qui n'y figure pas est fermee : la pause est levee. `None` :
+    la porte ne sait pas -- et ce qu'elle ne sait pas n'est pas une levee
+    (fail-CLOSED) ; l'organe garde sa portee, une pause numerotee ne retient
+    que la lane qui l'a posee.
+    """
+    if connus is not None:
+        cites &= connus
+    return [{"number": n} for n in sorted(cites)]
 
 
 def qualification_grain(payload: dict, my_lane: str,
@@ -40,10 +69,18 @@ def qualification_grain(payload: dict, my_lane: str,
     (`gh issue view --json comments` ou REST pagine), la decision se prend
     dessus.
 
+    **L'etat des cibles d'une pause** (#30613) se lit dans la lecture fraiche
+    que le tirage vient de faire sur cette machine (`gh_prs_cache`) : un
+    fichier local, jamais le reseau. Sans elle, la pause tient et le motif
+    le dit.
+
     C'est ce qui rend la qualification **incontournable** avant l'action : un
     grain ecarte par la qualification ne peut etre ni reclame ni edite.
     """
-    from coordination import gh_bulk, tapis_rapide  # import tardif : pas de cycle
+    # import tardif : pas de cycle
+    from coordination import gh_bulk, gh_prs_cache, tapis_attente, tapis_rapide
+    from coordination.tapis_marqueurs import evenements
+    from coordination.tapis_visites import evenements_info
     numero = payload.get("number")
     if numero is None:
         return None
@@ -59,10 +96,19 @@ def qualification_grain(payload: dict, my_lane: str,
           "created_at": payload.get("createdAt") or "",
           "labels": labels, "comments_total": len(commentaires),
           "comments": commentaires}
-    lec = gh_bulk.Lecture(issues=[it], prs=[], citations={},
-                           lu_a=moment.isoformat(), secondes=0.0, appels=0)
+    evts = sorted(evenements(commentaires) + evenements_info(commentaires),
+                  key=lambda e: e.quand)
+    cites = set(tapis_attente.cibles(evts)) - {int(numero)}
+    # La lecture du cache ne se paie que pour une pause numerotee.
+    connus = gh_prs_cache.ouverts_du_cache() if cites else None
+    lec = gh_bulk.Lecture(
+        issues=[it], prs=_cibles_ouvertes(cites, connus),
+        citations={}, lu_a=moment.isoformat(), secondes=0.0, appels=0)
     etats = tapis_rapide.etats(lec, my_lane, moment, 45)
     e = etats[0] if etats else None
-    if e is not None and e.ecart and e.ecart in CODES_QUALIFICATION:
-        return e.ecart, e.motif
-    return None
+    if e is None or not e.ecart or e.ecart not in CODES_QUALIFICATION:
+        return None
+    motif = e.motif
+    if e.ecart == "PAUSE" and cites and connus is None:
+        motif += INCONNU
+    return e.ecart, motif

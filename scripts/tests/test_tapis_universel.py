@@ -222,6 +222,25 @@ def test_le_rapport_porte_l_etat_et_l_action():
     assert "consolidation" in epic["action"]
 
 
+def test_un_grain_couvert_par_ma_pr_ne_se_sert_pas_comme_un_grain_neuf():
+    """La note de couverture change l'ACTION, pas seulement le decor.
+
+    `tapis_preuves.note_couverture` disait deja « votre PR #N la cite », mais
+    le rapport lachait la note et gardait « a claimer puis servir » : la lane
+    re-claimait un grain deja livre (friction du 05/12, #29786 / #30412).
+    """
+    metas = [gh_selection.metadonnee(_noeud(7))]
+    etats_ = tu.etats_leger(metas, {}, NOW)
+    etats_[0].notes.append("votre PR #30412 la cite : portez-la au merge")
+    file = tu.rotation_universelle(etats_, LANE, NOW, 8)
+    r = tu.rapport(etats_, file, LANE, NOW, {"issues": 1, "secondes": 1.0},
+                   provenance=tur.QUALIFIE)
+    g = r["grains"][0]
+    assert g["notes"] == ["votre PR #30412 la cite : portez-la au merge"]
+    assert "#30412" in g["action"] and "porter au merge" in g["action"]
+    assert "claimer" not in g["action"], g["action"]
+
+
 def test_l_entree_universelle_annonce_des_metadonnees_seules(monkeypatch, capsys):
     """L'ACTION PUBLIQUE de l'entree universelle ne dit pas « deja qualifie ».
 
