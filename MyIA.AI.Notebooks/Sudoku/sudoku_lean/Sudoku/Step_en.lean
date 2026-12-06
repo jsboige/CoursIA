@@ -297,6 +297,8 @@ theorem witness_place_fin_two_not_justified :
     refine ⟨⟨?_, ?_⟩, ?_⟩
     · intro s hs
       obtain rfl : s = Finset.univ := by simpa using hs
+      -- The two `univ` memberships are not used here: for the identity, `heq` is already
+      -- the expected equality `c = c'`.
       intro c c' _ _ heq
       exact heq
     · intro c v hv
