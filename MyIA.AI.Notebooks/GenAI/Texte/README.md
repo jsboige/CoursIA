@@ -2,9 +2,9 @@
 
 <!-- CATALOG-STATUS
 series: GenAI-Texte
-pedagogical_count: 58
-breakdown: Texte=58
-maturity: BETA=50, ALPHA=4, DRAFT=4
+pedagogical_count: 60
+breakdown: Texte=60
+maturity: BETA=51, DRAFT=5, ALPHA=4
 -->
 
 [← Documentation GenAI](../README.md) | [↑ ..](../README.md) | [→ Semantic Kernel](../SemanticKernel/README.md)
