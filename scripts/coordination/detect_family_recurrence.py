@@ -58,14 +58,14 @@ Organ-first
 This detector does NOT re-implement the family's semantics:
 
   - the classification of a family/container comes from
-    ``scripts/issue_containers.py`` (``looks_container``), the shared predicate
+    ``scripts/coordination/issue_containers.py`` (``looks_container``), the shared predicate
     that ``candidate_delivered.py`` and ``verifier_cleanup.py`` also use -- the
     module states its own contract: "The predicate lives in ONE module so the
     two organs cannot drift";
   - the inventory of "what is an organ of this repository" is read from the
     repository itself (``scripts/**/*.py``), not from a hand-written list;
   - the title-equality family (burst duplicates) is NOT re-implemented: it
-    belongs to ``scripts/detect_duplicate_issues.py`` (exact title, 60 s
+    belongs to ``scripts/coordination/detect_duplicate_issues.py`` (exact title, 60 s
     window). What that organ deliberately does NOT do -- compare bodies, or
     catch a recurrence days later under a neighbouring title -- is what this
     detector adds.
@@ -75,16 +75,16 @@ Usage
 ::
 
     # Scan the open pool (default 400 issues) and report the families:
-    python scripts/detect_family_recurrence.py
+    python scripts/coordination/detect_family_recurrence.py
 
     # Only the issues created in the last 7 days (default 14):
-    python scripts/detect_family_recurrence.py --window-days 7
+    python scripts/coordination/detect_family_recurrence.py --window-days 7
 
     # Offline, on a captured pool (used by the tests):
-    python scripts/detect_family_recurrence.py --from-file pool.json
+    python scripts/coordination/detect_family_recurrence.py --from-file pool.json
 
     # Self-test: the known positive control must be found, else exit 2:
-    python scripts/detect_family_recurrence.py --self-test
+    python scripts/coordination/detect_family_recurrence.py --self-test
 
 Exit codes:
   0 -- no recurrence found, OR the self-test passed.
@@ -104,8 +104,11 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
+# #13737 tranche 4 : reloge d'un niveau plus bas -- la racine du depot est
+# deux niveaux plus haut, et `issue_containers` est le voisin.
+REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT / "scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from issue_containers import looks_container  # noqa: E402  (shared predicate)
 
