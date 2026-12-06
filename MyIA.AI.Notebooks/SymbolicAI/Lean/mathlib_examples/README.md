@@ -29,6 +29,7 @@ projets plus ambitieux (`calibration_lean`, `JeuDeLaVie/conway_lean`, `sensitivi
 | [`MathLibExamples/LinearAlgebra.lean`](MathLibExamples/LinearAlgebra.lean) | [`MathLibExamples/LinearAlgebra_en.lean`](MathLibExamples/LinearAlgebra_en.lean) | 0 | La marche Axler — algèbre linéaire exécutable, paliers successifs |
 | [`MathLibExamples/CartierMiller.lean`](MathLibExamples/CartierMiller.lean) | [`MathLibExamples/CartierMiller_en.lean`](MathLibExamples/CartierMiller_en.lean) | 0 | Certificat de télescopage, identité préfixe et identité du point de quart sous une récurrence locale ; base `j = 1728` via `WeierstrassCurve` |
 | [`MathLibExamples/CartierMillerCoefficients.lean`](MathLibExamples/CartierMillerCoefficients.lean) | [`MathLibExamples/CartierMillerCoefficients_en.lean`](MathLibExamples/CartierMillerCoefficients_en.lean) | 0 | La suite binomiale du point de quart et sa récurrence à tout indice ; congruence en `ZMod p` pour tout premier `p ≡ 1 (mod 4)` |
+| [`MathLibExamples/CartierMillerQuarterPoint.lean`](MathLibExamples/CartierMillerQuarterPoint.lean) | [`MathLibExamples/CartierMillerQuarterPoint_en.lean`](MathLibExamples/CartierMillerQuarterPoint_en.lean) | 0 | Le facteur `8⁻ⁿ` entre les deux énoncés du point de quart : `a_n · 8ⁿ = C(2n,n)`, l'équivalence sous `τ ≡ C(2n,n)`, et le contre-exemple chiffré `p = 97`, `n = 24` |
 
 ## Après le jeu : un premier module
 
@@ -52,7 +53,7 @@ lake ni remplacer le parcours d'installation du jeu.
 
 ## La couche Cartier–Miller
 
-Une paire de modules prolonge la série sur un même objet, le point de quart
+Trois modules prolongent la série sur un même objet, le point de quart
 d'une courbe elliptique. Ils se lisent dans cet ordre.
 
 [`CartierMiller.lean`](MathLibExamples/CartierMiller.lean) déduit l'identité
@@ -64,6 +65,12 @@ construit ensuite la suite binomiale elle-même et prouve sa récurrence à tout
 indice, dans un corps où `8` est inversible. Les identités deviennent alors des
 théorèmes sur cette suite explicite, et la congruence du point de quart vaut en
 `ZMod p` pour tout premier `p ≡ 1 (mod 4)`.
+[`CartierMillerQuarterPoint.lean`](MathLibExamples/CartierMillerQuarterPoint.lean)
+isole enfin le seul terme qui sépare cette suite du coefficient central :
+`a_n · 8ⁿ = C(2n,n)`. Sous la congruence corrigée `τ ≡ C(2n,n)`, l'énoncé du
+manuscrit `τ ≡ a_n` équivaut à `8ⁿ ≡ 1` ou `C(2n,n) ≡ 0`. Son exemple chiffré
+(`p = 97`, `n = 24`) en est le contre-exemple le plus net : `8²⁴ ≡ -1` et
+`C(48,24) ≡ 18`, donc `a_24 ≡ 79 ≡ -18` — aucun `τ` ne porte les deux résidus.
 
 Ce que la couche **ne** prouve pas, et qu'il ne faut pas y lire : l'identification
 de la somme des coefficients à l'évaluation de Cartier–Miller, l'égalité de `a_n`
@@ -75,9 +82,10 @@ l'exécution, il ne les prouve pas.
 
 ```sh
 lake build MathLibExamples.CartierMillerCoefficients MathLibExamples.CartierMillerCoefficients_en
+lake build MathLibExamples.CartierMillerQuarterPoint MathLibExamples.CartierMillerQuarterPoint_en
 ```
 
-Les deux cibles importent Mathlib, comme `Basic.lean`.
+Les quatre cibles importent Mathlib, comme `Basic.lean`.
 
 ## Résultats clés
 
