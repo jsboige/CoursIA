@@ -49,9 +49,9 @@ regex for ``[CLAIMED]`` lives in this file.
 
 ## Run locally
 
-    python scripts/lane_claim_epic_wide.py --dry-run       # log only
-    python scripts/lane_claim_epic_wide.py                 # apply (CI)
-    python scripts/lane_claim_epic_wide.py --json          # verdict JSON
+    python scripts/coordination/lane_claim_epic_wide.py --dry-run       # log only
+    python scripts/coordination/lane_claim_epic_wide.py                 # apply (CI)
+    python scripts/coordination/lane_claim_epic_wide.py --json          # verdict JSON
 
 Exit code is ALWAYS 0 (advisory) except 2 on caller error: the actionable
 payload is the label set, never the green conclusion (same contract as
@@ -69,6 +69,8 @@ from pathlib import Path
 from typing import Callable, Iterable
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+# #13737 tranche 4 : `check_lane_claim` reste a la racine de scripts/.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import check_lane_claim as clc  # noqa: E402
 

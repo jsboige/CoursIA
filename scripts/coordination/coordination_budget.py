@@ -40,6 +40,11 @@ import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+# #13737 tranche 4 : le module est reloge dans scripts/coordination/ -- les
+# lecteurs partages (`grain_tag`, `variation_light_cap`) restent a la racine
+# de scripts/.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
 # Shared readers -- never re-implement the tag or the requalification, or the
 # two views drift (the exact bug grain_tag.py was extracted to fix, #9485).
 from grain_tag import parse_grain_tag  # noqa: E402
