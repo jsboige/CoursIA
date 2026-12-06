@@ -516,6 +516,11 @@ def scan_notebook(nb_path: Path, base_ref: str, head_ref: str | None = None,
             "stats": {
                 "base_total_bytes": 0,
                 "head_total_bytes": sum(head_agg.values()),
+                # La branche « carnet nouveau » doit respecter le meme contrat
+                # de cles que la branche normale : l'affichage texte lit
+                # `base_mime_families` inchange (KeyError #30598). La base
+                # n'ayant aucune sortie, la famille y est vide.
+                "base_mime_families": [],
                 "head_mime_families": sorted(head_agg),
                 "threshold": threshold,
                 "min_base_bytes": min_base,
@@ -678,12 +683,13 @@ def main(argv: list[str] | None = None) -> int:
         if result.get("new_file"):
             print("[NEW FILE] absent a la base -> exempt "
                   "(rien a perdre, tout est ajout ; #11656).")
-        print(f"[STATS]    total base={st['base_total_bytes']}B "
-              f"head={st['head_total_bytes']}B | "
-              f"families base={st['base_mime_families']} "
-              f"head={st['head_mime_families']} | "
-              f"seuil={st['threshold']} min_base={st['min_base_bytes']}B | "
-              f"findings={st['findings_count']}")
+        print(f"[STATS]    total base={st.get('base_total_bytes', 0)}B "
+              f"head={st.get('head_total_bytes', 0)}B | "
+              f"families base={st.get('base_mime_families', [])} "
+              f"head={st.get('head_mime_families', [])} | "
+              f"seuil={st.get('threshold')} "
+              f"min_base={st.get('min_base_bytes')}B | "
+              f"findings={st.get('findings_count', 0)}")
         if fins:
             print("\n[FINDINGS]")
             for f in fins:
