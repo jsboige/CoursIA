@@ -205,11 +205,6 @@ NOTEBOOKS_HORS_PERIMETRE = {
     "docker-configurations/notebook-runner/witness/witness-net-powershell.ipynb",
     "docker-configurations/notebook-runner/witness/witness-rust.ipynb",
     "docker-configurations/notebook-runner/witness/witness-lean4.ipynb",
-    # Source du demonstrateur « Agent d'artiste » (#29900) : le livrable de
-    # l'aperçu est le HTML autonome demos/agent-artiste/agent-artiste-demo.html,
-    # ouvert en local (MODE-EMPLOI.md du dossier) ; le carnet n'est qu'une
-    # vue du code pour qui la demande, pas une page du site pedagogique.
-    "demos/agent-artiste/agent-artiste-demo.ipynb",
 }
 
 # Sous-arbres `docs/` dont les `*.md` non-README sont rendus en HTML par
