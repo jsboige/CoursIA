@@ -57,8 +57,12 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
-# Langues cibles du CSV de traductions (meme jeu que T1, cf. extract_cells_to_csv).
-TARGET_LANGS = ("en", "es", "ar", "fa", "zh", "ru", "pt")
+# Langues cibles du CSV de traductions : **source unique de verite**
+# (`check_perimeter.TARGET_LANGS`, #10109). Le litteral des 7 langues est
+# interdit hors de cette source -- garde `test_no_universe_literal_in_scripts`.
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+from check_perimeter import TARGET_LANGS  # noqa: E402  -- single source of truth
 
 # Un jumeau de traduction est le carnet source suivi de `_<lang>.ipynb`.
 TWIN_RE = re.compile(r"^(?P<stem>.+)_(?P<lang>[a-z]{2})\.ipynb$")
