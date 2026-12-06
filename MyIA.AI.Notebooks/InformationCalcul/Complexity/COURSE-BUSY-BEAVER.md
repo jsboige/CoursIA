@@ -394,7 +394,7 @@ moitié « vérifier » est retirée pour BB (la borne, ci-dessous).
 building block of Spartan logic gates. », puis, en tête d'une liste : « In Spartan logic
 (Rendell 2000, Goucher 2014), eaters serve as: » — suivie de « Signal sinks at gate outputs »,
 « Boundary stabilisers in metapixel construction », « Absorbers at wire terminations ». Il l'est
-aussi dans `GOL-01-Regles-Vie-Lean`, dont une annexe s'intitule « ### Annexe B — Spartan logic +
+aussi dans `GOL-01-Regles-Vie-Lean-Python`, dont une annexe s'intitule « ### Annexe B — Spartan logic +
 flux de gliders = logique constructive », et dans `scripts/hashlife/k_trajectory.py`, qui nomme
 un « Spartan computronium » comme corpus d'une tranche suivante. En revanche, **`GOL-04` ne
 prononce pas le mot** : le vocabulaire de l'échelle des témoins y est « quasi-particule »,
@@ -458,7 +458,7 @@ Independent of Set Theory*, arXiv:1605.04343v1 (13 mai 2016), lu dans la copie a
 
 **Jeu de la Vie** — lus sur `origin/main` au commit de rédaction :
 `MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-04-Canons.ipynb`,
-`…/GOL-01-Regles-Vie-Lean.ipynb`, `…/conway_lean/Conway/Life/Computation_en.lean`,
+`…/GOL-01-Regles-Vie-Lean-Python.ipynb`, `…/conway_lean/Conway/Life/Computation_en.lean`,
 `scripts/hashlife/k_trajectory.py`.
 
 **Autre programme** — pièces du programme NF citées au §5 : voir
