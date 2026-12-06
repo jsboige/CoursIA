@@ -177,14 +177,6 @@
       "GameTheory/GameTheory-17c-Lean-Lemons-Certificat-Lean.ipynb",
       "GameTheory/GameTheory-18c-Humour-Banc-Python.ipynb"
     ],
-    "GenAI/Audio/02-Advanced": [
-      "GenAI/Audio/02-Advanced/Audio-02-7-Generation-Chanson-Complete-Python.ipynb"
-    ],
-    "GenAI/Audio/04-Applications": [
-      "GenAI/Audio/04-Applications/Audio-04-15-MERT2-Music-Understanding-Python.ipynb",
-      "GenAI/Audio/04-Applications/Audio-04-20-Separation-Avancee-Qualite-Python.ipynb",
-      "GenAI/Audio/04-Applications/04-8-Lecture-Analytique.ipynb"
-    ],
     "GenAI/Integrations-DotNet/Aspire": [
       "GenAI/Integrations-DotNet/Aspire/01-Aspire-Orchestration-GenAi.ipynb",
       "GenAI/Integrations-DotNet/Aspire/05-Aspire-Tests-Integration.ipynb",

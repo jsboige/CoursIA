@@ -23,11 +23,14 @@ un dispatch, un commentaire. Une issue nommee souvent sans avancer reste donc
 en tete. Les PR ouvertes qui la visent sont rendues a cote de chaque grain
 (``prs_ouvertes``) : servir l'issue peut vouloir dire relire celle-la.
 
-Seule retenue : le tampon d'avancement, la date de reprise explicite du
-Project des decisions (``planifier``). Il ne donne aucune priorite. Deux
-exclusions, par label : ``candidate-delivered`` (l'urne de cloture, rendue a
-part) et ``pause``. Les EPIC sont rendus dans une liste a part,
-``conteneurs`` : leur tour venu, le coordinateur leur decoupe une issue fille.
+Seule retenue : le tampon d'avancement, la date de reprise explicite. Depuis
+#29540 (T2), c'est le **tampon public** ``[TAMPON]``, en commentaire de l'issue
+(``tapis_tampon.py``), pose par les trois sieges de coordination ; il prevaut
+sur la date du Project des decisions (``planifier``), qui n'est plus l'etat du
+tapis. Il ne donne aucune priorite. Deux exclusions, par label :
+``candidate-delivered`` (l'urne de cloture, rendue a part) et ``pause``. Les
+EPIC sont rendus dans une liste a part, ``conteneurs`` : leur tour venu, le
+coordinateur leur decoupe une issue fille.
 
 L'historique des PR fusionnees vit dans ``store_dir()/historique.json`` : une
 remontee unique (les PR creees jusqu'a la plus vieille issue ouverte, par pages
@@ -58,6 +61,11 @@ try:
     import service_effectif
 except ImportError:  # importe en paquet : coordination.tapis_simple
     from coordination import service_effectif
+
+try:
+    import tapis_tampon
+except ImportError:  # importe en paquet : coordination.tapis_simple
+    from coordination import tapis_tampon
 
 DEPOT = "jsboige/CoursIA"
 LABELS_URNE = {"candidate-delivered"}
@@ -658,6 +666,10 @@ def texte(r: dict) -> str:
               (f"Monoculture {mono['heures']} h : {mono['fusions']} PR effectives fusionnees ; "
                f"en tete : {top}."),
               ""]
+    # Le journal du tampon public : un tampon ecarte n'est jamais silencieux.
+    for j in (r.get("tampons") or {}).get("journal") or ():
+        lignes.append(f"Tampon #{j['numero']} -- {j['verdict']} (lane {j['lane'] or '?'}, "
+                      f"{j['quand'] or '?'}) : {j['motif']}")
     for titre, liste in (("Grains (files des workers)", r["grains"]),
                          ("Conteneurs a decouper (coordinateur)", r["conteneurs"])):
         lignes.append(titre + " :")
@@ -763,14 +775,23 @@ def main(argv: list[str] | None = None) -> int:
               f"{len(etat['par_issue'])} issues visees ; panne : {etat['erreur'] or 'aucune'}.")
         return 0 if not etat["erreur"] else 1
     cible = projet_cible()
-    decisions: dict[int, dict] | None = {}
+    decisions: dict[int, dict] = {}
     etat_dec = "aucun Project configure"
     if cible:
-        decisions = lire_decisions_gh(*cible)
-        etat_dec = (f"{cible[0]}/{cible[1]}" if decisions is not None
+        projet_dec = lire_decisions_gh(*cible)
+        decisions = projet_dec or {}
+        etat_dec = (f"{cible[0]}/{cible[1]}" if projet_dec is not None
                     else f"{cible[0]}/{cible[1]} ILLISIBLE (tirage degrade, sans decisions)")
-    r = tirer(args.n, issues, store_dir(), lire_page_gh, args.conteneurs, decisions or {},
+    # Le tampon public (#29540, T2) fait foi sur le Project : c'est le seul etat
+    # que les trois sieges de coordination peuvent poser ET lire.
+    tampons, journal = tapis_tampon.decisions_gh(issues, store_dir() / "tampons.json")
+    decisions = {**decisions, **tampons}
+    if tampons or journal:
+        etat_dec += (f" ; {len(tampons)} tampon(s) [TAMPON], "
+                     f"{sum(1 for j in journal if j['verdict'] != 'lu')} ecarte(s)")
+    r = tirer(args.n, issues, store_dir(), lire_page_gh, args.conteneurs, decisions,
               etat_dec, prs_ouvertes=lister_prs_ouvertes_gh(), pages_max=args.pages_max)
+    r["tampons"] = {"lus": len(tampons), "journal": journal}
     print(json.dumps(r, ensure_ascii=False, indent=1) if args.json else texte(r))
     return 0
 
