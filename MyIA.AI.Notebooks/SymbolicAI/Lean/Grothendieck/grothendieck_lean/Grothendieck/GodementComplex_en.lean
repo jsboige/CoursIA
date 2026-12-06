@@ -578,4 +578,40 @@ so that the restricted uniqueness can be applied to an element that
 **descent on stalks**, not an algebraic difficulty.
 -/
 
+/-!
+### Part 106 — the units square is cartesian: the degree `1` stage arrow is a
+monomorphism
+
+Part 104 established the **fibre bijection** of the units square open by open,
+and Part 105 its compatibility with restriction. What was missing was the
+passage to the **global cartesian square** in the category of presheaves. Part
+106 provides it through the joint reflection of limits by the evaluation
+functors (`evaluationJointlyReflectsLimits`): a square of presheaves is a
+pullback as soon as each of its components, open by open, is one. The
+composition of the pointwise lifts into a morphism of presheaves is therefore
+not to be constructed by hand — joint reflection produces it, and the
+compatibility with restriction of Part 105 is not required for this step.
+
+The pointwise ingredient is Part 104, nothing more: at a fixed `U`, every
+section `z` of `C⁰X₁(U)` whose image by `C⁰f` is the unit of a section `y` of
+`X₂(U)` lifts **uniquely** to a section `x` of `X₁(U)`. The additivity of the
+lift — which Part 104 does not state — follows from that uniqueness: `x + x'`
+and the lift of `y + y'` have the same image by `f`, hence are equal.
+
+Consequence, and the purpose of this tranche: the stage arrow at degree `1`,
+`godementCanonicalMap S.X₁ S.X₂ S.f 1 = C⁰(coker μ₁ → coker μ₂)`, is a
+monomorphism (`mono_godementCanonicalMap_one`) — the **mono** half of the SES
+of the stages at rank `1`. It is obtained through
+`Abelian.mono_cokernel_map_of_isPullback` (`CategoryTheory/Abelian/CommSq.lean`)
+applied to the units square, then through the preservation of monomorphisms by
+`C⁰` (`godementMapHom_mono`). The **epi** half at the same rank (`Epi` of the
+arrow `C⁰(coker μ₂) → C⁰(coker μ₃)`) and the median exactness of the stage
+complex remain the named frontier: both read on the six-term sequence of the
+snake lemma (`SnakeInput.snake_lemma` : `ker μ₁ → ker μ₂ → ker μ₃ → coker μ₁ →
+coker μ₂ → coker μ₃`), whose instance on the diagram of the units is not built
+here. Under `hsep`, `ker μ₃` is zero — the connecting map vanishes, and the
+injectivity of `coker μ₁ → coker μ₂` is obtained here along the cartesian
+square, without the snake.
+-/
+
 end Grothendieck_en
