@@ -336,7 +336,7 @@ def resout(target: str, rel_source: str, root: Path) -> bool:
     cite depuis une serie designe le `scripts/` de CETTE serie, pas celui de
     la racine), et c'est ce qui distingue une citation resolue d'une citation
     morte : sans cette echelle, un chemin cite depuis un paquet Lean comme
-    `MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/tests/test_real_geometry_bridge.py`
+    `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/tests/test_real_geometry_bridge.py`
     serait declare mort alors qu'il existe dans ce paquet.
 
     L Existence, elle, n'est pas reimplementee : c'est `check_link`, l'oracle

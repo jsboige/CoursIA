@@ -4,12 +4,12 @@
       "GameTheory/SocialChoice/ChoixSocial-01c-Paradoxe-NonParticipation-NoShow-CSharp.ipynb"
     ],
     "GenAI/Audio/02-Advanced": [
-      "GenAI/Audio/02-Advanced/Audio-02-7-Generation-Chanson-Complete-Python.ipynb"
+      "GenAI/Audio/02-Advanced/Audio-02-07-Generation-Chanson-Complete-Python.ipynb"
     ],
     "GenAI/Audio/04-Applications": [
       "GenAI/Audio/04-Applications/Audio-04-15-MERT2-Music-Understanding-Python.ipynb",
       "GenAI/Audio/04-Applications/Audio-04-20-Separation-Avancee-Qualite-Python.ipynb",
-      "GenAI/Audio/04-Applications/Audio-04-8-Lecture-Analytique-Python.ipynb"
+      "GenAI/Audio/04-Applications/Audio-04-08-Lecture-Analytique-Python.ipynb"
     ],
     "GenAI/Audio/04-Applications/04-Musique": [
       "GenAI/Audio/04-Applications/04-Musique/Audio-04-21-SI-SDR-Contre-Epreuve-Python.ipynb"
@@ -135,8 +135,8 @@
       "SymbolicAI/Lean/Analyse/ANALYSE-13-Smoothing-Local-Kakeya.ipynb",
       "SymbolicAI/Lean/Analyse/ANALYSE-13-Smoothing-Local-Kakeya_en.ipynb"
     ],
-    "SymbolicAI/Lean/Geometry": [
-      "SymbolicAI/Lean/Geometry/Geometry-05-Pont-Formel-Python.ipynb"
+    "SciencesCalcul/Mathematiques/Geometry": [
+      "SciencesCalcul/Mathematiques/Geometry/Geometry-05-Pont-Formel-Python.ipynb"
     ],
     "SymbolicAI/SMT/Z3-Linq2Z3": [
       "SymbolicAI/SMT/Z3-Linq2Z3/20_Theorem_Rewriters.ipynb"

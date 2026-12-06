@@ -112,14 +112,14 @@ grande majorité, et c'est la mesure, pas un oubli.
 | 09-traitement-automatique-langues | 0 | 0 | 0 | 0 | — | — | — | 6 |
 | S1-argumentation | 20 | 19 | 0 | 1 | PPTX-media 9, nomme 11 | certifié | 0 | 30 |
 | S2-ia-exploratoire-symbolique | 54 | 54 | 0 | 0 | PPTX-media 54 | certifié | 0 | 54 |
-| S3-acculturation | 124 | 119 | 3 | 2 | PPTX-media 121, genere 1, nomme 2 | partiel (123/135) | 2 | 65 |
+| S3-acculturation | 124 | 118 | 3 | 3 | PPTX-media 120, genere 1, nomme 3 | partiel (123/135) | 3 | 66 |
 | S4-trading-algorithmique | 0 | 0 | 0 | 0 | — | — | — | 243 |
 
-**599 images référencées** : 580 d'origine non établie, 11 d'origine déclarée sans licence
+**599 images référencées** : 579 d'origine non établie, 11 d'origine déclarée sans licence
 établie, hors EPIC. Les fichiers d'image qu'aucun `slides.md` ne montre sont hors du census,
 comptés par deck dans la dernière colonne du tableau.
 
-**43 médias du PPTX sont sur le disque sans être montrés** par le `slides.md` de leur deck
+**44 médias du PPTX sont sur le disque sans être montrés** par le `slides.md` de leur deck
 (`06-apprentissage` en porte 22) : un lecteur du PPTX les voit, pas un lecteur du deck. Ils ont
 leur propre colonne et restent compris dans « sur disque, non référencées » ; l'univers des
 lignes est l'image montrée.
@@ -169,9 +169,9 @@ origine **et** une licence claire.
 
 `img_001.jpg`, `img_002.png`, `img_003.png`, `img_004.jpg`, `img_005.jpg`, `img_006.png`, `img_007.jpg`, `img_008.png`, `img_009.jpg`, `img_010.jpg`, `img_011.png`, `img_012.jpg`, `img_013.png`, `img_014.png`, `img_015.png`, `img_016.png`, `img_017.png`, `img_018.png`, `img_019.png`, `img_020.png`, `img_021.png`, `img_022.png`, `img_023.png`, `img_024.png`, `img_025.png`, `img_026.png`, `img_027.png`, `img_028.png`, `img_029.png`, `img_030.png`, `img_031.png`, `img_032.png`, `img_033.png`, `img_034.png`, `img_035.png`, `img_036.png`, `img_037.png`, `img_038.png`, `img_039.png`, `img_040.png`, `img_041.png`, `img_042.png`, `img_043.png`, `img_044.png`, `img_045.png`, `img_046.png`, `img_047.jpg`, `img_048.png`, `img_049.png`, `img_050.png`, `img_051.png`, `img_052.png`, `img_053.png`, `img_054.png`
 
-### S3-acculturation — 119 image(s)
+### S3-acculturation — 118 image(s)
 
-`img_001.png`, `img_002.png`, `img_003.png`, `img_005.png`, `img_006.png`, `img_007.jpg`, `img_008.jpg`, `img_009.png`, `img_010.png`, `img_011.png`, `img_012.png`, `img_013.jpg`, `img_014.png`, `img_015.jpg`, `img_017.png`, `img_018.png`, `img_019.png`, `img_021.png`, `img_023.png`, `img_024.png`, `img_025.png`, `img_026.png`, `img_027.png`, `img_028.png`, `img_029.png`, `img_030.png`, `img_031.png`, `img_032.png`, `img_033.png`, `img_035.png`, `img_036.png`, `img_037.png`, `img_038.png`, `img_039.png`, `img_040.png`, `img_041.jpg`, `img_043.png`, `img_044.png`, `img_045.png`, `img_046.png`, `img_048.png`, `img_049.png`, `img_050.png`, `img_051.png`, `img_052.png`, `img_053.png`, `img_054.png`, `img_055.png`, `img_056.png`, `img_057.png`, `img_058.png`, `img_059.png`, `img_061.png`, `img_062.png`, `img_063.png`, `img_064.png`, `img_067.png`, `img_068.png`, `img_069.png`, `img_070.png`, `img_072.png`, `img_073.png`, `img_074.png`, `img_075.png`, `img_076.png`, `img_078.png`, `img_080.png`, `img_081.png`, `img_082.png`, `img_083.png`, `img_084.png`, `img_085.png`, `img_086.png`, `img_087.png`, `img_088.png`, `img_089.png`, `img_090.png`, `img_091.png`, `img_092.png`, `img_093.png`, `img_094.png`, `img_095.png`, `img_096.png`, `img_097.png`, `img_098.png`, `img_099.png`, `img_100.png`, `img_102.png`, `img_103.png`, `img_104.png`, `img_105.jpg`, `img_106.png`, `img_107.png`, `img_108.png`, `img_109.png`, `img_110.png`, `img_111.png`, `img_112.png`, `img_113.png`, `img_114.png`, `img_115.png`, `img_116.png`, `img_117.png`, `img_118.png`, `img_119.png`, `img_120.png`, `img_121.png`, `img_122.png`, `img_123.png`, `img_124.png`, `img_125.png`, `img_126.png`, `img_127.png`, `img_128.png`, `img_129.png`, `img_130.png`, `img_131.png`, `img_132.png`, `img_133.png`
+`img_001.png`, `img_002.png`, `img_003.png`, `img_005.png`, `img_006.png`, `img_007.jpg`, `img_008.jpg`, `img_009.png`, `img_010.png`, `img_011.png`, `img_012.png`, `img_013.jpg`, `img_014.png`, `img_015.jpg`, `img_018.png`, `img_019.png`, `img_021.png`, `img_023.png`, `img_024.png`, `img_025.png`, `img_026.png`, `img_027.png`, `img_028.png`, `img_029.png`, `img_030.png`, `img_031.png`, `img_032.png`, `img_033.png`, `img_035.png`, `img_036.png`, `img_037.png`, `img_038.png`, `img_039.png`, `img_040.png`, `img_041.jpg`, `img_043.png`, `img_044.png`, `img_045.png`, `img_046.png`, `img_048.png`, `img_049.png`, `img_050.png`, `img_051.png`, `img_052.png`, `img_053.png`, `img_054.png`, `img_055.png`, `img_056.png`, `img_057.png`, `img_058.png`, `img_059.png`, `img_061.png`, `img_062.png`, `img_063.png`, `img_064.png`, `img_067.png`, `img_068.png`, `img_069.png`, `img_070.png`, `img_072.png`, `img_073.png`, `img_074.png`, `img_075.png`, `img_076.png`, `img_078.png`, `img_080.png`, `img_081.png`, `img_082.png`, `img_083.png`, `img_084.png`, `img_085.png`, `img_086.png`, `img_087.png`, `img_088.png`, `img_089.png`, `img_090.png`, `img_091.png`, `img_092.png`, `img_093.png`, `img_094.png`, `img_095.png`, `img_096.png`, `img_097.png`, `img_098.png`, `img_099.png`, `img_100.png`, `img_102.png`, `img_103.png`, `img_104.png`, `img_105.jpg`, `img_106.png`, `img_107.png`, `img_108.png`, `img_109.png`, `img_110.png`, `img_111.png`, `img_112.png`, `img_113.png`, `img_114.png`, `img_115.png`, `img_116.png`, `img_117.png`, `img_118.png`, `img_119.png`, `img_120.png`, `img_121.png`, `img_122.png`, `img_123.png`, `img_124.png`, `img_125.png`, `img_126.png`, `img_127.png`, `img_128.png`, `img_129.png`, `img_130.png`, `img_131.png`, `img_132.png`, `img_133.png`
 
 ## Origine déclarée, licence non établie
 
@@ -218,8 +218,9 @@ Ces images sortent de l'EPIC : leur origine est déclarée et leur licence est �
 
 - `images/argumentum_qrcode.png` — QR code encodant https://www.argumentum.games/fallacies_fr.html ; remplaçable : nc
 
-### S3-acculturation — 2 image(s)
+### S3-acculturation — 3 image(s)
 
+- `images/france_map_ours.png` — figure generee par slides/S3-acculturation/images/gen_france_map.py : positions des villes = noeuds OpenStreetMap extraits le 2026-12-05 par l'API Overpass, distances routieres = table du routeur OSRM de demonstration (router.project-osrm.org) lue le 2026-12-05, (c) OpenStreetMap contributors, ODbL 1.0 ; dessin et plus court chemin calcules par le script ; remplaçable : nc
 - `images/img_101.png` — figure generee par slides/S3-acculturation/images/gen_img_101.py ; remplaçable : nc
 - `images/romania_map_ours.png` — figure generee par slides/S3-acculturation/images/gen_romania_map.py : villes et distances routieres d'AIMA (chapitre 3), dessin et plus court chemin calcules par le script ; remplaçable : nc
 
