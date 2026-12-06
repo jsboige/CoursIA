@@ -4,12 +4,17 @@ python_sha: 4d1c8d0d75263e90cbfc18e258d84f92d98ce33a
 csharp_sha: 9edcb97b372bf07a98672d16ea1a1fe62d2063df
 content_python_sha: 31af3014ec0bae43869232135967077b670f50666dfed088b60ac6ffe8a9c9ca
 content_csharp_sha: 8e3d6571e338588159c3009892a02eea2312bfcfe27f91505ce96f10d5e728f6
-reason: 'Titre interne 17. -> 16. (numero du fichier), cellule 0 markdown de PyMC-16
-  seule ; cote C# Infer-16 inchangé depuis la base (blob 9edcb97b, identique a
-  2cfb148c188a et a origin/main). Correction de la premiere redaction de cette
-  attestation, qui portait csharp_sha dec9a894 (blob inexistant dans l arbre) et
-  content_csharp_sha aaf92fe0 (etat du C# avant l exercice 5 de #30694, deja
-  declare et accepte dans l audit 0031 et dans known_differences) : la paire
-  n a donc pas derive, c est l attestation qui etait fausse. Exercice 5 absent du
-  jumeau PyMC, asymetrie de contenu anterieure et declaree, releve de #29971.'
+reason: 'Titre interne 17. -> 16. (numero du fichier) : PyMC-16 differe de origin/main
+  par une seule cellule markdown (cellule 0, le titre), 0 cellule code et 0 sortie
+  modifiees (comparaison cellule a cellule contre origin/main) ; cote C#, Infer-16 est
+  byte-identique a origin/main (blob 9edcb97b, contenu 8e3d6571). Historique : la
+  premiere redaction (2026-12-06, commit d7b1e53370c) portait csharp_sha dec9a894 et
+  content_csharp_sha aaf92fe0ddba, valeurs exactes de la branche a cette date (etat d
+  Infer-16 anterieur a 217dc14e540, PR #30694, exercice 5) ; elles ont ete remplacees
+  par celles mesurees a HEAD quand #30694 est arrive sur main. Exercice 5 absent du
+  jumeau PyMC : asymetrie de contenu anterieure et declaree (audit 0031,
+  known_differences, releve de #29971) ; la paire n a pas derive. Prose corrigee le
+  2026-12-06 apres re-mesure, les quatre SHA portes ici sont inchanges : la redaction du
+  commit 5e11b1fa51a qualifiait a tort dec9a894 de blob inexistant et l attestation
+  premiere de fausse.'
 audit_kind: manual
