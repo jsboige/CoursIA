@@ -89,7 +89,10 @@ _here = str(Path(__file__).resolve().parent)
 if _here not in sys.path:
     sys.path.insert(0, _here)
 
-LEDGER_RELPATH = "docs/reference/rename-ledger.tsv"
+import rename_ledger_io  # noqa: E402  (registre partage, #30717)
+
+LEDGER_RELPATH = rename_ledger_io.FROZEN_RELPATH
+LEDGER_DIR_RELPATH = rename_ledger_io.DIR_RELPATH
 
 # ---------------------------------------------------------------------------
 # Grammaire
@@ -146,6 +149,7 @@ EXCLUDED_NAME_SUFFIXES = ("_output.ipynb",)
 # Chemins dont l'HISTOIRE cite des noms par nature (ledgers, archives) : la
 # reecriture y fabriquerait du revisionnisme de registre.
 HISTORY_DIR_MARKERS = ("docs/archive", "docs/ledgers", "scripts/results",
+                       "docs/reference/rename-ledger.d",
                        "_archive", ".lake", ".git")
 CATALOG_BASENAME_PREFIX = "COURSE_CATALOG.generated"
 
@@ -1503,26 +1507,34 @@ def _is_ledger_header(parts: list[str]) -> bool:
             and parts[1].strip() == "nouveau")
 
 
-def append_ledger(pairs: list[tuple[str, str]], lane: str, repo: Path | None = None) -> None:
+def append_ledger(pairs: list[tuple[str, str]], lane: str,
+                  repo: Path | None = None, slug: str | None = None,
+                  date: str | None = None) -> Path:
+    """Ecrit les lignes du deplacement dans `rename-ledger.d/<date>-<slug>.tsv`.
+
+    #30717 : le fichier gele `docs/reference/rename-ledger.tsv` ne recoit plus
+    rien. Chaque deplacement ecrit son propre fichier -- deux PRs en vol ne
+    se disputent alors aucune fin de fichier, donc le merge serveur de GitHub
+    (qui n'honore pas `merge=union`) n'a plus rien a arbitrer. Le nom vient du
+    `--ledger-slug` (defaut : la branche courante assainie).
+
+    Rend le chemin ecrit, relatif a la racine du depot.
+    """
     repo = repo or repo_root()
-    ledger = repo / LEDGER_RELPATH
-    ledger.parent.mkdir(parents=True, exist_ok=True)
-    new_file = not ledger.exists()
-    stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d")
-    if not new_file:
-        # Un registre appendu par plusieurs branches peut finir sur une ligne
-        # sans saut de ligne : l'entree suivante serait concatenee a la
-        # derniere, qui deviendrait illisible pour tout lecteur. On remet un
-        # saut de ligne avant d'ecrire (#16231).
-        tail = ledger.read_bytes()[-1:]
-        if tail and not tail.endswith(b"\n"):
-            with ledger.open("a", encoding="utf-8", newline="") as fh:
-                fh.write("\n")
-    with ledger.open("a", encoding="utf-8", newline="") as fh:
-        if new_file:
-            fh.write(LEDGER_HEADER + "\n")
-        for old, new in pairs:
-            fh.write(f"{old}\t{new}\t{stamp}\t{lane}\n")
+    stamp = date or datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d")
+    path = rename_ledger_io.append_rows(
+        repo, slug or _default_ledger_slug(repo),
+        [(old, new, stamp, lane) for old, new in pairs], date=stamp)
+    return path.relative_to(repo) if path.is_absolute() else path
+
+
+def _default_ledger_slug(repo: Path) -> str:
+    """Slug par defaut : la branche git courante, assainie."""
+    r = subprocess.run(["git", "rev-parse", "--abbrev-ref", "HEAD"],
+                       cwd=repo, capture_output=True, text=True,
+                       encoding="utf-8", errors="replace")
+    branch = (r.stdout or "").strip() if r.returncode == 0 else ""
+    return rename_ledger_io.slug_from_branch(branch)
 
 
 # ---------------------------------------------------------------------------
@@ -1600,20 +1612,14 @@ def report(plan: Plan, pairs: list[tuple[str, str]]) -> None:
 
 def rebase_helper(apply: bool, repo: Path | None = None) -> int:
     repo = repo or repo_root()
-    ledger = repo / LEDGER_RELPATH
-    if not ledger.is_file():
+    if not (repo / LEDGER_RELPATH).is_file() and not (repo / LEDGER_DIR_RELPATH).is_dir():
         print("aucun registre de renommage : rien a faire")
         return 0
     renames: dict[str, str] = {}
-    for line in ledger.read_text(encoding="utf-8").splitlines():
-        if not line.strip():
-            continue
-        parts = line.split("\t")
-        if _is_ledger_header(parts):
-            # En-tete, ou qu'il se trouve : jamais un renommage (#16231).
-            continue
-        if len(parts) >= 2:
-            renames[parts[0]] = parts[1]
+    # #30717 : lecture de l'UNION (fichier gele + `rename-ledger.d/*.tsv`),
+    # en-tete saute par sa forme dans chaque fichier.
+    for row in rename_ledger_io.iter_rows(repo):
+        renames[row.ancien] = row.nouveau
     if not renames:
         return 0
     diff = subprocess.run(
@@ -1642,6 +1648,9 @@ def rebase_helper(apply: bool, repo: Path | None = None) -> int:
         if rel == LEDGER_RELPATH:
             # Le registre EST l'historique des renommages : le reecrire
             # reviendrait a effacer la memoire du geste.
+            continue
+        if rel.startswith(LEDGER_DIR_RELPATH + "/") or rel == LEDGER_DIR_RELPATH:
+            # Meme raison pour les fichiers du repertoire (#30717).
             continue
         if rel.endswith(".ipynb"):
             # Fail-closed : sur un notebook en cours d'iteration, la decision
@@ -1680,6 +1689,10 @@ def main(argv: list[str] | None = None) -> int:
                     help="autoriser une application avec des references a traiter manuellement")
     ap.add_argument("--rebase-helper", action="store_true")
     ap.add_argument("--lane", default=os.environ.get("ROOSYNC_LANE", "unknown"))
+    ap.add_argument("--ledger-slug", default=None, dest="ledger_slug",
+                    help="nom du fichier de registre ecrit sous "
+                         "docs/reference/rename-ledger.d/ (defaut : la branche "
+                         "git courante, assainie)")
     a = ap.parse_args(argv)
 
     repo = repo_root()
@@ -1780,8 +1793,8 @@ def main(argv: list[str] | None = None) -> int:
         n = rewrite_file(repo / rel, forms_list)
         if n:
             done[rel] = n
-    append_ledger(pairs, a.lane, repo)
-    touched2 = sorted(done) + [LEDGER_RELPATH]
+    ledger_path = append_ledger(pairs, a.lane, repo, slug=a.ledger_slug)
+    touched2 = sorted(done) + [str(ledger_path)]
     msg2 = (f"rename(#16231): referents reecrits par surface ({len(done)} fichiers)\n\n"
             f"Cellules de code citees : jamais reecrites (re-execution C.2 due).\n"
             f"Sorties commitees : jamais touchees.")

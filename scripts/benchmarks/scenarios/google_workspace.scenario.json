@@ -1,0 +1,14 @@
+{
+  "_comment": "Descripteur public du scenario. Fournir les valeurs privées via les variables d'environnement documentées dans scripts/benchmarks/README.md.",
+  "mcp_config": "${AGENT_ENGINE_MCP_CONFIG}",
+  "server": "google-workspace",
+  "account": "${AGENT_ENGINE_GOOGLE_ACCOUNT}",
+  "drive_account": "${AGENT_ENGINE_GOOGLE_ACCOUNT}",
+  "mail_account": "${AGENT_ENGINE_GOOGLE_ACCOUNT}",
+  "folder_id": "${GOOGLE_TEST_FOLDER_ID}",
+  "doc_suivi": "${GOOGLE_TEST_DOC_SUIVI_ID}",
+  "doc_retours": "${GOOGLE_TEST_DOC_RETOURS_ID}",
+  "expected_title": "reponse-{run_id}",
+  "expected_subject": "SCENARIO {run_id}",
+  "expected_recipient": "${AGENT_ENGINE_GOOGLE_ACCOUNT}"
+}

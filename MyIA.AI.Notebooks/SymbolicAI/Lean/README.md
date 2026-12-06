@@ -275,8 +275,8 @@ La table de réallocation de la série — pour chaque carnet : chemin actuel, d
 | 4 | [Lean-04-Quantifiers-Lean](Lean-04-Quantifiers-Lean.ipynb) | 25 | 3 | **COMPLET** |
 | 5 | [Lean-05-Tactics-Lean](Lean-05-Tactics-Lean.ipynb) | 34 | 3 | **COMPLET** |
 | 6 | [Lean-06-Mathlib-Essentials-Lean](Lean-06-Mathlib-Essentials-Lean.ipynb) | 23 | 8 | **COMPLET** |
-| 7 | [Lean-07-LLM-Intégration](Lean-07-LLM-Integration-Lean-Python.ipynb) | 18 | 3 | **COMPLET** |
-| 7b | [Lean-07b-Examples-Python](Lean-07b-Examples-Python.ipynb) | 11 | 3 | **COMPLET** |
+| 7 | [Lean-07-LLM-Intégration](Lean-07-LLM-Integration-Lean-Python.ipynb) | 21 | 3 | **COMPLET** |
+| 7b | [Lean-07b-Examples-Python](Lean-07b-Examples-Python.ipynb) | 14 | 3 | **COMPLET** |
 | 8 | [Lean-08-Agentic-Proving-Python](Lean-08-Agentic-Proving-Python.ipynb) | 12 | 3 | **COMPLET** |
 | 8b | [Lean-08b-Erdos-Formal-Conjectures-Lean](Lean-08b-Erdos-Formal-Conjectures-Lean.ipynb) | 11 | 0 | **NOUVEAU** (kernel `lean4-wsl-groth16200`, Epic #13106) |
 | 9 | [Lean-09-SK-Multi-Agents-Lean-Python](Lean-09-SK-Multi-Agents-Lean-Python.ipynb) | 24 | 3 | **COMPLET** |
@@ -330,7 +330,7 @@ La table de réallocation de la série — pour chaque carnet : chemin actuel, d
 | ANALYSE-04 | [ANALYSE-04-PFR-Primitives-Python](Analyse/ANALYSE-04-PFR-Primitives-Python.ipynb) | 11 | 4 | **NOUVEAU** (kernel `python3`) |
 | ANALYSE-05 | [ANALYSE-05-KLS-Lean-Python](Analyse/ANALYSE-05-KLS-Lean-Python.ipynb) | 12 | 3 | **NOUVEAU** (kernel `python3`) |
 | ANALYSE-09 | [ANALYSE-09-Tuilage-Aperiodique](Analyse/ANALYSE-09-Tuilage-Aperiodique.ipynb) | 5 | 3 | **NOUVEAU** (kernel `python3`) |
-| MIMO-01 | [MIMO-01-Descente-Budget-Lean-Python](MIMO/MIMO-01-Descente-Budget-Lean-Python.ipynb) | 9 | 4 | **NOUVEAU** (#12219) |
+| MIMO-01 | [MIMO-01-Descente-Budget-Lean-Python](MIMO/MIMO-01-Descente-Budget-Lean-Python.ipynb) | 9 | 4 | **NOUVEAU** |
 | MIMO-02 | [MIMO-02-Detection-Flips-Lean-Python](MIMO/MIMO-02-Detection-Flips-Lean-Python.ipynb) | 13 | 4 | **NOUVEAU** |
 | MIMO-03 | [MIMO-03-Converse-Native-Lean](MIMO/MIMO-03-Converse-Native-Lean.ipynb) | 16 | 0 | **NOUVEAU** (kernel `lean4-wsl`) |
 | MIMO-04 | [MIMO-04-Capstone-Digestion-Python](MIMO/MIMO-04-Capstone-Digestion-Python.ipynb) | 9 | 3 | **NOUVEAU** (kernel python3, capstone de la sous-série #17545) |
