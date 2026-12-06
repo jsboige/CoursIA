@@ -833,7 +833,10 @@ def _check_orphans(base_ref: str | None = None) -> int:
     the message names which question failed instead of collapsing distinct
     failures into one count.
     """
-    data = json.loads(BASELINE_FILE.read_text(encoding="utf-8"))
+    data = _read_baseline_payload()
+    if not data:
+        print(f"REFUS : baseline illisible : {BASELINE_FILE}", file=sys.stderr)
+        return 2
     baseline = data.get("notebooks", {})
     tracked = _tracked_notebook_paths()
     orphans = _baseline_orphan_keys(baseline, tracked)
