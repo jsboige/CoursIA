@@ -482,6 +482,33 @@ def auto_repli(base: Path) -> dict[str, list[str]]:
     }
 
 
+@_scenario
+def auto_branche_existante_injoignable(base: Path) -> dict[str, list[str]]:
+    """La branche EXISTE cote remote, mais le ref de suivi est absent : le
+    repli sur le cache local est INTERDIT (fail-CLOSED).
+
+    C'est le chemin qui empeche le double-reservation : un cache local
+    anterieur ne doit pas repondre a la place de la source primaire quand la
+    branche existe. C'est le cas le plus dangereux de la gate -- un device
+    tenu par une autre machine, lu sur un cache qui ne le montre pas --
+    alors il manquait au temoin.
+    """
+    _remote, work = _git_sandbox(base)
+    _seed_ledger_branch(work, "myia-po-2023", [_gpu_observation()])
+    # Le ref de suivi disparait (clone neuf, branche jamais fetched) ...
+    _run_git([
+        "git", "-C", str(work), "update-ref", "-d",
+        f"refs/remotes/{dl.GIT_LEDGER_REMOTE_DEFAULT}/{dl.GIT_LEDGER_BRANCH}",
+    ])
+    # ... et le fetch echoue : la branche est la, mais elle est illisible ici.
+    _patch_fetch("le remote du registre est injoignable (temoin)")
+    return {
+        "auto_branche_existante_json": _argv(
+            base, source="auto", repo=work, extra=("--json",)
+        ),
+    }
+
+
 # --- le rejeu du temoin --------------------------------------------------------
 
 

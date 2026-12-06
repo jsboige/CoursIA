@@ -1,5 +1,10 @@
 {
   "cases": {
+    "auto_branche_existante_json": {
+      "rc": 1,
+      "stderr": "",
+      "stdout": "{\"verdict\": \"UNREADABLE\", \"reason\": \"git indisponible : le remote du registre est injoignable (temoin) ; la branche gpu-ledger/ops/gpu-ledger EXISTE : elle peut porter le hold d'une autre machine, que le cache local (anterieur) ne montre pas. Fail-CLOSED.\", \"entity\": \"myia-ai-01#gpu2\", \"now\": \"2026-09-17T20:00:00Z\", \"source\": \"git (indisponible : le remote du registre est injoignable (temoin))\"}\n"
+    },
     "auto_lit_git_json": {
       "rc": 1,
       "stderr": "",
