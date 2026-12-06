@@ -141,11 +141,10 @@ from lift_grammar import est_levee_b0
 # Provenance Git des tetes de PR (#21436) -- see scripts/pr_provenance.py.
 import pr_provenance
 
-# Registre des renommages, lecteur partage (#30717) : fichier gele + fichiers
-# du repertoire `rename-ledger.d/`.
-_SCRIPTS_NOTEBOOK_TOOLS_DIR = Path(__file__).resolve().parent / "notebook_tools"
-if str(_SCRIPTS_NOTEBOOK_TOOLS_DIR) not in sys.path:
-    sys.path.insert(0, str(_SCRIPTS_NOTEBOOK_TOOLS_DIR))
+# Registre des renommages : lecteur partage (#30717), gele + `rename-ledger.d/`.
+_NB_TOOLS = str(Path(__file__).resolve().parent / "notebook_tools")
+if _NB_TOOLS not in sys.path:
+    sys.path.insert(0, _NB_TOOLS)
 import rename_ledger_io  # noqa: E402
 
 # --- Couche de lecture : deux seaux, separes site par site (#17437) --------
@@ -1360,11 +1359,9 @@ def _rename_ledger_map(repo_root: str | None = None) -> dict[str, str]:
     lisait un scope renomme comme MORT. Le registre est le seul temoin
     cense du deplacement : sans lui, un glob mort n'a pas de resolution.
 
-    Depuis #30717, la lecture passe par le lecteur PARTAGE
-    (`scripts/notebook_tools/rename_ledger_io.py`) : fichier gele
-    `docs/reference/rename-ledger.tsv` puis `rename-ledger.d/*.tsv`. TSV
-    `ancien<TAB>nouveau<TAB>date<TAB>lane`, en-tete saute. Lecture
-    best-effort : registre absent ou illisible -> dict VIDE (aucune
+    Lecteur PARTAGE `notebook_tools/rename_ledger_io.py` (#30717) : fichier
+    gele puis `rename-ledger.d/*.tsv`, TSV `ancien<TAB>nouveau<TAB>date<TAB>lane`.
+    Lecture best-effort : registre absent ou illisible -> dict VIDE (aucune
     resolution, donc le fail-CLOSED reste).
     """
     root = os.path.abspath(repo_root or os.getcwd())
@@ -1374,9 +1371,8 @@ def _rename_ledger_map(repo_root: str | None = None) -> dict[str, str]:
     mapping: dict[str, str] = {}
     try:
         for row in rename_ledger_io.iter_rows(root):
-            if not row.ancien or not row.nouveau or row.ancien == row.nouveau:
-                continue
-            mapping[row.ancien] = row.nouveau
+            if row.ancien and row.nouveau and row.ancien != row.nouveau:
+                mapping[row.ancien] = row.nouveau
     except (OSError, ValueError):
         mapping = {}
     _RENAME_LEDGER_CACHE[root] = mapping

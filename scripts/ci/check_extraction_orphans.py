@@ -155,8 +155,6 @@ NOTEBOOKS_RELATIVE_PREFIXES = ("scripts/notebook_tools/twin_pairs.d/",)
 # qui nomment un sous-arbre source qui doit le rester. Ce ne sont pas des
 # consommateurs vivants -- les exposer bloquerait tout deplacement.
 EXCLUDED_PREFIXES = ("scripts/tests/fixtures/",)
-# #30717 : registre des renommages en un fichier par deplacement.
-RENAME_LEDGER_DIR_PREFIX = "docs/reference/rename-ledger.d/"
 EXCLUDED_FILES = frozenset({
     "scripts/notebook_tools/move_subtree.py",
     "scripts/notebook_tools/tests/test_move_subtree.py",
@@ -309,7 +307,7 @@ def is_historical_record(path: str) -> bool:
     a un chemin retire ne sont pas des liens morts. Les signaler bloquerait
     tout deplacement (le ledger existe precisement pour garder la trace du
     deplace) -- faux positif mesure en re-jouant la garde sur la tete reparee
-    de #27119 : `rename-ledger.tsv` et le snapshot `list_closed_unmerged_prs`.
+    de #27119 : `rename-ledger.tsv` (et `rename-ledger.d/`, #30717) et le snapshot `list_closed_unmerged_prs`.
     Les exclure ne falsifie rien : on ne reecrit pas l'historique pour apaiser
     un linter, on declare qu'un registre n'est pas un consommateur.
 
@@ -324,12 +322,7 @@ def is_historical_record(path: str) -> bool:
     leur motif.
     """
     name = posixpath.basename(path)
-    if "rename-ledger" in name:
-        return True
-    # #30717 : le registre des renommages vit aussi en un fichier par
-    # deplacement sous `docs/reference/rename-ledger.d/` ; ces fichiers
-    # enregistrent PAR DEFINITION les anciens chemins, comme le fichier gele.
-    if path.startswith(RENAME_LEDGER_DIR_PREFIX):
+    if "rename-ledger" in name or path.startswith("docs/reference/rename-ledger.d/"):
         return True
     if path in REALLOCATION_PLANS:
         return True
@@ -647,10 +640,8 @@ def self_test() -> int:
     if is_derived("docs/reference/genai-services.md"):
         failures.append("exclusion du census debordee sur docs/reference/")
     # registres d'historique : pas des consommateurs vivants
-    if not is_historical_record("docs/reference/rename-ledger.tsv"):
-        failures.append("rename-ledger non exclu (historique)")
-    if not is_historical_record("docs/reference/rename-ledger.d/2026-12-06-x.tsv"):
-        failures.append("rename-ledger.d non exclu (historique)")
+    if not all(is_historical_record(f"docs/reference/rename-ledger{s}") for s in (".tsv", ".d/x.tsv")):
+        failures.append("rename-ledger (gele ou .d/, #30717) non exclu (historique)")
     if not is_historical_record(
             "scripts/ci/tests/fixtures/list_closed_unmerged_prs_snapshot.json"):
         failures.append("snapshot fixtures non exclu (historique)")
