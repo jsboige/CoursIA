@@ -44,31 +44,15 @@ La sortie de `#print axioms` est le **témoin** : l'amont annonce n'utiliser que
 `Classical.choice` et `Quot.sound`. Ce lake **mesure** cette annonce sur trois points
 d'entrée ; il ne la reprend pas sur parole, et il ne réécrit aucune preuve.
 
-## Le second témoin — conjecture de Poincaré (Pli 1)
+## Le second témoin — conjecture de Poincaré (Pli 1), dans le lac voisin
 
-`Poincare.lean` (et son jumeau `Poincare_en.lean`) importe le module amont qui **énonce** la
-conjecture de Poincaré et demande au noyau la liste des axiomes dont cet énoncé dépend.
-
-| | |
-|---|---|
-| Module importé | `DifferentialGeometry.Topology.ThreeManifold.Poincare` |
-| Énoncé amont | `Topology/ThreeManifold/Poincare.lean:12` |
-| Théorème | `DifferentialGeometry.Topology.poincare_conjecture` |
-
-L'énoncé porte sur une variété `M` de dimension 3, séparée, compacte et simplement connexe,
-et conclut `Nonempty (M ≃ₜ Metric.sphere (0 : EuclideanSpace ℝ (Fin 4)) 1)`.
-
-Ce fichier ne **déclare** aucun axiome et ne **prouve** rien : il interroge une dépendance.
-La question qu'il pose est la suivante : *l'énoncé tel que l'amont le porte
-dépend-il d'un axiome prohibé* (`sorryAx`, `native_decide.*`) ? La réponse est la sortie de
-`#print axioms`, telle quelle, dans le journal de mesures.
-
-Le chemin d'élaboration est plus lourd que celui du premier témoin : l'énoncé importe
-`Topology/PiecewiseLinear/Moise352Producer` **et**
-`Geometry/Flow/RicciFlow/Surgery/Skeleton/PoincareEndgame`, dont la fermeture
-`RicciFlow/Surgery` n'était pas encore construite dans le cache de la machine au moment de
-la visite. Les temps correspondants sont dans la table **Mesures relevées**.
-
+Les deux témoins, le module `Poincare` et son jumeau `Poincare_en`, vivent dans le lac voisin
+[`differential_poincare_lean/`](../differential_poincare_lean/), depuis l'option D de #29362
+(déplacement à l'octet identique, aucun contenu réécrit). Ce lac-ci n'importe plus le module
+amont qui énonce la conjecture : sa clôture d'imports passe ainsi de presque tout l'amont à
+une fraction minuscule (mesure du 30/11 sur #29362), et sa jambe CI peut conclure. Le témoin et sa lecture sont décrits dans le README de ce
+lac voisin ; les mesures prises ci-dessous le 2026-10-21 l'ont été dans ce répertoire, à une
+époque où les deux témoins partageaient le même `lake build`.
 
 ## Construire
 
@@ -76,16 +60,13 @@ la visite. Les temps correspondants sont dans la table **Mesures relevées**.
 cd MyIA.AI.Notebooks/SymbolicAI/Lean/differential_lean
 lake update                 # récupère l'amont épinglé et Mathlib v4.33.1
 lake exe cache get          # oleans Mathlib précompilés
-lake build                  # élabore DifferentialTour, DifferentialTour_en, Poincare, Poincare_en
+lake build                  # élabore DifferentialTour et DifferentialTour_en
 ```
 
-`lake build` n'est **pas** branché sur la CI du dépôt : inscrire ce lake dans la matrice
-partagée toucherait des surfaces CI hors du périmètre de cette visite, et la fermeture de
-Bonnet–Myers en fait la plus lourde enveloppe du dépôt — c'est un arbitrage de budget CI,
-qui revient au coordinateur et non à la PR qui livre la visite. Les coûts mesurés sont dans
-la table **Mesures relevées** ci-dessous, qui fait foi ; ce paragraphe n'en recopie aucun.
-L'amont est compilé depuis ses sources par sa propre CI. Le build est donc un **geste de
-visite reproductible**, exécuté hors CI et journalisé dans la PR.
+Le lac est déclaré au manifeste de la matrice Lean CI (`scripts/lean/ci_lakes.json`, entrée
+`differential`) : sa jambe construit la clôture des trois imports ci-dessus (une fraction de
+l'amont, Mathlib exclu). L'amont est compilé depuis ses sources, ici comme dans la CI. Les
+coûts mesurés hors CI sont dans la table **Mesures relevées** ci-dessous, qui fait foi.
 
 ## Mesures relevées
 
@@ -122,7 +103,7 @@ la signature de cette jonction, pas des modifications réelles des paquets.
 | Étape | rc | Temps | Jobs |
 |---|---:|---:|---:|
 | `lake build` (défaut : `DifferentialTour` + `_en`, `Poincare` + `_en`) | 0 | **11 253 s (3 h 07 min 33 s)** | 22 909 / 22 909 |
-| `lake env lean Poincare.lean` (`#print axioms`) | 0 | 31 s | — |
+| `lake env lean` sur le module `Poincare` (`#print axioms`), alors dans ce répertoire | 0 | 31 s | — |
 
 Le défaut `lake build` incluait pour la première fois la fermeture
 `RicciFlow/Surgery` (jusqu'à `Skeleton/PoincareEndgame`), absente du cache au moment

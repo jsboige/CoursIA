@@ -8,10 +8,15 @@ lac : c'est une **suspension de jambe** declaree au manifeste. La cle
 ``"ci-leg": "suspended-until-cached"`` sur l'entree du lac dit que le
 self-cover du gate ne lance plus ce lac.
 
-La suspension NOMME SON TRACKER : la cle ``"ci-leg-tracker": "#29362"``
-dit quelle issue porte la levee (acceptation 4 de #29362). Une suspension
-sans tracker est une jambe que plus personne ne reveillera : le dispatcher
-la REFUSE (exit 2) plutot que de sauter un lac en silence.
+La suspension NOMME SON TRACKER : la cle ``"ci-leg-tracker": "#29465"``
+dit quelle issue porte la levee (acceptation 4 de #29362). La suspension
+a change de lac et de tracker le 2026-11-30 (option D : le temoin
+Poincare isole dans son propre lac -- la suspension passe de
+``differential`` a ``differential_poincare``, tracker ``#29465``) --
+c'est pourquoi ce module lit le lac ET le tracker dans l'entree du
+manifeste plutot que de les coder en dur. Une
+suspension sans tracker est une jambe que plus personne ne reveillera :
+le dispatcher la REFUSE (exit 2) plutot que de sauter un lac en silence.
 
 PERIMETRE ETROIT, fixe par le coordinateur :
 
@@ -34,6 +39,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -49,8 +55,20 @@ MANIFEST_PATH = REPO_ROOT / "scripts" / "lean" / "ci_lakes.json"
 # de TOUS les lakes du manifeste.
 SELF_COVER_FILE = "scripts/lean/ci_lakes.json"
 
-# Le lac suspendu et son lacefile, lus du manifeste reel (pas en dur).
-LAKE_SUSPENDU = "differential"
+# Le lac suspendu et son tracker, lus du manifeste reel (pas en dur) :
+# l'entree qui porte la cle de suspension designe elle-meme le lac et
+# l'issue qui porte sa levee. Deplacer la suspension d'un lac a l'autre
+# ne demande donc aucun retouchage ici -- c'est le contrat que la
+# docstring du module annonce, et le faire respecter vaut mieux que
+# suivre l'etat du jour a la main.
+_MANIFESTE_REEL = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
+_SUSPENDUS_REELS = [e for e in _MANIFESTE_REEL["lakes"]
+                    if e.get("ci-leg") == "suspended-until-cached"]
+assert len(_SUSPENDUS_REELS) == 1, (
+    "le manifeste reel doit porter exactement une suspension de jambe CI, "
+    f"il en porte {len(_SUSPENDUS_REELS)}")
+LAKE_SUSPENDU = _SUSPENDUS_REELS[0]["lake"]
+TRACKER_SUSPENDU = _SUSPENDUS_REELS[0].get("ci-leg-tracker", "")
 
 
 def _load(path: Path, name: str):
@@ -105,11 +123,13 @@ def test_aucun_autre_lac_n_est_suspendu(manifest, dispatch_mod):
 
 def test_la_suspension_nomme_son_tracker(lac_suspendu, dispatch_mod):
     """La suspension porte l'issue qui la releve : sans elle, la jambe
-    skipee n'a plus de reveil. Le tracker du manifeste reel est #29362
-    (acceptance 4 de #29362 : la cle se retire apres une jambe servie
-    depuis le cache)."""
+    skipee n'a plus de reveil. Le tracker attendu est celui que l'entree
+    du manifeste declare (``#29465`` aujourd'hui, ``#29362`` a l'ouverture
+    de la suspension), et sa forme est verifiee : une reference d'issue,
+    pas une valeur libre."""
     tracker = dispatch_mod.leg_tracker(lac_suspendu)
-    assert tracker == "#29362"
+    assert tracker == TRACKER_SUSPENDU
+    assert re.fullmatch(r"#\d+", tracker), tracker
     assert dispatch_mod.untracked_suspensions(
         {"lakes": [lac_suspendu]}) == []
 
@@ -127,8 +147,9 @@ def test_une_suspension_sans_tracker_est_refusee(dispatch_mod, lac_suspendu):
 
 
 def test_un_tracker_de_forme_invalide_est_refuse(dispatch_mod, lac_suspendu):
-    """Le tracker est une reference d'issue : ``#29362``. Une valeur libre
-    (``bientot``, ``TBD``, ``29362`` sans diese) n'est pas un reveil."""
+    """Le tracker est une reference d'issue (``#29465`` aujourd'hui). Une
+    valeur libre (``bientot``, ``TBD``, ``29362`` sans diese) n'est pas
+    un reveil."""
     for invalide in ("bientot", "TBD", "29362", "#abc", ""):
         entry = dict(lac_suspendu, **{"ci-leg-tracker": invalide})
         assert dispatch_mod.untracked_suspensions({"lakes": [entry]}) == [
