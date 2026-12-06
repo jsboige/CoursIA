@@ -1,1 +1,0 @@
-sonde a_string
