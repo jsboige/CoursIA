@@ -137,6 +137,9 @@ ORGANES = (
     # comme le jumeau byte-exact de la grammaire de `check_lane_claim.py`
     # (garde d'equivalence, `scripts/tests/test_claim_grammar.py`), mais il ne
     # pese plus sur le grain servi.
+    # Le predicat du plafond hebdomadaire des EPICs (#30488) y entre avec sa
+    # premiere livraison : il decide l'ecart `PLAFOND`, donc le grain servi.
+    "scripts/coordination/plafond_epic.py",
     "scripts/coordination/tapis_acceptance.py",
     "scripts/coordination/tapis_age.py",
     "scripts/coordination/tapis_ancre.py",
