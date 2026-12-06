@@ -1,0 +1,10 @@
+- name: "Z3-Python-13 Unsat Cores"
+  family: SMT/Z3-API
+  python: MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-13-UnsatCores-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-13-UnsatCores-CSharp.ipynb
+  parity_level: native-both
+  bridge_verdict: SOTA-OK
+  bridge_verdict_reason: "Les deux cotes calculent le noyau d'insatisfiabilite nativement par le meme coeur C++ Z3 : pyz3 (`from z3 import *`, `Solver()` x5 puis `.check()` x7, API assert_and_track) et Microsoft.Z3 .NET (`#r nuget: Microsoft.Z3, 4.12.2`, huit `Context`, `MkSolver` x5 puis `.Check()` x7, API AssertAndTrack) ; aucune reimplementation de la recherche de core a la main. Mesure du 2026-12-05 sur origin/main ec99c4a8d0e, comptages par expression reguliere sur les cellules de code."
+  known_differences:
+    - "2026-12-05 (myia-po-2025:CoursIA, #26081) : audit d'inscription, structurel et token-level ; les sorties numeriques n'ont PAS ete comparees cellule a cellule. Python : 27 cellules (9 code, 18 markdown), executees 9/9, 0 sortie error. C# : 24 cellules (9 code, 15 markdown), executees 9/9, 0 sortie error. Les 9 cellules de code correspondent une a une (meme commentaire d'entete)."
+    - "2026-12-05 (myia-po-2025:CoursIA, #26081) : le jumeau C# ne porte PAS les trois cellules markdown `### Lecture du resultat` qui, cote Python, suivent les cellules interpretees (indices 2, 11 et 17 ; sortie `Imports OK`, verification {x<=5, x=10} sans x>=3, temoin d'innocence par Check(assumptions)). Mesure : 0 cellule `### Lecture*` cote C#, 3 cote Python ; 5 cellules markdown identiques sur 18 cote Python et 15 cote C# (source normalisee egale, appariement multiset). Ecart de parite pedagogique ouvert : port des trois interpretations a livrer dans un grain dedie."

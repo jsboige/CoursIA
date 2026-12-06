@@ -9,8 +9,16 @@
 # Source commit: a8025f60 (2026-07-02).
 # Verbatim import rationale: see NOTICE-EPITA at the root of this directory.
 #
-# Verbatim integrity: file content below this header is byte-for-byte identical
-# to the upstream source at the cited commit. No CoursIA modification.
+# Verbatim integrity: the file content below this header is byte-for-byte
+# identical to the upstream source at the cited commit, EXCEPT the two CoursIA
+# modifications declared here (everything else is untouched upstream code):
+# 1. one module-level import added,
+#    `from ._llm_settings import apply_reasoning_none_for_function_tools`;
+# 2. `setup_informal_kernel` passes the prompt-execution settings through
+#    `apply_reasoning_none_for_function_tools` (#20135: the 5.6 model family
+#    requires an explicit `reasoning_effort` for function tools on
+#    /v1/chat/completions, and answers 400 without it).
+# Any further local edit must be declared here in the same way.
 #
 # DEPENDENCY NOTICE : This module imports `semantic_kernel`, `pandas`, `pydantic`
 # and `requests` upstream, and references three EPITA-internal helpers

@@ -663,6 +663,85 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
             "re-mesurable a la commande de la section « Verification du v7 »."
         ),
     ),
+    # v10 (tranche 8, 2026-12-05) : meme classe que les v5, v6 et v7. Les
+    # neuf nombres de la section v10 mesurent la lecture L576 des 508 lignes
+    # de classe C -- un geste date, dont la commande de la section
+    # « Verification du v10 » recalcule chaque valeur a partir du manifeste
+    # joint, du JSON de verdicts et de `blobs()`. Ce ne sont pas des etats du
+    # depot qui deriveraient au prochain commit : les supprimer retirerait la
+    # preuve de ce que la lecture a trouve, pas un compteur a resynchroniser.
+    ArtifactExemption(
+        path="docs/reference/branch-cleanup-manifest.README.md",
+        motif=re.compile(r"le manifeste v9 porte \*\*508\*\* lignes"),
+        raison=(
+            "« 508 lignes » = population mesuree au depart (lignes de classe C "
+            "du manifeste v9) : la mesure du lot, pas un total du depot."
+        ),
+    ),
+    ArtifactExemption(
+        path="docs/reference/branch-cleanup-manifest.README.md",
+        motif=re.compile(r"exactement \*\*508\*\* lignes modifiées"),
+        raison=(
+            "« 508 lignes modifiees » = controle de l'application `--apply` sur "
+            "la tranche 8 : delta fige du geste, recalcule par le manifeste."
+        ),
+    ),
+    ArtifactExemption(
+        path="docs/reference/branch-cleanup-manifest.README.md",
+        motif=re.compile(r"\*\*7 842\*\* lignes ajoutées"),
+        raison=(
+            "« 7 842 lignes ajoutees » = cumul des diffs des branches "
+            "`superseded` mesure au 2026-12-05, re-mesurable par la tranche."
+        ),
+    ),
+    ArtifactExemption(
+        path="docs/reference/branch-cleanup-manifest.README.md",
+        motif=re.compile(r"sur 165 fichiers"),
+        raison=(
+            "« 165 fichiers » = fichiers touches par les diffs des 73 branches "
+            "`superseded` a cette lecture, pas un inventaire du depot."
+        ),
+    ),
+    ArtifactExemption(
+        path="docs/reference/branch-cleanup-manifest.README.md",
+        motif=re.compile(r"\*\*1 584\*\* lignes \*\*absentes"),
+        raison=(
+            "« 1 584 lignes absentes » = suppressions portees par les branches "
+            "`superseded` et absentes de `main` : fait fige de la tranche 8."
+        ),
+    ),
+    ArtifactExemption(
+        path="docs/reference/branch-cleanup-manifest.README.md",
+        motif=re.compile(r"\*\*177 233\*\* lignes ajoutées"),
+        raison=(
+            "« 177 233 lignes ajoutees » = cumul des diffs des 433 branches "
+            "`arbitration_pending`, mesure du lot et non du depot."
+        ),
+    ),
+    ArtifactExemption(
+        path="docs/reference/branch-cleanup-manifest.README.md",
+        motif=re.compile(r"\*\*42 392\*\* lignes"),
+        raison=(
+            "« 42 392 lignes absentes » = suppressions des branches en "
+            "arbitrage, mesure fige de la tranche 8."
+        ),
+    ),
+    ArtifactExemption(
+        path="docs/reference/branch-cleanup-manifest.README.md",
+        motif=re.compile(r"6 465 lignes absentes"),
+        raison=(
+            "« 6 465 lignes absentes » = la plus lourde branche en arbitrage "
+            "(`feature/27544-kernel-manifest`), citee comme exemple du lot."
+        ),
+    ),
+    ArtifactExemption(
+        path="docs/reference/branch-cleanup-manifest.README.md",
+        motif=re.compile(r"\*\*17 212\*\* lignes avant et après"),
+        raison=(
+            "« 17 212 lignes » = taille du manifeste mesuree avant et apres "
+            "`--apply` le 2026-12-05 : invariant du geste, re-mesurable."
+        ),
+    ),
     # Cartographie de la soumission externe yang-mills-group/OpenAI-YM-20261028
     # (PR #25826) : chaque nombre mesure le depot externe tel que fige au pin
     # audite (main 2026-11-05, clone verifie par scripts/ym_openai_20261028/
@@ -993,7 +1072,7 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
     ArtifactExemption(
         path=(
             "MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/"
-            "Audio-02-9-Text-to-Song-Multilingue-Python.ipynb"
+            "Audio-02-09-Text-to-Song-Multilingue-Python.ipynb"
         ),
         motif=re.compile(r"Chaque section devrait contenir 2-6 lignes de texte"),
         raison=(
@@ -1018,7 +1097,7 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
     ArtifactExemption(
         path=(
             "MyIA.AI.Notebooks/GenAI/Audio/04-Applications/"
-            "Audio-04-2-Transcription-Pipeline-Python.ipynb"
+            "Audio-04-02-Transcription-Pipeline-Python.ipynb"
         ),
         motif=re.compile(r"chaque bloc a 2 lignes maximum"),
         raison=(
@@ -1030,7 +1109,7 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
     ArtifactExemption(
         path=(
             "MyIA.AI.Notebooks/GenAI/Audio/04-Applications/"
-            "Audio-04-2-Transcription-Pipeline-Python.ipynb"
+            "Audio-04-02-Transcription-Pipeline-Python.ipynb"
         ),
         motif=re.compile(r"2 lignes max"),
         raison=(

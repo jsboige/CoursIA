@@ -1,29 +1,63 @@
 # MyIA.AI.Notebooks - Ecosysteme de Notebooks CoursIA
 
-CoursIA est un curriculum d'intelligence artificielle pensé comme un parcours continu, des fondations jusqu'aux frontières de la recherche. Plutôt qu'une collection d'exemples isolés, il tisse un même fil conducteur à travers douze domaines : on y apprend autant à **faire** — générer des images et de l'audio, entraîner et déployer des modèles, backtester des stratégies de trading, résoudre des problèmes de contraintes — qu'à **comprendre et prouver** : formaliser un théorème en Lean 4, raisonner sur l'incertitude, vérifier qu'un smart contract ou un algorithme se comporte comme attendu.
+CoursIA est un curriculum d'intelligence artificielle pensé comme un parcours continu, des fondations jusqu'aux frontières de la recherche. Plutôt qu'une collection d'exemples isolés, il tisse un même fil conducteur à travers toutes les familles de ce dépôt : on y apprend autant à **faire** — générer des images et de l'audio, entraîner et déployer des modèles, backtester des stratégies de trading, résoudre des problèmes de contraintes — qu'à **comprendre et prouver** : formaliser un théorème en Lean 4, raisonner sur l'incertitude, vérifier qu'un smart contract ou un algorithme se comporte comme attendu.
 
 Deux partis pris structurent l'ensemble. D'abord une **double culture technique** : Python (PyTorch, Diffusers, PyMC, OpenSpiel) et .NET / C# (Semantic Kernel, Infer.NET, ML.NET) cohabitent au sein de notebooks exécutables, parce que l'IA appliquée se pratique dans les deux écosystèmes. Ensuite une **dualité simulation / preuve** : un concept est d'abord illustré numériquement, puis — quand c'est possible — formalisé et vérifié mécaniquement (Lean 4, Z3, vérification formelle). Chaque notebook est rédigé en français, exécutable de bout en bout, et accompagné d'exemples guidés et d'exercices pour un apprentissage en autonomie.
 
-Le catalogue rassemble **plusieurs centaines de notebooks pédagogiques** répartis sur les douze domaines ci-dessous — le décompte exact par série est tenu à jour automatiquement dans le marqueur de catalogue ci-dessous, régénéré quotidiennement, qui fait foi. Une bonne porte d'entrée : **GenAI** pour la création assistée par IA, **QuantConnect** pour le ML appliqué à un domaine concret, ou **Search / GameTheory / SymbolicAI** pour les fondements algorithmiques et formels.
+Le catalogue rassemble **plusieurs centaines de notebooks pédagogiques** répartis sur les familles ci-dessous — le décompte exact par série est tenu à jour automatiquement dans le marqueur de catalogue ci-dessous, régénéré quotidiennement, qui fait foi. Une bonne porte d'entrée : **GenAI** pour la création assistée par IA, **QuantConnect** pour le ML appliqué à un domaine concret, ou **Search / GameTheory / SymbolicAI** pour les fondements algorithmiques et formels.
 
 > **À propos des nombres cités dans ce hub** : les **volumes** (notebooks par série, maturité, breakdown) sont *uniquement* ceux du marqueur `CATALOG-STATUS` ci-dessous — c'est lui qui fait foi, pas la prose (leçon #2572 : un compte en dur qui dérive avec le temps est une source de désalignement silencieux). En revanche, les **claims techniques précis** — exemples du livre *Hands-On AI Trading* implémentés, nombre d'architectures testées dans le Ladder ML-Training-Pipeline, lake phare par famille, volumétrie Lean — restent *dans la prose* parce qu'ils sont **spécifiques et stables**, vérifiés à la main dans les README de série correspondants ; un renvoi explicite est ajouté quand c'est utile.
 
 <!-- CATALOG-STATUS
 series: ALL
-total: 2219
-breakdown: SymbolicAI=516, GenAI=357, GameTheory=240, Search=225, ML=166, QuantConnect=133, IIT=132, InformationCalcul=122, Probas=103, Physique=66, Sudoku=57, RL=55, NLP=21, cross-series=10, CaseStudies=9, SciencesCalcul=7
-maturity: BETA=2066, DRAFT=86, ALPHA=63, TEMPLATE=4
+total: 2252
+breakdown: SymbolicAI=525, GenAI=357, GameTheory=241, Search=227, ML=166, IIT=136, QuantConnect=136, InformationCalcul=127, Probas=107, Physique=69, Sudoku=57, RL=56, NLP=21, cross-series=10, CaseStudies=9, SciencesCalcul=8
+maturity: BETA=2096, DRAFT=87, ALPHA=65, TEMPLATE=4
 -->
 
 <sub>*Marqueur auto-régénéré quotidiennement par `.github/workflows/catalog-cron.yml` (file [`COURSE_CATALOG.generated.md`](../COURSE_CATALOG.generated.md) — source de vérité sur les volumes et la maturité). Toute PR qui modifierait ce bloc est signalée par `catalog-drift.yml` (read-only, catalog-pr-hygiene R1).*</sub>
 
-Dernière mise à jour : 2026-08-05
+Dernière mise à jour : 2026-12-05
+
+## Comment lire ce README
+
+Ce hub se lit de trois façons — choisissez celle qui correspond à ce que vous cherchez, les trois mènent aux mêmes carnets.
+
+- **Par famille** — la section [Vue d'ensemble](#vue-densemble) ouvre sur un tableau « Ce qu'on y apprend » : une ligne par famille, ce qu'elle fait apprendre, et sa porte d'entrée. Les paragraphes qui suivent détaillent chaque famille, ses particularités et ses ponts vers les autres.
+- **Par niveau** — la section [Parcours recommandé](#parcours-recommandé) ordonne trois niveaux de difficulté croissante (~30 h, ~60 h, ~120 h+), du premier algorithme de recherche jusqu'aux preuves formelles et aux frontières de la recherche. C'est le fil directeur AIMA : **modéliser et chercher**, puis **élargir**, puis **prouver**.
+- **Par thème** — les [parcours thématiques](#parcours-thématiques) (IA classique, IA symbolique, trading, GenAI multimodale…) traversent les niveaux pour une entrée par centre d'intérêt.
+
+**Ce que les nombres de ce hub veulent dire.** Les volumes (carnets par série, maturité) viennent **uniquement** du marqueur `CATALOG-STATUS` ci-dessus, régénéré chaque jour — c'est lui qui fait foi, jamais la prose. Les claims techniques précis (exemples du livre *Hands-On AI Trading*, lake Lean phare par famille, substrats de l'ICT) restent dans la prose parce qu'ils sont stables et vérifiés dans le README de série correspondant : un renvoi explicite est ajouté chaque fois.
+
+**Où sont les preuves.** Les sorties committées sont des exécutions réelles (la [galerie de rendus](#galerie-de-rendus--un-aperçu-visuel-du-dépôt) en montre quatre), la [parité Python / .NET / Lean](#parité-python--net--lean--différenciant-structurant) dit ce que chaque famille prouve mécaniquement, et le [pont vers les preuves formelles](#pont-vers-les-preuves-formelles-lean-4--différenciant-coursia) cartographie les lakes Lean 4 branchés sur les carnets.
 
 ## Vue d'ensemble
 
+| Famille | Ce qu'on y apprend | Porte d'entrée |
+|---|---|---|
+| **GenAI** | Générer des médias (image, audio, vidéo, texte) **en hébergeant les modèles soi-même** — donc comprendre leurs coûts et leurs limites — jusqu'à l'orchestration Semantic Kernel et le vibe-coding. | [GenAI](GenAI/README.md) |
+| **QuantConnect** | Le ML appliqué aux marchés : du premier backtest à une discipline de validation (walk-forward, multi-seed, coûts) sans laquelle tout résultat est une illusion. | [QuantConnect](QuantConnect/README.md) |
+| **SymbolicAI** | Comprendre et **prouver** : preuves Lean 4, smart contracts testés, web sémantique, argumentation, planification, apprentissage symbolique. | [SymbolicAI](SymbolicAI/README.md) |
+| **Search** | Réduire un espace de recherche exponentiel : algorithmes classiques, contraintes (CP-SAT), métaheuristiques, sur des applications réelles. | [Search](Search/README.md) |
+| **Probas** | Raisonner avec l'incertitude : les mêmes modèles bayésiens en Infer.NET **et** en PyMC, puis un arc décision jusqu'aux bandits et à Gittins. | [Probas](Probas/README.md) |
+| **Sudoku** | Un seul problème, toutes les méthodes — du backtracking aux réseaux de neurones — mesurées sur le même terrain. | [Sudoku](Sudoku/README.md) |
+| **Complexity** | Faire **tourner** les textes fondateurs de la complexité (machines comptées pas à pas, permanente, BosonSampling) et sonder Mathlib. | [Complexity](InformationCalcul/Complexity/README.md) |
+| **Information et calcul** | Le socle « mesurer, coder, compresser, protéger » : information, compression, signal, cryptographie. | [InformationCalcul](InformationCalcul/README.md) |
+| **Physique** | Des modèles aux **calculs vérifiables** : lois de conservation, symétries, intégrales et information quantique, contrôlés par des voies de calcul indépendantes. | [Physique](SciencesCalcul/Physique/README.md) |
+| **NLP** | Du mot aux modèles du langage : étiquetage, n-grammes, CRF, grammaires probabilistes et représentations — sur CPU, sans clé d'API. | [NLP](NLP/README.md) |
+| **SciencesCalcul** | Passer d'une question scientifique à un calcul contrôlable : cinq portes (mathématiques, physique, biologie, information, droit). | [SciencesCalcul](SciencesCalcul/README.md) |
+| **GameTheory** | L'optimisation quand les autres aussi optimisent : jeux combinatoires et équilibres, choix social porté en Lean 4. | [GameTheory](GameTheory/README.md) |
+| **ML** | Le ML classique sans folklore, avec ses **jumeaux de parité** Python (sklearn) ⇄ .NET (ML.NET). | [ML](ML/README.md) |
+| **RL** | Apprendre en agissant : Stable-Baselines3, Gym, et un arc *from scratch* en PyTorch jusqu'à GRPO. | [RL](RL/README.md) |
+| **CaseStudies** | Des études de cas interdisciplinaires où plusieurs séries convergent sur un même problème. | [CaseStudies](CaseStudies/README.md) |
+| **IIT** | La théorie de l'information intégrée et la mesure Phi, prolongée vers les trajectoires causales et l'émergence — la frontière la plus spéculative. | [IIT](IIT/README.md) |
+| **cross-series** | Annexe transversale : des projets capstones qui rejouent plusieurs séries sur une application de bout en bout. | [cross-series](cross-series/README.md) |
+
+### Les familles en détail
+
 **[GenAI](GenAI/README.md)** — Tout ce qui se génère : images (SDXL, Flux, Qwen), audio — du TTS au pipeline complet d'audiobook —, vidéo, et le travail des LLMs (RAG, raisonnement, fine-tuning LoRA). La série a un parti pris d'atelier : on ne se contente pas d'appeler des APIs, on héberge les modèles soi-même sur une stack Docker dédiée ([00-GenAI-Environment](GenAI/00-GenAI-Environment/README.md)), ce qui change tout à ce qu'on comprend de leurs coûts et de leurs limites. Elle culmine avec l'orchestration Semantic Kernel, quatre études de cas étudiantes et les ateliers de vibe-coding (Claude Code, Roo Code).
 
-**[QuantConnect](QuantConnect/README.md)** — Le ML appliqué à un domaine qui ne pardonne pas : les marchés. Un cours Python progressif mène du premier backtest à un portefeuille de stratégies cataloguées (cf. breakdown `QuantConnect=105` du marqueur et l'inventaire [`docs/qc/qc-strategies-status.md`](../docs/qc/qc-strategies-status.md) pour la classification 4-types + statut best-guess de chaque projet). Les algorithmes emblématiques — GARCH, Kelly, ensembles — y côtoient les exemples du livre *Hands-On AI Trading*, rattachés aux notebooks et aux projets de la série dans l'[inventaire du livre](QuantConnect/BOOK_MAPPING.md), qui donne le statut de chaque exemple. La leçon transversale vaut bien au-delà de la finance : une discipline de validation — walk-forward, multi-seed, coûts de transaction — sans laquelle tout résultat de ML est une illusion d'optique. Le pipeline d'entraînement associé (ML-Training-Pipeline) en est la démonstration grandeur nature : un **Ladder** d'architectures testées (cf. [QC README — section ML-Training-Pipeline](QuantConnect/README.md)) dont seule une fraction bat le baseline après validation multi-seed — un verdict d'honnêteté que la série assume comme résultat pédagogique à part entière.
+**[QuantConnect](QuantConnect/README.md)** — Le ML appliqué à un domaine qui ne pardonne pas : les marchés. Un cours Python progressif mène du premier backtest à un portefeuille de stratégies cataloguées (cf. breakdown `QuantConnect` du marqueur et l'inventaire [`docs/qc/qc-strategies-status.md`](../docs/qc/qc-strategies-status.md) pour la classification 4-types + statut best-guess de chaque projet). Les algorithmes emblématiques — GARCH, Kelly, ensembles — y côtoient les exemples du livre *Hands-On AI Trading*, rattachés aux notebooks et aux projets de la série dans l'[inventaire du livre](QuantConnect/BOOK_MAPPING.md), qui donne le statut de chaque exemple. La leçon transversale vaut bien au-delà de la finance : une discipline de validation — walk-forward, multi-seed, coûts de transaction — sans laquelle tout résultat de ML est une illusion d'optique. Le pipeline d'entraînement associé (ML-Training-Pipeline) en est la démonstration grandeur nature : un **Ladder** d'architectures testées (cf. [QC README — section ML-Training-Pipeline](QuantConnect/README.md)) dont seule une fraction bat le baseline après validation multi-seed — un verdict d'honnêteté que la série assume comme résultat pédagogique à part entière.
 
 **[SymbolicAI](SymbolicAI/README.md)** — Le pôle « comprendre et prouver » du dépôt, et sa série la plus vaste : preuves formelles Lean 4 (théorème d'Arrow, Kochen-Specker, hommages à Grothendieck et Conway), smart contracts Solidity testés et déployés sur testnet, Web sémantique RDF/SPARQL, logiques d'argumentation (Tweety), planification PDDL et apprentissage symbolique (ILP, automates, neuro-symbolique). C'est ici que la dualité simulation / preuve prend sa forme la plus aboutie : ce que les autres séries calculent, celle-ci cherche à le certifier.
 
@@ -37,6 +71,12 @@ Dernière mise à jour : 2026-08-05
 
 **[Information et calcul](InformationCalcul/README.md)** — Le hub qui rassemble les séries sœurs qui nourrissent les séries d'IA : théorie de l'information et codage, compression, traitement du signal, cryptographie — et les séries Complexity et Compression, désormais rattachées au hub. C'est le socle théorique « mesurer, coder, compresser, protéger l'information » sur lequel repose le calcul. Modèle : [SymbolicAI](SymbolicAI/README.md).
 
+**[Physique](SciencesCalcul/Physique/README.md)** — Des calculs dont on peut examiner les hypothèses, les références et les limites. La famille part de lois de conservation, de symétries, d'intégrales et d'états quantiques, et distingue explicitement ce qu'établissent une solution analytique, une identité symbolique, une simulation et la reproduction d'un résultat publié. Plusieurs carnets ont un jumeau C# — parfois Rust — qui refait le calcul sans bibliothèque externe : une seconde implémentation sans code commun, donc un contrôle de plus (cf. [SciencesCalcul/Physique/README.md](SciencesCalcul/Physique/README.md), section « Comment lire ce README »).
+
+**[NLP](NLP/README.md)** — Le traitement automatique des langues, du mot aux modèles. La série part des tokens, lemmes, catégories et dépendances, puis construit n-grammes et lissages, CRF, grammaires probabilistes (CYK) et représentations vectorielles — sur de petits corpus où l'on peut suivre les calculs et examiner les erreurs phrase par phrase, sans clé d'API. Série **plate** assumée : la numérotation continue ordonne la progression, les approfondissements vivent dans les carnets.
+
+**[SciencesCalcul](SciencesCalcul/README.md)** — Cinq portes disciplinaires — mathématiques, physique, biologie, information, droit — réunies par une même exigence : dire ce qu'un calcul établit. Les disciplines restent distinctes (un calcul exact, une simulation et une preuve ne répondent pas à la même question), et les rapprochements entre portes se lisent dans les approfondissements du README de série.
+
 **[GameTheory](GameTheory/README.md)** — Que devient l'optimisation quand les autres aussi optimisent ? Jeux combinatoires avec OpenSpiel, équilibres à la von Neumann, et un volet formel singulier : les théorèmes du choix social (Arrow, Sen, la valeur de Shapley) portés en Lean 4 — démontrés mécaniquement, pas seulement énoncés.
 
 **[ML](ML/README.md)** — Le machine learning classique, sans folklore : tutoriels ML.NET (classification, régression, clustering) côté C#, agents Python pour la data science côté Python — et des **jumeaux de parité** notebook par notebook (évaluation sklearn ⇄ ML.NET, export ONNX skl2onnx ⇄ OnnxTransformer) qui font toucher du doigt ce que les deux écosystèmes partagent et ce qui les distingue. C'est le socle de méthode sur lequel GenAI et QuantConnect construisent.
@@ -47,7 +87,7 @@ Dernière mise à jour : 2026-08-05
 
 **[IIT](IIT/README.md)** — La plus spéculative : la théorie de l'information intégrée et la mesure Phi (PyPhi) appliquées à des réseaux logiques — où l'on calcule, littéralement, des candidats quantitatifs à une mesure de la conscience. La série prolonge le Phi *statique* vers les **trajectoires** causales avec l'extension **ICT** (*Integrated Causal Trajectories*) : tri auto-organisé comme morphogenèse, émergence causale multi-échelles (Hoel, *Causal Emergence 2.0*). Le banc cross-substrat de l'ICT atteint désormais un **transformer réel** : les activations d'un LLM, lues à travers un autoencodeur parcimonieux (SAE), deviennent un quatrième substrat mesurable aux côtés du tri, de la réaction-diffusion (Gray-Scott) et de la morphodynamique stratégique (Axelrod). Le **Jeu de la Vie** les a rejoints comme cinquième substrat — 2-D discret à information localisée transportée, et le **seul au moteur de calcul prouvé** : le pont Lean `hashlife_correct` (track `conway_lean`, 0 sorry) garantit que l'évaluation Hashlife calcule la même chose que la simulation naïve, avant calibration certifiée, contraste mesuré à trois substrats et stratification causale ([#5726](https://github.com/jsboige/CoursIA/issues/5726)). Un axe *Global Workspace* (broadcast, ignition — module `ict/workspace.py`) confronte désormais empiriquement IIT et GWT sur ces mêmes traces, faisant du pont entre les deux grandes théories de la conscience une question **falsifiable** plutôt qu'un débat d'école. La série rejoint ainsi le fil rouge **causalité** du dépôt, où le même opérateur `do(·)` de Pearl s'instancie à travers quatre paradigmes — symbolique (Tweety), message passing (Infer.NET), MCMC (PyMC) et théorie de l'information (ICT).
 
-**[cross-series](cross-series/README.md)** (projets-capstones) — Annexe transversale, distincte des douze domaines ci-dessus : non pas une famille de notebooks supplémentaire, mais des **projets capstones** qui rejouent plusieurs séries sur une même application de bout en bout (ex. [`matching-cv`](cross-series/matching-cv/) : appariement CV ↔ poste par mots-clés, embeddings sémantiques et appariement stable de Gale-Shapley, mobilisant ML, GenAI et GameTheory).
+**[cross-series](cross-series/README.md)** (projets-capstones) — Annexe transversale, distincte des familles ci-dessus : non pas une famille de notebooks supplémentaire, mais des **projets capstones** qui rejouent plusieurs séries sur une même application de bout en bout (ex. [`matching-cv`](cross-series/matching-cv/) : appariement CV ↔ poste par mots-clés, embeddings sémantiques et appariement stable de Gale-Shapley, mobilisant ML, GenAI et GameTheory).
 
 ### Progression pédagogique
 
@@ -102,6 +142,30 @@ Sudoku
 Complexity
 └── (à plat) - hommages fondateurs exécutés : Hartmanis-Stearns (hiérarchie temps, machines comptées), conjectures online (secrétaire matroïdal, k-server), Aaronson-Arkhipov (permanente/BosonSampling, Ryser réemployé de Sudoku-15)
 
+InformationCalcul
+├── InformationTheory/ - Entropie, information mutuelle, codes correcteurs, réseaux
+├── Compression/ - Compression sans perte, avec son lake Compression_lean
+├── SignalProcessing/ - Domaine fréquentiel, convolution et filtrage, quantification
+├── Cryptography/ - Hachage et HMAC, chiffrement homomorphe et preuves ZK, post-quantique
+├── Automata/ - Automates finis, expressions régulières, machines de Turing
+└── Complexity/ - Machines comptées pas à pas, busybeaver_lean
+
+Physique
+├── Chaines/ - Les axiomes de la mécanique quantique en chaîne : intrication, Born et unitarité, mesure POVM
+├── Constructeur/ - Les lois comme tâches (Python, C#, et un carnet Rust)
+├── Integrales/ - Triangle scalaire, sunrise, bulle : les intégrales de la théorie des champs
+├── Jauge/ - Noether, invariance U(1)/SU(2), action de Wilson et confinement
+├── InformationQuantique/ - États de Werner, critère PPT, distillation
+└── Numerique/ - Volumes finis, schémas d'ordre deux MUSCL, Burgers et Maxwell
+
+NLP
+└── (à plat) - 01..12 : du mot aux dépendances, n-grammes, CRF, PCFG/CYK, HMM-Viterbi, TF-IDF/BM25, PPMI/SVD, word2vec, fastText, classement de texte — la plupart des carnets Python ont leur jumeau C#
+
+SciencesCalcul
+├── Mathematiques/ - Calculs exacts et résidus
+├── Biologie/ - Structures, séquences, évolution, dynamiques
+└── Droit/ - Recherche bornée sur un cas juridique
+
 GameTheory
 ├── (à plat) - Nash, Minimax, Coopétition, MARL, Mechanism Design
 ├── SocialChoice/ - Arrow, Sen, Condorcet (Lean 4)
@@ -129,7 +193,7 @@ cross-series/
 
 ## Galerie de rendus — un aperçu visuel du dépôt
 
-Les douze familles ci-dessus ne sont pas seulement des collections de notebooks : elles produisent des **sorties vérifiables** (figures matplotlib, heatmaps, schémas). Cette galerie en présente quatre emblématiques — choisies pour couvrir quatre paradigmes distincts (choix social formel, morphogenèse, équilibre coopératif, apprentissage multi-agent) et pour montrer ce que la **dualité simulation / preuve** produit concrètement : chaque figure est issue d'un notebook exécuté, et celles qui correspondent à un *théorème-phare* (Arrow, Shapley) ont leur **contrepartie formelle** dans un *lake* Lean 4 de la même famille.
+Les familles ci-dessus ne sont pas seulement des collections de notebooks : elles produisent des **sorties vérifiables** (figures matplotlib, heatmaps, schémas). Cette galerie en présente quatre emblématiques — choisies pour couvrir quatre paradigmes distincts (choix social formel, morphogenèse, équilibre coopératif, apprentissage multi-agent) et pour montrer ce que la **dualité simulation / preuve** produit concrètement : chaque figure est issue d'un notebook exécuté, et celles qui correspondent à un *théorème-phare* (Arrow, Shapley) ont leur **contrepartie formelle** dans un *lake* Lean 4 de la même famille.
 
 | Famille | Figure | Ce qu'elle montre | Contrepartie formelle |
 |---|---|---|---|
@@ -158,6 +222,10 @@ Le dépôt pratique **explicitement** la double culture IA : Python (PyTorch, Di
 | RL | ● | — | — | Stable-Baselines3 / Gym |
 | CaseStudies | ● | — | — | Projets interdisciplinaires |
 | IIT / ICT | ● | ◐ | — | PyPhi Python + Tweety C# (causalité commune) |
+| InformationCalcul | ● | ● | ◐ | Python et jumeaux C# ; `Compression_lean` et `busybeaver_lean` |
+| Physique | ● | ● | — | Python et jumeaux C# ; un carnet Rust (`Constructeur`) |
+| NLP | ● | ● | — | La plupart des carnets Python ont leur jumeau C# |
+| SciencesCalcul | ● | ◐ | — | Python dominant ; C# sur une porte |
 
 Légende : ● = présent en masse ; ◐ = présent ciblé ; — = absent.
 
@@ -343,9 +411,13 @@ Le pipeline complet relie les **notebooks** (qui motivent) aux **lakes** (qui pr
 
 Pour aller plus loin : [EPIC #4038](https://github.com/jsboige/CoursIA/issues/4038) (Roadmap Lean — un théorème-phare par série), [hub QuantConnect ↔ `kelly_lean`](QuantConnect/README.md), [hub SymbolicAI Lean](SymbolicAI/Lean/README.md).
 
+## Approfondissements — au-delà du parcours principal
+
+Le parcours en trois niveaux suffit pour traverser le dépôt de bout en bout. Ce qui suit s'adresse à qui veut entrer par un centre d'intérêt plutôt que par la difficulté, ou pousser un sujet jusqu'à ses sources.
+
 ### Parcours thématiques
 
-Ces niveaux ordonnent par difficulté. Pour une entrée **par centre d'intérêt**, transversale aux niveaux, le dépôt propose cinq parcours thématiques détaillés :
+Les trois niveaux ci-dessus ordonnent le parcours par difficulté ; pour une entrée **par centre d'intérêt**, transversale aux niveaux, le dépôt propose cinq parcours thématiques détaillés :
 
 - [IA classique](../docs/curriculum/ia-classique.md) - recherche, CSP, Sudoku, planification
 - [IA symbolique](../docs/curriculum/ia-symbolique.md) - Lean, Tweety, SemanticWeb, Planning
