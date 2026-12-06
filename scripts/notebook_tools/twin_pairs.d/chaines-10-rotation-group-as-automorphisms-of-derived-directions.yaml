@@ -1,7 +1,7 @@
 - name: "Chaines-10 rotation group as automorphisms of derived directions"
-  family: Physique/Chaines
-  python: MyIA.AI.Notebooks/Physique/Chaines/Chaines-10-Groupe-Rotations-Automorphismes-Directions-Python.ipynb
-  csharp: MyIA.AI.Notebooks/Physique/Chaines/Chaines-10-Groupe-Rotations-Automorphismes-Directions-CSharp.ipynb
+  family: SciencesCalcul/Physique/Chaines
+  python: MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-10-Groupe-Rotations-Automorphismes-Directions-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-10-Groupe-Rotations-Automorphismes-Directions-CSharp.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Solver-free by design : le contenu porte sur les comptes de groupes finis en arithmetique exacte (32 matrices monomiales, noyau de 4, image d'ordre 8, 24 rotations par permutations signees de determinant +1, stabilisateur d'axe d'indice 3, profil par ordres distinguant D8 de Q8, cinq classes de conjugaison, commutants 2 et 3, triple litteral a constantes de structure (-1,-1,-1), exponentielles en Q(i)). Python calcule en entiers natifs et fractions.Fraction ; C# en System.Numerics.BigInteger avec des types exacts locaux Rat (rationnel) et Cx (complexe). Aucun moteur externe canonique ne produit ces resultats : les deux cotes derivent les memes valeurs a la main."
