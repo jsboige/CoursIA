@@ -1822,14 +1822,24 @@ def _read_job_log(runner: Runner, gh_env: dict[str, str], job_id: str) -> str:
     """Log du job ``job_id`` (``""`` si la lecture echoue ou est vide).
 
     Le log du JOB, pas le log d'echec du run : le job porte une matrice
-    (#29389), et le log du run melangerait les jambes. C'est la surface que
-    lit le classifieur du depot (`classify_job_deaths.fetch_job_log`), avec
-    la meme borne de lecture.
+    (#29389), et le log du run melangerait les jambes.
+
+    La LECTURE est celle du classifieur du depot (`classify_job_deaths`), y
+    compris sa POLITIQUE de drapeau : les ARGV viennent de
+    `job_deaths.job_log_api_commands` (drapeau `--allow-escape-sequences`,
+    puis repli sans drapeau quand le `gh` ne le connait pas), jamais
+    recopies. Une copie divergerait en silence et rendrait le geste INERTE
+    sur les `gh` qui refusent de sortir les sequences ANSI sans ce drapeau
+    (#19095) : le log resterait vide, la mort de session ne serait jamais
+    vue, et la retenue `main-red` reviendrait sur un episode de parc.
+
+    L'EXECUTION passe par le runner de la sentinelle : ses tests n'ont
+    aucun appel GitHub. Le delai est celui du runner (`CMD_TIMEOUT_S`).
     """
-    result = runner.run(
-        ["gh", "api", f"repos/{REPO}/actions/jobs/{job_id}/logs"],
-        env=gh_env,
-    )
+    commands = job_deaths.job_log_api_commands(job_id)
+    result = runner.run(["gh", *commands[0]], env=gh_env)
+    if result.returncode != 0 and job_deaths.is_unknown_flag_error(result.stderr or ""):
+        result = runner.run(["gh", *commands[1]], env=gh_env)
     if result.returncode != 0:
         return ""
     return (result.stdout or "")[:job_deaths.LOG_CAP_BYTES]

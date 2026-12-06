@@ -147,6 +147,20 @@ def coordinator_review(
     )
 
 
+def _endpoint(cmd: list[str]) -> str:
+    """L'endpoint `gh api` d'une commande, quel que soit sa position.
+
+    #30734 (R1) : la lecture du log porte le drapeau
+    `--allow-escape-sequences`, qui precede l'endpoint dans les ARGV. Un
+    reader qui n'aurait que l'index 2 (`c[2]`) confondrait le drapeau et
+    l'URL : le reader suit l'endpoint, pas sa place.
+    """
+    for arg in cmd[2:]:
+        if arg.startswith("repos/"):
+            return arg
+    return ""
+
+
 class ScriptedRunner:
     """Runner fake : dispatch par contenu de commande. Defauts = chemin nominal
     (une PR unique prete au merge, B.0 clear, clean). La porte STACK n'y
@@ -256,6 +270,17 @@ class ScriptedRunner:
         # lecture ILLISIBLE (fail-closed : la retenue doit rester).
         job_logs: dict[str, str] | None = None,
         job_log_rc: dict[str, int] | None = None,
+        # #30734 (R1) : comportement du `gh` face au drapeau
+        # `--allow-escape-sequences`. La CLE est l'identifiant de job, la
+        # VALEUR est la generation simulee :
+        #   * ``"refuse_le_drapeau"`` : le `gh` rejette le drapeau inconnu
+        #     (generation anterieure au garde-fou #19095) -- la tentative
+        #     SANS drapeau doit aboutir ;
+        #   * ``"exige_le_drapeau"`` : le `gh` refuse de sortir le log sans
+        #     le drapeau (generation qui applique le garde-fou) -- seule la
+        #     tentative AVEC drapeau aboutit.
+        # Absent : les deux tentatives rendent le log (comportement neutre).
+        job_log_gh: dict[str, str] | None = None,
         # Log d'echec du run (`gh run view --log-failed`). Vide par defaut :
         # aucun test n'y est identifie.
         run_log: str = "",
@@ -317,6 +342,7 @@ class ScriptedRunner:
         self.job_steps_rc = job_steps_rc or {}
         self.job_logs = job_logs or {}
         self.job_log_rc = job_log_rc or {}
+        self.job_log_gh = job_log_gh or {}
         self.run_log = run_log
         self.token = token
         self.token_rc = token_rc
@@ -556,22 +582,31 @@ class ScriptedRunner:
             # l'URL des check-runs porte `/commits/` et serait capturee par
             # elle (le SHA extrait serait `check-runs?per_page=100`).
             return mr.RunResult(0, self.check_runs, "")
-        if (c[:2] == ["gh", "api"] and "/actions/jobs/" in c[2]
-                and c[2].endswith("/logs")):
+        if (c[:2] == ["gh", "api"] and "/actions/jobs/" in _endpoint(c)
+                and _endpoint(c).endswith("/logs")):
             # #30734 : log du job associe au check-run (mort de session
             # xdist). Cette branche PRECEDE la lecture des etapes : l'URL
             # porte aussi `/actions/jobs/`.
-            job_id = c[2].rsplit("/", 2)[-2]
+            job_id = _endpoint(c).rsplit("/", 2)[-2]
+            generation = self.job_log_gh.get(job_id)
+            avec_drapeau = "--allow-escape-sequences" in c
+            if generation == "refuse_le_drapeau" and avec_drapeau:
+                # gh anterieur au garde-fou : il ne connait pas le drapeau.
+                return mr.RunResult(1, "", "unknown flag: --allow-escape-sequences")
+            if generation == "exige_le_drapeau" and not avec_drapeau:
+                # gh qui applique le garde-fou : sans le drapeau, il refuse
+                # de sortir le log.
+                return mr.RunResult(1, "", "the response contains terminal escape sequences")
             rc = self.job_log_rc.get(job_id, 0)
             if rc != 0:
                 return mr.RunResult(rc, "", "gh failed")
             return mr.RunResult(0, self.job_logs.get(job_id, ""), "")
-        if c[:2] == ["gh", "api"] and "/actions/jobs/" in c[2]:
+        if c[:2] == ["gh", "api"] and "/actions/jobs/" in _endpoint(c):
             # #25510 T-J : etapes du job associe au check-run. La reponse
             # est la LISTE des etapes (nom `n`, numero `o`, statut `s`,
             # conclusion `c`). La forme historique (une chaine) reste
             # acceptee : elle vaut UNE etape en echec.
-            job_id = c[2].rsplit("/", 1)[-1]
+            job_id = _endpoint(c).rsplit("/", 1)[-1]
             rc = self.job_steps_rc.get(job_id, 0)
             if rc != 0:
                 return mr.RunResult(rc, "", "gh failed")
@@ -2645,6 +2680,99 @@ def test_sentinelle_log_de_job_illisible_garde_la_retenue(tmp_path):
     assert "test=test-non-identifie-dans-le-check" in contenu
 
 
+def test_sentinelle_mort_de_workers_gh_qui_exige_le_drapeau(tmp_path):
+    """CONTROLE POSITIF (#30734, R1) : sur un `gh` qui refuse de sortir les
+    sequences ANSI sans `--allow-escape-sequences` (#19095), la sentinelle
+    lit le log par la tentative QUI PORTE le drapeau.
+
+    Sans le drapeau, la lecture echoue, le log reste vide et la mort de
+    session n'est jamais vue : le correctif serait INERTE sur son propre cas
+    (la retenue `main-red` reviendrait sur un episode de parc). La politique
+    (drapeau, puis repli) est importee du classifieur du depot
+    (`classify_job_deaths.job_log_api_commands`), jamais recopiee.
+    """
+    tete = "9f" * 20
+    ancien = "a0" * 20
+    runner = ScriptedRunner(
+        main_sha=tete,
+        main_history=[tete, ancien],
+        main_checks_by_sha={
+            tete: _scripts_check("failure", summary="", details_url=_job_url(145896940945)),
+            ancien: _scripts_check("success"),
+        },
+        job_steps={"145896940945": _etapes_de_test_en_echec()},
+        job_logs={"145896940945": LOG_MORT_DE_WORKERS_145896940945},
+        job_log_gh={"145896940945": "exige_le_drapeau"},
+    )
+    hold = tmp_path / "hold.txt"
+    rc = mr.run(
+        ["--journal", str(tmp_path / "j.jsonl"), "--hold-file", str(hold), "--apply"],
+        runner=runner,
+    )
+    assert rc == 0
+    contenu = hold.read_text(encoding="utf-8") if hold.exists() else ""
+    assert "main-red-sentinel" not in contenu, "sans le drapeau, le correctif est inerte"
+    lectures = [c for c, _ in runner.calls if _endpoint(c).endswith("/logs")]
+    assert lectures, "le log du job n'a pas ete lu"
+    assert "--allow-escape-sequences" in lectures[0], lectures
+
+
+def test_sentinelle_mort_de_workers_gh_qui_rejette_le_drapeau(tmp_path):
+    """REPLI (#30734, R1) : sur un `gh` anterieur au garde-fou, qui rejette le
+    drapeau inconnu, la sentinelle relit SANS le drapeau et reclasse quand
+    meme -- le drapeau n'est jamais une panne de plus."""
+    tete = "a1" * 20
+    ancien = "a2" * 20
+    runner = ScriptedRunner(
+        main_sha=tete,
+        main_history=[tete, ancien],
+        main_checks_by_sha={
+            tete: _scripts_check("failure", summary="", details_url=_job_url(145896940945)),
+            ancien: _scripts_check("success"),
+        },
+        job_steps={"145896940945": _etapes_de_test_en_echec()},
+        job_logs={"145896940945": LOG_MORT_DE_WORKERS_145896940945},
+        job_log_gh={"145896940945": "refuse_le_drapeau"},
+    )
+    hold = tmp_path / "hold.txt"
+    rc = mr.run(
+        ["--journal", str(tmp_path / "j.jsonl"), "--hold-file", str(hold), "--apply"],
+        runner=runner,
+    )
+    assert rc == 0
+    contenu = hold.read_text(encoding="utf-8") if hold.exists() else ""
+    assert "main-red-sentinel" not in contenu, "le drapeau inconnu a coupe la lecture"
+    lectures = [c for c, _ in runner.calls if _endpoint(c).endswith("/logs")]
+    assert ["--allow-escape-sequences" in c for c in lectures] == [True, False], lectures
+
+
+def test_sentinelle_repli_sans_drapeau_illisible_garde_la_retenue(tmp_path):
+    """CONTROLE NEGATIF (#30734, R1) : apres le repli, un log ILLISIBLE ne
+    prouve toujours rien -- le repli elargit la LECTURE, jamais le
+    reclassement."""
+    tete = "a3" * 20
+    runner = ScriptedRunner(
+        main_sha=tete,
+        main_history=[tete],
+        main_checks_by_sha={
+            tete: _scripts_check("failure", summary="", details_url=_job_url(81)),
+        },
+        job_steps={"81": _etapes_de_test_en_echec()},
+        job_logs={"81": LOG_MORT_DE_WORKERS_145896940945},
+        job_log_rc={"81": 1},
+        job_log_gh={"81": "refuse_le_drapeau"},
+    )
+    hold = tmp_path / "hold.txt"
+    rc = mr.run(
+        ["--journal", str(tmp_path / "j.jsonl"), "--hold-file", str(hold), "--apply"],
+        runner=runner,
+    )
+    assert rc == 0
+    contenu = hold.read_text(encoding="utf-8")
+    assert f"sha={tete}" in contenu
+    assert "test=test-non-identifie-dans-le-check" in contenu
+
+
 def test_sentinelle_log_sans_mort_de_session_garde_la_retenue(tmp_path):
     """CONTROLE NEGATIF (#30734) : un log LISSIBLE mais sans signature de
     mort est un verdict de code -- le log ne reclasse que sur sa signature."""
@@ -2794,8 +2922,8 @@ def test_sentinelle_lit_le_job_une_seule_fois_par_commit_juge(tmp_path):
     assert rc == 0
     lectures = [c for c, _ in runner.calls if "/actions/jobs/" in " ".join(c)]
     assert len(lectures) == 2, "une lecture d'etapes, une lecture de log"
-    assert sum(1 for c in lectures if c[2].endswith("/logs")) == 1
-    assert sum(1 for c in lectures if not c[2].endswith("/logs")) == 1
+    assert sum(1 for c in lectures if _endpoint(c).endswith("/logs")) == 1
+    assert sum(1 for c in lectures if not _endpoint(c).endswith("/logs")) == 1
 
 
 def test_sentinelle_ne_lit_aucun_log_sur_une_etape_d_infrastructure(tmp_path):
@@ -2819,7 +2947,7 @@ def test_sentinelle_ne_lit_aucun_log_sur_une_etape_d_infrastructure(tmp_path):
     )
     assert rc == 0
     lectures_de_log = [c for c, _ in runner.calls
-                       if "/actions/jobs/" in " ".join(c) and c[2].endswith("/logs")]
+                       if "/actions/jobs/" in " ".join(c) and _endpoint(c).endswith("/logs")]
     assert lectures_de_log == []
 
 
