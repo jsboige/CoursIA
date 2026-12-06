@@ -69,6 +69,95 @@ def run_summary_by_verdict(args, organ, reg_path):
     return 0
 
 
+def run_fingerprint(args, organ, reg_path, repo_root):
+    """Mode --fingerprint (#22267) : ce qui a bouge depuis le dernier audit.
+
+    Le registre atteste qu'une paire a ete relue « a parite », sans dire si
+    les cotes ont bouge ensemble. Ce mode mesure le delta structurel de
+    chaque cote declare (empreinte d'avant au blob enregistre, empreinte
+    d'apres au HEAD) et classe le drift :
+
+    - `ok` : rien n'a bouge ;
+    - `non-structurel` : tous les cotes ont bouge, aucun structurellement
+      (deux re-executions, deux reecritures de prose) ;
+    - `indetermine` : le MOUVEMENT d'au moins un cote est impossible a
+      mesurer -- carnet illisible a HEAD, ou aucune reference enregistree
+      pour ce cote au dernier audit ;
+    - `non-comparable` : le mouvement de chaque cote est mesure, mais la
+      comparaison structurelle est impossible (blob d'avant absent de
+      l'historique, ou clone partiel) -- l'asymetrie est ecartee par le
+      mouvement lui-meme ;
+    - `symetrique` : tous les cotes ont bouge, de facon equivalente ;
+    - `divergent` : tous les cotes ont bouge, mais differemment ;
+    - `asymetrique` : au moins un cote a bouge sans que les autres suivent --
+      la forme d'une rupture de parite, QUEL QUE SOIT le delta du cote qui a
+      bouge (l'empreinte ne voit ni la valeur d'une sortie ni le texte d'une
+      cellule), qui exige la lecture humaine de tous les carnets.
+
+    Le critere `--check` rend 1 des qu'une paire est `asymetrique` ou
+    `divergent` : ce sont les deux formes d'une parite qui ne tient plus.
+    `indetermine` et `non-comparable` sont des mesures incompletes, pas des
+    constats : ils s'affichent sans faire rougir le controle. Le mode reste
+    read-only.
+    """
+    load_registry = organ.load_registry
+    classify_pair_drift = organ.classify_pair_drift
+    pairs = load_registry(reg_path)
+    schema_errs = _garde_schema(organ, pairs)
+    if schema_errs:
+        for e in schema_errs:
+            print(f"SCHEMA ERROR: {e}", file=sys.stderr)
+        return 2
+    if args.family:
+        pairs = [pp for pp in pairs if pp.get("family") == args.family]
+    if args.pair is not None:
+        pairs = [pp for pp in pairs if pp.get("name") == args.pair]
+    results = [classify_pair_drift(repo_root, pp) for pp in pairs]
+    counts: dict[str, int] = {}
+    for r in results:
+        counts[r["classification"]] = counts.get(r["classification"], 0) + 1
+    n_asym = counts.get("asymetrique", 0)
+    n_div = counts.get("divergent", 0)
+    if args.json:
+        print(json.dumps({
+            "registry": str(reg_path),
+            "total": len(results),
+            "classification_counts": counts,
+            "asymmetric": n_asym,
+            "divergent": n_div,
+            "check_failed": bool(args.check and (n_asym or n_div)),
+            "pairs": results,
+        }, ensure_ascii=False, indent=2))
+    else:
+        for r in results:
+            tag = r["classification"].upper()
+            print(f"[{tag}] {r['name']} ({r['family']}, {r['parity_level']})")
+            if r["classification"] != "ok":
+                for s in r["sides"]:
+                    d = s.get("delta")
+                    ch = s.get("changed")
+                    etat = {True: "bouge", False: "inchange"}.get(ch, "illisible")
+                    if d is None:
+                        detail = (s.get("unreadable")
+                                  or "empreinte d'avant indisponible")
+                    else:
+                        moved = ", ".join(
+                            f"{k} {v:+d}" for k, v in sorted(d.items())
+                            if k not in ("headings_added", "headings_removed") and v
+                        )
+                        detail = moved or "aucun compteur bouge"
+                    print(f"       - {s['side']} : {etat}"
+                          f" ; {s.get('status', '?')} ; {detail}")
+                if not r["last_audit_has_reason"]:
+                    print("       (le dernier audit ne porte aucune raison : attestation sans preuve de lecture)")
+        print(f"\nTotal : {len(results)} paire(s) | " + " | ".join(
+            f"{k}={v}" for k, v in sorted(counts.items())))
+        if n_asym or n_div:
+            print(f"CONTROLE : {n_asym} paire(s) asymetrique(s), {n_div} divergente(s)"
+                  " -- parite a relire sur ces paires.")
+    return 1 if (args.check and (n_asym or n_div)) else 0
+
+
 def run_coverage(args, organ, reg_path, repo_root):
     """Mode --coverage, extrait verbatim (T7, #26364)."""
     load_registry = organ.load_registry
@@ -122,13 +211,11 @@ def run_per_pair(args, organ, reg_path, repo_root):
     # le fichier legacy.
     pairs_head = load_registry(reg_path)
 
-    # Entree sans second cote (#27098) : ce mode retourne avant la garde de
-    # schema du mode fleet-wide. Sans la sienne, `check_pair` leverait un
-    # ValueError en traceback sur la premiere entree fautive ; le meme
-    # message est dit ici en SCHEMA ERROR, rc 2.
-    errs = [e for pp in pairs_head for e in organ.twin_parity_base.erreurs_cotes(pp)]
-    if errs:
-        for e in errs:
+    # Meme garde partagee que les modes fleet-wide : valide les champs
+    # structurels et les cotes declares avant toute classification.
+    schema_errs = _garde_schema(organ, pairs_head)
+    if schema_errs:
+        for e in schema_errs:
             print(f"SCHEMA ERROR: {e}", file=sys.stderr)
         return 2
 

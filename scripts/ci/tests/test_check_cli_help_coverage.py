@@ -16,6 +16,7 @@ Issue de reference : #28964 (tranche 1 de #27071). Contrat de l'organe :
 """
 
 import importlib.util
+import json
 import subprocess
 import sys
 from pathlib import Path
@@ -104,6 +105,30 @@ import sys
 
 def main() -> int:
     print(sys.argv)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+'''
+
+# Echec non reproductible : la premiere invocation sort en 1, la suivante rend
+# son aide. C'est la forme minimale et deterministe d'un echec du a la charge
+# (imports concurrents) qu'une passe parallele peut rapporter comme un defaut
+# de l'outil. Le marqueur vit a cote du script, donc l'arbre reste jetable.
+OUTIL_ECHOUE_UNE_FOIS = '''
+import argparse
+from pathlib import Path
+
+MARQUEUR = Path(__file__).with_suffix(".une-fois")
+
+
+def main() -> int:
+    if not MARQUEUR.exists():
+        MARQUEUR.write_text("vu", encoding="utf-8")
+        return 1
+    parser = argparse.ArgumentParser(description="Echoue au premier appel.")
+    parser.parse_args()
     return 0
 
 
@@ -283,3 +308,69 @@ def test_code_de_sortie_sous_seuil():
     assert mod.EXIT_OK == 0
     assert mod.EXIT_BELOW_THRESHOLD == 1
     assert mod.EXIT_CONTROL_OR_ERROR == 2
+
+
+# ---------- 4. confirmation en serie des verdicts d'echec ----------
+
+
+def test_confirmation_serie_corrige_un_echec_non_reproductible(tmp_path):
+    """Un EXIT_NONZERO qui ne tient pas seul est corrige, et la correction est portee."""
+    scripts_dir = _arbre(tmp_path, {"instable.py": OUTIL_ECHOUE_UNE_FOIS})
+    outils = mod.decouvrir_outils(scripts_dir)
+    paralleles = [mod.mesurer_outil(o, timeout=30.0) for o in outils]
+    assert paralleles[0]["verdict"] == "EXIT_NONZERO", "premier appel en echec"
+
+    retenues, corrigees = mod.confirmer_en_serie(outils, paralleles, timeout=30.0)
+
+    assert corrigees == 1
+    assert retenues[0]["verdict"] == "OK"
+    assert retenues[0]["verdict_parallele"] == "EXIT_NONZERO"
+    assert retenues[0]["retente_serie"] is True
+
+
+def test_confirmation_serie_garde_un_echec_reproductible(tmp_path):
+    """Un echec qui tient seul reste EXIT_NONZERO, avec sa trace d'erreur."""
+    scripts_dir = _arbre(tmp_path, {"casse.py": OUTIL_EN_ERREUR})
+    outils = mod.decouvrir_outils(scripts_dir)
+    paralleles = [mod.mesurer_outil(o, timeout=30.0) for o in outils]
+
+    retenues, corrigees = mod.confirmer_en_serie(outils, paralleles, timeout=30.0)
+
+    assert corrigees == 0
+    assert retenues[0]["verdict"] == "EXIT_NONZERO"
+    assert retenues[0]["retente_serie"] is True
+    assert "verdict_parallele" not in retenues[0]
+    assert "module_qui_nexiste" in retenues[0]["stderr_head"]
+
+
+def test_confirmation_serie_ne_rejoue_pas_les_verdicts_ordinaires(tmp_path):
+    """Un verdict ordinaire n'est pas rejoue : la confirmation ne coute que les echecs."""
+    scripts_dir = _arbre(
+        tmp_path,
+        {"avec.py": OUTIL_AVEC_DESCRIPTION, "sans.py": OUTIL_SANS_DESCRIPTION},
+    )
+    outils = mod.decouvrir_outils(scripts_dir)
+    paralleles = [mod.mesurer_outil(o, timeout=30.0) for o in outils]
+
+    retenues, corrigees = mod.confirmer_en_serie(outils, paralleles, timeout=30.0)
+
+    assert corrigees == 0
+    assert [m["verdict"] for m in retenues] == [m["verdict"] for m in paralleles]
+    assert all(retenue is parallele for retenue, parallele in zip(retenues, paralleles))
+
+
+def test_json_porte_le_compte_de_confirmations(tmp_path):
+    """Le JSON rend le nombre de verdicts corriges, meme quand il vaut zero."""
+    scripts_dir = _arbre(tmp_path, {"avec.py": OUTIL_AVEC_DESCRIPTION})
+    resultat = subprocess.run(
+        [sys.executable, str(SCRIPT_UNDER_TEST), "--dir", str(scripts_dir), "--json"],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+    )
+    assert resultat.returncode == mod.EXIT_OK, resultat.stderr
+    charge = json.loads(resultat.stdout)
+    assert charge["confirmations_serie"] == 0
+    assert charge["total"] == 1
+    assert charge["couverts"] == 1
