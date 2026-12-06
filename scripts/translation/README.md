@@ -114,6 +114,8 @@ Règles :
 - Motifs de saut : `lang_out_of_perimeter`, `source_missing`, `missing_translation`, `orphan_rows` (T4 refuse le rendu), `source_is_twin`, `render_error`.
 - Le rapport (JSON sur stdout avec `--json`, ou dans `--report`) porte par série : carnets référencés, dans le périmètre, rendus, sautés par motif, cellules sans traduction ; et globalement : nombre d'exécutions de rendu, fichiers à copier, temps écoulé.
 
+**Gabarits contributeur** (fille 7 de l'Epic, circuit décrit dans [`docs/reference/localized-repos-contribution-circuit.md`](../../docs/reference/localized-repos-contribution-circuit.md)) : l'organe émet `CONTRIBUTING.md` et `AGENTS.md` à la racine du dépôt de langue, copiés depuis `scripts/translation/templates/child-repo/`. Ils disent au contributeur — et à son assistant — que la prose se corrige dans l'édition, que le code se corrige au pivot français, et qu'un nouveau carnet s'adopte au hub avant d'être traduit. Un gabarit absent **refuse** la génération en mode écriture (`--out` : exit 2, rien n'est écrit) ; en dry-run, il est annoncé dans le rapport (champ `templates_missing`, ligne `gabarits absents (non emis)`) sans interrompre l'exécution. Le rapport les annonce séparément du décompte des fichiers copiés (champ `templates`).
+
 ## Voir aussi
 
 - Issue [#4957](../../../issues/4957) — design de l'infrastructure (schéma, sémantique drift, séquencement T0→T3)
