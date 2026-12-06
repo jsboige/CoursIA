@@ -301,6 +301,8 @@ theorem witness_place_fin_two_not_justified :
     refine ⟨⟨?_, ?_⟩, ?_⟩
     · intro s hs
       obtain rfl : s = Finset.univ := by simpa using hs
+      -- Les deux appartenances à `univ` ne servent pas ici : pour l'identité, `heq` est
+      -- déjà l'égalité `c = c'` attendue.
       intro c c' _ _ heq
       exact heq
     · intro c v hv

@@ -1,0 +1,17 @@
+date: '2026-12-05'
+by: myia-ai-01:CoursIA-2
+python_sha: dffbc2a2ee2a7c89f5ed689b842ed27f44f52926
+csharp_sha: 8d0d0f50d94c8f3b3f830a871856a36eb3755464
+content_python_sha: 535b0ce8522c16523488d3c79346a23ffcc236d2c730f24479024f6afdb4d8c6
+content_csharp_sha: f4394d68a90626768041b655073b1c3875d0f6c4abb403a9283b5adc30677367
+rust_sha: a0aed10dea7c3014a412926431a1d6f28311c12e
+content_rust_sha: e9de5f080a6551e0ca957930361bf2c2abee75f102b10c56ae7605d51ac05d12
+reason: 'Ajout du cote Rust (lot #27131, spec #30688). Le jumeau Python ne change
+  que par sa ligne de navigation (arete [Version Rust], markdown seul, aucune cellule
+  code ni sortie touchee) ; le jumeau C# est inchange. Les TROIS cotes ont ete lus
+  et compares firsthand : sorties des 12 cellules de code du Python et du Rust relevees
+  et comparees octet pour octet (10 cellules de mesure identiques), sorties du C#
+  relevees (lignes de controle ajoutees par cellule, ecart au 60e chiffre de alpha_cand,
+  table saisie des 172 enregistrements). Ecarts de rendu declares : banniere de la
+  cellule 1 et rendu de la figure 3 (SVG plotters sans text/plain au lieu du PNG matplotlib).'
+audit_kind: manual
