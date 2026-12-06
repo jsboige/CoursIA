@@ -67,7 +67,7 @@ indice, dans un corps où `8` est inversible. Les identités deviennent alors de
 théorèmes sur cette suite explicite, et la congruence du point de quart vaut en
 `ZMod p` pour tout premier `p ≡ 1 (mod 4)`.
 [`CartierMillerQuarterPoint.lean`](MathLibExamples/CartierMillerQuarterPoint.lean)
-isole enfin le seul terme qui sépare cette suite du coefficient central :
+isole le seul terme qui sépare cette suite du coefficient central :
 `a_n · 8ⁿ = C(2n,n)`. Sous la congruence corrigée `τ ≡ C(2n,n)`, l'énoncé du
 manuscrit `τ ≡ a_n` équivaut à `8ⁿ ≡ 1` ou `C(2n,n) ≡ 0`. Son exemple chiffré
 (`p = 97`, `n = 24`) en est le contre-exemple le plus net : `8²⁴ ≡ -1` et
