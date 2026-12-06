@@ -4,20 +4,20 @@
   "provider": "local",
   "coordinator_provider": "local",
   "iterations": 10,
-  "actual_iterations": 3,
+  "actual_iterations": 9,
   "original_sorry": 1,
   "final_sorry": 1,
   "sorry_delta": 0,
   "sorry_reduction": 0,
   "result_kind": "reasoning_budget_exceeded",
   "calibration": false,
-  "elapsed_s": 2909.8,
+  "elapsed_s": 3179.4,
   "result": {
     "success": false,
     "proof": null,
-    "iterations": 3,
-    "attempts": 1,
-    "total_s": 2880.6,
+    "iterations": 9,
+    "attempts": 2,
+    "total_s": 2790.7,
     "config": "multi-local",
     "sorry_evolution": "1 -> 1",
     "best_sorry": 1,
@@ -29,6 +29,8 @@
     "heartbeat_budget_exceeded": false,
     "decomposition_regression": false,
     "regressed": false,
+    "reverify_unknown": true,
+    "reverify_scaffold_patch": "D:\\Dev\\CoursIA-30707\\MyIA.AI.Notebooks\\SymbolicAI\\Lean\\agent_tests\\prover\\traces\\multi_custom_Panel_L88_local_reverify_unknown.patch",
     "reasoning_budget_exceeded": true,
     "freeze_loop": false,
     "freeze_loop_escalations": 0,
@@ -41,5 +43,5 @@
     "verified_tactic_count": 0
   },
   "trace_file": "D:\\Dev\\CoursIA-30707\\MyIA.AI.Notebooks\\SymbolicAI\\Lean\\agent_tests\\prover\\traces\\multi_custom_Panel_L88_local.json",
-  "timestamp": "2026-12-06T07:48:54Z"
+  "timestamp": "2026-12-06T12:05:03Z"
 }
