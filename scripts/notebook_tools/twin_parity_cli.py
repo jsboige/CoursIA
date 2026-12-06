@@ -125,6 +125,51 @@ def build_parser(default_registry, description):
                         "correspondent aux SHA recalcules a HEAD (git ls-tree + "
                         "SHA-256 metadata-immune). Exit 1 si MISMATCH sur au moins "
                         "une paire (avec --check). Mode read-only : n'ecrit rien.")
+    p.add_argument("--fingerprint", action="store_true",
+                   help="Mode #22267 : pour chaque paire, mesure CE QUI a bouge "
+                        "depuis son dernier audit (empreinte de contenu enregistree "
+                        "contre empreinte a HEAD, delta structurel quand les deux "
+                        "different) et classe la variation : ok / non-structurel / "
+                        "indetermine / non-comparable / symetrique / divergent / "
+                        "asymetrique. Un cote qui bouge sans que les autres "
+                        "suivent est la forme d'une RUPTURE de parite -- quel que "
+                        "soit son delta structurel, l'empreinte ne voit ni la "
+                        "valeur d'une sortie ni le texte d'une cellule -- et "
+                        "exige la lecture humaine de tous les carnets. La "
+                        "classification se lit en DEUX temps : le MOUVEMENT de "
+                        "chaque cote (mesure toujours disponible), puis la "
+                        "COMPARAISON structurelle (qui exige l'empreinte "
+                        "d'avant). `indetermine` = le mouvement d'un cote est "
+                        "inconnu ; `non-comparable` = le mouvement est connu mais "
+                        "la comparaison impossible. Avec --check, exit 1 si au "
+                        "moins une paire est asymetrique ou divergente. Mode "
+                        "read-only : n'ecrit rien.")
+    p.add_argument("--reason", default=None,
+                   help="Avec --update : raison de l'audit, ecrite dans "
+                        "l'attestation. Sans elle, l'organe n'ecrit que ce qu'il "
+                        "a MESURE : une variation symetrique (tous les cotes ont "
+                        "bouge de facon equivalente) ou non structurelle (tous "
+                        "les cotes ont bouge sans changement de structure), avec "
+                        "`audit_kind: measured`. Est aussi ecrit, avec "
+                        "`audit_kind: indeterminate`, le cas `non-comparable` : le "
+                        "mouvement de chaque cote est mesure (donc l'asymetrie "
+                        "est ecartee) mais la comparaison structurelle est "
+                        "impossible -- la raison le dit. Sont REFUSEES : un seul "
+                        "cote qui bouge (asymetrique), deux editions divergentes "
+                        "(divergent), ou un mouvement impossible a mesurer "
+                        "(indetermine). Relire les carnets, puis nommer la "
+                        "raison, vaut mieux qu'un re-stamp aveugle (#22267).")
+    p.add_argument("--audit-kind", default=None,
+                   choices=["measured", "manual", "indeterminate"],
+                   help="Avec --update : nature de l'audit ecrit dans "
+                        "`audit_kind`. `measured` = mesure automatique, ecrite "
+                        "par l'organe sans --reason (variation symetrique ou non "
+                        "structurelle) ; `manual` = lecture humaine de tous les "
+                        "cotes, dont la raison est alors portee par --reason ; "
+                        "`indeterminate` = aucune comparaison structurelle "
+                        "possible (le mouvement est mesure, la comparaison non), "
+                        "raison portee par --reason. "
+                        "Defaut : `measured` sans --reason, `manual` avec.")
     p.add_argument("--migrate-audits", action="store_true",
                    help="Reecrit le registre en forme file-per-audit (#14911) : "
                         "chaque audit migre vers `twin_pairs.d/<pair>/<date>-<lane>.yaml` "
