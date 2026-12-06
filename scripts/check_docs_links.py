@@ -251,9 +251,17 @@ def _load_submodule_paths() -> set[str]:
 
 SUBMODULE_PATHS = _load_submodule_paths()
 
-# Pattern: [link text](relative/path) — captures relative paths only (no http/https/#anchors)
+# Pattern: [link text](relative/path) — captures relative paths only (no http/https/#anchors).
+# The destination may carry a fragment or a query (`page.md#section`, `page.md?v=2`):
+# both name the file `page.md`. The file check and the anchor check are two
+# distinct operations, and this organ answers the first (#30214) — so the
+# destination is captured whole and split at resolution time.
+# The optional Markdown title (`[a](page.md "Title")`) is accepted too: it
+# belongs to the link, not to the destination, and the destination is the file
+# the link points at.
 LINK_PATTERN = re.compile(
-    r"\[([^\]]*)\]\((?!https?://)(?!mailto:)(?!#)([^)\s#]+)\)"
+    r"\[([^\]]*)\]\((?!https?://)(?!mailto:)(?!#)([^)\s]+)"
+    r"(?:\s+(?:\"[^\"]*\"|'[^']*'|\([^()]*\)))?\s*\)"
 )
 
 
@@ -288,6 +296,22 @@ def _should_skip(path: Path) -> bool:
     return any(rel_posix == sm or rel_posix.startswith(sm + "/") for sm in SUBMODULE_PATHS)
 
 
+def _split_destination(target: str) -> tuple[str, str]:
+    """Split a link destination into its path part and its fragment-or-query.
+
+    ``page.md#section`` and ``page.md?v=2`` both name the FILE ``page.md``;
+    the suffix only selects a position inside it. Splitting happens on the RAW
+    destination, before percent-decoding, so an encoded ``%23`` stays part of
+    the file name (#30214).
+    """
+    path = target
+    for separator in ("#", "?"):
+        index = path.find(separator)
+        if index != -1:
+            path = path[:index]
+    return path, target[len(path):]
+
+
 def _is_valid_target(target: str) -> bool:
     """Filter out non-file links (anchors, URLs, template variables)."""
     if not target:
@@ -298,8 +322,9 @@ def _is_valid_target(target: str) -> bool:
     # Skip image references in some edge cases
     if target.endswith((".png", ".jpg", ".jpeg", ".gif", ".svg", ".ico")):
         return True  # Still check these
-    # Only check file-like targets
-    if "." not in Path(target).name and not target.endswith("/"):
+    # Only check file-like targets: the fragment/query is not part of the name
+    path, _ = _split_destination(target)
+    if "." not in Path(path).name and not path.endswith("/"):
         return False
     return True
 
@@ -846,9 +871,12 @@ def check_link(target: str, source_path: Path, root: Path = REPO_ROOT) -> bool:
         source_path: Path of the file containing the link.
         root: Root directory for safety check (default: REPO_ROOT).
     """
-    # Resolve relative to source file's directory (decode URL-encoded chars)
+    # Resolve relative to source file's directory (decode URL-encoded chars).
+    # The fragment/query names a position INSIDE the target, not another file:
+    # it is dropped before the path is resolved (#30214).
+    path_part, _ = _split_destination(target)
     try:
-        decoded_target = unquote(target)
+        decoded_target = unquote(path_part)
         resolved = (source_path.parent / decoded_target).resolve()
     except (OSError, ValueError):
         return False
@@ -899,7 +927,7 @@ def _git_tree_files(rev: str) -> set[str] | None:
     regressions it cannot substantiate.
     """
     proc = subprocess.run(
-        ["git", "ls-tree", "-r", "--name-only", rev],
+        ["git", "-c", "core.quotePath=false", "ls-tree", "-r", "--name-only", rev],
         cwd=REPO_ROOT, capture_output=True, text=True,
         encoding="utf-8", errors="replace",
     )
@@ -921,8 +949,9 @@ def _tree_dirs(files: set[str]) -> set[str]:
 def _link_exists_in_tree(target: str, source_rel: str, files: set[str],
                          dirs: set[str], quarto_yml: str | None) -> bool:
     """Existence oracle over a git tree listing, mirroring ``check_link``."""
+    path_part, _ = _split_destination(target)
     try:
-        decoded = unquote(target)
+        decoded = unquote(path_part)
     except (ValueError, TypeError):
         return False
 
@@ -1004,7 +1033,10 @@ def find_orphan_docs(scanned_files: list[Path], all_refs: list[LinkRef]) -> list
     referenced = set()
     for ref in all_refs:
         source_path = REPO_ROOT / ref.source
-        resolved = (source_path.parent / ref.target).resolve()
+        # A fragment/query selects a position inside the target page: the page
+        # referenced is the path part alone (#30214).
+        path_part, _ = _split_destination(ref.target)
+        resolved = (source_path.parent / path_part).resolve()
         try:
             rel = str(resolved.relative_to(REPO_ROOT)).replace("\\", "/")
             referenced.add(rel)

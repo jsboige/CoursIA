@@ -79,10 +79,11 @@ d'un faisceau de groupes abéliens à ses sections globales est l'isomorphisme
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|
 | 05 | [Séries formelles multivariées en Mathlib](GROTH-05-MvPowerSeries-Lean.ipynb) | Lire une série multivariée comme sa fonction-coefficients ; construire avec `C`, `X` et `monomial` ; le produit de Cauchy, l'idéal d'augmentation, la substitution, l'inversion par `invOfUnit` ; le lemme `subst_zero_eq_C_constantCoeff`, qui prépare l'axiome d'identité d'une loi de groupe formel | Master | [GROTH-06](GROTH-06-FormalGroups-Lean.ipynb) |
-| 05b | [Croissance des algèbres et dimension de Gelfand–Kirillov](GROTH-05b-GelfandKirillov-Python.ipynb) | Calculer la fonction de Hilbert d'une algèbre graduée, mesurer la pente `log a_n / log n` et lire un exposant de croissance ; confronter les familles calculées au théorème du trou et à ses hypothèses | Master ; algèbre linéaire, Python seul | [GROTH-07](GROTH-07-Capacity-Python.ipynb) |
+| 05b | [Croissance des algèbres et dimension de Gelfand–Kirillov](GROTH-05b-GelfandKirillov-Python.ipynb) · [jumeau C#](GROTH-05b-GelfandKirillov-CSharp.ipynb) | Calculer la fonction de Hilbert d'une algèbre graduée, mesurer la pente `log a_n / log n` et lire un exposant de croissance ; confronter les familles calculées au théorème du trou et à ses hypothèses | Master ; algèbre linéaire, Python seul | [GROTH-07](GROTH-07-Capacity-Python.ipynb) · [jumeau C#](GROTH-07-Capacity-CSharp.ipynb) |
 | 06 | [Groupes formels multivariés](GROTH-06-FormalGroups-Lean.ipynb) | Lire `MvFormalGroup` comme un uplet de séries formelles ; morphismes et composition, changement d'anneau, loi additive `addMv`, itérés et hauteur | Master | [GROTH-07](GROTH-07-Capacity-Lean.ipynb) |
 | 07 | [La capacité : Python](GROTH-07-Capacity-Python.ipynb) · [Lean](GROTH-07-Capacity-Lean.ipynb) | Définir la dimension de Gelfand–Kirillov comme exposant de croissance et la mesurer sur un anneau polynomial ; situer le théorème du trou parmi les exclusions qui le précèdent ; modéliser la capacité sur un cas fini ; côté Lean, les deux bornes de croissance qui caractérisent un exposant | Master ; algèbre linéaire sur F₂ | [GROTH-05b](GROTH-05b-GelfandKirillov-Python.ipynb) |
-| 08 | [Un énoncé faux dans un texte de référence](GROTH-08-Stacks-Enonce-Faux-Python.ipynb) | Lire l'énoncé d'un lemme du Stacks Project et la formule de sa preuve ; exécuter cette formule sur un bimodule à deux actions différentes et la voir donner deux valeurs au même polynôme ; résoudre le système de Leibniz pour obtenir un contre-exemple ; examiner l'hypothèse manquante sur un balayage fini ; lire le lemme qui en dépend et distinguer ce qui reste à démontrer | Master ; algèbre linéaire, anneau commutatif, Python seul | [GROTH-07](GROTH-07-Capacity-Python.ipynb) |
+| 07b | [La capacité en relief](GROTH-07b-Capacity-Relief-Python.ipynb) | Passer à deux variables et voir la capacité séparer des sous-espaces de même dimension ; réduire le calcul à l'ombre d'un ensemble de monômes ; vérifier la sous-modularité et le plateau ; lire la capacité comme un nombre de chemins disjoints (Menger) ; voir la pyramide graduée absorber tout un étage ; lire l'éventail des pentes que le théorème du trou interdit | Master ; algèbre linéaire sur F₂, flot maximal | [GROTH-07](GROTH-07-Capacity-Python.ipynb) |
+| 08 | [Un énoncé faux dans un texte de référence](GROTH-08-Stacks-Enonce-Faux-Python.ipynb) · [jumeau C#](GROTH-08-Stacks-Enonce-Faux-CSharp.ipynb) | Lire l'énoncé d'un lemme du Stacks Project et la formule de sa preuve ; exécuter cette formule sur un bimodule à deux actions différentes et la voir donner deux valeurs au même polynôme ; résoudre le système de Leibniz pour obtenir un contre-exemple ; examiner l'hypothèse manquante sur un balayage fini ; lire le lemme qui en dépend et distinguer ce qui reste à démontrer | Master ; algèbre linéaire, anneau commutatif, Python seul | [GROTH-07](GROTH-07-Capacity-Python.ipynb) |
 
 **Des familles d'algèbres aux hypothèses du théorème.** GROTH-05b calcule la suite `dim A_n`
 des dimensions des espaces engendrés par les monômes de degré au plus `n`. Pour `k[x,y]`, le
@@ -153,6 +154,7 @@ Les carnets Python utilisent le noyau `python3` ; les carnets natifs utilisent l
 | Usage | Dépendances |
 |---|---|
 | GROTH-05b, GROTH-07 (Python) et GROTH-08 | Python 3 et sa bibliothèque standard seule ; aucun paquet, aucune clé d'API |
+| GROTH-07b | Python 3 avec `numpy` et `matplotlib` : le carnet dessine trois figures ; aucun service, aucune clé d'API |
 | GROTH-02 et GROTH-03 | Python 3 ; WSL avec `lean` et l'environnement Lake du projet ; sources du lac [`grothendieck_lean`](grothendieck_lean/README.md) présentes sur le disque, le build étant lancé sous WSL |
 | GROTH-01 et GROTH-04 | Lean 4 et Mathlib, noyau `lean4-wsl`, lac [`grothendieck_lean`](grothendieck_lean/README.md) construit |
 | GROTH-05 | Lean 4 et Mathlib au pin de `formal_groups_lean` ; aucun module hors Mathlib |
@@ -188,6 +190,29 @@ le théorème du trou, et la bibliothèque de Lean ne sait pas encore définir l
 Gelfand–Kirillov elle-même. GROTH-05b, section « Ce que ce carnet calcule, ce qu'il ne
 calcule pas », et GROTH-07, section « La frontière de ce que sait faire Lean », nomment
 cette limite.
+
+### Deux repères de provenance Stacks
+
+Ces lignes relient deux tags présents dans le code Axiom à des déclarations déjà
+présentes dans le module GROTH sur les adjonctions. Elles documentent une
+provenance déclarative ; elles ne prétendent pas établir une égalité formelle
+entre les énoncés. La source Axiom est épinglée au commit
+`5ed82d14634e8d9576bb844c7bd4e3da66d450e7` (lecture du 2026-11-08), fichier
+[`StacksCore/CategoryTheory/AdjointFunctors.lean`](https://github.com/AxiomMath/Stacks/blob/5ed82d14634e8d9576bb844c7bd4e3da66d450e7/StacksCore/CategoryTheory/AdjointFunctors.lean#L16).
+Un extrait partiel, limité aux lignes utiles à ces deux repères, est conservé dans
+[`scripts/lean/fixtures/stacks_adjoint_tags_excerpt.txt`](../../../../scripts/lean/fixtures/stacks_adjoint_tags_excerpt.txt) ;
+il provient du dépôt sous licence Apache-2.0
+([texte de licence](https://github.com/AxiomMath/Stacks/blob/5ed82d14634e8d9576bb844c7bd4e3da66d450e7/LICENSE)).
+
+| Tag Stacks | Déclaration taguée chez Axiom | Déclaration GROTH existante | Portée du rapprochement |
+|---|---|---|---|
+| 0037 | [`Adjunction.mkOfHomEquiv`](https://github.com/AxiomMath/Stacks/blob/5ed82d14634e8d9576bb844c7bd4e3da66d450e7/StacksCore/CategoryTheory/AdjointFunctors.lean#L16) | [`Grothendieck/Adjunction.lean`](grothendieck_lean/Grothendieck/Adjunction.lean) : `homEquiv_family` | Le commentaire Axiom décrit le constructeur à partir de l'isomorphisme Hom ; GROTH expose la famille des équivalences Hom portée par `Adjunction`. |
+| 0039 | [`Adjunction.leftAdjoint_preservesColimits`](https://github.com/AxiomMath/Stacks/blob/5ed82d14634e8d9576bb844c7bd4e3da66d450e7/StacksCore/CategoryTheory/AdjointFunctors.lean#L51) et [`Adjunction.rightAdjoint_preservesLimits`](https://github.com/AxiomMath/Stacks/blob/5ed82d14634e8d9576bb844c7bd4e3da66d450e7/StacksCore/CategoryTheory/AdjointFunctors.lean#L53) | [`Grothendieck/Adjunction.lean`](grothendieck_lean/Grothendieck/Adjunction.lean) : `leftAdjoint_preserves_colimits` et `rightAdjoint_preserves_limits` | Axiom rattache ces déclarations au tag 0039 et précise les cas de préservation finie ; GROTH expose les formes générales de préservation. |
+
+Le contrôle réutilise le parseur de déclarations Lean de
+`scripts/lean/lean_material_map.py` et vérifie les deux témoins depuis ce README,
+l'extrait amont et les fichiers réellement suivis dans le lake. Il ne lance aucun
+build d'AxiomMath/Stacks et ne change pas le périmètre du lake GROTH.
 
 ## Ressources — tous niveaux
 

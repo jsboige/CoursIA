@@ -136,6 +136,7 @@ ligne et les deux textes, ou la cellule a declarer).
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import subprocess
@@ -373,6 +374,57 @@ def signature_findings(notebook: dict) -> list[str]:
             for f in verify_signature(notebook, require_signature=False)]
 
 
+def content_digest(text: str) -> str:
+    """Empreinte sha256 du TEXTE lu, sauts de ligne normalises.
+
+    La normalisation est celle de ``read_text`` (mode texte universal : les
+    fins de ligne ``\\r\\n`` et ``\\r`` deviennent ``\\n``). Les deux chemins de
+    lecture de l'organe la partagent : ``git show`` avec ``text=True``
+    normalise aussi, donc l'empreinte d'un fichier est la meme dans l'arbre de
+    travail et dans un ref.
+    """
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def digest_findings(src: str, text: str, expected: str) -> list[str]:
+    """Constats de l'axe EMPREINTE (#30295) d'une source `repo`, ou liste vide.
+
+    L'axe se combine avec les invariants de FORME de l'axe `repo` (compte de
+    lignes, citations ``L<n>``) : ceux-ci sont LINEAIRES et ne voient pas une
+    edition interieure qui conserve le nombre de lignes et laisse intactes
+    les lignes citees. L'empreinte porte sur le fichier ENTIER et ferme ce
+    residu.
+
+    Deux predicats, dans cet ordre :
+
+    1. ``CONTENT_DIGEST`` -- l'empreinte declaree est confrontee a celle du
+       fichier courant ; toute edition, interieure comprise, perime la
+       declaration ;
+    2. ``DIGEST_ABSENT`` -- la sortie committeee doit porter l'empreinte
+       declaree (la cellule l'imprime) ; sans quoi elle n'est rattachee a
+       aucune version du fichier.
+
+    L'axe est OPT-IN : une entree sans ``sha256`` rend une liste vide et le
+    comportement de l'organe est inchange. Une entree dont l'empreinte est
+    declaree mais absente de la sortie est un rouge (`DIGEST_ABSENT`), pas un
+    silence : c'est la sortie qui ne prouve rien, pas la declaration.
+    """
+    expected = (expected or "").strip().lower()
+    if not expected:
+        return []
+    actual = content_digest(src)
+    if actual != expected:
+        return [f"CONTENT_DIGEST: sha256 declare {expected[:12]}... != "
+                f"empreinte du fichier courant {actual[:12]}... -- le "
+                "fichier a change depuis la declaration (edition interieure "
+                "comprise)"]
+    if expected not in text.lower():
+        return [f"DIGEST_ABSENT: sha256 attendu absent de la sortie "
+                f"commitee ({expected[:12]}...) -- la cellule ne prouve pas "
+                "qu'elle a lu la version declaree du fichier"]
+    return []
+
+
 def read_from_ref(rel_path: str, ref: str) -> str:
     proc = subprocess.run(
         ["git", "-C", str(REPO_ROOT), "show", f"{ref}:{rel_path}"],
@@ -521,8 +573,24 @@ def run(ref: str | None = None, with_signature: bool = True) -> dict:
             stale += 1
             continue
 
+        # Axe EMPREINTE (#30295), opt-in : une entree `repo` qui porte un
+        # `sha256` est jugee sur le fichier ENTIER, pas sur les invariants de
+        # forme -- c'est ce qui voit une edition interieure a nombre de
+        # lignes constant. L'empreinte est elle-meme un invariant : une
+        # cellule qui n'imprime QUE l'empreinte n'est pas un cas sans
+        # invariant (le `NO_INVARIANT` plus bas ne s'applique donc pas).
+        expected_digest = str(entry.get("sha256") or "").strip().lower()
+        digest_problems = digest_findings(src, text, expected_digest)
+        if digest_problems:
+            row["verdict"] = digest_problems[0].split(":", 1)[0]
+            row["findings"] = digest_problems
+            rows.append(row)
+            stale += 1
+            continue
+
         findings = audit_cell(src.splitlines(), text, basename) + sig
-        if not count_claims(text, basename) and not citations(text):
+        if (not expected_digest and not count_claims(text, basename)
+                and not citations(text)):
             row["verdict"] = "NO_INVARIANT"
             row["findings"] = [
                 "aucun invariant extractible de la sortie (ni compte de "
@@ -794,10 +862,34 @@ def _self_test() -> int:
             print(f"  ECHEC self-test signature : {label} -> {got} (attendu "
                   f"{'vert' if expected_fresh else 'rouge'})")
 
+    # Temoin de l'axe EMPREINTE (#30295), construit a la main : l'edition
+    # interieure que les invariants de forme ne voient pas (meme nombre de
+    # lignes, lignes citees intactes) doit rougir, l'absence d'empreinte dans
+    # la sortie doit rougir, et une entree sans empreinte doit rester muette
+    # (l'opt-in).
+    digest_src = "ligne 1\nligne 2\nligne 3\n"
+    digest = content_digest(digest_src)
+    digest_cases = [
+        ("empreinte juste", digest_findings(digest_src, f"sha256: {digest}",
+                                            digest), True),
+        ("edition interieure",
+         digest_findings("ligne 1\nligne DEUX\nligne 3\n",
+                         f"L1: ligne 1\nsha256: {digest}", digest), False),
+        ("empreinte absente de la sortie",
+         digest_findings(digest_src, "3 lignes", digest), False),
+        ("entree sans empreinte", digest_findings(digest_src, "3 lignes", ""),
+         True),
+    ]
+    for label, got, expected_fresh in digest_cases:
+        if bool(got) == expected_fresh:
+            failures += 1
+            print(f"  ECHEC self-test empreinte : {label} -> {got} (attendu "
+                  f"{'vert' if expected_fresh else 'rouge'})")
+
     if failures:
         print(f"self-test : {failures} echec(s)")
         return 1
-    print(f"self-test : {len(ok) + len(bad) + len(sig_cases)} cas, "
+    print(f"self-test : {len(ok) + len(bad) + len(sig_cases) + len(digest_cases)} cas, "
           f"discriminant conforme")
     return 0
 

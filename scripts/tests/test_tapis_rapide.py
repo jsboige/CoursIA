@@ -223,8 +223,12 @@ def test_une_remise_de_main_sans_condition_ne_gele_plus():
 def test_pause_explicite_ecarte_sans_delai():
     """#27726 : un [RELEASED] qui porte `attend: #N` ecarte le grain SANS
     delai : la condition tient tant que la cible citee (#27553) est ouverte --
-    c'est elle qui decide, pas le temps."""
-    pause = com(24 * 5, f"[RELEASED] lane {AUTRE} -- en attente du GO\nattend: #27553")
+    c'est elle qui decide, pas le temps.
+
+    #29540 : l'ecart est pose par la lane qui attend (`LANE`) -- une pause
+    numerotee d'une AUTRE lane est une retenue, plus un gel (voir
+    `test_pause_numerotee_ne_gele_pas_une_autre_lane`)."""
+    pause = com(24 * 5, f"[RELEASED] lane {LANE} -- en attente du GO\nattend: #27553")
     lec = lecture([issue(1, comments=[pause]), issue(27553),
                    issue(2, comments=[com(24 * 5,
                                           f"[RELEASED] lane {AUTRE} -- attente\nattend: Q-c.2344a")])])
@@ -234,10 +238,36 @@ def test_pause_explicite_ecarte_sans_delai():
     assert etat(lec, 2).ecart == "PAUSE"    # une question user : meme code
 
 
+def test_pause_numerotee_ne_gele_pas_une_autre_lane():
+    """#29540 (T4) : une pause dont la condition est NUMEROTEE (`attend: #N`,
+    issue ou PR visee) ne gele que la lane qui l'a posee. Une autre lane peut
+    avancer le grain pendant la levee : c'est le critere « une pause ne gele
+    pas une autre lane » du doc de consolidation. Une question user
+    (`attend: Q-...`) reste un gel general, de meme que le mot `flotte`."""
+    rendue = com(24 * 5, f"[RELEASED] lane {AUTRE} -- attente\nattend: #27553")
+    mienne = com(24 * 5, f"[RELEASED] lane {LANE} -- attente\nattend: #27553")
+    lec = lecture([
+        issue(1, comments=[rendue]),
+        issue(2, comments=[mienne]),
+        issue(3, comments=[com(24 * 5,
+                               f"[RELEASED] lane {AUTRE} -- attente\nattend: flotte #27553")]),
+        issue(4, comments=[com(24 * 5, "[RELEASED] -- sans lane\nattend: #27553")]),
+        issue(5, comments=[com(24 * 5,
+                               f"[RELEASED] lane {AUTRE} -- attente\nattend: Q-c.2344a")]),
+        issue(27553),
+    ])
+    assert etat(lec, 1).ecart is None       # retenue d'une autre lane : servable
+    assert etat(lec, 2).ecart == "PAUSE"    # ma propre retenue : ecartee
+    assert etat(lec, 3).ecart == "PAUSE"    # opt-in flotte explicite : gele
+    assert etat(lec, 4).ecart == "PAUSE"    # lane illisible : fail-closed
+    assert etat(lec, 5).ecart == "PAUSE"    # arbitrage user : gele pour tous
+
+
 def test_pause_levee_et_reprise_par_un_marqueur_posterieur():
     """La condition se leve quand la cible citee est fermee ; un marqueur
-    posterieur rend le grain de nouveau servable."""
-    pause = com(24 * 5, f"[RELEASED] lane {AUTRE} -- attente\nattend: #27553")
+    posterieur rend le grain de nouveau servable. L'ecart mesure ici est celui
+    de la lane qui attend (`LANE`), la seule que la pause numerotee gele."""
+    pause = com(24 * 5, f"[RELEASED] lane {LANE} -- attente\nattend: #27553")
     # la cible (#27553) n'est plus dans la lecture : elle est fermee -> levee
     assert etat(lecture([issue(1, comments=[pause])]), 1).ecart is None
     # la cible est ouverte -> la pause tient
@@ -247,17 +277,26 @@ def test_pause_levee_et_reprise_par_un_marqueur_posterieur():
     lec = lecture([issue(1, comments=[pause, com(2, f"[CLAIMED] lane {AUTRE} -- je reprends")]),
                    issue(27553)])
     assert etat(lec, 1).ecart == "RECLAMEE"
+    # une AUTRE lane que celle qui attend n'est pas gelee par la retenue
+    assert etat(lecture([issue(1, comments=[pause]), issue(27553)]), 1, lane=AUTRE).ecart is None
 
 
 def test_pause_une_pr_ciblee_et_le_role_d_attente():
     """La cible peut etre une PR ouverte ; le role du code PAUSE est
-    l'attente (visit_coverage), pas un role de service."""
+    l'attente (visit_coverage), pas un role de service. La lecture se fait
+    ici pour la lane qui a pose la retenue (#29540)."""
     from coordination import visit_coverage as vc
-    pause = com(24 * 5, f"[RELEASED] lane {AUTRE} -- attente du merge\nattend: #27900")
+    pause = com(24 * 5, f"[RELEASED] lane {LANE} -- attente du merge\nattend: #27900")
     prs = [{"number": 27900, "title": "Fix(x,#1): y", "body": f"Grain: x -- lane {AUTRE}"}]
     lec = lecture([issue(1, comments=[pause])], prs=prs)
     assert etat(lec, 1).ecart == "PAUSE"     # la PR citee est encore ouverte
     assert etat(lecture([issue(1, comments=[pause])]), 1).ecart is None  # fermee -> levee
+    # la meme retenue, lue par une autre lane : le grain lui est servable,
+    # MAIS la PR ouverte qui cite l'issue l'ecarte par COUVERTE (#27059).
+    assert etat(lec, 1, lane=AUTRE).ecart == "COUVERTE"
+    # une autre lane n'est pas gelee par la retenue : sans PR qui cite
+    # l'issue, le grain lui est servable (la retenue n'est plus un gel).
+    assert etat(lecture([issue(1, comments=[pause])]), 1, lane=AUTRE).ecart is None
     e = tr.Etat(numero=1, titre="Grain", labels=[], cree_le="2026-10-01T00:00:00Z",
                  parent=None, famille=1, conteneur=False, consolidation=False,
                  ecart="PAUSE", motif="pause de x il y a 5.0 j : attend #27900")
@@ -759,7 +798,6 @@ def test_tapis_rapide_ne_lance_aucun_processus():
 # commits MERGES -- extraite de gh_bulk.py pour que la CLE DE SERVICE tienne
 # le plafond, #27393, 25/11);
 #
-#
 # 27/11 : tapis_rapide.py passe de 521 a 523 lignes et tapis_attente.py de 78
 # a 88, par la FUSION de #28440 (#28899) -- les deux portees du meme ecart
 # vivent desormais dans un seul appel a quatre arguments : la LANE
@@ -850,7 +888,8 @@ def test_tapis_rapide_ne_lance_aucun_processus():
                                               ("tapis_leger_rapport.py", 50),
                                               ("tapis_leger_texte_occupation.py", 33),
                                               ("tapis_blocs.py", 60),
-                                              ("tapis_citations_merges.py", 60)])
+                                              ("tapis_citations_merges.py", 60),
+                                              ("tapis_lisibles.py", 100)])
 
 def test_plafonds_de_lignes(nom, plafond):
     texte = (COORD / nom).read_text(encoding="utf-8")

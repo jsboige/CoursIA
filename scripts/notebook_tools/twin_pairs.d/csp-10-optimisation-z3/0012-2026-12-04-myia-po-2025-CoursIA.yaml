@@ -1,0 +1,7 @@
+date: '2026-12-04'
+by: myia-po-2025:CoursIA
+python_sha: c780d0e0dc763c9ff41870389fbe725beb880d5e
+csharp_sha: 421e8849dc9ff8c356a8997f799b87a59f889314
+content_python_sha: 8648d3d7978a4a731dba9c5cf34ceaa806883ee36c4c49371a33b0b9982550fd
+content_csharp_sha: 1ee7f24b5879d49f83c7c630dd2b28abb7527ab2e167645bbcf33d014982cd5f
+reason: 'Densification de la prose du jumeau C# (fournée #13410, PR #30373) : les 16 cellules markdown gagnent des lectures dérivées des sorties déjà committées, absentes du jumeau Python ; densité 629 -> 1989 c/cellule (plancher 1200). 0 cellule code touchée (10/10 sources byte-identiques à la base), 0 sortie modifiée, execution_count inchangé, aucune ré-exécution due (édition markdown seule). Jumeau Python inchangé (blob c780d0e0, densité 1433, déjà au-dessus du plancher). Parité sémantique préservée : mêmes instances (4x3 puis 10x6), même optimum (2 puis 8), même preuve de borne inférieure (UNSATISFIABLE côté C#, unsat côté Python). Écarts déjà déclarés dans le registre de la paire : contrôle géométrique Valide et borne redondante temoins propres au C#, SVG contre matplotlib, versions de Z3, durées propres à la machine.'
