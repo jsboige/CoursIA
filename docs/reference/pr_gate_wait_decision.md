@@ -3,12 +3,12 @@
 > REFERENCE — vivante — dernière révision 2026-12-06
 
 **Tranche T7 de l'issue [#26364](https://github.com/jsboige/CoursIA/issues/26364)** (second rang :
-les douze autres scripts du tableau, un par PR, en commençant par les fonctions de plus de
-400 lignes).
+les douze autres scripts du tableau, un par PR, en commençant par les plus longues
+fonctions).
 
 La porte de fusion (`scripts/pr_gate.py`) attend que l'ensemble des checks se stabilise, puis
 décide. Pendant longtemps, cette attente et cette décision vivaient dans la même fonction,
-`wait_and_decide` (312 lignes) : le réseau, l'horloge, le journal et les décisions y étaient
+`wait_and_decide` : le réseau, l'horloge, le journal et les décisions y étaient
 entrelacés.
 
 La tranche T7 sépare les deux :
