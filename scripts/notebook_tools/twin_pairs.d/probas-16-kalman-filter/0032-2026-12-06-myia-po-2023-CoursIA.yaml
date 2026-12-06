@@ -1,10 +1,15 @@
 date: '2026-12-06'
 by: myia-po-2023:CoursIA
 python_sha: 4d1c8d0d75263e90cbfc18e258d84f92d98ce33a
-csharp_sha: dec9a89461e171793c830dd3e985dea4598240e3
+csharp_sha: 9edcb97b372bf07a98672d16ea1a1fe62d2063df
 content_python_sha: 31af3014ec0bae43869232135967077b670f50666dfed088b60ac6ffe8a9c9ca
-content_csharp_sha: aaf92fe0ddbae5c009ad5ee9b74add193885a2debc04c7348e7838764d997317
+content_csharp_sha: 8e3d6571e338588159c3009892a02eea2312bfcfe27f91505ce96f10d5e728f6
 reason: 'Titre interne 17. -> 16. (numero du fichier), cellule 0 markdown de PyMC-16
-  seule ; cote C# Infer-16 inchangé ; relecture du jumeau : titre deja Infer-16, aucun
-  contenu de parité touché'
+  seule ; cote C# Infer-16 inchangé depuis la base (blob 9edcb97b, identique a
+  2cfb148c188a et a origin/main). Correction de la premiere redaction de cette
+  attestation, qui portait csharp_sha dec9a894 (blob inexistant dans l arbre) et
+  content_csharp_sha aaf92fe0 (etat du C# avant l exercice 5 de #30694, deja
+  declare et accepte dans l audit 0031 et dans known_differences) : la paire
+  n a donc pas derive, c est l attestation qui etait fausse. Exercice 5 absent du
+  jumeau PyMC, asymetrie de contenu anterieure et declaree, releve de #29971.'
 audit_kind: manual
