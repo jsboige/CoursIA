@@ -519,6 +519,13 @@ jobs:
         # d'ubuntu-latest, exit 143) -- la migrer sans le cap, c'est rougir
         # chaque build du lake sans avoir touche une preuve.
         build-jobs: ${{ matrix.build-threads || '' }}
+        # #27727 (politique de quota) : la cle `lake-cache` du manifeste passe
+        # telle quelle -- "true" pour un lac dont l'archive est maintenue, vide
+        # pour les autres, qui ne lisent ni n'ecrivent le quota Actions.
+        # `|| ''` : une cle absente du manifeste s'interpole en chaine vide,
+        # jamais en la chaine "null" -- et le composite ne restaure que sur
+        # la valeur exacte "true".
+        lake-cache: ${{ matrix.lake-cache || '' }}
     # Proof integrity (B.3) sur le chemin matriciel (#17336, template de
     # l'EPIC #17287) : opt-in par cle du manifeste -- une entree SANS
     # `axiom-target-modules` s'interpole en '' et le step est saute (les 19
@@ -636,8 +643,12 @@ jobs:
     # n'ecrivent plus : une PR qui manque la cle repart du cache de main via
     # `restore-keys` (prefixe), au lieu d'ajouter sa propre copie de ~650 Mo.
     # Place APRES `Drop Mathlib oleans` : c'est l'etat allege qui doit partir.
+    # #27727 : `matrix.lake-cache == 'true'` garde aussi ce pas pour un lac
+    # sans cache. Sa restauration etant sautee, `lake-cache-hit` y est vide :
+    # sans cette clause `'' != 'true'` suffirait a ecrire l'archive qu'on
+    # vient de decider de ne pas maintenir.
     - name: Save Lake build artifacts (main only)
-      if: github.ref == 'refs/heads/main' && steps.build.outputs.lake-cache-hit != 'true'
+      if: github.ref == 'refs/heads/main' && matrix.lake-cache == 'true' && steps.build.outputs.lake-cache-hit != 'true'
       uses: actions/cache/save@v4
       with:
         path: ${{ matrix.project-path }}/.lake
