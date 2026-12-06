@@ -1,7 +1,15 @@
-# Manifeste de préservation des branches distantes — issue #14238 (tranches 1 à 4)
+# Manifeste de préservation des branches distantes — issue #14238 (tranches 1 à 8)
 
-> REFERENCE — vivante — dernière révision 2026-11-29
+> REFERENCE — vivante — dernière révision 2026-12-05
 
+> **Statut v10 (2026-12-05, lane `myia-po-2026:CoursIA`) : tranche 8 — les lignes de classe C (`closed_unmerged`) portent un jeton MESURÉ, avec sa preuve, versé au manifeste ; AUCUNE suppression.** La v9 annonçait cette tranche (« même organe, sans changement de code ») ; la population mesurée est de **508** entrées (le chiffre de 416 était figé au plateau du 2026-11-29), **508/508 encore sur le remote**, **0 erreur REST**. Jetons : **433 `arbitration_pending`**, **73 `superseded`**, **1 `delivered`**, **1 `keep`**. La lecture a révélé **un défaut de l'organe** — un gitlink lu comme un blob, qui refusait la lecture entière au 306ᵉ/508 — corrigé, testé (57 passed) et documenté ci-dessous. Détail en [« v10 — la tranche 8 »](#v10--la-tranche-8--lecture-l576-des-lignes-de-classe-c-2026-12-05).
+
+> **Statut v9 (2026-12-04, lane `myia-po-2026:CoursIA`) : tranche 7 — les lignes de classe E portent un jeton MESURÉ, avec sa preuve, versé au manifeste ; AUCUNE suppression.** Le GO c0208 d'ai-01 demandait la lecture L576 des classes C et E ; cette tranche sert la **classe E** du plateau mesuré au 2026-11-29 (note `orphan_no_pr`), avec l'organe neuf [`scripts/ci/measure_branch_cleanup_l576.py`](../../scripts/ci/measure_branch_cleanup_l576.py) et les quatre ancres de [`orphan-branch-scan-l576.md`](orphan-branch-scan-l576.md) — identité de contenu comprise, parce qu'un squash ne laisse pas d'ancêtre. Sur les **170** entrées lues : **64 `keep`**, **8 `superseded`**, **3 `delivered`**, **95 `arbitration_pending`**, **0** erreur de lecture REST. Aucune ligne n'est supprimée ici : `superseded` et `delivered` disent ce que la lecture **autorise**, pas ce que cette version **fait**. Deux constats mesurés pèsent plus que les compteurs : **61 des 63 refs de préservation** (`backup/`, `preserve/`) portent du contenu absent de `main` — un contenu cumulé qui n'est pas redondant ; et les **95 `arbitration_pending`** portent, elles aussi, du contenu absent de `main`, dont celui des **41** branches `claude/astra-*` de la session cloud. Les deux cumuls se **reconstruisent** depuis `on_main_ratio` du JSON de verdicts (ratio arrondi à 10⁻⁴) : la prose n'en garde pas la mesure, les tables de la section v9 en donnent les plus grosses parts. Détail en [« v9 — la tranche 7 »](#v9--la-tranche-7--lecture-l576-des-lignes-de-classe-e-2026-12-04).
+
+> **Statut v8 (2026-12-04, lane `myia-po-2026:CoursIA`) : tranche 6 — les 516 suppressions du 04/12 sont ENREGISTRÉES au manifeste, après le geste.** Le geste a été exécuté sous **mandat user direct** (Q25 du registre, 04/12 : « Utiliser des agents pour investiguer et faire les PRs en retard et nettoyer »), avec une preuve **sha-spécifique plus stricte que la classe B** : la PR la plus récente portant chaque `head.ref` devait être **mergée**, et sa livraison sur `main` est vérifiée par le `merge_commit_sha` de la PR **présent dans l'historique de `main`** (516 des 516), à défaut par l'ancre de sujet `(#N)` sur `main` (0 des 516). **Correction en cours de cycle** : 9 des 525 refs visées avaient en réalité leur PR mergée dans une **base pilote** — l'organe les refuse comme repliables, et elles ont été **restaurées** (sha identiques, 9/9 vérifiés) avant ce geste ; le lot enregistré est donc de **516**. **Écart au protocole des tranches 4-5, nommé** : les bundles ont été créés et vérifiés **avant** le geste mais **publiés sur l'issue après** (`[DELIVERED]`), et le lot n'a **pas** de feu vert coordinateur nommé — le mandat user direct le couvre, le coordinateur en juge et le manifeste rend le geste relisible ligne à ligne. Le stock distant passe de **1 387** à **846** têtes au geste, puis à **855** après la restauration des 9 ; le manifeste passe de la v7 à la v8 ; l'union par couple **(branche, sha)** ne perd aucune clé existante (contrôle `comm -23` de §Vérifications). Bundles : `coursia-remote-safety-20261204.bundle` sha256 `07433fc82eca84990f65f472aecaedba98722eac94204e7b6da6df57067d7b1d` ; `coursia-branches-safety-20261204.bundle` sha256 `da2a8ac80effc28d04906f9074e736ff0a235b944a36d6099fd9a10012e2cac3` (57 branches locales livrées, hors manifeste distant).
+
+> **Statut v7 (2026-11-30, lane `myia-po-2026:CoursIA-3`) : tranche 5 EXÉCUTÉE — les 2 425 branches du lot B repliable sont supprimées du remote, et le lot est versé au manifeste.** Le feu vert du coordinateur (`myia-ai-01:CoursIA`, c.7246675658, réaffirmé le 2026-11-28 à 22:21Z) impose un **ordre strict** : (a) le manifeste v6 sans suppression d'abord (PR #29277, mergée le 2026-11-30 à 01:07:25Z) ; (b) ensuite seulement le lot de classe B repliable, par lots bornés, avec un **bundle de restauration publié sur l'issue avant le premier geste** (commentaire `7271440964`, sha256 `a802c40732cb40fe2d75f9d16c7a757cdfb4c7f2b48fc7cb47d205d422ad7c0d`) et le manifeste **remesuré juste avant chaque fenêtre**. Le geste porte **2 425 suppressions**, **0 échecs de push**, **0 disparitions** avant le geste (fusion de leur propre PR) et **0 suppression hors lot** ; `main` est exclue à chaque fenêtre et les classes A, C, E et P ne sont pas touchées. Le manifeste passe de **16 201** à **16 512 lignes** ; l'union se fait par **couple (branche, sha)** et la jointure v6 × v7 rend **0 clé v6 absente** — **aucune ligne existante n'est perdue**, et le sha de chaque ligne est conservé, c'est l'ancre de restauration. Le stock distant passe de **3 196** à **771 têtes** après le geste. Détail en [« v7 — la tranche 5 »](#v7--la-tranche-5--le-lot-b-repliable-supprimé-2026-11-30).
+>
 > **Statut v6 (2026-11-29, lane `myia-po-2026:CoursIA-3`) : re-mesure du plateau versée au manifeste — AUCUNE suppression.** Le feu vert du coordinateur (`myia-ai-01:CoursIA`, c.7246675658, sur la demande du 2026-09-02) porte deux étapes dans un **ordre strict** : (a) cette PR — le manifeste v6, sans suppression ; (b) ensuite seulement, quand le v6 est sur `main`, le lot de classe B repliable, bundle sha256 publié avant le premier geste. Le manifeste passe de **13 187** à **16 201 lignes**. L'union se fait par **couple (branche, sha)** : les **3 014** branches mesurées au 2026-11-29 s'y **ajoutent**, et sur les **4** noms de branche réutilisés les **deux** lignes sont conservées — l'ancienne (v5) et la nouvelle (v6) — parce que la ligne v5 porte parfois la **seule** pièce de restauration (branche supprimée du remote par la tranche 4). **Aucune ligne existante n'est perdue** : la jointure v5 × v6 sur le couple (branche, sha) rend **0 clé v5 absente** (mesure reproductible dans [« Vérification du v6 »](#vérification-du-v6)). Détail en [« v6 — la re-mesure du 2026-11-29 »](#v6--la-re-mesure-du-2026-11-29).
 >
 > **Statut v5 (2026-11-07, lane `myia-po-2023:CoursIA-2`) : tranche 4 EXÉCUTÉE — les 2 927 branches du lot sont supprimées du remote, et le lot est versé au manifeste.** Le lot de mesure portait **2 931** branches (2 912 classe B, 19 classe D) ; **2 927** ont été supprimées sous le feu vert du coordinateur (arbitrage `c.6707575448`), **1** a été conservée à dessein (base d'une PR ouverte), **2** avaient disparu du remote avant le geste par la fusion de leur propre PR, et `main` est exclue. Le manifeste passe de **10 259** à **13 187** lignes ; **aucune ligne existante n'est perdue** — les 2 930 lignes nouvelles s'y ajoutent, et sur les 2 branches en chevauchement la mesure la plus récente gagne (sha et PR plus frais). Détail en [« Tranche 4 — le lot du 2026-11-07 »](#tranche-4--le-lot-du-2026-11-07-v5).
@@ -44,7 +52,7 @@ Mesure **firsthand** du 2026-09-07 (`scripts/collect_branches_tranche1.py` + `gi
 
 ## Format du manifeste
 
-`branch-cleanup-manifest.tsv.gz` (compressé gzip, 712 Ko, décompressé 2.0 Mo, **16 201 lignes**) — 6 colonnes séparées par tabulation :
+`branch-cleanup-manifest.tsv.gz` (compressé gzip, 780 Ko, décompressé 2.6 Mo) — 6 colonnes séparées par tabulation :
 
 ```
 branch\tsha\tclass\tpr_number\tpr_state\tnote
@@ -236,6 +244,10 @@ discret de cette mesure : elles portent une PR *mergée*, et leur contenu n'est
 pas sur `main` — les supprimer sur la seule foi de la note « merged » perdrait
 du contenu.
 
+*Compteurs datés du plateau v6.* Depuis la **v10** (2026-12-05), la lecture L576
+couvre **508** entrées `closed_unmerged` (le plateau a bougé depuis les 416
+d'alors) : voir [« v10 — la tranche 8 »](#v10--la-tranche-8--lecture-l576-des-lignes-de-classe-c-2026-12-05).
+
 ### La règle d'union appliquée
 
 | | lignes |
@@ -312,6 +324,581 @@ gunzip -c docs/reference/branch-cleanup-manifest.tsv.gz \
   | awk -F'\t' '$6 ~ /pilot_base/ {print $1, $2, $4}'
 ```
 
+## v7 — la tranche 5 : le lot B repliable supprimé (2026-11-30)
+
+Cette version **supprime** — le geste de l'étape (b) du feu vert du
+coordinateur (`myia-ai-01:CoursIA`, c.7246675658, réaffirmé le 2026-11-28 à
+22:21Z). L'ordre imposé a été respecté : (a) le manifeste v6 est sur `main`
+(PR #29277, mergée le 2026-11-30 à 01:07:25Z) ; (b) le bundle de restauration
+a été **publié sur l'issue avant le premier geste** ; (c) le manifeste a été
+**remesuré juste avant chaque fenêtre** par l'organe en lecture seule
+`scripts/ci/build_branch_cleanup_manifest.py`.
+
+### Ce que le lot portait
+
+| | valeur |
+|---|---|
+| branches distantes mesurées avant le geste | 3 196 |
+| classe A (PR ouverte) | conservées |
+| classe B repliable (`content_on_main`) | **2 425** — le lot |
+| classe C (PR fermée sans merge) | hors périmètre (lecture L576) |
+| classe E (orpheline) | hors périmètre (lecture L576) |
+| classe P (`main`) | **jamais** candidate |
+
+Le bundle en porte **2 426** : l'écart d'une branche est celle dont la
+classe a changé entre les deux mesures — elle a été **sautée**, jamais
+supprimée.
+
+### Ce que le geste a fait
+
+| | valeur |
+|---|---|
+| fenêtres de suppression | 5 |
+| branches retenues dans les fenêtres | 2 425 |
+| **branches supprimées du remote** | **2 425** |
+| échecs de push | 0 |
+| disparues du remote avant le geste (fusion de leur propre PR) | 0 |
+| suppression hors lot | **0** |
+| `main` exclue | à chaque fenêtre (`delete_lots.py` refuse `main`) |
+
+La sélection est **par identité**, pas par index : une fenêtre ne retient que
+les branches (1) couvertes par le bundle publié, (2) encore de classe B
+repliable dans la mesure fraîche, (3) non déjà traitées. Une branche dont la
+classe a changé entre deux mesures est **sautée**. Chaque branche est
+confrontée au remote avant son push : celle qui a disparu entre-temps est
+comptée « disparue », pas « supprimée ». 50 refspecs par push.
+
+Deux fenêtres de contrôle **vides** clôturent la chaîne : le lot était
+épuisé, plus aucune branche du bundle ne restait eligible.
+
+### La preuve de masse : le bundle
+
+| | valeur |
+|---|---|
+| bundle | `D:\CoursIA-preservation\14238\bundle-14238-lotB-20261130.bundle` |
+| emplacements | `D:\CoursIA-preservation\14238\` et `G:\Mon Drive\MyIA\Infra\coursia-hygiene\` — hors dépôt |
+| sha256 | `a802c40732cb40fe2d75f9d16c7a757cdfb4c7f2b48fc7cb47d205d422ad7c0d` |
+| taille | 209,3 Mo |
+| `git bundle verify` | is okay |
+| `git bundle list-heads` | 2 426 refs · 0 absente · 0 divergente · 0 en trop |
+| base négative | `^origin/main` — le bundle ne porte que le delta |
+
+Le bundle a été **publié sur l'issue #14238 avant la première suppression**
+(commentaire `7271440964`), jamais après. Les deux copies hors dépôt portent
+le même sha256.
+
+### Restaurer une branche de ce lot
+
+```bash
+# Ligne par ligne, depuis le manifeste (colonnes 1 et 2) :
+git push origin <sha>:refs/heads/<branch>
+
+# Ou depuis le bundle, qui porte toutes les têtes (le bundle nomme ses refs
+# `refs/tmp14238/<branche>`) :
+git fetch 'D:/CoursIA-preservation/14238/bundle-14238-lotB-20261130.bundle' \
+  'refs/tmp14238/*:refs/remotes/bundle14238/*'
+git push origin refs/remotes/bundle14238/<branche>:refs/heads/<branche>
+```
+
+Chaque ligne du lot porte son jeton : `deleted_2026-11-30_tranche5` (supprimée
+par ce geste, sha conservé), `delivered_2026-11-30_tranche5` (disparue par la
+fusion de sa propre PR — ni à supprimer, ni à rejouer).
+
+Parmi les lignes du lot, **77** portent les colonnes `class`/`pr_state` de
+`A`/`OPEN` de la v6 **et** le jeton `deleted_2026-11-30_tranche5` : leur PR
+s'est fusionnée entre la mesure v6 et le geste, si bien que la re-mesure les
+a trouvées supprimables. Les colonnes gardent les valeurs de la v6 — la
+règle de conservation (colonnes 1 à 5 byte-identiques dans la jointure
+v6 × v7) prime sur la réécriture de classe ; filtrer la classe A par la
+colonne 3 renvoie donc aussi ces mêmes lignes, et leur jeton fait foi du geste.
+
+### La règle d'union appliquée
+
+| | lignes |
+|---|---:|
+| v6 déjà versé au manifeste | 16 201 |
+| re-mesure du 2026-11-30 | 311 |
+| **v7** | **16 512** |
+
+**Aucune ligne existante n'est perdue** : la jointure v6 × v7 sur le couple
+(branche, sha) rend **0 clé v6 absente**, et les lignes d'arité fausse sont
+**0**. Le sha de chaque ligne est conservé — c'est l'ancre de restauration.
+
+### Ce que cette version ne fait pas
+
+- **Aucune suppression de classes A, C, E ou P** : le feu vert ne porte que le
+  lot B repliable ; les classes C et E demandent la lecture L576 branche par
+  branche, hors périmètre.
+- **Aucune réécriture de note existante** hors les lignes du lot : une note
+  d'attente n'est pas un verdict, et la réécrire effacerait la trace.
+- **Aucun changement de l'organe** : `build_branch_cleanup_manifest.py` reste
+  en lecture seule.
+
+### Vérification du v7
+
+```bash
+# Le manifeste v7 est l'union : aucune clé v6 ne doit avoir disparu.
+git show <sha-v6>:docs/reference/branch-cleanup-manifest.tsv.gz | gunzip \
+  | awk -F'\t' 'NR>1{print $1"\t"$2}' | sort > /tmp/v6.keys
+gunzip -c docs/reference/branch-cleanup-manifest.tsv.gz \
+  | awk -F'\t' 'NR>1{print $1"\t"$2}' | sort > /tmp/v7.keys
+comm -23 /tmp/v6.keys /tmp/v7.keys | wc -l    # 0
+
+# Arité 6 partout, sha conservé :
+gunzip -c docs/reference/branch-cleanup-manifest.tsv.gz \
+  | awk -F'\t' 'NF!=6{bad++} END{print (bad?bad" lignes a arité fausse":"arité 6 partout")}'
+
+# Les jetons de la tranche 5 :
+gunzip -c docs/reference/branch-cleanup-manifest.tsv.gz \
+  | awk -F'\t' '{split($6,a," -- "); c[a[1]]++} END{for(k in c) print c[k], k}' \
+  | grep -E 'tranche5' | sort -rn
+
+# Le bundle : verify + list-heads
+git bundle verify 'D:/CoursIA-preservation/14238/bundle-14238-lotB-20261130.bundle'
+git bundle list-heads 'D:/CoursIA-preservation/14238/bundle-14238-lotB-20261130.bundle' | wc -l
+```
+
+## v8 — la tranche 6 : les 516 suppressions enregistrées (2026-12-04)
+
+### Ce que le lot portait
+
+516 têtes distantes. Pour chacune, la PR la plus récente portant ce `head.ref`
+est **mergée**, et sa livraison sur `main` est vérifiée par l'un de deux
+témoins — le premier prime :
+
+| Témoin | Critère | Lignes |
+|---|---|---:|
+| `merge_sha_in_main` | le `merge_commit_sha` de la PR est dans `git rev-list origin/main` | 516 |
+| `squash_ancre_sujet` | un commit de `main` porte le sujet `… (#N)` (ou `Merge pull request #N from …`) | 0 |
+
+Les refs dont la tête avait bougé après le merge sont **exclues** : leur contenu
+d'après-merge n'est prouvé par rien.
+
+### La correction du cycle : 9 refs restaurées
+
+La première liste de 525 incluait **9 branches dont la PR avait été mergée dans
+une base pilote**, pas dans `main`. L'organe lui-même refuse ces branches comme
+repliables (note `;merged_into_pilot_base:<base>`), et la v7 portait déjà cette
+note pour les 9. Elles ont été **restaurées** (push de création sha-identique,
+absent avant ⇒ jamais d'écrasement), et leurs lignes du manifeste sont
+**laissées intactes** dans la v8 — ni supprimées, ni re-notées.
+
+Le témoin de contenu de la PR (patch ajouté, testé au commit de livraison) situe
+le travail des 9 : 6 ont l'essentiel sur `main` par une autre route, 2
+partiellement, 1 entièrement dans la branche survivante
+`fix/26783-svg-factorgraph` — travail à porter par une PR, jamais à supprimer.
+
+### Les classes non touchées
+
+Sur les 855 têtes restantes (845 hors `main`, mesure de l'organe après le geste) : 140 portent une PR **ouverte** à leur tête (classe A — travail vivant), 536 n'ont que des PR **fermées sans merge** (classe C — le contenu peut être livré par une autre PR, ou abandonné : lecture requise), 168 n'ont **aucune PR à leur tête** (classe E — protocole L576 requis) et 1 est en classe P. Aucune n'est prouvée : leur suppression demande la lecture branche par branche, hors périmètre de ce lot. `main` est exclue à chaque fenêtre.
+
+### Les filets
+
+- Distant : `coursia-remote-safety-20261204.bundle`, refs couvertes **525/525**, `git bundle verify` rc=0, sha256 `07433fc82eca84990f65f472aecaedba98722eac94204e7b6da6df57067d7b1d`. Double ceinture : chaque commit reste atteignable par `refs/pull/<N>/head`.
+- Local : `coursia-branches-safety-20261204.bundle`, refs couvertes **57/57**, rc=0, sha256 `da2a8ac80effc28d04906f9074e736ff0a235b944a36d6099fd9a10012e2cac3`.
+- Manifestes de restauration : `coursia-remote-safety-20261204-manifest.txt` (branche | sha | PR) et `coursia-branches-safety-20261204-manifest.txt`.
+
+### La règle d'union appliquée
+
+La v7 est **conservée** : toutes ses lignes existantes restent intactes
+(colonnes 1 à 5 et sha inchangés sur toute ligne déjà présente) ; les 516
+suppressions entrent comme lignes `deleted_2026-12-04_tranche6` (431 ajouts,
+85 notes mises à jour sur des couples déjà connus) ; la re-mesure apporte
+269 couples nouveaux.
+
+### Vérification du v8
+
+- Jointure v7 × v8 sur le couple (branche, sha) : **0 clé v7 absente**.
+- Arité 6 partout ; tri par (sha, branche) conservé ; `gzip -t` sur le fichier écrit.
+- Les lignes restaurées : **byte-identiques** à la v7 (contrôlé à la construction).
+- Rejeu : `scripts/ci/build_branch_cleanup_manifest.py --out <fichier.tsv>` puis union par couple, comme ci-dessus.
+
+### Ce que cette version ne fait pas
+
+Elle ne supprime **plus rien** (les 855 restantes ne sont pas prouvées), ne
+triage pas les classes C et E, ne réécrit aucune note antérieure hors les lignes
+du lot, et ne publie pas les bundles dans un emplacement partagé de la flotte —
+ils vivent sous `D:\Dev\` sur po-2026, à recopier.
+
+## v9 — la tranche 7 : lecture L576 des lignes de classe E (2026-12-04)
+
+### Pourquoi cette tranche
+
+Le GO `c0208` d'ai-01 demande la lecture L576 des branches de classe **C** et **E**
+avant toute suppression : les quatre ancres, un jeton **mesuré** par ligne avec sa
+preuve, versé au manifeste par PR. Cette tranche-ci sert la **classe E** du plateau
+mesuré au 2026-11-29 — la population `orphan_no_pr`, **170** couples
+(branche, sha), dont **168** encore sur le remote. La classe C (**416** entrées
+`closed_unmerged` figées au 2026-11-29) suit avec **le même organe, sans
+changement de code**.
+
+### L'organe
+
+[`scripts/ci/measure_branch_cleanup_l576.py`](../../scripts/ci/measure_branch_cleanup_l576.py),
+neuf dans cette tranche. `build_branch_cleanup_manifest.py` **classe** (classes A
+à P) mais ne lit pas le contenu ; celui-ci **lit**. Il est en **lecture seule**
+sur le dépôt et le remote : aucun `git push`, aucune suppression distante ; seul
+`--apply` réécrit le manifeste **local**, et c'est la PR qui le porte.
+
+Les deux livres que la lecture **écrit** — le manifeste (gzip déterministe) et le
+JSON des verdicts — vivent dans le module voisin
+[`scripts/ci/l576_ledgers.py`](../../scripts/ci/l576_ledgers.py), extrait le
+2026-12-04 quand l'organe a dépassé le plafond des scripts neufs du cliquet
+#26364. Les contrats sont inchangés : l'organe ré-exporte les noms, et
+les tests passent par lui. La **relecture d'un bloc versé** — ancres PR relues
+chez GitHub à la base de la lecture, jeton re-dérivé de la ligne seule — vit
+dans [`scripts/ci/l576_relecture.py`](../../scripts/ci/l576_relecture.py),
+extrait le 2026-12-05 pour la même raison ; la mesure et la décision restent
+dans l'organe et lui sont injectées.
+
+| Option | Effet |
+|---|---|
+| `--repo-dir . --out-json <fichier>` | mesure le lot filtré et écrit les preuves chiffrées |
+| `--apply --from-json <fichier>` | verse les jetons au manifeste ; **refuse** si l'union des clés (branche, sha) change, si une ligne n'a pas 6 colonnes ou si une clé mesurée n'a pas de ligne |
+| `--verdicts-json <fichier> --bloc <nom> --lane <lane>` | verse les preuves chiffrées au JSON de verdicts : le bloc du même nom est créé ou remplacé, **le reste du fichier reste byte-identique** — l'organe refuse d'écrire s'il ne peut le garantir |
+| `--limit N` / `--skip M` | lots bornés — un plateau long se mesure par tranches de 20 à 30 |
+| `--offline` | ancres 2, 3 et 4a non mesurées : chaque ligne concernée tombe en `arbitration_pending`, fail-CLOSED |
+| `--rejouer <verdicts.json> --bloc <nom>` | relit les ancres PR d'un bloc **versé**, à sa base `_measured_against` : chaque PR déjà versée doit être confirmée (numéro, état, base, preuve de fusion) et chaque jeton re-dérivé de sa ligne. Un écart **refuse** la relecture ; une PR trouvée sur une ligne qui n'en avait aucune est dite **postérieure** (la ligne garde sa lecture, la PR est consignée dans `_relecture`) |
+
+Sorties : `0` lecture faite (un `arbitration_pending` n'est **pas** un échec) ;
+`1` lecture incomplète, rien n'est versé ; `2` usage.
+
+### Les quatre ancres — et ce que chacune ne prouve pas
+
+| Ancre | Mesure | Ce qu'elle prouve | Ce qu'elle ne prouve pas |
+|---|---|---|---|
+| 1 | `git merge-base --is-ancestor <sha> main` | la tête de la ligne est dans `main` → `delivered` | rien sur une branche **squash-mergée** : un squash ne laisse aucun ancêtre |
+| 2 | `repos/<repo>/commits/<sha>/pulls` | une PR contient ce commit | faux négatif REST documenté ([L576](orphan-branch-scan-l576.md)) |
+| 3 | `pulls?state=all&head=<owner>:<branche>` | une PR porte ce nom de branche | ne dit pas que sa `head_sha` est **ce** sha |
+| 4a | le nom encode un numéro de PR (`tmp8549`, `pr13724`…) | une PR probable | rien sur le contenu |
+| 4b | les sujets des commits de la branche sont dans les sujets de `main` | un squash a **probablement** absorbé la branche | exige que **tous** les sujets soient retrouvés **et** `SEUIL_SUJET = 0,5` sur le contenu |
+| 4c | les lignes ajoutées sont déjà dans le fichier correspondant de `main` | contenu livré, au symbole près | ne pèse que les lignes **significatives** (≥ 8 caractères) : `}` ou `end` se trouve partout |
+
+**L'identité de contenu est une égalité, jamais une inclusion.** Une ligne
+ajoutée est « sur `main` » quand le fichier en contient une **ligne entière
+égale** (indentation ignorée) ; un sujet est « sur `main` » quand un sujet de
+`main` lui est **égal**, ou le suit du suffixe de squash ` (#N)`. La première
+mesure de cette tranche comparait par **inclusion** (`    return x` trouvé dans
+`        return x + 1`) : c'est la direction fail-open, celle d'un `superseded`
+faux. La lecture a donc été **refaite entière** après durcissement, sur la même
+base : **aucun des 170 verdicts ne change** ; 40 ratios se déplacent d'au plus
+4,1 points et 9 comptages de sujets perdent une inclusion — l'inclusion gonflait
+la preuve sans jamais la renverser, et c'est mesuré, pas supposé.
+
+Deux gardes méritent d'être nommées, parce qu'elles ont changé des verdicts :
+
+- **`delivered` exige le commit de fusion, pas le mot « merged ».** Le
+  `merge_commit_sha` de la PR doit exister localement **et** être ancêtre de
+  `main` (leçon de la base pilote, v8). C'est ce garde qui explique
+  `fix/26448-marathon-reserves` : la tête de la ligne est **égale** à la
+  `head_sha` de sa PR (#26448, fusionnée le 2026-11-14, commit de fusion
+  `b905fe0fb6` ancêtre de `main`) et son ratio de contenu tombe pourtant à
+  **0,049** — parce que le dossier du carnet a été déplacé (`Complexity/` →
+  `InformationCalcul/Complexity/`) et que l'ancre 4c cherche chaque ligne « dans
+  le fichier correspondant de `main` », au **même chemin** : relu au nouveau
+  chemin, le même contenu monte à 402/528. Seule l'ancre du merge commit la
+  déclare livrée.
+- **Une branche qui ne fait que supprimer se mesure à l'envers** : ses
+  suppressions sont « déjà sur `main` » quand les lignes ont **disparu** du
+  fichier de `main`. Sans ce sens de lecture, un nettoyage livré passerait pour
+  un delta non livré.
+
+Deux limites de lecture, mesurées le 2026-12-05 après la revue Hermes
+`6202120011` et écrites ici parce qu'elles changent la portée d'une note, pas
+le code :
+
+- **Un jeton porte une date : celle du `main` mesuré (`_measured_against`).**
+  La note versée dit « déjà sur `main` » au présent ; elle est vraie à cette
+  base-là, pas au `main` du jour. `repair/27814-search02c` est le cas mesuré :
+  son ratio passait le seuil à la base de la lecture et ne le passe plus
+  aujourd'hui, les lignes d'horodatage d'exécution du carnet ayant toutes
+  disparu du `main` du jour après la ré-exécution de `Search-02c` (`80a67d384b`,
+  2026-12-05). **Avant tout geste de suppression, relire la ligne contre le
+  `main` du jour**, jamais contre le manifeste.
+- **Sur un carnet, l'ancre 4c pèse surtout des sorties.** Ces horodatages
+  (`start_time`, `duration`, `iopub.*`) comptaient parmi les ajouts « déjà sur
+  `main` » ; une ré-exécution du carnet cible, sans changement de contenu
+  authored, suffit à faire tomber un `superseded` sous son seuil. Le contenu
+  authored, lui, reste livré — les trois mesures, au même instrument :
+
+| Lecture | Horodatage d'exécution | Contenu authored | Total |
+|---|---:|---:|---:|
+| base `94e83bd` | 113/113 | 346/350 | 459/463 (0,991) |
+| `main` du 2026-12-05 | 0/113 | 296/350 | 296/463 (0,639) |
+
+### La population lue
+
+- **170** entrées `orphan_no_pr` au manifeste **v8** ;
+- **887** têtes rendues par `git ls-remote --heads origin` au moment de la
+  mesure (**890** à la rédaction de cette note — le plateau bouge pendant qu'on
+  le lit) ;
+- **168** présentes, **2** absentes du remote : `feature/29162-sw11b-analyse`
+  (PR #29542, delta non livré) et `fix/29163-census-pyodide-main` (sujets
+  absorbés, contenu à 0,579 sur `main`). Une ligne absente du remote reste
+  **mesurable** : les objets sont dans le clone, et le sha du manifeste est
+  l'ancre de restauration. C'est la tête qu'on ne peut plus re-joindre, pas la
+  mesure qu'on ne peut plus faire.
+
+### Le plateau rendu
+
+| Jeton | Lignes | Part | Ce que la lecture autorise |
+|---|---:|---:|---|
+| `keep` | 64 | 37,6 % | ne pas toucher : 63 refs de préservation + 1 PR **ouverte** (#30377) |
+| `arbitration_pending` | 95 | 55,9 % | **rien** — fail-CLOSED, à arbitrer |
+| `superseded` | 8 | 4,7 % | replier : le contenu est déjà sur `main` |
+| `delivered` | 3 | 1,8 % | replier : la tête **est** dans `main` |
+| **total** | **170** | | **0 erreur de lecture REST** |
+
+Versement : **170** notes remplacées, le reste du fichier **intact**, **aucune**
+note sans correspondance ; colonnes 1 à 5 et sha **inchangés** sur les 170 ; union des clés
+(branche, sha) **inchangée**.
+
+### Les 8 `superseded` — ce que la lecture autorise à replier
+
+| Branche | Preuve de contenu | Ancre PR | À noter |
+|---|---|---|---|
+| `nb-coder/27104-gibbard-csharp-ci` | 991/997 (0,994), 2 commits d'avance | aucune | le plus gros delta reversé, réparti sur plusieurs fichiers |
+| `fix/29030-exposition-profitabilite-15d` | 752/752 (1,000), 2, 4 | aucune | — |
+| `repair/27814-search02c` | 459/463 (0,991), 4, 1 | #27814 fusionnée à une autre tête (`97815ca7ca`) | — |
+| `docs/22532-budget-convention` | 1/1 (1,000), 1, 1 | aucune | une seule ligne significative |
+| `wt/mistral-tellc-g6-notebook-tools` | 1/1, 1, 1 | aucune | une seule ligne significative |
+| `wt/mistral-autopreserve/g3-notebook-tools-9ad234743b0d` | 1/1, 3, 1 | aucune | une seule ligne significative |
+| `rescue/19322/wt/mistral-tellc-g3-b0-ci-organs` | 1/1, 13, 1 | aucune | une seule ligne significative |
+| `fix/29163-census-pyodide-main` | sujets sur `main` (4b) + 11/19 (0,579), 1, 2 | #29272 fusionnée à une autre tête (`79ded77772`) | **absente du remote** |
+
+**Quatre de ces huit reposent sur une seule ligne significative (1/1).** La
+lecture est littéralement vraie — cette ligne est déjà sur `main` — et **mince** :
+c'est pourquoi chaque note porte le compte et le total, pas seulement le
+pourcentage. Le nombre se lit **avant** le ratio. Le plus mince des quatre
+autres est `fix/29163-census-pyodide-main` : 11/19 (0,579) **et** ses sujets sur
+`main` (ancre 4b) — un tableau de census absorbé par squash, sur une branche
+absente du remote ; 0,579 passe `SEUIL_SUJET` (0,5) de neuf centièmes, et c'est
+pourquoi il est nommé ici alors qu'un ratio seul ne l'aurait pas suffi.
+
+### Les 3 `delivered` — la tête de la ligne est dans `main`
+
+| Branche | PR | Fusionnée le | Commit de fusion |
+|---|---|---|---|
+| `archive/22740-portage-22741` | #22811 | 2026-10-31 | `b1c11dc6a2` |
+| `fix/26448-marathon-reserves` | #26448 | 2026-11-14 | `b905fe0fb6` |
+| `feature/5105-ict25-arms-main` | #29894 | 2026-12-03 | `cd4b4e0f95` |
+
+Les trois ont leur tête de ligne **égale** à la `head_sha` de la PR et leur
+commit de fusion **ancêtre de `main`** — c'est le garde de la v8, durci ici en
+condition d'un seul `delivered`.
+
+### Les 64 `keep`
+
+63 refs de préservation (`backup/` 40, `preserve/` 23) et **une** PR ouverte
+(`docs/iit-finition-19297`, PR #30377). Le `keep` des préfixes est **mécanique**
+— il reprend `PREFIXES_PRESERVATION` de `scripts/coordination/claims_sans_avancee.py`
+(lignes 39-40 et 87) : la lecture ne juge pas leur contenu, elle constate
+qu'elles ne sont **pas du travail parqué**. La mesure de contenu, elle, donne le
+résultat de la section suivante.
+
+### Le constat qui compte : ces refs ne sont pas redondantes
+
+**61 des 63 refs de préservation portent du contenu absent de `main`** — cumul
+reconstruit depuis `on_main_ratio` du JSON (arrondi à 10⁻⁴), que la prose ne répète pas.
+Les plus grosses :
+
+| Ref | Lignes absentes | Ajouts mesurés sur `main` |
+|---|---:|---:|
+| `backup/prune-w24584-rebase` | 19 309 | 71,3 % |
+| `backup/prune-w_c616-21881` | 15 267 | **0,2 %** |
+| `backup/18211-exploitation-po2024` | 9 440 | 77,0 % |
+| `backup/prune-w_c308-socle` | 7 358 | **0,0 %** |
+| `backup/prune-w_22522` | 4 323 | 19,8 % |
+| `backup/app34-po2024` | 1 137 | **0,0 %** |
+
+`backup/prune-w24584-rebase` est un **rebase** sauvegardé avant réécriture : 71 %
+de son contenu est sur `main`, donc un tri par ratio seul l'aurait déclaré
+« presque livré » — sa colonne « Lignes absentes » du tableau ci-dessus est la part
+qui a réellement disparu de l'historique. Trois refs (`…_c616-21881`, `…_c308-socle`,
+`app34-po2024`) portent un contenu **presque entièrement** absent de `main` :
+la mesure contredit l'intuition qu'un `backup/` est forcément périmé.
+
+### Ce que les 95 `arbitration_pending` portent
+
+Par ce que les ancres ont trouvé — deux axes indépendants, une ligne peut
+appartenir à plusieurs :
+
+- **73** entrées **sans aucune PR** (ancres 2, 3 et 4a mesurées) ;
+- **22** entrées avec PR(s), aucune vivante ni livrante : **18** PR fusionnées
+  dans `main` à une **autre tête**, **4** PR **fermées sans fusion**, **2** PR
+  fusionnées dans une **autre base**
+  (`fix/27242-non-tente-couverture`, `fix/26783-svg-factorgraph` — le piège de
+  la base pilote de la v8) ; deux de ces lignes portent deux PR ;
+- **1** témoin de gate : `witness/slow-lane-positive-control` — la suppression
+  est la décision du propriétaire du gate, pas de la lecture ;
+- **1** absente du remote : `feature/29162-sw11b-analyse` ;
+- **6** entrées sans **aucun** delta significatif (ajouté = supprimé = 0,
+  commits vides ou déjà absorbés) : rien à livrer, rien qui prouve non plus leur
+  contenu — donc `arbitration_pending`.
+
+En volume, ces entrées portent du contenu absent de `main`, dont celles des **41**
+branches `claude/astra-*` de la session cloud ; le cumul vit dans le bloc du JSON
+de verdicts. Les plus grosses :
+
+| Branche | Lignes absentes | Commits d'avance | PR |
+|---|---:|---:|---|
+| `rescue/20260927-switchfix-wip` | 8 349 | 2 | aucune |
+| `fix/26783-svg-factorgraph` | 4 767 | 4 | #28046 (fusionnée dans une base pilote), #28029 (fusionnée à une autre tête) |
+| `docs/decision-models-sota-8-2-nuance` | 2 668 | 45 | aucune |
+| `feature/2874-conway-mutation` | 2 207 | 2 | #21107 (fusionnée à une autre tête) |
+| `nbcoder/auto-27781-app-33-rushhour-admissible-astar-rust-73d4f0b` | 1 853 | 1 | aucune |
+| `claude/astra-closure-distances-calendrier` | 1 236 | 2 | aucune |
+
+Ces lignes ne sont **pas** des candidates à la suppression : ce sont des
+**candidatures à une PR** — `fix/26783-svg-factorgraph` est déjà nommée comme
+telle dans la v8 (l'unique travail des 9 refs restaurées), et les `claude/astra-*`
+portent la production d'une session cloud que la flotte doit relire, pas jeter.
+
+### Vérification du v9
+
+```bash
+# 1. Les 170 notes de la tranche 7, par jeton :
+gunzip -c docs/reference/branch-cleanup-manifest.tsv.gz \
+  | awk -F'\t' '{split($6,a," -- "); if (a[1] ~ /tranche7/) {sub(/_20[0-9][0-9]-.*/, "", a[1]); c[a[1]]++}} END{for(k in c) print c[k], k}' \
+  | sort -rn          # 95 arbitration_pending, 64 keep, 8 superseded, 3 delivered
+
+# 2. Plus aucune note d'attente sur une ligne lue :
+gunzip -c docs/reference/branch-cleanup-manifest.tsv.gz | awk -F'\t' '$6 ~ /^orphan_no_pr/ {n++} END{print n+0}'   # 0
+
+# 3. Arité 6 partout, gzip valide :
+gzip -t docs/reference/branch-cleanup-manifest.tsv.gz
+gunzip -c docs/reference/branch-cleanup-manifest.tsv.gz | awk -F'\t' 'NF!=6{bad++} END{print bad+0}'   # 0
+
+# 4. Seule la colonne 6 a bougé, et sur exactement les 170 entrées lues (v8 = tête de #30385 ;
+#    au moment de la fusion de `main` dans la branche, le manifeste de `main` portait
+#    le même blob, 8122d74bf53e) :
+git show 65a0c412de:docs/reference/branch-cleanup-manifest.tsv.gz | gunzip | cut -f1-5 | sort > /tmp/v8.c15
+gunzip -c docs/reference/branch-cleanup-manifest.tsv.gz | cut -f1-5 | sort > /tmp/v9.c15
+cmp /tmp/v8.c15 /tmp/v9.c15 && echo "colonnes 1-5 identiques"
+diff <(git show 65a0c412de:docs/reference/branch-cleanup-manifest.tsv.gz | gunzip | cut -f6) \
+     <(gunzip -c docs/reference/branch-cleanup-manifest.tsv.gz | cut -f6) | grep -c '^<'   # 170
+
+# 5. Rejouer la lecture (lecture seule, aucun geste sur le remote), puis la reverser
+#    au JSON de verdicts -- le bloc du même nom est remplacé, le reste du fichier
+#    reste byte-identique (l'organe refuse d'écrire si ce n'est pas garanti) :
+python scripts/ci/measure_branch_cleanup_l576.py --repo-dir . --out-json /tmp/l576.json \
+    --filtre-note _tranche7
+python scripts/ci/measure_branch_cleanup_l576.py --repo-dir . --from-json /tmp/l576.json \
+    --out-json /tmp/l576-roundtrip.json \
+    --verdicts-json docs/reference/branch-cleanup-manifest.verdicts.json \
+    --bloc lecture_l576_classe_e_2026-12-04 --lane <machine:workspace> \
+    --population "<la population lue, en clair>"
+
+# 6. Relire les ancres PR du bloc verse, a la meme base (aucune re-mesure de
+#    contenu) : chaque PR versee est confirmee, chaque jeton re-derive de sa
+#    ligne seule ; la relecture refuse au premier ecart et laisse dehors les PR
+#    posterieures a la lecture (_prs_posterieures du bloc).
+python scripts/ci/measure_branch_cleanup_l576.py --repo-dir . \
+    --rejouer docs/reference/branch-cleanup-manifest.verdicts.json \
+    --bloc lecture_l576_classe_e_2026-12-04 --out-json /tmp/l576-relu.json \
+    --verdicts-json docs/reference/branch-cleanup-manifest.verdicts.json
+```
+
+### Ce que la v9 ne fait pas
+
+- Elle ne **supprime rien** : `superseded` et `delivered` disent ce que la
+  lecture **autorise**, pas ce que cette version **fait**. Le geste demandera son
+  propre feu vert et son bundle, comme les tranches 4 à 6.
+- Elle ne lit **pas** la classe C (**416** entrées `closed_unmerged`) : ce sera la
+  tranche 8, même organe.
+- Elle ne réécrit aucune note hors des 170 entrées lues.
+- Elle s'est construite empilée sur #30385 (manifeste v8). Depuis la fusion de
+  celle-ci, la PR est à base `main` : le versement porte sur le manifeste v8,
+  byte-identique à celui de `main`, et la jambe `pr-gate.yml` est due à la tête
+  — elle ne l'était pas tant que la base était une branche.
+
+## v10 — la tranche 8 : lecture L576 des lignes de classe C (2026-12-05)
+
+### Pourquoi cette tranche
+
+La v9 annonçait la tranche 8 en une ligne : « la classe C (**416** entrées
+`closed_unmerged` figées au 2026-11-29) suit avec **le même organe, sans
+changement de code** ». C'est celle-ci. Population **mesurée au départ**, pas
+reprise du chiffre figé : le manifeste v9 porte **508** lignes dont la note
+contient `closed_unmerged` (505 en forme canonique, plus 3 cas particuliers —
+un `ancestor_of_main`, une tête à deux PR fermées, une PR fermée doublée d'une
+fusion à une tête plus ancienne), et **508/508 sont encore sur le remote**.
+
+Comme la tranche 7 : **aucune suppression**, un jeton **mesuré** par ligne avec
+sa preuve, versé au manifeste et au JSON de verdicts.
+
+### Le défaut que la lecture a trouvé dans l'organe
+
+La première lecture est tombée au **306ᵉ/508** sur
+`LECTURE INCOMPLETE : invalid literal for int() with base 10: 'submodule'`.
+Cause mesurée : `git cat-file --batch` rend, pour l'entrée d'un sous-module dont
+l'objet n'est pas dans le dépôt, l'en-tête `<sha> submodule` — **sans taille ni
+contenu**. `blobs()` supposait `<sha> <type> <taille>` et lisait le dernier champ
+comme un entier. Une entrée au milieu du lot refusait **la lecture entière** :
+le fail-closed a fait son travail, rien n'a été versé sur une lecture partielle.
+
+Correctif : une en-tête dont le dernier champ n'est pas numérique rend `None`
+(absent, jamais un contenu supposé) et ne consomme rien derrière l'en-tête,
+puisque git n'émet rien pour cet objet ; le fichier suivant reprend sa lecture.
+Test dédié construit par `update-index --cacheinfo 160000,<sha absent>,sub`.
+Mesures : `pytest scripts/tests/test_measure_branch_cleanup_l576.py` = **57
+passed**.
+
+### Les résultats
+
+| Jeton | Lignes | Ce qu'il dit |
+|---|---:|---|
+| `arbitration_pending` | **433** | le contenu mesuré ne permet pas de conclure : la branche porte une part non livrée, l'arbitrage est humain |
+| `superseded` | **73** | le contenu des ajouts est déjà sur `main` : la branche est **repliable** |
+| `delivered` | **1** | tête ancêtre de `main` (ancre 1) : `feature/informationcalcul-subtrees` |
+| `keep` | **1** | travail vivant : `feature/29162-sw11c-qualite-graph` est la **base** d'une PR ouverte (#30293) |
+| **Total** | **508** | 0 erreur REST, 508/508 sur le remote |
+
+Ce que les compteurs ne disent pas, et qu'il faut lire avant tout geste :
+
+- Les **73 `superseded`** portent ensemble **7 842** lignes ajoutées, dont
+  **7 805 déjà sur `main`** (99,5 %), sur 165 fichiers. Mais leurs diffs
+  suppriment aussi **1 584** lignes **absentes de `main`** : replier une branche
+  sans regarder le côté suppression reste un geste qui perd du contenu.
+- Les **433 `arbitration_pending`** portent **177 233** lignes ajoutées, dont
+  **67 712** mesurées présentes sur `main` (38,2 %), et **42 392** lignes
+  supprimées absentes. Les plus lourdes : `feature/27544-kernel-manifest`
+  (6 465 lignes absentes), `claude/marathon2-sav16-complexity-05b-06b-06d`
+  (5 737), `feature/20298-p13-arrowoftime` (2 660), `feature/25013-chaines-16`
+  (2 389). Ce ne sont pas des branches mortes : ce sont des deltas non livrés.
+- Le **`keep`** est un cas que l'ancêtre et le nom n'auraient pas vu : la branche
+  est la base d'une PR ouverte, sa suppression casserait la PR.
+
+### Une étiquette corrigée, sans re-mesure
+
+La lecture a été produite avec la valeur par défaut de `--tranche` (`tranche7`),
+donc ses jetons portaient `_2026-12-05_tranche7`. Avant `--apply`, seule la
+chaîne du jeton a été réétiquetée en `_2026-12-05_tranche8` (champ `verdict` des
+508 entrées et `_tranche` du document) : **aucune mesure n'a bougé** — ni jeton,
+ni preuve, ni ratio. La re-mesure complète aurait coûté 25 minutes de REST pour
+changer une étiquette.
+
+### Vérification
+
+- Manifeste : **17 212** lignes avant et après, en-tête identique, **colonnes 1
+  à 5 identiques sur 17 212/17 212**, exactement **508** lignes modifiées.
+  `--apply` rapporte `{"remplacees": 508, "intactes": 16704, "sans_ligne": 0}`.
+- JSON de verdicts : bloc `lecture_l576_classe_c_2026-12-05` **créé**, 508
+  branches, le reste du fichier byte-identique.
+- Lecture : `{"superseded": 73, "delivered": 1, "arbitration_pending": 433,
+  "keep": 1}`, `exit 0`.
+
+### Ce que cette tranche ne fait pas
+
+- Elle ne **supprime rien** : `superseded` et `delivered` disent ce que la
+  lecture **autorise**.
+- Elle **n'arbitre pas** les 433 `arbitration_pending` : chaque ligne porte sa
+  preuve, mais la décision (livrer, abandonner, garder) appartient au
+  coordinateur, et le côté suppression absent de `main` doit être lu avant tout
+  geste, comme pour les `superseded`.
+- Elle ne **relit pas** les ancres PR d'un bloc versé (`--rejouer`) : la
+  relecture a été écrite et testée en tranche 7, elle reste disponible.
+
 ## Pourquoi versionner ce manifeste
 
 **CLAUDE.md global §"Consolider != Archiver"** : aucune suppression sans preuve de préservation. Sans manifeste, une branche supprimée par erreur devient irrécupérable dès le GC GitHub. Avec, elle se restaure par :
@@ -359,7 +946,7 @@ gunzip -c docs/reference/branch-cleanup-manifest.tsv.gz \
   | awk -F'\t' 'NR>1{split($6,a," -- "); c[a[1]]++} END{for(k in c) print c[k], k}' \
   | grep -E 'tranche4' | sort -rn
 
-# Compter toutes les lignes (doit rendre 16 201) :
+# Compter toutes les lignes (doit rendre 16 512) :
 gunzip -c docs/reference/branch-cleanup-manifest.tsv.gz | grep -c . | awk '{print $1-1}'
 
 # Ce qu'une passe sur les notes a le droit de changer, et rien d'autre :
@@ -421,3 +1008,23 @@ echo "présentes: $(comm -12 /tmp/e.txt /tmp/heads.txt | wc -l)"; echo "absentes
 - Regle d'union : la v5 (13 187 lignes) est **conservee** ; les 3 014 mesurees s'y ajoutent ; l'union se fait par **couple (branche, sha)** — sur les 4 noms reutilises, les **deux** lignes sont conservees (la v5 porte parfois la seule piece de restauration) — total **16 201** lignes
 - Jointure v5 x v6 sur le couple : **0 cle v5 absente** (commande dans le README, section « Verification du v6 »)
 - Branche de travail : `feature/14238-branch-cleanup-manifest-v6`
+
+### v8 du manifeste (2026-12-04) — 516 suppressions enregistrées
+- Lane : `myia-po-2026:CoursIA`
+- Mandat : user direct du 2026-12-04 (Q25) ; **aucun feu vert coordinateur nommé** pour ce lot (écart nommé au protocole des tranches 4-5)
+- Preuve : PR la plus récente par `head.ref` mergée **et** livraison sur `main` (merge_sha dans l'historique, à défaut ancre de sujet) ; 9 refs à base pilote restaurées et laissées intactes
+- Bundles : distant sha256 `07433fc82eca84990f65f472aecaedba98722eac94204e7b6da6df57067d7b1d` ; local sha256 `da2a8ac80effc28d04906f9074e736ff0a235b944a36d6099fd9a10012e2cac3`
+- Stock distant : 1 387 -> 846 têtes au geste, 855 après restauration des 9 ; manifeste : aucune clé v7 perdue
+- Branche de travail : `chore/14238-tranche6-manifest`
+
+### v9 du manifeste (2026-12-04) — lecture L576 des lignes de classe E, aucune suppression
+- Lane : `myia-po-2026:CoursIA`
+- Ordre : GO `c0208` d'ai-01 (issue #14238) — lecture L576 des classes C et E ; cette tranche sert la classe E, la classe C suit avec le même organe
+- Organe : `scripts/ci/measure_branch_cleanup_l576.py` (lecture seule sur le dépôt et le remote ; `--apply` ne réécrit que le manifeste local)
+- Population : **170** notes `orphan_no_pr` au manifeste v8, contre 887 têtes `git ls-remote --heads origin` au moment de la mesure (168 présentes, 2 absentes)
+- Preuve : quatre ancres, dont l'identité de contenu (égalité de ligne entière, égalité de sujet) et la livraison par `merge_commit_sha` ancêtre de `main` ; les 170 mesures chiffrées sont dans `branch-cleanup-manifest.verdicts.json`, bloc `lecture_l576_classe_e_2026-12-04`, écrit par l'organe (`--verdicts-json`)
+- Re-mesure après durcissement des ancres 4b et 4c (première lecture par inclusion) : 0 verdict changé sur 170, 40 ratios déplacés d'au plus 4,1 points, 9 comptages de sujets corrigés
+- Versement : 170 notes remplacées, reste du fichier intact, aucune note sans correspondance ; colonnes 1-5 et sha inchangés ; union des clés (branche, sha) inchangée
+- Relecture du bloc versé (2026-12-05) : les ancres PR de chaque ligne relues à la base `94e83bd`, chaque jeton re-dérivé de sa ligne seule — la ligne compacte porte désormais ancre, tête, date de fusion et commit de fusion de chaque PR. Seule exception, mesurée : quinze branches `claude/astra-*` ont reçu une PR **après** la lecture (de 17:21Z le 04/12 à 06:10Z le 05/12) ; elles gardent leur lecture et la PR est consignée dans `_prs_posterieures`, pour la relecture suivante
+- Empile sur : #30385 (manifeste v8), fusionnée depuis — la PR est à base `main`, la jambe `pr-gate.yml` est due à la tête
+- Branche de travail : `chore/14238-tranche7-classe-e-l576`

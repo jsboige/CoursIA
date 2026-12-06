@@ -97,7 +97,22 @@ def qualifier(file: list, lane: str, maintenant: datetime, jours: int,
         "premier_servable_s": chrono.get("premier_servable_s"),
         "budget_epuise": bool(arrete),
     }
-    return [e for e in file if e.numero in confirmes], qualif, None
+    # Les NOTES de la qualification (urne, couverture, fenetre) ne vivent que
+    # sur les Etats rendus par `tq.qualifier` : les perdre en reconstruisant la
+    # file depuis les Etats de metadonnees rendait invisible « votre PR #30412
+    # la cite : portez-la au merge », et la lane re-claimait un grain livre
+    # (friction du 05/12, #29786 / #30412). On garde les Etats de la lecture
+    # de metadonnees -- leur classement (famille, conteneur, visites) vient du
+    # pool entier -- et on leur rapporte les notes de la qualification.
+    notes = {e.numero: list(e.notes or ()) for e in servis}
+    confirmee = []
+    for e in file:
+        if e.numero not in confirmes:
+            continue
+        connues = set(e.notes or ())
+        e.notes.extend(n for n in notes.get(e.numero, ()) if n not in connues)
+        confirmee.append(e)
+    return confirmee, qualif, None
 
 
 #: Le RAPPORT est canonique dans `tapis_leger_rapport` (extraction du 22/11,
@@ -203,8 +218,7 @@ def servir(classe: dict, file: list, fenetre: dict, origami: dict, lane: str,
         pool_ouvert=bool(classe["grains"]),
         repli=lambda: tapis_service_secours.repli_borne(
             lane, grains, maintenant, jours, graine, depot,
-            tapis_repli_cause.cap_livraisons(tapis_cap_livraisons.FENETRE_J),
-            echeance=echeance))
+            tapis_repli_cause.cap_livraisons(tapis_cap_livraisons.FENETRE_J)))
     if rendu is not None:
         return rendu
     file, qualif, erreur = qualifier(file, lane, maintenant, jours,
@@ -215,7 +229,7 @@ def servir(classe: dict, file: list, fenetre: dict, origami: dict, lane: str,
         try:
             return tapis_service_secours.repli_borne(
                 lane, grains, maintenant, jours, graine, depot,
-                tapis_repli_cause.qualification_echec(erreur), echeance)
+                tapis_repli_cause.qualification_echec(erreur))
         except gh_bulk.LectureIncomplete as exc:
             raise gh_bulk.LectureIncomplete(exc.lecture, exc.page,
                                             f"qualification : {erreur} ; repli : {exc.cause}") from exc
@@ -233,8 +247,7 @@ def servir(classe: dict, file: list, fenetre: dict, origami: dict, lane: str,
                 lane, grains, maintenant, jours, graine, depot,
                 tapis_repli_cause.file_vide(
                     "budget de qualification epuise" if qualif.get("budget_epuise")
-                    else "aucun grain confirme par la qualification"),
-                echeance=echeance)
+                    else "aucun grain confirme par la qualification"))
         except gh_bulk.LectureIncomplete as exc:
             cause = ("budget de qualification epuise" if qualif.get("budget_epuise")
                      else "aucun grain confirme par la qualification")

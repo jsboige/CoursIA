@@ -5,7 +5,7 @@ guards:
     name: "twin-index-collision-guard"
     argv: ["python", "scripts/notebook_tools/check_twin_index_collisions.py", "--base", "{base_ref}", "--head", "HEAD", "--gate"]
     source: "native"
-    paths: ["scripts/notebook_tools/twin_pairs.d/**", "scripts/notebook_tools/check_twin_index_collisions.py", "scripts/notebook_tools/twin_open_claims.py", "scripts/ci/fast_lane.py", "scripts/ci/fast_lane_registry.py"]
+    paths: ["scripts/notebook_tools/twin_pairs.d/**", "scripts/notebook_tools/check_twin_index_collisions.py", "scripts/notebook_tools/twin_open_claims.py", "scripts/ci/fast_lane.py", "scripts/ci/fast_lane_registry.py", "scripts/ci/fast_lane_registry.d/**"]
     blocking: true
     needs_base: true
     absorbed: true
@@ -31,7 +31,7 @@ guards:
     # rc=2 = incident d'entree (git/parse), neutre au check-run.
     name: "twin-attestation-orphan-guard"
     source: "native"
-    paths: ["scripts/notebook_tools/twin_pairs.d/**", "scripts/ci/check_twin_attestation_orphans.py", "scripts/notebook_tools/check_twin_parity.py", "scripts/ci/fast_lane.py", "scripts/ci/fast_lane_registry.py"]
+    paths: ["scripts/notebook_tools/twin_pairs.d/**", "scripts/ci/check_twin_attestation_orphans.py", "scripts/notebook_tools/check_twin_parity.py", "scripts/ci/fast_lane.py", "scripts/ci/fast_lane_registry.py", "scripts/ci/fast_lane_registry.d/**"]
     argv: ["python", "scripts/ci/check_twin_attestation_orphans.py", "--base", "{base_ref}", "--head", "HEAD", "--gate"]
     blocking: true
     needs_base: true
@@ -54,7 +54,7 @@ guards:
     # de consommateur.
     name: "twin-execution-heritage-guard"
     source: "native"
-    paths: ["scripts/notebook_tools/twin_pairs.d/**", "scripts/notebook_tools/rust_conformance.d/**", "**/*.ipynb", "scripts/notebook_tools/check_twin_execution_heritage.py", "scripts/ci/fast_lane.py", "scripts/ci/fast_lane_registry.py"]
+    paths: ["scripts/notebook_tools/twin_pairs.d/**", "scripts/notebook_tools/rust_conformance.d/**", "**/*.ipynb", "scripts/notebook_tools/check_twin_execution_heritage.py", "scripts/ci/fast_lane.py", "scripts/ci/fast_lane_registry.py", "scripts/ci/fast_lane_registry.d/**"]
     argv: ["python", "scripts/notebook_tools/check_twin_execution_heritage.py", "--diff", "{base_ref}...HEAD", "--gate"]
     blocking: true
     absorbed: true

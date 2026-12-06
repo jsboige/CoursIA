@@ -5938,8 +5938,9 @@ Nous executons l'inference avec **Expectation Propagation (EP)**, le seul algori
 - `userTraitsPost[u, t]` : Distribution posterieure du trait t de l'utilisateur u
 - `itemTraitsPost[i, t]` : Distribution posterieure du trait t de l'item i
 - `noisePrecPost` : Precision du bruit inferee",,,,,,,,4597f0766c399224,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,1c3da0f9,code,fr,75145369f55e7f12,"// Inference
+MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,1c3da0f9,code,fr,a145a6734f388068,"// Inference
 InferenceEngine moteur = new InferenceEngine();
+moteur.ShowProgress = false; // sans la barre de progression
 moteur.Compiler.CompilerChoice = CompilerChoice.Roslyn;
 moteur.Algorithm = new ExpectationPropagation();
 FactorGraphHelper.ConfigureEngine(moteur, ""Infer-14-Recommenders"");  // Portee par carnet (#25276) : artefacts sous GeneratedSource/<scope>/
@@ -5962,7 +5963,7 @@ for (int u = 0; u < nUsers; u++)
         if (t < nTraits - 1) Console.Write("", "");
     }
     Console.WriteLine(""]"");
-}",,,,,,,,75145369f55e7f12,,,,,,,,,,,,,,,
+}",,,,,,,,a145a6734f388068,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,e6b2h61zy1n,markdown,fr,a49476e62c5e3e24,"### Analyse de l'inférence de factorisation
 
 **Résultats observés** :
@@ -6550,9 +6551,9 @@ Même sans historique de notes, le modèle :
 1. Exploite la démographie utilisateur
 2. Utilise les caractéristiques des items
 3. Fournit des recommandations raisonnables dès le premier contact",,,,,,,,21752a4132e98aef,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,f78795c9,markdown,fr,cb739707eba1e1f7,"## 5bis. Exercice : Cold-Start avec un Nouvel Item
+MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,f78795c9,markdown,fr,ce6168cfb9f40ea6,"## 5bis. Exemple guidé — Cold-Start avec un nouvel item (contribution de `asdesasdesas`, PR #28509)
 
-Dans la section 5, nous avons predit les scores pour un **nouvel utilisateur**. Maintenant, traitez le cas dual : un **nouvel item** sans aucune note.
+Dans la section 5, nous avons predit les scores pour un **nouvel utilisateur**. Le cas dual : un **nouvel item** sans aucune note.
 
 **scénario** : Un nouveau film arrive sur la plateforme :
 
@@ -6567,45 +6568,99 @@ Dans la section 5, nous avons predit les scores pour un **nouvel utilisateur**. 
 2. Identifiez les utilisateurs les plus susceptibles d'apprecier ce film
 3. Comparez avec un film ""romance ancien"" (action=0.1, romance=0.9, annee=0.2)
 
-**étapes** :
-1. définir les features du nouvel item
-2. Calculer le score pour chaque utilisateur avec les poids simules de la section 5
-3. Afficher les recommandations par utilisateur
-4. Repeter avec un item ""romance ancien"" et comparer les ciblages
+### Approche de la contribution
 
-**Indices** :
-- Reutilisez les mêmes poids simules : `wUser = {0.5, 0.8}`, `wItem = {0.6, -0.3, 0.2}`, `biais = 3.0`
-- Pour un nouvel item sans historique, seul le terme features contribue (pas de traits latents)
-- Score = biais + wUser dot featuresUser + wItem dot featuresItem",,,,,,,,cb739707eba1e1f7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,b857098f,code,fr,2d2918e70df52df1,"// Exercice : Cold-Start avec un nouvel item
+Le rendu écrit le score linéaire `biais + wUser·featuresUtilisateur + wItem·featuresItem` comme une boucle explicite sur les 4 utilisateurs, une première fois pour le film d'action puis une seconde pour le film romance ancien, et retient à chaque fois l'utilisateur au meilleur score. Les marqueurs `TODO` de l'énoncé sont conservés au-dessus de chaque étape résolue. Le code de la contribution est gardé tel quel.
+",,,,,,,,ce6168cfb9f40ea6,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,b857098f,code,fr,656a5ec7e4acd925,"
+ // Exercice : Cold-Start avec un nouvel item
 
 // Nouvel item : film d'action recent
-double[] newItemFeat = { 0.8, 0.1, 0.95 };
+double[] newItemFeat = { 0.8, 0.1, 0.95 }; // les 3 valeurs du nouveau film : action, romance, annee
 
 // Poids simules (memes que section 5)
-double[] wUserCS = { 0.5, 0.8 };
-double[] wItemCS = { 0.6, -0.3, 0.2 };
-double biaisCS = 3.0;
+double[] wUserCS = { 0.5, 0.8 }; // l'importance de l'age et du genre de l'utilisateur
+double[] wItemCS = { 0.6, -0.3, 0.2 }; // l'importance de action, romance et annee du film
+double biaisCS = 3.0; // la note de depart, la meme pour tout le monde
 
 // Features utilisateurs (de la section 5)
 // User 0 : jeune homme, User 1 : agee femme, User 2 : moyen homme, User 3 : jeune femme
-double[,] userFeats = {
+double[,] userFeats = { // tableau a 2 dimensions, une ligne par utilisateur
     { 0.2, 1.0 },  // User 0 : jeune, homme
     { 0.8, 0.0 },  // User 1 : age, femme
     { 0.5, 1.0 },  // User 2 : moyen, homme
     { 0.3, 0.0 }   // User 3 : jeune, femme
-};
-string[] nomsUsers = { ""User 0 (jeune homme)"", ""User 1 (agee femme)"", ""User 2 (moyen homme)"", ""User 3 (jeune femme)"" };
+}; // fin du tableau
+string[] nomsUsers = { ""User 0 (jeune homme)"", ""User 1 (agee femme)"", ""User 2 (moyen homme)"", ""User 3 (jeune femme)"" }; // les noms qu'on affiche
 
 // TODO: Etape 1 - Calculez le score predit du nouvel item pour chaque utilisateur
 // Score = biais + sum(wUserCS[f] * userFeats[u,f]) + sum(wItemCS[f] * newItemFeat[f])
 
+double[] scoresAction = new double[4]; // une case par utilisateur pour ranger son score
+
+// on calcule le score du film d'action pour chaque utilisateur
+for (int u = 0; u < 4; u++) // on passe sur les 4 utilisateurs un par un
+{ // debut de la boucle
+    double score = biaisCS; // on part de la note de depart
+
+    // on ajoute les caracteristiques de l'utilisateur
+    for (int f = 0; f < 2; f++) // on passe sur les 2 caracteristiques utilisateur
+        score += wUserCS[f] * userFeats[u, f]; // on ajoute poids fois valeur de la caracteristique
+
+    // on ajoute les caracteristiques du film
+    for (int f = 0; f < 3; f++) // on passe sur les 3 caracteristiques du film
+        score += wItemCS[f] * newItemFeat[f]; // on ajoute poids fois valeur de la caracteristique
+
+    scoresAction[u] = score; // on range le score final de cet utilisateur
+} // fin de la boucle
+
 // TODO: Etape 2 - Affichez les scores et identifiez les meilleurs utilisateurs cibles
 
-// TODO: Etape 3 - Repetez avec un item ""romance ancien""
-double[] romanceAncienFeat = { 0.1, 0.9, 0.2 };
+int meilleurAction = 0; // on suppose que le meilleur utilisateur est le numero 0 au depart
 
-Console.WriteLine(""Exercice a completer : prediction cold-start pour un nouvel item."");",,,,,,,,2d2918e70df52df1,,,,,,,,,,,,,,,
+for (int u = 0; u < 4; u++) // on passe sur les 4 utilisateurs
+{ // debut de la boucle
+    Console.WriteLine($""{nomsUsers[u]} : {scoresAction[u]:F2}""); // affiche le nom et le score avec 2 chiffres apres la virgule
+
+    // on garde le plus grand score
+    if (scoresAction[u] > scoresAction[meilleurAction]) // si ce score bat le meilleur actuel
+        meilleurAction = u; // alors ce utilisateur devient le meilleur
+} // fin de la boucle
+
+Console.WriteLine($""Meilleur utilisateur pour le film d'action : {nomsUsers[meilleurAction]}""); // affiche le gagnant
+
+// TODO: Etape 3 - Repetez avec un item ""romance ancien""
+double[] romanceAncienFeat = { 0.1, 0.9, 0.2 }; // les 3 valeurs du film romance ancien : action, romance, annee
+
+double[] scoresRomance = new double[4]; // une case par utilisateur pour ranger son score
+
+// on refait le meme calcul avec le deuxieme film
+for (int u = 0; u < 4; u++) // on passe sur les 4 utilisateurs
+{ // debut de la boucle
+    double score = biaisCS; // on part de la note de depart
+
+    for (int f = 0; f < 2; f++) // on passe sur les 2 caracteristiques utilisateur
+        score += wUserCS[f] * userFeats[u, f]; // on ajoute poids fois valeur de la caracteristique
+
+    for (int f = 0; f < 3; f++) // on passe sur les 3 caracteristiques du film
+        score += wItemCS[f] * romanceAncienFeat[f]; // on ajoute poids fois valeur de la caracteristique
+
+    scoresRomance[u] = score; // on range le score final de cet utilisateur
+} // fin de la boucle
+
+int meilleurRomance = 0; // on suppose que le meilleur utilisateur est le numero 0 au depart
+
+Console.WriteLine(""\nFilm romance ancien :""); // affiche un titre apres une ligne vide
+
+for (int u = 0; u < 4; u++) // on passe sur les 4 utilisateurs
+{ // debut de la boucle
+    Console.WriteLine($""{nomsUsers[u]} : {scoresRomance[u]:F2}""); // affiche le nom et le score
+
+    if (scoresRomance[u] > scoresRomance[meilleurRomance]) // si ce score bat le meilleur actuel
+        meilleurRomance = u; // alors cet utilisateur devient le meilleur
+} // fin de la boucle
+
+Console.WriteLine($""Meilleur utilisateur pour le film romance : {nomsUsers[meilleurRomance]}""); // affiche le gagnant",,,,,,,,656a5ec7e4acd925,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,ee734922,markdown,fr,aceb67644f1ab54d,"## 6. Click Model : Sources Multiples
 
 ### problème
@@ -6724,8 +6779,9 @@ Nous inferons simultanement :
 3. Le facteur d'echelle
 
 L'inference **pondere automatiquement** les sources selon leur precision inferee.",,,,,,,,63f90be1f0777832,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,6bf39d46,code,fr,4e6401210616a7f3,"// Inference
+MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,6bf39d46,code,fr,269b68c57b0023e5,"// Inference
 InferenceEngine moteur2 = new InferenceEngine();
+moteur2.ShowProgress = false; // sans la barre de progression
 moteur2.Compiler.CompilerChoice = CompilerChoice.Roslyn;
 FactorGraphHelper.ConfigureEngine(moteur2, ""Infer-14-Recommenders"");  // Portee par carnet (#25276) : artefacts sous GeneratedSource/<scope>/
 
@@ -6746,7 +6802,7 @@ for (int d = 0; d < nDocs; d++)
     double mean = scorePost[d].GetMean();
     double std = Math.Sqrt(scorePost[d].GetVariance());
     Console.WriteLine($""  Doc {d} : {mean:F2} +/- {std:F2}  (Juge: {jugements[d]:F1}, Clics: {clics[d]})"");
-}",,,,,,,,4e6401210616a7f3,,,,,,,,,,,,,,,
+}",,,,,,,,269b68c57b0023e5,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,v1yv6vu72ag,markdown,fr,785d8603acfd7cb7,"### Analyse du Click Model
 
 **Paramètres inférés** :
@@ -7189,7 +7245,7 @@ MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,1uya34v65pz,markdown,
 | **Streaming** | Recommandation films/series | Factorisation matricielle |
 | **Moteur de recherche** | Ranking documents | Click Model |
 | **Réseau social** | Suggestion d'amis | Factorisation avec features sociales |",,,,,,,,b0424b4fa3621d06,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,b525409c,markdown,fr,3f3e14ce5c550980,"## 8bis. Exercice : Recommandation de Musique
+MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,b525409c,markdown,fr,a4519c385bb37b79,"## 8bis. Exemple guidé — Recommandation de musique (contribution de `asdesasdesas`, PR #28509)
 
 ### Enonce
 
@@ -7209,35 +7265,230 @@ Appliquez la factorisation matricielle a la **recommandation de musique** (notes
 2. Predisez la note d'Alice pour ""Smells Like"" et de Bob pour ""Imagine""
 3. Quel utilisateur a le profil le plus proche d'Alice ?
 
-> *Renvoi — ce problème a l'echelle industrielle (Sona, 2026).* Sona (Yandex Music 2026) est exactement ce genre de tâche, a l'echelle 10^9 : un encodeur transformer apprend des Semantic IDs sur les morceaux a partir d'audio + metadonnees, puis un decodeur autoregressif **genere** les IDs des candidats et un ranking head les score — le tout en une passe d'encodeur. La factorisation bayesienne de ce notebook (R = U × V^T) en est la pre-Sona, a l'echelle pedagogique.",,,,,,,,3f3e14ce5c550980,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,f38fc327,code,fr,5794a1d3466e74ee,"// Exercice : Recommandation de musique - factorisation matricielle
+### Approche de la contribution
+
+Le rendu indexe les notes connues dans trois listes (`utilisateur`, `chanson`, `note`), puis construit la note comme une gaussienne centrée sur `biais global + biais utilisateur + biais chanson + somme des produits de facteurs`, comme dans la section 4bis. Les notes manquantes forment un second bloc de variables non observées, que le moteur EP infere. La similarité cosinus entre facteurs d'Alice et ceux des autres utilisateurs est calculée à la main. Le code de la contribution est gardé tel quel ; l'auteur signale lui-même, en fin de cellule, que les similarités sont trop proches pour être significatives — c'est l'effondrement de la latente EP mesuré dans la section 3bis.
+
+> *Renvoi — ce problème a l'echelle industrielle (Sona, 2026).* Sona (Yandex Music 2026) est exactement ce genre de tâche, a l'echelle 10^9 : un encodeur transformer apprend des Semantic IDs sur les morceaux a partir d'audio + metadonnees, puis un decodeur autorégressif **genere** les IDs des candidats et un ranking head les score — le tout en une passe d'encodeur. La factorisation bayesienne de ce notebook (R = U × V^T) en est la pre-Sona, a l'echelle pedagogique.
+",,,,,,,,a4519c385bb37b79,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,f38fc327,code,fr,3bd9302ad876b59d,"// Exemple guide : Recommandation de musique - factorisation matricielle
+// (contribution de asdesasdesas, PR #28509)
 // Notes sur 1-5, double.NaN = non ecoute
-int nUsers = 5;
-int nSongs = 6;
+int nUsers = 5; // nombre d'utilisateurs
+int nSongs = 6; // nombre de chansons
 int K = 2;  // Facteurs latents
 
-string[] users = { ""Alice"", ""Bob"", ""Charlie"", ""Diana"", ""Eve"" };
-string[] songs = { ""Bohemian"", ""Hotel Calif"", ""Smells Like"", ""Imagine"", ""Stan"", ""Shape of You"" };
+string[] users = { ""Alice"", ""Bob"", ""Charlie"", ""Diana"", ""Eve"" }; // les prenoms des utilisateurs
+string[] songs = { ""Bohemian"", ""Hotel Calif"", ""Smells Like"", ""Imagine"", ""Stan"", ""Shape of You"" }; // les titres des chansons
 
 // Notes observees (-1 = non ecoute, encoder comme observations manquantes)
-double[][] notes = {
+double[][] notes = { // tableau de tableaux : une ligne par utilisateur
     new double[] { 5, 4, double.NaN, 5, double.NaN, 2 },       // Alice
     new double[] { double.NaN, 5, 4, double.NaN, 3, double.NaN }, // Bob
     new double[] { 2, double.NaN, 5, 1, 4, double.NaN },        // Charlie
     new double[] { 4, 3, double.NaN, 5, double.NaN, 4 },        // Diana
     new double[] { double.NaN, double.NaN, 3, double.NaN, 5, 3 } // Eve
-};
+}; // fin du tableau
 
-// TODO: Creer les facteurs latents utilisateurs et chansons
+// Creer les facteurs latents utilisateurs et chansons
 // (Reutilisez la structure de la section 6 de l'exemple guide)
 
-// TODO: Modeliser note[u][s] = dot(userTraits[u], songTraits[s]) + bruit
+// on cree les dimensions
+Range ex4_u = new Range(nUsers); // intervalle qui sert a parcourir les utilisateurs
+Range ex4_s = new Range(nSongs); // intervalle qui sert a parcourir les chansons
+Range ex4_k = new Range(K); // intervalle qui sert a parcourir les 2 facteurs
+
+// on cree les facteurs latents
+var ex4_userTraits = Variable.Array<double>(ex4_u, ex4_k); // tableau de variables : un nombre inconnu par utilisateur et par facteur
+var ex4_songTraits = Variable.Array<double>(ex4_s, ex4_k); // pareil mais un nombre inconnu par chanson et par facteur
+
+// on utilise les distributions gaussiennes du cours
+ex4_userTraits[ex4_u, ex4_k] = // on donne une loi de depart a chaque facteur utilisateur
+    Variable.GaussianFromMeanAndPrecision(0, 0.1).ForEach(ex4_u, ex4_k); // gaussienne centree sur 0 et tres large (precision 0,1), pour chaque case
+
+ex4_songTraits[ex4_s, ex4_k] = // on donne une loi de depart a chaque facteur chanson
+    Variable.GaussianFromMeanAndPrecision(0, 0.1).ForEach(ex4_s, ex4_k); // pareil, centree sur 0 et tres large (precision 0,1), pour chaque case
+
+// on remplace la contrainte de signe par des biais, comme dans la section 4bis
+var ex4_biaisGlobal = Variable.GaussianFromMeanAndPrecision(3, 1); // la note moyenne de tout le monde, autour de 3
+var ex4_biaisUser = Variable.Array<double>(ex4_u); // un tableau avec un biais par utilisateur
+ex4_biaisUser[ex4_u] = Variable.GaussianFromMeanAndPrecision(0, 1).ForEach(ex4_u); // chaque biais utilisateur part de 0
+var ex4_biaisSong = Variable.Array<double>(ex4_s); // un tableau avec un biais par chanson
+ex4_biaisSong[ex4_s] = Variable.GaussianFromMeanAndPrecision(0, 1).ForEach(ex4_s); // chaque biais chanson part de 0
+
+// Modeliser note[u][s] = dot(userTraits[u], songTraits[s]) + bruit
 // Conditionnez les observations connues, laissez les NaN comme variables a inferer
 
-// TODO: Inferer les facteurs et predire les notes manquantes
+// on stocke les notes connues et leurs positions
+var ex4_usersObs = new List<int>(); // liste des utilisateurs qui ont donne une note
+var ex4_songsObs = new List<int>(); // liste des chansons notees, dans le meme ordre
+var ex4_valeursObs = new List<double>(); // liste des notes, dans le meme ordre
+
+for (int u = 0; u < nUsers; u++) // on passe sur chaque utilisateur
+{ // debut de la boucle utilisateurs
+    for (int s = 0; s < nSongs; s++) // on passe sur chaque chanson
+    { // debut de la boucle chansons
+        // on garde uniquement les notes connues
+        if (!double.IsNaN(notes[u][s])) // si la case contient une vraie note
+        { // debut du if
+            ex4_usersObs.Add(u); // on retient l'utilisateur
+            ex4_songsObs.Add(s); // on retient la chanson
+            ex4_valeursObs.Add(notes[u][s]); // on retient la note
+        } // fin du if
+    } // fin de la boucle chansons
+} // fin de la boucle utilisateurs
+
+// on cree les variables des notes connues
+Range ex4_o = new Range(ex4_valeursObs.Count); // intervalle qui sert a parcourir les notes connues
+
+var ex4_indexU = Variable.Observed(ex4_usersObs.ToArray(), ex4_o); // pour chaque note, le numero de l'utilisateur
+var ex4_indexS = Variable.Observed(ex4_songsObs.ToArray(), ex4_o); // pour chaque note, le numero de la chanson
+var ex4_noteObs = Variable.Array<double>(ex4_o); // tableau des notes (on leur donnera leur valeur plus bas)
+
+double ex4_precisionBruit = 2.0; // le bruit sur les notes est fixe a 2 (precision elevee = peu de bruit)
+
+// on relie les notes connues aux facteurs latents
+using (Variable.ForEach(ex4_o)) // pour chaque note connue, on applique la regle ci dessous
+{ // debut du bloc
+    var ex4_produits = Variable.Array<double>(ex4_k); // tableau qui contiendra un produit par facteur
+
+    ex4_produits[ex4_k] = // pour chaque facteur on calcule un produit
+        ex4_userTraits[ex4_indexU[ex4_o], ex4_k] * // facteur de l'utilisateur de cette note
+        ex4_songTraits[ex4_indexS[ex4_o], ex4_k]; // fois facteur de la chanson de cette note
+
+    var ex4_affinite = ex4_biaisGlobal + ex4_biaisUser[ex4_indexU[ex4_o]] + ex4_biaisSong[ex4_indexS[ex4_o]] + Variable.Sum(ex4_produits); // affinite = biais global + biais utilisateur + biais chanson + somme des produits
+
+    ex4_noteObs[ex4_o] = // la note observee est
+        Variable.GaussianFromMeanAndPrecision( // une valeur gaussienne
+            ex4_affinite, ex4_precisionBruit); // centree sur l'affinite, avec un petit bruit
+} // fin du bloc
+
+// on indique les notes observees au modele
+ex4_noteObs.ObservedValue = ex4_valeursObs.ToArray(); // on donne les vraies notes pour que le modele apprenne
+
+// on recupere les positions des notes manquantes
+var ex4_usersPred = new List<int>(); // liste des utilisateurs dont il manque une note
+var ex4_songsPred = new List<int>(); // liste des chansons correspondantes, dans le meme ordre
+
+for (int u = 0; u < nUsers; u++) // on passe sur chaque utilisateur
+{ // debut de la boucle utilisateurs
+    for (int s = 0; s < nSongs; s++) // on passe sur chaque chanson
+    { // debut de la boucle chansons
+        if (double.IsNaN(notes[u][s])) // si la case est vide
+        { // debut du if
+            ex4_usersPred.Add(u); // on retient l'utilisateur
+            ex4_songsPred.Add(s); // on retient la chanson
+        } // fin du if
+    } // fin de la boucle chansons
+} // fin de la boucle utilisateurs
+
+// on cree les variables pour les notes a predire
+Range ex4_p = new Range(ex4_usersPred.Count); // intervalle qui sert a parcourir les notes a predire
+
+var ex4_predU = Variable.Observed(ex4_usersPred.ToArray(), ex4_p); // pour chaque prediction, le numero de l'utilisateur
+var ex4_predS = Variable.Observed(ex4_songsPred.ToArray(), ex4_p); // pour chaque prediction, le numero de la chanson
+var ex4_notePred = Variable.Array<double>(ex4_p); // tableau des notes a predire (le modele va les inferer)
+
+// on construit le modele pour les notes manquantes
+using (Variable.ForEach(ex4_p)) // pour chaque note manquante, on applique la meme regle
+{ // debut du bloc
+    var ex4_produitsPred = Variable.Array<double>(ex4_k); // tableau qui contiendra un produit par facteur
+
+    ex4_produitsPred[ex4_k] = // pour chaque facteur on calcule un produit
+        ex4_userTraits[ex4_predU[ex4_p], ex4_k] * // facteur de l'utilisateur concerne
+        ex4_songTraits[ex4_predS[ex4_p], ex4_k]; // fois facteur de la chanson concernee
+
+    var ex4_affinitePred = ex4_biaisGlobal + ex4_biaisUser[ex4_predU[ex4_p]] + ex4_biaisSong[ex4_predS[ex4_p]] + Variable.Sum(ex4_produitsPred); // meme formule que plus haut, avec les biais
+
+    ex4_notePred[ex4_p] = // la note predite est
+        Variable.GaussianFromMeanAndPrecision( // une valeur gaussienne
+            ex4_affinitePred, ex4_precisionBruit); // centree sur l'affinite, avec le meme bruit que les notes connues
+} // fin du bloc
+
+// Inferer les facteurs et predire les notes manquantes
 // Qui a le profil utilisateur le plus similaire a Alice ? (distance cosinus sur userTraits)
-Console.WriteLine(""Exercice a completer"");
-",,,,,,,,5794a1d3466e74ee,,,,,,,,,,,,,,,
+
+// on lance l'inference ep comme dans le cours
+InferenceEngine ex4_moteur = new InferenceEngine(new ExpectationPropagation()); // cree le moteur de calcul avec la methode ep
+ex4_moteur.Compiler.CompilerChoice = CompilerChoice.Roslyn; // choisit roslyn pour fabriquer le code de calcul
+ex4_moteur.NumberOfIterations = 50; // fait 50 tours de calcul
+ex4_moteur.ShowProgress = false; // cache la barre de progression
+
+// on recupere les distributions des facteurs et des notes
+var ex4_U = ex4_moteur.Infer<Gaussian[,]>(ex4_userTraits); // calcule la loi de chaque facteur utilisateur
+var ex4_V = ex4_moteur.Infer<Gaussian[,]>(ex4_songTraits); // calcule la loi de chaque facteur chanson
+Gaussian[] ex4_predictions = ex4_moteur.Infer<Gaussian[]>(ex4_notePred); // calcule la loi de chaque note manquante
+
+// on affiche les deux notes demandees
+Console.WriteLine(""=== Predictions musicales ===""); // affiche un titre
+
+for (int p = 0; p < ex4_predictions.Length; p++) // on passe sur chaque note predite
+{ // debut de la boucle
+    int u = ex4_usersPred[p]; // l'utilisateur de cette prediction
+    int s = ex4_songsPred[p]; // la chanson de cette prediction
+
+    // on affiche les predictions
+    if ((u == 0 && s == 2) || (u == 1 && s == 3)) // si c'est alice avec smells like, ou bob avec imagine
+    { // debut du if
+        double prediction = ex4_predictions[p].GetMean(); // la note la plus probable (la moyenne de la loi)
+        Console.WriteLine($""{users[u]} -> {songs[s]} : {prediction:F2}""); // affiche utilisateur, chanson et note predite
+    } // fin du if
+} // fin de la boucle
+
+// on compare les facteurs des utilisateurs avec ceux d'alice
+Console.WriteLine(""\n=== Similarite cosinus avec Alice ===""); // affiche un titre apres une ligne vide
+
+double meilleureSimilarite = double.NegativeInfinity; // meilleure similarite trouvee, on part de moins l'infini
+int meilleurProfil = -1; // numero de l'utilisateur le plus proche, -1 = pas encore trouve
+
+for (int u = 1; u < nUsers; u++) // on passe sur tous les utilisateurs sauf alice (le numero 0)
+{ // debut de la boucle
+    double produit = 0; // va contenir le produit scalaire entre alice et cet utilisateur
+    double normeAlice = 0; // va contenir la longueur au carre du vecteur d'alice
+    double normeAutre = 0; // va contenir la longueur au carre du vecteur de l'autre utilisateur
+
+    // on utilise les deux facteurs latents
+    for (int k = 0; k < K; k++) // on passe sur les 2 facteurs
+    { // debut de la boucle facteurs
+        double a = ex4_U[0, k].GetMean(); // valeur du facteur k pour alice
+        double b = ex4_U[u, k].GetMean(); // valeur du facteur k pour cet utilisateur
+
+        produit += a * b; // on ajoute a fois b au produit scalaire
+        normeAlice += a * a; // on ajoute a au carre
+        normeAutre += b * b; // on ajoute b au carre
+    } // fin de la boucle facteurs
+
+    // on evite de diviser par zero
+    if (normeAlice < 0.000001 || normeAutre < 0.000001) // si un des deux vecteurs est quasi nul
+    { // debut du if
+        Console.WriteLine($""{users[u]} : similarite non definie""); // on dit que le calcul est impossible
+        continue; // on saute cet utilisateur et on passe au suivant
+    } // fin du if
+
+    // on calcule la similarite cosinus
+    double similarite = produit / Math.Sqrt(normeAlice * normeAutre); // produit scalaire divise par les longueurs, entre -1 et 1
+
+    Console.WriteLine($""{users[u]} : {similarite:F4}""); // affiche la similarite avec 4 chiffres apres la virgule
+
+    // on garde la plus grande similarite
+    if (similarite > meilleureSimilarite) // si cet utilisateur ressemble plus a alice que le meilleur actuel
+    { // debut du if
+        meilleureSimilarite = similarite; // on retient cette similarite
+        meilleurProfil = u; // on retient cet utilisateur
+    } // fin du if
+} // fin de la boucle
+
+// on affiche le profil le plus proche selon le modele
+if (meilleurProfil >= 0) // si on a trouve quelqu'un
+{ // debut du if
+    Console.WriteLine($""Profil le plus proche selon le modele : {users[meilleurProfil]}""); // affiche le nom du plus proche
+    Console.WriteLine(""Les similarites sont presque identiques, donc ce resultat reste peu significatif""); // previent que le resultat n'est pas fiable
+} // fin du if
+else // sinon
+{ // debut du else
+    Console.WriteLine(""Impossible de comparer les profils car les facteurs sont nuls""); // previent que tous les facteurs sont nuls
+} // fin du else
+",,,,,,,,3bd9302ad876b59d,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,09e7ba15,markdown,fr,91533b86d7515dda,"## Conclusion
 
 Ce notebook a presente les systèmes de recommandation bayesiens : factorisation matricielle, cold-start hybride et fusion multi-sources via le Click Model.
@@ -10418,12 +10669,12 @@ La sortie ci-dessus confirme que :
 - **Helper charge** : On pourra appeler `FactorGraphHelper.GetLatestFactorGraphDisplay()` après chaque inference avec `ShowFactorGraph = true`
 
 > **Note technique** : FactorGraphHelper utilise Graphviz pour convertir la description DOT generee par Infer.NET en image SVG embeddee dans le HTML. Si Graphviz n'etait pas disponible, une représentation textuelle serait utilisee a la place.",,,,,,,,fff55245f57abbaf,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-03-Factor-Graphs.ipynb,mggh80ifx4,code,fr,ccc80a7fff8223ac,"// Chargement du helper pour afficher les graphes de facteurs inline
+MyIA.AI.Notebooks/Probas/Infer/Infer-03-Factor-Graphs.ipynb,mggh80ifx4,code,fr,bc1c2a576ab0332c,"// Chargement du helper pour afficher les graphes de facteurs inline
 #load ""FactorGraphHelper.cs""
 
 Console.WriteLine(""FactorGraphHelper charge !"");
 Console.WriteLine($""Graphviz disponible : {FactorGraphHelper.IsGraphvizAvailable()}"");
-Console.WriteLine(""Usage: FactorGraphHelper.GetLatestFactorGraphDisplay().Display()"");",,,,,,,,ccc80a7fff8223ac,,,,,,,,,,,,,,,
+Console.WriteLine(""Usage: FactorGraphHelper.GetLatestFactorGraphDisplay(modelScope: \""Infer-03-Factor-Graphs\"").Display()"");",,,,,,,,bc1c2a576ab0332c,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-03-Factor-Graphs.ipynb,b6d11f9e,markdown,fr,f68d7e55b2fe309d,"## 2. Introduction aux Graphes de Facteurs
 
 ### Definition
@@ -10644,7 +10895,7 @@ Le modèle Murder Mystery peut etre visualise comme un graphe de facteurs. Activ
 Pour mieux comprendre la structure du modèle, Infer.NET peut generer une représentation visuelle du graphe de facteurs. L'option `ShowFactorGraph = true` declenche cette generation.
 
 **Variables nommees** : En utilisant `.Named(""nom"")`, on obtient des etiquettes lisibles dans le graphe au lieu d'identifiants generiques comme ""vbool0"".",,,,,,,,45d021a731fc4d6f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-03-Factor-Graphs.ipynb,8ilype0hrh,code,fr,adf3b94c8f0883e8,"// Visualisation du Factor Graph du Murder Mystery
+MyIA.AI.Notebooks/Probas/Infer/Infer-03-Factor-Graphs.ipynb,8ilype0hrh,code,fr,3635ee1b20e33c03,"// Visualisation du Factor Graph du Murder Mystery
 // Recreer le modele avec ShowFactorGraph active
 
 Variable<bool> meurtrierViz = Variable.Bernoulli(0.7).Named(""meurtrier"");
@@ -10668,12 +10919,13 @@ cheveuViz.ObservedValue = false;
 InferenceEngine moteurViz = new InferenceEngine();
 moteurViz.Compiler.CompilerChoice = CompilerChoice.Roslyn;
 moteurViz.ShowFactorGraph = true;  // Generer le graphe
+FactorGraphHelper.ConfigureEngine(moteurViz, ""Infer-03-Factor-Graphs"");
 
 var resultViz = moteurViz.Infer<Bernoulli>(meurtrierViz);
 Console.WriteLine($""P(Auburn) = {resultViz.GetProbTrue():F3}"");
 
 // Afficher le factor graph inline
-FactorGraphHelper.GetLatestFactorGraphDisplay().Display();",,,,,,,,adf3b94c8f0883e8,,,,,,,,,,,,,,,
+FactorGraphHelper.GetLatestFactorGraphDisplay(modelScope: ""Infer-03-Factor-Graphs"").Display();",,,,,,,,3635ee1b20e33c03,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-03-Factor-Graphs.ipynb,o8zd7hkzsi8,markdown,fr,9375b62732db9b42,"### Lecture du Factor Graph
 
 Dans le graphe ci-dessus :
@@ -10688,7 +10940,7 @@ Ce graphe illustre la structure de dépendance : le meurtrier influence a la foi
 
 > **Référence** : Le graphe de facteurs comme représentation du produit de facteurs d'une distribution jointe, et l'algorithme sum-product (passage de messages) qui réalise l'inférence exacte sur un arbre de facteurs, sont formalisés dans Kschischang, Frey & Loeliger (2001), « Factor graphs and the sum-product algorithm », *IEEE Transactions on Information Theory* **47**(2):498-519. Infer.NET propage analytiquement ces messages par Expectation Propagation (EP), là où PyMC approxime par échantillonnage MCMC.
 ",,,,,,,,9375b62732db9b42,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-03-Factor-Graphs.ipynb,8d35d4a7,markdown,fr,bf8dd117f6b49dd8,"### Exercice : Sensibilite au prior dans le Murder Mystery
+MyIA.AI.Notebooks/Probas/Infer/Infer-03-Factor-Graphs.ipynb,8d35d4a7,markdown,fr,cf1c7a61c46bdf17,"### Exemple guidé — Sensibilité au prior dans le Murder Mystery (contribution de `EmmaLehec`, PR #28556)
 
 L'issue du Murder Mystery depend fortement du prior initial sur la culpabilite. Le modèle actuel utilise P(Auburn) = 0.7.
 
@@ -10703,22 +10955,58 @@ L'issue du Murder Mystery depend fortement du prior initial sur la culpabilite. 
 **Indices** :
 - Bouclez sur les valeurs du prior et recrez le modèle a chaque itération (Infer.NET ne permet pas de modifier le prior a posteriori facilement)
 - Observez comment les likelihood ratios (4.5 pour le revolver, 0.22 pour le cheveu gris) interagissent differemment selon le prior
-- Que se passe-t-il quand le prior est très extrême (0.01 ou 0.99) ?",,,,,,,,bf8dd117f6b49dd8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-03-Factor-Graphs.ipynb,c60f625c,code,fr,0a397e2c4997538b,"// Exercice : Sensibilite au prior dans le Murder Mystery
-// TODO: Definir le tableau des valeurs de prior a tester
-// Indice: double[] priors = { 0.1, 0.3, 0.5, 0.7, 0.9 };
+- Que se passe-t-il quand le prior est très extrême (0.01 ou 0.99) ?
 
-// TODO: Boucler sur chaque valeur de prior et recreer le modele
-// Indice: a chaque iteration, Variable<bool> meurtrier = Variable.Bernoulli(prior);
-// Puis ajouter arme et cheveu avec Variable.If/IfNot comme dans les sections precedentes
+**Approche de la contribution** : une fonction locale `PosteriorAuburn(prior, avecCheveu)` reconstruit le modèle pour chaque prior et sert deux fois, avec le revolver seul puis avec les deux indices ; la grille inclut les cas extremes 0,01 et 0,99 demandés dans l'énoncé. Le code est gardé tel quel.
+",,,,,,,,cf1c7a61c46bdf17,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-03-Factor-Graphs.ipynb,c60f625c,code,fr,3f8da104be986cac,"// Exercice : Sensibilite au prior dans le Murder Mystery
 
-// TODO: Observer arme = revolver (true), cheveu = gris (false)
+// Fonction qui construit le modele et renvoie P(Auburn coupable | indices).
+// avecCheveu = false -> on n'utilise que l'indice de l'arme (pour comparer)
+double PosteriorAuburn(double prior, bool avecCheveu)
+{
+    Variable<bool> meurtrierEx = Variable.Bernoulli(prior);  // true = Auburn
+    Variable<bool> armeEx = Variable.New<bool>();            // true = revolver
+    Variable<bool> cheveuEx = Variable.New<bool>();          // true = cheveu auburn
 
-// TODO: Inferer P(Auburn | evidence) et afficher dans un tableau
-// Indice: Console.WriteLine($""| {prior:F1} | {posterior.GetProbTrue():F3} |"");
+    using (Variable.If(meurtrierEx))       // Si Auburn est coupable
+    {
+        armeEx.SetTo(Variable.Bernoulli(0.9));    // 90% revolver
+        cheveuEx.SetTo(Variable.Bernoulli(0.8));  // 80% cheveu auburn
+    }
+    using (Variable.IfNot(meurtrierEx))    // Si Grey est coupable
+    {
+        armeEx.SetTo(Variable.Bernoulli(0.2));    // 20% revolver
+        cheveuEx.SetTo(Variable.Bernoulli(0.1));  // 10% cheveu auburn
+    }
+
+    armeEx.ObservedValue = true;           // Observation : revolver
+    if (avecCheveu)
+        cheveuEx.ObservedValue = false;    // Observation : cheveu gris
+
+    InferenceEngine moteurEx = new InferenceEngine();
+    moteurEx.Compiler.CompilerChoice = CompilerChoice.Roslyn;
+    moteurEx.ShowProgress = false;         // evite les ""Compiling model..."" a chaque tour
+    return moteurEx.Infer<Bernoulli>(meurtrierEx).GetProbTrue();
+}
+
+// Grille de priors (avec les cas extremes 0.01 et 0.99 demandes dans l'enonce)
+double[] priors = { 0.01, 0.1, 0.3, 0.5, 0.7, 0.9, 0.99 };
+
+Console.WriteLine(""| Prior P(Auburn) | Posterior (revolver seul) | Posterior (revolver + cheveu gris) |"");
+Console.WriteLine(""|-----------------|---------------------------|------------------------------------|"");
+foreach (double prior in priors)
+{
+    double postArme = PosteriorAuburn(prior, false);
+    double postTout = PosteriorAuburn(prior, true);
+    Console.WriteLine($""| {prior,15:F2} | {postArme,25:F3} | {postTout,34:F3} |"");
+}
 
 // Question supplementaire : les likelihood ratios dependent-ils du prior ?
-Console.WriteLine(""Exercice a completer : Sensibilite au prior"");",,,,,,,,0a397e2c4997538b,,,,,,,,,,,,,,,
+double lrArme = 0.9 / 0.2;     // P(revolver | Auburn) / P(revolver | Grey)
+double lrCheveu = 0.2 / 0.9;   // P(gris | Auburn) / P(gris | Grey)
+Console.WriteLine($""\nLR revolver = {lrArme:F2} | LR cheveu gris = {lrCheveu:F3} | produit = {lrArme * lrCheveu:F3}"");
+Console.WriteLine(""Ces rapports ne contiennent que les probabilites des indices : ils ne dependent PAS du prior."");",,,,,,,,3f8da104be986cac,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-03-Factor-Graphs.ipynb,fc9fc7cc,markdown,fr,303c1c9b9f242dff,"## 7. Le Paradoxe de Monty Hall
 
 ### règles du jeu
@@ -10880,7 +11168,7 @@ Le modèle Monty Hall est plus complexe que le Murder Mystery car il utilise des
 On remarquera que le graphe est significativement plus complexe en raison des 9 cas (3 positions x 3 choix) qui definissent la distribution conditionnelle de porteMonty.
 
 > **Note de reproductibilite** : comme pour le graphe Murder Mystery ci-dessus, le rendu SVG integre depend de Graphviz et peut afficher un graph mis en cache si `dot` n'est pas disponible a l'exécution. La structure reelle du modèle Monty Hall (construite dans la cellule de code ci-dessus via `Variable.DiscreteUniform(3)` + 9 blocs `Variable.Case`) est celle decrite textuellement : `voiture, choixJoueur -> porteMonty` avec une table de 9 cas.",,,,,,,,e115744ec0fd241b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-03-Factor-Graphs.ipynb,tewfv8dwn9e,code,fr,45c593484f2c93b4,"// Visualisation du Factor Graph de Monty Hall
+MyIA.AI.Notebooks/Probas/Infer/Infer-03-Factor-Graphs.ipynb,tewfv8dwn9e,code,fr,ca7e547a1cd4b2cc,"// Visualisation du Factor Graph de Monty Hall
 // Recreer le modele avec ShowFactorGraph active et noms explicites
 
 Variable<int> voitureViz = Variable.DiscreteUniform(3).Named(""voiture"");
@@ -10913,13 +11201,14 @@ montyViz.ObservedValue = 2;
 InferenceEngine moteurMontyViz = new InferenceEngine();
 moteurMontyViz.Compiler.CompilerChoice = CompilerChoice.Roslyn;
 moteurMontyViz.ShowFactorGraph = true;
+FactorGraphHelper.ConfigureEngine(moteurMontyViz, ""Infer-03-Factor-Graphs"");
 
 var resultMontyViz = moteurMontyViz.Infer<Discrete>(voitureViz);
 Console.WriteLine(""Factor graph Monty Hall genere."");
 Console.WriteLine($""Verification: P(voiture porte 1) = {resultMontyViz.GetProbs()[1]:F3}"");
 
 // Afficher le factor graph
-FactorGraphHelper.GetLatestFactorGraphDisplay().Display();",,,,,,,,45c593484f2c93b4,,,,,,,,,,,,,,,
+FactorGraphHelper.GetLatestFactorGraphDisplay(modelScope: ""Infer-03-Factor-Graphs"").Display();",,,,,,,,ca7e547a1cd4b2cc,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-03-Factor-Graphs.ipynb,4dda0635,markdown,fr,5733e56bfb76fe06,"### Explication du Paradoxe
 
 | scénario initial | Probabilite | résultat si change |
@@ -10928,7 +11217,7 @@ MyIA.AI.Notebooks/Probas/Infer/Infer-03-Factor-Graphs.ipynb,4dda0635,markdown,fr
 | Joueur choisit une chevre | 2/3 | **Gagne** (change vers voiture) |
 
 **Conclusion** : En changeant, le joueur gagne avec probabilite **2/3** au lieu de 1/3 !",,,,,,,,5733e56bfb76fe06,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-03-Factor-Graphs.ipynb,279b4b47,markdown,fr,3d48ef7047faa5d8,"### Exercice : Monty Hall avec 4 portes
+MyIA.AI.Notebooks/Probas/Infer/Infer-03-Factor-Graphs.ipynb,279b4b47,markdown,fr,fa256141230b46b7,"### Exemple guidé — Monty Hall avec 4 portes (contribution de `serenaseifchallenge`, PR #28556 ; co-crédit `paulineroux15`, dont le rendu en Python n'est pas repris dans ce carnet C#)
 
 Dans cette variante du problème de Monty Hall, le jeu presente **4 portes** au lieu de 3. Derriere une seule se trouve la voiture, les 3 autres contiennent des chevres.
 
@@ -10949,21 +11238,92 @@ Dans cette variante du problème de Monty Hall, le jeu presente **4 portes** au 
 **Indices** :
 - Utilisez `Variable.Case` comme dans le modèle a 3 portes, mais avec 4 valeurs
 - Monty doit choisir 2 portes parmi les 3 restantes (excluant voiture et choix)
-- Simplification : modelisez la porte non-ouverte restante plutot que les 2 portes ouvertes",,,,,,,,3d48ef7047faa5d8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-03-Factor-Graphs.ipynb,136335b2,code,fr,89f80f2a72451c9d,"// Exercice : Monty Hall avec 4 portes
-// TODO: Creer les variables voiture4 et choix4 (DiscreteUniform sur 4 valeurs)
-// Indice: Variable.DiscreteUniform(4) pour {0, 1, 2, 3}
+- Simplification : modelisez la porte non-ouverte restante plutot que les 2 portes ouvertes
 
-// TODO: Definir la porte non-ouverte par Monty parmi les portes restantes
-// Indice: Selon la position de la voiture et le choix, Monty ouvre 2 portes
-// Modelisez directement la porte qui RESTE fermee (autre que le choix)
+**Approche de la contribution** : la porte que Monty laisse **fermée** (autre que le choix) est modélisée à la place des deux portes ouvertes, et la table des 16 cas (4 positions x 4 choix) est générée par une double boucle plutôt qu'écrite à la main. Une vérification de Bayes à la main et un tableau comparatif 3 portes / 4 portes ferment l'exercice. Le code est gardé tel quel.
+",,,,,,,,fa256141230b46b7,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-03-Factor-Graphs.ipynb,136335b2,code,fr,31c40bea5a147713,"// Exercice : Monty Hall avec 4 portes
 
-// TODO: Observer choix4 = 0 et les portes ouvertes (ou la porte restante)
-// Indice: porteRestante.ObservedValue = 1 signifie que Monty n'a pas ouvert la porte 1
 
-// TODO: Inferer la distribution de voiture4 et comparer avec le cas 3 portes
-// Indice: moteur.Infer<Discrete>(voiture4) puis comparer GetProbs()
-Console.WriteLine(""Exercice a completer : Monty Hall avec 4 portes"");",,,,,,,,89f80f2a72451c9d,,,,,,,,,,,,,,,
+int nbPortes = 4;
+
+// 1. Position de la voiture et choix du joueur : uniformes sur {0, 1, 2, 3}
+Variable<int> voiture4 = Variable.DiscreteUniform(nbPortes).Named(""voiture4"");
+Variable<int> choix4   = Variable.DiscreteUniform(nbPortes).Named(""choix4"");
+
+// 2. Simplification : on modelise la porte que Monty laisse FERMEE
+//    (en plus de celle du joueur). Ouvrir 2 portes parmi 3 revient
+//    a en garder 1 fermee parmi 3.
+Variable<int> porteRestante = Variable.New<int>().Named(""porteRestante"");
+
+// 3. Logique de Monty, pour les 4 x 4 = 16 combinaisons (voiture, choix)
+for (int v = 0; v < nbPortes; v++)
+{
+    using (Variable.Case(voiture4, v))
+    {
+        for (int c = 0; c < nbPortes; c++)
+        {
+            using (Variable.Case(choix4, c))
+            {
+                double[] probs = new double[nbPortes];
+
+                if (v == c)
+                {
+                    // Le joueur est sur la voiture : Monty peut laisser fermee
+                    // n'importe laquelle des 3 autres portes (toutes des chevres),
+                    // il choisit uniformement -> 1/3 chacune
+                    for (int d = 0; d < nbPortes; d++)
+                        probs[d] = (d == c) ? 0.0 : 1.0 / (nbPortes - 1);
+                }
+                else
+                {
+                    // Le joueur est sur une chevre : Monty ne peut pas ouvrir
+                    // la voiture, il est OBLIGE de laisser fermee la porte v
+                    probs[v] = 1.0;
+                }
+
+                porteRestante.SetTo(Variable.Discrete(probs));
+            }
+        }
+    }
+}
+
+// 4. Observations : le joueur choisit la porte 0, Monty ouvre 2 et 3
+//    => la porte restante (non ouverte, autre que le choix) est la porte 1
+choix4.ObservedValue = 0;
+porteRestante.ObservedValue = 1;
+
+// 5. Inference
+InferenceEngine moteurMonty4 = new InferenceEngine();
+moteurMonty4.Compiler.CompilerChoice = CompilerChoice.Roslyn;
+
+Discrete posteriorVoiture4 = moteurMonty4.Infer<Discrete>(voiture4);
+Vector p4 = posteriorVoiture4.GetProbs();
+
+Console.WriteLine(""=== Monty Hall a 4 portes ==="");
+Console.WriteLine(""Choix du joueur : porte 0"");
+Console.WriteLine(""Portes ouvertes par Monty : 2 et 3 (chevres)\n"");
+for (int d = 0; d < nbPortes; d++)
+    Console.WriteLine($""P(voiture derriere porte {d}) = {p4[d]:F3}"");
+
+// Verification manuelle par Bayes
+// P(restante=1 | voiture=0, choix=0) = 1/3   (Monty choisit au hasard)
+// P(restante=1 | voiture=1, choix=0) = 1     (Monty est contraint)
+// P(restante=1 | voiture=2 ou 3)     = 0     (il aurait laisse 2 ou 3 fermee)
+double num0 = 0.25 * (1.0 / 3.0);
+double num1 = 0.25 * 1.0;
+double evidence = num0 + num1;
+Console.WriteLine($""\nVerification Bayes : P(porte 0) = {num0 / evidence:F3}, P(porte 1) = {num1 / evidence:F3}"");
+
+// Comparaison avec le cas a 3 portes (posteriorVoiture calcule plus haut dans le notebook)
+Console.WriteLine(""\n=== Comparaison 3 portes vs 4 portes ==="");
+Console.WriteLine(""| Portes | P(gagner en gardant) | P(gagner en changeant) |"");
+Console.WriteLine(""|--------|----------------------|------------------------|"");
+Console.WriteLine($""|   3    |        {1.0/3:F3}         |         {2.0/3:F3}          |"");
+Console.WriteLine($""|   4    |        {p4[0]:F3}         |         {p4[1]:F3}          |"");
+
+Console.WriteLine($""\n=> Avec 4 portes, changer fait gagner {p4[1]*100:F0}% du temps (contre 67% avec 3 portes)."");
+Console.WriteLine(""   Generalisation : avec N portes (Monty en ouvre N-2), garder = 1/N, changer = (N-1)/N."");",,,,,,,,31c40bea5a147713,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-03-Factor-Graphs.ipynb,1cqd0a1aivti,markdown,fr,deb805c80233e40b,"### Comparaison Murder Mystery vs Monty Hall
 
 Ces deux problemes illustrent des aspects différents de l'inference bayesienne :
@@ -12370,7 +12730,7 @@ Ce notebook a couvert les réseaux bayesiens : structure DAG, CPT, D-separation,
 | Gamma | Priors sur precisions |
 
 > **Apport des réseaux bayesiens** : Ils permettent le raisonnement abductif (des effets vers les causes), essentiel pour le diagnostic medical, le debogage et l'analyse causale. La distinction observation vs intervention (do-calculus de Pearl) est fondamentale pour la science des données.",,,,,,,,b9b5dd6bd8236fcb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-05-Causal-Inference.ipynb,1a12413d2cab,markdown,fr,8add1af001d14c4c,"# Infer-05-Causal-Inference : Inférence Causale et do-calculus
+MyIA.AI.Notebooks/Probas/Infer/Infer-05-Causal-Inference.ipynb,1a12413d2cab,markdown,fr,826597362ec45ccb,"# Infer-05-Causal-Inference : Inférence Causale et do-calculus
 
 **Serie** : Programmation Probabiliste avec Infer.NET (5/18)
 **Duree estimee** : 65 minutes
@@ -12393,8 +12753,8 @@ MyIA.AI.Notebooks/Probas/Infer/Infer-05-Causal-Inference.ipynb,1a12413d2cab,mark
 |-----------|---------|
 | [Infer-04-Bayesian-Networks](Infer-04-Bayesian-Networks.ipynb) | [Infer-06-Skills-IRT](Infer-06-Skills-IRT.ipynb) |
 
-> **Pont inter-series (constellation causale)** : le do-calculus de Pearl se decline en **plusieurs paradigmes** dans ce depot, et ce notebook en est le versant **probabiliste distributionnel** (.NET/Infer.NET) -- les effets causaux y sont **calcules** par mutilation de graphe. Le jumeau **Python/PyMC** porte les mêmes exemples (barometre, Sprinkler) via l'opérateur natif `pm.do` : voir [PyMC-05-Causal-Inference](../PyMC/PyMC-05-Causal-Inference.ipynb), ainsi que la demo historique `P(Cloudy|do(Rain))` dans [PyMC-04-Bayesian-Networks](../PyMC/PyMC-04-Bayesian-Networks.ipynb). Enfin, le traitement **symbolique** (Java/Tweety, raisonneur contrefactuel propositionnel) est dans [Tweety-11-Causal-Python](../../SymbolicAI/Tweety/Tweety-11-Causal-Python.ipynb). La section **Constellation causale** en fin de notebook cartographie ces quatre implementations (y compris l'emergence causale a l'echelle, [ICT-5](../../IIT/ICT-Series/ICT-05-CausalEmergence/ICT-05-CausalEmergence-Python.ipynb)).
-",,,,,,,,8add1af001d14c4c,,,,,,,,,,,,,,,
+> **Pont inter-series (constellation causale)** : le do-calculus de Pearl se decline en **plusieurs paradigmes** dans ce depot, et ce notebook en est le versant **probabiliste distributionnel** (.NET/Infer.NET) -- les effets causaux y sont **calcules** par mutilation de graphe. Le jumeau **Python/PyMC** porte les mêmes exemples (barometre, Sprinkler) via l'opérateur natif `pm.do` : voir [PyMC-05-Causal-Inference](../PyMC/PyMC-05-Causal-Inference.ipynb), ainsi que la demo historique `P(Cloudy|do(Rain))` dans [PyMC-04-Bayesian-Networks](../PyMC/PyMC-04-Bayesian-Networks.ipynb). Enfin, le traitement **symbolique** (Java/Tweety, raisonneur contrefactuel propositionnel) est dans [Tweety-11-Causal-Python](../../SymbolicAI/Tweety/Tweety-11-Causal-Python.ipynb). La section **Constellation causale** en fin de notebook cartographie ces quatre implementations (y compris l'emergence causale a l'echelle, [ICT-04](../../IIT/ICT-Series/ICT-04-CausalEmergence-Python.ipynb)).
+",,,,,,,,826597362ec45ccb,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-05-Causal-Inference.ipynb,1a5627132eb9,markdown,fr,b416d7d1b792be06,"## 1. Pourquoi la causalite ? — L'echelle de Pearl
 
 La probabilite seule repond aux questions d'**association**. Mais de nombreuses questions pratiques sont **causales** :
@@ -12906,7 +13266,7 @@ MyIA.AI.Notebooks/Probas/Infer/Infer-05-Causal-Inference.ipynb,1f39b5a055ca,code
 // Etape 2 : coder des CPT produisant un renversement
 // Etape 3 : montrer P(Y|X) agrege != P(Y|do(X)) et expliquer le mecanisme
 Console.WriteLine(""Exercice 4 a completer : concevoir un paradoxe de Simpson (renversement agrege vs conditionnel)."");",,,,,,,,0a1082939dc996ba,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-05-Causal-Inference.ipynb,infer22-constell-bridge,markdown,fr,575774103dd3364f,"## Constellation causale -- le do-calculus en quatre paradigmes
+MyIA.AI.Notebooks/Probas/Infer/Infer-05-Causal-Inference.ipynb,infer22-constell-bridge,markdown,fr,815066ddbbedfd9e,"## Constellation causale -- le do-calculus en quatre paradigmes
 
 Le do-calculus de Pearl (1995, 2000) est un **calcul formel indépendant du langage** : les trois règles d'identification d'un effet causal ne dependent pas de l'implementation. Ce depot le met en oeuvre dans **quatre paradigmes** distincts, qui choisissent chacun ce qu'ils **calculent** versus ce sur quoi ils **raisonnent**.
 
@@ -12915,7 +13275,7 @@ Le do-calculus de Pearl (1995, 2000) est un **calcul formel indépendant du lang
 | **Probabiliste distributionnel** | Infer.NET (C#) | **Mutilation de graphe** : `Variable.Bernoulli(1.0)` force la valeur et coupe l'arc parent | ce notebook | Effet causal **calcule** par message passing déterministe (EP/VMP) sur le graphe mutile |
 | **Probabiliste (transformation)** | PyMC (Python) | Opérateur natif `pm.do` : l'intervention est une **transformation de modèle de première classe** | [PyMC-5](../PyMC/PyMC-05-Causal-Inference.ipynb) | `do` rebranche comme un opérateur du langage probabiliste |
 | **Symbolique propositionnel** | Tweety (Java) | **Raisonneur contrefactuel** : logique classique, preuves argumentatives (pas de probabilites) | [Tweety-11](../../SymbolicAI/Tweety/Tweety-11-Causal-Python.ipynb) | Raisonnement **qualitatif** : ""X cause-t-il Y ?"" sans chiffres |
-| **Emergence causale (echelle)** | PyPhi (Python) | **Intervention sur la partition** : `do_coarse_grain` / `do_blackbox` force une echelle macro et mesure l'information effective (EI) | [ICT-05-CausalEmergence-Python](../../IIT/ICT-Series/ICT-05-CausalEmergence/ICT-05-CausalEmergence-Python.ipynb) | Le `do` s'applique a l'**echelle** : quelle description (micro vs macro) est causalement la plus forte (Hoel 2013, Jansma & Hoel 2025) |
+| **Emergence causale (echelle)** | PyPhi (Python) | **Intervention sur la partition** : `do_coarse_grain` / `do_blackbox` force une echelle macro et mesure l'information effective (EI) | [ICT-04-CausalEmergence-Python](../../IIT/ICT-Series/ICT-04-CausalEmergence-Python.ipynb) | Le `do` s'applique a l'**echelle** : quelle description (micro vs macro) est causalement la plus forte (Hoel 2013, Jansma & Hoel 2025) |
 
 **Valeurs croisees (verification inter-paradigme).** Sur le **même** exemple du barometre (confondeur `BassePression -> {Barometre, Storm}`), les deux versants probabilistes **recoupent** exactement :
 
@@ -12926,9 +13286,9 @@ Le do-calculus de Pearl (1995, 2000) est un **calcul formel indépendant du lang
 
 L'effondrement de la correlation (`0,656 -> 0,310`) lorsqu'on passe de l'observation a l'intervention est le **signal que le moteur fait un vrai travail causal** (mutilation, pas une simple lecture de CPT) -- et les deux moteurs, malgre leurs idiomes différents (mutilation Infer.NET vs `pm.do` PyMC), convergent vers les mêmes valeurs. Sur le réseau Sprinkler, `P(Cloudy|Rain)=0,800` vs `P(Cloudy|do(Rain))=0,500` (sec 4 ici, et [PyMC-4](../PyMC/PyMC-04-Bayesian-Networks.ipynb) sec 8).
 
-**L'angle ICT (emergence causale).** Le quatrieme paradigme, [ICT-05-CausalEmergence-Python](../../IIT/ICT-Series/ICT-05-CausalEmergence/ICT-05-CausalEmergence-Python.ipynb), deplace la question : au lieu d'intervenir sur une **variable** (`do(X=x)`), il intervient sur l'**echelle de description** (`do_coarse_grain`) et mesure quelle partition (micro vs macro) maximise l'**information effective**. C'est le même opérateur d'intervention de Pearl, applique a la granularite du modèle plutot qu'a la valeur d'un noeud -- d'ou l'expression *emergence causale* (la macro peut être causalement plus forte que la micro).
+**L'angle ICT (emergence causale).** Le quatrieme paradigme, [ICT-04-CausalEmergence-Python](../../IIT/ICT-Series/ICT-04-CausalEmergence-Python.ipynb), deplace la question : au lieu d'intervenir sur une **variable** (`do(X=x)`), il intervient sur l'**echelle de description** (`do_coarse_grain`) et mesure quelle partition (micro vs macro) maximise l'**information effective**. C'est le même opérateur d'intervention de Pearl, applique a la granularite du modèle plutot qu'a la valeur d'un noeud -- d'ou l'expression *emergence causale* (la macro peut être causalement plus forte que la micro).
 
-**Ce qu'il faut retenir.** Quatre implementations, **un seul do-calculus**. Le paradigme Infer.NET met l'accent sur la **structure** (mutiler le graphe = une opération que le moteur d'inference execute) ; PyMC met l'accent sur la **composabilite** (`do` comme transformation de modèle) ; Tweety met l'accent sur le **raisonnement** (causalite sans nombres) ; ICT (PyPhi) met l'accent sur l'**echelle** (intervenir sur la partition, pas sur la variable). Choisir l'un ou l'autre, c'est choisir ce que l'on veut : des probabilites déterministes (message passing), du sampling flexible, des preuves qualitatives, ou identifier la bonne echelle de description.",,,,,,,,575774103dd3364f,,,,,,,,,,,,,,,
+**Ce qu'il faut retenir.** Quatre implementations, **un seul do-calculus**. Le paradigme Infer.NET met l'accent sur la **structure** (mutiler le graphe = une opération que le moteur d'inference execute) ; PyMC met l'accent sur la **composabilite** (`do` comme transformation de modèle) ; Tweety met l'accent sur le **raisonnement** (causalite sans nombres) ; ICT (PyPhi) met l'accent sur l'**echelle** (intervenir sur la partition, pas sur la variable). Choisir l'un ou l'autre, c'est choisir ce que l'on veut : des probabilites déterministes (message passing), du sampling flexible, des preuves qualitatives, ou identifier la bonne echelle de description.",,,,,,,,815066ddbbedfd9e,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-05-Causal-Inference.ipynb,41d4daeba16c,markdown,fr,76ffae245be01f4d,"## 12. Synthese
 
 | Niveau | Question | Opérateur | Méthode Infer.NET |
@@ -15301,10 +15661,11 @@ skill1 ~ N(25, 8.33^2)     skill2 ~ N(25, 8.33^2)
 MyIA.AI.Notebooks/Probas/Infer/Infer-07-TrueSkill.ipynb,y6gz61p58sh,markdown,fr,dad402388c6fd96a,"### Exécution de l'inference
 
 Nous allons maintenant executer l'inference pour calculer les posterieurs des skills après avoir observe que le joueur 1 a gagne. L'algorithme EP va propager l'information du résultat vers les distributions de skill.",,,,,,,,dad402388c6fd96a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-07-TrueSkill.ipynb,29fcf4eb,code,fr,be7ebb2b43f8be5f,"// Inference apres le match
+MyIA.AI.Notebooks/Probas/Infer/Infer-07-TrueSkill.ipynb,29fcf4eb,code,fr,c04fc5497ce55e80,"// Inference apres le match
 InferenceEngine moteur = new InferenceEngine(new ExpectationPropagation());
 moteur.Compiler.CompilerChoice = CompilerChoice.Roslyn;
 moteur.ShowFactorGraph = true;  // Activer la generation du graphe de facteurs
+FactorGraphHelper.ConfigureEngine(moteur, ""Infer-07-TrueSkill"");
 
 Gaussian skill1Post = moteur.Infer<Gaussian>(skill1);
 Gaussian skill2Post = moteur.Infer<Gaussian>(skill2);
@@ -15320,7 +15681,8 @@ Console.WriteLine($""  Skill2 = N({skill2Post.GetMean():F2}, {Math.Sqrt(skill2Po
 
 Console.WriteLine($""\nChangement de skill :"");
 Console.WriteLine($""  Joueur 1 : +{skill1Post.GetMean() - muInitial:F2}"");
-Console.WriteLine($""  Joueur 2 : {skill2Post.GetMean() - muInitial:F2}"");",,,,,,,,be7ebb2b43f8be5f,,,,,,,,,,,,,,,
+Console.WriteLine($""  Joueur 2 : {skill2Post.GetMean() - muInitial:F2}"");
+",,,,,,,,c04fc5497ce55e80,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-07-TrueSkill.ipynb,07c124d3,markdown,fr,217264d484d9fb4a,"### Analyse détaillée du résultat
 
 **Avant le match** : Les deux joueurs sont identiques N(25, 8.33)
@@ -15337,8 +15699,8 @@ MyIA.AI.Notebooks/Probas/Infer/Infer-07-TrueSkill.ipynb,07c124d3,markdown,fr,217
 **Intuition** : Un match entre deux joueurs de même niveau (selon les priors) est **informatif**. Le gagnant a démontré qu'il est probablement meilleur.
 
 > **Comparaison avec Elo** : dans Elo, la mise `K` est figée ; l'incrément vaut `K(S - E)` et ne varie donc qu'avec le score attendu, jamais avec l'incertitude — la section 2 le montre, les incréments y passent de 16,0 à 11,0 pour la seule raison arithmétique que `E` monte. TrueSkill adapte le changement à l'**incertitude** elle-même : un joueur de grand sigma (nouveau) verra son rating changer plus rapidement.",,,,,,,,217264d484d9fb4a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-07-TrueSkill.ipynb,3rl8qj8klra,code,fr,b382121995646959,"// Visualisation du graphe de facteurs TrueSkill
-FactorGraphHelper.GetLatestFactorGraphHtml().DisplayAs(""text/html"");",,,,,,,,b382121995646959,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-07-TrueSkill.ipynb,3rl8qj8klra,code,fr,1b469e4b7f5a141f,"// Visualisation du graphe de facteurs TrueSkill
+FactorGraphHelper.GetLatestFactorGraphHtml(modelScope: ""Infer-07-TrueSkill"").DisplayAs(""text/html"");",,,,,,,,1b469e4b7f5a141f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-07-TrueSkill.ipynb,lay2atdwimg,markdown,fr,443ef464d9ebb700,"### Lecture du graphe de facteurs TrueSkill 1v1
 
 Le graphe ci-dessus montre la structure du modèle TrueSkill pour un match a deux joueurs :
@@ -15369,7 +15731,7 @@ $$|\text{perf}_1 - \text{perf}_2| < \epsilon \Rightarrow \text{match nul}$$",,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-07-TrueSkill.ipynb,wyc487e9t6q,markdown,fr,fec0c1c592b84881,"### Implementation avec Variable.ConstrainBetween
 
 Pour modeliser un match nul, nous utilisons `Variable.ConstrainBetween` qui impose que la différence de performances soit dans un intervalle. Cela remplace la contrainte binaire "">"" par une contrainte d'intervalle.",,,,,,,,fec0c1c592b84881,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-07-TrueSkill.ipynb,dacf95f7,code,fr,9d38bb451dcf798f,"// Modele avec possibilite de match nul
+MyIA.AI.Notebooks/Probas/Infer/Infer-07-TrueSkill.ipynb,dacf95f7,code,fr,c720faa982fdbd1f,"// Modele avec possibilite de match nul
 
 double epsilon = 1.0;  // Marge pour match nul
 
@@ -15388,6 +15750,7 @@ Variable.ConstrainBetween(diff, -epsilon, epsilon);
 InferenceEngine moteurNul = new InferenceEngine(new ExpectationPropagation());
 moteurNul.Compiler.CompilerChoice = CompilerChoice.Roslyn;
 moteurNul.ShowFactorGraph = true;  // Activer la generation du graphe de facteurs
+FactorGraphHelper.ConfigureEngine(moteurNul, ""Infer-07-TrueSkill"");
 
 Gaussian skillAPostNul = moteurNul.Infer<Gaussian>(skillA);
 Gaussian skillBPostNul = moteurNul.Infer<Gaussian>(skillB);
@@ -15397,7 +15760,8 @@ Console.WriteLine($""\nSkillA = N({skillAPostNul.GetMean():F2}, {Math.Sqrt(skill
 Console.WriteLine($""SkillB = N({skillBPostNul.GetMean():F2}, {Math.Sqrt(skillBPostNul.GetVariance()):F2})"");
 
 Console.WriteLine($""\n=> Les deux joueurs gardent le meme skill moyen"");
-Console.WriteLine($""   mais l'incertitude diminue (on sait qu'ils sont proches)"");",,,,,,,,9d38bb451dcf798f,,,,,,,,,,,,,,,
+Console.WriteLine($""   mais l'incertitude diminue (on sait qu'ils sont proches)"");
+",,,,,,,,c720faa982fdbd1f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-07-TrueSkill.ipynb,kuhmzxafjd,markdown,fr,47a3b0d56fdbff90,"### Analyse du match nul
 
 **Résultat** : Les deux joueurs gardent mu=25.00 mais sigma baisse de 8.33 à **6.46**
@@ -15443,8 +15807,8 @@ double sigmaInit = 25.0 / 3.0;
 // TODO: Inferer les posterieurs et afficher le tableau comparatif
 // Console.WriteLine($""| beta={b:F2} | skill1={s1.GetMean():F2} | sigma={Math.Sqrt(s1.GetVariance()):F2} | delta={s1.GetMean()-muInit:F2} |"");
 Console.WriteLine(""Exercice a completer : Impact du parametre beta"");",,,,,,,,6193543c7c2ad57f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-07-TrueSkill.ipynb,v2q81j2cud,code,fr,349af0804f26a306,"// Visualisation du graphe de facteurs pour le match nul
-FactorGraphHelper.GetLatestFactorGraphHtml().DisplayAs(""text/html"");",,,,,,,,349af0804f26a306,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-07-TrueSkill.ipynb,v2q81j2cud,code,fr,f658acb122a31515,"// Visualisation du graphe de facteurs pour le match nul
+FactorGraphHelper.GetLatestFactorGraphHtml(modelScope: ""Infer-07-TrueSkill"").DisplayAs(""text/html"");",,,,,,,,f658acb122a31515,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-07-TrueSkill.ipynb,uyluong4se,markdown,fr,12d4461bc3ebacb0,"### Lecture du graphe de facteurs - Match nul
 
 Ce graphe differe du modèle 1v1 par le facteur de contrainte :
@@ -15633,7 +15997,7 @@ Dans ce modèle 2v2, la performance d'une équipe est la **somme** des performan
 - Un bon joueur peut ""porter"" un coequipier plus faible
 - La variance de l'équipe augmente avec le nombre de joueurs
 - L'attribution du credit est uniforme entre coequipiers",,,,,,,,1311a08f33854a6e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-07-TrueSkill.ipynb,eff02501,code,fr,aaf4c13482adf430,"// Modele par equipes (2v2)
+MyIA.AI.Notebooks/Probas/Infer/Infer-07-TrueSkill.ipynb,eff02501,code,fr,aab1367a2f6c8ba0,"// Modele par equipes (2v2)
 
 // Equipe 1 : Joueurs A et B
 Variable<double> skillA2 = Variable.GaussianFromMeanAndVariance(25, 70).Named(""skillA2"");
@@ -15660,6 +16024,7 @@ equipe1Gagne.ObservedValue = true;
 InferenceEngine moteurEquipe = new InferenceEngine(new ExpectationPropagation());
 moteurEquipe.Compiler.CompilerChoice = CompilerChoice.Roslyn;
 moteurEquipe.ShowFactorGraph = true;  // Activer la generation du graphe de facteurs
+FactorGraphHelper.ConfigureEngine(moteurEquipe, ""Infer-07-TrueSkill"");
 
 Console.WriteLine(""=== Match par equipes (2v2) ==="");
 Console.WriteLine(""Equipe 1 (A+B) bat Equipe 2 (C+D)\n"");
@@ -15669,7 +16034,8 @@ Console.WriteLine($""Skill B apres : {moteurEquipe.Infer<Gaussian>(skillB2).GetM
 Console.WriteLine($""Skill C apres : {moteurEquipe.Infer<Gaussian>(skillC).GetMean():F2}"");
 Console.WriteLine($""Skill D apres : {moteurEquipe.Infer<Gaussian>(skillD).GetMean():F2}"");
 
-Console.WriteLine(""\n=> Tous les membres de l'equipe gagnante voient leur skill augmenter"");",,,,,,,,aaf4c13482adf430,,,,,,,,,,,,,,,
+Console.WriteLine(""\n=> Tous les membres de l'equipe gagnante voient leur skill augmenter"");
+",,,,,,,,aab1367a2f6c8ba0,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-07-TrueSkill.ipynb,dyauxp8p19,markdown,fr,2ad21e0e21ef1da0,"### Analyse du match par équipes
 
 **Résultats** :
@@ -15688,8 +16054,8 @@ MyIA.AI.Notebooks/Probas/Infer/Infer-07-TrueSkill.ipynb,dyauxp8p19,markdown,fr,2
 3. **Problème de l'attribution** : Impossible de distinguer le ""carry"" du ""porte""
 
 > **Limitation** : TrueSkill basique attribue également le credit/blame. Des extensions comme TrueSkill 2 (2018) utilisent des statistiques individuelles (kills, assists) pour une attribution plus fine.",,,,,,,,2ad21e0e21ef1da0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-07-TrueSkill.ipynb,uelhc4hpera,code,fr,bb504667a0cf57ef,"// Visualisation du graphe de facteurs pour le match par equipes 2v2
-FactorGraphHelper.GetLatestFactorGraphHtml().DisplayAs(""text/html"");",,,,,,,,bb504667a0cf57ef,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-07-TrueSkill.ipynb,uelhc4hpera,code,fr,2ae3b568dee8151d,"// Visualisation du graphe de facteurs pour le match par equipes 2v2
+FactorGraphHelper.GetLatestFactorGraphHtml(modelScope: ""Infer-07-TrueSkill"").DisplayAs(""text/html"");",,,,,,,,2ae3b568dee8151d,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-07-TrueSkill.ipynb,iwjryyopcp,markdown,fr,3af9f5e85e3a224d,"### Lecture du graphe de facteurs - Match par équipes 2v2
 
 Le graphe 2v2 illustre l'extension du modèle TrueSkill aux équipes :
@@ -15737,7 +16103,7 @@ Pour N joueurs classes du 1er au Neme, nous imposons N-1 contraintes transitives
 - perf[N-2] > perf[N-1] (avant-dernier bat dernier)
 
 Infer.NET resout ce système de contraintes simultanement grace a EP.",,,,,,,,b10ac1e7065a9e7f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-07-TrueSkill.ipynb,ea6d7b0f,code,fr,27e88405b008c84a,"// Modele multi-joueurs (4 joueurs)
+MyIA.AI.Notebooks/Probas/Infer/Infer-07-TrueSkill.ipynb,ea6d7b0f,code,fr,f88c592cc12bd344,"// Modele multi-joueurs (4 joueurs)
 // Resultat : P1 > P2 > P3 > P4
 
 Variable<double>[] skillsMulti = new Variable<double>[4];
@@ -15757,6 +16123,7 @@ Variable.ConstrainTrue(perfsMulti[2] > perfsMulti[3]);
 InferenceEngine moteurMulti = new InferenceEngine(new ExpectationPropagation());
 moteurMulti.Compiler.CompilerChoice = CompilerChoice.Roslyn;
 moteurMulti.ShowFactorGraph = true;  // Activer la generation du graphe de facteurs
+FactorGraphHelper.ConfigureEngine(moteurMulti, ""Infer-07-TrueSkill"");
 
 Console.WriteLine(""=== Course multi-joueurs ==="");
 Console.WriteLine(""Classement : P1 > P2 > P3 > P4\n"");
@@ -15765,7 +16132,8 @@ for (int i = 0; i < 4; i++)
 {
     Gaussian post = moteurMulti.Infer<Gaussian>(skillsMulti[i]);
     Console.WriteLine($""Joueur {i+1} (position {i+1}) : mu={post.GetMean():F2}, sigma={Math.Sqrt(post.GetVariance()):F2}"");
-}",,,,,,,,27e88405b008c84a,,,,,,,,,,,,,,,
+}
+",,,,,,,,f88c592cc12bd344,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-07-TrueSkill.ipynb,shtyclc3of,markdown,fr,5214444c75e62b58,"### Analyse du mode multi-joueurs
 
 **Résultats de la course** :
@@ -15785,8 +16153,8 @@ Les contraintes transitives `P1 > P2 > P3 > P4` impliquent :
 - Sigma est plus eleve aux extremes (moins d'info directe)
 
 > **Application** : Ce modèle est utilise pour les jeux Battle Royale (Fortnite, PUBG) ou les courses (Mario Kart). Le placement complet apporte plus d'information qu'une simple victoire/defaite.",,,,,,,,5214444c75e62b58,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-07-TrueSkill.ipynb,nvtk4uvma5d,code,fr,9df4a66f81d1f4c0,"// Visualisation du graphe de facteurs pour le mode multi-joueurs
-FactorGraphHelper.GetLatestFactorGraphHtml().DisplayAs(""text/html"");",,,,,,,,9df4a66f81d1f4c0,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-07-TrueSkill.ipynb,nvtk4uvma5d,code,fr,b5b16145ee7df9d2,"// Visualisation du graphe de facteurs pour le mode multi-joueurs
+FactorGraphHelper.GetLatestFactorGraphHtml(modelScope: ""Infer-07-TrueSkill"").DisplayAs(""text/html"");",,,,,,,,b5b16145ee7df9d2,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-07-TrueSkill.ipynb,e9ruk42t19,markdown,fr,07862d3c1bf92dee,"### Lecture du graphe de facteurs - Multi-joueurs (Free-for-all)
 
 Le graphe multi-joueurs montre une structure en chaîne de contraintes :
@@ -16015,7 +16383,7 @@ Dans [Infer-08-Classification](Infer-08-Classification.ipynb), nous explorerons 
 - La classification bayesienne
 - Le Bayes Point Machine
 - Les tests cliniques A/B bayesiens",,,,,,,,7cb9fd9f00e46831,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-07-TrueSkill.ipynb,f045094e,markdown,fr,cf8ad687e618990c,"## 11. Exercice : Ligue de Football : 4 Équipes
+MyIA.AI.Notebooks/Probas/Infer/Infer-07-TrueSkill.ipynb,f045094e,markdown,fr,786e5807861e7713,"## 11. Exemple guidé — Ligue de football à 4 équipes (contribution de `sachalhermet19`, PR #28545)
 
 ### Enonce
 
@@ -16030,26 +16398,90 @@ Modelisez une ligue de football a **4 équipes** avec TrueSkill. Résultats des 
 2. Encodez chaque résultat par le modèle TrueSkill : la performance suit `performance ~ N(skill, beta^2)` ou `beta` est l'**ecart-type** du bruit de performance, soit en notation Infer.NET `Gaussian(skill, 1/beta^2)` (la precision vaut `1/beta^2`).
 3. Inferez les skills posterieurs et etablissez le classement des équipes
 
-**Indice** : Reutilisez la structure du modèle TrueSkill de la section 3.",,,,,,,,cf8ad687e618990c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-07-TrueSkill.ipynb,128c6231,code,fr,c1e044cb5e28e351,"// Exercice : Ligue de football avec TrueSkill - 4 equipes
-// En Infer.NET, Gaussian(mean, precision) : le second argument est une precision = 1/variance.
-double priorMean = 100.0;
-double priorPrec = 1.0 / 33.333;                 // variance 33,33 -> sigma 5,77
-double priorSigma = Math.Sqrt(1.0 / priorPrec);
-double beta = priorSigma / 2.0;                  // ECART-TYPE de performance (convention beta = sigma/2)
-double perfPrec = 1.0 / (beta * beta);           // precision du bruit de performance = 1/beta^2
+**Indice** : Reutilisez la structure du modèle TrueSkill de la section 3.
 
-// TODO: Creer le moteur d'inference
+### Approche de la contribution
 
-// TODO: Definir les variables de skill pour les 4 equipes
+Le rendu stocke les skills dans un tableau indexe par équipe et parcourt les quatre matchs avec deux tableaux `gagnantsFoot` / `perdantsFoot` : pour chaque match, deux variables de performance sont créees autour des skills des deux équipes et la contrainte `perfGagnant > perfPerdant` est posée. Le moteur EP infere ensuite chaque skill, et le classement est obtenu en triant les moyennes posterieures. Le code est gardé tel quel.
+",,,,,,,,786e5807861e7713,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-07-TrueSkill.ipynb,128c6231,code,fr,c215e25e321f0819,"
+ // EXERCICE 11 : LIGUE DE FOOTBALL - 4 EQUIPES
 
-// TODO: Pour chaque match, creer les variables de performance et observer que gagnant > perdant
-// Exemple pour PSG bat Marseille :
+// 1. Parametres initiaux
+double priorMeanFoot = 100.0;
+double priorVarianceFoot = 33.333;
+double priorSigmaFoot = Math.Sqrt(priorVarianceFoot);
+double betaFoot = priorSigmaFoot / 2.0;
 
-// TODO: Inferer les skills posterieurs et afficher le classement
-// Qui est classe premier ?
-Console.WriteLine(""Exercice a completer"");
-",,,,,,,,c1e044cb5e28e351,,,,,,,,,,,,,,,
+// 2. Creation du moteur d'inference
+InferenceEngine moteurFoot = new InferenceEngine(new ExpectationPropagation());
+moteurFoot.ShowProgress = false; // sans la barre de progression (un objet de sortie par point sinon)
+moteurFoot.Compiler.CompilerChoice = CompilerChoice.Roslyn;
+
+// 3. Creation des quatre equipes
+string[] equipesFoot = { ""PSG"", ""Marseille"", ""Lyon"", ""Bordeaux"" };
+
+Variable<double>[] skillsFoot = new Variable<double>[4];
+
+for (int i = 0; i < 4; i++)
+{
+    skillsFoot[i] = Variable.GaussianFromMeanAndVariance(
+        priorMeanFoot, priorVarianceFoot
+    ).Named($""skill_{equipesFoot[i]}"");
+}
+
+// 4. Resultats des quatre matchs
+// Indices : PSG=0, Marseille=1, Lyon=2, Bordeaux=3
+
+int[] gagnantsFoot = { 0, 2, 2, 2 };
+int[] perdantsFoot = { 1, 3, 0, 1 };
+
+// 5. Modelisation des performances des matchs
+for (int i = 0; i < 4; i++)
+{
+    Variable<double> perfGagnant =
+        Variable.GaussianFromMeanAndVariance(
+            skillsFoot[gagnantsFoot[i]], betaFoot * betaFoot
+        ).Named($""perf_gagnant_{i}"");
+
+    Variable<double> perfPerdant =
+        Variable.GaussianFromMeanAndVariance(
+            skillsFoot[perdantsFoot[i]], betaFoot * betaFoot
+        ).Named($""perf_perdant_{i}"");
+
+    // On indique que le gagnant a une meilleure performance
+    Variable.ConstrainTrue(perfGagnant > perfPerdant);
+}
+
+// 6. Calcul des skills apres les matchs
+var resultatsFoot = new List<(string Equipe, double Mu, double Sigma)>();
+
+for (int i = 0; i < 4; i++)
+{
+    Gaussian posterior = moteurFoot.Infer<Gaussian>(skillsFoot[i]);
+
+    double mu = posterior.GetMean();
+    double sigma = Math.Sqrt(posterior.GetVariance());
+
+    resultatsFoot.Add((equipesFoot[i], mu, sigma));
+}
+
+// 7. Classement final
+var classementFoot = resultatsFoot.OrderByDescending(r => r.Mu).ToList();
+
+Console.WriteLine(""=== CLASSEMENT FINAL ==="");
+
+for (int i = 0; i < classementFoot.Count; i++)
+{
+    var equipe = classementFoot[i];
+
+    Console.WriteLine(
+        $""{i + 1}. {equipe.Equipe} : mu = {equipe.Mu:F2}, sigma = {equipe.Sigma:F2}""
+    );
+}
+
+Console.WriteLine($""\nEquipe classee premiere : {classementFoot[0].Equipe}"");
+",,,,,,,,c215e25e321f0819,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-07-TrueSkill.ipynb,7b6ab764,markdown,fr,1fd38ab7ad458849,"## 12. Exercice : Prediction de Match avec Incertitude
 
 ### Enonce
@@ -17180,9 +17612,9 @@ Le sparse GP variationnel peut être étendu en :
 - **Multi-class / multi-label GP** — extension directe avec un classifieur softmax sur les scores gaussiens latents.
 
 Pour cette classification GP, EP et HMC/NUTS sont deux méthodes d’inférence approchée : EP ajuste des messages, tandis que HMC/NUTS utilise des tirages. Le jumeau PyMC-15 emploie cette seconde famille.",,,,,,,,9f7462567a286b25,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-03-Factor-Graphs.ipynb,cell-be8168fa,markdown,fr,3cb7c2d176331fc0,"### Exercice : Motif du crime avec `Variable.Case`
+MyIA.AI.Notebooks/Probas/Infer/Infer-03-Factor-Graphs.ipynb,cell-be8168fa,markdown,fr,4c40ff77ba0f2f36,"### Exemple guidé — Motif du crime avec `Variable.Case` (contribution de `EmmaLehec`, PR #28556)
 
-Le modèle Murder Mystery actuel utilise `Variable.If/IfNot` pour le meurtrier binaire (Auburn vs Grey). Generalisons : supposons que l'on veuille modeliser le **motif du crime** comme une variable discrete a trois valeurs (jalousie, argent, motif personnel), et que chaque motif induise un suspect différent.
+Le modèle Murder Mystery actuel utilise `Variable.If/IfNot` pour le meurtrier binaire (Auburn vs Grey). Generalisons : supposons que l'on veuille modeliser le **motif du crime** comme une variable discrete a trois valeurs (jalousie, argent, motif personnel), et que chaque motif induise un suspect different.
 
 **Objectif** : Construire un modèle ou le motif (variable discrete a 3 valeurs) conditionne la probabilite qu'Auburn soit le meurtrier, en utilisant le pattern `Variable.Case` adapte aux variables entieres a plus de 2 valeurs.
 
@@ -17196,27 +17628,57 @@ Le modèle Murder Mystery actuel utilise `Variable.If/IfNot` pour le meurtrier b
 - `Variable.Case` prend un `Variable<int>` et un tableau de `Variable<T>` ; chaque index correspond a une branche
 - Referencez la section 9 ci-dessus pour la syntaxe complete de `Variable.Case` vs `Variable.Switch`
 - Commencez par définir les trois probabilites de culpabilite conditionnelles (ex. jalousie -> 0.8, argent -> 0.4, personnel -> 0.6)
-- Question supplementaire : que se passe-t-il si vous ajoutez l'evidence ""arme = revolver"" comme dans la section 5 ? Le posterieur du motif change-t-il ?",,,,,,,,3cb7c2d176331fc0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-03-Factor-Graphs.ipynb,cell-75fd5727,code,fr,0d0392dc0518375e,"// Exercice : Motif du crime avec Variable.Case
-// TODO: Definir le prior sur le motif (3 valeurs: 0=jalousie, 1=argent, 2=personnel)
-// Indice: Variable<int> motif = Variable.Discrete(new double[] { 0.3, 0.4, 0.3 });
+- Question supplementaire : que se passe-t-il si vous ajoutez l'evidence ""arme = revolver"" comme dans la section 5 ? Le posterieur du motif change-t-il ?
 
-// TODO: Definir les probabilites de culpabilite d'Auburn pour chaque motif
-// Indice: double[] pAuburnSiMotif = { 0.8, 0.4, 0.6 };
+**Approche de la contribution** : une fonction locale `InfererMotif(bool avecRevolver)` construit le modèle (une branche `Variable.Case` par motif, puis l'indice revolver branché sur `auburnCoupable`) et renvoie les posterieurs du motif et de la culpabilite ; elle est appelée deux fois, sans puis avec l'observation, pour comparer les deux tableaux. Le code est gardé tel quel.
+",,,,,,,,4c40ff77ba0f2f36,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-03-Factor-Graphs.ipynb,cell-75fd5727,code,fr,9fdda92eac6492b1,"// Exercice : Motif du crime avec Variable.Case
+// motif : 0 = jalousie, 1 = argent, 2 = personnel
+string[] nomsMotifs = { ""jalousie"", ""argent"", ""personnel"" };
+double[] priorMotif = { 0.3, 0.4, 0.3 };
+double[] pAuburnSiMotif = { 0.8, 0.4, 0.6 };   // P(Auburn coupable | motif)
 
-// TODO: Construire le modele avec Variable.Case(motif, ...)
-// Indice: Variable<bool> auburnCoupable = Variable.Case(motif,
-//   Variable.Bernoulli(pAuburnSiMotif[0]),
-//   Variable.Bernoulli(pAuburnSiMotif[1]),
-//   Variable.Bernoulli(pAuburnSiMotif[2]));
+// Construit le modele ; si avecRevolver = true, on observe arme = revolver
+(Discrete, Bernoulli) InfererMotif(bool avecRevolver)
+{
+    Variable<int> motif = Variable.Discrete(priorMotif).Named(""motif"");
+    Variable<bool> auburnCoupable = Variable.New<bool>().Named(""auburnCoupable"");
 
-// TODO: Inferer le posterieur du motif et de la culpabilite
-// Indice: var infer = new InferenceEngine();
-// Console.WriteLine($""Motif posterieur: {infer.Infer(motif)}"");
-// Console.WriteLine($""P(Auburn coupable) = {infer.Infer(auburnCoupable)}"");
+    // Une branche Variable.Case par valeur du motif
+    for (int m = 0; m < 3; m++)
+    {
+        using (Variable.Case(motif, m))
+        {
+            auburnCoupable.SetTo(Variable.Bernoulli(pAuburnSiMotif[m]));
+        }
+    }
 
-// Question supplementaire : ajouter l'evidence arme = revolver et observer le changement
-Console.WriteLine(""Exercice a completer : Motif du crime avec Variable.Case"");",,,,,,,,0d0392dc0518375e,,,,,,,,,,,,,,,
+    // Indice de l'arme, comme en section 5 (Auburn 90% revolver, Grey 20%)
+    Variable<bool> armeMotif = Variable.New<bool>();
+    using (Variable.If(auburnCoupable))    { armeMotif.SetTo(Variable.Bernoulli(0.9)); }
+    using (Variable.IfNot(auburnCoupable)) { armeMotif.SetTo(Variable.Bernoulli(0.2)); }
+    if (avecRevolver) armeMotif.ObservedValue = true;
+
+    var moteurMotif = new InferenceEngine();
+    moteurMotif.Compiler.CompilerChoice = CompilerChoice.Roslyn;
+    moteurMotif.ShowProgress = false;
+    return (moteurMotif.Infer<Discrete>(motif), moteurMotif.Infer<Bernoulli>(auburnCoupable));
+}
+
+// Etape 4 : comparer les trois branches
+Console.WriteLine(""=== P(Auburn coupable | motif) ==="");
+for (int m = 0; m < 3; m++)
+    Console.WriteLine($""  {nomsMotifs[m],-10} : {pAuburnSiMotif[m]:F2}"");
+
+// Etape 3 : inference sans indice, puis avec l'indice revolver
+var (motifSans, auburnSans) = InfererMotif(false);
+var (motifAvec, auburnAvec) = InfererMotif(true);
+
+Console.WriteLine(""\n| Motif      | Sans indice | Avec revolver |"");
+Console.WriteLine(""|------------|-------------|---------------|"");
+for (int m = 0; m < 3; m++)
+    Console.WriteLine($""| {nomsMotifs[m],-10} | {motifSans.GetProbs()[m],11:F3} | {motifAvec.GetProbs()[m],13:F3} |"");
+Console.WriteLine($""| P(Auburn)  | {auburnSans.GetProbTrue(),11:F3} | {auburnAvec.GetProbTrue(),13:F3} |"");",,,,,,,,9fdda92eac6492b1,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-05-Causal-Inference.ipynb,cell-fa9cc32d,markdown,fr,1529a38ea5b1f55d,"### Exercice 1 - SCM confondu : education -> revenu
 
 **Concept** (cf. section 3, barometre) : un même parent latent `U` (niveau d'études des parents) cause a la fois `X` (education de l'enfant) et `Y` (revenu). L'**observation** `P(Revenu | Education=haute)` et l'**intervention** `P(Revenu | do(Education=haute))` différent : seule la seconde isole l'effet causal de l'education, en coupant l'influence de `U` sur `X`.
@@ -20897,3 +21359,220 @@ MyIA.AI.Notebooks/Probas/Infer/Infer-07b-TrueSkill-Formules-Fermees-Python.ipynb
 
 **Provenance** : jumeau Python de `Infer-07b-TrueSkill-Formules-Fermees-CSharp.ipynb` ; formules de Herbrich-Minka-Graepel (NIPS 19 / 2006) ; pattern de service repris de `Z3-02-Sudoku-Python` (Epic #19571).
 ",,,,,,,,16bab6dc293879ba,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-03-Factor-Graphs.ipynb,46eb4888,markdown,fr,7576b5c647a371d9,"### Lecture du résultat
+
+Avec les deux indices, le posterior est toujours égal au prior : le revolver multiplie les chances d'Auburn par 4,5, le cheveu gris les divise par 4,5, le produit des LR vaut 1. Avec le revolver seul, en revanche, le résultat dépend fortement du prior. Les LR ne dépendent pas du prior : ils ne viennent que des probabilités des indices.
+
+### Exercice : Prior qui rend l'enquête indécise
+
+L'exemple guidé fait varier le prior pour un jeu d'indices fixé. Retournons la question : pour un indice donné, **quel prior rend Auburn et Grey exactement aussi probables l'un que l'autre** après observation ?
+
+**Objectif** : avec le seul indice `arme = revolver` (LR = 4,5), trouver le prior `p*` tel que P(Auburn | revolver) = 0,5.
+
+**étapes** :
+1. Résolvez `p*` à la main avec la formule des odds : posterior odds = prior odds x LR, et posterior odds = 1
+2. Vérifiez numériquement en appelant `PosteriorAuburn(p*, false)`
+3. Même question avec le cheveu gris **seul** (observez `cheveu = gris`, LR = 0,2/0,9) : quel prior donne l'indécision ?
+4. Question supplémentaire : avec les deux indices, existe-t-il un prior qui rende l'enquête indécise ? Sinon, pourquoi ?
+
+**Indices** :
+- `p / (1 - p) = 1 / LR` donne `p* = 1 / (1 + LR)`
+- Pour l'étape 3, la fonction de l'exemple guidé ne convient pas telle quelle (elle observe toujours le revolver) : écrivez une petite variante `PosteriorAuburnCheveu(double prior)` sur le même modèle
+- L'étape 4 se répond avec le produit des LR vu dans la section 6
+",,,,,,,,7576b5c647a371d9,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-03-Factor-Graphs.ipynb,5946454c,code,fr,c331cca93f880b71,"// Exercice : Prior qui rend l'enquete indecide
+// TODO: Etape 1 - Calculer p* pour le revolver seul : p* = 1 / (1 + LR_revolver)
+// Indice: double lrRevolver = 0.9 / 0.2;
+
+// TODO: Etape 2 - Verifier avec PosteriorAuburn(pStar, false) (fonction de l'exemple guide)
+
+// TODO: Etape 3 - Variante : posterior d'Auburn sachant cheveu = gris seul, pour un prior donne
+// Indice: reprenez le modele de PosteriorAuburn en observant cheveuEx.ObservedValue = false
+//         et en laissant l'arme non observee
+
+// TODO: Etape 3bis - Prior p** qui rend l'enquete indecide avec le cheveu gris seul
+
+// Question supplementaire : avec les deux indices, existe-t-il un prior indécis ?
+Console.WriteLine(""Exercice a completer : prior indecis"");
+",,,,,,,,c331cca93f880b71,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-03-Factor-Graphs.ipynb,0bf87eec,markdown,fr,abdb7a73c661df13,"### Lecture du résultat
+
+Avec 4 portes, si le joueur choisit la porte 0 et que Monty ouvre les portes 2 et 3, la voiture est derrière la porte 0 avec une probabilité de 1/4 et derrière la porte 1 avec une probabilité de 3/4 : changer fait gagner 75 % du temps, contre 67 % avec 3 portes. Plus il y a de portes, plus changer est avantageux : avec N portes, garder gagne 1/N et changer (N-1)/N.
+
+### Exercice : Un Monty qui ne sait rien
+
+Toute la force du paradoxe vient du fait que Monty **connaît** la position de la voiture et n'ouvre jamais sa porte. Imaginez un animateur qui, lui, **ne sait rien** : après le choix du joueur, il ouvre au hasard l'une des deux autres portes, chacune avec probabilité 1/2 — et il peut tomber sur la voiture, auquel cas le jeu s'arrête.
+
+On observe **un seul événement, défini sans ambiguïté** : le joueur a choisi la porte 0, l'animateur a ouvert la porte 2, **et cette porte cachait une chèvre**.
+
+**Objectif** : calculer P(voiture = 0 | porte 2 ouverte, chèvre derrière) et P(voiture = 1 | porte 2 ouverte, chèvre derrière). Faut-il encore changer ?
+
+**étapes** :
+1. Créez `voitureD` et `choixD`, uniformes sur {0, 1, 2}, et `porteD = Variable.New<int>()` (la porte ouverte par l'animateur)
+2. Encodez `P(porteD | choixD)` par un bloc `Variable.Case(choixD, c)` pour chaque `c` : probabilité 0 pour la porte `c`, 1/2 pour chacune des deux autres. Cette table **ne dépend pas** de `voitureD`
+3. Traduisez « une chèvre derrière la porte ouverte » par la contrainte `Variable.ConstrainTrue(porteD != voitureD)`
+4. Observez `choixD = 0` et `porteD = 2`, puis inférez la distribution de `voitureD`
+5. Comparez au résultat de la section 7 (2/3 en changeant) et expliquez la différence
+
+**Indices** :
+- `porteD != voitureD` renvoie un `Variable<bool>` ; `Variable.ConstrainTrue` élimine les tirages où la porte ouverte cachait la voiture
+- À la main : P(porte 2, chèvre | voiture = k) vaut 1/2 pour k = 0 et k = 1, et 0 pour k = 2 — la normalisation fait le reste
+- Le modèle doit vous donner 1/2 et 1/2 : l'information de l'animateur ne vaut plus rien quand il ouvre au hasard
+",,,,,,,,abdb7a73c661df13,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-03-Factor-Graphs.ipynb,21d16e6b,code,fr,51eea9068e142403,"// Exercice : Un Monty qui ne sait rien (porte ouverte au hasard parmi les deux non choisies)
+// TODO: Creer voitureD et choixD (DiscreteUniform(3)) et porteD (Variable.New<int>())
+// Indice: Variable<int> porteD = Variable.New<int>().Named(""porteDistrait"");
+
+// TODO: Encoder P(porteD | choixD) : 0 pour la porte du joueur, 1/2 pour chacune des deux autres
+// Indice: double[] probsD = new double[3];
+//         for (int d = 0; d < 3; d++) probsD[d] = (d == c) ? 0.0 : 0.5;
+
+// TODO: Contraindre la porte ouverte a cacher une chevre
+// Indice: Variable.ConstrainTrue(porteD != voitureD);
+
+// TODO: Observer choixD = 0 et porteD = 2
+// TODO: Inferer P(voitureD | porte 2 ouverte, chevre) et afficher les trois probabilites
+Console.WriteLine(""Exercice a completer : Monty qui ne sait rien"");
+",,,,,,,,51eea9068e142403,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-03-Factor-Graphs.ipynb,7656bcc9,markdown,fr,f17cc1a1daab2ebb,"### Lecture du résultat
+
+La jalousie est le motif qui rend Auburn le plus probablement coupable. Sans indice, le posterieur du motif est egal au prior. Avec l'indice revolver, qui accuse Auburn, le motif **change** : la jalousie monte, l'argent baisse. L'information remonte de l'arme vers le motif en passant par le coupable : c'est tout l'intérêt du graphe de facteurs.
+
+### Exercice : L'arme du crime à trois valeurs
+
+Jusqu'ici l'arme était binaire (revolver / dague) et se modélisait avec `Variable.If/IfNot`. Supposez maintenant **trois armes possibles** : revolver, dague, poison (codées 0, 1, 2), avec les probabilités conditionnelles suivantes sachant le meurtrier :
+
+| Meurtrier | revolver | dague | poison |
+|-----------|----------|-------|--------|
+| Auburn | 0,60 | 0,30 | 0,10 |
+| Grey | 0,15 | 0,45 | 0,40 |
+
+**Objectif** : observer `arme = poison` et inferer P(Auburn coupable).
+
+**étapes** :
+1. Créez `Variable<int> arme3 = Variable.New<int>()` et définissez sa distribution conditionnelle avec un bloc `Variable.If(meurtrier)` / `Variable.IfNot(meurtrier)` qui utilise `Variable.Discrete(new double[] {...})`
+2. Observez `arme3.ObservedValue = 2` (poison) et inferer la culpabilite
+3. Vérifiez à la main avec les odds : LR du poison = P(poison|Auburn) / P(poison|Grey)
+4. Question supplémentaire : quelles armes, une fois observées, rendent Grey plus probablement coupable qu'Auburn ?
+
+**Indices** :
+- `Variable.Discrete(double[] probs)` attend un tableau dont la somme vaut 1
+- `Discrete.GetProbs()` renvoie le tableau des probabilités si vous voulez inferer `arme3` avant observation
+- Le prior reste P(Auburn) = 0,7
+",,,,,,,,f17cc1a1daab2ebb,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-03-Factor-Graphs.ipynb,39141cd9,code,fr,81dae2fe75e3293f,"// Exercice : L'arme du crime a trois valeurs (revolver, dague, poison)
+// TODO: Creer meurtrierArme (Bernoulli 0.7) et arme3 (Variable.New<int>())
+// Indice: Variable<int> arme3 = Variable.New<int>().Named(""arme3"");
+
+// TODO: Definir P(arme3 | meurtrierArme) avec Variable.If / Variable.IfNot et Variable.Discrete
+// Indice: arme3.SetTo(Variable.Discrete(new double[] { 0.6, 0.3, 0.1 }));  // si Auburn
+
+// TODO: Observer arme3 = 2 (poison) et inferer P(Auburn coupable | poison)
+// Indice: Bernoulli posteriorArme3 = moteur.Infer<Bernoulli>(meurtrierArme);
+
+// TODO: Verifier avec les odds : LR poison = 0.10 / 0.40, odds posterieur = 0.7/0.3 * LR
+
+// Question supplementaire : quelles armes observees rendent Grey plus probable que Auburn ?
+Console.WriteLine(""Exercice a completer : arme a trois valeurs"");
+",,,,,,,,81dae2fe75e3293f,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-07-TrueSkill.ipynb,tp28545-60,markdown,fr,6ea56ab766ec8be8,"### Lecture du résultat
+
+Lyon, trois fois vainqueur, sort en tête du classement, devant le PSG, Bordeaux et Marseille. L'incertitude (sigma) baisse pour les équipes les plus jouées : Bordeaux, qui n'a disputé qu'un match, garde l'incertitude la plus élevée. Le classement par la moyenne seule ignore cette incertitude ; l'exercice suivant demande justement un classement « conservatif » qui en tient compte.
+",,,,,,,,6ea56ab766ec8be8,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-07-TrueSkill.ipynb,tp28545-61,markdown,fr,37566cfc61238d1e,"## Exercice 11bis : Classement conservatif et matchs supplémentaires
+
+Reprenez la ligue à 4 équipes de l'exemple guidé.
+
+1. Ajoutez deux matchs : Marseille bat Bordeaux, puis PSG bat Bordeaux
+2. Inferez les skills posterieures des quatre équipes avec ces six matchs
+3. Etablissez deux classements : par la moyenne `mu`, puis par le **rating conservatif** `mu - 3 * sigma`
+4. Les deux classements sont-ils identiques ? Quelle équipe est la plus « pénalisée » par son incertitude ?
+
+**Indices** :
+- `Gaussian.GetVariance()` donne la variance du posterior, `Math.Sqrt` rend l'écart-type
+- Le rating conservatif est présenté dans le résumé (section 10) : il soustrait trois écarts-types à la moyenne
+- Réutilisez la structure de l'exemple guidé (tableaux `gagnants` / `perdants`), sans changer les paramètres du prior
+",,,,,,,,37566cfc61238d1e,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-07-TrueSkill.ipynb,tp28545-62,code,fr,9fc1d469f8ff42e2,"// Exercice : Classement conservatif et matchs supplementaires
+// TODO: Reprendre les parametres, les 4 equipes et le moteur de l'exemple guide
+
+// TODO: Encoder les 6 matchs (les 4 de l'exemple + Marseille > Bordeaux, PSG > Bordeaux)
+// Indice: int[] gagnantsEx = { 0, 2, 2, 2, 1, 0 };
+//         int[] perdantsEx = { 1, 3, 0, 1, 3, 3 };
+
+// TODO: Inferer les skills et afficher deux classements : par mu, puis par mu - 3 * sigma
+// Indice: double conservatif = mu - 3.0 * sigma;
+Console.WriteLine(""Exercice a completer : classement conservatif"");
+",,,,,,,,9fc1d469f8ff42e2,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-07b-TrueSkill-Formules-Fermees-Python.ipynb,52be9fd3,markdown,fr,1310bde04b98176f,"### Lecture du prior
+
+La sortie donne les valeurs numériques des paramètres annoncés plus haut : `sigma = 8.3333` (soit 25/3, un tiers de `mu`) et `beta = 4.1667`, la moitié de `sigma`. Ce sont les valeurs de départ des deux joueurs du cas de référence A bat B, à la section 2.
+",,,,,,,,1310bde04b98176f,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-07b-TrueSkill-Formules-Fermees-Python.ipynb,eece43fb,markdown,fr,bbd4a973f86ffd13,"### Lecture de l'effet du nul
+
+La cellule applique deux victoires de A avec `appliquer_match_en_ligne` : l'écart des moyennes vaut `8.4104` après la première et `11.9758` après la seconde. Aucun nul n'y est calculé : les deux dernières lignes de la sortie sont un texte écrit en dur dans le `print`, pas une mesure. La mise à jour d'un nul est codée dans le cœur du service (`match_update_draw`, qui s'appuie sur `V_draw` et `W_draw`), utilisé à la section 5.
+",,,,,,,,bbd4a973f86ffd13,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-07b-TrueSkill-Formules-Fermees-Python.ipynb,8598a586,markdown,fr,2a2b78e22863b21c,"### Lecture du mode d'exécution
+
+`REQUEST` n'existe que sous Kernel Gateway ; ici il vaut `None`, d'où `Mode : local (demonstration)` : la cellule d'endpoint calculera alors la partie de démonstration `DEMO_GAMES` (A bat B en 1v1) au lieu d'une requête HTTP. La seconde ligne indique que `trueskill_core.py` a été trouvé et importé sans erreur ; en cas d'échec, elle afficherait `INDISPONIBLE` suivi de la cause. `_chemin_affichable` n'en montre que les deux derniers segments, `Infer/gateway`.
+",,,,,,,,2a2b78e22863b21c,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,3ca636e2,markdown,fr,2de631026dac7755,"## 5ter. Exercice : Seuil du poids de l'âge
+
+L'exemple guidé montre que le ciblage dépend entièrement des poids simulés. Étudions la sensibilité du ciblage au poids de la feature **âge** de l'utilisateur, noté `wA` (valeur `0.5` dans la section 5). Les autres poids restent fixés (`wGenre = 0.8`, `wItem = {0.6, -0.3, 0.2}`, `biais = 3.0`).
+
+1. Pour le film d'action récent de l'exemple, exprimez le score de chaque utilisateur comme une fonction affine de `wA`
+2. Résolvez l'équation : pour quel `wA` l'utilisatrice « âgée femme » (User 1) rattrape-t-elle le « jeune homme » (User 0) ?
+3. Vérifiez par un balayage de `wA` de `-1.0` à `+2.0` par pas de `0.1` : affichez l'utilisateur en tête pour chaque valeur
+4. Combien de changements de tête observez-vous sur ce balayage, et pour quelles valeurs de `wA` ?
+
+**Indices** :
+- Score(u) = biais + wA·age[u] + wGenre·genre[u] + wItem·featuresItem : seul le terme `wA·age[u]` varie d'un utilisateur à l'autre quand `wA` change
+- Écrire l'égalité Score(0) = Score(1) donne une équation du premier degré en `wA` ; le terme `wItem·featuresItem` est commun aux deux et disparaît
+- Un changement de tête entre deux valeurs consécutives du balayage se repère en comparant l'indice en tête à celui de l'itération précédente
+",,,,,,,,2de631026dac7755,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,2ee1450f,code,fr,0df480ecfe323350,"// Exercice : Seuil du poids de l'age (cold-start lineaire)
+// Indice: reutilisez wItemCS, biaisCS, userFeats (colonne 0 = age, colonne 1 = genre) et nomsUsers
+
+// TODO: Etape 1 - Score de chaque utilisateur pour le film d'action, en fonction de wA
+// Indice: score(u, wA) = biaisCS + wA * userFeats[u, 0] + 0.8 * userFeats[u, 1]
+//                       + wItemCS[0] * newItemFeat[0] + wItemCS[1] * newItemFeat[1] + wItemCS[2] * newItemFeat[2];
+
+// TODO: Etape 2 - Resoudre score(0, wA) = score(1, wA) et afficher le wA solution
+// Indice: wA * (userFeats[1, 0] - userFeats[0, 0]) = 0.8 * (userFeats[0, 1] - userFeats[1, 1])
+
+// TODO: Etape 3 - Balayage de wA de -1.0 a 2.0 par pas de 0.1 : afficher l'utilisateur en tete
+// Indice: for (double wA = -1.0; wA <= 2.0001; wA += 0.1) { ... }
+
+// TODO: Etape 4 - Compter et afficher les valeurs de wA ou la tete change
+Console.WriteLine(""Exercice a completer : seuil du poids de l'age"");
+",,,,,,,,0df480ecfe323350,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,1b5fdab5,markdown,fr,e10d60c82ba4c734,"## 8ter. Exercice : Similarité sur les notes observées
+
+La section 3bis a montré pourquoi les facteurs latents d'EP s'effondrent : la similarité cosinus de l'exemple guidé ne peut donc pas départager les utilisateurs. Mesurez la proximité des profils **directement sur les notes**, sans modèle probabiliste.
+
+1. Pour chaque utilisateur, calculez la moyenne de ses notes observées et centrez ses notes (note moins moyenne)
+2. Calculez la similarité cosinus entre le vecteur centré d'Alice et celui de chaque autre utilisateur, **sur les chansons notées par les deux uniquement** (au moins une en commun)
+3. Quel utilisateur est le plus proche d'Alice ? Le verdict diffère-t-il de celui des facteurs latents ?
+4. Bonus : la corrélation de Pearson donne le même résultat que ce cosinus sur notes centrées. Expliquez pourquoi.
+
+**Indices** :
+- Reprenez le tableau `notes` de l'exemple guidé (`double.NaN` = non notée)
+- Deux utilisateurs sans chanson commune n'ont pas de similarité définie : affichez-le plutôt que de diviser par zéro
+- Centrez *avant* de restreindre aux chansons communes, ou après ? Testez les deux et commentez la différence
+",,,,,,,,e10d60c82ba4c734,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,f7dda4f7,code,fr,9fcf179503af7a52,"// Exercice : Similarite sur les notes observees (sans Infer.NET)
+// Indice: reutilisez nUsers, nSongs, users, songs et notes de l'exemple guide
+
+// TODO: Etape 1 - Moyenne puis notes centrees pour chaque utilisateur
+// Indice: double moy = 0; int nb = 0;
+//         for (int s = 0; s < nSongs; s++) if (!double.IsNaN(notes[u][s])) { moy += notes[u][s]; nb++; }
+//         moy /= nb;
+
+// TODO: Etape 2 - Cosinus entre Alice (u = 0) et chaque autre utilisateur, sur les chansons communes
+// Indice: double num = 0, na = 0, nb2 = 0;
+//         for (int s = 0; s < nSongs; s++)
+//             if (!double.IsNaN(notes[0][s]) && !double.IsNaN(notes[u][s])) { ... }
+
+// TODO: Etape 3 - Afficher le plus proche d'Alice et comparer avec l'exemple guide
+Console.WriteLine(""Exercice a completer : similarite sur notes observees"");
+",,,,,,,,9fcf179503af7a52,,,,,,,,,,,,,,,
