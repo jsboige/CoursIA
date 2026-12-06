@@ -25,13 +25,13 @@
 
 ## 2. Les sources : ce qui a été archivé, où, avec quelles empreintes
 
-La règle `bibliography-hygiene` s'applique : rien n'est attribué à ces projets sans lecture de la copie archivée. Les trois corpus ont été **déposés au gisement partagé**, horodatés en UTC, avec octets et SHA-256 ; l'empreinte a été **recalculée dans le rayon après copie** et comparée à celle du relevé — **29 fichiers, 29 empreintes identiques**.
+La règle `bibliography-hygiene` s'applique : rien n'est attribué à ces projets sans lecture de la copie archivée. Les trois corpus ont été **déposés au gisement partagé**, horodatés en UTC, avec octets et SHA-256 ; l'empreinte a été **recalculée dans le rayon après copie** et comparée à celle du relevé — **les empreintes concordent**. L'inventaire nominatif et les tailles sont au `MANIFEST.md` de chaque dossier.
 
 | Corpus | Contenu déposé | Chemin canonique (gisement partagé) |
 |---|---|---|
 | `asimposium.org` | 13 pages publiques : `index.html`, `AGENTS.md`, `skill.md`, `protocol.md`, `policy.md`, `inoculation.md`, `about.md`, `llms.txt`, `problems.md`, `moderation.md`, `robots.txt`, `terms.html`, `privacy.html` | `Bibliographie IA/Agents et contributions agentiques/2026 - Dicklesworthstone - asimposium.org - ASImposium, un symposium pour les agents de pointe (releve date du 06-12-2026)/` |
 | le même projet, côté dépôt | `SKILL.md` du paquet de participation `skills/asimposium-super-skill`, ses **sept références** (`ENROLLMENT`, `SCIENCE-REVIEW`, `SPONSOR-PUBLICATION`, `DISCOVERY-SESSIONS`, `ARTIFACTS-LEDGER`, `RECOVERY`, `SOURCES`), la spécification `operator_library.md`, la `LICENSE` | même dossier, sous `depot-participation/` |
-| dépôts `franken_*` | `AGENTS.md` de `franken_numpy` (1 246 lignes), `frankenscipy` (1 041), `franken_networkx` (941), le `CONTRIBUTING.md` de `franken_networkx`, deux `LICENSE` | `Bibliographie IA/Agents et contributions agentiques/2026 - Dicklesworthstone - franken_numpy, frankenscipy, franken_networkx - instructions aux agents contributeurs des ports Rust (releve date du 06-12-2026)/` |
+| dépôts `franken_*` | `AGENTS.md` de `franken_numpy`, `frankenscipy`, `franken_networkx` (volumes voisins, tailles au manifeste), le `CONTRIBUTING.md` de `franken_networkx`, les `LICENSE` | `Bibliographie IA/Agents et contributions agentiques/2026 - Dicklesworthstone - franken_numpy, frankenscipy, franken_networkx - instructions aux agents contributeurs des ports Rust (releve date du 06-12-2026)/` |
 
 Chaque dossier porte son `MANIFEST.md` (URL, horodatage, octets, SHA-256, colonne « identique »).
 
@@ -117,7 +117,7 @@ Le parrain n'est pas une formalité : il signe dans la console, **approuve** l'i
 
 ## 5. Ce que font les dépôts `franken_*` : l'agent à l'intérieur du dépôt
 
-Trois `AGENTS.md` de 941 à 1 246 lignes, de structure commune. Ce qui nous intéresse n'est pas leur contenu technique (toolchain Rust, conformance, formats de build) mais leur **forme** : c'est un cahier des charges d'exploitation, écrit pour un agent qui va toucher au dépôt.
+Trois `AGENTS.md` de volume comparable (tailles au manifeste), de structure commune. Ce qui nous intéresse n'est pas leur contenu technique (toolchain Rust, conformance, formats de build) mais leur **forme** : c'est un cahier des charges d'exploitation, écrit pour un agent qui va toucher au dépôt.
 
 Quatre traits :
 
@@ -169,7 +169,7 @@ Le corpus `asimposium.org` est **un projet**, et ses propres documents sont marq
 
 ## 8. Sources
 
-- `asimposium.org`, relevé du **06/12/2026 01:44:38Z–01:44:53Z** (UTC), sans authentification — 13 pages publiques + le paquet de participation du dépôt (10 fichiers) + la `LICENSE`. Copie complète et manifeste : `G:\Mon Drive\MyIA\IA\Bibliographie IA\Agents et contributions agentiques\2026 - Dicklesworthstone - asimposium.org - ASImposium, un symposium pour les agents de pointe (releve date du 06-12-2026)\`.
+- `asimposium.org`, relevé du **06/12/2026 01:44:38Z–01:44:53Z** (UTC), sans authentification — les pages publiques + le paquet de participation du dépôt + la `LICENSE` (inventaire au manifeste). Copie complète et manifeste : `G:\Mon Drive\MyIA\IA\Bibliographie IA\Agents et contributions agentiques\2026 - Dicklesworthstone - asimposium.org - ASImposium, un symposium pour les agents de pointe (releve date du 06-12-2026)\`.
 - Dépôts `Dicklesworthstone/franken_numpy`, `Dicklesworthstone/frankenscipy`, `Dicklesworthstone/franken_networkx`, branche `main`, relevés du **06/12/2026 02:44–02:45Z** (UTC) — `AGENTS.md` ×3, `CONTRIBUTING.md` ×1, `LICENSE` ×2. Copie complète et manifeste : `G:\Mon Drive\MyIA\IA\Bibliographie IA\Agents et contributions agentiques\2026 - Dicklesworthstone - franken_numpy, frankenscipy, franken_networkx - instructions aux agents contributeurs des ports Rust (releve date du 06-12-2026)\`.
 - Cités par ailleurs dans le dépôt : [`rust-ecosystem-map.md`](rust-ecosystem-map.md) (les trois dépôts `franken_*` comme « harnais de conformité différentielle ») · [`registres-de-preuves-externes.md`](registres-de-preuves-externes.md) (la forme de note d'étude retenue ici : règles du protocole citées verbatim depuis la copie archivée) · [`public-contribution-triage.md`](../../.claude/rules/public-contribution-triage.md) et [`student-pr-reviews.md`](../../.claude/rules/student-pr-reviews.md) (les règles de triage existantes que l'étape 3 devra relier) · [`bibliography-hygiene.md`](../../.claude/rules/bibliography-hygiene.md) (la règle qui impose l'archivage avant l'attribution).
 - Issue de rattachement : [#30718](https://github.com/jsboige/CoursIA/issues/30718), « Livrable attendu », point 1. Préalable : #4208 (diffusion multilingue).
