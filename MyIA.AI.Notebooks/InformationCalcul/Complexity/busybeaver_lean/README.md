@@ -22,17 +22,17 @@ corpus, alors qu'un lake par toolchain est la forme prevue par Lake. Les deux
 lakes vivent donc cote a cote, chacun avec sa version : le consommateur epingle
 ne depend d'aucune adaptation.
 
-**Exception CI, nommee** (doctrine [`lean-lakes-doctrine.md`](../../../../docs/reference/lean-lakes-doctrine.md)
-R2 : « les exceptions sont nommees, jamais tacites »). Ce lake n'a **pas**
-d'entree dans `scripts/lean/ci_lakes.json`. Le motif est mesure : un job de la
-matrice devrait installer un toolchain hors groupe canonique, telecharger le
-cache Mathlib v4.35 puis construire le corpus amont sur un runner a quatre
-coeurs — un cout sans rapport avec les autres entrees, pour un contenu dont la
-CI ne verifierait que la reussite d'une compilation deja mesuree ici. La
-verification du lake est portee par le carnet (`lake build` sous l'organe borne
-`lean_exec.py`, audit d'axiomes) et par la CI Lean du depot sur les carnets.
-L'entree de matrice reste une ligne a ajouter le jour ou un runner a la hauteur
-existe.
+**Cablage CI** (doctrine [`lean-lakes-doctrine.md`](../../../../docs/reference/lean-lakes-doctrine.md)
+R2 : « les exceptions sont nommees, jamais tacites »). Ce lake a une entree dans
+`scripts/lean/ci_lakes.json` (`sorry-baseline: 0`, `axiom-target-modules: "*"`,
+`axiom-fail-on-sorry: true`), et ses chemins sont dans l'union de declenchement
+de `.github/workflows/lean-ci-matrix.yml` : la porte d'axiomes y enumere les
+declarations des **sources propres** du lake. C'est ce qui donne un sens aux
+quatre temoins `def witness_*` a corps constant : sans declaration propre, le
+module serait traite comme propre par vacuite (rien a enumerer, rien d'audite) —
+et puisque le corps d'un temoin est la constante amont, ce sont les axiomes de
+l'amont que la porte verifie. La construction et l'audit sont joues par le carnet
+(`lake build` sous l'organe borne `lean_exec.py`, audit d'axiomes).
 
 ## Construire et auditer
 

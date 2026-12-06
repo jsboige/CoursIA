@@ -28,6 +28,26 @@ Usage (machine locale, endpoint vLLM de la flotte) :
 
     python scripts/run_humor_llm_chain.py \\
         --env-file ../../GenAI/.env --out-dir .tmp/humor_chain
+
+Garde memoire
+-------------
+Une campagne tient en cinq passes reseau (bras A, B, C, puis les deux du
+bras D). Deux grandeurs sont mesurees au demarrage puis avant chacune, par
+l'organe pur d'ICT-25 (``ict25_commit_guard``, meme dossier -- la mesure
+n'est pas refaite ici) :
+
+* la **marge de commit** de la machine : sous ``--min-commit-headroom-go``
+  (defaut 20 Go, le seuil de demarrage d'ICT-25) la campagne s'arrete ;
+* la **RAM physique disponible** : sous ``--min-phys-avail-go`` (defaut
+  4 Go, la reserve du lanceur de flotte ``scripts/ci/run_guarded.py``) elle
+  s'arrete aussi.
+
+Les deux sont necessaires parce qu'elles divergent : sur un siege au
+pagefile grand, le commit reste confortable alors que la RAM est epuisee
+(po-2023, 05/12 : 14,7 Go de marge de commit pour 0,5 Go de RAM disponible,
+#20299). L'arret (code 4) tombe **avant** la passe suivante : une passe
+n'est jamais interrompue, et une campagne arretee n'ecrit ni annotations
+ni rapport -- seulement un temoin d'arret.
 """
 from __future__ import annotations
 
@@ -40,7 +60,7 @@ import sys
 import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -51,6 +71,27 @@ from ict.humor_agreement import (  # noqa: E402
     cohen_kappa,
     read_annotations_jsonl,
 )
+
+# La garde memoire est l'organe pur d'ICT-25 (``ict25_commit_guard``, meme
+# dossier) : la mesure de la marge de commit et de la RAM disponible --
+# Windows (GlobalMemoryStatusEx) comme Linux (mode d'overcommit du noyau) --
+# n'est pas refaite ici. Ce qui est propre a la chaine, c'est l'endroit ou
+# l'arret tombe : entre deux passes.
+try:
+    from ict25_commit_guard import (  # noqa: E402
+        DEFAULT_MIN_START_HEADROOM_GO,
+        CommitGuardAbort,
+        CommitStatus,
+        commit_status,
+    )
+except ImportError:  # execution depuis un autre repertoire
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from ict25_commit_guard import (  # noqa: E402
+        DEFAULT_MIN_START_HEADROOM_GO,
+        CommitGuardAbort,
+        CommitStatus,
+        commit_status,
+    )
 
 #: Corpus a licence permissive, telecharge a l'execution (jamais vendorise).
 CC0_DATASET = "artemsnegirev/dialogs_from_jokes"
@@ -73,6 +114,13 @@ DEFAULT_OUT_DIR = REPO_ROOT / ".tmp" / "humor_chain"
 #: **heuristique de categorie** Argumentum (et non par un jugement humain).
 #: La regle vit dans le module : ``ict.humor_llm_chain.ARGUMENTUM_SOURCE``.
 ARGUMENTUM_SOURCE = chain.ARGUMENTUM_SOURCE
+
+#: Plancher de **RAM physique disponible** (Go) avant une passe. Ce n'est pas
+#: un detail du commit : sur un siege au pagefile grand les deux grandeurs
+#: divergent (po-2023, 05/12 : commit a 90,8 %, soit 14,7 Go de marge, pour
+#: 0,5 Go de RAM disponible -- #20299). La valeur est la reserve du lanceur
+#: de flotte (``scripts/ci/run_guarded.py --reserve-gib``, defaut 4.0).
+DEFAULT_MIN_PHYS_AVAIL_GO = 4.0
 
 
 def parse_args() -> argparse.Namespace:
@@ -141,6 +189,30 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument("--skip-cc0", action="store_true")
     parser.add_argument(
+        "--min-commit-headroom-go",
+        type=float,
+        default=DEFAULT_MIN_START_HEADROOM_GO,
+        help=(
+            "plancher de marge de commit de la machine (Go), mesure au "
+            "demarrage puis avant chaque passe reseau ; sous le plancher la "
+            f"campagne s'arrete (code 4) sans ecrire d'artefact. Defaut : "
+            f"{DEFAULT_MIN_START_HEADROOM_GO:.1f}, le seuil de demarrage "
+            "d'ICT-25 (chaque passe est un burst qui va demarrer). 0 desarme "
+            "cette jambe"
+        ),
+    )
+    parser.add_argument(
+        "--min-phys-avail-go",
+        type=float,
+        default=DEFAULT_MIN_PHYS_AVAIL_GO,
+        help=(
+            "plancher de RAM physique disponible (Go), mesure au demarrage "
+            "puis avant chaque passe reseau ; sous le plancher la campagne "
+            f"s'arrete (code 4). Defaut : {DEFAULT_MIN_PHYS_AVAIL_GO:.1f}, la "
+            "reserve du lanceur de flotte run_guarded.py. 0 desarme cette jambe"
+        ),
+    )
+    parser.add_argument(
         "--reuse-annotations",
         default=None,
         help=(
@@ -149,6 +221,152 @@ def parse_args() -> argparse.Namespace:
         ),
     )
     return parser.parse_args()
+
+
+# --------------------------------------------------------------------------- #
+# Garde memoire : arret entre deux passes
+# --------------------------------------------------------------------------- #
+
+#: Code de sortie quand la garde arrete la campagne -- celui du plancher
+#: machine du lanceur de flotte (``scripts/ci/run_guarded.py``).
+EXIT_COMMIT_FLOOR = 4
+
+#: Prefixe du temoin d'arret. Son nom ne se confond ni avec
+#: ``annotations.jsonl`` ni avec le rapport : une campagne arretee ne laisse
+#: aucun fichier qui se lirait comme une campagne complete (regle posee pour
+#: ICT-25, review #24711 point 3).
+PREFIXE_TEMOIN_ARRET = "humor_chain_commit_abort_"
+
+
+class GardeCommit:
+    """Mesure la memoire de la machine avant chaque passe reseau.
+
+    Deux jambes, une seule lecture de l'organe (``status_fn``) :
+
+    * **commit** : la marge de commit passe sous ``plancher_go`` ;
+    * **RAM physique** : la memoire physique disponible passe sous
+      ``plancher_phys_go``.
+
+    Sous l'une ou l'autre, la campagne s'arrete **avant** la passe suivante :
+    la passe en cours n'est jamais interrompue. Une grandeur non mesurable
+    n'arrete rien -- hors Windows et Linux il n'y a aucune mesure, et sous
+    Linux en mode strict l'organe ne lit pas la RAM ; une garde aveugle
+    n'est pas un refus, elle previent une fois. ``status_fn`` est injectable :
+    l'arret se teste sans famine reelle.
+    """
+
+    def __init__(
+        self,
+        plancher_go: float = DEFAULT_MIN_START_HEADROOM_GO,
+        plancher_phys_go: float = DEFAULT_MIN_PHYS_AVAIL_GO,
+        status_fn: Callable[[], CommitStatus | None] = commit_status,
+    ) -> None:
+        self.plancher_go = float(plancher_go)
+        self.plancher_phys_go = float(plancher_phys_go)
+        self._status_fn = status_fn
+        self.passes: list[str] = []
+        self.marges_go: list[float] = []
+        self.marges_phys_go: list[float] = []
+        self.non_mesurable = False
+        self.phys_non_mesurable = False
+
+    def verifier(self, passe: str) -> CommitStatus | None:
+        """Mesure avant ``passe`` ; leve ``CommitGuardAbort`` sous un plancher."""
+        statut = self._status_fn()
+        if statut is None:
+            if not self.non_mesurable:
+                self.non_mesurable = True
+                print(
+                    "[chaine humour] garde memoire : memoire non mesurable sur ce "
+                    "systeme, arret entre les passes desarme",
+                    file=sys.stderr,
+                    flush=True,
+                )
+            return None
+        self.passes.append(passe)
+        self.marges_go.append(statut.avail_gb)
+        ram = statut.phys_avail_gb
+        message = f"[chaine humour] garde memoire avant {passe} : {statut.describe()}"
+        if ram is not None:
+            self.marges_phys_go.append(ram)
+            message += f", RAM disponible {ram:.1f} Go"
+        print(message, file=sys.stderr, flush=True)
+        if statut.avail_gb < self.plancher_go:
+            raise CommitGuardAbort(
+                f"marge de commit {statut.avail_gb:.1f} Go < plancher "
+                f"{self.plancher_go:.1f} Go, mesuree avant {passe} "
+                f"({statut.describe()})"
+            )
+        if ram is None:
+            if not self.phys_non_mesurable:
+                self.phys_non_mesurable = True
+                if self.plancher_phys_go > 0:
+                    print(
+                        "[chaine humour] garde memoire : RAM physique disponible "
+                        "non mesurable sur ce systeme, ce plancher ne peut pas "
+                        "arreter la campagne",
+                        file=sys.stderr,
+                        flush=True,
+                    )
+            return statut
+        if ram < self.plancher_phys_go:
+            raise CommitGuardAbort(
+                f"RAM physique disponible {ram:.1f} Go < plancher "
+                f"{self.plancher_phys_go:.1f} Go, mesuree avant {passe} "
+                f"({statut.describe()})"
+            )
+        return statut
+
+    def telemetrie(self) -> dict[str, Any]:
+        """Etat de la garde, destine au rapport de campagne."""
+        return {
+            "plancher_go": self.plancher_go,
+            "plancher_phys_go": self.plancher_phys_go,
+            "passes": list(self.passes),
+            "marge_minimale_go": (None if not self.marges_go else round(min(self.marges_go), 2)),
+            "marge_phys_minimale_go": (
+                None if not self.marges_phys_go else round(min(self.marges_phys_go), 2)
+            ),
+            "non_mesurable": self.non_mesurable,
+            "phys_non_mesurable": self.phys_non_mesurable,
+            "scope": (
+                "une mesure au demarrage puis avant chacune des passes reseau, "
+                "jamais pendant une passe"
+            ),
+        }
+
+
+def _avant_passe(garde: GardeCommit | None, passe: str) -> None:
+    """Mesure la memoire avant une passe ; sans garde, ne fait rien."""
+    if garde is not None:
+        garde.verifier(passe)
+
+
+def ecrire_temoign_arret(out_dir: Path, garde: GardeCommit, exc: CommitGuardAbort) -> Path:
+    """Ecrit le temoin d'arret de la garde : un fichier a part, jamais un artefact.
+
+    Sans ce temoin, la marge observee a l'arret ne survivrait que sur stderr.
+    Le nom porte l'heure UTC de l'arret : deux tentatives arretees gardent
+    chacune leur temoin, et un temoin ancien ne se lit pas comme celui d'une
+    campagne venue apres lui.
+    """
+    horodatage = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    temoin = out_dir / f"{PREFIXE_TEMOIN_ARRET}{horodatage}.json"
+    charge = {
+        "event": "commit_guard_abort",
+        "reason": str(exc),
+        "commit_guard": garde.telemetrie(),
+        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "note": (
+            "fichier temoin, pas un artefact : aucune annotation et aucun rapport "
+            "n'ont ete ecrits pour cette campagne"
+        ),
+    }
+    temoin.write_text(
+        json.dumps(charge, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
+        encoding="utf-8",
+    )
+    return temoin
 
 
 # --------------------------------------------------------------------------- #
@@ -334,10 +552,69 @@ def reference_distribution(
     return dict(sorted(counts.items()))
 
 
+def raisons_tronquees(records: list[dict[str, Any]]) -> dict[str, Any]:
+    """Justifications coupees par le budget de tokens : compte et items.
+
+    L'etiquette d'un tel item est complete (le modele l'a ecrite avant la
+    coupure) ; sa justification ne l'est pas. Le compte est publie avec la
+    mesure pour que la coupure se lise dans le rapport, pas seulement dans
+    le fichier d'annotations (hors depot).
+    """
+    coupes = sorted(
+        str(record["id"])
+        for record in records
+        if not record.get("raison_complete", True)
+    )
+    return {"n": len(coupes), "ids": coupes}
+
+
 def main() -> int:
+    """Point d'entree : la garde laisse passer le demarrage, puis la campagne."""
     args = parse_args()
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
+
+    # La garde protege les passes reseau : une re-analyse hors ligne
+    # (``--reuse-annotations``) n'en a aucune, elle n'est donc pas gardee.
+    garde: GardeCommit | None = None
+    if not args.reuse_annotations and (
+        args.min_commit_headroom_go > 0 or args.min_phys_avail_go > 0
+    ):
+        garde = GardeCommit(args.min_commit_headroom_go, args.min_phys_avail_go)
+    if garde is None:
+        return _campagne(args, out_dir, garde)
+    try:
+        garde.verifier("demarrage")
+    except CommitGuardAbort as exc:
+        return _arret_de_la_garde(out_dir, garde, exc)
+    try:
+        return _campagne(args, out_dir, garde)
+    except CommitGuardAbort as exc:
+        return _arret_de_la_garde(out_dir, garde, exc)
+
+
+def _arret_de_la_garde(out_dir: Path, garde: GardeCommit, exc: CommitGuardAbort) -> int:
+    """Sortie volontaire de la campagne : la machine n'a plus la marge requise.
+
+    La marge requise est celle du commit ou celle de la RAM physique -- les
+    deux planchers de ``GardeCommit``. Aucun artefact n'est ecrit -- un
+    artefact partiel se lirait comme une campagne complete ; seul le temoin
+    d'arret porte la trace.
+    """
+    temoin = ecrire_temoign_arret(out_dir, garde, exc)
+    print(f"[chaine humour] ARRET DE LA GARDE : {exc}", file=sys.stderr)
+    print(
+        f"[chaine humour] temoin d'arret ecrit : {temoin.name} (fichier temoin, "
+        "pas un artefact) ; relancer quand le siege a de la marge de memoire, "
+        "ou changer les planchers avec --min-commit-headroom-go et "
+        "--min-phys-avail-go",
+        file=sys.stderr,
+    )
+    return EXIT_COMMIT_FLOOR
+
+
+def _campagne(args: argparse.Namespace, out_dir: Path, garde: GardeCommit | None) -> int:
+    """La campagne elle-meme ; la garde a deja laisse passer le demarrage."""
 
     api_key = chain.read_env_value(args.env_file, args.key_name)
     if api_key is None:
@@ -446,6 +723,7 @@ def main() -> int:
                 cc0_provenance.get("local_copy", "")
             )
     else:
+        _avant_passe(garde, "bras A (banc humour)")
         records_p1 = chain.annotate_items(
             sample,
             annotator,
@@ -464,6 +742,7 @@ def main() -> int:
         control_rng = random.Random(args.seed + 2)
         control_size = min(args.control_size, len(sample))
         control_items = control_rng.sample(list(sample), control_size)
+        _avant_passe(garde, "bras B (controle)")
         records_p2 = chain.annotate_items(
             control_items,
             annotator_control,
@@ -474,6 +753,7 @@ def main() -> int:
         )
         print(f"bras B : {len(records_p2)} items relus (controle)")
 
+        _avant_passe(garde, "bras C (paraphrases)")
         records_aug = chain.augment_items(
             random.Random(args.seed + 3).sample(
                 list(sample), min(args.augment_size, len(sample))
@@ -489,6 +769,7 @@ def main() -> int:
 
         # -- bras D : corpus permissive ----------------------------------- #
         if not args.skip_cc0:
+            _avant_passe(garde, "bras D (corpus CC0)")
             cc0_items, cc0_provenance = fetch_cc0(out_dir, args.cc0_size)
             records_cc0 = chain.annotate_items(
                 cc0_items,
@@ -500,6 +781,7 @@ def main() -> int:
                 workers=args.workers,
             )
             cc0_control = cc0_items[: args.cc0_control_size]
+            _avant_passe(garde, "bras D (controle CC0)")
             records_cc0_p2 = chain.annotate_items(
                 cc0_control,
                 annotator_control,
@@ -606,8 +888,10 @@ def main() -> int:
             "n_items": report["n_items"],
             "predicted_distribution": predicted_distribution(records_p1),
             "reference_distribution": reference_distribution(corpus, records_p1),
+            "raisons_tronquees": raisons_tronquees(annotation_records),
         },
         "provenance_invariant": invariant,
+        "commit_guard": (None if garde is None else garde.telemetrie()),
         "artifacts": {
             "annotations_jsonl": chain.portable_pointer(jsonl_path),
             "annotations_jsonl_in_repo": False,
@@ -629,6 +913,10 @@ def main() -> int:
             "communicationnel, pas une verite de terrain : un.item sans marqueur "
             "d'effet comique peut rester un humour reussi pour un lecteur, et le "
             "kappa mesure une convergence de jugements, pas une justesse",
+            "une justification coupee par le budget de tokens est conservee telle "
+            "quelle et comptee dans mesures.raisons_tronquees : l'etiquette, elle, "
+            "est la decision complete du modele, et l'accord mesure ne lit que "
+            "l'etiquette",
         ],
     }
 
