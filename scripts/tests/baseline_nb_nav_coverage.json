@@ -4,7 +4,7 @@
       "GameTheory/SocialChoice/ChoixSocial-01c-Paradoxe-NonParticipation-NoShow-CSharp.ipynb"
     ],
     "GenAI/Audio/02-Advanced": [
-      "GenAI/Audio/02-Advanced/Audio-02-7-YuE2-Song-Generation-Python.ipynb"
+      "GenAI/Audio/02-Advanced/Audio-02-7-Generation-Chanson-Complete-Python.ipynb"
     ],
     "GenAI/Audio/04-Applications": [
       "GenAI/Audio/04-Applications/Audio-04-15-MERT2-Music-Understanding-Python.ipynb",
@@ -70,19 +70,6 @@
     "ML/ML.Net": [
       "ML/ML.Net/ML-01-Introduction-Python.ipynb"
     ],
-    "Physique/Chaines": [
-      "Physique/Chaines/Chaines-02-Born-Unitarite-Incertitude-CSharp.ipynb",
-      "Physique/Chaines/Chaines-06-Integrale-Chemin-Somme-Finie-Enregistrements-CSharp.ipynb",
-      "Physique/Chaines/Chaines-07-Fonction-Wigner-Signe-N-Corps-CSharp.ipynb",
-      "Physique/Chaines/Chaines-08-Corollaires-Quantique-Racines-CSharp.ipynb",
-      "Physique/Chaines/Chaines-09-Coordonnee-Ordre-Chaine-Serie-Rust.ipynb",
-      "Physique/Chaines/Chaines-10-Groupe-Rotations-Automorphismes-Directions-CSharp.ipynb",
-      "Physique/Chaines/Chaines-11-Groupe-Lorentz-Signature-Un-Contre-Trois-Rust.ipynb",
-      "Physique/Chaines/Chaines-12-Boosts-Et-L-Unite-Une-CSharp.ipynb",
-      "Physique/Chaines/Chaines-13-Spin-Helicite-Groupe-Spin-C-CSharp.ipynb",
-      "Physique/Chaines/Chaines-14-P-C-T-Et-CPT-CSharp.ipynb",
-      "Physique/Chaines/Chaines-16-Invariance-Jauge-Groupe-Face-Python.ipynb"
-    ],
     "Probas/DecisionTheory/DecPyMC": [
       "Probas/DecisionTheory/DecPyMC/DecPyMC-05-Value-Information.ipynb"
     ],
@@ -113,6 +100,19 @@
       "RL/RL-06c-PPO-Depuis-Zero-CSharp.ipynb",
       "RL/RL-10-Reward-Shaping-Curriculum-CSharp.ipynb",
       "RL/RL-17-Reward-Tampering-CSharp.ipynb"
+    ],
+    "SciencesCalcul/Physique/Chaines": [
+      "SciencesCalcul/Physique/Chaines/Chaines-02-Born-Unitarite-Incertitude-CSharp.ipynb",
+      "SciencesCalcul/Physique/Chaines/Chaines-06-Integrale-Chemin-Somme-Finie-Enregistrements-CSharp.ipynb",
+      "SciencesCalcul/Physique/Chaines/Chaines-07-Fonction-Wigner-Signe-N-Corps-CSharp.ipynb",
+      "SciencesCalcul/Physique/Chaines/Chaines-08-Corollaires-Quantique-Racines-CSharp.ipynb",
+      "SciencesCalcul/Physique/Chaines/Chaines-09-Coordonnee-Ordre-Chaine-Serie-Rust.ipynb",
+      "SciencesCalcul/Physique/Chaines/Chaines-10-Groupe-Rotations-Automorphismes-Directions-CSharp.ipynb",
+      "SciencesCalcul/Physique/Chaines/Chaines-11-Groupe-Lorentz-Signature-Un-Contre-Trois-Rust.ipynb",
+      "SciencesCalcul/Physique/Chaines/Chaines-12-Boosts-Et-L-Unite-Une-CSharp.ipynb",
+      "SciencesCalcul/Physique/Chaines/Chaines-13-Spin-Helicite-Groupe-Spin-C-CSharp.ipynb",
+      "SciencesCalcul/Physique/Chaines/Chaines-14-P-C-T-Et-CPT-CSharp.ipynb",
+      "SciencesCalcul/Physique/Chaines/Chaines-16-Invariance-Jauge-Groupe-Face-Python.ipynb"
     ],
     "Search/Part1-Foundations": [
       "Search/Part1-Foundations/Search-06-AdversarialSearch-CSharp.ipynb"
@@ -176,14 +176,6 @@
       "GameTheory/GameTheory-17-MultiAgent-RL-CSharp.ipynb",
       "GameTheory/GameTheory-17c-Lean-Lemons-Certificat-Lean.ipynb",
       "GameTheory/GameTheory-18c-Humour-Banc-Python.ipynb"
-    ],
-    "GenAI/Audio/02-Advanced": [
-      "GenAI/Audio/02-Advanced/Audio-02-7-YuE2-Song-Generation-Python.ipynb"
-    ],
-    "GenAI/Audio/04-Applications": [
-      "GenAI/Audio/04-Applications/Audio-04-15-MERT2-Music-Understanding-Python.ipynb",
-      "GenAI/Audio/04-Applications/Audio-04-20-Separation-Avancee-Qualite-Python.ipynb",
-      "GenAI/Audio/04-Applications/04-8-Lecture-Analytique.ipynb"
     ],
     "GenAI/Integrations-DotNet/Aspire": [
       "GenAI/Integrations-DotNet/Aspire/01-Aspire-Orchestration-GenAi.ipynb",
