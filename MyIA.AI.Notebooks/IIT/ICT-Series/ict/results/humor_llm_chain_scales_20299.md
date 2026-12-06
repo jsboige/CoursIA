@@ -8,6 +8,7 @@
 | palier | modele | kappa vs reference (n) | auto-accord banc (n) | au-dessus du hasard | rho profil | part label modal | tokens/item | lecture |
 |---|---|---|---|---|---|---|---|---|
 | humor_llm_chain_20299_0p8b | qwen3.5-0.8b | 0.103 (75) | 0.016 (20) | False | -0.24 | 76% | 604 | **NATURE** |
+| humor_llm_chain_20299_2b | qwen3.5-2b | 0.354 (75) | 0.228 (20) | True | 0.55 | 51% | 640 | **AMPLITUDE** |
 | humor_llm_chain_20299_4b | qwen3.5-4b | 0.508 (75) | 0.677 (20) | True | 0.56 | 56% | 597 | **AMPLITUDE** |
 | humor_llm_chain_20299_35b_a3b | qwen3.6-35b-a3b | 0.655 (75) | 0.898 (20) | True | 0.72 | 48% | 1132 | **TETE** |
 
@@ -15,6 +16,12 @@
 - items : 95 · enregistrements : 125
 - lecture : **NATURE** — le profil du modele s'inverse sur la taxonomie (rho=-0.24)
 - bande du hasard (auto-accord banc) : p95 = 0.016
+
+## humor_llm_chain_20299_2b — `qwen3.5-2b`
+- items : 95 · enregistrements : 125
+- lecture : **AMPLITUDE** — le profil se conserve (rho=0.55), l'accord passe de 0.655 a 0.354
+- ecart d'accord avec la tete : -0.301
+- bande du hasard (auto-accord banc) : p95 = 0.158
 
 ## humor_llm_chain_20299_4b — `qwen3.5-4b`
 - items : 95 · enregistrements : 125
@@ -34,7 +41,7 @@ La taille d'un palier se lit au **modele servi** (`trace.model_asked`), jamais a
 | taille | modele mesure | etat |
 |---|---|---|
 | 0.8B | qwen3.5-0.8b (`humor_llm_chain_20299_0p8b`) | **mesure** |
-| 2B | — | **non atteint** |
+| 2B | qwen3.5-2b (`humor_llm_chain_20299_2b`) | **mesure** |
 | 4B | qwen3.5-4b (`humor_llm_chain_20299_4b`) | **mesure** |
 | 9B | — | **non atteint** |
 | 27B | — | **non atteint** |
