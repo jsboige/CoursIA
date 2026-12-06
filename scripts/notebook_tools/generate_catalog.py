@@ -40,9 +40,11 @@ from urllib.parse import quote
 if __package__:
     from .catalog_technologies import technology_for, technology_summary_lines
     from .curriculum_qualification import load_manifest, qualification_for
+    from . import rename_ledger_io
 else:
     from catalog_technologies import technology_for, technology_summary_lines
     from curriculum_qualification import load_manifest, qualification_for
+    import rename_ledger_io
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 NOTEBOOKS_DIR = REPO_ROOT / "MyIA.AI.Notebooks"
@@ -432,33 +434,20 @@ def _parse_name_status(stdout: str) -> list[dict]:
 def _load_rename_ledger_rows(repo_root: Path) -> list[tuple[str, str, str]]:
     """Les lignes du registre des renommages : (ancien, nouveau, date).
 
-    `docs/reference/rename-ledger.tsv` est un historique partage, appendu par
-    plusieurs branches : son en-tete peut apparaitre plus d'une fois dans le
-    fichier (mesure du 2026-11-11, #16231). Il est donc reconnu par sa FORME
-    -- les deux premieres colonnes valent `ancien` et `nouveau` -- et non par
-    sa position.
-
-    Les chemins sont relatifs a la racine du depot, comme ceux que rend
-    `git log`. Un registre absent ou illisible rend une liste vide : la passe
-    reste alors celle d'avant, jamais une table a moitie lue.
+    Depuis #30717, le registre est en un fichier par deplacement : le
+    fichier gele `docs/reference/rename-ledger.tsv` puis
+    `docs/reference/rename-ledger.d/*.tsv`, lus par le module partage
+    `rename_ledger_io` (en-tete saute par sa forme, quel que soit le
+    fichier). Les chemins sont relatifs a la racine du depot, comme ceux que
+    rend `git log`. Un registre absent ou illisible rend une liste vide : la
+    passe reste alors celle d'avant, jamais une table a moitie lue.
     """
-    path = repo_root / "docs" / "reference" / "rename-ledger.tsv"
     lignes: list[tuple[str, str, str]] = []
     try:
-        text = path.read_text(encoding="utf-8")
-    except OSError:
-        return lignes
-    for line in text.splitlines():
-        parts = line.split("\t")
-        if len(parts) < 2:
-            continue
-        old, new = parts[0].strip(), parts[1].strip()
-        if not old or not new:
-            continue
-        if old == "ancien" and new == "nouveau":
-            continue                      # en-tete, ou qu'il soit dans le fichier
-        date = parts[2].strip() if len(parts) > 2 else ""
-        lignes.append((old, new, date))
+        for row in rename_ledger_io.iter_rows(repo_root):
+            lignes.append((row.ancien, row.nouveau, row.date))
+    except (OSError, ValueError):
+        return []
     return lignes
 
 

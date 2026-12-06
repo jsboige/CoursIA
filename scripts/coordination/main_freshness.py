@@ -137,6 +137,9 @@ ORGANES = (
     # comme le jumeau byte-exact de la grammaire de `check_lane_claim.py`
     # (garde d'equivalence, `scripts/tests/test_claim_grammar.py`), mais il ne
     # pese plus sur le grain servi.
+    # Le predicat du plafond hebdomadaire des EPICs (#30488) y entre avec sa
+    # premiere livraison : il decide l'ecart `PLAFOND`, donc le grain servi.
+    "scripts/coordination/plafond_epic.py",
     "scripts/coordination/tapis_acceptance.py",
     "scripts/coordination/tapis_age.py",
     "scripts/coordination/tapis_ancre.py",
@@ -211,9 +214,11 @@ ORGANES = (
     "scripts/coordination/tapis_voie_leger.py",
 
     # Les PERIPHERIES du tirage : le parcage, la journalisation, les
-    # campagnes gelees, la garde elle-meme et le tapis lourd.
+    # campagnes gelees, la jambe « worktrees nommes » (#23500 remede 2), la
+    # garde elle-meme et le tapis lourd.
     "scripts/coordination/frozen_campaigns.py",
     "scripts/coordination/main_freshness.py",
+    "scripts/coordination/named_worktrees.py",
     "scripts/coordination/origami_parking.py",
     "scripts/coordination/tirage_journal.py",
     "scripts/pick_idle_grain.py",
