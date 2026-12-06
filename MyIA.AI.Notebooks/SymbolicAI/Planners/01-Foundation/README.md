@@ -21,7 +21,7 @@ Quatre idées traversent les trois notebooks et leurs jumeaux ; chacune s'appuie
 
 ## Comment lire ce README (Découverte)
 
-Un README de série se lit à plusieurs vitesses : le parcours principal par les numéros nus, l'approfondissement par les lettres, la recherche en cours par les sous-séries et la section « Pour aller plus loin ». Le principe est exposé à la racine du dépôt, dans [« Choisir sa vitesse de lecture »](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
+Un README de série se lit à plusieurs vitesses : le parcours principal par les numéros nus, l'approfondissement par les lettres, la recherche en cours dans la section « Pour aller plus loin ». Les sous-séries ne sont pas une vitesse de lecture : chacune est un espace à part entière, soit un sous-domaine aussi accessible que la série mère, soit un banc de recherche en extension du parcours principal. Le principe est exposé à la racine du dépôt, dans [« Choisir sa vitesse de lecture »](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
 
 - **Vous découvrez la planification** : suivez la table du parcours principal, de haut en bas.
 - **Vous creusez un palier** : cette partie n'en porte aucun (voir [Approfondissements](#approfondissements-découverte)) ; les paliers commencent à la partie 2.

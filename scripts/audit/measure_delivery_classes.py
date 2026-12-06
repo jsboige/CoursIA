@@ -66,6 +66,9 @@ import time
 from typing import Iterable
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+#13737 tranche 4 : le cluster coordination est reloge dans scripts/coordination/.
+sys.path.insert(0, os.path.join(
+    os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "coordination"))
 
 import candidate_delivered as cd  # noqa: E402
 from delivery_grammar import ATTESTED, attestation_state  # noqa: E402
