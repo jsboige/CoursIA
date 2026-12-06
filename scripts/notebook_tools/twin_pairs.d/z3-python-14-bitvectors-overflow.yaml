@@ -1,0 +1,10 @@
+- name: "Z3-Python-14 BitVectors Overflow"
+  family: SMT/Z3-API
+  python: MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-14-BitVectors-Overflow-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-14-BitVectors-Overflow-CSharp.ipynb
+  parity_level: native-both
+  bridge_verdict: SOTA-OK
+  bridge_verdict_reason: "Les deux cotes prouvent les proprietes de debordement nativement par le meme coeur C++ Z3 : pyz3 (`from z3 import *`, `Solver()` x6 puis `.check()` x6 et `.model()` x2) et Microsoft.Z3 .NET (`#r nuget: Microsoft.Z3`, un `Context`, `MkSolver` x6 puis `.Check()` x6 et `.Model` x2) ; aucune simulation manuelle du debordement. Mesure du 2026-12-05 sur origin/main ec99c4a8d0e, comptages par expression reguliere sur les cellules de code."
+  known_differences:
+    - "2026-12-05 (myia-po-2025:CoursIA, #26081) : audit d'inscription, structurel et token-level ; les sorties numeriques n'ont PAS ete comparees cellule a cellule. Python : 31 cellules (10 code, 21 markdown), executees 10/10, 0 sortie error. C# : 31 cellules (10 code, 21 markdown), executees 10/10, 0 sortie error. Les 10 cellules de code correspondent une a une (meme commentaire d'entete)."
+    - "2026-12-05 (myia-po-2025:CoursIA, #26081) : sur 21 cellules markdown de chaque cote, 8 sont identiques (indices 4, 6, 10, 12, 13, 15, 19, 22) et 13 different par le texte (mention de l'API dans les sections, liens de navigation). Les sept cellules `### Lecture` existent des deux cotes aux memes indices (2, 6, 9, 12, 15, 18, 21), dont trois de source identique (6, 12, 15) ; source normalisee egale, appariement multiset. La reference C# est `#r nuget: Microsoft.Z3` sans numero de version."

@@ -12,7 +12,10 @@ Trois choses sont prouvées :
 2. toute valeur « tokens » ou « refus » **non mesurée** porte la mention
    « non mesuré » et son motif — jamais un zéro, jamais une estimation ;
 3. l'organe n'écrit **rien** sur GitHub : son code ne contient ni méthode
-   d'écriture HTTP, ni corps de requête.
+   d'écriture HTTP, ni corps de requête ;
+4. une console qui ne sait pas encoder la sortie (cp1252 sous Windows) ne fait
+   pas perdre la mesure : les fichiers s'écrivent avant l'affichage, et la
+   commande rend 0.
 """
 import ast
 import json
@@ -491,3 +494,56 @@ def test_extraire_lane_accepte_les_backticks():
     """Le tag `Grain:` peut écrire la lane entre backticks."""
     assert organ.extraire_lane("Grain: DEEP/guard — lane `myia-ai-01:vllm`") == "myia-ai-01:vllm"
     assert organ.extraire_lane("Grain: DEEP/guard — lane myia-ai-01:nb-coder") == "myia-ai-01:nb-coder"
+
+
+# ---------------------------------------------------------------------------
+# Régression du 05/12 : une console cp1252 tuait l'organe après ses lectures
+# ---------------------------------------------------------------------------
+
+class _ConsoleCp1252:
+    """Sortie qui refuse tout caractère hors cp1252, comme une console Windows.
+
+    `write` encode comme le fait `print` avant d'écrire : la flèche de la
+    colonne 4 lève `UnicodeEncodeError`, exactement comme sur le siège.
+    """
+
+    encoding = "cp1252"
+
+    def __init__(self):
+        self.texte = ""
+
+    def write(self, texte):
+        texte.encode(self.encoding)
+        self.texte += texte
+
+    def flush(self):
+        pass
+
+
+def test_une_console_cp1252_ne_fait_pas_perdre_la_mesure(tmp_path, monkeypatch):
+    """Mesure fondatrice du 05/12 : 181 PR lues, `UnicodeEncodeError`, exit 1,
+    zéro fichier écrit — les `open(..., "w")` venaient après le `print`.
+
+    Ici la sortie exacte est écrite en UTF-8 AVANT l'affichage, et l'affichage
+    remplace ce que la console ne sait pas représenter : la commande rend 0.
+    """
+    fixtures = tmp_path / "fixtures.json"
+    fixtures.write_text(json.dumps(REPONSES, ensure_ascii=False), encoding="utf-8")
+    markdown = tmp_path / "sortie.md"
+    sortie = tmp_path / "sortie.json"
+    console = _ConsoleCp1252()
+    monkeypatch.setattr(organ.sys, "stdout", console)
+
+    code = organ.main([
+        "--since", SINCE, "--until", JUSQU_A, "--repo", REPO,
+        "--lanes", LANE, "--fixtures", str(fixtures),
+        "--papermill-source", "aucun",
+        "--out", str(markdown), "--json", str(sortie),
+    ])
+
+    assert code == 0
+    texte = markdown.read_text(encoding="utf-8")
+    assert "→" in texte
+    assert "| 6 |" in texte
+    assert json.loads(sortie.read_text(encoding="utf-8"))["colonnes"]["1_prs"]["mergees"] == 2
+    assert "?" in console.texte
