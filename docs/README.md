@@ -145,6 +145,7 @@ Documentation vivante, active et liée depuis CLAUDE.md / `.claude/rules/`.
 | [reference/tricephale-circulation.md](reference/tricephale-circulation.md) | Tricéphalie — coordinateur, titulaire, secrétaire |
 | [reference/lean-theorem-duplicates.md](reference/lean-theorem-duplicates.md) | Théorèmes Lean prouvés **deux fois** dans des lacs différents — paires de déclarations dont les noms se recouvrent et dont les docstrings décrivent le même résultat. Régénérée par `scripts/lean/lean_theorem_duplicates.py`, `--check` rend 1 quand page et arbre divergent. Contrôle positif : les paires Arrow et Sen. See #24183 (T0) |
 | [reference/cited-paths-scanner.md](reference/cited-paths-scanner.md) | Scanner des **jetons de chemin cités** hors lien markdown (tranche T3 de #26793) : cellules de carnet, commentaires, prose — l'ancrage (chemin explicite vs échelle des ancêtres), les six familles d'exclusion nommées, le reliquat mesuré (451 jetons) que T4 traitera en lots, la baseline et le contrôle positif qui mord ; organe : `scripts/ci/check_cited_paths.py` |
+| [reference/pr_gate_wait_decision.md](reference/pr_gate_wait_decision.md) | Porte de fusion — la couche de décision de l'attente (`wait_and_decide` de `scripts/pr_gate.py`, tranche T7 de #26364) : le module pur `scripts/ci/pr_gate_wait.py`, ses verdicts épinglés sur fixtures enregistrées, et ce que l'organe garde (réseau, horloge, journal, codes de sortie) |
 
 ## GenAI (docs/genai/)
 
