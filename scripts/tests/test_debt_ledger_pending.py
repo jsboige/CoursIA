@@ -512,15 +512,35 @@ def auto_branche_existante_injoignable(base: Path) -> dict[str, list[str]]:
 # --- le rejeu du temoin --------------------------------------------------------
 
 
+def _canon_sha(match: "re.Match[str]") -> str:
+    """Ramene une abreviation de SHA a son prefixe de sept caracteres.
+
+    La longueur d'abreviation n'est pas du contrat : git l'allonge selon la
+    taille du depot (`core.abbrev` en mode auto), et un meme commit s'ecrit
+    `b486490` sur un petit depot et `b486490687` sur un clone complet. Il ne
+    descend jamais sous sept caracteres, donc le prefixe de sept suffit a
+    designer le meme commit des deux cotes. Un jeton uniquement numerique
+    (un compte, un horodatage) n'est pas un SHA : il est laisse tel quel.
+    """
+    token = match.group(0)
+    if not any(c in "abcdef" for c in token):
+        return token
+    return token[:7]
+
+
+_SHA_ABBREV = re.compile(r"\b[0-9a-f]{7,40}\b")
+
+
 def _normalize(text: str, base: Path) -> str:
     """Rend la sortie comparable d'un run a l'autre.
 
-    Deux choses varient d'un run a l'autre et ne sont pas du contrat : le
-    chemin du bac a sable, et le fragment d'echec de git. Tout le reste est
-    compare octet pour octet.
+    Trois choses varient d'un run a l'autre et ne sont pas du contrat : le
+    chemin du bac a sable, le fragment d'echec de git, et la longueur
+    d'abreviation d'un SHA. Tout le reste est compare octet pour octet.
     """
     text = text.replace(str(base), "<BASE>")
-    return _GIT_FETCH_FAIL.sub("fatal: <remote ref absent>", text)
+    text = _GIT_FETCH_FAIL.sub("fatal: <remote ref absent>", text)
+    return _SHA_ABBREV.sub(_canon_sha, text)
 
 
 def _run_cli(argv: list[str]) -> tuple[int, str, str]:
