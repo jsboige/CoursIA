@@ -26,7 +26,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-_SCRIPT = Path(__file__).resolve().parent.parent / "detect_family_recurrence.py"
+_SCRIPT = (Path(__file__).resolve().parent.parent / "coordination"
+           / "detect_family_recurrence.py")
 _spec = importlib.util.spec_from_file_location("detect_family_recurrence", _SCRIPT)
 assert _spec and _spec.loader, f"could not load {_SCRIPT}"
 _mod = importlib.util.module_from_spec(_spec)

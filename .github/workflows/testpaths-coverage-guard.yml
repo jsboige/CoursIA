@@ -17,7 +17,13 @@ name: testpaths-coverage-guard
 # baseline se régénère par --write-baseline quand une tranche T1/T2
 # résorbe de la dette.
 #
-# --- verts locaux, hermeticite runner non demontree (12 testpaths) ---
+# --- verts locaux, hermeticite runner non demontree (11 testpaths) ---
+# SymbolicAI/Lean/tests etait marque ici — « pas de cible workflow,
+# hermeticite runner a demontrer ». C'est fait (#29450) : 32 tests, stdlib +
+# pytest seuls, cwd-independants (ancres __file__), `python -I -m pytest` et
+# `-S` en sous-processus ; la cible-dossier entre dans le bloc pytest de
+# scripts-tests.yml et dans WORKFLOW_COVERAGE : plus de marqueur, le dossier
+# est cable.
 # CI-EXCLUDED: MyIA.AI.Notebooks/InformationCalcul/Compression/tests — 13 tests verts (projet-is) ; pas de cible workflow, hermeticite runner a demontrer (T1 #25366)
 # CI-EXCLUDED: MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/tests — 7 tests verts (projet-is) ; pas de cible workflow, hermeticite runner a demontrer (T1 #25366)
 # CI-EXCLUDED: MyIA.AI.Notebooks/GenAI/Audio/04-Applications/v4/tests — 284 tests verts (projet-is) ; 6 fichiers deja joues par scripts-tests.yml (T1-B #25909, #19694), hermeticite runner a demontrer pour le reste (T1 #25366)
@@ -27,7 +33,6 @@ name: testpaths-coverage-guard
 # CI-EXCLUDED: MyIA.AI.Notebooks/Probas/Infer/tests — 53 tests verts (projet-is) ; pas de cible workflow, hermeticite runner a demontrer (T1 #25366)
 # CI-EXCLUDED: MyIA.AI.Notebooks/Probas/PyMC/tests — 13 tests verts (projet-is) ; pas de cible workflow, hermeticite runner a demontrer (T1 #25366)
 # CI-EXCLUDED: MyIA.AI.Notebooks/Search/tests — 111 tests verts apres install d'ortools dans l'env de mesure (regle F) ; pas de cible workflow, hermeticite runner a demontrer (T1 #25366)
-# CI-EXCLUDED: MyIA.AI.Notebooks/SymbolicAI/Lean/tests — 21 tests verts (projet-is) ; pas de cible workflow, hermeticite runner a demontrer (T1 #25366)
 # CI-EXCLUDED: MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/tests — 46 tests verts (projet-is) ; pas de cible workflow, hermeticite runner a demontrer (T1 #25366)
 # CI-EXCLUDED: MyIA.AI.Notebooks/SymbolicAI/scripts/tests — 24 tests verts (projet-is) ; pas de cible workflow, hermeticite runner a demontrer (T1 #25366)
 #
