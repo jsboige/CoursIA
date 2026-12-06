@@ -120,7 +120,7 @@ Le package `ict/` reste à la racine de la série, et les deux voies d'exécutio
 | Document | Contenu |
 |----------|---------|
 | [ICT-0-Framing](ICT-0-Framing.md) | Cadrage de la série : de l'état à la trajectoire, articles fondateurs, feuille de route |
-| [ICT-02-PhiTrajectories-Python](ICT-02-PhiTrajectories-Python.ipynb) | Trajectoires de $\Phi$ : paysage de $\Phi$, suivi de $\Phi$ le long d'un attracteur (pulsations) et robustesse aux perturbations — la photographie IIT mise en mouvement, avec le vrai PyPhi |
+| [ICT-02-PhiTrajectories-Python](ICT-02-PhiTrajectories-Python.ipynb) · [jumeau C#](ICT-02-PhiTrajectories-CSharp.ipynb) | Trajectoires de $\Phi$ : paysage de $\Phi$, suivi de $\Phi$ le long d'un attracteur (pulsations) et robustesse aux perturbations — la photographie IIT mise en mouvement, avec le vrai PyPhi |
 
 ![Trajectoires de Φ sur réseau AND/OR — quatre départs (000, 100, 010, 111), Φ varie entre 0 et ~2.3 sur 6 pas de temps](assets/readme/ict1-phitrajectories.png)
 

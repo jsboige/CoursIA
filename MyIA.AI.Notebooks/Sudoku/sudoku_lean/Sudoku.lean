@@ -2,6 +2,7 @@ import Sudoku.Basic
 import Sudoku.Propagation
 import Sudoku.ExactCover
 import Sudoku.Certificate
+import Sudoku.State
 import Sudoku.Uniqueness
 
 /-!
@@ -32,6 +33,12 @@ Voir issue #4055 (roadmap Lean #4038).
   complétude, couverture exacte, respect des indices), et le pont de soundness
   `checkOk_isExactCover` : l'acceptation du checker entraîne `ExactCover.IsExactCover`
   puis `checkOk_givesSolution` extrait une vraie `Solution`, 0 `sorry`.
+- `Sudoku.State` : les **états partiels** — `State` (une valeur ou `none` par
+  cellule), `Compatible` et `CompatibleSolutions` (les solutions qui respectent les
+  valeurs fixées), `HasUniqueSolution` (l'énoncé d'unicité `∃! σ`), `Candidate` (une
+  valeur possible en une cellule libre) et `Extends` (une extension qui ne retire
+  aucune valeur fixée), 0 `sorry`. Ces définitions portent l'énoncé du volet 4 de
+  #29197 ; la preuve « une étape préserve les solutions compatibles » s'écrira en T3.
 - `Sudoku.Uniqueness` : l'**unicité** — `UniqueSolution` et `UniqueExactCover`, et le
   lemme de transfert `unique_solution_iff_unique_exact_cover` sous l'hypothèse « pleine
   maison » (les deux sens lisibles séparément), avec un témoin de non-vacuité et un

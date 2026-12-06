@@ -2,6 +2,7 @@ import Sudoku.Basic
 import Sudoku.Propagation
 import Sudoku.ExactCover
 import Sudoku.Certificate_en
+import Sudoku.State_en
 import Sudoku.Uniqueness_en
 
 /-!
@@ -32,6 +33,12 @@ OR-Tools, .NET). See issue #4055 (Lean roadmap #4038).
   exact cover, clue respect), and the soundness bridge `checkOk_isExactCover`:
   checker acceptance entails `ExactCover.IsExactCover`, then `checkOk_givesSolution`
   extracts a real `Solution`, 0 `sorry`.
+- `Sudoku.State`: **partial states** — `State` (a value or `none` per cell),
+  `Compatible` and `CompatibleSolutions` (the solutions that respect the fixed
+  values), `HasUniqueSolution` (the uniqueness statement `∃! σ`), `Candidate` (a
+  possible value in a free cell) and `Extends` (an extension that removes no fixed
+  value), 0 `sorry`. These definitions carry the statement of part 4 of #29197; the
+  proof that "a step preserves compatible solutions" will be written in T3.
 - `Sudoku.Uniqueness`: **uniqueness** — `UniqueSolution` and `UniqueExactCover`, and
   the transfer lemma `unique_solution_iff_unique_exact_cover` under the "full house"
   hypothesis (both directions readable separately), with a non-vacuity witness and a
