@@ -58,7 +58,7 @@ Le fichier [`requirements.txt`](../../requirements.txt) de la série ne couvre p
 
 **Ce que le carnet laisse ouvert.** La simulation à horizon fini reste sous la probabilité de retour, d'un déficit qui décroît comme l'inverse de la racine de l'horizon. Le carnet le mesure et en tire un estimateur ; il n'en donne pas la loi. Le temps de premier retour n'est pas étudié.
 
-**Des marches aux intégrales de réseau.** L'intégrale de Watson donne le nombre moyen de visites à l'origine. C'est la valeur à l'origine de la fonction de Green du réseau cubique simple, l'objet que nomme le titre de la référence de 1973. La série [Physique — Intégrales](../../../Physique/Integrales/README.md) applique les mêmes règles de méthode à des intégrales de Feynman.
+**Des marches aux intégrales de réseau.** L'intégrale de Watson donne le nombre moyen de visites à l'origine. C'est la valeur à l'origine de la fonction de Green du réseau cubique simple, l'objet que nomme le titre de la référence de 1973. La série [Physique — Intégrales](../../../SciencesCalcul/Physique/Integrales/README.md) applique les mêmes règles de méthode à des intégrales de Feynman.
 
 **Une question voisine, par l'autre bout.** [Percolation](../Percolation/README.md) demande ce que le hasard fait sur un réseau $\mathbb{Z}^d$ à la limite $d = 2/3$, du côté de la connectivité — le seuil $p_c$ — plutôt que du retour.
 
