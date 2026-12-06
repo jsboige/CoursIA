@@ -431,7 +431,7 @@ def test_registry_fragment_malforme_echoue_ferme(tmp_path):
 
 
 def test_registry_entries_resolve_to_real_artifacts():
-    reg = load_registry()
+    reg = load_registry(REGISTRY)
     for entry in reg["cells"]:
         nb = REPO_ROOT / entry["notebook"]
         # Le carnet et la cellule sont TOUJOURS reels, quelle que soit la
