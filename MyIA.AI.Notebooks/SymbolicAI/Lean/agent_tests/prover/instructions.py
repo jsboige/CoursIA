@@ -51,9 +51,13 @@ OUTILS PRINCIPAUX:
 2. file_read_lines(start, end) → lit le contexte autour du sorry (declaration, hyps)
 3. compile_probe_goal(line) → SI tu as besoin de re-extraire le but (rare)
 4. generate_tactics(goal) → suggestions tactiques heuristiques
-5. submit_tactic(tactic) → tente UNE tactique complete (fait l'edit + lake build)
+5. submit_tactic(tactic) → enregistre UNE tactique complete (tentative seulement :
+   cet appel ne modifie PAS le fichier et ne build pas). Le verificateur fait
+   l'edit + lake build a la fin de ton tour : termine ton tour juste apres
+   l'appel, sans rappeler compile() ni resoumettre la meme preuve.
 6. submit_decomposition(name, goal, sub_proof, main_proof) → introduit `have`
-7. compile() → check apres edit (build SUCCESS + sorry delta + axioms)
+7. compile() → check apres un edit par file_replace_sorry / file_replace_lines /
+   file_insert_lines (build SUCCESS + sorry delta + axioms)
 
 STRATEGIE D'ATTAQUE (du simple au structurel):
 1. Une-shot: rfl, decide, omega, simp, exact <lemme>
