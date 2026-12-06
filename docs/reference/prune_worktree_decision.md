@@ -3,11 +3,11 @@
 > REFERENCE — vivante — dernière révision 2026-12-06
 
 **Tranche T7 de l'issue [#26364](https://github.com/jsboige/CoursIA/issues/26364)** (second rang :
-les douze autres scripts du tableau, un par PR, en commençant par les fonctions de plus de
-400 lignes).
+les douze autres scripts du tableau, un par PR, en commençant par les plus longues
+fonctions).
 
 L'organe de purge (`scripts/ci/prune_merged_worktrees.py`) retire les worktrees dont la PR est
-mergée ou fermée. Pendant longtemps, son `main()` (626 lignes, 178 après la tranche) heldait tout à la fois : ce qui
+mergée ou fermée. Pendant longtemps, son `main()` portait tout à la fois : ce qui
 parle au réseau (`gh`), au disque (les worktrees, la quarantaine, le cache des verdicts PR), à
 l'horloge (l'horodatage du rapport, le nom d'archive) et au journal (`stdout`, `stderr`), et ce
 qui **se décide** (l'ordre de traitement de la passe `--apply`, la borne `--max-removals`, les
@@ -102,9 +102,9 @@ syntaxique du module.
 ## La suite de la tranche T7
 
 La cible T7 reste due pour le reste de `scripts/ci/prune_merged_worktrees.py` : le fichier
-porte encore des fonctions longues, et `diagnose_worktree` (323 lignes) comme
+porte encore des fonctions longues, et `diagnose_worktree` comme
 `quarantine_worktree_modules` ont déjà été décomposées par d'autres tranches. Chaque tranche
-suivante bait une fonction de plus de 400 lignes, dans l'ordre de grandeur décroissante.
+suivante vise une fonction longue, dans l'ordre de grandeur décroissante.
 
 Le plafond de taille du fichier est dans `scripts/ci/script_size_ceilings.json` : il ne fait que
 **retrecir**. Le module extrait porte son propre plafond, pour que la décision puisse grossir
