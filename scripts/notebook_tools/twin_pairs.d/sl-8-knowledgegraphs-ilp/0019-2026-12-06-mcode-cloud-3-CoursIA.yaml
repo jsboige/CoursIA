@@ -1,0 +1,28 @@
+date: '2026-12-06'
+by: mcode-cloud-3:CoursIA
+python_sha: 46d0d2caa3246069b261a0f333318b3a70f2d508
+csharp_sha: 9e01f9b7acc0084f00f3c6693bf404cfcaec35af
+content_python_sha: 5dec48ac8ba3b48f148ff6ff0e2b5d52928243a30676b31eb42cc0380dd9faec
+content_csharp_sha: fe3bd71e13d7618df46dfbe2bd1b85dc83343f96fbf70d952cd8085876f303d0
+reason: 'Audit de parite lu sur les DEUX carnets en entier (Python 62 cellules / 22
+  code ; C# 40 cellules / 15 code). Socle commun et resultats identiques des deux
+  cotes : KG familial de 14 personnes et 47 triplets (parentOf 14, grandparentOf 5
+  volontairement incomplet, siblingOf 12, marriedTo 2), extraction en 4 relations
+  de paires et 14 entites, jointure relationnelle r1(A,B) ^ r2(B,C) -> (A,C), support
+  / confidence standard / PCA confidence (5/14 = 0,36 contre 5/8 = 0,625 pour la regle
+  cible), minage de 5 regles identique des deux cotes, completion du KG de 5 a 14
+  triplets grandparentOf par les regles a PCA >= 0,5, visualisation de l arbre genealogique
+  ; sorties committedes coherentes avec le code de chaque carnet, aucun echange de
+  sortie entre les deux jumeaux. Ecarts couverts par known_differences : asymetrie
+  de couverture (le Python ajoute la section Proprietes logiques et composition et
+  les sections clingo ; le C# affiche la section Correspondance Python <=> C# rdflib
+  <-> dotNetRDF et traite le pont clingo comme INTRINSIC en .NET, avec saturation
+  au point fixe from-scratch en remplacement, honnetement documente). RESIDUS signales,
+  hors perimetre de cet audit (qui ne repare rien) : les metriques de couverture du
+  registre sont perimees (la puce annonce C# 32 cellules et 8 sections, alors que
+  le carnet C# en compte 40 et 10 sections de contenu) ; l Exemple guide 1 du carnet
+  C# se limite aux paires uncleOf attendues alors que le guide Python reinjecte la
+  relation et redécouvre ses regles (confiance 1,00) ; la navigation du carnet C#
+  renvoie vers SL-07-NeuroSymbolic-Python.ipynb, aucun jumeau C# de SL-07 n existant
+  dans la famille.'
+audit_kind: manual
