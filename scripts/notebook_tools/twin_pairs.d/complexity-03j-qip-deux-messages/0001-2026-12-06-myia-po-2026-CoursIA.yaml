@@ -1,0 +1,13 @@
+date: '2026-12-06'
+by: myia-po-2026:CoursIA
+python_sha: 1fc74f88f4ea6f69ee55ad53239a84271d4baa04
+csharp_sha: 9dc558124385db1b8e3abe5036be34b77e56ccb0
+content_python_sha: c3491bab1f93c76614666cd8c7784ab8649f07cd0794a1217078e5b72109c6f0
+content_csharp_sha: e3aaa832ae9563cf97f50af58f2d10c033cbea7002edeeb915bde7d697da535d
+reason: 'Premiere attestation de la paire, apres lecture complete des deux carnets
+  le 2026-12-06. Le C# est un jumeau reduit declare (31/12 cellules contre 55/19),
+  la section 2 a programme lineaire est portee par un §2c qui nomme la frontiere BCL
+  et renvoie au jumeau Python ; 19 intertitres Python sans contrepartie C#, 1 intertitre
+  C# sans contrepartie Python. Niveau semantic : numpy/scipy d''un cote, BCL seule
+  de l''autre.'
+audit_kind: manual
