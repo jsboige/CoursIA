@@ -148,6 +148,16 @@ except ImportError:  # meme shim que nit_markers (tests hors scripts/)
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "ci"))
     import nit_why_alive
 
+# #30594 -- la detection STRUCTURELLE des rubriques de reserves (rubrique
+# `## Reserves`, items `R1`/`Reserve n`) est extraite dans
+# `scripts/ci/nit_reserve_rubric.py` : l'organe ne doit pas grossir (cliquet
+# de taille `script_size_ceilings.json`).
+try:
+    import nit_reserve_rubric
+except ImportError:  # meme shim que nit_markers (tests hors scripts/)
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "ci"))
+    import nit_reserve_rubric
+
 REPO = "jsboige/CoursIA"
 
 # Les deux orthographes d'un meme bot : la lecture normalisee (voir
@@ -2380,7 +2390,7 @@ def _review_explicit_non_blocking(body: str) -> bool:
 # review. On retire donc les occurrences de COMMENT_WITH_CONCERNS de la surface
 # nettoyee (sans quoi le marqueur « CONCERNS » qu'il contient se compterait
 # lui-meme) et on exige qu'il ne reste AUCUN concern vivant.
-def _sole_live_concern_is_comment_prefix(body: str) -> bool:
+def _sole_live_concern_is_comment_prefix(body: str, persona: bool = True) -> bool:
     """Hors le prefixe CWC, le corps porte-t-il encore un concern VIVANT ?
 
     Retourne ``True`` quand le prefixe est le seul concern emis (l'exemption
@@ -2391,7 +2401,10 @@ def _sole_live_concern_is_comment_prefix(body: str) -> bool:
         return False
     surface = _strip_mentioned_verdicts(_strip_quoted(body))
     residuel = re.sub("COMMENT_WITH_CONCERNS", " ", surface, flags=re.IGNORECASE)
-    return not has_live_marker(residuel, CONCERN_MARKERS)
+    # #30594 -- une enumeration de reserves n'est pas absorbable par le
+    # prefixe « comment only » : elle est une reserve a part entiere.
+    return not (has_live_marker(residuel, CONCERN_MARKERS)
+                or (persona and nit_reserve_rubric.enumerates_reserves(body)))
 
 
 def _excerpt(body: str) -> str:
@@ -5052,6 +5065,16 @@ def classify(author: str, body: str) -> str | None:
     if not body.strip():
         return None  # attestation pure : le gate en lit le verdict, pas l'organe
     stripped = body.lstrip()
+    # #30594 -- la detection des rubriques de reserves ne vise que les REVUES
+    # de persona (Hermes / NanoClaw) : une enumeration dans le commentaire
+    # d'une lane reste un compte-rendu de travail, pas une reserve (une lane
+    # ne doit pas pouvoir se bloquer elle-meme par ses propres constats), et
+    # la revue du COORDINATEUR qui leve les reserves R1..R4 en les nommant
+    # (mesure : PR #30350, `[OVERRIDE] lane myia-ai-01:CoursIA`) n'est pas
+    # une enumeration de reserves.
+    persona = (author in PERSONA_ALIAS_LOGINS
+               or (author == "jsboige"
+                   and bool(_PERSONA_MARKERS_RE.search(_strip_quoted(body)))))
     # #12143 — Hermes severity glyphes (subordonne LIFT_MARKERS, fix concomitant
     # du PR #12148 fondateur) : un glyphe est une EMISSION, et une emission
     # ne se laisse pas eteindre par un mot de levee (LGTM, Merged, etc.) pose
@@ -5091,6 +5114,12 @@ def classify(author: str, body: str) -> str | None:
     if (has_live_lift(_strip_mentioned_verdicts(_strip_quoted(body)))
             and not _lift_cancelled(_strip_quoted(body))
             and not has_live_marker(_strip_quoted(body), SEVERITY_GLYPHS)
+            # #30594 -- une revue qui ENUMERE une reserve vivante ne se leve
+            # pas elle-meme : l'etage lift est deja refuse par
+            # `_formal_concern_precedes_lift` quand un verdict formel precede
+            # la levee ; l'enumeration est l'equivalent structurel (mesure :
+            # #30478, dont la levee narrative absorbait R1 « a nommer »).
+            and not (persona and nit_reserve_rubric.enumerates_reserves(body))
             # #12836 / #12798 : une revalidation COMMENT_WITH_CONCERNS peut
             # narrer la levee anterieure qu'elle REFUTE. Seul un verdict Hermes
             # formel place AVANT le mot de levee garde la reserve vivante ; les
@@ -5145,6 +5174,11 @@ def classify(author: str, body: str) -> str | None:
     # de reserve. Uniquement pour CONCERN_MARKERS et l'etage lift (symetrie
     # #13083 ci-dessus) : VERDICT_POSITIVE garde le body brut.
     live_concern = has_live_marker(_strip_mentioned_verdicts(_strip_quoted(body)), CONCERN_MARKERS)
+    # #30594 -- une revue qui ENUMERE ses reserves (rubrique `## Reserves`,
+    # items `R1`/`Reserve n`) est une reserve, quelle que soit sa
+    # formulation : le filet de marqueurs ne voit pas une enumeration.
+    live_concern = live_concern or (
+        persona and nit_reserve_rubric.enumerates_reserves(body))
     # #13938 — exemption de « comment-only Hermes » : quand un reviewer pose
     # `[Hermes] COMMENT_WITH_CONCERNS` (verdict de pure emission, force a
     # state:COMMENTED par #12311) ET que le corps declare explicitement
@@ -5162,7 +5196,7 @@ def classify(author: str, body: str) -> str | None:
         # marqueur de prose (« avant merge ») ni un glyphe (🟡) emis dans la
         # MEME review. L'exemption ne tient que si le prefixe CWC est le SEUL
         # concern vivant du corps.
-        and _sole_live_concern_is_comment_prefix(body)
+        and _sole_live_concern_is_comment_prefix(body, persona)
     ):
         return None
     if not live_concern and _HUMAN_VERDICT_RE.search(body):

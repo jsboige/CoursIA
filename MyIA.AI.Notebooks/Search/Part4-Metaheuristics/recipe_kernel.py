@@ -616,6 +616,12 @@ def apply_recipe(recipe: Recipe, state: State, binding: Mapping[str, int]) -> In
     Le placement propage comme dans l'organe (retrait chez les pairs). Une
     elimination qui ne retire rien compte pour rien : ``Inference.changed``
     reste faux et l'appelant passe a la liaison suivante.
+
+    Une liaison qui ne donne pas sa prise a la conclusion -- candidat unique
+    absent, place unique absente, deux unites qui ne sont pas deux lignes de
+    meme axe -- rend de meme une inference vide. C'est une liaison sans effet,
+    pas une recette malformee : la forme de la recette est verifiee a sa
+    construction, la liaison est verifiee ici sans lever.
     """
     conclusion = recipe.conclusion
     result = Inference(recipe.name)
@@ -658,7 +664,11 @@ def apply_recipe(recipe: Recipe, state: State, binding: Mapping[str, int]) -> In
         second = binding[conclusion.target[2]]
         axis = _line_axis(first)
         if axis is None or axis != _line_axis(second):
-            raise RecipeError("ELIM_U alignee : deux lignes de meme orientation attendues")
+            # Une liaison dont les deux unites ne sont pas deux lignes de meme
+            # axe ne satisfait pas la premisse : liaison sans effet, pas
+            # recette malformee. Meme convention que ``EQ_ALIGNED`` (qui la
+            # declare fausse) et que les cibles ``sole``/``spot`` ci-dessus.
+            return result
         value = binding[conclusion.value[1]]
         crosses = _crosses(state, first, value, axis) | _crosses(state, second, value, axis)
         inside = set(UNITS[first]) | set(UNITS[second])
