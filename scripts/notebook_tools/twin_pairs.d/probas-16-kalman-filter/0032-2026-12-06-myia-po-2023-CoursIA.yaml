@@ -1,0 +1,10 @@
+date: '2026-12-06'
+by: myia-po-2023:CoursIA
+python_sha: 4d1c8d0d75263e90cbfc18e258d84f92d98ce33a
+csharp_sha: dec9a89461e171793c830dd3e985dea4598240e3
+content_python_sha: 31af3014ec0bae43869232135967077b670f50666dfed088b60ac6ffe8a9c9ca
+content_csharp_sha: aaf92fe0ddbae5c009ad5ee9b74add193885a2debc04c7348e7838764d997317
+reason: 'Titre interne 17. -> 16. (numero du fichier), cellule 0 markdown de PyMC-16
+  seule ; cote C# Infer-16 inchangé ; relecture du jumeau : titre deja Infer-16, aucun
+  contenu de parité touché'
+audit_kind: manual
