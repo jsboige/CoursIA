@@ -1,0 +1,12 @@
+date: '2026-12-06'
+by: myia-ai-01:CoursIA
+python_sha: 9e8e492dba25eedf9596ce69176c6da6ef133f53
+csharp_sha: 1a1eaeca00dabd9da304535f498fcacb24a8e6ab
+content_python_sha: 025856a83d6223c8ce41353e652308438f804d575eb85553c23d4fcbdba2edc7
+content_csharp_sha: c11ad6e3930bc828cf44834d1e814b9f0583526d030916f0041bd84cc4b8d49b
+reason: 'Relu les deux cotes a la tete a868cfdb6e : cote Python, seules les cellules
+  0 et 32 changent, et uniquement la profondeur du lien relatif vers Marches-01 (../../
+  -> ../../../, deplacement Physique -> SciencesCalcul/Physique), texte identique
+  hors lien, sorties inchangees ; cote C#, aucun lien hors du dossier (4 liens freres,
+  tous resolus). Asymetrie legitime, parite de contenu intacte.'
+audit_kind: manual
