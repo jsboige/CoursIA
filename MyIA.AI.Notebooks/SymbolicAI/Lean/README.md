@@ -276,7 +276,7 @@ La table de réallocation de la série — pour chaque carnet : chemin actuel, d
 | 5 | [Lean-05-Tactics-Lean](Lean-05-Tactics-Lean.ipynb) | 34 | 3 | **COMPLET** |
 | 6 | [Lean-06-Mathlib-Essentials-Lean](Lean-06-Mathlib-Essentials-Lean.ipynb) | 23 | 8 | **COMPLET** |
 | 7 | [Lean-07-LLM-Intégration](Lean-07-LLM-Integration-Lean-Python.ipynb) | 21 | 3 | **COMPLET** |
-| 7b | [Lean-07b-Examples-Python](Lean-07b-Examples-Python.ipynb) | 11 | 3 | **COMPLET** |
+| 7b | [Lean-07b-Examples-Python](Lean-07b-Examples-Python.ipynb) | 14 | 3 | **COMPLET** |
 | 8 | [Lean-08-Agentic-Proving-Python](Lean-08-Agentic-Proving-Python.ipynb) | 12 | 3 | **COMPLET** |
 | 8b | [Lean-08b-Erdos-Formal-Conjectures-Lean](Lean-08b-Erdos-Formal-Conjectures-Lean.ipynb) | 11 | 0 | **NOUVEAU** (kernel `lean4-wsl-groth16200`, Epic #13106) |
 | 9 | [Lean-09-SK-Multi-Agents-Lean-Python](Lean-09-SK-Multi-Agents-Lean-Python.ipynb) | 24 | 3 | **COMPLET** |
