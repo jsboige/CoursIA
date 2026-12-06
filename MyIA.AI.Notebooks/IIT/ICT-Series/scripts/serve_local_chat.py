@@ -61,6 +61,20 @@ et n'est pas reparti davantage. En lot, `generate` complete les lignes
 terminees par des jetons de bourrage : le script les retire, sinon le cout
 en jetons de l'artefact serait faux.
 
+Limites connues
+---------------
+
+- Un lot doit etre **homogene** en schema JSON et en echantillonnage
+  (temperature, top_p, seed). Le serveur **eclate** le lot en sous-lots
+  homogenes et construit un decodeur contraint **par sous-lot** : un lot qui
+  melange deux schemas ne contraint jamais la ligne de schema different avec le
+  schema de la premiere requete. Le client de la chaine
+  (`scripts/run_humor_llm_chain.py`) garantit l'homogeneite par son
+  sequencement des bras (A -> B -> C -> D).
+- L'eclatement change le **debit**, pas la mesure : chaque sous-lot reste mesure
+  de la meme facon, et le cout de construction du decodeur contraint (4 a 6 s)
+  s'applique a un sous-lot.
+
 Dependance hors du noyau du paquet
 ----------------------------------
 
@@ -86,6 +100,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import json
 import sys
 import time
 import uuid
@@ -189,8 +204,60 @@ class Canal:
 
     # -- lot --------------------------------------------------------------- #
 
+    def _signature(self, requete: ChatRequest) -> tuple[str, float, float, int | None]:
+        """Ce qui doit etre homogene pour que deux requetes partagent un `generate`.
+
+        La cle du schema est le JSON **trie** : deux requetes qui declarent le
+        meme ensemble d'etiquettes dans des ordres differents ont la meme
+        signature (l'ordre canonique est pose par `schema`). Une requete sans
+        schema a la cle vide : elle ne partage un decodeur contraint avec
+        personne.
+        """
+        schema = self.schema(requete)
+        cle = json.dumps(schema, sort_keys=True) if schema is not None else ""
+        return (cle, requete.temperature, requete.top_p, requete.seed)
+
     def repondre(self, requetes: list[ChatRequest]) -> list[dict[str, Any]]:
-        """Traite un lot de requetes et rend une reponse par requete."""
+        """Traite un lot de requetes et rend une reponse par requete.
+
+        Le lot est **eclate en sous-lots homogenes** avant le `generate` : deux
+        requetes ne partagent un appel que si elles portent le meme schema JSON
+        et les memes parametres d'echantillonnage (temperature, top_p, seed).
+        Le decodeur contraint est donc construit sur un sous-lot entierement
+        homogenous -- jamais a partir de la seule premiere requete du lot.
+
+        Sans cet eclatement, un lot melangeant deux schemas contraindrait les
+        deux lignes avec le schema de la premiere requete : une reponse hors
+        taxonomie changerait la nature de la mesure (garantie 1 de la
+        docstring), et le `temperature`, le `top_p` et la graine servis seraient
+        ceux de la premiere requete, sans que le lot le dise.
+        """
+        groupes: dict[tuple[Any, ...], list[int]] = {}
+        for index, requete in enumerate(requetes):
+            groupes.setdefault(self._signature(requete), []).append(index)
+        if len(groupes) > 1:
+            tailles = sorted(len(indices) for indices in groupes.values())
+            print(
+                f"[lot] lot de {len(requetes)} eclate en {len(groupes)} sous-lots "
+                f"homogenes (tailles {tailles}) : schema ou echantillonnage differents",
+                file=sys.stderr,
+                flush=True,
+            )
+        par_index: dict[int, dict[str, Any]] = {}
+        for indices in groupes.values():
+            resultats = self._repondre_groupe([requetes[index] for index in indices])
+            for position, index in enumerate(indices):
+                par_index[index] = resultats[position]
+        return [par_index[index] for index in range(len(requetes))]
+
+    def _repondre_groupe(self, requetes: list[ChatRequest]) -> list[dict[str, Any]]:
+        """Traite un **sous-lot homogene** et rend une reponse par requete.
+
+        Le sous-lot porte un seul schema JSON et un seul echantillonnage : le
+        decodeur contraint construit ici vaut pour toutes ses lignes, et les
+        `temperature`, `top_p` et `seed` servis sont ceux du sous-lot, pas ceux
+        d'une requete voisine.
+        """
         prompts = [
             self.tokenizer.apply_chat_template(
                 requete.messages, tokenize=False, add_generation_prompt=True
