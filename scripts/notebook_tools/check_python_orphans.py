@@ -75,6 +75,14 @@ LES TROIS REGLES DE RESOLUTION (mesurees sur l'arbre, 28/11)
    puis par nom de fichier -- et seulement si ce nom est UNIQUE dans
    l'arbre (meme prudence que le repli de la regle 2).
 
+   Une cellule **non-Python** (C#, JavaScript, Java) porte le nom sans
+   parser en Python : le litteral y est lu en TEXTE, et compte quand la
+   MEME cellule compose un chemin ou lance un processus
+   (`Path.Combine`, `ProcessStartInfo`/`Process.Start`, `child_process`,
+   `Runtime.exec`, ...). Un garde (`File.Exists`) ou un message
+   (`FileNotFoundException`) ne suffit pas -- meme distinction
+   chargement/citation que ci-dessus.
+
 PERIMETRE ET EXCLUSIONS
 -----------------------
 Univers : les fichiers SUIVIS (`git ls-files`) `*.py` sous
@@ -89,6 +97,11 @@ chemin, pas une heuristique de nom) :
 - tout module atteint par un fichier de `scripts/**` : c'est du CODE DE
   SUPPORT par definition (il existe pour l'outillage, pas pour le
   lecteur).
+- un module sous un repertoire `**/data/**` : version de donnees et
+  GENERATEURS de fixtures. Il reste resolvable (`%run data/generateur.py`
+  l'expose), mais s'il n'est atteint par personne il ne s'alerte pas --
+  c'est du support, pas de la matiere de serie (mesure du 2026-12-05 :
+  les deux `.py` suivis sous un `data/` sont des generateurs, #29128).
 
 Aucun nom de fichier n'est lu pour DEVINER une classe : `utils.py`,
 `helpers.py` ou `core.py` sont traites exactement comme les autres.
@@ -319,6 +332,28 @@ _CHARGEURS_SUBPROCESS = frozenset({
 #: lit autre chose que des imports.
 _MAGIC_FICHIER = re.compile(r"^[ \t]*[%!](?:run|python)[ \t]+(\S+\.py)\b", re.MULTILINE)
 
+#: Les idiomes, hors Python, qui COMPOSENT un chemin de fichier ou LANCENT un
+#: processus : ils jouent le role de `_CHARGEURS_DIRECTS` dans une cellule
+#: C#/.NET, JavaScript/Node ou Java. Un nom `.py` porte par une telle cellule
+#: est execute par le carnet, pas cite en prose (#29128, mesure sur
+#: `MGS-07-TSP` cellule 29 : `Path.Combine(dir, "mgs_tsp_gateway_driver.py")`
+#: puis `new ProcessStartInfo` / `Process.Start`).
+#:
+#: `File.Exists` et `FileNotFoundException` n'y sont PAS : ce sont des gardes
+#: ou des messages. Une cellule qui ne fait que tester l'existence ou citer le
+#: nom dans une exception n'expose rien -- meme doctrine que `open` ci-dessus.
+_IDIOMES_CHARGEMENT_HORS_PYTHON = re.compile(
+    r"\b(?:ProcessStartInfo|Process\.Start|Path\.Combine|Path\.GetFullPath"
+    r"|PythonEngine|Python\.CreateScope|Runtime\.getRuntime\s*\(\s*\)\.exec"
+    r"|child_process|spawnSync|execFileSync"
+    r"|subprocess\.run|subprocess\.Popen)\b"
+)
+
+#: Le litteral `.py` d'une cellule qui ne parse pas : lu en TEXTE, entre
+#: guillemets simples ou doubles. `_litteraux_py` fait le meme travail sur
+#: l'AST, pour les cellules qui parsent.
+_LITTERAL_PY_TEXTE = re.compile(r"""["']([^"'\n]{1,300}?\.py)["']""")
+
 
 def _chargeurs_de_cellule(arbre: ast.AST, src: str,
                           enveloppes: frozenset[str] = frozenset()) -> bool:
@@ -404,6 +439,13 @@ def _chargements_de_sources(sources: list[str], ancres: list[str],
         except (SyntaxError, ValueError):
             # Une cellule a magic ne parse pas : `%run` est lu en texte.
             litteraux = [m.group(1) for m in _MAGIC_FICHIER.finditer(src)]
+            # Une cellule NON-Python (C#, JavaScript, Java) ne parse pas non
+            # plus. Le nom `.py` qu'elle porte est une exposition si la MEME
+            # cellule compose un chemin ou lance un processus : sans cet
+            # idiome, le nom reste une citation (message d'erreur, garde
+            # `File.Exists`) et n'expose rien (#29128).
+            if _IDIOMES_CHARGEMENT_HORS_PYTHON.search(src):
+                litteraux += [m.group(1) for m in _LITTERAL_PY_TEXTE.finditer(src)]
         else:
             if _chargeurs_de_cellule(arbre, src):
                 litteraux = _litteraux_py(arbre)
@@ -696,6 +738,15 @@ def analyser(racine: Path, series: str | None = None) -> dict:
         paquet = _paquet_de(outil)
         for imp in _imports_fichier(racine, outil):
             support.update(_fichiers_atteints(imp, ancres, index, paquet))
+
+    # Un module sous un repertoire `data/` est du SUPPORT par definition :
+    # un repertoire de donnees porte des fixtures et leurs GENERATEURS
+    # (#29128). Il RESTE dans l'univers -- un `%run data/generateur.py` doit
+    # le resoudre et le compte comme expose -- mais s'il n'est atteint par
+    # personne, il ne s'alerte pas : c'est du code de donnees, pas de la
+    # matiere de serie. Mesure du 2026-12-05 : les deux seuls `.py` suivis
+    # sous un `data/` sont des generateurs.
+    support.update(m for m in index.modules if "/data/" in f"/{m}/")
 
     # --- 5. LE RAPPORT ---------------------------------------------------
     orphelins = sorted(index.modules - atteignables - support)

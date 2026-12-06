@@ -1,7 +1,7 @@
 - name: "Chaines-04 Indiscernabilite spin statistique"
-  family: Physique/Chaines
-  python: MyIA.AI.Notebooks/Physique/Chaines/Chaines-04-Indiscernabilite-Spin-Statistique-Python.ipynb
-  csharp: MyIA.AI.Notebooks/Physique/Chaines/Chaines-04-Indiscernabilite-Spin-Statistique-CSharp.ipynb
+  family: SciencesCalcul/Physique/Chaines
+  python: MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-04-Indiscernabilite-Spin-Statistique-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-04-Indiscernabilite-Spin-Statistique-CSharp.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Solver-free by design : le chapitre 43 porte sur le signe de l'echange lu a trois faces (amplitude, permutation, cycle impair) en arithmetique exacte. Python calcule en numpy flottant ; C# en rationnel exact local sur System.Numerics.BigInteger (BCL seule, aucun NuGet). Aucun moteur externe canonique : les deux cotes rejouent les memes machines elementaires et les memes valeurs."
