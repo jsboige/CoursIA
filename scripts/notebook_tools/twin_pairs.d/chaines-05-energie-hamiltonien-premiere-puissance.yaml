@@ -1,7 +1,7 @@
 - name: "Chaines-05 Energie Hamiltonien premiere puissance"
-  family: Physique/Chaines
-  python: MyIA.AI.Notebooks/Physique/Chaines/Chaines-05-Energie-Hamiltonien-Premiere-Puissance-Python.ipynb
-  csharp: MyIA.AI.Notebooks/Physique/Chaines/Chaines-05-Energie-Hamiltonien-Premiere-Puissance-CSharp.ipynb
+  family: SciencesCalcul/Physique/Chaines
+  python: MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-05-Energie-Hamiltonien-Premiere-Puissance-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-05-Energie-Hamiltonien-Premiere-Puissance-CSharp.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Solver-free by design : le chapitre 44 rejoue des sommes et des niveaux rationnels exacts (S0 = 116*36 = 4176, N = 24+30+3 = 57, Z = 96, niveaux 1392/67 et 4176/67, corps electron S = 201). Python calcule en fractions.Fraction ; C# en rationnel exact local sur System.Numerics.BigInteger. Aucun moteur externe canonique."
