@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-11-20
+> REFERENCE — vivante — dernière révision 2026-12-06
 
 # ICT — Matrice de dissociations (notebook × claim × proxy × contrôle × réplicats × type × verdict × portée)
 
