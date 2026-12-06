@@ -27,6 +27,8 @@
 # avec sa cellule, et l'organe vérifie que la valeur C# diffère de la référence.
 # Une seule grandeur se compare à trois côtés : le tableau des pas de la machine
 # palindrome (lignes de données, fins de ligne ramenées à LF).
+# Timeout d'execution (spec #29982) : min(15 x duree du bloc commite, 300 s) --
+# duree mesuree 15.81043 s -> timeout 237 s.
 - name: "Complexity-01-StepCounting"
   family: "InformationCalcul/Complexity"
   python: MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-01-StepCounting-Python.ipynb
