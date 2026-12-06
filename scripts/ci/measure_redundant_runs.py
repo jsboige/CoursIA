@@ -57,6 +57,25 @@ Le mode par workflow est aussi le mode **economique** : l'endpoint global
 consomme le quota REST `core` de la flotte (partagee par tous les agents
 sous le login `jsboige`) -- une collecte fleet-wide sur 48 h l'a epuisee.
 
+## Exclusion nommee : le heartbeat des deux advisories de famine
+
+Decision du coordinateur `myia-ai-01` du 2026-12-05T15:05Z (option (a) de
+#22467) : les runs **`workflow_run`** de `.github/workflows/coursia-waiter-
+starvation-advisory.yml` et `.github/workflows/linux-runner-starvation-
+advisory.yml` **sortent du compte** des premieres tentatives redondantes.
+
+Motif : ce heartbeat n'est pas une tentative redondante d'un workflow de PR,
+c'est un **signal de surveillance**, et sa cadence est arbitree ailleurs
+(#24121). Le compter rendait le critere de sortie de #22467 intenable sans
+rien mesurer de ce que l'issue vise.
+
+Le predicat est **etroit a dessein** : meme workflow **et** evenement
+`workflow_run`. Les runs `schedule` et `push` des memes workflows restent
+comptes, et `runner-starvation-advisory.yml` n'est pas exclu. Le rapport
+imprime le compte **litteral** (avant exclusion) a cote du compte
+**gouvernant**, et ``--include-heartbeat`` rend le litteral seul : le
+decalage ainsi mesure reste auditable au lieu d'etre masque.
+
 Exemples
 --------
 ::
@@ -97,6 +116,15 @@ FLEET_ENDPOINT_CAP = 1000
 SAME_HEAD_PULL_REQUEST = "SAME_HEAD_PULL_REQUEST"
 MIXED_EVENT = "MIXED_EVENT"
 WITHOUT_LINKED_PR = "WITHOUT_LINKED_PR"
+
+#: Workflows dont les runs `workflow_run` sortent du compte -- decision
+#: ai-01 du 2026-12-05T15:05Z (option (a) de #22467). Nommes un par un :
+#: `runner-starvation-advisory.yml` existe aussi et n'est PAS exclu.
+EXCLUDED_HEARTBEAT_WORKFLOWS = (
+    ".github/workflows/coursia-waiter-starvation-advisory.yml",
+    ".github/workflows/linux-runner-starvation-advisory.yml",
+)
+EXCLUDED_HEARTBEAT_EVENT = "workflow_run"
 
 EXIT_OK = 0
 EXIT_BROKEN = 2
@@ -139,8 +167,24 @@ def classify(group: list[dict]) -> str:
     return MIXED_EVENT
 
 
-def analyze(runs: list[dict], base_changes_by_pr: dict[str, list[str]]) -> dict:
-    """Redondances par workflow, classees par cause."""
+def is_excluded_heartbeat(run: dict) -> bool:
+    """Ce run est-il exclu du compte par la decision #22467 (option (a)) ?
+
+    Deux conditions, les deux requises : le workflow est l'une des deux
+    advisories nommees, **et** l'evenement declencheur est `workflow_run`.
+    Un run `schedule` ou `push` du meme workflow reste compte.
+    """
+    path = run.get("path") or run.get("name")
+    return (
+        path in EXCLUDED_HEARTBEAT_WORKFLOWS
+        and run.get("event") == EXCLUDED_HEARTBEAT_EVENT
+    )
+
+
+def _aggregate(
+    runs: list[dict], base_changes_by_pr: dict[str, list[str]]
+) -> tuple[list[dict], dict]:
+    """Redondances par workflow, classees par cause (compte brut)."""
     per_workflow: dict[str, dict] = defaultdict(
         lambda: {
             "runs": 0,
@@ -238,11 +282,46 @@ def analyze(runs: list[dict], base_changes_by_pr: dict[str, list[str]]) -> dict:
             w["redundant_corroborated_base_change"] for w in workflows
         ),
     }
-    return {
+    return workflows, totals
+
+
+def analyze(
+    runs: list[dict],
+    base_changes_by_pr: dict[str, list[str]],
+    exclude_heartbeat: bool = True,
+) -> dict:
+    """Rapport de redondances, heartbeat exclu par defaut (decision #22467).
+
+    Le compte **gouvernant** est celui d'apres exclusion. Le compte
+    **litteral** est conserve sous ``totals_before_exclusion``, et le bloc
+    ``exclusion`` dit ce qui a ete retire -- un rapport qui ne porterait que
+    le compte retouche cacherait sa propre soustraction.
+    """
+    workflows, totals = _aggregate(runs, base_changes_by_pr)
+    report: dict = {
         "workflows": workflows,
         "totals": totals,
         "attribution_window_seconds": ATTRIBUTION_WINDOW_SECONDS,
     }
+    if not exclude_heartbeat:
+        return report
+
+    excluded_runs = [run for run in runs if is_excluded_heartbeat(run)]
+    kept_runs = [run for run in runs if not is_excluded_heartbeat(run)]
+    kept_workflows, kept_totals = _aggregate(kept_runs, base_changes_by_pr)
+    report["workflows"] = kept_workflows
+    report["totals"] = kept_totals
+    report["totals_before_exclusion"] = totals
+    report["exclusion"] = {
+        "rule": "runs `workflow_run` des deux advisories de famine "
+        "(decision ai-01 du 2026-12-05T15:05Z, option (a) de #22467)",
+        "workflows": list(EXCLUDED_HEARTBEAT_WORKFLOWS),
+        "event": EXCLUDED_HEARTBEAT_EVENT,
+        "runs": len(excluded_runs),
+        "redundant_first_attempts": totals["redundant_first_attempts"]
+        - kept_totals["redundant_first_attempts"],
+    }
+    return report
 
 
 def render(report: dict) -> str:
@@ -285,6 +364,16 @@ def render(report: dict) -> str:
         f"  {totals['redundant_corroborated_base_change']} corroborees par un "
         f"evenement `base_ref_changed` lisible (retarget -> `edited` legitime)"
     )
+    exclusion = report.get("exclusion")
+    if exclusion:
+        before = report["totals_before_exclusion"]["redundant_first_attempts"]
+        lines.append("")
+        lines.append(
+            f"exclusion du heartbeat (#22467, option (a)) : {exclusion['runs']} "
+            f"runs `workflow_run` retires, soit "
+            f"{exclusion['redundant_first_attempts']} premieres tentatives "
+            f"redondantes en moins -- compte litteral AVANT exclusion : {before}"
+        )
     note = report.get("truncation_note")
     if note:
         lines.append(f"ATTENTION : {note}")
@@ -424,13 +513,24 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--output", default=None, help="snapshot JSON")
     parser.add_argument("--input", default=None, help="rejouer un snapshot")
+    parser.add_argument(
+        "--include-heartbeat",
+        action="store_true",
+        help="ne rien exclure : rendre le compte litteral, heartbeat des deux "
+        "advisories de famine compris (#22467, option (a))",
+    )
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
+    exclude_heartbeat = not args.include_heartbeat
 
     try:
         if args.input:
             snapshot = json.loads(Path(args.input).read_text(encoding="utf-8"))
-            report = analyze(snapshot["runs"], snapshot.get("base_changes", {}))
+            report = analyze(
+                snapshot["runs"],
+                snapshot.get("base_changes", {}),
+                exclude_heartbeat=exclude_heartbeat,
+            )
             report["sample_truncated"] = bool(snapshot.get("sample_truncated"))
             capped = [w["workflow"] for w in report["workflows"] if w["at_cap"]]
             report["truncated_workflows"] = sorted(capped)
@@ -446,7 +546,9 @@ def main(argv: list[str] | None = None) -> int:
             runs, base_changes, truncated, truncated_workflows = collect(
                 args.repo, args.since, args.until, per_workflow=args.per_workflow
             )
-            report = analyze(runs, base_changes)
+            report = analyze(
+                runs, base_changes, exclude_heartbeat=exclude_heartbeat
+            )
             report["sample_truncated"] = truncated
             report["truncated_workflows"] = sorted(truncated_workflows)
             if truncated:
