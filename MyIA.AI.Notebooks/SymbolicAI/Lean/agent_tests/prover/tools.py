@@ -7,6 +7,7 @@ Agent Framework auto-infers schemas from type hints + docstrings.
 import json
 import re
 import time
+import tempfile
 import uuid
 import difflib
 import hashlib
@@ -1576,6 +1577,29 @@ class TacticTools:
             }, ensure_ascii=False)
         return None
 
+    def _preserve_lost_progress(self, content: str) -> Path:
+        """Write a lost-progress snapshot OUTSIDE the lake (D13, #1453).
+
+        The veto branch used to keep the non-compiling content in the target
+        file ("Preserving progress, not reverting"). Two consequences, both
+        measured on run traces: the run could end with a file that does not
+        build (the RUNBOOK calls that "should be impossible"), and the content
+        landed in ``_best_content``, which ``compile()``'s regression
+        auto-restore writes BACK to the file -- a delayed corruption.
+
+        The snapshot keeps the agent's work retrievable without holding it in
+        ``_best_content`` (build-verified only) and without a stray ``.lean``
+        module in the lake directory. Callers restore the compile-green
+        content and report this path.
+        """
+        stamp = time.strftime("%Y%m%dT%H%M%S")
+        directory = Path(tempfile.gettempdir()) / "prover_lost_progress"
+        directory.mkdir(parents=True, exist_ok=True)
+        path = directory / (f"{Path(self._filepath).stem}_{stamp}_"
+                            f"{self._session_id}.lean.txt")
+        path.write_text(content, encoding="utf-8")
+        return path
+
     def _build_check_or_revert(self, original_content: str, operation: str
                                ) -> Optional[Dict]:
         """After writing, run lake build. If it fails, revert and return diagnostics.
@@ -1678,40 +1702,50 @@ class TacticTools:
         # LOST_PROGRESS prevention (2026-05-26, Epic #1453):
         # Before reverting, check if sorry count actually decreased.
         # If the edit reduced sorry count but introduced non-sorry errors,
-        # preserve the progress rather than throwing it away.
+        # keep the progress -- but OUT OF TREE (D13, #1453): the target is
+        # restored to its last build-verified content, so the run never leaves
+        # a non-compiling file behind, and ``_best_content`` (which compile()'s
+        # regression auto-restore writes back, tools.py:2630) stays
+        # build-verified.
         current_content = Path(self._filepath).read_text(encoding="utf-8")
         current_sorry_count = count_real_sorries(current_content)
         original_sorry_count = count_real_sorries(original_content)
         if current_sorry_count < original_sorry_count and non_sorry_errors:
-            # Progress made but with non-sorry errors — log but don't revert.
-            # Update best snapshot if this is an improvement.
-            if current_sorry_count < self._best_sorry_count:
-                self._best_content = current_content
-                self._best_sorry_count = current_sorry_count
+            preserved_path = self._preserve_lost_progress(current_content)
+            if self._last_build_ok_content is not None:
+                restore_content = self._last_build_ok_content
+                restored_from = "last_build_ok"
+            else:
+                restore_content = original_content
+                restored_from = "entry_state"
+            Path(self._filepath).write_text(restore_content, encoding="utf-8")
             if self._trace:
                 self._trace.log(
                     agent="TacticTools", role="lost_progress_veto",
                     content=(f"LOST_PROGRESS VETO: sorry {original_sorry_count}->"
                              f"{current_sorry_count} but {len(non_sorry_errors)} "
-                             f"non-sorry errors. Preserving progress, not reverting."),
+                             f"non-sorry errors. Progress preserved at "
+                             f"{preserved_path}; file restored to {restored_from}."),
                     duration_s=0.01,
                     tool_result=str(non_sorry_errors[:3]),
                 )
-            # Return the errors so the agent knows what's broken, but don't revert
-            # #1453 forensic (cycle-98): the veto preserves progress but the build
-            # STILL failed — count it for streak parity with compile() (which
-            # increments on every fail regardless of sorry progress). _best_content
-            # is already saved above, so no progress is lost if the storm guard
-            # fires on the next edit.
+            # #1453 forensic (cycle-98): the veto preserves progress but the
+            # edit's build STILL failed -- count it for streak parity with
+            # compile() (which increments on every fail regardless of sorry
+            # progress), so the storm guard sees repeated vetoes too.
             self._bump_compile_fail()
             return {
                 "error": (
                     f"BUILD has {len(non_sorry_errors)} non-sorry errors, but sorry "
                     f"count decreased {original_sorry_count}->{current_sorry_count}. "
-                    f"Progress preserved (not reverted). Fix remaining errors."
+                    f"The file is back to its last compiling state "
+                    f"({restored_from}); your progress is saved at {preserved_path}. "
+                    f"Re-apply it in smaller steps that keep the build green."
                 ),
-                "reverted": False,
+                "reverted": True,
+                "restored_from": restored_from,
                 "sorry_progress": True,
+                "preserved_path": str(preserved_path),
                 "errors": non_sorry_errors[:8],
             }
 
