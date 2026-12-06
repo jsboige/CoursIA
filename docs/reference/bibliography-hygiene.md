@@ -1,6 +1,6 @@
 # Bibliographie IA partagée
 
-> REFERENCE — vivante — dernière révision 2026-11-11
+> REFERENCE — vivante — dernière révision 2026-12-04
 
 ## Source canonique
 
@@ -78,3 +78,4 @@ Lorsque ces points sont indéterminés, conserver seulement la référence vers 
 - [audit-cross-source-distillation.md](../../.claude/rules/audit-cross-source-distillation.md) — comparaison firsthand et sortie d'audit.
 - [verify-before-claiming.md](../../.claude/rules/verify-before-claiming.md) — vérification avant affirmation.
 - [secrets-hygiene.md](../../.claude/rules/secrets-hygiene.md) — données privées et secrets.
+- [renvois-video-vignettes.md](renvois-video-vignettes.md) — source externe audiovisuelle : droits lus à la source, vignette légendée et créditée, mosaïque de criblage hors dépôt.

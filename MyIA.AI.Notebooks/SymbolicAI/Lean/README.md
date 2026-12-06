@@ -29,10 +29,10 @@ L'état de l'art de la série : un LLM génère des preuves Lean, dont on mesure
 
 ### Conway — Game of Life
 
-L'hommage à John Conway passe par le Game of Life comme modèle de calcul ([GOL-01](JeuDeLaVie/GOL-01-Regles-Vie-Lean.ipynb)), où Lean sert de certificat pour les structures et leurs périodes.
+L'hommage à John Conway passe par le Game of Life comme modèle de calcul ([GOL-01](JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb)), où Lean sert de certificat pour les structures et leurs périodes.
 
 <p align="center">
-  <a href="JeuDeLaVie/GOL-01-Regles-Vie-Lean.ipynb"><img src="assets/readme/lean-conway-gol.png" width="420" alt="Conway Game of Life : le self-replicator Gemini (Andrew Wade, 2010)."></a>
+  <a href="JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb"><img src="assets/readme/lean-conway-gol.png" width="420" alt="Conway Game of Life : le self-replicator Gemini (Andrew Wade, 2010)."></a>
 </p>
 
 ### Théorie des nœuds
@@ -134,7 +134,7 @@ Tous les notebooks incluent une **barre de navigation** en haut et en bas permet
 | 15 | [Lean-15-Lean-Grothendieck-Visuel-Python](Lean-15-Lean-Grothendieck-Visuel-Python.ipynb) · [jumeau C#](Lean-15-Lean-Grothendieck-Visuel-CSharp.ipynb) | Visite guidée visuelle des abstractions grothendieckiennes : sept figures Python autonomes (catégories et foncteurs, cribles, topologie de Grothendieck, faisceaux, Yoneda, site de Zariski, synthèse) et trois exercices sur données manipulables (fermeture d'un crible, compatibilité d'une famille de sections, critère de recouvrement par le pgcd) — aucun kernel Lean requis - See #17978 | 35 min |
 | 15b | [Lean-15b-Monodromie-Groupe-Fondamental-Lean-Python](Lean-15b-Monodromie-Groupe-Fondamental-Lean-Python.ipynb) | Monodromie et groupe fondamental — le plan épointé à l'œuvre : volet preuve de la fenêtre 7-bis, transport d'un objet algébrique le long d'une boucle autour d'une singularité ; le module `Grothendieck.Monodromie` du lac `grothendieck_lean` piloté depuis le kernel `lean4-wsl`, `sorry` compté à zéro avant lecture - See #17978 / #21307 | 45 min |
 | 16 | [Lean-16-Conway-Homme-et-Oeuvre-Lean-Python](Lean-16-Conway-Homme-et-Oeuvre-Lean-Python.ipynb) | Conway, l'homme et l'oeuvre : biographie et style singulier (le jeu comme méthode) ; panorama des grands résultats (nombres surréels, groupes de Conway & Monstrous Moonshine, réseau de Leech, polynôme de Conway, Doomsday, Look-and-Say, FRACTRAN, problème de l'Ange, Sprouts, théorème du libre arbitre) ; premières noix crackées exécutées depuis conway_lean (Doomsday, Look-and-Say, Nim, Angel, Life - 0 sorry) - Epic #1647 / #2154 | 50 min |
-| GOL-01 | [JeuDeLaVie/GOL-01-Regles-Vie-Lean](JeuDeLaVie/GOL-01-Regles-Vie-Lean.ipynb) | Hommage à John Conway : Game of Life as Computation, Doomsday, FRACTRAN, Look-and-Say, Nim, Angel - Epic #1647 | 60 min |
+| GOL-01 | [JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python](JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb) | Hommage à John Conway : Game of Life as Computation, Doomsday, FRACTRAN, Look-and-Say, Nim, Angel - Epic #1647 | 60 min |
 | GOL-02 | [JeuDeLaVie/GOL-02-Golly](JeuDeLaVie/GOL-02-Golly.ipynb) | Game of Life : les 3 piliers en images (compagnon Golly, simulation Python propre - la certification formelle vit dans GOL-03/GOL-05) - Epic #1647 | 45 min |
 | GOL-03 | [JeuDeLaVie/GOL-03-Vie-Native](JeuDeLaVie/GOL-03-Vie-Native.ipynb) | Game of Life sur **kernel Lean natif** (`lean4-wsl`) : grille, règle B3/S23, moteur `step`/`evolve`, motifs (bloc, clignoteur, planeur) et faits certifiés par `decide`/`native_decide`, sans axiome `sorry` - Epic #1647 / #3294 | 40 min |
 | 16b | [Lean-16b-Conway-FRACTRAN-Lean-Native](Lean-16b-Conway-FRACTRAN-Lean-Native.ipynb) | FRACTRAN sur **kernel Lean natif** (`lean4-wsl`) : type `Frac` (preuve `den > 0`), moteur `fracMulNat`/`fractranStep`/`fractranRun`, programmes (doubler, diviser) et le générateur de nombres premiers de Conway (14 fractions), faits certifiés par `decide` sans axiome `sorry` - Epic #1647 / #3294 | 40 min |
@@ -183,7 +183,7 @@ Tous les notebooks incluent une **barre de navigation** en haut et en bas permet
 | MIMO-01 | [MIMO-01-Descente-Budget-Lean-Python](MIMO/MIMO-01-Descente-Budget-Lean-Python.ipynb) | Le budget de descente : quand la décroissance borne le nombre de flips — l'analyse qui fonde le seuil 2·log N de la détection MIMO (#12219) | 35 min |
 | MIMO-02 | [MIMO-02-Detection-Flips-Lean-Python](MIMO/MIMO-02-Detection-Flips-Lean-Python.ipynb) | Détection MIMO par flips de coordonnées (Papailiopoulos 2026) : le seuil 2·log N — descente simulée et comptage de flips, probabilité d'échappement du bruit (Monte-Carlo vs `e^{−np}`), `#check` réels des quatre phases et du converse complet `ml_error_prob_ge_threshold` (P(erreur ML) ≥ 1 − e^{−(2·log N − log log N)}) du companion `mimo_lean` (sorry-free, lake externe SLT pour Hanson–Wright) | 45 min |
 | MIMO-03 | [MIMO-03-Converse-Native-Lean](MIMO/MIMO-03-Converse-Native-Lean.ipynb) | Compagnon **natif** (kernel `lean4-wsl`) du lac `mimo_lean` : le lac importé et exécuté dans un kernel Lean 4 réel — la frontière SLT exhibée par `#check` (ce qui est prouvé vs emprunté à `YuanheZ/lean-stat-learning-theory`), les six déclarations de `NormTails` (concentration de Lipschitz gaussienne), les seize briques du converse Hanson–Wright (dont `hanson_wright_noise` et la queue chi-carré `chisq_norm_concentration`), les treize du pont ML (`Bridge`), `#print axioms` sur les théorèmes clés — uniquement les axiomes standards, zéro `sorry` | 40 min |
-| MIMO-04 | [MIMO-04-Capstone-Digestion-Python](MIMO/MIMO-04-Capstone-Digestion-Python.ipynb) | **Capstone** de la sous-série [MIMO](MIMO/README.md), et sa sortie : les énoncés du lac exécutés à la main sur une instance réelle — les cinq faits de `Descent.lean` vérifiés un par un (le coût **entier** est ce qui rend `run_length_le_cost` vraie), le témoin d'échec `DescentFailure` exhibé sur un canal identité sans bruit (la règle stricte n'accepte aucun flip, la règle relâchée cycle de période 2), la borne de queue de `NormTails` vérifiée par Monte-Carlo sur douze couples `(M, t)`, le seuil `√(2·log(2N/ε))` dérivé du union bound, et la **surface du lac recomptée depuis les sources** — où l'organe canonique rend `56` là où les sources en portent `57`, son motif de nom s'arrêtant au premier caractère grec — kernel `python3`, 3 exercices | 35 min |
+| MIMO-04 | [MIMO-04-Capstone-Digestion-Python](MIMO/MIMO-04-Capstone-Digestion-Python.ipynb) · [jumeau C#](MIMO/MIMO-04-Capstone-Digestion-CSharp.ipynb) | **Capstone** de la sous-série [MIMO](MIMO/README.md), et sa sortie : les énoncés du lac exécutés à la main sur une instance réelle — les cinq faits de `Descent.lean` vérifiés un par un (le coût **entier** est ce qui rend `run_length_le_cost` vraie), le témoin d'échec `DescentFailure` exhibé sur un canal identité sans bruit (la règle stricte n'accepte aucun flip, la règle relâchée cycle de période 2), la borne de queue de `NormTails` vérifiée par Monte-Carlo sur douze couples `(M, t)`, le seuil `√(2·log(2N/ε))` dérivé du union bound, et la **surface du lac recomptée depuis les sources** — où l'organe canonique rend `56` là où les sources en portent `57`, son motif de nom s'arrêtant au premier caractère grec — kernel `python3`, 3 exercices | 35 min |
 | GALOIS-01 | [GALOIS-01-Probleme-Inverse-M23-Python](Galois/GALOIS-01-Probleme-Inverse-M23-Python.ipynb) | Le problème inverse de Galois refermé (arXiv:2608.08538, 9 août 2026) : M₂₃ prouvé simple d'ordre 10 200 960 **à l'écran** (`card_M23`/`simple_M23` exécutés, `#print axioms` = liste blanche), design de Witt S(4,7,23) vérifié des deux côtés (253 heptades), polynôme f₁ de degré 23 manipulé pour de vrai (empreinte, irréductibilité, discriminant 383 chiffres, Frobenius mod p) — les deux énoncés distingués : prouvé vs cité | 45 min |
 | 23 | [VERIF-02-ERC20-Invariant-Companion](VERIF/VERIF-02-ERC20-Invariant-Companion.ipynb) | L'invariant de conservation d'un jeton ERC-20 (`Σ balances = totalSupply`) : traces jouets en Python, lectures statiques des 17 déclarations du lake `erc20_lean`, propreté axiomatique par absence de `sorry`, Monte-Carlo sur la tolérance numérique (#11710) | 40 min |
 | 23b | [VERIF-03-Lean-ERC20-Native-Companion](VERIF/VERIF-03-Lean-ERC20-Native-Companion.ipynb) | Compagnon **natif** (kernel `lean4-wsl`) du lake `erc20_lean` : les 17 déclarations **résolues par le kernel** (`#check`), l'invariant et les transitions `mint`/`burn`/`transfer` **évalués** sur un état concret (`by decide`), `#print axioms` natif sur les 5 théorèmes phares, la pyramide op → trace `Reachable` → invariant type-checkée avec ses gardes (#11721) | 30 min |
@@ -275,8 +275,8 @@ La table de réallocation de la série — pour chaque carnet : chemin actuel, d
 | 4 | [Lean-04-Quantifiers-Lean](Lean-04-Quantifiers-Lean.ipynb) | 25 | 3 | **COMPLET** |
 | 5 | [Lean-05-Tactics-Lean](Lean-05-Tactics-Lean.ipynb) | 34 | 3 | **COMPLET** |
 | 6 | [Lean-06-Mathlib-Essentials-Lean](Lean-06-Mathlib-Essentials-Lean.ipynb) | 23 | 8 | **COMPLET** |
-| 7 | [Lean-07-LLM-Intégration](Lean-07-LLM-Integration-Lean-Python.ipynb) | 18 | 3 | **COMPLET** |
-| 7b | [Lean-07b-Examples-Python](Lean-07b-Examples-Python.ipynb) | 11 | 3 | **COMPLET** |
+| 7 | [Lean-07-LLM-Intégration](Lean-07-LLM-Integration-Lean-Python.ipynb) | 21 | 3 | **COMPLET** |
+| 7b | [Lean-07b-Examples-Python](Lean-07b-Examples-Python.ipynb) | 14 | 3 | **COMPLET** |
 | 8 | [Lean-08-Agentic-Proving-Python](Lean-08-Agentic-Proving-Python.ipynb) | 12 | 3 | **COMPLET** |
 | 8b | [Lean-08b-Erdos-Formal-Conjectures-Lean](Lean-08b-Erdos-Formal-Conjectures-Lean.ipynb) | 11 | 0 | **NOUVEAU** (kernel `lean4-wsl-groth16200`, Epic #13106) |
 | 9 | [Lean-09-SK-Multi-Agents-Lean-Python](Lean-09-SK-Multi-Agents-Lean-Python.ipynb) | 24 | 3 | **COMPLET** |
@@ -304,7 +304,7 @@ La table de réallocation de la série — pour chaque carnet : chemin actuel, d
 | 15 | [Lean-15-Lean-Grothendieck-Visuel-Python](Lean-15-Lean-Grothendieck-Visuel-Python.ipynb) | 17 | 3 | **NOUVEAU** (kernel `python3`) |
 | 15b | [Lean-15b-Monodromie-Groupe-Fondamental-Lean-Python](Lean-15b-Monodromie-Groupe-Fondamental-Lean-Python.ipynb) | 15 | 3 | **NOUVEAU** (kernel `python3`) |
 | 16 | [Lean-16-Conway-Homme-et-Oeuvre-Lean-Python](Lean-16-Conway-Homme-et-Oeuvre-Lean-Python.ipynb) | 16 | 3 | **NOUVEAU** (hommage) |
-| GOL-01 | [JeuDeLaVie/GOL-01-Regles-Vie-Lean](JeuDeLaVie/GOL-01-Regles-Vie-Lean.ipynb) | 20 | 4 | **NOUVEAU** (hommage) |
+| GOL-01 | [JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python](JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb) | 20 | 4 | **NOUVEAU** (hommage) |
 | GOL-02 | [JeuDeLaVie/GOL-02-Golly](JeuDeLaVie/GOL-02-Golly.ipynb) | 18 | 4 | **NOUVEAU** (hommage) |
 | GOL-03 | [JeuDeLaVie/GOL-03-Vie-Native](JeuDeLaVie/GOL-03-Vie-Native.ipynb) | 12 | 3 | **NOUVEAU** (hommage, kernel `lean4-wsl`) |
 | 16b | [Lean-16b-Conway-FRACTRAN-Lean-Native](Lean-16b-Conway-FRACTRAN-Lean-Native.ipynb) | 8 | 3 | **NOUVEAU** (kernel `lean4-wsl`) |
@@ -539,7 +539,7 @@ Lean/
 ├── Lean-15-Lean-Grothendieck-Visuel-Python.ipynb # Python kernel - visite guidée visuelle du corpus Grothendieck (7 figures, 3 exercices, sans lake)
 ├── Lean-15b-Monodromie-Groupe-Fondamental-Lean-Python.ipynb # Python kernel - monodromie et groupe fondamental (volet preuve, module Grothendieck.Monodromie du lac grothendieck_lean, 0 sorry)
 ├── Lean-16-Conway-Homme-et-Oeuvre-Lean-Python.ipynb # Python kernel - hommage Conway (l'homme et l'œuvre, noix exécutées depuis conway_lean)
-├── JeuDeLaVie/GOL-01-Regles-Vie-Lean.ipynb   # Python kernel - hommage Conway (Game of Life as Computation)
+├── JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb   # Python kernel - hommage Conway (Game of Life as Computation)
 ├── JeuDeLaVie/GOL-02-Golly.ipynb  # Python kernel - hommage Conway (Game of Life en images, compagnon Golly)
 ├── JeuDeLaVie/GOL-03-Vie-Native.ipynb  # Lean4 (WSL) kernel - Game of Life natif (grille, B3/S23, decide/native_decide, 0 sorry)
 ├── Lean-16b-Conway-FRACTRAN-Lean-Native.ipynb      # Lean4 (WSL) kernel - FRACTRAN natif (machine universelle de Conway, générateur de premiers)
@@ -602,7 +602,7 @@ Lean/
 │   ├── geometry_lean/             # Lake companion (milieu de l'hypoténuse, modules FR et jumeaux _en)
 │   └── README.md
 ├── JeuDeLaVie/                           # Sous-série Jeu de la Vie comme modèle de calcul : échelle des témoins (règle, canons, Hashlife prouvé) — réorg #20204, filière Conway de l'EPIC #1647 — [README](JeuDeLaVie/README.md)
-│   ├── GOL-01-Regles-Vie-Lean.ipynb       # La règle B3/S23 formalisée et prouvée (python3-lean)
+│   ├── GOL-01-Regles-Vie-Lean-Python.ipynb       # La règle B3/S23 formalisée et prouvée (python3-lean)
 │   ├── GOL-02-Golly.ipynb                 # Compagnon Golly : RLE et témoins réels OTCA/turingmachine/gemini (python3)
 │   ├── GOL-03-Vie-Native.ipynb            # Life calculé par le noyau Lean (lean4-wsl)
 │   ├── GOL-04-Canons.ipynb                # Le barreau 2 : des motifs qui produisent (python3)
