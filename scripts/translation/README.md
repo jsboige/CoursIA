@@ -111,7 +111,7 @@ Règles :
 - **Tout ou rien** : un fichier dont le round-trip CSV n'est pas **byte-identique** est refusé, et le refus porte sur l'ensemble — rien n'est écrit.
 - **Rien n'est deviné** : un orphelin n'est rattaché que par une preuve (renommage d'historique, ou identifiants de cellule partagés avec un **unique** carnet courant). Deux carnets se partageant ces identifiants = carnet découpé : l'orphelin est listé avec sa cause, non tranché.
 
-**État mesuré au 06/12/2026** (`origin/main` `5c935270006e`) : 36 CSV, 75 584 lignes, **4 488 lignes orphelines (5,94 %)** réparties sur **102 carnets** et 9 CSV ; après rattachement, **0 ligne orpheline**. 56 carnets sont rattachés par renommage d'historique, les autres par identifiants de cellule — les renommages de schéma (ex. `App-1-NQueens` → `App-01-NQueens-Python`) ne sont pas des renommages git, l'historique ne les voit pas.
+**État mesuré au 06/12/2026** (`origin/main` `5c935270006e`) : les CSV portent des lignes orphelines, réparties sur des carnets et sur des CSV ; **après rattachement, aucune ligne orpheline ne subsiste**. Le compte exact est tenu par l'organe lui-même (`python scripts/translation/remap_renamed_notebooks.py --base origin/main`), dont le rapport donne le détail par carnet et par CSV. Une partie des carnets est rattachée par renommage d'historique, les autres par identifiants de cellule — les renommages de schéma (ex. `App-1-NQueens` → `App-01-NQueens-Python`) ne sont pas des renommages git, l'historique ne les voit pas.
 
 Tests : `scripts/translation/tests/test_remap_renamed_notebooks.py`.
 
