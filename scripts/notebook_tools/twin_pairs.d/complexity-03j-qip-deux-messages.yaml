@@ -1,0 +1,10 @@
+- name: "Complexity-03j QIP Deux Messages"
+  family: Complexity
+  python: MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-03j-QIP-Deux-Messages-Python.ipynb
+  csharp: MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-03j-QIP-Deux-Messages-CSharp.ipynb
+  parity_level: semantic
+  known_differences:
+    - "2026-12-06 (myia-po-2026:CoursIA) : enregistrement de la paire apres audit de parite firsthand, les deux carnets lus. Le C# est un jumeau reduit, pas une copie : 31 cellules dont 12 de code cote C#, contre 55 cellules dont 19 de code cote Python. L'ecart est declare dans les carnets eux-memes, il n'est pas accidentel."
+    - "Section 2 du Python (transformation vers `CIUniform` par programme lineaire : `scipy.optimize.linprog`, fonction `tv_minimal`) : le C# ne l'execute pas. Il porte a la place le §2c « Le Lemme 3.8 — hors portee du jumeau BCL (solveur de programmation lineaire) », qui explique la frontiere et renvoie aux nombres produits par le jumeau Python. Meme frontiere au §3e pour le « meilleur prouveur possible » : la loi d'entree p* est solution d'un programme lineaire absent du BCL, le prouveur honnete — portable — est celui que le C# demontre."
+    - "Intertitres presents d'un seul cote, comptes le 2026-12-06 : 19 cote Python, 1 cote C#. Cote Python seulement : le §0 d'ouverture, deux lectures du §1 (completude parfaite ; le meilleur menteur, avec l'exercice 1 qui va avec), la section 2 entiere et sa lecture, l'exercice 2, les deux lectures du §3f, les sections 4 a 7, les quatre sections de cloture (a retenir, comprehension, pour aller plus loin, references) et les annexes C et D. Cote C# seulement : le §2c, qui declare la frontiere BCL. Les annexes A et B existent des deux cotes."
+    - "Encodage des mesures : le Python calcule avec numpy et scipy ; le C# n'utilise que la BCL (aucune directive #r), la matrice de transition y est dense (`double[,]`) la ou le Python emploie `csr_matrix`. D'ou parity_level semantic, avec la reserve de perimetre ci-dessus."

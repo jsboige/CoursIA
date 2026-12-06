@@ -8,12 +8,19 @@ is checked on the ordering helpers the gather phase uses.
 
 ``semantic_kernel`` is not installed by the scripts-tests job: when absent,
 it is replaced by stub modules, enough for the plugin to import and for the
-scripted one-shot call to run.
+scripted one-shot call to run. Those stubs exercise the plugin's logic, not
+the library: the contract with the REAL ``@kernel_function`` decorator is
+witnessed apart, in a clean subprocess, wherever the real package is
+installed (#30552 -- under Python 3.14, a ``semantic_kernel`` older than
+1.47.0 refuses the plugin's ``Optional`` annotations at import time, and the
+six one-shot tests below turn red with no CI leg able to see it).
 """
 
 import asyncio
 import importlib
 import json
+import os
+import subprocess
 import sys
 import types
 from pathlib import Path
@@ -201,3 +208,169 @@ def test_one_shot_unreadable_confidence_is_none(raw):
     result = _one_shot(reply)
     (fallacy,) = result["fallacies"]
     assert fallacy["confidence"] is None
+
+
+# -- the contract with the REAL decorator, in a clean subprocess ---------------
+#
+# In this process ``semantic_kernel`` may be a stand-in (``_StubFinder``), and
+# a stand-in accepts anything. The real decorator is only met where the real
+# package is installed, so the contract is played in a clean subprocess (the
+# pattern of ``test_nl_to_logic_plugin.py`` for its ``settings=`` contract).
+# Absent package: honest skip. Present and refusing: a failure that names the
+# installed pair, because that refusal is the seat state #30552 measured.
+
+_AVAILABILITY_PROBE = (
+    "import sys\n"
+    "import semantic_kernel\n"
+    "from importlib.metadata import PackageNotFoundError, version\n"
+    "try:\n"
+    "    sk_version = version('semantic-kernel')\n"
+    "except PackageNotFoundError:\n"
+    "    sk_version = 'version inconnue'\n"
+    "print('SK', sk_version, sys.version.split()[0])\n"
+)
+
+_REAL_SK_PROBE = """\
+import sys
+from importlib.metadata import PackageNotFoundError, version
+from unittest.mock import MagicMock
+
+from semantic_kernel.functions.kernel_function_decorator import kernel_function
+
+assert not isinstance(kernel_function, MagicMock), "stand-in, not the real decorator"
+try:
+    sk_version = version("semantic-kernel")
+except PackageNotFoundError:
+    sk_version = "version inconnue"
+python_version = sys.version.split()[0]
+
+from argumentation_lib._epita_vendor_shim import install_epita_vendor_shim
+
+install_epita_vendor_shim()
+try:
+    from argumentation_lib import _fallacy_workflow_plugin
+except Exception as exc:
+    raise SystemExit(
+        f"WITNESS_KO semantic-kernel={sk_version} python={python_version}: the real "
+        f"decorator refuses the fallacy plugin ({type(exc).__name__}: {exc}); the series "
+        "declares semantic-kernel>=1.47.0 (requirements.txt, #30552)"
+    )
+assert not isinstance(_fallacy_workflow_plugin.FallacyWorkflowPlugin, MagicMock)
+print("REAL_SK_OK", sk_version, python_version)
+"""
+
+# Negative control: a stand-in package whose decorator refuses. Every other
+# ``semantic_kernel.*`` name is served as an attribute factory, so the plugin
+# reaches its first ``@kernel_function`` -- and only that one raises.
+_REFUSING_SK_INIT = '''\
+import importlib.abc
+import importlib.machinery
+import sys
+import types
+from pathlib import Path
+from unittest.mock import MagicMock
+
+_REFUSING = "semantic_kernel.functions.kernel_function_decorator"
+
+
+class _Loader(importlib.abc.Loader):
+    def __init__(self, fullname):
+        self.fullname = fullname
+
+    def create_module(self, spec):
+        module = types.ModuleType(self.fullname)
+        module.__getattr__ = lambda name: MagicMock(name=f"{self.fullname}.{name}")
+        module.__path__ = []
+        return module
+
+    def exec_module(self, module):
+        pass
+
+
+class _Finder(importlib.abc.MetaPathFinder):
+    def find_spec(self, fullname, path=None, target=None):
+        if fullname == "semantic_kernel" or fullname.split(".")[0] != "semantic_kernel":
+            return None
+        if fullname == _REFUSING:
+            location = Path(__file__).parent / "functions" / "kernel_function_decorator.py"
+            return importlib.machinery.ModuleSpec(
+                fullname, importlib.machinery.SourceFileLoader(fullname, str(location))
+            )
+        return importlib.machinery.ModuleSpec(fullname, _Loader(fullname), is_package=True)
+
+
+sys.meta_path.insert(0, _Finder())
+'''
+
+_REFUSING_SK_DECORATOR = '''\
+def kernel_function(*args, **kwargs):
+    raise TypeError("'member_descriptor' object is not iterable")
+'''
+
+
+def _run_real_sk_probe(
+    extra_pythonpath: str | None = None,
+) -> tuple[subprocess.CompletedProcess[str], subprocess.CompletedProcess[str]]:
+    """The availability probe, then the probe itself -- two clean subprocesses."""
+    head = [str(ARGUMENT_ANALYSIS_DIR)]
+    if extra_pythonpath:
+        head.append(extra_pythonpath)
+    env = dict(os.environ)
+    env["PYTHONPATH"] = os.pathsep.join(filter(None, [*head, env.get("PYTHONPATH")]))
+    common = dict(
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        cwd=str(ARGUMENT_ANALYSIS_DIR),
+        env=env,
+    )
+    availability = subprocess.run(
+        [sys.executable, "-c", _AVAILABILITY_PROBE], timeout=120, **common
+    )
+    if availability.returncode != 0:
+        return availability, availability
+    probe = subprocess.run([sys.executable, "-c", _REAL_SK_PROBE], timeout=300, **common)
+    return availability, probe
+
+
+def test_real_semantic_kernel_decorator_accepts_the_fallacy_plugin():
+    """Against the REAL ``semantic_kernel``: the decorator accepts the plugin.
+
+    Honest skip where the package is absent -- the scripts-tests job does not
+    install it. Real failure elsewhere, naming the installed pair: on the seat
+    of #30552 (Python 3.14.3 + semantic-kernel 1.44.1) the six one-shot tests
+    above fail on a bare ``TypeError`` raised from inside the decorator.
+    """
+    availability, probe = _run_real_sk_probe()
+    if availability.returncode != 0:
+        pytest.skip(
+            "real semantic_kernel absent from this environment (probe in a clean "
+            "subprocess, outside any stand-in): the decorator's contract cannot "
+            "be checked against the real package here"
+        )
+    pair = availability.stdout.strip().removeprefix("SK ").strip()
+    tail = (probe.stdout + probe.stderr)[-3000:]
+    assert "REAL_SK_OK" in probe.stdout, (
+        f"semantic-kernel / Python [{pair}]: the real-decorator witness failed\n{tail}"
+    )
+
+
+def test_witness_fails_when_a_decorator_refuses_the_plugin(tmp_path):
+    """Negative control: a refusing decorator must make the witness fail.
+
+    Without it, a witness printing its marker whatever happened would stay
+    green on the very seat state #30552 reports.
+    """
+    refusing = tmp_path / "semantic_kernel" / "functions"
+    refusing.mkdir(parents=True)
+    (refusing.parent / "__init__.py").write_text(_REFUSING_SK_INIT, encoding="utf-8")
+    (refusing / "kernel_function_decorator.py").write_text(
+        _REFUSING_SK_DECORATOR, encoding="utf-8"
+    )
+    availability, probe = _run_real_sk_probe(extra_pythonpath=str(tmp_path))
+    assert availability.returncode == 0, (availability.stdout + availability.stderr)[-800:]
+    output = probe.stdout + probe.stderr
+    assert probe.returncode != 0
+    assert "REAL_SK_OK" not in probe.stdout
+    assert "WITNESS_KO" in output and "member_descriptor" in output, output[-2000:]

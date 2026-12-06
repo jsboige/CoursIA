@@ -301,7 +301,10 @@ ORGAN_METHOD = {
     "hidden_single": lambda s: s._hidden_single(),
     "naked_pair": lambda s: s._naked_tuple(2, "naked_pair"),
     "pointing_pair": lambda s: s._pointing_pair(),
-    "x_wing": lambda s: s._x_wing(),
+    # x_wing : la recette du noyau transcrit l'orientation LIGNE ; on la
+    # compare a la base ligne de l'organe, pas a _x_wing() qui enchaîne
+    # ligne PUIS colonne depuis #30443 (cf. docstring du test ci-dessous).
+    "x_wing": lambda s: s._x_wing_base("ligne"),
 }
 
 
@@ -335,6 +338,16 @@ def test_first_step_matches_the_organ(rule: str, subset: list[str]) -> None:
     orientations (bloc vers ligne, bloc vers colonne) la ou le noyau les joue
     comme deux recettes, ce qui change l'ordre de decouverte sans changer ce
     qui est decouvert. La comparaison y porte donc sur l'agregat.
+
+    ``x_wing`` se compare a la base LIGNE de l'organe
+    (``_x_wing_base("ligne")``), pas a ``_x_wing()`` entier : depuis #30443
+    l'organe enchaîne la base ligne PUIS la base colonne, alors que la recette
+    du noyau ne transcrit que l'orientation ligne. Comparer la recette a
+    ``_x_wing()`` ouvrirait un faux ecart des que une grille porte un X-Wing
+    colonne sans X-Wing ligne (la base ligne de l'organe rend None).
+    L'orientation colonne du noyau est portee par la recette locale
+    ``COLUMN_X_WING`` et verifiee a part
+    (``test_column_x_wing_is_sound_and_not_vacuous``).
     """
     compared = 0
     for puzzle in subset:
@@ -496,11 +509,13 @@ COLUMN_X_WING = rk.Recipe(
 def test_column_x_wing_is_sound_and_not_vacuous(subset, solutions) -> None:
     """L'orientation colonne du meme motif : saine, et elle s'applique vraiment.
 
-    L'organe n'implemente que l'orientation ligne de l'X-Wing (verifie sur
-    ``inference_trace._x_wing``) ; le noyau, lui, execute ``EQ_ALIGNED`` sur les
-    deux axes. Ce test borne la difference au corpus de test : aucun
-    ``UNSOUND``, et au moins une grille ou le motif transpose elimine quelque
-    chose -- un scellement vide ne prouverait rien.
+    La recette officielle du noyau ``x_wing`` ne transcrit que l'orientation
+    LIGNE ; l'orientation colonne est portee ici par la recette locale
+    ``COLUMN_X_WING`` (deux colonnes de meme axe, ``EQ_ALIGNED`` transpose).
+    L'organe, lui, joue les deux bases dans ``_x_wing()`` depuis #30443.
+    Ce test borne le gage au corpus de test : aucun ``UNSOUND``, et au moins
+    une grille ou le motif transpose elimine quelque chose -- un scellement
+    vide ne prouverait rien.
     """
     verdicts = rk.audit_recipe(COLUMN_X_WING, subset, solutions)
     assert [v for v in verdicts if v.status == "UNSOUND"] == []
