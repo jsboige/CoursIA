@@ -7,7 +7,7 @@ package «geometry_lean» where
 require mathlib from git
   "https://github.com/leanprover-community/mathlib4.git" @ "v4.33.0"
 
--- Lake companion de la serie Geometry (SymbolicAI/Lean/Geometry/, EPIC #18601
+-- Lake companion de la serie Geometry (SciencesCalcul/Mathematiques/Geometry/, EPIC #18601
 -- volet B) : chaque notebook Python de concept (01 figure vers equation, 02
 -- Groebner, 03 Wu, 03b Ritt) recevra un module qui formalise ce que
 -- l'algorithme Python calcule. Le lac ne remplace pas sympy : il en formalise
