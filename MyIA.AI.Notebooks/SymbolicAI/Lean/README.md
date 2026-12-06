@@ -330,7 +330,7 @@ La table de réallocation de la série — pour chaque carnet : chemin actuel, d
 | ANALYSE-04 | [ANALYSE-04-PFR-Primitives-Python](Analyse/ANALYSE-04-PFR-Primitives-Python.ipynb) | 11 | 4 | **NOUVEAU** (kernel `python3`) |
 | ANALYSE-05 | [ANALYSE-05-KLS-Lean-Python](Analyse/ANALYSE-05-KLS-Lean-Python.ipynb) | 12 | 3 | **NOUVEAU** (kernel `python3`) |
 | ANALYSE-09 | [ANALYSE-09-Tuilage-Aperiodique](Analyse/ANALYSE-09-Tuilage-Aperiodique.ipynb) | 5 | 3 | **NOUVEAU** (kernel `python3`) |
-| MIMO-01 | [MIMO-01-Descente-Budget-Lean-Python](MIMO/MIMO-01-Descente-Budget-Lean-Python.ipynb) | 9 | 4 | **NOUVEAU** (#12219) |
+| MIMO-01 | [MIMO-01-Descente-Budget-Lean-Python](MIMO/MIMO-01-Descente-Budget-Lean-Python.ipynb) | 9 | 4 | **NOUVEAU** |
 | MIMO-02 | [MIMO-02-Detection-Flips-Lean-Python](MIMO/MIMO-02-Detection-Flips-Lean-Python.ipynb) | 13 | 4 | **NOUVEAU** |
 | MIMO-03 | [MIMO-03-Converse-Native-Lean](MIMO/MIMO-03-Converse-Native-Lean.ipynb) | 16 | 0 | **NOUVEAU** (kernel `lean4-wsl`) |
 | MIMO-04 | [MIMO-04-Capstone-Digestion-Python](MIMO/MIMO-04-Capstone-Digestion-Python.ipynb) | 9 | 3 | **NOUVEAU** (kernel python3, capstone de la sous-série #17545) |
