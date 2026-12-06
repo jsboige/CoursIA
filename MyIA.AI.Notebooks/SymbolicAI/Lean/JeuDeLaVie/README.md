@@ -20,7 +20,7 @@ prouvée en Lean — en gardant chaque barreau exécutable : un carnet, un moteu
 
 | # | Notebook | Ce qu'on y apprend | Outil |
 |---|----------|----------------|-------|
-| GOL-01 | [GOL-01-Regles-Vie-Lean](GOL-01-Regles-Vie-Lean.ipynb) | La règle B3/S23 comme fonction de la grille, puis sa preuve en Lean — la source unique de vérité de la sous-série | `python3-lean` |
+| GOL-01 | [GOL-01-Regles-Vie-Lean-Python](GOL-01-Regles-Vie-Lean-Python.ipynb) | La règle B3/S23 comme fonction de la grille, puis sa preuve en Lean — la source unique de vérité de la sous-série | `python3-lean` |
 | GOL-02 | [GOL-02-Golly](GOL-02-Golly.ipynb) | Les trois piliers de Conway en images : formats RLE et explorations, avec Golly comme compagnon (HashLife présenté, non exécuté) | `python3` + Golly |
 | GOL-03 | [GOL-03-Vie-Native](GOL-03-Vie-Native.ipynb) | Le Jeu de la Vie **calculé par le noyau Lean** : représentation de la grille, règle, moteur d'évolution, configurations stables et oscillateurs | `lean4-wsl` |
 | GOL-04 | [GOL-04-Canons](GOL-04-Canons.ipynb) | Reconnaître un motif par sa période et son transitoire, puis le générer par recherche bornée — le canon comme témoin vérifié | `python3` |

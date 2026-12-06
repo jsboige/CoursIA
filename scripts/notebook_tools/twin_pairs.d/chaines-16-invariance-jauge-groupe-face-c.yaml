@@ -1,0 +1,8 @@
+- name: "Chaines-16-Invariance-Jauge-Groupe-Face C#"
+  family: SciencesCalcul/Physique/Chaines
+  python: MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-16-Invariance-Jauge-Groupe-Face-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-16-Invariance-Jauge-Groupe-Face-CSharp.ipynb
+  parity_level: semantic
+  known_differences:
+    - "Enregistrement de livraison (myia-po-2028:CoursIA, harnais nb_coder stages 0-5) : portage C# de Chaines-16-Invariance-Jauge-Groupe-Face-Python.ipynb. Execution reelle sur kernel .net-csharp : 14 cellules, 0 erreur. Verification independente : approve. Premiere attestation ecrite par l'integration de livraison (check_twin_parity --update), en DERNIERE operation (cf #8957). Parite semantic : portage ecrit a la main des deux cotes, sans moteur externe nommable (le niveau natif des deux cotes en exige un par cote). Aucun verdict de pont porte : jugement de premiere main, laisse a la review."
+    - "2026-12-03 (myia-po-2028:CoursIA, #30188) : cote C# seul, markdown seul (1 cellule, cell[38], la conclusion) -- le titre « Note de parite » y devient un bloc citation « > **Note de parite.** ... », forme du jumeau de la meme sous-serie (Chaines-14-P-C-T-Et-CPT-CSharp, cell[28]) et de 23 carnets de main ; l'organe MD hierarchy (classe HINT-AS-HEADING, bloquante depuis #22012) lisait ce titre comme un indice rendu en titre, et sur un carnet neuf le delta +1 faisait echouer Always-on guards (fast-lane, exit 4). Texte inchange, aucune cellule de code touchee, aucune re-execution due. Re-baseline declaree par l'attestation 0002 ; organe apres correction : census 0/1 et « +0 across 0 notebook(s) » en mode diff."

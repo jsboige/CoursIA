@@ -1,0 +1,429 @@
+# Conformité différentielle de Chaines-01-Axiome-Intrication-Constante-Structure-Fine (portage Rust, lot #27131).
+#
+# Les trois carnets ont la MÊME structure de cellules (38 cellules, 12 code aux
+# memes indices 1, 4, 7, 10, 13, 16, 18, 20, 23, 29, 31, 33) : la correspondance
+# se fait par index de cellule (toutes cellules confondues).
+#
+# Côté Rust : kernel `rust` (evcxr), crates `nalgebra` (la seule diagonalisation),
+# `num-complex` (arithmétique complexe), `bigdecimal` (décimale à 60 chiffres),
+# `plotters` (rendu de la figure 3), plus la crate pédagogique partagée
+# `myia_nb` (affichage `True`/`False`).
+#
+# Mesures :
+#  - une mesure de texte par cellule, ÉGALITÉ STRICTE entre Python et Rust
+#    (les 10 cellules de mesure sont identiques octet pour octet, vérifié sur
+#    les sorties committées des deux carnets) ;
+#  - le côté C# est déclaré ABSENT sur ces mesures : le jumeau C# ajoute à
+#    chaque cellule de mesure ses propres lignes de contrôle (« exige …
+#    : CONFORME »), son eigen-solveur et son arithmétique exacte : l'écart est
+#    mesuré et cité dans le motif d'absence ;
+#  - des mesures CIBLÉES à trois côtés, là où les trois carnets impriment la
+#    MÊME grandeur (les comptes 169/172, les secteurs 79/48/42/3, N = 31104,
+#    l'inverse à 60 chiffres, les quatre écarts en sigma, la tension Rb/Cs,
+#    le candidat α⁻¹) : c'est là que le contrôle à trois côtés est possible.
+#
+# Deux écarts de RENDU sont déclarés, jamais masqués :
+#  - cellule 1 : la bannière d'outils est spécifique à chaque portage (versions
+#    numpy/matplotlib côté Python, version .NET côté C#, crates listées côté
+#    Rust) — versions identiques impossibles par construction ;
+#  - cellule 23 : matplotlib rend une Figure (`text/plain` = « <Figure size
+#    900x460 with 1 Axes> »), plotters rend un SVG (`image/svg+xml`, sans
+#    `text/plain`) — le REPR du rendu diffère, les DONNÉES du rendu (les quatre
+#    mesures et la verticale du candidat) sont comparées par les mesures
+#    ciblées de la cellule 23.
+- name: "Chaines-01-Axiome-Intrication-Constante-Structure-Fine"
+  family: "SciencesCalcul/Physique/Chaines"
+  python: MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-01-Axiome-Intrication-Constante-Structure-Fine-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-01-Axiome-Intrication-Constante-Structure-Fine-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-01-Axiome-Intrication-Constante-Structure-Fine-Rust.ipynb
+  measures:
+    - id: c1_text
+      description: "Bannière d'outils de la cellule 1 : écart de rendu assumé (versions spécifiques à chaque portage)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 1
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          absent: "La cellule Rust 1 ne peut pas imprimer le texte Python (versions numpy 2.5.4 / matplotlib 3.10.8) : elle annonce les crates du portage (« Rust + evcxr : nalgebra 0.33.3, num-complex 0.4, bigdecimal 0.4, plotters 0.3 »). Écart de bannière mesuré, côté déclaré absent ; les cellules de mesure (4 à 33) portent la comparaison stricte."
+        csharp:
+          absent: "La cellule C# 1 imprime la version .NET (10.0.15) et l'arithmétique exacte (System.Numerics.BigInteger) au lieu des versions numpy/matplotlib : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c4_text
+      description: "Sortie de la cellule 4 (état maximalement intriqué, trace et valeurs propres de la réduite), texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 4
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 4 ajoute 9 lignes de contrôle (solveur de valeurs propres sur trois spectres : « exige solveur de valeurs propres : spectre {-1, 1, 1} retrouve, valeur propre double comprise (tolerance 1e-12) : CONFORME » en première) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c7_text
+      description: "Sortie de la cellule 7 (neuf types de lien, plafond de lisibilité), texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 7
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 7 ajoute 4 lignes de contrôle (« exige neuf types de lien (a, b), a et b dans 2..4 : CONFORME » en première) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c10_text
+      description: "Sortie de la cellule 10 (action de Q sur le ket de paire, témoin négatif des blocs pleins, Q = 6 i Y), texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 10
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 10 ajoute 13 lignes de contrôle et de rejeu (« exige (2,2) : Q |w> = i(b-a) |w>, residu nul (rejeu flottant, tolerance 1e-9) : CONFORME » en première) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c13_text
+      description: "Sortie de la cellule 13 (dimension du relevé, N = 31104, lettres par slot), texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 13
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 13 ajoute 3 lignes de contrôle (« exige lien non lu = (3^2 - 1)(2^2 - 1) = 24 ; lien lu = (3 * 2)^2 = 36 : CONFORME » en première) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c16_text
+      description: "Sortie de la cellule 16 (169 produits énumérés, 172 enregistrements), texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 16
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 16 énumère les 172 enregistrements à partir d'une table SAISIE (empreinte de transcription 903342103) et ajoute 6 lignes (« par construction : fixe 11, impair 79, pair 79, commutateur 3 » en première) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c18_text
+      description: "Sortie de la cellule 18 (secteurs et coefficients par poids), texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 18
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 18 ajoute 5 lignes de contrôle (« exige chaque enregistrement est un vecteur propre de l'echange (parite +1 ou -1) : CONFORME » en première) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c20_text
+      description: "Sortie de la cellule 20 (forme fermée à 60 chiffres, candidat et inverse), texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 20
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 20 ajoute 8 lignes (plancher d'échelle fixe sur sqrt(2), sqrt(3), sqrt(6) à 10^-72) et diffère au 60e chiffre de alpha_cand (« …85661402 » côté C#, « …85661404 » côté Python, écart 2e-62) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c29_text
+      description: "Sortie de la cellule 29 (exercice 1), texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 29
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 29
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          cell: 29
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c31_text
+      description: "Sortie de la cellule 31 (exercice 2), texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 31
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 31
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          cell: 31
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c33_text
+      description: "Sortie de la cellule 33 (exercice 3), texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 33
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 33
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          cell: 33
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c13_N
+      description: "« N = 24 * 36 * 36 = » de la cellule 13, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "N = 24 \\* 36 \\* 36 = (\\d+)"
+          transform: text
+        rust:
+          cell: 13
+          pattern: "N = 24 \\* 36 \\* 36 = (\\d+)"
+          transform: text
+        csharp:
+          cell: 13
+          pattern: "N = 24 \\* 36 \\* 36 = (\\d+)"
+          transform: text
+    - id: c13_slots
+      description: "Nombre de lettres par slot de la cellule 13, même séquence sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "slots \\(nb de lettres\\).*-> (\\[[^\\]]*\\])"
+          transform: text
+        rust:
+          cell: 13
+          pattern: "slots \\(nb de lettres\\).*-> (\\[[^\\]]*\\])"
+          transform: text
+        csharp:
+          cell: 13
+          pattern: "slots \\(nb de lettres\\).*-> (\\[[^\\]]*\\])"
+          transform: text
+    - id: c16_produits
+      description: "Nombre de produits énumérés de la cellule 16, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "produits enumeres : (\\d+)"
+          transform: text
+        rust:
+          cell: 16
+          pattern: "produits enumeres : (\\d+)"
+          transform: text
+        csharp:
+          cell: 16
+          pattern: "produits enumeres : (\\d+)"
+          transform: text
+    - id: c16_enregistrements
+      description: "Nombre total d'enregistrements de la cellule 16, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "enregistrements totaux : (\\d+)"
+          transform: text
+        rust:
+          cell: 16
+          pattern: "enregistrements totaux : (\\d+)"
+          transform: text
+        csharp:
+          cell: 16
+          pattern: "enregistrements totaux : (\\d+)"
+          transform: text
+    - id: c18_secteurs
+      description: "Table des secteurs (X, Y) de la cellule 18, même table sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "secteurs \\(X, Y\\) -> nombre : (\\{[^}]*\\})"
+          transform: text
+        rust:
+          cell: 18
+          pattern: "secteurs \\(X, Y\\) -> nombre : (\\{[^}]*\\})"
+          transform: text
+        csharp:
+          cell: 18
+          pattern: "secteurs \\(X, Y\\) -> nombre : (\\{[^}]*\\})"
+          transform: text
+    - id: c18_coeffs
+      description: "Coefficients par poids k de la cellule 18, même table sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "coefficients par poids  k -> nombre : (\\{[^}]*\\})"
+          transform: text
+        rust:
+          cell: 18
+          pattern: "coefficients par poids  k -> nombre : (\\{[^}]*\\})"
+          transform: text
+        csharp:
+          cell: 18
+          pattern: "coefficients par poids  k -> nombre : (\\{[^}]*\\})"
+          transform: text
+    - id: c20_inverse
+      description: "Inverse du candidat α⁻¹ à 60 chiffres de la cellule 20, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "inverse      = ([0-9]+)"
+          transform: text
+        rust:
+          cell: 20
+          pattern: "inverse      = ([0-9]+)"
+          transform: text
+        csharp:
+          cell: 20
+          pattern: "inverse      = ([0-9]+)"
+          transform: text
+    - id: c23_candidat
+      description: "Candidat α⁻¹ de la cellule 23, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: "candidat : alpha\\^-1 = ([0-9]+)"
+          transform: text
+        rust:
+          cell: 23
+          pattern: "candidat : alpha\\^-1 = ([0-9]+)"
+          transform: text
+        csharp:
+          cell: 23
+          pattern: "candidat : alpha\\^-1 = ([0-9]+)"
+          transform: text
+    - id: c23_sigma_moment
+      description: "Écart en sigma du moment magnétique électronique (Fan 2023), même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: "Moment magnetique electron \\(Fan 2023\\).*ecart = ([+-][0-9.]+) sigma"
+          transform: text
+        rust:
+          cell: 23
+          pattern: "Moment magnetique electron \\(Fan 2023\\).*ecart = ([+-][0-9.]+) sigma"
+          transform: text
+        csharp:
+          cell: 23
+          pattern: "Moment magnetique electron \\(Fan 2023\\).*ecart = ([+-][0-9.]+) sigma"
+          transform: text
+    - id: c23_sigma_rb
+      description: "Écart en sigma du recul Rb (Morel 2020), même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: "Recul Rb \\(Morel 2020\\).*ecart = ([+-][0-9.]+) sigma"
+          transform: text
+        rust:
+          cell: 23
+          pattern: "Recul Rb \\(Morel 2020\\).*ecart = ([+-][0-9.]+) sigma"
+          transform: text
+        csharp:
+          cell: 23
+          pattern: "Recul Rb \\(Morel 2020\\).*ecart = ([+-][0-9.]+) sigma"
+          transform: text
+    - id: c23_sigma_cs
+      description: "Écart en sigma du recul Cs (Parker 2018), même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: "Recul Cs \\(Parker 2018\\).*ecart = ([+-][0-9.]+) sigma"
+          transform: text
+        rust:
+          cell: 23
+          pattern: "Recul Cs \\(Parker 2018\\).*ecart = ([+-][0-9.]+) sigma"
+          transform: text
+        csharp:
+          cell: 23
+          pattern: "Recul Cs \\(Parker 2018\\).*ecart = ([+-][0-9.]+) sigma"
+          transform: text
+    - id: c23_sigma_codata
+      description: "Écart en sigma de CODATA 2022, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: "CODATA 2022.*ecart = ([+-][0-9.]+) sigma"
+          transform: text
+        rust:
+          cell: 23
+          pattern: "CODATA 2022.*ecart = ([+-][0-9.]+) sigma"
+          transform: text
+        csharp:
+          cell: 23
+          pattern: "CODATA 2022.*ecart = ([+-][0-9.]+) sigma"
+          transform: text
+    - id: c23_tension
+      description: "Tension Rb/Cs de la cellule 23, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: "tension Rb/Cs preexistante : ([0-9.]+) sigma"
+          transform: text
+        rust:
+          cell: 23
+          pattern: "tension Rb/Cs preexistante : ([0-9.]+) sigma"
+          transform: text
+        csharp:
+          cell: 23
+          pattern: "tension Rb/Cs preexistante : ([0-9.]+) sigma"
+          transform: text
