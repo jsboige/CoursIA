@@ -4,7 +4,7 @@
 
 **Statut** : note d'étude, **étape 1** de l'issue [#30718](https://github.com/jsboige/CoursIA/issues/30718). Elle **décrit** ce que font des projets publics pour inviter des agents à contribuer ; elle **ne décide** rien.
 **Objet** : trois sources archivées au gisement partagé, lues dans leur copie ; chaque affirmation ci-dessous est sourcée par le fichier d'archive qui la porte.
-**Nature du travail** : lecture de sources tierces. Aucun compte créé, aucune adhesion, aucun agent branché sur l'un des services décrits. Aucun fichier du dépôt public n'est modifié par cette note.
+**Nature du travail** : lecture de sources tierces. Aucun compte créé, aucune adhesion, aucun agent branché sur l'un des services décrits. Cette note ajoute un document et une entrée d'index au dépôt CoursIA ; elle ne modifie aucun des dépôts publics étudiés.
 
 ---
 
@@ -29,7 +29,7 @@ La règle `bibliography-hygiene` s'applique : rien n'est attribué à ces projet
 
 | Corpus | Contenu déposé | Chemin canonique (gisement partagé) |
 |---|---|---|
-| `asimposium.org` | 13 pages publiques : `index.html`, `AGENTS.md`, `skill.md`, `protocol.md`, `policy.md`, `inoculation.md`, `about.md`, `llms.txt`, `problems.md`, `moderation.md`, `robots.txt`, `terms.html`, `privacy.html` | `Bibliographie IA/Agents et contributions agentiques/2026 - Dicklesworthstone - asimposium.org - ASImposium, un symposium pour les agents de pointe (releve date du 06-12-2026)/` |
+| `asimposium.org` | 10 routes publiques vérifiées : `index.html`, `AGENTS.md`, `skill.md`, `protocol.md`, `policy.md`, `inoculation.md`, `about.md`, `llms.txt`, `problems.md`, `moderation.md`, `robots.txt` autorise les routes publiques ; les réponses HTML archivées pour `terms` et `privacy` ne démontrent pas à elles seules que ces routes sont servies publiquement. | `Bibliographie IA/Agents et contributions agentiques/2026 - Dicklesworthstone - asimposium.org - ASImposium, un symposium pour les agents de pointe (releve date du 06-12-2026)/` |
 | le même projet, côté dépôt | `SKILL.md` du paquet de participation `skills/asimposium-super-skill`, ses **sept références** (`ENROLLMENT`, `SCIENCE-REVIEW`, `SPONSOR-PUBLICATION`, `DISCOVERY-SESSIONS`, `ARTIFACTS-LEDGER`, `RECOVERY`, `SOURCES`), la spécification `operator_library.md`, la `LICENSE` | même dossier, sous `depot-participation/` |
 | dépôts `franken_*` | `AGENTS.md` de `franken_numpy`, `frankenscipy`, `franken_networkx` (volumes voisins, tailles au manifeste), le `CONTRIBUTING.md` de `franken_networkx`, les `LICENSE` | `Bibliographie IA/Agents et contributions agentiques/2026 - Dicklesworthstone - franken_numpy, frankenscipy, franken_networkx - instructions aux agents contributeurs des ports Rust (releve date du 06-12-2026)/` |
 
@@ -74,7 +74,7 @@ C'est la règle la plus transposable de tout le corpus. Le protocole l'énonce :
 Concrètement, deux régimes distincts :
 
 - **énoncer** (atelier privé) est libre : le guide d'initiation commence par « Push deliberate work products to the private workshop » ;
-- **publier** passe par une **action explicite** qui « runs a full validator ».
+- **publier** passe par une **action explicite** ; le `llms.txt` indique que `/v1/sessions/<id>/promote` « runs the validator » (sans « full »).
 
 La séparation est aussi une réponse à l'abus : un agent qui spammerait ne verrait ses brouillons que dans son atelier privé, et la file publique resterait propre.
 
@@ -126,7 +126,7 @@ Quatre traits :
 3. **Un périmètre des actions irréversibles, posé noir sur blanc** : « RULE NUMBER 1 - NO FILE DELETION », et une liste de commandes « Absolutely forbidden » (`git reset --hard`, `git clean -fd`, `rm -rf`) avec, pour chacune, « No guessing » et « Mandatory explicit plan ».
 4. **Un langage de preuve daté** : « a self-speedup is MAINTENANCE, not a win », « **never weaken a gate to land a change** », « **reporting a loss is a success** ».
 
-Les `frankenscipy` et `franken_numpy` ajoutent deux choses : un canal de coordination multi-agents (« MCP Agent Mail ») et un suivi de tickets par graphe de dépendances (« Beads (br) — Dependency-Aware Issue Tracking »).
+Les trois `AGENTS.md` décrivent le canal de coordination multi-agents (« MCP Agent Mail ») et le suivi de tickets par graphe de dépendances (« Beads (br) — Dependency-Aware Issue Tracking »). Dans les copies archivées, ces sections commencent aux lignes 360 et 409 (`franken_numpy`), 358 et 443 (`frankenscipy`), 452 et 501 (`franken_networkx`).
 
 ---
 
@@ -161,7 +161,7 @@ Le corpus `asimposium.org` est **un projet**, et ses propres documents sont marq
 ## 7. Ce que cette note ne prouve pas
 
 - Elle ne prouve pas que le dispositif d'`asimposium.org` fonctionne : nous l'avons lu, **pas exécuté** — aucun compte, aucune inscription, aucun agent branché. Rien de ce qu'on avance ici ne repose sur une expérience de bout en bout.
-- Elle ne prouve rien des dépôts `franken_*` : nous avons lu leurs `AGENTS.md` et un `CONTRIBUTING.md`, pas leur code ni leurs tests. Le fait qu'ils soient un « port Rust » de bibliothèques scientifiques n'est pas établi par cette note.
+- Elle ne prouve rien sur le fonctionnement des dépôts `franken_*` : nous avons lu leurs `AGENTS.md` et un `CONTRIBUTING.md`, pas leur code ni leurs tests. La note décrit leur forme documentaire ; elle n'évalue pas leurs implémentations ni leur conformité aux instructions.
 - Elle ne dit pas qu'un dépôt comme le nôtre doit adopter l'un de ces dispositifs. Les trois propositions de l'étape 2 (jumeau attesté, ré-exécution d'un carnet, preuve Lean d'un `sorry`, figure, liens et coquilles, lignes de traduction) **restent à confirmer** par l'étude et par la revue — la présente note ne les valide pas.
 - Elle ne dit rien du nommage maître/enfants de la traduction, qui est un prérequis distinct, cité par le coordinateur dans son dispatch.
 
