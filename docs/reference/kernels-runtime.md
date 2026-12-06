@@ -500,10 +500,10 @@ Le relevé complet #24883 de ce siège manque encore (voir « Sièges restants �
 
 | Kernelspec | Python | numpy | Paquets mesurés | Executable | Carnets servis |
 |---|---|---|---|---|---|
-| `arviz110` | 3.12.14 | 2.5.3 | arviz 1.1.0, pymc 6.3.1, matplotlib 3.9.4, scipy 1.18.1 | `%USERPROFILE%\miniconda3\envs\pymc-arviz11\python.exe` | DecPyMC-07, 07b, 07c |
+| `arviz110` | 3.13.13 | 2.5.5 | arviz 1.1.0, pymc 6.3.1, matplotlib 3.10.9, scipy 1.18.1 | `D:\Dev\venv-arviz110-py313\Scripts\python.exe` | DecPyMC-07, 07b, 07c |
 | `ml313-cuda` | 3.13.13 | 2.3.4 | torch 2.11.0+cu128, CUDA sur RTX 3080 Ti | `%LOCALAPPDATA%\Programs\Python\Python313\python.exe` | ICT-38-SLens-SelfLocation |
 
-Les deux noyaux ont produit les sorties committées de ces carnets le 2026-12-06 (ré-exécution Papermill 2.7.0, `--cwd` du dossier du carnet ; ICT-38 rend `device : cuda`). Le nom `arviz110` désigne l'arviz 1.1.0 et ne dit pas le Python, comme `py313gpu` sur po-2027 ne dit pas le venv ; c'est pourquoi la rangée publie le tuple mesuré, jamais le nom seul.
+Les deux noyaux ont produit les sorties committées de ces carnets le 2026-12-06 (ré-exécution Papermill 2.7.0, `--cwd` du dossier du carnet ; ICT-38 rend `device : cuda`). Le nom `arviz110` désigne l'arviz 1.1.0 et ne dit pas le Python, comme `py313gpu` sur po-2027 ne dit pas le venv ; c'est pourquoi la rangée publie le tuple mesuré, jamais le nom seul. Le venv Python 3.13 a été choisi pour cette raison : les trois carnets déclaraient déjà 3.13 avant la publication, et les ré-exécuter sur un interpréteur 3.12 aurait été un changement de majeur.mineur, que la garde de dérive de noyau (`check_kernel_drift.py`) refuse — à juste titre, puisque `repr()` des flottants peut alors changer.
 
 ### Ce que les cinq rangées mesurées établissent
 
