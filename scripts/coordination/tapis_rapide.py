@@ -29,19 +29,23 @@ from coordination import (frozen_campaigns, gh_bulk, gh_recherche, tapis_accepta
                          tapis_service, tapis_voie_leger)
 from coordination.tapis_etat_issue import Etat  # noqa: F401  (re-export : une seule adresse)
 from coordination.tapis_marqueurs import (
-    _FENCE_RE, _INFO_LIVRE_RE, _MARQUEUR_RE, VISITE, Evt, _age, _dt, _iso, _rouverte,
+    _FENCE_RE, _INFO_LIVRE_RE, _MARQUEUR_RE, Evt, _age, _dt, _iso, _rouverte,
     claims_ouverts, evenements, lane_de_pr)
 from coordination.tapis_hors_flotte import ecart_hors_flotte
 from coordination.tapis_labels import ecart_label
 from coordination.tapis_service import texte  # sortie texte, aussi lue par les tests
 from coordination.tapis_visites import evenements_info
+# Le predicat du plafond hebdomadaire des EPICs (#30488) : le MEME module que
+# le controle de claim appelle (`scripts/coordination/plafond_epic.py`), dans
+# la forme d'import que la fermeture statique voit -- une seule regle.
+from coordination import plafond_epic
 
 # Part au plus des conteneurs (EPIC, parapluie) : la lane recoit des grains, pas des Epics ;
 # ils completent la liste apres les grains, avec leur procedure --paths (#26926).
 PART_CONTENEURS = 0.25
 CLAIM_VIVANT_H = 48  # au-dela, un claim est tenu pour abandonne (meme borne que l'organe)
 # Plafond EPIC (#22500) : meme fenetre que l'organe check_lane_claim.py epic_visit_cap.
-PLAFOND_EPIC_J = 7
+PLAFOND_EPIC_J = plafond_epic.PLAFOND_EPIC_J
 PROFONDEUR_FAMILLE = 5
 LABEL_CONSOLIDATION = "consolidation"
 # Les labels d'un conteneur declare vivent dans `tapis_nature` (regle
@@ -151,28 +155,22 @@ def _couverte(n: int, lane: str, prs_par_issue: dict[int, list[dict]]) -> str | 
 def _plafond(e: Etat, evts: list[Evt], naissances: list[tuple[int, str | None]],
              lane: str, maintenant: datetime) -> str | None:
     """Plafond hebdo des conteneurs hors consolidation (#22500 point 3) : le
-    tapis ne sert pas un EPIC que le gate L898 refuserait. Une visite = un
-    marqueur d'une AUTRE lane (#25443) ou la creation d'une fille ouverte.
+    tapis ne sert pas un EPIC que le gate L898 refuserait.
 
-    **Effet declare** (#27590, revue du 21/11) : l'ensemble lu ici est
-    `VISITE` -- une **lecture** d'une autre lane (`VISITE-INFO`) y compte donc
-    aussi. Un conteneur recemment regarde par une autre lane est un
-    conteneur chaud : l'ecarter pendant la fenetre du plafond est le meme
-    geste que l'ecarter pour un claim vivant. Ce comportement est couvert par
-    un test (`test_un_info_visite_ecarte_le_conteneur_chaud`).
+    Le predicat ET le rapport sont dans `scripts/coordination/plafond_epic.py` -- le module
+    que le controle de claim appelle aussi (#30488) : une visite passee et
+    close de la lane qui tire arme le plafond, comme celle d'une autre lane
+    (#25443 tranche 2). Le tapis lisait la tranche 1 -- « une visite par
+    semaine et par AUTRE lane » -- et servait donc un EPIC que le controle
+    refusait (mesure : #14407, tirage du 2026-12-04).
     """
     if not e.conteneur or e.consolidation:
         return None
-    limite = maintenant - timedelta(days=PLAFOND_EPIC_J)
-    visites = [(ev.quand, f"visite de {ev.lane}") for ev in evts if ev.marque in VISITE
-               and ev.lane and ev.lane != lane and ev.quand > limite]
-    visites += [(d, f"sous-issue #{n} creee") for n, cree in naissances
-                if (d := _dt(cree)) and d > limite]
-    if not visites:
-        return None
-    quand, quoi = max(visites)
-    age = round((maintenant - quand).total_seconds() / 86400, 1)
-    return f"plafond EPIC (#22500) : {quoi} il y a {age} j (< {PLAFOND_EPIC_J} j)"
+    visites = [plafond_epic.Visite(ev.quand, ev.marque, ev.lane)
+               for ev in evts if ev.lane]
+    filles = [(d, f"sous-issue #{n} creee") for n, cree in naissances
+              if (d := _dt(cree))]
+    return plafond_epic.motif(visites, filles, lane, maintenant)
 
 
 def _reclamee(e: Etat, evts: list[Evt], lane: str, maintenant: datetime) -> None:
