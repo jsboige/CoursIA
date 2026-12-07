@@ -1,0 +1,13 @@
+date: '2026-12-07'
+by: myia-po-2028:claudish
+python_sha: bfc027f34b0b5a582fe22e67fdaaeb24fe4171da
+csharp_sha: 1631cc73d614e65747b73e501388b26f1495d630
+content_python_sha: d13a16d3836b016f802a324dda45bdc867ac905cf90f3c674637959d3a5090a9
+content_csharp_sha: 5817678e9638f038af193b83645c676b6afd23722f4e0f61f17ddea5d0a89eb4
+reason: 'PR #31012 (#30801) : demotion HINT-AS-HEADING -> gras, garde CI scan_md_hierarchy
+  bloquante -- une seule cellule markdown du jumeau C# (indice 23, Note de parite
+  : titre et ligne vide remplaces par une mention en gras en tete du paragrapme),
+  cote C# seul. Mesure par la lane myia-po-2028:claudish (agent, diff mesure -- pas
+  une lecture humaine integrale) -- 1 ligne inseree, 3 supprimees ; les 9 cellules
+  de code, leurs 74 sorties, les metadonnees et le jumeau Python sont inchanges.'
+audit_kind: manual
