@@ -110,7 +110,7 @@ Documentation vivante, active et liée depuis CLAUDE.md / `.claude/rules/`.
 | [reference/variation-protocol-detail.md](reference/variation-protocol-detail.md) | Protocole de variation — détail, justifications mesurées, incidents fondateurs |
 | [reference/subagent-launch-detail.md](reference/subagent-launch-detail.md) | Lancement des sous-agents — détail : mesure (713 appels, refus d'isolation), conduite après un refus, plafond de 20, et ce qui relève de la machine. Détail de `.claude/rules/model-delegation.md` (points 8-9) |
 | [reference/github-access-policy.md](reference/github-access-policy.md) | Politique d'accès GitHub — arbre des usages, quotas et révocation (#27124, proposition) |
-| [reference/derived-pages-cron.md](reference/derived-pages-cron.md) | Pages à propriétaire — régénération sur `main` : le cron `derived-pages-cron` remet le census Pyodide et les pages Lean dérivées au canonique (voie 2 de #28841, la voie 1 étant le ratchet base/tête de `scripts/ci/freshness_attribution.py`) ; modèle de livraison par PR de longue durée, piège du clone tronqué, invariants gardés par `scripts/tests/test_derived_pages_cron_workflow.py` |
+| [reference/derived-pages-cron.md](reference/derived-pages-cron.md) | Pages à propriétaire — régénération sur `main` : le cron `derived-pages-cron` remet le census Pyodide et les pages Lean dérivées au canonique (voie 2 de #28841, la voie 1 étant le ratchet base/tête de `scripts/ci/freshness_attribution.py`) ; modèle de livraison par PR de longue durée, piège du clone tronqué, invariants gardés par `scripts/tests/test_derived_pages_cron_workflow.py`, et les deux détecteurs *advisory* (census Pyodide, pages Lean depuis #30822) garantis chacun par son témoin de câblage |
 
 ### Outils & méthodologie (docs/reference/)
 
@@ -146,6 +146,7 @@ Documentation vivante, active et liée depuis CLAUDE.md / `.claude/rules/`.
 | [reference/lean-theorem-duplicates.md](reference/lean-theorem-duplicates.md) | Théorèmes Lean prouvés **deux fois** dans des lacs différents — paires de déclarations dont les noms se recouvrent et dont les docstrings décrivent le même résultat. Régénérée par `scripts/lean/lean_theorem_duplicates.py`, `--check` rend 1 quand page et arbre divergent. Contrôle positif : les paires Arrow et Sen. See #24183 (T0) |
 | [reference/cited-paths-scanner.md](reference/cited-paths-scanner.md) | Scanner des **jetons de chemin cités** hors lien markdown (tranche T3 de #26793) : cellules de carnet, commentaires, prose — l'ancrage (chemin explicite vs échelle des ancêtres), les six familles d'exclusion nommées, le reliquat mesuré (451 jetons) que T4 traitera en lots, la baseline et le contrôle positif qui mord ; organe : `scripts/ci/check_cited_paths.py` |
 
+| [reference/prune_worktree_decision.md](reference/prune_worktree_decision.md) | Carte des décisions de la purge des worktrees (tranche T7 de #26364) : les dix phases de `main()` et ce que chacune rend, les décisions extraites dans `scripts/ci/prune_worktree_decision.py` (ordre de traitement, borne `--max-removals`, motifs de refus, frontière refus/panne, compte des événements, forme du rapport), et ce qui n'a pas bougé -- le contrat de la CLI de `scripts/ci/prune_merged_worktrees.py` est inchangé |
 ## GenAI (docs/genai/)
 
 Documentation détaillée de l'infrastructure GenAI (ComfyUI, Docker, modèles locaux).
