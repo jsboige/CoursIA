@@ -154,6 +154,64 @@ def test_mint_series_scope_and_exclude(tmp_path):
     assert count == 0
 
 
+def test_mint_series_accepts_repo_root_prefix(tmp_path):
+    # Le piège du remède : la forme racine-du-depot (celle que la garde imprime)
+    # doit etre acceptee, pas lu comme « 0 carnet ».
+    s1 = tmp_path / "MyIA.AI.Notebooks" / "S1"
+    _mk_nb(s1, "A.ipynb", {})
+    count, plan = notebook_ids.mint(tmp_path, series="MyIA.AI.Notebooks/S1")
+    assert count == 1
+    assert any("S1/A.ipynb" in line for line in plan)
+
+
+def test_mint_series_no_match_raises(tmp_path):
+    # Un --series qui ne correspond a rien leve, jamais un 0 en silence.
+    base = tmp_path / "MyIA.AI.Notebooks" / "S1"
+    _mk_nb(base, "A.ipynb", {})
+    try:
+        notebook_ids.mint(tmp_path, series="S9")
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("mint --series sans correspondance ne leve pas")
+
+
+# --- re-issu (remede du doublon par copie) ---
+
+
+def test_reissue_replaces_copied_id(tmp_path):
+    base = tmp_path / "MyIA.AI.Notebooks" / "S"
+    _mk_nb(base, "source.ipynb", {"coursia": {"id": "nb-1111111111"}})
+    _mk_nb(base, "copy.ipynb", {"coursia": {"id": "nb-1111111111"}})  # copie
+    count, _ = notebook_ids.mint(tmp_path, reissue="S/copy.ipynb", apply=True)
+    assert count == 1
+    new_id = notebook_ids.read_id(base / "copy.ipynb")
+    assert new_id != "nb-1111111111"
+    assert notebook_ids.ID_RE.match(new_id)
+    assert notebook_ids.read_id(base / "source.ipynb") == "nb-1111111111"  # source intact
+    code, failures, _ = notebook_ids.check(tmp_path)
+    assert code == 0, failures  # plus de doublon dans l'arbre
+
+
+def test_reissue_dry_run_does_not_write(tmp_path):
+    base = tmp_path / "MyIA.AI.Notebooks" / "S"
+    p = _mk_nb(base, "copy.ipynb", {"coursia": {"id": "nb-1111111111"}})
+    before = p.read_text(encoding="utf-8")
+    count, _ = notebook_ids.mint(tmp_path, reissue="S/copy.ipynb")  # pas --apply
+    assert count == 1
+    assert p.read_text(encoding="utf-8") == before
+
+
+def test_reissue_accepts_repo_root_path_form(tmp_path):
+    # La forme racine-du-depot (celle que la garde imprime dans le remede) doit
+    # etre resolue comme la forme portable.
+    base = tmp_path / "MyIA.AI.Notebooks" / "S"
+    _mk_nb(base, "copy.ipynb", {"coursia": {"id": "nb-2222222222"}})
+    count, _ = notebook_ids.mint(tmp_path, reissue="MyIA.AI.Notebooks/S/copy.ipynb", apply=True)
+    assert count == 1
+    assert notebook_ids.read_id(base / "copy.ipynb") != "nb-2222222222"
+
+
 # --- controle ---
 
 def test_check_clean(tmp_path):

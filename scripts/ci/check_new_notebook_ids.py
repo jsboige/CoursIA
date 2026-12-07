@@ -7,7 +7,10 @@ passent AVANT les noms definitifs : tant que l'identite d'un carnet est son
 chemin, tout deplacement casse ce qui s'y rattache (les 64 CSV de traduction,
 le registre des renommages, les tables de jumeaux, lean-material-map, le
 catalogue).  Cette garde verrouille le cliquet sur les PR : tout carnet
-**ajoute** par la PR doit porter un identifiant bien forme.
+**ajoute** par la PR doit porter un identifiant bien forme, ET unique a
+l'arbre -- un carnet cree par copie ne doit pas heriter l'identifiant de sa
+source (la garde le detecte et nomme l'autre porteur, avec le remede
+`mint --reissue`).
 
 Portee -- les AJOUTS (`A`) seulement.  Un renommage (`R`) ne cree pas de carnet
 : la conservation de l'identifiant a travers les deplacements est au registre
@@ -82,6 +85,21 @@ def main(argv: "list[str] | None" = None) -> int:
     owned = fpi.pr_owned_paths(args.base, args.head_ref, args.main_ref)
     new_paths = new_notebook_paths(rows, owned)
 
+    # Un jumeau ou un decoupage cree par COPIE herite l'identifiant de sa source
+    # ; la verification de format seule resterait verte.  On charge la carte
+    # id -> chemins de l'ARBRE une fois, pour detecter le doublon et nommer
+    # l'autre porteur.  Chemins en forme racine-du-depot (celle du diff).
+    repo = args.repo_root.resolve()
+    by_id: dict[str, list[str]] = {}
+    for p, v in notebook_ids.load_ids(args.repo_root).items():
+        if v is None:
+            continue
+        try:
+            key = p.resolve().relative_to(repo).as_posix()
+        except ValueError:
+            continue
+        by_id.setdefault(v, []).append(key)
+
     failures: list[str] = []
     for rel in new_paths:
         nb = args.repo_root / rel
@@ -101,6 +119,19 @@ def main(argv: "list[str] | None" = None) -> int:
                 f"{rel} : identifiant {ident!r} hors format "
                 f"{notebook_ids.ID_PREFIX}<{notebook_ids.ID_HEX_LEN} hex>"
             )
+        else:
+            # Doublon par copie : l'identifiant est deja porte par un AUTRE carnet.
+            # (Exclusion par chemin absolu, robuste a la forme du chemin.)
+            nb_abs = nb.resolve()
+            others = [h for h in by_id.get(ident, [])
+                      if (args.repo_root / h).resolve() != nb_abs]
+            if others:
+                failures.append(
+                    f"{rel} : identifiant {ident} deja porte par "
+                    + ", ".join(sorted(others))
+                    + " (cree par copie ?) -- re-issu : "
+                    + f"`python scripts/notebook_tools/notebook_ids.py mint --reissue {rel}`"
+                )
 
     if failures:
         for f in failures:

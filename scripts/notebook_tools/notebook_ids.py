@@ -26,6 +26,8 @@ USAGE
     python scripts/notebook_tools/notebook_ids.py mint --series SymbolicAI/Lean
     # et ecrire :
     python scripts/notebook_tools/notebook_ids.py mint --series <chemin> --apply
+    # re-issu : remplacer l'identifiant (copie) d'UN carnet par un neuf :
+    python scripts/notebook_tools/notebook_ids.py mint --reissue <chemin> [--apply]
     # controle d'unicite, de format et de conservation a travers les deplacements :
     python scripts/notebook_tools/notebook_ids.py check [--json]
     # resoudre un identifiant vers son chemin (ou l'inverse) :
@@ -77,6 +79,36 @@ def _under(path: Path, prefix: Path) -> bool:
         return True
     except ValueError:
         return False
+
+
+def normalize_series(series: str) -> str:
+    """Forme portable d'une sous-serie : relative a la racine des carnets.
+
+    Accepte les DEUX formes -- c'est le piège du remède du gate (la garde
+    imprime la forme racine du dépôt `MyIA.AI.Notebooks/...`, alors que
+    `mint --series` attend la forme portable) : un `--series` recopié tel quel
+    ne correspondait à rien et rendait 0 carnet en silence.
+    """
+    s = series.strip().lstrip("/").replace("\\", "/")
+    if s == NOTEBOOKS_ROOT:
+        return ""
+    if s.startswith(NOTEBOOKS_ROOT + "/"):
+        s = s[len(NOTEBOOKS_ROOT):].lstrip("/")
+    return s
+
+
+def resolve_notebook_path(root: Path, query: str) -> Path | None:
+    """Chemin absolu d'un carnet, acceptant les deux formes de chemin.
+
+    Comme `resolve` : on essaie d'abord la forme relative a la racine des
+    carnets, puis la forme relative a la racine du dépôt.  None si introuvable.
+    """
+    base = _notebooks_base(root)
+    q = query.strip().replace("\\", "/")
+    for cand in (base / q, Path(root) / q):
+        if cand.is_file():
+            return cand
+    return None
 
 
 # ---------------------------------------------------------------------------
@@ -225,11 +257,56 @@ def mint_into_file(path: Path, notebook_id: str) -> None:
     path.write_text(new_raw, encoding="utf-8")
 
 
+def reissue_into_file(path: Path, old_id: str, new_id: str) -> None:
+    """Remplace l'identifiant (copie) d'un carnet par un neuf, au TEXTE (I1).
+
+    L'identifiant est opaque et unique dans l'arbre : on substitute la première
+    occurrence de la valeur quotée, puis on re-parse de contrôle.  Ce contrôle
+    (re-parse + lecture de l'identifiant) est le même organe que dans
+    `mint_into_file` : il empeche une re-serialisation silencieuse.
+    """
+    raw = path.read_text(encoding="utf-8")
+    needle = f'"{old_id}"'
+    if needle not in raw:
+        raise ValueError(f"reissue : identifiant {old_id!r} introuvable dans le texte")
+    new_raw = raw.replace(needle, f'"{new_id}"', 1)
+    parsed = json.loads(new_raw)
+    got = parsed.get("metadata", {}).get("coursia", {}).get("id")
+    if got != new_id:
+        raise ValueError(f"controle post-reissue echoué : {got!r} != {new_id!r}")
+    path.write_text(new_raw, encoding="utf-8")
+
+
+def _reissue_one(root: Path, query: str, apply: bool) -> tuple[int, list[str]]:
+    """Remplace l'identifiant (copie) d'UN carnet par un neuf.
+
+    Signature alignee sur `mint` (`count`, `plan`) pour la CLI.  L'identifiant
+    neuf est genere hors de TOUS les identifiants existants, donc distinct a la
+    fois de la copie et de sa source.  `query` accepte les deux formes de chemin.
+    """
+    path = resolve_notebook_path(root, query)
+    if path is None:
+        raise ValueError(
+            f"reissue : chemin introuvable {query!r} (formes essayees : "
+            f"{NOTEBOOKS_ROOT}/{query} et <depot>/{query})")
+    current = read_id(path)
+    if current is None:
+        raise ValueError(f"reissue : {query} n'a pas d'identifiant a re-issu")
+    existing = {v for v in load_ids(root).values() if v}
+    ident = generate_id(existing)
+    rel = rel_notebook(root, path)
+    plan = [f"  ~ {rel} : {current} -> {ident} (reissue : l'identifiant etait une copie)"]
+    if apply:
+        reissue_into_file(path, current, ident)
+    return 1, plan
+
+
 def mint(
     root: Path = REPO_ROOT,
     series: str | None = None,
     apply: bool = False,
     exclude: set[str] | None = None,
+    reissue: str | None = None,
 ) -> tuple[int, list[str]]:
     """Frappe les carnets sans identifiant d'une sous-serie (dry-run sans `--apply`).
 
@@ -237,12 +314,24 @@ def mint(
     carnets) ; `exclude` est l'ensemble des chemins relatifs a laisser de cote
     (carnets touches par une PR ouverte, pour ne creer aucun conflit).  Retourne
     (nombre de carnets a identifier, plan).
+
+    Avec `reissue=<chemin>` : ne frappe PAS en masse, mais remplace
+    l'identifiant (copie) d'UN carnet par un neuf -- le remède du doublon par
+    copie que la garde signale.  `ValueError` si le `--series` ne correspond a
+    aucun carnet (jamais un 0 en silence) ni si le `--reissue` est introuvable.
     """
+    if reissue is not None:
+        return _reissue_one(root, reissue, apply)
     plan: list[str] = []
     scoped = iter_notebooks(root)
     if series:
-        prefix = (_notebooks_base(root) / series).resolve()
+        prefix = (_notebooks_base(root) / normalize_series(series)).resolve()
         scoped = [p for p in scoped if _under(p, prefix)]
+        if not scoped:
+            raise ValueError(
+                f"mint --series {series!r} : aucun carnet ne correspond a ce chemin "
+                f"(forme portable attendue : relative a la racine des carnets, "
+                f"ex. `mint --series SymbolicAI/Lean`)")
     excluded = set(exclude or set())
     all_ids = load_ids(root)
     existing = {v for v in all_ids.values() if v}
@@ -383,6 +472,8 @@ def main(argv: list[str] | None = None) -> int:
 
     p_mint = sub.add_parser("mint", help="frapper les carnets sans identifiant")
     p_mint.add_argument("--series", help="sous-serie (chemin relatif a la racine des carnets)")
+    p_mint.add_argument("--reissue", metavar="CHEMIN",
+                        help="re-issu : remplacer l'identifiant (copie) d'UN carnet par un neuf")
     p_mint.add_argument("--apply", action="store_true", help="ecrire (defaut : dry-run)")
     p_mint.add_argument("--exclude", nargs="*", default=[],
                         help="chemins relatifs a laisser de cote (PR ouverte)")
@@ -398,7 +489,12 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     if args.command == "mint":
-        count, plan = mint(REPO_ROOT, args.series, args.apply, set(args.exclude))
+        try:
+            count, plan = mint(REPO_ROOT, args.series, args.apply, set(args.exclude),
+                               args.reissue)
+        except ValueError as e:
+            print(f"mint : {e}", file=sys.stderr)
+            return 2
         if args.json:
             print(json.dumps({"applied": args.apply, "count": count, "plan": plan},
                              ensure_ascii=False, indent=2))

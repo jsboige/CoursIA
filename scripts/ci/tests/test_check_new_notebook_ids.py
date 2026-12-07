@@ -102,3 +102,18 @@ def test_main_added_missing_file_exit2(tmp_path, monkeypatch, capsys):
     code, out = _run_main(tmp_path, "A\tS/ghost.ipynb\n", {"S/ghost.ipynb"}, monkeypatch, capsys)
     assert code == 2
     assert "absent au checkout" in out.err
+
+
+def test_main_added_copy_duplicate_fails(tmp_path, monkeypatch, capsys):
+    # Témoin du point 1 : un jumeau/decoupage cree par COPIE herite l'identifiant
+    # de sa source ; la garde (format seul ne suffirait pas) detecte le doublon,
+    # nomme l'autre porteur et donne le remede `mint --reissue`.
+    base = tmp_path / "MyIA.AI.Notebooks" / "S"
+    _mk_nb(base, "source.ipynb", with_id=True)   # source pre-existante, id nb-0123456789
+    _mk_nb(base, "copy.ipynb", with_id=True)      # copie : MEME identifiant
+    rel = "MyIA.AI.Notebooks/S/copy.ipynb"
+    code, out = _run_main(tmp_path, f"A\t{rel}\n", {rel}, monkeypatch, capsys)
+    assert code == 1, out
+    assert "deja porte par" in out.err
+    assert "MyIA.AI.Notebooks/S/source.ipynb" in out.err
+    assert "mint --reissue" in out.err
