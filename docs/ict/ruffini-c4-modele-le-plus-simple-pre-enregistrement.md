@@ -10,9 +10,13 @@
 
 **Copie archivée** (bibliography-hygiene) : `G:\Mon Drive\MyIA\IA\Bibliographie IA\InformationTheory\2007 - Ruffini - Information, complexity, brains and reality (Kolmogorov Manifesto) (arXiv 0704.1147, Starlab TN00054).pdf` — 612 174 octets, SHA-256 `ff47303e5ba445b116f74832b3f28d82f85b0542f6a34fed9dcd8c12d4552e72`, vérifié le 2026-12-06. Même copie que celle citée par C1 (PR #30664) et C2 (PR #30778) : un seul dépôt.
 
-**Passage pivot (§2.1), relu firsthand sur la copie archivée** (G.1 — rien n'est attribué depuis un résumé) :
+**Passage pivot (§2.8 « Presence », p. 41 du PDF, p. 40 imprimée), relu firsthand sur la copie archivée** (G.1 — rien n'est attribué depuis un résumé ; retours à la ligne et césure du texte imprimé rétablis) :
 
-> « A redescription of the world is made by the brain, and the subject will tend to select the simplest explanation. [...] The brain will tend to select the simplest explanation that is consistent with the sensory data. »
+> « We state this as an hypothesis: Given alternative models for the sensorial input, a brain will select the simplest one it can construct. For example, in the “fake” hand experiments using a rubber arm, virtual, or mixed reality setup as described in [20], the subject will tend to select the simplest explanation. »
+
+**Correction du 2026-12-07, après scellement** (lane `myia-po-2027:CoursIA`, commit séparé) : la citation ci-dessus et son attribution de section ont été rétablies sur la copie archivée. La version du 2026-12-06 donnait une citation absente du texte et l'attribuait au §2.1. Seuils, prédictions, table de verdict et verdict porté sont **inchangés**.
+
+La **cohérence temporelle** que le banc dégrade par paliers a sa source ailleurs dans le même texte, dans l'introduction du chapitre 2 (« The Brain », p. 29 du PDF, juste avant le §2.1) : « Scientists trying to fool our senses in virtual reality environments (Presence researchers) know that synchronization, coherence, is a key aspect in a successful charade. » La prédiction directionnelle énoncée plus bas (§2 de ce document) est celle du banc : elle compose ces deux passages, Ruffini ne la formule pas en ces termes.
 
 L'expérience de la **main de caoutchouc** et l'illusion de **Pinocchio** servent à Ruffini d'illustration : quatre explications de complexité croissante sont en concurrence pour les mêmes signaux (visuel + proprioceptif), et la plus simple l'emporte tant que la cohérence temporelle des deux flux tient.
 
