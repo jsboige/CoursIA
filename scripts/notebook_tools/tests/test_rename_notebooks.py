@@ -216,6 +216,37 @@ class TestHistoryAndCatalogScannedOut(unittest.TestCase):
             plan = rn.scan_referents(_forms(), repo)
             self.assertEqual(sorted(plan.rewrites), ["docs/reference/live.md"])
 
+    def test_le_registre_des_renommages_n_est_pas_reecrit(self):
+        """#31009 : le REGISTRE est l'historique du geste. Le marqueur
+        ``docs/reference/rename-ledger.d`` couvrait une forme DIRECTOIRE qui
+        n'existe pas a l'arbre ; le registre lui-meme est un FICHIER
+        (``docs/reference/rename-ledger.tsv``) et n'etait pas exclu. Sa ligne
+        porte l'ancien nom ET le nouveau -- l'ancien nom y est un fait passe,
+        pas un nom a mettre a jour."""
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            _init_repo(repo)
+            _write(repo, rn.LEDGER_RELPATH,
+                   f"{OLD}\t{OLD.replace('S-01-Alpha', 'S-01-Alpha-Python')}\n")
+            _git(repo, "add", "-A")
+            _git(repo, "commit", "-qm", "ledger")
+
+            plan = rn.scan_referents(_forms(), repo)
+            self.assertNotIn(rn.LEDGER_RELPATH, plan.rewrites)
+
+    def test_les_rapports_dates_figes_ne_sont_pas_reecrits(self):
+        """#31009 : ``docs/transients`` porte des rapports DATE et FIGES ; ils
+        citent les noms de carnets tels qu'ils s'appelaient le jour de l'audit."""
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            _init_repo(repo)
+            _write(repo, "docs/transients/2026-08-13-audit.md", f"voir {OLD}\n")
+            _git(repo, "add", "-A")
+            _git(repo, "commit", "-qm", "transient")
+
+            plan = rn.scan_referents(_forms(), repo)
+            self.assertNotIn("docs/transients/2026-08-13-audit.md", plan.rewrites)
+
     def test_history_marker_must_be_a_directory_not_the_file(self):
         self.assertTrue(rn._is_history("docs/archive/sub/x.md"))
         self.assertFalse(rn._is_history("docs/archive.md"))
@@ -599,6 +630,50 @@ class TestNoyauRust(unittest.TestCase):
         self.assertEqual(
             rn.target_violation("Tweety-05b-Rust-Argumentation-Rust.ipynb"),
             "mot de noyau en infixe du titre")
+
+
+class TestNoyauDiaTts(unittest.TestCase):
+    """#31009 : l'environnement python `dia-tts` etait un NOYAU HORS TABLE.
+    `kernel_to_suffix` renvoyait None, `--propose` ecrivait « A TRANCHER »
+    et la regle de padding etait sautee : le carnet ne pouvait pas se nommer
+    canoniquement, et la garde de coherence ne le controlait pas
+    (`unknown_kernel`, verdict `info`). Arbitrage (voie 2) : l'environnement
+    entre dans la table des familles python des DEUX organes."""
+
+    def test_le_noyau_dia_tts_est_reconnu(self):
+        self.assertEqual(rn.kernel_to_suffix("dia-tts"), "python")
+        self.assertEqual(rn.kernel_to_suffix("DIA-TTS"), "python")
+
+    def test_la_cible_canonique_est_determinee(self):
+        # Le carnet de l'arbre : `Audio-02-8-Expressive-TTS-Python.ipynb`.
+        # Le zero-pad de l'ORDINAL DE SERIE ne s'applique que si la serie
+        # franchit 9 dans le meme dossier (`pad_ordinal`) : le tri
+        # lexicographique doit rester correct. La serie Audio va jusqu'a 13.
+        self.assertEqual(
+            rn.canonical_target("Audio-02-8-Expressive-TTS-Python.ipynb", "python"),
+            "Audio-02-8-Expressive-TTS-Python.ipynb")
+        self.assertEqual(
+            rn.canonical_target("Audio-02-8-Expressive-TTS-Python.ipynb",
+                                "python", pad_ordinal=True),
+            "Audio-02-08-Expressive-TTS-Python.ipynb")
+        self.assertIsNone(
+            rn.target_violation("Audio-02-08-Expressive-TTS-Python.ipynb"))
+
+    def test_propose_ne_tombe_pas_en_noyau_hors_table(self):
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            _write_nb(repo, "MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/"
+                            "Audio-02-8-Expressive-TTS-Python.ipynb",
+                      _nb([_md("Base.")], kernelspec="dia-tts"))
+            # Un carnet d'ordinal 13 dans le MEME dossier : la serie franchit
+            # 9, donc l'ordinal a un chiffre est zero-padde (02-08).
+            _write_nb(repo, "MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/"
+                            "Audio-02-13-Foo-Python.ipynb",
+                      _nb([_md("Base.")], kernelspec="python3"))
+            table = rn.propose("MyIA.AI.Notebooks/GenAI/Audio/02-Advanced", repo)
+            self.assertNotIn("noyau hors table", table)
+            self.assertIn("RENOMMAGE", table)
+            self.assertIn("Audio-02-08-Expressive-TTS-Python.ipynb", table)
 
 
 class TestCodeCellNeverRewritten(unittest.TestCase):

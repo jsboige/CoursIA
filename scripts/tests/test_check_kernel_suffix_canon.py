@@ -560,6 +560,7 @@ class TestKernelFamilyTable(unittest.TestCase):
         for ks, want in (("python3", "python"), ("python3-lean", "python"),
                          ("leandojo-v2", "python"),
                          ("coursia-ml-training", "python"),
+                         ("dia-tts", "python"),
                          ("lean4-wsl", "lean"), ("lean4-wsl-linear", "lean"),
                          ("lean4-wsl-perc", "lean"), (".net-csharp", "csharp"),
                          ("rust", "rust")):
@@ -574,6 +575,38 @@ class TestKernelFamilyTable(unittest.TestCase):
                         "le nom commence par 'lean'")
         for prefix in g.PYTHON_ENV_PREFIXES:
             self.assertEqual(g.kernel_family(prefix + "-v2"), "python")
+
+
+class TestDiaTtsEnvironment(unittest.TestCase):
+    """#31009 : `dia-tts` est un environnement PYTHON reel -- le kernelspec
+    `{"display_name": "Python (dia-tts)", "language": "python", "name":
+    "dia-tts"}` du carnet `Audio-02-8-Expressive-TTS-Python`. Avant son entree
+    dans la table miroir, ce noyau etait `unknown_kernel` (verdict `info`) :
+    le carnet ECHAPPAIT a la garde, son suffixe n'etait pas verifie. Apres,
+    le suffixe `-Python` est controle contre la famille python."""
+
+    def test_le_noyau_dia_tts_appartient_a_la_famille_python(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location(
+            "cksc_dia_tts_under_test", _SCRIPT)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        self.assertEqual(mod.kernel_family("dia-tts"), "python")
+
+    def test_le_carnet_dia_tts_est_controle_par_la_garde(self):
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            base = _init_repo(repo)
+            cfg = _write_config(repo, [])
+            _write(repo, "MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/"
+                         "Audio-02-08-Expressive-TTS-Python.ipynb",
+                   _notebook("dia-tts"))
+            _git(repo, "add", "-A")
+            _git(repo, "commit", "-qm", "carnet dia-tts")
+
+            r = _run_guard(repo, cfg, base)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            self.assertNotIn("unknown_kernel", r.stdout)
 
 
 class TestGitTransientSpawnRetry(unittest.TestCase):
