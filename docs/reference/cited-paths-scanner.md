@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-12-06
+> REFERENCE — vivante — dernière révision 2026-12-07
 
 # Scanner de jetons de chemin cités — `scripts/ci/check_cited_paths.py`
 

@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-12-05
+> REFERENCE — vivante — dernière révision 2026-12-07
 
 # Dépôts localisés — plan de génération
 
