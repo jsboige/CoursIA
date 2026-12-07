@@ -26,6 +26,7 @@ from __future__ import annotations
 import ast
 import json
 import sys
+import zlib
 from pathlib import Path
 
 import pytest
@@ -580,6 +581,15 @@ class TestValeursPublieesInchangees:
             == json.dumps(RANGEE_LZ_ENREGISTREE, ensure_ascii=False)
         )
 
+    @pytest.mark.skipif(
+        "zlib-ng" in zlib.ZLIB_RUNTIME_VERSION,
+        reason=("la fixture KSF a ete relevee avec le zlib de reference : "
+                "zlib-ng compresse autrement, donc la rangee KSF n'a pas "
+                "les memes valeurs -- l'invariant 'l'extraction n'a rien "
+                "change' reste couvert, sur TOUT zlib, par le controle "
+                "organe/module dans le meme processus "
+                "(TestOrganeEtModuleDansLeMemeProcessus)"),
+    )
     def test_la_rangee_ksf_publiee_est_celle_d_avant(self):
         organe = _organe()
         paysage = organe.measure_seed_instrument_landscape(
@@ -602,6 +612,14 @@ class TestValeursPublieesInchangees:
             == json.dumps(RANGEE_BLOCKS_ENREGISTREE, ensure_ascii=False)
         )
 
+    @pytest.mark.skipif(
+        "zlib-ng" in zlib.ZLIB_RUNTIME_VERSION,
+        reason=("le paysage entier contient la rangee KSF, dont la fixture "
+                "a ete relevee avec le zlib de reference : zlib-ng compresse "
+                "autrement -- l'invariant reste couvert, sur TOUT zlib, par "
+                "le controle organe/module dans le meme processus "
+                "(TestOrganeEtModuleDansLeMemeProcessus)"),
+    )
     def test_le_paysage_entier_est_celui_d_avant(self):
         """Les trois instruments, dans l'ordre."""
         organe = _organe()
@@ -617,6 +635,146 @@ class TestValeursPublieesInchangees:
                 json.dumps(publie, ensure_ascii=False)
                 == json.dumps(attendu, ensure_ascii=False)
             )
+
+
+def _rangee_ksf_de_l_organe_avant(valeurs, *, rule, preset, n_cells, n_steps):
+    """Ce que l'ORGANE publiait AVANT l'extraction, recalcule ICI.
+
+    Le calcul est repris de la conversion que l'organe portait lui-meme
+    avant le deplacement vers `scripts/ci/k_trajectory_seed_landscape.py` :
+    la moyenne des deltas par contexte, les bits par cellule (facteur 8
+    divise par `n_cells`), la valeur de verdict (la plus grande fenetre)
+    et le resume. Il est ecrit ici **independamment** du module : c'est un
+    TEMOIN, pas un miroir -- si le module change, ce calcul ne change pas.
+    """
+    moyennes = {W: (sum(vs) / len(vs) if vs else 0.0)
+                for W, vs in valeurs.items()}
+    bits = {W: moyenne * 8.0 / n_cells for W, moyenne in moyennes.items()}
+    last_w = max(moyennes)
+    first_w = min(moyennes)
+    row = {
+        "rule": rule,
+        "preset": preset,
+        "n_cells": n_cells,
+        "n_steps": n_steps,
+        "instrument": "ksf",
+        "ksf_W": {str(W): v for W, v in moyennes.items()},
+        "ksf_W_bits_per_cell": {str(W): round(v, 4) for W, v in bits.items()},
+        "ksf_last": moyennes[last_w],
+        "ksf_first": moyennes[first_w],
+        "ksf_last_minus_first": moyennes[last_w] - moyennes[first_w],
+        "ksf_last_bits_per_cell": round(bits[last_w], 4),
+    }
+    row["summary"] = (
+        f"KSF W={last_w}: {row['ksf_last_bits_per_cell']:.3f} "
+        f"bits/cellule ({row['ksf_last']:.3f} octets)"
+    )
+    return row
+
+
+def _rangee_lz_de_l_organe_avant(resultats, *, rule, preset, n_cells, n_steps):
+    """Ce que l'ORGANE publiait AVANT l'extraction pour l'instrument LZ.
+
+    Comme pour le KSF, le calcul est repris ici, independamment du module :
+    les complexites par contexte, le rapport de verdict `k_last / k_first`
+    (0.0 si `k_first` est nul) et le resume.
+    """
+    row = {
+        "rule": rule,
+        "preset": preset,
+        "n_cells": n_cells,
+        "n_steps": n_steps,
+        "instrument": "lz",
+        "lz_W": {str(r["W"]): r["k_trajectory"] for r in resultats},
+        "lz_k_over_n": {str(r["W"]): r["k_over_n"] for r in resultats},
+    }
+    dernier = max(resultats, key=lambda r: int(r["W"]))
+    premier = min(resultats, key=lambda r: int(r["W"]))
+    row["k_last"] = dernier["k_trajectory"]
+    row["k_first"] = premier["k_trajectory"]
+    row["k_last_over_first"] = (
+        row["k_last"] / row["k_first"] if row["k_first"] > 0 else 0.0
+    )
+    row["summary"] = (
+        f"LZ K_last={row['k_last']} K_first={row['k_first']} "
+        f"ratio={row['k_last_over_first']:.3f}"
+    )
+    return row
+
+
+class TestOrganeEtModuleDansLeMemeProcessus:
+    """L'ancien organe et le module compares DANS LE MEME PROCESSUS.
+
+    Les fixtures enregistrees plus haut sont liees a l'implementation zlib
+    du poste qui les a relevees : une implementation differente (zlib-ng)
+    compresse autrement, et la rangee KSF n'a plus les memes valeurs. Ce
+    controle ne s'appuie sur AUCUNE fixture : il RECALCULE, dans le test,
+    ce que l'organe d'avant l'extraction publiait, et le compare a ce que
+    l'organe publie aujourd'hui -- la publication passant par le module.
+
+    Le calcul du test est independant de celui du module : c'est un
+    temoin, pas un miroir. L'invariant tient donc sur TOUT zlib, sans
+    dependre du poste qui l'execute, et le skip des fixtures KSF ne laisse
+    aucun invariant sans controle.
+    """
+
+    def test_la_rangee_ksf_publiee_est_celle_de_l_organe_avant(self):
+        """L'organe publie ce que l'organe d'avant publiait.
+
+        La MESURE vient de l'organe (c'est lui qui compresse, donc les
+        valeurs dependent du zlib de la machine) ; la PUBLICATION attendue
+        est recalculee ici, sans passer par le module. Les deux sont
+        comparees en JSON : l'ordre des cles compte autant que les
+        valeurs.
+        """
+        organe = _organe()
+        rules, preset = (0, 30), "single-cell"
+        n_cells, n_steps = 16, 16
+        contextes = (1, 2, 4, 8, 16, 32)
+        publiees = organe.measure_seed_instrument_landscape(
+            rules=rules, presets=(preset,), instruments=("ksf",),
+            n_cells=n_cells, n_steps=n_steps,
+        )
+        assert len(publiees) == len(rules)
+        for rule, publiee in zip(rules, publiees):
+            trajectoire = organe.wolfram_trajectory_from_state(
+                organe.wolfram_seed_preset(preset, n_cells), rule, n_steps)
+            valeurs = organe._mesure_ksf(trajectoire, contextes)
+            attendue = _rangee_ksf_de_l_organe_avant(
+                valeurs, rule=rule, preset=preset, n_cells=n_cells,
+                n_steps=n_steps)
+            assert (
+                json.dumps(publiee, ensure_ascii=False)
+                == json.dumps(attendue, ensure_ascii=False)
+            )
+
+    def test_la_rangee_lz_publiee_est_celle_de_l_organe_avant(self):
+        """Meme comparaison pour l'instrument LZ, lui aussi zlib-sensible.
+
+        La mesure sort de l'organe (`measure_k_trajectory`), la publication
+        attendue est recalculee ici sans passer par le module.
+        """
+        organe = _organe()
+        rule, preset = 0, "single-cell"
+        n_cells, n_steps = 16, 16
+        publiee = organe.measure_seed_instrument_landscape(
+            rules=(rule,), presets=(preset,), instruments=("lz",),
+            n_cells=n_cells, n_steps=n_steps,
+        )[0]
+        etat = organe.wolfram_seed_preset(preset, n_cells)
+        trajectoire = organe.wolfram_trajectory_from_state(etat, rule, n_steps)
+        grille = organe._traj_states_to_grid(trajectoire)
+        resultats = organe.measure_k_trajectory(
+            "wolfram_R30_preset_single-cell", grille,
+            n_values=(1, 2, 4, 8, 16, 32),
+        )
+        attendue = _rangee_lz_de_l_organe_avant(
+            resultats, rule=rule, preset=preset, n_cells=n_cells,
+            n_steps=n_steps)
+        assert (
+            json.dumps(publiee, ensure_ascii=False)
+            == json.dumps(attendue, ensure_ascii=False)
+        )
 
 
 if __name__ == "__main__":  # pragma: no cover
