@@ -48,6 +48,8 @@ Usage ::
     python scripts/coordination/tapis_simple.py planifier <N>... --dans 14            # Project
     python scripts/coordination/tapis_simple.py planifier <N> --tampon --lane <siege> \
         --dans 14 --motif "<phrase>" [--poser]                  # marqueur [TAMPON]
+    python scripts/coordination/tapis_simple.py migrer --lane <siege> [N ...] [--poser \
+        --vider-projet]                                        # Project -> [TAMPON]
 
 Sorties : 0 tirage rendu ; 1 lecture en bloc impossible ; 2 usage.
 """
@@ -684,6 +686,8 @@ def main(argv: list[str] | None = None) -> int:
     tapis_pose.ajouter_sous_commandes(sous, base)
     args = p.parse_args(argv)
 
+    if args.cmd == "migrer":
+        return tapis_pose.migrer(args, base)
     if args.cmd == "creer-projet":
         return tapis_pose.creer_projet(args, base)
     if args.cmd == "planifier":
