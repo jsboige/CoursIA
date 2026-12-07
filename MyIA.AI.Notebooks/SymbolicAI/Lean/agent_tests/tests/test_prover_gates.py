@@ -181,21 +181,45 @@ def test_le_module_simporte_sans_la_pile_llm():
     absente, donc un module qui la tire serait saute a la collecte et ses
     portes ne seraient jamais exercees. Le controle se fait dans un
     interpreteur vierge, pour ne pas dependre de l'etat du processus de test.
+
+    L'absence de la pile est **SIMULEE** plutot que subie : les trois
+    modules de la pile (`agent_framework`, `agent_framework_openai`,
+    `dotenv`) sont places a `None` dans `sys.modules`, ce qui fait echouer
+    leur import comme sur un runner nu. Le controle ne depend donc plus de
+    la machine qui l'execute. L'ancien controle lisait « la pile a-t-elle
+    ete CHARGEE ? » : sur un poste ou la pile est installee, il lisait
+    « chargee » et echouait, alors que l'import optionnel d'
+    `agent_framework.observability` dans `prover/trace.py` est degrade
+    gracefully (`except Exception: pass`) et sans effet sur les portes --
+    le defaut constate par ce test etait donc celui du test, pas du module.
+
+    Le blocage est verifie : si l'absence simulee n'etait pas effective,
+    le sous-processus le dirait (`BLOCAGE_INEFFICACE`) et l'egalite de
+    sortie echouerait -- le test ne peut pas passer dans le vide.
     """
     code = (
         "import sys" + NL
+        + "for _nom in ('agent_framework', 'agent_framework_openai', 'dotenv'):" + NL
+        + "    sys.modules[_nom] = None" + NL
+        + "try:" + NL
+        + "    import agent_framework" + NL
+        + "    print('BLOCAGE_INEFFICACE')" + NL
+        + "except ImportError:" + NL
+        + "    pass" + NL
         + "import prover.prover_gates" + NL
-        + "print('agent_framework' in sys.modules, "
-        + "'agent_framework_openai' in sys.modules, "
-        + "'dotenv' in sys.modules)" + NL
+        + "print('IMPORT_OK')" + NL
     )
     env = dict(os.environ)
     env["PYTHONPATH"] = str(ROOT)
     proc = subprocess.run([sys.executable, "-c", code], env=env,
-                          capture_output=True, text=True, cwd=str(ROOT))
-    assert proc.returncode == 0, proc.stderr
-    assert proc.stdout.strip() == "False False False", (
-        "prover.prover_gates a tire la pile LLM : %s" % proc.stdout.strip())
+                          capture_output=True, text=True, encoding="utf-8",
+                          errors="replace", cwd=str(ROOT))
+    assert proc.returncode == 0, (
+        "prover.prover_gates ne s'importe pas sans la pile LLM : %s"
+        % proc.stderr)
+    assert proc.stdout.strip() == "IMPORT_OK", (
+        "prover.prover_gates ne s'importe pas sans la pile LLM : %s"
+        % proc.stdout.strip())
 
 
 def test_le_module_ne_declare_que_des_decisions():
