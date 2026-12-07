@@ -1,6 +1,18 @@
 date: '2026-12-05'
 by: myia-po-2023:CoursIA
 python_sha: 4c0cd7bcb203786c649efab3b7411ec03e85e37b
-csharp_sha: 5d7a47b4baf6a9bb119d8502cb63b4d6fb2cec53
+csharp_sha: b1d9158578c9f1d5c741b7943444300b66e237e8
 content_python_sha: 496ebb6a7cf3df45de239e06293050cf043f526ad5542e3aee7a244bae167618
-content_csharp_sha: e9f31cb3e36c0dce3e8184f61c45e07f0875cfc39d64af48f88299cf3c26987a
+content_csharp_sha: 5e4a00b9c0d53f2322ec57559088c6f2b5df9d6bda1cf1cd319c9ef9b183882f
+reason: 'Renommage de la serie Causalite (Causalite-11 -> Causalite-04b). Cote Python,
+  PyMC-12 differe de origin/main par une seule cellule markdown (cellule 0, compteur de
+  serie (12/20) -> (12/18)), 0 cellule code et 0 sortie modifiees (comparaison cellule a
+  cellule contre origin/main) ; cote C#, Infer-12 est byte-identique a origin/main (blob
+  b1d91585, contenu 5e4a00b9). Historique : la premiere redaction (2026-12-05, commit
+  b1767c60280) portait csharp_sha 5d7a47b4 et content_csharp_sha e9f31cb3e36c, valeurs
+  exactes de la branche a cette date (etat d Infer-12 anterieur a 904195b1a79, PR
+  #30043) ; elles ont ete remplacees par celles mesurees a HEAD quand #30043 est arrive
+  sur main. Prose corrigee le 2026-12-06 apres re-mesure, les quatre SHA portes ici sont
+  inchanges : la redaction du commit 5e11b1fa51a qualifiait a tort 5d7a47b4 de blob
+  inexistant et le changement Python de simple lien de navigation.'
+audit_kind: manual
