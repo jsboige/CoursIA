@@ -206,6 +206,11 @@ def main(argv: list[str] | None = None) -> int:
                       help="rend 1 si la table diverge, 0 sinon")
     mode.add_argument("--write", action="store_true",
                       help="regenere la table sur disque")
+    mode.add_argument("--json", action="store_true",
+                      help="sortie machine : la table attendue et son rapport, "
+                           "sans verdict et sans ecriture. C'est la sonde qui "
+                           "distingue une casse d'une derive (#30869) : un JSON "
+                           "lisible veut dire que le generateur a mesure.")
     args = parser.parse_args(argv)
 
     lines = PAGE.read_text(encoding="utf-8").splitlines()
@@ -217,6 +222,19 @@ def main(argv: list[str] | None = None) -> int:
 
     header_idx, end = _section_bounds(lines)
     current = lines[header_idx:end]
+
+    if args.json:
+        # Aucun verdict, aucune ecriture : le generateur publie ce qu'il a
+        # mesure. Le garde des pages derivees s'en sert comme temoin de
+        # capacite (#30869) -- si ce JSON ne sort pas, c'est l'outil qui est
+        # casse, pas la page qui a derive.
+        print(json.dumps({
+            "expected": expected,
+            "report": report,
+            "current_matches": current == expected,
+            "carnets": len(expected) - 2,
+        }, indent=1, ensure_ascii=False))
+        return 0
 
     if report["ajouts"]:
         print("ajouts: %s" % ", ".join(report["ajouts"]))
