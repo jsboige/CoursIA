@@ -1,7 +1,7 @@
 - name: "Integrales-01-Triangle-Scalaire C#"
-  family: Physique/Integrales
-  python: MyIA.AI.Notebooks/Physique/Integrales/Integrales-01-Triangle-Scalaire-Python.ipynb
-  csharp: MyIA.AI.Notebooks/Physique/Integrales/Integrales-01-Triangle-Scalaire-CSharp.ipynb
+  family: SciencesCalcul/Physique/Integrales
+  python: MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01-Triangle-Scalaire-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01-Triangle-Scalaire-CSharp.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Les deux cotes sont solver-free par construction : la quadrature tanh-sinh (noeuds et poids) est ecrite a la main de part et d'autre, mpmath ne servant que d'arithmetique de quadrature cote Python. Aucun moteur externe n'est saute (reserve Hermes 23/11 10:16Z, aligne sur #28238)."

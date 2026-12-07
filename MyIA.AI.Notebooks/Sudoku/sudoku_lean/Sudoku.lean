@@ -3,6 +3,8 @@ import Sudoku.Propagation
 import Sudoku.ExactCover
 import Sudoku.Certificate
 import Sudoku.State
+import Sudoku.Step
+import Sudoku.Uniqueness
 
 /-!
 # Sudoku — soundness de la propagation + réduction exact-cover (Lean 4)
@@ -37,7 +39,22 @@ Voir issue #4055 (roadmap Lean #4038).
   valeurs fixées), `HasUniqueSolution` (l'énoncé d'unicité `∃! σ`), `Candidate` (une
   valeur possible en une cellule libre) et `Extends` (une extension qui ne retire
   aucune valeur fixée), 0 `sorry`. Ces définitions portent l'énoncé du volet 4 de
-  #29197 ; la preuve « une étape préserve les solutions compatibles » s'écrira en T3.
+  #29197.
+- `Sudoku.Step` : les **étapes d'inférence justifiées** — `Board` (état + candidats),
+  `Effect` (placement ou élimination) et son `apply`, `Justified` (placement **forcé**
+  sur cellule vide, élimination **exclue**) et le théorème du volet 4 :
+  `justified_preserves` — une étape justifiée **préserve exactement** l'ensemble des
+  solutions compatibles (égalité, pas inclusion) — puis `traceJustified_preserves` par
+  induction sur une trace, 0 `sorry`. Deux témoins bornent la prémisse : elle est
+  satisfiable (`witness_place_fin_one`) et non gratuite
+  (`witness_place_fin_two_not_justified`).
+- `Sudoku.Uniqueness` : l'**unicité** — `UniqueSolution` et `UniqueExactCover`, et le
+  lemme de transfert `unique_solution_iff_unique_exact_cover` sous l'hypothèse « pleine
+  maison » (les deux sens lisibles séparément), avec un témoin de non-vacuité et un
+  témoin négatif ; l'hypothèse y est bornée — nécessaire à l'existence
+  (`card_le_of_isExactCover`, `not_exists_exactCover_of_card_lt`) et non retirable
+  (`uniqueSolution_not_imp_uniqueExactCover`), 0 `sorry`. L'étude d'un checker d'arbre de réfutation conclut à un
+  abandon motivé, dépendance T7 nommée (tranche T8 de #29197).
 
 ## Statut
 - Prouvé sans `sorry` : (1) la soundness des règles naked/hidden single (clé de
@@ -46,7 +63,9 @@ Voir issue #4055 (roadmap Lean #4038).
   scopes σ) ↔ (∃ sel, IsExactCover sel scopes)` sous l'hypothèse « pleine maison »
   (satisfaite par le 9×9 où chaque portée a 9 cellules pour 9 valeurs), en deux
   temps : sens direct `solution_imp_exact_cover` + sens retour
-  `exact_cover_imp_solution`.
+  `exact_cover_imp_solution` ; (3) le **transfert d'unicité**
+  `unique_solution_iff_unique_exact_cover` — unicité de solution et unicité de
+  couverture exacte sont la même propriété, toujours sous « pleine maison ».
 - Axiomes : trio standard du noyau Lean 4 (`propext`, `Classical.choice`,
   `Quot.sound`) — `Classical.choice` intervient pour la construction non
   constructive `fromSelection` (extraire un témoin par cellule depuis l'`∃!` de

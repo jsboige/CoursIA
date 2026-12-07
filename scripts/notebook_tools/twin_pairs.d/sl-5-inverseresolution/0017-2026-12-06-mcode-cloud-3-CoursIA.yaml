@@ -1,0 +1,28 @@
+date: '2026-12-06'
+by: mcode-cloud-3:CoursIA
+python_sha: a0308e39947328ecbaeb5b832c5048ac1b76f77d
+csharp_sha: 726ed28b4abb757b577aebd59f5d6eaecaf5c058
+content_python_sha: 1feb60eb99a4196ceb81bbd5d703cb6bf11cef289cab1d675d7db8682a00abc1
+content_csharp_sha: fa454f2c749c549385700a218da2e6c02c2cec620b1d52728bc2fd0227598fd2
+reason: 'Audit de parite lu sur les DEUX carnets en entier (Python 42 cellules / 15
+  code ; C# 24 cellules / 11 code). Arc pedagogique identique : representation et
+  couverture -> LGG (Plotkin) -> theta-subsomption -> clause bottom (saturation bornee
+  + variabilisation) -> recherche Progol (score p - L, mode connecte) -> exemple guide
+  grandmother/2 -> pont moteur SOTA. Algorithmes et resultats identiques des deux
+  cotes : LGG a 5 litteraux, chaine de generalite top >= cible >= exemple au sol (True/True/False/True/False/False),
+  clause bottom a 9 litteraux, Progol p=4 score=1 (4/4 positifs, 0/6 negatifs), grandmother
+  1/1 positif et 0/10 negatif, equivalence avec la cible True ; sorties committedes
+  coherentes avec le code de chaque carnet, aucun echange de sortie entre les deux
+  jumeaux ; exercices et stubs alignes dans leur nature (profondeur de clause bottom,
+  tolerance au bruit, reduction de Plotkin, plus mother/2 cote Python et uncle/2 cote
+  C#). Ecarts de couverture et d''orchestration SOTA couverts par known_differences
+  (Aleph apprend grandfather/2 cote Python via janus_swi ; le jumeau C# valide via
+  SWI-Prolog par Process.Start le programme appris par son Progol from-scratch). RESIDU
+  signale, hors perimetre de cet audit (qui ne repare rien) : known_differences #5
+  (2026-10-30, #22831) decrit encore la skolemisation du jumeau Python comme non injective
+  et non fraiche, et le blocquote Dette du jumeau Python du paragraphe 3 bis du carnet
+  C# affirme la meme chose, alors que le jumeau Python implemente aujourd hui l allocation
+  injective et fraiche sk{i}_{v} avec ses trois temoins executes : la dette decrite
+  a ete soldee cote Python (#23495), la prose du carnet C# et la puce du registre
+  sont perimees et meritent une PR de fraicheur documentaire dediee.'
+audit_kind: manual

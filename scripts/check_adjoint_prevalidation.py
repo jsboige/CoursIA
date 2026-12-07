@@ -137,8 +137,8 @@ du message vit chez l'emetteur -- jamais de copie locale, #15910).
 
 from __future__ import annotations
 
-import argparse
 import hashlib
+import importlib.util
 import json
 import os
 import re
@@ -174,6 +174,21 @@ _COORDINATION_DIR = os.path.join(
 if _COORDINATION_DIR not in sys.path:
     sys.path.insert(0, _COORDINATION_DIR)
 from frozen_campaigns import frozen_umbrella_exclusion  # noqa: E402
+
+# La COUCHE DE DECISION de la file (deduplication des demandes, tri
+# oldest-first, nommage des trous, compte par verdict, projections consomme,
+# forme du payload publie) sort dans
+# ``scripts/ci/adjoint_prevalidation_queue.py`` : l'organe ne doit pas
+# grossir (cliquet de taille ``scripts/ci/script_size_ceilings.json``). Le
+# module ne parle a personne -- ni reseau, ni horloge, ni disque, ni journal :
+# l'organe garde la lecture, le module garde la decision.
+try:
+    import adjoint_prevalidation_queue
+except ImportError:  # meme shim que pr_perimeter_assertion (tests hors scripts/ci/)
+    sys.path.insert(
+        0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "ci")
+    )
+    import adjoint_prevalidation_queue  # type: ignore[no-redef]
 
 REPO = "jsboige/CoursIA"
 # The adjoint remains the canonical emitter: `--template` renders its lane, and
@@ -2522,13 +2537,12 @@ COORDINATOR_REVIEW_LOGINS = COORDINATOR_IDENTITIES
 
 
 def _parse_ts(value: Any) -> datetime | None:
-    """ISO-8601 GitHub (``...Z``) vers datetime UTC aware, ou None."""
-    if not value or not isinstance(value, str):
-        return None
-    try:
-        return datetime.fromisoformat(value.replace("Z", "+00:00"))
-    except ValueError:
-        return None
+    """ISO-8601 GitHub (``...Z``) vers datetime UTC aware, ou None.
+
+    La lecture vit dans le module pur de la file : une seule definition,
+    deux consommateurs -- jamais deux copies qui divergeraient.
+    """
+    return adjoint_prevalidation_queue.parse_ts(value)
 
 
 def _dwell_pending_message(run: dict[str, Any] | None) -> dict[str, Any] | None:
@@ -2869,34 +2883,6 @@ def classify_snapshot(
     )
 
 
-def _summarize_stats(values: list[float]) -> dict[str, Any]:
-    """Min/max/mean/median/count d'un echantillon.
-
-    Vide = ``count: 0`` + ``None`` pour les autres champs, jamais un
-    ``ZeroDivisionError`` ni une cle absente. L'organe de coordination
-    agrege sans etat persistant (#16480 critere 6) ; les champs sont
-    derives des horodatages deja lus, et le contrat d'interface reste
-    stable que l'echantillon soit vide ou non.
-    """
-    if not values:
-        return {"count": 0, "min": None, "max": None, "mean": None, "median": None}
-    ordered = sorted(values)
-    n = len(ordered)
-    total = sum(ordered)
-    median = (
-        ordered[n // 2]
-        if n % 2 == 1
-        else (ordered[n // 2 - 1] + ordered[n // 2]) / 2
-    )
-    return {
-        "count": n,
-        "min": ordered[0],
-        "max": ordered[-1],
-        "mean": total / n,
-        "median": median,
-    }
-
-
 def _consume_metrics(
     entry: QueueEntry | None,
     *,
@@ -2944,43 +2930,18 @@ def _consume_metrics(
 #: pour redescendre sous la concurrence si GitHub sanctionne un client.
 QUEUE_WORKERS_DEFAULT = 12
 
-#: Signatures transitoires pour la relecture d'une PR (#22938). Meme famille
-#: que celle de `check_lane_claim.py` et `pr_gate.py` : ce qui est MOTIF
-#: D'ENVIRONNEMENT (reseau, quota, 5xx) se relit, tout le reste (PR
-#: introuvable, schema casse) echoue aussitot. Une erreur inconnue n'est
-#: PAS transitoire : le defaut reste fatal.
-_TRANSIENT_READ_MARKERS = (
-    "timed out",
-    "timeout",
-    "could not resolve host",
-    "connection",
-    "dial tcp",
-    "temporary failure",
-    "network",
-    "rate limit",
-    "http 429",
-    "http 500",
-    "http 502",
-    "http 503",
-    "http 504",
-    "server error",
-    "unexpected eof",
-    "tls handshake",
-)
-
-#: Relectures consecutives permises pour UNE PR. Trois absorbent un hoquet ;
-#: une panne de quota d'installation ne se franchit pas en quelques
-#: secondes -- la PR reste illisible et la queue la nomme dans `unknown`.
-_TRANSIENT_READ_ATTEMPTS = 3
-_TRANSIENT_READ_BACKOFF = (2.0, 5.0)
+#: Signatures transitoires pour la relecture d'une PR, nombre de tentatives
+#: et reculs : la POLITIQUE de relecture est une decision, elle vit dans le
+#: module pur de la file (une seule definition, deux consommateurs). Les
+#: constantes restent nommees ici pour les lecteurs de l'organe.
+_TRANSIENT_READ_MARKERS = adjoint_prevalidation_queue.TRANSIENT_READ_MARKERS
+_TRANSIENT_READ_ATTEMPTS = adjoint_prevalidation_queue.TRANSIENT_READ_ATTEMPTS
+_TRANSIENT_READ_BACKOFF = adjoint_prevalidation_queue.TRANSIENT_READ_BACKOFF
 
 #: Motif porte par les PRs non lues parce que le budget de temps est epuise.
-BUDGET_EXHAUSTED_MARKER = "budget de temps depasse"
-
-
-def _is_transient_read_error(exc: BaseException) -> bool:
-    text = str(exc).lower()
-    return any(marker in text for marker in _TRANSIENT_READ_MARKERS)
+#: La forme vit dans le module pur de la file : une seule definition, deux
+#: consommateurs -- jamais deux copies qui divergeraient.
+BUDGET_EXHAUSTED_MARKER = adjoint_prevalidation_queue.BUDGET_EXHAUSTED_MARKER
 
 
 def _parallel_map(
@@ -3102,13 +3063,9 @@ def build_queue(
     regle du fichier partiel.
     """
     now = now or datetime.now(timezone.utc)
-    seen: set[int] = set()
-    unique: list[int] = []
-    for pr in prs:
-        if pr in seen:
-            continue
-        seen.add(pr)
-        unique.append(pr)
+    # La deduplication des demandes est une DECISION : elle vit dans le
+    # module pur, qui preserve l'ordre de la demande.
+    unique = adjoint_prevalidation_queue.dedupe_requested(prs)
     started = time.monotonic()
     calls_before = dict(API_USAGE)
 
@@ -3149,13 +3106,13 @@ def build_queue(
             except Exception as exc:
                 # Le motif decide : une erreur permanente est RELANCEE, une
                 # erreur transitoire est reessayee avec un recul.
-                if not _is_transient_read_error(exc):
+                if not adjoint_prevalidation_queue.is_transient_read_error(
+                    exc
+                ):
                     raise
                 last = exc
                 if attempt + 1 < _TRANSIENT_READ_ATTEMPTS:
-                    time.sleep(_TRANSIENT_READ_BACKOFF[
-                        min(attempt, len(_TRANSIENT_READ_BACKOFF) - 1)
-                    ])
+                    time.sleep(adjoint_prevalidation_queue.read_backoff(attempt))
         assert last is not None
         raise last
 
@@ -3173,11 +3130,11 @@ def build_queue(
             unknown.append(error)
         if progress is not None:
             try:
-                progress({
-                    "pr": pr,
-                    "verdict": entry.verdict if entry is not None else None,
-                    "elapsed_seconds": round(time.monotonic() - started, 2),
-                })
+                progress(adjoint_prevalidation_queue.progress_item(
+                    pr,
+                    entry.verdict if entry is not None else None,
+                    round(time.monotonic() - started, 2),
+                ))
             except Exception:  # noqa: BLE001, S110
                 # Le suivi ne doit rien casser : une erreur d'ecriture du
                 # suivi ne doit pas interrompre la queue.
@@ -3213,9 +3170,8 @@ def build_queue(
     attempted = {pr for pr, _entry, _err in results}
     for pr, entry, err in results:
         _record(pr, entry, err)
-    for pr in unique:
-        if pr not in attempted:
-            _record(pr, None, {"pr": pr, "error": BUDGET_EXHAUSTED_MARKER})
+    for pr in adjoint_prevalidation_queue.missing_after_budget(unique, attempted):
+        _record(pr, None, {"pr": pr, "error": BUDGET_EXHAUSTED_MARKER})
 
     # La construction de l'index pile se termine avant la sortie : elle
     # `fetch` les tetes de PR, et un `git fetch` interrompu peut laisser un
@@ -3224,82 +3180,24 @@ def build_queue(
     if stack_warm is not None:
         stack_warm.join()
 
-    entries.sort(key=lambda item: (
-        _parse_ts(item.created_at) or datetime.max.replace(tzinfo=timezone.utc),
-        item.pr,
-    ))
-    # Les trous sont nommes dans un ordre STABLE (par numero de PR) : la
-    # lecture en parallele les rend dans l'ordre d'arrivee, et deux passages
-    # sur le meme pool doivent produire le meme fichier.
-    unknown.sort(key=lambda item: item.get("pr") or 0)
-    metrics: dict[str, Any] = {}
-    for item in entries:
-        metrics[item.verdict] = metrics.get(item.verdict, 0) + 1
-    # #16480 critere 6 : agregations derivees (consume + timing) -- aucune
-    # nouvelle lecture, tout vient des QueueEntry deja classifies.
-    # Le `reject_cause` de chaque entree est une phrase descriptive unique
-    # (cf. `entry()` en queue), trop fine pour un agregat lisible ; on groupe
-    # par verdict (categorie metier), et la phrase reste par-entree dans
-    # `entry.reject_cause` pour le diagnostic.
-    consume: dict[str, Any] = {
-        "attempts": len(entries),
-        "success": 0,
-        "rejects_by_cause": {},
-    }
-    dossier_ages: list[float] = []
-    merge_delays: list[float] = []
-    for item in entries:
-        if item.verdict == VERDICT_READY:
-            consume["success"] += 1
-        else:
-            bucket = item.verdict or "UNKNOWN"
-            consume["rejects_by_cause"][bucket] = (
-                consume["rejects_by_cause"].get(bucket, 0) + 1
-            )
-        if item.dossier_age_minutes is not None:
-            dossier_ages.append(float(item.dossier_age_minutes))
-        # Le delai dossier->merge se mesure sur l'historique, pas sur le
-        # verdict courant : un PR MERGED dont le gate derive aujourd'hui
-        # un BLOCKED (e.g. live B.0 contredit) reste un PR dont le merge
-        # a ete declenche apres la pose du dossier -- le delta est un fait,
-        # pas une hypothese.
-        if item.merged_at and item.dossier_created_at:
-            merged_ts = _parse_ts(item.merged_at)
-            dossier_ts = _parse_ts(item.dossier_created_at)
-            if merged_ts is not None and dossier_ts is not None:
-                diff_minutes = (merged_ts - dossier_ts).total_seconds() / 60.0
-                if diff_minutes >= 0:
-                    merge_delays.append(diff_minutes)
-    metrics["consume"] = consume
-    metrics["timing"] = {
-        "dossier_age_minutes": _summarize_stats(dossier_ages),
-        "merged_after_dossier_minutes": _summarize_stats(merge_delays),
-    }
-    return {
-        "schema": "1",
-        "stale_after_minutes": stale_after_minutes,
-        "requested": sorted(seen),
-        "queue": [item.to_json() for item in entries],
-        "unknown": unknown,
-        "metrics": metrics,
-        # #22938 : le cout du passage, mesure DANS le passage -- un lecteur
-        # verifie la cible (100 PRs en moins de 60 s) sans repasser la
-        # commande.
-        "run": {
-            "workers": workers,
-            "elapsed_seconds": round(time.monotonic() - started, 2),
-            "time_budget_seconds": time_budget_seconds,
-            "budget_exhausted": any(
-                item.get("error") == BUDGET_EXHAUSTED_MARKER for item in unknown
-            ),
-            "prs_requested": len(unique),
-            "prs_classified": len(entries),
-            "api_calls": {
-                "rest": API_USAGE["rest"] - calls_before["rest"],
-                "graphql": API_USAGE["graphql"] - calls_before["graphql"],
-            },
+    # Le TRI de la file, le nommage des trous, les METRIQUES et la FORME
+    # du payload sont une DECISION : ils vivent dans le module pur. L'organe
+    # garde la lecture (reseau, fils) et l'horloge (budget, chrono) -- il ne
+    # rend plus la file, il la fait rendre.
+    return adjoint_prevalidation_queue.build_queue_payload(
+        requested=unique,
+        entries=[item.to_json() for item in entries],
+        unknown=unknown,
+        stale_after_minutes=stale_after_minutes,
+        workers=workers,
+        time_budget_seconds=time_budget_seconds,
+        elapsed_seconds=round(time.monotonic() - started, 2),
+        api_calls={
+            "rest": API_USAGE["rest"] - calls_before["rest"],
+            "graphql": API_USAGE["graphql"] - calls_before["graphql"],
         },
-    }
+        ready_verdict=VERDICT_READY,
+    )
 
 
 def consume_pr(
@@ -4027,259 +3925,92 @@ def render_emitted_dossier(
     return "\n".join(lines), verdict, reasons
 
 
-def main() -> int:
-    # Warn-fort + poursuite (pas d'abort) : l'echec BRUYANT est porte par le
-    # helper, gh_identity --whoami et detect_shared_login.py ; fermer l'organe
-    # sur une lane sans compte machine (#17418 Phase B/C) arreterait les
-    # dossiers pendant la transition.
-    try:
-        gh_identity.pin_gh_token()
-    except gh_identity.GhIdentityError as exc:
-        print(f"GH-IDENTITY (WARN, poursuite sous compte actif): {exc}", file=sys.stderr)
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "pr", type=int, nargs="?", default=None, help="pull request number"
-    )
-    parser.add_argument(
-        "--queue", type=int, nargs="+", default=None, metavar="PR",
-        help="#16480: derive a merge queue for the given pull requests -- "
-        "oldest-first JSON, no persistent state. Verdicts per entry: "
-        "READY / REVIEW_READY / DWELL_PENDING / BLOCKED / STALE, plus "
-        "metrics and an `unknown` list for unreadable pull requests.",
-    )
-    parser.add_argument(
-        "--consume", type=int, default=None, metavar="PR",
-        help="#16480: revalidate ONE candidate at instant-T for an exact-head "
-        "merge -- refuses any mutation (comment after the dossier, checks "
-        "in-flight, DWELL floor not elapsed, unlifted review point). "
-        "Exit 0 iff READY.",
-    )
-    parser.add_argument(
-        "--queue-workers", type=int, default=QUEUE_WORKERS_DEFAULT,
-        help="#22938: number of pull requests read in parallel "
-             f"(default: {QUEUE_WORKERS_DEFAULT}; 1 = the sequential legacy "
-             "path, kept for the callers that compare orderings).",
-    )
-    parser.add_argument(
-        "--queue-time-budget", type=float, default=0.0, metavar="SECONDS",
-        help="#22938: wall-clock budget for the queue pass. On expiry the "
-             "partial queue is returned and the pull requests that were not "
-             "read are named in `unknown` (0 = no budget).",
-    )
-    parser.add_argument(
-        "--queue-progress", action="store_true",
-        help="#22938: print one JSON line per classified pull request on "
-             "stderr -- the payload on stdout stays complete and parseable.",
-    )
-    parser.add_argument(
-        "--stale-after-minutes", type=int, default=STALE_AFTER_MINUTES_DEFAULT,
-        help=f"dossier age beyond which a queue entry is STALE "
-        f"(default: {STALE_AFTER_MINUTES_DEFAULT})",
-    )
-    parser.add_argument("--json", action="store_true", help="emit machine-readable output")
-    parser.add_argument(
-        "--lane",
-        default=ADJOINT_LANE,
-        choices=sorted(QUALIFYING_LANES),
-        help="lane emitting the dossier, for --template (default: the adjoint)",
-    )
-    parser.add_argument(
-        "--fingerprint",
-        action="store_true",
-        help="print the live discussion fingerprint for a new dossier "
-        "(compute it LAST, after every body edit and comment you intend "
-        "to write -- any later human surface invalidates it, cf #16931)",
-    )
-    parser.add_argument(
-        "--template",
-        action="store_true",
-        help="render a complete dossier template from the live snapshot",
-    )
-    parser.add_argument(
-        "--derive-verdict",
-        action="store_true",
-        help="ORGAN MODE (#18933): derive the verdict from the live "
-        "measurements (latest-wins checks + B.0 organ + unresolved threads "
-        "+ draft), print it and exit 0 (READY) / 3 (BLOCKED). A READY "
-        "dossier cites this command and its rc.",
-    )
-    parser.add_argument(
-        "--emit",
-        action="store_true",
-        help="render a COMPLETE dossier (#18933): mechanical fields + "
-        "verdict DERIVED by the organ + provenance "
-        "(organ/organ-command/organ-rc). Only the reading acts "
-        "(complete/body/scope/domain) stay for the emitting lane to fill.",
-    )
-    parser.add_argument(
-        "--stack-index",
-        action="store_true",
-        help="#20251: print the open-PR stack index the stack door reads "
-        "(per PR: own commits off main, and the PRs it is a stack top of). "
-        "Read-only, no PR argument; exits 2 when the measurement itself "
-        "fails, which is the same policy the door applies.",
-    )
-    args = parser.parse_args()
-    if args.stack_index:
-        index, incidents = build_stack_index()
-        if index is None:
-            for incident in incidents:
-                print(f"STACK (WARN, mesure incomplete): {incident}",
-                      file=sys.stderr)
-            return EXIT_UNKNOWN
-        payload = {
-            "open_prs": len(index),
-            "entries": {
-                str(n): {
-                    "own_commits": len(e.commits),
-                    "stack_top_of": _stack_partners(n, index),
-                    "reasons": stack_reasons(n, index),
-                }
-                for n, e in sorted(index.items())
-            },
-        }
-        print(json.dumps(payload, ensure_ascii=False, indent=2))
-        return EXIT_READY
-    modes = sum(bool(m) for m in (args.pr, args.queue, args.consume))
-    if modes != 1:
-        parser.error(
-            "exactly one of <pr>, --queue <PRs...>, --consume <PR> is required"
+# ---------------------------------------------------------------------------
+# #26364 (tranche T7) : la SURFACE CLI du gate -- parsing d'argv, dispatch des
+# modes, rendu des sorties -- est extraite dans
+# ``scripts/ci/adjoint_prevalidation_cli.py``. L'organe garde les decisions.
+#
+# Le module est charge PAR CHEMIN, sous un nom unique derive du nom de
+# l'instance de l'organe : deux organes concurrents dans un meme processus
+# pytest ne doivent pas partager le meme espace de branchement (modele
+# ``scripts/ci/b0_funnel.py``). Les collaborateurs de l'organe sont resolus AU
+# MOMENT DE L'APPEL via le proxy LIVE : les tests monkeypatchent l'organe
+# (``mod.load_snapshot``, ``mod.gh_identity.pin_gh_token``) et la resolution
+# tardive fait passer ces patches dans la couche CLI.
+# ---------------------------------------------------------------------------
+
+
+class _CliHost:
+    """Proxy LIVE sur les globales de l'organe (relus a chaque acces).
+
+    Certains loaders de tests executent l'organe SANS l'inserer dans
+    ``sys.modules`` : le namespace de branchement ne peut pas venir de la.
+    """
+
+    def __init__(self, module_globals):
+        self.__dict__ = module_globals
+
+
+_CLI_PATH = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), "ci",
+    "adjoint_prevalidation_cli.py",
+)
+_cli_spec = importlib.util.spec_from_file_location(
+    f"adjoint_prevalidation_cli_{__name__}", _CLI_PATH
+)
+adjoint_prevalidation_cli = importlib.util.module_from_spec(_cli_spec)
+sys.modules[_cli_spec.name] = adjoint_prevalidation_cli
+_cli_spec.loader.exec_module(adjoint_prevalidation_cli)
+adjoint_prevalidation_cli.wire(_CliHost(globals()))
+
+
+def evaluate_pull_request(
+    pr: int, snapshot: dict[str, Any]
+) -> tuple[str, list[str], Dossier | None]:
+    """Evaluate the dossier, then refute it -- the business core of the gate.
+
+    The chain is the historical one: the dossier is evaluated, a READY claim
+    is refuted by the B.0 organ and by the live verdict, then a BLOCKED
+    dossier is re-checked against the organ and against the live checks. A
+    non-empty error list stops the chain (fail-closed).
+
+    The CLI layer routes this and renders what it returns; it never decides.
+    """
+    verdict, errors, dossier = evaluate_with_dossier(snapshot)
+    if not errors:
+        verdict, errors, dossier = refute_ready_b0(pr, verdict, dossier)
+        verdict, errors, dossier = refute_ready_verdict(
+            snapshot, verdict, errors, dossier
         )
-    if args.queue is not None:
-        def _progress(item: dict[str, Any]) -> None:
-            print(json.dumps(item, ensure_ascii=False), file=sys.stderr, flush=True)
-        result = build_queue(
-            args.queue,
-            stale_after_minutes=args.stale_after_minutes,
-            workers=max(1, args.queue_workers),
-            time_budget_seconds=(
-                args.queue_time_budget if args.queue_time_budget > 0 else None
-            ),
-            progress=_progress if args.queue_progress else None,
+    if not errors:
+        verdict, errors, dossier = recheck_blocked_b0(pr, verdict, dossier)
+    if not errors:
+        verdict, errors, dossier = recheck_blocked_checks(
+            snapshot, verdict, dossier
         )
-        print(json.dumps(result, ensure_ascii=False, indent=2))
-        # File partielle = exploitable (les trous sont nommes dans `unknown`) ;
-        # seule l'illegibilite TOTALE rend la queue inutilisable.
-        return (
-            EXIT_UNKNOWN
-            if not result["queue"] and result["unknown"]
-            else EXIT_READY
-        )
-    if args.consume is not None:
-        consume_metrics: dict[str, Any] = {}
-        try:
-            item = consume_pr(
-                args.consume,
-                stale_after_minutes=args.stale_after_minutes,
-                metrics_out=consume_metrics,
-            )
-        except Exception as exc:  # noqa: BLE001 - UNKNOWN, pas un crash
-            payload = {
-                "pr": args.consume,
-                "verdict": "UNKNOWN",
-                "error": str(exc)[:300],
-            }
-            payload.setdefault("metrics", consume_metrics)
-            print(json.dumps(payload, ensure_ascii=False, indent=2))
-            return EXIT_UNKNOWN
-        payload = item.to_json()
-        payload["metrics"] = consume_metrics
-        print(json.dumps(payload, ensure_ascii=False, indent=2))
-        return EXIT_READY if item.verdict == VERDICT_READY else (
-            EXIT_NO_DOSSIER
-            if item.verdict == VERDICT_BLOCKED and "no dossier" in item.reject_cause
-            else EXIT_BLOCKED_WITH_SUBSTANCE
-        )
-    try:
-        snapshot = load_snapshot(args.pr)
-        if args.derive_verdict:
-            verdict, reasons = derive_verdict(snapshot)
-            print(verdict)
-            for reason in reasons:
-                print(f"- {reason}", file=sys.stderr)
-            return (
-                EXIT_READY if verdict == VERDICT_READY
-                else EXIT_BLOCKED_WITH_SUBSTANCE
-            )
-        if args.emit:
-            block, verdict, reasons = render_emitted_dossier(
-                snapshot, args.lane
-            )
-            print(block)
-            for reason in reasons:
-                print(f"# derived-blocked: {reason}", file=sys.stderr)
-            return (
-                EXIT_READY if verdict == VERDICT_READY
-                else EXIT_BLOCKED_WITH_SUBSTANCE
-            )
-        if args.template:
-            print(render_template(snapshot, args.lane))
-            warning = restamp_warning(snapshot)
-            if warning:
-                print(f"WARNING: {warning}", file=sys.stderr)
-            return 0
-        if args.fingerprint:
-            print(surfaces_fingerprint(snapshot))
-            print(
-                "certifies: PR body/title/state/base + issue comments + reviews "
-                "+ review threads, as read just now (#16957)",
-                file=sys.stderr,
-            )
-            print(
-                "does NOT certify: check-runs. The gate re-verifies the live "
-                "latest-wins check conclusions against the dossier's "
-                "'checks:' claim at evaluation time and names any "
-                "contradicting check. Pre-#16957 stamps that embedded checks "
-                "stay acceptable only while that state is unchanged.",
-                file=sys.stderr,
-            )
-            return 0
-        verdict, errors, dossier = evaluate_with_dossier(snapshot)
-        if not errors:
-            verdict, errors, dossier = refute_ready_b0(args.pr, verdict, dossier)
-            verdict, errors, dossier = refute_ready_verdict(
-                snapshot, verdict, errors, dossier
-            )
-        if not errors:
-            verdict, errors, dossier = recheck_blocked_b0(args.pr, verdict, dossier)
-        if not errors:
-            verdict, errors, dossier = recheck_blocked_checks(
-                snapshot, verdict, dossier
-            )
-    except (
-        RuntimeError,
-        KeyError,
-        TypeError,
-        ValueError,
-        OSError,
-        UnicodeError,
-        json.JSONDecodeError,
-    ) as exc:
-        errors = [f"UNKNOWN: {exc}"]
-        # #17418 Phase A : un rc=2 par rate-limit ne doit plus se lire comme
-        # « pas de dossier » (rc=1). La banniere nomme la cause et la
-        # remediation — c'est la confusion des deux qui a coute ~3 h de merge.
-        if gh_identity.is_rate_limit_error(str(exc)):
-            banner = gh_identity.rate_limit_banner(str(exc))
-            print(banner, file=sys.stderr)
-            errors.append(banner)
-        result = {
-            "pr": args.pr,
-            "ready": False,
-            "verdict": "UNKNOWN",
-            "errors": errors,
-            "stack": stack_measurement_state(),
-        }
-        print(json.dumps(result, ensure_ascii=False) if args.json else f"UNKNOWN -- {exc}")
-        return EXIT_UNKNOWN
+    return verdict, errors, dossier
+
+
+def build_pull_request_result(
+    pr: int,
+    snapshot: dict[str, Any],
+    verdict: str,
+    errors: list[str],
+    dossier: Dossier | None,
+) -> tuple[str | None, bool, dict[str, Any]]:
+    """The frozen-campaign veto and the published payload of the gate.
+
+    Returns ``(frozen_reason, ready, result)``. The user veto of #17040 does
+    not reverse the functional verdict: it completes the published payload and
+    refuses the merge.
 
     # Veto user sur campagne gelee (#17040) : un dossier READY n'autorise pas
-    # a merger une PR gelee. Le veto ne vit sur AUCUNE surface que le dossier
-    # couvre -- le gate le lit au moment de se prononcer, via le module
-    # partage frozen_campaigns (meme lecteur que merge_ready).
+    a merger une PR gelee. Le veto ne vit sur AUCUNE surface que le dossier
+    couvre -- le gate le lit au moment de se prononcer, via le module
+    partage frozen_campaigns (meme lecteur que merge_ready).
     #
-    # Avant #19630 : le gel n'etait evalue que si `verdict == VERDICT_READY`.
-    # Une PR sans dossier sortait en `NO-DOSSIER` (rc=1) et le gel n'etait
+    # Avant #19630 : le gel n'etait evalue que si ``verdict == VERDICT_READY``.
+    # Une PR sans dossier sortait en ``NO-DOSSIER`` (rc=1) et le gel n'etait
     # jamais lu, alors qu'il etait detectable depuis le snapshot des la
     # recuperation. Le fix evalue le gel systematiquement (le snapshot est
     # toujours disponible, on l'a sous la main pour le verdict) ; sa
@@ -4288,13 +4019,14 @@ def main() -> int:
     # dans la sortie. Le gel reste bloquant ; il devient lisible. Une lane
     # qui consulte le gate avant de porter une PR au coord voit la verite
     # complete.
+    """
     frozen_reason = frozen_umbrella_exclusion(
         snapshot.get("title"),
         snapshot.get("body"),
         snapshot.get("headRefName"),
     )
     ready = verdict == VERDICT_READY and frozen_reason is None
-    result = build_result(args.pr, snapshot, verdict, errors, dossier)
+    result = build_result(pr, snapshot, verdict, errors, dossier)
     if frozen_reason is not None:
         # Le dossier reste intact et publie : ce que le gate refuse est le
         # MERGE, pas la lecture de la PR -- meme action documentee que rc=3.
@@ -4308,75 +4040,26 @@ def main() -> int:
     # #17315 : le cout de l'invocation est publie avec le verdict -- le
     # compteur distingue les deux buckets (REST core vs GraphQL partage).
     result["api_usage"] = dict(API_USAGE)
-    if args.json:
-        print(json.dumps(result, ensure_ascii=False))
-    elif frozen_reason is not None and verdict == VERDICT_READY:
-        print(
-            f"FROZEN -- PR #{args.pr} belongs to a frozen campaign "
-            f"({frozen_reason}); do not merge, dispatch to the lane author."
-        )
-    elif frozen_reason is not None:
-        # Gel sur NO-DOSSIER ou BLOCKED : on COMPLETE la sortie du verdict
-        # fonctionnel avec la mention du gel, sans la remplacer (#19630).
-        if verdict == VERDICT_BLOCKED:
-            print(
-                f"BLOCKED-WITH-SUBSTANCE -- PR #{args.pr} has an intact adjoint dossier at "
-                f"{snapshot['headRefOid']} attesting it is NOT mergeable."
-            )
-            print("  Do not open its surfaces: dispatch from the dossier's stated reason.")
-            attested = ", ".join(
-                f"{key}={dossier.fields.get(key, '')}" for key, _ in BLOCKING_FIELDS
-            )
-            blocked = ",".join(blocking_fields(dossier)) or "none named by the contract"
-            print(f"  attested reason: {attested} (blocking: {blocked})")
-        else:
-            print(f"NO-DOSSIER -- PR #{args.pr} is not adjoint-prevalidated")
-            for error in errors:
-                print(f"  - {error}")
-        print(
-            f"  note: PR also belongs to a frozen campaign "
-            f"({frozen_reason}); do not merge even if a dossier is added later."
-        )
-    elif ready:
-        print(f"READY -- PR #{args.pr} prevalidated by adjoint at {snapshot['headRefOid']}")
-        if is_out_of_fleet(snapshot):
-            print(
-                "  note: hors-flotte PR (claude/* + 'Hors flotte'): no fleet "
-                "lane carries it, any qualifying lane is third-party (#17791)"
-            )
-    elif verdict == VERDICT_BLOCKED:
-        print(
-            f"BLOCKED-WITH-SUBSTANCE -- PR #{args.pr} has an intact adjoint dossier at "
-            f"{snapshot['headRefOid']} attesting it is NOT mergeable."
-        )
-        print("  Do not open its surfaces: dispatch from the dossier's stated reason.")
-        attested = ", ".join(
-            f"{key}={dossier.fields.get(key, '')}" for key, _ in BLOCKING_FIELDS
-        )
-        blocked = ",".join(blocking_fields(dossier)) or "none named by the contract"
-        print(f"  attested reason: {attested} (blocking: {blocked})")
-    else:
-        print(f"NO-DOSSIER -- PR #{args.pr} is not adjoint-prevalidated")
-        for error in errors:
-            print(f"  - {error}")
-    if ready:
-        code = EXIT_READY
-    elif dossier is not None:
-        # Dossier atteste : verdict fonctionnel (READY ou BLOCKED) tient.
-        # BLOCKED+gel ou READY+gel -> rc=3 (le gate refuse le MERGE, le
-        # gel COMPLETE la sortie). Un NO-DOSSIER+gel garde rc=1 : ce que le
-        # gate refuse est le MERGE, pas la lecture de la PR (#19630).
-        code = EXIT_BLOCKED_WITH_SUBSTANCE
-    else:
-        code = EXIT_NO_DOSSIER
-    # #17315 : chiffres publies sur stderr (stdout reste le verdict parse par
-    # les appelants) -- une lane secretaire peut agreger le cout par invocation.
-    print(
-        f"API usage: {API_USAGE['rest']} REST, "
-        f"{API_USAGE['graphql']} GraphQL operation(s)",
-        file=sys.stderr,
-    )
-    return code
+    return frozen_reason, ready, result
+
+
+def main() -> int:
+    """Dispatch the gate's CLI surface to the extracted CLI layer.
+
+    #26364 (tranche T7) : the argv surface and the rendering of the outputs
+    live in ``scripts/ci/adjoint_prevalidation_cli.py`` ; the organ keeps
+    every decision. The contract is unchanged : same options, same
+    ``--help``, same exit codes, same streams, same side effects.
+    """
+    # Warn-fort + poursuite (pas d'abort) : l'echec BRUYANT est porte par le
+    # helper, gh_identity --whoami et detect_shared_login.py ; fermer l'organe
+    # sur une lane sans compte machine (#17418 Phase B/C) arreterait les
+    # dossiers pendant la transition.
+    try:
+        gh_identity.pin_gh_token()
+    except gh_identity.GhIdentityError as exc:
+        print(f"GH-IDENTITY (WARN, poursuite sous compte actif): {exc}", file=sys.stderr)
+    return adjoint_prevalidation_cli.run()
 
 
 if __name__ == "__main__":

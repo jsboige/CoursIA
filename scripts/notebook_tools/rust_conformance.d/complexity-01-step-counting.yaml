@@ -1,0 +1,297 @@
+# Conformité différentielle de Complexity-01-StepCounting (portage Rust, kernel evcxr, std seule).
+#
+# Écrite à la livraison par myia-po-2024:CoursIA à partir des sorties COMMITÉES
+# des trois carnets : correspondance par index de cellule entre Python et Rust
+# (le portage garde la structure de cellules du jumeau Python : 31 cellules,
+# mêmes identifiants), une grandeur par cellule de code qui imprime, égalité
+# stricte du texte sauf mention contraire dans la grandeur.
+#
+# Trois points méritent d'être notés pour le lecteur :
+#   - générateur : le carnet Rust recopie le générateur de nombres pseudo-aléatoires
+#     du jumeau Python (PCG64 de numpy, `default_rng`, tirages d'entiers bornés par
+#     la méthode de rejet de Lemire, lus dans les sources de la version installée) :
+#     même graine, mêmes tirages. Les comptes du tri fusion (cellule 14), qui
+#     dépendent de la permutation tirée, sont donc identiques à ceux du jumeau
+#     Python. Le jumeau C# tire ses listes avec `System.Random` : ses comptes du
+#     tri fusion en diffèrent (cellule 19), son côté est déclaré absent de la mesure.
+#   - chronos : les durées de la cellule 3 varient d'une exécution à l'autre.
+#     Seuls sont comparés le motif des sept lignes d'essai (durée masquée, compte
+#     de pas imposé par le motif) et la ligne de synthèse.
+#   - figure : celle de la cellule 16 est un RENDU, hors registre (matplotlib côté
+#     Python, image SVG écrite à la main côté Rust, la bibliothèque standard n'ayant
+#     pas de fonctions graphiques). Les quatre lignes de pentes sont comparées.
+#
+# Le jumeau C# existe, mais avec une autre structure de cellules (32 cellules,
+# exercices dans un autre ordre) et un autre format de nombres (séparateurs « , »,
+# en-têtes accentués). Ses côtés sont déclarés ABSENTS mesure par mesure, chacun
+# avec sa cellule, et l'organe vérifie que la valeur C# diffère de la référence.
+# Une seule grandeur se compare à trois côtés : le tableau des pas de la machine
+# palindrome (lignes de données, fins de ligne ramenées à LF).
+# Timeout d'execution (spec #29982) : min(15 x duree du bloc commite, 300 s) --
+# duree mesuree 15.81043 s -> timeout 237 s.
+- name: "Complexity-01-StepCounting"
+  family: "InformationCalcul/Complexity"
+  python: MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-01-StepCounting-Python.ipynb
+  csharp: MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-01-StepCounting-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-01-StepCounting-Rust.ipynb
+  measures:
+    - id: c3_essais
+      description: "Cellule 3, sept chronos du même travail : motif des lignes d'essai (numéro, durée masquée, compte de pas imposé aux sept essais)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: 'essai 1 :\s+[\d.]+ ms\s+\|\s+(1 000 000 pas)(?:\r?\nessai [2-7] :\s+[\d.]+ ms\s+\|\s+\1){6}'
+          transform: text
+        rust:
+          cell: 3
+          pattern: 'essai 1 :\s+[\d.]+ ms\s+\|\s+(1 000 000 pas)(?:\r?\nessai [2-7] :\s+[\d.]+ ms\s+\|\s+\1){6}'
+          transform: text
+        csharp:
+          cell: 3
+          absent: >-
+            La cellule C# 3 imprime le même motif avec un autre format
+            (« essai 1 :    2.97 ms | 1,000,000 pas » : milliers séparés par une
+            virgule, une seule barre verticale) : côté déclaré absent, mesuré à la
+            génération ; la comparaison stricte porte sur Python et Rust.
+    - id: c3_ecart_motif
+      description: "Cellule 3, ligne d'écart entre le chrono le plus lent et le plus rapide : seul le motif est comparé (la valeur est le rapport de deux durées, qui varie d'une exécution à l'autre)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: 'le plus rapide : (x)'
+          transform: text
+        rust:
+          cell: 3
+          pattern: 'le plus rapide : (x)'
+          transform: text
+        csharp:
+          cell: 3
+          absent: >-
+            La cellule C# 3 résume les essais sur une ligne d'un autre texte
+            (« somme = 499,999,500,000; écart chrono lent/rapide = x1.42; pas
+            identiques aux 7 essais = True ») : côté déclaré absent, mesuré à la
+            génération ; la comparaison porte sur Python et Rust.
+    - id: c3_pas_identiques
+      description: "Cellule 3, ligne de synthèse : le compte de pas est identique aux sept essais (1 000 000)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: 'nombre de pas : (identique aux 7 essais \(1 000 000\))'
+          transform: text
+        rust:
+          cell: 3
+          pattern: 'nombre de pas : (identique aux 7 essais \(1 000 000\))'
+          transform: text
+        csharp:
+          cell: 3
+          absent: >-
+            La cellule C# 3 n'a pas cette ligne de synthèse (voir c3_ecart_motif) :
+            côté déclaré absent, mesuré à la génération.
+    - id: c6_text
+      description: "Sortie de la cellule 6 (recherche linéaire : meilleur cas, pire cas, pire cas / n), texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: '\A\s*(.*?)\s*\Z'
+          transform: text
+        rust:
+          cell: 6
+          pattern: '\A\s*(.*?)\s*\Z'
+          transform: text
+        csharp:
+          cell: 6
+          absent: >-
+            La cellule C# 6 imprime le même tableau avec les milliers séparés par
+            une virgule («   1,000 | », «  10,000 | », « 100,000 | ») là où Python
+            et Rust écrivent «    1000 | », «   10000 | », «  100000 | » : côté
+            déclaré absent, mesuré à la génération ; la comparaison stricte porte
+            sur Python et Rust.
+    - id: c9_text
+      description: "Sortie de la cellule 9 (incrémenteur binaire sur ruban), texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: '\A\s*(.*?)\s*\Z'
+          transform: text
+        rust:
+          cell: 9
+          pattern: '\A\s*(.*?)\s*\Z'
+          transform: text
+        csharp:
+          cell: 12
+          absent: >-
+            La cellule C# 12 écrit les mots sans guillemets (« increment(   1011)
+            ->    1100 en 8 pas » contre « increment( '1011') ->  '1100' en 8 pas »
+            côté Python) et ajoute une ligne d'oracle : côté déclaré absent, mesuré
+            à la génération ; la comparaison stricte porte sur Python et Rust.
+    - id: c11_text
+      description: "Sortie de la cellule 11 (machine palindrome : vérifications et tableau des pas), texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: '\A\s*(.*?)\s*\Z'
+          transform: text
+        rust:
+          cell: 11
+          pattern: '\A\s*(.*?)\s*\Z'
+          transform: text
+        csharp:
+          cell: 14
+          absent: >-
+            La cellule C# 14 commence par une ligne d'oracle (« Oracle palindrome
+            indépendant : 511 mots de longueur 0–8, verdict et transitions vérifiés. »)
+            et son en-tête porte « pal / n² » contre « pal / n^2 » côté Python : côté
+            déclaré absent, mesuré à la génération ; la comparaison stricte porte sur
+            Python et Rust, et le tableau des pas est comparé à trois côtés par
+            c11_tableau_pas.
+    - id: c11_tableau_pas
+      description: "Cellule 11, cinq lignes de données du tableau des pas de la machine palindrome (n, pas de l'incrémenteur, pas du palindrome, rapport, pas / n²), même texte des trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: '(?m:^[ \t]*8 \|[^\n]*(?:\r?\n^[ \t]*16 \|[^\n]*\r?\n^[ \t]*32 \|[^\n]*\r?\n^[ \t]*64 \|[^\n]*\r?\n^[ \t]*128 \|[^\n]*))'
+          transform: text_lf
+        csharp:
+          cell: 14
+          pattern: '(?m:^[ \t]*8 \|[^\n]*(?:\r?\n^[ \t]*16 \|[^\n]*\r?\n^[ \t]*32 \|[^\n]*\r?\n^[ \t]*64 \|[^\n]*\r?\n^[ \t]*128 \|[^\n]*))'
+          transform: text_lf
+        rust:
+          cell: 11
+          pattern: '(?m:^[ \t]*8 \|[^\n]*(?:\r?\n^[ \t]*16 \|[^\n]*\r?\n^[ \t]*32 \|[^\n]*\r?\n^[ \t]*64 \|[^\n]*\r?\n^[ \t]*128 \|[^\n]*))'
+          transform: text_lf
+    - id: c14_text
+      description: "Sortie de la cellule 14 (test du doublement : tri fusion, paire la plus proche, tous les sous-ensembles), texte identique au jumeau Python -- même générateur, mêmes tirages"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 14
+          pattern: '\A\s*(.*?)\s*\Z'
+          transform: text
+        rust:
+          cell: 14
+          pattern: '\A\s*(.*?)\s*\Z'
+          transform: text
+        csharp:
+          cell: 19
+          absent: >-
+            La cellule C# 19 tire ses listes avec System.Random et non avec le
+            générateur du jumeau Python : ses comptes du tri fusion diffèrent
+            (deuxième ligne : « n =  2,000 :       19,416 pas x2.23 » contre
+            « n =   2000 :       19 433 pas   x2.23 » côté Python), et ses nombres
+            sont séparés par une virgule : côté déclaré absent, mesuré à la
+            génération ; la comparaison stricte porte sur Python et Rust.
+    - id: c16_pentes
+      description: "Cellule 16, quatre lignes de pentes (pentes log-log du tri fusion et de la paire la plus proche, pentes locales des sous-ensembles), texte identique au jumeau Python ; la figure elle-même est un rendu, hors registre"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: '(pente log-log du tri fusion[\s\S]*?croitre)'
+          transform: text
+        rust:
+          cell: 16
+          pattern: '(pente log-log du tri fusion[\s\S]*?croitre)'
+          transform: text
+        csharp:
+          cell: 21
+          absent: >-
+            La cellule C# 21 résume les pentes sur deux lignes d'un autre texte
+            (« Pentes log-log : tri fusion 1.20, paires 2.02. ») : côté déclaré
+            absent, mesuré à la génération ; la comparaison stricte porte sur Python
+            et Rust.
+    - id: c19_text
+      description: "Sortie de la cellule 19 (tailles traitables en une seconde, une minute, un jour), texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 19
+          pattern: '\A\s*(.*?)\s*\Z'
+          transform: text
+        rust:
+          cell: 19
+          pattern: '\A\s*(.*?)\s*\Z'
+          transform: text
+        csharp:
+          cell: 26
+          absent: >-
+            La cellule C# 26 imprime les mêmes tailles avec un autre format
+            (milliers séparés par une virgule, en-têtes « coût », « n² », « 2ⁿ »,
+            lignes de synthèse différentes) : côté déclaré absent, mesuré à la
+            génération ; la comparaison stricte porte sur Python et Rust.
+    - id: c22_text
+      description: "Sortie de la cellule 22 (exercice 1, point de bascule : stub executable), texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: '\A\s*(.*?)\s*\Z'
+          transform: text
+        rust:
+          cell: 22
+          pattern: '\A\s*(.*?)\s*\Z'
+          transform: text
+        csharp:
+          cell: 24
+          absent: >-
+            Le jumeau C# place cet exercice en troisième position (cellule 24) et
+            son stub imprime un autre message (« Exercice à compléter : fournir le
+            plus petit n où 2ⁿ dépasse durablement 100 n². ») : côté déclaré absent,
+            mesuré à la génération ; la comparaison stricte porte sur Python et Rust.
+    - id: c24_text
+      description: "Sortie de la cellule 24 (exercice 2, recherche dichotomique : stub executable), texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 24
+          pattern: '\A\s*(.*?)\s*\Z'
+          transform: text
+        rust:
+          cell: 24
+          pattern: '\A\s*(.*?)\s*\Z'
+          transform: text
+        csharp:
+          cell: 10
+          absent: >-
+            Le jumeau C# place cet exercice en première position (cellule 10) et
+            son stub imprime un autre message (« Exercice à compléter : écrire la
+            recherche dichotomique et son compteur. ») : côté déclaré absent, mesuré
+            à la génération ; la comparaison stricte porte sur Python et Rust.
+    - id: c26_text
+      description: "Sortie de la cellule 26 (exercice 3, machine de parité : stub executable), texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 26
+          pattern: '\A\s*(.*?)\s*\Z'
+          transform: text
+        rust:
+          cell: 26
+          pattern: '\A\s*(.*?)\s*\Z'
+          transform: text
+        csharp:
+          cell: 17
+          absent: >-
+            Le jumeau C# place cet exercice en deuxième position (cellule 17) et
+            son stub imprime un autre message (« Exercice à compléter : la table de
+            transitions pour la parité est vide. ») : côté déclaré absent, mesuré à
+            la génération ; la comparaison stricte porte sur Python et Rust.

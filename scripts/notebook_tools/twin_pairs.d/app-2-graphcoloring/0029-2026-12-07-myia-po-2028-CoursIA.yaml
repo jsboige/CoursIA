@@ -1,0 +1,16 @@
+date: '2026-12-07'
+by: myia-po-2028:CoursIA
+python_sha: 03346c304dceb3cf0b47785a358aa43e0ac6da2d
+csharp_sha: 3eb3e8a99f7ed163a64fe174f66b4b7a7677a2b4
+content_python_sha: 4e14f858029b9114f177f6f5af242d58666e6cc22ce103c5b1311f6446f02ea3
+content_csharp_sha: 2e92334915fd32dc1614b19b366b82dc6126eb53325b377fc78fc7f1cde68d48
+rust_sha: c1c7bf23b3d0114308086d576429b15f82c95796
+content_rust_sha: d7f1e28a134ebb7f416f2bc9519fb740980410ad3d30589ac79a8eb55d4e803e
+reason: 'Lecture des trois cotes (PR #30984) : cote Rust modifie par une correction
+  markdown seule -- cellule « Verifiez votre comprehension », reponse 1 : « une neuvieme
+  » (aucune sortie du carnet ne depasse 6 couleurs ; 4 pour l''ordre decroissant,
+  5 pour l''ordre croissant) remplace par une formulation qui cite la mesure. Aucune
+  cellule code touchee, aucune re-execution (exception C.2). Cotes Python et C# byte-identiques
+  a l''audit 0028 : la parite native-both est inchangee, l''asymetrie est celle d''une
+  correction de prose d''un seul cote, declaree ici.'
+audit_kind: manual

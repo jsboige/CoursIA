@@ -719,8 +719,11 @@ def test_workflow_diff_filter_catches_renames(tmp_path):
     _git("commit", "-q", "-m", "rename old to new")
 
     # Sanity : --diff-filter=M ne voit PAS le renommage (NOT modified)
+    # `core.quotePath=false` (#28809) : sans lui, un nom accentue sort cite et
+    # le controle de renommage ne compare plus les memes chaines.
     list_m = subprocess.run(
-        ["git", "diff", "--name-only", "--diff-filter=M", "HEAD~1", "HEAD"],
+        ["git", "-c", "core.quotePath=false", "diff", "--name-only",
+         "--diff-filter=M", "HEAD~1", "HEAD"],
         cwd=tmp_path, capture_output=True, text=True, encoding="utf-8",
         check=False,
     )
@@ -730,7 +733,8 @@ def test_workflow_diff_filter_catches_renames(tmp_path):
 
     # --diff-filter=MR -M50% voit le renommage
     list_mr = subprocess.run(
-        ["git", "diff", "--name-only", "--diff-filter=MR", "-M50%", "HEAD~1", "HEAD"],
+        ["git", "-c", "core.quotePath=false", "diff", "--name-only",
+         "--diff-filter=MR", "-M50%", "HEAD~1", "HEAD"],
         cwd=tmp_path, capture_output=True, text=True, encoding="utf-8",
         check=False,
     )

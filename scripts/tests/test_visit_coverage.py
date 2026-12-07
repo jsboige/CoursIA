@@ -495,3 +495,41 @@ def test_une_mesure_origami_en_panne_ne_parque_rien(monkeypatch):
     assert etats_[0].ecart is None
     assert vc.role(etats_[0]) == "worker"
     assert etat["measured"] is False
+
+
+# --- le seau anonyme : les lectures sans nom de lane (#31010) ----------------
+
+def test_le_bilan_rend_le_seau_anonyme_visible():
+    """Une lecture `[INFO] Visite` sans nom de lane vaut visite (pseudo-lane
+    « ? », #30981) mais ne se nomme nulle part : le bilan la rend visible, et
+    dit quelles issues n'ont que des visites anonymes."""
+    lec = lecture([
+        issue(1, comments=[com(1.0, "[INFO] Visite -- triage 07/12 -- lu")]),
+        issue(2, comments=[com(1.0, "[INFO] Visite -- triage 07/12 -- lu"),
+                           com(2.0, "[INFO] Visite -- triage 07/12 -- relu")]),
+        issue(3, comments=[com(1.0, "[CLAIMED] lane myia-po-2025:CoursIA-2 -- pris")]),
+    ])
+    anon = vc.bilan([], lec, NOW)["lectures_anonymes"]
+    assert anon["lectures"] == 3
+    assert anon["issues"] == 2            # #1 et #2 : les seules visites y sont anonymes
+    assert anon["numeros"] == [1, 2]
+    assert anon["fenetre_jours"] == 7     # la fenetre du tour, celle des visites
+
+
+def test_une_lecture_nommee_ne_compte_pas_dans_le_seau_anonyme():
+    """Le seau ne compte que ce qui n'a PAS de nom : une lecture signee reste
+    une visite attribuee a sa lane."""
+    lec = lecture([
+        issue(1, comments=[com(1.0, "[INFO] Visite -- triage 07/12 -- lu\n"
+                                  "lane: myia-po-2025:CoursIA-2")]),
+    ])
+    anon = vc.bilan([], lec, NOW)["lectures_anonymes"]
+    assert anon["lectures"] == 0
+    assert anon["issues"] == 0
+
+
+def test_le_texte_annonce_le_seau_anonyme():
+    lec = lecture([issue(1, comments=[com(1.0, "[INFO] Visite -- triage 07/12 -- lu")])])
+    texte = vc._texte(vc.bilan([], lec, NOW), "test")
+    assert "ANONYMES" in texte
+    assert "1 lecture(s)" in texte
