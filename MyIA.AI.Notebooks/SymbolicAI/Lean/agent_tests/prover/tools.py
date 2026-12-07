@@ -29,6 +29,9 @@ from .lean_utils import (
     find_real_sorry_lines,
     resolve_lake_module,
 )
+# D9 (#1453): admission of a discovered-lemma name (confirming sources,
+# ``[unconfirmed name]`` label) -- the module is stdlib-only.
+from .lemma_admission import admit_discovered_lemma, unconfirmed_notes
 
 # Forensic anti-gaming guards (axiom-cheat + sorry-relocation) live in the
 # stdlib-only `forensic_guards` module so their unit tests can load them by
@@ -62,6 +65,7 @@ from .size_guard import (
 )
 
 # D17 (#1453) : l'analyse des diagnostics (corps, bornes) vit dans ``lean_utils`` -- voir ``_parse_lean_errors``.
+# D9 (#1453) : l'admission des lemmes découverts vit dans ``lemma_admission`` -- voir ``add_discovered_lemma``.
 
 
 def _count_sorries_from_build_output(raw_output) -> int:
@@ -332,177 +336,9 @@ def _resolve_file_content(state: ProofState, filepath: str,
 # ══════════════════════════════════════════════════════════════════════════════
 
 # ── D9 (#1453): discovered-lemma admission ───────────────────────────────────
-# Measured on the pass 30/31 traces (06/12): 15 of 17 ``add_discovered_lemma``
-# calls handed the TacticAgent a name Lean does not know. ``Finset.sum_range_geometric``
-# and ``tendsto_pow_atTop_zero`` are absent from Mathlib's 239k declarations;
-# ``Nat.div_le_div_iff``, ``Mathlib.geom_sum_range``, ``local.coopValue`` were
-# fabricated by ``ProofState.add_lemma`` prefixing the caller's ``namespace``
-# (a family label, a module path, or ``local``) onto a bare name; one call glued
-# three names with `` / ``. The names then sat in the shared context that the
-# TacticAgent copies into its goal, so every one of them cost a failed build.
-#
-# Admission is now fail-closed against the sources the harness can actually
-# consult, in this order: the lake's own declarations, then the local Mathlib
-# index (``prover/mathlib_index.py``, built offline by
-# ``scripts/lean/mathlib_decl_index.py``). ``namespace`` is kept as a family
-# label only -- it is never concatenated into the name. When no index exists on
-# the machine the name is admitted UNVERIFIED and labelled as such, an explicit
-# state rather than a silent pass.
-
-_LEAN_IDENTIFIER_RE = re.compile(
-    r"^[A-Za-z_À-ʯ][A-Za-z0-9_'À-ʯ]*"
-    r"(?:\.[A-Za-z0-9_'À-ʯ]+)*$")
-
-_LEAN_DECL_RE = re.compile(
-    r"^\s*(?:@\[[^\]]*\]\s*)*"
-    r"(?:(?:protected|noncomputable|partial|unsafe|scoped)\s+)*"
-    r"(?:theorem|lemma|def|abbrev|structure|class|inductive|opaque|axiom)\s+"
-    r"([^\s:(\[{]+)")
-
-_NAMESPACE_OPEN_RE = re.compile(r"^namespace\s+(\S+)")
-_SECTION_OPEN_RE = re.compile(r"^section(?:\s+(\S+))?\s*$")
-_NAMESPACE_END_RE = re.compile(r"^end(?:\s+(\S+))?\s*$")
-
-_MATHLIB_INDEX_STATE: Dict[str, object] = {
-    "loaded": False, "index": None, "error": None,
-}
-_SHORT_NAME_MAPS: Dict[int, Dict[str, List[str]]] = {}
-
-
-def _scan_local_declarations(root: Path) -> set:
-    """Declaration names (dotted, plus bare short forms) under a Lake root.
-
-    Lean's own project sources are small (the GameTheory lake holds tens of
-    files); Mathlib lives under ``.lake/packages`` and is skipped -- the index
-    organ answers for it. ``private`` declarations are skipped because Lean
-    mangles their names, so recording the source name would be a lie.
-    """
-    names = set()
-    for path in sorted(root.rglob("*.lean")):
-        if ".lake" in path.parts or path.name.startswith("_"):
-            continue
-        try:
-            text = path.read_text(encoding="utf-8")
-        except OSError:
-            continue
-        frames: List[tuple] = []  # (kind, name) -- namespace and section frames
-        for raw in text.splitlines():
-            line = raw.strip()
-            if not line or line.startswith("--"):
-                continue
-            match = _NAMESPACE_OPEN_RE.match(line)
-            if match:
-                frames.append(("namespace", match.group(1)))
-                continue
-            match = _SECTION_OPEN_RE.match(line)
-            if match:
-                frames.append(("section", match.group(1)))
-                continue
-            match = _NAMESPACE_END_RE.match(line)
-            if match:
-                named = match.group(1)
-                if named:
-                    for index in range(len(frames) - 1, -1, -1):
-                        frame_name = frames[index][1]
-                        if frame_name and (frame_name == named or
-                                           frame_name.rsplit(".", 1)[-1] == named):
-                            del frames[index:]
-                            break
-                elif frames:
-                    frames.pop()
-                continue
-            if line.startswith("private "):
-                continue
-            match = _LEAN_DECL_RE.match(line)
-            if not match:
-                continue
-            decl = match.group(1).strip("'")
-            if not decl or not _LEAN_IDENTIFIER_RE.match(decl):
-                continue
-            prefix = [name for kind, name in frames
-                      if kind == "namespace" and name]
-            names.add(".".join(prefix + [decl]) if prefix else decl)
-            names.add(decl)
-    return names
-
-
-def _mathlib_index_or_none():
-    """The local Mathlib index, or None with the reason in shared state."""
-    if not _MATHLIB_INDEX_STATE["loaded"]:
-        try:
-            from .mathlib_index import load_index
-            _MATHLIB_INDEX_STATE["index"] = load_index()
-        except Exception as exc:  # absent index is a named state, not a crash
-            _MATHLIB_INDEX_STATE["error"] = f"{type(exc).__name__}: {exc}"
-        _MATHLIB_INDEX_STATE["loaded"] = True
-    return _MATHLIB_INDEX_STATE["index"]
-
-
-def _index_short_names(index) -> Dict[str, List[str]]:
-    """short name -> full names, built once per loaded index (suggestion aid)."""
-    key = id(index)
-    cached = _SHORT_NAME_MAPS.get(key)
-    if cached is not None:
-        return cached
-    mapping: Dict[str, List[str]] = {}
-    for record in index.records:
-        full = record.get("name")
-        if not isinstance(full, str) or not full:
-            continue
-        mapping.setdefault(full.rsplit(".", 1)[-1], []).append(full)
-    for candidates in mapping.values():
-        candidates.sort(key=lambda item: (len(item), item))
-        del candidates[6:]
-    _SHORT_NAME_MAPS[key] = mapping
-    return mapping
-
-
-def _name_suggestions(raw: str, local: set, index, limit: int = 5) -> List[str]:
-    short = raw.rsplit(".", 1)[-1]
-    found: List[str] = sorted(name for name in local
-                              if name.rsplit(".", 1)[-1] == short)
-    if index is not None:
-        found.extend(_index_short_names(index).get(short, []))
-    unique: List[str] = []
-    for candidate in found:
-        if candidate != raw and candidate not in unique:
-            unique.append(candidate)
-    return unique[:limit]
-
-
-def _admit_discovered_lemma(name: str, filepath: str) -> Dict:
-    """Decide whether a discovered-lemma name may enter the shared state."""
-    raw = (name or "").strip()
-    if not raw:
-        return {"admitted": False, "reason": "empty_name", "name": raw,
-                "suggestions": []}
-    if not _LEAN_IDENTIFIER_RE.match(raw):
-        return {"admitted": False, "reason": "invalid_identifier", "name": raw,
-                "suggestions": []}
-
-    local: set = set()
-    if filepath:
-        try:
-            lake_root, _module = resolve_lake_module(filepath)
-            local = _scan_local_declarations(Path(lake_root))
-        except Exception:
-            local = set()
-
-    if raw in local:
-        return {"admitted": True, "source": "lake", "name": raw}
-
-    index = _mathlib_index_or_none()
-    if index is not None and index.get(raw) is not None:
-        return {"admitted": True, "source": "mathlib-index", "name": raw}
-
-    suggestions = _name_suggestions(raw, local, index)
-    if index is None:
-        return {"admitted": True, "source": "unverified", "name": raw,
-                "suggestions": suggestions,
-                "reason": _MATHLIB_INDEX_STATE["error"]}
-    return {"admitted": False, "reason": "unknown_declaration", "name": raw,
-            "suggestions": suggestions}
-
+# The decision lives in ``prover/lemma_admission.py`` (what may vouch for a
+# name, and what is said when nothing does); ``add_discovered_lemma`` below is
+# its only caller.
 
 class SearchTools:
     """Tools for SearchAgent: lemma discovery and proof state reading."""
@@ -896,14 +732,24 @@ class SearchTools:
                              namespace: str = "", relevance: float = 0.5) -> str:
         """Add a discovered lemma to the shared state.
 
-        D9 (#1453): the name is admitted only when the lake sources or the
-        local Mathlib index declare it. ``namespace`` is a family label for
-        the reader, never a prefix: ``ProofState.add_lemma``'s concatenation
-        is what fabricated ``Mathlib.Analysis...tendsto_pow_atTop_zero`` and
-        ``local.coopValue`` on the measured traces. A refused name returns a
-        JSON error with near matches so the agent can correct it in one turn.
+        D9 (#1453): ``namespace`` is a family label for the reader, never a
+        prefix. On the measured traces the caller passed a bare name
+        (``tendsto_pow_atTop_zero``, ``coopValue``) and ``ProofState.add_lemma``
+        prefixed it with that label, yielding ``Mathlib.Analysis...tendsto_pow_atTop_zero``
+        and ``local.coopValue`` -- names Lean does not have. #30092 stopped
+        that prefix on an already dotted name, not on a bare one, so the
+        label is no longer handed down (``""`` below): the name is stored
+        exactly as passed.
+
+        The name is stored CONFIRMED when the project's sources or the local
+        Mathlib index declare it. When neither does, it is still stored, with
+        an ``[unconfirmed name ...]`` label in the shared context and the
+        consulted sources in the result: those sources miss real names (the
+        index keeps no namespace and no Lean core), so refusing on their
+        silence would refuse ``Nat.add_zero``. Only a name that is not a
+        single Lean identifier is refused, with a JSON error.
         """
-        decision = _admit_discovered_lemma(name, self._filepath)
+        decision = admit_discovered_lemma(name, self._filepath)
         if not decision["admitted"]:
             if decision["reason"] == "invalid_identifier":
                 message = (
@@ -912,24 +758,13 @@ class SearchTools:
                     f"allowed, spaces, commas and slashes are not "
                     f"(example: 'Nat.add_zero')."
                 )
-            elif decision["reason"] == "empty_name":
-                message = "Lemma name is empty; nothing was admitted."
             else:
-                message = (
-                    f"Lemma {name!r} was not admitted: no source declares it "
-                    f"(searched the lake's own .lean files and the local "
-                    f"Mathlib index)."
-                )
-                if decision["suggestions"]:
-                    message += (" Did you mean: "
-                                + ", ".join(decision["suggestions"]) + "?")
-                message += (" Use search_mathlib or search_via_lsp and pass "
-                            "the exact name it returns.")
+                message = "Lemma name is empty; nothing was admitted."
             payload = {
                 "error": message,
                 "admitted": False,
                 "reason": decision["reason"],
-                "suggestions": decision["suggestions"],
+                "suggestions": [],
             }
             if self._trace:
                 self._trace.log(
@@ -937,18 +772,17 @@ class SearchTools:
                     content=f"add_discovered_lemma refused {name!r} "
                             f"({decision['reason']})",
                     duration_s=0.0, tool_name="add_discovered_lemma",
-                    tool_result=",".join(decision["suggestions"]) or "refused",
+                    tool_result="refused",
                 )
             return json.dumps(payload, indent=2, ensure_ascii=False)
 
         statement_text = statement
-        suffix = ""
-        if decision["source"] == "unverified":
+        unconfirmed = decision["source"] == "unconfirmed"
+        if unconfirmed:
             statement_text = (
-                f"{statement} [unverified name: no local Mathlib index -- not "
-                f"checked against the library]"
-            )
-            suffix = " (UNVERIFIED)"
+                f"{statement} [unconfirmed name: declared by none of the "
+                f"sources consulted -- get the exact name from search_mathlib "
+                f"or search_via_lsp before using it]")
         lemma_id = self._state.add_lemma(
             decision["name"], statement_text, "", relevance)
         if self._trace:
@@ -959,7 +793,10 @@ class SearchTools:
                 duration_s=0.0, tool_name="add_discovered_lemma",
                 tool_result=decision["source"],
             )
-        return f"Added lemma: {lemma_id}{suffix}"
+        if not unconfirmed:
+            return f"Added lemma: {lemma_id}"
+        return "\n".join([f"Added lemma (UNCONFIRMED): {lemma_id}",
+                          *unconfirmed_notes(decision)])
 
     def file_read_lines(self, start: int, end: int, path: str = "") -> str:
         """Read a specific range of lines from the .lean file (1-based inclusive).
