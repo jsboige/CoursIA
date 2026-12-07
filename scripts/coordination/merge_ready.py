@@ -273,6 +273,12 @@ import merge_ready_perimeter as perimeter  # noqa: E402
 # son nom DECLARE : sans resolution, elle ne verrait plus aucune jambe et
 # ne retiendrait plus rien. Resolution importee, jamais recopiee.
 from matrix_legs import leg_matches  # noqa: E402
+# #30734 : la lecture d'une mort de SESSION pytest-xdist dans le log d'un job
+# est celle du classifieur du depot (`scripts/ci/classify_job_deaths.py`) :
+# ses signatures et son garde-fou (aucun test nomme) sont importes, jamais
+# recopies -- deux listes de signatures divergeraient en silence, et c'est
+# la classe entiere qui redeviendrait invisible a l'un des deux organes.
+import classify_job_deaths as job_deaths  # noqa: E402
 
 REPO = "jsboige/CoursIA"
 COORDINATOR_USER = "myia-ai-01"
@@ -1837,6 +1843,60 @@ def _identified_test(runner: Runner, gh_env: dict[str, str], check: dict) -> str
     return ""
 
 
+def _read_job_log(runner: Runner, gh_env: dict[str, str], job_id: str) -> str:
+    """Log du job ``job_id`` (``""`` si la lecture echoue ou est vide).
+
+    Le log du JOB, pas le log d'echec du run : le job porte une matrice
+    (#29389), et le log du run melangerait les jambes.
+
+    La LECTURE est celle du classifieur du depot (`classify_job_deaths`), y
+    compris sa POLITIQUE de drapeau : les ARGV viennent de
+    `job_deaths.job_log_api_commands` (drapeau `--allow-escape-sequences`,
+    puis repli sans drapeau quand le `gh` ne le connait pas), jamais
+    recopies. Une copie divergerait en silence et rendrait le geste INERTE
+    sur les `gh` qui refusent de sortir les sequences ANSI sans ce drapeau
+    (#19095) : le log resterait vide, la mort de session ne serait jamais
+    vue, et la retenue `main-red` reviendrait sur un episode de parc.
+
+    L'EXECUTION passe par le runner de la sentinelle : ses tests n'ont
+    aucun appel GitHub. Le delai est celui du runner (`CMD_TIMEOUT_S`).
+    """
+    commands = job_deaths.job_log_api_commands(job_id)
+    result = runner.run(["gh", *commands[0]], env=gh_env)
+    if result.returncode != 0 and job_deaths.is_unknown_flag_error(result.stderr or ""):
+        result = runner.run(["gh", *commands[1]], env=gh_env)
+    if result.returncode != 0:
+        return ""
+    return (result.stdout or "")[:job_deaths.LOG_CAP_BYTES]
+
+
+def _worker_death(runner: Runner, gh_env: dict[str, str], check: dict) -> bool:
+    """Vrai si le log du job montre une mort de SESSION pytest-xdist (#30734).
+
+    Mesure du 2026-12-06 (run 47589465456, job 145896940945, runner
+    `myia-ai-01-linux-main-1`) : a 85 % de la suite, quatre workers rendent
+    `node down: Not properly terminated`, le scheduleur `loadscope` leve
+    `KeyError: <WorkerController gw5>` et pytest s'arrete sur `INTERNALERROR`
+    -- sans le bloc `short test summary`. Le check conclut `failure`, la
+    premiere etape en echec est `Run tests` (ce n'est donc ni un runner
+    perdu ni une etape d'infrastructure) et aucun test n'est nomme : la
+    sentinelle retenait toute la flotte sur un verdict de code que personne
+    ne pouvait reparer, et ouvrait une issue `[main-red]` pour l'episode.
+
+    Conservateur PAR CONSTRUCTION -- c'est la regle du classifieur, importee
+    telle quelle : il faut une SIGNATURE de mort de session ET l'absence de
+    tout test nomme par pytest. Un rouge de contenu dont le teardown tue des
+    workers ensuite reste un verdict de code.
+
+    Un log absent ou illisible ne reclasse rien : on garde le verdict de
+    l'etape (fail-closed).
+    """
+    job_id = _job_id_of_check(check)
+    if not job_id:
+        return False
+    return job_deaths.worker_death_from_log(_read_job_log(runner, gh_env, job_id))
+
+
 def _verdict_de_code_du_commit(
     runner: Runner, gh_env: dict[str, str], sha: str, check: dict,
     skipped: list[tuple[str, str]],
@@ -1890,6 +1950,21 @@ def _verdict_de_code_du_commit(
                         "au commit precedent"
                     )
                     return None
+                if _worker_death(runner, gh_env, check):
+                    # Mort de SESSION pytest-xdist (#30734) : le parc est
+                    # tombe au milieu de l'etape de test sans qu'un seul
+                    # test soit nomme. Infrastructure, pas verdict de
+                    # code : le verdict remonte au commit precedent,
+                    # comme `cancelled`.
+                    skipped.append((sha, "infra(worker-death)"))
+                    print(
+                        "merge_ready : sentinelle main-red -- commit "
+                        f"{sha[:9]} ecarte, mort de session xdist "
+                        "(workers en panne dans le log du job, aucun "
+                        "test nomme) : le verdict remonte au commit "
+                        "precedent"
+                    )
+                    return None
     return conclusion, test_name
 
 
@@ -1927,8 +2002,23 @@ def refresh_main_red_hold(
        43316243195) : le checkout avait echoue sur `curl 28` apres 19 min
        de fetch, aucun test n'avait ete execute, et la sentinelle retenait
        `main` sur une panne d'infrastructure.
+    5. **Une `failure` a l'etape de test sans test nomme peut encore etre
+       une mort de SESSION** (#30734). Les etapes ne concluent pas alors :
+       on lit le LOG du job, et si le classifieur du depot y lit une mort de
+       session pytest-xdist (des workers en panne ET aucun test nomme par
+       pytest), le commit est ecarte comme `infra(worker-death)` et le
+       verdict remonte au commit precedent. Le cas mesure (12/06, run
+       47589465456) : quatre workers `node down`, `INTERNALERROR`, aucun
+       resume de tests en echec -- et, de 01:57Z a 02:36Z, une retenue
+       globale sur un episode sans correctif a ecrire. Un log illisible ne
+       reclasse rien : la retenue reste.
 
-    5. **Un commit a demi juge n'est pas un vert** (decision ai-01 du
+    Borne assumee : un rouge reel qui tuerait des workers a CHAQUE run, sans
+    jamais nommer de test, serait ecarte comme infrastructure. La suite est
+    rejouee a chaque poussee sur `main`, et le motif `infra(worker-death)`
+    est imprime a chaque ecart : c'est un signe a lire, pas un verdict.
+
+    6. **Un commit a demi juge n'est pas un vert** (decision ai-01 du
        2026-12-06, #24828). Le job porte une matrice : tant qu'une jambe est
        encore en cours et qu'aucune n'est rouge, le commit n'est PAS juge --
        la remontee continue vers le commit jugeable precedent. Sans ce

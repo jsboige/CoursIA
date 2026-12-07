@@ -71,9 +71,11 @@ def new_notebooks(repo_root: str, ref: str, since: dt.datetime) -> dict:
     `_en` (la version anglaise d'un carnet deja cree) du total.
     """
     since_iso = since.strftime("%Y-%m-%dT%H:%M:%S")
-    out = _run(["git", "-C", repo_root, "log", "--diff-filter=A",
-                "--name-only", "--pretty=format:%H", f"--since={since_iso}",
-                ref, "--", "*.ipynb"])
+    # `core.quotePath=false` (#28809) : sans lui, un carnet au nom accentue
+    # sort cite et ne finit plus par `.ipynb` -- il disparait du decompte.
+    out = _run(["git", "-c", "core.quotePath=false", "-C", repo_root, "log",
+                "--diff-filter=A", "--name-only", "--pretty=format:%H",
+                f"--since={since_iso}", ref, "--", "*.ipynb"])
     paths = [ln.strip() for ln in out.splitlines() if ln.strip().endswith(".ipynb")]
     uniques = sorted(set(paths))
     jumeaux = [p for p in uniques if p.rsplit("/", 1)[-1].endswith("_en.ipynb")]
