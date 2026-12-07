@@ -1,6 +1,8 @@
-# ICT-12 — Champs de valence et animats
+# ICT-08 — Champs de valence et animats (dossier du palier 08)
 
 [← Série ICT](../README.md) | [↑ Notebooks](../../../README.md) | [Strate 3 — la marche de la série](../README.md#strate-3--trajectoires-intégrées-régime-dépendance)
+
+> **Tête du palier 08** : le capstone [ICT-Dissociation-SaillancePregnance](../ICT-Dissociation-SaillancePregnance-Python.ipynb), posé à la racine de la série. Ce dossier regroupe la famille de carnets (encore numérotés `ICT-12*`) que le capstone **consomme** — le dossier n'en est pas la tête ; la tête est le capstone, ci-dessus.
 
 ## Ouverture — ce que cette sous-série enseigne
 
@@ -14,7 +16,7 @@ Cinq carnets, cinq paliers :
 4. le versant négatif, l'**action inhibée** (ICT-12d) ;
 5. la **mise en prix de l'observation** avant d'agir (ICT-12e).
 
-Le fil est une question unique, posée par le carnet de tête : *un modèle interne vaut-il son coût ?* — et la réponse est **régime-dépendante** à chaque marche.
+Le fil est une question unique, posée par le carnet d'entrée du dossier (ICT-12) : *un modèle interne vaut-il son coût ?* — et la réponse est **régime-dépendante** à chaque marche.
 
 **À qui elle s'adresse.** Un lecteur qui programme en Python et qui n'a pas de préalable en IIT ni en théorie des systèmes actantiels. Les prérequis exacts sont en [Installation](#installation) ; la place de la sous-série dans la marche de la série (strate 3) est donnée par le [README de la série ICT](../README.md).
 
@@ -62,7 +64,7 @@ Cette sous-série n'en contient pas. Elle est elle-même une **sous-série** de 
 - **La matrice des dissociations** — la factorisation 4 objets $(s, q, \pi, W)$ qui nomme les grandeurs que cette sous-série manipule : [`docs/ict/dissociations-matrix.md`](../../../../docs/ict/dissociations-matrix.md).
 - **Les organes de la décision** (pour ICT-12e) — [DecInfer-05](../../../Probas/DecisionTheory/DecInfer/DecInfer-05-Value-Information.ipynb), [DecPyMC-05](../../../Probas/DecisionTheory/DecPyMC/DecPyMC-05-Value-Information.ipynb) et [Actuariat-05](../../../Probas/DecisionTheory/Actuariat/Actuariat-05-Valeur-Info-Souscription.ipynb) : la mécanique de l'inférence bayésienne et de la valorisation.
 - **La dette d'irréversibilité** $I(R)$ (pour ICT-12d) — [ICT-18 — Flèche du temps et réversibilisation](../ICT-18-ArrowOfTimeReversibilization-Python.ipynb).
-- **La suite de la marche** — [ICT-13 — Morphodynamique stratégique d'Axelrod](../ICT-13-AxelrodStrategicMorphodynamics-Python.ipynb) : la prégnance devient tournoi.
+- **La suite de la marche** — [ICT-09 — Morphodynamique stratégique d'Axelrod](../ICT-09-AxelrodStrategicMorphodynamics-Python.ipynb) : la prégnance devient tournoi.
 - **Le cadrage de la série** — [ICT-0 — Cadrage](../ICT-0-Framing.md).
 
 ## Ressources

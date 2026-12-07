@@ -30,6 +30,12 @@ name: Search-MGS-TSP-Tests
 #     levait sur une liaison non alignee) : meme commande = **104 tests
 #     collected** (les 102 precedents + deux tests de non-regression dans
 #     test_recipe_search.py). Aucune dependance nouvelle.
+#   - 2026-12-07 (worktree CoursIA-30417-demenagement, demenagement #30417) :
+#     test_recipe_kernel.py et test_recipe_search.py quittent ce repertoire
+#     pour la serie Sudoku (`Sudoku/tests/`, modules en `Sudoku/scripts/`),
+#     dont ils etaient l'objet : meme commande = **40 tests collected**
+#     (test_mgs_tsp_core.py 22 + test_mgs_tsp_gateway_driver.py 18). Ils sont
+#     joues par `sudoku-tests.yml` desormais ; rien ici ne les importait.
 #   - Deps reelles du test : le coeur est pur Python (stdlib math/random) ; la
 #     pile transport ajoute fastapi, httpx, uvicorn (loopback), pytest, pydantic
 #     (via fastapi). Aucun appel reseau externe -- le loopback couvre tout.
@@ -56,7 +62,7 @@ concurrency:
 
 jobs:
   search-mgs-tsp-tests:
-    name: Search MGS TSP pytest (104 collected)
+    name: Search MGS TSP pytest (40 collected)
     if: (github.event.action != 'edited' || github.event.changes.base != null)
     # Forme hybride de debordement (#22461 phase A) -- PR meme-depot ET
     # vars.CI_OVERFLOW_LOCAL == 'true' -> jambe Linux locale ; sinon ubuntu-latest.
@@ -68,10 +74,12 @@ jobs:
       # CoursIA-27071-tspcli), 80 le 2026-12-04 avec test_recipe_kernel.py puis
       # 102 avec test_recipe_search.py, tranche 2 du meme grain, puis 104 avec
       # ses deux tests de non-regression de la liaison non alignee (worktree
-      # CoursIA-30417). Quand des tests sont retires
+      # CoursIA-30417), puis retour a 40 le 2026-12-07 : les deux tests de
+      # recettes (40 + 24) demenagent dans la serie Sudoku (#30417), retrait
+      # INTENTIONNEL. Quand des tests sont retires
       # INTENTIONNELLEMENT, ajuster cette valeur dans la meme PR (le message
       # d'erreur du guard la nomme).
-      SEARCH_MGS_TSP_TEST_FLOOR: 104
+      SEARCH_MGS_TSP_TEST_FLOOR: 40
 
     steps:
       - uses: actions/checkout@v4
@@ -114,7 +122,7 @@ jobs:
       # Collection floor-guard (meme semantique que search-automata-tests.yml :
       # detecter pytest vert avec N tests silencieusement disparus du chemin
       # de collecte). Pas de `|| true` : le grep doit pouvoir echouer.
-      - name: Collection floor-guard (104)
+      - name: Collection floor-guard (40)
         if: always()
         run: |
           COLLECTED=$(pytest MyIA.AI.Notebooks/Search/Part4-Metaheuristics --collect-only -q 2>&1 | grep -oE '[0-9]+ tests? collected' | grep -oE '[0-9]+' | head -1)
