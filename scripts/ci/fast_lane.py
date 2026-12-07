@@ -259,11 +259,35 @@ def substitute(argv: list[str], ctx: dict[str, str]) -> list[str]:
     return drop_empty_pairs(out)
 
 
+def _utf8_child_env() -> dict[str, str]:
+    """Environnement d'un enfant Python dont on lit le stdout en UTF-8.
+
+    ``encoding="utf-8"`` cote parent ne dit que comment le parent DECODE ; un
+    enfant ``python`` dont stdout est un tube encode avec la page locale
+    (cp1252 sur un Windows francais) et meurt sur le premier caractere hors
+    page. Mesure du 2026-12-03 (fast lane locale, PR #30179) : deux gardes
+    delta rendus **rouges** alors que leur delta valait zero --
+    ``exercise_leak_delta.py`` imprime ``\\u0394`` et ``audit_pip_install_cells``
+    un ``\\u2713`` venu d'un apercu de cellule. Le garde rendait un
+    ``UnicodeEncodeError`` la ou il devait rendre un verdict, et la lane lisait
+    un defaut de contenu qui n'existait pas.
+
+    Meme patron que ``pick_idle_grain.py::_utf8_child_env`` :
+    ``PYTHONIOENCODING`` est la seule variable qui traverse la frontiere de
+    process. Les organes gardent en plus leur propre ``reconfigure`` pour
+    l'invocation directe (cf ``check_lane_claim.py`` main) ; ici on couvre la
+    classe entiere -- tous les gardes du registre, dont les producteurs qui
+    ecrivent du francais accentue.
+    """
+    return {**os.environ, "PYTHONIOENCODING": "utf-8"}
+
+
 def run_argv(argv: list[str], ctx: dict[str, str]) -> tuple[int, str]:
     cmd = substitute(argv, ctx)
     started = time.time()
     try:
         proc = subprocess.run(cmd, cwd=REPO_ROOT, capture_output=True,
+                              env=_utf8_child_env(),
                               text=True, encoding="utf-8", errors="replace", timeout=GUARD_TIMEOUT_S)
     except subprocess.TimeoutExpired:
         joined = " ".join(cmd)

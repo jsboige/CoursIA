@@ -1,9 +1,12 @@
 """Scellement du noyau executable des recettes (#30417, tranche 1).
 
-Meme discipline que ``test_mgs_tsp_core.py`` (cas de reference a valeur connue,
-contrats d'erreur verifies) et que le scellement de RL-01b : les proprietes du
-noyau sont verifiees **avant** toute mesure de recherche, et un desaccord
-s'accumule en verdict, il ne se leve pas en exception.
+Meme discipline que ``Search/Part4-Metaheuristics/test_mgs_tsp_core.py`` (cas de
+reference a valeur connue, contrats d'erreur verifies) et que le scellement de
+RL-01b : les proprietes du noyau sont verifiees **avant** toute mesure de
+recherche, et un desaccord s'accumule en verdict, il ne se leve pas en exception.
+
+Le noyau et son test vivent dans la serie Sudoku depuis le demenagement de
+#30417 ; ils ne dependent de rien de la serie Search.
 
 Ce que ces tests prouvent, dans l'ordre :
 
@@ -34,14 +37,11 @@ from pathlib import Path
 
 import pytest
 
-HERE = Path(__file__).resolve().parent
-SUDOKU = HERE.parents[1] / "Sudoku"
-sys.path.insert(0, str(HERE))            # convention des tests voisins du repertoire
-#: Les deux chemins de la serie Sudoku passent en queue : ils ne servent qu'a
-#: resoudre ``inference_trace`` et ``dlx_certificates``, et un module de la
-#: serie ne doit jamais masquer un homonyme deja resolvable.
-sys.path.append(str(SUDOKU))
-sys.path.append(str(SUDOKU / "scripts"))
+#: Convention des tests voisins : ``recipe_kernel`` et ``inference_trace`` vivent
+#: dans ``scripts/``, ``dlx_certificates`` a la racine de la serie.
+SUDOKU = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(SUDOKU))
+sys.path.insert(0, str(SUDOKU / "scripts"))
 
 import recipe_kernel as rk                                    # noqa: E402
 from inference_trace import InferenceSolver                   # noqa: E402
