@@ -19,6 +19,24 @@ from agent_framework import ToolResultCompactionStrategy
 from .trace import TraceLogger
 from .state import ProofState, SorryContext, ProofPhase, PHASE_TRANSITIONS, TacticAttempt
 from .p4_final_verify import _evaluate_final_verify, _structural_proof_verdict
+from .prover_gates import (
+    REVERIFY_LEG_PRESERVE,
+    REVERIFY_LEG_UNKNOWN,
+    _ReverifyUnknown,
+    _autonomous_success_gate,
+    _deadline_keeps_latched_proof,
+    _final_verify_is_false_negative,
+    _guard_baseline_sorry_count,
+    _stmt_mutation_guard,
+    decide_def_body_sorry,
+    decide_honest_sorry,
+    decide_in_statement_sorry,
+    decide_intractable,
+    decide_reverify_leg,
+    decide_true_placeholder_goal,
+    refusal_banner,
+    reverify_leg_verdict,
+)
 from .decomposition_regression import (
     is_decomposition_regression,
     is_same_count_zero_verified,
@@ -101,476 +119,166 @@ def _match_intractable_kb(filepath: str, sorry_line: int) -> Optional[dict]:
 
 def _refuse_intractable(filepath: str, sorry_line: int,
                         demo_name: str) -> Optional[dict]:
-    """Return an early-skip result dict if the target is documented INTRACTABLE.
+    """Refus cible si la cible est documentee INTRACTABLE.
 
-    P5 (Epic #1453). Mirrors the shape of ``_refuse_honest_sorry``: checks the
-    version-controlled KB (baselines/intractable_targets.json) and, on a match,
-    returns a result dict the caller returns immediately — BEFORE any agent is
-    spawned. Otherwise returns None.
+    P5 (Epic #1453). Coquille d'orchestration : elle lit la base de
+    connaissances versionnee (baselines/intractable_targets.json) et, sur une
+    correspondance, renvoie un dict de resultat que l'appelant renvoie
+    immediatement — AVANT qu'aucun agent ne demarre. Sinon renvoie None.
 
-    Distinct from ``_refuse_honest_sorry`` (genuinely-unprovable sorrys): these
-    targets are provable in principle but blocked behind ~200-300 lines of new
-    formalization the prover cannot invent. Looping agents on them only burns
-    the iteration budget (forensic: 9/13 director-less runs, ~8.2h wasted).
+    Distinct de _refuse_honest_sorry (sorrys genuinement non prouvables) :
+    ces cibles sont prouvables en principe mais bloquees derriere 200 a 300
+    lignes de formalisation nouvelle que le prover ne peut pas inventer.
+    Boucler des agents dessus ne fait que bruler le budget d'iterations
+    (forensique : 9 sessions sur 13 sans director, environ 8,2 h perdues).
+
+    La DECISION (code de verdict, detail, texte affiche) est dans
+    prover_gates.decide_intractable ; cet organe lit la base et imprime le
+    bandeau de refus.
     """
     entry = _match_intractable_kb(filepath, sorry_line)
     if entry is None:
         return None
-    reason = entry.get("reason", "documented intractable")
-    source = entry.get("source", "")
-    msg = (
-        f"SKIPPED: sorry at {Path(filepath).name}:{sorry_line} is DOCUMENTED "
-        f"INTRACTABLE (KB baselines/intractable_targets.json). "
-        f"Identifier: {entry.get('identifier', '?')}. Reason: {reason}. "
-        f"Source: {source}. Looping agents here only burns the budget — "
-        f"the missing piece is new formalization, not search depth. "
-        f"Remove the KB entry to re-enable once the formalization exists."
-    )
-    print(f"\n{'!'*70}\n{msg}\n{'!'*70}\n")
-    return {
-        "success": False,
-        "skipped": True,
-        "reason": "documented_intractable",
-        "detail": reason,
-        "identifier": entry.get("identifier"),
-        "source": source,
-        "demo": demo_name,
-        "sorry_line": sorry_line,
-        "filepath": filepath,
-    }
+    decision = decide_intractable(entry, filepath, sorry_line, demo_name)
+    print(refusal_banner(decision["message"]))
+    return decision["verdict"]
 
 
 def _refuse_honest_sorry(filepath: str, sorry_line: int,
                          demo_name: str) -> Optional[dict]:
-    """Return an early-fail result dict if the target sorry is HONEST.
+    """Refus cible si le sorry vise est HONNETE.
 
-    Checks both the static HONEST_SORRIES registry and the dynamic
-    `is_honest_sorry()` comment scan. If matched, returns a result dict
-    that the caller should return immediately. Otherwise returns None.
+    Coquille d'orchestration : elle interroge le registre statique
+    HONEST_SORRIES et, seulement si le registre ne designe pas la ligne, le
+    balayage dynamique des commentaires (is_honest_sorry). Sur une
+    correspondance, elle renvoie un dict de resultat que l'appelant renvoie
+    immediatement ; sinon None.
+
+    La DECISION (registre statique prioritaire, code de verdict, detail,
+    texte affiche) est dans prover_gates.decide_honest_sorry ; cet organe
+    fait les lectures et imprime le bandeau de refus.
     """
     static = HONEST_SORRIES.get(filepath, {})
-    if sorry_line in static:
-        reason = static[sorry_line]
-        msg = (
-            f"REFUSED: sorry at {filepath}:{sorry_line} is registered as HONEST "
-            f"(intentionally unprovable). Reason: {reason}"
-        )
-        print(f"\n{'!'*70}\n{msg}\n{'!'*70}\n")
-        return {
-            "success": False,
-            "skipped": True,
-            "reason": "honest_sorry_static",
-            "detail": reason,
-            "demo": demo_name,
-            "sorry_line": sorry_line,
-            "filepath": filepath,
-        }
-
-    is_honest, comment_block = is_honest_sorry(filepath, sorry_line)
-    if is_honest:
-        msg = (
-            f"REFUSED: sorry at {filepath}:{sorry_line} is documented as HONEST. "
-            f"Comment block immediately above:\n{comment_block}\n"
-            "If this is wrong, edit the comment to remove the impossibility "
-            "marker (FIXME / cannot be proved / counter-example / etc.)."
-        )
-        print(f"\n{'!'*70}\n{msg}\n{'!'*70}\n")
-        return {
-            "success": False,
-            "skipped": True,
-            "reason": "honest_sorry_dynamic",
-            "detail": comment_block,
-            "demo": demo_name,
-            "sorry_line": sorry_line,
-            "filepath": filepath,
-        }
-    return None
+    static_hit = sorry_line in static
+    static_reason = static[sorry_line] if static_hit else ""
+    is_honest = False
+    comment_block = ""
+    if not static_hit:
+        # Le registre statique l'emporte : on ne balaie les commentaires que
+        # si aucun registre ne designe la ligne.
+        is_honest, comment_block = is_honest_sorry(filepath, sorry_line)
+    decision = decide_honest_sorry(static_hit, static_reason, is_honest,
+                                   comment_block, filepath, sorry_line,
+                                   demo_name)
+    if decision is None:
+        return None
+    print(refusal_banner(decision["message"]))
+    return decision["verdict"]
 
 
 def _refuse_in_statement_sorry(filepath: str, sorry_line: int,
                                demo_name: str) -> Optional[dict]:
-    """Return an early-fail result dict if the target sorry is IN-STATEMENT.
+    """Refus cible si le sorry vise est DANS L'ENONCE.
 
-    FX-6b (#1453): a sorry BEFORE the ``:=`` of its enclosing declaration is
-    a hole in the STATEMENT itself (e.g. Reidemeister.lean L545,
-    ``sorry -- ambient_isotopic k₁ k₂`` inside an Iff). No run can honestly
-    close it: any "fix" mutates the theorem — exactly the false-success
-    family the FX-6 gate catches downstream. Refusing here saves the whole
-    run (~190-2600s observed) instead of looping to the iteration cap.
-    Mirrors the shape of ``_refuse_honest_sorry``. Returns None when the
-    file is unreadable (the run proceeds; downstream guards still apply).
+    FX-6b (#1453) : un sorry place AVANT le ``:=`` de sa declaration
+    englobante est un trou dans l'ENONCE lui-meme (par exemple
+    Reidemeister.lean L545, ``sorry -- ambient_isotopic k1 k2`` dans un Iff).
+    Aucune session ne peut le fermer honnetement : tout « correctif » mute
+    le theoreme — c'est exactement la famille des fausse-reussites que la
+    porte FX-6 rattrape plus bas. Refuser ici economise la session entiere
+    (190 a 2600 s observees) au lieu de boucler jusqu'au plafond
+    d'iterations.
+
+    Coquille d'orchestration : elle lit le fichier et fait le balayage
+    textuel (sorry_is_in_statement) ; la DECISION (code de verdict, detail,
+    texte affiche) est dans prover_gates.decide_in_statement_sorry. Renvoie
+    None quand le fichier est illisible (la session continue ; les gardes
+    plus bas s'appliquent toujours).
     """
     try:
         content = Path(filepath).read_text(encoding="utf-8")
     except OSError:
         return None
-    if not sorry_is_in_statement(content, sorry_line):
+    decision = decide_in_statement_sorry(
+        sorry_is_in_statement(content, sorry_line), filepath, sorry_line,
+        demo_name)
+    if decision is None:
         return None
-    msg = (
-        f"REFUSED: sorry at {filepath}:{sorry_line} is INSIDE the declaration "
-        f"statement (before its ':='). Filling it is a specification "
-        f"decision, not a proof — a human must decide what the statement "
-        f"says. (FX-6b, founding incident Reidemeister.lean L545)"
-    )
-    print(f"\n{'!'*70}\n{msg}\n{'!'*70}\n")
-    return {
-        "success": False,
-        "skipped": True,
-        "reason": "in_statement_sorry",
-        "detail": msg,
-        "demo": demo_name,
-        "sorry_line": sorry_line,
-        "filepath": filepath,
-    }
+    print(refusal_banner(decision["message"]))
+    return decision["verdict"]
 
 
 def _refuse_def_body_sorry(filepath: str, sorry_line: int,
                            demo_name: str) -> Optional[dict]:
-    """Return an early-fail result dict if the target sorry is the BODY of
-    a definition-genre declaration.
+    """Refus cible si le sorry vise est le CORPS d'une declaration de
+    genre definition.
 
-    #12658: a sorry after the ':=' of a def/abbrev/instance/structure/
-    inductive/class IS the definition's value — filling it is an act of
-    DESIGN, not a proof. ``def alexanderPolynomial (k : Knot) := sorry``
-    replaced by ``1`` does not prove anything: it silently DEFINES a false
-    object (the trefoil Delta function is t^2 - t + 1). Six live targets
-    (Conway.lean alexanderPolynomial / IsSmoothlySlice / IsTopologicallySlice,
-    FR + EN siblings) are exactly this shape. The downstream
-    STMT_MUTATION_FALSE_SUCCESS guard cannot see it: the file builds, the
-    sorry count drops, no statement was rewritten — a def body was authored.
-    Refusing at entry (before the FX-5 probe compile, unlike FX-5 itself a
-    pure string scan) saves the whole run. Mirrors
-    ``_refuse_in_statement_sorry``. Returns None when the file is unreadable
-    (the run proceeds; downstream guards still apply).
+    #12658 : un sorry apres le `':='` d'un def/abbrev/instance/structure/
+    inductive/class EST la valeur de la definition — le remplir est un acte
+    de CONCEPTION, pas une preuve. ``def alexanderPolynomial (k : Knot) :=
+    sorry`` remplace par ``1`` ne prouve rien : il DEFINIT silencieusement
+    un objet faux (la fonction Delta du noeud trifoil vaut t^2 - t + 1).
+    Six cibles vivantes (Conway.lean alexanderPolynomial / IsSmoothlySlice /
+    IsTopologicallySlice, et leurs jumelles FR + EN) sont exactement de cette
+    forme. La garde STMT_MUTATION_FALSE_SUCCESS plus bas ne la voit pas : le
+    fichier compile, le compte de sorry baisse, aucun enonce n'a ete reecrit
+    — c'est un corps de definition qui a ete ecrit. Refuser a l'entree
+    (avant la sonde de compilation FX-5, contrairement a FX-5 qui est un
+    balayage textuel) economise la session entiere.
+
+    Coquille d'orchestration : elle lit le fichier et fait le balayage
+    textuel (sorry_is_def_body) ; la DECISION (code de verdict, detail,
+    texte affiche) est dans prover_gates.decide_def_body_sorry. Renvoie
+    None quand le fichier est illisible (la session continue ; les gardes
+    plus bas s'appliquent toujours).
     """
     try:
         content = Path(filepath).read_text(encoding="utf-8")
     except OSError:
         return None
-    if not sorry_is_def_body(content, sorry_line):
+    decision = decide_def_body_sorry(
+        sorry_is_def_body(content, sorry_line), filepath, sorry_line,
+        demo_name)
+    if decision is None:
         return None
-    msg = (
-        f"REFUSED: sorry at {filepath}:{sorry_line} is the BODY of a "
-        f"definition (def/abbrev/instance/structure/inductive/class, after "
-        f"its ':='). Filling a definition body is a design decision, not a "
-        f"proof — a human must decide what the object IS, not the prover. "
-        f"(#12658; body-form mirror of FX-6b)"
-    )
-    print(f"\n{'!'*70}\n{msg}\n{'!'*70}\n")
-    return {
-        "success": False,
-        "skipped": True,
-        "reason": "def_body_sorry",
-        "detail": msg,
-        "demo": demo_name,
-        "sorry_line": sorry_line,
-        "filepath": filepath,
-    }
+    print(refusal_banner(decision["message"]))
+    return decision["verdict"]
 
 
 def _refuse_true_placeholder_goal(filepath: str, sorry_line: int,
                                   demo_name: str) -> Optional[dict]:
-    """Return an early-fail result dict if the target sorry's goal is `True`.
+    """Refus cible si le but du sorry vise est `True`.
 
-    FX-5 (#1453): a sorry whose goal is the trivial Prop `True` is never a
-    legitimate obligation (True proves by `trivial`). It arises from a
-    mutated/vacuous statement or a degenerate decomposition sub-goal; the
-    downstream symptom — the L545 replay — is the TacticAgent looping x13 on
-    "The task is already complete" because there is nothing to prove. The
-    in-statement mutation form is already blocked upstream by FX-6b; this
-    catches the body-sorry form. Detection runs ONE probe compile
-    (`exact True.intro`); only a `True` goal closes under that probe, so the
-    verdict is false-positive-free WHEN the probe build actually elaborated
-    the file — FX-5b (empty output on a timed-out/crashed build) and FX-5c
-    (unpositioned `error:` lines on an infrastructure-failed build: corrupt
-    package, unknown module) both bail out with no refusal, because absence
-    of numbered errors is not evidence of closure when the elaborator never
-    ran. Mirrors ``_refuse_in_statement_sorry``. Returns None
-    on any ambiguity (never blocks a legitimate run); the one-probe compile
-    cost is small against the 190-2600s run it saves when it fires.
+    FX-5 (#1453) : un sorry dont le but est le Prop trivial `True` n'est
+    jamais une obligation legitime (True se prouve par `trivial`). Il
+    nait d'un enonce mute ou vide, ou d'un sous-but de decomposition
+    degenere ; le symptome en aval — le rejeu L545 — est le TacticAgent qui
+    boucle 13 fois sur « The task is already complete » parce qu'il n'y a
+    rien a prouver. La forme « mutation en enonce » est deja bloquee en
+    amont par FX-6b ; celle-ci rattrape la forme « corps de sorry ». La
+    detection lance UNE compilation-sonde (`exact True.intro`) ; seul un
+    but `True` se ferme sous cette sonde, donc le verdict est sans faux
+    positif QUAND la compilation-sonde a effectivement elabore le fichier —
+    FX-5b (sortie vide sur une compilation coupee ou plantee) et FX-5c
+    (lignes `error:` sans position sur une compilation en echec
+    d'infrastructure : paquet corrompu, module inconnu) s'abstiennent tous
+    deux, sans refus : l'absence d'erreurs numerotees n'est pas une preuve
+    de fermeture quand l'elaborateur n'a jamais tourne.
+
+    Coquille d'orchestration : elle lance la sonde (qui exige Lean) ; la
+    DECISION (code de verdict, detail, texte affiche) est dans
+    prover_gates.decide_true_placeholder_goal. Renvoie None en cas
+    d'ambiguite (ne bloque jamais une session legitime) ; le cout de la
+    sonde est faible devant les 190 a 2600 s qu'elle economise quand elle
+    declenche.
     """
     is_true, reason = is_true_placeholder_goal(filepath, sorry_line)
-    if not is_true:
+    decision = decide_true_placeholder_goal(is_true, reason, filepath,
+                                            sorry_line, demo_name)
+    if decision is None:
         return None
-    msg = (
-        f"REFUSED: sorry at {filepath}:{sorry_line} has the trivial goal "
-        f"`True` (TRUE_PLACEHOLDER_GOAL, FX-5). {reason}"
-    )
-    print(f"\n{'!'*70}\n{msg}\n{'!'*70}\n")
-    return {
-        "success": False,
-        "skipped": True,
-        "reason": "true_placeholder_goal",
-        "detail": reason,
-        "demo": demo_name,
-        "sorry_line": sorry_line,
-        "filepath": filepath,
-    }
-
-
-def _autonomous_success_gate(final_sorry: int, original_sorry_count: int,
-                             final_build_ok: bool,
-                             verified_tactic_count: Optional[int] = None,
-                             structurally_proved: bool = False
-                             ) -> tuple[bool, bool]:
-    """Decide AutonomousProver session success from the post-verify counts (P4).
-
-    Pure decision behind the increase-case gate (#1483). A file that BUILDS
-    (``final_build_ok``) is a success when the sorry count DECREASED, or when it
-    stayed/INCREASED through strategic decomposition (structural progress) while
-    still > 0. A build failure is never a success. The increase-case is the
-    point P4 targets: a decomposition that raises the sorry count but still
-    compiles 0 errors must report success and must NOT be reverted — the revert
-    branch upstream is keyed on ``final_build_ok`` (``level_1_build``) alone, so
-    a sorry increase never reaches it as long as the build passes.
-
-    FX-6 (#1453, incident Reidemeister 2026-07-02): when
-    ``verified_tactic_count`` is provided, a sorry-count DROP with ZERO
-    build-verified tactic is NOT a success. A drop nobody proved means the
-    statement itself was mutated (e.g. an in-statement hole
-    ``sorry -- ambient_isotopic k₁ k₂`` rewritten to ``KnotEquiv k₁ k₂``,
-    turning the theorem into a vacuous X ↔ X closed by ``Iff.rfl``): the file
-    compiles, the count drops, and nothing was proved. ``None`` preserves the
-    pre-FX-6 behaviour for legacy callers.
-
-    FX-13 (#24581): ``structurally_proved`` is the one exemption to that
-    reading -- the caller's gate established that build-verified structural
-    edits authored the drop and that the target is the same statement,
-    axiom-clean (``_structural_proof_verdict``). It is a kind of drop, so it
-    counts only below the session-start count, and it still needs the build.
-
-    FX-8 (#1453, NanoClaw #4936): the structural-progress disjunct has the same
-    gap — ``final >= original`` covers the equality case of a statement-mutation
-    restore (``final == original`` after revert, zero verified tactic), so a
-    restored mutation would report ``structural_progress = True``. A same-count
-    outcome is now structural progress only when at least one tactic is
-    build-verified; a decomposition (``final > original``) and the legacy
-    ``verified is None`` case are unaffected. This closes the autonomous-path
-    asymmetry of #4909 (the multi-agent path overrides the flag after its
-    mutation guard; the autonomous path delegates here).
-
-    Returns ``(success, structural_progress)``.
-    """
-    structural_progress = (
-        final_sorry >= original_sorry_count
-        and final_build_ok
-        and final_sorry > 0
-        # FX-8 (#1453, NanoClaw #4936): a same-count build-OK outcome
-        # (``final == original``) is "structural progress" only when at least
-        # one tactic is build-verified. Otherwise it is a statement-mutation
-        # restore (the autonomous path reverts to the original after
-        # ``_stmt_mutation_guard`` fires, giving ``final == original ∧ verified
-        # == 0``) or a no-op — neither is a real restructured proof. Legitimate
-        # cases are preserved: a decomposition (``final > original``, any
-        # verified count) and a legacy same-count restructure (``verified is
-        # None``) both stay structural progress. This mirrors the ``sorry_drop``
-        # FX-6 guard and closes the autonomous-path asymmetry of #4909 (the
-        # multi-agent path overrides ``structural_progress = False`` after the
-        # mutation guard; the autonomous path delegates here).
-        and not (verified_tactic_count == 0
-                 and final_sorry == original_sorry_count)
-    )
-    sorry_drop = final_sorry < original_sorry_count
-    if verified_tactic_count is not None and verified_tactic_count == 0:
-        sorry_drop = False
-    # FX-13 (#24581): a structural proof is a drop that came through
-    # build-verified file edits instead of a tactic. The caller's gate vouches
-    # for it (statement and prefix textually pristine, no sorryAx axiom); the
-    # drop condition is restated here so the flag cannot pass on its own.
-    structural_drop = structurally_proved and final_sorry < original_sorry_count
-    success = (
-        (sorry_drop or structural_progress or structural_drop)
-        and final_build_ok
-    )
-    return success, structural_progress
-
-
-def _guard_baseline_sorry_count(demo: dict, original_sorry_count: int) -> int:
-    """#17433: the FX-6 baseline must be the COMMITTED sorry count.
-
-    On the #1453 calibration path the launcher stubs the approved proof
-    (0 -> 1 sorry) BEFORE ``prove_sorry`` reads the file, so a naive
-    ``original_sorry_count`` describes the STUBBED file. Measuring FX-6
-    against the stub gives ``STMT_MUTATION_FALSE_SUCCESS`` a double
-    semantics (#17433, rungs 39-41 of the #17409 gradient): (1) the
-    intended catch — a sorry drop no verified tactic produced; (2) an
-    undocumented overlap — on a calibration run, "the agent reproduced
-    the committed proof" and "the file merely sits at the stubbed
-    baseline" both read as a drop vs the stub, and the guard message
-    cannot tell them apart. Measuring against the committed count (the
-    launcher stashes it on the demo dict, pre-stub) keeps the verdict
-    meaningful: dropping BELOW the committed count is a real
-    cross-theorem mutation; clearing the injected stub alone is not (the
-    success gate and the launcher's finally-restore score and clean up
-    that case).
-    """
-    pre_stub = demo.get("pre_stub_sorry_count")
-    return int(pre_stub) if pre_stub is not None else original_sorry_count
-
-
-def _deadline_keeps_latched_proof(tactic_tools) -> bool:
-    """#24469: on a reasoning-deadline cancel, keep a proof already latched.
-
-    VerifyExecutor latches ``tactic_tools.proof_latched`` only after
-    ``verify_sorry_replacement`` succeeded with ``persist_on_success`` (real
-    module rebuild) or the in-place latch confirmed a build. The success gate
-    still requires ``final_build_ok`` from the mandatory final verify, and the
-    statement-mutation guard still runs: the latch cannot turn an unverified
-    edit into a success, it only stops the deadline from erasing a real one.
-
-    #24545: the latch no longer decides anything on its own -- it now DECIDES.
-    A session may prove sorry A and then work on sorry B (the target line is
-    frozen at session start and never updated -- workflow.py:1216), so a bare
-    boolean reported "proof found" for a sorry that was still ``sorry`` on
-    disk. The decision is now made against the FILE:
-
-      * the latch must name the sorry it proved (``proof_latched_for_line``);
-      * that line must hold no ``sorry`` on disk NOW (the proof survived);
-      * the real-sorry count on disk must be strictly below the session-start
-        count -- the same oracle the in-place latch uses (workflow.py:1249),
-        which distinguishes "a sorry was proved" from "lines merely shifted".
-
-    A latch that fails any of these is dropped: the deadline then reports the
-    honest outcome (the run did not prove the sorry it was working on).
-    """
-    if not bool(getattr(tactic_tools, "proof_latched", False)):
-        return False
-
-    latched_line = getattr(tactic_tools, "proof_latched_for_line", None)
-    if latched_line is None:
-        # A latch without a target cannot be checked against the file. Drop it
-        # rather than report a proof we cannot locate.
-        return False
-
-    filepath = getattr(tactic_tools, "_filepath", None)
-    if not filepath:
-        return False
-
-    try:
-        from pathlib import Path as _LatchPath
-        from .lean_utils import count_real_sorries as _count_real_sorries
-        current = _LatchPath(filepath).read_text(encoding="utf-8")
-    except Exception:
-        # The file is unreadable: we cannot confirm the proof survived, so the
-        # latch cannot be honoured. Report the honest outcome.
-        return False
-
-    lines = current.split("\n")
-    line = int(latched_line)
-    if not (1 <= line <= len(lines)) or "sorry" in lines[line - 1]:
-        # The latched sorry is back on disk (or the line no longer exists):
-        # the proof did not survive.
-        return False
-
-    # The latched line is clear. That is only a proof if the sorry COUNT
-    # dropped below the session baseline -- otherwise the lines merely
-    # shifted (a sorry was rewritten elsewhere, count unchanged).
-    baseline = getattr(tactic_tools, "_original_sorry_count", None)
-    if baseline is None or baseline <= 0:
-        return False
-    try:
-        if _count_real_sorries(current) >= int(baseline):
-            return False
-    except Exception:
-        return False
-
-    return True
-
-
-def _stmt_mutation_guard(final_sorry: int, original_sorry_count: int,
-                         final_build_ok: bool, proof_found: bool,
-                         verified_tactic_count: int) -> bool:
-    """FX-6 (#1453): detect a statement-mutation false success.
-
-    Founding incident (Reidemeister.lean L545, 2026-07-02, trace
-    ``multi_custom_Reidemeister_L545_openrouter_result.json``): the agent
-    replaced the in-statement hole ``sorry -- ambient_isotopic k₁ k₂`` with
-    the RHS ``KnotEquiv k₁ k₂``, producing a vacuous X ↔ X theorem closed by
-    ``Iff.rfl``. The run persisted with ``success=True`` while the result
-    JSON showed ``proof=null ∧ attempts=0 ∧ sorry_delta=-2``: the drop-based
-    disjuncts of the success gate were not conditioned on ANY verified
-    tactic.
-
-    A sorry-count drop that no build-verified tactic produced is a mutation
-    of the statement, not a proof. Callers must restore the original file
-    content and flag the outcome ``STMT_MUTATION_FALSE_SUCCESS``.
-
-    #17433: ``original_sorry_count`` here is the GUARD baseline — callers
-    must pass the COMMITTED count (see ``_guard_baseline_sorry_count``),
-    never the post-stub session count, or the verdict acquires the
-    calibration double semantics documented there.
-    """
-    return (
-        final_build_ok
-        and final_sorry < original_sorry_count
-        and not proof_found
-        and verified_tactic_count == 0
-    )
-
-
-def _final_verify_is_false_negative(final_verify: dict) -> bool:
-    """Bug 1b (#6790 forensic): detect an incoherent final-verify false-negative.
-
-    Founding incident (DEMO 62, conway_lean L2892, 2026-07-16, trace
-    ``ai01_demo62_wt2_1784170024.log``): the mandatory final verify reported
-    ``level_1_build=False`` with ``errors=[]`` (zero compile errors) on a
-    snapshot whose tool ``build_check`` had passed ~20 min earlier on the
-    exact same content. The blind revert at the verify site destroyed a
-    real 5-sub-goal decomposition (structural progress lost, exhumed only by
-    manual span extraction).
-
-    Root cause: ``level_1_build`` is derived from ``verifier.success`` (see
-    ``tools.py::compile``), whose parsing is sensitive to the worktree
-    ``warning: manifest out of date`` prefix / cache state — while
-    ``error_count`` is regex-parsed directly from the raw lake output. When
-    the two disagree with zero errors, NO compile error exists in the output,
-    so the build actually passed; the ``level_1_build=False`` is the
-    false-negative.
-
-    A genuine build failure always produces >=1 parseable compile error
-    (tools.py error regex), so this guard never masks a real breakage. The
-    crash-synthetic verify dict (``errors=[{"message": "final-verify
-    crashed: ..."}]``, no ``error_count``) yields err_count=1 -> not a
-    false-negative -> still reverts, preserving the prior safe behavior.
-    """
-    if final_verify.get("organ_refused"):
-        return False
-    if final_verify.get("level_1_build", False):
-        return False  # build reported ok — not a false-negative
-    err_count = final_verify.get("error_count")
-    if err_count is None:
-        err_count = len(final_verify.get("errors", []))
-    return err_count == 0
-
-
-class _ReverifyUnknown:
-    """Tri-state UNKNOWN of ``_reverify_compiles_clean`` (#18432).
-
-    Carried by the fresh re-verify when the build hit its wall-clock budget:
-    NO compile verdict exists — the content is neither confirmed-clean nor
-    proven-broken. Distinct from ``False`` (real parseable errors, or a crash
-    of the re-verify itself — both fail closed into revert).
-
-    **Falsiness is a HARD contract**: a legacy ``if _reverify_compiles_clean(...)``
-    call site must never PRESERVE on UNKNOWN. A string or Enum tri-state value
-    would be truthy and silently flip unknown outcomes into preserved ones —
-    this class is falsy by design so the failure mode of an un-updated caller
-    is a conservative revert, never an unverified preserve. Callers that need
-    the third state test ``isinstance(rv, _ReverifyUnknown)``.
-    """
-
-    __slots__ = ("reason", "timeout_s")
-
-    def __init__(self, reason: str, timeout_s=None):
-        self.reason = reason
-        self.timeout_s = timeout_s
-
-    def __bool__(self) -> bool:
-        return False
-
-    def __repr__(self) -> str:
-        return (f"_ReverifyUnknown(reason={self.reason!r}, "
-                f"timeout_s={self.timeout_s!r})")
+    print(refusal_banner(decision["message"]))
+    return decision["verdict"]
 
 
 def _reverify_compiles_clean(filepath: str, tactic_tools) -> bool | _ReverifyUnknown:
@@ -892,21 +600,30 @@ def _consume_reverify_tri_state(filepath: str, tactic_tools, trace,
                                 demo_name: str, provider: str,
                                 final_sorry: int,
                                 structural_progress: bool) -> dict:
-    """#18432: multi-agent final-verify tri-state consumer.
+    """#18432 : consommateur multi-agent du triage a trois etats de la
+    verification finale.
 
-    Compares the state EXPLICITLY (``is True`` / ``isinstance``), never by
-    truthiness. Returns ``final_build_ok`` (True only on the preserve leg —
-    the caller's success gate can never fire otherwise), ``unknown``,
-    ``patch``, ``restored``, and the down-dated ``final_sorry`` /
-    ``structural_progress`` for the non-preserve legs.
+    Coquille d'orchestration : elle lance la re-verification fraiche
+    (_reverify_compiles_clean), archive et restaure sur la jambe INCONNU,
+    restaure l'original sur la jambe REVERT, et imprime. Le CLASSEMENT de
+    l'etat en jambe (comparaison EXPLICITE, jamais par verite
+    conditionnelle : ``is True`` / ``isinstance``) et le VERDICT de chaque
+    jambe sont dans prover_gates (decide_reverify_leg,
+    reverify_leg_verdict) : ``final_build_ok`` (Vrai seulement sur la jambe
+    de preservation — la porte de succes de l'appelant ne peut donc jamais
+    s'allumer autrement), ``unknown``, ``patch``, ``restored``, et le
+    ``final_sorry`` / ``structural_progress`` recalees sur les jambes
+    non preservees.
     """
     _rv_state = _reverify_compiles_clean(filepath, tactic_tools)
-    if _rv_state is True:
+    _leg = decide_reverify_leg(_rv_state)
+    if _leg == REVERIFY_LEG_PRESERVE:
         # Fresh build confirms the snapshot compiles -> preserve.
-        return {"final_build_ok": True, "unknown": False, "patch": None,
-                "restored": True, "final_sorry": final_sorry,
-                "structural_progress": structural_progress}
-    if isinstance(_rv_state, _ReverifyUnknown):
+        return reverify_leg_verdict(
+            _leg, final_sorry=final_sorry,
+            original_sorry_count=original_sorry_count,
+            structural_progress=structural_progress)
+    if _leg == REVERIFY_LEG_UNKNOWN:
         out = _archive_and_restore_unknown(
             trace, filepath, original_content,
             f"multi_{demo_name}_{provider}_reverify_unknown.patch",
@@ -918,10 +635,11 @@ def _consume_reverify_tri_state(filepath: str, tactic_tools, trace,
         _trace_verdict_safe(trace, _msg)
         tactic_tools._best_content = None
         tactic_tools._best_sorry_count = original_sorry_count
-        return {"final_build_ok": False, "unknown": True,
-                "patch": out["patch"], "restored": out["restored"],
-                "final_sorry": original_sorry_count,
-                "structural_progress": False}
+        return reverify_leg_verdict(
+            _leg, final_sorry=final_sorry,
+            original_sorry_count=original_sorry_count,
+            structural_progress=structural_progress,
+            patch=out["patch"], restored=out["restored"])
     # Fresh build FAILED (real errors, or a crash — fail closed) -> revert,
     # same recovery as the genuine-build-failure branch (#6790 unchanged).
     print(
@@ -931,9 +649,10 @@ def _consume_reverify_tri_state(filepath: str, tactic_tools, trace,
     Path(filepath).write_text(original_content, encoding="utf-8")
     tactic_tools._best_content = None
     tactic_tools._best_sorry_count = original_sorry_count
-    return {"final_build_ok": False, "unknown": False, "patch": None,
-            "restored": True, "final_sorry": original_sorry_count,
-            "structural_progress": False}
+    return reverify_leg_verdict(
+        _leg, final_sorry=final_sorry,
+        original_sorry_count=original_sorry_count,
+        structural_progress=structural_progress)
 
 
 def _consume_autonomous_final_unknown(trace, filepath: str,

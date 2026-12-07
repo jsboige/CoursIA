@@ -47,6 +47,7 @@ def _charger_verifier():
 
 
 verifier_mod = _charger_verifier()
+from prover import prover_gates
 from prover.state import ProofState, SorryContext
 from prover.tools import TacticTools
 
@@ -54,9 +55,18 @@ from prover.tools import TacticTools
 def _fonctions():
     source = (ROOT / "prover" / "provers.py").read_text(encoding="utf-8")
     tree = ast.parse(source)
-    noms = {"_ReverifyUnknown", "_reverify_compiles_clean", "_final_verify_is_false_negative", "_normalized_diff_lines", "_write_verified_archive", "_write_unknown_scaffold_patch", "_trace_verdict_safe", "_archive_and_restore_unknown", "_unknown_outcome_message", "_apply_refusal_leg", "_consume_reverify_tri_state"}
+    noms = {"_reverify_compiles_clean", "_normalized_diff_lines", "_write_verified_archive", "_write_unknown_scaffold_patch", "_trace_verdict_safe", "_archive_and_restore_unknown", "_unknown_outcome_message", "_apply_refusal_leg", "_consume_reverify_tri_state"}
     module = ast.Module(body=[n for n in tree.body if isinstance(n, (ast.FunctionDef, ast.ClassDef)) and n.name in noms], type_ignores=[])
-    env = {"__name__": "prover.provers", "__package__": "prover", "Path": Path, "Optional": __import__("typing").Optional, "json": json, "base64": base64, "difflib": difflib, "_NOEOL_CANONICAL": "\\ No newline at end of file\n", "_NOEOL_SENTINEL_A": "\\1 No newline at end of file\n", "_NOEOL_SENTINEL_B": "\\2 No newline at end of file\n"}
+    env = {"__name__": "prover.provers", "__package__": "prover", "Path": Path, "Optional": __import__("typing").Optional, "json": json, "base64": base64, "difflib": difflib, "_NOEOL_CANONICAL": "\\ No newline at end of file\n", "_NOEOL_SENTINEL_A": "\\1 No newline at end of file\n", "_NOEOL_SENTINEL_B": "\\2 No newline at end of file\n",
+           # La couche de decision vit dans prover/prover_gates.py depuis
+           # l'extraction #26364 : le consommateur et sa classe d'etat
+           # sont injectes ici, sans la pile LLM.
+           "_ReverifyUnknown": prover_gates._ReverifyUnknown,
+           "_final_verify_is_false_negative": prover_gates._final_verify_is_false_negative,
+           "decide_reverify_leg": prover_gates.decide_reverify_leg,
+           "reverify_leg_verdict": prover_gates.reverify_leg_verdict,
+           "REVERIFY_LEG_PRESERVE": prover_gates.REVERIFY_LEG_PRESERVE,
+           "REVERIFY_LEG_UNKNOWN": prover_gates.REVERIFY_LEG_UNKNOWN}
     exec(compile(module, source, "exec"), env)
     return env
 
