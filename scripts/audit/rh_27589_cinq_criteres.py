@@ -48,6 +48,20 @@ import sys
 from pathlib import Path
 from typing import Any
 
+# L'organe Lean est un script, pas un paquet : il s'importe a plat, comme les
+# quatre autres consommateurs de `count_code_sorry` dans l'arbre
+# (`scripts/lean/check_certified_sorry.py`, `check_manifest_target_gap.py`,
+# `lean_material_map.py`, `check_added_axioms_cliquet.py`). Le chemin est derive
+# de `__file__` : la commande documentee doit tourner depuis la racine du depot
+# (`python scripts/audit/rh_27589_cinq_criteres.py`), ou `sys.path[0]` vaut le
+# repertoire du script et non la racine -- l'import de paquet
+# `from scripts.lean...` echouait alors en `ModuleNotFoundError`.
+_LEAN_UTILS_DIR = Path(__file__).resolve().parents[1] / "lean"
+if str(_LEAN_UTILS_DIR) not in sys.path:
+    sys.path.insert(0, str(_LEAN_UTILS_DIR))
+
+from count_code_sorry import scan_lake, strip_lean_comments  # noqa: E402
+
 DEFAULT_GISTEMENT = "G:/Mon Drive/MyIA/IA/Bibliographie IA"
 
 CRITERES = (
@@ -152,7 +166,6 @@ def mesure_lac(racine: Path) -> dict[str, Any]:
     lac = racine / "MyIA.AI.Notebooks" / "SymbolicAI" / "Lean" / "Grothendieck" / "gkdim_lean"
     if not lac.is_dir():
         raise RuntimeError(f"lac introuvable : {lac}")
-    from scripts.lean.count_code_sorry import scan_lake
 
     fichiers = sorted(p for p in lac.rglob("*.lean") if ".lake" not in p.parts)
     mesure_sorry = scan_lake(lac, racine)
@@ -161,8 +174,17 @@ def mesure_lac(racine: Path) -> dict[str, Any]:
     for fichier in fichiers:
         texte = fichier.read_text(encoding="utf-8", errors="replace")
         lignes += len(texte.splitlines())
-        for ligne in texte.splitlines():
-            trouve = re.match(r"\s*(?:(?:private|protected|noncomputable)\s+)*axiom\s+([A-Za-z0-9_.]+)", ligne)
+        # Les commentaires sont blanchis par l'organe (positions preservees) :
+        # un `axiom` ecrit dans un commentaire `/- ... -/` ou `-- ...` n'est
+        # pas une declaration. Les modificateurs sont ceux de l'organe
+        # (`count_code_sorry._DECL_MODIFIERS`) : `unsafe`, `partial`, `private`,
+        # `protected`, `noncomputable` et les attributs `@[...]`.
+        for ligne in strip_lean_comments(texte).splitlines():
+            trouve = re.match(
+                r"\s*(?:(?:@\[[^\]]*\]\s*|private|protected|noncomputable|partial|unsafe)\s+)*"
+                r"axiom\s+([A-Za-z0-9_.]+)",
+                ligne,
+            )
             if trouve:
                 axiomes.append(trouve.group(1))
     sorry = mesure_sorry.distinct_code_sorry
