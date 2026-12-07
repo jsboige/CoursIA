@@ -158,8 +158,9 @@ EXCLUDED_NAME_SUFFIXES = ("_output.ipynb",)
 # mention « fige » en tete). Ils citent les noms de carnets tels qu'ils
 # s'appelaient le jour de l'audit : les reecrire daterait l'audit d'un nom
 # qui n'existait pas encore. Mesure 07/12 (#31009) : le rapport
-# `2026-08-13-10678-interp-positioning-audit.md` cite
-# `Audio-02-8-Expressive-TTS-Python.ipynb`, nom de l'audit d'aout.
+# `2026-08-13-10678-interp-positioning-audit.md` cite le nom que le carnet
+# portait AU JOUR DE L'AUDIT -- le nom cite est un fait d'aout, pas une
+# reference a tenir a jour.
 HISTORY_DIR_MARKERS = ("docs/archive", "docs/ledgers", "scripts/results",
                        "docs/reference/rename-ledger.d", "docs/transients",
                        "_archive", ".lake", ".git")
@@ -875,9 +876,9 @@ def scan_referents(forms_list: list[RefForms], repo: Path | None = None) -> Plan
         # Le marqueur `docs/reference/rename-ledger.d` couvre la forme
         # DIRECTOIRE du registre ; le registre lui-meme est un FICHIER
         # (`docs/reference/rename-ledger.tsv`) et n'etait pas exclu.
-        # Mesure 07/12 (#31009) : ligne 931, `02-8-Expressive-TTS.ipynb` ->
-        # `Audio-02-8-Expressive-TTS-Python.ipynb` (2026-11-24) -- la cible de
-        # ce renommage-lui est un fait passe, pas un nom a mettre a jour.
+        # Mesure 07/12 (#31009) : la ligne 931 du registre (renommage du
+        # 24/11/2026) porte une cible -- la reecrire y ferait dire au
+        # registre qu'il a produit un nom qu'il n'a jamais produit.
         if rel == LEDGER_RELPATH:
             continue
         # Le catalogue appartient a sa regeneration (I4) : jamais reecrit ici.
