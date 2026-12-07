@@ -70,6 +70,15 @@ Il ne mesure alors que ce qui a un sens de mesurer sur une branche :
 
 Le mode par defaut reste fail-closed : c'est lui que le cron interroge comme
 post-condition, sur l'arbre regenere, avant de pousser.
+
+**Casse contre derive (#30869).** Un `--check` non nul ne dit pas, a lui seul,
+si la page a derive ou si le generateur s'est casse : les deux rendent rc=1,
+et un mode qui les confond classe `divergente` une traceback -- la PR mergerait
+verte avec un outil casse. Le discriminant est la sonde `--json` du generateur
+(un modele publie = la mesure est faite, donc derive ; traceback ou sortie
+illisible = casse). Le mode `--generateur-casse` expose ce verdict a un job
+bloquant dont le nom ne porte PAS `advisory` : la derive reste advisory, la
+casse rougit.
 """
 
 from __future__ import annotations
@@ -172,15 +181,75 @@ MOTIFS_GENERATEURS: tuple[str, ...] = (
 )
 
 
+def _sonde_mesure(generator: str, gen_path: Path, root: Path,
+                  timeout: int) -> tuple[bool | None, str]:
+    """Le generateur sait-il encore MESURER ? Sonde `--json` (#30869).
+
+    Un `--check` non nul ne dit pas, a lui seul, si la page a derive ou si le
+    generateur s'est casse : les deux rendent rc=1. Le discriminant est le
+    mode machine du generateur -- il calcule son modele et le publie sans
+    comparer la page. Un JSON parsable veut donc dire « la mesure est faite,
+    il y a derive ou non » ; un traceback ou une sortie illisible veut dire
+    « le generateur est casse ».
+
+    Rend `(verdict, detail)` :
+
+      * `(True, "")`  -- la mesure est faite : le rc de `--check` est un
+        verdict de derive ;
+      * `(False, x)`  -- le generateur est casse ; `x` nomme la derniere
+        ligne de sa sortie (le message d'exception, quand il y en a un) ;
+      * `(None, "")`  -- la sonde ne conclut pas : le generateur n'annonce
+        pas `--json` (la capacite ne fait pas partie de son contrat), ou la
+        sonde a expire. Un delai n'est pas une casse -- meme doctrine que
+        `expiree` : on ne rougit pas une PR pour un runner lent.
+    """
+    try:
+        aide = subprocess.run(
+            [sys.executable, str(gen_path), "--help"],
+            cwd=str(root), capture_output=True, text=True,
+            encoding="utf-8", errors="replace", timeout=timeout)
+    except subprocess.TimeoutExpired:
+        return None, ""
+    if "--json" not in ((aide.stdout or "") + (aide.stderr or "")):
+        return None, ""
+    try:
+        proc = subprocess.run(
+            [sys.executable, str(gen_path), "--json"],
+            cwd=str(root), capture_output=True, text=True,
+            encoding="utf-8", errors="replace", timeout=timeout)
+    except subprocess.TimeoutExpired:
+        return None, ""
+    if proc.returncode == GENERATOR_UNMEASURABLE_RC:
+        # Le generateur a TOURNE et a declare sa mesure impossible : ce n'est
+        # pas une casse, c'est l'etat de la machine.
+        return None, ""
+    try:
+        charge = json.loads(proc.stdout or "")
+    except (json.JSONDecodeError, ValueError):
+        charge = None
+    if isinstance(charge, dict):
+        return True, ""
+    sortie = (proc.stderr or proc.stdout or "").strip()
+    detail = sortie.splitlines()[-1] if sortie else (
+        "le generateur a rendu rc=%d en mode --json sans sortie"
+        % proc.returncode)
+    return False, detail
+
+
 def _run_check(generator: str, timeout: int, repo_root: Path | None = None) -> dict:
     """Interroge un generateur en mode `--check`.
 
-    Rend `{"generator", "page", "status", "drifted", "rc", "duration_s",
-    "detail"}`, avec `status` :
+    Rend `{"generator", "page", "status", "drifted", "casse", "rc",
+    "duration_s", "detail"}`, avec `status` :
 
       * `conforme`   -- le generateur a rendu 0 ;
-      * `divergente` -- le generateur a rendu non nul : la page ne suit plus
-        l'arbre (c'est le verdict qui BLOQUE) ;
+      * `divergente` -- le generateur a rendu non nul, mais sa sonde `--json`
+        a montre qu'il MESURE encore : la page ne suit plus l'arbre ;
+      * `casse`      -- le generateur rend non nul et sa mesure ne sort plus
+        (traceback, JSON illisible). Ce que le `--check` rapportait comme une
+        derive etait le symptome d'un outil casse -- un mode qui conclut
+        « divergente » ici blanchirait la casse, et la PR mergerait verte
+        (#30869) ;
       * `illisible` -- generateur ou page absente : « je n'ai pas pu lire »
         n'est pas « c'est conforme », donc BLOQUE aussi (une installation
         cassee doit se voir) ;
@@ -188,18 +257,25 @@ def _run_check(generator: str, timeout: int, repo_root: Path | None = None) -> d
         defaut de la page : c'est une contrainte de temps de la machine.
         Elle est signalee, elle ne bloque pas -- sinon une page lente
         condamnerait les PRs Lean sans dire pourquoi.
+
+    `casse` est un booleen a part de `status` : le job bloquant (#30869) ne
+    regarde que lui, pour rougir sur la casse sans juger la derive.
     """
     root = Path(repo_root) if repo_root is not None else REPO_ROOT
     gen_path = root / generator
     page = root / dict(PAGES)[generator]
     start = time.monotonic()
     if not gen_path.is_file():
+        # Le generateur attendu a disparu : ce n'est pas une derive de page,
+        # c'est l'organe qui ne peut plus mesurer du tout. Le job bloquant
+        # (#30869) le compte comme une casse -- le cron, lui, echouerait de
+        # toute facon sur l'arbre regenere.
         return {"generator": generator, "page": str(page), "status": "illisible",
-                "drifted": True, "rc": None, "duration_s": 0.0,
+                "drifted": True, "casse": True, "rc": None, "duration_s": 0.0,
                 "detail": "generateur absent : %s" % generator}
     if not page.is_file():
         return {"generator": generator, "page": str(page), "status": "illisible",
-                "drifted": True, "rc": None, "duration_s": 0.0,
+                "drifted": True, "casse": False, "rc": None, "duration_s": 0.0,
                 "detail": "page absente : %s" % page}
     try:
         proc = subprocess.run(
@@ -208,7 +284,7 @@ def _run_check(generator: str, timeout: int, repo_root: Path | None = None) -> d
             encoding="utf-8", errors="replace", timeout=timeout)
     except subprocess.TimeoutExpired:
         return {"generator": generator, "page": str(page), "status": "expiree",
-                "drifted": False, "rc": None,
+                "drifted": False, "casse": False, "rc": None,
                 "duration_s": round(time.monotonic() - start, 1),
                 "detail": "verification expiree apres %d s" % timeout}
     out = (proc.stdout or proc.stderr or "").strip()
@@ -228,15 +304,34 @@ def _run_check(generator: str, timeout: int, repo_root: Path | None = None) -> d
             "page": str(page),
             "status": "mesure_impossible",
             "drifted": True,
+            "casse": False,
             "rc": proc.returncode,
             "duration_s": round(time.monotonic() - start, 1),
             "detail": detail or "le generateur n'a pas pu mesurer la page",
         }
+    casse = False
+    if proc.returncode != 0:
+        # rc non nul : derive OU casse ? Le `--check` ne le dit pas. La sonde
+        # `--json` tranche (#30869) : un modele publie = la mesure est faite,
+        # donc derive ; pas de modele = l'outil est casse.
+        mesure, sonde_detail = _sonde_mesure(generator, gen_path, root, timeout)
+        if mesure is False:
+            casse = True
+            detail = "generateur casse (sonde --json) : %s" % sonde_detail
+        elif mesure is None and "Traceback (most recent call last)" in (
+                proc.stderr or ""):
+            # Repli pour un generateur qui n'annonce pas `--json` : un
+            # traceback ne peut pas etre un verdict de derive.
+            casse = True
+            detail = ("generateur casse (traceback) : %s"
+                      % ((proc.stderr or "").strip().splitlines() or [""])[-1])
     return {
         "generator": generator,
         "page": str(page),
-        "status": "conforme" if proc.returncode == 0 else "divergente",
+        "status": "casse" if casse else (
+            "conforme" if proc.returncode == 0 else "divergente"),
         "drifted": proc.returncode != 0,
+        "casse": casse,
         "rc": proc.returncode,
         "duration_s": round(time.monotonic() - start, 1),
         "detail": detail,
@@ -305,6 +400,7 @@ def check_all(timeout: int = 900, repo_root: Path | None = None) -> list[dict]:
                 "page": str(root / page),
                 "status": "non_mesurable",
                 "drifted": True,
+                "casse": False,
                 "rc": None,
                 "duration_s": 0.0,
                 "detail": truncated,
@@ -323,6 +419,10 @@ def _bloque(resultat: dict) -> bool:
     pas pu etre faite (fail-closed, cf `freshness_attribution`).
     """
     if resultat["status"] in ("non_mesurable", "mesure_impossible", "illisible"):
+        return True
+    if resultat["status"] == "casse":
+        # Un generateur casse n'est jamais une derive de page : aucune
+        # attribution ne l'absout, et le job bloquant le rougit (#30869).
         return True
     if resultat["status"] != "divergente":
         return False
@@ -454,7 +554,16 @@ def notices_advisory(results: list[dict] | None,
 
     for r in derives:
         nom = _nom(r["page"])
-        if r["status"] == "divergente":
+        if r["status"] == "casse":
+            # La derive reste advisory, mais la casse a son propre job
+            # bloquant (#30869) : ici on la NOMME seulement, sans rougir.
+            annotations.append((
+                "warning", "Pages Lean derivees -- generateur casse",
+                "%s : le generateur %s ne rend plus sa mesure (%s). Le job "
+                "« generateur casse » est, lui, bloquant : c'est une casse de "
+                "l'outil, pas une derive de la page."
+                % (nom, r["generator"], r["detail"])))
+        elif r["status"] == "divergente":
             verdict = (r.get("attribution") or {}).get("verdict",
                                                        "non_attribuable")
             if verdict == "causee":
@@ -520,9 +629,52 @@ def _advisory(base: str | None, timeout: int) -> int:
         print("pages Lean derivees : detecteur advisory -- rien a mesurer sur "
               "cette branche, aucune regeneration attendue.")
     else:
+        casses = [r for r in results if r.get("casse")]
         print("pages Lean derivees : detecteur advisory -- %d page(s) mesuree(s), "
               "%d en derive ; aucune regeneration attendue sur cette branche."
               % (len(results), sum(1 for r in results if r["drifted"])))
+        if casses:
+            # Le detecteur ne peut pas rougir (contrat du job), mais il ne
+            # doit pas laisser croire que tout va bien : la casse est portee
+            # par le job bloquant voisin, il le dit.
+            print("generateur(s) casse(s) : %d -- voir le job bloquant "
+                  "« generateur casse »." % len(casses))
+    return 0
+
+
+def _generateur_casse(base: str | None, timeout: int) -> int:
+    """Mode du job BLOQUANT (#30869) : rougit sur la casse, jamais sur la derive.
+
+    Le corps de ce mode est une seule question : les generateurs qui
+    possedent les pages rendent-ils encore leur mesure sur l'arbre de la PR ?
+    Une page qui a derive n'est pas un motif de rouge -- c'est le bot de
+    regeneration qui la fait suivre sur `main`, et le job advisory voisin la
+    nomme. Un generateur qui ne rend plus rien, si : la PR qui l'a casse
+    mergerait sinon verte, et le cron echouerait apres coup sur `main`.
+
+    Portee : la mesure n'est payee que si la PR touche un generateur (meme
+    regle de cout que le mode advisory). Base absente ou illisible : on
+    mesure tout -- une panne de lecture ne doit pas blanchir une casse.
+    """
+    fichiers = None if base is None else fichiers_propres(REPO_ROOT, base)
+    if base is not None and fichiers is not None and not touche_generateur(fichiers):
+        print("generateurs : cette PR ne touche aucun generateur -- rien a "
+              "verifier (la derive de page reste advisory).")
+        return 0
+    results = check_all(timeout)
+    casses = [r for r in results if r.get("casse")]
+    for r in casses:
+        print("::error title=%s::%s" % (
+            echapper("Generateur casse"),
+            echapper("%s ne rend plus sa mesure (%s) : %s"
+                     % (r["generator"], r["detail"], _nom(r["page"])))))
+    if casses:
+        print("generateurs : %d casse(s) sur %d -- l'outil de mesure est "
+              "casse, ce n'est pas une derive de page." % (len(casses),
+                                                           len(results)))
+        return 1
+    print("generateurs : %d mesure(s), aucune casse ; la derive eventuelle "
+          "reste advisory." % len(results))
     return 0
 
 
@@ -538,6 +690,13 @@ def main(argv: list | None = None) -> int:
                            "toujours 0. Le job appelant porte `advisory` dans "
                            "son nom, donc pr_gate.py le classe hors du lot "
                            "bloquant (regle 6).")
+    mode.add_argument("--generateur-casse", dest="generateur_casse",
+                      action="store_true",
+                      help="mode du job bloquant (#30869) : rougit (1) quand "
+                           "un generateur ne rend plus sa mesure, et seulement "
+                           "dans ce cas -- une derive de page reste advisory. "
+                           "Le job appelant ne doit PAS porter `advisory` dans "
+                           "son nom (pr_gate.py, regle 6).")
     ap.add_argument("--base", default=None,
                     help="reference de base : active l'attribution (#28841). "
                          "Absente -> verdict absolu, comme avant.")
@@ -547,6 +706,8 @@ def main(argv: list | None = None) -> int:
 
     if args.advisory:
         return _advisory(args.base, args.timeout)
+    if args.generateur_casse:
+        return _generateur_casse(args.base, args.timeout)
 
     results = check_all(args.timeout)
 
@@ -560,6 +721,7 @@ def main(argv: list | None = None) -> int:
 
     drifted = [r for r in results if r["drifted"]]
     bloquees = [r for r in drifted if _bloque(r)]
+    casses = [r for r in results if r.get("casse")]
     expirees = [r for r in results if r["status"] == "expiree"]
     unmeasurable = [r for r in bloquees if r["status"] == "non_mesurable"]
     impossible = [r for r in bloquees if r["status"] == "mesure_impossible"]
@@ -569,6 +731,8 @@ def main(argv: list | None = None) -> int:
             "pages": results,
             "drifted": bool(drifted),
             "bloquant": bool(bloquees),
+            "casse": bool(casses),
+            "casses": [r["generator"] for r in casses],
             "expired": bool(expirees),
             "non_mesurable": bool(unmeasurable),
             "mesure_impossible": bool(impossible),
@@ -583,7 +747,12 @@ def main(argv: list | None = None) -> int:
                   % (r["status"].upper(), r["page"], r["duration_s"]))
             if r["drifted"]:
                 print("   %s" % (r["detail"] or "la page ne suit pas l'arbre"))
-                if r["status"] == "non_mesurable":
+                if r["status"] == "casse":
+                    # Le geste n'est pas « regenerer » : la page n'a pas ete
+                    # mesuree, c'est l'outil qui est casse. Regenerer avec un
+                    # outil casse ecrirait n'importe quoi.
+                    print("   geste : reparer le generateur, PAS regenerer")
+                elif r["status"] == "non_mesurable":
                     # Nommer `--write` ici enverrait la lane droit dans le
                     # piege : la page ressortirait avec des dates fabriquees.
                     print("   geste : reparer l'historique, PAS regenerer")
@@ -618,7 +787,13 @@ def main(argv: list | None = None) -> int:
     # deux pages suivaient l'arbre, mais la sortie melangeait JSON et texte.
     stream = sys.stderr if args.json else sys.stdout
     if bloquees:
-        if len(unmeasurable) == len(bloquees):
+        if casses:
+            # Une casse nommee « DIVERGENCE » accuserait la page d'un defaut
+            # dont la cause est l'outil -- exactement le contresens de #30869.
+            print("VERDICT: GENERATEUR CASSE (%d sur %d -- reparer le "
+                  "generateur, la page n'a pas ete mesuree)"
+                  % (len(casses), len(results)), file=stream)
+        elif len(unmeasurable) == len(bloquees):
             # Rien n'a ete mesure : dire « DIVERGENCE » accuserait la page
             # d'un defaut dont la seule cause mesuree est la troncature.
             print("VERDICT: NON MESURABLE (%d page(s) sur %d -- clone "

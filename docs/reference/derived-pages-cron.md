@@ -33,7 +33,7 @@ catalogue (`catalog-drift.yml` détecte, `catalog-cron.yml` écrit).
 | | Census Pyodide | Pages Lean dérivées |
 | --- | --- | --- |
 | Qui régénère | le bot (`derived-pages-cron.yml`), sur `main` | le bot, sur `main` |
-| Ce que fait la garde de PR | **nomme** la dérive (`:notice`), ne bloque pas | **nomme** la dérive (`:notice` / `:warning`), ne bloque pas (#30822) |
+| Ce que fait la garde de PR | **nomme** la dérive (`:notice`), ne bloque pas | **nomme** la dérive (`:notice` / `:warning`), ne bloque pas (#30822) ; la **casse d'un générateur** est bloquante (#30869) |
 | Post-condition du cron | l'organe en mode fail-closed, avant le push | idem |
 
 La bascule du census a une conséquence à écrire noir sur blanc : le contrôle
@@ -75,13 +75,15 @@ le conflit sur la page disparaît, et **seul** lui disparaît. C'est la preuve
 que la page régénérée par la branche est la cause, et non une coïncidence de
 base.
 
-La bascule des pages Lean est donc la même que celle du census : la garde de
-PR **nomme** la situation et ne bloque plus ; le contrôle négatif de #28841
-(*« une PR qui ajoute un carnet sans régénérer la page reste rouge »*) est
-**retiré** pour la même raison qu'il l'a été pour le census — il interdirait
-aux PR de feature exactement ce que le modèle leur demande de ne pas faire.
-Ce qui reste bloquant : la post-condition du cron, fail-closed, sur l'arbre
-régénéré avant le push.
+La bascule des pages Lean est donc la même que celle du census, avec **une
+différence de forme qui compte** : le contrôle « la page doit suivre l'arbre »
+n'est pas retiré, il est **reporté**. Pour une PR qui ne touche que des
+entrées (un `.lean`, un carnet), ce contrôle est porté par la **post-condition
+du cron** : le bot régénère sur `main`, vérifie l'arbre régénéré avec le même
+organe en mode fail-closed, et ne pousse que si la mesure passe. Pour une PR
+qui touche un **générateur**, le contrôle est **maintenu sur la branche** — et
+il y est **bloquant sur la casse** (#30869, voir la section suivante), parce
+que c'est le seul cas où mesurer sur une branche apprend quelque chose.
 
 Deux différences avec le census, qui sont des différences de **nature**, pas
 de doctrine :
@@ -98,9 +100,33 @@ de doctrine :
   lui seul a un sens de mesurer sur une branche. Une PR qui n'ajoute qu'une
   preuve ne paie plus la mesure.
 
-Le contrôle du générateur qui reste : le cron vérifie l'arbre régénéré avec
-le **même** organe, en mode fail-closed, avant de pousser. Un générateur
-cassé se voit donc sur `main`, avant que l'arbre ne soit livré.
+## Casse contre dérive (#30869)
+
+Un `--check` non nul ne dit pas, à lui seul, si la page a dérivé ou si le
+générateur s'est cassé : les deux rendent `rc=1`. Un détecteur qui les
+confond classe `divergente` un traceback — la PR mergerait verte avec un
+outil cassé, et le cron échouerait après coup sur `main`, sans que la PR
+responsable soit identifiable.
+
+Le discriminant est la **sonde `--json`** du générateur : un JSON lisible
+veut dire que la mesure est faite, qu'il y ait dérive ou non ; un traceback
+ou une sortie illisible veut dire casse. D'où **deux jobs** dans
+`lean-derived-pages-gate.yml` :
+
+| Job | Nom | Ce qu'il fait | Verdict |
+| --- | --- | --- | --- |
+| `derived-pages` | porte `advisory` | nomme la dérive (annotations) | toujours vert |
+| `generateurs` | ne porte **pas** `advisory` | sonde `--json` sur les générateurs touchés | rouge **sur la casse seule** |
+
+Le second est bloquant par son **nom** : `pr_gate.py` classe par nom
+(`ADVISORY_MARKER`, règle 6). Son témoin est falsifiable dans les deux sens
+(`scripts/lean/tests/test_check_lean_derived_pages.py`) : une mutation qui
+fait lever le générateur le rougit, une dérive simple le laisse vert.
+
+Le contrôle du générateur qui reste hors PR : le cron vérifie l'arbre
+régénéré avec le **même** organe, en mode fail-closed, avant de pousser. Un
+générateur cassé se voit donc aussi sur `main`, avant que l'arbre ne soit
+livré — mais il se voit désormais **d'abord** dans la PR qui l'a cassé.
 
 ## Le modele de livraison
 

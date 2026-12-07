@@ -5,10 +5,15 @@ Ce que ce fichier garde
 -----------------------
 `lean-derived-pages-gate.yml` est le **détecteur** de la dérive des pages
 dérivées de l'arbre Lean (`lean-theorem-duplicates.md`, `lean-material-map.md`
-et la table de maturité du README de la série). Il ne régénère rien et il ne
-bloque plus rien : les pages appartiennent au bot de régénération
+et la table de maturité du README de la série). Il ne régénère rien, et il ne
+bloque plus la dérive : les pages appartiennent au bot de régénération
 (`derived-pages-cron.yml`), et le détecteur se contente de **nommer** la
 situation en disant qui la répare.
+
+Depuis #30869 il porte **deux** jobs : `derived-pages` (advisory, la dérive) et
+`generateurs` (bloquant, la **casse** d'un générateur — un `--check` non nul
+qui cache un traceback ne doit pas merger vert, alors que la dérive, elle,
+reste légale).
 
 Pourquoi la porte a cessé d'être bloquante : elle exigeait de chaque PR
 touchant l'arbre Lean qu'elle régénère la page sur sa branche. Deux PR la
@@ -82,10 +87,24 @@ def _doc(texte: str, yaml: object) -> dict:
     return yaml.safe_load(texte)  # type: ignore[attr-defined]
 
 
-def _job(texte: str, yaml: object) -> dict:
+def _job_par_nom(texte: str, yaml: object, fragment: str) -> dict:
+    """Le job dont le `name:` porte `fragment` (insensible a la casse)."""
     jobs = _doc(texte, yaml)["jobs"]
-    assert len(jobs) == 1, "le détecteur est un job unique (comme avant)"
-    return jobs[sorted(jobs)[0]]
+    trouves = [job for job in jobs.values()
+               if fragment.lower() in str(job.get("name", "")).lower()]
+    assert len(trouves) == 1, (
+        "attendu un job nomme %r, trouve %d" % (fragment, len(trouves)))
+    return trouves[0]
+
+
+def _job(texte: str, yaml: object) -> dict:
+    """Le job advisory (la derive)."""
+    return _job_par_nom(texte, yaml, "advisory")
+
+
+def _job_bloquant(texte: str, yaml: object) -> dict:
+    """Le job bloquant (#30869 : la casse d'un generateur)."""
+    return _job_par_nom(texte, yaml, "generateur casse")
 
 
 def _run(job: dict) -> str:
@@ -131,6 +150,71 @@ def test_le_nom_du_job_est_classe_advisory_par_le_vrai_pr_gate(
     assert pr_gate.is_advisory("derived-pages", workflow) is False
     assert pr_gate.is_advisory(
         "Lean derived pages gate (#24183, #23097)", workflow) is False
+
+
+def test_le_job_bloquant_n_est_pas_classe_advisory_par_le_vrai_pr_gate(
+        texte: str, yaml: object) -> None:
+    """Le job de la casse est bloquant **par son nom** (#30869).
+
+    Témoin falsifiable dans les deux sens : si son nom gagne `advisory`, une
+    casse de générateur mergerait verte ; c'est exactement le défaut que le
+    job existe pour retirer.
+    """
+    sys.path.insert(0, str(RACINE / "scripts"))
+    import pr_gate  # noqa: PLC0415
+
+    doc = _doc(texte, yaml)
+    workflow = str(doc.get("name") or "")
+    nom = str(_job_bloquant(texte, yaml).get("name") or "")
+    assert nom, "le job bloquant doit porter un `name:` explicite"
+    assert "advisory" not in nom.lower(), (
+        "le mot `advisory` dans ce nom rendrait la casse non bloquante : %r"
+        % nom)
+    assert pr_gate.is_advisory(nom, workflow) is False, (
+        "pr_gate doit classer ce job comme bloquant : %r" % nom)
+
+
+def test_le_job_bloquant_appelle_le_mode_generateur_casse(
+        texte: str, yaml: object) -> None:
+    """Le job bloquant interroge l'organe en `--generateur-casse`, avec la
+    base (même règle de coût : ne mesurer que si un générateur est touché)."""
+    commandes = _commandes(_run(_job_bloquant(texte, yaml)))
+    invocations = [c for c in commandes if ORGANE in c]
+    assert len(invocations) == 2, (
+        "le workflow sonde la capacité puis appelle l'organe : %s"
+        % invocations)
+    sonde = [c for c in invocations if "--help" in c]
+    appel = [c for c in invocations if "--help" not in c]
+    assert len(sonde) == 1 and len(appel) == 1, invocations
+    assert "--generateur-casse" in appel[0], appel[0]
+    assert "--base" in appel[0], "la mesure ne se paie que sur un générateur touché"
+    assert "--advisory" not in appel[0], (
+        "le mode advisory sort toujours 0 : il ne peut pas porter la casse")
+    assert "--write" not in appel[0], "ce job ne régénère rien"
+
+
+def test_le_job_bloquant_ne_exige_pas_une_regeneration(
+        texte: str, yaml: object) -> None:
+    """La casse est un défaut d'outil, pas une page à régénérer : le job
+    bloquant n'écrit rien et ne demande aucun `--write`."""
+    run = _run(_job_bloquant(texte, yaml))
+    assert "--write" not in run
+    assert "git push" not in run and "git commit" not in run
+
+
+def test_les_deux_jobs_partagent_declencheur_et_marge(
+        texte: str, yaml: object) -> None:
+    """Les deux jobs lisent le même déclencheur (un seul workflow) et la même
+    marge : la casse coûte la même mesure que la dérive."""
+    doc = _doc(texte, yaml)
+    assert len(doc["jobs"]) == 2, (
+        "deux jobs : la dérive (advisory) et la casse (bloquant)")
+    for job in doc["jobs"].values():
+        assert int(job["timeout-minutes"]) >= 20
+        checkout = [step for step in job["steps"]
+                    if str(step.get("uses", "")).startswith("actions/checkout")]
+        assert len(checkout) == 1, "un checkout par job"
+        assert (checkout[0].get("with") or {}).get("fetch-depth") == 0
 
 
 def test_l_organe_est_appele_en_mode_advisory_avec_la_base(

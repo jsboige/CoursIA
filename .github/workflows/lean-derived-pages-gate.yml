@@ -25,17 +25,36 @@ name: Lean derived pages gate
 # le plancher DWELL et perimait l'approbation. La derive, elle, reste legale :
 # l'arbre bouge, la page suit -- c'est le bot qui la fait suivre, sur `main`.
 #
-# **Ce que ce job fait, et ne fait plus.** Il *nomme* la situation (annotation
-# `::notice` / `::warning`, proprietaire nomme) et ne rouge plus la PR. Il
-# n'interroge les generateurs que lorsqu'une PR touche l'un d'eux : c'est le
-# controle du GENERATEUR. Une PR qui n'ecrit que des entrees ne paie pas la
-# mesure (`lean_material_map.py --check` depasse les 397 s). Ce qui reste
-# bloquant : la post-condition du cron, fail-closed, sur l'arbre regenere.
+# **Ce que ces deux jobs font, et ne font plus.** Ils *nomment* la derivation
+# (annotation `::notice` / `::warning`, proprietaire nomme). Le job
+# `derived-pages` (nom qui porte `advisory`) ne rougit plus la PR : la derive
+# est legale, l'arbre bouge, la page suit -- c'est le bot qui la fait suivre,
+# sur `main`. Il n'interroge les generateurs que lorsqu'une PR touche l'un
+# d'eux : c'est le controle du GENERATEUR. Une PR qui n'ecrit que des entrees
+# ne paie pas la mesure (`lean_material_map.py --check` depasse les 397 s).
+#
+# **Casse contre derive (#30869).** Un `--check` non nul ne dit pas si la page
+# a derive ou si le generateur s'est casse : les deux rendent rc=1. Traite
+# comme une derive, une casse mergerait verte, et le cron echouerait apres
+# coup sur `main`. Le job `generateurs` -- dont le nom ne porte PAS
+# `advisory`, c'est ce qui le rend bloquant (regle 6 de `pr_gate.py`) --
+# interroge donc les generateurs en `--json` : un JSON lisible veut dire que
+# la mesure est faite (derive ou non), un traceback ou une sortie illisible
+# veut dire casse. Il rougit sur la casse seule ; la derive reste au job
+# advisory. Ce qui reste bloquant par ailleurs : la post-condition du cron,
+# fail-closed, sur l'arbre regenere.
+#
+# **Report, jamais retrait (#30869).** Pour une PR qui ne touche que des
+# entrees (`.lean`, carnet), le controle « la page doit suivre » n'est pas
+# supprime : il est **reporte sur la post-condition du cron**, qui regenere
+# puis verifie en fail-closed avant de pousser. Pour une PR qui touche un
+# generateur, ce controle est **maintenu** -- et bloquant sur la casse.
 #
 # **Le marqueur `advisory` dans le NOM du job EST le contrat (#15998) :**
 # `pr_gate.py` classe par nom (`ADVISORY_MARKER`, regle 6) et ne lit PAS
 # `fast_lane_registry.py`. Sans ce mot, la promesse « non-bloquant » de
-# l'en-tete resterait sans effet sur le gate.
+# l'en-tete resterait sans effet sur le gate. Le job `generateurs`, lui, ne
+# doit jamais le porter.
 #
 # Pourquoi une porte dediee, et non le test global
 # --------------------------------------------------
@@ -162,4 +181,50 @@ jobs:
                 --advisory
           else
             echo "::notice title=Lean derived pages::tete anterieure a #30822 : l'organe de cette branche ne connait pas --advisory, aucune mesure (pas un rouge)."
+          fi
+
+  generateurs:
+    # Nom SANS `advisory` : c'est le contrat inverse du job ci-dessus, et
+    # c'est lui qui rend ce job BLOQUANT (pr_gate.py, regle 6).
+    #
+    # Ce job ne juge QUE la casse (#30869) : un generateur qui ne rend plus sa
+    # mesure (`--json` en traceback ou illisible) rougit ; une page qui a
+    # seulement derive le laisse vert, parce que c'est le bot de regeneration
+    # qui la fait suivre sur `main`. Toute derive est nommee par le job
+    # advisory voisin, qui tourne en parallele sur la meme mesure.
+    name: "Lean derived pages (generateur casse, bloquant)"
+    runs-on: ${{ (github.event.pull_request.head.repo.full_name == github.repository && vars.CI_OVERFLOW_LOCAL == 'true') && fromJSON('["self-hosted","coursia-ephemeral","coursia-linux"]') || 'ubuntu-latest' }}
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout PR
+        uses: actions/checkout@v4
+        with:
+          # Meme exigence que le job advisory : l'attribution et les
+          # generateurs qui lisent l'historique demandent les commits, pas
+          # seulement l'arbre de la tete.
+          fetch-depth: 0
+          filter: blob:none
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Generateurs casses (bloquant)
+        # `--generateur-casse` : sort 1 sur la casse seule. `--base` limite la
+        # mesure aux PRs qui touchent un generateur (meme regle de cout que le
+        # job advisory : `lean_material_map.py --check` depasse les 397 s).
+        #
+        # Sondage de compatibilite (#30004), comme pour `--advisory` : la
+        # definition du workflow vient de la BASE, l'organe execute vient de
+        # l'arbre fusionne. Une tete anterieure a ce job ne connait pas le
+        # drapeau -- on ne la rougit pas pour un flag qu'elle n'a pas.
+        run: |
+          if python scripts/lean/check_lean_derived_pages.py --help | grep -q -- "--generateur-casse"; then
+            python scripts/lean/check_lean_derived_pages.py \
+                --base "origin/${{ github.base_ref || 'main' }}" \
+                --generateur-casse
+          else
+            echo "::notice title=Generateurs casses::tete anterieure a #30869 : l'organe de cette branche ne connait pas --generateur-casse, aucune mesure (pas un rouge)."
           fi
