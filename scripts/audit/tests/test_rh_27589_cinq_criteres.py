@@ -66,6 +66,21 @@ def test_les_statuts_locaux_suivent_la_mesure():
     assert statuts["C4_enonce_publie"] == "a verifier"
 
 
+def test_mesure_lac_ignore_sorry_dans_un_commentaire(tmp_path):
+    racine = tmp_path
+    lac = racine / "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/gkdim_lean"
+    lac.mkdir(parents=True)
+    (lac / "Commentaire.lean").write_text(
+        "-- Le mot sorry dans ce commentaire ne signale pas de preuve admise.\\n"
+        "theorem valide : True := by trivial\\n",
+        encoding="utf-8",
+    )
+
+    mesure = module.mesure_lac(racine)
+
+    assert mesure["sorry"] == 0
+
+
 def test_un_repertoire_hors_depot_est_un_incident_entree():
     hors_depot = Path(tempfile.gettempdir()) / "zzz_hors_depot_27589"
     code = module.main(["--repo-root", str(hors_depot),

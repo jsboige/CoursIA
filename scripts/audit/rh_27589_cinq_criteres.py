@@ -152,18 +152,20 @@ def mesure_lac(racine: Path) -> dict[str, Any]:
     lac = racine / "MyIA.AI.Notebooks" / "SymbolicAI" / "Lean" / "Grothendieck" / "gkdim_lean"
     if not lac.is_dir():
         raise RuntimeError(f"lac introuvable : {lac}")
+    from scripts.lean.count_code_sorry import scan_lake
+
     fichiers = sorted(p for p in lac.rglob("*.lean") if ".lake" not in p.parts)
-    sorry = 0
+    mesure_sorry = scan_lake(lac, racine)
     lignes = 0
     axiomes: list[str] = []
     for fichier in fichiers:
         texte = fichier.read_text(encoding="utf-8", errors="replace")
-        sorry += len(re.findall(r"\bsorry\b", texte))
         lignes += len(texte.splitlines())
         for ligne in texte.splitlines():
-            trouve = re.match(r"\s*axiom\s+([A-Za-z0-9_.]+)", ligne)
+            trouve = re.match(r"\s*(?:(?:private|protected|noncomputable)\s+)*axiom\s+([A-Za-z0-9_.]+)", ligne)
             if trouve:
                 axiomes.append(trouve.group(1))
+    sorry = mesure_sorry.distinct_code_sorry
     return {
         "fichiers": len(fichiers),
         "lignes": lignes,
