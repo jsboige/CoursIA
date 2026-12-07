@@ -21,13 +21,7 @@
       "ecosystem": "nuget",
       "canonical": "8.15.0",
       "canonical_source": "manifest",
-      "divergences": [
-        {
-          "version": "8.14.0",
-          "decision": "justified",
-          "reason": "Ecart justifie, NON convergent : les carnets concernes chargent une DLL Tweety ombree precompilee contre IKVM 8.14.0 (recette de shade : dotnet-build/build-TweetyMlnShade.csproj pour Tweety-10) et figent ikvmVer = \"8.14.0\" dans leur cellule de setup. Monter la ligne d'epinglage a 8.15.0 sans recompiler l'artefact ombre charge une DLL compilee en 8.14.0 dans un runtime 8.15.0 : la convergence serait une regression fonctionnelle, pas un alignement. Les carnets concernes sont nommes dans les entrees d'allowlist."
-        }
-      ]
+      "divergences": []
     },
     {
       "id": "IKVM.Image",
@@ -41,13 +35,7 @@
       "ecosystem": "nuget",
       "canonical": "3.1.0",
       "canonical_source": "manifest",
-      "divergences": [
-        {
-          "version": "3.0.5",
-          "decision": "to_converge",
-          "reason": "Aucun motif ecrit ne l'impose : les carnets concernes portent une version anterieure sans contrainte documentee (le recensement les nomme). La convergence est une montee d'epinglage suivie d'une re-execution (regle C.2). Suivi : #27787."
-        }
-      ]
+      "divergences": []
     },
     {
       "id": "Google.OrTools",
@@ -160,7 +148,7 @@
       "series": "ML/DataScienceWithAgents",
       "languages": ["C#"],
       "label": "poste de reference des carnets C# de la serie ML sous .NET Interactive",
-      "note": "Siege de reference des carnets C# de la serie (#29157). Ils y sont executes par .NET Interactive, et une cellule de sortie imprime une banniere de siege : des segments `Libelle version` separes par un tube (`.NET 10.0.14 | CPython 3.13.16 (...) | NumPy 2.4.4 | Python.NET 3.1.0.0`). La serie compte aussi des carnets Python, executes dans un environnement dont les versions ne sont pas celles de ce poste : `languages` borne donc le siege aux carnets de kernel C#, sinon son verrou ferait des constats sur l'autre poste. Le verrou est une EGALITE : une re-execution sur un autre poste change les versions de la banniere ET les nombres des sorties, sans qu'aucun epinglage de cellule ne bouge -- les gardes des epinglages ne voient rien. Un fait est verrouille LA OU il est observe : un carnet dont la banniere ne porte pas un fait n'est pas hors verrou pour autant. Les segments de banniere qu'aucun fait ne designe sont rapportes par le recensement, pas verrouilles. Pour lever un constat : replacer le poste (la re-execution sur le poste de reference repond au verrou), relever le verrou ICI avec son motif, ou une entree d'allowlist dont `library` est l'id du fait.",
+      "note": "Siege de reference des carnets C# de la serie (#29157). Les valeurs `expected` des faits ci-dessous decrivent le siege tel qu'il est mesure (2026-12-03) ; une banniere re-executee sur un autre siege est un ecart de siege, pas une regression de contenu. Ils y sont executes par .NET Interactive, et une cellule de sortie imprime une banniere de siege : des segments `Libelle version` separes par un tube (`.NET 10.0.14 | CPython 3.13.16 (...) | NumPy 2.5.2 | Python.NET 3.1.0.0`). La serie compte aussi des carnets Python, executes dans un environnement dont les versions ne sont pas celles de ce poste : `languages` borne donc le siege aux carnets de kernel C#, sinon son verrou ferait des constats sur l'autre poste. Le verrou est une EGALITE : une re-execution sur un autre poste change les versions de la banniere ET les nombres des sorties, sans qu'aucun epinglage de cellule ne bouge -- les gardes des epinglages ne voient rien. Un fait est verrouille LA OU il est observe : un carnet dont la banniere ne porte pas un fait n'est pas hors verrou pour autant. Les segments de banniere qu'aucun fait ne designe sont rapportes par le recensement, pas verrouilles. Pour lever un constat : replacer le poste (la re-execution sur le poste de reference repond au verrou), relever le verrou ICI avec son motif, ou une entree d'allowlist dont `library` est l'id du fait.",
       "facts": [
         {
           "id": "dotnet-runtime",
@@ -177,8 +165,8 @@
         {
           "id": "numpy",
           "labels": ["NumPy"],
-          "expected": "2.4.4",
-          "note": "Le manifeste des bibliotheques ne pose pour numpy qu'un plancher, pour la seule serie RL : aucune canonique ne couvre cette serie. La valeur du siege est donc declaree ici, elle n'est recopiee de nulle part."
+          "expected": "2.5.2",
+          "note": "Le manifeste des bibliotheques ne pose pour numpy qu'un plancher, pour la seule serie RL : aucune canonique ne couvre cette serie. La valeur du siege est donc declaree ici, elle n'est recopiee de nulle part. Rebaseline 2026-12-03 (myia-po-2028:CoursIA-2, #27787 / PR #29044) : version mesuree sur le siege (2.5.2, banniere des carnets re-executes et `numpy.__version__` de l'env conda du siege) ; l'ancienne valeur 2.4.4 etait stale."
         },
         {
           "id": "pillow",
@@ -194,32 +182,5 @@
       ]
     }
   ],
-  "allowlist": [
-    {
-      "library": "IKVM",
-      "version": "8.14.0",
-      "notebooks": [
-        "Tweety-03-Advanced-Logics-CSharp.ipynb",
-        "Tweety-03-Conditional-Logics-CSharp.ipynb",
-        "Tweety-03-ModalLogic-CSharp.ipynb",
-        "Tweety-03-QBF-CSharp.ipynb",
-        "Tweety-07b-Ranking-Probabilistic-CSharp.ipynb",
-        "Tweety-10-MLN-CSharp.ipynb"
-      ],
-      "reason": "Carnet Tweety chargeant une DLL ombree precompilee contre IKVM 8.14.0 et figeant ikvmVer = \"8.14.0\" : l'epinglage ne peut pas bouger sans recompiler l'artefact ombre. Converger a 8.15.0 serait une regression fonctionnelle, pas un alignement."
-    },
-    {
-      "library": "IKVM.Image",
-      "version": "8.14.0",
-      "notebooks": [
-        "Tweety-03-Advanced-Logics-CSharp.ipynb",
-        "Tweety-03-Conditional-Logics-CSharp.ipynb",
-        "Tweety-03-ModalLogic-CSharp.ipynb",
-        "Tweety-03-QBF-CSharp.ipynb",
-        "Tweety-07b-Ranking-Probabilistic-CSharp.ipynb",
-        "Tweety-10-MLN-CSharp.ipynb"
-      ],
-      "reason": "Carnet Tweety chargeant une DLL ombree precompilee contre IKVM 8.14.0 et figeant ikvmVer = \"8.14.0\" : l'epinglage ne peut pas bouger sans recompiler l'artefact ombre. Converger a 8.15.0 serait une regression fonctionnelle, pas un alignement."
-    }
-  ]
+  "allowlist": []
 }

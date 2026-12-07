@@ -585,7 +585,18 @@ class QuotaInconclusive(GateError):
     A subclass of `GateError`, so every existing `except GateError` still
     catches it; `main` handles it FIRST, because its verdict differs from
     the generic unreadable state.
+
+    `family` names the bucket that was spent (`installation` or `user`).
+    The default keeps the historical bytes for every caller that does not
+    say otherwise; the emitter reads it so the text an operator reads
+    names the SAME bucket the machine `kind` names (#30383, revue du
+    05/12 : le verdict lisible disait « installation » meme quand c'etait
+    le seau de l'utilisateur).
     """
+
+    def __init__(self, message: str = "", family: str = "installation") -> None:
+        super().__init__(message)
+        self.family = family
 
 
 # --- pure decision layer (no network; this is what the unit tests pin) -------
@@ -1102,6 +1113,42 @@ _GH_API_304 = 0
 # (sha, page) of `check-runs` and each `/status` / `actions/runs` is distinct:
 # a changed head is a new path and thus a fresh 200, never a stale 304.
 _GITHUB_READ_CACHE: dict[str, tuple[str, object]] = {}
+# #30383 -- the per-run total is not actionable on its own: "17 calls" says
+# nothing about WHERE they go, and the batchable class (N unit reads of one
+# listing) hides inside it. Each call is therefore tallied under a FAMILY
+# label -- ids, SHAs and pagination elided -- and `_print_api_quota_summary`
+# prints the breakdown, so the next reduction targets the real consumer
+# instead of the suspected one. Pure bookkeeping: no call is added, removed
+# or reordered by the tally itself.
+_GH_API_CALLS_BY_ENDPOINT: dict[str, int] = {}
+
+# Ordered: the first pattern that matches wins, so the deeper paths are
+# tested before their prefixes (`check-runs/<id>` PATCH before `check-runs`
+# POST, `actions/runs/<id>/jobs` before the bare runs listing).
+_ENDPOINT_FAMILIES: "tuple[tuple[re.Pattern[str], str], ...]" = (
+    (re.compile(r"/commits/[^/]+/check-runs"), "commits/check-runs"),
+    (re.compile(r"/commits/[^/]+/status"), "commits/status"),
+    (re.compile(r"/actions/runs/[^/]+/jobs"), "actions/runs/jobs"),
+    (re.compile(r"/actions/runs/[^/]+/cancel"), "actions/runs/cancel"),
+    (re.compile(r"/actions/runs"), "actions/runs"),
+    (re.compile(r"/actions/jobs/"), "actions/jobs (one per id)"),
+    (re.compile(r"/check-runs/\d+"), "check-runs/<id> (PATCH)"),
+    (re.compile(r"/check-runs$"), "check-runs (POST)"),
+)
+
+
+def _endpoint_family(path: str) -> str:
+    """Stable family label of a `gh api` path, for the quota breakdown.
+
+    Ids, SHAs and pagination are elided so one endpoint groups into one line;
+    an unknown path keeps its own bare form so a new consumer appears in the
+    tally instead of vanishing into an "other" bucket.
+    """
+    bare = path.split("?", 1)[0]
+    for pattern, label in _ENDPOINT_FAMILIES:
+        if pattern.search(bare):
+            return label
+    return bare
 
 
 def _gh_http_status(header_block: str) -> int:
@@ -1147,6 +1194,7 @@ def _gh_api(path: str) -> object:
     """
     global _GH_API_CALLS, _GH_API_304
     _GH_API_CALLS += 1
+    family = _endpoint_family(path)
 
     entry = _GITHUB_READ_CACHE.get(path)
     etag = entry[0] if entry else None
@@ -1180,6 +1228,16 @@ def _gh_api(path: str) -> object:
         if entry is None:
             raise GateError(f"gh api {path} returned 304 with no cached body")
         return copy.deepcopy(entry[1])
+
+    # A read that is NOT a 304 may consume quota: a 200, a 404 and a 403 all
+    # count against the rate limit. The 304 is served from the cache and
+    # costs nothing -- so the per-family tally, whose line is named
+    # « api-quota by endpoint », counts it nowhere (#30383, revue du 05/12 :
+    # le total etait incremente AVANT la requete, et une lecture gratuite
+    # paraissait bruler un seau). The 304 count stays on its own line.
+    _GH_API_CALLS_BY_ENDPOINT[family] = (
+        _GH_API_CALLS_BY_ENDPOINT.get(family, 0) + 1
+    )
 
     # Any OTHER non-zero exit is an unreadable read: fatal, never a cache-reuse.
     if completed.returncode != 0:
@@ -1285,7 +1343,45 @@ INSTALLATION_QUOTA_MARKERS = (
     #   gh: API rate limit exceeded for installation. (HTTP 403)
     "rate limit exceeded for installation",
 )
-INSTALLATION_QUOTA_BACKOFF_SEC = (30.0, 120.0, 300.0, 600.0, 900.0)
+# #30383 -- the second bucket. The installation quota is the App's, shared by
+# every job on GITHUB_TOKEN; the USER quota is the token holder's own, shared
+# by every local lane that posted under the same login, and it was falling on
+# the generic transient path (5 x poll_sec, then a bare GateError) -- a state
+# indistinguishable from a red check once the gate concluded. Same posture as
+# the installation family (bounded wait, replayable INCONCLUSIVE, never a
+# pass), distinct NAME so the measurement tells the two buckets apart.
+# Verbatim signature: `gh: API rate limit exceeded for user ID 12345. (HTTP 403)`
+USER_QUOTA_MARKERS = ("rate limit exceeded for user",)
+QUOTA_FAMILY_MARKERS: "tuple[tuple[str, tuple[str, ...]], ...]" = (
+    ("installation", INSTALLATION_QUOTA_MARKERS),
+    ("user", USER_QUOTA_MARKERS),
+)
+# Who holds the bucket, for the retry log line only (never for a decision).
+_QUOTA_HOLDER = {
+    "installation": "GitHub App quota",
+    "user": "token holder quota",
+}
+# #30383 (revue du 05/12, R1) -- le texte que LIT l'operateur nomme le seau.
+# Le `kind` machine disait deja `quota-user` ; la prose du verdict, du resume
+# et du motif d'auto-annulation disait « installation » dans les deux cas. Une
+# seule table pour les trois emetteurs : le nom ne peut plus deriver.
+_QUOTA_BUCKET_PROSE = {
+    "installation": "quota d'installation GitHub App epuisee",
+    "user": "quota utilisateur epuise (jeton du titulaire)",
+}
+# Le resume d'etape dit « epuise » (sans e) : octets historiques conserves.
+_QUOTA_BUCKET_SUMMARY = {
+    "installation": "quota d'installation GitHub App epuise",
+    "user": "quota utilisateur epuise (jeton du titulaire)",
+}
+_QUOTA_CANCEL_REASON = {
+    "installation": "installation quota exhausted, check state UNKNOWN -- ",
+    "user": "user quota exhausted, check state UNKNOWN -- ",
+}
+# #30383 (revue du 05/12) : ces bornes gouvernent les DEUX seaux (installation
+# et utilisateur) -- le prefixe `INSTALLATION_` serait trompeur pour un
+# lecteur qui croirait a une semantique installation-seule.
+QUOTA_BACKOFF_SEC = (30.0, 120.0, 300.0, 600.0, 900.0)
 # #26739 -- the far-reset bound. Sleeping to an ANNOUNCED reset only pays
 # when the reset is close: the sleep holds a runner, and the measured
 # incident (2026-11-15, jobs 132806296573/132806304780) burned 59 min of a
@@ -1295,7 +1391,56 @@ INSTALLATION_QUOTA_BACKOFF_SEC = (30.0, 120.0, 300.0, 600.0, 900.0)
 # is the cheap path to a green leg. 300 s is the middle stage of the
 # escalating schedule above: a reset within it is a wait the gate already
 # accepts, anything farther is a runner held for a verdict already decided.
-INSTALLATION_QUOTA_MAX_WAIT_SEC = 300.0
+QUOTA_MAX_WAIT_SEC = 300.0
+
+
+def quota_family(exc: BaseException) -> str | None:
+    """The exhausted-quota bucket behind a read failure, or None.
+
+    `"installation"` and `"user"` are both hourly, both shared, and both
+    reset server-side -- but they are DIFFERENT buckets with different
+    holders, and the gate used to answer only the first. Naming the second
+    (instead of letting it fall on the generic transient path) is what lets a
+    lane tell "the fleet's App quota is spent" from "this login's own quota is
+    spent" without reading a prose message.
+    """
+    text = str(exc).lower()
+    for family, markers in QUOTA_FAMILY_MARKERS:
+        if any(marker in text for marker in markers):
+            return family
+    return None
+
+
+def _is_quota_error(exc: BaseException) -> bool:
+    """True for any quota bucket the gate waits out and replays by name."""
+    return quota_family(exc) is not None
+
+
+def _quota_bucket_prose(family: str) -> str:
+    """The readable name of a quota bucket.
+
+    An unknown family keeps the historical installation bytes: an older
+    emitter, or a caller that does not say, must never read as a new format.
+    """
+    return _QUOTA_BUCKET_PROSE.get(family, _QUOTA_BUCKET_PROSE["installation"])
+
+
+def _quota_bucket_summary(family: str) -> str:
+    """Same discipline for the step summary: the bucket, or the historical bytes."""
+    return _QUOTA_BUCKET_SUMMARY.get(
+        family, _QUOTA_BUCKET_SUMMARY["installation"]
+    )
+
+
+def _quota_family_of(message: str) -> str:
+    """The bucket a RENDERED INCONCLUSIVE verdict names, from its own detail.
+
+    The detail carries `<family>-quota read failure(s)`; `parse_inconclusive_message`
+    is the single reader of that format, so the summary cannot name a bucket
+    the verdict did not.
+    """
+    kind = (parse_inconclusive_message(message) or {}).get("kind")
+    return "user" if kind == "quota-user" else "installation"
 
 
 def _is_installation_quota_error(exc: BaseException) -> bool:
@@ -1305,23 +1450,27 @@ def _is_installation_quota_error(exc: BaseException) -> bool:
     signature only: an unknown 403 stays on the generic transient path
     (5 x poll_sec) rather than inheriting the long backoff unearned.
     """
-    text = str(exc).lower()
-    return any(marker in text for marker in INSTALLATION_QUOTA_MARKERS)
+    return quota_family(exc) == "installation"
 
 
 def _quota_inconclusive_message(
-    exc: BaseException, transient_reads: int
+    exc: BaseException, transient_reads: int, family: str = "installation"
 ) -> str:
-    """The bound message of the installation-quota family -- ONE format.
+    """The bound message of a quota family -- ONE format per family.
 
     Two exits render this message (#26739): the bound itself (retry cap or
     deadline reached) and the far-reset early exit in the wait loop. A
     single builder keeps them byte-identical, so the replay chain (`main`'s
     INCONCLUSIVE, the stale sweep, the picker) never meets two formats for
     one state.
+
+    `family` defaults to `"installation"` so every historical caller keeps
+    the exact bytes it used to emit; the user bucket (read back by
+    `parse_inconclusive_message` as `quota-user`, #30383) differs only in the
+    name it carries.
     """
     return (
-        f"{exc} -- {transient_reads} installation-quota read failure(s) "
+        f"{exc} -- {transient_reads} {family}-quota read failure(s) "
         "in a row: the check state stayed unreadable (rule 1)"
     )
 
@@ -1393,6 +1542,54 @@ def _gh_api_patch(path: str, fields: dict[str, str]) -> dict:
         raise GateError(f"gh api -X PATCH {path} returned non-JSON: {exc}") from exc
 
 
+# #30383 -- one listing, many readers. `own_job_id` (publication, twice per
+# run) and `_annotate_runner_deaths` (one red per check-run) both needed job
+# objects of the SAME runs, and each paid its own read: N unit reads where one
+# listing answers for the whole run. The cache lives for the process, keyed by
+# run id -- a run's job list only grows while the gate is what is being
+# measured, and a stale page can only LOSE an annotation, never flip a verdict.
+_JOBS_BY_RUN: dict[str, list[dict]] = {}
+
+
+def _jobs_of_run(repo: str, run_id: str, *, fetch=None) -> list[dict]:
+    """Every job of one workflow run (`actions/runs/<id>/jobs`, paginated).
+
+    Paginated for the reason #15749 measured: a run carrying more than 100
+    jobs leaves the tail off page 1, and a missed job silently degrades its
+    consumer (no verdict published, no runner-death annotation). `total_count`
+    is the authoritative stop condition; a partial page is the defensive
+    fallback that also terminates total_count-less payloads.
+
+    Cached per run id for the process lifetime -- the two consumers above read
+    the SAME listing once. A test-injected `fetch` bypasses the cache so every
+    fixture stays hermetic, and a failed read raises instead of caching.
+    """
+    if fetch is None and run_id in _JOBS_BY_RUN:
+        return _JOBS_BY_RUN[run_id]
+    api = fetch if fetch is not None else _gh_api
+    jobs: list[dict] = []
+    page = 1
+    while True:
+        payload = api(
+            f"repos/{repo}/actions/runs/{run_id}/jobs?per_page=100&page={page}"
+        )
+        if not isinstance(payload, dict):
+            raise GateError(f"unexpected jobs payload for run {run_id}")
+        page_jobs = [
+            job for job in (payload.get("jobs") or []) if isinstance(job, dict)
+        ]
+        jobs.extend(page_jobs)
+        if len(page_jobs) < 100:
+            break
+        total = payload.get("total_count")
+        if total is not None and page * 100 >= total:
+            break
+        page += 1
+    if fetch is None:
+        _JOBS_BY_RUN[run_id] = jobs
+    return jobs
+
+
 def own_job_id(
     repo: str,
     run_id: str,
@@ -1415,34 +1612,11 @@ def own_job_id(
     first hundred (#15749). Exhausting the pages without a match still
     yields None -- the degradation is unchanged, never a verdict flip.
     """
-    api = fetch if fetch is not None else _gh_api
-    # Paginate the jobs listing (per_page=100 cap) with the same motif as
-    # fetch_checks below: a run carrying more than 100 jobs would leave our
-    # job off page 1 and the verdict motif would silently go unpublished
-    # again (#15749). total_count is the authoritative stop condition; a
-    # partial page (< 100 jobs) is the defensive fallback that also keeps
-    # total_count-less payloads terminating.
-    page = 1
-    while True:
-        payload = api(
-            f"repos/{repo}/actions/runs/{run_id}/jobs?per_page=100&page={page}"
-        )
-        if not isinstance(payload, dict):
-            raise GateError(f"unexpected jobs payload for run {run_id}")
-        jobs = payload.get("jobs") or []
-        for job in jobs:
-            if not isinstance(job, dict):
-                continue
-            if run_attempt is not None and str(job.get("run_attempt")) != str(run_attempt):
-                continue
-            if job.get("name") == job_name:
-                return job.get("id")
-        if len(jobs) < 100:
-            break
-        total = payload.get("total_count")
-        if total is not None and page * 100 >= total:
-            break
-        page += 1
+    for job in _jobs_of_run(repo, run_id, fetch=fetch):
+        if run_attempt is not None and str(job.get("run_attempt")) != str(run_attempt):
+            continue
+        if job.get("name") == job_name:
+            return job.get("id")
     return None
 
 
@@ -1808,6 +1982,42 @@ _REAL_RED_ENTRY_RE = re.compile(r"^(?P<name>.+) \((?:failure|action_required)\)$
 _JOB_URL_RE = re.compile(r"/actions/runs/\d+/job/(\d+)")
 
 
+def _job_of_red(
+    repo: str,
+    job_url: str,
+    job_id: str,
+    fetch=None,
+    cache: "dict[str, list[dict]] | None" = None,
+) -> dict:
+    """The job object behind a real-red entry, read as cheaply as possible.
+
+    An Actions check-run names its job in `details_url`; the URL also carries
+    the run id, so the whole run's jobs are read ONCE and shared across every
+    red entry of that run (the gate used to spend one
+    ``actions/jobs/<id>`` call per red -- N unit reads where one listing
+    answers N questions, #30383). `cache`, when the caller owns one, makes
+    that sharing hold for any `fetch` (tests included); `fetch=None` is the
+    production path and goes through `_jobs_of_run`'s process-level
+    `_JOBS_BY_RUN`, which is also what `own_job_id` reads -- so a run listed
+    for publication is not listed again for annotation. A single-job fallback
+    keeps the old behaviour whenever the run id cannot be recovered from the
+    URL, or when the run listing does not carry the job (pruned attempts,
+    pagination edge).
+    """
+    run_id = _run_id_of({"details_url": job_url})
+    if run_id:
+        jobs = cache.get(run_id) if cache is not None else None
+        if jobs is None:
+            jobs = _jobs_of_run(repo, run_id, fetch=fetch)
+            if cache is not None:
+                cache[run_id] = jobs
+        for job in jobs:
+            if str(job.get("id")) == job_id:
+                return job
+    api = fetch if fetch is not None else _gh_api
+    return api(f"repos/{repo}/actions/jobs/{job_id}")
+
+
 def _annotate_runner_deaths(
     repo: str,
     bad: "Sequence[str]",
@@ -1833,7 +2043,10 @@ def _annotate_runner_deaths(
     Purely diagnostic: any failure to enrich (non-Actions check, fetch error,
     job without steps) leaves the entry unchanged. Never raises.
     """
-    fetch = fetch_job or _gh_api
+    # `fetch_job=None` is the production signal: it keeps `_job_of_red` on
+    # `_gh_api` / `_JOBS_BY_RUN`, so a run already listed by `own_job_id` is
+    # not listed a second time. An injected fetch keeps the caller-owned
+    # `run_jobs` cache below, which is what makes tests hermetic.
     # Name -> latest check-run, the same de-duplication classify applied, so
     # the job read is the one whose conclusion the entry carries (an older
     # same-name job would annotate from the wrong attempt).
@@ -1842,6 +2055,9 @@ def _annotate_runner_deaths(
         latest[check.get("name") or ""] = check
 
     annotated: list[str] = []
+    # #30383 -- one jobs listing per run for the whole pass, whatever `fetch`
+    # is: three reds of the same run cost one read, not three unit reads.
+    run_jobs: dict[str, list[dict]] = {}
     for entry in bad:
         match = _REAL_RED_ENTRY_RE.match(entry)
         check = latest.get(match.group("name")) if match else None
@@ -1851,7 +2067,9 @@ def _annotate_runner_deaths(
             annotated.append(entry)
             continue
         try:
-            job = fetch(f"repos/{repo}/actions/jobs/{job_match.group(1)}")
+            job = _job_of_red(
+                repo, job_url, job_match.group(1), fetch_job, run_jobs
+            )
         except Exception:
             # GateError (gh failure), JSON noise, anything: the verdict does
             # not depend on this enrichment. Report the unannotated red.
@@ -1941,7 +2159,7 @@ def wait_and_decide(
     timeouts = declared_timeouts or {}
     transient_reads = 0
     # #26739 -- cumulative no-reset installation-quota fallback sleep (s).
-    # Capped at INSTALLATION_QUOTA_MAX_WAIT_SEC so a no-reset 403 cannot hold
+    # Capped at QUOTA_MAX_WAIT_SEC so a no-reset 403 cannot hold
     # a runner through the full escalating backoff (~32 min).
     quota_fallback_sleeped = 0.0
     polls_seen = 0
@@ -1962,6 +2180,9 @@ def wait_and_decide(
                 raise
             transient_reads += 1
             now_ts = now()
+            # #30383 -- one classification for the whole retry: the bucket
+            # named here drives the wait, the message and the print label.
+            family = quota_family(exc)
             if (
                 transient_reads > MAX_CONSECUTIVE_TRANSIENT_RETRIES
                 or now_ts >= deadline
@@ -1969,25 +2190,28 @@ def wait_and_decide(
                 # #17681 -- name the family so a quota-exhaustion FAIL is
                 # legible as infrastructure, never read as a check verdict.
                 # The verdict direction is unchanged: rule 1, never a pass.
-                if _is_installation_quota_error(exc):
-                    # An exhausted installation quota is not a content
-                    # verdict: it is an unreadable state with a KNOWN
-                    # replay gesture. `main` renders it INCONCLUSIVE.
+                if family:
+                    # An exhausted quota is not a content verdict: it is an
+                    # unreadable state with a KNOWN replay gesture. `main`
+                    # renders it INCONCLUSIVE.
                     raise QuotaInconclusive(
-                        _quota_inconclusive_message(exc, transient_reads)
+                        _quota_inconclusive_message(
+                            exc, transient_reads, family
+                        ),
+                        family=family,
                     ) from exc
                 raise GateError(
                     f"{exc} -- {transient_reads} transient read failure(s) "
                     "in a row: the check state stayed unreadable (rule 1)"
                 ) from exc
-            if _is_installation_quota_error(exc):
+            if family:
                 # #17681 -- a shared hourly quota is not crossed by 30 s
                 # retries: escalate the spacing, but never sleep past the
                 # absolute deadline. An unreadable state at the deadline
                 # still ends INCONCLUSIVE (#26542), never a check verdict.
                 stage = min(
                     transient_reads - 1,
-                    len(INSTALLATION_QUOTA_BACKOFF_SEC) - 1,
+                    len(QUOTA_BACKOFF_SEC) - 1,
                 )
                 reset_at = getattr(exc, "reset_epoch", None)
                 # #26869 -- the announced reset is an EPOCH instant (the
@@ -1999,7 +2223,7 @@ def wait_and_decide(
                 epoch_ts = epoch_now()
                 if reset_at is not None and reset_at > epoch_ts:
                     reset_in = reset_at - epoch_ts
-                    if reset_in > INSTALLATION_QUOTA_MAX_WAIT_SEC:
+                    if reset_in > QUOTA_MAX_WAIT_SEC:
                         # #26739 -- the announced reset is too far to be
                         # worth the wait: sleeping to it holds a runner for
                         # a verdict that is already decided. The stale
@@ -2007,16 +2231,19 @@ def wait_and_decide(
                         # the hourly reset -- so render the INCONCLUSIVE
                         # NOW, through the same exit as the deadline bound.
                         print(
-                            f"[pr-gate] installation-quota 403 -- announced "
+                            f"[pr-gate] {family}-quota 403 -- announced "
                             f"reset {reset_in:.0f}s away "
-                            f"(> {INSTALLATION_QUOTA_MAX_WAIT_SEC:.0f}s): "
+                            f"(> {QUOTA_MAX_WAIT_SEC:.0f}s): "
                             "rendering INCONCLUSIVE now and releasing the "
                             "runner; pr-gate-stale-sweep replays this leg "
                             "after the hourly reset",
                             flush=True,
                         )
                         raise QuotaInconclusive(
-                            _quota_inconclusive_message(exc, transient_reads)
+                            _quota_inconclusive_message(
+                                exc, transient_reads, family
+                            ),
+                            family=family,
                         ) from exc
                     # The API told us when the quota resets: sleep until
                     # then (bounded by the absolute deadline) instead of
@@ -2030,34 +2257,38 @@ def wait_and_decide(
                     )
                 else:
                     wait_sec = min(
-                        INSTALLATION_QUOTA_BACKOFF_SEC[stage],
+                        QUOTA_BACKOFF_SEC[stage],
                         max(deadline - now_ts, 0.0),
                     )
                     # #26739 -- the no-reset fallback is capped at the SAME
                     # 300 s cumulative horizon as the far-reset cap above.
                     # The escalating backoff (30/120/300/600/900) would
                     # otherwise hold a runner ~32 min on a no-reset
-                    # installation-quota 403 before the retry cap rendered
+                    # quota 403 before the retry cap rendered
                     # INCONCLUSIVE; past the cap the stale sweep replays this
                     # leg cheaper than a held runner, so stop and release.
                     if (quota_fallback_sleeped + wait_sec
-                            > INSTALLATION_QUOTA_MAX_WAIT_SEC):
+                            > QUOTA_MAX_WAIT_SEC):
                         print(
-                            f"[pr-gate] installation-quota 403 (no announced "
+                            f"[pr-gate] {family}-quota 403 (no announced "
                             f"reset) -- cumulative no-reset backoff would "
                             f"reach {quota_fallback_sleeped + wait_sec:.0f}s "
-                            f"(> {INSTALLATION_QUOTA_MAX_WAIT_SEC:.0f}s cap): "
+                            f"(> {QUOTA_MAX_WAIT_SEC:.0f}s cap): "
                             "rendering INCONCLUSIVE now and releasing the "
                             "runner; pr-gate-stale-sweep replays this leg",
                             flush=True,
                         )
                         raise QuotaInconclusive(
-                            _quota_inconclusive_message(exc, transient_reads)
-                            + " -- cumulative no-reset fallback cap reached"
+                            _quota_inconclusive_message(
+                                exc, transient_reads, family
+                            )
+                            + " -- cumulative no-reset fallback cap reached",
+                            family=family,
                         ) from exc
                     quota_fallback_sleeped += wait_sec
                 print(
-                    f"[pr-gate] installation-quota 403 (GitHub App quota, "
+                    f"[pr-gate] {family}-quota 403 "
+                    f"({_QUOTA_HOLDER.get(family, family)}, "
                     "shared, hourly reset -- not a check verdict), backoff "
                     f"retry {transient_reads}/"
                     f"{MAX_CONSECUTIVE_TRANSIENT_RETRIES} in "
@@ -2295,12 +2526,13 @@ def verdict_body(message: str, advisory: Sequence[str] = ()) -> str:
         lines += [
             "",
             "Panne d'infrastructure, pas un defaut de la PR : l'etat "
-            "des checks est INCONNU (quota d'installation GitHub App "
-            "epuise). Rien a reparer dans le code, et rien a chercher "
-            "dans la PR. Rejouer la jambe apres le reset horaire "
-            "(`gh run rerun <run_id> --job <job_id>`) ou attendre le "
+            "des checks est INCONNU ({}). Rien a reparer dans le code, et "
+            "rien a chercher dans la PR. Rejouer la jambe apres le reset "
+            "horaire (`gh run rerun <run_id> --job <job_id>`) ou attendre le "
             "balayage `pr-gate-stale-sweep` : la chaine ne doit pas "
-            "traquer un defaut qui n'existe pas.",
+            "traquer un defaut qui n'existe pas.".format(
+                _quota_bucket_summary(_quota_family_of(message))
+            ),
         ]
     if message.startswith("DWELL"):
         lines += [
@@ -2415,13 +2647,13 @@ def main(argv: Iterable[str] | None = None) -> int:
     # fork and have no internal convention to police; `enforce_admins: true` on
     # main's required checks would otherwise deadlock their admin merge. This
     # flag is the orchestrator's signal that "this PR is a fork; do not judge
-    # its CI, only produce a verdict". The script still reports PASS so GitHub
-    # can transition the check from pending to success (the workflow's own
-    # invariant: "verdict on every PR").
+    # its CI, only produce an explicit out-of-scope verdict". The script still
+    # reports success so GitHub can transition the check from pending to success
+    # (the workflow's own invariant: "verdict on every PR").
     parser.add_argument(
         "--is-fork",
         action="store_true",
-        help="PR comes from a fork (student work). Short-circuit to PASS.",
+        help="PR comes from a fork (student work). Short-circuit without measuring CI.",
     )
     parser.add_argument(
         "--workflows-dir",
@@ -2501,24 +2733,22 @@ def main(argv: Iterable[str] | None = None) -> int:
     args = parser.parse_args(list(argv) if argv is not None else None)
 
     if args.is_fork:
-        # Rule 1 ("bias to fail") does not apply here: the workflow deliberately
-        # chose to opt out. Document the bypass in the log so a reader of the
-        # CI log sees why no aggregation happened.
-        print(
-            "[pr-gate] fork PR -- out of scope (issue #10072); "
-            "reporting PASS without polling.",
-            flush=True,
+        # Rule #10072 keeps student PRs mergeable without applying internal CI
+        # conventions. The success conclusion is an admission signal, not a
+        # measurement: say so on both surfaces instead of rendering a bare PASS.
+        message = (
+            "OUT OF SCOPE -- fork PR short-circuit (issue #10072); "
+            "CI not measured, no workflows counted."
         )
+        print(f"[pr-gate] {message}", flush=True)
         # #15693: even the fork short-circuit publishes -- a student PR's
         # check-run should not be the only one whose summary stays null.
-        write_step_summary(0, "PASS -- fork PR short-circuit (issue #10072)")
+        write_step_summary(0, message)
         # The workflow_run re-aggregation path runs on the default branch, so it
         # cannot read the fork flag from the pull_request payload. It still POSTs
-        # here: a fork PR must surface `success` on its head SHA to match the
-        # --is-fork short-circuit (#10072), not a stale aggregated FAIL.
-        _maybe_post_check_run(
-            args, 0, "PASS -- fork PR short-circuit (issue #10072)"
-        )
+        # success on the head SHA to preserve #10072, with the same explicit
+        # non-measurement explanation.
+        _maybe_post_check_run(args, 0, message)
         return 0
 
     always_on_jobs: "frozenset[str] | None" = None
@@ -2544,6 +2774,9 @@ def main(argv: Iterable[str] | None = None) -> int:
     declared_timeouts = derive_declared_timeouts(args.workflows_dir)
 
     detail: dict = {}
+    # The bucket an INCONCLUSIVE verdict names; only the except clause below
+    # overrides it, and the self-cancel motive reads it afterwards.
+    quota_bucket = "installation"
     try:
         code, message = wait_and_decide(
             args.repo,
@@ -2559,19 +2792,21 @@ def main(argv: Iterable[str] | None = None) -> int:
             all_queued_polls=args.all_queued_polls,
         )
     except QuotaInconclusive as exc:
-        # The installation quota is exhausted: the state is UNKNOWN, not
-        # false. Rule 1 forbids a PASS; it does not forbid a verdict that
-        # says "unknown, replay me". The distinct exit code is the
-        # contract the chainer reads to replay the job instead of hunting
-        # a defect that does not exist.
+        # A quota bucket is exhausted -- WHICH one is on the exception
+        # (`exc.family`): the state is UNKNOWN, not false. Rule 1 forbids a
+        # PASS; it does not forbid a verdict that says "unknown, replay me".
+        # The distinct exit code is the contract the chainer reads to replay
+        # the job instead of hunting a defect that does not exist. The text
+        # names the bucket the machine `kind` names (#30383, revue 05/12).
         code = QUOTA_INCONCLUSIVE_CODE
+        quota_bucket = exc.family
         message = (
-            "INCONCLUSIVE -- quota d'installation GitHub App epuisee : "
+            "INCONCLUSIVE -- {} : "
             "l'etat des checks est INCONNU, pas faux. REJOUABLE : "
             "relancer la jambe (`gh run rerun <run_id> --job <job_id>`) "
             "apres le reset horaire, ou attendre le balayage "
-            "`pr-gate-stale-sweep`. Source : {}".format(exc)
-        )
+            "`pr-gate-stale-sweep`. Source : {}"
+        ).format(_quota_bucket_prose(exc.family), exc)
     except GateError as exc:
         # Rule 1: an unreadable state is a failure, never a pass. Fall
         # through to the single emission tail instead of returning here: the
@@ -2682,8 +2917,9 @@ def main(argv: Iterable[str] | None = None) -> int:
         run_id = args.run_id or os.environ.get("GITHUB_RUN_ID")
         if run_id:
             if self_cancel_kind == "INCONCLUSIVE":
-                why = ("installation quota exhausted, check state UNKNOWN -- "
-                       "not a defect of the PR")
+                why = (_QUOTA_CANCEL_REASON.get(
+                    quota_bucket, _QUOTA_CANCEL_REASON["installation"]
+                ) + "not a defect of the PR")
             else:
                 why = "constituents still pending, nothing red"
             print(
@@ -2805,7 +3041,16 @@ def parse_inconclusive_message(message: str) -> dict | None:
     detail = message[pos + len(marker):].strip()
     if not detail:
         return None
-    return {"kind": "quota-installation", "detail": detail}
+    # #30383 -- the detail names its bucket (`<family>-quota read failure`),
+    # so the consumer reads which quota was spent instead of assuming one.
+    # Absent the name (an older emitter, a matrix-leg marker), the historical
+    # kind is kept: the replay gesture is the same for both buckets.
+    kind = "quota-installation"
+    for family, _markers in QUOTA_FAMILY_MARKERS:
+        if f"{family}-quota" in detail:
+            kind = f"quota-{family}"
+            break
+    return {"kind": kind, "detail": detail}
 
 
 def _crash_fallback_publish(exc: BaseException) -> None:
@@ -2857,6 +3102,16 @@ def _print_api_quota_summary() -> None:
             f"{_GH_API_304} served by a 304 (0 quota)",
             flush=True,
         )
+        if _GH_API_CALLS_BY_ENDPOINT:
+            breakdown = ", ".join(
+                f"{label}={count}"
+                for label, count in sorted(
+                    _GH_API_CALLS_BY_ENDPOINT.items(),
+                    key=lambda item: (-item[1], item[0]),
+                )
+            )
+            if breakdown:
+                print(f"[pr-gate] api-quota by endpoint: {breakdown}", flush=True)
     except Exception:
         pass
 

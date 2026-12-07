@@ -20,9 +20,9 @@ Inférence probabiliste (Infer.NET, Pyro, PyMC), théorie de l'information inté
 
 | Métrique | Valeur |
 |----------|--------|
-| Notebooks | 520 |
+| Notebooks | 530 |
 | PRODUCTION | 0 |
-| BETA | 516 |
+| BETA | 526 |
 | ALPHA | 4 |
 
 ## GameTheory (153 notebooks)
@@ -171,13 +171,13 @@ Inférence probabiliste (Infer.NET, Pyro, PyMC), théorie de l'information inté
 | 140 | [GameTheory-18 : Capstone — ce qui survit au changement…](../../MyIA.AI.Notebooks/GameTheory/GameTheory-18-Capstone-Metajeux-CSharp.ipynb) | BETA | Oui |
 | 141 | [GameTheory-18 : Capstone — ce qui survit au changement…](../../MyIA.AI.Notebooks/GameTheory/GameTheory-18-Capstone-Metajeux-Python.ipynb) | BETA | Oui |
 | 142 | [GameTheory-18c : Banc de calibration — humour, forme…](../../MyIA.AI.Notebooks/GameTheory/GameTheory-18c-Humour-Banc-Python.ipynb) | BETA | Non |
-| 143 | [GameTheory-19 : Capstone — la sous-série Dynamics en…](../../MyIA.AI.Notebooks/GameTheory/GameTheory-19-Capstone-Dynamics-CSharp.ipynb) | BETA | Oui |
-| 144 | [GameTheory-19 : Capstone — la sous-série Dynamics en…](../../MyIA.AI.Notebooks/GameTheory/GameTheory-19-Capstone-Dynamics-Python.ipynb) | BETA | Oui |
-| 145 | [GameTheory-20 : Capstone — la sous-série Coalitions en…](../../MyIA.AI.Notebooks/GameTheory/GameTheory-20-Capstone-Coalitions-CSharp.ipynb) | BETA | Oui |
-| 146 | [GameTheory-20 : Capstone — la sous-série Coalitions en…](../../MyIA.AI.Notebooks/GameTheory/GameTheory-20-Capstone-Coalitions-Python.ipynb) | BETA | Oui |
-| 147 | [GameTheory-21 : Capstone — la sous-série SocialChoice…](../../MyIA.AI.Notebooks/GameTheory/GameTheory-21-Capstone-Choix-Social-CSharp.ipynb) | BETA | Oui |
-| 148 | [GameTheory-21 : Capstone — la sous-série SocialChoice…](../../MyIA.AI.Notebooks/GameTheory/GameTheory-21-Capstone-Choix-Social-Python.ipynb) | BETA | Oui |
-| 149 | [GameTheory-21 : Capstone — la sous-série SocialChoice…](../../MyIA.AI.Notebooks/GameTheory/GameTheory-21-Capstone-Choix-Social-Rust.ipynb) | BETA | Oui |
+| 143 | [GameTheory-06l : Capstone — la sous-série Dynamics en…](../../MyIA.AI.Notebooks/GameTheory/GameTheory-06l-Capstone-Dynamics-CSharp.ipynb) | BETA | Oui |
+| 144 | [GameTheory-06l : Capstone — la sous-série Dynamics en…](../../MyIA.AI.Notebooks/GameTheory/GameTheory-06l-Capstone-Dynamics-Python.ipynb) | BETA | Oui |
+| 145 | [GameTheory-20 : Capstone — la sous-série Coalitions en…](../../MyIA.AI.Notebooks/GameTheory/GameTheory-15g-Capstone-Coalitions-CSharp.ipynb) | BETA | Oui |
+| 146 | [GameTheory-20 : Capstone — la sous-série Coalitions en…](../../MyIA.AI.Notebooks/GameTheory/GameTheory-15g-Capstone-Coalitions-Python.ipynb) | BETA | Oui |
+| 147 | [GameTheory-21 : Capstone — la sous-série SocialChoice…](../../MyIA.AI.Notebooks/GameTheory/GameTheory-16l-Capstone-Choix-Social-CSharp.ipynb) | BETA | Oui |
+| 148 | [GameTheory-21 : Capstone — la sous-série SocialChoice…](../../MyIA.AI.Notebooks/GameTheory/GameTheory-16l-Capstone-Choix-Social-Python.ipynb) | BETA | Oui |
+| 149 | [GameTheory-21 : Capstone — la sous-série SocialChoice…](../../MyIA.AI.Notebooks/GameTheory/GameTheory-16l-Capstone-Choix-Social-Rust.ipynb) | BETA | Oui |
 | 150 | [GameTheory-22 — Jeux stochastiques : la valeur d’un jeu…](../../MyIA.AI.Notebooks/GameTheory/GameTheory-22-Jeux-Stochastiques-Shapley-CSharp.ipynb) | BETA | Oui |
 | 151 | [GameTheory-22 : Jeux stochastiques — la valeur d'un jeu…](../../MyIA.AI.Notebooks/GameTheory/GameTheory-22-Jeux-Stochastiques-Shapley-Python.ipynb) | BETA | Oui |
 | 152 | [GameTheory-22 (Rust) — Jeux stochastiques : la valeur…](../../MyIA.AI.Notebooks/GameTheory/GameTheory-22-Jeux-Stochastiques-Shapley-Rust.ipynb) | BETA | Oui |
@@ -250,7 +250,7 @@ Inférence probabiliste (Infer.NET, Pyro, PyMC), théorie de l'information inté
 | 16 | [Metajeux-06 : Le chemin minimal sur un second substrat…](../../MyIA.AI.Notebooks/GameTheory/Metajeux/Metajeux-06-Chemin-Minimal-3x2-Ordinal-Python.ipynb) | BETA | Oui |
 | 17 | [Metajeux-06 : Le chemin minimal sur un second substrat…](../../MyIA.AI.Notebooks/GameTheory/Metajeux/Metajeux-06-Chemin-Minimal-3x2-Ordinal-Rust.ipynb) | BETA | Oui |
 
-## GameTheory/SocialChoice (28 notebooks)
+## GameTheory/SocialChoice (29 notebooks)
 
 | # | Notebook | Maturité | Exécutable |
 |---|----------|----------|------------|
@@ -282,6 +282,7 @@ Inférence probabiliste (Infer.NET, Pyro, PyMC), théorie de l'information inté
 | 26 | [10 — Manipulation stratégique et règles à comité (C#)](../../MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-10-Manipulation-Strategique-MultiWinner-CSharp.ipynb) | BETA | Oui |
 | 27 | [10 — Manipulation stratégique et règles à comité](../../MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-10-Manipulation-Strategique-MultiWinner-Python.ipynb) | BETA | Oui |
 | 28 | [ChoixSocial-11 — Vote par approbation : un bulletin qui…](../../MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-11-Vote-Par-Approbation-CSharp.ipynb) | BETA | Oui |
+| 29 | [12 - Répartir des sièges : D'Hondt, Sainte-Laguë et les…](../../MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-12-Repartition-Des-Sieges-Europeennes-2024-Python.ipynb) | BETA | Oui |
 
 ## IIT (11 notebooks)
 
@@ -299,7 +300,7 @@ Inférence probabiliste (Infer.NET, Pyro, PyMC), théorie de l'information inté
 | 10 | [IIT-08b — Parité et broadcast : le couple qui a mordu…](../../MyIA.AI.Notebooks/IIT/IIT-08b-Parite-et-Broadcast-Lean.ipynb) | BETA | Oui |
 | 11 | [IIT-09 — Le capstone : intégré pour toute coupe,…](../../MyIA.AI.Notebooks/IIT/IIT-09-Capstone-Integre-et-Trivial-Lean.ipynb) | BETA | Oui |
 
-## IIT/ICT-Series (121 notebooks)
+## IIT/ICT-Series (125 notebooks)
 
 | # | Notebook | Maturité | Exécutable |
 |---|----------|----------|------------|
@@ -356,74 +357,78 @@ Inférence probabiliste (Infer.NET, Pyro, PyMC), théorie de l'information inté
 | 51 | [ICT-18b — Budget de réversibilité : la jambe « fin » de…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18b-ReversibilityBudget-Python.ipynb) | BETA | Oui |
 | 52 | [ICT-19 — La batterie de l'ENJEU : auto-maintien vs pur…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-19-EnjeuBattery-Python.ipynb) | BETA | Oui |
 | 53 | [ICT-19b — Raffinement et résolution des stubs (tranche…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-19b-EnjeuBattery-Raffinement-Python.ipynb) | BETA | Non |
-| 54 | [ICT-20 — FeatureCatastrophes : *calibration de méthode*](../../MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-20-FeatureCatastrophes-Python.ipynb) | BETA | Non |
-| 55 | [ICT-21 — SAETrajectoires : le substrat S4 entre au banc](../../MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-21-SAETrajectoires-Python.ipynb) | BETA | Non |
-| 56 | [ICT-21b-SAECalibration-Python — que reconstruit…](../../MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-21b-SAECalibration-Python.ipynb) | BETA | Non |
-| 57 | [ICT-21c-SAECatastrophes-Python — forme et dynamique des…](../../MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-21c-SAECatastrophes-Python.ipynb) | BETA | Non |
-| 58 | [ICT-22 — LLMSubstrat : le transformer comme quatrième…](../../MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-22-LLMSubstrat-Python.ipynb) | BETA | Non |
-| 59 | [ICT-22b -- Moteur d'intervention causal : operer,…](../../MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-22b-CausalInterventionEngine-Python.ipynb) | BETA | Non |
-| 60 | [ICT-23 — PersonaCatastrophe : la fronce de Thom…](../../MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-23-PersonaCatastrophe-Python.ipynb) | BETA | Oui |
-| 61 | [ICT-24 — WorkspaceIgnition : l'axe Global Workspace et…](../../MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-24-WorkspaceIgnition-Python.ipynb) | BETA | Non |
-| 62 | [ICT-26 — Convention de signalisation (expérience A,…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-26-SignalingConvention-Python.ipynb) | BETA | Oui |
-| 63 | [ICT-27 — Invention de symboles (expérience B, strate 7)](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-27-SymbolInvention-Python.ipynb) | BETA | Oui |
-| 64 | [ICT-28 — Adoption collective et seuil de performativité…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-28-CollectiveAdoption-Python.ipynb) | BETA | Oui |
-| 65 | [ICT-29 — Inoculation d'un concept (expérience D, strate…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-29-ConceptInoculation-Python.ipynb) | BETA | Oui |
-| 66 | [ICT-30 — Invention inhibée (expérience E, strate 7)](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30-InhibitedInvention-Python.ipynb) | BETA | Oui |
-| 67 | [ICT-31 — Le contraste mesuré à trois substrats :…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-31-ContrasteTroisSubstrats-Python.ipynb) | BETA | Oui |
-| 68 | [ICT-32 — Stratification causale du Jeu de la Vie :…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-32-StratificationCausaleLife-Python.ipynb) | BETA | Oui |
-| 69 | [ICT-33 — Ensembles ouverts : soupes, collisions, et la…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-33-SoupCollisions-Python.ipynb) | BETA | Oui |
-| 70 | [ICT-34 — Le banc de recollement des lectures : quatre…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-34-BancRecollementLectures-Python.ipynb) | BETA | Oui |
-| 71 | [ICT-35 -- HumorCausalProbe-Pilot : substrat HLS, sans…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-35-HumorCausalProbe-Pilot-Python.ipynb) | BETA | Non |
-| 72 | [ICT-35b — HumorCausalPairs-SAE : paires minimales,…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-35b-HumorCausalPairs-SAE-Python.ipynb) | BETA | Non |
-| 73 | [ICT-35c -- HumorDepthProfile-SAE : le verdict survit-il…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-35c-HumorDepthProfile-SAE-Python.ipynb) | BETA | Oui |
-| 74 | [ICT-35d -- HumorTypologyBreakdown-SAE : le verdict…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-35d-HumorTypologyBreakdown-SAE-Python.ipynb) | BETA | Oui |
-| 75 | [ICT-36 — F-Lens : mode factored-geometry, sous-espaces…](../../MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36-FLens-FactoredGeometry-Python.ipynb) | BETA | Oui |
-| 76 | [ICT-36b -- Distance de Ruzsa appliquee a la factor…](../../MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36b-RuzsaOnFactorGeometry-Python.ipynb) | BETA | Oui |
-| 77 | [ICT-36c — Pont F-Lens x Higuchi : quatre instruments de…](../../MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36c-FLens-HiguchiBridge-Python.ipynb) | BETA | Oui |
-| 78 | [ICT-36d — Pont F-Lens x Higuchi, jambe 2 : la…](../../MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36d-FLens-DecorrelationTemporelle-Python.ipynb) | BETA | Oui |
-| 79 | [ICT-36e — F-Lens x SNR : la reference au plancher de…](../../MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36e-FLens-SNR-Python.ipynb) | BETA | Oui |
-| 80 | [ICT-36f — F-Lens × specparam : l'instrument spectral du…](../../MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36f-FLens-SpecParam-Python.ipynb) | BETA | Oui |
-| 81 | [ICT-36g — F-Lens × interaction transmodale : les…](../../MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36g-FLens-InteractionTransmodal-Python.ipynb) | BETA | Oui |
-| 82 | [ICT-36h — F-Lens x Random Forest : le decodeur du…](../../MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36h-FLens-RFNestedCV-CSharp.ipynb) | BETA | Oui |
-| 83 | [ICT-36h — F-Lens x Random Forest : le decodeur du…](../../MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36h-FLens-RFNestedCV-Python.ipynb) | BETA | Oui |
-| 84 | [ICT-37 - F-Lens : mode belief-state, probing lineaire…](../../MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-37-FLens-BeliefState-Python.ipynb) | BETA | Oui |
-| 85 | [ICT-38 — S-Lens : la représentation porte-t-elle la…](../../MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-38-SLens-SelfLocation-Python.ipynb) | BETA | Non |
-| 86 | [ICT-39 — Composition de regards](../../MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-39-CompositionRegards-Python.ipynb) | BETA | Oui |
-| 87 | [ICT-40a — Triangulation causale : SAE x J-Lens x F-Lens…](../../MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-40a-TriangulationCausale-Python.ipynb) | BETA | Non |
-| 88 | [ICT-42 — Inoculation et bifurcation représentationnelle…](../../MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-42-InoculationBifurcation-Pilot-Python.ipynb) | BETA | Oui |
-| 89 | [ICT-42b — Inoculation et bifurcation : la troisième…](../../MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-42b-InoculationBifurcation-9B-Python.ipynb) | BETA | Oui |
-| 90 | [ICT-42c — Hystérésis de l'inoculation (insertion…](../../MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-42c-InoculationHysteresis-Python.ipynb) | BETA | Oui |
-| 91 | [ICT-42d — Contrôle apparié : la divergence dépend-elle…](../../MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-42d-InoculationMatchedPair-Python.ipynb) | BETA | Oui |
-| 92 | [ICT-42e — Témoin négatif : la signature d'histoire…](../../MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-42e-InoculationNegativeWitness-Python.ipynb) | BETA | Oui |
-| 93 | [ICT-42f — Témoin négatif du contrôle apparié : aire…](../../MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-42f-ReadingGrid-SignedArea-Sham-Python.ipynb) | BETA | Non |
-| 94 | [ICT-43 — Calibration multi-échelle, Phase 0 :…](../../MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-43-Calibration-MultiEchelle-Python.ipynb) | BETA | Non |
-| 95 | [ICT-46 — Strate 7 : freebits de second ordre, le banc…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-46-Strate7-FreeCoordinates-Python.ipynb) | BETA | Oui |
-| 96 | [ICT-46b — Le banc unique de la strate 7 : six proxys,…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-46b-BancUnique-Strate7-Python.ipynb) | BETA | Oui |
-| 97 | [ICT-47 — L'axe douleur : une direction linéaire dans…](../../MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-47-PainAxisDistillation-Python.ipynb) | BETA | Non |
-| 98 | [ICT-48 — Origami Wolfram, pli 2 : quatre classes, six…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-48-WolframClasses-ThermoSignature-Python.ipynb) | BETA | Oui |
-| 99 | [ICT-49 — Stabilité cross-taille de la fidélité J-Lens](../../MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-49-JLensFideliteCrossTaille-CSharp.ipynb) | BETA | Oui |
-| 100 | [ICT-49 — Stabilité cross-taille de la fidélité J-Lens](../../MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-49-JLensFideliteCrossTaille-Python.ipynb) | BETA | Oui |
-| 101 | [ICT — Annexe : la contextualité du zoo de proxys est un…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Annexe-ProxyContextuality-CSharp.ipynb) | BETA | Oui |
-| 102 | [ICT — Annexe : la contextualité du zoo de proxys est un…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Annexe-ProxyContextuality-Python.ipynb) | BETA | Oui |
-| 103 | [ICT — Substrat argumentation : spécimens fabulistiques…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-BeliefTrajectories-Part2-SpecimensEtTemoins-Python.ipynb) | BETA | Oui |
-| 104 | [ICT — Substrat argumentation : tier historique et…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-BeliefTrajectories-Part3-TierHistorique-Python.ipynb) | BETA | Oui |
-| 105 | [ICT — Substrat argumentation : trajectoires de croyance…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-BeliefTrajectories-Python.ipynb) | BETA | Oui |
-| 106 | [ICT — Argumentation et croyances : le capstone du…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-Capstone-Python.ipynb) | BETA | Oui |
-| 107 | [Argumentation strate 6 — Acceptabilité QBF :…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-QBFAcceptance-CSharp.ipynb) | BETA | Oui |
-| 108 | [Argumentation strate 6 — Acceptabilité QBF :…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-QBFAcceptance-Python.ipynb) | BETA | Oui |
-| 109 | [ICT — Substrat argumentation : maintenance de la…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-TruthMaintenance-CSharp.ipynb) | BETA | Oui |
-| 110 | [ICT — Substrat argumentation : maintenance de la…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-TruthMaintenance-Python.ipynb) | BETA | Oui |
-| 111 | [ICT -- Dissociation F2 Dehaene : le self-model…](../../MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-Dissociation-DehaeneF2-SelfReport-Python.ipynb) | BETA | Oui |
-| 112 | [ICT -- Dissociation saillance / pregnance (case s ⟂ π)](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Dissociation-SaillancePregnance-Python.ipynb) | BETA | Oui |
-| 113 | [ICT-Greffe2 — Le quadruplet $(A, F, r, \pi)$ : rendre «…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-CSharp.ipynb) | BETA | Oui |
-| 114 | [ICT-Greffe2 — Le quadruplet $(A, F, r, \pi)$ : rendre «…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-Python.ipynb) | BETA | Oui |
-| 115 | [ICT-Greffe2 — Le quadruplet $(A, F, r, \pi)$ : rendre «…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-Rust.ipynb) | BETA | Oui |
-| 116 | [ICT-Greffe4 — Le vote argumenté sur chaîne : fermer la…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe4-VoteOnChain-Python.ipynb) | BETA | Oui |
-| 117 | [ICT-Greffe5 -- Attribution causale de l'intervention…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe5-AttributionCausale-Python.ipynb) | BETA | Oui |
-| 118 | [ICT-Life — Substrat de calibration certifié : le Jeu de…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb) | BETA | Oui |
-| 119 | [ICT-MUH — Le texte où Tegmark cite Schmidhuber :…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-MUH-FibreTegmark-Python.ipynb) | BETA | Oui |
-| 120 | [Tete-a-tete SAE <-> J-space -- les deux lentilles du…](../../MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-SAE-JLens-TeteATete-Python.ipynb) | BETA | Non |
-| 121 | [ICT-Synthèse — un seul appareil de mesure, cinq…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Synthese-CrossSubstrat-Python.ipynb) | BETA | Non |
+| 54 | [ICT-26 — Convention de signalisation (expérience A,…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-26-SignalingConvention-Python.ipynb) | BETA | Oui |
+| 55 | [ICT-27 — Invention de symboles (expérience B, strate 7)](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-27-SymbolInvention-Python.ipynb) | BETA | Oui |
+| 56 | [ICT-28 — Adoption collective et seuil de performativité…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-28-CollectiveAdoption-CSharp.ipynb) | BETA | Oui |
+| 57 | [ICT-28 — Adoption collective et seuil de performativité…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-28-CollectiveAdoption-Python.ipynb) | BETA | Oui |
+| 58 | [ICT-29 — Inoculation d'un concept (expérience D, strate…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-29-ConceptInoculation-CSharp.ipynb) | BETA | Oui |
+| 59 | [ICT-29 — Inoculation d'un concept (expérience D, strate…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-29-ConceptInoculation-Python.ipynb) | BETA | Oui |
+| 60 | [ICT-30 — Invention inhibée (expérience E, strate 7) —…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30-InhibitedInvention-CSharp.ipynb) | BETA | Oui |
+| 61 | [ICT-30 — Invention inhibée (expérience E, strate 7)](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30-InhibitedInvention-Python.ipynb) | BETA | Oui |
+| 62 | [ICT-31 — Le contraste mesuré à trois substrats :…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-31-ContrasteTroisSubstrats-Python.ipynb) | BETA | Oui |
+| 63 | [ICT-32 — Stratification causale du Jeu de la Vie :…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-32-StratificationCausaleLife-Python.ipynb) | BETA | Oui |
+| 64 | [ICT-33 — Ensembles ouverts : soupes, collisions, et la…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-33-SoupCollisions-Python.ipynb) | BETA | Oui |
+| 65 | [ICT-34 — Le banc de recollement des lectures : quatre…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-34-BancRecollementLectures-Python.ipynb) | BETA | Oui |
+| 66 | [ICT-35 -- HumorCausalProbe-Pilot : substrat HLS, sans…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-35-HumorCausalProbe-Pilot-Python.ipynb) | BETA | Non |
+| 67 | [ICT-35b — HumorCausalPairs-SAE : paires minimales,…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-35b-HumorCausalPairs-SAE-Python.ipynb) | BETA | Non |
+| 68 | [ICT-35c -- HumorDepthProfile-SAE : le verdict survit-il…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-35c-HumorDepthProfile-SAE-Python.ipynb) | BETA | Oui |
+| 69 | [ICT-35d -- HumorTypologyBreakdown-SAE : le verdict…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-35d-HumorTypologyBreakdown-SAE-Python.ipynb) | BETA | Oui |
+| 70 | [ICT-46 — Strate 7 : freebits de second ordre, le banc…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-46-Strate7-FreeCoordinates-Python.ipynb) | BETA | Oui |
+| 71 | [ICT-46b — Le banc unique de la strate 7 : six proxys,…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-46b-BancUnique-Strate7-Python.ipynb) | BETA | Oui |
+| 72 | [ICT-48 — Origami Wolfram, pli 2 : quatre classes, six…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-48-WolframClasses-ThermoSignature-Python.ipynb) | BETA | Oui |
+| 73 | [ICT — Annexe : la contextualité du zoo de proxys est un…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Annexe-ProxyContextuality-CSharp.ipynb) | BETA | Oui |
+| 74 | [ICT — Annexe : la contextualité du zoo de proxys est un…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Annexe-ProxyContextuality-Python.ipynb) | BETA | Oui |
+| 75 | [ICT — Substrat argumentation : spécimens fabulistiques…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-BeliefTrajectories-Part2-SpecimensEtTemoins-Python.ipynb) | BETA | Oui |
+| 76 | [ICT — Substrat argumentation : tier historique et…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-BeliefTrajectories-Part3-TierHistorique-Python.ipynb) | BETA | Oui |
+| 77 | [ICT — Substrat argumentation : trajectoires de croyance…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-BeliefTrajectories-Python.ipynb) | BETA | Oui |
+| 78 | [ICT — Argumentation et croyances : le capstone du…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-Capstone-Python.ipynb) | BETA | Oui |
+| 79 | [Argumentation strate 6 — Acceptabilité QBF :…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-QBFAcceptance-CSharp.ipynb) | BETA | Oui |
+| 80 | [Argumentation strate 6 — Acceptabilité QBF :…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-QBFAcceptance-Python.ipynb) | BETA | Oui |
+| 81 | [ICT — Substrat argumentation : maintenance de la…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-TruthMaintenance-CSharp.ipynb) | BETA | Oui |
+| 82 | [ICT — Substrat argumentation : maintenance de la…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-TruthMaintenance-Python.ipynb) | BETA | Oui |
+| 83 | [ICT -- Dissociation saillance / pregnance (case s ⟂ π)](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Dissociation-SaillancePregnance-Python.ipynb) | BETA | Oui |
+| 84 | [ICT-Greffe2 — Le quadruplet $(A, F, r, \pi)$ : rendre «…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-CSharp.ipynb) | BETA | Oui |
+| 85 | [ICT-Greffe2 — Le quadruplet $(A, F, r, \pi)$ : rendre «…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-Python.ipynb) | BETA | Oui |
+| 86 | [ICT-Greffe2 — Le quadruplet $(A, F, r, \pi)$ : rendre «…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-Rust.ipynb) | BETA | Oui |
+| 87 | [ICT-Greffe4 — Le vote argumenté sur chaîne : fermer la…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe4-VoteOnChain-Python.ipynb) | BETA | Oui |
+| 88 | [ICT-Greffe5 -- Attribution causale de l'intervention…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe5-AttributionCausale-CSharp.ipynb) | BETA | Oui |
+| 89 | [ICT-Greffe5 -- Attribution causale de l'intervention…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe5-AttributionCausale-Python.ipynb) | BETA | Oui |
+| 90 | [ICT-Life — Substrat de calibration certifié : le Jeu de…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb) | BETA | Oui |
+| 91 | [ICT-MUH — Le texte où Tegmark cite Schmidhuber :…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-MUH-FibreTegmark-Python.ipynb) | BETA | Oui |
+| 92 | [ICT-Synthèse — un seul appareil de mesure, cinq…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Synthese-CrossSubstrat-Python.ipynb) | BETA | Non |
+| 93 | [ICT-20 — FeatureCatastrophes : *calibration de méthode*](../../MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-20-FeatureCatastrophes-Python.ipynb) | BETA | Non |
+| 94 | [ICT-21 — SAETrajectoires : le substrat S4 entre au banc](../../MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-21-SAETrajectoires-Python.ipynb) | BETA | Non |
+| 95 | [ICT-21b-SAECalibration-Python — que reconstruit…](../../MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-21b-SAECalibration-Python.ipynb) | BETA | Non |
+| 96 | [ICT-21c-SAECatastrophes-Python — forme et dynamique des…](../../MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-21c-SAECatastrophes-Python.ipynb) | BETA | Non |
+| 97 | [ICT-22 — LLMSubstrat : le transformer comme quatrième…](../../MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-22-LLMSubstrat-Python.ipynb) | BETA | Non |
+| 98 | [ICT-22b -- Moteur d'intervention causal : operer,…](../../MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-22b-CausalInterventionEngine-Python.ipynb) | BETA | Non |
+| 99 | [ICT-23 — PersonaCatastrophe : la fronce de Thom…](../../MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-23-PersonaCatastrophe-Python.ipynb) | BETA | Oui |
+| 100 | [ICT-24 — WorkspaceIgnition : l'axe Global Workspace et…](../../MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-24-WorkspaceIgnition-Python.ipynb) | BETA | Non |
+| 101 | [ICT-36 — F-Lens : mode factored-geometry, sous-espaces…](../../MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36-FLens-FactoredGeometry-Python.ipynb) | BETA | Oui |
+| 102 | [ICT-36b -- Distance de Ruzsa appliquee a la factor…](../../MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36b-RuzsaOnFactorGeometry-Python.ipynb) | BETA | Oui |
+| 103 | [ICT-36c — Pont F-Lens x Higuchi : quatre instruments de…](../../MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36c-FLens-HiguchiBridge-Python.ipynb) | BETA | Oui |
+| 104 | [ICT-36d — Pont F-Lens x Higuchi, jambe 2 : la…](../../MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36d-FLens-DecorrelationTemporelle-Python.ipynb) | BETA | Oui |
+| 105 | [ICT-36e — F-Lens x SNR : la reference au plancher de…](../../MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36e-FLens-SNR-Python.ipynb) | BETA | Oui |
+| 106 | [ICT-36f — F-Lens × specparam : l'instrument spectral du…](../../MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36f-FLens-SpecParam-Python.ipynb) | BETA | Oui |
+| 107 | [ICT-36g — F-Lens × interaction transmodale : les…](../../MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36g-FLens-InteractionTransmodal-Python.ipynb) | BETA | Oui |
+| 108 | [ICT-36h — F-Lens x Random Forest : le decodeur du…](../../MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36h-FLens-RFNestedCV-CSharp.ipynb) | BETA | Oui |
+| 109 | [ICT-36h — F-Lens x Random Forest : le decodeur du…](../../MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36h-FLens-RFNestedCV-Python.ipynb) | BETA | Oui |
+| 110 | [ICT-37 - F-Lens : mode belief-state, probing lineaire…](../../MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-37-FLens-BeliefState-Python.ipynb) | BETA | Oui |
+| 111 | [ICT-38 — S-Lens : la représentation porte-t-elle la…](../../MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-38-SLens-SelfLocation-Python.ipynb) | BETA | Non |
+| 112 | [ICT-39 — Composition de regards](../../MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-39-CompositionRegards-Python.ipynb) | BETA | Oui |
+| 113 | [ICT-40a — Triangulation causale : SAE x J-Lens x F-Lens…](../../MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-40a-TriangulationCausale-Python.ipynb) | BETA | Non |
+| 114 | [ICT-42 — Inoculation et bifurcation représentationnelle…](../../MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-42-InoculationBifurcation-Pilot-Python.ipynb) | BETA | Oui |
+| 115 | [ICT-42b — Inoculation et bifurcation : la troisième…](../../MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-42b-InoculationBifurcation-9B-Python.ipynb) | BETA | Oui |
+| 116 | [ICT-42c — Hystérésis de l'inoculation (insertion…](../../MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-42c-InoculationHysteresis-Python.ipynb) | BETA | Oui |
+| 117 | [ICT-42d — Contrôle apparié : la divergence dépend-elle…](../../MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-42d-InoculationMatchedPair-Python.ipynb) | BETA | Oui |
+| 118 | [ICT-42e — Témoin négatif : la signature d'histoire…](../../MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-42e-InoculationNegativeWitness-Python.ipynb) | BETA | Oui |
+| 119 | [ICT-42f — Témoin négatif du contrôle apparié : aire…](../../MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-42f-ReadingGrid-SignedArea-Sham-Python.ipynb) | BETA | Non |
+| 120 | [ICT-43 — Calibration multi-échelle, Phase 0 :…](../../MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-43-Calibration-MultiEchelle-Python.ipynb) | BETA | Non |
+| 121 | [ICT-47 — L'axe douleur : une direction linéaire dans…](../../MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-47-PainAxisDistillation-Python.ipynb) | BETA | Non |
+| 122 | [ICT-49 — Stabilité cross-taille de la fidélité J-Lens](../../MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-49-JLensFideliteCrossTaille-CSharp.ipynb) | BETA | Oui |
+| 123 | [ICT-49 — Stabilité cross-taille de la fidélité J-Lens](../../MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-49-JLensFideliteCrossTaille-Python.ipynb) | BETA | Oui |
+| 124 | [ICT -- Dissociation F2 Dehaene : le self-model…](../../MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-Dissociation-DehaeneF2-SelfReport-Python.ipynb) | BETA | Oui |
+| 125 | [Tete-a-tete SAE <-> J-space -- les deux lentilles du…](../../MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-SAE-JLens-TeteATete-Python.ipynb) | BETA | Non |
 
 ## Probas (1 notebooks)
 
@@ -431,11 +436,11 @@ Inférence probabiliste (Infer.NET, Pyro, PyMC), théorie de l'information inté
 |---|----------|----------|------------|
 | 1 | [Probas-Capstone : le seuil de percolation, un problème…](../../MyIA.AI.Notebooks/Probas/Probas-Capstone-Percolation-Bayesienne-Python.ipynb) | BETA | Oui |
 
-## Probas/Applications (16 notebooks)
+## Probas/Applications (17 notebooks)
 
 | # | Notebook | Maturité | Exécutable |
 |---|----------|----------|------------|
-| 1 | [Marches aléatoires : le retour — de Pólya (1921) au «…](../../MyIA.AI.Notebooks/Probas/Applications/Marches-01-Retour-Polya-Watson-Python.ipynb) | BETA | Oui |
+| 1 | [Marches aléatoires : le retour — de Pólya (1921) au «…](../../MyIA.AI.Notebooks/Probas/Applications/Marches/Marches-01-Retour-Polya-Watson-Python.ipynb) | BETA | Oui |
 | 2 | [Percolation supercritique : le géant au-dessus du seuil](../../MyIA.AI.Notebooks/Probas/Applications/Percolation/Percolation-01-Supercritique-CSharp.ipynb) | BETA | Oui |
 | 3 | [Percolation supercritique : le géant au-dessus du seuil](../../MyIA.AI.Notebooks/Probas/Applications/Percolation/Percolation-01-Supercritique-Python.ipynb) | BETA | Oui |
 | 4 | [Percolation-02-Lean — le noyau fini de percolation,…](../../MyIA.AI.Notebooks/Probas/Applications/Percolation/Percolation-02-Lean.ipynb) | BETA | Oui |
@@ -450,9 +455,10 @@ Inférence probabiliste (Infer.NET, Pyro, PyMC), théorie de l'information inté
 | 13 | [Percolation 05 — La geometrie de l'amas critique :…](../../MyIA.AI.Notebooks/Probas/Applications/Percolation/Percolation-05-Dimension-Fractale-Effondrement-Python.ipynb) | BETA | Oui |
 | 14 | [Probas-KLS-Concentration : gap spectral, constante de…](../../MyIA.AI.Notebooks/Probas/Applications/Probas-KLS-Concentration.ipynb) | BETA | Oui |
 | 15 | [Le Framework Rational Speech Act (RSA)](../../MyIA.AI.Notebooks/Probas/Applications/Pyro_RSA_Hyperbole.ipynb) | BETA | Oui |
-| 16 | [Quotients, fibres et recollement : ce qui survit à la…](../../MyIA.AI.Notebooks/Probas/Applications/Quotients-Fibres-Recollement-Python.ipynb) | BETA | Oui |
+| 16 | [Quotients, fibres et recollement : ce qui survit à la…](../../MyIA.AI.Notebooks/Probas/Applications/Quotients-Fibres-Recollement-CSharp.ipynb) | BETA | Oui |
+| 17 | [Quotients, fibres et recollement : ce qui survit à la…](../../MyIA.AI.Notebooks/Probas/Applications/Quotients-Fibres-Recollement-Python.ipynb) | BETA | Oui |
 
-## Probas/Causalite (12 notebooks)
+## Probas/Causalite (13 notebooks)
 
 | # | Notebook | Maturité | Exécutable |
 |---|----------|----------|------------|
@@ -468,8 +474,9 @@ Inférence probabiliste (Infer.NET, Pyro, PyMC), théorie de l'information inté
 | 10 | [Causalite-09 — Émuler un essai ciblé : confounding…](../../MyIA.AI.Notebooks/Probas/Causalite/Causalite-09-Hernan-Emulation-Essai-Cible-Python.ipynb) | BETA | Oui |
 | 11 | [Causalite-10 — Automated Social Science : des agents…](../../MyIA.AI.Notebooks/Probas/Causalite/Causalite-10-Science-Sociale-Automatisee-Python.ipynb) | BETA | Non |
 | 12 | [Causalite-10b — Effets de traitement individuels :…](../../MyIA.AI.Notebooks/Probas/Causalite/Causalite-10b-ML-CATE-CFRNet-TARNet-Python.ipynb) | BETA | Oui |
+| 13 | [Causalite-11 — Apprentissage de la représentation…](../../MyIA.AI.Notebooks/Probas/Causalite/Causalite-11-Apprentissage-Representation-Causale-Python.ipynb) | BETA | Oui |
 
-## Probas/DecisionTheory (28 notebooks)
+## Probas/DecisionTheory (30 notebooks)
 
 | # | Notebook | Maturité | Exécutable |
 |---|----------|----------|------------|
@@ -498,9 +505,11 @@ Inférence probabiliste (Infer.NET, Pyro, PyMC), théorie de l'information inté
 | 23 | [DecPyMC-04-Decision-Networks : Réseaux de Decision](../../MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-04-Decision-Networks.ipynb) | BETA | Oui |
 | 24 | [DecPyMC-05-Valeur de l'Information](../../MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-05-Value-Information.ipynb) | ALPHA | Oui |
 | 25 | [DecPyMC-06-Systèmes Experts et Decisions Robustes](../../MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-06-Expert-Systems.ipynb) | BETA | Oui |
-| 26 | [DecPyMC-07-MDPs, Bandits et POMDPs](../../MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential.ipynb) | BETA | Oui |
-| 27 | [DecPyMC-08 : Capstone — la sous-série Actuariat](../../MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-08-Actuariat-Capstone.ipynb) | BETA | Oui |
-| 28 | [Règles de décision : EDT, CDT, CCDT et la lignée UDT](../../MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01-EDT-CDT-CCDT-UDT.ipynb) | BETA | Oui |
+| 26 | [DecPyMC-07 - MDPs, planification et controle](../../MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential.ipynb) | BETA | Oui |
+| 27 | [DecPyMC-07b - Bandits multi-bras, indice de Gittins et…](../../MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits.ipynb) | BETA | Oui |
+| 28 | [DecPyMC-07c - POMDPs, belief states et diagnostics…](../../MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07c-POMDP.ipynb) | BETA | Oui |
+| 29 | [DecPyMC-08 : Capstone — la sous-série Actuariat](../../MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-08-Actuariat-Capstone.ipynb) | BETA | Oui |
+| 30 | [Règles de décision : EDT, CDT, CCDT et la lignée UDT](../../MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01-EDT-CDT-CCDT-UDT.ipynb) | BETA | Oui |
 
 ## Probas/Fondations (4 notebooks)
 
@@ -562,51 +571,52 @@ Inférence probabiliste (Infer.NET, Pyro, PyMC), théorie de l'information inté
 | 18 | [18. Detection de Rupture (Change-Point) : inferer le…](../../MyIA.AI.Notebooks/Probas/PyMC/PyMC-17-Change-Point.ipynb) | BETA | Oui |
 | 19 | [19. Analyse de survie / fiabilite bayesienne : inferer…](../../MyIA.AI.Notebooks/Probas/PyMC/PyMC-18-Survival-Analysis.ipynb) | BETA | Oui |
 
-## RL (41 notebooks)
+## RL (42 notebooks)
 
 | # | Notebook | Maturité | Exécutable |
 |---|----------|----------|------------|
-| 1 | [Tutoriel Stable Baselines3 - Premiers pas](../../MyIA.AI.Notebooks/RL/RL-01-Premiers-Pas-Stable-Baselines3-Python.ipynb) | BETA | Oui |
-| 2 | [Synthese logique d'un controleur CartPole : le bitwise…](../../MyIA.AI.Notebooks/RL/RL-01b-Synthese-Logique-Bitwise-Python.ipynb) | BETA | Oui |
-| 3 | [Distiller une politique RL en programme Prolog…](../../MyIA.AI.Notebooks/RL/RL-01c-Distillation-Politique-Prolog-Python.ipynb) | BETA | Oui |
-| 4 | [Notebook 2 – Wrappers Gym, Sauvegarde/Chargement,…](../../MyIA.AI.Notebooks/RL/RL-02-Wrappers-Sauvegarde-Callbacks-Python.ipynb) | BETA | Non |
-| 5 | [Notebook 3 – Hindsight Experience Replay (HER) : du…](../../MyIA.AI.Notebooks/RL/RL-03-Experience-Replay-HER-Python.ipynb) | BETA | Oui |
-| 6 | [RL-04 : Bandits Manchots et le Compromis…](../../MyIA.AI.Notebooks/RL/RL-04-Bandits-Manchots-CSharp.ipynb) | BETA | Oui |
-| 7 | [RL-04 : Bandits Manchots et le Compromis…](../../MyIA.AI.Notebooks/RL/RL-04-Bandits-Manchots-Python.ipynb) | BETA | Oui |
-| 8 | [RL-05 : MDP, Programmation Dynamique et Q-Learning…](../../MyIA.AI.Notebooks/RL/RL-05-MDP-Programmation-Dynamique-Q-Learning-CSharp.ipynb) | BETA | Oui |
-| 9 | [RL-05 : MDP, Programmation Dynamique et Q-Learning…](../../MyIA.AI.Notebooks/RL/RL-05-MDP-Programmation-Dynamique-Q-Learning-Python.ipynb) | BETA | Oui |
-| 10 | [RL-06 : Deep Q-Network (DQN) et Policy Gradient](../../MyIA.AI.Notebooks/RL/RL-06-DQN-Policy-Gradient-Python.ipynb) | BETA | Oui |
-| 11 | [RL-06b — Actor-Critic : unir valeur et politique](../../MyIA.AI.Notebooks/RL/RL-06b-Actor-Critic-CSharp.ipynb) | BETA | Oui |
-| 12 | [RL-06b - Actor-Critic : unir valeur et politique](../../MyIA.AI.Notebooks/RL/RL-06b-Actor-Critic-Python.ipynb) | BETA | Oui |
-| 13 | [RL-06c — PPO depuis zéro](../../MyIA.AI.Notebooks/RL/RL-06c-PPO-Depuis-Zero-CSharp.ipynb) | BETA | Oui |
-| 14 | [PPO (Proximal Policy Optimization) depuis zero](../../MyIA.AI.Notebooks/RL/RL-06c-PPO-Depuis-Zero-Python.ipynb) | BETA | Oui |
-| 15 | [SAC (Soft Actor-Critic) depuis zero](../../MyIA.AI.Notebooks/RL/RL-06d-SAC-Depuis-Zero-Python.ipynb) | BETA | Oui |
-| 16 | [GRPO (Group Relative Policy Optimization) depuis zero](../../MyIA.AI.Notebooks/RL/RL-06e-GRPO-Depuis-Zero-Python.ipynb) | BETA | Non |
-| 17 | [SAC reel : le marchepied mene a la bibliotheque](../../MyIA.AI.Notebooks/RL/RL-06f-SAC-Reel-Comparaison-Python.ipynb) | BETA | Oui |
-| 18 | [RL-07 : Introduction a l'Apprentissage Multi-Agent](../../MyIA.AI.Notebooks/RL/RL-07-Apprentissage-Multi-Agent-Python.ipynb) | BETA | Oui |
-| 19 | [RL-07b — Sur-généralisation relative dans le Climbing…](../../MyIA.AI.Notebooks/RL/RL-07b-Sur-Generalisation-Climbing-Game-CSharp.ipynb) | BETA | Oui |
-| 20 | [RL-07b — Sur-généralisation relative dans le Climbing…](../../MyIA.AI.Notebooks/RL/RL-07b-Sur-Generalisation-Climbing-Game-Python.ipynb) | BETA | Oui |
-| 21 | [RL-08 : Model-Based RL — Dyna-Q et planification](../../MyIA.AI.Notebooks/RL/RL-08-Dyna-Q-Planification-CSharp.ipynb) | BETA | Oui |
-| 22 | [RL-08 : Model-Based RL — Dyna-Q et planification](../../MyIA.AI.Notebooks/RL/RL-08-Dyna-Q-Planification-Python.ipynb) | BETA | Oui |
-| 23 | [RL-09 : RL offline — Behavior Cloning et erreur…](../../MyIA.AI.Notebooks/RL/RL-09-RL-Offline-Behavior-Cloning-CSharp.ipynb) | BETA | Oui |
-| 24 | [RL-09 : RL offline — Behavior Cloning et erreur…](../../MyIA.AI.Notebooks/RL/RL-09-RL-Offline-Behavior-Cloning-Python.ipynb) | BETA | Oui |
-| 25 | [RL-10 : Reward shaping et curriculum learning en C#](../../MyIA.AI.Notebooks/RL/RL-10-Reward-Shaping-Curriculum-CSharp.ipynb) | BETA | Oui |
-| 26 | [RL-10 : Reward Shaping et Curriculum Learning](../../MyIA.AI.Notebooks/RL/RL-10-Reward-Shaping-Curriculum-Python.ipynb) | BETA | Oui |
-| 27 | [RL-11 : POMDP - Partial Observability et Belief…](../../MyIA.AI.Notebooks/RL/RL-11-POMDP-Croyances-CSharp.ipynb) | BETA | Oui |
-| 28 | [RL-11 : POMDP - Partial Observability et Belief…](../../MyIA.AI.Notebooks/RL/RL-11-POMDP-Croyances-Python.ipynb) | BETA | Oui |
-| 29 | [RL-12 : Distributional RL — C51 (Categorical DQN)…](../../MyIA.AI.Notebooks/RL/RL-12-Distributional-RL-C51-Python.ipynb) | BETA | Non |
-| 30 | [RL 13 - Exploration par curiosité : Random Network…](../../MyIA.AI.Notebooks/RL/RL-13-Curiosite-RND-Python.ipynb) | BETA | Oui |
-| 31 | [Hierarchical RL — l'Option framework de Sutton, Precup…](../../MyIA.AI.Notebooks/RL/RL-14-RL-Hierarchique-Options-CSharp.ipynb) | BETA | Oui |
-| 32 | [Hierarchical RL — l'Option framework de Sutton, Precup…](../../MyIA.AI.Notebooks/RL/RL-14-RL-Hierarchique-Options-Python.ipynb) | BETA | Oui |
-| 33 | [RL-15 — GRPO (Group Relative Policy Optimization) sur…](../../MyIA.AI.Notebooks/RL/RL-15-GRPO-Comparatif-Multi-Graines-Python.ipynb) | BETA | Non |
-| 34 | [RL-16 : Dream-RSI — l'exploration comme code, évaluée…](../../MyIA.AI.Notebooks/RL/RL-16-Dream-RSI-CSharp.ipynb) | BETA | Oui |
-| 35 | [RL-16 : Dream-RSI — l'exploration comme code, évaluée…](../../MyIA.AI.Notebooks/RL/RL-16-Dream-RSI-Python.ipynb) | BETA | Oui |
-| 36 | [RL-17 : Manipulation de la récompense en C#](../../MyIA.AI.Notebooks/RL/RL-17-Reward-Tampering-CSharp.ipynb) | BETA | Oui |
-| 37 | [RL 17 - Reward tampering : quand l'agent peut modifier…](../../MyIA.AI.Notebooks/RL/RL-17-Reward-Tampering-Python.ipynb) | BETA | Oui |
-| 38 | [RL-18 — Du simulateur au réel : la randomisation de…](../../MyIA.AI.Notebooks/RL/RL-18-Randomisation-Domaine-Sim-to-Real-Python.ipynb) | BETA | Oui |
-| 39 | [RL 19 - Auto-jeu à la AlphaZero : quand le réseau guide…](../../MyIA.AI.Notebooks/RL/RL-19-Auto-Jeu-AlphaZero-Python.ipynb) | BETA | Non |
-| 40 | [Capstone (jumeau C#) — ce que la sous-série…](../../MyIA.AI.Notebooks/RL/RL-20-Capstone-PostTraining-CSharp.ipynb) | BETA | Oui |
-| 41 | [Capstone — ce que la sous-série PostTraining démontre](../../MyIA.AI.Notebooks/RL/RL-20-Capstone-PostTraining-Python.ipynb) | BETA | Oui |
+| 1 | [RL-01 : Premiers pas avec Stable-Baselines3 (C#)](../../MyIA.AI.Notebooks/RL/RL-01-Premiers-Pas-Stable-Baselines3-CSharp.ipynb) | BETA | Non |
+| 2 | [Tutoriel Stable Baselines3 - Premiers pas](../../MyIA.AI.Notebooks/RL/RL-01-Premiers-Pas-Stable-Baselines3-Python.ipynb) | BETA | Oui |
+| 3 | [Synthese logique d'un controleur CartPole : le bitwise…](../../MyIA.AI.Notebooks/RL/RL-01b-Synthese-Logique-Bitwise-Python.ipynb) | BETA | Oui |
+| 4 | [Distiller une politique RL en programme Prolog…](../../MyIA.AI.Notebooks/RL/RL-01c-Distillation-Politique-Prolog-Python.ipynb) | BETA | Oui |
+| 5 | [Notebook 2 – Wrappers Gym, Sauvegarde/Chargement,…](../../MyIA.AI.Notebooks/RL/RL-02-Wrappers-Sauvegarde-Callbacks-Python.ipynb) | BETA | Non |
+| 6 | [Notebook 3 – Hindsight Experience Replay (HER) : du…](../../MyIA.AI.Notebooks/RL/RL-03-Experience-Replay-HER-Python.ipynb) | BETA | Oui |
+| 7 | [RL-04 : Bandits Manchots et le Compromis…](../../MyIA.AI.Notebooks/RL/RL-04-Bandits-Manchots-CSharp.ipynb) | BETA | Oui |
+| 8 | [RL-04 : Bandits Manchots et le Compromis…](../../MyIA.AI.Notebooks/RL/RL-04-Bandits-Manchots-Python.ipynb) | BETA | Oui |
+| 9 | [RL-05 : MDP, Programmation Dynamique et Q-Learning…](../../MyIA.AI.Notebooks/RL/RL-05-MDP-Programmation-Dynamique-Q-Learning-CSharp.ipynb) | BETA | Oui |
+| 10 | [RL-05 : MDP, Programmation Dynamique et Q-Learning…](../../MyIA.AI.Notebooks/RL/RL-05-MDP-Programmation-Dynamique-Q-Learning-Python.ipynb) | BETA | Oui |
+| 11 | [RL-06 : Deep Q-Network (DQN) et Policy Gradient](../../MyIA.AI.Notebooks/RL/RL-06-DQN-Policy-Gradient-Python.ipynb) | BETA | Oui |
+| 12 | [RL-06b — Actor-Critic : unir valeur et politique](../../MyIA.AI.Notebooks/RL/RL-06b-Actor-Critic-CSharp.ipynb) | BETA | Oui |
+| 13 | [RL-06b - Actor-Critic : unir valeur et politique](../../MyIA.AI.Notebooks/RL/RL-06b-Actor-Critic-Python.ipynb) | BETA | Oui |
+| 14 | [RL-06c — PPO depuis zéro](../../MyIA.AI.Notebooks/RL/RL-06c-PPO-Depuis-Zero-CSharp.ipynb) | BETA | Oui |
+| 15 | [PPO (Proximal Policy Optimization) depuis zero](../../MyIA.AI.Notebooks/RL/RL-06c-PPO-Depuis-Zero-Python.ipynb) | BETA | Oui |
+| 16 | [SAC (Soft Actor-Critic) depuis zero](../../MyIA.AI.Notebooks/RL/RL-06d-SAC-Depuis-Zero-Python.ipynb) | BETA | Oui |
+| 17 | [GRPO (Group Relative Policy Optimization) depuis zero](../../MyIA.AI.Notebooks/RL/RL-06e-GRPO-Depuis-Zero-Python.ipynb) | BETA | Non |
+| 18 | [SAC reel : le marchepied mene a la bibliotheque](../../MyIA.AI.Notebooks/RL/RL-06f-SAC-Reel-Comparaison-Python.ipynb) | BETA | Oui |
+| 19 | [RL-07 : Introduction a l'Apprentissage Multi-Agent](../../MyIA.AI.Notebooks/RL/RL-07-Apprentissage-Multi-Agent-Python.ipynb) | BETA | Oui |
+| 20 | [RL-07b — Sur-généralisation relative dans le Climbing…](../../MyIA.AI.Notebooks/RL/RL-07b-Sur-Generalisation-Climbing-Game-CSharp.ipynb) | BETA | Oui |
+| 21 | [RL-07b — Sur-généralisation relative dans le Climbing…](../../MyIA.AI.Notebooks/RL/RL-07b-Sur-Generalisation-Climbing-Game-Python.ipynb) | BETA | Oui |
+| 22 | [RL-08 : Model-Based RL — Dyna-Q et planification](../../MyIA.AI.Notebooks/RL/RL-08-Dyna-Q-Planification-CSharp.ipynb) | BETA | Oui |
+| 23 | [RL-08 : Model-Based RL — Dyna-Q et planification](../../MyIA.AI.Notebooks/RL/RL-08-Dyna-Q-Planification-Python.ipynb) | BETA | Oui |
+| 24 | [RL-09 : RL offline — Behavior Cloning et erreur…](../../MyIA.AI.Notebooks/RL/RL-09-RL-Offline-Behavior-Cloning-CSharp.ipynb) | BETA | Oui |
+| 25 | [RL-09 : RL offline — Behavior Cloning et erreur…](../../MyIA.AI.Notebooks/RL/RL-09-RL-Offline-Behavior-Cloning-Python.ipynb) | BETA | Oui |
+| 26 | [RL-10 : Reward shaping et curriculum learning en C#](../../MyIA.AI.Notebooks/RL/RL-10-Reward-Shaping-Curriculum-CSharp.ipynb) | BETA | Oui |
+| 27 | [RL-10 : Reward Shaping et Curriculum Learning](../../MyIA.AI.Notebooks/RL/RL-10-Reward-Shaping-Curriculum-Python.ipynb) | BETA | Oui |
+| 28 | [RL-11 : POMDP - Partial Observability et Belief…](../../MyIA.AI.Notebooks/RL/RL-11-POMDP-Croyances-CSharp.ipynb) | BETA | Oui |
+| 29 | [RL-11 : POMDP - Partial Observability et Belief…](../../MyIA.AI.Notebooks/RL/RL-11-POMDP-Croyances-Python.ipynb) | BETA | Oui |
+| 30 | [RL-12 : Distributional RL — C51 (Categorical DQN)…](../../MyIA.AI.Notebooks/RL/RL-12-Distributional-RL-C51-Python.ipynb) | BETA | Non |
+| 31 | [RL 13 - Exploration par curiosité : Random Network…](../../MyIA.AI.Notebooks/RL/RL-13-Curiosite-RND-Python.ipynb) | BETA | Oui |
+| 32 | [Hierarchical RL — l'Option framework de Sutton, Precup…](../../MyIA.AI.Notebooks/RL/RL-14-RL-Hierarchique-Options-CSharp.ipynb) | BETA | Oui |
+| 33 | [Hierarchical RL — l'Option framework de Sutton, Precup…](../../MyIA.AI.Notebooks/RL/RL-14-RL-Hierarchique-Options-Python.ipynb) | BETA | Oui |
+| 34 | [RL-15 — GRPO (Group Relative Policy Optimization) sur…](../../MyIA.AI.Notebooks/RL/RL-15-GRPO-Comparatif-Multi-Graines-Python.ipynb) | BETA | Non |
+| 35 | [RL-16 : Dream-RSI — l'exploration comme code, évaluée…](../../MyIA.AI.Notebooks/RL/RL-16-Dream-RSI-CSharp.ipynb) | BETA | Oui |
+| 36 | [RL-16 : Dream-RSI — l'exploration comme code, évaluée…](../../MyIA.AI.Notebooks/RL/RL-16-Dream-RSI-Python.ipynb) | BETA | Oui |
+| 37 | [RL-17 : Manipulation de la récompense en C#](../../MyIA.AI.Notebooks/RL/RL-17-Reward-Tampering-CSharp.ipynb) | BETA | Oui |
+| 38 | [RL 17 - Reward tampering : quand l'agent peut modifier…](../../MyIA.AI.Notebooks/RL/RL-17-Reward-Tampering-Python.ipynb) | BETA | Oui |
+| 39 | [RL-18 — Du simulateur au réel : la randomisation de…](../../MyIA.AI.Notebooks/RL/RL-18-Randomisation-Domaine-Sim-to-Real-Python.ipynb) | BETA | Oui |
+| 40 | [RL 19 - Auto-jeu à la AlphaZero : quand le réseau guide…](../../MyIA.AI.Notebooks/RL/RL-19-Auto-Jeu-AlphaZero-Python.ipynb) | BETA | Non |
+| 41 | [Capstone (jumeau C#) — ce que la sous-série…](../../MyIA.AI.Notebooks/RL/RL-20-Capstone-PostTraining-CSharp.ipynb) | BETA | Oui |
+| 42 | [Capstone — ce que la sous-série PostTraining démontre](../../MyIA.AI.Notebooks/RL/RL-20-Capstone-PostTraining-Python.ipynb) | BETA | Oui |
 
 ## RL/PostTraining (12 notebooks)
 

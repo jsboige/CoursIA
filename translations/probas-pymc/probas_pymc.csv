@@ -2242,24 +2242,113 @@ MyIA.AI.Notebooks/Probas/PyMC/PyMC-12-Crowdsourcing.ipynb,2a6a8c8e,markdown,fr,1
 Le vote majoritaire donne une première estimation mais traite tous les workers de maniere egale. Si un worker est systematiquement mauvais, son vote a le même poids que celui d'un expert.
 Sur ce jeu, la sortie atteint **100 % (5/5)** : la baseline est parfaite tant que les workers restent fiables — la section 5 montrera le cas où elle casse.
 ",,,,,,,,102b037cd2cc4059,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-12-Crowdsourcing.ipynb,6f780329,markdown,fr,12f38ce46fa40ebb,"### Exercice 1 : Vote Majoritaire Pondere
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-12-Crowdsourcing.ipynb,6f780329,markdown,fr,746b0b76f10158c0,"### Exemple guidé — Vote majoritaire pondéré par la fiabilité (contribution de `seluj3110`, PR #28519)
 
-Implementez un vote majoritaire pondere ou le vote de chaque worker est pondere par son accuracy connue (calculee sur les 5 items). Comparez la precision avec le vote majoritaire simple.
+L'exercice demandait de pondérer le vote de chaque worker par son accuracy mesurée sur les 5 items, puis de comparer au vote majoritaire simple. Le rendu calcule l'accuracy de chaque worker, forme le score `sum(w * (labels[i, w] == 1))`, décide 1 si le score dépasse la moitié du poids total, et compare les précisions des deux votes.
 
-**Objectif** : Comprendre l'impact de la ponderation par fiabilite.
+**Approche** : le vote majoritaire simple est le cas particulier où tous les poids sont égaux ; pondérer ne peut donc modifier que les items où s'affrontent des workers de fiabilités différentes. À noter : les poids sont mesurés sur les mêmes items que ceux où la précision est évaluée. Code conservé tel quel.",,,,,,,,746b0b76f10158c0,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-12-Crowdsourcing.ipynb,8c4a5450,code,fr,1c2a16347ebf1781,"
+# Exercice 1 : Vote majoritaire pondéré
+# Objectif : donner plus d'importance aux travailleurs les plus fiables
+# et comparer cette méthode au vote majoritaire classique.
 
-**Indices** :
-- Calculez l'accuracy de chaque worker par rapport aux vrais labels
-- Pour chaque item, somme ponderee : `score = sum(weight[w] * (labels[i,w] == 1))`
-- Si `score > sum(weight) / 2`, predisez 1, sinon 0",,,,,,,,12f38ce46fa40ebb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-12-Crowdsourcing.ipynb,8c4a5450,code,fr,0c4b276e1a77937b,"# Exercice 1 : Vote majoritaire pondere
-# Ponderez chaque vote par l'accuracy du worker et comparez au MV simple
+# Liste qui va contenir les prédictions finales du vote pondéré
+weighted_predictions = []
 
-# TODO etudiant : calculer l'accuracy de chaque worker,
-# puis implementer le vote pondere
+# --------------------------------------------------
+# 1. CALCUL DE LA FIABILITÉ DE CHAQUE TRAVAILLEUR
+# --------------------------------------------------
 
-weighted_predictions = None  # TODO etudiant : predictions ponderees
-print(""Exercice a completer"")",,,,,,,,0c4b276e1a77937b,,,,,,,,,,,,,,,
+# Création d'une liste vide pour stocker les accuracies
+worker_accuracies = []
+
+# Parcours de chaque travailleur
+for w in range(n_workers):
+
+    # Récupération des réponses du travailleur w
+    # et comparaison avec les vraies réponses
+    correct = np.sum(labels[:, w] == vrais_labels)
+
+    # Calcul du taux de bonnes réponses :
+    # nombre de réponses correctes / nombre total d'éléments
+    accuracy = correct / n_items
+
+    # Ajout de la fiabilité du travailleur dans la liste
+    worker_accuracies.append(accuracy)
+
+# Transformation de la liste en tableau NumPy
+# Ces valeurs seront utilisées comme poids pour le vote
+weights = np.array(worker_accuracies)
+
+# Affichage de la fiabilité de chaque travailleur
+print(""Fiabilité des travailleurs :"")
+
+for w in range(n_workers):
+    # Affichage du numéro du travailleur et de sa fiabilité en pourcentage
+    print(f""W{w+1} : {weights[w]:.0%}"")
+
+
+# --------------------------------------------------
+# 2. CALCUL DU SEUIL DE DÉCISION
+# --------------------------------------------------
+
+# Addition de tous les poids des travailleurs
+total_weight = np.sum(weights)
+
+# Le seuil correspond à la moitié du poids total
+# Il représente la majorité pondérée nécessaire pour voter 1
+threshold = total_weight / 2
+
+
+# --------------------------------------------------
+# 3. CALCUL DU VOTE PONDÉRÉ
+# --------------------------------------------------
+
+# Parcours de chaque élément du jeu de données
+for i in range(n_items):
+
+    # Identification des travailleurs qui ont voté pour la classe 1
+    # Chaque vote est associé au poids de fiabilité du travailleur
+    # Les votes pour 0 ne contribuent pas au score
+    score = np.sum(weights * (labels[i] == 1))
+
+    # Comparaison du score avec le seuil :
+    # si le score dépasse le seuil, prédiction = 1
+    # sinon, prédiction = 0
+    pred = 1 if score > threshold else 0
+
+    # Ajout de la prédiction dans la liste des résultats
+    weighted_predictions.append(pred)
+
+    # Affichage du score, du seuil et de la prédiction obtenue
+    print(
+        f""Item {i} : score={score:.2f}, ""
+        f""seuil={threshold:.2f} -> prédiction={pred}""
+    )
+
+
+# --------------------------------------------------
+# 4. COMPARAISON DES DEUX MÉTHODES DE VOTE
+# --------------------------------------------------
+
+# Calcul de la précision du vote majoritaire classique
+# On compare les prédictions aux vraies réponses
+# np.mean calcule la proportion de prédictions correctes
+accuracy_mv = np.mean(
+    np.array(predictions_mv) == vrais_labels
+)
+
+# Même calcul pour le vote pondéré
+accuracy_weighted = np.mean(
+    np.array(weighted_predictions) == vrais_labels
+)
+
+# Affichage des résultats des deux méthodes
+print(""=== COMPARAISON DES VOTES ==="")
+
+print(f""Vote majoritaire : {accuracy_mv:.1%}"")
+print(f""Vote pondéré     : {accuracy_weighted:.1%}"")
+",,,,,,,,1c2a16347ebf1781,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/PyMC/PyMC-12-Crowdsourcing.ipynb,72d13867,markdown,fr,b6fdb81e87a87ee3,"## 4. Modèle Honest Worker
 
 ### Hypothèse
@@ -3404,7 +3493,7 @@ gardant un problème **non conjugue** ou MCMC est reellement nécessaire.
 > est petit : la geometrie se complique et NUTS produit des divergences. La reparametrisation
 > non-centree decouple `mu_pop` et `sigma_comp`, rendant l'echantillonnage stable.
 ",,,,,,,,9143e4fdb1d61409,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-13-Sequences.ipynb,9cf446da,code,fr,bb571ca3f5d49fb3,"# Reutilisons les temperatures meteo (section 4) : on ignore les vrais regimes
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-13-Sequences.ipynb,9cf446da,code,fr,123efb554130d012,"# Reutilisons les temperatures meteo (section 4) : on ignore les vrais regimes
 # et on laisse PyMC retrouver les deux moyennes d'emission (~15 Pluie / ~22 Soleil).
 obs_hmm = np.asarray(temperatures, dtype=float)
 
@@ -3439,14 +3528,16 @@ print(""Inference bayesienne des moyennes d'emission (MCMC, NormalMixture non-ce
 print(""="" * 60)
 print(f""Divergences NUTS : {divergences}   (cible = 0)"")
 print(f""R-hat max         : {resume['r_hat'].astype(float).max():.3f}   (cible < 1.01)"")
-print(f""ESS bulk min      : {int(resume['ess_bulk'].min())}"")
+print(f""ESS bulk min      : {int(resume['ess_bulk'].astype(float).min())}"")
 print()
-print(resume[[""mean"", ""sd"", ""eti89_lb"", ""eti89_ub"", ""r_hat""]].astype(float).round(3))
+# Colonnes d'intervalle : robustes au libelle (hdi_*/eti* selon la version arviz)
+_int_cols = [c for c in resume.columns if c.lower().startswith((""hdi"", ""eti""))]
+print(resume[[""mean"", ""sd""] + _int_cols + [""r_hat""]].astype(float).round(3))
 print()
 print(""Vrais moyennes d'emission : ~15 (Pluie) / ~22 (Soleil)"")
 print(""-> MCMC retrouve les deux regimes sans aucune forme close."")
-",,,,,,,,bb571ca3f5d49fb3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-13-Sequences.ipynb,6e444b27,markdown,fr,679a345e1d6d7431,"**Note : Forward-Backward vs MCMC -- quand utiliser quoi ?**
+",,,,,,,,123efb554130d012,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-13-Sequences.ipynb,6e444b27,markdown,fr,4482f0d48716255a,"**Note : Forward-Backward vs MCMC -- quand utiliser quoi ?**
 
 Les deux algorithmes repondent a des questions différentes sur un même HMM :
 
@@ -3466,7 +3557,7 @@ du travail applique.
 > La parametrisation non-centree comme remede au funnel est due a **Betancourt & Girolami (2013)**
 > (*Hamiltonian Monte Carlo for Hierarchical Models*, arXiv:1312.0906).
 
-Côté diagnostics, lisons la sortie **en entier** : le compte de divergences affiché doit rester à **0** — c'est l'effet attendu de la paramétrisation non-centrée sur le funnel — et le tableau, qui ne résume que `mu`, `sigma` et `w`, se lit proprement sur ce sous-ensemble. Mais la même cellule peut imprimer des avertissements PyMC (R-hat plus grand que 1.01, ESS par chaîne plus petit que 100) : ils concernent alors les latents bruts de la paramétrisation non-centrée (`mu_pop`, `sigma_comp`, `z`), absents du tableau. L'ordonnancement `min`/`max` des composantes fait échanger leurs rôles aux deux régimes (`z` change alors de signe), et avec 12 observations le mélange est faiblement identifié — les chaînes peinent à s'accorder sur ces latents même quand les quantités d'intérêt (`mu` trié, `sigma`, `w`) mélangent bien. Un bilan de convergence honnête se lit donc sur **toutes** les variables, pas sur le sous-ensemble affiché. Les moyennes à posteriori du tableau et les bornes à 89 % qui l'accompagnent encadrent les vraies valeurs (~15 Pluie / ~22 Soleil) et séparent les deux régimes — leurs valeurs exactes se lisent dans la sortie ci-dessus : elles bougent à chaque exécution.",,,,,,,,679a345e1d6d7431,,,,,,,,,,,,,,,
+Côté diagnostics, lisons la sortie **en entier** : le compte de divergences affiché doit rester à **0** — c'est l'effet attendu de la paramétrisation non-centrée sur le funnel — et le tableau, qui ne résume que `mu`, `sigma` et `w`, se lit proprement sur ce sous-ensemble. Mais la même cellule peut imprimer des avertissements PyMC (R-hat plus grand que 1.01, ESS par chaîne plus petit que 100, ou la profondeur d'arbre maximale atteinte sur une chaîne) : ils concernent alors les latents bruts de la paramétrisation non-centrée (`mu_pop`, `sigma_comp`, `z`), absents du tableau. L'ordonnancement `min`/`max` des composantes fait échanger leurs rôles aux deux régimes (`z` change alors de signe), et avec 12 observations le mélange est faiblement identifié — les chaînes peinent à s'accorder sur ces latents même quand les quantités d'intérêt (`mu` trié, `sigma`, `w`) mélangent bien. Un bilan de convergence honnête se lit donc sur **toutes** les variables, pas sur le sous-ensemble affiché. La profondeur d'arbre maximale atteinte va dans le même sens : NUTS a dû allonger son arbre pour explorer une direction étroite de ce même couloir de faible identification — un avertissement de géométrie, pas un biais des quantités affichées. Les moyennes à posteriori du tableau et les bornes à 89 % qui l'accompagnent encadrent les vraies valeurs (~15 Pluie / ~22 Soleil) et séparent les deux régimes — leurs valeurs exactes se lisent dans la sortie ci-dessus : elles bougent à chaque exécution.",,,,,,,,4482f0d48716255a,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/PyMC/PyMC-13-Sequences.ipynb,2ecb0964,markdown,fr,9e3740ac1ebdf327,"## 6. Detection d'Anomalies — Ventes
 
 **Exemple guide** : une entreprise detecte les periodes de promotion dans ses ventes quotidiennes.
@@ -3720,7 +3811,9 @@ Les modèles de sequences temporelles (HMM, ARIMA, modèles d'état) capturent l
 - Rabiner, L. R. (1989). *A Tutorial on Hidden Markov Models and Selected Applications in Speech Recognition.* Proceedings of the IEEE 77(2).
 
 Chaque section a produit une sortie mesurable : classification saturée, points ambigus lissés, régimes météo retrouvés, émissions inférées par MCMC, bloc promo détecté, motif AAC commun aux trois séquences. Durée estimée de la séance : 60 minutes, comme annoncé en ouverture.",,,,,,,,20f76764dfd8c5a4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,d2969a06,markdown,fr,d61094b90a65c2bd,"# PyMC-14-Recommenders : Systèmes de Recommandation Probabilistes
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,d2969a06,markdown,fr,50ba125e50e5939d,"# PyMC-14-Recommenders : Systèmes de Recommandation Probabilistes
+
+**Navigation** : [Index](../README.md) | [PyMC-15 >>](PyMC-15-Sparse-Gaussian-Process.ipynb)
 
 **Serie** : Programmation Probabiliste avec PyMC (14/20)
 
@@ -3729,7 +3822,7 @@ MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,d2969a06,markdown,fr,d6
 **Objectifs** : Implementer des systèmes de recommandation bayesiens avec PyMC
 **Prerequis** : PyMC-1 a PyMC-13, bases d'algebre lineaire
 **Durée estimee** : 45 minutes
-**Outils** : PyMC, ArviZ, NumPy, SciPy, Matplotlib",,,,,,,,d61094b90a65c2bd,,,,,,,,,,,,,,,
+**Outils** : PyMC, ArviZ, NumPy, SciPy, Matplotlib",,,,,,,,50ba125e50e5939d,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,006afef1,code,fr,79ad326d925dffc4,"# Dependances : installer silencieusement seulement ce qui manque.
 # (import-guards deterministes : pas de sortie bruyante 'Requirement already satisfied'
 #  qui fuie le chemin machine, cf #3436 cause A.)
@@ -4825,16 +4918,138 @@ Le paradigme est le même en Infer.NET et PyMC ; seule l'API et la méthode d'in
 - Thème connexe : [PyMC-09-Model-Selection](PyMC-09-Model-Selection.ipynb) (sélection bayesienne de modèle, lie a ARD).
 - Thème connexe : [PyMC-14-Recommenders](PyMC-14-Recommenders.ipynb) (Recommenders, factorisation matricielle, méthode complémentaire pour données de grande dimension).
 ",,,,,,,,d38b35fec818b723,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-15-Sparse-Gaussian-Process.ipynb,e01d2267,code,fr,b681e431c8e9fe9c,"# Exercice 1 : noyau Matern au lieu de RBF.
-# Remplacez le noyau ExpQuad (RBF) par un noyau Matern (pm.gp.cov.Matern52) et comparez
-# la frontière de décision. Le Matern est moins lisse — la frontière devrait l'être aussi.
-# Indice : pm.gp.cov.Matern52(input_dim=2, ls=ls). Gardez le même prior LogNormal sur ls.
-# Étape 1 : reconstruisez le modèle avec le nouveau noyau.
-# Étape 2 : échantillonnez (même draw/tune que la section 3).
-# Étape 3 : tracez la frontière (section 4) et comparez.
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-15-Sparse-Gaussian-Process.ipynb,e01d2267,code,fr,d4aa5b23b032125f,"# Exercice 1 : noyau Matern52 au lieu de RBF -- solution.
+# Tout est identique a la section 3 (donut 16 points, prior LogNormal(0, 0.5) sur ls,
+# lien logit, NUTS 400/400, 2 chaines, seed 42) : seul le noyau change.
 
-matern_result = None  # TODO étudiant : idata + prédictions du modèle Matern
-print(""Exercice 1 à compléter : comparer Matern52 vs ExpQuad."")",,,,,,,,b681e431c8e9fe9c,,,,,,,,,,,,,,,
+# --- Etape 0 : pourquoi le Matern52 est ""moins lisse"" (tirages du prior en 1D, ls = 1).
+x_1d = np.linspace(0, 5, 120)[:, None]
+K_rbf_1d = pm.gp.cov.ExpQuad(1, ls=1.0)(x_1d).eval()
+K_mat_1d = pm.gp.cov.Matern52(1, ls=1.0)(x_1d).eval()
+rng_ex1 = np.random.default_rng(0)
+z = rng_ex1.standard_normal((len(x_1d), 3))   # memes bruits blancs pour les deux noyaux
+jitter = 1e-8 * np.eye(len(x_1d))
+draws_rbf = np.linalg.cholesky(K_rbf_1d + jitter) @ z
+draws_mat = np.linalg.cholesky(K_mat_1d + jitter) @ z
+
+fig, axes = plt.subplots(1, 2, figsize=(12, 3), sharey=True)
+for ax, draws, titre in [(axes[0], draws_rbf, ""ExpQuad (RBF), ls = 1""),
+                         (axes[1], draws_mat, ""Matern52, ls = 1"")]:
+    ax.plot(x_1d, draws, lw=1.2)
+    ax.set_title(titre); ax.set_xlabel(""x"")
+axes[0].set_ylabel(""f(x)"")
+fig.suptitle(""Memes bruits blancs, deux noyaux : le Matern52 produit des fonctions plus rugueuses"", y=1.03)
+plt.tight_layout(); plt.show()
+
+# Rugosite mesuree : energie moyenne de la derivee seconde discrete des tirages.
+rugosite = lambda d: float(np.mean(np.diff(d, n=2, axis=0) ** 2))
+print(f""Rugosite des tirages du prior (moyenne de (f'')^2 discrete) : ""
+      f""RBF = {rugosite(draws_rbf):.2e} | Matern52 = {rugosite(draws_mat):.2e} ""
+      f""(x{rugosite(draws_mat) / rugosite(draws_rbf):.1f})"")
+
+# --- Etape 1 : le modele de la section 3, noyau Matern52.
+with pm.Model() as matern_model:
+    ls_m = pm.LogNormal(""ls"", mu=0.0, sigma=0.5)
+    cov_m = pm.gp.cov.Matern52(input_dim=2, ls=ls_m)
+    gp_m = pm.gp.Latent(cov_func=cov_m)
+    f_m = gp_m.prior(""f"", X=X_donut)
+    pm.Bernoulli(""y"", logit_p=f_m, observed=y_donut)
+
+# --- Etape 2 : memes reglages NUTS que la section 3.
+with matern_model:
+    idata_matern = pm.sample(400, tune=400, chains=2, cores=1, random_seed=42,
+                             target_accept=0.95, progressbar=False)
+n_div_m = int(idata_matern.sample_stats.diverging.sum().item())
+ls_rbf_mean = float(idata.posterior[""ls""].mean())
+ls_mat_mean = float(idata_matern.posterior[""ls""].mean())
+print(f""\nDivergences NUTS (Matern52) : {n_div_m} (cible : 0)"")
+print(f""ls posterieur moyen : RBF = {ls_rbf_mean:.2f} | Matern52 = {ls_mat_mean:.2f}"")
+
+# --- Etape 3 : predictions sur la grille 20x20 de la section 4, puis comparaison.
+# (X_grid a ete redefini en section 6 : on reconstruit la grille de la section 4.)
+grid_ex1 = np.linspace(-2, 2, 20)
+G1_ex1, G2_ex1 = np.meshgrid(grid_ex1, grid_ex1)
+X_grid_ex1 = np.column_stack([G1_ex1.ravel(), G2_ex1.ravel()])
+assert np.allclose(G1_ex1, G1) and P.shape == G1_ex1.shape  # meme grille que P (RBF)
+
+with matern_model:
+    gp_m.conditional(""f_grid"", Xnew=X_grid_ex1)
+    gp_m.conditional(""f_test"", Xnew=test_points)
+    gp_m.conditional(""f_oos"", Xnew=X_test)
+    ppc_m = pm.sample_posterior_predictive(idata_matern, var_names=[""f_grid"", ""f_test"", ""f_oos""],
+                                           random_seed=42, progressbar=False)
+# Bras RBF hors-echantillon (meme modele qu'en section 3, juste un nouveau conditionnel).
+with gp_model:
+    gp.conditional(""f_oos_rbf"", Xnew=X_test)
+    ppc_rbf_oos = pm.sample_posterior_predictive(idata, var_names=[""f_oos_rbf""],
+                                                 random_seed=42, progressbar=False)
+
+def _post(ppc_obj, nom):
+    """"""Tirages (n_draws, n_points) d'une variable du posterior predictif.""""""
+    v = ppc_obj.posterior_predictive[nom].values
+    return v.reshape(-1, v.shape[-1])
+
+f_grid_m = _post(ppc_m, ""f_grid"")
+P_m = _sigmoid(f_grid_m.mean(axis=0)).reshape(G1_ex1.shape)
+S_m = f_grid_m.std(axis=0).reshape(G1_ex1.shape)
+p_test_m = _sigmoid(_post(ppc_m, ""f_test"").mean(axis=0))
+
+f_train_m = idata_matern.posterior[""f""].values.reshape(-1, X_donut.shape[0])
+acc_train_m = ((_sigmoid(f_train_m.mean(axis=0)) > 0.5) == y_donut).mean()
+
+def _logloss(p, y):
+    p = np.clip(p, 1e-9, 1 - 1e-9)
+    return float(-np.mean(y * np.log(p) + (1 - y) * np.log(1 - p)))
+
+p_oos = {""RBF"": _sigmoid(_post(ppc_rbf_oos, ""f_oos_rbf"").mean(axis=0)),
+         ""Matern52"": _sigmoid(_post(ppc_m, ""f_oos"").mean(axis=0))}
+
+# Figure : probabilite RBF | probabilite Matern52 | ecart et frontieres superposees.
+fig, axes = plt.subplots(1, 3, figsize=(17, 5))
+for ax, champ, titre in [(axes[0], P, f""RBF (section 4) : ls = {ls_rbf_mean:.2f}""),
+                         (axes[1], P_m, f""Matern52 : ls = {ls_mat_mean:.2f}"")]:
+    cf = ax.contourf(G1_ex1, G2_ex1, champ, levels=np.linspace(0, 1, 11), cmap=""RdBu_r"", alpha=0.7)
+    ax.contour(G1_ex1, G2_ex1, champ, levels=[0.5], colors=""k"", linewidths=1.5)
+    ax.set_title(f""P(classe 1) -- {titre}"")
+cs = axes[2].contourf(G1_ex1, G2_ex1, np.abs(P_m - P), levels=12, cmap=""Greys"")
+fig.colorbar(cs, ax=axes[2], label=""|P_Matern - P_RBF|"")
+axes[2].contour(G1_ex1, G2_ex1, P, levels=[0.5], colors=""C0"", linewidths=2)
+axes[2].contour(G1_ex1, G2_ex1, P_m, levels=[0.5], colors=""C3"", linewidths=2, linestyles=""--"")
+axes[2].plot([], [], c=""C0"", lw=2, label=""frontiere RBF"")
+axes[2].plot([], [], c=""C3"", lw=2, ls=""--"", label=""frontiere Matern52"")
+axes[2].legend(loc=""upper right"", fontsize=8)
+axes[2].set_title(""Ecart des probabilites et frontieres P = 0.5"")
+for ax in axes:
+    ax.scatter(X_donut[y_donut == 0, 0], X_donut[y_donut == 0, 1], c=""C0"", s=60, edgecolors=""k"", zorder=3)
+    ax.scatter(X_donut[y_donut == 1, 0], X_donut[y_donut == 1, 1], c=""C3"", s=60, marker=""s"",
+               edgecolors=""k"", zorder=3)
+    ax.set_xlabel(""x1""); ax.set_aspect(""equal"")
+axes[0].set_ylabel(""x2"")
+fig.suptitle(""Exercice 1 : noyau Matern52 contre noyau RBF sur le donut"", y=1.0)
+plt.tight_layout(); plt.show()
+
+# Tableau de comparaison (memes donnees, memes reglages : seul le noyau differe).
+grad_rbf = np.mean(np.hypot(*np.gradient(P, grid_ex1, grid_ex1)))
+grad_mat = np.mean(np.hypot(*np.gradient(P_m, grid_ex1, grid_ex1)))
+print(""\n=== RBF vs Matern52 (donut, 16 points d'entrainement) ==="")
+print(f""{'':34s}{'RBF':>10s}{'Matern52':>12s}"")
+print(f""{'ls posterieur moyen':34s}{ls_rbf_mean:10.2f}{ls_mat_mean:12.2f}"")
+print(f""{'divergences NUTS':34s}{n_div:10d}{n_div_m:12d}"")
+print(f""{'exactitude training':34s}{acc:10.3f}{acc_train_m:12.3f}"")
+print(f""{'exactitude OOS (200 pts, sect. 6)':34s}""
+      f""{((p_oos['RBF'] > 0.5) == y_test).mean():10.3f}{((p_oos['Matern52'] > 0.5) == y_test).mean():12.3f}"")
+print(f""{'log-loss OOS':34s}{_logloss(p_oos['RBF'], y_test):10.3f}{_logloss(p_oos['Matern52'], y_test):12.3f}"")
+print(f""{'ecart-type moyen de f* (grille)':34s}{S.mean():10.3f}{S_m.mean():12.3f}"")
+print(f""{'|grad P| moyen (grille)':34s}{grad_rbf:10.3f}{grad_mat:12.3f}"")
+print(""\nPoints test (section 4) : P(classe 1)"")
+for tp, pr, pm_ in zip(test_points, p_test, p_test_m):
+    print(f""  x={tp} : RBF = {pr:.2f} | Matern52 = {pm_:.2f}"")
+print(f""\nAccord des champs : corr = {np.corrcoef(P.ravel(), P_m.ravel())[0, 1]:.3f} | ""
+      f""|Delta p| moyen = {np.abs(P - P_m).mean():.3f} | max = {np.abs(P - P_m).max():.3f}"")
+
+matern_result = {""idata"": idata_matern, ""p_grid"": P_m, ""sd_grid"": S_m, ""p_test"": p_test_m,
+                 ""p_oos"": p_oos[""Matern52""], ""ls_mean"": ls_mat_mean}
+",,,,,,,,d4aa5b23b032125f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/PyMC/PyMC-15-Sparse-Gaussian-Process.ipynb,88c4b5af,code,fr,9201f4d378033be2,"# Exercice 2 : dataset plus difficile (deux anneaux entrelacés).
 # Construisez un dataset où deux demi-anneaux sont entrelacés (style ""two moons"").
 # Indice : mêmes angles [0, pi] pour les deux classes, puis translation du second
@@ -4868,7 +5083,9 @@ MyIA.AI.Notebooks/Probas/PyMC/PyMC-15-Sparse-Gaussian-Process.ipynb,e7e17984,mar
 
 **Navigation** : [Index](../README.md) | [<< PyMC-14](PyMC-14-Recommenders.ipynb) | [PyMC-16 >>](PyMC-16-Kalman-Filter.ipynb)
 ",,,,,,,,fc23402aa9fd2dd8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-16-Kalman-Filter.ipynb,69155af3,markdown,fr,d0de59463d80f53b,"# 17. Filtre de Kalman : systèmes dynamiques lineaires gaussiens (jumeau PyMC)
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-16-Kalman-Filter.ipynb,69155af3,markdown,fr,b4df5c61e33a966d,"# 17. Filtre de Kalman : systèmes dynamiques lineaires gaussiens (jumeau PyMC)
+
+**Navigation** : [Index](../README.md) | [<< PyMC-15](PyMC-15-Sparse-Gaussian-Process.ipynb) | [PyMC-17 >>](PyMC-17-Change-Point.ipynb)
 
 > **Serie Parite .NET <=> Python.** Ce notebook est le **jumeau Python** de
 > [Infer-16 -- Filtre de Kalman](../Infer/Infer-16-Kalman-Filter.ipynb) (Infer.NET, EP).
@@ -4888,7 +5105,7 @@ MyIA.AI.Notebooks/Probas/PyMC/PyMC-16-Kalman-Filter.ipynb,69155af3,markdown,fr,d
 - Implementer la **recursion de filtrage bayesien** en forme fermee (equation exacte, equivalente de l'EP d'Infer.NET)
 - **Mesurer** l'apport du filtre : MSE filtree < MSE brute, variance posterieure bornee
 - **Value-add PyMC** : estimer $Q$, $R$ et le drift par MCMC (NUTS) au lieu de les supposer connus
-",,,,,,,,d0de59463d80f53b,,,,,,,,,,,,,,,
+",,,,,,,,b4df5c61e33a966d,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/PyMC/PyMC-16-Kalman-Filter.ipynb,2d6746bb,markdown,fr,bb850cc262f510db,"## 1. Motivation : le HMM a etat continu
 
 [PyMC-13](PyMC-13-Sequences.ipynb) modelisait des sequences ou l'etat cache etait
@@ -5292,13 +5509,15 @@ graphique joint et NUTS deviennent necessaires -- et c'est précisément l'angle
 recursion fermee que PyMC couvre nativement.
 
 *Provenance : série Parité .NET <=> Python, issue #4956.*",,,,,,,,d08a4eb95eb6fb36,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-17-Change-Point.ipynb,53395130,markdown,fr,9fc62c93db719965,"# 18. Detection de Rupture (Change-Point) : inferer le moment d'un changement de regime (jumeau PyMC)
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-17-Change-Point.ipynb,53395130,markdown,fr,cda8d95dea60a059,"# 18. Detection de Rupture (Change-Point) : inferer le moment d'un changement de regime (jumeau PyMC)
+
+**Navigation** : [Index](../README.md) | [<< PyMC-16](PyMC-16-Kalman-Filter.ipynb) | [PyMC-18 >>](PyMC-18-Survival-Analysis.ipynb)
 
 > **Serie Parite .NET <=> Python (#4956).** Ce notebook est le **jumeau Python** de `Infer-17-Change-Point.ipynb` (Infer.NET / C#, inférence EP). La specification probabiliste est **identique** ; seul le moteur d'inférence change : EP analytique cote .NET, échantillonnage **CompoundStep** (NUTS + Metropolis) cote Python, car la localisation `cp` est une variable **discrète**.
 
 Ce notebook complète la famille des « séquences dans le temps » : il étend [PyMC-13 (Séquences / HMM)](PyMC-13-Sequences.ipynb) au cas où ce n'est pas l'état qui change à chaque instant, mais la **structure** du processus qui bascule **une seule fois** à un instant inconnu.
 
-**Durée estimée** : 50 minutes | **Prérequis** : [PyMC-13-Sequences](PyMC-13-Sequences.ipynb) (HMM).",,,,,,,,9fc62c93db719965,,,,,,,,,,,,,,,
+**Durée estimée** : 50 minutes | **Prérequis** : [PyMC-13-Sequences](PyMC-13-Sequences.ipynb) (HMM).",,,,,,,,cda8d95dea60a059,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/PyMC/PyMC-17-Change-Point.ipynb,8271b35b,markdown,fr,9427b1ac57a4c82f,"## 1. Motivation : la où le HMM et le filtre de Kalman s'arrêtent
 
 [PyMC-13](PyMC-13-Sequences.ipynb) modélise une séquence où l'état caché est **discret** et change à **chaque instant**. Le filtre de Kalman ([Infer-16](../Infer/Infer-16-Kalman-Filter.ipynb)) en est le pendant **continu**. Les deux infèrent un état **récurrent** — un par pas de temps.
@@ -6449,27 +6668,59 @@ for i, (s, c) in enumerate(zip(suspects, counts)):
     ax.text(i, c + 50, f'{c/len(probs):.1%}', ha='center')
 plt.tight_layout()
 plt.show()",,,,,,,,ceb58f6a5dec6e7a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-03-Factor-Graphs.ipynb,6461eb94,markdown,fr,c9675d0abfcc2499,"## Exercice 1 : Inference avec evidence partielle
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-03-Factor-Graphs.ipynb,6461eb94,markdown,fr,77c3116a6086ffb3,"## Exemple guidé — Inférence avec évidence partielle sur une chaîne A -> B -> C (contribution de `GabrielC-star`, PR #28376)
 
-Construisez un modèle avec 3 variables binaires (A, B, C) liees par des
-dependances conditionnelles. Fixez une evidence sur C (observez C=1) et
-calculez la probabilite posterieure sur A.
+L'exercice demandait un modèle à trois variables binaires liées, une évidence sur C, et la comparaison de P(A=1) avant et après observation. Le rendu construit la chaîne A -> B -> C par deux `pt.switch` (une table de probabilité conditionnelle par lien), observe `C=1` et estime P(A=1 | C=1) par échantillonnage.
 
-**Objectif** : comprendre comment l'observation d'une variable influence
-les probabilites des variables non observees a travers le graphe.
-
-**Indices** :
-- Utiliser `pm.Bernoulli` pour chaque variable avec `pt.switch` pour les CPT (*conditional probability tables* : tables de probabilite conditionnelle, une par variable)
-- Créer un lien A -> B -> C (chaîne) ou A -> C, B -> C (collider)
-- Observer C=1 avec `observed=1` et examiner le posterior de A
-- Comparer P(A=1) avant et après observation de C",,,,,,,,c9675d0abfcc2499,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-03-Factor-Graphs.ipynb,a4f90840,code,fr,ae428ca924f084cb,"# TODO etudiant : implementer l'inference avec evidence partielle sur 3 variables
-# Etape 1 : definir un modele avec 3 variables (A, B, C) liees par des facteurs
+**Approche** : le posterior MCMC est mis côte à côte avec le calcul exact (loi totale sur B, puis théorème de Bayes). Les deux nombres concordent au millième : c'est le contenu même du graphe de facteurs, produit des facteurs locaux puis normalisation. Code conservé tel quel.",,,,,,,,77c3116a6086ffb3,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-03-Factor-Graphs.ipynb,a4f90840,code,fr,b25197faf5b50d75,"# Etape 1 : definir un modele avec 3 variables (A, B, C) liees par des facteurs
 # Etape 2 : fixer C=1 (evidence) et calculer le posterior sur A
 # Etape 3 : comparer P(A) avant et apres l'observation de C
 
-result = None  # TODO etudiant : remplacer par le modele et l'inference
-print(""Exercice a completer"")",,,,,,,,ae428ca924f084cb,,,,,,,,,,,,,,,
+with pm.Model() as evidence_partielle:
+    # Prior : P(A=1) = 0.3
+    A = pm.Bernoulli(""A"", p=0.3)
+
+    # B depend de A :
+    # P(B=1 | A=1)=0.8 ; P(B=1 | A=0)=0.2
+    p_B = pt.switch(pt.eq(A, 1), 0.8, 0.2)
+    B = pm.Bernoulli(""B"", p=p_B)
+
+    # C depend de B ; on observe C=1 :
+    # P(C=1 | B=1)=0.9 ; P(C=1 | B=0)=0.1
+    p_C = pt.switch(pt.eq(B, 1), 0.9, 0.1)
+    C = pm.Bernoulli(""C"", p=p_C, observed=1)
+
+    trace_evidence = pm.sample(
+        draws=5000,
+        chains=4,
+        cores=1,
+        random_seed=42,
+        progressbar=False,
+    )
+
+# Estimation du posterior de A par PyMC
+prior_A = 0.3
+samples_A = trace_evidence.posterior[""A""].values.flatten()
+posterior_A = (samples_A == 1).mean()
+
+# Calcul exact pour comparer avec l'estimation MCMC
+p_C_given_A1 = 0.8 * 0.9 + 0.2 * 0.1
+p_C_given_A0 = 0.2 * 0.9 + 0.8 * 0.1
+posterior_A_exact = (prior_A * p_C_given_A1) / (
+    prior_A * p_C_given_A1 + (1 - prior_A) * p_C_given_A0
+)
+
+# Resultats
+result = {
+    ""prior_P_A_1"": prior_A,
+    ""posterior_P_A_1_given_C_1_MCMC"": posterior_A,
+    ""posterior_P_A_1_given_C_1_exact"": posterior_A_exact,
+}
+
+print(f""Avant evidence : P(A=1) = {prior_A:.3f}"")
+print(f""Après observation de C=1 (PyMC) : P(A=1 | C=1) ≈ {posterior_A:.3f}"")
+print(f""Calcul exact : P(A=1 | C=1) = {posterior_A_exact:.3f}"")",,,,,,,,b25197faf5b50d75,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/PyMC/PyMC-03-Factor-Graphs.ipynb,3c8c3c62,markdown,fr,0b3aa88745bb981c,"## 2. Explaining Away
 
 Le phenomene d'**explaining away** : quand on observe l'arme de Mustard, la probabilite que Scarlet soit coupable diminue, car l'observation ""explique"" le crime par Mustard.
@@ -7105,7 +7356,7 @@ Les reseaux bayesiens structurent les dependances conditionnelles entre variable
 **Navigation** : [<< PyMC-3 (Factor Graphs)](PyMC-03-Factor-Graphs.ipynb) | [PyMC-5 (Causal Inference) >>](PyMC-05-Causal-Inference.ipynb)
 
 **Retour au sommaire** : [Index Probas](../README.md)",,,,,,,,b2683d6a41998023,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-05-Causal-Inference.ipynb,b5a4a10f,markdown,fr,6b3cd563acd31741,"# PyMC-05-Causal-Inference : Inference Causale et do-calculus
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-05-Causal-Inference.ipynb,b5a4a10f,markdown,fr,64c9f9f76ecaa8e2,"# PyMC-05-Causal-Inference : Inference Causale et do-calculus
 
 **Serie** : Programmation Probabiliste avec PyMC (5 / parite Infer.NET)
 **Duree estimee** : 65 minutes
@@ -7127,9 +7378,9 @@ MyIA.AI.Notebooks/Probas/PyMC/PyMC-05-Causal-Inference.ipynb,b5a4a10f,markdown,f
 |-----------|---------|
 | [PyMC-04-Bayesian-Networks](PyMC-04-Bayesian-Networks.ipynb) | [PyMC-06-Skills-IRT](PyMC-06-Skills-IRT.ipynb) |
 
-> **Note de numerotation** : ce notebook porte le numéro **5** par **parite** avec son jumeau C# [Infer-05-Causal-Inference](../Infer/Infer-05-Causal-Inference.ipynb). Le sujet d'Infer-21 (Thompson Sampling) est, cote Python, **integre dans** [PyMC-7-Sequential](../DecisionTheory/DecPyMC/DecPyMC-07-Sequential.ipynb) (section 10ter, bandits bayesiens) — d'ou l'absence d'un PyMC-21 distinct.
+> **Note de numerotation** : ce notebook porte le numéro **5** par **parite** avec son jumeau C# [Infer-05-Causal-Inference](../Infer/Infer-05-Causal-Inference.ipynb). Le sujet d'Infer-21 (Thompson Sampling) est, cote Python, **integre dans** [DecPyMC-07b](../DecisionTheory/DecPyMC/DecPyMC-07b-Bandits.ipynb) (sections 3 et 4, bandits bayesiens) — d'ou l'absence d'un PyMC-21 distinct.
 
-> **Ponts inter-series** : le versant **message passing** (Infer.NET, effet causal *calcule* par EP/VMP) est dans [Infer-05-Causal-Inference](../Infer/Infer-05-Causal-Inference.ipynb) ; le versant **symbolique** (Java/Tweety, raisonneur contrefactuel propositionnel) est dans [Tweety-11-Causal-Python](../../SymbolicAI/Tweety/Tweety-11-Causal-Python.ipynb). Ce notebook en est le versant **probabiliste MCMC + enumeration exacte**, ou l'opérateur `do` est une **transformation de graphe native** de PyMC.",,,,,,,,6b3cd563acd31741,,,,,,,,,,,,,,,
+> **Ponts inter-series** : le versant **message passing** (Infer.NET, effet causal *calcule* par EP/VMP) est dans [Infer-05-Causal-Inference](../Infer/Infer-05-Causal-Inference.ipynb) ; le versant **symbolique** (Java/Tweety, raisonneur contrefactuel propositionnel) est dans [Tweety-11-Causal-Python](../../SymbolicAI/Tweety/Tweety-11-Causal-Python.ipynb). Ce notebook en est le versant **probabiliste MCMC + enumeration exacte**, ou l'opérateur `do` est une **transformation de graphe native** de PyMC.",,,,,,,,64c9f9f76ecaa8e2,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/PyMC/PyMC-05-Causal-Inference.ipynb,715907fb,markdown,fr,c52afbc0f3f20af6,"## 1. Pourquoi la causalite ? — L'echelle de Pearl
 
 La probabilite seule repond aux questions d'**association**. Mais de nombreuses questions pratiques sont **causales** :
@@ -8520,25 +8771,57 @@ axes[1].axhline(0, color='gray', linestyle='--')
 
 plt.tight_layout()
 plt.show()",,,,,,,,d9e809bd0055afe7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-06-Skills-IRT.ipynb,440fbad1,markdown,fr,11f28f2e566322f9,"## Exercice 1 : Evaluer un Nouvel Etudiant avec DINA
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-06-Skills-IRT.ipynb,440fbad1,markdown,fr,3b1a9d0f0bc25f87,"## Exemple guidé — Évaluer un nouvel étudiant avec DINA (contribution de `Thomasayl`, PR #28381)
 
-Un nouvel etudiant repond aux 6 questions du modèle DINA.
-Ses reponses sont : `[1, 0, 1, 0, 1, 0]`
+L'exercice demandait d'ajouter un neuvième étudiant de réponses `[1, 0, 1, 0, 1, 0]` au modèle DINA et de lire ses probabilités de maîtrise. Le rendu empile la nouvelle ligne sous `reponses_dina`, relance le même modèle DINA (prior Bernoulli 0.5 sur `alpha`, slip `Beta(2, 18)`, guess `Beta(3, 12)`) avec `shape=(9, n_comp)`, puis moyenne les tirages de `alpha` pour l'index 8.
 
-1. Quelles competences possede-t-il probablement ?
-2. Quelle est la probabilite qu'il maitrise la competence 3 ?
+**Approche** : le diagnostic est lu sur la loi a posteriori de `alpha`, pas sur une seule estimation ponctuelle ; slip et guess sont réestimés en même temps, donc le profil des huit autres étudiants peut lui aussi bouger légèrement. Code conservé tel quel.",,,,,,,,3b1a9d0f0bc25f87,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-06-Skills-IRT.ipynb,8326e94b,code,fr,f55ecb4db192dfa2,"
+# Exercice 1 : Evaluer un nouvel etudiant avec DINA
 
-**Indices** :
-- Reutiliser le modèle DINA ci-dessus avec les mêmes slip/guess
-- Ajouter le nouvel etudiant au tableau `reponses_dina` : il devient la 9e ligne, d'**index 8** (les 8 etudiants existants occupent les index 0 a 7 — « l'etudiant 8 » designe cet index, pas le 8e etudiant deja present)
-- Examiner `alpha_post[:, 8, :]` pour les probabilites de maitrise de ce nouvel etudiant",,,,,,,,11f28f2e566322f9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-06-Skills-IRT.ipynb,8326e94b,code,fr,01a0bdeb2baa6e16,"# TODO etudiant : evaluer le nouvel etudiant avec le modele DINA
-# Indices :
-# - Ajouter les reponses du nouvel etudiant aux donnees existantes
-# - Reprendre le modele DINA avec n_etud_dina = 9
-# - Examiner les probabilites de maitrise pour l'etudiant 8
+# Ajouter le nouvel etudiant (etudiant 8)
+nouvel_etudiant = np.array([[1, 0, 1, 0, 1, 0]])
+reponses_dina_ex1 = np.vstack([reponses_dina, nouvel_etudiant])
 
-print(""Exercice a completer"")",,,,,,,,01a0bdeb2baa6e16,,,,,,,,,,,,,,,
+# Reprendre le modele DINA avec 9 etudiants
+with pm.Model() as dina_model_ex1:
+
+    alpha = pm.Bernoulli('alpha', p=0.5, shape=(9, n_comp))
+
+    slip = pm.Beta('slip', alpha=2, beta=18, shape=n_quest_dina)
+    guess = pm.Beta('guess', alpha=3, beta=12, shape=n_quest_dina)
+
+    comp_owned = alpha[:, None, :] * Q_matrix[None, :, :]
+    mastery = pt.prod(comp_owned + (1 - Q_matrix[None, :, :]), axis=2)
+
+    p_correct = pt.switch(mastery, 1 - slip[None, :], guess[None, :])
+
+    responses = pm.Bernoulli(
+        'responses',
+        p=p_correct,
+        observed=reponses_dina_ex1
+    )
+
+    trace_dina_ex1 = pm.sample(
+        3000,
+        random_seed=42,
+        return_inferencedata=True,
+        chains=4
+    )
+
+# Examiner les probabilites de maitrise de l'etudiant 8
+alpha_post_ex1 = trace_dina_ex1.posterior['alpha'].values.reshape(
+    -1, 9, n_comp
+)
+
+probas = alpha_post_ex1[:, 8, :].mean(axis=0)
+
+print(""Probabilites de maitrise :"")
+for k in range(n_comp):
+    print(f""Competence {k+1} : {probas[k]:.3f}"")
+
+print(f""\nProbabilite de maitriser la competence 3 : {probas[2]:.3f}"")
+",,,,,,,,f55ecb4db192dfa2,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/PyMC/PyMC-06-Skills-IRT.ipynb,1b9e1c0a,markdown,fr,da98d39bbce80807,"### Interpretation : Résultats IRT
 
 **Capacites estimees** : Les etudiants 6 et 7 sont aux extremes (capacite +0.85 et -0.87), ce qui correspond a leurs profils observes (100% et 0% de reussite). La plupart des autres etudiants ont des capacites proches de 0, indiquant un niveau moyen.
@@ -8776,47 +9059,261 @@ Le tableau ci-dessous confronte les deux approches, d'abord sur le plan conceptu
 ***
 
 **Retour au sommaire** : [Index Probas](../README.md)",,,,,,,,4d4ee665c1b83040,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-06-Skills-IRT.ipynb,f0e781fd,markdown,fr,a8e00c72c9fe16cd,"## Exercice 2 : Comparer Deux Classes
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-06-Skills-IRT.ipynb,f0e781fd,markdown,fr,5ecdc27947ab2256,"## Exemple guidé — Comparer deux classes avec le modèle IRT (contribution de `Thomasayl`, PR #28381)
 
-On a deux classes d'etudiants qui ont passe le même questionnaire.
-Comparer les niveaux moyens de competence entre les deux classes.
+L'exercice demandait de comparer les niveaux moyens de compétence de deux classes ayant passé le même questionnaire. Le rendu définit un jeu de réponses pour la classe B, ajuste le même modèle IRT (discrimination globale) séparément sur chaque classe, compare les capacités moyennes et les visualise par boxplot.
 
-**Indices** :
-- Utiliser le modèle IRT avec les deux groupes
-- Comparer les distributions posterieures des capacites
-- Visualiser avec un boxplot ou un violin plot",,,,,,,,a8e00c72c9fe16cd,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-06-Skills-IRT.ipynb,b14240ee,code,fr,1ab81c090189e4f5,"# TODO etudiant : comparer deux classes
-# Donnees pour la classe B
-# reponses_classe_b = np.array([...])  # a definir
-# Indices :
-# - Definir un modele IRT pour chaque classe
-# - Comparer ability_means entre les deux classes
-# - Utiliser plt.boxplot ou az.plot_posterior pour la comparaison
+**Approche** : la comparaison porte sur les moyennes des capacités postérieures, étudiant par étudiant. À noter : les deux modèles partagent les mêmes priors centrés sur 0 et les deux classes ont la même taille, donc la moyenne des capacités est tirée vers 0 dans les deux cas ; l'exercice de remplacement demande une comparaison qui tient compte de l'incertitude. Code conservé tel quel.",,,,,,,,5ecdc27947ab2256,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-06-Skills-IRT.ipynb,b14240ee,code,fr,c26937f372f88a8b,"
+# Exercice 2 : Comparer deux classes avec le modele IRT
 
-print(""Exercice a completer"")",,,,,,,,1ab81c090189e4f5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-06-Skills-IRT.ipynb,f3121ba7,markdown,fr,6d562ac2880c0e02,"## Exercice 3 : Modèle IRT a 2 paramètres (2PL)
+# 1. Donnees de la classe A (donnees deja presentes)
+reponses_classe_a = reponses_irt
 
-Etendez le modèle IRT ajusté au §2 — un 2PL à discrimination **globale** : une seule
-`discrimination` estimée pour toutes les questions (~0.30, faible) — en donnant à chaque
-question son propre paramètre de **discrimination**. Dans le modèle 2PL :
+# 2. Donnees de la classe B (jeu de donnees illustratif)
+reponses_classe_b = np.array([
+    [1, 1, 1, 1, 0],
+    [1, 1, 1, 0, 1],
+    [1, 1, 1, 1, 1],
+    [1, 1, 0, 1, 1],
+    [1, 1, 1, 1, 0],
+    [1, 0, 1, 1, 1],
+    [1, 1, 1, 1, 1],
+    [0, 1, 1, 1, 0],
+    [1, 1, 1, 0, 1],
+    [1, 1, 0, 1, 1]
+])
 
-$$P(y_{ij} = 1) = \Phi(a_j \cdot (\theta_i - b_j))$$
+# Afficher les taux de reussite
+print(""Taux de reussite classe A :"", reponses_classe_a.mean())
+print(""Taux de reussite classe B :"", reponses_classe_b.mean())
 
-ou $a_j$ est le pouvoir de discrimination de la question $j$.
 
-**Indices** :
-- Remplacer le paramètre global `discrimination` par `pm.Gamma('disc', alpha=2, beta=2, shape=n_questions)`
-- La formule devient : `p_correct = pm.math.invprobit(disc[j] * (ability[i] - difficulty[j]))`
-- Comparer les capacites estimees avec le modèle à discrimination globale du §2
-- Les questions avec une discrimination plus elevee separent mieux les etudiants",,,,,,,,6d562ac2880c0e02,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-06-Skills-IRT.ipynb,17cd6f26,code,fr,224c0368973ed678,"# TODO etudiant : implementer le modele IRT a 2 parametres (2PL)
-# Etape 1 : reutiliser les donnees reponses_irt
-# Etape 2 : ajouter un parametre de discrimination par question (au lieu d'un seul global)
-# Etape 3 : P(correct) = Phi(disc_j * (ability_i - diff_j))
-# Etape 4 : echantillonner et comparer les resultats avec le modele 1PL
+# 3. Modele IRT pour la classe A
+with pm.Model() as irt_classe_a:
 
-result = None  # TODO etudiant : remplacer par le modele 2PL
-print(""Exercice a completer"")",,,,,,,,224c0368973ed678,,,,,,,,,,,,,,,
+    ability_a = pm.Normal('ability', mu=0, sigma=1, shape=10)
+    difficulty_a = pm.Normal('difficulty', mu=0, sigma=1, shape=5)
+    discrimination_a = pm.Gamma('discrimination', alpha=2, beta=2)
+
+    advantage_a = ability_a[:, None] - difficulty_a[None, :]
+    p_correct_a = pm.math.invprobit(advantage_a * discrimination_a)
+
+    responses_a = pm.Bernoulli(
+        'responses',
+        p=p_correct_a,
+        observed=reponses_classe_a
+    )
+
+    trace_a = pm.sample(
+        3000,
+        random_seed=42,
+        return_inferencedata=True,
+        chains=4
+    )
+
+
+# 4. Modele IRT pour la classe B
+with pm.Model() as irt_classe_b:
+
+    ability_b = pm.Normal('ability', mu=0, sigma=1, shape=10)
+    difficulty_b = pm.Normal('difficulty', mu=0, sigma=1, shape=5)
+    discrimination_b = pm.Gamma('discrimination', alpha=2, beta=2)
+
+    advantage_b = ability_b[:, None] - difficulty_b[None, :]
+    p_correct_b = pm.math.invprobit(advantage_b * discrimination_b)
+
+    responses_b = pm.Bernoulli(
+        'responses',
+        p=p_correct_b,
+        observed=reponses_classe_b
+    )
+
+    trace_b = pm.sample(
+        3000,
+        random_seed=42,
+        return_inferencedata=True,
+        chains=4
+    )
+
+
+# 5. Extraire les capacites estimees
+ability_post_a = trace_a.posterior['ability'].values.reshape(-1, 10)
+ability_post_b = trace_b.posterior['ability'].values.reshape(-1, 10)
+
+ability_means_a = ability_post_a.mean(axis=0)
+ability_means_b = ability_post_b.mean(axis=0)
+
+# Comparer les capacites moyennes des deux classes
+moyenne_a = ability_means_a.mean()
+moyenne_b = ability_means_b.mean()
+
+print(""\n=== Comparaison des deux classes ==="")
+print(f""Capacite moyenne classe A : {moyenne_a:.3f}"")
+print(f""Capacite moyenne classe B : {moyenne_b:.3f}"")
+
+if moyenne_a > moyenne_b:
+    print(""La classe A presente une capacite moyenne plus elevee."")
+else:
+    print(""La classe B presente une capacite moyenne plus elevee."")
+
+
+# 6. Visualisation avec un boxplot
+plt.figure(figsize=(8, 5))
+
+plt.boxplot(
+    [ability_means_a, ability_means_b],
+    tick_labels=['Classe A', 'Classe B']
+)
+
+plt.ylabel('Capacite estimee')
+plt.title('Comparaison des capacites entre les deux classes')
+plt.axhline(0, color='gray', linestyle='--')
+
+plt.tight_layout()
+plt.show()
+",,,,,,,,c26937f372f88a8b,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-06-Skills-IRT.ipynb,f3121ba7,markdown,fr,beb5e95f4809e5bd,"## Exemple guidé — Modèle IRT à discrimination par question (2PL) (contribution de `Thomasayl`, PR #28381)
+
+L'exercice demandait de remplacer la discrimination globale par une discrimination `a_j` propre à chaque question. Le rendu déclare `pm.Gamma('disc', alpha=2, beta=2, shape=n_questions)`, applique `invprobit(a_j (theta_i - b_j))`, puis compare les capacités 1PL et 2PL sur un graphique et affiche la discrimination de chaque question.
+
+**Approche** : la comparaison porte sur le rang des étudiants, qui change peu, et sur les discriminations, très dispersées avec seulement 10 étudiants. À noter : le modèle du §2 est déjà un 2PL à discrimination globale, pas un Rasch pur ; l'exercice de remplacement demande si ce paramètre est vraiment utile. Code conservé tel quel.",,,,,,,,beb5e95f4809e5bd,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-06-Skills-IRT.ipynb,17cd6f26,code,fr,859510a70921016d,"
+# Exercice 3 : Modele IRT a 2 parametres (2PL)
+
+# Etape 1 : Reutiliser les donnees du modele IRT
+print(""Donnees :"", reponses_irt.shape)
+
+# Etape 2 : Construire le modele 2PL
+with pm.Model() as irt_model_2pl:
+
+    # Capacite de chaque etudiant
+    ability_2pl = pm.Normal(
+        'ability',
+        mu=0,
+        sigma=1,
+        shape=n_etudiants
+    )
+
+    # Difficulte de chaque question
+    difficulty_2pl = pm.Normal(
+        'difficulty',
+        mu=0,
+        sigma=1,
+        shape=n_questions
+    )
+
+    # Discrimination propre a chaque question
+    disc = pm.Gamma(
+        'disc',
+        alpha=2,
+        beta=2,
+        shape=n_questions
+    )
+
+    # Calcul de la probabilite de reponse correcte
+    advantage_2pl = ability_2pl[:, None] - difficulty_2pl[None, :]
+
+    p_correct_2pl = pm.math.invprobit(
+        advantage_2pl * disc[None, :]
+    )
+
+    # Vraisemblance
+    responses_2pl = pm.Bernoulli(
+        'responses',
+        p=p_correct_2pl,
+        observed=reponses_irt
+    )
+
+    # Echantillonnage MCMC
+    trace_irt_2pl = pm.sample(
+        3000,
+        random_seed=42,
+        return_inferencedata=True,
+        chains=4
+    )
+
+# Etape 3 : Extraire les resultats du modele 2PL
+ability_post_2pl = trace_irt_2pl.posterior['ability'].values.reshape(
+    -1, n_etudiants
+)
+
+difficulty_post_2pl = trace_irt_2pl.posterior['difficulty'].values.reshape(
+    -1, n_questions
+)
+
+disc_post_2pl = trace_irt_2pl.posterior['disc'].values.reshape(
+    -1, n_questions
+)
+
+# Moyennes posterieures
+ability_means_2pl = ability_post_2pl.mean(axis=0)
+difficulty_means_2pl = difficulty_post_2pl.mean(axis=0)
+disc_means_2pl = disc_post_2pl.mean(axis=0)
+
+# Etape 4 : Comparer avec le modele 1PL precedent
+print(""\n=== Comparaison des capacites 1PL et 2PL ==="")
+
+for i in range(n_etudiants):
+    print(
+        f""Etudiant {i} : ""
+        f""1PL = {ability_means[i]:+.2f} | ""
+        f""2PL = {ability_means_2pl[i]:+.2f}""
+    )
+
+# Afficher les discriminations par question
+print(""\n=== Discrimination par question (2PL) ==="")
+
+for j in range(n_questions):
+    print(f""Question {j} : {disc_means_2pl[j]:.3f}"")
+
+# Identifier les questions les plus discriminantes
+question_max = np.argmax(disc_means_2pl)
+
+print(
+    f""\nQuestion la plus discriminante : ""
+    f""Question {question_max} ""
+    f""(discrimination = {disc_means_2pl[question_max]:.3f})""
+)
+
+# Etape 5 : Visualiser la comparaison des capacites
+plt.figure(figsize=(10, 5))
+
+x = np.arange(n_etudiants)
+
+plt.plot(x, ability_means, 'o-', label='Modele 1PL')
+plt.plot(x, ability_means_2pl, 's-', label='Modele 2PL')
+
+plt.xlabel('Etudiants')
+plt.ylabel('Capacite estimee')
+plt.title('Comparaison des capacites estimees : 1PL vs 2PL')
+plt.xticks(x)
+plt.axhline(0, linestyle='--', color='gray')
+plt.legend()
+plt.grid(alpha=0.3)
+plt.tight_layout()
+plt.show()
+
+# Visualiser les discriminations des questions
+plt.figure(figsize=(8, 5))
+
+plt.bar(
+    np.arange(n_questions),
+    disc_means_2pl
+)
+
+plt.xlabel('Questions')
+plt.ylabel('Discrimination estimee')
+plt.title('Pouvoir de discrimination de chaque question')
+plt.xticks(np.arange(n_questions))
+plt.tight_layout()
+plt.show()
+
+# Conserver le resultat du modele
+result = trace_irt_2pl
+
+print(""\nModele IRT 2PL termine."")
+",,,,,,,,859510a70921016d,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/PyMC/PyMC-06-Skills-IRT.ipynb,40fefb6e,markdown,fr,7e10b8a11f199ea1,"## Conclusion
 
 La Théorie de la Reponse aux Items (IRT) modelise la probabilite de reponse correcte comme fonction de la competence de l'etudiant et de la difficulte de l'item.
@@ -8967,7 +9464,7 @@ print(f""Changement : J1 = {s1_post.mean() - mu_init:+.2f}, J2 = {s2_post.mean()
 # Diagnostic de convergence : r_hat et ess verifies avant de lire le posterior.
 diagnostic_summary(trace_1v1, ['skill1', 'skill2'], 'modele 1v1 (Joueur 1 gagne)')
 ",,,,,,,,81df7295c8b04a05,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-07-TrueSkill.ipynb,16031c41,markdown,fr,5dfa1ece2905f1dc,"Le modèle 1v1 confirme le mécanisme central de TrueSkill : un `pm.Potential` impose la contrainte ""gagnant a une meilleure performance"", et l'echantillonnage NUTS propage cette information vers les posterieurs de skill. Le gagnant voit son $\mu$ augmenter (+4.19) et le perdant le sien diminuer (-4.22), tandis que les deux incertitudes diminuent (8.33 → 7.29 et 7.33). Visualisons ces distributions posterieures.",,,,,,,,5dfa1ece2905f1dc,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-07-TrueSkill.ipynb,16031c41,markdown,fr,c0b8dc750305cdef,"Le modèle 1v1 confirme le mécanisme central de TrueSkill : un `pm.Potential` impose la contrainte ""gagnant a une meilleure performance"", et l'echantillonnage NUTS propage cette information vers les posterieurs de skill. Le gagnant voit son $\mu$ augmenter (+4.17) et le perdant le sien diminuer (-4.26), tandis que les deux incertitudes diminuent (8.33 → 7.10 et 7.16). Visualisons ces distributions posterieures.",,,,,,,,c0b8dc750305cdef,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/PyMC/PyMC-07-TrueSkill.ipynb,5760e439,code,fr,56b4f333ab0afe5f,"# Visualisation des distributions de skill
 fig, ax = plt.subplots(1, 1, figsize=(10, 4))
 x = np.linspace(0, 50, 200)
@@ -9134,7 +9631,7 @@ for gagnant, perdant in matchs:
     ts.record_match(gagnant, perdant)
 
 ts.show_ranking()",,,,,,,,f876e2c979d4a852,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-07-TrueSkill.ipynb,9cd5cccd,markdown,fr,2875628d0f3e163d,"Le tournoi de 6 matchs revele une hiérarchie claire : Alice domine avec $\mu = 33.5$, suivie de Charlie ($\mu = 28.1$), Bob ($\mu = 21.3$) et Dave ($\mu = 16.8$). Le *conservative rating* ($\mu - 3\sigma$) penalise les joueurs avec plus d'incertitude — Dave a le rating le plus bas ($-1.2$) non seulement a cause de son $\mu$ faible, mais aussi de son $\sigma$ eleve. Observons les distributions posterieures completes.",,,,,,,,2875628d0f3e163d,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-07-TrueSkill.ipynb,9cd5cccd,markdown,fr,123ddac61ad892ae,"Le tournoi de 6 matchs revele une hiérarchie claire : Alice domine avec $\mu = 33.4$, suivie de Charlie ($\mu = 28.2$), Bob ($\mu = 21.5$) et Dave ($\mu = 16.3$). Le *conservative rating* ($\mu - 3\sigma$) penalise les joueurs avec plus d'incertitude — Dave a le rating le plus bas ($-2.0$) non seulement a cause de son $\mu$ faible, mais aussi de son $\sigma$ eleve. Observons les distributions posterieures completes.",,,,,,,,123ddac61ad892ae,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/PyMC/PyMC-07-TrueSkill.ipynb,b73bd9ad,code,fr,ee675549c69c79c7,"# Visualisation de l'evolution des skills
 fig, ax = plt.subplots(1, 1, figsize=(10, 5))
 
@@ -9241,7 +9738,7 @@ for i in range(n_players):
 # le classement affiche ci-dessus.
 diagnostic_summary(trace_ffa, ['skills'], 'free-for-all (contraintes d\'ordre)')
 ",,,,,,,,ee386f62dd06b92f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-07-TrueSkill.ipynb,3088ba7e,markdown,fr,ed5dd0a49d89a4b6,"Le modèle free-for-all estime les skills de 4 joueurs simultanement. Les résultats montrent une separation nette entre les positions : le Joueur 1 ($\mu \approx 32.6$) et le Joueur 4 ($\mu \approx 17.3$) sont les plus affectes, tandis que les positions intermediaires presentent des changements plus moderes. L'incertitude reste de l'ordre de $\sigma \approx 6$ pour tous, mais elle n'est pas identique : la cascade du free-for-all impose 3 potentiels repartis inegalement -- J1 et J4 n'en portent qu'un, J2 et J3 deux -- et l'ecart se lit dans le posterior ($\sigma \approx 6.52$ pour les premiers, $\sigma \approx 5.95$ pour les seconds, environ 10 % d'incertitude en plus quand un joueur n'est contraint qu'une fois). Comparons visuellement ces distributions posterieures.",,,,,,,,ed5dd0a49d89a4b6,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-07-TrueSkill.ipynb,3088ba7e,markdown,fr,37e4d9f270e9b963,"Le modèle free-for-all estime les skills de 4 joueurs simultanement. Les résultats montrent une separation nette entre les positions : le Joueur 1 ($\mu \approx 32.6$) et le Joueur 4 ($\mu \approx 17.5$) sont les plus affectes, tandis que les positions intermediaires presentent des changements plus moderes. L'incertitude reste de l'ordre de $\sigma \approx 6$ pour tous, mais elle n'est pas identique : la cascade du free-for-all impose 3 potentiels repartis inegalement -- J1 et J4 n'en portent qu'un, J2 et J3 deux -- et l'ecart se lit dans le posterior ($\sigma \approx 6.51$ pour les premiers, $\sigma \approx 5.90$ pour les seconds, environ 10 % d'incertitude en plus quand un joueur n'est contraint qu'une fois). Comparons visuellement ces distributions posterieures.",,,,,,,,37e4d9f270e9b963,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/PyMC/PyMC-07-TrueSkill.ipynb,3e9588ea,code,fr,f202f029d36076b1,"# Visualisation multi-joueurs
 fig, ax = plt.subplots(1, 1, figsize=(10, 5))
 x = np.linspace(5, 45, 200)
@@ -9727,11 +10224,11 @@ La classification bayesienne estime P(classe|features) en combinant prior et vra
 MyIA.AI.Notebooks/Probas/PyMC/PyMC-15-Sparse-Gaussian-Process.ipynb,p16frmwidp0,markdown,fr,382321e17ca4f062,"## 8. Exercices
 
 Les quatre exercices suivants vous font manipuler les leviers du GP bayésien vus ci-dessus : le choix du **noyau** (exercice 1), la **dureté du dataset** (exercice 2), l'**effet du prior sur la longueur de corrélation** $\ell$ (exercice 3, en écho de la section 5) et le **budget de bases HSGP** (exercice 4, en écho de la section 6). Chaque stub est self-contained : reconstruisez le modèle de la section 3 avec la variation demandée.",,,,,,,,382321e17ca4f062,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-15-Sparse-Gaussian-Process.ipynb,p16frmwidp1,markdown,fr,4d17fb63ae2e6598,"### Exercice 1 — Noyau Matern vs RBF
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-15-Sparse-Gaussian-Process.ipynb,p16frmwidp1,markdown,fr,e2c5a4af6c3b25a6,"### Exemple guidé — Noyau Matern52 contre RBF (contribution de `guilhermelopo`, PR #28522)
 
-**Objectif** : remplacer le noyau `ExpQuad` (RBF) par un `Matern52` et comparer la frontière de décision. Le Matern est moins lisse : la frontière doit l'être aussi.
+L'exercice demandait de remplacer le noyau `ExpQuad` par un `Matern52` et de comparer la frontière de décision. Le rendu commence par visualiser la rugosité des tirages a priori des deux noyaux (même bruit blanc), relance le modèle de la section 3 avec `Matern52` et les mêmes réglages NUTS, puis compare les deux modèles sur la même grille : `ls` appris, divergences, exactitude et log-loss hors échantillon, écart des champs de probabilité.
 
-**Indices** : `pm.gp.cov.Matern52(input_dim=2, ls=ls)` ; gardez le même prior `LogNormal` sur `ls`. Étapes : (1) reconstruisez le modèle avec le nouveau noyau ; (2) échantillonnez (même `draw`/`tune` qu'en section 3) ; (3) tracez la frontière (section 4) et comparez.",,,,,,,,4d17fb63ae2e6598,,,,,,,,,,,,,,,
+**Approche** : une seule chose change (le noyau), tout le reste est tenu identique ; la comparaison du prior en 1D isole l'effet de régularité avant celui de l'inférence. Code conservé tel quel, suivi de la lecture rédigée par l'étudiant.",,,,,,,,e2c5a4af6c3b25a6,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/PyMC/PyMC-15-Sparse-Gaussian-Process.ipynb,p16frmwidp2,markdown,fr,c374ff4e383fddc9,"### Exercice 2 — Deux anneaux entrelacés (two moons)
 
 **Objectif** : construire un dataset où deux demi-anneaux sont entrelacés (style *two moons*) et vérifier que le GP séparateur reste non linéaire.
@@ -10001,7 +10498,7 @@ print()
 print("">>> Elo ne SAIT PAS qu'il est incertain. Un nouveau joueur et un"")
 print(""    veteran de 1000 matchs au meme rating sont traites identiquement."")
 print(""    C'est ce defaut que TrueSkill corrige en modelisant sigma."")",,,,,,,,a4b0f67ee99d3b26,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-07-TrueSkill.ipynb,7ca5818a,markdown,fr,b9db597c7c6116e0,"### Interpretation : les 4 limites d'Elo que TrueSkill corrige
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-07-TrueSkill.ipynb,7ca5818a,markdown,fr,c153a8427e862fb1,"### Interpretation : les 4 limites d'Elo que TrueSkill corrige
 
 La serie de 5 victoires ci-dessus revele une chose subtile et essentielle :
 
@@ -10018,7 +10515,7 @@ TrueSkill generalise Elo sur **quatre axes** concrets :
 | Equipes = moyenne (lossy) | Performance d'equipe = **somme** des performances, propagation bayesienne aux individus |
 | Matchs nuls / multi-joueurs (bidouilles) | **Draw margin** $\epsilon$ et contraintes d'ordre (free-for-all) nativement |
 
-La section suivante construit le modele TrueSkill 1v1 et montre la **premiere** de ces ameliorations : un match fait passer $\mathcal{N}(25, 8.33^2) \rightarrow \mathcal{N}(29.19, 7.29^2)$ — notez que **$\sigma$ diminue** (de 8.33 a 7.29), ce qu'Elo est incapable d'exprimer.",,,,,,,,b9db597c7c6116e0,,,,,,,,,,,,,,,
+La section suivante construit le modele TrueSkill 1v1 et montre la **premiere** de ces ameliorations : un match fait passer $\mathcal{N}(25, 8.33^2) \rightarrow \mathcal{N}(29.17, 7.10^2)$ — notez que **$\sigma$ diminue** (de 8.33 a 7.10), ce qu'Elo est incapable d'exprimer.",,,,,,,,c153a8427e862fb1,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/PyMC/PyMC-07-TrueSkill.ipynb,ep-closedform-demo,code,fr,37d184480aeb32c8,"# Demonstration numerique : la mise a jour closed-form EP (V(t), W(t)) de la section 7 bis.
 # On calcule l'equivalent analytique exact de ce que NUTS approxime par echantillonnage plus haut.
 from scipy.stats import norm
@@ -10705,14 +11202,16 @@ Mesures (sans observation) : P(Cloudy=1) = 0.494, P(Sprinkler=1) = 0.301, P(Rain
 - **P(C) = 0.494 vs theorie 0.500** et **P(S) = 0.301 vs 0.300** : marginales retrouvees a 1-2% pres, compatible avec le bruit MCMC (1/sqrt(40000) = 0.005).
 - **P(R) = 0.493 vs theorie 0.50** (0.5*0.8 + 0.5*0.2) : l'ecart mesure est du meme ordre que le bruit.
 - **P(W) = 0.643** : c'est la mesure MCMC ; l'enumeration de la table jointe (16 cas) donne **0.6471** -- c'est cette valeur qui sert de reference plus bas pour normaliser P(S=1, R=1 | W=1).",,,,,,,,15a274c85a72d3af,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-04-Bayesian-Networks.ipynb,b66c469a,code,fr,fe980a64942dca11,"# Lecture de diagnostic (honnete) : quantifier r_hat / ess_bulk
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-04-Bayesian-Networks.ipynb,b66c469a,code,fr,3294f2fb78084552,"# Lecture de diagnostic (honnete) : quantifier r_hat / ess_bulk
 # NB : Reseau Wet Grass 100% Bernoulli (variables discretes) ->
 # CompoundStep (Metropolis), pas NUTS -> pas de sample_stats.diverging.
 # Pattern recommande : voir PyMC-02b-Debugging-Python.ipynb
 diag_prior = az.summary(trace_prior, kind=""diagnostics"")
-worst_var = diag_prior[""r_hat""].idxmax()
-print(f""Diagnostic MCMC (Wet Grass prior, CompoundStep) : pire r_hat={diag_prior['r_hat'].max():.3f} (sur {worst_var}) ; ess_bulk min={int(diag_prior['ess_bulk'].min())}"")
-",,,,,,,,fe980a64942dca11,,,,,,,,,,,,,,,
+_rhat = diag_prior[""r_hat""].astype(float)
+_ess = diag_prior[""ess_bulk""].astype(float)
+worst_var = _rhat.idxmax()
+print(f""Diagnostic MCMC (Wet Grass prior, CompoundStep) : pire r_hat={_rhat.max():.3f} (sur {worst_var}) ; ess_bulk min={int(_ess.min())}"")
+",,,,,,,,3294f2fb78084552,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/PyMC/PyMC-04-Bayesian-Networks.ipynb,fuse-6,markdown,fr,7f7b45ae764ddc94,"### Lecture du diagnostic MCMC (code[3])
 
 Diagnostic mesure : pire r_hat = 1.001 (sur wetgrass), ess_bulk min = 4270.
@@ -11110,11 +11609,11 @@ def diagnostic_summary(trace, var_names, label):
         print(""Verdict : NON CONVERGE -- posterior non interpretable tel quel :"")
         print(bad[['ess_bulk', 'ess_tail', 'r_hat']].to_string() if len(bad) else '')
     print()",,,,,,,,4d765f232861e910,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-07-TrueSkill.ipynb,d5f3de1b,markdown,fr,73c9b7868f6e1829,"### Lecture du résultat — la figure résume la mécanique bayesienne d'un match
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-07-TrueSkill.ipynb,d5f3de1b,markdown,fr,d8945dd81fe70fc6,"### Lecture du résultat — la figure résume la mécanique bayesienne d'un match
 
-La courbe noire en pointillés est le **prior commun** $\mathcal{N}(25,\,8.33)$ : avant tout match, les deux joueurs sont indiscernables. Après l'observation « Joueur 1 gagne », la courbe bleue (gagnant, $\mu = 29.2$) s'est décalée vers la droite et la rouge (perdant, $\mu = 20.8$) vers la gauche, quasi symétriquement autour du prior — le modèle ne savait pas qui était le plus fort, il révise dans les deux sens à partir de la même information.
+La courbe noire en pointillés est le **prior commun** $\mathcal{N}(25,\,8.33)$ : avant tout match, les deux joueurs sont indiscernables. Après l'observation « Joueur 1 gagne », la courbe bleue (gagnant, $\mu = 29.2$) s'est décalée vers la droite et la rouge (perdant, $\mu = 20.7$) vers la gauche, quasi symétriquement autour du prior — le modèle ne savait pas qui était le plus fort, il révise dans les deux sens à partir de la même information.
 
-Le point que la figure rend visible et qu'Elo ne peut pas exprimer : les deux courbes posterieures sont **plus étroites** que le prior. La zone de recouvrement des deux distributions reste large — un rematch n'est pas joué d'avance — mais elle a rétréci : le système a *appris quelque chose*, et ce quelque chose est quantifié par la largeur des courbes ($\sigma$ : 8.33 → 7.29 et 7.33), pas seulement par leurs moyennes. Elo n'aurait déplacé que deux points ; TrueSkill déplace deux points **et** resserre deux distributions.",,,,,,,,73c9b7868f6e1829,,,,,,,,,,,,,,,
+Le point que la figure rend visible et qu'Elo ne peut pas exprimer : les deux courbes posterieures sont **plus étroites** que le prior. La zone de recouvrement des deux distributions reste large — un rematch n'est pas joué d'avance — mais elle a rétréci : le système a *appris quelque chose*, et ce quelque chose est quantifié par la largeur des courbes ($\sigma$ : 8.33 → 7.10 et 7.16), pas seulement par leurs moyennes. Elo n'aurait déplacé que deux points ; TrueSkill déplace deux points **et** resserre deux distributions.",,,,,,,,d8945dd81fe70fc6,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/PyMC/PyMC-07-TrueSkill.ipynb,diag-trace-plot,code,fr,c947e3154a1d3df4,"# Trace plot du modele contraint (#12475) : le mixage doit etre VISIBLE --
 # les 4 chaines superposees sans tendance, les densites lisses sans mode multiple.
 az.plot_trace(trace_draw, var_names=['skillA', 'skillB'])
@@ -11157,23 +11656,23 @@ $$\text{skill}_t = \text{skill}_{t-1} + \mathcal{N}(0, \gamma^2)$$
 où γ (*change variance*) contrôle la vitesse de variation admissible entre deux matchs. Le posterior d'un match sert de moyenne au suivant, élargi par γ, ce qui laisse au système la souplesse de suivre une trajectoire. C'est ce modèle étendu, dit **TrueSkill Through Time** (Dangauthier, Herbrich, Minka & Graepel, 2007), qui permet de comparer des joueurs d'échecs d'époques différentes — y compris des champions n'ayant jamais joué ensemble.
 
 > Le présent notebook modélise le skill **fixe** (cas pédagogique de base, §3.1–3.4 du MBML). Cette limitation est déjà signalée dans la synthèse finale. L'extension dynamique (§3.5) constitue le grain de fond naturel d'une suite.",,,,,,,,4bebdf710f4cb5c5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-07-TrueSkill.ipynb,e8b45f1d,markdown,fr,41bdb63378551074,"### Lecture du résultat — le classement est une famille de distributions, pas un ordre net
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-07-TrueSkill.ipynb,e8b45f1d,markdown,fr,00b9965a577ba8d6,"### Lecture du résultat — le classement est une famille de distributions, pas un ordre net
 
-La figure montre les quatre posterieurs après les 6 matchs du tournoi : Alice ($\mu = 33.5$, $\sigma = 5.96$), Charlie ($28.1$, $5.72$), Bob ($21.3$, $5.56$) et Dave ($16.8$, $5.99$). L'ordre des moyennes est net, mais **les courbes se chevauchent deux à deux** : la zone où Bob pourrait dépasser Charlie n'est pas vide. TrueSkill ne dit pas « Charlie > Bob », il dit « Charlie est devant Bob avec telle probabilité » — c'est précisément cette incertitude résiduelle que le matchmaking d'Xbox Live exploitait pour apparier des joueurs de niveau comparable.
+La figure montre les quatre posterieurs après les 6 matchs du tournoi : Alice ($\mu = 33.4$, $\sigma = 6.05$), Charlie ($28.2$, $5.74$), Bob ($21.5$, $5.85$) et Dave ($16.3$, $6.09$). L'ordre des moyennes est net, mais **les courbes se chevauchent deux à deux** : la zone où Bob pourrait dépasser Charlie n'est pas vide. TrueSkill ne dit pas « Charlie > Bob », il dit « Charlie est devant Bob avec telle probabilité » — c'est précisément cette incertitude résiduelle que le matchmaking d'Xbox Live exploitait pour apparier des joueurs de niveau comparable.
 
-Notez aussi l'asymétrie des largeurs : Alice et Dave (5.96, 5.99) restent plus incertains que Charlie et Bob (5.72, 5.56). Avec seulement 6 matchs, le volume d'information par joueur diffère selon le calendrier des rencontres — un effet que le tableau `show_ranking` cache (une ligne par joueur) et que la figure rend évident. Le *conservative rating* $\mu - 3\sigma$ de Dave ($-1.2$) cumule donc deux pénalités : un $\mu$ bas **et** un $\sigma$ qui ne s'est pas encore resserré.",,,,,,,,41bdb63378551074,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-07-TrueSkill.ipynb,745ad7f7,markdown,fr,86812d42c99ab387,"### Lecture du résultat — la dilution d'information d'un match par équipes
+Notez aussi l'asymétrie des largeurs : Alice et Dave (6.05, 6.09) restent plus incertains que Charlie et Bob (5.74, 5.85). Avec seulement 6 matchs, le volume d'information par joueur diffère selon le calendrier des rencontres — un effet que le tableau `show_ranking` cache (une ligne par joueur) et que la figure rend évident. Le *conservative rating* $\mu - 3\sigma$ de Dave ($-2.0$) cumule donc deux pénalités : un $\mu$ bas **et** un $\sigma$ qui ne s'est pas encore resserré.",,,,,,,,00b9965a577ba8d6,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-07-TrueSkill.ipynb,745ad7f7,markdown,fr,124b35887881ee2d,"### Lecture du résultat — la dilution d'information d'un match par équipes
 
-Les quatre skills sortent en deux paires : A et B à 27.99 et 28.08, C et D à 22.15 et 22.03. Deux lectures :
+Les quatre skills sortent en deux paires : A et B à 28.23 et 27.82, C et D à 22.13 et 21.97. Deux lectures :
 
-- **Le gain individuel est dilué** : +2.99 pour A et +3.08 pour B (moyenne +3.04 par membre) contre +4.19 en 1v1. Le `+4.21` qu'affiche la cellule précédente differe du +4.19 mesure en section 2 : c'est la valeur de la **forme fermée EP** de la section 7 bis (29.21), qui approxime analytiquement le meme match — les deux coexistent parce que la forme fermée est une approximation d'EP, pas un second tirage. Une seule observation (l'équipe 1 gagne) est maintenant partagée par **quatre** variables latentes — chaque joueur ne reçoit qu'une part du crédit, car la vraisemblance ne contraint que la *somme* `perfA + perfB > perfC + perfD`. C'est le comportement attendu : dans un match 2v2, un seul joueur peut avoir porté toute la victoire, et le modèle ne peut pas savoir lequel.
+- **Le gain individuel est dilué** : +3.23 pour A et +2.82 pour B (moyenne +3.03 par membre) contre +4.17 en 1v1. Le `+4.21` qu'affiche la cellule précédente differe du +4.17 mesure en section 2 : c'est la valeur de la **forme fermée EP** de la section 7 bis (29.21), qui approxime analytiquement le meme match — les deux coexistent parce que la forme fermée est une approximation d'EP, pas un second tirage. Une seule observation (l'équipe 1 gagne) est maintenant partagée par **quatre** variables latentes — chaque joueur ne reçoit qu'une part du crédit, car la vraisemblance ne contraint que la *somme* `perfA + perfB > perfC + perfD`. C'est le comportement attendu : dans un match 2v2, un seul joueur peut avoir porté toute la victoire, et le modèle ne peut pas savoir lequel.
 
-- **A et B sont indiscernables par construction** : mêmes priors, contribution symétrique à la somme — le posterior est théoriquement **identique** pour les deux. L'écart 27.99 vs 28.08 (9 centièmes) est donc du pur bruit d'échantillonnage MCMC, et il en va de même côté perdants (22.15 vs 22.03). C'est un point d'**identifiabilité** important : pour séparer A de B, il faut des matchs où ils s'affrontent **entre eux** — aucune quantité de victoires en commun ne le fera.",,,,,,,,86812d42c99ab387,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-07-TrueSkill.ipynb,3c4ff267,markdown,fr,0b0bc1e2fad06656,"### Lecture du résultat — le free-for-all concentre l'information sur chaque individu
+- **A et B sont indiscernables par construction** : mêmes priors, contribution symétrique à la somme — le posterior est théoriquement **identique** pour les deux. L'écart 28.23 vs 27.82 (41 centièmes) est donc du pur bruit d'échantillonnage MCMC, et il en va de même côté perdants (22.13 vs 21.97). C'est un point d'**identifiabilité** important : pour séparer A de B, il faut des matchs où ils s'affrontent **entre eux** — aucune quantité de victoires en commun ne le fera.",,,,,,,,124b35887881ee2d,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-07-TrueSkill.ipynb,3c4ff267,markdown,fr,32639351241085f6,"### Lecture du résultat — le free-for-all concentre l'information sur chaque individu
 
-Les quatre courbes sont rangées dans l'ordre du classement : Joueur 1 ($\mu = 32.6$, or), Joueur 2 ($27.1$), Joueur 3 ($22.9$), Joueur 4 ($17.3$, gris). Le contraste avec le 2v2 de la section précédente est instructif : ici **une seule course** (trois contraintes d'ordre) déplace les extrêmes de +7.6 / -7.7 environ (32.57 et 17.32 contre un prior à 25) — davantage qu'un match 1v1 décisif (+4.19) — tandis que les positions intermédiaires, tirées vers le haut par le joueur derrière elles et vers le bas par celui devant, bougent à peine (27.06 et 22.89).
+Les quatre courbes sont rangées dans l'ordre du classement : Joueur 1 ($\mu = 32.6$, or), Joueur 2 ($27.2$), Joueur 3 ($22.8$), Joueur 4 ($17.5$, gris). Le contraste avec le 2v2 de la section précédente est instructif : ici **une seule course** (trois contraintes d'ordre) déplace les extrêmes de +7.6 / -7.5 environ (32.59 et 17.54 contre un prior à 25) — davantage qu'un match 1v1 décisif (+4.17) — tandis que les positions intermédiaires, tirées vers le haut par le joueur derrière elles et vers le bas par celui devant, bougent à peine (27.18 et 22.85).
 
-C'est la différence structurelle avec la dilution par équipes : dans le free-for-all, chaque contrainte `perf[i] > perf[i+1]` porte sur **un joueur nommé**, l'information n'est pas partagée. Les $\sigma$ finaux (6.52, 5.94, 5.95, 6.51) le montrent : resserrés par rapport au prior 8.37, et comparables à ce que les 6 matchs 1v1 du tournoi produisaient en section 4 (5.56 à 5.99) — une course à 4 joueurs apporte à peu près autant d'information par joueur que plusieurs matchs individuels, au prix d'un seul échantillonnage.",,,,,,,,0b0bc1e2fad06656,,,,,,,,,,,,,,,
+C'est la différence structurelle avec la dilution par équipes : dans le free-for-all, chaque contrainte `perf[i] > perf[i+1]` porte sur **un joueur nommé**, l'information n'est pas partagée. Les $\sigma$ finaux (6.51, 5.92, 5.89, 6.50) le montrent : resserrés par rapport au prior 8.37, et comparables à ce que les 6 matchs 1v1 du tournoi produisaient en section 4 (5.74 à 6.09) — une course à 4 joueurs apporte à peu près autant d'information par joueur que plusieurs matchs individuels, au prix d'un seul échantillonnage.",,,,,,,,32639351241085f6,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/PyMC/PyMC-08-Classification.ipynb,p9-cal-intro,markdown,fr,e21fe1b8af79727d,"## 7. Calibration hors echantillon : du claim a la mesure (exemple execute)
 
 Cette section etait l'**Exercice 3** (stub) ; le contraste calibration/discrimination etant le
@@ -13420,7 +13919,7 @@ Ils mesurent deux régimes de dépendance, et c'est la définition même de la d
 Non : ce sont deux questions différentes. `Rain=1` observé est une **information** — si l'on voit qu'il pleut, les nuages sont plus probables (`0.800`, la valeur théorique du CPT). `do(Rain=1)` est une **intervention** : on coupe l'arête `Cloudy → Rain` et on fixe la pluie de l'extérieur, ce qui ne dit rien sur les nuages — leur probabilité reste la marginale `0.500`. Confondre les deux est l'erreur que Pearl résume par *seeing is not doing*.
 
 </details>",,,,,,,,2ab179071ae83f25,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-05-Causal-Inference.ipynb,7b1ea4a5,markdown,fr,bf7075a6cf6f963b,"## Vérifiez votre compréhension
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-05-Causal-Inference.ipynb,7b1ea4a5,markdown,fr,ed01c1bb9185387c,"## Vérifiez votre compréhension
 
 **1. Le baromètre qui baisse est associé à la tempête (`0.656`), mais provoquer sa chute ne change rien (`0.310`). Quelle variable explique cet écart ?**
 
@@ -13468,7 +13967,7 @@ Ce notebook traite le `do()` en **probabiliste MCMC + énumération exacte** (`p
 
 - **Symbolique (Java/Tweety)** : [Tweety-11-Causal-Python](../../SymbolicAI/Tweety/Tweety-11-Causal-Python.ipynb) — `do()` et contrefactuels par raisonnement **propositionnel** (`scm.intervene`), sans probabilités.
 - **Bayésien par message passing (Infer.NET)** : [Infer-05-Causal-Inference](../Infer/Infer-05-Causal-Inference.ipynb) — mêmes effets **calculés** par message passing (EP/VMP par défaut), avec mutilation du graphe. Ce message passing est *exact* sur ces réseaux discrets sans boucle, mais c'est une inférence **approchée** en général — à la différence de l'énumération exhaustive de ce notebook.
-- **Théorie de l'information / émergence (ICT)** : [ICT-05-CausalEmergence-Python](../../IIT/ICT-Series/ICT-05-CausalEmergence/ICT-05-CausalEmergence-Python.ipynb) — l'intervention `do(X_t = x)` devient une **distribution uniforme** `p(C)` sur les états ; le do-calculus y mesure *à quelle échelle* la causalité est la plus effective (EI / CP).
+- **Théorie de l'information / émergence (ICT)** : [ICT-04-CausalEmergence-Python](../../IIT/ICT-Series/ICT-04-CausalEmergence-Python.ipynb) — l'intervention `do(X_t = x)` devient une **distribution uniforme** `p(C)` sur les états ; le do-calculus y mesure *à quelle échelle* la causalité est la plus effective (EI / CP).
 - **Pré-requis Python** : [PyMC-04-Bayesian-Networks](PyMC-04-Bayesian-Networks.ipynb) démontre la même distinction entre observation et intervention.
 
 > **Synthèse transversale** : voir le [README IIT](../../IIT/README.md), section **« Ponts causaux : le do-calculus de Pearl à travers les paradigmes »**, qui aligne l'échelle de Pearl (association → intervention → contrefactuel) sur les quatre instanciations de l'opérateur `do`.
@@ -13477,7 +13976,7 @@ Ce notebook traite le `do()` en **probabiliste MCMC + énumération exacte** (`p
 
 ***
 
-[← PyMC-04-Bayesian-Networks](PyMC-04-Bayesian-Networks.ipynb) | [PyMC-06-Skills-IRT](PyMC-06-Skills-IRT.ipynb) | [Retour a la serie](README.md)",,,,,,,,bf7075a6cf6f963b,,,,,,,,,,,,,,,
+[← PyMC-04-Bayesian-Networks](PyMC-04-Bayesian-Networks.ipynb) | [PyMC-06-Skills-IRT](PyMC-06-Skills-IRT.ipynb) | [Retour a la serie](README.md)",,,,,,,,ed01c1bb9185387c,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/PyMC/PyMC-16-Kalman-Filter.ipynb,f023a108,code,fr,ec05493300f81bd3,"# --- Sondes de controle : le compteur de divergences suit la CONFIGURATION, pas le bruit ---
 # On rejoue le modele joint de la cellule precedente en ne changeant QU'UNE chose a la fois :
 # la graine, target_accept, ou le nombre de cores. Memes donnees (obs), meme nombre de tirages.
@@ -13655,3 +14154,727 @@ print(f""Correlation theorique sachant W=1 = {corr_theorique:.4f}"")
 print()
 print(""=== Erreur d'echantillonnage MCMC ==="")
 print(f""1/sqrt(4 chains x 10000 draws) = 1/sqrt(40000) = {1 / 40000 ** 0.5:.4f}"")",,,,,,,,b6fce997b2e4220e,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-03-Factor-Graphs.ipynb,91f268e0,markdown,fr,b7c159a29a5d7d24,"## Exercice 1 : Explaining away dans un collider (A -> C <- B)
+
+Construisez un modèle en V : deux causes **indépendantes** A et B, avec P(A=1) = 0.4 et P(B=1) = 0.5, et un effet commun C dont la table dépend du nombre de causes actives :
+
+| A + B | P(C=1 \| A, B) |
+|---|---|
+| 2 | 0.9 |
+| 1 | 0.6 |
+| 0 | 0.1 |
+
+1. Observez C=1 et calculez P(A=1 | C=1). L'observation de C rend-elle A plus probable que son prior ?
+2. Dans un second modèle, observez aussi B=1 et calculez P(A=1 | C=1, B=1). Pourquoi cette valeur est-elle **plus basse** que celle de la question 1 ?
+
+**Objectif** : voir l'*explaining away* (section 2) sur un modèle que vous construisez vous-même.
+
+**Indices** :
+- `A + B` s'écrit directement sur les variables PyMC ; emboîtez deux `pt.switch` sur `pt.eq(A + B, 2)` et `pt.eq(A + B, 1)`
+- Question 2 : un second modèle identique où `B = pm.Bernoulli(""B"", p=0.5, observed=1)`
+- Vérifiez chaque estimation par le calcul exact (énumération des quatre cas A, B)
+- Comparez avec la structure en chaîne de l'exemple guidé : là, l'évidence sur C traversait B pour atteindre A",,,,,,,,b7c159a29a5d7d24,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-03-Factor-Graphs.ipynb,ccb757c3,code,fr,3a0fbee73a6b08a1,"# TODO etudiant : explaining away dans un collider A -> C <- B
+# Etape 1 : modele avec A et B independantes et C dependant de A + B ; observer C=1
+# Etape 2 : P(A=1 | C=1) par MCMC, puis par calcul exact
+# Etape 3 : second modele ou B=1 est aussi observe ; P(A=1 | C=1, B=1)
+# Indice : pt.switch(pt.eq(A + B, 2), 0.9, pt.switch(pt.eq(A + B, 1), 0.6, 0.1))
+
+result = None  # TODO etudiant
+print(""Exercice a completer"")
+",,,,,,,,3a0fbee73a6b08a1,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-06-Skills-IRT.ipynb,b0ad9d8a,markdown,fr,b47e94e32db15a82,"## Exercice 1 : Évaluer un nouvel étudiant et choisir la question informative
+
+Un autre nouvel étudiant répond aux 6 questions du modèle DINA. Ses réponses sont : `[0, 1, 0, 1, 0, 1]`. Il devient l'**index 8**.
+
+1. Quelles compétences possède-t-il probablement ? Quelle est la probabilité qu'il maîtrise la compétence 2 ?
+2. On a le droit de lui poser **une** question de plus. Pour chaque question j, la probabilité qu'il la réussisse sans maîtriser toutes les compétences requises est `guess_j`. En utilisant vos probabilités de maîtrise et la `Q_matrix`, quelle question est la plus informative pour trancher ses compétences incertaines ? Justifiez.
+
+**Indices** :
+- Reprendre le modèle DINA avec `n_etud_dina = 9` et les mêmes priors slip/guess
+- `alpha_post[:, 8, :]` donne les tirages de maîtrise du nouvel étudiant
+- Question 2 : une question est informative quand la probabilité de la réussir sous la loi a posteriori actuelle est proche de 0.5 ; pour la question j, cette probabilité vaut `p_maitrise_j * (1 - slip_j) + (1 - p_maitrise_j) * guess_j`, la maîtrise étant le ET des compétences requises par la ligne `Q_matrix[j]`",,,,,,,,b47e94e32db15a82,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-06-Skills-IRT.ipynb,34c100c5,code,fr,17185726158836ac,"# TODO etudiant : evaluer un nouvel etudiant (reponses [0, 1, 0, 1, 0, 1]) et choisir la question informative
+# Etape 1 : ajouter le nouvel etudiant (index 8) et relancer le modele DINA a 9 etudiants
+# Etape 2 : probabilites de maitrise, en particulier la competence 2
+# Etape 3 : pour chaque question, probabilite de reussite sous le posterior ; choisir la plus proche de 0.5
+# Indice : proba_reussite_j = p_maitrise_j * (1 - slip_j) + (1 - p_maitrise_j) * guess_j
+
+result = None  # TODO etudiant
+print(""Exercice a completer"")
+",,,,,,,,17185726158836ac,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-06-Skills-IRT.ipynb,a165cda2,markdown,fr,f04503fc958dddb5,"## Exercice 2 : Comparer deux classes par la différence de niveau
+
+On reprend la classe A (`reponses_irt`, 10 étudiants) et une classe B **plus petite**, de 6 étudiants, dont vous définissez les réponses (taux de réussite visé : environ 0.4).
+
+1. Ajustez le modèle IRT sur chaque classe (mêmes priors que ci-dessus).
+2. Calculez la différence des niveaux **tirage par tirage** : `D = mean(ability_B) - mean(ability_A)`, chaque tirage donnant une valeur de D.
+3. Tracez la densité postérieure de D (`az.plot_posterior`) et donnez l'intervalle crédible à 94 %. La différence est-elle compatible avec 0 ?
+
+**Objectif** : comparer deux groupes par leur loi a posteriori, et non par deux nombres.
+
+**Indices** :
+- `trace.posterior['ability'].values.reshape(-1, n)` met les chaînes à la suite ; la moyenne se fait ensuite sur l'axe des étudiants
+- Les deux tracés ont le même nombre de tirages (mêmes `draws` et `chains`), donc D se calcule sans alignement
+- Que devient l'intervalle crédible avec 6 étudiants au lieu de 10 ?",,,,,,,,f04503fc958dddb5,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-06-Skills-IRT.ipynb,a6f00f26,code,fr,5a8d22bac5d006ad,"# TODO etudiant : comparer deux classes par la difference de niveau moyen
+# Etape 1 : definir reponses_classe_b (6 etudiants x 5 questions)
+# Etape 2 : ajuster le modele IRT sur chaque classe
+# Etape 3 : difference D tirage par tirage des moyennes de capacite
+# Etape 4 : az.plot_posterior sur D et intervalle credible a 94 %
+# Indice : D = ability_b.reshape(-1, 6).mean(axis=1) - ability_a.reshape(-1, 10).mean(axis=1)
+
+result = None  # TODO etudiant
+print(""Exercice a completer"")
+",,,,,,,,5a8d22bac5d006ad,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-06-Skills-IRT.ipynb,b176ea4d,markdown,fr,7e9a13aeca8f50f4,"## Exercice 3 : La discrimination globale est-elle utile ? (Rasch contre 1PL, comparaison par LOO)
+
+Le modèle ajusté au §2 estime une discrimination **globale** (~0.30, faible). Le modèle de Rasch la fixe à 1, sans paramètre supplémentaire. Les données justifient-elles ce paramètre ?
+
+1. Ajustez le modèle de Rasch : même modèle que le §2, sans `discrimination` (`p_correct = pm.math.invprobit(advantage)`).
+2. Calculez la vraisemblance a posteriori des deux modèles (`pm.compute_log_likelihood`) et comparez-les avec `az.compare` (critère LOO).
+3. Quel modèle est préféré ? L'écart de `elpd_loo` est-il grand devant son erreur type ? Comparez aussi les capacités moyennes des étudiants obtenues par les deux modèles.
+
+**Indices** :
+- `with rasch_model: pm.compute_log_likelihood(trace_rasch)` ; procédez de même pour `trace_irt` dans son propre `with irt_model:`
+- `az.compare({""1PL"": trace_irt, ""Rasch"": trace_rasch})` rend un tableau classé par `elpd_loo` ; `d_elpd` et `dse` disent si l'écart est net
+- `pm.sample` rend `idata` : les comparaisons `az` lisent le groupe `log_likelihood`",,,,,,,,7e9a13aeca8f50f4,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-06-Skills-IRT.ipynb,60acc5fc,code,fr,eaa4b07d75226314,"# TODO etudiant : modele de Rasch (discrimination fixee a 1) contre le modele a discrimination globale
+# Etape 1 : ajuster le modele de Rasch sur reponses_irt
+# Etape 2 : vraisemblance a posteriori des deux modeles (pm.compute_log_likelihood)
+# Etape 3 : az.compare et lecture de l'ecart elpd_loo devant son erreur type
+# Indice : avec le Rasch, p_correct = pm.math.invprobit(ability[:, None] - difficulty[None, :])
+
+result = None  # TODO etudiant
+print(""Exercice a completer"")
+",,,,,,,,eaa4b07d75226314,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-12-Crowdsourcing.ipynb,1a2f5ace,markdown,fr,2580c3ae859a4b10,"### Exercice 1 : Vote par log-odds
+
+La pondération par l'accuracy n'utilise qu'une partie de l'information. On vote maintenant avec le **log-odds** de chaque worker : `w_w = log(acc_w / (1 - acc_w))`, et le score d'un item est `sum(w_w * (2 * labels[i, w] - 1))` ; on prédit 1 si le score est strictement positif.
+
+**Objectif** : comprendre pourquoi un worker fiable à 50 % ne doit peser aucun poids, et ce que signifie un poids négatif.
+
+1. Calculez les poids log-odds des 4 workers. Quel worker a un poids négatif, et que signifie un poids négatif dans le vote ?
+2. Donnez les prédictions log-odds et la précision. Comparez au vote majoritaire simple et au vote pondéré par accuracy (exemple guidé).
+3. Que se passe-t-il pour un worker d'accuracy 1.0 ? Appliquez une correction (par exemple ajouter un succès et un échec fictifs) et recalculez.
+
+**Indices** :
+- `np.log(acc / (1 - acc))` ; avec `n_items = 5`, une accuracy de 1.0 donne une division par zéro
+- Un poids négatif inverse le sens du vote du worker : il se trompe plus souvent qu'il ne réussit
+- `2 * labels[i, w] - 1` code un vote 1 en +1 et un vote 0 en -1",,,,,,,,2580c3ae859a4b10,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-12-Crowdsourcing.ipynb,6752ba84,code,fr,34394698ca187d44,"# TODO etudiant : vote par log-odds
+# Etape 1 : poids w_w = log(acc_w / (1 - acc_w)) des 4 workers
+# Etape 2 : score = sum(w_w * (2 * labels[i, w] - 1)), prediction 1 si score > 0 ; precision
+# Etape 3 : cas d'un worker d'accuracy 1.0 et correction (un succes et un echec fictifs)
+# Indice : un worker d'accuracy 0.5 a un poids nul
+
+predictions_logodds = None  # TODO etudiant : predictions du vote log-odds
+print(""Exercice a completer"")
+",,,,,,,,34394698ca187d44,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-15-Sparse-Gaussian-Process.ipynb,d6bfca2a,markdown,fr,db4c74a178f739c8,"### Exercice 1 — Longueur de corrélation par dimension (ARD)
+
+Le noyau `ExpQuad` de la section 3 utilise une seule longueur `ls` pour les deux coordonnées. Le donut est isotrope : le GP a-t-il besoin de traiter x1 et x2 différemment ?
+
+**Objectif** : voir l'*automatic relevance determination* : une longueur de corrélation par dimension d'entrée, apprise.
+
+1. Reconstruisez le modèle de la section 3 avec un noyau ARD : `ls_ard = pm.LogNormal(""ls"", mu=0.0, sigma=0.5, shape=2)` puis `pm.gp.cov.ExpQuad(input_dim=2, ls=ls_ard)`.
+2. Échantillonnez (mêmes `draw`/`tune` qu'en section 3) et donnez les moyennes postérieures de `ls[0]` et `ls[1]` avec leurs intervalles crédibles à 94 % (`az.summary`). Sont-ils discernables ?
+3. Tracez la frontière comme en section 4 et comparez-la à celle du noyau isotrope : exactitude et log-loss sur `X_test`.
+
+**Indices** :
+- Avec `shape=2`, `ls` devient un vecteur : `idata.posterior[""ls""]` porte une dimension supplémentaire
+- `az.summary(idata_ard, var_names=[""ls""])` donne `hdi_3%` et `hdi_97%`
+- Pour la log-loss hors échantillon, réutilisez `_sigmoid`, `_logloss` et le conditionnel sur `X_test` comme dans l'exemple guidé",,,,,,,,db4c74a178f739c8,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-15-Sparse-Gaussian-Process.ipynb,aa269341,code,fr,3062dbfabd61831e,"# Exercice 1 : noyau ExpQuad ARD, une longueur de correlation par dimension.
+# Etape 1 : reconstruisez le modele de la section 3 avec ls de shape=2.
+# Etape 2 : echantillonnez (meme draw/tune) et lisez az.summary(idata, var_names=[""ls""]).
+# Etape 3 : frontiere de la section 4, exactitude et log-loss sur X_test, comparaison avec le noyau isotrope.
+
+ard_result = None  # TODO etudiant : idata + frontieres du modele ARD
+print(""Exercice 1 a completer : longueur de correlation par dimension (ARD)."")
+",,,,,,,,3062dbfabd61831e,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-15-Sparse-Gaussian-Process.ipynb,d778cceb,markdown,fr,1f0147fc0a5a05a0,"### Lecture de l'exemple guidé (contribution de `guilhermelopo`, PR #28522)
+
+**Au niveau du prior, le Matern52 est bien moins lisse.** Avec les mêmes bruits blancs et le même $\ell = 1$, les tirages Matern52 présentent des inflexions locales absentes des tirages RBF, et leur énergie de dérivée seconde est plusieurs fois plus élevée. Cela tient à la définition du noyau : le RBF est infiniment différentiable, alors que les fonctions tirées d'un Matern-$\nu$ ne sont dérivables que $\lceil \nu \rceil - 1$ fois, soit 2 fois pour $\nu = 5/2$ (Rasmussen & Williams 2006, §4.2.1).
+
+**Sur le donut, la différence est presque effacée par l'inférence.** À données et réglages NUTS identiques, avec zéro divergence dans les deux cas :
+
+- **$\ell$ appris** : autour de 0,87 pour le Matern52 contre 0,79 pour le RBF (seed fixe). Le modèle Matern compense sa rugosité en allongeant la longueur de corrélation, ce qui lisse le champ postérieur moyen (gradient moyen de $P$ un peu plus faible).
+- **Prédictions** : les deux champs de probabilité sont très corrélés et ne s'écartent jamais de plus de quelques centièmes. Les quatre points test de la section 4 reçoivent des probabilités identiques à un centième près.
+- **Hors échantillon** (200 points du donut élargi de la section 6, jamais vus à l'entraînement) : les deux noyaux classent à peu près autant de points l'un que l'autre (exactitude autour de 0,91), et la log-loss du Matern52 reste légèrement plus élevée que celle du RBF. L'écart reste faible ; aucun test de significativité n'est fait ici.
+
+**L'irrégularité attendue apparaît seulement là où il n'y a pas de données.** Dans le panneau de droite, les deux frontières $P = 0{,}5$ se confondent autour des points observés. Elles divergent dans le quadrant inférieur gauche, où aucun point de l'anneau n'a été tiré. Là, $P$ reste proche de 0,5 pour les deux modèles, et un écart de quelques centièmes suffit à déplacer la ligne de niveau. Dans cette zone, la frontière Matern est plus tortueuse et s'ouvre vers le bord de la grille : on y voit la rugosité du prior, que les données ne contraignent pas.
+
+**Conclusion.** Avec 16 points, le choix du noyau change peu la classification. Le prior de rugosité est en partie compensé par $\ell$, et il ne se voit que dans les régions non observées, là où le GP retombe sur son prior. Le Matern52 devient préférable quand la vraie frontière présente des irrégularités locales qu'un RBF lisserait trop, ce qui suppose assez de données pour les observer. Rasmussen & Williams (§4.2.1, citant Stein 1999) jugent d'ailleurs le RBF « irréaliste » par excès de régularité pour modéliser des phénomènes physiques.",,,,,,,,1f0147fc0a5a05a0,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-16b-Modeles-Bayesiens-Dynamiques-Python.ipynb,0ba624c4,markdown,fr,df43b6b4a805943b,"# Modèles bayésiens dynamiques : états cachés et observations
+
+**Navigation** : [Index](../README.md) | [<< PyMC-16](PyMC-16-Kalman-Filter.ipynb) | [PyMC-13](PyMC-13-Sequences.ipynb) | [PyMC-17 >>](PyMC-17-Change-Point.ipynb)
+
+Ce carnet relie deux cas déjà étudiés : le [modèle de Markov caché](PyMC-13-Sequences.ipynb), dont l'état est discret, et le [filtre de Kalman](PyMC-16-Kalman-Filter.ipynb), dont l'état est continu. Il propose ensuite une étude de cas non linéaire.
+
+**Prérequis :** probabilités conditionnelles, lois gaussiennes et lecture des carnets HMM et Kalman. **Durée indicative :** 2 heures, exercices compris.
+
+## Objectifs d'apprentissage
+
+- Distinguer état caché, transition et observation, puis prédiction, filtrage, lissage et trajectoire la plus probable.
+- Comparer les représentations discrète du HMM et gaussienne du filtre de Kalman, ainsi que leurs hypothèses.
+- Confronter les deux moteurs sur un cadre commun et établir l'accord numérique par un oracle indépendant et des contrôles positifs.
+- Étudier un filtre particulaire pour un capteur non linéaire et examiner ses résultats à l'aide d'une référence numérique indépendante.
+- Discuter les limites de chaque représentation et les choix de modélisation à travers trois exercices.
+
+La première partie exécute les cellules des deux carnets de référence et mesure l'accord obtenu sur un cadre commun.",,,,,,,,df43b6b4a805943b,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-16b-Modeles-Bayesiens-Dynamiques-Python.ipynb,c143abdb,markdown,fr,4ef980a55ef5f5fe,"## Un langage commun
+
+À chaque instant $t$, on distingue un état caché $x_t$ et une observation $y_t$. Le modèle initial $p(x_0)$, la transition $p(x_t\mid x_{t-1})$ et le capteur $p(y_t\mid x_t)$ définissent ensemble le problème. L'hypothèse de Markov concerne l'état conditionnellement à son prédécesseur ; elle ne signifie pas que les observations sont indépendantes sans condition.
+
+- **Prédiction** : $p(x_{t+1}\mid y_{1:t})$, avant la prochaine observation.
+- **Filtrage** : $p(x_t\mid y_{1:t})$, après incorporation des observations disponibles.
+- **Lissage** : $p(x_t\mid y_{1:T})$, en utilisant aussi les observations ultérieures, pour $t<T$.
+- **Trajectoire la plus probable** : une séquence maximisant $p(x_{1:T}\mid y_{1:T})$. Elle ne s'obtient pas nécessairement en prenant séparément le mode de chaque marginale lissée.
+
+Le HMM du carnet 13 utilise un nombre fini d'états et une matrice de transition. Le carnet 16 suppose au contraire un état continu et des relations linéaires gaussiennes : dans ce cas particulier, le filtre de Kalman représente exactement la distribution filtrée par ses paramètres gaussiens. Ces hypothèses, et non le vocabulaire seul, déterminent la méthode de calcul appropriée.",,,,,,,,4ef980a55ef5f5fe,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-16b-Modeles-Bayesiens-Dynamiques-Python.ipynb,7042a5b0,markdown,fr,9cb4cdd988e7db44,"## Deux cas particuliers, deux représentations
+
+Dans le [carnet HMM](PyMC-13-Sequences.ipynb), `forward_backward` renvoie notamment `alpha`, la distribution filtrée sur les états discrets, et `posteriors`, la distribution lissée utilisant toutes les observations. La matrice de transition décrit les probabilités de passage entre états.
+
+Dans le [carnet de Kalman](PyMC-16-Kalman-Filter.ipynb), `filtMean` et `filtVar` résument la loi filtrée continue sous les hypothèses linéaires gaussiennes du modèle. Leur mise à jour utilise une prédiction, une innovation et le gain de Kalman. Ces deux tableaux ne représentent pas une trajectoire maximale ; ils décrivent les distributions marginales à chaque instant.
+
+La section suivante exécute les deux carnets de référence et mesure l'accord obtenu sur un cadre commun. L'étude de cas non linéaire vient ensuite : le carré de l'état n'est pas une observation linéaire et perd son signe, et les hypothèses qui rendent le filtre de Kalman exact ne sont alors plus réunies.
+",,,,,,,,9cb4cdd988e7db44,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-16b-Modeles-Bayesiens-Dynamiques-Python.ipynb,28bf2003,markdown,fr,cfd65dc19ae7ef78,"## Le même cadre, deux moteurs : invocation des carnets voisins
+
+Les deux carnets de référence ne sont pas cités de mémoire. Les cellules ci-dessous lisent les fichiers `PyMC-13-Sequences.ipynb` et `PyMC-16-Kalman-Filter.ipynb` et exécutent leurs cellules telles quelles. Chaque invocation publie l'empreinte SHA-256 du code exécuté, tronquée à ses 16 premiers caractères hexadécimaux : le lecteur peut contrôler que ce code est bien celui du fichier voisin, et non une copie recollée dans ce carnet.
+
+Le carnet 13 apporte avec lui son bloc de démonstration : les observations `obs_ambiguous`, la matrice de transition `trans_mat` et la loi initiale `prior` y sont définies dans la cellule qui porte l'organe, et ce sont elles que le capstone utilise. Son jeu de données pédagogique, dix points nommés `observations` dans une cellule voisine, n'emploie pas ici. Une retouche de ce bloc de démonstration redéfinirait donc silencieusement les données du capstone : c'est pourquoi l'empreinte publiée couvre la cellule entière, données comprises.
+
+Un carnet ne s'importe pas comme un module. La cellule suivante exécute donc les cellules utiles dans un espace de noms isolé, en capturant ce qu'elles affichent : seuls les objets calculés sont réutilisés. Cette contrainte rend visible une limite réelle du carnet 16 : sa récursion de Kalman n'est pas une fonction, c'est une boucle qui lit des variables globales. Le capstone la signale au lieu de la masquer par une réécriture.
+",,,,,,,,cfd65dc19ae7ef78,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-16b-Modeles-Bayesiens-Dynamiques-Python.ipynb,45198be7,code,fr,bf373220be98aa12,"# --- Invocation des organes des carnets voisins : lecture des fichiers, aucune recopie ---
+import contextlib
+import hashlib
+import inspect
+import io
+import json
+from pathlib import Path
+
+import numpy as np
+
+
+def carnet_voisin(nom):
+    """"""Chemin d'un carnet de la serie, cherche depuis le repertoire courant et ses ancetres.""""""
+    for base in [Path.cwd(), *Path.cwd().parents]:
+        for candidat in (base / nom, base / ""MyIA.AI.Notebooks"" / ""Probas"" / ""PyMC"" / nom, base / ""Probas"" / ""PyMC"" / nom):
+            if candidat.exists():
+                return candidat
+    raise FileNotFoundError(f""{nom} introuvable depuis {Path.cwd().name}"")
+
+
+def cellule_source(chemin, predicat):
+    """"""Source de la premiere cellule code du carnet dont le source satisfait le predicat.""""""
+    carnet = json.loads(chemin.read_text(encoding=""utf-8""))
+    for cellule in carnet[""cells""]:
+        if cellule[""cell_type""] != ""code"":
+            continue
+        source = """".join(cellule[""source""])
+        if predicat(source):
+            return source
+    raise LookupError(f""cellule introuvable dans {chemin.name}"")
+
+
+def empreinte(source):
+    """"""Condensat court du source execute : la preuve que le code vient du fichier voisin.""""""
+    return hashlib.sha256(source.encode(""utf-8"")).hexdigest()[:16]
+
+
+def executer(source, espace):
+    """"""Execute une cellule voisine en capturant ses affichages ; renvoie son espace de noms.""""""
+    with contextlib.redirect_stdout(io.StringIO()):
+        exec(compile(source, ""<carnet voisin>"", ""exec""), espace)
+    return espace
+
+
+# Carnet 13 : ses imports, ses donnees et parametres, puis la cellule qui definit l'organe.
+chemin13 = carnet_voisin(""PyMC-13-Sequences.ipynb"")
+sources13 = {
+    ""imports"": cellule_source(chemin13, lambda s: s.startswith(""import warnings"")),
+    ""donnees"": cellule_source(chemin13, lambda s: s.startswith(""# Donnees synthetiques : deux regimes"")),
+    ""organe"": cellule_source(chemin13, lambda s: s.startswith(""def forward_backward("")),
+}
+espace13 = {}
+for source in sources13.values():
+    executer(source, espace13)
+
+forward_backward = espace13[""forward_backward""]
+print(f""PyMC-13 : imports {empreinte(sources13['imports'])} | donnees {empreinte(sources13['donnees'])} | organe {empreinte(sources13['organe'])}"")
+print(f""Signature lue dans le fichier : forward_backward{inspect.signature(forward_backward)}"")
+",,,,,,,,bf373220be98aa12,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-16b-Modeles-Bayesiens-Dynamiques-Python.ipynb,8b0a398b,markdown,fr,0fa14e149effe01e,"### Lire l'invocation
+
+Les trois empreintes identifient le code réellement exécuté : les imports, les données et paramètres du carnet 13, puis la cellule qui définit son organe. La signature affichée est celle de la fonction lue dans le fichier, pas une signature retapée ici. Le carnet 13 fournit donc un organe appelable, avec ses données à lui.
+
+## Le même cadre appliqué au HMM
+
+Deux opérations suffisent à définir un filtre bayésien, et le carnet ne les écrit qu'une fois : `predire` marginalise l'état précédent par la transition, `mettre_a_jour` applique le théorème de Bayes à l'observation du pas. `filtrer` les enchaîne, et sa convention d'initialisation est explicite : dans le carnet 13, la loi initiale est déjà celle de $x_0$ et la première observation la corrige directement ; dans le carnet 16, la croyance initiale précède $x_0$, et le modèle doit la propager avant la première correction.
+
+Le HMM discret se projette exactement dans ce cadre : une grille de deux points, la matrice de transition du carnet 13, et les densités gaussiennes de ses états. Le filtrage obtenu doit alors reproduire la passe avant que `forward_backward` renvoie sous le nom `alpha`. L'accord visé n'est pas qualitatif : les deux calculs sont la même récurrence, à l'ordre des opérations près.
+
+Deux contrôles accompagnent la comparaison. Un oracle par énumération exhaustive des trajectoires, qui n'utilise ni l'organe ni le moteur : il conditionne chaque trajectoire complète sur les observations disponibles à l'instant $t$. Et un contrôle positif où la matrice de transition est volontairement inversée : si l'accord ne se dégradait pas, la comparaison ne prouverait rien.
+",,,,,,,,0fa14e149effe01e,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-16b-Modeles-Bayesiens-Dynamiques-Python.ipynb,c31824a4,code,fr,39303c092a4fda14,"# --- Le cadre commun : deux operations, ecrites une seule fois ---
+from itertools import product
+
+from scipy.special import logsumexp
+
+
+def predire(log_loi, log_transition):
+    """"""p(x_t | y_{1:t-1}) : l'etat precedent est marginalise par la transition.""""""
+    return logsumexp(log_transition + log_loi[None, :], axis=1)
+
+
+def mettre_a_jour(log_loi_predite, log_vraisemblance):
+    """"""p(x_t | y_{1:t}) : theoreme de Bayes, puis normalisation en echelle logarithmique.""""""
+    log_conjointe = log_loi_predite + log_vraisemblance
+    return log_conjointe - logsumexp(log_conjointe)
+
+
+def filtrer(loi_initiale, log_transition, log_vraisemblances, convention=""mise_a_jour""):
+    """"""Enchaine predire et mettre_a_jour sur une sequence d'observations.
+
+    `log_transition[i, j]` vaut log p(x_t = i | x_{t-1} = j).
+    convention=""mise_a_jour"" : `loi_initiale` est deja la loi de x_0 (carnet 13).
+    convention=""prediction"" : `loi_initiale` precede x_0 ; le modele la propage
+    avant la premiere observation (carnet 16, qui predit avant de corriger).
+    """"""
+    lois = []
+    loi = np.asarray(loi_initiale, dtype=float)
+    for t, log_vraisemblance in enumerate(log_vraisemblances):
+        if t or convention == ""prediction"":
+            loi = predire(loi, log_transition)
+        loi = mettre_a_jour(loi, log_vraisemblance)
+        lois.append(loi)
+    return np.array(lois)
+
+
+# --- Le HMM du carnet 13 : deux points discrets, sa transition, ses densites ---
+observations_hmm = espace13[""obs_ambiguous""]
+means_hmm, sigmas_hmm = espace13[""means""], espace13[""sigmas""]
+transition_hmm, prior_hmm = espace13[""trans_mat""], espace13[""prior""]
+alpha_organe = espace13[""alpha""]
+
+densites = np.array(
+    [[espace13[""norm""].pdf(x, means_hmm[k], sigmas_hmm[k]) for k in range(len(means_hmm))] for x in observations_hmm]
+)
+lois_hmm = filtrer(np.log(prior_hmm), np.log(transition_hmm.T), np.log(densites))
+
+
+def marginales_filtrees(observations, means, sigmas, transition, prior, loi):
+    """"""Oracle : chaque trajectoire complete est ponderee, puis conditionnee sur y_{1:t}.""""""
+    T, K = len(observations), len(means)
+    marginales = np.zeros((T, K))
+    for t in range(T):
+        chemins, poids = [], []
+        for chemin in product(range(K), repeat=t + 1):
+            p = prior[chemin[0]]
+            for u in range(1, t + 1):
+                p *= transition[chemin[u - 1], chemin[u]]
+            for u in range(t + 1):
+                p *= loi.pdf(observations[u], means[chemin[u]], sigmas[chemin[u]])
+            chemins.append(chemin)
+            poids.append(p)
+        poids = np.array(poids) / np.sum(poids)
+        for chemin, p in zip(chemins, poids):
+            marginales[t, chemin[-1]] += p
+    return marginales
+
+
+oracle_hmm = marginales_filtrees(observations_hmm, means_hmm, sigmas_hmm, transition_hmm, prior_hmm, espace13[""norm""])
+
+# Controle positif : transition inversee, l'accord doit se degrader.
+lois_hmm_controle = filtrer(np.log(prior_hmm), np.log(transition_hmm[::-1, :].T), np.log(densites))
+ecarts_hmm_controle = np.abs(np.exp(lois_hmm_controle) - alpha_organe).max(axis=1)
+equidistantes = [
+    i for i, x in enumerate(observations_hmm) if np.isclose(abs(x - means_hmm[0]), abs(x - means_hmm[1]))
+]
+franches = [i for i in range(len(observations_hmm)) if i not in equidistantes]
+
+print(f""HMM, {len(observations_hmm)} observations, {len(means_hmm)} etats"")
+print(f""  écart maximal moteur / alpha du carnet 13      : {np.abs(np.exp(lois_hmm) - alpha_organe).max():.2e}"")
+print(f""  écart maximal oracle / alpha du carnet 13      : {np.abs(oracle_hmm - alpha_organe).max():.2e}"")
+print(f""  écart maximal moteur / oracle                  : {np.abs(np.exp(lois_hmm) - oracle_hmm).max():.2e}"")
+print(f""  contrôle à transition inversée, moteur / alpha : {ecarts_hmm_controle.max():.4f}"")
+print(f""  contrôle par pas                                : {np.array2string(ecarts_hmm_controle, precision=2)}"")
+print(f""  contrôle aux observations équidistantes {equidistantes}    : {np.array2string(ecarts_hmm_controle[equidistantes], precision=2)}"")
+print(f""  contrôle sur les observations franches          : {ecarts_hmm_controle[franches].max():.2e}"")
+print(f""  alpha du carnet 13 aux observations équidistantes : {np.array2string(alpha_organe[equidistantes], precision=2)}"")
+",,,,,,,,39303c092a4fda14,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-16b-Modeles-Bayesiens-Dynamiques-Python.ipynb,33c40212,markdown,fr,28613823a0380fab,"### Lire la comparaison
+
+Les trois calculs tombent au même niveau : 5,55e-16 entre le moteur et `alpha`, 2,22e-16 entre l'oracle et `alpha`, 4,44e-16 entre le moteur et l'oracle. Un flottant double a une résolution relative de l'ordre de 2,2e-16 : ces trois nombres sont donc au plancher de l'arrondi, et non à celui d'un accord approché. Ils ne disent cependant pas la même chose.
+
+Entre le moteur et `alpha`, l'accord dit que les deux récurrences font le même calcul. `alpha` est normalisé à chaque pas, et la normalisation commute avec la constante multiplicative du théorème de Bayes : les deux chemins produisent la même loi filtrée. Cela ne prouve rien de plus — deux copies d'une même erreur s'accorderaient aussi bien.
+
+Entre l'oracle et `alpha`, l'accord porte sur la définition. L'oracle énumère toutes les trajectoires, les pondère par la loi du modèle, puis les conditionne sur $y_{1:t}$ ; il n'y a aucune récurrence « forward » à partager. C'est bien la probabilité conditionnelle au sens de sa définition qui est vérifiée, et non une troisième implémentation de la même formule.
+
+Le contrôle à transition inversée montre que la comparaison sait voir un désaccord : l'écart atteint 0,80. Le détail par pas le localise sur les deux seules observations équidistantes des deux moyennes (indices 2 et 6, valeur 17,5) : le filtre y tranche par le contexte — 0,9 contre 0,1 — alors que les deux densités sont égales et que la vraisemblance seule ne départage pas. Sur les six autres, l'écart ne dépasse pas 1,76e-12 ; les états ayant pour écart-type 2, ces observations tombent entre 7,1 et 8,1 écarts-types de l'état qu'elles n'indiquent pas. Le contrôle porte donc précisément sur le mécanisme qu'il prétend tester, l'apport du contexte, et pas sur la vraisemblance.
+
+Une remarque de convention, enfin : la matrice du carnet 13 indexe ses lignes par l'état de départ, le cadre commun indexe ses colonnes par l'état de départ, d'où la transposée dans l'appel. Cette matrice-ci est symétrique, et la transposée n'y change rien ; elle compte en revanche pour un modèle à transitions asymétriques, où l'omettre ferait diverger le moteur de `alpha`.
+",,,,,,,,28613823a0380fab,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-16b-Modeles-Bayesiens-Dynamiques-Python.ipynb,6e6ff3d1,markdown,fr,7561e4dc090fc69e,"### Le même cadre sur l'état continu : le filtre de Kalman
+
+Le carnet 16 travaille sur un état continu, avec une dynamique linéaire et des bruits gaussiens. Sa récursion de Kalman exploite cette structure : la loi filtrée reste gaussienne et deux nombres suffisent à la décrire, la moyenne et la variance. Le filtre sur grille, lui, ne suppose rien de tel : il représente la loi par sa masse sur des points et applique les deux mêmes opérations, `predire` puis `mettre_a_jour`.
+
+Sur ce modèle, les deux moteurs doivent donc coïncider, à la résolution de la grille près. C'est le sens de la comparaison : un écart grand signifierait une erreur dans l'un des deux, ou une hypothèse du modèle non respectée. Trois contrôles encadrent le résultat :
+
+- un **oracle sans récursion** : la loi jointe des états et des observations est un gaussien dont on écrit la covariance directement à partir du modèle, et l'on conditionne chaque état par une résolution linéaire. Il ne partage aucun code avec la récursion ;
+- un **contrôle de convention** sur cet oracle : la croyance initiale du carnet 16 est propulsée d'un pas avant la première observation, et sa variance gagne alors $Q$. Oublier ce terme doit se voir ;
+- un **contrôle positif** sur la grille : inverser le signe de la dérive doit rompre l'accord.
+",,,,,,,,7561e4dc090fc69e,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-16b-Modeles-Bayesiens-Dynamiques-Python.ipynb,5c9f9e39,code,fr,4aa4931248646dd4,"# --- Carnet 16 : son terrain de jeu puis sa recursion de Kalman, executes tels quels ---
+chemin16 = carnet_voisin(""PyMC-16-Kalman-Filter.ipynb"")
+source_terrain = cellule_source(chemin16, lambda s: s.startswith(""# --- Imports + terrain de jeu""))
+source_recursion = cellule_source(chemin16, lambda s: s.startswith(""# --- Recursion du filtre de Kalman""))
+espace16 = {}
+executer(source_terrain, espace16)
+executer(source_recursion, espace16)
+filt_mean, filt_var = espace16[""filtMean""], espace16[""filtVar""]
+observations_kalman, drift = espace16[""obs""], espace16[""drift""]
+process_var, obs_var, T_kalman = espace16[""processVar""], espace16[""obsVar""], espace16[""T""]
+
+# Le meme cadre sur une grille fine de l'etat continu. La transition est le noyau
+# gaussien du modele, non normalise : la normalisation est faite par `mettre_a_jour`.
+points = np.linspace(-10.0, 28.0, 1201)
+log_transition = -0.5 * ((points[:, None] - points[None, :] - drift) ** 2) / process_var
+log_vraisemblances = -0.5 * ((observations_kalman[:, None] - points[None, :]) ** 2) / obs_var
+loi_initiale = -0.5 * ((points - observations_kalman[0]) ** 2) / (4 * obs_var)
+lois_kalman = filtrer(loi_initiale, log_transition, log_vraisemblances, convention=""prediction"")
+moyennes_grille = np.exp(lois_kalman) @ points
+variances_grille = np.exp(lois_kalman) @ points**2 - moyennes_grille**2
+
+# --- Oracle : conditionnement du gaussien joint, sans aucune recursion ---
+indices = np.arange(T_kalman)
+var_initiale = 4 * obs_var + process_var
+cov_x = var_initiale + process_var * np.minimum.outer(indices, indices)
+cov_yy = cov_x + obs_var * np.eye(T_kalman)
+ecarts_obs = observations_kalman - (observations_kalman[0] + drift * (indices + 1))
+moyennes_oracle, variances_oracle = np.empty(T_kalman), np.empty(T_kalman)
+for t in range(T_kalman):
+    bloc = cov_yy[: t + 1, : t + 1]
+    gain = np.linalg.solve(bloc, ecarts_obs[: t + 1])
+    moyennes_oracle[t] = observations_kalman[0] + drift * (t + 1) + cov_x[t, : t + 1] @ gain
+    variances_oracle[t] = cov_x[t, t] - cov_x[t, : t + 1] @ np.linalg.solve(bloc, cov_x[: t + 1, t])
+
+# Controle de convention : sans la variance gagnee par la prediction initiale.
+var_initiale_sans_q = 4 * obs_var
+cov_sans_q = var_initiale_sans_q + process_var * np.minimum.outer(indices, indices)
+cov_yy_sans_q = cov_sans_q + obs_var * np.eye(T_kalman)
+moyennes_sans_q = np.empty(T_kalman)
+for t in range(T_kalman):
+    bloc = cov_yy_sans_q[: t + 1, : t + 1]
+    moyennes_sans_q[t] = (
+        observations_kalman[0] + drift * (t + 1) + cov_sans_q[t, : t + 1] @ np.linalg.solve(bloc, ecarts_obs[: t + 1])
+    )
+
+# Controle positif de la grille : signe de la derive inverse.
+log_transition_derive_inversee = -0.5 * ((points[:, None] - points[None, :] + drift) ** 2) / process_var
+lois_kalman_controle = filtrer(loi_initiale, log_transition_derive_inversee, log_vraisemblances, convention=""prediction"")
+moyennes_kalman_controle = np.exp(lois_kalman_controle) @ points
+
+print(f""PyMC-16 : terrain {empreinte(source_terrain)} | recursion {empreinte(source_recursion)}"")
+print(f""Kalman, {T_kalman} pas, drift {drift}, Q {process_var}, R {obs_var}"")
+print(f""  grille / forme fermée, moyenne     : {np.abs(moyennes_grille - filt_mean).max():.2e}"")
+print(f""  grille / forme fermée, variance    : {np.abs(variances_grille - filt_var).max():.2e}"")
+print(f""  oracle / forme fermée, moyenne     : {np.abs(moyennes_oracle - filt_mean).max():.2e}"")
+print(f""  oracle / forme fermée, variance    : {np.abs(variances_oracle - filt_var).max():.2e}"")
+print(f""  convention sans Q, oracle / fermée : {np.abs(moyennes_sans_q - filt_mean).max():.2e}"")
+print(f""  dérive inversée, grille / fermée   : {np.abs(moyennes_kalman_controle - filt_mean).max():.2e}"")
+",,,,,,,,4aa4931248646dd4,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-16b-Modeles-Bayesiens-Dynamiques-Python.ipynb,25f181b0,markdown,fr,6ac8635393504381,"### Lire l'accord grille / forme fermée
+
+L'oracle tombe au niveau de l'arrondi : 1,07e-14 sur la moyenne, 1,02e-14 sur la variance, alors que la grille s'écarte de la forme fermée de 1,60e-07 et 1,48e-06. L'écart n'est donc pas partagé, et il n'appartient pas à la récursion du carnet 16 : l'oracle conditionne le gaussien joint, écrit directement depuis le modèle, sans récursion ni filtre. La récursion calcule bien la loi conditionnelle exacte de son modèle, autant qu'un flottant double permette de le dire.
+
+Le filtre sur grille est une méthode générale : il ne suppose ni linéarité ni gaussianité, seulement un état qu'on sait représenter par des points, et c'est ce qui lui permettra de suivre le capteur au carré de la section suivante, hors du domaine du filtre de Kalman. Cette généralité se paie ici : un domaine borné et une discrétisation laissent un résidu de 1,60e-07, sept ordres de grandeur au-dessus de ce que rend l'oracle.
+
+Les deux contrôles mesurent autre chose que cet accord. Le contrôle de convention, qui omet la variance $Q$ gagnée par la prédiction initiale, déplace la moyenne de 2,45e-03 : quatre ordres de grandeur au-dessus du résidu de la grille, et pourtant invisible sur un tracé dont les moyennes vont de $-0{,}21$ à $15{,}85$. Le contrôle positif de la dérive, en inversant son signe, produit un écart de 1,42 : la comparaison sait donc voir une rupture franche.
+
+Reste à savoir ce que mesure le résidu de 1,60e-07 : la résolution de la grille, ou ses bornes. La cellule suivante sépare les deux.
+",,,,,,,,6ac8635393504381,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-16b-Modeles-Bayesiens-Dynamiques-Python.ipynb,881bc973,code,fr,57ce4d7da21b5d17,"# --- Ce que mesure l'ecart grille / forme fermee : la resolution, ou les bornes ? ---
+def grille_kalman(basse, haute, nombre):
+    """"""Le meme filtrage sur grille, pour un domaine et une resolution donnes.""""""
+    pts = np.linspace(basse, haute, nombre)
+    transition = -0.5 * ((pts[:, None] - pts[None, :] - drift) ** 2) / process_var
+    vraisemblances = -0.5 * ((observations_kalman[:, None] - pts[None, :]) ** 2) / obs_var
+    initial = -0.5 * ((pts - observations_kalman[0]) ** 2) / (4 * obs_var)
+    lois = filtrer(initial, transition, vraisemblances, convention=""prediction"")
+    proba = np.exp(lois)
+    moyennes = proba @ pts
+    return proba, moyennes, proba @ pts**2 - moyennes**2
+
+
+variantes = {
+    ""reference [-10, 28], 1201 pts"": (-10.0, 28.0, 1201),
+    ""meme domaine, 601 pts"": (-10.0, 28.0, 601),
+    ""meme domaine, 2401 pts"": (-10.0, 28.0, 2401),
+    ""domaine elargi [-20, 38], 1201"": (-20.0, 38.0, 1201),
+}
+for etiquette, (basse, haute, nombre) in variantes.items():
+    proba, moyennes, variances = grille_kalman(basse, haute, nombre)
+    bords = max(p[:2].sum() + p[-2:].sum() for p in proba)
+    print(
+        f""  {etiquette:31s} moyenne {np.abs(moyennes - filt_mean).max():.2e}""
+        f"" | variance {np.abs(variances - filt_var).max():.2e} | masse aux bords {bords:.2e}""
+    )
+
+proba_reference, moyennes_reference, _ = grille_kalman(-10.0, 28.0, 1201)
+ecarts_reference = np.abs(moyennes_reference - filt_mean)
+print(f""  ecart de moyenne par pas, trois premiers        : {ecarts_reference[0]:.2e} {ecarts_reference[1]:.2e} {ecarts_reference[2]:.2e}"")
+print(f""  ecart de moyenne par pas, a partir du dixieme   : {ecarts_reference[9:].max():.2e}"")
+print(f""  instant du plus grand ecart                     : t={int(np.argmax(ecarts_reference))}"")
+",,,,,,,,57ce4d7da21b5d17,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-16b-Modeles-Bayesiens-Dynamiques-Python.ipynb,d927484e,markdown,fr,e1c7748b6fdf182b,"### Ce que l'écart grille / forme fermée mesure
+
+L'écart de la grille de référence — 1,60e-07 sur la moyenne, 1,48e-06 sur la variance — ne dit pas à lui seul d'où il vient. Deux causes sont possibles : la résolution, qui discrétise un état continu, et les bornes, qui tronquent la queue d'une loi large. Le tableau les sépare.
+
+Doubler la résolution (2401 points) laisse l'écart inchangé, à 1,63e-07, et le diviser par deux (601 points) le laisse à 1,52e-07. L'erreur de quadrature n'est donc pas en cause : le noyau de transition a un écart-type de 0,71 pour un pas de grille de 0,032, soit une vingtaine de points par écart-type. Élargir le domaine, en revanche, à résolution égale, fait tomber l'écart à 8,88e-15 sur la moyenne et 1,81e-13 sur la variance, c'est-à-dire au niveau de l'arrondi : à 1201 points, la somme de Riemann ne limitait donc pas le résultat.
+
+Les trois dernières lignes expliquent pourquoi : l'écart est concentré sur le premier pas (1,60e-07 à $t=0$, puis 2,30e-11 et 1,24e-11, et pas plus de 2,29e-14 à partir du dixième pas). Au premier pas, la loi initiale n'a pas encore été resserrée par les observations : son écart-type vaut 4 et son centre se place à 0,58, si bien que la borne basse $-10$ n'est qu'à 2,6 écarts-types. La troncature retire alors une masse réelle, et c'est elle, non la discrétisation, que mesure l'écart.
+
+La masse aux bords affichée, 1,86e-10, ne la voit presque pas : elle est calculée sur les lois filtrées, déjà resserrées par les observations, alors que la troncature a eu lieu pendant la prédiction de la loi initiale, encore large. Une sonde posée sur la loi finale ne remplace donc pas la variation du domaine.
+
+La leçon vaut au-delà de ce modèle : sur une grille, la résolution et les bornes sont deux réglages distincts, et seul le second déplace ici le résultat au-delà de l'arrondi. La section suivante applique ces deux contrôles à la grille non linéaire : elle affiche d'abord la masse aux bords de la grille de référence, puis fait varier la résolution et l'étendue.
+",,,,,,,,e1c7748b6fdf182b,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-16b-Modeles-Bayesiens-Dynamiques-Python.ipynb,841c917b,markdown,fr,99d5e341c03688b8,"## Au-delà du cas linéaire gaussien
+
+Considérons une dynamique $x_t=0{,}8x_{t-1}+\epsilon_t$, avec $\epsilon_t\sim\mathcal N(0,0{,}5^2)$, et un capteur non linéaire $y_t=x_t^2+\eta_t$, avec $\eta_t\sim\mathcal N(0,0{,}35^2)$. Le carré masque le signe de l'état : une observation positive peut être compatible avec deux régions séparées de l'espace d'état. Une seule moyenne et une seule variance ne décrivent pas nécessairement cette ambiguïté.
+
+Nous comparons ci-dessous un filtre particulaire bootstrap à une approximation indépendante sur grille. La grille est une référence numérique, pas une vérité exacte : sa résolution et ses bornes doivent être contrôlées. Les paramètres sont supposés connus ; on n'infère ici que les états.",,,,,,,,99d5e341c03688b8,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-16b-Modeles-Bayesiens-Dynamiques-Python.ipynb,1dcd5164,code,fr,e006a96dadb2a343,"# --- Cas non lineaire : simulation de la serie d'observations, et ancrage de l'environnement ---
+import sys
+import matplotlib
+import matplotlib.pyplot as plt
+import numpy as np
+import scipy
+from scipy.special import logsumexp
+
+# Les versions sont publiees avec le resultat : elles fixent le generateur aleatoire, les
+# fonctions de densite et le rendu des figures. Un ecart observe se rapporte a ces versions-la.
+print(f""Environnement : Python {sys.version_info.major}.{sys.version_info.minor}.{sys.version_info.micro}""
+      f"" | numpy {np.__version__} | scipy {scipy.__version__} | matplotlib {matplotlib.__version__}"")
+
+rng = np.random.default_rng(2026)
+T, a, q, r = 25, 0.8, 0.5, 0.35
+x = np.empty(T)
+x[0] = rng.normal()
+for t in range(1, T):
+    x[t] = a * x[t-1] + rng.normal(0, q)
+y = x**2 + rng.normal(0, r, T)
+print(f""Observations : {T} ; moyenne={y.mean():.3f} ; minimum={y.min():.3f}"")",,,,,,,,e006a96dadb2a343,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-16b-Modeles-Bayesiens-Dynamiques-Python.ipynb,26bde7fb,markdown,fr,d2c64a250139ddb7,"### Référence numérique : propagation sur grille
+
+Chaque colonne de la matrice de transition représente la loi de l'état suivant sachant un état précédent de la grille. Sur une grille finie, cette loi déborde du domaine : la masse qui sort de `[-4, 4]` doit donc être traitée d'une façon ou d'une autre, et le choix fait ici est de **renormaliser chaque colonne**, ce qui répartit cette masse sur toute la grille.
+
+La section précédente employait la convention inverse, celle du **noyau libre** : la matrice n'était pas renormalisée, et la constante manquante était absorbée par la mise à jour du filtre, si bien que la masse perdue disparaissait sans être répartie. Les deux conventions sont défendables ; la renormalisée a l'avantage de rendre la perte mesurable, et c'est ce que fait la cellule suivante.
+
+Cette perte se lit **avant** la renormalisation, et pour une raison mécanique : après elle, toute colonne somme à 1 par construction, donc le contrôle ne pourrait plus rien voir. Elle se calcule de deux façons indépendantes qui doivent concorder — la queue gaussienne analytique de chaque colonne, et la masse discrète effectivement portée par la matrice sur le bord du domaine.
+
+La vraisemblance incorpore ensuite chaque observation ; la normalisation donne la distribution filtrée.",,,,,,,,d2c64a250139ddb7,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-16b-Modeles-Bayesiens-Dynamiques-Python.ipynb,04851972,code,fr,7b36387bf7b36e8f,"# --- Reference numerique sur la grille : la troncature se mesure AVANT la renormalisation ---
+from scipy.stats import norm
+
+grid = np.linspace(-4, 4, 401)
+pas = grid[1] - grid[0]
+transition = np.exp(-0.5 * ((grid[:, None] - a * grid[None, :]) / q)**2)
+
+# Deficit analytique, colonne par colonne : la loi N(a * s, q^2) centree sur l'etat amont s
+# deborde [-4, 4] a gauche et a droite. Il est maximal aux colonnes de bord, ou le centre
+# 0,8 * 4 = 3,2 n'est plus qu'a 1,6 ecart-type de la borne haute.
+centres = a * grid
+deficit_troncature = norm.cdf((-4 - centres) / q) + 1 - norm.cdf((4 - centres) / q)
+colonne_bord = transition[:, -1].sum() * pas
+print(f""Deficit de troncature par colonne, avant renormalisation : max={deficit_troncature.max():.2e}""
+      f"" (etat amont {grid[int(np.argmax(deficit_troncature))]:+.2f}), median={np.median(deficit_troncature):.2e}"")
+print(f""Colonne de l'etat amont +4, masse discrete {colonne_bord:.3f} sur {q * np.sqrt(2 * np.pi):.3f}""
+      "" attendus : l'ecart est la masse tronquee"")
+
+transition /= transition.sum(axis=0, keepdims=True)
+
+# La loi initiale est une gaussienne centree tronquee a [-4, 4] : sa queue perdue se calcule seule.
+p = np.exp(-0.5 * grid**2)
+deficit_initial = 2 * (1 - norm.cdf(4))
+print(f""Deficit de troncature de la loi initiale : {deficit_initial:.2e}"")
+p /= p.sum()
+
+grid_mean, grid_second, distributions = [], [], []
+for t, observation in enumerate(y):
+    if t:
+        p = transition @ p
+    # Vraisemblance gaussienne de l'observation y_t = x_t^2 + bruit, puis normalisation.
+    logp = np.log(np.maximum(p, 1e-300)) - 0.5 * ((observation - grid**2) / r)**2
+    p = np.exp(logp - logsumexp(logp))
+    distributions.append(p.copy())
+    grid_mean.append(p @ grid)
+    grid_second.append(p @ (grid**2))
+grid_mean, grid_second = np.array(grid_mean), np.array(grid_second)
+
+# Sur les lois filtrees, la renormalisation a deja ramene la masse a 1 : ce chiffre doit etre nul,
+# c'est un controle de coherence de la boucle, pas une mesure de la troncature (cf. cellule precedente).
+print(f""Masse maximale aux quatre bords des lois filtrees : {max(p[:2].sum() + p[-2:].sum() for p in distributions):.2e}"")",,,,,,,,7b36387bf7b36e8f,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-16b-Modeles-Bayesiens-Dynamiques-Python.ipynb,c23ea82c,markdown,fr,65c9945bd104bbe1,"### Filtre particulaire bootstrap
+
+Les particules approchent la distribution filtrée par un ensemble pondéré. L'effectif effectif $1/\sum_i w_i^2$ mesure la concentration des poids : lorsqu'il devient faible, un rééchantillonnage multinomial limite la dégénérescence des poids, au prix d'une perte de diversité. Nous enregistrons les moments **avant** rééchantillonnage.",,,,,,,,65c9945bd104bbe1,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-16b-Modeles-Bayesiens-Dynamiques-Python.ipynb,ebf3c411,code,fr,bc697b91f7da8655,"# --- Filtre particulaire bootstrap : meme loi d'observation, particules ponderees ---
+n = 20000
+particles = rng.normal(size=n)
+weights = np.full(n, 1 / n)
+particle_mean, particle_second, effective_size = [], [], []
+for t, observation in enumerate(y):
+    if t:
+        particles = a * particles + rng.normal(0, q, n)
+    # Poids proportionnels a la vraisemblance : la particule qui explique mal l'observation est penalisee.
+    logw = np.log(np.maximum(weights, 1e-300)) - 0.5 * ((observation - particles**2) / r)**2
+    weights = np.exp(logw - logsumexp(logw))
+    # Les moments sont enregistres AVANT le reechantillonnage : ils portent les poids courants.
+    particle_mean.append(weights @ particles)
+    particle_second.append(weights @ (particles**2))
+    ess = 1 / np.sum(weights**2)
+    effective_size.append(ess)
+    if ess < n / 2:
+        particles = rng.choice(particles, size=n, p=weights)
+        weights.fill(1 / n)
+particle_mean, particle_second = np.array(particle_mean), np.array(particle_second)
+print(f""Écart moyen absolu des moyennes : {np.mean(np.abs(particle_mean-grid_mean)):.4f}"")
+print(f""Écart moyen absolu des moments d'ordre 2 : {np.mean(np.abs(particle_second-grid_second)):.4f}"")
+print(f""Effectif effectif minimal : {min(effective_size):.0f} / {n}"")",,,,,,,,bc697b91f7da8655,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-16b-Modeles-Bayesiens-Dynamiques-Python.ipynb,63567a09,markdown,fr,3828d4c4ad669b1c,"### Lire les résultats
+
+La symétrie du modèle implique que la moyenne filtrée théorique est nulle : elle est donc peu informative sur la magnitude de l'état. Le moment d'ordre deux et la distribution complète apportent un contrôle complémentaire. La trajectoire simulée sert ici de repère connu, non de résultat observable en situation réelle.",,,,,,,,3828d4c4ad669b1c,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-16b-Modeles-Bayesiens-Dynamiques-Python.ipynb,7087c7ea,code,fr,058efd09b72e16b2,"# --- Figure : le moment d'ordre 2 filtre (grille et particules), puis la loi au temps de la plus grande observation ---
+fig, axes = plt.subplots(1, 2, figsize=(12, 4))
+axes[0].plot(x**2, label=""État simulé au carré"", alpha=.6)
+axes[0].plot(grid_second, label=""Grille : E[x² | observations]"")
+axes[0].plot(particle_second, '--', label=""Particules : E[x² | observations]"")
+axes[0].set_xlabel(""Temps"")
+axes[0].legend()
+t_star = int(np.argmax(y))
+axes[1].plot(grid, distributions[t_star])
+axes[1].set(xlabel=""État"", ylabel=""Masse par point"", title=f""Filtrage sur grille, t={t_star}"")
+plt.tight_layout()
+plt.show()",,,,,,,,058efd09b72e16b2,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-16b-Modeles-Bayesiens-Dynamiques-Python.ipynb,4e9fecde,markdown,fr,ac3a90dd2c4835f0,"### Contrôle de la référence sur grille
+
+La normalisation d'une grille tronquée masque la perte de masse : elle en remet le total à 1, et la matrice comme les lois filtrées somment alors à 1 par construction. Un contrôle posé sur les lois filtrées ne peut donc pas voir la troncature — la masse aux quatre bords y vaut zéro, et c'est attendu. C'est pourquoi la cellule de la section précédente mesure le déficit **avant** renormalisation, colonne par colonne, et le confronte à la queue gaussienne analytique.
+
+Restent deux réglages qui, eux, déplacent réellement le résultat : la résolution et l'étendue de la grille. Nous recalculons donc les moments filtrés en changeant l'une puis l'autre. Un faible écart est un contrôle empirique pour ces observations, pas une preuve générale de convergence.",,,,,,,,ac3a90dd2c4835f0,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-16b-Modeles-Bayesiens-Dynamiques-Python.ipynb,0d9aff6f,code,fr,f1fca08ca9275c62,"# --- Controle de la reference sur grille : changer la resolution, puis l'etendue ---
+def moments_sur_grille(borne, nombre_points):
+    """"""Les memes moments filtres, pour une etendue et une resolution donnees.""""""
+    points = np.linspace(-borne, borne, nombre_points)
+    matrice = np.exp(-0.5 * ((points[:, None] - a * points[None, :]) / q)**2)
+    matrice /= matrice.sum(axis=0, keepdims=True)
+    masse = np.exp(-0.5 * points**2)
+    masse /= masse.sum()
+    moments = []
+    for t, observation in enumerate(y):
+        if t:
+            masse = matrice @ masse
+        log_masse = np.log(np.maximum(masse, 1e-300)) - 0.5 * ((observation - points**2) / r)**2
+        masse = np.exp(log_masse - logsumexp(log_masse))
+        moments.append(masse @ points**2)
+    return np.array(moments)
+
+# Deux variantes : meme etendue au pas moitie, puis etendue elargie au meme pas (0,02) que la reference.
+for borne, points in [(4, 801), (5, 501)]:
+    difference = np.max(np.abs(moments_sur_grille(borne, points) - grid_second))
+    print(f""Grille [-{borne}, {borne}], {points} points : écart maximal de E[x²] = {difference:.6g}"")",,,,,,,,f1fca08ca9275c62,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-16b-Modeles-Bayesiens-Dynamiques-Python.ipynb,b0d18482,markdown,fr,68affc4c4cbfae06,"### Variabilité de Monte-Carlo
+
+Une seule réalisation particulaire ne mesure pas sa variabilité. Nous répétons le filtrage avec quatre générateurs indépendants sur les mêmes observations. Ces répétitions isolent l'aléa de l'algorithme ; elles ne quantifient ni l'incertitude sur les paramètres, ici supposés connus, ni la variabilité entre jeux de données.
+
+L'écart-type affiché en fin de cellule n'est pas l'erreur d'une graine : c'est, pris sur les 25 instants, le plus grand écart-type entre les quatre estimations. Il se lit avec deux autres nombres, que la cellule donne au même instant — l'erreur moyenne d'une graine, et l'effectif effectif le plus faible parmi les quatre. Sans eux, un maximum sur 25 instants passe pour l'erreur typique d'une répétition, alors qu'une erreur moyenne par graine vaut quelques millièmes.
+
+Ici, le maximum de dispersion et l'effectif le plus faible tombent sur le même instant : à $t=2$, l'écart-type entre graines vaut 0,0252 quand l'erreur moyenne d'une graine y vaut déjà 0,0231, pour un effectif effectif de 141 particules sur 5000. La dispersion n'est donc pas un accident isolé sur un instant tranquille : c'est l'instant où les poids se concentrent sur le plus petit nombre de particules, et les deux nombres se lisent ensemble. La dernière ligne de la cellule situe cet instant pour que le lecteur puisse refaire la lecture sur une autre exécution.",,,,,,,,68affc4c4cbfae06,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-16b-Modeles-Bayesiens-Dynamiques-Python.ipynb,dab31f98,code,fr,df52a1d3473716cb,"# --- Variabilite de Monte-Carlo : quatre graines sur la meme serie, et l'instant qui porte le maximum ---
+def second_moment_particulaire(graine, nombre_particules=5000):
+    """"""E[x_t^2 | y_{1:t}] par filtre particulaire bootstrap, pour une graine donnee.
+
+    Renvoie les moments enregistres avant reechantillonnage, et l'effectif effectif de chaque pas.
+    """"""
+    generateur = np.random.default_rng(graine)
+    particules = generateur.normal(size=nombre_particules)
+    poids = np.full(nombre_particules, 1 / nombre_particules)
+    moments, effectifs = [], []
+    for t, observation in enumerate(y):
+        if t:
+            particules = a * particules + generateur.normal(0, q, nombre_particules)
+        # Poids proportionnels a la vraisemblance de l'observation courante.
+        log_poids = np.log(np.maximum(poids, 1e-300)) - 0.5 * ((observation - particules**2) / r)**2
+        poids = np.exp(log_poids - logsumexp(log_poids))
+        moments.append(poids @ particules**2)
+        effectif = 1 / np.sum(poids**2)
+        effectifs.append(effectif)
+        # Reechantillonnage multinomial des que la moitie des particules est perdue.
+        if effectif < nombre_particules / 2:
+            particules = generateur.choice(particules, size=nombre_particules, p=poids)
+            poids.fill(1 / nombre_particules)
+    return np.array(moments), np.array(effectifs)
+
+
+graines = (0, 1, 7, 42)
+resultats = [second_moment_particulaire(graine) for graine in graines]
+repetitions = np.stack([moments for moments, _ in resultats])
+effectifs = np.stack([effectif for _, effectif in resultats])
+
+for graine, estimation in zip(graines, repetitions):
+    print(f""Graine {graine} : écart moyen absolu de E[x²] = {np.mean(np.abs(estimation - grid_second)):.4f}"")
+
+# Le maximum ci-dessous porte sur les 25 instants : c'est la dispersion la plus grande observee
+# a un instant donne, pas l'erreur typique d'une graine. Les deux lignes suivantes donnent de quoi
+# le lire : l'erreur moyenne d'une graine au meme instant, puis l'instant ou l'effectif s'effondre.
+ecarts_types = repetitions.std(axis=0, ddof=1)
+erreurs_moyennes = np.mean(np.abs(repetitions - grid_second), axis=0)
+effectifs_min = effectifs.min(axis=0)
+instant_max = int(np.argmax(ecarts_types))
+instant_ess = int(np.argmin(effectifs_min))
+print(f""Écart-type maximal entre les quatre estimations : {ecarts_types.max():.4f} (instant t={instant_max})"")
+print(f""  au meme instant : erreur moyenne d'une graine {erreurs_moyennes[instant_max]:.4f},""
+      f"" effectif effectif minimal {effectifs_min[instant_max]:.0f} / 5000"")
+print(f""  instant d'effectif effectif le plus faible : t={instant_ess},""
+      f"" effectif {effectifs_min[instant_ess]:.0f} / 5000, ecart-type {ecarts_types[instant_ess]:.4f}"")",,,,,,,,df52a1d3473716cb,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-16b-Modeles-Bayesiens-Dynamiques-Python.ipynb,aec927c0,markdown,fr,9d2f3f58d7d0439f,"## Exercices
+
+### Exercice 1 — Choisir un capteur
+
+Expliquez quel changement de capteur permettrait de distinguer les signes de l'état. Proposez une loi d'observation et indiquez quelles hypothèses permettraient d'utiliser un filtre de Kalman exact. Laissez la variable à `None` tant que votre réponse n'est pas rédigée.",,,,,,,,9d2f3f58d7d0439f,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-16b-Modeles-Bayesiens-Dynamiques-Python.ipynb,c422d9af,code,fr,bbacb3de55d84cbf,"reponse_capteur = None  # TODO étudiant : décrire le capteur et ses hypothèses
+print(""Exercice 1 à compléter"" if reponse_capteur is None else reponse_capteur)",,,,,,,,bbacb3de55d84cbf,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-16b-Modeles-Bayesiens-Dynamiques-Python.ipynb,61b3c310,markdown,fr,18f9c77caa5189ae,"### Exercice 2 — Diagnostiquer le filtre
+
+Repérez les instants où l'effectif effectif descend sous la moitié du nombre de particules. Expliquez ce que le rééchantillonnage résout et ce qu'il ne résout pas. Comparez ensuite les résultats pour plusieurs graines, sans conclure à partir d'un seul tirage.",,,,,,,,18f9c77caa5189ae,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-16b-Modeles-Bayesiens-Dynamiques-Python.ipynb,3097c2a1,code,fr,9d7f8ec107fdb1e3,"# Indice : `effective_size` contient un effectif par instant, dans le meme ordre que `y` ;
+# la condition de l'enonce porte sur la moitie de `n`, et `np.flatnonzero` rend les indices.
+instants_degeneres = None  # TODO étudiant : exploiter effective_size et n
+print(""Exercice 2 à compléter"" if instants_degeneres is None else instants_degeneres)",,,,,,,,9d7f8ec107fdb1e3,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-16b-Modeles-Bayesiens-Dynamiques-Python.ipynb,5fa0409a,markdown,fr,6158a56ea125ca53,"### Exercice 3 — Filtrer ou lisser ?
+
+Dans le carnet [PyMC-13](PyMC-13-Sequences.ipynb), identifiez les sorties de `forward_backward` correspondant au filtrage et au lissage. Décrivez quelles observations chacune utilise à l'instant $t$ et pourquoi un lissage ne peut pas être employé tel quel en temps réel. Proposez un protocole de comparaison sans fuite d'information future.",,,,,,,,6158a56ea125ca53,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-16b-Modeles-Bayesiens-Dynamiques-Python.ipynb,25744e24,code,fr,59cd4a3fac0a540a,"protocole_comparaison = None  # TODO étudiant : préciser les informations disponibles à t
+print(""Exercice 3 à compléter"" if protocole_comparaison is None else protocole_comparaison)",,,,,,,,59cd4a3fac0a540a,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-16b-Modeles-Bayesiens-Dynamiques-Python.ipynb,e89779d2,markdown,fr,20ce782b847ef4c7,"## À retenir
+
+Un modèle dynamique sépare la transition de l'état caché et le mécanisme d'observation. Le HMM représente une loi sur des états discrets ; le filtre de Kalman exploite la structure linéaire gaussienne pour représenter exactement la loi filtrée par sa moyenne et sa variance. Un filtre particulaire représente une distribution plus générale par un ensemble pondéré de points, au prix d'une approximation aléatoire.
+
+Dans l'expérience non linéaire, la grille et les répétitions du filtre sont des contrôles complémentaires : elles ne constituent ni une preuve d'exactitude de la grille, ni une garantie de convergence pour tous les modèles. Le filtrage n'utilise que les observations disponibles ; le lissage utilise aussi des observations futures.
+
+## Vérifiez votre compréhension
+
+Pourquoi la moyenne filtrée seule peut-elle masquer l'ambiguïté de signe du capteur au carré ?
+
+<details><summary>Éléments de réponse</summary>
+
+Des états positifs et négatifs peuvent produire des observations semblables. Une distribution symétrique peut avoir une moyenne proche de zéro même lorsque sa masse se concentre loin de zéro, de part et d'autre de celui-ci.
+
+</details>
+
+## Pour aller plus loin
+
+Revenez au [HMM et à son lissage](PyMC-13-Sequences.ipynb), puis au [filtre de Kalman](PyMC-16-Kalman-Filter.ipynb) et à ses exercices de sensibilité et de lissage.",,,,,,,,20ce782b847ef4c7,,,,,,,,,,,,,,,

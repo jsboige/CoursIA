@@ -340,7 +340,7 @@ def main(argv=None) -> int:
     # chemin relatif repo pour git show (depuis la racine du repo)
     try:
         rel = subprocess.run(
-            ["git", "ls-files", "--full-name", "--", str(nb_path)],
+            ["git", "-c", "core.quotePath=false", "ls-files", "--full-name", "--", str(nb_path)],
             capture_output=True, text=True, encoding="utf-8", errors="replace", check=True,
         ).stdout.strip()
     except subprocess.CalledProcessError:

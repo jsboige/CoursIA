@@ -98,7 +98,8 @@ variable {C : Type u} [Category.{v} C]
 /-- Bridge construction: given a family of objects U : ι → C and a
     presheaf P : Cᵒᵖ ⥤ A (in a preadditive category with products),
     this is the degree-n part of the Čech complex of P with respect
-    to U, as an object of A. -/
+    to U, as an object of A.
+    *Stacks correspondence* — covered : `CechDerivedEffaceability/EffaceabilityInput.lean:78` (`cechComplexFunctor`); `CechDegreeZero/Evaluation.lean:70` (`cechCx`). Stacks designates the Cech complex as **the value of the functor** `cechComplexFunctor` (not as an object built apart). Our version adds the bridge and the lake's notation. -/
 noncomputable def cechComplexObj
     {A : Type u'} [Category.{v'} A] [HasProducts.{w} A] [Preadditive A]
     [HasFiniteProducts C] {ι : Type w} (U : ι → C)
@@ -106,7 +107,8 @@ noncomputable def cechComplexObj
   ((CategoryTheory.cechComplexFunctor U).obj P).X n
 
 /-- Type bridge: the Čech complex functor sends a presheaf
-    P : Cᵒᵖ ⥤ A to a cochain complex indexed by ℕ. -/
+    P : Cᵒᵖ ⥤ A to a cochain complex indexed by ℕ.
+    *Stacks correspondence* — covered : `CechDerivedEffaceability/GodementAtFourUniverses.lean:43` (`cechComplexFunctor`). Stacks **identifies** its Cech complex with Mathlib's functor; the bridge is therefore a reference, not a construction. -/
 noncomputable def cechComplexFunctor_type
     {A : Type u'} [Category.{v'} A] [HasProducts.{w} A] [Preadditive A]
     [HasFiniteProducts C] {ι : Type w} (U : ι → C) :
@@ -119,7 +121,8 @@ noncomputable def cechComplexFunctor_type
     `FormalCoproduct C`, it sends a presheaf `P : Cᵒᵖ ⥤ A` to the
     cosimplicial object of evaluations of `P` on the parts of `E`.
     This is the first step of the Čech construction (the cosimplicial
-    object, before the alternating complex is applied). -/
+    object, before the alternating complex is applied).
+    *Stacks correspondence* — covered : `Cech/DegreeZeroAndTheSheafCondition.lean:239` (`FormalCoproduct.cosimplicialObjectFunctor`); `:237` (`cech_d01`). Stacks uses literally `FormalCoproduct.cosimplicialObjectFunctor (FormalCoproduct.mk _ U).cech`, and identifies the Cech differential with the alternating coface difference (`cech_d01`) — that is, with the first step of the Cech construction, the one this bridge exposes. -/
 noncomputable def cosimplicialObjectFunctor_type
     {A : Type u'} [Category.{v'} A] [HasProducts.{w} A]
     (E : SimplicialObject (FormalCoproduct.{w} C)) :
@@ -132,7 +135,8 @@ noncomputable def cosimplicialObjectFunctor_type
     the cochain complex whose degree-n part is the evaluation of `P`
     on `E _⦋n⦌`. It is the composite of the cosimplicial-object
     functor with the alternating coface map complex (preadditive
-    category required). -/
+    category required).
+    *Stacks correspondence* — absent : no occurrence of `cochainComplexFunctor` in the Stacks files that were read; `Cech/DegreeZeroAndTheSheafCondition.lean:243` (`AlgebraicTopology.AlternatingCofaceMapComplex`) — **another route**. Stacks goes straight through `AlgebraicTopology.AlternatingCofaceMapComplex`: it does not name the **second** step (the cochain complex) that this bridge exposes. The statement is **declared absent** in Stacks, and we keep it. -/
 noncomputable def cochainComplexFunctor_type
     {A : Type u'} [Category.{v'} A] [HasProducts.{w} A] [Preadditive A]
     (E : SimplicialObject (FormalCoproduct.{w} C)) :
@@ -163,7 +167,8 @@ section Degrees
     family `U`, that is, the product indexed by ι of `P.obj (op (U i))`" is
     **Mathlib's definition** (`CategoryTheory.cechComplexFunctor`), not a
     conclusion of this statement. Cf. the "Stacks correspondence" section of
-    the module. -/
+    the module.
+    *Stacks correspondence* — partial : `CechDegreeZero/Augmentation.lean:126` (`existsUnique_augHomologyMap`). Stacks establishes the **substance** as a result in its own right: the unique isomorphism from the sections over the terminal object to degree-zero Cech homology, compatible with the canonical monomorphism. Here the statement is an `rfl`, which says only the definition of `cechComplexObj`: the docstring has been aligned with what the statement proves (see “Scope of the statement”). -/
 theorem cechComplexObj_zero_eq_pullback (U : ι → C) (P : Cᵒᵖ ⥤ A) :
     cechComplexObj U P 0 = ((CategoryTheory.cechComplexFunctor U).obj P).X 0 := rfl
 
@@ -178,7 +183,8 @@ theorem cechComplexObj_zero_eq_pullback (U : ι → C) (P : Cᵒᵖ ⥤ A) :
     finite products of the `U (i a)`" is **Mathlib's definition**, not a
     conclusion of this statement; the name `…_eq_pi` announces that product,
     which the statement does not prove. Cf. the "Stacks correspondence"
-    section of the module. -/
+    section of the module.
+    *Stacks correspondence* — partial : `CechDegreeZero/Augmentation.lean:126` (`existsUnique_augHomologyMap`) — same route, degree `n+1`. Same situation at degree `n+1`: `rfl`, hence a mere unfolding; the description of the product indexed by `Fin (n+2) → ι` is Mathlib's definition. Stacks does not state the equality at that degree. The docstring is aligned in the same way. -/
 theorem cechComplexObj_succ_eq_pi (U : ι → C) (P : Cᵒᵖ ⥤ A) (n : ℕ) :
     cechComplexObj U P (n + 1) = ((CategoryTheory.cechComplexFunctor U).obj P).X (n + 1) := rfl
 
@@ -190,7 +196,8 @@ section Naturality
     preserves the identity. For any presheaf `P : Cᵒᵖ ⥤ A`,
     `(cechComplexFunctor U).map (𝟙 P) = 𝟙 ((cechComplexFunctor U).obj P)`.
     Proof by direct application of the structure field `Functor.map_id`
-    of `CategoryTheory.cechComplexFunctor`. -/
+    of `CategoryTheory.cechComplexFunctor`.
+    *Stacks correspondence* — covered : `CechDerivedEffaceability/GodementAtFourUniverses.lean:43` (`cechComplexFunctor`). Stacks identifies its complex **with Mathlib's functor**: the naturality of the identity is therefore structural on both sides and needs no dedicated statement. Ours states the identity explicitly. -/
 theorem cechComplexFunctor_map_id (U : ι → C) (P : Cᵒᵖ ⥤ A) :
     (CategoryTheory.cechComplexFunctor U).map (𝟙 P) =
       𝟙 ((CategoryTheory.cechComplexFunctor U).obj P) :=
@@ -202,7 +209,8 @@ theorem cechComplexFunctor_map_id (U : ι → C) (P : Cᵒᵖ ⥤ A) :
     `(cechComplexFunctor U).map (f ≫ g) =
       (cechComplexFunctor U).map f ≫ (cechComplexFunctor U).map g`.
     Proof by direct application of the structure field `Functor.map_comp`
-    of `CategoryTheory.cechComplexFunctor`. -/
+    of `CategoryTheory.cechComplexFunctor`.
+    *Stacks correspondence* — covered : `CechDerivedEffaceability/GodementAtFourUniverses.lean:43` (`cechComplexFunctor`). Same situation for composition, which is a property of the functor itself. -/
 theorem cechComplexFunctor_map_comp (U : ι → C) {P Q R : Cᵒᵖ ⥤ A}
     (f : P ⟶ Q) (g : Q ⟶ R) :
     (CategoryTheory.cechComplexFunctor U).map (f ≫ g) =

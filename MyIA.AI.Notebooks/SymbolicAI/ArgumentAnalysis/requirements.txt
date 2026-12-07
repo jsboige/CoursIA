@@ -5,7 +5,14 @@
 # Requires: Java JRE 11+ (for Tweety), OpenAI or Azure API key.
 
 # AI/Agents
-semantic-kernel>=1.0          # Microsoft Semantic Kernel (agents, chat)
+# Plancher 1.47.0 (#30552) : la version resolue par le lock de l'image
+# d'apprentissage (docker-configurations/notebook-runner/
+# requirements-learning.lock.txt). En dessous, sous Python 3.14, le
+# decorateur `@kernel_function` recursif dans `param.__origin__` puis itere
+# `param.__args__` sur un descripteur de slot : `TypeError: 'member_descriptor'
+# object is not iterable` a l'import du plugin de fallacies (mesure du
+# 05/12 : 3.14.3 + 1.44.1 -> 6 echecs ; meme interpreteur + 1.47.0 -> OK).
+semantic-kernel>=1.47.0       # Microsoft Semantic Kernel (agents, chat)
 openai>=1.0                   # OpenAI API client
 
 # Java bridge (for Tweety integration)

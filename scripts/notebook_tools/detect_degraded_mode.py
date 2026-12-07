@@ -259,10 +259,22 @@ def scan_notebook(nb_path: Path, base_ref: str, head_ref: str | None = None) -> 
         return {"notebook": str(nb_path), "error": f"base_ref {base_ref} introuvable (ref git invalide)"}
 
     if not _path_exists_at_ref(nb_path, base_ref):
+        # La branche « carnet nouveau » honore le MEME contrat de cles que
+        # la branche normale : l'affichage texte (et les consommateurs de
+        # `--json`) lisent les quatre compteurs de confession et de volume.
+        # Les omettre faisait un KeyError sur le replay local (#30598).
+        head_confessions = extract_confessions(nb_head)
         return {
             "notebook": str(nb_path), "base_ref": base_ref, "head_ref": head_label,
             "new_file": True, "findings": [],
-            "stats": {"findings_count": 0},
+            "stats": {
+                "findings_count": 0,
+                # A la base, le carnet n'existe pas : aucune confession, 0 octet.
+                "base_confessions_total": 0,
+                "head_confessions_total": len(head_confessions),
+                "notebook_output_bytes_base": 0,
+                "notebook_output_bytes_head": _notebook_output_bytes(nb_head),
+            },
         }
 
     nb_base = _read_notebook_at_ref(nb_path, base_ref)
@@ -358,11 +370,12 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"ERROR {r['notebook']}: {r['error']}", file=sys.stderr)
                 continue
             tag = "NEW FILE (exempt)" if r.get("new_file") else "OK"
-            print(f"{r['notebook']}: {r['stats']['findings_count']} nouvelle(s) confession(s) "
-                  f"[heritees base={r['stats']['base_confessions_total']} "
-                  f"head={r['stats']['head_confessions_total']}] "
-                  f"[volume {r['stats']['notebook_output_bytes_base']} -> "
-                  f"{r['stats']['notebook_output_bytes_head']} o] {tag}")
+            st = r.get("stats", {})
+            print(f"{r['notebook']}: {st.get('findings_count', 0)} nouvelle(s) confession(s) "
+                  f"[heritees base={st.get('base_confessions_total', 0)} "
+                  f"head={st.get('head_confessions_total', 0)}] "
+                  f"[volume {st.get('notebook_output_bytes_base', 0)} -> "
+                  f"{st.get('notebook_output_bytes_head', 0)} o] {tag}")
             for f in r["findings"]:
                 bb = f["cell_output_bytes_base"]
                 bb_s = f"{bb}" if bb is not None else "?"

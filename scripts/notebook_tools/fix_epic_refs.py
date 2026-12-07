@@ -31,17 +31,28 @@ Ce qui n'est PAS touche
 - les carnets dont l'en-tete ne cite **aucune** EPIC : ils ne sont pas
   candidates.
 
-Invariant de round-trip
------------------------
-Le fichier est reecrit en ``json.dumps(nb, ensure_ascii=False, indent=1)`` (+ la
-convention de fin de ligne du fichier d'origine). Le script **refuse d'ecrire**
-si le round-trip d'un carnet **non modifie** n'est pas byte-identique a
-l'octet : un carnet non canonique ne doit pas subir de churn.
+Ecriture canonique
+------------------
+Le fichier est reecrit par le writer canonique partage avec les autres organes
+de ``scripts/notebook_tools/`` : ``write_notebook`` (``notebook_helpers``),
+c'est-a-dire ``json.dumps(nb, ensure_ascii=False, indent=1)`` + fin de ligne
+LF. Un carnet dont le round-trip n'est pas byte-identique (carnet **non
+canonique**) n'est plus **refuse** : il est **normalise** au passage par ce
+writer.
+
+Lisite et perimetre de lecture
+------------------------------
+- Le scan lit par defaut **uniquement les carnets suivis par git**
+  (``git ls-files``) ; ``--include-untracked`` ouvre la lecture au disque.
+- Un carnet **illisible** (JSON invalide, encodage non UTF-8) ne fait plus
+  **avorter** la fournee : il est signale en une ligne, ignore, et compte dans
+  un compteur de fin de scan.
 
 Usage
 -----
     python scripts/notebook_tools/fix_epic_refs.py --scan  <notebook|dir>
     python scripts/notebook_tools/fix_epic_refs.py --apply <notebook|dir>
+    python scripts/notebook_tools/fix_epic_refs.py --scan --include-untracked <dir>
 
 ``--scan`` mesure (classe de defaut) et n'ecrit rien ; ``--apply`` repare.
 """
@@ -50,8 +61,11 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import subprocess
 import sys
 from pathlib import Path
+
+from notebook_helpers import write_notebook
 
 # La clause de coordination retiree de l'en-tete.
 #
@@ -205,9 +219,38 @@ FOOTER_TEMPLATE = "> Carnet issu de l'EPIC #{ref}."
 FOOTER_SEPARATOR = "***"
 
 
-def _iter_notebooks(target: Path):
+def _tracked_notebooks(target: Path) -> set[Path]:
+    """Les ``.ipynb`` suivis par git sous ``target`` (defaut du scan).
+
+    Le scan lit par defaut **uniquement** les carnets suivis par git
+    (``git ls-files``) : un carnet ephemere non suivi (un export Lean en
+    cours, un brouillon) peut etre invalide, et il ne doit plus faire
+    avorter la fournee. Un chemin absolu hors depot renvoie l'ensemble
+    vide (le scan n'y trouve rien a suivre), ce qui est le comportement
+    attendu.
+    """
+    res = subprocess.run(
+        ["git", "ls-files", "-z", "--", str(target)],
+        capture_output=True, text=True, encoding="utf-8", errors="replace",
+    )
+    if res.returncode != 0:
+        return set()
+    return {Path(p) for p in res.stdout.split("\0") if p.endswith(".ipynb")}
+
+
+def _iter_notebooks(target: Path, tracked: set[Path] | None = None):
+    """Parcourt les carnets a traiter.
+
+    ``tracked`` borne la lecture aux carnets suivis par git (defaut du scan
+    sur un repertoire) ; ``None`` lit tout ce qui est sur disque (flag
+    ``--include-untracked``). Un fichier nomme explicitement est toujours
+    lu, meme non suivi : c'est un choix explicite, et la garde de lecture
+    (``_plan``) protege contre un JSON invalide.
+    """
     if target.is_dir():
-        yield from sorted(target.rglob("*.ipynb"))
+        for p in sorted(target.rglob("*.ipynb")):
+            if tracked is None or p in tracked:
+                yield p
     elif target.suffix == ".ipynb":
         yield target
     else:
@@ -306,15 +349,51 @@ def _clean_seam(text: str, pos: int) -> tuple[str, int]:
     return text, pos
 
 
+def _clean_line_residue(text: str, pos: int) -> tuple[str, int]:
+    """Supprime la ligne de la coupe si le retrait la laisse a la ponctuation.
+
+    Le nettoyage de ``_clean_seam`` est **local** (deux caracteres de part
+    et d'autre de la coupe) : il ne voit pas le cas ou le retrait d'une
+    clause reduit une **ligne entiere** a un residu de ponctuation (``(``,
+    ``,``, ``--``, ``;``) ou a la vide. Cette ligne ne porte plus
+    d'information pedagogique : elle est supprimee (avec son saut de
+    ligne), au lieu de declencher le refus « residu de ponctuation ».
+
+    Le test est **strict** : la ligne ne doit contenir AUCUN caractere
+    alphanumerique. Une ligne qui garde un mot (une phrase tronquee par le
+    retrait) n'est **pas** touchee et reste soumise aux controles de residu
+    qui suivent -- donc refusee au triage manuel. C'est ce qui fait de ce
+    nettoyage un ajout strictement borne : il ne change le comportement que
+    sur les lignes sans alphanumerique, et laisse intact tous les refus
+    existants (postconditions, ``SEAM_RESIDUE_RE``, ``SEAM_BAD_PAIRS``).
+    """
+    for _ in range(3):
+        line_start = text.rfind("\n", 0, pos) + 1
+        line_end = text.find("\n", pos)
+        if line_end == -1:
+            line_end = len(text)
+        line = text[line_start:line_end]
+        if re.search(r"[A-Za-z0-9]", line):
+            break  # la ligne garde du contenu : on ne la supprime pas
+        if line_end < len(text):
+            text = text[:line_start] + text[line_end + 1:]
+        else:
+            text = text[:line_start]
+        pos = line_start
+    return text, pos
+
+
 def _strip_clause(text: str) -> tuple[str, list[str]] | None:
     """Retire la clause de coordination d'un fragment de source.
 
     Renvoie ``(nouveau fragment, numeros d'EPIC retires)`` ou ``None`` si le
     fragment ne contient aucune clause. Le retrait est **chirurgical** : seuls
     les spans de la clause sont effaces, plus les trois residus mecaniques de
-    la couture (voir ``_clean_seam``). Si le retrait laisse un residu de
-    ponctuation, la fonction **refuse** plutot que de retoucher le fragment --
-    l'appelant ecrit alors la correction a la main.
+    la couture (voir ``_clean_seam``). Si le retrait reduit une **ligne** a un
+    residu de ponctuation, ``_clean_line_residue`` supprime cette ligne. Si le
+    retrait laisse un residu de ponctuation **sur une ligne qui garde un mot**,
+    la fonction **refuse** plutot que de retoucher le fragment -- l'appelant
+    ecrit alors la correction a la main.
     """
     matches = list(EPIC_CLAUSE_RE.finditer(text))
     if not matches:
@@ -330,6 +409,7 @@ def _strip_clause(text: str) -> tuple[str, list[str]] | None:
         new = new[:start] + new[end:]
         offset += original_end - original_start
         new, start = _clean_seam(new, start)
+        new, start = _clean_line_residue(new, start)
         if start > 0 and start < len(new) and new[start - 1] == "(" and new[start] == ")":
             raise ValueError("parenthese vide apres retrait -- ecriture refusee")
         window = new[max(0, start - SEAM_WINDOW): start + SEAM_WINDOW]
@@ -411,25 +491,48 @@ def _plan(path: Path) -> dict:
     carnet compte « repariable » par le scan mais refuse a l'ecriture). Les
     deux formes mesurees de cette derive :
 
-    - un carnet **non canonique** (round-trip non byte-identique) : le scan
-      voyait la reference et n'enregistrait aucun refus, l'application
-      repondait « round-trip non byte-identique » ;
     - une reference **citee mais non retirable** (reference a cheval sur deux
       elements de la source) : le scan la voyait, l'application repondait
       « aucune reference d'EPIC en en-tete ».
 
+    (Le troisieme cas historique -- le carnet **non canonique**, round-trip
+    non byte-identique, que l'application refusait d'ecrire -- n'est plus un
+    refus : l'ecrit passe par le writer canonique ``write_notebook`` qui
+    normalise le carnet. ``canonical`` reste mesure et rendu a titre
+    d'information.)
+
     L'ordre des controles est donc fixe, et le motif de refus est rendu tel
     quel par les deux portes :
 
-    1. pas de cellule markdown d'en-tete -> rien a citer ;
-    2. round-trip non byte-identique -> carnet non canonique, refuse ;
+    1. le carnet est illisible (JSON invalide) -> signale et ignore, non refus ;
+    2. pas de cellule markdown d'en-tete -> rien a citer ;
     3. le retrait echoue (residu de ponctuation, parenthese desequilibree) ;
     4. une reference est citee mais aucune clause n'est retirable ;
     5. pas de cellule markdown distincte, apres le dernier code, pour le pied ;
     6. la note de pied est deja presente.
     """
     raw = path.read_bytes()
-    nb = json.loads(raw.decode("utf-8"))
+    try:
+        nb = json.loads(raw.decode("utf-8"))
+    except (json.JSONDecodeError, UnicodeDecodeError) as exc:
+        # Un carnet illisible (JSON invalide, encodage non UTF-8) ne doit plus
+        # faire avorter la fournee : il est signale en une ligne et ignore, et
+        # le compteur de fin de scan le rend visible.
+        return {
+            "path": path,
+            "nb": None,
+            "cells": [],
+            "header_index": None,
+            "canonical": False,
+            "trailing_newline": False,
+            "refs": [],
+            "removable": [],
+            "refused": None,
+            "new_header": None,
+            "footer_index": None,
+            "footer": None,
+            "unreadable": f"JSON illisible : {exc}",
+        }
     cells = nb.get("cells", [])
     hidx = _header_index(cells)
     trailing = raw.endswith(b"\n")
@@ -450,15 +553,15 @@ def _plan(path: Path) -> dict:
     if hidx is None:
         plan["refused"] = "sans cellule markdown d'en-tete"
         return plan
+    # ``canonical`` reste mesure et rendu (``analyse``) : il signale un carnet
+    # dont l'ecrit differait du format canonique. Ce n'est plus un motif de
+    # refus -- l'ecrit passe par le writer canonique ``write_notebook``
+    # (``notebook_helpers``), qui normalise le carnet au passage.
     plan["canonical"] = _serialise(nb, trailing) == raw
     header_text = _source_text(cells[hidx])
     plan["refs"] = [a or b for a, b in re.findall(
         r"EPIC\s*#(\d+)|EPIC\s*\[#(\d+)\]", header_text, re.IGNORECASE
     )]
-    if not plan["canonical"]:
-        plan["refused"] = ("round-trip non byte-identique (carnet non canonique) "
-                           "-- ecriture refusee")
-        return plan
     try:
         result = _rewrite_source(cells[hidx].get("source"))
     except ValueError as exc:
@@ -510,11 +613,15 @@ def analyse(path: Path) -> dict:
     }
     if plan["new_header"] is not None:
         info["new_header"] = plan["new_header"]
+    if plan.get("unreadable"):
+        info["unreadable"] = plan["unreadable"]
     return info
 
 
 def apply_one(path: Path, dry_run: bool) -> str:
     plan = _plan(path)
+    if plan.get("unreadable"):
+        return plan["unreadable"]
     if plan["refused"]:
         return plan["refused"]
     if plan["new_header"] is None:
@@ -527,7 +634,10 @@ def apply_one(path: Path, dry_run: bool) -> str:
     if not dry_run:
         cells[hidx]["source"] = new_header
         _set_source_text(cells[lidx], _append_footer(_source_text(cells[lidx]), footer))
-        path.write_bytes(_serialise(plan["nb"], plan["trailing_newline"]))
+        # Ecrit par le writer canonique partage avec les autres organes de
+        # scripts/notebook_tools/ (``write_notebook``) : un carnet non
+        # canonique (round-trip non byte-identique) est normalise au passage.
+        write_notebook(str(path), plan["nb"])
     return f"en-tete nettoye ({', '.join('#' + n for n in numbers)}) -> pied de carnet"
 
 
@@ -537,13 +647,25 @@ def main(argv: list[str] | None = None) -> int:
     group.add_argument("--scan", action="store_true", help="mesurer, n'ecrire rien")
     group.add_argument("--apply", action="store_true", help="reparer")
     parser.add_argument("target", help="carnet ou repertoire")
+    parser.add_argument(
+        "--include-untracked", action="store_true",
+        help="lire aussi les carnets non suivis par git (defaut : suivis seulement)",
+    )
     args = parser.parse_args(argv)
 
     root = Path(args.target)
+    tracked = None if args.include_untracked else _tracked_notebooks(root)
     candidates = 0
     refused = 0
-    for path in _iter_notebooks(root):
+    unreadable = 0
+    for path in _iter_notebooks(root, tracked):
         info = analyse(path)
+        # Un carnet illisible (JSON invalide) est signale en une ligne et
+        # ignore : il ne doit plus faire avorter la fournee.
+        if info.get("unreadable"):
+            unreadable += 1
+            print(f"{path} : ILLISIBLE ({info['unreadable']}) -- ignore")
+            continue
         # Un carnet qui ne cite aucune EPIC n'est ni candidat ni refuse : le
         # decompte annonce « carnets cites mais formes non couvertes ». Le
         # refus « sans cellule markdown d'en-tete » n'entre donc pas la.
@@ -562,6 +684,8 @@ def main(argv: list[str] | None = None) -> int:
     if args.scan:
         print(f"\ncarnets dont l'en-tete cite une EPIC, repairables : {candidates}")
         print(f"carnets cites mais formes non couvertes (refuses) : {refused}")
+        if unreadable:
+            print(f"carnets illisibles (JSON invalide), ignores : {unreadable}")
     return 0
 
 

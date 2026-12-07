@@ -900,7 +900,12 @@ fonction REPRODUCTION(x, y) retourne un individu
    À 190px : img_031 680x210 -> 615px de large, img_032 721x223 -> 614px ;
    +150px de colonne libellé +12px de gap = ~777px de rangée. À 230px, le bloc
    « Phénotype » était éjecté sous le canvas (commit 72c10a3e). Ne pas remonter
-   sans re-mesurer l'encre au bas de la diapo (scanner slidev_overflow). */
+   sans re-mesurer l'encre au bas de la diapo (scanner slidev_overflow).
+   2026-12-04 : img_031 remplacée par fig_ga_pipeline.svg (960x300, ratio 3,20
+   contre 3,24) -> 480px de large à 150px de haut, soit 6px de moins que les
+   486px de img_031 : la rangée « Génétique » passe de 648 à 642px, sous les
+   777px mesurés. Emprise au DOM (?clicks=99, viewport 1400) : image en
+   (210 ; 75,7) 480x150, bord droit a 690px du canvas. */
 .slidev-layout img { height: 150px !important; width: auto !important; }
 /* Trois figures depuis l'ajout de « Le but » : 190px etait mesure pour DEUX
    (380px de figures). A trois, 160+160+110 = 430px tient le canvas a 720px ;
@@ -916,7 +921,7 @@ h2 { margin-top: 0.2em !important; margin-bottom: 0.1em !important; }
 
 <div style="display:grid; grid-template-columns:150px 1fr; gap:12px; align-items:center; margin:2px 0;">
 <span style="font-weight:600; font-size:1.15em;">Génétique</span>
-<img src="./images/img_031.png" alt="Algorithme génétique: population, fitness, sélection, crossover, mutation" />
+<img src="./images/fig_ga_pipeline.svg" alt="Algorithme génétique: population, fitness, sélection, crossover, mutation" />
 </div>
 
 <div style="display:grid; grid-template-columns:150px 1fr; gap:12px; align-items:center; margin:2px 0;">
@@ -984,6 +989,18 @@ layout: section
 
 # Exploration avec actions non déterministes
 
+<style scoped>
+/* La figure de l'aspirateur (345x286) occupe le coin bas-droit a partir de
+   x = 615 px et y = 246 px du canvas 980x552 (mesure au DOM, ?clicks=99).
+   Les listes restent a gauche de cette emprise : sans cette largeur max, la
+   fin de la puce « Solutions cycliques ... » passait sous l'image. Defaut
+   preexistant, vu a la verification visuelle du remplacement de l'image.
+   L'arbre ET-OU est un SVG de 690x570 (#30396) : sa boite d'affichage est
+   figee a 345x286, celle du media remplace — l'asset est le double de
+   l'affichage, et l'emprise ne bouge pas. */
+.slidev-layout ul { max-width: 560px; }
+</style>
+
 ## Cf. cours précédent → utilité des percepts
 
 - Solution != séquence → plan contingent ou stratégie
@@ -998,7 +1015,7 @@ layout: section
 
 - Où l'action de déplacement peut échouer
 
-<img src="./images/img_034.png" style="position:absolute; bottom:20px; right:20px; max-height:45vh;" alt="Arbre ET-OU aspirateur glissant" />
+<img src="./images/fig_andor_aspirateur.svg" style="position:absolute; bottom:20px; right:20px; width:345px; height:286px;" alt="Arbre ET-OU aspirateur glissant" />
 
 ---
 

@@ -191,7 +191,7 @@ entrants** (fichiers de `main` qui citent le carnet, hors catalogue généré et
 
 | Carnet | Classe | Destination | Motif | Lac | Liens entrants | PRs bloquantes |
 |---|---|---|---|---|---|---|
-| `JeuDeLaVie/GOL-01-Regles-Vie-Lean.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/` | l'automate devient compilable ; sujet : Hommage a John Conway — Game of Life as Computation | `conway_lean` | 21 | — |
+| `JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/` | l'automate devient compilable ; sujet : Hommage a John Conway — Game of Life as Computation | `conway_lean` | 21 | — |
 | `JeuDeLaVie/GOL-02-Golly.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/` | l'automate devient compilable ; sujet : Conway Game of Life : les 3 piliers, en images (Golly HashLife présenté, non exécuté) | `conway_lean` | 8 | — |
 | `JeuDeLaVie/GOL-03-Vie-Native.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/` | l'automate devient compilable ; sujet : Game of Life sur kernel Lean natif | `conway_lean` | 9 | — |
 | `JeuDeLaVie/GOL-04-Canons.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/` | l'automate devient compilable ; sujet : Canons : le barreau 2 de l'échelle des témoins Life | `conway_lean` | 9 | — |
@@ -325,10 +325,10 @@ entrants** (fichiers de `main` qui citent le carnet, hors catalogue généré et
 | `Lean-37-Capstone-Serre100.ipynb` | ambig | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/` | Lean digère un résultat de théorie des groupes ; sujet : Capstone — la sous-série « Serre 100 » | `hecke_lean, riemann200_lean, serre100_lean` | 17 | — |
 | `Lean-38-Capstone-Geometry-Lean-Python.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/` | la preuve géométrique devient exécutable ; sujet : Capstone Geometry — l'escalier d'entrée : de la figure au noyau | `geometry_lean` | 14 | #29511 |
 | `Lean-39-Capstone-GOL.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/` | l'automate devient compilable ; sujet : Capstone — la sous-série « GOL » | `conway_lean` | 8 | #29192 |
-| `Lean-42-Independance-Arithmetique-BusyBeaver-Lean.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/` | la limite de calcul devient une borne prouvée ; sujet : L'indépendance arithmétique, certifiée : PA ne tranche pas une machine de 196 états | `busybeaver_lean, formal_logic_lean` | 7 | — |
-| `Lean-42-Independance-Arithmetique-BusyBeaver-Lean_en.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/` | la limite de calcul devient une borne prouvée ; sujet : Arithmetic independence, certified: PA does not decide a 196-state machine | `busybeaver_lean, formal_logic_lean` | 3 | — |
-| `Lean-43-Borne-Couverture-C24-14-4-Lean.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/` | la limite de calcul devient une borne prouvée ; sujet : La borne de couverture C(24,14,4) ≥ 20, certifiée en Lean | `busybeaver_lean, covering_lean, formal_logic_lean` | 5 | #29505 |
-| `Lean-43-Borne-Couverture-C24-14-4-Lean_en.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/` | la limite de calcul devient une borne prouvée ; sujet : The covering bound C(24,14,4) ≥ 20, certified in Lean | `busybeaver_lean, covering_lean, formal_logic_lean` | 1 | #29505 |
+| `Lean-42-Independance-Arithmetique-BusyBeaver-Lean-Python.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/` | la limite de calcul devient une borne prouvée ; sujet : L'indépendance arithmétique, certifiée : PA ne tranche pas une machine de 196 états | `busybeaver_lean, formal_logic_lean` | 7 | — |
+| `Lean-42-Independance-Arithmetique-BusyBeaver-Lean-Python_en.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/` | la limite de calcul devient une borne prouvée ; sujet : Arithmetic independence, certified: PA does not decide a 196-state machine | `busybeaver_lean, formal_logic_lean` | 3 | — |
+| `Lean-43-Borne-Couverture-C24-14-4-Lean-Python.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/` | la limite de calcul devient une borne prouvée ; sujet : La borne de couverture C(24,14,4) ≥ 20, certifiée en Lean | `busybeaver_lean, covering_lean, formal_logic_lean` | 5 | #29505 |
+| `Lean-43-Borne-Couverture-C24-14-4-Lean-Python_en.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/` | la limite de calcul devient une borne prouvée ; sujet : The covering bound C(24,14,4) ≥ 20, certified in Lean | `busybeaver_lean, covering_lean, formal_logic_lean` | 1 | #29505 |
 
 ## 4. Les « ambigu » tranchés un à un
 

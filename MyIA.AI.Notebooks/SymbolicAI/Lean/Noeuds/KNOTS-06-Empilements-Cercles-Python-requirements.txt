@@ -1,9 +1,19 @@
 # KNOTS-06 — empilements de cercles : dépendances Python
 # Install: pip install -r KNOTS-06-Empilements-Cercles-Python-requirements.txt
 #
-# Le carnet ne demande qu'une bibliothèque : la relaxation des rayons, le
-# layout et la carte de Schwarz-Christoffel (integrale de Simpson) sont
-# ecrits en stdlib (math, cmath) -- seul le trace des empilements passe par
-# matplotlib.
+# La relaxation des rayons et le layout sont ecrits en stdlib (math, cmath).
+# La section 5 ajoute la resolution par Newton du systeme d'angles de la
+# section 2, qui utilise le solveur lineaire de numpy ; la section 5.4 ajoute
+# la chaine de transport (Schwarz-Christoffel, mobius, similitude) et la
+# decomposition de l'ecart, qui mobilisent les tableaux complexes de numpy.
+# Le trace passe par matplotlib.
+#
+# Borne de numpy alignee sur l'image d'apprentissage (#29054) : numpy>=1.24,<2.0.
+# Le carnet n'emploie de numpy que des API presentes en 1.x et inchangees en
+# 2.x (tableaux complexes, solveur lineaire, log-log).
+#
+# Les versions de l'execution enregistree dans le carnet (matplotlib, numpy)
+# sont imprimees par la cellule 1 ; la version Python figure dans language_info.
 
 matplotlib>=3.8
+numpy>=1.24,<2.0

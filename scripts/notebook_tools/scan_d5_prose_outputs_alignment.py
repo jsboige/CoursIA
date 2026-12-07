@@ -1275,12 +1275,23 @@ def scan_corpus(
     root: str | os.PathLike,
     include_globs: tuple[str, ...] = DEFAULT_INCLUDE_GLOBS,
     exclude_dirs: tuple[str, ...] = DEFAULT_EXCLUDE_DIRS,
+    limit: int | None = None,
 ) -> list[NotebookAlignment]:
-    """Scan a corpus root, return list of NotebookAlignment."""
+    """Scan a corpus root, return list of NotebookAlignment.
+
+    `limit` borne le travail du scan, pas seulement son resultat (#30736) :
+    l'iteration s'arrete des que `limit` carnets ont ete ANALYSES, au lieu
+    d'analyser le corpus entier puis de tronquer la liste. `None` (defaut)
+    conserve le scan complet ; `limit <= 0` rend une liste vide sans lire.
+    """
     root_path = Path(root)
     results: list[NotebookAlignment] = []
+    if limit is not None and limit <= 0:
+        return results
     for nb_path in iter_notebooks(root_path, include_globs, exclude_dirs):
         results.append(analyze_notebook(nb_path))
+        if limit is not None and len(results) >= limit:
+            break
     return results
 
 

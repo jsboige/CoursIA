@@ -39,6 +39,29 @@ def test_part_du_tirage_tient_dans_lenveloppe_de_la_commande():
     assert tapis_voie_leger.TIRAGE_S <= tapis_borne.BUDGET_S - 5
 
 
+def test_les_notes_de_qualification_reviennent_sur_la_file(monkeypatch):
+    """La fenetre sert les Etats de la lecture de metadonnees, mais elle doit
+    leur rapporter les notes de la qualification : la couverture (« votre PR
+    #N la cite : portez-la au merge ») disparaissait sinon entre la decision
+    et le service, et la lane re-claimait un grain deja livre (05/12,
+    #29786 / #30412)."""
+    original = SimpleNamespace(numero=42, notes=["fenetre = fil complet (3 commentaire(s))"])
+    enrichi = SimpleNamespace(numero=42, notes=[
+        "votre PR #7 la cite : portez-la au merge",
+        "fenetre = fil complet (3 commentaire(s))"])
+
+    def faux(*a, **k):
+        return [enrichi], {}, [], False, 1, {"secondes": 0.1, "premier_servable_s": 0.1}
+
+    monkeypatch.setattr(fenetre.tq, 'qualifier', faux)
+    file, qualif, erreur = fenetre.qualifier(
+        [original], 'lane', datetime.now(timezone.utc), 45, [], None)
+    assert erreur is None and file == [original]
+    assert original.notes == ["fenetre = fil complet (3 commentaire(s))",
+                              "votre PR #7 la cite : portez-la au merge"]
+    assert qualif['servis'] == 1
+
+
 def test_cap_reserve_qualification_et_file_intacte(monkeypatch):
     candidat = SimpleNamespace(numero=42)
     capture = {}

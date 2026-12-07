@@ -48,13 +48,16 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from coordination import (
     gh_bulk,
+    service_effectif,
     tapis_equilibre,
     tapis_origami,
     tapis_rapide,
     tapis_service,
+    tapis_simple,
 )
 from coordination.tapis_equilibre import FENETRE_J
-from coordination.tapis_marqueurs import _dt, _iso, evenements
+from coordination.tapis_marqueurs import VISITE, _dt, _iso, evenements
+from coordination.tapis_visites import evenements_info
 from coordination.tapis_labels import LABEL_LIVRE, LABEL_PAUSE
 from coordination.tapis_rapide import Etat
 
@@ -121,34 +124,66 @@ def parer_origami(etats_: list[Etat], lecture: gh_bulk.Lecture, *,
     return etat
 
 
+def avancees_fusionnees(dossier: Path | None = None) -> dict[int, list] | None:
+    """Les PR effectives FUSIONNEES, par issue : ``par_issue`` de l'historique.
+
+    C'est l'index que ``tapis_simple`` tient deja, en appliquant le canon
+    ``service_effectif.cibles_de_pr`` aux PR fusionnees : ``{issue: [date de
+    fusion, numero de PR]}``.
+
+    ``None`` quand la remontee de l'historique n'est pas COMPLETE
+    (``remontee.complete`` faux : fichier absent, illisible, ou lecture
+    arretee avant le filigrane). C'est le signal que ``tapis_simple`` porte
+    deja (``historique_exact``) ; sans lui, ``main`` fournissait toujours un
+    dict -- vide sur un historique absent -- et le bilan disait
+    ``mesuree: vrai`` en comptant comme non avancees des issues dont la PR
+    avait pu fusionner avant le point d'arret de la remontee (mesure de la
+    revue #29540, R3). ``bilan`` rend ce ``None`` par ``mesuree: faux``.
+    """
+    etat = tapis_simple.lire_historique(dossier or tapis_simple.store_dir())
+    if not (etat.get("remontee") or {}).get("complete"):
+        return None
+    return etat["par_issue"]
+
+
 def avancee(etat: Etat, lecture: gh_bulk.Lecture, maintenant: datetime,
-            jours: int = FENETRE_J) -> str | None:
+            jours: int = FENETRE_J, par_issue: dict[int, list] | None = None
+            ) -> str | None:
     """La preuve que l'issue a AVANCE dans la fenetre, ou None.
 
-    Deux preuves seulement, celles que la lecture porte : un marqueur
-    `[DELIVERED]` du fil date de la fenetre, ou un commit de
-    `lecture.citations` qui la cite dans la fenetre.
+    Une seule preuve (#29540, T1 -- mandat du 18/11 : « le seul vrai marqueur,
+    c'est la PR ») : une **PR effective fusionnee** dans la fenetre, celle que
+    l'historique du tapis attache a l'issue par le canon ``service_effectif``.
+    L'index est un parametre : ce module ne fait pas d'entree-sortie, c'est
+    ``main`` qui lit ``store_dir()`` du tapis (``avancees_fusionnees``). Sans
+    index fourni, la mesure n'est pas faite : un ``None`` ne dit jamais « rien
+    n'a avance », il dit « non mesure ».
 
-    Ce que la mesure ne voit pas : une FERMETURE (la lecture ne contient que
-    les issues ouvertes) ; une PR fusionnee sans commit cite (le squash cite sa
-    PR, pas forcement l'issue) ; un `[DELIVERED]` plus ancien que les 12
-    derniers commentaires lus (fil tronque, deja note « fil partiel » par le
-    tapis) ; `[INFO] candidate-delivered`, que `_livree` reconnait comme
-    livraison mais qui n'est pas retenu ici comme preuve d'avancee.
+    Ne sont plus des preuves, et le mandat le dit : un marqueur
+    `[DELIVERED]`, un commit cite (le squash cite sa PR, pas l'issue -- un
+    commit pouvait compter pour une issue que sa PR ne visait pas), un claim,
+    une mention. Jusqu'ici la mesure pouvait donc declarer « avancee » une
+    issue dont aucune PR n'a fusionne, et « non avancee » une issue servie par
+    une PR sans commit cite.
+
+    ``lecture`` reste en parametre : il ne sert plus la preuve, et la signature
+    ne bouge pas pour les appelants.
+
+    Limite, assumee : l'historique est celui de la machine, au moment de la
+    mesure -- un rejeu hors ligne lit l'historique courant, pas celui du jour
+    de sa lecture.
     """
-    limite = maintenant - timedelta(days=jours)
-    it = next((x for x in lecture.issues if x.get("number") == etat.numero), None)
-    livres = [ev for ev in evenements((it or {}).get("comments") or [])
-              if ev.marque == "DELIVERED" and ev.quand >= limite]
-    if livres:
-        ev = max(livres, key=lambda e: e.quand)
-        return f"[DELIVERED] de {ev.lane or '?'} le {_iso(ev.quand)[:10]}"
-    dates = [(d, c.get("sha") or "") for c in lecture.citations.get(etat.numero, [])
-             if (d := _dt(c.get("date"))) and d >= limite]
-    if dates:
-        quand, sha = max(dates)
-        return f"commit {sha[:7]} du {_iso(quand)[:10]}"
-    return None
+    if par_issue is None:
+        return None
+    # Une entree mal formee (dict, liste tronquee) se lit comme absente, par
+    # le canon du cache -- jamais une exception dans le bilan (revue R4).
+    entree = service_effectif.entree_lue(par_issue.get(etat.numero))
+    if entree is None:
+        return None
+    quand = _dt(entree[0])
+    if quand is None or quand < maintenant - timedelta(days=jours):
+        return None
+    return f"PR #{int(entree[1])} fusionnee le {_iso(quand)[:10]}"
 
 
 def _cle_creation(e: Etat) -> tuple[datetime, int]:
@@ -242,7 +277,44 @@ def atteignable(etats_: list[Etat], lane: str, maintenant: datetime,
             "restantes": sorted(a_zero - servis)}
 
 
-def bilan(etats_: list[Etat], lecture: gh_bulk.Lecture, maintenant: datetime) -> dict:
+def lectures_anonymes(lecture: gh_bulk.Lecture, depuis: datetime) -> dict:
+    """La part **anonyme** des visites : les lectures sans nom de lane (#31010).
+
+    Une lecture `[INFO] Visite` ecrite sans nom de lane vaut visite (pseudo-lane
+    « ? », #30981) : la mesure des visites la voit, mais **rien ne la nomme**.
+    C'est la cause amont que la mesure avait revelee -- 310 lectures sans lane
+    dans le corpus du 07/12, dont 244 d'un seul passage de triage -- et elle
+    redeviendrait invisible dans la mesure meme qui l'a detectee.
+
+    Cette fonction rend la part visible, sur la **meme lecture** que le bilan
+    et dans la **meme fenetre** (le tour) : combien de lectures anonymes, et
+    combien d'issues dont les **seules** visites sont anonymes -- les seules
+    que la mesure ne peut attribuer a personne.
+
+    Le calcul est fait sur les evenements, pas sur le compteur : il reste donc
+    valable avant comme apres #30981 (la ou l'anonyme compte deja comme
+    visite), et il ne bouge pas le classement des grains.
+    """
+    lectures = 0
+    numeros = []
+    for it in lecture.issues:
+        comments = it.get("comments") or []
+        evts = [ev for ev in evenements(comments) + evenements_info(comments)
+                if ev.quand >= depuis]
+        anonymes = [ev for ev in evts
+                    if ev.marque == "VISITE-INFO" and not ev.lane]
+        if not anonymes:
+            continue
+        lectures += len(anonymes)
+        nommees = [ev for ev in evts if ev.lane and ev.marque in VISITE]
+        if not nommees:
+            numeros.append(it["number"])
+    return {"fenetre_jours": FENETRE_J, "lectures": lectures,
+            "issues": len(numeros), "numeros": sorted(numeros)}
+
+
+def bilan(etats_: list[Etat], lecture: gh_bulk.Lecture, maintenant: datetime,
+          par_issue: dict[int, list] | None = None) -> dict:
     """Le bilan par role, l'invariant et les urgences.
 
     Par role : nombre d'issues, sans visite du tour, visitees non avancees, et
@@ -254,7 +326,14 @@ def bilan(etats_: list[Etat], lecture: gh_bulk.Lecture, maintenant: datetime) ->
     tous les marathons sont hors agregats. `urgences` : issues d'urne ou de
     revue a zero visite, creees il y a plus de FENETRE_J jours -- c'est la
     sortie 1 du cycle.
+
+    ``par_issue`` est l'index des PR effectives fusionnees (canon #29540 T1) ;
+    sans lui, rien n'est declare avance et ``avancee.mesuree`` dit FAUX dans le
+    bilan : une liste vide se lit « aucune avancee mesuree », pas « rien n'a
+    avance ». ``main`` fournit l'index lu dans l'historique du tapis, et
+    ``None`` quand sa remontee n'est pas complete (``avancees_fusionnees``).
     """
+    index = {} if par_issue is None else par_issue
     par_role = {r: {"issues": 0, "sans_visite": 0, "visitees_non_avancees": 0,
                     "numeros_sans_visite": [], "numeros_non_avancees": []}
                 for r in ROLES}
@@ -270,7 +349,8 @@ def bilan(etats_: list[Etat], lecture: gh_bulk.Lecture, maintenant: datetime) ->
             autres.append(e)
         if r == "revue":
             revues.append(e)
-        non_avancee = e.visites > 0 and avancee(e, lecture, maintenant) is None
+        non_avancee = e.visites > 0 and avancee(e, lecture, maintenant,
+                                                par_issue=index) is None
         if e.visites == 0:
             par_role[r]["sans_visite"] += 1
             groupes[r]["zero"].append(e)
@@ -314,7 +394,12 @@ def bilan(etats_: list[Etat], lecture: gh_bulk.Lecture, maintenant: datetime) ->
         "jamais_visitees_nombre": len(jamais),
         "urgences": {"nombre": len(urgences), "numeros": _bornes(urgences)},
         "redecider_au_service": {"nombre": len(redecider), "numeros": _bornes(redecider)},
+        "avancee": {"mesuree": par_issue is not None, "issues_indexees": len(index),
+                    "source": "historique.json du tapis (PR effectives fusionnees)"},
         "revue_prs": revue_prs,
+        # Le seau anonyme se mesure sur la fenetre du TOUR (7 j) -- la meme
+        # que celle des visites comptees au-dessus (#31010).
+        "lectures_anonymes": lectures_anonymes(lecture, limite_age),
         "autres": [{"numero": e.numero, "motif": e.motif}
                    for e in sorted(autres, key=_cle_creation)],
     }
@@ -367,6 +452,13 @@ def _texte(r: dict, source: str) -> str:
                       f"-- a 0 : {zero} ; non avancees : {non}")
     lignes.append("Invariant du 16/11 (pool servable, hors claim propre et "
                   f"marathon) : {'VIOLE' if inv['viole'] else 'respecte'}")
+    anon = r.get("lectures_anonymes") or {"fenetre_jours": FENETRE_J, "lectures": 0,
+                                         "issues": 0, "numeros": []}
+    if anon["lectures"]:
+        lignes.append(f"Visites ANONYMES (lecture sans nom de lane, tour de "
+                      f"{anon['fenetre_jours']} j) : {anon['lectures']} lecture(s), "
+                      f"dont {anon['issues']} issue(s) dont ce sont les seules "
+                      f"visites -- {_liste_texte(anon['numeros'])}")
     if inv["viole"]:
         lignes.append("  a 0 visite : " + _liste_texte(inv["a_zero"]))
         lignes.append("  a 2 visites ou plus : " + _liste_texte(inv["a_deux"]))
@@ -392,6 +484,11 @@ def _texte(r: dict, source: str) -> str:
     if len(r["autres"]) > LIMITE_LISTE:
         lignes.append(f"Autre role (motif non mappe) : ... et "
                       f"{len(r['autres']) - LIMITE_LISTE} autre(s)")
+    if not (r.get("avancee") or {}).get("mesuree"):
+        lignes.append("Avancees NON MESUREES : la remontee de l'historique du "
+                      "tapis n'est pas complete -- les « non avancees » ci-dessus "
+                      "sont des visites sans preuve lue, pas des visites sans "
+                      "service.")
     return "\n".join(lignes)
 
 
@@ -435,7 +532,7 @@ def main(argv: list[str] | None = None, run: gh_bulk.Run = gh_bulk.run_defaut,
     # Le parcage Origami, comme dans le tirage : un EPIC parque n'est pas un
     # travail de worker, son depliage est reserve au coordinateur.
     origami = parer_origami(etats_, lecture, reseau=not args.lecture)
-    r = bilan(etats_, lecture, maintenant)
+    r = bilan(etats_, lecture, maintenant, par_issue=avancees_fusionnees())
     r["atteignable"] = atteignable(etats_, args.lane, maintenant)
     r["origami"] = {"measured": origami.get("measured"), "parked": origami.get("parked"),
                     "reason": origami.get("reason")}

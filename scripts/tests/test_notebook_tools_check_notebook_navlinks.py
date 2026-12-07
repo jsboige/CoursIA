@@ -13,6 +13,7 @@ Quatre clusters :
   3. TestDiffBaseScope — controle de bout en bout par `main()`
   4. TestDiffBaseArgparse — option exposee, aide texte
 """
+import json
 import subprocess
 import sys
 from pathlib import Path
@@ -195,3 +196,30 @@ class TestDiffBaseArgparse:
         # check_notebook_nav_chain.py.
         doc = cnn.__doc__ or ""
         assert "--check --diff-base origin/main" in doc
+
+
+class TestNotebookLabelsMatchingTargets:
+    def test_equal_notebook_labels_are_checked_and_code_self_reference_is_skipped(
+        self, tmp_path, monkeypatch
+    ):
+        """A repeated notebook path is navigation, while Theorem.cs is code-as-doc."""
+        monkeypatch.setattr(cnn, "REPO_ROOT", tmp_path)
+        monkeypatch.setattr(cnn, "SUBMODULE_PATHS", [])
+        notebook = tmp_path / "guide.ipynb"
+        (tmp_path / "present.ipynb").write_text("{}", encoding="utf-8")
+        notebook.write_text(json.dumps({
+            "cells": [{
+                "cell_type": "markdown",
+                "source": (
+                    "[missing.ipynb](missing.ipynb) "
+                    "[present.ipynb](present.ipynb) "
+                    "[`Theorem.cs`](Theorem.cs)"
+                ),
+            }],
+        }), encoding="utf-8")
+
+        findings = cnn.scan_notebook(notebook)
+
+        assert [(finding["target"], finding["text"]) for finding in findings] == [
+            ("missing.ipynb", "missing.ipynb"),
+        ]

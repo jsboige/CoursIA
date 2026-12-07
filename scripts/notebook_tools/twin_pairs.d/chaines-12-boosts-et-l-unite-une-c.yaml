@@ -1,7 +1,7 @@
 - name: "Chaines-12-Boosts-Et-L-Unite-Une C#"
-  family: Physique/Chaines
-  python: MyIA.AI.Notebooks/Physique/Chaines/Chaines-12-Boosts-Et-L-Unite-Une-Python.ipynb
-  csharp: MyIA.AI.Notebooks/Physique/Chaines/Chaines-12-Boosts-Et-L-Unite-Une-CSharp.ipynb
+  family: SciencesCalcul/Physique/Chaines
+  python: MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-12-Boosts-Et-L-Unite-Une-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-12-Boosts-Et-L-Unite-Une-CSharp.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Solver-free by design des deux cotes : le carnet fait a la main l'algebre exacte du boost (eq. 83 : G = (3/2) eta, K1 = [[0, 1/2], [2, 0]] ; eq. 84 : exp(th K1) au point (ch, sh) = (5/4, 3/4), exp^T G exp = G) et l'enumeration entiere des cartes (eq. 85 : diag(4,-1) aux bornes 10/1000/100000, puis diag(1,-2) de 12 a 20 cartes) — Python en fractions.Fraction (stdlib) avec math.isqrt, C# en rationnel exact local (Rationnel, record struct sur System.Numerics.BigInteger) et dichotomie RacineEntiere sur long, 0 package externe. Aucun moteur externe canonique nommable d'un cote comme de l'autre, comme Chaines-05/-06/-08/-09 qui font la meme arithmetique exacte."

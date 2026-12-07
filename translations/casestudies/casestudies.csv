@@ -3468,7 +3468,7 @@ def comparative_analysis(network):
 
 print('Analyse comparative :', comparative_analysis(net))
 ",,,,,,,,9d4189683fa4b7ce,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-Python.ipynb,c19,markdown,fr,01c2125352528341,"## À retenir
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-Python.ipynb,c19,markdown,fr,d2344998a15b3b43,"## À retenir
 
 - **La composition a un ordre, et l'inverser dégrade le résultat.** On filtre d'abord les dispatches impossibles (CP-SAT), puis on modélise l'incertitude (bayésien), puis on optimise (multi-objectif). Inverser produit soit un système trop rigide — des contraintes qui ignorent l'aléatoire — soit trop flou : une décision prise sans contraintes physiques.
 - **Les `None` du squelette sont une information, pas un bug.** Le dispatch, le risque, le score et l'analyse comparative s'affichent vides parce que chaque fonction rend encore son marqueur de repli. L'emplacement est en place, la logique manque — et c'est exactement ce que les trois exercices demandent d'écrire.
@@ -3514,9 +3514,10 @@ Non. Le score ne fait qu'appliquer les poids et les normes qu'on lui a donnés ;
 
 - **Le corrigé du même cas** : [`../solution/Reseau-Electrique-Intelligent-Python.ipynb`](../solution/Reseau-Electrique-Intelligent-Python.ipynb) — à consulter après avoir écrit votre version, pour comparer les modélisations plutôt que le code ligne à ligne.
 - **Le cas précédent de la série** : [`Planification-Oncologie-Python`](../../Planification-Oncologie/student/Planification-Oncologie-Python.ipynb) applique la même architecture par couches à la planification de cures, avec une ontologie RDF, un solveur CP-SAT et un modèle probabiliste.
+- **Jumeau C#** → [Reseau-Electrique-Intelligent-CSharp](Reseau-Electrique-Intelligent-CSharp.ipynb) — le même carnet, porté en C#.
 - **Séries d'origine des briques** : [Search](../../../Search/README.md) pour la programmation par contraintes et la recherche, [Probas](../../../Probas/README.md) pour les modèles bayésiens et la propagation d'incertitude, [SymbolicAI](../../../SymbolicAI/README.md) pour la représentation des connaissances.
 - **Prolongements directs du jumeau** : contraintes de rampe et coûts de démarrage s'ajoutent en CP-SAT ; une corrélation inter-horaire change la loi du modèle probabiliste ; un stockage ajoute une variable d'état entre les heures. Chacun est un exercice de modélisation à part entière.
-",,,,,,,,01c2125352528341,,,,,,,,,,,,,,,
+",,,,,,,,d2344998a15b3b43,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/Diagnostic-Medical-Python.ipynb,cell-e74315e1,markdown,fr,da1a97770d5ad237,Configuration et imports du notebook.,,,,,,,,da1a97770d5ad237,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/Diagnostic-Medical-Python.ipynb,cell-1511bccd,markdown,fr,6140829a143f5b9f,Tests automatises a completer.,,,,,,,,6140829a143f5b9f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/solution/Planification-Oncologie-Python.ipynb,cell-49e71cf1,markdown,fr,dda530df52f9756a,"## Bilan — trois paradigmes IA pour un plan de cure sûr et explicable
@@ -4128,3 +4129,383 @@ Il protège contre l'altération silencieuse d'une décision : toute modificatio
 
 **Retour au sommaire** : [Index CaseStudies](../../README.md)
 ",,,,,,,,e44f44698d34d604,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-CSharp.ipynb,cell-000,markdown,fr,ec8f6e4b692762e6,"**Navigation** : [Index](../../README.md)
+# CC3 : SmartGrid - Ordonnancement de la production energetique sous incertitude
+
+**Étude de cas interdisciplinaire** combinant programmation par contraintes (OR-Tools CP-SAT),
+inference probabiliste (modèle bayesien), optimisation multi-objectif et un jumeau numérique
+de reseau electrique.
+",,,,,,,,ec8f6e4b692762e6,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-CSharp.ipynb,cell-001,markdown,fr,39775315f98a2f7a,"## Contexte metier
+
+Un opérateur de reseau electrique doit, pour chaque heure, decider quelles centrales activer
+et a quel niveau de production (le *unit commitment* / dispatch) afin de satisfaire la demande
+tout en minimisant le cout economique et les emissions de CO2. Ce problème est rendu difficile
+par :
+
+- **l'incertitude** sur la production renouvelable (eolien, solaire) et sur la demande ;
+- **les contraintes dures** : capacites min/max des centrales, temps de montee/descente,
+  reserve tournante (securite n-1) ;
+- **les objectifs multiples conflictuels** : cout, emissions, fiabilite.
+
+Une seule technique ne suffit pas : un solveur déterministe ignore l'incertitude, un modèle
+probabiliste seul ne respecte pas les contraintes physiques. Cette étude de cas materialise
+leur **composition ordonnee** : filtrer les dispatches impossibles (contraintes), modeliser
+l'aleatoire (incertitude), puis optimiser (multi-objectif).
+",,,,,,,,39775315f98a2f7a,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-CSharp.ipynb,cell-002,markdown,fr,6be88eb045c8b268,"## Architecture en 4 couches
+
+| Couche | Rôle | Technique | Partie |
+|--------|------|-----------|--------|
+| **Contraintes dures** | Filtrer les dispatches impossibles | OR-Tools CP-SAT | Partie 1 |
+| **Incertitude** | Modeliser l'aleatoire renouvelable | Modèle bayesien | Partie 2 |
+| **Optimisation** | Choisir le meilleur compromis | Multi-objectif pondere | Partie 3 |
+| **Decision** | Synthese + comparaison | Workflow + scoring | Partie 4 |
+
+Ce squelette est une **fondation a completer** : le jumeau numérique (couche 0) est operationnel ;
+les implementations des 4 couches sont les exercices a realiser — le corrige
+(`../solution/`) les exécute de bout en bout, outputs a l'appui.
+",,,,,,,,6be88eb045c8b268,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-CSharp.ipynb,cell-003,markdown,fr,6b090dc678608f7b,"## 0. Installation et jumeau numérique
+
+Le jumeau numérique represente un reseau electrique : un ensemble de centrales (avec cout,
+capacites, facteur d'emission) et une demande horaire a satisfaire, avec une production
+renouvelable stochastique.
+",,,,,,,,6b090dc678608f7b,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-CSharp.ipynb,cell-004,code,fr,f97e20a532e42370,"// Installation des dependances (solveurs des Parties 1-4 ; a completer par l etudiant)
+// %pip install ortools numpy scipy  # decommenter pour execution complete
+// Cette version utilise uniquement la bibliothèque standard .NET.
+using System;
+using System.Linq;
+using System.Globalization;
+
+public class PowerPlant
+{
+    public string Name { get; set; }
+    public double Pmin { get; set; }          // puissance minimale stable (MW)
+    public double Pmax { get; set; }          // puissance maximale (MW)
+    public double CostPerMw { get; set; }     // cout variable (EUR/MWh)
+    public double Co2PerMw { get; set; }      // emission (kg/MWh)
+    public bool IsRenewable { get; set; }
+
+    public PowerPlant(string name, double pmin, double pmax, double costPerMw, double co2PerMw, bool isRenewable = false)
+    {
+        Name = name;
+        Pmin = pmin;
+        Pmax = pmax;
+        CostPerMw = costPerMw;
+        Co2PerMw = co2PerMw;
+        IsRenewable = isRenewable;
+    }
+}
+
+public class PowerNetwork
+{
+    public PowerPlant[] Plants { get; set; }
+    public double[] DemandMw { get; set; }               // demande par heure (MW)
+    public double[] RenewableForecastMean { get; set; }   // production renouvelable moyenne attendue (MW)
+    public double[] RenewableForecastStd { get; set; }    // incertitude (ecart-type, MW)
+
+    public PowerNetwork(PowerPlant[] plants, double[] demandMw, double[] renewableForecastMean, double[] renewableForecastStd)
+    {
+        Plants = plants;
+        DemandMw = demandMw;
+        RenewableForecastMean = renewableForecastMean;
+        RenewableForecastStd = renewableForecastStd;
+    }
+
+    public double TotalCapacity() => Plants.Sum(p => p.Pmax);
+    public double NetDemand(int hour) => Math.Max(0.0, DemandMw[hour] - RenewableForecastMean[hour]);
+}
+
+PowerNetwork DemoNetwork()
+{
+    var plants = new[]
+    {
+        new PowerPlant(""Charbon"", 50, 400, 30, 900),
+        new PowerPlant(""Gaz"", 20, 250, 60, 400),
+        new PowerPlant(""Hydro"", 0, 150, 10, 0, false)
+    };
+    return new PowerNetwork(
+        plants,
+        new double[] { 500, 520, 480, 540, 600, 580 },
+        new double[] { 80, 60, 40, 50, 120, 150 },
+        new double[] { 15, 12, 10, 12, 25, 30 });
+}
+
+var net = DemoNetwork();
+// Références figées de la sortie du jumeau Python ; les valeurs ci-dessous sont calculées depuis le réseau.
+var expectedDemand = new double[] { 500, 520, 480, 540, 600, 580 };
+var expectedMean = new double[] { 80, 60, 40, 50, 120, 150 };
+var expectedStd = new double[] { 15, 12, 10, 12, 25, 30 };
+var expectedNet = new double[] { 420, 460, 440, 490, 480, 430 };
+if (net.Plants.Length != 3 || net.TotalCapacity() != 800 ||
+    net.DemandMw.Length != 6 || net.RenewableForecastMean.Length != 6 || net.RenewableForecastStd.Length != 6)
+    throw new InvalidOperationException(""Configuration du réseau différente de la référence."");
+for (int h = 0; h < net.DemandMw.Length; h++)
+{
+    if (net.DemandMw[h] != expectedDemand[h] || net.RenewableForecastMean[h] != expectedMean[h] ||
+        net.RenewableForecastStd[h] != expectedStd[h] || net.NetDemand(h) != expectedNet[h])
+        throw new InvalidOperationException($""Écart à la référence pour H{h}."");
+}
+Console.WriteLine(FormattableString.Invariant($""Reseau : {net.Plants.Length} centrales, capacite totale {net.TotalCapacity()} MW""));
+for (int h = 0; h < net.DemandMw.Length; h++)
+{
+    Console.WriteLine(FormattableString.Invariant($""  H{h}: demande {net.DemandMw[h]} MW, renouvelable {net.RenewableForecastMean[h]} +/- {net.RenewableForecastStd[h]}, demande nette {net.NetDemand(h):F1} MW""));
+}
+",,,,,,,,f97e20a532e42370,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-CSharp.ipynb,cell-005,markdown,fr,e9039b705d870976,"**Lecture ancrée — Jumeau numérique du réseau (4)**
+
+La sortie de cette cellule de démonstration présente la configuration complète du réseau électrique 
+numérique utilisé comme cas d'étude. Le message ""Reseau : 3 centrales, capacite totale 800 MW"" indique 
+que le jumeau numérique comprend trois centrales de production : Charbon (400 MW, coût 30 EUR/MWh, 
+900 kg CO2/MWh), Gaz (250 MW, coût 60 EUR/MWh, 400 kg CO2/MWh) et Hydro (150 MW, coût 10 EUR/MWh, 
+0 kg CO2/MWh). La capacité totale de 800 MW représente la puissance maximale disponible pour répondre 
+à la demande horaire. Les lignes suivantes détaillent, pour chacune des 6 heures de la période d'étude, 
+la demande brute en mégawatts, la production renouvelable prévue avec son incertitude (moyenne et écart-type), 
+et la demande nette à couvrir par les centrales pilotables. Par exemple, à l'heure 0, une demande de 500 MW 
+est partiellement couverte par 80 MW de production renouvelable (avec une incertitude de ±15 MW), 
+laissant une demande nette de 420 MW à satisfaire par les centrales thermiques et hydrauliques.",,,,,,,,e9039b705d870976,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-CSharp.ipynb,cell-006,markdown,fr,8d9b687eef6ddd05,"## Partie 1 : Le Dispatcher sous Contraintes (OR-Tools CP-SAT)
+
+**Théorie** : le *unit commitment* est un problème NP-difficile. On modelise, pour chaque
+heure et chaque centrale pilotable, une variable binaire (activee) et une variable continue
+(niveau de production), soumises aux contraintes :
+
+- somme des productions = demande nette (equilibre offre/demande) ;
+- `pmin <= production <= pmax` quand la centrale est activee ;
+- reserve tournante : capacite excédentaire disponible >= marge de securite.
+
+L'objectif primaire : minimiser le cout total.
+",,,,,,,,8d9b687eef6ddd05,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-CSharp.ipynb,cell-007,code,fr,f49e809c0fe960f5,"// Partie 1 : modele CP-SAT du dispatch (unit commitment)
+// TODO etudiant : implementer solve_dispatch_cp avec ortools.sat.python.cp_model.
+// Pour chaque heure et centrale pilotable : binaire `on` + entier `p`.
+// Contraintes : equilibre offre/demande nette + bornes pmin <= p <= pmax.
+// Objectif : minimiser le cout total.
+object SolveDispatchCp(PowerNetwork network, double[] costWeights = null)
+{
+    object result = null; // TODO etudiant
+    return result;
+}
+
+var dispatch = SolveDispatchCp(net);
+if (dispatch != null) throw new InvalidOperationException(""Le stub doit retourner null."");
+Console.WriteLine(""Dispatch CP-SAT : "" + (dispatch?.ToString() ?? ""null""));
+",,,,,,,,f49e809c0fe960f5,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-CSharp.ipynb,cell-008,markdown,fr,846d737019d7f452,"**Optimisation multi-objectif**
+
+Le problème de dispatch électrique abordé dans ce notebook se caractérise par sa nature multi-objectif, 
+où plusieurs critères doivent être optimisés simultanément. Le premier critère, économique, vise à 
+minimiser le coût total de production en privilégiant les centrales les moins chères (Hydro à 10 EUR/MWh, 
+Charbon à 30 EUR/MWh, Gaz à 60 EUR/MWh). Le deuxième critère, environnemental, cherche à réduire 
+l'empreinte carbone en limitant l'utilisation des centrales les plus polluantes (Charbon à 900 kg CO2/MWh, 
+Gaz à 400 kg CO2/MWh). Le troisième critère, la gestion du risque, prend en compte l'incertitude 
+associée à la production renouvelable, modélisée par des distributions de probabilité avec écart-type. 
+Le réseau de démonstration illustré précédemment montre comment ces différents objectifs peuvent entrer 
+en conflit : la centrale à charbon, bien que la moins chère, est également la plus polluante, tandis que 
+l'hydroélectricité, propre et bon marché, a une capacité limitée. La solution optimale doit donc trouver 
+un compromis entre ces différentes dimensions.",,,,,,,,846d737019d7f452,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-CSharp.ipynb,cell-009,markdown,fr,576ab6a4e6e307d2,"### Exercice 1 : Reserve tournante (securite n-1)
+
+Ajoutez au modèle CP-SAT une contrainte de **reserve tournante** : a chaque heure, la somme
+des capacites disponibles (non utilisees) des centrales activees doit couvrir la perte de la
+plus grande centrale en service (critere n-1).
+
+**Indice** : pour chaque heure, la reserve = `sum(pmax_i - prod_i pour i active)` doit etre
+`>= max(pmax_i pour i active)`.
+",,,,,,,,576ab6a4e6e307d2,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-CSharp.ipynb,cell-010,code,fr,ee1f05aee6df9eef,"// Exercice 1 : contrainte de reserve tournante n-1
+object SolveDispatchWithSpinningReserve(PowerNetwork network)
+{
+    object result = null; // TODO etudiant : etendre solve_dispatch_cp avec la reserve n-1
+    return result;
+}
+",,,,,,,,ee1f05aee6df9eef,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-CSharp.ipynb,cell-011,markdown,fr,ed30e480a1f1903a,"## Partie 2 : Le Previsionniste Probabiliste (modèle bayesien)
+
+**Théorie** : la production renouvelable est aleatoire. On modelise l'ecart
+`demande - renouvelable` comme une variable aleatoire et on infere sa distribution, pour
+quantifier le **risque de defaillance** (probabilite que la demande nette depasse la capacite
+pilotable disponible).
+",,,,,,,,ed30e480a1f1903a,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-CSharp.ipynb,cell-012,code,fr,4c3b388533203875,"// Partie 2 : modele bayesien de l'incertitude renouvelable
+// TODO etudiant : P(demande nette reelle > capacite pilotable).
+// Modele l'ecart offre/demande comme une gaussienne et utilise sa survivor function.
+object FailureRisk(PowerNetwork network, int hour)
+{
+    object risk = null; // TODO etudiant : calculer via la survivor function d'une gaussienne
+    return risk;
+}
+
+Console.WriteLine(""Risque de defaillance (a completer par letudiant) :"");
+for (int h = 0; h < net.DemandMw.Length; h++)
+{
+    var risk = FailureRisk(net, h);
+    if (risk != null) throw new InvalidOperationException(""Le stub doit retourner null."");
+    Console.WriteLine(FormattableString.Invariant($""  H{h}: risque = {risk?.ToString() ?? ""null""}""));
+}
+",,,,,,,,4c3b388533203875,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-CSharp.ipynb,cell-013,markdown,fr,0ac4b8e36de99097,"**Lecture du résultat — risque de défaillance (squelette étudiant)**
+
+Les six valeurs `null` affichées ci-dessus sont attendues : la fonction `FailureRisk` renvoie encore le marqueur `null` tant que son calcul n'est pas complété. Elles ne représentent ni un risque nul ni une erreur d'exécution. Après avoir implémenté la probabilité de dépassement de la capacité pilotable, réexécutez la Partie 2 avant de comparer les heures dans l'exercice suivant.
+
+### Exercice 2 : Sensibilite au prior sur la variabilite eolienne
+
+Analysez comment le risque de defaillance (Partie 2) evolue quand on modifie l'incertitude
+du renouvelable (multipliez `RenewableForecastStd` par 0.5, 1.0, 2.0). Quelle heure
+devient la plus risqueuse ? Concluez sur la robustesse du dispatch determine en Partie 1.
+",,,,,,,,0ac4b8e36de99097,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-CSharp.ipynb,cell-014,code,fr,e07b5e70fdb5b65a,"// Exercice 2 : analyse de sensibilite au prior d'incertitude
+object SensitivityToRenewableStd(PowerNetwork network, double[] factors = null)
+{
+    factors = factors ?? new double[] { 0.5, 1.0, 2.0 };
+    object result = null; // TODO etudiant : boucler sur les facteurs, retourner {factor: max_risk}
+    return result;
+}
+",,,,,,,,e07b5e70fdb5b65a,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-CSharp.ipynb,cell-015,markdown,fr,7e93f5980c1b1370,"**Architecture en quatre couches**
+
+L'architecture logicielle proposée pour résoudre le problème de SmartGrid repose sur une décomposition 
+en quatre couches fonctionnelles distinctes. La couche 1, dédiée au dispatch sous contraintes, utilise 
+l'outil OR-Tools CP-SAT pour effectuer un unit commitment optimal en tenant compte des contraintes 
+physiques et techniques du réseau. La couche 2, le prévisionniste probabiliste, implémente un modèle 
+bayésien pour estimer l'incertitude associée à la production renouvelable, permettant ainsi une prise de 
+décision éclairée face à la variabilité des énergies vertes. La couche 3, l'optimiseur multi-objectif, 
+aggrège les différents critères (coût, CO2, risque) en un score unique permettant de comparer les 
+stratégies de dispatch entre elles. Enfin, la couche 4, l'analyse comparative, évalue les différentes 
+stratégies en fonction de leur performance sur l'ensemble des critères, fournissant ainsi une base 
+objective pour la prise de décision finale. Cette séparation des préoccupations permet une modularité 
+accrue et facilite la maintenance et l'évolution du système.
+",,,,,,,,7e93f5980c1b1370,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-CSharp.ipynb,cell-016,markdown,fr,e3e38641a12b1a19,"## Partie 3 : L'Optimiseur Multi-Objectif
+
+**Théorie** : on veut minimiser simultanement le **cout** economique, les **emissions** CO2
+et le **risque** de defaillance. Ces objectifs sont conflictuels (le charbon est bon marche
+mais très emissif). On construit un score pondere `S = a*cout + b*co2 + c*risque` et on
+cherche le dispatch minimisant S, en explorant le front de Pareto.
+",,,,,,,,e3e38641a12b1a19,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-CSharp.ipynb,cell-017,code,fr,b7bf2d8478b111d4,"// Partie 3 : score multi-objectif (cout + CO2 + risque)
+// TODO etudiant : normaliser chaque objectif puis combiner par somme ponderee.
+System.Collections.Generic.Dictionary<string, double> DispatchMetrics(object dispatchResult, PowerNetwork network)
+{
+    if (dispatchResult == null)
+        return new System.Collections.Generic.Dictionary<string, double>
+        {
+            [""cost""] = double.PositiveInfinity,
+            [""co2""] = double.PositiveInfinity,
+            [""max_risk""] = 1.0
+        };
+    System.Collections.Generic.Dictionary<string, double> metrics = null; // TODO etudiant : boucler sur heures + plants
+    return metrics;
+}
+
+object MultiObjectiveScore(object dispatchResult, PowerNetwork network, double[] weights = null, double[] norms = null)
+{
+    weights = weights ?? new double[] { 1.0, 1.0, 1.0 };
+    object score = null; // TODO etudiant
+    return score;
+}
+
+var multiScore = MultiObjectiveScore(dispatch, net);
+if (multiScore != null) throw new InvalidOperationException(""Le stub doit retourner null."");
+Console.WriteLine(""Score multi-objectif : "" + (multiScore?.ToString() ?? ""null""));
+",,,,,,,,b7bf2d8478b111d4,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-CSharp.ipynb,cell-018,markdown,fr,1595f10bff5b4f90,"### Exercice 3 : Ajouter un troisieme objectif (equite territoriale)
+
+Ajoutez un troisieme objectif : **equite territoriale** (eviter qu'une même region subisse
+toutes les centrales les plus polluantes). Supposons que chaque centrale a un attribut
+`region`. Mesurez la concentration regionale de la pollution et ajoutez-la au score.
+",,,,,,,,1595f10bff5b4f90,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-CSharp.ipynb,cell-019,markdown,fr,7e3effa7137e8831,"**Analyse comparative et prise de décision**
+
+La dernière partie du notebook effectue une analyse comparative des différentes stratégies de dispatch 
+en évaluant leur performance selon les trois critères principaux : coût économique, émission de CO2, et 
+niveau de risque lié à l'incertitude renouvelable. Cette évaluation multi-critères permet de mettre en 
+évidence les compromis inhérents à chaque approche : une stratégie minimisant le coût peut engendrer 
+des émissions de CO2 élevées, tandis qu'une stratégie environnementalement optimale peut être plus 
+coûteuse ou plus risquée. L'analyse comparative fournit aux décideurs une vision globale des 
+conséquences de chaque choix, leur permettant de sélectionner la stratégie la plus adaptée aux priorités 
+du moment (par exemple, minimiser les coûts en période de faible demande, ou réduire l'empreinte carbone 
+lorsque les ressources renouvelables sont abondantes). Cette approche systémique illustre comment 
+l'intelligence artificielle et les méthodes d'optimisation peuvent supporter des décisions complexes 
+dans le domaine de la gestion des réseaux électriques.
+",,,,,,,,7e3effa7137e8831,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-CSharp.ipynb,cell-020,code,fr,b63ffa8630f618f7,"// Exercice 3 : objectif d'equite territoriale
+double? TerritorialEquityScore(object dispatchResult, PowerNetwork network)
+{
+    double? score = null; // TODO etudiant : mesurer la concentration (ex: variance/entropy regionale des co2)
+    return score;
+}
+",,,,,,,,b63ffa8630f618f7,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-CSharp.ipynb,cell-021,markdown,fr,5ddf5a4915a3c5f4,"## Partie 4 : Decision finale et analyse comparative
+
+**Synthese** : on compare les stratégies (CP-SAT pur, multi-objectif weighted-sum, front de
+Pareto) sur les 3 axes cout/CO2/fiabilite + l'equite territoriale. Le tableau comparatif et
+le graphique radar seront produits une fois les Parties 1-3 executees.
+",,,,,,,,5ddf5a4915a3c5f4,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-CSharp.ipynb,cell-022,code,fr,0343cd639ad06e88,"// Partie 4 : analyse comparative des strategies de dispatch
+// TODO etudiant : comparer 3 strategies (min cout / min CO2 / compromis).
+object ComparativeAnalysis(PowerNetwork network)
+{
+    object analysis = null; // TODO etudiant : re-solve 3x, normaliser, scorer
+    return analysis;
+}
+
+var analysis = ComparativeAnalysis(net);
+if (analysis != null) throw new InvalidOperationException(""Le stub doit retourner null."");
+Console.WriteLine(""Analyse comparative : "" + (analysis?.ToString() ?? ""null""));
+",,,,,,,,0343cd639ad06e88,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-CSharp.ipynb,cell-023,markdown,fr,194317c0c5836f5c,"## À retenir
+
+- **La composition a un ordre, et l'inverser dégrade le résultat.** On filtre d'abord les dispatches impossibles (CP-SAT), puis on modélise l'incertitude (bayésien), puis on optimise (multi-objectif). Inverser produit soit un système trop rigide — des contraintes qui ignorent l'aléatoire — soit trop flou : une décision prise sans contraintes physiques.
+- **Les `null` du squelette sont une information, pas un bug.** Le dispatch, le risque, le score et l'analyse comparative s'affichent avec leur marqueur de repli parce que chaque fonction le rend encore. L'emplacement est en place, la logique manque — et c'est exactement ce que les trois exercices demandent d'écrire.
+- **Chaque couche répond à une question que la précédente ne sait pas poser.** CP-SAT dit *quel dispatch est physiquement possible et le moins cher* ; le modèle bayésien dit *quelle est la probabilité que ce dispatch échoue* ; le score multi-objectif dit *lequel choisir quand le coût n'est pas le seul critère*. Remplir une couche ne remplace pas les autres.
+- **Un score multi-objectif ne décide pas à votre place.** Il normalise des objectifs hétérogènes (coût, CO2, risque) et rend le compromis visible et discutable. Les poids et les normes que vous choisirez détermineront largement la stratégie retenue — c'est une responsabilité de modélisation, pas un réglage cosmétique.
+- **Le jumeau numérique est l'actif à réutiliser.** Le réseau de trois centrales, les six heures de demande et les incertitudes renouvelables sont fournis : votre travail consiste à faire parler les solveurs sur ce banc d'essai, puis à comparer les stratégies sur les mêmes chiffres.
+
+## Vérifiez votre compréhension
+
+**1. La fonction de dispatch renvoie `null`. Pourquoi un solveur qui n'a rien optimisé ne peut-il pas afficher un plan à zéro ?**
+
+<details>
+<summary>Réponse</summary>
+
+Parce qu'un plan nul n'est pas un plan valide : il violerait l'équilibre offre/demande à chaque heure. Afficher des zéros ferait croire à un résultat physique alors que le modèle n'a simplement pas été construit. La valeur de repli (`null`) signifie « pas encore optimisé » — une distinction que tout système de décision doit conserver, sous peine de présenter une absence de calcul comme une réponse.
+</details>
+
+**2. Les six valeurs de risque de défaillance valent `null`. Que faudrait-il pour qu'elles deviennent des probabilités interprétables ?**
+
+<details>
+<summary>Réponse</summary>
+
+Trois choses : une loi de probabilité pour l'écart de production renouvelable (ici une gaussienne centrée sur l'écart annoncé), une demande nette par heure, et une règle de comparaison avec la capacité pilotable disponible. Le risque est alors la probabilité que la production renouvelable effective plus la capacité pilotable tombent sous la demande nette. Sans le premier ingrédient, il n'y a rien à évaluer.
+</details>
+
+**3. Pourquoi la contrainte de réserve tournante de l'exercice 1 change-t-elle le résultat économique du dispatch ?**
+
+<details>
+<summary>Réponse</summary>
+
+Parce qu'elle impose de garder de la capacité disponible — non produite — pour couvrir la perte d'une unité. Cette capacité non utilisée se paie : le dispatch ne peut plus se contenter de la centrale la moins chère à chaque heure et doit parfois démarrer un moyen plus coûteux pour disposer de la réserve. La sûreté a un prix, et le modèle le rend visible.
+</details>
+
+**4. Si le score pondéré désigne la stratégie écologique comme « optimale », cela signifie-t-il que l'opérateur doit la choisir ?**
+
+<details>
+<summary>Réponse</summary>
+
+Non. Le score ne fait qu'appliquer les poids et les normes qu'on lui a donnés ; changer ces valeurs peut changer la stratégie désignée. Il rend l'arbitrage explicite et reproductible, ce qui est déjà beaucoup — mais la décision reste politique et économique, pas algorithmique. Confondre les deux revient à faire décider par un paramètre ce qui relève d'un choix assumé.
+</details>
+
+## Pour aller plus loin
+
+- **Le corrigé du même cas** : [`../solution/Reseau-Electrique-Intelligent-Python.ipynb`](../solution/Reseau-Electrique-Intelligent-Python.ipynb) — à consulter après avoir écrit votre version, pour comparer les modélisations plutôt que le code ligne à ligne.
+- **Le cas précédent de la série** : [`Planification-Oncologie-Python`](../../Planification-Oncologie/student/Planification-Oncologie-Python.ipynb) applique la même architecture par couches à la planification de cures, avec une ontologie RDF, un solveur CP-SAT et un modèle probabiliste.
+- **Séries d'origine des briques** : [Search](../../../Search/README.md) pour la programmation par contraintes et la recherche, [Probas](../../../Probas/README.md) pour les modèles bayésiens et la propagation d'incertitude, [SymbolicAI](../../../SymbolicAI/README.md) pour la représentation des connaissances.
+- **Prolongements directs du jumeau** : contraintes de rampe et coûts de démarrage s'ajoutent en CP-SAT ; une corrélation inter-horaire change la loi du modèle probabiliste ; un stockage ajoute une variable d'état entre les heures. Chacun est un exercice de modélisation à part entière.
+
+## Vérification de parité
+
+Les assertions du jumeau numérique comparent exactement la capacité, les données horaires et les demandes nettes aux valeurs de référence Python : tout écart déclenche une erreur. Pour les quatre couches incomplètes, les marqueurs `null` correspondent aux marqueurs `None` de la source ; ils ne constituent pas des résultats numériques.
+",,,,,,,,194317c0c5836f5c,,,,,,,,,,,,,,,

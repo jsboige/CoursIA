@@ -22,6 +22,15 @@ Deux grandeurs, une seule source :
   un chiffre de marge nu se lit mal -- « 4,2 Go » ne dit pas la meme chose sur
   un plafond de 79,6 que sur un plafond de 95,6. Mesure Maintenance du 04/11
   versee en #24674.
+
+La **RAM physique disponible** (``CommitStatus.phys_avail_bytes``) est exposee
+sans servir a la decision d'ICT-25 : c'est une grandeur independante du commit.
+Sur un siege dont le pagefile est grand, le commit peut rester confortable alors
+que la RAM est epuisee (po-2023, 05/12 : 14,7 Go de marge de commit pour 0,5 Go
+de RAM disponible) ; un consommateur qui demarre un burst a chaque passe en a
+besoin (chaine humour, #20299). Windows : ``ullAvailPhys``, lu par le meme
+appel. Linux : ``MemAvailable``, sauf en mode strict ou la decision retourne
+avant de la lire.
 """
 
 from __future__ import annotations
@@ -63,10 +72,19 @@ class CommitStatus:
     ``limit_bytes`` peut etre ``None`` : certains systemes exposent la marge
     sans exposer le plafond. La decision porte alors sur la marge seule, et la
     telemetrie le dit au lieu d'inventer un plafond.
+
+    ``phys_avail_bytes`` est une **autre grandeur** : la RAM physique
+    disponible. Elle n'est pas un detail du commit, elle en est independante
+    -- sur un siege dont le pagefile est grand (po-2023 : 63,7 Go de RAM pour
+    96 Go de pagefile), le commit peut rester confortable alors que la RAM est
+    deja epuisee. Mesure du 05/12 sur ce siege : commit a 90,8 % (14,7 Go de
+    marge) pour 0,5 Go de RAM disponible. ``None`` quand le systeme ne
+    l'expose pas : une grandeur non mesuree n'est pas un refus.
     """
 
     avail_bytes: int
     limit_bytes: int | None = None
+    phys_avail_bytes: int | None = None
 
     @property
     def avail_gb(self) -> float:
@@ -84,6 +102,13 @@ class CommitStatus:
         if not self.limit_bytes:
             return None
         return round(100.0 * (1.0 - self.avail_bytes / self.limit_bytes), 1)
+
+    @property
+    def phys_avail_gb(self) -> float | None:
+        """RAM physique disponible en Go (None quand elle n'est pas mesurable)."""
+        if self.phys_avail_bytes is None:
+            return None
+        return self.phys_avail_bytes / GO
 
     def describe(self) -> str:
         # ``not`` et pas ``is None`` : ``limit_bytes=0`` donne ``limit_gb=0.0``,
@@ -126,7 +151,9 @@ def _windows_status() -> CommitStatus | None:
     if not ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(status)):
         return None
     plafond = int(status.ullTotalPageFile) or None
-    return CommitStatus(int(status.ullAvailPageFile), plafond)
+    # ``ullAvailPhys`` est la RAM physique disponible : une autre grandeur que
+    # le commit, exposee par la meme structure.
+    return CommitStatus(int(status.ullAvailPageFile), plafond, int(status.ullAvailPhys))
 
 
 # Valeur de ``vm.overcommit_memory`` sous laquelle le noyau REFUSE une
@@ -180,6 +207,7 @@ def _linux_status_from_text(text: str,
     disponible = 0
     total = 0
     lu = False
+    ram_disponible: int | None = None
     for cle in ("MemAvailable", "SwapFree", "MemTotal", "SwapTotal"):
         if cle not in valeurs:
             continue
@@ -192,9 +220,11 @@ def _linux_status_from_text(text: str,
             lu = True
         else:
             total += valeur
+        if cle == "MemAvailable":
+            ram_disponible = valeur
     if not lu:
         return None
-    return CommitStatus(disponible, total or None)
+    return CommitStatus(disponible, total or None, ram_disponible)
 
 
 def _linux_overcommit_mode() -> int | None:

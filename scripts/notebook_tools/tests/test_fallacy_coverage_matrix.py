@@ -15,6 +15,7 @@ import pytest
 from scripts.notebook_tools.fallacy_coverage_matrix import (
     _inventory_lengths,
     _row,
+    _task_evidence,
     build_matrix,
     heatmap_payload,
     markdown_table,
@@ -175,6 +176,67 @@ class TestBuildMatrix:
         labels, grid = heatmap_payload(rows)
         assert len(labels) == len(grid) == 6
         assert all(len(g) == len(rows) for g in grid)
+        assert all("types_taches" in row for row in rows)
+
+    def test_markdown_accepte_anciennes_lignes(self, series: Path):
+        rows = build_matrix(series)
+        for row in rows:
+            del row["types_taches"]
+        assert "| 0 | 0 | 0 |" in markdown_table(rows)
+
+
+class TestTaskTypes:
+    def test_multi_mode_une_fois_par_cellule_et_preuve(self, tmp_path):
+        nb = _nb(("# Exercice 3 — Choix du corpus\n"
+                  "# Etape 1 : designer un pilote et justifier le choix.\n"
+                  "# Etape 2 : justifier la selection.\nchoix = None", None, []))
+        nb["cells"][0]["source"] = "\n".join(nb["cells"][0]["source"])
+        path = tmp_path / "test.ipynb"
+        path.write_text(json.dumps(nb), encoding="utf-8")
+        row = _row(path)
+        assert row["types_taches"] == {"etiqueter": 0, "choisir": 1, "argumenter": 1}
+        assert row["preuves_taches"]["argumenter"] == [
+            {"cellule": 0, "consigne": "# Etape 1 : designer un pilote et justifier le choix."}
+        ]
+
+    def test_faux_positifs_et_absence_de_consigne(self):
+        samples = [
+            '"# Exercice 1 — Etiqueter"\nprint("choisir et justifier")',
+            '# choix de labels fallacy\nLOGIC_13 = ["a"]',
+            '# Exercice 1 — Calculer un ratio\n# Indice : choisir et justifier\nx = None # TODO choisir',
+            '# Exercice 1 — Calculer\n# Etape 1 : ne pas choisir de corpus\nx = None',
+            '# Exercice 1 — Calculer un ratio\n# Étape 1 : afficher « choisir le pilote »',
+            '# Exercice 1 — Calculer un ratio\n# Étape 1 : mesurer le score du choix retenu',
+            '# Exercice 1 — Calculer les baselines\nprint("labels fallacy")',
+        ]
+        for src in samples:
+            assert _task_evidence(src) == {"etiqueter": [], "choisir": [], "argumenter": []}
+
+    def test_negation_neutralise_seulement_la_directive_visee(self):
+        src = ('# Exercice 1 — Calculer\n'
+               '# Étape 1 : choisir un pilote sans justifier le choix')
+        evidence = _task_evidence(src)
+        assert len(evidence['choisir']) == 1
+        assert evidence['argumenter'] == []
+        src = ('# Exercice 1 — Calculer\n'
+               '# Étape 1 : ne pas choisir de pilote mais justifier le résultat')
+        evidence = _task_evidence(src)
+        assert evidence['choisir'] == []
+        assert len(evidence['argumenter']) == 1
+
+    def test_vrais_exercices(self):
+        series = Path("MyIA.AI.Notebooks/GenAI/FallacyDetection")
+        rows = build_matrix(series)
+        by_name = {r["notebook"]: r for r in rows}
+        assert by_name["01_taxonomy_intro.ipynb"]["types_taches"] == {
+            "etiqueter": 1, "choisir": 1, "argumenter": 1}
+        assert by_name["02_fallacy_datasets_landscape.ipynb"]["types_taches"] == {
+            "etiqueter": 0, "choisir": 2, "argumenter": 1}
+        proof = by_name["04_coverage_matrix.ipynb"]["preuves_taches"]["argumenter"][0]
+        nb = json.loads((series / "04_coverage_matrix.ipynb").read_text(encoding="utf-8"))
+        assert proof["consigne"] in "".join(nb["cells"][proof["cellule"]]["source"])
+        assert by_name["05_dataset_builder.ipynb"]["types_taches"] == {
+            "etiqueter": 0, "choisir": 0, "argumenter": 0}
 
 
 if __name__ == "__main__":

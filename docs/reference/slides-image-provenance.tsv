@@ -37,6 +37,8 @@ deck	image	porteur	diapositive_slidev	diapositive_pptx	origine	licence_etablie	r
 01-introduction	public/pptx-reference/slide-27.png	PPTX-rendu	29		rendu de la page 27 du PPTX du deck	non	nc	origine-non-etablie	rendu de page du PPTX (slide_tools.render_slides)
 01-introduction	public/pptx-reference/slide-28.png	PPTX-rendu	30		rendu de la page 28 du PPTX du deck	non	nc	origine-non-etablie	rendu de page du PPTX (slide_tools.render_slides)
 01-introduction	public/pptx-reference/slide-29.png	PPTX-rendu	31		rendu de la page 29 du PPTX du deck	non	nc	origine-non-etablie	rendu de page du PPTX (slide_tools.render_slides)
+02-resolution-problemes	images/fig_andor_aspirateur.svg	genere	50		figure generee par slides/02-resolution-problemes/images/gen_fig_andor_aspirateur.py (arbre ET-OU de l aspirateur glissant)	oui	nc	hors-EPIC	generateur voisin gen_fig_andor_aspirateur.py ; declaration : #30396 : remplace img_034.png (media PPTX, origine non etablie au census) sur la diapo 50
+02-resolution-problemes	images/fig_ga_pipeline.svg	genere	46		figure generee par slides/02-resolution-problemes/images/gen_fig_ga_pipeline.py (pipeline genetique des 8 reines, run seede)	oui	nc	hors-EPIC	generateur voisin gen_fig_ga_pipeline.py ; declaration : #30396 : remplace img_031.png (media PPTX, origine non etablie au census) sur la diapo 46
 02-resolution-problemes	images/img_001.png	PPTX-media	5	4	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule
 02-resolution-problemes	images/img_002.png	PPTX-media	7	6	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule
 02-resolution-problemes	images/img_003.png	PPTX-media	8	7	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule
@@ -61,10 +63,8 @@ deck	image	porteur	diapositive_slidev	diapositive_pptx	origine	licence_etablie	r
 02-resolution-problemes	images/img_026.png	PPTX-media	42	45	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule
 02-resolution-problemes	images/img_027.png	PPTX-media	43	45	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule
 02-resolution-problemes	images/img_028.png	PPTX-media	42	45	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule
-02-resolution-problemes	images/img_031.png	PPTX-media	46	49	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule
 02-resolution-problemes	images/img_032.png	PPTX-media	46	49	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule
 02-resolution-problemes	images/img_033.gif	PPTX-media	48	51	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule
-02-resolution-problemes	images/img_034.png	PPTX-media	50	52	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule
 02-resolution-problemes	images/img_035.png	PPTX-media	51	53	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule
 02-resolution-problemes	images/img_036.png	PPTX-media	52	54	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule
 02-resolution-problemes	images/img_037.png	PPTX-media	57	59	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule
@@ -111,13 +111,13 @@ deck	image	porteur	diapositive_slidev	diapositive_pptx	origine	licence_etablie	r
 03-logique	images/img_023.png	PPTX-media	67		-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; reconstitution arretee au rang 1 (39 presents pour 45 a l'inventaire)
 03-logique	images/img_024.png	PPTX-media	74,89		-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; reconstitution arretee au rang 1 (39 presents pour 45 a l'inventaire)
 03-logique	images/img_026.png	PPTX-media	82		-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; reconstitution arretee au rang 1 (39 presents pour 45 a l'inventaire)
-03-logique	images/img_027.png	PPTX-media	84		-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; reconstitution arretee au rang 1 (39 presents pour 45 a l'inventaire)
+03-logique	images/img_027.png	PPTX-media	84		sortie de la cellule index 11 de MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-Python.ipynb (execution_count 4)	oui	non	hors-EPIC	renomme par pptx_to_marp.py (baseline 29531827cf9) ; reconstitution arretee au rang 1 (39 presents pour 45 a l'inventaire) ; declaration : sha256 24a6cf85d0c3bb49 : PNG commite identique octet pour octet a la sortie base64 de la cellule ; remplace le media PPTX d'origine non etablie (#28907)
 03-logique	images/img_028.png	PPTX-media	86		-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; reconstitution arretee au rang 1 (39 presents pour 45 a l'inventaire)
 03-logique	images/img_029.png	PPTX-media	93		-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; reconstitution arretee au rang 1 (39 presents pour 45 a l'inventaire)
 03-logique	images/img_031.png	PPTX-media	86		-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; reconstitution arretee au rang 1 (39 presents pour 45 a l'inventaire)
 03-logique	images/img_032.png	PPTX-media	83		-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; reconstitution arretee au rang 1 (39 presents pour 45 a l'inventaire)
 03-logique	images/img_033.png	PPTX-media	90		-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; reconstitution arretee au rang 1 (39 presents pour 45 a l'inventaire)
-03-logique	images/img_034.png	PPTX-media	91		-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; reconstitution arretee au rang 1 (39 presents pour 45 a l'inventaire)
+03-logique	images/img_034.png	PPTX-media	91		sortie de la cellule index 31 de MyIA.AI.Notebooks/SymbolicAI/Planners/03-Advanced/Planners-08-Temporal-Python.ipynb (execution_count 12)	oui	non	hors-EPIC	renomme par pptx_to_marp.py (baseline 29531827cf9) ; reconstitution arretee au rang 1 (39 presents pour 45 a l'inventaire) ; declaration : sha256 6fe943d2d80f315b : PNG commite identique octet pour octet a la sortie base64 de la cellule ; remplace le media PPTX d'origine non etablie (#28907)
 03-logique	images/img_035.png	PPTX-media	92		-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; reconstitution arretee au rang 1 (39 presents pour 45 a l'inventaire)
 03-logique	images/img_036.png	PPTX-media	92		-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; reconstitution arretee au rang 1 (39 presents pour 45 a l'inventaire)
 03-logique	images/img_037.png	PPTX-media	93		-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; reconstitution arretee au rang 1 (39 presents pour 45 a l'inventaire)
@@ -191,8 +191,8 @@ deck	image	porteur	diapositive_slidev	diapositive_pptx	origine	licence_etablie	r
 04-probabilites	images/img_095.png	PPTX-media	107		-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; reconstitution arretee au rang 21 (64 presents pour 110 a l'inventaire)
 04-probabilites	images/img_097.png	PPTX-media	108		-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; reconstitution arretee au rang 21 (64 presents pour 110 a l'inventaire)
 04-probabilites	images/img_098.png	PPTX-media	109		-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; reconstitution arretee au rang 21 (64 presents pour 110 a l'inventaire)
-04-probabilites	images/img_108.png	PPTX-media	115		-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; reconstitution arretee au rang 21 (64 presents pour 110 a l'inventaire)
-04-probabilites	images/img_109.png	PPTX-media	115		-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; reconstitution arretee au rang 21 (64 presents pour 110 a l'inventaire)
+04-probabilites	images/img_108.png	PPTX-media	121		-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; reconstitution arretee au rang 21 (64 presents pour 110 a l'inventaire)
+04-probabilites	images/img_109.png	PPTX-media	121		-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; reconstitution arretee au rang 21 (64 presents pour 110 a l'inventaire)
 05-theorie-des-jeux	images/img_001.png	PPTX-media	5	3	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
 05-theorie-des-jeux	images/img_004.png	PPTX-media	11	4	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
 05-theorie-des-jeux	images/img_006.png	PPTX-media	12	5	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
@@ -224,23 +224,22 @@ deck	image	porteur	diapositive_slidev	diapositive_pptx	origine	licence_etablie	r
 05-theorie-des-jeux	images/img_035.png	PPTX-media	37	12	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
 05-theorie-des-jeux	images/img_036.png	PPTX-media	38	12	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
 05-theorie-des-jeux	images/img_037.png	PPTX-media	38	12	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
-05-theorie-des-jeux	images/img_038.png	PPTX-media	49	16	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
-05-theorie-des-jeux	images/img_039.png	PPTX-media	54	18	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
-05-theorie-des-jeux	images/img_040.png	PPTX-media	54	18	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
-05-theorie-des-jeux	images/img_041.png	PPTX-media	55	18	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
-05-theorie-des-jeux	images/img_042.png	PPTX-media	56	19	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
-05-theorie-des-jeux	images/img_043.png	PPTX-media	57	19	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
-05-theorie-des-jeux	images/img_044.png	PPTX-media	57	19	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
-05-theorie-des-jeux	images/img_045.png	PPTX-media	58	19	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
-05-theorie-des-jeux	images/img_046.png	PPTX-media	58	19	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
-05-theorie-des-jeux	images/img_047.png	PPTX-media	58	19	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
-05-theorie-des-jeux	images/img_048.png	PPTX-media	59	20	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
-05-theorie-des-jeux	images/img_049.png	PPTX-media	65	24	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
-05-theorie-des-jeux	images/img_050.png	PPTX-media	66	24	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
+05-theorie-des-jeux	images/img_039.png	PPTX-media	55	18	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
+05-theorie-des-jeux	images/img_040.png	PPTX-media	55	18	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
+05-theorie-des-jeux	images/img_041.png	PPTX-media	56	18	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
+05-theorie-des-jeux	images/img_042.png	PPTX-media	57	19	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
+05-theorie-des-jeux	images/img_043.png	PPTX-media	58	19	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
+05-theorie-des-jeux	images/img_044.png	PPTX-media	58	19	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
+05-theorie-des-jeux	images/img_045.png	PPTX-media	59	19	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
+05-theorie-des-jeux	images/img_046.png	PPTX-media	59	19	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
+05-theorie-des-jeux	images/img_047.png	PPTX-media	59	19	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
+05-theorie-des-jeux	images/img_048.png	PPTX-media	60	20	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
+05-theorie-des-jeux	images/img_049.png	PPTX-media	67	24	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
+05-theorie-des-jeux	images/img_050.png	PPTX-media	67	24	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
 05-theorie-des-jeux	images/img_051.png	PPTX-media	66	24	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
 05-theorie-des-jeux	images/img_052.png	PPTX-media	66	24	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
-05-theorie-des-jeux	images/img_053.png	PPTX-media	67	25	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
-05-theorie-des-jeux	images/img_054.png	PPTX-media	67	25	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
+05-theorie-des-jeux	images/img_053.png	PPTX-media	68	25	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
+05-theorie-des-jeux	images/img_054.png	PPTX-media	68	25	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
 06-apprentissage	images/img_004.png	PPTX-media	10	10	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
 06-apprentissage	images/img_005.png	PPTX-media	11	11	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
 06-apprentissage	images/img_006.png	PPTX-media	12	12	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
@@ -474,10 +473,11 @@ S2-ia-exploratoire-symbolique	images/img_051.png	PPTX-media	53	52	-	non	nc	origi
 S2-ia-exploratoire-symbolique	images/img_052.png	PPTX-media	54	53	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
 S2-ia-exploratoire-symbolique	images/img_053.png	PPTX-media	54	53	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
 S2-ia-exploratoire-symbolique	images/img_054.png	PPTX-media	54	53	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
+S3-acculturation	images/france_map_ours.png	nomme	17		figure generee par slides/S3-acculturation/images/gen_france_map.py : positions des villes = noeuds OpenStreetMap extraits le 2026-12-05 par l'API Overpass, distances routieres = table du routeur OSRM de demonstration (router.project-osrm.org) lue le 2026-12-05, (c) OpenStreetMap contributors, ODbL 1.0 ; dessin et plus court chemin calcules par le script	oui	nc	hors-EPIC	nom pose a la main (voie d'entree non etablie) ; declaration : #30640 : remplace la carte Roumanie comme exemple canonique de la diapositive « Agent explorateur » ; chemin Paris-Dijon-Lyon-Avignon-Marseille = 838 km (Dijkstra), contre 961 km pour la recherche gloutonne (piegee par Clermont-Ferrand : +123 km, +15 %)
 S3-acculturation	images/img_001.png	PPTX-media	1	1	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule
 S3-acculturation	images/img_002.png	PPTX-media	1	1	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule
 S3-acculturation	images/img_003.png	PPTX-media	1	1	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule
-S3-acculturation	images/img_004.png	PPTX-media	2	2	alt : « Couverture AIMA Russell & Norvig »	non	nc	origine-declaree-licence-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule
+S3-acculturation	images/img_004.png	PPTX-media	2	2	couverture de l'ouvrage de reference (Russell et Norvig, Intelligence artificielle : une approche moderne, 4e edition, Pearson), reprise du PPTX	non	non	origine-declaree-licence-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule ; declaration : #28828 (T2) : origine declaree par le alt et une legende visible (diapositive 2) ; droits de la couverture non etablis dans le depot
 S3-acculturation	images/img_005.png	PPTX-media	4	4	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule
 S3-acculturation	images/img_006.png	PPTX-media	5	5	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule
 S3-acculturation	images/img_007.jpg	PPTX-media	6	5	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule
@@ -489,11 +489,9 @@ S3-acculturation	images/img_012.png	PPTX-media	11	10	-	non	nc	origine-non-etabli
 S3-acculturation	images/img_013.jpg	PPTX-media	7	10	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule
 S3-acculturation	images/img_014.png	PPTX-media	12	11	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule
 S3-acculturation	images/img_015.jpg	PPTX-media	12	11	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule
-S3-acculturation	images/img_016.png	PPTX-media	17	11	alt : « Carte de la Roumanie : Arad, Sibiu, Bucharest et distances routières (exemple canonique AIMA) »	non	nc	origine-declaree-licence-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule
-S3-acculturation	images/img_017.png	PPTX-media	17	14	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule
 S3-acculturation	images/img_018.png	PPTX-media	18	15	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule
 S3-acculturation	images/img_019.png	PPTX-media	18	15	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule
-S3-acculturation	images/img_020.png	PPTX-media	19	15	alt : « Arbre d'exploration Arad → Bucharest (Roumanie, AIMA) — exemple canonique de recherche dans un graphe d'états »	non	nc	origine-declaree-licence-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule
+S3-acculturation	images/img_020.png	PPTX-media	19	15	figure de l'ouvrage de reference (Russell et Norvig, AIMA) : arbre d'exploration Arad-Bucharest, reprise du PPTX	non	oui	origine-declaree-licence-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule ; declaration : #28828 (T2) : origine declaree par le alt et une legende visible (diapositive 19) ; droits non etablis ; remplacement par un generateur possible (precedent gen_img_bfs_arbre.py) mais la vignette appartient a une rangee de trois
 S3-acculturation	images/img_021.png	PPTX-media	18	15	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule
 S3-acculturation	images/img_023.png	PPTX-media	19		-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; reconstitution arretee au rang 22 (123 presents pour 135 a l'inventaire)
 S3-acculturation	images/img_024.png	PPTX-media	19		-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; reconstitution arretee au rang 22 (123 presents pour 135 a l'inventaire)
@@ -598,3 +596,4 @@ S3-acculturation	images/img_131.png	PPTX-media	73		-	non	nc	origine-non-etablie	
 S3-acculturation	images/img_132.png	PPTX-media	73		-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; reconstitution arretee au rang 22 (123 presents pour 135 a l'inventaire)
 S3-acculturation	images/img_133.png	PPTX-media	73		-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; reconstitution arretee au rang 22 (123 presents pour 135 a l'inventaire)
 S3-acculturation	images/img_robot_extracted.png	nomme	18		extrait du PPTX du deck S3	non	nc	origine-declaree-licence-non-etablie	nom pose a la main (voie d'entree non etablie) ; declaration : 05cba7e95fd (#12077) « extraire robot PPTX » ; droits du dessin non etablis
+S3-acculturation	images/romania_map_ours.png	nomme	17		figure generee par slides/S3-acculturation/images/gen_romania_map.py : villes et distances routieres d'AIMA (chapitre 3), dessin et plus court chemin calcules par le script	oui	nc	hors-EPIC	nom pose a la main (voie d'entree non etablie) ; declaration : #28828 (T2) : remplace la figure recopiee img_016.png dans la diapositive « Agent explorateur » ; #30640 : y devient l'exemple secondaire (colonne droite), la carte France prenant la place d'exemple canonique dans la colonne gauche ; chemin Arad-Sibiu-Rimnicu Vilcea-Pitesti-Bucharest = 418 km (Dijkstra)

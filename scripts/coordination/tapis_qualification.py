@@ -105,7 +105,7 @@ def qualifier(candidats: list[int], lane: str, maintenant: datetime, jours: int,
         i += lot
         appels += tapis_lot.fenetre(tranche, run, issues, echecs, ecartees)
         notes_urne.update(tapis_preuves.urne_en_note(issues, lane))
-        lec = tapis_lot.lec(list(issues.values()), maintenant, appels)
+        lec = tapis_lot.lec(list(issues.values()), maintenant, appels, prs)
         etats = tapis_preuves.etats_de_tranche(lec, notes_urne, prs_par_issue,
                                                lane, maintenant, jours, issues)
         tapis_reprise_livree.appliquer(etats, lec, preuve, lane, maintenant, jours, prs_par_issue)

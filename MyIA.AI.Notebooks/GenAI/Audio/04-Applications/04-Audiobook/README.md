@@ -6,14 +6,14 @@ Cette série suit la fabrication d'un audiobook à partir d'un texte littéraire
 
 ## Comment lire ce README — Découverte
 
-Le [carnet orchestrateur](Audio-04-6-Audiobook-Pipeline-Python.ipynb) donne la vue d'ensemble. Les carnets suivants approfondissent une étape précise ; ils peuvent se lire indépendamment, mais leur ordre suit la progression du pipeline. Le [capstone FishAudio](Audio-04-13-Audiobook-FishAudio-S2Pro-Python.ipynb) montre une architecture d'implémentation plus détaillée.
+Le [carnet orchestrateur](Audio-04-06-Audiobook-Pipeline-Python.ipynb) donne la vue d'ensemble. Les carnets suivants approfondissent une étape précise ; ils peuvent se lire indépendamment, mais leur ordre suit la progression du pipeline. Le [capstone FishAudio](Audio-04-13-Audiobook-FishAudio-S2Pro-Python.ipynb) montre une architecture d'implémentation plus détaillée.
 
 ## Parcours principal — Découverte
 
 | Notebook | Ce qu'on y apprend | Place dans le parcours |
 |---|---|---|
-| [04-6 — Pipeline audiobook](Audio-04-6-Audiobook-Pipeline-Python.ipynb) | Orchestrer l'analyse littéraire, le script à plusieurs voix, la synthèse TTS et la compilation. | Vue d'ensemble et point de départ ; certaines étapes sont volontairement simplifiées. |
-| [04-8 — Lecture analytique](Audio-04-8-Lecture-Analytique-Python.ipynb) | Examiner un texte, distinguer narration et dialogues, et préparer une structure exploitable par la suite. | Approfondit la préparation du texte. |
+| [04-6 — Pipeline audiobook](Audio-04-06-Audiobook-Pipeline-Python.ipynb) | Orchestrer l'analyse littéraire, le script à plusieurs voix, la synthèse TTS et la compilation. | Vue d'ensemble et point de départ ; certaines étapes sont volontairement simplifiées. |
+| [04-8 — Lecture analytique](Audio-04-08-Lecture-Analytique-Python.ipynb) | Examiner un texte, distinguer narration et dialogues, et préparer une structure exploitable par la suite. | Approfondit la préparation du texte. |
 | [04-10 — Annotation prosodique](Audio-04-10-Annotation-Prosodique-Python.ipynb) | Annoter les répliques pour guider l'expression et le rythme de la voix générée. | Prépare un script expressif avant la synthèse. |
 | [04-11 — Génération TTS](Audio-04-11-Generation-TTS-Python.ipynb) | Générer des segments parlés et comparer les choix de synthèse employés par le pipeline. | Produit les segments audio. |
 | [04-12 — Compilation audio](Audio-04-12-Compilation-Audio-Python.ipynb) | Assembler les segments, gérer les transitions et préparer le fichier final. | Termine la chaîne de production. |
@@ -23,7 +23,7 @@ Le [carnet orchestrateur](Audio-04-6-Audiobook-Pipeline-Python.ipynb) donne la v
 
 ### Préparer le texte et les voix
 
-Commencez par [04-6](Audio-04-6-Audiobook-Pipeline-Python.ipynb) pour comprendre les rôles des étapes, puis lisez [04-8](Audio-04-8-Lecture-Analytique-Python.ipynb) pour examiner la lecture analytique du texte. Le choix et la comparaison des moteurs vocaux sont traités dans la [sous-série Voix](../04-Voix/README.md), qui complète le casting par personnage.
+Commencez par [04-6](Audio-04-06-Audiobook-Pipeline-Python.ipynb) pour comprendre les rôles des étapes, puis lisez [04-8](Audio-04-08-Lecture-Analytique-Python.ipynb) pour examiner la lecture analytique du texte. Le choix et la comparaison des moteurs vocaux sont traités dans la [sous-série Voix](../04-Voix/README.md), qui complète le casting par personnage.
 
 ### Annoter, synthétiser, compiler
 

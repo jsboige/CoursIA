@@ -1,0 +1,9 @@
+- name: "Complexity-03g Trois Barrieres"
+  family: Complexity
+  python: MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-03g-Trois-Barrieres-Python.ipynb
+  csharp: MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-03g-Trois-Barrieres-CSharp.ipynb
+  parity_level: semantic
+  known_differences:
+    - "2026-12-06 (myia-po-2026:CoursIA) : enregistrement de la paire apres audit de parite firsthand, les deux carnets lus. Structure mesuree : 32 cellules dont 13 de code cote Python, 33 cellules dont 14 de code cote C# ; les 19 intertitres markdown sont identiques et dans le meme ordre ; les deux cotes sont executes (aucune cellule de code sans sorties, aucune sortie d'erreur)."
+    - "Le C# ajoute une cellule de code finale, « Controle de parite avec le jumeau Python (PR #28573) », qui rejoue les valeurs attendues du Python et les compare : c'est le temoin negatif de la paire, il n'a pas de contrepartie Python. Les 13 autres cellules de code se correspondent une a une (parametres, en-tete, transformees de Mobius sur GF(2) puis Z/p, jouet d'oracles, comptage et cloture, objets explicites, temoin negatif, note de doctrine, trois exercices)."
+    - "Le Python mesure avec numpy (tableaux de bits, transformees de Mobius, graphes) ; le C# reimplemente les memes operations en BCL seule (aucune directive #r, aucun using hors System), d'ou parity_level semantic."

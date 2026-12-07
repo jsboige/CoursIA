@@ -579,7 +579,7 @@ class TestActuariatManifest:
         assert compiled["duration_minutes"] == expected_duration
         assert compiled["known_duration_minutes"] == expected_duration
         assert [len(group["notebooks"]) for group in compiled["groups"]] == [
-            6, 5, 5, 3, *([3] * len(accretions))
+            6, 7, 5, 3, *([3] * len(accretions))
         ]
         assert compiled["groups"][3]["prerequisites"] == ["actuariat"]
         assert [notebook["path"] for notebook in compiled["groups"][3]["notebooks"]] == [

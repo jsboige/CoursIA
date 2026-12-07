@@ -40,6 +40,7 @@ import io
 import json
 import re
 import sys
+from collections import Counter
 from pathlib import Path
 
 # Langues vivantes côté Argumentum (8 langues, #4957 §1).
@@ -254,6 +255,70 @@ def load_existing_csv(csv_path: Path) -> list[dict]:
                 row.setdefault(col, "")
             rows.append(row)
     return rows
+
+
+# Part des lignes du CSV qu'un dossier doit porter pour définir la série
+# (#21490). Les lignes étrangères absorbées par un run antérieur à #21514
+# ne doivent pas faire lire les séries entières de ces quelques lignes.
+SERIES_MAJORITY_SHARE = 0.90
+
+
+def _common_prefix(dirs: list[str]) -> str:
+    """Plus long préfixe commun (en segments de chemin POSIX) d'une liste."""
+    if not dirs:
+        return ""
+    common = dirs[0].split("/")
+    for d in dirs[1:]:
+        parts = d.split("/")
+        i = 0
+        while i < len(common) and i < len(parts) and common[i] == parts[i]:
+            i += 1
+        common = common[:i]
+        if not common:
+            break
+    return "/".join(common)
+
+
+def derive_series_root(
+    notebook_paths: list[str],
+    majority_share: float = SERIES_MAJORITY_SHARE,
+) -> tuple[str, list[tuple[str, int]], list[tuple[str, int]]]:
+    """Dérive la racine de série d'un CSV à partir des ``notebook`` de ses lignes.
+
+    Un CSV peut porter des lignes ÉTRANGÈRES — absorbées par un run antérieur
+    au bornage de #21514. Les prendre toutes comme bornes de scan faisait lire
+    par ``--full`` les séries entières de quelques lignes isolées (#21490 :
+    iit.csv portait 87 lignes de ``GenAI/PostTraining``, 35 de
+    ``ML/DataScienceWithAgents`` et 33 de ``InformationCalcul/Complexity``,
+    dont le scan aurait absorbé les trois séries complètes).
+
+    On ne retient donc que les dossiers portant ``majority_share`` des lignes,
+    et la borne est leur plus long préfixe commun. Un dossier écarté qui tombe
+    SOUS la racine reste scanné : seule la définition de la racine l'ignore.
+
+    Retourne ``(racine, dossiers retenus, dossiers écartés)`` ; les deux
+    listes sont triées par compte décroissant. ``racine`` est vide quand les
+    dossiers majoritaires n'ont aucun préfixe commun (CSV réellement à cheval
+    sur plusieurs séries) : l'appelant retombe alors sur ces dossiers.
+    """
+    counts: Counter[str] = Counter()
+    for nb in notebook_paths:
+        parts = nb.split("/")
+        if len(parts) >= 2:
+            counts["/".join(parts[:-1])] += 1
+    if not counts:
+        return "", [], []
+    total = sum(counts.values())
+    kept: list[tuple[str, int]] = []
+    running = 0
+    for directory, n in counts.most_common():
+        if running >= majority_share * total:
+            break
+        kept.append((directory, n))
+        running += n
+    kept_names = {d for d, _ in kept}
+    dropped = [(d, n) for d, n in counts.most_common() if d not in kept_names]
+    return _common_prefix([d for d, _ in kept]), kept, dropped
 
 
 def update_existing_csv(
@@ -475,6 +540,9 @@ def main() -> int:
         "dernière modif git est antérieure au dernier run. Le scan est BORNÉ aux "
         "répertoires de série dérivés du CSV (#21514) : tout nouveau notebook FR "
         "trouvé là est appendé, mais aucun notebook d'une autre série ne l'est. "
+        "La borne est la RACINE de la série, dérivée des dossiers qui portent la "
+        "majorité (90 %%) des lignes ; une ligne étrangère déjà présente ne déplace "
+        "donc plus la borne vers sa propre série (#21490). "
         "Les chemins passés en input ne servent que de repli, quand aucune borne "
         "n'est dérivable du CSV. Sans --full, seuls les notebooks passés en input "
         "sont rafraîchis.",
@@ -510,39 +578,53 @@ def main() -> int:
         # #10329 : comble la dette de 78 lignes désynchronisées détectée
         # par c.199 / PR #10347).
         existing_csv_rows = load_existing_csv(args.update)
-        ref_dirs = set()
-        for row in existing_csv_rows:
-            # "notebook" est un chemin POSIX relatif au repo. On prend le
-            # dossier parent (jusqu'à 3 niveaux) pour borner le scan sans
-            # exploser sur tout le dépôt.
-            nb_path = row["notebook"]
-            # On prend juste le répertoire parent immédiat (le dossier de
-            # série). Pour les chemins type "translations/foo/bar.csv",
-            # c'est bar.csv ; ici c'est "MyIA.AI.Notebooks/..." qu'on
-            # cherche — pas un CSV. Donc on prend le dossier parent du
-            # notebook.
-            # Heuristique : on prend le dossier qui contient 2+ notebooks
-            # existants dans le CSV = dossier de série.
-            parts = nb_path.split("/")
-            if len(parts) >= 2:
-                ref_dirs.add("/".join(parts[:-1]))
-        # Les ref_dirs sont la BORNE du scan en mode --full (#21514). Les
-        # étendre sans retirer l'input CLI laissait un input large absorber
-        # tout le corpus : `--update <csv> --full` avec "MyIA.AI.Notebooks"
-        # faisait passer un CSV de 31 lignes à 49 978 (mesuré sur
-        # compression.csv, 2026-10-20), parce que update_existing_csv appende
-        # toute ligne fraîche absente de l'index. L'input CLI n'est donc plus
-        # qu'un repli, utilisé seulement quand aucune borne n'est dérivable
-        # (notebook référencé sans répertoire parent).
+        # Les bornes du scan sont la RACINE DE SÉRIE du CSV (#21490), et non
+        # plus l'union des dossiers parents de toutes ses lignes : un CSV qui
+        # porte quelques lignes étrangères absorbées avant #21514 faisait lire
+        # par --full les séries entières de ces lignes (mesuré sur iit.csv :
+        # 87 lignes de GenAI/PostTraining, 35 de ML/DataScienceWithAgents,
+        # 33 de InformationCalcul/Complexity). Les lignes étrangères restent
+        # PRÉSERVÉES dans le CSV (contrat --update) : seule leur série cesse
+        # d'être scannée, donc de s'y absorber davantage.
+        #
+        # Rappel du bornage #21514, qui reste la raison pour laquelle l'input
+        # CLI n'est qu'un repli : `--update <csv> --full` avec
+        # "MyIA.AI.Notebooks" faisait passer compression.csv de 31 lignes à
+        # 49 978 (mesuré le 2026-10-20), parce que update_existing_csv appende
+        # toute ligne fraîche absente de l'index.
+        series_root, kept_dirs, dropped_dirs = derive_series_root(
+            [row["notebook"] for row in existing_csv_rows]
+        )
+        if series_root:
+            ref_bounds: list[str] = [series_root]
+        else:
+            # Aucun préfixe commun (CSV réellement à cheval sur plusieurs
+            # séries) : on retombe sur les dossiers majoritaires, jamais sur
+            # la totalité des dossiers du CSV.
+            ref_bounds = [d for d, _ in kept_dirs]
+        excluded = [
+            (d, n)
+            for d, n in dropped_dirs
+            if not any(d == b or d.startswith(b + "/") for b in ref_bounds)
+        ]
+        if excluded:
+            print(
+                "NOTE : scan --full borné à la racine de série "
+                f"`{series_root or 'dossiers majoritaires'}` ; dossier(s) "
+                f"étranger(s) au CSV non scanné(s) : "
+                + ", ".join(f"{d} ({n} ligne(s))" for d, n in excluded)
+                + " -- leurs lignes restent préservées dans le CSV (#21490)",
+                file=sys.stderr,
+            )
         bounded_inputs: list[Path] = []
         missing_bounds: list[str] = []
-        for rd in sorted(ref_dirs):
+        for rd in sorted(ref_bounds):
             abs_rd = (repo_root / rd).resolve() if not Path(rd).is_absolute() else Path(rd)
             if abs_rd.exists() and abs_rd.is_dir() and abs_rd not in bounded_inputs:
                 bounded_inputs.append(abs_rd)
             else:
                 missing_bounds.append(rd)
-        if ref_dirs and not bounded_inputs:
+        if ref_bounds and not bounded_inputs:
             # #22212 : des bornes SONT dérivables du CSV, mais AUCUNE n'existe
             # sur disque -- la série a été déplacée ou renommée. Replier ici sur
             # l'input CLI ferait absorber tout le corpus par un CSV de série

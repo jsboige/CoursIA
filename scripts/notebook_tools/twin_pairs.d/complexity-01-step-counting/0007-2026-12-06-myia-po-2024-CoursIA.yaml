@@ -1,0 +1,18 @@
+date: '2026-12-06'
+by: myia-po-2024:CoursIA
+python_sha: 6840f133300ec0b92451120d4cc25eaa733a8374
+csharp_sha: 9428bcb76e5cdda08e7b37a0c3b6c4fd77adec62
+content_python_sha: a0231f5fd7e280301a7d1bcfb1b4ae8f5887f80aab3c8b7dd64c0ec0e6f53f16
+content_csharp_sha: 0800fe10bd43bc82c5a37b870ef92287da74ffb28ef7d2bfa2d892d24daa6bea
+rust_sha: e55a992ce6efcbf59b246eb15d920798da2fd2b2
+content_rust_sha: aa0b52d393dc9cd4c73c8f1a6ced8badc4d6f648a4523af208c696dfc62bef74
+reason: 'Navigation seulement (PR #30745, myia-po-2024:CoursIA) : les jumeaux Python
+  et C# gagnent un lien Version Rust dans leur ligne de navigation (cellule 0, markdown),
+  pour la garde check_notebook_nav_chain ; l''outil d''edition ajoute au carnet C#
+  la fin de fichier qui lui manquait. Audit firsthand par diff contre les blobs de
+  l''attestation 0006 : cote Python, une ligne de source changee (1568de47 -> 6840f133)
+  ; cote C#, la meme ligne plus la fin de fichier (1279458a -> 9428bcb7) ; cote Rust
+  inchange (e55a992c). Cellules de code, sorties, execution_count et structure des
+  trois carnets inchanges depuis 0006. Classification de l''organe : asymetrique,
+  non-structurel, aucun compteur ne bouge.'
+audit_kind: manual

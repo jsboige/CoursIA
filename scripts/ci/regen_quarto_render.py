@@ -27,7 +27,9 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import ast
 import json
+import os
 import posixpath
 import re
 import subprocess
@@ -48,7 +50,7 @@ LANDING_PAGES = [
     "MyIA.AI.Notebooks/Sudoku/index.qmd",
     "MyIA.AI.Notebooks/GameTheory/index.qmd",
     "MyIA.AI.Notebooks/Probas/index.qmd",
-    "MyIA.AI.Notebooks/Physique/index.qmd",
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/index.qmd",
     "MyIA.AI.Notebooks/SciencesCalcul/Biologie/index.qmd",
     "MyIA.AI.Notebooks/SymbolicAI/SymPy/index.qmd",
     "docs/index.qmd",
@@ -97,10 +99,11 @@ NOTEBOOK_SUBTREES = (
     "MyIA.AI.Notebooks/CaseStudies/",            # tranche 15 #10923 (6)
     "MyIA.AI.Notebooks/InformationCalcul/Complexity/",             # tranche 19 #18423 (9 notebooks, complexite computationnelle)
     "MyIA.AI.Notebooks/NLP/",                    # tranche 19 #18423 (5, TAL/TALN)
-    "MyIA.AI.Notebooks/Physique/",                 # serie Physique numerique (EPIC #23161) -- Integrales deplaces de Probas/Applications/ (T1)
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/",                 # serie Physique numerique (EPIC #23161) -- Integrales deplaces de Probas/Applications/ (T1)
     "MyIA.AI.Notebooks/SciencesCalcul/Biologie/",             # serie Bio & Medecine (#28135) -- pli Dynamiques, fondation de la serie
     "MyIA.AI.Notebooks/SciencesCalcul/Droit/",                # serie Droit (#29888) -- pilote Successions de CDD, recherche bornee ; meme regime que Biologie, premiere serie du hub portee par un carnet
     "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/",        # serie Mathematiques (#29871) -- premier dossier de l'entree Mathematiques du hub Sciences et calcul
+    "MyIA.AI.Notebooks/SciencesCalcul/Geographie/",           # serie Geographie (#29880) -- pilote SIG-02 jointure choroplethe ; meme regime que Biologie et Droit, premiere serie du hub portee par un carnet
     "MyIA.AI.Notebooks/SymbolicAI/SymPy/",          # serie SymPy (#29532) -- etape 05, equation differentielle lineaire ; outil de calcul formel a cote de Lean
     "MyIA.AI.Notebooks/QuantConnect/",           # tranche 19 #18423 (203 rendus, 221 git-tracked - 18 sous /archive/ ; sous-familles : projects, Python, research, ML-Training-Pipeline, partner-course-quant-trading, kelly_lean)
     "MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/",  # tranche 19 #18423 (6)
@@ -131,12 +134,12 @@ NOTEBOOK_SUBTREES = (
     "MyIA.AI.Notebooks/SymbolicAI/Tweety/",            # tranche 4 #10923 (32, manipulation arguments)
     "MyIA.AI.Notebooks/SymbolicAI/Planners/",          # tranche 6 #10923 (24)
     "MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/",  # tranche 6 #10923 (23)
-    # SymbolicAI/Lean/ couvre aussi Lean/Geometry/ depuis le re-parenting #18601
+    # SymbolicAI/Lean/ couvre aussi Mathematiques/Geometry/ depuis le re-parenting #18601
     # (ex SymbolicAI/Geometry/, tranche 19 #18423).
     "MyIA.AI.Notebooks/SymbolicAI/Lean/",             # tranche 13 #10923 (33 notebooks .ipynb pedagogique Lean)
     "MyIA.AI.Notebooks/cross-series/",                # tranche 13 #10923 (1)
     "MyIA.AI.Notebooks/InformationCalcul/Compression/",                 # tranche finale #18423 (1, codes prefixes Shannon-Fano -> Huffman)
-    "MyIA.AI.Notebooks/Physique/",                     # serie Physique #23161 (Jauge : Noether, jauge U(1)/SU(2), reseau de Wilson)
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/",                     # serie Physique #23161 (Jauge : Noether, jauge U(1)/SU(2), reseau de Wilson)
     # Prefix famille : couvre OR-tools-Stiegler.ipynb au niveau racine de
     # SymbolicAI/ (38 cellules, pedagogique). Les sous-repertoires deja
     # couverts par leurs entrees individuelles ci-dessus restent dedup
@@ -202,11 +205,6 @@ NOTEBOOKS_HORS_PERIMETRE = {
     "docker-configurations/notebook-runner/witness/witness-net-powershell.ipynb",
     "docker-configurations/notebook-runner/witness/witness-rust.ipynb",
     "docker-configurations/notebook-runner/witness/witness-lean4.ipynb",
-    # Source du demonstrateur « Agent d'artiste » (#29900) : le livrable de
-    # l'aperçu est le HTML autonome demos/agent-artiste/agent-artiste-demo.html,
-    # ouvert en local (MODE-EMPLOI.md du dossier) ; le carnet n'est qu'une
-    # vue du code pour qui la demande, pas une page du site pedagogique.
-    "demos/agent-artiste/agent-artiste-demo.ipynb",
 }
 
 # Sous-arbres `docs/` dont les `*.md` non-README sont rendus en HTML par
@@ -270,6 +268,16 @@ def has_hr_separator(rel_path: str) -> bool:
         content = (REPO_ROOT / rel_path).read_text(encoding="utf-8")
     except OSError:
         return False  # fichier inexistant / illisible : laisser la CI trancher
+    return _has_hr_separator_content(rel_path, content)
+
+
+def _has_hr_separator_content(rel_path: str, content: str) -> bool:
+    """Garde ``---`` sur un contenu deja lu (fichier d'une AUTRE revision).
+
+    Meme semantique que ``has_hr_separator`` ; la separation existe pour juger
+    le blob d'une revision (``git show rev:path``) sans le materialiser dans le
+    worktree (#30669).
+    """
     # Branche notebook (.ipynb) : JSON, on itere sur les cellules markdown
     if rel_path.endswith(".ipynb"):
         try:
@@ -359,10 +367,34 @@ def all_tracked_notebooks() -> list[str]:
                   key=str.lower)
 
 
-def _in_notebook_scope(p: str) -> bool:
-    """Un carnet qui n'est ni declare hors perimetre ni sous marqueur d'exclusion."""
-    return p not in NOTEBOOKS_HORS_PERIMETRE and not any(
+def _in_notebook_scope(p: str, hors=None) -> bool:
+    """Un carnet qui n'est ni declare hors perimetre ni sous marqueur d'exclusion.
+
+    ``hors`` permet d'evaluer le perimetre d'une AUTRE revision (#30669) ;
+    par defaut, la liste de la tete.
+    """
+    if hors is None:
+        hors = NOTEBOOKS_HORS_PERIMETRE
+    return p not in hors and not any(
         bad in p for bad in NOTEBOOK_EXCLUDE_MARKERS)
+
+
+def _is_uncovered(p: str, *, subtrees, hors, exclude_files,
+                  hr_blocked: bool) -> bool:
+    """Predicat PARTAGE par l'enumeration de la tete et celle d'une revision.
+
+    Un carnet declare hors perimetre, archive ou ecarte par la garde `---`
+    n'est pas un trou ; un carnet sous un sous-arbre rendu non plus. Les deux
+    lectures (``uncovered_notebooks`` pour la tete, ``notebooks_uncovered_at``
+    pour le merge-base, #30669) passent par ici : deux copies du predicat
+    divergeraient, et un trou herite serait rapporte comme introduit.
+    """
+    if not _in_notebook_scope(p, hors):
+        return False
+    if hr_blocked:
+        return False
+    under_rendered = any(p.startswith(t) for t in subtrees)
+    return not (under_rendered and p not in exclude_files)
 
 
 def uncovered_notebooks() -> list[str]:
@@ -383,11 +415,223 @@ def uncovered_notebooks() -> list[str]:
     ecarte du sous-arbre SymbolicAI/Lean, et la cause du rouge de la jambe
     `Smoke test` de `quarto-render-list-freshness.yml`). Ils sont rendus a part
     par ``hr_blocked_notebooks()``, a titre informatif.
+
+    Ce residu est celui de l'arbre COURANT. En contexte de PR, le test
+    ``test_real_repo_has_no_uncovered_notebook`` ne fait echouer que sur les
+    trous INTRODUITS, via ``introduced_uncovered_notebooks()`` (#30669).
     """
     rendered = set(git_tracked_notebooks())
     return [p for p in all_tracked_notebooks()
-            if p not in rendered and _in_notebook_scope(p)
-            and not has_hr_separator(p)]
+            if p not in rendered
+            and _is_uncovered(p, subtrees=NOTEBOOK_SUBTREES,
+                              hors=NOTEBOOKS_HORS_PERIMETRE,
+                              exclude_files=NOTEBOOK_EXCLUDE_FILES,
+                              hr_blocked=has_hr_separator(p))]
+
+
+def _git_notebook_paths_at(rev: str) -> list[str]:
+    """Chemins ``*.ipynb`` de l'arbre de ``rev`` (aucun blob demande).
+
+    Le filtre est applique en Python, PAS par un pathspec : dans
+    ``git ls-tree``, un joker ne traverse pas les repertoires
+    (``git ls-tree -r HEAD -- '*.ipynb'`` rend 0 ligne sur ce depot avec git
+    2.48.1, la ou ``git ls-files '*.ipynb'`` en rend 2445 -- mesure du 05/12).
+    Un filtre par pathspec ne se verrait pas : il rendrait la garde inerte en
+    la faisant passer pour stricte.
+    """
+    out = subprocess.run(
+        ["git", "-C", str(REPO_ROOT), "-c", "core.quotePath=false",
+         "ls-tree", "-r", "--name-only", rev],
+        capture_output=True, text=True, encoding="utf-8", errors="replace",
+        check=True,
+    )
+    return sorted({p.strip() for p in out.stdout.splitlines()
+                   if p.strip().endswith(".ipynb")},
+                  key=str.lower)
+
+
+def _git_blob_id(rev: str, rel_path: str) -> str | None:
+    """Identifiant du blob ``rel_path`` a ``rev``, ``None`` s'il n'y existe pas.
+
+    ``rev-parse rev:path`` lit l'arbre du commit, jamais le worktree : le
+    resultat ne depend pas de l'etat local du fichier.
+    """
+    out = subprocess.run(
+        ["git", "-C", str(REPO_ROOT), "-c", "core.quotePath=false",
+         "rev-parse", "--verify", "-q", f"{rev}:{rel_path}"],
+        capture_output=True, text=True, encoding="utf-8", errors="replace",
+    )
+    return out.stdout.strip() or None
+
+
+def _has_hr_separator_at(rev: str, rel_path: str) -> bool:
+    """Garde ``---`` evaluee sur le contenu du fichier A ``rev``.
+
+    Un carnet que la PR n'a pas edite a le meme blob a la base et a la tete :
+    la lecture du worktree est alors exacte et gratuite (aucun telechargement
+    dans un clone partiel). Un blob different est lu a la revision -- un
+    fichier, jamais la population -- et si git ne peut pas le rendre, on
+    retombe sur la copie du worktree.
+    """
+    if _git_blob_id(rev, rel_path) == _git_blob_id("HEAD", rel_path):
+        return has_hr_separator(rel_path)
+    try:
+        shown = subprocess.run(
+            ["git", "-C", str(REPO_ROOT), "show", f"{rev}:{rel_path}"],
+            capture_output=True, text=True, encoding="utf-8", errors="replace",
+            check=True,
+        )
+    except (subprocess.CalledProcessError, OSError):
+        return has_hr_separator(rel_path)
+    return _has_hr_separator_content(rel_path, shown.stdout)
+
+
+_NOTEBOOK_PERIMETER_NAMES = (
+    "NOTEBOOK_SUBTREES",
+    "NOTEBOOKS_HORS_PERIMETRE",
+    "NOTEBOOK_EXCLUDE_FILES",
+)
+
+
+def _notebook_perimeter_at(rev: str) -> dict:
+    """Perimetre de rendu tel qu'il est DEFINI a ``rev``.
+
+    Les trois constantes sont lues dans la version du module A ``rev``
+    (``git show rev:scripts/ci/regen_quarto_render.py``, ``ast.literal_eval`` --
+    jamais d'execution). Une PR qui retire un sous-arbre de
+    ``NOTEBOOK_SUBTREES`` ne peut donc pas se cacher derriere le perimetre de
+    la tete. Module illisible ou forme inattendue : constantes de la tete pour
+    la constante concernee, et le repli est ecrit ici plutot que tu.
+    """
+    perimeter = {
+        "NOTEBOOK_SUBTREES": NOTEBOOK_SUBTREES,
+        "NOTEBOOKS_HORS_PERIMETRE": NOTEBOOKS_HORS_PERIMETRE,
+        "NOTEBOOK_EXCLUDE_FILES": NOTEBOOK_EXCLUDE_FILES,
+    }
+    try:
+        shown = subprocess.run(
+            ["git", "-C", str(REPO_ROOT), "show",
+             f"{rev}:scripts/ci/regen_quarto_render.py"],
+            capture_output=True, text=True, encoding="utf-8", errors="replace",
+            check=True,
+        )
+        tree = ast.parse(shown.stdout)
+    except (subprocess.CalledProcessError, OSError, SyntaxError, ValueError):
+        return perimeter
+    for node in tree.body:
+        if isinstance(node, ast.Assign):
+            names = [t.id for t in node.targets if isinstance(t, ast.Name)]
+            value = node.value
+        elif isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
+            names = [node.target.id]
+            value = node.value
+        else:
+            continue
+        for name in names:
+            if name not in _NOTEBOOK_PERIMETER_NAMES or value is None:
+                continue
+            try:
+                perimeter[name] = ast.literal_eval(value)
+            except ValueError:
+                continue
+    return perimeter
+
+
+def notebooks_uncovered_at(rev: str, candidates: list[str]) -> set[str]:
+    """Sous-ensemble de ``candidates`` qui etaient DEJA des trous a ``rev``.
+
+    Sert au calcul ``uncovered(tete) - uncovered(merge-base)`` de #30669 : un
+    carnet present a la base et decouvert a la tete est HERITE, pas introduit.
+    Le perimetre est celui de ``rev`` (cf. ``_notebook_perimeter_at``) ; la
+    garde ``---`` est lue sur le contenu de ``rev`` (cf.
+    ``_has_hr_separator_at``). Une base illisible rend l'ensemble VIDE : rien
+    n'est declare herite, donc l'assertion reste pleine -- jamais un vert par
+    vacuite.
+    """
+    wanted = list(dict.fromkeys(candidates))
+    if not wanted:
+        return set()
+    try:
+        at_rev = set(_git_notebook_paths_at(rev))
+    except (subprocess.CalledProcessError, OSError):
+        return set()
+    present = [p for p in wanted if p in at_rev]
+    if not present:
+        return set()
+    perimeter = _notebook_perimeter_at(rev)
+    return {p for p in present
+            if _is_uncovered(p, subtrees=perimeter["NOTEBOOK_SUBTREES"],
+                             hors=perimeter["NOTEBOOKS_HORS_PERIMETRE"],
+                             exclude_files=perimeter["NOTEBOOK_EXCLUDE_FILES"],
+                             hr_blocked=_has_hr_separator_at(rev, p))}
+
+
+def pull_request_merge_base() -> tuple[str | None, str]:
+    """``(merge-base, motif)`` de la revision courante, en contexte de PR.
+
+    Contexte de PR = ``GITHUB_EVENT_NAME == "pull_request"`` et un
+    ``GITHUB_BASE_REF`` non vide, ce que GitHub Actions pose. Sur un push
+    (``main``) et en local, rend ``(None, motif)`` : l'assertion pleine est
+    celle de ``main``, et elle ne depend pas d'un geste local.
+
+    La base visee est ``origin/<base_ref>`` ; la reference locale du meme nom
+    est acceptee en repli (depot jouet, poste de travail), et ``origin/main``
+    en dernier recours pour une base empilee que le fetch borne de
+    ``Scripts Tests`` ne tire pas (T-K ne tire que ``refs/heads/main``).
+    Aucune ref resolvable, ou aucun merge-base : ``(None, motif)`` --
+    fail-closed, jamais un vert par vacuite.
+    """
+    event = os.environ.get("GITHUB_EVENT_NAME", "")
+    if event != "pull_request":
+        return None, ("hors contexte de PR (GITHUB_EVENT_NAME="
+                      + (event or "absent")
+                      + ") : assertion pleine sur l'arbre")
+    base_ref = os.environ.get("GITHUB_BASE_REF", "").strip()
+    if not base_ref:
+        return None, "PR sans GITHUB_BASE_REF : assertion pleine (fail-closed)"
+    refs = [f"origin/{base_ref}", base_ref]
+    if base_ref != "main":
+        refs.append("origin/main")
+    tried = []
+    for ref in refs:
+        probe = subprocess.run(
+            ["git", "-C", str(REPO_ROOT), "rev-parse", "--verify", "-q",
+             f"{ref}^{{commit}}"],
+            capture_output=True, text=True, encoding="utf-8", errors="replace",
+        )
+        if probe.returncode != 0:
+            tried.append(ref + " (absente)")
+            continue
+        merged = subprocess.run(
+            ["git", "-C", str(REPO_ROOT), "merge-base", ref, "HEAD"],
+            capture_output=True, text=True, encoding="utf-8", errors="replace",
+        )
+        if merged.returncode == 0 and merged.stdout.strip():
+            return merged.stdout.strip(), f"merge-base({ref}, HEAD)"
+        tried.append(ref + " (merge-base introuvable)")
+    return None, ("merge-base introuvable pour " + ", ".join(tried)
+                  + " : assertion pleine (fail-closed)")
+
+
+def introduced_uncovered_notebooks() -> tuple[list[str], str]:
+    """``(trous que la revision courante INTRODUIT, motif)`` (#30669).
+
+    En contexte de PR (cf. ``pull_request_merge_base``) rend
+    ``uncovered(tete) - uncovered(merge-base)`` : un trou de ``main`` dont la
+    PR herite ne la fait plus rougir, et un carnet que la PR ajoute sans le
+    couvrir (ou sans le declarer) reste rouge.
+
+    Hors contexte de PR, et quand le merge-base n'est pas resolvable, rend
+    ``uncovered(tete)`` tel quel : l'assertion pleine reste celle de ``main``.
+    """
+    uncovered = uncovered_notebooks()
+    merge_base, reason = pull_request_merge_base()
+    if not uncovered or merge_base is None:
+        return uncovered, reason
+    inherited = notebooks_uncovered_at(merge_base, uncovered)
+    introduced = [p for p in uncovered if p not in inherited]
+    return introduced, (f"{reason} : {len(inherited)} trou(s) herite(s) de la "
+                        f"base, {len(introduced)} introduit(s)")
 
 
 def hr_blocked_notebooks() -> list[str]:

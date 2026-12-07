@@ -25,7 +25,7 @@ ABSENT = "ABSENT"
 
 
 def lec(issues: list[dict], maintenant: datetime,
-        appels: int = 0) -> gh_bulk.Lecture:
+        appels: int = 0, prs: list[dict] | None = None) -> gh_bulk.Lecture:
     """La lecture des seuls candidats qualifies : c'est elle qui est rejouee
     par `tapis_rapide.etats` (les neuf regles d'ecart).
 
@@ -33,9 +33,20 @@ def lec(issues: list[dict], maintenant: datetime,
     FIL (un grain prouve une prise en charge), et une citation ou une PR
     ouverte ne prouve aucune livraison (revue du 19/11, #27242). Elles sont
     rendues a la lane en NOTES (`coordination.tapis_preuves`).
+
+    Les PRs ouvertes (`prs`) n'y entrent que par leur **NUMERO**, et c'est
+    ici qu'elles y sont reduites (#30613) : la levee d'une pause se mesure
+    sur l'etat de sa cible, et la cible peut etre une PR -- sans elle, toute
+    pause citant une PR etait jugee levee, et le grain etait resservi a
+    chaque tirage. Un numero nu ne cite aucun grain (ni titre, ni corps) :
+    il ne decide donc ni MERGEE ni COUVERTE, et il ne pose aucune cle de
+    service ; il nourrit la seule mesure de la pause.
     """
-    return gh_bulk.Lecture(issues=issues, prs=[], citations={},
-                           lu_a=_iso(maintenant), secondes=0.0, appels=appels)
+    numeros = sorted({int(p["number"]) for p in (prs or [])
+                      if isinstance(p, dict) and p.get("number")})
+    return gh_bulk.Lecture(issues=issues, prs=[{"number": n} for n in numeros],
+                           citations={}, lu_a=_iso(maintenant), secondes=0.0,
+                           appels=appels)
 
 
 def fenetre(candidats: list[int], run, issues: dict[int, dict],

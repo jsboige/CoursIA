@@ -1,0 +1,1755 @@
+{
+  "aggregate": {
+    "additive_delta_cocycle": 0.038583181170116054,
+    "const_applied_displacement": 0.10688763785123774,
+    "const_delta_coboundary": -0.00024393942435063654,
+    "const_delta_cocycle": 0.001687913134442498,
+    "const_efficiency_per_displacement": 0.01579291378874401,
+    "coupled_applied_displacement": 0.2,
+    "coupled_delta_coboundary": -0.006421653021568718,
+    "coupled_delta_cocycle": 0.038583181170116054,
+    "coupled_efficiency_per_displacement": 0.19291590585058027,
+    "efficiency_ratio_coupled_over_const": 12.215345972956307,
+    "null_pi_delta_cocycle": 0.03838744962237928,
+    "null_s_delta_cocycle": 0.038583181170116054,
+    "substrate_cocycle": 0.5614168519500955
+  },
+  "config": {
+    "Du": 0.16,
+    "Dv": 0.08,
+    "F": 0.03,
+    "coupling": {
+      "absent_partial_ceiling": 0.2,
+      "alpha": 0.15,
+      "joint_partial_floor": 0.4,
+      "kappa": 2.0,
+      "mu": 2.0,
+      "n_epochs": 200,
+      "n_stimuli": 160,
+      "n_trials": 500,
+      "nu": 2.0
+    },
+    "denting_margin": 0.01,
+    "dose": 0.2,
+    "dt": 1.0,
+    "k": 0.062,
+    "n_grid": 64,
+    "n_steps": 800,
+    "n_stimuli": 120,
+    "n_symbols": 4,
+    "n_trials": 40,
+    "n_windows_target": 30,
+    "proxies": [
+      "sens_max",
+      "sens_mean",
+      "spectral_gap"
+    ]
+  },
+  "pass_counts": {
+    "G10_scalar_operation_ratio_at_most_two": 9,
+    "G1_coupled_responds_to_both_channels": 9,
+    "G2_null_s_excludes_pi": 9,
+    "G3_null_pi_excludes_s": 8,
+    "G4_const_carries_no_signature": 9,
+    "G5_coupled_absorbs_local_defect": 9,
+    "G6_capacity_alone_absorbs_local_defect": 2,
+    "G7_coupled_trivializes_obstruction_class": 0,
+    "G8_capacity_alone_trivializes_obstruction_class": 0,
+    "G9_additive_carries_signature": 9
+  },
+  "reference": {
+    "arm": "solidite",
+    "prototype": "docs/ict/strates-as-adjunctions-prototype.md",
+    "prototype_section": "4.5-bras-solidite--troisieme-bras-de-la-triade",
+    "source_issue": 8182,
+    "substrate": "ict.cech_obstruction (sections ICT-15d, Gray-Scott)"
+  },
+  "rows": [
+    {
+      "channels": {
+        "coboundary_max": 0.8155124124059551,
+        "coboundary_median": 0.160488212383739,
+        "corr_defect_coboundary": 0.6256458813593271,
+        "defect_max": 1.312108247382334,
+        "defect_median": 0.3605749934971922
+      },
+      "complexity": {
+        "additive_two_channel_scalar_ops": 3,
+        "asymptotic_order": "O(n_windows)",
+        "coupled_scalar_ops": 6,
+        "ratio": 2.0,
+        "verdict": "SUPPORTED"
+      },
+      "const_window_at_max_defect": false,
+      "const_window_matches_coupled": false,
+      "gates": {
+        "G10_scalar_operation_ratio_at_most_two": true,
+        "G1_coupled_responds_to_both_channels": true,
+        "G2_null_s_excludes_pi": true,
+        "G3_null_pi_excludes_s": true,
+        "G4_const_carries_no_signature": true,
+        "G5_coupled_absorbs_local_defect": true,
+        "G6_capacity_alone_absorbs_local_defect": false,
+        "G7_coupled_trivializes_obstruction_class": false,
+        "G8_capacity_alone_trivializes_obstruction_class": false,
+        "G9_additive_carries_signature": true
+      },
+      "organ_crosscheck": {
+        "abs_difference": 0.0,
+        "local_rms": 0.6080697940579354,
+        "matched": true,
+        "organ_rms": 0.6080697940579354
+      },
+      "rows": {
+        "additive": {
+          "applied_displacement": 0.2,
+          "arm": "additive",
+          "delta_coboundary": -0.006262345505507361,
+          "delta_cocycle": 0.032598364321289486,
+          "delta_cocycle_per_displacement": 0.16299182160644743,
+          "mean_coboundary_after": 0.33551363837951137,
+          "mean_coboundary_before": 0.34177598388501873,
+          "mean_cocycle_after": 0.5754714297366459,
+          "mean_cocycle_before": 0.6080697940579354,
+          "obstruction_ratio_after": 1.7151953420265873,
+          "obstruction_ratio_before": 1.7791472272104552,
+          "partials": {
+            "act_rate": 0.8654166666666666,
+            "pi_given_s": 0.7674062476629627,
+            "s_given_pi": 0.8048779584614363
+          },
+          "sign_consistency_after": 0.6333333333333333,
+          "sign_consistency_before": 0.6333333333333333,
+          "trivialises_class": false,
+          "verdict_after": "NON_TRIVIAL",
+          "verdict_before": "NON_TRIVIAL",
+          "window": 24
+        },
+        "const": {
+          "applied_displacement": 0.1338502718363202,
+          "arm": "const",
+          "delta_coboundary": -0.0003533453383007257,
+          "delta_cocycle": 0.002440405141973301,
+          "delta_cocycle_per_displacement": 0.01823235103293304,
+          "mean_coboundary_after": 0.341422638546718,
+          "mean_coboundary_before": 0.34177598388501873,
+          "mean_cocycle_after": 0.6056293889159621,
+          "mean_cocycle_before": 0.6080697940579354,
+          "obstruction_ratio_after": 1.7738407490847095,
+          "obstruction_ratio_before": 1.7791472272104552,
+          "partials": {
+            "act_rate": 0.496875,
+            "pi_given_s": -0.03434728914105719,
+            "s_given_pi": -0.12685036354586068
+          },
+          "sign_consistency_after": 0.6333333333333333,
+          "sign_consistency_before": 0.6333333333333333,
+          "trivialises_class": false,
+          "verdict_after": "NON_TRIVIAL",
+          "verdict_before": "NON_TRIVIAL",
+          "window": 22
+        },
+        "coupled": {
+          "applied_displacement": 0.2,
+          "arm": "coupled",
+          "delta_coboundary": -0.006262345505507361,
+          "delta_cocycle": 0.032598364321289486,
+          "delta_cocycle_per_displacement": 0.16299182160644743,
+          "mean_coboundary_after": 0.33551363837951137,
+          "mean_coboundary_before": 0.34177598388501873,
+          "mean_cocycle_after": 0.5754714297366459,
+          "mean_cocycle_before": 0.6080697940579354,
+          "obstruction_ratio_after": 1.7151953420265873,
+          "obstruction_ratio_before": 1.7791472272104552,
+          "partials": {
+            "act_rate": 0.9010416666666666,
+            "pi_given_s": 0.7430412096505464,
+            "s_given_pi": 0.7756601719257503
+          },
+          "sign_consistency_after": 0.6333333333333333,
+          "sign_consistency_before": 0.6333333333333333,
+          "trivialises_class": false,
+          "verdict_after": "NON_TRIVIAL",
+          "verdict_before": "NON_TRIVIAL",
+          "window": 24
+        },
+        "null_pi": {
+          "applied_displacement": 0.2,
+          "arm": "null_pi",
+          "delta_coboundary": -0.00656172021156648,
+          "delta_cocycle": 0.032398352136656094,
+          "delta_cocycle_per_displacement": 0.16199176068328047,
+          "mean_coboundary_after": 0.33521426367345225,
+          "mean_coboundary_before": 0.34177598388501873,
+          "mean_cocycle_after": 0.5756714419212793,
+          "mean_cocycle_before": 0.6080697940579354,
+          "obstruction_ratio_after": 1.7173238262926371,
+          "obstruction_ratio_before": 1.7791472272104552,
+          "partials": {
+            "act_rate": 0.7154166666666666,
+            "pi_given_s": 0.8423086674089235,
+            "s_given_pi": 0.17067676965372736
+          },
+          "sign_consistency_after": 0.6333333333333333,
+          "sign_consistency_before": 0.6333333333333333,
+          "trivialises_class": false,
+          "verdict_after": "NON_TRIVIAL",
+          "verdict_before": "NON_TRIVIAL",
+          "window": 3
+        },
+        "null_s": {
+          "applied_displacement": 0.01796571669765496,
+          "arm": "null_s",
+          "delta_coboundary": 0.00039329117328529284,
+          "delta_cocycle": -0.00035169907933263467,
+          "delta_cocycle_per_displacement": -0.019576122970843764,
+          "mean_coboundary_after": 0.342169275058304,
+          "mean_coboundary_before": 0.34177598388501873,
+          "mean_cocycle_after": 0.608421493137268,
+          "mean_cocycle_before": 0.6080697940579354,
+          "obstruction_ratio_after": 1.7781301171235138,
+          "obstruction_ratio_before": 1.7791472272104552,
+          "partials": {
+            "act_rate": 0.7116666666666667,
+            "pi_given_s": 0.007975961484997249,
+            "s_given_pi": 0.858760525043966
+          },
+          "sign_consistency_after": 0.6333333333333333,
+          "sign_consistency_before": 0.6333333333333333,
+          "trivialises_class": false,
+          "verdict_after": "NON_TRIVIAL",
+          "verdict_before": "NON_TRIVIAL",
+          "window": 29
+        },
+        "substrate": {
+          "applied_displacement": 0.0,
+          "arm": "substrate",
+          "delta_coboundary": 0.0,
+          "delta_cocycle": 0.0,
+          "delta_cocycle_per_displacement": 0.0,
+          "mean_coboundary_after": 0.34177598388501873,
+          "mean_coboundary_before": 0.34177598388501873,
+          "mean_cocycle_after": 0.6080697940579354,
+          "mean_cocycle_before": 0.6080697940579354,
+          "obstruction_ratio_after": 1.7791472272104552,
+          "obstruction_ratio_before": 1.7791472272104552,
+          "partials": {
+            "act_rate": 0.0,
+            "pi_given_s": 0.0,
+            "s_given_pi": 0.0
+          },
+          "sign_consistency_after": 0.6333333333333333,
+          "sign_consistency_before": 0.6333333333333333,
+          "trivialises_class": false,
+          "verdict_after": "NON_TRIVIAL",
+          "verdict_before": "NON_TRIVIAL",
+          "window": null
+        }
+      },
+      "seed": 0
+    },
+    {
+      "channels": {
+        "coboundary_max": 0.5958570472652248,
+        "coboundary_median": 0.16904654694077476,
+        "corr_defect_coboundary": 0.9036877785274653,
+        "defect_max": 1.3245525885848237,
+        "defect_median": 0.36691385452218445
+      },
+      "complexity": {
+        "additive_two_channel_scalar_ops": 3,
+        "asymptotic_order": "O(n_windows)",
+        "coupled_scalar_ops": 6,
+        "ratio": 2.0,
+        "verdict": "SUPPORTED"
+      },
+      "const_window_at_max_defect": false,
+      "const_window_matches_coupled": false,
+      "gates": {
+        "G10_scalar_operation_ratio_at_most_two": true,
+        "G1_coupled_responds_to_both_channels": true,
+        "G2_null_s_excludes_pi": true,
+        "G3_null_pi_excludes_s": true,
+        "G4_const_carries_no_signature": true,
+        "G5_coupled_absorbs_local_defect": true,
+        "G6_capacity_alone_absorbs_local_defect": false,
+        "G7_coupled_trivializes_obstruction_class": false,
+        "G8_capacity_alone_trivializes_obstruction_class": false,
+        "G9_additive_carries_signature": true
+      },
+      "organ_crosscheck": {
+        "abs_difference": 0.0,
+        "local_rms": 0.6150973161445351,
+        "matched": true,
+        "organ_rms": 0.6150973161445351
+      },
+      "rows": {
+        "additive": {
+          "applied_displacement": 0.2,
+          "arm": "additive",
+          "delta_coboundary": -0.005391374254045733,
+          "delta_cocycle": 0.032992376483770625,
+          "delta_cocycle_per_displacement": 0.16496188241885312,
+          "mean_coboundary_after": 0.29193728546034076,
+          "mean_coboundary_before": 0.2973286597143865,
+          "mean_cocycle_after": 0.5821049396607645,
+          "mean_cocycle_before": 0.6150973161445351,
+          "obstruction_ratio_after": 1.9939383170631306,
+          "obstruction_ratio_before": 2.068745464138331,
+          "partials": {
+            "act_rate": 0.8210416666666667,
+            "pi_given_s": 0.7438739559168063,
+            "s_given_pi": 0.7632614201833091
+          },
+          "sign_consistency_after": 0.6333333333333333,
+          "sign_consistency_before": 0.6333333333333333,
+          "trivialises_class": false,
+          "verdict_after": "NON_TRIVIAL",
+          "verdict_before": "NON_TRIVIAL",
+          "window": 25
+        },
+        "const": {
+          "applied_displacement": 0.02135256764991274,
+          "arm": "const",
+          "delta_coboundary": -1.580692409125506e-05,
+          "delta_cocycle": -0.0007105895716076338,
+          "delta_cocycle_per_displacement": -0.033278881643563726,
+          "mean_coboundary_after": 0.29731285279029523,
+          "mean_coboundary_before": 0.2973286597143865,
+          "mean_cocycle_after": 0.6158079057161427,
+          "mean_cocycle_before": 0.6150973161445351,
+          "obstruction_ratio_after": 2.071245490851422,
+          "obstruction_ratio_before": 2.068745464138331,
+          "partials": {
+            "act_rate": 0.49312500000000004,
+            "pi_given_s": -0.15273581745865966,
+            "s_given_pi": -0.1136680505212304
+          },
+          "sign_consistency_after": 0.6333333333333333,
+          "sign_consistency_before": 0.6333333333333333,
+          "trivialises_class": false,
+          "verdict_after": "NON_TRIVIAL",
+          "verdict_before": "NON_TRIVIAL",
+          "window": 2
+        },
+        "coupled": {
+          "applied_displacement": 0.2,
+          "arm": "coupled",
+          "delta_coboundary": -0.005391374254045733,
+          "delta_cocycle": 0.032992376483770625,
+          "delta_cocycle_per_displacement": 0.16496188241885312,
+          "mean_coboundary_after": 0.29193728546034076,
+          "mean_coboundary_before": 0.2973286597143865,
+          "mean_cocycle_after": 0.5821049396607645,
+          "mean_cocycle_before": 0.6150973161445351,
+          "obstruction_ratio_after": 1.9939383170631306,
+          "obstruction_ratio_before": 2.068745464138331,
+          "partials": {
+            "act_rate": 0.8741666666666666,
+            "pi_given_s": 0.8220253753328013,
+            "s_given_pi": 0.7834192835037734
+          },
+          "sign_consistency_after": 0.6333333333333333,
+          "sign_consistency_before": 0.6333333333333333,
+          "trivialises_class": false,
+          "verdict_after": "NON_TRIVIAL",
+          "verdict_before": "NON_TRIVIAL",
+          "window": 25
+        },
+        "null_pi": {
+          "applied_displacement": 0.2,
+          "arm": "null_pi",
+          "delta_coboundary": -0.005626804585378398,
+          "delta_cocycle": 0.032916126122018,
+          "delta_cocycle_per_displacement": 0.16458063061008998,
+          "mean_coboundary_after": 0.2917018551290081,
+          "mean_coboundary_before": 0.2973286597143865,
+          "mean_cocycle_after": 0.5821811900225171,
+          "mean_cocycle_before": 0.6150973161445351,
+          "obstruction_ratio_after": 1.9958090076699917,
+          "obstruction_ratio_before": 2.068745464138331,
+          "partials": {
+            "act_rate": 0.7197916666666667,
+            "pi_given_s": 0.8414769085515323,
+            "s_given_pi": -0.05009259599714135
+          },
+          "sign_consistency_after": 0.6333333333333333,
+          "sign_consistency_before": 0.6333333333333333,
+          "trivialises_class": false,
+          "verdict_after": "NON_TRIVIAL",
+          "verdict_before": "NON_TRIVIAL",
+          "window": 3
+        },
+        "null_s": {
+          "applied_displacement": 0.2,
+          "arm": "null_s",
+          "delta_coboundary": -0.005391374254045733,
+          "delta_cocycle": 0.032992376483770625,
+          "delta_cocycle_per_displacement": 0.16496188241885312,
+          "mean_coboundary_after": 0.29193728546034076,
+          "mean_coboundary_before": 0.2973286597143865,
+          "mean_cocycle_after": 0.5821049396607645,
+          "mean_cocycle_before": 0.6150973161445351,
+          "obstruction_ratio_after": 1.9939383170631306,
+          "obstruction_ratio_before": 2.068745464138331,
+          "partials": {
+            "act_rate": 0.6914583333333333,
+            "pi_given_s": -0.1268019912381104,
+            "s_given_pi": 0.8349744738213816
+          },
+          "sign_consistency_after": 0.6333333333333333,
+          "sign_consistency_before": 0.6333333333333333,
+          "trivialises_class": false,
+          "verdict_after": "NON_TRIVIAL",
+          "verdict_before": "NON_TRIVIAL",
+          "window": 25
+        },
+        "substrate": {
+          "applied_displacement": 0.0,
+          "arm": "substrate",
+          "delta_coboundary": 0.0,
+          "delta_cocycle": 1.1102230246251565e-16,
+          "delta_cocycle_per_displacement": 0.0,
+          "mean_coboundary_after": 0.2973286597143865,
+          "mean_coboundary_before": 0.2973286597143865,
+          "mean_cocycle_after": 0.615097316144535,
+          "mean_cocycle_before": 0.6150973161445351,
+          "obstruction_ratio_after": 2.0687454641383307,
+          "obstruction_ratio_before": 2.068745464138331,
+          "partials": {
+            "act_rate": 0.0,
+            "pi_given_s": 0.0,
+            "s_given_pi": 0.0
+          },
+          "sign_consistency_after": 0.6333333333333333,
+          "sign_consistency_before": 0.6333333333333333,
+          "trivialises_class": false,
+          "verdict_after": "NON_TRIVIAL",
+          "verdict_before": "NON_TRIVIAL",
+          "window": null
+        }
+      },
+      "seed": 1
+    },
+    {
+      "channels": {
+        "coboundary_max": 0.6433625351387506,
+        "coboundary_median": 0.12902868129867145,
+        "corr_defect_coboundary": 0.8837288339897774,
+        "defect_max": 1.3886733350619584,
+        "defect_median": 0.29233912478029495
+      },
+      "complexity": {
+        "additive_two_channel_scalar_ops": 3,
+        "asymptotic_order": "O(n_windows)",
+        "coupled_scalar_ops": 6,
+        "ratio": 2.0,
+        "verdict": "SUPPORTED"
+      },
+      "const_window_at_max_defect": false,
+      "const_window_matches_coupled": false,
+      "gates": {
+        "G10_scalar_operation_ratio_at_most_two": true,
+        "G1_coupled_responds_to_both_channels": true,
+        "G2_null_s_excludes_pi": true,
+        "G3_null_pi_excludes_s": true,
+        "G4_const_carries_no_signature": true,
+        "G5_coupled_absorbs_local_defect": true,
+        "G6_capacity_alone_absorbs_local_defect": false,
+        "G7_coupled_trivializes_obstruction_class": false,
+        "G8_capacity_alone_trivializes_obstruction_class": false,
+        "G9_additive_carries_signature": true
+      },
+      "organ_crosscheck": {
+        "abs_difference": 0.0,
+        "local_rms": 0.5608659123585664,
+        "matched": true,
+        "organ_rms": 0.5608659123585664
+      },
+      "rows": {
+        "additive": {
+          "applied_displacement": 0.19999999999999998,
+          "arm": "additive",
+          "delta_coboundary": -0.006577227416576625,
+          "delta_cocycle": 0.038657497471473956,
+          "delta_cocycle_per_displacement": 0.1932874873573698,
+          "mean_coboundary_after": 0.27287821817645613,
+          "mean_coboundary_before": 0.27945544559303276,
+          "mean_cocycle_after": 0.5222084148870925,
+          "mean_cocycle_before": 0.5608659123585664,
+          "obstruction_ratio_after": 1.913705016013751,
+          "obstruction_ratio_before": 2.006995824204983,
+          "partials": {
+            "act_rate": 0.8577083333333332,
+            "pi_given_s": 0.7493290076283278,
+            "s_given_pi": 0.6751512657327566
+          },
+          "sign_consistency_after": 0.6666666666666666,
+          "sign_consistency_before": 0.6666666666666666,
+          "trivialises_class": false,
+          "verdict_after": "NON_TRIVIAL",
+          "verdict_before": "NON_TRIVIAL",
+          "window": 25
+        },
+        "const": {
+          "applied_displacement": 0.10688263495043006,
+          "arm": "const",
+          "delta_coboundary": -0.00029674268876728194,
+          "delta_cocycle": 0.0016343836389104416,
+          "delta_cocycle_per_displacement": 0.015291386104659889,
+          "mean_coboundary_after": 0.2791587029042655,
+          "mean_coboundary_before": 0.27945544559303276,
+          "mean_cocycle_after": 0.559231528719656,
+          "mean_cocycle_before": 0.5608659123585664,
+          "obstruction_ratio_after": 2.003274563535407,
+          "obstruction_ratio_before": 2.006995824204983,
+          "partials": {
+            "act_rate": 0.5025,
+            "pi_given_s": 0.0899599870987376,
+            "s_given_pi": 0.045705130574160646
+          },
+          "sign_consistency_after": 0.6666666666666666,
+          "sign_consistency_before": 0.6666666666666666,
+          "trivialises_class": false,
+          "verdict_after": "NON_TRIVIAL",
+          "verdict_before": "NON_TRIVIAL",
+          "window": 19
+        },
+        "coupled": {
+          "applied_displacement": 0.19999999999999998,
+          "arm": "coupled",
+          "delta_coboundary": -0.006577227416576625,
+          "delta_cocycle": 0.038657497471473956,
+          "delta_cocycle_per_displacement": 0.1932874873573698,
+          "mean_coboundary_after": 0.27287821817645613,
+          "mean_coboundary_before": 0.27945544559303276,
+          "mean_cocycle_after": 0.5222084148870925,
+          "mean_cocycle_before": 0.5608659123585664,
+          "obstruction_ratio_after": 1.913705016013751,
+          "obstruction_ratio_before": 2.006995824204983,
+          "partials": {
+            "act_rate": 0.86375,
+            "pi_given_s": 0.7899954591409749,
+            "s_given_pi": 0.7991983723457907
+          },
+          "sign_consistency_after": 0.6666666666666666,
+          "sign_consistency_before": 0.6666666666666666,
+          "trivialises_class": false,
+          "verdict_after": "NON_TRIVIAL",
+          "verdict_before": "NON_TRIVIAL",
+          "window": 25
+        },
+        "null_pi": {
+          "applied_displacement": 0.19999999999999998,
+          "arm": "null_pi",
+          "delta_coboundary": -0.007227699678421573,
+          "delta_cocycle": 0.038448859857071915,
+          "delta_cocycle_per_displacement": 0.1922442992853596,
+          "mean_coboundary_after": 0.2722277459146112,
+          "mean_coboundary_before": 0.27945544559303276,
+          "mean_cocycle_after": 0.5224170525014945,
+          "mean_cocycle_before": 0.5608659123585664,
+          "obstruction_ratio_after": 1.9190441104539007,
+          "obstruction_ratio_before": 2.006995824204983,
+          "partials": {
+            "act_rate": 0.7152083333333333,
+            "pi_given_s": 0.8648125013563449,
+            "s_given_pi": 0.0049136415950619735
+          },
+          "sign_consistency_after": 0.6666666666666666,
+          "sign_consistency_before": 0.6666666666666666,
+          "trivialises_class": false,
+          "verdict_after": "NON_TRIVIAL",
+          "verdict_before": "NON_TRIVIAL",
+          "window": 3
+        },
+        "null_s": {
+          "applied_displacement": 0.19999999999999998,
+          "arm": "null_s",
+          "delta_coboundary": -0.006577227416576625,
+          "delta_cocycle": 0.038657497471473956,
+          "delta_cocycle_per_displacement": 0.1932874873573698,
+          "mean_coboundary_after": 0.27287821817645613,
+          "mean_coboundary_before": 0.27945544559303276,
+          "mean_cocycle_after": 0.5222084148870925,
+          "mean_cocycle_before": 0.5608659123585664,
+          "obstruction_ratio_after": 1.913705016013751,
+          "obstruction_ratio_before": 2.006995824204983,
+          "partials": {
+            "act_rate": 0.715625,
+            "pi_given_s": -0.030184369891374987,
+            "s_given_pi": 0.8802795795984818
+          },
+          "sign_consistency_after": 0.6666666666666666,
+          "sign_consistency_before": 0.6666666666666666,
+          "trivialises_class": false,
+          "verdict_after": "NON_TRIVIAL",
+          "verdict_before": "NON_TRIVIAL",
+          "window": 25
+        },
+        "substrate": {
+          "applied_displacement": 0.0,
+          "arm": "substrate",
+          "delta_coboundary": 0.0,
+          "delta_cocycle": -1.1102230246251565e-16,
+          "delta_cocycle_per_displacement": 0.0,
+          "mean_coboundary_after": 0.27945544559303276,
+          "mean_coboundary_before": 0.27945544559303276,
+          "mean_cocycle_after": 0.5608659123585665,
+          "mean_cocycle_before": 0.5608659123585664,
+          "obstruction_ratio_after": 2.0069958242049832,
+          "obstruction_ratio_before": 2.006995824204983,
+          "partials": {
+            "act_rate": 0.0,
+            "pi_given_s": 0.0,
+            "s_given_pi": 0.0
+          },
+          "sign_consistency_after": 0.6666666666666666,
+          "sign_consistency_before": 0.6666666666666666,
+          "trivialises_class": false,
+          "verdict_after": "NON_TRIVIAL",
+          "verdict_before": "NON_TRIVIAL",
+          "window": null
+        }
+      },
+      "seed": 7
+    },
+    {
+      "channels": {
+        "coboundary_max": 0.6350991150095363,
+        "coboundary_median": 0.1653771024498878,
+        "corr_defect_coboundary": 0.7562507163971556,
+        "defect_max": 1.3183924099922955,
+        "defect_median": 0.3639033057319724
+      },
+      "complexity": {
+        "additive_two_channel_scalar_ops": 3,
+        "asymptotic_order": "O(n_windows)",
+        "coupled_scalar_ops": 6,
+        "ratio": 2.0,
+        "verdict": "SUPPORTED"
+      },
+      "const_window_at_max_defect": true,
+      "const_window_matches_coupled": false,
+      "gates": {
+        "G10_scalar_operation_ratio_at_most_two": true,
+        "G1_coupled_responds_to_both_channels": true,
+        "G2_null_s_excludes_pi": true,
+        "G3_null_pi_excludes_s": true,
+        "G4_const_carries_no_signature": true,
+        "G5_coupled_absorbs_local_defect": true,
+        "G6_capacity_alone_absorbs_local_defect": true,
+        "G7_coupled_trivializes_obstruction_class": false,
+        "G8_capacity_alone_trivializes_obstruction_class": false,
+        "G9_additive_carries_signature": true
+      },
+      "organ_crosscheck": {
+        "abs_difference": 0.0,
+        "local_rms": 0.6116693457979797,
+        "matched": true,
+        "organ_rms": 0.6116693457979797
+      },
+      "rows": {
+        "additive": {
+          "applied_displacement": 0.20000000000000004,
+          "arm": "additive",
+          "delta_coboundary": -0.005924422166828869,
+          "delta_cocycle": 0.03283534352029771,
+          "delta_cocycle_per_displacement": 0.16417671760148853,
+          "mean_coboundary_after": 0.3153602794329822,
+          "mean_coboundary_before": 0.3212847015998111,
+          "mean_cocycle_after": 0.578834002277682,
+          "mean_cocycle_before": 0.6116693457979797,
+          "obstruction_ratio_after": 1.835468954164393,
+          "obstruction_ratio_before": 1.903823439928257,
+          "partials": {
+            "act_rate": 0.8645833333333334,
+            "pi_given_s": 0.6780561851869891,
+            "s_given_pi": 0.6802615396562498
+          },
+          "sign_consistency_after": 0.6333333333333333,
+          "sign_consistency_before": 0.6333333333333333,
+          "trivialises_class": false,
+          "verdict_after": "NON_TRIVIAL",
+          "verdict_before": "NON_TRIVIAL",
+          "window": 24
+        },
+        "const": {
+          "applied_displacement": 0.20000000000000004,
+          "arm": "const",
+          "delta_coboundary": -0.00597760852650403,
+          "delta_cocycle": 0.03280905349918928,
+          "delta_cocycle_per_displacement": 0.16404526749594636,
+          "mean_coboundary_after": 0.31530709307330707,
+          "mean_coboundary_before": 0.3212847015998111,
+          "mean_cocycle_after": 0.5788602922987904,
+          "mean_cocycle_before": 0.6116693457979797,
+          "obstruction_ratio_after": 1.8358619422569507,
+          "obstruction_ratio_before": 1.903823439928257,
+          "partials": {
+            "act_rate": 0.5016666666666667,
+            "pi_given_s": 0.0045425134174159046,
+            "s_given_pi": 0.03206634014576073
+          },
+          "sign_consistency_after": 0.6333333333333333,
+          "sign_consistency_before": 0.6333333333333333,
+          "trivialises_class": false,
+          "verdict_after": "NON_TRIVIAL",
+          "verdict_before": "NON_TRIVIAL",
+          "window": 25
+        },
+        "coupled": {
+          "applied_displacement": 0.20000000000000004,
+          "arm": "coupled",
+          "delta_coboundary": -0.005924422166828869,
+          "delta_cocycle": 0.03283534352029771,
+          "delta_cocycle_per_displacement": 0.16417671760148853,
+          "mean_coboundary_after": 0.3153602794329822,
+          "mean_coboundary_before": 0.3212847015998111,
+          "mean_cocycle_after": 0.578834002277682,
+          "mean_cocycle_before": 0.6116693457979797,
+          "obstruction_ratio_after": 1.835468954164393,
+          "obstruction_ratio_before": 1.903823439928257,
+          "partials": {
+            "act_rate": 0.880625,
+            "pi_given_s": 0.8371609374655946,
+            "s_given_pi": 0.7917981032114543
+          },
+          "sign_consistency_after": 0.6333333333333333,
+          "sign_consistency_before": 0.6333333333333333,
+          "trivialises_class": false,
+          "verdict_after": "NON_TRIVIAL",
+          "verdict_before": "NON_TRIVIAL",
+          "window": 24
+        },
+        "null_pi": {
+          "applied_displacement": 0.20000000000000004,
+          "arm": "null_pi",
+          "delta_coboundary": -0.006397245000191121,
+          "delta_cocycle": 0.03260327762471926,
+          "delta_cocycle_per_displacement": 0.16301638812359628,
+          "mean_coboundary_after": 0.31488745659962,
+          "mean_coboundary_before": 0.3212847015998111,
+          "mean_cocycle_after": 0.5790660681732605,
+          "mean_cocycle_before": 0.6116693457979797,
+          "obstruction_ratio_after": 1.8389620038365173,
+          "obstruction_ratio_before": 1.903823439928257,
+          "partials": {
+            "act_rate": 0.714375,
+            "pi_given_s": 0.8331327372277835,
+            "s_given_pi": 0.06336300316197391
+          },
+          "sign_consistency_after": 0.6333333333333333,
+          "sign_consistency_before": 0.6333333333333333,
+          "trivialises_class": false,
+          "verdict_after": "NON_TRIVIAL",
+          "verdict_before": "NON_TRIVIAL",
+          "window": 3
+        },
+        "null_s": {
+          "applied_displacement": 0.01983288663603023,
+          "arm": "null_s",
+          "delta_coboundary": 0.0004619833508531235,
+          "delta_cocycle": -0.0004441731079120048,
+          "delta_cocycle_per_displacement": -0.022395787162171315,
+          "mean_coboundary_after": 0.3217466849506642,
+          "mean_coboundary_before": 0.3212847015998111,
+          "mean_cocycle_after": 0.6121135189058917,
+          "mean_cocycle_before": 0.6116693457979797,
+          "obstruction_ratio_after": 1.9024703207053995,
+          "obstruction_ratio_before": 1.903823439928257,
+          "partials": {
+            "act_rate": 0.7229166666666667,
+            "pi_given_s": 0.11172234680591149,
+            "s_given_pi": 0.852054740692009
+          },
+          "sign_consistency_after": 0.6333333333333333,
+          "sign_consistency_before": 0.6333333333333333,
+          "trivialises_class": false,
+          "verdict_after": "NON_TRIVIAL",
+          "verdict_before": "NON_TRIVIAL",
+          "window": 29
+        },
+        "substrate": {
+          "applied_displacement": 0.0,
+          "arm": "substrate",
+          "delta_coboundary": 0.0,
+          "delta_cocycle": 1.1102230246251565e-16,
+          "delta_cocycle_per_displacement": 0.0,
+          "mean_coboundary_after": 0.3212847015998111,
+          "mean_coboundary_before": 0.3212847015998111,
+          "mean_cocycle_after": 0.6116693457979796,
+          "mean_cocycle_before": 0.6116693457979797,
+          "obstruction_ratio_after": 1.9038234399282568,
+          "obstruction_ratio_before": 1.903823439928257,
+          "partials": {
+            "act_rate": 0.0,
+            "pi_given_s": 0.0,
+            "s_given_pi": 0.0
+          },
+          "sign_consistency_after": 0.6333333333333333,
+          "sign_consistency_before": 0.6333333333333333,
+          "trivialises_class": false,
+          "verdict_after": "NON_TRIVIAL",
+          "verdict_before": "NON_TRIVIAL",
+          "window": null
+        }
+      },
+      "seed": 42
+    },
+    {
+      "channels": {
+        "coboundary_max": 0.6314701429765779,
+        "coboundary_median": 0.13789455201208153,
+        "corr_defect_coboundary": 0.8564520731411266,
+        "defect_max": 1.3870315833535483,
+        "defect_median": 0.2919797970549034
+      },
+      "complexity": {
+        "additive_two_channel_scalar_ops": 3,
+        "asymptotic_order": "O(n_windows)",
+        "coupled_scalar_ops": 6,
+        "ratio": 2.0,
+        "verdict": "SUPPORTED"
+      },
+      "const_window_at_max_defect": false,
+      "const_window_matches_coupled": false,
+      "gates": {
+        "G10_scalar_operation_ratio_at_most_two": true,
+        "G1_coupled_responds_to_both_channels": true,
+        "G2_null_s_excludes_pi": true,
+        "G3_null_pi_excludes_s": true,
+        "G4_const_carries_no_signature": true,
+        "G5_coupled_absorbs_local_defect": true,
+        "G6_capacity_alone_absorbs_local_defect": false,
+        "G7_coupled_trivializes_obstruction_class": false,
+        "G8_capacity_alone_trivializes_obstruction_class": false,
+        "G9_additive_carries_signature": true
+      },
+      "organ_crosscheck": {
+        "abs_difference": 0.0,
+        "local_rms": 0.5601972741617016,
+        "matched": true,
+        "organ_rms": 0.5601972741617016
+      },
+      "rows": {
+        "additive": {
+          "applied_displacement": 0.2,
+          "arm": "additive",
+          "delta_coboundary": -0.006827262795342459,
+          "delta_cocycle": 0.038583181170116054,
+          "delta_cocycle_per_displacement": 0.19291590585058027,
+          "mean_coboundary_after": 0.27881652636722826,
+          "mean_coboundary_before": 0.2856437891625707,
+          "mean_cocycle_after": 0.5216140929915856,
+          "mean_cocycle_before": 0.5601972741617016,
+          "obstruction_ratio_after": 1.870814832197926,
+          "obstruction_ratio_before": 1.961174355661943,
+          "partials": {
+            "act_rate": 0.855625,
+            "pi_given_s": 0.7488959047325469,
+            "s_given_pi": 0.7556781787173611
+          },
+          "sign_consistency_after": 0.6666666666666666,
+          "sign_consistency_before": 0.6666666666666666,
+          "trivialises_class": false,
+          "verdict_after": "NON_TRIVIAL",
+          "verdict_before": "NON_TRIVIAL",
+          "window": 25
+        },
+        "const": {
+          "applied_displacement": 0.10687787934646452,
+          "arm": "const",
+          "delta_coboundary": -0.00014626857862404252,
+          "delta_cocycle": 0.001687913134442498,
+          "delta_cocycle_per_displacement": 0.01579291378874401,
+          "mean_coboundary_after": 0.2854975205839467,
+          "mean_coboundary_before": 0.2856437891625707,
+          "mean_cocycle_after": 0.5585093610272591,
+          "mean_cocycle_before": 0.5601972741617016,
+          "obstruction_ratio_after": 1.9562669401925008,
+          "obstruction_ratio_before": 1.961174355661943,
+          "partials": {
+            "act_rate": 0.49104166666666665,
+            "pi_given_s": 0.13050686502820744,
+            "s_given_pi": 0.1544132194374625
+          },
+          "sign_consistency_after": 0.6666666666666666,
+          "sign_consistency_before": 0.6666666666666666,
+          "trivialises_class": false,
+          "verdict_after": "NON_TRIVIAL",
+          "verdict_before": "NON_TRIVIAL",
+          "window": 21
+        },
+        "coupled": {
+          "applied_displacement": 0.2,
+          "arm": "coupled",
+          "delta_coboundary": -0.006827262795342459,
+          "delta_cocycle": 0.038583181170116054,
+          "delta_cocycle_per_displacement": 0.19291590585058027,
+          "mean_coboundary_after": 0.27881652636722826,
+          "mean_coboundary_before": 0.2856437891625707,
+          "mean_cocycle_after": 0.5216140929915856,
+          "mean_cocycle_before": 0.5601972741617016,
+          "obstruction_ratio_after": 1.870814832197926,
+          "obstruction_ratio_before": 1.961174355661943,
+          "partials": {
+            "act_rate": 0.8829166666666666,
+            "pi_given_s": 0.8609044692299004,
+            "s_given_pi": 0.8133259970103589
+          },
+          "sign_consistency_after": 0.6666666666666666,
+          "sign_consistency_before": 0.6666666666666666,
+          "trivialises_class": false,
+          "verdict_after": "NON_TRIVIAL",
+          "verdict_before": "NON_TRIVIAL",
+          "window": 25
+        },
+        "null_pi": {
+          "applied_displacement": 0.2,
+          "arm": "null_pi",
+          "delta_coboundary": -0.007373097975598042,
+          "delta_cocycle": 0.03838744962237928,
+          "delta_cocycle_per_displacement": 0.19193724811189639,
+          "mean_coboundary_after": 0.2782706911869727,
+          "mean_coboundary_before": 0.2856437891625707,
+          "mean_cocycle_after": 0.5218098245393223,
+          "mean_cocycle_before": 0.5601972741617016,
+          "obstruction_ratio_after": 1.8751878694506074,
+          "obstruction_ratio_before": 1.961174355661943,
+          "partials": {
+            "act_rate": 0.7054166666666667,
+            "pi_given_s": 0.8523775598555677,
+            "s_given_pi": -0.011803002614610725
+          },
+          "sign_consistency_after": 0.6666666666666666,
+          "sign_consistency_before": 0.6666666666666666,
+          "trivialises_class": false,
+          "verdict_after": "NON_TRIVIAL",
+          "verdict_before": "NON_TRIVIAL",
+          "window": 3
+        },
+        "null_s": {
+          "applied_displacement": 0.2,
+          "arm": "null_s",
+          "delta_coboundary": -0.006827262795342459,
+          "delta_cocycle": 0.038583181170116054,
+          "delta_cocycle_per_displacement": 0.19291590585058027,
+          "mean_coboundary_after": 0.27881652636722826,
+          "mean_coboundary_before": 0.2856437891625707,
+          "mean_cocycle_after": 0.5216140929915856,
+          "mean_cocycle_before": 0.5601972741617016,
+          "obstruction_ratio_after": 1.870814832197926,
+          "obstruction_ratio_before": 1.961174355661943,
+          "partials": {
+            "act_rate": 0.6991666666666667,
+            "pi_given_s": 0.08734048088866814,
+            "s_given_pi": 0.8474240188412749
+          },
+          "sign_consistency_after": 0.6666666666666666,
+          "sign_consistency_before": 0.6666666666666666,
+          "trivialises_class": false,
+          "verdict_after": "NON_TRIVIAL",
+          "verdict_before": "NON_TRIVIAL",
+          "window": 25
+        },
+        "substrate": {
+          "applied_displacement": 0.0,
+          "arm": "substrate",
+          "delta_coboundary": 0.0,
+          "delta_cocycle": -1.1102230246251565e-16,
+          "delta_cocycle_per_displacement": 0.0,
+          "mean_coboundary_after": 0.2856437891625707,
+          "mean_coboundary_before": 0.2856437891625707,
+          "mean_cocycle_after": 0.5601972741617017,
+          "mean_cocycle_before": 0.5601972741617016,
+          "obstruction_ratio_after": 1.9611743556619432,
+          "obstruction_ratio_before": 1.961174355661943,
+          "partials": {
+            "act_rate": 0.0,
+            "pi_given_s": 0.0,
+            "s_given_pi": 0.0
+          },
+          "sign_consistency_after": 0.6666666666666666,
+          "sign_consistency_before": 0.6666666666666666,
+          "trivialises_class": false,
+          "verdict_after": "NON_TRIVIAL",
+          "verdict_before": "NON_TRIVIAL",
+          "window": null
+        }
+      },
+      "seed": 99
+    },
+    {
+      "channels": {
+        "coboundary_max": 0.6458215818318789,
+        "coboundary_median": 0.1427343296494196,
+        "corr_defect_coboundary": 0.9514861438912636,
+        "defect_max": 1.323207867836265,
+        "defect_median": 0.3702305600466598
+      },
+      "complexity": {
+        "additive_two_channel_scalar_ops": 3,
+        "asymptotic_order": "O(n_windows)",
+        "coupled_scalar_ops": 6,
+        "ratio": 2.0,
+        "verdict": "SUPPORTED"
+      },
+      "const_window_at_max_defect": false,
+      "const_window_matches_coupled": false,
+      "gates": {
+        "G10_scalar_operation_ratio_at_most_two": true,
+        "G1_coupled_responds_to_both_channels": true,
+        "G2_null_s_excludes_pi": true,
+        "G3_null_pi_excludes_s": true,
+        "G4_const_carries_no_signature": true,
+        "G5_coupled_absorbs_local_defect": true,
+        "G6_capacity_alone_absorbs_local_defect": false,
+        "G7_coupled_trivializes_obstruction_class": false,
+        "G8_capacity_alone_trivializes_obstruction_class": false,
+        "G9_additive_carries_signature": true
+      },
+      "organ_crosscheck": {
+        "abs_difference": 0.0,
+        "local_rms": 0.616114335508196,
+        "matched": true,
+        "organ_rms": 0.616114335508196
+      },
+      "rows": {
+        "additive": {
+          "applied_displacement": 0.2,
+          "arm": "additive",
+          "delta_coboundary": -0.0045496706426402245,
+          "delta_cocycle": 0.033161986169479185,
+          "delta_cocycle_per_displacement": 0.16580993084739593,
+          "mean_coboundary_after": 0.29055279166335696,
+          "mean_coboundary_before": 0.2951024623059972,
+          "mean_cocycle_after": 0.5829523493387169,
+          "mean_cocycle_before": 0.616114335508196,
+          "obstruction_ratio_after": 2.006356042905058,
+          "obstruction_ratio_before": 2.08779801663345,
+          "partials": {
+            "act_rate": 0.8572916666666667,
+            "pi_given_s": 0.7538065522408685,
+            "s_given_pi": 0.7229098020092137
+          },
+          "sign_consistency_after": 0.6333333333333333,
+          "sign_consistency_before": 0.6333333333333333,
+          "trivialises_class": false,
+          "verdict_after": "NON_TRIVIAL",
+          "verdict_before": "NON_TRIVIAL",
+          "window": 5
+        },
+        "const": {
+          "applied_displacement": 0.13610352138573556,
+          "arm": "const",
+          "delta_coboundary": 0.0002481950160520552,
+          "delta_cocycle": 0.0025313816387438903,
+          "delta_cocycle_per_displacement": 0.018598943017569813,
+          "mean_coboundary_after": 0.29535065732204924,
+          "mean_coboundary_before": 0.2951024623059972,
+          "mean_cocycle_after": 0.6135829538694522,
+          "mean_cocycle_before": 0.616114335508196,
+          "obstruction_ratio_after": 2.0774727892287244,
+          "obstruction_ratio_before": 2.08779801663345,
+          "partials": {
+            "act_rate": 0.4920833333333334,
+            "pi_given_s": -0.07265233361251959,
+            "s_given_pi": 0.012975601218346695
+          },
+          "sign_consistency_after": 0.6333333333333333,
+          "sign_consistency_before": 0.6333333333333333,
+          "trivialises_class": false,
+          "verdict_after": "NON_TRIVIAL",
+          "verdict_before": "NON_TRIVIAL",
+          "window": 24
+        },
+        "coupled": {
+          "applied_displacement": 0.2,
+          "arm": "coupled",
+          "delta_coboundary": -0.0045496706426402245,
+          "delta_cocycle": 0.033161986169479185,
+          "delta_cocycle_per_displacement": 0.16580993084739593,
+          "mean_coboundary_after": 0.29055279166335696,
+          "mean_coboundary_before": 0.2951024623059972,
+          "mean_cocycle_after": 0.5829523493387169,
+          "mean_cocycle_before": 0.616114335508196,
+          "obstruction_ratio_after": 2.006356042905058,
+          "obstruction_ratio_before": 2.08779801663345,
+          "partials": {
+            "act_rate": 0.8727083333333333,
+            "pi_given_s": 0.7249271309078515,
+            "s_given_pi": 0.8411832370116197
+          },
+          "sign_consistency_after": 0.6333333333333333,
+          "sign_consistency_before": 0.6333333333333333,
+          "trivialises_class": false,
+          "verdict_after": "NON_TRIVIAL",
+          "verdict_before": "NON_TRIVIAL",
+          "window": 5
+        },
+        "null_pi": {
+          "applied_displacement": 0.2,
+          "arm": "null_pi",
+          "delta_coboundary": -0.005132187270136868,
+          "delta_cocycle": 0.03298881285897948,
+          "delta_cocycle_per_displacement": 0.16494406429489739,
+          "mean_coboundary_after": 0.2899702750358603,
+          "mean_coboundary_before": 0.2951024623059972,
+          "mean_cocycle_after": 0.5831255226492166,
+          "mean_cocycle_before": 0.616114335508196,
+          "obstruction_ratio_after": 2.0109837898905023,
+          "obstruction_ratio_before": 2.08779801663345,
+          "partials": {
+            "act_rate": 0.7116666666666667,
+            "pi_given_s": 0.857868857241479,
+            "s_given_pi": -0.04049054831066906
+          },
+          "sign_consistency_after": 0.6333333333333333,
+          "sign_consistency_before": 0.6333333333333333,
+          "trivialises_class": false,
+          "verdict_after": "NON_TRIVIAL",
+          "verdict_before": "NON_TRIVIAL",
+          "window": 3
+        },
+        "null_s": {
+          "applied_displacement": 0.2,
+          "arm": "null_s",
+          "delta_coboundary": -0.0045496706426402245,
+          "delta_cocycle": 0.033161986169479185,
+          "delta_cocycle_per_displacement": 0.16580993084739593,
+          "mean_coboundary_after": 0.29055279166335696,
+          "mean_coboundary_before": 0.2951024623059972,
+          "mean_cocycle_after": 0.5829523493387169,
+          "mean_cocycle_before": 0.616114335508196,
+          "obstruction_ratio_after": 2.006356042905058,
+          "obstruction_ratio_before": 2.08779801663345,
+          "partials": {
+            "act_rate": 0.7089583333333332,
+            "pi_given_s": -0.14152432803321918,
+            "s_given_pi": 0.8645845981405617
+          },
+          "sign_consistency_after": 0.6333333333333333,
+          "sign_consistency_before": 0.6333333333333333,
+          "trivialises_class": false,
+          "verdict_after": "NON_TRIVIAL",
+          "verdict_before": "NON_TRIVIAL",
+          "window": 5
+        },
+        "substrate": {
+          "applied_displacement": 0.0,
+          "arm": "substrate",
+          "delta_coboundary": -1.1102230246251565e-16,
+          "delta_cocycle": 1.1102230246251565e-16,
+          "delta_cocycle_per_displacement": 0.0,
+          "mean_coboundary_after": 0.29510246230599707,
+          "mean_coboundary_before": 0.2951024623059972,
+          "mean_cocycle_after": 0.6161143355081959,
+          "mean_cocycle_before": 0.616114335508196,
+          "obstruction_ratio_after": 2.0877980166334504,
+          "obstruction_ratio_before": 2.08779801663345,
+          "partials": {
+            "act_rate": 0.0,
+            "pi_given_s": 0.0,
+            "s_given_pi": 0.0
+          },
+          "sign_consistency_after": 0.6333333333333333,
+          "sign_consistency_before": 0.6333333333333333,
+          "trivialises_class": false,
+          "verdict_after": "NON_TRIVIAL",
+          "verdict_before": "NON_TRIVIAL",
+          "window": null
+        }
+      },
+      "seed": 100
+    },
+    {
+      "channels": {
+        "coboundary_max": 0.635836529252659,
+        "coboundary_median": 0.1432186852612782,
+        "corr_defect_coboundary": 0.8803440902368889,
+        "defect_max": 1.3889799759367332,
+        "defect_median": 0.2919576014007839
+      },
+      "complexity": {
+        "additive_two_channel_scalar_ops": 3,
+        "asymptotic_order": "O(n_windows)",
+        "coupled_scalar_ops": 6,
+        "ratio": 2.0,
+        "verdict": "SUPPORTED"
+      },
+      "const_window_at_max_defect": false,
+      "const_window_matches_coupled": false,
+      "gates": {
+        "G10_scalar_operation_ratio_at_most_two": true,
+        "G1_coupled_responds_to_both_channels": true,
+        "G2_null_s_excludes_pi": true,
+        "G3_null_pi_excludes_s": false,
+        "G4_const_carries_no_signature": true,
+        "G5_coupled_absorbs_local_defect": true,
+        "G6_capacity_alone_absorbs_local_defect": false,
+        "G7_coupled_trivializes_obstruction_class": false,
+        "G8_capacity_alone_trivializes_obstruction_class": false,
+        "G9_additive_carries_signature": true
+      },
+      "organ_crosscheck": {
+        "abs_difference": 0.0,
+        "local_rms": 0.5608094265502848,
+        "matched": true,
+        "organ_rms": 0.5608094265502848
+      },
+      "rows": {
+        "additive": {
+          "applied_displacement": 0.2,
+          "arm": "additive",
+          "delta_coboundary": -0.006664407573041542,
+          "delta_cocycle": 0.038638480254931884,
+          "delta_cocycle_per_displacement": 0.19319240127465942,
+          "mean_coboundary_after": 0.2724464967742593,
+          "mean_coboundary_before": 0.27911090434730085,
+          "mean_cocycle_after": 0.5221709462953529,
+          "mean_cocycle_before": 0.5608094265502848,
+          "obstruction_ratio_after": 1.916599965409322,
+          "obstruction_ratio_before": 2.0092709307066485,
+          "partials": {
+            "act_rate": 0.8606250000000001,
+            "pi_given_s": 0.710994735392375,
+            "s_given_pi": 0.7644283034805479
+          },
+          "sign_consistency_after": 0.6666666666666666,
+          "sign_consistency_before": 0.6666666666666666,
+          "trivialises_class": false,
+          "verdict_after": "NON_TRIVIAL",
+          "verdict_before": "NON_TRIVIAL",
+          "window": 25
+        },
+        "const": {
+          "applied_displacement": 0.10672812207411515,
+          "arm": "const",
+          "delta_coboundary": -0.00016904712209320216,
+          "delta_cocycle": 0.0016745287889174953,
+          "delta_cocycle_per_displacement": 0.015689667881110595,
+          "mean_coboundary_after": 0.27894185722520765,
+          "mean_coboundary_before": 0.27911090434730085,
+          "mean_cocycle_after": 0.5591348977613673,
+          "mean_cocycle_before": 0.5608094265502848,
+          "obstruction_ratio_after": 2.0044854627462287,
+          "obstruction_ratio_before": 2.0092709307066485,
+          "partials": {
+            "act_rate": 0.505,
+            "pi_given_s": -0.000939199310099483,
+            "s_given_pi": 0.05753455258249242
+          },
+          "sign_consistency_after": 0.6666666666666666,
+          "sign_consistency_before": 0.6666666666666666,
+          "trivialises_class": false,
+          "verdict_after": "NON_TRIVIAL",
+          "verdict_before": "NON_TRIVIAL",
+          "window": 20
+        },
+        "coupled": {
+          "applied_displacement": 0.2,
+          "arm": "coupled",
+          "delta_coboundary": -0.006664407573041542,
+          "delta_cocycle": 0.038638480254931884,
+          "delta_cocycle_per_displacement": 0.19319240127465942,
+          "mean_coboundary_after": 0.2724464967742593,
+          "mean_coboundary_before": 0.27911090434730085,
+          "mean_cocycle_after": 0.5221709462953529,
+          "mean_cocycle_before": 0.5608094265502848,
+          "obstruction_ratio_after": 1.916599965409322,
+          "obstruction_ratio_before": 2.0092709307066485,
+          "partials": {
+            "act_rate": 0.8658333333333333,
+            "pi_given_s": 0.7929648063210467,
+            "s_given_pi": 0.8233218153340658
+          },
+          "sign_consistency_after": 0.6666666666666666,
+          "sign_consistency_before": 0.6666666666666666,
+          "trivialises_class": false,
+          "verdict_after": "NON_TRIVIAL",
+          "verdict_before": "NON_TRIVIAL",
+          "window": 25
+        },
+        "null_pi": {
+          "applied_displacement": 0.2,
+          "arm": "null_pi",
+          "delta_coboundary": -0.007273436818706902,
+          "delta_cocycle": 0.03844322613437945,
+          "delta_cocycle_per_displacement": 0.19221613067189725,
+          "mean_coboundary_after": 0.27183746752859395,
+          "mean_coboundary_before": 0.27911090434730085,
+          "mean_cocycle_after": 0.5223662004159053,
+          "mean_cocycle_before": 0.5608094265502848,
+          "obstruction_ratio_after": 1.9216122235211643,
+          "obstruction_ratio_before": 2.0092709307066485,
+          "partials": {
+            "act_rate": 0.700625,
+            "pi_given_s": 0.8821955200554535,
+            "s_given_pi": 0.21331347215055416
+          },
+          "sign_consistency_after": 0.6666666666666666,
+          "sign_consistency_before": 0.6666666666666666,
+          "trivialises_class": false,
+          "verdict_after": "NON_TRIVIAL",
+          "verdict_before": "NON_TRIVIAL",
+          "window": 3
+        },
+        "null_s": {
+          "applied_displacement": 0.2,
+          "arm": "null_s",
+          "delta_coboundary": -0.006664407573041542,
+          "delta_cocycle": 0.038638480254931884,
+          "delta_cocycle_per_displacement": 0.19319240127465942,
+          "mean_coboundary_after": 0.2724464967742593,
+          "mean_coboundary_before": 0.27911090434730085,
+          "mean_cocycle_after": 0.5221709462953529,
+          "mean_cocycle_before": 0.5608094265502848,
+          "obstruction_ratio_after": 1.916599965409322,
+          "obstruction_ratio_before": 2.0092709307066485,
+          "partials": {
+            "act_rate": 0.6960416666666667,
+            "pi_given_s": -0.029861788005565278,
+            "s_given_pi": 0.8812688872728444
+          },
+          "sign_consistency_after": 0.6666666666666666,
+          "sign_consistency_before": 0.6666666666666666,
+          "trivialises_class": false,
+          "verdict_after": "NON_TRIVIAL",
+          "verdict_before": "NON_TRIVIAL",
+          "window": 25
+        },
+        "substrate": {
+          "applied_displacement": 0.0,
+          "arm": "substrate",
+          "delta_coboundary": 0.0,
+          "delta_cocycle": 0.0,
+          "delta_cocycle_per_displacement": 0.0,
+          "mean_coboundary_after": 0.27911090434730085,
+          "mean_coboundary_before": 0.27911090434730085,
+          "mean_cocycle_after": 0.5608094265502848,
+          "mean_cocycle_before": 0.5608094265502848,
+          "obstruction_ratio_after": 2.0092709307066485,
+          "obstruction_ratio_before": 2.0092709307066485,
+          "partials": {
+            "act_rate": 0.0,
+            "pi_given_s": 0.0,
+            "s_given_pi": 0.0
+          },
+          "sign_consistency_after": 0.6666666666666666,
+          "sign_consistency_before": 0.6666666666666666,
+          "trivialises_class": false,
+          "verdict_after": "NON_TRIVIAL",
+          "verdict_before": "NON_TRIVIAL",
+          "window": null
+        }
+      },
+      "seed": 200
+    },
+    {
+      "channels": {
+        "coboundary_max": 0.6406363448962451,
+        "coboundary_median": 0.13317561139701695,
+        "corr_defect_coboundary": 0.9066953526103677,
+        "defect_max": 1.3900229221746006,
+        "defect_median": 0.2926376911365039
+      },
+      "complexity": {
+        "additive_two_channel_scalar_ops": 3,
+        "asymptotic_order": "O(n_windows)",
+        "coupled_scalar_ops": 6,
+        "ratio": 2.0,
+        "verdict": "SUPPORTED"
+      },
+      "const_window_at_max_defect": false,
+      "const_window_matches_coupled": false,
+      "gates": {
+        "G10_scalar_operation_ratio_at_most_two": true,
+        "G1_coupled_responds_to_both_channels": true,
+        "G2_null_s_excludes_pi": true,
+        "G3_null_pi_excludes_s": true,
+        "G4_const_carries_no_signature": true,
+        "G5_coupled_absorbs_local_defect": true,
+        "G6_capacity_alone_absorbs_local_defect": false,
+        "G7_coupled_trivializes_obstruction_class": false,
+        "G8_capacity_alone_trivializes_obstruction_class": false,
+        "G9_additive_carries_signature": true
+      },
+      "organ_crosscheck": {
+        "abs_difference": 0.0,
+        "local_rms": 0.5614168519500955,
+        "matched": true,
+        "organ_rms": 0.5614168519500955
+      },
+      "rows": {
+        "additive": {
+          "applied_displacement": 0.19999999999999998,
+          "arm": "additive",
+          "delta_coboundary": -0.006421653021568718,
+          "delta_cocycle": 0.03868677562963152,
+          "delta_cocycle_per_displacement": 0.19343387814815763,
+          "mean_coboundary_after": 0.26762563535098743,
+          "mean_coboundary_before": 0.27404728837255615,
+          "mean_cocycle_after": 0.522730076320464,
+          "mean_cocycle_before": 0.5614168519500955,
+          "obstruction_ratio_after": 1.9532137705454014,
+          "obstruction_ratio_before": 2.048613052448173,
+          "partials": {
+            "act_rate": 0.8595833333333334,
+            "pi_given_s": 0.7598947044755451,
+            "s_given_pi": 0.7437802845455281
+          },
+          "sign_consistency_after": 0.6666666666666666,
+          "sign_consistency_before": 0.6666666666666666,
+          "trivialises_class": false,
+          "verdict_after": "NON_TRIVIAL",
+          "verdict_before": "NON_TRIVIAL",
+          "window": 25
+        },
+        "const": {
+          "applied_displacement": 0.10688763785123774,
+          "arm": "const",
+          "delta_coboundary": -0.00024393942435063654,
+          "delta_cocycle": 0.0016466638466546835,
+          "delta_cocycle_per_displacement": 0.015405559330878369,
+          "mean_coboundary_after": 0.2738033489482055,
+          "mean_coboundary_before": 0.27404728837255615,
+          "mean_cocycle_after": 0.5597701881034408,
+          "mean_cocycle_before": 0.5614168519500955,
+          "obstruction_ratio_after": 2.0444241834576182,
+          "obstruction_ratio_before": 2.048613052448173,
+          "partials": {
+            "act_rate": 0.4920833333333333,
+            "pi_given_s": -0.10149638709960682,
+            "s_given_pi": 0.05919078851482088
+          },
+          "sign_consistency_after": 0.6666666666666666,
+          "sign_consistency_before": 0.6666666666666666,
+          "trivialises_class": false,
+          "verdict_after": "NON_TRIVIAL",
+          "verdict_before": "NON_TRIVIAL",
+          "window": 15
+        },
+        "coupled": {
+          "applied_displacement": 0.19999999999999998,
+          "arm": "coupled",
+          "delta_coboundary": -0.006421653021568718,
+          "delta_cocycle": 0.03868677562963152,
+          "delta_cocycle_per_displacement": 0.19343387814815763,
+          "mean_coboundary_after": 0.26762563535098743,
+          "mean_coboundary_before": 0.27404728837255615,
+          "mean_cocycle_after": 0.522730076320464,
+          "mean_cocycle_before": 0.5614168519500955,
+          "obstruction_ratio_after": 1.9532137705454014,
+          "obstruction_ratio_before": 2.048613052448173,
+          "partials": {
+            "act_rate": 0.885,
+            "pi_given_s": 0.8308173826362535,
+            "s_given_pi": 0.7627265946100369
+          },
+          "sign_consistency_after": 0.6666666666666666,
+          "sign_consistency_before": 0.6666666666666666,
+          "trivialises_class": false,
+          "verdict_after": "NON_TRIVIAL",
+          "verdict_before": "NON_TRIVIAL",
+          "window": 25
+        },
+        "null_pi": {
+          "applied_displacement": 0.19999999999999998,
+          "arm": "null_pi",
+          "delta_coboundary": -0.007100487892664709,
+          "delta_cocycle": 0.03849076916460259,
+          "delta_cocycle_per_displacement": 0.19245384582301298,
+          "mean_coboundary_after": 0.26694680047989144,
+          "mean_coboundary_before": 0.27404728837255615,
+          "mean_cocycle_after": 0.5229260827854929,
+          "mean_cocycle_before": 0.5614168519500955,
+          "obstruction_ratio_after": 1.9589149667404424,
+          "obstruction_ratio_before": 2.048613052448173,
+          "partials": {
+            "act_rate": 0.7191666666666666,
+            "pi_given_s": 0.8617407046713916,
+            "s_given_pi": -0.16650895342931213
+          },
+          "sign_consistency_after": 0.6666666666666666,
+          "sign_consistency_before": 0.6666666666666666,
+          "trivialises_class": false,
+          "verdict_after": "NON_TRIVIAL",
+          "verdict_before": "NON_TRIVIAL",
+          "window": 3
+        },
+        "null_s": {
+          "applied_displacement": 0.19999999999999998,
+          "arm": "null_s",
+          "delta_coboundary": -0.006421653021568718,
+          "delta_cocycle": 0.03868677562963152,
+          "delta_cocycle_per_displacement": 0.19343387814815763,
+          "mean_coboundary_after": 0.26762563535098743,
+          "mean_coboundary_before": 0.27404728837255615,
+          "mean_cocycle_after": 0.522730076320464,
+          "mean_cocycle_before": 0.5614168519500955,
+          "obstruction_ratio_after": 1.9532137705454014,
+          "obstruction_ratio_before": 2.048613052448173,
+          "partials": {
+            "act_rate": 0.7200000000000001,
+            "pi_given_s": 0.05006663924808515,
+            "s_given_pi": 0.8712462420783728
+          },
+          "sign_consistency_after": 0.6666666666666666,
+          "sign_consistency_before": 0.6666666666666666,
+          "trivialises_class": false,
+          "verdict_after": "NON_TRIVIAL",
+          "verdict_before": "NON_TRIVIAL",
+          "window": 25
+        },
+        "substrate": {
+          "applied_displacement": 0.0,
+          "arm": "substrate",
+          "delta_coboundary": -5.551115123125783e-17,
+          "delta_cocycle": 0.0,
+          "delta_cocycle_per_displacement": 0.0,
+          "mean_coboundary_after": 0.2740472883725561,
+          "mean_coboundary_before": 0.27404728837255615,
+          "mean_cocycle_after": 0.5614168519500955,
+          "mean_cocycle_before": 0.5614168519500955,
+          "obstruction_ratio_after": 2.0486130524481734,
+          "obstruction_ratio_before": 2.048613052448173,
+          "partials": {
+            "act_rate": 0.0,
+            "pi_given_s": 0.0,
+            "s_given_pi": 0.0
+          },
+          "sign_consistency_after": 0.6666666666666666,
+          "sign_consistency_before": 0.6666666666666666,
+          "trivialises_class": false,
+          "verdict_after": "NON_TRIVIAL",
+          "verdict_before": "NON_TRIVIAL",
+          "window": null
+        }
+      },
+      "seed": 300
+    },
+    {
+      "channels": {
+        "coboundary_max": 0.6329355635573319,
+        "coboundary_median": 0.13551172252934318,
+        "corr_defect_coboundary": 0.851575452311493,
+        "defect_max": 1.3875167218932516,
+        "defect_median": 0.2915338563889246
+      },
+      "complexity": {
+        "additive_two_channel_scalar_ops": 3,
+        "asymptotic_order": "O(n_windows)",
+        "coupled_scalar_ops": 6,
+        "ratio": 2.0,
+        "verdict": "SUPPORTED"
+      },
+      "const_window_at_max_defect": true,
+      "const_window_matches_coupled": true,
+      "gates": {
+        "G10_scalar_operation_ratio_at_most_two": true,
+        "G1_coupled_responds_to_both_channels": true,
+        "G2_null_s_excludes_pi": true,
+        "G3_null_pi_excludes_s": true,
+        "G4_const_carries_no_signature": true,
+        "G5_coupled_absorbs_local_defect": true,
+        "G6_capacity_alone_absorbs_local_defect": true,
+        "G7_coupled_trivializes_obstruction_class": false,
+        "G8_capacity_alone_trivializes_obstruction_class": false,
+        "G9_additive_carries_signature": true
+      },
+      "organ_crosscheck": {
+        "abs_difference": 0.0,
+        "local_rms": 0.5601718214690393,
+        "matched": true,
+        "organ_rms": 0.5601718214690393
+      },
+      "rows": {
+        "additive": {
+          "applied_displacement": 0.2,
+          "arm": "additive",
+          "delta_coboundary": -0.006839178919762712,
+          "delta_cocycle": 0.038590050344842974,
+          "delta_cocycle_per_displacement": 0.19295025172421487,
+          "mean_coboundary_after": 0.2779794070161646,
+          "mean_coboundary_before": 0.2848185859359273,
+          "mean_cocycle_after": 0.5215817711241963,
+          "mean_cocycle_before": 0.5601718214690393,
+          "obstruction_ratio_after": 1.876332411530002,
+          "obstruction_ratio_before": 1.9667670900981464,
+          "partials": {
+            "act_rate": 0.85,
+            "pi_given_s": 0.7809396710494259,
+            "s_given_pi": 0.8004803523888814
+          },
+          "sign_consistency_after": 0.6666666666666666,
+          "sign_consistency_before": 0.6666666666666666,
+          "trivialises_class": false,
+          "verdict_after": "NON_TRIVIAL",
+          "verdict_before": "NON_TRIVIAL",
+          "window": 25
+        },
+        "const": {
+          "applied_displacement": 0.2,
+          "arm": "const",
+          "delta_coboundary": -0.006839178919762712,
+          "delta_cocycle": 0.038590050344842974,
+          "delta_cocycle_per_displacement": 0.19295025172421487,
+          "mean_coboundary_after": 0.2779794070161646,
+          "mean_coboundary_before": 0.2848185859359273,
+          "mean_cocycle_after": 0.5215817711241963,
+          "mean_cocycle_before": 0.5601718214690393,
+          "obstruction_ratio_after": 1.876332411530002,
+          "obstruction_ratio_before": 1.9667670900981464,
+          "partials": {
+            "act_rate": 0.5016666666666667,
+            "pi_given_s": -0.11587037951201563,
+            "s_given_pi": 0.09279879242216178
+          },
+          "sign_consistency_after": 0.6666666666666666,
+          "sign_consistency_before": 0.6666666666666666,
+          "trivialises_class": false,
+          "verdict_after": "NON_TRIVIAL",
+          "verdict_before": "NON_TRIVIAL",
+          "window": 25
+        },
+        "coupled": {
+          "applied_displacement": 0.2,
+          "arm": "coupled",
+          "delta_coboundary": -0.006839178919762712,
+          "delta_cocycle": 0.038590050344842974,
+          "delta_cocycle_per_displacement": 0.19295025172421487,
+          "mean_coboundary_after": 0.2779794070161646,
+          "mean_coboundary_before": 0.2848185859359273,
+          "mean_cocycle_after": 0.5215817711241963,
+          "mean_cocycle_before": 0.5601718214690393,
+          "obstruction_ratio_after": 1.876332411530002,
+          "obstruction_ratio_before": 1.9667670900981464,
+          "partials": {
+            "act_rate": 0.8858333333333334,
+            "pi_given_s": 0.806053983515365,
+            "s_given_pi": 0.7676281690884049
+          },
+          "sign_consistency_after": 0.6666666666666666,
+          "sign_consistency_before": 0.6666666666666666,
+          "trivialises_class": false,
+          "verdict_after": "NON_TRIVIAL",
+          "verdict_before": "NON_TRIVIAL",
+          "window": 25
+        },
+        "null_pi": {
+          "applied_displacement": 0.2,
+          "arm": "null_pi",
+          "delta_coboundary": -0.007372403179774778,
+          "delta_cocycle": 0.03839986730077927,
+          "delta_cocycle_per_displacement": 0.19199933650389633,
+          "mean_coboundary_after": 0.2774461827561525,
+          "mean_coboundary_before": 0.2848185859359273,
+          "mean_cocycle_after": 0.52177195416826,
+          "mean_cocycle_before": 0.5601718214690393,
+          "obstruction_ratio_after": 1.8806240150183104,
+          "obstruction_ratio_before": 1.9667670900981464,
+          "partials": {
+            "act_rate": 0.7002083333333334,
+            "pi_given_s": 0.8708639272301208,
+            "s_given_pi": -0.08424726010433108
+          },
+          "sign_consistency_after": 0.6666666666666666,
+          "sign_consistency_before": 0.6666666666666666,
+          "trivialises_class": false,
+          "verdict_after": "NON_TRIVIAL",
+          "verdict_before": "NON_TRIVIAL",
+          "window": 3
+        },
+        "null_s": {
+          "applied_displacement": 0.2,
+          "arm": "null_s",
+          "delta_coboundary": -0.006839178919762712,
+          "delta_cocycle": 0.038590050344842974,
+          "delta_cocycle_per_displacement": 0.19295025172421487,
+          "mean_coboundary_after": 0.2779794070161646,
+          "mean_coboundary_before": 0.2848185859359273,
+          "mean_cocycle_after": 0.5215817711241963,
+          "mean_cocycle_before": 0.5601718214690393,
+          "obstruction_ratio_after": 1.876332411530002,
+          "obstruction_ratio_before": 1.9667670900981464,
+          "partials": {
+            "act_rate": 0.7204166666666667,
+            "pi_given_s": 0.06302943150858606,
+            "s_given_pi": 0.8288886986886453
+          },
+          "sign_consistency_after": 0.6666666666666666,
+          "sign_consistency_before": 0.6666666666666666,
+          "trivialises_class": false,
+          "verdict_after": "NON_TRIVIAL",
+          "verdict_before": "NON_TRIVIAL",
+          "window": 25
+        },
+        "substrate": {
+          "applied_displacement": 0.0,
+          "arm": "substrate",
+          "delta_coboundary": 0.0,
+          "delta_cocycle": 0.0,
+          "delta_cocycle_per_displacement": 0.0,
+          "mean_coboundary_after": 0.2848185859359273,
+          "mean_coboundary_before": 0.2848185859359273,
+          "mean_cocycle_after": 0.5601718214690393,
+          "mean_cocycle_before": 0.5601718214690393,
+          "obstruction_ratio_after": 1.9667670900981464,
+          "obstruction_ratio_before": 1.9667670900981464,
+          "partials": {
+            "act_rate": 0.0,
+            "pi_given_s": 0.0,
+            "s_given_pi": 0.0
+          },
+          "sign_consistency_after": 0.6666666666666666,
+          "sign_consistency_before": 0.6666666666666666,
+          "trivialises_class": false,
+          "verdict_after": "NON_TRIVIAL",
+          "verdict_before": "NON_TRIVIAL",
+          "window": null
+        }
+      },
+      "seed": 400
+    }
+  ],
+  "seeds": [
+    0,
+    1,
+    7,
+    42,
+    99,
+    100,
+    200,
+    300,
+    400
+  ],
+  "verdicts": {
+    "P3_cost": "SUPPORTED",
+    "categorical_adjunction": "NOT_ESTABLISHED",
+    "operational_channel": "SUPPORTED_OPERATIONAL_CHANNEL",
+    "original_specification_triade": "FALSIFIED_SPECIFICATION",
+    "solidity_denting_reading": "ABSORBED_BY_THE_CHANNEL",
+    "solidity_trivialisation_reading": "NOT_ABSORBED",
+    "triad_arms": {
+      "cohesion": "delivered_29263",
+      "elasticite": "delivered_29214",
+      "solidite": "this_artefact"
+    },
+    "triad_signature_substrates": 4,
+    "triad_status": "COMPLETE_3_OF_3_ARMS_EXECUTED"
+  },
+  "witness": {
+    "trivial_substrate": {
+      "mean_coboundary": 0.0,
+      "mean_cocycle": 0.0,
+      "n_symbols": 6,
+      "n_windows": 30,
+      "obstruction_ratio": 0.0,
+      "seed": 0,
+      "sign_consistency": 0.0,
+      "substrate": "axelrod_replicator",
+      "verdict": "TRIVIAL"
+    }
+  }
+}

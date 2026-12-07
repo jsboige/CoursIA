@@ -3,7 +3,7 @@
   "comment": "Cellules qui lisent en direct un fichier du depot et en committent la sortie. Chaque entree est verifiee par check_live_read_freshness.py : la sortie committee doit rester coherente avec l'etat COURANT du fichier lu. Ajouter une entree des qu'une cellule declare une telle lecture.",
   "cells": [
     {
-      "notebook": "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean.ipynb",
+      "notebook": "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb",
       "cell_id": "50dcfe8c",
       "source": "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/Conway/Life/Pillars.lean",
       "note": "Annexe F -- compte des lignes de Pillars.lean et citations L<n> des declarations des temoins"
@@ -45,19 +45,19 @@
       "note": "Lecture directe du module Panel.lean (terrains du panel prover, EPIC #1453) ; declaree par la reponse Hermes (#27484) -- la cellule 18 lit le fichier en direct"
     },
     {
-      "notebook": "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean.ipynb",
+      "notebook": "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb",
       "cell_id": "life-lean-stats",
       "source": "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/Conway/Life.lean",
       "note": "Statistiques des modules Life -- Life.lean"
     },
     {
-      "notebook": "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean.ipynb",
+      "notebook": "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb",
       "cell_id": "life-lean-stats",
       "source": "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/Conway/Life/Spaceships.lean",
       "note": "Statistiques des modules Life -- Spaceships.lean"
     },
     {
-      "notebook": "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean.ipynb",
+      "notebook": "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb",
       "cell_id": "life-lean-stats",
       "source": "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/Conway/Life/Oscillators.lean",
       "note": "Statistiques des modules Life -- Oscillators.lean"
@@ -129,7 +129,7 @@
       "note": "Section 1 -- taille et nombre de lignes du corpus, empreinte SHA-256 des 128 premiers Kio et entropie de la tranche de 16 Kio"
     },
     {
-      "notebook": "MyIA.AI.Notebooks/GameTheory/GameTheory-23-Loopholes-Fiscaux-Python-Lean.ipynb",
+      "notebook": "MyIA.AI.Notebooks/GameTheory/GameTheory-23-Loopholes-Fiscaux-Lean-Python.ipynb",
       "cell_id": "c15",
       "source": "MyIA.AI.Notebooks/GameTheory/game_theory_lean/LegalLoophole/Toy.lean",
       "note": "Compte de lignes et inventaire des declarations de LegalLoophole/Toy.lean, module compagnon du carnet (#25686) ; trouvee par la garde live-read au push de la reponse Hermes (#26022)"
@@ -139,6 +139,25 @@
       "cell_id": "ea6530ce",
       "source": "MyIA.AI.Notebooks/GameTheory/game_theory_lean/CooperativeGames/Shapley.lean",
       "note": "Code 3.1 -- extraction des signatures des declarations de Shapley.lean, source de verite de la loi de Mobius ; chemin SocialChoice/06b depuis le re-lettrage T5b (#20316)"
+    },
+    {
+      "notebook": "MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-00-Groupe-M23-Design-Witt-Python.ipynb",
+      "cell_id": "g00c03",
+      "source": "MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/galois_lean/Galois/M23Lean4Web.lean",
+      "sha256": "5319f89ba3cc674fb01211e4e90e2baca18e37516869e0bfbb1d8fbad71cd8d1",
+      "note": "Section 1.1 -- extraction des trois generateurs (List.formPerm) du certificat Lean, compte de ses lignes (8115) et ancrage L<n>: texte de chacune des lignes des trois definitions ; le certificat est lu comme un fichier de donnees, jamais execute ici (#29986). Empreinte du contenu lu (#30295) : elle ferme le residu des ancres, qui ne voient pas une edition interieure a nombre de lignes constant ; la cellule l'imprime en fin de parcours."
+    },
+    {
+      "notebook": "MyIA.AI.Notebooks/InformationCalcul/InformationTheory/InformationTheory-01b-Cout-En-Bits-De-L-Anglais.ipynb",
+      "cell_id": "b1b01003",
+      "source": "MyIA.AI.Notebooks/InformationCalcul/InformationTheory/data/alice_en.txt",
+      "note": "Section 0 -- corpus anglais versionne : taille, nombre de lignes et empreinte SHA-256 du texte lu, publies dans la sortie (#30676)"
+    },
+    {
+      "notebook": "MyIA.AI.Notebooks/SymbolicAI/SymPy/SymPy-08-Dialogue-Avec-Lean-Python.ipynb",
+      "cell_id": "s08-p6-code",
+      "source": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/geometry_lean/Geometry/FromFigureToEquation.lean",
+      "note": "Partie 6 -- nombre de lignes, declarations `theorem` et occurrences de `sorry` du fichier Lean lu en direct ; trouvee par la garde live-read au push de la ligne README de l'etape 8 (#30257)"
     }
   ]
 }

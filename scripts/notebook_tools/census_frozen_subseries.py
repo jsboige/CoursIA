@@ -668,11 +668,11 @@ def _verdict(rapport: FamilyReport, seuil: datetime,
                        "etablie")
     derniere = datetime.fromisoformat(rapport.last_add)
     if derniere >= seuil:
-        return False, (f"dernier ajout le {rapport.last_add[:10]} : plus "
-                       f"recent que {seuil.date().isoformat()}")
+        return False, (f"dernier ajout le {derniere.isoformat()} : au seuil "
+                       f"ou après le seuil {seuil.isoformat()}")
     return True, (f"{len(rapport.members)} carnet(s), {n} concept(s), forme de "
                   f"sous-serie, dernier ajout le "
-                  f"{rapport.last_add[:10]} (> {seuil.date().isoformat()}), "
+                  f"{derniere.isoformat()} (avant le seuil {seuil.isoformat()}), "
                   f"aucune issue ouverte")
 
 

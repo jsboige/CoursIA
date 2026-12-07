@@ -19,9 +19,13 @@ import pytest
 from ict.humor_scales import (
     PopulationMismatch,
     ProtocolMismatch,
+    StabilityMismatch,
     comparer,
+    main,
     markdown,
+    markdown_variabilite,
     palier,
+    variabilite,
     _spearman,
 )
 
@@ -50,6 +54,7 @@ def _artefact(
     above_chance=True,
     n_items=None,
     n_records=None,
+    sources=None,
 ):
     predicted = predicted or {
         "humour_reussi": 2,
@@ -100,6 +105,9 @@ def _artefact(
                 "chance_band": {"p95": 0.375, "mean": 0.0, "n_draws": 200, "seed": 42},
             },
             "token_cost": {"mean_total_tokens_per_item": 1000.0, "total_tokens": 4000},
+            "vs_reference_by_source": {
+                "par_source_de_corpus": sources or {},
+            },
         },
     }
 
@@ -245,3 +253,184 @@ def test_markdown_porte_le_palier_de_tete_et_ses_numeros():
     assert "0.300" in texte
     assert "0.650" in texte
     assert "AMPLITUDE" in texte
+
+
+# --- couverture de l'echelle ------------------------------------------------
+
+
+def test_couverture_lit_la_taille_au_modele_servi_pas_au_nom_de_fichier():
+    """Une etiquette qui nomme un rung absent ne couvre pas ce rung.
+
+    Constat du 05/12 : l'artefact ``humor_llm_chain_20299_27b.json`` sert
+    ``qwen3.6-35b-a3b``. Le rung 27B n'a donc jamais ete mesure, et la
+    couverture doit le dire.
+    """
+    tete = _artefact(model="qwen3.6-35b-a3b", kappa=0.65)
+    petit = _artefact(model="qwen3.5-0.8b", kappa=0.30)
+    rapport = comparer(
+        [("humor_llm_chain_20299_0p8b", petit), ("humor_llm_chain_20299_27b", tete)]
+    )
+    etats = {ligne["taille_b"]: ligne["etat"] for ligne in rapport["couverture"]}
+    assert etats[35.0] == "mesure"
+    assert etats[27.0] == "non atteint"
+    assert etats[2.0] == "non atteint"
+    assert etats[9.0] == "non atteint"
+
+
+def test_markdown_declare_les_rungs_non_atteints():
+    tete = _artefact(model="qwen3.6-35b-a3b", kappa=0.65)
+    petit = _artefact(model="qwen3.5-0.8b", kappa=0.30)
+    texte = markdown(comparer([("petit", petit), ("tete", tete)]))
+    assert "Couverture de l'echelle" in texte
+    assert "| 27B | — | **non atteint** |" in texte
+    assert "| 35B | qwen3.6-35b-a3b (`tete`) | **mesure** |" in texte
+
+
+def test_taille_hors_echelle_est_signalee():
+    autre = _artefact(model="qwen3.5-30b-a3b", kappa=0.4)
+    tete = _artefact(model="qwen3.6-35b-a3b", kappa=0.65)
+    rapport = comparer([("a", autre), ("b", tete)])
+    etats = {ligne["taille_b"]: ligne["etat"] for ligne in rapport["couverture"]}
+    assert etats[30.0] == "hors echelle"
+
+
+# --- stabilite entre deux runs ----------------------------------------------
+
+
+def _source(kappa, items):
+    """Une source de corpus telle que la chaine la publie."""
+    return {"kappa": kappa, "n": len(items), "items": list(items)}
+
+
+def test_stabilite_refuse_un_modele_different():
+    a = _artefact(model="qwen3.5-0.8b")
+    b = _artefact(model="qwen3.5-4b")
+    with pytest.raises(StabilityMismatch):
+        variabilite(a, b)
+
+
+def test_stabilite_refuse_un_protocole_different():
+    a = _artefact(model="qwen3.5-0.8b", prompt_version="humor-chain-v2")
+    b = _artefact(model="qwen3.5-0.8b", prompt_version="humor-chain-v3")
+    with pytest.raises(StabilityMismatch):
+        variabilite(a, b)
+
+
+def test_stabilite_decompose_un_echantillon_different():
+    # La graine de la chaine pilote aussi le tirage de la population
+    # heuristique : deux runs de meme protocole peuvent avoir tire des items
+    # differents. Un ecart sur une telle source ne dit rien de la
+    # reproductibilite -- il melange l'echantillon et le run.
+    a = _artefact(
+        model="qwen3.5-0.8b",
+        seed=20261116,
+        kappa=0.4,
+        items=("m1", "m2", "a1", "a2"),
+        sources={
+            "arg": _source(0.08333333333333331, ["a1", "a2"]),
+            "manuel": _source(0.14102954614681695, ["m1", "m2"]),
+        },
+    )
+    b = _artefact(
+        model="qwen3.5-0.8b",
+        seed=2,
+        kappa=0.2,
+        items=("m1", "m2", "a3", "a4"),
+        sources={
+            "arg": _source(-0.08333333333333334, ["a3", "a4"]),
+            "manuel": _source(0.14102954614681695, ["m1", "m2"]),
+        },
+    )
+    rapport = variabilite(a, b)
+    assert rapport["population"]["identique"] is False
+    assert rapport["population"]["items_communs"] == 2
+    par_source = rapport["par_source_de_corpus"]
+    assert par_source["arg"]["controle"] is False
+    assert par_source["manuel"]["controle"] is True
+    assert rapport["reproductibilite"]["sources_non_controlees"] == ["arg"]
+    assert rapport["reproductibilite"]["sources_controlees"] == ["manuel"]
+    assert (
+        rapport["reproductibilite"]["kappa_identique_sur_les_sources_controlees"]
+        is True
+    )
+
+
+def test_stabilite_signale_un_ecart_sur_une_population_identique():
+    # Meme items de part et d'autre, et pourtant un kappa different : l'ecart
+    # porte sur le run lui-meme, pas sur l'echantillon.
+    a = _artefact(
+        model="qwen3.5-0.8b",
+        kappa=0.4,
+        sources={"manuel": _source(0.4, ["m1", "m2"])},
+    )
+    b = _artefact(
+        model="qwen3.5-0.8b",
+        seed=2,
+        kappa=0.3,
+        sources={"manuel": _source(0.3, ["m1", "m2"])},
+    )
+    rapport = variabilite(a, b)
+    assert rapport["population"]["identique"] is True
+    assert (
+        rapport["reproductibilite"]["kappa_identique_sur_les_sources_controlees"]
+        is False
+    )
+    assert rapport["reproductibilite"]["ecart_max_sur_les_sources_controlees"] == (
+        pytest.approx(0.1)
+    )
+
+
+def test_regime_nomme_le_tirage_nul_a_temperature_0():
+    a = _artefact(model="qwen3.5-0.8b", temperature=0.0)
+    b = _artefact(model="qwen3.5-0.8b", temperature=0.0, seed=2)
+    rapport = variabilite(a, b)
+    assert "tirage nul" in rapport["regime"]
+    assert "graine" in rapport["regime"]
+
+
+def test_regime_nomme_le_tirage_a_temperature_positive():
+    a = _artefact(model="qwen3.5-0.8b", temperature=0.7)
+    b = _artefact(model="qwen3.5-0.8b", temperature=0.7, seed=2)
+    rapport = variabilite(a, b)
+    assert rapport["regime"].startswith("tirage (temperature > 0)")
+
+
+def test_stabilite_ne_agrege_pas_les_runs():
+    a = _artefact(model="qwen3.5-0.8b", kappa=0.4)
+    b = _artefact(model="qwen3.5-0.8b", seed=2, kappa=0.3)
+    rapport = variabilite(a, b)
+    blob = json.dumps(rapport, ensure_ascii=False)
+    for interdit in ("moyenne", "mean_kappa", "moyenne_kappa"):
+        assert interdit not in blob
+
+
+def test_cli_stabilite_refuse_avec_le_code_2(tmp_path):
+    a = tmp_path / "run_a.json"
+    b = tmp_path / "run_b.json"
+    a.write_text(json.dumps(_artefact(model="qwen3.5-0.8b")), encoding="utf-8")
+    b.write_text(json.dumps(_artefact(model="qwen3.5-4b")), encoding="utf-8")
+    assert main(["--stabilite", str(a), str(b)]) == 2
+
+
+def test_markdown_variabilite_distingue_les_sources_controlees():
+    a = _artefact(
+        model="qwen3.5-0.8b",
+        items=("m1", "a1"),
+        sources={
+            "arg": _source(0.08, ["a1"]),
+            "manuel": _source(0.14, ["m1"]),
+        },
+    )
+    b = _artefact(
+        model="qwen3.5-0.8b",
+        seed=2,
+        items=("m1", "a2"),
+        sources={
+            "arg": _source(-0.08, ["a2"]),
+            "manuel": _source(0.14, ["m1"]),
+        },
+    )
+    texte = markdown_variabilite(variabilite(a, b))
+    assert "Reproductibilite" in texte
+    assert "| arg | 1 | **non** | **non** |" in texte
+    assert "| manuel | 1 | oui | oui |" in texte

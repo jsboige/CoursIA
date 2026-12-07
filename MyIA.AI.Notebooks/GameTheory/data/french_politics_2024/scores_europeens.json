@@ -1,0 +1,42 @@
+{
+  "source": "elections europeennes du 9 juin 2024, ressource officielle par circonscription",
+  "exprimes_total": 24753773,
+  "listes_nfp": {
+    "LFI": {
+      "nuance_liste": "LFI",
+      "voix": 2448703,
+      "part": 0.09892241477693117
+    },
+    "PS": {
+      "nuance_liste": "LUG",
+      "voix": 3424216,
+      "part": 0.13833107381246487
+    },
+    "EELV": {
+      "nuance_liste": "LVEC",
+      "voix": 1361883,
+      "part": 0.05501718869281059
+    },
+    "PCF": {
+      "nuance_liste": "LCOM",
+      "voix": 584067,
+      "part": 0.023595069729370144
+    }
+  },
+  "toutes_listes": {
+    "LRN": 7765936,
+    "LENS": 3614646,
+    "LUG": 3424216,
+    "LFI": 2448703,
+    "LLR": 1794171,
+    "LVEC": 1361883,
+    "LREC": 1353127,
+    "LDIV": 848059,
+    "LCOM": 584067,
+    "LDVD": 582901,
+    "LECO": 494092,
+    "LEXD": 234286,
+    "LEXG": 171136,
+    "LDVG": 76550
+  }
+}

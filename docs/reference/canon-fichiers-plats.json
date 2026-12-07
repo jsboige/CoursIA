@@ -1,0 +1,228 @@
+{
+  "schema_version": 1,
+  "measured_at": "2026-12-04",
+  "measured_on": "origin/main 463da830c92b",
+  "directories": [
+    {
+      "path": ".github/workflows",
+      "max_direct_files": null,
+      "flat_by_constraint": true,
+      "measured_direct_files": 187,
+      "rule": "GitHub n’exécute que la racine de ce dossier : la partition en sous-dossiers est impossible. Le canon y gouverne donc les NOMS (registre de préfixes) et l’agrégation, jamais le rangement."
+    },
+    {
+      "path": "scripts/ci",
+      "max_direct_files": 198,
+      "measured_direct_files": 180,
+      "rule": "Partition possible par domaine ; tout déplacement met à jour importateurs, filtres paths: et tests dans le même commit (T3)."
+    },
+    {
+      "path": "scripts/coordination",
+      "max_direct_files": 146,
+      "measured_direct_files": 133,
+      "rule": "Idem T3."
+    },
+    {
+      "path": "scripts/notebook_tools",
+      "max_direct_files": 358,
+      "measured_direct_files": 326,
+      "rule": "Idem T3 ; les tests vivent sous tests/ et suivent #25366."
+    },
+    {
+      "path": "docs/reference",
+      "max_direct_files": 120,
+      "measured_direct_files": 111,
+      "rule": "docs/README.md reste l’index qui fait foi ; un déplacement met à jour les liens qui le citent.",
+      "measured_note": "109 avant cette tranche ; le canon et son JSON l'amènent à 111."
+    },
+    {
+      "path": ".claude/rules",
+      "max_direct_files": 38,
+      "measured_direct_files": 38,
+      "rule": "Chargeur NON récursif : aucun ajout au-delà du seuil sans mesure du chargeur, et toute modification du harnais relève de CLAUDE.md §A (PR et sign-off user)."
+    },
+    {
+      "path": ".claude/agents",
+      "max_direct_files": 24,
+      "measured_direct_files": 24,
+      "rule": "Idem .claude/rules."
+    },
+    {
+      "path": "scripts/tests",
+      "out_of_scope": true,
+      "scope_issue": 25366,
+      "measured_direct_files": 661
+    },
+    {
+      "path": "scripts/notebook_tools/tests",
+      "out_of_scope": true,
+      "scope_issue": 25366,
+      "measured_direct_files": 320
+    },
+    {
+      "path": "scripts/notebook_tools/twin_pairs.d",
+      "exception": "flat_by_design",
+      "measured_direct_files": 491,
+      "rule": "Registre append-only : un fichier par attestation, un sous-dossier par paire (#8542, #9399). Plat par conception, jamais une dette.",
+      "measured_note": "484 à la première mesure, 491 à la relecture : registre append-only, le compte ne fait que croître.",
+      "measured_direct_files_at": "2026-12-04"
+    }
+  ],
+  "workflow_prefix_register": {
+    "closed": true,
+    "rule": "Tout workflow NEUF porte l’un des préfixes ci-dessous, sous la forme <préfixe>-<sujet>.yml. Un domaine neuf s’ajoute en modifiant ce fichier dans la même PR, avec son domaine nommé ; il n’existe pas de fichier neuf sans préfixe.",
+    "prefixes": [
+      {
+        "prefix": "notebook",
+        "domain": "carnets Python et C#",
+        "files": 20
+      },
+      {
+        "prefix": "dotnet",
+        "domain": "carnets .NET Interactive",
+        "files": 7
+      },
+      {
+        "prefix": "twin",
+        "domain": "parité des paires jumelles",
+        "files": 7
+      },
+      {
+        "prefix": "lean",
+        "domain": "Lean 4 et WSL",
+        "files": 6
+      },
+      {
+        "prefix": "always",
+        "domain": "agrégateurs « N organes, 1 checkout »",
+        "files": 5
+      },
+      {
+        "prefix": "pr",
+        "domain": "revue de PR et gates de merge",
+        "files": 5
+      },
+      {
+        "prefix": "translation",
+        "domain": "traductions dérivées",
+        "files": 5
+      },
+      {
+        "prefix": "markdown",
+        "domain": "garde de prose markdown",
+        "files": 4
+      },
+      {
+        "prefix": "svg",
+        "domain": "sorties SVG des carnets",
+        "files": 4
+      },
+      {
+        "prefix": "docs",
+        "domain": "prose documentaire",
+        "files": 3
+      },
+      {
+        "prefix": "linux",
+        "domain": "runner Linux",
+        "files": 3
+      },
+      {
+        "prefix": "runner",
+        "domain": "santé des runners",
+        "files": 3
+      },
+      {
+        "prefix": "slides",
+        "domain": "decks Slidev",
+        "files": 3
+      },
+      {
+        "prefix": "stale",
+        "domain": "fraîcheur des branches et des PR",
+        "files": 3
+      },
+      {
+        "prefix": "catalog",
+        "domain": "catalogue généré",
+        "files": 2
+      },
+      {
+        "prefix": "ci",
+        "domain": "infrastructure CI",
+        "files": 2
+      },
+      {
+        "prefix": "epic",
+        "domain": "issues Epic",
+        "files": 2
+      },
+      {
+        "prefix": "genai",
+        "domain": "pile GenAI",
+        "files": 2
+      },
+      {
+        "prefix": "ict",
+        "domain": "séries ICT",
+        "files": 2
+      },
+      {
+        "prefix": "lane",
+        "domain": "santé des lanes",
+        "files": 2
+      },
+      {
+        "prefix": "machine",
+        "domain": "flotte machines",
+        "files": 2
+      },
+      {
+        "prefix": "prose",
+        "domain": "qualité de prose",
+        "files": 2
+      },
+      {
+        "prefix": "quarto",
+        "domain": "rendu Quarto",
+        "files": 2
+      },
+      {
+        "prefix": "search",
+        "domain": "séries de recherche",
+        "files": 2
+      },
+      {
+        "prefix": "secret",
+        "domain": "secrets",
+        "files": 2
+      },
+      {
+        "prefix": "variation",
+        "domain": "protocole de variation",
+        "files": 2
+      }
+    ],
+    "renaming_debt": {
+      "files": 85,
+      "detail": {
+        "single_prefix": 84,
+        "no_prefix": 1
+      },
+      "note": "Fichiers existants à préfixe unique ou sans préfixe. Le canon ne renomme rien : T1 écrit la règle, T2 renomme par famille."
+    },
+    "unprefixed": [
+      {
+        "file": "codeql.yml",
+        "reason": "Fichier historique sans préfixe ; aucun outil n’impose le nom, le renommage n’est pas décidé par T1."
+      }
+    ],
+    "aggregates": {
+      "count": 17,
+      "note": "Workflows agrégateurs « N organes, 1 checkout » : un workflow neuf qui déclenche plusieurs organes rejoint un agrégateur existant plutôt que d’en créer un."
+    }
+  },
+  "consumers": [],
+  "consumer_note": "Aucun organe ne lit encore ce fichier : T0 (scripts/ci/flat_dirs/check_flat_dirs.py, PR #30203) RECENSE les repertoires avec sa propre liste, il ne compare pas aux seuils declares ici. La garde qui comparera montre au seuil est une tranche ulterieure, hors de T1.",
+  "issue": 30186
+}

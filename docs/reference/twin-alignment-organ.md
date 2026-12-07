@@ -1,3 +1,5 @@
+> REFERENCE — vivante — dernière révision 2026-12-05
+
 # Organe d'alignement de structure des carnets jumeaux
 
 **Organe :** `scripts/notebook_tools/check_twin_alignment.py`

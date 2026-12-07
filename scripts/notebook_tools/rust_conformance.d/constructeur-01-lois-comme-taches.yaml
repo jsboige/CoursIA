@@ -25,10 +25,10 @@
 # `2.0f64.sqrt() / 2.0`) il imprimerait « NON-CLASSIQUE ». La mesure compare le
 # verdict imprimé, pas la négativité formatée — les deux se formate « 0.000 ».
 - name: "Constructeur-01 Lois-Comme-Taches"
-  family: "Physique/Constructeur"
-  python: MyIA.AI.Notebooks/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-Python.ipynb
-  csharp: MyIA.AI.Notebooks/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-CSharp.ipynb
-  rust: MyIA.AI.Notebooks/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-Rust.ipynb
+  family: "SciencesCalcul/Physique/Constructeur"
+  python: MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-Rust.ipynb
   measures:
     - id: c2_text
       description: "Sortie de la cellule 2, texte identique au jumeau Python"

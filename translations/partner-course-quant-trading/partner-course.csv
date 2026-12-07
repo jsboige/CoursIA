@@ -9795,3 +9795,120 @@ logger.info(""Paramètres de cette stratégie spécifique:"")
 for key, value in origin_params_run1.items():
      if isinstance(value, float): logger.info(f""  - {key}: {value:.4f}"")
      else: logger.info(f""  - {key}: {value}"")",,,,,,,,11bde5d3ae9e8300,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/01-ML-RandomForest/research.ipynb,27d2ddf0,markdown,fr,5de684baa806d2a2,"### Lecture du téléchargement — une fenêtre commune plus courte que la fenêtre nominale
+
+L'output confirme le chargement : **24 967 barres × 5 colonnes** OHLCV (une barre par symbole et par jour) sur les 10 symboles. Chaque ETF couvre ses **2516 barres** du 2015-01-02 au 2024-12-31, sauf **XLRE : 2323 barres seulement** (première barre 2015-10-08 — l'ETF n'existait pas avant).
+
+Conséquence directe : toute statistique multi-actifs (performance, corrélation) ne peut se calculer que sur la **fenêtre commune 2015-10-09 → 2024-12-31 (2322 jours)**, imprimée en fin d'output. C'est dix mois de moins que la fenêtre nominale — le kit XGBoost (02) partage la même contrainte, donc les comparaisons restent alignées, mais l'année 2015 des autres secteurs n'entre dans aucune statistique croisée.",,,,,,,,5de684baa806d2a2,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/01-ML-RandomForest/research.ipynb,e94189a5,markdown,fr,c70c236d9850bf18,"### Lecture de l'importance — les features lentes dominent
+
+Les 5 features top de l'output (modèle entraîné sur les 8892 samples, 14 features) :
+
+| Rang | Feature | Importance | Lecture |
+|---|---|---|---|
+| 1 | `sma_ratio_20_50` | 0.1578 | Ratio SMA20/SMA50 — capture le croisement lent, signal de régime |
+| 2 | `mom_50` | 0.1232 | Rendement 50j — momentum moyen terme |
+| 3 | `vol_20` | 0.0956 | Volatilité 20j — proxy de risque immédiat |
+| 4 | `macd_hist` | 0.0857 | MACD histogramme — momentum d'impulsion |
+| 5 | `price_sma50` | 0.0807 | Distance au SMA50 — sur-extension vs trend |
+
+Trois observations : (a) **les deux premières features sont des signaux lents** (ratio de moyennes mobiles, momentum 50j) — le modèle s'appuie sur le régime, pas sur le timing. (b) Le **momentum court terme est absent du top-5** : les horizons que les discretionary traders privilégient se noient dans le bruit. (c) La **distribution est étalée** (top-5 ≈ 0.54, les 9 autres ≈ 0.46) — pas de feature dominante unique, ce qui rend la sélection agressive délicate (ce que l'itération 2 confirmera).
+
+La cible 20-jours forward étant ce qu'elle est (baseline majority 58.9 %), il est cohérent que les **features lentes** aient plus de poids : elles s'alignent avec un signal lent du marché.",,,,,,,,c70c236d9850bf18,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/01-ML-RandomForest/research.ipynb,33b82aed,markdown,fr,0c71b7fdb47835dc,"### Lecture de la CV — un edge positif... à lire avec précaution
+
+L'output est sans ambiguïté sur les chiffres : pour l'Iteration 1, `5-fold CV accuracy = 0.5986 ± 0.0246`, baseline majority = `0.5888`, **edge = +0.0098**. Le modèle bat la classe majoritaire d'environ 1 point — mais trois précautions s'imposent avant de créditer le RF d'un vrai edge :
+
+1. **La CV est structurellement optimiste ici.** Le dataset est un pool concaténé ticker par ticker (tous les samples XLK, puis XLF, ...). `cross_val_score(cv=5)` sur un classifieur utilise un `StratifiedKFold` **sans shuffle** : chaque fold est un bloc contigu, donc **approximativement un à deux tickers entiers**. La CV mesure surtout la généralisation *cross-sectionnelle* (prédire un secteur jamais vu), pas la généralisation *temporelle* — et à l'intérieur des folds d'entraînement, les cibles 20-jours successives se chevauchent (fuite d'information entre barres adjacentes). L'edge mesuré est un majorant optimiste.
+2. **L'écart (+0.0098) est petit devant la dispersion (±0.0246)** : l'intervalle de la moyenne CV inclut des valeurs proches de zéro. Un re-run sur une autre fenêtre peut faire bouger ce chiffre d'un point dans un sens comme dans l'autre.
+3. **Ce que la baseline capture déjà** : la corrélation moyenne 0.650 (§1) rend la direction « up » largement commune — toujours prédire up gagne 58.9 % du temps (§2). Le RF doit trouver du signal *différentiel* entre secteurs pour faire mieux ; +1 point suggère qu'il en trouve un peu, pas beaucoup.
+
+**À retenir** : la CV mesure la qualité d'un classifieur *sur la tâche qu'on lui donne*. La tâche « prédire la direction 20-jours forward sur 9 ETFs sectoriels avec 14 features techniques » reste faiblement spécifiée. Le backtest complet, lui, **sélectionne 4 positions avec probabilités + applique un bear filter**, ce qui est une mécanique de portefeuille, pas un problème de classification. C'est cette couche-là qui produit le Sharpe 0.556 OOS.",,,,,,,,0c71b7fdb47835dc,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/01-ML-RandomForest/research.ipynb,a34f66de,markdown,fr,b7fb2485586cc2a7,"### Lecture de l'Iteration 2 — la sélection dégrade légèrement
+
+L'output confirme : **11 features sélectionnées** sur 14 (importance > 0.05), `max_depth` à 4, et `5-fold CV accuracy = 0.5935 ± 0.0131`, edge = **+0.0046**, **delta vs Iteration 1 = -0.0052**. Le modèle reste au-dessus de la baseline, mais l'écart se resserre.
+
+Lecture honnête :
+
+- **La feature selection retire plus de signal que de bruit** : passer de 14 à 11 features et de depth 6 à 4 coûte un demi-point d'accuracy. Rien de dramatique — les deux itérations sont dans la marge d'erreur de la CV — mais la direction est claire : le petit edge mesuré en itération 1 vivait aussi dans les features écartées et dans la profondeur d'arbre.
+- **Les deux edges (+0.0098, +0.0046) sont du même ordre que le bruit** : avec la réserve de structure de folds (lecture de la CV en §3), la conclusion prudente est « edge ≈ 0 à +1 point, non établi comme robuste ».
+- **Aucun des deux modèles ne domine** : pour la calibration (§5), on retient l'itération 1 — plus simple à enseigner, et la mieux mesurée des deux.
+
+**À retenir** : l'Iteration 2 est un **exercice de rigueur méthodologique** (tester ses hypothèses, mesurer le delta), pas une recherche de gain. Un delta négatif est un résultat — il faut le documenter, pas le maquiller.",,,,,,,,b7fb2485586cc2a7,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/03-Framework-Composite/research.ipynb,d71603a7,markdown,fr,52954f106bda1611,"### Lecture de la matrice de corrélation
+
+La heatmap affiche les corrélations journalières entre les actifs des deux univers sur la fenêtre commune.
+
+**Statistiques agrégées des corrélations cross-univers** (secteur ↔ defensive, 26 paires, XLU exclu de sa propre paire) :
+
+- **Moyenne : 0.136** — le découplage est réel : en moyenne, les refuges ne partagent que ~14 % de la variance des secteurs.
+- **Min : -0.319** — il existe des paires carrément négatives (diversification directionnelle).
+- **Max : 0.738** — la paire la plus corrélée reste nettement sous la corrélation moyenne intra-secteurs (0.650 sur les 9 ETFs, cf kit 01).
+
+Ces trois chiffres disent **la qualité du découplage** entre univers : moyenne < 0.2 → le sleeve defensive a une valeur de diversification structurelle. La nuance viendra en §4 : ce découplage *en moyenne* se dégrade-t-il précisément en régime bear, là où on en a besoin ?",,,,,,,,52954f106bda1611,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/03-Framework-Composite/research.ipynb,a40073ec,markdown,fr,1fdfeb716d1d94ac,"### Lecture du régime bear — l'asymétrie qui motive le Framework
+
+Le régime est défini sur 2317 jours (premier jour : 2015-10-16 ; 5 jours de rendements restent sans régime défini sur les 2322 de la fenêtre commune). **Le régime bear couvre 17.7 % du temps** — ce ne sont pas des événements rares : entre les corrections 2015-2016, le bear 2018, COVID 2020 et le bear 2022, la décennie enchaîne les épisodes sous SMA200. Sur ces jours, **SPY rend -34.41 % annualisé** contre **+25.47 %** en bull : un sixième du temps porte l'essentiel du risque de queue.
+
+**Comportement des refuges** (rendements annualisés par régime) :
+
+| Actif | Bear | Bull | Spread | Lecture |
+|---|---|---|---|---|
+| **GLD** | **+23.93 %** | +6.11 % | **+17.82 %** | **Le meilleur hedge de la décennie** — l'or a mieux résisté aux chocs de taux que les bonds |
+| **TLT** | +11.18 % | −2.57 % | **+13.75 %** | Hedge partiel : rapporte en bear, mais son profil full-period est plat (Sharpe 0.002, §1) |
+| **XLU** | **−8.67 %** | +15.08 % | **−23.75 %** | **PAS un hedge** : en bear, les utilities baissent avec le marché |
+
+**Implication pour le Framework** : le trio TLT+GLD+XLU ne doit son spread positif qu'à GLD et TLT ; XLU y apporte une corrélation bear **positive** avec les secteurs. Un framework corrigé utiliserait GLD + TLT (+ éventuellement IEF, duration intermédiaire) et reléguerait XLU à l'univers sectoriel. Le coût de l'amortissement est visible dans la colonne Bull : renoncer à une partie du rendement haussier en faveur des refuges pour récupérer du rendement les jours bear — c'est ce trade-off que l'allocation 70/30 formalise (§5).",,,,,,,,1fdfeb716d1d94ac,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/03-Framework-Composite/research.ipynb,9542f8d1,markdown,fr,f11d529eb66206ed,"### Le split bull/bear — ce que la corrélation full-period cache
+
+L'output de la cellule est **le diagnostic le plus important du notebook** :
+
+| Métrique | Valeur | Implication |
+|---|---|---|
+| `corr_full = 0.357` | MODERATE | Le composite « fonctionne en moyenne » |
+| `corr_bull = 0.254` | La plus faible | Découplage réel en expansion |
+| `corr_bear = 0.501` | ×2 vs bull | **La diversification se dégrade en stress** |
+
+**Le piège classique** : un backtest full-period montre une diversification MODERATE qui rassure. Mais en **bear** — le régime qui motive l'existence du sleeve defensive — la corrélation monte à 0.501, précisément quand on voudrait qu'elle baisse. Le hedge reste meilleur que rien (0.501 ≪ 1), mais la règle `Diversification benefit: MODERATE` imprimée par la cellule est **incomplète** : elle agrège bull + bear dans une moyenne qui masque la dégradation en stress.
+
+**Pédagogie** : ce notebook illustre **l'importance de stratifier l'analyse par régime** plutôt que de regarder une moyenne full-period. C'est une leçon qui vaut pour tout backtest de stratégie mean-reverting ou momentum. Ici la dégradation reste modérée (0.501, pas 0.8) : le hedge est émoussé en bear, pas inutilisé — la suite (§5) mesure ce que ce découplage vaut en allocation.",,,,,,,,f11d529eb66206ed,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/03-Framework-Composite/research.ipynb,52990f6d,markdown,fr,e5e6f337739e974a,"### Lecture de la frontière — monotone croissante et saturante
+
+Le tableau de la cellule compare les cinq allocations, bascule de régime active :
+
+| Allocation | AnnReturn | AnnVol | Sharpe |
+|---|---|---|---|
+| 50/50 | 0.1153 | 0.1051 | 1.0970 |
+| 60/40 | 0.1245 | 0.1094 | 1.1387 |
+| 70/30 | 0.1338 | 0.1150 | 1.1630 |
+| **80/20** | 0.1430 | 0.1219 | **1.1732** |
+| 90/10 | 0.1523 | 0.1298 | 1.1731 |
+
+Le **Sharpe proxy est monotone croissant et saturant** : +0.042 (50→60), +0.024 (60→70), +0.010 (70→80), puis **-0.0001** (80→90, ex-aequo statistique). Le gain marginal s'évanouit. **Pourquoi cette forme** : la bascule dynamique transfère le poids sectoriel vers le defensive **exactement les jours bear** où le sleeve sectoriel coûte le plus cher (SPY -34.41 % annualisé en bear, §3). Chaque point de poids défensif *statique* supplémentaire devient redondant avec cette protection *dynamique*.
+
+**Pourquoi pas 80/20 alors ?** Trois raisons explicites :
+
+1. **Coûts de transaction** : le rebalancement hebdo d'un portefeuille très sectoriel a un turnover supérieur ; le gain Sharpe de +0.0001 entre 80/20 et 90/10 est mangé plusieurs fois par les coûts.
+2. **Path-dependence du drawdown** : un proxy mean-variance ignore quand le rebalance se déclenche. Le backtest réel capture ces micro-timings.
+3. **Robustesse OOS** : l'argmax in-sample d'un proxy à 5 points est du bruit de calibration ; 70/30 (1.1630, à 0.0102 de la frontière) reste un choix conservateur défendable.
+
+**Conclusion** : la proxy Sharpe est un **indicateur** d'allocation, pas un **arbitre** — le tilt dynamique se substitue au poids défensif statique, et au-delà de 80/20 on n'achète plus rien. Et la leçon transversale : un proxy qui « active un régime » sans que la bascule change les nombres mesurés ne teste pas le régime.",,,,,,,,e5e6f337739e974a,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/03-Framework-Composite/research.ipynb,49981957,markdown,fr,5f6355588934897d,"### Le trade-off du circuit breaker conservateur
+
+La distribution imprimée par la cellule : drawdown max SPY **-33.72 %**, moyen -4.50 %, et temps passé sous chaque seuil :
+
+| Seuil DD | Temps passé sous le seuil | ~Jours/an | Lecture |
+|---|---|---|---|
+| > 5% | 31.3% | ~79 | Volatilité standard — un SPY investi vit très souvent à -5% de son plus-haut |
+| > 10% | 16.6% | ~42 | Correction |
+| **> 15% (seuil main.py)** | **8.7%** | **~22** | Bear market — pas rare sur la décennie (2018, 2020, 2022) |
+| > 20% | 2.4% | ~6 | Crash sévère |
+| > 25% | 0.5% | ~1 | Crise type 2008/COVID |
+
+**Coût et bénéfice du 15 % conservateur** :
+
+- Coupe/fige la position ~22 jours de bourse par an, y compris sur des corrections qui se résorbent — la cellule imprime `may trigger frequently`, et la distribution le confirme.
+- Évite une partie de la queue des crashs (DD > 25 % : 0.5 % du temps ; max observé -33.72 %).
+- **Réduit le drawdown sans le plafonner strictement** : le breaker réagit *après* le franchissement du seuil, et hors gap overnight — le backtest du README mesure d'ailleurs un **MaxDD de 20.6%**, supérieur au seuil de 15 %. Le breaker limite l'ampleur et la durée des épisodes profonds, il ne garantit pas un plafond nominal.
+
+Les seuils standards de l'industrie pour les stratégies momentum sont plutôt **20-25 %**. Le choix de 15 % dans `main.py` privilégie la protection sur la continuité de la position — adapté à un kit pédagogique où le drawdown maximum est une métrique de premier ordre, mais l'étudiant doit savoir qu'il paie cette protection en réactivité et en déclenchements fréquents.",,,,,,,,5f6355588934897d,,,,,,,,,,,,,,,

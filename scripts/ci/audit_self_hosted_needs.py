@@ -27,6 +27,20 @@ surfaces executables -- `uses`, `run`, `with`, `env`, `if`, `container`,
 `services` -- jamais les champs de prose (`name`). La comparaison avec l'ancien
 grep textuel est rendue dans le meme rapport : c'est la mesure du defaut.
 
+Les axes implicites de l'etape 4
+--------------------------------
+L'etape 4 de #17397 demande de verifier « que le grep ne rate pas un besoin
+implicite (cache chaud, acces reseau interne, duree) ». Aucun de ces trois axes
+n'etait mesure : le rapport ne portait que les familles qui se declenchaient,
+si bien qu'une famille declaree qui ne declenche jamais etait indiscernable
+d'une famille jamais examinee -- la meme classe de defaut que l'organe corrige
+ailleurs. Les trois axes sont donc mesures et rendus, **y compris a zero** :
+un zero mesure est un resultat, une absence n'en est pas un.
+
+Un besoin passe par une variable de depot (`vars.`) n'est pas visible du grep
+textuel : l'axe concerne est alors **non mesurable** pour ce job, ce qui est
+une troisieme etat, distinct du zero.
+
 Cet organe **ne route rien**. Il classe et il prouve. Le re-routage effectif
 (etapes 1-4 de #17397) reste une decision d'arbitrage.
 
@@ -45,6 +59,7 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import json
+import os
 import re
 import sys
 from collections.abc import Iterable
@@ -57,6 +72,23 @@ try:
 except ImportError:  # pragma: no cover - PyYAML est une dependance de CI
     print("[self-hosted-needs] PyYAML absent : instrument casse", file=sys.stderr)
     raise SystemExit(2)
+
+# Les trois axes implicites de l'etape 4 de #17397 -- constantes, collecteurs,
+# agregat et les deux rendus -- sont extraits dans
+# `scripts/ci/self_hosted_axes.py` : le cliquet de taille
+# (`scripts/ci/script_size_ceilings.json`) tient cet organe sous le plafond des
+# scripts neufs, et l'axe forme un bloc separable. Modele `nit_markers.py` : une
+# extraction qui laisse l'organe au-dessus de son plafond ne rembourse rien.
+try:
+    import self_hosted_axes as axes
+except ImportError:  # tests charges hors scripts/ (sys.path sans scripts/ci)
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "ci"))
+    import self_hosted_axes as axes
+
+GITHUB_HOSTED_JOB_CEILING_MINUTES = axes.GITHUB_HOSTED_JOB_CEILING_MINUTES
+STRUCTURAL_FAMILIES = axes.STRUCTURAL_FAMILIES
+_EXECUTABLE_STEP_KEYS = axes.EXECUTABLE_STEP_KEYS
+_EXECUTABLE_JOB_KEYS = axes.EXECUTABLE_JOB_KEYS
 
 EXIT_OK = 0
 EXIT_BROKEN = 2
@@ -183,10 +215,9 @@ LEGACY_PATTERN = re.compile(
 # cet organe mesure.
 PROSE_KEYS = frozenset({"name"})
 
-# Champs executables d'un job ou d'une etape : la surface ou un besoin reel
-# peut se lire.
-_EXECUTABLE_STEP_KEYS = ("uses", "run", "with", "env", "if")
-_EXECUTABLE_JOB_KEYS = ("env", "if", "container", "services", "with")
+# Les champs executables d'un job ou d'une etape et les constantes des trois
+# axes vivent dans `self_hosted_axes` (lies en tete de module) : une seule
+# definition sert le scan des familles et la mesure des axes.
 
 
 @dataclass
@@ -213,6 +244,10 @@ class JobVerdict:
     runs_on: str
     self_hosted: bool
     evidence: list[Evidence] = field(default_factory=list)
+    timeout_minutes: int | None = None
+    warm_cache_labels: list[str] = field(default_factory=list)
+    hosted_fallback: bool = False
+    unresolved_vars: list[str] = field(default_factory=list)
 
     @property
     def families(self) -> list[str]:
@@ -237,6 +272,10 @@ class JobVerdict:
             "self_hosted": self.self_hosted,
             "families": self.families,
             "automatic": self.automatic,
+            "timeout_minutes": self.timeout_minutes,
+            "warm_cache_labels": self.warm_cache_labels,
+            "hosted_fallback": self.hosted_fallback,
+            "unresolved_vars": self.unresolved_vars,
             "evidence": [item.to_dict() for item in self.evidence],
         }
 
@@ -260,12 +299,36 @@ class WorkflowVerdict:
             {family for job in self.self_hosted_jobs for family in job.families}
         )
 
+    @property
+    def warm_cache_labels(self) -> list[str]:
+        return sorted(
+            {label for job in self.self_hosted_jobs for label in job.warm_cache_labels}
+        )
+
+    @property
+    def max_timeout_minutes(self) -> int | None:
+        values = [
+            job.timeout_minutes
+            for job in self.self_hosted_jobs
+            if job.timeout_minutes is not None
+        ]
+        return max(values) if values else None
+
+    @property
+    def unresolved_vars(self) -> list[str]:
+        return sorted(
+            {name for job in self.self_hosted_jobs for name in job.unresolved_vars}
+        )
+
     def to_dict(self) -> dict[str, Any]:
         return {
             "name": self.name,
             "path": self.path,
             "has_local_need": self.has_local_need,
             "families": self.families,
+            "warm_cache_labels": self.warm_cache_labels,
+            "max_timeout_minutes": self.max_timeout_minutes,
+            "unresolved_vars": self.unresolved_vars,
             "legacy_has_need": self.legacy_has_need,
             "legacy_matches": self.legacy_matches,
             "legacy_source": self.legacy_source,
@@ -434,6 +497,24 @@ def audit_workflow(path: Path) -> WorkflowVerdict:
                 )
             )
 
+        # Besoin STRUCTUREL : un job dont la duree DECLAREE depasse le plafond
+        # d'un runner GitHub-hosted ne peut pas tourner chez GitHub. Aucun mot
+        # du workflow ne le dit -- c'est exactement le genre de besoin que le
+        # grep textuel rate, et que l'etape 4 de #17397 demande de verifier.
+        timeout = axes.timeout_minutes(job)
+        if timeout is not None and timeout > GITHUB_HOSTED_JOB_CEILING_MINUTES:
+            evidence.append(
+                Evidence(
+                    family="duree",
+                    location=f"jobs.{job_name}.timeout-minutes",
+                    matched=f"timeout-minutes: {timeout}",
+                    snippet=(
+                        f"{timeout} min > plafond GitHub-hosted "
+                        f"{GITHUB_HOSTED_JOB_CEILING_MINUTES} min"
+                    ),
+                )
+            )
+
         steps = job.get("steps")
         if isinstance(steps, list):
             for index, step in enumerate(steps):
@@ -449,6 +530,10 @@ def audit_workflow(path: Path) -> WorkflowVerdict:
                 runs_on=_runs_on_label(runs_on),
                 self_hosted=True,
                 evidence=evidence,
+                timeout_minutes=timeout,
+                warm_cache_labels=axes.warm_cache_labels(runs_on, _as_strings),
+                hosted_fallback=axes.hosted_fallback(runs_on, _as_strings),
+                unresolved_vars=axes.unresolved_vars(job, _as_strings),
             )
         )
 
@@ -495,10 +580,23 @@ def build_report(
             source_counts.get(verdict.legacy_source, 0) + 1
         )
 
-    family_counts: dict[str, int] = {}
+    # Toute famille DECLAREE est comptee, zero compris : une famille qui ne se
+    # declenche jamais doit apparaitre comme un zero MESURE, pas comme une
+    # absence. C'est la meme regle que celle du retrait de motif : un motif
+    # retire en silence est indiscernable d'un motif oublie.
+    family_counts: dict[str, int] = {
+        family: 0
+        for family in sorted(set(NEED_PATTERNS) | set(STRUCTURAL_FAMILIES))
+    }
     for verdict in with_need:
         for family in verdict.families:
             family_counts[family] = family_counts.get(family, 0) + 1
+
+    # Axes implicites de l'etape 4 de #17397 : l'agregat vit dans
+    # `self_hosted_axes` (trois etats, jamais deux -- un besoin mesure PRESENT,
+    # mesure ABSENT, ou NON MESURABLE parce qu'il passe par une variable de
+    # depot).
+    implicit_axes, repli_hosted = axes.build_axes(verdicts)
 
     return {
         "generated_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
@@ -507,6 +605,8 @@ def build_report(
         "with_local_need": len(with_need),
         "without_local_need": len(no_need),
         "family_counts": dict(sorted(family_counts.items())),
+        "implicit_axes": implicit_axes,
+        "repli_hosted": repli_hosted,
         "legacy_over_accused": [v.name for v in over_accused],
         "legacy_over_accused_sources": dict(sorted(source_counts.items())),
         "legacy_under_accused": [v.name for v in under_accused],
@@ -527,10 +627,12 @@ def render_text(report: dict[str, Any], verbose: bool) -> str:
     lines.append(f"  AUCUN besoin local detecte    : {report['without_local_need']}")
     lines.append("")
     if report["family_counts"]:
-        lines.append("  besoins par famille :")
+        lines.append("  besoins par famille (une famille declaree vaut un zero MESURE) :")
         for family, count in report["family_counts"].items():
-            lines.append(f"    {family:<10} {count}")
+            lines.append(f"    {family:<16} {count}")
         lines.append("")
+
+    lines.extend(axes.render_text(report))
 
     lines.append("  defauts mesures du grep textuel (#17397) :")
     over = report["legacy_over_accused"]
@@ -598,6 +700,8 @@ def render_markdown(report: dict[str, Any]) -> str:
         f"| sous-accuses (besoin sans son mot) | {len(report['legacy_under_accused'])} |"
     )
     lines.append("")
+
+    lines.extend(axes.render_markdown(report))
 
     lines.append(f"## Sans besoin local ({report['without_local_need']})")
     lines.append("")

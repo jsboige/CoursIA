@@ -16,5 +16,8 @@
     "etat_mesure_2026_10_04": "reserved est VIDE, et c'est une mesure, pas un oubli. Les deux sources citees par #19144 ne sont pas declarables en l'etat : #17802 (Search) est une issue de LECTURE encore ouverte -- son acceptance demande de publier le tableau de gradation, il ne l'est pas encore (etat verifie 2026-10-04) : declarer la serie maintenant serait affirmer un fait non etabli. Tweety (#16231) porte ses suffixes de noyau de facon coherente sur l'arbre mesure. Le mecanisme est arme et attend sa premiere table publiee ; la mesure est reportee sur #19144."
   },
   "_how_to_extend": "Ajouter un objet dans 'reserved' : {dir, index, holder, note, since}. 'dir' est le repertoire POSIX du depot (sans slash final, vide pour la racine), 'index' l'indice normalise tel que le lit naming_canon.index_key (zero-pad resorbe : '04-2' et '4.2' s'ecrivent '4.2'), 'holder' la lane ou le document qui tient le slot, 'since' la date de la decision. Un index sans 'holder' nomme est accepte mais s'affiche 'sans detenteur nomme' -- une reservation anonyme n'est pas arbitrable. Pour une table de renommage publiee et non appliquee, voir '_pending_table' : la forme est differente (pas d'index, un 'kind').",
-  "reserved": []
+  "reserved": [
+    {"kind": "pending_table", "dir": "MyIA.AI.Notebooks/IIT/ICT-Series", "note": "#20298 carte v2 : fournees G1, G3, G4, G6 et G7 non appliquees (numeros nus 01-22, capstone a chaque palier) ; lire la carte avant de poser un nom", "since": "2026-12-04"},
+    {"kind": "pending_table", "dir": "MyIA.AI.Notebooks/IIT/ICT-Series/lentilles", "note": "#20298 strate 5 : le dossier doit devenir un hub numerote (carte soumise au mainteneur le 04/12) ; aucun nom neuf avant sa decision", "since": "2026-12-04"}
+  ]
 }

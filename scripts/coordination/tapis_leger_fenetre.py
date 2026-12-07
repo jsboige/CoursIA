@@ -97,7 +97,22 @@ def qualifier(file: list, lane: str, maintenant: datetime, jours: int,
         "premier_servable_s": chrono.get("premier_servable_s"),
         "budget_epuise": bool(arrete),
     }
-    return [e for e in file if e.numero in confirmes], qualif, None
+    # Les NOTES de la qualification (urne, couverture, fenetre) ne vivent que
+    # sur les Etats rendus par `tq.qualifier` : les perdre en reconstruisant la
+    # file depuis les Etats de metadonnees rendait invisible « votre PR #30412
+    # la cite : portez-la au merge », et la lane re-claimait un grain livre
+    # (friction du 05/12, #29786 / #30412). On garde les Etats de la lecture
+    # de metadonnees -- leur classement (famille, conteneur, visites) vient du
+    # pool entier -- et on leur rapporte les notes de la qualification.
+    notes = {e.numero: list(e.notes or ()) for e in servis}
+    confirmee = []
+    for e in file:
+        if e.numero not in confirmes:
+            continue
+        connues = set(e.notes or ())
+        e.notes.extend(n for n in notes.get(e.numero, ()) if n not in connues)
+        confirmee.append(e)
+    return confirmee, qualif, None
 
 
 #: Le RAPPORT est canonique dans `tapis_leger_rapport` (extraction du 22/11,

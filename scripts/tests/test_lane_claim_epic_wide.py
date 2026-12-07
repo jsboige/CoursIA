@@ -1,4 +1,4 @@
-"""Unit tests for scripts/lane_claim_epic_wide.py (#12156 piste 1).
+"""Unit tests for scripts/coordination/lane_claim_epic_wide.py (#12156 piste 1).
 
 No network: the analysis functions run on synthetic `gh issue view` payloads.
 The parity test replays the SAME payloads through `check_lane_claim._run_check`
