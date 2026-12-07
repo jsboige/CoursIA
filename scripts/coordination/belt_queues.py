@@ -67,6 +67,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 # #13737 tranche 2 : gh_identity est reloge dans scripts/ci/.
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ci"))
 
+import belt_cap as bc  # noqa: E402
 import belt_equite as be  # noqa: E402
 import belt_occupation as bo  # noqa: E402
 import check_lane_claim as clc  # noqa: E402
@@ -640,8 +641,21 @@ def equite_dispatch(assignment: dict, belt: dict | None,
 
 def record(assignment: dict, belt: dict | None, now: datetime,
            previous: dict | None = None,
-           open_prs: list[dict] | None = None) -> dict:
+           open_prs: list[dict] | None = None,
+           run=None, avec_cap: bool = False) -> dict:
     """Valide et horodate la repartition decidee par le coordinateur.
+
+    **Un troisieme refus** (#21067, greffe du 07/12) : un grain dont la charge
+    en vol pour CETTE lane atteint le cap (K = 2 sur l'item, K = 4 sur la
+    famille) n'entre pas non plus -- la repartition redirige au lieu de
+    saturer un EPIC. Le cablage vit dans ``belt_cap`` : item bati sur le
+    numero de la FILE (un grain hors tirage n'a pas d'entree et doit mordre),
+    labels traduits (l'exemption de consolidation n'est pas aveugle), une
+    seule passe reseau pour toutes les lanes, et l'etat de la mesure ecrit
+    sous ``charge`` (``mesuree`` / ``partielle`` / ``non mesuree``) : le cap
+    est fail-OPEN, un cap inactif ne doit pas se lire comme respecte.
+    ``avec_cap`` est la boucle du CLI (toujours vrai) ; les appels unitaires
+    gardent le comportement d'avant, sans reseau.
 
     **Un grain ``delivered`` (label ``candidate-delivered``) n'entre pas dans la
     file d'une lane worker** (mesure du 2026-11-14 : 34 des 40 grains du tirage
@@ -664,7 +678,14 @@ def record(assignment: dict, belt: dict | None, now: datetime,
              if open_prs is not None else None)
     seen: dict[int, str] = {}
     lanes = {}
+    charges: dict[str, str] = {}
+    fetteur = run if run is not None else bc.fetteur_memoise()
     for lane, info in assignment["lanes"].items():
+        if avec_cap:
+            charge, etat = bc.charge_de_lane(lane, now, open_prs, run=fetteur)
+        else:
+            charge, etat = None, bc.ETAT_NON_MESUREE
+        charges[lane] = etat
         queue = []
         for n in info["queue"]:
             n = int(n)
@@ -681,11 +702,17 @@ def record(assignment: dict, belt: dict | None, now: datetime,
                 motif = bo.refus(n, lane, p, index)
                 if motif:
                     raise ValueError(motif)
+            motif_cap = bc.refus_cap(charge, lane, bc.item_du_belt(p, n))
+            if motif_cap:
+                raise ValueError(motif_cap)
             queue.append({"number": n, "title": p.get("title"), "family": family_of(p) if p else None})
         lanes[lane] = {"arc": info.get("arc"), "queue": queue}
-    return {"assigned_at": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "lanes": lanes,
-            "occupation": "mesuree" if index is not None else "non mesuree",
-            "equite": equite_dispatch(assignment, belt, previous)}
+    result = {"assigned_at": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "lanes": lanes,
+              "occupation": "mesuree" if index is not None else "non mesuree",
+              "equite": equite_dispatch(assignment, belt, previous)}
+    if avec_cap:
+        result["charge"] = charges
+    return result
 
 
 def _load_previous(arg: str | None) -> dict | None:
@@ -735,7 +762,8 @@ def main(argv: list[str] | None = None) -> int:
                   f"{error_label(exc)})", file=sys.stderr)
         try:
             result = record(_read_json(args.assignment), _read_json(args.belt_json),
-                            now, _load_previous(args.previous), open_prs=open_prs)
+                            now, _load_previous(args.previous), open_prs=open_prs,
+                            avec_cap=True)
         except (ValueError, KeyError) as exc:
             print(f"REFUS: {exc}")
             return 1
