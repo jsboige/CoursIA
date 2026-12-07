@@ -1,0 +1,11 @@
+date: '2026-12-07'
+by: myia-po-2023:CoursIA-2
+python_sha: 41339edd6a08947b9ef2d506e4ec0c26a5603441
+csharp_sha: e8a5edd210893879372166e5cd3fd3549cce95d9
+content_python_sha: 38c6ad32fa75f3e3feabaa8fda0e34c0a7d490345cb0b1fe8162d2c69b8b74e2
+content_csharp_sha: 99a319e6746776616200ffa0e01a97f8f6764edeaa58f871267952fce95f8487
+reason: 'Relecture des deux carnets : le Python ne change que par une ligne de navigation
+  markdown (lien jumeau C#) et la metadata.coursia.id, tous deux non-structurels ;
+  le C# est le jumeau nouveau de la PR, son seul delta post-audit est la metadata.coursia.id.
+  Aucun code ni sortie modifie, parite de mesure intacte.'
+audit_kind: manual
