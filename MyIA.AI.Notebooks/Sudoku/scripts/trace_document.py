@@ -1,0 +1,477 @@
+"""Format de trace durable et verification de derivation (Sudoku, #27214 SG1).
+
+Le format de trace de ``inference_trace`` (``Step`` / ``Trace``) nomme une
+regle et sa conclusion, mais ne conserve pas l'etat des candidats et ne se
+relit pas : ``verify_trace`` ne controle que la conclusion contre la solution
+unique, si bien qu'une elimination vraie mais qu'aucune regle n'a produite
+passe la verification.
+
+Un document de trace, au sens de ce module, est un objet durable (JSON,
+versionne) qui porte, pour chaque etape, l'etat AVANT (grille et candidats),
+l'etat APRES et la regle nommee. Il est verifiable comme DERIVATION :
+
+  1. schema : format, version, grille, ordre de regles, statut terminal ;
+  2. continuite : la grille et les candidats d'une etape a l'autre sont ceux
+     que l'etape precedente laisse derriere elle ;
+  3. fidelite : la regle nommee, rejouee sur l'etat declare, produit
+     exactement les placements et eliminations declares ;
+  4. revendication terminale : ``solved`` implique une grille pleine,
+     ``stalled`` implique qu'aucune regle de l'ordre ne tire sur l'etat final ;
+  5. soundness : deleguee a ``verify_trace`` (solution unique, oracle dlx).
+
+Le generateur (``to_document``) applique les effets DECLARES pour construire
+les etats ; le verificateur re-derive par la REGLE. Les deux chemins sont
+independants : sans cela la verification serait tautologique.
+
+Usage :
+    from trace_document import to_document, verify_document
+    doc = to_document(InferenceSolver(puzzle).solve())
+    verdict = verify_document(doc)
+
+    python trace_document.py --verify trace.json    # exit 0 accepte, 1 rejete
+"""
+from __future__ import annotations
+
+import json
+import sys
+from dataclasses import dataclass, field
+from typing import Dict, List, Optional, Sequence, Set, Tuple
+
+from inference_trace import (
+    InferenceSolver,
+    Step,
+    Trace,
+    grid_to_string,
+    parse_grid,
+    verify_trace,
+)
+
+FORMAT = "coursia.sudoku.trace"
+VERSION = 1
+
+STATUS_SOLVED = "solved"
+STATUS_STALLED = "stalled"
+
+STEP_KEYS = ("index", "rule", "premises", "placements", "eliminations",
+             "grid_before", "candidates_before", "grid_after")
+
+Cell = Tuple[int, int]
+Triplet = Tuple[int, int, int]
+
+
+# ---------------------------------------------------------------------------
+# Etat : instantanes de candidats (JSON : 9 x 9 listes triees)
+# ---------------------------------------------------------------------------
+
+
+def candidates_snapshot(cands: List[List[Set[int]]]) -> List[List[List[int]]]:
+    """Instantane JSON-safe des candidats : grille 9 x 9 de listes triees."""
+    return [[sorted(cands[r][c]) for c in range(9)] for r in range(9)]
+
+
+def candidates_from_snapshot(snapshot: List[List[List[int]]]) -> List[List[Set[int]]]:
+    """Reconstruit les candidats depuis l'instantane du document."""
+    return [[set(snapshot[r][c]) for c in range(9)] for r in range(9)]
+
+
+def _grid_from_state(solver: InferenceSolver) -> str:
+    return grid_to_string(solver.grid)
+
+
+def _apply_step(solver: InferenceSolver, placements: Sequence[Triplet],
+                eliminations: Sequence[Triplet]) -> None:
+    """Applique les effets DECLARES d'une etape, en verifiant qu'ils sont possibles.
+
+    Le placement passe par ``InferenceSolver._place`` pour ne pas recopier la
+    propagation aux pairs : le generateur ne reimplemente aucune regle, il
+    applique ce que l'etape declare. Une elimination deja retiree par un
+    placement du meme pas est licite ; toute autre elimination d'un candidat
+    absent est refusee (elle ne serait pas un effet de l'etat declare).
+    """
+    implied: Set[Triplet] = set()
+    for (r, c, v) in placements:
+        if not (0 <= r < 9 and 0 <= c < 9 and 1 <= v <= 9):
+            raise ValueError(f"placement hors bornes : ({r},{c})={v}")
+        if solver.grid[r][c] != 0:
+            raise ValueError(f"placement sur une case deja remplie : ({r},{c})")
+        if v not in solver.cands[r][c]:
+            raise ValueError(
+                f"placement de {v} en ({r},{c}) alors que {v} n'y est pas candidat")
+        implied.update(solver._place(r, c, v))
+    for (r, c, v) in eliminations:
+        if not (0 <= r < 9 and 0 <= c < 9 and 1 <= v <= 9):
+            raise ValueError(f"elimination hors bornes : ({r},{c})={v}")
+        if (r, c, v) in implied:
+            continue
+        if solver.grid[r][c] != 0:
+            raise ValueError(
+                f"elimination en ({r},{c}) sur une case remplie")
+        if v not in solver.cands[r][c]:
+            raise ValueError(
+                f"elimination de {v} en ({r},{c}) alors que {v} n'y est pas candidat")
+        solver.cands[r][c].discard(v)
+
+
+# ---------------------------------------------------------------------------
+# Schema
+# ---------------------------------------------------------------------------
+
+
+def _check_grid(value: object, label: str) -> None:
+    if not isinstance(value, str) or len(value) != 81:
+        raise ValueError(f"document: {label} doit etre une chaine de 81 caracteres")
+    if any(ch not in "0123456789" for ch in value):
+        raise ValueError(f"document: {label} doit ne contenir que des chiffres")
+
+
+def _check_triplets(value: object, label: str) -> None:
+    if not isinstance(value, list):
+        raise ValueError(f"document: {label} doit etre une liste")
+    for item in value:
+        if (not isinstance(item, list) or len(item) != 3
+                or any(not isinstance(x, int) for x in item)):
+            raise ValueError(f"document: {label} doit contenir des triplets [r, c, v]")
+        r, c, v = item
+        if not (0 <= r < 9 and 0 <= c < 9 and 1 <= v <= 9):
+            raise ValueError(f"document: {label} hors bornes : {item}")
+
+
+def _check_candidates(value: object, label: str) -> None:
+    if (not isinstance(value, list) or len(value) != 9
+            or any(not isinstance(row, list) or len(row) != 9 for row in value)):
+        raise ValueError(f"document: {label} doit etre une grille 9 x 9")
+    for row in value:
+        for cell in row:
+            if not isinstance(cell, list):
+                raise ValueError(f"document: {label} : chaque case doit etre une liste")
+            if any(not isinstance(v, int) or not 1 <= v <= 9 for v in cell):
+                raise ValueError(f"document: {label} : candidats attendus dans 1..9")
+            if cell != sorted(set(cell)):
+                raise ValueError(
+                    f"document: {label} : candidats tries et sans doublon attendus")
+
+
+def check_schema(doc: object) -> None:
+    """Valide le schema du document ; leve ``ValueError`` avec la raison."""
+    if not isinstance(doc, dict):
+        raise ValueError("document: objet JSON attendu")
+    for key in ("format", "version", "puzzle", "rule_order", "status", "steps"):
+        if key not in doc:
+            raise ValueError(f"document: cle manquante '{key}'")
+    if doc["format"] != FORMAT:
+        raise ValueError(
+            f"document: format inconnu {doc['format']!r} (attendu {FORMAT!r})")
+    if doc["version"] != VERSION:
+        raise ValueError(
+            f"document: version {doc['version']!r} non supportee (attendu {VERSION})")
+    _check_grid(doc["puzzle"], "puzzle")
+
+    order = doc["rule_order"]
+    if (not isinstance(order, list) or not order
+            or any(not isinstance(r, str) for r in order)):
+        raise ValueError("document: rule_order doit etre une liste non vide de noms")
+    known = set(InferenceSolver.RULE_ORDER)
+    unknown = sorted({r for r in order if r not in known})
+    if unknown:
+        raise ValueError(f"document: regles inconnues dans rule_order : {unknown}")
+    if len(set(order)) != len(order):
+        raise ValueError("document: rule_order contient des doublons")
+
+    if doc["status"] not in (STATUS_SOLVED, STATUS_STALLED):
+        raise ValueError(
+            f"document: status {doc['status']!r} inconnu "
+            f"(attendu {STATUS_SOLVED!r} ou {STATUS_STALLED!r})")
+
+    steps = doc["steps"]
+    if not isinstance(steps, list):
+        raise ValueError("document: steps doit etre une liste")
+    for pos, item in enumerate(steps):
+        if not isinstance(item, dict):
+            raise ValueError(f"document: etape {pos} doit etre un objet")
+        for key in STEP_KEYS:
+            if key not in item:
+                raise ValueError(f"document: etape {pos}, cle manquante '{key}'")
+        if item["index"] != pos:
+            raise ValueError(
+                f"document: etape {pos} porte index={item['index']!r}")
+        if not isinstance(item["rule"], str) or item["rule"] not in known:
+            raise ValueError(f"document: etape {pos}, regle inconnue {item['rule']!r}")
+        if not isinstance(item["premises"], str):
+            raise ValueError(f"document: etape {pos}, premises doit etre une chaine")
+        _check_triplets(item["placements"], f"etape {pos}, placements")
+        _check_triplets(item["eliminations"], f"etape {pos}, eliminations")
+        _check_grid(item["grid_before"], f"etape {pos}, grid_before")
+        _check_grid(item["grid_after"], f"etape {pos}, grid_after")
+        _check_candidates(item["candidates_before"], f"etape {pos}, candidates_before")
+
+
+# ---------------------------------------------------------------------------
+# Generation : Trace -> document
+# ---------------------------------------------------------------------------
+
+
+def to_document(trace: Trace,
+                rule_order: Optional[Sequence[str]] = None) -> Dict:
+    """Construit le document durable d'une trace terminale.
+
+    ``trace`` doit revendiquer un etat terminal (``solved`` ou ``stalled``) :
+    une trace tronquee par ``max_steps`` ne s'emet pas, puisque le document
+    porte une revendication verifiable. ``rule_order`` est l'ordre de regles
+    qui a produit la trace (``RULE_ORDER`` par defaut) et devient l'ordre de
+    reference de la revendication ``stalled``.
+
+    Leve ``ValueError`` si une etape declare un effet impossible sur l'etat
+    courant, ou si le statut ne correspond pas a la grille finale.
+    """
+    if trace.solved and trace.stalled:
+        raise ValueError("trace: solved et stalled sont incompatibles")
+    if not trace.solved and not trace.stalled:
+        raise ValueError(
+            "trace non terminale : un document porte une revendication "
+            "terminale (solved ou stalled), pas une trace tronquee")
+    order = list(rule_order) if rule_order is not None else list(InferenceSolver.RULE_ORDER)
+
+    solver = InferenceSolver(trace.puzzle)
+    steps: List[Dict] = []
+    for position, step in enumerate(trace.steps):
+        grid_before = _grid_from_state(solver)
+        candidates_before = candidates_snapshot(solver.cands)
+        _apply_step(solver, step.placements, step.eliminations)
+        grid_after = _grid_from_state(solver)
+        if step.grid_after and step.grid_after != grid_after:
+            raise ValueError(
+                f"etape {position} : grid_after declare ({step.grid_after}) "
+                f"differe de l'etat recalcule ({grid_after})")
+        steps.append({
+            "index": position,
+            "rule": step.rule,
+            "premises": step.premises,
+            "placements": [list(p) for p in step.placements],
+            "eliminations": [list(e) for e in step.eliminations],
+            "grid_before": grid_before,
+            "candidates_before": candidates_before,
+            "grid_after": grid_after,
+        })
+
+    final_grid = _grid_from_state(solver)
+    if trace.solved and "0" in final_grid:
+        raise ValueError("trace marquee solved mais la grille finale est incomplete")
+    if trace.stalled and "0" not in final_grid:
+        raise ValueError("trace marquee stalled mais la grille finale est complete")
+
+    return {
+        "format": FORMAT,
+        "version": VERSION,
+        "puzzle": solver.puzzle,
+        "rule_order": order,
+        "status": STATUS_SOLVED if trace.solved else STATUS_STALLED,
+        "steps": steps,
+    }
+
+
+def from_document(doc: Dict) -> Trace:
+    """Reconstruit une ``Trace`` depuis un document valide (schema verifie)."""
+    check_schema(doc)
+    trace = Trace(puzzle=doc["puzzle"],
+                  solved=doc["status"] == STATUS_SOLVED,
+                  stalled=doc["status"] == STATUS_STALLED)
+    for item in doc["steps"]:
+        trace.steps.append(Step(
+            index=item["index"],
+            rule=item["rule"],
+            premises=item["premises"],
+            placements=[tuple(p) for p in item["placements"]],
+            eliminations=[tuple(e) for e in item["eliminations"]],
+            grid_after=item["grid_after"],
+        ))
+    return trace
+
+
+# ---------------------------------------------------------------------------
+# Verification du document
+# ---------------------------------------------------------------------------
+
+
+@dataclass
+class DocumentVerdict:
+    """Verdict de verification d'un document de trace."""
+
+    accepted: bool
+    n_steps: int = 0
+    schema_ok: bool = True
+    continuity_ok: bool = True
+    fidelity_ok: bool = True
+    terminal_ok: bool = True
+    oracle_ok: bool = True
+    reasons: List[str] = field(default_factory=list)
+
+    @property
+    def n_bad(self) -> int:
+        return sum(1 for ok in (self.schema_ok, self.continuity_ok,
+                                self.fidelity_ok, self.terminal_ok,
+                                self.oracle_ok) if not ok)
+
+
+def _walk(doc: Dict) -> Tuple[bool, List[str], Optional[InferenceSolver]]:
+    """Rejoue les effets declares ; rend la continuite et l'etat final."""
+    reasons: List[str] = []
+    solver = InferenceSolver(doc["puzzle"])
+    for item in doc["steps"]:
+        pos = item["index"]
+        if item["grid_before"] != _grid_from_state(solver):
+            reasons.append(
+                f"continuite etape {pos} : grid_before declare "
+                f"({item['grid_before']}) differe de l'etat courant "
+                f"({_grid_from_state(solver)})")
+            return False, reasons, None
+        if item["candidates_before"] != candidates_snapshot(solver.cands):
+            reasons.append(
+                f"continuite etape {pos} : candidates_before declare differe "
+                "des candidats de l'etat courant")
+            return False, reasons, None
+        try:
+            _apply_step(solver,
+                        [tuple(p) for p in item["placements"]],
+                        [tuple(e) for e in item["eliminations"]])
+        except ValueError as exc:
+            reasons.append(f"continuite etape {pos} : {exc}")
+            return False, reasons, None
+        if item["grid_after"] != _grid_from_state(solver):
+            reasons.append(
+                f"continuite etape {pos} : grid_after declare "
+                f"({item['grid_after']}) differe de l'etat obtenu "
+                f"({_grid_from_state(solver)})")
+            return False, reasons, None
+    return True, reasons, solver
+
+
+def _replay_step(puzzle: str, item: Dict) -> Optional[Step]:
+    """Rejoue la regle nommee sur l'etat declare de l'etape."""
+    replay = InferenceSolver(item["grid_before"])
+    # ``_is_given`` (rectangles) doit voir la grille d'origine, pas l'etat courant
+    replay.puzzle = puzzle
+    replay.cands = candidates_from_snapshot(item["candidates_before"])
+    trace = replay.solve(rules=[item["rule"]], max_steps=1)
+    return trace.steps[0] if trace.steps else None
+
+
+def _check_fidelity(doc: Dict) -> Tuple[bool, List[str]]:
+    reasons: List[str] = []
+    for item in doc["steps"]:
+        pos = item["index"]
+        declared_p = sorted(tuple(p) for p in item["placements"])
+        declared_e = sorted(tuple(e) for e in item["eliminations"])
+        produced = _replay_step(doc["puzzle"], item)
+        if produced is None:
+            reasons.append(
+                f"fidelite etape {pos} : la regle '{item['rule']}' ne tire pas "
+                "sur l'etat declare")
+            return False, reasons
+        got_p = sorted(produced.placements)
+        got_e = sorted(produced.eliminations)
+        if got_p != declared_p or got_e != declared_e:
+            reasons.append(
+                f"fidelite etape {pos} : la regle '{item['rule']}' produit "
+                f"placements={got_p} eliminations={got_e}, le document declare "
+                f"placements={declared_p} eliminations={declared_e}")
+            return False, reasons
+    return True, reasons
+
+
+def _check_terminal(doc: Dict,
+                    final: Optional[InferenceSolver]) -> Tuple[bool, List[str]]:
+    reasons: List[str] = []
+    if doc["status"] == STATUS_SOLVED:
+        final_grid = (doc["steps"][-1]["grid_after"] if doc["steps"]
+                      else grid_to_string(parse_grid(doc["puzzle"])))
+        if "0" in final_grid:
+            reasons.append(
+                "revendication solved : la grille finale porte encore des cases vides")
+            return False, reasons
+        return True, reasons
+
+    if final is None:
+        # La marche a deja echoue ; son motif suffit.
+        return True, reasons
+    final_grid = _grid_from_state(final)
+    if "0" not in final_grid:
+        reasons.append(
+            "revendication stalled : la grille finale est complete, "
+            "l'inference pure a donc resolu le puzzle")
+        return False, reasons
+    probe = InferenceSolver(final_grid)
+    probe.puzzle = doc["puzzle"]
+    probe.cands = [[set(cell) for cell in row] for row in final.cands]
+    res = probe.solve(rules=doc["rule_order"], max_steps=1)
+    if res.steps:
+        reasons.append(
+            f"revendication stalled : la regle '{res.steps[0].rule}' tire encore "
+            "sur l'etat final")
+        return False, reasons
+    return True, reasons
+
+
+def verify_document(doc: Dict) -> DocumentVerdict:
+    """Verifie un document de trace comme derivation complete."""
+    try:
+        check_schema(doc)
+    except ValueError as exc:
+        return DocumentVerdict(False, schema_ok=False, reasons=[str(exc)])
+
+    n_steps = len(doc["steps"])
+    continuity_ok, reasons, final = _walk(doc)
+    fidelity_ok, fidelity_reasons = _check_fidelity(doc)
+    terminal_ok, terminal_reasons = _check_terminal(doc, final)
+
+    oracle_ok = True
+    oracle_reason = ""
+    oracle = verify_trace(from_document(doc))
+    if not oracle.accepted:
+        oracle_ok = False
+        bad = next((v for v in oracle.step_verdicts if not v.ok), None)
+        if bad is not None:
+            oracle_reason = f"soundness etape {bad.index} ({bad.rule}) : {bad.reason}"
+        else:
+            oracle_reason = f"soundness : {oracle.reason}"
+
+    all_reasons = list(reasons) + list(fidelity_reasons) + list(terminal_reasons)
+    if oracle_reason:
+        all_reasons.insert(0, oracle_reason)
+    accepted = (continuity_ok and fidelity_ok and terminal_ok and oracle_ok)
+    return DocumentVerdict(
+        accepted=accepted,
+        n_steps=n_steps,
+        schema_ok=True,
+        continuity_ok=continuity_ok,
+        fidelity_ok=fidelity_ok,
+        terminal_ok=terminal_ok,
+        oracle_ok=oracle_ok,
+        reasons=all_reasons,
+    )
+
+
+# ---------------------------------------------------------------------------
+# CLI : verifier un document depuis un fichier
+# ---------------------------------------------------------------------------
+
+
+def main(argv: Sequence[str]) -> int:
+    if len(argv) != 2 or argv[0] != "--verify":
+        print("usage: python trace_document.py --verify <document.json>",
+              file=sys.stderr)
+        return 2
+    with open(argv[1], encoding="utf-8") as handle:
+        doc = json.load(handle)
+    verdict = verify_document(doc)
+    if verdict.accepted:
+        print(f"ACCEPTE : {verdict.n_steps} etapes verifiees")
+        return 0
+    print(f"REJETE ({verdict.n_bad} controle(s) en echec, "
+          f"{verdict.n_steps} etapes)")
+    for reason in verdict.reasons:
+        print(f"  - {reason}")
+    return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

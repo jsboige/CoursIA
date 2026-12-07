@@ -146,7 +146,7 @@ MEASURED_DIRS: tuple[MeasuredDir, ...] = (
 def git(*args: str, cwd: str | None = None) -> str:
     """Sortie d'une commande git (vide si elle echoue)."""
     proc = subprocess.run(
-        ["git", *args],
+        ["git", "-c", "core.quotePath=false", *args],
         capture_output=True,
         text=True,
         encoding="utf-8",
