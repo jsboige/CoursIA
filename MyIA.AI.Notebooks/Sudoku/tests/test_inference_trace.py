@@ -21,10 +21,13 @@ etapes *fausses* a partir d'une trace *bonne*, jamais du code qui leve.
 from __future__ import annotations
 
 import copy
+import hashlib
 import itertools
 import json
+import os
 import random
 import re
+import subprocess
 import sys
 from collections import deque
 from pathlib import Path
@@ -60,6 +63,7 @@ from trace_document import (  # noqa: E402
     coverage_entry,
     coverage_report,
     from_document,
+    main as trace_document_main,
     render_coverage,
     to_document,
     verify_document,
@@ -2349,6 +2353,138 @@ def test_coverage_entry_rejects_blank_stratum():
     with pytest.raises(ValueError) as excinfo:
         coverage_entry("", _solved_document())
     assert "strate" in str(excinfo.value)
+
+
+def _refused_documents() -> list[dict]:
+    """Deux documents que la verification refuse, par deux contrôles distincts.
+
+    Le premier n'a même pas de grille (schéma) ; le second a un schéma valide
+    mais revendique ``stalled`` sur une grille pleine (revendication terminale).
+    """
+    wrong_status = _solved_document()
+    wrong_status["status"] = STATUS_STALLED
+    return [{}, wrong_status]
+
+
+def test_coverage_reports_a_fully_refused_corpus():
+    entries = [coverage_entry("facile", doc) for doc in _refused_documents()]
+    assert not any(entry.accepted for entry in entries)
+    report = coverage_report(entries)
+    assert report["totals"] == {"documents": 2, "accepted": 0, "refused": 2,
+                                "solved": 0, "stalled": 0, "steps": 0}
+    assert report["rule_order"] == []
+    assert report["by_rule"] == {}
+    assert report["rules_never_fired"] == []
+    assert report["accepted_documents"] == []
+    assert report["residual"] == []
+    assert [row["position"] for row in report["refused"]] == [0, 1]
+    assert all(row["reasons"] for row in report["refused"])
+    assert json.loads(json.dumps(report)) == report
+    # le tableau se lit aussi : en-tête, ligne de totaux, refusés nommés
+    text = render_coverage(report)
+    assert text.startswith("| Regle |")
+    assert "acceptes 0 ; refuses 2" in text
+    assert "<sans puzzle>" in text
+
+
+def test_coverage_keeps_failing_when_an_accepted_document_contradicts_the_order():
+    # le refus d'un corpus entier ne doit pas désarmer le garde fail-closed
+    good = _solved_document()
+    other = copy.deepcopy(good)
+    other["rule_order"] = list(reversed(good["rule_order"]))
+    with pytest.raises(ValueError) as excinfo:
+        coverage_report([coverage_entry("facile", good),
+                         coverage_entry("facile", other)])
+    assert "rule_order melange" in str(excinfo.value)
+
+
+def test_coverage_ignores_the_rule_order_of_a_refused_document():
+    # un document refusé en tête de corpus : l'ordre vient du premier ACCEPTÉ
+    good = _solved_document()
+    bad = _refused_documents()[1]
+    bad["rule_order"] = list(reversed(good["rule_order"]))
+    refused = coverage_entry("facile", bad)
+    assert not refused.accepted
+    report = coverage_report([refused, coverage_entry("facile", good)])
+    assert report["rule_order"] == good["rule_order"]
+    assert report["totals"]["accepted"] == 1
+    assert report["totals"]["refused"] == 1
+
+
+def test_coverage_lists_every_document_once_at_its_position():
+    entries = [coverage_entry("facile", _solved_document()),
+               coverage_entry("moyen", {}),
+               coverage_entry("moyen", _stalled_document())]
+    report = coverage_report(entries)
+    assert report["source_sha256"] is None
+    assert len(report["accepted_documents"]) == report["totals"]["accepted"] == 2
+    assert len(report["refused"]) == report["totals"]["refused"] == 1
+    # corpus entier : chaque document une fois, à sa position d'entrée
+    assert sorted(row["position"] for row in
+                  report["accepted_documents"] + report["refused"]) == [0, 1, 2]
+    assert [(row["position"], row["puzzle"]) for row in report["refused"]] == [
+        (1, "")]
+    # les grilles résiduelles sont les documents acceptés non résolus
+    assert all(row in report["accepted_documents"] for row in report["residual"])
+    assert [row["position"] for row in report["residual"]] == [2]
+
+
+def test_coverage_cli_records_the_source_hash_and_renders_markdown(tmp_path, capsys):
+    good = _solved_document()
+    corpus = tmp_path / "corpus.json"
+    corpus.write_text(json.dumps({"entries": [
+        {"stratum": "facile", "document": good}]}), encoding="utf-8")
+    expected = hashlib.sha256(corpus.read_bytes()).hexdigest()
+
+    assert trace_document_main(["--coverage", str(corpus)]) == 0
+    report = json.loads(capsys.readouterr().out)
+    assert report["source_sha256"] == expected
+    assert [row["puzzle"] for row in report["accepted_documents"]] == [good["puzzle"]]
+
+    assert trace_document_main(["--render", str(corpus)]) == 0
+    text = capsys.readouterr().out
+    assert text.startswith("| Regle |")
+    assert f"sha256 {expected}" in text
+
+    # corpus refusé en entier : le rapport sort quand même, l'échec reste le signal
+    refused = tmp_path / "refused.json"
+    refused.write_text(json.dumps([{"stratum": "facile", "document": {}}]),
+                       encoding="utf-8")
+    assert trace_document_main(["--coverage", str(refused)]) == 1
+    report = json.loads(capsys.readouterr().out)
+    assert report["totals"]["refused"] == 1
+    assert report["rule_order"] == []
+    assert report["source_sha256"] == hashlib.sha256(refused.read_bytes()).hexdigest()
+
+
+def test_trace_document_cli_runs_as_a_script(tmp_path):
+    # invocation reelle, hors pytest : ni sys.path ni cwd ne portent le module
+    document = tmp_path / "trace.json"
+    document.write_text(json.dumps(_solved_document()), encoding="utf-8")
+    corpus = tmp_path / "corpus.json"
+    corpus.write_text(json.dumps([{"stratum": "facile",
+                                   "document": _solved_document()}]), encoding="utf-8")
+    script = str(_SUDOKU / "scripts" / "trace_document.py")
+    env = {key: value for key, value in os.environ.items()
+           if key not in ("PYTHONPATH", "PYTHONHOME", "PYTHONSAFEPATH")}
+
+    def call(*argv: str) -> subprocess.CompletedProcess:
+        return subprocess.run([sys.executable, script, *argv], cwd=tmp_path, env=env,
+                              capture_output=True, text=True, encoding="utf-8",
+                              errors="replace")
+
+    verified = call("--verify", str(document))
+    assert verified.returncode == 0, verified.stderr
+    assert verified.stdout.startswith("ACCEPTE :")
+
+    covered = call("--coverage", str(corpus))
+    assert covered.returncode == 0, covered.stderr
+    report = json.loads(covered.stdout)
+    assert report["source_sha256"] == hashlib.sha256(corpus.read_bytes()).hexdigest()
+
+    rendered = call("--render", str(corpus))
+    assert rendered.returncode == 0, rendered.stderr
+    assert rendered.stdout.startswith("| Regle |")
 
 
 def test_coverage_render_shows_every_rule_and_the_never_fired_line():

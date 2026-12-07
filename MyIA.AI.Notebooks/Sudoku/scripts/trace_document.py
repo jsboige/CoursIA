@@ -24,7 +24,9 @@ strate (``coverage_report``) : un document refuse par la verification ne
 compte aucun pas, et les grilles non resolues sont nommees. C'est la forme
 auditable du fait etabli par ``rule_class_coverage`` (#27533) : le chiffre de
 couverture cesse d'etre un nombre rapporte, chaque pas compte par un document
-qu'un tiers peut rejouer.
+qu'un tiers peut rejouer. Le rapport enumere le corpus entier : chaque
+document y figure une fois, accepte ou refuse. Un corpus refuse en entier rend
+quand meme son rapport, ou tout est nomme et rien n'est compte.
 
 Le generateur (``to_document``) applique les effets DECLARES pour construire
 les etats ; le verificateur re-derive par la REGLE. Les deux chemins sont
@@ -37,15 +39,25 @@ Usage :
 
     python trace_document.py --verify trace.json    # exit 0 accepte, 1 rejete
     python trace_document.py --coverage corpus.json # exit 0 tous acceptes
+    python trace_document.py --render corpus.json   # meme compte, tableau markdown
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import sys
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Dict, List, Optional, Sequence, Set, Tuple
 
-from inference_trace import (
+# Le module s'appelle aussi en CLI : l'oracle vit a la racine de la serie.
+_SCRIPTS = Path(__file__).resolve().parent
+_SUDOKU = _SCRIPTS.parent
+for _p in (str(_SUDOKU), str(_SCRIPTS)):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
+
+from inference_trace import (  # noqa: E402
     InferenceSolver,
     Step,
     Trace,
@@ -485,9 +497,23 @@ class CoverageEntry:
         return value if isinstance(value, str) else ""
 
     @property
+    def label(self) -> str:
+        """Ce qui nomme la grille dans un tableau court (``puzzle_label``)."""
+        return puzzle_label(self.puzzle)
+
+    @property
     def status(self) -> str:
         value = self.document.get("status")
         return value if isinstance(value, str) else ""
+
+
+def puzzle_label(puzzle: str) -> str:
+    """Les neuf premiers caracteres d'une grille, ou une mention si elle est absente.
+
+    Un document refuse au schema peut ne porter aucune grille : le tableau le
+    nomme alors par cette mention plutot que par un prefixe vide.
+    """
+    return f"{puzzle[:9]}..." if puzzle else "<sans puzzle>"
 
 
 def coverage_entry(stratum: str, doc: Dict) -> CoverageEntry:
@@ -509,20 +535,27 @@ def coverage_entry(stratum: str, doc: Dict) -> CoverageEntry:
 
 
 def coverage_report(entries: Sequence[CoverageEntry],
-                    rule_order: Optional[Sequence[str]] = None) -> Dict:
+                    rule_order: Optional[Sequence[str]] = None,
+                    source_sha256: Optional[str] = None) -> Dict:
     """Agrege des documents verifies en comptes par regle et par strate.
 
     ``rule_order`` est l'ordre de reference ; absent, celui que declare le
-    premier document accepte. Les documents doivent declarer le MEME ordre :
-    deux ordres melanges rendraient ``rules_never_fired`` ambigu, donc la
-    mesure echoue plutot que de choisir un camp. Une etape nommant une regle
+    premier document accepte. Les documents acceptes doivent declarer le MEME
+    ordre : deux ordres melanges rendraient ``rules_never_fired`` ambigu, donc
+    la mesure echoue plutot que de choisir un camp. Une etape nommant une regle
     hors de l'ordre de reference echoue de meme : aucun pas n'est omis en
-    silence.
+    silence. L'echec est reserve a ces deux cas, et ils supposent un document
+    ACCEPTE : l'ordre d'un document refuse ne pese pas. Un corpus refuse en
+    entier rend donc son rapport, vide de comptes et non de noms.
 
     Sortie JSON-safe : ``totals``, ``by_stratum``, ``by_rule`` par strate,
     ``rules_never_fired`` (regles de l'ordre qui ne tirent dans aucun document
-    accepte), ``residual`` (grilles acceptees non resolues, nommees) et
-    ``refused`` (documents rejetes avec leurs motifs).
+    accepte), ``residual`` (grilles acceptees non resolues), ``refused``
+    (documents rejetes avec leurs motifs) et ``accepted_documents``. Ces deux
+    dernieres listes enumerent le corpus entier : chaque document y figure une
+    fois, a sa ``position`` dans ``entries``. ``source_sha256`` est
+    l'empreinte du fichier d'entree quand le rapport vient du CLI, ``None``
+    quand la fonction recoit des entrees deja chargees.
     """
     order = list(rule_order) if rule_order is not None else None
     if order is None:
@@ -532,18 +565,20 @@ def coverage_report(entries: Sequence[CoverageEntry],
                 order = list(declared)
                 break
     if order is None:
-        raise ValueError(
-            "couverture : aucun document accepte ne declare rule_order")
+        if any(entry.accepted for entry in entries):
+            raise ValueError(
+                "couverture : aucun document accepte ne declare rule_order")
+        order = []
 
     for entry in entries:
         if not entry.accepted:
             continue
         declared = entry.document.get("rule_order")
-        if list(declared) != order:
+        if not isinstance(declared, list) or declared != order:
             raise ValueError(
                 f"couverture : rule_order melange a la grille "
-                f"{entry.puzzle[:9]}... ({len(declared)} regles declarees, "
-                f"{len(order)} attendues dans le meme ordre)")
+                f"{entry.label} ({len(declared) if isinstance(declared, list) else 0} "
+                f"regles declarees, {len(order)} attendues dans le meme ordre)")
 
     strata = sorted({entry.stratum for entry in entries})
     by_stratum = {name: {"documents": 0, "accepted": 0, "refused": 0,
@@ -551,31 +586,37 @@ def coverage_report(entries: Sequence[CoverageEntry],
                   for name in strata}
     by_rule = {rule: {name: 0 for name in strata} for rule in order}
     refused: List[Dict] = []
+    accepted: List[Dict] = []
     residual: List[Dict] = []
     totals = {"documents": len(entries), "accepted": 0, "refused": 0,
               "solved": 0, "stalled": 0, "steps": 0}
 
-    for entry in entries:
+    def named(position: int, entry: CoverageEntry) -> Dict:
+        return {"position": position, "stratum": entry.stratum,
+                "puzzle": entry.puzzle}
+
+    for position, entry in enumerate(entries):
         cell = by_stratum[entry.stratum]
         cell["documents"] += 1
         if not entry.accepted:
             cell["refused"] += 1
             totals["refused"] += 1
-            refused.append({"stratum": entry.stratum, "puzzle": entry.puzzle,
+            refused.append({**named(position, entry),
                             "reasons": list(entry.verdict.reasons)})
             continue
         cell["accepted"] += 1
         totals["accepted"] += 1
         cell["steps"] += entry.verdict.n_steps
         totals["steps"] += entry.verdict.n_steps
+        counted = {**named(position, entry), "steps": entry.verdict.n_steps}
+        accepted.append(counted)
         if entry.status == STATUS_SOLVED:
             cell["solved"] += 1
             totals["solved"] += 1
         else:
             cell["stalled"] += 1
             totals["stalled"] += 1
-            residual.append({"stratum": entry.stratum, "puzzle": entry.puzzle,
-                             "steps": entry.verdict.n_steps})
+            residual.append(counted)
         for rule, count in entry.rules_used.items():
             if rule not in by_rule:
                 raise ValueError(
@@ -584,6 +625,10 @@ def coverage_report(entries: Sequence[CoverageEntry],
             by_rule[rule][entry.stratum] += count
 
     never_fired = [rule for rule in order if sum(by_rule[rule].values()) == 0]
+
+    def by_name(row: Dict) -> Tuple[str, str, int]:
+        return (row["stratum"], row["puzzle"], row["position"])
+
     return {
         "format": COVERAGE_FORMAT,
         "version": COVERAGE_VERSION,
@@ -593,8 +638,10 @@ def coverage_report(entries: Sequence[CoverageEntry],
         "by_stratum": by_stratum,
         "by_rule": by_rule,
         "rules_never_fired": never_fired,
-        "residual": sorted(residual, key=lambda r: (r["stratum"], r["puzzle"])),
+        "residual": sorted(residual, key=by_name),
+        "accepted_documents": sorted(accepted, key=by_name),
         "refused": refused,
+        "source_sha256": source_sha256,
     }
 
 
@@ -618,8 +665,10 @@ def render_coverage(result: Dict) -> str:
                      + ", ".join(f"`{r}`" for r in result["rules_never_fired"]))
     if result["refused"]:
         lines.append("Documents refuses (non comptes) : "
-                     + ", ".join(f"{r['stratum']}/{r['puzzle'][:9]}..."
+                     + ", ".join(f"{r['stratum']}/{puzzle_label(r['puzzle'])}"
                                  for r in result["refused"]))
+    if result.get("source_sha256"):
+        lines.append(f"Source : sha256 {result['source_sha256']}.")
     return "\n".join(lines)
 
 
@@ -628,14 +677,17 @@ def render_coverage(result: Dict) -> str:
 # ---------------------------------------------------------------------------
 
 
-def _load_coverage_entries(path: str) -> List[CoverageEntry]:
+def _load_coverage_entries(path: str) -> Tuple[List[CoverageEntry], str]:
     """Charge un corpus de documents : liste d'objets ``{stratum, document}``.
 
     Le fichier porte soit la liste nue, soit ``{"entries": [...]}``. Chaque
     entree est verifiee a l'instant du chargement, pas au moment du compte.
+    Rend les entrees et l'empreinte ``sha256`` des octets du fichier : le
+    rapport la garde, pour qu'un tiers sache quel corpus il lit.
     """
-    with open(path, encoding="utf-8") as handle:
-        payload = json.load(handle)
+    with open(path, "rb") as handle:
+        raw = handle.read()
+    payload = json.loads(raw.decode("utf-8"))
     items = payload.get("entries") if isinstance(payload, dict) else payload
     if not isinstance(items, list) or not items:
         raise ValueError("couverture : liste non vide d'entrees attendue")
@@ -646,7 +698,7 @@ def _load_coverage_entries(path: str) -> List[CoverageEntry]:
             raise ValueError(
                 f"couverture : entree {pos} doit porter stratum et document")
         entries.append(coverage_entry(item["stratum"], item["document"]))
-    return entries
+    return entries, hashlib.sha256(raw).hexdigest()
 
 
 def main(argv: Sequence[str]) -> int:
@@ -662,12 +714,17 @@ def main(argv: Sequence[str]) -> int:
         for reason in verdict.reasons:
             print(f"  - {reason}")
         return 1
-    if len(argv) == 2 and argv[0] == "--coverage":
-        result = coverage_report(_load_coverage_entries(argv[1]))
-        print(json.dumps(result, indent=1, ensure_ascii=False))
+    if len(argv) == 2 and argv[0] in ("--coverage", "--render"):
+        entries, source_sha256 = _load_coverage_entries(argv[1])
+        result = coverage_report(entries, source_sha256=source_sha256)
+        if argv[0] == "--render":
+            print(render_coverage(result))
+        else:
+            print(json.dumps(result, indent=1, ensure_ascii=False))
         return 1 if result["refused"] else 0
     print("usage: python trace_document.py --verify <document.json>\n"
-          "       python trace_document.py --coverage <corpus.json>",
+          "       python trace_document.py --coverage <corpus.json>\n"
+          "       python trace_document.py --render <corpus.json>",
           file=sys.stderr)
     return 2
 
