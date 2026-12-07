@@ -351,14 +351,14 @@ Section datée, ajoutée sans réécrire les deux mesures ci-dessus. Elle répon
 | tête de `endjin/main` | `964f17704e38`, **datée du 2026-10-28** | `GET /repos/endjin/Z3.Linq/commits?sha=main` (147 commits au total) |
 | commits `endjin/main` depuis le 2026-11-20 | **0** | idem, filtre sur la date de commit |
 | PRs amont mergées depuis le 2026-11-24 | **0** | `GET /repos/endjin/Z3.Linq/pulls?state=closed`, filtré sur `merged_at` |
-| fichiers encore divergents | **105**, **+11 011 / −368** lignes | `compare` → `files[]` |
+| fichiers encore divergents | **105** | `compare` → `files[]` ; écart de lignes : **+11 011 / −368** |
 
 Le lot amont du 2026-10-28 est donc **intégré** : le fork est en avance, jamais en retard. Et l'amont est
 **statique depuis dix jours** : sa pointe n'a pas bougé depuis la photographie du 2026-11-24.
 
 ### Ce qui diverge encore
 
-Les 105 fichiers divergents sont **les nôtres** : l'amont n'a rien à quoi se comparer. Les plus gros écarts :
+Les fichiers encore divergents sont **les nôtres** : l'amont n'a rien à quoi se comparer. Les plus gros écarts :
 
 | Fichier | Écart | Nature |
 |---|---|---|
@@ -392,7 +392,7 @@ Aucune de nos quatre PRs n'a reçu de retour depuis sa mise en ligne (la derniè
 
 ### Les capacités que l'amont n'a pas (mesure par grep sur le corpus amont)
 
-Les 57 fichiers `.cs` de `endjin/main` ont été téléchargés et **`grep`és** — pas de recherche
+Tous les `.cs` de `endjin/main` — 57 au total — ont été téléchargés et **`grep`és** — pas de recherche
 approximative, pas de correspondance de titre. Aucune des neuf capacités du fork n'y figure :
 
 | Capacité | Présence dans `endjin/main` | Consommateurs réels dans `SMT/Z3-Linq2Z3/` (19 carnets) |
@@ -434,12 +434,12 @@ du cycle.
 
 ### Portée de cette mesure
 
-- **Vérifié firsthand** : la position du fork, les 105 fichiers et leurs écarts, la liste des PRs amont et
-  leur état, les 57 fichiers `.cs` de `endjin/main` (téléchargés puis `grep`és), les compteurs de
+- **Vérifié firsthand** : la position du fork, les fichiers encore divergents et leurs écarts, la liste des PRs
+  amont et leur état, les `.cs` de `endjin/main` (57 au total, téléchargés puis `grep`és), les compteurs de
   consommation dans les 19 carnets `Z3-Linq2Z3` (recherche sur le dépôt local, pas de citation de mémoire).
 - **Rapporté, non rejoué** : les validations de build et les suites de tests citées dans les sections
   précédentes.
-- **Non effectué** : relecture ligne à ligne des 105 fichiers divergents, build local du fork, toute
+- **Non effectué** : relecture ligne à ligne des fichiers encore divergents, build local du fork, toute
   création de branche ou de PR sur `endjin/Z3.Linq`, toute modification du sous-module.
 - Le `DIVERGENCE_STATUS.md` du fork (photographie du 2026-11-24) reste la source fork-side de cette
   photographie ; cette section en est la suite côté CoursIA, pas son doublon. Sa mise à jour dans le fork
