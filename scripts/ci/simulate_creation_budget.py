@@ -72,8 +72,10 @@ def _run(cmd: list[str], timeout: int = 300) -> str:
 def new_notebooks_by_day(repo_root: str, ref: str, since: dt.datetime,
                          until: dt.datetime) -> dict[str, int]:
     """Les `.ipynb` AJOUTES sur `ref`, jour par jour (date de commit)."""
-    out = _run(["git", "-C", repo_root, "log", "--diff-filter=A",
-                "--name-only", "--date=format:%Y-%m-%d",
+    # `core.quotePath=false` (#28809) : un nom accentue cite ne finit pas par
+    # `.ipynb` et le jour perd son carnet en silence.
+    out = _run(["git", "-c", "core.quotePath=false", "-C", repo_root, "log",
+                "--diff-filter=A", "--name-only", "--date=format:%Y-%m-%d",
                 "--pretty=format:%ad", f"--since={since:%Y-%m-%d}",
                 f"--until={until:%Y-%m-%d}", ref, "--", "*.ipynb"])
     par_jour: dict[str, int] = {}

@@ -1,3 +1,5 @@
+> REFERENCE — vivante — dernière révision 2026-12-07
+
 # Dépôts localisés — plan de génération
 
 > **Statut** : plan (Epic #29530, fille 1). Aucun dépôt n'est généré tant que la structure du hub n'est pas stabilisée (cadrage mainteneur du 30/11). Les organes s'exercent en dry-run, hors de tout dépôt.
@@ -129,6 +131,7 @@ Les 96 carnets « absents du disque » sont des chemins que les CSV désignent e
 
 - [`translations/PERIMETER.md`](../../translations/PERIMETER.md) — matrice CSV × langues, source de vérité du périmètre
 - [`scripts/translation/README.md`](../../scripts/translation/README.md) — schéma CSV, T1 à T3, organe de génération
+- [`localized-repos-contribution-circuit.md`](localized-repos-contribution-circuit.md) — circuit de contribution d'un dépôt de langue : les trois surfaces qu'un lecteur y peut modifier, le chemin par lequel sa correction devient durable, et ce que la génération suivante effacerait
 - [`translation/translation-override-protocol.md`](../translation/translation-override-protocol.md) — quand resynchroniser un CSV par `T1 --update`
 - [`i18n/CSV-by-series-design.md`](../i18n/CSV-by-series-design.md) — design CSV par série
 
