@@ -285,7 +285,7 @@ _CASES = [
     ("3.1-Retropropagation.ipynb", "3.1"),
     ("3.1-Retropropagation-From-Scratch.ipynb", "3.1"),
     ("Audio-04-13-Audiobook-FishAudio-S2Pro-Python.ipynb", "4.13"),
-    ("Audio-04-1-Educational-Audio-Content-Python.ipynb", "4.1"),
+    ("Audio-04-01-Educational-Audio-Content-Python.ipynb", "4.1"),
     ("22_Evaluating_Generated_Text.ipynb", "22"),
     ("22_TensorSharp_DotNet_Inference.ipynb", "22"),
     ("ChoixSocial-01-Arrow-Impossibility-Theorem-Python.ipynb", "1"),
@@ -311,8 +311,8 @@ _SCENARIOS = [
      ["g/Texte/22_TensorSharp_DotNet_Inference.ipynb"],
      ["g/Texte/22_Evaluating_Generated_Text.ipynb"], 1),
     ("FAUX POSITIF  serie a deux niveaux 04-1 vs 04-2",
-     ["g/Audio/Audio-04-2-Transcription-Pipeline-Python.ipynb"],
-     ["g/Audio/Audio-04-1-Educational-Audio-Content-Python.ipynb"], 0),
+     ["g/Audio/Audio-04-02-Transcription-Pipeline-Python.ipynb"],
+     ["g/Audio/Audio-04-01-Educational-Audio-Content-Python.ipynb"], 0),
     ("FAUX POSITIF  paire de langue Csharp",
      ["s/ChoixSocial-01-Arrow-Impossibility-Theorem-CSharp.ipynb"],
      ["s/ChoixSocial-01-Arrow-Impossibility-Theorem-Python.ipynb"], 0),
@@ -374,8 +374,8 @@ _SCENARIOS_DELETED = [
     ("VRAI POSITIF  suppression etrangere, le tenant reste",
      ["g/Video/04-5-Video-Cloud-API.ipynb"],
      ["g/Video/04-5-MiniMax-H3-Cloud-Video.ipynb",
-      "g/Audio/Audio-02-3-MusicGen-Generation-Python.ipynb"],
-     {"g/Audio/Audio-02-3-MusicGen-Generation-Python.ipynb"}, 1),
+      "g/Audio/Audio-02-03-MusicGen-Generation-Python.ipynb"],
+     {"g/Audio/Audio-02-03-MusicGen-Generation-Python.ipynb"}, 1),
 ]
 
 

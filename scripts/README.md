@@ -36,6 +36,7 @@ scripts/
 │
 ├── benchmarks/                  # Bancs d'essai comparatifs
 │   ├── agent_engine_ab.py       # Comparaison A/B de moteurs agentiques (sk-agent vs CLI)
+│   ├── verify_scenario_artifact.py # Relecture d'un artefact annonce par un agent
 │   └── README.md                # Protocole, usage et limites du banc
 │
 ├── tests/                       # Tests unitaires

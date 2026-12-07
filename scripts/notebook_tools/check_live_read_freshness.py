@@ -148,6 +148,7 @@ from execution_signature import stamp, verify as verify_signature  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 REGISTRY = Path(__file__).resolve().parent / "live_read_registry.json"
+REGISTRY_FRAGMENTS = Path(__file__).resolve().parent / "live_read_registry.d"
 
 ANSI_RE = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")
 COUNT_RE = re.compile(r"(\d[\d   ]*)\s*lignes?\b", re.IGNORECASE)
@@ -447,8 +448,37 @@ def load(ref: str | None):
     return _load_text, _load_nb
 
 
+def load_registry(registry_path: Path | None = None,
+                  fragments_dir: Path | None = None) -> dict:
+    """Union ordonnee du registre gele et des fragments un-fichier-par-lane."""
+    frozen_path = Path(registry_path) if registry_path is not None else REGISTRY
+    directory = (Path(fragments_dir) if fragments_dir is not None
+                 else frozen_path.with_name("live_read_registry.d"))
+    frozen = json.loads(frozen_path.read_text(encoding="utf-8"))
+    if not isinstance(frozen, dict) or not isinstance(frozen.get("cells"), list):
+        raise ValueError(f"registre live-read gele mal forme : {frozen_path}")
+    merged = dict(frozen)
+    cells = list(frozen["cells"])
+    seen = {(c.get("notebook"), c.get("cell_id"), c.get("source"))
+            for c in cells}
+    if directory.is_dir():
+        for fragment in sorted(directory.glob("*.json")):
+            payload = json.loads(fragment.read_text(encoding="utf-8"))
+            if not isinstance(payload, dict) or not isinstance(payload.get("cells"), list):
+                raise ValueError(f"fragment live-read mal forme : {fragment}")
+            for entry in payload["cells"]:
+                if not isinstance(entry, dict):
+                    raise ValueError(f"entree live-read mal formee : {fragment}")
+                key = (entry.get("notebook"), entry.get("cell_id"), entry.get("source"))
+                if key not in seen:
+                    cells.append(entry)
+                    seen.add(key)
+    merged["cells"] = cells
+    return merged
+
+
 def run(ref: str | None = None, with_signature: bool = True) -> dict:
-    registry = json.loads(REGISTRY.read_text(encoding="utf-8"))
+    registry = load_registry()
     load_text, load_nb = load(ref)
     rows: list[dict] = []
     stale = 0
@@ -624,7 +654,7 @@ def _repo_basenames(repo_root: Path) -> set[str]:
     proteger -- c'est pourquoi la resolution se fait par nom de fichier.
     """
     proc = subprocess.run(
-        ["git", "-C", str(repo_root), "ls-files"],
+        ["git", "-c", "core.quotePath=false", "-C", str(repo_root), "ls-files"],
         capture_output=True, text=True, encoding="utf-8",
     )
     if proc.returncode == 0:
@@ -676,7 +706,7 @@ def undeclared_live_read_cells(notebook_root: Path | None = None,
     root = Path(notebook_root) if notebook_root is not None else NOTEBOOK_ROOT
     registry = Path(registry_path) if registry_path is not None else REGISTRY
     try:
-        data = json.loads(registry.read_text(encoding="utf-8"))
+        data = load_registry(registry)
     except (OSError, ValueError) as exc:
         raise RuntimeError(f"registre live-read illisible : {registry} ({exc})") from exc
     declared = {(entry.get("notebook"), entry.get("cell_id"))

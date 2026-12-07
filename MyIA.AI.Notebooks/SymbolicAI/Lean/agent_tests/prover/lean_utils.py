@@ -156,15 +156,18 @@ def sweep_execution_leftovers(target, keep_sandboxes: bool = False) -> list:
     return removed
 
 
-def strip_lean_comments(content: str) -> str:
-    """Strip Lean line comments (``--``) and nested block comments (``/- -/``).
+def _scan_without_comments(content: str, *, keep_newlines: bool) -> str:
+    """The one comment scanner behind ``strip_lean_comments`` and
+    ``find_real_sorry_lines``.
 
-    Character-level scan: handles nested block comments (Lean allows them).
-    No string-literal awareness — Lean proofs virtually never contain the
-    token ``sorry`` inside a string literal, and over-stripping there cannot
-    create a false token.
+    ``keep_newlines=False`` compacts a block comment away entirely (the
+    historical output of ``strip_lean_comments``). ``keep_newlines=True``
+    keeps every newline of the input, so the result has the same line
+    numbers as the source: that is what lets a line-addressed caller find
+    real ``sorry`` tokens without re-deriving the nested-comment state
+    machine (two copies would drift the way the two error parsers of #6790
+    did).
     """
-    content = _require_str("content", content, allow_empty=True)
     out = []
     i, n, depth = 0, len(content), 0
     while i < n:
@@ -184,8 +187,47 @@ def strip_lean_comments(content: str) -> str:
             continue
         if depth == 0:
             out.append(content[i])
+        elif keep_newlines and content[i] == "\n":
+            out.append("\n")
         i += 1
     return "".join(out)
+
+
+def strip_lean_comments(content: str) -> str:
+    """Strip Lean line comments (``--``) and nested block comments (``/- -/``).
+
+    Character-level scan: handles nested block comments (Lean allows them).
+    No string-literal awareness — Lean proofs virtually never contain the
+    token ``sorry`` inside a string literal, and over-stripping there cannot
+    create a false token.
+    """
+    content = _require_str("content", content, allow_empty=True)
+    return _scan_without_comments(content, keep_newlines=False)
+
+
+def find_real_sorry_lines(content: str) -> list[int]:
+    """1-based numbers of the lines holding at least one REAL ``sorry`` token.
+
+    Line-addressed twin of ``count_real_sorries`` (#1453, passe 30, defaut
+    D10): same comment scanner, same word-bounded token, so what an agent is
+    pointed at and what the success gates count cannot disagree.
+
+    ``TacticTools.file_find_sorry_lines`` used to test the bare substring
+    ``"sorry" in line``: on ``RepeatedGames/Panel.lean`` it reported 3 sorry
+    lines for 1 real token, two of them docstring prose, and the agent aimed
+    ``file_replace_sorry`` at prose.
+
+    A line comment or a block comment mentioning ``sorry`` is never a match;
+    ``exact sorry``, ``:= sorry``, a bare ``sorry`` and ``sorry -- note``
+    are. Two tokens on one line give one entry.
+    """
+    content = _require_str("content", content, allow_empty=True)
+    code = _scan_without_comments(content, keep_newlines=True)
+    return [
+        number
+        for number, line in enumerate(code.split("\n"), start=1)
+        if _SORRY_TOKEN_RE.search(line)
+    ]
 
 
 def count_real_sorries(content: str) -> int:
@@ -201,7 +243,8 @@ def count_real_sorries(content: str) -> int:
     Used everywhere a sorry tally is needed (FX-7, #1453): success gates,
     snapshot counters in tools.py, and run_prover_bg reporting all call this
     so their deltas stay consistent — the legacy substring counter was retired
-    repo-wide in one pass to avoid mixed-counter drift.
+    repo-wide in one pass to avoid mixed-counter drift. The line-addressed
+    twin is ``find_real_sorry_lines``.
     """
     content = _require_str("content", content, allow_empty=True)
     return len(_SORRY_TOKEN_RE.findall(strip_lean_comments(content)))
@@ -664,6 +707,69 @@ _UNPOSITIONED_ERROR_LINE_RE = re.compile(r"^\s*error:")
 # FX-5d: any `error:` token, positioned or not — its absence from a failed
 # build means the failure is not an elaboration verdict.
 _ANY_ERROR_RE = re.compile(r"\berror:")
+
+# --- Analyse des diagnostics Lean (D17, #1453 ; extraction #30914) ----
+# Le bloc ci-dessous vient de ``tools.py`` : bornes des corps de
+# diagnostic, fins de corps, et lecture d'une en-tete d'erreur.
+# Canonical Lean/Lake error marker (#8694) -- kept byte-identical to
+# ``LeanVerifier._ERROR_TOKEN`` (``agent_tests/lean_server.py``). Lean 4 spells
+# a diagnostic either bare (``error:``) or tagged with a diagnostic class
+# (``error(lean.unknownIdentifier):``); matching the SHAPE rather than the
+# literals we happened to have seen is what stops a new Lean spelling from
+# silently reopening the #6790 false negative. The two modules cannot share an
+# import (``lean_server.py`` lives one directory up and is spec-loaded by
+# ``prover/verifier.py``), so the agreement the docstrings claim is pinned by
+# ``tests/test_error_marker_contract.py`` instead of left to prose.
+_ERROR_TOKEN = r"error(?:\([^)]*\))?"
+
+# D17 (#1453, passe 30). A Lean diagnostic continues on the lines that follow
+# its header, and nothing in that body is optional for the agent: `unsolved
+# goals` carries the goals, `Type mismatch` the two types, a `rewrite`
+# failure the pattern, the target and the whole context -- after a BLANK line
+# (measured on `lean` 4.36.0, see tests/test_error_marker_contract.py). The
+# body ends at the next diagnostic of ANY severity, at a Lake status line
+# (progress glyph, ``Build failed.``), or at the end of the output. It is
+# bounded: one failed `aesop` can print every goal of its search tree.
+_ERROR_BODY_MAX_LINES = 20
+_ERROR_BODY_MAX_CHARS = 1500
+# ``warning:``/``info:`` diagnostics in either positional shape. Not errors
+# (they are never returned as entries), but each one ENDS the body of the
+# error printed before it.
+_OTHER_DIAGNOSTIC_RE = re.compile(
+    r"\d+:\d+:\s*(?:warning|info)(?:\([^)]*\))?:"
+    r"|^(?:warning|info)(?:\([^)]*\))?:"
+)
+# Lake's own status lines: job progress glyphs and the build verdict.
+_LAKE_STATUS_RE = re.compile(
+    r"^[✔✖⚠ℹ↳➔]\s|^Build (?:completed|failed)\b|^trace: "
+)
+
+
+def _match_lean_error_header(line: str) -> Optional[tuple]:
+    """The error diagnostic starting on ``line``, else ``None``.
+
+    Returns ``(line_number_or_None, text_after_the_marker)`` for the four
+    shapes ``_parse_lean_errors`` has always recognised, in their historical
+    order. Extracted so the continuation scan can ask "does this line START
+    a diagnostic?" from the same patterns instead of a second copy of them.
+    """
+    # Standard positional: <file>:<line>:<col>: error: <msg>
+    m = re.search(r"(\d+):(\d+): " + _ERROR_TOKEN + r": (.*)", line)
+    if m:
+        return int(m.group(1)), m.group(3)
+    # Lake-prefix positional: error: <file>:<line>:<col>: <msg>  (grain a-2)
+    m = re.search(_ERROR_TOKEN + r": .*?(\d+):(\d+): (.*)", line)
+    if m:
+        return int(m.group(1)), m.group(3)
+    # Non-positional, substring form: <file>: error: <msg> (module-level)
+    m = re.search(r":\s*" + _ERROR_TOKEN + r":", line)
+    if m:
+        return None, line[m.end():].strip()
+    # Non-positional, line-start form: error: <msg> (message-only / lake-prefix no-col)
+    m = re.match(_ERROR_TOKEN + r":", line.lstrip())
+    if m:
+        return None, line.lstrip()[m.end():].strip()
+    return None
 
 
 def _probe_replaced_lines(
