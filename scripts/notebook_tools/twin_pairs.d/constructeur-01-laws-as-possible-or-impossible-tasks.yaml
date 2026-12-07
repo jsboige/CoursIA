@@ -1,7 +1,7 @@
 - name: "Constructeur-01 Laws as possible or impossible tasks"
-  family: Physique/Constructeur
-  python: MyIA.AI.Notebooks/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-Python.ipynb
-  csharp: MyIA.AI.Notebooks/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-CSharp.ipynb
+  family: SciencesCalcul/Physique/Constructeur
+  python: MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-CSharp.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Solver-free by design des deux cotes : le contenu est conceptuel (theorie du constructeur, Deutsch 2013 / Deutsch-Marletto 2015) et les trois premieres illustrations sont des definitions executable, pas des calculs. Le seul calcul numerique est le temoin de non-classicite de l'illustration 4 : negativite par transposee partielle d'une matrice 4x4. Python l'obtient par numpy (kron, outer, reshape/transpose, eigvalsh) ; C# le derive en BCL seule (kron, produit exterieur, transposee partielle indexee, valeurs propres par rotations de Jacobi). Aucun moteur externe canonique ne produit ces valeurs : les deux cotes derivent les memes nombres."

@@ -1,0 +1,106 @@
+name: Notebook-ids gate
+
+# Purpose
+# -------
+# Per-PR RATCHET gate for stable notebook identifiers (CoursIA #30906 tranche 1).
+# Stable notebook ids (metadata.coursia.id, minted by
+# scripts/notebook_tools/notebook_ids.py) land BEFORE final notebook names:
+# while a notebook's identity is its path, every move breaks what hangs off it
+# (the 64 translation CSVs, the rename ledger, the twin tables, lean-material-
+# map, the catalogue). This gate locks the ratchet on PRs: every notebook ADDED
+# by the PR must carry a well-formed id.
+#
+# Scope is additions (A) only: a rename (R) creates nothing (id conservation
+# across moves is the rename ledger's job, checked by notebook_ids.py check),
+# and a plain modification (M) of an existing notebook receives its id in a
+# minting batch, out of CI. Requiring ids on R/M would fail every rename PR
+# until the minting batch passes -- the false positive the ratchet must not dig.
+#
+# Reuses the #22298 PR-introduced filter (scripts/ci/
+# filter_pr_introduced_notebooks.py, fail-open) and the id reader (scripts/ci/
+# check_new_notebook_ids.py). An organ that CRASHES fails the gate -- an empty
+# change list must never read as "nothing to check".
+#
+# Le corps du fichier est en anglais (convention du depot) ; les commentaires
+# de bloc ajoutes restent en francais, comme le reste de l'harnais CI.
+
+on:
+  pull_request:
+    paths:
+      - 'MyIA.AI.Notebooks/**/*.ipynb'
+      - 'scripts/ci/check_new_notebook_ids.py'
+      - 'scripts/ci/filter_pr_introduced_notebooks.py'
+      - 'scripts/notebook_tools/notebook_ids.py'
+  workflow_dispatch:
+
+# Condition jointe à l'arbitrage #19426 : tout workflow touché sans bloc
+# concurrency en reçoit un, clé sur la PR.
+concurrency:
+  group: notebook-ids-gate-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  notebook-ids:
+    name: "Every PR-added notebook carries a stable id"
+    # Meme forme hybride de routage que le gate jumeau enrich-quality :
+    # PR meme-depot ET vars.CI_OVERFLOW_LOCAL == 'true' -> jambe Linux locale ;
+    # tout le reste retombe sur ubuntu-latest. Bascule :
+    # `gh variable set CI_OVERFLOW_LOCAL --body true|false --repo jsboige/CoursIA`.
+    runs-on: ${{ (github.event.pull_request.head.repo.full_name == github.repository && vars.CI_OVERFLOW_LOCAL == 'true') && fromJSON('["self-hosted","coursia-ephemeral","coursia-linux"]') || 'ubuntu-latest' }}
+
+    # Borne de duree : sans `timeout-minutes`, un job herite de 360 min et peut
+    # figer un slot ephemere du parc local. ~3x la duree mesuree d'un gate
+    # notebook (0-1 min) plus la marge d'un clone froid.
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          filter: blob:none
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Gate added notebooks
+        run: |
+          set -uo pipefail
+          BASE="origin/${{ github.base_ref }}"
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "::notice title=Notebook-ids gate::Manual dispatch — nothing to diff."
+            exit 0
+          fi
+
+          # Rename-aware change list (#15106): --name-status -M so a pure
+          # rename is read as R, not as a delete + a fresh add.
+          STATUS=$(git diff --name-status -M "$BASE"...HEAD -- 'MyIA.AI.Notebooks/**/*.ipynb' || true)
+
+          if [ -z "$STATUS" ]; then
+            echo "::notice title=Notebook-ids gate::No notebooks changed — clean."
+            exit 0
+          fi
+
+          # Filtre « introduit par la PR » (#22298, fail-open). Un carnet ne
+          # compte que s'il a ete ecrit par un commit PROPRE a la PR. Le rc de
+          # la substitution est teste explicitement : un organe qui plante
+          # rougit le gate, jamais ne le verte (stdout vide != « propre »).
+          if ! STATUS=$(printf '%s\n' "$STATUS" | python scripts/ci/filter_pr_introduced_notebooks.py --base "$BASE" --main-ref origin/main --head-ref HEAD --stats); then
+            echo "::error title=Notebook-ids gate::filtre PR-introduit en echec -- gate non concluant, stderr ci-dessus"
+            exit 1
+          fi
+
+          if [ -z "$STATUS" ]; then
+            echo "::notice title=Notebook-ids gate::No PR-owned notebook change — clean."
+            exit 0
+          fi
+
+          # Le cliquet propre : tout carnet AJOUTE par la PR porte un
+          # identifiant metadata.coursia.id bien forme.
+          printf '%s\n' "$STATUS" | python scripts/ci/check_new_notebook_ids.py \
+            --base "$BASE" --main-ref origin/main --head-ref HEAD

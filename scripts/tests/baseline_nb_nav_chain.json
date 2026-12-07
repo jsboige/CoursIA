@@ -127,6 +127,11 @@
     },
     {
       "kind": "orphan_entry",
+      "notebook": "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-34-BancRecollementLectures-Python.ipynb",
+      "series": "MyIA.AI.Notebooks/IIT/ICT-Series"
+    },
+    {
+      "kind": "orphan_entry",
       "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-04-Ruine-Lundberg.ipynb",
       "series": "MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat"
     },
@@ -402,11 +407,11 @@
       "notebooks": 20
     },
     {
-      "series": "MyIA.AI.Notebooks/Physique/Integrales",
+      "series": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales",
       "notebooks": 8
     },
     {
-      "series": "MyIA.AI.Notebooks/Physique/Jauge",
+      "series": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Jauge",
       "notebooks": 9
     },
     {

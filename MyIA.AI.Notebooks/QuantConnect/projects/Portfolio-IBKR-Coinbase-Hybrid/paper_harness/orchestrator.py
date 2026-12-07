@@ -71,6 +71,7 @@ class CycleConfig:
     max_weight: float = 0.5
     lookback: int = 21
     band: float = 0.03
+    band_relative: float = 0.0
     min_notional: float = 0.0
     cash_reserve: float = 0.002
     exposure_scale: float = 1.0
@@ -177,7 +178,8 @@ def run_cycle(
     cash = equity - sum(q * prices[s] for s, q in held.items() if q)
     plan = plan_orders(
         weights, held, prices, equity,
-        band=cfg.band, min_notional=cfg.min_notional, cash_reserve=cfg.cash_reserve,
+        band=cfg.band, band_relative=cfg.band_relative,
+        min_notional=cfg.min_notional, cash_reserve=cfg.cash_reserve,
         cash=cash, cash_need=getattr(broker, "worst_cash_need", None),
     )
 

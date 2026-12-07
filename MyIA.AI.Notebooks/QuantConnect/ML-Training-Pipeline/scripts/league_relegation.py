@@ -20,6 +20,14 @@ Le score est le Sharpe des 52 dernières semaines connues à la date de décisio
 décision n'utilise que le passé : la mesure est hors temps par construction.
 
     python league_relegation.py --traces-root <dossier des traces> --json mesure.json
+
+Le mode `--decide` (#30846) applique la règle `releg` à une seule date — par défaut la
+dernière semaine commune des traces — avec la même fonction d'échange que la mesure. Il lit
+l'état du panier (poches détenues et ancienneté en trimestres) et écrit l'état suivant, qui
+sert d'entrée à la décision du trimestre d'après ; sans état, il fait la sélection initiale.
+
+    python league_relegation.py --traces-root <traces> --decide --json etat.json
+    python league_relegation.py --traces-root <traces> --decide --state etat.json \n        --json suivant.json
 """
 
 from __future__ import annotations
@@ -186,6 +194,28 @@ def envelope_breach(column: np.ndarray, t: int, window: int = ENVELOPE_WINDOW,
     return bool(trailing < np.quantile(reference, pct))
 
 
+def releg_swaps(active: list[str], tenure: dict[str, int], scores: dict[str, float],
+                k: int, tenure_min: int) -> list[tuple[str, str]]:
+    """Échanges `(sortante, entrante)` de la règle `releg` à une décision.
+
+    `tenure` porte l'ancienneté en trimestres des poches de `active`, déjà comptée pour la
+    décision courante ; le banc est l'ensemble des poches notées absentes de `tenure`. Les
+    `k` plus faibles relégables (ancienneté >= `tenure_min`) cèdent leur place aux `k`
+    meilleures du banc, appariées dans l'ordre, tant que l'entrante a un score strictement
+    meilleur que la sortante. Égalités de score : ordre de l'identifiant.
+    """
+    bench = [m for m in scores if m not in tenure]
+    relegable = [m for m in active if tenure[m] >= tenure_min]
+    best = sorted(bench, key=lambda m: (-scores[m], m))
+    worst = sorted(relegable, key=lambda m: (scores[m], m))
+    pairs = []
+    for a, b in zip(worst[:k], best[:k]):
+        if scores[b] <= scores[a]:
+            break
+        pairs.append((a, b))
+    return pairs
+
+
 @dataclass
 class Context:
     panel: Panel
@@ -208,6 +238,9 @@ class Run:
     cost: float
     swaps_by_decision: list[int]
     events: list[tuple[str, str, str]]
+    # Une entrée par décision : (poids dérivés juste avant, poids cibles), dans l'ordre de
+    # `panel.ids`. Lu par `league_commission_floor` pour compter les ordres (#30641).
+    rebalances: list[tuple[np.ndarray, np.ndarray]] = field(default_factory=list)
 
 
 def simulate(ctx: Context, rule: str, size: int | None = None, k: int = 2, tenure_min: int = 1,
@@ -235,7 +268,7 @@ def simulate(ctx: Context, rule: str, size: int | None = None, k: int = 2, tenur
         active = sorted(ids, key=lambda m: (-first[m], m))[:size]
     tenure = {m: 0 for m in active}
     weights = np.zeros(len(ids))
-    net, per_decision, events = [], [], []
+    net, per_decision, events, rebalances = [], [], [], []
     turnover = cost_total = 0.0
     last = len(panel.weeks) - 1
     for q, d in enumerate(decisions):
@@ -249,12 +282,8 @@ def simulate(ctx: Context, rule: str, size: int | None = None, k: int = 2, tenur
             relegable = [m for m in active if tenure[m] >= tenure_min]
             best = sorted(bench, key=lambda m: (-sc[m], m))
             if rule == "releg":
-                worst = sorted(relegable, key=lambda m: (sc[m], m))
-                for a, b in zip(worst[:k], best[:k]):
-                    if sc[b] <= sc[a]:
-                        break
-                    outs.append(a)
-                    ins.append(b)
+                pairs = releg_swaps(active, tenure, sc, k, tenure_min)
+                outs, ins = [a for a, _ in pairs], [b for _, b in pairs]
             elif rule == "enveloppe":
                 breached = [m for m in sorted(relegable)
                             if envelope_breach(values[:, col[m]], d)]
@@ -276,6 +305,7 @@ def simulate(ctx: Context, rule: str, size: int | None = None, k: int = 2, tenur
         charge = fee * delta
         turnover += delta / 2.0
         cost_total += charge
+        rebalances.append((weights.copy(), target.copy()))
         weights = target
         stop = decisions[q + 1] if q + 1 < len(decisions) else last
         for t in range(d + 1, stop + 1):
@@ -283,7 +313,8 @@ def simulate(ctx: Context, rule: str, size: int | None = None, k: int = 2, tenur
             gross = float(weights @ r)
             net.append((1.0 - charge) * (1.0 + gross) - 1.0 if t == d + 1 else gross)
             weights = weights * (1.0 + r) / (1.0 + gross)
-    return Run(np.asarray(net), sum(per_decision), turnover, cost_total, per_decision, events)
+    return Run(np.asarray(net), sum(per_decision), turnover, cost_total, per_decision, events,
+               rebalances)
 
 
 def metrics(run: Run) -> dict:
@@ -427,6 +458,80 @@ def measure(returns: dict[str, dict[str, float]], random_draws: int = RANDOM_DRA
     return out
 
 
+def decide(panel: Panel, state: dict | None = None, t: int | None = None,
+           size: int = PRIMARY_M, k: int | None = None, tenure_min: int = 1,
+           formation: int = FORMATION) -> dict:
+    """Décision `releg` à l'indice `t` du panel (par défaut sa dernière semaine).
+
+    `state` est l'état rendu par la décision précédente : `{"week": ..., "holdings":
+    {poche: ancienneté en trimestres}}`. Sans état, sélection initiale : les `size`
+    meilleures au score, ancienneté 0, aucun échange — la première décision de `simulate`.
+    Avec un état, l'ancienneté de chaque poche détenue augmente d'un trimestre, puis
+    `releg_swaps` s'applique ; les entrantes partent à 0. Le résultat est lui-même un état
+    valide pour la décision suivante.
+
+    Fail-closed : poche détenue absente du pool, taille du panier différente de `size`,
+    ancienneté négative, ou état daté d'une semaine qui n'est pas antérieure à la décision
+    (une même décision rejouée compterait deux fois l'ancienneté).
+    """
+    ids = panel.ids
+    if not 0 < size < len(ids):
+        raise ValueError(f"size must be in 1..{len(ids) - 1}, got {size}")
+    k = swaps_for(size) if k is None else k
+    t = len(panel.weeks) - 1 if t is None else t
+    week = panel.weeks[t]
+    sc = scores_at(panel, t, formation)
+    swaps: list[tuple[str, str]] = []
+    if state is None:
+        active = sorted(ids, key=lambda m: (-sc[m], m))[:size]
+        tenure = {m: 0 for m in active}
+    else:
+        holdings = state.get("holdings")
+        if not isinstance(holdings, dict) or not holdings:
+            raise ValueError("state must carry a non-empty 'holdings' mapping")
+        unknown = sorted(m for m in holdings if m not in sc)
+        if unknown:
+            raise ValueError(f"held sleeves outside the pool: {unknown}")
+        if len(holdings) != size:
+            raise ValueError(f"state holds {len(holdings)} sleeves, size is {size}")
+        if any(int(v) < 0 for v in holdings.values()):
+            raise ValueError("tenure must be a non-negative number of quarters")
+        if state.get("week") is not None and str(state["week"]) >= week:
+            raise ValueError(f"state week {state['week']} is not before decision week {week}")
+        active = sorted(holdings)
+        tenure = {m: int(holdings[m]) + 1 for m in active}
+        swaps = releg_swaps(active, tenure, sc, k, tenure_min)
+        for a, b in swaps:
+            active[active.index(a)] = b
+            del tenure[a]
+            tenure[b] = 0
+    return {"week": week, "rule": "releg", "size": size, "k": k, "tenure_min": tenure_min,
+            "initial": state is None,
+            "swaps": [{"out": a, "out_score": sc[a], "in": b, "in_score": sc[b]}
+                      for a, b in swaps],
+            "holdings": {m: tenure[m] for m in sorted(tenure)},
+            "weights": {m: 1.0 / size for m in sorted(tenure)},
+            "scores": dict(sorted(sc.items(), key=lambda kv: (-kv[1], kv[0])))}
+
+
+def decision_report(res: dict, end: str) -> str:
+    held = set(res["holdings"])
+    lines = [f"Décision `releg` du {res['week']} (dernière semaine commune des traces : {end}) ; "
+             f"M = {res['size']}, k = {res['k']}, T = {res['tenure_min']}.", ""]
+    if res["initial"]:
+        lines.append("Sélection initiale, sans échange.")
+    elif not res["swaps"]:
+        lines.append("Aucun échange : aucun challenger ne bat strictement une relégable.")
+    for s in res["swaps"]:
+        lines.append(f"- sort `{s['out']}` (score {s['out_score']:+.2f}), "
+                     f"entre `{s['in']}` (score {s['in_score']:+.2f})")
+    lines += ["", "| Poche | Score | Détenue | Ancienneté |", "|---|---:|---|---:|"]
+    for m, v in res["scores"].items():
+        lines.append(f"| `{m}` | {v:+.2f} | {'oui' if m in held else '-'} | "
+                     f"{res['holdings'][m] if m in held else '-'} |")
+    return "\n".join(lines) + "\n"
+
+
 def _fmt(m: dict) -> str:
     return (f"{m['cagr']:.1%} | {m['sharpe']:.2f} | {m['max_drawdown']:.1%} | "
             f"{m['swaps_per_year']:.1f} | {m['cost_per_year']:.2%}")
@@ -479,10 +584,35 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--json", type=Path, help="écrit la mesure complète en JSON")
     ap.add_argument("--random-draws", type=int, default=RANDOM_DRAWS)
     ap.add_argument("--boot-draws", type=int, default=BOOT_DRAWS)
+    ap.add_argument("--decide", action="store_true",
+                    help="décision releg à une seule date au lieu de la mesure")
+    ap.add_argument("--state", type=Path,
+                    help="état du panier rendu par la décision précédente")
+    ap.add_argument("--week", help="semaine de décision (vendredi ISO) ; défaut : la dernière")
+    ap.add_argument("--size", type=int, default=PRIMARY_M)
+    ap.add_argument("--tenure", type=int, default=1, help="ancienneté minimale T (trimestres)")
     args = ap.parse_args(argv)
     members = [m for m in lc.load_members(args.members)
                if m["role"] == "candidate" and m.get("kind", "qc") == "qc"]
     returns = {m["id"]: lc.member_returns(args.traces_root, m) for m in members}
+    if args.decide:
+        start, end, pool = common_window(returns)
+        panel = build_panel(returns, pool, start, end)
+        try:
+            if args.week is not None and args.week not in panel.weeks:
+                raise ValueError(f"week {args.week} is not a Friday of the panel")
+            t = panel.weeks.index(args.week) if args.week else None
+            state = (json.loads(args.state.read_text(encoding="utf-8"))
+                     if args.state else None)
+            res = decide(panel, state, t, size=args.size, tenure_min=args.tenure)
+        except ValueError as exc:
+            sys.stderr.write(f"error: {exc}\n")
+            return 2
+        sys.stdout.write(decision_report(res, end))
+        if args.json:
+            args.json.write_text(json.dumps(res, indent=1, ensure_ascii=False) + "\n",
+                                 encoding="utf-8")
+        return 0
     res = measure(returns, random_draws=args.random_draws, boot_draws=args.boot_draws)
     sys.stdout.write(report(res))
     if args.json:

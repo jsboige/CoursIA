@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-12-03
+> REFERENCE — vivante — dernière révision 2026-12-05
 
 # Mapping des modèles OpenAI — génération courante (tranche 1, #14755)
 
@@ -17,7 +17,7 @@ La consigne du mainteneur du 26 octobre 2026, suivie dans **#22783**, s'applique
 | **DOCUMENTATION** | Citation historique, tableau pédagogique ou exemple non appelé | Conserver si utile, en indiquant explicitement l'obsolescence et la cible recommandée. Une recommandation de nouvel appel ne doit pas proposer le modèle obsolète. |
 | **SPECIFIQUE** | Modèle de synthèse vocale, transcription ou embeddings | Hors de cette migration de chat : ne pas changer sa cible par analogie de préfixe. |
 
-Le dossier ne décide pas de la classe : `Audio/04-Applications/Audio-04-5-LiveCoding-LLM-Music-Python.ipynb` appelle `chat.completions.create` pour produire du code musical ; ce n'est pas un appel TTS. Inversement, `gpt-4o-mini-tts` ne devient pas un modèle de chat parce que son nom commence par `gpt-4o`. Lire la configuration **et son consommateur** ; un nom seulement imprimé ou une sonde de catalogue `/models` ne prouve pas une exécution de chat. Pour un wrapper, vérifier l'organe source au commit épinglé avant de conclure depuis ses commentaires.
+Le dossier ne décide pas de la classe : `Audio/04-Applications/Audio-04-05-LiveCoding-LLM-Music-Python.ipynb` appelle `chat.completions.create` pour produire du code musical ; ce n'est pas un appel TTS. Inversement, `gpt-4o-mini-tts` ne devient pas un modèle de chat parce que son nom commence par `gpt-4o`. Lire la configuration **et son consommateur** ; un nom seulement imprimé ou une sonde de catalogue `/models` ne prouve pas une exécution de chat. Pour un wrapper, vérifier l'organe source au commit épinglé avant de conclure depuis ses commentaires.
 
 ### Route, alias et repli
 
