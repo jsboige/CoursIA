@@ -505,6 +505,22 @@ def test_blobs_lit_plusieurs_fichiers_en_un_appel_et_rend_none_si_absent(depot):
     assert contenu["absent.txt"] is None
 
 
+def test_blobs_traite_un_gitlink_comme_absent_sans_casser_la_lecture(depot):
+    """Cas mesure au 306e/508 de la classe C (#14238, 05/12).
+
+    Un chemin de sous-module rend l'en-tete ``<sha> submodule`` -- sans taille ni
+    contenu. La lecture le prenait pour un blob et tombait sur ``int("submodule")``,
+    refusant la lecture entiere ; il doit rendre ``None`` et laisser le fichier
+    suivant se lire normalement.
+    """
+    faux = "1" * 40
+    _git(depot, "update-index", "--add", "--cacheinfo", f"160000,{faux},sub")
+    _git(depot, "commit", "-m", "Ajoute une entree de sous-module")
+    contenu = O.blobs(depot, "HEAD", ["sub", "f.txt"])
+    assert contenu["sub"] is None
+    assert contenu["f.txt"].startswith("ligne un\n"), contenu["f.txt"][:40]
+
+
 def test_mesurer_sans_ancres_pr_ne_verse_pas_un_ratio_1_en_superseded(depot):
     """Le cas qui a motive le durcissement : contenu identique, ancres muettes."""
     _git(depot, "checkout", "-b", "feat/meme-contenu", "main~1")
