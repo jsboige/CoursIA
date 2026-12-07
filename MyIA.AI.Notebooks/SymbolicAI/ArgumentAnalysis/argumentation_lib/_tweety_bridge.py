@@ -6,7 +6,7 @@
 # the 2025-Epita-Intelligence-Symbolique project
 # (https://github.com/jsboigeEpita/2025-Epita-Intelligence-Symbolique),
 # Copyright (c) 2025 jsboigeEpita, MIT License.
-# Source commit: a8025f60 (2026-07-02).
+# Source commit: 9805fc4d (2026-12-07, re-vendor #31047 -- supersede a8025f60).
 # Verbatim import rationale: see NOTICE-EPITA at the root of this directory.
 #
 # Verbatim integrity: file content below this header is byte-for-byte identical
@@ -68,33 +68,81 @@ logiques (comme la logique propositionnelle ou la logique du premier ordre).
 L'initialisation se fait via la méthode `initialize_jvm`.
 """
 
-import jpype
-from jpype import java
-import jpype.imports
+from __future__ import annotations
+
+try:
+    import jpype
+    from jpype import java
+    import jpype.imports
+
+    _JPYPE_AVAILABLE = True
+except ImportError:
+    # #1697: jpype is a hard dep of environment.yml and CI installs it, but the
+    # honest-absent contract ("JVM unavailable ⇒ boot degraded, health reports
+    # unhealthy") must hold when it is absent. A bare top-level ``import jpype``
+    # here made the WHOLE logic layer (logic/__init__ → agents → this module)
+    # unimportable in a jpype-less env, so neither the MCP server nor the web API
+    # could boot degraded — the cascade #1677's narrow main.py guard could not
+    # heal. Binding ``jpype`` to None lets the module (and thus the cascade)
+    # import, records the absence honestly, and lets ``initialize_jvm`` raise a
+    # clear "jpype not installed" instead of ``AttributeError``.
+    jpype = None  # type: ignore[assignment]
+    _JPYPE_AVAILABLE = False
 import logging
 import os
 import glob
 import threading
 import asyncio
-from typing import Optional, Dict, List, Tuple, Any
+from typing import TYPE_CHECKING, Optional, Dict, List, Tuple, Any
 
-# Importer les handlers de logique spécifiques
-# Pour éviter les dépendances circulaires, on les importe et on les type-hint comme ça
-from .pl_handler import PLHandler as PropositionalLogicHandler
-from .fol_handler import FOLHandler as FirstOrderLogicHandler
-from .modal_handler import ModalHandler
-from .af_handler import AFHandler as ArgumentationFrameworkHandler
-from .ranking_handler import RankingHandler
-from .bipolar_handler import BipolarHandler
-from .aba_handler import ABAHandler
-from .adf_handler import ADFHandler
-from .aspic_handler import ASPICHandler
-from .belief_revision_handler import BeliefRevisionHandler
-from .probabilistic_handler import ProbabilisticHandler
-from .dialogue_handler import DialogueHandler
-from .tweety_initializer import TweetyInitializer
+# Handlers are imported LOCALLY at their point of use, not at module load: each
+# handler module does a bare top-level ``import jpype``, so importing them
+# eagerly is what dragged the whole logic layer (logic/__init__ → agents → here)
+# into the jpype cascade at boot (#1697). ``from __future__ import annotations``
+# keeps the class-level and property annotations below as strings, so the class
+# NAMES no longer force the import at module load; each property imports its
+# handler class right before instantiating it — which only happens after
+# ``is_jvm_ready()``, i.e. only when jpype IS present. (Same pattern the
+# ``qbf_handler`` property already used.)
+
+# #2536: the same names, for the annotations only. Nothing below imports at
+# runtime, so the handlers stay lazily loaded (#1697).
+if TYPE_CHECKING:
+    from .aba_handler import ABAHandler
+    from .adf_handler import ADFHandler
+    from .af_handler import AFHandler as ArgumentationFrameworkHandler
+    from .aspic_handler import ASPICHandler
+    from .belief_revision_handler import BeliefRevisionHandler
+    from .bipolar_handler import BipolarHandler
+    from .dialogue_handler import DialogueHandler
+    from .fol_handler import FOLHandler as FirstOrderLogicHandler
+    from .modal_handler import ModalHandler
+    from .pl_handler import PLHandler as PropositionalLogicHandler
+    from .probabilistic_handler import ProbabilisticHandler
+    from .ranking_handler import RankingHandler
+    from .tweety_initializer import TweetyInitializer
 
 logger = logging.getLogger(__name__)
+
+
+class _DegradedInitializer:
+    """#1697: stand-in for ``TweetyInitializer`` when jpype is absent.
+
+    Reports ``is_jvm_ready() == False`` and makes ``ensure_*`` a no-op, so a
+    ``TweetyBridge`` constructed in a jpype-less env (honest-absent boot) can
+    still be handed to the services: the handler properties raise the intended
+    ``RuntimeError("La JVM n'est pas démarrée…")`` instead of crashing on a None
+    initializer, and the health dict reads the JVM as down.
+    """
+
+    def __init__(self, *_args: Any, **_kwargs: Any) -> None:
+        pass
+
+    def is_jvm_ready(self) -> bool:
+        return False
+
+    def ensure_jvm_and_components_are_ready(self) -> None:
+        pass
 
 
 class TweetyBridge:
@@ -142,20 +190,30 @@ class TweetyBridge:
         """
         if not hasattr(self, "_initialized"):
             self.jar_directory = jar_directory or self._find_default_jar_dir()
-            self._initializer = TweetyInitializer(self)
-            # L'initialisation de la JVM et des composants est maintenant gérée par une méthode unifiée
-            self._initializer.ensure_jvm_and_components_are_ready()
+            if _JPYPE_AVAILABLE:
+                from .tweety_initializer import TweetyInitializer
+
+                self._initializer = TweetyInitializer(self)
+                # L'initialisation de la JVM et des composants est maintenant gérée par une méthode unifiée
+                self._initializer.ensure_jvm_and_components_are_ready()
+            else:
+                # #1697: jpype absent ⇒ a degraded initializer that reports "JVM
+                # not ready" so downstream property guards raise the honest
+                # RuntimeError rather than crashing on a None initializer. The
+                # bridge OBJECT is still constructible (honest-absent boot), but
+                # no JVM work can be done until jpype is present.
+                self._initializer = _DegradedInitializer()
             # Les handlers ne sont plus initialisés ici pour éviter les erreurs de JVM
             self._initialized = True
 
     def _find_default_jar_dir(self) -> str:
         """
         Trouve le répertoire des JARs par défaut, en supposant une structure de projet standard.
-        Le répertoire 'libs/tweety/native' est recherché depuis le répertoire de ce script.
+        Le répertoire 'libs/tweety' (racine du dépôt) est recherché depuis le répertoire de ce script.
         """
         script_dir = os.path.dirname(__file__)
-        # Le chemin relatif vers le répertoire des JARs natifs
-        # argumentation_analysis/agents/core/logic/ -> argumentation_analysis/libs/tweety/native
+        # Le chemin relatif vers le répertoire des JARs
+        # argumentation_analysis/agents/core/logic/ -> libs/tweety (racine du dépôt, 4 niveaux au-dessus)
         relative_jar_path = os.path.join(script_dir, "../../../..", "libs", "tweety")
         return os.path.normpath(relative_jar_path)
 
@@ -176,6 +234,8 @@ class TweetyBridge:
                 "La JVM n'est pas démarrée. Appelez initialize_jvm() en premier."
             )
         if self._pl_handler is None:
+            from .pl_handler import PLHandler as PropositionalLogicHandler
+
             logger.debug("Chargement paresseux (lazy-loading) du PLHandler.")
             self._pl_handler = PropositionalLogicHandler(self._initializer)
         return self._pl_handler
@@ -188,6 +248,8 @@ class TweetyBridge:
                 "La JVM n'est pas démarrée. Appelez initialize_jvm() en premier."
             )
         if self._af_handler is None:
+            from .af_handler import AFHandler as ArgumentationFrameworkHandler
+
             logger.debug("Chargement paresseux (lazy-loading) du AFHandler.")
             self._af_handler = ArgumentationFrameworkHandler(self._initializer)
         return self._af_handler
@@ -200,6 +262,8 @@ class TweetyBridge:
                 "La JVM n'est pas démarrée. Appelez initialize_jvm() en premier."
             )
         if self._modal_handler is None:
+            from .modal_handler import ModalHandler
+
             logger.debug("Chargement paresseux (lazy-loading) du ModalHandler.")
             self._modal_handler = ModalHandler(self._initializer)
         return self._modal_handler
@@ -217,6 +281,8 @@ class TweetyBridge:
                 "La JVM n'est pas démarrée. Appelez initialize_jvm() en premier."
             )
         if self._fol_handler is None:
+            from .fol_handler import FOLHandler as FirstOrderLogicHandler
+
             logger.debug("Chargement paresseux (lazy-loading) du FOLHandler.")
             self._fol_handler = FirstOrderLogicHandler(self._initializer)
         return self._fol_handler
@@ -230,6 +296,8 @@ class TweetyBridge:
         if not self.initializer.is_jvm_ready():
             raise RuntimeError("JVM not started.")
         if self._ranking_handler is None:
+            from .ranking_handler import RankingHandler
+
             self._ranking_handler = RankingHandler(self._initializer)
         return self._ranking_handler
 
@@ -238,6 +306,8 @@ class TweetyBridge:
         if not self.initializer.is_jvm_ready():
             raise RuntimeError("JVM not started.")
         if self._bipolar_handler is None:
+            from .bipolar_handler import BipolarHandler
+
             self._bipolar_handler = BipolarHandler(self._initializer)
         return self._bipolar_handler
 
@@ -246,6 +316,8 @@ class TweetyBridge:
         if not self.initializer.is_jvm_ready():
             raise RuntimeError("JVM not started.")
         if self._aba_handler is None:
+            from .aba_handler import ABAHandler
+
             self._aba_handler = ABAHandler(self._initializer)
         return self._aba_handler
 
@@ -254,6 +326,8 @@ class TweetyBridge:
         if not self.initializer.is_jvm_ready():
             raise RuntimeError("JVM not started.")
         if self._adf_handler is None:
+            from .adf_handler import ADFHandler
+
             self._adf_handler = ADFHandler(self._initializer)
         return self._adf_handler
 
@@ -262,6 +336,8 @@ class TweetyBridge:
         if not self.initializer.is_jvm_ready():
             raise RuntimeError("JVM not started.")
         if self._aspic_handler is None:
+            from .aspic_handler import ASPICHandler
+
             self._aspic_handler = ASPICHandler(self._initializer)
         return self._aspic_handler
 
@@ -270,6 +346,8 @@ class TweetyBridge:
         if not self.initializer.is_jvm_ready():
             raise RuntimeError("JVM not started.")
         if self._belief_revision_handler is None:
+            from .belief_revision_handler import BeliefRevisionHandler
+
             self._belief_revision_handler = BeliefRevisionHandler(self._initializer)
         return self._belief_revision_handler
 
@@ -278,6 +356,8 @@ class TweetyBridge:
         if not self.initializer.is_jvm_ready():
             raise RuntimeError("JVM not started.")
         if self._probabilistic_handler is None:
+            from .probabilistic_handler import ProbabilisticHandler
+
             self._probabilistic_handler = ProbabilisticHandler(self._initializer)
         return self._probabilistic_handler
 
@@ -286,6 +366,8 @@ class TweetyBridge:
         if not self.initializer.is_jvm_ready():
             raise RuntimeError("JVM not started.")
         if self._dialogue_handler is None:
+            from .dialogue_handler import DialogueHandler
+
             self._dialogue_handler = DialogueHandler(self._initializer)
         return self._dialogue_handler
 
@@ -307,17 +389,16 @@ class TweetyBridge:
     # the original API that agents depend on
     # ============================================================================
 
-    def execute_pl_query(self, belief_set: str, query: str) -> Tuple[bool, str]:
-        """Backward compatibility wrapper for execute_pl_query."""
-        return self.pl_handler.execute_pl_query(belief_set, query)
-
-    def execute_fol_query(self, belief_set: str, query: str) -> Tuple[bool, str]:
-        """Backward compatibility wrapper for execute_fol_query."""
+    def execute_fol_query(
+        self, belief_set: str, query: str
+    ) -> Tuple[Optional[bool], str]:
+        """Backward compatibility wrapper for execute_fol_query. ``None`` means
+        no check ran (#2447)."""
         return self.fol_handler.execute_fol_query(belief_set, query)
 
     def execute_modal_query(
         self, belief_set: str, query: str, logic_type: str = "K"
-    ) -> Tuple[bool, str]:
+    ) -> Tuple[Optional[bool], str]:
         """Backward compatibility wrapper for execute_modal_query.
 
         #1192: the underlying ``ModalHandler.execute_modal_query`` takes only
@@ -326,6 +407,19 @@ class TweetyBridge:
         ``logic_type`` as a third positional arg → ``TypeError`` on every
         modal query. Drop it here rather than adding an unused parameter to
         the handler (anti-pendule: subtract the mismatch).
+
+        #1634: the verdict is TRI-state. ``FUNC_ERROR`` (the parser refused the
+        belief set, the reasoner crashed) is *not* a negative answer, and this
+        wrapper used to return ``False`` for it — making "Tweety could not read
+        this" indistinguishable from "the query does not follow", always toward
+        the negative. Measured: a REJECTED query and an unparsable belief set
+        both came back ``False``.
+
+        Nothing downstream needed to be added to consume the third state — it
+        was already written and simply never fed. ``_invoke_modal_logic``
+        computes ``modal_status = "decided" if accepted in (True, False) else
+        "unverified"``, so its ``"unverified"`` branch was unreachable on this
+        lane; the state writer already passes ``valid`` through unflattened.
         """
         _ = logic_type  # accepted for API compatibility; handler is reasoner-global
         result_str = self.modal_handler.execute_modal_query(belief_set, query)
@@ -335,18 +429,28 @@ class TweetyBridge:
                 return True, result_str
             if "REJECTED" in result_str:
                 return False, result_str
-            return False, result_str  # FUNC_ERROR or unexpected
+            # FUNC_ERROR or unexpected → no verdict (#1634). Not ``False``:
+            # the answer to "did it fail?" is not the other boolean.
+            return None, result_str
+        if result_str is None:
+            return None, "FUNC_ERROR: modal handler returned no result"
         return bool(result_str), str(result_str)
 
     def check_consistency(
         self, belief_set: str, logic_type: str = "propositional"
-    ) -> Tuple[bool, str]:
+    ) -> Tuple[Optional[bool], str]:
         """Backward compatibility wrapper for check_consistency.
 
         #1192: ``ModalHandler`` exposes ``is_modal_kb_consistent`` (not
         ``check_consistency``); the previous dispatch raised
         ``AttributeError`` for K/T/S4/S5. Route modal consistency to the
         existing method.
+
+        #1634: the return type is tri-state — ``FOLHandler.check_consistency``
+        already answers ``(None, "Degraded: …")`` when the reasoner is absent or
+        the belief set will not parse. The annotation said ``bool`` and lied
+        about it, which is how callers ended up wrapping the result in
+        ``bool()``.
         """
         if logic_type == "propositional":
             return self.pl_handler.check_consistency(belief_set)
@@ -355,7 +459,11 @@ class TweetyBridge:
         elif logic_type in ["K", "T", "S4", "S5"]:
             return self.modal_handler.is_modal_kb_consistent(belief_set)
         else:
-            return False, f"Unknown logic type: {logic_type}"
+            # #1634: an unroutable logic type means nothing was checked. Three
+            # call sites in logic_agent_plugin already call the old ``False``
+            # here "a fabricated (False, 'Unknown logic type: …')" and guard
+            # against reaching it; stop fabricating at the source.
+            return None, f"Unknown logic type: {logic_type}"
 
     def check_consistency_detailed(
         self, belief_set: str, logic_type: str = "propositional"
@@ -395,6 +503,8 @@ class TweetyBridge:
 
     async def wait_for_jvm(self, timeout: int = 30) -> None:
         """Attend de manière asynchrone que la JVM soit prête."""
+        from .tweety_initializer import TweetyInitializer
+
         if TweetyInitializer.is_jvm_ready():
             return
 
@@ -445,6 +555,13 @@ class TweetyBridge:
         Démarre la JVM avec les JARs du répertoire spécifié.
         Cette méthode est bloquante et peut prendre du temps.
         """
+        if jpype is None:  # #1697: honest-absent, not a masked AttributeError
+            raise RuntimeError(
+                "jpype is not installed — the JVM cannot be started (#1697). "
+                "Deployed boot: render a degraded/unhealthy state, do not crash."
+            )
+        from .tweety_initializer import TweetyInitializer
+
         with self._lock:  # Utilise un verrou pour éviter le démarrage concurrent de la JVM
             if TweetyInitializer.is_jvm_ready():
                 logger.warning(
@@ -490,6 +607,8 @@ class TweetyBridge:
 
     def shutdown_jvm(self):
         """Arrête la JVM si elle est en cours d'exécution."""
+        from .tweety_initializer import TweetyInitializer
+
         with self._lock:
             if TweetyInitializer.is_jvm_ready():
                 # shutdown_jvm est maintenant géré de manière centralisée
@@ -502,9 +621,13 @@ class TweetyBridge:
     def validate_pl_formula(self, formula: str) -> bool:
         """Valide la syntaxe d'une formule de logique propositionnelle en tentant de la parser."""
         try:
-            # La validation se fait en tentant un parsing. Si ça ne lève pas d'erreur, c'est valide.
-            self.pl_handler.parse_pl_formula(formula)
-            return True
+            # #1773 constat 3 : ``parse_pl_formula`` signale l'échec de deux
+            # façons — ``raise ValueError`` (parse Java levé) et ``return None``
+            # (rejet sanitizer / entrée non exploitable). Ne tester que
+            # l'exception transformait tout ``None`` en verdict ``True`` :
+            # le validateur était toujours-vrai sur la moitié des chemins.
+            parsed = self.pl_handler.parse_pl_formula(formula)
+            return parsed is not None
         except ValueError:
             return False
 

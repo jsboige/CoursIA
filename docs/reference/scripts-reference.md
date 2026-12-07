@@ -67,6 +67,7 @@ pas `0`.
 |--------|-------|
 | `wsl_papermill.py` | **Papermill INSIDE WSL** pour kernels GameTheory/Lean Python (`execute` / `batch` / `check-env`) — cf [.claude/rules/wsl-kernels.md](../../.claude/rules/wsl-kernels.md) |
 | `batch_reexecute.py` | Re-exécution Papermill en lot |
+| `check_sudoku02_domain_cases.py` | Rejoue les 13 cas de domaine du carnet `Sudoku-02-DancingLinks-Python.ipynb` (forme, domaine 1..9, conflits, matrices NumPy `int8`/`uint8`/`int64`) et **mesure** le débordement d’index que la conversion `int(cell_value)` évite (indice de colonne de bloc = 323, au-delà des domaines `int8` et `uint8`). Rend les cas rejouables par n’importe qui ; `1` si un cas échoue, `2` si le carnet ou NumPy sont illisibles (fail-CLOSED) |
 | `kernel_gateway_service.py` | Pré-vol puis démarrage d'un notebook annoté en mode officiel `notebook-http`; sonde optionnelle d'une route enregistrée via OpenAPI et requête HTTP réelle sur loopback |
 | `dotnet_executor.py`, `exec_dotnet_persist.py`, `exec_single_cell.py` | Exécution .NET Interactive : moteur cell-by-cell canonique (`dotnet_executor.py`), wrapper CLI historique (`exec_dotnet_persist.py`) et exécution ciblée |
 | `execute_qcpy_docker.py`, `qc_quantbook_execute.py` | Exécution QuantConnect (Quantbooks via Docker/QC Cloud) |
