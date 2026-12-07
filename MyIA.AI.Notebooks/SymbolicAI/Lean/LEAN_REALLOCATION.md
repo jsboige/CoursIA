@@ -102,8 +102,8 @@ entrants** (fichiers de `main` qui citent le carnet, hors catalogue généré et
 
 | Carnet | Classe | Destination | Motif | Lac | Liens entrants | PRs bloquantes |
 |---|---|---|---|---|---|---|
-| `Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/` | le groupe de Galois devient calculable ; sujet : le lake `galois_lean` par ses énoncés — compagnon formel natif | `galois_lean` | 1 | — |
-| `Galois/GALOIS-01-Probleme-Inverse-M23-Python.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/` | le groupe de Galois devient calculable ; sujet : Le problème inverse de Galois — M₂₃ refermé le 9 août 2026 | `galois_lean, grothendieck_lean` | 18 | #29192 |
+| `Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/` | le groupe de Galois devient calculable ; sujet : le lake `galois_lean` par ses énoncés — compagnon formel natif | `galois_lean` | 1 | — |
+| `Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/` | le groupe de Galois devient calculable ; sujet : Le problème inverse de Galois — M₂₃ refermé le 9 août 2026 | `galois_lean, grothendieck_lean` | 18 | #29192 |
 
 ### `Grothendieck` — 9 carnets
 
