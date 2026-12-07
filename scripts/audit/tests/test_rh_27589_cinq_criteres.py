@@ -91,59 +91,103 @@ def test_un_repertoire_hors_depot_est_un_incident_entree():
     assert code == 2
 
 
+# Table FIGEE de ce que l'ancien motif (avant l'alerte CodeQL) reconnaissait.
+#
+# L'ancien motif n'est PLUS compile dans le depot : il portait l'ambiguite du
+# blanc PARTAGE (le `\s*` de l'attribut precedait le `\s+` du groupe dans la
+# meme iteration, et le groupe repete rendait l'analyse exponentielle). C'est
+# cette ambiguite que l'alerte `py/redos` (alerte 166 du 07/12) designait, et
+# c'est elle que le correctif du motif de production a supprimee.
+#
+# Le verdict de l'ancien motif est donc une DONNEE, figee ici : il a ete
+# calcule UNE FOIS le 07/12 par un outil HORS DEPOT, avec la verification que
+# ce verdict ne depend ni du prefixe (du blanc seul) ni du nom capture (repris
+# tel quel). Le test differentiel garde ainsi sa force, sans que le depot
+# porte le motif vulnerable.
+#
+# cle    : (attribut, modificateur)
+# valeur : les separateurs pour lesquels l'ancien motif reconnaissait la
+#          declaration `axiom <nom>`.
+RECONNU_PAR_L_ANCIEN = {
+    ('', ''): ('', '  ', '\t', ' \t'),
+    ('', 'private '): ('', '  ', '\t', ' \t'),
+    ('', 'protected '): ('', '  ', '\t', ' \t'),
+    ('', 'noncomputable '): ('', '  ', '\t', ' \t'),
+    ('', 'partial '): ('', '  ', '\t', ' \t'),
+    ('', 'unsafe '): ('', '  ', '\t', ' \t'),
+    ('@[simp] ', ''): ('', '  ', '\t', ' \t'),
+    ('@[simp] ', 'private '): ('', '  ', '\t', ' \t'),
+    ('@[simp] ', 'protected '): ('', '  ', '\t', ' \t'),
+    ('@[simp] ', 'noncomputable '): ('', '  ', '\t', ' \t'),
+    ('@[simp] ', 'partial '): ('', '  ', '\t', ' \t'),
+    ('@[simp] ', 'unsafe '): ('', '  ', '\t', ' \t'),
+    ('@[simp]', ''): ('  ', '\t', ' \t'),
+    ('@[simp]  ', ''): ('', '  ', '\t', ' \t'),
+    ('@[simp]  ', 'private '): ('', '  ', '\t', ' \t'),
+    ('@[simp]  ', 'protected '): ('', '  ', '\t', ' \t'),
+    ('@[simp]  ', 'noncomputable '): ('', '  ', '\t', ' \t'),
+    ('@[simp]  ', 'partial '): ('', '  ', '\t', ' \t'),
+    ('@[simp]  ', 'unsafe '): ('', '  ', '\t', ' \t'),
+    ('@[nolint foo] ', ''): ('', '  ', '\t', ' \t'),
+    ('@[nolint foo] ', 'private '): ('', '  ', '\t', ' \t'),
+    ('@[nolint foo] ', 'protected '): ('', '  ', '\t', ' \t'),
+    ('@[nolint foo] ', 'noncomputable '): ('', '  ', '\t', ' \t'),
+    ('@[nolint foo] ', 'partial '): ('', '  ', '\t', ' \t'),
+    ('@[nolint foo] ', 'unsafe '): ('', '  ', '\t', ' \t'),
+    ('@[simp]\t', ''): ('', '  ', '\t', ' \t'),
+    ('@[simp]\t', 'private '): ('', '  ', '\t', ' \t'),
+    ('@[simp]\t', 'protected '): ('', '  ', '\t', ' \t'),
+    ('@[simp]\t', 'noncomputable '): ('', '  ', '\t', ' \t'),
+    ('@[simp]\t', 'partial '): ('', '  ', '\t', ' \t'),
+    ('@[simp]\t', 'unsafe '): ('', '  ', '\t', ' \t'),
+}
+
+
 def test_le_motif_neperd_aucune_declaration_de_l_ancien_motif():
     """Le correctif de #31018 ne doit rien PERDRE.
 
-    L'ancien motif (avant l'alerte CodeQL) et le nouveau sont compares sur
-    une grille d'attributs, de modificateurs et de separateurs. Le nouveau
-    ne perd **aucune** declaration que l'ancien reconnaissait, et il en
-    reconnait une de plus : l'attribut colle au mot `axiom` sans blanc,
-    que l'ancien refusait par accident de l'ambiguite du blanc partage.
+    Le nouveau motif est compare au verdict FIGE de l'ancien (la table
+    ci-dessus) sur une grille d'attributs, de modificateurs et de
+    separateurs. Le nouveau ne perd **aucune** declaration que l'ancien
+    reconnaissait, et il rend le meme nom.
 
-    L'ancien motif est ici ecrit dans une forme SANS backtracking
-    exponentiel. Ce n'est pas le motif historique qui est designe par
-    l'alerte `py/redos` (alerte 166 du 07/12), c'est l'ambiguite du blanc
-    PARTAGE : dans la forme historique, le `\\s*` de l'attribut precedait le
-    `\\s+` du groupe dans la meme iteration, et le groupe repete rendait
-    l'analyse exponentielle. Le blanc qui suit l'attribut est ici porte par
-    le seul `\\s+` commun au groupe ; la langue reconnue est INCHANGEE (la
-    forme historique exigeait de toute facon au moins un blanc apres
-    l'attribut, son `\\s*` etant suivi d'un `\\s+` qui en reprenait au moins
-    un), et la propriete qui distingue l'ancien motif du nouveau -- le
-    refus de l'attribut colle -- est verifiee explicitement plus bas.
+    Le nouveau en reconnait **plus** : l'attribut colle au token qui suit
+    (`@[simp]axiom foo`, `@[simp]private axiom foo`), que l'ancien refusait
+    par accident de l'ambiguite du blanc partage. Toute forme gagnee doit
+    etre de cette sorte : la seule divergence attendue est VERIFIEE, pas
+    supposee.
     """
-    ancien = re.compile(
-        r"\s*(?:(?:@\[[^\]]*\]|private|protected|noncomputable|partial|unsafe)\s+)*"
-        r"axiom\s+([A-Za-z0-9_.]+)"
-    )
-    attributs = ("", "@[simp] ", "@[simp]", "@[simp]  ", "@[nolint foo] ", "@[a][b] ")
-    modificateurs = ("", "private ", "protected ", "noncomputable ", "partial ", "unsafe ")
-    separateurs = ("", "  ", "\t")
+    attributs = ("", "@[simp] ", "@[simp]", "@[simp]  ", "@[nolint foo] ",
+                 "@[a][b] ", "@[a][b]", "@[simp]\t")
+    modificateurs = ("", "private ", "protected ", "noncomputable ",
+                     "partial ", "unsafe ")
+    separateurs = ("", "  ", "\t", " \t")
+    prefixes = ("", "  ", "\t", " \t")
     noms = ("foo", "foo.bar", "Foo_1")
-    perdus = []
+    gagnes = []
     for attribut, modificateur, separateur, nom in itertools.product(
         attributs, modificateurs, separateurs, noms
     ):
-        for prefixe in ("", "  ", "\t"):
+        for prefixe in prefixes:
             ligne = f"{prefixe}{attribut}{modificateur}{separateur}axiom {nom}"
-            avant = ancien.match(ligne)
+            reconnu_ancien = separateur in RECONNU_PAR_L_ANCIEN.get(
+                (attribut, modificateur), ()
+            )
             apres = module.RE_AXIOME.match(ligne)
-            nom_avant = avant.group(1) if avant else None
-            nom_apres = apres.group(1) if apres else None
-            assert nom_apres is not None or nom_avant is None, ligne
-            if nom_avant is not None:
-                assert nom_apres == nom_avant, ligne
-            if nom_avant is None and nom_apres is not None:
-                perdus.append(ligne)
-    # La seule forme gagnee est l'attribut COLLE au token qui suit
-    # (aucun blanc entre `]` et le token).
-    assert all(re.search(r"\][^\s]", ligne) for ligne in perdus), perdus
-    # La forme SANS backtracking reste bien l'ancien motif et pas un
-    # motif plus permissif : elle refuse la forme collee, elle accepte
-    # la forme espacee, et elle reconnait le nom declare.
-    assert ancien.match("@[simp]axiom foo") is None
-    assert ancien.match("@[simp] axiom foo").group(1) == "foo"
-    assert ancien.match("  private axiom bar").group(1) == "bar"
+            if reconnu_ancien:
+                # L'ancien reconnaissait : le nouveau doit aussi, et le meme nom.
+                assert apres is not None, ligne
+                assert apres.group(1) == nom, ligne
+            elif apres is not None:
+                gagnes.append(ligne)
+    # Toute forme gagnee est l'attribut COLLE au token qui suit (aucun blanc
+    # entre `]` et le token) : la seule divergence mesuree.
+    assert all(re.search(r"\][^\s]", ligne) for ligne in gagnes), gagnes
+    # La divergence existe bien, et elle porte sur la forme collee.
+    assert module.axiome_de("@[simp]axiom foo") == "foo"
+    assert module.axiome_de("@[simp]private axiom foo") == "foo"
+    # La forme espacee, elle, etait deja reconnue par l'ancien.
+    assert module.axiome_de("@[simp] axiom foo") == "foo"
 
 
 def test_chaque_source_archivee_declare_son_empreinte():
