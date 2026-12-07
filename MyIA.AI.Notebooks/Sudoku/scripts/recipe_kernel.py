@@ -20,8 +20,8 @@ Trois principes.
    (``RecipeError``), jamais interprete par voisinage.
 3. **Le noyau ne juge pas la correction d'une recette, il l'execute.** La
    correction se mesure ailleurs : contre la solution unique d'une grille
-   (``audit_recipe``) ou contre l'organe ``inference_trace.InferenceSolver``,
-   que les tests croisent sans modifier la serie Sudoku.
+   (``audit_recipe``) ou contre l'organe ``inference_trace.InferenceSolver``
+   de la meme serie, que les tests croisent sans le modifier.
 
 Ce que le module ne fait pas (declare, et verifie par les tests)
 ---------------------------------------------------------------
