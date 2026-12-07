@@ -94,8 +94,10 @@ TARGET_FAMILY = "image"
 
 
 def git(*args: str) -> subprocess.CompletedProcess:
+    # `core.quotePath=false` (#28809) : le drapeau est ici pour toute la
+    # famille d'appels, y compris ceux qui emettent des chemins.
     return subprocess.run(
-        ["git", *args],
+        ["git", "-c", "core.quotePath=false", *args],
         cwd=REPO_ROOT,
         capture_output=True,
         text=True,

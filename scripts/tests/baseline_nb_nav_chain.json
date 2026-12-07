@@ -87,8 +87,8 @@
     },
     {
       "kind": "orphan_entry",
-      "notebook": "MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-1-OpenAI-DALL-E-3_en.ipynb",
-      "series": "MyIA.AI.Notebooks/GenAI/Image/01-Foundation"
+      "notebook": "MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-1-Generation-Image-Texte-API_en.ipynb",
+      "series": "MyIA.AI.Notebooks/GenAI/Image"
     },
     {
       "kind": "orphan_entry",
@@ -124,6 +124,11 @@
       "kind": "orphan_entry",
       "notebook": "MyIA.AI.Notebooks/GenAI/SemanticKernel/Workbook-Template.ipynb",
       "series": "MyIA.AI.Notebooks/GenAI/SemanticKernel"
+    },
+    {
+      "kind": "orphan_entry",
+      "notebook": "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-34-BancRecollementLectures-Python.ipynb",
+      "series": "MyIA.AI.Notebooks/IIT/ICT-Series"
     },
     {
       "kind": "orphan_entry",
@@ -402,11 +407,11 @@
       "notebooks": 20
     },
     {
-      "series": "MyIA.AI.Notebooks/Physique/Integrales",
+      "series": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales",
       "notebooks": 8
     },
     {
-      "series": "MyIA.AI.Notebooks/Physique/Jauge",
+      "series": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Jauge",
       "notebooks": 9
     },
     {

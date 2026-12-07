@@ -1,0 +1,9 @@
+date: '2026-12-06'
+by: myia-po-2023:CoursIA-2
+python_sha: f8fe91c2c6bad39bcbf655bca54fb6a1fda645aa
+csharp_sha: 56888e15df5167471ad5b872b23492a8fae72345
+content_python_sha: 43dea8b2bdaf0fe39b36e32e05a38cdf1e35f736680cd562f047222ec5613154
+content_csharp_sha: 1d939571dd94af8a983ccdfb7d012833e45d0a0250ca8fbd4cc60c50f5a92ad6
+reason: Terminaison du renommage 20->15g / 21->16l (titres H1, navigation, cross-refs,
+  metadata notes) -- parite re-verifiee apres re-exec markdown.
+audit_kind: manual

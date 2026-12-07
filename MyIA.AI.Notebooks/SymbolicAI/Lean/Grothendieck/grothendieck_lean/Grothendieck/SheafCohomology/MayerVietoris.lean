@@ -141,7 +141,8 @@ Théorèmes ponts reliant la suite exacte longue de Mayer-Vietoris
 
 /-- Théorème pont : la suite de Mayer-Vietoris est exacte. Pour un
     carré de Mayer-Vietoris S et un faisceau abélien F, la suite de
-    groupes de cohomologie est exacte en toute position. -/
+    groupes de cohomologie est exacte en toute position.
+    *Correspondance Stacks* — couvert : `MayerVietoris/LongExactSequence.lean:140` (`add_to_stacks 01EB "successive windows"` → `MayerVietorisSquare.sequence_exact`). C'est le **meme** enonce Mathlib : Stacks y attache la tag 01EB (« successive windows »). Stacks ecrit aussi l'exactitude du **segment initial** (`:87`, `mayerVietorisInitialSequence_exact`, tag 01EB "initial segment"). Ce que notre version ajoute : le pont nomme, la suite longue explicitée en six termes, et le jumeau EN. -/
 theorem mv_sequence_exact
     (S : J.MayerVietorisSquare) (F : Sheaf J AddCommGrpCat.{v})
     (n₀ n₁ : ℕ) (h : n₀ + 1 = n₁) :
@@ -149,7 +150,8 @@ theorem mv_sequence_exact
   S.sequence_exact F n₀ n₁ h
 
 /-- Théorème pont : l'homomorphisme de connexion composé avec la
-    somme des restrictions est nul : δ >> toBiprod = 0. -/
+    somme des restrictions est nul : δ >> toBiprod = 0.
+    *Correspondance Stacks* — couvert : `MayerVietoris/ColimitDescent.lean:465` (`δ_toBiprod`, via `w₂` :464). Stacks utilise le **meme** champ `S.δ_toBiprod` (`w₂` :464) pour etablir l'exactitude de la suite apres colimite. Notre version le nomme et le declare. -/
 theorem mv_delta_toBiprod_eq_zero
     (S : J.MayerVietorisSquare) (F : Sheaf J AddCommGrpCat.{v})
     (n₀ n₁ : ℕ) (h : n₀ + 1 = n₁) :
@@ -157,7 +159,8 @@ theorem mv_delta_toBiprod_eq_zero
   S.δ_toBiprod F n₀ n₁ h
 
 /-- Théorème pont : la différence des restrictions composée avec
-    l'homomorphisme de connexion est nulle : fromBiprod >> δ = 0. -/
+    l'homomorphisme de connexion est nulle : fromBiprod >> δ = 0.
+    *Correspondance Stacks* — couvert : `MayerVietoris/ColimitDescent.lean:463` (`fromBiprod_δ`, via `w₁` :462). idem, meme champ `S.fromBiprod_δ` (`w₁` :462). -/
 theorem mv_fromBiprod_delta_eq_zero
     (S : J.MayerVietorisSquare) (F : Sheaf J AddCommGrpCat.{v})
     (n₀ n₁ : ℕ) (h : n₀ + 1 = n₁) :
@@ -193,7 +196,8 @@ même exécution Lean.
 -/
 
 /-- Bridge : la somme des restrictions H^n(X₄) → H^n(X₂) ⊞ H^n(X₃).
-    β-équivalent au field `S.toBiprod F n`. -/
+    β-équivalent au field `S.toBiprod F n`.
+    *Correspondance Stacks* — couvert : `MayerVietoris/LongExactSequence.lean:101` (`S.toBiprod`) ; `MayerVietoris/ColimitDescent.lean:205` (`mono_toBiprod_zero`). Stacks manipule litteralement `S.toBiprod F n`, et en tire l'injectivite de l'application de tete (`Mono (S.toBiprod F 0)` ; `mono_toBiprod_zero` :205). Notre version ajoute le pont. -/
 noncomputable def mv_toBiprod_field
     (S : J.MayerVietorisSquare) (F : Sheaf J AddCommGrpCat.{v})
     (n : ℕ) :
@@ -201,7 +205,8 @@ noncomputable def mv_toBiprod_field
   S.toBiprod F n
 
 /-- Bridge : la différence des restrictions H^n(X₂) ⊞ H^n(X₃) → H^n(X₁).
-    β-équivalent au field `S.fromBiprod F n`. -/
+    β-équivalent au field `S.fromBiprod F n`.
+    *Correspondance Stacks* — couvert : `MayerVietoris/ColimitDescent.lean:330` (`fromBiprodNat`). Stacks manipule litteralement `S.fromBiprod F n`, et sa naturalite dans le carre (`fromBiprodNat` :330). Notre version ajoute le pont. -/
 noncomputable def mv_fromBiprod_field
     (S : J.MayerVietorisSquare) (F : Sheaf J AddCommGrpCat.{v})
     (n : ℕ) :
@@ -209,7 +214,8 @@ noncomputable def mv_fromBiprod_field
   S.fromBiprod F n
 
 /-- Bridge : l'homomorphisme de connexion H^{n₀}(X₁) → H^{n₁}(X₄).
-    β-équivalent au field `S.δ F n₀ n₁ h`. -/
+    β-équivalent au field `S.δ F n₀ n₁ h`.
+    *Correspondance Stacks* — couvert : `MayerVietoris/LongExactSequence.lean:130` (`S.δ`). Stacks utilise litteralement `S.δ F n₀ n₁ h`. Notre version ajoute le pont. -/
 noncomputable def mv_delta_field
     (S : J.MayerVietorisSquare) (F : Sheaf J AddCommGrpCat.{v})
     (n₀ n₁ : ℕ) (h : n₀ + 1 = n₁) :
@@ -217,7 +223,8 @@ noncomputable def mv_delta_field
   S.δ F n₀ n₁ h
 
 /-- Bridge : la suite exacte longue de Mayer-Vietoris (ComposableArrows
-    AddCommGrpCat.{w} 5). β-équivalent à `S.sequence F n₀ n₁ h`. -/
+    AddCommGrpCat.{w} 5). β-équivalent à `S.sequence F n₀ n₁ h`.
+    *Correspondance Stacks* — couvert : `MayerVietoris/LongExactSequence.lean:82` (`S.sequence F 0 1 rfl`) ; `:110` (`S.sequence_exact`). Stacks ecrit le segment initial de la suite longue via `S.sequence F 0 1 rfl` (:82) et en donne l'exactitude par `S.sequence_exact` (:110). Notre version ajoute le pont. -/
 noncomputable def mv_sequence_field
     (S : J.MayerVietorisSquare) (F : Sheaf J AddCommGrpCat.{v})
     (n₀ n₁ : ℕ) (h : n₀ + 1 = n₁) :
@@ -225,7 +232,8 @@ noncomputable def mv_sequence_field
   S.sequence F n₀ n₁ h
 
 /-- Bridge : la composition toBiprod >> fromBiprod est nulle.
-    β-équivalent au lemma `S.toBiprod_fromBiprod F n`. -/
+    β-équivalent au lemma `S.toBiprod_fromBiprod F n`.
+    *Correspondance Stacks* — couvert : `MayerVietoris/ColimitDescent.lean:461` (`toBiprod_fromBiprod`, via `w₀` :460). Meme champ Mathlib ; Stacks s'en sert pour l'exactitude apres colimite (`w₀` :460). -/
 theorem mv_toBiprod_fromBiprod_field
     (S : J.MayerVietorisSquare) (F : Sheaf J AddCommGrpCat.{v})
     (n : ℕ) :

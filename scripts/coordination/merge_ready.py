@@ -273,6 +273,12 @@ import merge_ready_perimeter as perimeter  # noqa: E402
 # son nom DECLARE : sans resolution, elle ne verrait plus aucune jambe et
 # ne retiendrait plus rien. Resolution importee, jamais recopiee.
 from matrix_legs import leg_matches  # noqa: E402
+# #30734 : la lecture d'une mort de SESSION pytest-xdist dans le log d'un job
+# est celle du classifieur du depot (`scripts/ci/classify_job_deaths.py`) :
+# ses signatures et son garde-fou (aucun test nomme) sont importes, jamais
+# recopies -- deux listes de signatures divergeraient en silence, et c'est
+# la classe entiere qui redeviendrait invisible a l'un des deux organes.
+import classify_job_deaths as job_deaths  # noqa: E402
 
 REPO = "jsboige/CoursIA"
 COORDINATOR_USER = "myia-ai-01"
@@ -547,18 +553,47 @@ PR_DEADLINE_S = 1200.0
 
 #: Plafond du TEMPS CUMULE perdu en timeouts dans UNE passe (s).
 #: Apres une echeance complete de PR perdue en timeout, la passe entre en
-#: mode degrade. Les evaluations suivantes utilisent l'echeance courte
-#: `PR_EVALUATION_FLOOR_S`, ce qui borne le cout avant l'arret de passe.
+#: mode degrade. Les evaluations suivantes recoivent l'echeance degradee
+#: (`PR_DEADLINE_DEGRADED_S`), tiree de la mesure.
 PASS_TIMEOUT_BUDGET_S = 600.0
+
+#: Duree d'evaluation d'une PR en mode degrade : le seuil tire de la MESURE.
+#:
+#: Mesure (dispatch c0259, #30525) : une evaluation qui aboutit a une fusion
+#: coute **117 s (p10) / 186 s (mediane) / 372 s (p90)** sur 2 118 fusions
+#: depuis le 10/11. L'echeance degradee doit laisser passer les evaluations
+#: TYPIQUES : on retient le **p75** (~275 s). En deca, on ne laisse passer
+#: que le quart le plus rapide ; au-dela, on laisse trainer la queue.
+#:
+#: Le defaut mesure (2026-12-04) : l'echeance degradee effective etait de
+#: **20 s** (`min(20.0, PASS_BUDGET_S / 20)`), soit SOUS la mediane (186 s).
+#: Aucune evaluation ne pouvait donc aboutir : 38 PRs approuvees ont expire
+#: tour a tour, a 20 s chacune, entre 22:36Z et 23:48Z. Le mode degrade
+#: etait devenu un MUR, pas une economie.
+#:
+#: C'est un seuil de REFERENCE mesure, pas une convention : la valeur
+#: retenue est bornee par le `--pr-deadline-degraded-s` de l'exploitant et
+#: par le budget de passe. La borne haute de 20 s disparait : elle n'etait
+#: mesure par rien.
+PR_EVALUATION_FLOOR_S = 275.0
 
 #: Echeance d'evaluation d'UNE PR en MODE DEGRADE (s).
 #: Une PR expiree reste saisie, jamais rougie, et sera retentee au cycle suivant.
-PR_DEADLINE_DEGRADED_S = 120.0
+#:
+#: Elle vaut le seuil MESURE (`PR_EVALUATION_FLOOR_S`) : 120 s etait sous la
+#: mediane (186 s), donc sous le seuil d'aboutissement d'une evaluation
+#: typique. Mesure du 2026-12-04 : 38 PRs approuvees ont recu l'echeance
+#: degradee et ont toutes expire -- le mode degrade ne laissait passer
+#: aucune fusion.
+PR_DEADLINE_DEGRADED_S = PR_EVALUATION_FLOOR_S
 
-#: Nombre minimal d'evaluations vise par passe meme si les PRs expirent.
+#: Nombre d'evaluations que visait l'ANCIEN plancher degrade (20 s).
+#:
+#: Il ne commande plus rien : le nombre d'evaluations vise par passe DECOULE
+#: de l'echeance mesuree (`PR_EVALUATION_FLOOR_S`). Il reste comme la
+#: reference du defaut mesure -- 20 evaluations a 20 s n'aboutissaient
+#: aucune (38 PRs approuvees ont expire a la suite).
 MIN_EVALUATIONS_PER_PASS = 20
-#: Duree maximale de l'evaluation d'une PR en mode degrade.
-PR_EVALUATION_FLOOR_S = min(20.0, PASS_BUDGET_S / MIN_EVALUATIONS_PER_PASS)
 
 #: rc d'un delai depasse -- convention `timeout(1)` (124).
 TIMEOUT_RC = 124
@@ -975,6 +1010,170 @@ def write_pass_cursor(journal_path: Path, after: int | None) -> None:
         chemin.write_text(json.dumps({"after": int(after)}), encoding="utf-8")
     except (OSError, TypeError, ValueError):
         pass
+
+
+#: Fenetre de temps (s) sur laquelle une expiration reste retenue pour le
+#: report en fin d'ordre (#30525, review du 05/12).
+#:
+#: La fenetre est une DUREE, pas un nombre de lignes : une passe ecrit une
+#: ligne par PR du pool, donc les lignes `timeout` d'une passe peuvent se
+#: trouver a plus de 50 lignes de la fin. Sur le journal de production
+#: (187 Mo, 05/12), les 300 dernieres lignes portaient 31 expirations --
+#: les 50 dernieres, ZERO.
+PASS_DEFERRED_WINDOW_S = 7200.0
+
+#: Taille du bloc lu EN ARRIERE (`seek`) pour trouver la queue du journal.
+#:
+#: Le journal de production fait 187 Mo : le lire entierement coute 3,0 s et
+#: 1,6 Gio de pic par passe, pour une poignee de lignes utiles.
+JOURNAL_TAIL_BLOCK_BYTES = 1024 * 1024
+
+
+def _ts_de_ligne(ligne: str) -> float | None:
+    """L'horodatage d'une ligne de journal, en secondes UTC (`None` sinon)."""
+    try:
+        row = json.loads(ligne)
+    except ValueError:
+        return None
+    ts = row.get("ts") if isinstance(row, dict) else None
+    if not isinstance(ts, str):
+        return None
+    try:
+        moment = _dt.datetime.strptime(ts, "%Y-%m-%dT%H:%M:%SZ")
+    except ValueError:
+        return None
+    return moment.replace(tzinfo=_dt.timezone.utc).timestamp()
+
+
+def _lignes_recentes(journal_path: Path, window_s: float) -> list[str]:
+    """Les lignes de journal des `window_s` dernieres SECONDES.
+
+    La lecture se fait PAR BLOCS EN ARRIERE (`seek`), et s'arrete des que la
+    fenetre est couverte : le journal de production fait 187 Mo et le lire
+    entierement coute 3,0 s et 1,6 Gio de pic par passe.
+
+    La fenetre est elle-mesuree par le JOURNAL (son horodatage le plus
+    recent), pas par l'horloge du poste : une machine qui dort entre deux
+    passes ne voit donc pas ses expirations disparaitre.
+    """
+    try:
+        taille = journal_path.stat().st_size
+    except OSError:
+        return []
+    if taille <= 0:
+        return []
+    lignes: list[str] = []
+    position = taille
+    limite: float | None = None
+    try:
+        with journal_path.open("rb") as fh:
+            while position > 0:
+                bloc = min(JOURNAL_TAIL_BLOCK_BYTES, position)
+                position -= bloc
+                fh.seek(position)
+                texte = fh.read(bloc).decode("utf-8", errors="replace")
+                if position > 0:
+                    # La premiere ligne du bloc est COPEE : elle est jetee.
+                    coupure = texte.find("\n")
+                    if coupure < 0:
+                        lignes = []
+                        continue
+                    texte = texte[coupure + 1:]
+                lignes = texte.splitlines() + lignes
+                if limite is None:
+                    ts_max = None
+                    for ligne in lignes[-64:]:
+                        ts = _ts_de_ligne(ligne)
+                        if ts is not None:
+                            ts_max = ts
+                    if ts_max is None:
+                        continue
+                    limite = ts_max - window_s
+                ts_min = None
+                for ligne in lignes[:64]:
+                    ts = _ts_de_ligne(ligne)
+                    if ts is not None:
+                        ts_min = ts
+                        break
+                if ts_min is not None and ts_min < limite:
+                    break
+    except OSError:
+        return lignes
+    # Fenetre appliquee : une ligne plus ancienne que la limite n'appartient
+    # pas a la fenetre des passes recentes.
+    ts_max = None
+    for ligne in lignes[-64:]:
+        ts = _ts_de_ligne(ligne)
+        if ts is not None:
+            ts_max = ts
+    if ts_max is None:
+        return lignes
+    limite = ts_max - window_s
+    return [
+        ligne
+        for ligne in lignes
+        if (ts := _ts_de_ligne(ligne)) is None or ts >= limite
+    ]
+
+
+def read_pass_deferred(
+    journal_path: Path, window_s: float = PASS_DEFERRED_WINDOW_S
+) -> set[int]:
+    """Les PRs dont l'evaluation a expire, a remettre en fin d'ordre.
+
+    Issue #28973 : une PR qui rend `*-timeout` ne doit pas consommer le
+    budget des passes suivantes AVANT les autres. Elle reste dans la file
+    (elle n'est jamais ecartee) -- mais elle passe en fin d'ordre, pour que
+    les PRs qui aboutissent soient servies d'abord.
+
+    La memoire est lue dans le JOURNAL, sur une FENETRE DE TEMPS -- jamais
+    sur un nombre de lignes (#30525, review du 05/12) : une passe ecrit une
+    ligne par PR du pool, donc les lignes `timeout` d'une passe se trouvent
+    a plus de 50 lignes de la fin, et la lecture des "50 dernieres lignes"
+    ne les voyait jamais. La lecture se fait par `seek` : le journal de
+    production fait 187 Mo.
+
+    Une PR dont l'evaluation a ABOUTI n'est plus differee : le journal porte
+    son `merged`, et le report est donc passager. Un journal absent,
+    illisible ou une ligne malformee valent une memoire VIDE : la fairness
+    ameliore le service, elle ne bloque jamais une passe (fail-OPEN).
+    """
+    expirees: set[int] = set()
+    reussies: set[int] = set()
+    for ligne in _lignes_recentes(journal_path, window_s):
+        ligne = ligne.strip()
+        if not ligne:
+            continue
+        try:
+            row = json.loads(ligne)
+        except ValueError:
+            continue
+        if not isinstance(row, dict):
+            continue
+        pr = row.get("pr")
+        if not isinstance(pr, int):
+            continue
+        motif = row.get("reason")
+        if isinstance(motif, str) and "timeout" in motif:
+            expirees.add(pr)
+        if row.get("merged") is True:
+            reussies.add(pr)
+    return expirees - reussies
+
+
+def _ordonner_avec_differees(prs: list[int], differees: set[int]) -> list[int]:
+    """Les PRs dont l'evaluation a expire passent EN FIN de liste.
+
+    L'ordre relatif des PRs non differees est conserve (#28973) : la passe
+    continue a tourner dans le meme ordre, seule la PR qui a expire change
+    de place. Une PR differee qui ABOUTIT sort de la memoire (le journal ne
+    porte plus de timeout pour elle) : le report est donc passager.
+    """
+    if not differees:
+        return list(prs)
+    tete = [pr for pr in prs if pr not in differees]
+    queue = [pr for pr in prs if pr in differees]
+    return tete + queue
 
 
 def _ordonner_apres_curseur(prs: list[int], curseur: int | None) -> list[int]:
@@ -1408,7 +1607,8 @@ def _main_commit_history(
 
 
 def _scripts_tests_check(
-    runner: Runner, gh_env: dict[str, str], sha: str
+    runner: Runner, gh_env: dict[str, str], sha: str,
+    strict_in_progress: bool = False,
 ) -> "dict | None":
     """Check ``Scripts Tests (CPU)`` d'un commit, ou None si ce check n'existe pas.
 
@@ -1419,6 +1619,14 @@ def _scripts_tests_check(
     Le job porte une matrice (#29389) : les check-runs sont
     ``Scripts Tests (CPU) (1)`` et ``Scripts Tests (CPU) (2)``. Les deux
     jambes sont reconnues et la plus grave est lue.
+
+    ``strict_in_progress`` (#24828, decision ai-01 du 2026-12-06) : quand une
+    jambe est encore EN COURS et qu'AUCUNE jambe n'est rouge, la lecture rend
+    « en cours » au lieu de la jambe verte. Sans ce parametre, le classement
+    par gravite rend la jambe ``success`` (rang 1) devant la jambe en cours
+    (conclusion vide, rang 0) : le commit est alors juge vert a demi. La
+    jambe rendue porte ``_strict_en_cours`` pour que l'appelant distingue ce
+    « en cours » d'une jambe naturellement en cours.
     """
     checks_result = runner.run(
         [
@@ -1447,6 +1655,22 @@ def _scripts_tests_check(
     # qui demarre apres une jambe rouge ne doit pas masquer le rouge. Le
     # classement est celui de `measure_scripts_tests_duration.run_walls` --
     # `failure` l'emporte sur `cancelled`, qui l'emporte sur `success`.
+    if strict_in_progress:
+        en_cours = [
+            row for row in scripts_checks
+            if str(row.get("status") or "").lower() != "completed"
+        ]
+        rouge = [
+            row for row in scripts_checks
+            if str(row.get("conclusion") or "").lower() == "failure"
+        ]
+        if en_cours and not rouge:
+            # Une jambe encore en cours et aucune rouge : « en cours ».
+            choisie = max(
+                en_cours, key=lambda row: str(row.get("started_at") or "")
+            )
+            choisie["_strict_en_cours"] = True
+            return choisie
     _rank = {"failure": 3, "cancelled": 2, "success": 1, "neutral": 1, "skipped": 0}
     return max(
         scripts_checks,
@@ -1619,6 +1843,131 @@ def _identified_test(runner: Runner, gh_env: dict[str, str], check: dict) -> str
     return ""
 
 
+def _read_job_log(runner: Runner, gh_env: dict[str, str], job_id: str) -> str:
+    """Log du job ``job_id`` (``""`` si la lecture echoue ou est vide).
+
+    Le log du JOB, pas le log d'echec du run : le job porte une matrice
+    (#29389), et le log du run melangerait les jambes.
+
+    La LECTURE est celle du classifieur du depot (`classify_job_deaths`), y
+    compris sa POLITIQUE de drapeau : les ARGV viennent de
+    `job_deaths.job_log_api_commands` (drapeau `--allow-escape-sequences`,
+    puis repli sans drapeau quand le `gh` ne le connait pas), jamais
+    recopies. Une copie divergerait en silence et rendrait le geste INERTE
+    sur les `gh` qui refusent de sortir les sequences ANSI sans ce drapeau
+    (#19095) : le log resterait vide, la mort de session ne serait jamais
+    vue, et la retenue `main-red` reviendrait sur un episode de parc.
+
+    L'EXECUTION passe par le runner de la sentinelle : ses tests n'ont
+    aucun appel GitHub. Le delai est celui du runner (`CMD_TIMEOUT_S`).
+    """
+    commands = job_deaths.job_log_api_commands(job_id)
+    result = runner.run(["gh", *commands[0]], env=gh_env)
+    if result.returncode != 0 and job_deaths.is_unknown_flag_error(result.stderr or ""):
+        result = runner.run(["gh", *commands[1]], env=gh_env)
+    if result.returncode != 0:
+        return ""
+    return (result.stdout or "")[:job_deaths.LOG_CAP_BYTES]
+
+
+def _worker_death(runner: Runner, gh_env: dict[str, str], check: dict) -> bool:
+    """Vrai si le log du job montre une mort de SESSION pytest-xdist (#30734).
+
+    Mesure du 2026-12-06 (run 47589465456, job 145896940945, runner
+    `myia-ai-01-linux-main-1`) : a 85 % de la suite, quatre workers rendent
+    `node down: Not properly terminated`, le scheduleur `loadscope` leve
+    `KeyError: <WorkerController gw5>` et pytest s'arrete sur `INTERNALERROR`
+    -- sans le bloc `short test summary`. Le check conclut `failure`, la
+    premiere etape en echec est `Run tests` (ce n'est donc ni un runner
+    perdu ni une etape d'infrastructure) et aucun test n'est nomme : la
+    sentinelle retenait toute la flotte sur un verdict de code que personne
+    ne pouvait reparer, et ouvrait une issue `[main-red]` pour l'episode.
+
+    Conservateur PAR CONSTRUCTION -- c'est la regle du classifieur, importee
+    telle quelle : il faut une SIGNATURE de mort de session ET l'absence de
+    tout test nomme par pytest. Un rouge de contenu dont le teardown tue des
+    workers ensuite reste un verdict de code.
+
+    Un log absent ou illisible ne reclasse rien : on garde le verdict de
+    l'etape (fail-closed).
+    """
+    job_id = _job_id_of_check(check)
+    if not job_id:
+        return False
+    return job_deaths.worker_death_from_log(_read_job_log(runner, gh_env, job_id))
+
+
+def _verdict_de_code_du_commit(
+    runner: Runner, gh_env: dict[str, str], sha: str, check: dict,
+    skipped: list[tuple[str, str]],
+) -> "tuple[str, str] | None":
+    """Verdict de CODE d'un commit deja lu, ou None (motif ajoute a ``skipped``).
+
+    Un commit n'est pas juge quand sa jambe lue est encore en cours, quand sa
+    conclusion n'est pas un verdict de code (infra), ou quand sa ``failure``
+    sans test identifie est une panne d'infrastructure. Le motif est ajoute a
+    ``skipped`` pour que le refus fail-closed nomme ce qui a ete ecarte.
+    """
+    status = str(check.get("status") or "").lower()
+    conclusion = str(check.get("conclusion") or "").lower()
+    if status != "completed":
+        skipped.append((sha, f"en-cours({status or 'sans-statut'})"))
+        return None
+    if conclusion not in MAIN_RED_CODE_VERDICTS:
+        skipped.append((sha, f"infra({conclusion or 'sans-verdict'})"))
+        return None
+    test_name = ""
+    if conclusion == "failure":
+        test_name = _identified_test(runner, gh_env, check)
+        if not test_name:
+            # Aucun test identifie : la ``failure`` peut venir de
+            # l'infrastructure. UNE lecture de job, dans ce cas seul.
+            steps = _read_job_steps(runner, gh_env, check)
+            if steps is None:
+                # Lecture illisible : fail-closed, la retenue reste.
+                pass
+            elif _runner_lost(steps):
+                # Runner perdu en cours d'etape (#25510 T-J) : le job a
+                # rendu ``failure`` sans qu'aucune etape ne soit en echec.
+                # C'est de l'infrastructure, pas un verdict de code : le
+                # verdict remonte au commit precedent, comme ``cancelled``.
+                skipped.append((sha, "infra(runner-lost)"))
+                print(
+                    "merge_ready : sentinelle main-red -- commit "
+                    f"{sha[:9]} ecarte, runner perdu en cours d'etape "
+                    "(job en echec sans etape en echec) : le verdict "
+                    "remonte au commit precedent"
+                )
+                return None
+            else:
+                step = _first_failing_step(steps)
+                if step and _is_infra_step(step):
+                    skipped.append((sha, f"infra(failure-step:{step})"))
+                    print(
+                        "merge_ready : sentinelle main-red -- commit "
+                        f"{sha[:9]} ecarte, premiere etape en echec "
+                        f"'{step}' (infrastructure) : le verdict remonte "
+                        "au commit precedent"
+                    )
+                    return None
+                if _worker_death(runner, gh_env, check):
+                    # Mort de SESSION pytest-xdist (#30734) : le parc est
+                    # tombe au milieu de l'etape de test sans qu'un seul
+                    # test soit nomme. Infrastructure, pas verdict de
+                    # code : le verdict remonte au commit precedent,
+                    # comme `cancelled`.
+                    skipped.append((sha, "infra(worker-death)"))
+                    print(
+                        "merge_ready : sentinelle main-red -- commit "
+                        f"{sha[:9]} ecarte, mort de session xdist "
+                        "(workers en panne dans le log du job, aucun "
+                        "test nomme) : le verdict remonte au commit "
+                        "precedent"
+                    )
+                    return None
+    return conclusion, test_name
+
+
 def refresh_main_red_hold(
     runner: Runner, gh_env: dict[str, str], hold_path: Path
 ) -> None:
@@ -1653,6 +2002,31 @@ def refresh_main_red_hold(
        43316243195) : le checkout avait echoue sur `curl 28` apres 19 min
        de fetch, aucun test n'avait ete execute, et la sentinelle retenait
        `main` sur une panne d'infrastructure.
+    5. **Une `failure` a l'etape de test sans test nomme peut encore etre
+       une mort de SESSION** (#30734). Les etapes ne concluent pas alors :
+       on lit le LOG du job, et si le classifieur du depot y lit une mort de
+       session pytest-xdist (des workers en panne ET aucun test nomme par
+       pytest), le commit est ecarte comme `infra(worker-death)` et le
+       verdict remonte au commit precedent. Le cas mesure (12/06, run
+       47589465456) : quatre workers `node down`, `INTERNALERROR`, aucun
+       resume de tests en echec -- et, de 01:57Z a 02:36Z, une retenue
+       globale sur un episode sans correctif a ecrire. Un log illisible ne
+       reclasse rien : la retenue reste.
+
+    Borne assumee : un rouge reel qui tuerait des workers a CHAQUE run, sans
+    jamais nommer de test, serait ecarte comme infrastructure. La suite est
+    rejouee a chaque poussee sur `main`, et le motif `infra(worker-death)`
+    est imprime a chaque ecart : c'est un signe a lire, pas un verdict.
+
+    6. **Un commit a demi juge n'est pas un vert** (decision ai-01 du
+       2026-12-06, #24828). Le job porte une matrice : tant qu'une jambe est
+       encore en cours et qu'aucune n'est rouge, le commit n'est PAS juge --
+       la remontee continue vers le commit jugeable precedent. Sans ce
+       contrat, le classement par gravite rendait la jambe verte devant la
+       jambe en cours et declarait un vert 10 min 29 s avant le second
+       verdict (mesure du 2026-12-06). Garde : si aucun commit plus ancien
+       de la fenetre n'est jugeable, le comportement actuel reste, pour ne
+       pas ajouter de refus en rafale apres une salve de fusions annulees.
 
     La ligne posee par cette sentinelle est la seule que le chemin vert peut
     retirer ; les retenues du coordinateur ne sont jamais touchees.
@@ -1665,55 +2039,36 @@ def refresh_main_red_hold(
 
     judged = None
     skipped = []
+    strict_skipped = []
     for sha in history:
-        check = _scripts_tests_check(runner, gh_env, sha)
+        check = _scripts_tests_check(runner, gh_env, sha, strict_in_progress=True)
         if check is None:
             skipped.append((sha, "check-absent"))
             continue
-        status = str(check.get("status") or "").lower()
-        conclusion = str(check.get("conclusion") or "").lower()
-        if status != "completed":
-            skipped.append((sha, f"en-cours({status or 'sans-statut'})"))
+        verdict = _verdict_de_code_du_commit(runner, gh_env, sha, check, skipped)
+        if verdict is None:
+            if check.get("_strict_en_cours"):
+                strict_skipped.append(sha)
             continue
-        if conclusion not in MAIN_RED_CODE_VERDICTS:
-            skipped.append((sha, f"infra({conclusion or 'sans-verdict'})"))
-            continue
-        test_name = ""
-        if conclusion == "failure":
-            test_name = _identified_test(runner, gh_env, check)
-            if not test_name:
-                # Aucun test identifie : la `failure` peut venir de
-                # l'infrastructure. UNE lecture de job, dans ce cas seul.
-                steps = _read_job_steps(runner, gh_env, check)
-                if steps is None:
-                    # Lecture illisible : fail-closed, la retenue reste.
-                    pass
-                elif _runner_lost(steps):
-                    # Runner perdu en cours d'etape (#25510 T-J) : le job a
-                    # rendu `failure` sans qu'aucune etape ne soit en echec.
-                    # C'est de l'infrastructure, pas un verdict de code : le
-                    # verdict remonte au commit precedent, comme `cancelled`.
-                    skipped.append((sha, "infra(runner-lost)"))
-                    print(
-                        "merge_ready : sentinelle main-red -- commit "
-                        f"{sha[:9]} ecarte, runner perdu en cours d'etape "
-                        "(job en echec sans etape en echec) : le verdict "
-                        "remonte au commit precedent"
-                    )
-                    continue
-                else:
-                    step = _first_failing_step(steps)
-                    if step and _is_infra_step(step):
-                        skipped.append((sha, f"infra(failure-step:{step})"))
-                        print(
-                            "merge_ready : sentinelle main-red -- commit "
-                            f"{sha[:9]} ecarte, premiere etape en echec "
-                            f"'{step}' (infrastructure) : le verdict remonte "
-                            "au commit precedent"
-                        )
-                        continue
-        judged = (sha, check, conclusion, test_name)
+        judged = (sha, check, verdict[0], verdict[1])
         break
+
+    if judged is None and strict_skipped:
+        # Garde de la decision ai-01 du 2026-12-06 : « en cours » n'est
+        # declare que s'il reste dans la fenetre un commit plus ancien
+        # JUGABLE. Sans commit plus ancien jugeable, le comportement actuel
+        # reste -- sinon une salve de fusions annulees ajouterait des refus
+        # en rafale.
+        for sha in strict_skipped:
+            check = _scripts_tests_check(runner, gh_env, sha)
+            if check is None:
+                skipped.append((sha, "check-absent"))
+                continue
+            verdict = _verdict_de_code_du_commit(runner, gh_env, sha, check, skipped)
+            if verdict is None:
+                continue
+            judged = (sha, check, verdict[0], verdict[1])
+            break
 
     if judged is None:
         raise CannotRunError(
@@ -4554,11 +4909,11 @@ def emit_output(
             % (
                 timeouts.get("cumul_s"),
                 timeouts.get("plafond_s"),
-                " -- MODE DEGRADE (echeance max %s s, plancher %s s, minimum %s PRs)"
+                " -- MODE DEGRADE (echeance max %s s, plancher %s s, %s evaluations visees)"
                 % (
                     timeouts.get("echeance_degradee_s"),
                     timeouts.get("plancher_evaluation_s"),
-                    timeouts.get("minimum_prs"),
+                    timeouts.get("evaluations_par_passe"),
                 )
                 if timeouts.get("degrade")
                 else "",
@@ -4717,6 +5072,19 @@ def run(argv: list[str] | None = None, runner: Runner | None = None) -> int:
     if approuvees:
         prs = _ordonner_par_priorite(prs, approuvees & set(prs))
 
+    # Remise en fin d'ordre des PRs dont l'evaluation a expire (#28973).
+    #
+    # Elle s'applique APRÈS la priorite, jamais avant : une PR qui a expire
+    # est le plus souvent une PR APPROUVEE, donc le tri par priorite la
+    # renverrait en tete et annulerait le report.
+    #
+    # La memoire est courte et lue dans le journal (dernieres lignes) : une
+    # PR qui ABOUTIT ne porte plus de ligne de timeout, elle sort donc de la
+    # memoire toute seule -- le report est passager, jamais une sanction.
+    differees = read_pass_deferred(journal_path)
+    if differees:
+        prs = _ordonner_avec_differees(prs, differees)
+
     merged_count = 0
     #: Derniere PR **EVALUEE** de cette passe : c'est le curseur que la
     #: passe suivante reprend (revue du 22/11).
@@ -4768,8 +5136,23 @@ def run(argv: list[str] | None = None, runner: Runner | None = None) -> int:
     temps_timeout_cumule = 0.0
     mode_degrade = False
     temps_timeout_par_pr: dict[int, float] = {}
+    #: Echeance d'evaluation d'une PR en mode degrade.
+    #:
+    #: Elle est tiree de la MESURE (`PR_EVALUATION_FLOOR_S` = p75 des durees
+    #: d'evaluation qui aboutissent), bornee par le budget de passe pour que
+    #: la passe tienne dans son budget, et par `--pr-deadline-degraded-s`
+    #: (que l'exploitant peut abaisser pour borner le cout d'une passe).
+    #:
+    #: Le nombre d'evaluations vise par passe **decoule** de cette echeance :
+    #: une echeance plus longue, c'est moins d'evaluations par passe. C'est
+    #: la contrepartie mesuree du defaut (dispatch c0259) -- avant, 20 s
+    #: donnaient 20 evaluations qui ABOUTIRAIENT toutes a expirer.
+    evaluations_par_passe = max(
+        1, int(args.pass_budget_s // PR_EVALUATION_FLOOR_S)
+    )
     evaluation_min_s = min(
-        PR_EVALUATION_FLOOR_S, args.pass_budget_s / MIN_EVALUATIONS_PER_PASS
+        args.pr_deadline_degraded_s,
+        args.pass_budget_s / evaluations_par_passe,
     )
     echeance_en_cours = args.pr_deadline_s
     pr_en_cours: int | None = None
@@ -4777,7 +5160,7 @@ def run(argv: list[str] | None = None, runner: Runner | None = None) -> int:
     def _echeance_de_pr() -> float:
         if not mode_degrade:
             return args.pr_deadline_s
-        return min(args.pr_deadline_degraded_s, evaluation_min_s)
+        return evaluation_min_s
 
     def _compter_timeout(pr_num: int, motif: str | None) -> None:
         nonlocal temps_timeout_cumule, mode_degrade
@@ -5031,7 +5414,7 @@ def run(argv: list[str] | None = None, runner: Runner | None = None) -> int:
             "degrade": mode_degrade,
             "echeance_degradee_s": args.pr_deadline_degraded_s,
             "plancher_evaluation_s": evaluation_min_s,
-            "minimum_prs": MIN_EVALUATIONS_PER_PASS,
+            "evaluations_par_passe": evaluations_par_passe,
         },
         priority=priorite,
     )
@@ -5134,8 +5517,9 @@ def _parse_args(argv: list[str] | None) -> argparse.Namespace:
         help=(
             "echeance d'evaluation d'UNE PR en mode degrade, en secondes "
             f"(defaut {int(PR_DEADLINE_DEGRADED_S)} s). Elle est plafonnee "
-            "par le plancher derive du budget de passe / "
-            f"{MIN_EVALUATIONS_PER_PASS} evaluations."
+            "par le seuil MESURE d'une evaluation qui aboutit "
+            f"({int(PR_EVALUATION_FLOOR_S)} s) ; le nombre d'evaluations vise "
+            "par passe en decoule (budget de passe / echeance)."
         ),
     )
     parser.add_argument(

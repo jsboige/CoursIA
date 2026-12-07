@@ -143,7 +143,16 @@ def effacer_decision_gh(base: Base, pid: str, champs: dict, numero: int, num: in
         return False
     for cle, nom in (("prochain", base.CHAMP_PROCHAIN), ("cadence", base.CHAMP_CADENCE)):
         if decision.get(cle):
-            base._graphql(_M_CLEAR, {"p": pid, "i": item, "f": champs[nom]})
+            # R2 de la revue Hermes (#30601) : l'effacement n'est pas cru, il est
+            # exige. La mutation rend l'item qu'elle vise ; une reponse vide dit
+            # que rien n'a ete efface et laisse la date au Project -- le marqueur
+            # pose en garde une copie, mais le Project ferait foi au tirage suivant.
+            reponse = base._graphql(_M_CLEAR, {"p": pid, "i": item, "f": champs[nom]})
+            vise = ((reponse or {}).get("clearProjectV2ItemFieldValue") or {}).get(
+                "projectV2Item") or {}
+            if vise.get("id") != item:
+                raise ValueError(f"le champ {nom} n'est pas confirme efface "
+                                 f"(reponse de mutation sans l'item {item})")
     return True
 
 

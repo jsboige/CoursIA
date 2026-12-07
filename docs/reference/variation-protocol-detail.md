@@ -1,6 +1,6 @@
 # Protocole de variation — détail, justifications mesurées, incidents fondateurs
 
-> REFERENCE — vivante — dernière révision 2026-12-01
+> REFERENCE — vivante — dernière révision 2026-12-06
 
 Détail déporté de [`.claude/rules/variation-protocol.md`](../../.claude/rules/variation-protocol.md) (harness-hygiene : la règle reste succincte et auto-chargée, le détail vit ici et se lit à la demande).
 
@@ -55,11 +55,22 @@ Le ratio `max(1, grains_mergés // 3)` garde l'intention (une lane ne peut pas �
 
 Organe : [`scripts/variation_light_cap.py`](../../scripts/variation_light_cap.py) — le budget est **calculé** (`--replay <merged.json>`), et c'est cette sortie qu'on cite dans un HOLD, jamais une estimation à l'œil.
 
+**Recette du jeu replay.** Le fichier que `--replay` consomme est un **tableau JSON** de PRs mergées — `[{number, body, mergedAt, labels, baseRefName, …}, …]` ; une racine objet est refusée (« `--replay/--check-pr` expects a JSON array, got dict »). `body` porte le tag `Grain:`, `mergedAt` l'ordre chronologique, `labels` la requalification `grain-requalified:`, `baseRefName` l'écartement des PRs empilées sur une branche de feature (#18940). On le produit, puis on le consomme :
+
+```bash
+gh pr list --state merged --search "merged:$TODAY" --limit 500 \
+  --json number,body,mergedAt,labels,baseRefName > merged.json
+jq '[.[] | select((.baseRefName == "main") or (.baseRefName == null))]' merged.json > merged.main.json && mv merged.main.json merged.json
+python3 scripts/variation_light_cap.py --replay merged.json --replay-mode
+```
+
+Trois détails que la seule mention de l'option laissait deviner. `--replay` **seul** est refusé par argparse — le groupe `--replay-mode | --check-pr N | --genre-signals` est obligatoire, et c'est `--check-pr N` que la CI emploie (avec `--body-file` et `--labels-file`). `--limit 500` l'est aussi : sans lui, `gh pr list` rend sa page par défaut (30 entrées) et l'organe avertit que le set est tronqué — dénominateur sous-compté, cap retombé à son plancher de 1, faux CAP-REACHED sur les lanes productives. Enfin un `body` absent ne casse rien — la PR devient « unattributed », comptée dans aucune lane et signalée comme telle — mais un `mergedAt` absent fait échouer l'affichage (`TypeError` sur `None`).
+
 **Arbitrage #11154 — `DEFECT-ALIVE` et dette #11044** (option 1) : les PRs `DEFECT-ALIVE` (dette de review #11044) **consomment le budget LIGHT**, avec exception écrite + mesure de la dette résiduelle citée à chaque merge au cap — justification chiffrée dans [#11154](https://github.com/jsboige/CoursIA/issues/11154). Réouverture : si la dette remonte, c'est le compte qui redécide.
 
 ### 4.1 Vue agrégée cross-lane (per-lane, 7j)
 
-`scripts/variation_light_cap.py` répond à « *combien de LIGHT cette lane peut-elle encore merger aujourd'hui ?* » — utile au merge-gate, aveugle au cluster. La **vue d'ensemble** (où le provisionnement manque, quelles lanes en monoculture, combien de PRs sans tag) est dans [`scripts/coordination_budget.py`](../../scripts/coordination_budget.py) — sorti par #9868, vérifié sur main par #9859. Deux modes :
+`scripts/variation_light_cap.py` répond à « *combien de LIGHT cette lane peut-elle encore merger aujourd'hui ?* » — utile au merge-gate, aveugle au cluster. La **vue d'ensemble** (où le provisionnement manque, quelles lanes en monoculture, combien de PRs sans tag) est dans [`scripts/coordination/coordination_budget.py`](../../scripts/coordination/coordination_budget.py) — sorti par #9868, vérifié sur main par #9859. Deux modes :
 
 - `--days N` (défaut 7) : live via `gh pr list --state merged --search "merged:>=YYYY-MM-DD" --json number,title,body,mergedAt,labels`.
 - `--replay <file>` : offline (test, audit historique post-mortem).

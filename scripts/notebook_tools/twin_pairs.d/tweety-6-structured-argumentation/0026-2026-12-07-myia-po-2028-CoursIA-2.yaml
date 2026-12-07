@@ -1,0 +1,12 @@
+date: '2026-12-07'
+by: myia-po-2028:CoursIA-2
+python_sha: 199f18398df3db9d2d31ae2338ca507c268a2e57
+csharp_sha: d1772f23be9bd45992bc6e20929cc818ae8ed2a0
+content_python_sha: 9e8d3973c4f8915bde87d4e0840551b14604ea80a51e0f232facc18995f5d8b7
+content_csharp_sha: 10bef9e2d9344bb5f009d39b62dbb1a4d65607623c6cca0a9feb5a48cc8c4d29
+reason: 'Retrait du pied de page ''Cadre de production'' du jumeau C# (reancrage Tweety
+  #20844) : edition MARKDOWN seule, 1 cellule markdown retiree (32->31 cellules),
+  0 cellule de code, 0 sortie, 0 execution_count modifies. Jumeau Python inchange
+  (n a jamais porte ce pied). Axe semantique de parite (IKVM vs JPype sur le meme
+  moteur Java TweetyProject) preserve. Attestation re-emise sur la tete livre.'
+audit_kind: manual
