@@ -68,6 +68,22 @@ def test_un_grain_hors_tirage_avertit_sans_etre_refuse(monkeypatch):
     av = r["avertissements_cap"]
     assert len(av) == 1 and av[0]["lane"] == LANE and av[0]["number"] == 42
     assert "42" in av[0]["motif"]
+    # La portee de la mesure est dite (revue du 07/12, point 3) : « en vol » ne
+    # disait pas ce qui est compte -- PR ouvertes + fusionnees, ou fusionnees
+    # seules quand les ouvertes sont illisibles.
+    assert bc.PORTEE_PARTIELLE in av[0]["motif"]
+
+
+def test_la_portee_de_la_mesure_est_dite(monkeypatch):
+    """Point 3 de la revue : le libelle dit ce qui est compte, selon l'etat."""
+    monkeypatch.setattr(bc.cap, "charge_en_vol",
+                        lambda lane, now, prs, run=None, **k: {42: 5})
+    avec = bq.record(_assignment({LANE: [42]}), {"picks": []}, NOW,
+                     open_prs=[], avec_cap=True)["avertissements_cap"][0]["motif"]
+    sans = bq.record(_assignment({LANE: [42]}), {"picks": []}, NOW,
+                     open_prs=None, avec_cap=True)["avertissements_cap"][0]["motif"]
+    assert bc.PORTEE_MESUREE in avec and bc.PORTEE_PARTIELLE not in avec
+    assert bc.PORTEE_PARTIELLE in sans and bc.PORTEE_MESUREE not in sans
 
 
 def test_un_depassement_n_emporte_pas_les_autres_lanes(monkeypatch):
@@ -88,9 +104,9 @@ def test_le_tableau_montre_la_charge_en_ligne_d_avertissement(monkeypatch):
     monkeypatch.setattr(bq, "gh_open_prs", lambda: [])
     r = bq.board({"picks": []}, [LANE], None, NOW, recette=lambda lane: {},
                  open_prs=[], avec_cap=True)
-    assert r["lanes"][LANE]["cap"] == {"etat": bc.ETAT_MESUREE, "livraisons_7j": 5}
+    assert r["lanes"][LANE]["cap"] == {"etat": bc.ETAT_MESUREE, "charge": 5}
     texte = bq.render_board(r)
-    assert "cap : 5 livraison(s) fusionnee(s) sur 7 j" in texte
+    assert f"cap : 5 ({bc.PORTEE_MESUREE})" in texte
     assert "avertissement, jamais un refus" in texte
 
 

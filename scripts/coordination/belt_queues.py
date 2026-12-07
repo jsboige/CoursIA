@@ -536,7 +536,7 @@ def board(belt: dict, lanes: list[str], previous: dict | None, now: datetime,
             charge, etat = bc.charge_de_lane(lane, now, open_prs)
             out_lanes[lane]["cap"] = {
                 "etat": etat,
-                "livraisons_7j": sum(charge.values()) if charge else None,
+                "charge": sum(charge.values()) if charge else None,
             }
     # #24373 : les EPICs Origami dont le pli suivant n'est pas deplie ne sont
     # pas servis aux lanes. Le tableau les montre : c'est la que le
@@ -609,12 +609,11 @@ def render_board(b: dict) -> str:
         # s'il y a desequilibre. Rien n'est filtre, rien n'est refuse.
         cap_info = info.get("cap") or {}
         if cap_info:
-            n = cap_info.get("livraisons_7j")
+            n = cap_info.get("charge")
             if cap_info.get("etat") == "mesuree" and n is not None:
-                cap_txt = f"{n} livraison(s) fusionnee(s) sur 7 j"
+                cap_txt = f"{n} ({bc.PORTEE_MESUREE})"
             elif cap_info.get("etat") == "partielle":
-                cap_txt = (f"{n} livraison(s) fusionnee(s) sur 7 j "
-                           f"(PRs ouvertes illisibles : mesure partielle)")
+                cap_txt = f"{n} ({bc.PORTEE_PARTIELLE})"
             else:
                 cap_txt = "NON MESUREE"
             lines.append(f"      cap : {cap_txt} -- avertissement, jamais un refus")
@@ -745,7 +744,8 @@ def record(assignment: dict, belt: dict | None, now: datetime,
                 motif = bo.refus(n, lane, p, index)
                 if motif:
                     raise ValueError(motif)
-            motif_cap = bc.avertissement_cap(charge, lane, bc.item_du_belt(p, n))
+            motif_cap = bc.avertissement_cap(charge, lane, bc.item_du_belt(p, n),
+                                             etat=etat)
             if motif_cap:
                 # Jamais un refus : la repartition est enregistree, l'avertit.
                 avertissements.append({"lane": lane, "number": n,
