@@ -44,7 +44,7 @@ import re
 import statistics
 from typing import Any, Callable, Dict, List, Sequence
 
-from .mdl import two_part_code
+from .mdl import ALPHA, two_part_code
 
 # --------------------------------------------------------------------------- #
 #  Tokenisations declarees (alphabet fixe sur le corpus entier)
@@ -84,10 +84,11 @@ def build_index(pairs: Sequence[dict], tokenize: Callable[[str], List[str]]) -> 
 #  Code predictif KT d'ordre 1, avec ou sans retrait d'une occurrence
 # --------------------------------------------------------------------------- #
 
-# Constante de l'estimateur KT : pseudo-comptage additif de chaque symbole.
-# Le carnet l'affiche dans ses sorties, pour que la valeur citee dans son
-# intro provienne de l'organe et non d'une prose que rien ne releverait.
-KT_ALPHA = 0.5
+# La constante du prior KT est celle de l'organe (``ict.mdl.ALPHA``), jamais une
+# seconde valeur : le cout ``fwd`` est son residu, et ``retro`` doit utiliser la
+# meme predictive. Le carnet l'affiche dans ses sorties, pour que la valeur citee
+# dans son intro provienne de l'organe et non d'une prose que rien ne releverait.
+KT_ALPHA = ALPHA
 
 
 def _counts(seq: Sequence[str]) -> Dict[str, Dict[str, int]]:
