@@ -13,6 +13,7 @@ import Mathlib.CategoryTheory.Functor.ReflectsIso.Exact
 import Mathlib.CategoryTheory.Limits.FunctorCategory.Basic
 import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Zero
 import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
+import Mathlib.CategoryTheory.Abelian.CommSq
 
 /-!
 # Le complexe de Godement : l'itération du pas canonique à tous les degrés
@@ -99,7 +100,7 @@ cadre ne déclasse pas ; « partiel » — même contenu, autre forme ou autre
 route ; « absent » — aucun énoncé nommé dans le périmètre lu, le pendant
 cité entre parenthèses ; « divergent » — même mot, deux objets (aucun ici).
 
-Les **68 énoncés publics** du module sont classés un par un ; le lemme
+Les **71 énoncés publics** du module sont classés un par un ; le lemme
 `private` `jointlyReflectIsomorphisms_evaluationPresheaf` est une brique
 d'implémentation, sans contrepartie à classer chez Stacks.
 
@@ -173,8 +174,21 @@ d'implémentation, sans contrepartie à classer chez Stacks.
 | `godementUnits_pullback_unique` | absent | — (idem) | l'unicité du relèvement — l'injectivité de `S.f` **sur les sections**, qui ne demande que la monicité de `f` |
 | `godementUnits_pullback_res` | absent | — (idem) | la compatibilité du carré des unités avec la **restriction** à un ouvert plus petit : le couple (relèvement, unité) se restreint au couple attendu |
 | `godementUnits_pullback_res_unique` | absent | — (idem) | l'unicité du relèvement restreint, parmi les sections qui vérifient la première équation |
+| `isPullback_godementUnits` | absent | — (aucun énoncé nommé chez Stacks ne dit que le carré des unités est cartésien ; le pendant le plus proche : `Basic.lean:475` `godementAugmentation`, l'unité de Godement, et — côté préfaisceaux — `Cohomology/CechDerivedEffaceability/GodementResolution.lean:204` `mono_godUnit`, l'unité d'un préfaisceau de modules, qui est mono) | le **carré des unités global** : un `IsPullback` dans la catégorie des préfaisceaux de groupes abéliens, déduit de la bijection de fibre de la Partie 104 par la réflexion conjointe des limites par les évaluations |
+| `mono_cokernelMap_godementUnits` | absent | — (idem) | la moitié **mono** de la suite des conoyaux `0 → coker μ₁ → coker μ₂ → coker μ₃ → 0`, lue par `Abelian.mono_cokernel_map_of_isPullback` sur le carré cartésien |
+| `mono_godementCanonicalMap_one` | absent | — (aucun énoncé nommé chez Stacks ne dit que l'image par `f_* f^*` de la flèche d'étage en degré `1` est mono ; le pendant le plus proche, autre contenu : `StalkHomotopy.lean:558` `quasiIso_godementAugmentation` (0FKS clause (3)), qui porte sur le complexe augmenté d'un **seul** faisceau) | la moitié **mono** de la suite exacte courte des étages au cran `1` — la flèche `C⁰(coker μ₁ → coker μ₂)` est injective —, transportée par `godementMapHom_mono` : premier cran prouvé de l'exactitude, degré par degré, des étages pour une suite exacte courte, que Stacks n'énonce pas (il obtient l'exactitude du complexe d'un seul faisceau par homotopie sur les tiges) |
 
-**Décompte** : 5 couverts, 16 partiels, 47 absents — sur 68 énoncés publics.
+**Décompte** : 5 couverts, 16 partiels, 50 absents — sur 71 énoncés publics.
+
+**Relecture des trois derniers rangs (2026-12-06, commit `0fda2261`).** Les quatre
+fichiers qui, dans tout le dépôt, nomment `godementComplex`,
+`godementAugmentation` ou `godementComonad`, sont tous dans le périmètre lu ;
+aucun ne contient `IsPullback`, `ShortExact` ni `cokernel`. Les quatre fichiers
+hors de `Topology/Sheaves/` qui mêlent « godement » à `ShortExact` ou
+`cokernel` sont des fichiers du complexe cotangent et de la descente —
+résolutions d'une comonade ou d'une monade en algèbre commutative, sans
+rapport avec le complexe de Godement d'un faisceau. La Partie 106 ne
+reprend aucune preuve de Stacks : elle établit ce qui manque chez Stacks.
 
 **Écarts de cadre, énoncés.** Stacks travaille en **faisceaux de modules sur
 un espace annelé** (`X : RingedSpace`,
@@ -2126,5 +2140,178 @@ theorem godementUnits_pullback_res_unique {S : ShortComplex (X.Presheaf AddCommG
     x' = S.X₁.map i.op x := by
   exact godementUnits_pullback_unique (S := S) hS U (S.X₂.map i.op y) x'
     (S.X₁.map i.op x) hx'1 (godementUnits_pullback_res (S := S) i y z x hx1 hx2).1
+
+/-!
+### Partie 106 — le carré des unités est cartésien : la flèche d'étage au
+degré `1` est un monomorphisme
+
+La Partie 104 a établi la **bijection de fibre** du carré des unités ouvert
+par ouvert, et la Partie 105 sa compatibilité avec la restriction. Il manquait
+le passage au **carré cartésien global** dans la catégorie des préfaisceaux.
+La Partie 106 le fournit par la réflexion conjointe des limites par les
+foncteurs d'évaluation (`evaluationJointlyReflectsLimits`) : un carré de
+préfaisceaux est un pullback dès que chacune de ses composantes, ouvert par
+ouvert, en est un. La composition des relèvements point par point en un
+morphisme de préfaisceaux n'est donc pas à construire à la main — la
+réflexion conjointe la produit, et la compatibilité à la restriction de la
+Partie 105 n'est pas requise pour ce passage.
+
+L'ingrédient point par point est la Partie 104, sans rien de plus : à `U`
+fixé, toute section `z` de `C⁰X₁(U)` dont l'image par `C⁰f` est l'unité d'une
+section `y` de `X₂(U)` se relève **uniquement** en une section `x` de
+`X₁(U)`. L'additivité du relèvement — que la Partie 104 n'énonce pas — suit
+de cette unicité : `x + x'` et le relèvement de `y + y'` ont la même image
+par `f`, donc sont égaux.
+
+Conséquence, et c'est le but de la tranche : la flèche d'étage au degré `1`,
+`godementCanonicalMap S.X₁ S.X₂ S.f 1 = C⁰(coker μ₁ → coker μ₂)`, est un
+monomorphisme (`mono_godementCanonicalMap_one`) — la moitié **mono** de la
+SES des étages au cran `1`. Elle s'obtient par
+`Abelian.mono_cokernel_map_of_isPullback` (`CategoryTheory/Abelian/CommSq.lean`)
+appliqué au carré des unités, puis par préservation des monomorphismes par
+`C⁰` (`godementMapHom_mono`). La moitié **épi** au même cran (`Epi` de la
+flèche `C⁰(coker μ₂) → C⁰(coker μ₃)`) et l'exactité médiane du complexe des
+étages restent la frontière nommée : toutes deux se lisent sur la suite à six
+termes du lemme du serpent (`SnakeInput.snake_lemma` : `ker μ₁ → ker μ₂ →
+ker μ₃ → coker μ₁ → coker μ₂ → coker μ₃`), dont l'instance sur le diagramme
+des unités n'est pas construite ici. Sous `hsep`, `ker μ₃` est nul — le
+connecteur s'annule, et l'injectivité de `coker μ₁ → coker μ₂` est acquise
+ici par la voie du carré cartésien, sans serpent.
+
+**Renvoi Stacks** — *absent* : aucun énoncé nommé chez Stacks ne dit que le
+carré des unités `f_* f^*` est cartésien ; le pendant le plus proche,
+`Cohomology/GodementResolution/Basic.lean:475` `godementAugmentation`, est
+l'unité de Godement, sans propriété de carré cartésien — et, côté
+préfaisceaux de modules,
+`Cohomology/CechDerivedEffaceability/GodementResolution.lean:204`
+`mono_godUnit` dit seulement que l'unité est mono. Le carré des unités
+est un pullback — ouvert par ouvert, puis globalement -/
+
+/-- **Le carré des unités est un carré cartésien** : pour une suite courte
+exacte `0 → X₁ → X₂ → X₃ → 0` dont le terme droit est séparé, le carré
+
+    X₁ ──μ₁──▶ C⁰X₁
+    │           │
+    f          C⁰f
+    ▼           ▼
+    X₂ ──μ₂──▶ C⁰X₂
+
+est un pullback dans la catégorie des préfaisceaux de groupes abéliens. C'est
+la forme globale de la bijection de fibre de la Partie 104, obtenue par
+réflexion conjointe des limites par les évaluations : les relèvements
+point par point se composent en un morphisme de préfaisceaux sans qu'aucune
+hypothèse ne porte sur `X₁`.
+
+**Renvoi Stacks** — *absent* : le pendant le plus proche —
+`Cohomology/GodementResolution/Basic.lean:475` `godementAugmentation`, et
+côté préfaisceaux de modules
+`Cohomology/CechDerivedEffaceability/GodementResolution.lean:204`
+`mono_godUnit`, l'unité qui est mono. Le carré des unités, cartésien dans
+les préfaisceaux de groupes abéliens -/
+theorem isPullback_godementUnits {S : ShortComplex (X.Presheaf AddCommGrpCat.{u})}
+    (hS : S.ShortExact) (hsep : Mono (toGodement S.X₃)) :
+    IsPullback (toGodement S.X₁) S.f (godementMapHom S.f) (toGodement S.X₂) := by
+  refine ⟨⟨toGodement_naturality S.f⟩, ⟨?_⟩⟩
+  apply evaluationJointlyReflectsLimits
+  intro U
+  -- La commutation du carré, composante par composante.
+  have wU : (toGodement S.X₁).app U ≫ (godementMapHom S.f).app U
+      = S.f.app U ≫ (toGodement S.X₂).app U := by
+    have h := NatTrans.congr_app (toGodement_naturality S.f) U
+    simpa using h
+  -- La bijection de fibre de la Partie 104, en chaque ouvert.
+  have key : ∀ (s : PullbackCone ((godementMapHom S.f).app U) ((toGodement S.X₂).app U))
+      (t : ↥s.pt), ∃ x : ↥(S.X₁.obj U),
+        S.f.app U x = s.snd t ∧ (toGodement S.X₁).app U x = s.fst t := by
+    intro s t
+    refine godementUnits_pullback (S := S) hS hsep U.unop (s.snd t) (s.fst t) ?_
+    have hw := congrArg
+      (fun (m : s.pt ⟶ (godementPresheaf S.X₂).obj U) => (ConcreteCategory.hom m) t)
+      (PullbackCone.condition s)
+    exact hw
+  -- Le relèvement d'un cône : le choix de la Partie 104, additif par unicité.
+  have hpc : IsLimit (PullbackCone.mk ((toGodement S.X₁).app U) (S.f.app U) wU) := by
+    let lift (s : PullbackCone ((godementMapHom S.f).app U) ((toGodement S.X₂).app U)) :
+        s.pt ⟶ S.X₁.obj U :=
+      AddCommGrpCat.ofHom
+        { toFun := fun t => (key s t).choose
+          map_zero' :=
+            godementUnits_pullback_unique (S := S) hS U.unop (s.snd 0) (key s 0).choose 0
+              (key s 0).choose_spec.1 (by
+                rw [map_zero (ConcreteCategory.hom (S.f.app U)),
+                  map_zero (ConcreteCategory.hom s.snd)])
+          map_add' := by
+            intro a b
+            exact godementUnits_pullback_unique (S := S) hS U.unop (s.snd (a + b))
+              (key s (a + b)).choose ((key s a).choose + (key s b).choose)
+              (key s (a + b)).choose_spec.1 (by
+                rw [map_add (ConcreteCategory.hom (S.f.app U)),
+                  (key s a).choose_spec.1, (key s b).choose_spec.1,
+                  map_add (ConcreteCategory.hom s.snd)]) }
+    refine PullbackCone.IsLimit.mk wU lift ?_ ?_ ?_
+    · intro s
+      ext t
+      exact (key s t).choose_spec.2
+    · intro s
+      ext t
+      exact (key s t).choose_spec.1
+    · intro s m hm₁ hm₂
+      ext t
+      refine godementUnits_pullback_unique (S := S) hS U.unop (s.snd t) (m t)
+        ((key s t).choose) ?_ (key s t).choose_spec.1
+      have h := congrArg (fun (k : s.pt ⟶ S.X₂.obj U) => k t) hm₂
+      simpa using h
+  -- Transport du cône point par point vers l'image, par l'évaluation en `U`,
+  -- du cône global : `PullbackCone.isLimitMapConePullbackConeEquiv` commute
+  -- `PullbackCone.mk` et `Functor.mapCone`.
+  have hpc' : IsLimit
+      (PullbackCone.mk (((evaluation (Opens X)ᵒᵖ AddCommGrpCat.{u}).obj U).map (toGodement S.X₁))
+        (((evaluation (Opens X)ᵒᵖ AddCommGrpCat.{u}).obj U).map S.f)
+        (by simp only [← Functor.map_comp, toGodement_naturality S.f]) :
+        PullbackCone (((evaluation (Opens X)ᵒᵖ AddCommGrpCat.{u}).obj U).map (godementMapHom S.f))
+          (((evaluation (Opens X)ᵒᵖ AddCommGrpCat.{u}).obj U).map (toGodement S.X₂))) := hpc
+  exact (isLimitMapConePullbackConeEquiv _ _).symm hpc'
+
+/-- **La flèche de conoyaux des unités est un monomorphisme** : la flèche
+`coker μ₁ → coker μ₂` induite par le carré des unités est mono, conséquence
+directe du fait que ce carré est cartésien. C'est la moitié **mono** de la
+suite des conoyaux `0 → coker μ₁ → coker μ₂ → coker μ₃ → 0` — l'injectivité de
+sa première flèche non nulle. La moitié **épi** et l'exactitude en `coker μ₂`
+restent à établir.
+
+**Renvoi Stacks** — *absent* : aucun énoncé nommé chez Stacks ne dit que
+`f_* f^*` transporte le carré des unités en un monomorphisme de conoyaux ; le
+pendant le plus proche, `Cohomology/GodementResolution/StalkHomotopy.lean:558`
+`quasiIso_godementAugmentation`, porte sur la classe des quasi-isomorphismes,
+autre contenu. Le conoyau de l'unité de `X₁` s'injecte dans celui de l'unité
+de `X₂` -/
+theorem mono_cokernelMap_godementUnits {S : ShortComplex (X.Presheaf AddCommGrpCat.{u})}
+    (hS : S.ShortExact) (hsep : Mono (toGodement S.X₃)) :
+    Mono (cokernel.map (toGodement S.X₁) (toGodement S.X₂) S.f (godementMapHom S.f)
+      (toGodement_naturality S.f)) :=
+  Abelian.mono_cokernel_map_of_isPullback (isPullback_godementUnits hS hsep)
+
+set_option maxHeartbeats 1000000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- **La flèche d'étage au degré `1` est un monomorphisme** : c'est la moitié
+mono de la SES des étages au cran `1`, transportée par `C⁰`
+(`godementMapHom_mono`) depuis le monomorphisme des conoyaux des unités. La
+première flèche du complexe des étages au degré `1` est donc injective, sous
+les seules hypothèses de la suite courte exacte et de la séparéité du terme
+droit — et sans aucune hypothèse sur `X₁`.
+
+**Renvoi Stacks** — *absent* : aucun énoncé nommé chez Stacks ne dit que
+`f_* f^*` préserve la monomorphie de la flèche d'étage en degré `1` ; le
+pendant le plus proche, `Cohomology/GodementResolution/StalkHomotopy.lean:558`
+`quasiIso_godementAugmentation` (0FKS clause (3)), est un énoncé de
+quasi-isomorphisme sur les tiges. La flèche d'étage `C⁰(coker μ₁) → C⁰(coker μ₂)`
+est injective -/
+theorem mono_godementCanonicalMap_one {S : ShortComplex (X.Presheaf AddCommGrpCat.{u})}
+    (hS : S.ShortExact) (hsep : Mono (toGodement S.X₃)) :
+    Mono (godementCanonicalMap S.X₁ S.X₂ S.f 1) := by
+  have : Mono (cokernel.map (toGodement S.X₁) (toGodement S.X₂) S.f (godementMapHom S.f)
+      (toGodement_naturality S.f)) := mono_cokernelMap_godementUnits hS hsep
+  rw [godementCanonicalMap_one]
+  exact godementMapHom_mono _
 
 end Grothendieck
