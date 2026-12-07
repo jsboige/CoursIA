@@ -3,20 +3,52 @@ name: Runner variance guard (#15574)
 # Garde advisory de variance des runners self-hosted -- item 4 de #15574,
 # spec arbitree c.5916600342 : un runner est SIGNALE quand un meme job y
 # depasse 3x la mediane du pool pour ce job, au moins 2 fois sur 24 h.
-# La garde ouvre ou alimente une issue qui nomme le runner et son hote ;
-# elle n'eteint rien -- le retrait reste au proprietaire de l'hote.
+# La garde n'eteint rien -- le retrait reste au proprietaire de l'hote.
 #
-# POURQUOI UNE ISSUE ET PAS UNE FENETRE 24 H DIRECTE
+# LE LOG GLISSANT VIVANT DANS UNE BRANCHE DE DONNEES
+# ---------------------------------------------------
+# Le log des 24 h (les instances lentes, releve par passage) vit dans la
+# BRANCHE DE DONNEES `data/runner-variance-guard`, fichier
+# `runner-variance-log.json` -- et plus dans le corps d'une issue de suivi.
+# Le support et son motif :
+#   - durable : un artefact de workflow EXPIRE, un cache NE DURE PAS ; une
+#     branche et un fichier versionne tiennent ;
+#   - lisible par un humain : un JSON lisible, versionne, consultable par
+#     `git show data/runner-variance-guard:runner-variance-log.json` ;
+#   - insensible a la fermeture d'une issue : une issue de suivi ne peut
+#     jamais etre fermee sans perdre l'etat du garde -- et elle encombre
+#     l'urne (#31033) ;
+#   - ecrit par la CI elle-meme : la branche est creee au premier passage
+#     mesure, sans intervention humaine.
+#
+# UNE ISSUE, ET UNIQUEMENT SUR SIGNAL
+# ----------------------------------
+# La garde n'ouvre une issue QUE lorsqu'un runner franchit le seuil (au
+# moins 2 instances lentes dans la fenetre de 24 h). L'issue nomme le
+# runner, son hote et l'extrait du log. La garde ne cherche PLUS aucune
+# issue par titre et ne cree plus d'issue de suivi permanente.
+#
+# UNE FENETRE D'UNE HEURE, UN CRITERE SUR 24 H
+# --------------------------------------------
 # Le jeton de workflow plafonne a 1000 requetes/h et le depot tourne a
 # ~780 runs/h mesures (cf runner-coresidence-advisory.yml) : chaque run
 # mesure la fenetre d'UNE HEURE (maximum quota-safe), et le criterium
-# "2 fois sur 24 h" se joue sur le LOG accumule dans le corps de l'issue
-# de suivi -- relue, enrichie et raza-24 h a chaque passage par
-# scripts/ci/check_runner_variance.py.
+# "2 fois sur 24 h" se joue sur le LOG ACCUMULE de la branche de donnees
+# -- relu, enrichi et raza-24 h a chaque passage.
+#
+# UN TIR SANS SIGNAL N'ECRIT QUE LE LOG VIEILLI
+# ----------------------------------------------
+# Un passage mesure qui ne franchit le seuil n'ouvre AUCUNE issue et ne
+# cherche aucune issue : il ecrit le log vielli (fenetre courante fusionnee,
+# entrees de plus de 24 h retirees). C'est cette ecriture-la qui fait
+# vieillir le log ET qui accumule les instances lentes d'un passage sans
+# signal -- sans elle, le criterium "2 fois sur 24 h" ne pourrait jamais
+# s'atteindre. Verdict degrade (quota de la plateforme, #18763) : ni issue,
+# ni ecriture du log.
 #
 # ADVISORY PAR CONSTRUCTION : schedule + workflow_dispatch seulement, jamais
 # pull_request ni push -- un run ne peut jamais bloquer une PR. Le job
-# tourne sur ubuntu-latest (jamais self-hosted : l'observateur ne consomme
+# tourne sur ubuntu-latest (jamais self-hosted : l'observateur ne consume
 # pas ce qu'il observe).
 
 on:
@@ -32,7 +64,10 @@ on:
         default: "60"
 
 permissions:
-  issues: write
+  contents: write   # ecriture de la branche de donnees (le log glissant) ;
+                    # le jeton GITHUB_TOKEN n'est pas limitable a une branche
+  actions: read     # lecture des runs et des jobs (le predicat de lenteur)
+  issues: write     # ouverture de l'issue de signal, et elle seule
 
 concurrency:
   group: runner-variance-guard
@@ -42,71 +77,91 @@ jobs:
   measure-and-signal:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      DATA_BRANCH: data/runner-variance-guard
+      LOG_PATH: runner-variance-log.json
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 1
           sparse-checkout: scripts/ci
 
-      - name: Measure window and merge 24 h log
+      - name: Read the rolling log from the data branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          # Le log se lit AVANT la mesure : la fenetre courante se fusionne
+          # avec le log deja accumule (criterium "2 fois sur 24 h").
+          if gh api "repos/${GITHUB_REPOSITORY}/contents/${LOG_PATH}?ref=${DATA_BRANCH}" --jq '.content' 2>/dev/null | base64 -d > log.json; then
+            echo "log lu sur ${DATA_BRANCH} : $(wc -c < log.json) octets"
+          else
+            echo "pas de log sur ${DATA_BRANCH} -- log vide (premier passage)"
+            : > log.json
+          fi
+
+      - name: Measure the window and decide
         env:
           GH_TOKEN: ${{ github.token }}
           WINDOW: ${{ inputs.window_minutes || '60' }}
         run: |
           set -euo pipefail
-          ISSUE_TITLE="runner-variance-guard #15574 (suivi 24 h)"
-          # Issue de suivi : le corps PORTE le log (bloc variance-guard-log)
-          ISSUE_NUMBER=$(gh api -X GET "search/issues" -f q='repo:jsboige/CoursIA is:issue is:open in:title "runner-variance-guard #15574"' --jq '.items | if length > 0 then .[0].number else 0 end' 2>/dev/null || echo 0)
-          if [ "${ISSUE_NUMBER:-0}" = "0" ]; then
-            echo "no body" > body.md
-          else
-            gh issue view "$ISSUE_NUMBER" --json body --jq .body > body.md
-          fi
           python3 scripts/ci/check_runner_variance.py \
-            --window-minutes "$WINDOW" --body-file body.md --json > verdict.json
-          jq -r '.next_body' verdict.json > next_body.md
-          jq '{runs_measured, window_slow_runners, log_entries, signals}' verdict.json
+            --window-minutes "$WINDOW" --log-file log.json --json > decision.json
+          jq '{runs_measured, window_slow_runners, log_entries, signals: (.signals | length), issues: (.issues | length)}' decision.json
 
-      - name: Feed tracking issue (create or update log body)
+      - name: Open one issue per signal (advisory -- names runner and host)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          # Verdict degrade (rate limit de la plateforme, #18763) : ne PAS
-          # ecraser le corps de l'issue de suivi avec un log non mesure.
-          if [ "$(jq -r '.measured // true' verdict.json)" = "false" ]; then
-            echo "degraded verdict (measured=false) -- tracking issue left untouched"
+          if [ "$(jq -r '.measured // true' decision.json)" = "false" ]; then
+            echo "verdict degrade (measured=false) -- aucune issue"
             exit 0
           fi
-          ISSUE_TITLE="runner-variance-guard #15574 (suivi 24 h)"
-          EXISTING=$(gh api -X GET "search/issues" -f q='repo:jsboige/CoursIA is:issue is:open in:title "runner-variance-guard #15574"' --jq '.items | if length > 0 then .[0].number else 0 end' 2>/dev/null || echo 0)
-          if [ "${EXISTING:-0}" = "0" ]; then
-            gh issue create --title "$ISSUE_TITLE" \
-              --body-file next_body.md \
-              --label ci > /dev/null || gh issue create --title "$ISSUE_TITLE" --body-file next_body.md > /dev/null
-          else
-            gh issue edit "$EXISTING" --body-file next_body.md
-          fi
-
-      - name: Post signal comments (advisory -- names runner and host)
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          if [ "$(jq -r '.measured // true' verdict.json)" = "false" ]; then
-            echo "degraded verdict -- no signal to post"
-            exit 0
-          fi
-          # .signals ne porte que les NOUVEAUX signaux (compte croissant
-          # depuis le dernier passage) : un runner deja signale au meme
-          # compte n'est pas re-poste (relecture ai-01 e04d4e3f3b).
-          COUNT=$(jq '.signals | length' verdict.json)
+          COUNT=$(jq '.issues | length' decision.json)
           if [ "$COUNT" = "0" ]; then
-            echo "no NEW signal this pass (re-signals only when a runner slow-instance count grows)"
+            echo "aucun signal nouveau -- aucune issue ouverte"
             exit 0
           fi
-          ISSUE_NUMBER=$(gh api -X GET "search/issues" -f q='repo:jsboige/CoursIA is:issue is:open in:title "runner-variance-guard #15574"' --jq '.items[0].number')
-          # Programme jq en fichier (-f) : aucune apostrophe a echapper dans
-          # ce run (un programme inline cassait bash -n, unexpected EOF).
-          jq -r -f scripts/ci/runner_variance_signal.jq verdict.json > signal.md
-          gh issue comment "$ISSUE_NUMBER" --body-file signal.md
+          # Les issues sont ouvertes AVANT l'ecriture du log : si l'ouverture
+          # echoue, le log n'est pas ecrit et le signal sera rejoue au
+          # passage suivant -- un signal perdu ne se voit pas, un doublon se
+          # voit.
+          jq -c '.issues[]' decision.json | while read -r issue; do
+            printf '%s' "$issue" | jq -r '.title' > issue_title.txt
+            printf '%s' "$issue" | jq -r '.body' > issue_body.md
+            gh issue create --title "$(cat issue_title.txt)" --body-file issue_body.md --label ci \
+              || gh issue create --title "$(cat issue_title.txt)" --body-file issue_body.md
+          done
+
+      - name: Write the aged log to the data branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if [ "$(jq -r '.measured // true' decision.json)" = "false" ]; then
+            echo "verdict degrade (measured=false) -- log laisse intact"
+            exit 0
+          fi
+          jq -r '.log_document' decision.json > log_document.json
+          # La branche de donnees n'existe peut-etre pas encore : elle est
+          # creee depuis la branche par defaut, puis le fichier est ecrit par
+          # l'API contents (une seule ecriture par passage mesure).
+          if gh api "repos/${GITHUB_REPOSITORY}/git/ref/heads/${DATA_BRANCH}" --jq '.object.sha' > base_sha.txt 2>/dev/null; then
+            BASE_SHA=$(cat base_sha.txt)
+          else
+            DEFAULT_BRANCH=$(gh api "repos/${GITHUB_REPOSITORY}" --jq '.default_branch')
+            BASE_SHA=$(gh api "repos/${GITHUB_REPOSITORY}/git/ref/heads/${DEFAULT_BRANCH}" --jq '.object.sha')
+            gh api -X POST "repos/${GITHUB_REPOSITORY}/git/refs" \
+              -f ref="refs/heads/${DATA_BRANCH}" -f sha="${BASE_SHA}" > /dev/null
+          fi
+          # sha du FICHIER : vide quand il n'existe pas encore (creation).
+          FILE_SHA=$(gh api "repos/${GITHUB_REPOSITORY}/contents/${LOG_PATH}?ref=${DATA_BRANCH}" --jq '.sha' 2>/dev/null || echo "")
+          jq -n --arg content "$(base64 -w0 < log_document.json)" \
+                --arg branch "${DATA_BRANCH}" \
+                --arg sha "${FILE_SHA}" \
+                --arg message "Garde de variance (#15574) : log glissant au $(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+                '{message: $message, content: $content, branch: $branch}
+                 + (if $sha == "" then {} else {sha: $sha} end)' \
+            | gh api -X PUT "repos/${GITHUB_REPOSITORY}/contents/${LOG_PATH}" --input - --jq '.commit.sha'

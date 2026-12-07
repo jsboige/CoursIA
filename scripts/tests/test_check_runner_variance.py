@@ -1,9 +1,17 @@
 #!/usr/bin/env python3
-"""Tests offline de la garde de variance runners (#15574 item 4).
+"""Tests de l'organe et du workflow de la garde de variance (#15574, #31033).
 
-L'analyse est pure (dictionnaires -> verdicts) : chaque predicat du mandat
-d'arbitrage (c.5916600342) a son controle, plus les gardes anti-faux-positif
-(pool petit / mediane trop basse / raza 24 h).
+L'organe (`scripts/ci/check_runner_variance.py`) collecte la fenetre
+mesuree, lit le log de la branche de donnees et rend le verdict ; la
+DECISION elle-meme vit dans le module pur
+(`scripts/ci/runner_variance_decision.py`), teste dans
+test_runner_variance_decision.py. Le temoin d'equivalence du calcul
+d'origine est dans test_runner_variance_equivalence.py.
+
+Ce fichier verifie le CONTRAT DE LA CLI de l'organe (forme du verdict,
+verdict degrade, instrument casse) et le CONTRAT DU WORKFLOW (syntaxe bash
+de chaque etape, absence de recherche d'issue par titre, permissions,
+une issue et une seule, et seulement sur signal).
 """
 
 from __future__ import annotations
@@ -18,178 +26,120 @@ from pathlib import Path
 
 import pytest
 
-# Le module vit dans scripts/ci (convention scripts/tests : cf
-# test_check_absorbed_check_run_identity.py ; scripts-tests.yml collecte
-# scripts/tests, pas scripts/ci -- relecture ai-01 e04d4e3f3b).
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ci"))
-
-from check_runner_variance import (  # noqa: E402
-    evaluate_signals,
-    find_slow_instances,
-    merge_log,
-    next_signaled,
-    parse_log_body,
-    render_log_body,
-    select_new_signals,
-)
-
 REPO_ROOT = Path(__file__).resolve().parents[2]
 WORKFLOW = REPO_ROOT / ".github" / "workflows" / "runner-variance-guard.yml"
-JQ_PROGRAM = REPO_ROOT / "scripts" / "ci" / "runner_variance_signal.jq"
+MODULE = REPO_ROOT / "scripts" / "ci" / "runner_variance_decision.py"
 
-NOW = datetime(2026, 9, 30, 18, 0, 0, tzinfo=timezone.utc)
-BASE = datetime(2026, 9, 30, 17, 0, 0, tzinfo=timezone.utc)
+# Le module vit dans scripts/ci (convention scripts/tests : cf
+# test_check_absorbed_check_run_identity.py ; scripts-tests.yml collecte
+# scripts/tests, pas scripts/ci).
+sys.path.insert(0, str(REPO_ROOT / "scripts" / "ci"))
+
+import check_runner_variance as organ  # noqa: E402
+
+NOW = datetime(2026, 12, 7, 18, 0, 0, tzinfo=timezone.utc)
+BASE = datetime(2026, 12, 7, 17, 0, 0, tzinfo=timezone.utc)
 
 
-def _job(name: str, runner: str | None, minutes: float, conclusion: str = "success") -> dict:
+def _job(name: str, runner: str | None, minutes: float,
+         conclusion: str = "success") -> dict:
     started = BASE
     return {
         "name": name,
         "status": "completed",
         "conclusion": conclusion,
         "started_at": started.strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "completed_at": (started + timedelta(minutes=minutes)).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "completed_at": (started + timedelta(minutes=minutes)).strftime(
+            "%Y-%m-%dT%H:%M:%SZ"),
         "runner_name": runner,
     }
 
 
-def _run(jobs: list[dict]) -> dict:
-    return {"name": "CI", "jobs": jobs}
+def _fenetre(lent: str | None = None, minutes_lent: float = 7.0) -> list[dict]:
+    """Une fenetre de quatre jobs, dont un runner lent (3x la mediane)."""
+    jobs = []
+    for index in range(4):
+        runner = lent if (lent and index == 1) else "pool-%index"
+        minutes = minutes_lent if (lent and index == 1) else 2.0
+        jobs.append(_job("tests", runner, minutes))
+    return [{"id": 1, "name": "CI", "status": "completed", "jobs": jobs}]
 
 
-def test_signal_deux_instances_sur_24h():
-    """Le critere exact du mandat : >= 2 fois sur 24 h -> signal."""
-    fenetre1 = _run([_job("tests", f"runner-A-{i}", 7.0 if i == 1 else 2.0) for i in range(4)])
-    slow1 = find_slow_instances([fenetre1])
-    assert "runner-A-1" in slow1
-
-    log = merge_log([], slow1, NOW - timedelta(hours=2))
-    # fenetre suivante, meme runner a nouveau 3x la mediane
-    fenetre2 = _run([_job("tests", f"runner-A-{i}", 7.5 if i == 1 else 2.0) for i in range(4)])
-    slow2 = find_slow_instances([fenetre2])
-    log = merge_log(log, slow2, NOW)
-    signals = evaluate_signals(log)
-    assert len(signals) == 1
-    assert signals[0]["runner"] == "runner-A-1"
-    assert signals[0]["hit_count"] == 2
+# --- Le contrat de la CLI de l'organe ----------------------------------------
 
 
-def test_une_seule_instance_ne_signal_pas():
-    fenetre = _run([_job("tests", f"runner-B-{i}", 9.0 if i == 3 else 2.0) for i in range(4)])
-    log = merge_log([], find_slow_instances([fenetre]), NOW)
-    assert evaluate_signals(log) == []
+def test_le_verdict_porte_le_log_et_les_issues(monkeypatch, tmp_path, capsys):
+    """Le verdict dit quoi ecrire (le log) et quoi faire (les issues)."""
+    monkeypatch.setattr(organ, "collect_runs", lambda *a, **k: [])
+    code = organ.main(["--now", NOW.strftime("%Y-%m-%dT%H:%M:%SZ"),
+                        "--window-minutes", "60", "--json"])
+    assert code == 0
+    verdict = json.loads(capsys.readouterr().out)
+    assert "measured" not in verdict  # le workflow lit .measured // true
+    assert verdict["runs_measured"] == 0
+    assert verdict["signals"] == []
+    assert verdict["issues"] == []
+    assert json.loads(verdict["log_document"])["entries"]
 
 
-def test_pool_trop_petit_exclu():
-    """3 instances = sous min_pool=4 : pas de mediane, pas de signal."""
-    fenetre = _run([_job("tests", f"runner-C-{i}", 30.0 if i == 0 else 2.0) for i in range(3)])
-    assert find_slow_instances([fenetre]) == {}
+def test_le_verdict_degrade_ne_touche_rien(monkeypatch, capsys):
+    """Quota de la plateforme : verdict degrade, exit 0, ni issue ni log."""
+    def rate_limite(*args, **kwargs):
+        raise organ.RateLimitError(
+            "gh api rate-limited for repos/o/r/actions/runs: gh: API rate "
+            "limit exceeded for installation")
+
+    monkeypatch.setattr(organ, "collect_runs", rate_limite)
+    code = organ.main(["--now", NOW.strftime("%Y-%m-%dT%H:%M:%SZ"),
+                        "--window-minutes", "60", "--json"])
+    verdict = json.loads(capsys.readouterr().out)
+    assert code == 0
+    assert verdict["measured"] is False
+    assert "log_document" not in verdict
 
 
-def test_mediane_trop_basse_exclue():
-    """Tripler 8 secondes de bruit n'est pas un signal."""
-    fenetre = _run([_job("lint", f"runner-D-{i}", 0.4 if i == 2 else 0.1) for i in range(4)])
-    assert find_slow_instances([fenetre]) == {}
+def test_un_instrument_casse_sort_en_2(monkeypatch, capsys):
+    """Un instrument casse reste fail-loud : exit 2, jamais un zero propre."""
+    def casse(*args, **kwargs):
+        raise organ.MeasurementError("actions/runs response has no workflow_runs list")
+
+    monkeypatch.setattr(organ, "collect_runs", casse)
+    code = organ.main(["--now", NOW.strftime("%Y-%m-%dT%H:%M:%SZ"),
+                        "--window-minutes", "60", "--json"])
+    assert code == 2
 
 
-def test_job_timeout_compte_comme_instance_lente():
-    """Le job tue par timeout-minutes est l'instance lente canonique (#15574)."""
-    fenetre = _run([_job("tests", f"runner-E-{i}", 15.0 if i == 0 else 3.0,
-                         conclusion="failure") if i == 0
-                    else _job("tests", f"runner-E-{i}", 3.0) for i in range(4)])
-    slow = find_slow_instances([fenetre])
-    assert "runner-E-0" in slow
-    assert slow["runner-E-0"][0]["conclusion"] == "failure"
+def test_le_log_de_la_branche_de_donnees_est_relu(monkeypatch, tmp_path, capsys):
+    """L'organe lit le log du fichier, pas le corps d'une issue."""
+    monkeypatch.setattr(organ, "collect_runs", lambda *a, **k: [])
+    log = tmp_path / "runner-variance-log.json"
+    log.write_text(json.dumps({"entries": [], "signaled": {}}), encoding="utf-8")
+    code = organ.main(["--now", NOW.strftime("%Y-%m-%dT%H:%M:%SZ"),
+                        "--window-minutes", "60", "--log-file", str(log),
+                        "--json"])
+    assert code == 0
+    verdict = json.loads(capsys.readouterr().out)
+    assert verdict["log_entries"] == 1
 
 
-def test_log_raza_24h():
-    """Une entree de 25 h sort du log : son hit ne compte plus."""
-    lent = _run([_job("tests", f"runner-F-{i}", 7.0 if i == 1 else 2.0) for i in range(4)])
-    log = merge_log([], find_slow_instances([lent]), NOW - timedelta(hours=25))
-    log = merge_log(log, {}, NOW)
-    assert evaluate_signals(log) == []
+# --- Le contrat du workflow --------------------------------------------------
 
 
-def test_corps_issue_roundtrip():
-    """Le log ET l'etat de signalement survivent au passage par le corps."""
-    fenetre = _run([_job("tests", f"runner-G-{i}", 7.0 if i == 2 else 2.0) for i in range(4)])
-    log = merge_log([], find_slow_instances([fenetre]), NOW)
-    body = "Garde de variance -- le bloc suivant est l'etat.\n\n" \
-        + render_log_body(log, {"runner-G-2": 1})
-    entries, signaled = parse_log_body(body)
-    assert entries == log
-    assert signaled == {"runner-G-2": 1}
-    assert evaluate_signals(entries) == []  # 1 hit seulement
-    # le body sans bloc rend un log vide, pas une erreur
-    assert parse_log_body("rien ici") == ([], {})
-    # ancien format (sans cle signaled) : etat vide, entrees lisibles
-    old_format = "```" + "variance-guard-log\n" \
-        + json.dumps({"entries": log}) + "\n```"
-    entries_old, signaled_old = parse_log_body(old_format)
-    assert entries_old == log and signaled_old == {}
-
-
-def test_deux_runners_distincts_deux_hotes():
-    """Le signalement nomme le runner ET son hote (host_of du sibling)."""
-    jobs = [_job("tests", f"hostX-docker-{i}", 7.0 if i == 9 else 2.0) for i in range(10)]
-    log = merge_log([], find_slow_instances([_run(jobs)]), NOW)
-    log = merge_log(log, find_slow_instances([_run(jobs)]), NOW + timedelta(minutes=5))
-    signals = evaluate_signals(log)
-    assert len(signals) == 1
-    assert signals[0]["runner"] == "hostX-docker-9"
-    assert signals[0]["host"] == "hostX-docker"  # host_of: prefixe avant le suffixe de slot
-
-
-def test_resignal_seulement_si_compte_croit():
-    """Un runner deja signale n'est re-poste que si son compte AUGMENTE.
-
-    Sans ce delta, le garde posterait le meme commentaire toutes les 2 h
-    tant que les instances restent dans la fenetre 24 h (relecture ai-01
-    e04d4e3f3b).
-    """
-    jobs = [_job("tests", f"runner-H-{i}", 7.0 if i == 1 else 2.0) for i in range(4)]
-    log = merge_log([], find_slow_instances([_run(jobs)]), NOW - timedelta(hours=2))
-    log = merge_log(log, find_slow_instances([_run(jobs)]), NOW)
-    signals = evaluate_signals(log)
-    assert [s["hit_count"] for s in signals] == [2]
-    # premier passage : tout signal nouveau
-    assert len(select_new_signals(signals, {})) == 1
-    # passages suivants a compte constant : rien de nouveau
-    state = next_signaled(signals)
-    assert select_new_signals(signals, state) == []
-    # une TROISIEME instance arrive : le compte croit, on re-signal
-    log = merge_log(log, find_slow_instances([_run(jobs)]), NOW + timedelta(minutes=30))
-    grown = evaluate_signals(log)
-    assert [s["hit_count"] for s in grown] == [3]
-    fresh = select_new_signals(grown, state)
-    assert len(fresh) == 1 and fresh[0]["hit_count"] == 3
-
-
-def test_chute_sous_seuil_reset_l_etat():
-    """Le runner qui retombe sous min_hits perd son etat : re-accumuler le re-signal."""
-    jobs = [_job("tests", f"runner-K-{i}", 7.0 if i == 1 else 2.0) for i in range(4)]
-    log = merge_log([], find_slow_instances([_run(jobs)]), NOW - timedelta(hours=2))
-    log = merge_log(log, find_slow_instances([_run(jobs)]), NOW)
-    state = next_signaled(evaluate_signals(log))
-    # 25 h plus tard, les instances ont expire : le log est vide
-    log = merge_log(log, {}, NOW + timedelta(hours=25, minutes=1))
-    assert evaluate_signals(log) == []
-    assert next_signaled([]) == {}  # l'etat ne garde pas un runner sorti
-    # re-accumulation complete : signal a nouveau NOUVEAU
-    log = merge_log(log, find_slow_instances([_run(jobs)]), NOW + timedelta(hours=26))
-    log = merge_log(log, find_slow_instances([_run(jobs)]), NOW + timedelta(hours=26, minutes=30))
-    signals = evaluate_signals(log)
-    assert len(select_new_signals(signals, {})) == 1
-
-
-def test_workflow_steps_passent_bash_n():
-    """Regression du rouge e04d4e3f3b : chaque run: du workflow doit etre
-    analysable par bash. Le step fautif declarait un programme jq entre
-    apostrophes contenant l\\'hote : bash -n rendait unexpected EOF, et le
-    workflow ne rougissait qu'au PREMIER vrai signalement."""
+def _yaml() -> dict:
     import yaml
-    wf = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))
-    steps = wf["jobs"]["measure-and-signal"]["steps"]
+
+    return yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))
+
+
+def test_chaque_step_du_workflow_passe_bash_n():
+    """Chaque run: du workflow doit etre analysable par bash.
+
+    Le rouge e04d4e3f3b venait d'un programme jq entre apostrophes declare
+    dans un run: : bash -n rendait unexpected EOF, et le workflow ne
+    rougissait qu'au PREMIER vrai signalement. Le rendu du signal est
+    maintenant produit par le module pur, mais la garde reste.
+    """
+    steps = _yaml()["jobs"]["measure-and-signal"]["steps"]
     tmp = tempfile.mkdtemp()
     try:
         for step in steps:
@@ -214,31 +164,51 @@ def test_workflow_steps_passent_bash_n():
         shutil.rmtree(tmp, ignore_errors=True)
 
 
-def test_programme_jq_en_tete_puis_liste():
-    """Le rendu jq : un en-tete PAR SIGNAL, puis la liste des instances
-    join(\\n) -- l'ancienne forme repetait l'en-tete complet par instance."""
-    if not shutil.which("jq"):
-        pytest.skip("jq absent de la machine de test")
-    verdict = {
-        "signals": [{
-            "runner": "hostX-docker-9", "host": "hostX-docker", "hit_count": 2,
-            "hits": [
-                {"ts": "t1", "job": "CI :: tests", "duration_minutes": 7.0,
-                 "pool_median_minutes": 2.0, "ratio": 3.5, "conclusion": "success"},
-                {"ts": "t2", "job": "CI :: tests", "duration_minutes": 8.0,
-                 "pool_median_minutes": 2.0, "ratio": 4.0, "conclusion": "failure"},
-            ],
-        }],
-    }
-    proc = subprocess.run(
-        ["jq", "-r", "-f", str(JQ_PROGRAM)],
-        input=json.dumps(verdict), capture_output=True, text=True,
-        encoding="utf-8", errors="replace")
-    assert proc.returncode == 0, proc.stderr
-    out = proc.stdout
-    assert out.count("## SIGNAL") == 1  # en-tete UNE fois
-    assert out.count("- t1 --") == 1 and out.count("- t2 --") == 1  # liste join
-    assert "hote hostX-docker" in out
+def test_le_workflow_ne_cherche_plus_issue_par_titre():
+    """La garde ne lit ni n'ecrit dans une issue : le log vit dans la branche.
+
+    C'est le coeur de #31033 : une issue de suivi ne peut jamais etre fermee
+    sans perdre l'etat du garde, et elle encombre l'urne.
+    """
+    texte = WORKFLOW.read_text(encoding="utf-8")
+    assert "search/issues" not in texte
+    assert "in:title" not in texte
+    assert "gh issue comment" not in texte
+    assert "gh issue edit" not in texte
+
+
+def test_le_workflow_ouvre_une_issue_seulement_sur_signal():
+    """L'ouverture d'issue est gardee par le nombre de signaux a ouvrir."""
+    texte = WORKFLOW.read_text(encoding="utf-8")
+    assert "gh issue create" in texte
+    assert ".issues | length" in texte
+    assert "aucun signal nouveau" in texte
+
+
+def test_le_workflow_declare_les_permissions_necessaires():
+    """contents: write pour la branche de donnees, issues: write pour le signal."""
+    permissions = _yaml()["permissions"]
+    assert permissions["contents"] == "write"
+    assert permissions["issues"] == "write"
+
+
+def test_le_sparse_checkout_couvre_le_module_de_decision():
+    """Le module pur doit etre dans le checkout, sinon le run echoue."""
+    etapes = _yaml()["jobs"]["measure-and-signal"]["steps"]
+    checkouts = [e for e in etapes if str(e.get("uses") or "").startswith("actions/checkout")]
+    assert checkouts, "le workflow ne fait pas de checkout"
+    sparse = checkouts[0]["with"]["sparse-checkout"]
+    assert "scripts/ci" in sparse
+    assert MODULE.is_file()
+
+
+def test_le_workflow_lit_le_log_avant_de_decider():
+    """Le log se lit avant la mesure : la fenetre se fusionne avec lui."""
+    etapes = _yaml()["jobs"]["measure-and-signal"]["steps"]
+    noms = [e.get("name") or "" for e in etapes]
+    lecture = next(i for i, nom in enumerate(noms) if "Read the rolling log" in nom)
+    mesure = next(i for i, nom in enumerate(noms) if "Measure the window" in nom)
+    assert lecture < mesure
 
 
 if __name__ == "__main__":
