@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-12-04
+> REFERENCE — vivante — dernière révision 2026-12-05
 
 # Périmètre PRODUCTION — dérivation mécanique v1
 
@@ -213,15 +213,15 @@ l'Epic) ; un dossier de revue est alors préparé (T2).*
 - [ ] `MyIA.AI.Notebooks/GenAI/Image/02-Advanced/02-5-Bonsai-Image-Ternary.ipynb`
 <!-- MyIA.AI.Notebooks/GenAI/Audio/02-Advanced -->
 
-- [ ] `MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-1-TTS-Expressif-Controle-Emotion-Python.ipynb`
-- [ ] `MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-2-XTTS-Voice-Cloning-Python.ipynb`
-- [ ] `MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-3-MusicGen-Generation-Python.ipynb`
-- [ ] `MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-4-Demucs-Source-Separation-Python.ipynb`
-- [ ] `MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-5-Multi-Model-TTS-Gateway-Python.ipynb`
-- [ ] `MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-6-MIDI-Generation-Python.ipynb`
-- [ ] `MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-7-Generation-Chanson-Complete-Python.ipynb`
+- [ ] `MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-01-TTS-Expressif-Controle-Emotion-Python.ipynb`
+- [ ] `MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-XTTS-Voice-Cloning-Python.ipynb`
+- [ ] `MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-MusicGen-Generation-Python.ipynb`
+- [ ] `MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Demucs-Source-Separation-Python.ipynb`
+- [ ] `MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-05-Multi-Model-TTS-Gateway-Python.ipynb`
+- [ ] `MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-06-MIDI-Generation-Python.ipynb`
+- [ ] `MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-07-Generation-Chanson-Complete-Python.ipynb`
 - [ ] `MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-8-Expressive-TTS-Python.ipynb`
-- [ ] `MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-9-Text-to-Song-Multilingue-Python.ipynb`
+- [ ] `MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-09-Text-to-Song-Multilingue-Python.ipynb`
 <!-- MyIA.AI.Notebooks/GenAI/Video/02-Advanced -->
 
 - [ ] `MyIA.AI.Notebooks/GenAI/Video/02-Advanced/02-1-Generation-Video-Locale.ipynb`
