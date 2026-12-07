@@ -103,6 +103,7 @@
       "RL/RL-17-Reward-Tampering-CSharp.ipynb"
     ],
     "SciencesCalcul/Geographie": [
+      "SciencesCalcul/Geographie/SIG-01-Projections-Systemes-Reference-Python.ipynb",
       "SciencesCalcul/Geographie/SIG-02-Vecteur-Jointure-Choroplethe-Python.ipynb"
     ],
     "SciencesCalcul/Mathematiques": [
@@ -165,10 +166,10 @@
     "behind_origin_main": 0,
     "branch": "main",
     "dirty": false,
-    "head": "5e1e03213b3e8b2ad9a23a3396b0815df8a45854",
+    "head": "0f9889b395eee527c0a20626372b038d32109c55",
     "instrument": "2026-11-02.1",
     "non_main": false,
-    "origin_main": "5e1e03213b3e8b2ad9a23a3396b0815df8a45854",
-    "written_at": "2026-12-07T17:32:34Z"
+    "origin_main": "0f9889b395eee527c0a20626372b038d32109c55",
+    "written_at": "2026-12-07T18:44:31Z"
   }
 }
