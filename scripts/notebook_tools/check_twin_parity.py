@@ -500,7 +500,7 @@ def scan_coverage(repo_root: Path, pairs: list) -> dict:
 
     Les `*_output.ipynb` (artefacts d'execution) sont exclus des deux cotes.
     """
-    r = _run_git(["git", "ls-files", "--", "*.ipynb"], cwd=repo_root)
+    r = _run_git(["git", "-c", "core.quotePath=false", "ls-files", "--", "*.ipynb"], cwd=repo_root)
     if r.returncode != 0:
         raise SystemExit("Erreur : `git ls-files` a echoue (depot inaccessible ?).")
 
@@ -539,7 +539,7 @@ def _git_blob_sha(repo_root: Path, rel_path: str, git_ref: str = "HEAD") -> str 
     Accepte un ref arbitraire (HEAD, origin/main, HEAD~1, <sha>, ...) -- permet de
     lire l'etat du depot a un instant donne sans modifier le working tree.
     """
-    r = _run_git(["git", "ls-tree", git_ref, "--", rel_path], cwd=str(repo_root))
+    r = _run_git(["git", "-c", "core.quotePath=false", "ls-tree", git_ref, "--", rel_path], cwd=str(repo_root))
     if r.returncode != 0 or not r.stdout.strip():
         return None
     # format : "<mode> <type> <blob_sha>\t<path>"

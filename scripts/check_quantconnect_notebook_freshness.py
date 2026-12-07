@@ -66,7 +66,7 @@ def git_ls_tree_tracked(relpath: str, repo_root: pathlib.Path) -> bool:
     """True si le path est tracke sur HEAD (= sera present sur clone frais)."""
     try:
         out = subprocess.run(
-            ["git", "ls-tree", "HEAD", "--", relpath],
+            ["git", "-c", "core.quotePath=false", "ls-tree", "HEAD", "--", relpath],
             cwd=str(repo_root),
             capture_output=True,
             text=True, encoding="utf-8", errors="replace",
