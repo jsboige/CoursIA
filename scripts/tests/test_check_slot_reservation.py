@@ -1549,11 +1549,11 @@ class TestTwoLevelSeriesSlots(unittest.TestCase):
     # Les huit renommages de #29328, puis ce que la PR laissait sur place.
     _RENAMES = (
         ("Audio-02-1-Chatterbox-TTS-Python",
-         "Audio-02-1-TTS-Expressif-Controle-Emotion-Python"),
+         "Audio-02-01-TTS-Expressif-Controle-Emotion-Python"),
         ("Audio-02-7-YuE2-Song-Generation-Python",
-         "Audio-02-7-Generation-Chanson-Complete-Python"),
+         "Audio-02-07-Generation-Chanson-Complete-Python"),
         ("Audio-02-9-AceStep-Music-Generation-Python",
-         "Audio-02-9-Text-to-Song-Multilingue-Python"),
+         "Audio-02-09-Text-to-Song-Multilingue-Python"),
         ("Audio-02-10-Effets-Sonores-AudioLDM2-Python",
          "Audio-02-10-Effets-Sonores-Diffusion-Latente-Python"),
         ("Audio-02-12-SVS-Singing-Voice-RVC-Python",
@@ -1566,8 +1566,8 @@ class TestTwoLevelSeriesSlots(unittest.TestCase):
          "Audio-02-15-Comprehension-Audio-Omni-Modale-Python"),
     )
     _UNTOUCHED = (
-        "Audio-02-5-Multi-Model-TTS-Gateway-Python",
-        "Audio-02-6-MIDI-Generation-Python",
+        "Audio-02-05-Multi-Model-TTS-Gateway-Python",
+        "Audio-02-06-MIDI-Generation-Python",
         "Audio-02-11-Text-to-Audio-Bruitages-Python",
         "02-2-XTTS-Voice-Cloning", "02-3-MusicGen-Generation",
         "02-4-Demucs-Source-Separation", "02-8-Expressive-TTS",
@@ -1695,7 +1695,7 @@ class TestTwoLevelSeriesSlots(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             repo = Path(td)
             old = AUD + "/02-2-XTTS-Voice-Cloning.ipynb"
-            new = AUD + "/Audio-02-2-XTTS-Voice-Cloning-Python.ipynb"
+            new = AUD + "/Audio-02-02-XTTS-Voice-Cloning-Python.ipynb"
             base = _init_repo(repo, [old])
             _git(repo, "mv", old, new)
             _commit(repo, "prefixe de serie pose")
@@ -1756,8 +1756,8 @@ class TestTwoLevelSeriesSlots(unittest.TestCase):
         "02-2-XTTS-Voice-Cloning", "02-3-MusicGen-Generation",
         "02-4-Demucs-Source-Separation", "02-8-Expressive-TTS",
         "Audio-02-1-Chatterbox-TTS-Python",
-        "Audio-02-5-Multi-Model-TTS-Gateway-Python",
-        "Audio-02-6-MIDI-Generation-Python",
+        "Audio-02-05-Multi-Model-TTS-Gateway-Python",
+        "Audio-02-06-MIDI-Generation-Python",
         "Audio-02-7-YuE2-Song-Generation-Python",
         "Audio-02-9-AceStep-Music-Generation-Python",
         "Audio-02-10-Effets-Sonores-AudioLDM2-Python",

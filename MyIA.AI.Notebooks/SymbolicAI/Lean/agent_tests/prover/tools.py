@@ -18,7 +18,17 @@ from typing import Optional, Dict, List
 from .state import ProofState, TacticAttempt, SorryContext
 from .trace import TraceLogger
 from .knowledge import ProofKnowledgeBase
-from .lean_utils import count_real_sorries, find_real_sorry_lines, resolve_lake_module
+from .lean_utils import (
+    _ERROR_BODY_MAX_CHARS,
+    _ERROR_BODY_MAX_LINES,
+    _ERROR_TOKEN,
+    _LAKE_STATUS_RE,
+    _OTHER_DIAGNOSTIC_RE,
+    _match_lean_error_header,
+    count_real_sorries,
+    find_real_sorry_lines,
+    resolve_lake_module,
+)
 
 # Forensic anti-gaming guards (axiom-cheat + sorry-relocation) live in the
 # stdlib-only `forensic_guards` module so their unit tests can load them by
@@ -51,65 +61,7 @@ from .size_guard import (
     check_size_delta,
 )
 
-# Canonical Lean/Lake error marker (#8694) -- kept byte-identical to
-# ``LeanVerifier._ERROR_TOKEN`` (``agent_tests/lean_server.py``). Lean 4 spells
-# a diagnostic either bare (``error:``) or tagged with a diagnostic class
-# (``error(lean.unknownIdentifier):``); matching the SHAPE rather than the
-# literals we happened to have seen is what stops a new Lean spelling from
-# silently reopening the #6790 false negative. The two modules cannot share an
-# import (``lean_server.py`` lives one directory up and is spec-loaded by
-# ``prover/verifier.py``), so the agreement the docstrings claim is pinned by
-# ``tests/test_error_marker_contract.py`` instead of left to prose.
-_ERROR_TOKEN = r"error(?:\([^)]*\))?"
-
-# D17 (#1453, passe 30). A Lean diagnostic continues on the lines that follow
-# its header, and nothing in that body is optional for the agent: `unsolved
-# goals` carries the goals, `Type mismatch` the two types, a `rewrite`
-# failure the pattern, the target and the whole context -- after a BLANK line
-# (measured on `lean` 4.36.0, see tests/test_error_marker_contract.py). The
-# body ends at the next diagnostic of ANY severity, at a Lake status line
-# (progress glyph, ``Build failed.``), or at the end of the output. It is
-# bounded: one failed `aesop` can print every goal of its search tree.
-_ERROR_BODY_MAX_LINES = 20
-_ERROR_BODY_MAX_CHARS = 1500
-# ``warning:``/``info:`` diagnostics in either positional shape. Not errors
-# (they are never returned as entries), but each one ENDS the body of the
-# error printed before it.
-_OTHER_DIAGNOSTIC_RE = re.compile(
-    r"\d+:\d+:\s*(?:warning|info)(?:\([^)]*\))?:"
-    r"|^(?:warning|info)(?:\([^)]*\))?:"
-)
-# Lake's own status lines: job progress glyphs and the build verdict.
-_LAKE_STATUS_RE = re.compile(
-    r"^[✔✖⚠ℹ↳➔]\s|^Build (?:completed|failed)\b|^trace: "
-)
-
-
-def _match_lean_error_header(line: str) -> Optional[tuple]:
-    """The error diagnostic starting on ``line``, else ``None``.
-
-    Returns ``(line_number_or_None, text_after_the_marker)`` for the four
-    shapes ``_parse_lean_errors`` has always recognised, in their historical
-    order. Extracted so the continuation scan can ask "does this line START
-    a diagnostic?" from the same patterns instead of a second copy of them.
-    """
-    # Standard positional: <file>:<line>:<col>: error: <msg>
-    m = re.search(r"(\d+):(\d+): " + _ERROR_TOKEN + r": (.*)", line)
-    if m:
-        return int(m.group(1)), m.group(3)
-    # Lake-prefix positional: error: <file>:<line>:<col>: <msg>  (grain a-2)
-    m = re.search(_ERROR_TOKEN + r": .*?(\d+):(\d+): (.*)", line)
-    if m:
-        return int(m.group(1)), m.group(3)
-    # Non-positional, substring form: <file>: error: <msg> (module-level)
-    m = re.search(r":\s*" + _ERROR_TOKEN + r":", line)
-    if m:
-        return None, line[m.end():].strip()
-    # Non-positional, line-start form: error: <msg> (message-only / lake-prefix no-col)
-    m = re.match(_ERROR_TOKEN + r":", line.lstrip())
-    if m:
-        return None, line.lstrip()[m.end():].strip()
-    return None
+# D17 (#1453) : l'analyse des diagnostics (corps, bornes) vit dans ``lean_utils`` -- voir ``_parse_lean_errors``.
 
 
 def _count_sorries_from_build_output(raw_output) -> int:
@@ -1813,7 +1765,7 @@ class TacticTools:
             }, ensure_ascii=False)
         return None
 
-    def _preserve_lost_progress(self, content: str) -> Path:
+    def _preserve_lost_progress(self, content: str, suffix: str = "") -> Path:
         """Write a lost-progress snapshot OUTSIDE the lake (D13, #1453).
 
         The veto branch used to keep the non-compiling content in the target
@@ -1827,12 +1779,16 @@ class TacticTools:
         ``_best_content`` (build-verified only) and without a stray ``.lean``
         module in the lake directory. Callers restore the compile-green
         content and report this path.
+
+        ``suffix`` tells the two snapshots of one veto apart: the default
+        keeps the rejected edit, ``".entry_state"`` keeps the unverified
+        content that edit started from.
         """
         stamp = time.strftime("%Y%m%dT%H%M%S")
         directory = Path(tempfile.gettempdir()) / "prover_lost_progress"
         directory.mkdir(parents=True, exist_ok=True)
         path = directory / (f"{Path(self._filepath).stem}_{stamp}_"
-                            f"{self._session_id}.lean.txt")
+                            f"{self._session_id}{suffix}.lean.txt")
         path.write_text(content, encoding="utf-8")
         return path
 
@@ -1842,7 +1798,10 @@ class TacticTools:
 
         Returns None when the build succeeds (caller continues normally).
         Returns a dict with `error` + `errors` + `reverted=True` on failure;
-        the original file content is restored before returning.
+        the original file content is restored before returning -- except on
+        the LOST_PROGRESS veto, which restores the last build-verified
+        content instead and snapshots both the rejected edit and, when it
+        differs, the entry state (``entry_state_path``).
         """
         try:
             from .verifier import get_verifier
@@ -1955,13 +1914,24 @@ class TacticTools:
                 restore_content = original_content
                 restored_from = "entry_state"
             Path(self._filepath).write_text(restore_content, encoding="utf-8")
+            # The entry state is not always the verified content: an edit
+            # accepted with build_check=False since the last verified build
+            # leaves unverified lines on disk. Restoring the verified content
+            # drops them, so keep them retrievable too (review 6213767495).
+            entry_state_path: Optional[Path] = None
+            if original_content != restore_content:
+                entry_state_path = self._preserve_lost_progress(
+                    original_content, suffix=".entry_state")
             if self._trace:
                 self._trace.log(
                     agent="TacticTools", role="lost_progress_veto",
                     content=(f"LOST_PROGRESS VETO: sorry {original_sorry_count}->"
                              f"{current_sorry_count} but {len(non_sorry_errors)} "
                              f"non-sorry errors. Progress preserved at "
-                             f"{preserved_path}; file restored to {restored_from}."),
+                             f"{preserved_path}; file restored to {restored_from}."
+                             + (f" Unverified entry state preserved at "
+                                f"{entry_state_path}."
+                                if entry_state_path is not None else "")),
                     duration_s=0.01,
                     tool_result=str(non_sorry_errors[:3]),
                 )
@@ -1970,13 +1940,16 @@ class TacticTools:
             # compile() (which increments on every fail regardless of sorry
             # progress), so the storm guard sees repeated vetoes too.
             self._bump_compile_fail()
-            return {
+            veto_result = {
                 "error": (
                     f"BUILD has {len(non_sorry_errors)} non-sorry errors, but sorry "
                     f"count decreased {original_sorry_count}->{current_sorry_count}. "
                     f"The file is back to its last compiling state "
-                    f"({restored_from}); your progress is saved at {preserved_path}. "
-                    f"Re-apply it in smaller steps that keep the build green."
+                    f"({restored_from}); your progress is saved at {preserved_path}."
+                    + (f" The unverified content this edit started from is "
+                       f"saved at {entry_state_path}."
+                       if entry_state_path is not None else "")
+                    + " Re-apply it in smaller steps that keep the build green."
                 ),
                 "reverted": True,
                 "restored_from": restored_from,
@@ -1984,6 +1957,9 @@ class TacticTools:
                 "preserved_path": str(preserved_path),
                 "errors": non_sorry_errors[:8],
             }
+            if entry_state_path is not None:
+                veto_result["entry_state_path"] = str(entry_state_path)
+            return veto_result
 
         # Build failed with real errors — revert to original.
         Path(self._filepath).write_text(original_content, encoding="utf-8")

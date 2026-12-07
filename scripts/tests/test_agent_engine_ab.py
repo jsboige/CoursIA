@@ -14,10 +14,13 @@ ici, sans reseau :
 4. la **verification d'artefact** — un moteur qui annonce `SCENARIO_OK` n'a
    rien fait : le banc doit confronter l'auto-rapport a l'artefact, dire
    explicitement quand il ne mesure que l'auto-rapport, et ne pas declarer un
-   artefact produit quand la verification n'a pas pu aboutir.
+   artefact produit quand la verification n'a pas pu aboutir ;
+5. le **temoin declaratif** (`--expect`) — la meme expression du contrat, dont
+   l'identifiant annonce est relu par le serveur.
 
 Emplacement : `scripts/tests/` -- la convention du depot.
 """
+import argparse
 import importlib.util
 import json
 from pathlib import Path
@@ -234,10 +237,15 @@ def test_un_verificateur_absent_est_refuse(tmp_path):
 
 def test_analyze_affiche_les_artefacts_verifies(tmp_path, capsys):
     runs = tmp_path / "runs_A.jsonl"
+    # Trois runs dont deux reussis et un seul artefact verifie : les deux
+    # colonnes (reussite, artefact) ont des denominateurs differents, pour
+    # qu'une colonne ne puisse pas satisfaire l'assertion de l'autre.
     lignes = [
         {"engine": "sk-agent", "run_id": "a1-01", "ok": True, "wall_s": 10.0,
          "artifact_ok": True},
-        {"engine": "sk-agent", "run_id": "a1-02", "ok": False, "wall_s": 20.0,
+        {"engine": "sk-agent", "run_id": "a1-02", "ok": True, "wall_s": 20.0,
+         "artifact_ok": False},
+        {"engine": "sk-agent", "run_id": "a1-03", "ok": False, "wall_s": 30.0,
          "artifact_ok": False},
     ]
     runs.write_text(
@@ -247,7 +255,8 @@ def test_analyze_affiche_les_artefacts_verifies(tmp_path, capsys):
     assert aeb.analyze([str(runs)]) == 0
 
     sortie = capsys.readouterr().out
-    assert "1/2" in sortie
+    assert "2/3" in sortie  # colonne des runs reussis
+    assert "1/3" in sortie  # colonne des artefacts verifies
     assert "auto-rapport" not in sortie
 
 
@@ -286,3 +295,106 @@ def test_verify_lot_reverifie_un_lot_deja_mesure(tmp_path, capsys):
     assert relu[0]["artifact_ok"] is False
     assert relu[0]["ok"] is False
     assert "KO" in capsys.readouterr().out
+
+
+# --------------------------------------------------------------------------
+# temoin declaratif : l'autre expression du meme contrat
+# --------------------------------------------------------------------------
+def _ecrire_declaration(tmp_path):
+    chemin = tmp_path / "declaration.json"
+    chemin.write_text(
+        json.dumps(
+            {
+                "extract": {"doc_id": r"SCENARIO_OK doc=([A-Za-z0-9_-]+)"},
+                "checks": [
+                    {
+                        "id": "doc-lisible",
+                        "tool": "get_drive_file_content",
+                        "args": {"file_id": "{doc_id}"},
+                        "expect": {"text_all": ["section attendue"]},
+                    }
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+    return chemin
+
+
+def _args(**kwargs):
+    defaut = {
+        "artifact_checker": "",
+        "expect": "",
+        "verify_mcp_config": "",
+        "verify_server": "",
+    }
+    defaut.update(kwargs)
+    return argparse.Namespace(**defaut)
+
+
+def test_sans_temoin_le_banc_ne_construit_aucun_witness():
+    assert aeb.build_witness(_args()) is None
+
+
+def test_le_temoin_declaratif_est_construit_depuis_la_declaration(tmp_path):
+    declaration = _ecrire_declaration(tmp_path)
+
+    temoin = aeb.build_witness(
+        _args(
+            expect=str(declaration),
+            verify_mcp_config="cfg.json",
+            verify_server="google-workspace",
+        )
+    )
+
+    assert isinstance(temoin, aeb.DeclarationChecker)
+    assert temoin.server_id == "google-workspace"
+
+
+def test_les_deux_expressions_du_contrat_sont_exclusives(tmp_path):
+    # Un run porte UN SEUL verdict d'artefact : le champ `artifact_ok` du
+    # record et la colonne « artefact » de la table ont un sens unique.
+    declaration = _ecrire_declaration(tmp_path)
+    verificateur = _ecrire_verificateur(
+        tmp_path, "def verify(record):\n    return {'ok': True}\n"
+    )
+
+    with pytest.raises(SystemExit) as excinfo:
+        aeb.build_witness(
+            _args(
+                artifact_checker=str(verificateur),
+                expect=str(declaration),
+                verify_mcp_config="cfg.json",
+                verify_server="google-workspace",
+            )
+        )
+
+    assert "meme" in str(excinfo.value)
+
+
+def test_le_temoin_declaratif_exige_une_configuration_de_relecture(tmp_path):
+    declaration = _ecrire_declaration(tmp_path)
+
+    with pytest.raises(SystemExit) as excinfo:
+        aeb.build_witness(_args(expect=str(declaration), verify_server="demo"))
+
+    assert "verify-mcp-config" in str(excinfo.value)
+
+
+def test_le_temoin_declaratif_exige_un_serveur(tmp_path):
+    declaration = _ecrire_declaration(tmp_path)
+
+    with pytest.raises(SystemExit) as excinfo:
+        aeb.build_witness(_args(expect=str(declaration), verify_mcp_config="cfg.json"))
+
+    assert "verify-server" in str(excinfo.value)
+
+
+def test_le_temoin_declaratif_porte_le_meme_schema_de_verdict():
+    # Les deux expressions du contrat produisent le meme couple
+    # ``{"ok": bool, "detail": str}`` : le banc ne les distingue pas.
+    temoin = aeb.DeclarationChecker({"checks": []}, "cfg.json", "demo")
+
+    assert temoin.is_async is True
+    assert hasattr(temoin, "call_sync")
+    assert hasattr(temoin, "call_async")
