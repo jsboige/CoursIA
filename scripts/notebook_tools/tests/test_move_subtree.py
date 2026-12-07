@@ -251,11 +251,13 @@ def test_apply_two_commits_shape(tmp_path, monkeypatch):
                     "user.email=t@t", "commit", "-qm", "base"], check=True)
     monkeypatch.chdir(repo)
     assert ms.main([SRC, DST, "--apply"]) == 0
-    staged = subprocess.run(["git", "diff", "--cached", "--name-status", "-M"],
+    staged = subprocess.run(["git", "-c", "core.quotePath=false", "diff",
+                             "--cached", "--name-status", "-M"],
                             capture_output=True, text=True, encoding="utf-8",
                             errors="replace", check=True).stdout
     assert all(line.startswith("R100") for line in staged.splitlines()), staged
-    unstaged = subprocess.run(["git", "diff", "--name-only"], capture_output=True,
+    unstaged = subprocess.run(["git", "-c", "core.quotePath=false", "diff",
+                               "--name-only"], capture_output=True,
                               text=True, encoding="utf-8", errors="replace",
                               check=True).stdout.split()
     assert "README.md" in unstaged
