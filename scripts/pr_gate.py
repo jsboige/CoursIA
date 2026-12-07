@@ -2143,7 +2143,8 @@ def wait_and_decide(
     transient_reads = 0
     # Cumulative no-reset installation-quota fallback sleep (s). Capped at
     # QUOTA_MAX_WAIT_SEC so a no-reset 403 cannot hold a runner through the
-    # full escalating backoff.
+    # full escalating backoff. A generic hiccup CARRIES it (it does not
+    # reset it): the accumulator is the runner's cumulative spend.
     quota_fallback_sleeped = 0.0
     polls_seen = 0
     all_queued_streak = 0
@@ -2192,8 +2193,13 @@ def wait_and_decide(
                     epoch_now(), quota_fallback_sleeped,
                 )
             else:
+                # The cumulative no-reset fallback sleep is CARRIED through a
+                # generic hiccup: the accumulator measures what the runner
+                # has already spent, and a 503 in the middle of a quota
+                # backoff must not hand the gate a fresh one (that reset
+                # let the cumulative cap be crossed without being reached).
                 retry = pr_gate_wait.generic_retry_timing(
-                    exc, transient_reads, poll_sec
+                    exc, transient_reads, poll_sec, quota_fallback_sleeped
                 )
             quota_fallback_sleeped = retry.quota_fallback_sleeped
             if retry.log:

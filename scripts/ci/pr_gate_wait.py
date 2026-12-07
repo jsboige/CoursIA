@@ -232,12 +232,23 @@ def quota_retry_timing(
 
 
 def generic_retry_timing(
-    exc: BaseException, transient_reads: int, poll_sec: float
+    exc: BaseException,
+    transient_reads: int,
+    poll_sec: float,
+    quota_fallback_sleeped: float,
 ) -> RetryDecision:
     """The hiccup cadence: a generic transient keeps the poll spacing.
 
     Only the quota signature earns the long backoff -- a 503 without the
     `for installation` marker keeps the historical spacing and message.
+
+    The cumulative no-reset fallback sleep is CARRIED, never erased. It
+    measures the runner's cumulative spend, not the last decision's: a
+    generic hiccup between two quota backoffs must not restart the
+    escalation, and above all must not hand the gate a fresh accumulator
+    that lets the cumulative cap be crossed without ever being reached.
+    The parameter is therefore REQUIRED -- a caller that does not state
+    the accumulator cannot silently reset it.
     """
     return RetryDecision(
         kind="retry",
@@ -246,6 +257,7 @@ def generic_retry_timing(
             f"[pr-gate] transient API error, retry {transient_reads}/"
             f"{MAX_CONSECUTIVE_TRANSIENT_RETRIES} in {poll_sec:.0f}s: {exc}"
         ),
+        quota_fallback_sleeped=quota_fallback_sleeped,
     )
 
 

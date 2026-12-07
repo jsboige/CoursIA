@@ -105,6 +105,23 @@ D'où les deux bornes :
 300 s est le palier médian de l'escalade : un reset dans cette fenêtre est une attente que la
 porte accepte déjà ; au-delà, c'est un runner retenu pour un verdict déjà décidé.
 
+#### Le cumul traverse un bruit générique
+
+Le cumul du repli sans reset mesure ce que le runner a **déjà dépensé**, pas la dernière
+décision. Une 503 sans signature de quota est un bruit : elle garde l'espacement court (le
+`poll_sec`), mais elle **ne remet pas le cumul à zéro**.
+
+*Défaut mesuré le 2026-12-08* (#30871) : la 503 rendait la valeur par défaut du chemin
+générique (zéro), si bien qu'une 503 intercalée entre deux 403 de quota suffisait à faire
+repasser la porte sous le plafond cumulé de 300 s — le plafond était **franchi sans jamais être
+atteint**, et le runner était retenu plus longtemps que la borne ne l'autorise. Le cumul est
+désormais porté par `generic_retry_timing` en **paramètre requis** : une valeur par défaut
+remettrait le cumul à zéro en silence.
+
+Le témoin : `test_le_cumul_du_repli_survit_a_une_503_intercalee` — séquence 403 de quota, 503,
+403 de quota ; la porte se ferme au **troisième** échec (30 + 300 = 330 s), sans la conservation
+du cumul elle ne se fermait qu'au quatrième.
+
 ### #26869 — deux horloges, jamais melangees
 
 *Mesuré le 2026-11-16T02:57:47Z* (job 133062303546) : `announced reset 1794790081s away`.

@@ -26,6 +26,7 @@ Run: python -m pytest scripts/tests/test_pr_gate_wait_decision.py
 from __future__ import annotations
 
 import ast
+import itertools
 import sys
 from pathlib import Path
 
@@ -288,11 +289,76 @@ def test_le_seau_de_l_utilisateur_a_son_propre_nom():
 def test_le_bruit_generique_garde_la_cadence_du_poll():
     """Seule la signature de quota merite le long repli."""
     exc = _erreur(GENERIC_5XX)
-    decision = pr_gate_wait.generic_retry_timing(exc, 3, poll_sec=30.0)
+    decision = pr_gate_wait.generic_retry_timing(
+        exc, 3, poll_sec=30.0, quota_fallback_sleeped=0.0
+    )
     assert decision.kind == "retry"
     assert decision.wait_sec == 30.0
     assert decision.log == (
         f"[pr-gate] transient API error, retry 3/5 in 30s: {GENERIC_5XX}"
+    )
+
+
+def test_une_503_generique_ne_remet_pas_a_zero_le_cumul_du_repli():
+    """Le cumul du repli de quota traverse une 503 generique.
+
+    Le cumul mesure ce que le runner a DEJA depense, pas la derniere
+    decision : une 503 sans signature de quota est un bruit, pas un
+    oubli. La reponse 503 remettait le cumul a zero, ce qui laissait la
+    Sequence depasser le plafond cumule de 300 s sans jamais l'atteindre.
+    """
+    quota = pr_gate_wait.quota_retry_timing(
+        _erreur(RATE_LIMIT_INSTALLATION), "installation", 1,
+        now_ts=0.0, deadline=2700.0,
+        epoch_ts=EPOCH_DE_RESET_PROCHE, quota_fallback_sleeped=0.0,
+    )
+    assert quota.quota_fallback_sleeped == 30.0
+
+    hiccup = pr_gate_wait.generic_retry_timing(
+        _erreur(GENERIC_5XX), 2, poll_sec=30.0,
+        quota_fallback_sleeped=quota.quota_fallback_sleeped,
+    )
+    assert hiccup.quota_fallback_sleeped == 30.0, (
+        "une 503 generique ne doit pas effacer le cumul du repli de quota"
+    )
+    assert hiccup.wait_sec == 30.0, "la cadence du bruit generique ne change pas"
+
+
+def test_le_cumul_du_repli_survit_a_une_503_intercalee():
+    """L'interleaving quota / 503 : le plafond cumule se atteint au bon moment.
+
+    Sequence : 403 quota (30 s), 503 generique, 403 quota (300 s). Le cumul
+    atteint 30 s apres le premier echec ; la 503 le conserve ; le troisieme
+    echec porte 30 + 300 = 330 s, au-dela du plafond cumule de 300 s -- la
+    porte se ferme donc AU TROISIEME echec. Sans cette conservation, le cumul
+    repartait de zero : le troisieme echec portait 0 + 300 = 300 s, pile au
+    plafond, donc PAS de fermeture, et la porte ne se fermait qu'au
+    quatrieme echec -- le plafond cumulatif etait franchi sans jamais etre
+    atteint.
+    """
+    erreurs = [
+        _erreur(RATE_LIMIT_INSTALLATION),
+        _erreur(GENERIC_5XX),
+        _erreur(RATE_LIMIT_INSTALLATION),
+        # le quatrieme echec n'est JAMAIS lu quand le cumul est conserve :
+        # c'est lui qui ferait deborder le test si le cumul repartait de zero.
+        _erreur(RATE_LIMIT_INSTALLATION),
+    ]
+    lectures = []
+
+    def fetch(_repo, _sha):
+        lectures.append(len(lectures) + 1)
+        raise erreurs[len(lectures) - 1]
+
+    with pytest.raises(pr_gate.QuotaInconclusive) as capture:
+        pr_gate.wait_and_decide(
+            "o/r", "sha", "PR gate", timeout_min=45, poll_sec=0,
+            settle_polls=2, sleep=lambda _s: None, fetch=fetch,
+            now=itertools.count(0, 10).__next__,
+        )
+    assert "cumulative no-reset fallback cap reached" in str(capture.value)
+    assert len(lectures) == 3, (
+        f"la porte doit se fermer au troisieme echec, elle a lu {len(lectures)} fois"
     )
 
 
