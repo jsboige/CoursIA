@@ -147,7 +147,7 @@ def test_scan_principal_pas_de_defaut():
     repo = Path(__file__).resolve().parents[3]   # scripts/ci/tests/ -> racine
     # Compter les .env.example/.env.sample/.env.template traces par git au moment du test.
     listed = subprocess.run(
-        ["git", "ls-files"],
+        ["git", "-c", "core.quotePath=false", "ls-files"],
         cwd=repo, capture_output=True, text=True,
         encoding="utf-8", errors="replace", check=True,
     )
