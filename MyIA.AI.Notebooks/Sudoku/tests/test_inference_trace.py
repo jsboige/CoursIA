@@ -50,12 +50,17 @@ from inference_trace import (  # noqa: E402
 )
 from path_profile import support  # noqa: E402
 from trace_document import (  # noqa: E402
+    COVERAGE_FORMAT,
+    COVERAGE_VERSION,
     FORMAT,
     STATUS_SOLVED,
     STATUS_STALLED,
     VERSION,
     candidates_from_snapshot,
+    coverage_entry,
+    coverage_report,
     from_document,
+    render_coverage,
     to_document,
     verify_document,
 )
@@ -2225,3 +2230,132 @@ def test_document_generator_refuses_non_terminal_trace():
     with pytest.raises(ValueError) as excinfo:
         to_document(trace)
     assert "non terminale" in str(excinfo.value)
+
+
+# ---------------------------------------------------------------------------
+# Couverture auditable depuis les documents verifies (SG2 de #27214)
+# ---------------------------------------------------------------------------
+
+
+def _corpus_documents(n: int = 3) -> list[tuple[str, dict]]:
+    """Documents terminaux de n grilles faciles, chacun avec sa strate."""
+    out = []
+    for puzzle in _load("Sudoku_gen_facile.txt", n):
+        trace = InferenceSolver(puzzle).solve()
+        out.append(("facile", to_document(trace)))
+    return out
+
+
+def test_coverage_counts_only_verified_documents():
+    entries = [coverage_entry(stratum, doc)
+               for stratum, doc in _corpus_documents(2)]
+    report = coverage_report(entries)
+    assert report["format"] == COVERAGE_FORMAT
+    assert report["version"] == COVERAGE_VERSION
+    assert report["totals"]["documents"] == 2
+    assert report["totals"]["accepted"] == 2
+    assert report["totals"]["refused"] == 0
+    assert report["totals"]["steps"] == sum(e.verdict.n_steps for e in entries)
+    assert report["totals"]["solved"] + report["totals"]["stalled"] == 2
+    # chaque pas compte une regle : le total par regle egale les pas acceptes
+    assert sum(sum(cells.values())
+               for cells in report["by_rule"].values()) == report["totals"]["steps"]
+    assert json.loads(json.dumps(report)) == report
+
+
+def test_coverage_drops_tampered_document_fail_closed():
+    # base stalled : une grille resolue n'a plus de candidat vivant a salir
+    good = _stalled_document()
+    bad = copy.deepcopy(good)
+    target = _unjustified_elimination(bad)
+    assert target is not None, "un candidat vivant faux doit exister en fin de trace"
+    r, c, v = target
+    bad["steps"][-1]["eliminations"].append([r, c, v])
+
+    accepted = coverage_entry("facile", good)
+    refused = coverage_entry("facile", bad)
+    assert accepted.accepted and not refused.accepted
+    assert refused.rules_used == {}
+
+    report = coverage_report([accepted, refused])
+    assert report["totals"]["accepted"] == 1
+    assert report["totals"]["refused"] == 1
+    # le document refuse ne compte AUCUN pas : le total est celui du seul accepte
+    assert report["totals"]["steps"] == accepted.verdict.n_steps
+    assert sum(sum(cells.values())
+               for cells in report["by_rule"].values()) == accepted.verdict.n_steps
+    assert len(report["refused"]) == 1
+    assert any("fidelite" in reason for reason in report["refused"][0]["reasons"])
+
+
+def test_coverage_names_residual_grids():
+    stalled = _stalled_document()
+    report = coverage_report([coverage_entry("facile", _solved_document()),
+                              coverage_entry("moyen", stalled)])
+    assert report["totals"]["solved"] == 1 and report["totals"]["stalled"] == 1
+    assert [row["puzzle"] for row in report["residual"]] == [stalled["puzzle"]]
+    assert [row["stratum"] for row in report["residual"]] == ["moyen"]
+    assert report["residual"][0]["steps"] == len(stalled["steps"])
+
+
+def test_coverage_lists_rules_never_fired():
+    doc = _solved_document()
+    report = coverage_report([coverage_entry("facile", doc)])
+    used = {item["rule"] for item in doc["steps"]}
+    assert set(report["rules_never_fired"]) == set(report["rule_order"]) - used
+    for rule in report["rules_never_fired"]:
+        assert sum(report["by_rule"][rule].values()) == 0
+
+
+def test_coverage_rejects_mixed_rule_orders():
+    doc = _solved_document()
+    other = copy.deepcopy(doc)
+    other["rule_order"] = list(reversed(doc["rule_order"]))
+    entries = [coverage_entry("a", doc), coverage_entry("a", other)]
+    with pytest.raises(ValueError) as excinfo:
+        coverage_report(entries)
+    assert "rule_order" in str(excinfo.value)
+
+
+def test_coverage_rejects_step_rule_outside_reference_order():
+    doc = copy.deepcopy(_solved_document())
+    first_rule = doc["steps"][0]["rule"]
+    narrow = [rule for rule in doc["rule_order"] if rule != first_rule]
+    doc["rule_order"] = narrow
+    entry = coverage_entry("a", doc)
+    assert entry.accepted
+    with pytest.raises(ValueError) as excinfo:
+        coverage_report([entry], rule_order=narrow)
+    assert first_rule in str(excinfo.value)
+
+
+def test_coverage_matches_measure_coverage_on_same_puzzles():
+    docs = [to_document(InferenceSolver(puzzle).solve())
+            for puzzle in _load("Sudoku_gen_facile.txt", 2)]
+    report = coverage_report([coverage_entry("facile", doc) for doc in docs])
+    assert report["totals"]["refused"] == 0
+    rows = measure_coverage([doc["puzzle"] for doc in docs])
+    expected: dict[str, int] = {}
+    for row in rows:
+        for rule, count in row.rules_used.items():
+            expected[rule] = expected.get(rule, 0) + count
+    got = {rule: sum(cells.values())
+           for rule, cells in report["by_rule"].items()
+           if sum(cells.values())}
+    assert got == expected
+
+
+def test_coverage_entry_rejects_blank_stratum():
+    with pytest.raises(ValueError) as excinfo:
+        coverage_entry("", _solved_document())
+    assert "strate" in str(excinfo.value)
+
+
+def test_coverage_render_shows_every_rule_and_the_never_fired_line():
+    report = coverage_report([coverage_entry("facile", _solved_document())])
+    text = render_coverage(report)
+    assert text.startswith("| Regle |")
+    for rule in report["rule_order"]:
+        assert f"`{rule}`" in text
+    if report["rules_never_fired"]:
+        assert "ne tirent dans aucun document accepte" in text
