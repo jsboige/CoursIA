@@ -75,7 +75,7 @@
       "note": "Declarations reelles de FreeWillTheorem.lean (source de verite, pas une paraphrase)"
     },
     {
-      "notebook": "MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.ipynb",
+      "notebook": "MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb",
       "cell_id": "21fed7ef",
       "source": "MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/galois_lean/Galois/M23Lean4Web.lean",
       "note": "Lecture directe du module M23Lean4Web.lean"
