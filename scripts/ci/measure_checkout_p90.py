@@ -115,7 +115,6 @@ import time
 from collections import Counter, defaultdict
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from urllib.parse import quote
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -132,8 +131,10 @@ from checkout_mesure import (  # noqa: E402
     POOL_HEBERGE,
     POOL_INCONNU,
     POOL_SELF_HOSTED,
+    bloc_ventilation_runner,
     bootstrap_median_ci,
     draw_sample,
+    hote_de_runner,
     maxi,
     mediane,
     minutes,
@@ -141,12 +142,20 @@ from checkout_mesure import (  # noqa: E402
     pool_de_job,
     p90,
     resume_parts,
+    runner_de_job,
     step_minutes,
     ts,
     verdict_critere,
 )
 
-REPO = "jsboige/CoursIA"
+# La collecte de la FENETRE (la liste des runs, la borne client, la
+# pagination) vit dans `checkout_fenetre.py` : c'est elle qui decide de ce que
+# la mesure couvre, et elle a ses propres tests
+# (`scripts/tests/test_checkout_fenetre.py`). Elle ne connait ni le rapport,
+# ni les jobs ; le client HTTP lui est injecte, donc un seul point
+# d'injection pour les tests des deux modules.
+from checkout_fenetre import REPO, collect_runs  # noqa: E402
+
 #: Nombre d'essais d'un appel REST et pause de base entre deux essais. Une
 #: mesure de plusieurs minutes ne doit pas se perdre sur une erreur serveur
 #: isolee ; un quota epuise, lui, ne se repare pas en attendant quelques
@@ -175,79 +184,6 @@ def gh(path: str) -> dict:
     if out is None or out.returncode != 0:
         raise RuntimeError(f"gh api failed: {path}: {out.stderr[:200]}")
     return json.loads(out.stdout)
-
-
-def runs_url(since: str, page: int, event: str = "pull_request", *, until: str | None = None) -> str:
-    """URL Actions : le filtre `created` est une valeur, pas une cle.
-
-    `event` vide ne porte aucun filtre de declencheur : l'URL decrit alors
-    les runs de tous les evenements.
-    """
-    created = f"{since}..{until}" if until is not None else f">={since}"
-    trigger = f"event={event}&" if event else ""
-    return (
-        f"/repos/{REPO}/actions/runs?{trigger}"
-        f"created={quote(created, safe='')}&per_page=100&page={page}"
-    )
-
-
-def collect_runs(
-    start: datetime,
-    end: datetime,
-    limit: int | None,
-    workflow: str = "",
-    event: str = "pull_request",
-) -> tuple[list[dict], bool]:
-    """Collecte du plus recent au plus ancien, bornes incluses a la seconde.
-
-    Un temoin supplementaire permet de distinguer une limite atteinte d'une
-    fenetre complete. Les fenetres filles sont disjointes, meme aux bornes.
-    `limit=None` garde tous les runs de la fenetre.
-    """
-    found: list[dict] = []
-    seen: set[int] = set()
-
-    def visit(lo: datetime, hi: datetime) -> bool:
-        first = gh(runs_url(lo.strftime(FMT), 1, event, until=hi.strftime(FMT)))
-        count = first.get("total_count")
-        if not isinstance(count, int) or isinstance(count, bool) or count < 0:
-            raise RuntimeError("total_count des runs invalide")
-        if count > 1000:
-            if lo == hi:
-                raise RuntimeError(f"plus de 1000 runs a la meme seconde : {lo.strftime(FMT)}")
-            middle = lo + timedelta(seconds=int((hi - lo).total_seconds()) // 2)
-            return visit(middle + timedelta(seconds=1), hi) and visit(lo, middle)
-
-        batch = first.get("workflow_runs")
-        if not isinstance(batch, list):
-            raise RuntimeError("liste des runs invalide")
-        all_runs = list(batch)
-        for page in range(2, (count + 99) // 100 + 1):
-            data = gh(runs_url(lo.strftime(FMT), page, event, until=hi.strftime(FMT)))
-            if data.get("total_count") != count or not isinstance(data.get("workflow_runs"), list):
-                raise RuntimeError("pagination des runs incoherente")
-            all_runs.extend(data["workflow_runs"])
-        if len(all_runs) != count:
-            raise RuntimeError("nombre de runs incoherent avec total_count")
-        for run in all_runs:
-            try:
-                run_id = run["id"]
-                created = ts(run["created_at"])
-                if not isinstance(run_id, int) or created is None or not lo <= created <= hi:
-                    raise ValueError
-            except (KeyError, TypeError, ValueError) as exc:
-                raise RuntimeError("run invalide ou hors fenetre") from exc
-            if run_id in seen:
-                raise RuntimeError("run duplique pendant la pagination")
-            seen.add(run_id)
-            if not workflow or run.get("name") == workflow:
-                found.append(run)
-                if limit is not None and len(found) > limit:
-                    return False
-        return True
-
-    complete = visit(start, end)
-    return found if limit is None else found[:limit], complete
 
 
 def collect_jobs(run_id: int) -> list[dict]:
@@ -297,7 +233,12 @@ def _bucket() -> dict:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(
+        description=(
+            "Mesure la duree de l'etape de checkout, par workflow "
+            "(lecture seule, REST)."
+        )
+    )
     parser.add_argument("--hours", type=int, default=24)
     parser.add_argument("--runs", type=int, default=None, help="runs inspectes au plus, les plus recents (defaut 60)")
     parser.add_argument("--workflow", default="", help="filtre sur le nom du workflow")
@@ -347,8 +288,14 @@ def main() -> int:
     start = end - timedelta(hours=args.hours)
     since = start.strftime(FMT)
     echantillon = args.sample is not None
-    runs, complete = collect_runs(start, end, None if echantillon else limite, args.workflow, event)
+    runs, complete, doublons = collect_runs(
+        start, end, None if echantillon else limite, args.workflow, event, api=gh
+    )
     runs_de_la_fenetre = len(runs)
+    # La fenetre COUVERTE est celle de la collecte, pas celle de l'echantillon :
+    # elle est mesuree avant le tirage, sinon le rapport annonce la periode
+    # des 60 runs tires comme si c'etait celle qu'il a mesuree.
+    couverture = [ts(r.get("created_at")) for r in runs if r.get("created_at")]
     if echantillon:
         runs = draw_sample(runs, args.sample, args.seed)
 
@@ -369,6 +316,18 @@ def main() -> int:
     parts_par_wf_pool: dict[tuple[str, str], list[list[float]]] = defaultdict(list)
     somme_par_wf_pool: dict[tuple[str, str], list[float]] = defaultdict(lambda: [0.0, 0.0])
     jobs_par_wf_pool: Counter = Counter()
+    # La ventilation par runner (le slot qui a porte le job) et par famille
+    # de slots (l'hote) : meme population que `par_pool`, rangee une fois de
+    # plus. C'est la seule echelle ou la question « quel hote est lent »
+    # a une reponse.
+    parts_par_runner: dict[str, list[list[float]]] = defaultdict(list)
+    somme_par_runner: dict[str, list[float]] = defaultdict(lambda: [0.0, 0.0])
+    durees_par_runner: dict[str, list[float]] = defaultdict(list)
+    jobs_par_runner: Counter = Counter()
+    parts_par_hote: dict[str, list[list[float]]] = defaultdict(list)
+    somme_par_hote: dict[str, list[float]] = defaultdict(lambda: [0.0, 0.0])
+    durees_par_hote: dict[str, list[float]] = defaultdict(list)
+    jobs_par_hote: Counter = Counter()
     avec_checkout_sans_duree = 0
     checkout_duree_inconnue = 0
     jobs_sans_duree = 0
@@ -381,6 +340,8 @@ def main() -> int:
         parts_avec_du_run: list[float] = []
         parts_pool_du_run: dict[str, list[float]] = defaultdict(list)
         parts_wf_pool_du_run: dict[tuple[str, str], list[float]] = defaultdict(list)
+        parts_runner_du_run: dict[str, list[float]] = defaultdict(list)
+        parts_hote_du_run: dict[str, list[float]] = defaultdict(list)
         for job in jobs:
             workflow = run.get("name", "?")
             bucket = per_workflow[workflow]
@@ -388,6 +349,10 @@ def main() -> int:
             pool = pool_de_job(job)
             jobs_par_pool[pool] += 1
             jobs_par_wf_pool[(workflow, pool)] += 1
+            runner = runner_de_job(job)
+            hote = hote_de_runner(runner)
+            jobs_par_runner[runner] += 1
+            jobs_par_hote[hote] += 1
             total = minutes(job.get("started_at"), job.get("completed_at"))
             if total is not None:
                 bucket["job"].append(total)
@@ -420,6 +385,8 @@ def main() -> int:
                         "workflow": run.get("name"),
                         "run_id": run.get("id"),
                         "job_id": job.get("id"),
+                        "runner": runner,
+                        "hote": hote,
                         "checkout_min": round(found, 2),
                         "heal_min": round(heal, 2) if heal is not None else None,
                         "entree_min": round(entree, 2),
@@ -461,12 +428,26 @@ def main() -> int:
                     parts_wf_pool_du_run[cle_wf_pool].append(part)
                     somme_par_wf_pool[cle_wf_pool][0] += found
                     somme_par_wf_pool[cle_wf_pool][1] += total
+                    # La meme part, rangee par runner et par famille de
+                    # slots : c'est l'echelle a laquelle un geste se prend.
+                    parts_runner_du_run[runner].append(part)
+                    parts_hote_du_run[hote].append(part)
+                    somme_par_runner[runner][0] += found
+                    somme_par_runner[runner][1] += total
+                    somme_par_hote[hote][0] += found
+                    somme_par_hote[hote][1] += total
+                    durees_par_runner[runner].append(found)
+                    durees_par_hote[hote].append(found)
         parts_tous.append(parts_du_run)
         parts_avec_checkout.append(parts_avec_du_run)
         for pool, valeurs in parts_pool_du_run.items():
             parts_par_pool[pool].append(valeurs)
         for cle, valeurs in parts_wf_pool_du_run.items():
             parts_par_wf_pool[cle].append(valeurs)
+        for cle, valeurs in parts_runner_du_run.items():
+            parts_par_runner[cle].append(valeurs)
+        for cle, valeurs in parts_hote_du_run.items():
+            parts_par_hote[cle].append(valeurs)
 
     rows = []
     for name, bucket in per_workflow.items():
@@ -662,6 +643,16 @@ def main() -> int:
         "lignes": lignes_wf_pool,
     }
 
+    # La ventilation par runner et par famille de slots. Elle repond a une
+    # question que le pool ne peut pas porter : un pool peut melanger un
+    # runner lent et des runners rapides, et c'est le runner qui identifie
+    # l'hote lent. Meme population, meme passage, aucun appel API de plus.
+    ventilation_par_runner = bloc_ventilation_runner(
+        parts_par_runner, somme_par_runner, jobs_par_runner, durees_par_runner,
+        parts_par_hote, somme_par_hote, jobs_par_hote, durees_par_hote,
+        graine=None if exhaustif else args.seed + 2000,
+    )
+
     # Le verdict du critere de sortie, machine-lisible. Il porte sur la
     # population que l'issue vise ; l'IC95 dit si la conclusion tient.
     populations_critere = {}
@@ -702,7 +693,7 @@ def main() -> int:
         ),
     }
 
-    covered = [ts(r.get("created_at")) for r in runs if r.get("created_at")]
+    covered = couverture
     report = {
         "repo": REPO,
         "measured_at": datetime.now(timezone.utc).strftime(FMT),
@@ -714,8 +705,19 @@ def main() -> int:
         "runs_limit": None if echantillon else limite,
         "window_complete": complete,
         "window_complete_note": (
-            "Toutes les pages filtrees ont ete lues ; les changements concurrents cote API restent possibles."
+            "La fenetre demandee a ete epuisee cote client (la liste des runs a"
+            " ete parcourue jusqu'a un run plus ancien que la borne basse) ; les"
+            " changements concurrents cote API restent possibles."
             if complete else "Limite --runs atteinte ; la fenetre n'est pas couverte entierement."
+        ),
+        "doublons_de_pagination": doublons,
+        "doublons_de_pagination_note": (
+            "Runs relus par la pagination : l'API n'ordonne pas de facon stable"
+            " les runs de meme `created_at`, donc une page peut en relire un"
+            " deja vu. Chaque run n'est compte qu'une fois ; ce compte est le"
+            " nombre de relectures, pas le nombre de runs perdus."
+            if doublons
+            else "Aucun run relus par la pagination."
         ),
         "runs_inspectes": len(runs),
         "seuil_checkout_lent_min": args.slow_min,
@@ -727,6 +729,7 @@ def main() -> int:
         },
         "selection": selection,
         "part_du_checkout": part_du_checkout,
+        "ventilation_par_runner": ventilation_par_runner,
         "rows": rows,
     }
     text = json.dumps(report, indent=2, ensure_ascii=False)

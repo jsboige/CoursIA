@@ -110,6 +110,7 @@ def plan_orders(
     equity: float,
     *,
     band: float = 0.0,
+    band_relative: float = 0.0,
     min_notional: float = 0.0,
     cash_reserve: float = 0.0,
     cash: float | None = None,
@@ -122,6 +123,11 @@ def plan_orders(
     - ``band``: skip a line when the value to trade is below ``band * equity``
       (``0.03`` = 3 %). This is the rule the selection backtest simulated, so
       the harness reproduces it rather than inventing another one.
+    - ``band_relative``: skip a held line when the value to trade is below
+      ``band_relative`` times the line's target value (``0.3`` = 30 % of the
+      line). With both bands given, the larger threshold applies. An absolute
+      band is a relative band of ``band / w`` for a line of weight ``w``: with
+      many small lines it widens until no line is ever adjusted (#30751).
     - ``min_notional``: skip an order whose value is below this amount.
     - ``cash_reserve``: fraction of equity kept out of the targets, and out of
       the cash the buys may spend. Without ``cash_need`` it is the only cover
@@ -143,6 +149,10 @@ def plan_orders(
     Otherwise a return to cash (``exposure_scale=0``, a liquidating breaker)
     would leave every holding smaller than the band in place.
 
+    An entry (a line not held, with a positive target) is not a rebalance
+    either: neither band applies, only ``min_notional``. Otherwise a line whose
+    target is smaller than the band would never be bought (#30751).
+
     The band alone does not keep the buys within the cash: a line held above
     its target by less than the band is not sold, while another line under its
     target is bought, so the buys can exceed the cash plus the sells (#19113).
@@ -151,6 +161,8 @@ def plan_orders(
         raise ValueError("equity must be positive")
     if not 0.0 <= cash_reserve < 1.0:
         raise ValueError("cash_reserve must be in [0, 1)")
+    if not (math.isfinite(band_relative) and band_relative >= 0.0):
+        raise ValueError("band_relative must be a finite non-negative number")
     investable = equity * (1.0 - cash_reserve)
     orders: list[OrderIntent] = []
     skipped_sells: list[OrderIntent] = []
@@ -173,7 +185,12 @@ def plan_orders(
             target_weight=target_w,
         )
         exit_line = target_w == 0.0
-        if not exit_line and (value < band * equity or value < min_notional):
+        entry_line = held == 0.0
+        if exit_line or entry_line:
+            inside_band = False
+        else:
+            inside_band = value < max(band * equity, band_relative * target_w * investable)
+        if not exit_line and (inside_band or value < min_notional):
             # a sell skipped by the band alone can still fund the buys
             if delta < 0 and value >= min_notional:
                 skipped_sells.append(intent)

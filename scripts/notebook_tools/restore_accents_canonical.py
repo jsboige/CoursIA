@@ -72,6 +72,7 @@ import argparse
 import json
 import re
 import sys
+import unicodedata
 from pathlib import Path
 
 # Reutilisation de la source unique de verite : dictionnaire + regex de detection.
@@ -118,6 +119,125 @@ _INLINE_QUOTE_RE = re.compile(r"«[^»\n]*»|\"[^\"]*\"")
 # Le test est volontairement conservateur -- laisser une prose non curee est
 # benin, corrompre une reference de fichier ne l'est pas.
 _LABELLED_LINK_RE = re.compile(r"\[([^\]\n]*)\](\([^)\n]*\))")
+
+# #30354 -- trois guards mesures sur la tranche QuantConnect/Python, ou la cure a
+# accentue 24 occurrences qui doivent rester ASCII. Chacune est une FAMILLE, pas
+# un cas isole : les corriger par une liste d'exceptions aurait laisse la famille
+# ouverte a la tranche suivante.
+#
+# G1 -- IDENTIFIANTS. `Resolution.Daily`, `UniverseSettings.Resolution`,
+# `sklearn.decomposition.PCA`, `Resolution/Expiry`, `nouvelles_donnees`,
+# `Prix_il_y_a_N_periodes`, `z_credit`. Un identifiant accentue ne compile pas et
+# ne resout pas : ces formes vivent souvent HORS span de code (gras, tableau,
+# puce), donc `_INLINE_SPAN_RE` ne les couvre pas. Le masque est volontairement
+# LARGE (tout token pointe / a slash unique / a underscore) : sous-curer une
+# puce est benin, accentuer un identifiant ne l'est pas.
+_DOTTED_RE = re.compile(r"(?<![\w.])\w+(?:\.\w+)+")
+_SLASH_PAIR_RE = re.compile(r"(?<![\w/])\w+/\w+(?![\w/])")
+_UNDERSCORE_RE = re.compile(r"(?<!\w)\w*_\w+(?!\w)")
+_IDENTIFIER_RE = re.compile(
+    "(?:{}|{}|{})".format(_DOTTED_RE.pattern, _SLASH_PAIR_RE.pattern,
+                          _UNDERSCORE_RE.pattern))
+
+# G2 -- TITRES. `*A New Interpretation of Information Rate*`,
+# `*The Evaluation and Optimization of Trading Strategies*`,
+# `*An Empirical Evaluation of Accounting Income Numbers*`, `"Portfolio
+# Selection"`. Un titre anglais est un NOM : ses mots sont aussi des mots de la
+# table (`Evaluation` -> `Evaluation` accentue) et la cellule francaise qui le
+# porte fournit la preuve FR qui autorise la cure. Le span italique n'etait
+# masque par RIEN, et la citation ne l'etait que sur le signal `_is_english_quote`
+# -- absent de « Portfolio Selection » (aucun mot-outil anglais).
+_ITALIC_SPAN_RE = re.compile(r"\*\*[^*\n]+\*\*|\*[^*\n]+\*")
+_CAP_WORD_RE = re.compile(r"[A-Za-zÀ-ɏ][\w'’-]*")
+
+
+def _deaccent(text: str) -> str:
+    """Forme sans diacritique (comparaison libelle <-> cible de lien, G1)."""
+    decomposed = unicodedata.normalize("NFKD", text)
+    return "".join(c for c in decomposed if not unicodedata.combining(c))
+
+
+def _is_name_span(text: str) -> bool:
+    """True si le span ressemble a un NOM/TITRE plutot qu'a de la prose FR (G2).
+
+    Deux caps au moins (un titre anglais en porte toujours) ET aucun mot-outil
+    francais : `*Precision*` (1 cap) ou `*Boucle temporelle*` (0 cap) restent
+    cures normalement, `*Portfolio Selection*` et `*A New Interpretation of
+    Information Rate*` sont masques.
+    """
+    if _is_english_quote(text):
+        return True
+    caps = [w for w in _CAP_WORD_RE.findall(text) if w[:1].isupper()]
+    return len(caps) >= 2 and not _fr_markers(text.lower())
+
+
+# G1bis -- un libelle qui NOMME le fichier cible peut porter de la prose autour
+# du nom (`[Precedent : QC-Py-05-Universe-Selection <<](./QC-Py-05-Universe-
+# Selection.ipynb)`, les 8 breadcrumbs de la tranche). L'ancien test exigeait que
+# le libelle ENTIER soit contenu dans la cible : faux des qu'un prefixe ou un
+# chevron l'entoure, et le nom accentue se decouplait du fichier reel. Test
+# retenu : au moins un MOT (4 lettres et plus, diacritiques retires) du libelle
+# figure dans la cible.
+_LABEL_WORD_RE = re.compile(r"[A-Za-zÀ-ɏ][\w-]{3,}")
+
+# G3 -- TITRE EN PROSE NUE. `- Markowitz, H. (1952). Portfolio Selection. The
+# Journal of Finance ...` n'a ni italique ni guillemets : aucune garde de span ne
+# le voit, et la cellule francaise fournit la preuve FR qui autorise la cure.
+# Discriminant typographique : une forme CAPITALISEE appartenant a une suite de
+# mots capitalises non francais, elle-meme ouverte par un separateur de segment
+# (`. ! ? , ;`), est un NOM. Deux contre-exemples figes : `Le Parametre general`
+# (le mot precedent est un mot-outil FR, la cure passe) et `title: "Web
+# Semantique"` (titre en casse de titre, ouvert par un guillemet, pas par un
+# separateur -- la cure passe).
+_PRECEDING_WORD_RE = re.compile(r"([A-Za-zÀ-ɏ][\w'’-]*)[ \t]+$")
+_SEGMENT_END = ".!?,;"
+
+# G4 -- LIBELLE DE LIEN EN TITRE ANGLAIS. Mesure sur la tranche QC/Python
+# (#30354) : `[QCAlgorithm API Reference](...)`, `[History API Reference]`,
+# `[Greeks Reference]`, `[QuantBook API Reference]`. Le libelle est le TITRE
+# d'une page de documentation anglaise ; `_mask_filename_label` ne le voit pas
+# (il ne nomme aucun fichier) et la preuve FR de la cellule autorise la cure ->
+# `API Reference` devenait `API Référence`. Discriminant : celui de G2
+# (`_is_name_span` : >= 2 capitalises, aucun mot-outil FR), qui laisse
+# `[le modele de selection]` curable.
+
+# G5 -- GLOSE DE TRADUCTION `mot (Mot)`. `crypto (Crypto)`, `forex (Forex)` : une
+# forme capitalisee entre parentheses IMMEDIATEMENT apres son equivalent francais
+# nomme le terme anglais, ce n'est pas de la prose. Mesure : 2 occurrences dans
+# la tranche QC/Python, les deux sur-curees. Test : les deux formes sont egales
+# une fois deaccentuees, la premiere minuscule, la seconde capitalisee -- une
+# parenthese de prose (`le modele (nouveau)`) ne peut pas le satisfaire.
+_GLOSS_RE = re.compile(r"(\b[A-Za-zÀ-ɏ][\w'’-]*)(\s*)\(([A-Za-zÀ-ɏ][\w'’-]*)\)")
+
+# G6 -- TETE DE TITRE. `### Piège classique : Resolution mismatch` : dans un
+# TITRE markdown, une forme ASCII capitalisee de la table CONTEXTUELLE qui suit
+# un separateur `:` est le TERME nomme par le titre, pas la prose francaise.
+# Hors titre, la meme forme reste curee (`> **Reference** : Voir ...` garde sa
+# cure) : c'est le seul endroit ou la casse et la preuve FR de cellule se
+# contredisent. Le titre entier n'est pas gele -- `### Proprietes de
+# CoarseFundamental` garde ses deux cures.
+_HEADING_PREFIX_RE = re.compile(r"^\s{0,3}#{1,6}\s")
+_CAP_WORD_ASCII_RE = re.compile(r"\b[A-Z][a-z]{2,}\b")
+
+
+def _in_name_run(masked: str, start: int, match: str) -> bool:
+    """True si `match` (capitalise) prolonge une suite de mots capitalises (G3)."""
+    if not match[:1].isupper():
+        return False
+    pos = start
+    run_start = None
+    while True:
+        prev = _PRECEDING_WORD_RE.search(masked[:pos])
+        if prev is None or not prev.group(1)[:1].isupper():
+            break
+        if _FR_MARKER_RE.fullmatch(prev.group(1).lower()) is not None:
+            break
+        pos = prev.start()
+        run_start = pos
+    if run_start is None:
+        return False
+    head = masked[:run_start].rstrip()
+    return bool(head) and head[-1] in _SEGMENT_END
 
 
 def _preserve_case(match_str: str, suggestion: str) -> str:
@@ -177,12 +297,29 @@ def _cure_line(line: str, fr_context: bool = False) -> tuple[str, int]:
 
     def _mask_filename_label(m):
         label, target = m.group(1), m.group(2)
-        stripped = label.strip().lower()
-        if stripped and stripped in target.lower():
+        flat_target = _deaccent(target).lower()
+        stripped = _deaccent(label.strip().lower())
+        # (a) ancien test : le libelle entier est contenu dans la cible.
+        whole = bool(stripped) and stripped in flat_target
+        # (b) G1bis (#30354) : un mot en forme de NOM DE FICHIER (chiffre ou
+        # tiret) du libelle figure dans la cible -- couvre les breadcrumbs
+        # `[Precedent : QC-Py-05-Universe-Selection <<](...)`. Le garde de forme
+        # laisse la prose (« le modele de selection ») curable.
+        filelike = any(
+            any(c.isdigit() or c == "-" for c in w) and w.lower() in flat_target
+            for w in _LABEL_WORD_RE.findall(_deaccent(label)))
+        # (c) G4 (#30354) : le libelle est le TITRE d'une page anglaise
+        # (`[QCAlgorithm API Reference](https://...)`). Seul le LIBELLE est
+        # masque : la cible est masquee juste apres par `_LINK_TARGET_RE`.
+        title = _is_name_span(label)
+        if whole or filelike or title:
             masked_spans.append("[" + label + "]")
             ph_label = "\x00MS{}\x00".format(len(masked_spans) - 1)
-            masked_spans.append(target)
-            ph_target = "\x00MS{}\x00".format(len(masked_spans) - 1)
+            if whole or filelike:
+                masked_spans.append(target)
+                ph_target = "\x00MS{}\x00".format(len(masked_spans) - 1)
+            else:
+                ph_target = target
             return ph_label + ph_target
         return m.group(0)
 
@@ -191,6 +328,49 @@ def _cure_line(line: str, fr_context: bool = False) -> tuple[str, int]:
     masked = _INLINE_SPAN_RE.sub(_mask, masked)
     masked = _BARE_URL_RE.sub(_mask, masked)
     masked = _PROTECTED_TERMS_RE.sub(_mask, masked)
+    # G1 (#30354) : identifiants pointes / a slash / a underscore, hors span de
+    # code (gras, tableau, puce). Masques AVANT les citations : ces tokens ne
+    # portent pas de prose.
+    masked = _IDENTIFIER_RE.sub(_mask, masked)
+
+    # G5 (#30354) : glose de traduction `mot (Mot)` -- seul le terme entre
+    # parentheses est masque, l'equivalent francais garde sa cure.
+    def _mask_gloss(m):
+        fr, gap, en = m.group(1), m.group(2), m.group(3)
+        if not fr[:1].islower() or not en[:1].isupper():
+            return m.group(0)
+        if _deaccent(fr).lower() != _deaccent(en).lower():
+            return m.group(0)
+        masked_spans.append("(" + en + ")")
+        return fr + gap + "\x00MS{}\x00".format(len(masked_spans) - 1)
+
+    masked = _GLOSS_RE.sub(_mask_gloss, masked)
+
+    # G6 (#30354) : dans un TITRE, l'element capitalise qui suit le dernier
+    # separateur `:` est le TERME nomme, pas de la prose.
+    if _HEADING_PREFIX_RE.match(masked):
+        colon = masked.rfind(":")
+        if colon != -1:
+            head, tail = masked[:colon + 1], masked[colon + 1:]
+
+            def _mask_title_term(m):
+                word = m.group(0)
+                if (_deaccent(word) == word
+                        and word.lower() in CONTEXTUAL_PAIRS):
+                    masked_spans.append(word)
+                    return "\x00MS{}\x00".format(len(masked_spans) - 1)
+                return word
+
+            masked = head + _CAP_WORD_ASCII_RE.sub(_mask_title_term, tail)
+
+    # G2 (#30354) : span italique ou gras qui est un NOM/TITRE anglais.
+    def _mask_name_span(m):
+        if _is_name_span(m.group(0)):
+            masked_spans.append(m.group(0))
+            return "\x00MS{}\x00".format(len(masked_spans) - 1)
+        return m.group(0)
+
+    masked = _ITALIC_SPAN_RE.sub(_mask_name_span, masked)
     # guillemets inline «...» / "..." : masques s'ils ne portent PAS de preuve
     # FR, UNIQUEMENT dans un contexte deja francais (fr_context), et APRES les
     # spans de lien/code/URL ci-dessus -- une citation en PROSE seule. Un titre
@@ -199,7 +379,9 @@ def _cure_line(line: str, fr_context: bool = False) -> tuple[str, int]:
     # la restauration n'aurait pas levé -> fuite \x00MS0\x00 (#25613).
     if fr_context:
         def _mask_quote(m):
-            if _is_english_quote(m.group(0)):
+            # G2 (#30354) : `_is_name_span` elargit `_is_english_quote` aux
+            # titres sans mot-outil anglais (« Portfolio Selection »).
+            if _is_name_span(m.group(0)):
                 masked_spans.append(m.group(0))
                 return "\x00MS{}\x00".format(len(masked_spans) - 1)
             return m.group(0)  # citation FR : reste curee
@@ -216,6 +398,8 @@ def _cure_line(line: str, fr_context: bool = False) -> tuple[str, int]:
         suggestion = ACCENT_PAIRS.get(key)
         if suggestion is None:
             return m.group(0)
+        if _in_name_run(masked, m.start(), m.group(0)):
+            return m.group(0)  # G3 : maillon d'un NOM/TITRE anglais
         n[0] += 1
         return _preserve_case(m.group(0), suggestion)
 
@@ -227,6 +411,8 @@ def _cure_line(line: str, fr_context: bool = False) -> tuple[str, int]:
             suggestion = CONTEXTUAL_PAIRS.get(m.group(0).lower())
             if suggestion is None:
                 return m.group(0)
+            if _in_name_run(masked, m.start(), m.group(0)):
+                return m.group(0)  # G3 : maillon d'un NOM/TITRE anglais
             n[0] += 1
             return _preserve_case(m.group(0), suggestion)
 
@@ -491,6 +677,22 @@ CONTEXTUAL_PAIRS = {
     "serie": "série",
     "region": "région",
     "regions": "régions",
+    # #29162, tranche SemanticWeb/SW-11c (cinquieme fournee, meme doctrine que
+    # les fournees precedentes) : cognats anglais du residu mesure sur la
+    # serie (`SW-11c`, 16 formes auto / 57 occurrences). Ces formes SONT des
+    # mots anglais valides (`coherence`, `interpretable`, `reference`) -- elles
+    # n'entrent donc pas dans `das.ACCENT_PAIRS` (la detection s'en servirait
+    # pour signaler des carnets anglais). Cure contextuelle seulement, sur
+    # preuve de contexte FR (>= 2 marqueurs distincts, #21277).
+    # Formes a participe/present hesitants (`detecte`, `pense`) : EXCLUSES --
+    # la forme accentuee n'est pas unique, elles se cure a la main.
+    "coherence": "cohérence",
+    "coherente": "cohérente",
+    "coherents": "cohérents",
+    "incoherent": "incohérent",
+    "incoherente": "incohérente",
+    "interpretable": "interprétable",
+    "reference": "référence",
 }
 
 

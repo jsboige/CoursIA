@@ -490,5 +490,150 @@ def test_le_rapport_json_decrit_le_registre_entier(capsys):
         "chaque entree du rapport doit nommer son fichier de registre")
 
 
+# --- absence falsifiable (#30194) -------------------------------------------
+
+
+def _absence_case(spec, csharp="result=42", python="result=42"):
+    measure = {"id": "result", "reference": "python", "sides": {
+        "python": {"cell": 0, "pattern": r"result=(\d+)", "transform": "int"},
+        "csharp": spec,
+    }}
+    return crc.check_measure({}, measure, {"python": {0: python}, "csharp": {0: csharp}})
+
+
+def test_absence_sans_selecteur_est_non_mesuree():
+    for spec in ({"absent": "raison seule"},):
+        result = _absence_case(spec)
+        assert result["absent_checks"]["csharp"]["status"] == "unmeasured"
+        assert result["absent"]["csharp"]
+
+
+def test_absence_dementie_par_la_valeur_de_reference():
+    spec = {"absent": "la valeur manque", "cell": 0,
+            "pattern": r"result=(\d+)", "transform": "int"}
+    result = _absence_case(spec)
+    assert result["status"] == "DIVERGENCE"
+    assert result["absent_checks"]["csharp"]["status"] == "contradicted"
+    assert any("absence dementie" in f for f in result["failures"])
+
+
+@pytest.mark.parametrize("output", ["result=43", "aucune valeur ici"])
+def test_absence_confirmee_par_une_mesure_distincte(output):
+    spec = {"absent": "la valeur manque", "cell": 0,
+            "pattern": r"result=(\d+)", "transform": "int"}
+    result = _absence_case(spec, output)
+    assert result["status"] == "OK"
+    assert result["absent_checks"]["csharp"]["status"] == "confirmed"
+
+
+@pytest.mark.parametrize("spec", [
+    {"absent": "raison", "pattern": "x"},
+    {"absent": "raison", "cell": "bad"},
+    {"absent": "raison", "cell": 0, "pattern": "["},
+    {"absent": "raison", "cell": 0, "pattern": ""},
+    {"absent": "raison", "cell": 0, "pattern": "absent", "transform": "inconnue"},
+    {"absent": "raison", "cell": 99, "pattern": "x"},
+    {"absent": "raison", "cell": True, "pattern": "x"},
+])
+def test_selecteur_absence_invalide_echoue(spec):
+    result = _absence_case(spec)
+    assert result["status"] == "DIVERGENCE"
+    assert result["absent_checks"]["csharp"]["status"] == "invalid"
+    assert result["failures"]
+
+
+def test_absence_cellule_sans_sortie_n_est_pas_confirmee():
+    spec = {"absent": "raison", "cell": 0, "pattern": "x"}
+    result = _absence_case(spec, "")
+    assert result["absent_checks"]["csharp"]["status"] == "unmeasured"
+
+
+def test_absence_cli_dementie_et_sortie_json(tmp_path, capsys):
+    root = tmp_path / "repo"
+    for path in ("py.ipynb", "cs.ipynb", "rs.ipynb"):
+        _mini_notebook(root / path, "result=42")
+    registry = _write_registry(tmp_path / "registry", [{
+        "name": "mesure", "python": "py.ipynb", "csharp": "cs.ipynb",
+        "rust": "rs.ipynb", "measures": [{"id": "r", "reference": "python",
+            "sides": {"python": {"cell": 0, "pattern": r"result=(\d+)", "transform": "int"},
+                      "rust": {"cell": 0, "pattern": r"result=(\d+)", "transform": "int"},
+                      "csharp": {"absent": "raison contredite", "cell": 0,
+                                 "pattern": r"result=(\d+)", "transform": "int"}}}]}])
+    rc = crc.main(["--registry", str(registry), "--repo-root", str(root), "--json"])
+    report = json.loads(capsys.readouterr().out)
+    assert rc == 1
+    assert report["entries"][0]["measures"][0]["absent_checks"]["csharp"]["status"] == "contradicted"
+
+
+def test_absence_cellule_localisee_herite_du_motif_reference():
+    spec = {"absent": "raison", "cell": 0}
+    result = _absence_case(spec)
+    assert result["status"] == "DIVERGENCE"
+    assert result["absent_checks"]["csharp"]["status"] == "contradicted"
+    result = _absence_case(spec, "autre forme")
+    assert result["absent_checks"]["csharp"]["status"] == "confirmed"
+    assert "motif de reference" in result["absent_checks"]["csharp"]["reason"]
+
+
+def test_cote_sans_carnet_ni_localisation_reste_non_mesure():
+    measure = {"reference": "python", "sides": {
+        "python": {"cell": 0, "pattern": "42"},
+        "csharp": {"absent": "pas de jumeau"}}}
+    result = crc.check_measure({"python": "py.ipynb"}, measure, {"python": {0: "42"}})
+    assert result["absent_checks"]["csharp"]["status"] == "unmeasured"
+    assert "aucun carnet declare" in result["absent_checks"]["csharp"]["reason"]
+
+
+def test_registre_shapley_absence_localisee_est_mesuree():
+    rc, report = crc.run(REGISTRY, ROOT, "gametheory-22-jeux-stochastiques-shapley")
+    assert rc == 0
+    measure = next(m for m in report["entries"][0]["measures"]
+                   if m["id"] == "v0_formule_analytique")
+    assert measure["absent_checks"]["csharp"]["status"] == "confirmed"
+    assert "motif de reference" in measure["absent_checks"]["csharp"]["reason"]
+
+
+def test_sans_cellule_recherche_lexicale_sans_inventer_alignement():
+    result = _absence_case({"absent": "raison"}, "texte different")
+    assert result["absent_checks"]["csharp"]["status"] == "pattern_not_found"
+    assert "autre forme possible" in result["absent_checks"]["csharp"]["reason"]
+    result = _absence_case({"absent": "raison"}, "result=42")
+    assert result["status"] == "OK"  # occurrence peut concerner une autre cellule
+    assert result["absent_checks"]["csharp"]["status"] == "unmeasured"
+    assert "non localisee" in result["absent_checks"]["csharp"]["reason"]
+    result = _absence_case({"absent": "raison"}, "")
+    assert result["absent_checks"]["csharp"]["status"] == "unmeasured"
+
+
+def test_capture_optionnelle_non_renseignee_est_invalide():
+    spec = {"absent": "raison", "cell": 0, "pattern": r"(result=42)?"}
+    result = _absence_case(spec, "autre forme")
+    assert result["status"] == "DIVERGENCE"
+    assert result["absent_checks"]["csharp"]["status"] == "invalid"
+    assert "groupe de capture non renseigne" in result["failures"][0]
+
+
+@pytest.mark.parametrize("reference,absence", [
+    ({"cell": 0, "pattern": "["}, {"absent": "raison"}),
+    ({"cell": 0, "pattern": "["}, {"absent": "raison", "cell": 0}),
+    ({"cell": 0, "pattern": "42", "transform": "inconnue"}, {"absent": "raison"}),
+    ({"cell": 0, "pattern": "42"}, {"absent": "raison", "cell": 0, "pattern": "["}),
+    ({"cell": 0, "pattern": "42"}, {"absent": "raison", "cell": 0,
+                                     "pattern": "42", "transform": "inconnue"}),
+])
+def test_cli_refuse_configuration_invalide(tmp_path, capsys, reference, absence):
+    root = tmp_path / "repo"
+    for path in ("py.ipynb", "cs.ipynb", "rs.ipynb"):
+        _mini_notebook(root / path, "result=42")
+    registry = _write_registry(tmp_path / "registry", [{
+        "name": "mesure", "python": "py.ipynb", "csharp": "cs.ipynb",
+        "rust": "rs.ipynb", "measures": [{"id": "r", "reference": "python",
+            "sides": {"python": reference, "csharp": absence}}]}])
+    rc = crc.main(["--registry", str(registry), "--repo-root", str(root), "--json"])
+    report = json.loads(capsys.readouterr().out)
+    assert rc == 1
+    assert report["entries"][0]["measures"][0]["failures"]
+
+
 if __name__ == "__main__":
     sys.exit(pytest.main([__file__, "-q"]))

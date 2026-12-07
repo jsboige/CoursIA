@@ -31,6 +31,12 @@ Règles de sélection (chacune porte une preuve : le fichier et la ligne) :
                     sélectionne les tests de ce dossier (ils l'importent).
   R6 conftest     — un `conftest.py` touché sélectionne les tests de son
                     dossier et de ses sous-dossiers.
+  R7 lecteurs de carnets — un test dont une ligne de parcours vise la cible
+                    `ipynb` est un **lecteur de carnets** : c'est lui qui
+                    porte le plancher de sélection des PRs de carnets
+                    (#25510 (b)). La classe est nommée pour que le plancher
+                    soit porté par le fichier qui lit, et non par un
+                    préfixe de dossier écrit à la main ailleurs.
 
 Usage :
     python scripts/ci/select_tests.py --diff origin/main...HEAD
@@ -97,6 +103,30 @@ WALK_ROOT_RE = re.compile(
 # toujours-selectionne est stricte et laquelle est prudente.
 WALK_ANY_RE = re.compile(r"(rglob|iglob)\s*\(|os\.walk\s*\(|\.glob\s*\(")
 
+# Regle R7 -- "lecteur de carnets" : un test qui LIT des carnets par un
+# parcours d'arborescence (la ligne de parcours vise la cible `ipynb`).
+# C'est la classe qui porte le plancher de selection des PRs de carnets
+# (#25510) : le plancher doit etre porte par le FICHIER qui lit, pas par un
+# prefixe de dossier ecrit a la main dans les aires de veille. Les lignes de
+# commentaire sont ignorees (un glob cite dans un commentaire ne lit rien).
+NOTEBOOK_TARGET = "ipynb"
+TRAVERSAL_CALL_RE = re.compile(r"(?:r?glob|iglob)\s*\(|os\.walk\s*\(")
+
+
+def notebook_reader_line(text: str) -> tuple[int, str] | None:
+    """Premiere ligne de parcours qui vise des carnets, ou None.
+
+    La ligne doit porter un appel de parcours ET la cible `ipynb` : c'est le
+    fichier qui lit les carnets, pas un fichier qui en parle.
+    """
+    for idx, line in enumerate(text.splitlines(), start=1):
+        stripped = line.strip()
+        if stripped.startswith("#"):
+            continue
+        if TRAVERSAL_CALL_RE.search(line) and NOTEBOOK_TARGET in line:
+            return idx, stripped
+    return None
+
 
 def is_test_file(path: Path) -> bool:
     """Vrai pour un fichier de test pytest (`test_*.py` ou `*_test.py`)."""
@@ -120,7 +150,7 @@ def _git_tracked_files(root: Path) -> list[Path] | None:
     sans git (fixtures de test).
     """
     proc = subprocess.run(
-        ["git", "-C", str(root), "rev-parse", "--show-toplevel"],
+        ["git", "-C", str(root), "-c", "core.quotePath=false", "rev-parse", "--show-toplevel"],
         capture_output=True, text=True, encoding="utf-8", errors="replace",
     )
     if proc.returncode != 0:
@@ -133,7 +163,7 @@ def _git_tracked_files(root: Path) -> list[Path] | None:
     if toplevel != root.resolve():
         return None
     proc = subprocess.run(
-        ["git", "-C", str(root), "ls-files", "--", "*.py"],
+        ["git", "-C", str(root), "-c", "core.quotePath=false", "ls-files", "--", "*.py"],
         capture_output=True, text=True, encoding="utf-8", errors="replace",
     )
     if proc.returncode != 0:
@@ -206,6 +236,7 @@ class Selection:
     total_tests: int = 0
     repo_wide: list[str] = field(default_factory=list)
     parcours_non_racine: list[str] = field(default_factory=list)
+    notebook_readers: list[str] = field(default_factory=list)
     selected_test_functions: int = 0
     total_test_functions: int = 0
     all_suites: list[str] = field(default_factory=list)
@@ -230,6 +261,7 @@ class Selection:
             "uncovered": self.uncovered,
             "repo_wide": self.repo_wide,
             "parcours_non_racine": self.parcours_non_racine,
+            "notebook_readers": self.notebook_readers,
             "stats": {
                 "fichiers_touches": len(self.changed),
                 "fichiers_de_test_selectionnes": len(self.selected),
@@ -314,6 +346,22 @@ def select(root: Path, changed: list[str]) -> Selection:
             selection.parcours_non_racine.append(rel)
             add(p, "R4-bis-parcours", rel, f"parcours d'arborescence, racine non identifiee (l. {line})")
 
+    # R7 -- lecteurs de carnets : le FICHIER qui LIT les carnets par un
+    # parcours d'arborescence. C'est cette classe qui porte le plancher de
+    # selection des PRs de carnets (#25510) : la suite qui contient un lecteur
+    # doit tourner des qu'un carnet change -- meme quand le carnet est
+    # couvert par une aire de veille, ou le repli "hors table" ne se
+    # declenche pas. Le plancher est ainsi porte par le fichier lu, et non
+    # par un prefixe de dossier ecrit a la main dans les aires de veille.
+    for p in test_files:
+        hit = notebook_reader_line(contents[p])
+        if hit is None:
+            continue
+        line_no, _ = hit
+        rel = repo_relative(root, p)
+        selection.notebook_readers.append(rel)
+        add(p, "R7-lecteur-carnets", rel, f"parcours de carnets (l. {line_no})")
+
     for rel in selection.changed:
         abs_path = root / rel
         parent = str(abs_path.parent)
@@ -371,7 +419,7 @@ def select(root: Path, changed: list[str]) -> Selection:
 
 def changed_from_git(root: Path, diff_range: str) -> list[str]:
     """Fichiers modifies par la plage de commits donnee."""
-    cmd = ["git", "-C", str(root), "diff", "--name-only", diff_range]
+    cmd = ["git", "-C", str(root), "-c", "core.quotePath=false", "diff", "--name-only", diff_range]
     proc = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
     if proc.returncode != 0:
         raise RuntimeError((proc.stderr or proc.stdout or "git diff a echoue").strip())
