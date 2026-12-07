@@ -128,6 +128,8 @@ Les taux de 02–04 doivent se lire avec le périmètre annoncé : plusieurs com
 
 La [distillation de la partie 1 de la trilogie « Compression & Intelligence » de 3Blue1Brown](distillation-3b1b-compression-01-entropie.md) retrace le chemin qui mène à l'entropie sans en partir : un code préfixe pour une source à quatre symboles, sa longueur moyenne de 1,75 bit, puis la formule de Shannon comme nom de ce calcul. Elle met chaque passage en regard des carnets 01, 02, 09b et d'InformationTheory-01, et vérifie deux citations sur leur copie archivée.
 
+La [distillation de la partie 2](distillation-3b1b-compression-02-entropie-croisee.md) garde le même code et change la loi : le code du robot reste celui de l'ancienne distribution, et la vidéo mesure ce que coûte l'écart — 2,625 bits par message au lieu de 1,75. La cross-entropy sort de ce coût, puis la seconde moitié la retrouve comme perte d'apprentissage et montre que les deux chemins se rejoignent. La page met chaque passage en regard des carnets 3.0-Theorie-Information, 02_NGrammes et 22_Evaluating_Generated_Text, et vérifie l'article de 2002 qu'elle cite sur sa copie archivée — où la recette gzip de la vidéo se révèle une simplification assumée de la métrique réellement définie.
+
 Dans 06, la comparaison des décimales de π et de chiffres aléatoires illustre la limite des régularités reconnues par les codecs choisis. Une courte description algorithmique peut leur échapper. La complexité de Kolmogorov est non calculable : un compresseur fournit une description possible, pas sa valeur exacte.
 
 ### Liens avec les autres parcours
