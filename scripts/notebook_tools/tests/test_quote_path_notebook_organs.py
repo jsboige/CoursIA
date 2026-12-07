@@ -41,17 +41,51 @@ ORGANS_DIR = Path(__file__).resolve().parent.parent
 # Reprise de l'invariant AST de #28808, appliquee aux organes en dehors de
 # scripts/notebook_tools/ (ci/, lean/, racine scripts/).
 SCRIPTS_ROOT = Path(__file__).resolve().parent.parent.parent
-_EXTRA_ORGANS = [
-    SCRIPTS_ROOT / "check_docs_links.py",
-    SCRIPTS_ROOT / "orphan_branch_scan.py",
-    SCRIPTS_ROOT / "ci" / "check_eol_blobs.py",
-    SCRIPTS_ROOT / "ci" / "codeql_changed_languages.py",
-    SCRIPTS_ROOT / "ci" / "creation_budget.py",
-    SCRIPTS_ROOT / "ci" / "regen_quarto_render.py",
-    SCRIPTS_ROOT / "ci" / "select_tests.py",
-    SCRIPTS_ROOT / "lean" / "check_added_axioms_cliquet.py",
-    SCRIPTS_ROOT / "lean" / "check_grothendieck_readme.py",
+# #28809, etape 2 : l'invariant porte sur des REPERTOIRES entiers, pas sur une
+# liste de noms. Une liste cueillie a la main s'arrete ou s'est arrete le
+# recensement du jour : le 03/12, 3 fichiers etaient nommes par le secretariat
+# et le balayage du repertoire en trouvait 9. Un organe nouveau sous l'un de
+# ces repertoires entre dans l'invariant sans que personne n'ait a y penser.
+_INVARIANT_DIRS = [
+    SCRIPTS_ROOT / "ci",
+    SCRIPTS_ROOT / "lean",
+    SCRIPTS_ROOT / "coordination",
 ]
+# La racine de `scripts/` n'est pas une liste d'organes : elle est parcourue
+# en entier par `_invariant_files()` (#28809). Une liste de noms y avait deja
+# laisse deux fichiers dehors.
+# Repertoires sans source (bytecode, environnements) : pas des organes.
+_SKIP_DIRS = {"__pycache__", "venv", ".venv", "node_modules"}
+
+
+def _invariant_files():
+    """Tout `.py` des organes de carnets, des repertoires vises et de la racine."""
+    # `scripts/notebook_tools` est parcouru EN ENTIER, sous-repertoires compris :
+    # un balayage de la seule racine laissait passer `tests/` -- ou un temoin
+    # negatif a trouve deux appels fautifs le 03/12. Un invariant qui s'arrete
+    # a un niveau est la meme faute que la liste de noms, un cran plus bas.
+    files = []
+    for base in [ORGANS_DIR, *_INVARIANT_DIRS]:
+        if base.exists():
+            files.extend(sorted(
+                p for p in base.rglob("*.py")
+                if not any(part in _SKIP_DIRS for part in p.parts)))
+    # La RACINE de `scripts/` est parcourue aussi : l'acceptation de #28809 la
+    # nomme comme un repertoire a part entiere, pas comme deux organes choisis.
+    files.extend(sorted(
+        p for p in SCRIPTS_ROOT.glob("*.py")
+        if not any(part in _SKIP_DIRS for part in p.parts)))
+    return files
+
+# #28809 : `anti_entropy_register.py` declare ses commandes en TUPLES, executees
+# par un runner local. L'identite publique de l'instrument derive du litteral
+# (`git:<commande>`) : y ajouter le drapeau romprait la serie deja publiee. Le
+# contrat est donc porte par le runner. Le test n'accorde l'exemption que si le
+# corps du runner injecte VRAIMENT le drapeau -- et rougit sinon, en nommant le
+# runner : retirer l'injection ne peut pas laisser le fichier en faux vert.
+_INJECTING_RUNNERS = {
+    "anti_entropy_register.py": "_run",
+}
 ACCENTED = "Créateur de mail personnalisé.ipynb"
 
 
@@ -169,10 +203,41 @@ def _strings_of(node):
 
 
 def _git_lists(tree):
-    """Listes Python dont le premier element est la chaine "git"."""
+    """Listes et tuples Python dont le premier element est la chaine "git".
+
+    Le tuple compte autant que la liste : `anti_entropy_register.py` declare
+    ses commandes en tuples (#28809), et un invariant qui ne lit que les
+    listes ne voit pas la moitie des appels.
+    """
     for node in ast.walk(tree):
-        if isinstance(node, ast.List) and _string_elements(node)[:1] == ["git"]:
+        if isinstance(node, (ast.List, ast.Tuple)) and _string_elements(node)[:1] == ["git"]:
             yield node
+
+
+def _direct_subprocess_argvs(tree):
+    """Identite des noeuds passes en position d'argv a `subprocess.<f>`.
+
+    Un litteral donne directement a `subprocess.run([...])` ne passe par
+    aucun runner : rien ne peut injecter le drapeau a sa place.
+    """
+    marked = set()
+    for node in ast.walk(tree):
+        if (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
+                and isinstance(node.func.value, ast.Name)
+                and node.func.value.id == "subprocess" and node.args):
+            marked.add(id(node.args[0]))
+    return marked
+
+
+def _runner_injects(tree, helper_name: str) -> bool:
+    """Le corps du runner porte-t-il litteralement `core.quotePath=false` ?"""
+    for node in ast.walk(tree):
+        if isinstance(node, ast.FunctionDef) and node.name == helper_name:
+            for sub in ast.walk(node):
+                if (isinstance(sub, ast.Constant)
+                        and str(sub.value).strip().lower() == "core.quotepath=false"):
+                    return True
+    return False
 
 
 def _helper_git_list(tree, helper_name):
@@ -208,18 +273,29 @@ def _safe(elements):
 
 @pytest.mark.parametrize(
     "path",
-    sorted(ORGANS_DIR.glob("*.py"))
-    + [p for p in _EXTRA_ORGANS if p.exists()],
-    ids=lambda p: p.name,
+    _invariant_files(),
+    ids=lambda p: p.relative_to(SCRIPTS_ROOT).as_posix(),
 )
 def test_path_emitting_git_calls_disable_path_quoting(path):
     """Aucun `git` qui emet des chemins ne doit citer les chemins non ASCII."""
     tree = ast.parse(path.read_text(encoding="utf-8"))
+    direct = _direct_subprocess_argvs(tree)
+    runner = _INJECTING_RUNNERS.get(path.name)
+    runner_safe = bool(runner) and _runner_injects(tree, runner)
     offenders = []
     for lst in _git_lists(tree):
         elements = _string_elements(lst)
         if any(a in elements for a in PATH_EMITTING_ARGS) and not _safe(elements):
-            offenders.append(f"liste littérale ligne {lst.lineno}")
+            # Un litteral execute par un runner qui injecte le drapeau est
+            # couvert par ce runner -- mais seulement s'il injecte VRAIMENT :
+            # l'exemption se mesure sur le corps du runner a chaque passage,
+            # jamais sur son nom. Un litteral donne directement a subprocess
+            # ne passe par aucun runner, et reste un defaut.
+            if runner_safe and id(lst) not in direct:
+                continue
+            offenders.append(f"litteral ligne {lst.lineno}")
+    if runner and not runner_safe:
+        offenders.append(f"runner `{runner}()` sans core.quotePath=false")
     # helper `git(*args)` : le drapeau doit etre dans le List du helper
     helper = _helper_git_list(tree, "git")
     if helper is not None and _helper_calls_emitting_paths(tree, "git"):

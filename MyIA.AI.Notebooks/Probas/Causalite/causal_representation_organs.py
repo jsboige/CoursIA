@@ -97,8 +97,8 @@ References
 ----------
 
 - Source canonique : ``MyIA.AI.Notebooks/Probas/Causalite/
-  Causalite-11-Apprentissage-Representation-Causale-Python.ipynb``
-  (palier 11 de la serie), branche ``origin/main``.
+  Causalite-04b-Apprentissage-Representation-Causale-Python.ipynb``
+  (palier 04b de la serie), branche ``origin/main``.
 - Copie archivee de l'article de reference (gisement GDrive partage) :
   ``G:\\Mon Drive\\MyIA\\IA\\Bibliographie IA\\Probabilistic\\2021 -
   Scholkopf Locatello Bauer - Towards Causal Representation Learning
