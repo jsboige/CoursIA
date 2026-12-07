@@ -117,6 +117,12 @@ from coordination import tapis_borne  # noqa: E402
 ORGANES = (
     # La LECTURE : le volume, le cache, la selection, la lecture ciblee,
     # le fil complet -- un module lu change la fenetre servie.
+    # 07/12 (#30742) : `delivery_grammar.py` (la grammaire des marqueurs de
+    # livraison) et `fil_tronque.py` (la troncature marquee du fil) entrent
+    # ici avec leur premiere livraison -- le rouge de la PR qui les livre
+    # est voulu.
+    "scripts/coordination/delivery_grammar.py",
+    "scripts/coordination/fil_tronque.py",
     "scripts/coordination/gh_bulk.py",
     "scripts/coordination/gh_cache.py",
     "scripts/coordination/gh_cache_fichier.py",
@@ -175,6 +181,7 @@ ORGANES = (
     "scripts/coordination/tapis_leger_texte.py",
     "scripts/coordination/tapis_leger_texte_occupation.py",
     "scripts/coordination/tapis_lisibles.py",
+    "scripts/coordination/tapis_livree.py",
     "scripts/coordination/tapis_lot.py",
     "scripts/coordination/tapis_marqueurs.py",
     "scripts/coordination/tapis_nature.py",
