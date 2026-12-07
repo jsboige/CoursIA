@@ -26,6 +26,7 @@ desormais l'evenement et sa FORME, et le tapis n'a plus de parseur parallele.
 from __future__ import annotations
 
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -54,6 +55,9 @@ DOSSIER = "\n".join([
 
 ATTESTATION = ("[INFO] candidate-delivered -- lane myia-po-2024:CoursIA\n\n"
                "L'issue est livree sur `main` par la PR #29989.")
+
+#: Le meme dossier, de verdict KEEP : la cloture est EN COURS (#31094).
+DOSSIER_KEEP = DOSSIER.replace("verdict: CLOSE", "verdict: KEEP")
 
 TRANCHE = (f"[DELIVERED] lane {AUTRE} -- paths: scripts/coordination/merge_ready.py, "
            "scripts/tests/test_merge_ready_open_claims_cache.py")
@@ -157,6 +161,62 @@ def test_un_conteneur_n_est_pas_ecarte_par_une_tranche():
     e.conteneur = True
     evts = tapis_marqueurs.evenements(_fil([TRANCHE]))
     assert tapis_rapide._livree({"comments": _fil([TRANCHE])}, e, evts) is None
+
+
+# --- le dossier VIVANT (KEEP) expire, comme dans le picker (#31094) ---------
+
+
+def _livree_a(fil: list[dict], maintenant):
+    """L'ecart LIVREE a un instant donne, ou None."""
+    e = _etat()
+    evts = tapis_marqueurs.evenements(fil)
+    return tapis_rapide._livree({"comments": fil}, e, evts, maintenant)
+
+
+def test_le_dossier_keep_expire_apres_48h():
+    """#31094 : un dossier de cloture VIVANT oublie ne bloque plus l'urne.
+
+    Le PICKER expire le dossier KEEP apres 48 h (`CONSOLIDATION_LAG_H`,
+    `pick_idle_grain.py:9579`) : le tapis rapide applique la meme regle, pour
+    que les deux organes decrivent le meme etat du monde.
+    """
+    fil = [_commentaire(DOSSIER_KEEP, "2026-12-04T00:00:00Z")]
+    maintenant = datetime(2026, 12, 7, 0, 0, tzinfo=timezone.utc)  # 72 h
+    assert _livree_a(fil, maintenant) is None, "le dossier KEEP a expire"
+
+
+def test_le_dossier_keep_retenu_avant_48h():
+    """Avant 48 h, le dossier KEEP retient l'issue : il n'est pas expire."""
+    fil = [_commentaire(DOSSIER_KEEP, "2026-12-07T00:00:00Z")]
+    maintenant = datetime(2026, 12, 7, 1, 0, tzinfo=timezone.utc)  # 1 h
+    motif = _livree_a(fil, maintenant)
+    assert motif, "le dossier KEEP retient encore l'issue"
+    assert "KEEP" in motif
+
+
+def test_le_dossier_close_n_expire_pas():
+    """Un dossier CLOSE est TERMINAL : il ne retient l'issue que pour toujours.
+
+    Le picker rend `stamp=None` sur un dossier CLOSE (mesure #19253) : la regle
+    des 48 h ne peut pas l'atteindre. Le tapis dit la meme chose.
+    """
+    fil = [_commentaire(DOSSIER, "2026-11-27T00:00:00Z")]
+    maintenant = datetime(2026, 12, 7, 0, 0, tzinfo=timezone.utc)  # 10 jours
+    assert _livree_a(fil, maintenant), "un dossier CLOSE ne expire pas"
+
+
+def test_une_date_inconnue_ne_expire_pas():
+    """Fail-CLOSED : un dossier dont on ne sait pas QUAND il a ete pose retient
+    encore l'issue. Une date illisible ne vaut pas « expire »."""
+    fil = [{"body": DOSSIER_KEEP, "created_at": None, "author": "jsboige"}]
+    maintenant = datetime(2026, 12, 7, 0, 0, tzinfo=timezone.utc)
+    assert _livree_a(fil, maintenant), "sans date, rien n'expire"
+
+
+def test_sans_horloge_le_dossier_keep_retenu():
+    """Sans instant de decision, aucune expiration n'est presumee."""
+    fil = [_commentaire(DOSSIER_KEEP, "2026-12-04T00:00:00Z")]
+    assert _livree_a(fil, None), "le module ne presume pas d'heure"
 
 
 # --- la preuve par le diff ne retire plus une attestation --------------------

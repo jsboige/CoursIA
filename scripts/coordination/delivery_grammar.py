@@ -202,6 +202,13 @@ FORME_EPIC = "epic"                # `[DELIVERED] lane X -- PR #N`, sans `paths:
 FORME_REVOKED = "revoked"          # `[NOT-DELIVERED]` : retraction
 FORME_AUCUNE = ""                  # aucun evenement de livraison
 
+#: L'AGE au-dela duquel un dossier de cloture VIVANT (verdict KEEP) cesse de
+#: retenir l'issue : 48 h. C'est la regle du PICKER (#22500,
+#: `pick_idle_grain.CONSOLIDATION_LAG_H`), portee aussi par le TAPIS RAPIDE
+#: (#31094) : un dossier de cloture oublie ne doit pas bloquer l'urne
+#: indefiniment. Un dossier CLOSE est TERMINAL : il n'expire pas.
+EXPIRATION_DOSSIER_VIVANT_H = 48
+
 
 def closure_dossier_verdict(body: str) -> str | None:
     """Le VERDICT d'un dossier `[CLOSURE PREFLIGHT]` : "CLOSE", "KEEP" ou None.
@@ -216,13 +223,17 @@ def closure_dossier_verdict(body: str) -> str | None:
       se comporte comme un marqueur de livraison, donc EXPPIRABLE (48 h,
       #22500) pour qu'un dossier oublie ne bloque pas l'urne indefiniment.
 
-    Qui applique l'expiration : le PICKER (`scripts/pick_idle_grain.py`)
-    horodate le dossier KEEP (`stamp = created`) et lui applique la regle
-    des 48 h (`marker_expired`). Le TAPIS RAPIDE (`scripts/coordination/`)
-    n'applique pas de filtre d'age aux marqueurs de livraison : un dossier
-    KEEP y ecarte l'issue sans expirer. C'est une divergence mesuree entre
-    les deux organes, suivie par une issue dediee ; elle ne se pretend pas
-    implementee ici (revue Hermes, reserve C1).
+    Qui applique l'expiration : chaque organe l'applique a la regle qui
+    est la sienne. Le PICKER (`scripts/pick_idle_grain.py`) horodate le
+    dossier KEEP (`stamp = created`) et lui applique la regle des 48 h
+    (`marker_expired`) -- dans sa branche `consolidation`. Le TAPIS
+    RAPIDE l'applique depuis #31094 : `coordination.tapis_livree` expire
+    le dossier KEEP de la meme facon (`EXPIRATION_DOSSIER_VIVANT_H`),
+    dans sa regle LIVREE (les issues qui ne sont ni conteneur ni
+    consolidation). Les deux regles ne se RECOUVRENT pas -- le picker
+    expire sur les consolidations, le tapis sur les grains plats : avant
+    #31094, un dossier KEEP retenait l'issue SANS borne de temps dans les
+    deux organes, chacun par sa regle.
 
     L'organe canonique est `scripts/check_closure_dossier.py` : on l'IMPORTE,
     on n'en recopie pas la grammaire. Un dossier qui ne parse pas n'est PAS un

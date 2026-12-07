@@ -120,7 +120,7 @@ def _gel(n: int, body: str, evts: list[Evt], ancetres: list[int]) -> str | None:
     return "en-tete [FROZEN] du fil (degel : [UNFROZEN] d'une lane habilitee)" if gele else None
 
 
-def _livree(it: dict, e: Etat, evts: list[Evt]) -> str | None:
+def _livree(it: dict, e: Etat, evts: list[Evt], maintenant: datetime | None = None) -> str | None:
     """L'ecart LIVREE, decide par la GRAMMAIRE canonique des livraisons.
 
     Source UNIQUE : `coordination.delivery_grammar` (#30742), lue par
@@ -128,10 +128,13 @@ def _livree(it: dict, e: Etat, evts: list[Evt]) -> str | None:
     `[CLOSURE PREFLIGHT]` ni une attestation posee ailleurs que dans le
     dernier commentaire -- une issue livree pouvait etre servie comme un
     grain neuf. La reprise posterieure rouvre le fil : elle est cotee la-bas.
+
+    `maintenant` est l'instant de la decision : il porte la regle
+    d'EXPIRATION du dossier VIVANT (KEEP), 48 h, comme le PICKER (#31094).
     """
     if e.conteneur or e.consolidation:
         return None  # un [DELIVERED] y livre une tranche, pas l'issue
-    return tapis_livree.motif(it.get("comments") or [], evts)
+    return tapis_livree.motif(it.get("comments") or [], evts, maintenant)
 
 
 def _mergee(n: int, evts: list[Evt], citations: dict, limite: datetime) -> str | None:
@@ -201,7 +204,7 @@ def _decider(e: Etat, it: dict, evts: list[Evt], ancetres: list[int], ctx: dict)
         ("EPAISSE", lambda: tapis_sature.epuise(e, it.get("comments") or [])),
         # LIVREE se tait pendant la REPRISE : la preuve a retire l'ecart, les
         # regles suivantes sont rejouees (`tapis_reprise_livree`, #28114).
-        ("LIVREE", lambda: None if ctx.get("livree_muette") else _livree(it, e, evts)),
+        ("LIVREE", lambda: None if ctx.get("livree_muette") else _livree(it, e, evts, ctx["maintenant"])),
         ("MERGEE", lambda: None if e.conteneur or e.consolidation else _mergee(
             e.numero, evts, ctx["citations"], ctx["limite"])),
         # La pause passe AVANT les ecarts de recul (COUVERTE) : une
