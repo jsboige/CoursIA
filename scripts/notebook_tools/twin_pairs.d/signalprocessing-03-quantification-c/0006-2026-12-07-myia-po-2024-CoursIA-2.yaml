@@ -1,0 +1,14 @@
+date: '2026-12-07'
+by: myia-po-2024:CoursIA-2
+python_sha: 5b171480f4ed250a5a664b40f2344ff208949912
+csharp_sha: f6ca613483b28272347d9820267fa954f21de8cb
+content_python_sha: 4de9dbd52c9b898c50c4c3e408dbad9c6cbbab5c4bf91aa21ffe776159a541c1
+content_csharp_sha: bb62802e8d9405307fd955dc87c831d5bb5ef73b3383f44ebd555e90fecee951
+reason: 'Re-execution papermill reelle du jumeau Python (remede FORGED_BLOCK, #31001)
+  : relu les deux carnets -- Python 24 cellules (14 code, 10 markdown), texte des
+  cellules et sorties identiques a l''attestation precedente, seules les metadonnees
+  par cellule (execution/papermill : horodatages et durees) et le bloc papermill de
+  niveau carnet ont bouge, plus l''injection normale d''un bloc papermill sur la cellule
+  markdown g12lect01 ; C# intouche depuis l''attestation du meme jour (blob f6ca613)
+  ; aucun delta source, aucune valeur de sortie changee.'
+audit_kind: manual
