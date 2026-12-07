@@ -1,0 +1,17 @@
+date: '2026-12-05'
+by: myia-po-2024:CoursIA
+python_sha: 7d6f9fc15aa7c341ab7b52c16a3942da43ae765c
+csharp_sha: 9edcb97b372bf07a98672d16ea1a1fe62d2063df
+content_python_sha: 90a9387e394904e169db786af76922d9a964621c59823f94ceb4b755c40b5391
+content_csharp_sha: 8e3d6571e338588159c3009892a02eea2312bfcfe27f91505ce96f10d5e728f6
+reason: 'Relecture manuelle des deux carnets (PR #30694, 2026-12-05). Cote Python
+  : byte-identique a main (blob 7d6f9fc15aa), 23 cellules, 9 cellules de code executees
+  1 a 9, 0 erreur, trois exercices (cellules 17 a 21). Cote C# : cellules 0 a 20 de
+  source identique a la base ; sorties identiques sauf cellule 7, ou la re-execution
+  a re-mesure le chrono du benchmark (premier Infer 265,8 -> 244,3 ms ; pas suivants
+  0,007 -> 0,006 ms ; ratio 36791x -> 41968x, source inchange) ; cellules 21-22 nouvelles
+  = exercice 5 (decoder une position depuis des trains de spikes et ses deux contre-temoins,
+  exec 10, 0 erreur) ; cellule 23 = ancienne cellule 21, identique. 10 cellules de
+  code executees, 0 erreur, aucun chemin machine. Asymetrie de contenu vue et declaree
+  dans known_differences : exercice 5 sans equivalent PyMC.'
+audit_kind: manual

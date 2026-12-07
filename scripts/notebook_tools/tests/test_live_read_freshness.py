@@ -661,3 +661,94 @@ def test_une_entree_sans_source_kind_reste_repo(tmp_path, monkeypatch):
     report = mod.run()
 
     assert report["rows"][0]["verdict"] == "SOURCE_MISSING"
+
+
+# --- Empreinte de contenu pour une source du depot (#30295) ------------------
+#
+# L'axe `repo` confronte la sortie au fichier par des invariants de FORME
+# (compte de lignes, citations `L<n>`). Une edition INTERIEURE a nombre de
+# lignes constant, qui ne touche aucune ligne citee, passe entre leurs
+# mailles. L'empreinte opt-in porte sur le fichier ENTIER : `CONTENT_DIGEST`
+# compare l'empreinte declaree au fichier courant, `DIGEST_ABSENT` exige que
+# la sortie committee la porte. Sans `sha256`, rien ne change (opt-in).
+
+
+def _digest(text: str) -> str:
+    import hashlib
+
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def _repo_entry(digest: str) -> dict:
+    return {"notebook": "nb.ipynb", "cell_id": "c1", "source": "Modele.lean",
+            "sha256": digest}
+
+
+def _repo_run(tmp_path, monkeypatch, source: str, output: str,
+              entry: dict) -> dict:
+    """Joue l'organe sur une declaration de source `repo`."""
+    import check_live_read_freshness as mod
+
+    nb = {"cells": [_cell("c1", "print(1)\n", output)], "metadata": {}}
+    (tmp_path / "nb.ipynb").write_text(json.dumps(nb), encoding="utf-8")
+    (tmp_path / "Modele.lean").write_text(source, encoding="utf-8")
+    (tmp_path / "reg.json").write_text(
+        json.dumps({"version": 1, "cells": [entry]}), encoding="utf-8")
+    monkeypatch.setattr(mod, "REGISTRY", tmp_path / "reg.json")
+    monkeypatch.setattr(mod, "REPO_ROOT", tmp_path)
+    return mod.run()
+
+
+def test_source_repo_empreinte_juste_est_fraiche(tmp_path, monkeypatch):
+    """Temoin POSITIF : la cellule imprime l'empreinte du fichier qu'elle lit.
+
+    La sortie ne porte que la ligne d'empreinte -- aucun compte de lignes, ni
+    citation `L<n>` -- pour que l'empreinte soit l'invariant A ELLE SEULE.
+    C'est le cas d'une cellule qui consomme de longues listes sans pouvoir en
+    indexer les lignes.
+    """
+    source = "ligne 1\nligne 2\nligne 3\n"
+    digest = _digest(source)
+    report = _repo_run(tmp_path, monkeypatch, source, f"sha256: {digest}\n",
+                       _repo_entry(digest))
+    assert report["stale"] == 0
+    assert report["rows"][0]["verdict"] == "FRESH"
+
+
+def test_source_repo_edition_interieure_rougit_le_digest(tmp_path, monkeypatch):
+    """Temoin NEGATIF : edition interieure, compte et citations intacts.
+
+    Les invariants de forme tiennent (3 lignes, L1 et L3 conformes) : seul le
+    digest voit l'edition de la ligne 2. C'est exactement le residu nomme sur
+    GALOIS-00 que cet axe ferme.
+    """
+    original = "ligne 1\nligne 2\nligne 3\n"
+    edite = "ligne 1\nligne DEUX\nligne 3\n"
+    digest = _digest(original)
+    report = _repo_run(
+        tmp_path, monkeypatch, edite,
+        f"Modele.lean (3 lignes)\nL1: ligne 1\nL3: ligne 3\nsha256: {digest}\n",
+        _repo_entry(digest))
+    assert report["stale"] == 1
+    assert report["rows"][0]["verdict"] == "CONTENT_DIGEST"
+
+
+def test_source_repo_empreinte_absente_de_la_sortie_rougit(tmp_path, monkeypatch):
+    """Temoin NEGATIF : le fichier est inchange, mais la sortie ne porte pas
+    l'empreinte declaree -- elle n'est donc rattachee a aucune version."""
+    source = "a\nb\nc\n"
+    digest = _digest(source)
+    report = _repo_run(tmp_path, monkeypatch, source, "Modele.lean (3 lignes)\n",
+                       _repo_entry(digest))
+    assert report["stale"] == 1
+    assert report["rows"][0]["verdict"] == "DIGEST_ABSENT"
+
+
+def test_source_repo_sans_empreinte_garde_le_comportement(tmp_path, monkeypatch):
+    """Non-regression de l'opt-in : sans `sha256`, la declaration se juge
+    exactement comme avant (ici, compte de lignes juste -> FRESH)."""
+    report = _repo_run(
+        tmp_path, monkeypatch, "a\nb\nc\n", "Modele.lean (3 lignes)\n",
+        {"notebook": "nb.ipynb", "cell_id": "c1", "source": "Modele.lean"})
+    assert report["stale"] == 0
+    assert report["rows"][0]["verdict"] == "FRESH"

@@ -77,4 +77,4 @@ jobs:
         run: |
           DRY=""
           if [ "${{ inputs.dry_run }}" = "true" ]; then DRY="--dry-run"; fi
-          python scripts/lane_claim_epic_wide.py $DRY --sleep 1.0
+          python scripts/coordination/lane_claim_epic_wide.py $DRY --sleep 1.0

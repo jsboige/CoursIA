@@ -11,6 +11,7 @@
 # 500 sur CHAQUE requete du service (run 47390444926 : 2 tests rouges, 500 au lieu
 # de 200/422). Reproduction locale : fastapi 0.165.1 + opentelemetry-api 1.45.3
 # -> 18 passed. Meme cause et meme remede que la famille GenAI Texte.
+# Retirer le plafond quand fastapi acceptera la nouvelle signature.
 automata-lib>=7.1.0
 fastapi>=0.115,<1
 opentelemetry-api<1.46

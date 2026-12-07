@@ -1048,6 +1048,166 @@ class TestNestedMaskRestoration:
         assert rac._cure_line(text, fr_context=True) == (text, 0)
 
 
+class Test30354NameAndIdentifierGuards:
+    """Guards mesures sur la tranche QuantConnect/Python (#30354).
+
+    La cure avait accentue 24 occurrences qui doivent rester ASCII : titres
+    bibliographiques anglais, identifiants d'API et libelles de liens nommant un
+    fichier. Chaque test porte le TEMOIN de sa famille ET une prose francaise
+    avoisinante qui doit rester curee (le guard ne doit rien couter).
+    """
+
+    def test_dotted_identifier_in_bold(self):
+        line = "- **Resolution.Daily** : Donnees journalieres pour ce mode"
+        cured, _ = rac._cure_line(line, fr_context=True)
+        assert "Resolution.Daily" in cured
+        assert "Résolution" not in cured
+        assert "Données" in cured  # la prose FR reste curee
+
+    def test_slash_pair_outside_code_span(self):
+        line = "| `rebalancingPeriod` | Resolution/Expiry | Frequence de rebalancement |"
+        cured, _ = rac._cure_line(line, fr_context=True)
+        assert "Resolution/Expiry" in cured
+        assert "Résolution" not in cured
+        assert "Fréquence" in cured or "Frequence" in cured
+
+    def test_dotted_api_path(self):
+        line = "Utilisez sklearn.decomposition.PCA sur les log-prix du parametre."
+        cured, _ = rac._cure_line(line, fr_context=True)
+        assert "sklearn.decomposition.PCA" in cured
+        assert "décomposition" not in cured
+        assert "paramètre" in cured
+
+    def test_underscore_identifier(self):
+        line = "puis pipeline.transform(nouvelles_donnees) sur la colonne cible"
+        cured, _ = rac._cure_line(line, fr_context=True)
+        assert "nouvelles_donnees" in cured
+        assert "nouvelles_données" not in cured
+
+    def test_english_title_in_italics(self):
+        line = ("- **Kelly, J. L.** (1956). *A New Interpretation of Information "
+                "Rate*. Bell System Technical Journal.")
+        cured, _ = rac._cure_line(line, fr_context=True)
+        assert "Interpretation of Information Rate" in cured
+        assert "Interprétation" not in cured
+
+    def test_english_title_in_quotes_without_function_word(self):
+        # « Portfolio Selection » ne porte aucun mot-outil anglais : l'ancien
+        # signal `_is_english_quote` seul le laissait passer.
+        line = '- **Markowitz original** : "Portfolio Selection" (1952) — base'
+        cured, _ = rac._cure_line(line, fr_context=True)
+        assert '"Portfolio Selection"' in cured
+        assert "Sélection" not in cured
+
+    def test_french_italic_still_cured(self):
+        line = "Le *modele* de reference reste applicable."
+        cured, _ = rac._cure_line(line, fr_context=True)
+        assert "modèle" in cured
+
+    def test_breadcrumb_label_naming_a_file(self):
+        line = ("[Precedent : QC-Py-05-Universe-Selection <<]"
+                "(./QC-Py-05-Universe-Selection.ipynb)")
+        cured, _ = rac._cure_line(line, fr_context=True)
+        assert "QC-Py-05-Universe-Sélection" not in cured
+        assert "./QC-Py-05-Universe-Selection.ipynb" in cured
+
+    def test_prose_label_still_cured(self):
+        line = "Voir [le modele de selection](Infer-09-Model-Selection.ipynb)."
+        cured, _ = rac._cure_line(line, fr_context=True)
+        assert "modèle" in cured
+        assert "sélection" in cured
+
+    def test_english_title_in_plain_prose(self):
+        # G3 : ni italique ni guillemets -- seule la suite de capitalises apres
+        # un separateur de segment trahit le titre. Extrait reel de QC-Py-08.
+        line = ("- Markowitz, H. (1952). Portfolio Selection. The Journal of "
+                "Finance 7(1):77-91.")
+        cured, _ = rac._cure_line(line, fr_context=True)
+        assert "Portfolio Selection" in cured
+        assert "Sélection" not in cured
+
+    def test_french_capitalised_sentence_still_cured(self):
+        # Contre-exemple fige : un mot-outil FR devant le capitalise -> prose FR.
+        line = "- Le Parametre general reste le meme."
+        cured, _ = rac._cure_line(line, fr_context=True)
+        assert "Paramètre" in cured
+
+    def test_title_case_heading_still_cured(self):
+        # Contre-exemple fige : casse de titre ouverte par un guillemet (valeur
+        # YAML `title:` des decks), pas par un separateur de segment. Le chemin
+        # est celui de l'adaptateur markdown, pas `_cure_line` nu.
+        cured, _ = rac._cure_markdown_line('title: "Web Semantique - dotNetRDF"')
+        assert "Sémantique" in cured
+
+    def test_lowercase_french_word_after_capital_still_cured(self):
+        # Un nom propre capitalise ne doit pas geler le mot FR qui le suit.
+        line = "Le modele de Markowitz reste la selection de reference."
+        cured, _ = rac._cure_line(line, fr_context=True)
+        assert "modèle" in cured
+        assert "sélection" in cured
+
+    # -- G4/G5/G6 (#30354, tranche QC/Python) --------------------------------
+    # Les trois gardes fermees apres la restitution d'ai-01 : le fixer canonique
+    # RE-ACCENTUAIT les corrections faites a la main sur ces formes. Sans garde,
+    # `--apply` rejouait la sur-cure au premier passage.
+
+    def test_english_link_label_title_not_cured(self):
+        # G4 : libelle = titre d'une page de documentation anglaise.
+        line = ("- [QCAlgorithm API Reference]"
+                "(https://www.quantconnect.com/docs/v2/writing-algorithms/api-reference)")
+        cured, _ = rac._cure_line(line, fr_context=True)
+        assert "[QCAlgorithm API Reference]" in cured
+        assert "Référence" not in cured
+        assert "https://www.quantconnect.com/docs/v2/writing-algorithms/api-reference" in cured
+
+    def test_french_link_label_still_cured_g4(self):
+        # Contre-exemple de G4 : un mot-outil FR dans le libelle -> prose FR.
+        line = "Voir [le modele de selection](Infer-09-Model-Selection.ipynb)."
+        cured, _ = rac._cure_line(line, fr_context=True)
+        assert "modèle" in cured
+
+    def test_translation_gloss_keeps_english_term(self):
+        # G5 : `resolution (Resolution)` est le cas DISCRIMINANT -- `Resolution`
+        # est un cognat contextuel, donc sans garde la preuve FR de la cellule
+        # le cure en `Résolution` et la glose devient absurde.
+        line = "On choisit la résolution (Resolution) du carnet d'ordres."
+        cured, _ = rac._cure_line(line, fr_context=True)
+        assert "résolution (Resolution)" in cured
+
+    def test_translation_gloss_measured_on_qcpy05(self):
+        # G5 : formes mesurees dans la tranche (QC-Py-05, cellule 8).
+        line = "Classes d'actifs disponibles : crypto (Crypto) et forex (Forex)."
+        cured, _ = rac._cure_line(line, fr_context=True)
+        assert "crypto (Crypto)" in cured
+        assert "forex (Forex)" in cured
+
+    def test_gloss_guard_does_not_mask_prose_parenthesis(self):
+        # Contre-exemple de G5 : parenthese de prose, formes differentes.
+        line = "On reprend le modele (nouveau) pour la selection."
+        cured, _ = rac._cure_line(line, fr_context=True)
+        assert "modèle" in cured
+        assert "sélection" in cured
+
+    def test_heading_title_term_not_cured(self):
+        # G6 : extrait exact de QC-Py-05, titre du piege classique.
+        line = "### Piège classique : Resolution mismatch"
+        cured, _ = rac._cure_line(line, fr_context=True)
+        assert "Résolution" not in cured
+        assert "Resolution mismatch" in cured
+
+    def test_heading_french_head_still_cured(self):
+        # Contre-exemple de G6 : la tete du titre (avant le `:`) garde sa cure,
+        # extrait reel de QC-Py-05.
+        line = "### Proprietes de CoarseFundamental"
+        cured, _ = rac._cure_line(line, fr_context=True)
+        assert "Propriétés" in cured
+
+    def test_prose_bold_reference_still_cured(self):
+        # Contre-exemple de G6 : hors titre, la meme forme reste curee.
+        line = "> **Reference** : Voir le dossier de l'exemple complet."
+        cured, _ = rac._cure_line(line, fr_context=True)
+        assert "Référence" in cured
+
 # ---------------------------------------------------------------------------
 # #29162 -- cinquieme fournee du dictionnaire (residu mesure sur la serie
 # SemanticWeb, `SW-11c-GraphQuality-Python.ipynb` : 16 formes auto /

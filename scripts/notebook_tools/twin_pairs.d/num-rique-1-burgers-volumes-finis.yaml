@@ -1,7 +1,7 @@
 - name: "Numérique-1 Burgers volumes finis"
-  family: Physique/Numerique
-  python: MyIA.AI.Notebooks/Physique/Numerique/Numerique-01-Burgers-Volumes-Finis-Python.ipynb
-  csharp: MyIA.AI.Notebooks/Physique/Numerique/Numerique-01-Burgers-Volumes-Finis-CSharp.ipynb
+  family: SciencesCalcul/Physique/Numerique
+  python: MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-01-Burgers-Volumes-Finis-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-01-Burgers-Volumes-Finis-CSharp.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Solver-free by design des deux cotes : le sujet du carnet est d'IMPLEMENTER Godunov et Rusanov a la main (cote Python numpy boucle par boucle, cote C# BCL .NET pure sans NuGet). Aucun moteur SOTA n'est saute : il n'existe pas de solveur volumes finis invoquable qui serait le 'vrai outil' du carnet - la reimplementation EST le livrable pedagogique. Les deux cotes comparent a la MEME solution exacte de Riemann derivee dans le carnet (choc s=(uL+uR)/2, eventail x/t)."

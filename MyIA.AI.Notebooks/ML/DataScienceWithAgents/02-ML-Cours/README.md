@@ -295,9 +295,9 @@ Les carnets suivants approfondissent ce palier.
 
 > **ADMM : découper pour régner.** Le notebook [2.11d](2.11d-Optimisation-ADMM-From-Scratch.ipynb) complète la famille en réécrivant le Lasso sous forme **scindée** `min ½‖Xβ−y‖² + λ‖z‖₁ sous β = z` : chaque rôle a son update (β prend le data-fit via une Cholesky pré-factorisée, z prend la parcimonie via le soft-thresholding — la même brique proximale que 2.11b, ici en `argmin` par coordonnée), et le paramètre `ρ` arbitre la vitesse. Le résultat central est un certificat croisé : sur un design corrélé AR(1) (`ρ_corr = 0,95`, conditionnement κ ≈ 80), coord-descente, `sklearn` et `cvxpy` (l'arbitre) coïncident à ~`10⁻⁷`, et ADMM à `2,1·10⁻³` — précisément sa tolérance d'arrêt. Le balayage de `ρ` montre le concept honnête : `ρ` change la **trajectoire** (budget d'itérations, palier de `z` à zéro tant que `λ/ρ` domine), jamais la **solution** — l'optimum d'un problème convexe est unique. Trois exercices (trajectoires `β(ρ)`, `ρ` empirique sur cas pathologique, extension ridge) ferment le notebook. Pont direct vers 2.11b (proximal) et 2.7b (autre split d'un problème dual).
 
-- **2.11e** — [2.11e-CVXPY-Optimisation](2.11e-CVXPY-Optimisation.ipynb)
+- **2.11e** — [2.11e-CVXPY-Optimisation](2.11e-CVXPY-Optimisation.ipynb) · [C#](2.11e-CVXPY-Optimisation-CSharp.ipynb)
   - *Ce qu'on y apprend* : la troisième voie, le déclaratif — le problème écrit, pas la méthode : le Lasso en une ligne `cvxpy`, la reformulation canonique lue sur ce que le solveur reçoit (500 inconnues déclarées → 1200 variables, épigraphe), un problème trois solveurs (CLARABEL, SCS, OSQP), le certificat KKT lu dans les variables duales, `λmax = ‖Aᵀb‖∞` calculé par le solveur seul.
-  - *Noyau* : python3 (exige `cvxpy`). *Dataset* : synthétique (même problème sparse que 2.11b, seed partagé).
+  - *Noyau* : python3 (exige `cvxpy`) ; jumeau : .net-csharp (CVXPY appelé par Python.NET, descente de coordonnées, ISTA et ADMM recalculés en MathNet). *Dataset* : synthétique (même problème sparse que 2.11b, seed partagé).
   - *Mesure* : quatre moteurs, un optimum à 10⁻⁶ près — cvxpy, coord descent scratch, ISTA et sklearn coïncident sur P1 ; le déclaratif paie sa généralité à l'échelle mais gagne la course du changement — group Lasso ou forme contrainte sans écrire un nouvel algorithme, convexité certifiée par le ruleset DCP.
 - **2.11f** — [2.11f-Comparaison-Optimisation-Convexe](2.11f-Comparaison-Optimisation-Convexe.ipynb)
   - *Ce qu'on y apprend* : la clôture de la chaîne — le tableau croisé bloc A / bloc B : six solveurs Lasso (ISTA, FISTA, ADMM, coord descent, sklearn, cvxpy) re-mesurés dans un même processus sur P1 et deux solveurs SVM (SMO maison contre LIBSVM) sur le terrain de 2.7b/2.7c ; objectif, itérations à unités nommées, LOC à deux portées étiquetées, sondes d'échelle (`n` et `p` croissants).
@@ -501,7 +501,7 @@ Chaque notebook suit les mêmes conventions :
 Cinq noyaux portent la série. Aucun n'est optionnel pour les carnets qui le déclarent.
 
 - **`python3`** : la majorité des carnets. Les dépendances heavier passent par `pip install -r requirements.txt` (scikit-learn, optuna, shap, lime, dice-ml, diffprivlib, cvxpy, imbalanced-learn, umap-learn, statsmodels, torch).
-- **`.net-csharp`** : les jumeaux C# — 2.2, 2.3b, 2.3c, 2.3d, 2.5, 2.5b, 2.5c, 2.7b, 2.7c, 2.11b, 2.11d et 2.13.
+- **`.net-csharp`** : les jumeaux C# — 2.2, 2.3b, 2.3c, 2.3d, 2.5, 2.5b, 2.5c, 2.7b, 2.7c, 2.11b, 2.11d, 2.11e et 2.13.
 - **`rust`** : les jumeaux Rust — 2.3b, 2.3c, 2.6 et 2.7 (crate `smartcore` 0.7.0 pour 2.3b, 2.6 et 2.7 ; 2.3c n'utilise que la bibliothèque standard).
 - **`lean4-wsl`** : les compagnons formels — 2.8b, 2.8d et 2.9f (le lake `learning_theory_lean` et son module `EffectiveTheory`).
 - **`coursia-ml-training`** : les carnets qui entraînent un vrai modèle — 2.8c, 2.9d, 2.9g, 2.9h et 2.14b. Le noyau **`coursia-drift`** porte 2.5d (détection de dérive).

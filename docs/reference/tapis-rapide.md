@@ -105,7 +105,7 @@ groupée, sans sonde par issue.
 | `MERGEE` | hors conteneur et hors consolidation : un commit de `origin/main` la **ferme** depuis moins de `--jours` jours (mot de fermeture devant `#N`, ou `#N` dans la portée du sujet `type(zone,#N):` ; un `See #N` ou `Part of #N` compte comme une visite, pas comme une livraison), et aucun `[NOT-DELIVERED]`, `[RELEASED]`, `[CLAIMED]`, `[CLAIMED-AMEND]` ou `[CLOSURE REVIEW] verdict: KEEP` postérieur ne la rouvre |
 | `COUVERTE` | hors conteneur : une PR ouverte (brouillons compris) cite `#N` ; si la PR porte `lane <votre lane>`, le motif dit « votre PR » |
 | `PAUSE` | le **dernier** marqueur du fil est un `[RELEASED]` qui porte une **condition** `attend: #N` (issue ou PR visée) ou `attend: Q<id>` (question user). L'écart ne porte **aucun délai** : il tient jusqu'à la levée de la condition — la cible visée fermée, ou un marqueur postérieur. Un `[RELEASED]` qui porte `attend:` est une **pause**, jamais une simple remise de main. **Portée (#29540)** : `Q-…` gèle la flotte ; `#N` ne gèle que la lane qui l'a posée (`attend: flotte #N` = opt-in général) (voir [la pause explicite](#la-pause-explicite--attend-n-27726)) |
-| `PLAFOND` | conteneur hors `consolidation` : une visite d'une **autre** lane de moins de 7 jours (`PLAFOND_EPIC_J`, même fenêtre que l'organe `check_lane_claim.py epic_visit_cap`, #22500) — un marqueur `[CLAIMED]`/`[CLAIMED-AMEND]`/`[DELIVERED]` dans son fil ou la création d'une de ses filles ouvertes. Le tapis ne sert pas un EPIC que le gate L898 refuserait ; les visites de **votre** lane n'arment rien (#25443) |
+| `PLAFOND` | conteneur hors `consolidation` : une visite de moins de 7 jours (`PLAFOND_EPIC_J`, même fenêtre que l'organe `check_lane_claim.py epic_visit_cap`, #22500) — un marqueur `[CLAIMED]`/`[CLAIMED-AMEND]`/`[DELIVERED]` dans son fil ou la création d'une de ses filles ouvertes. Le tapis ne sert pas un EPIC que le gate L898 refuserait : la règle est **partagée** avec le contrôle de claim (`scripts/coordination/plafond_epic.py`, #30488), qui lit la même. Une visite **close** de **votre** lane arme aussi le plafond (#25443 tranche 2) ; votre visite **en cours**, non |
 | `RECLAMEE` | claim ouvert d'une autre lane de moins de 48 h ; sur un conteneur, un claim récent d'une autre lane écarte déjà via `PLAFOND` (une remise de main `[OVERRIDE]` bornée `paths:` reste une note) |
 | `ORIGAMI` | EPIC Origami dont **tous les plis matérialisés sont terminés** et dont le pli suivant n'est pas annoncé : le dépliage est réservé au coordinateur, aucune lane worker ne peut le lever. Le motif dit quel pli attend. Comme sur le tapis lourd, l'écart est appliqué **après** les autres : un EPIC déjà livré reste `LIVREE` |
 
@@ -704,6 +704,7 @@ personne ne pouvait nommer, et laissait passer des modules du chemin qui ne l'é
 | `scripts/coordination/tapis_cle.py` | la **clé de service** : la date de la dernière PR qui couvre le grain, et sa propagation au hub (19/11) |
 | `scripts/coordination/tapis_compte.py` | le **compte historique** des visites — extrait de `tapis_equilibre.py` pour tenir son plafond (19/11) |
 | `scripts/coordination/tapis_etat_issue.py` | le dataclass `Etat` de l'issue servie — extrait de `tapis_rapide.py` (19/11) |
+| `scripts/coordination/plafond_epic.py` | le **plafond hebdomadaire des EPICs** (#22500 point 3) : la visite qui arme le plafond, et le motif rendu — module **partagé** avec le contrôle de claim, une seule règle pour les deux organes (#30488) |
 
 ### Ce qui déclenche le repli, et ce que le cap y devient
 
@@ -975,7 +976,7 @@ Les consommateurs ne lisent pas le même ensemble, et c'est délibéré :
 | --- | --- | --- |
 | `tapis_dernier_grain._marqueurs_grain` (état de grain) | `MARQUEUR_GRAIN` | une lecture **ne** fait pas une prise en charge : elle ne rajeunit pas le dernier grain (une qualification est une lecture) |
 | `tapis_dernier_grain.compter_grains` (compteur de visites) | `VISITE` | une lecture **est** une visite : l'issue n'est plus au niveau zéro de l'équilibrage |
-| `tapis_rapide._plafond` (plafond #22500) | `VISITE` | un conteneur regardé récemment par une autre lane est un conteneur chaud : il est écarté pendant la fenêtre du plafond |
+| `tapis_rapide._plafond` (plafond #22500) | `VISITE` | un conteneur regardé récemment — par une autre lane, ou par vous si votre visite est close (#25443 tranche 2) — est un conteneur chaud : il est écarté pendant la fenêtre du plafond |
 
 Deux formes ont été écartées au passage : une ligne qui répond aux deux motifs (`[INFO] Visite … candidate-delivered`)
 ne compte qu'**une** fois — la déduplication se fait par ligne, pas par fragment capturé — et une visite

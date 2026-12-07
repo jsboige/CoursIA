@@ -1,5 +1,5 @@
 {
- "tete": "humor_llm_chain_20299_27b",
+ "tete": "humor_llm_chain_20299_35b_a3b",
  "tete_model": "qwen3.6-35b-a3b",
  "paliers": [
   {
@@ -255,7 +255,7 @@
    "delta_kappa_vs_tete": -0.1470293187526197
   },
   {
-   "etiquette": "humor_llm_chain_20299_27b",
+   "etiquette": "humor_llm_chain_20299_35b_a3b",
    "model": "qwen3.6-35b-a3b",
    "served_models": [
     "qwen3.6-35b-a3b"
@@ -384,6 +384,39 @@
   "aggregation_inter_tailles": "aucune -- la sortie ne porte que des lignes par palier",
   "comparaison_de_protocole": "refus si graine, version de prompt, temperature, top_p ou budget de tokens different",
   "appariement": "refus si les ensembles d'items different",
-  "palier_absent": "liste en non_atteints avec sa raison, jamais un zero"
- }
+  "palier_absent": "liste en non_atteints avec sa raison, jamais un zero",
+  "taille_d_un_palier": "lue au modele servi (trace.model_asked), jamais au nom du fichier"
+ },
+ "couverture": [
+  {
+   "taille_b": 0.8,
+   "modele": "qwen3.5-0.8b (`humor_llm_chain_20299_0p8b`)",
+   "etat": "mesure"
+  },
+  {
+   "taille_b": 2.0,
+   "modele": null,
+   "etat": "non atteint"
+  },
+  {
+   "taille_b": 4.0,
+   "modele": "qwen3.5-4b (`humor_llm_chain_20299_4b`)",
+   "etat": "mesure"
+  },
+  {
+   "taille_b": 9.0,
+   "modele": null,
+   "etat": "non atteint"
+  },
+  {
+   "taille_b": 27.0,
+   "modele": null,
+   "etat": "non atteint"
+  },
+  {
+   "taille_b": 35.0,
+   "modele": "qwen3.6-35b-a3b (`humor_llm_chain_20299_35b_a3b`)",
+   "etat": "mesure"
+  }
+ ]
 }

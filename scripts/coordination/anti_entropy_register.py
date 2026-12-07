@@ -601,9 +601,22 @@ REGISTRE: tuple[Entree, ...] = (
 # ---------------------------------------------------------------------------
 
 def _run(cmd: tuple[str, ...] | list[str], timeout: int = 600) -> tuple[int, str, str]:
-    """Execute l'instrument. Rend `(code, stdout, stderr)`."""
+    """Execute l'instrument. Rend `(code, stdout, stderr)`.
+
+    `core.quotePath=false` est injecte ici, et non dans les `commande`
+    declarees (#28809) : sans lui, `git ls-tree` et `git diff --name-only`
+    citent les chemins non ASCII (`Cr\\303\\251ateur...ipynb`), et l'organe
+    compare des chemins qui n'existent pas. Le drapeau ne peut pas vivre
+    dans la commande elle-meme : `identite_instrument` derive l'identite
+    publique du litteral (`git:<commande>`), et l'y ajouter romprait la
+    serie deja publiee. L'injection a l'execution couvre TOUS les appels
+    git de ce fichier, y compris ceux de `arbre_aligne`.
+    """
+    argv = list(cmd)
+    if argv and str(argv[0]) == "git":
+        argv[1:1] = ["-c", "core.quotePath=false"]
     try:
-        out = subprocess.run(list(cmd), capture_output=True, text=True,
+        out = subprocess.run(argv, capture_output=True, text=True,
                              encoding="utf-8", timeout=timeout, cwd=str(RACINE),
                              check=False)
     except Exception as exc:  # noqa: BLE001 - un instrument muet = pas de valeur

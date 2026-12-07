@@ -77,3 +77,25 @@ def lire_prs_partagees(run: Run = gh_bulk.run_defaut, depot: str = gh_bulk.DEPOT
 
     return gh_cache.lire_unique(
         dossier / "prs-ouvertes.json", cache_s, _reseau, _depuis_cache).prs
+
+
+def ouverts_du_cache(jours: int = 45, cache_s: int = 300,
+                     dossier_cache: Path | None = None) -> set[int] | None:
+    """Les numeros encore ouverts (issues ET PRs) d'une lecture FRAICHE du
+    tirage sur cette machine, ou None -- lecture seule, JAMAIS le reseau.
+
+    Pour une porte qui ne paie aucun appel (`tapis_qualification_fil`) mais
+    doit mesurer l'etat d'une cible citee par une pause (#30613) : la mesure
+    se fait sur la lecture que le tirage vient de faire, tant qu'elle est
+    fraiche. Sans lecture fraiche, l'etat est INCONNU -- il appartient a
+    l'appelant d'en decider, jamais de le supposer.
+    """
+    dossier = dossier_cache or gh_bulk.dossier_cache_defaut()
+    brut = gh_cache_fichier.frais(dossier / f"lecture-{jours}j.json", cache_s)
+    if brut is None:
+        return None
+    listes = [brut.get(cle) for cle in ("issues", "prs")]
+    if not all(isinstance(l, list) for l in listes):
+        return None  # forme inattendue : l'etat reste inconnu, jamais « ferme »
+    return {int(x["number"]) for l in listes for x in l
+            if isinstance(x, dict) and x.get("number")}

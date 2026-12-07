@@ -1,0 +1,14 @@
+date: '2026-12-06'
+by: myia-po-2024:CoursIA
+python_sha: 1568de4705a091fe2d9bdabb15205da65257bd55
+csharp_sha: 1279458a65ac136f6bc688a4a0c0d2be9b09a922
+content_python_sha: 699be00adb578e1bd0a9298fe545404b52b105f57b84c9e07e0d11046ca90efb
+content_csharp_sha: 340bba655e7e42fb038e3d53072b6415fde279303699b68f9aac394df7fa065c
+rust_sha: e55a992ce6efcbf59b246eb15d920798da2fd2b2
+content_rust_sha: aa0b52d393dc9cd4c73c8f1a6ced8badc4d6f648a4523af208c696dfc62bef74
+reason: 'Troisieme cote ajoutee a la paire (#29982) : portage cellule par cellule
+  du carnet Python, relu cote a cote (31 cellules, memes identifiants, memes enonces)
+  ; organe de conformite differentielle conforme sur 13 grandeurs (rust_conformance.d/complexity-01-step-counting.yaml),
+  cote C# declare absent mesure par mesure ; les carnets Python et C# n''ont pas bouge
+  depuis l''attestation 0005.'
+audit_kind: manual

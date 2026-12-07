@@ -166,6 +166,54 @@ def test_r4bis_un_parcours_a_racine_non_identifiee_est_selectionne_mais_compte_a
     assert "tests/test_walk.py" not in selection.repo_wide
 
 
+# --- R7 : lecteurs de carnets ----------------------------------------------
+
+
+def test_r7_un_lecteur_de_carnets_est_repertoire(repo: Path) -> None:
+    """R7 (#25510 (b)) : un test qui LIT des carnets par un parcours est
+    un lecteur de carnets -- c'est lui qui porte le plancher de selection
+    des PRs de carnets."""
+    _write(
+        repo,
+        "tests/test_reader.py",
+        "from pathlib import Path\n"
+        "def test_reader():\n"
+        "    for nb in Path('.').rglob('*.ipynb'):\n"
+        "        assert nb\n",
+    )
+    selection = select_tests.select(repo, ["carnets/serie-01.ipynb"])
+    assert "tests/test_reader.py" in selection.notebook_readers
+    assert "R7-lecteur-carnets" in _rules(selection, "tests/test_reader.py")
+
+
+def test_r7_un_parcours_de_code_n_est_pas_un_lecteur_de_carnets(repo: Path) -> None:
+    """Controle negatif : un parcours qui ne vise pas les carnets n'est pas
+    un lecteur de carnets -- le plancher ne s'elargit pas au code."""
+    _write(
+        repo,
+        "tests/test_py.py",
+        "from pathlib import Path\n"
+        "def test_py():\n"
+        "    assert list(Path('.').rglob('*.py'))\n",
+    )
+    selection = select_tests.select(repo, ["carnets/serie-01.ipynb"])
+    assert "tests/test_py.py" not in selection.notebook_readers
+
+
+def test_r7_un_glob_cite_en_commentaire_ne_lit_rien(repo: Path) -> None:
+    """Controle negatif : un glob mentionne dans un commentaire ne lit pas
+    les carnets."""
+    _write(
+        repo,
+        "tests/test_commented.py",
+        "def test_commented():\n"
+        "    # un glob `x/*.ipynb` cite en commentaire\n"
+        "    assert True\n",
+    )
+    selection = select_tests.select(repo, ["carnets/serie-01.ipynb"])
+    assert "tests/test_commented.py" not in selection.notebook_readers
+
+
 # --- R5 : suite locale -----------------------------------------------------
 
 

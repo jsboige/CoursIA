@@ -372,6 +372,30 @@ _SECTION_REF_PREFIX_RE = re.compile(
 )
 
 
+# Un horodatage `hh:mm:ss` (duree, time-code, timestamp de source) porte
+# TROIS jetons numeriques qui ne sont pas des mesures. La classe « nombre
+# a deux chiffres » de `00:53:55` produisait un faux positif de derivation
+# non prouvee sur chaque carnet citant un horodatage (#30598, carnet
+# Drake-01). On ignore tout jeton situe DANS un horodatage complet ; un
+# nombre isole reste un nombre.
+#
+# La forme retenue est volontairement etroite (deux groupes de deux
+# chiffres) : un ratio « 3:45 » isole reste detectable.
+_TIMESTAMP_RE = re.compile(r"(?<![\d:])\d{1,2}:\d{2}:\d{2}(?![\d:])")
+
+
+def _is_timestamp_token(prose: str, match_pos: int, match_end: int) -> bool:
+    """Return True if the numeric match at [match_pos, match_end) is one of
+    the components of an `hh:mm:ss` timestamp.
+
+    Such a token is a POSITION in a time, never a measurement: it must not
+    be confronted with the previous code cell's output. #30598."""
+    for m in _TIMESTAMP_RE.finditer(prose):
+        if m.start() <= match_pos and match_end <= m.end():
+            return True
+    return False
+
+
 def _is_version_token(prose: str, match_pos: int) -> bool:
     """Return True if the numeric match at `match_pos` follows a version
     prefix token (SMT-LIB, Python, .NET, v, Version=).
@@ -2096,6 +2120,10 @@ def check_notebook(path: Path, window: int = WINDOW) -> dict:
             if _is_cell_index_reference(prose, match_pos, match_end):
                 continue
             if _in_exception_code_span(prose, match_pos, match_end):
+                continue
+            # #30598 : un jeton numerique situe DANS un horodatage
+            # `hh:mm:ss` est une position dans le temps, pas une mesure.
+            if _is_timestamp_token(prose, match_pos, match_end):
                 continue
             # c.415 (#11873): three additional pedagogical-prose FP families
             # measured at 72% baseline (216/300). Line-scoped filters that

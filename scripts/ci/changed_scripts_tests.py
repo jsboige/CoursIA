@@ -36,6 +36,22 @@ Seule exception, assumee bruyante (rc 2, meme semantique que guard_test_root
 #19026) : le bloc pytest du workflow illisible -- l'organe ne peut meme plus
 enumerer la pleine suite, un repli silencieux serait une liste INVENTEE.
 
+## Plancher des PRs de carnets (#25510 (b))
+
+Un carnet change doit faire tourner les tests qui **lisent** des carnets :
+ils sont obtenus par glob, donc la derivation par chemin ne les rattache
+jamais. Le plancher est porte par le **fichier qui lit** (regle R7 de
+``select_tests`` : un test dont une ligne de parcours vise la cible
+``ipynb``), et la suite qui le contient est ajoutee a la selection. Il ne
+s'applique qu'aux carnets : un changement de code hors carnet ne le
+declenche pas.
+
+Le plancher ne passe **pas** par les aires de veille : une aire de prefixe
+entrainerait la suite generique sur tout chemin du dossier, y compris les
+fichiers de test de carnets -- ce que le contrat de selection refuse (une
+suite fichier n'est jamais selectionnee avec la generique). Ici l'aire de
+veille est inchangee, et le plancher est une etape de selection.
+
 ## Ou vivent les listes (source unique)
 
 - **La liste des suites** est lue depuis le workflow par
@@ -113,6 +129,11 @@ FULL_TRIGGERS: tuple[str, ...] = (
 )
 FULL_BASENAMES: frozenset[str] = frozenset({"conftest.py", "pytest.ini"})
 
+# Extension des carnet : le plancher des PRs de carnets (#25510 (b)) ne
+# s'applique qu'a ces chemins -- un changement de code hors carnet ne le
+# declenche pas.
+NOTEBOOK_SUFFIX = ".ipynb"
+
 # Aires de veille explicites pour les suites que la derivation parent-dir ne
 # couvre pas : la suite racine ``tests`` (son parent serait le depot entier)
 # et les suites fichiers (carnets de contrat isoles par env, #22735/#15058).
@@ -179,7 +200,14 @@ EXTRA_SELECTORS: dict[str, tuple[str, ...]] = {
         "scripts/ci/",
         "scripts/coordination/merge_ready.py",
     ),
-    "scripts/lean/tests": ("scripts/ci/",),
+    # arete #29450 : la suite MyIA.AI.Notebooks/SymbolicAI/Lean/tests entre dans
+    # le run partage ; sa derivation parent-dir fait de SymbolicAI/Lean/ une
+    # aire de veille. Les cibles que scripts/lean/tests relit via une ancre
+    # __file__ (test_lean_exec_run_cwd.py -> SymbolicAI/Lean ;
+    # test_life_synthesize_sat.py -> JeuDeLaVie/conway_lean/.../Spaceships.lean)
+    # tombent desormais dans l'aire d'une AUTRE suite : une PR qui les casse ne
+    # selectionnerait que Lean/tests -- la suite qui les lit doit suivre.
+    "scripts/lean/tests": ("scripts/ci/", "MyIA.AI.Notebooks/SymbolicAI/Lean/"),
     "scripts/translation/tests": ("scripts/ci/",),
 }
 
@@ -236,9 +264,7 @@ def suites_for_paths(
     return [s for s in suite_list if s in selected], unmapped
 
 
-def _suites_via_native(
-    unmapped: list[str], suite_list: list[str], repo_root: Path | None = None
-) -> list[str]:
+def _suites_via_native(selection, suite_list: list[str]) -> list[str]:
     """Suites du lot couvrant les chemins hors table, par l'organe natif.
 
     select_tests.py (P2, #25520) selectionne, pour les chemins donnes, les
@@ -250,15 +276,38 @@ def _suites_via_native(
     Une seconde table de correspondance serait une derive de plus -- ici la
     carte vient du depot, pas d'une ecriture a la main.
     """
-    root = (repo_root or REPO_ROOT).resolve()
-    selection = _select_native(root, unmapped)
+    return _fold_suites(selection.selected.keys(), suite_list)
+
+
+def _fold_suites(paths, suite_list: list[str]) -> list[str]:
+    """Entrees du lot qui contiennent l'un des fichiers donnes.
+
+    Une suite dossier couvre son sous-arbre (``X`` couvre ``X/tests/t.py``),
+    une suite fichier ne couvre qu'elle-meme.
+    """
     picked: set[str] = set()
-    for test_rel in selection.selected:
+    for test_rel in paths:
         for entry in suite_list:
             trimmed = entry.rstrip("/")
             if test_rel == entry or test_rel.startswith(trimmed + "/"):
                 picked.add(entry)
     return [s for s in suite_list if s in picked]
+
+
+def _suites_lecteurs_carnets(selection, suite_list: list[str]) -> list[str]:
+    """Suites qui contiennent un LECTEUR de carnets (regle R7).
+
+    Un lecteur de carnets est un fichier de test qui lit des carnets par un
+    parcours d'arborescence (``glob("*.ipynb")`` et consorts). La suite qui
+    le contient doit tourner des qu'un carnet change : c'est le plancher des
+    PRs de carnets (#25510 (b)). Le plancher est ainsi porte par le FICHIER
+    qui lit, derive de la carte du depot -- et non par un prefixe de dossier
+    ecrit a la main dans les aires de veille, qui entrainait la suite
+    generique sur tout chemin du dossier, y compris les fichiers de test de
+    carnets (contrat de selection : une suite fichier n'est jamais
+    selectionnee avec la generique).
+    """
+    return _fold_suites(selection.notebook_readers, suite_list)
 
 
 def _is_full_trigger(path: str) -> bool:
@@ -339,7 +388,16 @@ def scope(
         )
 
     suites, unmapped = suites_for_paths(paths, suite_list)
-    if unmapped:
+    notebooks = [p for p in (_norm(x) for x in paths) if p.endswith(NOTEBOOK_SUFFIX)]
+    # Plancher des PRs de carnets (#25510 (b)) : les tests qui LISENT des
+    # carnets (regle R7 de l'organe natif) doivent tourner des qu'un carnet
+    # change. Le plancher est porte par le FICHIER qui lit -- et non par un
+    # prefixe de dossier ajoute aux aires de veille, qui entrainait la suite
+    # generique sur TOUT chemin du dossier, y compris les fichiers de test
+    # de carnets (contrat de selection : une suite fichier n'est jamais
+    # selectionnee avec la generique). Il ne s'applique qu'aux carnets : un
+    # changement de code hors carnet ne touche pas ce plancher.
+    if unmapped or notebooks:
         # #25510 : un chemin hors table ne rend PLUS la pleine suite. La
         # selection est deleguee a l'organe natif P2 (select_tests.py, #25520) :
         # ses regles R1-R6 derivent du depot (noms, citations, parcours
@@ -351,23 +409,38 @@ def scope(
         # slow-lane.yml). Fail-OPEN preserve : si l'organe natif est
         # indisponible (import, race de checkout) la pleine suite revient.
         try:
-            delegated = _suites_via_native(unmapped, suite_list, repo_root)
+            root = (repo_root or REPO_ROOT).resolve()
+            selection = _select_native(root, unmapped)
         except Exception as exc:  # noqa: BLE001 - fail-open documente en tete
+            return "full", list(suite_list), (
+                (f"chemins hors table ({', '.join(unmapped[:3])}"
+                 + ("..." if len(unmapped) > 3 else "") + ")")
+                if unmapped
+                else f"carnets modifies ({', '.join(notebooks[:2])})"
+            ) + f" : pleine suite (delegation en echec : {_describe(exc)})"
+        delegated = _suites_via_native(selection, suite_list) if unmapped else []
+        lecteurs = _suites_lecteurs_carnets(selection, suite_list) if notebooks else []
+        if unmapped and not delegated:
             return "full", list(suite_list), (
                 f"chemins hors table ({', '.join(unmapped[:3])}"
                 + ("..." if len(unmapped) > 3 else "")
-                + f") : pleine suite (delegation en echec : {_describe(exc)})"
+                + ") : aucune suite native couvrante : pleine suite"
             )
-        suites = [s for s in suite_list if s in set(suites) | set(delegated)]
-        if delegated:
-            return "restricted", suites, (
-                f"{len(suites)} suite(s) sur {len(suite_list)} [source {source}"
-                f" + R4 native sur {len(unmapped)} chemin(s) hors table]"
+        suites = [
+            s for s in suite_list
+            if s in set(suites) | set(delegated) | set(lecteurs)
+        ]
+        if not suites:
+            return "full", list(suite_list), (
+                "aucune suite correspond aux chemins modifies : pleine suite"
             )
-        return "full", list(suite_list), (
-            f"chemins hors table ({', '.join(unmapped[:3])}"
-            + ("..." if len(unmapped) > 3 else "")
-            + ") : aucune suite native couvrante : pleine suite"
+        parts = [f"source {source}"]
+        if unmapped:
+            parts.append(f"R4 native sur {len(unmapped)} chemin(s) hors table")
+        if notebooks and lecteurs:
+            parts.append(f"plancher lecteurs de carnets ({len(lecteurs)} suite(s))")
+        return "restricted", suites, (
+            f"{len(suites)} suite(s) sur {len(suite_list)} [{' + '.join(parts)}]"
         )
     if not suites:
         return "full", list(suite_list), (

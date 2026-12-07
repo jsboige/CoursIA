@@ -9,7 +9,7 @@ Trois points de la decision :
    la cloture est en cours ;
 3. ce que le tapis ecarte ne disparait pas : le **motif** est nomme.
 
-La grammaire est celle de `scripts/delivery_grammar.py` -- source UNIQUE, lue
+La grammaire est celle de `scripts/coordination/delivery_grammar.py` -- source UNIQUE, lue
 par le poseur de label comme par le tapis (#24478, #24482). Ces tests
 s'exercent sur le MODULE, pas sur une copie.
 """

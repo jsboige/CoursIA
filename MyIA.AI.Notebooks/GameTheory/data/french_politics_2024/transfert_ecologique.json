@@ -1,0 +1,58 @@
+{
+  "methode": "inference ecologique sur les bureaux de vote apparies : le report entre blocs n'est pas identifie, on mesure donc le transfert net et on encadre la part deVotes du bloc qui reste ; incertitude par bootstrap par commune",
+  "bloc_de_reference": "NFP (liste commune UG incluse) ; la gauche hors NFP (LO, POI, divers gauche, ecologistes) est comptee dans l'autre bloc",
+  "unite": "bureau de vote (grappes de bootstrap : commune)",
+  "bureaux_apparies": 61144,
+  "bureaux_t2_total": 61615,
+  "communes_appariees": 31207,
+  "filtre_participation": "exprimes_T2 >= 80 % des exprimes_T1",
+  "part_nfp_t1": 0.27481559371639286,
+  "part_nfp_t2": 0.2573613464744473,
+  "participation_t2_sur_t1": 0.9684750068039554,
+  "transfert_net_votes": -473658.01936859265,
+  "transfert_net_part_t2": -0.01745424724194555,
+  "transfert_net_ic95": [
+    -0.023550184343024173,
+    -0.01040545519553641
+  ],
+  "sawtooth_symetrique": 1.0387554527642622,
+  "sawtooth_dans_intervalle": false,
+  "sawtooth_ic95": [
+    1.0230349716890428,
+    1.051197064885612
+  ],
+  "bornes_goodman_part_nfp_stable": [
+    0.0,
+    0.2573613464744473
+  ],
+  "bureaux_apparies_corse": 546,
+  "transfert_hors_corse": {
+    "part_nfp_t1": 0.27583408219827754,
+    "part_nfp_t2": 0.2588549280757565,
+    "participation_t2_sur_t1": 0.968202922938119,
+    "transfert_net_votes": -458106.76394799724,
+    "transfert_net_part_t2": -0.016979154122521014,
+    "transfert_net_ic95": [
+      -0.023735879024921337,
+      -0.010401705261711408
+    ],
+    "sawtooth_symetrique": 1.0378718457494045,
+    "sawtooth_ic95": [
+      1.0234454375680597,
+      1.0521040943901712
+    ]
+  },
+  "bootstrap_replications": 200,
+  "graine_bootstrap": 20261204,
+  "matrice_transfert": null,
+  "matrice_transfert_non_identifie": "la matrice de report bloc a bloc n'est pas identifiee par les marges seules : les marges observees donnent deux equations pour quatre flux (NFP vers NFP, NFP vers droite, droite vers NFP, droite vers droite) ; l'abstention, elle, n'est pas identifiable du tout",
+  "limites": [
+    "sophisme ecologique : les marges observables ne determinent pas les trajectoires individuelles",
+    "elections differentes : les votes du T2 portent sur deux a quatre candidats, ceux du T1 sur plusieurs",
+    "participation differente : l'ecart d'exprimes entre les deux tours est filtre a 80 %, pas modelise",
+    "le transfert net est mesure, sa decomposition (gauche vers droite / droite vers gauche) ne l'est pas",
+    "l'hypothese d'abstention proportionnelle est ce qui permet de lire le transfert net ; elle est forte",
+    "les bornes de Goodman supposent un electeurat commun : elles ignorent l'abstention differenciee",
+    "en Corse (2A, 2B) la liste du NFP est codee REG au premier tour (alliance nationaliste) : le bloc NFP n'y est pas identifiable, une variante hors Corse est fournie pour departager"
+  ]
+}

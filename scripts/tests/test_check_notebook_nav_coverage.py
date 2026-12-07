@@ -226,3 +226,40 @@ def test_json_output_is_machine_readable(tmp_path):
     assert payload["folders_deficit"] == 1
     assert payload["findings"][0]["folder"] == "Serie"
     assert payload["new_notebooks"] == ["Serie/02-b.ipynb"]
+
+
+def test_le_baseline_ne_porte_pas_de_cle_dupliquee():
+    """#30318 : une cle dupliquee dans le baseline est silencieuse pour `json.load`.
+
+    Le baseline est maintenu par **fusion de texte** : chaque PR de renommage
+    edite les chemins que le renommage deplace, et une fusion de deux versions
+    peut donc concatener deux listes de cles et produire la meme cle deux fois.
+    `json.load` n'en garde que la **derniere** occurrence : le premier bloc est
+    lu puis jette sans bruit -- le deficit reellement maintenu par l'organe
+    n'est plus celui qu'on lit dans le fichier.
+
+    Le test relit le fichier avec un `object_pairs_hook` qui compte les cles
+    repetees, et refuse la repetition. Il porte aussi la decision de
+    maintenance : le fichier reste edite a la main (chaque renommage doit
+    suivre), donc la garantie est un test, pas une regeneration.
+    """
+    raw = cov.BASELINE_PATH.read_text(encoding="utf-8")
+    duplicates = []
+
+    def hook(pairs):
+        counts = {}
+        for key, _ in pairs:
+            counts[key] = counts.get(key, 0) + 1
+        duplicates.extend(key for key, n in counts.items() if n > 1)
+        return dict(pairs)
+
+    json.loads(raw, object_pairs_hook=hook)
+    assert not duplicates, (
+        "cles dupliquees dans le baseline (une occurrence est lue et jettee "
+        f"silencieusement par json.load) : {sorted(set(duplicates))}")
+
+    # Le contenu utile est bien celui que l'organe lit : pas de perte.
+    doc = json.loads(raw)
+    assert set(doc) >= {"deficit", "instrument", "provenance"}
+    assert all(isinstance(v, list) for v in doc["deficit"].values())
+

@@ -172,8 +172,8 @@ jobs:
           upload: failure-only
           output: ${{ runner.temp }}/sarif-results
 
-      # Televersement separe, et rejouable seul. `continue-on-error` : un
-      # echec ici ne doit pas court-circuiter l'attente et la reprise.
+      # Televersement separe de l'analyse. `continue-on-error` : un echec ici
+      # ne doit pas court-circuiter la lecture du reset ni le verdict.
       - name: Upload SARIF
         id: upload
         if: steps.analyze.outcome == 'success'
@@ -187,10 +187,14 @@ jobs:
           category: "/language:${{ matrix.language }}"
           wait-for-processing: true
 
-      # Attente bornee du reset annonce, decidee par un organe teste
+      # Lecture du reset annonce, decidee par un organe teste
       # (`scripts/ci/wait_quota_reset.py`) et non par un `sleep` en dur : il
       # distingue un quota reellement epuise d'un echec qui n'est pas un quota.
-      # Il imprime `retente=0|1`, que l'etape suivante lit.
+      # `--dry-run` depuis le 05/12 : la reprise ne peut pas jouer dans ce job
+      # (cf. le bloc qui suit), donc attendre jusqu'a 900 s ne ferait que
+      # retarder le rouge sans rien televerser. L'organe mesure quand meme le
+      # reset et rend `retente=0|1` ; le verdict s'en sert pour dire quand
+      # rejouer.
       - name: Wait for the announced quota reset if the upload failed
         id: attente
         if: steps.upload.outcome == 'failure'
@@ -198,7 +202,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          sortie=$(python3 scripts/ci/wait_quota_reset.py --cap-seconds 900)
+          sortie=$(python3 scripts/ci/wait_quota_reset.py --dry-run)
           printf '%s\n' "$sortie"
           echo "retente=$(printf '%s\n' "$sortie" | sed -n 's/^retente=//p' | tail -n1)" >> "$GITHUB_OUTPUT"
           # Le reset annonce part au verdict : quand il tombe hors de la borne
@@ -208,14 +212,20 @@ jobs:
           # consommer six lectures de seau pour rien ce jour-la.
           echo "reset=$(printf '%s\n' "$sortie" | sed -n 's/^reset_at=//p' | tail -n1)" >> "$GITHUB_OUTPUT"
 
-      - name: Upload SARIF (retry after the reset)
-        id: upload_reprise
-        if: steps.upload.outcome == 'failure' && steps.attente.outputs.retente == '1'
-        uses: github/codeql-action/upload-sarif@v4
-        with:
-          sarif_file: ${{ runner.temp }}/sarif-results
-          category: "/language:${{ matrix.language }}"
-          wait-for-processing: true
+      # PAS de seconde invocation de `upload-sarif` dans ce job. Mesure du
+      # 04/12 (PR #30503, job 145429627656, 23:50:59Z) : la reprise ajoutee par
+      # #30395 re-invoquait l'action ici, et l'action la refuse -- « only one
+      # run of the codeql/analyze or codeql/upload-sarif actions is allowed per
+      # job per tool/category » -- puis `JOB_STATUS_CONFIGURATION_ERROR`. La
+      # premiere invocation consomme le creneau `(tool, category)` MEME quand
+      # elle echoue : la reprise en seconde etape est structurellement morte,
+      # elle ne pouvait que rougir un televersement deja rouge.
+      #
+      # Deux sorties examinees : une `category` distincte pour la reprise est
+      # refusee (deux jeux d'alertes pour la meme tete) ; un job separe rend le
+      # rejeu possible mais exige de passer le SARIF par un artefact ET des
+      # sorties de job par langue -- suite de #30383, hors de cette tranche.
+      # D'ici la, le verdict nomme le rejeu de la jambe, qui fonctionne.
 
       # Verdict publie, repris de la jambe CodeQL de slow-lane.yml (#12856
       # tranche 2) que ce fichier remplace : un run muet se lit comme un run
@@ -227,7 +237,6 @@ jobs:
         env:
           ANALYZE_OUTCOME: ${{ steps.analyze.outcome }}
           UPLOAD_OUTCOME: ${{ steps.upload.outcome }}
-          UPLOAD_RETRY_OUTCOME: ${{ steps.upload_reprise.outcome }}
           RETENTE: ${{ steps.attente.outputs.retente }}
           RESET: ${{ steps.attente.outputs.reset }}
           LANGUAGE: ${{ matrix.language }}
@@ -236,9 +245,15 @@ jobs:
             echo "::error title=CodeQL (${LANGUAGE}) (rouge)::Analyse ${LANGUAGE} echouee (outcome=${ANALYZE_OUTCOME})."
             exit 1
           fi
-          if [ "${UPLOAD_OUTCOME}" = "success" ] || [ "${UPLOAD_RETRY_OUTCOME}" = "success" ]; then
+          if [ "${UPLOAD_OUTCOME}" = "success" ]; then
             echo "::notice title=CodeQL (${LANGUAGE}) (PASS)::Analyse ${LANGUAGE} terminee, resultats televerses."
             exit 0
           fi
-          echo "::error title=CodeQL (${LANGUAGE}) (rouge)::Analyse ${LANGUAGE} terminee mais resultats NON televerses (televersement=${UPLOAD_OUTCOME}, reprise=${UPLOAD_RETRY_OUTCOME:-non jouee}, retente=${RETENTE:-non mesure}, reset annonce=${RESET:-non annonce})."
+          # Rouge actionnable : la commande qui rejoue la jambe, jamais un
+          # « reessayez plus tard » sans heure.
+          if [ "${RETENTE}" = "1" ]; then
+            echo "::error title=CodeQL (${LANGUAGE}) (rouge)::Analyse ${LANGUAGE} terminee mais SARIF NON televerse (televersement=${UPLOAD_OUTCOME}) ; le quota est revenu ou son reset est proche -- rejouer la jambe : gh run rerun <run_id> --job <job_id> (ids dans l'URL du run)."
+          else
+            echo "::error title=CodeQL (${LANGUAGE}) (rouge)::Analyse ${LANGUAGE} terminee mais SARIF NON televerse (televersement=${UPLOAD_OUTCOME}) ; reset annonce non atteignable dans la borne (${RESET:-non annonce}) -- rejouer la jambe apres cette heure : gh run rerun <run_id> --job <job_id>."
+          fi
           exit 1

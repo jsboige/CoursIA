@@ -4,12 +4,12 @@
       "GameTheory/SocialChoice/ChoixSocial-01c-Paradoxe-NonParticipation-NoShow-CSharp.ipynb"
     ],
     "GenAI/Audio/02-Advanced": [
-      "GenAI/Audio/02-Advanced/Audio-02-7-Generation-Chanson-Complete-Python.ipynb"
+      "GenAI/Audio/02-Advanced/Audio-02-07-Generation-Chanson-Complete-Python.ipynb"
     ],
     "GenAI/Audio/04-Applications": [
       "GenAI/Audio/04-Applications/Audio-04-15-MERT2-Music-Understanding-Python.ipynb",
       "GenAI/Audio/04-Applications/Audio-04-20-Separation-Avancee-Qualite-Python.ipynb",
-      "GenAI/Audio/04-Applications/Audio-04-8-Lecture-Analytique-Python.ipynb"
+      "GenAI/Audio/04-Applications/Audio-04-08-Lecture-Analytique-Python.ipynb"
     ],
     "GenAI/Audio/04-Applications/04-Musique": [
       "GenAI/Audio/04-Applications/04-Musique/Audio-04-21-SI-SDR-Contre-Epreuve-Python.ipynb"
@@ -34,14 +34,16 @@
       "IIT/ICT-Series/ICT-03b-RobustnessDelayedGratification-Python.ipynb",
       "IIT/ICT-Series/ICT-05-AttractorLandscapesEWS-Python.ipynb",
       "IIT/ICT-Series/ICT-05b-AgencyRegeneration-Python.ipynb",
+      "IIT/ICT-Series/ICT-06-CatastropheGrammar-Python.ipynb",
       "IIT/ICT-Series/ICT-06c-Turing1952-Thom-Morphogenese-Python.ipynb",
+      "IIT/ICT-Series/ICT-09b-DecroisementDynamiqueObservable-Python.ipynb",
       "IIT/ICT-Series/ICT-18-ArrowOfTimeReversibilization-Python.ipynb",
       "IIT/ICT-Series/ICT-30-InhibitedInvention-Python.ipynb",
       "IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb"
     ],
-    "IIT/ICT-Series/ICT-12-ValenceFieldsAndAnimats": [
-      "IIT/ICT-Series/ICT-12-ValenceFieldsAndAnimats/ICT-12-ValenceFieldsAndAnimats-Python.ipynb",
-      "IIT/ICT-Series/ICT-12-ValenceFieldsAndAnimats/ICT-12b-LearnedValence-Python.ipynb"
+    "IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats": [
+      "IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-12-ValenceFieldsAndAnimats-Python.ipynb",
+      "IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-12b-LearnedValence-Python.ipynb"
     ],
     "IIT/ICT-Series/ICT-15-IntegratedComplexity": [
       "IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15b-SensitivityCanonicity-Python.ipynb",
@@ -69,19 +71,6 @@
     ],
     "ML/ML.Net": [
       "ML/ML.Net/ML-01-Introduction-Python.ipynb"
-    ],
-    "Physique/Chaines": [
-      "Physique/Chaines/Chaines-02-Born-Unitarite-Incertitude-CSharp.ipynb",
-      "Physique/Chaines/Chaines-06-Integrale-Chemin-Somme-Finie-Enregistrements-CSharp.ipynb",
-      "Physique/Chaines/Chaines-07-Fonction-Wigner-Signe-N-Corps-CSharp.ipynb",
-      "Physique/Chaines/Chaines-08-Corollaires-Quantique-Racines-CSharp.ipynb",
-      "Physique/Chaines/Chaines-09-Coordonnee-Ordre-Chaine-Serie-Rust.ipynb",
-      "Physique/Chaines/Chaines-10-Groupe-Rotations-Automorphismes-Directions-CSharp.ipynb",
-      "Physique/Chaines/Chaines-11-Groupe-Lorentz-Signature-Un-Contre-Trois-Rust.ipynb",
-      "Physique/Chaines/Chaines-12-Boosts-Et-L-Unite-Une-CSharp.ipynb",
-      "Physique/Chaines/Chaines-13-Spin-Helicite-Groupe-Spin-C-CSharp.ipynb",
-      "Physique/Chaines/Chaines-14-P-C-T-Et-CPT-CSharp.ipynb",
-      "Physique/Chaines/Chaines-16-Invariance-Jauge-Groupe-Face-Python.ipynb"
     ],
     "Probas/DecisionTheory/DecPyMC": [
       "Probas/DecisionTheory/DecPyMC/DecPyMC-05-Value-Information.ipynb"
@@ -114,6 +103,19 @@
       "RL/RL-10-Reward-Shaping-Curriculum-CSharp.ipynb",
       "RL/RL-17-Reward-Tampering-CSharp.ipynb"
     ],
+    "SciencesCalcul/Physique/Chaines": [
+      "SciencesCalcul/Physique/Chaines/Chaines-02-Born-Unitarite-Incertitude-CSharp.ipynb",
+      "SciencesCalcul/Physique/Chaines/Chaines-06-Integrale-Chemin-Somme-Finie-Enregistrements-CSharp.ipynb",
+      "SciencesCalcul/Physique/Chaines/Chaines-07-Fonction-Wigner-Signe-N-Corps-CSharp.ipynb",
+      "SciencesCalcul/Physique/Chaines/Chaines-08-Corollaires-Quantique-Racines-CSharp.ipynb",
+      "SciencesCalcul/Physique/Chaines/Chaines-09-Coordonnee-Ordre-Chaine-Serie-Rust.ipynb",
+      "SciencesCalcul/Physique/Chaines/Chaines-10-Groupe-Rotations-Automorphismes-Directions-CSharp.ipynb",
+      "SciencesCalcul/Physique/Chaines/Chaines-11-Groupe-Lorentz-Signature-Un-Contre-Trois-Rust.ipynb",
+      "SciencesCalcul/Physique/Chaines/Chaines-12-Boosts-Et-L-Unite-Une-CSharp.ipynb",
+      "SciencesCalcul/Physique/Chaines/Chaines-13-Spin-Helicite-Groupe-Spin-C-CSharp.ipynb",
+      "SciencesCalcul/Physique/Chaines/Chaines-14-P-C-T-Et-CPT-CSharp.ipynb",
+      "SciencesCalcul/Physique/Chaines/Chaines-16-Invariance-Jauge-Groupe-Face-Python.ipynb"
+    ],
     "Search/Part1-Foundations": [
       "Search/Part1-Foundations/Search-06-AdversarialSearch-CSharp.ipynb"
     ],
@@ -133,8 +135,8 @@
       "SymbolicAI/Lean/Analyse/ANALYSE-13-Smoothing-Local-Kakeya.ipynb",
       "SymbolicAI/Lean/Analyse/ANALYSE-13-Smoothing-Local-Kakeya_en.ipynb"
     ],
-    "SymbolicAI/Lean/Geometry": [
-      "SymbolicAI/Lean/Geometry/Geometry-05-Pont-Formel-Python.ipynb"
+    "SciencesCalcul/Mathematiques/Geometry": [
+      "SciencesCalcul/Mathematiques/Geometry/Geometry-05-Pont-Formel-Python.ipynb"
     ],
     "SymbolicAI/SMT/Z3-Linq2Z3": [
       "SymbolicAI/SMT/Z3-Linq2Z3/20_Theorem_Rewriters.ipynb"
@@ -176,14 +178,6 @@
       "GameTheory/GameTheory-17-MultiAgent-RL-CSharp.ipynb",
       "GameTheory/GameTheory-17c-Lean-Lemons-Certificat-Lean.ipynb",
       "GameTheory/GameTheory-18c-Humour-Banc-Python.ipynb"
-    ],
-    "GenAI/Audio/02-Advanced": [
-      "GenAI/Audio/02-Advanced/Audio-02-7-Generation-Chanson-Complete-Python.ipynb"
-    ],
-    "GenAI/Audio/04-Applications": [
-      "GenAI/Audio/04-Applications/Audio-04-15-MERT2-Music-Understanding-Python.ipynb",
-      "GenAI/Audio/04-Applications/Audio-04-20-Separation-Avancee-Qualite-Python.ipynb",
-      "GenAI/Audio/04-Applications/04-8-Lecture-Analytique.ipynb"
     ],
     "GenAI/Integrations-DotNet/Aspire": [
       "GenAI/Integrations-DotNet/Aspire/01-Aspire-Orchestration-GenAi.ipynb",
@@ -252,13 +246,6 @@
       "Probas/Applications/Percolation/Percolation-03b-Critique-L128-L256.ipynb",
       "Probas/Applications/Percolation/Percolation-03c-Critique-L512.ipynb",
       "Probas/Applications/Percolation/Percolation-04-Sharpness-Python.ipynb"
-    ],
-    "Probas/Causalite": [
-      "Probas/Causalite/Causalite-02-DoWhy-Estimand-Intervention-Python.ipynb",
-      "Probas/Causalite/Causalite-03-DoWhy-Contrefactuel-Individuel-Python.ipynb",
-      "Probas/Causalite/Causalite-04-DoWhy-Decouverte-Structure-Python.ipynb",
-      "Probas/Causalite/Causalite-05-DoWhy-Sensibilite-Confondeur-Python.ipynb",
-      "Probas/Causalite/Causalite-06-DoWhy-Instrument-Faible-Python.ipynb"
     ],
     "Probas/DecisionTheory/Actuariat": [
       "Probas/DecisionTheory/Actuariat/Actuariat-02-Freq-Sev-Hierarchique.ipynb",

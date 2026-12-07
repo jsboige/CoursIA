@@ -82,44 +82,15 @@ jobs:
         run: |
           set +e
           MERGE_BASE=$(git merge-base origin/main HEAD)
-          # Liste des READMEs de serie modifies par la PR (filtre paths du trigger).
-          mapfile -t PR_READMES < <(git diff --name-only --diff-filter=d "$MERGE_BASE" HEAD -- 'MyIA.AI.Notebooks/**/README.md' | sort -u)
-          n_readmes=${#PR_READMES[@]}
-          pr_brut=0; main_brut=0
-          pr_manque=0; main_manque=0
-          scan_errors=0
-          for readme in "${PR_READMES[@]}"; do
-            [ -z "$readme" ] && continue
-            # Le parent du README dans le repo (le checker a besoin du VRAI chemin
-            # pour resoudre les liens .ipynb relatifs -- le dump dans /tmp casse
-            # la resolution par defaut, d'ou --link-root).
-            readme_dir="$(dirname "$readme")"
-            # Un echec du checker ne compte PAS comme 0 lien : il incremente
-            # scan_errors, sinon le delta peut sous-estimer un +BRUT reel
-            # (#14435 rem. 1 -- zero fabrique par organe muet).
-            # Version PR (HEAD).
-            if git show "HEAD:$readme" > /tmp/_pr_readme.md 2>/dev/null; then
-              if line=$(cd /tmp && python "$GITHUB_WORKSPACE/scripts/notebook_tools/check_notebook_link_render.py" --tracked-only --json /tmp/_pr_readme.md --link-root "$GITHUB_WORKSPACE/$readme_dir" 2>/dev/null \
-                | python -c "import json,sys; t=json.load(sys.stdin)['summary']['totals']; print(t['BRUT'], t['MANQUE'])" 2>/dev/null) && [ -n "$line" ]; then
-                read -r p_brut p_manque <<< "$line"
-                pr_brut=$((pr_brut + p_brut))
-                pr_manque=$((pr_manque + p_manque))
-              else
-                scan_errors=$((scan_errors + 1))
-              fi
-            fi
-            # Version main (merge-base).
-            if git show "$MERGE_BASE:$readme" > /tmp/_main_readme.md 2>/dev/null; then
-              if line=$(cd /tmp && python "$GITHUB_WORKSPACE/scripts/notebook_tools/check_notebook_link_render.py" --tracked-only --json /tmp/_main_readme.md --link-root "$GITHUB_WORKSPACE/$readme_dir" 2>/dev/null \
-                | python -c "import json,sys; t=json.load(sys.stdin)['summary']['totals']; print(t['BRUT'], t['MANQUE'])" 2>/dev/null) && [ -n "$line" ]; then
-                read -r m_brut m_manque <<< "$line"
-                main_brut=$((main_brut + m_brut))
-                main_manque=$((main_manque + m_manque))
-              else
-                scan_errors=$((scan_errors + 1))
-              fi
-            fi
-          done
+          # Chaque inventaire et chaque README sont lus dans leur arbre Git ;
+          # les blobs des carnets eux-mêmes ne sont jamais chargés.
+          pr_brut=0; main_brut=0; pr_manque=0; main_manque=0; n_readmes=0; scan_errors=0
+          if [ -n "$MERGE_BASE" ] && line=$(python "$GITHUB_WORKSPACE/scripts/notebook_tools/check_notebook_link_render.py" --compare-base "$MERGE_BASE" --compare-head HEAD \
+            | python -c "import json,sys; x=json.load(sys.stdin); print(x['head_brut'], x['base_brut'], x['head_manque'], x['base_manque'], x['readmes'], x['scan_errors'])") && [ -n "$line" ]; then
+            read -r pr_brut main_brut pr_manque main_manque n_readmes scan_errors <<< "$line"
+          else
+            scan_errors=1
+          fi
           delta=$((pr_brut - main_brut))
           if [ "$delta" -gt 0 ]; then delta_sign="+"; else delta_sign=""; fi
           manque_delta=$((pr_manque - main_manque))

@@ -57,11 +57,11 @@ C'est le « child project » que [GeneticSharp PR #87](https://github.com/giacom
 
 ## Comment lire ce README (Découverte)
 
-Un README de série se lit à plusieurs vitesses : le parcours principal par les numéros nus, l'approfondissement par les lettres, la recherche en cours par la sous-série et « Pour aller plus loin ». Le principe est exposé à la racine du dépôt, dans [« Choisir sa vitesse de lecture »](../../../README.md#choisir-sa-vitesse-de-lecture).
+Un README de série se lit à plusieurs vitesses : le parcours principal par les numéros nus, l'approfondissement par les lettres, la recherche en cours dans la section « Pour aller plus loin ». La sous-série n'est pas une vitesse de lecture : c'est un espace à part entière, soit un sous-domaine aussi accessible que la série mère, soit un banc de recherche en extension du parcours principal. Le principe est exposé à la racine du dépôt, dans [« Choisir sa vitesse de lecture »](../../../README.md#choisir-sa-vitesse-de-lecture).
 
 - **Vous découvrez** : la table du [parcours principal](#parcours-principal-découverte), de haut en bas (les numéros 1 à 21) — les numéros nus suffisent à suivre l'arc complet, de la composition d'une métaheuristique jusqu'à la représentation du problème.
 - **Vous creusez un palier** : la section [Approfondissements](#approfondissements-découverte) — un carnet à lettre ajoute un angle à son numéro d'ancrage et n'est pas nécessaire au fil.
-- **Vous cherchez la recherche en cours** : la [sous-série MGS vs mealpy](#sous-séries-découverte), puis [« Pour aller plus loin »](#pour-aller-plus-loin--niveau-recherche).
+- **Vous cherchez la recherche en cours** : [« Pour aller plus loin »](#pour-aller-plus-loin--niveau-recherche). La [sous-série MGS vs mealpy](#sous-séries-découverte) a son propre parcours : ce n'est pas une vitesse de lecture.
 
 Cette partie se compose de carnets .NET Interactive (C#), hébergés dans ce répertoire et consommant le sous-module voisin [`MetaGeneticSharp/`](../MetaGeneticSharp/). Trois exceptions : le carnet MGS-17b tourne sous un noyau Python ; MGS-20 existe en deux jumeaux — le Python d'origine et son portage C#, liés depuis la même ligne ; et la sous-série `MGS-vs-mealpy/` compte deux portages Rust, de MGS-28 et de MGS-29, exécutés par le noyau `evcxr`. Les comptes sont délégués au [catalogue vivant](../../../COURSE_CATALOG.generated.md).
 

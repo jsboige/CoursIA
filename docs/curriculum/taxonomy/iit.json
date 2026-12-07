@@ -379,6 +379,139 @@
       ]
     },
     {
+      "id": "abc3f619-7ee2-5582-80c5-d711049db9bc",
+      "path": "iit/lentilles/discipline-cinq-champs",
+      "decimal_path": "7.2",
+      "depth": 1,
+      "label_fr": "Discipline des cinq champs",
+      "label_en": "Five-field discipline",
+      "definition_fr": "Le protocole qui rend une lentille admissible dans la serie : elle declare dans son markdown sa source primaire, son objet formel, son claim exact avec ses hypotheses explicites et son contre-claim. Un formalisme qui ne peut pas remplir ces champs n'entre pas dans la serie (IIT-05, cadre).",
+      "definition_en": "The protocol that makes a lens admissible in the series: its own markdown must state its primary source, its formal object, its exact claim with explicit hypotheses, and its counter-claim. A formalism that cannot fill these fields does not enter the series (IIT-05, framing).",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/IIT/IIT-05-Lentilles-et-Dissociations-Python.ipynb",
+          "cell_id": "d3dcbde6"
+        }
+      ],
+      "prerequisites": [
+        "246dd66d-49bb-4253-b36b-785f073ada1f"
+      ]
+    },
+    {
+      "id": "16a4fe59-b55e-5227-aa45-50edd6b24ccf",
+      "path": "iit/lentilles/verdict-satisfait",
+      "decimal_path": "7.3",
+      "depth": 1,
+      "label_fr": "Verdict satisfait (ce qu'il ne prouve pas)",
+      "label_en": "Satisfied verdict (what it does not prove)",
+      "definition_fr": "Une lentille qui rend un verdict satisfait montre que son formalisme s'applique au substrat ; cela ne prouve ni que ce formalisme est le bon, ni qu'il capte le phenomene vise. Les six lentilles sont concurrentes pour un meme phenomene, et le transfert depuis une autre discipline doit etre dit (IIT-05).",
+      "definition_en": "A lens returning a satisfied verdict shows that its formalism applies to the substrate; it proves neither that the formalism is the right one nor that it captures the target phenomenon. The six lenses compete for one phenomenon, and any transfer from another discipline must be stated (IIT-05).",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/IIT/IIT-05-Lentilles-et-Dissociations-Python.ipynb",
+          "cell_id": "69b2e4f0"
+        }
+      ],
+      "prerequisites": [
+        "246dd66d-49bb-4253-b36b-785f073ada1f"
+      ]
+    },
+    {
+      "id": "6aee5e45-aeb7-5819-9c51-38b8d5745f0f",
+      "path": "iit/lentilles/substrat-jouet",
+      "decimal_path": "7.4",
+      "depth": 1,
+      "label_fr": "Substrat jouet (graphe dynamique)",
+      "label_en": "Toy substrate (dynamic graph)",
+      "definition_fr": "Un graphe dynamique de n noeuds a couche peripherique, couche d'integration et meta-couche optionnelle : le substrat minimal sur lequel les six lentilles sont exercees, chacune comme une facette du graphe et non comme un modele biologique (IIT-05).",
+      "definition_en": "A dynamic graph of n nodes with a peripheral layer, an integration layer and an optional meta-layer: the minimal substrate on which the six lenses are exercised, each as a facet of the graph rather than a biological model (IIT-05).",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/IIT/IIT-05-Lentilles-et-Dissociations-Python.ipynb",
+          "cell_id": "2cb060e0"
+        }
+      ],
+      "prerequisites": [
+        "246dd66d-49bb-4253-b36b-785f073ada1f"
+      ]
+    },
+    {
+      "id": "7eede69c-7709-5a61-97a0-22c7863cc559",
+      "path": "iit/lentilles/dissociation-intra-famille",
+      "decimal_path": "7.5",
+      "depth": 1,
+      "label_fr": "Dissociation intra-famille de l'acces",
+      "label_en": "Within-family access dissociation",
+      "definition_fr": "Dissocier deux lentilles d'une meme famille sur un meme substrat : un cas ou GWT rend OUI et GNW rend NON, parce que la premiere lit la structure des poids d'integration (equilibre, entropie) et la seconde la dynamique d'allumage (signe) des peripheriques (IIT-05, exercice 1).",
+      "definition_en": "Dissociating two lenses of the same family on one substrate: a case where GWT returns YES and GNW returns NO, because the former reads the structure of integration weights (balance, entropy) while the latter reads the ignition dynamics (signs) of peripheral units (IIT-05, exercise 1).",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/IIT/IIT-05-Lentilles-et-Dissociations-Python.ipynb",
+          "cell_id": "bf233c60"
+        }
+      ],
+      "prerequisites": [
+        "246dd66d-49bb-4253-b36b-785f073ada1f"
+      ]
+    },
+    {
+      "id": "e169e629-9bb4-5d1e-8c50-e54bda1e2b5e",
+      "path": "iit/lentilles/ast-vs-smt",
+      "decimal_path": "7.6",
+      "depth": 1,
+      "label_fr": "AST et SMT : deux langues, pas deux resolutions",
+      "label_en": "AST and SMT: two languages, not two resolutions",
+      "definition_fr": "Sur un meme substrat, les traces de Graziano (AST) et de Metzinger (SMT) sont non correlees : l'AST mesure une capacite de modelisation de soi, la SMT un acces, et l'accord des deux lentilles n'est pas une resolution commune du phenomene (IIT-05, exemple 2).",
+      "definition_en": "On one substrate, the Graziano (AST) and Metzinger (SMT) traces are uncorrelated: AST measures a self-modelling capacity, SMT measures access, and agreement between the two lenses is not a joint resolution of the phenomenon (IIT-05, example 2).",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/IIT/IIT-05-Lentilles-et-Dissociations-Python.ipynb",
+          "cell_id": "254199d4"
+        }
+      ],
+      "prerequisites": [
+        "246dd66d-49bb-4253-b36b-785f073ada1f"
+      ]
+    },
+    {
+      "id": "6f5224b9-37c3-590a-a9df-7bb55d81f309",
+      "path": "iit/lentilles/seuil-hot",
+      "decimal_path": "7.7",
+      "depth": 1,
+      "label_fr": "Seuil de HOT (magnitude du self-model)",
+      "label_en": "HOT threshold (self-model magnitude)",
+      "definition_fr": "Faire varier la magnitude du self-model (meta_W = alpha * ones, alpha balayant logspace(-9, 0)) teste si le verdict de HOT depend de l'intensite de la meta-representation ou seulement de sa presence (IIT-05, exercice 2).",
+      "definition_en": "Varying the magnitude of the self-model (meta_W = alpha * ones, alpha sweeping logspace(-9, 0)) tests whether HOT's verdict depends on the strength of the meta-representation or only on its presence (IIT-05, exercise 2).",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/IIT/IIT-05-Lentilles-et-Dissociations-Python.ipynb",
+          "cell_id": "123f462f"
+        }
+      ],
+      "prerequisites": [
+        "246dd66d-49bb-4253-b36b-785f073ada1f"
+      ]
+    },
+    {
+      "id": "169bec38-e3fa-5ed4-a477-0c91cc94cfe8",
+      "path": "iit/lentilles/robustesse-seeds",
+      "decimal_path": "7.8",
+      "depth": 1,
+      "label_fr": "Robustesse des verdicts sous seeds",
+      "label_en": "Verdict robustness across seeds",
+      "definition_fr": "Un verdict mesure sur une seule instance (seed=42) ne vaut comme resultat que s'il est stable : rejouer le substrat sous 20 seeds et compter les verdicts OUI par lentille mesure la robustesse du banc, pas seulement celle d'un tirage (IIT-05, exercice 3).",
+      "definition_en": "A verdict measured on a single instance (seed=42) counts as a result only if it is stable: replaying the substrate under 20 seeds and counting YES verdicts per lens measures the robustness of the bench, not of one draw (IIT-05, exercise 3).",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/IIT/IIT-05-Lentilles-et-Dissociations-Python.ipynb",
+          "cell_id": "59820269"
+        }
+      ],
+      "prerequisites": [
+        "246dd66d-49bb-4253-b36b-785f073ada1f"
+      ]
+    },
+    {
       "id": "7f9d836a-b6ae-4aa2-aa77-19eb126405b5",
       "path": "iit/objection-aaronson",
       "decimal_path": "8",
@@ -433,6 +566,143 @@
       ],
       "prerequisites": [
         "7f9d836a-b6ae-4aa2-aa77-19eb126405b5"
+      ]
+    },
+    {
+      "id": "4e4eed8b-954c-5d85-bc4a-fff5d5ccd61c",
+      "path": "iit/objection-aaronson/inverse-modulaire",
+      "decimal_path": "8.3",
+      "depth": 1,
+      "label_fr": "Inverse modulaire et rang sur F_p",
+      "label_en": "Modular inverse and rank over F_p",
+      "definition_fr": "Sur le corps fini F_p, l'inverse d'un element est calcule par le petit theoreme de Fermat (pow(a, p-2, p)) et le rang d'une matrice par elimination gaussienne modulaire : les deux organes qui rendent l'information efficace et Phi calculables exactement, sans estimation (IIT-06, section 2.1).",
+      "definition_en": "Over the finite field F_p, the inverse of an element is computed by Fermat's little theorem (pow(a, p-2, p)) and a matrix rank by modular Gaussian elimination: the two organs that make effective information and Phi exactly computable, without estimation (IIT-06, section 2.1).",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/IIT/IIT-06-L-Objet-qui-a-Mordu-IIT-Python.ipynb",
+          "cell_id": "249c7a03"
+        }
+      ],
+      "prerequisites": [
+        "7f9d836a-b6ae-4aa2-aa77-19eb126405b5"
+      ]
+    },
+    {
+      "id": "f4535d72-a02a-5262-b94c-f4de1fb5caf0",
+      "path": "iit/objection-aaronson/information-efficace-modulaire",
+      "decimal_path": "8.4",
+      "depth": 1,
+      "label_fr": "Information efficace sur F_p",
+      "label_en": "Effective information over F_p",
+      "definition_fr": "Pour f(x) = Mx sur F_p, l'information efficace EI(A vers B) vaut rang(M[B, A]) * log2(p) bits, et Phi d'une bipartition vaut EI(A vers B) + EI(B vers A) : une mesure exacte, verifiable au bit pres, de l'objet vise par l'objection (IIT-06, section 2.1).",
+      "definition_en": "For f(x) = Mx over F_p, effective information EI(A to B) equals rank(M[B, A]) * log2(p) bits, and a bipartition's Phi equals EI(A to B) + EI(B to A): an exact measure, verifiable bit for bit, of the object the objection targets (IIT-06, section 2.1).",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/IIT/IIT-06-L-Objet-qui-a-Mordu-IIT-Python.ipynb",
+          "cell_id": "e0d496f9"
+        }
+      ],
+      "prerequisites": [
+        "7f9d836a-b6ae-4aa2-aa77-19eb126405b5"
+      ]
+    },
+    {
+      "id": "16b413ad-2490-5629-9208-528753e68d26",
+      "path": "iit/objection-aaronson/grade-phi-dm",
+      "decimal_path": "8.5",
+      "depth": 1,
+      "label_fr": "Grade de la jambe Phi_DM",
+      "label_en": "Grade of the Phi_DM leg",
+      "definition_fr": "Ce que la jambe Phi_DM mesure et ce qu'elle ne mesure pas : des valeurs exactes sur des instances reelles (egalite Vandermonde, unique minimum de W, Phi nul de l'identite, croissance lineaire), mais une implementation de la definition visee par Tononi 2008 -- ce n'est pas le Phi d'IIT 3.0 (IIT-06, section 2.6).",
+      "definition_en": "What the Phi_DM leg measures and what it does not: exact values on real instances (Vandermonde equality, W's unique minimum, zero Phi for the identity, linear growth), but an implementation of the definition Tononi 2008 targets -- it is not the Phi of IIT 3.0 (IIT-06, section 2.6).",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/IIT/IIT-06-L-Objet-qui-a-Mordu-IIT-Python.ipynb",
+          "cell_id": "358ad073"
+        }
+      ],
+      "prerequisites": [
+        "7f9d836a-b6ae-4aa2-aa77-19eb126405b5",
+        "ab6fd580-e4f6-4e0f-a9b3-cf35be72f01a"
+      ]
+    },
+    {
+      "id": "90abff9d-53c0-5d46-af93-93e26f2a05ee",
+      "path": "iit/objection-aaronson/detecteur-phi-iit3",
+      "decimal_path": "8.6",
+      "depth": 1,
+      "label_fr": "Phi d'IIT 3.0 mesure par PyPhi",
+      "label_en": "IIT 3.0 Phi measured by PyPhi",
+      "definition_fr": "La seconde jambe de la mesure : le Phi d'IIT 3.0 du systeme entier, calcule par pyphi.compute.phi sur un etat donne, qui confronte la jambe matricielle a l'implementation de reference de la theorie (IIT-06, section 3).",
+      "definition_en": "The second leg of the measurement: the IIT 3.0 Phi of the whole system, computed by pyphi.compute.phi at a given state, which confronts the matrix leg with the theory's reference implementation (IIT-06, section 3).",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/IIT/IIT-06-L-Objet-qui-a-Mordu-IIT-Python.ipynb",
+          "cell_id": "3d8d73c9"
+        }
+      ],
+      "prerequisites": [
+        "7f9d836a-b6ae-4aa2-aa77-19eb126405b5",
+        "0a133327-a1cc-4c53-98b9-ed99eefea2d9"
+      ]
+    },
+    {
+      "id": "bacfb877-ea8c-53d0-b0a0-7ca25351f19a",
+      "path": "iit/objection-aaronson/familles-line-ring-grid",
+      "decimal_path": "8.7",
+      "depth": 1,
+      "label_fr": "Familles ligne, anneau, grille",
+      "label_en": "Line, ring and grid families",
+      "definition_fr": "Les trois familles de reseaux comparees a n = 3, 4 et 6 : la ligne (feedforward), l'anneau (recursif) et la grille de Tononi. L'anneau pair, biparti et lineaire sur GF(2) sous portes XOR, voit son Phi s'effondrer la ou l'anneau impair le porte -- c'est la non-linearite et la parite qui decident, pas la taille (IIT-06, section 3).",
+      "definition_en": "The three network families compared at n = 3, 4 and 6: the line (feedforward), the ring (recursive) and Tononi's grid. The even ring, bipartite and linear over GF(2) under XOR gates, sees its Phi collapse where the odd ring carries it -- non-linearity and parity decide, not size (IIT-06, section 3).",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/IIT/IIT-06-L-Objet-qui-a-Mordu-IIT-Python.ipynb",
+          "cell_id": "7dacea0c"
+        }
+      ],
+      "prerequisites": [
+        "7f9d836a-b6ae-4aa2-aa77-19eb126405b5"
+      ]
+    },
+    {
+      "id": "701e0695-3082-51c8-b4f2-8ed1752d9960",
+      "path": "iit/objection-aaronson/corde-et-mur",
+      "decimal_path": "8.8",
+      "depth": 1,
+      "label_fr": "La corde et le mur (fermer la boucle)",
+      "label_en": "The rope and the wall (closing the loop)",
+      "definition_fr": "L'experience ligne vers anneau a portes majorite et n = 5 : fermer la chaine change-t-elle Phi a taille comparable ? Elle separe l'effet de la recursivite de celui de la taille, en comparant line5/ring5 puis line6/ring6 (IIT-06, exercice 3).",
+      "definition_en": "The line-to-ring experiment with majority gates at n = 5: does closing the chain change Phi at comparable size? It separates the effect of recursion from that of size, comparing line5/ring5 then line6/ring6 (IIT-06, exercise 3).",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/IIT/IIT-06-L-Objet-qui-a-Mordu-IIT-Python.ipynb",
+          "cell_id": "fe727bba"
+        }
+      ],
+      "prerequisites": [
+        "7f9d836a-b6ae-4aa2-aa77-19eb126405b5",
+        "bacfb877-ea8c-53d0-b0a0-7ca25351f19a"
+      ]
+    },
+    {
+      "id": "f75bc651-f973-542d-bc97-03e8b7970232",
+      "path": "iit/objection-aaronson/grille-bruitee",
+      "decimal_path": "8.9",
+      "depth": 1,
+      "label_fr": "Grille bruitee (le determinisme est-il necessaire ?)",
+      "label_en": "Noisy grid (is determinism necessary?)",
+      "definition_fr": "Rendre chaque porte de la grille probabiliste (sortie 1 avec probabilite 0,9 si majorite, 0,1 sinon) teste si le determinisme est necessaire a Phi : IIT ne le requiert pas, alors que la grille de Tononi est decrite deterministe (IIT-06, exercice 4).",
+      "definition_en": "Making each grid gate probabilistic (output 1 with probability 0.9 if majority, 0.1 otherwise) tests whether determinism is necessary for Phi: IIT does not require it, whereas Tononi's grid is described as deterministic (IIT-06, exercise 4).",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/IIT/IIT-06-L-Objet-qui-a-Mordu-IIT-Python.ipynb",
+          "cell_id": "12753003"
+        }
+      ],
+      "prerequisites": [
+        "7f9d836a-b6ae-4aa2-aa77-19eb126405b5",
+        "bacfb877-ea8c-53d0-b0a0-7ca25351f19a"
       ]
     },
     {
@@ -570,6 +840,392 @@
       ],
       "prerequisites": [
         "3d5db4d3-7b6c-4e54-8513-e85945a8835b"
+      ]
+    },
+    {
+      "id": "a1db1ae1-2cf7-5967-b5df-69ca4c29b2f0",
+      "path": "iit/lean/systeme-fonction",
+      "decimal_path": "9.7",
+      "depth": 1,
+      "label_fr": "Systeme comme fonction (State, System)",
+      "label_en": "System as a function (State, System)",
+      "definition_fr": "Le lake formalise un etat comme une valuation booleenne (State n := Fin n -> Bool) et un systeme comme une fonction d'etats (System n := State n -> State n) : le dual deterministe des TPM de PyPhi, ou un etat determine exactement le suivant (IIT-07, section 2).",
+      "definition_en": "The lake formalises a state as a Boolean valuation (State n := Fin n -> Bool) and a system as a state function (System n := State n -> State n): the deterministic dual of PyPhi's TPMs, where a state determines exactly the next one (IIT-07, section 2).",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/IIT/IIT-07-Integration-Par-Coupes-Lean.ipynb",
+          "cell_id": "cell-04"
+        }
+      ],
+      "prerequisites": [
+        "8c516f2e-fea2-4d11-ac25-0f09e97e2217"
+      ]
+    },
+    {
+      "id": "89c0d6f7-7be4-5621-9a36-1170496c1a88",
+      "path": "iit/lean/motifs-proj",
+      "decimal_path": "9.8",
+      "depth": 1,
+      "label_fr": "Coupe et motifs (projT / projF)",
+      "label_en": "Cut and patterns (projT / projF)",
+      "definition_fr": "Une coupe partage les n elements en deux cotes non vides (champ sel, attestations ha et hb) ; les motifs d'un etat sont ses deux moities masquees, projT preservant le cote A et projF le cote B. La non-trivialite n'est pas decorative : une coupe au cote vide rendrait tout systeme decomposable au sens vide (IIT-07, section 3).",
+      "definition_en": "A cut splits the n elements into two non-empty sides (field sel, certificates ha and hb); an state's patterns are its two masked halves, projT keeping side A and projF side B. Non-triviality is not decorative: an empty-side cut would make every system decomposable in the vacuous sense (IIT-07, section 3).",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/IIT/IIT-07-Integration-Par-Coupes-Lean.ipynb",
+          "cell_id": "cell-07"
+        }
+      ],
+      "prerequisites": [
+        "8c516f2e-fea2-4d11-ac25-0f09e97e2217"
+      ]
+    },
+    {
+      "id": "affb304a-7e7b-5672-857a-f57ece63b48f",
+      "path": "iit/lean/decomposable-vs-integrated",
+      "decimal_path": "9.9",
+      "depth": 1,
+      "label_fr": "Decomposable vs integre (verdict binaire)",
+      "label_en": "Decomposable vs integrated (binary verdict)",
+      "definition_fr": "decomposable f dit qu'il existe une coupe qui separe f ; integrated f dit qu'aucune ne le separe. C'est un verdict, pas une mesure : pas de nombre, pas de degre. Et cutIndep exige le couple de motifs pour tous les choix -- l'ordre des quantificateurs fait la force du verdict (IIT-07, section 4).",
+      "definition_en": "decomposable f says some cut separates f; integrated f says no cut does. It is a verdict, not a measure: no number, no degree. And cutIndep demands the pattern pair for all choices -- the quantifier order carries the verdict's strength (IIT-07, section 4).",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/IIT/IIT-07-Integration-Par-Coupes-Lean.ipynb",
+          "cell_id": "cell-12"
+        }
+      ],
+      "prerequisites": [
+        "7b9093c5-cad5-4228-8b31-9f6af0962b07"
+      ]
+    },
+    {
+      "id": "4955ee04-a65e-5172-a31e-fd6adee4a867",
+      "path": "iit/lean/produit-decomposable",
+      "decimal_path": "9.10",
+      "depth": 1,
+      "label_fr": "product_decomposable (alias fige)",
+      "label_en": "product_decomposable (frozen alias)",
+      "definition_fr": "L'alias fige du theoreme A, sous le nom que l'issue #18599 a commande : memes hypotheses, conclusion decomposable f. #print axioms rend propext et Quot.sound, ni Classical.choice ni sorryAx -- la preuve reste constructive (IIT-07, section 5).",
+      "definition_en": "The frozen alias of theorem A, under the name issue #18599 ordered: same hypotheses, conclusion decomposable f. #print axioms returns propext and Quot.sound, neither Classical.choice nor sorryAx -- the proof stays constructive (IIT-07, section 5).",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/IIT/IIT-07-Integration-Par-Coupes-Lean.ipynb",
+          "cell_id": "cell-15"
+        }
+      ],
+      "prerequisites": [
+        "ceaa2aac-c6a2-4fea-ab9d-445ff894a7be"
+      ]
+    },
+    {
+      "id": "2657f9c7-89e9-5b9d-a998-f1111c859ca1",
+      "path": "iit/lean/grade-proxy",
+      "decimal_path": "9.11",
+      "depth": 1,
+      "label_fr": "Grade du proxy cutIndep",
+      "label_en": "Grade of the cutIndep proxy",
+      "definition_fr": "Ce que le verdict ne dit pas : le proxy est binaire la ou Phi est une quantite minimisee sur les partitions, il decompose l'image deterministe la ou la theorie mesure de l'information effective sous perturbation, et il ne rend aucune valeur numerique comparable entre systemes (IIT-07, section 7).",
+      "definition_en": "What the verdict does not say: the proxy is binary where Phi is a quantity minimised over partitions, it decomposes the deterministic image where the theory measures effective information under perturbation, and it returns no numerical value comparable across systems (IIT-07, section 7).",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/IIT/IIT-07-Integration-Par-Coupes-Lean.ipynb",
+          "cell_id": "cell-26"
+        }
+      ],
+      "prerequisites": [
+        "8c516f2e-fea2-4d11-ac25-0f09e97e2217"
+      ]
+    },
+    {
+      "id": "29b92185-2a11-5701-a4df-23b02d4a778e",
+      "path": "iit/lean/parite-recurrence",
+      "decimal_path": "9.12",
+      "depth": 1,
+      "label_fr": "Parite par recurrence",
+      "label_en": "Parity by recursion",
+      "definition_fr": "La parite d'un etat est definie par une recurrence qui isole le bit de tete et ferme a false en n = 0 ; la meme valeur est rendue par IIT.parity sur l'etat ecrit en fonction, ce qui atteste que la definition du carnet et celle du lake coincident (IIT-08, section 2).",
+      "definition_en": "A state's parity is defined by a recursion isolating the head bit and closing at false for n = 0; the same value is returned by IIT.parity on the state written as a function, which certifies that the notebook's definition and the lake's agree (IIT-08, section 2).",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/IIT/IIT-08-Parite-De-Bout-En-Bout-Lean.ipynb",
+          "cell_id": "4c1a719a"
+        }
+      ],
+      "prerequisites": [
+        "8c516f2e-fea2-4d11-ac25-0f09e97e2217"
+      ]
+    },
+    {
+      "id": "3c66869d-fef3-51f0-8558-80f539c27362",
+      "path": "iit/lean/tout-faux-tout-vrai",
+      "decimal_path": "9.13",
+      "depth": 1,
+      "label_fr": "Tout-faux et tout-vrai",
+      "label_en": "All-false and all-true",
+      "definition_fr": "Les deux premiers faits de la famille : l'etat tout-faux a une parite false quelle que soit la taille, l'etat tout-vrai une parite true. Ce sont les cas de base que parity_const generalise ensuite (IIT-08, section 3).",
+      "definition_en": "The first two facts of the family: the all-false state has parity false at any size, the all-true state has parity true. They are the base cases that parity_const later generalises (IIT-08, section 3).",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/IIT/IIT-08-Parite-De-Bout-En-Bout-Lean.ipynb",
+          "cell_id": "898fe6f5"
+        }
+      ],
+      "prerequisites": [
+        "29b92185-2a11-5701-a4df-23b02d4a778e"
+      ]
+    },
+    {
+      "id": "606f9767-7ea6-56ff-afd2-9bcc9a944ec2",
+      "path": "iit/lean/bit-unique",
+      "decimal_path": "9.14",
+      "depth": 1,
+      "label_fr": "Bit unique et hypothese 0 < n",
+      "label_en": "Single bit and the 0 < n hypothesis",
+      "definition_fr": "parity_oneHot_zero est le seul lemme de la famille qui exige 0 < n : a n = 0, Fin n est vide et aucun indice ne peut loger le bit unique. L'hypothese se lit comme une existence, pas comme une simple non-nullite (IIT-08, section 4).",
+      "definition_en": "parity_oneHot_zero is the only lemma in the family requiring 0 < n: at n = 0, Fin n is empty and no index can host the single bit. The hypothesis reads as an existence claim, not a mere non-zeroness (IIT-08, section 4).",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/IIT/IIT-08-Parite-De-Bout-En-Bout-Lean.ipynb",
+          "cell_id": "d51d1d06"
+        }
+      ],
+      "prerequisites": [
+        "3c66869d-fef3-51f0-8558-80f539c27362"
+      ]
+    },
+    {
+      "id": "48be6d79-2585-520f-a8c7-43ff3a32cff5",
+      "path": "iit/lean/parite-constante",
+      "decimal_path": "9.15",
+      "depth": 1,
+      "label_fr": "parity_const (etat constant)",
+      "label_en": "parity_const (constant state)",
+      "definition_fr": "Le lemme qui unifie les cas de base : pour un etat constant de bit b, la parite vaut b && (n impair). Bit faux, il redonne parity_allFalse ; bit vrai, parity_allTrue -- quatre declarations de la famille, un seul tableau a retenir (IIT-08, section 5).",
+      "definition_en": "The lemma that unifies the base cases: for a constant state with bit b, parity equals b && (n odd). Bit false gives back parity_allFalse; bit true, parity_allTrue -- four declarations in the family, one table to remember (IIT-08, section 5).",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/IIT/IIT-08-Parite-De-Bout-En-Bout-Lean.ipynb",
+          "cell_id": "1058c16d"
+        }
+      ],
+      "prerequisites": [
+        "3c66869d-fef3-51f0-8558-80f539c27362",
+        "606f9767-7ea6-56ff-afd2-9bcc9a944ec2"
+      ]
+    },
+    {
+      "id": "cfaf8b9f-d620-530c-9ed0-923a886bafa0",
+      "path": "iit/lean/orbite-broadcast",
+      "decimal_path": "9.16",
+      "depth": 1,
+      "label_fr": "Orbite du broadcast",
+      "label_en": "Broadcast orbit",
+      "definition_fr": "L'iteration de broadcast sur les huit etats de n = 3 : en taille impaire une seule passe suffit, les tables de la premiere et de la deuxieme application coincident. Le systeme est deja sur son orbite des le premier pas (IIT-08, section 6).",
+      "definition_en": "Iterating broadcast over the eight states of n = 3: at odd size a single pass suffices, the first and second application tables coincide. The system is already on its orbit after the first step (IIT-08, section 6).",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/IIT/IIT-08-Parite-De-Bout-En-Bout-Lean.ipynb",
+          "cell_id": "2f9f4867"
+        }
+      ],
+      "prerequisites": [
+        "ed06f881-8a8c-4d63-a2c5-08fa17e45056"
+      ]
+    },
+    {
+      "id": "c9b8bb05-0be4-570c-a291-80c3c5b28bf8",
+      "path": "iit/lean/caisse-outils-parite",
+      "decimal_path": "9.17",
+      "depth": 1,
+      "label_fr": "La caisse a outils parite",
+      "label_en": "The parity toolbox",
+      "definition_fr": "Les quatre lemmes de l'outil parite (parity_allFalse, parity_allTrue, parity_oneHot_zero, parity_const) ne sont pas quatre enonces independants mais une caisse a outils : trois cas particuliers et le lemme qui les contient (IIT-08b, section 1).",
+      "definition_en": "The four lemmas of the parity tool (parity_allFalse, parity_allTrue, parity_oneHot_zero, parity_const) are not four independent statements but a toolbox: three special cases and the lemma that contains them (IIT-08b, section 1).",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/IIT/IIT-08b-Parite-et-Broadcast-Lean.ipynb",
+          "cell_id": "a33f7d14"
+        }
+      ],
+      "prerequisites": [
+        "8c516f2e-fea2-4d11-ac25-0f09e97e2217"
+      ]
+    },
+    {
+      "id": "ba3ec686-07f7-5973-bedd-957d4e608225",
+      "path": "iit/lean/oracle-enumeration",
+      "decimal_path": "9.18",
+      "depth": 1,
+      "label_fr": "Oracle par enumeration exhaustive",
+      "label_en": "Oracle by exhaustive enumeration",
+      "definition_fr": "L'oracle enumere les 2^n etats et imprime, pour chaque depart, les bits apres 0, 1, 2 et 3 applications du broadcast. C'est une couverture exhaustive de l'espace d'etats sur les petites tailles : une seule ligne contraire suffirait a refuter le theoreme C (IIT-08b, section 3).",
+      "definition_en": "The oracle enumerates the 2^n states and prints, for each start, the bits after 0, 1, 2 and 3 broadcast applications. It is an exhaustive coverage of the state space at small sizes: one contradicting row would refute theorem C (IIT-08b, section 3).",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/IIT/IIT-08b-Parite-et-Broadcast-Lean.ipynb",
+          "cell_id": "aee504e3"
+        }
+      ],
+      "prerequisites": [
+        "ed06f881-8a8c-4d63-a2c5-08fa17e45056"
+      ]
+    },
+    {
+      "id": "6c41492c-77f2-5039-84ce-c6284ba1a0e0",
+      "path": "iit/lean/points-fixes-selon-taille",
+      "decimal_path": "9.19",
+      "depth": 1,
+      "label_fr": "Points fixes selon la parite de la taille",
+      "label_en": "Fixed points according to size parity",
+      "definition_fr": "En taille 3 (impaire) le broadcast a deux points fixes : les etats de parite paire convergent vers tout-faux, ceux de parite impaire vers tout-vrai, qui est lui-meme un point fixe en taille impaire ; en taille paire le point fixe est unique (IIT-08b, section 3).",
+      "definition_en": "At size 3 (odd) broadcast has two fixed points: even-parity states converge to all-false, odd-parity states to all-true, which is itself a fixed point at odd size; at even size the fixed point is unique (IIT-08b, section 3).",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/IIT/IIT-08b-Parite-et-Broadcast-Lean.ipynb",
+          "cell_id": "6e7d9d41"
+        }
+      ],
+      "prerequisites": [
+        "ba3ec686-07f7-5973-bedd-957d4e608225",
+        "e468a7be-c93c-426c-a61c-b99148c6a164"
+      ]
+    },
+    {
+      "id": "070b4093-230b-5ed7-abc0-940cdf848234",
+      "path": "iit/lean/dependances-axiomes",
+      "decimal_path": "9.20",
+      "depth": 1,
+      "label_fr": "Dependances axiomatiques de B et C",
+      "label_en": "Axiomatic dependencies of B and C",
+      "definition_fr": "Le theoreme B ne depend que de propext ; le theoreme C ajoute Quot.sound (qui porte funext). Aucune des deux preuves ne repose sur un axiome ajoute ni sur un sorry -- et la mesure dit exactement cela, pas davantage : elle ne prouve pas la validite mathematique du modele (IIT-08b, section 6).",
+      "definition_en": "Theorem B depends only on propext; theorem C adds Quot.sound (which carries funext). Neither proof relies on an added axiom or a sorry -- and the measurement says exactly that, no more: it does not prove the mathematical validity of the model (IIT-08b, section 6).",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/IIT/IIT-08b-Parite-et-Broadcast-Lean.ipynb",
+          "cell_id": "7db197ca"
+        }
+      ],
+      "prerequisites": [
+        "3d5db4d3-7b6c-4e54-8513-e85945a8835b",
+        "e468a7be-c93c-426c-a61c-b99148c6a164"
+      ]
+    },
+    {
+      "id": "1272601d-e08d-51cc-b9a5-b14e376b774a",
+      "path": "iit/lean/contraste-theoremes",
+      "decimal_path": "9.21",
+      "depth": 1,
+      "label_fr": "Contraste A / B dans un meme vocabulaire",
+      "label_en": "A / B contrast in one vocabulary",
+      "definition_fr": "L'identite, la plus riche en comportement local, est decomposable (theoreme A) ; le broadcast, qui ne diffuse qu'un bit, est integre pour toute coupe (theoreme B). Le proxy recompense l'indecomposabilite, pas la richesse du comportement (IIT-08b, section 5).",
+      "definition_en": "The identity, richest in local behaviour, is decomposable (theorem A); broadcast, which only spreads one bit, is integrated for every cut (theorem B). The proxy rewards indecomposability, not behavioural richness (IIT-08b, section 5).",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/IIT/IIT-08b-Parite-et-Broadcast-Lean.ipynb",
+          "cell_id": "c05eb711"
+        }
+      ],
+      "prerequisites": [
+        "ceaa2aac-c6a2-4fea-ab9d-445ff894a7be",
+        "3d5db4d3-7b6c-4e54-8513-e85945a8835b"
+      ]
+    },
+    {
+      "id": "babb82a6-c57d-5d3e-8f18-634581ef79eb",
+      "path": "iit/lean/images-partielles",
+      "decimal_path": "9.22",
+      "depth": 1,
+      "label_fr": "Images partielles d'une coupe",
+      "label_en": "Partial images of a cut",
+      "definition_fr": "partImageT et partImageF enumerent les images des deux motifs d'une coupe ; le quadruplet (|imA|, |imB|, produit, |im f|) mesure le defaut cardinal du systeme sur cette coupe (IIT-09, section 3).",
+      "definition_en": "partImageT and partImageF enumerate the images of a cut's two patterns; the quadruple (|imA|, |imB|, product, |im f|) measures the system's cardinal defect on that cut (IIT-09, section 3).",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/IIT/IIT-09-Capstone-Integre-et-Trivial-Lean.ipynb",
+          "cell_id": "46de9cce"
+        }
+      ],
+      "prerequisites": [
+        "61b43630-a9c7-4d43-b089-25d0a4ecb619"
+      ]
+    },
+    {
+      "id": "12a75465-b880-5e09-82b5-4826d91010d2",
+      "path": "iit/lean/invariance-par-coupe",
+      "decimal_path": "9.23",
+      "depth": 1,
+      "label_fr": "Invariance du defaut par la coupe",
+      "label_en": "Defect invariance across cuts",
+      "definition_fr": "Pour le broadcast en taille 3, deux coupes differentes rendent les memes quadruplets (2, 2, 4, 2) et (4, 0, 0, 4) : le defaut cardinal et le motif des temoins ne dependent pas de la coupe. Trois coupes existent, deux sont mesurees identiques, et le theoreme B clot les trois puis toutes les tailles (IIT-09, section 3).",
+      "definition_en": "For broadcast at size 3, two different cuts yield the same quadruples (2, 2, 4, 2) and (4, 0, 0, 4): the cardinal defect and the witness pattern do not depend on the cut. Three cuts exist, two are measured identical, and theorem B closes all three then all sizes (IIT-09, section 3).",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/IIT/IIT-09-Capstone-Integre-et-Trivial-Lean.ipynb",
+          "cell_id": "9ddb1831"
+        }
+      ],
+      "prerequisites": [
+        "61b43630-a9c7-4d43-b089-25d0a4ecb619",
+        "babb82a6-c57d-5d3e-8f18-634581ef79eb"
+      ]
+    },
+    {
+      "id": "c3f7f72b-cb62-51a5-9f84-683889443c41",
+      "path": "iit/lean/identite-decomposable",
+      "decimal_path": "9.24",
+      "depth": 1,
+      "label_fr": "L'identite rendue par les nombres",
+      "label_en": "The identity rendered by numbers",
+      "definition_fr": "Pour l'identite, (|imA|, |imB|, produit, |im f|) = (2, 4, 8, 8) : le produit des images partielles egale l'image et le defaut vaut 0. C'est le theoreme A (cutIndep_of_sides_independent) mesure sur les nombres (IIT-09, section 3).",
+      "definition_en": "For the identity, (|imA|, |imB|, product, |im f|) = (2, 4, 8, 8): the product of partial images equals the image and the defect is 0. This is theorem A (cutIndep_of_sides_independent) measured on numbers (IIT-09, section 3).",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/IIT/IIT-09-Capstone-Integre-et-Trivial-Lean.ipynb",
+          "cell_id": "35d2e995"
+        }
+      ],
+      "prerequisites": [
+        "ceaa2aac-c6a2-4fea-ab9d-445ff894a7be",
+        "babb82a6-c57d-5d3e-8f18-634581ef79eb"
+      ]
+    },
+    {
+      "id": "31c2f9d3-8403-5c5c-90fa-202a39163c42",
+      "path": "iit/lean/mise-en-regard-phi",
+      "decimal_path": "9.25",
+      "depth": 1,
+      "label_fr": "Mise en regard des Phi d'IIT-06",
+      "label_en": "Confrontation with the IIT-06 Phis",
+      "definition_fr": "Le capstone confronte le verdict binaire du lake aux Phi mesures par le carnet Python IIT-06 : Phi_DM de l'identite nul a n = 8, rapport de la famille W constant a 50 % du contenu total. Deux mesures qui disent la meme chose que le verdict, en nombres (IIT-09, section 5).",
+      "definition_en": "The capstone confronts the lake's binary verdict with the Phis measured by the IIT-06 Python notebook: zero Phi_DM for the identity at n = 8, a constant 50 % content ratio for the W family. Two measurements saying the same thing as the verdict, in numbers (IIT-09, section 5).",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/IIT/IIT-09-Capstone-Integre-et-Trivial-Lean.ipynb",
+          "cell_id": "75050ebf"
+        }
+      ],
+      "prerequisites": [
+        "61b43630-a9c7-4d43-b089-25d0a4ecb619"
+      ]
+    },
+    {
+      "id": "5a5b8e31-b53c-55be-a6bb-260a55cc81b1",
+      "path": "iit/lean/grade-honnete",
+      "decimal_path": "9.26",
+      "depth": 1,
+      "label_fr": "Grade honnete du proxy (capstone)",
+      "label_en": "Honest grade of the proxy (capstone)",
+      "definition_fr": "Le proxy mesure la decomposition deterministe de l'image : deux systemes de meme image ont meme verdict, quelle que soit leur dynamique intermediaire. Il ne capture ni l'information effective sous perturbation, ni la partition minimale au sens MIP, ni une valeur numerique de Phi (IIT-09, section 6).",
+      "definition_en": "The proxy measures the deterministic decomposition of the image: two systems with the same image share the same verdict, whatever their intermediate dynamics. It captures neither effective information under perturbation, nor the minimum information partition, nor a numerical Phi value (IIT-09, section 6).",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/IIT/IIT-09-Capstone-Integre-et-Trivial-Lean.ipynb",
+          "cell_id": "84348c8e"
+        }
+      ],
+      "prerequisites": [
+        "2657f9c7-89e9-5b9d-a998-f1111c859ca1"
       ]
     },
     {

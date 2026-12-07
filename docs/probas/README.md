@@ -1,5 +1,7 @@
 # Documentation Probabilités — index de référence
 
+> REFERENCE — vivante — dernière révision 2026-12-04
+
 Index de découvrabilité des documents déportés qui portent sur la famille **Probabilités** du dépôt (`MyIA.AI.Notebooks/Probas/`). Cette page est symétrique de [`docs/genai/`](../genai/) et [`docs/lean/`](../lean/) ; son rôle est de signaler ce qui existe comme référence durable à côté des notebooks.
 
 Pour la pédagogie Probabilités (notebooks étudiants Infer.NET, PyMC, DecisionTheory, Applications), voir [`MyIA.AI.Notebooks/Probas/`](../../MyIA.AI.Notebooks/Probas/README.md). Le marqueur `CATALOG-STATUS` de ce README reste autoritatif pour les volumes de carnets et la maturité.

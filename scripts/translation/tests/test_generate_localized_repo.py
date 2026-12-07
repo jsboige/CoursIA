@@ -14,6 +14,12 @@ Construit un mini-hub temporaire (marqueur ``MyIA.AI.Notebooks/``,
 6. Refus quand le controle de perimetre echoue (violation declaree).
 7. Les comptes du rapport sont exacts (references, perimetre, rendus, sautes
    par motif, cellules manquantes, executions de rendu, fichiers copies).
+8. Les gabarits contributeur de la fille 7 (``CONTRIBUTING.md``, ``AGENTS.md``)
+   sont emis a la racine du depot de langue, byte-identiques au hub, annonces
+   dans le rapport, et jamais ecrits en dry-run.
+9. Un gabarit absent fait refuser la generation en mode ecriture (``--out`` :
+   exit 2, rien n'est ecrit) ; en dry-run, il est annonce dans le rapport
+   (``templates_missing``) sans interrompre l'execution.
 """
 
 import csv
@@ -270,3 +276,77 @@ def test_orphan_rows_skip_the_render(hub, tmp_path):
     assert a.status == "skipped" and a.reason == g.SKIP_ORPHAN_ROWS
     assert report.totals["rendered"] == 0
     assert report.rendering_executions == 1
+
+
+def test_contributor_templates_are_emitted_at_repo_root(hub, tmp_path):
+    # Fille 7 de #29530 : un depot de langue porte les instructions qui disent
+    # ou va une correction (prose ici, code au pivot, nouveau carnet au hub).
+    out = tmp_path / "CoursIA-en"
+    report = g.generate(hub, "en", out=out)
+    assert report.templates == list(g.EMITTED_TEMPLATES)
+    for name in g.EMITTED_TEMPLATES:
+        emitted = out / name
+        assert emitted.is_file(), f"gabarit {name} non emis"
+        # LF quelle que soit la fin de ligne du checkout (autocrlf) : deux
+        # generations du meme hub emettent le meme fichier.
+        expected = (g.TEMPLATES_DIR / name).read_bytes().replace(b"\r\n", b"\n")
+        assert emitted.read_bytes() == expected, f"{name} : contenu emis different du gabarit"
+        assert b"\r\n" not in emitted.read_bytes(), f"{name} : CRLF dans l'arbre genere"
+    # Les gabarits ne sont pas des fichiers du hub copie : ils ne comptent pas
+    # comme des candidats de `COPIED_TOP_LEVEL`.
+    assert report.copied_candidates == 2
+
+
+def test_templates_announced_in_dry_run_without_writing(hub, tmp_path):
+    before = sorted(p.relative_to(hub).as_posix() for p in hub.rglob("*"))
+    dry = g.generate(hub, "en")
+    assert dry.templates == list(g.EMITTED_TEMPLATES)
+    assert sorted(p.relative_to(hub).as_posix() for p in hub.rglob("*")) == before
+    assert [p.name for p in tmp_path.iterdir()] == ["hub"]
+
+
+def test_missing_template_refuses_generation(hub, tmp_path, monkeypatch, capsys):
+    # Sans ses gabarits, l'organe ne produit pas un depot muet sur la
+    # contribution : il refuse AVANT d'ecrire (aucun arbre a moitie rendu).
+    monkeypatch.setattr(g, "TEMPLATES_DIR", tmp_path / "vide")
+    out = tmp_path / "CoursIA-en"
+    rc = g.main(["--lang", "en", "--out", str(out), "--repo-root", str(hub)])
+    assert rc == 2
+    assert "gabarit contributeur absent" in capsys.readouterr().err
+    assert not out.exists()
+
+
+def test_missing_template_does_not_refuse_dry_run(hub, tmp_path, monkeypatch, capsys):
+    # Reserve 1 de la review hermes du 04/12 : un dry-run n'ecrit rien, donc le
+    # refus n'a pas d'objet et priverait le diagnostic (« que produirait cette
+    # generation ? ») sur un hub qui n'a pas encore pose ses gabarits. Les
+    # gabarits manquants sont annonces dans le rapport.
+    monkeypatch.setattr(g, "TEMPLATES_DIR", tmp_path / "vide")
+    report = g.generate(hub, "en")
+    assert report.templates == []
+    assert report.templates_missing == list(g.EMITTED_TEMPLATES)
+    rc = g.main(["--lang", "en", "--repo-root", str(hub)])
+    assert rc == 0
+    printed = capsys.readouterr().out
+    assert "gabarits absents (non emis)" in printed
+    assert not (tmp_path / "vide").exists()
+
+
+def test_lone_cr_is_normalised_like_crlf(tmp_path):
+    # Reserve 2 de la review hermes du 04/12 : la docstring promet LF quelle que
+    # soit la fin de ligne du checkout ; la normalisation ne traitait que CRLF.
+    src = tmp_path / "gabarit.md"
+    src.write_bytes(b"a\rb\r")
+    assert g._template_bytes(src) == b"a\nb\n"
+    src.write_bytes(b"a\r\nb\r\n")
+    assert g._template_bytes(src) == b"a\nb\n"
+
+
+def test_overwritten_template_is_counted(hub, tmp_path):
+    # Reserve 3 de la review hermes du 04/12 : le rapport distingue un gabarit
+    # emis d'un gabarit qui a remplace une correction locale du contributeur.
+    out = tmp_path / "CoursIA-en"
+    first = g.generate(hub, "en", out=out)
+    assert first.templates_overwritten == 0
+    second = g.generate(hub, "en", out=out)
+    assert second.templates_overwritten == len(g.EMITTED_TEMPLATES)

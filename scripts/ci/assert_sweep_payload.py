@@ -20,7 +20,7 @@ point: the organ's own breakage becomes visible instead of reading green.
 
 ## Run
 
-    python scripts/review_coverage.py --dry-run | tee sweep.json
+    python scripts/coordination/review_coverage.py --dry-run | tee sweep.json
     python scripts/ci/assert_sweep_payload.py sweep.json
 """
 from __future__ import annotations

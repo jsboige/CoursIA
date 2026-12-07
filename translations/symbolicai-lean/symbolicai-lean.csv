@@ -1,5 +1,5 @@
 notebook,cell_id,cell_type,src_lang,src_hash,text_fr,text_en,text_es,text_ar,text_fa,text_zh,text_ru,text_pt,hash_fr,hash_en,hash_es,hash_ar,hash_fa,hash_zh,hash_ru,hash_pt,src_hash_en,src_hash_es,src_hash_ar,src_hash_fa,src_hash_zh,src_hash_ru,src_hash_pt,translate_policy
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-01-Setup-Lean-Python.ipynb,6ff81c19,markdown,fr,b3fd2c8333e3e1e2,"# Lean 1 - Installation et configuration de Lean 4
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-01-Setup-Lean-Python.ipynb,6ff81c19,markdown,fr,98a8c9ab98b0575d,"# Lean 1 - Installation et configuration de Lean 4
 
 **Navigation** : ← (debut) | [Index](Lean-01-Setup-Lean-Python.ipynb) | [Lean-02-Dependent-Types-Lean →](Lean-02-Dependent-Types-Lean.ipynb)
 
@@ -31,7 +31,7 @@ Ce notebook configure l'environnement pour la serie de notebooks Lean qui explor
 11. **Lean-11-TorchLean** - PyTorch + Lean (reasoning vs learning)
 12. **Lean-12-Sensitivity-Theorem** - théorème de sensibilite
 13. **Grothendieck/GROTH-02-Tribut-Python** - Hommage a Alexandre Grothendieck
-14b. **JeuDeLaVie/GOL-01-Regles-Vie-Lean** - Hommage a John Conway (Game of Life)
+14b. **JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python** - Hommage a John Conway (Game of Life)
 15. **Lean-13-Kochen-Specker** - théorème de Kochen-Specker
 
 **Public vise:** étudiants, chercheurs interesses par la vérification formelle et les assistants de preuves.
@@ -51,7 +51,7 @@ Ce notebook configure l'environnement pour la serie de notebooks Lean qui explor
 7. [Exercice : premier théorème](#exercice)
 8. [Ressources et documentation](#ressources)
 
-***",,,,,,,,b3fd2c8333e3e1e2,,,,,,,,,,,,,,,
+***",,,,,,,,98a8c9ab98b0575d,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-01-Setup-Lean-Python.ipynb,e6d4bff8,markdown,fr,39d378f204dd8fa6,"## 1. Introduction a Lean 4
 <a id=""introduction""></a>
 
@@ -9081,7 +9081,7 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-13-Kochen-Specker.ipynb,f1173795,code,fr,
 
 print(""Exercice a completer"")
 ",,,,,,,,d8a89f05fb2296d8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-13-Kochen-Specker.ipynb,7e3c6ace,markdown,fr,b9779bb7f92882f0,"## Resume
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-13-Kochen-Specker.ipynb,7e3c6ace,markdown,fr,576f8c4374e00633,"## Resume
 
 ### Concepts cles
 
@@ -9112,8 +9112,8 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-13-Kochen-Specker.ipynb,7e3c6ace,markdown
 
 ### Prochaine étape
 
-Pour explorer d'autres résultats de John Conway formalises en Lean, voir [JeuDeLaVie/GOL-01-Regles-Vie-Lean](JeuDeLaVie/GOL-01-Regles-Vie-Lean.ipynb). Pour la robustesse des reseaux de neurones, voir [Lean-11-TorchLean](Lean-11-TorchLean.ipynb).",,,,,,,,b9779bb7f92882f0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-13-Kochen-Specker.ipynb,ab8d7f98,markdown,fr,59851158153d5124,"## 10. Pour aller plus loin
+Pour explorer d'autres résultats de John Conway formalises en Lean, voir [JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python](JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb). Pour la robustesse des reseaux de neurones, voir [Lean-11-TorchLean](Lean-11-TorchLean.ipynb).",,,,,,,,576f8c4374e00633,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-13-Kochen-Specker.ipynb,ab8d7f98,markdown,fr,5325686a9482e754,"## 10. Pour aller plus loin
 
 ### References historiques
 
@@ -9144,7 +9144,7 @@ Le théorème KS et sa generalisation au théorème de libre arbitre demolissent
 
 - [Lean-12 Sensitivity](Lean-12-Sensitivity-Theorem.ipynb) : autre théorème combinatoire avec preuve Lean compacte (Huang 2019)
 - [Lean-13b CHSH-Tsirelson](Lean-13b-CHSH-Tsirelson-Native.ipynb) : la borne 2 sqrt(2) que la section 9 recouvre comme cas d = 2
-- [GOL-01 Conway Tribute](JeuDeLaVie/GOL-01-Regles-Vie-Lean.ipynb) : hommage Conway, Game of Life
+- [GOL-01 Conway Tribute](JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb) : hommage Conway, Game of Life
 - [Lean-11 TorchLean](Lean-11-TorchLean.ipynb) : vérification formelle pour ML
 
 ### Exercices
@@ -9156,7 +9156,7 @@ Le théorème KS et sa generalisation au théorème de libre arbitre demolissent
 
 ***
 
-**Navigation** : [<< Lean-12 Sensitivity](Lean-12-Sensitivity-Theorem.ipynb) | [Index](README.md) | [Lean-13b CHSH-Tsirelson natif >>](Lean-13b-CHSH-Tsirelson-Native.ipynb)",,,,,,,,59851158153d5124,,,,,,,,,,,,,,,
+**Navigation** : [<< Lean-12 Sensitivity](Lean-12-Sensitivity-Theorem.ipynb) | [Index](README.md) | [Lean-13b CHSH-Tsirelson natif >>](Lean-13b-CHSH-Tsirelson-Native.ipynb)",,,,,,,,5325686a9482e754,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-14-Finiteness-Derivatives.ipynb,abb4bf69,markdown,fr,b4a85f3dbb67e29f,"# Lean-14 — Dérivées symboliques de Brzozowski : la finitude qui garantit le *matching* linéaire
 
 **Série SymbolicAI/Lean** — Pont vers l'Epic #2978 (*le Sudoku comme regex symbolique*), livrable **C (Lean)**. See #2978 (partial), See #2162 (homonymie Conway).
@@ -9424,15 +9424,15 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-14-Finiteness-Derivatives.ipynb,brz-ex06,
 # assert matches(('#char', 'a'), 'b') is False
 # print('Exercice 3 : OK')
 ",,,,,,,,2f71795dbd4c9fad,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/GROTH-02-Tribut-Python.ipynb,lean13-title,markdown,fr,1645efbba143cedc,"# GROTH-02 : Hommage a Alexandre Grothendieck -- Le langage grothendieckien dans Mathlib 4
+MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/GROTH-02-Tribut-Python.ipynb,lean13-title,markdown,fr,96a8398d9c3453d4,"# GROTH-02 : Hommage a Alexandre Grothendieck -- Le langage grothendieckien dans Mathlib 4
 
-**Navigation** : [<< Lean-14 Finiteness-Derivatives](../Lean-14-Finiteness-Derivatives.ipynb) | [GOL-01 Conway Tribute >>](../JeuDeLaVie/GOL-01-Regles-Vie-Lean.ipynb) | [Index](../README.md)
+**Navigation** : [<< Lean-14 Finiteness-Derivatives](../Lean-14-Finiteness-Derivatives.ipynb) | [GOL-01 Conway Tribute >>](../JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb) | [Index](../README.md)
 
 **Kernel** : Python 3 (Mathlib excerpts shown via `subprocess` -> WSL `lean`)
 
 ***
 
-> *On peut tout faire pourvu qu'on prenne le temps de comprendre les choses.* -- A. Grothendieck",,,,,,,,1645efbba143cedc,,,,,,,,,,,,,,,
+> *On peut tout faire pourvu qu'on prenne le temps de comprendre les choses.* -- A. Grothendieck",,,,,,,,96a8398d9c3453d4,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/GROTH-02-Tribut-Python.ipynb,lean13-intro-bio,markdown,fr,60be396516f170c5,"## Introduction : pourquoi Grothendieck dans une serie Lean ?
 
 Alexandre Grothendieck (1928-2014) a refonde la geometrie algébrique entre 1958 et 1970 autour de l'IHES (Bures-sur-Yvette), en collaboration avec Jean Dieudonne et un nombre considerable d'eleves. Son langage -- catégories, foncteurs, foncteurs derives, sites, faisceaux, schemas, topos -- a transforme l'ensemble des mathematiques. Les milliers de pages des **EGA** (Éléments de Geometrie Algébrique) et **SGA** (Seminaire de Geometrie Algébrique du Bois-Marie) sont la trace ecrite de ce programme.
@@ -10020,7 +10020,7 @@ print(""Lecture : CategoryTheory.yoneda est le plongement de Yoneda C -> preshea
       ""depuis un foncteur representable aux elements du foncteur cible ; c'est l'outil ""
       ""fondateur des foncteurs representables en geometrie algebrique."")
 ",,,,,,,,81df7bed47bcc7d2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/GROTH-02-Tribut-Python.ipynb,lean13-section8,markdown,fr,e4127f99f8308a28,"## 9. Pour aller plus loin
+MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/GROTH-02-Tribut-Python.ipynb,lean13-section8,markdown,fr,3ff883fe220acada,"## 9. Pour aller plus loin
 
 ### References historiques
 
@@ -10043,7 +10043,7 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/GROTH-02-Tribut-Python.ipynb,lean
 - [Lean-6 Mathlib Essentials](../Lean-06-Mathlib-Essentials-Lean.ipynb) : tour des principales structures Mathlib
 - [Lean-10 LeanDojo](../Lean-10-LeanDojo.ipynb) : agents de preuve sur Mathlib
 - [Lean-12 Sensitivity](../Lean-12-Sensitivity-Theorem.ipynb) : un théorème combinatoire avec preuve compacte Lean (Huang 2019)
-- [GOL-01 Conway Tribute](../JeuDeLaVie/GOL-01-Regles-Vie-Lean.ipynb) : hommage Conway, Game of Life
+- [GOL-01 Conway Tribute](../JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb) : hommage Conway, Game of Life
 - [Lean-13 Kochen-Specker](../Lean-13-Kochen-Specker.ipynb) : théorème KS, même pattern (Python kernel + subprocess WSL Lean)
 - [JeuDeLaVie/conway_lean/](../JeuDeLaVie/conway_lean/) : modules Lean Conway (Doomsday, Life, Kochen-Specker)
 - [grothendieck_lean/](grothendieck_lean/) : modules Lean accompagne ce notebook (Catégories, Sites, Schemes, Zariski, MathlibMap, Calibration + modules avances)
@@ -10080,12 +10080,12 @@ Pour aller plus loin que les 3 exercices de la section 8 :
 
 ***
 
-**Navigation** : [<< Lean-14 Finiteness-Derivatives](../Lean-14-Finiteness-Derivatives.ipynb) | [GOL-01 Conway Tribute >>](../JeuDeLaVie/GOL-01-Regles-Vie-Lean.ipynb) | [Index](../README.md)
+**Navigation** : [<< Lean-14 Finiteness-Derivatives](../Lean-14-Finiteness-Derivatives.ipynb) | [GOL-01 Conway Tribute >>](../JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb) | [Index](../README.md)
 
-> *« Do you know what a Grothendieck prime is? »* -- R. Borcherds [2:43:37] -- l'anecdote du « nombre premier de Grothendieck » (57), rappelée avec tendresse : même l'architecte du langage calculait parfois de tête, et se trompait.",,,,,,,,e4127f99f8308a28,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/GROTH-03-Atelier-Python.ipynb,lean13b-title,markdown,fr,5fe26abaf2631bac,"# GROTH-03 : Grothendieck en Lean -- Atelier pratique
+> *« Do you know what a Grothendieck prime is? »* -- R. Borcherds [2:43:37] -- l'anecdote du « nombre premier de Grothendieck » (57), rappelée avec tendresse : même l'architecte du langage calculait parfois de tête, et se trompait.",,,,,,,,3ff883fe220acada,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/GROTH-03-Atelier-Python.ipynb,lean13b-title,markdown,fr,7ec02bda664d1f7c,"# GROTH-03 : Grothendieck en Lean -- Atelier pratique
 
-**Navigation** : [<< GROTH-02 Tribute](GROTH-02-Tribut-Python.ipynb) | [GROTH-04 Companion formel](GROTH-04-Companion-Lean.ipynb) | [GOL-01 Conway Tribute >>](../JeuDeLaVie/GOL-01-Regles-Vie-Lean.ipynb) | [Index](../README.md)
+**Navigation** : [<< GROTH-02 Tribute](GROTH-02-Tribut-Python.ipynb) | [GROTH-04 Companion formel](GROTH-04-Companion-Lean.ipynb) | [GOL-01 Conway Tribute >>](../JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb) | [Index](../README.md)
 
 **Kernel** : Python 3 (sources Lean lues depuis `grothendieck_lean/` + exécution de snippets via subprocess WSL)
 
@@ -10118,7 +10118,7 @@ A la fin de ce notebook, vous saurez :
 
 Ce notebook utilise un kernel **Python 3**. Les sources Lean sont lues directement depuis le projet `grothendieck_lean/` (acces fichier Windows). Les snippets interactifs sont executes via `subprocess` -> WSL -> `lake env lean`. Ce pattern est emprunte aux notebooks Lean-13/15/16 de la serie.
 
-**Important** : les cellules `run_lean()` executent du code dans l'environnement Lake du projet. Le premier appel peut etre long (chargement Mathlib). Les cellules `display_lean_module()` fonctionnent immediatement (lecture fichier uniquement).",,,,,,,,5fe26abaf2631bac,,,,,,,,,,,,,,,
+**Important** : les cellules `run_lean()` executent du code dans l'environnement Lake du projet. Le premier appel peut etre long (chargement Mathlib). Les cellules `display_lean_module()` fonctionnent immediatement (lecture fichier uniquement).",,,,,,,,7ec02bda664d1f7c,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/GROTH-03-Atelier-Python.ipynb,lean13b-setup,code,fr,99015e12fe465a99,"import subprocess
 import tempfile
 import textwrap
@@ -10850,7 +10850,7 @@ theorem pushforward_le_iff {C : Type*} [Category C] {X Y : C} (f : X ⟶ Y)
 
 resultat_ex3 = None  # TODO etudiant : remplacer par run_lean(snippet_ex3, timeout_s=300)
 print(""Exercice 3 a completer"")",,,,,,,,e56425d58ed4c0b8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/GROTH-03-Atelier-Python.ipynb,458d0444,markdown,fr,36baea000b05c033,"## 10. Conclusion
+MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/GROTH-03-Atelier-Python.ipynb,458d0444,markdown,fr,888bf16de108d939,"## 10. Conclusion
 
 Ce notebook a explore les modules pedagogiques du projet `grothendieck_lean/`, en mettant l'accent sur la **lecture directe des sources** et l'**analyse des preuves**.
 
@@ -10878,7 +10878,7 @@ Ce notebook a explore les modules pedagogiques du projet `grothendieck_lean/`, e
 ### Pour aller plus loin
 
 - [GROTH-02 (Hommage Grothendieck)](GROTH-02-Tribut-Python.ipynb) : le contexte biographique et mathematique.
-- [GOL-01 (Conway Tribute)](../JeuDeLaVie/GOL-01-Regles-Vie-Lean.ipynb) : un autre hommage, même pattern Python + Lean.
+- [GOL-01 (Conway Tribute)](../JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb) : un autre hommage, même pattern Python + Lean.
 - [Lean-6 (Mathlib Essentials)](../Lean-06-Mathlib-Essentials-Lean.ipynb) : tour des structures Mathlib.
 - [grothendieck_lean/](grothendieck_lean/) : les sources Lean completes.
 
@@ -10892,10 +10892,10 @@ Ce notebook a explore les modules pedagogiques du projet `grothendieck_lean/`, e
 
 ***
 
-**Navigation** : [<< GROTH-02 Tribute](GROTH-02-Tribut-Python.ipynb) | [GROTH-04 Companion formel](GROTH-04-Companion-Lean.ipynb) | [GOL-01 Conway Tribute >>](../JeuDeLaVie/GOL-01-Regles-Vie-Lean.ipynb) | [Index](../README.md)",,,,,,,,36baea000b05c033,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-16-Conway-Homme-et-Oeuvre-Lean-Python.ipynb,6b836eaa,markdown,fr,1f9ce7a3aaddd0c7,"# Lean-16 - Conway, l'homme et l'oeuvre
+**Navigation** : [<< GROTH-02 Tribute](GROTH-02-Tribut-Python.ipynb) | [GROTH-04 Companion formel](GROTH-04-Companion-Lean.ipynb) | [GOL-01 Conway Tribute >>](../JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb) | [Index](../README.md)",,,,,,,,888bf16de108d939,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-16-Conway-Homme-et-Oeuvre-Lean-Python.ipynb,6b836eaa,markdown,fr,9d1a5ba483e06f53,"# Lean-16 - Conway, l'homme et l'oeuvre
 
-**Navigation** : [<< GROTH-02 Tribute](Grothendieck/GROTH-02-Tribut-Python.ipynb) | [Index](README.md) | [GOL-01 Game of Life >>](JeuDeLaVie/GOL-01-Regles-Vie-Lean.ipynb)
+**Navigation** : [<< GROTH-02 Tribute](Grothendieck/GROTH-02-Tribut-Python.ipynb) | [Index](README.md) | [GOL-01 Game of Life >>](JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb)
 
 > *""Conway n'aimait pas qu'on le reduise a ce qu'il avait de plus connu comme le Game of Life,
 > alors qu'il a des résultats beaucoup plus profonds.""*
@@ -10938,7 +10938,7 @@ en lisant et en compilant les fichiers `.lean` du depot (single source of truth)
 | Notebook | Thème | Statut |
 |----------|-------|--------|
 | **Lean-16** (ce notebook) | Conway, l'homme et l'oeuvre — panorama + premières noix crackees | profondeur |
-| [GOL-01](JeuDeLaVie/GOL-01-Regles-Vie-Lean.ipynb) | Game of Life comme modèle de calcul (Hashlife, RLE, spaceships) | approfondissement GOL |
+| [GOL-01](JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb) | Game of Life comme modèle de calcul (Hashlife, RLE, spaceships) | approfondissement GOL |
 | [Lean-13](Lean-13-Kochen-Specker.ipynb) | Théorème de Kochen-Specker (contextualite quantique) | prerequis du FWT |
 | [Lean-13e](Lean-13e-Conway-Theoreme-Libre-Arbitre-Lean-Python.ipynb) | Théorème du libre arbitre (Conway-Kochen, 2006) | libre arbitre |
 
@@ -10950,7 +10950,7 @@ en lisant et en compilant les fichiers `.lean` du depot (single source of truth)
    - 2.4 Noeuds | 2.4b Pavages (critere + orbifold) | 2.5 Doomsday | 2.6 Look-and-Say
    - 2.7 FRACTRAN | 2.7b 15-théorème | 2.8 Ange | 2.9 Sprouts et libre arbitre
 3. Premières noix crackees : exécution des `.lean` réels (Doomsday, Look-and-Say, Nim, Ange, Life, CGT)
-4. Trois exercices",,,,,,,,1f9ce7a3aaddd0c7,,,,,,,,,,,,,,,
+4. Trois exercices",,,,,,,,9d1a5ba483e06f53,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-16-Conway-Homme-et-Oeuvre-Lean-Python.ipynb,b698abc9,markdown,fr,48c112f21939d247,"## 1. Biographie et style singulier
 
 Ne a Liverpool le 26 decembre 1937, John Horton Conway etudie a **Cambridge** (Gonville & Caius
@@ -11240,7 +11240,7 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-16-Conway-Homme-et-Oeuvre-Lean-Python.ipy
   [Lean-13](Lean-13-Kochen-Specker.ipynb), et debouche sur le **théorème du libre arbitre** proprement
   dit, formalise dans [Lean-13e](Lean-13e-Conway-Theoreme-Libre-Arbitre-Lean-Python.ipynb).
 ",,,,,,,,fb8ce913c697be33,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-16-Conway-Homme-et-Oeuvre-Lean-Python.ipynb,3c2008ea,markdown,fr,cfdf48a8cb456099,"## 3. Premières noix crackees : les preuves Lean réelles
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-16-Conway-Homme-et-Oeuvre-Lean-Python.ipynb,3c2008ea,markdown,fr,abdf621c8b537237,"## 3. Premières noix crackees : les preuves Lean réelles
 
 On passe maintenant a la **formalisation**. Le projet `conway_lean/` du depot contient des preuves
 **Lean 4** (sur Mathlib) de plusieurs résultats de Conway, **toutes a 0 sorry** (aucun trou de preuve).
@@ -11264,9 +11264,9 @@ et presente les résultats centraux de Conway en théorie des jeux :
 |-------|---------|---------|
 | CGT Tour | `CGTTour.lean` | 13 `#check` (jeux, surreels, nimbers) depuis vihdzp/combinatorial-games |
 
-Le pattern d'exécution repose sur **WSL + Lake** (cf. [GOL-01](JeuDeLaVie/GOL-01-Regles-Vie-Lean.ipynb) et
+Le pattern d'exécution repose sur **WSL + Lake** (cf. [GOL-01](JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb) et
 [Lean-12](Lean-12-Sensitivity-Theorem.ipynb)). La **detection de chemin** rend le notebook portable :
-il tourne sur n'importe quelle machine (lettre de lecteur `c:`, `d:`...) sans hardcode `/mnt/c/`.",,,,,,,,cfdf48a8cb456099,,,,,,,,,,,,,,,
+il tourne sur n'importe quelle machine (lettre de lecteur `c:`, `d:`...) sans hardcode `/mnt/c/`.",,,,,,,,abdf621c8b537237,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-16-Conway-Homme-et-Oeuvre-Lean-Python.ipynb,25c66a78,code,fr,4fa66f6b66c62cf0,"# Setup : detection de chemin portable + helper WSL/Lake (single source of truth)
 import sys
 import re
@@ -11364,12 +11364,12 @@ On formalise la combinatoire du **moveset** de l'Ange : un Ange de puissance $k$
 $(2k+1)^2 - 1$ cases d'arrivee. Pour $k=1$ (le ""roi""), cela fait 8 cases ; pour $k=2$, 24 cases.
 Le théorème général `angelMoves_card` etablit la formule pour tout $k$.",,,,,,,,f4576e12ec94d4d4,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-16-Conway-Homme-et-Oeuvre-Lean-Python.ipynb,ca8e8772,code,fr,49d448743cdedf56,show_lean('Conway/Angel.lean'),,,,,,,,49d448743cdedf56,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-16-Conway-Homme-et-Oeuvre-Lean-Python.ipynb,1be7b8c0,markdown,fr,b2e11b9f7ac5f0fa,"### 3.5 Game of Life - Phase 1 : `Conway/Life.lean`
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-16-Conway-Homme-et-Oeuvre-Lean-Python.ipynb,1be7b8c0,markdown,fr,fafaa7ac9c39463a,"### 3.5 Game of Life - Phase 1 : `Conway/Life.lean`
 
 Pour completude, les **micro-preuves** fondatrices du Jeu de la Vie : stabilite du *block* et de la
 *ruche* (still lifes), période 2 du *blinker* / *toad* / *beacon* (oscillateurs), et deplacement du
 *glider* (spaceship). L'approfondissement (Hashlife, RLE, computation universelle) est l'objet du
-notebook [GOL-01](JeuDeLaVie/GOL-01-Regles-Vie-Lean.ipynb).",,,,,,,,b2e11b9f7ac5f0fa,,,,,,,,,,,,,,,
+notebook [GOL-01](JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb).",,,,,,,,fafaa7ac9c39463a,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-16-Conway-Homme-et-Oeuvre-Lean-Python.ipynb,75608618,code,fr,0e41e51e80cd4074,show_lean('Conway/Life.lean'),,,,,,,,0e41e51e80cd4074,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-16-Conway-Homme-et-Oeuvre-Lean-Python.ipynb,17e6d8cd,markdown,fr,5c400f273d9fbd7d,"### 3.6 On compile tout : `lake build Conway`
 
@@ -11657,7 +11657,7 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-16-Conway-Homme-et-Oeuvre-Lean-Python.ipy
 for k in (1, 2, 3):
     print(f""Exercice 3 a completer : angel_moves_card({k}) = {angel_moves_card(k)}"")
 ",,,,,,,,213f83a1173387a7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-16-Conway-Homme-et-Oeuvre-Lean-Python.ipynb,7d2c357f,markdown,fr,693a08b6496d49b7,"## Conclusion
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-16-Conway-Homme-et-Oeuvre-Lean-Python.ipynb,7d2c357f,markdown,fr,57cdd4e737861ed1,"## Conclusion
 
 Conway laisse une oeuvre dont la **profondeur** dépasse de loin sa vitrine grand public. Des nombres surreels aux groupes sporadiques, du reseau de Leech au Monstrous Moonshine, de la théorie des noeuds (le noeud qui porte son nom, tranche en 2020) a l'empilement de spheres, du **15-théorème** en théorie des nombres aux **pavages** (critere de Conway et notation orbifold), son genie a consiste a voir de la structure mathematique serieuse la ou les autres ne voyaient que des jeux.
 
@@ -11665,7 +11665,7 @@ Ce notebook a parcouru ce panorama puis **exécute les preuves Lean réelles** d
 
 ### Pour aller plus loin
 
-- [GOL-01](JeuDeLaVie/GOL-01-Regles-Vie-Lean.ipynb) : le Jeu de la Vie comme **modèle de calcul** (Hashlife, RLE, spaceships, computation universelle).
+- [GOL-01](JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb) : le Jeu de la Vie comme **modèle de calcul** (Hashlife, RLE, spaceships, computation universelle).
 - [Lean-13 - Kochen-Specker](Lean-13-Kochen-Specker.ipynb) : la **contextualite quantique** et le théorème de Kochen-Specker.
 - [Lean-13e - Free Will Theorem](Lean-13e-Conway-Theoreme-Libre-Arbitre-Lean-Python.ipynb) : le **théorème du libre arbitre** Conway-Kochen.
 
@@ -11681,8 +11681,8 @@ Ce notebook a parcouru ce panorama puis **exécute les preuves Lean réelles** d
 - D. Knuth, *Surreal Numbers*, 1974.
 - L. Piccirillo, ""The Conway knot is not slice"", *Annals of Mathematics*, 2020.
 - S. Roberts, *Genius at Play: The Curious Mind of John Horton Conway*, 2015.
-- V. Hernandez Palacios, [`vihdzp/combinatorial-games`](https://github.com/vihdzp/combinatorial-games), 2025-2026.",,,,,,,,693a08b6496d49b7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean.ipynb,intro-title,markdown,fr,b8c6212c5748febc,"# GOL-01 : Hommage a John Conway — Game of Life as Computation
+- V. Hernandez Palacios, [`vihdzp/combinatorial-games`](https://github.com/vihdzp/combinatorial-games), 2025-2026.",,,,,,,,57cdd4e737861ed1,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb,intro-title,markdown,fr,b8c6212c5748febc,"# GOL-01 : Hommage a John Conway — Game of Life as Computation
 
 **Navigation** : [<< Lean-16 Conway, l'homme et l'oeuvre](../Lean-16-Conway-Homme-et-Oeuvre-Lean-Python.ipynb) | [Index](../README.md) | [GOL-02 Compagnon Golly >>](GOL-02-Golly.ipynb)
 
@@ -11726,7 +11726,7 @@ Quatre exercices jalonnent le notebook : compter les voisins de Moore (section 1
 - Lean-12 pour le pattern Lake build + WSL
 
 ### Duree estimée : 60 minutes",,,,,,,,b8c6212c5748febc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean.ipynb,section-1-phase1-recap,markdown,fr,fa5ec888ffb75a99,"### Annexe A — Rappel Phase 1 : les noix de Conway déjà portees
+MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb,section-1-phase1-recap,markdown,fr,fa5ec888ffb75a99,"### Annexe A — Rappel Phase 1 : les noix de Conway déjà portees
 
 L'Epic #1151 (Phase 1, mergee mai 2026) a porte en Lean 4 des résultats moins celebres mais élégants de John Conway. Tous vivent dans `conway_lean/Conway/`, sans sorry de production. Voici un rapide `#check` de chacun.
 
@@ -11739,7 +11739,7 @@ L'Epic #1151 (Phase 1, mergee mai 2026) a porte en Lean 4 des résultats moins c
 | `Conway.Angel` | Problème de l'ange | `(angelMoves 1).card = 8` (king moves) |
 
 **Vérification en sub-process Lean** : on appelle `lean --search` pour confirmer que les définitions existent dans le module Conway.",,,,,,,,fa5ec888ffb75a99,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean.ipynb,subprocess-setup,code,fr,3506224cfda7e18c,"import sys
+MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb,subprocess-setup,code,fr,3506224cfda7e18c,"import sys
 from pathlib import Path
 
 # Cross-platform Lean utilities (Epic #2314)
@@ -11780,7 +11780,7 @@ assert (WIN_LEAN_PROJECT / 'lakefile.lean').exists(), 'conway_lean/lakefile.lean
 print('Setup OK : Lean project detecte automatiquement (via lean_notebook_utils)')
 print(f'WSL path: .../conway_lean (lettre drive: {WIN_LEAN_PROJECT.drive[0]})')
 print(f'Windows path: .../conway_lean')",,,,,,,,3506224cfda7e18c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean.ipynb,phase1-files-list,code,fr,343a83ad79958ee7,"# Lister les fichiers Phase 1 + Phase 2 du module Conway
+MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb,phase1-files-list,code,fr,343a83ad79958ee7,"# Lister les fichiers Phase 1 + Phase 2 du module Conway
 modules = sorted([p.name for p in (WIN_LEAN_PROJECT / 'Conway').glob('*.lean')])
 life_modules = sorted([p.name for p in (WIN_LEAN_PROJECT / 'Conway' / 'Life').glob('*.lean')])
 
@@ -11795,12 +11795,12 @@ for m in life_modules:
     path = WIN_LEAN_PROJECT / 'Conway' / 'Life' / m
     lines = len(path.read_text(encoding='utf-8').splitlines())
     print(f'  {m:<30s} {lines:>5d} lignes')",,,,,,,,343a83ad79958ee7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean.ipynb,section-1b-interp,markdown,fr,f8fd6df1a3d9ce88,"### Interpretation : modules Conway en Lean 4
+MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb,section-1b-interp,markdown,fr,f8fd6df1a3d9ce88,"### Interpretation : modules Conway en Lean 4
 
 Les modules Phase 1 (Doomsday, LookAndSay, Fractran, Nim, Angel) + les modules de lemmes (DoomsdayLemmas, LookAndSayLemmas) + le nouveau **Life.lean** que nous introduisons dans ce notebook. KochenSpecker.lean est un module distinct (Pilier 1 de l'Epic #1651, Conway Free Will Theorem) — desormais **sans sorry** (PR #2019, argument de parite). FreeWillTheorem.lean (PR #2026) complète le théorème de libre arbitre, sans sorry.
 
 **Statut sorry** : aucun sur Doomsday/LookAndSay/Fractran/Nim/Angel/Life/KochenSpecker/FreeWillTheorem. Une cible globale `lake build Conway` compile avec SUCCESS.",,,,,,,,f8fd6df1a3d9ce88,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean.ipynb,section-2-rule,markdown,fr,93bb34ab37da5c2b,"## 1. La règle Game of Life : B3/S23
+MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb,section-2-rule,markdown,fr,93bb34ab37da5c2b,"## 1. La règle Game of Life : B3/S23
 
 Le Game of Life est un automate cellulaire déterministe sur le plan infini $\mathbb{Z}^2$. Chaque cellule a un état binaire (vivante ou morte) et évolue en parallele selon une règle dite **B3/S23** :
 
@@ -11812,7 +11812,7 @@ Le voisinage utilise est le voisinage de **Moore** : les 8 cellules entourant di
 Conway a teste plusieurs règles avant de fixer B3/S23 : il cherchait l'équilibre entre extinction rapide et explosion divergente. La règle finale produit un ""univers"" très riche : motifs stables, oscillateurs, vaisseaux mobiles, générateurs infinis (canons), et finalement universalite Turing.
 
 Implementons-le en Python d'abord, sur un torus fini pour visualisation.",,,,,,,,93bb34ab37da5c2b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean.ipynb,gol-python-impl,code,fr,bbbc12c9af145b39,"import numpy as np
+MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb,gol-python-impl,code,fr,bbbc12c9af145b39,"import numpy as np
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
@@ -11842,7 +11842,7 @@ print()
 # Illustration numérique : apres 2 generations on retrouve le blinker horizontal
 g2 = step_gol(g1)
 print(f'Generation 2 retombe sur generation 0 : {np.array_equal(g2, g0)}')",,,,,,,,bbbc12c9af145b39,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean.ipynb,section-2b-interp,markdown,fr,dadb8219712ae1f5,"### Interpretation : le blinker comme oscillateur période 2
+MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb,section-2b-interp,markdown,fr,dadb8219712ae1f5,"### Interpretation : le blinker comme oscillateur période 2
 
 Le **blinker** est le plus petit oscillateur non-trivial de Life : 3 cellules alignees. Toutes les 2 generations, il oscille entre orientation horizontale et verticale. La vérification `g2 == g0` ci-dessus est une **illustration numérique** sur grille bornee : elle *montre* la periodicite sur un cas concret, elle ne la *prouve* pas (une seule grille, finie).
 
@@ -11855,12 +11855,12 @@ theorem blinker_period_two : isOscillator blinker_h 2 = true := by native_decide
 ```
 
 Le predicat `isOscillator g n := evolve n g == g` retourne un `Bool` sur le type `List (Int x Int)` ; `native_decide` le compile en code natif et tranche `true` en un éclair (cf section 9 pour le choix `List` plutot que `Finset`). **Le notebook illustre ; `Life.lean` prouve.**",,,,,,,,dadb8219712ae1f5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean.ipynb,8998c242,markdown,fr,1ab0e2aeb938c98c,"### Exercice 1 : compter les voisins de Moore
+MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb,8998c242,markdown,fr,1ab0e2aeb938c98c,"### Exercice 1 : compter les voisins de Moore
 
 Le coeur de la règle B3/S23, c'est le **comptage des voisins vivants** dans le voisinage de Moore (les 8 cellules adjacentes, king-move). La fonction `step_gol` ci-dessus delegue ce comptage a `scipy.signal.convolve2d` ; pour bien comprendre la règle, on le refait **a la main**.
 
 **A vous** : implementez `count_live_neighbors(grid, i, j)` qui compte les voisins vivants de la cellule `(i, j)` sans convolution, en traitant les cellules hors grille comme mortes. Une fois cette brique en place, naissance (`== 3`) et survie (`== 2 or == 3`) en decoulent directement.",,,,,,,,1ab0e2aeb938c98c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean.ipynb,70f39299,code,fr,5811873b581e2374,"import numpy as np
+MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb,70f39299,code,fr,5811873b581e2374,"import numpy as np
 
 def count_live_neighbors(grid, i, j):
     """"""Compte les voisins vivants (voisinage de Moore, king-move) de la cellule (i, j).
@@ -11884,7 +11884,7 @@ def count_live_neighbors(grid, i, j):
 # print(""Voisins vivants de (1,1) :"", count_live_neighbors(g, 1, 1), ""(attendu : 3)"")
 _demo = count_live_neighbors(np.zeros((3, 3), dtype=np.int8), 1, 1)
 print(""Exercice 1 a completer"" if _demo is None else f""count_live_neighbors implemente : {_demo}"")",,,,,,,,5811873b581e2374,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean.ipynb,section-3-patterns,markdown,fr,31fc7f9d9d24e9ab,"## 2. Patterns canoniques du Game of Life
+MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb,section-3-patterns,markdown,fr,31fc7f9d9d24e9ab,"## 2. Patterns canoniques du Game of Life
 
 Trois grandes familles de patterns ont ete identifiees des les premières semaines après l'invention de Life (octobre 1970, Cambridge) :
 
@@ -11897,7 +11897,7 @@ Trois grandes familles de patterns ont ete identifiees des les premières semain
 Le **glider** (Richard Guy, 1970) est le plus iconique : 5 cellules qui se deplacent en diagonale, période 4, vitesse $c/4$ ou $c$ est la vitesse limite de propagation de Life. C'est le ""photon"" de l'univers de Conway.
 
 Visualisons quelques generations.",,,,,,,,31fc7f9d9d24e9ab,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean.ipynb,patterns-viz,code,fr,8b0a53568cfbe2d1,"def plot_grid(ax, grid, title, gen):
+MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb,patterns-viz,code,fr,8b0a53568cfbe2d1,"def plot_grid(ax, grid, title, gen):
     """"""Affiche une grille binaire dans un axe matplotlib.""""""
     ax.imshow(grid, cmap='Greys', interpolation='nearest', vmin=0, vmax=1)
     ax.set_title(f'{title}\nGen {gen}', fontsize=10)
@@ -11963,7 +11963,7 @@ def live_offsets(g):
     miny, minx = ys.min(), xs.min()
     return set(zip(ys - miny, xs - minx))
 print(f'  Glider     : step^4(glider) ~= shift(glider) ? {live_offsets(glider_frames[0]) == live_offsets(glider_frames[4])}')",,,,,,,,8b0a53568cfbe2d1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean.ipynb,section-3b-interp,markdown,fr,d89111d77711a446,"### Interpretation : 3 invariants illustres numeriquement
+MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb,section-3b-interp,markdown,fr,d89111d77711a446,"### Interpretation : 3 invariants illustres numeriquement
 
 | Pattern | Type | Propriété illustree (verif. numpy, grille bornee) |
 |---------|------|------------------|
@@ -11976,12 +11976,12 @@ Ces vérifications numpy **illustrent** le comportement sur une grille finie ; l
 **Phase 2 (PR #1975)** : les modules `Spaceships.lean` et `Oscillators.lean` ajoutent de nouveaux théorèmes, dont le **pulsar** (période 3) et le **pentadecathlon** (période 15) — deux patterns initialement consideres ""borderline"" pour `native_decide` mais qui passent avec succes. On les **évalue directement** en section 6.1.
 
 **Patterns plus grands explores en Phases ulterieures** : Gosper glider gun (genere des gliders a l'infini), pufferfishes, LWSS/MWSS/HWSS (déjà prouves), Gemini replicator, OTCA Metapixel. Voir [LifeWiki](https://conwaylife.com/wiki/) pour le catalogue complet.",,,,,,,,d89111d77711a446,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean.ipynb,ea418142,markdown,fr,bbfccb48963f4e11,"### Exercice 2 : classifier un pattern par sa période
+MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb,ea418142,markdown,fr,bbfccb48963f4e11,"### Exercice 2 : classifier un pattern par sa période
 
 Les trois familles de la section 2 se distinguent par leur **période** : un still-life a la période 1 (`step(g) == g`), un oscillateur a une période `n > 1` fixe, et un vaisseau ne revient *jamais* a sa position d'origine (il se deplace).
 
 **A vous** : implementez `detect_period(pattern, max_period=20)` qui simule le pattern et retourne la plus petite période `n` telle que la grille redevienne identique *a position fixe*, ou `None` si elle ne revient pas (cas du vaisseau). Reutilisez `simulate_pattern` et `step_gol`. C'est l'analogue empirique Python du predicat formel `isOscillator` de `Life.lean`.",,,,,,,,bbfccb48963f4e11,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean.ipynb,4deed899,code,fr,09589ed519199c2e,"def detect_period(pattern, max_period=20, padding=4):
+MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb,4deed899,code,fr,09589ed519199c2e,"def detect_period(pattern, max_period=20, padding=4):
     """"""Detecte la période d'un pattern a position fixe (still-life = 1, oscillateur = n).
 
     Un vaisseau (glider) ne revient jamais a sa position d'origine : on attend `None`.
@@ -12005,7 +12005,7 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean.ipynb,4deed8
 # print(""Glider  ->"", detect_period(glider),  ""(attendu : None, c'est un vaisseau qui se deplace)"")
 _p = detect_period(blinker)
 print(""Exercice 2 a completer"" if _p is None else f""detect_period(blinker) = {_p}"")",,,,,,,,09589ed519199c2e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean.ipynb,section-4-spartan,markdown,fr,9a4837fc598d38f0,"### Annexe B — Spartan logic + flux de gliders = logique constructive
+MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb,section-4-spartan,markdown,fr,9a4837fc598d38f0,"### Annexe B — Spartan logic + flux de gliders = logique constructive
 
 Le pari de l'Epic #1647 est qu'on peut prouver formellement la **calculabilite universelle** du Game of Life par un argument de **construction**. L'argument moderne (Wade 2010, Goucher 2014) procede en trois étages :
 
@@ -12022,7 +12022,7 @@ Le pari de l'Epic #1647 est qu'on peut prouver formellement la **calculabilite u
 Le **ribosome** = la machine fixe qui lit l'instruction ; en Life, c'est le sous-circuit Spartan. Le **brin d'ARN** = la sequence d'instructions, ici un flux de gliders periodique. La construction de **Gemini** (section 3) suit exactement ce paradigme : un ribosome stationnaire interprete un flux de gliders qui construit une copie de lui-même un peu plus loin.
 
 Cette **periodicite spatio-temporelle forte** est ce qui rend hashlife efficace sur Gemini.",,,,,,,,9a4837fc598d38f0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean.ipynb,section-5-hashlife,markdown,fr,fa51292543affb93,"### Annexe C — Intuition Hashlife (Gosper 1984)
+MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb,section-5-hashlife,markdown,fr,fa51292543affb93,"### Annexe C — Intuition Hashlife (Gosper 1984)
 
 Le **problème de tractabilite** des piliers communautaires : Gemini fait 33 699 586 generations pour se repliquer une fois. Une simulation cellule-par-cellule O(N x T) ou N ~ 10^5 et T ~ 10^7 demande 10^12 opérations - intractable.
 
@@ -12053,7 +12053,7 @@ theorem hashlife_correct : forall n mc,
 ```
 
 Cette preuve est l'invariant central de l'Epic : tout le reste (Gemini, OTCA, Beluchenko CPU digital) en derive par `native_decide` sur des temoins concrets. La preuve elle-même se fait par induction sur le niveau $n$ + analyse de cas du step central 4x4 (decide pour $n = 2$, induction pour $n + 1$).",,,,,,,,fa51292543affb93,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean.ipynb,section-6-pillars,markdown,fr,b128970d2321d94c,"## 3. Les 3 piliers communautaires : une histoire en trois actes
+MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb,section-6-pillars,markdown,fr,b128970d2321d94c,"## 3. Les 3 piliers communautaires : une histoire en trois actes
 
 L'Epic #1647 est autant un hommage a Conway qu'a la communaute Life. Depuis cinquante ans, des amateurs et des chercheurs ont construit dans cet automate des objets de plus en plus ambitieux. Trois d'entre eux forment une **belle histoire**, qu'on peut raconter comme une montee en puissance autour d'une seule question : *jusqu'ou Life peut-elle se prendre elle-même pour objet ?*
 
@@ -12072,7 +12072,7 @@ Chaque acte est associe a un **witness** concret : un fichier RLE (Run-Length En
 On lit ces witnesses depuis le miroir public `copy.sh/life/examples/`. Tout le code reseau ci-dessous est protege : si un téléchargement echoue, le notebook l'annonce et continue sans erreur.
 
 Chargeons d'abord la boite a outils, puis levons le rideau sur l'Acte I.",,,,,,,,b128970d2321d94c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean.ipynb,pillars-toolbox,code,fr,8c512f9c4291a598,"# Boite a outils RLE : télécharger, parser et afficher les witnesses de la communaute Life.
+MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb,pillars-toolbox,code,fr,8c512f9c4291a598,"# Boite a outils RLE : télécharger, parser et afficher les witnesses de la communaute Life.
 import os, re, tempfile, urllib.request
 import io
 import numpy as np
@@ -12187,7 +12187,7 @@ print(""Boite a outils RLE prete."")
 print(f""Test parser sur un planeur : en-tete {_W}x{_H}, {len(_xs)} cellules vivantes ""
       f""aux coordonnees {sorted(zip(_xs.tolist(), _ys.tolist()))}"")
 ",,,,,,,,8c512f9c4291a598,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean.ipynb,acte1-otca,markdown,fr,70af5c07a531d8e1,"### Acte I - SELF-EMULATION : OTCA Metapixel (Brice Due, 2006)
+MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb,acte1-otca,markdown,fr,70af5c07a531d8e1,"### Acte I - SELF-EMULATION : OTCA Metapixel (Brice Due, 2006)
 
 - **Auteur / annee** : Brice Due, 2006
 - **Taille** : 2048 x 2048 cellules par metapixel
@@ -12213,14 +12213,14 @@ C'est **Life calcule Life** : une self-similarite formelle, l'analogue cellulair
 Le **témoin de période** — l'énoncé « 35 328 générations ramènent la métacellule à son état initial » — a été **retiré** du module par la PR #20019 : la mesure disponible (simulateur dense, 1 800 générations) établit un confinement de l'étendue et une population oscillant en [63 955, 64 798], mais ni la récurrence ni le retour exact à l'état initial. Les 35 328 générations restent la valeur **publiée** par la communauté, pas un résultat prouvé ici.
 
 Regardons le witness : un metapixel, soit une cellule de Life faite de cellules de Life.",,,,,,,,70af5c07a531d8e1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean.ipynb,render-otca,code,fr,c02ca0e6306bf295,"# Acte I : OTCA Metapixel (Brice Due, 2006) - la cellule qui est une cellule.
+MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb,render-otca,code,fr,c02ca0e6306bf295,"# Acte I : OTCA Metapixel (Brice Due, 2006) - la cellule qui est une cellule.
 txt = fetch_rle(""otcametapixel.rle"")
 if txt is not None:
     W, H, xs, ys, com = parse_rle(txt)
     show_header(""otcametapixel.rle"", W, H, xs, ys, com)
     render_pattern(xs, ys, ""OTCA Metapixel (Brice Due, 2006) - une cellule B3/S23 geante"")
 ",,,,,,,,c02ca0e6306bf295,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean.ipynb,acte2-cpu,markdown,fr,430ccee4eac2e056,"### Acte II - CALCUL : machine de Turing (Rendell, 2000) et calculateurs numériques
+MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb,acte2-cpu,markdown,fr,430ccee4eac2e056,"### Acte II - CALCUL : machine de Turing (Rendell, 2000) et calculateurs numériques
 
 - **Paul Rendell, avril 2000** : la première machine de Turing explicite construite dans Life - le witness telechargeable ci-dessous.
 - **Nicolay Beluchenko / Andy Stearns, 2016** : un **CPU digital** programmable construit a partir d'OTCA metapixels, executant un cycle en 1 048 576 generations. Ce CPU est le temoin `cpu_witness` declare dans `Conway.Life.Pillars.lean` (Phase 8 cible).
@@ -12246,14 +12246,14 @@ theorem spartan_adder_correct : forall (a b : Fin 256),
 ```
 
 Le witness ci-dessous est la machine de Rendell : un objet qu'on peut tenir dans une grille et regarder.",,,,,,,,430ccee4eac2e056,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean.ipynb,render-cpu,code,fr,46f3786c59e15a54,"# Acte II : machine de Turing de Paul Rendell (2000) - le calcul rendu visible.
+MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb,render-cpu,code,fr,46f3786c59e15a54,"# Acte II : machine de Turing de Paul Rendell (2000) - le calcul rendu visible.
 txt = fetch_rle(""turingmachine.rle"")
 if txt is not None:
     W, H, xs, ys, com = parse_rle(txt)
     show_header(""turingmachine.rle"", W, H, xs, ys, com)
     render_pattern(xs, ys, ""Machine de Turing dans Life (Paul Rendell, 2000)"")
 ",,,,,,,,46f3786c59e15a54,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean.ipynb,acte3-gemini,markdown,fr,8e231a077982ec2f,"### Acte III - REPLICATION : Gemini (Andrew Wade, 2010)
+MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb,acte3-gemini,markdown,fr,8e231a077982ec2f,"### Acte III - REPLICATION : Gemini (Andrew Wade, 2010)
 
 - **Auteur / annee** : Andrew J. Wade, 30 juillet 2010
 - **Période** : 33 699 586 generations pour produire une copie complète
@@ -12281,14 +12281,14 @@ theorem gemini_replicates :
 ```
 
 Le witness est trop vaste pour une grille dense : on l'affiche en nuage de points.",,,,,,,,8e231a077982ec2f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean.ipynb,render-gemini,code,fr,c3162b4a1e71b3be,"# Acte III : Gemini (Andrew Wade, 2010) - le self-replicator oblique.
+MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb,render-gemini,code,fr,c3162b4a1e71b3be,"# Acte III : Gemini (Andrew Wade, 2010) - le self-replicator oblique.
 txt = fetch_rle(""gemini.rle"")
 if txt is not None:
     W, H, xs, ys, com = parse_rle(txt)
     show_header(""gemini.rle"", W, H, xs, ys, com)
     render_pattern(xs, ys, ""Gemini (Andrew Wade, 2010) - self-replicator oblique"")
 ",,,,,,,,c3162b4a1e71b3be,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean.ipynb,synthese-piliers,markdown,fr,ae9ce9e4c6c76966,"### La cascade : Life calcule Life qui calcule un CPU
+MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb,synthese-piliers,markdown,fr,ae9ce9e4c6c76966,"### La cascade : Life calcule Life qui calcule un CPU
 
 Remettons les trois actes dans l'ordre ou on vient de les voir :
 
@@ -12319,7 +12319,7 @@ Le temoin UnitCell (`unitcell_initial_population`, `unitcell_initial_nonempty`) 
 
 Chaque temoin de periode restant (Gemini, CPU) est prevu comme un seul `by native_decide` une fois la memoization Hashlife en place.
 ",,,,,,,,ae9ce9e4c6c76966,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean.ipynb,50dcfe8c,code,fr,6e31c51b8da443aa,"# La source de verite des piliers : Pillars.lean en direct.
+MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb,50dcfe8c,code,fr,6e31c51b8da443aa,"# La source de verite des piliers : Pillars.lean en direct.
 # L'Epic #1647 ne se contente pas de raconter l'histoire des piliers : il les encode
 # dans le module Conway.Life.Pillars.lean : QUATRE theoremes sur grilles REELLES
 # (otca_initial_population = 64 691, otca_initial_nonempty, unitcell_initial_population,
@@ -12404,7 +12404,7 @@ print('Le seul sorry restant est P5 dans HashlifeCorrectness.lean (theoreme prin
 print('Le temoin pulsar_period3, prouve par native_decide sur RLE.pulsar_parsed')
 print('demontre que le pipeline RLE -> Grid -> evolve fonctionne deja.')
 ",,,,,,,,6e31c51b8da443aa,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean.ipynb,de4e4b3a,markdown,fr,9a172b32190602e1,"### Interpretation : le scaffold Lean des piliers (sans sorry)
+MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb,de4e4b3a,markdown,fr,9a172b32190602e1,"### Interpretation : le scaffold Lean des piliers (sans sorry)
 
 Le fichier `Pillars.lean` encode les temoins communautaires comme des **théorèmes prouves** (sans sorry). L'import `Conway.Life.RLE` est actif, et un **temoin prouve non trivial** (`pulsar_period3`) démontre que le pipeline RLE -> Grid -> evolve fonctionne de bout en bout sur un vrai pattern.
 
@@ -12455,7 +12455,7 @@ Ce théorème utilise `RLE.pulsar_parsed` (pattern réel, non vide) et prouve la
 
 Le chemin vers les preuves réelles est donc : **HashlifeMemo operationnel -> chargement RLE -> native_decide -> temoin prouve sur pattern réel**. Le temoin pulsar confirme que l'infrastructure RLE -> Grid est prete ; il reste a rendre la memoization tractable pour les patterns geants.
 ",,,,,,,,9a172b32190602e1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean.ipynb,exercice-3-md,markdown,fr,b1b115894ef6b766,"### Exercice 3 : parser un RLE et compter sa population
+MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb,exercice-3-md,markdown,fr,b1b115894ef6b766,"### Exercice 3 : parser un RLE et compter sa population
 
 Les trois piliers (OTCA, Turing, Gemini) ne sont que les sommets les plus emblematiques d'un catalogue immense. Des centaines d'autres patterns celebres vivent sur [LifeWiki](https://conwaylife.com/wiki/) et le miroir `copy.sh/life/examples/` : canons a planeurs, spacefillers, grow-by-tail patterns...
 
@@ -12468,7 +12468,7 @@ Les trois piliers (OTCA, Turing, Gemini) ne sont que les sommets les plus emblem
 4. Retourner `(population, (largeur_bbox, hauteur_bbox))` ou `None` si le téléchargement echoue.
 
 **Idees de witnesses** : `""gosperglidergun.rle""` (canon a planeurs de Gosper, 1970), `""spacefiller.rle""` (remplit le plan a vitesse linéaire), `""max.rle""` (machine ""Max"" de Callahan, croissance quadratique).",,,,,,,,b1b115894ef6b766,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean.ipynb,exercice-3,code,fr,daadcaa6c7353f44,"# Exercice 3 : parser un RLE et compter sa population + bounding box.
+MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb,exercice-3,code,fr,daadcaa6c7353f44,"# Exercice 3 : parser un RLE et compter sa population + bounding box.
 # TODO étudiant : utilisez fetch_rle et parse_rle de la section 3.
 # Etape 1 : télécharger le witness avec fetch_rle(nom).
 # Etape 2 : le parser avec parse_rle(texte) -> (W, H, xs, ys, comments).
@@ -12480,7 +12480,7 @@ def explorer_witness(nom_rle: str) -> dict:
 
 print(""Exercice a completer"")
 ",,,,,,,,daadcaa6c7353f44,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean.ipynb,section-7-turing,markdown,fr,85faade9fd8e620c,"## 5. Turing-completude du Game of Life
+MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb,section-7-turing,markdown,fr,85faade9fd8e620c,"## 5. Turing-completude du Game of Life
 
 La **Turing-completude** du Game of Life a ete conjecturee par Conway lui-même des 1970 et prouvée constructivement par Paul Rendell en 2000.
 
@@ -12517,10 +12517,10 @@ L'argument formel se decompose ainsi :
    ```
 
 **Note** : Pilier 2 (OTCA Metapixel) donne déjà une **forme constructive** de Turing-completude (Life simule Life qui simule un CPU), donc le axiom NAND est redondant mais pedagogiquement utile.",,,,,,,,85faade9fd8e620c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean.ipynb,section-8-demo,markdown,fr,60265a14394d4d8b,"## 4. Demonstration : simulation pas-a-pas du blinker et du glider
+MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb,section-8-demo,markdown,fr,60265a14394d4d8b,"## 4. Demonstration : simulation pas-a-pas du blinker et du glider
 
 Affichage explicite de toutes les generations sur 8 steps, pour bien visualiser la periodicite (blinker période 2) et le deplacement (glider période 4).",,,,,,,,60265a14394d4d8b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean.ipynb,demo-blinker-glider,code,fr,37ca8a2bb5be8c3b,"# Blinker - 8 generations
+MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb,demo-blinker-glider,code,fr,37ca8a2bb5be8c3b,"# Blinker - 8 generations
 blinker8 = simulate_pattern(blinker, 8, padding=2)
 # Glider - 8 generations (= 2 périodes complète)
 glider8 = simulate_pattern(glider, 8, padding=5)
@@ -12546,14 +12546,14 @@ print('Illustrations de deplacement :')
 for k in [4, 8]:
     eq_offsets = (live_offsets(glider8[k]) == live_offsets(glider8[0]))
     print(f'  step^{k}(glider) ~= shift(glider) (memes offsets) ? {eq_offsets}')",,,,,,,,37ca8a2bb5be8c3b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean.ipynb,section-8b-interp,markdown,fr,4fa812168caca02c,"### Interpretation : structure spatio-temporelle
+MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb,section-8b-interp,markdown,fr,4fa812168caca02c,"### Interpretation : structure spatio-temporelle
 
 Le blinker reproduit **exactement** sa configuration toutes les 2 generations - c'est la définition d'un oscillateur. Le glider reproduit **sa silhouette** (mêmes offsets relatifs entre cellules) toutes les 4 generations, mais translatee de $(1, 1)$ - c'est un vaisseau de vitesse $c/4$ ou $c$ est la vitesse limite de Life.
 
 Ces deux patterns sont les **briques élémentaires** des constructions ulterieures :
 - Les blinkers et autres oscillateurs servent d'**horloges** dans le CPU digital (Beluchenko/Stearns) ou le ribosome Gemini.
 - Les gliders servent de **signaux** (bits) transportes sur des canaux periodiques.",,,,,,,,4fa812168caca02c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean.ipynb,section-9-lean,markdown,fr,c7d7c09ee6f9d7b5,"### Annexe D — Le port Lean 4 en détail : `conway_lean/Conway/Life.lean`
+MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb,section-9-lean,markdown,fr,c7d7c09ee6f9d7b5,"### Annexe D — Le port Lean 4 en détail : `conway_lean/Conway/Life.lean`
 
 Le fichier `conway_lean/Conway/Life.lean` est la **Phase 1** de l'Epic #1647 : les fondations Lean du Game of Life. Cible : sans sorry, `lake build Conway.Life` SUCCESS local.
 
@@ -12646,7 +12646,7 @@ theorem pentadecathlon_period_15 : isOscillator pentadecathlon 15 = true := by n
 **Total : tous les théorèmes prouves, sans sorry** sur les modules Life (`Life.lean` + `Spaceships.lean` + `Oscillators.lean`).
 
 Verifions les statistiques.",,,,,,,,c7d7c09ee6f9d7b5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean.ipynb,life-lean-stats,code,fr,038fde986f26c53f,"# Statistiques des modules Life
+MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb,life-lean-stats,code,fr,038fde986f26c53f,"# Statistiques des modules Life
 life_dir = WIN_LEAN_PROJECT / 'Conway' / 'Life'
 life_files = {
     'Life.lean': life_dir.parent / 'Life.lean',
@@ -12681,7 +12681,7 @@ print('-' * 55)
 print(f'  {""TOTAL"":<30s} {total_lines:>4d} lignes | {total_defs:>2d} defs | {total_theorems:>2d} thms | sorry={total_sorry}')
 print()
 print(f'Cible Phase 1+2 : sorry = 0 ... {""ATTEINT"" if total_sorry == 0 else ""ECHEC""}')",,,,,,,,038fde986f26c53f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean.ipynb,section-9b-interp,markdown,fr,d39915d670de2a9f,"### Interpretation : statut Phase 1 + Phase 2
+MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb,section-9b-interp,markdown,fr,d39915d670de2a9f,"### Interpretation : statut Phase 1 + Phase 2
 
 Les modules Life sont compacts (lignes non tenues en prose) mais couvrent **toutes les briques fondamentales** du Game of Life :
 
@@ -12694,7 +12694,7 @@ Les modules Life sont compacts (lignes non tenues en prose) mais couvrent **tout
 **Aucun `sorry`** sur les modules Life. L'ensemble `lake build Conway` compile avec SUCCESS. Les théorèmes ""borderline"" (pulsar (population 48), pentadecathlon (periode 15)) passent `native_decide` sans timeout.
 
 La vérification finale s'effectue par `lake build` dans la section suivante.",,,,,,,,d39915d670de2a9f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean.ipynb,section-9-7-eval-md,markdown,fr,f4ca7f0f78143c08,"### 6.1 Interroger la source de verite : `#eval` du zoo A4
+MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb,section-9-7-eval-md,markdown,fr,f4ca7f0f78143c08,"### 6.1 Interroger la source de verite : `#eval` du zoo A4
 
 Les sections précédentes ont *illustre* numeriquement (numpy) le comportement des patterns. Ici on interroge **directement la source de verite Lean** : les predicats `isSpaceship`, `isStillLife` et `isOscillator` définis dans `Conway.Life`, `Conway.Life.Spaceships` et `Conway.Life.Oscillators`.
 
@@ -12707,7 +12707,7 @@ Ces predicats sont des fonctions **booleennes** sur `Grid = List (Int x Int)`. C
 > **`#eval` interprete vs `native_decide`.** Le `#eval` ci-dessus exerce l'**interprete** Lean : il convient aux predicats peu profonds (quelques generations). Le pentadecathlon, lui, demande 15 generations : son `#eval` interprete serait lent, alors que le théorème `pentadecathlon_period_15 : isOscillator pentadecathlon 15 = true := by native_decide` (section 7) **compile** la decision en code natif — c'est tout l'intérêt de `native_decide`. On laisse donc ce cas a la preuve compilee de la section 7.
 
 Contrairement aux vérifications numpy (qui *illustrent* sur une grille bornee), ces `#eval` exercent le code formellement vérifié : si l'un retournait `false`, le théorème correspondant serait faux. C'est la différence entre « le notebook montre » et « Life.lean prouve ».",,,,,,,,f4ca7f0f78143c08,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean.ipynb,13a8ea0a,code,fr,f3d00e10c2a6128f,"# Interroge la source de verite : #eval direct sur les predicats Lean réels du zoo A4.
+MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb,13a8ea0a,code,fr,f3d00e10c2a6128f,"# Interroge la source de verite : #eval direct sur les predicats Lean réels du zoo A4.
 # On ecrit un fichier .lean qui importe les modules Life et évalue chaque pattern,
 # puis on l'exécute via `lake env lean`. Chaque `true` = sortie de la fonction Bool
 # (les memes définitions que ferment les théorèmes `native_decide` du port Lean).
@@ -12767,12 +12767,12 @@ else:
     print(f""  (rc={rc}, {len(results)} verdicts true/false parses sur {len(labels)} attendus)"")
     if err and err.strip() and ""TIMEOUT"" not in err:
         print(""STDERR:"", err[-300:])",,,,,,,,f3d00e10c2a6128f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean.ipynb,exercice-4-md,markdown,fr,e955256f8254f2f2,"### Exercice 4 : faites vérifier un still-life par Lean
+MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb,exercice-4-md,markdown,fr,e955256f8254f2f2,"### Exercice 4 : faites vérifier un still-life par Lean
 
 Vous venez de voir (6.1) comment `#eval isStillLife loaf` interroge **directement** la source de verite `Life.lean`. A votre tour : choisissez un still-life — ou inventez des coordonnees — et demandez a Lean de trancher, formellement.
 
 **A vous** : completez `coords` avec les cellules d'un still-life de votre choix (le **block** : `[(0,0), (0,1), (1,0), (1,1)]`, ou essayez le **tub**, le **boat**...). La cellule lance alors `#eval isStillLife <vos coords>` dans le vrai projet Lean via `lake env lean`. Si Lean repond `true`, votre pattern est formellement un still-life ; sinon, ce n'en est pas un. C'est vous qui pilotez la source de verite.",,,,,,,,e955256f8254f2f2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean.ipynb,exercice-4,code,fr,3092da8e8e9a8e46,"# TODO étudiant : remplacez None par les coordonnees d'un still-life de VOTRE choix.
+MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb,exercice-4,code,fr,3092da8e8e9a8e46,"# TODO étudiant : remplacez None par les coordonnees d'un still-life de VOTRE choix.
 # Format Lean d'une Grid = liste de paires d'entiers.
 #   Exemple (block 2x2) : ""[(0, 0), (0, 1), (1, 0), (1, 1)]""
 #   Indice : un still-life vérifie step(g) == g ; block, beehive, tub, pond en sont.
@@ -12796,7 +12796,7 @@ open Conway.Life
     if verdicts:
         val = verdicts[-1]
         print(f""=> Verdict Lean : {val} ({'still-life confirme par la source de verite !' if val == 'true' else 'PAS un still-life'})"")",,,,,,,,3092da8e8e9a8e46,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean.ipynb,section-9-8-rle-eval-md,markdown,fr,5ee4afa18dcd7103,"### 6.2 Le parseur RLE *prouve* : `#eval parseRLE` (source de verite vs re-implémentation Python)
+MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb,section-9-8-rle-eval-md,markdown,fr,5ee4afa18dcd7103,"### 6.2 Le parseur RLE *prouve* : `#eval parseRLE` (source de verite vs re-implémentation Python)
 
 A la section 3, pour *afficher* les trois piliers, nous avons parse leurs fichiers RLE avec une petite fonction Python (`parse_rle`). C'est commode pour la visualisation matplotlib, mais ce n'est qu'une *illustration* : rien ne garantit que ce parseur Python soit correct.
 
@@ -12807,7 +12807,7 @@ Le port Lean, lui, fournit un parseur RLE **entierement prouve** : `Conway.Life.
 - `gosper_gun_cell_count : gosper_gun.length = 36` : le canon de Gosper a exactement 36 cellules.
 
 La cellule ci-dessous interroge directement cette source de verite : on `#eval` le vrai `parseRLE` sur les chaînes RLE des patterns (glider, LWSS, pulsar, canon de Gosper) et on retrouve les comptes de cellules attendus (5, 9, 48, 36) ainsi que l'égalité round-trip. C'est la différence entre « le notebook parse en Python pour dessiner » et « Lean parse et *prouve* que le parse est correct ».",,,,,,,,5ee4afa18dcd7103,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean.ipynb,rle-parse-eval,code,fr,7a714c421e699bb6,"# Source de verite : #eval du PARSEUR RLE PROUVÉ de Lean (Conway.Life.RLE.parseRLE).
+MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb,rle-parse-eval,code,fr,7a714c421e699bb6,"# Source de verite : #eval du PARSEUR RLE PROUVÉ de Lean (Conway.Life.RLE.parseRLE).
 # Contraste avec le `parse_rle` Python de la section 3 (qui n'illustre que pour matplotlib) :
 # ici parseRLE est entierement prouvé (0 sorry) et accompagne de théorèmes native_decide
 # (glider/lwss/pulsar/gosper_gun_parse_ok, lwss/pulsar_rle_roundtrip, gosper_gun_cell_count).
@@ -12863,14 +12863,14 @@ else:
     print(f""  (rc={rc}, {len(results)} verdicts parses sur {len(labels)} attendus)"")
     if err and err.strip() and ""TIMEOUT"" not in err:
         print(""STDERR:"", err[-300:])",,,,,,,,7a714c421e699bb6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean.ipynb,de0111f4,markdown,fr,153186234705f779,"### Annexe E — Pourquoi les piliers ne sont pas dans Lean : la limite des string literals
+MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb,de0111f4,markdown,fr,153186234705f779,"### Annexe E — Pourquoi les piliers ne sont pas dans Lean : la limite des string literals
 
 Le parseur RLE Lean (`parseRLE`) est entierement prouvé et fonctionne parfaitement sur les patterns de taille moderee (glider : population 5, pulsar : population 48, canon de Gosper : population 36). Mais les RLE des **piliers communautaires** sont d'un tout autre ordre de grandeur : l'OTCA Metapixel pese **164 976 octets** (mesure du fichier `patterns/otcametapixel.rle`), la machine de Turing 103 625, et Gemini plusieurs megaoctets.
 
 Un **string literal Lean 4** est pratique pour les patterns jusqu'a ~65 KB environ. Au-dela, le compilateur devient extremement lent ou echoue. C'est pourquoi `Pillars.lean` ne passe **plus par des litteraux** : l'OTCA (`otcametapixel.rle`, **164 976 octets**) et l'UnitCell (`p5760unitlifecell.rle`, **14 792 octets**) sont embarques a la compilation par `include_str`, ce qui contourne la limite sans jamais ecrire le motif dans le source - leurs theoremes (`otca_initial_population` = 64 691, `otca_initial_nonempty`, et les deux theoremes UnitCell) portent sur des grilles **reelles**. **Deux** temoins gardent des placeholders vides (`([] : Grid)`) : Gemini et CPU, dont les RLE ne sont pas dans le depot (gitignore / absent). **Aucun `sorry` n'est pose** : ces deux placeholders sont accompagnes d'une preuve sur grille vide (`evolveHashlifeFastMemo_empty`), pas d'une dette.
 
 La cellule ci-dessous telecharge les 3 RLE et mesure leur taille pour confirmer empiriquement cette limite - c'est exactement celle que `include_str` contourne pour l'OTCA et l'UnitCell. Le parseur Python `parse_rle` (section 3) les traite sans problème et fournit les populations et bounding boxes, servant de **visualisation complementaire** en attendant que le pipeline Lean puisse les accueillir.",,,,,,,,153186234705f779,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean.ipynb,d8678121,code,fr,6f8ce6fee873c876,"# Pourquoi les piliers ne sont pas dans Lean : demonstration par la taille.
+MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb,d8678121,code,fr,6f8ce6fee873c876,"# Pourquoi les piliers ne sont pas dans Lean : demonstration par la taille.
 # Le parseur RLE Lean (Conway.Life.RLE.parseRLE) est entierement prouvé (0 sorry),
 # mais les RLE des piliers sont trop volumineux pour un string literal Lean :
 # l'OTCA et l'UnitCell contournent la limite par include_str. Verifions-la empiriquement.
@@ -12934,14 +12934,14 @@ print(""Gemini et CPU gardent des placeholders vides en attendant ce branchement
 print(""Aucun sorry n'est pose."")
 print(""La boite a outils Python sert de visualisation pratique, et le pipeline"")
 print(""Lean est valide sur des patterns plus petits (pulsar, canon de Gosper)."")",,,,,,,,6f8ce6fee873c876,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean.ipynb,section-10-build,markdown,fr,f8bd1d1b2581a52c,"## 7. Vérification : `lake build` des modules Life
+MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb,section-10-build,markdown,fr,f8bd1d1b2581a52c,"## 7. Vérification : `lake build` des modules Life
 
 On vérifie que la **fondation Life** — `Conway/Life.lean` + `Conway/Life/Spaceships.lean` + `Conway/Life/Oscillators.lean`, la source de verite unique de ce notebook — compile avec SUCCESS (exit code 0), puis on compte les sorrys de maniere honnete (cellule suivante).
 
 On cible explicitement les modules Life (`lake build Conway.Life Conway.Life.Spaceships Conway.Life.Oscillators`) plutot que le `Conway` complet : cela concentre la vérification sur ce que le notebook met en avant. Les modules Phase 3b (Hashlife) ont leurs propres sorries de roadmap, traces en Annexe G et hors-scope ici.
 
 **Note** : le build de Mathlib peut prendre plusieurs minutes au premier lancement (cache cold). Pour cette exécution Papermill, on utilise un timeout large (1500s).",,,,,,,,f8bd1d1b2581a52c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean.ipynb,lake-build-life,code,fr,6ce1734f742e43bf,"import subprocess
+MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb,lake-build-life,code,fr,6ce1734f742e43bf,"import subprocess
 
 # On build EXPLICITEMENT les modules Life = la source de verite unique du notebook.
 # (Build cible plutot que `lake build Conway` complet : focus sur la fondation Life,
@@ -12969,7 +12969,7 @@ try:
         print('ECHEC : voir log ci-dessus.')
 except Exception as e:
     print(f'Exception : {e}')",,,,,,,,6ce1734f742e43bf,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean.ipynb,grep-sorry-life,code,fr,6ef789512686a0bb,"# Vérification du nombre de sorrys RÉELS dans les 3 modules Life (source de verite unique)
+MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb,grep-sorry-life,code,fr,6ef789512686a0bb,"# Vérification du nombre de sorrys RÉELS dans les 3 modules Life (source de verite unique)
 life_modules = [
     'Conway/Life.lean',
     'Conway/Life/Spaceships.lean',
@@ -12999,7 +12999,7 @@ for l in line.splitlines():
 print('   => occurrence dans un COMMENTAIRE (pas un `:= by sorry`). La fondation Life est a 0 sorry.')
 print('   Les modules Hashlife (Phase 3b) ont leurs propres sorries de roadmap documentes,')
 print('   hors-scope de la fondation Life couverte par ce notebook (cf Annexe G).')",,,,,,,,6ef789512686a0bb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean.ipynb,section-11-roadmap,markdown,fr,6e18c3b5f84c3c4b,"### Annexe G — Feuille de route : phases ultérieures de l'Epic #1647
+MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb,section-11-roadmap,markdown,fr,6e18c3b5f84c3c4b,"### Annexe G — Feuille de route : phases ultérieures de l'Epic #1647
 
 Ce notebook + `Life.lean` + `Spaceships.lean` + `Oscillators.lean` + `MacroCell.lean` + `Hashlife.lean` + `HashlifeCorrectness.lean` + `HashlifeMemo.lean` + `Pillars.lean` constituent les **Phases 0, 1, 3a, 3b et 5** de l'Epic #1647. Les phases suivantes (dispatch sur cycles futurs) :
 
@@ -13063,13 +13063,13 @@ Pour chaque pattern (Gemini, OTCA, UnitCell, Digital CPU, Goucher adder, NAND Re
 - **#1651** : Théorème de Libre Arbitre Conway-Kochen (notebook Lean-13 + KochenSpecker.lean) - **FAIT (PR #2026)**
 - **#1646** : Tribute Grothendieck (notebook GROTH-02, parallele structurel)
 ",,,,,,,,6e18c3b5f84c3c4b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean.ipynb,section-12-conclusion,markdown,fr,a91483c12ad690b2,"## 8. Conclusion
+MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb,section-12-conclusion,markdown,fr,bbdb31041dd864a8,"## 8. Conclusion
 
 Ce notebook clot la **Phase 0** de l'Epic #1647 et accompagne les phases 1+5 mergees (`Life.lean` + `Spaceships.lean` + `Oscillators.lean`). Resume de la livraison :
 
 | Élément | Statut | Detail |
 |---------|--------|--------|
-| Notebook `GOL-01-Regles-Vie-Lean.ipynb` | LIVRE | demo Python, statistiques Lean, feuille de route |
+| Notebook `GOL-01-Regles-Vie-Lean-Python.ipynb` | LIVRE | demo Python, statistiques Lean, feuille de route |
 | Module `Conway/Life.lean` | LIVRE | théorèmes prouves, sans sorry |
 | Module `Conway/Life/Spaceships.lean` | LIVRE (PR #1975) | théorèmes (LWSS/MWSS/HWSS), sans sorry |
 | Module `Conway/Life/Oscillators.lean` | LIVRE (PR #1975) | théorèmes (still-lifes + pulsar + pentadecathlon), sans sorry |
@@ -13104,10 +13104,10 @@ Ce notebook a raconte une montee en puissance : une cellule qui se reflete (OTCA
 
 ***
 
-**Navigation** : [<< GROTH-02 Tribute](../Grothendieck/GROTH-02-Tribut-Python.ipynb) | [Index](../README.md) | [GOL-02 Compagnon Golly >>](GOL-02-Golly.ipynb)",,,,,,,,a91483c12ad690b2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-02-Golly.ipynb,md1,markdown,fr,501daf866827a081,"# GOL-02 - Conway Game of Life : les 3 piliers, en images (Golly HashLife présenté, non exécuté)
+**Navigation** : [<< GROTH-02 Tribute](../Grothendieck/GROTH-02-Tribut-Python.ipynb) | [Index](../README.md) | [GOL-02 Compagnon Golly >>](GOL-02-Golly.ipynb)",,,,,,,,bbdb31041dd864a8,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-02-Golly.ipynb,md1,markdown,fr,960df7a9874aeac5,"# GOL-02 - Conway Game of Life : les 3 piliers, en images (Golly HashLife présenté, non exécuté)
 
-**Navigation** : [<< GOL-01 : Hommage Conway (Lean)](GOL-01-Regles-Vie-Lean.ipynb) | [Index](../README.md) | [GOL-03 GOL natif >>](GOL-03-Vie-Native.ipynb)
+**Navigation** : [<< GOL-01 : Hommage Conway (Lean)](GOL-01-Regles-Vie-Lean-Python.ipynb) | [Index](../README.md) | [GOL-03 GOL natif >>](GOL-03-Vie-Native.ipynb)
 
 ### Objectifs d'apprentissage
 
@@ -13119,11 +13119,11 @@ A la fin de ce notebook, vous saurez :
 
 ### Prerequis
 - Python 3.10+ (numpy, scipy, matplotlib)
-- Notebook compagnon : [GOL-01 - Hommage Conway (Lean)](GOL-01-Regles-Vie-Lean.ipynb) pour les preuves formelles
+- Notebook compagnon : [GOL-01 - Hommage Conway (Lean)](GOL-01-Regles-Vie-Lean-Python.ipynb) pour les preuves formelles
 
 ### Duree estimee : 60 minutes
 
-Ce notebook est le **compagnon visuel** de [`GOL-01-Regles-Vie-Lean.ipynb`](GOL-01-Regles-Vie-Lean.ipynb) (le tribut ""GOL-01"").
+Ce notebook est le **compagnon visuel** de [`GOL-01-Regles-Vie-Lean-Python.ipynb`](GOL-01-Regles-Vie-Lean-Python.ipynb) (le tribut ""GOL-01"").
 Le notebook Lean ancre les **trois piliers** du Game of Life de Conway sur de vraies preuves Lean
 (`otca_self_emulates`, `spartan_adder_correct`, `gemini_replicates`). Ici, on rend ces trois prouesses
 **tangibles** avec des animations Python et des images des temoins reels de la communaute.
@@ -13150,7 +13150,7 @@ Faire tourner ces patterns demande un moteur **Hashlife** (Golly, `python-lifeli
 - On affiche des **images statiques** des temoins **reels** (parses depuis le cache RLE), sous-echantillonnees si besoin.
 - Le ""chemin de production propre"" (Golly / lifelib / Hashlife) est decrit en prose comme feuille de route, mais **non execute**.
 
-> Aucune dépendance a `lifelib` ou Golly n'est requise pour executer ce notebook : `numpy` / `scipy` / `matplotlib` suffisent.",,,,,,,,501daf866827a081,,,,,,,,,,,,,,,
+> Aucune dépendance a `lifelib` ou Golly n'est requise pour executer ce notebook : `numpy` / `scipy` / `matplotlib` suffisent.",,,,,,,,960df7a9874aeac5,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-02-Golly.ipynb,md2,markdown,fr,e0d8950c0adac686,"## Boite a outils
 
 On force le backend `Agg` (rendu hors-ecran, compatible Papermill), on définit la règle B3/S23 via
@@ -14111,7 +14111,7 @@ def population_canon(N=180):
 
 print(""Exercice a completer : implementer population_canon()."")
 _ = population_canon()",,,,,,,,3d11fdeddcfe2b3a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-02-Golly.ipynb,md26,markdown,fr,60736a82f787c418,"## Conclusion
+MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-02-Golly.ipynb,md26,markdown,fr,8c32f38cb3bbcfdf,"## Conclusion
 
 Ce compagnon visuel a montre, en animations et en images, les trois piliers que le notebook GOL-01 prouve
 formellement :
@@ -14131,25 +14131,25 @@ a ces simulations sans installation, avec une bibliotheque de patterns integree 
 et des règles alternatives comme HighLife.
 
 **Pour aller plus loin** :
-- [GOL-01 - Hommage Conway (preuves Lean)](GOL-01-Regles-Vie-Lean.ipynb)
+- [GOL-01 - Hommage Conway (preuves Lean)](GOL-01-Regles-Vie-Lean-Python.ipynb)
 - [LifeWiki](https://conwaylife.com/wiki/) - le catalogue communautaire (OTCA, Gemini, machines de Turing)
 - [Golly WebApp](https://golly.sourceforge.io/webapp/golly.html) - le simulateur HashLife en ligne
-- [Golly](https://golly.sourceforge.io) - l'editeur/simulateur Hashlife de reference (installation locale)",,,,,,,,60736a82f787c418,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-03-Vie-Native.ipynb,1988f17d,markdown,fr,19d3351aee3cd313,"# GOL-03 : Game of Life sur kernel Lean natif
+- [Golly](https://golly.sourceforge.io) - l'editeur/simulateur Hashlife de reference (installation locale)",,,,,,,,8c32f38cb3bbcfdf,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-03-Vie-Native.ipynb,1988f17d,markdown,fr,2a9f084221518ec2,"# GOL-03 : Game of Life sur kernel Lean natif
 
 **Navigation** : [<< GOL-02 Compagnon Golly](GOL-02-Golly.ipynb) | [Index](../README.md) | [GOL-04 Canons >>](GOL-04-Canons.ipynb)
 
 **Kernel** : **Lean 4 (WSL) natif** — chaque cellule de code est du Lean 4 exécuté directement, sans intermédiaire Python.
 
-> Ce notebook complète [GOL-01](GOL-01-Regles-Vie-Lean.ipynb) qui présente le *récit* et les *illustrations* du Game of Life via un kernel Python. Ici, à l'inverse, **l'étudiant vit Lean comme un REPL interactif** : on définit la grille, la règle B3/S23, le moteur d'évolution, puis on démontre et certifie de petits faits — le tout dans des cellules Lean évaluées en place.
-",,,,,,,,19d3351aee3cd313,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-03-Vie-Native.ipynb,fb71cd06,markdown,fr,944ae370cafdc734,"## 1. Pourquoi un kernel Lean natif ?
+> Ce notebook complète [GOL-01](GOL-01-Regles-Vie-Lean-Python.ipynb) qui présente le *récit* et les *illustrations* du Game of Life via un kernel Python. Ici, à l'inverse, **l'étudiant vit Lean comme un REPL interactif** : on définit la grille, la règle B3/S23, le moteur d'évolution, puis on démontre et certifie de petits faits — le tout dans des cellules Lean évaluées en place.
+",,,,,,,,2a9f084221518ec2,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-03-Vie-Native.ipynb,fb71cd06,markdown,fr,209a066520a10d88,"## 1. Pourquoi un kernel Lean natif ?
 
-Le sous-titre de la série Conway est *« source de vérité formelle »*. Pourtant, jusqu'ici, le formalisme Lean était **encapsulé derrière des appels Python** (`run_lake`, `run_lean_snippet`) dans [GOL-01](GOL-01-Regles-Vie-Lean.ipynb). L'étudiant n'interagissait jamais avec Lean directement.
+Le sous-titre de la série Conway est *« source de vérité formelle »*. Pourtant, jusqu'ici, le formalisme Lean était **encapsulé derrière des appels Python** (`run_lake`, `run_lean_snippet`) dans [GOL-01](GOL-01-Regles-Vie-Lean-Python.ipynb). L'étudiant n'interagissait jamais avec Lean directement.
 
 Ce notebook corrige cette incohérence : on utilise le **kernel `lean4-wsl`**, qui exécute chaque cellule comme une commande Lean 4 dans un REPL. C'est la même expérience que les notebooks [GameTheory-2b](../../../GameTheory/GameTheory-02b-Lean-Definitions-Lean.ipynb), `4b`, `8b`, `15b`.
 
-**Vérifions que le kernel répond** (deux diagnostics standard) :",,,,,,,,944ae370cafdc734,,,,,,,,,,,,,,,
+**Vérifions que le kernel répond** (deux diagnostics standard) :",,,,,,,,209a066520a10d88,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-03-Vie-Native.ipynb,d8ffde6f,code,fr,febcfca6d67429df,"#eval 2 + 2
 #check Nat
 ",,,,,,,,febcfca6d67429df,,,,,,,,,,,,,,,
@@ -14343,15 +14343,15 @@ def myOscillator : Grid := [(0, 0)]
 
 #eval sameSet (evolve myOscillator 2) myOscillator
 ",,,,,,,,889de86f82411f96,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-03-Vie-Native.ipynb,c19508c6,markdown,fr,46ec88ee070336de,"
+MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-03-Vie-Native.ipynb,c19508c6,markdown,fr,b3f784de8bb6d906,"
 ## Conclusion
 
 Sur le kernel Lean natif, l'étudiant a : (1) **défini** le Game of Life (grille, voisinage, règle B3/S23, moteur `step`/`evolve`) en pur Lean 4 ; (2) **observé** les motifs canoniques (bloc, clignoteur, planeur) via `#eval` ; (3) **certifié** des faits locaux par `decide`/`native_decide` sans axiome `sorry`.
 
-Pour la formalisation complète (Hashlife, macro-cellules, universalité), voir le projet [`conway_lean/`](https://github.com/jsboige/CoursIA) et le notebook compagnon [GOL-01](GOL-01-Regles-Vie-Lean.ipynb). La frontière du prouvé y est assumée : des lemmes de `HashlifeCorrectness` restent admis, et font l'objet d'un travail de preuve en cours.
+Pour la formalisation complète (Hashlife, macro-cellules, universalité), voir le projet [`conway_lean/`](https://github.com/jsboige/CoursIA) et le notebook compagnon [GOL-01](GOL-01-Regles-Vie-Lean-Python.ipynb). La frontière du prouvé y est assumée : des lemmes de `HashlifeCorrectness` restent admis, et font l'objet d'un travail de preuve en cours.
 
 **Suite logique** : [Lean-13 Kochen-Specker](../Lean-13-Kochen-Specker.ipynb) — un autre résultat de Conway (le théorème du libre arbitre), cette fois-ci **entièrement prouvé** (sans `sorry`).
-",,,,,,,,46ec88ee070336de,,,,,,,,,,,,,,,
+",,,,,,,,b3f784de8bb6d906,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-16b-Conway-FRACTRAN-Lean-Native.ipynb,d36c7de9,markdown,fr,c908dc09bc23d75e,"# Lean-16b : FRACTRAN, la machine universelle de Conway, sur kernel Lean natif
 
 **Navigation** : [<< GOL-03 GOL natif](JeuDeLaVie/GOL-03-Vie-Native.ipynb) | [Index](README.md) | [compagnon Python : GOL-10 FRACTRAN](JeuDeLaVie/GOL-10-Fractran.ipynb) | [Lean-13e Libre arbitre >>](Lean-13e-Conway-Theoreme-Libre-Arbitre-Lean-Python.ipynb)
@@ -14533,7 +14533,7 @@ FRACTRAN et le Game of Life ([GOL-03](JeuDeLaVie/GOL-03-Vie-Native.ipynb)) illus
 
 **Suite logique** : [Lean-13e Libre Arbitre](Lean-13e-Conway-Theoreme-Libre-Arbitre-Lean-Python.ipynb) — le théorème du libre arbitre de Conway-Kochen, entièrement prouvé (0 sorry).
 ",,,,,,,,bf58c82320e4fbd6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-13e-Conway-Theoreme-Libre-Arbitre-Lean-Python.ipynb,48e8b04b,markdown,fr,4fa91557340891fc,"# Lean-13e : Le Théorème du Libre Arbitre (Conway-Kochen)
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-13e-Conway-Theoreme-Libre-Arbitre-Lean-Python.ipynb,48e8b04b,markdown,fr,23aafce147f6762e,"# Lean-13e : Le Théorème du Libre Arbitre (Conway-Kochen)
 
 **Navigation** : [<< Lean-16b FRACTRAN](Lean-16b-Conway-FRACTRAN-Lean-Native.ipynb) | [Index](README.md) | [Lean-13f Correlation Bell du vide >>](Lean-13f-Correlation-Bell-Vide-Lean-Python.ipynb)
 
@@ -14561,7 +14561,7 @@ moderne. Son enonce, volontairement provocateur :
 
 Ce notebook est le **troisieme volet** de l'hommage a Conway dans cette serie (après
 [Lean-16](Lean-16-Conway-Homme-et-Oeuvre-Lean-Python.ipynb), l'homme et l'oeuvre, et
-[GOL-01](JeuDeLaVie/GOL-01-Regles-Vie-Lean.ipynb), le Game of Life). La ou
+[GOL-01](JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb), le Game of Life). La ou
 [Lean-13](Lean-13-Kochen-Specker.ipynb) etablit le **noyau combinatoire** (le théorème de
 Kochen-Specker, table Cabello a 18 vecteurs), ce notebook se concentre **en profondeur** sur le
 théorème de libre arbitre lui-même :
@@ -14578,7 +14578,7 @@ théorème de libre arbitre lui-même :
 - Notions d'algebre linéaire (bases orthogonales) et de mecanique quantique élémentaire (spin, intrication)
 - Notebooks Lean-1 a Lean-7 pour les aspects formels
 
-### Duree estimée : 60 minutes",,,,,,,,4fa91557340891fc,,,,,,,,,,,,,,,
+### Duree estimée : 60 minutes",,,,,,,,23aafce147f6762e,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-13e-Conway-Theoreme-Libre-Arbitre-Lean-Python.ipynb,2a96b075,markdown,fr,ef62010a078a70c0,"## Plan
 
 1. [Du théorème de Kochen-Specker au libre arbitre](#1)
@@ -15221,7 +15221,7 @@ print(""Réponses respectant SPIN :"", nb_valides)                         # 0 (
 # - C'est le théorème de Kochen-Specker. La parité l'explique : 9 est impair, 2 × (nombre de 1) est pair.
 # - Avec TWIN (Alice et Bob ont la même réponse), le déterminisme est donc impossible.
 ",,,,,,,,f4b8a8a61b9d69a0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-13e-Conway-Theoreme-Libre-Arbitre-Lean-Python.ipynb,ff3a8ee8,markdown,fr,f5620efa74ade237,"## Resume
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-13e-Conway-Theoreme-Libre-Arbitre-Lean-Python.ipynb,ff3a8ee8,markdown,fr,f1cbb2e001a7739e,"## Resume
 
 ### Concepts cles
 
@@ -15260,12 +15260,12 @@ libre arbitre humain ou la conscience.
 ### Liens
 
 - [Lean-13 Kochen-Specker](Lean-13-Kochen-Specker.ipynb) : le noyau combinatoire (table Cabello, argument de parite)
-- [GOL-01 Conway Tribute](JeuDeLaVie/GOL-01-Regles-Vie-Lean.ipynb) : le Game of Life formel
+- [GOL-01 Conway Tribute](JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb) : le Game of Life formel
 - [Lean-16 Conway, l'homme et l'oeuvre](Lean-16-Conway-Homme-et-Oeuvre-Lean-Python.ipynb) : biographie et panorama
 
 ***
 
-**Navigation** : [<< Lean-16b FRACTRAN](Lean-16b-Conway-FRACTRAN-Lean-Native.ipynb) | [Index](README.md) | [Lean-13f Correlation Bell du vide >>](Lean-13f-Correlation-Bell-Vide-Lean-Python.ipynb)",,,,,,,,f5620efa74ade237,,,,,,,,,,,,,,,
+**Navigation** : [<< Lean-16b FRACTRAN](Lean-16b-Conway-FRACTRAN-Lean-Native.ipynb) | [Index](README.md) | [Lean-13f Correlation Bell du vide >>](Lean-13f-Correlation-Bell-Vide-Lean-Python.ipynb)",,,,,,,,f1cbb2e001a7739e,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-13e-Conway-Theoreme-Libre-Arbitre-Lean-Python.ipynb,chsh-md-intro,markdown,fr,c8b56ba9e7b65a89,"<a id=""6""></a>
 ## 6. La Non-Localite Quantitative : la Frontiere CHSH
 
@@ -20452,7 +20452,7 @@ theorem rw_at (a b : Nat) (h : a + 0 = b) : a = b := by
 theorem rw_at_star (a b c : Nat) (h1 : a = b) (h2 : a + c = 10) : b + c = 10 := by
   rw [h1] at *    -- Remplace a par b dans h2 et le but
   exact h2",,,,,,,,03ec722b015ae16a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-05-Tactics-Lean.ipynb,589d7c21,markdown,fr,034ffcf9652daacf,"## 6. Simplification avec `simp`
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-05-Tactics-Lean.ipynb,589d7c21,markdown,fr,93acf8b45e0fcec4,"## 6. Simplification avec `simp`
 
 ### 6.1 Utilisation de base
 
@@ -20462,7 +20462,7 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-05-Tactics-Lean.ipynb,589d7c21,markdown,f
 
 **`simp` vs `rw`.** `rw` est chirurgicale et lisible — chaque étape est visible dans le `⊢` ; `simp` est globale et aveugle — on ne voit que le résultat. Rele pratique : `rw` quand la preuve doit *montrer* les étapes, `simp` quand il s'agit de *deblayer* un but encombre avant la tactique decisive. Dans `simp_list`, la liste `[1, 2] ++ [3]` se reduit et se compare par reflexivite, encore un coup de `simp`.
 
-**Lire la sortie.** Quand `simp` declare `no progress`, aucun but n'a change : rien n'etait simplifiable, il faut une autre tactique. La combinaison `simp` puis cloture est la signature des preuves courtes : un `simp` suffit souvent a ramener un but encombre a une trivialite — on la retrouve dans les notebooks appliques comme `JeuDeLaVie/GOL-01-Regles-Vie-Lean`, ou les propriétés booleennes des cellules se reglent d'un trait.",,,,,,,,034ffcf9652daacf,,,,,,,,,,,,,,,
+**Lire la sortie.** Quand `simp` declare `no progress`, aucun but n'a change : rien n'etait simplifiable, il faut une autre tactique. La combinaison `simp` puis cloture est la signature des preuves courtes : un `simp` suffit souvent a ramener un but encombre a une trivialite — on la retrouve dans les notebooks appliques comme `JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python`, ou les propriétés booleennes des cellules se reglent d'un trait.",,,,,,,,93acf8b45e0fcec4,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-05-Tactics-Lean.ipynb,1c8cf1a6,code,fr,ecb39e8f343dc910,"-- simp simplifie automatiquement
 theorem simp_example (n : Nat) : n + 0 = n := by
   simp   -- Connait n + 0 = n
@@ -31646,7 +31646,7 @@ L'Epic Terry Tao 2026 est complète au sens de notre serie : on a digeste les **
 - PR #10761 (Phase 1 Sendov corps, MERGEABLE).
 - Carnet courant (Phase 2 Analysis, ANALYSE-02).
 - Lean-12 Sensitivity (Huang), Lean-13 Kochen-Specker, Lean-15b Grothendieck, Lean-17 Knots, A* Optimalite (Search-03e), ANALYSE-01 Sendov.",,,,,,,,32f8550a6b55a3fa,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.ipynb,cbd23bde,markdown,fr,e4e4eee03c2349f5,"# GALOIS-01 : Le problème inverse de Galois — M₂₃ refermé le 9 août 2026
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb,cbd23bde,markdown,fr,e4e4eee03c2349f5,"# GALOIS-01 : Le problème inverse de Galois — M₂₃ refermé le 9 août 2026
 
 **Série** : SymbolicAI / Lean — Théorie des groupes sporadiques et problème inverse de Galois
 
@@ -31670,7 +31670,7 @@ La confusion entre ces deux énoncés serait la même que celle entre « ce grou
 et « ce groupe apparaît comme groupe de symétries d'une équation polynomiale à coefficients rationnels ».
 Le premier est un fait de théorie des groupes finis ; le second est un fait de théorie des nombres
 algébriques — et il a résisté quarante ans de plus.",,,,,,,,e4e4eee03c2349f5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.ipynb,b2927c0b,markdown,fr,20d8590e2dc77b9c,"## 1. L'histoire : de Hilbert au 9 août 2026
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb,b2927c0b,markdown,fr,20d8590e2dc77b9c,"## 1. L'histoire : de Hilbert au 9 août 2026
 
 Le **problème inverse de Galois**, posé dans l'ère Hilbert (1890s), demande : *tout groupe fini
 est-il le groupe de Galois d'une extension de ℚ ?* Hilbert lui-même contribue l'irréductibilité
@@ -31694,7 +31694,7 @@ sporadiques est complet.
 M₂₃ lui-même naît plus tôt : c'est le **groupe d'automorphismes du système de Steiner
 S(4,7,23)** — le **design de Witt** — découvert par Ernst Witt (1938) via la construction
 de Leech. C'est par ce système combinatoire que la preuve Lean ci-dessous l'attrape.",,,,,,,,20d8590e2dc77b9c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.ipynb,5ac94148,markdown,fr,a356c652bf47a1e2,"## 2. Attributions — qui a prouvé quoi, et sous quelle licence
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb,5ac94148,markdown,fr,a356c652bf47a1e2,"## 2. Attributions — qui a prouvé quoi, et sous quelle licence
 
 Ce notebook assemble trois couches de travail, chacune crédité à sa source, et un témoin croisé externe (annexes C-D) :
 
@@ -31709,7 +31709,7 @@ Ce notebook assemble trois couches de travail, chacune crédité à sa source, e
 aucun `axiom` déclaré — la preuve repose uniquement sur les axiomes standard de Mathlib
 (`propext`, `Classical.choice`, `Quot.sound`). L'en-tête amont mentionne une assistance
 « Claude Code (Fable 5, 1M context) » dans le développement — conservée telle quelle.",,,,,,,,a356c652bf47a1e2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.ipynb,21fed7ef,code,fr,d27f545f0af4e509,"import sys, re, time
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb,21fed7ef,code,fr,d27f545f0af4e509,"import sys, re, time
 from pathlib import Path
 
 # Pattern de la serie : utilitaires Lean cross-plateforme (Epic #2314)
@@ -31739,14 +31739,14 @@ print('  sorry en position de preuve :', n_sorry_term,
 print('  native_decide :', len(re.findall('native_decide', code_only)), '; axiom declares :', len(re.findall('^axiom [A-Za-z]', code_only, re.M)))
 print(""En-tete licence  :"", src.splitlines()[1][:75])
 ",,,,,,,,d27f545f0af4e509,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.ipynb,6f81858e,markdown,fr,b40fe600819f677d,"### Interprétation
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb,6f81858e,markdown,fr,b40fe600819f677d,"### Interprétation
 
 Le lake `galois_lean` (toolchain v4.33.0, Mathlib épinglé) porte la preuve amont **vendored** :
 le fichier `M23Lean4Web.lean` contient toute la couche M₂₂ dont dépend M₂₃,
 la construction de M₂₃ comme sous-groupe de Perm(23), sa cardinalité et sa simplicité.
 Le compteur d'import confirme la politique d'axiomes annoncée : aucune
 preuve trouée, aucune décision déléguée au noyau natif sans preuve.",,,,,,,,b40fe600819f677d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.ipynb,62d7b786,markdown,fr,302e12cf8506ef3c,"## 3. M₂₃ exécuté — le groupe prouvé à l'écran
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb,62d7b786,markdown,fr,302e12cf8506ef3c,"## 3. M₂₃ exécuté — le groupe prouvé à l'écran
 
 L'énoncé 1 n'est pas raconté : il est **exécuté**. La cellule suivante fait trois choses :
 
@@ -31755,7 +31755,7 @@ L'énoncé 1 n'est pas raconté : il est **exécuté**. La cellule suivante fait
 3. `#print axioms` — la liste exhaustive des axiomes sur lesquels repose la preuve.
    C'est l'audit d'intégrité : **tout ce qui n'est pas dans la liste blanche standard
    (`propext`, `Classical.choice`, `Quot.sound`) viderait le théorème** (règle §B du dépôt).",,,,,,,,302e12cf8506ef3c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.ipynb,a7ca4c6a,code,fr,b803b16e82cf3250,"import time
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb,a7ca4c6a,code,fr,b803b16e82cf3250,"import time
 t0 = time.time()
 rc_build, out_build, err_build = run_lake(GALOIS_WSL, 'build', timeout=1200)
 combined = (out_build or '') + (err_build or '')
@@ -31763,7 +31763,7 @@ tail = combined.strip().splitlines()[-4:] if combined.strip() else ['(aucune sor
 print(f""lake build rc={rc_build}"")
 print('\n'.join(tail))
 print(f""[lake build en {time.time()-t0:.1f}s]"")",,,,,,,,b803b16e82cf3250,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.ipynb,e08f55f6,code,fr,6254fb48d57f8e92,"snippet = """"""
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb,e08f55f6,code,fr,6254fb48d57f8e92,"snippet = """"""
 import Galois.M23Lean4Web
 
 -- Les deux theoremes, enonces par Lean lui-meme
@@ -31785,7 +31785,7 @@ t0 = time.time()
 out = run_lean_snippet(GALOIS_WSL, snippet, timeout=900, snippet_id='m23_thms')
 print(out)
 print(f""[lean: {time.time()-t0:.1f}s]"")",,,,,,,,6254fb48d57f8e92,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.ipynb,1374a2ba,markdown,fr,7a1dc4f1be105895,"### Interprétation
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb,1374a2ba,markdown,fr,7a1dc4f1be105895,"### Interprétation
 
 - **`Sporadic.card_M23 : Nat.card M23 = 10200960`** — l'ordre du groupe, calculé par une
   **chaîne de stabilisateurs Schreier–Sims matérialisée** dans la preuve : c'est du comptage
@@ -31800,7 +31800,7 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.i
   du design de Witt S(4,7,23), et le fait que la liste en contient exactement 253.
   `PreservesHeptads` définit le sous-groupe de Perm(23) qui préserve le système — c'est la
   **définition combinatoire de M₂₃** — avec sa structure de groupe (`one`, `mul`).",,,,,,,,7a1dc4f1be105895,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.ipynb,6bdfa409,markdown,fr,2a7386c7e472017e,"## 4. Le design de Witt S(4,7,23) — l'objet combinatoire
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb,6bdfa409,markdown,fr,2a7386c7e472017e,"## 4. Le design de Witt S(4,7,23) — l'objet combinatoire
 
 M₂₃ se définit comme groupe d'automorphismes du **système de Steiner S(4,7,23)** : 23 points,
 des blocs de 7 points (les **heptades**), tels que **tout sous-ensemble de 4 points est contenu
@@ -31809,7 +31809,7 @@ C(23,4)/C(7,4) = 8855/35 = **253** — exactement ce que `heptadList_length` én
 
 Extrayons les 253 heptades du fichier Lean et vérifions la propriété définaire **indépendamment**
 (en Python, sans Lean) — deux sources de vérité qui se recoupent.",,,,,,,,2a7386c7e472017e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.ipynb,2e4ecf38,code,fr,24b14acc7157c726,"import itertools
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb,2e4ecf38,code,fr,24b14acc7157c726,"import itertools
 
 # Extraction des heptades depuis la source Lean (notation zero-based {a, b, ..., f, g})
 blocks_src = re.findall(r'\{(\d+(?:,\s*\d+){6})\}', src)
@@ -31831,7 +31831,7 @@ print(f""\n253 attendu (heptadList_length) <-> {n_heptads} extraits : ""
 print(f""Arithmetique du design : C(23,4)/C(7,4) = {len(list(itertools.combinations(range(23),4)))}""
       f""//{len(list(itertools.combinations(range(7),4)))} = ""
       f""{len(list(itertools.combinations(range(23),4)))//len(list(itertools.combinations(range(7),4)))}"")",,,,,,,,24b14acc7157c726,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.ipynb,e51728d5,code,fr,0cd2877c076745ff,"# Propriete definatoire (verification partielle, sous-ensemble des 4-subsets)
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb,e51728d5,code,fr,0cd2877c076745ff,"# Propriete definatoire (verification partielle, sous-ensemble des 4-subsets)
 # La verification COMPLETE (8855 quadruplets) est l'Exercice 2.
 heptad_sets = [frozenset(h) for h in heptads_uniq]
 quads = list(itertools.combinations(range(23), 4))
@@ -31847,7 +31847,7 @@ for q in sample_quads:
         print(f""  ANOMALIE : {q} contenu dans {containing} heptades"")
 print(f""Echantillon de 200 quadruplets : {200 - bad}/200 dans exactement 1 heptade""
       + ("" -- PROPRIETE S(4,7,23) VERIFIEE SUR L'ECHANTILLON"" if bad == 0 else "" -- DEFAUT""))",,,,,,,,0cd2877c076745ff,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.ipynb,dd8f4507,markdown,fr,35383936afa54507,"### Interprétation
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb,dd8f4507,markdown,fr,35383936afa54507,"### Interprétation
 
 - L'extraction rend **253 heptades distinctes**, chacune de taille 7 sur les points {0..22} —
   concordant avec `heptadList_length` prouvé en Lean.
@@ -31859,7 +31859,7 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.i
   `blockMap` en est l'action sur les blocs. La théorie des groupes finis rencontre la
   combinatoire des designs : c'est par ce chemin que Witt a construit M₂₃ en 1938, bien avant
   l'ordinateur.",,,,,,,,35383936afa54507,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.ipynb,0971b5e7,markdown,fr,45c6a06f675f59ba,"## 5. La réalisation galoisienne — citée, pas formalisée
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb,0971b5e7,markdown,fr,45c6a06f675f59ba,"## 5. La réalisation galoisienne — citée, pas formalisée
 
 L'énoncé 2 (M₂₃ groupe de Galois sur ℚ) repose sur une chaîne théorique que ce dépôt **ne
 formalise pas**. Elle est citée ici pour être honnête sur la frontière entre prouvé et rapporté :
@@ -31880,7 +31880,7 @@ cohomologie — mais **pas** le π₁ étale ni l'existence de Riemann. La phras
 noir sur blanc : **« M₂₃ est un groupe de Galois sur ℚ » n'est PAS formalisé dans ce dépôt** —
 il est prouvé dans le préprint, et vérifié computationnellement ci-dessous au niveau du
 polynôme, pas au niveau du groupe de Galois.",,,,,,,,45c6a06f675f59ba,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.ipynb,57ef6cf8,code,fr,8ab48d9bf179842f,"# Le socle grothendieckien du depot : ce qui existe deja cote formel
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb,57ef6cf8,code,fr,8ab48d9bf179842f,"# Le socle grothendieckien du depot : ce qui existe deja cote formel
 # (modules reels : la convention i18n #4980 adjoint un sibling _en a chaque
 #  module - exclu du denombrement pour que le compte reste celui des modules)
 gro = find_lean_project('grothendieck_lean')
@@ -31891,7 +31891,7 @@ for m in gro_modules[:14]:
 print(""  ..."" if len(gro_modules) > 14 else """")
 print(""\nChainon MANQUANT pour l'enonce 2 : pi1 etale / existence de Riemann -> non formalise"")
 ",,,,,,,,8ab48d9bf179842f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.ipynb,e1cbf1d6,markdown,fr,4fb737190eeeceed,"## 6. Le polynôme f₁ — manipulé pour de vrai
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb,e1cbf1d6,markdown,fr,4fb737190eeeceed,"## 6. Le polynôme f₁ — manipulé pour de vrai
 
 Le préprint produit un polynôme **explicite** de degré 23 à coefficients entiers dont le corps
 de décomposition sur ℚ a pour groupe de Galois M₂₃. Le dépôt compagnon
@@ -31903,7 +31903,7 @@ au total, 14 chiffres pour le plus grand, contenu 1, et `f1(3) mod (2^61−1) = 
 **Nous chargeons les coefficients ci-dessous et recalculons l'empreinte de toutes pièces.**
 C'est la vérification d'intégrité de la transcription : une seule erreur de chiffre casse
 l'empreinte.",,,,,,,,4fb737190eeeceed,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.ipynb,0d5598ec,code,fr,3b23c70058840807,"# Coefficients de f1, transcrits de polynomial_f1.gp (shaowuz/m23isgalois)
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb,0d5598ec,code,fr,3b23c70058840807,"# Coefficients de f1, transcrits de polynomial_f1.gp (shaowuz/m23isgalois)
 # coeff_f1[i] = coefficient de x^i ; l'entree x^22 est absente du fichier (coefficient 0)
 coeff_f1 = [
     -3150159884154, 19169943578802, -46185312415788, 53599151839311,
@@ -31928,7 +31928,7 @@ expected    = [23, 23, 219, 14, 1, 92254275456192]  # f1_expect de polynomial_f1
 print(""empreinte calculee :"", fingerprint)
 print(""empreinte attendue :"", expected)
 print(""TRANSCRIPTION INTEGRE"" if fingerprint == expected else ""ECART -- retranscrire !"")",,,,,,,,3b23c70058840807,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.ipynb,63f67d15,code,fr,38bd8219045e21c7,"from sympy import Poly, symbols, factor_list, discriminant, GF
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb,63f67d15,code,fr,38bd8219045e21c7,"from sympy import Poly, symbols, factor_list, discriminant, GF
 x = symbols('x')
 f1 = sum(c * x**i for i, c in enumerate(coeff_f1))
 poly = Poly(f1, x)
@@ -31944,7 +31944,7 @@ print(f""factorisation sur Q    : {n_factors} facteur(s) -> ""
 disc = discriminant(f1, x)
 print(f""discriminant           : {len(str(abs(disc)))} chiffres, signe {'+' if disc > 0 else '-'}"")
 print(f""  (non nul -> f1 separable : 23 racines complexes distinctes)"")",,,,,,,,38bd8219045e21c7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.ipynb,cad28d50,code,fr,21830481ab13921b,"# 4. Factorisations modulo quelques premiers -- les cycles de Frobenius
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb,cad28d50,code,fr,21830481ab13921b,"# 4. Factorisations modulo quelques premiers -- les cycles de Frobenius
 # factor_list(modulus=...) declenche en interne (sympy >= 1.13) une comparaison
 # d'entiers modulaires depreciee ; le warning associe imprime le chemin
 # site-packages de la machine d'execution. On le filtre : la comparaison vit
@@ -31958,7 +31958,7 @@ for p in (2, 3, 5, 7, 11):
     flp = factor_list(f1, modulus=p)
     degs = sorted(int(Poly(g, x, domain=GF(p)).degree()) * int(m) for g, m in flp[1])
     print(f""{p:>4} | {str(degs):<28} | {sum(degs)}"")",,,,,,,,21830481ab13921b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.ipynb,4c33fd85,markdown,fr,5c9b423a56c42c0c,"### Interprétation
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb,4c33fd85,markdown,fr,5c9b423a56c42c0c,"### Interprétation
 
 - **Irréductible sur ℚ** : f₁ n'a aucun facteur rationnel — le corps ℚ(α) engendré par une
   racine est de degré 23, et le groupe de Galois (du corps de décomposition) agit
@@ -31975,8 +31975,8 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.i
   `GaloisGroup` + `GaloisProof` certifiant) et n'est **pas reproduite ici**. Notre chaîne
   sympy établit : degré 23 ✓, irréductible ✓, séparable ✓, Frobenius pairs ✓ — le socle
   computationnel, pas le théorème.",,,,,,,,5c9b423a56c42c0c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.ipynb,f6e7da43,markdown,fr,2edb7813f4129e60,## 7. Exercices,,,,,,,,2edb7813f4129e60,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.ipynb,5abcf042,code,fr,0cf28ef1a3befec7,"# EXERCICE 1 : l'arithmetique de l'ordre de M23.
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb,f6e7da43,markdown,fr,2edb7813f4129e60,## 7. Exercices,,,,,,,,2edb7813f4129e60,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb,5abcf042,code,fr,0cf28ef1a3befec7,"# EXERCICE 1 : l'arithmetique de l'ordre de M23.
 # Objectif : verifier la decomposition multiplicative 10200960 = 253 * 40320
 # et la factorisation premiere |M23| = 2^7 * 3^2 * 5 * 7 * 11 * 23, puis expliquer
 # pourquoi 253 et 40320 apparaissent chacun naturellement dans le design de Witt.
@@ -31988,7 +31988,7 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.i
 # Etape 3 : verifier |M23| / 23 == 443520 et chercher a quoi correspond ce nombre pour M22
 result = None  # TODO etudiant
 print(""Exercice 1 a completer : arithmetique de |M23|"")",,,,,,,,0cf28ef1a3befec7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.ipynb,b3127f64,code,fr,6156b39a2a928488,"# EXERCICE 2 : la propriete definatoire S(4,7,23) -- verification EXHAUSTIVE.
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb,b3127f64,code,fr,6156b39a2a928488,"# EXERCICE 2 : la propriete definatoire S(4,7,23) -- verification EXHAUSTIVE.
 # Objectif : verifier que CHACUN des C(23,4) = 8855 quadruplets de points est contenu
 # dans exactement une heptade (la section 4 ne l'a fait que sur un echantillon de 200).
 # Indice : construire un index heptade -> frozenset, puis pour chaque quadruplet
@@ -31998,7 +31998,7 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.i
 # Etape 3 : assert sur la totalite, et afficher le compte de quadruplets verifies
 result = None  # TODO etudiant
 print(""Exercice 2 a completer : verification exhaustive S(4,7,23)"")",,,,,,,,6156b39a2a928488,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.ipynb,c414bd6e,code,fr,26c72377e4600c02,"# EXERCICE 3 : le second polynome f2 du depot compagnon.
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb,c414bd6e,code,fr,26c72377e4600c02,"# EXERCICE 3 : le second polynome f2 du depot compagnon.
 # Objectif : recuperer polynomial_f2.gp depuis https://github.com/shaowuz/m23isgalois,
 # transcrire les coefficients de f2, puis reproduire sur f2 les memes verifications
 # que la section 6 (empreinte, degre, irreductibilite sur Q, discriminant, factorisation
@@ -32011,7 +32011,7 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.i
 # Etape 3 : degre / irreductibilite / discriminant / factorisation mod p, meme format
 result = None  # TODO etudiant
 print(""Exercice 3 a completer : empreinte et verifications de f2"")",,,,,,,,26c72377e4600c02,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.ipynb,23a28e3b,markdown,fr,e7d06c0ae14d708a,"## Conclusion
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb,23a28e3b,markdown,fr,e7d06c0ae14d708a,"## Conclusion
 
 | | Ce notebook a établi | Méthode | Statut |
 |---|---|---|---|
@@ -32873,15 +32873,15 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-26-Munkres-Tribute.ipynb,1753dad9,markdow
 *Série hommage James R. Munkres (1930-2026) : 1/3 l'algoriste · 2/3 le musicien · **3/3 le topologue
 (ce notebook)**. Sources : MIT Mathematics (2026-08-13), obituaires Boston Globe/Legacy et Douglass
 Funeral Home (Bedford, MA).*",,,,,,,,91f1f1e86adf86c5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean.ipynb,section-6-lean,markdown,fr,292e187eff5ce5dc,"## 6. La source de vérité : le port Lean 4
+MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb,section-6-lean,markdown,fr,292e187eff5ce5dc,"## 6. La source de vérité : le port Lean 4
 
 Tout ce que les sections précédentes ont *illustre* en Python vit formellement dans `conway_lean/Conway/Life.lean` et ses modules : la règle B3/S23 (`step`), les prédicats `isStillLife` / `isOscillator` / `isSpaceship` (tous `Bool`, pour `native_decide`), les patterns canoniques et leurs microproofs — block, blinker, glider, LWSS/MWSS/HWSS, pulsar, pentadecathlon — **tous prouvés, sans sorry**.
 
 Cette section interroge la source de vérité en direct : statistiques des modules (ci-dessous), `#eval` du zoo de patterns (6.1), le parseur RLE prouvé (6.2), puis `lake build` en section 7. Le détail de l'encodage — pourquoi `List (Int × Int)` plutôt que `Finset`, le step sur liste triée, les microproofs ligne à ligne — est en **Annexe D**.",,,,,,,,292e187eff5ce5dc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean.ipynb,annexes-header,markdown,fr,921899c9958a12d3,"## Annexes — approfondissements optionnels
+MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb,annexes-header,markdown,fr,921899c9958a12d3,"## Annexes — approfondissements optionnels
 
 La lecture simple s'arrête à la conclusion. Les annexes regroupent les approfondissements, sans aucune suppression de contenu : le rappel des noix Phase 1 (A), la logique constructive Spartan (B), l'intuition Hashlife (C), le port Lean en détail (D), la limite des string literals (E), le scaffold `Pillars.lean` (F) et la feuille de route de l'Epic #1647 (G). Chaque annexe est autonome et préserve l'intégralité du texte des sections d'origine.",,,,,,,,921899c9958a12d3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean.ipynb,annexe-f-header,markdown,fr,2b9bc03e6715bc33,"### Annexe F — Pillars.lean : le scaffold des témoins communautaires
+MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb,annexe-f-header,markdown,fr,2b9bc03e6715bc33,"### Annexe F — Pillars.lean : le scaffold des témoins communautaires
 
 La synthèse de la section 3 opposait les noms « prospectifs » du récit aux théorèmes réels de `Pillars.lean`. Cette annexe ouvre le vrai fichier : déclarations des 4 témoins, compte des `sorry` réels (regex du filtre CI, pas un grep nu), et statut exact du scaffold — ce qui est prouvé aujourd'hui, ce qui attend la mémoization Hashlife.",,,,,,,,2b9bc03e6715bc33,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-09-Perplexite-Structurelle-Hashlife.ipynb,95970cf5,markdown,fr,741c77c0aa70b45a,"# GOL-09 — Perplexité structurelle Hashlife : instrument, mesure et question de la complexité
@@ -35303,14 +35303,14 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-16b-Conway-FRACTRAN-Lean-Native.ipynb,e16
 
 Les deux `#print axioms` renvoient `'doubler_step_3' does not depend on any axioms` : zéro axiome, zéro `sorry`. Autrement dit, ces énoncés ne reposent que sur l'évaluation du noyau — la preuve `by decide` *est* un calcul vérifié terme à terme. C'est le même standard de transparence que pour le Game of Life (GOL-03, section 9) : le lecteur peut auditer ce qui est prouvé, et la section suivante dira honnêtement ce qui ne l'est **pas** — la Turing-complétude de FRACTRAN est un résultat mathématique classique, pas un théorème de ce notebook.",,,,,,,,d66f75e0c0edd10a,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-16b-Conway-FRACTRAN-Lean-Native.ipynb,e16-attendus,markdown,fr,26691664aa501b9a,"**Attendus et anti-pièges (exercices 1 à 3).** *Exercice 1* : le `#eval` doit renvoyer `[1, 3, 9, 27]` — la fraction unique est $3/1$, et le piège est d'écrire $(9, 3)$ : équivalente mathématiquement, elle donnerait le même résultat ici, mais la convention du générateur de nombres premiers de Conway (section 5) exige de raisonner en fractions *réduites*. *Exercice 2* : `doubler_step_5` par `decide` — si `decide` dépasse le budget, `native_decide` est l'aveu que l'évaluation littérale coûte, pas une tricherie. *Exercice 3* : `stepsToHalt halver 8 10` doit renvoyer `3` — piège du décompte : `8 → 4 → 2 → 1` comporte trois *transitions*, mais si vous comptez les éléments de la trajectoire `[8, 4, 2, 1]` vous obtiendrez 4 ; récursivez sur le carburant en décrémentant à chaque `some`, et testez aussi `stepsToHalt doubler 1 10` : attendu `10` (le carburant, car `doubler` ne s'arrête jamais).",,,,,,,,26691664aa501b9a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.ipynb,07bf3a5c,markdown,fr,55506b61bd2c0e85,"## Annexe A — La complétion adique : approcher un anneau local par ses troncatures
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb,07bf3a5c,markdown,fr,55506b61bd2c0e85,"## Annexe A — La complétion adique : approcher un anneau local par ses troncatures
 
 Le problème inverse de Galois vit dans les **extensions locales** : pour comprendre un groupe de Galois global, on le regarde une prime à la fois, dans la complétion. Le module `Galois.AdicCompletionLocalRing` (portage pédagogique du dépôt `anthropics/fermats-last-theorem`, commit `aa2d8b34`, Apache-2.0) pose la première couche de cette arithmétique locale : **la complétion adique d'un anneau local `A` par son idéal maximal**.
 
 L'idée tient en une image. Un anneau local `A` d'idéal `I` est un monde qu'on ne voit jamais en entier — on n'en observe que des **troncatures** : le quotient `A ⧸ I^n`, « `A` vu modulo la puissance n-ième de l'idéal ». La complétion adique `AdicCompletion I A` est l'objet qui est **compatible avec toutes les troncatures à la fois** : un élément de la complétion, c'est une famille cohérente de classes modulo `I^n` pour chaque `n`. L'évaluation `evalₐ I n` projette la complétion sur sa troncature de degré `n`.
 
 Le module établit quatre briques : **Kernel** (le noyau de `evalₐ I n` est exactement l'image de `I^n` — la caractérisation « noyau d'évaluation = puissance de l'idéal »), **Exemple** (la troncature 2-adique de `ℤ`), **Local** (pour `A` local noethérien, l'idéal maximal de la complétion est le noyau de l'évaluation en degré 1, et les quotients par ses puissances s'identifient à ceux de `A`), **Transport** (ces identités survivent aux isomorphismes de complétions).",,,,,,,,55506b61bd2c0e85,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.ipynb,2ac6c7f6,code,fr,f05e5daa91282735,"snippet_adic = """"""
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb,2ac6c7f6,code,fr,f05e5daa91282735,"snippet_adic = """"""
 import Galois.AdicCompletionLocalRing
 
 -- Kernel : troncature, noyau, unites (6 declarations)
@@ -35357,7 +35357,7 @@ t0 = time.time()
 out = run_lean_snippet(GALOIS_WSL, snippet_adic, timeout=900, snippet_id='adic_thms')
 print(out)
 print(f""[lean: {time.time()-t0:.1f}s]"")",,,,,,,,f05e5daa91282735,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.ipynb,33c56f41,code,fr,1f83f42317d4a916,"# La troncature 2-adique de Z, jouee en Python : eval_3(20) = classe de 4 dans Z/8
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb,33c56f41,code,fr,1f83f42317d4a916,"# La troncature 2-adique de Z, jouee en Python : eval_3(20) = classe de 4 dans Z/8
 # (l'example de la section Exemple du module, rejouee hors Lean)
 print(""eval_3(20) ="", 20 % 8, ""  (classe de 4 dans Z/2^3 = Z/8, comme dans le module)"")
 print(""eval_3(8)  ="", 8 % 8, ""   (8 est multiple de 2^3 : image de I^3, dans le noyau)"")
@@ -35376,12 +35376,12 @@ for n in [3, 5, 8, 12]:
 print(""\nChaque troncature ETEND la precedente en poids faibles : la suite est"")
 print(""coherente pour le systeme projectif Z/2^n -> Z/2^{n-1}. La complétion Z_2"")
 print(""est exactement la limite de ce systeme -- c'est elle que le module formalise."")",,,,,,,,1f83f42317d4a916,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.ipynb,58a7db93,markdown,fr,604c82b149d36876,"### Interprétation
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb,58a7db93,markdown,fr,604c82b149d36876,"### Interprétation
 
 Les `#check` rendent les **signatures vivantes** : `ker_evalₐ_eq_map_pow` dit que le noyau de la troncature de degré `n` est l'image de `I^n` — la phrase « noyau d'évaluation = puissance de l'idéal » devient un énoncé Lean imprimé par Lean. Les trois `#print axioms` ne listent que `propext`, `Classical.choice`, `Quot.sound` : **aucun `sorry`**, aucune tricherie — la couche est close.
 
 La démo Python porte le même contenu dans ℤ : `evalₐ (2) 3` envoie 20 sur sa classe mod 8, l'inverse de 3 se stabilise chiffre après chiffre. C'est le pont entre le formalisme (une limite de systèmes projectifs) et le geste de tous les jours en calcul modulaire. Et `isUnit_one_add_of_mem_map_maximalIdeal` est le **germe de Hensel** : dans un anneau local, tout `1 + x` avec `x` dans l'idéal maximal de la complétion est inversible — la lemme qui fait converger Newton p-adiquement, et qui rend possible la suite de la théorie locale.",,,,,,,,604c82b149d36876,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.ipynb,df47cf61,markdown,fr,681fdb935b70724b,"## Annexe B — Groupes de ramification inférieure : la tour qui mesure l'inertie
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb,df47cf61,markdown,fr,681fdb935b70724b,"## Annexe B — Groupes de ramification inférieure : la tour qui mesure l'inertie
 
 Quand un groupe `G` agit sur un anneau local `R`, tout ne se passe pas « près du point » au même degré. Le module `Galois.LowerRamificationGroup` (même provenance : portage `anthropics/fermats-last-theorem`, Apache-2.0) construit l'objet qui **gradue** cette action : les groupes de ramification inférieure de Serre (*Local Fields*, ch. IV).
 
@@ -35392,7 +35392,7 @@ Trois étages s'emboîtent :
 3. **Ramification inférieure** — la tour `lowerRamificationGroup R G i` : les `σ ∈ G` qui fixent `R` **modulo `𝔪^(i+1)`**. On obtient `G ⊇ LRG(0) ⊇ LRG(1) ⊇ ⋯`, **antitone** (`lowerRamificationGroup_antitone`), dont le niveau 0 est exactement l'inertie (`lowerRamificationGroup_zero_eq_inertia`) et dont l'intersection est triviale (`iInf_lowerRamificationGroup_eq_bot`).
 
 Le lien avec l'annexe A est structurel : **la tour `LRG(i)` est définie par l'action sur les niveaux de la tour de troncatures que la complétion adique construit**. `LRG(i)` = les automorphismes invisibles au degré `i` de résolution.",,,,,,,,681fdb935b70724b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.ipynb,72ce43e0,code,fr,8c5fc06feded48ca,"snippet_ram = """"""
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb,72ce43e0,code,fr,8c5fc06feded48ca,"snippet_ram = """"""
 import Galois.LowerRamificationGroup
 
 -- Inertie : monotonie, cas trivial, normalite (6 declarations)
@@ -35431,7 +35431,7 @@ t0 = time.time()
 out = run_lean_snippet(GALOIS_WSL, snippet_ram, timeout=900, snippet_id='ramif_thms')
 print(out)
 print(f""[lean: {time.time()-t0:.1f}s]"")",,,,,,,,8c5fc06feded48ca,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.ipynb,75ae5a04,code,fr,c20eb585fa365394,"# Les niveaux que fixe la tour : dans Z, l'ideal maximal (2) et ses puissances.
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb,75ae5a04,code,fr,c20eb585fa365394,"# Les niveaux que fixe la tour : dans Z, l'ideal maximal (2) et ses puissances.
 # LRG(i) agit trivialement sur Z/2^{i+1} -- chaque groupe de la tour est ""invisible""
 # a un etage de la tour de troncatures de l'annexe A.
 print(""Etage | quotient | ce que LRG(i) respecte"")
@@ -35448,7 +35448,7 @@ print(f""  niveau  5 : {x % 2**5}"")
 print(""Projeter d'un etage au suivant = oublier les chiffres 2-adiques de poids fort :"")
 print(""c'est le systeme projectif dont la completion est la limite, et la tour LRG(i)"")
 print(""gradue les automorphismes selon le niveau ou ils cessent d'etre visibles."")",,,,,,,,c20eb585fa365394,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.ipynb,d834025a,markdown,fr,fe5b6921f7122c57,"### Interprétation
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb,d834025a,markdown,fr,fe5b6921f7122c57,"### Interprétation
 
 La signature de `lowerRamificationGroup_antitone` imprimée par Lean dit l'essentiel : `Antitone (lowerRamificationGroup R G)` — **plus on monte dans la tour, plus le groupe rétrécit**. Et `lowerRamificationGroup_zero_eq_inertia` ancre le pied de la tour : le niveau 0 EST l'inertie, la ramification inférieure est son raffinement quantitatif. Enfin `iInf_lowerRamificationGroup_eq_bot` ferme la tour : un automorphisme invisible à **tous** les niveaux est l'identité — la filtration sépare les points de `G`.
 
@@ -42769,7 +42769,7 @@ Ce carnet a fermé le chemin principal du programme gradué : les positions 01 �
 Ce que la série laisse ouvert : la position **04b** du programme (`IMO-AG-30`, le proposeur neuronal couplé à DD+AR) reste en accrétion, hors du chemin principal — elle ne se lit pas sans ouvrir de lettre, comme l'exige la règle 2 du programme. Et le lac `geometry_lean` peut croître : ses énoncés sont le pendant formel de ce que les carnets Python calculent.
 
 Voir aussi : [README de la série](README.md) · [Lean-38, l'escalier d'entrée](../Lean-38-Capstone-Geometry-Lean-Python.ipynb) · [le lac `geometry_lean`](geometry_lean/README.md). Le programme gradué de la série est suivi sur l'EPIC #17544 ; le volet formel (re-parentage et lac) sur l'EPIC #18601.",,,,,,,,acf1696380759899,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-04-Canons.ipynb,c01,markdown,fr,9ae988f7dcb7b198,"# GOL-04 — Canons : le barreau 2 de l'échelle des témoins Life
+MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-04-Canons.ipynb,c01,markdown,fr,c9a2d20fbc70b122,"# GOL-04 — Canons : le barreau 2 de l'échelle des témoins Life
 
 **Navigation** : [<< GOL-03 Vie native](GOL-03-Vie-Native.ipynb) | [Index](../README.md) | [GOL-05 Tournée des motifs >>](GOL-05-Pattern-Tour.ipynb)
 Le dépôt sait **vérifier** une structure du Jeu de la Vie : le lake `conway_lean` prouve
@@ -42795,8 +42795,8 @@ en vigueur sur les objets Life — seuls un paramètre matplotlib et l'univers d
 de Lean portent ces lettres : la nomenclature ci-dessus s'applique d'emblée).
 
 Sous-série Conway : `16a` (l'homme et l'œuvre), `16b` (Life en Lean), `16c` (Golly),
-`16d` (native), `16e` (FRACTRAN), `16f` (théorème du libre arbitre). Ici : [16b](GOL-01-Regles-Vie-Lean.ipynb)
-pose le substrat `Grid`/`evolve` que nous citons ; le [README de la série](../README.md) situe l'ensemble.",,,,,,,,9ae988f7dcb7b198,,,,,,,,,,,,,,,
+`16d` (native), `16e` (FRACTRAN), `16f` (théorème du libre arbitre). Ici : [16b](GOL-01-Regles-Vie-Lean-Python.ipynb)
+pose le substrat `Grid`/`evolve` que nous citons ; le [README de la série](../README.md) situe l'ensemble.",,,,,,,,c9a2d20fbc70b122,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-04-Canons.ipynb,c02,code,fr,8cc17cfde88b4382,"import sys
 from pathlib import Path
 
@@ -58204,22 +58204,22 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-39-Capstone-GOL.ipynb,c39-00,markdown,fr,
 **Série** : [SymbolicAI/Lean](README.md) — carnet d'escalier de la marche GOL (le Jeu de la Vie), après [Lean-38](Lean-38-Capstone-Geometry-Lean-Python.ipynb).
 
 **Navigation** : [<< Lean-38 Capstone Geometry](Lean-38-Capstone-Geometry-Lean-Python.ipynb) | [Index](README.md) | [Lean-17 Pont vers les Nœuds >>](Lean-17-Conway-Bridge-to-Knots-Python.ipynb)",,,,,,,,4f9f5051fe163175,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-39-Capstone-GOL.ipynb,c39-01,markdown,fr,78a9029bc7544371,"## 1. Le geste
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-39-Capstone-GOL.ipynb,c39-01,markdown,fr,65f61b6bcc2d12c3,"## 1. Le geste
 
-La série Lean rend hommage à Conway depuis [Lean-16](Lean-16-Conway-Homme-et-Oeuvre-Lean-Python.ipynb). La sous-série GOL — dix carnets, de [GOL-01](JeuDeLaVie/GOL-01-Regles-Vie-Lean.ipynb) à [GOL-09](JeuDeLaVie/GOL-09-Perplexite-Structurelle-Hashlife.ipynb), [GOL-08b](JeuDeLaVie/GOL-08b-Certificat-Translateur-Lean.ipynb) inclus — fait gravir au Jeu de la Vie ce que nous appelons **l'échelle des témoins** :
+La série Lean rend hommage à Conway depuis [Lean-16](Lean-16-Conway-Homme-et-Oeuvre-Lean-Python.ipynb). La sous-série GOL — dix carnets, de [GOL-01](JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb) à [GOL-09](JeuDeLaVie/GOL-09-Perplexite-Structurelle-Hashlife.ipynb), [GOL-08b](JeuDeLaVie/GOL-08b-Certificat-Translateur-Lean.ipynb) inclus — fait gravir au Jeu de la Vie ce que nous appelons **l'échelle des témoins** :
 
 1. **la règle** — B3/S23, formalisée et prouvée en Lean (GOL-01, GOL-03) ;
 2. **la mémoire** — canons et oscillateurs : des motifs qui reviennent, ou qui produisent indéfiniment (GOL-04, GOL-05) ;
 3. **le calcul** — le translateur qui fait de Life une machine universelle (GOL-06, GOL-08), jusqu'à la correction de l'algorithme Hashlife comme théorème Lean (GOL-07) et à sa mesure par la perplexité structurelle (GOL-09).
 
-Le geste de la sous-série tient en une contrainte : **chaque barreau est exécutable**. Pas de rendu de substitution — quand un carnet parle de Golly, il pilote Golly ; quand il parle de Hashlife, il charge le moteur de référence du lake. Ce capstone survole la marche, mesure sa surface, et renvoie à chaque carnet pour la descente.",,,,,,,,78a9029bc7544371,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-39-Capstone-GOL.ipynb,c39-02,markdown,fr,943a46f1631bcdee,"## 2. Où entrer : les dix carnets
+Le geste de la sous-série tient en une contrainte : **chaque barreau est exécutable**. Pas de rendu de substitution — quand un carnet parle de Golly, il pilote Golly ; quand il parle de Hashlife, il charge le moteur de référence du lake. Ce capstone survole la marche, mesure sa surface, et renvoie à chaque carnet pour la descente.",,,,,,,,65f61b6bcc2d12c3,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-39-Capstone-GOL.ipynb,c39-02,markdown,fr,5b8f9aec5e6edac6,"## 2. Où entrer : les dix carnets
 
 La table détaillée — liens, outils, conventions — vit dans le [README de la sous-série](JeuDeLaVie/README.md) ; on n'en retient ici que les points d'entrée :
 
 | # | Carnet | Point d'entrée |
 |---|--------|----------------|
-| GOL-01 | [Regles-Vie-Lean](JeuDeLaVie/GOL-01-Regles-Vie-Lean.ipynb) | La règle B3/S23, sa formalisation Lean |
+| GOL-01 | [Regles-Vie-Lean-Python](JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb) | La règle B3/S23, sa formalisation Lean |
 | GOL-02 | [Golly](JeuDeLaVie/GOL-02-Golly.ipynb) | Compagnon Golly : RLE et exploration libre |
 | GOL-03 | [Vie-Native](JeuDeLaVie/GOL-03-Vie-Native.ipynb) | Life calculé par le noyau Lean |
 | GOL-04 | [Canons](JeuDeLaVie/GOL-04-Canons.ipynb) | Le barreau 2 : des motifs qui produisent |
@@ -58230,7 +58230,7 @@ La table détaillée — liens, outils, conventions — vit dans le [README de l
 | GOL-08b | [Certificat-Translateur-Lean](JeuDeLaVie/GOL-08b-Certificat-Translateur-Lean.ipynb) | Le certificat du translateur, poussé jusqu'à la preuve |
 | GOL-09 | [Perplexite-Structurelle-Hashlife](JeuDeLaVie/GOL-09-Perplexite-Structurelle-Hashlife.ipynb) | Capstone T12 : la perplexité structurelle comme mesure |
 
-Trois lectures possibles : **la ligne droite** GOL-01 → GOL-09 dans l'ordre ; **la ligne preuves** GOL-01 → GOL-03 → GOL-07 si l'on vient de la série Lean ; **la ligne calcul** GOL-02 → GOL-06 si c'est la machine universelle qui intéresse. Venant de [Lean-16](Lean-16-Conway-Homme-et-Oeuvre-Lean-Python.ipynb), commencer par GOL-01 : la règle d'abord, les témoins ensuite.",,,,,,,,943a46f1631bcdee,,,,,,,,,,,,,,,
+Trois lectures possibles : **la ligne droite** GOL-01 → GOL-09 dans l'ordre ; **la ligne preuves** GOL-01 → GOL-03 → GOL-07 si l'on vient de la série Lean ; **la ligne calcul** GOL-02 → GOL-06 si c'est la machine universelle qui intéresse. Venant de [Lean-16](Lean-16-Conway-Homme-et-Oeuvre-Lean-Python.ipynb), commencer par GOL-01 : la règle d'abord, les témoins ensuite.",,,,,,,,5b8f9aec5e6edac6,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-39-Capstone-GOL.ipynb,c39-03,markdown,fr,1c5eb13c3a6822ca,"## 3. Le versant preuves : le lake `conway_lean`
 
 Les carnets ne portent pas les preuves — ils les **invoquent**. Le lake [`conway_lean`](JeuDeLaVie/conway_lean/), voisin de la sous-série, expose dans `Conway/Life/` l'échelle complète : `RLE.lean` (le format), `Oscillators.lean` et `Spaceships.lean` (les témoins du barreau 2), `MacroCell.lean` et `Hashlife.lean` (l'algorithme), jusqu'à `HashlifeCorrectness.lean` (le théorème). La convention i18n de la série (#4980) s'y lit directement : la plupart des modules FR vivent aux côtés de leur sibling `_en`.
@@ -73633,7 +73633,7 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-13-Kochen-Specker.ipynb,bd467815,code,fr,
 # Indice : la limite pi^2/(16 G_Catalan) vaut 2/limite_infini (deja calculee ci-dessus)
 print(""Exercice 9.3 a completer"")
 resultat_9_3 = None",,,,,,,,7d8375a3a728d023,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean.ipynb,emptygrid-witness-md,markdown,fr,ced28fc9ed9fc579,"### Le témoin négatif apparié : la grille vide ne *mord pas*
+MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb,emptygrid-witness-md,markdown,fr,ced28fc9ed9fc579,"### Le témoin négatif apparié : la grille vide ne *mord pas*
 Le port Lean porte un témoin **négatif** apparié au témoin positif de la section 5 : `Conway.Life.emptyGridIsStillLife`, qui établit `step ([] : Grid) = ([] : Grid)` — la grille vide (le placeholder qui remplacerait un motif non chargé) est un **point fixe** de l'évolution.
 C'est précisément ce qui fait la valeur du couple : le témoin positif « la grille n'est pas un point fixe » **ne tient pas** pour la grille vide. Un lecteur du scaffold `Pillars.lean` ci-dessus peut donc lire le théorème `turingmachine_not_stilllife` comme un discriminant vérifié, et non comme une propriété vraie de toute grille. La preuve est `rfl` : une ligne, mais elle verrouille la polarité du couple.",,,,,,,,ced28fc9ed9fc579,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/KNOTS-02-Invariants-Python.ipynb,a3d1ebc7,markdown,fr,36438e3e60b029c0,"### Lecture du résultat
@@ -73864,19 +73864,19 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/KNOTS-03-Companion-Formel-Lean-Python.i
 Trois garanties structurelles : `allDiagrams_bounded` (tout diagramme de l'énumération a au plus `n` croisements — l'univers est borné par construction), `allDiagrams_wf` (on n'y décide que des diagrammes légitimes), `boundedClassConnects_sound` (la soundness héritée de `verifyMoves_sound` de `ReidemeisterCombinatorial`). Deux exemples exécutables — `demo_unknot_mem` et `demo_verifier_sound` — scellent des preuves authentiques par calcul : le verdict du vérificateur devient un `ReidemeisterEquiv`.
 
 Le résidu est **nommé dans le header du module** : la complétude de l'énumération (« tout diagramme bien formé à au plus `n` croisements appartient à `allDiagrams n` ») n'est pas prouvée — c'est la dette déclarée de l'étape 4 de #18611. Le comptage ci-dessus reste un **constat lexical** : le fragment `complete` n'apparaît dans aucun nom de déclaration du module, ce qui ne prouve pas qu'aucun théorème ne porte un énoncé de complétude formulé sous un autre nom.",,,,,,,,6f5e62d44b1b682c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.ipynb,373980f5,markdown,fr,3da67e96e2c876cd,"### Interprétation
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb,373980f5,markdown,fr,3da67e96e2c876cd,"### Interprétation
 
 La sortie rend `lake build rc=0` avec « Build completed successfully (2479 jobs) » et « [lake build en 38.8s] » : le lake `galois_lean` compile intégralement sous notre épingle. Le warning affiché (« proof irrelevance », linter `haveILetI`) porte sur le style, pas sur une preuve — la buildabilité elle-même est exécutée ici, pas supposée.
 ",,,,,,,,3da67e96e2c876cd,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.ipynb,8153e2f0,markdown,fr,eab46d92bb228e6c,"### Interprétation
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb,8153e2f0,markdown,fr,eab46d92bb228e6c,"### Interprétation
 
 La sortie affiche « grothendieck_lean : ... modules reels (siblings i18n _en exclus) sous Grothendieck/ » — le chiffre exact vit dans la sortie ci-dessus — puis la ligne décisive : « Chainon MANQUANT pour l'enonce 2 : pi1 etale / existence de Riemann -> non formalise ». Le socle géométrique est compté — voir la sortie ci-dessus — et la frontière est dite noir sur blanc : le π₁ étale et l'existence de Riemann n'existent pas dans ce dépôt.
 ",,,,,,,,eab46d92bb228e6c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.ipynb,2a67eac6,markdown,fr,48741c56dfe69019,"### Interprétation
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb,2a67eac6,markdown,fr,48741c56dfe69019,"### Interprétation
 
 « empreinte calculee : [23, 23, 219, 14, 1, 92254275456192] » et « empreinte attendue : [23, 23, 219, 14, 1, 92254275456192] » rendent la même liste à six champs, et la sortie conclut « TRANSCRIPTION INTEGRE » : les 23 coefficients recopiés de `polynomial_f1.gp` passent l'auto-contrôle du dépôt compagnon.
 ",,,,,,,,48741c56dfe69019,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.ipynb,d17223ce,markdown,fr,7161cf4044675522,"## Annexe C — Recouper M₂₃ avec le corpus AxiomMath/CFSG
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb,d17223ce,markdown,fr,7161cf4044675522,"## Annexe C — Recouper M₂₃ avec le corpus AxiomMath/CFSG
 
 Le 26 octobre 2026, Axiom Math a annoncé une formalisation complète de la classification des
 groupes finis simples en Lean — environ 43 millions de lignes en 24 jours, publiée le lendemain
@@ -73889,7 +73889,7 @@ Le recoupement ci-dessous lit notre fichier vendored et deux fichiers du corpus,
 épinglé** (`69cb972f587a3ecc035e092253167ff2e303c962`, relevé le 2026-11-01) : les énoncés sont
 extraits par expression régulière depuis les sources, sans intermédiaire, et la lecture est
 reproductible — elle ne flotte pas avec l'avancement du corpus.",,,,,,,,7161cf4044675522,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.ipynb,7b839b68,code,fr,51cbc24ecf81c105,"import re
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb,7b839b68,code,fr,51cbc24ecf81c105,"import re
 import urllib.request
 from pathlib import Path
 
@@ -73963,7 +73963,7 @@ print('  ordre 10 200 960 chez nous        :', '10200960' in ours_card)
 print()
 print('Toolchains : notre lake =', (lake / 'lean-toolchain').read_text().strip(),
       '| corpus =', fetch_corpus('lean-toolchain').strip())",,,,,,,,51cbc24ecf81c105,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.ipynb,92551104,markdown,fr,c60c662b1d213cbe,"### Interprétation
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb,92551104,markdown,fr,c60c662b1d213cbe,"### Interprétation
 
 Les deux formalisations **convergent** : l'ordre 10 200 960 et la simplicité de M₂₃ sont énoncés
 des deux côtés, dans deux fichiers, deux toolchains (v4.33.0 chez nous, v4.35.0-rc3 chez eux),
@@ -73973,7 +73973,7 @@ les groupes finis simples. Ce que la convergence achète : si l'un des deux éno
 arithmétique ou une définition différente du groupe visé, l'autre le rendrait visible — la
 coïncidence des deux nombres n'ajoute pas une preuve au théorème (le noyau Lean la donne déjà),
 c'est un **témoin croisé** sur la fidélité des énoncés aux groupes qu'ils visent.",,,,,,,,c60c662b1d213cbe,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.ipynb,fcb7ab43,markdown,fr,2279d2aa481d6bf8,"### Un deuxième groupe sporadique ? Le coût d'importation, mesuré
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb,fcb7ab43,markdown,fr,2279d2aa481d6bf8,"### Un deuxième groupe sporadique ? Le coût d'importation, mesuré
 
 La question naturelle : puisque le corpus classifie les 26 sporadiques, pourquoi ne pas en
 importer un deuxième (M₁₁, M₁₂, M₂₂…) dans notre lake ? Réponse : on mesure au lieu de
@@ -73981,7 +73981,7 @@ deviner. Un fichier `.lean` n'est pas autonome — la fermeture de ses `import` 
 qu'il faudrait réellement embarquer. La cellule suivante **mesure cette fermeture** sur le
 corpus au commit épinglé : elle suit récursivement les imports internes (`CFSG.*`,
 `Certificates.*`) depuis la déclaration de chaque groupe candidat.",,,,,,,,2279d2aa481d6bf8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.ipynb,f4528fec,code,fr,f5f724ccba991a43,"import re
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb,f4528fec,code,fr,f5f724ccba991a43,"import re
 import time
 import urllib.parse
 import urllib.request
@@ -74040,7 +74040,7 @@ for size, path in biggest:
     print(f""  {size:>9,d} o  {path}"")
 print()
 print(f""[mesure a {CFSG_SHA[:12]} : {time.time() - t0:.1f}s]"")",,,,,,,,f5f724ccba991a43,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.ipynb,e7c6fa3e,markdown,fr,5b9103b2c30bda7c,"### Interprétation
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb,e7c6fa3e,markdown,fr,5b9103b2c30bda7c,"### Interprétation
 
 Même le plus petit des trois, M₁₁, tire du Lean derrière lui — dont le socle `Certificates/`
 (certificats de chaînes de stabilisateurs), qui n'est pas le nôtre. M₁₂ et M₂₂ en tirent
@@ -74049,7 +74049,7 @@ corpus, v4.33.0 chez nous) : importer, c'est soit rebaser notre lake sur une too
 récence inégale, soit vendorer un framework étranger pour un seul énoncé de simplicité. La
 décision mesurée : **recouper, pas vendorer** — l'annexe C donne le témoin croisé sans transfert
 de code, et notre lake garde son autonomie.",,,,,,,,5b9103b2c30bda7c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.ipynb,2e34c01a,markdown,fr,c6b4568b7bebf05f,"## Annexe D — Le cas errata : ce que vaut une preuve vérifiée par un noyau
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb,2e34c01a,markdown,fr,c6b4568b7bebf05f,"## Annexe D — Le cas errata : ce que vaut une preuve vérifiée par un noyau
 
 Le 28 octobre 2026, Axiom Math a publié [*Selected Departures from Published Arguments*]
 (https://cfsg.axiommath.ai/CFSG_errata.pdf) — 57 pages qui recensent où sa formalisation a dû
@@ -74075,7 +74075,7 @@ jugements de l'errata sont justes. Ce que l'épisode montre de première main : 
 peut **trouver** des contre-exemples dans la littérature publiée, le dire, et poser une route
 de remplacement — à l'échelle de ce carnet, l'audit `#print axioms` de la section 3 joue le
 même rôle de transparence, sur un seul groupe.",,,,,,,,c6b4568b7bebf05f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.ipynb,f081403d,code,fr,4ee86cf55171d614,"import hashlib
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb,f081403d,code,fr,4ee86cf55171d614,"import hashlib
 import io
 import re
 import urllib.request
@@ -74112,7 +74112,7 @@ print(""Phrase-cadre 'do not call the classification into question' :"",
       'presente' if 'do not call the classification into question' in text else 'ABSENTE')
 print(""Mention AxiomProver (auteur des corrections) :"",
       'presente' if 'AxiomProver' in text else 'ABSENTE')",,,,,,,,4ee86cf55171d614,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.ipynb,annexe-d-cas-imprimes,code,fr,6501db170c655eef,"# Les deux entrees que l annexe D cite, relevees dans le document lui-meme
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb,annexe-d-cas-imprimes,code,fr,6501db170c655eef,"# Les deux entrees que l annexe D cite, relevees dans le document lui-meme
 def extrait_case(n, cap=2500):
     """"""Case N. jusqu au prochain 'Case <numero>' ou cap caracteres.""""""
     m = re.search(rf'Case {n}\.', text)
@@ -74130,7 +74130,7 @@ print('Case 1 (extrait)   :', c1[:140])
 print('  marqueurs cites  : Unbalanced Group Theorem', 'Unbalanced Group Theorem' in c1,
       '| Walter', 'Walter' in c1,
       '| Gilman-Solomon', bool(re.search(r'Gilman.Solomon', c1)))",,,,,,,,6501db170c655eef,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.ipynb,d2b0a511,markdown,fr,0e669a85048a113b,"### Interprétation
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb,d2b0a511,markdown,fr,0e669a85048a113b,"### Interprétation
 
 Les 96 entrées comptées dans le document téléchargé correspondent aux 34 + 62 **lues dans
 son annonce** (extraites à la regex, plus recopiées) — la structure de l'errata est ce qu'elle
@@ -84315,7 +84315,7 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-14d-Chronologie-Navier-Stokes-
 # TODO etudiant
 print(""Exercice a completer"")
 ",,,,,,,,b8b5e0154a855e00,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipynb,galois-native-00,markdown,fr,620bbfae8ba0361e,"# GALOIS-01 : le lake `galois_lean` par ses énoncés — compagnon formel natif
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb,galois-native-00,markdown,fr,620bbfae8ba0361e,"# GALOIS-01 : le lake `galois_lean` par ses énoncés — compagnon formel natif
 
 **Navigation** : [Index](README.md) | [<< GALOIS-01 (jumeau Python)](GALOIS-01-Probleme-Inverse-M23-Python.ipynb) | [Lean-23 (ERC-20) >>](../VERIF/VERIF-02-ERC20-Invariant-Companion.ipynb)
 
@@ -84329,7 +84329,7 @@ Compagnon **natif** du notebook Python [GALOIS-01](GALOIS-01-Probleme-Inverse-M2
 4. Groupes de ramification inférieure — la tour, sa monotonie, sa normalité.
 5. Exercices.
 ",,,,,,,,620bbfae8ba0361e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipynb,galois-native-01,markdown,fr,3461f75ab8703053,"## 1. Le lake et ses trois modules
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb,galois-native-01,markdown,fr,3461f75ab8703053,"## 1. Le lake et ses trois modules
 
 `galois_lean` tient en trois modules d'origines différentes, et c'est cette hétérogénéité qu'un kernel natif rend lisible : chacun est importé, donc chacun expose ses énoncés au même interpréteur.
 
@@ -84341,7 +84341,7 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipy
 
 Le module M₂₃ est le *bundle* Lean4Web d'un développement amont : un fichier, huit imports Mathlib, une chaîne de stabilisateurs Schreier–Sims matérialisée, et — l'en-tête le revendique et la section 2 le vérifie — ni axiome de décision native, ni `sorry`. Les deux modules d'arithmétique locale, eux, n'importent de Mathlib que ce qu'ils utilisent : pas de `import Mathlib` global.
 ",,,,,,,,3461f75ab8703053,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipynb,galois-native-02,code,fr,a0b1091f2bb5e95a,"-- Le lake s'importe module par module ; cette cellule charge les oléans de
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb,galois-native-02,code,fr,a0b1091f2bb5e95a,"-- Le lake s'importe module par module ; cette cellule charge les oléans de
 -- Mathlib et des dépendances, c'est la plus lente du carnet.
 import Galois.AdicCompletionLocalRing
 import Galois.LowerRamificationGroup
@@ -84351,7 +84351,7 @@ import Galois.M23Lean4Web
 #check @AdicCompletion.ker_evalₐ_eq_map_pow
 #check @IsLocalRing.lowerRamificationGroup
 #check @Sporadic.card_M23",,,,,,,,a0b1091f2bb5e95a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipynb,galois-native-03,markdown,fr,7934987f06fb915a,"## 2. M₂₃ dans le noyau
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb,galois-native-03,markdown,fr,7934987f06fb915a,"## 2. M₂₃ dans le noyau
 
 Deux énoncés cohabitent autour de M₂₃, de nature très différente, et tout ce carnet repose sur leur distinction :
 
@@ -84362,7 +84362,7 @@ Deux énoncés cohabitent autour de M₂₃, de nature très différente, et tou
 
 La seconde ligne n'est pas dans Lean, et ce carnet ne prétend pas le contraire. La première, oui : M₂₃ y est le sous-groupe de `Perm23` engendré par trois permutations explicites.
 ",,,,,,,,7934987f06fb915a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipynb,galois-native-04,code,fr,cde7465c0b47434a,"-- La définition : le sous-groupe de Perm23 engendré par trois candidats.
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb,galois-native-04,code,fr,cde7465c0b47434a,"-- La définition : le sous-groupe de Perm23 engendré par trois candidats.
 #check @Sporadic.M23Subgroup
 #check @Sporadic.m23a_mem_M23Subgroup
 #check @Sporadic.m23b_mem_M23Subgroup
@@ -84371,21 +84371,21 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipy
 -- Les deux théorèmes publics, énoncés par Lean lui-même.
 #check @Sporadic.card_M23
 #check @Sporadic.simple_M23",,,,,,,,cde7465c0b47434a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipynb,galois-native-05,markdown,fr,705b38ba45a45fe0,"### Interprétation
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb,galois-native-05,markdown,fr,705b38ba45a45fe0,"### Interprétation
 
 - `Sporadic.M23Subgroup : Subgroup Perm23` — la définition : l'engendrement par trois permutations, `m23a`, `m23b`, `m23c`. Les trois lemmes `…_mem_M23Subgroup` disent que chaque générateur appartient au groupe engendré, ce qui est le minimum attendu d'une définition par clôture.
 - `Sporadic.card_M23 : Nat.card M23 = 10200960` — un **ordre**, en clair. Le module l'établit par une chaîne de stabilisateurs et des certificats de blocs `S(4,7,23)` (espaces de noms `M23Certificates.StabilizerChain`, `…SteinerSystem`).
 - `Sporadic.simple_M23 : IsSimpleGroup M23` — une **propriété structurelle**. Le module la prouve par la route du stabilisateur ponctuel : le stabilisateur du dernier point est un M₂₂ embarqué, simple par `simple_M22`, et le sous-groupe normal régulier d'ordre 23 est exclu par un certificat de conjugaison.
 ",,,,,,,,705b38ba45a45fe0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipynb,galois-native-06,code,fr,425f23bc16b196c5,"-- Audit d'intégrité : sur quels axiomes reposent les deux preuves ?
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb,galois-native-06,code,fr,425f23bc16b196c5,"-- Audit d'intégrité : sur quels axiomes reposent les deux preuves ?
 -- Une preuve close n'affiche que les trois axiomes standard de Lean
 -- (propext, Classical.choice, Quot.sound) : ni sorryAx (un énoncé admis),
 -- ni axiome de décision native (une décision déléguée au compilateur).
 #print axioms Sporadic.card_M23
 #print axioms Sporadic.simple_M23",,,,,,,,425f23bc16b196c5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipynb,galois-native-07,markdown,fr,36a339f47fc2492b,"La sortie doit nommer exactement `propext`, `Classical.choice` et `Quot.sound` pour les deux théorèmes — c'est la liste blanche que l'en-tête du module revendique, et celle que le module de ramification vérifie lui-même par `#guard_msgs`. Un `sorryAx` signalerait un énoncé admis ; un axiome de décision native signalerait une décision déléguée au compilateur. Ni l'un ni l'autre n'apparaît : la preuve est close au sens mécanique.
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb,galois-native-07,markdown,fr,36a339f47fc2492b,"La sortie doit nommer exactement `propext`, `Classical.choice` et `Quot.sound` pour les deux théorèmes — c'est la liste blanche que l'en-tête du module revendique, et celle que le module de ramification vérifie lui-même par `#guard_msgs`. Un `sorryAx` signalerait un énoncé admis ; un axiome de décision native signalerait une décision déléguée au compilateur. Ni l'un ni l'autre n'apparaît : la preuve est close au sens mécanique.
 ",,,,,,,,36a339f47fc2492b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipynb,galois-native-08,code,fr,b7cd7785b91af151,"-- L'ordre énoncé, recalculé par le noyau à partir de sa factorisation :
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb,galois-native-08,code,fr,b7cd7785b91af151,"-- L'ordre énoncé, recalculé par le noyau à partir de sa factorisation :
 -- 10200960 = 2 ^ 7 * 3 ^ 2 * 5 * 7 * 11 * 23.
 #eval 2 ^ 7 * 3 ^ 2 * 5 * 7 * 11 * 23
 
@@ -84394,13 +84394,13 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipy
 #check @Sporadic.M23PointStabilizer.card_M23_eq_23_mul_stabLast
 #check @Sporadic.card_M22
 #eval 10200960 / 23",,,,,,,,b7cd7785b91af151,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipynb,galois-native-09,markdown,fr,23b28bafe792aeae,"### Interprétation
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb,galois-native-09,markdown,fr,23b28bafe792aeae,"### Interprétation
 
 - La factorisation redonne **10 200 960** : l'ordre n'est pas une constante posée à côté du groupe, il se recalcule.
 - `card_M23_eq_23_mul_stabLast : Nat.card M23 = 23 * Nat.card StabLast` — la formule orbite-stabilisateur pour le point 22, et `10200960 / 23 = 443520` : l'ordre du stabilisateur.
 - `Sporadic.card_M22 : Nat.card M22 = 443520` — le stabilisateur d'un point de M₂₃ est un M₂₂, et le lac énonce les deux ordres séparément. C'est exactement la brique que `simple_M23` réutilise.
 ",,,,,,,,23b28bafe792aeae,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipynb,galois-native-10,code,fr,47cf228c74e36eb5,"-- Le design de Witt S(4,7,23) : les heptades que M23 préserve, et leur nombre.
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb,galois-native-10,code,fr,47cf228c74e36eb5,"-- Le design de Witt S(4,7,23) : les heptades que M23 préserve, et leur nombre.
 #check @Sporadic.M23Certificates.SteinerSystem.heptadList_length
 #check @Sporadic.M23Certificates.SteinerSystem.PreservesHeptads
 #check @Sporadic.M23Certificates.SteinerSystem.M23_preserves_heptads
@@ -84409,13 +84409,13 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipy
 -- quadruples, chacun appartient à une seule heptade, donc le nombre de
 -- blocs est C(23,4) / C(7,4).
 #eval (Nat.choose 23 4, Nat.choose 7 4, Nat.choose 23 4 / Nat.choose 7 4)",,,,,,,,47cf228c74e36eb5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipynb,galois-native-11,markdown,fr,550f8abf5fe497ef,"### Interprétation
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb,galois-native-11,markdown,fr,550f8abf5fe497ef,"### Interprétation
 
 - `heptadList_length : heptadList.length = 253` — le compte des blocs, énoncé comme l'égalité d'une longueur de liste : c'est du comptage matérialisé, pas une table consultée.
 - `PreservesHeptads (g : Perm23) : Prop` — le prédicat « cette permutation préserve l'ensemble des heptades ». `M23_preserves_heptads` prouve que tout élément de M₂₃ le satisfait : c'est la définition combinatoire de M₂₃, et le pont avec le design.
 - La sortie `(8855, 35, 253)` ferme l'arithmétique : 8 855 quadruples, 35 par heptade, 253 heptades — la même valeur que `heptadList.length`, obtenue par un chemin indépendant.
 ",,,,,,,,550f8abf5fe497ef,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipynb,galois-native-12,markdown,fr,175e246b0bf6233a,"## 3. Complétion adique — le noyau de la troncature
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb,galois-native-12,markdown,fr,175e246b0bf6233a,"## 3. Complétion adique — le noyau de la troncature
 
 Un anneau local ne se voit jamais en entier : on n'en observe que des troncatures, les quotients `A ⧸ I ^ n`. La complétion `I`-adique `AdicCompletion I A` est l'objet compatible avec toutes ces troncatures à la fois ; l'évaluation `evalₐ I n` projette la complétion sur son niveau `n`.
 
@@ -84423,7 +84423,7 @@ Le module `Galois.AdicCompletionLocalRing` s'articule en quatre sections, dans c
 
 Les deux `example` de la section Exemple sont repris aux cellules 15–18 : l'un calcule une troncature, l'autre fait s'évanouir un élément du noyau d'une évaluation. Les théorèmes nommés sont interrogés ici un par un, section par section.
 ",,,,,,,,175e246b0bf6233a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipynb,galois-native-13,code,fr,974fa11c1d196078,"-- Couche « Kernel » : pour un idéal I, evalₐ I n projette la complétion sur
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb,galois-native-13,code,fr,974fa11c1d196078,"-- Couche « Kernel » : pour un idéal I, evalₐ I n projette la complétion sur
 -- A ⧸ I ^ n. Le noyau de cette projection est l'image de I ^ n dès que I est
 -- de type fini, et 1 + x est inversible quand x vient d'un tel idéal.
 #check @AdicCompletion.evalₐ_algebraMap
@@ -84432,7 +84432,7 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipy
 #check @AdicCompletion.exists_eq_algebraMap_add
 #check @AdicCompletion.isUnit_one_add_of_mem_map
 #check @AdicCompletion.isUnit_add_of_mem_map",,,,,,,,974fa11c1d196078,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipynb,galois-native-14,markdown,fr,3b3384e8c4e4fe47,"### Interprétation
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb,galois-native-14,markdown,fr,3b3384e8c4e4fe47,"### Interprétation
 
 Les six signatures racontent une même chaîne :
 
@@ -84442,7 +84442,7 @@ Les six signatures racontent une même chaîne :
 - `exists_eq_algebraMap_add` : tout élément de la complétion s'écrit « une constante plus un élément de l'image de `I ^ n` » — la décomposition qui sert partout ensuite.
 - `isUnit_one_add_of_mem_map` puis `isUnit_add_of_mem_map` : l'inversibilité, d'abord pour `1 + x` avec `x` dans l'image de `I`, puis pour `u + x` avec `u` inversible. C'est le lemme qui rend la complétion locale.
 ",,,,,,,,3b3384e8c4e4fe47,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipynb,galois-native-15,code,fr,7a9a8a0f7a98662f,"-- Exemple 1 (repris du module) : la troncature 2-adique de ℤ.
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb,galois-native-15,code,fr,7a9a8a0f7a98662f,"-- Exemple 1 (repris du module) : la troncature 2-adique de ℤ.
 -- Évaluer en degré 3, c'est réduire modulo 2 ^ 3 = 8 ; l'image de 20 tombe
 -- sur la classe de 4, car 20 = 2 * 8 + 4.
 -- Dans le module, cet exemple vit sous `namespace AdicCompletion` ; ici, à la
@@ -84459,13 +84459,13 @@ example :
 -- Le même calcul, côté entier : les restes modulo 8.
 #eval (20 % 8, 8 % 8, 28 % 8)
 ",,,,,,,,7a9a8a0f7a98662f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipynb,galois-native-16,markdown,fr,7c1091a8f8471c4d,"### Lecture de l'exemple 1
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb,galois-native-16,markdown,fr,7c1091a8f8471c4d,"### Lecture de l'exemple 1
 
 L'`example` ne compile que si Lean accepte l'égalité dans `ℤ ⧸ (2) ^ 3` : la classe de 20 y est la classe de 4, parce que leur différence, 16, est un multiple de 8. La preuve le dit dans cet ordre — on remplace l'évaluation d'une constante par sa classe (`evalₐ_algebraMap`), on ramène l'égalité de classes à une appartenance (`Ideal.Quotient.eq`), puis on exhibe le multiple (`⟨2, by norm_num⟩`).
 
 Le `#eval` voisin donne la même arithmétique sans Lean : 20 et 28 sont congrus modulo 8, et 8 s'y annule.
 ",,,,,,,,7c1091a8f8471c4d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipynb,galois-native-17,code,fr,59f3bff7968b5be8,"-- Exemple 2 (repris du module) : le noyau de la troncature en degré 3 est
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb,galois-native-17,code,fr,59f3bff7968b5be8,"-- Exemple 2 (repris du module) : le noyau de la troncature en degré 3 est
 -- l'image de I ^ 3. L'image de 8, multiple de 2 ^ 3, s'y évanouit.
 example :
     algebraMap ℤ (AdicCompletion (Ideal.span {2} : Ideal ℤ) ℤ) 8
@@ -84477,11 +84477,11 @@ example :
 -- Les huit premiers multiples de 8, tous nuls modulo 8.
 #eval (List.range 8).map (fun k => (8 * k) % 8)
 ",,,,,,,,59f3bff7968b5be8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipynb,galois-native-18,markdown,fr,fcb7e31515904c7f,"### Lecture de l'exemple 2
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb,galois-native-18,markdown,fr,fcb7e31515904c7f,"### Lecture de l'exemple 2
 
 Ici la preuve ne calcule pas de classe : elle **réécrit le noyau** par `ker_evalₐ_eq_map_pow` — c'est là que l'hypothèse de type fini est consommée, fournie par `Submodule.fg_span_singleton 2` — puis reconnaît `2 ^ 3 = 8` et conclut que 8 appartient à l'idéal engendré par 8. Le `#eval` montre le même fait du côté entier : les huit premiers multiples de 8 sont tous nuls modulo 8.
 ",,,,,,,,fcb7e31515904c7f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipynb,galois-native-19,code,fr,64716736befc4be1,"-- Couche « Local » : quand A est local noethérien, l'idéal maximal de la
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb,galois-native-19,code,fr,64716736befc4be1,"-- Couche « Local » : quand A est local noethérien, l'idéal maximal de la
 -- complétion est le noyau de l'évaluation en degré 1, et ses puissances sont
 -- les noyaux des troncatures.
 #check @AdicCompletion.isUnit_of_isUnit_algebraMap
@@ -84491,7 +84491,7 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipy
 #check @AdicCompletion.maximalIdeal_pow_eq_ker_evalₐ
 #check @AdicCompletion.maximalIdeal_eq_ker_evalₐ_one
 #check @AdicCompletion.mem_maximalIdeal_iff",,,,,,,,64716736befc4be1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipynb,galois-native-20,markdown,fr,35cea6692efcb5da,"### Interprétation
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb,galois-native-20,markdown,fr,35cea6692efcb5da,"### Interprétation
 
 - `isUnit_of_isUnit_algebraMap` : l'inversibilité se transporte par la complétion — si l'image d'un élément est inversible dans la complétion, l'élément l'était.
 - `maximalIdeal_fg : (maximalIdeal A).FG` — le noethérianisme fournit l'hypothèse de type fini que la couche Kernel exigeait. C'est le raccord entre les deux sections du module.
@@ -84499,7 +84499,7 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipy
 - `maximalIdeal_pow_eq_ker_evalₐ : maximalIdeal (AdicCompletion (maximalIdeal A) A) ^ n = RingHom.ker (evalₐ (maximalIdeal A) n)` — l'identité qui aligne la filtration de la complétion sur celle des troncatures : les puissances de l'idéal maximal *sont* les noyaux.
 - `mem_maximalIdeal_iff` en donne la forme utilisateur : appartenir à l'idéal maximal, c'est s'évanouir au niveau 1.
 ",,,,,,,,35cea6692efcb5da,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipynb,galois-native-21,code,fr,6adca31b0171e450,"-- Couche « Scalars » : les quotients de la complétion par les puissances de
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb,galois-native-21,code,fr,6adca31b0171e450,"-- Couche « Scalars » : les quotients de la complétion par les puissances de
 -- son idéal maximal s'identifient à ceux de A — la complétion ne change pas
 -- l'arithmétique modulo 𝔪 ^ n.
 #check @AdicCompletion.quotientMaximalIdealPowAlgHom
@@ -84508,11 +84508,11 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipy
 #check @AdicCompletion.quotientMaximalIdealPowAlgEquiv
 #check @AdicCompletion.quotientMaximalIdealPowAlgEquiv_mk
 #check @AdicCompletion.quotientMaximalIdealPowAlgEquiv_mk_algebraMap",,,,,,,,6adca31b0171e450,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipynb,galois-native-22,markdown,fr,8233c9ffefab5eb6,"### Interprétation
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb,galois-native-22,markdown,fr,8233c9ffefab5eb6,"### Interprétation
 
 La couche s'organise en trois temps, et les noms le disent : un **morphisme** d'algèbres `quotientMaximalIdealPowAlgHom`, sa **bijectivité**, puis l'**équivalence** `quotientMaximalIdealPowAlgEquiv` que la bijectivité autorise. Les deux dernières signatures sont les lemmes de calcul — comment le morphisme agit sur une classe, comment il agit sur l'image d'une constante. Ce sont eux qui rendent l'équivalence utilisable dans une preuve, et pas seulement énonçable.
 ",,,,,,,,8233c9ffefab5eb6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipynb,galois-native-23,code,fr,d1ae0f759cb65112,"-- Couche « Transport » : tout ce qui précède survit à un isomorphisme de
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb,galois-native-23,code,fr,d1ae0f759cb65112,"-- Couche « Transport » : tout ce qui précède survit à un isomorphisme de
 -- complétions Φ : AdicCompletion 𝔪 A ≃ₐ[k] B.
 #check @AdicCompletion.isUnit_algEquiv_iff
 #check @AdicCompletion.comap_maximalIdeal_algEquiv
@@ -84522,17 +84522,17 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipy
 #check @AdicCompletion.algEquiv_algebraMap_mem_maximalIdeal
 #check @AdicCompletion.quotientMaximalIdealPowAlgEquivOfAlgEquiv
 #check @AdicCompletion.quotientMaximalIdealPowAlgEquivOfAlgEquiv_mk",,,,,,,,d1ae0f759cb65112,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipynb,galois-native-24,markdown,fr,08f98efb969dad3e,"### Interprétation
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb,galois-native-24,markdown,fr,08f98efb969dad3e,"### Interprétation
 
 Deux familles se lisent dans ces signatures. D'abord le **transport de l'idéal maximal** : `comap_maximalIdeal_algEquiv`, `map_maximalIdeal_algEquiv`, puis `maximalIdeal_eq_map_algEquiv` et sa version en puissances — l'idéal maximal de l'image est l'image de l'idéal maximal, à tout ordre. Ensuite le **transport des quotients** : `quotientMaximalIdealPowAlgEquivOfAlgEquiv` refabrique l'équivalence de la couche Scalars de l'autre côté, et son lemme `_mk` dit comment elle agit. Entre les deux, `algEquiv_algebraMap_mem_maximalIdeal` et `isUnit_algEquiv_iff` : ce qui est inversible se transporte, et l'image d'une constante reste dans l'idéal maximal quand elle y était. C'est ce qui permet d'énoncer une propriété dans la complétion la plus commode et de la lire dans l'autre.
 ",,,,,,,,08f98efb969dad3e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipynb,galois-native-25,code,fr,156364e1d5ee1aad,"-- Audit d'intégrité sur trois preuves représentatives des quatre couches.
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb,galois-native-25,code,fr,156364e1d5ee1aad,"-- Audit d'intégrité sur trois preuves représentatives des quatre couches.
 #print axioms AdicCompletion.ker_evalₐ_eq_map_pow
 #print axioms AdicCompletion.quotientMaximalIdealPowAlgEquiv_mk
 #print axioms AdicCompletion.isUnit_algEquiv_iff",,,,,,,,156364e1d5ee1aad,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipynb,galois-native-26,markdown,fr,bab626f421f1f004,"Trois preuves, trois couches — l'identité du noyau, le lemme de calcul de l'équivalence, le transport de l'inversibilité. Les trois rendent la même liste d'axiomes : `propext`, `Classical.choice`, `Quot.sound`. Le module ne s'en remet pas à une décision native ; il raisonne.
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb,galois-native-26,markdown,fr,bab626f421f1f004,"Trois preuves, trois couches — l'identité du noyau, le lemme de calcul de l'équivalence, le transport de l'inversibilité. Les trois rendent la même liste d'axiomes : `propext`, `Classical.choice`, `Quot.sound`. Le module ne s'en remet pas à une décision native ; il raisonne.
 ",,,,,,,,bab626f421f1f004,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipynb,galois-native-27,markdown,fr,1dc6b0acc84e2ffc,"## 4. Groupes de ramification inférieure — la tour qui gradue l'inertie
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb,galois-native-27,markdown,fr,1dc6b0acc84e2ffc,"## 4. Groupes de ramification inférieure — la tour qui gradue l'inertie
 
 Quand un groupe `G` agit sur un anneau local `R`, tous ses éléments ne sont pas « également loin » du point. Le module `Galois.LowerRamificationGroup` gradue cette action en trois étages :
 
@@ -84542,7 +84542,7 @@ Quand un groupe `G` agit sur un anneau local `R`, tous ses éléments ne sont pa
 
 Le troisième étage est une tour décroissante dont le niveau 0 est exactement l'inertie. C'est la distinction décomposition / inertie / ramification — celle que Serre rend quantitative dans *Local Fields*, chapitre IV.
 ",,,,,,,,1dc6b0acc84e2ffc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipynb,galois-native-28,code,fr,874fa4f766fbbe11,"-- Étages 1 et 2 : l'inertie d'un idéal, sa monotonie, son cas trivial, sa
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb,galois-native-28,code,fr,874fa4f766fbbe11,"-- Étages 1 et 2 : l'inertie d'un idéal, sa monotonie, son cas trivial, sa
 -- normalité dès que l'idéal est stable sous l'action.
 #check @AddSubgroup.inertia_mono
 #check @Ideal.inertia_mono
@@ -84553,13 +84553,13 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipy
 -- qui autorise la définition de la tour.
 #check @IsLocalRing.pointwise_smul_maximalIdeal
 #check @IsLocalRing.pointwise_smul_maximalIdeal_pow",,,,,,,,874fa4f766fbbe11,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipynb,galois-native-29,markdown,fr,6e89bcc46f51fda0,"### Interprétation
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb,galois-native-29,markdown,fr,6e89bcc46f51fda0,"### Interprétation
 
 - `AddSubgroup.inertia_mono` puis `Ideal.inertia_mono` : l'inertie croît avec l'idéal — plus l'objet à fixer est gros, plus il y a d'éléments pour le fixer. `inertia_top` en donne le cas extrême : l'inertie de l'idéal trivial est le groupe entier.
 - `inertia_normal_of_forall_smul_eq` : dès que l'idéal est stable sous l'action, son inertie est distinguée. C'est ce qui fera de chaque étage de la tour un sous-groupe normal.
 - `pointwise_smul_maximalIdeal` et sa version en puissances établissent que l'idéal maximal d'un anneau local et ses puissances sont stables sous l'action. Dans `Galois/LowerRamificationGroup.lean`, `lowerRamificationGroup` est défini comme l'inertie de `(maximalIdeal R) ^ (i + 1)` ; les lemmes de stabilité servent ensuite à établir la normalité de chaque étage.
 ",,,,,,,,6e89bcc46f51fda0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipynb,galois-native-30,code,fr,b30f6d821b3b1a58,"-- Étage 3 : la tour. G_i est l'inertie de 𝔪 ^ (i + 1) ; un élément y est
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb,galois-native-30,code,fr,b30f6d821b3b1a58,"-- Étage 3 : la tour. G_i est l'inertie de 𝔪 ^ (i + 1) ; un élément y est
 -- quand σ • x - x appartient à 𝔪 ^ (i + 1) pour tout x.
 #check @IsLocalRing.lowerRamificationGroup
 #check @IsLocalRing.mem_lowerRamificationGroup
@@ -84573,7 +84573,7 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipy
 
 -- La définition dépliée, telle que Lean la stocke.
 #print IsLocalRing.lowerRamificationGroup",,,,,,,,b30f6d821b3b1a58,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipynb,galois-native-31,markdown,fr,b9daab2218be9415,"### Interprétation
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb,galois-native-31,markdown,fr,b9daab2218be9415,"### Interprétation
 
 La définition est une ligne — `lowerRamificationGroup R G i = ((maximalIdeal R) ^ (i + 1)).inertia G` — et `#print` la rend telle quelle : la tour n'est rien d'autre que la suite des inerties des puissances de l'idéal maximal. Tout le reste en découle :
 
@@ -84582,7 +84582,7 @@ La définition est une ligne — `lowerRamificationGroup R G i = ((maximalIdeal 
 - `lowerRamificationGroup_zero_eq_ker` et `_zero_eq_inertia` : le niveau 0 est le noyau de l'action sur le corps résiduel, c'est-à-dire l'inertie. C'est le raccord avec l'étage 2.
 - `iInf_lowerRamificationGroup_le_ker_toRingAut` puis `iInf_lowerRamificationGroup_eq_bot` : l'intersection de la tour est triviale — sous l'hypothèse de séparation `⨅ n, 𝔪 ^ n = ⊥`, et avec une action fidèle. Un élément qui agit trivialement à tous les ordres agit trivialement.
 ",,,,,,,,b9daab2218be9415,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipynb,galois-native-32,code,fr,04e81493550caaad,"-- Le cas d'un anneau de valuation A d'un corps L : la même tour, vue dans
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb,galois-native-32,code,fr,04e81493550caaad,"-- Le cas d'un anneau de valuation A d'un corps L : la même tour, vue dans
 -- le sous-groupe de décomposition de A sur K.
 #check @ValuationSubring.lowerRamificationGroup
 #check @ValuationSubring.mem_lowerRamificationGroup
@@ -84590,11 +84590,11 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipy
 #check @ValuationSubring.lowerRamificationGroup_normal
 #check @ValuationSubring.lowerRamificationGroup_zero
 #check @ValuationSubring.lowerRamificationGroup_le_inertiaSubgroup",,,,,,,,04e81493550caaad,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipynb,galois-native-33,markdown,fr,1bde61199af5633d,"### Interprétation
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb,galois-native-33,markdown,fr,1bde61199af5633d,"### Interprétation
 
 C'est un **enveloppement**, et il est court : six signatures qui renvoient toutes à la couche `IsLocalRing` — `ValuationSubring.lowerRamificationGroup K A i` est un sous-groupe du sous-groupe de décomposition, et son antitonie, sa normalité, son niveau 0 et son inclusion dans l'inertie sont chaque fois un lemme de la couche locale appliqué au cas valué. Deux choses valent d'être notées : `lowerRamificationGroup_zero : lowerRamificationGroup K A 0 = A.inertiaSubgroup K` — le niveau 0 *est* l'inertie du corps valué, sans détour par un noyau ; et `lowerRamificationGroup_le_inertiaSubgroup` — toute la tour est contenue dans l'inertie, ce que l'antitonie et le niveau 0 laissaient déjà prévoir.
 ",,,,,,,,1bde61199af5633d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipynb,galois-native-34,code,fr,405ea0c4ad7797a3,"-- Exemple 3 (repris du module) : la tour décroît — G_1 ⊆ G_0. La preuve
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb,galois-native-34,code,fr,405ea0c4ad7797a3,"-- Exemple 3 (repris du module) : la tour décroît — G_1 ⊆ G_0. La preuve
 -- tient en l'antitonie, appliquée à l'inégalité 0 ≤ 1.
 example {R : Type*} [CommRing R] [IsLocalRing R]
     {G : Type*} [Group G] [MulSemiringAction G R] :
@@ -84606,13 +84606,13 @@ example {R : Type*} [CommRing R] [IsLocalRing R]
 #print axioms IsLocalRing.lowerRamificationGroup_antitone
 #print axioms IsLocalRing.lowerRamificationGroup_zero_eq_ker
 #print axioms IsLocalRing.iInf_lowerRamificationGroup_eq_bot",,,,,,,,405ea0c4ad7797a3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipynb,galois-native-35,markdown,fr,19aeb8d888869838,"### Lecture de l'exemple 3
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb,galois-native-35,markdown,fr,19aeb8d888869838,"### Lecture de l'exemple 3
 
 Deux lignes, et elles disent l'essentiel de la tour : `lowerRamificationGroup_antitone` est un `Antitone`, donc une implication entre deux niveaux, et `by omega` fournit l'ordre des indices. Rien à calculer : la décroissance de la filtration est une propriété de l'inclusion des puissances d'idéal, déjà absorbée par le lemme.
 
 Les trois `#print axioms` ferment la section : la même liste blanche qu'aux sections 2 et 3, y compris pour `iInf_lowerRamificationGroup_eq_bot`, le résultat le plus structuré du module.
 ",,,,,,,,19aeb8d888869838,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipynb,galois-native-36,markdown,fr,4b438f099ecf012b,"## 5. Exercices
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb,galois-native-36,markdown,fr,4b438f099ecf012b,"## 5. Exercices
 
 Trois exercices, tous exécutables dans ce kernel. Les énoncés sont donnés en commentaire : à vous de les dé-commenter, de les compléter, puis de ré-exécuter la cellule — l'`#eval` de fin reste en place tant que l'exercice n'est pas résolu, pour que la cellule compile à tout moment.
 
@@ -84620,7 +84620,7 @@ Trois exercices, tous exécutables dans ce kernel. Les énoncés sont donnés en
 
 Prouver que la troncature 2-adique de 20 en degré **4** tombe encore sur la classe de 4. L'indice est arithmétique : `20 = 16 + 4`.
 ",,,,,,,,4b438f099ecf012b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipynb,galois-native-37,code,fr,b339428f82efaca1,"-- Exercice 1 : objectif (à dé-commenter, puis à compléter)
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb,galois-native-37,code,fr,b339428f82efaca1,"-- Exercice 1 : objectif (à dé-commenter, puis à compléter)
 -- example :
 --     AdicCompletion.evalₐ (Ideal.span {2} : Ideal ℤ) 4
 --         (algebraMap ℤ (AdicCompletion (Ideal.span {2} : Ideal ℤ) ℤ) 20)
@@ -84632,11 +84632,11 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipy
 -- Contrôle entier de l'énoncé : les restes de 20 et de 16 modulo 16.
 #eval (20 % 16, 16 % 16)
 ",,,,,,,,b339428f82efaca1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipynb,galois-native-38,markdown,fr,0263c3ab416b65f7,"### Exercice 2 — un étage de plus dans la tour
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb,galois-native-38,markdown,fr,0263c3ab416b65f7,"### Exercice 2 — un étage de plus dans la tour
 
 Prouver `G_2 ≤ G_0` pour un anneau local et un groupe agissant dessus. L'antitonie de la section 4 suffit ; il reste à lui fournir le bon ordre sur les indices.
 ",,,,,,,,0263c3ab416b65f7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipynb,galois-native-39,code,fr,2b113eeb81172d0c,"-- Exercice 2 : objectif (à dé-commenter, puis à compléter)
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb,galois-native-39,code,fr,2b113eeb81172d0c,"-- Exercice 2 : objectif (à dé-commenter, puis à compléter)
 -- example {R : Type*} [CommRing R] [IsLocalRing R]
 --     {G : Type*} [Group G] [MulSemiringAction G R] :
 --     IsLocalRing.lowerRamificationGroup R G 2 ≤
@@ -84645,17 +84645,17 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipy
 -- Indice : le lemme attend un argument d'ordre sur les indices, pas une
 -- tactic complète. Le niveau 2 est plus petit que le niveau 0.
 #eval (2 : Nat) ≥ 0",,,,,,,,2b113eeb81172d0c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipynb,galois-native-40,markdown,fr,f5cd87f2b48d1435,"### Exercice 3 — auditer le voisin
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb,galois-native-40,markdown,fr,f5cd87f2b48d1435,"### Exercice 3 — auditer le voisin
 
 M₂₂ est le stabilisateur d'un point de M₂₃ (section 2). Auditer ses deux théorèmes publics comme la section 2 a audité ceux de M₂₃ : `Sporadic.card_M22` et `Sporadic.simple_M22`, puis comparer la liste d'axiomes obtenue.
 ",,,,,,,,f5cd87f2b48d1435,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipynb,galois-native-41,code,fr,8bf1a52ddcc1e567,"-- Exercice 3 : objectif (dé-commenter les deux lignes)
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb,galois-native-41,code,fr,8bf1a52ddcc1e567,"-- Exercice 3 : objectif (dé-commenter les deux lignes)
 -- #print axioms Sporadic.card_M22
 -- #print axioms Sporadic.simple_M22
 
 -- En attendant, le noyau confirme l'ordre de M22, que card_M22 énonce.
 #eval 443520 = 10200960 / 23",,,,,,,,8bf1a52ddcc1e567,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipynb,galois-native-42,markdown,fr,5651c28170815e2e,"## Conclusion
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb,galois-native-42,markdown,fr,5651c28170815e2e,"## Conclusion
 
 | | Ce que ce carnet établit | Comment |
 |---|---|---|

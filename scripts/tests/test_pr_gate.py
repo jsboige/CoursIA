@@ -31,6 +31,18 @@ import pr_gate  # noqa: E402
 
 
 @pytest.fixture(autouse=True)
+def _clear_jobs_cache():
+    """#30383 -- `pr_gate._JOBS_BY_RUN` is a process-level cache keyed by run
+    id. Two tests that fake the SAME run id with different payloads would
+    otherwise read each other's listing (measured: the unresolved-job test
+    saw the previous test's job and attempted a PATCH). Hermeticity is the
+    test's job here; the cache itself is the feature under test."""
+    pr_gate._JOBS_BY_RUN.clear()
+    yield
+    pr_gate._JOBS_BY_RUN.clear()
+
+
+@pytest.fixture(autouse=True)
 def _no_publication_env(monkeypatch):
     """Keep unit-test runs of main() from publishing into the pytest job's own
     surfaces.
@@ -1819,12 +1831,18 @@ def test_main_posts_success_on_fork_with_flag(monkeypatch):
         lambda *_a, **_kw: (_ for _ in ()).throw(AssertionError("fork must not poll")),
     )
     posted = {}
-    monkeypatch.setattr(pr_gate, "_gh_api_post", lambda path, fields: posted.update({"conclusion": fields["conclusion"]}) or {})
+    monkeypatch.setattr(
+        pr_gate,
+        "_gh_api_post",
+        lambda path, fields: posted.update(fields) or {},
+    )
     code = pr_gate.main(
         ["--repo", "o/r", "--sha", "deadbeef", "--is-fork", "--post-check-run"]
     )
     assert code == 0
     assert posted["conclusion"] == "success"
+    assert "OUT OF SCOPE" in posted["output[summary]"]
+    assert "CI not measured" in posted["output[summary]"]
 
 
 def test_post_failure_is_non_fatal(monkeypatch, capsys):
@@ -1930,6 +1948,57 @@ def test_gh_api_304_reuses_last_readable_body(monkeypatch):
     assert first == body
     assert second == body  # 304 -> re-uses the last readable body
     assert pr_gate._GH_API_304 == 1
+
+
+def test_gh_api_endpoint_tally_counts_no_free_read(monkeypatch):
+    """#30383 (revue du 05/12, R4) : la ligne s'appelle « api-quota by
+    endpoint ». Une lecture servie par un 304 ne coute AUCUN quota ; elle ne
+    doit pas peser dans le releve par famille -- sinon un lecteur cherche le
+    poste qui brule le quota dans une famille dont tous les appels etaient
+    gratuits."""
+    import json as _json
+    path = "repos/o/r/actions/runs/55/jobs?per_page=100&page=1"
+    etag = '"w/2"'
+    ok = f'HTTP/2.0 200 OK\nEtag: {etag}\n\n{_json.dumps({"total_count": 0, "jobs": []})}\n'
+    not_modified = f'HTTP/2.0 304 Not Modified\nEtag: {etag}\n'
+
+    def fake_run(cmd, **_kw):
+        if f"If-None-Match: {etag}" in cmd:
+            return _gh_process(1, not_modified, "gh: HTTP 304")
+        return _gh_process(0, ok)
+
+    monkeypatch.setattr(pr_gate.subprocess, "run", fake_run)
+    pr_gate._GITHUB_READ_CACHE.clear()
+    pr_gate._GH_API_304 = 0
+    monkeypatch.setattr(pr_gate, "_GH_API_CALLS_BY_ENDPOINT", {})
+
+    pr_gate._gh_api(path)  # 200 : une lecture qui peut consommer du quota
+    pr_gate._gh_api(path)  # 304 : gratuite
+    pr_gate._gh_api(path)  # 304 : gratuite
+
+    assert pr_gate._GH_API_304 == 2
+    assert pr_gate._GH_API_CALLS_BY_ENDPOINT == {"actions/runs/jobs": 1}
+
+
+def test_gh_api_endpoint_tally_counts_a_failed_read(monkeypatch):
+    """Contrepartie : une lecture en echec a bien consomme un appel (un 403
+    de quota est exactement ce cas) -- elle reste comptee, sinon le releve
+    masquerait le poste qu'il sert a montrer."""
+    forbidden = (
+        'HTTP/2.0 403 Forbidden\n\n'
+        '{"message": "API rate limit exceeded for installation"}'
+    )
+    monkeypatch.setattr(
+        pr_gate.subprocess, "run",
+        lambda *_a, **_k: _gh_process(1, forbidden, "gh: rate limit"),
+    )
+    pr_gate._GITHUB_READ_CACHE.clear()
+    monkeypatch.setattr(pr_gate, "_GH_API_CALLS_BY_ENDPOINT", {})
+
+    with pytest.raises(pr_gate.GateError):
+        pr_gate._gh_api("repos/o/r/actions/jobs/999")
+
+    assert pr_gate._GH_API_CALLS_BY_ENDPOINT == {"actions/jobs (one per id)": 1}
 
 
 def test_gh_api_unreadable_read_is_a_failure_not_a_reuse(monkeypatch):
@@ -2383,7 +2452,9 @@ def test_step_summary_fork_short_circuit(tmp_path, monkeypatch):
     assert code == 0
     text = summary.read_text(encoding="utf-8")
     assert "## PR gate: PASS" in text
-    assert "fork PR short-circuit" in text
+    assert "OUT OF SCOPE" in text
+    assert "CI not measured" in text
+    assert "no workflows counted" in text
 
 
 def test_step_summary_and_posted_check_run_coexist(tmp_path, monkeypatch):
@@ -3279,8 +3350,117 @@ def test_annotation_reads_the_deduped_latest_job():
         return _death_job(step="Audit tests collection floor (455)")
 
     annotated = pr_gate._annotate_runner_deaths("o/r", bad, checks, fetch_job=fetch_job)
-    assert seen == ["repos/o/r/actions/jobs/222"], seen
+    # #30383 -- the run's jobs listing is tried first (one read for the whole
+    # run); this fake answers it with no listing shape, so the single-job
+    # fallback still resolves the LATEST job id, which is what the test pins.
+    assert seen[-1] == "repos/o/r/actions/jobs/222", seen
     assert 'at "Audit tests collection floor (455)"' in annotated[0]
+
+
+def test_three_reds_of_one_run_cost_one_listing():
+    """#30383 -- the batching premise, measured: N reds of the SAME run used
+    to spend N `actions/jobs/<id>` reads. One listing now answers all of
+    them, and no unit read happens at all when the listing carries the jobs.
+    """
+    checks = [
+        _death_check(name="Scripts Tests (CPU)", job_id=11),
+        _death_check(name="Notebooks Gate", job_id=12),
+        _death_check(name="Lean Build", job_id=13),
+    ]
+    _pending, bad, _ok, _adv = pr_gate.classify(checks, "PR gate")
+    seen = []
+
+    def fetch_job(path):
+        seen.append(path)
+        if path.endswith("/jobs?per_page=100&page=1"):
+            return {
+                "total_count": 3,
+                "jobs": [
+                    {"id": job_id, **_death_job(step=f"Run {job_id}")}
+                    for job_id in (11, 12, 13)
+                ],
+            }
+        raise AssertionError(f"unit job read must not happen: {path}")
+
+    annotated = pr_gate._annotate_runner_deaths(
+        "o/r", bad, checks, fetch_job=fetch_job
+    )
+    assert seen == ["repos/o/r/actions/runs/99/jobs?per_page=100&page=1"], seen
+    assert len(annotated) == 3
+    # `bad` is classified in name order, not job-id order: key the expectation
+    # by the entry's own name so the test pins the MATCHING, not a sort.
+    expected = {
+        "Scripts Tests (CPU)": "Run 11",
+        "Notebooks Gate": "Run 12",
+        "Lean Build": "Run 13",
+    }
+    for entry in annotated:
+        for name, step in expected.items():
+            if entry.startswith(name + " (failure"):
+                assert f'runner lost mid-step at "{step}"' in entry, entry
+                break
+        else:
+            pytest.fail(f"unexpected entry: {entry}")
+
+
+def test_annotation_falls_back_to_the_unit_read_when_the_listing_misses_it():
+    """A run listing that does not carry the job (pruned attempt, pagination
+    edge) must degrade to the historical single read, never to a lost
+    annotation."""
+    checks = [_death_check()]
+    _pending, bad, _ok, _adv = pr_gate.classify(checks, "PR gate")
+    seen = []
+
+    def fetch_job(path):
+        seen.append(path)
+        if "/jobs?" in path:
+            return {"total_count": 0, "jobs": []}
+        return _death_job()
+
+    annotated = pr_gate._annotate_runner_deaths(
+        "o/r", bad, checks, fetch_job=fetch_job
+    )
+    assert seen[-1] == "repos/o/r/actions/jobs/4242", seen
+    assert 'runner lost mid-step at "Run tests"' in annotated[0]
+
+
+def test_jobs_of_run_is_read_once_per_run_in_production():
+    """`own_job_id` runs twice per gate (publication, re-aggregation); the
+    second must hit `_JOBS_BY_RUN`, not the API."""
+    pr_gate._JOBS_BY_RUN.clear()
+    calls = []
+
+    def fake_api(path):
+        calls.append(path)
+        return {"total_count": 1, "jobs": [
+            {"id": 777, "name": pr_gate.DEFAULT_SELF_NAME, "run_attempt": 1}
+        ]}
+
+    original = pr_gate._gh_api
+    pr_gate._gh_api = fake_api
+    try:
+        first = pr_gate.own_job_id("o/r", "123", pr_gate.DEFAULT_SELF_NAME)
+        second = pr_gate.own_job_id("o/r", "123", pr_gate.DEFAULT_SELF_NAME)
+    finally:
+        pr_gate._gh_api = original
+        pr_gate._JOBS_BY_RUN.clear()
+    assert first == second == 777
+    assert len(calls) == 1, calls
+
+
+def test_endpoint_family_labels_the_measured_call_sites():
+    """The per-endpoint counter must fold ids into families -- the point of
+    #30383 is to SEE that `actions/jobs/<id>` was N calls, not N families."""
+    fam = pr_gate._endpoint_family
+    assert fam("repos/o/r/actions/runs/55/jobs?per_page=100&page=1") == (
+        "actions/runs/jobs"
+    )
+    assert fam("repos/o/r/actions/jobs/999") == "actions/jobs (one per id)"
+    assert fam("repos/o/r/commits/deadbeef/check-runs?per_page=100") == (
+        "commits/check-runs"
+    )
+    assert fam("repos/o/r/check-runs/42") == "check-runs/<id> (PATCH)"
+    assert fam("repos/o/r/pulls/7") == "repos/o/r/pulls/7"
 
 
 def test_wait_loop_fail_fast_carries_the_annotation():
@@ -3382,6 +3562,92 @@ def test_quota_verdict_is_a_distinct_code_not_a_fail(monkeypatch, capsys):
     # d'infrastructure comme un defaut de la PR.
     assert "::warning::[pr-gate] INCONCLUSIVE" in captured.err
     assert "::error::" not in captured.err
+
+
+def test_the_rendered_verdict_names_the_spent_bucket(monkeypatch, capsys):
+    """#30383 (revue du 05/12, R1) : le verdict que LIT l'operateur nomme le
+    seau epuise. Avant, `main()` codait « quota d'installation » en dur : le
+    `kind` machine disait `quota-user`, la prose disait l'autre seau."""
+    def user_boom(*_args, **_kwargs):
+        raise pr_gate.QuotaInconclusive(
+            "rate limit exceeded for user (3 user-quota read failure(s) "
+            "in a row: the check state stayed unreadable (rule 1))",
+            family="user",
+        )
+
+    monkeypatch.setattr(pr_gate, "wait_and_decide", user_boom)
+    # Le motif d'auto-annulation n'est imprime que si le gate a un run a
+    # annuler : on lui en donne un, et on neutralise l'annulation.
+    monkeypatch.setenv("GITHUB_RUN_ID", "4242")
+    monkeypatch.setattr(pr_gate, "cancel_own_run", lambda *_a, **_k: False)
+    code = pr_gate.main(["--repo", "o/r", "--sha", "deadbeef"])
+    captured = capsys.readouterr()
+
+    assert code == pr_gate.QUOTA_INCONCLUSIVE_CODE
+    assert ("INCONCLUSIVE -- quota utilisateur epuise (jeton du titulaire) : "
+            "l'etat des checks est INCONNU, pas faux. REJOUABLE : ") in captured.out
+    assert "quota d'installation" not in captured.out
+    # Le motif d'auto-annulation dit le meme seau que le verdict.
+    assert "user quota exhausted, check state UNKNOWN" in captured.out
+    assert "installation quota exhausted" not in captured.out
+    assert parse_inconclusive_kind(captured.out) == "quota-user"
+
+
+def test_the_rendered_verdict_keeps_the_installation_bytes(monkeypatch, capsys):
+    """TEMOIN NEGATIF du refactor : pour le seau installation, pas un octet ne
+    bouge -- la chaine de rejeu (le sweep, le picker, gate_verdicts) lit ces
+    octets-la, et le detail est elu par parse_inconclusive_message."""
+    def installation_boom(*_args, **_kwargs):
+        raise pr_gate.QuotaInconclusive(
+            "rate limit exceeded for installation (3 installation-quota read "
+            "failure(s) in a row: the check state stayed unreadable (rule 1))"
+        )
+
+    monkeypatch.setattr(pr_gate, "wait_and_decide", installation_boom)
+    monkeypatch.setenv("GITHUB_RUN_ID", "4242")
+    monkeypatch.setattr(pr_gate, "cancel_own_run", lambda *_a, **_k: False)
+    pr_gate.main(["--repo", "o/r", "--sha", "deadbeef"])
+    captured = capsys.readouterr()
+
+    assert ("INCONCLUSIVE -- quota d'installation GitHub App epuisee : "
+            "l'etat des checks est INCONNU, pas faux. REJOUABLE : ") in captured.out
+    assert "installation quota exhausted, check state UNKNOWN" in captured.out
+    assert "quota utilisateur" not in captured.out
+    assert "user quota exhausted" not in captured.out
+
+
+def test_the_step_summary_names_the_bucket_of_the_verdict():
+    """Le resume d'etape (deuxieme surface publiee) lit le seau DANS le
+    verdict : il ne peut pas nommer un seau que le verdict n'a pas nomme."""
+    user_body = pr_gate.verdict_body(
+        "INCONCLUSIVE -- quota utilisateur epuise : Source : x -- 3 "
+        "user-quota read failure(s) in a row"
+    )
+    assert "quota utilisateur epuise" in user_body
+    assert "quota d'installation" not in user_body
+
+    installation_body = pr_gate.verdict_body(
+        "INCONCLUSIVE -- quota d'installation GitHub App epuisee : Source : x "
+        "-- 3 installation-quota read failure(s) in a row"
+    )
+    assert "(quota d'installation GitHub App epuise)" in installation_body
+    assert "quota utilisateur" not in installation_body
+
+
+def parse_inconclusive_kind(rendered: str) -> str | None:
+    """Read back the `kind` of the RENDERED VERDICT line of a capture.
+
+    The capture also holds the self-cancel log line, which starts with
+    `INCONCLUSIVE -- <reason>`; the verdict is the line that carries the
+    replay gesture, and it is the one the consumers parse.
+    """
+    for line in rendered.splitlines():
+        marker = "INCONCLUSIVE -- "
+        if marker in line and "REJOUABLE" in line:
+            pos = line.find(marker)
+            parsed = pr_gate.parse_inconclusive_message(line[pos:])
+            return parsed["kind"] if parsed else None
+    raise AssertionError("no rendered INCONCLUSIVE verdict in the capture")
 
 
 def test_unreadable_state_other_than_quota_stays_a_fail(monkeypatch, capsys):

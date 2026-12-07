@@ -297,6 +297,17 @@ import time
 from pathlib import Path
 from typing import Optional
 
+# #26364 (tranche T7) : la COUCHE DE DECISION de la purge (l'ordre de
+# traitement de la passe `--apply`, la borne `--max-removals`, les motifs de
+# refus, le compte des evenements, la forme du rapport) sort dans
+# `scripts/ci/prune_worktree_decision.py` : l'organe ne doit pas grossir
+# (cliquet de taille `scripts/ci/script_size_ceilings.json`).
+try:
+    import prune_worktree_decision as prune_decision
+except ImportError:  # meme shim que nit_markers (tests hors scripts/ci/)
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "ci"))
+    import prune_worktree_decision as prune_decision
+
 
 # Categories d'artefacts (cf commentaire final de #8924). Depuis #14509
 # elles ne servent PLUS a tolerer des untracked : `git worktree remove`
@@ -4110,7 +4121,24 @@ def _progress(enabled: bool, message: str) -> None:
     print(message, file=sys.stderr, flush=True)
 
 
-def main() -> int:
+# ----------------------------------------------------------------------------
+# L'organe : les PHASES de la passe (#26364, tranche T7)
+# ----------------------------------------------------------------------------
+#
+# La passe se lit comme une suite d'etapes : ce qu'elle fait, dans quel
+# ordre, et ce qu'elle rend a chaque etape. Ce qui se DECIDE (l'ordre de
+# traitement, la borne `--max-removals`, les motifs de refus, le compte des
+# evenements, la forme du rapport) vit dans
+# `scripts/ci/prune_worktree_decision.py` ; ici restent ce qui parle au
+# reseau, au disque, a l'horloge et au journal.
+
+
+def _build_parser() -> argparse.ArgumentParser:
+    """Phase 1 -- le contrat de la CLI.
+
+    Les memes drapeaux, les memes defauts, les memes aides : la commande
+    d'un exploitant (la tache planifiee #14473) ne change pas.
+    """
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     p.add_argument(
         "--apply",
@@ -4238,51 +4266,46 @@ def main() -> int:
              "interne. Defaut None = retrait de tous les REMOVE, comportement "
              "inchange.",
     )
-    args = p.parse_args()
+    return p
 
-    # #21743 : la decontamination par quarantaine est OPT-IN (un drapeau
-    # dedie), jamais un effet de bord du `--apply`.
-    quarantine_root = Path(args.quarantine_root) if args.quarantine_root \
-        else default_quarantine_root()
 
-    if args.purge_quarantine:
-        # Voie de purge NOMMEE : la quarantaine doit pouvoir etre liberee,
-        # sinon elle deplace le probleme de disque au lieu de le traiter.
-        ok, msg, info = purge_quarantine(quarantine_root)
-        if args.json:
-            print(json.dumps({
-                "purge_quarantine": {
-                    "root": str(quarantine_root),
-                    "ok": ok,
-                    "message": msg,
-                    **(info or {}),
-                },
-            }, ensure_ascii=False))
-        else:
-            if ok:
-                # Les archives de tete de PR OUVERTE survivent a la purge :
-                # les taire ferait lire « quarantaine videe » alors que la
-                # seule copie d'une tete non poussee est encore la.
-                kept = (info or {}).get("preserved", [])
-                kept_part = (f", {len(kept)} archive(s) preservee(s) : "
-                             + ", ".join(kept)) if kept else ""
-                print(f"quarantine purgee : {quarantine_root} "
-                      f"({len((info or {}).get('removed', []))} entree(s), "
-                      f"{(info or {}).get('bytes', 0)} octets{kept_part})")
-            else:
-                print(f"ERROR: purge de la quarantaine refusee : {msg}",
-                      file=sys.stderr)
-        return 0 if ok else 1
+def _purge_quarantine_way(args, quarantine_root: Path) -> int:
+    """Phase 2 -- la voie NOMMEE de purge de la quarantaine.
 
+    Elle SORT de l'organe : une quarantaine non purgeable est un probleme
+    de disque, pas un worktree a diagnostiquer. La voie rend 0 quand la
+    purge a reussi, 1 quand elle a ete refusee.
+    """
+    ok, msg, info = purge_quarantine(quarantine_root)
+    if args.json:
+        print(json.dumps(
+            prune_decision.purge_report(ok, msg, info, quarantine_root),
+            ensure_ascii=False))
+    elif ok:
+        print(prune_decision.purge_ok_text(info, quarantine_root))
+    else:
+        print(prune_decision.purge_refused_text(msg), file=sys.stderr)
+    return 0 if ok else 1
+
+
+def _resolve_scan_target(args) -> tuple[str, int]:
+    """Phase 3 -- la cible de l'analyse (`--path`).
+
+    Rend le chemin canonique de la cible et le code de sortie (0 = la
+    cible est bonne ; 2 = elle ne l'est pas, et le motif a deja ete
+    nomme sur stderr).
+    """
+    # Resolution du chemin canonique de l'analyse (pour comparaison
+    # is_current). Mesuree AVANT le chdir ci-dessous : un --path relatif
+    # se resout contre le cwd d'appel, pas contre lui-meme.
     cwd = args.path or "."
-
-    # Resolution du chemin canonique de l'analyse (pour comparaison is_current).
-    # Mesuree AVANT le chdir ci-dessous : un --path relatif se resout contre le
-    # cwd d'appel, pas contre lui-meme.
     try:
         current_path = str(Path(cwd).resolve())
     except OSError:
         current_path = cwd
+
+    if not args.path:
+        return current_path, 0
 
     # `--path` est le cwd de l'ANALYSE ET la cible du scan -- contrat porte
     # par l'en-tete et le help. Les appels `run_git(...)` resolvent leur
@@ -4300,63 +4323,34 @@ def main() -> int:
     #     crees par pytest, distincts de CoursIA).
     # Le garde `os.chdir(current_path)` est conserve pour les appels
     # `run_gh` et la comparaison `is_current` (cwd reel vs `--path`).
-    if args.path:
-        try:
-            os.chdir(current_path)
-        except OSError as e:
-            print(f"ERROR: --path inutilisable ({args.path}): {e}", file=sys.stderr)
-            return 2
-        # Maintenance#64 : un --path hors de tout depot git doit echouer
-        # TOUT DE SUITE et bruyamment -- le repli silencieux sur le repo de
-        # ce script faisait scannera le wrapper fleet N fois sa ferme
-        # d'origine en croyant couvrir les autres.
-        path_root = _ancestor_repo_root(Path(current_path))
-        if path_root is None:
-            print(
-                f"ERROR: --path hors de tout depot git ({args.path}) -- "
-                f"la cible du scan serait retombee sur le repo de ce "
-                f"script (Maintenance#64)",
-                file=sys.stderr,
-            )
-            return 2
-        global _SCAN_ROOT_OVERRIDE
-        _SCAN_ROOT_OVERRIDE = path_root
-
     try:
-        worktrees = list_worktrees()
-    except RuntimeError as e:
-        print(f"ERROR: {e}", file=sys.stderr)
-        return 2
+        os.chdir(current_path)
+    except OSError as e:
+        print(prune_decision.path_unusable_text(args.path, e),
+              file=sys.stderr)
+        return current_path, 2
+    # Maintenance#64 : un --path hors de tout depot git doit echouer
+    # TOUT DE SUITE et bruyamment -- le repli silencieux sur le repo de
+    # ce script faisait scanner le wrapper fleet N fois sa ferme
+    # d'origine en croyant couvrir les autres.
+    path_root = _ancestor_repo_root(Path(current_path))
+    if path_root is None:
+        print(prune_decision.path_outside_repo_text(args.path),
+              file=sys.stderr)
+        return current_path, 2
+    global _SCAN_ROOT_OVERRIDE
+    _SCAN_ROOT_OVERRIDE = path_root
+    return current_path, 0
 
-    # #21753 : sonde d'identite gh AVANT toute resolution PR. Locale et
-    # gratuite (~50 ms, pas de quota). Echec => mode degrade declare :
-    # banniere en tete du rapport, `degraded: true` dans le JSON, refus
-    # terminaux nommes no_gh_unverifiable -- la passe ne se tait jamais.
-    gh_unavailable_reason = probe_gh_availability()
-    if gh_unavailable_reason is not None:
-        get_pr_resolution().unavailable_reason = gh_unavailable_reason
 
-    # #23330 : une passe = un memo neuf, pour que les compteurs du rapport
-    # decrivent CETTE passe et pas la somme des appels du process.
-    reset_remote_tip_memo()
+def _diagnose_worktrees(worktrees, current_path, args,
+                        gh_unavailable_reason, progress_on) -> tuple:
+    """Phase 6 -- le diagnostic de chaque worktree.
 
-    # #23636 : la passe peut emettre sa progression AU FIL DE L'EAU
-    # (`--progress`). La boucle de diagnostic ne sortait RIEN avant le
-    # rapport final : sur un parc de ~98 worktrees (mesure : ~15 min,
-    # ~9 s par worktree, l'essentiel dans l'ancre PR), l'exploitant
-    # voyait un silence de quart d'heure et ne pouvait distinguer
-    # "lent" de "bloque". La progression part sur STDERR -- stdout reste
-    # le JSON du rapport, qui doit rester analysable par un tiers (la
-    # tache planifiee #14473 y lit le compte de refus). `flush=True` :
-    # sans lui, stderr redirige dans un fichier est bufferise par blocs et
-    # le defaut revient.
-    #
-    # L'emission est OPT-IN : le defaut muet est un contrat de #3895 (le
-    # dry-run interactif reste silencieux ; seule la ligne d'alerte est
-    # opt-in via --warn-threshold). Une progression par defaut cassait ce
-    # contrat -- mesure sur PR #26569 : `test_warn_absent_without_flag`
-    # exige stderr vide sans --warn-threshold.
-    progress_on = bool(args.progress) and not args.quiet
+    Rend la liste des statuts, ou `(None, message)` quand la lecture a
+    echoue : une panne de diagnostic n'est pas un refus (le refus est un
+    verdict, il va dans le rapport).
+    """
     statuses: list[WorktreeStatus] = []
     total = len(worktrees)
     for index, wt in enumerate(worktrees, start=1):
@@ -4375,257 +4369,253 @@ def main() -> int:
                 wt.get("locked_reason"),
             )
         except RuntimeError as e:
-            print(f"ERROR diagnosing {wt['path']}: {e}", file=sys.stderr)
-            return 2
+            return None, prune_decision.diagnose_error_text(wt["path"], e)
         statuses.append(status)
         _progress(progress_on, f"[{index}/{total}] {status.decision} {wt['path']}")
+    return statuses, None
 
-    # Les verdicts MERGED etablis pendant la passe survivent a la passe :
-    # persistance du cache de verdicts (#15369).
+
+def _apply_pass(statuses, args, quarantine_root: Path, progress_on: bool):
+    """Phase 8 -- l'application (`--apply`).
+
+    Le PLAN (l'ordre de traitement, la borne `--max-removals`) est decide
+    par `scripts/ci/prune_worktree_decision.py` ; ici on EXECUTE : detacher
+    les liens ignores, nettoyer les artefacts toleres, decontaminer par
+    quarantaine, archiver la tete d'une PR ouverte, retirer.
+
+    Rend les entrees de rapport et le compte des evenements de la passe.
+    """
+    apply_results: list[dict] = []
+    outcomes: list[str] = []
+    for planned in prune_decision.plan_apply(statuses, args.max_removals):
+        s = planned.status
+        # #DISK 28/11 : `--max-removals N` borne la passe a N retraits.
+        # Les N premiers verdicts REMOVE (dans l'ordre du rapport) sont
+        # retires, les suivants restent en place, signales
+        # max-removals-reached:N (DEFERRED) -- ni nettoies ni retires.
+        # Sans le drapeau (None), le comportement est inchange.
+        if planned.action == prune_decision.ACTION_DEFER:
+            apply_results.append(
+                prune_decision.deferred_result(s, args.max_removals))
+            outcomes.append(prune_decision.OUTCOME_DEFERRED)
+            continue
+        # #29365 : detacher les liens IGNORES avant tout retrait. Un lien
+        # ignore n'est PAS un untracked : `git worktree remove` le suit
+        # et vide sa cible (rc 0, aucun stderr). Le lien part par
+        # `unlink` -- la cible est preservee -- et la cible est
+        # VERIFIEE ; si elle n'est pas intacte, le retrait est REFUSE
+        # (fail-closed, motif nomme).
+        liens, refus_liens = unlink_ignored_links(s)
+        if refus_liens:
+            apply_results.append(
+                prune_decision.link_refusal_result(s, refus_liens[0]))
+            outcomes.append(prune_decision.OUTCOME_LINK_REFUSED)
+            continue
+        # #14619 : nettoyer exactement les artefacts tolérés AVANT le
+        # retrait sans force, sinon git refuse sur tout untracked.
+        # `clean_tolerated_artifacts` detache aussi les liens IGNORES
+        # (#29365) -- l'appel ci-dessus les a deja detaches, son
+        # second passage ne trouve donc plus rien : c'est lui qui
+        # porte le refus fail-closed si l'etat a change entre les deux.
+        try:
+            cleaned = clean_tolerated_artifacts(s)
+        except LienIgnoreRefuse as exc:
+            apply_results.append(
+                prune_decision.link_refusal_result(s, exc.motif))
+            outcomes.append(prune_decision.OUTCOME_LINK_REFUSED)
+            continue
+        # #21743 : decontamination AVANT le retrait. Le `modules/` du
+        # gitdir de ce worktree est DEPLACE en quarantaine : le garde
+        # de git est leve sans `--force`, et les objets du sous-module
+        # sont preserves (la preuve est faite au moment du
+        # deplacement). Si la decontamination echoue, le retrait n'a
+        # PAS lieu -- on ne retire jamais un worktree dont les objets
+        # seraient perdus.
+        quarantine_info = None
+        if s.has_submodules:
+            dest_name = f"{time.strftime('%Y%m%dT%H%M%S')}-{os.getpid()}-" \
+                        f"{Path(s.path).name}"
+            q_ok, q_msg, quarantine_info = quarantine_worktree_modules(
+                s.path, quarantine_root, dest_name,
+                repo_root=_repo_root_for_worktree(s.path),
+            )
+            if not q_ok:
+                apply_results.append(prune_decision.quarantine_refusal_result(
+                    s, cleaned, quarantine_info, q_msg))
+                # Un refus de quarantaine (modules/ rendu au worktree,
+                # retrait annule) est une DECISION de l'organe : exit 0,
+                # avec son decompte -- pas une panne. Deux cas sortent
+                # en 2 : l'echec de la restauration, qui laisse un etat
+                # incoherent (objets en quarantaine, worktree non
+                # decontamine) ; et l'echec de la DECONTAMINATION, ou
+                # le marqueur n'a pas pu quitter le worktree -- l'objet
+                # de l'organe a echoue en cours de route, il ne doit pas
+                # se deguiser en decision.
+                if prune_decision.quarantine_refusal_is_fatal(q_msg):
+                    outcomes.append(prune_decision.OUTCOME_QUARANTINE_FATAL)
+                else:
+                    outcomes.append(prune_decision.OUTCOME_QUARANTINE_REFUSED)
+                continue
+        # --max-pr-open-days : un worktree a PR OPEN expiree n'est retirable
+        # QUE son HEAD ait d'abord ete archive (bundle + MANIFEST). Un
+        # echec d'archivage annule le retrait de ce worktree : c'est une
+        # DECISION de l'organe (exit 0), avec son PROPRE decompte -- le
+        # compteur de quarantaine de sous-modules ne porte plus deux
+        # registres (reserve Hermes du 26/11). Le champ
+        # `pr_open_archive` distingue « rien a archiver » (null) de
+        # « archive refusee » ({ok: false, reason}).
+        pr_open_archive_info: Optional[dict] = None
+        if s.pr_open_archived:
+            dest_name = f"{time.strftime('%Y%m%dT%H%M%S')}-{os.getpid()}-" \
+                        f"{Path(s.path).name}"
+            arch_ok, arch_msg, arch_info = archive_worktree_head(
+                s, quarantine_root, dest_name,
+                repo_root=_repo_root_for_worktree(s.path),
+            )
+            if arch_ok:
+                pr_open_archive_info = {"ok": True, **(arch_info or {})}
+            else:
+                pr_open_archive_info = {"ok": False, "reason": arch_msg}
+        if s.pr_open_archived and not pr_open_archive_info["ok"]:
+            apply_results.append(prune_decision.archive_refusal_result(
+                s, cleaned, quarantine_info, pr_open_archive_info))
+            outcomes.append(prune_decision.OUTCOME_ARCHIVE_REFUSED)
+            continue
+        ok, stderr = apply_removal(s)
+        if ok:
+            # #29365 : apres le retrait, les cibles des liens detaches
+            # doivent etre INTACTES. Si le geste les a amputees, le
+            # motif est nomme -- jamais un silence.
+            casse = verifier_cible_lien(liens)
+            if casse:
+                ok = False
+                stderr = (stderr + " | " if stderr else "") + casse[0]
+        apply_results.append(prune_decision.removal_result(
+            s, ok, stderr, cleaned, quarantine_info, pr_open_archive_info,
+            liens))
+        _progress(progress_on, f"[apply] {'retrait' if ok else 'ECHEC'} {s.path}")
+        if ok:
+            outcomes.append(prune_decision.OUTCOME_REMOVED)
+        else:
+            outcomes.append(prune_decision.OUTCOME_APPLY_ERROR)
+    return apply_results, prune_decision.count_outcomes(outcomes)
+
+
+def main() -> int:
+    """L'ORGANISATION de la passe, en phases nommees.
+
+    Chaque phase fait UNE chose et rend CE qu'elle produit a la phase
+    suivante :
+
+    1. les arguments -- le contrat de la CLI ne bouge pas ;
+    2. la voie NOMMEE de purge de la quarantaine (elle sort de l'organe) ;
+    3. la cible de l'analyse (`--path`) ;
+    4. la collecte de la ferme (`git worktree list`) ;
+    5. la sonde gh et le memo de la passe ;
+    6. le diagnostic de chaque worktree ;
+    7. la persistance des verdicts PR de la passe ;
+    8. l'application (`--apply`) ;
+    9. le rapport (JSON ou texte) ;
+    10. les signaux (MUTE, WARN) et le code de sortie.
+
+    Ce qui se DECIDE vit dans `scripts/ci/prune_worktree_decision.py` : ici
+    restent le reseau, le disque, l'horloge, le journal et les codes de
+    sortie.
+    """
+    # Phase 1 -- les arguments.
+    args = _build_parser().parse_args()
+
+    # #21743 : la decontamination par quarantaine est OPT-IN (un drapeau
+    # dedie), jamais un effet de bord du `--apply`.
+    quarantine_root = Path(args.quarantine_root) if args.quarantine_root \
+        else default_quarantine_root()
+
+    # Phase 2 -- la voie de purge nommee.
+    if args.purge_quarantine:
+        return _purge_quarantine_way(args, quarantine_root)
+
+    # Phase 3 -- la cible de l'analyse.
+    current_path, rc = _resolve_scan_target(args)
+    if rc != 0:
+        return rc
+
+    # Phase 4 -- la collecte de la ferme.
+    try:
+        worktrees = list_worktrees()
+    except RuntimeError as e:
+        print(f"ERROR: {e}", file=sys.stderr)
+        return 2
+
+    # Phase 5 -- la sonde d'identite gh et le memo de la passe.
+    #
+    # #21753 : sonde d'identite gh AVANT toute resolution PR. Locale et
+    # gratuite (~50 ms, pas de quota). Echec => mode degrade declare :
+    # banniere en tete du rapport, `degraded: true` dans le JSON, refus
+    # terminaux nommes no_gh_unverifiable -- la passe ne se tait jamais.
+    gh_unavailable_reason = probe_gh_availability()
+    if gh_unavailable_reason is not None:
+        get_pr_resolution().unavailable_reason = gh_unavailable_reason
+    # #23330 : une passe = un memo neuf, pour que les compteurs du rapport
+    # decrivent CETTE passe et pas la somme des appels du process.
+    reset_remote_tip_memo()
+
+    # Phase 6 -- le diagnostic de chaque worktree.
+    #
+    # #23636 : la passe peut emettre sa progression AU FIL DE L'EAU
+    # (`--progress`). La boucle de diagnostic ne sortait RIEN avant le
+    # rapport final : sur un parc de ~98 worktrees (mesure : ~15 min,
+    # ~9 s par worktree, l'essentiel dans l'ancre PR), l'exploitant
+    # voyait un silence de quart d'heure et ne pouvait distinguer
+    # "lent" de "bloque". La progression part sur STDERR -- stdout reste
+    # le JSON du rapport, qui doit rester analysable par un tiers (la
+    # tache planifiee #14473 y lit le compte de refus). `flush=True` :
+    # sans lui, stderr redirige dans un fichier est bufferise par blocs et
+    # le defaut revient.
+    #
+    # L'emission est OPT-IN : le defaut muet est un contrat de #3895 (le
+    # dry-run interactif reste silencieux ; seule la ligne d'alerte est
+    # opt-in via --warn-threshold). Une progression par defaut cassait ce
+    # contrat -- mesure sur PR #26569 : `test_warn_absent_without_flag`
+    # exige stderr vide sans --warn-threshold.
+    progress_on = bool(args.progress) and not args.quiet
+    statuses, erreur = _diagnose_worktrees(
+        worktrees, current_path, args, gh_unavailable_reason, progress_on)
+    if erreur is not None:
+        print(erreur, file=sys.stderr)
+        return 2
+
+    # Phase 7 -- les verdicts MERGED etablis pendant la passe survivent a la
+    # passe : persistance du cache de verdicts (#15369).
     get_pr_resolution().flush()
 
-    # Application
+    # Phase 8 -- l'application (`--apply`).
     apply_results: list[dict] = []
-    refused_count = 0
-    removal_count = 0
-    quarantine_refused_count = 0
-    archive_refused_count = 0
-    # #29365 : retraits refuses parce qu'un lien ignore n'a pas pu etre
-    # detache (ou que sa cible n'etait pas intacte) -- le worktree reste
-    # sur disque.
-    link_refused_count = 0
-    error_count = 0
-    max_removals_deferred = 0
-    removals_scheduled = 0
+    counters = prune_decision.ApplyCounters()
     if args.apply:
-        for s in statuses:
-            if s.decision != "REMOVE":
-                if s.decision == "REFUSE":
-                    refused_count += 1
-                continue
-            # #DISK 28/11 : `--max-removals N` borne la passe a N retraits.
-            # Les N premiers verdicts REMOVE (dans l'ordre du rapport) sont
-            # retires, les suivants restent en place, signales
-            # max-removals-reached:N (DEFERRED) -- ni nettoies ni retires.
-            # Sans le drapeau (None), le comportement est inchange.
-            if (
-                args.max_removals is not None
-                and removals_scheduled >= args.max_removals
-            ):
-                apply_results.append({
-                    "path": s.path,
-                    "branch": s.branch,
-                    "pr_number": s.pr_number,
-                    "applied": False,
-                    "stderr": f"max-removals-reached:{args.max_removals}",
-                    "cleaned_artifacts": [],
-                    "quarantine": None,
-                    "pr_open_archive": None,
-                })
-                max_removals_deferred += 1
-                continue
-            removals_scheduled += 1
-            # #29365 : detacher les liens IGNORES avant tout retrait. Un lien
-            # ignore n'est PAS un untracked : `git worktree remove` le suit
-            # et vide sa cible (rc 0, aucun stderr). Le lien part par
-            # `unlink` -- la cible est preservee -- et la cible est
-            # VERIFIEE ; si elle n'est pas intacte, le retrait est REFUSE
-            # (fail-closed, motif nomme).
-            liens, refus_liens = unlink_ignored_links(s)
-            if refus_liens:
-                apply_results.append({
-                    "path": s.path,
-                    "branch": s.branch,
-                    "pr_number": s.pr_number,
-                    "applied": False,
-                    "stderr": "reparse-point-refused:" + refus_liens[0],
-                    "cleaned_artifacts": [],
-                    "quarantine": None,
-                    "pr_open_archive": None,
-                })
-                link_refused_count += 1
-                continue
-            # #14619 : nettoyer exactement les artefacts tolérés AVANT le
-            # retrait sans force, sinon git refuse sur tout untracked.
-            # `clean_tolerated_artifacts` detache aussi les liens IGNORES
-            # (#29365) -- l'appel ci-dessus les a deja detaches, son
-            # second passage ne trouve donc plus rien : c'est lui qui
-            # porte le refus fail-closed si l'etat a change entre les deux.
-            try:
-                cleaned = clean_tolerated_artifacts(s)
-            except LienIgnoreRefuse as exc:
-                apply_results.append({
-                    "path": s.path,
-                    "branch": s.branch,
-                    "pr_number": s.pr_number,
-                    "applied": False,
-                    "stderr": "reparse-point-refused:" + exc.motif,
-                    "cleaned_artifacts": [],
-                    "quarantine": None,
-                    "pr_open_archive": None,
-                })
-                link_refused_count += 1
-                continue
-            # #21743 : decontamination AVANT le retrait. Le `modules/` du
-            # gitdir de ce worktree est DEPLACE en quarantaine : le garde
-            # de git est leve sans `--force`, et les objets du sous-module
-            # sont preserves (la preuve est faite au moment du
-            # deplacement). Si la decontamination echoue, le retrait n'a
-            # PAS lieu -- on ne retire jamais un worktree dont les objets
-            # seraient perdus.
-            quarantine_info = None
-            if s.has_submodules:
-                dest_name = f"{time.strftime('%Y%m%dT%H%M%S')}-{os.getpid()}-" \
-                            f"{Path(s.path).name}"
-                q_ok, q_msg, quarantine_info = quarantine_worktree_modules(
-                    s.path, quarantine_root, dest_name,
-                    repo_root=_repo_root_for_worktree(s.path),
-                )
-                if not q_ok:
-                    apply_results.append({
-                        "path": s.path,
-                        "branch": s.branch,
-                        "pr_number": s.pr_number,
-                        "applied": False,
-                        "stderr": f"quarantine-refused:{q_msg}",
-                        "cleaned_artifacts": cleaned,
-                        "quarantine": quarantine_info or {"error": q_msg},
-                        "pr_open_archive": None,
-                    })
-                    # Un refus de quarantaine (modules/ rendu au worktree,
-                    # retrait annule) est une DECISION de l'organe : exit 0,
-                    # avec son decompte -- pas une panne. Deux cas sortent
-                    # en 2 : l'echec de la restauration, qui laisse un etat
-                    # incoherent (objets en quarantaine, worktree non
-                    # decontamine) ; et l'echec de la DECONTAMINATION, ou
-                    # le marqueur n'a pas pu quitter le worktree -- l'objet
-                    # de l'organe a echoue en cours de route, il ne doit pas
-                    # se deguiser en decision.
-                    if q_msg.startswith(("quarantine-restore-failed",
-                                         "decontamination-failed")):
-                        error_count += 1
-                    else:
-                        quarantine_refused_count += 1
-                    continue
-            # --max-pr-open-days : un worktree a PR OPEN expiree n'est retirable
-            # QUE son HEAD ait d'abord ete archive (bundle + MANIFEST). Un
-            # echec d'archivage annule le retrait de ce worktree : c'est une
-            # DECISION de l'organe (exit 0), avec son PROPRE decompte -- le
-            # compteur de quarantaine de sous-modules ne porte plus deux
-            # registres (reserve Hermes du 26/11). Le champ
-            # `pr_open_archive` distingue « rien a archiver » (null) de
-            # « archive refusee » ({ok: false, reason}).
-            pr_open_archive_info: Optional[dict] = None
-            if s.pr_open_archived:
-                dest_name = f"{time.strftime('%Y%m%dT%H%M%S')}-{os.getpid()}-" \
-                            f"{Path(s.path).name}"
-                arch_ok, arch_msg, arch_info = archive_worktree_head(
-                    s, quarantine_root, dest_name,
-                    repo_root=_repo_root_for_worktree(s.path),
-                )
-                if arch_ok:
-                    pr_open_archive_info = {"ok": True, **(arch_info or {})}
-                else:
-                    pr_open_archive_info = {"ok": False, "reason": arch_msg}
-                    archive_refused_count += 1
-            if s.pr_open_archived and not pr_open_archive_info["ok"]:
-                apply_results.append({
-                    "path": s.path,
-                    "branch": s.branch,
-                    "pr_number": s.pr_number,
-                    "applied": False,
-                    "stderr": "pr-open-archive-refused:" + (
-                        pr_open_archive_info["reason"]),
-                    "cleaned_artifacts": cleaned,
-                    "quarantine": quarantine_info,
-                    "pr_open_archive": pr_open_archive_info,
-                })
-                continue
-            ok, stderr = apply_removal(s)
-            if ok:
-                # #29365 : apres le retrait, les cibles des liens detaches
-                # doivent etre INTACTES. Si le geste les a amputees, le
-                # motif est nomme -- jamais un silence.
-                casse = verifier_cible_lien(liens)
-                if casse:
-                    ok = False
-                    stderr = (stderr + " | " if stderr else "") + casse[0]
-            apply_results.append({
-                "path": s.path,
-                "branch": s.branch,
-                "pr_number": s.pr_number,
-                "applied": ok,
-                "stderr": stderr,
-                "cleaned_artifacts": cleaned,
-                "quarantine": quarantine_info,
-                "pr_open_archive": pr_open_archive_info,
-                "liens_detaches": liens,
-            })
-            _progress(progress_on, f"[apply] {'retrait' if ok else 'ECHEC'} {s.path}")
-            if ok:
-                removal_count += 1
-            else:
-                error_count += 1
+        apply_results, counters = _apply_pass(
+            statuses, args, quarantine_root, progress_on)
 
+    # Le compte des refus : un REFUSE est un VERDICT, pas un evenement
+    # d'application -- il se compte sur les statuts, jamais sur la passe.
     refused_count = sum(1 for s in statuses if s.decision == "REFUSE")
 
-    # Sortie
+    # Phase 9 -- le rapport.
     if args.json:
-        out = {
-            "scanned": len(statuses),
-            # #127 : un organe qui n'a diagnostique AUCUN worktree (scanned=0)
-            # n'atteste PAS une ferme propre -- il est MUET. Le flag rend un
-            # silence (`scanned=0`, stdout vide, rc=0) discriminable d'une passe
-            # propre ; avant, les deux signatures etaient identiques (classe
-            # #86, 8 nuits sur ai-01). Pure observabilite : aucune decision de
-            # retrait n'est modifiee, l'ancre `--search head:<b>` est intacte.
-            "mute": len(statuses) == 0,
-            "removable": sum(1 for s in statuses if s.decision == "REMOVE"),
-            "refused": refused_count,
-            "refusal_reasons": refusal_reason_breakdown(statuses),
-            "lane_refusals": lane_refusal_breakdown(statuses),
-            "skipped_current": sum(
-                1 for s in statuses if s.decision == "SKIP_CURRENT"
-            ),
-            "dry_run": not args.apply,
-            # #DISK 28/11 : la borne de la passe --apply (None = pas de
-            # borne, comportement inchange). Toujours present : un champ
-            # absent se lirait "non mesure".
-            "max_removals": args.max_removals,
-            "degraded": gh_unavailable_reason is not None,
-            "gh_unavailable_reason": gh_unavailable_reason,
-            "api_stats": get_pr_resolution().stats,
-            # #23330 : budget et effet de la confrontation au tip distant.
-            # Toujours present (un champ absent se lirait "non mesure").
-            "remote_tip_stats": dict(REMOTE_TIP_STATS),
-            # v1.3 : chemins des worktrees REMOVE-ready dont le lock
-            # d'agent a ete reconnu mort (l'apply les deverrouille puis
-            # les retire). Toujours present, vide si rien -- un champ
-            # absent se lirait "non mesure".
-            "dead_lock_unlocked": [
-                s.path for s in statuses if s.dead_lock_unlocked
-            ],
-            # #14195 : identite du code et de la ferme (additif, ne change
-            # aucune decision) + nommage un par un des verrous vus. Sans
-            # ces deux blocs, un rapport de la ferme X ne dit ni quelle
-            # version du script l'a produit, ni quels verrous il a vus :
-            # l'occurrence reste alors INDECIDABLE et l'on reconstitue
-            # l'histoire depuis un journal de tache planifiee.
-            "organ": organ_identity(),
-            "locks": locks_summary(statuses),
-            "statuses": [s.to_dict() for s in statuses],
-        }
-        if args.apply:
-            out["apply_results"] = apply_results
-            out["applied"] = removal_count
-            out["apply_errors"] = error_count
-            out["apply_quarantine_refusals"] = quarantine_refused_count
-            out["apply_archive_refusals"] = archive_refused_count
-            # #29365 : retraits refuses pour lien ignore non detachable.
-            out["apply_link_refusals"] = link_refused_count
-            # #DISK 28/11 : nombre de verdicts REMOVE au-dela de la borne
-            # --max-removals (deferres, non retires, non des echecs).
-            out["max_removals_deferred"] = max_removals_deferred
+        out = prune_decision.build_json_report(
+            statuses,
+            dry_run=not args.apply,
+            max_removals=args.max_removals,
+            gh_unavailable_reason=gh_unavailable_reason,
+            api_stats=get_pr_resolution().stats,
+            remote_tip_stats=REMOTE_TIP_STATS,
+            organ=organ_identity(),
+            locks=locks_summary(statuses),
+            refusal_reasons=refusal_reason_breakdown(statuses),
+            lane_refusals=lane_refusal_breakdown(statuses),
+            refused=refused_count,
+            apply_results=apply_results,
+            counters=counters,
+        )
         print(json.dumps(out, indent=2, ensure_ascii=False))
     else:
         # Texte
@@ -4634,90 +4624,45 @@ def main() -> int:
                               apply_results=apply_results,
                               gh_unavailable_reason=gh_unavailable_reason))
             print()
-            print(f"applied={removal_count}  errors={error_count}"
-                  f"  quarantine_refusals={quarantine_refused_count}",
-                  end="")
-            # La ligne ne s'allonge que quand l'archive a refuse : sans
-            # `--max-pr-open-days`, la sortie texte est inchangee.
-            if archive_refused_count:
-                print(f"  archive_refusals={archive_refused_count}", end="")
-            # #29365 : comme l'archive, la ligne ne s'allonge que si un
-            # retrait a ete refuse pour un lien ignore non detachable.
-            if link_refused_count:
-                print(f"  link_refusals={link_refused_count}", end="")
-            # #DISK 28/11 : la borne a deferre des retraits -- ne s'affiche
-            # que quand `--max-removals` est en jeu, sinon la ligne est
-            # inchangee.
-            if max_removals_deferred:
-                print(f"  max_removals_deferred={max_removals_deferred}",
-                      end="")
-            print()
+            print(prune_decision.apply_summary_line(counters))
         else:
             print(render_text(statuses, dry_run=True,
                               gh_unavailable_reason=gh_unavailable_reason))
-        # #127 : symetrie du signal MUTE en mode texte. Un appelant qui ne lit
-        # que stdout doit voir la meme information que le champ JSON `mute` et
-        # que la ligne `MUTE:` sur stderr ; sans cette ligne, un passage
-        # `scanned=0` rend un stdout blanc, indiscernable d'une passe propre
-        # (reserve Hermes sur #22440, complement symetrique du flag JSON).
+        # #127 : symetrie du signal MUTE en mode texte. Un appelant qui ne
+        # lit que stdout doit voir la meme information que le champ JSON
+        # `mute` et que la ligne `MUTE:` sur stderr ; sans cette ligne, un
+        # passage `scanned=0` rend un stdout blanc, indiscernable d'une
+        # passe propre (reserve Hermes sur #22440, complement symetrique
+        # du flag JSON).
         if len(statuses) == 0:
-            print(
-                "scanned=0  (aucun worktree diagnostique -- passage muet, "
-                "pas propre ; voir aussi MUTE sur stderr, #127)"
-            )
+            print(prune_decision.TEXTE_MUTE_STDOUT)
         # #14195 : identite du code et de la ferme, et nommage un par un des
         # verrous vus -- en mode TEXTE aussi. Le journal de la tache
         # planifiee est un log texte : sans cette ligne, la ferme et la
         # version du script restaient invisibles dans le seul endroit ou
         # l'occurrence a ete observee (nuit du 2026-11-25 sur ai-01).
-        ident = organ_identity()
-        print(
-            f"organ: script={ident['script_path']}"
-            f" sha256={ident['script_sha256']}"
-            f" repo_root={ident['repo_root']}"
-            f" at={ident['generated_at']}"
-        )
-        lock_rows = locks_summary(statuses)
-        if lock_rows:
-            print(f"locks: {len(lock_rows)} verrou(s) vu(s)")
-            for row in lock_rows:
-                print(
-                    f"  LOCK {row['path']} class={row['lock_class']}"
-                    f" pid={row['lock_pid']} decision={row['decision']}"
-                    f" reason={row['refusal_reason']}"
-                    f" raw={row['reason']}"
-                )
+        print(prune_decision.organ_identity_line(organ_identity()))
+        for ligne in prune_decision.lock_lines(locks_summary(statuses)):
+            print(ligne)
         # Budget API de la passe (#15369) : la mesure est un livrable, pas
         # un side-effect silencieux.
-        st = get_pr_resolution().stats
-        print(
-            f"api: cache={st['cache_hits']} lot={st['listing_calls']}"
-            f" hits_lot={st['listing_hits']} ancre={st['anchor_calls']}"
-            f" degrade={st['listing_degraded']}"
-        )
+        print(prune_decision.api_stats_line(get_pr_resolution().stats))
         # #23330 : ce que la confrontation au tip distant a change, pour
         # que la mesure soit lisible sans relire les refus un par un.
-        rt = REMOTE_TIP_STATS
-        if rt["calls"]:
-            print(
-                f"tip distant: appels={rt['calls']} ok={rt['ok']}"
-                f" absent={rt['absent']} indetermine={rt['unknown']}"
-                f" leves_egalite={rt['cleared_equal']}"
-                f" leves_ancetre={rt['cleared_ancestor']}"
-            )
+        tip = prune_decision.remote_tip_line(REMOTE_TIP_STATS)
+        if tip:
+            print(tip)
 
+    # Phase 10 -- les signaux et le code de sortie.
+    #
     # #127 : un organe muet (scanned=0) n'est PAS une attestation de ferme
     # propre. Averti sur stderr -- le journal de la tache planifiee fusionne
     # les deux flux, et en --json le stdout doit rester pur pour json.loads.
-    # Le champ JSON `mute` (ci-dessus) porte la meme information aux lecteurs
-    # structurels ; aucun des deux ne modifie une decision de retrait.
+    # Le champ JSON `mute` (ci-dessus) porte la meme information aux
+    # lecteurs structurels ; aucun des deux ne modifie une decision de
+    # retrait.
     if len(statuses) == 0:
-        print(
-            "MUTE: aucun worktree diagnostique (scanned=0) -- ce rapport "
-            "n'atteste pas une ferme propre ; le passage est silencieux, "
-            "pas propre (#127).",
-            file=sys.stderr,
-        )
+        print(prune_decision.TEXTE_MUTE_STDERR, file=sys.stderr)
 
     # Seuil d'alerte (#3895) : stderr, jamais stdout -- en --json le stdout
     # doit rester pur pour `json.loads` ; la tache planifiee fusionne les
@@ -4733,9 +4678,7 @@ def main() -> int:
     # s'est deroulee ; seuls les echecs d'infrastructure gh/git et les
     # echecs d'application sortent en 2. Le detail des refus vit dans le
     # rapport (decompte par classe, lane_refusals, WARN au-dela du seuil).
-    if error_count > 0:
-        return 2
-    return 0
+    return prune_decision.exit_code(counters)
 
 
 def run() -> int:

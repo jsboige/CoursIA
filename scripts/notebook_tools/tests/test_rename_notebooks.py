@@ -1087,7 +1087,8 @@ class TestTwoCommitDiscipline(unittest.TestCase):
             try:
                 with mock.patch.object(rn, "run_organs", return_value=0):
                     rc = rn.main(["--mapping", str(tsv), "--apply",
-                                 "--lane", "test-lane"])
+                                 "--lane", "test-lane",
+                                 "--ledger-slug", "test-slug"])
             finally:
                 os.chdir(cwd)
             self.assertEqual(rc, 0)
@@ -1099,11 +1100,15 @@ class TestTwoCommitDiscipline(unittest.TestCase):
             c2 = _git(repo, "diff", "--name-status", "HEAD~1", "HEAD")
             self.assertNotIn(f"R100\t{OLD}\t{NEW}", c2)
             self.assertIn("M\tMyIA.AI.Notebooks/S/README.md", c2)
-            self.assertIn("A\tdocs/reference/rename-ledger.tsv", c2)
+            # #30717 : un fichier par deplacement, jamais le fichier gele
+            self.assertIn("A\tdocs/reference/rename-ledger.d/", c2)
+            self.assertNotIn("A\tdocs/reference/rename-ledger.tsv", c2)
             # le notebook renomme n'est PAS re-serialise au commit 2
             self.assertNotIn(f"M\t{NEW}", c2)
             # le registre porte la paire et la lane
-            ledger = (repo / rn.LEDGER_RELPATH).read_text(encoding="utf-8")
+            written = list((repo / "docs/reference/rename-ledger.d").glob("*-test-slug.tsv"))
+            self.assertEqual(len(written), 1)
+            ledger = written[0].read_text(encoding="utf-8")
             self.assertIn(f"{OLD}\t{NEW}", ledger)
             self.assertIn("test-lane", ledger)
 
@@ -1336,20 +1341,33 @@ class TestRebaseHelper(unittest.TestCase):
     def test_append_ledger_repares_a_missing_trailing_newline(self):
         """#16231 : une entree ajoutee a un registre qui ne finit pas par un
         saut de ligne serait concatenee a la derniere, qui deviendrait
-        illisible pour tout lecteur."""
+        illisible pour tout lecteur.
+
+        #30717 : le registre ecrit est desormais le fichier du deplacement
+        sous `rename-ledger.d/` ; le fichier gele n'est jamais touche."""
         with tempfile.TemporaryDirectory() as td:
             repo = Path(td)
             _init_repo(repo)
-            ledger = repo / rn.LEDGER_RELPATH
-            ledger.parent.mkdir(parents=True, exist_ok=True)
-            ledger.write_text(
+            frozen = repo / rn.LEDGER_RELPATH
+            frozen.parent.mkdir(parents=True, exist_ok=True)
+            frozen.write_text(
                 "ancien\tnouveau\tdate\tlane\nA\tB\t2026-11-11\tlane",
                 encoding="utf-8", newline="")
-            rn.append_ledger([("C", "D")], "lane-x", repo)
-            lines = ledger.read_text(encoding="utf-8").splitlines()
+            target = repo / rn.LEDGER_DIR_RELPATH / "2026-12-06-x.tsv"
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(
+                "ancien\tnouveau\tdate\tlane\nA\tB\t2026-11-11\tlane",
+                encoding="utf-8", newline="")
+            rn.append_ledger([("C", "D")], "lane-x", repo,
+                             slug="x", date="2026-12-06")
+            lines = target.read_text(encoding="utf-8").splitlines()
             self.assertEqual(len(lines), 3)
             self.assertEqual(lines[1], "A\tB\t2026-11-11\tlane")
             self.assertTrue(lines[2].startswith("C\tD\t"))
+            # le fichier gele est reste intact, saut de ligne final compris
+            self.assertEqual(
+                frozen.read_text(encoding="utf-8"),
+                "ancien\tnouveau\tdate\tlane\nA\tB\t2026-11-11\tlane")
 
 
 class TestPropose(unittest.TestCase):

@@ -244,6 +244,10 @@ def changed_files(
     proc = subprocess.run(
         [
             "git",
+            # `core.quotePath=false` (#28809) : les chemins cites ne se
+            # comparent ni ne s'ouvrent -- la mesure perdrait ces commits.
+            "-c",
+            "core.quotePath=false",
             "-C",
             str(root),
             "log",

@@ -1,0 +1,21 @@
+date: '2026-12-06'
+by: myia-po-2023:CoursIA
+python_sha: 6a87ec01c7bc9a442939f09fb0431212ae105a15
+csharp_sha: eab7bd261c311bfe4f9af3d720bdac9ce5ec69ec
+content_python_sha: f9b0f74ffa51f85ea73d0abea4e83d70d0492c4f027dfdee2929daaa22c9bf15
+content_csharp_sha: d182e4e6bf66c7ce75e88552a6d29d18745a50af0d6cfa349598753908b317e6
+reason: 'Re-attestation apres fusion de main dans la branche (PR #30642). Cote C#
+  : Infer-14-Recommenders de main apres #30182 (nommage des noeuds des graphes de
+  facteurs, blob eab7bd261c ; par rapport au blob que couvrait l attestation 0061
+  : deux cellules de code source changees, cellules 8 et 25, ajouts de .Named(...),
+  six sorties de figure actualisees, zero markdown). Cote Python : PyMC-14-Recommenders
+  de cette branche (alignement du titre interne sur le numero de fichier, une cellule
+  markdown ; les 31 cellules de code sont byte-identiques a main, source, execution_count
+  et sorties). Mesure cellule a cellule sur les blobs de tete : 82 cellules dont 31
+  code cote Python, 96 cellules dont 34 code cote C#, nombres inchanges par rapport
+  aux deux attestations precedentes. L attestation 0060 (myia-po-2027) couvrait le
+  C# actuel contre le Python de main, la 0061 couvrait le Python actuel contre l ancien
+  C# : celle-ci enregistre les deux blobs de tete. Axe de parite semantic inchange
+  : systemes de recommandation (filtrage collaboratif) modelises dans les deux stacks,
+  Infer.NET EP/VMP cote C#, PyMC NUTS cote Python.'
+audit_kind: manual

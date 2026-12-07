@@ -1,6 +1,6 @@
 # Protocole de variation — détail, justifications mesurées, incidents fondateurs
 
-> REFERENCE — vivante — dernière révision 2026-12-01
+> REFERENCE — vivante — dernière révision 2026-12-05
 
 Détail déporté de [`.claude/rules/variation-protocol.md`](../../.claude/rules/variation-protocol.md) (harness-hygiene : la règle reste succincte et auto-chargée, le détail vit ici et se lit à la demande).
 
@@ -59,7 +59,7 @@ Organe : [`scripts/variation_light_cap.py`](../../scripts/variation_light_cap.py
 
 ### 4.1 Vue agrégée cross-lane (per-lane, 7j)
 
-`scripts/variation_light_cap.py` répond à « *combien de LIGHT cette lane peut-elle encore merger aujourd'hui ?* » — utile au merge-gate, aveugle au cluster. La **vue d'ensemble** (où le provisionnement manque, quelles lanes en monoculture, combien de PRs sans tag) est dans [`scripts/coordination_budget.py`](../../scripts/coordination_budget.py) — sorti par #9868, vérifié sur main par #9859. Deux modes :
+`scripts/variation_light_cap.py` répond à « *combien de LIGHT cette lane peut-elle encore merger aujourd'hui ?* » — utile au merge-gate, aveugle au cluster. La **vue d'ensemble** (où le provisionnement manque, quelles lanes en monoculture, combien de PRs sans tag) est dans [`scripts/coordination/coordination_budget.py`](../../scripts/coordination/coordination_budget.py) — sorti par #9868, vérifié sur main par #9859. Deux modes :
 
 - `--days N` (défaut 7) : live via `gh pr list --state merged --search "merged:>=YYYY-MM-DD" --json number,title,body,mergedAt,labels`.
 - `--replay <file>` : offline (test, audit historique post-mortem).

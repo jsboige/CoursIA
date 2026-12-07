@@ -3,7 +3,7 @@
 
 Why this exists
 ---------------
-`detect_duplicate_issues.py` catches duplicate ISSUES (same title, same time
+`scripts/coordination/detect_duplicate_issues.py` catches duplicate ISSUES (same title, same time
 window). It cannot see the more expensive defect: two OPEN pull requests
 touching at least one identical file path, opened by the SAME lane or by
 coordinateur, usually for the same issue.

@@ -13,7 +13,7 @@ coordonnateur a publie ce faux compte deux fois avant de le corriger lui-meme.
 
 Le verdict reel vit dans ``reviews[].body`` (prefixe ``VERDICT:``) et dans
 les commentaires de persona -- la lecon a deux surfaces de
-``scripts/review_coverage.py`` (#16133/#16145 : une persona contrainte en
+``scripts/coordination/review_coverage.py`` (#16133/#16145 : une persona contrainte en
 jeton emet son verdict en COMMENTAIRE d'issue). Le marqueur de persona est
 celui du canon ``check_unaddressed_nits`` (en-tete gras admis #14503,
 citation backtick exclue #13030) -- importe, jamais copie.

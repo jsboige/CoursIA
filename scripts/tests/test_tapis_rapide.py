@@ -217,7 +217,11 @@ def test_une_remise_de_main_sans_condition_ne_gele_plus():
     assert etat(lec, 3).ecart == "RECLAMEE"    # un claim posterieur reprend
     assert etat(lec, 4).ecart is None          # ma propre lane : comme les autres
     assert etat(lec, 5).ecart is None          # un [NOT-DELIVERED] la rouvre
-    assert etat(lec, 6).ecart is None          # un conteneur rendu aussi
+    # Un CONTENEUR reste sous le plafond hebdomadaire (#22500) : une remise de
+    # main l'arme, comme le lit le controle de claim (« rendu de main sur
+    # l'EPIC il y a X j ») -- #30488. Un GRAIN rendu redevient servable ; un
+    # conteneur rendu est un conteneur chaud, la semaine durant.
+    assert etat(lec, 6).ecart == "PLAFOND"
 
 
 def test_pause_explicite_ecarte_sans_delai():
@@ -327,9 +331,12 @@ def test_plafond_epic_visite_par_une_autre_lane():
                    issue(12, labels=["EPIC"], comments=[vieux])])
     e10 = etat(lec, 10)
     assert e10.ecart == "PLAFOND"
-    assert e10.motif == f"plafond EPIC (#22500) : visite de {AUTRE} il y a 3.0 j (< 7 j)"
+    # Le rapport nomme la REPRISE : l'instant ou le plafond se leve (#30488).
+    assert e10.motif == (f"plafond EPIC (#22500) : visite de {AUTRE} il y a 3.0 j "
+                         f"(< 7 j) -- reprise le 2026-11-17T12:00Z")
     assert etat(lec, 11).ecart == "PLAFOND"  # un [DELIVERED] est une visite
-    assert etat(lec, 11).motif == f"plafond EPIC (#22500) : visite de {AUTRE} il y a 5.0 j (< 7 j)"
+    assert etat(lec, 11).motif == (f"plafond EPIC (#22500) : visite de {AUTRE} "
+                                   f"il y a 5.0 j (< 7 j) -- reprise le 2026-11-15T12:00Z")
     assert etat(lec, 12).ecart is None  # la visite a plus de PLAFOND_EPIC_J jours
 
 
@@ -347,8 +354,9 @@ def test_plafond_epic_filles_et_exemptions():
     ])
     e20 = etat(lec, 20)
     assert e20.ecart == "PLAFOND"
-    assert e20.motif == "plafond EPIC (#22500) : sous-issue #21 creee il y a 2.0 j (< 7 j)"
-    assert etat(lec, 22).ecart is None   # mes visites n'arment pas (#25443)
+    assert e20.motif == ("plafond EPIC (#22500) : sous-issue #21 creee il y a 2.0 j "
+                         "(< 7 j) -- reprise le 2026-11-18T12:00Z")
+    assert etat(lec, 22).ecart is None   # ma visite EN COURS n'arme pas (#25443)
     assert etat(lec, 23).ecart is None   # consolidation exempte
     assert etat(lec, 24).ecart is None   # PLAFOND ne vise que les conteneurs
 

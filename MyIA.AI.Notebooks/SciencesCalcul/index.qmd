@@ -11,7 +11,7 @@ Cette carte présente cinq entrées complémentaires. Choisissez une question pl
 
 **Prérequis.** Dérivées et intégration ; Python pour les exemples numériques.
 
-**Points d'entrée.** Le parcours Mathématiques se construit. Pour le calcul exact, la [série SymPy](../SymbolicAI/SymPy/README.md) apprend l'outil ; son étape sur [l'équation différentielle linéaire](../SymbolicAI/SymPy/SymPy-05-Equation-Differentielle-Lineaire-Python.ipynb) obtient une forme close, la contrôle et mesure l'écart d'un solveur numérique. Le [triangle scalaire](../Physique/Integrales/Integrales-01-Triangle-Scalaire-Python.ipynb) présente des intégrales et plusieurs voies de calcul.
+**Points d'entrée.** Le parcours Mathématiques se construit. Pour le calcul exact, la [série SymPy](../SymbolicAI/SymPy/README.md) apprend l'outil ; son étape sur [l'équation différentielle linéaire](../SymbolicAI/SymPy/SymPy-05-Equation-Differentielle-Lineaire-Python.ipynb) obtient une forme close, la contrôle et mesure l'écart d'un solveur numérique. Le [triangle scalaire](Physique/Integrales/Integrales-01-Triangle-Scalaire-Python.ipynb) présente des intégrales et plusieurs voies de calcul.
 
 **Pour continuer.** Le [parcours Lean](../SymbolicAI/Lean/README.md) rassemble les outils de preuve et leurs applications ; la [carte des prérequis](../../docs/curriculum/prerequis.qmd) relie les notions entre séries.
 
@@ -31,9 +31,9 @@ Cette carte présente cinq entrées complémentaires. Choisissez une question pl
 
 **Prérequis.** Analyse, algèbre linéaire et Python scientifique ; la série introduit sur place les notions de théorie des groupes nécessaires à la jauge.
 
-**Points d'entrée.** [Théorème de Noether](../Physique/Jauge/Jauge-01-Theoreme-Noether-Python.ipynb) relie symétrie et conservation ; [Burgers par volumes finis](../Physique/Numerique/Numerique-01-Burgers-Volumes-Finis-Python.ipynb) étudie un choc numérique.
+**Points d'entrée.** [Théorème de Noether](Physique/Jauge/Jauge-01-Theoreme-Noether-Python.ipynb) relie symétrie et conservation ; [Burgers par volumes finis](Physique/Numerique/Numerique-01-Burgers-Volumes-Finis-Python.ipynb) étudie un choc numérique.
 
-**Pour continuer.** La [série Physique](../Physique/index.qmd) présente les sous-séries et leurs contrôles.
+**Pour continuer.** La [série Physique](Physique/index.qmd) présente les sous-séries et leurs contrôles.
 
 ## Bio & Médecine
 
@@ -43,7 +43,7 @@ Cette carte présente cinq entrées complémentaires. Choisissez une question pl
 
 **Point d'entrée.** [Populations et épidémies](Biologie/Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb) confronte les modèles logistique, Lotka-Volterra et SIR à des contrôles distincts.
 
-**Pour continuer.** La [série Bio & Médecine](Biologie/index.qmd) distingue le contenu disponible des autres thèmes prévus. La [physique](../Physique/index.qmd) partage cette démarche de vérification ; les [probabilités](../Probas/index.qmd) apportent une autre approche des modèles et de l'incertitude.
+**Pour continuer.** La [série Bio & Médecine](Biologie/index.qmd) distingue le contenu disponible des autres thèmes prévus. La [physique](Physique/index.qmd) partage cette démarche de vérification ; les [probabilités](../Probas/index.qmd) apportent une autre approche des modèles et de l'incertitude.
 
 ## Droit
 

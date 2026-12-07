@@ -7,8 +7,8 @@ reviews et audits pour les bots, en dossiers pour l'adjoint et les secretaires
 etc.) ».
 
 Les organes voisins ne couvrent chacun qu'une face :
-  - ``scripts/coordination_budget.py`` compte les grains FUSIONNES par lane ;
-  - ``scripts/review_coverage.py`` cherche les PRs SANS review ;
+  - ``scripts/coordination/coordination_budget.py`` compte les grains FUSIONNES par lane ;
+  - ``scripts/coordination/review_coverage.py`` cherche les PRs SANS review ;
   - ``scripts/coordination/claims_sans_avancee.py`` cherche les claims immobiles.
 Celui-ci met les quatre metiers dans un seul tableau, un siege par ligne :
 

@@ -203,7 +203,8 @@ Theoremes ponts connectant la cohomologie Ext de Mathlib a la verification concr
 
 /-- Theoreme pont : la cohomologie de degre zero H^0(F) est additivement
     equivalente aux sections globales F(T) quand T est terminal. C'est
-    l'identification fondamentale H^0 = Gamma en cohomologie des faisceaux. -/
+    l'identification fondamentale H^0 = Gamma en cohomologie des faisceaux.
+    *Correspondance Stacks* — partiel : `CechDegreeZero/Evaluation.lean:136` (`existsUnique_cechRestrictionHomologyMap`, tag 01EP). Meme fait : la cohomologie de degre 0 est le groupe des sections. Ecart : Stacks l'etablit pour le Cech d'un **recouvrement** de modules sur un espace, avec un isomorphisme **unique** compatible aux restrictions (d'ou le `∃!`) ; nous le donnons pour le `H⁰` **par Ext** d'un faisceau abelien sur un site, via `Sheaf.H.equiv₀`, sans la compatibilite aux restrictions. -/
 
 noncomputable def H0_equiv_global_sections
     (F : Sheaf J AddCommGrpCat.{w}) {T : C} (hT : IsTerminal T)
@@ -213,7 +214,8 @@ noncomputable def H0_equiv_global_sections
 
 /-- Theoreme pont : le foncteur cohomologie est additif. Pour tous f : F --> G
     et g : F --> G, l'application induite sur la cohomologie verifie
-    H.map (f + g) n x = H.map f n x + H.map g n x. -/
+    H.map (f + g) n x = H.map f n x + H.map g n x.
+    *Correspondance Stacks* — couvert : `MayerVietoris/LongExactSequence.lean:120` (`cohomology_map_app`). Stacks ecrit l'application induite par `f : F ⟶ G` sous la forme `((Sheaf.cohomologyPresheafFunctor J n).map f).app (op X) = (Ext.mk₀ f).postcomp ...` : c'est exactement l'application `H.map` du lac. Ce que notre version ajoute : l'enonce est **nomme** et son additivite est enoncee explicitement (Stacks s'en sert comme outil, sans l'ecrire). -/
 
 theorem H_map_add {F G : Sheaf J AddCommGrpCat.{w}} (f g : F ⟶ G)
     [HasSheafify J AddCommGrpCat.{w}] [HasExt.{w'} (Sheaf J AddCommGrpCat.{w})]
@@ -223,7 +225,8 @@ theorem H_map_add {F G : Sheaf J AddCommGrpCat.{w}} (f g : F ⟶ G)
   CategoryTheory.Sheaf.H.map_add_apply f g x
 
 /-- Theoreme pont : le foncteur cohomologie respecte la composition.
-    H.map (f >> g) n = H.map g n . H.map f n. -/
+    H.map (f >> g) n = H.map g n . H.map f n.
+    *Correspondance Stacks* — couvert : `MayerVietoris/LongExactSequence.lean:138` (`Ext.comp_assoc_of_third_deg_zero`). Stacks etablit l'associativite de la composition des `Ext.mk₀` — c'est l ingredients de la naturalite de la connexion. Notre version nomme l'enonce de composition. -/
 
 theorem H_map_comp {F G G' : Sheaf J AddCommGrpCat.{w}} (f : F ⟶ G) (g : G ⟶ G')
     [HasSheafify J AddCommGrpCat.{w}] [HasExt.{w'} (Sheaf J AddCommGrpCat.{w})]
@@ -233,7 +236,8 @@ theorem H_map_comp {F G G' : Sheaf J AddCommGrpCat.{w}} (f : F ⟶ G) (g : G ⟶
   CategoryTheory.Sheaf.H.map_comp_apply f g x
 
 /-- Theoreme pont : le foncteur cohomologie respecte les identites.
-    H.map (1 F) n x = x. -/
+    H.map (1 F) n x = x.
+    *Correspondance Stacks* — couvert : `MayerVietoris/LongExactSequence.lean:120` (`cohomology_map_app`). Meme formule que pour l'additivite : l'application induite par `1` est `Ext.mk₀ (1).postcomp`. Notre version nomme l'enonce d'identite. -/
 
 theorem H_map_id (F : Sheaf J AddCommGrpCat.{w})
     [HasSheafify J AddCommGrpCat.{w}] [HasExt.{w'} (Sheaf J AddCommGrpCat.{w})]
@@ -244,7 +248,8 @@ theorem H_map_id (F : Sheaf J AddCommGrpCat.{w})
 
 /-- Bridge : le bifoncteur cohomologie prefaisceautique
     `(F, U) ↦ Ext^n(free(yoneda U), F)`. β-equivalent au field
-    `Sheaf.cohomologyPresheafFunctor`. -/
+    `Sheaf.cohomologyPresheafFunctor`.
+    *Correspondance Stacks* — couvert : `MayerVietoris/LongExactSequence.lean:121` (`Sheaf.cohomologyPresheafFunctor`). Stacks utilise litteralement `Sheaf.cohomologyPresheafFunctor J n` (ici :121, et encore :123, :130, :131). Notre version ajoute le **pont nomme** et la notation du lac. -/
 
 noncomputable def cohomologyPresheafFunctor_field
     [HasSheafify J AddCommGrpCat.{v}] [HasExt.{w'} (Sheaf J AddCommGrpCat.{v})]
@@ -254,7 +259,8 @@ noncomputable def cohomologyPresheafFunctor_field
 
 /-- Bridge : le prefaisceau de cohomologie
     `U ↦ Ext^n(free(yoneda U), F)`. β-equivalent au field
-    `Sheaf.cohomologyPresheaf`. -/
+    `Sheaf.cohomologyPresheaf`.
+    *Correspondance Stacks* — couvert : `MayerVietoris/ColimitDescent.lean:221` (`cohomologyPresheaf`). Stacks manipule litteralement `F.cohomologyPresheaf n` (ici :221, et sa naturalite :230-247). Notre version ajoute le pont. -/
 
 noncomputable def cohomologyPresheaf_field
     (F : Sheaf J AddCommGrpCat.{v})
@@ -266,7 +272,8 @@ noncomputable def cohomologyPresheaf_field
 /-- Bridge : naturalite de l'equivalence H^0 =+ Gamma. Pour un morphisme
     f : F ⟶ G de faisceaux abeliens, et un element x : H^0(F), on a
     `f.hom.app (op T) (H.equiv_0 F hT x) = H.equiv_0 G hT (H.map f 0 x)`.
-    β-equivalent au lemma `Sheaf.H.equiv_0_naturality`. -/
+    β-equivalent au lemma `Sheaf.H.equiv_0_naturality`.
+    *Correspondance Stacks* — couvert : `MayerVietoris/LongExactSequence.lean:128` (`mayerVietoris_delta_naturality`, tag 01EB « functoriality »). Stacks etablit la naturalite de la **connexion** dans le faisceau de coefficients ; le foncteur `Ext.mk₀` qui la porte est celui de notre application induite. Notre version enonce la naturalite de `equiv₀` lui-meme. -/
 
 theorem equiv₀_naturality_field
     [HasSheafify J AddCommGrpCat.{w}] [HasExt.{w'} (Sheaf J AddCommGrpCat.{w})]
@@ -279,7 +286,8 @@ theorem equiv₀_naturality_field
 /-- Bridge : naturalite du symm de l'equivalence H^0 =+ Gamma. Pour un morphisme
     f : F ⟶ G, et un element x : F(T), on a
     `H.map f 0 ((H.equiv_0 F hT).symm x) = (H.equiv_0 G hT).symm (f.hom.app (op T) x)`.
-    β-equivalent au lemma `Sheaf.H.equiv_0_symm_naturality`. -/
+    β-equivalent au lemma `Sheaf.H.equiv_0_symm_naturality`.
+    *Correspondance Stacks* — couvert : `MayerVietoris/LongExactSequence.lean:128` (`mayerVietoris_delta_naturality`). Meme enonce, dans l'autre sens de l'equivalence : Stacks l'ecrit dans le sens de la connexion, nous dans celui de `equiv₀⁻¹`. -/
 
 theorem equiv₀_symm_naturality_field
     [HasSheafify J AddCommGrpCat.{w}] [HasExt.{w'} (Sheaf J AddCommGrpCat.{w})]
@@ -291,7 +299,8 @@ theorem equiv₀_symm_naturality_field
 
 /-- Bridge : unfolding explicite de H.map. Pour f : F ⟶ G, n : ℕ et
     x : H^n(F), on a `H.map f n x = x.comp (Ext.mk_0 f) (add_zero n)`.
-    β-equivalent au lemma `Sheaf.H.map_apply`. -/
+    β-equivalent au lemma `Sheaf.H.map_apply`.
+    *Correspondance Stacks* — couvert : `MayerVietoris/LongExactSequence.lean:120` (`cohomology_map_app`). Meme unfolding que Stacks : `Ext.mk₀ f` postcompose, `add_zero n` en queue. Notre version nomme l'enonce. -/
 
 theorem map_apply_field {F G : Sheaf J AddCommGrpCat.{w}}
     [HasSheafify J AddCommGrpCat.{w}] [HasExt.{w'} (Sheaf J AddCommGrpCat.{w})]
@@ -303,7 +312,8 @@ theorem map_apply_field {F G : Sheaf J AddCommGrpCat.{w}}
 /-- Bridge : simps lemma pour le foncteur cohomologie. Pour J une topologie
     de Grothendieck, n : ℕ et f : F ⟶ G, on a
     `(functorH J n).map f = ofHom (H.map f n)`.
-    β-equivalent au lemma `Sheaf.functorH_map`. -/
+    β-equivalent au lemma `Sheaf.functorH_map`.
+    *Correspondance Stacks* — absent : aucun : `Sheaf.functorH` n'apparait dans les fichiers Stacks relus (corpus `StacksFrontier/Topology/Sheaves/Cohomology/`). Stacks manipule les objets de cohomologie par le **prefaisceau** et par la suite contravariante `Ext`, jamais par un foncteur a valeurs dans `AddCommGrpCat`. L'embryon `functorH` est donc propre a Mathlib et a notre pont : l'enonce est **declare absent** chez Stacks, et on le garde. -/
 
 theorem functorH_map_field (J : GrothendieckTopology C)
     [HasSheafify J AddCommGrpCat.{w}] [HasExt.{w'} (Sheaf J AddCommGrpCat.{w})]
@@ -315,7 +325,8 @@ theorem functorH_map_field (J : GrothendieckTopology C)
 /-- Bridge : faisceau nul -> Subsingleton H^n(F). Pour F un faisceau abelien
     isZero et n : ℕ, H^n(F) est un Subsingleton (la cohomologie du faisceau nul
     s'annule en tous les degres). β-equivalent au lemma
-    `Sheaf.subsingleton_H_of_isZero`. -/
+    `Sheaf.subsingleton_H_of_isZero`.
+    *Correspondance Stacks* — absent : aucun enonce analogue dans les fichiers Stacks relus. L'annulation de la cohomologie du faisceau nul n'est pas formulee chez Stacks ; elle y est sous-entendue par le foncteur de `Ext` applique au zero. On garde l'enonce, on le **declare absent**. -/
 
 theorem subsingleton_H_of_isZero_field
     [HasSheafify J AddCommGrpCat.{w}] [HasExt.{w'} (Sheaf J AddCommGrpCat.{w})]
@@ -325,7 +336,8 @@ theorem subsingleton_H_of_isZero_field
 
 /-- Construction pont : la cohomologie prefaisceautique en un objet X.
     C'est `(F.cohomologyPresheaf n).obj (op X)`, la cohomologie de degre n
-    de X a valeurs dans F. -/
+    de X a valeurs dans F.
+    *Correspondance Stacks* — couvert : `MayerVietoris/LongExactSequence.lean:121` (`Sheaf.cohomologyPresheafFunctor`, evalue en `op S.X₄` et `op S.X₁` :129-131). Stacks evalue la cohomologie **en un objet** : c'est exactement `Sheaf.H' F n X`. Notre version ajoute le pont et la notation du lac. -/
 
 noncomputable def cohomologyAt
     (F : Sheaf J AddCommGrpCat.{v}) (n : ℕ) (X : C)
