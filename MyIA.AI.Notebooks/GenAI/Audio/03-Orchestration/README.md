@@ -107,8 +107,8 @@ Pour préparer une machine complète — environnement Python, services Docker, 
 
 ## Pour aller plus loin
 
-- [Audio-02-5-Multi-Model-TTS-Gateway-Python](../02-Advanced/Audio-02-5-Multi-Model-TTS-Gateway-Python.ipynb) expose plusieurs moteurs de synthèse derrière une même interface : la même logique que le carnet 5, appliquée au seul TTS.
-- [Audio-04-1-Educational-Audio-Content-Python](../04-Applications/Audio-04-1-Educational-Audio-Content-Python.ipynb) produit du contenu éducatif audio de façon automatisée.
+- [Audio-02-05-Multi-Model-TTS-Gateway-Python](../02-Advanced/Audio-02-05-Multi-Model-TTS-Gateway-Python.ipynb) expose plusieurs moteurs de synthèse derrière une même interface : la même logique que le carnet 5, appliquée au seul TTS.
+- [Audio-04-01-Educational-Audio-Content-Python](../04-Applications/Audio-04-01-Educational-Audio-Content-Python.ipynb) produit du contenu éducatif audio de façon automatisée.
 - La section « Recette : construire un podcast automatisé » du [README de la série](../README.md) assemble les briques de la série en un podcast complet.
 - Le carnet [03-3](Audio-03-3-Realtime-Voice-API-Python.ipynb) nomme sa propre suite : la session temps réel est à porter vers l'API générale `v1/realtime`, et la structure du code à adapter aux événements de cette API.
 

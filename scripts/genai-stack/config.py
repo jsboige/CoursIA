@@ -240,22 +240,22 @@ NOTEBOOK_SERVICE_MAP = {
         "Audio-01-5-TTS-Local-ONNX-Python.ipynb",
     ],
     "audio_tts_heavy": [
-        "Audio-02-1-TTS-Expressif-Controle-Emotion-Python.ipynb",
-        "Audio-02-2-XTTS-Voice-Cloning-Python.ipynb",
+        "Audio-02-01-TTS-Expressif-Controle-Emotion-Python.ipynb",
+        "Audio-02-02-XTTS-Voice-Cloning-Python.ipynb",
     ],
     "audio_music": [
-        "Audio-02-3-MusicGen-Generation-Python.ipynb",
-        "Audio-02-4-Demucs-Source-Separation-Python.ipynb",
+        "Audio-02-03-MusicGen-Generation-Python.ipynb",
+        "Audio-02-04-Demucs-Source-Separation-Python.ipynb",
     ],
     "audio_orchestration": [
         "Audio-03-1-Multi-Model-Audio-Comparison-Python.ipynb",
         "Audio-03-2-Audio-Pipeline-Orchestration-Python.ipynb",
     ],
     "audio_apps": [
-        "Audio-04-1-Educational-Audio-Content-Python.ipynb",
-        "Audio-04-2-Transcription-Pipeline-Python.ipynb",
-        "Audio-04-3-Music-Composition-Workflow-Python.ipynb",
-        "Audio-04-4-Audio-Video-Sync-Python.ipynb",
+        "Audio-04-01-Educational-Audio-Content-Python.ipynb",
+        "Audio-04-02-Transcription-Pipeline-Python.ipynb",
+        "Audio-04-03-Music-Composition-Workflow-Python.ipynb",
+        "Audio-04-04-Audio-Video-Sync-Python.ipynb",
     ],
 
     # --- Video ---

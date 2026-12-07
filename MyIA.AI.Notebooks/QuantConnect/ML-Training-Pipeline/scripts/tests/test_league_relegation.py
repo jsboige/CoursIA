@@ -262,3 +262,90 @@ def test_main_keeps_qc_candidates_only(tmp_path, monkeypatch):
     assert {c["size"] for c in res["configs"]} == set(lr.SIZES)
     assert set(res["primary"]) == {"1", "2", "4"}
     assert "Verdict" in lr.report(lr.measure(synthetic, random_draws=5, boot_draws=200))
+
+
+def test_releg_swaps_needs_a_strictly_better_challenger():
+    scores = {"a": 1.0, "b": 0.5, "c": 0.8, "d": 0.5}
+    tenure = {"a": 1, "b": 1}
+    # (b, c) passe ; (a, d) : d ne bat pas a, l'appariement s'arrête
+    assert lr.releg_swaps(["a", "b"], tenure, scores, 2, 1) == [("b", "c")]
+    # un challenger à égalité de score n'entre pas
+    assert lr.releg_swaps(["a", "b"], tenure, {**scores, "c": 0.5}, 2, 1) == []
+
+
+def test_releg_swaps_respects_tenure_and_k():
+    scores = {"a": 0.1, "b": 0.2, "c": 0.9, "d": 0.8}
+    assert lr.releg_swaps(["a", "b"], {"a": 0, "b": 1}, scores, 2, 1) == [("b", "c")]
+    assert lr.releg_swaps(["a", "b"], {"a": 1, "b": 1}, scores, 1, 1) == [("a", "c")]
+    assert lr.releg_swaps(["a", "b"], {"a": 1, "b": 1}, scores, 2, 2) == []
+
+
+def test_releg_swaps_breaks_ties_by_identifier():
+    scores = {"y": 0.1, "x": 0.1, "q": 0.5, "p": 0.5}
+    assert lr.releg_swaps(["y", "x"], {"x": 1, "y": 1}, scores, 1, 1) == [("x", "p")]
+
+
+@pytest.mark.parametrize("size,k,tenure_min", [(6, 2, 1), (6, 2, 2), (3, 1, 1)])
+def test_decide_replays_simulate_step_by_step(size, k, tenure_min):
+    ctx = _ctx(_returns(16, 400, _rotating))
+    sim = lr.simulate(ctx, "releg", size, k, tenure_min)
+    state, events = None, []
+    for q, d in enumerate(ctx.decisions):
+        res = lr.decide(ctx.panel, state, d, size=size, k=k, tenure_min=tenure_min)
+        assert res["initial"] is (q == 0)
+        assert len(res["holdings"]) == size
+        assert sum(res["weights"].values()) == pytest.approx(1.0)
+        events += [(res["week"], s["out"], s["in"]) for s in res["swaps"]]
+        state = res
+    assert sim.swaps > 0
+    assert events == sim.events
+
+
+def test_decide_initial_selection_is_the_first_roster_of_simulate():
+    ctx = _ctx(_returns(16, 400, _rotating))
+    d = ctx.decisions[0]
+    res = lr.decide(ctx.panel, None, d, size=6)
+    first = ctx.scores[d]
+    assert set(res["holdings"]) == set(sorted(first, key=lambda m: (-first[m], m))[:6])
+    assert set(res["holdings"].values()) == {0}
+    assert res["swaps"] == [] and res["k"] == lr.swaps_for(6)
+
+
+def test_decide_fails_closed():
+    ctx = _ctx(_returns(16, 400, _rotating))
+    d0, d1 = ctx.decisions[0], ctx.decisions[1]
+    state = lr.decide(ctx.panel, None, d0, size=6)
+    with pytest.raises(ValueError, match="not before"):
+        lr.decide(ctx.panel, state, d0, size=6)
+    with pytest.raises(ValueError, match="outside the pool"):
+        lr.decide(ctx.panel, {"holdings": {**state["holdings"], "zz": 0}}, d1, size=7)
+    with pytest.raises(ValueError, match="size is"):
+        lr.decide(ctx.panel, state, d1, size=5)
+    bad = {"holdings": {m: -1 for m in state["holdings"]}}
+    with pytest.raises(ValueError, match="non-negative"):
+        lr.decide(ctx.panel, bad, d1, size=6)
+    with pytest.raises(ValueError, match="holdings"):
+        lr.decide(ctx.panel, {"week": state["week"]}, d1, size=6)
+
+
+def test_main_decide_chains_states(tmp_path, monkeypatch, capsys):
+    synthetic = _returns(14, 400, _rotating)
+    members = [{"id": k, "role": "candidate", "kind": "qc", "trace": k} for k in synthetic]
+    path = tmp_path / "members.json"
+    path.write_text(json.dumps({"members": members}), encoding="utf-8")
+    monkeypatch.setattr(lc, "member_returns", lambda root, member: synthetic[member["id"]])
+    start, end, pool = lr.common_window(synthetic)
+    panel = lr.build_panel(synthetic, pool, start, end)
+    week = panel.weeks[lr.quarter_decisions(panel.weeks, panel.window_start)[0]]
+    base = ["--traces-root", str(tmp_path), "--members", str(path), "--decide", "--size", "6"]
+    first, second = tmp_path / "etat.json", tmp_path / "suivant.json"
+    assert lr.main(base + ["--week", week, "--json", str(first)]) == 0
+    res1 = json.loads(first.read_text(encoding="utf-8"))
+    assert res1["week"] == week and res1["initial"] and len(res1["holdings"]) == 6
+    assert lr.main(base + ["--state", str(first), "--json", str(second)]) == 0
+    res2 = json.loads(second.read_text(encoding="utf-8"))
+    assert res2["week"] == end and not res2["initial"]
+    assert "Décision `releg`" in capsys.readouterr().out
+    # la même décision rejouée sur les mêmes traces est refusée
+    assert lr.main(base + ["--state", str(second)]) == 2
+    assert lr.main(base + ["--week", "2010-01-02"]) == 2

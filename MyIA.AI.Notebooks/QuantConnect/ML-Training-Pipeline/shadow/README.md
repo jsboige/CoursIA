@@ -251,6 +251,14 @@ python scripts/league_fixed_cost.py --traces-root <dossier des traces> --json me
 python scripts/league_commission_floor.py --traces-root <dossier des traces> --json mesure.json
 ```
 
+## Bande de rebalancement exacte
+
+`scripts/league_band.py` rejoue les mêmes paniers avec une bande de tolérance β : à chaque décision, une ligne tenue n'est pas ajustée tant que son poids reste dans `1/M ± β/M` ; les sorties sont vendues, les entrées achetées, et le reste de l'allocation va à parts égales aux lignes qui passent déjà un ordre. β = 0 redonne le rebalancement complet, β = ∞ la version exacte des seuls échanges que `league_commission_floor.py` approchait. Le script rend le coût de dérive (Sharpe brut perdu face au rebalancement complet), les ordres par an, la perte nette L(β, R_c) au minimum par ordre et son seuil R_c^10 par largeur de bande, l'erreur de l'approximation des seuls échanges, et un témoin négatif qui saute autant d'ajustements sur des lignes tirées au hasard. Il rend aussi, hors pré-inscription, le seuil du plancher seul (perte mesurée à β fixé, dérive exclue), le poids maximal atteint par une ligne et le témoin rejoué à β = 0,5. Protocole et grille de lecture pré-inscrits dans #30699 ; résultats dans le body de la PR qui a livré le script.
+
+```bash
+python scripts/league_band.py --traces-root <dossier des traces> --json mesure.json
+```
+
 ## Cadence
 
 Un passage par mois, à la première séance du mois. Les lignes d'un passage vont dans **une seule PR**, avec ce que le passage change dans ce document : une ligne de CSV est une PR trop fine pour s'ouvrir seule (§A bis de la discipline de review). Un passage refusé par `ingest-qc` se rejoue dès que la séance est publiée, et sa ligne rejoint `passes.csv` dans la PR qui la porte. La PR cite la sortie de `validate` et le dossier des séries.

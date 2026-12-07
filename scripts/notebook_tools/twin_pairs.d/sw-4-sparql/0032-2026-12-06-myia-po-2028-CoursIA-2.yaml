@@ -1,0 +1,12 @@
+date: '2026-12-06'
+by: myia-po-2028:CoursIA-2
+python_sha: 31951e4f589e5edfd033c1a62732dba7f7b8be39
+csharp_sha: f7d8d4695d9ee35d06deb1859e9ff60df8be0a93
+content_python_sha: fab214644cc842f0847a857fb3aa3fb8fe7daa15de81f9377e42c0fd4a5c23c9
+content_csharp_sha: 5b06a4530af829926acb1757da24c2395256ed3be97c5e2dc5df4adc24c07418
+reason: 'Rebaseline #29406 : les attestations 0028/0031 portaient un csharp_sha de
+  commit de branche (5a158ac2) invisible au walk de base apres squash-merge (#21828).
+  Re-attestation a la tete de la PR : shas = blobs de l''arbre de la tete. Changement
+  markdown-seul (re-pointage chaine C# vers SW-03b), contenu et parite native-both
+  inchanges (deja declare known_differences).'
+audit_kind: manual
