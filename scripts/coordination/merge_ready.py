@@ -273,6 +273,12 @@ import merge_ready_perimeter as perimeter  # noqa: E402
 # son nom DECLARE : sans resolution, elle ne verrait plus aucune jambe et
 # ne retiendrait plus rien. Resolution importee, jamais recopiee.
 from matrix_legs import leg_matches  # noqa: E402
+# #30734 : la lecture d'une mort de SESSION pytest-xdist dans le log d'un job
+# est celle du classifieur du depot (`scripts/ci/classify_job_deaths.py`) :
+# ses signatures et son garde-fou (aucun test nomme) sont importes, jamais
+# recopies -- deux listes de signatures divergeraient en silence, et c'est
+# la classe entiere qui redeviendrait invisible a l'un des deux organes.
+import classify_job_deaths as job_deaths  # noqa: E402
 
 REPO = "jsboige/CoursIA"
 COORDINATOR_USER = "myia-ai-01"
@@ -1601,7 +1607,8 @@ def _main_commit_history(
 
 
 def _scripts_tests_check(
-    runner: Runner, gh_env: dict[str, str], sha: str
+    runner: Runner, gh_env: dict[str, str], sha: str,
+    strict_in_progress: bool = False,
 ) -> "dict | None":
     """Check ``Scripts Tests (CPU)`` d'un commit, ou None si ce check n'existe pas.
 
@@ -1612,6 +1619,14 @@ def _scripts_tests_check(
     Le job porte une matrice (#29389) : les check-runs sont
     ``Scripts Tests (CPU) (1)`` et ``Scripts Tests (CPU) (2)``. Les deux
     jambes sont reconnues et la plus grave est lue.
+
+    ``strict_in_progress`` (#24828, decision ai-01 du 2026-12-06) : quand une
+    jambe est encore EN COURS et qu'AUCUNE jambe n'est rouge, la lecture rend
+    « en cours » au lieu de la jambe verte. Sans ce parametre, le classement
+    par gravite rend la jambe ``success`` (rang 1) devant la jambe en cours
+    (conclusion vide, rang 0) : le commit est alors juge vert a demi. La
+    jambe rendue porte ``_strict_en_cours`` pour que l'appelant distingue ce
+    « en cours » d'une jambe naturellement en cours.
     """
     checks_result = runner.run(
         [
@@ -1640,6 +1655,22 @@ def _scripts_tests_check(
     # qui demarre apres une jambe rouge ne doit pas masquer le rouge. Le
     # classement est celui de `measure_scripts_tests_duration.run_walls` --
     # `failure` l'emporte sur `cancelled`, qui l'emporte sur `success`.
+    if strict_in_progress:
+        en_cours = [
+            row for row in scripts_checks
+            if str(row.get("status") or "").lower() != "completed"
+        ]
+        rouge = [
+            row for row in scripts_checks
+            if str(row.get("conclusion") or "").lower() == "failure"
+        ]
+        if en_cours and not rouge:
+            # Une jambe encore en cours et aucune rouge : « en cours ».
+            choisie = max(
+                en_cours, key=lambda row: str(row.get("started_at") or "")
+            )
+            choisie["_strict_en_cours"] = True
+            return choisie
     _rank = {"failure": 3, "cancelled": 2, "success": 1, "neutral": 1, "skipped": 0}
     return max(
         scripts_checks,
@@ -1812,6 +1843,131 @@ def _identified_test(runner: Runner, gh_env: dict[str, str], check: dict) -> str
     return ""
 
 
+def _read_job_log(runner: Runner, gh_env: dict[str, str], job_id: str) -> str:
+    """Log du job ``job_id`` (``""`` si la lecture echoue ou est vide).
+
+    Le log du JOB, pas le log d'echec du run : le job porte une matrice
+    (#29389), et le log du run melangerait les jambes.
+
+    La LECTURE est celle du classifieur du depot (`classify_job_deaths`), y
+    compris sa POLITIQUE de drapeau : les ARGV viennent de
+    `job_deaths.job_log_api_commands` (drapeau `--allow-escape-sequences`,
+    puis repli sans drapeau quand le `gh` ne le connait pas), jamais
+    recopies. Une copie divergerait en silence et rendrait le geste INERTE
+    sur les `gh` qui refusent de sortir les sequences ANSI sans ce drapeau
+    (#19095) : le log resterait vide, la mort de session ne serait jamais
+    vue, et la retenue `main-red` reviendrait sur un episode de parc.
+
+    L'EXECUTION passe par le runner de la sentinelle : ses tests n'ont
+    aucun appel GitHub. Le delai est celui du runner (`CMD_TIMEOUT_S`).
+    """
+    commands = job_deaths.job_log_api_commands(job_id)
+    result = runner.run(["gh", *commands[0]], env=gh_env)
+    if result.returncode != 0 and job_deaths.is_unknown_flag_error(result.stderr or ""):
+        result = runner.run(["gh", *commands[1]], env=gh_env)
+    if result.returncode != 0:
+        return ""
+    return (result.stdout or "")[:job_deaths.LOG_CAP_BYTES]
+
+
+def _worker_death(runner: Runner, gh_env: dict[str, str], check: dict) -> bool:
+    """Vrai si le log du job montre une mort de SESSION pytest-xdist (#30734).
+
+    Mesure du 2026-12-06 (run 47589465456, job 145896940945, runner
+    `myia-ai-01-linux-main-1`) : a 85 % de la suite, quatre workers rendent
+    `node down: Not properly terminated`, le scheduleur `loadscope` leve
+    `KeyError: <WorkerController gw5>` et pytest s'arrete sur `INTERNALERROR`
+    -- sans le bloc `short test summary`. Le check conclut `failure`, la
+    premiere etape en echec est `Run tests` (ce n'est donc ni un runner
+    perdu ni une etape d'infrastructure) et aucun test n'est nomme : la
+    sentinelle retenait toute la flotte sur un verdict de code que personne
+    ne pouvait reparer, et ouvrait une issue `[main-red]` pour l'episode.
+
+    Conservateur PAR CONSTRUCTION -- c'est la regle du classifieur, importee
+    telle quelle : il faut une SIGNATURE de mort de session ET l'absence de
+    tout test nomme par pytest. Un rouge de contenu dont le teardown tue des
+    workers ensuite reste un verdict de code.
+
+    Un log absent ou illisible ne reclasse rien : on garde le verdict de
+    l'etape (fail-closed).
+    """
+    job_id = _job_id_of_check(check)
+    if not job_id:
+        return False
+    return job_deaths.worker_death_from_log(_read_job_log(runner, gh_env, job_id))
+
+
+def _verdict_de_code_du_commit(
+    runner: Runner, gh_env: dict[str, str], sha: str, check: dict,
+    skipped: list[tuple[str, str]],
+) -> "tuple[str, str] | None":
+    """Verdict de CODE d'un commit deja lu, ou None (motif ajoute a ``skipped``).
+
+    Un commit n'est pas juge quand sa jambe lue est encore en cours, quand sa
+    conclusion n'est pas un verdict de code (infra), ou quand sa ``failure``
+    sans test identifie est une panne d'infrastructure. Le motif est ajoute a
+    ``skipped`` pour que le refus fail-closed nomme ce qui a ete ecarte.
+    """
+    status = str(check.get("status") or "").lower()
+    conclusion = str(check.get("conclusion") or "").lower()
+    if status != "completed":
+        skipped.append((sha, f"en-cours({status or 'sans-statut'})"))
+        return None
+    if conclusion not in MAIN_RED_CODE_VERDICTS:
+        skipped.append((sha, f"infra({conclusion or 'sans-verdict'})"))
+        return None
+    test_name = ""
+    if conclusion == "failure":
+        test_name = _identified_test(runner, gh_env, check)
+        if not test_name:
+            # Aucun test identifie : la ``failure`` peut venir de
+            # l'infrastructure. UNE lecture de job, dans ce cas seul.
+            steps = _read_job_steps(runner, gh_env, check)
+            if steps is None:
+                # Lecture illisible : fail-closed, la retenue reste.
+                pass
+            elif _runner_lost(steps):
+                # Runner perdu en cours d'etape (#25510 T-J) : le job a
+                # rendu ``failure`` sans qu'aucune etape ne soit en echec.
+                # C'est de l'infrastructure, pas un verdict de code : le
+                # verdict remonte au commit precedent, comme ``cancelled``.
+                skipped.append((sha, "infra(runner-lost)"))
+                print(
+                    "merge_ready : sentinelle main-red -- commit "
+                    f"{sha[:9]} ecarte, runner perdu en cours d'etape "
+                    "(job en echec sans etape en echec) : le verdict "
+                    "remonte au commit precedent"
+                )
+                return None
+            else:
+                step = _first_failing_step(steps)
+                if step and _is_infra_step(step):
+                    skipped.append((sha, f"infra(failure-step:{step})"))
+                    print(
+                        "merge_ready : sentinelle main-red -- commit "
+                        f"{sha[:9]} ecarte, premiere etape en echec "
+                        f"'{step}' (infrastructure) : le verdict remonte "
+                        "au commit precedent"
+                    )
+                    return None
+                if _worker_death(runner, gh_env, check):
+                    # Mort de SESSION pytest-xdist (#30734) : le parc est
+                    # tombe au milieu de l'etape de test sans qu'un seul
+                    # test soit nomme. Infrastructure, pas verdict de
+                    # code : le verdict remonte au commit precedent,
+                    # comme `cancelled`.
+                    skipped.append((sha, "infra(worker-death)"))
+                    print(
+                        "merge_ready : sentinelle main-red -- commit "
+                        f"{sha[:9]} ecarte, mort de session xdist "
+                        "(workers en panne dans le log du job, aucun "
+                        "test nomme) : le verdict remonte au commit "
+                        "precedent"
+                    )
+                    return None
+    return conclusion, test_name
+
+
 def refresh_main_red_hold(
     runner: Runner, gh_env: dict[str, str], hold_path: Path
 ) -> None:
@@ -1846,6 +2002,31 @@ def refresh_main_red_hold(
        43316243195) : le checkout avait echoue sur `curl 28` apres 19 min
        de fetch, aucun test n'avait ete execute, et la sentinelle retenait
        `main` sur une panne d'infrastructure.
+    5. **Une `failure` a l'etape de test sans test nomme peut encore etre
+       une mort de SESSION** (#30734). Les etapes ne concluent pas alors :
+       on lit le LOG du job, et si le classifieur du depot y lit une mort de
+       session pytest-xdist (des workers en panne ET aucun test nomme par
+       pytest), le commit est ecarte comme `infra(worker-death)` et le
+       verdict remonte au commit precedent. Le cas mesure (12/06, run
+       47589465456) : quatre workers `node down`, `INTERNALERROR`, aucun
+       resume de tests en echec -- et, de 01:57Z a 02:36Z, une retenue
+       globale sur un episode sans correctif a ecrire. Un log illisible ne
+       reclasse rien : la retenue reste.
+
+    Borne assumee : un rouge reel qui tuerait des workers a CHAQUE run, sans
+    jamais nommer de test, serait ecarte comme infrastructure. La suite est
+    rejouee a chaque poussee sur `main`, et le motif `infra(worker-death)`
+    est imprime a chaque ecart : c'est un signe a lire, pas un verdict.
+
+    6. **Un commit a demi juge n'est pas un vert** (decision ai-01 du
+       2026-12-06, #24828). Le job porte une matrice : tant qu'une jambe est
+       encore en cours et qu'aucune n'est rouge, le commit n'est PAS juge --
+       la remontee continue vers le commit jugeable precedent. Sans ce
+       contrat, le classement par gravite rendait la jambe verte devant la
+       jambe en cours et declarait un vert 10 min 29 s avant le second
+       verdict (mesure du 2026-12-06). Garde : si aucun commit plus ancien
+       de la fenetre n'est jugeable, le comportement actuel reste, pour ne
+       pas ajouter de refus en rafale apres une salve de fusions annulees.
 
     La ligne posee par cette sentinelle est la seule que le chemin vert peut
     retirer ; les retenues du coordinateur ne sont jamais touchees.
@@ -1858,55 +2039,36 @@ def refresh_main_red_hold(
 
     judged = None
     skipped = []
+    strict_skipped = []
     for sha in history:
-        check = _scripts_tests_check(runner, gh_env, sha)
+        check = _scripts_tests_check(runner, gh_env, sha, strict_in_progress=True)
         if check is None:
             skipped.append((sha, "check-absent"))
             continue
-        status = str(check.get("status") or "").lower()
-        conclusion = str(check.get("conclusion") or "").lower()
-        if status != "completed":
-            skipped.append((sha, f"en-cours({status or 'sans-statut'})"))
+        verdict = _verdict_de_code_du_commit(runner, gh_env, sha, check, skipped)
+        if verdict is None:
+            if check.get("_strict_en_cours"):
+                strict_skipped.append(sha)
             continue
-        if conclusion not in MAIN_RED_CODE_VERDICTS:
-            skipped.append((sha, f"infra({conclusion or 'sans-verdict'})"))
-            continue
-        test_name = ""
-        if conclusion == "failure":
-            test_name = _identified_test(runner, gh_env, check)
-            if not test_name:
-                # Aucun test identifie : la `failure` peut venir de
-                # l'infrastructure. UNE lecture de job, dans ce cas seul.
-                steps = _read_job_steps(runner, gh_env, check)
-                if steps is None:
-                    # Lecture illisible : fail-closed, la retenue reste.
-                    pass
-                elif _runner_lost(steps):
-                    # Runner perdu en cours d'etape (#25510 T-J) : le job a
-                    # rendu `failure` sans qu'aucune etape ne soit en echec.
-                    # C'est de l'infrastructure, pas un verdict de code : le
-                    # verdict remonte au commit precedent, comme `cancelled`.
-                    skipped.append((sha, "infra(runner-lost)"))
-                    print(
-                        "merge_ready : sentinelle main-red -- commit "
-                        f"{sha[:9]} ecarte, runner perdu en cours d'etape "
-                        "(job en echec sans etape en echec) : le verdict "
-                        "remonte au commit precedent"
-                    )
-                    continue
-                else:
-                    step = _first_failing_step(steps)
-                    if step and _is_infra_step(step):
-                        skipped.append((sha, f"infra(failure-step:{step})"))
-                        print(
-                            "merge_ready : sentinelle main-red -- commit "
-                            f"{sha[:9]} ecarte, premiere etape en echec "
-                            f"'{step}' (infrastructure) : le verdict remonte "
-                            "au commit precedent"
-                        )
-                        continue
-        judged = (sha, check, conclusion, test_name)
+        judged = (sha, check, verdict[0], verdict[1])
         break
+
+    if judged is None and strict_skipped:
+        # Garde de la decision ai-01 du 2026-12-06 : « en cours » n'est
+        # declare que s'il reste dans la fenetre un commit plus ancien
+        # JUGABLE. Sans commit plus ancien jugeable, le comportement actuel
+        # reste -- sinon une salve de fusions annulees ajouterait des refus
+        # en rafale.
+        for sha in strict_skipped:
+            check = _scripts_tests_check(runner, gh_env, sha)
+            if check is None:
+                skipped.append((sha, "check-absent"))
+                continue
+            verdict = _verdict_de_code_du_commit(runner, gh_env, sha, check, skipped)
+            if verdict is None:
+                continue
+            judged = (sha, check, verdict[0], verdict[1])
+            break
 
     if judged is None:
         raise CannotRunError(
