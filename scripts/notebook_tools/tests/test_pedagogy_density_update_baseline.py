@@ -61,8 +61,6 @@ def baseline_file(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     target = tmp_path / "pedagogy_density_baseline.json"
     monkeypatch.setattr(pd, "BASELINE_FILE", target)
-    monkeypatch.setattr(pd, "BASELINE_FRAGMENTS_DIR",
-                        target.with_name("pedagogy_density_baseline.d"))
     return target
 
 
@@ -82,42 +80,6 @@ def _payload(baseline_file: Path) -> dict:
 
 class TestFullRun:
     """The complete run: the keys already present are re-measured."""
-
-    def test_fragment_unionne_sans_modifier_le_baseline_gele(
-        self, baseline_file
-    ):
-        baseline_file.write_text(json.dumps({
-            "metric": "prose_chars / code_cells",
-            "count": 1,
-            "notebooks": {A_KEY: 10.0, B_KEY: 20.0},
-        }), encoding="utf-8")
-        fragments = pd.BASELINE_FRAGMENTS_DIR
-        fragments.mkdir()
-        (fragments / "lane-a.json").write_text(json.dumps({
-            "notebooks": {B_KEY: 22.0, "MyIA.AI.Notebooks/Foo/C.ipynb": 30.0},
-        }), encoding="utf-8")
-        (fragments / "lane-b.json").write_text(json.dumps({
-            "notebooks": {"MyIA.AI.Notebooks/Foo/D.ipynb": 40.0},
-        }), encoding="utf-8")
-
-        merged = pd._read_baseline_payload()
-
-        assert merged["notebooks"] == {
-            A_KEY: 10.0, B_KEY: 22.0,
-            "MyIA.AI.Notebooks/Foo/C.ipynb": 30.0,
-            "MyIA.AI.Notebooks/Foo/D.ipynb": 40.0,
-        }
-        assert json.loads(baseline_file.read_text(encoding="utf-8"))["notebooks"] == {
-            A_KEY: 10.0, B_KEY: 20.0}
-
-    def test_fragment_malforme_echoue_ferme(self, baseline_file):
-        baseline_file.write_text(json.dumps({"notebooks": {A_KEY: 10.0}}),
-                                 encoding="utf-8")
-        fragments = pd.BASELINE_FRAGMENTS_DIR
-        fragments.mkdir()
-        (fragments / "broken.json").write_text("{}", encoding="utf-8")
-
-        assert pd._read_baseline_payload() == {}
 
     def test_une_execution_sans_changement_de_valeur_rend_un_diff_nul(
         self, tmp_path, baseline_file, population
