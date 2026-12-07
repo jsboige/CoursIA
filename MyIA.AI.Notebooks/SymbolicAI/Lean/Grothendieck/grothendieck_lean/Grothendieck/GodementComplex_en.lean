@@ -172,8 +172,13 @@ implementation brick, with no counterpart to classify at Stacks.
 | `isPullback_godementUnits` | absent | — (no named statement at Stacks says that the square of the units is cartesian; closest counterpart: `Basic.lean:475` `godementAugmentation`, the Godement unit, and — on the presheaf side — `Cohomology/CechDerivedEffaceability/GodementResolution.lean:204` `mono_godUnit`, the unit of a presheaf of modules, which is mono) | the **global square of the units**: an `IsPullback` in the category of presheaves of abelian groups, deduced from the fibre bijection of Part 104 through the joint reflection of limits by the evaluations |
 | `mono_cokernelMap_godementUnits` | absent | — (idem) | the **mono** half of the sequence of cokernels `0 → coker μ₁ → coker μ₂ → coker μ₃ → 0`, read through `Abelian.mono_cokernel_map_of_isPullback` on the cartesian square |
 | `mono_godementCanonicalMap_one` | absent | — (no named statement at Stacks says that the image by `f_* f^*` of the degree-`1` stage arrow is mono; closest counterpart, other content: `StalkHomotopy.lean:558` `quasiIso_godementAugmentation` (0FKS clause (3)), which bears on the augmented complex of a **single** sheaf) | the **mono** half of the short exact sequence of the stages at rank `1` — the arrow `C⁰(coker μ₁ → coker μ₂)` is injective —, transported by `godementMapHom_mono`: the first proved step of the exactness, degree by degree, of the stages for a short exact sequence, which Stacks does not state (it obtains the exactness of the complex of a single sheaf through a homotopy on stalks) |
+| `godementUnitsSnakeInput` | absent | — (no named statement at Stacks gives the snake lemma in the form of an input on the diagram of the units; the organ is `ShortComplex.SnakeInput`, `Algebra/Homology/ShortComplex/SnakeLemma.lean:64`, read in the Mathlib pinned by the lake, and its model instance `CategoryTheory/Abelian/DiagramLemmas/KernelCokernelComp.lean:144`) | the **snake input** on the diagram of the units: the rows `S` and `C⁰S`, the vertical of the three units, the rows of kernels and cokernels read term by term — an internal brick of the lake |
+| `epi_cokernelMap_godementUnits` | absent | — (idem: an organ of Mathlib, no named statement at Stacks) | the **epi** half of the sequence of cokernels `0 → coker μ₁ → coker μ₂ → coker μ₃ → 0`: the arrow `coker μ₂ → coker μ₃` is an epimorphism — the field `epi_L₃_g` of the snake (`SnakeLemma.lean:204`), fed by the epimorphism `C⁰g` |
+| `shortExact_cokernelMap_godementUnits` | absent | — (idem) | the **short exact sequence of the cokernels of the units**: mono through the cartesian square (Part 106), epi and median exactness through the snake (`L₃_exact`, `SnakeLemma.lean:222`) — the SES of cokernels that Part 100 named as the condition of step `n + 1`, here at the step of the units |
+| `map_godementFunctor_cokernelMapUnits` | absent | — (no counterpart: reading of the definition) | the sequence of the stages at step `1` **is** the image by `C⁰` of the sequence of the cokernels of the units — an `rfl` calibration between the notations of the stage arrows and those of the cokernel arrows |
+| `shortExact_godementCanonicalObj_one` | absent | — (no named statement at Stacks says that the image by `f_* f^*` of a short exact sequence gives a short exact sequence of complexes, degree by degree; the organ is Mathlib's snake lemma on the diagram of the units) | the **short exact sequence of the stages at step `1`**: for `S` short exact and `Mono (toGodement S.X₃)`, `0 → C¹X₁ → C¹X₂ → C¹X₃ → 0` is short exact — step `1` of `shortExact_godementCanonicalObj` (statement withdrawn from compiled code in Part 100), in its exact shape and without the hypothesis `hres`; it is rank `0` (`shortExact_map_godementFunctor`) applied to the sequence of the cokernels of the units |
 
-**Count**: 5 covered, 16 partial, 50 absent — over 71 public statements.
+**Count**: 5 covered, 16 partial, 55 absent — over 76 public statements.
 
 **Re-reading of the three last rows (2026-12-06, commit `0fda2261`).** The four
 files which, in the whole repository, name `godementComplex`,
@@ -184,6 +189,14 @@ outside `Topology/Sheaves/` which mix "godement" with `ShortExact` or
 a comonad or of a monad in commutative algebra, unrelated to the Godement
 complex of a sheaf. Part 106 takes up no proof of Stacks: it establishes what
 is missing at Stacks.
+
+**Re-reading of the five rows of Part 107 (2026-12-07).** These five rows cite,
+as organ, only files read in the Mathlib pinned by the lake (`SnakeLemma.lean`,
+`KernelCokernelComp.lean`, `ShortComplex/Limits.lean`,
+`ShortComplex/ShortExact.lean`). Stacks names neither the snake input on the
+diagram of the units, nor the short exact sequence of its cokernels, nor the
+short exact sequence of the stages at step `1`. The earlier rows of this table
+were not re-read during this delivery.
 
 **Framework gaps, stated.** Stacks works with **sheaves of modules on a
 ringed space** (`X : RingedSpace`,
@@ -511,6 +524,15 @@ variable {X : TopCat.{u}}
 -- of the left term is a hypothesis to be established (or added to the
 -- statement) before even step `1`. **Part 104 below REFUTES that last
 -- sentence**: the separatedness of the left term is not required.
+--
+-- **Part 107 below CLOSES step `1`**: `shortExact_godementCanonicalObj_one` —
+-- the stage SES at step `1`, in the exact shape of the withdrawn statement,
+-- under `S.ShortExact` and `Mono (toGodement S.X₃)` only, and **without** the
+-- hypothesis `hres`, which does not enter at this step: monicity through the
+-- cartesian square of the units (Part 106), epimorphism and median exactness
+-- through Mathlib's snake lemma on the diagram of the units. The steps `n ≥ 2`
+-- remain open, where the connector `δ` is to be killed by the exactness of the
+-- resolution of the right term (`hres`).
 
 /-!
 ### Part 104 — the units square is a pullback: the separatedness of the LEFT
@@ -633,6 +655,48 @@ Godement unit, with no cartesian-square property — and, on the presheaf side,
 `Cohomology/CechDerivedEffaceability/GodementResolution.lean:204`
 `mono_godUnit` only says that the unit is mono. The square of the units is a
 pullback — open by open, then globally.
+-/
+
+/-!
+### Part 107 — the short exact sequence of the stages at rank `1`
+
+Part 106 delivered the **mono** half of the sequence of the stages at rank `1`:
+the arrow `C⁰(coker μ₁ → coker μ₂)` is a monomorphism, by the cartesian square
+of the units. The **epi** half (`C⁰(coker μ₂ → coker μ₃)`) and the median
+exactness were missing. This part establishes them and closes rank `1`: the
+sequence `0 → C¹X₁ → C¹X₂ → C¹X₃ → 0` is short exact.
+
+**The organ is Mathlib's snake lemma** (`ShortComplex.SnakeInput`,
+`Algebra/Homology/ShortComplex/SnakeLemma.lean:64`), on the diagram of the
+units: the row `L₁` is the short exact sequence `S`, the row `L₂` its image by
+`C⁰`, and the vertical arrow `v₁₂` carries the three units `μ₁`, `μ₂`, `μ₃`.
+The cokernel row `L₃` is `0 → coker μ₁ → coker μ₂ → coker μ₃ → 0` — exactly the
+cokernel arrows of Part 106 — and the snake gives it **exact** (`L₃_exact`, same
+file, line 222) with last arrow **epi** (`epi_L₃_g`, line 204). The monicity of
+the first arrow is not asked of the snake: it is that of Part 106, obtained by
+the cartesian square, under the sole separatedness of the right term.
+
+The instance follows that of `snakeInput` in
+`CategoryTheory/Abelian/DiagramLemmas/KernelCokernelComp.lean:144`: the kernel
+and the cokernel of a morphism of short complexes are read term by term
+(`ShortComplex.isLimitOfIsLimitπ` and `isColimitOfIsColimitπ`,
+`Algebra/Homology/ShortComplex/Limits.lean:36` and `:169`).
+
+The transport by `C⁰` is that of rank `0` (`shortExact_map_godementFunctor`):
+componentwise exactness (`exact_app_godementMapHom`), mono by
+`godementMapHom_mono`, epi by `epi_godementMapHom_of_epi`. The stage arrow at
+rank `1` being, by definition, `C⁰` of the cokernel arrow
+(`godementCanonicalMap_one`), the sequence of the stages at rank `1` is the
+image by `C⁰` of the sequence of the cokernels of the units
+(`map_godementFunctor_cokernelMapUnits`).
+
+**Stacks reference** — *absent*: neither the sequence of the stages at rank `1`
+nor the sequence of the cokernels of the units has a named statement; the organ
+cited is that of the lake, read in the pinned Mathlib.
+
+Still to be named: the ranks `n ≥ 2`, where the connecting map must be killed by
+the exactness of the resolution (`hres`), and the assembly into a long exact
+sequence.
 -/
 
 end Grothendieck_en
