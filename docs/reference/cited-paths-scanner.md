@@ -1,3 +1,5 @@
+> REFERENCE — vivante — dernière révision 2026-12-07
+
 # Scanner de jetons de chemin cités — `scripts/ci/check_cited_paths.py`
 
 **Tranche T3 de l'issue [#26793](https://github.com/jsboige/CoursIA/issues/26793).**
