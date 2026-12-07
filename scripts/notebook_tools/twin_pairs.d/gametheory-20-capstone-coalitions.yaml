@@ -1,7 +1,7 @@
 - name: "GameTheory-20 Capstone Coalitions"
   family: GameTheory/.NET-Parity
-  python: MyIA.AI.Notebooks/GameTheory/GameTheory-20-Capstone-Coalitions-Python.ipynb
-  csharp: MyIA.AI.Notebooks/GameTheory/GameTheory-20-Capstone-Coalitions-CSharp.ipynb
+  python: MyIA.AI.Notebooks/GameTheory/GameTheory-15g-Capstone-Coalitions-Python.ipynb
+  csharp: MyIA.AI.Notebooks/GameTheory/GameTheory-15g-Capstone-Coalitions-CSharp.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Paire #8057 jumeau GameTheory-20 (capstone Coalitions) nouvellement enregistree. Census moteur : CS=BCL .NET pur 0 NuGet (indices de Banzhaf sur les coalitions minimales, cycles et chaines altruistes, Kuhn-Munkres et son certificat dual, inventaire du lac Lean par System.IO), PY=bibliotheque standard seule (memes algorithmes, meme enumeration). Modele solver-free par conception : le carnet ENSEIGNE ce qu'une coalition vaut et comment l'optimum dual se certifie, il ne resout pas un probleme externe ; les deux cotes atteignent le SOTA de leur ecosysteme pour cet objectif pedagogique. Verification firsthand : les deux cotes rejouent les MEMES entrees et retrouvent les MEMES valeurs (coalitions minimales President+B et President+C, indices de Banzhaf 0,6 / 0,2 / 0,2, six paires MT19937, couverture 6/6 des paires altruistes, couple dual u=[3,2,2] et v=[0,-2,0] avec ecart de dualite nul, inventaire du lac 9 theoremes / 7 definitions / 0 sorry), chaque valeur portee par une assertion executable. --update en DERNIERE operation (cf #8957)."

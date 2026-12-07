@@ -178,6 +178,39 @@ def test_baseline_suppresses_known_deficit_and_flags_only_new(tmp_path):
     assert new_folders[0]["new"] == ["Serie/03-c.ipynb"]
 
 
+def test_baseline_unionne_les_fragments_sans_modifier_le_fichier_gele(tmp_path):
+    frozen = tmp_path / "baseline_nb_nav_coverage.json"
+    frozen.write_text(json.dumps({"deficit": {"Serie": ["Serie/02-b.ipynb"]}}),
+                      encoding="utf-8")
+    fragments = tmp_path / "baseline_nb_nav_coverage.d"
+    fragments.mkdir()
+    (fragments / "lane-a.json").write_text(json.dumps({
+        "deficit": {"Serie": ["Serie/03-c.ipynb"], "Autre": ["Autre/01.ipynb"]}}),
+        encoding="utf-8")
+    (fragments / "lane-b.json").write_text(json.dumps({
+        "deficit": {"Serie": ["Serie/03-c.ipynb", "Serie/04-d.ipynb"]}}),
+        encoding="utf-8")
+
+    merged = cov.load_baseline(frozen)
+
+    assert merged["deficit"] == {
+        "Serie": ["Serie/02-b.ipynb", "Serie/03-c.ipynb", "Serie/04-d.ipynb"],
+        "Autre": ["Autre/01.ipynb"],
+    }
+    assert json.loads(frozen.read_text(encoding="utf-8"))["deficit"] == {
+        "Serie": ["Serie/02-b.ipynb"]}
+
+
+def test_baseline_fragmente_malforme_devient_non_evaluable(tmp_path):
+    frozen = tmp_path / "baseline_nb_nav_coverage.json"
+    frozen.write_text(json.dumps({"deficit": {}}), encoding="utf-8")
+    fragments = tmp_path / "baseline_nb_nav_coverage.d"
+    fragments.mkdir()
+    (fragments / "broken.json").write_text("{}", encoding="utf-8")
+
+    assert cov.load_baseline(frozen) is None
+
+
 def test_baseline_is_a_set_not_a_count(tmp_path):
     """Un echange (un carnet sorti, un autre entre) n'est pas « rien n'a change »."""
     _folder(tmp_path, bars=("01-a",), nobars=("02-b",))
