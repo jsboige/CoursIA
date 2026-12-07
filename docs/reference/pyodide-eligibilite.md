@@ -7,7 +7,7 @@ La famille Python se lit sur la langue declaree (`language_info.name`), le nom d
 noyau ne servant que de repli : un carnet sans langue ni noyau Python n'est pas
 compte -- le census ne suppose pas Python par defaut. Le compte d'une serie peut
 donc etre inferieur au nombre de fichiers `.ipynb` qu'elle contient.
-Census : **1579** carnets Python, **637** eligibles, **942** refuses.
+Census : **1582** carnets Python, **638** eligibles, **944** refuses.
 
 Source de verite des paquets : `pyodide-lock.json` (ABI 2026_0, Python 3.14.2, wasm32, emscripten_5_0_3 ; 357 paquets),
 commite avec le rapport (`docs/reference/pyodide-lock.json`), ainsi que le cache des sondes
@@ -93,11 +93,11 @@ accessibles en local avec `--detail-cle` (sortie a ne pas committer).
 | Fondations | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Geographie | 2 | 0 | 2 | 0 | 0 | 2 | 2 | 0 |
 | HumorDetection | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 |
-| ICT-Series | 106 | 84 | 22 | 9 | 1 | 3 | 0 | 17 |
+| ICT-Series | 107 | 85 | 22 | 9 | 1 | 3 | 0 | 17 |
 | Image | 35 | 5 | 30 | 7 | 21 | 22 | 4 | 26 |
 | Infer | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 |
 | InformationTheory | 3 | 3 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Lean | 145 | 115 | 30 | 1 | 5 | 3 | 15 | 19 |
+| Lean | 145 | 115 | 30 | 1 | 5 | 3 | 16 | 19 |
 | ML-Training-Pipeline | 18 | 11 | 7 | 0 | 0 | 0 | 1 | 7 |
 | ML.Net | 15 | 12 | 3 | 1 | 0 | 0 | 2 | 2 |
 | Mathematiques | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -110,7 +110,7 @@ accessibles en local avec `--detail-cle` (sortie a ne pas committer).
 | MyIA.AI.Notebooks/RL | 29 | 11 | 18 | 12 | 0 | 0 | 0 | 15 |
 | MyIA.AI.Notebooks/Sudoku | 22 | 8 | 14 | 2 | 1 | 1 | 5 | 8 |
 | NotionsInteractives | 1 | 0 | 1 | 0 | 0 | 0 | 0 | 1 |
-| Part1-Foundations | 31 | 18 | 13 | 0 | 1 | 1 | 7 | 7 |
+| Part1-Foundations | 32 | 18 | 14 | 0 | 2 | 2 | 7 | 8 |
 | Part2-CSP | 10 | 1 | 9 | 0 | 1 | 0 | 9 | 0 |
 | Part3-Cas-pratiques | 30 | 6 | 24 | 0 | 0 | 0 | 20 | 7 |
 | Part4-Metaheuristics | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -127,7 +127,7 @@ accessibles en local avec `--detail-cle` (sortie a ne pas committer).
 | SMT | 25 | 0 | 25 | 0 | 0 | 0 | 24 | 2 |
 | Security | 12 | 4 | 8 | 3 | 3 | 5 | 0 | 2 |
 | SemanticKernel | 18 | 2 | 16 | 0 | 11 | 8 | 3 | 16 |
-| SemanticWeb | 20 | 1 | 19 | 0 | 4 | 5 | 2 | 18 |
+| SemanticWeb | 21 | 1 | 20 | 0 | 4 | 5 | 2 | 19 |
 | SignalProcessing | 6 | 6 | 0 | 0 | 0 | 0 | 0 | 0 |
 | SmartContracts | 31 | 10 | 21 | 0 | 3 | 17 | 19 | 17 |
 | SocialChoice | 13 | 7 | 6 | 0 | 0 | 0 | 5 | 1 |
@@ -159,7 +159,7 @@ par classe :
 |---|---|---:|
 | `dependance_locale` | un module de la serie a une dependance absente de la distribution | 19 |
 | `hors_serie` | le carnet importe un module d'une autre serie, non livre par le bundle | 32 |
-| `absent_distribution` | l'import est une roue pure que le carnet n'installe pas lui-meme | 181 |
+| `absent_distribution` | l'import est une roue pure que le carnet n'installe pas lui-meme | 182 |
 
 Ces trois classes sont mesurees sur la population que le critere acceptait
 **avant** l'alignement -- un carnet deja refuse pour un GPU ou une cle n'y
@@ -168,7 +168,7 @@ disait. Le comptage avant/apres est donc sur la meme population :
 
 | Mesure | Avant | Apres |
 |---|---:|---:|
-| Carnets eligibles | 860 | 637 |
+| Carnets eligibles | 862 | 638 |
 
 Le detail des dependances est dans le fichier `pyodide-refus.tsv` (colonne `suffisance`).
 
@@ -351,6 +351,7 @@ Le detail des dependances est dans le fichier `pyodide-refus.tsv` (colonne `suff
 | `MyIA.AI.Notebooks/IIT/ICT-Series/ICT-13b-DecroisementDynamiqueObservable-Python.ipynb` | ICT-Series | python3 | matplotlib==3.10.8, numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14-FreeEnergySurprise-Python.ipynb` | ICT-Series | python3 | matplotlib==3.10.8, numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14b-ActiveInferenceEFE-Python.ipynb` | ICT-Series | python3 | matplotlib==3.10.8, numpy==2.4.6 | - |
+| `MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14c-DouleurComplexiteNonCapturee-Python.ipynb` | ICT-Series | python3 | numpy==2.4.6, scipy==1.18.0 | - |
 | `MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15-IntegratedComplexity-Python.ipynb` | ICT-Series | python3 | matplotlib==3.10.8, numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15b-SensitivityCanonicity-Python.ipynb` | ICT-Series | python3 | matplotlib==3.10.8, numpy==2.4.6, pandas==3.0.2 | - |
 | `MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15c-MetaProxyObstruction-Python.ipynb` | ICT-Series | python3 | matplotlib==3.10.8, numpy==2.4.6 | - |
@@ -843,7 +844,7 @@ fichier `pyodide-refus.tsv`, une ligne par carnet refuse.
 | Geographie | import_absent, reseau | mapclassify (1), ortools.linear_solver (1), ortools.sat.python (1) |
 | ICT-Series | cle, gpu, reseau, suffisance | - |
 | Image | cle, gpu, import_absent, reseau, suffisance | CLIP_.clip (1), calculate_metrics (1), clip (1), dnnlib (1), generate_images (1), guided_diffusion.script_util (1) |
-| Lean | cle, gpu, import_absent, reseau, suffisance | snappy (4), Analysis.Section_9_7 (1), Converse (1), Conway.Angel (1), Conway.Life (1), Conway.Life.Oscillators (1) |
+| Lean | cle, gpu, import_absent, reseau, suffisance | snappy (4), lean_interact (2), lean_interact.interface (2), Analysis.Section_9_7 (1), Converse (1), Conway.Angel (1) |
 | ML-Training-Pipeline | import_absent, suffisance | hmmlearn (1) |
 | ML.Net | gpu, import_absent, suffisance | onnx (1), shap (1) |
 | Metajeux | gpu, import_absent | Abstraction (1) |

@@ -14,6 +14,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT / "scripts" / "ci"))
 
 from classify_job_deaths import classify_job  # noqa: E402
+import classify_job_deaths as mod  # noqa: E402
 
 
 def _job(conclusion: str, steps: list[dict] | None = None) -> dict:
