@@ -8,3 +8,4 @@
   known_differences:
     - Les figures sont des SVG statiques ; les seuils numériques et les statuts QDA dépendent de la version de scikit-learn.
     - La covariance from scratch utilise n−1 alors que le solveur sklearn lsqr utilise n.
+    - Un jumeau Rust existe (2026-12-05, `2.3d-Modele-Gaussien-LDA-QDA-Rust.ipynb`, sans crate et sans pont Python) ; sa parité est portée par le registre de conformité différentielle (`rust_conformance.d/ml-datascience-2-3d-modele-gaussien-lda-qda.yaml`), la parité SHA par côté (côté `rust` de `twin_pairs.d`) restant à établir — point 1 de #27098.

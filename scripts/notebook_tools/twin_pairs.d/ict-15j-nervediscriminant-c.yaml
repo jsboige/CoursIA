@@ -4,4 +4,5 @@
   csharp: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15j-NerveDiscriminant-CSharp.ipynb
   parity_level: native-both
   known_differences:
+    - "2026-12-01 (myia-po-2028:CoursIA-2, #28306 G3 renommage ICT) : cibles de lien de navigation reecrites des deux cotes (Py + C#) — le lien vers le carnet Axelrod ICT pointe desormais sur le nom renomme ICT-09 (cible ICT-09-AxelrodStrategicMorphodynamics-Python.ipynb) ; le libelle visible « ICT-13 » est conserve tel que livre par le script de renommage. Markdown seul, aucune cellule code touchee (exception C.2). Rebaseline = attestation des blobs post-renommage."
     - "Enregistrement de livraison (myia-po-2028:claudish, harnais nb_coder stages 0-5) : portage C# de ICT-15j-NerveDiscriminant-Python.ipynb. Execution reelle sur kernel .net-csharp : 9 cellules, 0 erreur. Verification independente : approve. Premiere attestation ecrite par l'integration de livraison (check_twin_parity --update), en DERNIERE operation (cf #8957)."

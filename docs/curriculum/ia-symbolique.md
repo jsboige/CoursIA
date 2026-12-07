@@ -129,8 +129,8 @@ Preuves formelles en Lean 4, logique probabiliste avec Tweety, web sémantique, 
 | 29 | [ANALYSE-14b : Euler et Navier–Stokes — lire…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-14b-Lire-Ecoulement-Python.ipynb) | BETA | Non |
 | 30 | [ANALYSE-14c : Euler et Navier–Stokes — les certificats…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-14c-Certificats-Chaine-Euler-Python.ipynb) | BETA | Non |
 | 31 | [ANALYSE-14d : Euler et Navier–Stokes — la chronologie…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-14d-Chronologie-Navier-Stokes-Python.ipynb) | BETA | Non |
-| 32 | [GALOIS-01 : le lake galois_lean par ses énoncés —…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipynb) | BETA | Non |
-| 33 | [GALOIS-01 : Le problème inverse de Galois — M₂₃ refermé…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.ipynb) | BETA | Non |
+| 32 | [GALOIS-03 : le lake galois_lean par ses énoncés —…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb) | BETA | Non |
+| 33 | [GALOIS-03 : Le problème inverse de Galois — M₂₃ refermé…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb) | BETA | Non |
 | 34 | [Geometry 01 — De la figure à l'équation](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-01-From-Figure-To-Equation.ipynb) | BETA | Non |
 | 35 | [Geometry 02 — Prouver par l'algèbre](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-02-From-Equation-To-Proof.ipynb) | BETA | Non |
 | 36 | [Geometry 02b — Saturation et Nullstellensatz :…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-02b-Saturation-Nullstellensatz-Python.ipynb) | BETA | Non |

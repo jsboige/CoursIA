@@ -158,6 +158,103 @@ def test_les_epics_ne_prennent_pas_les_places_des_grains():
     assert ordre(grains) == [10, 11] and ordre(conteneurs) == [1, 2, 3]
 
 
+# --- la table des parents (residu 3 de #29540) ----------------------------------
+
+def test_la_pr_d_une_fille_avance_son_parent_dans_la_cle():
+    """Mandat du 19/11 : une PR dans une fille compte pour le parent -- le parent
+    quitte donc la tete des qu'une fille a ete servie plus recemment que lui."""
+    issues = [issue(11, "2026-01-10T00:00:00Z"),   # parent, servie le 01/06
+              issue(12, "2026-02-10T00:00:00Z"),   # sa fille, servie le 28/11
+              issue(13, "2026-06-15T00:00:00Z")]   # sans PR
+    etat = historique(pr(900, "2026-06-01T00:00:00Z", titre="Add(x,#11): a"),
+                      pr(901, "2026-11-28T00:00:00Z", titre="Add(x,#12): b"))
+    sans, _, _ = ts.ordonner(issues, etat["par_issue"], n=3, maintenant=MAINTENANT)
+    avec, _, _ = ts.ordonner(issues, etat["par_issue"], n=3, maintenant=MAINTENANT,
+                             parents={12: 11})
+    assert ordre(sans) == [11, 13, 12]
+    assert ordre(avec) == [13, 11, 12]
+    parent = avec[1]
+    assert parent["numero"] == 11 and parent["source"] == "PR #901"
+    assert parent["attente_depuis"] == "2026-11-28T00:00:00Z"
+
+
+def test_la_propagation_ne_remonte_pas_deux_niveaux():
+    """Une petite-fille n'avance pas son grand-parent : la table dit la parente
+    directe, et ``service_effectif`` monte d'un seul niveau (mandat du 19/11)."""
+    etat = historique(pr(900, "2026-06-01T00:00:00Z", titre="Add(x,#11): a"),
+                      pr(902, "2026-11-20T00:00:00Z", titre="Add(x,#13): c"))
+    depuis, numero = ts.attente(issue(11, "2026-01-10T00:00:00Z"), etat["par_issue"],
+                                {12: 11, 13: 12})
+    assert (depuis, numero) == ("2026-06-01T00:00:00Z", 900)
+
+
+def test_la_couverture_voit_la_pr_d_une_fille_comme_une_avancee_du_parent():
+    etat = historique(pr(901, "2026-11-28T00:00:00Z", titre="Add(x,#12): b"))
+    servables = [issue(11, "2026-01-10T00:00:00Z"), issue(12, "2026-02-10T00:00:00Z")]
+    sans = ts.couverture(servables, etat, [], [], {}, MAINTENANT)
+    avec = ts.couverture(servables, etat, [], [], {}, MAINTENANT, parents={12: 11})
+    assert sans["sans_pr_effective"] == 1
+    assert avec["sans_pr_effective"] == 0
+
+
+def test_lister_parents_rend_la_table_ou_none(monkeypatch):
+    pages = [
+        {"repository": {"issues": {"pageInfo": {"hasNextPage": True, "endCursor": "c1"},
+                                   "nodes": [{"number": 12, "parent": {"number": 11}},
+                                             {"number": 13, "parent": None}]}}},
+        {"repository": {"issues": {"pageInfo": {"hasNextPage": False, "endCursor": None},
+                                   "nodes": [{"number": 20, "parent": {"number": 19}}]}}},
+    ]
+    monkeypatch.setattr(ts, "_graphql", lambda requete, variables: pages.pop(0))
+    assert ts.lister_parents() == {12: 11, 20: 19}
+
+    def panne(requete, variables):
+        raise ValueError("HTTP 502")
+
+    monkeypatch.setattr(ts, "_graphql", panne)
+    assert ts.lister_parents() is None
+
+
+def test_lister_parents_atteint_pages_max_rend_none(monkeypatch):
+    """R1 de la revue Hermes (#30606) : `pages_max` atteint est une lecture
+    interrompue -- une panne, jamais une table partielle. Un mutant qui rend la
+    table au lieu de `None` fait echouer ce test."""
+    def page_infinie(requete, variables):
+        return {"repository": {"issues": {
+            "pageInfo": {"hasNextPage": True, "endCursor": "c"},
+            "nodes": [{"number": 12, "parent": {"number": 11}}]}}}
+
+    monkeypatch.setattr(ts, "_graphql", page_infinie)
+    assert ts.lister_parents(pages_max=3) is None
+
+
+def _tirage_cli(monkeypatch, tmp_path, parents):
+    monkeypatch.setattr(ts, "lister_issues", lambda: [issue(11, "2026-01-10T00:00:00Z")])
+    monkeypatch.setattr(ts, "store_dir", lambda: tmp_path)
+    monkeypatch.setattr(ts, "projet_cible", lambda: None)
+    monkeypatch.setattr(ts.tapis_tampon, "decisions_gh", lambda *a, **k: ({}, []))
+    monkeypatch.setattr(ts, "lister_prs_ouvertes_gh", list)
+    monkeypatch.setattr(ts, "lire_page_gh", lambda *a, **k: ([], {"hasNextPage": False}))
+    monkeypatch.setattr(ts, "lister_parents", parents)
+
+
+def test_le_tirage_dit_quand_la_table_des_parents_est_illisible(monkeypatch, tmp_path, capsys):
+    _tirage_cli(monkeypatch, tmp_path, lambda: None)
+    assert ts.main(["tirer", "--n", "2"]) == 0
+    sortie = capsys.readouterr()
+    assert "table des parents illisible" in sortie.err
+    assert "ILLISIBLE" in sortie.out
+
+
+def test_le_tirage_sans_parents_ne_lit_pas_la_table(monkeypatch, tmp_path, capsys):
+    def interdit():
+        raise AssertionError("lister_parents appele alors que --sans-parents le refuse")
+
+    _tirage_cli(monkeypatch, tmp_path, interdit)
+    assert ts.main(["tirer", "--sans-parents", "--n", "2"]) == 0
+    assert "non demandee (--sans-parents)" in capsys.readouterr().out
+
+
 # --- l'historique ---------------------------------------------------------------
 
 def _pool():
