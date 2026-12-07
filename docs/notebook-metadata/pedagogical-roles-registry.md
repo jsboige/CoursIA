@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-10-30
+> REFERENCE — vivante — dernière révision 2026-12-07
 
 # Registre des rôles pédagogiques — `pedagogical_role`
 
@@ -63,7 +63,7 @@ Une valeur hors vocabulaire est écartée avec avertissement à la génération 
 
 ## 3a. Série NLP — rôles relus firsthand (2026-12-07)
 
-Les rôles ci-dessous portent sur les **20 notebooks du parcours principal** (11 Python et 9 jumeaux C#), lus firsthand. Les sections et stubs d’exercices (`TODO`) appuient le classement `open_subject`. Les index de cellules cités sont ceux du notebook à cette date ; les cellules d’exercice peuvent contenir des sorties de contrôles, qui ne sont pas prises pour des solutions.
+Les rôles ci-dessous couvrent le parcours principal en Python et ses jumeaux C#, lus firsthand. Les sections et stubs d’exercices (`TODO`) appuient le classement `open_subject`. Les index de cellules cités sont ceux du notebook à cette date ; les cellules d’exercice peuvent contenir des sorties de contrôles, qui ne sont pas prises pour des solutions.
 
 ```yaml
 - notebook_path: NLP/01_TAL_Du_Mot_Aux_Dependances.ipynb
