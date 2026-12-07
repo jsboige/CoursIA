@@ -1,0 +1,9 @@
+date: '2026-12-07'
+by: myia-ai-01:CoursIA-2
+python_sha: 776103ac133938c7aa92cfc77f2a39147014c462
+csharp_sha: c90625fbbcbed26dbf66d5db99edd6a9105e8e66
+content_python_sha: 7c42e443524099bcbee41ee43632c90ac405fd046a4ee8a5746c0697b20b793b
+content_csharp_sha: 1edd67466d858d08bfa0fb2d202b15059ca175fc70aafdfe68b29c8ff5379e5a
+reason: 'Edition markdown seule : ligne de navigation ajoutee aux deux cotes du carnet
+  03 (miroir), dans la PR #30681'
+audit_kind: manual

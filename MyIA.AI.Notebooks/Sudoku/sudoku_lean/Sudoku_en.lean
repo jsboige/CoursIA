@@ -2,6 +2,8 @@ import Sudoku.Basic
 import Sudoku.Propagation
 import Sudoku.ExactCover
 import Sudoku.Certificate_en
+import Sudoku.State_en
+import Sudoku.Step_en
 
 /-!
 # Sudoku — soundness of propagation + exact-cover reduction (Lean 4)
@@ -31,6 +33,18 @@ OR-Tools, .NET). See issue #4055 (Lean roadmap #4038).
   exact cover, clue respect), and the soundness bridge `checkOk_isExactCover`:
   checker acceptance entails `ExactCover.IsExactCover`, then `checkOk_givesSolution`
   extracts a real `Solution`, 0 `sorry`.
+- `Sudoku.State`: **partial states** — `State` (a value or `none` per cell),
+  `Compatible` and `CompatibleSolutions` (the solutions that respect the fixed
+  values), `HasUniqueSolution` (the uniqueness statement `∃! σ`), `Candidate` (a
+  possible value in a free cell) and `Extends` (an extension that removes no fixed
+  value), 0 `sorry`. These definitions carry the statement of part 4 of #29197.
+- `Sudoku.Step`: **justified inference steps** — `Board` (state + candidates), `Effect`
+  (placement or elimination) and its `apply`, `Justified` (a **forced** placement on an
+  empty cell, an **excluded** elimination) and the theorem of part 4:
+  `justified_preserves` — a justified step **preserves exactly** the set of compatible
+  solutions (an equality, not an inclusion) — then `traceJustified_preserves` by
+  induction over a trace, 0 `sorry`. Two witnesses bound the premise: it is satisfiable
+  (`witness_place_fin_one`) and not free (`witness_place_fin_two_not_justified`).
 
 ## Status
 - Proved without `sorry`: (1) the soundness of the naked/hidden single rules

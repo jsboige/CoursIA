@@ -91,7 +91,7 @@ GATE_REAL_SEGMENT = "/actions/runs/"
 # `bot` etaient structurellement inatteignables. Les trois orthographes
 # mesurees sont ici, comme dans les autres organes qui lisent un auteur
 # (`ci/guard_comment_upsert.py` GUARD_BOT_LOGINS, `pick_idle_grain.py`
-# AUTOMATION_AUTHORS, `review_coverage.py`).
+# AUTOMATION_AUTHORS, `scripts/coordination/review_coverage.py`).
 BOT_LOGINS = frozenset({"app/github-actions", "github-actions[bot]",
                         "github-actions"})
 

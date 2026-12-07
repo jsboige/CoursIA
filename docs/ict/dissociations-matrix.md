@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-11-20
+> REFERENCE — vivante — dernière révision 2026-12-06
 
 # ICT — Matrice de dissociations (notebook × claim × proxy × contrôle × réplicats × type × verdict × portée)
 
@@ -773,7 +773,7 @@ La parenthèse « posterior (paire = cellule révélée ∩ support) » du cadre
 
 ## Vues de synthèse — couplages, théories, instruments (revue externe du 2026-11-09)
 
-Trois vues nées de la revue externe du 2026-11-09 ([#11690](https://github.com/jsboige/CoursIA/issues/11690), sous-grain [#25507](https://github.com/jsboige/CoursIA/issues/25507)). Elles ne créent **aucune** donnée nouvelle — chaque cellule cite une case ou un carnet déjà présent ci-dessus — et n'ouvrent ni strate ni issue.
+Trois vues nées de la revue externe du 2026-11-09 ([#11690](https://github.com/jsboige/CoursIA/issues/11690), sous-grain [#25507](https://github.com/jsboige/CoursIA/issues/25507)). Elles ne créent **aucune** donnée nouvelle — chaque cellule cite une case ou un carnet déjà présent ci-dessus, ou, pour les cases 25 et 26, les artefacts cités sous la vue « théorie → opération atteinte » — et n'ouvrent ni strate ni issue.
 
 ### Vue des couplages — quelle paire est mesurée, par quel test
 
@@ -792,7 +792,7 @@ La paire **π – W** est la seule sans aucune mesure : le couplage `W → π` (
 
 ### Vue théorie → opération atteinte
 
-Trois opérations, trois contenus différents : (1) **fournir un vocabulaire** — un cadre de lecture, sans prédiction testée ; (2) **voir une prédiction pré-enregistrée dérivée** de sa lecture — ICT a formalisé et scellé la prédiction, la source n'en fournit pas elle-même ; (3) **voir une prédiction propre à la théorie validée** sur substrat — la prédiction vient de la source (son toy, son équation, son énoncé), ICT l'a mesurée.
+Trois opérations, trois contenus différents : (1) **fournir un vocabulaire** — un cadre de lecture, sans prédiction testée ; (2) **voir une prédiction pré-enregistrée dérivée** de sa lecture — ICT a formalisé et scellé la prédiction, la source n'en fournit pas elle-même ; (3) **voir une prédiction propre à la théorie validée** sur substrat — la prédiction vient de la source (son toy, son équation, son énoncé), ICT l'a mesurée. Le niveau 3 nomme la **provenance** de la prédiction, pas son issue : une prédiction propre peut y être confirmée, partiellement confirmée ou falsifiée — la colonne Verdict porte le résultat (cases 25 et 26).
 
 | Cadre | Opération | Case(s) / carnet | Verdict |
 |---|---|---|---|
@@ -817,8 +817,12 @@ Trois opérations, trois contenus différents : (1) **fournir un vocabulaire** �
 | Penrose & Hameroff (Orch-OR, DP) | 2 — prédiction dérivée | case 24 | SUPPORTED (régimes dissociés : Fermi N(τ/2)/N(τ) = 2.000 vs blob 1.415 ; couple τ/masquage lié par 1/(1+η) ; N(25 ms) = 4.34×10¹⁰ ≈ 2.17× « roughly 2×10¹⁰ », ratio 20:20 exact ; écart interne 10⁻¹⁰ eV vs ħ/25 ms documenté) |
 | Hoel (émergence causale) | 3 — validée en reproduction | ICT-5 | reproduit (established_external) |
 | Crutchfield (ε-machine, bosse MDL) | 3 — validée en reproduction | ICT-16 | reproduit (bosse complexité-entropie mesurée) |
+| Hoel, Albantakis & Tononi 2013 (émergence causale — réimplémentation depuis le seul texte) | 3 — prédiction propre (reproduction) | case 25 ([pré-enregistrement](hoel-causal-emergence-pre-enregistrement.md), banc `ict/hoel_causal_emergence.py`, [PR #27824](https://github.com/jsboige/CoursIA/pull/27824)) | `PARTIEL` : H2 CONFIRMÉE (CE = 0.5662 bits sur la reconstruction calibrée de la Fig. 4 — source imprimée 0.57 ; EI micro 2.4338 → macro 3.0, `Eff(SM) = 1` exactement) ; H4 CONFIRMÉE (témoin négatif : aucun regroupement légal ne donne CE > 0) ; H1 et H3 NON CONCLUSIF — calibrage G3 des Figs. 2 et 5 non atteint (les schémas de câblage sont vectoriels, illisibles sur ce siège ; pour H1 l'exclusion est de plus bornée : bruit symétrique incompatible avec det = 0.34 et deg = 0.05 imprimés sur un AND) ; instrument exact (TPM énumérées, `stochastic: false`) |
+| Comolatti & Hoel 2022 (émergence causale répandue) | 3 — prédiction propre (testée) | case 26 ([pré-enregistrement](comolatti-hoel-widespread-pre-enregistrement.md), banc `ict/comolatti_hoel_widespread.py`, [PR #27838](https://github.com/jsboige/CoursIA/pull/27838)) | `REFUTE` : H2 FALSIFIÉE (témoin bidirectionnel — sur 3 des 4 regroupements légaux du témoin, là où l'EI donne CE < 0 (−1.1892), la médiane du panel est > 0 (+0.0328) : « répandu » ne tient pas en sens inverse) ; H1 PARTIEL (4 des 5 mesures sensibles à la dégénérescence montrent ΔCS > 0 strict — Eells +0.2321, Galton +0.0976, Suppes +0.1191, Lewis +0.2321 ; Suppes II = 0.0 exactement) ; H1b CONFIRMÉE (saturation de Cheng : ΔCS = 0.0) ; H3 CONFIRMÉE (rang de Spearman > 0 pour les 6 mesures du panel, 10 points) ; H4 CONFIRMÉE (coin bruité > coin propre pour les 6 mesures ; EI −3.0 bits au coin propre, 0.0 au coin bruité) |
 
-La frontière 2/3 se lit à la **provenance de la prédiction** : propre à la source (Spekkens dérive lui-même les signatures de son toy, Metzinger énonce la non-partition, Hoel et Crutchfield publient l'équation) contre dérivée par ICT d'une source sans appareil quantitatif (McFadden, Thom, les lectures grade C). Aucun cadre n'a vu de prédiction propre validée **au-delà du jouet** : aucune rangée de la matrice ne monte au niveau N3.
+**Cases 25 et 26 — bancs pré-enregistrés exécutés, artefacts hors des sections ci-dessus.** Ces deux cases n'ont pas de section propre dans ce document : leur pré-enregistrement vit dans son propre fichier (commité **avant** le banc — l'historique git est la preuve), leur verdict dans le JSON de résultats commité, leur banc dans `ict/`. La vue ne fait que les citer — case 25 : [`hoel-causal-emergence-pre-enregistrement.md`](hoel-causal-emergence-pre-enregistrement.md), `ict/hoel_causal_emergence.py`, `ict/results/hoel_causal_emergence_results.json`, [PR #27824](https://github.com/jsboige/CoursIA/pull/27824) ; case 26 : [`comolatti-hoel-widespread-pre-enregistrement.md`](comolatti-hoel-widespread-pre-enregistrement.md), `ict/comolatti_hoel_widespread.py`, `ict/results/comolatti_hoel_widespread_results.json`, [PR #27838](https://github.com/jsboige/CoursIA/pull/27838). **Portée écrite** : les deux verdicts portent sur des systèmes discrets finis reconstruits (jouets, TPM énumérées exactement) ; ils ne disent rien d'aucun système biologique réel, et le `REFUTE` de la case 26 est un verdict **sur substrat reconstruit et borné** — les heatmaps quantitatives du papier vivent dans un supplément non archivé, exclu par le pré-enregistrement —, pas une réfutation de la thèse des auteurs.
+
+La frontière 2/3 se lit à la **provenance de la prédiction** : propre à la source (Spekkens dérive lui-même les signatures de son toy, Metzinger énonce la non-partition, Hoel et Crutchfield publient l'équation, Comolatti & Hoel énoncent la thèse de leur titre) contre dérivée par ICT d'une source sans appareil quantitatif (McFadden, Thom, les lectures grade C). Aucun cadre n'a vu de prédiction propre validée **au-delà du jouet** : aucune rangée de la matrice ne monte au niveau N3.
 
 ### Vue instruments et plafonds
 

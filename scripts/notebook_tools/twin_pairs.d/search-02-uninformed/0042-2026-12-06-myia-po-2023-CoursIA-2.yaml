@@ -1,0 +1,10 @@
+date: '2026-12-06'
+by: myia-po-2023:CoursIA-2
+python_sha: 772cac1983b05e04628fc88572fe46d35838d10d
+csharp_sha: 26a0be9bfe8e8f7ddc8dcdbac4c799649916100c
+content_python_sha: b00bfd16472d98051ba96fa4bfb887261d9d7ee06d0706e352ca9fce160bb8d4
+content_csharp_sha: c06ebdce4ae1e1e053032c65039fc7ff09f8d39f977bf3b3452ec35a50f6245b
+reason: 're-exec sweep #23530: 1 cellule C# re-exec (outputs rafraichis), code+markdown
+  byte-identiques a la base 6827e335 (22 code/34 md); parite Py/C# preservee, python
+  inchange'
+audit_kind: manual

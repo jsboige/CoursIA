@@ -120,12 +120,13 @@ def _run_queued_verdict(created_at, now, queue_depth):
     return out.stdout.strip()
 
 
-def _run_selector(tmp_path, rows, wfnames=None):
+def _run_selector(tmp_path, rows, wfnames=None, prgate_wf=None):
     """Exec le selecteur livré sur des lignes de fixtures, capture stdout."""
-    return _run_selector_both(tmp_path, rows, wfnames=wfnames).stdout
+    return _run_selector_both(
+        tmp_path, rows, wfnames=wfnames, prgate_wf=prgate_wf).stdout
 
 
-def _run_selector_both(tmp_path, rows, wfnames=None):
+def _run_selector_both(tmp_path, rows, wfnames=None, prgate_wf=None):
     """Comme _run_selector mais rend le process complet (stdout + stderr) --
     les diagnostics d'exclusion (#11808) vont sur stderr.
 
@@ -133,6 +134,11 @@ def _run_selector_both(tmp_path, rows, wfnames=None):
     ``is_advisory``). Le seam est TOUJOURS pose : sans cela le selecteur
     lirait le ``/tmp/wfnames.json`` de la machine -- present sur un runner,
     absent ailleurs -- et le meme test rendrait deux verdicts.
+
+    ``prgate_wf`` alimente l'IDENTITE du workflow `PR gate` (#30533) --
+    l'endpoint `actions/workflows/pr-gate.yml`. Le seam est pose comme les
+    autres : absent -> identite vide -> la classe « patte etrangere » n'est
+    pas detectee (fail-OPEN, comportement anterieur conserve).
     """
     fixture = tmp_path / "runs.jsonl"
     fixture.write_text(
@@ -151,6 +157,12 @@ def _run_selector_both(tmp_path, rows, wfnames=None):
         wf = tmp_path / "wfnames.json"
         wf.write_text(json.dumps(wfnames), encoding="utf-8")
         env["SWEEP_WFNAMES_FILE"] = str(wf)
+    if prgate_wf is None:
+        env["SWEEP_PRGATE_WF_FILE"] = str(tmp_path / "prgate-absent.json")
+    else:
+        wf = tmp_path / "prgate.json"
+        wf.write_text(json.dumps(prgate_wf), encoding="utf-8")
+        env["SWEEP_PRGATE_WF_FILE"] = str(wf)
     out = subprocess.run(
         ["python", "-c", SELECTOR],
         capture_output=True, text=True, encoding="utf-8", env=env, cwd=tmp_path,
@@ -191,6 +203,10 @@ def _pr(number, checks, sha="deadbeef", fork=False, workflows=None,
             )
         if len(ch) > 5:
             row["title"] = ch[5]
+        if len(ch) > 6 and ch[6]:
+            # #30533 : forme POSTEE -- le details_url ne nomme aucun run
+            # (`.../runs/<id>`) : la jambe n'a donc rien a relancer.
+            row["details_url"] = ch[6]
         rows.append(row)
     row_out = {"number": number, "sha": sha, "fork": fork, "checks": rows}
     # #21463 : l'etat de fusion, tel que le collecteur l'emette dans la ligne
@@ -1165,4 +1181,127 @@ def test_queued_depth_api_failure_falls_back_to_age_only():
         queue_depth=None,
     )
     assert out == "FIGE"
+
+
+# --- #30533 : patte `PR gate` rouge hors du job de pr-gate.yml -------------
+#
+# Mesure (PR #30275, 05/12) : deux check-runs `PR gate` coexistent sur la
+# tete `29d403297ec9` -- celui du job de pr-gate.yml (vert, suite
+# 127763115239) et une patte ROUGE dans la suite 127763114558, celle d'un
+# run d'un AUTRE workflow. GitHub combine en ET les check-runs requis
+# homonymes : la patte rouge bloque la PR, et le run que ce sweep relance
+# (celui de pr-gate.yml) est deja vert -> re-run INERT.
+#
+# Ces temoins prouvent que la classe est NOMMEE et que la PR n'est PAS
+# comptee comme reparée. Falsification : sur le selecteur d'avant, la PR
+# sortait en CANDIDATE -- le sweep la relancait pour rien.
+
+#: Identite du workflow `PR gate` (mesure : GET /actions/workflows/pr-gate.yml).
+PR_GATE_WF_ID = "329078509"
+#: Un workflow etranger (mesure : le run 47241954754 de la PR #30275).
+WF_ETRANGER_ID = "361955974"
+
+#: Jambe rouge `PR gate` titree, dans le run 222 d'un workflow etranger.
+GATE_ROUGE_ETRANGER = ("PR gate", "completed", "failure",
+                       "2026-01-01T10:00:00Z", 222,
+                       "PR gate: STARVED -- timed out waiting for: ...")
+#: Jambe rouge `PR gate` POSTEE : le details_url ne nomme aucun run.
+GATE_ROUGE_POSTEE = ("PR gate", "completed", "failure",
+                     "2026-01-01T10:00:00Z", 222,
+                     "PR gate: STARVED -- timed out waiting for: ...",
+                     "https://github.com/jsboige/CoursIA/runs/999888777")
+
+
+def _pr_30533(legs, number=301):
+    """Une PR dont le gate a un run SUR LA TETE (pr-gate.yml) en plus du run
+    etranger : c'est la condition pour que le sweep ait un quoi relancer --
+    sans elle, la classe « gate absent » est nommee ailleurs."""
+    return _pr(
+        number,
+        legs + [OTHER_GREEN],
+        workflows={
+            222: {"wf": int(WF_ETRANGER_ID), "c": "failure"},
+            223: {"wf": int(PR_GATE_WF_ID), "c": "success"},
+        },
+        run_conclusions={222: "failure", 223: "success"},
+    )
+
+
+def test_patte_gate_rouge_etrangere_est_nommee_et_non_reparee(tmp_path):
+    """Le temoin du constat : la patte rouge hors du job de pr-gate.yml est
+    NOMMEE, et la PR ne sort PAS en candidate (le re-run du gate y serait
+    inerte : il ne touche pas une jambe rangee dans une autre suite)."""
+    out = _run_selector_both(
+        tmp_path, [_pr_30533([GATE_ROUGE_ETRANGER])],
+        prgate_wf={"id": PR_GATE_WF_ID},
+    )
+    assert out.stdout.strip() == "", out.stdout
+    assert "PATTE_ETRANGERE" in out.stderr, out.stderr
+    assert "INERT" in out.stderr, out.stderr
+
+
+def test_patte_gate_rouge_postee_garde_sa_classe_suite_unrerunnable(tmp_path):
+    """Non-regression : la forme POSTEE (details_url sans run) garde la classe
+    qui la nomme deja -- SUITE_UNRERUNNABLE. La classe #30533 ne s'y ajoute
+    pas : elle porte le cas du run ETRANGER, pas celui d'une jambe sans run."""
+    out = _run_selector_both(
+        tmp_path, [_pr_30533([GATE_ROUGE_POSTEE])],
+        prgate_wf={"id": PR_GATE_WF_ID},
+    )
+    assert out.stdout.strip() == "", out.stdout
+    assert "SUITE_UNRERUNNABLE" in out.stderr, out.stderr
+    assert "PATTE_ETRANGERE" not in out.stderr, out.stderr
+
+
+def test_jambe_rouge_du_job_du_gate_reste_une_candidate(tmp_path):
+    """Regression : la jambe rouge qui EST celle de pr-gate.yml reste une
+    candidate de re-run -- la detection ne doit rien retirer d'aussi."""
+    row = _pr(
+        302,
+        [("PR gate", "completed", "failure", "2026-01-01T10:00:00Z", 223,
+          "PR gate: FAIL -- failing checks: Proof integrity"),
+         OTHER_GREEN],
+        workflows={223: {"wf": int(PR_GATE_WF_ID), "c": "failure"}},
+        run_conclusions={223: "failure"},
+    )
+    out = _run_selector_both(tmp_path, [row], prgate_wf={"id": PR_GATE_WF_ID})
+    assert out.stdout.strip() == "302 deadbeef false 0", out.stdout
+    assert "PATTE_ETRANGERE" not in out.stderr, out.stderr
+
+
+def test_identite_du_gate_illisible_laisse_le_comportement_anterieur(tmp_path):
+    """Fail-OPEN : sans l'identite du workflow `PR gate` (appel
+    `actions/workflows/pr-gate.yml` rate), la classe n'est pas detectee et la
+    PR reste une candidate -- jamais plus strict que la gate qu'on repare."""
+    out = _run_selector_both(tmp_path, [_pr_30533([GATE_ROUGE_ETRANGER])])
+    assert out.stdout.strip() == "301 deadbeef false 0", out.stdout
+    assert "PATTE_ETRANGERE" not in out.stderr, out.stderr
+
+
+def test_workflow_du_run_inconnu_laisse_le_comportement_anterieur(tmp_path):
+    """Le workflow du run de la jambe est inconnu (carte incomplete) : on ne
+    tranche pas, la PR reste une candidate."""
+    row = _pr(
+        303,
+        [GATE_ROUGE_ETRANGER, OTHER_GREEN],
+        workflows={223: {"wf": int(PR_GATE_WF_ID), "c": "success"}},
+        run_conclusions={223: "success"},
+    )
+    out = _run_selector_both(tmp_path, [row], prgate_wf={"id": PR_GATE_WF_ID})
+    assert out.stdout.strip() == "303 deadbeef false 0", out.stdout
+    assert "PATTE_ETRANGERE" not in out.stderr, out.stderr
+
+
+def test_sans_run_du_gate_sur_la_tete_le_comportement_anterieur_tient(tmp_path):
+    """La classe « gate absent » (aucun run de pr-gate.yml sur la tete) reste
+    nommee ailleurs : on ne la reclasse pas ici."""
+    row = _pr(
+        304,
+        [GATE_ROUGE_ETRANGER, OTHER_GREEN],
+        workflows={222: {"wf": int(WF_ETRANGER_ID), "c": "failure"}},
+        run_conclusions={222: "failure"},
+    )
+    out = _run_selector_both(tmp_path, [row], prgate_wf={"id": PR_GATE_WF_ID})
+    assert out.stdout.strip() == "304 deadbeef false 0", out.stdout
+    assert "PATTE_ETRANGERE" not in out.stderr, out.stderr
 

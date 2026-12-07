@@ -41,6 +41,13 @@ classes observed:
     a marker naming an unknown class exempts nothing: it is reported in
     ``declaration_errors`` and the run FAILS, so the typo surfaces in the
     PR that wrote it rather than at the next re-execution (fail-closed).
+  - Undeclared timing cells (#30675, option c): a cell whose source
+    times (``time.time()``, ``perf_counter``, ``%timeit``,
+    ``datetime.now()``) without carrying a ``# kernel-drift:`` marker
+    is listed in the non-blocking ``timing_warnings`` advisory, with
+    the notebook path, the cell id and code index, and the exact line
+    to add. The cell still reddens (its signature drifts by
+    construction); the advisory says why and gives the exact remedy.
 
 This gate compares each changed notebook's kernel/version metadata
 between base and HEAD, plus a sampled output signature for cells whose
@@ -460,6 +467,62 @@ def declared_non_reproducible_cells(nb):
             declarations[cid] = {"class": raw_class,
                                  "justification": justification}
     return declarations, errors
+
+
+# #30675 (option c, coordinator's arbitration 2026-12-05): the
+# declaration stays the ONLY exemption, the form control and the
+# fail-closed on unknown classes are untouched, and an undeclared
+# timing cell keeps reddening the run. What the gate lacked was the
+# CAUSE: the author discovered it case by case. The non-blocking
+# warning below lists, per changed notebook, the cells whose source
+# times without carrying a `# kernel-drift:` marker at all, with the
+# notebook path, the cell id and code index, and the exact line to
+# add. A cell that already carries a marker -- valid or not -- is out
+# of scope here: the valid one exempts, the invalid one is already
+# reported (and blocks) via ``declaration_errors``. The warning never
+# touches the verdict.
+
+TIMING_PATTERNS = (
+    ("time.time()", re.compile(r"time\.time\(\)")),
+    ("perf_counter", re.compile(r"perf_counter")),
+    ("%timeit", re.compile(r"%timeit")),
+    ("datetime.now()", re.compile(r"datetime\.now\(\)")),
+)
+
+#: The exact line to add: a valid marker of the wall-clock class.
+TIMING_ADD_LINE = "# kernel-drift: machine"
+
+
+def undeclared_timing_cells(nb):
+    """Code cells whose source times without any ``# kernel-drift:`` marker.
+
+    ``#30675`` (option c): non-blocking, advisory only. Returns a list of
+    ``{"cell", "index", "add_line", "patterns"}`` entries in code-cell
+    order (``index`` is the code ordinal, the same space
+    ``float_signatures`` consumes). A cell carrying a marker -- of a known
+    or of an unknown class -- is NOT listed: the known one exempts the
+    cell, the unknown one already fails the run via
+    ``declaration_errors``. The warning says why a cell will redden and
+    the exact line that stops it; it never changes the verdict itself.
+    """
+    warnings = []
+    code_idx = 0
+    for cell in nb.get("cells", []):
+        if cell.get("cell_type") != "code":
+            continue
+        source = cell.get("source", "")
+        if isinstance(source, list):
+            source = "".join(source)
+        hits = [name for name, rx in TIMING_PATTERNS if rx.search(source)]
+        if hits and not NON_REPRODUCIBLE_MARKER_RE.search(source):
+            warnings.append({
+                "cell": cell.get("id"),
+                "index": code_idx,
+                "add_line": TIMING_ADD_LINE,
+                "patterns": hits,
+            })
+        code_idx += 1
+    return warnings
 
 
 def kernel_info(nb):
@@ -1375,6 +1438,7 @@ def _measure(base, args_obj):
     output_added = []
     non_reproducible = []
     declaration_errors_all = []
+    timing_warnings = []
     for nb_path in notebooks:
         base_nb = read_blob(base, nb_path)
         head_nb = read_blob("HEAD", nb_path)
@@ -1407,6 +1471,13 @@ def _measure(base, args_obj):
         for err in declaration_errors:
             err["notebook"] = nb_path
             declaration_errors_all.append(err)
+        # #30675 (option c): non-blocking cause-of-red advisory -- the
+        # undeclared timing cell keeps failing the run below, the
+        # warning only names the exact remedy.
+        for warn in undeclared_timing_cells(head_nb):
+            entry = {"notebook": nb_path}
+            entry.update(warn)
+            timing_warnings.append(entry)
         declared_here = []
         declared_shape_changed = []
         if declarations and sig_diffs:
@@ -1504,6 +1575,7 @@ def _measure(base, args_obj):
     return {"findings": findings, "output_added": output_added,
             "non_reproducible_cells": non_reproducible,
             "declaration_errors": declaration_errors_all,
+            "timing_warnings": timing_warnings,
             "base": base, "body_exempts": body_exempts,
             "changed_notebooks": len(notebooks)}
 
@@ -1532,13 +1604,16 @@ def _infrastructure_rc(result, as_json):
 
 
 def _report_declarations(result):
-    """Emit the #29907 advisories (declarations, malformed markers).
+    """Emit the advisories: #29907 declarations, malformed markers, and
+    the #30675 undeclared-timing warnings.
 
     A declaration is never a silent skip: every run says which cells were
     treated as non-reproducible and why. A marker that exempts nothing
     (unknown class, cell without id) is named here; it also makes the run
     fail, so a typo surfaces in the PR that wrote it instead of at the next
-    re-execution, where it would look like an unexplained drift.
+    re-execution, where it would look like an unexplained drift. The
+    #30675 timing warnings are non-blocking: they name the cells whose
+    source times without a marker, with the exact line to add.
     """
     for item in result.get("non_reproducible_cells", []):
         print(f"  (advisory) {item['notebook']} cell {item['cell']}: "
@@ -1548,6 +1623,12 @@ def _report_declarations(result):
         print(f"[WARN] {err.get('notebook')} cell {err.get('cell')}: "
               f"kernel-drift marker ignored -- {err['reason']}",
               file=sys.stderr)
+    for item in result.get("timing_warnings", []):
+        print(f"  (advisory) {item['notebook']} cell {item['cell']} "
+              f"(code index {item['index']}): source times "
+              f"({', '.join(item['patterns'])}) without a "
+              f"`# kernel-drift:` marker -- add the line "
+              f"`{item['add_line']}`; the cell stays red until declared.")
 
 
 def main():

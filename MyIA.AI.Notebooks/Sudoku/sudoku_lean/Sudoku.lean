@@ -2,6 +2,8 @@ import Sudoku.Basic
 import Sudoku.Propagation
 import Sudoku.ExactCover
 import Sudoku.Certificate
+import Sudoku.State
+import Sudoku.Step
 
 /-!
 # Sudoku — soundness de la propagation + réduction exact-cover (Lean 4)
@@ -31,6 +33,20 @@ Voir issue #4055 (roadmap Lean #4038).
   complétude, couverture exacte, respect des indices), et le pont de soundness
   `checkOk_isExactCover` : l'acceptation du checker entraîne `ExactCover.IsExactCover`
   puis `checkOk_givesSolution` extrait une vraie `Solution`, 0 `sorry`.
+- `Sudoku.State` : les **états partiels** — `State` (une valeur ou `none` par
+  cellule), `Compatible` et `CompatibleSolutions` (les solutions qui respectent les
+  valeurs fixées), `HasUniqueSolution` (l'énoncé d'unicité `∃! σ`), `Candidate` (une
+  valeur possible en une cellule libre) et `Extends` (une extension qui ne retire
+  aucune valeur fixée), 0 `sorry`. Ces définitions portent l'énoncé du volet 4 de
+  #29197.
+- `Sudoku.Step` : les **étapes d'inférence justifiées** — `Board` (état + candidats),
+  `Effect` (placement ou élimination) et son `apply`, `Justified` (placement **forcé**
+  sur cellule vide, élimination **exclue**) et le théorème du volet 4 :
+  `justified_preserves` — une étape justifiée **préserve exactement** l'ensemble des
+  solutions compatibles (égalité, pas inclusion) — puis `traceJustified_preserves` par
+  induction sur une trace, 0 `sorry`. Deux témoins bornent la prémisse : elle est
+  satisfiable (`witness_place_fin_one`) et non gratuite
+  (`witness_place_fin_two_not_justified`).
 
 ## Statut
 - Prouvé sans `sorry` : (1) la soundness des règles naked/hidden single (clé de

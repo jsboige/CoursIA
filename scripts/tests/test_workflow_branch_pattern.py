@@ -358,3 +358,78 @@ def test_prepare_step_does_not_rebase(
         f"branch onto origin/main via `git checkout -B <branch> origin/main`. "
         f"Found:\n{prepare_block}"
     )
+
+
+# ---------------------------------------------------------------------------
+# (8) The generation step re-roots when `main` moved during the job (#28962).
+#     A head pushed as a child of an older main is CONFLICTING the instant it
+#     is pushed whenever the advance touched a generated file -- and a
+#     conflicting PR gets no `pull_request` run, so the required `PR gate`
+#     never exists at that head.
+# ---------------------------------------------------------------------------
+
+REGENERATE_STEP_RE = re.compile(
+    r"(?P<header>- name: Regenerate catalog [^\n]*\n\s+run:\s*\|\s*\n)"
+    r"(?P<body>(?:\s+.*\n?)+)",
+    re.MULTILINE,
+)
+
+
+def _regenerate_run_block(yaml_text: str) -> str:
+    """Return the run block of the `Regenerate catalog ...` step."""
+    match = REGENERATE_STEP_RE.search(yaml_text)
+    assert match is not None, "no `Regenerate catalog` step found"
+    return match.group("body")
+
+
+def test_regenerate_step_reroots_on_moving_main(
+    catalog_cron_text: str,
+) -> None:
+    """#28962: regeneration happens on a base proved current, in a bounded loop.
+
+    Measured 2026-12-05 on delivery PR #30616: head `705e411ec9` was pushed
+    from base `7febc74a` (main 17:03Z) at 18:39:47Z while main already carried
+    `c8fd01d989` (18:36Z, `_quarto.yml`). The PR was therefore conflicting at
+    push time, `actions/runs?head_sha=705e411` returned 0 run, and the sweep
+    posted `PR gate: FAIL -- platform did not deliver: no always-on check
+    observed`. The head must be a child of the main it was generated from, at
+    push time.
+    """
+    block = _regenerate_run_block(catalog_cron_text)
+    # The generators must live in a single function, so the loop cannot run a
+    # partial set on a retry.
+    assert "regen() {" in block, (
+        "catalog-cron.yml: the artifact generators are no longer grouped in a "
+        "`regen()` function; a re-root retry would regenerate a partial set."
+    )
+    for command in (
+        "generate_catalog.py",
+        "expand_catalog_markers.py",
+        "generate_health_dashboard.py",
+        "generate_parcours.py",
+        "regen_quarto_render.py",
+        "build_golden_set.py",
+    ):
+        assert command in block, (
+            f"catalog-cron.yml: `{command}` is not invoked by the regeneration "
+            f"step any more. Found:\n{block}"
+        )
+    # The loop: fetch, prove the base, regenerate, re-fetch, compare.
+    assert "for attempt in 1 2 3" in block, (
+        "catalog-cron.yml: the regeneration step has no bounded re-root loop; "
+        "a slow job pushes a child of an older main, which is conflicting at "
+        "push time and receives no CI run (#28962)."
+    )
+    assert 'git checkout -f -B "$BRANCH" "$base"' in block, (
+        "catalog-cron.yml: the re-root must reset the branch onto the fetched "
+        "`origin/main` base (never rebase the bot commit, #10373)."
+    )
+    assert 'if [ "$(git rev-parse origin/main)" = "$base" ]' in block, (
+        "catalog-cron.yml: the loop does not re-read origin/main after "
+        "generation; the base is never proved current before the push."
+    )
+    # Exhausting the bound is a named failure, not a silent stale push.
+    assert "Catalog base unstable" in block and "exit 1" in block, (
+        "catalog-cron.yml: exhausting the re-root attempts must fail the job "
+        "with a named ::error carrying the reason (#28962)."
+    )

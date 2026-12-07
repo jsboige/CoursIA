@@ -1831,12 +1831,18 @@ def test_main_posts_success_on_fork_with_flag(monkeypatch):
         lambda *_a, **_kw: (_ for _ in ()).throw(AssertionError("fork must not poll")),
     )
     posted = {}
-    monkeypatch.setattr(pr_gate, "_gh_api_post", lambda path, fields: posted.update({"conclusion": fields["conclusion"]}) or {})
+    monkeypatch.setattr(
+        pr_gate,
+        "_gh_api_post",
+        lambda path, fields: posted.update(fields) or {},
+    )
     code = pr_gate.main(
         ["--repo", "o/r", "--sha", "deadbeef", "--is-fork", "--post-check-run"]
     )
     assert code == 0
     assert posted["conclusion"] == "success"
+    assert "OUT OF SCOPE" in posted["output[summary]"]
+    assert "CI not measured" in posted["output[summary]"]
 
 
 def test_post_failure_is_non_fatal(monkeypatch, capsys):
@@ -2446,7 +2452,9 @@ def test_step_summary_fork_short_circuit(tmp_path, monkeypatch):
     assert code == 0
     text = summary.read_text(encoding="utf-8")
     assert "## PR gate: PASS" in text
-    assert "fork PR short-circuit" in text
+    assert "OUT OF SCOPE" in text
+    assert "CI not measured" in text
+    assert "no workflows counted" in text
 
 
 def test_step_summary_and_posted_check_run_coexist(tmp_path, monkeypatch):

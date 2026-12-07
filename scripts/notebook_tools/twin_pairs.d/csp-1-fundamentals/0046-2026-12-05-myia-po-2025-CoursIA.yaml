@@ -1,0 +1,14 @@
+date: '2026-12-05'
+by: myia-po-2025:CoursIA
+python_sha: 2d7b60a8b7a66ea0dfcbb6e4f4062f29dac2762b
+csharp_sha: 369b22f1ef485c8fff51a41d794a7b0ae262f737
+content_python_sha: 246dda0fd95d9c62e7bb316d6b426cfb3d5e663f30c0b35ae0368d7766bba125
+content_csharp_sha: d5c6bdc6fb08c2ae1d30e042e6fda52cf21579c923b1e12b01acf0b6a57751a1
+reason: 'edition unilaterale cote C# seul (reponse a la reserve R1 et aux nits NanoClaw
+  sur #30651) : deux lignes de commentaire dans la cellule de la vue texte et l''etiquette
+  des deux noeuds de la meme ligne textuelle separee en WA (deg 2) / Q (deg 3 - Queensland)
+  ; carnet re-execute 19/19 cellules, 0 erreur, banniere probe retiree. Jumeau Python
+  byte-identique. Parite semantique inchangee : le socle commun (classe CSP, backtracking,
+  MRV, LCV) et les sections Choco ne sont pas touches ; seules les sorties de timings
+  machine-dep ont bouge.'
+audit_kind: manual

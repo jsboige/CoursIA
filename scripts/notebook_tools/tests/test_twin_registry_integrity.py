@@ -1003,7 +1003,7 @@ def test_le_walk_part_de_la_base_et_l_arbre_de_head_s_y_ajoute(monkeypatch):
                 stdout=_fake_raw_line("a" * 40, "b" * 40, "P/Y.ipynb") + "\n",
                 stderr="",
             )
-        if cmd[:2] == ["git", "ls-tree"]:
+        if cmd[:1] == ["git"] and "ls-tree" in cmd:
             seen["ls_tree"] += 1
             return subprocess.CompletedProcess(
                 cmd, 0,

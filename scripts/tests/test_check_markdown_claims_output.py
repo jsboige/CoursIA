@@ -51,6 +51,7 @@ import pytest
 ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 
+import check_markdown_claims_output as _cmco  # noqa: E402
 from check_markdown_claims_output import (  # noqa: E402
     _fuzzy_present,
     _rounds_to_claim,
@@ -3050,3 +3051,83 @@ class TestFpFamilies30367:
         assert result["verdict"] == "FABRICATION_DETECTED", result
         assert any(f["normalized"] == "417.49" for f in result["findings"])
 
+
+class TestTimestampToken:
+    """#30598 : un jeton numerique situe DANS un horodatage ``hh:mm:ss``
+    est une POSITION dans le temps, pas une mesure.
+
+    Cas fondateur (carnet Drake-01, PR #30597) : la prose cite
+    ``(00:53:55)`` -- le jeton ``53`` etait signale en
+    ``UNPROVEN_DERIVATION``, alors que la phrase contient par ailleurs un
+    contexte de derivation (« l'ecart entre les deux lignes ») qui fait
+    passer le jeton au-dessus du plancher de significativite. Le controle
+    negatif (toujours dans la meme classe) verifie qu'un nombre ISOLER reste
+    detecte : l'exception ne porte que sur l'horodatage.
+    """
+
+    @pytest.mark.skipif(not hasattr(_cmco, "_is_timestamp_token"),
+                        reason="predicat introduit par le correctif #30598")
+    def test_timestamp_token_is_exempt(self):
+        src = "La video de reference (00:53:55) est citee dans la source."
+        for tok in ("00", "53", "55"):
+            pos = src.index(tok)
+            assert _cmco._is_timestamp_token(src, pos, pos + len(tok)), tok
+
+    @pytest.mark.skipif(not hasattr(_cmco, "_is_timestamp_token"),
+                        reason="predicat introduit par le correctif #30598")
+    def test_isolated_number_is_not_exempt(self):
+        src = "La video de reference a duré 53 secondes au total."
+        pos = src.index("53")
+        assert not _cmco._is_timestamp_token(src, pos, pos + len("53"))
+
+    @pytest.mark.skipif(not hasattr(_cmco, "_is_timestamp_token"),
+                        reason="predicat introduit par le correctif #30598")
+    def test_ratio_like_pair_is_not_exempt(self):
+        """Un ratio `3:45` n'est pas un horodatage : la forme retenue est
+        volontairement etroite (deux groupes de deux chiffres)."""
+        src = "Le rapport de 3:45 reste à vérifier."
+        for tok in ("3", "45"):
+            pos = src.index(tok)
+            assert not _cmco._is_timestamp_token(src, pos, pos + len(tok))
+
+    def test_timestamp_in_prose_does_not_raise_derivation(self, tmp_path: Path):
+        """Le cas fondateur, en forme reduite : la cellule markdown cite un
+        horodatage ET porte un contexte de derivation. Aucun jeton de
+        l'horodatage ne doit etre signale."""
+        nb = _mk_nb([
+            _code_cell("print('longueur = 12')", [_stream_output("longueur = 12")]),
+            _md_cell(
+                "La video de reference (00:53:55) est citee dans la source. "
+                "L'écart entre les deux lignes reste documente."
+            ),
+        ])
+        path = tmp_path / "timestamp.ipynb"
+        path.write_text(json.dumps(nb), encoding="utf-8")
+        result = check_notebook(path)
+        assert result["verdict"] == "CLEAN", result
+        assert not result["findings"], result["findings"]
+        assert not result.get("derived_claims"), result.get("derived_claims")
+
+    def test_real_claim_next_to_a_timestamp_stays_flagged(self, tmp_path: Path):
+        """Controle negatif : l'exception porte sur l'horodatage seul. Un
+        nombre mesure absent de la sortie, dans la meme cellule, doit
+        toujours etre signale -- l'horodatage voisin ne l'absout pas.
+
+        Le nombre est signale dans l'une des deux surfaces de l'organe
+        (``findings`` pour une fabrication, ``derived_claims`` pour une
+        derivation non prouvee) : le contrat verifie est « il reste
+        signale », pas la surface qui le porte."""
+        nb = _mk_nb([
+            _code_cell("print('longueur = 12')", [_stream_output("longueur = 12")]),
+            _md_cell(
+                "La video de reference (00:53:55) est citee dans la source. "
+                "L'écart entre les deux lignes vaut 0,73."
+            ),
+        ])
+        path = tmp_path / "timestamp_plus_claim.ipynb"
+        path.write_text(json.dumps(nb), encoding="utf-8")
+        result = check_notebook(path)
+        assert result["verdict"] != "CLEAN", result
+        reported = {c["normalized"] for c in result["findings"]}
+        reported |= {c["normalized"] for c in result.get("derived_claims", [])}
+        assert "0.73" in reported, result

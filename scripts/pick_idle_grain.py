@@ -251,6 +251,9 @@ try:
     import delivery_grammar
 except ImportError:  # charge via importlib dans les tests (hors scripts/)
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    # #13737 tranche 4 : `delivery_grammar` est reloge dans scripts/coordination/.
+    sys.path.insert(0, os.path.join(
+        os.path.dirname(os.path.abspath(__file__)), "coordination"))
     import delivery_grammar  # type: ignore[no-redef]
 
 # Geste 5 #18203 : journal des tirages, module separe par construction
@@ -393,7 +396,7 @@ REPO = "jsboige/CoursIA"
 # d'un ack coordinateur, etc.), que le filtre recent ne voit pas par
 # construction. Relevable par `_DELIVERED_MARKER_REVOKED_RE` comme les autres
 # formes : un [NOT-DELIVERED] posterieur remet l'issue sur le tapis.
-# #24461 -- la grammaire des marqueurs vit dans `scripts/delivery_grammar.py`,
+# #24461 -- la grammaire des marqueurs vit dans `scripts/coordination/delivery_grammar.py`,
 # module SANS dependance, importe ici ET par le poseur de label
 # (`scripts/candidate_delivered.py`) : une seule definition, deux organes,
 # aucune derive possible. Les trois noms ci-dessous restent ceux que les
@@ -415,7 +418,7 @@ _DELIVERED_MARKER_RE = delivery_grammar.DELIVERED_MARKER_RE
 # devant `-revoked`. Le regex de livraison n'est donc pas elargi, et le sens
 # est porte par l'ORDRE : une retractation defait les marqueurs posterieurs
 # a elle, un marqueur repose apres elle rearme (cf `_delivered_state`).
-# #24461 -- alias vers la grammaire unique (`scripts/delivery_grammar.py`) ;
+# #24461 -- alias vers la grammaire unique (`scripts/coordination/delivery_grammar.py`) ;
 # les commentaires qui suivent decrivent cette grammaire, dont la source est
 # desormais ce module.
 _DELIVERED_MARKER_REVOKED_RE = delivery_grammar.DELIVERED_MARKER_REVOKED_RE
@@ -430,7 +433,7 @@ _DELIVERED_MARKER_REVOKED_RE = delivery_grammar.DELIVERED_MARKER_REVOKED_RE
 # de `_DELIVERED_MARKER_RE` (memes regex, meme lookahead anti-`-revoked` /
 # `-partial`) ; la forme `[DELIVERED] lane` en est VOLONTAIREMENT absente :
 # sur une umbrella, elle est une livraison de sous-grain, pas une fermeture.
-# #24461 -- alias vers la grammaire unique (`scripts/delivery_grammar.py`) ;
+# #24461 -- alias vers la grammaire unique (`scripts/coordination/delivery_grammar.py`) ;
 # les commentaires qui suivent decrivent cette grammaire, dont la source est
 # desormais ce module.
 _CONTAINER_DELIVERY_MARKER_RE = delivery_grammar.CONTAINER_DELIVERY_MARKER_RE
@@ -699,6 +702,15 @@ def _precharge_reopen_events(numbers: list[int]) -> list[int]:
 # au 01/11 : ModuleNotFoundError). Reexporte ici pour la sonde pleine du
 # tapis (`_delivered_state`) et pour `scripts/tests/test_pick_released_signal.py`,
 # qui continuent d'importer ces noms depuis pick_idle_grain.
+# #13737 tranche 4 : `released_covers` est reloge dans scripts/coordination/
+# (comme `delivery_grammar` ci-dessus). Insertion explicite : le reexport
+# ci-dessous est au niveau du module et ne doit dependre d'aucune branche
+# `except` prise plus haut.
+_SCRIPTS_COORD_DIR = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), "coordination")
+if _SCRIPTS_COORD_DIR not in sys.path:
+    sys.path.insert(0, _SCRIPTS_COORD_DIR)
+
 from released_covers import (  # noqa: E402
     _CLAUSE_BOUNDARY_RE,
     _COVERAGE_MOTIF_RE,
@@ -772,7 +784,7 @@ def _delivered_state(comment_bodies: list[str]) -> bool:
     dependre le sens d'un champ que le transport REST ne porte pas.
     """
     # #24461 -- la machine d'etat elle-meme vit dans
-    # `scripts/delivery_grammar.py`, lue par le poseur de label
+    # `scripts/coordination/delivery_grammar.py`, lue par le poseur de label
     # (`scripts/candidate_delivered.py`) comme par le tapis. Deux organes,
     # une grammaire : c'est la condition pour que le LABEL arme par
     # l'attestation et l'ECART lu par le tapis disent la MEME chose.

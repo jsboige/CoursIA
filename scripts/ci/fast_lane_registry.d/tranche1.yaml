@@ -43,7 +43,7 @@ guards:
     name: "check-links"
     argv: ["python", "scripts/check_docs_links.py", "--check", "--base", "{base_ref}"]
     source: "docs-link-check.yml"
-    paths: ["CLAUDE.md", "index.md", "PARCOURS.md", "index.qmd", "parcours.qmd", ".claude/rules/**", ".claude/agents/**", ".claude/skills/**", "docs/**", "**/README.md", "slides/**", "MyIA.AI.Notebooks/QuantConnect/BOOK_MAPPING.md", "MyIA.AI.Notebooks/index.qmd", "MyIA.AI.Notebooks/GameTheory/index.qmd", "MyIA.AI.Notebooks/Physique/index.qmd", "MyIA.AI.Notebooks/Probas/index.qmd", "MyIA.AI.Notebooks/Search/index.qmd", "MyIA.AI.Notebooks/Sudoku/index.qmd", "scripts/check_docs_links.py"]
+    paths: ["CLAUDE.md", "index.md", "PARCOURS.md", "index.qmd", "parcours.qmd", ".claude/rules/**", ".claude/agents/**", ".claude/skills/**", "docs/**", "**/README.md", "slides/**", "MyIA.AI.Notebooks/QuantConnect/BOOK_MAPPING.md", "MyIA.AI.Notebooks/index.qmd", "MyIA.AI.Notebooks/GameTheory/index.qmd", "MyIA.AI.Notebooks/SciencesCalcul/Physique/index.qmd", "MyIA.AI.Notebooks/Probas/index.qmd", "MyIA.AI.Notebooks/Search/index.qmd", "MyIA.AI.Notebooks/Sudoku/index.qmd", "scripts/check_docs_links.py"]
     blocking: true
     needs_base: true
     absorbed: true

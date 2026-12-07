@@ -430,7 +430,7 @@ def scan_file(path: Path) -> list[tuple[int, str, str]]:
 
 def tracked_python_files() -> list[Path]:
     out = subprocess.run(
-        ["git", "ls-files", "*.py"],
+        ["git", "-c", "core.quotePath=false", "ls-files", "*.py"],
         cwd=REPO_ROOT, capture_output=True, text=True, check=True,
         encoding="utf-8", errors="replace",
     ).stdout.splitlines()

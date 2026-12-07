@@ -1,0 +1,205 @@
+{
+ "issue": "#20299",
+ "palier": "0.8B",
+ "sources": {
+  "run_a": "humor_llm_chain_20299_0p8b.json",
+  "run_b": "humor_llm_chain_20299_0p8b_seed2.json"
+ },
+ "modele": "qwen3.5-0.8b",
+ "regime": "tirage nul (temperature 0) : la generation est gloutonne, la graine ne pilote pas la sortie ; l'ecart mesure est celui du service (composition des lots, ordre des reductions), pas celui d'un tirage",
+ "graine": {
+  "run_a": 20261116,
+  "run_b": 2
+ },
+ "protocole": {
+  "seed": 20261116,
+  "prompt_version": "humor-chain-v2",
+  "temperature": 0.0,
+  "top_p": 1.0,
+  "max_tokens": 2000
+ },
+ "population": {
+  "n_items": 95,
+  "n_records": 125,
+  "n_items_mesures": 75,
+  "identique": false,
+  "items_communs": 65,
+  "items_exclusifs_run_a": [
+   "arg-1.1.2",
+   "arg-1.3.4",
+   "arg-2.1.10",
+   "arg-2.1.6",
+   "arg-2.1.8",
+   "arg-3.1.3",
+   "arg-3.2.10",
+   "arg-7.2.6",
+   "arg-7.2.9",
+   "arg-7.3.3"
+  ],
+  "items_exclusifs_run_b": [
+   "arg-2.2.11",
+   "arg-2.2.9",
+   "arg-2.3.3",
+   "arg-3.1.5",
+   "arg-3.2.16",
+   "arg-4.1.7",
+   "arg-4.3.2",
+   "arg-7.1.1",
+   "arg-7.2.2",
+   "arg-7.3.2"
+  ]
+ },
+ "distribution_predite": {
+  "run_a": {
+   "humour_reussi": 12,
+   "offensif_compris_non_partage": 3,
+   "recadrage_sans_rire": 57,
+   "rire_sans_recadrage": 3
+  },
+  "run_b": {
+   "humour_reussi": 15,
+   "offensif_compris_non_partage": 3,
+   "recadrage_sans_rire": 54,
+   "rire_sans_recadrage": 3
+  },
+  "ecart_par_label": {
+   "humour_reussi": 3,
+   "offensif_compris_non_partage": 0,
+   "recadrage_sans_rire": -3,
+   "rire_sans_recadrage": 0
+  },
+  "distance_variation_totale": 0.04000000000000002,
+  "items_deplaces": 3.0,
+  "part_label_modal": {
+   "run_a": 0.76,
+   "run_b": 0.72
+  }
+ },
+ "accord_reference": {
+  "run_a": 0.10272277227722772,
+  "run_b": 0.05601006922592825,
+  "ecart": -0.046712703051299466,
+  "controle": {
+   "run_a": 0.1666666666666668,
+   "run_b": 0.11764705882352951
+  }
+ },
+ "profil": {
+  "run_a": -0.23684210526315788,
+  "run_b": -0.23684210526315788,
+  "ecart": 0.0
+ },
+ "auto_accord_banc": {
+  "run_a": 0.016393442622950834,
+  "run_b": 0.016393442622950834,
+  "au_dessus_du_chance": {
+   "run_a": false,
+   "run_b": false
+  }
+ },
+ "lecture": {
+  "run_a": "NATURE",
+  "run_b": "NATURE",
+  "motif_run_a": "le profil du modele s'inverse sur la taxonomie (rho=-0.24)",
+  "motif_run_b": "le profil du modele s'inverse sur la taxonomie (rho=-0.24)",
+  "stable": true
+ },
+ "par_source_de_corpus": {
+  "ArgumentumGames/Argumentum": {
+   "n": 15,
+   "items_identiques": false,
+   "controle": false,
+   "items_communs": 5,
+   "items_exclusifs_run_a": [
+    "arg-1.1.2",
+    "arg-1.3.4",
+    "arg-2.1.10",
+    "arg-2.1.6",
+    "arg-2.1.8",
+    "arg-3.1.3",
+    "arg-3.2.10",
+    "arg-7.2.6",
+    "arg-7.2.9",
+    "arg-7.3.3"
+   ],
+   "items_exclusifs_run_b": [
+    "arg-2.2.11",
+    "arg-2.2.9",
+    "arg-2.3.3",
+    "arg-3.1.5",
+    "arg-3.2.16",
+    "arg-4.1.7",
+    "arg-4.3.2",
+    "arg-7.1.1",
+    "arg-7.2.2",
+    "arg-7.3.2"
+   ],
+   "run_a": 0.08333333333333331,
+   "run_b": -0.08333333333333334,
+   "ecart": -0.16666666666666666,
+   "kappa_identique": false
+  },
+  "blague-manuelle": {
+   "n": 30,
+   "items_identiques": true,
+   "controle": true,
+   "items_communs": 30,
+   "items_exclusifs_run_a": [],
+   "items_exclusifs_run_b": [],
+   "run_a": 0.0,
+   "run_b": 0.0,
+   "ecart": 0.0,
+   "kappa_identique": true
+  },
+  "declaration-factuelle": {
+   "n": 20,
+   "items_identiques": true,
+   "controle": true,
+   "items_communs": 20,
+   "items_exclusifs_run_a": [],
+   "items_exclusifs_run_b": [],
+   "run_a": 0.0,
+   "run_b": 0.0,
+   "ecart": 0.0,
+   "kappa_identique": true
+  },
+  "edge-case-curated": {
+   "n": 10,
+   "items_identiques": true,
+   "controle": true,
+   "items_communs": 10,
+   "items_exclusifs_run_a": [],
+   "items_exclusifs_run_b": [],
+   "run_a": 0.7058823529411766,
+   "run_b": 0.7058823529411766,
+   "ecart": 0.0,
+   "kappa_identique": true
+  }
+ },
+ "reproductibilite": {
+  "sources_controlees": [
+   "blague-manuelle",
+   "declaration-factuelle",
+   "edge-case-curated"
+  ],
+  "sources_non_controlees": [
+   "ArgumentumGames/Argumentum"
+  ],
+  "kappa_identique_sur_les_sources_controlees": true,
+  "ecart_max_sur_les_sources_controlees": 0.0,
+  "lecture": "les deux runs reproduisent exactement l'accord sur les sources dont les items sont identiques : l'ecart mesure vient de l'echantillon, pas du run"
+ },
+ "couts": {
+  "tokens_par_item": {
+   "run_a": 603.768,
+   "run_b": 602.896
+  }
+ },
+ "regles": {
+  "comparabilite": "refus si le modele servi, la taille de la population ou un champ de protocole autre que la graine differe",
+  "decomposition": "une source dont les items different entre les deux runs n'est pas une mesure de reproductibilite : l'ecart y mélange l'echantillon et le run",
+  "regime": "explicite : a temperature 0 la generation est gloutonne, la graine ne pilote pas la sortie ; un ecart sur une population identique serait celui du service",
+  "lecture": "la lecture propre au palier, comparee entre les deux runs",
+  "aucune_aggregation": "aucune agregation entre runs : chaque ecart est designe et compte"
+ }
+}

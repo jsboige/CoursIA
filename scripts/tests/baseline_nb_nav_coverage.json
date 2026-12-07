@@ -28,9 +28,9 @@
       "IIT/ICT-Series/ICT-18-ArrowOfTimeReversibilization-Python.ipynb",
       "IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb"
     ],
-    "IIT/ICT-Series/ICT-12-ValenceFieldsAndAnimats": [
-      "IIT/ICT-Series/ICT-12-ValenceFieldsAndAnimats/ICT-12-ValenceFieldsAndAnimats-Python.ipynb",
-      "IIT/ICT-Series/ICT-12-ValenceFieldsAndAnimats/ICT-12b-LearnedValence-CSharp.ipynb"
+    "IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats": [
+      "IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-12-ValenceFieldsAndAnimats-Python.ipynb",
+      "IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-12b-LearnedValence-CSharp.ipynb"
     ],
     "IIT/ICT-Series/ICT-15-IntegratedComplexity": [
       "IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15b-SensitivityCanonicity-Python.ipynb",
@@ -54,6 +54,10 @@
       "InformationCalcul/Cryptography/Cryptography-01-Hachage-Chiffrement-Hmac-CSharp.ipynb",
       "InformationCalcul/Cryptography/Cryptography-04-Post-Quantique-CSharp.ipynb"
     ],
+    "InformationCalcul/InformationTheory": [
+      "InformationCalcul/InformationTheory/InformationTheory-08-Theorie-De-L-Information-Des-Reseaux-CSharp.ipynb",
+      "InformationCalcul/InformationTheory/InformationTheory-08-Theorie-De-L-Information-Des-Reseaux.ipynb"
+    ],
     "ML/DataScienceWithAgents/02-ML-Cours": [
       "ML/DataScienceWithAgents/02-ML-Cours/2.11c-Lasso-SOTA-Comparison.ipynb",
       "ML/DataScienceWithAgents/02-ML-Cours/2.11f-Comparaison-Optimisation-Convexe.ipynb",
@@ -65,19 +69,6 @@
     ],
     "ML/ML.Net": [
       "ML/ML.Net/ML-01-Introduction-Python.ipynb"
-    ],
-    "Physique/Chaines": [
-      "Physique/Chaines/Chaines-02-Born-Unitarite-Incertitude-CSharp.ipynb",
-      "Physique/Chaines/Chaines-06-Integrale-Chemin-Somme-Finie-Enregistrements-CSharp.ipynb",
-      "Physique/Chaines/Chaines-07-Fonction-Wigner-Signe-N-Corps-CSharp.ipynb",
-      "Physique/Chaines/Chaines-08-Corollaires-Quantique-Racines-CSharp.ipynb",
-      "Physique/Chaines/Chaines-09-Coordonnee-Ordre-Chaine-Serie-Rust.ipynb",
-      "Physique/Chaines/Chaines-10-Groupe-Rotations-Automorphismes-Directions-CSharp.ipynb",
-      "Physique/Chaines/Chaines-11-Groupe-Lorentz-Signature-Un-Contre-Trois-Rust.ipynb",
-      "Physique/Chaines/Chaines-12-Boosts-Et-L-Unite-Une-CSharp.ipynb",
-      "Physique/Chaines/Chaines-13-Spin-Helicite-Groupe-Spin-C-CSharp.ipynb",
-      "Physique/Chaines/Chaines-14-P-C-T-Et-CPT-CSharp.ipynb",
-      "Physique/Chaines/Chaines-16-Invariance-Jauge-Groupe-Face-CSharp.ipynb"
     ],
     "Probas/DecisionTheory/DecPyMC": [
       "Probas/DecisionTheory/DecPyMC/DecPyMC-05-Value-Information.ipynb",
@@ -117,6 +108,22 @@
     "SciencesCalcul/Mathematiques": [
       "SciencesCalcul/Mathematiques/Mathematiques-01-Residu-Fractionnaire-Python.ipynb"
     ],
+    "SciencesCalcul/Mathematiques/Geometry": [
+      "SciencesCalcul/Mathematiques/Geometry/Geometry-05-Pont-Formel-Python.ipynb"
+    ],
+    "SciencesCalcul/Physique/Chaines": [
+      "SciencesCalcul/Physique/Chaines/Chaines-02-Born-Unitarite-Incertitude-CSharp.ipynb",
+      "SciencesCalcul/Physique/Chaines/Chaines-06-Integrale-Chemin-Somme-Finie-Enregistrements-CSharp.ipynb",
+      "SciencesCalcul/Physique/Chaines/Chaines-07-Fonction-Wigner-Signe-N-Corps-CSharp.ipynb",
+      "SciencesCalcul/Physique/Chaines/Chaines-08-Corollaires-Quantique-Racines-CSharp.ipynb",
+      "SciencesCalcul/Physique/Chaines/Chaines-09-Coordonnee-Ordre-Chaine-Serie-Rust.ipynb",
+      "SciencesCalcul/Physique/Chaines/Chaines-10-Groupe-Rotations-Automorphismes-Directions-CSharp.ipynb",
+      "SciencesCalcul/Physique/Chaines/Chaines-11-Groupe-Lorentz-Signature-Un-Contre-Trois-Rust.ipynb",
+      "SciencesCalcul/Physique/Chaines/Chaines-12-Boosts-Et-L-Unite-Une-CSharp.ipynb",
+      "SciencesCalcul/Physique/Chaines/Chaines-13-Spin-Helicite-Groupe-Spin-C-CSharp.ipynb",
+      "SciencesCalcul/Physique/Chaines/Chaines-14-P-C-T-Et-CPT-CSharp.ipynb",
+      "SciencesCalcul/Physique/Chaines/Chaines-16-Invariance-Jauge-Groupe-Face-CSharp.ipynb"
+    ],
     "Search/Part1-Foundations": [
       "Search/Part1-Foundations/Search-06-AdversarialSearch-CSharp.ipynb"
     ],
@@ -132,16 +139,12 @@
     "SymbolicAI/ArgumentAnalysis": [
       "SymbolicAI/ArgumentAnalysis/Argumentation-09-Guardrails-AI-Shield-Python.ipynb"
     ],
-    "SymbolicAI/Lean/Geometry": [
-      "SymbolicAI/Lean/Geometry/Geometry-05-Pont-Formel-Python.ipynb"
-    ],
     "SymbolicAI/SMT/Z3-Linq2Z3": [
       "SymbolicAI/SMT/Z3-Linq2Z3/20_Theorem_Rewriters.ipynb"
     ],
     "SymbolicAI/SemanticWeb": [
       "SymbolicAI/SemanticWeb/SW-13-Reasoners-CSharp.ipynb",
-      "SymbolicAI/SemanticWeb/SW-14-Coup-Ontologique-CSharp.ipynb",
-      "SymbolicAI/SemanticWeb/SW-15-Coup-Argumentatif-CSharp.ipynb"
+      "SymbolicAI/SemanticWeb/SW-14-Coup-Ontologique-CSharp.ipynb"
     ],
     "SymbolicAI/SymbolicLearning": [
       "SymbolicAI/SymbolicLearning/SL-03-RelevanceLearning-CSharp.ipynb",
@@ -162,10 +165,10 @@
     "behind_origin_main": 0,
     "branch": "main",
     "dirty": false,
-    "head": "1a999fe6ae46cad6271c661d6a9743fb48e738a0",
+    "head": "5e1e03213b3e8b2ad9a23a3396b0815df8a45854",
     "instrument": "2026-11-02.1",
     "non_main": false,
-    "origin_main": "1a999fe6ae46cad6271c661d6a9743fb48e738a0",
-    "written_at": "2026-12-06T07:37:37Z"
+    "origin_main": "5e1e03213b3e8b2ad9a23a3396b0815df8a45854",
+    "written_at": "2026-12-07T17:32:34Z"
   }
 }

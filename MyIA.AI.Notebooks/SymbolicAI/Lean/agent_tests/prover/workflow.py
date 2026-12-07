@@ -70,6 +70,10 @@ TRANSIENT_RETRY_BACKOFF_CAP_S = 60.0
 # spinning.
 PROVIDER_OUTAGE_BREAKER = 3
 
+# Verify feedback (Epic #1453, pass 29). Marker of the block AgentExecutor
+# prepends to the content of every agent downstream of a rejection.
+HARNESS_FEEDBACK_MARKER = "HARNESS FEEDBACK"
+
 # P1 stagnation hard-cap (Epic #1453). The compile tool (tools.py) computes
 # the number of consecutive Δ0 compiles — a build that succeeds but does NOT
 # reach a new sorry-count low — and mirrors it to
@@ -520,6 +524,27 @@ class AgentExecutor(Executor):
                 "goal differently.\n\n---\n"
             )
             content = warning + content
+
+        # Verify feedback (Epic #1453, pass 29 forensic, spans
+        # multi_custom_Panel_L67_local_1796520473 of 2026-12-06):
+        # VerifyExecutor is an Executor, not an agent. It writes its verdict
+        # to ``msg.error`` and forwards the message with ``msg.content``
+        # untouched -- still the TacticAgent's own claim ("The proof compiles
+        # successfully"). Agents are run on ``content`` only, so no model ever
+        # read a verdict: the Critic answered "aucun échec à classer" from
+        # ``last_error: null``, designated the Coordinator five times ("P2 est
+        # prouvé"), which planned the NEXT anchor. Two verifies
+        # ``unsolved_goals``, zero fed back, then the iteration cap. The
+        # escalation notes (F1, B2c, P1) were equally invisible. Surfaced
+        # here like the attack plan, ahead of every other header.
+        if msg.error:
+            content = (
+                f"{HARNESS_FEEDBACK_MARKER} (error_type="
+                f"{msg.error_type or 'unknown'}): the target is NOT proved. "
+                f"The previous agent's text below is its own claim, not a "
+                f"confirmed result. Message:\n{msg.error.strip()}\n\n"
+                f"---\n{content}"
+            )
 
         # NOTE: do NOT wrap `agent.run` in `asyncio.wait_for`. The framework's
         # AgentTelemetryLayer sets/resets a ContextVar Token internally; running
@@ -1022,13 +1047,18 @@ class VerifyExecutor(Executor):
     def __init__(self, sorry_context: SorryContext, imports: str,
                  trace: TraceLogger = None, kb: Optional[ProofKnowledgeBase] = None,
                  escalation_threshold: int = 5, has_director: bool = False,
-                 director_max_calls: int = 3, tactic_tools=None, **kwargs):
+                 director_max_calls: int = 3, tactic_tools=None,
+                 state: "ProofState" = None, **kwargs):
         super().__init__(id="verify_executor", **kwargs)
         self._sorry_ctx = sorry_context
         self._imports = imports
         self._trace = trace
         # P1 (#1453 forensic): reference to TacticTools for stagnation reset.
         self._tactic_tools = tactic_tools
+        # Verify feedback (#1453, pass 29): shared state the agents read
+        # through ``get_proof_state``. Optional: direct constructions (tests)
+        # and the DiagnosisExecutor fallback run without it.
+        self._state = state
         # B.1 ProofKnowledgeBase: record successful tactics so future sessions
         # can warm-start. Same JSON file that SearchTools reads.
         self._kb = kb or ProofKnowledgeBase()
@@ -1547,6 +1577,7 @@ class VerifyExecutor(Executor):
                                      f"{self._consecutive_noprogress}, no Director "
                                      f"available, yielding"),
                         )
+                    self._mirror_error_to_state(msg)
                     await ctx.yield_output(msg)
                     return
                 else:
@@ -1568,7 +1599,21 @@ class VerifyExecutor(Executor):
                 tool_result=f"success=False, error_type={msg.error_type}",
             )
 
+        self._mirror_error_to_state(msg)
         await ctx.send_message(msg)
+
+    def _mirror_error_to_state(self, msg: ProofMessage) -> None:
+        """Publish the executor's verdict on the shared state (#1453, pass 29).
+
+        Agents read ``last_error`` through ``get_proof_state``. It was written
+        only by ``add_tactic_attempt`` at submission time (``error=None``), so
+        right after a rejection the Critic read ``last_error: null`` and
+        concluded "aucun échec à classer -- le théorème est prouvé". The
+        content header (``HARNESS_FEEDBACK_MARKER``) carries the verdict to
+        the next agent; this keeps the state it inspects in agreement.
+        """
+        if self._state is not None and msg.error:
+            self._state.last_error = msg.error[:500]
 
     def _count_sorry(self, tactic: str) -> int:
         content = self._sorry_ctx.full_file
@@ -1788,6 +1833,7 @@ class ProofWorkflowBuilder:
             has_director=bool(self._director),
             director_max_calls=self._director_max_calls,
             tactic_tools=tactic_tools,
+            state=state,
         )
         # Feature 3: DiagnosisAgent replaces VerifyExecutor when provided.
         # DiagnosisExecutor wraps the LLM agent with mechanical fallback.

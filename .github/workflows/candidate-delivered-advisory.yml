@@ -128,13 +128,13 @@ jobs:
             # `check_closure_dossier` (ABSENT ici, et volontairement : le labeler
             # lit les marqueurs avec `dossier=False`, pour que le balayage local
             # et le balayage CI-armee se comportent pareil).
-            scripts/delivery_grammar.py
+            scripts/coordination/delivery_grammar.py
             scripts/check_run_state.py
             scripts/ci/gh_identity.py
             scripts/ci/gh_payload_cache.py
             scripts/grain_tag.py
-            scripts/issue_containers.py
-            scripts/released_covers.py
+            scripts/coordination/issue_containers.py
+            scripts/coordination/released_covers.py
 
       - name: Set up Python
         uses: actions/setup-python@v5

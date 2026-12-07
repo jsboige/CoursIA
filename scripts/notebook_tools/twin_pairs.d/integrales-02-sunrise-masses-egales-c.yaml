@@ -1,7 +1,7 @@
 - name: "Integrales-02-Sunrise-Masses-Egales C#"
-  family: Physique/Integrales
-  python: MyIA.AI.Notebooks/Physique/Integrales/Integrales-02-Sunrise-Masses-Egales-Python.ipynb
-  csharp: MyIA.AI.Notebooks/Physique/Integrales/Integrales-02-Sunrise-Masses-Egales-CSharp.ipynb
+  family: SciencesCalcul/Physique/Integrales
+  python: MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-02-Sunrise-Masses-Egales-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-02-Sunrise-Masses-Egales-CSharp.ipynb
   parity_level: semantic
   known_differences:
     - "Moteur par cote : Python = mpmath (quadrature adaptative `mp.quad`, `mp.clsin`) ; C# = BCL seule (`System.Math`, aucun NuGet, contrainte d'acceptance de l'issue) avec quadrature de Gauss-Legendre composite construite dans le carnet. Meme contenu mathematique (parametrisation, quatre voies, ancre, refus documentes), API idiomatique differente : les constantes et valeurs mpmath sont portees comme references declarees (constante de Catalan, ancre 2,343907238689458890602) et jamais comme resultats de la quadrature C#."

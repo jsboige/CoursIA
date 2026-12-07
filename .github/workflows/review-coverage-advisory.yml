@@ -99,7 +99,7 @@ jobs:
           if [ "${IN_DRY_RUN:-}" = "true" ]; then ARGS+=(--dry-run); fi
           if [ -n "${IN_THRESHOLD:-}" ]; then ARGS+=(--threshold "$IN_THRESHOLD"); fi
           echo "args: ${ARGS[*]:-(aucun, defauts du script)}"
-          python scripts/review_coverage.py "${ARGS[@]}" --label "large-pr-no-review"             | tee "$RUNNER_TEMP/sweep.json"
+          python scripts/coordination/review_coverage.py "${ARGS[@]}" --label "large-pr-no-review"             | tee "$RUNNER_TEMP/sweep.json"
           # Controle positif porte sur le BALAYAGE, jamais sur le parsing.
           # Reserve Hermes sur #13370 : un `--help >/dev/null` sort 0 meme si le
           # script est casse en aval -- il ne couvre que argparse, or c'est

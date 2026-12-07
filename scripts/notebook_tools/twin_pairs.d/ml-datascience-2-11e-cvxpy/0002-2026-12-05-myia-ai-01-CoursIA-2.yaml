@@ -1,0 +1,13 @@
+date: '2026-12-05'
+by: myia-ai-01:CoursIA-2
+python_sha: 7d2036895bfa8d0d6b36e043ccdad143b6bf8564
+csharp_sha: 5037fa748f7998a4d06fc8884e8a01d72100960a
+content_python_sha: fb2f4429b54ddba710315d45424a168c45269c89496383816baacd76ef7fd2bd
+content_csharp_sha: c4dcd088baa37ff1db1ac7a4b055ffe4b226e6a4a1e799c95f0aac636408467a
+reason: 'Lecture des deux cotes apres normalisation finale (bandeau probeAddresses
+  retire par le hook, chemins papermill ramenes au basename) : le carnet Python execute
+  cvxpy 1.9.2, le jumeau C# appelle cvxpy 1.9.4 par Python.NET et recalcule CD, ISTA
+  et ADMM en MathNet ; les mesures coincident (lambda_max, objectif, |x|_0, forme
+  canonique, chemin de regularisation, seuil, ADMM), les ecarts de moteur sont documents
+  dans known_differences.'
+audit_kind: manual

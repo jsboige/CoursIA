@@ -1,6 +1,6 @@
 # Deploiement JupyterLite du lot Python (pli 2.2 de l'Epic #27543)
 
-> REFERENCE — vivante — dernière révision 2026-11-30
+> REFERENCE — vivante — dernière révision 2026-12-05
 
 Ce document decrit le deploiement du lot de carnets Python **executes dans le
 navigateur** (noyau Pyodide) sous `/jupyterlite/` du site Quarto publie.
@@ -89,7 +89,7 @@ les modules locaux que le critere declare embarquables.
 
 Consequence mesuree : le lot passe de **sept carnets publies sur huit
 candidats** a **huit sur huit**. Le huitieme candidat n'est plus
-`Causalite-06-DoWhy-Instrument-Faible-Python.ipynb` (ecarte pour
+`Causalite-07-DoWhy-Instrument-Faible-Python.ipynb` (ecarte pour
 `dowhy_iv_organs -> dowhy : absent de la distribution`) : le critere ne le
 selectionne plus, donc le slot Causalite est pris par
 `Causalite-00-Echelle-de-Pearl-Intro-Python.ipynb`, dont les dependances
@@ -110,7 +110,7 @@ serie** du carnet est *embarquable* dans le bundle JupyterLite : ce n'est
 pas un motif de refus. Le deploiement doit donc l'embarquer pour de vrai.
 
 Mesure (premiere passe d'execution du lot) : le carnet
-`Causalite-06-DoWhy-Instrument-Faible-Python.ipynb` echoue a l'import en
+`Causalite-07-DoWhy-Instrument-Faible-Python.ipynb` echoue a l'import en
 navigation --
 
 ```text
