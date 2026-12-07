@@ -1,0 +1,14 @@
+date: '2026-12-05'
+by: myia-po-2027:CoursIA
+python_sha: c0458fa67cd699cd51146bd9d7b9cdce1195ce1b
+csharp_sha: e243a6cff750a2dda63573e601bee361e442761f
+content_python_sha: 4fa6ff3118467c1fdb4f66b58dfc7ff15fc954f3a5f9ca718b87190cd84a8895
+content_csharp_sha: 6186ce0fff36003d1c293452b8fc3657cc0489e25d0f721ed66f494639c43896
+reason: 'Les deux cotes bougent dans cette PR. Python : cellule 10 rejouee (Sharpe
+  OOS 0,347 imprime), prose des cellules 11, 30 et provenance de la cellule 28 alignees
+  sur cette mesure. C# : champions de la graine 7 imprimes depuis une execution locale
+  des sections 0-2 (noyau .net-csharp, 6 cellules, 0 erreur, 154 s), plage mesuree
+  du pole de div(r21, add(0.56, r21)) de -44,74 a +122,70, budget constant 50 x 21
+  = 1050 nomme dans les cellules 11, 24 et la conclusion. Sources et sorties relues
+  des deux cotes ; aucun ecart de dispositif entre les jumeaux.'
+audit_kind: manual

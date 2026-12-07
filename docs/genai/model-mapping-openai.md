@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-11-29
+> REFERENCE — vivante — dernière révision 2026-12-05
 
 # Mapping des modèles OpenAI — génération courante (tranche 1, #14755)
 
@@ -17,7 +17,7 @@ La consigne du mainteneur du 26 octobre 2026, suivie dans **#22783**, s'applique
 | **DOCUMENTATION** | Citation historique, tableau pédagogique ou exemple non appelé | Conserver si utile, en indiquant explicitement l'obsolescence et la cible recommandée. Une recommandation de nouvel appel ne doit pas proposer le modèle obsolète. |
 | **SPECIFIQUE** | Modèle de synthèse vocale, transcription ou embeddings | Hors de cette migration de chat : ne pas changer sa cible par analogie de préfixe. |
 
-Le dossier ne décide pas de la classe : `Audio/04-Applications/Audio-04-5-LiveCoding-LLM-Music-Python.ipynb` appelle `chat.completions.create` pour produire du code musical ; ce n'est pas un appel TTS. Inversement, `gpt-4o-mini-tts` ne devient pas un modèle de chat parce que son nom commence par `gpt-4o`. Lire la configuration **et son consommateur** ; un nom seulement imprimé ou une sonde de catalogue `/models` ne prouve pas une exécution de chat. Pour un wrapper, vérifier l'organe source au commit épinglé avant de conclure depuis ses commentaires.
+Le dossier ne décide pas de la classe : `Audio/04-Applications/Audio-04-05-LiveCoding-LLM-Music-Python.ipynb` appelle `chat.completions.create` pour produire du code musical ; ce n'est pas un appel TTS. Inversement, `gpt-4o-mini-tts` ne devient pas un modèle de chat parce que son nom commence par `gpt-4o`. Lire la configuration **et son consommateur** ; un nom seulement imprimé ou une sonde de catalogue `/models` ne prouve pas une exécution de chat. Pour un wrapper, vérifier l'organe source au commit épinglé avant de conclure depuis ses commentaires.
 
 ### Route, alias et repli
 
@@ -142,6 +142,35 @@ Le périmètre **exécuté** de la migration est **complet au sens de l'organe**
 **Tranche du 2026-11-28 (cinq chemins du dispatch c0173).** Deux **angles morts** de l'organe ont été mesurés en chemin : `OpenAIChatCompletion(ai_model_id=...)` (connecteur **semantic_kernel**) et `urllib.request.urlopen(req)` dont l'URL est portée par une variable (`Request(url, …)`) ne sont pas dans la liste blanche des formes d'appel. Un module qui appelle par ces deux formes affiche donc **0 site chat vu**, et un modèle obsolète y passe pour une mention documentaire. C'est ce qui masquait `generation_dc.py`. Ce fichier est **migré** (Swift local par défaut, repli explicite sur `gpt-5.6-luna` si le point d'entrée local ne répond pas) et **sort donc de la classe E** ; la table de correspondance n'en fait plus mention. `llm_client.py` est conforme (Swift local + repli `gpt-5.6-luna`, marqueur `# obsolescence: DOC` présent) : aucune édition. `oversight_llm_cachegen.py` est **conservé et déclaré** (classe I, motif ci-dessus : la clé est une donnée de protocole mesurée, l'identifiant est une cible d'appel réelle — le marqueur `# obsolescence: DOC` a été **retiré**). Le carnet de résultat `oversight-nim-llm-cache.tournament.json` est un **artefact de mesure commité** : il se déclare dans la PR de tranche, il ne s'édite pas. Le reste — **fermer les deux angles morts** — est hors de cette tranche et fait l'objet d'une issue dédiée.
 
 **Ce qui reste ouvert pour #14755** : le **périmètre config (tranche 5)** — `.env` → `gpt-5.6-sol` (cf. note ci-dessus, à confirmer avec le coordinateur) — et la **réexécution** des carnets dont la source a migré (C.2), à router vers une machine où le MCP Jupyter est vivant (RECOVERABLE-MACHINE ; mort sur po-2028 depuis le 02/11).
+
+## Garde des sorties commitées (#28606 volet 4)
+
+Le garde de source (`check_obsolete_chat_model.py`) analyse le **chemin d'exécution** : il lit le code des carnets et en déduit la cible d'un appel. Il ne regarde pas ce que le carnet **montre à l'écran** une fois exécuté. La famille « sorties commitées » — celle qui atteste le modèle réellement employé — n'était couverte par aucun garde automatique ; elle n'a été trouvée qu'à la main, par un `git grep` sur les sorties (constat de la lane `myia-po-2026:CoursIA-2`, 25/11).
+
+L'organe `scripts/notebook_tools/check_obsolete_chat_model_outputs.py` la couvre. Il réutilise la liste `OBSOLETE_CHAT_MODELS` et les marqueurs `DOC_MARKER_PATTERNS` du garde de source : une seule source de vérité pour la table, un seul vocabulaire pour la déclaration.
+
+| Classe | Ce qu'elle dit | Effet |
+|---|---|---|
+| `EXECUTION` | la sortie nomme un identifiant obsolète et la cellule qui l'a produite est un **site d'appel chat** (`chat.completions.create`, `responses.create`, `ChatCompletion.create`, `dspy.LM`, `ChatOpenAI`, HTTP brut `chat/completions`) | rougit sous `--strict`, **advisory par défaut** |
+| `DOC_MENTION` | la sortie nomme un identifiant obsolète mais la cellule n'appelle pas de chat (configuration imprimée, sonde `/models`, table de correspondance) | advisory, sans effet sur l'exit |
+| `DOC` | idem `EXECUTION`, mais le carnet **déclare** le marqueur documentaire | comptée et listée, sans effet sur l'exit |
+| `SPECIFIQUE` | TTS / transcribe / realtime / embeddings (`gpt-4o-mini-tts`, `text-embedding-*`) | jamais signalée — appariement exact, jamais par préfixe |
+
+**Déclaration documentaire.** Un carnet déclare que ses sorties nomment un modèle obsolète pour raison documentaire en portant `# obsolescence: DOC` (ou un équivalent reconnu) dans **une** de ses cellules — markdown compris, donc sans ré-exécution. Le marqueur vaut pour le carnet entier, et le rapport **compte les attestations qu'il couvre** : une exemption ne se prend jamais en silence.
+
+**Baseline mesurée le 2026-12-03 (`origin/main` `b7a6bcb401`)** : 0 carnet illisible. Les effectifs de cette lecture (carnets parcourus, sorties lues) dépendent de l'instant de la mesure et vivent dans le corps de la PR qui introduit l'organe ; le tableau ci-dessous donne la répartition par classe.
+
+| Classe | Attestations | Carnets |
+|---|---|---|
+| `EXECUTION` | 5 | **1** — `GenAI/RAG-et-Memoire-Semantique/07-KernelMemory-Python-Quickstart.ipynb` (cellule 2, sorties 0-4, `gpt-4o-mini`) |
+| `DOC_MENTION` | 15 | 3 — `GenAI/Security/Oversight/Oversight-Scaling-Laws-Nim.ipynb` (12), `GenAI/Texte/10_LocalLlama.ipynb` (2), `SymbolicAI/ArgumentAnalysis/Argumentation-08b-Executor-Python.ipynb` (1) |
+| `DOC` déclarées | 0 | 1 carnet porte le marqueur sans attestation (`GenAI/Audio/03-Orchestration/Audio-03-3-Realtime-Voice-API-Python.ipynb`) |
+
+Les trois carnets de `DOC_MENTION` correspondent à des classes déjà déclarées côté source (D recherche comparative, F documentation, et une configuration imprimée) : le garde des sorties les voit comme advisory, ce qui est le comportement attendu.
+
+**L'unique attestation `EXECUTION` demande une décision, pas un correctif automatique.** La cellule 2 de `07-KernelMemory-Python-Quickstart` imprime une *sonde de compatibilité de la porte* (service KernelMemory contre générations OpenAI) dont les cinq sorties sont `gpt-4o-mini  <parametre>  200  accepte`. Le modèle obsolète y est **le sujet de la mesure** — au même titre que la classe D du tableau des conservations — mais la cellule appelle bien le service : l'organe a raison de la classer `EXECUTION`. Deux issues possibles, à trancher en fournée : migrer la sonde, ou la conserver en la déclarant (`# obsolescence: DOC`). Tant que la décision n'est pas prise, `--strict` rougirait sur ce carnet.
+
+**Ce que l'organe ne fait pas.** Il ne lit pas les `error`/`traceback` (l'instrument adéquat est `check_output_failure_text.py`), il ne scanne ni le markdown ni les cellules `raw`, et il ne corrige rien : il nomme. **Câblage CI : non fait dans la PR d'introduction** — l'organe se câble dans une fournée, après la décision ci-dessus, et en `--strict` seulement quand la baseline est propre ; l'entrée TRANCHE 30 reste celle du garde de source.
 
 ## Voir aussi
 

@@ -471,3 +471,75 @@ def test_exhausted_quota_is_a_failure_never_a_pass(monkeypatch, capsys):
         "the FAIL annotation must name the quota family"
     )
     assert "cannot establish check state" in captured.err
+
+
+# --- #30383 -- the user-quota bucket, the second family -----------------------
+#
+# The installation quota belongs to the GitHub App and is shared by every job
+# on GITHUB_TOKEN; the USER quota belongs to the token holder and is shared by
+# every local lane that posted under the same login. Before #30383 the second
+# signature fell on the generic transient path (5 x poll_sec, then a bare
+# GateError naming nothing), which is exactly the state #17681 exists to make
+# legible. Same posture -- bounded wait, replayable INCONCLUSIVE, never a pass
+# -- distinct name.
+
+USER_RATE_LIMIT = (
+    "gh api repos/o/r/commits/sha/check-runs?per_page=100&page=1 failed "
+    "(exit 1): gh: API rate limit exceeded for user ID 424242. (HTTP 403)"
+)
+
+
+@pytest.mark.parametrize(
+    "text,expected,why",
+    [
+        (USER_RATE_LIMIT, "user", "the token-holder bucket, verbatim signature"),
+        (RATE_LIMIT, "installation", "the App bucket keeps its own family"),
+        (GENERIC_5XX, None, "a 5xx is a transient, not a quota bucket"),
+        (NOT_FOUND, None, "a 404 is permanent, never a quota"),
+    ],
+)
+def test_quota_family_separates_the_two_buckets(text, expected, why):
+    assert pr_gate.quota_family(GateError(text)) == expected, why
+    # Both quota buckets stay transient; the converse is false (pinned below).
+    if expected:
+        assert pr_gate._is_transient_api_error(GateError(text))
+
+
+def test_user_quota_is_not_the_installation_family():
+    """The strict-subset invariant still holds: the Installation predicate
+    must NOT grow to swallow the user bucket."""
+    exc = GateError(USER_RATE_LIMIT)
+    assert pr_gate._is_quota_error(exc)
+    assert not pr_gate._is_installation_quota_error(exc)
+
+
+def test_exhausted_user_quota_renders_its_own_inconclusive_message():
+    """The bound message names `user-quota`, and the parser reads it back as
+    `quota-user` -- the consumer can tell which bucket ran dry."""
+    def fetch(_repo, _sha):
+        raise GateError(USER_RATE_LIMIT)
+
+    with pytest.raises(pr_gate.QuotaInconclusive) as excinfo:
+        pr_gate.wait_and_decide(
+            "o/r", "sha", "PR gate", timeout_min=45, poll_sec=0,
+            settle_polls=2, sleep=lambda _s: None, fetch=fetch, now=_clock(),
+        )
+    message = str(excinfo.value)
+    assert "user-quota read failure" in message
+    parsed = pr_gate.parse_inconclusive_message(f"INCONCLUSIVE -- {message}")
+    assert parsed is not None
+    assert parsed["kind"] == "quota-user", parsed
+
+
+def test_installation_message_keeps_its_historical_bytes():
+    """NEGATIVE WITNESS for the refactor: adding a second family must not
+    change one byte of the installation message the replay chain reads."""
+    exc = GateError(RATE_LIMIT)
+    assert pr_gate._quota_inconclusive_message(exc, 6) == (
+        f"{RATE_LIMIT} -- 6 installation-quota read failure(s) in a row: "
+        "the check state stayed unreadable (rule 1)"
+    )
+    parsed = pr_gate.parse_inconclusive_message(
+        "INCONCLUSIVE -- " + pr_gate._quota_inconclusive_message(exc, 6)
+    )
+    assert parsed["kind"] == "quota-installation"

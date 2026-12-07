@@ -141,7 +141,10 @@ def touches_main(depot: str | None = None,
     issue donnee -- le sujet est ce qui distingue le commit de la
     livraison du commit de passage.
     """
-    argv = ["git", "-C", str(depot or "."), "log", "origin/main",
+    # `core.quotePath=false` (#28809) : sans lui, un chemin accentue sort cite,
+    # donc ne correspond a aucune entree du catalogue.
+    argv = ["git", "-c", "core.quotePath=false", "-C", str(depot or "."),
+            "log", "origin/main",
             f"--since={jours}.days", "--diff-filter=AM",
             "--name-status", "--format=%x1e%cI %s"]
     try:

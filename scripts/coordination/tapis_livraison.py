@@ -56,6 +56,9 @@ from pathlib import Path
 RACINE = Path(__file__).resolve().parents[2]
 if str(RACINE / "scripts") not in sys.path:
     sys.path.insert(0, str(RACINE / "scripts"))
+# #13737 tranche 4 : `issue_containers` est reloge dans ce repertoire.
+if str(Path(__file__).resolve().parent) not in sys.path:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import candidate_delivered_chemins as chemins  # noqa: E402
 import issue_containers  # noqa: E402

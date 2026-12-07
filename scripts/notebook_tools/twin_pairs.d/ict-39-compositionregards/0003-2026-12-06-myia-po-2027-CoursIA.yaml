@@ -1,0 +1,19 @@
+date: '2026-12-06'
+by: myia-po-2027:CoursIA
+python_sha: 6d0d4cf017c966be6ad55a798b91a17c0fd3b92c
+csharp_sha: 93042aa7a8fb1fa1711660963ee224ecda6d4840
+content_python_sha: 4192fa2279b12938bb288e8eddeb6f37e8729d49dfa64571f9ad7a8813f3406f
+content_csharp_sha: 78c6e366f0a8d1489bc8e0e7433c37f3b77676b1e26a22df25253d6c011bbe68
+reason: 'Relecture des deux cotes apres correction des stubs d''exercice du jumeau
+  C#. Cote Python : inchangee depuis l''attestation precedente (blob 6d0d4cf0 identique),
+  39 cellules dont 14 de code, six valeurs du verdict relues dans les sorties commitees.
+  Cote C# : 34 cellules, 14 de code re-executees 1 a 14 sans erreur ni flux stderr
+  ; seules les trois cellules de stub (18, 24, 28) different de la tete precedente
+  -- object? remplace par object, sans annotation nullable (avertissement CS8632 en
+  sortie supprime) ; les onze autres cellules de code ont source et sorties identiques
+  (controle cellule a cellule). Mesures confrontees deux a deux : 10/10 composants
+  licites, 18/27 et 9/18 desaccords arriere, 92 triples / 2422 points / 0 violation,
+  controle fautif 6 get-put et 54 put-get, premier temoin ((0, 0), 1, (1, 0), (1,
+  1)) ; tableau des lois identique ligne a ligne, 32 composites, 0 invalide, 0 ecart
+  aux unites.'
+audit_kind: manual

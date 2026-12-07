@@ -1,0 +1,13 @@
+- name: "ICT-06c Turing 1952 Thom Morphogenese"
+  family: IIT/ICT-Series
+  python: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-06c-Turing1952-Thom-Morphogenese-Python.ipynb
+  csharp: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-06c-Turing1952-Thom-Morphogenese-CSharp.ipynb
+  parity_level: semantic
+  bridge_verdict: SOTA-OK
+  bridge_verdict_reason: "Solver-free by design : le banc est un modele de reaction-diffusion (Schnakenberg) integre a la main des deux cotes, sans solveur externe canonique. numpy ne fournit ni le Laplacien cyclique ni l'Euler explicite du carnet ; scipy.fft.dct et numpy.fft.rfft sont des primitives de transformee, reimplementees en somme directe O(n^2) sur de petits tableaux avec la meme normalisation par defaut. Aucune machinerie SOTA n'est sautee d'un cote seulement."
+  known_differences:
+    - "Le bruit initial de la source vient de np.random.default_rng(graine).standard_normal(n) : le jumeau ne reproduit pas le generateur PCG64, il rejoue les MEMES tirages depuis deux tables litterales extraites du meme generateur (1440 normales pour graine 0, 800 pour graine 1, chaque appel repartant de l'indice 0). Consequences : les entrees sont identiques valeur pour valeur, mais le jumeau n'apporte aucune preuve de stabilite au tirage que la source n'apporte pas non plus (limite 4 du §10 est conservee telle quelle)."
+    - "scipy.fft.dct(type=2, norm=None) est reimplementee en somme directe O(n^2) avec le facteur 2 de scipy ; numpy.fft.rfft (mesure 1) est remplacee par une DFT naive O(N^2) avec la meme fenetre de Hanning (0.5 + 0.5*cos(pi*(2i-M)/M), M = n-1). Ecart mesure a la reference scipy : 1.07e-13 au maximum, sans effet sur les argmax assertees."
+    - "Les figures matplotlib des cellules 5, 17 et 29 sont rendues en SVG construit a la main (compositeur Trace) et affichees par un formateur enregistre pour image/svg+xml ; les valeurs qu'elles tracent sont imprimees et assertees avant affichage."
+    - "Le jumeau renforce les impressions de la source par des assertions executables (Verif.Egale / Verif.Entier / Verif.Vrai) qui levent sur ecart ; le Python imprime les memes valeurs sans lever. Cellule 29 : 121 valeurs comparees (43 entiers exacts, 78 flottants a une unite de leur dernier chiffre imprime), ecart maximal 4.45e-02 (borne d'une perte de croissance imprimee a 0.1 %)."
+    - "Les trois exercices (cellules 22, 24, 26) sont portes dans l'etat ou la source les laisse : TODO explicites, cellule executable de bout en bout, aucune erreur volontaire ; le contexte nullable est declare explicitement dans la cellule 26 pour ne pas introduire l'avertissement CS8632."
