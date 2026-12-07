@@ -1072,7 +1072,7 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
     ArtifactExemption(
         path=(
             "MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/"
-            "Audio-02-9-Text-to-Song-Multilingue-Python.ipynb"
+            "Audio-02-09-Text-to-Song-Multilingue-Python.ipynb"
         ),
         motif=re.compile(r"Chaque section devrait contenir 2-6 lignes de texte"),
         raison=(
@@ -1097,7 +1097,7 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
     ArtifactExemption(
         path=(
             "MyIA.AI.Notebooks/GenAI/Audio/04-Applications/"
-            "Audio-04-2-Transcription-Pipeline-Python.ipynb"
+            "Audio-04-02-Transcription-Pipeline-Python.ipynb"
         ),
         motif=re.compile(r"chaque bloc a 2 lignes maximum"),
         raison=(
@@ -1109,7 +1109,7 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
     ArtifactExemption(
         path=(
             "MyIA.AI.Notebooks/GenAI/Audio/04-Applications/"
-            "Audio-04-2-Transcription-Pipeline-Python.ipynb"
+            "Audio-04-02-Transcription-Pipeline-Python.ipynb"
         ),
         motif=re.compile(r"2 lignes max"),
         raison=(

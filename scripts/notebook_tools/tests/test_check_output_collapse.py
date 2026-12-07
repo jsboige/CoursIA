@@ -231,12 +231,12 @@ def test_parse_collapse_justification_hyphenated_cell_id():
     The nbformat ids of this repo are `cell-<nom>`; a capture that stopped
     at the hyphen named a cell that does not exist, and the finding stayed
     unaddressed on exactly the notebooks the bypass targets (measured on
-    `Audio-02-3-MusicGen-Generation-Python.ipynb`, cell `cell-melody`).
+    `Audio-02-03-MusicGen-Generation-Python.ipynb`, cell `cell-melody`).
     """
     from check_output_collapse import (
         parse_collapse_justification, _unaddressed,
     )
-    nb = "MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-3-MusicGen-Generation-Python.ipynb"
+    nb = "MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-MusicGen-Generation-Python.ipynb"
     body = ("## Output-collapse justification\n"
             f"- {nb} cell cell-melody: allegement declare (sorties de progression)\n")
     j = parse_collapse_justification(body)
