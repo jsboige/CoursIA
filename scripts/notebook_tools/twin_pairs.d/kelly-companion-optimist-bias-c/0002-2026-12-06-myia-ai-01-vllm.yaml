@@ -1,0 +1,19 @@
+date: '2026-12-06'
+by: myia-ai-01:vllm
+python_sha: 759b4f23d0df23448639f5d5d30f2a4018386ae5
+csharp_sha: 9b797c8a3c4814f6a2613cabd5e022765c36351e
+content_python_sha: 8c8f63a84a254158bdb41dd3414be1d15695800189a9213e7c75cbe77d1cb7f6
+content_csharp_sha: 988d66a312783445fbd633e0a9a4be516e43351c10b34cb3d0bfe687f87dc93f
+reason: '2026-12-06 (myia-ai-01:vllm, PR #30069) : re-stamp manuel apres edition du
+  seul cote C#. Le bloc formateur PlotSvg est deplace de la cellule 1 vers la cellule
+  12 : la cellule 1 etait un display(chart) execute mais vide, ce qui causait les
+  deux lignes rouges du gate notebooks. Re-execution complete sur kernel .net-csharp
+  (5 cellules de code, execution_count 1..5, 0 erreur ; banniere de bootstrap .NET
+  retiree par strip_probe_banner.py --variant both). Sorties des cellules 3, 6, 9
+  et 12 byte-identiques a celles commitees ; nombres imprimes par la cellule 9 inchanges
+  (0.005447 / 0.005366 / 0.004229 / -0.000411 / -0.020791). Prose des cellules 0,
+  13 et 14 reecrite pour lever les reserves R4a, R4b, R5 et R6 de la revue Hermes
+  du 04/12. Cote Python non touche. Ce re-stamp atteste le blob C# de la branche ;
+  il ne presume pas la parite pedagogique des deux cotes (parity_level semantic, deux
+  ports manuels sans moteur externe nommable), qui reste a lire.'
+audit_kind: manual

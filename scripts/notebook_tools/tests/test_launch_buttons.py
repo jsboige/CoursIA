@@ -138,7 +138,7 @@ def test_la_regle_python_est_celle_du_critere():
     import pyodide_eligibility as pe  # noqa: E402
     import subprocess  # noqa: E402
 
-    listing = subprocess.run(["git", "ls-files", "*.ipynb"], cwd=str(racine),
+    listing = subprocess.run(["git", "-c", "core.quotePath=false", "ls-files", "*.ipynb"], cwd=str(racine),
                               capture_output=True, text=True, encoding="utf-8",
                               errors="replace").stdout.splitlines()
     assert listing, "aucun carnet suivi dans cet arbre"

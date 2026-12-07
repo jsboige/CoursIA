@@ -376,17 +376,38 @@ REGISTRE: tuple[Entree, ...] = (
         # aucun commit. C'est elle qui tient apres la fusion, quel que soit
         # le jour du squash ; le sha de branche reste l'identite declaree du
         # produisant (c'est elle qui groupe la serie).
-        reference=Reference(5.0, "2026-11-28",
-                            "issue #29039 (canon #5081), visite du 2026-11-28 "
-                            "-- re-mesure sur l'arbre aligne origin/main = "
-                            "d4f9ee1a7e9 (meme valeur 5 sur 8c1391e8b7d), "
-                            "instrument corrige (table des familles de "
-                            "noyaux, temoins du notebook-runner hors corpus)",
+        #
+        # ONZIEME rebasage (2026-12-06, #30854, canon #5081) -- et le
+        # cinquieme qui change la GRANDEUR : deux familles de noyaux
+        # mesurees et publiees entrent dans la table
+        # (`arviz110`, `ml313-cuda` ; tuple mesure et source dans
+        # `docs/reference/kernels-runtime.md`). Sur le meme arbre aligne
+        # (origin/main = 9668b55a88), l'instrument d'avant rend 2 et
+        # l'instrument corrige 1 : DecPyMC-07-Sequential, au nom canonique
+        # sans index, y etait `ambigu` pour un noyau mesure et publie mais
+        # absent de la table ; le dernier qui reste nomme sa raison
+        # (`noyau-absent` : ICT-38-SLens-SelfLocation, sans
+        # `metadata.kernelspec`). Comparer 1 a 5 fabriquerait un verdict sur
+        # deux grandeurs : la reference repart NEUVE, comme le demande le
+        # critere 2 de l'issue, et la reference precedente (5) rejoint
+        # l'historique.
+        #
+        # Meme mecanique d'instrument declare que le dixieme : le sha de
+        # branche du correctif (afb4284158) ne survivra pas au squash ;
+        # l'EMPREINTE du code de l'instrument est la voie qui tient apres la
+        # fusion, quel que soit le jour du squash.
+        reference=Reference(1.0, "2026-12-06",
+                            "issue #30854 (canon #5081), visite du "
+                            "2026-12-06 -- re-mesure sur l'arbre aligne "
+                            "origin/main = 9668b55a88 (l'instrument d'avant "
+                            "rend 2 sur le meme arbre), instrument corrige "
+                            "(deux familles de noyaux mesurees dans la "
+                            "table : arviz110, ml313-cuda)",
                             instrument=("scripts/notebook_tools/"
                                         "inventory_notebook_names.py"
-                                        "@ba4592df1107dd7e03ddd9925e28f3812bf8ee8d"),
-                            empreinte=("a1c5927fc3ee612c2b3d5f6a476d554d7e8f0"
-                                       "dd27e6763e91aa16ecc5077ed63")),
+                                        "@afb428415852d52659a9a54421369366d5baa5bd"),
+                            empreinte=("b9dbf5321136b261ce68f7ce6be24f4b347e94cc"
+                                       "db0474c81bd8e71e88cfe89c")),
         # Les points anterieurs de la serie, avec leur SOURCE et
         # l'IDENTITE de l'instrument qui les a produits. L'identite
         # declaree est celle du PRODUISANT : c'est elle qui fait le
@@ -549,6 +570,27 @@ REGISTRE: tuple[Entree, ...] = (
                       instrument=("scripts/notebook_tools/"
                                   "inventory_notebook_names.py"
                                   "@19644801035d0fcd2085f399898033d5ca6ec362")),
+            # Reference rebassee precedente (dixieme rebasage, #29039) : la
+            # mesure 5 du 2026-11-28 sur l'arbre aligne d4f9ee1a7e9,
+            # reference vivante jusqu'au onzieme rebasage (#30854). Le sha
+            # de branche (ba4592df110) est mort au squash de #29127 ; le
+            # blob de l'instrument y est byte-identique (f6284450). Comme
+            # pour les points 25, 21, 46 et 28 ci-dessus, le point declare
+            # l'identite RESOLVABLE de main -- le squash e5ed848e1df
+            # (2026-11-30T07:51+01:00) -- et date le point du jour ou cette
+            # identite est devenue derivable : a la fin du 28/11
+            # l'instrument de main est encore 19644801, le squash
+            # n'existait pas encore.
+            Reference(5.0, "2026-11-30",
+                      "issue #29039 (canon #5081), reference rebassee "
+                      "precedente (mesuree le 2026-11-28 sur l'arbre aligne "
+                      "d4f9ee1a7e9, meme valeur 5 sur 8c1391e8b7d ; "
+                      "instrument corrige : table des familles de noyaux, "
+                      "temoins du notebook-runner hors corpus ; identite "
+                      "resoluble = squash e5ed848e1df de #29127)",
+                      instrument=("scripts/notebook_tools/"
+                                  "inventory_notebook_names.py"
+                                  "@e5ed848e1df12206cf71573ceef883986d9f6263")),
         ),
         note="`ambigu` = nom non parsé ou kernel non verifie.",
         # L'instrument prend sa LISTE de carnets dans `origin/main` et lit
@@ -601,9 +643,22 @@ REGISTRE: tuple[Entree, ...] = (
 # ---------------------------------------------------------------------------
 
 def _run(cmd: tuple[str, ...] | list[str], timeout: int = 600) -> tuple[int, str, str]:
-    """Execute l'instrument. Rend `(code, stdout, stderr)`."""
+    """Execute l'instrument. Rend `(code, stdout, stderr)`.
+
+    `core.quotePath=false` est injecte ici, et non dans les `commande`
+    declarees (#28809) : sans lui, `git ls-tree` et `git diff --name-only`
+    citent les chemins non ASCII (`Cr\\303\\251ateur...ipynb`), et l'organe
+    compare des chemins qui n'existent pas. Le drapeau ne peut pas vivre
+    dans la commande elle-meme : `identite_instrument` derive l'identite
+    publique du litteral (`git:<commande>`), et l'y ajouter romprait la
+    serie deja publiee. L'injection a l'execution couvre TOUS les appels
+    git de ce fichier, y compris ceux de `arbre_aligne`.
+    """
+    argv = list(cmd)
+    if argv and str(argv[0]) == "git":
+        argv[1:1] = ["-c", "core.quotePath=false"]
     try:
-        out = subprocess.run(list(cmd), capture_output=True, text=True,
+        out = subprocess.run(argv, capture_output=True, text=True,
                              encoding="utf-8", timeout=timeout, cwd=str(RACINE),
                              check=False)
     except Exception as exc:  # noqa: BLE001 - un instrument muet = pas de valeur

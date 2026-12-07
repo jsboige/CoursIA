@@ -1,6 +1,6 @@
 # Kernels & Runtime — Cluster CoursIA
 
-> REFERENCE — vivante — dernière révision 2026-12-04
+> REFERENCE — vivante — dernière révision 2026-12-06
 
 Document de référence détaillant l'inventaire kernels obligatoire sur toute machine du cluster (cf CLAUDE.md règle H.2).
 
@@ -493,6 +493,17 @@ Les deux venvs durables sont des **copies** (`cp -a`) des venvs éphémères : l
 **Caveat de mesure (relevé sur po-2025 le 2026-12-04)** : le mode **par défaut** de l'organe ne regarde que la racine temporaire — il rend `CLEAN` sur un siège où deux interpréteurs sont morts. « 0 offender » au mode par défaut ne vaut donc que pour `%TEMP%`, **pas pour l'existence de l'interpréteur**. Toute attestation qui conclut à 0 doit citer le mode qui l'a produite ; ici c'est `--check-exists`.
 
 **Les enregs en échec de démarrage** (`lean4`, `lean4-wsl`, `smartcontracts` — plus `.net-csharp-test-712001`, retiré le 2026-12-04) sont **mesurés tels quels, pas interprétés**. Une vérification complémentaire bornee : l'interpréteur du wrapper `lean4` répond (`~/.lean4-venv/bin/python3` → 3.12.3 / numpy 2.4.6) et le wrapper **compile** (`py_compile` rc 0) — l'échec n'est donc pas un interpréteur absent ; il est dans la trajectoire de lancement du wrapper (outil Lean épinglé `repl-<tag>`), **hypothèse à instruire**, hors de cette rangée.
+
+### Noyaux d'environnement mesurés sur `po-2026` (2026-12-06, #30854)
+
+Le relevé complet #24883 de ce siège manque encore (voir « Sièges restants »). Deux noyaux d'environnement y ont été mesurés le 2026-12-06 pour trancher les deux décisions de #30854 ; ils sont publiés ici pour que la table des familles de `scripts/notebook_tools/inventory_notebook_names.py` s'appuie sur une source écrite, et non sur une supposition.
+
+| Kernelspec | Python | numpy | Paquets mesurés | Executable | Carnets servis |
+|---|---|---|---|---|---|
+| `arviz110` | 3.13.13 | 2.5.5 | arviz 1.1.0, pymc 6.3.1, matplotlib 3.10.9, scipy 1.18.1 | `D:\Dev\venv-arviz110-py313\Scripts\python.exe` | DecPyMC-07, 07b, 07c |
+| `ml313-cuda` | 3.13.13 | 2.3.4 | torch 2.11.0+cu128, CUDA sur RTX 3080 Ti | `%LOCALAPPDATA%\Programs\Python\Python313\python.exe` | ICT-38-SLens-SelfLocation |
+
+Les deux noyaux ont produit les sorties committées de ces carnets le 2026-12-06 (ré-exécution Papermill 2.7.0, `--cwd` du dossier du carnet ; ICT-38 rend `device : cuda`). Le nom `arviz110` désigne l'arviz 1.1.0 et ne dit pas le Python, comme `py313gpu` sur po-2027 ne dit pas le venv ; c'est pourquoi la rangée publie le tuple mesuré, jamais le nom seul. Le venv Python 3.13 a été choisi pour cette raison : les trois carnets déclaraient déjà 3.13 avant la publication, et les ré-exécuter sur un interpréteur 3.12 aurait été un changement de majeur.mineur, que la garde de dérive de noyau (`check_kernel_drift.py`) refuse — à juste titre, puisque `repr()` des flottants peut alors changer.
 
 ### Ce que les cinq rangées mesurées établissent
 

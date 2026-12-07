@@ -386,7 +386,13 @@ def test_push_sur_main_reste_en_pleine_suite():
 
 def test_watch_areas_derivation_parent():
     assert mod.watch_areas("scripts/sudoku/tests") == ("scripts/sudoku/",)
-    assert mod.watch_areas("scripts/ci/tests") == ("scripts/ci/",)
+    # scripts/ci/tests veille son parent scripts/ci/ + le selecteur
+    # additionnel scripts/notebook_tools/ (arete #30906 :
+    # test_check_new_notebook_ids.py charge le lecteur d'identifiant de
+    # scripts/notebook_tools/ ; une PR qui le casse doit selectionner
+    # cette suite-la).
+    assert mod.watch_areas("scripts/ci/tests") == (
+        "scripts/ci/", "scripts/notebook_tools/")
     # La generique scripts/tests veille TOUT scripts/ + ses selecteurs
     # additionnels (registre #17850, prosody_lab relu via ancres __file__,
     # arete #25360 setup_wsl_lean4.sh, arete #26269 carnet ChoixSocial 08,

@@ -28,9 +28,12 @@ Deux choix de cette tranche, nommes :
   tirage le rend a cote de ses grains. Un levier qui ne mord pas sans le dire
   est le defaut que cette tranche existe pour fermer.
 
-La LECTURE seule est livree ici. `planifier` qui pose le marqueur, la migration
-des 25 dates du Projet 73 et la propagation fille vers parent dans la cle sont
-des PR separees.
+La lecture et la **pose** vivent ici, une seule grammaire pour les deux :
+`forme_tampon` rend la ligne et la relit par le parseur avant de la livrer,
+`poser_tampon` la poste et relit le corps publie ; les sieges passent par
+`tapis_simple.py planifier --tampon`. La **migration** des dates du Project des
+decisions en marqueurs passe par les deux (`tapis_simple.py migrer`). La
+propagation fille vers parent dans la cle est une PR separee.
 
 La grammaire (decoration de tete de ligne, blocs de code, lecture de `lane`) est
 celle de `tapis_marqueurs` : une seule source, jamais une copie.
@@ -40,6 +43,7 @@ from __future__ import annotations
 import json
 import re
 import subprocess
+import tempfile
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -315,3 +319,190 @@ def decisions_gh(issues: list[dict], cache_file: Path, *,
             out[num] = d
     _cache_ecrire(cache_file, {"entrees": entrees})
     return out, journal
+
+
+# --- la pose --------------------------------------------------------------------
+
+#: Horloge de la relecture d'une forme : la decision lue ne depend pas de l'heure
+#: du marqueur, seulement de sa ligne.
+_EPOQUE = "2000-01-01T00:00:00Z"
+_URL_COMMENTAIRE_RE = re.compile(r"issuecomment-(\d+)")
+#: Les deux conditions qu'un siege peut nommer : une issue (`#N`, levee a sa
+#: fermeture) ou une question user (`Q<id>`, retenue sans levier).
+_CONDITION_RE = re.compile(r"#(\d+)|Q-?\w+")
+#: Un motif ne porte ni champ (il serait lu comme tel) ni separateur de champ : le
+#: parseur lit `motif:` jusqu'au premier `;`, et le marqueur s'arrete a la ligne.
+_CHAMP_DANS_MOTIF_RE = re.compile(r"\b(?:attend|prochain|cadence)\s*:|;", re.IGNORECASE)
+_DATE_RE = re.compile(r"(\d{4})-(\d{2})-(\d{2})")
+
+
+def _date(texte: str) -> str | None:
+    """La date normalisee, ou ``None`` si elle n'existe pas (lecture de ``decision``)."""
+    m = _DATE_RE.fullmatch(texte)
+    if not m:
+        return None
+    try:
+        return datetime(*(int(x) for x in m.groups()), tzinfo=UTC).strftime("%Y-%m-%d")
+    except ValueError:
+        return None
+
+
+def _condition(attend: str) -> tuple[str, list[int]]:
+    """La condition demandee, normalisee, et les numeros d'issue qu'elle cite."""
+    texte = (attend or "").strip()
+    if texte.isdigit():
+        texte = f"#{texte}"
+    m = _CONDITION_RE.fullmatch(texte)
+    if not m:
+        raise ValueError(f"attend illisible ({attend}) : une issue (`#N`) ou une "
+                         "question user (`Q<id>`)")
+    return texte, ([int(m.group(1))] if m.group(1) else [])
+
+
+def _motif_pose(motif: str | None, *, condition: bool) -> str:
+    """Le motif sur une ligne, tel que la lecture le rendra ; vide s'il est absent.
+
+    Un ecart entre le motif ecrit et le motif lu est refuse, jamais corrige en
+    silence : la lecture coupe au premier `;`, lit `attend:` jusqu'en fin de ligne
+    (un `#N` du motif deviendrait une condition) et abandonne le point final.
+    """
+    phrase = " ".join((motif or "").split())
+    m = _CHAMP_DANS_MOTIF_RE.search(phrase)
+    if m:
+        raise ValueError(f"motif refuse ({m.group(0)}) : il ne porte ni champ (prochain:, "
+                         "cadence:, attend:) ni separateur `;` -- une virgule le remplace")
+    if condition and _CITE_RE.search(phrase):
+        raise ValueError("motif refuse : avec `attend:`, un `#N` du motif deviendrait "
+                         "une condition de la retenue")
+    return phrase.rstrip(".")
+
+
+def _relire(ligne: str, lane: str, *, prochain: str | None, cadence: int | None,
+            condition: str | None, cites: list[int], phrase: str, retire: bool) -> None:
+    """Relit la ligne par le parseur de lecture ; tout ecart est un refus."""
+    lu, journal = decision(evenements(0, [{"body": ligne, "created_at": _EPOQUE}]), ouverts=None)
+    dit = journal[0]["motif"] if journal else "marqueur non lu"
+    if retire:
+        if lu is not None or [j["verdict"] for j in journal] != ["retire"]:
+            raise ValueError(f"retrait relu autrement ({dit})")
+        return
+    attendu = {"source": "tampon", "lane": lane, "motif": phrase or None,
+               "prochain": JAMAIS if condition else prochain, "cadence": cadence or None}
+    if lu is None:
+        raise ValueError(f"forme non lue par le parseur ({dit})")
+    ecarts = [k for k, v in attendu.items() if lu.get(k) != v]
+    if ecarts:
+        raise ValueError(f"forme relue autrement que demandee ({', '.join(ecarts)}) : {ligne}")
+    if condition:
+        m = _ATTEND_RE.search(ligne)
+        lus = [int(x) for x in _CITE_RE.findall(m.group(1))] if m else []
+        if lus != cites:
+            raise ValueError(f"condition relue autrement ({lus} pour {cites})")
+
+
+def siege(lane: str) -> str:
+    """La lane demandee, si c'est un siege de coordination, ou ``ValueError``.
+
+    La garde fail-closed de la pose, en miroir de la liste blanche de la
+    lecture : une autre lane ne produit aucune ligne. La migration des dates du
+    Project l'invoque avant toute lecture, pour refuser sans attendre le reseau.
+    """
+    lane = (lane or "").strip()
+    if not lane:
+        raise ValueError("aucune lane : un tampon sans lane ne peut pas etre autorise "
+                         "(--lane <machine:workspace>)")
+    if lane not in LANES_AUTORISEES:
+        raise ValueError(f"lane {lane} non autorisee : seuls les trois sieges de "
+                         "coordination posent un tampon")
+    return lane
+
+
+#: Le motif d'un tampon migre : le Project garde une date, jamais la raison du
+#: decalage, et un marqueur qui n'est pas un retrait exige un motif.
+MOTIF_MIGRATION = "date migree du Project des decisions, posee au tableau sans motif"
+
+
+def forme_tampon(lane: str, *, prochain: str | None = None, cadence: int | None = None,
+                 attend: str | None = None, motif: str | None = None,
+                 retire: bool = False) -> str:
+    """La ligne du marqueur a poser, ou ``ValueError`` (motif du refus).
+
+    Garde fail-closed, en miroir de la liste blanche de la lecture : une lane qui
+    n'est pas un siege de coordination ne produit aucune ligne. Un tampon qui
+    n'est pas un retrait porte un motif -- la raison du decalage est ce que le
+    marqueur existe pour garder, et le Project ne la gardait pas.
+
+    Un champ absent du nouveau marqueur efface celui de l'ancien (le dernier
+    marqueur gagnant) : ``cadence`` nulle s'ecrit donc absente -- ``cadence: 0``
+    ne se lit pas (test de la lecture).
+    """
+    lane = siege(lane)
+    if prochain and prochain != JAMAIS:
+        valide = _date(prochain)
+        if not valide:
+            raise ValueError(f"prochain illisible ({prochain}) : la date n'existe pas")
+        prochain = valide
+    if cadence is not None and cadence < 0:
+        raise ValueError(f"cadence negative ({cadence})")
+    condition, cites = _condition(attend) if attend else (None, [])
+    champs = [nom for nom, pose in (("prochain", prochain), ("cadence", cadence),
+                                    ("attend", condition)) if pose]
+    if retire and champs:
+        raise ValueError(f"`retire` ne s'accompagne d'aucun champ ({', '.join(champs)}) : "
+                         "le dernier marqueur gagnant, un champ pose l'emporterait sur le retrait")
+    phrase = _motif_pose(motif, condition=bool(condition))
+    if not retire and not champs:
+        raise ValueError("aucun champ (prochain, cadence, attend, retire)")
+    if not phrase and not retire:
+        raise ValueError("aucun motif : la raison du decalage est ce que le marqueur "
+                         "existe pour garder (--motif <une phrase>)")
+    parties = []
+    if prochain:
+        parties.append(f"prochain: {prochain}")
+    if cadence:
+        parties.append(f"cadence: {int(cadence)}")
+    if condition:
+        parties.append(f"attend: {condition}")
+    if retire:
+        parties.append("retire")
+    if phrase:
+        parties.append(f"motif: {phrase}")
+    ligne = f"[TAMPON] lane {lane} -- " + " ; ".join(parties)
+    _relire(ligne, lane, prochain=prochain, cadence=cadence, condition=condition,
+            cites=cites, phrase=phrase, retire=retire)
+    return ligne
+
+
+def poser_tampon(numero: int, ligne: str, *,
+                 poster: Callable[[list[str]], str] | None = None,
+                 relire: Callable[[list[str]], str] | None = None) -> dict:
+    """Poste ``ligne`` en commentaire de l'issue, puis relit le corps publie.
+
+    Forme sure de ``gh-posting-hygiene.md`` : ``gh issue comment N --body-file``,
+    jamais ``-f body=``. Le corps publie doit etre la ligne, mot pour mot, sinon
+    ``RuntimeError`` : un tampon pose et mal lu ne se decouvrirait qu'au tirage
+    suivant, par une issue qui resterait servie.
+    """
+    poster = poster or _gh
+    relire = relire or _gh
+    with tempfile.NamedTemporaryFile("w", encoding="utf-8", newline="\n", suffix=".md",
+                                     delete=False) as f:
+        f.write(ligne + "\n")
+        chemin = Path(f.name)
+    try:
+        sortie = poster(["issue", "comment", str(numero), "--repo", DEPOT,
+                         "--body-file", str(chemin)])
+    finally:
+        chemin.unlink(missing_ok=True)
+    m = _URL_COMMENTAIRE_RE.search(sortie or "")
+    if not m:
+        raise RuntimeError(f"commentaire de #{numero} introuvable dans la sortie de gh : "
+                           "le fil dit s'il a ete poste")
+    identifiant = int(m.group(1))
+    corps = relire(["api", f"repos/{DEPOT}/issues/comments/{identifiant}",
+                    "--jq", ".body"])
+    if (corps or "").strip() != ligne.strip():
+        raise RuntimeError(f"corps publie different de la ligne demandee sur #{numero} "
+                           f"(commentaire {identifiant}) : {len(corps or '')} caractere(s) "
+                           f"lus pour {len(ligne)} attendu(s)")
+    return {"numero": numero, "id": identifiant, "url": (sortie or "").strip()}
