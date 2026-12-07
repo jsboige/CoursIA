@@ -184,6 +184,12 @@ FIXTURES_DECLARED: tuple[str, ...] = (
     # documente le renvoi tel qu'il s'appelait alors -- elle reste telle
     # quelle (le renvoi pointe le README du dossier, pas le carnet).
     "scripts/notebook_tools/twin_pairs.d/search-02b-networkx.yaml",
+    # #31009 : les DEUX fichiers de test de cette vague citent l'ancien nom
+    # comme ENTREE du test -- `canonical_target("Audio-02-8-...ipynb")` doit
+    # rester l'ancien nom, sinon le test verifie la cible au lieu de la
+    # regle. Le reecrire invaliderait le test qui le couvre.
+    "scripts/notebook_tools/tests/test_rename_notebooks.py",
+    "scripts/tests/test_check_kernel_suffix_canon.py",
     # Citation d'incident dans une docstring (#15917, fonction
     # `_keys_lost_by_rename`) : le nom d'arrivee y est celui du renommage
     # d'alors -- le reecrire a une vague ulterieuse date l'incident d'un nom
@@ -825,6 +831,10 @@ _TEXT_SUFFIXES = frozenset({
     ".py", ".md", ".ipynb", ".yaml", ".yml", ".json", ".lean", ".cs", ".txt",
     ".csv", ".sh", ".ps1", ".html", ".htm", ".js", ".ts", ".tex", ".cff",
     ".bib", ".xml", ".svg", ".dot", ".cfg", ".toml", ".ini", ".rst", ".mermaid",
+    # #31009 : `.tsv` porte des CHEMINS de carnets (registre de refus pyodide,
+    # tables de translation) -- sans cette surface, un renommage laissait un
+    # renvoi vers un fichier qui n'existe plus, en silence.
+    ".tsv",
 })
 
 
