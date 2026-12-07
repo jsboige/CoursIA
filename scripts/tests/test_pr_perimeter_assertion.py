@@ -8,6 +8,13 @@ et la decision etaient entrelaces. La deuxieme moitie est desormais dans
 `scripts/ci/pr_perimeter_assertion.py` : des fonctions pures, sans reseau ni
 disque ni horloge ni journal, dont voici les witnesses.
 
+Tranche suivante : ce module de decision separe a son tour le LEXIQUE (le
+vocabulaire ferme du compte et les predicats qui lisent la prose seule) de la
+DECISION (ce qui regarde la liste effective des fichiers et compose le
+verdict). Le lexique vit dans `scripts/ci/pr_perimeter_assertion_lexique.py`,
+lui aussi pur -- les deux modules sont controles ici, sur leur ARBRE
+SYNTAXTIQUE.
+
 Les fixtures sont ENREGISTREES, pas inventees : les corps sont ceux du corpus
 mesure (le fondateur #11227, les formes #11985, #12103, #13610, #13791,
 #13946, #16085, #16162, #25091) et les listes de fichiers sont celles des PRs
@@ -20,8 +27,8 @@ Ce que ces tests prouvent :
     enumeration additive, repli « touche N », exclusivite nommee ou non,
     formulation non verifiable) sont celles d'avant l'extraction ;
   * l'ORGANE rend exactement ce que rend le module ;
-  * le module ne parle a PERSONNE : ni reseau, ni disque, ni horloge, ni
-    journal -- verifie sur son ARBRE SYNTAXTIQUE.
+  * les deux modules ne parlent a PERSONNE : ni reseau, ni disque, ni
+    horloge, ni journal -- verifie sur leur ARBRE SYNTAXTIQUE.
 
 Run: python -m pytest scripts/tests/test_pr_perimeter_assertion.py
 """
@@ -37,6 +44,7 @@ sys.path.insert(0, str(REPO_ROOT / "scripts" / "ci"))
 
 import check_pr_perimeter as cpp  # noqa: E402
 import pr_perimeter_assertion as ppa  # noqa: E402
+import pr_perimeter_assertion_lexique as ppl  # noqa: E402
 
 
 # --- fixtures ENREGISTREES --------------------------------------------------
@@ -344,54 +352,87 @@ def test_l_organe_accepte_les_memes_arguments_nommes():
 # --- la purete du module -----------------------------------------------------
 
 
-def _arbre_du_module():
-    source = (REPO_ROOT / "scripts" / "ci" / "pr_perimeter_assertion.py").read_text(
-        encoding="utf-8"
-    )
-    return ast.parse(source)
+# Les DEUX modules de la confrontation : la decision et son lexique. Le
+# controle de purete porte sur les deux -- un module pur qui ouvrirait un
+# fichier briserait la garantie du garde aussi surement qu'un verdict faux.
+MODULES_PURS = (
+    REPO_ROOT / "scripts" / "ci" / "pr_perimeter_assertion.py",
+    REPO_ROOT / "scripts" / "ci" / "pr_perimeter_assertion_lexique.py",
+)
+
+
+def _arbres_des_modules():
+    return [
+        ast.parse(chemin.read_text(encoding="utf-8")) for chemin in MODULES_PURS
+    ]
 
 
 def test_le_module_ne_parle_a_personne():
     """Ni reseau, ni disque, ni horloge, ni journal -- sur l'ARBRE SYNTAXTIQUE."""
-    arbre = _arbre_du_module()
     modules_interdits = {
         "time", "subprocess", "urllib", "requests", "socket", "datetime",
         "os", "sys", "shutil", "pathlib", "logging", "io", "tempfile",
     }
-    for noeud in ast.walk(arbre):
-        if isinstance(noeud, ast.Import):
-            for alias in noeud.names:
-                assert alias.name.split(".")[0] not in modules_interdits, (
-                    f"le module de decision n'importe pas {alias.name}"
-                )
-        elif isinstance(noeud, ast.ImportFrom):
-            racine = (noeud.module or "").split(".")[0]
-            assert racine not in modules_interdits, (
-                f"le module de decision n'importe pas {noeud.module}"
-            )
     appels_interdits = {
         "print", "sleep", "exit", "open", "read_text", "write_text",
         "read_bytes", "write_bytes", "system", "run", "Popen", "getLogger",
     }
-    for noeud in ast.walk(arbre):
-        if isinstance(noeud, ast.Call):
-            nom = ast.unparse(noeud.func)
-            assert nom not in appels_interdits, (
-                f"le module de decision n'appelle pas {nom}()"
-            )
+    for chemin, arbre in zip(MODULES_PURS, _arbres_des_modules()):
+        for noeud in ast.walk(arbre):
+            if isinstance(noeud, ast.Import):
+                for alias in noeud.names:
+                    assert alias.name.split(".")[0] not in modules_interdits, (
+                        f"{chemin.name} n'importe pas {alias.name}"
+                    )
+            elif isinstance(noeud, ast.ImportFrom):
+                racine = (noeud.module or "").split(".")[0]
+                assert racine not in modules_interdits, (
+                    f"{chemin.name} n'importe pas {noeud.module}"
+                )
+            elif isinstance(noeud, ast.Call):
+                nom = ast.unparse(noeud.func)
+                assert nom not in appels_interdits, (
+                    f"{chemin.name} n'appelle pas {nom}()"
+                )
 
 
 def test_le_module_ne_depend_pas_de_l_organe():
     """Le module ne se relit pas lui-meme : la fleche est a sens unique."""
-    for noeud in ast.walk(_arbre_du_module()):
+    for chemin, arbre in zip(MODULES_PURS, _arbres_des_modules()):
+        for noeud in ast.walk(arbre):
+            if isinstance(noeud, ast.Import):
+                for alias in noeud.names:
+                    assert "check_pr_perimeter" not in alias.name, (
+                        f"{chemin.name} ne doit pas importer l'organe"
+                    )
+            elif isinstance(noeud, ast.ImportFrom):
+                assert "check_pr_perimeter" not in (noeud.module or ""), (
+                    f"{chemin.name} ne doit pas importer l'organe"
+                )
+
+
+def test_le_lexique_ne_depend_pas_de_la_decision():
+    """La fleche reste a sens unique : le lexique ne connait pas la decision.
+
+    Le module lexical se suffit : il lit la prose et rend des predicats. Si
+    il importait le module de decision, les deux modules se reliraient et la
+    garantie « une seule definition, deux consommateurs » deviendrait une
+    boucle.
+    """
+    lexique = ast.parse(
+        (REPO_ROOT / "scripts" / "ci" / "pr_perimeter_assertion_lexique.py").read_text(
+            encoding="utf-8"
+        )
+    )
+    for noeud in ast.walk(lexique):
         if isinstance(noeud, ast.Import):
             for alias in noeud.names:
-                assert "check_pr_perimeter" not in alias.name, (
-                    "le module de decision ne doit pas importer l'organe"
+                assert "pr_perimeter_assertion" not in alias.name, (
+                    "le module lexical ne doit pas importer le module de decision"
                 )
         elif isinstance(noeud, ast.ImportFrom):
-            assert "check_pr_perimeter" not in (noeud.module or ""), (
-                "le module de decision ne doit pas importer l'organe"
+            assert "pr_perimeter_assertion" not in (noeud.module or ""), (
+                "le module lexical ne doit pas importer le module de decision"
             )
 
 
@@ -407,6 +448,52 @@ def test_le_module_n_expose_que_la_decision():
     assert len(publique) == 1, (
         f"le module n'expose qu'une decision, pas une API : {publique}"
     )
+
+
+# --- la decoupe : le lexique LIT, la decision COMPOSE -----------------------
+
+
+def test_le_vocabulaire_a_une_seule_source():
+    """Une seule definition, deux consommateurs : jamais deux copies.
+
+    Le module de decision re-exporte le vocabulaire du lexique, et l'organe
+    le relit depuis le module de decision. Si les trois divergeaient, le
+    compte revendique et le compte extrait ne seraient plus d'accord.
+    """
+    assert ppa.COUNT_CLAIM is ppl.COUNT_CLAIM
+    assert cpp.COUNT_CLAIM is ppl.COUNT_CLAIM
+    assert cpp.WORD_FORM_TRIGGERS is ppl.WORD_FORM_TRIGGERS
+    assert cpp.COMPARISON_PREFIX is ppl.COMPARISON_PREFIX
+
+
+def test_les_predicats_de_lecture_vivent_dans_le_lexique():
+    """La frontiere de la decoupe : ce qui LIT la prose, c'est le lexique."""
+    for nom in (
+        "_count_in_citation",
+        "_count_is_range_enum",
+        "_count_is_out_of_scope_annotation",
+        "_count_is_negated",
+        "_count_is_other_pr",
+        "_count_has_incidental_qualifier",
+        "_count_is_exempt",
+        "_count_is_provenance_sha",
+    ):
+        assert hasattr(ppl, nom), f"{nom} doit vivre dans le lexique"
+        assert getattr(ppa, nom) is getattr(ppl, nom)
+    # la confrontation, elle, reste dans le module de decision
+    assert hasattr(ppa, "evaluate_assertion")
+    assert not hasattr(ppl, "evaluate_assertion")
+
+
+def test_le_lexique_ne_rend_aucun_verdict():
+    """Le lexique rend des predicats, pas une decision : son API reste vide."""
+    publique = [
+        nom
+        for nom in dir(ppl)
+        if not nom.startswith("_") and callable(getattr(ppl, nom))
+        and getattr(getattr(ppl, nom), "__module__", "") == ppl.__name__
+    ]
+    assert publique == [], f"le lexique n'expose aucune decision : {publique}"
 
 
 if __name__ == "__main__":  # pragma: no cover

@@ -358,12 +358,21 @@ WORKFLOW_COVERAGE: dict[str, list[str]] = {
     # #26242 étape 2 : `test_recipe_budget_curve.py` (5 tests, plancher
     # 211 -> 216) rejoint la même jambe dans la PR qui l'ajoute ; sa cible
     # est donc déclarée ici le jour même, pas différée.
+    # #30417 (déménagement) : `test_recipe_kernel.py` et `test_recipe_search.py`
+    # (40 + 24 tests, plancher 216 -> 284) quittent `Search/Part4-Metaheuristics`
+    # pour `Sudoku/tests/`, leurs modules rejoignant `Sudoku/scripts/` : leur
+    # objet et leurs oracles sont propres au Sudoku, et rien de la série
+    # Search ne les importait. Joués jusqu'ici par `search-mgs-tsp-tests.yml`
+    # (cible-dossier, sans entrée ici), ils rejoignent la jambe sudoku et y
+    # sont déclarés dans la PR qui les déplace.
     ".github/workflows/sudoku-tests.yml": [
         "MyIA.AI.Notebooks/Sudoku/tests/test_dlx_certificates.py",
         "MyIA.AI.Notebooks/Sudoku/tests/test_inference_trace.py",
         "MyIA.AI.Notebooks/Sudoku/tests/test_path_profile.py",
         "MyIA.AI.Notebooks/Sudoku/tests/test_rule_class_coverage.py",
         "MyIA.AI.Notebooks/Sudoku/tests/test_recipe_budget_curve.py",
+        "MyIA.AI.Notebooks/Sudoku/tests/test_recipe_kernel.py",
+        "MyIA.AI.Notebooks/Sudoku/tests/test_recipe_search.py",
     ],
     # geometry-tests.yml : dir entier (issue #23359) — 13 tests Z3/sympy du
     # pont réel real_geometry_bridge.py
