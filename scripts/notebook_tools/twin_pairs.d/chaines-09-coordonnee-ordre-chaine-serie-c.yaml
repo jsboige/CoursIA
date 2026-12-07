@@ -1,7 +1,7 @@
 - name: "Chaines-09-Coordonnee-Ordre-Chaine-Serie C#"
-  family: Physique/Chaines
-  python: MyIA.AI.Notebooks/Physique/Chaines/Chaines-09-Coordonnee-Ordre-Chaine-Serie-Python.ipynb
-  csharp: MyIA.AI.Notebooks/Physique/Chaines/Chaines-09-Coordonnee-Ordre-Chaine-Serie-CSharp.ipynb
+  family: SciencesCalcul/Physique/Chaines
+  python: MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-09-Coordonnee-Ordre-Chaine-Serie-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-09-Coordonnee-Ordre-Chaine-Serie-CSharp.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Solver-free by design des deux cotes : l'arithmetique exacte de la serie est faite a la main — Python en fractions.Fraction (stdlib), C# en rationnel exact local (RationnelC13/Rat15 sur System.Numerics.BigInteger, 0 package externe). Aucun moteur externe canonique nommable d'un cote comme de l'autre, comme Chaines-05/-06/-08 qui font la meme arithmetique exacte."
