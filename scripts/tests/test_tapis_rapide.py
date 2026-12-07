@@ -841,6 +841,14 @@ def test_tapis_rapide_ne_lance_aucun_processus():
 # sont supprimes, et leurs tests avec eux. Le vocabulaire des motifs
 # d'echec d'outil est conserve dans docs/reference/tapis-rapide.md.
 
+# 07/12 (#30978) : tapis_dernier_grain.py passe de 260 a 278 lignes (+18 : la
+# lecture SANS LANE compte desormais comme une visite -- la constante
+# `LANE_SANS_LANE`, la boucle de `compter_grains` qui range ces lectures sous
+# cette pseudo-lane, et la phrase de docstring qui le dit ; la doctrine des
+# grains est INCHANGEE, un marqueur de grain sans lane reste ecarte, et
+# `tapis_compte.compter` comptait deja ces lectures). Rien a extraire : le
+# comportement tient dans le compteur, et l'extraire le disperserait entre
+# deux modules pour gagner huit lignes.
 @pytest.mark.parametrize(("nom", "plafond"), [("gh_bulk.py", 260), ("tapis_rapide.py", 495),
                                               ("tapis_marqueurs.py", 130),
                                               ("tapis_hors_flotte.py", 60),
@@ -879,7 +887,7 @@ def test_tapis_rapide_ne_lance_aucun_processus():
                                               ("tapis_perimetre.py", 110),
                                               ("tapis_preuve.py", 110),
                                               ("tapis_public.py", 40),
-                                              ("tapis_dernier_grain.py", 260),
+                                              ("tapis_dernier_grain.py", 278),
                                               ("tapis_citations.py", 40),
                                               ("belt_equite.py", 110),
                                               ("tapis_tete.py", 30),

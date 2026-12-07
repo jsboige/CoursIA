@@ -75,6 +75,42 @@ def test_un_marqueur_sans_lane_nomee_n_est_un_grain_de_personne():
     assert etat.dernier_grain is None
 
 
+def test_une_lecture_sans_lane_compte_comme_une_visite():
+    """#30978 : la doctrine « un marqueur sans lane n'est pas un grain » vise
+    les **grains**, pas les **visites**. Une lecture `[INFO] Visite` sans lane
+    est une lecture de l'issue : elle compte comme visite et elle rajeunit la
+    derniere visite.
+
+    Controle negatif : un marqueur de **grain** sans lane (`CLAIMED`) reste
+    ecarte du compte des visites -- et l'etat de grain, lui, ne change pas.
+    """
+    lecture = _evt("VISITE-INFO", None, NOW - timedelta(hours=2))
+    derniere, total, visites = tdg.compter_grains([lecture], NOW - timedelta(days=7))
+    assert (visites, total) == (1, 1), "une lecture sans lane est une visite"
+    assert derniere is not None, "elle rajeunit la derniere visite"
+
+    grain = _evt("CLAIMED", None, NOW - timedelta(hours=2))
+    derniere_g, total_g, visites_g = tdg.compter_grains([grain], NOW - timedelta(days=7))
+    assert (visites_g, total_g) == (0, 0), "un grain sans lane n'est pas une visite"
+    assert derniere_g is None
+    etat = tdg.depuis_evenements([grain], [], numero=7)
+    assert etat.etat != tdg.GRAIN, "la doctrine des grains est preservee"
+
+
+def test_deux_lectures_sans_lane_proches_font_une_seance():
+    """Les lectures sans lane obeissent a la meme regle de seance que les
+    autres : deux lectures a moins de `SEANCE_H` heures n'en font qu'une."""
+    proches = [_evt("VISITE-INFO", None, NOW - timedelta(hours=2)),
+               _evt("VISITE-INFO", None, NOW - timedelta(hours=3))]
+    _d, total, visites = tdg.compter_grains(proches, NOW - timedelta(days=7))
+    assert (visites, total) == (1, 1), "deux lectures proches : une seance"
+
+    eloignees = [_evt("VISITE-INFO", None, NOW - timedelta(hours=2)),
+                  _evt("VISITE-INFO", None, NOW - timedelta(hours=2 + tdg.SEANCE_H + 1))]
+    _d, total, visites = tdg.compter_grains(eloignees, NOW - timedelta(days=7))
+    assert (visites, total) == (2, 2), "deux lectures eloignees : deux seances"
+
+
 def test_un_released_n_est_pas_un_grain():
     """`[RELEASED]` rend la main : ce n'est pas une prise en charge."""
     evts = [_evt("RELEASED", "myia-po-2027:CoursIA-2", NOW - timedelta(days=1))]
