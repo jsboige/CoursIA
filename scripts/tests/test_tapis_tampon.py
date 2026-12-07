@@ -16,6 +16,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from coordination import tapis_simple as ts
 from coordination import tapis_tampon as tt
 
+#: L'identite de ``tapis_pose`` que ``tapis_simple`` tient vraiment. Un import
+#: ``from coordination import tapis_pose`` fabriquerait une seconde copie du
+#: module (les deux chemins sont sur ``sys.path``) : un remplacement pose sur
+#: elle ne vaudrait pas pour la commande.
+tp = ts.tapis_pose
+
 pytestmark = pytest.mark.usefixtures("forbid_shell_escape")
 
 SIEGE = "myia-ai-01:CoursIA"
@@ -410,3 +416,326 @@ def test_tirer_sans_tampon_ne_rapporte_rien(monkeypatch, tmp_path, capsys):
     out = capsys.readouterr().out
     assert "decisions : aucun Project configure ; PR ouvertes : 0 lues." in out
     assert "Tampon #" not in out and "[TAMPON]" not in out
+
+
+# --- la pose : la ligne et son aller-retour par le parseur ----------------------
+
+
+def test_forme_tampon_est_celle_du_doc_et_se_relit():
+    ligne = tt.forme_tampon(SIEGE, prochain="2026-12-19", cadence=14, motif="epic lent")
+    assert ligne == f"[TAMPON] lane {SIEGE} -- prochain: 2026-12-19 ; cadence: 14 ; motif: epic lent"
+    d, journal = dec(com(0, ligne))
+    assert d["prochain"] == "2026-12-19" and d["cadence"] == 14 and d["motif"] == "epic lent"
+    assert [j["verdict"] for j in journal] == ["lu"]
+
+
+def test_les_trois_sieges_produisent_chacun_une_ligne_lue_comme_sienne():
+    for siege in sorted(tt.LANES_AUTORISEES):
+        ligne = tt.forme_tampon(siege, prochain="2026-12-19", motif="revue")
+        d, journal = dec(com(0, ligne))
+        assert d["lane"] == siege and [j["verdict"] for j in journal] == ["lu"], siege
+
+
+def test_cadence_nulle_s_ecrit_absente():
+    """Un champ absent du nouveau marqueur efface celui de l'ancien : `cadence: 0`
+    du Project s'ecrit ici par l'absence."""
+    ligne = tt.forme_tampon(SIEGE, prochain="2026-12-19", cadence=0, motif="sans periodicite")
+    assert "cadence:" not in ligne
+    d, _ = dec(tampon("prochain: 2026-12-07 ; cadence: 21", minute=0), com(5, ligne))
+    assert d["prochain"] == "2026-12-19" and "cadence" not in d
+
+
+def test_un_retrait_ne_porte_aucun_champ():
+    ligne = tt.forme_tampon(SIEGE, retire=True)
+    assert ligne == f"[TAMPON] lane {SIEGE} -- retire"
+    d, journal = dec(com(0, ligne))
+    assert d is None and [j["verdict"] for j in journal] == ["retire"]
+
+
+def test_un_retrait_avec_motif_reste_un_retrait():
+    ligne = tt.forme_tampon(SIEGE, retire=True, motif="retour en queue")
+    assert ligne.endswith("-- retire ; motif: retour en queue")
+    d, journal = dec(com(0, ligne))
+    assert d is None and [j["verdict"] for j in journal] == ["retire"]
+
+
+def test_la_sentinelle_jamais_se_relit_comme_l_echeance_du_tapis():
+    ligne = tt.forme_tampon(SIEGE, prochain=tt.JAMAIS, motif="attend sa fermeture")
+    d, _ = dec(com(0, ligne))
+    assert d["prochain"] == tt.JAMAIS == ts.JAMAIS
+
+
+def test_attend_une_issue_se_relit_et_se_leve_a_sa_fermeture():
+    ligne = tt.forme_tampon(SIEGE, attend="28765", motif="arbitrage en cours")
+    assert ligne == f"[TAMPON] lane {SIEGE} -- attend: #28765 ; motif: arbitrage en cours"
+    d, journal = dec(com(0, ligne))
+    assert d["prochain"] == tt.JAMAIS and "fail-closed" in journal[0]["motif"]
+    d_levee, journal_levee = dec(com(0, ligne), ouverts=set())
+    assert d_levee is None and "levee" in journal_levee[0]["motif"]
+
+
+def test_attend_une_question_user_reste_sans_levier():
+    ligne = tt.forme_tampon(SIEGE, attend="Q-142", motif="arbitrage du mainteneur")
+    d, journal = dec(com(0, ligne), ouverts=set())
+    assert d["prochain"] == tt.JAMAIS and "sans numero" in journal[0]["motif"]
+
+
+# --- la pose : les refus, avant tout poste ---------------------------------------
+
+
+@pytest.mark.parametrize("lane", [WORKER, "myia-po-2026:CoursIA-2", "", "  "])
+def test_une_lane_hors_des_trois_sieges_ne_produit_aucune_ligne(lane):
+    with pytest.raises(ValueError, match="aucune lane|non autorisee"):
+        tt.forme_tampon(lane, prochain="2026-12-19", motif="epic lent")
+
+
+def test_un_tampon_sans_motif_est_refuse():
+    """La raison du decalage est ce que le marqueur existe pour garder."""
+    with pytest.raises(ValueError, match="motif"):
+        tt.forme_tampon(SIEGE, prochain="2026-12-19")
+
+
+@pytest.mark.parametrize("motif", ["on attend: #12", "prochain: 2027-01-01", "cadence: 14",
+                                   "revue ; suite"])
+def test_un_motif_qui_porterait_un_champ_est_refuse(motif):
+    with pytest.raises(ValueError, match="motif refuse"):
+        tt.forme_tampon(SIEGE, prochain="2026-12-19", motif=motif)
+
+
+def test_avec_attend_le_motif_ne_cite_pas_d_issue():
+    """La lecture prend tous les `#N` qui suivent `attend:` : un numero du motif
+    deviendrait une condition de la retenue."""
+    with pytest.raises(ValueError, match="condition"):
+        tt.forme_tampon(SIEGE, attend="#28765", motif="arbitrage de #12")
+
+
+def test_un_motif_multiligne_est_ecrit_comme_la_lecture_le_rendra():
+    ligne = tt.forme_tampon(SIEGE, prochain="2026-12-19", motif="epic\nlent. ")
+    assert ligne.endswith("motif: epic lent")
+
+
+@pytest.mark.parametrize("champ", [{"prochain": "2026-12-19"}, {"cadence": 14}, {"attend": "#12"}])
+def test_un_retrait_avec_un_champ_est_refuse(champ):
+    with pytest.raises(ValueError, match="retire"):
+        tt.forme_tampon(SIEGE, retire=True, **champ)
+
+
+def test_aucun_champ_est_refuse():
+    with pytest.raises(ValueError, match="aucun champ"):
+        tt.forme_tampon(SIEGE, motif="on verra")
+
+
+@pytest.mark.parametrize("champ", [{"prochain": "2026-13-45"}, {"prochain": "la semaine prochaine"},
+                                   {"cadence": -1}, {"attend": "#12 ou #13"}])
+def test_une_valeur_illisible_est_refusee_avant_d_etre_postee(champ):
+    with pytest.raises(ValueError, match="n'existe pas|negative|attend illisible"):
+        tt.forme_tampon(SIEGE, motif="epic", **champ)
+
+
+# --- la pose : `gh issue comment --body-file`, puis relecture -------------------
+
+
+_LIGNE = "[TAMPON] lane myia-ai-01:CoursIA -- prochain: 2026-12-19 ; motif: epic lent"
+
+
+def test_poser_tampon_poste_par_body_file_puis_relit_le_corps():
+    appels: dict = {}
+
+    def poster(argv: list[str]) -> str:
+        appels["poster"] = argv
+        appels["corps"] = Path(argv[-1]).read_text(encoding="utf-8")
+        return "https://github.com/jsboige/CoursIA/issues/7#issuecomment-123\n"
+
+    def relire(argv: list[str]) -> str:
+        appels["relire"] = argv
+        return _LIGNE + "\n"
+
+    r = tt.poser_tampon(7, _LIGNE, poster=poster, relire=relire)
+    assert r == {"numero": 7, "id": 123,
+                 "url": "https://github.com/jsboige/CoursIA/issues/7#issuecomment-123"}
+    assert appels["poster"] == ["issue", "comment", "7", "--repo", "jsboige/CoursIA",
+                                "--body-file", appels["poster"][-1]]
+    assert "-f" not in appels["poster"] and "body=" not in " ".join(appels["poster"])
+    assert appels["corps"] == _LIGNE + "\n"
+    assert appels["relire"] == ["api", "repos/jsboige/CoursIA/issues/comments/123",
+                                "--jq", ".body"]
+    assert not Path(appels["poster"][-1]).exists()  # le fichier temporaire est retire
+
+
+def test_poser_tampon_refuse_un_corps_publie_different():
+    with pytest.raises(RuntimeError, match="different"):
+        tt.poser_tampon(7, _LIGNE, poster=lambda a: "https://x/issues/7#issuecomment-1",
+                        relire=lambda a: "@/tmp/x.md")
+
+
+def test_poser_tampon_signale_une_sortie_sans_identifiant():
+    relus: list = []
+    with pytest.raises(RuntimeError, match="introuvable"):
+        tt.poser_tampon(7, _LIGNE, poster=lambda a: "", relire=lambda a: relus.append(a) or "")
+    assert relus == []  # sans identifiant, aucun corps n'est relu : le fil tranche
+
+
+# --- la pose : la commande `planifier --tampon` ----------------------------------
+
+
+def _tampon_sans_reseau(monkeypatch, poses: list) -> None:
+    """`poser_tampon` est remplacee dans le module que la commande tient vraiment."""
+    def poser(numero: int, ligne: str) -> dict:
+        poses.append((numero, ligne))
+        return {"numero": numero, "id": 100 + numero, "url": "url"}
+
+    monkeypatch.setattr(ts.tapis_tampon, "poser_tampon", poser)
+
+
+def test_planifier_tampon_seche_par_defaut(monkeypatch, capsys):
+    poses: list = []
+    _tampon_sans_reseau(monkeypatch, poses)
+    rc = ts.main(["planifier", "7", "8", "--tampon", "--lane", SIEGE, "--dans", "14",
+                  "--motif", "epic lent"])
+    sortie = capsys.readouterr()
+    assert rc == 0 and poses == []
+    date = ts.plus_jours(ts.maintenant_iso(), 14)[:10]
+    ligne = f"[TAMPON] lane {SIEGE} -- prochain: {date} ; motif: epic lent"
+    assert sortie.out == f"#7 : {ligne}\n#8 : {ligne}\n"
+    assert "sechage : 2 marqueur(s) a poser" in sortie.err
+
+
+def test_planifier_tampon_pose_une_ligne_par_issue(monkeypatch, capsys):
+    poses: list = []
+    _tampon_sans_reseau(monkeypatch, poses)
+    rc = ts.main(["planifier", "7", "8", "--tampon", "--lane", SIEGE, "--le", "2026-12-19",
+                  "--cadence", "14", "--motif", "epic lent", "--poser"])
+    ligne = f"[TAMPON] lane {SIEGE} -- prochain: 2026-12-19 ; cadence: 14 ; motif: epic lent"
+    assert rc == 0 and poses == [(7, ligne), (8, ligne)]
+    assert "tampon pose (commentaire 107)" in capsys.readouterr().out
+
+
+def test_planifier_tampon_refuse_une_lane_worker_et_ne_poste_rien(monkeypatch, capsys):
+    poses: list = []
+    _tampon_sans_reseau(monkeypatch, poses)
+    rc = ts.main(["planifier", "7", "--tampon", "--lane", WORKER, "--dans", "14",
+                  "--motif", "epic lent", "--poser"])
+    assert rc == 2 and poses == []
+    assert "non autorisee" in capsys.readouterr().err
+
+
+def test_planifier_tampon_sans_lane_est_refuse(monkeypatch, capsys):
+    poses: list = []
+    _tampon_sans_reseau(monkeypatch, poses)
+    rc = ts.main(["planifier", "7", "--tampon", "--dans", "14", "--motif", "epic lent", "--poser"])
+    assert rc == 2 and poses == [] and "aucune lane" in capsys.readouterr().err
+
+
+def test_planifier_tampon_sans_motif_est_refuse(monkeypatch, capsys):
+    poses: list = []
+    _tampon_sans_reseau(monkeypatch, poses)
+    rc = ts.main(["planifier", "7", "--tampon", "--lane", SIEGE, "--dans", "14", "--poser"])
+    assert rc == 2 and poses == [] and "motif" in capsys.readouterr().err
+
+
+def test_planifier_tampon_garde_les_sept_jours_du_chemin_d_ecriture(monkeypatch, capsys):
+    poses: list = []
+    _tampon_sans_reseau(monkeypatch, poses)
+    argv = ["planifier", "7", "--tampon", "--lane", SIEGE, "--dans", "2", "--motif", "cas chaud"]
+    assert ts.main([*argv, "--poser"]) == 2 and poses == []
+    assert "moins de 7 j" in capsys.readouterr().err
+    assert ts.main([*argv, "--consolidation", "--poser"]) == 0 and len(poses) == 1
+
+
+def test_planifier_tampon_queue_est_un_retrait(monkeypatch, capsys):
+    poses: list = []
+    _tampon_sans_reseau(monkeypatch, poses)
+    rc = ts.main(["planifier", "7", "--tampon", "--lane", SIEGE, "--queue"])
+    assert rc == 0
+    assert f"#7 : [TAMPON] lane {SIEGE} -- retire" in capsys.readouterr().out
+
+
+def test_planifier_tampon_queue_avec_une_cadence_est_refuse(monkeypatch, capsys):
+    poses: list = []
+    _tampon_sans_reseau(monkeypatch, poses)
+    rc = ts.main(["planifier", "7", "--tampon", "--lane", SIEGE, "--queue", "--cadence", "7",
+                  "--poser"])
+    assert rc == 2 and poses == [] and "retire" in capsys.readouterr().err
+
+
+def test_planifier_tampon_jamais_est_la_sentinelle(monkeypatch, capsys):
+    poses: list = []
+    _tampon_sans_reseau(monkeypatch, poses)
+    rc = ts.main(["planifier", "7", "--tampon", "--lane", SIEGE, "--jamais", "--motif", "fini"])
+    assert rc == 0 and f"prochain: {ts.JAMAIS}" in capsys.readouterr().out
+
+
+def test_planifier_tampon_refuse_restants(monkeypatch, capsys):
+    poses: list = []
+    _tampon_sans_reseau(monkeypatch, poses)
+    rc = ts.main(["planifier", "7", "--tampon", "--lane", SIEGE, "--dans", "14",
+                  "--motif", "epic", "--restants", "3", "--poser"])
+    assert rc == 2 and poses == [] and "Project" in capsys.readouterr().err
+
+
+def test_planifier_tampon_attend_une_issue(monkeypatch, capsys):
+    poses: list = []
+    _tampon_sans_reseau(monkeypatch, poses)
+    rc = ts.main(["planifier", "7", "--tampon", "--lane", SIEGE, "--attend", "#28765",
+                  "--motif", "arbitrage en cours", "--poser"])
+    assert rc == 0
+    assert poses == [(7, f"[TAMPON] lane {SIEGE} -- attend: #28765 ; motif: arbitrage en cours")]
+
+
+def test_une_pose_qui_echoue_est_dite_et_arrete(monkeypatch, capsys):
+    def poser(numero: int, ligne: str) -> dict:
+        raise RuntimeError("corps publie different")
+
+    monkeypatch.setattr(ts.tapis_tampon, "poser_tampon", poser)
+    rc = ts.main(["planifier", "7", "--tampon", "--lane", SIEGE, "--dans", "14",
+                  "--motif", "epic lent", "--poser"])
+    assert rc == 1 and "NON pose" in capsys.readouterr().err
+
+
+def test_les_options_du_tampon_sans_tampon_sont_refusees(monkeypatch, capsys):
+    """Un `--motif` employe sur la voie du Project serait perdu sans un mot."""
+    poses: list = []
+    _tampon_sans_reseau(monkeypatch, poses)
+    for argv in (["--dans", "14", "--lane", SIEGE], ["--dans", "14", "--motif", "x"],
+                 ["--dans", "14", "--poser"], ["--attend", "#1"]):
+        assert ts.main(["planifier", "7", *argv]) == 2, argv
+    assert "s'emploie avec --tampon" in capsys.readouterr().err and poses == []
+
+
+def test_la_voie_du_projet_est_inchangee(monkeypatch, capsys):
+    """Sans `--tampon`, ni les arguments ni la sortie ne changent, et aucun marqueur
+    n'est poste : c'est le `planifier` d'avant. L'ecriture vit dans `tapis_pose`."""
+    ecritures: list = []
+    poses: list = []
+    _tampon_sans_reseau(monkeypatch, poses)
+    monkeypatch.setattr(ts, "projet_cible", lambda: ("jsboige", 73))
+    monkeypatch.setattr(tp, "planifier_gh", lambda *a: ecritures.append(a))
+    assert ts.main(["planifier", "7", "--dans", "14", "--cadence", "21", "--restants", "3"]) == 0
+    assert len(ecritures) == 1 and ecritures[0][3] == [7] and ecritures[0][6] == 21
+    assert "1 decision(s) posee(s) dans jsboige/73." in capsys.readouterr().out and poses == []
+
+
+def test_la_pose_vit_dans_son_module_et_le_lecteur_ne_la_porte_plus(monkeypatch):
+    """Le cliquet de taille (#26364) : l'ecriture a quitte le lecteur.
+
+    Un retour de `planifier_gh` ou d'un corps de commande dans `tapis_simple` le
+    repasserait au-dessus du plafond des 800 lignes -- le rouge que la scission
+    repare. La pose recoit le lecteur qu'elle remplace : c'est bien l'identite
+    chargee par le test qui recoit ses appels.
+    """
+    for nom in ("planifier_gh", "creer_projet_gh", "_planifier_tampon", "_date_decision",
+                "_M_DATE"):
+        assert not hasattr(ts, nom), nom
+    for nom in ("planifier_gh", "planifier_tampon", "planifier_projet", "creer_projet"):
+        assert getattr(tp, nom).__module__ == tp.__name__, nom
+    appels: list = []
+
+    def planifier(base, proprio, numero, issues, *suite) -> None:
+        appels.append((base, proprio, numero, issues))
+
+    poses: list = []
+    _tampon_sans_reseau(monkeypatch, poses)
+    monkeypatch.setattr(ts, "projet_cible", lambda: ("jsboige", 73))
+    monkeypatch.setattr(tp, "planifier_gh", planifier)
+    assert ts.main(["planifier", "7", "--le", "2026-12-19"]) == 0
+    assert appels == [(ts, "jsboige", 73, [7])]
