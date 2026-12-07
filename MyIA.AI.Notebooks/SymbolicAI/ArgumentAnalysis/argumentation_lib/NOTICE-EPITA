@@ -16,7 +16,7 @@ CoursIA copy
 |---------------------------------------|----------------------------|-----------------|
 | `_shared_state.py` (1502 lines) **partial**  | `argumentation_analysis/core/shared_state.py` | bfff7542 (2026-09-29, re-vendor audit #18478) |
 | `_bipolar_insight.py` (227 lines) | `argumentation_analysis/agents/core/logic/bipolar_insight.py` | 9f1ecd05a (2026-12-01, tronc EPITA lot 2 #16457) -- VERBATIM, aucune modification ; corps SHA1 `663bed136f5ad21ddd5e88ad7e5accbe8e6653ff` |
-| `_state_manager_plugin.py` (854 lines) **partial + NOT-VERBATIM** | `argumentation_analysis/core/state_manager_plugin.py` | a8025f60 (2026-07-02 ; le pin precedent `9834462` ne resout pas -- API 422, mesure du 2026-12-07, section « Re-vendor #31047 ») |
+| `_state_manager_plugin.py` (880 lines) **partial + NOT-VERBATIM** | `argumentation_analysis/core/state_manager_plugin.py` | a8025f60 (2026-07-02 ; le pin precedent `9834462` ne resout pas -- API 422, mesure du 2026-12-07, section « Re-vendor #31047 ») |
 | `_taxonomy_sophism_detector.py` (442 lines) | `argumentation_analysis/agents/core/informal/taxonomy_sophism_detector.py` | a8025f60 (2026-07-02) |
 | `_informal_definitions.py` (1026 lines, dont 7 propres a CoursIA) | `argumentation_analysis/agents/core/informal/informal_definitions.py` | **9805fc4d** (2026-12-07, re-vendor #31047 -- supersede a8025f60) |
 | `_tweety_bridge.py` (606 lines) | `argumentation_analysis/agents/core/logic/tweety_bridge.py` | **9805fc4d** (2026-12-07, re-vendor #31047 -- supersede a8025f60) |
@@ -295,7 +295,7 @@ below are the **known missing surface**, which downstream consumers should treat
 | CoursIA file              | Missing surface (upstream symbols absent in CoursIA) |
 |---------------------------|-----------------------------------------------------|
 | `_shared_state.py` (1502 lines vs 1811 upstream at bfff7542, delta -357 +48 CoursIA-only: 20-line header + `quality_fraction` inline, see drift note) | `DesignationRecord`, `record_designation`, `_designation_fingerprint`, `_designation_delta_summary`, `backfill_last_designation_for`, `record_cap_breach`, `record_designation_unresolved`, `record_unresolved_designation`, `set_source_metadata`, `add_structured_arg_status` (the designation machinery + structured-arg surface) |
-| `_state_manager_plugin.py` (840 lines; upstream SHA 9834462) | `record_designation` (the trace-writing companion of `designate_next_agent`, which DID cross). The pair is a contract: designating without recording the motivation is observable at runtime. |
+| `_state_manager_plugin.py` (880 lines; upstream SHA a8025f60) | `record_designation` (the trace-writing companion of `designate_next_agent`, which DID cross). The pair is a contract: designating without recording the motivation is observable at runtime. |
 
 The two files are still **safe to import** for the symbols they do vendore
 (`RhetoricalAnalysisState`, `ArgumentProfile`, all `designate_*` /
