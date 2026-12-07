@@ -283,13 +283,34 @@ def test_support_jellyfish_compte_la_valeur_sur_les_colonnes_de_base() -> None:
                    _state(cells)) == 8
 
 
+def test_support_skyscraper_compte_les_deux_toits() -> None:
+    # Les premisses nomment les deux toits, pas les ancres : le compte vaut 2.
+    st = _state({(0, 4): {5}, (4, 7): {5}, (0, 1): {5}, (4, 1): {5}})
+    assert support("skyscraper",
+                   "valeur 5 : lignes 0,4 ancrees en colonne 1, "
+                   "toits (0,4) et (4,7)", st) == 2
+
+
+def test_support_finned_x_wing_compte_la_valeur_sur_les_lignes_de_base() -> None:
+    # Lot 10 (#27533) : les premisses nomment bases, couvertures et bloc de
+    # l'aileron ; le compte porte sur les cases de la BASE, comme pour les
+    # poissons ordinaires -- l'aileron (2,0) n'y entre pas.
+    cells = {(1, 0): {9}, (1, 7): {9}, (7, 0): {9}, (7, 7): {9},
+             (2, 0): {9}, (2, 1): {9}}
+    assert support("finned_x_wing",
+                   "valeur 9 : lignes 1,7 en couvertures 0,7, "
+                   "aileron(s) dans le bloc (0,0)",
+                   _state(cells)) == 4
+
+
 def test_support_d_une_regle_inconnue_vaut_none() -> None:
     st = _state({(2, 1): {7}})
-    assert support("finned_swordfish",
+    assert support("regle_hors_catalogue",
                    "valeur 7 : lignes (2, 6, 8) couvrent les colonnes [1, 4, 8]",
                    st) is None
-    # Les ailes sont des regles connues depuis le lot 4 : le temoin est un nom
-    # qui ne designera jamais une technique, pour ne plus devoir bouger.
+    # Temoin choisi pour ne designer aucune technique (ni passee, ni a venir) :
+    # le nom d'un poisson reel aileron compris ne conviendrait plus depuis le
+    # lot 10, ou ``finned_swordfish`` est une regle de l'organe.
     assert support("regle_hors_catalogue", "(0,0), (0,1), (1,1)", st) is None
 
 
@@ -319,10 +340,11 @@ def test_support_d_un_recomptage_nul_vaut_none() -> None:
 
 
 def test_support_est_reconnu_pour_tout_pas_des_traces_reelles() -> None:
-    """Aucun pas d'une regle connue ne rend ``support`` non defini.
+    """Aucun pas d'une regle vue dans les traces ne rend ``support`` non defini.
 
-    Sur les six corpus du pilote, deux regles ne tirent pas : leur support est
-    controle sur des premisses sculptees dans un test distinct.
+    Sur les six corpus du pilote, quatre regles ne tirent pas dans l'ordre par
+    defaut : leur support est controle sur des premisses sculptees dans un test
+    distinct.
 
     * ``avoidable_rectangle`` : aucun rectangle avec coin indice dans le
       pilote (mesure du lot 6).
@@ -337,6 +359,13 @@ def test_support_est_reconnu_pour_tout_pas_des_traces_reelles() -> None:
       pilote (mesure : jellyfish 2 -> 0 pas, x_wing 8 -> 11, grilles resolues
       inchangees a 131). Son support est controle sur des premisses sculptees
       dans un test distinct, comme pour les deux regles precedentes.
+    * ``skyscraper`` : depuis le lot 10 (#27533), les fish a ailerons le
+      precedent dans ``RULE_ORDER`` et reprennent ses eliminations -- mesure
+      du 07/12 sur les 186 grilles distinctes du pilote : skyscraper 37 -> 0
+      pas, two-string kite 29 -> 5, x_chain 14 -> 3, et les grilles resolues
+      passent de 131 a 133. Ses premisses citent ses deux toits : le compte
+      est verifie sur des premisses sculptees, comme pour les trois regles
+      precedentes.
 
     Toutes les autres regles doivent apparaitre dans les traces -- dont
     ``w_wing``, qui tire cinq pas sur le Top95.
@@ -349,7 +378,7 @@ def test_support_est_reconnu_pour_tout_pas_des_traces_reelles() -> None:
                 assert support(pas.rule, pas.step.premises, pas.before) is not None
                 assert support(pas.rule, pas.step.premises, pas.before) >= 1
     assert rules_seen == set(InferenceSolver.RULE_ORDER) - {
-        "avoidable_rectangle", "simple_coloring", "jellyfish"}
+        "avoidable_rectangle", "simple_coloring", "jellyfish", "skyscraper"}
 
 
 @pytest.mark.parametrize("rule", ["simple_coloring", "w_wing"])

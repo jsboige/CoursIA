@@ -46,11 +46,12 @@ def test_no_recipe_without_a_rule() -> None:
     assert set(rl.RECIPES) == set(_RULES)
 
 
-def test_the_organ_declares_25_rules() -> None:
+def test_the_organ_declares_27_rules() -> None:
     # Ancre l'inventaire mesure : une regle ajoutee a l'organe sans recette fait
     # echouer le test de completude, et ce compte dit laquelle manquait.
-    assert len(_RULES) == 25
-    assert len(set(_RULES)) == 25
+    # 25 au langage v2, plus les deux fish a ailerons du lot 10 (#27533).
+    assert len(_RULES) == 27
+    assert len(set(_RULES)) == 27
 
 
 # --- 2. Langage ferme --------------------------------------------------------
