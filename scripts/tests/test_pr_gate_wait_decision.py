@@ -324,27 +324,28 @@ def test_une_503_generique_ne_remet_pas_a_zero_le_cumul_du_repli():
     assert hiccup.wait_sec == 30.0, "la cadence du bruit generique ne change pas"
 
 
-def test_le_cumul_du_repli_survit_a_une_503_intercalee():
-    """L'interleaving quota / 503 : le plafond cumule se atteint au bon moment.
+def test_le_cumul_du_repli_survit_a_une_503_intercalee(capsys):
+    """L'entrelacement [quota, generique, quota, quota] : meme comportement que sur `main`.
 
-    Sequence : 403 quota (30 s), 503 generique, 403 quota (300 s). Le cumul
-    atteint 30 s apres le premier echec ; la 503 le conserve ; le troisieme
-    echec porte 30 + 300 = 330 s, au-dela du plafond cumule de 300 s -- la
-    porte se ferme donc AU TROISIEME echec. Sans cette conservation, le cumul
-    repartait de zero : le troisieme echec portait 0 + 300 = 300 s, pile au
-    plafond, donc PAS de fermeture, et la porte ne se fermait qu'au
-    quatrieme echec -- le plafond cumulatif etait franchi sans jamais etre
-    atteint.
+    Le defaut mesure (#30871) : le chemin generique rendait la valeur par
+    defaut du cumul (zero), et la boucle relisait ce cumul depuis la
+    decision. Une 503 intercalee entre deux 403 de quota effacait donc le
+    cumul : la porte dormait 300 s de plus et le message annoncait un
+    cumul de 900 s au lieu de 330 s.
+
+    Le comportement attendu (celui de `main` avant l'extraction) : les
+    sommeils sont [30 s (quota), 10 s (bruit generique)] et la porte se
+    ferme au troisieme echec, sur un cumul de 30 + 300 = 330 s, au-dela du
+    plafond de 300 s.
     """
     erreurs = [
         _erreur(RATE_LIMIT_INSTALLATION),
         _erreur(GENERIC_5XX),
         _erreur(RATE_LIMIT_INSTALLATION),
-        # le quatrieme echec n'est JAMAIS lu quand le cumul est conserve :
-        # c'est lui qui ferait deborder le test si le cumul repartait de zero.
         _erreur(RATE_LIMIT_INSTALLATION),
     ]
     lectures = []
+    sommeils = []
 
     def fetch(_repo, _sha):
         lectures.append(len(lectures) + 1)
@@ -352,14 +353,21 @@ def test_le_cumul_du_repli_survit_a_une_503_intercalee():
 
     with pytest.raises(pr_gate.QuotaInconclusive) as capture:
         pr_gate.wait_and_decide(
-            "o/r", "sha", "PR gate", timeout_min=45, poll_sec=0,
-            settle_polls=2, sleep=lambda _s: None, fetch=fetch,
+            "o/r", "sha", "PR gate", timeout_min=45, poll_sec=10,
+            settle_polls=2, sleep=sommeils.append, fetch=fetch,
             now=itertools.count(0, 10).__next__,
         )
-    assert "cumulative no-reset fallback cap reached" in str(capture.value)
+    journal = capsys.readouterr().out
+    assert sommeils == [30.0, 10.0], (
+        f"les sommeils doivent rester ceux du comportement de `main`, ils sont {sommeils}"
+    )
     assert len(lectures) == 3, (
         f"la porte doit se fermer au troisieme echec, elle a lu {len(lectures)} fois"
     )
+    assert "would reach 330s (> 300s cap)" in journal, (
+        "le cumul annonce doit etre celui du comportement de `main` (330 s)"
+    )
+    assert "cumulative no-reset fallback cap reached" in str(capture.value)
 
 
 # --- 4. l'arbitrage de la re-lecture au deadline -----------------------------
