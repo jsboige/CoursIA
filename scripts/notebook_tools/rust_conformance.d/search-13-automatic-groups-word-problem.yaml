@@ -3,13 +3,32 @@
 # Le carnet source n'a aucun tirage, aucune horloge murale et aucune dépendance
 # hors de `collections` : les sorties sont déterministes, et la comparaison est
 # une **égalité stricte du texte**, cellule par cellule — la correspondance est
-# par INDEX DE CELLULE (le portage conserve la structure de cellules du jumeau
-# Python), et la tolérance est 0.
+# par INDEX DE CELLULE (rang ABSOLU de la cellule dans le fichier .ipynb, et
+# non rang parmi les seules cellules de code), et la tolérance est 0.
 #
-# Le jumeau Rust porte une section markdown « Ce que Rust apporte (mesure) »
-# insérée APRÈS la cellule 14 : elle ne touche aucune cellule de code, ne
-# modifie aucune sortie, et laisse les index des cellules mesurées (3, 6, 9,
-# 11, 14) inchangés.
+# Les deux côtés n'ont pas exactement la même structure de cellules, et c'est
+# une **mesure**, pas un accident :
+#
+# - le jumeau Rust porte une section markdown « Ce que Rust apporte (mesure) »
+#   insérée APRÈS sa cellule 14 : elle ne touche aucune cellule de code, ne
+#   modifie aucune sortie, et laisse les index des cellules mesurées (3, 6, 9,
+#   11, 14) inchangés DE SON CÔTÉ ;
+#
+# - le carnet Python a reçu le 2026-12-03 (fournée #13410, myia-po-2025) une
+#   cellule de lecture de la table de transition, insérée en index 10 — juste
+#   après la cellule de code 9, dont elle explique la sortie. Les deux
+#   mesures situées APRÈS ce point se déplacent donc d'un rang sur le côté
+#   PYTHON : `c12_rapport_bfs` (Python 12, Rust 11) et `c15_croissance`
+#   (Python 15, Rust 14). Les trois mesures d'avant (3, 6, 9) restent
+#   alignées rang pour rang des deux côtés. L'index de chaque côté est donc
+#   déclaré explicitement, comme dans les treize autres entrées du registre
+#   dont les deux côtés ne portent pas le même rang.
+#
+# Les identifiants `c11_rapport_bfs` et `c14_croissance` ont été renommés le
+# 2026-12-03 en `c12_rapport_bfs` et `c15_croissance` : ils nommaient le rang
+# de la cellule DU CÔTÉ DE RÉFÉRENCE (Python), et ce rang a bougé d'une unité.
+# La grandeur mesurée est inchangée — seuls son adresse et son étiquette ont
+# suivi le déplacement.
 #
 # Le côté C# n'est PAS COUVERT par cette entrée — et c'est une **mesure**, pas
 # une absence. Le jumeau C# existe sur `main` depuis #28702 (livré par
@@ -27,11 +46,11 @@
 # la paire Python↔Rust, et le côté C# est déclaré non couvert avec son motif —
 # l'organe signale un côté explicitement absent sans le faire échouer.
 #
-# Les cellules d'exercice (19, 20, 21) ne produisent AUCUNE sortie des deux
-# côtés : elles ne sont pas déclarées en mesures, l'organe traitant une
-# cellule sans sortie comme une extraction échouée. Leur absence de sortie
-# est attestée par la comparaison intégrale des deux carnets (sorties vides
-# des deux côtés, zéro octet).
+# Les trois cellules d'exercice ne produisent AUCUNE sortie des deux côtés :
+# elles ne sont pas déclarées en mesures, l'organe traitant une cellule sans
+# sortie comme une extraction échouée. Leur absence de sortie est attestée par
+# la comparaison intégrale des deux carnets (sorties vides des deux côtés,
+# zéro octet).
 - name: "Search-13-AutomaticGroups-WordProblem"
   family: "Search/Part1-Foundations"
   python: MyIA.AI.Notebooks/Search/Part1-Foundations/Search-13-AutomaticGroups-WordProblem.ipynb
@@ -90,13 +109,13 @@
         csharp:
           absent: >-
             Cote C# non couvert par cette entree (voir c3_repr).
-    - id: c11_rapport_bfs
-      description: "Cellule 11 — rapport BFS/accepteur sur les rayons croissants (largeurs de colonnes, arrondi à la décimale) : texte identique au jumeau Python"
+    - id: c12_rapport_bfs
+      description: "Cellule 12 côté Python (cellule 11 côté Rust) — rapport BFS/accepteur sur les rayons croissants (largeurs de colonnes, arrondi à la décimale) : texte identique à celui du jumeau Python"
       tolerance: 0
       reference: python
       sides:
         python:
-          cell: 11
+          cell: 12
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -106,13 +125,13 @@
         csharp:
           absent: >-
             Cote C# non couvert par cette entree (voir c3_repr).
-    - id: c14_croissance
-      description: "Cellule 14 — croissance comparée Z^2 (sphères et boules) contre F_2 (sphères et boules) : texte identique au jumeau Python"
+    - id: c15_croissance
+      description: "Cellule 15 côté Python (cellule 14 côté Rust) — croissance comparée Z^2 (sphères et boules) contre F_2 (sphères et boules) : texte identique à celui du jumeau Python"
       tolerance: 0
       reference: python
       sides:
         python:
-          cell: 14
+          cell: 15
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:

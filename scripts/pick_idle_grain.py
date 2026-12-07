@@ -251,6 +251,9 @@ try:
     import delivery_grammar
 except ImportError:  # charge via importlib dans les tests (hors scripts/)
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    # #13737 tranche 4 : `delivery_grammar` est reloge dans scripts/coordination/.
+    sys.path.insert(0, os.path.join(
+        os.path.dirname(os.path.abspath(__file__)), "coordination"))
     import delivery_grammar  # type: ignore[no-redef]
 
 # Geste 5 #18203 : journal des tirages, module separe par construction
@@ -312,6 +315,24 @@ except ImportError:
         import tapis_hors_flotte
     except ImportError:
         tapis_hors_flotte = None  # type: ignore[assignment]
+
+# #23500 (remède 2) -- l'analyse de la jambe « worktrees nommes » est
+# extraite dans `scripts/coordination/named_worktrees.py` : le cliquet de
+# taille exige que le gros du bloc sorte du script de 16 000 lignes.
+# Import best-effort, comme `tapis_hors_flotte` : sans module, la jambe ne
+# conclut rien (fail-OPEN sur la leg, jamais l'inverse).
+# La forme `from coordination import ...` est celle que la fermeture d'import
+# STATIQUE de la garde de fraicheur voit (`test_main_freshness_organes.py`) :
+# un module du tirage hors liste y serait un trou silencieux.
+try:
+    from coordination import named_worktrees
+except ImportError:
+    try:
+        sys.path.insert(0, os.path.join(
+            os.path.dirname(os.path.abspath(__file__)), "coordination"))
+        import named_worktrees
+    except ImportError:
+        named_worktrees = None  # type: ignore[assignment]
 
 REPO = "jsboige/CoursIA"
 
@@ -375,7 +396,7 @@ REPO = "jsboige/CoursIA"
 # d'un ack coordinateur, etc.), que le filtre recent ne voit pas par
 # construction. Relevable par `_DELIVERED_MARKER_REVOKED_RE` comme les autres
 # formes : un [NOT-DELIVERED] posterieur remet l'issue sur le tapis.
-# #24461 -- la grammaire des marqueurs vit dans `scripts/delivery_grammar.py`,
+# #24461 -- la grammaire des marqueurs vit dans `scripts/coordination/delivery_grammar.py`,
 # module SANS dependance, importe ici ET par le poseur de label
 # (`scripts/candidate_delivered.py`) : une seule definition, deux organes,
 # aucune derive possible. Les trois noms ci-dessous restent ceux que les
@@ -397,7 +418,7 @@ _DELIVERED_MARKER_RE = delivery_grammar.DELIVERED_MARKER_RE
 # devant `-revoked`. Le regex de livraison n'est donc pas elargi, et le sens
 # est porte par l'ORDRE : une retractation defait les marqueurs posterieurs
 # a elle, un marqueur repose apres elle rearme (cf `_delivered_state`).
-# #24461 -- alias vers la grammaire unique (`scripts/delivery_grammar.py`) ;
+# #24461 -- alias vers la grammaire unique (`scripts/coordination/delivery_grammar.py`) ;
 # les commentaires qui suivent decrivent cette grammaire, dont la source est
 # desormais ce module.
 _DELIVERED_MARKER_REVOKED_RE = delivery_grammar.DELIVERED_MARKER_REVOKED_RE
@@ -412,7 +433,7 @@ _DELIVERED_MARKER_REVOKED_RE = delivery_grammar.DELIVERED_MARKER_REVOKED_RE
 # de `_DELIVERED_MARKER_RE` (memes regex, meme lookahead anti-`-revoked` /
 # `-partial`) ; la forme `[DELIVERED] lane` en est VOLONTAIREMENT absente :
 # sur une umbrella, elle est une livraison de sous-grain, pas une fermeture.
-# #24461 -- alias vers la grammaire unique (`scripts/delivery_grammar.py`) ;
+# #24461 -- alias vers la grammaire unique (`scripts/coordination/delivery_grammar.py`) ;
 # les commentaires qui suivent decrivent cette grammaire, dont la source est
 # desormais ce module.
 _CONTAINER_DELIVERY_MARKER_RE = delivery_grammar.CONTAINER_DELIVERY_MARKER_RE
@@ -681,6 +702,15 @@ def _precharge_reopen_events(numbers: list[int]) -> list[int]:
 # au 01/11 : ModuleNotFoundError). Reexporte ici pour la sonde pleine du
 # tapis (`_delivered_state`) et pour `scripts/tests/test_pick_released_signal.py`,
 # qui continuent d'importer ces noms depuis pick_idle_grain.
+# #13737 tranche 4 : `released_covers` est reloge dans scripts/coordination/
+# (comme `delivery_grammar` ci-dessus). Insertion explicite : le reexport
+# ci-dessous est au niveau du module et ne doit dependre d'aucune branche
+# `except` prise plus haut.
+_SCRIPTS_COORD_DIR = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), "coordination")
+if _SCRIPTS_COORD_DIR not in sys.path:
+    sys.path.insert(0, _SCRIPTS_COORD_DIR)
+
 from released_covers import (  # noqa: E402
     _CLAUSE_BOUNDARY_RE,
     _COVERAGE_MOTIF_RE,
@@ -754,7 +784,7 @@ def _delivered_state(comment_bodies: list[str]) -> bool:
     dependre le sens d'un champ que le transport REST ne porte pas.
     """
     # #24461 -- la machine d'etat elle-meme vit dans
-    # `scripts/delivery_grammar.py`, lue par le poseur de label
+    # `scripts/coordination/delivery_grammar.py`, lue par le poseur de label
     # (`scripts/candidate_delivered.py`) comme par le tapis. Deux organes,
     # une grammaire : c'est la condition pour que le LABEL arme par
     # l'attestation et l'ECART lu par le tapis disent la MEME chose.
@@ -4410,9 +4440,10 @@ def open_cover_signal_complete(issue_number: int) -> str | None:
     d'aujourd'hui -- le fail-OPEN est conserve (le candidat est conserve
     quand rien n'est trouve), et l'issue est signalee par la sonde.
 
-    Une enumeration incomplete (plafond franchi, delai) n'est PAS une
-    preuve d'absence : dans ce cas on ne tranche pas sur l'enumeration et
-    l'on rend la sonde d'aujourd'hui, qui reste fail-OPEN et dite.
+    Le descripteur est construit depuis la meme enumeration complete : cette
+    fonction n'emets donc aucune recherche GitHub par candidat. Une enumeration
+    incomplete (plafond franchi, delai) n'est PAS une preuve d'absence : dans
+    ce cas on utilise la sonde historique, qui reste fail-OPEN et dite.
     """
     try:
         prs = _complete_open_prs()
@@ -4425,15 +4456,12 @@ def open_cover_signal_complete(issue_number: int) -> str | None:
     ]
     if not covered:
         return ""
-    descriptor = open_cover_signal(issue_number)
-    if descriptor:
-        return descriptor
-    # La recherche serveur n'a rien rendu (plafond, quota) : on BATIT le
-    # descripteur sur l'enumeration, qui est complete.
     first = min(covered, key=lambda pr: pr["number"])
     others = [pr["number"] for pr in covered
               if pr["number"] != first["number"]]
     out = f"PR #{first['number']}"
+    if first.get("isDraft"):
+        out += " [draft]"
     if others:
         out += " (+{} autre(s) : {})".format(
             len(others), ", ".join(f"#{x}" for x in others))
@@ -5255,6 +5283,43 @@ CLAIM_HUMAN_FREE = "aucun claim (activite non mesuree)"
 # pas N verdicts divergents.
 CLAIM_HUMAN_SNAPSHOT_ABSENT = (
     "instantane local indisponible : claim non lu (fail-CLOSED, aucun grain servi)")
+# #23500 (remede 2, jambe « worktrees nommes ») -- L1356 demande, avant tout
+# claim, d'inspecter les worktrees ORPHELINS nommes pour l'issue : la
+# compaction efface le souvenir du travail, pas le disque. Le verdict FREE ne
+# derive donc plus du SEUL protocol de claim -- cette jambe est mesuree.
+#
+# La mesure est LOCALE (`git worktree list --porcelain`), sans appel reseau,
+# lue UNE fois par processus, HORS DU REDUCTEUR : depuis #22983, `check_claims`
+# ne lance aucun enfant. L'analyse -- et la POLITIQUE de la jambe (elle
+# NOMME le grain sans le RETENIR) -- sont dans
+# `scripts/coordination/named_worktrees.py`.
+CLAIM_HUMAN_WORKTREE_NAMED = (
+    "servable -- worktree nomme pour le grain : {refs} (L1356) -- une "
+    "session anterieure y travaille peut-etre : verifier avant d'ecrire")
+
+# #23500 (remede 2) -- code machine de la jambe « worktrees nommes ».
+# DISTINCT de `CLAIM_CODE_FREE_OCCUPIED` (#25873 : ce sont les CHEMINS occupes
+# par un claim borne), qui n'est pas consommable par le tableau : le
+# reutiliser RETIENDRAIT le grain sur ce chemin, contre la politique « nomme
+# sans retenir ».
+CLAIM_CODE_FREE_NAMED = "FREE_NAMED"
+
+
+def _apply_named_worktree_leg(
+        verdicts: dict[int, tuple[str, str]]) -> dict[int, tuple[str, str]]:
+    """Nomme les grains dont un worktree porte le numero (#23500, L1356).
+
+    Le code machine change (`FREE_NAMED`, service conserve) et la phrase
+    lisible avec : le grain n'est plus presente comme « libre », et le travail
+    anterieur reste visible. La MESURE a ete faite HORS du reducteur : ici,
+    aucun processus n'est lance -- `check_claims` ne doit plus en lancer
+    depuis #22983.
+    """
+    if named_worktrees is None:
+        return verdicts
+    return named_worktrees.apply(
+        verdicts, (CLAIM_CODE_FREE, CLAIM_CODE_FREE_STALE),
+        CLAIM_CODE_FREE_NAMED, CLAIM_HUMAN_WORKTREE_NAMED)
 
 
 def _summarize_claim(out: str, returncode: int) -> tuple[str, str]:
@@ -5686,7 +5751,10 @@ def check_claims(numbers: list[int], lane: str, *,
         in_process = _claims_in_process(numbers, lane, _BELT_OPEN_PRS_CACHE,
                                         local_only=True)
         if in_process is not None:
-            return in_process
+            # #23500 (remede 2) -- la jambe « worktrees nommes » est
+            # appliquee AU REDUCTEUR : c'est la que le verdict FREE est
+            # rendu, donc c'est la qu'elle doit etre consultee.
+            return _apply_named_worktree_leg(in_process)
         # fail-CLOSED : le tapis ne sert aucun grain, et l'appelant le dit.
         return {n: (CLAIM_CODE_BLOCKED, CLAIM_HUMAN_SNAPSHOT_ABSENT)
                 for n in numbers}
@@ -5697,7 +5765,9 @@ def check_claims(numbers: list[int], lane: str, *,
     try:
         in_process = _claims_in_process(numbers, lane, cache_path)
         if in_process is not None:
-            return in_process
+            # #23500 (remede 2) -- meme jambe qu'en mode STRICT : elle est
+            # consultee au moment du verdict, pas apres.
+            return _apply_named_worktree_leg(in_process)
     finally:
         if cache_path is not None:
             try:
@@ -11699,8 +11769,13 @@ BOARD_ITEM_KEYS: tuple[tuple[str, str], ...] = (
 #: Verdicts de claim qui laissent le candidat consommable par cette lane.
 #: `OWNED_BY_ME` en fait partie : un claim pose par MA lane est celui que je
 #: viens travailler, pas une collision.
+#: `FREE_NAMED` (#23500) en fait partie pour la meme raison que `FREE` : la
+#: jambe « worktrees nommes » NOMME le grain (un worktree peut en porter le
+#: numero) sans le RETENIR -- le retenir produirait l'idle fabrique par
+#: l'instrument que #23500 decrit.
 BOARD_CONSUMABLE_CLAIMS = frozenset(
-    {CLAIM_CODE_FREE, CLAIM_CODE_FREE_STALE, CLAIM_CODE_OWNED_BY_ME}
+    {CLAIM_CODE_FREE, CLAIM_CODE_FREE_STALE, CLAIM_CODE_OWNED_BY_ME,
+     CLAIM_CODE_FREE_NAMED}
 )
 
 
@@ -14486,6 +14561,15 @@ def main(argv: list[str] | None = None) -> int:
     _belt_t0 = None
     if args.belt:
         _belt_t0 = _arm_belt_run_clock(args.belt_time_budget)
+
+    # #23500 (remede 2) -- la jambe « worktrees nommes » (L1356) est MESUREE
+    # ici, AVANT toute reduction de verdict : depuis #22983, `check_claims` ne
+    # lance aucun enfant, la mesure se fait donc hors du reducteur. Lecture
+    # locale, unique par processus, par le point de couture `_git_read` ; une
+    # lecture muete ne fabrique aucun verdict (la jambe se tait, et le dit).
+    if named_worktrees is not None:
+        named_worktrees.prepare(
+            _git_read(os.getcwd(), "worktree", "list", "--porcelain"))
 
     # #20053 consommateur : court-circuit AVANT tout fetch de pool. C'est tout
     # l'objet du chemin -- une tete lue sur un instantane frais coute un

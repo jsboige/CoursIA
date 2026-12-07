@@ -247,7 +247,7 @@ guards:
     name: "self-hosted-runner-policy"
     argv: ["python", "scripts/ci/check_self_hosted_runner_policy.py", "--check"]
     source: "fast-lane-shadow.yml"
-    paths: [".github/workflows/*.yml", ".github/workflows/*.yaml", "scripts/ci/check_self_hosted_runner_policy.py", "scripts/tests/test_check_self_hosted_runner_policy.py", "scripts/ci/fast_lane_registry.py"]
+    paths: [".github/workflows/*.yml", ".github/workflows/*.yaml", "scripts/ci/check_self_hosted_runner_policy.py", "scripts/tests/test_check_self_hosted_runner_policy.py", "scripts/ci/fast_lane_registry.py", "scripts/ci/fast_lane_registry.d/**"]
     blocking: true
     shadow_reason: "$pilot_shadow_sans_emetteur"
   # Grammaire partagee (#15489) : une modification du canon change le
@@ -386,7 +386,7 @@ guards:
     name: "rename-ledger integrity (union merge guard)"
     argv: ["python", "scripts/notebook_tools/check_rename_ledger.py"]
     source: "native"
-    paths: ["docs/reference/rename-ledger.tsv", "scripts/notebook_tools/check_rename_ledger.py", "scripts/notebook_tools/tests/test_check_rename_ledger.py", "scripts/notebook_tools/rename_notebooks.py", ".gitattributes"]
+    paths: ["docs/reference/rename-ledger.tsv", "docs/reference/rename-ledger.d/**", "scripts/notebook_tools/check_rename_ledger.py", "scripts/notebook_tools/rename_ledger_io.py", "scripts/notebook_tools/tests/test_check_rename_ledger.py", "scripts/notebook_tools/tests/test_rename_ledger_io.py", "scripts/notebook_tools/rename_notebooks.py", ".gitattributes"]
     blocking: true
     needs_base: false
     absorbed: true

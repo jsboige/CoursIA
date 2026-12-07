@@ -1,0 +1,145 @@
+{
+  "cases": {
+    "auto_branche_existante_json": {
+      "rc": 1,
+      "stderr": "",
+      "stdout": "{\"verdict\": \"UNREADABLE\", \"reason\": \"git indisponible : le remote du registre est injoignable (temoin) ; la branche gpu-ledger/ops/gpu-ledger EXISTE : elle peut porter le hold d'une autre machine, que le cache local (anterieur) ne montre pas. Fail-CLOSED.\", \"entity\": \"myia-ai-01#gpu2\", \"now\": \"2026-09-17T20:00:00Z\", \"source\": \"git (indisponible : le remote du registre est injoignable (temoin))\"}\n"
+    },
+    "auto_lit_git_json": {
+      "rc": 1,
+      "stderr": "",
+      "stdout": "{\"verdict\": \"HOLD\", \"reason\": \"held by myia-po-2023:CoursIA (not myia-ai-01:CoursIA-2) at 2026-09-17T19:00:00+00:00\", \"entity\": \"myia-po-2023#gpu1\", \"now\": \"2026-09-17T20:00:00Z\", \"source\": \"git\"}\n"
+    },
+    "auto_repli_local_json": {
+      "rc": 0,
+      "stderr": "",
+      "stdout": "{\"verdict\": \"RELEASED\", \"reason\": \"last state=released at 2026-10-09T10:05:00+00:00 by myia-po-2025:CoursIA-2\", \"entity\": \"myia-ai-01#gpu2\", \"now\": \"2026-10-09T12:00:00Z\", \"source\": \"local (branche gpu-ledger/ops/gpu-ledger absente)\"}\n"
+    },
+    "auto_sans_source_json": {
+      "rc": 1,
+      "stderr": "",
+      "stdout": "{\"verdict\": \"UNREADABLE\", \"reason\": \"no snapshot at <BASE>/state/gpu-reservation/snapshots/snapshot.json\", \"entity\": \"myia-ai-01#gpu2\", \"now\": \"2026-09-17T20:00:00Z\", \"source\": \"local (branche gpu-ledger/ops/gpu-ledger absente)\"}\n"
+    },
+    "git_branche_absente_json": {
+      "rc": 1,
+      "stderr": "",
+      "stdout": "{\"verdict\": \"UNREADABLE\", \"reason\": \"source git indisponible : fatal: <remote ref absent> \"entity\": \"myia-ai-01#gpu2\", \"now\": \"2026-09-17T20:00:00Z\", \"source\": \"git (indisponible : fatal: <remote ref absent>\n"
+    },
+    "git_branche_absente_texte": {
+      "rc": 1,
+      "stderr": "",
+      "stdout": "UNREADABLE  myia-ai-01#gpu2  source git indisponible : fatal: <remote ref absent>\nsource=git (indisponible : fatal: <remote ref absent>\n"
+    },
+    "git_cible_interdite_json": {
+      "rc": 1,
+      "stderr": "",
+      "stdout": "{\"verdict\": \"UNREADABLE\", \"reason\": \"cible de publication inutilisable : GIT_LEDGER_FORBIDDEN_TARGET: la cible de publication 'jsboige/coursia' (URL de fetch) est interdite : le registre des reservations GPU ne se publie pas dans le depot de travail (public) ; reference attendue : gpu-ledger -> https://github.com/jsboige/coursia-gpu-ledger.git\", \"entity\": \"myia-ai-01#gpu2\", \"now\": \"2026-09-17T20:00:00Z\", \"source\": \"git (cible inutilisable : GIT_LEDGER_FORBIDDEN_TARGET: la cible de publication 'jsboige/coursia' (URL de fetch) est interdite : le registre des reservations GPU ne se publie pas dans le depot de travail (public) ; reference attendue : gpu-ledger -> https://github.com/jsboige/coursia-gpu-ledger.git)\"}\n"
+    },
+    "git_depot_absent_json": {
+      "rc": 1,
+      "stderr": "",
+      "stdout": "{\"verdict\": \"UNREADABLE\", \"reason\": \"source git indisponible : aucun depot git lisible (git rev-parse --show-toplevel a echoue)\", \"entity\": \"myia-ai-01#gpu2\", \"now\": \"2026-09-17T20:00:00Z\", \"source\": \"git (indisponible : aucun depot git lisible (git rev-parse --show-toplevel a echoue))\"}\n"
+    },
+    "git_fetch_echoue_json": {
+      "rc": 1,
+      "stderr": "",
+      "stdout": "{\"verdict\": \"UNREADABLE\", \"reason\": \"fetch impossible : le remote du registre est injoignable (temoin) ; le dernier ref local (b486490) dirait HOLD (held by myia-po-2023:CoursIA at 2026-09-17T19:00:00+00:00 -- no calling lane given (--my-lane): ownership cannot be proven, never OK_TO_RUN) -- lecture PERIMEE, diagnostic seulement : elle n'autorise aucun lancement (fail-CLOSED)\", \"entity\": \"myia-po-2023#gpu1\", \"now\": \"2026-09-17T20:00:00Z\", \"source\": \"git (fetch impossible : le remote du registre est injoignable (temoin) ; dernier ref local lu pour diagnostic seulement)\", \"stale_ref\": {\"sha\": \"b486490\", \"verdict\": \"HOLD\", \"reason\": \"held by myia-po-2023:CoursIA at 2026-09-17T19:00:00+00:00 -- no calling lane given (--my-lane): ownership cannot be proven, never OK_TO_RUN\"}}\n"
+    },
+    "git_held_texte": {
+      "rc": 1,
+      "stderr": "",
+      "stdout": "HOLD  myia-po-2023#gpu1  held by myia-po-2023:CoursIA (not myia-ai-01:CoursIA-2) at 2026-09-17T19:00:00+00:00\nsource=git\n"
+    },
+    "git_ok_to_run_json": {
+      "rc": 0,
+      "stderr": "",
+      "stdout": "{\"verdict\": \"OK_TO_RUN\", \"reason\": \"held by myia-po-2023:CoursIA (= calling lane), now=2026-09-17T20:00:00+00:00\", \"entity\": \"myia-po-2023#gpu1\", \"now\": \"2026-09-17T20:00:00Z\", \"source\": \"git\"}\n"
+    },
+    "git_released_texte": {
+      "rc": 0,
+      "stderr": "",
+      "stdout": "RELEASED  myia-po-2023#gpu1  last state=released at 2026-09-17T19:40:00+00:00 by myia-po-2023:CoursIA\nsource=git\n"
+    },
+    "git_sans_observation_json": {
+      "rc": 0,
+      "stderr": "",
+      "stdout": "{\"verdict\": \"NO_OBS\", \"reason\": \"no record for myia-po-2024#gpu3\", \"entity\": \"myia-po-2024#gpu3\", \"now\": \"2026-09-17T20:00:00Z\", \"source\": \"git\"}\n"
+    },
+    "local_held_par_autre_json": {
+      "rc": 1,
+      "stderr": "",
+      "stdout": "{\"verdict\": \"HOLD\", \"reason\": \"held by myia-po-2025:CoursIA-2 (not myia-ai-01:CoursIA-2) at 2026-10-09T10:05:00+00:00\", \"entity\": \"myia-ai-01#gpu2\", \"now\": \"2026-10-09T12:00:00Z\", \"source\": \"local\"}\n"
+    },
+    "local_held_par_autre_texte": {
+      "rc": 1,
+      "stderr": "",
+      "stdout": "HOLD  myia-ai-01#gpu2  held by myia-po-2025:CoursIA-2 (not myia-ai-01:CoursIA-2) at 2026-10-09T10:05:00+00:00\nsource=local\n"
+    },
+    "local_held_sans_lane_json": {
+      "rc": 1,
+      "stderr": "",
+      "stdout": "{\"verdict\": \"HOLD\", \"reason\": \"held by myia-po-2025:CoursIA-2 at 2026-10-09T10:05:00+00:00 -- no calling lane given (--my-lane): ownership cannot be proven, never OK_TO_RUN\", \"entity\": \"myia-ai-01#gpu2\", \"now\": \"2026-10-09T12:00:00Z\", \"source\": \"local\"}\n"
+    },
+    "local_ok_to_run_json": {
+      "rc": 0,
+      "stderr": "",
+      "stdout": "{\"verdict\": \"OK_TO_RUN\", \"reason\": \"held by myia-po-2025:CoursIA-2 (= calling lane), now=2026-10-09T12:00:00+00:00\", \"entity\": \"myia-ai-01#gpu2\", \"now\": \"2026-10-09T12:00:00Z\", \"source\": \"local\"}\n"
+    },
+    "local_released_json": {
+      "rc": 0,
+      "stderr": "",
+      "stdout": "{\"verdict\": \"RELEASED\", \"reason\": \"last state=released at 2026-10-09T10:05:00+00:00 by myia-po-2025:CoursIA-2\", \"entity\": \"myia-ai-01#gpu2\", \"now\": \"2026-10-09T12:00:00Z\", \"source\": \"local\"}\n"
+    },
+    "local_sans_snapshot_json": {
+      "rc": 0,
+      "stderr": "",
+      "stdout": "{\"verdict\": \"NO_OBS\", \"reason\": \"no snapshot at <BASE>/state/gpu-reservation/snapshots/snapshot.json\", \"entity\": \"myia-ai-01#gpu2\", \"now\": \"2026-10-09T12:00:00Z\", \"source\": \"local\"}\n"
+    },
+    "local_sans_snapshot_texte": {
+      "rc": 0,
+      "stderr": "",
+      "stdout": "NO_OBS  myia-ai-01#gpu2  no snapshot at <BASE>/state/gpu-reservation/snapshots/snapshot.json\nsource=local\n"
+    },
+    "local_stale_json": {
+      "rc": 2,
+      "stderr": "",
+      "stdout": "{\"verdict\": \"STALE\", \"reason\": \"held by myia-po-2025:CoursIA-2, expected_end 2026-10-09T08:00:00+00:00 passed\", \"entity\": \"myia-ai-01#gpu2\", \"now\": \"2026-10-09T12:00:00Z\", \"source\": \"local\"}\n"
+    },
+    "spool_illisible_json": {
+      "rc": 1,
+      "stderr": "",
+      "stdout": "{\"verdict\": \"UNREADABLE_SPOOL\", \"reason\": \"<BASE>/state/gpu-reservation/spool/zz-bad.json (unparsable_envelope: content JSON is not an object)\", \"entity\": \"myia-ai-01#gpu2\", \"now\": \"2026-10-09T12:00:00Z\"}\n"
+    },
+    "spool_illisible_texte": {
+      "rc": 1,
+      "stderr": "",
+      "stdout": "UNREADABLE_SPOOL  myia-ai-01#gpu2  <BASE>/state/gpu-reservation/spool/zz-bad.json (unparsable_envelope: content JSON is not an object)\n"
+    },
+    "spool_non_poste_json": {
+      "rc": 1,
+      "stderr": "",
+      "stdout": "{\"verdict\": \"UNPOSTED\", \"reason\": \"1 observation(s) still pending in <BASE>/state/gpu-reservation/spool (oldest 2026-09-17T19:00:00Z) -- post them (debt_ledger.py flush, or publish --git --emit) before trusting any verdict\", \"entity\": \"myia-ai-01#gpu2\", \"pending\": 1, \"now\": \"2026-10-09T12:00:00Z\", \"source\": \"local (outbox non vide)\"}\n"
+    },
+    "spool_non_poste_texte": {
+      "rc": 1,
+      "stderr": "",
+      "stdout": "UNPOSTED  myia-ai-01#gpu2  1 observation(s) still pending in <BASE>/state/gpu-reservation/spool (oldest 2026-09-17T19:00:00Z) -- post them (debt_ledger.py flush, or publish --git --emit) before trusting any verdict\nsource=local (outbox non vide)\n"
+    },
+    "usage_entite_hors_forme": {
+      "rc": 2,
+      "stderr": "ERROR entity_mismatch: entity 'myia-ai-01#gpuX' does not match '<machine>#gpu<n>' (e.g. 'myia-ai-01#gpu2')\n",
+      "stdout": ""
+    },
+    "usage_ledger_refuse": {
+      "rc": 2,
+      "stderr": "ERROR: check_pending only supports ledger='gpu-reservation', got 'issue-debt'\n",
+      "stdout": ""
+    },
+    "usage_machine_hors_roster": {
+      "rc": 2,
+      "stderr": "ERROR entity_mismatch: machine='myia-zz-99' is not a fleet machine (known: myia-ai-01, myia-po-2023, myia-po-2024, myia-po-2025, myia-po-2026, myia-po-2027, myia-po-2028, myia-web1, myia-web2)\n",
+      "stdout": ""
+    }
+  },
+  "recorded": "sortie observee de `check_pending` (code de sortie, stdout, stderr), avant la decomposition du coeur de la gate"
+}

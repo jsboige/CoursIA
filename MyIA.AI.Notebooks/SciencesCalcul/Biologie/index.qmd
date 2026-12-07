@@ -22,7 +22,7 @@ listing:
 
 ::: {.series-banner}
 **En biologie, un modèle n'a pas de solution exacte écrite d'avance : il faut la construire.**
-Cette série reprend la méthode de [Physique](../../Physique/index.qmd) et l'applique au vivant —
+Cette série reprend la méthode de [Physique](../Physique/index.qmd) et l'applique au vivant —
 poser une question, bâtir le calcul qui y répond, puis le soumettre à une voie qui ne
 partage pas son code. Une solution analytique, une quantité conservée, une équation
 résolue sans intégrer le système : autant de juges extérieurs, chacun accompagné d'un
@@ -31,11 +31,11 @@ cas où il doit échouer.
 
 ## Vue d'ensemble
 
-Sept plis, un même contrat de méthode. Trois sont ouverts à ce jour : **Dynamiques**, où la série prend son départ, **Structures**, qui compte trois feuilles, et **Séquences**, qui compare deux séquences sans les énumérer.
+Sept plis, un même contrat de méthode. Trois sont ouverts à ce jour : **Dynamiques**, où la série prend son départ et qui compte trois feuilles, **Structures**, qui compte trois feuilles, et **Séquences**, qui compare deux séquences sans les énumérer.
 
 | Pli | Objet | Ce qui sert de vérité | État |
 |-----|-------|-----------------------|------|
-| **Dynamiques** | Populations et épidémies : logistique, Lotka-Volterra, SIR et $R_0$ | La solution exacte de la logistique ; l'intégrale première de Lotka-Volterra ; l'équation transcendante de la taille finale de l'épidémie | **Livré** : [Dynamiques-01](Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb) |
+| **Dynamiques** | Populations et épidémies : logistique, Lotka-Volterra, SIR et $R_0$ ; puis génétique mendélienne : règle de Mendel, équilibre de Hardy-Weinberg, recombinaison et carte génétique | La solution exacte de la logistique ; l'intégrale première de Lotka-Volterra ; l'équation transcendante de la taille finale de l'épidémie ; puis l'énumération des quatre issues de Mendel, le point fixe de Hardy-Weinberg et l'entropie de l'équilibre de Robbins-Geiringer | **Livré** : [Dynamiques-01](Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb), [Dynamiques-02](Dynamiques/Dynamiques-02-Epidemies-sur-Reseau-Python.ipynb) et [Dynamiques-03](Dynamiques/Dynamiques-03-Mendel-Sturtevant-Cartes-Geniques-Python.ipynb) |
 | **Séquences** | Alignements global et local à brèches affines, matrices de substitution, motifs | L'énumération exhaustive de tous les alignements, puis le score calculé par une bibliothèque de référence sur des protéines publiques ; le motif planté retrouvé, dans la feuille suivante | **Livré** : [Séquences-01](Sequences/Sequences-01-Alignement-Programmation-Dynamique-Python.ipynb) |
 | **Évolution** | Wright-Fisher et Moran, fixation, coalescent, phylogénie, jeux évolutionnaires | La probabilité de fixation de Kimura ; l'arbre retrouvé sur des séquences simulées le long d'un arbre connu | À venir |
 | **Réseaux du vivant** | Cinétique enzymatique, interrupteurs bistables, répressilateur, motifs de Turing | L'approximation quasi stationnaire contre la cinétique complète ; la bifurcation localisée analytiquement puis numériquement | À venir |
@@ -72,6 +72,8 @@ vérifie une équation transcendante, résolue par dichotomie sans jamais intég
 Les contre-témoins ne sont pas décoratifs : un schéma d'Euler explicite trop grossier sort
 du domaine positif sur Lotka-Volterra, et sous le seuil épidémique la taille finale n'est
 pas nulle — elle vaut ce que prédit $I_0/(1-R_0)$, ce qui est un résultat en soi.
+
+La troisième feuille du pli change de temps : elle ne simule plus une dérivée, elle calcule une génération. Elle applique le même contrat à trois règles de la génétique mendélienne — la règle de Mendel, l'équilibre de Hardy-Weinberg, le postulat de Sturtevant — et son contre-témoin montre ce qu'un chromosome devient quand deux de ses gènes ne sont jamais séparés : la distance à l'équilibre reste figée à `0,5`, et la mesure converge vers un produit par blocs plutôt que vers l'équilibre complet.
 
 ::: {#dynamiques}
 :::
@@ -110,7 +112,7 @@ jupyter lab MyIA.AI.Notebooks/SciencesCalcul/Biologie/
 - **README de série** : [SciencesCalcul/Biologie/README.md](README.md) — présentation, méthode, table des plis, installation.
 - **Catalogue** : `COURSE_CATALOG.generated.md` — inventaire exhaustif de la série avec noyaux, besoins matériels et statuts.
 - **Séries connexes** :
-  - [Physique](../../Physique/index.qmd) — la série jumelle, d'où vient la méthode : vérifier un calcul contre une vérité exacte.
+  - [Physique](../Physique/index.qmd) — la série jumelle, d'où vient la méthode : vérifier un calcul contre une vérité exacte.
   - [Probas](../../Probas/index.qmd) — inférence bayésienne, dont les plis Dynamiques, Séquences et Mesure médicale ont besoin.
   - [GameTheory](../../GameTheory/index.qmd) — la dynamique des réplicateurs, qui est la mécanique de sélection de l'évolution.
 

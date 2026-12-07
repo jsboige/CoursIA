@@ -42,6 +42,32 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "notebook_tools"
 
 import census_frozen_subseries as census  # noqa: E402
 
+
+def test_issues_sans_gh_sont_inconnues_et_non_vides(monkeypatch, tmp_path):
+    monkeypatch.setenv("PATH", str(tmp_path))
+    assert census.open_issues(tmp_path) == ([], False)
+
+
+def test_issues_vides_sont_une_mesure_valide(monkeypatch, tmp_path):
+    monkeypatch.setattr(census.subprocess, "run", lambda *a, **kw:
+                        subprocess.CompletedProcess(a, 0, "[]", ""))
+    assert census.open_issues(tmp_path) == ([], True)
+
+
+def test_plan_ignore_exemple_et_accepte_lien_avec_fragment():
+    famille = census.family_of(Path("Foo-07b-Thing.ipynb"))
+    membre = census.Member(path="Foo-07b-Thing.ipynb", accr="b", lang=None, concept="x")
+    exemple = "```md\n[exemple](Foo-07b-Thing.ipynb)\n```"
+    assert census.plan_in(exemple, famille, [membre]) == (False, None)
+    trouve, preuve = census.plan_in(exemple + "\n[leçon](Foo-07b-Thing.ipynb#exercice)", famille, [membre])
+    assert trouve and "#exercice" in preuve
+    assert census.plan_in('[x](Foo-07b-Thing.ipynb "titre")', famille, [membre])[0]
+    assert not census.plan_in('[x](https://example.org/Foo-07b-Thing.ipynb)', famille, [membre])[0]
+    assert not census.plan_in('~~~md\n| 07b | exemple |\n~~~', famille, [membre])[0]
+    assert not census.plan_in('~~~md\n~~~not-a-close\n| 07b | exemple |\n~~~  ', famille, [membre])[0]
+    assert not census.plan_in('    | 07b | code indente |', famille, [membre])[0]
+    assert census.plan_in('[x](https://[invalid)\n[ok](Foo-07b-Thing.ipynb)', famille, [membre])[0]
+
 SCRIPT = Path(__file__).resolve().parent.parent / "notebook_tools" / "census_frozen_subseries.py"
 
 #: Le "jour" du test : fixe, pour que l'anciennete soit deterministe.
@@ -478,3 +504,27 @@ def test_le_cli_rend_le_json_et_la_ligne(tmp_path):
         capture_output=True, text=True, check=True,
         encoding="utf-8", errors="replace")
     assert sortie.stdout.strip().count("\n") == 0
+
+
+@pytest.mark.parametrize(
+    ('instant', 'figee', 'relation'),
+    [
+        ('2026-12-04T10:59:59.999999+01:00', True, 'avant le seuil'),
+        ('2026-12-04T11:00:00+01:00', False, 'au seuil ou après le seuil'),
+        ('2026-12-04T11:00:00.000001+01:00', False, 'au seuil ou après le seuil'),
+    ],
+)
+def test_verdict_explique_la_relation_exacte_au_seuil(instant, figee, relation):
+    """Même jour et fuseaux différents : le texte doit suivre la comparaison réelle."""
+    seuil = datetime(2026, 12, 4, 10, 0, tzinfo=timezone.utc)
+    famille = census.family_of(Path('SerieA-01b-Exemple-Python.ipynb'))
+    assert famille is not None
+    membre = census.Member(path='SerieA-01b-Exemple-Python.ipynb', accr='b',
+                           lang='Python', concept='exemple', birth=instant,
+                           a_accretion=True)
+    rapport = census.FamilyReport(family=famille, members=[membre])
+    verdict, raison = census._verdict(rapport, seuil, max_notebooks=2)
+    assert verdict is figee
+    assert relation in raison
+    assert instant in raison
+    assert seuil.isoformat() in raison
