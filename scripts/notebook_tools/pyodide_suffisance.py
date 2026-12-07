@@ -208,7 +208,7 @@ def dependances_non_satisfaites(
     (verrou Pyodide), et non etre une roue pure que le carnet installerait
     lui-meme.
 
-    Mesure : le carnet `Causalite-06` importe `dowhy_iv_organs`, qui importe
+    Mesure : le carnet `Causalite-07` importe `dowhy_iv_organs`, qui importe
     `dowhy` ; `dowhy` n'est pas dans la distribution -> le carnet echoue en
     navigation (`ModuleNotFoundError: No module named 'dowhy'`), meme une
     fois le module embarque.
