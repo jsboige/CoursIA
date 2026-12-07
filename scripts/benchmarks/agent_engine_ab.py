@@ -24,17 +24,29 @@ et les erreurs brutes. Un scenario doit donc finir par un marqueur explicite
 (``SCENARIO_OK``) : c'est le seul contrat entre l'organe et le scenario.
 
 **Verification d'artefact.** Un moteur qui *annonce* avoir fait n'a rien fait :
-le marqueur est un auto-rapport. L'organe accepte donc un verificateur
-fourni par le scenario (``--artifact-checker``) : un fichier Python qui expose
-``verify(record)`` (synchrone) ou ``verify_async(record)`` (coroutine) et rend
-``{"ok": bool, "detail": str}``. Le verificateur est **le scenario** qui dit
-ce qu'est un artefact reussi (un Doc lisible, un courriel envoye) ; l'organe
-ignore le contenu et se contente de confronter l'auto-rapport a ce que le
-verificateur constate.
+le marqueur est un auto-rapport. L'organe accepte donc un **temoin** qui
+confronte l'auto-rapport a ce qui existe reellement. Ce temoin s'exprime de
+deux facons, qui sont deux **expressions du meme contrat** -- le banc n'en
+distinguera jamais :
 
-**Defaut explicite** : sans verificateur, le banc ne mesure **que l'auto-rapport**
+- ``--artifact-checker`` : un fichier Python fourni par le scenario, exposant
+  ``verify(record)`` (synchrone) ou ``verify_async(record)`` (coroutine) et
+  rendant ``{"ok": bool, "detail": str}``. Le scenario y dit ce qu'est un
+  artefact reussi (un Doc lisible, un courriel envoye) ;
+- ``--expect`` : une declaration JSON (``verify_scenario_artifact.py``) que
+  l'organe relit lui-meme par les outils de lecture du serveur MCP. L'identifiant
+  annonce par l'agent est extrait de sa sortie, puis **relu par le serveur** :
+  la parole de l'agent est une declaration, jamais une preuve. Ce temoin ne
+  demande aucun code Python par scenario.
+
+Dans les deux cas, l'organe ignore le contenu du temoin : il ne fait que
+confronter l'auto-rapport a ce que le temoin constate. Le verdict est porte
+par un **seul** champ du record, ``artifact_ok`` (true / false / null), quel
+que soit le temoin employe.
+
+**Defaut explicite** : sans temoin, le banc ne mesure **que l'auto-rapport**
 et le dit dans la sortie (``measured: "auto-rapport seul"`` et la ligne
-d'avertissement de la table de synthese). Un verificateur qui leve est traite
+d'avertissement de la table de synthese). Un temoin qui leve est traite
 comme un echec de verification (fail-closed) : on ne peut pas declarer un
 artefact produit quand la verification n'a pas pu aboutir.
 
@@ -56,6 +68,14 @@ import sys
 import time
 from pathlib import Path
 from typing import Any
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from verify_scenario_artifact import (  # noqa: E402  (chemin ajoute ci-dessus)
+    DeclarationChecker,
+    load_declaration,
+    load_server,
+)
 
 MARKER = "SCENARIO_OK"
 
@@ -79,42 +99,11 @@ def render_prompt(template: str, run_id: str) -> str:
 
 
 # --------------------------------------------------------------------------
-# lecture de la configuration MCP (format .mcp.json)
+# verification d'artefact (temoin fourni par le scenario)
 # --------------------------------------------------------------------------
-def load_server(config_path: str, server_id: str) -> tuple[dict[str, str], list[str]]:
-    """Rend (env, argv) du serveur MCP demande.
-
-    Les variables ``${VAR}`` de la configuration sont resolues depuis
-    l'environnement ; une variable absente est une erreur explicite plutot
-    qu'une chaine vide silencieuse.
-    """
-    config = json.loads(io.open(config_path, encoding="utf-8").read())
-    servers = config.get("mcpServers") or config.get("servers") or {}
-    if server_id not in servers:
-        raise SystemExit(
-            f"serveur '{server_id}' absent de {config_path} "
-            f"(disponibles : {', '.join(sorted(servers))})"
-        )
-    server = servers[server_id]
-    env = {}
-    for key, value in (server.get("env") or {}).items():
-        resolved = os.path.expandvars(str(value))
-        if "${" in str(value):
-            name = str(value).strip("${} ")
-            if name not in os.environ:
-                raise SystemExit(
-                    f"variable d'environnement '{name}' absente "
-                    f"(serveur MCP '{server_id}')"
-                )
-            resolved = os.environ[name]
-        env[key] = resolved
-    argv = [str(server["command"]), *[str(a) for a in server.get("args") or []]]
-    return env, argv
-
-
-# --------------------------------------------------------------------------
-# verification d'artefact (fonction fournie par le scenario)
-# --------------------------------------------------------------------------
+# `load_server` (lecture du .mcp.json) est importe de
+# `verify_scenario_artifact.py` : c'est la source unique du format de
+# configuration, partagee par les deux temoins du banc.
 class ArtifactChecker:
     """Verificateur d'artefact fourni par le scenario.
 
@@ -155,6 +144,12 @@ class ArtifactChecker:
         return asyncio.run(self._async_fn(record))
 
 
+# Les deux expressions du second contrat : un code Python fourni par le
+# scenario, ou une declaration JSON relue par le serveur. Le banc ne les
+# distingue pas -- chacune rend le meme couple ``{"ok": bool, "detail": str}``.
+Witness = ArtifactChecker | DeclarationChecker
+
+
 def load_checker(path: str) -> ArtifactChecker:
     """Charge le verificateur d'artefact fourni par le scenario."""
     import importlib.util
@@ -168,6 +163,47 @@ def load_checker(path: str) -> ArtifactChecker:
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return ArtifactChecker(module, str(fichier))
+
+
+def build_witness(
+    args: argparse.Namespace,
+) -> Witness | None:
+    """Construit le temoin d'artefact demande par les arguments.
+
+    Le second contrat du banc (confronter l'auto-rapport a l'artefact
+    reellement produit) s'exprime de deux facons, **exclusives l'une de
+    l'autre** :
+
+    - ``--artifact-checker`` : un code Python fourni par le scenario ;
+    - ``--expect`` : une declaration JSON, relue par le serveur MCP.
+
+    Un run porte **un seul** verdict d'artefact : le champ ``artifact_ok`` du
+    record et la colonne « artefact » de la table ont donc un sens unique,
+    quel que soit le temoin employe.
+    """
+    checker_path = str(getattr(args, "artifact_checker", "") or "")
+    declaration_path = str(getattr(args, "expect", "") or "")
+    if checker_path and declaration_path:
+        raise SystemExit(
+            "--artifact-checker et --expect sont deux expressions du meme "
+            "contrat (le temoin d'artefact) : fournissez l'une des deux, "
+            "pas les deux."
+        )
+    if declaration_path:
+        config = str(getattr(args, "verify_mcp_config", "") or "")
+        server = str(getattr(args, "verify_server", "") or "")
+        if not config:
+            raise SystemExit(
+                "--expect requiert une configuration MCP de relecture "
+                "(--verify-mcp-config) : le serveur qui relit l'artefact "
+                "n'est pas necessairement celui du moteur."
+            )
+        if not server:
+            raise SystemExit("--expect requiert --verify-server.")
+        return DeclarationChecker(load_declaration(declaration_path), config, server)
+    if checker_path:
+        return load_checker(checker_path)
+    return None
 
 
 def _normalize_verdict(verdict: Any) -> tuple[bool, str]:
@@ -190,7 +226,7 @@ def _normalize_verdict(verdict: Any) -> tuple[bool, str]:
 
 
 def apply_artifact_check(
-    record: dict[str, Any], checker: ArtifactChecker | None
+    record: dict[str, Any], checker: Witness | None
 ) -> dict[str, Any]:
     """Confronte l'auto-rapport du moteur a l'artefact reellement produit.
 
@@ -237,7 +273,7 @@ def _redact_private_values(record: dict[str, Any]) -> dict[str, Any]:
 
 
 async def apply_artifact_check_async(
-    record: dict[str, Any], checker: ArtifactChecker | None
+    record: dict[str, Any], checker: Witness | None
 ) -> dict[str, Any]:
     """Variante asynchrone de :func:`apply_artifact_check` (moteur sk-agent)."""
     if checker is None:
@@ -297,7 +333,7 @@ def probe(config_path: str, server_id: str) -> int:
 # moteur A : sk-agent (appel batch sur un serveur stdio)
 # --------------------------------------------------------------------------
 async def run_sk_agent(
-    args: argparse.Namespace, checker: ArtifactChecker | None = None
+    args: argparse.Namespace, checker: Witness | None = None
 ) -> list[dict[str, Any]]:
     from mcp import ClientSession, StdioServerParameters
     from mcp.client.stdio import stdio_client
@@ -428,7 +464,7 @@ def _kill_tree(pid: int) -> None:
 
 
 def run_claude_cli(
-    args: argparse.Namespace, checker: ArtifactChecker | None = None
+    args: argparse.Namespace, checker: Witness | None = None
 ) -> list[dict[str, Any]]:
     prompt_template = io.open(args.prompt, encoding="utf-8").read()
     records: list[dict[str, Any]] = []
@@ -570,7 +606,7 @@ def analyze(paths: list[str]) -> int:
 
 
 def verify_lot(
-    paths: list[str], checker: ArtifactChecker | None, out_path: str
+    paths: list[str], checker: Witness | None, out_path: str
 ) -> int:
     """Reverifie un lot deja mesure, artefact par artefact.
 
@@ -589,7 +625,7 @@ def verify_lot(
             if checker is None:
                 apply_artifact_check(record, None)
             elif checker.is_async:
-                asyncio.run(checker.call_async(record))
+                asyncio.run(apply_artifact_check_async(record, checker))
             else:
                 apply_artifact_check(record, checker)
             etat = (
@@ -650,12 +686,34 @@ def main(argv: list[str] | None = None) -> int:
             "l'auto-rapport du moteur"
         ),
     )
+    run_parser.add_argument(
+        "--expect",
+        default="",
+        help=(
+            "declaration JSON des verifications d'artefact : le serveur "
+            "relit lui-meme ce que l'agent annonce (expression declarative "
+            "du meme contrat que --artifact-checker, qui lui est exclusif)"
+        ),
+    )
+    run_parser.add_argument(
+        "--verify-mcp-config",
+        default="",
+        help="configuration MCP du serveur qui relit l'artefact (avec --expect)",
+    )
+    run_parser.add_argument(
+        "--verify-server",
+        default="",
+        help="identifiant du serveur qui relit l'artefact (avec --expect)",
+    )
 
     verify_parser = sub.add_parser(
         "verify", help="reverifie l'artefact d'un lot deja mesure"
     )
     verify_parser.add_argument("files", nargs="+")
     verify_parser.add_argument("--artifact-checker", default="")
+    verify_parser.add_argument("--expect", default="")
+    verify_parser.add_argument("--verify-mcp-config", default="")
+    verify_parser.add_argument("--verify-server", default="")
     verify_parser.add_argument("--out", default="")
 
     analyze_parser = sub.add_parser("analyze", help="table de synthese des runs")
@@ -668,9 +726,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "analyze":
         return analyze(args.files)
 
-    checker: ArtifactChecker | None = None
-    if getattr(args, "artifact_checker", ""):
-        checker = load_checker(args.artifact_checker)
+    checker: ArtifactChecker | DeclarationChecker | None = build_witness(args)
 
     if args.command == "verify":
         return verify_lot(args.files, checker, args.out)

@@ -12,8 +12,8 @@ avec les mêmes outils, quel moteur réussit, en combien de temps, à quel coût
 
 | Grandeur | Source | Remarque |
 |---|---|---|
-| Taux de réussite | marqueur de fin de scénario (`SCENARIO_OK`) | le **scénario** décide du marqueur ; c'est le seul contrat entre l'organe et le scénario |
-| Artefact produit | vérificateur fourni par le scénario | le marqueur est un **auto-rapport** : sans vérificateur, l'organe ne mesure que lui, et le dit |
+| Taux de réussite | marqueur de fin de scénario (`SCENARIO_OK`) | le **scénario** décide du marqueur ; c'est le premier contrat entre l'organe et le scénario |
+| Artefact produit | témoin d'artefact (voir ci-dessous) | le marqueur est un **auto-rapport** : sans témoin, l'organe ne mesure que lui, et le dit |
 | Latence | horloge murale autour de l'appel | une latence par run, pas par tour |
 | Jetons | `usage` de la réponse du moteur | noms de clés différents selon le moteur, d'où l'extraction best-effort |
 | Coût | `total_cost_usd` (CLI) / absent (sk-agent local) | un moteur local n'a pas de coût monétaire |
@@ -27,20 +27,82 @@ réellement (un document lisible, un courriel parti) — c'est le rôle du
 témoin externe, mais **appelé par l'organe**, run par run, au lieu d'être
 rejoué à la main après coup.
 
-Le vérificateur est **le scénario** qui dit ce qu'est un artefact réussi : un
-fichier Python (`--artifact-checker`) exposant `verify(record)` (synchrone)
-ou `verify_async(record)` (coroutine), rendu sous la forme
+Ce témoin s'exprime de **deux façons**, qui sont deux expressions du *même*
+contrat : le banc ne les distingue pas, et chacune rend le même couple
 `{"ok": bool, "detail": str}`.
+
+| Expression | Ce qu'elle demande | Pour qui |
+|---|---|---|
+| `--artifact-checker <fichier.py>` | un fichier Python exposant `verify(record)` (synchrone) ou `verify_async(record)` (coroutine) | un scénario dont l'artefact se vérifie par une logique qu'aucun motif générique ne décrit |
+| `--expect <declaration.json>` | une **déclaration** : des motifs et des attentes, relus par le serveur | un scénario dont l'artefact se vérifie par des critères génériques (un fichier existe, son contenu contient telle section) |
+
+Les deux sont **exclusives** : un run porte un seul verdict d'artefact, donc
+un seul champ `artifact_ok` dans le record et une seule colonne « artefact »
+dans la table.
 
 | Cas | Ce que l'organe enregistre |
 |---|---|
-| aucun vérificateur fourni | `artifact_ok: null`, `measured: "auto-rapport seul"` ; la table affiche `n/a` et une ligne d'avertissement explicite |
-| vérificateur `ok` | `artifact_ok: true`, le run reste réussi |
-| vérificateur `ko` | `artifact_ok: false`, **le run échoue** même si le moteur a écrit `SCENARIO_OK` |
-| vérificateur en erreur | `artifact_ok: false` (fail-closed) : on ne déclare pas un artefact produit quand la vérification n'a pas pu aboutir |
+| aucun témoin fourni | `artifact_ok: null`, `measured: "auto-rapport seul"` ; la table affiche `n/a` et une ligne d'avertissement explicite |
+| témoin `ok` | `artifact_ok: true`, le run reste réussi |
+| témoin `ko` | `artifact_ok: false`, **le run échoue** même si le moteur a écrit `SCENARIO_OK` |
+| témoin en erreur | `artifact_ok: false` (fail-closed) : on ne déclare pas un artefact produit quand la vérification n'a pas pu aboutir |
 
-Le vérificateur ne dépend que du `run_id` du record : un lot déjà mesuré peut
+Le témoin ne dépend que du `run_id` du record : un lot déjà mesuré peut
 donc être **re-vérifié** (`verify`) sans rejouer les moteurs.
+
+### Le témoin déclaratif (`--expect`)
+
+L'identifiant que l'agent annonce est extrait de **sa sortie**, puis **relu
+par le serveur** : la parole de l'agent est une déclaration, jamais une
+preuve.
+
+```json
+{
+  "extract": {"doc_id": "SCENARIO_OK doc=([A-Za-z0-9_-]+)"},
+  "checks": [
+    {
+      "id": "doc-annonce-trouve",
+      "tool": "search_drive_files",
+      "args": {"user_google_email": "<compte>", "query": "name contains '...'"},
+      "expect": {"count": {"pattern": "^- Name: ", "at_least": 1}}
+    },
+    {
+      "id": "doc-annonce-lisible",
+      "tool": "get_drive_file_content",
+      "args": {"user_google_email": "<compte>", "file_id": "{doc_id}"},
+      "expect": {"text_all": ["section attendue"], "text_none": ["TODO"]}
+    }
+  ]
+}
+```
+
+`extract` : expressions régulières appliquées à la sortie de l'agent ; le
+groupe capturé devient une valeur nommée, utilisable dans les arguments sous
+la forme `{nom}`. Une valeur non extraite fait **échouer** le check qui
+l'utilise — l'absence de preuve n'est jamais un succès.
+
+`expect` (facultatif) :
+
+| Clé | Sens |
+|---|---|
+| `count` | `{"pattern": <motif>, "at_least": N, "at_most": M}` — nombre d'éléments trouvés dans la **sortie texte** de l'outil (un serveur MCP rend souvent du texte, pas du JSON : c'est le motif qui identifie un élément) |
+| `text_all` / `text_any` / `text_none` | fragments de texte présents / alternatives / interdits |
+| `json_equals` | chemin pointé → valeur attendue, pour les serveurs qui rendent du JSON |
+| `ignore_case` | insensibilise à la casse pour les comparaisons de texte |
+
+Le serveur qui relit l'artefact n'est pas nécessairement celui du moteur :
+`--verify-mcp-config` et `--verify-server` le désignent.
+
+L'organe `verify_scenario_artifact.py` s'emploie aussi seul, pour rejouer
+une déclaration sur une sortie d'agent déjà enregistrée :
+
+```bash
+python scripts/benchmarks/verify_scenario_artifact.py \
+    --mcp-config <cfg.json> --server google-workspace \
+    --expect <declaration.json> --agent-output <sortie.txt>
+```
+
+Code de retour `0` si l'artefact est vérifié, `1` sinon.
 
 ## Usage
 
@@ -67,6 +129,13 @@ python scripts/benchmarks/agent_engine_ab.py run --engine claude-cli \
     --mcp-config <cfg.json> --prompt <scenario.md> \
     --runs 10 --prefix b1 --out <dir>/results/runs_B.jsonl \
     --artifact-checker scripts/benchmarks/checks/<verificateur>.py
+
+# 5bis. (variante) vérifier l'artefact par une déclaration JSON
+python scripts/benchmarks/agent_engine_ab.py run --engine claude-cli \
+    --mcp-config <cfg.json> --prompt <scenario.md> \
+    --runs 10 --prefix b1 --out <dir>/results/runs_B.jsonl \
+    --expect <declaration.json> \
+    --verify-mcp-config <cfg.json> --verify-server google-workspace
 
 # 6. re-vérifier un lot déjà mesuré (aucun moteur rejoué)
 python scripts/benchmarks/agent_engine_ab.py verify \
@@ -110,8 +179,9 @@ contient l'authentification OAuth et n'est jamais committée.
   déclare « j'ai écrit dans le document » peut se tromper ; relire le support
   (Drive, dépôt, base) est la mesure qui fait foi. Le témoin s'écrit par
   scénario, hors de cet organe, parce qu'il dépend du support — mais
-  l'organe sait l'**appeler** (`--artifact-checker`) et le rejouer sur un lot
-  déjà mesuré (`verify`).
+  l'organe sait l'**appeler** (`--artifact-checker` pour un code Python,
+  `--expect` pour une déclaration) et le rejouer sur un lot déjà mesuré
+  (`verify`).
 - **Les préfixes de run sont distincts par moteur** (`a1`, `b1`…) : un même
   identifiant partagé entre moteurs rend le témoin externe ambigu.
 - **L'authentification reste celle du serveur MCP** (OAuth local, variables
@@ -123,8 +193,12 @@ contient l'authentification OAuth et n'est jamais committée.
 - L'extraction des jetons est **best-effort** : un sk-agent qui ne rend pas
   son bloc `usage` produit `{}`, ce qui n'est pas la même chose que zéro jeton.
 - Le marqueur mesure la **réussite déclarée**, pas la réussite vérifiée :
-  sans `--artifact-checker`, l'organe ne mesure que l'auto-rapport, et la
+  sans témoin d'artefact, l'organe ne mesure que l'auto-rapport, et la
   table de synthèse le dit.
+- Le témoin déclaratif (`--expect`) **lit la sortie de l'agent** pour y
+  trouver l'identifiant annoncé : il dépend donc de ce que le moteur
+  imprime, pas seulement du support. Un moteur qui n'annonce rien fait
+  échouer le check — l'absence de preuve n'est pas un succès.
 - Les deux moteurs n'ont pas les mêmes capacités : le CLI rend un modèle et
   un coût par run, sk-agent rend des étapes. La table les compare sur les
   grandeurs communes (réussite, latence, jetons) et laisse le reste au

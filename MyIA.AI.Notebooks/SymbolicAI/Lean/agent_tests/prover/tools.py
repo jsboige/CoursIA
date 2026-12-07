@@ -7,6 +7,7 @@ Agent Framework auto-infers schemas from type hints + docstrings.
 import json
 import re
 import time
+import tempfile
 import uuid
 import difflib
 import hashlib
@@ -17,7 +18,17 @@ from typing import Optional, Dict, List
 from .state import ProofState, TacticAttempt, SorryContext
 from .trace import TraceLogger
 from .knowledge import ProofKnowledgeBase
-from .lean_utils import count_real_sorries, resolve_lake_module
+from .lean_utils import (
+    _ERROR_BODY_MAX_CHARS,
+    _ERROR_BODY_MAX_LINES,
+    _ERROR_TOKEN,
+    _LAKE_STATUS_RE,
+    _OTHER_DIAGNOSTIC_RE,
+    _match_lean_error_header,
+    count_real_sorries,
+    find_real_sorry_lines,
+    resolve_lake_module,
+)
 
 # Forensic anti-gaming guards (axiom-cheat + sorry-relocation) live in the
 # stdlib-only `forensic_guards` module so their unit tests can load them by
@@ -50,16 +61,7 @@ from .size_guard import (
     check_size_delta,
 )
 
-# Canonical Lean/Lake error marker (#8694) -- kept byte-identical to
-# ``LeanVerifier._ERROR_TOKEN`` (``agent_tests/lean_server.py``). Lean 4 spells
-# a diagnostic either bare (``error:``) or tagged with a diagnostic class
-# (``error(lean.unknownIdentifier):``); matching the SHAPE rather than the
-# literals we happened to have seen is what stops a new Lean spelling from
-# silently reopening the #6790 false negative. The two modules cannot share an
-# import (``lean_server.py`` lives one directory up and is spec-loaded by
-# ``prover/verifier.py``), so the agreement the docstrings claim is pinned by
-# ``tests/test_error_marker_contract.py`` instead of left to prose.
-_ERROR_TOKEN = r"error(?:\([^)]*\))?"
+# D17 (#1453) : l'analyse des diagnostics (corps, bornes) vit dans ``lean_utils`` -- voir ``_parse_lean_errors``.
 
 
 def _count_sorries_from_build_output(raw_output) -> int:
@@ -149,13 +151,26 @@ def _parse_lean_errors(raw_output) -> list:
     it) and killed the whole run, losing the trace and the [BG] postlude.
     Normalize list/tuple input to one line per entry so every call site parses
     identically whether it feeds raw build output or an already-split list.
+
+    Body of a diagnostic (D17, #1453 passe 30): ``message`` is the WHOLE
+    diagnostic -- the header text plus its continuation lines, up to the next
+    diagnostic, a Lake status line or the end of output, bounded by
+    ``_ERROR_BODY_MAX_LINES`` / ``_ERROR_BODY_MAX_CHARS``. Until then every
+    message stopped at its header line: ``unsolved goals`` without the goals,
+    ``Type mismatch`` without the types (longest message the agent saw in
+    passe 30: 161 characters). One entry per header line, as before: the
+    count contract with ``LeanVerifier._extract_errors`` is untouched.
     """
     if raw_output is None:
         raw_output = ""
     elif isinstance(raw_output, (list, tuple)):
         raw_output = "\n".join(str(item) for item in raw_output)
     errors = []
-    for line in raw_output.split("\n"):
+    lines = raw_output.split("\n")
+    index = 0
+    while index < len(lines):
+        line = lines[index]
+        index += 1
         # Probe scratch files emit errors BY DESIGN, never a real target error
         # (#6790 forensic, GoalExtract miscount / Pathologie 1b).  The goal-
         # extraction probe (``_GoalExtract.lean``) forces a deliberate type
@@ -169,26 +184,35 @@ def _parse_lean_errors(raw_output) -> list:
         # reports errors from the module actually under proof.
         if "_GoalExtract.lean" in line or "_SorryVerify.lean" in line:
             continue
-        # Standard positional: <file>:<line>:<col>: error: <msg>
-        m = re.search(r"(\d+):(\d+): " + _ERROR_TOKEN + r": (.*)", line)
-        if m:
-            errors.append({"line": int(m.group(1)), "message": m.group(3)})
+        header = _match_lean_error_header(line)
+        if header is None:
             continue
-        # Lake-prefix positional: error: <file>:<line>:<col>: <msg>  (grain a-2)
-        m = re.search(_ERROR_TOKEN + r": .*?(\d+):(\d+): (.*)", line)
-        if m:
-            errors.append({"line": int(m.group(1)), "message": m.group(3)})
-            continue
-        # Non-positional, substring form: <file>: error: <msg> (module-level)
-        m = re.search(r":\s*" + _ERROR_TOKEN + r":", line)
-        if m:
-            errors.append({"line": None, "message": line[m.end():].strip()})
-            continue
-        # Non-positional, line-start form: error: <msg> (message-only / lake-prefix no-col)
-        m = re.match(_ERROR_TOKEN + r":", line.lstrip())
-        if m:
-            errors.append({"line": None, "message": line.lstrip()[m.end():].strip()})
-            continue
+        # D17: the diagnostic's body follows its header (see the constants
+        # above). It ends at the next diagnostic of any severity, at a Lake
+        # status line, at a probe line, or at the end of the output -- never
+        # at a blank line, which a goal context contains.
+        body_lines = [header[1]]
+        while index < len(lines):
+            following = lines[index]
+            if (_match_lean_error_header(following) is not None
+                    or _OTHER_DIAGNOSTIC_RE.search(following)
+                    or _LAKE_STATUS_RE.match(following)
+                    or "_GoalExtract.lean" in following
+                    or "_SorryVerify.lean" in following):
+                break
+            body_lines.append(following.rstrip())
+            index += 1
+        # A trailing empty line ends the output; it is not a body line.
+        while len(body_lines) > 1 and not body_lines[-1]:
+            body_lines.pop()
+        extra_lines = max(0, len(body_lines) - _ERROR_BODY_MAX_LINES)
+        message = "\n".join(body_lines[:_ERROR_BODY_MAX_LINES]).rstrip()
+        if len(message) > _ERROR_BODY_MAX_CHARS:
+            message = message[:_ERROR_BODY_MAX_CHARS] + " ...[truncated]"
+            extra_lines = 0
+        if extra_lines:
+            message += f"\n...[{extra_lines} more continuation line(s) truncated]"
+        errors.append({"line": header[0], "message": message})
     return errors
 
 
@@ -1103,16 +1127,37 @@ class TacticTools:
 
     def submit_tactic(self, tactic: str, confidence: float = 0.5,
                       reasoning: str = "") -> str:
-        """Submit a Lean 4 tactic to prove the theorem. Provide ONLY the tactic(s) after `by`."""
+        """Submit a Lean 4 tactic to prove the theorem. Provide ONLY the tactic(s) after `by`.
+
+        This call RECORDS the tactic as an attempt: it does not edit the file
+        and runs no build. In the multi-agent workflow the verifier applies
+        the recorded tactic when the turn ends, so end your turn right after
+        submitting -- do not call compile() and do not resubmit the same
+        tactic through file_replace_sorry. To edit the file inside the turn,
+        call file_replace_sorry directly.
+        """
         attempt_id = self._state.add_tactic_attempt(
             tactic=tactic, confidence=confidence,
             explanation=reasoning,
         )
+        # D16 (#1453, passe 30): the answer used to stop at
+        # ``status: submitted``, which reads as an applied edit. Measured:
+        # the agent submitted a complete proof, called compile() on the
+        # unchanged file, saw one sorry and rewrote the same proof through
+        # file_replace_sorry -- a build, a second generation (41 s) for
+        # nothing, and the run counted an attempt never built as submitted.
         return json.dumps({
             "attempt_id": attempt_id,
             "tactic": tactic,
             "confidence": confidence,
             "status": "submitted",
+            "file_modified": False,
+            "note": (
+                "RECORDED ONLY: this call did not edit the file and ran no "
+                "build. The verifier applies this tactic when your turn ends "
+                "(multi-agent workflow). End your turn now: do not call "
+                "compile() and do not resubmit it via file_replace_sorry."
+            ),
         }, ensure_ascii=False)
 
     def file_read_lines(self, start: int, end: int, path: str = "") -> str:
@@ -1127,14 +1172,22 @@ class TacticTools:
         return _read_lines_from_source(content, start, end)
 
     def file_find_sorry_lines(self) -> str:
-        """Find all sorry lines in the file with their line numbers and surrounding context."""
+        """Find the lines holding a real `sorry` token, with their line numbers and surrounding context.
+
+        Prose mentioning "sorry" (docstrings, comments) is never reported.
+        """
         if not self._filepath:
             return json.dumps({"error": "No file configured"})
         content = Path(self._filepath).read_text(encoding="utf-8")
         lines = content.split("\n")
+        # D10 (#1453, passe 30): the bare substring ``"sorry" in line`` also
+        # matched docstring prose -- 3 "sorry lines" reported on
+        # ``RepeatedGames/Panel.lean`` for 1 real token. Same scanner and
+        # token as every sorry gate of the harness.
+        real_sorry_lines = set(find_real_sorry_lines(content))
         sorry_lines = []
         for i, line in enumerate(lines):
-            if "sorry" in line:
+            if (i + 1) in real_sorry_lines:
                 start_ctx = max(0, i - 2)
                 end_ctx = min(len(lines), i + 3)
                 ctx = "\n".join(
@@ -1476,13 +1529,43 @@ class TacticTools:
             }, ensure_ascii=False)
         return None
 
+    def _preserve_lost_progress(self, content: str, suffix: str = "") -> Path:
+        """Write a lost-progress snapshot OUTSIDE the lake (D13, #1453).
+
+        The veto branch used to keep the non-compiling content in the target
+        file ("Preserving progress, not reverting"). Two consequences, both
+        measured on run traces: the run could end with a file that does not
+        build (the RUNBOOK calls that "should be impossible"), and the content
+        landed in ``_best_content``, which ``compile()``'s regression
+        auto-restore writes BACK to the file -- a delayed corruption.
+
+        The snapshot keeps the agent's work retrievable without holding it in
+        ``_best_content`` (build-verified only) and without a stray ``.lean``
+        module in the lake directory. Callers restore the compile-green
+        content and report this path.
+
+        ``suffix`` tells the two snapshots of one veto apart: the default
+        keeps the rejected edit, ``".entry_state"`` keeps the unverified
+        content that edit started from.
+        """
+        stamp = time.strftime("%Y%m%dT%H%M%S")
+        directory = Path(tempfile.gettempdir()) / "prover_lost_progress"
+        directory.mkdir(parents=True, exist_ok=True)
+        path = directory / (f"{Path(self._filepath).stem}_{stamp}_"
+                            f"{self._session_id}{suffix}.lean.txt")
+        path.write_text(content, encoding="utf-8")
+        return path
+
     def _build_check_or_revert(self, original_content: str, operation: str
                                ) -> Optional[Dict]:
         """After writing, run lake build. If it fails, revert and return diagnostics.
 
         Returns None when the build succeeds (caller continues normally).
         Returns a dict with `error` + `errors` + `reverted=True` on failure;
-        the original file content is restored before returning.
+        the original file content is restored before returning -- except on
+        the LOST_PROGRESS veto, which restores the last build-verified
+        content instead and snapshots both the rejected edit and, when it
+        differs, the entry state (``entry_state_path``).
         """
         try:
             from .verifier import get_verifier
@@ -1578,42 +1661,69 @@ class TacticTools:
         # LOST_PROGRESS prevention (2026-05-26, Epic #1453):
         # Before reverting, check if sorry count actually decreased.
         # If the edit reduced sorry count but introduced non-sorry errors,
-        # preserve the progress rather than throwing it away.
+        # keep the progress -- but OUT OF TREE (D13, #1453): the target is
+        # restored to its last build-verified content, so the run never leaves
+        # a non-compiling file behind, and ``_best_content`` (which compile()'s
+        # regression auto-restore writes back, tools.py:2630) stays
+        # build-verified.
         current_content = Path(self._filepath).read_text(encoding="utf-8")
         current_sorry_count = count_real_sorries(current_content)
         original_sorry_count = count_real_sorries(original_content)
         if current_sorry_count < original_sorry_count and non_sorry_errors:
-            # Progress made but with non-sorry errors — log but don't revert.
-            # Update best snapshot if this is an improvement.
-            if current_sorry_count < self._best_sorry_count:
-                self._best_content = current_content
-                self._best_sorry_count = current_sorry_count
+            preserved_path = self._preserve_lost_progress(current_content)
+            if self._last_build_ok_content is not None:
+                restore_content = self._last_build_ok_content
+                restored_from = "last_build_ok"
+            else:
+                restore_content = original_content
+                restored_from = "entry_state"
+            Path(self._filepath).write_text(restore_content, encoding="utf-8")
+            # The entry state is not always the verified content: an edit
+            # accepted with build_check=False since the last verified build
+            # leaves unverified lines on disk. Restoring the verified content
+            # drops them, so keep them retrievable too (review 6213767495).
+            entry_state_path: Optional[Path] = None
+            if original_content != restore_content:
+                entry_state_path = self._preserve_lost_progress(
+                    original_content, suffix=".entry_state")
             if self._trace:
                 self._trace.log(
                     agent="TacticTools", role="lost_progress_veto",
                     content=(f"LOST_PROGRESS VETO: sorry {original_sorry_count}->"
                              f"{current_sorry_count} but {len(non_sorry_errors)} "
-                             f"non-sorry errors. Preserving progress, not reverting."),
+                             f"non-sorry errors. Progress preserved at "
+                             f"{preserved_path}; file restored to {restored_from}."
+                             + (f" Unverified entry state preserved at "
+                                f"{entry_state_path}."
+                                if entry_state_path is not None else "")),
                     duration_s=0.01,
                     tool_result=str(non_sorry_errors[:3]),
                 )
-            # Return the errors so the agent knows what's broken, but don't revert
-            # #1453 forensic (cycle-98): the veto preserves progress but the build
-            # STILL failed — count it for streak parity with compile() (which
-            # increments on every fail regardless of sorry progress). _best_content
-            # is already saved above, so no progress is lost if the storm guard
-            # fires on the next edit.
+            # #1453 forensic (cycle-98): the veto preserves progress but the
+            # edit's build STILL failed -- count it for streak parity with
+            # compile() (which increments on every fail regardless of sorry
+            # progress), so the storm guard sees repeated vetoes too.
             self._bump_compile_fail()
-            return {
+            veto_result = {
                 "error": (
                     f"BUILD has {len(non_sorry_errors)} non-sorry errors, but sorry "
                     f"count decreased {original_sorry_count}->{current_sorry_count}. "
-                    f"Progress preserved (not reverted). Fix remaining errors."
+                    f"The file is back to its last compiling state "
+                    f"({restored_from}); your progress is saved at {preserved_path}."
+                    + (f" The unverified content this edit started from is "
+                       f"saved at {entry_state_path}."
+                       if entry_state_path is not None else "")
+                    + " Re-apply it in smaller steps that keep the build green."
                 ),
-                "reverted": False,
+                "reverted": True,
+                "restored_from": restored_from,
                 "sorry_progress": True,
+                "preserved_path": str(preserved_path),
                 "errors": non_sorry_errors[:8],
             }
+            if entry_state_path is not None:
+                veto_result["entry_state_path"] = str(entry_state_path)
+            return veto_result
 
         # Build failed with real errors — revert to original.
         Path(self._filepath).write_text(original_content, encoding="utf-8")
