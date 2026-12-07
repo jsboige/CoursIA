@@ -988,7 +988,7 @@ layout: default
 
 
 ---
-class: nb-map nb-k88
+class: nb-map nb-k84
 ---
 
 # Réseaux bayésiens et inférence : les notebooks
@@ -1006,6 +1006,8 @@ class: nb-map nb-k88
 <div class="nb-card"><p class="nb-step">Variables continues</p><p class="nb-what">Gaussiennes, lois conjuguées, mélanges : le scénario du cycliste.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-02-Gaussian-Mixtures.ipynb" target="_blank" rel="noopener">Infer-02-Gaussian-Mixtures</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-02-Gaussian-Mixtures.ipynb" target="_blank" rel="noopener">PyMC-02</a></p></div>
 
 <div class="nb-card"><p class="nb-step">MCMC à la main</p><p class="nb-what">Metropolis-Hastings et Gibbs codés pas à pas, avec leurs diagnostics de convergence.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Fondations/Probas-MCMC-Echantillonnage-Metropolis-Python.ipynb" target="_blank" rel="noopener">MCMC Python</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Fondations/Probas-MCMC-Echantillonnage-Metropolis-CSharp.ipynb" target="_blank" rel="noopener">MCMC C#</a></p></div>
+
+<div class="nb-card"><p class="nb-step">De l’observation à l’intervention</p><p class="nb-what">P(Y | X) n’est pas P(Y | do(X)) : l’échelle de Pearl et l’inférence causale.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-05-Causal-Inference.ipynb" target="_blank" rel="noopener">Infer-05-Causal-Inference</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Causalite/Causalite-00-Echelle-de-Pearl-Intro-Python.ipynb" target="_blank" rel="noopener">Causalite-00</a></p></div>
 
 </div>
 
@@ -2555,7 +2557,7 @@ class: nb-concept nb-center nb-k96
 <p class="notebook-reference">Notebook : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07c-POMDP.ipynb" target="_blank" rel="noopener">DecPyMC-07c-POMDP</a> (problème du tigre, maintenance, diagnostics ArviZ).</p>
 
 ---
-class: nb-map nb-k92
+class: nb-map nb-k88
 ---
 
 # Décision séquentielle : les notebooks
@@ -2573,8 +2575,7 @@ class: nb-map nb-k92
 <div class="nb-card"><p class="nb-step">POMDP</p><p class="nb-what">Le tigre, la maintenance prédictive, des croyances vérifiées par ArviZ.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07c-POMDP.ipynb" target="_blank" rel="noopener">DecPyMC-07c</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb" target="_blank" rel="noopener">DecInfer-07 § POMDP</a></p></div>
 
 <div class="nb-card"><p class="nb-step">Face à un prédicteur</p><p class="nb-what">Newcomb&nbsp;: une boîte opaque, pleine si un prédicteur a prévu que vous la preniez seule. EDT la prend seule, CDT prend les deux&nbsp;; CCDT est une voie médiane, UDT choisit une politique.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-Predicteur-Python.ipynb" target="_blank" rel="noopener">DecInfer-09</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01-EDT-CDT-CCDT-UDT.ipynb" target="_blank" rel="noopener">ReglesDeDecision-01</a></p></div>
-
-
+<div class="nb-card"><p class="nb-step">Capstone actuariel</p><p class="nb-what">Toute la chaîne : modèle bayésien, utilité, décision de souscription.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-08-Actuariat-Capstone.ipynb" target="_blank" rel="noopener">DecPyMC-08</a></p></div>
 
 </div>
 
