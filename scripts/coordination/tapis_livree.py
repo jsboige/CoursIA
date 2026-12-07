@@ -1,0 +1,83 @@
+#!/usr/bin/env python3
+"""L'ecart LIVREE, decide par la GRAMMAIRE canonique des livraisons (#30742).
+
+Le tapis decidait qu'une issue etait « servable » alors que son fil portait
+une livraison : deux parseurs de marqueurs vivaient en parallele, le parseur
+etroit de `tapis_marqueurs` et la grammaire canonique
+`coordination/delivery_grammar.py`. Trois instances mesurees, lues sur le fil
+complet : #29938 (dossier `[CLOSURE PREFLIGHT]` de verdict `CLOSE`), #29987 et
+#11556 (`[INFO] candidate-delivered`).
+
+Ce module est la couture entre les deux : il lit la grammar unique et rend
+ce que le tapis en fait -- un ecart, ou rien. Il ne reimplemente aucune
+forme : la grammaire les nomme, et ce module ne fait que les choisir.
+
+Trois lectures, et le sens de chacune est dit :
+
+- `motif` : l'ecart LIVREE du fil, ou None ;
+- `atteste_sans_pr` : le fil atteste-t-il une livraison **sans designer de
+  PR** ? alors le diff n'a rien a verifier, et rien a contredire ;
+- `forme` : la FORME du dernier evenement de livraison du fil.
+
+Le module est un SEAM : `tapis_rapide.py` et `tapis_diff.py` l'importent, il
+ne les importe pas (pas de cycle).
+"""
+from __future__ import annotations
+
+from coordination import delivery_grammar
+from coordination.tapis_marqueurs import _JAMAIS, Evt, _dt, _rouverte
+
+
+#: Les formes qui attestent l'issue ENTIERE, sans designer de PR.
+FORMES_SANS_PR = (delivery_grammar.FORME_ATTESTATION, delivery_grammar.FORME_DOSSIER)
+
+#: Le MOT de chaque forme : ce que l'ecart dit a la lane qui le lit.
+MOTS = {
+    delivery_grammar.FORME_DOSSIER:
+        "dossier [CLOSURE PREFLIGHT] (verdict CLOSE) : la livraison est acquise",
+    delivery_grammar.FORME_ATTESTATION:
+        "attestation [INFO] candidate-delivered : l'issue entiere est livree",
+    delivery_grammar.FORME_EPIC:
+        "livraison epic-wide ([DELIVERED] sans paths:) : l'issue est livree",
+}
+
+
+def mot_forme(forme: str) -> str:
+    """Le mot d'une forme de livraison -- le meme, partout ou il est dit."""
+    return MOTS.get(forme, "livraison attestee par le fil : l'issue est livree")
+
+
+def forme(comments: list[dict]) -> str:
+    """La FORME du dernier evenement de livraison du fil."""
+    return delivery_grammar.delivery_event(
+        [c.get("body") or "" for c in comments], dossier=True)[1]
+
+
+def atteste_sans_pr(comments: list[dict]) -> bool:
+    """Le fil atteste-t-il une livraison qui ne designe aucune PR ?
+
+    Une ATTESTATION (`[INFO] candidate-delivered`) et un DOSSIER de cloture
+    (`[CLOSURE PREFLIGHT]`) affirment l'issue ENTIERE : ils ne designent pas
+    de PR a verifier, et le diff n'a donc rien a dire sur eux. C'est la meme
+    affirmation que le LABEL `candidate-delivered`, qui ecarte deja l'issue
+    du service : le commentaire et le label ne peuvent pas dire deux choses
+    contraires.
+    """
+    return forme(comments) in FORMES_SANS_PR
+
+
+def motif(comments: list[dict], evts: list[Evt]) -> str | None:
+    """L'ecart LIVREE du fil, ou None si le fil n'atteste aucune livraison.
+
+    Une reprise posterieure rouvre l'issue : l'evenement de livraison est
+    date, et `_rouverte` dit si le fil a ete repris apres lui.
+    """
+    bodies = [c.get("body") or "" for c in comments]
+    index, forme_evenement = delivery_grammar.delivery_event(bodies, dossier=True)
+    if forme_evenement in (delivery_grammar.FORME_AUCUNE,
+                           delivery_grammar.FORME_REVOKED):
+        return None
+    quand = _dt(comments[index].get("created_at")) or _JAMAIS
+    if _rouverte(evts, quand):
+        return None
+    return mot_forme(forme_evenement)

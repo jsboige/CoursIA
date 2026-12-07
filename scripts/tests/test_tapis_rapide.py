@@ -106,11 +106,23 @@ def test_parapluie_gele_en_dur_et_ses_enfants():
     assert etat(lec, 3).ecart is None
 
 
-def test_livree_par_le_dernier_commentaire_seulement():
+def test_livree_par_le_dernier_evenement_de_livraison():
+    """#30742 : la grammaire retient le DERNIER EVENEMENT, pas le dernier
+    commentaire.
+
+    L'invariant remplace -- le parseur etroit ne lisait l'attestation que dans
+    le DERNIER commentaire -- produisait le faux `servable` mesure sur #29987
+    et #11556 : une issue livree, suivie d'une remarque ordinaire, etait
+    servie comme un grain neuf. Un commentaire ordinaire n'est pas un
+    evenement de livraison : il n'efface donc pas l'attestation. Ce qui
+    l'efface, c'est une REPRISE posterieure (`tapis_livree.motif`) ou une
+    retractation.
+    """
     info = com(10, "Grain: x\n[INFO] candidate-delivered -- lane myia-po-2028:CoursIA")
     lec = lecture([issue(1, comments=[info]),
                    issue(2, comments=[info, com(2, "Une remarque sans marqueur.")])])
-    assert etat(lec, 1).ecart == "LIVREE" and etat(lec, 2).ecart is None
+    assert etat(lec, 1).ecart == "LIVREE"
+    assert etat(lec, 2).ecart == "LIVREE"
 
 
 def test_delivered_sans_paths_contre_avec_paths_sur_consolidation():

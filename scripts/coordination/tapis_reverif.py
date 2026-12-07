@@ -19,7 +19,7 @@ import time
 from collections.abc import Callable
 from datetime import datetime
 
-from coordination import gh_bulk, gh_snapshot
+from coordination import fil_tronque, gh_bulk, gh_snapshot
 from coordination.tapis_marqueurs import evenements
 
 #: Lecture du fil complet d'une issue, deja adaptee a la forme des marqueurs
@@ -40,7 +40,15 @@ def lire_defaut(numero: int) -> list[dict]:
 
 
 def _tronque(it: dict) -> bool:
-    return (it.get("comments_total") or 0) > len(it.get("comments") or [])
+    """Le fil lu est-il tronque -- en NOMBRE ou en CONTENU ?
+
+    En nombre : la fenetre des 12 derniers commentaires n'est pas tout le fil.
+    En contenu : un corps a ete coupe par la lecture groupee, et le marqueur
+    qui ecarte le grain (dossier de cloture) peut disparaitre du corps lu
+    (#30742, instance #29938 mesuree).
+    """
+    return ((it.get("comments_total") or 0) > len(it.get("comments") or [])
+            or fil_tronque.tronque(it.get("comments")))
 
 
 def _redecrire(e, ouvertes: dict, parents: dict, ctx: dict,

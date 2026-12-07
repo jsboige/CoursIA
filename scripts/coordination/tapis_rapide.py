@@ -26,10 +26,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from coordination import (frozen_campaigns, gh_bulk, gh_recherche, tapis_acceptance, tapis_assiette,
                          tapis_dernier_grain, tapis_ecarts_fond, tapis_equilibre, tapis_nature,
                          tapis_origami, tapis_attente, tapis_borne, tapis_cle, tapis_sature,
-                         tapis_service, tapis_voie_leger)
+                         tapis_service, tapis_voie_leger, tapis_livree)
 from coordination.tapis_etat_issue import Etat  # noqa: F401  (re-export : une seule adresse)
 from coordination.tapis_marqueurs import (
-    _FENCE_RE, _INFO_LIVRE_RE, _MARQUEUR_RE, Evt, _age, _dt, _iso, _rouverte,
+    _FENCE_RE, _MARQUEUR_RE, Evt, _age, _dt, _iso, _rouverte,
     claims_ouverts, evenements, lane_de_pr)
 from coordination.tapis_hors_flotte import ecart_hors_flotte
 from coordination.tapis_labels import ecart_label
@@ -121,16 +121,17 @@ def _gel(n: int, body: str, evts: list[Evt], ancetres: list[int]) -> str | None:
 
 
 def _livree(it: dict, e: Etat, evts: list[Evt]) -> str | None:
-    dernier = (it.get("comments") or [])[-1:]
-    if dernier and _INFO_LIVRE_RE.search(_FENCE_RE.sub("", dernier[0].get("body") or "")):
-        return "dernier commentaire [INFO] candidate-delivered"
+    """L'ecart LIVREE, decide par la GRAMMAIRE canonique des livraisons.
+
+    Source UNIQUE : `coordination.delivery_grammar` (#30742), lue par
+    `coordination.tapis_livree` : le parseur etroit ne voyait ni le dossier
+    `[CLOSURE PREFLIGHT]` ni une attestation posee ailleurs que dans le
+    dernier commentaire -- une issue livree pouvait etre servie comme un
+    grain neuf. La reprise posterieure rouvre le fil : elle est cotee la-bas.
+    """
     if e.conteneur or e.consolidation:
         return None  # un [DELIVERED] y livre une tranche, pas l'issue
-    livres = [ev for ev in evts if ev.marque == "DELIVERED"]
-    if livres and livres[-1].paths is None and not _rouverte(evts, livres[-1].quand):
-        ev = livres[-1]
-        return f"[DELIVERED] sans paths: de {ev.lane or '?'} le {_iso(ev.quand)[:10]}"
-    return None
+    return tapis_livree.motif(it.get("comments") or [], evts)
 
 
 def _mergee(n: int, evts: list[Evt], citations: dict, limite: datetime) -> str | None:
