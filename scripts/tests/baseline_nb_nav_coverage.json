@@ -247,13 +247,6 @@
       "Probas/Applications/Percolation/Percolation-03c-Critique-L512.ipynb",
       "Probas/Applications/Percolation/Percolation-04-Sharpness-Python.ipynb"
     ],
-    "Probas/Causalite": [
-      "Probas/Causalite/Causalite-02-DoWhy-Estimand-Intervention-Python.ipynb",
-      "Probas/Causalite/Causalite-03-DoWhy-Contrefactuel-Individuel-Python.ipynb",
-      "Probas/Causalite/Causalite-04-DoWhy-Decouverte-Structure-Python.ipynb",
-      "Probas/Causalite/Causalite-05-DoWhy-Sensibilite-Confondeur-Python.ipynb",
-      "Probas/Causalite/Causalite-06-DoWhy-Instrument-Faible-Python.ipynb"
-    ],
     "Probas/DecisionTheory/Actuariat": [
       "Probas/DecisionTheory/Actuariat/Actuariat-02-Freq-Sev-Hierarchique.ipynb",
       "Probas/DecisionTheory/Actuariat/Actuariat-03-Actuarial-Credibility.ipynb",

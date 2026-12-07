@@ -23,8 +23,8 @@ Recevoir un mentorat et progresser vont de pair. Cela signifie-t-il qu'attribuer
 | 04 | [Découvrir le graphe](Causalite-04-DoWhy-Decouverte-Structure-Python.ipynb) | PC retrouve le squelette sans orienter toutes les arêtes. Des orientations compatibles avec les observations donnent pourtant des effets différents. | Master | — |
 | 04b | [Apprendre la représentation causale](Causalite-04b-Apprentissage-Representation-Causale-Python.ipynb) | Partir d'observations basses dimensions et chercher les variables causales de haut niveau. Sans hypothèse, l'objectif de reconstruction est exactement plat sous rotation : les données fixent l'espace des latentes, pas la base. Le tableau de verdicts met parcimonie causale, modalités indépendantes et structure temporelle en concurrence sur trois mondes : chacune restaure une partie du recouvrement dans son monde et échoue dans les deux autres. | Master | — |
 | 05 | [Tester la sensibilité](Causalite-05-DoWhy-Sensibilite-Confondeur-Python.ipynb) | Évaluer la force nécessaire à un confondeur caché pour annuler un effet ; distinguer robustesse de l’estimation et preuve d’absence de confusion. | Master | — |
-| 06 | [Éprouver un instrument](Causalite-06-DoWhy-Instrument-Faible-Python.ipynb) | Comparer les statistiques de première étape (2 333,75 et 6,71). Une forte association avec le traitement ne garantit pas l’exclusion. | Master | — |
-| 07 | [Exploiter une quasi-expérience](Causalite-07-Quasi-Experimentales-Python.ipynb) | Comparer différences de différences, contrôle synthétique, discontinuité et variables instrumentales ; chercher un placebo ou une rupture des hypothèses. | Master | — |
+| 06 | [Exploiter une quasi-expérience](Causalite-06-Quasi-Experimentales-Python.ipynb) | Comparer différences de différences, contrôle synthétique, discontinuité et variables instrumentales ; chercher un placebo ou une rupture des hypothèses. | Master | — |
+| 07 | [Éprouver un instrument](Causalite-07-DoWhy-Instrument-Faible-Python.ipynb) | Comparer les statistiques de première étape (2 333,75 et 6,71). Une forte association avec le traitement ne garantit pas l’exclusion. | Master | — |
 | 08 | [Décomposer un écart entre groupes](Causalite-08-Equite-Causale-Python.ipynb) | Séparer effets directs, indirects et association non causale ; supprimer le chemin direct ne supprime pas forcément l’écart observé. | Master | — |
 | 09 | [Émuler un essai cible](Causalite-09-Hernan-Emulation-Essai-Cible-Python.ipynb) | Définir le protocole avant l’analyse. Quand un confondeur varie avec les traitements antérieurs, comparer g-formule, pondération et ajustement naïf. | Master | — |
 | 10 | [Interroger des sujets simulés](Causalite-10-Science-Sociale-Automatisee-Python.ipynb) | Comparer les réponses de modèles de langage à un mécanisme vendeur connu : deux quantifications de Qwen2.5-0.5B (AWQ et GPTQ) répondent sur trois graines, soit 450 exécutions exploitables. Une sensibilité au libellé mesure le comportement du simulateur, pas celui de vendeurs humains. | Master | [10b](Causalite-10b-ML-CATE-CFRNet-TARNet-Python.ipynb) |
@@ -36,7 +36,7 @@ Recevoir un mentorat et progresser vont de pair. Cela signifie-t-il qu'attribuer
 **Autour de 10 : pour qui le traitement fonctionne-t-il ?** [Effets conditionnels, TARNet et CFRNet](Causalite-10b-ML-CATE-CFRNet-TARNet-Python.ipynb) compare des estimateurs sur des données dont l'effet est connu. La PEHE mesure l'erreur sur les effets individuels, pas l'erreur de prédiction du résultat observé. Sur IHDP (Hill, 2011 : 747 unités, 25 covariables), TARNet atteint une PEHE médiane de 0,281, mais ne conserve pas cet avantage sur les simulations ACIC. La leçon mesurée est la régularisation : sans dropout ni pénalité ℓ2, le même réseau finit dernier avec une PEHE de 1,484. Le classement dépend donc du monde où on l'éprouve.
 
 
-**Du graphe à l'expérience.** Pour mettre une identification à l'épreuve, reprendre le palier 01 avec un chemin qui contourne le médiateur. Au palier 04, augmenter l'effectif ne suffit pas à distinguer des graphes observationnellement équivalents. Au palier 06, ajouter un effet direct de l'instrument sur la réponse : le logiciel peut encore rendre un nombre alors que l'interprétation causale ne tient plus.
+**Du graphe à l'expérience.** Pour mettre une identification à l'épreuve, reprendre le palier 01 avec un chemin qui contourne le médiateur. Au palier 04, augmenter l'effectif ne suffit pas à distinguer des graphes observationnellement équivalents. Au palier 07, ajouter un effet direct de l'instrument sur la réponse : le logiciel peut encore rendre un nombre alors que l'interprétation causale ne tient plus.
 
 ### Travaux pratiques de Causalite-01
 
@@ -51,7 +51,7 @@ Recevoir un mentorat et progresser vont de pair. Cela signifie-t-il qu'attribuer
 2. **La CATE par sous-groupe** — déduire de la série d'écarts individuels l'effet moyen pour `V > 0.5` vs `V < -0.5`, interpréter le signe.
 3. **La méthode survit-elle au tirage ?** — re-générer le monde (`seed=7`), refitter, re-mesurer moyenne et écart-type des écarts : la structure doit survivre, pas les individus.
 
-### Travaux pratiques de Causalite-06
+### Travaux pratiques de Causalite-07
 
 1. **L'exclusion respectée vs VIOLEE** — générer un DGP `effet_direct_z = 0.5`, vérifier que `dowhy` identifie l'estimand `iv`, et constater l'écart entre `tau dowhy` et `TAU_VRAI = 2.0` ; verdict local NON_IDENTIFIABLE en mode terrain.
 2. **Le F-stat comme garde-fou** — faire varier la taille d'échantillon `n ∈ {500, 1000, 2000, 5000}` sur instrument faible, observer comment le F-stat monte avec `n` (sans faire passer l'identification, qui reste structurelle).
