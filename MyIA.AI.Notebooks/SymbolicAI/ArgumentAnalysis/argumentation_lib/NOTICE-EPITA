@@ -16,20 +16,20 @@ CoursIA copy
 |---------------------------------------|----------------------------|-----------------|
 | `_shared_state.py` (1502 lines) **partial**  | `argumentation_analysis/core/shared_state.py` | bfff7542 (2026-09-29, re-vendor audit #18478) |
 | `_bipolar_insight.py` (227 lines) | `argumentation_analysis/agents/core/logic/bipolar_insight.py` | 9f1ecd05a (2026-12-01, tronc EPITA lot 2 #16457) -- VERBATIM, aucune modification ; corps SHA1 `663bed136f5ad21ddd5e88ad7e5accbe8e6653ff` |
-| `_state_manager_plugin.py` (840 lines) **partial** | `argumentation_analysis/core/state_manager_plugin.py` | 9834462 (clusterManager LGTM SHA, B.2 vendor faa10e74f, PRs #2137/#2856) |
+| `_state_manager_plugin.py` (854 lines) **partial + NOT-VERBATIM** | `argumentation_analysis/core/state_manager_plugin.py` | a8025f60 (2026-07-02 ; le pin precedent `9834462` ne resout pas -- API 422, mesure du 2026-12-07, section « Re-vendor #31047 ») |
 | `_taxonomy_sophism_detector.py` (442 lines) | `argumentation_analysis/agents/core/informal/taxonomy_sophism_detector.py` | a8025f60 (2026-07-02) |
-| `_informal_definitions.py` (891 lines) | `argumentation_analysis/agents/core/informal/informal_definitions.py` | a8025f60 (2026-07-02) |
-| `_tweety_bridge.py` (488 lines) | `argumentation_analysis/agents/core/logic/tweety_bridge.py` | a8025f60 (2026-07-02) |
-| `_pl_handler.py` (689 lines)        | `argumentation_analysis/agents/core/logic/pl_handler.py` | a8025f60 (2026-07-02) |
-| `_fol_handler.py` (1163 lines)      | `argumentation_analysis/agents/core/logic/fol_handler.py` | a8025f60 (2026-07-02) |
-| `_modal_handler.py` (327 lines)    | `argumentation_analysis/agents/core/logic/modal_handler.py` | a8025f60 (2026-07-02) |
+| `_informal_definitions.py` (1026 lines, dont 7 propres a CoursIA) | `argumentation_analysis/agents/core/informal/informal_definitions.py` | **9805fc4d** (2026-12-07, re-vendor #31047 -- supersede a8025f60) |
+| `_tweety_bridge.py` (606 lines) | `argumentation_analysis/agents/core/logic/tweety_bridge.py` | **9805fc4d** (2026-12-07, re-vendor #31047 -- supersede a8025f60) |
+| `_pl_handler.py` (706 lines)        | `argumentation_analysis/agents/core/logic/pl_handler.py` | **9805fc4d** (2026-12-07, re-vendor #31047 -- supersede a8025f60) |
+| `_fol_handler.py` (1808 lines)      | `argumentation_analysis/agents/core/logic/fol_handler.py` | **9805fc4d** (2026-12-07, re-vendor #31047 -- supersede a8025f60) |
+| `_modal_handler.py` (418 lines)    | `argumentation_analysis/agents/core/logic/modal_handler.py` | **9805fc4d** (2026-12-07, re-vendor #31047 -- supersede a8025f60) |
 | `_adf_handler.py` (NOT-VERBATIM : adaptation locale du 2026-10-29, voir « Adaptations locales declarees » ci-dessous)      | `argumentation_analysis/agents/core/logic/adf_handler.py` | a8025f60 (2026-07-02) + adaptation CoursIA du 2026-10-29 |
 | `_af_handler.py` (234 lines)       | `argumentation_analysis/agents/core/logic/af_handler.py` | a8025f60 (2026-07-02) |
 | `_ranking_handler.py` (120 lines)  | `argumentation_analysis/agents/core/logic/ranking_handler.py` | a8025f60 (2026-07-02) |
 | `_belief_revision_handler.py` (NOT-VERBATIM : adaptation locale du 2026-11-11 -- validation de `method` contre `REVISION_METHODS`, voir « Adaptations locales declarees » ci-dessous) | `argumentation_analysis/agents/core/logic/belief_revision_handler.py` | a8025f60 (2026-07-02) + adaptation CoursIA du 2026-11-11 (#23163) |
 | `_probabilistic_handler.py` (152 lines) | `argumentation_analysis/agents/core/logic/probabilistic_handler.py` | a8025f60 (2026-07-02) |
 | `_dialogue_handler.py` (153 lines) | `argumentation_analysis/agents/core/logic/dialogue_handler.py` | a8025f60 (2026-07-02) |
-| `_tweety_initializer.py` (365 lines) | `argumentation_analysis/agents/core/logic/tweety_initializer.py` | a8025f60 (2026-07-02) |
+| `_tweety_initializer.py` (364 lines) | `argumentation_analysis/agents/core/logic/tweety_initializer.py` | a8025f60 (2026-07-02 ; derive amont a 9805fc4d mesuree et NON re-vendue, section « Re-vendor #31047 ») |
 | `_fallacy_workflow_plugin.py` (NOT-VERBATIM depuis #29732 : confiance non mesuree = `None`, voir « Adaptations locales declarees ») | `argumentation_analysis/plugins/fallacy_workflow_plugin.py` | ecfd9b9c (2026-09-29, tronc EPITA figé sur issue #18391 portee 2) + adaptation CoursIA du 2026-12-01 (#29732) |
 | `_exploration_plugin.py` (191 lines) | `argumentation_analysis/plugins/exploration_plugin.py` | ecfd9b9c (2026-09-29, tronc EPITA figé sur issue #18391 portee 2) |
 | `_taxonomy_navigator.py` (192 lines) | `argumentation_analysis/agents/utils/taxonomy_navigator.py` | ecfd9b9c (2026-09-29, tronc EPITA figé sur issue #18391 portee 2) |
@@ -41,7 +41,9 @@ CoursIA copy
 | `_file_loaders.py` (213 lines) | `argumentation_analysis/core/utils/file_loaders.py` | a8025f60 (2026-07-02, #23633 Volet B etape 4 -- helper amont de `_informal_definitions.py`, section dediee ci-dessous) |
 | `_taxonomy_loader.py` (360 lines) | `argumentation_analysis/utils/taxonomy_loader.py` | a8025f60 (2026-07-02, #23633 Volet B etape 4 -- helper amont de `_informal_definitions.py`, section dediee ci-dessous) |
 | `_epita_paths.py` (NOT-VERBATIM : appel module-level desactive + `DATA_DIR` sur la racine APPLICATION, voir « Adaptations locales declarees ») | `argumentation_analysis/paths.py` | a8025f60 (2026-07-02, #23633 Volet B etape 4 -- helper amont de `_informal_definitions.py` ; nom `_epita_paths` : collision avec le `_paths.py` natif CoursIA) |
-| `_prompts.py` (163 lines) | `argumentation_analysis/agents/core/informal/prompts.py` | a8025f60 (2026-07-02, #23633 Volet B etape 4 -- import relatif litteral `from .prompts import ...` de `_informal_definitions.py`, mesure au scoping : aucun sibling n'existait) |
+| `_prompts.py` (222 lines) | `argumentation_analysis/agents/core/informal/prompts.py` | **9805fc4d** (2026-12-07, re-vendor #31047 -- supersede a8025f60 ; ajoute `prompt_analyze_fallacies_v4_no_tools`, #3579) |
+| `_fallacy_attribution.py` (665 lines, NOUVEAU #31047) | `argumentation_analysis/core/fallacy_attribution.py` | 9805fc4d (2026-12-07, re-vendor #31047 -- dep module-level du corps `_informal_definitions.py` a ce pin) |
+| `_semantic_setup.py` (62 lines, NOUVEAU #31047) | `argumentation_analysis/agents/core/semantic_setup.py` | 9805fc4d (2026-12-07, re-vendor #31047 -- dep de `_informal_definitions.py`, alias runtime `argumentation_lib.semantic_setup`) |
 | `_movement_render_contract.py` (720 lines, adaptation locale declaree : 3 lignes d'import, voir « Adaptations locales declarees ») | `argumentation_analysis/reporting/restitution/movement_render_contract.py` | 303aa6cd (2026-11-30, #16457 lot 3) |
 | `_fr_accord.py` (21 lines) | `argumentation_analysis/reporting/restitution/fr_accord.py` | 303aa6cd (2026-11-30, #16457 lot 3) — VERBATIM, en-tete de provenance seul |
 | `_gate_verdict.py` (extrait declare : la classe `GateVerdict` et son decorateur) | `argumentation_analysis/reporting/restitution/readability_gate.py` | 303aa6cd (2026-11-30, #16457 lot 3) |
@@ -68,6 +70,78 @@ autre ligne n'est modifiee. `_llm_transport.py` est une **adaptation declaree** 
 fournisseur LLM n'est cable dans CoursIA, donc la couche `LLMValidatorLayer` leve
 `LLMValidatorUnavailable` et la politique `fail_open` / `fail_closed` tranche — le carnet
 `Argumentation-09-Guardrails-AI-Shield-Python.ipynb` exerce ce chemin reel.
+
+Re-vendor #31047 (2026-12-07, pin EPITA `9805fc4d`)
+--------------------------------------------------
+
+Six copies were re-vendored onto the EPITA trunk HEAD `9805fc4d5dc841c63a222ff251cd2cf255a5a8cf`
+(2026-12-07T11:57:39Z, GitHub API 200), two upstream modules that the new bodies
+need at module level were vendored for the first time, and no pedagogical content
+was touched. The batch is one homogeneous PR: the port only, no re-teaching.
+
+**What moved, and by how much.** One instrument on both sides (line multiset of
+the whole file, CRLF normalised, upstream blob at the pin vs `origin/main` then
+vs the branch). "Seulement CoursIA" after the port is the file's own attribution
+header; the residual is named where it is not.
+
+| module | CoursIA avant | amont | seulement CoursIA avant | seulement amont avant | seulement CoursIA apres | seulement amont apres |
+|---|---:|---:|---:|---:|---:|---:|
+| `_fol_handler.py` | 1186 | 1808 | 151 | 773 | 23 | **0** |
+| `_pl_handler.py` | 710 | 706 | 64 | 60 | 21 | **0** |
+| `_modal_handler.py` | 364 | 418 | 59 | 113 | 39 | **0** |
+| `_tweety_bridge.py` | 542 | 611 | 90 | 159 | 54 | **0** |
+| `_informal_definitions.py` | 927 | 1023 | 344 | 440 | 47 | **1** |
+| `_prompts.py` | 183 | 222 | 17 | 56 | 19 | **0** |
+| `_fallacy_attribution.py` (neuf) | -- | 666 | -- | -- | 15 | **0** |
+| `_semantic_setup.py` (neuf) | -- | 63 | -- | -- | 17 | **0** |
+
+The single line present only upstream in `_informal_definitions.py` is the declared
+flattening of `from ..semantic_setup import ...` into `from .semantic_setup import ...`
+(the CoursIA tree is one package level shallower); it is listed with the other two
+declared modifications in the file's own header.
+
+**Two modules deliberately NOT re-vendored**, both `partial` by perimeter, both
+remeasured at the pin with the same instrument and unchanged by this PR:
+`_shared_state.py` (1653 body lines vs 3432 upstream) and
+`_fallacy_workflow_plugin.py` (1806 vs 3478). Their documentation in
+« Adaptations locales declarees » still describes them; a full re-vendor of those
+two was measured and rejected on 2026-12-01 (#29732: it drags `shared_state.py` into
+the closure and re-opens the unmeasured-`confidence` adaptation).
+
+`_tweety_initializer.py` stays at a8025f60 **by decision**: upstream added a
+`try: import jpype` guard (#1697) and the helper `ready_initializer()` (#1784), but
+neither is called by the re-vendored handlers or by `_tweety_bridge.py` (0 call
+sites, grep), and the 17 class methods are identical on both sides. Its header now
+carries the two measured SHA1s it used to announce without printing.
+
+**New runtime dependencies introduced by the new bodies** -- each is satisfied by a
+real holder, none by a stub:
+
+| upstream import (module level, at 9805fc4d) | CoursIA holder |
+|---|---|
+| `argumentation_analysis.core.fallacy_attribution` | vendored `_fallacy_attribution.py`, aliased in `_epita_vendor_shim.INFORMAL_RUNTIME_MAP` |
+| `argumentation_analysis.agents.core.semantic_setup` | vendored `_semantic_setup.py`, alias sibling `argumentation_lib.semantic_setup` |
+| `argumentation_analysis.utils.taxonomy_tree`, `...taxonomy_local_overrides` | already vendored (C183 chain); now imported at module level by `_informal_definitions.py`, aliased in the same map |
+| `argumentation_analysis.core.prover9_runner.SolverInputDefect` | real exception type defined in `_logic_handlers_compat.py` (the path is the one the handler raises itself) |
+| `argumentation_analysis.core.eprover_runner` (`run_eprover`, `EProverInputRejected`) | call-time proxy + exception type, installed by `_logic_handlers_compat._install_argumentation_analysis_provers()` |
+| `argumentation_analysis.core.prover9_runner.PROVER9_EXECUTABLE` | `None` -- no prover9 binary is vendored, and `None` says so |
+
+**Behaviour change worth naming.** Upstream `9805fc4d` moved the twelve logic-handler
+imports under `TYPE_CHECKING` and behind lazy `@property` accessors (the bridge used
+to bind `PropositionalLogicHandler` at module level). The bridge is therefore
+importable without jpype, and no handler class exists at bridge module level any
+more. The contract test `test_bridge_handler_is_the_delivered_pl_handler` was
+rewritten to read the property's own import statement and prove that the dotted name
+it resolves is the delivered `_pl_handler.py` -- the identity evidence is kept, the
+location it is read from follows upstream.
+
+**Header anomalies corrected in the same pass** (each measured, none "cleaned up"
+by guess): `_state_manager_plugin.py` cited `9834462`, which the API rejects with
+`422 No commit found` (replayed 2026-12-07); it is re-pinned to `a8025f60` and, more
+importantly, stops claiming "byte-for-byte identical": the copy carries three
+CoursIA deviations (`argumentation_lib._shared_state` import, `_log_jtms_outcome`
+helper, pedagogical `ImportError`), now listed in its header. `_guarded_state.py` is
+declared a **native CoursIA module** (no upstream copy, hence no pin to hold).
 
 Adaptations locales declarees
 -----------------------------
