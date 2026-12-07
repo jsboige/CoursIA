@@ -73,12 +73,12 @@ post-condition, sur l'arbre regenere, avant de pousser.
 
 **Casse contre derive (#30869).** Un `--check` non nul ne dit pas, a lui seul,
 si la page a derive ou si le generateur s'est casse : les deux rendent rc=1,
-et un mode qui les confond classe `divergente` une traceback -- la PR mergerait
-verte avec un outil casse. Le discriminant est la sonde `--json` du generateur
-(un modele publie = la mesure est faite, donc derive ; traceback ou sortie
-illisible = casse). Le mode `--generateur-casse` expose ce verdict a un job
-bloquant dont le nom ne porte PAS `advisory` : la derive reste advisory, la
-casse rougit.
+et un mode qui les confond classe `divergente` un traceback -- la PR mergerait
+verte avec un outil casse. Le discriminant est la sonde `--json` du generateur,
+portee par `scripts/lean/lean_generator_probe.py` (un modele publie = la
+mesure est faite, donc derive ; traceback ou sortie illisible = casse). Le
+mode `--generateur-casse` expose ce verdict a un job bloquant dont le nom ne
+porte PAS `advisory` : la derive reste advisory, la casse rougit.
 """
 
 from __future__ import annotations
@@ -94,12 +94,17 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
 sys.path.insert(0, str(REPO_ROOT / "scripts" / "ci"))
+sys.path.insert(0, str(REPO_ROOT / "scripts" / "lean"))
 
 from freshness_attribution import (  # noqa: E402
     attribuer,
     echapper,
     fichiers_propres,
     message,
+)
+from lean_generator_probe import (  # noqa: E402
+    GENERATOR_UNMEASURABLE_RC,
+    sonde_mesure,
 )
 
 # Entrees des pages derivees : l'arbre Lean (les carnets qui portent des blocs
@@ -121,14 +126,6 @@ MOTIFS_ENTREE: tuple[str, ...] = (
     "scripts/lean/ci_lakes.json",
     "scripts/lean/lean_births.json",
 )
-
-# Code de sortie conventionnel d'un generateur qui n'a pas pu MESURER (il le
-# dit lui-meme : ni `--write` ni `--check` n'ont ete executes, la page sur
-# disque n'a pas ete touchee). Distinct de 1 (`divergente`) : la page peut
-# etre parfaitement saine, c'est la machine qui n'a pas repondu a l'organe
-# amont. Convention posee par `scripts/lean/lean_material_map.py`
-# (`UNMEASURABLE_RC`).
-GENERATOR_UNMEASURABLE_RC = 2
 
 # (generateur, page). Le generateur est l'organe qui possede la page : il
 # sait la regenerer (`--write`) et la verifier (`--check`). Le garde ne
@@ -179,61 +176,6 @@ MOTIFS_GENERATEURS: tuple[str, ...] = (
     "scripts/lean/lean_*.py",
     "scripts/lean/check_lean_derived_pages.py",
 )
-
-
-def _sonde_mesure(generator: str, gen_path: Path, root: Path,
-                  timeout: int) -> tuple[bool | None, str]:
-    """Le generateur sait-il encore MESURER ? Sonde `--json` (#30869).
-
-    Un `--check` non nul ne dit pas, a lui seul, si la page a derive ou si le
-    generateur s'est casse : les deux rendent rc=1. Le discriminant est le
-    mode machine du generateur -- il calcule son modele et le publie sans
-    comparer la page. Un JSON parsable veut donc dire « la mesure est faite,
-    il y a derive ou non » ; un traceback ou une sortie illisible veut dire
-    « le generateur est casse ».
-
-    Rend `(verdict, detail)` :
-
-      * `(True, "")`  -- la mesure est faite : le rc de `--check` est un
-        verdict de derive ;
-      * `(False, x)`  -- le generateur est casse ; `x` nomme la derniere
-        ligne de sa sortie (le message d'exception, quand il y en a un) ;
-      * `(None, "")`  -- la sonde ne conclut pas : le generateur n'annonce
-        pas `--json` (la capacite ne fait pas partie de son contrat), ou la
-        sonde a expire. Un delai n'est pas une casse -- meme doctrine que
-        `expiree` : on ne rougit pas une PR pour un runner lent.
-    """
-    try:
-        aide = subprocess.run(
-            [sys.executable, str(gen_path), "--help"],
-            cwd=str(root), capture_output=True, text=True,
-            encoding="utf-8", errors="replace", timeout=timeout)
-    except subprocess.TimeoutExpired:
-        return None, ""
-    if "--json" not in ((aide.stdout or "") + (aide.stderr or "")):
-        return None, ""
-    try:
-        proc = subprocess.run(
-            [sys.executable, str(gen_path), "--json"],
-            cwd=str(root), capture_output=True, text=True,
-            encoding="utf-8", errors="replace", timeout=timeout)
-    except subprocess.TimeoutExpired:
-        return None, ""
-    if proc.returncode == GENERATOR_UNMEASURABLE_RC:
-        # Le generateur a TOURNE et a declare sa mesure impossible : ce n'est
-        # pas une casse, c'est l'etat de la machine.
-        return None, ""
-    try:
-        charge = json.loads(proc.stdout or "")
-    except (json.JSONDecodeError, ValueError):
-        charge = None
-    if isinstance(charge, dict):
-        return True, ""
-    sortie = (proc.stderr or proc.stdout or "").strip()
-    detail = sortie.splitlines()[-1] if sortie else (
-        "le generateur a rendu rc=%d en mode --json sans sortie"
-        % proc.returncode)
-    return False, detail
 
 
 def _run_check(generator: str, timeout: int, repo_root: Path | None = None) -> dict:
@@ -314,7 +256,7 @@ def _run_check(generator: str, timeout: int, repo_root: Path | None = None) -> d
         # rc non nul : derive OU casse ? Le `--check` ne le dit pas. La sonde
         # `--json` tranche (#30869) : un modele publie = la mesure est faite,
         # donc derive ; pas de modele = l'outil est casse.
-        mesure, sonde_detail = _sonde_mesure(generator, gen_path, root, timeout)
+        mesure, sonde_detail = sonde_mesure(generator, gen_path, root, timeout)
         if mesure is False:
             casse = True
             detail = "generateur casse (sonde --json) : %s" % sonde_detail

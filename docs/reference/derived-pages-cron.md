@@ -1,6 +1,6 @@
 # Pages à propriétaire — régénération sur `main` (`derived-pages-cron`)
 
-> REFERENCE — vivante — dernière révision 2026-12-06
+> REFERENCE — vivante — dernière révision 2026-12-07
 
 ## De quoi parle ce document
 
@@ -110,7 +110,9 @@ responsable soit identifiable.
 
 Le discriminant est la **sonde `--json`** du générateur : un JSON lisible
 veut dire que la mesure est faite, qu'il y ait dérive ou non ; un traceback
-ou une sortie illisible veut dire casse. D'où **deux jobs** dans
+ou une sortie illisible veut dire casse. Elle est portée par
+`scripts/lean/lean_generator_probe.py`, une bibliothèque sans `main` que le
+garde importe. D'où **deux jobs** dans
 `lean-derived-pages-gate.yml` :
 
 | Job | Nom | Ce qu'il fait | Verdict |
@@ -120,7 +122,7 @@ ou une sortie illisible veut dire casse. D'où **deux jobs** dans
 
 Le second est bloquant par son **nom** : `pr_gate.py` classe par nom
 (`ADVISORY_MARKER`, règle 6). Son témoin est falsifiable dans les deux sens
-(`scripts/lean/tests/test_check_lean_derived_pages.py`) : une mutation qui
+(`scripts/lean/tests/test_lean_derived_pages_casse.py`) : une mutation qui
 fait lever le générateur le rougit, une dérive simple le laisse vert.
 
 Le contrôle du générateur qui reste hors PR : le cron vérifie l'arbre
