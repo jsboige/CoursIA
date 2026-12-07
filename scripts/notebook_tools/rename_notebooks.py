@@ -102,7 +102,7 @@ LEDGER_DIR_RELPATH = rename_ledger_io.DIR_RELPATH
 # l'arbre (mesure naming_canon/check_kernel_suffix_canon). Un kernelspec absent
 # de la table tombe en `A TRANCHER`, jamais devine en silence.
 # `dia-tts` : environnement PYTHON d'un carnet de l'arbre
-# (`Audio-02-8-Expressive-TTS-Python`, kernelspec
+# (`Audio-02-08-Expressive-TTS-Python`, kernelspec
 # `{"display_name": "Python (dia-tts)", "language": "python", "name": "dia-tts"}`),
 # arbitrage #31009 (voie 2). Sans cette entree, `kernel_to_suffix` renvoie None
 # et le carnet reste « A TRANCHER — noyau hors table » : le renommage canonique

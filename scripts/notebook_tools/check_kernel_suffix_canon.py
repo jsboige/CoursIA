@@ -134,7 +134,7 @@ SUFFIX_KERNEL_COMPAT = {"csharp": {"csharp"}, "python": {"python"},
 # les autres (`python3`, `python3-wsl`, `python3-coursia2`, ...). Un kernelspec
 # absent de ces regles n'est pas devine : il tombe en `unknown_kernel`, etat
 # VISIBLE, jamais un vert silencieux.
-# `dia-tts` : environnement python du carnet `Audio-02-8-Expressive-TTS-Python`
+# `dia-tts` : environnement python du carnet `Audio-02-08-Expressive-TTS-Python`
 # (kernelspec `{"display_name": "Python (dia-tts)", "language": "python",
 # "name": "dia-tts"}`), arbitrage #31009 (voie 2). Il entre dans la table
 # MIROIR pour que le carnet soit REELLEMENT controle : avant l'entree, ce
