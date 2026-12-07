@@ -150,7 +150,7 @@
     {
       "notebook": "MyIA.AI.Notebooks/SymbolicAI/SymPy/SymPy-08-Dialogue-Avec-Lean-Python.ipynb",
       "cell_id": "s08-p6-code",
-      "source": "MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/geometry_lean/Geometry/FromFigureToEquation.lean",
+      "source": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/geometry_lean/Geometry/FromFigureToEquation.lean",
       "note": "Partie 6 -- nombre de lignes, declarations `theorem` et occurrences de `sorry` du fichier Lean lu en direct ; trouvee par la garde live-read au push de la ligne README de l'etape 8 (#30257)"
     }
   ]
