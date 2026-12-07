@@ -365,6 +365,10 @@ def main(argv: list[str] | None = None) -> int:
         print(f"PR fusionnées: {result['merged_prs']}")
         print("Signaux par étage (réserves signalées) :")
         for stage, count in sorted(result['stage_signal_counts'].items(), key=lambda kv: -kv[1]):
+            if stage == "organes":
+                print(f"  {stage:<14} {count:>5} rouge(s) de contenu vus par merge_ready "
+                      f"(journal local ; pas de notion de levée)")
+                continue
             live = result['live_defect_counts'].get(stage, 0)
             print(f"  {stage:<14} {count:>5} signal(s)   dont {live} vivant(s) après levée")
         rm = result['post_merge_rework']
