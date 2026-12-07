@@ -112,7 +112,7 @@ LEAN_EXEC = LEAN_DIR / "lean_exec.py"
 # --------------------------------------------------------------------------
 # #26630 -- le cache chaud se RESOUT par toolchain, il n'est plus fige.
 #
-# Un seul pivot (`GOL/conway_lean`, toolchain v4.33.0) rendait trois lakes
+# Un seul pivot (`JeuDeLaVie/conway_lean`, toolchain v4.33.0) rendait trois lakes
 # INMERGEABLES PAR CONSTRUCTION : `formal_logic` (v4.33.1),
 # `socialchoicepeters` (v4.32.1) et `conwaycgt` (v4.33.0-rc1) ne peuvent pas
 # emprunter le cache d'une autre toolchain -- le build est produit par la
@@ -304,6 +304,31 @@ def build_failure_reason(payload: dict, violation: str | None = None) -> str:
     if (payload.get("status") or "").lower() == "timeout":
         return "timeout du lake build (exit_code={})".format(exit_code)
     return "lake build a echoue (exit_code={})".format(exit_code)
+
+
+def is_pure_timeout(build: dict) -> bool:
+    """Vrai si un build est un **timeout pur**.
+
+    Un timeout pur est un build **tue au minuteur** (`status == "timeout"`),
+    **sans** violation du budget de concurrence et **sans** erreur de
+    compilation nommee : c'est un depassement du **budget de temps**, pas une
+    faute de code. La CI compile le meme lac en vert (cache Lake chaud), donc
+    un timeout pur ne refuse pas la PR : il est atteste comme deferral CI
+    (#27516 volet 3).
+
+    Les deux exclusions sont portees par des champs DISTINCTS du status :
+    une violation de budget de concurrence (`budget_violation`) est une
+    cause de depassement qui se re-essaye (pas un timeout pur), et une
+    erreur de compilation nommee (`errors`) est une faute de code, jamais un
+    timeout. Fonction **pure** : elle se teste sans Windows ni Lake.
+    """
+    if (build.get("status") or "").lower() != "timeout":
+        return False
+    if build.get("budget_violation"):
+        return False
+    if build.get("errors"):
+        return False
+    return True
 
 
 def gh_json(repo: str, path: str) -> object:
@@ -732,6 +757,15 @@ def resolve_cache_pivot(lake_dir: Path, candidates: list[Path]) -> dict:
     toolchain = _toolchain_of(lake_dir)
     if not toolchain:
         return {"ok": False, "reason": "lean-toolchain absent du lake"}
+    if not _declared_packages(lake_dir):
+        return {
+            "ok": True,
+            "pivot": None,
+            "toolchain": toolchain,
+            "cache": "not-needed",
+            "pivots": [],
+            "rejects": [],
+        }
     warm = []
     rejects: list[str] = []
     for candidate in candidates:
@@ -755,11 +789,24 @@ def resolve_cache_pivot(lake_dir: Path, candidates: list[Path]) -> dict:
             ),
             "rejects": rejects,
         }
+    # Parmi les pivots chauds de la meme toolchain, celui de MEME GRAPHE
+    # passe en tete. Retenir le premier chaud dans l'ordre du manifeste
+    # faisait echouer un lake des qu'un pivot plus haut dans la liste
+    # portait un paquet de plus : mesure du 22/11 sur ai-01, `knot` resolu
+    # sur `discrepancy_lean` (qui sert `learning_theory_lean`) alors que
+    # `game_theory_lean` et `hecke_lean`, chauds et de meme graphe, etaient
+    # la -- deux PRs Knots refusees. Le verdict reste celui de
+    # `check_cache_compatibility` : sans pivot compatible, l'ordre ne change
+    # pas, et le motif d'incompatibilite du premier est rendu comme avant.
+    compatibles = [
+        p for p in warm if check_cache_compatibility(lake_dir, p).get("ok")
+    ]
+    ordered = compatibles + [p for p in warm if p not in compatibles]
     return {
         "ok": True,
-        "pivot": str(warm[0]),
+        "pivot": str(ordered[0]),
         "toolchain": toolchain,
-        "pivots": [str(p) for p in warm],
+        "pivots": [str(p) for p in ordered],
         "rejects": rejects,
     }
 
@@ -1071,7 +1118,21 @@ def prepare_lake(lake_dir: Path, cache_root: Path) -> dict:
     `setup_shared_mathlib.ps1` : le build a travers la junction est un pur
     replay a cette condition). Le manifeste est compare PAR GRAPHE depuis
     #25370 -- le `name` racine et les `inputRev` ne decrivent pas le graphe.
+
+    Un lake sans paquet n'a rien a recevoir du cache : il le construit tel
+    quel, sans jonction. Le cache ne peut pas ameliorer un graphe vide, et un
+    pivot contenant Mathlib ou tout autre paquet serait necessairement
+    incompatible.
     """
+    declared = _declared_packages(lake_dir)
+    if not declared:
+        return {
+            "ok": True,
+            "checks": ["lean-toolchain", "lake-manifest.json", "no-dependencies"],
+            "junction": False,
+            "cache": "not-needed",
+        }
+
     verdict = check_cache_compatibility(lake_dir, cache_root)
     if not verdict["ok"]:
         return verdict
@@ -1365,11 +1426,19 @@ def build_lake(lake: dict, worktree: Path, cache_root: Path, timeout: float,
     prepared = prepare_lake(lake_dir, cache_root)
     if not prepared["ok"]:
         return {"lake": lake["lake"], "ok": False, "reason": prepared["reason"]}
-    result = {"lake": lake["lake"], "ok": False, "targets": list(targets or [])}
+    result = {
+        "lake": lake["lake"],
+        "ok": False,
+        "targets": list(targets or []),
+        "cache": prepared.get("cache", "warm"),
+        "junction": bool(prepared.get("junction", False)),
+    }
     cache_state: dict = {"restored": False, "preserved": False}
-    if project_cache_dir is not None:
+    if prepared.get("cache") == "not-needed":
+        cache_state["reason"] = "cache non requis : lac sans dependance"
+    elif project_cache_dir is not None:
         cache_state.update(restore_project_build(project_cache_dir, lake_dir))
-    if not cache_state.get("restored"):
+    if not cache_state.get("restored") and prepared.get("cache") != "not-needed":
         # #27516 : premier essai de la PR (cache par-PR vide ou ecrase). Le
         # pivot -- cache_root, deja valide par prepare_lake (meme toolchain,
         # meme graphe de dependances) -- fournit le point d'appui que la CI
@@ -1384,9 +1453,9 @@ def build_lake(lake: dict, worktree: Path, cache_root: Path, timeout: float,
                 _remove_junction(lake_dir / ".lake" / "packages")
             except OrganError:
                 pass
-        if project_cache_dir is not None:
+        if project_cache_dir is not None and prepared.get("cache") != "not-needed":
             cache_state.update(preserve_project_build(project_cache_dir, lake_dir))
-    result["cache"] = cache_state
+    result["cache_state"] = cache_state
     result.update(
         {
             "exit_code": payload.get("exit_code"),
@@ -1472,20 +1541,46 @@ def cleanup_worktree(worktree: Path) -> None:
             )
 
 
-def _attestation_extra(builds: list[dict], modules_mode: str) -> str:
+def _attestation_extra(
+    builds: list[dict], modules_mode: str, pure_timeouts: list[dict] | None = None
+) -> str:
     """La partie libre du corps d'attestation : ce qui a ete CONSTRUIT.
 
     Un build cible n'atteste que ce qu'il a construit : les cibles sont donc
     nommees, et les agregateurs ecartes aussi (une borne invisible est une
     attestation quiSUR-declare sa portee).
+
+    Quand un ou plusieurs builds sont des **timeouts purs** (#27516 volet 3),
+    le texte est honnete : le build local n'a PAS acheve (budget de temps),
+    ce n'est ni un echec de compilation ni une preuve de vert local ;
+    l'autorite de compilation est la CI (cache chaud). Le texte ne dit plus
+    alors « reussi ».
     """
-    lines = [
-        "`lake build` local reussi sur le worktree detache a la tete citee "
-        "(cache Mathlib chaud par jonction). "
-        "Preuve : sortie de `scripts/lean/lean_exec.py`."
-    ]
+    timed_lakes = {b.get("lake") for b in (pure_timeouts or [])}
+    if timed_lakes:
+        lines = [
+            "`lake build` local **non acheve** sur le worktree detache a la "
+            "tete citee : timeout du budget local pour {} -- ce n'est ni un "
+            "echec de compilation ni une preuve de vert local. L'autorite de "
+            "compilation est la CI (cache Lake chaud), qui compile le meme lac "
+            "(#27516).".format(
+                ", ".join("`{}`".format(l) for l in sorted(timed_lakes))
+            )
+        ]
+    else:
+        lines = [
+            "`lake build` local reussi sur le worktree detache a la tete citee "
+            "(cache Mathlib chaud par jonction). "
+            "Preuve : sortie de `scripts/lean/lean_exec.py`."
+        ]
     for build in builds:
         lake = build.get("lake")
+        if lake in timed_lakes:
+            lines.append(
+                "Lake `{}` : **timeout du budget local** (exit 124) -- "
+                "deferral CI.".format(lake)
+            )
+            continue
         targets = build.get("targets") or []
         scope = build.get("scope") or {}
         if not targets:
@@ -1653,6 +1748,17 @@ def attest(pr: int, repo: str, timeout: float | None, dry_run: bool,
         for lake in lakes:
             lake_dir = REPO_ROOT / lake["project-path"]
             pivot = resolve_cache_pivot(lake_dir, candidates)
+            if pivot.get("ok") and pivot.get("cache") == "not-needed":
+                result["cache_check"].append({
+                    "lake": lake["lake"],
+                    "ok": True,
+                    "reason": "aucun paquet : build direct, aucune jonction",
+                    "checks": ["lean-toolchain", "lake-manifest.json", "no-dependencies"],
+                    "pivot": None,
+                    "toolchain": pivot.get("toolchain", ""),
+                    "cache": "not-needed",
+                })
+                continue
             if not pivot.get("ok"):
                 reason = pivot.get("reason", "")
                 entry = {
@@ -1762,6 +1868,27 @@ def attest(pr: int, repo: str, timeout: float | None, dry_run: bool,
         cache_root_dir = build_cache_root(cache_root)
         for lake in lakes:
             lake_dir = worktree / lake["project-path"]
+            if not _declared_packages(lake_dir):
+                direct = build_lake(
+                    lake,
+                    worktree,
+                    Path(),
+                    lake_timeout(lake, timeout),
+                    jobs=jobs,
+                    budget=budget,
+                    targets=None,
+                    project_cache_dir=build_cache_dir(
+                        cache_root_dir, pr, lake["lake"]
+                    ),
+                )
+                direct["cache"] = "not-needed"
+                direct["junction"] = False
+                direct["scope"] = {
+                    "ok": True,
+                    "reason": "aucun paquet : construction directe du lac",
+                }
+                builds.append(direct)
+                continue
             pivot = resolve_cache_pivot(lake_dir, candidates)
             if not pivot.get("ok"):
                 entry = {
@@ -1816,8 +1943,16 @@ def attest(pr: int, repo: str, timeout: float | None, dry_run: bool,
         # qui a echoue, hors de la queue de 4000 caracteres.
         result["errors"] = [e for b in builds for e in (b.get("errors") or [])]
         failed = [b for b in builds if not b.get("ok")]
-        if failed:
+        # #27516 volet 3 : un timeout pur (tue au minuteur, sans violation du
+        # budget de concurrence ni erreur de compilation) n'est PAS un echec
+        # de build : la CI compile le meme lac en vert (cache chaud). Il ne
+        # refuse pas la PR ; il est atteste comme deferral CI. Seuls les
+        # echecs qui ne sont PAS des timeouts purs bloquent le merge.
+        pure_timeouts = [b for b in failed if is_pure_timeout(b)]
+        blocking = [b for b in failed if not is_pure_timeout(b)]
+        if blocking:
             result["ok"] = False
+            failed = blocking
             sans_cache = [
                 b for b in failed
                 if b.get("reason") in (NO_WARM_CACHE, LAKE_NOT_IN_CLONE)
@@ -1861,13 +1996,18 @@ def attest(pr: int, repo: str, timeout: float | None, dry_run: bool,
                 jobs += int(build.get("jobs") or 0)
             except (TypeError, ValueError):
                 pass
+        # Aucun echec bloquant : attestation. Les timeouts purs (le cas
+        # knot_lean, #27516) y sont marques `timeout: defer` -- l'attestation
+        # est honnete (build local non acheve) mais ne bloque pas la PR : la
+        # garde merge_ready la lit par la tete, comme toute attestation.
         body = attestation.render_attestation(
             sha=head,
             lakes=[lake["lake"] for lake in lakes],
             jobs=jobs or None,
             pr=pr,
             duration_s=time.time() - started,
-            extra=_attestation_extra(builds, modules_mode),
+            extra=_attestation_extra(builds, modules_mode, pure_timeouts),
+            timeout=bool(pure_timeouts),
         )
         comment_id = post_attestation(repo, pr, body)
         result["ok"] = True

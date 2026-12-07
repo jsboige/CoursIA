@@ -41,7 +41,7 @@ Fonctions exposees
   binaire NON_IDENTIFIABLE / IDENTIFIABLE selon que ``effet_direct_z``
   est compatible avec zero ou non (test de Student sur le coefficient
   direct Z -> Y dans la regression Y ~ X + Z + intercept).
-- ``dowhy_iv_run(donnees, x, z, y, n_rep)`` -- wrapper end-to-end
+- ``dowhy_iv_run(donnees, x, z, y, n_rep, seed)`` -- wrapper end-to-end
   : construit le DAG, identifie l'estimand IV, estime via
   ``iv.instrumental_variable``, refute via ``add_random_common_cause``
   + ``placebo_treatment_refuter`` + ``data_subset_refuter``.
@@ -52,9 +52,9 @@ RandomState LOCAL par fonction, constantes en module documentees.
 References
 ----------
 
-- Notebook consommateur : ``Causalite-06-DoWhy-Instrument-Faible-Python.ipynb``.
+- Notebook consommateur : ``Causalite-07-DoWhy-Instrument-Faible-Python.ipynb``.
 - Precedent IV from-scratch : cellule 40 de
-  ``Causalite-07-Quasi-Experimentales-Python.ipynb`` (2SLS scalaire, instrument fort vs
+  ``Causalite-06-Quasi-Experimentales-Python.ipynb`` (2SLS scalaire, instrument fort vs
   faible, Sargan absent).
 - Regle Staiger-Stock F > 10 : Staiger & Stock (1997), "Instrumental
   Variables Regression with Weak Instruments", Econometrica 65.
@@ -337,6 +337,7 @@ def dowhy_iv_run(
     z: str = "Z",
     y: str = "Y",
     n_rep: int = 5,
+    seed: int = 42,
 ) -> DowhyIvResult:
     """Pipeline dowhy end-to-end pour l'identification IV.
 
@@ -354,6 +355,16 @@ def dowhy_iv_run(
         Noms des colonnes.
     n_rep : int, default 5
         Nombre de sous-echantillons pour ``data_subset_refuter``.
+    seed : int, default 42
+        Graine des deux refuteurs (permutation du placebo, tirage des
+        sous-echantillons). Sans elle, dowhy tire dans le RNG global
+        ``numpy`` et les p-values changent d'une execution a l'autre
+        (cause (e) de C.4, diagnostic de derive) alors que ``tau`` et
+        le F-stat, eux, sont deterministes. Chaque refuteur recoit son
+        propre ``RandomState`` : le RNG global n'est pas touche. Un
+        ``random_seed`` passe a ``refute_estimate`` ferait la meme
+        chose en appelant ``np.random.seed`` globalement, ce que la
+        doctrine du module ecarte.
 
     Return
     ------
@@ -398,6 +409,7 @@ def dowhy_iv_run(
             estimand, effet,
             method_name="placebo_treatment_refuter",
             placebo_type="permute",
+            random_state=np.random.RandomState(seed),
         )
         refuts["placebo_pvalue"] = float(placebo.refutation_result.get("p_value", float("nan")))
     except Exception as exc:  # noqa: BLE001 -- dowhy leve des Exception varies
@@ -409,6 +421,7 @@ def dowhy_iv_run(
             method_name="data_subset_refuter",
             subset_fraction=0.8,
             num_simulations=n_rep,
+            random_state=np.random.RandomState(seed),
         )
         refuts["data_subset_pvalue"] = float(
             subset.refutation_result.get("p_value", float("nan"))

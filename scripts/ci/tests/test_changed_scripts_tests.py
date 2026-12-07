@@ -143,7 +143,10 @@ def test_dossier_non_tests_veille_son_propre_arbre():
         "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/argumentation_lib/x.py",
     ])
     assert mode == "restricted"
-    assert suites == ["MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis"]
+    # arete #29742 : scripts/tests relit argumentation_lib via une ancre
+    # __file__, une modification d'ArgumentAnalysis la selectionne aussi.
+    assert suites == [
+        "scripts/tests", "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis"]
 
 
 # ------------------------------------------------- 2. garde-fou de la tranche
@@ -180,6 +183,70 @@ def test_registre_arxiv_selectionne_la_suite_generique():
     mode, suites, _ = _scope("pull_request", ["docs/reference/arxiv_attributions_registry.yaml"])
     assert mode == "restricted"
     assert suites == ["scripts/tests"]
+
+
+def test_carnet_selectionne_la_suite_des_lecteurs_de_carnets():
+    """#25510 (b) : le plancher des PRs de carnets est porte par le FICHIER
+    qui LIT les carnets (regle R7 de l'organe natif), pas par un prefixe de
+    dossier ecrit a la main dans les aires de veille.
+
+    Temoin : le carnet de GameTheory est COUVERT par l'aire de veille de sa
+    suite -- il ne part donc jamais dans la delegation "hors table" ; le
+    plancher doit le rattraper quand meme. Sans lui, un changement de carnet
+    de cette serie ne fait tourner aucun des tests qui lisent des carnets.
+    """
+    mode, suites, reason = _scope(
+        "pull_request",
+        ["MyIA.AI.Notebooks/GameTheory/GameTheory-15-CooperativeGames-Python.ipynb"],
+    )
+    assert mode == "restricted", reason
+    assert "scripts/tests" in suites, suites
+    assert "plancher lecteurs de carnets" in reason, reason
+
+
+def test_plancher_carnets_suit_le_fichier_qui_lit(tmp_path):
+    """Le plancher suit le lecteur : une suite dont un test lit les carnets
+    par glob est selectionnee des qu'un carnet change -- meme couvert par une
+    aire de veille (donc jamais delegue a la carte native)."""
+    lecteur = tmp_path / "pkgC" / "tests"
+    lecteur.mkdir(parents=True)
+    (lecteur / "test_reader.py").write_text(
+        "from pathlib import Path\n"
+        "def test_reader():\n"
+        "    for p in Path('.').rglob('*.ipynb'):\n"
+        "        assert p\n",
+        encoding="utf-8",
+    )
+    mode, suites, reason = mod.scope(
+        "pull_request", ["pkgA/tests", "pkgC/tests"],
+        readers=[("diff", lambda _b: ["pkgA/data/x.ipynb"])],
+        repo_root=tmp_path,
+    )
+    assert mode == "restricted", reason
+    assert suites == ["pkgA/tests", "pkgC/tests"], suites
+    assert "plancher lecteurs de carnets" in reason, reason
+
+
+def test_plancher_carnets_ne_s_elargit_pas_au_code(tmp_path):
+    """Controle negatif du plancher : un changement de CODE hors carnet ne
+    declenche pas les lecteurs de carnets (le prefixe de dossier, lui,
+    entrainait la suite generique sur tout chemin du dossier)."""
+    lecteur = tmp_path / "pkgC" / "tests"
+    lecteur.mkdir(parents=True)
+    (lecteur / "test_reader.py").write_text(
+        "from pathlib import Path\n"
+        "def test_reader():\n"
+        "    for p in Path('.').rglob('*.ipynb'):\n"
+        "        assert p\n",
+        encoding="utf-8",
+    )
+    mode, suites, reason = mod.scope(
+        "pull_request", ["pkgA/tests", "pkgC/tests"],
+        readers=[("diff", lambda _b: ["pkgA/data/x.py"])],
+        repo_root=tmp_path,
+    )
+    assert mode == "restricted", reason
+    assert suites == ["pkgA/tests"], suites
 
 
 # ----------------------------------------------------------------- 3. fail-open
@@ -322,13 +389,15 @@ def test_watch_areas_derivation_parent():
     assert mod.watch_areas("scripts/ci/tests") == ("scripts/ci/",)
     # La generique scripts/tests veille TOUT scripts/ + ses selecteurs
     # additionnels (registre #17850, prosody_lab relu via ancres __file__,
-    # arete #25360 setup_wsl_lean4.sh, arete #26269 carnet ChoixSocial 08).
+    # arete #25360 setup_wsl_lean4.sh, arete #26269 carnet ChoixSocial 08,
+    # arete #29742 argumentation_lib d'ArgumentAnalysis).
     assert mod.watch_areas("scripts/tests") == (
         "scripts/", "docs/reference/arxiv_attributions_registry.yaml",
         "MyIA.AI.Notebooks/GenAI/Audio/04-Applications/v4/prosody_lab/",
         "MyIA.AI.Notebooks/GameTheory/scripts/setup_wsl_lean4.sh",
         "MyIA.AI.Notebooks/GameTheory/SocialChoice/"
-        "ChoixSocial-08-Kemeny-RankedPairs-Dodgson-Python.ipynb")
+        "ChoixSocial-08-Kemeny-RankedPairs-Dodgson-Python.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/")
 
 
 def test_watch_areas_overrides():

@@ -234,6 +234,27 @@ TROISIEME FAUX REFUS MESURE (#27576, 2026-11-20)
    `SL-12b-PavlovDLS-Reproduction`) est un grain de contenu separe, qui
    demande un argument pedagogique ecrit.
 
+QUATRIEME FAUX REFUS MESURE (#29937, 2026-12-02)
+-----------------------------------------------
+4. **La serie numerotee sur deux niveaux** (d). Depuis #28393, trente carnets
+   Audio portent un prefixe de serie suivi d'un INDICE (`Audio-02-1-...`,
+   `Audio-04-13-...`). La cle les rangeait tous sous `<series>-<number>` : les
+   onze `Audio-02-N-...-Python` de `02-Advanced` tenaient UN slot, `Audio-02`.
+   Chaque paire d'indices distincts etait donc un « doublon » -- #29328, huit
+   renommages de titre sans un numero deplace, retenue en
+   `duplicate_within_revision` par `merge_ready`, et #28434 de meme sur vingt
+   cibles ; `--scan-main` declarait en plus cinq collisions Audio sur `main`
+   sans indice dedouble. La lecture attendue est celle du canon
+   (`naming_canon`) : le numero de serie est la CATEGORIE, l'indice qui le
+   suit est la position du carnet. La cle devient `<categorie>.<indice>`
+   (`2.1`), lue par `index_key` : la position du meme carnet ecrit sans
+   prefixe (`02-1-...` -> `2.1`), donc poser le prefixe ne deplace pas un
+   carnet. Une serie a un seul niveau (`Z3-19`, `SL-12b`) garde sa lecture.
+   Limites : un titre qui commence par un nombre dans une serie a un seul
+   niveau serait lu comme un second niveau (aucun cas hors d'Audio sur
+   `main` a cette date) ; la lettre d'accretion du second niveau
+   (`Audio-02-16a`) entre dans la cle, pas dans le constat d'accretion.
+
 Sortie : 0 = tous les slots examines sont libres (ou exempts) ; 1 = au moins un
 conflit ; 2 = erreur d'invocation, ou controle de self-test non satisfait (le
 detecteur est casse -- distinct d'une collision reelle, qui sort 1).
@@ -342,6 +363,35 @@ def _git(args):
 
 def _ipynb(lines):
     return [l.strip() for l in lines if l.strip().lower().endswith(".ipynb")]
+
+
+_KERNEL_SUFFIX_RE = re.compile(r"-(?:python|csharp|lean)$")
+
+
+def _is_source_ipynb(p: str) -> bool:
+    """Le chemin est-il un carnet SOURCE, et non une sortie papermill ?
+
+    Une sortie papermill (`X-output.ipynb`, `X_output.ipynb`) n'est pas un ITEM
+    de la serie : c'est le rendu execute d'un carnet source. La definition est
+    UNIQUE -- elle sert au balayage `--scan-main` comme au mode revision
+    (cibles, occupants de la revision, occupants de la base, PRs ouvertes).
+    Sans elle, un `git mv` du carnet ET de sa sortie se lit comme deux prises
+    du meme slot -- le faux positif mesure sur #28392 (#28410).
+
+    Le suffixe de noyau peut suivre la marque (`...-output-Python.ipynb`,
+    sweep de nomenclature) : la marque n'est alors plus terminale, on retire
+    donc le suffixe avant de tester. Variante reprise de #27309 (PR ouverte de
+    la lane `myia-po-2023`) : la definition devient ici la definition UNIQUE
+    de l'item, et sans elle le mode revision reconnaitrait comme source une
+    sortie que `--scan-main` ecarte deja.
+    """
+    low = p.lower()
+    if not low.endswith(".ipynb"):
+        return False
+    stem = _KERNEL_SUFFIX_RE.sub("", low[: -len(".ipynb")])
+    if stem.endswith("_output") or stem.endswith("-output"):
+        return False
+    return True
 
 
 def added_notebooks(base, head):
@@ -502,8 +552,8 @@ def pr_claims(prs, removed=None, examined_pr=None):
         gone = (removed or {}).get(num) or set()
         for f in pr.get("files") or []:
             path = f.get("path") or ""
-            if not path.lower().endswith(".ipynb"):
-                continue
+            if not _is_source_ipynb(path):
+                continue          # une sortie papermill ne reserve pas de slot
             if path in gone:
                 continue          # suppression PURE : ce slot est libere
             slot = _scan_slot(path)
@@ -929,6 +979,16 @@ def _scan_slot(path: str) -> tuple[str, str] | None:
     au chemin de verdict -- une serie alphabetique n'a pas d'index, donc
     pas de slot, donc pas de conflit possible.
 
+    Quand le numero de serie est suivi d'un INDEX (`Audio-02-1-...`,
+    `Audio-04-13-...`), la serie est numerotee sur deux niveaux --
+    categorie.item, la forme que documente `naming_canon`. La position
+    est alors celle de l'index, precedee du numero de categorie
+    (`2.1`, `4.13`), lue par `index_key` : c'est la position du meme
+    carnet ecrit sans prefixe de serie (`02-1-...` -> `2.1`), donc poser
+    le prefixe ne deplace pas un carnet, et deux indices distincts d'une
+    meme categorie ne se comptent plus ensemble. Une lettre d'accretion
+    sur le numero de serie (`SL-12b`) garde la lecture `<series>-<number>`.
+
     Pour les fichiers a prefixe chiffre ET lettre (`3D-01-...`) on
     decompose en ``<prefix>-<num><accr>`` : `3D-01` et `3D-02` sont
     alors DEUX positions distinctes, ce que `index_key` confond sous
@@ -944,8 +1004,14 @@ def _scan_slot(path: str) -> tuple[str, str] | None:
     stem = _IPYNB_RE.sub("", basename)
     name = parse_name(basename)
     if name.series is not None:
-        slot = "%s-%s%s" % (name.series, name.number, name.accr or "")
-        return (d, slot)
+        if name.accr is not None:
+            return (d, "%s-%s%s" % (name.series, name.number, name.accr))
+        idx = index_key(name.title)
+        if idx is not None:
+            # Numerotation sur deux niveaux : le numero de serie est la
+            # categorie, l'index qui le suit est la position du carnet.
+            return (d, "%d.%s" % (int(name.number), idx))
+        return (d, "%s-%s" % (name.series, name.number))
     m = _SCAN_SLOT_RE.match(stem)
     if m and re.search(r"[A-Za-z]", m.group(1)):
         # prefixe chiffre+lettres : la decomposition est la seule lecture qui
@@ -1049,14 +1115,9 @@ def scan_main_collisions(ref: str = "origin/main") -> list[dict]:
     # ET `-output.ipynb` (variante par defaut de papermill, tiret). Les
     # deux formes apparaissent dans le depot -- les ignorer toutes les
     # deux sinon le slot de la source parait occupe par sa propre
-    # sortie executee.
-    def _is_source_ipynb(p: str) -> bool:
-        low = p.lower()
-        if not low.endswith(".ipynb"):
-            return False
-        if low.endswith("_output.ipynb") or low.endswith("-output.ipynb"):
-            return False
-        return True
+    # sortie executee. La definition est celle de `_is_source_ipynb`,
+    # partagee avec le mode revision (#28410) : une seule definition
+    # d'item.
     notebooks = [p.strip() for p in raw if _is_source_ipynb(p)]
     # Bucket par (repertoire, position) : on elimine tout ce qui ne porte
     # pas de position lisible. La cle est `_scan_slot`, pas `slot_of` :
@@ -1310,6 +1371,48 @@ def self_test():
          ["z/GameTheory-04c-NashExistence-CSharp.ipynb"],
          merge(group_by_slot(["z/GameTheory-04c-NashExistence-Python.ipynb"], SOURCE_BASE)),
          set(), ["exempt_sibling"]),
+        # --- les series a numerotation sur deux niveaux : le quatrieme faux refus ---
+        # Mesure fondatrice : `GenAI/Audio/02-Advanced` porte onze carnets
+        # `Audio-02-N-...-Python` d'indices distincts ; ils tombaient tous dans le
+        # creneau `Audio-02`, et la PR #29328 (huit renommages a numero conserve)
+        # etait retenue en `duplicate_within_revision` sans aucun doublon.
+        ("VRAI POSITIF  deux carnets de la meme categorie au meme index",
+         ["a/Audio-02-1-Sujet-A-Python.ipynb", "a/Audio-02-1-Sujet-B-Python.ipynb"],
+         merge(group_by_slot(["a/Audio-02-1-Sujet-A-Python.ipynb",
+                              "a/Audio-02-1-Sujet-B-Python.ipynb"], SOURCE_REVISION)),
+         set(), ["duplicate_within_revision", "duplicate_within_revision"]),
+        ("VRAI POSITIF  index d'une categorie tenu par la base",
+         ["a/Audio-02-1-Sujet-B-Python.ipynb"],
+         merge(group_by_slot(["a/Audio-02-1-Sujet-A-Python.ipynb"], SOURCE_BASE)),
+         set(), ["taken_on_base"]),
+        ("VRAI POSITIF  index d'une categorie reserve par une PR ouverte",
+         ["a/Audio-02-1-Sujet-B-Python.ipynb"],
+         pr_claims([{"number": 28434, "files": [
+             {"path": "a/Audio-02-1-Sujet-A-Python.ipynb",
+              "additions": 4, "deletions": 0}]}]), set(), ["reserved_by_open_pr"]),
+        ("VRAI POSITIF  item NEUF sur l'index d'un carnet ecrit sans prefixe",
+         ["a/Audio-02-3-Autre-Sujet-Python.ipynb"],
+         merge(group_by_slot(["a/02-3-MusicGen-Generation.ipynb"], SOURCE_BASE)),
+         set(), ["taken_on_base"]),
+        ("FAUX POSITIF  deux indices distincts de la meme categorie (#29328)",
+         ["a/Audio-02-07-Generation-Chanson-Complete-Python.ipynb"],
+         merge(group_by_slot(["a/Audio-02-01-TTS-Expressif-Controle-Emotion-Python.ipynb",
+                              "a/Audio-02-05-Multi-Model-TTS-Gateway-Python.ipynb",
+                              "a/Audio-02-06-MIDI-Generation-Python.ipynb",
+                              "a/Audio-02-09-Text-to-Song-Multilingue-Python.ipynb"],
+                             SOURCE_BASE)), set(), ["free"]),
+        ("FAUX POSITIF  prefixe de serie pose sur un carnet : meme position",
+         ["a/Audio-02-02-XTTS-Voice-Cloning-Python.ipynb"],
+         merge(group_by_slot(["a/02-2-XTTS-Voice-Cloning.ipynb"], SOURCE_BASE)),
+         {"a/02-2-XTTS-Voice-Cloning.ipynb"}, ["free"]),
+        ("FAUX POSITIF  jumeau i18n d'un carnet a index a deux niveaux",
+         ["a/Audio-02-1-Sujet-A-Python_en.ipynb"],
+         merge(group_by_slot(["a/Audio-02-1-Sujet-A-Python.ipynb"], SOURCE_BASE)),
+         set(), ["exempt_sibling"]),
+        ("FAUX POSITIF  lettre d'accretion au second niveau : 2.16a contre 2.16",
+         ["a/Audio-02-16a-Variante-Python.ipynb"],
+         merge(group_by_slot(["a/Audio-02-16-Sujet-Python.ipynb"], SOURCE_BASE)),
+         set(), ["free"]),
         ("NEGATIF       slot reellement libre",
          [A], merge(group_by_slot(["MyIA.AI.Notebooks/X/04-1-Previous.ipynb"], SOURCE_BASE)),
          set(), ["free"]),
@@ -1529,10 +1632,14 @@ def main(argv=None):
         # exact d'un fichier de la base reste une prise (preflight avant
         # edition), byte-identique ou non.
         artifacts = sorted(squash_artifacts(a.base, a.head, raw_added))
-        rev_added = [p for p in raw_added if p not in set(artifacts)]
+        # Une sortie papermill n'est pas un ITEM : elle ne prend aucun slot,
+        # ni comme cible, ni comme occupant (#28410). Le filtre est celui du
+        # balayage `--scan-main` -- une seule definition d'item.
+        rev_added = [p for p in raw_added
+                     if p not in set(artifacts) and _is_source_ipynb(p)]
         targets = list(a.target) if a.target else rev_added
         releases = set(removed_notebooks(a.base, a.head))
-        base_files = notebooks_at(a.base)
+        base_files = [p for p in notebooks_at(a.base) if _is_source_ipynb(p)]
     except RuntimeError as e:
         print("ERREUR git : %s" % e, file=sys.stderr)
         return 2

@@ -66,13 +66,20 @@ WINDOW = 3
 #   "0,09 %" / "0.09%" / "0.2385" / "3,1 M" / "3.1B" / "1.42 Go"
 #   "75 steps" / "15 epochs" / "69.5s" / "256 tokens"
 # Anchored tolerant: comma OR dot, optional SI suffix, optional %/s/epochs/tokens.
+#
+# #24289 famille A : les tailles s'ecrivent en MAJUSCULES ("3.1B", "1.42 Go",
+# "24 ko") ; le suffixe en minuscule d'un nom de carnet ("24b", corpus
+# GT-24b) n'est pas une unite d'octets. `(?-i:B)` rend l'octet
+# sensible a la casse : "24B" reste une mesure, "24b" cesse d'en etre
+# une -- le jeton ne matche plus du tout, la reference de carnet sort
+# du champ du detecteur au lieu d'y entrer comme une mesure.
 NUMERIC_RE = re.compile(
     r"""
     (?<![A-Za-z0-9])                       # left boundary: not alnum
     \d{1,3}(?:[.,]\d{1,3})?                # integer or 1-decimal or 3-decimal
     (?:[.,]\d+)?                            # optional extended decimals
     \s*
-    (?:%|pct|percent|epochs?|steps?|s|sec|seconds?|min|minutes?|h|hours?|ms|Md|B|M|G|K|Go|To|tokens?|params?|bits?)?
+    (?:%|pct|percent|epochs?|steps?|s|sec|seconds?|min|minutes?|h|hours?|ms|Md|(?-i:B)|M|G|K|Go|To|tokens?|params?|bits?)?
     (?![A-Za-z0-9])                       # right boundary
     """,
     re.VERBOSE | re.IGNORECASE,
@@ -338,8 +345,55 @@ _VERSION_PREFIX_RE = re.compile(
 _SECTION_REF_PREFIX_RE = re.compile(
     r"(?i)(?:\b(?:section|sous[- ]?section|chapitre|chapter|annexe|appendix|"
     r"partie|part|module|unite|unit|etape|legon|lesson|titre|semaine|week|"
-    r"tranche|volet)\b|§)\s*$"
+    r"tranche|volet|"
+    # #24289 : bibliographic pointers. A theorem, definition, remark,
+    # proposition, corollary, lemma, figure, equation, exercise, algorithm
+    # or table number names a PLACE in the document, never a measured value
+    # -- same structural status as a section. Measured on GameTheory/**
+    # (2026-12-03): every such finding in the corpus was a false positive
+    # ("Th. 12.1", "Definition 10.2", "Rem. 11.1", "Fig. 10.9",
+    # "lemme 3.6", "exercice 7.5"). The abbreviated forms are real, hence
+    # the short tokens and the optional dot.
+    # "exemple"/"example" is deliberately ABSENT: "par exemple 0,5" is an
+    # everyday French way to state a VALUE, not a pointer to "Example 0.5"
+    # (measured on Coalitions-03: the token swallowed a real quota claim).
+    r"th[eé]or[eè]me|theorem|thm|th|"
+    r"d[ée]finition|definition|def|d[ée]f|"
+    r"remarque|remark|rem|"
+    r"proposition|prop|"
+    r"corollaire|corollary|cor|"
+    r"lemme|lemma|lem|"
+    r"figure|fig|"
+    r"[ée]quation|equation|eq|"
+    r"exercice|exercise|"
+    r"algorithme|algorithm|algo|"
+    r"tableau|table"
+    r")\b\.?|§)\s*$"
 )
+
+
+# Un horodatage `hh:mm:ss` (duree, time-code, timestamp de source) porte
+# TROIS jetons numeriques qui ne sont pas des mesures. La classe « nombre
+# a deux chiffres » de `00:53:55` produisait un faux positif de derivation
+# non prouvee sur chaque carnet citant un horodatage (#30598, carnet
+# Drake-01). On ignore tout jeton situe DANS un horodatage complet ; un
+# nombre isole reste un nombre.
+#
+# La forme retenue est volontairement etroite (deux groupes de deux
+# chiffres) : un ratio « 3:45 » isole reste detectable.
+_TIMESTAMP_RE = re.compile(r"(?<![\d:])\d{1,2}:\d{2}:\d{2}(?![\d:])")
+
+
+def _is_timestamp_token(prose: str, match_pos: int, match_end: int) -> bool:
+    """Return True if the numeric match at [match_pos, match_end) is one of
+    the components of an `hh:mm:ss` timestamp.
+
+    Such a token is a POSITION in a time, never a measurement: it must not
+    be confronted with the previous code cell's output. #30598."""
+    for m in _TIMESTAMP_RE.finditer(prose):
+        if m.start() <= match_pos and match_end <= m.end():
+            return True
+    return False
 
 
 def _is_version_token(prose: str, match_pos: int) -> bool:
@@ -779,13 +833,115 @@ def _is_input_specification(prose: str, match_pos: int, match_end: int) -> bool:
     apposition ('(moyenne 0.8)' spec vs '(ecart-type 74.93)' cited
     statistic -- Lab1 fleet collateral) is indistinguishable by form, so it
     stays flagged.
+
+    Two more INPUT forms were measured on #30367 (App-02, 4 findings) and
+    added below: a parameterized object notation ($G(50,0{,}4)$) and a
+    statistical level (the quantiles 2,5 % / 97,5 %).
     """
     return (
         _is_math_parameter_definition(prose, match_pos, match_end)
         or _is_numeric_list_literal(prose, match_pos, match_end)
         or _is_labeled_enumeration_value(prose, match_pos, match_end)
         or _is_prose_input_specification(prose, match_pos, match_end)
+        or _is_math_parameter_tuple(prose, match_pos, match_end)
+        or _is_statistical_level_specification(prose, match_pos, match_end)
     )
+
+
+# ---------------------------------------------------------------------------
+# #30367 -- famille 1 : PARAMETRES D'INSTANCE ET NIVEAUX STATISTIQUES
+# (des entrees declarees, que rien ne mesure)
+# ---------------------------------------------------------------------------
+
+# Un objet applique a un tuple numerique -- `$G(50,0{,}4)$` -- est la
+# NOTATION d'un parametre d'instance, pas une mesure. La virgule '{,}' est
+# la typographie francaise de l'espace fine insécable : le tokenizer la lit
+# comme un separateur decimal et en extrait '50,0' -- le faux positif
+# mesure sur App-02 md[6].
+_MATH_PARAMETER_TUPLE_RE = re.compile(
+    r"^[A-Za-z\\][A-Za-z0-9_^\\{}\\.]*\((?P<args>[^()]*)\)$"
+)
+
+
+def _is_math_parameter_tuple(prose: str, match_pos: int, match_end: int) -> bool:
+    """Family D5 (#30367) : le match est un ARGUMENT d'un objet applique a
+    un tuple numerique -- `$G(50,0{,}4)$`, la notation de l'instance de
+    graphe d'App-02.
+
+    Le discriminant est la FORME : un symbole suivi d'une parenthese fermee
+    sur un contenu numerique. Une equation (`$\\chi(G) = 12$`) en est
+    exclue : elle porte un `=` et reste un claim controle (cf. le rappel de
+    `_is_math_parameter_definition` sur `$R^2 = 0.85$`, qui cite une
+    mesure et non une entree).
+    """
+    span = _nearest_math_span(prose, match_pos)
+    if span is None or "=" in span:
+        return False
+    match = _MATH_PARAMETER_TUPLE_RE.match(span.strip())
+    if not match:
+        return False
+    args = match.group("args")
+    if not re.search(r"\d", args):
+        return False
+    # Un contenu alphabetique est une formule ($f(x)$), pas un tuple.
+    return not re.search(r"[A-Za-z]{2,}", args.replace("\\", ""))
+
+
+# Un NIVEAU statistique (quantile, percentile, seuil, intervalle de
+# confiance) est une valeur CHOISIE : la cellule de code qui suit ne la
+# mesure pas, elle l'applique.
+_STATISTICAL_LEVEL_RE = re.compile(
+    r"(?i)\b(?:quantiles?|percentiles?|seuils?|niveaux?\s+de\s+confiance|"
+    r"intervalles?\s+de\s+confiance)\b"
+)
+
+# Un connecteur de RESULTAT entre le mot de niveau et la valeur : la valeur
+# n'est plus le niveau, c'est ce que le niveau a produit.
+_LEVEL_RESULT_LINK_RE = re.compile(
+    r"(?i)(?:=|:|→|->|\b(?:est|vaut|donn(?:e|[ée]))\b)"
+)
+
+
+def _is_statistical_level_specification(
+    prose: str, match_pos: int, match_end: int,
+) -> bool:
+    """Family D6 (#30367) : le match est un NIVEAU statistique annonce dans
+    la prose -- « les quantiles 2,5 % et 97,5 % des moyennes » (App-02
+    md[15]).
+
+    Le mot de niveau doit preceder la valeur sur la meme ligne, et AUCUN
+    connecteur de resultat ne doit s'intercaler : « le quantile 0,75 observe »
+    reste un claim, car c'est une MESURE de quantile, pas un niveau choisi.
+
+    Le NIVEAU est une fraction : un pourcentage (« 97,5 % ») ou une valeur
+    dans ]0, 1[ (« le quantile de 0,75 »). Un entier brut (« le quantile a
+    99 % des latences est de 12 ms ») n'est pas un niveau -- c'est une
+    mesure, et la regle doit le laisser au controle.
+    """
+    line_start = prose.rfind("\n", 0, match_pos) + 1
+    prefix = prose[line_start:match_pos]
+    levels = list(_STATISTICAL_LEVEL_RE.finditer(prefix))
+    if not levels:
+        return False
+    level = levels[-1]
+    between = prefix[level.end():]
+    if _RESULT_CONTEXT_RE.search(between):
+        return False
+    if _LEVEL_RESULT_LINK_RE.search(between):
+        return False
+    # Le niveau doit qualifier la valeur : pas plus de 80 caracteres de
+    # prose entre le mot et la valeur (une ligne de lecture longue ne
+    # rattache pas un niveau a une valeur-loin de lui).
+    if len(between) > 80:
+        return False
+    # Un pourcentage est un niveau ; sinon la valeur doit etre une fraction.
+    # Le match NUMERIC porte deja le '%' ('97,5 %') : c'est le TOKEN qu'il
+    # faut lire, pas ce qui suit.
+    raw = prose[match_pos:match_end].strip()
+    if raw.endswith("%"):
+        return True
+    parsed = _parse_decimal(_ungroup_number(raw))
+    return parsed is not None and 0 < parsed < 1
 
 
 _INPUT_LABEL_RE = re.compile(
@@ -945,10 +1101,10 @@ def _anchored_output_cells(
 ) -> list[tuple[int, str]]:
     """Return distant code outputs explicitly anchored by this markdown cell.
 
-    Cell references bind directly. A section reference binds only when exactly
-    one earlier code cell declares the same section in its source. Uniqueness
-    is deliberate: if several code cells could own the section/value, the
-    distant output stays unproven.
+    Cell references bind directly. A unique preceding Markdown section heading
+    anchors code cells until the next heading of the same or a higher level.
+    Existing unique source-declared section anchors remain supported. Ambiguous
+    or missing declarations leave the distant output unproven.
     """
     anchors: set[int] = set()
     for match in _CELL_ANCHOR_RE.finditer(prose):
@@ -963,15 +1119,70 @@ def _anchored_output_cells(
 
     sections = {match.group(1) for match in _SECTION_ANCHOR_RE.finditer(prose)}
     for section in sections:
-        candidates = []
+        headings: list[tuple[int, int]] = []
+        heading_re = re.compile(r"(?im)^\s{0,3}(#+)\s+(.+?)\s*#*\s*$")
+        section_number_re = re.compile(
+            rf"(?i)(?:§\s*|\bsection\s+){re.escape(section)}(?![\d.])"
+        )
         for idx, cell in enumerate(cells[:markdown_cell]):
-            if cell.get("cell_type") != "code":
+            if cell.get("cell_type") != "markdown":
                 continue
-            source = "".join(cell.get("source", []) if isinstance(cell.get("source"), list) else [str(cell.get("source", ""))])
-            if re.search(rf"(?i)\bsection\s+{re.escape(section)}(?![\d.])", source):
-                candidates.append(idx)
-        if len(candidates) == 1:
-            anchors.add(candidates[0])
+            source = "".join(
+                cell.get("source", [])
+                if isinstance(cell.get("source"), list)
+                else [str(cell.get("source", ""))]
+            )
+            for heading in heading_re.finditer(source):
+                text = heading.group(2)
+                match = section_number_re.search(text)
+                if not match:
+                    # Accept conventional numbered headings such as "4.2 Title".
+                    match = re.match(r"^\s*" + re.escape(section) + r"(?:\s*[.):-]|\s+)", text)
+                if match:
+                    headings.append((idx, len(heading.group(1))))
+        if not headings:
+            # Keep the established source-declared form as a compatibility
+            # path; markdown headings take precedence when present.
+            declared_cells = []
+            for idx, cell in enumerate(cells[:markdown_cell]):
+                if cell.get("cell_type") != "code":
+                    continue
+                source = "".join(
+                    cell.get("source", [])
+                    if isinstance(cell.get("source"), list)
+                    else [str(cell.get("source", ""))]
+                )
+                if re.search(
+                    rf"(?i)\bsection\s+{re.escape(section)}(?![\d.])",
+                    source,
+                ):
+                    declared_cells.append(idx)
+            if len(declared_cells) == 1:
+                anchors.add(declared_cells[0])
+            continue
+        if len(headings) != 1:
+            continue
+
+        heading_cell, heading_level = headings[0]
+        section_end = markdown_cell
+        for idx in range(heading_cell + 1, markdown_cell):
+            cell = cells[idx]
+            if cell.get("cell_type") != "markdown":
+                continue
+            source = "".join(
+                cell.get("source", [])
+                if isinstance(cell.get("source"), list)
+                else [str(cell.get("source", ""))]
+            )
+            next_heading = re.search(r"(?m)^\s{0,3}(#+)\s+", source)
+            if next_heading and len(next_heading.group(1)) <= heading_level:
+                section_end = idx
+                break
+
+        anchors.update(
+            idx for idx in range(heading_cell + 1, section_end)
+            if cells[idx].get("cell_type") == "code"
+        )
 
     result = []
     for idx in sorted(anchors):
@@ -981,6 +1192,305 @@ def _anchored_output_cells(
         if output:
             result.append((idx, output))
     return result
+
+
+# ---------------------------------------------------------------------------
+# #30367 -- famille 2 : EXPRESSIONS DERIVEES EN PROSE
+#
+# La prose d'un carnet pedagogique calcule : « la demande `328` divisee par
+# la capacite `60` donne `5,47` », « le rapport `328/360 = 0,91` », « le
+# 2-opt recupere `3,00` unites, soit `0,72 %` du total ». La valeur annoncee
+# est le RESULTAT d'une operation que le lecteur recalcule a l'oeil : elle
+# n'est pas fabriquee, et l'organe ne doit pas la traiter comme telle.
+#
+# Deux voies, de la plus forte a la plus faible :
+#
+# * E -- l'operation est ECRITE dans le meme paragraphe (« 328/360 = 0,91 »).
+#   Aucune donnee exterieure n'est necessaire pour verifier l'egalite : le
+#   paragraphe se controle lui-meme. C'est la voie la plus forte, et elle
+#   est donc sans condition de provenance.
+# * N -- la RELATION est nommee sans ecriture complete (« le rapport `0,31` »,
+#   « `0,72 %` du total »). Les operandes sont alors des valeurs que le
+#   carnet DECLARE (imprimees par une sortie) : sans cette condition, un
+#   nombre fabrique trouverait toujours un couple plausible dans le
+#   paragraphe, et l'organe perdrait son pouvoir de confrontation.
+# ---------------------------------------------------------------------------
+
+# Un operande en prose : un nombre francais (virgule decimale) ou groupe
+# par espaces ('2 071'). Le separateur decimal est la virgule ; le point
+# reste le point (notation anglo-saxonne des sorties).
+_PROSE_OPERAND_RE = re.compile(
+    r"(?<![\w.,])(\d{1,3}(?:[   ]\d{3})+(?:[.,]\d+)?|\d+(?:[.,]\d+)?)(?![\d])"
+)
+
+# Une operation ecrite entre deux nombres. L'operateur doit avoir un chiffre
+# AVANT lui : '-0,7 %' est un nombre negatif, pas une soustraction.
+_PROSE_OPERATOR_RE = re.compile(
+    r"(?<![\d.,])(\d+(?:[.,]\d+)?)\s*(?P<op>/|\*|×|·|\+|-|−)\s*(\d+(?:[.,]\d+)?)(?![\d])"
+)
+
+_PROSE_RATIO_RELATION_RE = re.compile(
+    r"(?i)\b(?:rapports?|ratios?|quotients?|fractions?|proportions?|"
+    r"divis[eé]es?\s+par|divis[ée]s?\s+par|divisent)\b"
+)
+
+_PROSE_DIFFERENCE_RELATION_RE = re.compile(
+    r"(?i)\b(?:[ée]carts?|diff[eé]rences?|deltas?|variations?|"
+    r"s[ée]parent|s[ée]pare)\b"
+)
+
+
+def _prose_paragraph(prose: str, match_pos: int, match_end: int) -> tuple[int, int]:
+    """Bornes du paragraphe (bloc de lignes non vides) qui porte le claim."""
+    start = prose.rfind("\n\n", 0, match_pos)
+    start = 0 if start < 0 else start + 2
+    end = prose.find("\n\n", match_end)
+    end = len(prose) if end < 0 else end
+    return start, end
+
+
+def _apply_operator(op: str, left: Decimal, right: Decimal) -> Decimal | None:
+    """Evalue une operation binaire ecrite dans la prose."""
+    if op == "/":
+        if right == 0:
+            return None
+        return left / right
+    if op in ("*", "×", "·"):
+        return left * right
+    if op == "+":
+        return left + right
+    if op in ("-", "−"):
+        return left - right
+    return None
+
+
+def _prose_derived_value(
+    norm: str,
+    raw: str,
+    prose: str,
+    match_pos: int,
+    match_end: int,
+    printed: set[Decimal],
+) -> bool:
+    """VRAI si la valeur annoncee est le resultat d'une operation ecrite
+    dans le meme paragraphe (voie E) ou d'une relation nommee dont les
+    operandes sont declares (voie N).
+
+    La tolerance est celle du calcul de l'organe : la MOITIE d'une unite du
+    dernier chiffre affiche ('5,47' tolere 5,4667 ; '21,9' tolere 21,87).
+    """
+    try:
+        claimed = Decimal(norm)
+    except Exception:
+        return False
+    places = len(norm.partition(".")[2]) if "." in norm else 0
+    tolerance = Decimal("0.5") * (Decimal(10) ** -places)
+    is_rate = raw.rstrip().endswith("%")
+
+    def matches(value: Decimal) -> bool:
+        return abs(value - claimed) <= tolerance
+
+    p_start, p_end = _prose_paragraph(prose, match_pos, match_end)
+    paragraph = prose[p_start:p_end]
+
+    # --- voie E : l'operation est ecrite dans le paragraphe ----------------
+    for match in _PROSE_OPERATOR_RE.finditer(paragraph):
+        left = _parse_decimal(_ungroup_number(match.group(1)))
+        right = _parse_decimal(_ungroup_number(match.group(3)))
+        if left is None or right is None:
+            continue
+        value = _apply_operator(match.group("op"), left, right)
+        if value is None:
+            continue
+        if matches(value) or (is_rate and matches(value * 100)):
+            return True
+
+    # --- voie N : la relation est nommee, les operandes sont declares ------
+    relations: set[str] = set()
+    if is_rate:
+        relations.add("rate")
+    if _PROSE_RATIO_RELATION_RE.search(paragraph):
+        relations.add("ratio")
+    if _PROSE_DIFFERENCE_RELATION_RE.search(paragraph):
+        relations.add("difference")
+    if not relations:
+        return False
+    operands: list[Decimal] = []
+    for match in _PROSE_OPERAND_RE.finditer(paragraph):
+        start = p_start + match.start()
+        end = p_start + match.end()
+        if start < match_end and end > match_pos:
+            continue  # le token du claim lui-meme
+        value = _parse_decimal(_ungroup_number(match.group(1)))
+        if value is not None:
+            operands.append(value)
+    if len(operands) < 2:
+        return False
+    seen = set()
+    for index, left in enumerate(operands):
+        for right in operands[index + 1:]:
+            # Les deux orientations sont essayees : la prose ecrit
+            # « recupere `3,00` unites, soit `0,72 %` » (petit sur grand)
+            # comme « `417,49` puis `414,49` » (grand sur petit).
+            for first, second in ((left, right), (right, left)):
+                if (first, second) in seen:
+                    continue
+                seen.add((first, second))
+                if first not in printed or second not in printed:
+                    continue
+                if "ratio" in relations and second != 0 and matches(first / second):
+                    return True
+                if "rate" in relations and second != 0 and matches(
+                    first / second * 100
+                ):
+                    return True
+                if "difference" in relations and matches(abs(first - second)):
+                    return True
+    return False
+
+
+def _is_output_row_ratio(
+    norm: str,
+    prose: str,
+    match_pos: int,
+    match_end: int,
+    output_texts: list[tuple[int, str]],
+) -> bool:
+    """VRAI si la valeur est le RAPPORT de deux colonnes d'une meme ligne de
+    sortie, et que la prose nomme le rapport.
+
+    Mesure sur #30367 : « Le rapport A*/BFS reste dans une fourchette
+    etroite -- `3,29` a `4,33` selon l'instance » (App-25 md[29]). La
+    cellule 28 imprime le tableau ; le rapport 481/146 = 3,29 se lit ligne
+    par ligne, sans jamais etre imprime tel quel. La provenance reste
+    stricte : les deux operandes viennent de la MEME ligne de sortie.
+    """
+    line = _line_around(prose, match_pos, match_end)
+    if not _PROSE_RATIO_RELATION_RE.search(line):
+        return False
+    try:
+        claimed = Decimal(norm)
+    except Exception:
+        return False
+    places = len(norm.partition(".")[2]) if "." in norm else 0
+    tolerance = Decimal("0.5") * (Decimal(10) ** -places)
+    for _, text in output_texts:
+        for row in _output_line_numbers(text):
+            for left, right in zip(row, row[1:]):
+                if right == 0:
+                    continue
+                if abs(left / right - claimed) <= tolerance:
+                    return True
+    return False
+
+
+# --- famille 3 : RENVOIS VERS L'AVANT ---------------
+
+# Une source annoncee PLUS BAS dans le carnet : la valeur est mesuree plus
+# loin, la prose l'annonce en avance.
+_FORWARD_HINT_RE = re.compile(
+    r"(?i)\b(?:sections?\s+suivantes?|section\s+qui\s+suit|"
+    r"plus\s+loin|ci[- ]dessous|plus\s+bas|en\s+aval|"
+    r"tableaux?\s+suivants?|chapitres?\s+suivants?|plus\s+tard)\b"
+)
+
+_HEADING_RE = re.compile(r"(?im)^\s{0,3}(#+)\s+(.+?)\s*#*\s*$")
+
+
+def _forward_section_cells(
+    cells: list[dict], markdown_cell: int, section: str,
+) -> list[int]:
+    """Cellules de code de la section `section`, SI cette section est
+    POSTERIEURE a la cellule markdown (une reference vers l'arriere est deja
+    resolue par `_anchored_output_cells`).
+
+    Le titre doit etre UNIQUE : une reference ambigue ne prouve rien.
+    """
+    section_number_re = re.compile(
+        rf"(?i)(?:§\s*|\bsection\s+){re.escape(section)}(?![\d.])"
+    )
+    headings: list[tuple[int, int]] = []
+    for idx, cell in enumerate(cells):
+        if cell.get("cell_type") != "markdown":
+            continue
+        source = "".join(
+            cell.get("source", [])
+            if isinstance(cell.get("source"), list)
+            else [str(cell.get("source", ""))]
+        )
+        for heading in _HEADING_RE.finditer(source):
+            text = heading.group(2)
+            match = section_number_re.search(text)
+            if not match:
+                match = re.match(
+                    r"^\s*" + re.escape(section) + r"(?:\s*[.):-]|\s+)", text
+                )
+            if match:
+                headings.append((idx, len(heading.group(1))))
+    if len(headings) != 1:
+        return []
+    heading_cell, heading_level = headings[0]
+    if heading_cell <= markdown_cell:
+        return []
+    section_end = len(cells)
+    for idx in range(heading_cell + 1, len(cells)):
+        cell = cells[idx]
+        if cell.get("cell_type") != "markdown":
+            continue
+        source = "".join(
+            cell.get("source", [])
+            if isinstance(cell.get("source"), list)
+            else [str(cell.get("source", ""))]
+        )
+        next_heading = re.search(r"(?m)^\s{0,3}(#+)\s+", source)
+        if next_heading and len(next_heading.group(1)) <= heading_level:
+            section_end = idx
+            break
+    return [
+        idx for idx in range(heading_cell + 1, section_end)
+        if cells[idx].get("cell_type") == "code"
+    ]
+
+
+def _is_forward_referenced_value(
+    norm: str,
+    prose: str,
+    match_pos: int,
+    match_end: int,
+    cells: list[dict],
+    markdown_cell: int,
+) -> bool:
+    """VRAI si la valeur est annoncee comme mesuree PLUS BAS dans le carnet
+    et que le carnet l'y imprime reellement.
+
+    Mesure sur #30367 : « l'objectif mesure a la section suivante
+    (`417,49`) » (App-17 md[9], valeur imprimee par la cellule 26) et « le
+    `-0,7 %` du 2-opt face au `-3,4 %` d'OR-Tools (section 7) » (App-17
+    md[27], valeurs imprimees par la cellule 31). Sans cela, une valeur
+    verifiee par le carnet lui-meme est traitee comme une fabrication.
+    """
+    # Le renvoi est cherche dans le PARAGRAPHE du claim, pas dans sa seule
+    # ligne : mesure sur App-17 md[9], la mention « a la section suivante »
+    # termine la ligne precedente et la valeur `417,49` ouvre la suivante.
+    p_start, p_end = _prose_paragraph(prose, match_pos, match_end)
+    paragraph = prose[p_start:p_end]
+    scopes: list[int] = []
+    if _FORWARD_HINT_RE.search(paragraph):
+        scopes = [
+            idx for idx in range(markdown_cell + 1, len(cells))
+            if cells[idx].get("cell_type") == "code"
+        ]
+    for match in _SECTION_ANCHOR_RE.finditer(paragraph):
+        scopes.extend(_forward_section_cells(cells, markdown_cell, match.group(1)))
+    if not scopes:
+        return False
+    for idx in scopes:
+        text = _output_text(cells[idx].get("outputs") or [])
+        if not text:
+            continue
+        if norm in _normalize_output_text(text) or _fuzzy_present(norm, text):
+            return True
+    return False
 
 
 # ---------------------------------------------------------------------------
@@ -1340,6 +1850,64 @@ def _is_identifier_component(prose: str, match_pos: int, match_end: int) -> bool
     return bool(_IDENTIFIER_TELL_RE.search(before))
 
 
+def _is_cell_index_reference(prose: str, match_pos: int, match_end: int) -> bool:
+    """#24289 famille B : le match est l'INDEX d'une ancre de cellule.
+
+    Mesure sur GT-18c (carnet sain, 25/11) : « La section circularite
+    (cell[43-45]) » et « la reserve structurelle est posee en cell[45] »
+    produisaient des faux positifs -- 43 et 45 designent des POSITIONS
+    dans le carnet, pas des valeurs mesurees.
+
+    Le predicat ne s'applique qu'aux chiffres sites ENTRE crochets : une
+    valeur ecrite a cote de l'ancre (« cell[45] : le F1=1,000 ») reste un
+    claim controle.
+    """
+    for m in _CELL_ANCHOR_RE.finditer(prose):
+        lb = m.group(0).find("[")
+        if lb < 0:
+            continue
+        start = m.start() + lb + 1
+        end = m.end() - 1
+        if start <= match_pos and match_end <= end:
+            return True
+    return False
+
+
+# Frontiere de phrase : ponctuation doublee, espace, puis majuscule.
+# Le lookahead evite de couper sur une decimale (« 0.455 ») et le
+# character set evite de couper sur « ... » ou « ; ».
+_SENTENCE_BOUNDARY_RE = re.compile(r"[.!?][ \t]+(?=[A-ZÀ-ÖØ-Þ«\"'(])")
+
+
+def _sentence_around(src: str, match_pos: int, match_end: int) -> str:
+    """La phrase qui porte le claim, dans sa propre ligne.
+
+    #24289 famille C : une ancre de source (`cell[45]`) ne gouverne que
+    la PHRASE qui la porte. Mesure sur GT-18c (25/11) : la derniere
+    ligne de la cellule 49 enchaine deux reserves distinctes -- l'ancre
+    `cell[45]` (la reserve structurelle) puis « L'ecart avec le LLM
+    epingle (haiku-4.5, F1 = 0,455) ». La ligne entiere portait l'ancre,
+    donc la recherche ascendante etait desactivee pour 0,455 -- une
+    valeur imprimee par la cellule de code 42, sept cellules plus haut.
+    Le claim sans ancre doit pouvoir etre prouve par une sortie plus
+    haute ; une ancre reste une ancre pour la phrase qui la cite.
+    """
+    line_start = src.rfind("\n", 0, match_pos) + 1
+    line_end = src.find("\n", match_end)
+    if line_end < 0:
+        line_end = len(src)
+    line = src[line_start:line_end]
+    pos = match_pos - line_start
+    start = 0
+    for m in _SENTENCE_BOUNDARY_RE.finditer(line, 0, pos):
+        start = m.end()
+    end = len(line)
+    m = _SENTENCE_BOUNDARY_RE.search(line, pos)
+    if m:
+        end = m.start()
+    return line[start:end]
+
+
 def _ungroup_number(token: str) -> str:
     """Collapse francophone digit grouping ("4 683" -> "4683") so a prose
     operand can be compared to the flat tokens an output prints."""
@@ -1379,7 +1947,7 @@ def _ratio_supported_percent(raw: str, norm: str, int_values: frozenset[int]) ->
     return False
 
 
-def check_notebook(path: Path) -> dict:
+def check_notebook(path: Path, window: int = WINDOW) -> dict:
     """Scan a single notebook. Returns a structured dict compatible with
     JSON serialization (so the script can be consumed by CI gates)."""
     try:
@@ -1389,6 +1957,15 @@ def check_notebook(path: Path) -> dict:
             "path": str(path),
             "verdict": "ERROR",
             "errors": [f"json.loads failed: {e}"],
+            "findings": [],
+            "relational_claims": [],
+        }
+
+    if window < 1:
+        return {
+            "path": str(path),
+            "verdict": "ERROR",
+            "errors": ["window must be a positive integer"],
             "findings": [],
             "relational_claims": [],
         }
@@ -1415,6 +1992,10 @@ def check_notebook(path: Path) -> dict:
     # Integer values printed by any code cell -- the operand pool of the
     # famille-3 ratio resolver below (48 and 120 resolve "40 %").
     all_output_ints: set[int] = set()
+    # Decimal values printed by any code cell -- the provenance condition of
+    # the #30367 prose-derivation prover (voie N) : un operande annonce en
+    # prose doit etre une valeur que le carnet DECLARE.
+    all_output_decimals: set[Decimal] = set()
 
     for idx, cell in enumerate(cells):
         if cell.get("cell_type") != "markdown":
@@ -1426,6 +2007,10 @@ def check_notebook(path: Path) -> dict:
                         _normalize_output_text(text)
                     )
                     all_output_numbers.update(tokens)
+                    for tok in tokens:
+                        parsed = _parse_decimal(_ungroup_number(tok))
+                        if parsed is not None:
+                            all_output_decimals.add(parsed)
                     for tok in tokens:
                         try:
                             v = float(tok)
@@ -1445,7 +2030,7 @@ def check_notebook(path: Path) -> dict:
         for j in range(idx - 1, -1, -1):
             if cells[j].get("cell_type") == "code":
                 prev_code_idxs.append(j)
-                if len(prev_code_idxs) >= WINDOW:
+                if len(prev_code_idxs) >= window:
                     break
 
         output_texts: list[tuple[int, str]] = []
@@ -1530,7 +2115,15 @@ def check_notebook(path: Path) -> dict:
             # separator is a component of an identifier, not a measurement.
             if _is_identifier_component(prose, match_pos, match_end):
                 continue
+            # #24289 famille B: a number between the brackets of a cell
+            # anchor is a POSITION in the notebook, not a measurement.
+            if _is_cell_index_reference(prose, match_pos, match_end):
+                continue
             if _in_exception_code_span(prose, match_pos, match_end):
+                continue
+            # #30598 : un jeton numerique situe DANS un horodatage
+            # `hh:mm:ss` est une position dans le temps, pas une mesure.
+            if _is_timestamp_token(prose, match_pos, match_end):
                 continue
             # c.415 (#11873): three additional pedagogical-prose FP families
             # measured at 72% baseline (216/300). Line-scoped filters that
@@ -1562,6 +2155,33 @@ def check_notebook(path: Path) -> dict:
             # form): currency around the number or a tariff unit after it.
             if _is_monetary_value(prose, match_pos, match_end):
                 continue
+            # #30367 famille 2 : la valeur annoncee est le resultat d'une
+            # operation ecrite dans le meme paragraphe, ou le rapport de deux
+            # colonnes d'une meme ligne de sortie.
+            if _prose_derived_value(
+                norm, raw, prose, match_pos, match_end, all_output_decimals
+            ):
+                continue
+            if _is_output_row_ratio(
+                norm, prose, match_pos, match_end, output_texts
+            ):
+                continue
+            # #30367 famille 3 : la valeur est annoncee comme mesuree plus
+            # bas dans le carnet, et le carnet l'y imprime reellement.
+            if _is_forward_referenced_value(
+                norm, prose, match_pos, match_end, cells, idx
+            ):
+                continue
+            # #24289 famille C: an anchor governs the SENTENCE that cites
+            # it, not every claim of the line.
+            claim_scope = _sentence_around(prose, match_pos, match_end)
+            # The PROOF sources keep the paragraph scope (the line): a
+            # paragraph may name the source of a claim in a NEIGHBOURING
+            # sentence -- measured on ICT-19 (25/11) : the values
+            # `repair_gain(S4) = +0.8217` are printed by cell 23, named by
+            # "(ICT-19b §8, §13)" in the sentence that FOLLOWS the one that
+            # states them, while "(section 5.1)" of that first sentence
+            # resolves to no cell at all.
             claim_line = _line_around(prose, match_pos, match_end)
             anchored_outputs = [
                 item for item in _anchored_output_cells(claim_line, cells, idx)
@@ -1584,13 +2204,20 @@ def check_notebook(path: Path) -> dict:
             # claim names a source cell or a section, that anchor governs
             # instead: an ambiguous anchor is not proof.
             anchor_named = bool(
-                _CELL_ANCHOR_RE.search(claim_line)
-                or _SECTION_ANCHOR_RE.search(claim_line)
+                _CELL_ANCHOR_RE.search(claim_scope)
+                or _SECTION_ANCHOR_RE.search(claim_scope)
             )
+            fallback_outputs = earlier_outputs
+            if window != WINDOW:
+                allowed_cells = set(prev_code_idxs)
+                fallback_outputs = [
+                    (cell_idx, text) for cell_idx, text in earlier_outputs
+                    if cell_idx in allowed_cells
+                ]
             if not anchor_named and any(
                 norm in _normalize_output_text(text)
                 or _fuzzy_present(norm, text)
-                for _, text in earlier_outputs
+                for _, text in fallback_outputs
             ):
                 continue
             # #24289 famille 3: the value is DERIVED in plain sight
@@ -1654,6 +2281,7 @@ def check_notebook(path: Path) -> dict:
     return {
         "path": str(path),
         "verdict": verdict,
+        "window_size": window,
         "findings": findings,
         "derived_claims": derived_claims,
         "relational_claims": relational_claims,
@@ -1971,6 +2599,8 @@ def main() -> int:
     ap.add_argument("--json", action="store_true", dest="as_json",
                     help="JSON output (one result per notebook)")
     args = ap.parse_args()
+    if args.window < 1:
+        ap.error("--window must be a positive integer")
 
     results: list[dict] = []
     for nb_path in args.notebooks:
@@ -1984,7 +2614,7 @@ def main() -> int:
                 "relational_claims": [],
             })
             continue
-        results.append(check_notebook(p))
+        results.append(check_notebook(p, window=args.window))
 
     if args.as_json:
         print(json.dumps(results, ensure_ascii=False, indent=2))

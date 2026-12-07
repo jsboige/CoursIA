@@ -43,6 +43,8 @@ import fast_lane_registry  # noqa: E402
 # Lot PILOTE absorbe a l'etape 3 de #12856 (programme #12567) : comparaison
 # conclue pour ces neuf gardes -- job renomme byte-identique au `guard.name`
 # + declencheur `pull_request` retire du workflow source dans le meme commit.
+# Les gardes NATIFS n'ont pas de workflow d'origine : leur comparaison
+# porte sur le critere de bascule du lot pilote (l'absorption).
 # Epingler le lot ici rend toute absorption/desabsorption ulterieure d'un
 # garde PILOT visible : c'est un geste trace, jamais un effet de bord.
 PILOT_ABSORBED_LOT_12856 = frozenset({
@@ -64,6 +66,27 @@ PILOT_ABSORBED_LOT_12856 = frozenset({
     # par ce mot, #12389), donc c'est le garde qui a ete renomme sur le
     # nom rendu, et non l'inverse.
     "Solution-leak HIGH delta (advisory, WARN phase, #8053)",
+    # ONZIEME garde du lot pilote absorbe (#29359, 2026-11-29) :
+    # `rename-ledger integrity (union merge guard)` -- garde NATIVE
+    # (aucun workflow d'origine, donc aucun job a renommer ni declencheur
+    # `pull_request` a retirer ; les controles d'identite, de parite des
+    # chemins et de perimetre d'argv exemptent les gardes natifs). Son
+    # critere de bascule est l'absorption elle-meme : en ombre, la garde
+    # publiait son verdict en `neutral` et un doublon de cle source a
+    # atteint `main` sans etre signale (constat de #29359).
+    "rename-ledger integrity (union merge guard)",
+    # DOUZIEME garde du lot pilote absorbe (#24224, 2026-12-01) :
+    # `check-nav-coverage (advisory, #24224)` -- troisieme garde de navigation
+    # (deficit de BARRE par dossier), advisory, borne au diff
+    # (`--diff-base`). Son workflow d'origine
+    # (`notebook-nav-coverage-advisory.yml`) ne porte QUE le declencheur
+    # `workflow_dispatch` : le declencheur `pull_request` n'a jamais ete
+    # pose sur ce workflow (le garde est ne ABSORBE, donc la voie rapide
+    # execute son argv ; un `pull_request` l'aurait double). L'absorption
+    # n'exige donc AUCUN retrait de declencheur ici -- contrairement aux
+    # gardes de la tranche 1, dont le workflow portait `pull_request`
+    # avant absorption.
+    "check-nav-coverage (advisory, #24224)",
 })
 
 
@@ -121,6 +144,16 @@ def test_path_matches(path, pattern, expected):
 def test_path_matches_accepts_windows_separators():
     """Le diff peut arriver avec des separateurs natifs selon l'appelant."""
     assert fast_lane.path_matches("MyIA.AI.Notebooks\\x\\y.ipynb", "**/*.ipynb")
+
+
+def test_tranche40_selection_inventory_only_diff():
+    guard = next(
+        g for g in fast_lane_registry.TRANCHE40
+        if "Harness autoloaded weight ratchet" in g.name
+    )
+    assert fast_lane.guard_applies(
+        guard, ["docs/reference/claude-code-config.md"]
+    )
 
 
 def test_guard_without_paths_always_applies():
@@ -207,14 +240,14 @@ def test_controle_positif_le_controle_negatif_un_lean_voisin_non_declare():
     sources declarees : le test reste valide si le registre evolue.
     """
     declares = {cell["source"] for cell in _live_read_cells()}
-    dossier = REPO_ROOT / "MyIA.AI.Notebooks/SymbolicAI/Lean/GOL/conway_lean/Conway/Life"
+    dossier = REPO_ROOT / "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/Conway/Life"
     voisins = sorted(
         p.relative_to(REPO_ROOT).as_posix()
         for p in dossier.glob("*.lean")
         if p.relative_to(REPO_ROOT).as_posix() not in declares
     )
     assert voisins, "aucun .lean voisin non declare : le controle negatif serait vide"
-    assert fast_lane.guard_applies(LIVE_READ_GUARD, ["MyIA.AI.Notebooks/SymbolicAI/Lean/GOL/conway_lean/Conway/Life/Pillars.lean"])
+    assert fast_lane.guard_applies(LIVE_READ_GUARD, ["MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/Conway/Life/Pillars.lean"])
     assert not fast_lane.guard_applies(LIVE_READ_GUARD, [voisins[0]])
 
 
@@ -269,6 +302,9 @@ def test_registre_absent_le_module_reste_importable(tmp_path):
     # Les corps des commentaires vivent dans un module voisin (#27572) :
     # l'arbre copie doit le porter, sinon l'import du registre meurt.
     shutil.copyfile(CI_DIR / "fast_lane_commenters.py", ci / "fast_lane_commenters.py")
+    # Les gardes vivent en donnees YAML (#28117) : l'arbre copie doit porter
+    # le dossier fast_lane_registry.d/, sinon le chargeur meurt a l'import.
+    shutil.copytree(CI_DIR / "fast_lane_registry.d", ci / "fast_lane_registry.d")
     code = (
         "import json, sys\n"
         f"sys.path.insert(0, {str(ci)!r})\n"
@@ -923,10 +959,11 @@ def test_tranche1_guards_are_absorbed_and_pilot_is_not():
     pilote bloque sans preuve de comparaison, soit la tranche absorbee est
     neutralisee et son garde d'origine parti sans remplacement.
 
-    Lot PILOTE absorbe (#12856 etape 3, programme #12567) : les DIX gardes
+    Lot PILOTE absorbe (#12856 etape 3, programme #12567) : les ONZE gardes
     de PILOT_ABSORBED_LOT_12856 ont conclu leur comparaison -- job renomme
-    byte-identique + declencheur `pull_request` retire dans le meme commit.
-    Le lot est EPINGLE par intention : absorber un onzieme garde PILOT sans
+    byte-identique + declencheur `pull_request` retire dans le meme commit,
+    pour les gardes a workflow ; absorption seule, pour le garde natif.
+    Le lot est EPINGLE par intention : absorber un douzieme garde PILOT sans
     mettre a jour cette liste (ni le checker d'identite) doit rougir ici --
     chaque absorption du pilote est un geste trace, pas un effet de bord."""
     assert TRANCHE1, "la tranche 1 est vide : ce test n'exerce plus rien"

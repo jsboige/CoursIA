@@ -10,9 +10,11 @@ de git reel.
 """
 
 import importlib.util
+import os
 import base64
 import json
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -145,6 +147,20 @@ def coordinator_review(
     )
 
 
+def _endpoint(cmd: list[str]) -> str:
+    """L'endpoint `gh api` d'une commande, quel que soit sa position.
+
+    #30734 (R1) : la lecture du log porte le drapeau
+    `--allow-escape-sequences`, qui precede l'endpoint dans les ARGV. Un
+    reader qui n'aurait que l'index 2 (`c[2]`) confondrait le drapeau et
+    l'URL : le reader suit l'endpoint, pas sa place.
+    """
+    for arg in cmd[2:]:
+        if arg.startswith("repos/"):
+            return arg
+    return ""
+
+
 class ScriptedRunner:
     """Runner fake : dispatch par contenu de commande. Defauts = chemin nominal
     (une PR unique prete au merge, B.0 clear, clean). La porte STACK n'y
@@ -172,6 +188,10 @@ class ScriptedRunner:
         fetch_rc: int = 0,
         twin_rc: int = 0,
         twin_stdout: str = "",
+        # Porte 5bis.ter (#28202) : attestation jumelle decrivant l'arbre de
+        # fusion. 0 = conforme, 1 = defaut trouve, 2 = mesure impossible.
+        attest_rc: int = 0,
+        attest_stdout: str = "",
         # Revendications d'ordinal des PRs ouvertes (organe
         # twin_open_claims.py) : 0 = liste vide, 1 = liste portee par
         # claims_stdout, 2 = API illisible (fail-closed).
@@ -243,6 +263,24 @@ class ScriptedRunner:
         # 0 (defaut) = lecture reussie ; autre chose = lecture ILLISIBLE
         # (fail-closed : la retenue doit rester).
         job_steps_rc: dict[str, int] | None = None,
+        # #30734 : log du job (`gh api .../actions/jobs/<id>/logs`), lu par
+        # la sentinelle quand une `failure` sans test nomme vient de l'etape
+        # de test. La CLE est l'identifiant de job. Vide par defaut : aucune
+        # signature de mort de session. `job_log_rc` non nul simule une
+        # lecture ILLISIBLE (fail-closed : la retenue doit rester).
+        job_logs: dict[str, str] | None = None,
+        job_log_rc: dict[str, int] | None = None,
+        # #30734 (R1) : comportement du `gh` face au drapeau
+        # `--allow-escape-sequences`. La CLE est l'identifiant de job, la
+        # VALEUR est la generation simulee :
+        #   * ``"refuse_le_drapeau"`` : le `gh` rejette le drapeau inconnu
+        #     (generation anterieure au garde-fou #19095) -- la tentative
+        #     SANS drapeau doit aboutir ;
+        #   * ``"exige_le_drapeau"`` : le `gh` refuse de sortir le log sans
+        #     le drapeau (generation qui applique le garde-fou) -- seule la
+        #     tentative AVEC drapeau aboutit.
+        # Absent : les deux tentatives rendent le log (comportement neutre).
+        job_log_gh: dict[str, str] | None = None,
         # Log d'echec du run (`gh run view --log-failed`). Vide par defaut :
         # aucun test n'y est identifie.
         run_log: str = "",
@@ -268,6 +306,12 @@ class ScriptedRunner:
         # lecture ILLISIBLE (quota, 5xx).
         pr_files: dict[int, list[str]] | None = None,
         pr_files_rc: int = 0,
+        # #29225 : rc du retrait d'un worktree de passe. 0 = retrait
+        # applique ; non nul = refus de git (le residu reste en place).
+        worktree_remove_rc: int = 0,
+        # #29225 : racine du depot (pour resoudre un chemin RELATIF de
+        # worktree dans le retrait simule).
+        worktree_base: Path | None = None,
     ):
         self.rest_reviews = list(rest_reviews or [])
         self.user_types = user_types or {}
@@ -296,6 +340,9 @@ class ScriptedRunner:
             set(coordinator_voices) if coordinator_voices is not None else None
         )
         self.job_steps_rc = job_steps_rc or {}
+        self.job_logs = job_logs or {}
+        self.job_log_rc = job_log_rc or {}
+        self.job_log_gh = job_log_gh or {}
         self.run_log = run_log
         self.token = token
         self.token_rc = token_rc
@@ -313,6 +360,9 @@ class ScriptedRunner:
         # Vide par defaut (les tests historiques ``twin-index-collision``
         # n'attendent pas de classification).
         self.twin_stdout = twin_stdout
+        # Porte 5bis.ter (#28202) : rapport de l'organe d'attestation.
+        self.attest_rc = attest_rc
+        self.attest_stdout = attest_stdout
         self.claims_rc = claims_rc
         self.claims_stdout = claims_stdout
         # #20774 : organe slot-reservation-guard, mode en ligne. Meme
@@ -334,6 +384,8 @@ class ScriptedRunner:
         # #27684 : fichiers d'une PR en REST pagine.
         self.pr_files = pr_files or {}
         self.pr_files_rc = pr_files_rc
+        self.worktree_remove_rc = worktree_remove_rc
+        self.worktree_base = worktree_base
         self.calls: list[tuple[list[str], dict | None]] = []
         self.sleeps: list[float] = []
 
@@ -530,12 +582,31 @@ class ScriptedRunner:
             # l'URL des check-runs porte `/commits/` et serait capturee par
             # elle (le SHA extrait serait `check-runs?per_page=100`).
             return mr.RunResult(0, self.check_runs, "")
-        if c[:2] == ["gh", "api"] and "/actions/jobs/" in c[2]:
+        if (c[:2] == ["gh", "api"] and "/actions/jobs/" in _endpoint(c)
+                and _endpoint(c).endswith("/logs")):
+            # #30734 : log du job associe au check-run (mort de session
+            # xdist). Cette branche PRECEDE la lecture des etapes : l'URL
+            # porte aussi `/actions/jobs/`.
+            job_id = _endpoint(c).rsplit("/", 2)[-2]
+            generation = self.job_log_gh.get(job_id)
+            avec_drapeau = "--allow-escape-sequences" in c
+            if generation == "refuse_le_drapeau" and avec_drapeau:
+                # gh anterieur au garde-fou : il ne connait pas le drapeau.
+                return mr.RunResult(1, "", "unknown flag: --allow-escape-sequences")
+            if generation == "exige_le_drapeau" and not avec_drapeau:
+                # gh qui applique le garde-fou : sans le drapeau, il refuse
+                # de sortir le log.
+                return mr.RunResult(1, "", "the response contains terminal escape sequences")
+            rc = self.job_log_rc.get(job_id, 0)
+            if rc != 0:
+                return mr.RunResult(rc, "", "gh failed")
+            return mr.RunResult(0, self.job_logs.get(job_id, ""), "")
+        if c[:2] == ["gh", "api"] and "/actions/jobs/" in _endpoint(c):
             # #25510 T-J : etapes du job associe au check-run. La reponse
             # est la LISTE des etapes (nom `n`, numero `o`, statut `s`,
             # conclusion `c`). La forme historique (une chaine) reste
             # acceptee : elle vaut UNE etape en echec.
-            job_id = c[2].rsplit("/", 1)[-1]
+            job_id = _endpoint(c).rsplit("/", 1)[-1]
             rc = self.job_steps_rc.get(job_id, 0)
             if rc != 0:
                 return mr.RunResult(rc, "", "gh failed")
@@ -585,8 +656,29 @@ class ScriptedRunner:
             return mr.RunResult(self.nits_rc, "", "")
         if c[:1] == ["git"] and "fetch" in c:
             return mr.RunResult(self.fetch_rc, "", "")
+        if c[:1] == ["git"] and "rev-parse" in c:
+            # La base RESOLUE du contexte de passe (22/11).
+            return mr.RunResult(0, self.main_sha + "\n", "")
+        if c[:1] == ["git"] and "worktree" in c:
+            # Retrait du worktree de passe : rien a faire dans un test.
+            # Exception : `worktree remove <chemin>` APPLIQUE reellement le
+            # retrait (le dossier disparait), comme le fait git -- c'est ce
+            # qui rend le temoin de la purge mesurable.
+            if "remove" in c:
+                if self.worktree_remove_rc != 0:
+                    return mr.RunResult(self.worktree_remove_rc, "", "refus mesure")
+                for arg in reversed(c):
+                    if "premerge-passe-" in arg:
+                        cible = Path(arg)
+                        if not cible.is_absolute() and self.worktree_base:
+                            cible = Path(self.worktree_base) / cible
+                        shutil.rmtree(cible, ignore_errors=True)
+                        break
+            return mr.RunResult(0, "", "")
         if len(c) > 1 and "check_twin_index_collisions.py" in c[1]:
             return mr.RunResult(self.twin_rc, self.twin_stdout, "")
+        if len(c) > 1 and "check_twin_attestation_squash.py" in c[1]:
+            return mr.RunResult(self.attest_rc, self.attest_stdout, "")
         if len(c) > 1 and "twin_open_claims.py" in c[1]:
             return mr.RunResult(self.claims_rc, self.claims_stdout, "")
         if len(c) > 1 and "check_slot_reservation.py" in c[1]:
@@ -669,6 +761,33 @@ def test_skip_draft(tmp_path):
     assert lines[-1]["verdict"] == "skipped" and lines[-1]["reason"] == "draft"
     # les organes couteux ne sont jamais appeles sur un brouillon
     assert not any("check_unaddressed_nits.py" in flat for flat in runner.flat())
+
+
+def test_skip_pr_deja_fusionnee_sans_organe(tmp_path):
+    """#28887 : une PR fusionnee pendant la passe est ecartee a l'etape 0,
+    sans payer fichiers, approbation, index de pile ni sondage REST."""
+    view = default_view()
+    view["state"] = "MERGED"
+    runner = ScriptedRunner(views={123: view})
+    rc, lines, _ = run_organ(tmp_path, runner, extra=("--apply",))
+    assert rc == 0
+    assert lines[-1]["verdict"] == "skipped"
+    assert lines[-1]["reason"] == "not-open:merged"
+    # Seul le rechauffage de debut de passe lit la PR en REST : apres la vue
+    # `gh pr view 123`, plus aucun appel (ni fichiers, ni pile, ni B.0).
+    flat = runner.flat()
+    vue = max(i for i, f in enumerate(flat) if f.startswith("gh pr view 123"))
+    assert flat[vue + 1:] == []
+
+
+def test_pr_ouverte_avec_etat_reste_evaluee(tmp_path):
+    """#28887 : le champ `state` a OPEN ne change rien au parcours."""
+    view = default_view()
+    view["state"] = "OPEN"
+    runner = ScriptedRunner(views={123: view})
+    rc, lines, _ = run_organ(tmp_path, runner)
+    assert rc == 0
+    assert lines[-1]["verdict"] == "would-merge"
 
 
 def test_pr_sans_aucun_dossier_comment_merges(tmp_path):
@@ -864,6 +983,61 @@ def test_prelecture_clean_puis_garde_finale_joue_les_tests_d_arbre(tmp_path):
     assert lines[-1]["verdict"] == "would-merge"
     assert lines[-1]["reason"] is None
     assert any("premerge_combined_check.py" in flat for flat in runner.flat())
+
+
+# --- #26799 : la prelecture REST passe AVANT les etapes couteuses ------------
+
+
+#: Une PR qui touche le registre des twin-pairs ET un carnet : elle declenche
+#: les DEUX collisions (5bis et 5bis.bis) quand elle va jusque-la.
+VUE_COUTEUSE = default_view(
+    files=(
+        "scripts/notebook_tools/twin_pairs.d/une-paire/0001-2026-01-01-x.yaml",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/Lean-01-un-carnet.ipynb",
+    )
+)
+
+
+def test_etat_bloque_refuse_sans_payer_b0_ni_collisions(tmp_path):
+    """Une PR `blocked` est refusee SANS payer l'organe B.0 ni les collisions.
+
+    Mesure du 2026-11-23 sur trois PRs bloquees (#28166, #28168, #28171) :
+    la collision d'index twin coute 90 s a 131 s, la collision de slot 39 s
+    a 52 s, l'organe B.0 7 s a 8 s -- et la lecture REST qui revele l'etat
+    `blocked` coute 0,8 s. Le deplacement de la prelecture avant l'etape 4
+    fait passer une PR bloquee de ~150 s a ~1 s.
+    """
+    runner = ScriptedRunner(
+        views={123: VUE_COUTEUSE},
+        pulls=[{"mergeable_state": "blocked", "head": {"sha": HEAD}}],
+    )
+    rc, lines, _ = run_organ(tmp_path, runner, extra=("--apply",))
+    assert rc == 0
+    assert lines[-1]["verdict"] == "skipped"
+    assert lines[-1]["reason"] == "mergeable-state:blocked"
+    flat = runner.flat()
+    assert not any("check_unaddressed_nits.py" in f for f in flat)
+    assert not any("check_twin_index_collisions.py" in f for f in flat)
+    assert not any("twin_open_claims.py" in f for f in flat)
+    assert not any("check_slot_reservation.py" in f for f in flat)
+    assert not any(c[:3] == ["gh", "pr", "merge"] for c in runner.cmds())
+
+
+def test_etat_clean_paye_b0_et_collisions(tmp_path):
+    """Le CONTROLE de l'assertion ci-dessus : la meme PR, etat `clean`, paie
+    bien B.0 et les collisions -- le deplacement de la prelecture n'a donc
+    pas supprime les etapes, il les a seulement rendues conditionnelles."""
+    runner = ScriptedRunner(
+        views={123: VUE_COUTEUSE},
+        pulls=[{"mergeable_state": "clean", "head": {"sha": HEAD}}],
+    )
+    rc, lines, _ = run_organ(tmp_path, runner)
+    assert rc == 0
+    assert lines[-1]["verdict"] == "would-merge"
+    flat = runner.flat()
+    assert any("check_unaddressed_nits.py" in f for f in flat)
+    assert any("check_twin_index_collisions.py" in f for f in flat)
+    assert any("check_slot_reservation.py" in f for f in flat)
 
 
 def test_prelecture_unstable_ne_saute_pas_les_tests_d_arbre(tmp_path):
@@ -2323,6 +2497,306 @@ def test_sentinelle_une_etape_en_echec_emporte_la_retenue(tmp_path):
     assert f"sha={tete}" in contenu
 
 
+# --- #30734 : mort de SESSION xdist vs verdict de code ------------------------
+# Une `failure` sans test nomme dont la premiere etape en echec est l'etape
+# de test peut encore etre une panne du parc : les workers pytest-xdist
+# meurent en masse, pytest leve INTERNALERROR et n'imprime AUCUN resume de
+# tests en echec. La sentinelle lisait un verdict de code la ou le parc
+# etait tombe, et retenait toute la flotte sur un episode sans correctif.
+
+# Extrait du log du job 145896940945 (run 47589465456, commit juge
+# `6827e335a25`, 2026-12-06T00:45Z, runner `myia-ai-01-linux-main-1`) : les
+# lignes qui signent la mort de session, verbatim et dans l'ordre du log. Les
+# lignes de progression et de diagnostic entre elles sont abregees.
+LOG_MORT_DE_WORKERS_145896940945 = (
+    "........................................................................ [ 85%]\n"
+    "........................................[gw1] node down: Not properly terminated\n"
+    "F\n"
+    "replacing crashed worker gw1\n"
+    "........................................................................ [ 88%]\n"
+    "...................................................................[gw0] node down: Not properly terminated\n"
+    "\n"
+    "replacing crashed worker gw0\n"
+    "[gw2] node down: Not properly terminated\n"
+    "\n"
+    "replacing crashed worker gw2\n"
+    "[gw3] node down: Not properly terminated\n"
+    "\n"
+    "replacing crashed worker gw3\n"
+    "INTERNALERROR> Traceback (most recent call last):\n"
+    "INTERNALERROR>   File \"/home/runner/_work/_tool/Python/3.11.18/x64/lib/python3.11"
+    "/site-packages/xdist/scheduler/loadscope.py\", line 275, in _assign_work_unit\n"
+    "INTERNALERROR>     worker_collection = self.registered_collections[node]\n"
+    "INTERNALERROR> KeyError: <WorkerController gw5>\n"
+    "= 1 failed, 15841 passed, 178 skipped, 3 xfailed, 3 warnings in 1037.24s (0:17:17) =\n"
+    "##[error]Process completed with exit code 1.\n"
+)
+
+RESUME_PYTEST_AVEC_TEST_NOMME = (
+    "=========================== short test summary info ============================\n"
+    "FAILED scripts/tests/test_guard.py::test_case - AssertionError: assert 1 == 2\n"
+    "= 1 failed, 15841 passed in 1037.24s (0:17:17) =\n"
+)
+
+
+def _etapes_de_test_en_echec():
+    """Etapes mesurees sur le job 145896940945 : checkout reussi, etape de
+    test en echec."""
+    return [
+        {"n": "Run actions/checkout@v4", "o": 5, "s": "completed", "c": "success"},
+        {"n": "Run tests", "o": 11, "s": "completed", "c": "failure"},
+    ]
+
+
+def test_sentinelle_mort_de_workers_remonte_au_commit_precedent(tmp_path, capsys):
+    """CONTROLE POSITIF (#30734) : une mort de SESSION xdist est une panne du
+    parc, pas un verdict de code.
+
+    Mesure du 2026-12-06 (run 47589465456, job 145896940945) : a 85 % de la
+    suite, `gw1` rend `node down: Not properly terminated` ; `gw0`, `gw2` et
+    `gw3` suivent ; le scheduleur `loadscope` leve `KeyError:
+    <WorkerController gw5>` et pytest s'arrete sur INTERNALERROR, sans
+    resume de tests en echec. Le `1 failed` du bilan est le test qui tournait
+    sur `gw1` a l'instant de sa mort. Le check conclut `failure`, la premiere
+    etape en echec est `Run tests`, aucun test n'est nomme : la sentinelle
+    retenait `main` sur `test-non-identifie-dans-le-check` et ouvrait une
+    issue de reparation pour un episode sans correctif a ecrire.
+    """
+    tete = "7a" * 20
+    ancien = "7b" * 20
+    runner = ScriptedRunner(
+        main_sha=tete,
+        main_history=[tete, ancien],
+        main_checks_by_sha={
+            tete: _scripts_check("failure", summary="", details_url=_job_url(145896940945)),
+            ancien: _scripts_check("success"),
+        },
+        job_steps={"145896940945": _etapes_de_test_en_echec()},
+        job_logs={"145896940945": LOG_MORT_DE_WORKERS_145896940945},
+    )
+    hold = tmp_path / "hold.txt"
+    rc = mr.run(
+        ["--journal", str(tmp_path / "j.jsonl"), "--hold-file", str(hold), "--apply"],
+        runner=runner,
+    )
+    assert rc == 0
+    contenu = hold.read_text(encoding="utf-8") if hold.exists() else ""
+    assert "main-red-sentinel" not in contenu, "une mort de workers a retenu main"
+    assert runner.main_red_created == [], "une issue de reparation a ete ouverte"
+    out = capsys.readouterr().out
+    assert "sentinelle main-red" in out
+    assert "mort de session xdist" in out
+    assert tete[:9] in out
+
+
+def test_sentinelle_mort_de_workers_remonte_jusqu_au_verdict_de_code_suivant(tmp_path):
+    """Meme mecanisme, verdict rouge en amont : le commit mort est ecarte, la
+    retenue nomme le commit JUGE (l'ancien), pas le commit du parc."""
+    tete = "7c" * 20
+    ancien = "7d" * 20
+    runner = ScriptedRunner(
+        main_sha=tete,
+        main_history=[tete, ancien],
+        main_checks_by_sha={
+            tete: _scripts_check("failure", summary="", details_url=_job_url(145896940945)),
+            ancien: _scripts_check(
+                "failure",
+                summary="FAILED scripts/tests/test_x.py::test_y - assertion",
+            ),
+        },
+        job_steps={"145896940945": _etapes_de_test_en_echec()},
+        job_logs={"145896940945": LOG_MORT_DE_WORKERS_145896940945},
+    )
+    hold = tmp_path / "hold.txt"
+    rc = mr.run(
+        ["--journal", str(tmp_path / "j.jsonl"), "--hold-file", str(hold), "--apply"],
+        runner=runner,
+    )
+    assert rc == 0
+    contenu = hold.read_text(encoding="utf-8")
+    assert f"sha={tete}" not in contenu
+    assert f"sha={ancien}" in contenu
+    assert "test=scripts/tests/test_x.py::test_y" in contenu
+
+
+def test_sentinelle_mort_de_workers_avec_tests_nommes_reste_un_verdict_de_code(tmp_path):
+    """CONTROLE NEGATIF (#30734) : la signature de mort ne reclasse JAMAIS un
+    log ou pytest a NOMME ses tests en echec.
+
+    Un rouge de contenu peut preceder un teardown qui echoue, et des
+    workers peuvent tomber APRES l'echec legitime. Ce cas doit rester un
+    verdict de code : c'est le garde-fou du classifieur du depot
+    (`classify_job_deaths.worker_death_from_log`), que la sentinelle
+    reutilise telle quelle.
+    """
+    tete = "8a" * 20
+    runner = ScriptedRunner(
+        main_sha=tete,
+        main_history=[tete],
+        main_checks_by_sha={
+            tete: _scripts_check("failure", summary="", details_url=_job_url(77)),
+        },
+        job_steps={"77": _etapes_de_test_en_echec()},
+        job_logs={
+            "77": RESUME_PYTEST_AVEC_TEST_NOMME + LOG_MORT_DE_WORKERS_145896940945,
+        },
+    )
+    hold = tmp_path / "hold.txt"
+    rc = mr.run(
+        ["--journal", str(tmp_path / "j.jsonl"), "--hold-file", str(hold), "--apply"],
+        runner=runner,
+    )
+    assert rc == 0
+    contenu = hold.read_text(encoding="utf-8")
+    assert f"sha={tete}" in contenu
+    assert "test=test-non-identifie-dans-le-check" in contenu
+
+
+def test_sentinelle_log_de_job_illisible_garde_la_retenue(tmp_path):
+    """CONTROLE NEGATIF (#30734) : un log de job ILLISIBLE ne prouve rien.
+
+    Le log qui porterait la signature est absent (expire, quota, 5xx) : la
+    lecture reste fail-closed, elle ne devient jamais une mort de session.
+    """
+    tete = "8b" * 20
+    runner = ScriptedRunner(
+        main_sha=tete,
+        main_history=[tete],
+        main_checks_by_sha={
+            tete: _scripts_check("failure", summary="", details_url=_job_url(78)),
+        },
+        job_steps={"78": _etapes_de_test_en_echec()},
+        job_logs={"78": LOG_MORT_DE_WORKERS_145896940945},
+        job_log_rc={"78": 1},
+    )
+    hold = tmp_path / "hold.txt"
+    rc = mr.run(
+        ["--journal", str(tmp_path / "j.jsonl"), "--hold-file", str(hold), "--apply"],
+        runner=runner,
+    )
+    assert rc == 0
+    contenu = hold.read_text(encoding="utf-8")
+    assert f"sha={tete}" in contenu
+    assert "test=test-non-identifie-dans-le-check" in contenu
+
+
+def test_sentinelle_mort_de_workers_gh_qui_exige_le_drapeau(tmp_path):
+    """CONTROLE POSITIF (#30734, R1) : sur un `gh` qui refuse de sortir les
+    sequences ANSI sans `--allow-escape-sequences` (#19095), la sentinelle
+    lit le log par la tentative QUI PORTE le drapeau.
+
+    Sans le drapeau, la lecture echoue, le log reste vide et la mort de
+    session n'est jamais vue : le correctif serait INERTE sur son propre cas
+    (la retenue `main-red` reviendrait sur un episode de parc). La politique
+    (drapeau, puis repli) est importee du classifieur du depot
+    (`classify_job_deaths.job_log_api_commands`), jamais recopiee.
+    """
+    tete = "9f" * 20
+    ancien = "a0" * 20
+    runner = ScriptedRunner(
+        main_sha=tete,
+        main_history=[tete, ancien],
+        main_checks_by_sha={
+            tete: _scripts_check("failure", summary="", details_url=_job_url(145896940945)),
+            ancien: _scripts_check("success"),
+        },
+        job_steps={"145896940945": _etapes_de_test_en_echec()},
+        job_logs={"145896940945": LOG_MORT_DE_WORKERS_145896940945},
+        job_log_gh={"145896940945": "exige_le_drapeau"},
+    )
+    hold = tmp_path / "hold.txt"
+    rc = mr.run(
+        ["--journal", str(tmp_path / "j.jsonl"), "--hold-file", str(hold), "--apply"],
+        runner=runner,
+    )
+    assert rc == 0
+    contenu = hold.read_text(encoding="utf-8") if hold.exists() else ""
+    assert "main-red-sentinel" not in contenu, "sans le drapeau, le correctif est inerte"
+    lectures = [c for c, _ in runner.calls if _endpoint(c).endswith("/logs")]
+    assert lectures, "le log du job n'a pas ete lu"
+    assert "--allow-escape-sequences" in lectures[0], lectures
+
+
+def test_sentinelle_mort_de_workers_gh_qui_rejette_le_drapeau(tmp_path):
+    """REPLI (#30734, R1) : sur un `gh` anterieur au garde-fou, qui rejette le
+    drapeau inconnu, la sentinelle relit SANS le drapeau et reclasse quand
+    meme -- le drapeau n'est jamais une panne de plus."""
+    tete = "a1" * 20
+    ancien = "a2" * 20
+    runner = ScriptedRunner(
+        main_sha=tete,
+        main_history=[tete, ancien],
+        main_checks_by_sha={
+            tete: _scripts_check("failure", summary="", details_url=_job_url(145896940945)),
+            ancien: _scripts_check("success"),
+        },
+        job_steps={"145896940945": _etapes_de_test_en_echec()},
+        job_logs={"145896940945": LOG_MORT_DE_WORKERS_145896940945},
+        job_log_gh={"145896940945": "refuse_le_drapeau"},
+    )
+    hold = tmp_path / "hold.txt"
+    rc = mr.run(
+        ["--journal", str(tmp_path / "j.jsonl"), "--hold-file", str(hold), "--apply"],
+        runner=runner,
+    )
+    assert rc == 0
+    contenu = hold.read_text(encoding="utf-8") if hold.exists() else ""
+    assert "main-red-sentinel" not in contenu, "le drapeau inconnu a coupe la lecture"
+    lectures = [c for c, _ in runner.calls if _endpoint(c).endswith("/logs")]
+    assert ["--allow-escape-sequences" in c for c in lectures] == [True, False], lectures
+
+
+def test_sentinelle_repli_sans_drapeau_illisible_garde_la_retenue(tmp_path):
+    """CONTROLE NEGATIF (#30734, R1) : apres le repli, un log ILLISIBLE ne
+    prouve toujours rien -- le repli elargit la LECTURE, jamais le
+    reclassement."""
+    tete = "a3" * 20
+    runner = ScriptedRunner(
+        main_sha=tete,
+        main_history=[tete],
+        main_checks_by_sha={
+            tete: _scripts_check("failure", summary="", details_url=_job_url(81)),
+        },
+        job_steps={"81": _etapes_de_test_en_echec()},
+        job_logs={"81": LOG_MORT_DE_WORKERS_145896940945},
+        job_log_rc={"81": 1},
+        job_log_gh={"81": "refuse_le_drapeau"},
+    )
+    hold = tmp_path / "hold.txt"
+    rc = mr.run(
+        ["--journal", str(tmp_path / "j.jsonl"), "--hold-file", str(hold), "--apply"],
+        runner=runner,
+    )
+    assert rc == 0
+    contenu = hold.read_text(encoding="utf-8")
+    assert f"sha={tete}" in contenu
+    assert "test=test-non-identifie-dans-le-check" in contenu
+
+
+def test_sentinelle_log_sans_mort_de_session_garde_la_retenue(tmp_path):
+    """CONTROLE NEGATIF (#30734) : un log LISSIBLE mais sans signature de
+    mort est un verdict de code -- le log ne reclasse que sur sa signature."""
+    tete = "8c" * 20
+    runner = ScriptedRunner(
+        main_sha=tete,
+        main_history=[tete],
+        main_checks_by_sha={
+            tete: _scripts_check("failure", summary="", details_url=_job_url(79)),
+        },
+        job_steps={"79": _etapes_de_test_en_echec()},
+        job_logs={"79": "tests/reel.py::test_cas ... ok\n##[error]Process completed with exit code 1.\n"},
+    )
+    hold = tmp_path / "hold.txt"
+    rc = mr.run(
+        ["--journal", str(tmp_path / "j.jsonl"), "--hold-file", str(hold), "--apply"],
+        runner=runner,
+    )
+    assert rc == 0
+    contenu = hold.read_text(encoding="utf-8")
+    assert f"sha={tete}" in contenu
+    assert "test=test-non-identifie-dans-le-check" in contenu
+
+
 def test_sentinelle_lecture_de_job_illisible_garde_la_retenue(tmp_path):
     """CONTROLE NEGATIF (#25510 T-J) : une lecture ILLISIBLE reste
     fail-closed -- elle ne devient jamais un « runner perdu ».
@@ -2429,8 +2903,9 @@ def test_sentinelle_success_ne_lit_aucun_job(tmp_path):
 
 
 def test_sentinelle_lit_le_job_une_seule_fois_par_commit_juge(tmp_path):
-    """Une seule lecture de job par commit juge, et seulement en cas de
-    `failure` sans test identifiable."""
+    """Une seule lecture d'ETAPES par commit juge, et seulement en cas de
+    `failure` sans test identifiable ; dans ce cas, UNE lecture de LOG au
+    plus (#30734), jamais deux."""
     tete = "f6" * 20
     runner = ScriptedRunner(
         main_sha=tete,
@@ -2446,7 +2921,34 @@ def test_sentinelle_lit_le_job_une_seule_fois_par_commit_juge(tmp_path):
     )
     assert rc == 0
     lectures = [c for c, _ in runner.calls if "/actions/jobs/" in " ".join(c)]
-    assert len(lectures) == 1
+    assert len(lectures) == 2, "une lecture d'etapes, une lecture de log"
+    assert sum(1 for c in lectures if _endpoint(c).endswith("/logs")) == 1
+    assert sum(1 for c in lectures if not _endpoint(c).endswith("/logs")) == 1
+
+
+def test_sentinelle_ne_lit_aucun_log_sur_une_etape_d_infrastructure(tmp_path):
+    """Cout nul (#30734) : le log du job n'est lu que si la premiere etape
+    en echec est une etape de TEST. Un checkout en echec se conclut sur les
+    etapes seules, sans lecture du log."""
+    tete = "9d" * 20
+    runner = ScriptedRunner(
+        main_sha=tete,
+        main_history=[tete, "9e" * 20],
+        main_checks_by_sha={
+            tete: _scripts_check("failure", summary="", details_url=_job_url(49)),
+            "9e" * 20: _scripts_check("success"),
+        },
+        job_steps={"49": "Run actions/checkout@v4"},
+        job_logs={"49": LOG_MORT_DE_WORKERS_145896940945},
+    )
+    rc = mr.run(
+        ["--journal", str(tmp_path / "j.jsonl"), "--hold-file", str(tmp_path / "h.txt"), "--apply"],
+        runner=runner,
+    )
+    assert rc == 0
+    lectures_de_log = [c for c, _ in runner.calls
+                       if "/actions/jobs/" in " ".join(c) and _endpoint(c).endswith("/logs")]
+    assert lectures_de_log == []
 
 
 def test_sentinelle_identifie_un_test_et_ne_lit_aucun_job(tmp_path):
@@ -2750,6 +3252,155 @@ def test_twin_arbre_de_fusion_illisible_is_fail_closed(tmp_path):
     rc, lines, _ = run_organ(tmp_path, runner)
     assert lines[0]["verdict"] == "skipped"
     assert lines[0]["reason"] == "twin-collision-unreadable:merged"
+
+
+# --- 5bis.ter. attestation jumelle decrivant l'arbre de fusion (#28202) --------
+
+
+def _attestation_payload(
+    verdict: str, reason: str, remedy: str | None = None
+) -> str:
+    """Rapport JSON de l'organe d'attestation, forme reelle.
+
+    `remedy=None` : la forme d'avant #28892 (organe sans cle `remedy`). Une
+    chaine : le geste que l'organe joint a un sha atteste qui differe du blob
+    de l'arbre de fusion.
+    """
+    pair = {
+        "pair": "sw-5-linked-data",
+        "verdict": verdict,
+        "attestation": "0012-2026-09-25-lane.yaml",
+        "details": [reason],
+    }
+    rapport = {
+        "verdict": verdict,
+        "base": "origin/main",
+        "head": HEAD,
+        "tree": "a" * 40,
+        "pairs": [pair],
+        "reason": f"sw-5-linked-data {verdict} : {reason}",
+    }
+    if remedy is not None:
+        pair["diverged"] = ["csharp"] if remedy else []
+        rapport["remedy"] = remedy
+    return json.dumps(rapport)
+
+
+def test_twin_attestation_mismatch_skips(tmp_path):
+    """Un sha atteste qui ne decrit pas l'arbre de fusion fait sauter le
+    merge : c'est la classe que la CI de PR ne voit pas et qui rougit `main`
+    apres le squash (#28202)."""
+    reason = "csharp_sha atteste aaaaaaaaaaaa / arbre de fusion bbbbbbbbbbbb"
+    payload = _attestation_payload("MISMATCH", reason)
+    view = default_view(files=(TWIN_FILE,))
+    runner = ScriptedRunner(views={123: view}, attest_rc=1, attest_stdout=payload)
+    rc, lines, _ = run_organ(tmp_path, runner)
+    assert rc == 0
+    assert lines[0]["verdict"] == "skipped"
+    assert lines[0]["reason"].startswith("twin-attestation-mismatch:")
+    assert "sw-5-linked-data" in lines[0]["reason"]
+
+
+def test_twin_attestation_unreadable_is_fail_closed(tmp_path):
+    """« Je n'ai pas pu lire » n'est pas « c'est propre » : une mesure
+    impossible (rc 2) fait sauter le merge."""
+    view = default_view(files=(TWIN_FILE,))
+    runner = ScriptedRunner(views={123: view}, attest_rc=2)
+    rc, lines, _ = run_organ(tmp_path, runner)
+    assert lines[0]["verdict"] == "skipped"
+    assert lines[0]["reason"] == "twin-attestation-unreadable:rc=2"
+
+
+def test_twin_attestation_sortie_illisible_is_fail_closed(tmp_path):
+    """Une sortie non JSON sur rc 1 n'est pas un « conforme » deguise : le
+    motif reste un skip fail-closed."""
+    view = default_view(files=(TWIN_FILE,))
+    runner = ScriptedRunner(views={123: view}, attest_rc=1, attest_stdout="pas du json")
+    rc, lines, _ = run_organ(tmp_path, runner)
+    assert lines[0]["verdict"] == "skipped"
+    assert lines[0]["reason"] == "twin-attestation-unreadable:sortie-illisible"
+
+
+def test_twin_attestation_clean_merges_and_interroge_le_tete_evaluee(tmp_path):
+    """Conforme : le merge se fait, et l'organe est interroge sur la base et
+    la tete EVALUEES (pas sur `main` courant, pas sur la branche)."""
+    view = default_view(files=(TWIN_FILE,))
+    runner = ScriptedRunner(views={123: view}, attest_rc=0)
+    rc, lines, _ = run_organ(tmp_path, runner)
+    assert lines[0]["verdict"] == "would-merge"
+    calls = [c for c in runner.cmds()
+             if len(c) > 1 and "check_twin_attestation_squash.py" in c[1]]
+    assert len(calls) == 1
+    assert calls[0][calls[0].index("--base") + 1] == "origin/main"
+    assert calls[0][calls[0].index("--head") + 1] == HEAD
+
+
+def test_twin_attestation_organ_not_called_when_registry_untouched(tmp_path):
+    """Une PR hors registre twin ne paie ni fetch ni organe d'attestation."""
+    runner = ScriptedRunner()
+    rc, lines, _ = run_organ(tmp_path, runner)
+    assert lines[0]["verdict"] == "would-merge"
+    assert not any("check_twin_attestation_squash.py" in f for f in runner.flat())
+
+
+#: Le geste joint par l'organe sur un ecart de blob (#28892), forme reelle
+#: produite par `check_twin_attestation_squash._remedy` : rafraichir, relire la
+#: parite, re-attester. Le texte exact vient du gabarit de l'organe de parite ;
+#: la porte ne fait que le transporter, ce que ces temoins verifient.
+REMEDE = (
+    "rafraichir la branche sur main (gh pr update-branch), relire la parite "
+    "sur le carnet fusionne, puis "
+    'python scripts/notebook_tools/check_twin_parity.py --update --pair '
+    '"sw-5-linked-data" --by "<machine:workspace>"'
+)
+
+
+def test_twin_attestation_mismatch_refuse_avant_la_fusion_et_nomme_la_reattestation(
+        tmp_path):
+    """Cas fondateur #28892, au niveau de la porte : l'attestation est EXACTE
+    pour la branche, et `main` a modifie le meme carnet depuis la base. En mode
+    execution, la PR n'est PAS fusionnee, et le motif porte la commande de
+    re-attestation a lancer sur la branche rafraichie.
+
+    Sans elle, la lane lit « atteste X / arbre de fusion Y » et n'a pas le
+    geste -- c'est l'etat qui a laisse #28532 rougir `main` le 27/11.
+    """
+    reason = "python_sha atteste aaaaaaaaaaaa / arbre de fusion bbbbbbbbbbbb"
+    payload = _attestation_payload("MISMATCH", reason, REMEDE)
+    view = default_view(files=(TWIN_FILE,))
+    runner = ScriptedRunner(views={123: view}, attest_rc=1, attest_stdout=payload)
+    rc, lines, _ = run_organ(tmp_path, runner, extra=("--apply",))
+    assert rc == 0
+    assert lines[0]["verdict"] == "skipped"
+    motif = lines[0]["reason"]
+    assert motif.startswith("twin-attestation-mismatch:")
+    assert "sw-5-linked-data" in motif
+    assert motif.endswith(" -- " + REMEDE)
+    assert 'check_twin_parity.py --update --pair "sw-5-linked-data"' in motif
+    assert not any(c[:3] == ["gh", "pr", "merge"] for c in runner.cmds())
+    # Le temoin du temoin : sans le defaut, la MEME PR est fusionnee en mode
+    # execution -- le refus vient bien de l'attestation, pas d'une autre porte.
+    propre = ScriptedRunner(views={123: view}, attest_rc=0)
+    run_organ(tmp_path, propre, extra=("--apply",))
+    assert any(c[:3] == ["gh", "pr", "merge"] for c in propre.cmds())
+
+
+def test_twin_attestation_defaut_sans_remede_ne_nomme_aucune_commande(tmp_path):
+    """Un defaut qui ne se repare pas par une re-attestation (NODESC, conflit,
+    cote non declare) ne porte aucun `remedy` : le motif reste celui d'avant,
+    sans geste ajoute."""
+    payload = _attestation_payload(
+        "NODESC", "descripteur illisible dans l'arbre de fusion", ""
+    )
+    view = default_view(files=(TWIN_FILE,))
+    runner = ScriptedRunner(views={123: view}, attest_rc=1, attest_stdout=payload)
+    rc, lines, _ = run_organ(tmp_path, runner, extra=("--apply",))
+    assert lines[0]["verdict"] == "skipped"
+    assert lines[0]["reason"] == (
+        "twin-attestation-nodesc:sw-5-linked-data NODESC : "
+        "descripteur illisible dans l'arbre de fusion"
+    )
+    assert not any(c[:3] == ["gh", "pr", "merge"] for c in runner.cmds())
 
 
 def test_twin_collision_avec_une_pr_ouverte_skips(tmp_path):
@@ -3734,8 +4385,151 @@ def test_stacked_on_main_self_reference_is_explicit(tmp_path):
 
 
 def _combined_calls(runner):
+    """Appels d'EVALUATION de l'organe (les tests d'arbre fusionne).
+
+    Le retrait du worktree de passe passe par le meme binaire en mode
+    ``--cleanup`` : ce n'est pas une evaluation, et il ne doit pas etre
+    compte comme telle.
+    """
     return [c for c in runner.cmds()
-            if len(c) > 1 and "premerge_combined_check.py" in c[1]]
+            if len(c) > 1 and "premerge_combined_check.py" in c[1]
+            and "--cleanup" not in c]
+
+
+def _cleanup_calls(runner):
+    return [c for c in runner.cmds() if "--cleanup" in c]
+
+
+def test_purge_retire_worktree_de_pid_mort_sans_force(tmp_path, monkeypatch, capsys):
+    racine = tmp_path / ".tmp"
+    candidat = racine / "premerge-passe-222"
+    candidat.mkdir(parents=True)
+    (candidat / "marker.txt").write_text("residu")
+    monkeypatch.setattr(mr, "REPO_ROOT", tmp_path)
+    monkeypatch.setattr(mr.session_hygiene, "pid_etat", lambda pid: (False, None))
+    runner = ScriptedRunner(worktree_base=tmp_path)
+    mr.purger_worktrees_passe_orphelins(runner, {})
+    assert not candidat.exists()
+    remove = next(c for c in runner.cmds() if "worktree" in c)
+    assert "remove" in remove and "--force" not in remove
+    # Le chemin est RELATIF au depot (#26102) : jamais un chemin de machine.
+    assert remove[-1] == ".tmp/premerge-passe-222", remove
+    assert "222" in capsys.readouterr().out
+
+
+def test_purge_pid_vivant_intouchable(tmp_path, monkeypatch):
+    racine = tmp_path / ".tmp"
+    candidat = racine / "premerge-passe-222"
+    candidat.mkdir(parents=True)
+    monkeypatch.setattr(mr, "REPO_ROOT", tmp_path)
+    monkeypatch.setattr(mr.session_hygiene, "pid_etat", lambda pid: (True, None))
+    runner = ScriptedRunner(worktree_base=tmp_path)
+    mr.purger_worktrees_passe_orphelins(runner, {})
+    assert candidat.is_dir()
+    assert not runner.cmds()
+
+
+def test_purge_pid_mort_git_refuse_ne_force_ni_ne_supprime(tmp_path, monkeypatch, capsys):
+    candidat = tmp_path / ".tmp" / "premerge-passe-222"
+    candidat.mkdir(parents=True)
+    (candidat / "marker.txt").write_text("residu")
+    monkeypatch.setattr(mr, "REPO_ROOT", tmp_path)
+    monkeypatch.setattr(mr.session_hygiene, "pid_etat", lambda pid: (False, None))
+    runner = ScriptedRunner(worktree_remove_rc=1, worktree_base=tmp_path)
+    mr.purger_worktrees_passe_orphelins(runner, {})
+    assert candidat.is_dir()
+    remove = next(c for c in runner.cmds() if "worktree" in c)
+    assert "--force" not in remove
+    assert "refuse" in capsys.readouterr().out
+
+
+def test_purge_retire_dossier_vide_pid_mort(tmp_path, monkeypatch, capsys):
+    """Un dossier vide HORS REGISTRE part apres l'echec du retrait par git.
+
+    C'est le cas mesure le 28/11 : le worktree avait ete retire a la main,
+    le dossier vide restait. Git ne le connait plus -- il refuse -- et la
+    purge l'evacue alors.
+    """
+    candidat = tmp_path / ".tmp" / "premerge-passe-222"
+    candidat.mkdir(parents=True)
+    monkeypatch.setattr(mr, "REPO_ROOT", tmp_path)
+    monkeypatch.setattr(mr.session_hygiene, "pid_etat", lambda pid: (False, None))
+    runner = ScriptedRunner(worktree_remove_rc=1, worktree_base=tmp_path)
+    mr.purger_worktrees_passe_orphelins(runner, {})
+    assert not candidat.exists()
+    assert "residu vide" in capsys.readouterr().out
+
+
+def test_purge_ignore_le_worktree_de_la_passe_courante(tmp_path, monkeypatch):
+    """Le worktree de la passe EN COURS n'est jamais un residu."""
+    candidat = tmp_path / ".tmp" / f"premerge-passe-{os.getpid()}"
+    candidat.mkdir(parents=True)
+    monkeypatch.setattr(mr, "REPO_ROOT", tmp_path)
+    monkeypatch.setattr(mr.session_hygiene, "pid_etat", lambda pid: (False, None))
+    runner = ScriptedRunner(worktree_base=tmp_path)
+    mr.purger_worktrees_passe_orphelins(runner, {})
+    assert candidat.is_dir()
+    assert not runner.cmds()
+
+
+def test_le_contexte_de_passe_nomme_un_worktree_par_passe():
+    """Une passe = UN worktree, nomme par le PID de la passe.
+
+    Deux passes concurrentes ne doivent jamais partager le dossier : les
+    tests d'un candidat joueraient alors sur l'arbre d'un autre.
+    """
+    ctx = mr.combined_pass_context()
+    assert ctx is not None
+    assert "premerge-passe-" in ctx.worktree.name
+    assert str(os.getpid()) in ctx.worktree.name
+
+
+def test_le_contexte_de_passe_est_eteint_par_le_rollback_operateur(monkeypatch):
+    """`MERGE_READY_COMBINED_CHECK=0` retire l'etape : pas de contexte."""
+    monkeypatch.setenv(mr.COMBINED_DISABLE_ENV, "0")
+    assert mr.combined_pass_context() is None
+
+
+def test_l_etape_5quinquies_recoit_le_worktree_de_passe(tmp_path):
+    """L'argv de l'etape porte le worktree de la passe et le reutilise.
+
+    Sans `--reuse-worktree`, l'organe refait un `worktree add` et un
+    `worktree remove` par candidat : 38 s + 9 s, mesures.
+    """
+    runner = ScriptedRunner(views={123: default_view()})
+    rc, _, _ = run_organ(tmp_path, runner)
+    calls = _combined_calls(runner)
+    assert calls, "l'organe premerge doit etre invoque"
+    argv = calls[0]
+    assert "--reuse-worktree" in argv
+    worktree = argv[argv.index("--worktree") + 1]
+    assert worktree.startswith(".tmp/premerge-passe-")
+    # Aucun chemin absolu de la machine dans l'argv (#26102).
+    assert not any(str(mr.REPO_ROOT) in tok for tok in argv)
+    # Le retrait du worktree passe par l'ORGANE (`--cleanup`), jamais par un
+    # `git` lance par la passe.
+    cleanups = _cleanup_calls(runner)
+    assert cleanups, "le worktree de la passe doit etre retire"
+    assert not any(c[:1] == ["git"] for c in runner.cmds())
+
+
+def test_une_passe_sans_evaluation_ne_retire_rien(tmp_path, monkeypatch):
+    """Aucune evaluation -> aucun worktree pose -> aucun retrait.
+
+    Une passe dont toutes les PRs sont refusees en amont (porte STACK)
+    n'a rien demande au disque : elle ne doit rien demander en sortant.
+    """
+    monkeypatch.setattr(
+        mr.gate, "default_stack_index", lambda: {124: "entree-de-la-partenaire"}
+    )
+    monkeypatch.setattr(
+        mr.gate, "stack_reasons",
+        lambda target, index: ["stack top: raison de test"],
+    )
+    runner = ScriptedRunner(views={123: default_view()})
+    run_organ(tmp_path, runner)
+    assert _combined_calls(runner) == []
+    assert _cleanup_calls(runner) == []
 
 
 def test_combined_green_merges_and_judges_the_view_head(tmp_path):
@@ -3757,6 +4551,32 @@ def test_combined_red_skips_and_names_the_first_red_test(tmp_path):
     assert lines[-1]["verdict"] == "skipped"
     assert lines[-1]["reason"] == "combined-tree-red:scripts/x/test_a.py::test_u"
     assert not any(c[:3] == ["gh", "pr", "merge"] for c in runner.cmds())
+
+
+def test_combined_red_ecrit_la_raon_dans_le_journal(tmp_path):
+    """Le journal porte la RAISON du rouge, pas seulement son identifiant.
+
+    Deux PRs approuvees ont ete sautees sur un test qui ne les concernait
+    pas (22/11) : `FAILED <id>` obligeait a DEVINER la cause. La section
+    FAILURES de pytest la donne.
+    """
+    stdout = json.dumps({"verdict": "RED",
+                         "failed": ["scripts/x/test_a.py::test_u"],
+                         "failure_detail": "E   assert proc.returncode == 0\n"})
+    runner = ScriptedRunner(views={123: default_view()}, combined_rc=1,
+                            combined_stdout=stdout)
+    rc, lines, _ = run_organ(tmp_path, runner, extra=("--apply",))
+    assert lines[-1]["verdict"] == "skipped"
+    assert lines[-1]["reason"] == "combined-tree-red:scripts/x/test_a.py::test_u"
+    assert "assert proc.returncode == 0" in lines[-1]["detail"]
+
+
+def test_le_journal_dune_pr_sans_detail_ne_porte_pas_la_cle(tmp_path):
+    """Une ligne sans raison n'invente pas une cle vide."""
+    runner = ScriptedRunner(prs=(401,))
+    rc, lines, _ = run_organ(tmp_path, runner, extra=("--apply",))
+    assert rc == 0
+    assert "detail" not in lines[0]
 
 
 def test_combined_conflict_skips(tmp_path):
@@ -3819,7 +4639,7 @@ def test_combined_operator_rollback_env(tmp_path, monkeypatch):
 # la tete. La couverture de tete suit la meme regle que l'APPROVE (remontee
 # first-parent de merge_dwell).
 
-LEAN_FILE = "MyIA.AI.Notebooks/SymbolicAI/Lean/GOL/conway_lean/Conway.lean"
+LEAN_FILE = "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/Conway.lean"
 ATTESTED_SHA = "c0ffee00c0ffee00c0ffee00c0ffee00c0ffee00"
 
 
@@ -3878,10 +4698,10 @@ def test_outillage_lean_sans_attestation_donne_un_skip(tmp_path):
     """``lakefile.*``, ``lean-toolchain`` et ``lake-manifest.json`` sont des
     fichiers Lean : changer la toolchain change ce que le build doit prouver."""
     for path in (
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/GOL/conway_lean/lakefile.lean",
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/GOL/conway_lean/lakefile.toml",
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/GOL/conway_lean/lean-toolchain",
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/GOL/conway_lean/lake-manifest.json",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/lakefile.lean",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/lakefile.toml",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/lean-toolchain",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/lake-manifest.json",
     ):
         runner = ScriptedRunner(views={123: default_view(files=(path,))})
         _, lines, _ = run_organ(tmp_path, runner, extra=("--apply",))
@@ -3958,9 +4778,9 @@ def test_attestation_a_une_tete_anterieure_et_commit_de_contenu_donne_un_skip(tm
 # motif generique « pas d'attestation » ne nomme ni le lake ni le geste. La
 # garde rend donc un motif NOMME.
 
-BUSYBEAVER = "MyIA.AI.Notebooks/SymbolicAI/Lean/busybeaver_lean"
+BUSYBEAVER = "MyIA.AI.Notebooks/InformationCalcul/Complexity/busybeaver_lean"
 BUSYBEAVER_LAKEFILE = BUSYBEAVER + "/lakefile.lean"
-CONWAY_LAKEFILE = "MyIA.AI.Notebooks/SymbolicAI/Lean/GOL/conway_lean/lakefile.lean"
+CONWAY_LAKEFILE = "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/lakefile.lean"
 
 #: Manifeste des lakes declares en CI : `conway` y est, `busybeaver` non.
 CI_LAKES_MANIFEST = {
@@ -3968,9 +4788,9 @@ CI_LAKES_MANIFEST = {
     "lakes": [
         {
             "lake": "conway",
-            "project-path": "MyIA.AI.Notebooks/SymbolicAI/Lean/GOL/conway_lean",
+            "project-path": "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean",
             "paths": [
-                "MyIA.AI.Notebooks/SymbolicAI/Lean/GOL/conway_lean/**.lean",
+                "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/**.lean",
             ],
         }
     ],

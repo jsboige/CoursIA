@@ -36,13 +36,19 @@ de equite / maximum courant - 1.
 
 Rejeu QuantConnect, en deux temps autour du MCP (l'API QC ne s'appelle que par lui) :
 
-1. `plan-qc` extrait du depot les fichiers du projet **au SHA gele**, et ecrit un plan : projet
-   QC dedie, empreintes des fichiers, parametres (`start` = D, `end` = date du passage),
-   nom du backtest, plage du graphique a lire ;
+1. `plan-qc` extrait du depot les fichiers du projet **au SHA gele** (hors tests du depot,
+   `qc_project_file`), et ecrit un plan : projet QC dedie, empreintes des fichiers, parametres
+   (`start` = D, `end` = date du passage), nom du backtest, plage du graphique a lire ;
 2. l'operateur pousse ces fichiers par le MCP, lance le backtest avec ces parametres, attend
    `completed: true`, puis enregistre la sortie de `read_backtest` et le graphique `shadow` lu
-   par `read_backtest_chart` (#18939) dans le dossier du plan ;
-3. `ingest-qc` relit les deux fichiers et rend la meme ligne de CSV que le rejeu local.
+   par `read_backtest_chart` (#18939) dans le dossier du plan, avec le graphique `Benchmark`
+   qui temoigne de la publication des seances (#27482) ;
+3. `ingest-qc` relit ces fichiers et rend la meme ligne de CSV que le rejeu local.
+
+Une candidate QC ne se gele qu'apres un backtest de controle sur son projet, termine a la date
+du gel (`qc_freeze_control`) : un projet dont le backtest s'arrete avant ce jour ou ne cote
+aucun benchmark produirait des passages tous refuses, et le defaut ne se verrait qu'au premier
+passage, un mois apres le gel (#28997).
 
 Point d'entree d'une candidate QC : `chemin/du/projet:identifiant_du_projet_QC`. Contrat de la
 candidate : voir `shadow/qc_example/main.py` et `shadow/README.md`.
@@ -52,6 +58,7 @@ from __future__ import annotations
 import argparse
 import csv
 import datetime as dt
+import functools
 import hashlib
 import json
 import subprocess
@@ -275,6 +282,42 @@ QC_FILE_LIMIT = 64000   # caracteres par fichier de projet QC
 # cloture d'un graphique complet est toujours plus recente que cela avant la date
 # de passage (mesure : fs774 termine un vendredi pour un passage le mardi, 4 jours).
 QC_MAX_END_GAP_DAYS = 7
+# Temoin de la publication des seances : la cloture du benchmark, lue sur le graphique
+# du meme nom. Lean recopie vers l'avant une barre journaliere qui n'est pas encore
+# publiee, et le backtest mesure alors des seances plates (backtest 273d04de du
+# 2026-11-20 : les barres du mercredi 18 et du jeudi 19 n'etaient pas publiees, passage
+# accepte puis retire de #27480). Le graphique porte un point par jour de calendrier,
+# a minuit New York, et le point du jour J porte la cloture de la derniere seance
+# terminee : celui du samedi 14 novembre porte celle du vendredi 13, il n'y a pas de
+# cloture du samedi. Un point repete donc celui de la veille apres un samedi, un
+# dimanche ou un jour de marche ferme -- cas sains -- ou parce que la barre de la veille
+# n'etait pas publiee. Ne comptent que les seances strictement avant la date du passage :
+# les jours de semaine ou le marche actions US cote (`us_equity_closures` retire les jours
+# feries et les fermetures exceptionnelles). Un jour ferie ne produit aucune barre, une
+# barre en retard produit une barre recopiee : le calendrier les distingue, et une seule
+# seance recopiee suffit au refus (#30061 -- un passage nominal du 02/12 lance avant la
+# publication du 01/12 etait admis sous un seuil de deux).
+# Deux ecarts entre points ne se lisent pas de meme : une fermeture connue, qui ne laisse
+# passer que des samedis, des dimanches et des jours feries (avec ou sans point),
+# continue la suite ; une seance sans point est une rupture de couverture, les seances du
+# trou ne se lisent pas et la suite s'interrompt.
+QC_BENCHMARK_CHART = "Benchmark"
+QC_FROZEN_SESSIONS = 1
+# Fermetures exceptionnelles de la NYSE hors calendrier annuel (deuil national) : listees a
+# la main, a completer quand la bourse en annonce une.
+US_EQUITY_SPECIAL_CLOSURES = frozenset({"2018-12-05", "2025-01-09"})
+# Un graphique `Benchmark` a 0.0 sur tous ses points ne cote rien : le projet n'a pas de
+# benchmark. C'est le cas, sans exception sur les dix projets QC du registre lus le
+# 2026-11-27, de tout projet qui fixe le modele de courtage IB sans appeler `set_benchmark`
+# (fs774, splits-lo, levetf-base, levetf-postfix ; x775-lev1 partage le code de fs774).
+# `qc_frozen_sessions` y lirait toutes les seances comme figees et refuserait chaque
+# passage. Corriger ces projets obligerait a geler de nouvelles candidates. Le temoin vient
+# donc d'un autre backtest de la meme passe : le graphique `Benchmark` d'une candidate qui
+# cote le marche, lance AVANT celui de la candidate. Une barre publiee quand le temoin l'a
+# lue l'etait encore pour la candidate lancee apres : la publication ne se defait pas.
+# Reste un recouvrement de quelques minutes, si le temoin lit ses dernieres barres apres
+# la candidate ; le defaut que la garde attrape est un retard de jours (backtest
+# 273d04de : deux seances non publiees), pas de minutes.
 
 
 def qc_entrypoint(candidate: dict) -> tuple[str, int]:
@@ -292,6 +335,23 @@ def _unix(day: str) -> int:
                                    tzinfo=dt.timezone.utc).timestamp())
 
 
+def qc_project_file(rel: str) -> bool:
+    """Un fichier du dossier de projet fait-il partie du code envoye a QC ?
+
+    Les `.py`, sauf les tests du depot : tout fichier sous un dossier nomme `tests`, a la
+    racine du projet comme plus bas (`tests/x.py`, `lib/tests/x.py`), un `test_*.py`, un
+    `*_test.py` ou un `conftest.py` ne se lancent que sous pytest, sur la machine de la lane, et le projet
+    QC gele ne les porte pas. Les mettre au plan rendait le passage impossible sans ecrire sur
+    le projet gele (cas `btc-gate-settled`, passe du 2026-12-01 :
+    `tests/test_execution_settled.py` absent du projet 40124387).
+    """
+    parts = rel.split("/")
+    name = parts[-1]
+    if not name.endswith(".py") or "tests" in parts[:-1]:
+        return False
+    return not (name.startswith("test_") or name.endswith("_test.py") or name == "conftest.py")
+
+
 def plan_qc(repo: Path, candidate: dict, pass_date: str, out_dir: Path) -> dict:
     """Ecrit dans `out_dir/<id>/` les fichiers du projet au SHA gele et le plan du passage."""
     project_dir, project_id = qc_entrypoint(candidate)
@@ -301,7 +361,8 @@ def plan_qc(repo: Path, candidate: dict, pass_date: str, out_dir: Path) -> dict:
     # --full-tree : le chemin du point d'entree est relatif a la racine du depot, meme quand
     # `repo` est un sous-dossier (la commande se lance depuis ML-Training-Pipeline/).
     names = [n for n in _git(repo, "ls-tree", "-r", "--full-tree", "--name-only", candidate["sha"],
-                             "--", project_dir).splitlines() if n.endswith(".py")]
+                             "--", project_dir).splitlines()
+             if qc_project_file(n[len(project_dir) + 1:])]
     if not names:
         raise ValueError(f"{candidate['id']}: no .py file under {project_dir} at {candidate['sha'][:10]}")
     target = out_dir / candidate["id"]
@@ -325,7 +386,8 @@ def plan_qc(repo: Path, candidate: dict, pass_date: str, out_dir: Path) -> dict:
                            **{k: str(v) for k, v in candidate["params"].items()}},
             "backtest_name": f"shadow-{candidate['id']}-{pass_date}",
             "chart": QC_CHART, "chart_start": _unix(candidate["frozen_on"]),
-            "chart_end": _unix(pass_date) + 86400, "chart_count": span + 10}
+            "chart_end": _unix(pass_date) + 86400, "chart_count": span + 10,
+            "benchmark_chart": QC_BENCHMARK_CHART}
     (target / "plan.json").write_text(json.dumps(plan, indent=2) + "\n", encoding="utf-8")
     return plan
 
@@ -334,7 +396,7 @@ def _chart_points(chart: dict, key: str) -> list[tuple[int, float]]:
     """Points [t, v], [t, o, h, l, c] (cloture) ou {x, y} d'une serie, tries par date."""
     s = (chart.get("series") or {}).get(key)
     if not s or not s.get("values"):
-        raise ValueError(f"chart {QC_CHART!r}: missing series {key!r}")
+        raise ValueError(f"chart {(chart.get('name') or QC_CHART)!r}: missing series {key!r}")
     pts = [(v["x"], v["y"]) if isinstance(v, dict) else (v[0], v[-1]) for v in s["values"]]
     return sorted(pts)
 
@@ -405,9 +467,382 @@ def qc_daily_equity(chart: dict,
     return dates, [v for _, _, v in points]
 
 
-def ingest_qc(candidate: dict, plan: dict, backtest: dict, chart: dict,
-              series_dir: Path | None = None) -> dict:
-    """Ligne de CSV d'un passage QC, a partir de la sortie de `read_backtest` et du graphique."""
+def _easter(year: int) -> dt.date:
+    """Dimanche de Paques gregorien (algorithme anonyme de Meeus/Jones/Butcher)."""
+    a, b, c = year % 19, year // 100, year % 100
+    d, e = divmod(b, 4)
+    g = (b - (b + 8) // 25 + 1) // 3
+    h = (19 * a + b - d - g + 15) % 30
+    i, k = divmod(c, 4)
+    m = (32 + 2 * e + 2 * i - h - k) % 7
+    n = (a + 11 * h + 22 * m) // 451
+    month, day = divmod(h + m - 7 * n + 114, 31)
+    return dt.date(year, month, day + 1)
+
+
+def _nth_weekday(year: int, month: int, weekday: int, n: int) -> dt.date:
+    """n-ieme `weekday` (0 = lundi) du mois ; n = -1 rend le dernier."""
+    if n > 0:
+        first = dt.date(year, month, 1)
+        return first + dt.timedelta(days=(weekday - first.weekday()) % 7 + 7 * (n - 1))
+    last = dt.date(year + month // 12, month % 12 + 1, 1) - dt.timedelta(days=1)
+    return last - dt.timedelta(days=(last.weekday() - weekday) % 7)
+
+
+@functools.lru_cache(maxsize=None)
+def us_equity_closures(year: int) -> frozenset[str]:
+    """Jours de semaine ou la NYSE ne cote pas, regles en vigueur depuis 2022 (Juneteenth).
+
+    Un jour ferie fixe qui tombe un dimanche est reporte au lundi, un samedi au vendredi --
+    sauf le 1er janvier, que la bourse ne reporte pas sur le 31 decembre (regle 7.2 de la
+    NYSE : le 31/12/2021 a cote). S'y ajoutent les fermetures exceptionnelles listees dans
+    `US_EQUITY_SPECIAL_CLOSURES`.
+    """
+    def observed(day: dt.date) -> dt.date:
+        return day + dt.timedelta(days={5: -1, 6: 1}.get(day.weekday(), 0))
+
+    days = {
+        _nth_weekday(year, 1, 0, 3),               # Martin Luther King Jr. Day
+        _nth_weekday(year, 2, 0, 3),               # Washington's Birthday
+        _easter(year) - dt.timedelta(days=2),      # Vendredi saint
+        _nth_weekday(year, 5, 0, -1),              # Memorial Day
+        observed(dt.date(year, 7, 4)),             # Independence Day
+        _nth_weekday(year, 9, 0, 1),               # Labor Day
+        _nth_weekday(year, 11, 3, 4),              # Thanksgiving
+        observed(dt.date(year, 12, 25)),           # Noel
+    }
+    if dt.date(year, 1, 1).weekday() != 5:
+        days.add(observed(dt.date(year, 1, 1)))    # Jour de l'an
+    if year >= 2022:
+        days.add(observed(dt.date(year, 6, 19)))   # Juneteenth
+    return frozenset({d.isoformat() for d in days if d.year == year}
+                     | {d for d in US_EQUITY_SPECIAL_CLOSURES if d.startswith(f"{year}-")})
+
+
+def _is_session(day: dt.date) -> bool:
+    """Jour de semaine ou le marche actions US cote."""
+    return day.weekday() < 5 and day.isoformat() not in us_equity_closures(day.year)
+
+
+def _missing_sessions(first: dt.date, day: dt.date) -> list[str]:
+    """Seances sans point entre deux dates consecutives du graphique."""
+    return [(first + dt.timedelta(days=k)).isoformat()
+            for k in range(1, (day - first).days)
+            if _is_session(first + dt.timedelta(days=k))]
+
+
+def qc_frozen_sessions(benchmark: dict, pass_date: str) -> list[str]:
+    """Seances de fin dont la barre du benchmark n'etait pas publiee au passage.
+
+    Le temoin est cote par la plateforme, pas par la candidate : une cloture qui ne bouge
+    pas alors que le marche cote n'est pas un portefeuille en liquidites, c'est une barre
+    que Lean a recopiee. Le point du jour J porte la cloture de la veille (voir
+    `QC_BENCHMARK_CHART`) : un point qui repete celui de la veille est attribue a la
+    seance de la veille, et la fonction ne rend que la suite consecutive qui termine la
+    lecture -- une repetition isolee plus tot n'affecte pas le passage.
+
+    Ne comptent que les seances strictement anterieures a `pass_date` : les jours de
+    semaine ou le marche actions US cote (`us_equity_closures`). Un ecart entre deux points
+    qui ne laisse passer que des samedis, des dimanches et des jours feries est une
+    fermeture connue : le point d'apres porte toujours la cloture de la derniere seance, la
+    suite continue, que la fermeture porte des points ou non. Une seance sans point est une
+    rupture de couverture : elle ne se lit pas. A travers une rupture, seul le groupe se
+    lit -- bornes egales = toutes figees, bornes differentes = au moins une publiee sans
+    dire laquelle, chaque seance du trou restant alors non lue ; une seule seance dans la
+    fenetre est tranchee par la difference.
+
+    Chaque date se lit par son premier point, celui de son minuit. Un point plus tardif le
+    meme jour n'existe qu'a la derniere date : c'est l'echantillon pris a l'arret du
+    backtest, apres la cloture de cette seance, qu'il lit (cas mhm676, splits-lo). Il la
+    dit publiee s'il differe du point de minuit, figee s'il l'egale -- la regle de
+    `_check_last_close_published`.
+
+    Une seance non lue dans la fin rend celle-ci indecidable : le graphique n'y etablit
+    ni la consecutivite des seances figees, ni la publication des seances qu'il ne lit
+    pas. La fonction leve alors `ValueError` -- le temoin est incomplet, il ne se compte
+    pas -- sauf si aucun scenario possible n'atteint le seuil. Une suite etablie d'au
+    moins `QC_FROZEN_SESSIONS` seance(s) figee(s) qui termine la lecture est rendue telle
+    quelle : elle suffit au refus.
+    """
+    points = _chart_points(benchmark, QC_BENCHMARK_CHART)
+    daily: dict[str, float] = {}
+    for t, v in points:
+        daily.setdefault(_session(t), float(v))   # premier point de la date : son minuit
+    closes = sorted(daily.items())
+    limit = dt.date.fromisoformat(pass_date)
+    # Statut de chaque seance anterieure au passage, dans l'ordre chronologique :
+    # "frozen" (la barre n'etait pas publiee), "published" (elle l'etait), "unread" (le
+    # graphique ne la lit pas). `holes` porte, pour une seance non lue, les seances sans
+    # point qui l'expliquent -- vide quand le graphique s'arrete.
+    statuses: list[tuple[str, str]] = []
+    holes: dict[str, list[str]] = {}
+    for (before, previous), (day, close) in zip(closes, closes[1:]):
+        session, following = dt.date.fromisoformat(before), dt.date.fromisoformat(day)
+        missing = _missing_sessions(session, following)
+        if not missing:
+            if _is_session(session) and session < limit:
+                statuses.append((before, "frozen" if close == previous else "published"))
+            continue
+        window = [before] + missing
+        sessions = [d for d in window if _is_session(dt.date.fromisoformat(d))]
+        scoped = [d for d in sessions if dt.date.fromisoformat(d) < limit]
+        if close == previous:
+            read = "frozen"                    # aucune cloture n'est arrivee dans le trou
+        elif len(sessions) == 1:
+            read = "published"                 # une seule seance a pu faire bouger la cote
+        else:
+            read = "unread"
+        for d in scoped:
+            statuses.append((d, read))
+            if read == "unread":
+                holes[d] = missing
+    # La derniere date attend un point suivant qui n'existe pas. L'echantillon d'arret, s'il
+    # existe, la lit ; les seances qui suivent jusqu'au passage n'ont aucun point.
+    last_day, last_close = closes[-1]
+    last = dt.date.fromisoformat(last_day)
+    first_unread = last
+    if sum(1 for t, _ in points if _session(t) == last_day) > 1:
+        first_unread = last + dt.timedelta(days=1)
+        if _is_session(last) and last < limit:
+            stop = float(points[-1][1])
+            statuses.append((last_day, "frozen" if stop == last_close else "published"))
+    for k in range((limit - first_unread).days):
+        day = first_unread + dt.timedelta(days=k)
+        if _is_session(day):
+            statuses.append((day.isoformat(), "unread"))
+            holes.setdefault(day.isoformat(), [])
+    # Verdict depuis la fin : une seance publiee ferme la suite ; une seance non lue la
+    # rend indecidable, sauf si aucun scenario ne peut atteindre le seuil.
+    trailing: list[str] = []   # seances figees consecutives qui terminent la lecture
+    potential = 0              # plus longue suite qu'un scenario possible etablit
+    unclear = False            # une seance non lue s'est intercalee depuis la fin
+    causes: list[str] = []
+    stops = False
+    for day, read in reversed(statuses):
+        if read == "published":
+            break
+        potential += 1
+        if read == "unread":
+            unclear = True
+            gap = holes.get(day) or []
+            if gap:
+                causes.extend(d for d in gap if d not in causes)
+            else:
+                stops = True
+        elif not unclear:
+            trailing = [day] + trailing
+    if len(trailing) >= QC_FROZEN_SESSIONS:
+        return trailing
+    if potential >= QC_FROZEN_SESSIONS:
+        why = []
+        if causes:
+            why.append(f"no point on {', '.join(causes)}")
+        if stops:
+            why.append(f"the chart stops on {last_day}, before the pass date {pass_date}")
+        run = (f"the trailing run ({', '.join(trailing)}) is not established" if trailing
+               else "no trailing run is established")
+        raise ValueError(f"chart {QC_BENCHMARK_CHART!r}: {'; '.join(why)} -- coverage "
+                         f"broken inside the tail: the publication of the sessions there "
+                         f"cannot be read, {run}")
+    return trailing
+
+
+def qc_benchmark_absent(benchmark: dict) -> bool:
+    """Le graphique `Benchmark` vaut 0.0 sur tous ses points : il ne cote aucun marche."""
+    return all(float(v) == 0.0 for _, v in _chart_points(benchmark, QC_BENCHMARK_CHART))
+
+
+# Garde au gel (#28997) : deux defauts de projet rendent tous les passages d'une candidate
+# QC refuses, et ne se voient qu'au premier passage, un mois apres le gel. L'espace QC
+# sponsorise de l'ecole ramene la fin d'un backtest a J-90 sans erreur ni avertissement
+# (projet 40085065, 2026-11-27 : demande jusqu'au 27/11, arrete au 28/08) : `ingest-qc`
+# refuse alors la fin tronquee (`QC_MAX_END_GAP_DAYS`). Un projet sans `set_benchmark` cote
+# un graphique `Benchmark` a 0.0 partout, et chaque passage demande un temoin. Le controle
+# lit un backtest du projet lance avec `end` = D et nomme `control-<id>-<D>` : son graphique
+# `Benchmark` doit coter un marche et finir au plus tard a D, a moins de
+# `QC_MAX_END_GAP_DAYS` de D. Il ne demande pas de lire de quel espace depend le projet, et
+# attrape toute autre troncature. Un graphique qui finit apres D vient d'un controle lance
+# avec `end` apres D, contre le nom qu'il porte : il est refuse aussi.
+QC_CONTROL_PREFIX = "control"
+
+
+def qc_control_name(candidate_id: str, frozen_on: str) -> str:
+    """Nom du backtest de controle d'une candidate QC gelee a la date `frozen_on`."""
+    return f"{QC_CONTROL_PREFIX}-{candidate_id}-{frozen_on}"
+
+
+def qc_freeze_control(candidate_id: str, frozen_on: str, backtest: dict,
+                      benchmark: dict) -> str:
+    """Derniere seance publiee du backtest de controle qui autorise le gel, ou refus.
+
+    `backtest` est la sortie de `read_backtest` et `benchmark` le graphique `Benchmark` du
+    meme backtest, lance sur le projet du point d'entree avec `end` = `frozen_on`.
+    """
+    day = dt.date.fromisoformat(frozen_on)
+    name = qc_control_name(candidate_id, frozen_on)
+    if backtest.get("error"):
+        raise ValueError(f"{candidate_id}: control backtest failed: {backtest['error']}")
+    if backtest.get("completed") is not True:
+        raise ValueError(f"{candidate_id}: control backtest not completed, read it again later")
+    if backtest.get("name") != name:
+        raise ValueError(f"{candidate_id}: control backtest {backtest.get('name')!r} is not "
+                         f"{name!r}")
+    points = _chart_points(benchmark, QC_BENCHMARK_CHART)
+    if qc_benchmark_absent(benchmark):
+        raise ValueError(f"{candidate_id}: chart {QC_BENCHMARK_CHART!r} of the control is 0.0 "
+                         f"on its {len(points)} points -- the project sets no benchmark, every "
+                         f"pass would need a witness; call `set_benchmark` before freezing")
+    last = _session(points[-1][0])
+    gap = day - dt.date.fromisoformat(last)
+    if gap < dt.timedelta(0):
+        raise ValueError(f"{candidate_id}: chart {QC_BENCHMARK_CHART!r} of the control ends on "
+                         f"{last}, after the freeze date {frozen_on} -- the control must be "
+                         f"run with `end` = {frozen_on}")
+    if gap > dt.timedelta(days=QC_MAX_END_GAP_DAYS):
+        raise ValueError(f"{candidate_id}: chart {QC_BENCHMARK_CHART!r} of the control ends on "
+                         f"{last}, {gap.days} days before the freeze date {frozen_on} -- the "
+                         f"backtest end is cut short (sponsored QC space: J-90, #28997), every "
+                         f"pass would be refused")
+    return last
+
+
+def _created(backtest: dict, who: str) -> dt.datetime:
+    """Heure de lancement d'un backtest (`created` de `read_backtest`, UTC)."""
+    created = backtest.get("created")
+    try:
+        return dt.datetime.fromisoformat(str(created))
+    except ValueError:
+        raise ValueError(f"{who}: backtest launch time {created!r} is unreadable -- the order "
+                         f"of the two backtests cannot be checked") from None
+
+
+def _before_launch(chart: dict, launch: dt.datetime) -> dict:
+    """Copie du graphique sans les points horodates apres le lancement du backtest.
+
+    Un point posterieur au lancement ne porte aucune cloture publiee : c'est une barre
+    recopiee (fill-forward) d'une seance qui n'etait pas close quand le backtest a tourne.
+    Le cas se produit a chaque passage d'une candidate qui cote 7/7 : sa seance D se clot a
+    D+1 00:00 UTC, et le backtest lance le matin de D trace pourtant un point a cette heure-la
+    (`btc-voltarget-base`, passe du 2026-12-01 : 46 points pour 45 dates de cotation, le
+    dernier horodate le 2 decembre 00:00 UTC pour un lancement le 1er a 07:23).
+
+    La borne est inclusive : un point horodate a l'instant exact du lancement est garde,
+    il a ete trace par ce backtest et ne peut pas etre un report posterieur.
+    """
+    if launch.tzinfo is None:
+        launch = launch.replace(tzinfo=dt.timezone.utc)
+    cut = launch.timestamp()
+    series = {}
+    for key, s in (chart.get("series") or {}).items():
+        values = [v for v in (s or {}).get("values") or []
+                  if (v["x"] if isinstance(v, dict) else v[0]) <= cut]
+        series[key] = {**s, "values": values}
+    return {**chart, "series": series}
+
+
+def qc_publication_witness(candidate: dict, plan: dict, backtest: dict, benchmark: dict,
+                           witness: dict | None,
+                           last_day: str | None = None) -> tuple[dict, str]:
+    """Graphique qui temoigne de la publication des dernieres seances, et son auteur.
+
+    La candidate dont le graphique `Benchmark` cote le marche est son propre temoin, et un
+    temoin donne en plus est refuse : il n'y a qu'une lecture par passage. Celle dont le
+    graphique vaut 0.0 partout en demande un (`QC_BENCHMARK_CHART`) : `witness` porte le
+    `plan`, le `backtest` et le `benchmark` d'une autre candidate de la meme date de passage,
+    dont le backtest termine a ete lance au plus tard en meme temps que celui-ci.
+
+    Un graphique qui cote le marche sans aucun point apres le minuit de la derniere seance
+    `last_day` ne lit pas la cloture de cette seance (cas tw-pit et short-intl-v2 du passage
+    du 01/12) : il admet alors un temoin, aux memes conditions. Un graphique qui la lit et la
+    trouve recopiee reste son propre temoin : il a mesure la seance non publiee.
+    """
+    readable = last_day is None or _last_close_readable(benchmark, last_day)
+    if not qc_benchmark_absent(benchmark) and (readable or witness is None):
+        if witness is not None:
+            raise ValueError(f"{candidate['id']}: chart {QC_BENCHMARK_CHART!r} quotes a market, "
+                             f"it is its own witness -- a witness is only read for an absent "
+                             f"benchmark, or one that cannot read the last close")
+        return benchmark, candidate["id"]
+    n_points = len(_chart_points(benchmark, QC_BENCHMARK_CHART))
+    if witness is None:
+        raise ValueError(f"{candidate['id']}: chart {QC_BENCHMARK_CHART!r} is 0.0 on its "
+                         f"{n_points} points -- the project sets no benchmark, the publication "
+                         f"of the last sessions cannot be read; give as witness another "
+                         f"backtest of the same pass")
+    w_plan, w_backtest, w_benchmark = witness["plan"], witness["backtest"], witness["benchmark"]
+    who = w_plan.get("candidate")
+    if who == candidate["id"]:
+        raise ValueError(f"{candidate['id']}: the witness is the candidate itself")
+    if w_plan.get("pass_date") != plan["pass_date"]:
+        raise ValueError(f"{candidate['id']}: witness {who} belongs to the pass of "
+                         f"{w_plan.get('pass_date')}, not {plan['pass_date']}")
+    if w_backtest.get("error") or w_backtest.get("completed") is not True:
+        raise ValueError(f"{candidate['id']}: the backtest of witness {who} is not completed")
+    if w_backtest.get("name") != w_plan.get("backtest_name"):
+        raise ValueError(f"{candidate['id']}: witness backtest {w_backtest.get('name')!r} is "
+                         f"not {w_plan.get('backtest_name')!r}")
+    if qc_benchmark_absent(w_benchmark):
+        raise ValueError(f"{candidate['id']}: chart {QC_BENCHMARK_CHART!r} of witness {who} is "
+                         f"0.0 everywhere too -- it quotes no market")
+    if _created(w_backtest, f"{candidate['id']}: witness {who}") > _created(backtest,
+                                                                           candidate["id"]):
+        raise ValueError(f"{candidate['id']}: witness {who} was launched after the candidate "
+                         f"-- a bar published between the two launches would be read as "
+                         f"published for the candidate")
+    return w_benchmark, who
+
+
+def _session_midnight(day: str) -> int:
+    """Minuit de New York au debut de la seance `day` : l'heure du point quotidien du benchmark."""
+    return int(dt.datetime.combine(dt.date.fromisoformat(day), dt.time(0),
+                                   tzinfo=ZoneInfo("America/New_York")).timestamp())
+
+
+def _last_close_readable(benchmark: dict, last_day: str) -> bool:
+    """Le benchmark porte-t-il un point qui peut lire la cloture de la seance `last_day` ?
+
+    Le point quotidien d'une seance (son minuit) porte la cloture de la VEILLE. Celui qui
+    porte la cloture de `last_day` est donc soit un point d'une seance posterieure, soit un
+    echantillon pris dans la seance elle-meme apres son minuit (arret du backtest).
+    """
+    midnight = _session_midnight(last_day)
+    return any(t > midnight for t, _ in _chart_points(benchmark, QC_BENCHMARK_CHART))
+
+
+def _check_last_close_published(cid: str, benchmark: dict, last_day: str,
+                                of_whom: str = "") -> None:
+    """Refuse un temoin qui ne porte pas la cloture de la derniere seance tracee.
+
+    La comparaison se fait par seance, pas a l'instant : l'equite et l'echantillon d'arret
+    du benchmark ne tombent pas toujours a la meme minute (equite tracee a 16:01, benchmark
+    arrete a 16:00, meme seance -- cas splits-lo du passage du 01/12). Un point d'une seance
+    posterieure porte la cloture ; a defaut, un echantillon de la seance pris apres son
+    minuit la porte, a condition de differer du point precedent.
+    """
+    points = _chart_points(benchmark, QC_BENCHMARK_CHART)
+    if any(_session(t) > last_day for t, _ in points):
+        return
+    midnight = _session_midnight(last_day)
+    same = [v for t, v in points if t > midnight]
+    before = [v for t, v in points if t <= midnight]
+    if not same:
+        raise ValueError(f"{cid}: chart {QC_BENCHMARK_CHART!r}{of_whom} has no point after the "
+                         f"last close {last_day} -- the publication of that session cannot "
+                         f"be read; give as witness another backtest of the same pass, "
+                         f"launched before this one, whose benchmark carries that close")
+    if before and same[-1] == before[-1]:
+        raise ValueError(f"{cid}: benchmark bar{of_whom} of the last session {last_day} repeats "
+                         f"the previous point -- the session was not published, the pass "
+                         f"measures a flat session")
+
+
+def ingest_qc(candidate: dict, plan: dict, backtest: dict, chart: dict, benchmark: dict,
+              series_dir: Path | None = None, witness: dict | None = None) -> dict:
+    """Ligne de CSV d'un passage QC, a partir de `read_backtest` et de ses deux graphiques.
+
+    `witness` ne sert qu'a une candidate sans benchmark, ou dont le benchmark ne lit pas la
+    cloture de la derniere seance (`qc_publication_witness`).
+    """
     if (plan["candidate"], plan["sha"], plan["frozen_on"]) != (
             candidate["id"], candidate["sha"], candidate["frozen_on"]):
         raise ValueError(f"plan does not match the frozen candidate {candidate['id']}")
@@ -418,6 +853,11 @@ def ingest_qc(candidate: dict, plan: dict, backtest: dict, chart: dict,
     if backtest.get("name") != plan["backtest_name"]:
         raise ValueError(f"{candidate['id']}: backtest {backtest.get('name')!r} is not "
                          f"{plan['backtest_name']!r}")
+    # Les points traces apres le lancement sont des seances non closes (`_before_launch`) :
+    # ils sortent de l'equite ET des couts, avant tout compte. Sans heure de lancement, le
+    # graphique est lu tel quel.
+    if backtest.get("created"):
+        chart = _before_launch(chart, _created(backtest, candidate["id"]))
     # La fenetre du plan est la seule reference qui permette de distinguer un cycle decale
     # d'un point perdu avant le premier (cas btc-voltarget-base, #24153).
     dates, equity = qc_daily_equity(chart, plan["frozen_on"])
@@ -442,6 +882,43 @@ def ingest_qc(candidate: dict, plan: dict, backtest: dict, chart: dict,
         raise ValueError(f"{candidate['id']}: last equity close {dates[-1]} is "
                          f"{stale.days} days before the pass date {plan['pass_date']} "
                          f"-- chart truncated or incomplete")
+    # Les dernieres seances sont recentes (controle precedent) mais peuvent n'etre pas
+    # encore publiees : l'equite ne distingue pas une seance plate d'un portefeuille en
+    # liquidites, la cloture du benchmark, si (#27482). Le temoin doit couvrir la fin de
+    # la fenetre : le graphique d'un backtest termine a la date du passage porte un
+    # dernier point au minuit de cette date, apres la derniere cloture tracee (mesure :
+    # backtest 273d04de). Un jour de semaine sans point autour des dernieres seances est
+    # une rupture de couverture : les seances du trou ne se lisent pas, le refus tombe
+    # au nom de la candidate. Un graphique a 0.0 partout ne temoigne de rien : la lecture
+    # se fait alors sur celui d'un autre backtest de la meme passe.
+    benchmark, who = qc_publication_witness(candidate, plan, backtest, benchmark, witness,
+                                            dates[-1])
+    of_whom = "" if who == candidate["id"] else f" of witness {who}"
+    benchmark_days = sorted({_session(t) for t, _ in
+                             _chart_points(benchmark, QC_BENCHMARK_CHART)})
+    if benchmark_days[-1] < dates[-1]:
+        raise ValueError(f"{candidate['id']}: chart {QC_BENCHMARK_CHART!r}{of_whom} ends on "
+                         f"{benchmark_days[-1]}, before the last close {dates[-1]} -- "
+                         f"truncated or incomplete, the publication of the last sessions "
+                         f"cannot be read")
+    # Le jour ne suffit pas (#30061) : un point du benchmark porte la cloture de la VEILLE,
+    # et celui du minuit d'une seance precede sa cloture. Un passage rejoue apres la cloture
+    # de sa date trace cette seance sans point posterieur : le temoin ne la couvre pas, et
+    # `qc_frozen_sessions` ne lit pas la seance du passage. Un backtest arrete apres la
+    # derniere cloture ajoute un echantillon a cet instant (cas mhm676, passes des 01/12 et
+    # 02/12) : s'il repete le point precedent, la derniere seance est recopiee.
+    _check_last_close_published(candidate["id"], benchmark, dates[-1], of_whom)
+    try:
+        frozen = qc_frozen_sessions(benchmark, plan["pass_date"])
+    except ValueError as exc:
+        prefix = "" if who == candidate["id"] else f"witness {who}: "
+        raise ValueError(f"{candidate['id']}: {prefix}{exc}") from exc
+    if len(frozen) >= QC_FROZEN_SESSIONS:
+        last_sessions = ("the last session" if len(frozen) == 1
+                         else f"the last {len(frozen)} sessions")
+        raise ValueError(f"{candidate['id']}: benchmark bars{of_whom} of {last_sessions} "
+                         f"were not published at the pass date "
+                         f"({', '.join(frozen)}) -- the pass measures flat sessions")
     costs = {}
     for key in ("fees", "turnover"):
         t, v = _chart_points(chart, key)[-1]
@@ -484,6 +961,10 @@ def main(argv: list[str] | None = None) -> int:
     f.add_argument("--fee-model", required=True, help="hypothese de frais, ex. '5bps notional'")
     f.add_argument("--frozen-on", default=dt.date.today().isoformat())
     f.add_argument("--repo", type=Path, default=Path("."))
+    f.add_argument("--control-dir", type=Path, default=None,
+                   help="qc, obligatoire : dossier du backtest de controle (backtest.json, "
+                        "benchmark.json), lance sur le projet du point d'entree avec end = D "
+                        "et nomme control-<id>-<D>")
 
     sub.add_parser("validate", help="verifier registre et CSV")
 
@@ -504,9 +985,14 @@ def main(argv: list[str] | None = None) -> int:
 
     g = sub.add_parser("ingest-qc", help="ajouter la ligne d'un passage QC termine")
     g.add_argument("--plan-dir", type=Path, required=True,
-                   help="dossier d'une candidate, avec plan.json, backtest.json et chart.json")
+                   help="dossier d'une candidate, avec plan.json, backtest.json, chart.json "
+                        "et benchmark.json")
     g.add_argument("--series-dir", type=Path, default=None,
                    help="dossier hors depot pour les series journalieres")
+    g.add_argument("--witness-dir", type=Path, default=None,
+                   help="pour une candidate dont le graphique Benchmark vaut 0.0 partout : "
+                        "dossier d'une autre candidate de la meme passe (plan.json, "
+                        "backtest.json, benchmark.json), lancee avant elle")
 
     a = ap.parse_args(argv)
     candidates = load_registry(a.registry)
@@ -521,11 +1007,37 @@ def main(argv: list[str] | None = None) -> int:
         return 1 if problems else 0
 
     if a.cmd == "freeze":
+        control = None
+        if a.kind == "qc":
+            if a.control_dir is None:
+                print(f"INVALID {a.id}: a qc candidate is frozen after a control backtest "
+                      f"only -- run {qc_control_name(a.id, a.frozen_on)!r} on its project "
+                      f"with end = {a.frozen_on}, then give its dir as --control-dir")
+                return 1
+            missing = [n for n in ("backtest.json", "benchmark.json")
+                       if not (a.control_dir / n).is_file()]
+            if missing:
+                print(f"INVALID {a.id}: control dir lacks {', '.join(missing)}")
+                return 1
+            control = json.loads((a.control_dir / "backtest.json").read_text(encoding="utf-8"))
+            try:
+                published = qc_freeze_control(
+                    a.id, a.frozen_on, control,
+                    json.loads((a.control_dir / "benchmark.json").read_text(encoding="utf-8")))
+            except ValueError as exc:
+                print(f"INVALID {exc}")
+                return 1
+        elif a.control_dir is not None:
+            print(f"INVALID {a.id}: --control-dir applies to qc candidates only")
+            return 1
         sha = _git(a.repo, "rev-parse", "--verify", f"{a.sha}^{{commit}}")
         entry = freeze(candidates, id=a.id, kind=a.kind, sha=sha, frozen_on=a.frozen_on,
                        entrypoint=a.entrypoint, params=json.loads(a.params),
                        fee_model=a.fee_model)
         save_registry(a.registry, candidates)
+        if control is not None:
+            print(f"CONTROL {a.id}: backtest {control.get('backtestId')}, chart "
+                  f"{QC_BENCHMARK_CHART!r} published up to {published}")
         print(json.dumps(entry, ensure_ascii=False))
         return 0
 
@@ -535,11 +1047,30 @@ def main(argv: list[str] | None = None) -> int:
         if candidate is None:
             print(f"INVALID {plan['candidate']}: not in the registry")
             return 1
+        benchmark = a.plan_dir / "benchmark.json"
+        if not benchmark.is_file():
+            print(f"INVALID {plan['candidate']}: {benchmark.name} is missing from the plan "
+                  f"dir -- read the chart {plan.get('benchmark_chart', QC_BENCHMARK_CHART)!r} "
+                  f"of this backtest first, the pass cannot be checked for unpublished sessions")
+            return 1
+        witness = None
+        if a.witness_dir is not None:
+            names = ("plan", "backtest", "benchmark")
+            missing = [f"{n}.json" for n in names if not (a.witness_dir / f"{n}.json").is_file()]
+            if missing:
+                print(f"INVALID {plan['candidate']}: witness dir lacks {', '.join(missing)}")
+                return 1
+            witness = {n: json.loads((a.witness_dir / f"{n}.json").read_text(encoding="utf-8"))
+                       for n in names}
         row = ingest_qc(candidate, plan,
                         json.loads((a.plan_dir / "backtest.json").read_text(encoding="utf-8")),
                         json.loads((a.plan_dir / "chart.json").read_text(encoding="utf-8")),
-                        a.series_dir)
+                        json.loads(benchmark.read_text(encoding="utf-8")),
+                        a.series_dir, witness)
         append_row(a.csv, row)
+        if witness is not None:
+            print(f"WITNESS {plan['candidate']}: publication read on the chart "
+                  f"{QC_BENCHMARK_CHART!r} of {witness['plan'].get('candidate')}")
         print(json.dumps(row, ensure_ascii=False))
         return 0
 

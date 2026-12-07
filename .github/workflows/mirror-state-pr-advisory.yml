@@ -100,20 +100,34 @@ jobs:
         run: |
           set -euo pipefail
           url="https://raw.githubusercontent.com/jsboige/CoursIA/${{ github.event.pull_request.head.sha }}/scripts/ci/check_runner_starvation.py"
-          if ! curl -fsSL --max-time 60 "$url" -o /tmp/check_runner_starvation.py; then
+          # `$RUNNER_TEMP` (unique par job) et non `/tmp` : ce job tourne sur
+          # l'hote self-hosted, ou plusieurs slots partagent le meme `/tmp`.
+          # Mesure du 04/12 sur #30259 -- `SyntaxError: source code cannot
+          # contain null bytes` sur `/tmp/check_runner_starvation.py`, alors
+          # que le fichier du depot (90 747 o, aucun octet nul) est sain. La
+          # cause exacte n'est pas etablie ; le chemin partage est la seule
+          # chose qui distingue ce job, et `$RUNNER_TEMP` supprime la classe
+          # entiere sans changer le verdict de l'organe.
+          dest="${RUNNER_TEMP:-/tmp}/check_runner_starvation.py"
+          if ! curl -fsSL --max-time 60 "$url" -o "$dest"; then
             echo "::error::organe introuvable a son chemin canonique ($url) -- l'alerte du miroir ne peut pas etre produite. Contrat : l'organe doit rester a scripts/ci/check_runner_starvation.py."
             exit 1
           fi
-          echo "organe recupere ($url)"
+          echo "ORGANE_MIROIR=$dest" >> "$GITHUB_ENV"
+          echo "organe recupere ($url -> $dest)"
       - name: Verdict de l'etat du miroir
         run: |
           set +e
-          python3 /tmp/check_runner_starvation.py --mirror-only --json > mirror.json
+          python3 "${ORGANE_MIROIR:-${RUNNER_TEMP:-/tmp}/check_runner_starvation.py}" --mirror-only --json > mirror.json
           rc=$?
           set -e
           cat mirror.json
-          fails=$(jq -r '.mirror.fails // "inconnu"' mirror.json)
-          seuil=$(jq -r '.mirror.threshold // "?"' mirror.json)
+          # Aucun `jq` ici : mesure du 24/11, les slots po-2026 (`wsl-1`,
+          # `wsl-4`) n'en ont pas -- `jq: command not found`, exit 127, et le
+          # job rougissait alors que l'organe avait rendu son verdict (7 runs
+          # en 5 h, 7 branches). `python3` est deja une dependance dure du pas.
+          fails=$(python3 -c 'import json; m=(json.load(open("mirror.json")) or {}).get("mirror") or {}; v=m.get("fails"); print("inconnu" if v is None else v)')
+          seuil=$(python3 -c 'import json; m=(json.load(open("mirror.json")) or {}).get("mirror") or {}; v=m.get("threshold"); print("?" if v is None else v)')
           if [ "$rc" -eq 1 ]; then
             echo "::error::MIROIR FIGE -- le miroir d'objets du pool ne se rafraichit plus ($fails echec(s) consecutifs, seuil $seuil). Chaque checkout retelecharge l'historique complet depuis le serveur : les CI ralentissent d'un ordre de grandeur."
             exit 1

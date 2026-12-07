@@ -73,6 +73,20 @@ nommee :
    absentes ici (sommet de pile perime) -> skip ``stack-top:<parente>`` ;
    index illisible (``None``) -> fail-open assume (convention UNKNOWN !=
    rouge forge), etat ``unmeasured`` journalise avec ses incidents ;
+   construction SOUS BUDGET (un seul fil, attendu au plus le budget de la
+   PR qui la declenche, une fois par passe) -> delai expire : skip
+   ``stack-timeout``, porte ``unmeasured``, rien n'est fusionne ;
+3bis. prelecture REST : ``repos/jsboige/CoursIA/pulls/<N>`` ->
+   ``mergeable_state`` et ``head.sha``, budget COURT (#26799). Placee
+   AVANT l'etape 4 : elle ne coute qu'une lecture, alors que les etapes
+   qui suivent (B.0, collisions twin et slot) coutent ~150 s par PR
+   (#26799, mesure : 90 s + 52 s + 8 s sur une PR bloquee). Une PR dont
+   l'etat est ``blocked`` est donc refusee en ~1 s au lieu de ~150 s.
+   Etat ni ``clean`` ni ``unstable`` -> skip ``mergeable-state:<etat>``
+   (les etats « en cours de calcul » sont PARKES et rejouees en fin de
+   passe) ; tete REST differente de la tete de la vue -> skip
+   ``head-moved``. L'etape 6 reste la garde finale : elle relit l'etat
+   et la tete au moment du merge.
 4. organe B.0 ``check_unaddressed_nits.py <PR>`` exit 0 -- code de
    retour capture DIRECTEMENT (subprocess.returncode, jamais a travers
    un pipe) ;
@@ -116,7 +130,12 @@ Comportement :
 - Jeton : chaque sous-processus gh recoit ``GH_TOKEN`` epingle depuis
   ``gh auth token --user myia-ai-01``, resolu UNE fois au depart ;
   jamais ``gh auth switch``. Jeton irresolu -> exit 2.
-- Ordre : PR la plus ancienne d'abord (par numero).
+- Ordre : les PRs approuvees par le coordinateur a la TETE EXACTE d'abord,
+  puis les autres ; chaque groupe par numero croissant, apres le curseur de
+  reprise (#28009). L'approbation est lue en UNE lecture GraphQL paginee a
+  l'ouverture de la passe (``lire_priorite``) : un renseignement d'ORDRE,
+  qui ne change ni une garde ni un verdict -- lecture non mesuree, l'ordre
+  du curseur s'applique seul.
 - Retenues : ``hold.txt`` a cote du journal (surchargeable
   ``--hold-file``), une PR par ligne -- ``<numero> [motif]`` ; lignes
   vides et commentaires ``# ...`` ignores. La sentinelle reserve le numero
@@ -173,11 +192,12 @@ import re
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Protocol
+from typing import Any, Protocol
 
 # Les modules partages vivent dans scripts/ : grain_tag.py est LE lecteur du
 # tag Grain (un seul lecteur depuis #9485, meme discipline que
@@ -227,6 +247,7 @@ import pool_review_verdicts as review_canon  # noqa: E402
 # pour que « la lecture du coordinateur couvre-t-elle encore cette tete ? » et
 # « depuis quand le contenu n'a-t-il pas bouge ? » ne divergent jamais.
 import merge_dwell  # noqa: E402
+import session_hygiene  # noqa: E402 -- pid_etat fail-closed, partage avec l'organe de session
 # Le format de l'attestation de build Lean local (#24989) : un seul lecteur,
 # partage avec l'organe qui ecrit l'attestation.
 import lean_build_attestation  # noqa: E402
@@ -247,6 +268,17 @@ import gh_identity  # noqa: E402
 # l'organe (`scripts/check_pr_perimeter.py`) : ce module ne fait que
 # l'appeler, jamais la recopier.
 import merge_ready_perimeter as perimeter  # noqa: E402
+# #29389 : un job en matrice porte un nom de check-run suffixe
+# (`Scripts Tests (CPU) (1)`). La sentinelle main-red cherche ce check par
+# son nom DECLARE : sans resolution, elle ne verrait plus aucune jambe et
+# ne retiendrait plus rien. Resolution importee, jamais recopiee.
+from matrix_legs import leg_matches  # noqa: E402
+# #30734 : la lecture d'une mort de SESSION pytest-xdist dans le log d'un job
+# est celle du classifieur du depot (`scripts/ci/classify_job_deaths.py`) :
+# ses signatures et son garde-fou (aucun test nomme) sont importes, jamais
+# recopies -- deux listes de signatures divergeraient en silence, et c'est
+# la classe entiere qui redeviendrait invisible a l'un des deux organes.
+import classify_job_deaths as job_deaths  # noqa: E402
 
 REPO = "jsboige/CoursIA"
 COORDINATOR_USER = "myia-ai-01"
@@ -276,6 +308,7 @@ COORDINATOR_VOICES = frozenset((COORDINATOR_USER, COORDINATOR_LANE_APP_LOGIN))
 NITS_PATH = SCRIPTS_DIR / "check_unaddressed_nits.py"
 TWIN_PATH = SCRIPTS_DIR / "notebook_tools" / "check_twin_index_collisions.py"
 TWIN_CLAIMS_PATH = SCRIPTS_DIR / "notebook_tools" / "twin_open_claims.py"
+TWIN_ATTEST_PATH = SCRIPTS_DIR / "notebook_tools" / "check_twin_attestation_squash.py"
 TWIN_REGISTRY_PREFIX = "scripts/notebook_tools/twin_pairs.d/"
 # Issue #20774 : au merge, le slot-reservation-guard doit lire la source
 # `open_prs` (mode en ligne) pour qu'une collision cross-PR rougisse avant
@@ -430,6 +463,146 @@ PASS_BUDGET_REASON = "pass-budget-exceeded"
 #: a chaque tour, mais son POINT DE DEPART avance.
 PASS_BUDGET_S = 2700.0
 
+#: Delai maximal d'UN sous-processus (s).
+#:
+#: Mesure du 24/11 (passe 3605) : une PR (#25063) a occupe 1 587 s, et rien
+#: ne bornait ses sous-processus, donc une passe pouvait rester bloquee sur
+#: un enfant muet bien au-dela de `PASS_BUDGET_S` (cette borne se lit
+#: ENTRE deux PRs, elle n'interrompt jamais une PR en cours). Le journal
+#: porte un verdict par PR, pas une duree par commande : il ne dit PAS
+#: quelle commande a pris ce temps.
+#:
+#: Depasse : l'enfant est tue, le rc vaut `TIMEOUT_RC` (convention
+#: `timeout(1)`), et l'appelant traite ce rc comme une MESURE IMPOSSIBLE
+#: -- jamais comme un defaut trouve. Fail-closed : rien n'est fusionne sur
+#: une mesure expiree.
+CMD_TIMEOUT_S = 300.0
+
+#: Delai PROPRE de l'etape 5quinquies (arbre combine), en secondes.
+#:
+#: Mesure du 28/11 (c0181, #29100) : l'etape herite du delai commun et
+#: saute des PRs approuvees a leur tete et `clean`, avec le motif
+#: `combined-tree-timeout` -- six sauts a 305-311 s dans le journal du
+#: 28/11 (#28770, #28981, #28986, #28560, #28930, #28970), dont trois
+#: fusionnees ensuite a la main. La meme suite, lancee a la main SANS ce
+#: delai (`--timeout-s 1500`), rend GREEN en 246 s (#28930) et 327 s
+#: (#28815) : la duree reelle est de part et d'autre de 300 s.
+#:
+#: Le delai n'est pas un rouge : une mesure expiree reste une MESURE
+#: IMPOSSIBLE (fail-closed, rien n'est fusionne sur une mesure expiree --
+#: ce contrat est conserve). Mais il retire de la file des PRs mergeables,
+#: qui attendent alors une autre passe, ou un geste manuel.
+#:
+#: L'etape a donc SON propre delai, borne et nomme : 900 s, soit le double
+#: de la mesure haute (327 s) -- une marge qui absorbe la variation de
+#: charge des 27 runners sans laisser l'etape trainer indefiniment.
+COMBINED_TREE_TIMEOUT_S = 900.0
+
+#: Surcharge operationnelle du delai ci-dessus (``--combined-tree-timeout-s``).
+#:
+#: `None` = le delai nomme ci-dessus s'applique. Ce n'est pas une constante
+#: modifiee sur place : la constante reste la reference, la surcharge n'est
+#: qu'un etat de passage, remis a zero a chaque passe.
+_COMBINED_TREE_TIMEOUT_S: float | None = None
+
+
+def _combined_timeout_s() -> float:
+    """Delai effectif de l'etape arbre combine."""
+    if _COMBINED_TREE_TIMEOUT_S is None:
+        return COMBINED_TREE_TIMEOUT_S
+    return _COMBINED_TREE_TIMEOUT_S
+
+
+def _reinitialiser_delai_etape() -> None:
+    """Rend le delai de l'etape a son etat de REFERENCE.
+
+    Le reglage est un etat de PASSE : il ne doit pas survivre a une passe,
+    quelle qu'en soit la sortie -- y compris une sortie TOTALE (garde
+    « impossible de demarrer », lecture de la file en echec). Sans cette
+    remise a zero, un appel ulterieur a `_combined_tree` heriterait du
+    reglage d'une passe terminee.
+    """
+    global _COMBINED_TREE_TIMEOUT_S
+    _COMBINED_TREE_TIMEOUT_S = None
+
+#: Echeance d'EVALUATION d'UNE PR (s), portee par le runner.
+#:
+#: Elle couvre la lecture ET l'evaluation de la PR, et elle est posee par
+#: la boucle de passe (`set_pr_budget`). Chaque sous-processus de la PR
+#: recoit alors `min(CMD_TIMEOUT_S, reste)` ; l'echeance passee, le runner
+#: ne lance plus rien et rend `TIMEOUT_RC` immediatement.
+#:
+#: Elle borne AUSSI le seul travail en processus de l'evaluation, la
+#: construction de l'index de pile (etape 3, ``_index_pile``) : la
+#: construction recoit le budget de la PR qui la declenche -- celui d'une
+#: evaluation, donc -- UNE fois par passe. Une PR n'attend jamais plus que
+#: son propre budget, et la construction ne retient une passe que jusqu'a
+#: l'echeance de ce budget-la.
+#:
+#: Elle doit aussi depasser le delai de l'etape arbre combine
+#: (`COMBINED_TREE_TIMEOUT_S`, 900 s) : sinon l'echeance de la PR couperait
+#: l'etape avant son propre delai, et le regain de `combined-tree-timeout`
+#: que le delai propre supprime reviendrait par l'autre porte -- le motif
+#: changeant, pas la mesure. D'ou 1 200 s = 900 s (l'etape) + 300 s (le
+#: reste de l'evaluation).
+#:
+#: Le merge reste HORS echeance : une echeance atteinte au milieu d'un
+#: merge laisserait l'etat de la fusion inconnu (le merge a un
+#: disjoncteur propre, `MergeFailedError`).
+PR_DEADLINE_S = 1200.0
+
+#: Plafond du TEMPS CUMULE perdu en timeouts dans UNE passe (s).
+#: Apres une echeance complete de PR perdue en timeout, la passe entre en
+#: mode degrade. Les evaluations suivantes recoivent l'echeance degradee
+#: (`PR_DEADLINE_DEGRADED_S`), tiree de la mesure.
+PASS_TIMEOUT_BUDGET_S = 600.0
+
+#: Duree d'evaluation d'une PR en mode degrade : le seuil tire de la MESURE.
+#:
+#: Mesure (dispatch c0259, #30525) : une evaluation qui aboutit a une fusion
+#: coute **117 s (p10) / 186 s (mediane) / 372 s (p90)** sur 2 118 fusions
+#: depuis le 10/11. L'echeance degradee doit laisser passer les evaluations
+#: TYPIQUES : on retient le **p75** (~275 s). En deca, on ne laisse passer
+#: que le quart le plus rapide ; au-dela, on laisse trainer la queue.
+#:
+#: Le defaut mesure (2026-12-04) : l'echeance degradee effective etait de
+#: **20 s** (`min(20.0, PASS_BUDGET_S / 20)`), soit SOUS la mediane (186 s).
+#: Aucune evaluation ne pouvait donc aboutir : 38 PRs approuvees ont expire
+#: tour a tour, a 20 s chacune, entre 22:36Z et 23:48Z. Le mode degrade
+#: etait devenu un MUR, pas une economie.
+#:
+#: C'est un seuil de REFERENCE mesure, pas une convention : la valeur
+#: retenue est bornee par le `--pr-deadline-degraded-s` de l'exploitant et
+#: par le budget de passe. La borne haute de 20 s disparait : elle n'etait
+#: mesure par rien.
+PR_EVALUATION_FLOOR_S = 275.0
+
+#: Echeance d'evaluation d'UNE PR en MODE DEGRADE (s).
+#: Une PR expiree reste saisie, jamais rougie, et sera retentee au cycle suivant.
+#:
+#: Elle vaut le seuil MESURE (`PR_EVALUATION_FLOOR_S`) : 120 s etait sous la
+#: mediane (186 s), donc sous le seuil d'aboutissement d'une evaluation
+#: typique. Mesure du 2026-12-04 : 38 PRs approuvees ont recu l'echeance
+#: degradee et ont toutes expire -- le mode degrade ne laissait passer
+#: aucune fusion.
+PR_DEADLINE_DEGRADED_S = PR_EVALUATION_FLOOR_S
+
+#: Nombre d'evaluations que visait l'ANCIEN plancher degrade (20 s).
+#:
+#: Il ne commande plus rien : le nombre d'evaluations vise par passe DECOULE
+#: de l'echeance mesuree (`PR_EVALUATION_FLOOR_S`). Il reste comme la
+#: reference du defaut mesure -- 20 evaluations a 20 s n'aboutissaient
+#: aucune (38 PRs approuvees ont expire a la suite).
+MIN_EVALUATIONS_PER_PASS = 20
+
+#: rc d'un delai depasse -- convention `timeout(1)` (124).
+TIMEOUT_RC = 124
+
+
+def _est_un_timeout(motif: str | None) -> bool:
+    """Indique si un motif de verdict nomme un delai expire."""
+    return bool(motif) and "timeout" in motif
+
 #: Verdict d'une PR que la passe n'a pas EVALUEE (arret sur le budget de
 #: duree, #28009).
 #:
@@ -476,6 +649,19 @@ class UnexpectedError(Exception):
     generale** (jeton, quota, reseau), qui arrete tout (cf
     ``is_pass_wide``). Un ECHEC DE MERGE garde son propre disjoncteur
     (``MergeFailedError``) : il ne se confond pas avec ces deux cas.
+    """
+
+
+class PrTimeout(UnexpectedError):
+    """Un delai de lecture a expire : la PR est SAISIE, jamais ROUGEE.
+
+    Distincte d'`UnexpectedError` : une erreur inattendue nomme une
+    anomalie et rougit le bilan de la passe (verdict `run-error`, rc=1) ;
+    un delai expire ne prouve rien -- la mesure n'a pas abouti. La PR est
+    donc journalisee `skipped` avec un motif de delai, le bilan ne compte
+    ni erreur ni rouge, et la passe continue : le passage suivant
+    reessaie. C'est ce que verrouille
+    `test_merge_ready_timeout_bound.py::test_un_rc_124_ne_derive_rien`.
     """
 
 
@@ -563,21 +749,101 @@ class Runner(Protocol):
 
 
 class SubprocessRunner:
-    """Runner reel : rc capture DIRECTEMENT (subprocess.returncode, jamais un pipe)."""
+    """Runner reel : rc capture DIRECTEMENT (subprocess.returncode, jamais un pipe).
+
+    Deux bornes, portees par le runner lui-meme :
+
+    - `CMD_TIMEOUT_S` : delai d'UN sous-processus. Depasse, l'enfant est
+      tue et le rc vaut `TIMEOUT_RC` (convention `timeout(1)`).
+    - l'ECHEANCE DE PR` : posee par la boucle de passe (`set_pr_budget`),
+      en SECONDES. Le runner en tire son instant limite -- le contrat
+      reste dans un seul domaine d'horloge (le sien), et un runner de test
+      peut la simuler sans horloge. Chaque sous-processus de la PR recoit
+      alors `min(CMD_TIMEOUT_S, reste)` ; l'echeance passee, le runner ne
+      lance plus rien et rend `TIMEOUT_RC` immediatement.
+    """
+
+    def __init__(self) -> None:
+        self._pr_budget_s: float | None = None
+        self._pr_deadline: float | None = None
+        self.timeout_observer = None
+        self.timeout_elapsed_s = 0.0
+        self.pr_timeout_elapsed_s = 0.0
+        self._cmd_timeout_s: float | None = None
+
+    def set_pr_budget(self, budget_s: float | None) -> None:
+        """Pose (ou leve) l'echeance de l'evaluation de la PR en cours.
+
+        `None` = pas d'echeance (le reste de la passe). Le budget est en
+        SECONDES : le runner en tire son instant limite, ce qui evite de
+        melanger deux horloges.
+        """
+        self._pr_budget_s = budget_s
+        self._pr_deadline = None
+        if budget_s is not None:
+            self.timeout_elapsed_s = 0.0
+            self.pr_timeout_elapsed_s = 0.0
+
+    def set_cmd_timeout(self, timeout_s: float | None) -> None:
+        """Pose (ou leve) le delai du prochain sous-processus.
+
+        `None` = le delai commun (`CMD_TIMEOUT_S`) s'applique. Un delai
+        pose s'applique au prochain `run` seulement si l'appelant le
+        repose : c'est ce qui permet a une etape d'avoir SON delai sans
+        que les autres sous-processus de la meme PR en heredent.
+        """
+        self._cmd_timeout_s = timeout_s
+
+    def _remaining_s(self) -> float | None:
+        """Reste avant l'echeance de la PR, ou None s'il n'y en a pas."""
+        if self._pr_budget_s is None:
+            return None
+        if self._pr_deadline is None:
+            self._pr_deadline = time.monotonic() + self._pr_budget_s
+        return self._pr_deadline - time.monotonic()
 
     def run(self, cmd: list[str], env: dict[str, str] | None = None) -> RunResult:
         # cwd epingle a la racine du depot : les argv d'organes sont RELATIFS
         # (cf. ``_repo_relative``) -- c'est ce qui les rend resolus ici, et le
         # journal independant du chemin du worktree de la machine.
-        proc = subprocess.run(
-            cmd,
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            errors="replace",
-            env=env,
-            cwd=REPO_ROOT,
-        )
+        timeout = CMD_TIMEOUT_S
+        if self._cmd_timeout_s is not None:
+            timeout = self._cmd_timeout_s
+        remaining = self._remaining_s()
+        if remaining is not None:
+            if remaining <= 0:
+                # Echeance de la PR passee : rien ne part. La mesure est
+                # IMPOSSIBLE, pas negative -- d'ou le meme rc qu'un delai
+                # de sous-processus.
+                res = RunResult(
+                    TIMEOUT_RC, "",
+                    f"echeance de PR atteinte avant {cmd[0] if cmd else '?'}",
+                )
+                if callable(self.timeout_observer):
+                    self.timeout_observer(cmd, res.returncode, 0.0)
+                return res
+            timeout = min(timeout, remaining)
+        try:
+            proc = subprocess.run(
+                cmd,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                env=env,
+                cwd=REPO_ROOT,
+                timeout=timeout,
+            )
+        except subprocess.TimeoutExpired:
+            res = RunResult(
+                TIMEOUT_RC, "",
+                f"delai depasse ({timeout:.0f} s) sur {cmd[0] if cmd else '?'}",
+            )
+            self.timeout_elapsed_s += timeout
+            self.pr_timeout_elapsed_s += timeout
+            if callable(self.timeout_observer):
+                self.timeout_observer(cmd, res.returncode, timeout)
+            return res
         return RunResult(proc.returncode, proc.stdout or "", proc.stderr or "")
 
     def run_many(
@@ -601,6 +867,33 @@ class SubprocessRunner:
 
     def sleep(self, seconds: float) -> None:
         time.sleep(seconds)
+
+
+def _set_pr_budget(runner: Runner, budget_s: float | None) -> None:
+    """Pose l'echeance de PR sur le runner -- s'il sait la porter.
+
+    Le contrat `Runner` n'impose PAS `set_pr_budget` : les runners de test
+    n'en ont pas besoin, et un runner qui ne sait pas est traite comme un
+    runner sans echeance (la borne par sous-processus, `CMD_TIMEOUT_S`,
+    s'applique quand meme). Meme convention que `run_many` plus bas.
+    """
+    setter = getattr(runner, "set_pr_budget", None)
+    if callable(setter):
+        setter(budget_s)
+
+
+def _set_cmd_timeout(runner: Runner, timeout_s: float | None) -> None:
+    """Pose le delai du prochain sous-processus -- s'il sait le porter.
+
+    Meme convention que `_set_pr_budget` : un runner qui n'expose pas
+    `set_cmd_timeout` (les fakes de test, la plupart) est traite comme un
+    runner sans delai propre, et le delai commun `CMD_TIMEOUT_S` s'applique
+    -- c'est-a-dire le comportement d'AVANT, inchange. Le contrat `Runner`
+    n'est donc pas etendu : aucun fake n'a a changer.
+    """
+    setter = getattr(runner, "set_cmd_timeout", None)
+    if callable(setter):
+        setter(timeout_s)
 
 
 def run_reads(
@@ -639,6 +932,10 @@ class PRVerdict:
     stack: str | None = None
     #: Incidents de mesure de la porte STACK, quand la porte en a publie.
     stack_incidents: tuple[str, ...] | None = None
+    #: La RAISON du rouge quand elle est mesurable (section FAILURES de
+    #: pytest, 22/11) : sans elle, le journal dit QUOI a rouge et force le
+    #: lecteur a DEVINER pourquoi.
+    detail: str | None = None
 
     def journal_dict(self) -> dict:
         row = {
@@ -653,6 +950,8 @@ class PRVerdict:
         }
         if self.stack_incidents:
             row["stack_incidents"] = list(self.stack_incidents)
+        if self.detail:
+            row["detail"] = self.detail
         return row
 
 
@@ -713,6 +1012,170 @@ def write_pass_cursor(journal_path: Path, after: int | None) -> None:
         pass
 
 
+#: Fenetre de temps (s) sur laquelle une expiration reste retenue pour le
+#: report en fin d'ordre (#30525, review du 05/12).
+#:
+#: La fenetre est une DUREE, pas un nombre de lignes : une passe ecrit une
+#: ligne par PR du pool, donc les lignes `timeout` d'une passe peuvent se
+#: trouver a plus de 50 lignes de la fin. Sur le journal de production
+#: (187 Mo, 05/12), les 300 dernieres lignes portaient 31 expirations --
+#: les 50 dernieres, ZERO.
+PASS_DEFERRED_WINDOW_S = 7200.0
+
+#: Taille du bloc lu EN ARRIERE (`seek`) pour trouver la queue du journal.
+#:
+#: Le journal de production fait 187 Mo : le lire entierement coute 3,0 s et
+#: 1,6 Gio de pic par passe, pour une poignee de lignes utiles.
+JOURNAL_TAIL_BLOCK_BYTES = 1024 * 1024
+
+
+def _ts_de_ligne(ligne: str) -> float | None:
+    """L'horodatage d'une ligne de journal, en secondes UTC (`None` sinon)."""
+    try:
+        row = json.loads(ligne)
+    except ValueError:
+        return None
+    ts = row.get("ts") if isinstance(row, dict) else None
+    if not isinstance(ts, str):
+        return None
+    try:
+        moment = _dt.datetime.strptime(ts, "%Y-%m-%dT%H:%M:%SZ")
+    except ValueError:
+        return None
+    return moment.replace(tzinfo=_dt.timezone.utc).timestamp()
+
+
+def _lignes_recentes(journal_path: Path, window_s: float) -> list[str]:
+    """Les lignes de journal des `window_s` dernieres SECONDES.
+
+    La lecture se fait PAR BLOCS EN ARRIERE (`seek`), et s'arrete des que la
+    fenetre est couverte : le journal de production fait 187 Mo et le lire
+    entierement coute 3,0 s et 1,6 Gio de pic par passe.
+
+    La fenetre est elle-mesuree par le JOURNAL (son horodatage le plus
+    recent), pas par l'horloge du poste : une machine qui dort entre deux
+    passes ne voit donc pas ses expirations disparaitre.
+    """
+    try:
+        taille = journal_path.stat().st_size
+    except OSError:
+        return []
+    if taille <= 0:
+        return []
+    lignes: list[str] = []
+    position = taille
+    limite: float | None = None
+    try:
+        with journal_path.open("rb") as fh:
+            while position > 0:
+                bloc = min(JOURNAL_TAIL_BLOCK_BYTES, position)
+                position -= bloc
+                fh.seek(position)
+                texte = fh.read(bloc).decode("utf-8", errors="replace")
+                if position > 0:
+                    # La premiere ligne du bloc est COPEE : elle est jetee.
+                    coupure = texte.find("\n")
+                    if coupure < 0:
+                        lignes = []
+                        continue
+                    texte = texte[coupure + 1:]
+                lignes = texte.splitlines() + lignes
+                if limite is None:
+                    ts_max = None
+                    for ligne in lignes[-64:]:
+                        ts = _ts_de_ligne(ligne)
+                        if ts is not None:
+                            ts_max = ts
+                    if ts_max is None:
+                        continue
+                    limite = ts_max - window_s
+                ts_min = None
+                for ligne in lignes[:64]:
+                    ts = _ts_de_ligne(ligne)
+                    if ts is not None:
+                        ts_min = ts
+                        break
+                if ts_min is not None and ts_min < limite:
+                    break
+    except OSError:
+        return lignes
+    # Fenetre appliquee : une ligne plus ancienne que la limite n'appartient
+    # pas a la fenetre des passes recentes.
+    ts_max = None
+    for ligne in lignes[-64:]:
+        ts = _ts_de_ligne(ligne)
+        if ts is not None:
+            ts_max = ts
+    if ts_max is None:
+        return lignes
+    limite = ts_max - window_s
+    return [
+        ligne
+        for ligne in lignes
+        if (ts := _ts_de_ligne(ligne)) is None or ts >= limite
+    ]
+
+
+def read_pass_deferred(
+    journal_path: Path, window_s: float = PASS_DEFERRED_WINDOW_S
+) -> set[int]:
+    """Les PRs dont l'evaluation a expire, a remettre en fin d'ordre.
+
+    Issue #28973 : une PR qui rend `*-timeout` ne doit pas consommer le
+    budget des passes suivantes AVANT les autres. Elle reste dans la file
+    (elle n'est jamais ecartee) -- mais elle passe en fin d'ordre, pour que
+    les PRs qui aboutissent soient servies d'abord.
+
+    La memoire est lue dans le JOURNAL, sur une FENETRE DE TEMPS -- jamais
+    sur un nombre de lignes (#30525, review du 05/12) : une passe ecrit une
+    ligne par PR du pool, donc les lignes `timeout` d'une passe se trouvent
+    a plus de 50 lignes de la fin, et la lecture des "50 dernieres lignes"
+    ne les voyait jamais. La lecture se fait par `seek` : le journal de
+    production fait 187 Mo.
+
+    Une PR dont l'evaluation a ABOUTI n'est plus differee : le journal porte
+    son `merged`, et le report est donc passager. Un journal absent,
+    illisible ou une ligne malformee valent une memoire VIDE : la fairness
+    ameliore le service, elle ne bloque jamais une passe (fail-OPEN).
+    """
+    expirees: set[int] = set()
+    reussies: set[int] = set()
+    for ligne in _lignes_recentes(journal_path, window_s):
+        ligne = ligne.strip()
+        if not ligne:
+            continue
+        try:
+            row = json.loads(ligne)
+        except ValueError:
+            continue
+        if not isinstance(row, dict):
+            continue
+        pr = row.get("pr")
+        if not isinstance(pr, int):
+            continue
+        motif = row.get("reason")
+        if isinstance(motif, str) and "timeout" in motif:
+            expirees.add(pr)
+        if row.get("merged") is True:
+            reussies.add(pr)
+    return expirees - reussies
+
+
+def _ordonner_avec_differees(prs: list[int], differees: set[int]) -> list[int]:
+    """Les PRs dont l'evaluation a expire passent EN FIN de liste.
+
+    L'ordre relatif des PRs non differees est conserve (#28973) : la passe
+    continue a tourner dans le meme ordre, seule la PR qui a expire change
+    de place. Une PR differee qui ABOUTIT sort de la memoire (le journal ne
+    porte plus de timeout pour elle) : le report est donc passager.
+    """
+    if not differees:
+        return list(prs)
+    tete = [pr for pr in prs if pr not in differees]
+    queue = [pr for pr in prs if pr in differees]
+    return tete + queue
+
+
 def _ordonner_apres_curseur(prs: list[int], curseur: int | None) -> list[int]:
     """Les PRs **au-dessus** du curseur d'abord, puis celles du dessous.
 
@@ -723,6 +1186,289 @@ def _ordonner_apres_curseur(prs: list[int], curseur: int | None) -> list[int]:
     if curseur is None:
         return list(prs)
     return sorted(prs, key=lambda n: (0 if n > curseur else 1, n))
+
+
+def _ordonner_par_priorite(prs: list[int], approuvees: set[int]) -> list[int]:
+    """Les PRs **approuvees a la tete exacte** d'abord, puis les autres.
+
+    Ordre du coordinateur (#28009) : une PR approuvee est la seule qui puisse
+    etre mergee, elle ne doit pas attendre derriere les autres quand la passe
+    s'arrete sur son budget de duree. L'ordre RECUE est conserve DANS CHAQUE
+    groupe (croissant, curseur de reprise compris) : un groupe trop gros pour
+    une passe reprend donc apres sa derniere PR evaluee, lui aussi -- sans
+    cela la passe repartirait des memes PRs approuvees et affamerait la fin du
+    groupe, le defaut meme que le curseur ferme pour la file entiere.
+    """
+    avant = [pr for pr in prs if pr in approuvees]
+    reste = [pr for pr in prs if pr not in approuvees]
+    return avant + reste
+
+
+# --- lecture GROUPEE des approbations (ordre de service, #28009) -----------------
+#
+# La priorite a besoin de savoir, pour TOUT le pool ouvert, si la derniere
+# voix du coordinateur est un APPROVED pose sur la tete courante. Elle ne sort
+# pas de la lecture de liste : ``gh pr list --json latestReviews`` rend un
+# ``commit.oid`` VIDE pour une approbation (mesure du 27/11 sur #28848 et
+# #28849) -- il ne prouve pas la tete. Elle ne se prend pas non plus PR par
+# PR : ce serait une lecture par PR, sur le jeton partage du coordinateur.
+#
+# UNE lecture GraphQL paginee a l'ouverture de la passe, filtree PAR AUTEUR
+# sur chacune des voix du coordinateur : par PR elle ne porte que les
+# dernieres reviews du coordinateur (etat, corps, date, oid). Mesure sur le
+# pool reel du 27/11 : 255 PRs, 6 pages, 207 Kio, 14 s. Chaque rangee est
+# remise au canon de l'etape 2ter (``coordinator_approval_oid`` : latest-wins
+# sur les voix typees, APPROVED reel seulement) -- jamais reclassee ici.
+#
+# La page est celle du canon du triage (``pool_review_verdicts.PAGE_SIZE``) :
+# 100 PRs x reviews font 504 sur ce depot (mesure du 20/09).
+
+#: PRs ouvertes par page GraphQL.
+PRIORITE_PAGE = 50
+#: Garde pathologique : 20 pages x 50 = 1 000 PRs ouvertes ; au-dela, la
+#: lecture est INCOMPLETE, donc non mesuree.
+PRIORITE_MAX_PAGES = 20
+#: Dernieres reviews du coordinateur lues par PR et par voix : la derniere
+#: VOIX gouverne, il en faut plus d'une pour qu'un COMMENTED muet poste apres
+#: un APPROVED ne le masque pas.
+PRIORITE_REVUES = 10
+#: Borne de DUREE de la lecture entiere (mesure : 14 s pour 6 pages), portee
+#: par le runner comme l'echeance d'une PR.
+PRIORITE_BUDGET_S = 90.0
+#: Un login entre dans la requete GraphQL : il est borne a la grammaire des
+#: logins GitHub avant d'y etre ecrit (fail-closed : hors grammaire, la
+#: lecture n'est pas mesuree).
+PRIORITE_LOGIN_RE = re.compile(r"^[A-Za-z0-9-]+(?:\[bot\])?$")
+
+PRIORITE_QUERY = """
+query($after: String) {
+  repository(owner: "%s", name: "%s") {
+    pullRequests(first: %d, states: OPEN, after: $after,
+                 orderBy: {field: CREATED_AT, direction: ASC}) {
+      pageInfo { hasNextPage endCursor }
+      nodes {
+        number
+        headRefOid
+        %s
+      }
+    }
+  }
+}
+"""
+
+PRIORITE_LUE = "mesuree"
+PRIORITE_NON_MESUREE = "non-mesuree"
+
+
+def _priorite_aliases() -> dict[str, str]:
+    """Alias GraphQL -> login de la voix du coordinateur que lit cet alias."""
+    return {
+        f"voix{index}": login
+        for index, login in enumerate(sorted(COORDINATOR_VOICES))
+    }
+
+
+def _priorite_query() -> str:
+    """La requete d'une page ; leve ``ValueError`` sur un login hors grammaire."""
+    owner, _, name = REPO.partition("/")
+    champs = []
+    for alias, login in sorted(_priorite_aliases().items()):
+        if not PRIORITE_LOGIN_RE.match(login):
+            raise ValueError(f"login hors grammaire : {login!r}")
+        champs.append(
+            f'{alias}: reviews(last: {PRIORITE_REVUES}, author: "{login}") '
+            "{ totalCount nodes { state body submittedAt "
+            "author { login __typename } commit { oid } } }"
+        )
+    return PRIORITE_QUERY % (owner, name, PRIORITE_PAGE, "\n".join(champs))
+
+
+def _priorite_motif(texte: str) -> str:
+    """Premiere ligne non vide d'un diagnostic, bornee.
+
+    Le motif d'une lecture non mesuree est imprime dans le bilan : il nomme
+    la CAUSE (stderr du runner, message GraphQL), pas le seul code de retour.
+    """
+    for ligne in (texte or "").splitlines():
+        ligne = " ".join(ligne.split())
+        if ligne:
+            return ligne[:160]
+    return ""
+
+
+def _priorite_page(brut: str, noeuds: list[dict]) -> tuple[bool, str | None]:
+    """Range une page dans ``noeuds`` ; dit s'il y en a une autre (curseur).
+
+    Une reponse illisible, une erreur GraphQL ou un payload sans
+    ``pullRequests`` leve ``UnexpectedError`` : une page doit etre LUE ENTIERE
+    pour compter.
+    """
+    try:
+        data = json.loads(brut)
+    except json.JSONDecodeError as exc:
+        raise UnexpectedError(f"page priorite : stdout illisible ({exc})") from exc
+    if not isinstance(data, dict):
+        raise UnexpectedError("page priorite : reponse illisible")
+    if data.get("errors"):
+        erreurs = data["errors"]
+        premiere = erreurs[0] if isinstance(erreurs, list) and erreurs else None
+        cause = (
+            _priorite_motif(str(premiere.get("message") or ""))
+            if isinstance(premiere, dict) else ""
+        )
+        raise UnexpectedError(
+            "page priorite : erreur GraphQL" + (f" : {cause}" if cause else "")
+        )
+    donnees = data.get("data") if isinstance(data.get("data"), dict) else {}
+    depot = donnees.get("repository") if isinstance(donnees.get("repository"), dict) else {}
+    pulls = depot.get("pullRequests")
+    if not isinstance(pulls, dict) or not isinstance(pulls.get("nodes"), list):
+        raise UnexpectedError("page priorite : pullRequests absent du payload")
+    noeuds.extend(node for node in pulls["nodes"] if isinstance(node, dict))
+    info = pulls.get("pageInfo") if isinstance(pulls.get("pageInfo"), dict) else {}
+    if not info.get("hasNextPage"):
+        return False, None
+    return True, (str(info.get("endCursor") or "") or None)
+
+
+def _priorite_approuvees(noeuds: list[dict]) -> tuple[set[int], list[int]]:
+    """PRs approuvees a la TETE EXACTE, et PRs dont la lecture est INCOMPLETE.
+
+    L'incompletude est nommee, jamais lue comme une absence d'approbation :
+    une PR sans tete lue, ou dont une voix du coordinateur a plus de reviews
+    que la fenetre, n'est priorisee par personne -- elle garde sa place dans
+    l'ordre du curseur.
+    """
+    approuvees: set[int] = set()
+    tronquees: list[int] = []
+    for node in noeuds:
+        if not isinstance(node, dict) or not isinstance(node.get("number"), int):
+            continue
+        numero = node["number"]
+        tete = str(node.get("headRefOid") or "")
+        rangees: list[dict] = []
+        complete = bool(tete)
+        for alias in sorted(_priorite_aliases()):
+            connexion = node.get(alias)
+            revues = connexion.get("nodes") if isinstance(connexion, dict) else None
+            if not isinstance(revues, list):
+                complete = False
+                continue
+            total = connexion.get("totalCount")
+            if isinstance(total, int) and total > len(revues):
+                complete = False
+            for revue in revues:
+                if not isinstance(revue, dict):
+                    continue
+                auteur = revue.get("author")
+                commit = revue.get("commit")
+                rangees.append({
+                    # Forme canonique de ``_typed_reviews`` : le TYPE est porte
+                    # par la ligne (``author.__typename``), jamais sonde.
+                    "author": dict(auteur) if isinstance(auteur, dict) else {},
+                    "state": revue.get("state") or "",
+                    "body": revue.get("body") or "",
+                    "submittedAt": revue.get("submittedAt") or "",
+                    "commit": {
+                        "oid": (commit.get("oid") if isinstance(commit, dict) else "")
+                        or "",
+                    },
+                })
+        if not complete:
+            tronquees.append(numero)
+            continue
+        # Canon de l'etape 2ter, sans runner (lecture pure des rangees typees).
+        if coordinator_approval_oid({"reviews": rangees}) == tete:
+            approuvees.add(numero)
+    return approuvees, tronquees
+
+
+def lire_priorite(runner: Runner, gh_env: dict[str, str]) -> dict:
+    """Approbations du coordinateur sur le pool ouvert, en UNE lecture paginee.
+
+    Rend toujours un etat NOMME -- jamais un ensemble vide qui se lirait
+    « aucune PR approuvee » : ``{"lecture": "mesuree", "approuvees": {...},
+    "tronquees": [...], "pages": n, "lues": n}`` ou ``{"lecture":
+    "non-mesuree", "motif": "..."}``.
+
+    Renseignement d'ORDRE : il decide de la seule PLACE d'une PR dans la
+    file. Aucune panne de cette lecture ne peut donc arreter ou rougir la
+    passe -- quelle qu'en soit la forme (rc non nul, delai, sortie illisible,
+    exception du runner) : elle vaut « priorite non mesuree », et l'ordre du
+    curseur s'applique seul. Le verdict de chaque PR, lui, ne change pas : il
+    releve l'approbation a l'etape 2ter, en lecture TYPEE, sur la tete
+    evaluee -- la priorite ne cree jamais une approbation.
+    """
+    try:
+        requete = _priorite_query()
+    except ValueError as exc:
+        return {"lecture": PRIORITE_NON_MESUREE, "motif": str(exc)}
+    _set_pr_budget(runner, PRIORITE_BUDGET_S)
+    try:
+        apres: str | None = None
+        noeuds: list[dict] = []
+        pages = 0
+        while True:
+            cmd = ["gh", "api", "graphql", "-f", "query=" + requete]
+            if apres:
+                # Le nom de la variable est celui de la requete (``$after``) :
+                # mesure du 27/11 -- sous un autre nom, le serveur rend la
+                # PREMIERE page a chaque tour et la garde de pages sonne.
+                cmd += ["-f", "after=" + apres]
+            res = runner.run(cmd, env=gh_env)
+            pages += 1
+            if res.returncode != 0:
+                # Le code de retour seul ne dit rien d'actionnable : le motif
+                # porte la cause lue sur stderr (mesure du 27/11 -- quota
+                # GraphQL epuise : « page 1 rc=1 » ne nommait pas la limite).
+                cause = _priorite_motif(res.stderr)
+                return {
+                    "lecture": PRIORITE_NON_MESUREE,
+                    "motif": (f"page {pages} rc={res.returncode}"
+                              + (f" : {cause}" if cause else ""))[:200],
+                }
+            suite, curseur = _priorite_page(res.stdout, noeuds)
+            if not suite:
+                break
+            if pages >= PRIORITE_MAX_PAGES:
+                return {
+                    "lecture": PRIORITE_NON_MESUREE,
+                    "motif": f"garde de {PRIORITE_MAX_PAGES} pages atteinte",
+                }
+            if not curseur:
+                return {"lecture": PRIORITE_NON_MESUREE,
+                        "motif": "page sans curseur"}
+            apres = curseur
+    except Exception as exc:  # noqa: BLE001 -- lecture d'ORDRE, cf docstring
+        # Motif sur UNE ligne : le resume humain l'imprime en fin de ligne, et
+        # le message d'un runner de test cite la requete (multiligne).
+        motif = " ".join(f"{type(exc).__name__} : {exc}".split())
+        return {"lecture": PRIORITE_NON_MESUREE, "motif": motif[:200]}
+    finally:
+        # La borne se leve TOUJOURS : une borne qui fuit sur la boucle
+        # tronquerait l'evaluation des PRs a celle d'une lecture annexe.
+        _set_pr_budget(runner, None)
+    approuvees, tronquees = _priorite_approuvees(noeuds)
+    return {
+        "lecture": PRIORITE_LUE,
+        "approuvees": approuvees,
+        "tronquees": tronquees,
+        "pages": pages,
+        "lues": len(noeuds),
+    }
+
+
+def _priorite_resume(priorite: dict) -> dict:
+    """La priorite sous forme de payload (le bilan la nomme toujours)."""
+    if priorite.get("lecture") != PRIORITE_LUE:
+        return {"read": "unreadable", "reason": str(priorite.get("motif") or "")}
+    return {
+        "read": "measured",
+        "approved": sorted(priorite.get("approuvees") or ()),
+        "truncated": sorted(priorite.get("tronquees") or ()),
+        "pages": int(priorite.get("pages") or 0),
+        "read_prs": int(priorite.get("lues") or 0),
+    }
 
 
 # Une retenue decidee par le coordinateur (collision, ordre de stack,
@@ -861,13 +1607,26 @@ def _main_commit_history(
 
 
 def _scripts_tests_check(
-    runner: Runner, gh_env: dict[str, str], sha: str
+    runner: Runner, gh_env: dict[str, str], sha: str,
+    strict_in_progress: bool = False,
 ) -> "dict | None":
     """Check ``Scripts Tests (CPU)`` d'un commit, ou None si ce check n'existe pas.
 
     None signifie « pas de signal sur ce commit » -- une poussee qui ne
     touche pas les chemins du workflow, ou un check renomme. Ce n'est ni un
     vert ni un rouge : la remontee continue.
+
+    Le job porte une matrice (#29389) : les check-runs sont
+    ``Scripts Tests (CPU) (1)`` et ``Scripts Tests (CPU) (2)``. Les deux
+    jambes sont reconnues et la plus grave est lue.
+
+    ``strict_in_progress`` (#24828, decision ai-01 du 2026-12-06) : quand une
+    jambe est encore EN COURS et qu'AUCUNE jambe n'est rouge, la lecture rend
+    « en cours » au lieu de la jambe verte. Sans ce parametre, le classement
+    par gravite rend la jambe ``success`` (rang 1) devant la jambe en cours
+    (conclusion vide, rang 0) : le commit est alors juge vert a demi. La
+    jambe rendue porte ``_strict_en_cours`` pour que l'appelant distingue ce
+    « en cours » d'une jambe naturellement en cours.
     """
     checks_result = runner.run(
         [
@@ -886,10 +1645,40 @@ def _scripts_tests_check(
         ]
     except ValueError as exc:
         raise CannotRunError(f"reponse des checks de {sha} non JSON") from exc
-    scripts_checks = [row for row in checks if row.get("name") == SCRIPTS_TESTS_CHECK]
+    scripts_checks = [
+        row for row in checks if leg_matches(row.get("name"), SCRIPTS_TESTS_CHECK)
+    ]
     if not scripts_checks:
         return None
-    return max(scripts_checks, key=lambda row: str(row.get("started_at") or ""))
+    # #29389 : le job porte une matrice (`Scripts Tests (CPU) (1)` et `(2)`).
+    # On lit la jambe la plus GRAVE, pas la plus recente : une jambe verte
+    # qui demarre apres une jambe rouge ne doit pas masquer le rouge. Le
+    # classement est celui de `measure_scripts_tests_duration.run_walls` --
+    # `failure` l'emporte sur `cancelled`, qui l'emporte sur `success`.
+    if strict_in_progress:
+        en_cours = [
+            row for row in scripts_checks
+            if str(row.get("status") or "").lower() != "completed"
+        ]
+        rouge = [
+            row for row in scripts_checks
+            if str(row.get("conclusion") or "").lower() == "failure"
+        ]
+        if en_cours and not rouge:
+            # Une jambe encore en cours et aucune rouge : « en cours ».
+            choisie = max(
+                en_cours, key=lambda row: str(row.get("started_at") or "")
+            )
+            choisie["_strict_en_cours"] = True
+            return choisie
+    _rank = {"failure": 3, "cancelled": 2, "success": 1, "neutral": 1, "skipped": 0}
+    return max(
+        scripts_checks,
+        key=lambda row: (
+            _rank.get(str(row.get("conclusion") or "").lower(), 0),
+            str(row.get("started_at") or ""),
+        ),
+    )
 
 
 def _job_id_of_check(check: dict) -> str:
@@ -1054,6 +1843,131 @@ def _identified_test(runner: Runner, gh_env: dict[str, str], check: dict) -> str
     return ""
 
 
+def _read_job_log(runner: Runner, gh_env: dict[str, str], job_id: str) -> str:
+    """Log du job ``job_id`` (``""`` si la lecture echoue ou est vide).
+
+    Le log du JOB, pas le log d'echec du run : le job porte une matrice
+    (#29389), et le log du run melangerait les jambes.
+
+    La LECTURE est celle du classifieur du depot (`classify_job_deaths`), y
+    compris sa POLITIQUE de drapeau : les ARGV viennent de
+    `job_deaths.job_log_api_commands` (drapeau `--allow-escape-sequences`,
+    puis repli sans drapeau quand le `gh` ne le connait pas), jamais
+    recopies. Une copie divergerait en silence et rendrait le geste INERTE
+    sur les `gh` qui refusent de sortir les sequences ANSI sans ce drapeau
+    (#19095) : le log resterait vide, la mort de session ne serait jamais
+    vue, et la retenue `main-red` reviendrait sur un episode de parc.
+
+    L'EXECUTION passe par le runner de la sentinelle : ses tests n'ont
+    aucun appel GitHub. Le delai est celui du runner (`CMD_TIMEOUT_S`).
+    """
+    commands = job_deaths.job_log_api_commands(job_id)
+    result = runner.run(["gh", *commands[0]], env=gh_env)
+    if result.returncode != 0 and job_deaths.is_unknown_flag_error(result.stderr or ""):
+        result = runner.run(["gh", *commands[1]], env=gh_env)
+    if result.returncode != 0:
+        return ""
+    return (result.stdout or "")[:job_deaths.LOG_CAP_BYTES]
+
+
+def _worker_death(runner: Runner, gh_env: dict[str, str], check: dict) -> bool:
+    """Vrai si le log du job montre une mort de SESSION pytest-xdist (#30734).
+
+    Mesure du 2026-12-06 (run 47589465456, job 145896940945, runner
+    `myia-ai-01-linux-main-1`) : a 85 % de la suite, quatre workers rendent
+    `node down: Not properly terminated`, le scheduleur `loadscope` leve
+    `KeyError: <WorkerController gw5>` et pytest s'arrete sur `INTERNALERROR`
+    -- sans le bloc `short test summary`. Le check conclut `failure`, la
+    premiere etape en echec est `Run tests` (ce n'est donc ni un runner
+    perdu ni une etape d'infrastructure) et aucun test n'est nomme : la
+    sentinelle retenait toute la flotte sur un verdict de code que personne
+    ne pouvait reparer, et ouvrait une issue `[main-red]` pour l'episode.
+
+    Conservateur PAR CONSTRUCTION -- c'est la regle du classifieur, importee
+    telle quelle : il faut une SIGNATURE de mort de session ET l'absence de
+    tout test nomme par pytest. Un rouge de contenu dont le teardown tue des
+    workers ensuite reste un verdict de code.
+
+    Un log absent ou illisible ne reclasse rien : on garde le verdict de
+    l'etape (fail-closed).
+    """
+    job_id = _job_id_of_check(check)
+    if not job_id:
+        return False
+    return job_deaths.worker_death_from_log(_read_job_log(runner, gh_env, job_id))
+
+
+def _verdict_de_code_du_commit(
+    runner: Runner, gh_env: dict[str, str], sha: str, check: dict,
+    skipped: list[tuple[str, str]],
+) -> "tuple[str, str] | None":
+    """Verdict de CODE d'un commit deja lu, ou None (motif ajoute a ``skipped``).
+
+    Un commit n'est pas juge quand sa jambe lue est encore en cours, quand sa
+    conclusion n'est pas un verdict de code (infra), ou quand sa ``failure``
+    sans test identifie est une panne d'infrastructure. Le motif est ajoute a
+    ``skipped`` pour que le refus fail-closed nomme ce qui a ete ecarte.
+    """
+    status = str(check.get("status") or "").lower()
+    conclusion = str(check.get("conclusion") or "").lower()
+    if status != "completed":
+        skipped.append((sha, f"en-cours({status or 'sans-statut'})"))
+        return None
+    if conclusion not in MAIN_RED_CODE_VERDICTS:
+        skipped.append((sha, f"infra({conclusion or 'sans-verdict'})"))
+        return None
+    test_name = ""
+    if conclusion == "failure":
+        test_name = _identified_test(runner, gh_env, check)
+        if not test_name:
+            # Aucun test identifie : la ``failure`` peut venir de
+            # l'infrastructure. UNE lecture de job, dans ce cas seul.
+            steps = _read_job_steps(runner, gh_env, check)
+            if steps is None:
+                # Lecture illisible : fail-closed, la retenue reste.
+                pass
+            elif _runner_lost(steps):
+                # Runner perdu en cours d'etape (#25510 T-J) : le job a
+                # rendu ``failure`` sans qu'aucune etape ne soit en echec.
+                # C'est de l'infrastructure, pas un verdict de code : le
+                # verdict remonte au commit precedent, comme ``cancelled``.
+                skipped.append((sha, "infra(runner-lost)"))
+                print(
+                    "merge_ready : sentinelle main-red -- commit "
+                    f"{sha[:9]} ecarte, runner perdu en cours d'etape "
+                    "(job en echec sans etape en echec) : le verdict "
+                    "remonte au commit precedent"
+                )
+                return None
+            else:
+                step = _first_failing_step(steps)
+                if step and _is_infra_step(step):
+                    skipped.append((sha, f"infra(failure-step:{step})"))
+                    print(
+                        "merge_ready : sentinelle main-red -- commit "
+                        f"{sha[:9]} ecarte, premiere etape en echec "
+                        f"'{step}' (infrastructure) : le verdict remonte "
+                        "au commit precedent"
+                    )
+                    return None
+                if _worker_death(runner, gh_env, check):
+                    # Mort de SESSION pytest-xdist (#30734) : le parc est
+                    # tombe au milieu de l'etape de test sans qu'un seul
+                    # test soit nomme. Infrastructure, pas verdict de
+                    # code : le verdict remonte au commit precedent,
+                    # comme `cancelled`.
+                    skipped.append((sha, "infra(worker-death)"))
+                    print(
+                        "merge_ready : sentinelle main-red -- commit "
+                        f"{sha[:9]} ecarte, mort de session xdist "
+                        "(workers en panne dans le log du job, aucun "
+                        "test nomme) : le verdict remonte au commit "
+                        "precedent"
+                    )
+                    return None
+    return conclusion, test_name
+
+
 def refresh_main_red_hold(
     runner: Runner, gh_env: dict[str, str], hold_path: Path
 ) -> None:
@@ -1088,6 +2002,31 @@ def refresh_main_red_hold(
        43316243195) : le checkout avait echoue sur `curl 28` apres 19 min
        de fetch, aucun test n'avait ete execute, et la sentinelle retenait
        `main` sur une panne d'infrastructure.
+    5. **Une `failure` a l'etape de test sans test nomme peut encore etre
+       une mort de SESSION** (#30734). Les etapes ne concluent pas alors :
+       on lit le LOG du job, et si le classifieur du depot y lit une mort de
+       session pytest-xdist (des workers en panne ET aucun test nomme par
+       pytest), le commit est ecarte comme `infra(worker-death)` et le
+       verdict remonte au commit precedent. Le cas mesure (12/06, run
+       47589465456) : quatre workers `node down`, `INTERNALERROR`, aucun
+       resume de tests en echec -- et, de 01:57Z a 02:36Z, une retenue
+       globale sur un episode sans correctif a ecrire. Un log illisible ne
+       reclasse rien : la retenue reste.
+
+    Borne assumee : un rouge reel qui tuerait des workers a CHAQUE run, sans
+    jamais nommer de test, serait ecarte comme infrastructure. La suite est
+    rejouee a chaque poussee sur `main`, et le motif `infra(worker-death)`
+    est imprime a chaque ecart : c'est un signe a lire, pas un verdict.
+
+    6. **Un commit a demi juge n'est pas un vert** (decision ai-01 du
+       2026-12-06, #24828). Le job porte une matrice : tant qu'une jambe est
+       encore en cours et qu'aucune n'est rouge, le commit n'est PAS juge --
+       la remontee continue vers le commit jugeable precedent. Sans ce
+       contrat, le classement par gravite rendait la jambe verte devant la
+       jambe en cours et declarait un vert 10 min 29 s avant le second
+       verdict (mesure du 2026-12-06). Garde : si aucun commit plus ancien
+       de la fenetre n'est jugeable, le comportement actuel reste, pour ne
+       pas ajouter de refus en rafale apres une salve de fusions annulees.
 
     La ligne posee par cette sentinelle est la seule que le chemin vert peut
     retirer ; les retenues du coordinateur ne sont jamais touchees.
@@ -1100,55 +2039,36 @@ def refresh_main_red_hold(
 
     judged = None
     skipped = []
+    strict_skipped = []
     for sha in history:
-        check = _scripts_tests_check(runner, gh_env, sha)
+        check = _scripts_tests_check(runner, gh_env, sha, strict_in_progress=True)
         if check is None:
             skipped.append((sha, "check-absent"))
             continue
-        status = str(check.get("status") or "").lower()
-        conclusion = str(check.get("conclusion") or "").lower()
-        if status != "completed":
-            skipped.append((sha, f"en-cours({status or 'sans-statut'})"))
+        verdict = _verdict_de_code_du_commit(runner, gh_env, sha, check, skipped)
+        if verdict is None:
+            if check.get("_strict_en_cours"):
+                strict_skipped.append(sha)
             continue
-        if conclusion not in MAIN_RED_CODE_VERDICTS:
-            skipped.append((sha, f"infra({conclusion or 'sans-verdict'})"))
-            continue
-        test_name = ""
-        if conclusion == "failure":
-            test_name = _identified_test(runner, gh_env, check)
-            if not test_name:
-                # Aucun test identifie : la `failure` peut venir de
-                # l'infrastructure. UNE lecture de job, dans ce cas seul.
-                steps = _read_job_steps(runner, gh_env, check)
-                if steps is None:
-                    # Lecture illisible : fail-closed, la retenue reste.
-                    pass
-                elif _runner_lost(steps):
-                    # Runner perdu en cours d'etape (#25510 T-J) : le job a
-                    # rendu `failure` sans qu'aucune etape ne soit en echec.
-                    # C'est de l'infrastructure, pas un verdict de code : le
-                    # verdict remonte au commit precedent, comme `cancelled`.
-                    skipped.append((sha, "infra(runner-lost)"))
-                    print(
-                        "merge_ready : sentinelle main-red -- commit "
-                        f"{sha[:9]} ecarte, runner perdu en cours d'etape "
-                        "(job en echec sans etape en echec) : le verdict "
-                        "remonte au commit precedent"
-                    )
-                    continue
-                else:
-                    step = _first_failing_step(steps)
-                    if step and _is_infra_step(step):
-                        skipped.append((sha, f"infra(failure-step:{step})"))
-                        print(
-                            "merge_ready : sentinelle main-red -- commit "
-                            f"{sha[:9]} ecarte, premiere etape en echec "
-                            f"'{step}' (infrastructure) : le verdict remonte "
-                            "au commit precedent"
-                        )
-                        continue
-        judged = (sha, check, conclusion, test_name)
+        judged = (sha, check, verdict[0], verdict[1])
         break
+
+    if judged is None and strict_skipped:
+        # Garde de la decision ai-01 du 2026-12-06 : « en cours » n'est
+        # declare que s'il reste dans la fenetre un commit plus ancien
+        # JUGABLE. Sans commit plus ancien jugeable, le comportement actuel
+        # reste -- sinon une salve de fusions annulees ajouterait des refus
+        # en rafale.
+        for sha in strict_skipped:
+            check = _scripts_tests_check(runner, gh_env, sha)
+            if check is None:
+                skipped.append((sha, "check-absent"))
+                continue
+            verdict = _verdict_de_code_du_commit(runner, gh_env, sha, check, skipped)
+            if verdict is None:
+                continue
+            judged = (sha, check, verdict[0], verdict[1])
+            break
 
     if judged is None:
         raise CannotRunError(
@@ -1851,7 +2771,7 @@ def warm_up_candidates(rows: list) -> list[int]:
 #: review se classe sans appel supplementaire (l'oid de review y figure, mesure
 #: du 2026-09-25 : ``gh pr view --json reviews`` rend ``commit.oid``).
 PR_VIEW_FIELDS = (
-    "number,title,isDraft,body,headRefName,headRefOid,baseRefName,baseRefOid,files,"
+    "number,state,title,isDraft,body,headRefName,headRefOid,baseRefName,baseRefOid,files,"
     "changedFiles,comments,reviews"
 )
 
@@ -1864,6 +2784,10 @@ def fetch_pr_view(runner: Runner, pr: int, gh_env: dict[str, str]) -> dict:
         env=gh_env,
     )
     if res.returncode != 0:
+        if res.returncode == TIMEOUT_RC:
+            # Delai depasse : la PR n'a pas ete LUE. Ce n'est pas une
+            # anomalie -- la PR est saisie, le bilan ne la rougit pas.
+            raise PrTimeout(f"gh pr view {pr} : delai depasse")
         raise UnexpectedError(
             f"gh pr view {pr} rc={res.returncode} : {res.stderr.strip()[:200]}"
         )
@@ -2307,12 +3231,110 @@ def lean_build_attestation_reason(
 def run_nits(runner: Runner, pr: int, gh_env: dict[str, str]) -> int:
     """Etape 4 : organe B.0. Retourne son rc (0 = clear), hors contrat -> arret."""
     res = runner.run([sys.executable, _repo_relative(NITS_PATH), str(pr)], env=gh_env)
+    if res.returncode == TIMEOUT_RC:
+        # L'organe n'a pas repondu : MESURE IMPOSSIBLE, pas un verdict
+        # « bloque ». La PR sera reessayee au passage suivant.
+        return TIMEOUT_RC
     if res.returncode not in NITS_DOCUMENTED_RC:
         raise UnexpectedError(
             f"B.0 PR {pr} rc={res.returncode} hors contrat : "
             f"{(res.stderr or res.stdout).strip()[:200]}"
         )
     return res.returncode
+
+
+#: Les revendications d'ordinal des PRs ouvertes sont une propriete de l'ETAT
+#: des PRs ouvertes, pas de la PR evaluee : les lire par PR candidate repete la
+#: MEME lecture N fois dans la passe (#29987).
+#:
+#: La lecture est COUTEUSE : `twin_open_claims.py --json` interroge l'API des
+#: PRs ouvertes et lit les FICHIERS de chacune d'elles, donc une requete par PR
+#: ouverte. Mesure du 2026-12-02 (ai-01) : **165 s** pour l'etat courant des
+#: PRs ouvertes. Rejouee par PR candidate, la passe payait N x 165 s, alors que
+#: l'echeance de PR (`PR_DEADLINE_S = 1200 s`) et le budget de passe
+#: (`PASS_BUDGET_S = 2700 s`) ne permettent qu'une poignee de lectures --
+#: 7 au plus par PR evaluee, 16 au plus par passe, a la mesure -- : le delai
+#: par sous-processus (`CMD_TIMEOUT_S = 300 s`) les interrompait des que la
+#: lecture depasse 300 s sous charge, et la PR mergeable etait refusee avec le
+#: motif `twin-collision-unreadable:open-claims`
+#: (observe sur #29506 par le coordinateur, c0227).
+#:
+#: Le cache est VALIDE POUR UNE PASSE (il est vide au debut de chaque passe,
+#: voir `reset_open_claims_cache`). Fenetre residuelle : une revendication
+#: ouverte EN COURS DE PASSE n'est pas vue -- c'est la meme fenetre que celle
+#: declaree par l'organe lui-meme (#26464, limite 2), et elle est attrapee apres
+#: coup par l'integrite du registre
+#: (`test_audit_index_unique_and_no_identical_duplicates_per_pair`). Le jugement
+#: par l'arbre de fusion, lui, reste PAR PR et sur un `fetch` frais : une
+#: collision introduite sur `main` pendant la passe reste vue.
+#: La lecture REUSSIE de la passe, en cache. UN attribut de module, pas un
+#: `dict` : la cle est unique (une seule lecture par passe), et un `dict`
+#: invite a lire un cache multi-entrees qui n'existe pas.
+_OPEN_CLAIMS_CACHE: tuple[int, str] | None = None
+
+#: Delai PROPRE de la lecture des revendications d'ordinal, en secondes.
+#:
+#: Mesure du 2026-12-02 (c0227, #29987) : la lecture rend **165 s** sur la
+#: machine de la lane (etat courant des PRs ouvertes), contre un delai commun
+#: de 300 s -- une marge de moins de deux fois, sur une lecture dont la
+#: duree depend du NOMBRE de PRs ouvertes. La lecture a donc SON delai,
+#: borne et nomme : **600 s**.
+#:
+#: Le RAPPORT qu'on a reellement choisi : 600 s = **3,6 x la mesure** (165 s),
+#: et **2 x le delai commun** (300 s). Le choix reste defendable -- la marge
+#: absorbe la croissance du nombre de PRs ouvertes, qui allonge la lecture.
+#: L'analogie avec `COMBINED_TREE_TIMEOUT_S` (900 s pour l'arbre combine,
+#: #29100) ne porte PAS la meme symetrie : la-dou 900 s = 3 x le delai commun,
+#: et sa justification est le double de la mesure haute de l'ETAPE (327 s) --
+#: qui n'est pas la meme mesure que celle de la lecture des revendications.
+#: Comparer les deux constantes par leur seul rapport au delai commun serait
+#: faux : 600 s n'est le double d'aucune des deux mesures citees ici.
+#:
+#: L'echeance de PR (`PR_DEADLINE_S = 1200 s`) peut encore la reduire : le
+#: runner prend `min(delai de l'etape, reste)`. Au chemin nominal (reste
+#: superieur a 600 s), l'echeance ne mord donc pas -- elle ne reduit le delai
+#: de l'etape qu'apres 600 s deja consommees sur la PR. C'est voulu -- une PR
+#: ne doit pas retenir la passe au-dela de son budget -- et c'est pourquoi
+#: l'echec d'une lecture n'est PAS memorise (voir `_read_open_claims`).
+OPEN_CLAIMS_TIMEOUT_S = 600.0
+
+
+def reset_open_claims_cache() -> None:
+    """Ouvre une nouvelle passe : les revendications sont relues."""
+    global _OPEN_CLAIMS_CACHE
+    _OPEN_CLAIMS_CACHE = None
+
+
+def _read_open_claims(runner: Runner) -> tuple[int, str]:
+    """Lit les revendications d'ordinal des PRs ouvertes -- UNE fois par passe.
+
+    Rend ``(rc, stdout)``. Le rc `TIMEOUT_RC` se distingue de l'echec de
+    l'organe : le premier est une mesure impossible (la PR sera reessayee), le
+    second un registre illisible (la PR sera rejugee). Les deux font sauter le
+    merge -- le fail-closed est conserve, seule la cause est nommee.
+
+    Seule une lecture **reussie** est memorisee : un echec (delai depasse,
+    registre casse) est rejoue au candidat suivant, qui a son propre budget.
+    Memoriser un echec condamnerait toute la passe sur une lecture isolee.
+
+    Le delai pose sur le runner est PROPRE a la lecture
+    (`OPEN_CLAIMS_TIMEOUT_S`) et le delai commun est restaure dans le
+    `finally` -- y compris quand `run()` leve.
+    """
+    global _OPEN_CLAIMS_CACHE
+    if _OPEN_CLAIMS_CACHE is not None:
+        return _OPEN_CLAIMS_CACHE
+    _set_cmd_timeout(runner, OPEN_CLAIMS_TIMEOUT_S)
+    try:
+        res = runner.run(
+            [sys.executable, _repo_relative(TWIN_CLAIMS_PATH), "--json"]
+        )
+    finally:
+        _set_cmd_timeout(runner, None)
+    valeur = (res.returncode, res.stdout)
+    if res.returncode == 0:
+        _OPEN_CLAIMS_CACHE = valeur
+    return valeur
 
 
 def twin_collision_reason(
@@ -2358,6 +3380,8 @@ def twin_collision_reason(
          f"pull/{pr}/head"]
     )
     if fetch.returncode != 0:
+        if fetch.returncode == TIMEOUT_RC:
+            return "twin-collision-timeout"
         return "twin-collision-unreadable:fetch"
     # Les PRs OUVERTES : l'ordinal qu'une PR CONCURRENTE revendique deja. Ni
     # le jugement base+tete ni l'arbre de fusion ne le voient -- les deux ne
@@ -2367,10 +3391,15 @@ def twin_collision_reason(
     # gametheory-15-cooperativegames 0044, search-13-limited-discrepancy-search
     # 0013) -- aucune n'etait visible de l'arbre de fusion, puisque aucune des
     # deux PRs n'etait mergee.
-    claims_res = runner.run(
-        [sys.executable, _repo_relative(TWIN_CLAIMS_PATH), "--json"]
-    )
-    if claims_res.returncode != 0:
+    claims_rc, claims_stdout = _read_open_claims(runner)
+    if claims_rc != 0:
+        if claims_rc == TIMEOUT_RC:
+            # L'organe n'a pas repondu dans le delai : MESURE IMPOSSIBLE, pas
+            # un registre illisible. Motif distinct de celui du fetch
+            # (`twin-collision-timeout`) : la PR sera reessayee au passage
+            # suivant, et le motif ne doit pas faire croire a un defaut du
+            # registre (#29987).
+            return "twin-collision-timeout:open-claims"
         # « je n'ai pas pu lire » n'est pas « c'est propre » : skip dur, comme
         # pour le fetch de l'arbre de fusion. La PR sera rejugee.
         return "twin-collision-unreadable:open-claims"
@@ -2378,7 +3407,7 @@ def twin_collision_reason(
         fd, claims_path = tempfile.mkstemp(prefix="twin-claims-",
                                            suffix=".json")
         with os.fdopen(fd, "w", encoding="utf-8") as fh:
-            fh.write(claims_res.stdout)
+            fh.write(claims_stdout)
     except OSError:
         return "twin-collision-unreadable:open-claims"
     try:
@@ -2481,7 +3510,96 @@ def twin_collision_reason(
             "check_twin_index_collisions.py::ordinal_correction_gist."
         )
         return f"twin-collision-on-main:{pair}/{index} -- {gist}"
+    if res.returncode == TIMEOUT_RC:
+        return "twin-collision-timeout"
     return f"twin-collision-unreadable:rc={res.returncode}"
+
+
+def twin_attestation_reason(
+    runner: Runner, pr: int, head: str, files: list[dict]
+) -> str | None:
+    """Etape 5bis.ter : l'attestation jumelle doit decrire l'ARBRE DE FUSION.
+
+    Le squash-merge re-hashe l'arbre : un blob atteste sur la branche peut ne
+    jamais atterrir sur `main`. Le test
+    ``test_audit_shas_exist_in_file_history`` verifie que le sha atteste par la
+    derniere attestation d'une paire est un blob que le carnet a reellement eu
+    dans son historique, sous le path declare -- un sha qui n'atterrit jamais
+    sur `main` le fait rougir.
+
+    La CI de PR ne voit pas cette classe : elle travaille sur
+    ``refs/pull/N/merge``, ou les commits intermediaires restent joignables ;
+    seul l'arbre de fusion revele l'orphelin. D'ou la place de cette porte :
+    elle est la DERNIERE ligne de defense, celle qui evite que `main` ne
+    rougisse (mesure du 2026-11-23 : `test_audit_shas_exist_in_file_history` a
+    gele `main` environ 3 h ; les squashes de #28094 et #27869 ont orpheline
+    des ``csharp_sha``).
+
+    Cout nul pour les PRs qui ne touchent pas le registre twin (filtre
+    prefixe). Pour les autres : un fetch, puis l'organe partage
+    (``check_twin_attestation_squash.py``), qui simule le squash et compare la
+    derniere attestation de chaque paire touchee aux blobs de l'arbre de
+    fusion.
+
+    Fail-closed, sans exception : un timeout, une sortie vide, une lecture
+    impossible ou un conflit de fusion font sauter le merge. « Je n'ai pas pu
+    lire » n'est jamais « c'est propre » -- c'est la regle que 5bis applique
+    deja pour les collisions d'index.
+
+    Codes de l'organe : 0 = conforme, 1 = defaut trouve (MISMATCH, NODESC,
+    CONFLICT), 2 = mesure impossible.
+
+    Le motif porte le geste qui debloque (#28892) : sur un sha atteste qui
+    differe du blob de l'arbre de fusion, l'organe joint un ``remedy`` -- la
+    commande de rebaseline a lancer sur la branche rafraichie -- et il est
+    ajoute au motif tel quel. Sans lui, la lane lit « atteste X / arbre de
+    fusion Y » et n'a pas le geste : #28532 a rougi `main` le 27/11 pour une
+    attestation exacte de sa branche, que `main` avait devancee sur le meme
+    carnet.
+    """
+    touched = any(
+        str((row or {}).get("path") or "").startswith(TWIN_REGISTRY_PREFIX)
+        for row in files
+    )
+    if not touched:
+        return None
+    fetch = runner.run(
+        ["git", "-C", str(REPO_ROOT), "fetch", "--quiet", "origin", "main",
+         f"pull/{pr}/head"]
+    )
+    if fetch.returncode != 0:
+        if fetch.returncode == TIMEOUT_RC:
+            return "twin-attestation-timeout"
+        return "twin-attestation-unreadable:fetch"
+    res = runner.run(
+        [sys.executable, _repo_relative(TWIN_ATTEST_PATH),
+         "--base", "origin/main", "--head", head, "--json"]
+    )
+    if res.returncode == 0:
+        return None
+    if res.returncode == TIMEOUT_RC:
+        return "twin-attestation-timeout"
+    if res.returncode == 2:
+        # Mesure impossible : timeout, erreur git, sortie vide.
+        return "twin-attestation-unreadable:rc=2"
+    # rc = 1 : l'organe a lu et a trouve un defaut. Le motif nomme la paire
+    # et les cotes en cause -- il est journalise tel quel.
+    try:
+        data = json.loads(res.stdout)
+    except (json.JSONDecodeError, ValueError):
+        return "twin-attestation-unreadable:sortie-illisible"
+    if not isinstance(data, dict):
+        return "twin-attestation-unreadable:sortie-illisible"
+    verdict = str(data.get("verdict") or "?").lower()
+    reason = str(data.get("reason") or "").strip()
+    motif = (
+        f"twin-attestation-{verdict}:{reason[:180]}" if reason
+        else f"twin-attestation-{verdict}:defaut-non-nomme"
+    )
+    remedy = str(data.get("remedy") or "").strip()
+    if remedy:
+        return f"{motif} -- {remedy}"
+    return motif
 
 
 def slot_reservation_reason(
@@ -2531,6 +3649,8 @@ def slot_reservation_reason(
          f"pull/{pr}/head"]
     )
     if fetch.returncode != 0:
+        if fetch.returncode == TIMEOUT_RC:
+            return "slot-collision-timeout"
         return "slot-collision-unreadable:fetch"
     # Mode en ligne : sans `--offline`, l'organe lit `gh pr list --json files`
     # pour la source `open_prs`. La voie rapide ne dispose pas de `gh`, ce
@@ -2576,6 +3696,8 @@ def slot_reservation_reason(
             f"slot-collision-on-merge:{first_state}:{first_target} -- "
             f"renumeroter ou retirer la PR concurrente (voir {SLOT_PATH.name})"
         )
+    if res.returncode == TIMEOUT_RC:
+        return "slot-collision-timeout"
     if res.returncode == 2:
         return "slot-collision-unreadable"
     return f"slot-collision-unreadable:rc={res.returncode}"
@@ -2621,24 +3743,180 @@ def find_stacked_parents(body: str | None) -> list[int]:
     return list(seen)
 
 
-def combined_tree_reason(
+@dataclass
+class CombinedPassContext:
+    """Contexte de passe pour l'etape 5quinquies (22/11).
+
+    Une passe evalue jusqu'a une centaine de candidats, et l'etape jouait un
+    worktree NEUF a chaque fois -- ``worktree add`` puis ``worktree remove``,
+    38 s + 9 s par candidat (mesure du coordinateur sur l'arbre de main).
+    Ce contexte donne a la passe UN worktree, reutilise par
+    ``checkout --detach`` : l'organe n'y fait plus qu'un changement de tete
+    entre deux candidats.
+
+    Le worktree est nomme par le PID de la passe : deux passes concurrentes
+    ne se partagent donc jamais le meme dossier. Un partage ferait jouer les
+    tests d'un candidat sur l'arbre d'un AUTRE -- un verdict faux.
+
+    La BASE, elle, reste resolue par l'organe a chaque candidat : elle doit
+    etre COURANTE, sinon l'organe rate le conflit entre deux PRs fusionnees
+    contre le meme ``main@T`` (fenetre residuelle de #24828). Mesure du
+    22/11 : le ``main`` n'ajoute que ~0,4 s au fetch (18,9 s avec, 18,5 s
+    pour la seule tete) -- le cout du fetch est l'aller-retour reseau, pas
+    la ref. Un ``main`` par passe n'economiserait que 2 % du fetch et
+    acheterait une base perimee.
+    """
+    worktree: Path
+    #: Vrai des que l'organe a ete invoque au moins une fois dans la passe.
+    #: Le worktree n'existe alors que si l'organe l'a pose : une passe qui
+    #: n'a evalue AUCUN candidat (porte STACK refuse, rollback operateur)
+    #: n'a rien a retirer, et ne lance donc rien du tout.
+    used: bool = False
+
+    def cleanup(self, runner: Runner, gh_env: dict[str, str]) -> None:
+        """Retire le worktree de la passe.
+
+        Le retrait est fait par l'ORGANE (``--cleanup``), pas par un ``git``
+        lance ici : l'organe sait deja poser et retirer ce worktree, et la
+        passe ne doit pas payer un aller-retour reseau pour le faire.
+
+        Rien n'est lance si l'organe n'a jamais ete invoque : une passe sans
+        evaluation ne laisse pas de worktree, et une passe qui n'a rien
+        demande au disque ne demande rien au disque en sortant.
+        """
+        if not self.used:
+            return
+        rm = runner.run(
+            [sys.executable, _repo_relative(COMBINED_PATH), "--cleanup",
+             "--worktree", _repo_relative(self.worktree)],
+            env=gh_env,
+        )
+        if rm.returncode != 0:
+            # Un worktree que git refuse de retirer est RAPPORTE, pas detruit.
+            print(f"worktree de passe non retire : {self.worktree}",
+                  file=sys.stderr)
+
+
+#: Contexte de passe courant (module-level : la chaine d'appels de l'etape
+#: 5quinquies est profonde, on ne la remplit pas de parametres).
+COMBINED_CTX: CombinedPassContext | None = None
+
+
+def purger_worktrees_passe_orphelins(
+    runner: Runner, gh_env: dict[str, str]
+) -> None:
+    """Retire les residus de passes dont le PID est mesure mort.
+
+    PID insondable = vivant par prudence. Un worktree refuse par Git reste
+    en place et est nomme au journal ; cette purge ne force jamais le retrait.
+    """
+    racine = REPO_ROOT / ".tmp"
+    if not racine.is_dir():
+        return
+    for candidat in sorted(racine.glob("premerge-passe-*")):
+        suffixe = candidat.name.removeprefix("premerge-passe-")
+        if not suffixe.isdecimal() or candidat == racine / f"premerge-passe-{os.getpid()}":
+            continue
+        pid = int(suffixe)
+        vivant, _ = session_hygiene.pid_etat(pid)
+        if vivant:
+            continue
+        res = runner.run(
+            ["git", "-C", str(REPO_ROOT), "worktree", "remove",
+             _repo_relative(candidat)],
+            env=gh_env,
+        )
+        if res.returncode == 0:
+            print(f"premerge-passe worktree orphelin retire : {candidat.name}")
+            continue
+        # Git a refuse : soit le worktree est sale (arbre non vide), soit le
+        # dossier n'est PLUS dans le registre (worktree retire a la main, le
+        # dossier vide qui reste). Dans ce dernier cas, le dossier vide part
+        # seul -- mais seulement apres l'echec du retrait par l'organe.
+        if candidat.is_dir() and not any(candidat.iterdir()):
+            try:
+                candidat.rmdir()
+            except OSError as exc:
+                print(f"premerge-passe residu vide non retire : {candidat.name} ({exc})")
+                continue
+            print(f"premerge-passe residu vide retire : {candidat.name}")
+            continue
+        detail = (res.stderr or res.stdout or "git worktree remove refuse").strip()
+        print(f"premerge-passe worktree orphelin refuse : {candidat.name} -- {detail}")
+
+
+def combined_pass_context() -> CombinedPassContext | None:
+    """Prepare le contexte de passe ; ``None`` si l'etape est indisponible.
+
+    ``None`` n'est pas un echec : l'organe retombe alors sur son comportement
+    d'avant (un worktree par candidat).
+    """
+    if os.environ.get(COMBINED_DISABLE_ENV, "1").strip() == "0":
+        return None
+    worktree = REPO_ROOT / ".tmp" / f"premerge-passe-{os.getpid()}"
+    return CombinedPassContext(worktree=worktree)
+
+
+def _one_line(text: str, limit: int = 600) -> str:
+    """Aplatit une queue de sortie en UNE ligne bornee (#28147).
+
+    Le motif journalise doit rester lisible en une ligne : les retours a la
+    ligne sont remplaces par un espace, les blancs sont reduits, et la queue
+    est tronquee par la fin au-dela de ``limit``.
+    """
+    flat = " ".join((text or "").split())
+    if not flat:
+        return ""
+    if len(flat) <= limit:
+        return flat
+    return flat[: limit - 3] + "..."
+
+
+def _combined_tree(
     runner: Runner, pr: int, head: str, gh_env: dict[str, str]
-) -> str | None:
+) -> tuple[str | None, str | None]:
     """Etape 5quinquies : les tests d'integrite passent-ils sur ``main`` + tete ?
 
-    ``None`` si l'organe rend GREEN (exit 0). Sinon un motif de skip :
+    ``(None, None)`` si l'organe rend GREEN (exit 0). Sinon un motif de skip
+    et la RAISON du rouge :
     ``combined-tree-red:<premier test rouge>``, ``combined-tree-conflict``, ou
     ``combined-tree-unreadable:<etape>`` -- « je n'ai pas pu jouer les
     tests » n'est pas « ils passent ». ``MERGE_READY_COMBINED_CHECK=0``
     retire l'etape (rollback operateur, jamais un reglage de lane).
+
+    Le motif porte la QUEUE de sortie pytest aplatie en une ligne (#28147) ;
+    la RAISON est rendue A PART : la section FAILURES de pytest. Le journal
+    portait `FAILED <id>`, ce qui dit QUOI a rougi mais pas POURQUOI -- et
+    force le lecteur a DEVINER pourquoi une PR approuvee a ete sautee
+    (22/11 : deux PRs approuvees sautees sur `test_guard_gauntlet`, aucune
+    ne touchant le gauntlet).
+
+    L'etape a son PROPRE delai (`COMBINED_TREE_TIMEOUT_S`, 900 s) : le
+    delai commun de 300 s produisait `combined-tree-timeout` sur des PRs
+    approuvees dont l'arbre combine rend GREEN en 246-327 s (#29100). Le
+    fail-closed est intact -- un delai depasse reste
+    `combined-tree-timeout`, et rien n'est fusionne.
     """
     if os.environ.get(COMBINED_DISABLE_ENV, "1").strip() == "0":
-        return None
-    res = runner.run(
-        [sys.executable, _repo_relative(COMBINED_PATH), "--pr", str(pr), "--head", head,
-         "--json"],
-        env=gh_env,
-    )
+        return None, None
+    argv = [sys.executable, _repo_relative(COMBINED_PATH), "--pr", str(pr),
+            "--head", head, "--json"]
+    ctx = COMBINED_CTX
+    if ctx is not None:
+        argv += ["--worktree", _repo_relative(ctx.worktree),
+                 "--reuse-worktree"]
+        ctx.used = True
+    # Delai PROPRE de l'etape (#29100) : l'arbre combine est le seul
+    # sous-processus dont la duree reelle est mesuree (246-327 s sous
+    # charge des 27 runners) -- le delai commun de 300 s le coupait au
+    # milieu et transformait une mesure reussie en MESURE IMPOSSIBLE.
+    # Le delai est repose a `None` juste apres : les sous-processus
+    # suivants de la meme PR gardent le delai commun.
+    _set_cmd_timeout(runner, _combined_timeout_s())
+    try:
+        res = runner.run(argv, env=gh_env)
+    finally:
+        _set_cmd_timeout(runner, None)
     payload: dict = {}
     lines = (res.stdout or "").strip().splitlines()
     if lines:
@@ -2648,15 +3926,41 @@ def combined_tree_reason(
                 payload = parsed
         except ValueError:
             payload = {}
+    detail = payload.get("failure_detail") or None
     verdict = payload.get("verdict")
     if res.returncode == 0 and verdict == "GREEN":
-        return None
+        return None, None
     if res.returncode == 1 and verdict == "CONFLICT":
-        return "combined-tree-conflict"
+        return "combined-tree-conflict", detail
     if res.returncode == 1 and verdict == "RED":
         failed = payload.get("failed") or []
-        return f"combined-tree-red:{failed[0] if failed else 'unnamed'}"
-    return f"combined-tree-unreadable:{payload.get('reason') or 'rc-' + str(res.returncode)}"
+        reason = f"combined-tree-red:{failed[0] if failed else 'unnamed'}"
+        tail = _one_line(payload.get("output_tail") or "")
+        if tail:
+            reason = f"{reason} | pytest-tail: {tail}"
+        return reason, detail
+    if res.returncode == TIMEOUT_RC:
+        # Delai depasse : MESURE IMPOSSIBLE, pas un arbre de fusion rouge.
+        return "combined-tree-timeout", detail
+    unreadable = (f"combined-tree-unreadable:"
+                  f"{payload.get('reason') or 'rc-' + str(res.returncode)}")
+    tail = _one_line(payload.get("output_tail") or "")
+    if tail:
+        unreadable = f"{unreadable} | pytest-tail: {tail}"
+    return unreadable, detail
+
+
+def combined_tree_reason(
+    runner: Runner, pr: int, head: str, gh_env: dict[str, str]
+) -> str | None:
+    """Le MOTIF de l'etape 5quinquies, seul : ``None`` si l'organe rend GREEN.
+
+    L'API publique reste celle d'avant : UN motif, en une ligne. La raison
+    du rouge (section FAILURES de pytest) est rendue par `_combined_tree`,
+    qui la rend A PART -- elle ne pollue pas le motif journalise.
+    """
+    reason, _detail = _combined_tree(runner, pr, head, gh_env)
+    return reason
 
 
 def stacked_parent_state(
@@ -2758,6 +4062,11 @@ def mergeable_state_and_head(
             ["gh", "api", f"repos/{REPO}/pulls/{pr}"], env=gh_env
         )
         if res.returncode != 0:
+            if res.returncode == TIMEOUT_RC:
+                # Delai depasse : etat de mergeabilite INCONNU. « timeout »
+                # n'est ni « clean » ni un etat pending : la PR est saisie
+                # (`mergeable-state:timeout`), jamais rougie.
+                return "timeout", ""
             raise UnexpectedError(
                 f"gh api pulls/{pr} rc={res.returncode} : {res.stderr.strip()[:200]}"
             )
@@ -3039,6 +4348,145 @@ def merge_pr(runner: Runner, pr: int, head: str, gh_env: dict[str, str]) -> None
 _STACK_PARTNER_RE = re.compile(r"OPEN #(\d+)")
 
 
+# --- index de pile : le seul travail EN PROCESSUS, attendu sous budget (#28428) ---
+#
+# La porte STACK (etape 3) est la seule etape couteuse qui ne passe PAS par
+# le runner : ``gate.default_stack_index()`` construit l'index DANS le
+# processus (enumeration des PR ouvertes, fetch de leurs tetes, lectures git
+# par PR). Appellee en direct, elle ne recevait pas le budget de la PR, et
+# une construction lente retenait la passe sans borne (review du 26/11 sur
+# la tete 4bd21455d5a1).
+#
+# Trois regles, chacune avec son temoin dans
+# ``scripts/tests/test_merge_ready_timeout_bound.py`` :
+#
+# - UN SEUL fil construit (mono-vol). Une construction en cours n'est jamais
+#   relancee : les PRs qui arrivent attendent la meme ;
+# - UNE echeance par construction : le budget de la PR qui la declenche, pris
+#   a son lancement (``PR_DEADLINE_S`` si son runner n'en porte pas). Une PR
+#   n'attend donc jamais plus que son propre budget, et la construction ne
+#   retient jamais une passe plus longtemps qu'UN budget -- l'echeance passee,
+#   les PRs suivantes sont saisies sans attendre ;
+# - delai expire : la PR est SAISIE (``stack-timeout``), sa ligne porte la
+#   porte ``unmeasured`` et l'incident, et RIEN n'est fusionne sur un etat
+#   inconnu. La construction continue en fil arriere : quand elle finit, les
+#   PRs suivantes servent son resultat, sans attendre.
+#
+# L'etat est celui de CE module, jamais l'indicateur ``built`` du module du
+# gate : dans un meme processus, un autre appelant peut l'avoir laisse a
+# Vrai sans qu'aucune construction bornee ait eu lieu ici.
+_PILE_VERROU = threading.Lock()
+_PILE_CONSTRUCTION: dict[str, Any] = {
+    "evenement": None, "resultat": None, "echeance": None, "budget": None,
+}
+
+
+def _reste_avant_echeance(runner: Runner) -> float | None:
+    """Budget restant de la PR (s), ou ``None`` si le runner n'en porte pas.
+
+    L'echeance est portee par le runner de production (``_remaining_s``) ;
+    les runners scriptes ne l'ont pas. Une echeance deja passee rend 0.
+    """
+    reste = getattr(runner, "_remaining_s", None)
+    if not callable(reste):
+        return None
+    valeur = reste()
+    return None if valeur is None else max(float(valeur), 0.0)
+
+
+def _attendre_la_pile(evenement: threading.Event, reste_s: float) -> bool:
+    """Attend la fin de la construction AU PLUS `reste_s` secondes.
+
+    Rend True quand la construction est finie. Echeance deja passee : rien
+    n'est attendu, l'etat est seulement lu.
+    """
+    if reste_s <= 0:
+        return evenement.is_set()
+    return evenement.wait(reste_s)
+
+
+def _construire_pile(
+    construire: Any, gate: Any, evenement: threading.Event,
+    resultat: dict[str, Any],
+) -> None:
+    """Corps du fil : l'index (ou l'erreur) de la construction va au dict.
+
+    Toute exception est gardee pour la PR qui attendait -- un ``SystemExit``
+    du gate aussi, qui terminait l'organe en appel direct.
+    """
+    try:
+        resultat["index"] = construire()
+        cache = getattr(gate, "_STACK_INDEX_CACHE", None)
+        resultat["incidents"] = [
+            str(item) for item in ((cache or {}).get("incidents") or [])
+        ]
+    except BaseException as exc:  # noqa: BLE001 -- remontee a la PR qui attendait
+        resultat["erreur"] = exc
+    finally:
+        evenement.set()
+
+
+def _index_pile(
+    gate: Any, budget_pr_s: float | None,
+) -> tuple[dict | None, list[str], bool]:
+    """L'index de pile, attendu sous budget.
+
+    Rend ``(index, incidents, delai_expire)``. ``budget_pr_s`` est le
+    budget restant de la PR qui demande l'index (``None`` : sans echeance) ;
+    c'est lui que recoit la construction quand cette PR la declenche. Une PR
+    qui arrive pendant qu'elle tourne attend au plus ce qui reste de cette
+    echeance, et jamais plus que son propre budget.
+
+    Delai expire : ``(None, incidents, True)`` -- l'appelant saisit la PR,
+    il ne fusionne pas sur un etat inconnu. Une erreur de la construction
+    remonte a l'appelant, comme l'appel direct d'avant, et la construction
+    est retentee a la demande suivante.
+    """
+    with _PILE_VERROU:
+        evenement = _PILE_CONSTRUCTION["evenement"]
+        resultat = _PILE_CONSTRUCTION["resultat"]
+        aboutie = (
+            evenement is not None and evenement.is_set()
+            and resultat is not None and "index" in resultat
+        )
+        if not aboutie and (evenement is None or evenement.is_set()):
+            # Aucune construction de ce module n'a abouti, et aucune ne
+            # tourne (celle qui a echoue est retentee) : on en lance une,
+            # sous le budget de la PR qui la declenche.
+            budget = PR_DEADLINE_S if budget_pr_s is None else max(budget_pr_s, 0.0)
+            evenement = threading.Event()
+            resultat = {}
+            _PILE_CONSTRUCTION.update(
+                evenement=evenement, resultat=resultat,
+                echeance=time.monotonic() + budget, budget=budget,
+            )
+            # La fonction est resolue ICI, pas dans le fil : le fil ne doit
+            # jamais appeler autre chose que ce que l'appelant a vu.
+            threading.Thread(
+                target=_construire_pile,
+                args=(gate.default_stack_index, gate, evenement, resultat),
+                daemon=True, name="merge-ready-index-pile",
+            ).start()
+        echeance = _PILE_CONSTRUCTION["echeance"]
+        budget = _PILE_CONSTRUCTION["budget"]
+    if aboutie:
+        # Reutiliser le resultat du fil : rappeler le gate ici contournerait
+        # la borne si son cache avait ete invalide entre les deux appels.
+        return resultat.get("index"), list(resultat.get("incidents") or []), False
+    attente = max(echeance - time.monotonic(), 0.0)
+    if budget_pr_s is not None:
+        attente = min(attente, budget_pr_s)
+    if not _attendre_la_pile(evenement, attente):
+        return None, [
+            "construction de l'index pile : delai depasse (budget de "
+            + (f"{budget:.0f}" if budget >= 10 else f"{budget:.3g}")
+            + " s) -- porte STACK non mesuree, PR saisie"
+        ], True
+    if "erreur" in resultat:
+        raise resultat["erreur"]
+    return resultat.get("index"), list(resultat.get("incidents") or []), False
+
+
 def evaluate_pr(
     view: dict,
     pr: int,
@@ -3051,8 +4499,10 @@ def evaluate_pr(
     Les controles bon marche (brouillon, perimetre, tag) passent AVANT la
     porte STACK -- la premiere etape couteuse, dont l'index de pile est
     construit une fois par run puis cache par le module du gate ; la porte
-    avant les organes ; le REST en dernier, juste avant le merge, pour
-    minimiser la fenetre de course.
+    avant les organes. La PRE-lecture REST passe entre les deux : elle ne
+    coute qu'une requete et elle ecarte une PR bloquee avant que les organes
+    ne payent leurs ~150 s (#26799) ; la LECTURE REST finale reste en
+    dernier, juste avant le merge, pour minimiser la fenetre de course.
 
     La disposition de review (point 1 de #17672) est classee pour TOUTE PR
     evaluee, skip compris, et reportee a la tete que la ligne declare : la
@@ -3064,10 +4514,20 @@ def evaluate_pr(
     disposition = review_disposition(view, view_head)
 
     def skip(reason: str, stack: str | None = None,
-             stack_incidents: tuple[str, ...] | None = None) -> PRVerdict:
+             stack_incidents: tuple[str, ...] | None = None,
+             detail: str | None = None) -> PRVerdict:
         return PRVerdict(pr, view_head, "skipped", reason, False, disposition,
-                         stack, stack_incidents)
+                         stack, stack_incidents, detail)
 
+    # 0. PR deja fermee ou fusionnee (#28887) : la liste des candidates est
+    # figee au debut de la passe, et une PR fusionnee entre-temps garde
+    # `mergeable_state: unknown` pour toujours -- l'evaluer coutait ~134 s
+    # de sondage par PR avant le skip, et le budget de passe s'y epuisait.
+    # Une vue sans champ `state` (anciens tests, lecture partielle) reste
+    # evaluee comme avant.
+    etat_pr = str(view.get("state") or "").upper()
+    if etat_pr and etat_pr != "OPEN":
+        return skip(f"not-open:{etat_pr.lower()}")
     # 1. prefiltre bon marche.
     if view.get("isDraft"):
         return skip("draft")
@@ -3134,16 +4594,21 @@ def evaluate_pr(
     # sommets de pile perimes. Fail-open sur index illisible, meme
     # convention que le gate (UNKNOWN != rouge forge) : l'etat se
     # journalise, il ne fabrique aucun refus.
+    #
+    # La construction elle-meme est attendue SOUS BUDGET (``_index_pile``) :
+    # c'est du travail en processus, que le runner ne borne pas. Un delai
+    # expire fait exception au fail-open -- comme tout delai de cet organe,
+    # la PR est SAISIE, jamais fusionnee sur un etat inconnu.
     stack_state: str | None
     stack_inc: tuple[str, ...] | None
-    index = gate.default_stack_index()
+    index, incidents_pile, delai_expire = _index_pile(
+        gate, _reste_avant_echeance(runner),
+    )
+    if delai_expire:
+        return skip("stack-timeout", "unmeasured", (incidents_pile[0],))
     if index is None:
         stack_state = "unmeasured"
-        # Acces direct au cache du module : c'est lui qui porte les incidents
-        # de la mesure qui vient d'echouer (aucun accesseur public ne les
-        # expose).
-        incidents = gate._STACK_INDEX_CACHE.get("incidents") or []
-        stack_inc = tuple(str(item) for item in incidents) or None
+        stack_inc = tuple(str(item) for item in incidents_pile) or None
     else:
         stack_state = "measured"
         stack_inc = None
@@ -3155,11 +4620,41 @@ def evaluate_pr(
             match = _STACK_PARTNER_RE.search(reasons[0])
             partner = match.group(1) if match else "?"
             return skip(f"stack-top:{partner}", "measured")
+    # 3bis. Prelecture REST bon marche : ne pas payer les etapes couteuses
+    # (B.0, collisions d'index twin et de slot) pour une PR que l'etape 6
+    # refuserait. Elle est placee AVANT l'etape 4 (#26799) : la lecture
+    # REST ne coute qu'une requete, alors que les etapes suivantes coutent
+    # ~150 s par PR -- mesure sur trois PRs bloquees (#28166, #28168,
+    # #28171) : 90 s + 52 s + 8 s avant d'apprendre, en 0,8 s, que la PR
+    # est bloquee. L'etape 6 reste la garde finale contre une evolution de
+    # l'etat ou de la tete pendant ces tests.
+    pre_state, pre_live_head = mergeable_state_and_head(
+        runner, pr, gh_env, retries=retries
+    )
+    if pre_state not in ("clean", "unstable"):
+        # Etat « en cours de calcul » : la PR n'est pas refusee, elle est
+        # PARQUEE (motif repris dans PENDING_MERGEABLE_REASONS) et rejouee en
+        # fin de passe, quand le calcul sera termine (#26799).
+        return skip(f"mergeable-state:{pre_state or 'absent'}",
+                    stack_state, stack_inc)
+    if pre_live_head != view_head:
+        return skip("head-moved", stack_state, stack_inc)
     # 4. organe B.0 (re-verification reelle).
-    if run_nits(runner, pr, gh_env) != 0:
+    nits_rc = run_nits(runner, pr, gh_env)
+    if nits_rc == TIMEOUT_RC:
+        # Delai depasse : la PR est SAISIE (`b0-timeout`), jamais rougie.
+        return skip("b0-timeout", stack_state, stack_inc)
+    if nits_rc != 0:
         return skip("b0-organ-blocked", stack_state, stack_inc)
     # 5bis. collision d'index twin contre le main du moment.
     reason = twin_collision_reason(runner, pr, view_head, view.get("files") or [])
+    if reason is not None:
+        return skip(reason, stack_state, stack_inc)
+    # 5bis.ter. attestation jumelle decrivant l'arbre de fusion (#28202) :
+    # le squash-merge re-hashe l'arbre, un blob atteste sur la branche peut
+    # ne jamais atterrir sur `main` -- et la CI de PR ne le voit pas (elle
+    # travaille sur `refs/pull/N/merge`). Fail-closed comme 5bis.
+    reason = twin_attestation_reason(runner, pr, view_head, view.get("files") or [])
     if reason is not None:
         return skip(reason, stack_state, stack_inc)
     # 5bis.bis. collision de slot contre la base ET les PRs ouvertes (#20774).
@@ -3208,26 +4703,12 @@ def evaluate_pr(
         if pstate != "MERGED":
             return skip(f"stacked-on-main:{parent}:{pstate}",
                         stack_state, stack_inc)
-    # Prelecture REST bon marche : ne pas payer les tests d'arbre fusionne
-    # pour une PR que l'etape 6 refuserait. L'etape 6 reste la garde finale
-    # contre une evolution de l'etat ou de la tete pendant ces tests.
-    pre_state, pre_live_head = mergeable_state_and_head(
-        runner, pr, gh_env, retries=retries
-    )
-    if pre_state not in ("clean", "unstable"):
-        # Etat « en cours de calcul » : la PR n'est pas refusee, elle est
-        # PARQUEE (motif repris dans PENDING_MERGEABLE_REASONS) et rejouee en
-        # fin de passe, quand le calcul sera termine (#26799).
-        return skip(f"mergeable-state:{pre_state or 'absent'}",
-                    stack_state, stack_inc)
-    if pre_live_head != view_head:
-        return skip("head-moved", stack_state, stack_inc)
     # 5quinquies. tests d'integrite sur l'arbre fusionne main + tete. Place
     # apres tous les autres controles bon marche (il coute ~1 min) et avant le
     # REST final, qui reste le dernier pour garder la fenetre de course courte.
-    reason = combined_tree_reason(runner, pr, view_head, gh_env)
+    reason, detail = _combined_tree(runner, pr, view_head, gh_env)
     if reason is not None:
-        return skip(reason, stack_state, stack_inc)
+        return skip(reason, stack_state, stack_inc, detail)
     # 6. REST : mergeable + tete.
     state, live_head = mergeable_state_and_head(
         runner, pr, gh_env, retries=retries
@@ -3319,6 +4800,8 @@ def emit_output(
     exit_code: int,
     warmup: dict | None = None,
     not_evaluated: list[PRVerdict] | None = None,
+    timeouts: dict | None = None,
+    priority: dict | None = None,
 ) -> None:
     """Resume humain sur stdout, ou payload machine unique en --json."""
     if args.json:
@@ -3337,12 +4820,21 @@ def emit_output(
         }
         if warmup:
             payload["warmup"] = warmup
+        if timeouts:
+            payload["timeouts"] = timeouts
+        if priority is not None:
+            payload["priority"] = _priorite_resume(priority)
         print(json.dumps(payload, ensure_ascii=False))
         return
     mode = "APPLY" if args.apply else "DRY-RUN"
     print(f"== merge_ready ({mode}, max {args.max}) ==")
     for verdict in results:
         print(_describe(verdict))
+        # La raison du rouge, quand elle est mesurable : sans elle, le
+        # lecteur doit DEVINER pourquoi une PR approuvee a ete sautee (22/11).
+        if verdict.detail:
+            for ligne in verdict.detail.splitlines():
+                print(f"  | {ligne}")
     merged = sum(1 for v in results if v.merged)
     would = sum(1 for v in results if v.verdict == "would-merge")
     skipped = sum(1 for v in results if v.verdict == "skipped")
@@ -3366,6 +4858,23 @@ def emit_output(
             else ""
         )
     )
+    if priority is not None:
+        # L'ordre de service se lit dans le bilan (#28009) : une priorite non
+        # mesuree se dit -- elle ne se lit pas « aucune PR approuvee ».
+        resume = _priorite_resume(priority)
+        if resume["read"] == "measured":
+            incompletes = len(resume["truncated"])
+            print(
+                f"priorite : {len(resume['approved'])} PR(s) approuvee(s) a la tete "
+                f"exacte servie(s) en premier -- lecture groupee de "
+                f"{resume['read_prs']} PR(s) en {resume['pages']} page(s)"
+                + (f", {incompletes} lecture(s) incomplete(s)" if incompletes else "")
+            )
+        else:
+            print(
+                "priorite : NON MESUREE (%s) -- ordre du curseur seul"
+                % (resume["reason"] or "motif absent")
+            )
     if stopped_reason:
         print(f"arret : {stopped_reason}")
     if not_evaluated:
@@ -3390,6 +4899,24 @@ def emit_output(
                 int(warmup.get("reads") or 0),
                 int(warmup.get("candidates") or 0),
                 int(warmup.get("pool") or 0),
+            )
+        )
+    if timeouts:
+        # Le temps perdu en timeouts est nomme : c'est lui qui affame une
+        # passe (28/11).
+        print(
+            "timeouts : %s s cumule(s) sur un plafond de %s s%s"
+            % (
+                timeouts.get("cumul_s"),
+                timeouts.get("plafond_s"),
+                " -- MODE DEGRADE (echeance max %s s, plancher %s s, %s evaluations visees)"
+                % (
+                    timeouts.get("echeance_degradee_s"),
+                    timeouts.get("plancher_evaluation_s"),
+                    timeouts.get("evaluations_par_passe"),
+                )
+                if timeouts.get("degrade")
+                else "",
             )
         )
 
@@ -3450,7 +4977,25 @@ def merge_verdict(
 def run(argv: list[str] | None = None, runner: Runner | None = None) -> int:
     """Point d'entree testable : parse les arguments, execute un run complet."""
     args = _parse_args(argv)
+    # Delai de l'etape arbre combine : la surcharge operationnelle, le cas
+    # echeant, sinon le delai nomme. Global de passage, remis a zero a la
+    # fin de la passe -- une passe suivante ne doit pas heriter du reglage
+    # d'une autre.
+    global _COMBINED_TREE_TIMEOUT_S
+    _COMBINED_TREE_TIMEOUT_S = args.combined_tree_timeout_s
+    # Une passe nouvelle ne reutilise pas le resultat d'une passe precedente.
+    # Un fil encore actif reste partage pour eviter deux constructions en vol.
+    with _PILE_VERROU:
+        evenement = _PILE_CONSTRUCTION["evenement"]
+        if evenement is not None and evenement.is_set():
+            _PILE_CONSTRUCTION.update(
+                evenement=None, resultat=None, echeance=None, budget=None,
+            )
     active_runner = runner if runner is not None else SubprocessRunner()
+    # Une passe ne reutilise pas la lecture des revendications d'une passe
+    # precedente : l'etat des PRs ouvertes a pu changer entre les deux
+    # (#29987).
+    reset_open_claims_cache()
     journal_path = (
         args.journal if args.journal is not None else default_journal_path()
     )
@@ -3468,6 +5013,7 @@ def run(argv: list[str] | None = None, runner: Runner | None = None) -> int:
                 f"merge_ready : fichier de retenues {hold_path} illisible -- {exc}",
                 file=sys.stderr,
             )
+            _reinitialiser_delai_etape()
             return 2
         if args.json:
             emit_output(
@@ -3479,6 +5025,7 @@ def run(argv: list[str] | None = None, runner: Runner | None = None) -> int:
                 if removed else
                 "merge_ready : aucune ligne de la sentinelle a retirer"
             )
+        _reinitialiser_delai_etape()
         return 0
     try:
         holds = load_holds(hold_path)
@@ -3487,6 +5034,7 @@ def run(argv: list[str] | None = None, runner: Runner | None = None) -> int:
         holds = load_holds(hold_path)
     except CannotRunError as exc:
         print(f"merge_ready : impossible de demarrer -- {exc}", file=sys.stderr)
+        _reinitialiser_delai_etape()
         return 2
     gh_env = {**os.environ, "GH_TOKEN": token}
 
@@ -3504,6 +5052,7 @@ def run(argv: list[str] | None = None, runner: Runner | None = None) -> int:
         # Echec avant la boucle : aucune PR evaluee, rien a journeler.
         print(f"merge_ready : ARRET sur erreur inattendue -- {exc}", file=sys.stderr)
         emit_output(args, results, f"unexpected-error:{exc}", 1)
+        _reinitialiser_delai_etape()
         return 1
 
     # Curseur de reprise (revue du 22/11) : la passe continue apres la
@@ -3512,6 +5061,29 @@ def run(argv: list[str] | None = None, runner: Runner | None = None) -> int:
     # MEME endroit -- les PRs du haut ne sont jamais vues (file affamee).
     curseur = read_pass_cursor(journal_path)
     prs = _ordonner_apres_curseur(prs, curseur)
+
+    # Priorite de service (#28009, ordre du coordinateur) : les PRs approuvees
+    # a la tete exacte passent EN PREMIER, chacune des deux groupes gardant
+    # l'ordre du curseur. Renseignement d'ordre seulement : la lecture ne
+    # change ni une garde ni un verdict, et une lecture non mesuree laisse
+    # l'ordre du curseur seul.
+    priorite = lire_priorite(active_runner, gh_env)
+    approuvees = set(priorite.get("approuvees") or ())
+    if approuvees:
+        prs = _ordonner_par_priorite(prs, approuvees & set(prs))
+
+    # Remise en fin d'ordre des PRs dont l'evaluation a expire (#28973).
+    #
+    # Elle s'applique APRÈS la priorite, jamais avant : une PR qui a expire
+    # est le plus souvent une PR APPROUVEE, donc le tri par priorite la
+    # renverrait en tete et annulerait le report.
+    #
+    # La memoire est courte et lue dans le journal (dernieres lignes) : une
+    # PR qui ABOUTIT ne porte plus de ligne de timeout, elle sort donc de la
+    # memoire toute seule -- le report est passager, jamais une sanction.
+    differees = read_pass_deferred(journal_path)
+    if differees:
+        prs = _ordonner_avec_differees(prs, differees)
 
     merged_count = 0
     #: Derniere PR **EVALUEE** de cette passe : c'est le curseur que la
@@ -3536,16 +5108,85 @@ def run(argv: list[str] | None = None, runner: Runner | None = None) -> int:
     # (revue du 16/11).
     warmup_reads = warm_up_mergeability(active_runner, gh_env, warm_candidates)
 
-    def _budget_depasse() -> bool:
+    # --- contexte de l'etape 5quinquies (22/11) --------------------------------
+    #
+    # UN worktree pour toute la passe : l'etape jouait un `worktree add` +
+    # un `worktree remove` par candidat (38 s + 9 s, mesure du coordinateur).
+    # L'organe y fait un `checkout --detach` d'un candidat a l'autre. Le
+    # contexte echoue sans rien casse : `combined_pass_context` rend `None`
+    # et l'etape retombe sur son comportement d'avant.
+    global COMBINED_CTX
+    # Au DEBUT de la passe, avant de poser son propre worktree : les residus
+    # de passes tuees (PID mesure mort) sont retires. Un worktree de PID
+    # VIVANT n'est jamais touche (deux passes concurrentes) ; un refus de git
+    # est RAPPORTE, jamais force.
+    purger_worktrees_passe_orphelins(active_runner, gh_env)
+    COMBINED_CTX = combined_pass_context()
+
+    def _budget_depasse(maintenant: float | None = None) -> bool:
         if args.pass_budget_s <= 0:
             return False
-        return (_clock() - pass_started) >= args.pass_budget_s
+        if maintenant is None:
+            maintenant = _clock()
+        return (maintenant - pass_started) >= args.pass_budget_s
+
+    #: Chaque PR comptabilise son cout cumule de commandes expirees. Quand
+    #: le total atteint le budget timeout, les evaluations suivantes recoivent
+    #: une echeance courte.
+    temps_timeout_cumule = 0.0
+    mode_degrade = False
+    temps_timeout_par_pr: dict[int, float] = {}
+    #: Echeance d'evaluation d'une PR en mode degrade.
+    #:
+    #: Elle est tiree de la MESURE (`PR_EVALUATION_FLOOR_S` = p75 des durees
+    #: d'evaluation qui aboutissent), bornee par le budget de passe pour que
+    #: la passe tienne dans son budget, et par `--pr-deadline-degraded-s`
+    #: (que l'exploitant peut abaisser pour borner le cout d'une passe).
+    #:
+    #: Le nombre d'evaluations vise par passe **decoule** de cette echeance :
+    #: une echeance plus longue, c'est moins d'evaluations par passe. C'est
+    #: la contrepartie mesuree du defaut (dispatch c0259) -- avant, 20 s
+    #: donnaient 20 evaluations qui ABOUTIRAIENT toutes a expirer.
+    evaluations_par_passe = max(
+        1, int(args.pass_budget_s // PR_EVALUATION_FLOOR_S)
+    )
+    evaluation_min_s = min(
+        args.pr_deadline_degraded_s,
+        args.pass_budget_s / evaluations_par_passe,
+    )
+    echeance_en_cours = args.pr_deadline_s
+    pr_en_cours: int | None = None
+
+    def _echeance_de_pr() -> float:
+        if not mode_degrade:
+            return args.pr_deadline_s
+        return evaluation_min_s
+
+    def _compter_timeout(pr_num: int, motif: str | None) -> None:
+        nonlocal temps_timeout_cumule, mode_degrade
+        if not _est_un_timeout(motif):
+            return
+        elapsed = getattr(active_runner, "pr_timeout_elapsed_s", 0.0)
+        cout = elapsed or echeance_en_cours
+        precedent = temps_timeout_par_pr.get(pr_num, 0.0)
+        temps_timeout_par_pr[pr_num] = max(precedent, cout)
+        temps_timeout_cumule = sum(temps_timeout_par_pr.values())
+        if hasattr(active_runner, "pr_timeout_elapsed_s"):
+            active_runner.pr_timeout_elapsed_s = 0.0
+        if temps_timeout_cumule >= args.timeout_budget_s:
+            mode_degrade = True
+
+    def _observer_timeout_commande(
+        cmd: list[str], rc: int, timeout_s: float
+    ) -> None:
+        if pr_en_cours is not None and rc == TIMEOUT_RC:
+            _compter_timeout(pr_en_cours, f"timeout:{timeout_s}")
+
+    if isinstance(active_runner, SubprocessRunner):
+        active_runner.timeout_observer = _observer_timeout_commande
 
     for pr in prs:
-        # Disjoncteur --max : plafond de DECISIONS de merge du run (merges
-        # reels en --apply, would-merge en dry-run : le dry-run doit refléter
-        # ce que --apply ferait). Une fois le plafond atteint, les PRs
-        # restantes ne sont pas evaluees (le journal ne couvre que l'evalue).
+        # Disjoncteur --max : plafond de DECISIONS de merge du run.
         if merged_count >= args.max:
             stopped_reason = "max-merges-reached"
             break
@@ -3565,10 +5206,19 @@ def run(argv: list[str] | None = None, runner: Runner | None = None) -> int:
             dernier_evalue = pr
             continue
         try:
-            # Cette PR est EVALUEEe : le curseur de reprise doit le dire.
             dernier_evalue = pr
-            view = fetch_pr_view(active_runner, pr, gh_env)
-            decision = evaluate_pr(view, pr, active_runner, gh_env)
+            pr_en_cours = pr
+            echeance_en_cours = _echeance_de_pr()
+            if isinstance(active_runner, SubprocessRunner):
+                active_runner.timeout_observer = _observer_timeout_commande
+            _set_pr_budget(active_runner, echeance_en_cours)
+            try:
+                view = fetch_pr_view(active_runner, pr, gh_env)
+                decision = evaluate_pr(view, pr, active_runner, gh_env)
+            finally:
+                _set_pr_budget(active_runner, None)
+            _compter_timeout(pr, decision.reason)
+            pr_en_cours = None
             if decision.verdict == "would-merge":
                 if args.apply:
                     decision, stop, code = merge_verdict(
@@ -3607,7 +5257,18 @@ def run(argv: list[str] | None = None, runner: Runner | None = None) -> int:
                 continue
             results.append(decision)
             append_journal(journal_path, decision)
+        except PrTimeout as exc:
+            # Delai depasse : la PR est SAISIE, jamais ROUGIE. L'observateur
+            # du runner compte les timeouts de commande ; le timeout composite
+            # est compte via la duree de son echeance de PR.
+            _compter_timeout(pr, f"timeout:{exc}")
+            pr_en_cours = None
+            timed_out = PRVerdict(pr, None, "skipped", f"timeout:{exc}", False)
+            results.append(timed_out)
+            append_journal(journal_path, timed_out)
+            continue
         except UnexpectedError as exc:
+            pr_en_cours = None
             errored = PRVerdict(pr, None, "run-error", str(exc), False)
             results.append(errored)
             append_journal(journal_path, errored)
@@ -3681,11 +5342,21 @@ def run(argv: list[str] | None = None, runner: Runner | None = None) -> int:
                     append_journal(journal_path, parked)
                     break
                 try:
-                    view = fetch_pr_view(active_runner, pr, gh_env)
-                    decision = evaluate_pr(
-                        view, pr, active_runner, gh_env,
-                        retries=MERGEABLE_RETRIES,
-                    )
+                    pr_en_cours = pr
+                    echeance_en_cours = _echeance_de_pr()
+                    if isinstance(active_runner, SubprocessRunner):
+                        active_runner.timeout_observer = _observer_timeout_commande
+                    _set_pr_budget(active_runner, echeance_en_cours)
+                    try:
+                        view = fetch_pr_view(active_runner, pr, gh_env)
+                        decision = evaluate_pr(
+                            view, pr, active_runner, gh_env,
+                            retries=MERGEABLE_RETRIES,
+                        )
+                    finally:
+                        _set_pr_budget(active_runner, None)
+                    _compter_timeout(pr, decision.reason)
+                    pr_en_cours = None
                     if decision.verdict == "would-merge":
                         if args.apply:
                             # Meme gestion du merge que la boucle principale
@@ -3708,6 +5379,13 @@ def run(argv: list[str] | None = None, runner: Runner | None = None) -> int:
                         merged_count += 1
                     results.append(decision)
                     append_journal(journal_path, decision)
+                except PrTimeout as exc:
+                    _compter_timeout(pr, f"timeout:{exc}")
+                    pr_en_cours = None
+                    timed_out = PRVerdict(pr, None, "skipped", f"timeout:{exc}", False)
+                    results.append(timed_out)
+                    append_journal(journal_path, timed_out)
+                    continue
                 except UnexpectedError as exc:
                     errored = PRVerdict(pr, None, "run-error", str(exc), False)
                     results.append(errored)
@@ -3718,6 +5396,10 @@ def run(argv: list[str] | None = None, runner: Runner | None = None) -> int:
                         break
                     continue
 
+    if COMBINED_CTX is not None:
+        COMBINED_CTX.cleanup(active_runner, gh_env)
+        COMBINED_CTX = None
+
     emit_output(
         args, results, stopped_reason, exit_code,
         warmup={
@@ -3726,7 +5408,20 @@ def run(argv: list[str] | None = None, runner: Runner | None = None) -> int:
             "pool": len(prs),
         },
         not_evaluated=not_evaluated,
+        timeouts={
+            "cumul_s": round(temps_timeout_cumule, 1),
+            "plafond_s": args.timeout_budget_s,
+            "degrade": mode_degrade,
+            "echeance_degradee_s": args.pr_deadline_degraded_s,
+            "plancher_evaluation_s": evaluation_min_s,
+            "evaluations_par_passe": evaluations_par_passe,
+        },
+        priority=priorite,
     )
+    # La surcharge du delai de l'etape est un etat de PASSE : une passe
+    # suivante (ou un appel direct a `_combined_tree`) ne doit pas en
+    # heriter.
+    _reinitialiser_delai_etape()
     return exit_code
 
 
@@ -3785,6 +5480,63 @@ def _parse_args(argv: list[str] | None) -> argparse.Namespace:
         ),
     )
     parser.add_argument(
+        "--pr-deadline-s",
+        type=float,
+        default=PR_DEADLINE_S,
+        metavar="S",
+        help=(
+            "echeance d'evaluation d'UNE PR, en secondes (defaut "
+            f"{int(PR_DEADLINE_S)} s). Portee par le runner : chaque "
+            "sous-processus de la PR recoit "
+            f"`min({int(CMD_TIMEOUT_S)} s, reste)`, et l'echeance passee le "
+            "sous-processus ne part plus. Une PR dont le delai expire est "
+            "SAISIE (motif `timeout:...`), jamais rougie. Elle borne aussi "
+            "l'attente de la construction de l'index de pile (motif "
+            "`stack-timeout`) : par passe, la construction a UNE echeance, "
+            "celle de la PR qui la declenche ; passee, les PRs suivantes "
+            "sont saisies sans attendre."
+        ),
+    )
+    parser.add_argument(
+        "--timeout-budget-s",
+        type=float,
+        default=PASS_TIMEOUT_BUDGET_S,
+        metavar="S",
+        help=(
+            "plafond du temps CUMULE perdu en timeouts dans une passe, en "
+            f"secondes (defaut {int(PASS_TIMEOUT_BUDGET_S)} s). Depasse, la "
+            "passe bascule en mode degrade : l'echeance par PR tombe a "
+            f"`--pr-deadline-degraded-s` (defaut {int(PR_DEADLINE_DEGRADED_S)} s)."
+        ),
+    )
+    parser.add_argument(
+        "--pr-deadline-degraded-s",
+        type=float,
+        default=PR_DEADLINE_DEGRADED_S,
+        metavar="S",
+        help=(
+            "echeance d'evaluation d'UNE PR en mode degrade, en secondes "
+            f"(defaut {int(PR_DEADLINE_DEGRADED_S)} s). Elle est plafonnee "
+            "par le seuil MESURE d'une evaluation qui aboutit "
+            f"({int(PR_EVALUATION_FLOOR_S)} s) ; le nombre d'evaluations vise "
+            "par passe en decoule (budget de passe / echeance)."
+        ),
+    )
+    parser.add_argument(
+        "--combined-tree-timeout-s",
+        type=float,
+        default=None,
+        metavar="S",
+        help=(
+            "delai propre de l'etape arbre combine, en secondes (defaut "
+            f"{int(COMBINED_TREE_TIMEOUT_S)} s). Cette etape seule sache "
+            "reellement combien de temps elle prend (246-327 s mesures sous "
+            "charge) ; le delai commun la coupait au milieu et transformait "
+            "une mesure reussie en MESURE IMPOSSIBLE (#29100). Depasse, le "
+            "motif reste `combined-tree-timeout` et rien n'est fusionne."
+        ),
+    )
+    parser.add_argument(
         "--json",
         action="store_true",
         help="sortie machine (un seul objet JSON) sur stdout",
@@ -3794,6 +5546,32 @@ def _parse_args(argv: list[str] | None) -> argparse.Namespace:
         parser.error("--max doit etre >= 0")
     if args.pass_budget_s < 0:
         parser.error("--pass-budget-s doit etre >= 0")
+    if args.pr_deadline_s < 0:
+        parser.error("--pr-deadline-s doit etre >= 0")
+    if args.timeout_budget_s < 0:
+        parser.error("--timeout-budget-s doit etre >= 0")
+    if args.pr_deadline_degraded_s < 0:
+        parser.error("--pr-deadline-degraded-s doit etre >= 0")
+    if args.combined_tree_timeout_s is not None and args.combined_tree_timeout_s < 0:
+        parser.error("--combined-tree-timeout-s doit etre >= 0")
+    delai_etape = (COMBINED_TREE_TIMEOUT_S if args.combined_tree_timeout_s is None
+                   else args.combined_tree_timeout_s)
+    if args.pr_deadline_s <= delai_etape:
+        # L'echeance de PR est la borne EXTERIEURE de l'evaluation de la PR :
+        # plus courte que le delai de l'etape, elle COUPE l'etape avant son
+        # propre delai, et le regain de `combined-tree-timeout` revient par
+        # l'autre porte -- le motif changeant, pas la mesure.
+        #
+        # Ce n'est pas une erreur d'argument : le bouton de l'echeance sert
+        # aussi aux passes de test (42 s). C'est un AVERTISSEMENT -- et les
+        # valeurs PAR DEFAUT (1 200 s > 900 s) garantissent la non-troncature.
+        print(
+            f"merge_ready : ATTENTION -- echeance de PR "
+            f"({args.pr_deadline_s:g} s) plus courte que le delai de l'etape "
+            f"arbre combine ({delai_etape:g} s) : l'etape sera tronquee a "
+            "l'echeance de la PR",
+            file=sys.stderr,
+        )
     return args
 
 

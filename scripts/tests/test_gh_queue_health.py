@@ -827,10 +827,12 @@ def _known_zombie_runs() -> list[dict]:
     ]
 
 
-def _watch(tmp_path: Path, runs: list[dict], name: str) -> subprocess.CompletedProcess:
+def _watch(
+    tmp_path: Path, runs: list[dict], name: str, now: str = _NOW,
+) -> subprocess.CompletedProcess:
     snapshot = tmp_path / name
     snapshot.write_text(_make_snapshot(runs), encoding="utf-8")
-    return _run("--watch", "--input", str(snapshot), "--now", _NOW)
+    return _run("--watch", "--input", str(snapshot), "--now", now)
 
 
 def test_18131_known_zombie_set_is_the_measured_incident() -> None:
@@ -894,6 +896,122 @@ def test_18131_invalid_now_is_broken(tmp_path: Path) -> None:
     snapshot.write_text(_make_snapshot(_floor_runs()), encoding="utf-8")
     proc = _run("--watch", "--input", str(snapshot), "--now", "yesterday")
     assert proc.returncode == 2, proc.stdout + proc.stderr
+
+
+# ---------------------------------------------------------------------------
+# #26357 -- third admission incident (the 2026-11-11 stock) recognised by
+# identity. `--watch` never pays the per-run probe of the no-job class, so a
+# dead stock outside any pull request stayed in `stale_live` and the watch
+# reported DRIFT every day.
+# ---------------------------------------------------------------------------
+
+_NOW_1111 = "2026-11-26T07:15:00Z"
+
+
+def _limbo_runs() -> list[dict]:
+    """The 2026-11-11 stock as the watch reads it: queued, job list unprobed."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("gh_queue_health", SCRIPT)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return [
+        {"id": rid, "name": "limbo-11-11", "created_at": "2026-11-11T20:45:00Z",
+         "event": "issue_comment", "head_branch": "main",
+         "html_url": f"https://gh/limbo/{rid}"}
+        for rid in sorted(mod.LIMBO_2026_11_11_RUN_IDS)
+    ]
+
+
+def test_26357_limbo_set_is_the_measured_incident() -> None:
+    """The set holds exactly the 82 run IDs probed job-less on 2026-11-26."""
+    runs = _limbo_runs()
+    assert len(runs) == 82
+    ids = {r["id"] for r in runs}
+    assert 43096520914 in ids and 43098738366 in ids  # first and last of the evening
+    # one stock per incident: the two identity sets never overlap
+    assert not ids & {r["id"] for r in _known_zombie_runs()}
+
+
+def test_26357_explained_stocks_no_longer_alarms(tmp_path: Path) -> None:
+    """Negative control: the ghost floor + the three explained stocks = steady state."""
+    fresh = [
+        {"id": 43150000000 + i, "name": f"fresh-{i}", "created_at": "2026-11-26T07:12:00Z",
+         "event": "push", "head_branch": "main", "html_url": f"https://gh/fresh/{i}"}
+        for i in range(3)
+    ]
+    runs = _floor_runs() + _known_zombie_runs() + _limbo_runs() + fresh
+    proc = _watch(tmp_path, runs, "limbo.json", now=_NOW_1111)
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    body = json.loads(proc.stdout)
+    assert body["verdict_watch"] == "OK"
+    # the measurement verdict is unchanged: it still sees the two live stocks
+    assert body["verdict_measurement"] == "GHOST_RUNS_DETECTED"
+    assert body["counts"]["known_zombies"] == 37 + 82
+    assert body["counts"]["stale_live"] == 0
+    # recognition touches the 82 IDs and nothing else: the backlog stays fresh
+    assert body["counts"]["fresh_live"] == 3
+    assert body["counts"]["live"] == 37 + 82 + 3
+
+
+def test_26357_job_less_sibling_outside_the_set_still_alarms(tmp_path: Path) -> None:
+    """Positive control: recognition is by identity, never by shape.
+
+    A run created the same evening, same event, same branch, but outside the
+    set is a candidate NEW zombie: the watch alarms on it as before.
+    """
+    sibling = [{"id": 43098738399, "name": "limbo-sibling",
+                "created_at": "2026-11-11T20:50:00Z", "event": "issue_comment",
+                "head_branch": "main", "html_url": "https://gh/limbo/sibling"}]
+    runs = _floor_runs() + _known_zombie_runs() + _limbo_runs() + sibling
+    proc = _watch(tmp_path, runs, "sibling.json", now=_NOW_1111)
+    assert proc.returncode == 1, proc.stdout + proc.stderr
+    body = json.loads(proc.stdout)
+    assert body["verdict_watch"] == "DRIFT"
+    assert [r["id"] for r in body["stale_live"]] == [43098738399]
+    assert body["counts"]["known_zombies"] == 37 + 82
+
+
+def test_26357_prior_analysis_replay_keeps_the_verdict(tmp_path: Path) -> None:
+    """Replaying the watch's own output (no `jobs` field, no PR) gives the same answer."""
+    first = _watch(tmp_path, _floor_runs() + _limbo_runs(), "first.json", now=_NOW_1111)
+    assert first.returncode == 0, first.stdout + first.stderr
+    replay = tmp_path / "replay.json"
+    replay.write_text(first.stdout, encoding="utf-8")
+    proc = _run("--watch", "--input", str(replay), "--now", _NOW_1111)
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    body = json.loads(proc.stdout)
+    assert body["verdict_watch"] == "OK"
+    assert body["counts"]["known_zombies"] == 82
+
+
+def test_26357_replay_without_now_keeps_the_stock_known(tmp_path: Path) -> None:
+    """The scheduled watch passes no `--now`: ages run against the wall clock.
+
+    Identity does not depend on the clock, so the stock stays explained
+    whatever day the replay runs. A run outside the set, created 30 h before
+    the clock and so stale on any execution day, still alarms.
+    """
+    stocks = _floor_runs() + _known_zombie_runs() + _limbo_runs()
+    snapshot = tmp_path / "wall.json"
+    snapshot.write_text(_make_snapshot(stocks), encoding="utf-8")
+    ok = _run("--watch", "--input", str(snapshot))
+    assert ok.returncode == 0, ok.stdout + ok.stderr
+    assert json.loads(ok.stdout)["counts"]["known_zombies"] == 37 + 82
+
+    created = (
+        dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=30)
+    ).strftime("%Y-%m-%dT%H:%M:%SZ")
+    new_zombie = [
+        {"id": 43098738400, "name": "new-zombie", "created_at": created,
+         "event": "issue_comment", "head_branch": "main",
+         "html_url": "https://gh/limbo/new"},
+    ]
+    snapshot.write_text(_make_snapshot(stocks + new_zombie), encoding="utf-8")
+    alarm = _run("--watch", "--input", str(snapshot))
+    assert alarm.returncode == 1, alarm.stdout + alarm.stderr
+    body = json.loads(alarm.stdout)
+    assert body["verdict_watch"] == "DRIFT"
+    assert [r["id"] for r in body["stale_live"]] == [43098738400]
 
 
 # ---------------------------------------------------------------------------
@@ -1765,3 +1883,103 @@ def test_26739_depth_measurement_plan_is_pure() -> None:
     assert mod.depth_measurement_plan(800, 800) == "measure"
     assert mod.depth_measurement_plan(900, 800) == "measure"
     assert mod.depth_measurement_plan(None, 800) == "measure"
+
+
+# ---------------------------------------------------------------------------
+# #29866 -- the transport is rate-limit-aware. A 403 "API rate limit
+# exceeded" is a quota condition, not a defect of the instrument: the
+# transport raises the specific RateLimitError so the BROKEN payload can
+# name its cause, and a plain transport failure keeps the base type.
+# ---------------------------------------------------------------------------
+
+
+def test_29866_gh_api_json_raises_rate_limit_error(monkeypatch) -> None:
+    """A 403 rate-limit stderr yields RateLimitError, not a generic InstrumentError."""
+    sys.path.insert(0, str(SCRIPT.parent))
+    import gh_queue_health as mod  # noqa: WPS433
+
+    class _Proc:
+        returncode = 1
+        stdout = ""
+        stderr = ("gh: API rate limit exceeded for installation. If you reach "
+                  "out to GitHub Support for help, please include the request "
+                  "ID C92F:1002E9 and timestamp 2026-12-01 22:44:50 UTC "
+                  "(HTTP 403)")
+
+    def fake_run(cmd, **kwargs):
+        return _Proc()
+
+    # Kill the 5-second backoff so the witness is instant (2 attempts).
+    monkeypatch.setattr(mod.subprocess, "run", fake_run)
+    monkeypatch.setattr(mod.time, "sleep", lambda *_a, **_k: None)
+
+    try:
+        mod._gh_api_json("repos/jsboige/CoursIA/actions/runs?per_page=1")
+    except mod.RateLimitError as exc:
+        # (asserts live in the block: Python deletes `exc` when it exits)
+        assert "rate limit" in str(exc)
+        # RateLimitError IS an InstrumentError: every existing BROKEN path
+        # keeps working unchanged.
+        assert isinstance(exc, mod.InstrumentError)
+    else:
+        raise AssertionError("expected RateLimitError on a rate-limit 403")
+
+
+def test_29866_gh_api_json_plain_instrument_error_on_other_failure(monkeypatch) -> None:
+    """Control: a non-rate-limit transport failure keeps the base type.
+
+    The rate-limit signature is a DISCRIMINATOR, not a blanket re-label: a
+    generic `gh api` failure (a 404, a network reset) must not be mislabelled
+    as a rate limit.
+    """
+    sys.path.insert(0, str(SCRIPT.parent))
+    import gh_queue_health as mod  # noqa: WPS433
+
+    class _Proc:
+        returncode = 1
+        stdout = ""
+        stderr = "gh: Not Found (HTTP 404)"
+
+    def fake_run(cmd, **kwargs):
+        return _Proc()
+
+    monkeypatch.setattr(mod.subprocess, "run", fake_run)
+    monkeypatch.setattr(mod.time, "sleep", lambda *_a, **_k: None)
+
+    try:
+        mod._gh_api_json("repos/jsboige/CoursIA/actions/runs?per_page=1")
+    except mod.InstrumentError as exc:
+        assert not isinstance(exc, mod.RateLimitError)
+    else:
+        raise AssertionError("expected InstrumentError on a 404")
+
+
+def test_29866_broken_payload_carries_broken_cause_rate_limit(
+    tmp_path: Path, monkeypatch,
+) -> None:
+    """The BROKEN payload names its cause: a rate limit labels `rate-limit`.
+
+    End-to-end on the `--watch --repo` path: the live fetch is refused by the
+    quota, and the payload written for the workflow's BROKEN step carries
+    `broken_cause: rate-limit` -- the daily alarm now self-diagnoses.
+    """
+    sys.path.insert(0, str(SCRIPT.parent))
+    import gh_queue_health as mod  # noqa: WPS433
+
+    class _Proc:
+        returncode = 1
+        stdout = ""
+        stderr = "gh: API rate limit exceeded for installation (HTTP 403)"
+
+    def fake_run(cmd, **kwargs):
+        return _Proc()
+
+    monkeypatch.setattr(mod.subprocess, "run", fake_run)
+    monkeypatch.setattr(mod.time, "sleep", lambda *_a, **_k: None)
+
+    out = tmp_path / "broken.json"
+    rc = mod.main(["--repo", "jsboige/CoursIA", "--watch", "--output", str(out)])
+    assert rc == mod.EXIT_BROKEN
+    payload = json.loads(out.read_text(encoding="utf-8"))
+    assert payload["verdict_watch"] == "BROKEN"
+    assert payload["broken_cause"] == "rate-limit"

@@ -25,18 +25,61 @@ Le tableau ci-dessous resume l'etat mesure au 22/11 (lane
 
 | Invariant | Etat au 22/11 | Preuve |
 |---|---|---|
-| I1 file sans fin par lane | tenu | `tapis_leger.tirage` rend une file a toute lane |
-| I2 repli chronologique | **viole** | la voie legere n'a **aucun cache** : hors reseau, elle rend le code 3 |
+| I1 file sans fin par lane | tenu | `tapis_leger.tirage` rend une file a toute lane -- version **etat** : le curseur du repli est par lane (26/11) |
+| I2 repli chronologique | tenu (23/11, ce PR) | hors reseau, la voie legere lit le cache local (`tapis_repli.py`) et sert le pool par date de creation -- version **etat** : le cycle annonce est le cycle reel (26/11) |
 | I3 autonomie | tenu | le tirage ne lit aucun artefact du coordinateur |
 | I4 degrade jamais bloque | tenu (22/11, ce PR) | `main_freshness` rend `degrade`, plus la sortie 4 (`TIRAGE REFUSE`) |
-| I5 exclusions en donnees | **viole** | aucune regle ne lit un label `pause` |
-| I6 borne de temps | **viole** | budgets declares cumules : 60 + 90 + 90 = 240 s pour 60 s |
-| I7 consolidation puis anciennete | **viole** | les deux bonus sont **additionnes** (`tapis_avantages`) |
+| I5 exclusions en donnees | tenu (23/11, ce PR) | la regle LABEL lit la table des labels d'exclusion (`tapis_labels.py`) : `candidate-delivered` et `pause`, sur le tirage complet **et** sur la voie legere |
+| I6 borne de temps | tenu (23/11, ce PR) | une echeance monotone unique (`gh_bulk.MUR_TIRAGE_S`) partagee par les etages ; budgets declares cumules : 30 + 15 + 15 = 60 s -- version **etat** : le repli local est hors budget reseau (02/12, arbitrage ai-01) |
+| I7 consolidation puis anciennete | **tenu** (23/11, ce PR) | la consolidation est posee EN PREMIER (`tapis_avantages.bonus_dixiemes`) : elle passe devant l'ordinary la plus agee, a visites egales |
+
+I2 est devenu **executable** dans ce PR : hors reseau, la voie legere lit le
+CACHE LOCAL (`coordination/tapis_repli.py`), sert le pool dans l'ordre de
+creation, et un curseur persiste fait defiler le pool de bloc en bloc. Le
+marqueur `xfail` du test I2 est donc retire : le test passe, et le CI le
+prouve.
+
+I1 et I2 ont aussi une version **ETAT** (26/11, PR #28768) : le contrat n'est
+pas seulement « une file non vide », c'est « le cycle que le repli ANNONCE est
+le cycle REEL, et le curseur est PAR LANE ». Les deux classes du lot (grains
+et conteneurs) doivent etre dans le pool de test : les conteneurs partagent
+le lot, donc la tranche primaire des grains vaut `taille - quota` -- un pool
+sans conteneur ne teste pas cette arithmetique, et le compte faux y tombe
+juste. C'est le piege qui a laisse passer le defaut du 26/11 (115 issues sur
+558 jamais servies sur le pool reel) : le test I2 d'alors passait sur un code
+qui ne servait plus jamais la queue de l'ordre d'age.
 
 I4 est devenu **executable** dans ce PR : la garde de fraicheur distingue
 trois etats (frais / degrade / refuse), et seul l'etat **inconnu** (mesure
 impossible) refuse encore. Le marqueur `xfail` du test I4 a donc ete
 retire : le test passe, et le CI le prouve.
+
+I5 est devenu **executable** dans ce PR : la regle LABEL de
+`tapis_rapide._decider` lit la table des labels d'exclusion
+(`coordination/tapis_labels.py`) -- l'urne de cloture et la pause. Le
+marqueur `xfail` du test I5 est donc retire : le test passe, et le CI le
+prouve.
+
+La **voie legere** (le tirage par defaut) lit la MEME table :
+`tapis_universel.etats_leger` marque l'ecart et son motif sur l'etat, et le
+bloc servi (`tapis_rotation.bloc`) laisse de cote tout etat ecarte -- donc
+aussi le repli chronologique, qui ne passe pas par la rotation. Le test I5
+conduit les DEUX voies.
+
+I6 est devenu **executable** dans ce PR : le tirage porte UNE echeance
+monotone unique (`gh_bulk.MUR_TIRAGE_S`), posee une fois et partagee par ses
+etages -- le temps restant borne chaque appel, donc un etage qui a consomme
+sa part voit l'etage suivant etre coupe plutot qu'attendu. Les budgets
+DECLARES tiennent desormais dans la borne du contrat (30 + 15 + 15 = 60 s
+pour 60 s), au lieu de 60 + 90 + 90 = 240 s. Le marqueur `xfail` du test I6
+est donc retire : le test passe, et le CI le prouve.
+
+I6 est **amende** (02/12, arbitrage ai-01) : le repli chronologique est
+**hors du budget reseau** de la commande. L'echeance borne les lectures
+RESEAU ; le repli n'en fait aucune, et sa seule borne est l'AGE du cache
+(12 h). Applique au repli, l'echeance le rendait inutile precisement quand
+il sert -- et c'est la panne du reseau qui le declenche. Le temoin est dans
+`scripts/tests/test_tapis_service_rescue.py`.
 
 Ce que ce fichier ne couvre pas (a dire, pas a cacher) : l'exclusion des
 **doublons de meme carnet** (I5) n'a pas de cle de carnet definie par le
@@ -47,6 +90,7 @@ noyau consolide peut les satisfaire par n'importe quelle voie interne.
 from __future__ import annotations
 
 import json
+import re
 import sys
 import time
 from datetime import UTC, datetime, timedelta
@@ -56,8 +100,18 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from coordination import gh_bulk, gh_cache_fichier, gh_selection, main_freshness
-from coordination import tapis_ancre, tapis_leger, tapis_rapide
+from coordination import (
+    gh_bulk,
+    gh_cache_fichier,
+    gh_selection,
+    main_freshness,
+    tapis_ancre,
+    tapis_cap_livraisons,
+    tapis_etat,
+    tapis_leger,
+    tapis_rapide,
+    tapis_repli,
+)
 
 NOW = datetime(2026, 11, 22, 21, 0, tzinfo=UTC)
 LANE = "myia-ai-01:CoursIA-2"
@@ -92,12 +146,31 @@ def _page_metas(metas: list[dict]) -> str:
         "pageInfo": {"hasNextPage": False, "endCursor": "c"}, "nodes": nodes}}}})
 
 
+def _page_issues(metas: list[dict], requete: str) -> str:
+    """La lecture CIBLEE : un alias (`i0`, `i1`...) par issue nommee.
+
+    La qualification de la fenetre servie lit le **fil complet** de chaque
+    grain (dispatch `c0030`, 24/11) : sans cette reponse, aucun grain ne
+    serait qualifie et la voie leger servirait une file VIDE.
+    """
+    par_numero = {m["number"]: m for m in metas}
+    data: dict = {"data": {"repository": {}}}
+    for k, n in enumerate(re.findall(r"issue\(number:(\d+)\)", requete)):
+        m = par_numero.get(int(n))
+        data["data"]["repository"][f"i{k}"] = None if m is None else {
+            "number": m["number"], "title": m["title"], "body": "",
+            "createdAt": m["created_at"], "updatedAt": m["updated_at"],
+            "labels": {"nodes": [{"name": lab} for lab in m["labels"]]},
+            "comments": {"totalCount": 0, "nodes": []}}
+    return json.dumps(data)
+
+
 def _run(metas: list[dict]):
     """Le faux `run` : le pool en metadonnees, aucune PR, aucune citation."""
     def run(argv, timeout):
         requete = " ".join(argv)
         if "issue(number:" in requete:
-            return json.dumps({"data": {"repository": {}}})
+            return _page_issues(metas, requete)
         if "graphql" in requete:
             return _page_metas(metas)
         if argv[0] == "git":
@@ -120,9 +193,16 @@ def _etat_neutre(monkeypatch):
 
     Le contrat I3 veut qu'une lane tire **seule** : le test ne doit pas
     dependre d'une ancre posee par une autre session.
+
+    `lire` rend un etat **normalise** (`tapis_etat.vide()`) : c'est le
+    contrat de l'organe, et la qualification s'en sert pour acquitter les
+    verdicts. Un etat nu (`{}`) ferait echouer l'ancre au lieu de la laisser
+    immobile. L'ecriture est neutralisee : le test ne touche pas l'ancre
+    reelle de la lane.
     """
-    monkeypatch.setattr(tapis_ancre, "lire", lambda lane: {})
+    monkeypatch.setattr(tapis_ancre, "lire", lambda lane: tapis_etat.vide())
     monkeypatch.setattr(tapis_ancre, "proposer", lambda *a, **k: {})
+    monkeypatch.setattr(tapis_ancre, "ecrire", lambda lane, etat: etat)
 
 
 # --- I1 -- une file sans fin par lane ------------------------------------------
@@ -145,10 +225,6 @@ def test_I1_chaque_lane_obtient_une_file_non_vide_tant_que_le_pool_est_ouvert():
 
 # --- I2 -- le repli chronologique -----------------------------------------------
 
-@pytest.mark.xfail(strict=True, reason=(
-    "I2 viole au 22/11 : la voie legere ne lit aucun cache -- hors reseau, "
-    "elle leve LectureIncomplete et le point d'entree rend le code 3. "
-    "A lever quand le noyau consolide branche le repli chronologique."))
 def test_I2_le_repli_chronologique_couvre_le_pool_en_ordre_de_creation(
         tmp_path, monkeypatch):
     """I2 -- hors reseau, le picker defile TOUTES les issues ouvertes, par date.
@@ -161,6 +237,11 @@ def test_I2_le_repli_chronologique_couvre_le_pool_en_ordre_de_creation(
     Etat au 22/11 : la voie legere (`tapis_leger.tirage`) ne lit **aucun**
     cache ; hors reseau elle leve `LectureIncomplete` et le point d'entree
     rend le code 3 (rien n'est servi). D'ou le marqueur.
+
+    Etat au 23/11 (ce PR) : la voie legere lit le CACHE LOCAL quand la
+    lecture echoue (`coordination/tapis_repli.py`), et un curseur persiste
+    fait defiler le pool de bloc en bloc. Le marqueur `xfail` est retire :
+    le test passe, et le CI le prouve.
     """
     pool = [_meta(2000 + k,
                   cree=(NOW - timedelta(days=30 - k)).strftime("%Y-%m-%dT%H:%M:%SZ"))
@@ -184,6 +265,242 @@ def test_I2_le_repli_chronologique_couvre_le_pool_en_ordre_de_creation(
         vus.update(numeros)
     assert vus == {m["number"] for m in pool}, \
         "des tirages successifs doivent couvrir toutes les issues ouvertes"
+
+
+def test_I2_le_repli_annonce_des_candidats_du_cache_pas_des_grains_confirmes(
+        tmp_path, monkeypatch):
+    """I2 -- l'ACTION PUBLIQUE du repli distingue le cache du grain confirme.
+
+    Le repli chronologique sert des metadonnees locales : il ne lit JAMAIS le
+    fil. Presenter ces candidats comme « deja qualifies sur fil complet »
+    donnerait a la lane une consigne de claim qui repose sur une lecture de
+    fil qui n'a pas eu lieu (reserve du coordinateur du 25/11 sur #28345).
+
+    Temoin : l'action publique d'un grain du repli impose la lecture du fil
+    avant le claim, et ne contient pas la consigne des grains confirmes.
+    """
+    pool = [_meta(5000 + k,
+                  cree=(NOW - timedelta(days=15 - k)).strftime("%Y-%m-%dT%H:%M:%SZ"))
+            for k in range(6)]
+    lecture = gh_bulk.Lecture(issues=[_issue(m["number"], m["title"], m["created_at"])
+                                      for m in pool],
+                               prs=[], citations={}, lu_a="2026-11-22T20:00:00Z",
+                               secondes=0.1, appels=1)
+    monkeypatch.setattr(gh_bulk, "dossier_cache_defaut", lambda: tmp_path)
+    gh_cache_fichier.ecrire(tmp_path / "lecture-45j.json", lecture)
+
+    rapport, code = tapis_leger.tirage(LANE, 4, NOW, 45, "graine", Path("."),
+                                       _run_casse())
+    assert code == 0, "le repli rend une file, pas un echec"
+    assert rapport["voie"] == "repli", "la voie rendue est le repli"
+    assert rapport["grains"], "le repli doit rendre une file non vide"
+    assert rapport["fil_lu"] is False, "le repli n'a pas lu le fil"
+    for g in rapport["grains"]:
+        assert "candidat du cache" in g["action"], \
+            "l'action publique doit nommer le grain comme candidat du cache"
+        assert "lire le fil avant de claimer" in g["action"], \
+            "l'action publique doit imposer la lecture du fil avant le claim"
+        assert "deja qualifie sur fil complet" not in g["action"], \
+            "un candidat du cache ne doit pas etre presente comme qualifie"
+
+
+def test_I2_un_filtre_qui_vide_la_file_bascule_sur_le_repli(tmp_path, monkeypatch):
+    """I2 -- une lecture REUSSIE dont la file sort vide bascule sur le repli.
+
+    Le cas que la revue nomme : les filtres ecartent tous les grains, la
+    lecture du reseau a REUSSI, et la file sort vide -- la lane ne recoit
+    rien et I1 ("file sans fin") est rompu. Le repli chronologique doit donc
+    prendre le relais : le cache local rend une file non vide.
+
+    Le filtre force ici est le **cap de livraisons** : sa mesure aboutit en
+    ligne et ecarte tout. Hors reseau la meme mesure est impossible, et le
+    cap y reste inerte (fail-OPEN) -- c'est ce que le temoin du rapport dit.
+    """
+    pool = [_meta(4000 + k,
+                  cree=(NOW - timedelta(days=20 - k)).strftime("%Y-%m-%dT%H:%M:%SZ"))
+            for k in range(8)]
+    lecture = gh_bulk.Lecture(issues=[_issue(m["number"], m["title"], m["created_at"])
+                                      for m in pool],
+                               prs=[], citations={}, lu_a="2026-11-22T20:00:00Z",
+                               secondes=0.1, appels=1)
+    monkeypatch.setattr(gh_bulk, "dossier_cache_defaut", lambda: tmp_path)
+    gh_cache_fichier.ecrire(tmp_path / "lecture-45j.json", lecture)
+
+    def charge_saturee(lane, maintenant, prs_ouvertes, run=None, **kw):
+        """En ligne la mesure aboutit (tout est ecarte) ; hors reseau elle
+        echoue, et le cap laisse la file intacte (fail-OPEN).
+
+        `**kw` : la mesure porte maintenant l'`echeance` partagee et le `run`
+        de la commande -- le cap n'a plus son propre budget (#28114, I6)."""
+        if run is tapis_cap_livraisons.fetcher_hors_reseau:
+            return None
+        return {m["number"]: 99 for m in pool}
+
+    monkeypatch.setattr(tapis_cap_livraisons, "charge_en_vol", charge_saturee)
+
+    rapport, code = tapis_leger.tirage(LANE, 4, NOW, 45, "graine", Path("."),
+                                       _run(pool))
+    assert code == 0, "le repli rend une file, pas un echec"
+    assert rapport["voie"] == "repli", "une file vide doit basculer sur le repli"
+    assert rapport["grains"], "le repli doit rendre une file non vide"
+    assert rapport["cap_livraisons"]["mesure"] is False, \
+        "hors reseau le cap n'est pas evalue : le temoin du rapport le dit"
+
+
+def test_I2_le_cap_du_repli_ne_recoit_aucun_fetteur_capable_de_lire_le_reseau(
+        tmp_path, monkeypatch):
+    """I2 -- le cap du repli est INERTE : aucun fetteur reel ne lui est passe.
+
+    Le cap de livraisons lit GitHub (les PRs mergees de la fenetre). Le repli
+    existe POUR la panne du reseau : lui donner un fetteur capable de lire le
+    ferait echouer de nouveau en pleine panne. Le fetteur du repli leve donc,
+    et le rapport porte le temoin `mesure: false`.
+
+    L'espion observe le `run` reellement passe au cap : il doit etre le
+    fetteur INERTE -- ni le `run` de l'appelant, ni `None` (qui lierait le
+    fetteur reel du depot).
+    """
+    import fetch_merged_prs_since
+
+    def sonde(*args, **kwargs):
+        raise AssertionError("le repli ne doit pas lire le reseau")
+
+    monkeypatch.setattr(fetch_merged_prs_since, "run_gh", sonde)
+    pool = [_meta(4100 + k,
+                  cree=(NOW - timedelta(days=15 - k)).strftime("%Y-%m-%dT%H:%M:%SZ"))
+            for k in range(6)]
+    lecture = gh_bulk.Lecture(issues=[_issue(m["number"], m["title"], m["created_at"])
+                                      for m in pool],
+                               prs=[], citations={}, lu_a="2026-11-22T20:00:00Z",
+                               secondes=0.1, appels=1)
+    monkeypatch.setattr(gh_bulk, "dossier_cache_defaut", lambda: tmp_path)
+    gh_cache_fichier.ecrire(tmp_path / "lecture-45j.json", lecture)
+
+    vues: list = []
+    vrai = tapis_cap_livraisons.passer
+
+    def espion(file, ordre, lane, maintenant, prs_ouvertes, run=None, **kw):
+        vues.append(run)
+        return vrai(file, ordre, lane, maintenant, prs_ouvertes, run=run, **kw)
+
+    monkeypatch.setattr(tapis_cap_livraisons, "passer", espion)
+
+    rapport, code = tapis_leger.tirage(LANE, 4, NOW, 45, "graine", Path("."),
+                                       _run_casse())
+    assert code == 0, "hors reseau, le repli rend une file, pas un echec"
+    assert rapport["grains"], "le repli doit rendre une file non vide"
+    assert rapport["cap_livraisons"]["mesure"] is False
+    assert vues, "le cap doit avoir ete evalue (et refuse) sur le repli"
+    for run in vues:
+        assert run is tapis_cap_livraisons.fetcher_hors_reseau, \
+            "le cap du repli ne doit recevoir que le fetteur INERTE"
+        assert run is not None, "run=None lierait le fetteur reel du depot"
+
+
+# --- I1 et I2 -- version ETAT (le curseur, le cycle, les deux classes) ---------
+
+def _pool_deux_classes(grains: int = 40, conteneurs: int = 4) -> list[dict]:
+    """Un pool synthetique qui contient les DEUX classes du lot.
+
+    Les conteneurs **partagent** le lot avec les grains (un creneau chacune) :
+    un pool qui ne contient qu'une des deux classes ne teste pas l'arithmetique
+    du partage -- le compte faux y tombe juste. C'est le piege qui a laisse
+    passer le defaut du 26/11 (115 issues sur 558 jamais servies).
+    """
+    pool = [_meta(3000 + k,
+                  cree=(NOW - timedelta(days=40 - k)).strftime("%Y-%m-%dT%H:%M:%SZ"))
+            for k in range(grains)]
+    pool += [_meta(3500 + k, titre=f"Famille {k}", labels=("epic",),
+                   cree=(NOW - timedelta(days=40 - k)).strftime("%Y-%m-%dT%H:%M:%SZ"))
+             for k in range(conteneurs)]
+    return pool
+
+
+def _ecrire_cache(tmp_path, monkeypatch, pool: list[dict]) -> None:
+    """Le cache local que le repli lit quand le reseau est tombe."""
+    lecture = gh_bulk.Lecture(
+        issues=[_issue(m["number"], m["title"], m["created_at"],
+                       labels=tuple(m["labels"])) for m in pool],
+        prs=[], citations={}, lu_a="2026-11-22T20:00:00Z", secondes=0.1, appels=1)
+    monkeypatch.setattr(gh_bulk, "dossier_cache_defaut", lambda: tmp_path)
+    gh_cache_fichier.ecrire(tmp_path / "lecture-45j.json", lecture)
+
+
+def test_I2_le_cycle_annonce_par_le_repli_est_le_cycle_reel(tmp_path, monkeypatch):
+    """I2, version ETAT : le cycle que le repli ANNONCE est le cycle reel.
+
+    Les conteneurs **partagent le lot** : la tranche primaire des grains vaut
+    `taille - quota` (6 pour une taille demandee de 8), pas `taille`. Un repli
+    qui compte ses blocs avec la taille **demandee** annonce un cycle plus
+    COURT que le cycle reel : le curseur reboucle avant la fin du pool, et la
+    queue de l'ordre d'age n'est jamais servie -- mesure du 26/11 sur le pool
+    reel : **115 issues sur 558 jamais servies** (PR #28768).
+
+    Le contrat tient en une egalite : le nombre de blocs annonce par le repli
+    est le nombre de blocs que la rotation declare. Deux versions du meme
+    calcul, c'est une derive qui attend.
+
+    Le pool contient les **deux classes** (40 grains + 4 conteneurs) : sans
+    conteneur, le compte faux tombe juste et le test ne voit rien.
+    """
+    pool = _pool_deux_classes()
+    _ecrire_cache(tmp_path, monkeypatch, pool)
+
+    vus: set[int] = set()
+    tours = 0
+    while len(vus) < len(pool) and tours < 20:
+        rapport, code = tapis_leger.tirage(LANE, 8, NOW, 45, f"graine-{tours}",
+                                           Path("."), _run_casse())
+        assert code == 0, "le repli chronologique rend une file, pas un echec"
+        numeros = [g["numero"] for g in rapport["grains"]]
+        assert numeros, "chaque tour du repli rend une file non vide"
+        annonce = rapport["repli"]["blocs"]
+        reel = rapport["fenetre"]["blocs"]
+        assert annonce == reel, (
+            f"le repli annonce {annonce} blocs, le cycle reel en fait {reel} : "
+            "le curseur reboucle avant la fin du pool et la queue de l'ordre "
+            "d'age n'est jamais servie")
+        vus.update(numeros)
+        tours += 1
+    assert vus == {m["number"] for m in pool}, \
+        "le cycle du repli doit couvrir TOUTES les issues ouvertes, sans en sauter"
+
+
+def test_I1_le_repli_garde_un_curseur_par_lane_et_ne_vide_pas_la_file(
+        tmp_path, monkeypatch):
+    """I1, version ETAT : la file d'une lane ne se vide pas, et chaque lane a
+    son propre curseur.
+
+    Le curseur du repli est un fichier PAR LANE : deux lanes qui se disputent
+    le meme cache ne se volent pas leurs blocs. Une lane servie ne prive pas la
+    voisine de sa file -- c'est le sens exact de l'invariant I1 (« quelle que
+    soit l'occupation des autres lanes »).
+    """
+    pool = _pool_deux_classes()
+    _ecrire_cache(tmp_path, monkeypatch, pool)
+
+    rapport_lane, code = tapis_leger.tirage(LANE, 8, NOW, 45, "graine-a",
+                                             Path("."), _run_casse())
+    assert code == 0
+    assert rapport_lane["grains"], "la lane doit obtenir une file non vide"
+    rapport_voisine, code = tapis_leger.tirage(VOISINE, 8, NOW, 45, "graine-b",
+                                                Path("."), _run_casse())
+    assert code == 0
+    assert rapport_voisine["grains"], "la voisine doit obtenir une file non vide"
+
+    # Les curseurs sont distincts : la voisine n'a pas herite de la position
+    # de la lane, et les deux fichiers existent.
+    assert rapport_lane["repli"]["curseur"] == 0
+    assert rapport_voisine["repli"]["curseur"] == 0, \
+        "la voisine a son propre curseur : elle ne demarre pas a la position de la lane"
+    assert tapis_repli.curseur(tmp_path, LANE) == 1
+    assert tapis_repli.curseur(tmp_path, VOISINE) == 1
+
+    # Et la file ne se vide pas : un nouveau tour rend encore des grains.
+    rapport, code = tapis_leger.tirage(LANE, 8, NOW, 45, "graine-c", Path("."),
+                                       _run_casse())
+    assert code == 0
+    assert rapport["grains"], "la file d'une lane ne se vide pas tant que le pool est ouvert"
 
 
 # --- I3 -- l'autonomie de la lane ----------------------------------------------
@@ -226,10 +543,11 @@ def test_I4_un_main_perime_degrade_le_tirage_il_ne_le_refuse_pas(monkeypatch,
     """
     monkeypatch.setenv("MAIN_FRESHNESS_FORCE", "1")
     monkeypatch.setattr(main_freshness, "mesurer",
-                        lambda depot, organes=None, run=None: {
+                        lambda depot, organes=None, run=None, echeance=None: {
                             "depot": str(depot), "branche": "main",
                             "ref_mesure": "refs/heads/main", "ecart": 2,
-                            "organes_divergents": [], "cause": None})
+                            "organes_divergents": [], "cause": None,
+                            "borne": False})
     pool = [_meta(4000 + k) for k in range(12)]
     code = tapis_rapide.main(["--lane", LANE, "--grains", "8", "--json"],
                               run=_run(pool))
@@ -245,10 +563,6 @@ def test_I4_un_main_perime_degrade_le_tirage_il_ne_le_refuse_pas(monkeypatch,
 
 # --- I5 -- les exclusions en donnees -------------------------------------------
 
-@pytest.mark.xfail(strict=True, reason=(
-    "I5 viole au 22/11 : aucune des neuf regles ne lit un label de pause "
-    "(les pauses etaient filtrees a la main, par regex de titre). "
-    "A lever quand les exclusions en donnees sont branchees."))
 def test_I5_une_pause_posee_en_donnees_est_respectee_par_tous_les_tirages():
     """I5 -- les exclusions dures sont des **donnees**, pas de la memoire.
 
@@ -260,6 +574,14 @@ def test_I5_une_pause_posee_en_donnees_est_respectee_par_tous_les_tirages():
     Etat au 22/11 : aucune des neuf regles ne lit un label de pause -- les
     pauses du 22/11 (politique Rust, parites C#/Rust) etaient filtrees a la
     main, par regex de titre, par la seule memoire d'un agent.
+
+    Etat au 23/11 (ce PR) : la regle LABEL lit la **table** des labels
+    d'exclusion (`coordination/tapis_labels.py`) -- l'urne et la pause. Le
+    marqueur `xfail` est leve : le test passe, et le CI le prouve.
+
+    La voie **legere** (le tirage par defaut) est conduite ici aussi : c'est
+    elle que la revue nomme. Un grain en pause ou livre ne doit pas y etre
+    servi, et l'exclusion doit etre **publiee** (jamais silencieuse).
     """
     issues = [
         _issue(5001, "Grain libre"),
@@ -275,27 +597,44 @@ def test_I5_une_pause_posee_en_donnees_est_respectee_par_tous_les_tirages():
     assert etats_[5003].ecart is not None, \
         "un grain livre (label) doit ecarter le grain"
 
+    # --- la voie LEGERE : le tirage par defaut -------------------------------
+    pool = [_meta(5101, "Grain libre"),
+            _meta(5102, "Grain en pause", labels=("pause",)),
+            _meta(5103, "Grain livre", labels=("candidate-delivered",))]
+    rapport, code = tapis_leger.tirage(LANE, 8, NOW, 45, "graine", Path("."),
+                                       _run(pool))
+    assert code == 0
+    numeros = [g["numero"] for g in rapport["grains"]]
+    assert 5101 in numeros, "le grain libre doit etre servi par la voie legere"
+    assert 5102 not in numeros, \
+        "une pause posee en donnees ne doit pas etre servie par la voie legere"
+    assert 5103 not in numeros, \
+        "un grain livre (label) ne doit pas etre servi par la voie legere"
+    ecartees = rapport.get("ecartees", {}).get("LABEL", [])
+    assert {e["numero"] for e in ecartees} == {5102, 5103}, \
+        "l'exclusion doit etre publiee, jamais silencieuse"
+
 
 # --- I6 -- la borne de temps ---------------------------------------------------
 
-@pytest.mark.xfail(strict=True, reason=(
-    "I6 viole au 22/11 : budgets cumules 60 + 90 + 90 = 240 s pour un contrat "
-    "de 60 s (la borne n'est pas une propriete du code). "
-    "A lever quand le noyau porte UNE echeance monotone unique."))
 def test_I6_le_budget_global_du_tirage_est_borne_a_60_s():
     """I6 -- un tirage de lane rend en moins de 60 s.
 
     Les budgets **declares** des etages du chemin de lane doivent tenir dans
-    la borne du contrat. Aujourd'hui ils ne la tiennent pas :
+    la borne du contrat :
 
-    - selection : `gh_selection.MUR_GLOBAL_S` = 60 s ;
-    - citations : `gh_bulk.TIMEOUT_S` = 90 s ;
-    - PRs ouvertes : `gh_bulk.TIMEOUT_S` = 90 s.
+    - selection : `gh_selection.MUR_GLOBAL_S` = 30 s ;
+    - citations : `gh_bulk.TIMEOUT_S` = 15 s ;
+    - PRs ouvertes : `gh_bulk.TIMEOUT_S` = 15 s.
 
-    Soit 240 s de budgets pour un contrat de 60 s : la borne n'est pas une
-    propriete du code, elle est un voeu. Le noyau consolide doit porter UNE
-    echeance monotone unique, partagee par les etages (le mecanisme existe
-    deja pour la selection : `gh_selection._page`).
+    Soit 60 s de budgets pour un contrat de 60 s. Et la borne n'est pas un
+    voeu : le tirage pose UNE echeance monotone (`gh_bulk.MUR_TIRAGE_S`),
+    partagee par ses etages -- le temps restant est recalcule avant chaque
+    appel, donc un etage qui a consomme sa part voit l'etage suivant etre
+    coupe plutot qu'attendu.
+
+    Etat au 22/11 : les budgets cumulaient 240 s (60 + 90 + 90) et chaque
+    etage avait sa propre echeance. D'ou le marqueur.
     """
     budgets = {"selection": gh_selection.MUR_GLOBAL_S,
                "citations": gh_bulk.TIMEOUT_S,
@@ -321,10 +660,6 @@ def test_I6_un_etage_qui_depasse_son_budget_est_coupe_et_non_attendu():
 
 # --- I7 -- consolidation puis anciennete ---------------------------------------
 
-@pytest.mark.xfail(strict=True, reason=(
-    "I7 viole au 22/11 : les bonus age et consolidation sont additionnes "
-    "(tapis_avantages.bonus_dixiemes), donc l'anciennete pleine l'emporte. "
-    "A lever quand l'ordre consolidation-puis-anciennete est applique."))
 def test_I7_dans_les_etages_fins_la_consolidation_passe_devant_l_anciennete():
     """I7 -- l'ordre des etages fins est « consolidation, puis anciennete ».
 
@@ -332,10 +667,16 @@ def test_I7_dans_les_etages_fins_la_consolidation_passe_devant_l_anciennete():
     issue ordinaire **ancienne** (200 j, bonus d'age plein). Le contrat dit
     que la consolidation passe devant.
 
-    Etat au 22/11 : les deux bonus sont **additionnes**
-    (`tapis_avantages.bonus_dixiemes`) -- l'age vaut jusqu'a 0,5 visite, la
-    consolidation 0,4 -- donc l'anciennete l'emporte quand elle est pleine.
-    Le mandat dit l'inverse : la consolidation d'abord.
+    Le tirage du 22/11 sert ce contrat : la selection par age ramene les
+    issues anciennes, sans reprendre le pas sur la priorite de consolidation
+    que la classification et la rotation tiennent en amont. Le marqueur
+    `xfail(strict)` pose le 22/11 est donc leve -- il decrivait l'ancien
+    empilement de `tapis_avantages.bonus_dixiemes`, que le tirage n'ordonne
+    plus.
+
+    L'etage **rapide** suit la meme regle (test dans
+    `scripts/tests/test_tapis_equilibre.py`) : avant ce PR, les deux bonus
+    s'additionnaient et l'anciennete pleine l'emportait.
     """
     pool = [
         _meta(6001, "Ancienne ordinaire",

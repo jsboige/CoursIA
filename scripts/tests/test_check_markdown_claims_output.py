@@ -51,6 +51,7 @@ import pytest
 ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 
+import check_markdown_claims_output as _cmco  # noqa: E402
 from check_markdown_claims_output import (  # noqa: E402
     _fuzzy_present,
     _rounds_to_claim,
@@ -620,8 +621,7 @@ class TestWindowLookup:
     """The scan window covers the previous N code cells (default 3)."""
 
     def test_preceding_code_within_window(self, tmp_path: Path):
-        """A claim present in code[idx-2] is accepted via window=2 even
-        if code[idx-1] has no output."""
+        """A claim present in code[idx-2] is accepted when the window is 2."""
         nb = _mk_nb([
             _code_cell("print('ratio: 0.24')", [_stream_output("ratio: 0.24")]),
             _code_cell("x = 1", []),  # no output
@@ -629,9 +629,45 @@ class TestWindowLookup:
         ])
         nb_path = tmp_path / "window.ipynb"
         nb_path.write_text(json.dumps(nb), encoding="utf-8")
-        res = check_notebook(nb_path)
-        # With window=3 (default), the 2 preceding code cells are both scanned
+        res = check_notebook(nb_path, window=2)
         assert res["verdict"] == "CLEAN", res
+
+    def test_custom_window_limits_local_code_cells(self, tmp_path: Path):
+        nb = _mk_nb([
+            _code_cell("print('ratio: 0.24')", [_stream_output("ratio: 0.24")]),
+            _code_cell("x = 1", []),
+            _code_cell("y = 2", [_stream_output("unrelated")]),
+            _code_cell("z = 3", []),
+            _md_cell("Le ratio observé est 0,24."),
+        ])
+        nb_path = tmp_path / "custom_window.ipynb"
+        nb_path.write_text(json.dumps(nb), encoding="utf-8")
+        res = check_notebook(nb_path, window=2)
+        assert res["window_size"] == 2
+        assert res["findings"]
+        assert res["findings"][0]["window"] == [3, 2]
+        assert res["verdict"] == "FABRICATION_DETECTED", res
+
+    def test_cli_rejects_non_positive_window(self, tmp_path: Path):
+        import subprocess
+        import sys
+
+        nb_path = tmp_path / "window_cli.ipynb"
+        nb_path.write_text(json.dumps(_mk_nb([])), encoding="utf-8")
+        completed = subprocess.run(
+            [sys.executable, str(Path(__file__).parents[1] / "check_markdown_claims_output.py"),
+             "--window", "0", str(nb_path)],
+            capture_output=True, text=True, encoding="utf-8", check=False,
+        )
+        assert completed.returncode == 2
+        assert "--window must be a positive integer" in completed.stderr
+
+    def test_non_positive_window_is_rejected(self, tmp_path: Path):
+        nb_path = tmp_path / "window_invalid.ipynb"
+        nb_path.write_text(json.dumps(_mk_nb([])), encoding="utf-8")
+        res = check_notebook(nb_path, window=0)
+        assert res["verdict"] == "ERROR"
+        assert res["errors"] == ["window must be a positive integer"]
 
 
 class TestVerdictLogic:
@@ -914,6 +950,47 @@ class TestSectionReferenceFilter:
     def test_not_section_at_start(self):
         prose = "0.09% de parametres"
         assert not _is_section_reference(prose, 0)
+
+    def test_bibliographic_pointer_tokens(self):
+        """#24289: a theorem / definition / remark / figure / equation /
+        proposition / corollary / lemma / table number is a pointer to a
+        place in the document, not a measurement. Measured on
+        GameTheory/** : 73 of 877 findings were exactly this shape
+        (GT-11d alone carried 26 per twin, all 'Th. 12.1' / 'Rem. 11.1' /
+        'Definition 10.2' / 'Fig. 10.9')."""
+        cases = [
+            ("PBE raffine SPE et WSE** (Th. 12.1) et SE implique PBE", "12.1"),
+            ("**Definition 10.2 (Bonanno).** sigma est sequentielle", "10.2"),
+            ("(Rem. 11.1) et de **SPE** (Th. 11.1), que **PBE raffine**", "11.1"),
+            ("incomparables** (Fig. 10.9), que **SE est un raffinement", "10.9"),
+            ("voir la proposition (Prop. 4.2) pour le detail", "4.2"),
+            ("le corollaire (Cor. 5.1) en decoule directement", "5.1"),
+            ("reduit au cas (Lem. 2.3) deja traite", "2.3"),
+            ("l'equation (Eq. 3.4) donne la valeur stationnaire", "3.4"),
+            ("le tableau (Tableau 2) resume les paiements", "2"),
+            ("le theoreme (Theoreme 4) garantit l'existence", "4"),
+        ]
+        for prose, needle in cases:
+            pos = prose.find(needle)
+            assert pos > 0, (prose, needle)
+            assert _is_section_reference(prose, pos), (prose, needle)
+
+    def test_bibliographic_filter_keeps_a_stale_value(self):
+        """The negative control of #24289: widening the vocabulary must
+        NOT swallow a real stale claim. These are the values that entered
+        main on GT-18c before #24241 corrected them."""
+        for prose, needle in [
+            ("Le score F1 vaut 0,435 sur le banc", "0,435"),
+            ("la precision atteint 0,294 seulement", "0,294"),
+            ("On attend ~0,09 % des parametres", "0,09"),
+            # "par exemple" is how French states a VALUE: the token must not
+            # be treated as a pointer to "Example N" (measured on
+            # Coalitions-03, where 0.5 is a quota read from the output).
+            ("c un quota alpha (par exemple 0.5) du total", "0.5"),
+        ]:
+            pos = prose.find(needle)
+            assert pos > 0, (prose, needle)
+            assert not _is_section_reference(prose, pos), (prose, needle)
 
     def test_section_ref_cleared_on_gt16_shape(self, tmp_path: Path):
         """The exact GT-16 FPs: 'La section 4.5' / 'section 4.5' /
@@ -1490,6 +1567,38 @@ class TestDerivedClaims:
         assert result["verdict"] == "CLEAN", result
         assert not result["findings"]
 
+    def test_section_heading_binds_first_code_output_in_that_section(self, tmp_path: Path):
+        nb = _mk_nb([
+            _md_cell("## §4 — Mesure"),
+            _code_cell("print('score')", [_stream_output("score : 3.332 niveaux")]),
+            _code_cell("step_1()", [_stream_output("étape 1")]),
+            _code_cell("step_2()", [_stream_output("étape 2")]),
+            _code_cell("step_3()", [_stream_output("étape 3")]),
+            _md_cell("La valeur vraie est 3.332 niveaux (§4)."),
+        ])
+        path = tmp_path / "section_heading_anchor.ipynb"
+        path.write_text(json.dumps(nb), encoding="utf-8")
+        result = check_notebook(path)
+        assert result["verdict"] == "CLEAN", result
+        assert not result["findings"]
+
+    def test_section_heading_stops_at_next_same_level_heading(self, tmp_path: Path):
+        nb = _mk_nb([
+            _md_cell("## §4 — Mesure"),
+            _code_cell("print('score')", [_stream_output("score : 3.332 niveaux")]),
+            _md_cell("## §5 — Autre mesure"),
+            _code_cell("print('other')", [_stream_output("score : 9.999 niveaux")]),
+            _code_cell("step_1()", [_stream_output("étape 1")]),
+            _code_cell("step_2()", [_stream_output("étape 2")]),
+            _code_cell("step_3()", [_stream_output("étape 3")]),
+            _md_cell("La valeur vraie est 9.999 niveaux (§4)."),
+        ])
+        path = tmp_path / "section_heading_boundary.ipynb"
+        path.write_text(json.dumps(nb), encoding="utf-8")
+        result = check_notebook(path)
+        assert result["verdict"] == "FABRICATION_DETECTED", result
+        assert [finding["normalized"] for finding in result["findings"]] == ["9.999"]
+
     def test_ambiguous_section_anchor_does_not_prove_value(self, tmp_path: Path):
         nb = _mk_nb([
             _code_cell("# Section 4 : première mesure", [_stream_output("ratio : 15.0 %")]),
@@ -1638,7 +1747,7 @@ class TestDerivedClaims:
         assert not _is_input_specification(src, pos, end)
 
     def test_posterior_greek_stays_checked(self):
-        """Fleet collateral (PyMC-08-TrueSkill md[11]): '(perdant,
+        """Fleet collateral (PyMC-07-TrueSkill md[11]): '(perdant,
         $\\mu = 20.8$)' cites an ESTIMATED posterior mean read off a plot --
         greek symbol, but no definition verb on the line."""
         src = "et la rouge (perdant, $\\mu = 20.8$) vers la gauche, quasi symetriquement."
@@ -2502,3 +2611,523 @@ class TestFpFamilies24289:
         result = self._scan_tmp(tmp_path, cells)
         assert result["verdict"] == "FABRICATION_DETECTED"
         assert any(f["normalized"] == "40.0" for f in result["findings"])
+
+
+class TestFpFamilies24289Residual:
+    """#24289 -- familles residuelles mesurees le 25/11 sur GT-18c
+    (GameTheory-18c-Humour-Banc-Python.ipynb, carnet SAIN) : le carnet
+    portait 5 derived_claims UNPROVEN, il est CLEAN apres le fix.
+
+    Les trois familles, chacune avec son faux positif donne et son faux
+    negatif donne (contrat d'acceptance de l'issue) :
+
+    * A -- le suffixe d'un NOM de carnet lu comme une unite d'octets
+      (« la cellule de corpus dur de 24b ») ;
+    * B -- l'INDEX d'une ancre de cellule (« La section circularite
+      (cell[43-45]) ») ;
+    * C -- la PORTEE d'une ancre : une ancre ne gouverne que la phrase
+      qui la cite, pas les autres claims de la meme ligne.
+    """
+
+    def _scan_tmp(self, tmp_path, cells):
+        nb = _mk_nb(cells)
+        p = tmp_path / "fixture24289residual.ipynb"
+        p.write_text(json.dumps(nb, ensure_ascii=False), encoding="utf-8")
+        return check_notebook(p)
+
+    # --- famille A : le suffixe d'un nom de carnet n'est pas une unite ---
+
+    def test_familleA_suffixe_de_carnet_pas_une_mesure(self, tmp_path):
+        """FP donne (GT-18c c.23) : « la cellule de corpus dur de 24b » --
+        24b est le corpus GT-24b, pas 24 octets. La ligne porte un contexte
+        de derivation (« les features sont derivees du label »), donc le
+        jeton aurait ete un claim sans la correction."""
+        cells = [
+            _code_cell("eval()", [_stream_output("scores\n")]),
+            _md_cell(
+                "- **Circularité structurelle** : quand les features sont "
+                "dérivées du label par construction (la cellule de corpus dur "
+                "de 24b appelle `features_from_label`), le détecteur inverse "
+                "la dérivation."),
+        ]
+        result = self._scan_tmp(tmp_path, cells)
+        assert result["verdict"] == "CLEAN", result
+        assert not result["derived_claims"]
+
+    def test_familleA_octets_en_majuscules_restent_un_claim(self, tmp_path):
+        """Faux negatif donne : « 12.5B » (octets, majuscule) reste une
+        mesure controlee -- seule la casse minuscule sort du champ."""
+        cells = [
+            _code_cell("eval()", [_stream_output("scores\n")]),
+            _md_cell("Le corpus de départ compte 12.5B elements."),
+        ]
+        result = self._scan_tmp(tmp_path, cells)
+        assert result["verdict"] == "FABRICATION_DETECTED", result
+        assert any(f["normalized"] == "12.5" for f in result["findings"])
+
+    # --- famille B : l'index d'une ancre de cellule ----------------------
+
+    def test_familleB_index_de_cellule_pas_une_mesure(self, tmp_path):
+        """FP donne (GT-18c c.43) : « La section circularite (cell[43-45]) »
+        -- 43 et 45 designent des POSITIONS dans le carnet, pas des
+        valeurs mesurees."""
+        cells = [
+            _code_cell("eval()", [_stream_output("scores\n")]),
+            _md_cell(
+                "- **Circularité structurelle** : les features sont dérivées "
+                "du label (la section cell[43-45] le montre)."),
+        ]
+        result = self._scan_tmp(tmp_path, cells)
+        assert result["verdict"] == "CLEAN", result
+        assert not result["derived_claims"]
+
+    def test_familleB_valeur_a_cote_de_l_ancre_reste_detectee(self, tmp_path):
+        """Faux negatif donne : une valeur ecrite A COTE de l'ancre n'est
+        pas un index -- « cell[43] : le F1=0,455 » reste un claim
+        controle, et l'ancre ne l'absout pas."""
+        cells = [
+            _code_cell("eval()", [_stream_output("scores\n")]),
+            _md_cell(
+                "La réserve structurelle est posée en cell[43] : le F1=0,455 "
+                "reste à prouver."),
+        ]
+        result = self._scan_tmp(tmp_path, cells)
+        assert result["verdict"] == "FABRICATION_DETECTED", result
+        assert any(f["normalized"] == "0.455" for f in result["findings"])
+
+    # --- famille C : l'ancre ne gouverne que la phrase qui la cite -------
+
+    def test_familleC_ancre_limitee_a_la_phrase(self, tmp_path):
+        """FP donne (GT-18c c.49) : une ligne enchaine deux reserves --
+        la premiere cite cell[45], la seconde cite un F1=0,455 imprime
+        par une cellule de code bien plus haut. L'ancre de la premiere
+        phrase ne doit pas priver la seconde de sa preuve."""
+        cells = [
+            _code_cell("eval()", [_stream_output(
+                "LLM claude-haiku-4.5      0.312    0.833  0.455\n")]),
+            _code_cell("noise()", [_stream_output("bruit\n")]),
+            _code_cell("noise()", [_stream_output("bruit\n")]),
+            _code_cell("eval()", [_stream_output("F1 = 1.000\n")]),
+            _md_cell(
+                "La réserve structurelle est posée en cell[45] : le F1=1,000 "
+                "ne mesure pas la théorie du partage. L'écart avec le LLM "
+                "épinglé (haiku-4.5, F1 = 0,455) n'est pas un résultat."),
+        ]
+        result = self._scan_tmp(tmp_path, cells)
+        assert result["verdict"] == "CLEAN", result
+        assert not result["derived_claims"]
+
+    def test_familleC_valeur_absente_des_sorties_reste_detectee(self, tmp_path):
+        """Faux negatif donne : meme forme, mais la valeur n'est IMPRIMEE
+        nulle part -- la phrase sans ancre retombe sur la recherche
+        ascendante, qui ne trouve rien, et le claim reste detecte."""
+        cells = [
+            _code_cell("eval()", [_stream_output("scores\n")]),
+            _md_cell(
+                "La réserve structurelle est posée en cell[45]. L'écart avec "
+                "le LLM épinglé (haiku-4.5, F1 = 0,455) n'est pas un résultat."),
+        ]
+        result = self._scan_tmp(tmp_path, cells)
+        assert result["verdict"] == "FABRICATION_DETECTED", result
+        assert any(f["normalized"] == "0.455" for f in result["findings"])
+
+    # --- famille D : la source nommee dans une phrase voisine ----------
+
+    def test_familleD_source_nommee_dans_la_phrase_voisine(self, tmp_path):
+        """FP donne (ICT-19 c.31, mesure le 25/11) : le paragraphe « A
+        retenir » etale la source d'un claim sur la phrase SUIVANTE --
+        « (voir cell[0]) » -- tandis que la phrase qui porte la valeur ne
+        cite qu'une ancre qui ne resout vers aucune cellule (« section
+        5.1 »). La valeur est IMPRIMEE (cellule 0, hors fenetre) : la
+        decoupe en phrase ne doit pas la rendre introuvable."""
+        cells = [
+            _code_cell("eval()", [_stream_output(
+                "repair_gain (S4 - diffusion)        = +0.8217 +/- 0.2722\n"
+                "recovery_score diffusion pure       ~ +0.0018\n")]),
+            _code_cell("noise()", [_stream_output("bruit\n")]),
+            _code_cell("noise()", [_stream_output("bruit\n")]),
+            _code_cell("noise()", [_stream_output("bruit\n")]),
+            _md_cell(
+                "Là où le témoin seul échouait, la séparation tient en espace "
+                "de champ : `repair_gain(S4) = +0.8217 ± 0.2722` contre le "
+                "témoin diffusion pure apparié en `I_thermo` (+0.0018) — "
+                "gate ENJEU-1 OK (section 5.1). La paire scalaire reste "
+                "affichée avec son FAIL (voir cell[0])."),
+        ]
+        result = self._scan_tmp(tmp_path, cells)
+        assert result["verdict"] == "CLEAN", result
+        assert not result["derived_claims"]
+
+    def test_familleD_valeur_absente_des_sorties_reste_detectee(self, tmp_path):
+        """Faux negatif donne : meme forme, mais la cellule nommee
+        n'imprime PAS la valeur -- le claim reste detecte."""
+        cells = [
+            _code_cell("eval()", [_stream_output("bruit\n")]),
+            _code_cell("noise()", [_stream_output("bruit\n")]),
+            _code_cell("noise()", [_stream_output("bruit\n")]),
+            _code_cell("noise()", [_stream_output("bruit\n")]),
+            _md_cell(
+                "Là où le témoin seul échouait, la séparation tient en espace "
+                "de champ : `repair_gain(S4) = +0.8217 ± 0.2722` contre le "
+                "témoin diffusion pure apparié en `I_thermo` (+0.0018) — "
+                "gate ENJEU-1 OK (section 5.1). La paire scalaire reste "
+                "affichée avec son FAIL (voir cell[0])."),
+        ]
+        result = self._scan_tmp(tmp_path, cells)
+        assert result["verdict"] == "FABRICATION_DETECTED", result
+        assert any(f["normalized"] == "0.8217" for f in result["findings"])
+
+
+class TestFpFamilies30367:
+    """#30367 / #24289 -- les 12 faux positifs de l'organe
+    `Markdown claims anchored to previous output`, mesures sur la tete de
+    PR #30367 (serie Search/Part3-Cas-pratiques) avec l'organe de `main`.
+
+    Les douze findings de `main` se reparagent en trois familles, chacune
+    avec son faux positif donne et son faux negatif donne (contrat
+    d'acceptance de l'issue) :
+
+    * famille 1 (entrees) -- un parametre d'instance ecrit en math
+      (`$G(50,0{,}4)$`) et un niveau statistique annonce en prose
+      (« les quantiles 2,5 % et 97,5 % ») ne sont pas des mesures ;
+    * famille 2 (derivation en prose) -- l'operation ecrite noir sur
+      blanc (`328/360 = 0,91`) et le rapport de deux colonnes d'une meme
+      ligne de sortie (« le rapport A*/BFS vaut `3,29` ») se verifient sur
+      la page ;
+    * famille 3 (renvoi en aval) -- une valeur annoncee « a la section
+      suivante » ou « (section 7) » est verifiee par le carnet lui-meme,
+      plus bas.
+
+    Chaque fixture ci-dessous est un extrait fidelise de la cellule mesuree.
+    """
+
+    def _scan_tmp(self, tmp_path, cells):
+        nb = _mk_nb(cells)
+        p = tmp_path / "fixture30367.ipynb"
+        p.write_text(json.dumps(nb, ensure_ascii=False), encoding="utf-8")
+        return check_notebook(p)
+
+    # --- famille 1 : un parametre d'instance n'est pas une mesure -------
+
+    def test_famille1_parametre_instance_en_math(self, tmp_path):
+        """FP donne (App-02 md[6]) : « une instance $G(50,0{,}4)$ » -- le
+        tokenizer lit la virgule '{,}' (espace fine insecable) comme un
+        separateur decimal et en extrait '50,0'. C'est la NOTATION de
+        l'instance, pas une mesure."""
+        cells = [
+            _code_cell("setup()", [_stream_output(
+                "networkx 3.6.1 ; scipy 1.18.1\n")]),
+            _md_cell(
+                "## 2. Le piege de l'instance unique\n\n"
+                "Une instance $G(50,0{,}4)$ illustre une comparaison "
+                "ponctuelle. Un nombre obtenu avec le statut `Feasible` est "
+                "une borne superieure, pas une preuve de $\\chi$."),
+        ]
+        result = self._scan_tmp(tmp_path, cells)
+        assert result["verdict"] == "CLEAN", result["findings"]
+        assert not result["derived_claims"]
+
+    def test_famille1_valeur_en_math_bare_reste_detectee(self, tmp_path):
+        """Faux negatif donne : une valeur mesuree ecrite en math, sans
+        parenthese d'arguments (`$12,5$`), n'est PAS un parametre
+        d'instance -- le finding reste."""
+        cells = [
+            _code_cell("eval()", [_stream_output("rien\n")]),
+            _md_cell("Le cout mesure vaut $12,5$."),
+        ]
+        result = self._scan_tmp(tmp_path, cells)
+        assert result["verdict"] == "FABRICATION_DETECTED", result
+        assert any(f["normalized"] == "12.5" for f in result["findings"])
+
+    # --- famille 1 : un niveau statistique n'est pas une mesure --------
+
+    def test_famille1_niveau_statistique_annonce(self, tmp_path):
+        """FP donne (App-02 md[15]) : « les quantiles 2,5 % et 97,5 % des
+        moyennes » -- un niveau CHOISI, applique par la cellule qui suit,
+        jamais mesure par elle."""
+        cells = [
+            _code_cell("stats()", [_stream_output(
+                "Glouton   moyenne=10.90 mediane=11.0 ecart-type=0.83\n")]),
+            _md_cell(
+                "## 4. Intervalle de confiance bootstrap\n\n"
+                "Reechantillonnons $B=2000$ fois avec remise, puis prenons les "
+                "quantiles 2,5 % et 97,5 % des moyennes."),
+        ]
+        result = self._scan_tmp(tmp_path, cells)
+        assert result["verdict"] == "CLEAN", result["findings"]
+        assert not result["derived_claims"]
+
+    def test_famille1_quantile_observe_reste_detecte(self, tmp_path):
+        """Faux negatif donne : « le quantile observe est de 0,75 » -- la
+        valeur est une MESURE de quantile, pas un niveau choisi : le mot
+        de niveau est suivi d'un connecteur de resultat, le finding
+        reste."""
+        cells = [
+            _code_cell("stats()", [_stream_output("rien\n")]),
+            _md_cell("Le quantile observe est de 0,75."),
+        ]
+        result = self._scan_tmp(tmp_path, cells)
+        assert result["verdict"] == "FABRICATION_DETECTED", result
+        assert any(f["normalized"] == "0.75" for f in result["findings"])
+
+    # --- famille 2 : l'operation ecrite en prose se verifie sur la page --
+
+    def test_famille2_equation_ecrite_en_prose(self, tmp_path):
+        """FP donne (App-17 md[6]) : « le rapport `328/360 = 0,91` » -- le
+        quotient est ecrit noir sur blanc a cote de la valeur : elle est
+        verifiable sur la page, sans cellule de code qui l'imprime."""
+        cells = [
+            _code_cell("tour()", [_stream_output(
+                "Demande totale: 328\nCapacite vehicule: 60\n")]),
+            _md_cell(
+                "### Lecture\n\n"
+                "Le rapport `328/360 = 0,91` mesure cette tension."),
+        ]
+        result = self._scan_tmp(tmp_path, cells)
+        assert result["verdict"] == "CLEAN", result["findings"]
+        assert not result["derived_claims"]
+
+    def test_famille2_equation_fausse_reste_detectee(self, tmp_path):
+        """Faux negatif donne : la MEME forme avec un quotient faux
+        (`328/360 = 0,95`) -- l'arithmetique de la page ne donne pas la
+        valeur annoncee, le finding reste."""
+        cells = [
+            _code_cell("tour()", [_stream_output(
+                "Demande totale: 328\nCapacite vehicule: 60\n")]),
+            _md_cell(
+                "### Lecture\n\n"
+                "Le rapport `328/360 = 0,95` mesure cette tension."),
+        ]
+        result = self._scan_tmp(tmp_path, cells)
+        assert result["verdict"] == "FABRICATION_DETECTED", result
+        assert any(f["normalized"] == "0.95" for f in result["findings"])
+
+    def test_famille2_derivee_operandes_imprimes(self, tmp_path):
+        """FP donne (App-17 md[27]) : « le 2-opt recupere `3,00` unites,
+        soit `0,72 %` du total » -- le taux se deduit des deux operandes
+        imprimes par la cellule (417,49 et 3,00)."""
+        cells = [
+            _code_cell("two_opt()", [_stream_output(
+                "Avant 2-opt: 417.49\nApres 2-opt: 414.49\n"
+                "Amelioration: 3.00\n")]),
+            _md_cell(
+                "### Lecture : un gain reel\n\n"
+                "`417,49` puis `414,49` : le 2-opt recupere `3,00` unites, "
+                "soit `0,72 %` du total."),
+        ]
+        result = self._scan_tmp(tmp_path, cells)
+        assert result["verdict"] == "CLEAN", result["findings"]
+        assert not result["derived_claims"]
+
+    def test_famille2_derivee_sans_operandes_imprimes_reste_detectee(
+            self, tmp_path):
+        """Faux negatif donne : la MEME prose sans la cellule qui imprime
+        les operandes -- rien ne permet de verifier le taux, le finding
+        reste."""
+        cells = [
+            _code_cell("two_opt()", [_stream_output("aucune mesure\n")]),
+            _md_cell(
+                "### Lecture : un gain reel\n\n"
+                "`417,49` puis `414,49` : le 2-opt recupere `3,00` unites, "
+                "soit `0,72 %` du total."),
+        ]
+        result = self._scan_tmp(tmp_path, cells)
+        assert result["verdict"] != "CLEAN", result
+        marked = [c["normalized"] for c in result["derived_claims"]]
+        marked += [f["normalized"] for f in result["findings"]]
+        assert "0.72" in marked
+
+    def test_famille2_rapport_de_deux_colonnes(self, tmp_path):
+        """FP donne (App-25-CSharp md[29]) : « le rapport A*/BFS ... `3,29` »
+        -- le rapport de deux colonnes d'une MEME ligne de sortie (481/146)
+        est lisible dans le tableau."""
+        cells = [
+            _code_cell("bench()", [_stream_output(
+                "# | BFS etats | A* etats | glouton etats | optimum coups\n"
+                "3 | 481 | 146 | 135 | 3\n")]),
+            _md_cell(
+                "Le rapport A*/BFS reste dans une fourchette etroite -- "
+                "`3,29` selon l'instance."),
+        ]
+        result = self._scan_tmp(tmp_path, cells)
+        assert result["verdict"] == "CLEAN", result["findings"]
+        assert not result["derived_claims"]
+
+    def test_famille2_rapport_sans_mot_de_rapport_reste_detecte(
+            self, tmp_path):
+        """Faux negatif donne : la MEME sortie et la MEME valeur, mais sans
+        le mot qui nomme le rapport -- rien ne dit de diviser ces deux
+        colonnes, le finding reste."""
+        cells = [
+            _code_cell("bench()", [_stream_output(
+                "# | BFS etats | A* etats | glouton etats | optimum coups\n"
+                "3 | 481 | 146 | 135 | 3\n")]),
+            _md_cell(
+                "Le cout de l'heuristique admissible reste a "
+                "`3,29` selon l'instance."),
+        ]
+        result = self._scan_tmp(tmp_path, cells)
+        assert result["verdict"] == "FABRICATION_DETECTED", result
+        assert any(f["normalized"] == "3.29" for f in result["findings"])
+
+    # --- famille 3 : le renvoi en aval est verifie par le carnet --------
+
+    def test_famille3_renvoi_section_suivante(self, tmp_path):
+        """FP donne (App-17 md[9]) : « l'objectif mesure a la section
+        suivante (`417,49`) » -- la valeur est annoncee comme mesuree
+        PLUS BAS, et le carnet l'y imprime reellement (cellule 26)."""
+        cells = [
+            _code_cell("greedy()", [_stream_output("Demande totale: 328\n")]),
+            _md_cell(
+                "### Lecture : ce que la carte annonce avant tout calcul\n\n"
+                "Le depot est central : c'est un choix pedagogique explicite. "
+                "Ici, l'objectif mesure a la section suivante\n"
+                "(`417,49`) sera donc domine par les trajets entre clients."),
+        ]
+        cells += [_code_cell(f"noise{i}()", [_stream_output(f"bruit {i}\n")])
+                  for i in range(6)]
+        cells.append(_code_cell("two_opt()", [_stream_output(
+            "objectif 2-opt : 417.49\n")]))
+        result = self._scan_tmp(tmp_path, cells)
+        assert result["verdict"] == "CLEAN", result["findings"]
+        assert not result["derived_claims"]
+
+    def test_famille3_valeur_absente_en_aval_reste_detectee(self, tmp_path):
+        """Faux negatif donne : la MEME prose, mais la cellule en aval
+        n'imprime PAS la valeur annoncee -- le renvoi ne prouve rien, le
+        finding reste."""
+        cells = [
+            _code_cell("greedy()", [_stream_output("Demande totale: 328\n")]),
+            _md_cell(
+                "### Lecture : ce que la carte annonce avant tout calcul\n\n"
+                "Le depot est central : c'est un choix pedagogique explicite. "
+                "Ici, l'objectif mesure a la section suivante\n"
+                "(`417,49`) sera donc domine par les trajets entre clients."),
+        ]
+        cells += [_code_cell(f"noise{i}()", [_stream_output(f"bruit {i}\n")])
+                  for i in range(6)]
+        cells.append(_code_cell("two_opt()", [_stream_output(
+            "objectif 2-opt : 418.49\n")]))
+        result = self._scan_tmp(tmp_path, cells)
+        assert result["verdict"] == "FABRICATION_DETECTED", result
+        assert any(f["normalized"] == "417.49" for f in result["findings"])
+
+    def test_famille3_renvoi_section_numerotee(self, tmp_path):
+        """FP donne (App-17 md[27]) : « le `-0,7 %` du 2-opt face au
+        `-3,4 %` d'OR-Tools (section 7) » -- la section 7 est APRES la
+        cellule de lecture, et son tableau imprime les deux taux."""
+        cells = [
+            _code_cell("two_opt()", [_stream_output(
+                "Avant 2-opt: 417.49\nApres 2-opt: 414.49\n")]),
+            _md_cell(
+                "### Lecture\n\n"
+                "Le `-0,7 %` du 2-opt face au `-3,4 %` d'OR-Tools (section 7) "
+                "situe le probleme."),
+            _md_cell("## 7. Le solveur de reference : OR-Tools Routing"),
+            _md_cell(
+                "Le solveur de reference ne demande aucun reglage manuel."),
+            _code_cell("compare()", [_stream_output(
+                "Greedy + 2-opt               414.49       -0.7%\n"
+                "OR-Tools (GLS)               403.45       -3.4%\n")]),
+        ]
+        result = self._scan_tmp(tmp_path, cells)
+        assert result["verdict"] == "CLEAN", result["findings"]
+        assert not result["derived_claims"]
+
+    def test_famille3_section_passee_ne_prouve_rien(self, tmp_path):
+        """Faux negatif donne : la valeur n'est imprimee que PLUS BAS, et
+        la phrase cite une section PASSEE (antérieure) -- un renvoi vers
+        l'arriere ne peut pas autoriser une valeur mesuree apres coup, le
+        finding reste."""
+        cells = [
+            _code_cell("setup()", [_stream_output("rien\n")]),
+            _md_cell("## 2. Mise en place"),
+            _md_cell(
+                "### Lecture\n\n"
+                "Le gain annonce en section 2 (`417,49`) reste a verifier."),
+            _code_cell("two_opt()", [_stream_output("objectif : 417.49\n")]),
+        ]
+        result = self._scan_tmp(tmp_path, cells)
+        assert result["verdict"] == "FABRICATION_DETECTED", result
+        assert any(f["normalized"] == "417.49" for f in result["findings"])
+
+
+class TestTimestampToken:
+    """#30598 : un jeton numerique situe DANS un horodatage ``hh:mm:ss``
+    est une POSITION dans le temps, pas une mesure.
+
+    Cas fondateur (carnet Drake-01, PR #30597) : la prose cite
+    ``(00:53:55)`` -- le jeton ``53`` etait signale en
+    ``UNPROVEN_DERIVATION``, alors que la phrase contient par ailleurs un
+    contexte de derivation (« l'ecart entre les deux lignes ») qui fait
+    passer le jeton au-dessus du plancher de significativite. Le controle
+    negatif (toujours dans la meme classe) verifie qu'un nombre ISOLER reste
+    detecte : l'exception ne porte que sur l'horodatage.
+    """
+
+    @pytest.mark.skipif(not hasattr(_cmco, "_is_timestamp_token"),
+                        reason="predicat introduit par le correctif #30598")
+    def test_timestamp_token_is_exempt(self):
+        src = "La video de reference (00:53:55) est citee dans la source."
+        for tok in ("00", "53", "55"):
+            pos = src.index(tok)
+            assert _cmco._is_timestamp_token(src, pos, pos + len(tok)), tok
+
+    @pytest.mark.skipif(not hasattr(_cmco, "_is_timestamp_token"),
+                        reason="predicat introduit par le correctif #30598")
+    def test_isolated_number_is_not_exempt(self):
+        src = "La video de reference a duré 53 secondes au total."
+        pos = src.index("53")
+        assert not _cmco._is_timestamp_token(src, pos, pos + len("53"))
+
+    @pytest.mark.skipif(not hasattr(_cmco, "_is_timestamp_token"),
+                        reason="predicat introduit par le correctif #30598")
+    def test_ratio_like_pair_is_not_exempt(self):
+        """Un ratio `3:45` n'est pas un horodatage : la forme retenue est
+        volontairement etroite (deux groupes de deux chiffres)."""
+        src = "Le rapport de 3:45 reste à vérifier."
+        for tok in ("3", "45"):
+            pos = src.index(tok)
+            assert not _cmco._is_timestamp_token(src, pos, pos + len(tok))
+
+    def test_timestamp_in_prose_does_not_raise_derivation(self, tmp_path: Path):
+        """Le cas fondateur, en forme reduite : la cellule markdown cite un
+        horodatage ET porte un contexte de derivation. Aucun jeton de
+        l'horodatage ne doit etre signale."""
+        nb = _mk_nb([
+            _code_cell("print('longueur = 12')", [_stream_output("longueur = 12")]),
+            _md_cell(
+                "La video de reference (00:53:55) est citee dans la source. "
+                "L'écart entre les deux lignes reste documente."
+            ),
+        ])
+        path = tmp_path / "timestamp.ipynb"
+        path.write_text(json.dumps(nb), encoding="utf-8")
+        result = check_notebook(path)
+        assert result["verdict"] == "CLEAN", result
+        assert not result["findings"], result["findings"]
+        assert not result.get("derived_claims"), result.get("derived_claims")
+
+    def test_real_claim_next_to_a_timestamp_stays_flagged(self, tmp_path: Path):
+        """Controle negatif : l'exception porte sur l'horodatage seul. Un
+        nombre mesure absent de la sortie, dans la meme cellule, doit
+        toujours etre signale -- l'horodatage voisin ne l'absout pas.
+
+        Le nombre est signale dans l'une des deux surfaces de l'organe
+        (``findings`` pour une fabrication, ``derived_claims`` pour une
+        derivation non prouvee) : le contrat verifie est « il reste
+        signale », pas la surface qui le porte."""
+        nb = _mk_nb([
+            _code_cell("print('longueur = 12')", [_stream_output("longueur = 12")]),
+            _md_cell(
+                "La video de reference (00:53:55) est citee dans la source. "
+                "L'écart entre les deux lignes vaut 0,73."
+            ),
+        ])
+        path = tmp_path / "timestamp_plus_claim.ipynb"
+        path.write_text(json.dumps(nb), encoding="utf-8")
+        result = check_notebook(path)
+        assert result["verdict"] != "CLEAN", result
+        reported = {c["normalized"] for c in result["findings"]}
+        reported |= {c["normalized"] for c in result.get("derived_claims", [])}
+        assert "0.73" in reported, result

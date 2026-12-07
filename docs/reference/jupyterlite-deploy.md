@@ -1,5 +1,7 @@
 # Deploiement JupyterLite du lot Python (pli 2.2 de l'Epic #27543)
 
+> REFERENCE — vivante — dernière révision 2026-12-05
+
 Ce document decrit le deploiement du lot de carnets Python **executes dans le
 navigateur** (noyau Pyodide) sous `/jupyterlite/` du site Quarto publie.
 
@@ -87,7 +89,7 @@ les modules locaux que le critere declare embarquables.
 
 Consequence mesuree : le lot passe de **sept carnets publies sur huit
 candidats** a **huit sur huit**. Le huitieme candidat n'est plus
-`Causalite-06-DoWhy-Instrument-Faible-Python.ipynb` (ecarte pour
+`Causalite-07-DoWhy-Instrument-Faible-Python.ipynb` (ecarte pour
 `dowhy_iv_organs -> dowhy : absent de la distribution`) : le critere ne le
 selectionne plus, donc le slot Causalite est pris par
 `Causalite-00-Echelle-de-Pearl-Intro-Python.ipynb`, dont les dependances
@@ -108,7 +110,7 @@ serie** du carnet est *embarquable* dans le bundle JupyterLite : ce n'est
 pas un motif de refus. Le deploiement doit donc l'embarquer pour de vrai.
 
 Mesure (premiere passe d'execution du lot) : le carnet
-`Causalite-06-DoWhy-Instrument-Faible-Python.ipynb` echoue a l'import en
+`Causalite-07-DoWhy-Instrument-Faible-Python.ipynb` echoue a l'import en
 navigation --
 
 ```text
@@ -208,7 +210,7 @@ demande le critere d'acceptation.
 | `AgentSystems-02-Perception-Active-Valeur-Information-Python.ipynb` | 6 | 6 | 0 | 15,8 | 6,7 |
 | `Quotients-Fibres-Recollement-Python.ipynb` | 9 | 9 | 0 | 20,4 | 6,8 |
 | `Argumentation-01-Toulmin-Model-Python.ipynb` | 7 | 7 | 0 | 14,4 | 6,8 |
-| `06-3-AudioDiffusion-Comparison-A-vs-B.ipynb` | 1 | 1 | 0 | 14,1 | 6,6 |
+| `Audio-06-3-AudioDiffusion-Comparison-A-vs-B-Python.ipynb` | 1 | 1 | 0 | 14,1 | 6,6 |
 | `Causalite-00-Echelle-de-Pearl-Intro-Python.ipynb` | 10 | 10 | 0 | 20,4 | 6,8 |
 | `Chaines-05-Energie-Hamiltonien-Premiere-Puissance-Python.ipynb` | 8 | 8 | 0 | 17,5 | 6,9 |
 | `Coalitions-04-Munkres-Affectation-Python.ipynb` | 10 | 10 | 0 | 34,0 | 6,8 |

@@ -257,7 +257,11 @@ def build_msp(
 
 
 def msp_mess3(max_depth: int = 6) -> MixedStatePresentation:
-    """MSP du Mess3 canonique (Marzen & Crutchfield 2017)."""
+    """MSP du banc :class:`Mess3Canonical` (famille Mess3).
+
+    Ce banc n'est pas le Mess3 de Marzen & Crutchfield 2017 : le generateur
+    conforme au papier est :class:`ict.bench_factorise.Mess3Marzen`.
+    """
     m = Mess3Canonical()
     prior = m.stationary()
     T = m.transition_matrix()

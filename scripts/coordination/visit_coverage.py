@@ -16,7 +16,7 @@ tes organes de vérification. »)
 
 Le tapis rapide n'equilibre que les issues SERVABLES par les workers (32 sur
 443 a la mesure du 20/11) : une issue ecartee par un code (LIVREE, MERGEE,
-COUVERTE, LABEL, GEL, RELACHEE...) depend d'un autre role, et aucun organe ne
+COUVERTE, LABEL, GEL, PAUSE...) depend d'un autre role, et aucun organe ne
 mesurait si ce role la visite. Cet organe attribue a chaque issue ouverte le
 role responsable de son prochain pas, mesure par role les issues sans visite du
 tour et les visitees non avancees, et verifie l'invariant du 16/11 sur le pool
@@ -31,6 +31,9 @@ Usage : visit_coverage.py [--json] [--dashboard-line] [--lecture <dossier>]
     (sorties : 0 tout est couvert ; 1 invariant viole ou issue d'urne / de
      revue sans visite au-dela du tour ; 2 lecture incomplete sans secours,
      jamais un faux 0)
+
+Les listes de numeros sont COMPLETES en `--json` ; la borne `LIMITE_LISTE`
+(20) ne vaut que pour l'affichage texte, ou la troncature se dit (#27725).
 """
 from __future__ import annotations
 
@@ -45,14 +48,17 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from coordination import (
     gh_bulk,
+    service_effectif,
     tapis_equilibre,
     tapis_origami,
     tapis_rapide,
     tapis_service,
+    tapis_simple,
 )
 from coordination.tapis_equilibre import FENETRE_J
-from coordination.tapis_marqueurs import _dt, _iso, evenements
-from coordination.tapis_rapide import LABEL_LIVRE, Etat
+from coordination.tapis_marqueurs import _dt, _iso
+from coordination.tapis_labels import LABEL_LIVRE, LABEL_PAUSE
+from coordination.tapis_rapide import Etat
 
 # Tous les roles, dans l'ordre du rapport ; `harnais` est exclu des agregats
 # « hors marathon » (l'issue est servie par le harnais sk-agent, pas par le pool).
@@ -60,11 +66,12 @@ ROLES = ("worker", "urne", "revue", "harnais", "mainteneur", "attente",
          "hors-flotte", "autre")
 ROLE_PAR_ECART = {
     "RECLAMEE": "worker", "LIVREE": "urne", "MERGEE": "urne", "COUVERTE": "revue",
-    "GEL": "mainteneur", "PAUSE": "attente", "RELACHEE": "attente",
+    "GEL": "mainteneur", "PAUSE": "attente",
     "PLAFOND": "attente",
     "ORIGAMI": "attente", "HORSFLOTTE": "hors-flotte",
 }
-LIMITE_LISTE = 20  # numeros cites par role ; les comptes, eux, restent entiers
+LIMITE_LISTE = 20  # numeros cites par role dans le TEXTE ; le JSON en rend la
+# liste complete (borne d'AFFICHAGE, pas de donnee -- #27725)
 _PR_RE = re.compile(r"#(\d+)")
 _URGENCE = frozenset({"urne", "revue"})  # roles que le cycle doit servir lui-meme
 
@@ -76,15 +83,19 @@ def role(etat: Etat) -> str:
     20/11 (443 issues hors marathons, 87 a zero visite dont 59 d'urne et 12 de
     revue) sort les 16 marathons des roles du pool, y compris ceux qui portent
     un ecart de livraison. Sinon, le role est deduit du code d'ecart ; un LABEL
-    qui ne nomme pas `candidate-delivered` n'est pas l'urne : `autre`, avec son
-    motif.
+    qui ne nomme pas `candidate-delivered` n'est pas l'urne : la pause est une
+    ATTENTE (#28114), tout autre label est `autre`, avec son motif.
     """
     if tapis_equilibre.est_marathon(etat):
         return "harnais"
     if etat.ecart in (None, "RECLAMEE"):
         return "worker"
     if etat.ecart == "LABEL":
-        return "urne" if LABEL_LIVRE in (etat.motif or "").lower() else "autre"
+        motif = (etat.motif or "").lower()
+        # Une pause posee en donnees est une ATTENTE (#28114), pas l'urne.
+        if LABEL_PAUSE in motif:
+            return "attente"
+        return "urne" if LABEL_LIVRE in motif else "autre"
     return ROLE_PAR_ECART.get(etat.ecart, "autre")
 
 
@@ -112,34 +123,66 @@ def parer_origami(etats_: list[Etat], lecture: gh_bulk.Lecture, *,
     return etat
 
 
+def avancees_fusionnees(dossier: Path | None = None) -> dict[int, list] | None:
+    """Les PR effectives FUSIONNEES, par issue : ``par_issue`` de l'historique.
+
+    C'est l'index que ``tapis_simple`` tient deja, en appliquant le canon
+    ``service_effectif.cibles_de_pr`` aux PR fusionnees : ``{issue: [date de
+    fusion, numero de PR]}``.
+
+    ``None`` quand la remontee de l'historique n'est pas COMPLETE
+    (``remontee.complete`` faux : fichier absent, illisible, ou lecture
+    arretee avant le filigrane). C'est le signal que ``tapis_simple`` porte
+    deja (``historique_exact``) ; sans lui, ``main`` fournissait toujours un
+    dict -- vide sur un historique absent -- et le bilan disait
+    ``mesuree: vrai`` en comptant comme non avancees des issues dont la PR
+    avait pu fusionner avant le point d'arret de la remontee (mesure de la
+    revue #29540, R3). ``bilan`` rend ce ``None`` par ``mesuree: faux``.
+    """
+    etat = tapis_simple.lire_historique(dossier or tapis_simple.store_dir())
+    if not (etat.get("remontee") or {}).get("complete"):
+        return None
+    return etat["par_issue"]
+
+
 def avancee(etat: Etat, lecture: gh_bulk.Lecture, maintenant: datetime,
-            jours: int = FENETRE_J) -> str | None:
+            jours: int = FENETRE_J, par_issue: dict[int, list] | None = None
+            ) -> str | None:
     """La preuve que l'issue a AVANCE dans la fenetre, ou None.
 
-    Deux preuves seulement, celles que la lecture porte : un marqueur
-    `[DELIVERED]` du fil date de la fenetre, ou un commit de
-    `lecture.citations` qui la cite dans la fenetre.
+    Une seule preuve (#29540, T1 -- mandat du 18/11 : « le seul vrai marqueur,
+    c'est la PR ») : une **PR effective fusionnee** dans la fenetre, celle que
+    l'historique du tapis attache a l'issue par le canon ``service_effectif``.
+    L'index est un parametre : ce module ne fait pas d'entree-sortie, c'est
+    ``main`` qui lit ``store_dir()`` du tapis (``avancees_fusionnees``). Sans
+    index fourni, la mesure n'est pas faite : un ``None`` ne dit jamais « rien
+    n'a avance », il dit « non mesure ».
 
-    Ce que la mesure ne voit pas : une FERMETURE (la lecture ne contient que
-    les issues ouvertes) ; une PR fusionnee sans commit cite (le squash cite sa
-    PR, pas forcement l'issue) ; un `[DELIVERED]` plus ancien que les 12
-    derniers commentaires lus (fil tronque, deja note « fil partiel » par le
-    tapis) ; `[INFO] candidate-delivered`, que `_livree` reconnait comme
-    livraison mais qui n'est pas retenu ici comme preuve d'avancee.
+    Ne sont plus des preuves, et le mandat le dit : un marqueur
+    `[DELIVERED]`, un commit cite (le squash cite sa PR, pas l'issue -- un
+    commit pouvait compter pour une issue que sa PR ne visait pas), un claim,
+    une mention. Jusqu'ici la mesure pouvait donc declarer « avancee » une
+    issue dont aucune PR n'a fusionne, et « non avancee » une issue servie par
+    une PR sans commit cite.
+
+    ``lecture`` reste en parametre : il ne sert plus la preuve, et la signature
+    ne bouge pas pour les appelants.
+
+    Limite, assumee : l'historique est celui de la machine, au moment de la
+    mesure -- un rejeu hors ligne lit l'historique courant, pas celui du jour
+    de sa lecture.
     """
-    limite = maintenant - timedelta(days=jours)
-    it = next((x for x in lecture.issues if x.get("number") == etat.numero), None)
-    livres = [ev for ev in evenements((it or {}).get("comments") or [])
-              if ev.marque == "DELIVERED" and ev.quand >= limite]
-    if livres:
-        ev = max(livres, key=lambda e: e.quand)
-        return f"[DELIVERED] de {ev.lane or '?'} le {_iso(ev.quand)[:10]}"
-    dates = [(d, c.get("sha") or "") for c in lecture.citations.get(etat.numero, [])
-             if (d := _dt(c.get("date"))) and d >= limite]
-    if dates:
-        quand, sha = max(dates)
-        return f"commit {sha[:7]} du {_iso(quand)[:10]}"
-    return None
+    if par_issue is None:
+        return None
+    # Une entree mal formee (dict, liste tronquee) se lit comme absente, par
+    # le canon du cache -- jamais une exception dans le bilan (revue R4).
+    entree = service_effectif.entree_lue(par_issue.get(etat.numero))
+    if entree is None:
+        return None
+    quand = _dt(entree[0])
+    if quand is None or quand < maintenant - timedelta(days=jours):
+        return None
+    return f"PR #{int(entree[1])} fusionnee le {_iso(quand)[:10]}"
 
 
 def _cle_creation(e: Etat) -> tuple[datetime, int]:
@@ -148,8 +191,26 @@ def _cle_creation(e: Etat) -> tuple[datetime, int]:
 
 
 def _bornes(etats_: list[Etat]) -> list[int]:
-    """Les numeros bornes a LIMITE_LISTE, tries par anciennete de creation."""
-    return [e.numero for e in sorted(etats_, key=_cle_creation)[:LIMITE_LISTE]]
+    """Les numeros du groupe, tries par anciennete de creation -- la liste
+    COMPLETE (#27725) : la borne ne vaut que pour l'affichage texte."""
+    return [e.numero for e in sorted(etats_, key=_cle_creation)]
+
+
+def _tronque(numeros: list[int], limite: int = LIMITE_LISTE) -> tuple[list[int], int]:
+    """La part affichee et le nombre de numeros caches par la borne."""
+    return numeros[:limite], max(0, len(numeros) - limite)
+
+
+def _liste_texte(numeros: list[int], limite: int = LIMITE_LISTE) -> str:
+    """`#1, #2, ... ... et 5 autres` : la troncature se voit au lieu de
+    disparaitre (#27725)."""
+    if not numeros:
+        return "aucune"
+    visibles, reste = _tronque(numeros, limite)
+    txt = ", ".join(f"#{n}" for n in visibles)
+    if reste:
+        txt += f" ... et {reste} autre" + ("s" if reste > 1 else "")
+    return txt
 
 
 def invariant(etats_: list[Etat], maintenant: datetime) -> dict:
@@ -215,17 +276,27 @@ def atteignable(etats_: list[Etat], lane: str, maintenant: datetime,
             "restantes": sorted(a_zero - servis)}
 
 
-def bilan(etats_: list[Etat], lecture: gh_bulk.Lecture, maintenant: datetime) -> dict:
+def bilan(etats_: list[Etat], lecture: gh_bulk.Lecture, maintenant: datetime,
+          par_issue: dict[int, list] | None = None) -> dict:
     """Le bilan par role, l'invariant et les urgences.
 
     Par role : nombre d'issues, sans visite du tour, visitees non avancees, et
-    les numeros bornes (anciennete de creation). `hors_marathon`,
+    les numeros (anciennete de creation). Les listes du JSON sont
+    COMPLETES (#27725) : la borne `LIMITE_LISTE` ne vaut que pour l'affichage
+    texte, ou la troncature se dit (« ... et N autres »). `hors_marathon`,
     `sans_visite` et `visitees_non_avancees` suivent la mesure du 20/11 (443
     issues et 87 a zero visite hors marathons, dont 59 d'urne et 12 de revue) :
     tous les marathons sont hors agregats. `urgences` : issues d'urne ou de
     revue a zero visite, creees il y a plus de FENETRE_J jours -- c'est la
     sortie 1 du cycle.
+
+    ``par_issue`` est l'index des PR effectives fusionnees (canon #29540 T1) ;
+    sans lui, rien n'est declare avance et ``avancee.mesuree`` dit FAUX dans le
+    bilan : une liste vide se lit « aucune avancee mesuree », pas « rien n'a
+    avance ». ``main`` fournit l'index lu dans l'historique du tapis, et
+    ``None`` quand sa remontee n'est pas complete (``avancees_fusionnees``).
     """
+    index = {} if par_issue is None else par_issue
     par_role = {r: {"issues": 0, "sans_visite": 0, "visitees_non_avancees": 0,
                     "numeros_sans_visite": [], "numeros_non_avancees": []}
                 for r in ROLES}
@@ -241,7 +312,8 @@ def bilan(etats_: list[Etat], lecture: gh_bulk.Lecture, maintenant: datetime) ->
             autres.append(e)
         if r == "revue":
             revues.append(e)
-        non_avancee = e.visites > 0 and avancee(e, lecture, maintenant) is None
+        non_avancee = e.visites > 0 and avancee(e, lecture, maintenant,
+                                                par_issue=index) is None
         if e.visites == 0:
             par_role[r]["sans_visite"] += 1
             groupes[r]["zero"].append(e)
@@ -269,7 +341,7 @@ def bilan(etats_: list[Etat], lecture: gh_bulk.Lecture, maintenant: datetime) ->
         par_role[r]["numeros_sans_visite"] = _bornes(groupes[r]["zero"])
         par_role[r]["numeros_non_avancees"] = _bornes(groupes[r]["non_avancees"])
     revue_prs = []
-    for e in sorted(revues, key=_cle_creation)[:LIMITE_LISTE]:
+    for e in sorted(revues, key=_cle_creation):
         pr = pr_de_revue(e)
         if pr is not None:
             revue_prs.append({"numero": e.numero, "pr": pr})
@@ -285,9 +357,11 @@ def bilan(etats_: list[Etat], lecture: gh_bulk.Lecture, maintenant: datetime) ->
         "jamais_visitees_nombre": len(jamais),
         "urgences": {"nombre": len(urgences), "numeros": _bornes(urgences)},
         "redecider_au_service": {"nombre": len(redecider), "numeros": _bornes(redecider)},
+        "avancee": {"mesuree": par_issue is not None, "issues_indexees": len(index),
+                    "source": "historique.json du tapis (PR effectives fusionnees)"},
         "revue_prs": revue_prs,
         "autres": [{"numero": e.numero, "motif": e.motif}
-                   for e in sorted(autres, key=_cle_creation)[:LIMITE_LISTE]],
+                   for e in sorted(autres, key=_cle_creation)],
     }
 
 
@@ -331,37 +405,43 @@ def _texte(r: dict, source: str) -> str:
         d = r["roles"][nom]
         if not d["issues"]:
             continue
-        zero = ", ".join(f"#{n}" for n in d["numeros_sans_visite"]) or "aucune"
-        non = ", ".join(f"#{n}" for n in d["numeros_non_avancees"]) or "aucune"
+        zero = _liste_texte(d["numeros_sans_visite"])
+        non = _liste_texte(d["numeros_non_avancees"])
         lignes.append(f"  {nom:10s} {d['issues']:4d} issues, {d['sans_visite']:3d} "
                       f"a 0 visite, {d['visitees_non_avancees']:3d} non avancees "
                       f"-- a 0 : {zero} ; non avancees : {non}")
     lignes.append("Invariant du 16/11 (pool servable, hors claim propre et "
                   f"marathon) : {'VIOLE' if inv['viole'] else 'respecte'}")
     if inv["viole"]:
-        lignes.append("  a 0 visite : "
-                      + (", ".join(f"#{n}" for n in inv["a_zero"][:LIMITE_LISTE]) or "aucune"))
-        lignes.append("  a 2 visites ou plus : "
-                      + (", ".join(f"#{n}" for n in inv["a_deux"][:LIMITE_LISTE]) or "aucune"))
+        lignes.append("  a 0 visite : " + _liste_texte(inv["a_zero"]))
+        lignes.append("  a 2 visites ou plus : " + _liste_texte(inv["a_deux"]))
     u = r["urgences"]
-    suite = f" -- {', '.join(f'#{n}' for n in u['numeros'])}" if u["nombre"] else ""
+    suite = f" -- {_liste_texte(u['numeros'])}" if u["nombre"] else ""
     lignes.append(f"Urgences (urne / revue sans visite, creee il y a plus de "
                   f"{FENETRE_J} j) : {u['nombre']}{suite}")
     red = r.get("redecider_au_service") or {"nombre": 0, "numeros": []}
     if red["nombre"]:
         lignes.append(f"A re-decider au service (fil tronque, l'ecart peut changer "
                       f"sur le fil complet) : {red['nombre']} -- "
-                      + ", ".join(f"#{n}" for n in red["numeros"]))
+                      + _liste_texte(red["numeros"]))
     att = r.get("atteignable")
     if att:
-        eq = ", ".join(f"#{n}" for n in att["equite"]) or "aucune"
+        eq = _liste_texte(att["equite"])
         lignes.append(f"Atteignabilite du tapis : {att['tours']} tour(s) pour servir "
                       f"les {att['jamais_visitees']} issues jamais visitees "
                       f"({att['servies']} servies, {len(att['restantes'])} restantes) ; "
                       f"equite (une issue deja visitee servie pendant qu'une autre "
                       f"attend) : {eq}")
-    for a in r["autres"]:
+    for a in r["autres"][:LIMITE_LISTE]:
         lignes.append(f"Autre role (motif non mappe) : #{a['numero']} -- {a['motif']}")
+    if len(r["autres"]) > LIMITE_LISTE:
+        lignes.append(f"Autre role (motif non mappe) : ... et "
+                      f"{len(r['autres']) - LIMITE_LISTE} autre(s)")
+    if not (r.get("avancee") or {}).get("mesuree"):
+        lignes.append("Avancees NON MESUREES : la remontee de l'historique du "
+                      "tapis n'est pas complete -- les « non avancees » ci-dessus "
+                      "sont des visites sans preuve lue, pas des visites sans "
+                      "service.")
     return "\n".join(lignes)
 
 
@@ -405,7 +485,7 @@ def main(argv: list[str] | None = None, run: gh_bulk.Run = gh_bulk.run_defaut,
     # Le parcage Origami, comme dans le tirage : un EPIC parque n'est pas un
     # travail de worker, son depliage est reserve au coordinateur.
     origami = parer_origami(etats_, lecture, reseau=not args.lecture)
-    r = bilan(etats_, lecture, maintenant)
+    r = bilan(etats_, lecture, maintenant, par_issue=avancees_fusionnees())
     r["atteignable"] = atteignable(etats_, args.lane, maintenant)
     r["origami"] = {"measured": origami.get("measured"), "parked": origami.get("parked"),
                     "reason": origami.get("reason")}

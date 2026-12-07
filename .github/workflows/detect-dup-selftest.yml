@@ -92,7 +92,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          python scripts/detect_duplicate_issues.py --self-test --limit 600 --window-seconds 60 && RC=0 || RC=$?
+          python scripts/coordination/detect_duplicate_issues.py --self-test --limit 600 --window-seconds 60 && RC=0 || RC=$?
           echo "cli-exit=$RC"
           if [ "$RC" -eq 2 ]; then
             echo "SELF-TEST BROKEN: positive control #13050/#13051 missing"
@@ -108,7 +108,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          python scripts/detect_duplicate_issues.py --self-test --limit 600 --window-seconds 0 > blind.json 2> blind.err && RC=0 || RC=$?
+          python scripts/coordination/detect_duplicate_issues.py --self-test --limit 600 --window-seconds 0 > blind.json 2> blind.err && RC=0 || RC=$?
           echo "cli-exit=$RC"
           cat blind.err
           N_PAIRS=$(python -c "import json;print(json.load(open('blind.json'))['n_pairs'])")

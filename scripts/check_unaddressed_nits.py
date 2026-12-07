@@ -110,15 +110,6 @@ except ImportError:  # charge via importlib dans les tests (hors scripts/)
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "ci"))
     import gh_identity
 
-# Lectures REST conditionnelles (ETag persiste, partage par machine) : meme
-# protocole que pr_gate #26260, etendu aux processus courts de B.0. Le module
-# porte les invariants ; `gh_json` ne fait que router les argv applicables.
-try:
-    import gh_etag
-except ImportError:  # meme shim que gh_identity (tests hors scripts/)
-    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "ci"))
-    import gh_etag
-
 # #27881 — la grammaire des marqueurs (familles FORMELLE / PROSE, vocabulaire
 # des verdicts) et le predicate de signalement sont extraits dans
 # `scripts/ci/nit_markers.py` : l'organe ne doit pas grossir (cliquet de
@@ -128,6 +119,44 @@ try:
 except ImportError:  # meme shim que gh_identity (tests hors scripts/)
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "ci"))
     import nit_markers
+
+# #27874 — le RAPPORT (verdict, bloc « A RELIRE », notes de preuve) est
+# extrait dans `scripts/ci/nit_rapport.py` : cible T5 du cliquet de taille
+# (separer la grammaire des marqueurs, l'evaluation et le rapport).
+try:
+    import nit_rapport
+except ImportError:  # meme shim que nit_markers (tests hors scripts/)
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "ci"))
+    import nit_rapport
+
+# #27012 point 3 — le funnel d'appel gh (routing ETag puis subprocess, avec
+# bascule UNIQUE vers le jeton App de la lane sur rate-limit 403/429) est
+# extrait dans `scripts/ci/gh_app_failover.py`.
+try:
+    import gh_app_failover
+except ImportError:  # meme shim que nit_markers (tests hors scripts/)
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "ci"))
+    import gh_app_failover
+
+# #28924 -- le diagnostic « pourquoi une réserve survit » (nature de la
+# réserve, condition échouée par chaque réponse candidate) vit dans
+# `scripts/ci/nit_why_alive.py` : l'organe ne garde que le canal `_why` de
+# `_lift_eligible` et les accroches (cliquet de taille, cible T5).
+try:
+    import nit_why_alive
+except ImportError:  # meme shim que nit_markers (tests hors scripts/)
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "ci"))
+    import nit_why_alive
+
+# #30594 -- la detection STRUCTURELLE des rubriques de reserves (rubrique
+# `## Reserves`, items `R1`/`Reserve n`) est extraite dans
+# `scripts/ci/nit_reserve_rubric.py` : l'organe ne doit pas grossir (cliquet
+# de taille `script_size_ceilings.json`).
+try:
+    import nit_reserve_rubric
+except ImportError:  # meme shim que nit_markers (tests hors scripts/)
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "ci"))
+    import nit_reserve_rubric
 
 REPO = "jsboige/CoursIA"
 
@@ -942,6 +971,61 @@ _QUOTED_RANGES = re.compile(
 def _strip_quoted(body: str) -> str:
     """Retire les segments cites (guillemets typo, backtick, bloc code)."""
     return _QUOTED_RANGES.sub(" ", body)
+
+
+# #29890 — les lignes de citation Markdown (`> ...`) sont du TEXTE CITE, au
+# meme titre que les guillemets, le backtick ou le bloc de code que
+# `_QUOTED_RANGES` retire deja de la surface. Elles ne portaient aucune
+# neutralisation : l'organe lisait donc le PREFIXE DE ROLE d'un lift sur la
+# premiere ligne citee.
+# Cas fondateur : le mainteneur leve sa reserve sur #29824 (commentaire
+# 7330100622, 2026-12-02T00:04:04Z) en CITANT d'abord la reponse de l'auteur
+# (`> [ACTION] Redensification poussee ...`) puis en ecrivant « Je leve ma
+# reserve » en voix nue : le prefixe cite `[ACTION]` etait lu comme un role
+# et la levee etait refusee (motif ROLE, #14850) — une levee reelle du
+# mainteneur bloquait une PR prete.
+# La regle est unique : un texte cite ne porte NI prefixe de role, NI phrase
+# de levee.
+_BLOCKQUOTE_LINE_RE = re.compile(r"(?m)^[ \t]*>[^\n]*")
+
+
+def _blockquote_is_decor(body: str) -> bool:
+    """#29890 — un bloc cite qui porte un ARBITRAGE NOMME est-il un decor ?
+
+    #10906 (non-regression `test_override_pose_apres_decor_leve`) : le
+    coordinateur ecrit
+
+        > [OVERRIDE] lane myia-po-2026:CoursIA
+        > Levee de la reserve Hermes, reportee sur #11058.
+
+    Le `>` y est un **decor** : l'acte est pose par celui qui ecrit, et le
+    decor ne doit pas annuler la levee. La discrimination ne porte donc pas
+    sur le `>` mais sur le TEXTE CITE : un bloc qui porte un marqueur
+    d'arbitrage explicite (`[OVERRIDE] lane <machine>`, pose en tete, fail-
+    CLOSED #13030) est un acte pose ; un bloc sans ce marqueur est une
+    citation, et son contenu ne vaut pas voix de celui qui cite.
+    """
+    for line in body.splitlines():
+        if line.lstrip().startswith(">") and OVERRIDE_LANE.search(line):
+            return True
+    return False
+
+
+def _neutralize_blockquotes(body: str) -> str:
+    """Neutralise les lignes de citation Markdown, EN ISO-LONGUEUR.
+
+    Les offsets consommes en aval (ordre concern/lift #12908, proximite SHA
+    #13083) sont ceux de la chaine d'origine : le remplacement se fait donc
+    par des espaces, comme `_QUOTED_RANGES` dans `_live_lift_positions`.
+
+    Exception : un bloc cite qui porte un arbitrage nomme est un DECOR
+    (#10906) — il n'est pas neutralise, sinon la levee qu'il contient
+    cesserait d'etre comptee.
+    """
+    if _blockquote_is_decor(body):
+        return body
+    return _BLOCKQUOTE_LINE_RE.sub(
+        lambda m: " " * (m.end() - m.start()), body)
 
 
 def _lift_cancelled(stripped: str) -> bool:
@@ -2306,7 +2390,7 @@ def _review_explicit_non_blocking(body: str) -> bool:
 # review. On retire donc les occurrences de COMMENT_WITH_CONCERNS de la surface
 # nettoyee (sans quoi le marqueur « CONCERNS » qu'il contient se compterait
 # lui-meme) et on exige qu'il ne reste AUCUN concern vivant.
-def _sole_live_concern_is_comment_prefix(body: str) -> bool:
+def _sole_live_concern_is_comment_prefix(body: str, persona: bool = True) -> bool:
     """Hors le prefixe CWC, le corps porte-t-il encore un concern VIVANT ?
 
     Retourne ``True`` quand le prefixe est le seul concern emis (l'exemption
@@ -2317,7 +2401,10 @@ def _sole_live_concern_is_comment_prefix(body: str) -> bool:
         return False
     surface = _strip_mentioned_verdicts(_strip_quoted(body))
     residuel = re.sub("COMMENT_WITH_CONCERNS", " ", surface, flags=re.IGNORECASE)
-    return not has_live_marker(residuel, CONCERN_MARKERS)
+    # #30594 -- une enumeration de reserves n'est pas absorbable par le
+    # prefixe « comment only » : elle est une reserve a part entiere.
+    return not (has_live_marker(residuel, CONCERN_MARKERS)
+                or (persona and nit_reserve_rubric.enumerates_reserves(body)))
 
 
 def _excerpt(body: str) -> str:
@@ -2781,7 +2868,8 @@ def _live_lift_positions(normalised: str) -> list[int]:
     #       aucune forme fléchie française ne PRÉFIXE « levée » — la
     #       tolérance préfixe ne vit qu'à droite.
     scanned = _QUOTED_RANGES.sub(
-        lambda q: " " * (q.end() - q.start()), normalised)
+        lambda q: " " * (q.end() - q.start()),
+        _neutralize_blockquotes(normalised))
     negation_zones: list[tuple[int, int]] = []
     for neg in _SCOPE_NEGATION_RE.finditer(scanned):
         ends = [j for j in (scanned.find(c, neg.end()) for c in ".!?\n")
@@ -3745,25 +3833,17 @@ def gh_json(args: list[str]) -> object:
             f"budget de passe nits de {NITS_PASS_BUDGET_S:.0f} s depasse -- "
             "PR rendue absente (non evaluee, #18829), #21882 Option C")
     _count_api_call(args)
-    # Lectures REST conditionnelles (#26260, extension cross-processus) : les
-    # chemins `api repos/...` sans drapeau passent par l'ETag persiste partage
-    # par machine. Un 304 est une PREUVE SERVEUR que le chemin est inchange
-    # depuis le corps cache -- B.0 est un organe de merge, aucun corps n'est
-    # jamais servi sans reponse du serveur, donc aucun faux vert possible.
-    # Tout echec non-304 leve les memes exceptions que le chemin d'origine
-    # (CalledProcessError / JSONDecodeError / TimeoutExpired).
-    etag_path = gh_etag.etag_applicable(args)
-    if etag_path is not None:
-        body, served_by_304 = gh_etag.conditional_get(
-            etag_path, timeout=GH_CALL_TIMEOUT_S)
-        if served_by_304:
-            API_USAGE["rest_304"] += 1
-        return _project_gh_payload(args, body)
-    out = subprocess.run(
-        ["gh", *args], capture_output=True, text=True, encoding="utf-8", check=True,
-        timeout=GH_CALL_TIMEOUT_S,
-    ).stdout
-    return _project_gh_payload(args, json.loads(out))
+    # Le routing d'appel vit dans gh_app_failover (#27012 point 3) : lectures
+    # REST conditionnelles par l'ETag persiste partage par machine (#26260 --
+    # un 304 est une PREUVE SERVEUR que le chemin est inchange, aucun corps
+    # n'est jamais servi sans reponse du serveur), sinon `gh` en subprocess ;
+    # sur rate-limit 403/429, bascule UNIQUE vers le jeton App de la lane.
+    return _project_gh_payload(args, gh_app_failover.call(
+        args, timeout=GH_CALL_TIMEOUT_S, on_304=_count_rest_304))
+
+
+def _count_rest_304() -> None:
+    API_USAGE["rest_304"] += 1
 
 
 def _project_added_symbol_patch(patch: str) -> str:
@@ -4914,7 +4994,30 @@ def _opens_on_lift(body: str) -> bool:
 # centrée « nit/reserve »). Les posts CLI Windows — multi-lignes status,
 # chemins, SHAs, « All tests green » — n'ont aucune de ces structures et
 # retournent False, donc le CRLF proxy les laisse passer (None).
-_UI_WEB_NIT_BULLET_RE = re.compile(r"\r\n\s*(?:[-*]\s|\d+\.\s)\S")
+_UI_WEB_NIT_BULLET_RE = re.compile(
+    r"\r\n[ \t]*(?:[-*]|\d+\.)[ \t]+(?P<item>[^\r\n]*)")
+# #19810 (2e instance, 2026-12-04) — une puce n'est une structure de plainte
+# que si elle porte de la PROSE. Mesure fondatrice : les tranches T1 de #21490
+# postent le marqueur que le translation-guard reclame lui-meme (« no override
+# label ... no comment marker '[TRANSLATION-OVERRIDE] <motif>' ») sous forme
+# d'une LISTE DE CHEMINS en puces ; le transport CLI Windows fournit le CRLF,
+# la puce fournissait le HUMAN, et l'organe bloquait chaque PR sur le
+# commentaire de sa propre lane (PR #30422, #30429, #30433 : live_concern
+# False, phrase-repere plainte absente, seule la puce matchait). Un inventaire
+# de chemins ou d'identifiants n'est pas une reserve ; le corpus USER_NIT
+# (« - il va falloir splitter ») reste HUMAN.
+_INLINE_CODE_RE = re.compile(r"`[^`\r\n]*`")
+_PATHLIKE_RE = re.compile(
+    r"\S*[/\\]\S*"
+    r"|[\w.-]+\.(?:csv|tsv|py|json|ipynb|lean|cs|md|txt|ya?ml)\b")
+
+
+def _bullet_carries_prose(item: str) -> bool:
+    """La puce porte-t-elle de la prose, une fois code inline et chemins otes ?"""
+    txt = _PATHLIKE_RE.sub(" ", _INLINE_CODE_RE.sub(" ", item))
+    return len(re.findall(r"[^\W\d_]{2,}", txt)) >= 2
+
+
 _UI_WEB_NIT_PHRASE_RE = re.compile(
     r"\b(?:attention|heads[- ]?up|warning|please|merci[,\s]|"
     r"il (?:va falloir|reste|y a|n'?y a pas)|pourrais[- ]tu|"
@@ -4939,8 +5042,15 @@ def _looks_like_ui_web_nit(body: str) -> bool:
 
     Windows CLI : multi-lignes status (chemins absolus, SHAs 728146a78e,
     « All tests green », « CI passing »). Aucun marqueur de plainte → False.
+
+    #30473 — la puce n'est une plainte que si elle porte de la PROSE
+    (`_bullet_carries_prose`) : une liste de chemins ou d'identifiants est un
+    inventaire. Sans ce resserrement, le marqueur `[TRANSLATION-OVERRIDE]`
+    que le translation-guard reclame bloque sa propre PR (mesure : 6 des 9
+    tranches T1 de #21490).
     """
-    if _UI_WEB_NIT_BULLET_RE.search(body):
+    if any(_bullet_carries_prose(m.group("item"))
+           for m in _UI_WEB_NIT_BULLET_RE.finditer(body)):
         return True
     if _UI_WEB_NIT_PHRASE_RE.search(body):
         return True
@@ -4955,6 +5065,16 @@ def classify(author: str, body: str) -> str | None:
     if not body.strip():
         return None  # attestation pure : le gate en lit le verdict, pas l'organe
     stripped = body.lstrip()
+    # #30594 -- la detection des rubriques de reserves ne vise que les REVUES
+    # de persona (Hermes / NanoClaw) : une enumeration dans le commentaire
+    # d'une lane reste un compte-rendu de travail, pas une reserve (une lane
+    # ne doit pas pouvoir se bloquer elle-meme par ses propres constats), et
+    # la revue du COORDINATEUR qui leve les reserves R1..R4 en les nommant
+    # (mesure : PR #30350, `[OVERRIDE] lane myia-ai-01:CoursIA`) n'est pas
+    # une enumeration de reserves.
+    persona = (author in PERSONA_ALIAS_LOGINS
+               or (author == "jsboige"
+                   and bool(_PERSONA_MARKERS_RE.search(_strip_quoted(body)))))
     # #12143 — Hermes severity glyphes (subordonne LIFT_MARKERS, fix concomitant
     # du PR #12148 fondateur) : un glyphe est une EMISSION, et une emission
     # ne se laisse pas eteindre par un mot de levee (LGTM, Merged, etc.) pose
@@ -4994,6 +5114,12 @@ def classify(author: str, body: str) -> str | None:
     if (has_live_lift(_strip_mentioned_verdicts(_strip_quoted(body)))
             and not _lift_cancelled(_strip_quoted(body))
             and not has_live_marker(_strip_quoted(body), SEVERITY_GLYPHS)
+            # #30594 -- une revue qui ENUMERE une reserve vivante ne se leve
+            # pas elle-meme : l'etage lift est deja refuse par
+            # `_formal_concern_precedes_lift` quand un verdict formel precede
+            # la levee ; l'enumeration est l'equivalent structurel (mesure :
+            # #30478, dont la levee narrative absorbait R1 « a nommer »).
+            and not (persona and nit_reserve_rubric.enumerates_reserves(body))
             # #12836 / #12798 : une revalidation COMMENT_WITH_CONCERNS peut
             # narrer la levee anterieure qu'elle REFUTE. Seul un verdict Hermes
             # formel place AVANT le mot de levee garde la reserve vivante ; les
@@ -5048,6 +5174,11 @@ def classify(author: str, body: str) -> str | None:
     # de reserve. Uniquement pour CONCERN_MARKERS et l'etage lift (symetrie
     # #13083 ci-dessus) : VERDICT_POSITIVE garde le body brut.
     live_concern = has_live_marker(_strip_mentioned_verdicts(_strip_quoted(body)), CONCERN_MARKERS)
+    # #30594 -- une revue qui ENUMERE ses reserves (rubrique `## Reserves`,
+    # items `R1`/`Reserve n`) est une reserve, quelle que soit sa
+    # formulation : le filet de marqueurs ne voit pas une enumeration.
+    live_concern = live_concern or (
+        persona and nit_reserve_rubric.enumerates_reserves(body))
     # #13938 — exemption de « comment-only Hermes » : quand un reviewer pose
     # `[Hermes] COMMENT_WITH_CONCERNS` (verdict de pure emission, force a
     # state:COMMENTED par #12311) ET que le corps declare explicitement
@@ -5065,7 +5196,7 @@ def classify(author: str, body: str) -> str | None:
         # marqueur de prose (« avant merge ») ni un glyphe (🟡) emis dans la
         # MEME review. L'exemption ne tient que si le prefixe CWC est le SEUL
         # concern vivant du corps.
-        and _sole_live_concern_is_comment_prefix(body)
+        and _sole_live_concern_is_comment_prefix(body, persona)
     ):
         return None
     if not live_concern and _HUMAN_VERDICT_RE.search(body):
@@ -5131,6 +5262,11 @@ _reviews_author_of_rest = b0_funnel._reviews_author_of_rest
 _pr_review_bundle = b0_funnel._pr_review_bundle
 improper_dismissals = b0_funnel.improper_dismissals
 ThreadsIncomplete = b0_funnel.ThreadsIncomplete
+
+# #28924 -- meme proxy LIVE, pour le diagnostic `nit_why_alive.explain` : ses
+# collaborateurs (can_lift, has_live_lift, classify, les patrons de role) se
+# lisent dans les globales de l'organe a chaque appel.
+_HOST = _FunnelHost(globals())
 
 
 def _names_author(body: str, author: str) -> bool:
@@ -5264,7 +5400,8 @@ def _scope_lifted_sentence(body: str, needle_re) -> bool:
     return False
 
 
-def _override_scopes_reserve(lift_body: str, nit_author: str) -> bool:
+def _override_scopes_reserve(lift_body: str, nit_author: str,
+                              nit_body: str | None = None) -> bool:
     """#14216 — un OVERRIDE coordinateur nomme-t-il LA reserve qu'il leve ?
 
     La trappe #11639 agissait par PR, jamais par reserve : un seul
@@ -5291,6 +5428,21 @@ def _override_scopes_reserve(lift_body: str, nit_author: str) -> bool:
     (branche self de ``_lift_eligible``). Un nit d'auteur inconnu (compte
     supprime) reste levable : un scope ne peut pas nommer ce qui n'a pas
     de nom.
+
+    #27873 — la forme 2 discriminait sur le SEUL LOGIN : toute reserve
+    postee sous `jsboige` (login de poussee partage, cf #13316) etait
+    traitee comme une reserve de persona. C'est faux pour une reserve USER
+    (voix nue du mainteneur, meme login) : un override qui ne nomme qu'une
+    reserve de persona éteignait aussi le Concern du mainteneur. Mesure
+    sur PR #27153 : l'override `myia-ai-01` du 21/11 20:54Z (« Je leve la
+    reserve de clusterManager-Myia (review NanoClaw ...) … ; Le Concern du
+    mainteneur … attend son arbitrage ») rendait `rc=0` en eteignant le
+    `Concern:` du 17/11 18:53Z — contre l'intention explicite de l'override.
+    La discrimination passe donc par la NATURE de la reserve : la mention
+    de persona ne la scope que si la reserve ELLE-MEME porte le marqueur
+    de persona (le self-bot qui la porte). Une reserve user sans marqueur
+    n'est plus scopee par une mention « Hermes/NanoClaw » qui qualifie une
+    AUTRE reserve nommee dans la meme phrase.
     """
     if not nit_author:
         return True
@@ -5305,7 +5457,18 @@ def _override_scopes_reserve(lift_body: str, nit_author: str) -> bool:
                            + r"(?![A-Za-z0-9_-])")
     if _scope_lifted_sentence(body, author_re):
         return True
-    if nit_author in PERSONA_ALIAS_LOGINS or nit_author == "jsboige":
+    if nit_author in PERSONA_ALIAS_LOGINS:
+        return _scope_lifted_sentence(
+            body, re.compile(r"(?i)\b(?:hermes|nanoclaw)\b"))
+    if nit_author == "jsboige":
+        # #27873 — la mention de persona ne vaut QUE pour une reserve de
+        # persona (self-bot qui la porte : marqueur dans le corps). Une
+        # reserve user (voix nue) sous le meme login n'est pas scopee par
+        # elle. `nit_body is None` = appelant historique sans le corps :
+        # comportement d'avant preserve (fail-open sur l'absence d'info).
+        if nit_body is not None and not _PERSONA_MARKERS_RE.search(
+                _strip_quoted(nit_body)):
+            return False
         return _scope_lifted_sentence(
             body, re.compile(r"(?i)\b(?:hermes|nanoclaw)\b"))
     return False
@@ -5459,8 +5622,23 @@ def analyse(pr_data: dict, threads: list[dict], cutoff: datetime,
                 return True
         return False
 
+    # #28924 -- `_why` : canal de DIAGNOSTIC, jamais de verdict. Les sorties
+    # negociees de cette fonction etaient muettes (« BLOCKED -- 1 nit non
+    # leve » sans dire quelle condition avait echoue : mesure sur #28876,
+    # ou la lane a du lire le code pour comprendre que le prefixe `[ACTION]`
+    # de sa reponse etait lu comme un prefixe de role). Quand l'appelant
+    # fournit une liste, chaque refus y ajoute le couple `(tag, detail)` que
+    # `nit_why_alive.refusal` construit, et rend `False` comme avant ; sans
+    # liste, `_refuse` rend `False` et rien d'autre -- le libelle n'est meme
+    # pas evalue. Aucun booleen de cette fonction ne lit `_why`.
     def _lift_eligible(lift_author: str, nit_author: str,
-                       lift_body: str = "", nit_body: str = "") -> bool:
+                       lift_body: str = "", nit_body: str = "",
+                       _why: list | None = None) -> bool:
+        def _refuse(key: str, *args) -> bool:
+            if _why is not None:
+                _why.append(nit_why_alive.refusal(key, *args))
+            return False
+
         if lift_author == nit_author:
             # #14947 ET #14850 -- meme login n'est pas meme voix. `jsboige`
             # est A LA FOIS le compte du user, l'identite de poussee partagee
@@ -5516,7 +5694,20 @@ def analyse(pr_data: dict, threads: list[dict], cutoff: datetime,
             #   * Lift `[OVERRIDE] lane <machine>` par coordinateur leve
             #     tout (autorite coordinateur). La voie
             #     override reste ouverte comme echappatoire nommee.
-            stripped_lift = _strip_quoted(lift_body or "")
+            # #29890 — la SURFACE DE PORTEE du lift ignore les lignes de
+            # citation Markdown : un prefixe de role cite (`> [ACTION] ...`)
+            # ne porte plus la portee. La phrase de levee citee ne leve plus
+            # rien non plus (`_live_lift_positions` neutralise les memes
+            # lignes). La regle est unique : le texte cite n'est pas la voix
+            # de celui qui cite.
+            #
+            # UNE exception, et une seule : un bloc cite qui porte un
+            # ARBITRAGE NOMME (`[OVERRIDE] lane <machine>`) est un DECOR —
+            # l'acte est pose par celui qui ecrit (#10906, non-regression
+            # `test_override_pose_apres_decor_leve`). Ce qui distingue les
+            # deux cas n'est pas le `>` : c'est le TEXTE CITE.
+            stripped_lift = _strip_quoted(_neutralize_blockquotes(lift_body or ""))
+            lift_role_surface = stripped_lift
             stripped_nit = _strip_quoted(nit_body or "")
             # Voie 0 -- override coordinateur. Meme login
             # ou pas, l'arbitre tiers nomme par `[OVERRIDE] lane <machine>`
@@ -5539,7 +5730,9 @@ def analyse(pr_data: dict, threads: list[dict], cutoff: datetime,
             if lift_has_persona and nit_has_persona:
                 return True
             if lift_has_persona and not nit_has_persona:
-                return False  # #14850 scope : lift persona ne leve pas user
+                # #14850 scope : lift persona ne leve pas user
+                return _refuse("PERSONA-SCOPE", nit_why_alive.shown_prefix(
+                    _PERSONA_MARKERS_RE.search(stripped_lift)))
             # Voie 1b -- lift ROLE leve la reserve du MEME role ; la
             # lane d'attache du role leve la reserve de ce role
             # (#18937). Cas fondateur PR #18849 : l'adjoint (lane
@@ -5554,7 +5747,7 @@ def analyse(pr_data: dict, threads: list[dict], cutoff: datetime,
             # lane tierce et reserve user voix nue restent hors scope
             # (pas de return False ici : la chute vers les voies 2/3
             # garde leur fail-closed).
-            lift_role_m = _ROLE_PREFIX_RE.search(stripped_lift)
+            lift_role_m = _ROLE_PREFIX_RE.search(lift_role_surface)
             nit_role_m = _ROLE_PREFIX_RE.search(stripped_nit)
             if lift_role_m and nit_role_m:
                 if (_bracket_token(lift_role_m)
@@ -5579,7 +5772,9 @@ def analyse(pr_data: dict, threads: list[dict], cutoff: datetime,
             if lift_has_lane and nit_has_lane:
                 return True
             if lift_has_lane and not nit_has_lane:
-                return False  # #14850 scope : lift lane tierce ne leve pas user
+                # #14850 scope : lift lane tierce ne leve pas user
+                return _refuse("LANE-SCOPE", nit_why_alive.shown_prefix(
+                    _CROSS_LANE_LIFT_RE.search(stripped_lift)))
             # Voie 3 -- self-lift voix nue par l'auteur de SA reserve voix nue.
             # L'auteur leve SA PROPRE reserve voix nue par une phrase de
             # levee NOMINATIVE (`EXPLICIT_LIFT_MARKERS` : « Je leve »,
@@ -5653,7 +5848,7 @@ def analyse(pr_data: dict, threads: list[dict], cutoff: datetime,
             # `[Hermes]` en voix nue "Mon concern est traite et ferme").
             # Sans cette exception, voie 3 deviendrait incapable de
             # fermer une review persona posee par le self-bot lui-meme.
-            stripped_lift_role = stripped_lift
+            stripped_lift_role = lift_role_surface
             lift_has_role = bool(_ROLE_PREFIX_RE.search(stripped_lift_role))
             lift_self_closes_persona = bool(
                 re.search(r"(?i)\b(?:mon concern|ma reserve|ma review|mon review)\b",
@@ -5671,7 +5866,23 @@ def analyse(pr_data: dict, threads: list[dict], cutoff: datetime,
             # reserve, sans signature distincte. C'est l'auto-reponse
             # de l'auteur de la reserve sur sa propre remarque -- le cas
             # fondateur #14850 LGTM voix nue de Hermes sur reserve user.
-            return False
+            # #28924 -- la chute nomme la premiere condition qui a echoue,
+            # dans l'ordre ou le `if` ci-dessus les evalue : prefixe de role,
+            # puis voix nue sous `jsboige` sur une reserve de persona, puis
+            # l'absence de phrase de levee. C'est le cas mesure sur #28876 :
+            # une reponse `[ACTION] …` est refusee par la premiere.
+            if lift_has_role:
+                if nit_role_m:
+                    return _refuse(
+                        "ROLE-DIFFERENT",
+                        nit_why_alive.shown_prefix(lift_role_m),
+                        nit_why_alive.shown_prefix(nit_role_m))
+                return _refuse("ROLE-SCOPE",
+                               nit_why_alive.shown_prefix(lift_role_m),
+                               nit_has_persona, nit_has_lane)
+            if lift_author == "jsboige" and nit_has_persona:
+                return _refuse("NU-SUR-PERSONA")
+            return _refuse("AUCUNE-LEVEE")
         # #13609 -- alias de persona Hermes/NanoClaw cross-login. La persona
         # parle sous clusterManager-Myia ET jsboige. Quand elle leve SA
         # propre reserve sous l'autre login, c'est sa levee. Le marqueur
@@ -5704,7 +5915,7 @@ def analyse(pr_data: dict, threads: list[dict], cutoff: datetime,
             # Myia sur elle-meme, voie nue voie 3) ni l'override
             # coordinateur (#11639).
             if _lift_signed_by_pr_lane(lift_body or "", pr_data.get("body") or ""):
-                return False
+                return _refuse("PERSONA-LANE")
             return True
         # #13495 — la trappe coordinateur ci-dessous ne s'ouvre pas pour
         # l'auteur de la PR : sinon la voie 3 (report par issue nommee) serait
@@ -5712,7 +5923,7 @@ def analyse(pr_data: dict, threads: list[dict], cutoff: datetime,
         # forme d'auto-levee pour laquelle #13316 a deja retire jsboige des
         # comptes de levee.
         if lift_author == pr_author:
-            return False
+            return _refuse("AUTEUR-PR")
         # #11639 : l'override NOMME du coordinateur — l'arbitre tiers de B.0.
         # La restriction d'auteur reste la regle pour tout le monde (elle
         # bloque l'auto-levee d'un bystander, #11145) ; seule la trappe ecrite
@@ -5740,12 +5951,13 @@ def analyse(pr_data: dict, threads: list[dict], cutoff: datetime,
             # (``_adjoint_liftable_reserve``) : reserve du coordinateur,
             # nit user, reserve d'une autre lane ou d'un humain ->
             # fail-closed, pas levee.
-            if m is None or not _adjoint_liftable_reserve(nit_author,
-                                                          nit_body):
-                return False
+            if m is None:
+                return _refuse("OVERRIDE-ADJOINT-TETE")
+            if not _adjoint_liftable_reserve(nit_author, nit_body):
+                return _refuse("OVERRIDE-ADJOINT-PERIMETRE", nit_author)
         elif not (lift_author in LIFT_OVERRIDE_LOGINS
                   and (m is not None or siege)):
-            return False
+            return _refuse("AUTEUR-TIERS", lift_author, nit_author)
         if siege and m is None:
             # Le scope #14216 est porte par la DECLARATION du nit
             # lui-meme : le reviewer designe son siege, le siege designe
@@ -5758,7 +5970,11 @@ def analyse(pr_data: dict, threads: list[dict], cutoff: datetime,
         # nomination de la reserve d'autrui (login ou persona Hermes), il ne
         # leve que les siennes. La trappe reste fermee a l'auteur de la PR
         # (garde ci-dessus) : le scope n'ouvre pas la porte d'auto-levee.
-        return _override_scopes_reserve(lift_body or "", nit_author)
+        # #27873 — le corps de la reserve est transmis : la discrimination
+        # persona/user se fait sur sa NATURE, pas sur le seul login.
+        if _override_scopes_reserve(lift_body or "", nit_author, nit_body):
+            return True
+        return _refuse("OVERRIDE-SANS-NOM")
 
     # Fenetre 2026-08-16 (#11222) : les temps plats ne suffisent pas pour un
     # CHANGES_REQUESTED. Une PHRASE explicite de levee (LIFT_MARKER non
@@ -6028,6 +6244,21 @@ def analyse(pr_data: dict, threads: list[dict], cutoff: datetime,
                             f"review:{state}"))
 
     blocking = []
+    # #28924 -- les surfaces que le diagnostic `nit_why_alive` relit, figees
+    # AVANT la boucle : ce sont exactement celles que les trois branches
+    # ci-dessous consultent (phrases de levee apres le crible SHA, re-reviews
+    # APPROVED, renvois a une issue de suivi).
+    _why_ctx = {
+        "cutoff": cutoff, "pr_author": pr_author, "pr_number": pr_number,
+        "pr_data": pr_data, "explicit_lifts": explicit_lifts,
+        "voided_lifts": voided_lifts, "followup_lifts": followup_lifts,
+        "approved_rereviews": approved_rereviews,
+        "lift_eligible": _lift_eligible,
+    }
+    # #27873 — corps des réserves qui SURVIVENT (auteur -> corps). Sert à la
+    # discrimination persona/user du scope d'override : la nature de la
+    # réserve se lit dans son corps, pas dans son seul login.
+    surviving_reserve_bodies: dict[str, str] = {}
     for (when, kind, login, body, src) in signals:
         if when is None or when >= cutoff:
             continue
@@ -6126,14 +6357,20 @@ def analyse(pr_data: dict, threads: list[dict], cutoff: datetime,
         # deux nits de 11:07. Le push est reporté comme contexte, pas comme levée
         # — seule une réponse écrite (ou un thread résolu) lève une remarque.
         pushed_after = last_commit is not None and last_commit > when
-        blocking.append({
+        surviving_reserve_bodies.setdefault(login, body)
+        entry = {
             "kind": kind, "author": login, "src": src,
             "channel": "review" if src.startswith("review") else "comment",
             "at": when.isoformat(),
             "gap_hours": round((cutoff - when).total_seconds() / 3600.0, 1),
             "code_pushed_after": pushed_after,
             "excerpt": _excerpt(body),
-        })
+        }
+        # #28924 -- la CAUSE de survie : cles additives, posees APRES le
+        # verdict de cette branche. Aucun booleen de l'organe ne les lit.
+        entry.update(nit_why_alive.explain(_HOST, _why_ctx,
+                                           (when, kind, login, body, src)))
+        blocking.append(entry)
 
     for t in threads:
         if t["resolved"] or t["outdated"]:
@@ -6144,6 +6381,9 @@ def analyse(pr_data: dict, threads: list[dict], cutoff: datetime,
             "at": t.get("createdAt") or "?",
             "where": f"{t.get('path')}:{t.get('line')}",
             "excerpt": _excerpt(t.get("body") or ""),
+            # #28924 -- memes cles additives qu'une reserve ; un thread ne se
+            # leve par aucune des trois surfaces, sa cause est son etat meme.
+            **nit_why_alive.explain_inline(),
         })
 
     # #13316 — un override ECARTE pour cause d'auteur doit etre NOMME. Avant,
@@ -6196,7 +6436,9 @@ def analyse(pr_data: dict, threads: list[dict], cutoff: datetime,
         for login in sorted({b.get("author") for b in blocking
                              if b.get("author") not in ("", author)
                              and not _override_scopes_reserve(
-                                 body or "", b.get("author") or "")})
+                                 body or "", b.get("author") or "",
+                                 surviving_reserve_bodies.get(
+                                     b.get("author") or ""))})
     ] + [
         # Q185 — meme exigence de nomination pour la voix adjointe : un
         # override adjoint qui laisse survivre une reserve est nomme avec sa
@@ -6262,6 +6504,7 @@ def analyse(pr_data: dict, threads: list[dict], cutoff: datetime,
             "at": c.get("createdAt"),
             "after_last_commit": bool(last_commit and when > last_commit),
             "body": body,
+            "diff_files": nit_rapport.diff_payload_files(body),
         })
     # Ce qui suit le dernier commit est le plus a risque (rien ne peut
     # pretendre l'avoir traite) ; s'y ajoute la queue -- exactement les
@@ -6286,6 +6529,19 @@ def analyse(pr_data: dict, threads: list[dict], cutoff: datetime,
     after_lc = [u for u in unevaluated if u["after_last_commit"]]
     before_lc = [u for u in unevaluated if not u["after_last_commit"]]
     to_read = sorted(after_lc + before_lc[-3:], key=lambda u: u["at"] or "")
+
+    # #30341/#30346 -- un diff colle n'est pas une phrase de levee. L'organe
+    # ne l'evalue pas (`classify` lit des marqueurs) et rendait rc=0 ; le
+    # coordinateur ne fusionne pas une phrase que la sortie commitee contredit.
+    # Avertissement SEUL : ni `blocked`, ni le rc. Il porte sur TOUS les non
+    # evalues, pas seulement sur `to_read` -- un diff colle dans un commentaire
+    # omis de l'affichage doit quand meme etre signale (`unevaluated_total`
+    # compte deja le total ; ceci en nomme le sous-ensemble le plus dangereux).
+    diff_payload_warnings = [
+        {"author": u["author"], "at": u["at"],
+         "after_last_commit": u["after_last_commit"], "files": u["diff_files"]}
+        for u in unevaluated if u["diff_files"]
+    ]
 
     # #15511 (P1) -- boucle de diagnostic sans action : > 3 [DIAG]
     # consecutifs sans [ACTION] intercale. Ne lit QUE les commentaires
@@ -6314,6 +6570,7 @@ def analyse(pr_data: dict, threads: list[dict], cutoff: datetime,
         "rewind_artifacts": rewind_artifacts,
         "unevaluated": to_read,
         "unevaluated_total": len(unevaluated),
+        "diff_payload_warnings": diff_payload_warnings,
         "diag_loop": diag_loop,
     }
 
@@ -6330,121 +6587,28 @@ LIST_FIELDS = "number,title,mergedAt,url,comments,reviews,author"
 
 
 def _ok_line(pr: int, result: dict) -> str:
-    """La ligne de verdict, avec sa reserve DANS la ligne (#13512, #13779).
-
-    `OK -- aucun nit non leve` repond « aucune phrase de levee ne manque », et
-    RIEN D'AUTRE : un commentaire que `classify` n'a pas su lire n'est pas un
-    commentaire absent. `_print_unevaluated` le dit -- mais il le dit SOUS la
-    ligne, et c'est la LIGNE qui circule : un agent qui rapporte « organe OK sur
-    #N » cite le verdict, pas le bloc. Un `OK` cite sans sa reserve certifie
-    alors exactement le silence que cet organe refuse de certifier, et la
-    promesse de #13779 (« cesser de certifier le silence ») s'arrete a la
-    frontiere du stdout.
-
-    Mesure fondatrice (2026-09-21, arbitrage ai-01) : `check_unaddressed_nits.py`
-    rendait `rc=0` -- et sa ligne `OK` a ete citee -- sur deux PRs dont les
-    reserves vivaient dans le bloc « NON EVALUE(S) ». Un `rc=0` n'est pas une
-    dispense de lecture, mais rien ne le rappelait la ou le verdict se lit.
-
-    Le compte qui voyage est le TOTAL non evalue, jamais le sous-ensemble
-    affiche -- meme regle que l'en-tete de `_print_unevaluated`. Quand il n'y a
-    rien a relire, la ligne reste celle d'avant, octet pour octet.
-    """
-    total = result.get("unevaluated_total") or 0
-    if not total:
-        return f"OK  PR #{pr} — aucun nit non leve."
-    return (
-        f"OK  PR #{pr} — aucun nit non leve parmi les commentaires evalues ; "
-        f"{total} commentaire(s) NON EVALUE(S) — lire le bloc A RELIRE ci-dessous."
-    )
+    """Delegate a `scripts/ci/nit_rapport.py` (#27874, extraction T5)."""
+    return nit_rapport.ok_line(pr, result)
 
 
 def _print_unevaluated(result: dict) -> None:
-    """Imprimer verbatim ce que l'organe n'a pas evalue (#13512).
+    """Delegate a `scripts/ci/nit_rapport.py` (#27874, extraction T5)."""
+    nit_rapport.print_unevaluated(result)
 
-    La ligne de verdict porte desormais le compte (`_ok_line`) ; ce bloc reste
-    le detail -- le propos est le meme : ce que l'organe n'a pas su classer, il
-    l'imprime.
-    """
-    rows = result.get("unevaluated") or []
-    if not rows:
-        return
-    # #13779 : le compte imprime est celui du TOTAL non evalue, pas celui des
-    # lignes affichees -- un organe dont tout le propos est de ne pas certifier
-    # son propre silence ne peut pas sous-declarer ce qu'il n'a pas lu.
-    total = result.get("unevaluated_total") or len(rows)
-    omitted = total - len(rows)
-    after = sum(1 for r in rows if r["after_last_commit"])
-    tail = f", dont {after} posterieur(s) au dernier commit" if after else ""
-    cut = f" — {len(rows)} affiche(s), {omitted} plus ancien(s) omis" if omitted > 0 else ""
-    print()
-    print(f"  --- A RELIRE : {total} commentaire(s) NON EVALUE(S) par cet organe{tail}{cut} ---")
-    print("  Le verdict ci-dessus ne porte QUE sur les phrases de levee. Ces")
-    print("  commentaires n'ont pas ete classes : les lire avant `gh pr merge`.")
-    for r in rows:
-        mark = " [APRES LE DERNIER COMMIT]" if r["after_last_commit"] else ""
-        print()
-        print(f"  * {r['author']} — {r['at']}{mark}")
-        lines = r["body"].split("\n")
-        for line in lines[:8]:
-            print(f"      {line[:160]}")
-        if len(lines) > 8:
-            print(f"      ... (+{len(lines) - 8} ligne(s))")
-    print()
+
+def _print_diff_warnings(result: dict) -> None:
+    """Delegate a `scripts/ci/nit_rapport.py` (#30341/#30346, avertissement seul)."""
+    nit_rapport.print_diff_warnings(result)
 
 
 def _print_sha_notes(result: dict) -> None:
-    """#13639 : nommer les levees dont la preuve citee manque de la PR.
+    """Delegate a `scripts/ci/nit_rapport.py` (#27874, extraction T5).
 
-    #15556 : distinguer l'ARTEFACT du vrai defaut -- un push muet
-    (wake-commit, amend de message) ne change pas l'arbre, la preuve citee
-    reste byte-pour-byte vraie ; seul le SHA a change. Les deux cas ne
-    demandent pas le meme geste au lecteur, et l'artefact ne bloque pas.
+    La constante `_BLOB_UNCOMPARABLE` reste propriete de l'organe : elle est
+    passee en argument, donc `mod._BLOB_UNCOMPARABLE` reste lisible par les
+    tests existants.
     """
-    for a in result.get("rewind_artifacts") or []:
-        if a["reason"] == "same_tree":
-            why = "arbre identique à la tête"
-        elif a["reason"] == "rebase_preserved":
-            why = "rebase sur base avancée, blobs identiques par chemin"
-        elif a["reason"] == "symbols_survive":
-            # #20066 piste 2 : le blob a bougé (la PR a continué de
-            # travailler), mais la SUBSTANCE de la levée est mesurée
-            # présente -- chaque def/class introduit par le commit cité
-            # existe encore à la tête.
-            why = ("blobs modifiés mais symboles introduits par la levée "
-                   "tous présents à la tête")
-        else:
-            why = "fichiers de la PR inchangés"
-        print(f"  [i] levee de {a['author']} à {a['at']} cite {a['sha']} "
-              f"rembobiné par un push muet ({why}) — preuve conservée, "
-              f"non bloquant")
-    for v in result.get("voided_lifts") or []:
-        # #20066 -- `tree_differs` dit que les deux arbres sont connus et
-        # differents ; il ne dit pas qu'un BLOB a ete compare. Quand
-        # `sha_files` est vide (pas d'entree pour ce SHA), ou la carte de la
-        # tete vide, `_rebase_blob_state` rend `uncomparable` : le refus est
-        # le meme, le libelle doit dire qu'aucun blob n'a ete regarde.
-        if not v.get("tree_differs"):
-            detail = " — arbre non comparable, refus conservateur"
-        elif v.get("blob_state") == _BLOB_UNCOMPARABLE:
-            detail = (" — l'arbre DIFFÈRE de la tête : aucun blob comparable, "
-                      "refus conservateur")
-        elif (v.get("symbols") or {}).get("verdict") == "missing":
-            # #20066 piste 2 : le fond a ÉTÉ mesuré, et il manque -- c'est
-            # la seule formule qui ait le droit de parler de réserve, car
-            # elle nomme ce qui a disparu.
-            absents = ", ".join((v["symbols"].get("missing") or [])[:5])
-            detail = (f" — l'arbre DIFFÈRE de la tête : blob modifié et "
-                      f"symbole(s) introduit(s) par la levée ABSENT(s) de "
-                      f"la tête ({absents})")
-        else:
-            detail = (" — l'arbre DIFFÈRE de la tête : blob modifié depuis la levée, fond non vérifié")
-        print(f"  [!] NON LEVE — levee de {v['author']} à {v['at']} : cite "
-              f"{v['sha']}, absent des commits de la PR (résolu côté serveur, "
-              f"mais rembobiné par un push ultérieur){detail}")
-    for w in result.get("absent_sha_warnings") or ():
-        print(f"  [i] levee de {w['author']} à {w['at']} cite {w['sha']} "
-              f"(absent des commits, non rattaché à cette PR) — non bloquant")
+    nit_rapport.print_sha_notes(result, _BLOB_UNCOMPARABLE)
 
 
 def analyse_pr(pr: int) -> dict:
@@ -6528,13 +6692,16 @@ def gate(pr: int, as_json: bool) -> int:
         print(_ok_line(pr, result))
         _print_sha_notes(result)
         _print_unevaluated(result)
+        _print_diff_warnings(result)
     else:
         print(f"BLOCKED  PR #{pr} — {len(result['blocking'])} nit(s) non leve(s) :\n")
         for b in result["blocking"]:
             where = b.get("where", "")
             gap = f" (+{b['gap_hours']}h avant merge)" if "gap_hours" in b else ""
             print(f"  [{b['kind']}] {b['author']} via {b['src']}{where}{gap}")
-            print(f"      {b['excerpt']}\n")
+            print(f"      {b['excerpt']}")
+            nit_why_alive.print_notes(b)
+            print()
         for o in result.get("ignored_overrides", ()):
             # #13316 : dire POURQUOI l'override visible n'a rien eteint — le
             # silence etait le mode d'echec couteux (#13030, #12096).
@@ -6543,6 +6710,7 @@ def gate(pr: int, as_json: bool) -> int:
         print("Lever chaque nit (reponse explicite, thread inline resolu, ou issue de suivi nommee)")
         print("avant `gh pr merge`. Cf CLAUDE.md section B.0.")
         _print_unevaluated(result)
+        _print_diff_warnings(result)
     return 1 if result["blocked"] else 0
 
 

@@ -23,7 +23,7 @@ resurrects the leak. The only honest fix is **source-level** — remove the
 subprocess.check_call(...)`` fallback when truly needed).
 
 This script is the **detector** sibling of the manual fixes shipped in #6310
-(Search-3-Informed) and #6313 (CSP-1-Fundamentals). It:
+(Search-3-Informed) and #6313 (CSP-01-Fundamentals-Python). It:
 
 - scans a notebook (or repo-wide) for code cells whose source contains
   ``pip install`` (with or without ``!`` / ``%`` / sys.executable prefix),
@@ -288,5 +288,28 @@ def main(argv: list[str] | None = None) -> int:
     return 0
 
 
+def _force_utf8_stdio() -> None:
+    """Emit stdout/stderr in UTF-8 whatever the console code page.
+
+    Two outputs of this audit are not cp1252-representable: a cell preview may
+    carry any glyph of the notebook it quotes, and ``--json`` documents are
+    consumed by ``pip_leak_delta.py``, which opens them with
+    ``encoding="utf-8"``. Under a cp1252 pipe the ``print`` raises
+    ``UnicodeEncodeError`` (measured 2026-12-03: U+2713 in a preview on the
+    local fast lane, PR #30179 -- the guard went red while its delta was zero),
+    and a redirected ``--json`` file would be written in the local page, i.e.
+    unreadable by its own consumer.
+
+    ``PYTHONIOENCODING`` is only inherited: a direct invocation carries no
+    guarantee that the pipe is UTF-8, so protect it at the source, as
+    ``scripts/check_lane_claim.py`` does. Called from ``__main__`` rather than
+    ``main`` so the test suite's capture streams are left untouched.
+    """
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
+
+
 if __name__ == "__main__":
+    _force_utf8_stdio()
     sys.exit(main())

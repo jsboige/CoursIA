@@ -27,9 +27,10 @@ fondamental dont dérivent les règles de propagation :
 - `hidden_single_sound` : si une valeur ne peut aller que dans une seule cellule d'une
   portée, toute solution l'y place.
 
-L'équivalence Sudoku ⇔ couverture exacte (Knuth, 4 familles de contraintes) est un
-jalon naturel laissé ouvert (non `sorry`-backed) — la soundness de la propagation est
-livrée intégralement.
+L'équivalence Sudoku ⇔ couverture exacte (Knuth, 4 familles de contraintes) est
+**prouvée** par `Sudoku.ExactCover.sudoku_iff_exact_cover` (0 `sorry`) ; la complétude
+des règles de propagation reste ouverte, délibérément non `sorry`-backed — la soundness
+de la propagation est livrée intégralement.
 
 Mathlib fournit `Finset`, l'injectivité sur un ensemble (`Set.InjOn`), et l'arithmétique
 des images finies nécessaires.

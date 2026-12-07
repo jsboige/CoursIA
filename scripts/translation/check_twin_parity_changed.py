@@ -48,6 +48,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path, PurePosixPath
@@ -70,16 +71,16 @@ def changed_notebooks(repo_root: Path, diff_range: str) -> Optional[List[str]]:
     n'est pas une absence de défaut.
     """
     proc = subprocess.run(
-        ["git", "diff", "--name-only", "--diff-filter=AMR", diff_range],
-        cwd=repo_root, capture_output=True, text=True, encoding="utf-8",
-        errors="replace",
+        ["git", "diff", "--name-only", "-z", "--diff-filter=AMR", diff_range],
+        cwd=repo_root, capture_output=True,
     )
     if proc.returncode != 0:
-        print(f"ERROR: git diff illisible ({diff_range}) : {proc.stderr.strip()}",
+        print(f"ERROR: git diff illisible ({diff_range}) : "
+              f"{os.fsdecode(proc.stderr).strip()}",
               file=sys.stderr)
         return None
-    return [line.strip() for line in proc.stdout.splitlines()
-            if line.strip().endswith(".ipynb")]
+    return [os.fsdecode(path) for path in proc.stdout.split(b"\0")
+            if path.endswith(b".ipynb")]
 
 
 def derive_candidate_pairs(changed: List[str]) -> Set[Tuple[str, str, str]]:
@@ -96,11 +97,13 @@ def derive_candidate_pairs(changed: List[str]) -> Set[Tuple[str, str, str]]:
         posix = PurePosixPath(path)
         stem = posix.stem
         parent = str(posix.parent) if str(posix.parent) != "." else ""
-        suffix_match = ctp._SUFFIX_RE.match(stem)
-        if suffix_match and suffix_match.group("lang") in ctp.TARGET_LANGS:
-            src_stem = suffix_match.group("stem")
+        lang = next((candidate for candidate in ctp.TARGET_LANGS
+                     if stem.endswith(f"_{candidate}")
+                     and stem[:-len(candidate) - 1]), None)
+        if lang:
+            src_stem = stem[:-(len(lang) + 1)]
             src = f"{parent}/{src_stem}.ipynb" if parent else f"{src_stem}.ipynb"
-            candidates.add((src, path, suffix_match.group("lang")))
+            candidates.add((src, path, lang))
         else:
             for lang in ctp.TARGET_LANGS:
                 trd = f"{parent}/{stem}_{lang}.ipynb" if parent \
@@ -159,8 +162,17 @@ def derive_registry_pairs(registry_dir: Path,
     for pair in pairs:
         if not isinstance(pair, dict):
             continue
-        members = {str(pair.get(k, "")).replace("\\", "/")
-                   for k in ("python", "csharp")}
+        # Un cote NON DECLARE (cle absente, `null` explicite ou chaine vide)
+        # n'est le membre d'aucune paire : il ne doit rien apporter a
+        # `members`. `str(pair.get(k, ""))` en faisait un chemin vide (cle
+        # absente) ou la chaine "None" (`rust: null`), et un `changed` portant
+        # l'une de ces valeurs matchait la paire a tort (Hermes 6102244835).
+        members = set()
+        for k in ("python", "csharp", "rust"):
+            v = pair.get(k)
+            if not v:
+                continue
+            members.add(str(v).replace("\\", "/"))
         if members & changed_set:
             matches.append(pair)
     return matches, None

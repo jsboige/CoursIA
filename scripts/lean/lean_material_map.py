@@ -47,6 +47,12 @@ import subprocess
 import sys
 from pathlib import Path
 
+# Organ canonique du stripping de commentaires Lean (positions preservees) :
+# c'est lui qui distingue une vraie declaration d'une ligne de prose de
+# docstring qui commence par « theorem ... » (#26961 J1).
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from count_code_sorry import strip_lean_comments  # noqa: E402
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
 PAGE = REPO_ROOT / "docs" / "reference" / "lean-material-map.md"
 CI_LAKES = REPO_ROOT / "scripts" / "lean" / "ci_lakes.json"
@@ -123,7 +129,8 @@ ACCRETION_VERDICTS = [
         " importe `AsymmetricInformation.Lemons`, `GameTheory-17d-Lean-"
         "Screening-Signaling-Lean.ipynb` en importe 4 modules. Path dep non"
         " negociable vers `lean_game_defs_ext` (#12848) : la fusion imposerait"
-        " ce pont aux 38 modules de `game_theory_lean`. Zero import croise.",
+        " ce pont aux 31 modules de `game_theory_lean` (42 avant la descente"
+        " SocialChoice #24183 T3). Zero import croise.",
     ),
 ]
 
@@ -536,6 +543,13 @@ def _shared_theorems(lake_dirs: list[str]) -> list[dict]:
     exhaustif.
     """
     occurrences: dict[str, list[tuple[str, str, int, str]]] = {}
+    # J1 #26961 : le motif grep matche aussi la prose de docstring (« theorem
+    # that a judge… », GibbardSatterthwaite_en.lean l.782/813) et fabrique des
+    # pseudo-theoremes « is »/« that » comptes comme partages entre lacs. Un
+    # match ne survit que s'il se re-matche sur la ligne du fichier blanchie de
+    # ses commentaires (organ count_code_sorry.strip_lean_comments, positions
+    # preservees) : la prose disparait, la declaration reste.
+    stripped_cache: dict[str, list[str]] = {}
     text = _git(
         "grep", "-n", "-I", "-E",
         "^[[:space:]]*(theorem|lemma)[[:space:]]", "--", "*.lean",
@@ -550,7 +564,26 @@ def _shared_theorems(lake_dirs: list[str]) -> list[dict]:
         lake = _owner_of(path, lake_dirs)
         if lake is None:
             continue
+        if path not in stripped_cache:
+            # Fichier illisible : fail-open sur le comportement d'avant (la
+            # ligne compte) -- la page se declare deja sous-compte.
+            try:
+                raw = (REPO_ROOT / path).read_text(encoding="utf-8")
+            except (OSError, UnicodeDecodeError):
+                raw = None
+            stripped_cache[path] = (
+                strip_lean_comments(raw).splitlines()
+                if raw is not None else None)
+        code_lines = stripped_cache[path]
+        stripped_line = (
+            code_lines[int(lineno) - 1]
+            if code_lines is not None and len(code_lines) >= int(lineno)
+            else source.strip())
         match = DECLARATION_RE.match(source.strip())
+        if match and not DECLARATION_RE.match(stripped_line.strip()):
+            # La ligne ne survit pas au blanchiment des commentaires : c'est
+            # de la prose de docstring, pas une declaration.
+            continue
         if match:
             # La tete d'enonce = ce qui suit le nom sur la meme ligne, espaces
             # normalises. Elle compare des FORMULATIONS : une tete identique
@@ -646,10 +679,11 @@ def collect(with_sorry: bool = False) -> dict:
             entry["birth"] = born
 
     # Un module appartient au lac le plus proche qui le CONTIENT, pas au dossier
-    # qui le porte : `game_theory_lean/SocialChoice/Arrow.lean` est un module de
-    # `game_theory_lean`. Attribuer par dossier immediat efface silencieusement
-    # tous les modules des lacs arborescents -- la mesure serait fausse sans
-    # qu'aucun temoin ne le dise.
+    # qui le porte : `social_choice_core_lean/SocialChoice/Arrow.lean` est un
+    # module de `social_choice_core_lean` (descendu du hub #24183 T3, l'exemple
+    # historique etait `game_theory_lean/SocialChoice/Arrow.lean`). Attribuer
+    # par dossier immediat efface silencieusement tous les modules des lacs
+    # arborescents -- la mesure serait fausse sans qu'aucun temoin ne le dise.
     lake_dirs = sorted(by_lake, key=len, reverse=True)
 
     def owner(path: str) -> str | None:
@@ -986,7 +1020,8 @@ def render(
         "**Cet inventaire sous-compte, et c'est mesure.** La detection est par"
         " nom : un meme resultat prouve sous deux noms differents lui echappe."
         " Le controle negatif est `Arrow`, declare des deux cotes"
-        " (`game_theory_lean/SocialChoice/Arrow.lean` : `arrow` ;"
+        " (`social_choice_core_lean/SocialChoice/Arrow.lean` : `arrow` —"
+        " descendu du hub par #24183 T3 ;"
         " `lean_game_defs/SocialChoice.lean` : `arrow_impossibility`), et absent"
         " de la table ci-dessus. Un verdict « 0 doublon » ne se lit donc jamais"
         " comme « aucun resultat n'est prouve deux fois ». La table ne tranche"

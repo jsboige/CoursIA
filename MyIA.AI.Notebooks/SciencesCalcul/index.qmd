@@ -1,0 +1,56 @@
+---
+title: "Sciences et calcul"
+subtitle: "Cinq portes d'entrée pour explorer, calculer et vérifier"
+---
+
+Cette carte présente cinq entrées complémentaires. Choisissez une question plutôt qu'un outil : les séries restent à leur place et vous pouvez passer de l'une à l'autre selon vos besoins. Le [hub Sciences et calcul](../SciencesCalcul/README.md) rassemble leurs parcours.
+
+## Mathématiques
+
+**Notions.** Objets et structures mathématiques : l'énoncé exact d'un problème, sa solution fermée, et ce qu'une preuve ajoute au calcul.
+
+**Prérequis.** Dérivées et intégration ; Python pour les exemples numériques.
+
+**Points d'entrée.** Le parcours Mathématiques se construit. Pour le calcul exact, la [série SymPy](../SymbolicAI/SymPy/README.md) apprend l'outil ; son étape sur [l'équation différentielle linéaire](../SymbolicAI/SymPy/SymPy-05-Equation-Differentielle-Lineaire-Python.ipynb) obtient une forme close, la contrôle et mesure l'écart d'un solveur numérique. Le [triangle scalaire](Physique/Integrales/Integrales-01-Triangle-Scalaire-Python.ipynb) présente des intégrales et plusieurs voies de calcul.
+
+**Pour continuer.** Le [parcours Lean](../SymbolicAI/Lean/README.md) rassemble les outils de preuve et leurs applications ; la [carte des prérequis](../../docs/curriculum/prerequis.qmd) relie les notions entre séries.
+
+## Information et calcul
+
+**Notions.** Entropie, compression, automates et complexité : comment représenter une information et mesurer le coût de son traitement ?
+
+**Prérequis.** Une pratique élémentaire de Python aide à expérimenter ; les probabilités discrètes facilitent la lecture de l'entropie.
+
+**Points d'entrée.** [Entropie et information mutuelle](../InformationCalcul/InformationTheory/InformationTheory-01-Entropie-Et-Information-Mutuelle.ipynb) étudie l'information d'une source ; [Compter des pas](../InformationCalcul/Complexity/Complexity-01-StepCounting-Python.ipynb) mesure le coût d'un calcul.
+
+**Pour continuer.** Le [hub Information et calcul](../InformationCalcul/README.md) relie notamment compression, complexité et automates.
+
+## Physique
+
+**Notions.** Symétries, lois de conservation, équations différentielles et discrétisation : confronter un calcul à une solution ou à une identité indépendante.
+
+**Prérequis.** Analyse, algèbre linéaire et Python scientifique ; la série introduit sur place les notions de théorie des groupes nécessaires à la jauge.
+
+**Points d'entrée.** [Théorème de Noether](Physique/Jauge/Jauge-01-Theoreme-Noether-Python.ipynb) relie symétrie et conservation ; [Burgers par volumes finis](Physique/Numerique/Numerique-01-Burgers-Volumes-Finis-Python.ipynb) étudie un choc numérique.
+
+**Pour continuer.** La [série Physique](Physique/index.qmd) présente les sous-séries et leurs contrôles.
+
+## Bio & Médecine
+
+**Notions.** Dynamique des populations et des épidémies : comparer un modèle à une solution exacte, une quantité conservée ou une équation indépendante.
+
+**Prérequis.** Python scientifique et équations différentielles ordinaires pour cette première entrée.
+
+**Point d'entrée.** [Populations et épidémies](Biologie/Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb) confronte les modèles logistique, Lotka-Volterra et SIR à des contrôles distincts.
+
+**Pour continuer.** La [série Bio & Médecine](Biologie/index.qmd) distingue le contenu disponible des autres thèmes prévus. La [physique](Physique/index.qmd) partage cette démarche de vérification ; les [probabilités](../Probas/index.qmd) apportent une autre approche des modèles et de l'incertitude.
+
+## Droit
+
+**Notions.** Règles écrites traduites en hypothèses de modélisation déclarées : gardes booléennes, paramètres explicites, frontières de conformité calculées en entier — et les choix d'interprétation que la machine rend visibles mais ne tranche pas.
+
+**Prérequis.** Python et logique élémentaire ; aucun bagage juridique, le carnet énonçant ses hypothèses lui-même.
+
+**Point d'entrée.** [Successions de CDD, recherche bornée](Droit/Droit-01-Successions-CDD-Recherche-Bornee-Python.ipynb) mesure la frontière de carence et la plus longue chaîne de contrats conformes, avec témoin, contrôle indépendant et contre-témoin. Pilote de la recette [#29888](https://github.com/jsboige/CoursIA/issues/29888).
+
+**Pour continuer.** La [série Droit](Droit/README.md) dit ses sources, ses licences et le statut de la recette ; [GameTheory-23](../GameTheory/GameTheory-23-Loopholes-Fiscaux-Lean-Python.ipynb) montre le geste complet — règles, recherche bornée, preuves — que la phase A du pilote reprendrait.

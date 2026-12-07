@@ -607,7 +607,7 @@ def test_scripts_workflow_triggers_native_decide_changes_without_scoping_main_pu
     triggers = workflow["on"]
     assert "paths" not in triggers["push"]
     pr_paths = triggers["pull_request"]["paths"]
-    assert "MyIA.AI.Notebooks/SymbolicAI/Lean/GOL/conway_lean/**.lean" in pr_paths
+    assert "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/**.lean" in pr_paths
     # Keep both the original ADK contracts tree and the #25201 refactor target.
     assert "MyIA.AI.Notebooks/ML/DataScienceWithAgents/Track2-GoogleADK/**" in pr_paths
     assert "MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents/**" in pr_paths
@@ -750,6 +750,51 @@ def test_duplicate_basenames_ne_compte_que_les_enfants_directs(
     (tmp_path / "scripts/alpha/tests/unit/test_b.py").write_text("", encoding="utf-8")
 
     assert duplicate_basenames(tmp_path) == {}
+
+
+def test_duplicate_basenames_tolerance_la_paire_entierement_exclue(
+    tmp_path: Path,
+) -> None:
+    """T1-finale #25366 : une paire dont TOUS les répertoires portent un
+    marqueur CI-EXCLUDED est tolérée — même symétrie que le tri des dossiers
+    (« les exclusions déclarées comptent comme triées »). Cas mesuré : la
+    paire test_utils.py des deux projets-exemple Vibe-Coding, décision
+    écrite au tri po-2023 (#27066) que ce sens n'implémentait pas."""
+    from check_testpaths_coverage import duplicate_basenames
+
+    _make_suite(tmp_path, "scripts/alpha/tests")
+    _make_suite(tmp_path, "scripts/beta/tests")
+
+    assert (
+        duplicate_basenames(
+            tmp_path,
+            {
+                "scripts/alpha/tests": "exemple pedagogique",
+                "scripts/beta/tests": "exemple pedagogique",
+            },
+        )
+        == {}
+    )
+    # Sans la population exclue, la même paire reste comptée : l'argument
+    # est un filtre, pas un déplacement du seuil.
+    assert duplicate_basenames(tmp_path) == {
+        "test_x.py": ["scripts/alpha/tests", "scripts/beta/tests"]
+    }
+
+
+def test_duplicate_basenames_compte_la_paire_mixte_exclue_vivante(
+    tmp_path: Path,
+) -> None:
+    """Une collision MIXTE — un répertoire CI-EXCLUDED, un répertoire vivant
+    — reste comptée : le répertoire vivant collisionne réellement en CI."""
+    from check_testpaths_coverage import duplicate_basenames
+
+    _make_suite(tmp_path, "scripts/alpha/tests")
+    _make_suite(tmp_path, "scripts/beta/tests")
+
+    assert duplicate_basenames(
+        tmp_path, {"scripts/alpha/tests": "exemple pedagogique"}
+    ) == {"test_x.py": ["scripts/alpha/tests", "scripts/beta/tests"]}
 
 
 def test_duplicate_basenames_plafond_sur_main_actuel() -> None:
@@ -1270,3 +1315,65 @@ def test_cli_ratchet_rougit_sur_un_doublon_nouveau(tmp_path: Path) -> None:
     assert "NOUVEAU" in red.stdout
     assert "test_brand.py" in red.stdout
     assert "d1/tests" in red.stdout and "d2/tests" in red.stdout
+
+
+# --- #28706 : le contenu d'un sous-module n'appartient pas au depot parent ---
+#
+# Le fichier de test d'un sous-module existe sur le disque d'un clone peuple et
+# jamais en CI, qui ne fait aucun checkout de sous-module. L'inventaire rendait
+# donc 88 fichiers contre une baseline de 87 : le verdict dependait du clone, pas
+# du commit. Cas fondateur mesure : `semantic-fleet/model_tester/
+# transparent_model_test.py` (MyIntelligenceAgency/semantic-fleet).
+
+
+def _write_gitmodules(root: Path, *paths: str) -> None:
+    """Ecrit un `.gitmodules` minimal, une section par racine."""
+    body = "".join(
+        f'[submodule "s{i}"]\n\tpath = {path}\n\turl = https://example.invalid/{i}.git\n'
+        for i, path in enumerate(paths)
+    )
+    (root / ".gitmodules").write_text(body, encoding="utf-8")
+
+
+def test_submodule_roots_lit_gitmodules_et_rend_vide_sans_lui(tmp_path: Path) -> None:
+    """Sans `.gitmodules`, aucune racine : l'organe ne suppose rien."""
+    assert ctc.submodule_roots(tmp_path) == ()
+
+    _write_gitmodules(tmp_path, "a/b", "c/d/")
+
+    assert ctc.submodule_roots(tmp_path) == ("a/b", "c/d")
+
+
+def test_discover_test_files_elague_les_racines_de_sous_module(tmp_path: Path) -> None:
+    """Un `test_*.py` sous une racine declaree ne sort pas ; hors racine il sort."""
+    sub = "MyIA.AI.Notebooks/GenAI/SemanticKernel/semantic-fleet"
+    _write_gitmodules(tmp_path, sub)
+    inside = tmp_path / sub / "tests"
+    inside.mkdir(parents=True)
+    (inside / "test_inside.py").write_text(
+        "def test_dans_le_sous_module():\n    assert True\n", encoding="utf-8"
+    )
+    outside = tmp_path / "scripts" / "alpha" / "tests"
+    outside.mkdir(parents=True)
+    (outside / "test_alpha.py").write_text(
+        "def test_hors_sous_module():\n    assert True\n", encoding="utf-8"
+    )
+
+    found = ctc.discover_test_files(tmp_path)
+
+    assert "scripts/alpha/tests/test_alpha.py" in found  # controle positif
+    assert not any(sub in path for path in found)
+
+
+def test_discover_test_dirs_elague_les_racines_de_sous_module(tmp_path: Path) -> None:
+    """Le dossier `tests/` d'un sous-module n'est pas une suite du depot parent."""
+    sub = "MyIA.AI.Notebooks/GenAI/SemanticKernel/semantic-fleet"
+    _write_gitmodules(tmp_path, sub)
+    inside = tmp_path / sub / "tests"
+    inside.mkdir(parents=True)
+    (inside / "test_inside.py").write_text("", encoding="utf-8")
+    outside = tmp_path / "scripts" / "alpha" / "tests"
+    outside.mkdir(parents=True)
+    (outside / "test_alpha.py").write_text("", encoding="utf-8")
+
+    assert ctc.discover_test_dirs(tmp_path) == ["scripts/alpha/tests"]

@@ -67,9 +67,9 @@ class TestMarkdownOnly:
 class TestLinkTargetProtection:
     def test_link_target_not_accented(self):
         # la cible du lien doit matcher le fichier reel sur disque (sans accent).
-        line = "Voir [le modele de selection](Infer-10-Model-Selection.ipynb)."
+        line = "Voir [le modele de selection](Infer-09-Model-Selection.ipynb)."
         cured, n = rac._cure_line(line)
-        assert "](Infer-10-Model-Selection.ipynb)" in cured  # cible intacte
+        assert "](Infer-09-Model-Selection.ipynb)" in cured  # cible intacte
         assert "sélection.ipynb" not in cured  # cible NON accentuee
         assert "modèle" in cured  # prose accented
 
@@ -97,31 +97,31 @@ class TestLinkTargetProtection:
     def test_filename_label_not_accented(self):
         # #17222 : un libelle qui NOMME le fichier cible reste byte-identique
         # au fichier. Mesure : la serie PyMC rendait
-        # [PyMC-10-Model-Sélection](PyMC-10-Model-Selection.ipynb).
-        line = "[PyMC-10-Model-Selection](PyMC-10-Model-Selection.ipynb)"
+        # [PyMC-09-Model-Sélection](PyMC-09-Model-Selection.ipynb).
+        line = "[PyMC-09-Model-Selection](PyMC-09-Model-Selection.ipynb)"
         cured, n = rac._cure_line(line)
         assert cured == line
         assert n == 0
         assert "Sélection" not in cured
 
     def test_filename_label_not_accented_in_puce(self):
-        line = "- Theme connexe : [PyMC-10-Model-Selection](PyMC-10-Model-Selection.ipynb) (selection bayesienne)."
+        line = "- Theme connexe : [PyMC-09-Model-Selection](PyMC-09-Model-Selection.ipynb) (selection bayesienne)."
         cured, n = rac._cure_line(line)
-        assert "[PyMC-10-Model-Selection](PyMC-10-Model-Selection.ipynb)" in cured
+        assert "[PyMC-09-Model-Selection](PyMC-09-Model-Selection.ipynb)" in cured
         assert "Sélection" not in cured
 
     def test_partial_reference_label_not_accented(self):
         # libelle abrege du meme fichier : sous-chaine de la cible
-        line = "Voir [PyMC-10](PyMC-10-Model-Selection.ipynb) pour la selection."
+        line = "Voir [PyMC-09](PyMC-09-Model-Selection.ipynb) pour la selection."
         cured, n = rac._cure_line(line)
-        assert "[PyMC-10](PyMC-10-Model-Selection.ipynb)" in cured
+        assert "[PyMC-09](PyMC-09-Model-Selection.ipynb)" in cured
 
     def test_prose_label_still_cured(self):
         # contre-temoin : un libelle de PROSE garde sa cure, la cible reste intacte
-        line = "Voir [les modeles](PyMC-10-Model-Selection.ipynb)."
+        line = "Voir [les modeles](PyMC-09-Model-Selection.ipynb)."
         cured, n = rac._cure_line(line)
         assert "modèles" in cured
-        assert "](PyMC-10-Model-Selection.ipynb)" in cured
+        assert "](PyMC-09-Model-Selection.ipynb)" in cured
 
 
 # ---------------------------------------------------------------------------
@@ -170,7 +170,7 @@ class TestNbformatStructure:
         assert "paramètre" in "".join(src)
 
     def test_paragraph_break_preserved_list_source(self, tmp_path):
-        # Regression : bug blank-line collapse firsthand sur Infer-14 (28/33 cellules,
+        # Regression : bug blank-line collapse firsthand sur Infer-13 (28/33 cellules,
         # po-2024 c.634). Un chunk standalone "\n" (separateur de paragraphe) ne doit
         # JAMAIS etre absorbe par un join->split->re-chunk. La cure per-chunk preserve
         # byte-pour-byte le paragraph break markdown ("\n\n").
@@ -562,6 +562,36 @@ class TestEnglishGrayZone:
         rac.cure_markdown(p, write=True)
         out = p.read_text(encoding="utf-8")
         assert "paramètre" in out and "problème" in out
+
+
+class TestProtectedTechnicalTerms:
+    """#16638 : un terme technique compose loge une forme du dictionnaire.
+    La ligne est francaise, la preuve de contexte est donc satisfaite, et la
+    cure ecrivait `all-différent` (Sudoku-15-Infer-CSharp, signalement
+    myia-po-2027:CoursIA le 2026-11-24) : `all-different` est le nom standard
+    de la contrainte globale. Le terme traverse la cure tel quel."""
+
+    def test_all_different_kept_on_french_line(self, tmp_path):
+        p = _md(tmp_path, "Les contraintes all-different sont violees par le modele\n")
+        rac.cure_markdown(p, write=True)
+        out = p.read_text(encoding="utf-8")
+        assert "all-different" in out
+        assert "all-différent" not in out
+
+    def test_other_forms_of_the_line_still_cured(self, tmp_path):
+        p = _md(tmp_path, "Contrainte all-different : le modele converge vers un parametre\n")
+        rac.cure_markdown(p, write=True)
+        out = p.read_text(encoding="utf-8")
+        assert "all-different" in out
+        assert "modèle" in out and "paramètre" in out
+
+    def test_measured_line_unchanged(self, tmp_path):
+        line = ("   **37 erreurs**. La cause est structurelle : EP (Expectation Propagation) "
+                "converge vers des **optima locaux** qui violent certaines contraintes "
+                "all-different. Le comportement est stochastique (seed EP, grille tirée).\n")
+        p = _md(tmp_path, line)
+        rac.cure_markdown(p, write=True)
+        assert p.read_text(encoding="utf-8") == line
 
 
 # ---------------------------------------------------------------------------
@@ -988,14 +1018,21 @@ class Test21277CitationMask:
         assert "\x00" not in src
         assert "MS0" not in src
         # la cible de lien (titre entre guillemets inclus) est integre
-        assert '[la reference](notes/model.md "The Selection Model")' in src
+        # #29162 : le libelle "la reference" est de la PROSE (il ne nomme ni le
+        # fichier cible ni une sous-chaine de la cible) -- il suit donc la
+        # regle "un libelle de prose garde sa cure" (cf
+        # `test_prose_label_still_cured`) et devient "la référence" depuis la
+        # cinquieme fournee. Ce qui doit rester byte-identique, c'est la
+        # CIBLE et le titre -- c'est ce que ce test mesure.
+        assert '](notes/model.md "The Selection Model")' in src
+        assert '[la référence](notes/model.md "The Selection Model")' in src
         # la prose FR avoisinante reste curee
         assert "modèle" in src
 
 
 class TestNestedMaskRestoration:
     def test_citation_with_inline_code_from_pymc_15(self):
-        # Extrait réel de PyMC-15-Recommenders, cellule 15.
+        # Extrait réel de PyMC-14-Recommenders, cellule 15.
         text = 'Le warning dit : « Increase `target_accept` or reparameterize ».'
         assert rac._cure_line(text, fr_context=True) == (text, 0)
 
@@ -1009,3 +1046,236 @@ class TestNestedMaskRestoration:
     def test_citation_with_bare_url(self):
         text = 'La citation dit "the element https://example.org/x is central".'
         assert rac._cure_line(text, fr_context=True) == (text, 0)
+
+
+class Test30354NameAndIdentifierGuards:
+    """Guards mesures sur la tranche QuantConnect/Python (#30354).
+
+    La cure avait accentue 24 occurrences qui doivent rester ASCII : titres
+    bibliographiques anglais, identifiants d'API et libelles de liens nommant un
+    fichier. Chaque test porte le TEMOIN de sa famille ET une prose francaise
+    avoisinante qui doit rester curee (le guard ne doit rien couter).
+    """
+
+    def test_dotted_identifier_in_bold(self):
+        line = "- **Resolution.Daily** : Donnees journalieres pour ce mode"
+        cured, _ = rac._cure_line(line, fr_context=True)
+        assert "Resolution.Daily" in cured
+        assert "Résolution" not in cured
+        assert "Données" in cured  # la prose FR reste curee
+
+    def test_slash_pair_outside_code_span(self):
+        line = "| `rebalancingPeriod` | Resolution/Expiry | Frequence de rebalancement |"
+        cured, _ = rac._cure_line(line, fr_context=True)
+        assert "Resolution/Expiry" in cured
+        assert "Résolution" not in cured
+        assert "Fréquence" in cured or "Frequence" in cured
+
+    def test_dotted_api_path(self):
+        line = "Utilisez sklearn.decomposition.PCA sur les log-prix du parametre."
+        cured, _ = rac._cure_line(line, fr_context=True)
+        assert "sklearn.decomposition.PCA" in cured
+        assert "décomposition" not in cured
+        assert "paramètre" in cured
+
+    def test_underscore_identifier(self):
+        line = "puis pipeline.transform(nouvelles_donnees) sur la colonne cible"
+        cured, _ = rac._cure_line(line, fr_context=True)
+        assert "nouvelles_donnees" in cured
+        assert "nouvelles_données" not in cured
+
+    def test_english_title_in_italics(self):
+        line = ("- **Kelly, J. L.** (1956). *A New Interpretation of Information "
+                "Rate*. Bell System Technical Journal.")
+        cured, _ = rac._cure_line(line, fr_context=True)
+        assert "Interpretation of Information Rate" in cured
+        assert "Interprétation" not in cured
+
+    def test_english_title_in_quotes_without_function_word(self):
+        # « Portfolio Selection » ne porte aucun mot-outil anglais : l'ancien
+        # signal `_is_english_quote` seul le laissait passer.
+        line = '- **Markowitz original** : "Portfolio Selection" (1952) — base'
+        cured, _ = rac._cure_line(line, fr_context=True)
+        assert '"Portfolio Selection"' in cured
+        assert "Sélection" not in cured
+
+    def test_french_italic_still_cured(self):
+        line = "Le *modele* de reference reste applicable."
+        cured, _ = rac._cure_line(line, fr_context=True)
+        assert "modèle" in cured
+
+    def test_breadcrumb_label_naming_a_file(self):
+        line = ("[Precedent : QC-Py-05-Universe-Selection <<]"
+                "(./QC-Py-05-Universe-Selection.ipynb)")
+        cured, _ = rac._cure_line(line, fr_context=True)
+        assert "QC-Py-05-Universe-Sélection" not in cured
+        assert "./QC-Py-05-Universe-Selection.ipynb" in cured
+
+    def test_prose_label_still_cured(self):
+        line = "Voir [le modele de selection](Infer-09-Model-Selection.ipynb)."
+        cured, _ = rac._cure_line(line, fr_context=True)
+        assert "modèle" in cured
+        assert "sélection" in cured
+
+    def test_english_title_in_plain_prose(self):
+        # G3 : ni italique ni guillemets -- seule la suite de capitalises apres
+        # un separateur de segment trahit le titre. Extrait reel de QC-Py-08.
+        line = ("- Markowitz, H. (1952). Portfolio Selection. The Journal of "
+                "Finance 7(1):77-91.")
+        cured, _ = rac._cure_line(line, fr_context=True)
+        assert "Portfolio Selection" in cured
+        assert "Sélection" not in cured
+
+    def test_french_capitalised_sentence_still_cured(self):
+        # Contre-exemple fige : un mot-outil FR devant le capitalise -> prose FR.
+        line = "- Le Parametre general reste le meme."
+        cured, _ = rac._cure_line(line, fr_context=True)
+        assert "Paramètre" in cured
+
+    def test_title_case_heading_still_cured(self):
+        # Contre-exemple fige : casse de titre ouverte par un guillemet (valeur
+        # YAML `title:` des decks), pas par un separateur de segment. Le chemin
+        # est celui de l'adaptateur markdown, pas `_cure_line` nu.
+        cured, _ = rac._cure_markdown_line('title: "Web Semantique - dotNetRDF"')
+        assert "Sémantique" in cured
+
+    def test_lowercase_french_word_after_capital_still_cured(self):
+        # Un nom propre capitalise ne doit pas geler le mot FR qui le suit.
+        line = "Le modele de Markowitz reste la selection de reference."
+        cured, _ = rac._cure_line(line, fr_context=True)
+        assert "modèle" in cured
+        assert "sélection" in cured
+
+    # -- G4/G5/G6 (#30354, tranche QC/Python) --------------------------------
+    # Les trois gardes fermees apres la restitution d'ai-01 : le fixer canonique
+    # RE-ACCENTUAIT les corrections faites a la main sur ces formes. Sans garde,
+    # `--apply` rejouait la sur-cure au premier passage.
+
+    def test_english_link_label_title_not_cured(self):
+        # G4 : libelle = titre d'une page de documentation anglaise.
+        line = ("- [QCAlgorithm API Reference]"
+                "(https://www.quantconnect.com/docs/v2/writing-algorithms/api-reference)")
+        cured, _ = rac._cure_line(line, fr_context=True)
+        assert "[QCAlgorithm API Reference]" in cured
+        assert "Référence" not in cured
+        assert "https://www.quantconnect.com/docs/v2/writing-algorithms/api-reference" in cured
+
+    def test_french_link_label_still_cured_g4(self):
+        # Contre-exemple de G4 : un mot-outil FR dans le libelle -> prose FR.
+        line = "Voir [le modele de selection](Infer-09-Model-Selection.ipynb)."
+        cured, _ = rac._cure_line(line, fr_context=True)
+        assert "modèle" in cured
+
+    def test_translation_gloss_keeps_english_term(self):
+        # G5 : `resolution (Resolution)` est le cas DISCRIMINANT -- `Resolution`
+        # est un cognat contextuel, donc sans garde la preuve FR de la cellule
+        # le cure en `Résolution` et la glose devient absurde.
+        line = "On choisit la résolution (Resolution) du carnet d'ordres."
+        cured, _ = rac._cure_line(line, fr_context=True)
+        assert "résolution (Resolution)" in cured
+
+    def test_translation_gloss_measured_on_qcpy05(self):
+        # G5 : formes mesurees dans la tranche (QC-Py-05, cellule 8).
+        line = "Classes d'actifs disponibles : crypto (Crypto) et forex (Forex)."
+        cured, _ = rac._cure_line(line, fr_context=True)
+        assert "crypto (Crypto)" in cured
+        assert "forex (Forex)" in cured
+
+    def test_gloss_guard_does_not_mask_prose_parenthesis(self):
+        # Contre-exemple de G5 : parenthese de prose, formes differentes.
+        line = "On reprend le modele (nouveau) pour la selection."
+        cured, _ = rac._cure_line(line, fr_context=True)
+        assert "modèle" in cured
+        assert "sélection" in cured
+
+    def test_heading_title_term_not_cured(self):
+        # G6 : extrait exact de QC-Py-05, titre du piege classique.
+        line = "### Piège classique : Resolution mismatch"
+        cured, _ = rac._cure_line(line, fr_context=True)
+        assert "Résolution" not in cured
+        assert "Resolution mismatch" in cured
+
+    def test_heading_french_head_still_cured(self):
+        # Contre-exemple de G6 : la tete du titre (avant le `:`) garde sa cure,
+        # extrait reel de QC-Py-05.
+        line = "### Proprietes de CoarseFundamental"
+        cured, _ = rac._cure_line(line, fr_context=True)
+        assert "Propriétés" in cured
+
+    def test_prose_bold_reference_still_cured(self):
+        # Contre-exemple de G6 : hors titre, la meme forme reste curee.
+        line = "> **Reference** : Voir le dossier de l'exemple complet."
+        cured, _ = rac._cure_line(line, fr_context=True)
+        assert "Référence" in cured
+
+# ---------------------------------------------------------------------------
+# #29162 -- cinquieme fournee du dictionnaire (residu mesure sur la serie
+# SemanticWeb, `SW-11c-GraphQuality-Python.ipynb` : 16 formes auto /
+# 57 occurrences de prose markdown).
+# ---------------------------------------------------------------------------
+class TestFourneeSemanticWeb:
+    """Les formes du residu SemanticWeb sont curees -- ou explicitement exclues.
+
+    Deux regimes, comme les fournees precedentes :
+      - `ACCENT_PAIRS` (table de detection) pour les formes dont la graphie
+        desaccentuee n'est pas un mot francais valide ET dont la forme
+        accentuee est unique ;
+      - `CONTEXTUAL_PAIRS` pour les cognats anglais (`coherence`,
+        `interpretable`, `reference`), cures sur preuve de contexte FR.
+    """
+
+    def test_fournee_cures_french_cell(self, tmp_path):
+        nb = _nb([("markdown", "La completude des entites et des proprietes "
+                               "sert d'echelle : la densite et l'unicite du "
+                               "denominateur entierement defaut, la coherence "
+                               "du graphe, sa reference et un controle "
+                               "interpretable.")])
+        p = tmp_path / "nb.ipynb"
+        p.write_text(json.dumps(nb), encoding="utf-8")
+        res = rac.cure_notebook(p, write=True)
+        src = json.loads(p.read_text(encoding="utf-8"))["cells"][0]["source"]
+        for form in ["complétude", "entités", "propriétés", "échelle",
+                     "densité", "unicité", "dénominateur", "entièrement",
+                     "défaut", "cohérence", "référence", "interprétable"]:
+            assert form in src, form
+        assert res["cures"] >= 12
+
+    def test_fournee_spares_english_cell(self, tmp_path):
+        # Les cognats anglais de la fournee restent intacts dans une cellule
+        # anglaise : ils n'entrent pas dans la table de detection.
+        nb = _nb([("markdown", "The coherence of the reference and the "
+                               "interpretable model is the default.")])
+        p = tmp_path / "nb.ipynb"
+        p.write_text(json.dumps(nb), encoding="utf-8")
+        rac.cure_notebook(p, write=True)
+        src = json.loads(p.read_text(encoding="utf-8"))["cells"][0]["source"]
+        for form in ["coherence", "reference", "interpretable"]:
+            assert form in src, form
+
+    def test_ambiguous_forms_stay_out_of_both_tables(self):
+        # `detecte`/`detectes` (present 3e personne ou participe passe),
+        # `pense` (present ou participe) et `prefere` (present ou participe
+        # passe) : la forme accentuee n'est pas unique. Elles n'entrent dans
+        # AUCUNE table -- cure a la main, forme par forme, sur preuve de
+        # contexte.
+        for w in ("detecte", "detectes", "pense", "prefere"):
+            assert w not in rac.ACCENT_PAIRS, w
+            assert w not in rac.CONTEXTUAL_PAIRS, w
+
+    def test_fournee_forms_are_unique_and_ordered(self):
+        # Chaque forme accentuee de la fournee est distincte (une forme ne
+        # peut pas pointer sur deux graphies).
+        vals = [rac.ACCENT_PAIRS[k] for k in
+                ("completude", "entite", "entites", "propriete", "proprietes",
+                 "echelle", "densite", "unicite", "denominateur", "entierement",
+                 "defaut", "defauts", "ecrite", "ecrites", "ecrit", "ecrits",
+                 "detecter")]
+        assert len(vals) == len(set(vals))
+        for v in vals:
+            # la forme accentuee porte un caractere non ASCII : c'est ce qui
+            # distingue la graphie curee de la graphie de depart
+            assert any(ord(ch) > 127 for ch in v), v
+        ctx = [rac.CONTEXTUAL_PAIRS[k] for k in
+               ("coherence", "coherente", "coherents", "incoherent",
+                "incoherente", "interpretable", "reference")]
+        assert len(ctx) == len(set(ctx))

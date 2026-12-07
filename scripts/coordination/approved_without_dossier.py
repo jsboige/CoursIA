@@ -22,6 +22,12 @@ Pour chaque PR ouverte non brouillon dont la **derniere voix de
   DWELL) : a mettre en chaine ;
 - `WAITING <cause>` -- ce qui manque, nomme.
 
+Chaque ligne porte aussi la **tete** (12 caracteres) et la **lane** lue dans le
+tag `Grain:` du corps de la PR (`-` en texte, `null` en JSON quand le corps n'en
+porte aucune) : sans la tete, le lecteur ne peut pas dire si l'approbation qu'il
+relit porte sur le SHA qu'il a sous les yeux ; sans la lane, la liste nominative
+ne dit pas qui alerter (#30037).
+
 ## Deux changements du 2026-11-14 (arbitrage ai-01)
 
 1. **L'approbation couvrante compte** (Q131, CLAUDE.md section A). Une
@@ -85,6 +91,20 @@ for _dir in (SCRIPTS, SCRIPTS / "coordination"):
 # Organe de decision : importe, jamais recopie (organ-first).
 import merge_ready  # noqa: E402
 
+# Conserver la semantique de checks de l'organe canonique : le rouge se lit
+# depuis check_run_state, jamais recopie en un miroir local.
+from check_run_state import RED  # noqa: E402
+
+# Lecteur canonique du tag `Grain:` (#9485) : la lane se lit la, jamais dans
+# l'auteur GitHub (le login `jsboige` est partage par toutes les lanes). Aucune
+# expression rationnelle de lane n'est ecrite ici (#30037).
+import grain_tag  # noqa: E402
+
+# #17437 P1 : l'organe ne fait que de la LECTURE (il constate qu'une PR a ete
+# approuvee sans dossier) -- ses appels `gh` sortent donc sous le jeton App
+# de la lane, dont le seau est distinct de celui du compte partage.
+import gh_identity  # noqa: E402
+
 DEFAULT_REPO = "jsboige/CoursIA"
 DEFAULT_APPROVER = merge_ready.COORDINATOR_USER
 PAGE_SIZE = 40
@@ -98,12 +118,14 @@ EXIT_ERROR = 2
 # a travers des rafraichissements de base sans conflit.
 ACCEPTED_APPROVALS = ("at_head", "covering")
 
-# Conclusions de check-run classees ROUGES, miroir des trois organes canoniques
-# (check_run_state.py, check_adjoint_prevalidation.py, check_stale_guard_reds.py).
+# Conclusions de check-run classees ROUGES : importees de l'organe canonique
+# check_run_state (miroir des trois organes : check_run_state.py,
+# check_adjoint_prevalidation.py, check_stale_guard_reds.py), sous le nom
+# local qu'utilisent les sites de ce fichier.
 # `skipped` et `neutral` sont des VERTES : le predicate precedent (`!= "success"`)
 # les comptait comme rouges et fabriquait des rouges fantomes sur des jambes
 # desactivees (ex. Build Quarto / Deploy Pages sur une PR de docs).
-RED_CONCLUSIONS = {"failure", "timed_out"}
+RED_CONCLUSIONS = RED
 
 _PR_QUERY = """
 query($owner: String!, $name: String!, $cursor: String) {
@@ -113,6 +135,7 @@ query($owner: String!, $name: String!, $cursor: String) {
       nodes {
         number
         title
+        body
         isDraft
         headRefOid
         baseRefOid
@@ -151,6 +174,7 @@ def parse_pages(pages: list[dict]) -> list[dict]:
             prs.append({
                 "number": node.get("number"),
                 "title": node.get("title") or "",
+                "body": node.get("body") or "",
                 "head": node.get("headRefOid") or "",
                 "base_oid": node.get("baseRefOid") or "",
                 "merge_state": node.get("mergeStateStatus") or "UNKNOWN",
@@ -186,6 +210,9 @@ def parse_rest(items: list[dict]) -> list[dict]:
         prs.append({
             "number": item.get("number"),
             "title": item.get("title") or "",
+            # `pulls?state=open` rend deja `body` : rien de plus a demander
+            # dans ce mode (#30037, critere 3).
+            "body": item.get("body") or "",
             "head": ((item.get("head") or {}).get("sha")) or "",
             "base_oid": ((item.get("base") or {}).get("sha")) or "",
             "merge_state": str(
@@ -194,6 +221,23 @@ def parse_rest(items: list[dict]) -> list[dict]:
             "reviews": [],
         })
     return prs
+
+
+def lane_of(pr: dict) -> "str | None":
+    """Lane lue dans le tag `Grain:` du corps de la PR, ou None.
+
+    Delegue au lecteur canonique (`grain_tag.parse_grain_tag`, #9485) : un corps
+    sans tag `Grain`, ou dont le tag ne porte aucun jeton
+    `lane <machine:workspace>`, rend None. L'organe n'invente jamais une lane et
+    ne la lit jamais dans l'auteur GitHub (login partage, #30037).
+    """
+    tag = grain_tag.parse_grain_tag(pr.get("body"))
+    return tag["lane"] if tag else None
+
+
+def short_head(head: "str | None") -> str:
+    """Tete sur 12 caracteres, `-` quand elle manque."""
+    return (head or "")[:12] or "-"
 
 
 def _approval_view(pr: dict) -> dict:
@@ -407,6 +451,7 @@ def _gh_json(path: str):
         proc = subprocess.run(
             ["gh", "api", path], cwd=str(REPO_ROOT), capture_output=True,
             text=True, encoding="utf-8", errors="replace", timeout=120,
+            env=gh_identity.read_env(),
         )
     except (OSError, subprocess.SubprocessError):
         return None
@@ -523,7 +568,8 @@ def gh_graphql(query: str, variables: dict) -> dict:
             continue
         cmd += ["-f", "{}={}".format(key, value)]
     proc = subprocess.run(cmd, capture_output=True, text=True,
-                          encoding="utf-8", errors="replace")
+                          encoding="utf-8", errors="replace",
+                          env=gh_identity.read_env())
     if proc.returncode != 0:
         raise RuntimeError((proc.stderr or "").strip()[:400])
     return json.loads(proc.stdout or "{}")
@@ -598,8 +644,9 @@ def render(repo: str, rows: list[dict], approver: str) -> str:
                  "-- {} CHAINABLE".format(len(rows), chain))
     for row in rows:
         cause = ", ".join(row["causes"]) or "-"
-        lines.append("  {} {} [{}] -- {}".format(
-            "#{}".format(row["pr"]), row["status"], row["approval"], cause))
+        lines.append("  {} {} [{}] -- {} -- tete {} -- lane {}".format(
+            "#{}".format(row["pr"]), row["status"], row["approval"], cause,
+            short_head(row.get("head")), row.get("lane") or "-"))
     return "\n".join(lines)
 
 
@@ -696,6 +743,7 @@ def main(argv: "list[str] | None" = None) -> int:
             "pr": pr["number"],
             "title": pr["title"],
             "head": pr["head"],
+            "lane": lane_of(pr),
             "merge_state": pr["merge_state"],
             "approval": item["approval"],
             "status": status,
