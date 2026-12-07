@@ -21,7 +21,26 @@ tolérance numérique près. Les cycles de politique et les itérations de valeu
 unités différentes : chaque cycle comprend une évaluation itérative de la politique.
 Leurs nombres ne permettent donc pas de comparer directement le coût de calcul.
 
-## Contrat
+## Comment lire ce README
+
+Ce dossier est une feuille de service : il n'enseigne pas la programmation dynamique, il l'expose. Les algorithmes sont ceux du carnet [RL-05 — MDP, programmation dynamique et Q-learning](../RL-05-MDP-Programmation-Dynamique-Q-Learning-Python.ipynb) ; chaque service les rejoue dans un cœur Python testable hors kernel, derrière un point d'entrée `POST`.
+
+- **Vous voulez appeler le service** : lisez « Contrat », puis « Demarrage ». « Exemples mesures » donne le schéma d'un appel et la réponse du service à une entrée refusée.
+- **Vous voulez lire l'algorithme** : les deux cœurs, `mdp_value_iteration_core.py` et `mdp_policy_iteration_core.py`, portent le calcul ; leurs tests les contrôlent hors gateway.
+- **Vous voulez comparer les méthodes** : le carnet d'itération de la politique charge les deux cœurs sur le même MDP, imprime leurs deux compteurs et vérifie que les politiques coïncident ; « Notes » dit pourquoi ces compteurs ne mesurent pas le même travail.
+
+## Parcours principal — le dossier, dans l'ordre de lecture
+
+| # | Carnet de service | Ce qu'on y apprend | Public | Pour approfondir |
+|---|---|---|---|---|
+| 1 | [mdp-value-iteration-service.ipynb](mdp-value-iteration-service.ipynb) | Ce que rend le service d'itération de la valeur, lu sur un extrait d'états : politique gloutonne, valeur optimale approchée, nombre de backups et indicateur de convergence — et la réponse `status: invalid` à une entrée hors contrat, sans exception levée. | Étudiant qui connaît la programmation dynamique. Outils : noyau `python3`, cœur en bibliothèque standard seule. | « Contrat » pour le corps de la requête. |
+| 2 | [mdp-policy-iteration-service.ipynb](mdp-policy-iteration-service.ipynb) | Ce que montre le carnet d'itération de la politique : son nombre de cycles d'amélioration et son indicateur de convergence, la comparaison de sa politique à celle de l'itération de la valeur sur le même MDP (identiques), et la réponse `status: invalid` à une entrée hors contrat, sans exception levée. | Étudiant qui connaît la programmation dynamique. Outils : noyau `python3`, cœur en bibliothèque standard seule. | « Notes » sur les compteurs. |
+
+Les cœurs, les tests et `requirements.txt` sont décrits dans « Fichiers ».
+
+## Approfondissements — contrat, exécution et verdicts
+
+### Contrat
 
 Les deux endpoints partagent le **meme corps** — un MDP complet :
 
@@ -87,7 +106,7 @@ Reponse `POST /rl/mdp-policy-iteration` (JSON, HTTP 200) :
 Entree hors contrat (cles manquantes, `T` non normalise, probabilite negative, `gamma`
 hors bornes) : `{"status": "invalid", "error": ...}` pour les erreurs de validation traitées.
 
-## Fichiers
+### Fichiers
 
 | Fichier | Role |
 |---|---|
@@ -99,7 +118,7 @@ hors bornes) : `{"status": "invalid", "error": ...}` pour les erreurs de validat
 | `test_mdp_policy_iteration_core.py` | **26** tests du coeur, dont les croisements avec l'iteration de la valeur sur les exemples testés. |
 | `requirements.txt` | `jupyter_kernel_gateway`. |
 
-## Demarrage
+### Demarrage
 
 Un serveur par service (mono-kernel : une feuille = un kernel) :
 
@@ -127,7 +146,7 @@ carnets s'executent aussi **hors gateway** (`papermill` / `jupyter nbconvert --e
 : `kernel_gateway` n'est alors pas importe et la cellule d'entree degrade proprement en
 mode demo.
 
-## Exemples mesures
+### Exemples mesures
 
 Exécutés le 2026-11-27 via Papermill (kernel `python3`), hors gateway : les exemples
 ci-dessous présentent des extraits arrondis des résultats des démonstrations, et non une
@@ -178,7 +197,7 @@ Entrée hors contrat (distribution de transition non normalisee) — reponse ree
 {"status": "invalid", "error": "T['0,0']['N']: somme = 0.600000, distribution normalisee (somme ~ 1) attendue"}
 ```
 
-## Tests
+### Tests
 
 52 tests (26 pour la valeur et 26 pour la politique), tous verts. Chaque test charge son coeur **par chemin de fichier**
 (`importlib` + `Path(__file__)`) : la suite partagee `scripts-tests.yml` tourne en
@@ -192,7 +211,7 @@ pytest MyIA.AI.Notebooks/RL/gateway/test_mdp_value_iteration_core.py \
        MyIA.AI.Notebooks/RL/gateway/test_mdp_policy_iteration_core.py -v
 ```
 
-## Verdict SOTA
+### Verdict SOTA
 
 **SOTA-OK.** Les deux services exposent l'iteration de la valeur et de la politique du
 carnet phare RL-05 — l'**organe natif** de la serie RL pour ces algorithmes
@@ -210,7 +229,7 @@ obstacles, terminals competiteurs (`+1` / `-1`) et bruit 0.8/0.2 — la capacite
 (calcul d'une politique sur un MDP stochastique) est visible dans les sorties.
 Les compteurs affichés ne constituent toutefois pas une comparaison de performance.
 
-## Notes
+### Notes
 
 - **Compteurs** : sur cet exemple, le nombre de cycles d'amélioration et le nombre
   d'itérations de valeur diffèrent. Un cycle comprend plusieurs étapes d'évaluation :

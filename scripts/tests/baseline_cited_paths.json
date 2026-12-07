@@ -1401,11 +1401,6 @@
       "target": "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/KNOTS-08-Trichotomie-Diffeomorphismes-Surfaces-Python.ipynb"
     },
     {
-      "source": "docs/transients/2026-07-04-lean-i18n-inventory-cycle-38.md",
-      "surface": "md-prose",
-      "target": "docs/lean/i18n-inventory-cycle-38.md"
-    },
-    {
       "source": "docs/transients/2026-08-06-translations-root-diagnostic.md",
       "surface": "md-prose",
       "target": "docs/translation/translations-snapshot-2026-08.md"
@@ -1754,11 +1749,6 @@
       "source": "scripts/check_testpaths_coverage.py",
       "surface": "code-comment",
       "target": "scripts/tests/test_adk_runtime_contracts.py"
-    },
-    {
-      "source": "scripts/check_testpaths_coverage.py",
-      "surface": "code-comment",
-      "target": "tests/test_real_geometry_bridge.py"
     },
     {
       "source": "scripts/check_unaddressed_nits.py",

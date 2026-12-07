@@ -30,6 +30,16 @@ computed in `SymbolicAI/Lean/Serre100/09-congruences-tau-lacunarite-delta.ipynb`
 the modular forms → Hecke → Moonshine path lives in
 `SymbolicAI/Lean/Langlands/` (01 and 02). This module is its formal
 counterpart: same numbers, kernel-proved.
+
+**Reading**: Senia Sheydvasser, *A Gentle Introduction to Modular Forms, Part II*,
+The Deranged Mathematician, 26/08/2026 —
+<https://derangedmathematician.substack.com/p/a-gentle-introduction-to-modular-b92>
+(free introduction only; the article body is paywalled and is not reproduced here):
+the article starts from the observation that the theory of modular forms built for
+`PSL(2, ℤ)` still gave no example where modular forms prove anything, and argues
+that they arise in number theory far more often than one expects. The identity
+`T_p Δ = τ(p) Δ` of this module is a direct case: an operator defined by slash
+sums constrains the Fourier coefficients of a form.
 -/
 
 set_option autoImplicit false

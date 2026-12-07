@@ -1,0 +1,10 @@
+date: '2026-12-06'
+by: myia-po-2025:CoursIA
+python_sha: 3aad172af1597bdf083b27054ea7458a454418d8
+csharp_sha: 90fbf2b20a0c7e4f74fe2aa0c47fa1f1e4adab6a
+content_python_sha: dfdba70308138b44c2eebee1f82ba440246d7b8891cd8f598626ab841607a659
+content_csharp_sha: f728abe80f0cea4943d85e8430ee153ee8b4cf6f2c83a27f18a452313033e639
+reason: 'Lectures markdown reecrites sur un seul jumeau (phenomenes et ordres de grandeur)
+  ; delta mesure = markdown seul : cellules non-markdown (source + sorties + execution_count)
+  identiques a origin/main ; autre jumeau intact.'
+audit_kind: manual

@@ -4,9 +4,9 @@ pagetitle: "Probas - Programmation Probabiliste"
 
 <!-- CATALOG-STATUS
 series: Probas
-pedagogical_count: 103
-breakdown: DecisionTheory=28, Infer=22, PyMC=20, Applications=16, Causalite=12, Fondations=4, root=1
-maturity: BETA=101, ALPHA=1, DRAFT=1
+pedagogical_count: 107
+breakdown: DecisionTheory=30, Infer=22, PyMC=20, Applications=17, Causalite=13, Fondations=4, root=1
+maturity: BETA=105, ALPHA=1, DRAFT=1
 -->
 
 # Programmation probabiliste — des observations à la décision
@@ -98,7 +98,8 @@ Sur le mélange du cycliste, VMP attribue à la première composante une moyenne
 | [Fondations](Fondations/README.md) | [Le théorème central limite mesuré](Fondations/Probas-CLT-Theoreme-Central-Limite.ipynb) | Mesurer l'erreur d'une approximation gaussienne, puis diagnostiquer une chaîne qui reste dans un seul mode. Les expériences existent en Python et C#. |
 | [Pont causal](Causalite/README.md) | [Du mentorat observé au mentorat attribué](Causalite/Causalite-00-Echelle-de-Pearl-Intro-Python.ipynb) | Passer de l'association à l'intervention puis au contrefactuel. Poser l'hypothèse d'identification avant de calculer un effet. |
 | [Décision](DecisionTheory/README.md) | [Utilité en C#](DecisionTheory/DecInfer/DecInfer-01-Utility-Foundations.ipynb) · [en Python](DecisionTheory/DecPyMC/DecPyMC-01-Utility-Foundations.ipynb) | Choisir sous incertitude, chiffrer la valeur d'une observation, puis décider en séquence. Le [parcours actuariel](DecisionTheory/Actuariat/README.md) applique ces idées aux primes, à la ruine et à la souscription. |
-| [Applications](Applications/README.md) | [Marches aléatoires](Applications/Marches-01-Retour-Polya-Watson-Python.ipynb) | Distinguer retour observé avant une échéance et retour éventuel. Explorer aussi l'interprétation pragmatique, les quotients et la concentration de la mesure. |
+| [Applications](Applications/README.md) | [Un auditeur comprend une exagération](Applications/Pyro_RSA_Hyperbole.ipynb) | Lire une implicature par inférence bayésienne exacte, comparer deux représentations par leur information mutuelle, mesurer la concentration d'une mesure log-concave quand la dimension grandit. |
+| [Marches](Applications/Marches/README.md) | [Le retour, de Pólya au « problème final » de Watson](Applications/Marches/Marches-01-Retour-Polya-Watson-Python.ipynb) | Distinguer retour observé avant une échéance et retour éventuel. Calculer une probabilité de retour exacte et la faire rejouer par une simulation indépendante. |
 | [Percolation](Applications/Percolation/README.md) | [Composante géante sur un tore](Applications/Percolation/Percolation-01-Supercritique-Python.ipynb) | Faire varier la probabilité d'ouverture et la taille du réseau ; distinguer une transition sur une grille finie d'une loi d'échelle. |
 
 ### Pont causal entre séries — master et recherche

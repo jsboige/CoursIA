@@ -249,7 +249,7 @@ def test_un_carnet_qui_importe_un_module_local_non_satisfaisant_n_est_pas_publie
     """Un module local dont une dependance est absente de la distribution
     rend le carnet impropre au bundle : le carnet n'est pas publie.
 
-    Mesure : le carnet `Causalite-06` importe `dowhy_iv_organs`, qui importe
+    Mesure : le carnet `Causalite-07` importe `dowhy_iv_organs`, qui importe
     `dowhy` -- absent de la distribution Pyodide. Le carnet echoue en
     navigation ; le deploiement l'ecarte, avec le motif.
     """

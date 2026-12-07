@@ -21,6 +21,7 @@ faux.
 """
 from __future__ import annotations
 
+import re
 from datetime import datetime
 
 from coordination import tapis_equilibre, tapis_marqueurs
@@ -44,6 +45,12 @@ _ACTIONS = {
             "(scripts/coordination/tapis_prise_en_charge.py) puis le servir "
             "-- ne pas claimer sur la seule lecture du cache"),
 }
+
+#: La note de couverture (`tapis_preuves.note_couverture`) dit que la PR de la
+#: lane cite deja l'issue. Publiee sans effet sur l'action, elle laissait la
+#: lane re-claimer un grain qu'elle avait livre (friction du 05/12, c1819 :
+#: #29786 servi « a claimer puis servir » alors que #30412 le livre).
+_MIENNE_RE = re.compile(r"votre PR #(\d+) la cite")
 
 _BANDEAUX = {
     QUALIFIE: "\nGrains -- deja qualifies sur leur fil complet, "
@@ -92,6 +99,11 @@ def action_de(e: Etat, lane: str, provenance: str | bool) -> str:
     base = _ACTIONS[provenance_de(provenance)]
     if e.consolidation:
         base += " -- issue de consolidation"
+    mienne = _MIENNE_RE.search(" ; ".join(e.notes or ()))
+    if mienne:
+        return (f"votre PR #{mienne.group(1)} la cite : la porter au merge, "
+                f"ne pas re-servir le grain (l'issue repart en queue quand la PR "
+                f"est mergee)")
     return base
 
 
@@ -142,6 +154,7 @@ def rapport(etats_: list[Etat], file: list[Etat], lane: str, maintenant: datetim
         "grains": [{"numero": e.numero, "titre": e.titre,
                     "visites": e.visites, "visites_total": e.visites_total,
                     "consolidation": e.consolidation,
+                    "notes": list(e.notes or ()),
                     "priorite": tapis_equilibre.raisons(e, conso, maintenant),
                     "action": action_de(e, lane, prov)} for e in file],
     }

@@ -22,20 +22,18 @@ Ce qu'il fait
   (casse-insensible sur proprietaire/depot ; le reseau n'est JAMAIS touche) ;
 - verifie chaque chemin contre l'arbre git d'une ref (`git ls-tree -r -z`) ;
 - pour une cible cassee, cherche une relocalisation dans cet ordre :
-  (a) chaines `ancien -> nouveau` du registre `docs/reference/rename-ledger.tsv`
-      (suivies jusqu'a une cible presente, cycles gardes),
+  (a) chaines `ancien -> nouveau` du registre des renommages (fichier gele
+      `docs/reference/rename-ledger.tsv` puis `rename-ledger.d/*.tsv`,
+      lues par `rename_ledger_io`), suivies jusqu'a une cible presente,
+      cycles gardes,
   (b) basename unique parmi les fichiers de l'arbre,
   (c) pour un lien `tree`, basename unique parmi les repertoires ;
 - `--apply` reecrit dans les fichiers du consommateur les liens `moved` vers
   leur cible suggeree (dry-run par defaut ; `missing` et `pinned` jamais touchees).
 
-Registre de renommage : lecteur LOCAL, pas un import de `rename_notebooks`.
-Ce module n'expose pas de lecteur importable — sa lecture du registre est
-inline dans `rebase_helper` (scripts/notebook_tools/rename_notebooks.py,
-lecture de l'en-tete sautee puis `parts = line.split("\\t")`), et l'importer
-muterait `sys.path` au passage. Le lecteur ci-dessous (`load_ledger`) reproduit
-la meme semantique : en-tete `ancien\\tnouveau\\tdate\\tlane` saute, deux
-premieres colonnes, dernier gagnant.
+Registre de renommage : lecture par le module PARTAGE
+`scripts/notebook_tools/rename_ledger_io.py` (#30717). `--ledger <fichier>`
+reste disponible et ne lit alors que ce fichier seul.
 
 Usage
 -----
@@ -63,9 +61,12 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import rename_ledger_io  # noqa: E402  (lecteur partage du registre, #30717)
+
 DEFAULT_OWNER_REPO = "jsboige/CoursIA"
 DEFAULT_BRANCH = "main"
-LEDGER_RELPATH = "docs/reference/rename-ledger.tsv"
+LEDGER_RELPATH = rename_ledger_io.FROZEN_RELPATH
 DEFAULT_GLOB = "**/*.md"
 
 # Coupure d'une URL au premier caractere d'arret (blanc, ) > " ' ]) ; le
@@ -197,10 +198,11 @@ def dirs_of(tree_files: set[str]) -> set[str]:
 
 
 def load_ledger(path: Path) -> dict[str, str]:
-    """Registre `ancien -> nouveau` (en-tete saute, dernier gagnant).
+    """Registre `ancien -> nouveau` d'UN fichier (en-tete saute, dernier gagnant).
 
-    Lecteur local reproduisant la semantique inline de `rename_notebooks.
-    rebase_helper` (voir docstring du module) ; registre absent = dict vide.
+    Utilise par l'override `--ledger` : ce mode lit le fichier donne, et rien
+    d'autre. Le mode par defaut passe par `rename_ledger_io.read_mapping`,
+    qui couvre le fichier gele ET `rename-ledger.d/*.tsv` (#30717).
     """
     if not path.is_file():
         return {}
@@ -213,6 +215,11 @@ def load_ledger(path: Path) -> dict[str, str]:
         if old and new and old != new:
             renames[old] = new
     return renames
+
+
+def load_ledger_repo(repo_root: Path) -> dict[str, str]:
+    """Registre `ancien -> nouveau` de tout le depot (gele + repertoire)."""
+    return rename_ledger_io.read_mapping(repo_root)
 
 
 def load_tree(repo_root: Path, ref: str) -> tuple[set[str], set[str]]:
@@ -413,8 +420,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--owner-repo", default=DEFAULT_OWNER_REPO, metavar="OWNER/REPO")
     ap.add_argument("--branch", default=DEFAULT_BRANCH,
                     help="seule branche verifiee ; les autres -> pinned")
-    ap.add_argument("--ledger", default=LEDGER_RELPATH,
-                    help="registre de renommage, relatif a --repo-root")
+    ap.add_argument("--ledger", default=None,
+                    help="un seul registre de renommage, relatif a --repo-root "
+                         f"(defaut : {LEDGER_RELPATH} + {rename_ledger_io.DIR_RELPATH})")
     fmt = ap.add_mutually_exclusive_group()
     fmt.add_argument("--json", action="store_true", help="sortie machine")
     fmt.add_argument("--markdown", action="store_true", help="tableau markdown")
@@ -442,9 +450,14 @@ def main(argv: list[str] | None = None) -> int:
         print(f"ERREUR : {exc}", file=sys.stderr)
         return 2
 
-    ledger = load_ledger(repo_root / args.ledger)
+    if args.ledger is not None:
+        ledger = load_ledger(repo_root / args.ledger)
+        ledger_label = args.ledger
+    else:
+        ledger = load_ledger_repo(repo_root)
+        ledger_label = f"{rename_ledger_io.FROZEN_RELPATH} + {rename_ledger_io.DIR_RELPATH}"
     if not ledger:
-        print(f"AVERTISSEMENT : registre vide ou absent ({args.ledger}) -- "
+        print(f"AVERTISSEMENT : registre vide ou absent ({ledger_label}) -- "
               f"relocalisation par registre inactive.", file=sys.stderr)
 
     consumers_report: list[dict] = []

@@ -18,7 +18,7 @@ La tranche produit donc trois pièces :
 
 ## 1. Un défaut structurel constaté avant de statuer : l'entrée n'était définie nulle part
 
-`grep -rn "institutionnaliser\|inhiber" docs/ledgers/` ne rend, pour `inhiber`, que la **ligne d'état** recopiée de tranche en tranche (« `inhiber` (pas de banc) ») et les constats « aucune seconde attestation repérée / aucune attestation nouvelle ». Aucune loi, aucune forme de témoin, aucune dette n'est écrite pour cette opération, ni dans le corps de l'EPIC (§2 ne numérote que 1 à 14), ni dans les ledgers du chantier, ni dans [`docs/transients/2026-08-24-12204-ict-chantier-1-audit-froid.md`](../transients/2026-08-24-12204-ict-chantier-1-audit-froid.md) qui porte la table des 14 opérations numérotées.
+`grep -rn "institutionnaliser\|inhiber" docs/ledgers/` ne rend, pour `inhiber`, que la **ligne d'état** recopiée de tranche en tranche (« `inhiber` (pas de banc) ») et les constats « aucune seconde attestation repérée / aucune attestation nouvelle ». Aucune loi, aucune forme de témoin, aucune dette n'est écrite pour cette opération, ni dans le corps de l'EPIC (§2 ne numérote que 1 à 14), ni dans les ledgers du chantier, ni dans [`docs/ledgers/12204-ict-chantier-1-audit-froid.md`](12204-ict-chantier-1-audit-froid.md) qui porte la table des 14 opérations numérotées.
 
 Conséquence : A6 a pu déclarer « aucune seconde attestation repérée » sur une entrée dont **aucun critère n'était écrit** — la déclaration était invérifiable par construction. La définition ci-dessous est donc écrite **par cette tranche**, dérivée des deux bancs mesurés. Si le chantier la juge trop étroite ou trop large, c'est la définition qu'il amende, et la promotion tombe avec elle.
 
@@ -37,7 +37,7 @@ Une statuation ne s'appuie pas sur la mesure d'un autre sans relire (G.1). Tout 
 
 | Témoin | Cellules code | `execution_count` | Erreurs | Sorties |
 |---|---|---|---|---|
-| `IIT/ICT-Series/ICT-12-ValenceFieldsAndAnimats/ICT-12d-InhibitedActionAnimat-Python.ipynb` | 9 | `1..9` contigus | 0 | toutes les cellules sauf une ont une sortie ; la dernière est une cellule sans sortie (aucune erreur), pas une cellule non exécutée |
+| `IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-12d-InhibitedActionAnimat-Python.ipynb` | 9 | `1..9` contigus | 0 | toutes les cellules sauf une ont une sortie ; la dernière est une cellule sans sortie (aucune erreur), pas une cellule non exécutée |
 | `IIT/ICT-Series/ICT-30-InhibitedInvention-Python.ipynb` | 8 | `1..8` contigus | 0 | 8 sur 8 |
 
 **Tests des deux modules** — `python -m pytest tests/test_inhibited_action.py tests/test_inhibited_invention.py -q` depuis `MyIA.AI.Notebooks/IIT/ICT-Series/` : **35 passed en 38,24 s**, 0 échec.
@@ -114,7 +114,7 @@ Ni une réécriture pédagogique du carnet, ni un changement de graine ne sont d
 ## 7. Ce que cette tranche ne fait pas
 
 - **Elle ne statue pas `institutionnaliser`.** L'entrée reste en file d'attente, mais son motif « DAO seulement » est lui aussi à re-mesurer : deux bancs candidats existent sur `main`, mesurés ce cycle sans être pesés — `SymbolicAI/SmartContracts/02-Solidity-Advanced/SC-09-DAO-Governance-Python.ipynb` (code `1..8` contigu, 0 erreur) et `SymbolicAI/SmartContracts/00-Foundations/SC-02b-Bac-ASable-Institutionnel-Python.ipynb` (code `1..18` contigu, 0 erreur, avec ses bras et contrôles dans `sc2b_resultats/`). Le prochain grain du chantier doit les peser sur les trois axes, et écrire d'abord la définition de l'opération — elle n'existe pas davantage que celle de `inhiber` (§1).
-- **Elle ne corrige pas le lien mort du corps de l'EPIC** vers `docs/ledgers/12204-ict-chantier-1-audit-froid.md` : le fichier vit à [`docs/transients/2026-08-24-12204-ict-chantier-1-audit-froid.md`](../transients/2026-08-24-12204-ict-chantier-1-audit-froid.md) depuis son déplacement en lane transiente. Signalé ici, à porter au body dans une édition séparée.
+- **Le lien mort du corps de l'EPIC** vers `docs/ledgers/12204-ict-chantier-1-audit-froid.md` n'était pas corrigé par cette tranche : à l'époque, depuis son déplacement en lane transitoire, le rapport vivait sous `docs/transients/`, sous un nom préfixé de sa date de dépôt. **Résolu le 2026-12-03 (#14623)** : le rapport est reclassé à [`docs/ledgers/12204-ict-chantier-1-audit-froid.md`](12204-ict-chantier-1-audit-froid.md), le renvoi du corps de l'EPIC est donc redevenu correct, et les renvois de ce carnet pointent la bonne adresse.
 - **Elle ne relit pas** les mesures de contenu des tranches antérieures (témoins d'A9, verdicts d'A11) : elles ne sont citées ici que comme contexte, jamais comme preuve.
 
 ## 8. État de la table après A14

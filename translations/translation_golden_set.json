@@ -305,8 +305,8 @@
    "kind": "lean",
    "fr": "MyIA.AI.Notebooks/GameTheory/game_theory_lean/RepeatedGames/Panel.lean",
    "en": "MyIA.AI.Notebooks/GameTheory/game_theory_lean/RepeatedGames/Panel_en.lean",
-   "sha1_fr": "88069da3a26d345fe23c6e77dcc945d4aef4e7bd",
-   "sha1_en": "971175e2a60419ad174fcf862abe3ffd64f1bcb4"
+   "sha1_fr": "6d3105fb3a4c6efd36cee4b22658ea6ffd5b2553",
+   "sha1_en": "8b3c906cf2d32de55f67717ebaaaaf3e9adee5e9"
   },
   {
    "kind": "lean",
@@ -597,10 +597,10 @@
    "kind": "notebook",
    "fr": "MyIA.AI.Notebooks/GenAI/FineTuning/FT-00c-LoRA-SOTA-Comparison-Python.ipynb",
    "en": "MyIA.AI.Notebooks/GenAI/FineTuning/FT-00c-LoRA-SOTA-Comparison-Python_en.ipynb",
-   "sha1_fr": "2cca4cda522c0156973e1ab67c38358f2db92be3",
-   "sha1_en": "e4e1cf992623fd3d5053b43c3fd74a0e5c97f057",
-   "sources_sha1_fr": "f9dbfc4849effcf1f8c0fb72573c4cd94ef1af23",
-   "sources_sha1_en": "e5127280f890561f4eedf2db881743873f909c27"
+   "sha1_fr": "93b3edbc2040af99e34a04cfdedabe7993c15ab2",
+   "sha1_en": "35862baccce4a4b554f53c0a11ed40c0351c17a2",
+   "sources_sha1_fr": "cd0c4bef4674277be65e35063aa73419d7d25292",
+   "sources_sha1_en": "da230bd8ae0476154264a5367ac419b4dea7a8c4"
   },
   {
    "kind": "notebook",
@@ -658,8 +658,8 @@
   },
   {
    "kind": "notebook",
-   "fr": "MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-1-OpenAI-DALL-E-3.ipynb",
-   "en": "MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-1-OpenAI-DALL-E-3_en.ipynb",
+   "fr": "MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-1-Generation-Image-Texte-API.ipynb",
+   "en": "MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-1-Generation-Image-Texte-API_en.ipynb",
    "sha1_fr": "fa6bd0ccbbc6b25c411638d5b2c7111219e12e0a",
    "sha1_en": "b572e005c40335abb5d70dea4de9733baaf3045b",
    "sources_sha1_fr": "c5a74afd61ee0ccce325ff0a8a9107cab2b61d54",
@@ -686,7 +686,7 @@
    "fr": "MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-03-HierarchieTemporelle-Python.ipynb",
    "en": "MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-03-HierarchieTemporelle-Python_en.ipynb",
    "sha1_fr": "9f712e4c3639dfb489757a4f2a5a417a9ead51d8",
-   "sha1_en": "9fb1fc3503b0a956aa723d9a78cd72f28574110c",
+   "sha1_en": "8a95f7f333ebed7ff333798abba121e71d7b996a",
    "sources_sha1_fr": "d2ed8b49f68e2b2d914222865a63a71873cd60be",
    "sources_sha1_en": "191ba81150e0ada139a87f6f68bc2547a7ced645"
   },
@@ -1995,10 +1995,10 @@
    "kind": "notebook",
    "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-12-Comptage-Matching-Lean-Python.ipynb",
    "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-12-Comptage-Matching-Lean-Python_en.ipynb",
-   "sha1_fr": "f3edecc042427661671533837b8d6c44c3572a04",
-   "sha1_en": "99f9aa43ba29fd50e428a21a8c1c46adc9754300",
-   "sources_sha1_fr": "fdee281f1544a40911df7d05d4730d478b5481cb",
-   "sources_sha1_en": "91cbe8aeca2ce384b99e44bba3178745dea9bbeb"
+   "sha1_fr": "70b7b76ba980cf044907ce01c6f3b01a01d9ac14",
+   "sha1_en": "dd7618bfee970187b0ab61d6926a00906b4fb26f",
+   "sources_sha1_fr": "610df3a11711093e9ddf1b12d5e2e32a97339fac",
+   "sources_sha1_en": "08cfbc9de71200a9d6be09e459ef7fc4f0f041f8"
   },
   {
    "kind": "notebook",
