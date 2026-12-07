@@ -20,7 +20,6 @@ Le correctif est deja dans le depot (`check_notebook_navlinks.py`,
 Ces tests pient le contrat sur un vrai depot git miniature (nom accentue
 reel) et verifient l'invariant mecanique sur toute la famille d'organes.
 """
-import ast
 import json
 import subprocess
 import sys
@@ -183,92 +182,15 @@ class TestAccentedPathIsReadForReal:
 # citement -- soit par `-z` (sortie brute), soit par `core.quotePath=false`.
 # --------------------------------------------------------------------------
 
-PATH_EMITTING_ARGS = ("--name-only", "--name-status")
+# Le classificateur vit dans `quote_path_lint.py`, partage avec le reparateur
+# (`fix_quote_path_calls.py`) : la definition d'un appel fautif ne peut pas
+# diverger entre le producteur de la correction et l'organe qui la verifie.
+from quote_path_lint import INJECTING_RUNNERS, audit_source
 
 
-def _string_elements(node):
-    """Elements string litteraux d'une liste (hors Starred)."""
-    out = []
-    for elt in getattr(node, "elts", []):
-        if isinstance(elt, ast.Constant) and isinstance(elt.value, str):
-            out.append(elt.value)
-    return out
-
-
-def _strings_of(node):
-    """Chaines litterales d'un argument (Constante ou liste)."""
-    if isinstance(node, ast.Constant) and isinstance(node.value, str):
-        return [node.value]
-    return _string_elements(node)
-
-
-def _git_lists(tree):
-    """Listes et tuples Python dont le premier element est la chaine "git".
-
-    Le tuple compte autant que la liste : `anti_entropy_register.py` declare
-    ses commandes en tuples (#28809), et un invariant qui ne lit que les
-    listes ne voit pas la moitie des appels.
-    """
-    for node in ast.walk(tree):
-        if isinstance(node, (ast.List, ast.Tuple)) and _string_elements(node)[:1] == ["git"]:
-            yield node
-
-
-def _direct_subprocess_argvs(tree):
-    """Identite des noeuds passes en position d'argv a `subprocess.<f>`.
-
-    Un litteral donne directement a `subprocess.run([...])` ne passe par
-    aucun runner : rien ne peut injecter le drapeau a sa place.
-    """
-    marked = set()
-    for node in ast.walk(tree):
-        if (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
-                and isinstance(node.func.value, ast.Name)
-                and node.func.value.id == "subprocess" and node.args):
-            marked.add(id(node.args[0]))
-    return marked
-
-
-def _runner_injects(tree, helper_name: str) -> bool:
-    """Le corps du runner porte-t-il litteralement `core.quotePath=false` ?"""
-    for node in ast.walk(tree):
-        if isinstance(node, ast.FunctionDef) and node.name == helper_name:
-            for sub in ast.walk(node):
-                if (isinstance(sub, ast.Constant)
-                        and str(sub.value).strip().lower() == "core.quotepath=false"):
-                    return True
-    return False
-
-
-def _helper_git_list(tree, helper_name):
-    """Le List du corps d'un helper `def helper(*args)` qui lance git."""
-    for node in ast.walk(tree):
-        if isinstance(node, ast.FunctionDef) and node.name == helper_name:
-            for sub in ast.walk(node):
-                if isinstance(sub, ast.List) and _string_elements(sub)[:1] == ["git"]:
-                    return sub
-    return None
-
-
-def _helper_calls_emitting_paths(tree, helper_name):
-    """Appels `helper(..., "--name-only", ...)`."""
-    hits = []
-    for node in ast.walk(tree):
-        if (isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
-                and node.func.id == helper_name):
-            strings = []
-            for arg in node.args:
-                strings.extend(_strings_of(arg))
-            if any(s in PATH_EMITTING_ARGS for s in strings):
-                hits.append(node)
-    return hits
-
-
-def _safe(elements):
-    # La cle de config git est insensible a la casse : `core.quotepath=false`
-    # vaut `core.quotePath=false`.
-    return "-z" in elements or any(
-        e.strip().lower() == "core.quotepath=false" for e in elements)
+def _offenders_of(path):
+    """Les appels fautifs d'un fichier, tels que l'organe les juge."""
+    return audit_source(path.read_text(encoding="utf-8"), filename=path.name)
 
 
 @pytest.mark.parametrize(
@@ -278,27 +200,110 @@ def _safe(elements):
 )
 def test_path_emitting_git_calls_disable_path_quoting(path):
     """Aucun `git` qui emet des chemins ne doit citer les chemins non ASCII."""
-    tree = ast.parse(path.read_text(encoding="utf-8"))
-    direct = _direct_subprocess_argvs(tree)
-    runner = _INJECTING_RUNNERS.get(path.name)
-    runner_safe = bool(runner) and _runner_injects(tree, runner)
-    offenders = []
-    for lst in _git_lists(tree):
-        elements = _string_elements(lst)
-        if any(a in elements for a in PATH_EMITTING_ARGS) and not _safe(elements):
-            # Un litteral execute par un runner qui injecte le drapeau est
-            # couvert par ce runner -- mais seulement s'il injecte VRAIMENT :
-            # l'exemption se mesure sur le corps du runner a chaque passage,
-            # jamais sur son nom. Un litteral donne directement a subprocess
-            # ne passe par aucun runner, et reste un defaut.
-            if runner_safe and id(lst) not in direct:
-                continue
-            offenders.append(f"litteral ligne {lst.lineno}")
-    if runner and not runner_safe:
-        offenders.append(f"runner `{runner}()` sans core.quotePath=false")
-    # helper `git(*args)` : le drapeau doit etre dans le List du helper
-    helper = _helper_git_list(tree, "git")
-    if helper is not None and _helper_calls_emitting_paths(tree, "git"):
-        if not _safe(_string_elements(helper)):
-            offenders.append("helper git() sans core.quotePath=false")
-    assert not offenders, f"{path.name} : {offenders}"
+    offenders = _offenders_of(path)
+    assert not offenders, f"{path.name} : {[o.message for o in offenders]}"
+
+
+# --------------------------------------------------------------------------
+# Temoins : ils fixent la SEMANTIQUE du predicat, pas son implementation.
+# #30957 -- sans eux, etendre le predicat aux sous-commandes `ls-files` et
+# `ls-tree` pourrait se faire en croyant le faire (le mutant `["git",
+# "ls-files"]` restait vert sous le predicat precedent).
+# --------------------------------------------------------------------------
+
+def _probe(tmp_path, source, runner=None):
+    """Les fautes que l'organe voit dans une source ecrite pour l'epreuve."""
+    path = tmp_path / "offender_probe.py"
+    path.write_text(source, encoding="utf-8")
+    return audit_source(source, filename=path.name, runner=runner)
+
+
+MUTANT_LS_FILES = 'import subprocess\nsubprocess.run(["git", "ls-files"])\n'
+MUTANT_LS_TREE_APRES_C = (
+    'import subprocess\nsubprocess.run(["git", "-C", "repo", "ls-tree", "-r"])\n')
+MUTANT_DIFF = (
+    'import subprocess\nsubprocess.run(["git", "diff", "--name-only"])\n')
+
+
+def test_witness_ls_files_rougit(tmp_path):
+    """Temoin positif : la sous-commande seule suffit a faire rougir l'organe."""
+    offenders = _probe(tmp_path, MUTANT_LS_FILES)
+    assert [o.kind for o in offenders] == ["literal"]
+    assert offenders[0].message == "litteral ligne 2"
+
+
+def test_witness_ls_tree_apres_dash_c_rougit(tmp_path):
+    """La position dans l'argv est indifferente : `-C repo` precede `ls-tree`."""
+    assert [o.kind for o in _probe(tmp_path, MUTANT_LS_TREE_APRES_C)] == ["literal"]
+
+
+def test_witness_option_emettrice_rougit_toujours(tmp_path):
+    """Le predicat precedent n'est pas perdu : `--name-only` reste detecte."""
+    assert [o.kind for o in _probe(tmp_path, MUTANT_DIFF)] == ["literal"]
+
+
+def test_witness_quote_path_false_reste_vert(tmp_path):
+    """Temoin negatif : le drapeau rend le meme appel sur."""
+    source = (
+        'import subprocess\n'
+        'subprocess.run(["git", "-c", "core.quotePath=false", "ls-files"])\n')
+    assert _probe(tmp_path, source) == []
+
+
+def test_witness_quote_path_casse_insensible_reste_vert(tmp_path):
+    """`core.quotepath=false` vaut `core.quotePath=false` (git est insensible)."""
+    source = (
+        'import subprocess\n'
+        'subprocess.run(["git", "-c", "core.quotepath=false", "ls-tree", "-r"])\n')
+    assert _probe(tmp_path, source) == []
+
+
+def test_witness_dash_z_reste_vert(tmp_path):
+    """Temoin negatif : `-z` sort les chemins bruts, l'appel est sur."""
+    source = 'import subprocess\nsubprocess.run(["git", "ls-files", "-z"])\n'
+    assert _probe(tmp_path, source) == []
+
+
+def test_witness_helper_porte_le_drapeau(tmp_path):
+    """Un helper `git(*args)` doit porter le drapeau dans SON litteral."""
+    sans = (
+        'import subprocess\n'
+        'def git(*args):\n'
+        '    return subprocess.run(["git", *args])\n'
+        'git("ls-files")\n')
+    assert [o.kind for o in _probe(tmp_path, sans)] == ["helper"]
+    avec = sans.replace('"git", *args', '"git", "-c", "core.quotePath=false", *args')
+    assert _probe(tmp_path, avec) == []
+
+
+def test_witness_runner_exempte_seulement_s_il_injecte(tmp_path):
+    """L'exemption d'un runner se mesure sur son corps, jamais sur son nom."""
+    source = (
+        'import subprocess\n'
+        'def _run(argv):\n'
+        '    return subprocess.run(["git", *argv])\n'
+        '_run(["ls-files"])\n')
+    assert [o.kind for o in _probe(tmp_path, source, runner="_run")] == ["runner"]
+    injectant = source.replace('"git", *argv', '"git", "-c", "core.quotePath=false", *argv')
+    assert _probe(tmp_path, injectant, runner="_run") == []
+
+
+def test_witness_litteral_direct_echappe_pas_au_runner(tmp_path):
+    """Un litteral donne a `subprocess` ne passe par aucun runner : faute."""
+    source = (
+        'import subprocess\n'
+        'def _run(argv):\n'
+        '    return subprocess.run(["git", "-c", "core.quotePath=false", *argv])\n'
+        'subprocess.run(["git", "ls-files"])\n')
+    offenders = _probe(tmp_path, source, runner="_run")
+    assert [o.message for o in offenders] == ["litteral ligne 4"]
+
+
+def test_witness_le_runner_declare_est_le_seul_exempte():
+    """`INJECTING_RUNNERS` nomme des fichiers reels, et leur runner injecte."""
+    for filename, runner in INJECTING_RUNNERS.items():
+        path = next(p for p in _invariant_files() if p.name == filename)
+        offenders = _offenders_of(path)
+        assert [o.kind for o in offenders] == [], (
+            f"{filename} : exemption de `{runner}` perimee, "
+            f"{[o.message for o in offenders]}")

@@ -841,7 +841,7 @@ def scan_referents(forms_list: list[RefForms], repo: Path | None = None) -> Plan
         {re.escape(old) for _, _, old, _ in pats}
         | {re.escape(lit) for _, lit in det_pats},
         key=len, reverse=True)))
-    ls = subprocess.run(["git", "ls-files"], cwd=repo, capture_output=True,
+    ls = subprocess.run(["git", "-c", "core.quotePath=false", "ls-files"], cwd=repo, capture_output=True,
                         text=True, encoding="utf-8", errors="replace", check=True)
     for line in ls.stdout.splitlines():
         rel = line.strip()

@@ -83,7 +83,12 @@ def _fake_git(local, remote):
             self.stdout = text
             self.stderr = ""
 
-    def run(cmd):
+    def run(raw_cmd):
+        # L'organe passe `-c core.quotePath=false` sur tout `git` qui emet des
+        # chemins (#30957) ; les attentes portent sur la sous-commande.
+        cmd = raw_cmd
+        if cmd[:1] == ["git"] and cmd[1:3] == ["-c", "core.quotePath=false"]:
+            cmd = [cmd[0]] + cmd[3:]
         if cmd[:2] == ["git", "ls-tree"]:
             return _Out(f"160000 commit {local}\tpath\n")
         if cmd[:2] == ["git", "ls-remote"]:
