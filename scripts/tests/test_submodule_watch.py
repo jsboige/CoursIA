@@ -64,8 +64,20 @@ def _graphql(nodes: list) -> str:
 def make_runner(prs_by_repo: dict, *, gitlinks: dict, remotes: dict, fail_repo: str | None = None):
     calls = []
 
-    def run(cmd: list) -> subprocess.CompletedProcess:
-        calls.append(cmd)
+    def _sans_drapeau_de_citement(cmd: list) -> list:
+        """Argv prive de `-c core.quotePath=false` (#30957).
+
+        L'organe passe le drapeau sur tout `git` qui emet des chemins ; les
+        attentes de ce faux runner portent sur la SOUS-COMMANDE et ses
+        arguments, pas sur les options globales qui les precedent.
+        """
+        if cmd[:1] == ["git"] and cmd[1:3] == ["-c", "core.quotePath=false"]:
+            return [cmd[0]] + cmd[3:]
+        return cmd
+
+    def run(raw_cmd: list) -> subprocess.CompletedProcess:
+        calls.append(raw_cmd)
+        cmd = _sans_drapeau_de_citement(raw_cmd)
         if cmd[:3] == ["git", "config", "-f"]:
             return _cp(GITMODULES)
         if cmd[:2] == ["git", "ls-tree"]:
@@ -170,6 +182,15 @@ def test_derive_reelle_rougit_rc1():
     report = sw.watch(24.0, "origin/main", NOW, run)
     assert next(r for r in report["repos"] if r["path"] == "A/MGS")["drift"]["state"] == "DERIVE"
     assert sw.exit_code(report) == 1
+
+
+def test_ls_tree_porte_le_drapeau_de_citement():
+    """Le faux runner tolere le drapeau, l'organe doit le PASSER (invariant #30957)."""
+    run = make_runner({}, gitlinks=SAME, remotes=dict(REMOTES_SAME))
+    sw.watch(24.0, "origin/main", NOW, run)
+    ls_tree = [c for c in run.calls if "ls-tree" in c]
+    assert ls_tree, "le watch doit interroger `git ls-tree`"
+    assert all(c[:3] == ["git", "-c", "core.quotePath=false"] for c in ls_tree), ls_tree
 
 
 def test_ls_remote_muet_est_injoignable_jamais_egal():

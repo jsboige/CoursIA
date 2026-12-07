@@ -392,7 +392,7 @@ def test_registry_blobs_are_lf_only():
     import subprocess
 
     out = subprocess.run(
-        ["git", "ls-files", "--eol", str(REGISTRY_DIR)],
+        ["git", "-c", "core.quotePath=false", "ls-files", "--eol", str(REGISTRY_DIR)],
         capture_output=True, text=True, encoding="utf-8", errors="replace", cwd=SCRIPT_DIR,
     )
     if out.returncode != 0:

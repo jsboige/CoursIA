@@ -168,7 +168,7 @@ def _iter_files_from_git(root: Path) -> list[Path]:
     """Liste tous les fichiers traces par git matchant les globs ENV_GLOBS."""
     try:
         out = subprocess.run(
-            ["git", "ls-files"],
+            ["git", "-c", "core.quotePath=false", "ls-files"],
             cwd=root, capture_output=True, text=True,
             encoding="utf-8", errors="replace", check=True,
         )

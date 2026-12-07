@@ -1,0 +1,23 @@
+date: '2026-12-06'
+by: myia-po-2024:CoursIA
+python_sha: 1fc74f88f4ea6f69ee55ad53239a84271d4baa04
+csharp_sha: c83e27b21212cb031bbcb75ddbd7d375f9cad5aa
+content_python_sha: c3491bab1f93c76614666cd8c7784ab8649f07cd0794a1217078e5b72109c6f0
+content_csharp_sha: d2536146b6858d54e986c3ba21b9098dfed28694c07053d2ffa40d9c8db4f607
+reason: 'Relu integralement les deux carnets avant de re-attester (55 cellules Python,
+  41 cellules C#) : le code Python des cellules 1a a 4c (Instance, Echantillonneur,
+  Verificateur, isometrie_de / isometrie_uniforme / isometrie_aleatoire, acceptation_reduite,
+  la 3c et la 4c) et le code C# correspondant, cellule 3b bis comprise. Verifie point
+  par point : memes entrees (matrice de bruit gaussien nb_colonnes x nb_sorties, tiree
+  par Box-Muller depuis System.Random) ; meme quantite demandee (Q tel que Q^T Q =
+  I, la source n''utilisant pas R) ; meme ordre de tirage (les trois temoins aleatoires
+  sont tires dans la 3c et la 4c de la source les reutilise, sans nouveau tirage)
+  ; meme lecture de l''etat (somme des |amplitudes|^2 d''indice pair pour l''acceptation,
+  minimum de la partie reelle sur toutes les amplitudes en 4c, recouvrement F et distance
+  TV par les memes formules). Ecart nomme, non presume : le tirage passe ici par System.Random
+  et la-bas par le PCG64 de numpy, donc les grandeurs stochastiques de ce jumeau sont
+  ses propres resultats reels (litteral 0.519647835443 / 0.521663486842 / 0.517561090550,
+  amplitude reelle minimale -0.038229 / -0.042371) et different de celles du jumeau
+  Python (-0.039804 / -0.040576), qui restent citées dans le bandeau de la section
+  4 du carnet C#.'
+audit_kind: manual
