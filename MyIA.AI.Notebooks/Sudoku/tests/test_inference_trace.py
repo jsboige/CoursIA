@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import copy
 import itertools
+import json
 import random
 import re
 import sys
@@ -48,6 +49,16 @@ from inference_trace import (  # noqa: E402
     verify_trace,
 )
 from path_profile import support  # noqa: E402
+from trace_document import (  # noqa: E402
+    FORMAT,
+    STATUS_SOLVED,
+    STATUS_STALLED,
+    VERSION,
+    candidates_from_snapshot,
+    from_document,
+    to_document,
+    verify_document,
+)
 
 PUZZLES = _SUDOKU / "Puzzles"
 
@@ -2004,3 +2015,213 @@ def test_lot7_wing_fires_on_pilot_grids_and_the_oracle_accepts() -> None:
         "(vu de la premiere aile) et (5,3) (vu de la seconde) : 7 elimine "
         "des cases visibles des deux ailes")
     assert wings[0][1].eliminations == [(4, 8, 7)]
+
+
+# ---------------------------------------------------------------------------
+# 5. Document de trace (#27214 SG1) : format durable et verification de
+#    derivation -- etat avant/apres par etape, fidelite de la regle nommee,
+#    revendication terminale verifiee.
+# ---------------------------------------------------------------------------
+
+
+def _stalled_trace() -> Trace:
+    """Trace terminale ``stalled`` sur une grille moyenne (solveur neuf)."""
+    for puzzle in _load("Sudoku_gen_moyen.txt"):
+        trace = InferenceSolver(puzzle).solve()
+        if trace.stalled and not trace.solved:
+            return trace
+    pytest.skip("aucune grille moyenne non resolue par inference pure")
+
+
+def _solved_document() -> dict:
+    trace = InferenceSolver(EASY).solve()
+    assert trace.solved
+    return to_document(trace)
+
+
+def _stalled_document() -> dict:
+    return to_document(_stalled_trace())
+
+
+def _unjustified_elimination(doc: dict) -> tuple[int, int, int] | None:
+    """Candidat vivant apres les placements du dernier pas, faux selon la solution.
+
+    L'elimination cherchee est VRAIE (le candidat n'est pas la valeur de la
+    solution) mais aucune regle nommee ne la produit : l'oracle de soundness
+    l'accepte, la fidelite de derivation doit la rejeter.
+    """
+    last = doc["steps"][-1]
+    solver = InferenceSolver(last["grid_before"])
+    solver.puzzle = doc["puzzle"]
+    solver.cands = candidates_from_snapshot(last["candidates_before"])
+    for (r, c, v) in last["placements"]:
+        solver._place(r, c, v)
+    sol = _solution(doc["puzzle"])
+    declared = {tuple(e) for e in last["eliminations"]}
+    for r in range(9):
+        for c in range(9):
+            if solver.grid[r][c] != 0:
+                continue
+            for v in sorted(solver.cands[r][c]):
+                if v == sol[r * 9 + c]:
+                    continue
+                if (r, c, v) in declared:
+                    continue
+                return (r, c, v)
+    return None
+
+
+def test_document_roundtrip_json_and_acceptance():
+    doc = _solved_document()
+    reloaded = json.loads(json.dumps(doc))
+    assert reloaded == doc
+    assert doc["format"] == FORMAT and doc["version"] == VERSION
+    assert doc["status"] == STATUS_SOLVED
+    assert doc["steps"], "une trace resolue porte au moins une etape"
+    verdict = verify_document(reloaded)
+    assert verdict.accepted, verdict.reasons
+    assert verdict.n_steps == len(doc["steps"])
+    assert verdict.n_bad == 0
+    # le document se relit, puis se regenerer a l'identique depuis la Trace
+    assert to_document(from_document(reloaded), doc["rule_order"]) == reloaded
+
+
+def test_document_stalled_claim_is_verified():
+    doc = _stalled_document()
+    assert doc["status"] == STATUS_STALLED
+    verdict = verify_document(doc)
+    assert verdict.accepted, verdict.reasons
+
+
+def test_document_pins_state_before_each_step():
+    doc = _stalled_document()
+    first = doc["steps"][0]
+    assert first["grid_before"] == doc["puzzle"]
+    assert len(first["candidates_before"]) == 9
+    assert all(len(row) == 9 for row in first["candidates_before"])
+    # chaque etape part de l'etat que la precedente laisse derriere elle
+    for previous, current in zip(doc["steps"], doc["steps"][1:]):
+        assert current["grid_before"] == previous["grid_after"]
+
+
+def test_unjustified_true_elimination_orphan_of_its_rule_is_rejected():
+    doc = _stalled_document()
+    target = _unjustified_elimination(doc)
+    assert target is not None, "un candidat vivant faux doit exister en fin de trace"
+    r, c, v = target
+    doc["steps"][-1]["eliminations"].append([r, c, v])
+    # l'oracle de soundness accepte : l'elimination est vraie
+    assert verify_trace(from_document(doc)).accepted
+    # la fidelite de derivation la rejette : aucune regle nommee ne la produit
+    verdict = verify_document(doc)
+    assert not verdict.accepted
+    assert verdict.continuity_ok
+    assert not verdict.fidelity_ok
+    assert any("fidelite" in reason for reason in verdict.reasons)
+
+
+def test_document_rejects_misnamed_rule():
+    doc = _solved_document()
+    # regle mesuree comme ne tirant jamais sur le corpus de #27533
+    doc["steps"][0]["rule"] = "avoidable_rectangle"
+    verdict = verify_document(doc)
+    assert not verdict.accepted
+    assert not verdict.fidelity_ok
+    assert verdict.continuity_ok
+    assert any("ne tire pas" in reason for reason in verdict.reasons)
+
+
+def test_document_rejects_broken_state_chain():
+    doc = _stalled_document()
+    assert len(doc["steps"]) >= 3
+    del doc["steps"][1]
+    for position, item in enumerate(doc["steps"]):
+        item["index"] = position
+    verdict = verify_document(doc)
+    assert not verdict.accepted
+    assert not verdict.continuity_ok
+    assert any("continuite" in reason for reason in verdict.reasons)
+
+
+def test_document_rejects_incoherent_grid_after():
+    doc = _solved_document()
+    grid = list(doc["steps"][0]["grid_after"])
+    position = next(i for i, ch in enumerate(grid) if ch != "0")
+    grid[position] = str((int(grid[position]) % 9) + 1)
+    doc["steps"][0]["grid_after"] = "".join(grid)
+    verdict = verify_document(doc)
+    assert not verdict.accepted
+    assert not verdict.continuity_ok
+
+
+def test_document_rejects_altered_candidates_before():
+    doc = _stalled_document()
+    assert len(doc["steps"]) >= 2
+    step = doc["steps"][1]
+    target = None
+    for r in range(9):
+        for c in range(9):
+            if step["grid_before"][r * 9 + c] != "0":
+                continue
+            present = set(step["candidates_before"][r][c])
+            missing = [v for v in range(1, 10) if v not in present]
+            if missing:
+                target = (r, c, missing[0])
+                break
+        if target:
+            break
+    assert target is not None
+    r, c, v = target
+    step["candidates_before"][r][c] = sorted(set(step["candidates_before"][r][c]) | {v})
+    verdict = verify_document(doc)
+    assert not verdict.accepted
+    assert not verdict.continuity_ok
+
+
+def test_document_rejects_false_stalled_claim_on_truncated_trace():
+    doc = _solved_document()
+    del doc["steps"][-1]
+    doc["status"] = STATUS_STALLED
+    verdict = verify_document(doc)
+    assert not verdict.accepted
+    assert not verdict.terminal_ok
+    assert any("stalled" in reason for reason in verdict.reasons)
+
+
+def test_document_rejects_solved_claim_on_incomplete_grid():
+    doc = _stalled_document()
+    doc["status"] = STATUS_SOLVED
+    verdict = verify_document(doc)
+    assert not verdict.accepted
+    assert not verdict.terminal_ok
+
+
+def test_document_rejects_bad_version_and_format():
+    doc = _solved_document()
+    bad_version = copy.deepcopy(doc)
+    bad_version["version"] = VERSION + 1
+    verdict = verify_document(bad_version)
+    assert not verdict.accepted and not verdict.schema_ok
+    bad_format = copy.deepcopy(doc)
+    bad_format["format"] = "autre.format"
+    verdict = verify_document(bad_format)
+    assert not verdict.accepted and not verdict.schema_ok
+
+
+def test_document_generator_refuses_impossible_effect():
+    trace = InferenceSolver(EASY).solve()
+    r, c = next((r, c) for r in range(9) for c in range(9)
+                if trace.puzzle[r * 9 + c] != "0")
+    bad = copy.deepcopy(trace)
+    bad.steps[0].placements = [(r, c, 5)]
+    with pytest.raises(ValueError) as excinfo:
+        to_document(bad)
+    assert "deja remplie" in str(excinfo.value)
+
+
+def test_document_generator_refuses_non_terminal_trace():
+    trace = InferenceSolver(EASY).solve(max_steps=1)
+    assert not trace.solved and not trace.stalled
+    with pytest.raises(ValueError) as excinfo:
+        to_document(trace)
+    assert "non terminale" in str(excinfo.value)
