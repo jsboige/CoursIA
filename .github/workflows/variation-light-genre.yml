@@ -141,6 +141,10 @@ jobs:
           gh pr list --state merged --search "merged:$TODAY" --limit 500 \
             --json number,body,mergedAt,labels,files,baseRefName > /tmp/merged.json 2>/dev/null || \
             printf '[]' > /tmp/merged.json
+          # #27012 (R1) : le compte BRUT, avant le filtre jq ci-dessous, decide
+          # l'alerte de troncature de l'organe. Sans lui, une page pleine de 30
+          # dont 2 PR empilees donne 28 entrees filtrees et l'alerte se tait.
+          RAW_COUNT=$(jq 'length' /tmp/merged.json 2>/dev/null || echo 0)
           # #18940 : filtre --base main. baseRefName ajoute au --json ci-dessus
           # permet d'eliminer les PRs empilees sur une branche de feature du
           # comptage G-VAR-2. Les PRs sans baseRefName (retrocompat) sont
@@ -203,6 +207,7 @@ jobs:
           # variation-tag-guard).
           python3 scripts/variation_light_cap.py \
             --replay /tmp/merged.json \
+            --raw-count "${RAW_COUNT}" \
             --genre-signals \
             --lane "${LANE}" \
             --body-file /tmp/pr_body.txt \

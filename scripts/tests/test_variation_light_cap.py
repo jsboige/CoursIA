@@ -1157,6 +1157,61 @@ def test_load_silent_when_dataset_is_not_a_full_default_page(tmp_path, capsys):
         assert "TRONQUE" not in capsys.readouterr().err, n
 
 
+# --- #27012 (R1) : le compte BRUT decide l'alerte -------------------------
+# La recette du jeu replay et le workflow filtrent les PRs empilees AVANT de
+# lancer l'organe (jq --base main). L'alerte decidee sur le set FILTRE se
+# taisait donc des qu'une page pleine de 30 contenait une PR empilee : 28
+# entrees filtrees, plus de tell, troncature silencieuse. L'organe decide
+# desormais sur le compte BRUT -- le sien (avant son propre filtre) ou celui
+# que le producteur declare avec --raw-count.
+
+
+def test_load_warns_on_declared_raw_count_even_when_the_file_is_filtered(tmp_path, capsys):
+    lane = "myia-po-2024:CoursIA"
+    # Le fichier lu ne porte plus que 28 entrees : le producteur a deja filtre.
+    p = tmp_path / "merged.json"
+    p.write_text(json.dumps([_grain(9000 + i, "MED", "notebook-python", lane)
+                             for i in range(28)]), encoding="utf-8")
+    assert len(vlc._load(str(p), raw_count=30)) == 28
+    err = capsys.readouterr().err
+    assert "TRONQUE" in err and "30" in err
+    assert "28 entrees apres le filtre" in err
+
+
+def test_load_silent_when_declared_raw_count_is_not_a_full_page(tmp_path, capsys):
+    lane = "myia-po-2024:CoursIA"
+    p = tmp_path / "merged.json"
+    p.write_text(json.dumps([_grain(9000 + i, "MED", "notebook-python", lane)
+                             for i in range(28)]), encoding="utf-8")
+    vlc._load(str(p), raw_count=29)
+    assert "TRONQUE" not in capsys.readouterr().err
+
+
+def test_load_warns_on_the_organ_side_filter(tmp_path, capsys, monkeypatch):
+    # Meme angle mort, cote organe : quand _filter_base_main est importable,
+    # il retire les PRs empilees APRES la lecture. Le tell doit rester decide
+    # sur les 30 entrees lues.
+    lane = "myia-po-2024:CoursIA"
+    data = [_grain(9000 + i, "MED", "notebook-python", lane) for i in range(30)]
+    p = tmp_path / "merged.json"
+    p.write_text(json.dumps(data), encoding="utf-8")
+    monkeypatch.setattr(vlc, "_filter_base_main",
+                        lambda prs, warn=None: list(prs)[:28])
+    assert len(vlc._load(str(p))) == 28
+    err = capsys.readouterr().err
+    assert "TRONQUE" in err and "30" in err
+
+
+def test_cli_raw_count_drives_the_warning(tmp_path, capsys):
+    lane = "myia-po-2024:CoursIA"
+    p = tmp_path / "merged.json"
+    p.write_text(json.dumps([_grain(9000 + i, "MED", "notebook-python", lane)
+                             for i in range(28)]), encoding="utf-8")
+    vlc.main(["--replay", str(p), "--genre-signals", "--lane", lane,
+              "--raw-count", "30"])
+    assert "TRONQUE" in capsys.readouterr().err
+
+
 def test_truncation_flips_cap_verdict_on_the_10328_shape(tmp_path, capsys):
     # Forme reelle du 2026-08-10 : la lane po-2024:CoursIA a merge 11 grains
     # dont 2 LIGHT. Cap correct = max(1, 11 // 3) = 3 -> les 2 LIGHT passent.

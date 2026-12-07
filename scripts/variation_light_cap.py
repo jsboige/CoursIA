@@ -1562,7 +1562,7 @@ def _files_map_for_runs(merged: list[dict], lane: str, fetch: bool) -> dict[int,
     return collect_files_by_pr(merged, need, fetch_missing=fetch)
 
 
-def _load(path: str) -> list[dict]:
+def _load(path: str, raw_count: int | None = None) -> list[dict]:
     try:
         text = Path(path).read_text(encoding="utf-8")
     except OSError as e:
@@ -1575,17 +1575,30 @@ def _load(path: str) -> list[dict]:
         raise CapInputError(
             f"--replay/--check-pr expects a JSON array, got {type(data).__name__}"
         )
+    # #27012 (R1) : le compte BRUT decide l'alerte de troncature. Le filtre
+    # --base main (#18940) retire les PRs empilees APRES ce compte ; decider
+    # l'alerte sur la liste FILTREE la faisait taire des qu'une page pleine de
+    # 30 contenait une PR empilee (28 entrees filtrees -> plus d'alerte,
+    # troncature silencieuse). Le producteur qui filtre lui-meme (jq) passe
+    # `--raw-count` pour que l'organe decide sur le meme nombre.
+    brut = len(data) if raw_count is None else int(raw_count)
     # Filtre --base main (#18940) : elimine les PRs empilees du comptage
     # G-VAR-2. Voir scripts/ci/variation_base_main.py pour le contrat et
     # le controle positif #18910 (PR empilee sur test/18775-...).
     data = _filter_base_main(data, warn=lambda m: print(m, file=sys.stderr))
-    if len(data) == _GH_DEFAULT_PAGE:
+    if brut == _GH_DEFAULT_PAGE:
+        reste = (
+            f" ({len(data)} entrees apres le filtre --base main.)"
+            if len(data) != brut
+            else ""
+        )
         print(
-            f"AVERTISSEMENT: le jeu de comptage fait exactement {_GH_DEFAULT_PAGE} "
+            f"AVERTISSEMENT: le jeu BRUT fait exactement {_GH_DEFAULT_PAGE} "
             "entrees = la taille de page par defaut de `gh pr list`. Si le "
             "producteur du dataset n'a pas passe --limit, le set est TRONQUE : "
             "le denominateur de G-VAR-2 sous-compte et le cap retombe a son "
-            "plancher de 1 (faux CAP-EXCEEDED sur les lanes productives).",
+            "plancher de 1 (faux CAP-EXCEEDED sur les lanes productives)."
+            + reste,
             file=sys.stderr,
         )
     return data
@@ -1595,6 +1608,13 @@ def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--replay", metavar="FILE",
                    help="JSON array of the day's merged PRs (the counting set)")
+    p.add_argument("--raw-count", metavar="N", type=int,
+                   help="nombre d'entrees du set BRUT, avant tout filtrage cote "
+                        "producteur (jq --base main). Decide l'alerte de "
+                        "troncature (#27012 R1) : sans lui, l'organe ne voit que "
+                        "le set filtre, et une page pleine de 30 contenant une PR "
+                        "empilee ne declenche plus rien. Defaut : la taille du "
+                        "fichier lu, avant le filtre de l'organe.")
     g = p.add_mutually_exclusive_group(required=True)
     g.add_argument("--replay-mode", action="store_true",
                    help="acceptance-test mode: report cap_reached for every "
@@ -1639,7 +1659,7 @@ def main(argv: list[str] | None = None) -> int:
         p.error("--replay FILE (the merged-PR set) is required")
 
     try:
-        merged = _load(args.replay)
+        merged = _load(args.replay, args.raw_count)
     except CapInputError as e:
         # #14849: unassessable input = UNKNOWN verdict (same family as the
         # no-Grain-tag / no-lane paths: cap_reached null), never a permissive
