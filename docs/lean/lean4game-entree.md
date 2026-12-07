@@ -15,7 +15,7 @@ Sa fille 1.1 demande **d'installer et de lancer le jeu officiel en local**, puis
 
 Cette note livre la cartographie, **mesurée des deux côtés** :
 
-- côté jeu : les 9 mondes et les **79 niveaux publiés** du Natural Number Game version 4 (NNG4), extraits du clone local (fichiers de niveaux et énoncés de `Statement`) ;
+- côté jeu : les 9 mondes et les **79 niveaux publiés** du Natural Number Game version 4 (NNG4), extraits du clone local (fichiers de niveaux et énoncés de `Statement`) — **mesure datée, recalculée par la commande du §9** et jamais recopiée d'une note à l'autre ;
 - côté carnets : les sections de `Lean-01` → `Lean-06` (+ `Lean-03b`), extraites des carnets sur `origin/main`.
 
 Elle livre aussi l'**outillage** qui rend l'entrée possible : [`scripts/lean/install_lean4game.py`](../../scripts/lean/install_lean4game.py) installe et lance le jeu en une commande.
@@ -92,7 +92,7 @@ Deux réserves honnêtes, à ne pas confondre avec un succès complet :
 
 ## 4. L'inventaire, mesuré
 
-Sur le clone local de NNG4 (`lean-toolchain` : `leanprover/lean4:v4.36.0`, identique à la toolchain `elan` de la machine) :
+Sur le clone local de NNG4 (`lean-toolchain` : `leanprover/lean4:v4.36.0`, identique à la toolchain `elan` de la machine). **Ces chiffres sont une mesure datée, pas une constante** : la commande du §9 les recalcule depuis les sources du jeu, sans liste de mondes codée en dur ; si elle diverge de cette table, c'est la table qui se met à jour.
 
 | Repère | Mesure |
 |---|---|
@@ -324,26 +324,50 @@ Le veto carnets du 2026-11-03 bloque aujourd'hui la création du carnet. Sa stru
 ## 9. Reproduction
 
 ```bash
-# l'inventaire (monde, niveaux, énoncés) — depuis un clone de NNG4
-# NB : la liste `worlds` est celle des mondes IMPORTÉS par Game.lean.
-# Le dossier Game/Levels/LessOrEqual/ contient aussi des niveaux non importés :
-# les fichiers Level_*.lean déclarent `World "Inequality"` (le même monde,
-# sous son nom API).
-# Game/Levels/ contient en outre des mondes NON jouables (Old*, WIP*) :
-# ils ne sont importés par aucun fichier de monde, donc absents du jeu.
+# L'inventaire (mondes, niveaux publies, fichiers presents) — depuis un clone de NNG4.
+# Aucune liste de mondes n'est codee en dur : elle se derive des imports de Game.lean.
+# Le dossier Game/Levels/<Monde>/ contient aussi des niveaux non importes : les
+# fichiers Level_*.lean y declarent `World "Inequality"` (le meme monde, sous son
+# nom API). Game/Levels/ contient en outre des mondes NON jouables (Old*, WIP*) :
+# aucun fichier de monde ne les importe, donc le jeu ne les sert pas.
 python - <<'PY'
-import re, pathlib
-worlds = ["Tutorial", "Addition", "Multiplication", "Power", "Implication",
-          "AdvAddition", "LessOrEqual", "AdvMultiplication", "Algorithm"]
-for w in worlds:
-    imported = [l.strip().split(".")[-1] for l in
-                open(f"Game/Levels/{w}.lean", encoding="utf-8")
-                if l.startswith("import Game.Levels")]
-    present = sorted(p.name for p in pathlib.Path(f"Game/Levels/{w}").glob("*.lean"))
-    print(w, "publies:", len(imported), "| fichiers presents:", len(present))
+import pathlib
+import re
+
+levels = pathlib.Path("Game/Levels")
+game = pathlib.Path("Game.lean").read_text(encoding="utf-8")
+
+# 1. Les mondes jouables sont ceux que Game.lean importe. Repli explicite si la
+#    forme change : lister les fichiers de monde et le dire, plutot que rendre 0.
+worlds = re.findall(r"^import Game\.Levels\.(\w+)\s*$", game, re.M)
+if not worlds:
+    worlds = sorted(
+        path.stem
+        for path in levels.glob("*.lean")
+        if 'World "' in path.read_text(encoding="utf-8")
+    )
+    print("REPLI : Game.lean n'importe aucun Game.Levels.* ; liste lue dans les fichiers de monde")
+
+# 2. Pour chaque monde : niveaux publies (les imports du fichier de monde) et
+#    fichiers presents (le dossier du monde, publies ou non).
+total_published = total_present = 0
+for world in worlds:
+    world_file = (levels / f"{world}.lean").read_text(encoding="utf-8")
+    published = re.findall(
+        r"^import Game\.Levels\." + re.escape(world) + r"\.(\w+)\s*$", world_file, re.M
+    )
+    present = sorted(path.name for path in (levels / world).glob("*.lean"))
+    total_published += len(published)
+    total_present += len(present)
+    print(f"{world:16s} publies: {len(published):3d} | fichiers presents: {len(present):3d}")
+
+print(f"{'TOTAL':16s} publies: {total_published:3d} | fichiers presents: {total_present:3d} "
+      f"| non publies: {total_present - total_published:3d}")
 PY
 
-# l'installation et le lancement
+# L'installation et le lancement. A l'execution, le script affiche les memes
+# comptes, mais lus sur l'API du jeu servi — pas sur ce depot : les deux mesures
+# doivent concorder (§ 3.1).
 python scripts/lean/install_lean4game.py
 ```
 
