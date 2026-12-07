@@ -31,7 +31,7 @@ La série confronte ensuite une équation de refroidissement à coefficient pér
 - **Vous approfondissez** : l'étape 1 montre qu'une hypothèse posée sur un symbole change ce que SymPy accepte de simplifier ; l'étape sur les équations différentielles distingue trois statuts d'affirmation — calculé, mesuré, prouvé — et ses exercices font manipuler les paramètres.
 - **Vous explorez des fondements** : la question « le solveur a-t-il trouvé *la* solution ou *une* solution ? » ne se règle pas en raffinant un maillage ; elle renvoie à un énoncé d'unicité.
 
-Aucune séquence n'est imposée avec les autres séries. Les carnets de la sous-série [Physique/Numerique](../../Physique/Numerique/README.md) et ceux de la série [ML/learning_theory_lean](../../ML/learning_theory_lean/README.md) sont des voies d'approfondissement naturelles.
+Aucune séquence n'est imposée avec les autres séries. Les carnets de la sous-série [Physique/Numerique](../../SciencesCalcul/Physique/Numerique/README.md) et ceux de la série [ML/learning_theory_lean](../../ML/learning_theory_lean/README.md) sont des voies d'approfondissement naturelles.
 
 ## Parcours principal — le plan de la série
 
@@ -44,9 +44,9 @@ Aucune séquence n'est imposée avec les autres séries. Les carnets de la sous-
 | 3 | [Résolution](SymPy-03-Resolution-Python.ipynb) | `solve`, `solveset`, systèmes, solutions paramétriques, conditions d'existence | disponible |
 | 4 | [Calcul différentiel et intégral](SymPy-04-Calcul-Differentiel-Integral-Python.ipynb) | `diff` et le contrôle par la définition ; `integrate`, la fermeture et les primitives contrôlées par le théorème fondamental ; limites à direction ; développements en série, terme d'erreur et écart mesuré au degré | disponible |
 | 5 | [Équation différentielle linéaire](SymPy-05-Equation-Differentielle-Lineaire-Python.ipynb) | `dsolve` ; forme close contrôlée par substitution et par un candidat faux ; erreur d'un solveur SciPy mesurée sur plusieurs tolérances ; seuil de stabilité d'un schéma explicite ; lecture d'un énoncé Lean de la même classe d'équations | disponible |
-| 6 | Algèbre linéaire | Matrices exactes, déterminant, rang, valeurs propres, résolution | à écrire |
+| 6 | [Algèbre linéaire exacte](SymPy-06-Algebre-Lineaire-Exacte-Python.ipynb) | Matrices de rationnels ; déterminant et inversibilité ; rang lu sur `rref` et théorème du rang vérifié par `nullspace` ; valeurs propres exactes et diagonalisation contrôlée par `P D P⁻¹` ; matrice non diagonalisable et Cayley-Hamilton ; `solve` contre `linsolve`, famille de solutions et `EmptySet` | disponible |
 | 7 | [Du symbole au nombre : `lambdify`](SymPy-07-Passage-Au-Numerique-Lambdify-Python.ipynb) | Ce que `lambdify` fabrique (code généré identique, cible dans `__globals__`) ; sort d'un nombre exact selon NumPy, `math`, `mpmath` et `sympy` ; domaine de `log(-1)` selon la cible ; hypothèse devenue précondition muette ; petite racine instable et différence finie ; `Function('f')` fourni par `modules` et `Piecewise` compilé en `select` | disponible |
-| 8 | Dialogue avec Lean | Ce que SymPy calcule et ce que Lean certifie ; vérifier un résultat calculé | à écrire |
+| 8 | [Dialogue avec Lean](SymPy-08-Dialogue-Avec-Lean-Python.ipynb) | Ce que SymPy calcule et ce que Lean certifie : trois statuts pour un même objet (calculé, conjecturé, certifié) et une somme calculée par deux chemins ; une identité décidée en développant la différence des deux membres, et les deux obligations d'une récurrence (la base lue par substitution, le pas développé par `expand`) ; les hypothèses qui autorisent une réécriture — positivité pour `log(xy) = log x + log y`, et ce qui échoue sans elle ; `zeros_grid_count` confronté à huit tailles de grille, puis calculé côté SymPy (`factor`, `solve`, `solveset`, `diophantine`) ; le fichier Lean lu depuis le dépôt et le manifeste de CI | disponible |
 
 Les carnets disponibles sont exécutés et accompagnés de leurs sorties réelles et d'exercices.
 
@@ -120,6 +120,20 @@ L'équation est un refroidissement de Newton à coefficient d'échange modulé p
 
 **Exercices.** (1) Retrouver le refroidissement non modulé comme cas particulier $\varepsilon = 0$, le contrôler comme dans le carnet, puis chiffrer l'écart entre les deux modèles. (2) Reprendre la mesure avec `rtol = 1e-8` et deux valeurs de `atol`, `1e-14` puis `1e-2`, et conclure sur la grandeur que chaque tolérance protège : une solution de l'ordre de $10^{-4}$ approchée à $10^{-2}$ près n'est plus approchée du tout. (3) Chercher sur le cas de base le plus grand pas d'Euler donnant un écart sous le pour cent, compter les pas, et comparer aux évaluations que RK45 demande pour un écart comparable — en évitant le piège de conclure du seuil de stabilité.
 
+### Étape 6 — Algèbre linéaire exacte : ce qu'une matrice rend, et ce qui le contrôle
+
+Le carnet change d'échelle : les cinq premières étapes portaient sur une expression, une variable à la fois ; celui-ci manipule des tableaux de coefficients, et les questions deviennent « ce système a-t-il une solution, et combien ? ». Le fil ne change pas — **chaque résultat se contrôle par un second calcul** — mais le second calcul est ici une multiplication : `A · A⁻¹`, `C · v`, `P · D · P⁻¹`, `A · x − b`. Il n'utilise que `sympy` et la bibliothèque standard, sur CPU et sans aléa.
+
+- **Une matrice exacte reste exacte.** Sur `A = [[1, 2, 3], [4, 5, 6], [7, 8, 10]]`, `det` rend `-3`, un `Integer` : un déterminant exact se compare à zéro, il ne se compare pas à une tolérance. `inv` rend des coefficients rationnels (`-2/3`, `11/3`), et `A · A⁻¹` rend l'identité, vérifiée par égalité de matrices. `rref(A)` rend l'identité et trois colonnes pivots : l'élimination et le déterminant disent la même chose, par deux chemins indépendants.
+- **Trois canaux pour la singularité.** Sur `B = [[1, 2], [2, 4]]`, le déterminant vaut `0`, le rang `1`, et `inv()` lève `NonInvertibleMatrixError` avec le message « Matrix det == 0; not invertible ». L'erreur n'est pas un accident de l'outil : c'est le déterminant qui parle par un autre canal. Attraper l'exception pour continuer avec une matrice approchée changerait silencieusement de problème.
+- **Exact contre flottant, mesuré.** Pour `R` de coefficients `1/3` et `1/6`, `det` rend `1/12` et `R.evalf().det()` rend `0.0833333333333333`. La multiplication par douze sépare les deux objets : la version exacte rend `1` et compare égale à `1` ; la version flottante rend `1.00000000000000` et la comparaison `== 1` vaut **`False`**. Le flottant affiche « 1 » sans être 1.
+- **Rang et théorème du rang.** Sur `C` de forme `(3, 3)`, le rang vaut `2`, la `rref` est `[[1, 0, -1], [0, 1, 2], [0, 0, 0]]` et les colonnes pivots sont `(0, 1)` : la troisième colonne, sans pivot, est une combinaison des deux autres. `nullspace` rend une base de dimension `1`, égale à `n − rang = 3 − 2`, et le vecteur `(1, -2, 1)` multiplié par `C` rend le vecteur nul — la dimension annoncée et le vecteur témoin, les deux.
+- **Valeurs propres et diagonalisation contrôlée.** Sur `M = [[2, 1], [1, 2]]`, `charpoly` rend `lambda**2 - 4*lambda + 3`, `eigenvals` rend `{3: 1, 1: 1}` et deux vecteurs propres indépendants. `diagonalize` rend `P = [[-1, 1], [1, 1]]` et `D = [[1, 0], [0, 3]]` ; le produit `P · D · P⁻¹` redonne exactement `M`, et Cayley-Hamilton (`M² − 4M + 3I` nulle) se calcule sur le même objet.
+- **Une erreur peut être la réponse.** Sur `N = [[1, 1], [0, 1]]`, `charpoly` rend `(λ − 1)²` et `eigenvals` rend `{1: 2}` : la multiplicité algébrique vaut deux. Mais `eigenvects` ne rend qu'un vecteur, `(1, 0)`, et `diagonalize()` lève `MatrixError` — la multiplicité géométrique vaut un. Ce qui reste vrai se calcule : `N² = [[1, 2], [0, 1]]`, `N³ = [[1, 3], [0, 1]]`.
+- **Résoudre rend un objet dont le type compte.** `S.solve(b)` rend `(-4, 9/2)` et le résidu `S · x − b` vaut `(0, 0)`. Un système redondant rend une **famille**, `(3 - v, v)`. Un système surdéterminé sans solution exacte rend `EmptySet` : c'est une réponse, pas une erreur d'exécution — on relâche une équation ou l'on change de problème, et les moindres carrés sortent du périmètre exact de la série.
+
+**Exercices.** (1) Calculer un déterminant 3×3 par la règle de Sarrus à la main et le comparer à `det()` sur trois matrices, dont une rationnelle et une singulière. (2) Vérifier le théorème du rang sur trois matrices 4×3 de rangs 3, 2 et 1, en produisant pour chacune la dimension du noyau et le produit nul. (3) Calculer `M**10` par multiplication répétée puis par `P · D¹⁰ · P⁻¹`, et lire dans `D**10` pourquoi les coefficients de `M**10` valent ce qu'ils valent.
+
 ### Étape 7 — Du symbole au nombre : `lambdify`, et ce que le passage perd
 
 Le carnet prend l'outil que l'étape 5 avait utilisé sans le détailler : `lambdify` y transformait déjà la forme close en fonction numérique, ici il devient le sujet. Une expression exacte devient une fonction Python ordinaire, appelée sur des flottants ; la question du carnet est ce que ce passage transporte, et ce qu'il laisse derrière. Il n'utilise que `sympy`, `numpy`, `scipy`, `mpmath` et la bibliothèque standard, sur CPU et sans aléa.
@@ -133,9 +147,15 @@ Le carnet prend l'outil que l'étape 5 avait utilisé sans le détailler : `lamb
 
 **Exercices.** (1) Compiler `sqrt(x)` pour cinq cibles et appeler en `-4` : cinq comportements à observer, dont deux complexes de formats différents. (2) Rendre explicite la précondition de `sqrt(x**2)` par une fonction qui refuse les entrées négatives. (3) Refaire la petite racine par la forme stable et vérifier que l'écart à la valeur exacte disparaît.
 
-### Étapes annoncées
+### Étape 8 — Dialogue avec Lean : ce que le calcul montre, ce que la preuve certifie
 
-Les étapes 6 et 8 ne sont pas encore écrites. Leurs lignes du tableau donnent l'intention de chacune, rien de plus : matrices exactes, déterminant, rang et valeurs propres pour l'algèbre linéaire ; la distinction entre ce que SymPy calcule et ce que Lean certifie pour le dialogue avec la preuve. Le lecteur qui veut avancer dès maintenant les aborde par les carnets disponibles et par les séries voisines citées plus bas.
+Le dernier carnet prend pour objet l'écart que les étapes précédentes laissent ouvert : un calcul juste n'est pas une preuve. Il mène d'abord deux calculs de la même somme, puis décide une récurrence par ses deux obligations — la base, `C(0) = 0`, lue en substituant `0` à `n`, et le pas, une identité polynomiale que `expand` ramène à zéro. Un énoncé s'y lit à son statut : calculé sur un cas, conjecturé sur une régularité mesurée, certifié par une preuve machine.
+
+- **Hypothèses.** Sans positivité, `log(x) + log(y)` ne se réécrit pas en `log(x*y)` ; la substitution `x = y = -1` rend `-2iπ`, et c'est le résultat, pas une erreur. Côté Lean, la même distinction vaut : une hypothèse manquante laisse un énoncé faux, pas seulement indémontré.
+- **Conjecturer puis calculer.** `zeros_grid_count` affirme que le nombre de zéros sur une grille de côté $s$ vaut $4s + 1$. Huit tailles le confirment ; `factor`, `solve`, `solveset` et `diophantine` rendent ensuite les mêmes solutions, sur la branche $u = 0$ comme sur la branche $v = -u$.
+- **Lire le fichier.** Le carnet lit `FromFigureToEquation.lean` depuis le dépôt plutôt que d'en recopier un extrait ; le manifeste de CI porte le nom du lac et un plancher de `sorry` à zéro. Un fichier sans `sorry` reste un texte : ce qui le transforme en théorème vérifié, c'est la compilation, que le carnet ne refait pas et dont il lit l'exigence.
+
+**Exercices.** (1) Retrouver la branche perdue de `a*b - a = 0` et dire ce que le comptage avait manqué. (2) Trois points déterminent un polynôme de degré minimal : le vérifier, puis l'étendre à un point de plus. (3) `n**2 + n + 17` reste premier pour les premières valeurs de `n` — trouver la première qui échoue.
 
 ## Approfondissements — la série à côté de Lean
 
@@ -149,7 +169,7 @@ Le hub [Sciences et calcul](../../SciencesCalcul/README.md) porte les domaines. 
 
 ### Pas de capstone
 
-Pas de capstone : le parcours n'est pas encore écrit d'un bout à l'autre, et un carnet de synthèse n'aurait rien à consommer.
+Pas de capstone : les huit étapes forment le parcours de bout en bout, et aucun carnet de synthèse n'est prévu à ce stade.
 
 ## Installation — pratique, tous niveaux
 

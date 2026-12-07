@@ -21,6 +21,7 @@ machine, et le cablage CLI ajoute par #15204.
 from __future__ import annotations
 
 import importlib.util
+import hashlib
 import json
 import os
 import re
@@ -53,6 +54,104 @@ def _arbre(root: Path, cible: str, autre: str) -> Path:
     (root / ".claude" / "rules" / "autre.md").write_text(autre, encoding="utf-8")
     (root / ".claude" / "rules" / "cible.md").write_text(cible, encoding="utf-8")
     return root
+
+
+@pytest.mark.parametrize("nom", [
+    "règle.md",
+    "λ.md",
+    pytest.param("tab\tligne\nretour\r.md",
+                 marks=pytest.mark.skipif(os.name == "nt",
+                                          reason="noms interdits sous Windows")),
+])
+def test_ref_git_retrouve_les_noms_et_normalise_le_contenu(tmp_path, nom):
+    root = _arbre(tmp_path / "repo", "# cible\n", "# autre\n")
+    rules = root / ".claude" / "rules"
+    # CR, CRLF et UTF-8 invalide : meme contrat que Path.read_text.
+    contenu = b"# regle\r\naccent: \xc3\xa9\rfin\xff\n"
+    (rules / nom).write_bytes(contenu)
+    (root / "CLAUDE.md").write_bytes(b"# projet\r\nfin\r")
+    def git(*args):
+        subprocess.run(["git", "-C", str(root), *args], check=True,
+                       capture_output=True)
+    git("init")
+    git("config", "core.autocrlf", "false")
+    git("config", "core.quotePath", "true")
+    git("add", ".")
+    git("-c", "user.name=Test", "-c", "user.email=test@example.invalid",
+        "commit", "-m", "fixture")
+
+    arbre = mah.measure(root)
+    ref = mah.measure(root, ref="HEAD")
+    assert ref["autoloaded_rules"] == arbre["autoloaded_rules"]
+    assert ref["root_file"] == arbre["root_file"]
+    assert ref["autoloaded_total_bytes"] == arbre["autoloaded_total_bytes"]
+    entree = next(e for e in ref["autoloaded_rules"] if e["name"] == nom)
+    attendu = contenu.decode("utf-8", errors="replace").replace("\r\n", "\n").replace("\r", "\n")
+    assert entree["bytes"] == len(attendu.encode("utf-8"))
+    assert entree["sha256"] == hashlib.sha256(attendu.encode("utf-8")).hexdigest()
+    for encoding in ("utf-8", "cp1252"):
+        env = os.environ.copy()
+        env["PYTHONIOENCODING"] = encoding
+        command = [sys.executable, str(_MODULE_PATH), "--root", str(root), "--ref", "HEAD"]
+        result = subprocess.run(command + ["--json"], capture_output=True, env=env)
+        assert result.returncode == 0, result.stderr
+        data = json.loads(result.stdout.decode(encoding))
+        assert nom in {e["name"] for e in data["autoloaded_rules"]}
+        result = subprocess.run(command, capture_output=True, env=env)
+        assert result.returncode == 0, result.stderr
+        displayed = json.dumps(nom, ensure_ascii=False)[1:-1].encode(
+            encoding, errors="backslashreplace").decode(encoding)
+        assert any(line.endswith("  " + displayed)
+                   for line in result.stdout.decode(encoding).splitlines())
+
+
+def test_ref_git_conserve_les_regles_imbriquees(tmp_path):
+    root = _arbre(tmp_path / "repo", "# cible\n", "# autre\n")
+    nested = root / ".claude" / "rules" / "sous-repertoire"
+    nested.mkdir()
+    (nested / "imbriquee.md").write_text("# imbriquee\n", encoding="utf-8")
+    def git(*args):
+        subprocess.run(["git", "-C", str(root), *args], check=True,
+                       capture_output=True)
+    git("init")
+    git("add", ".")
+    git("-c", "user.name=Test", "-c", "user.email=test@example.invalid",
+        "commit", "-m", "fixture")
+    assert "imbriquee.md" in {e["name"] for e in mah.measure(root, ref="HEAD")["autoloaded_rules"]}
+    assert "imbriquee.md" not in {e["name"] for e in mah.measure(root)["autoloaded_rules"]}
+
+
+def test_ref_inconnue_reste_indisponible(tmp_path):
+    root = _arbre(tmp_path / "repo", "# cible\n", "# autre\n")
+    subprocess.run(["git", "-C", str(root), "init"], check=True,
+                   capture_output=True)
+    with pytest.raises(mah.RefUnavailable):
+        mah.measure(root, ref="ref-inconnue")
+
+
+@pytest.mark.skipif(os.name == "nt", reason="noms POSIX en octets non UTF-8")
+def test_ref_nom_non_utf8_json_out_preserve_les_noms(tmp_path):
+    root = _arbre(tmp_path / "repo", "# cible\n", "# autre\n")
+    rules = os.fsencode(root / ".claude" / "rules")
+    with open(rules + b"/r\xff.md", "wb") as f:
+        f.write(b"# regle\n")
+    (root / ".claude" / "rules" / "règle.md").write_text("# accent\n", encoding="utf-8")
+    def git(*args):
+        subprocess.run(["git", "-C", str(root), *args], check=True,
+                       capture_output=True)
+    git("init")
+    git("add", ".")
+    git("-c", "user.name=Test", "-c", "user.email=test@example.invalid",
+        "commit", "-m", "fixture")
+    output = tmp_path / "mesure.json"
+    result = subprocess.run([sys.executable, str(_MODULE_PATH), "--root", str(root),
+                             "--ref", "HEAD", "--json-out", str(output), "--json"],
+                            capture_output=True)
+    assert result.returncode == 0, result.stderr
+    contenu = output.read_text(encoding="utf-8")
+    assert "règle.md" in contenu
+    noms = {e["name"] for e in json.loads(contenu)["autoloaded_rules"]}
+    assert {os.fsdecode(b"r\xff.md"), "règle.md"} <= noms
 
 
 # --- l'instrument se valide d'abord lui-meme ---------------------------------

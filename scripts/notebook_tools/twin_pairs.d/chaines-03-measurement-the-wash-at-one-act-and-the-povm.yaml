@@ -1,7 +1,7 @@
 - name: "Chaines-03 Measurement the wash at one act and the POVM"
-  family: Physique/Chaines
-  python: MyIA.AI.Notebooks/Physique/Chaines/Chaines-03-Mesure-Lavage-POVM-Python.ipynb
-  csharp: MyIA.AI.Notebooks/Physique/Chaines/Chaines-03-Mesure-Lavage-POVM-CSharp.ipynb
+  family: SciencesCalcul/Physique/Chaines
+  python: MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-03-Mesure-Lavage-POVM-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-03-Mesure-Lavage-POVM-CSharp.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Solver-free by design : le contenu porte sur le corps a deux docks (eq. 59-60 : S1 = 1350, les quatre comptes de paires 863298 / -863298 / 94608 / 1296 refermes par 1350^2), les quatre secteurs cites de l'espace des enregistrements (24 + 18 + 12 + 3 = N = 57), le swap d'intrication aux quatre issues de Weyl et la trine complete. Python calcule les compteurs en entiers natifs mais le swap et la trine en numpy complexe flottant verifie par allclose ; C# derive tout en arithmetique exacte : System.Numerics.BigInteger, type local Rationnel (rationnel reduit), entiers d'Eisenstein Z[zeta] (Eis/EisQ) pour la trine, swap a l'echelle entiere (probabilite entiere 4, purete Tr(M^2)/p^2, plat M_A = (p/2) I_2 entree par entree, fidelite w^T M w / (2p)), et un certificat de positivite sans spectre (hermitien exact + det = 0 + trace = 2/3 -> spectre {0, 2/3}). Aucun moteur externe canonique ne produit ces resultats : les deux cotes derivent les memes valeurs."
