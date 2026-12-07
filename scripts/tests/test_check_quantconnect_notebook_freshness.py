@@ -63,6 +63,15 @@ class TestExtractPaths(unittest.TestCase):
         self.assertEqual(paths, ["scripts/results/x/y.json"])
 
 
+def _est_git(cmd, sous_commande):
+    """Le faux runner reconnait la sous-commande malgre les options globales.
+
+    L'organe passe `-c core.quotePath=false` sur tout `git` qui emet des
+    chemins (#30957) : la sous-commande n'est donc plus en position 1.
+    """
+    return cmd[:1] == ["git"] and sous_commande in cmd
+
+
 class TestClassifyPath(unittest.TestCase):
     """Classifier un path en OK / GITIGNORED / MISSING."""
 
@@ -74,7 +83,7 @@ class TestClassifyPath(unittest.TestCase):
         """
         def fake_run(cmd, **kwargs):
             result = mock.Mock()
-            if cmd[0] == "git" and cmd[1] == "ls-tree":
+            if _est_git(cmd, "ls-tree"):
                 result.stdout = ls_tree_stdout
                 result.returncode = 0
             elif cmd[0] == "git" and cmd[1] == "check-ignore":
@@ -133,7 +142,7 @@ class TestScanNotebook(unittest.TestCase):
         # Mock git : tracke le 2e path, gitignore le 1er, MISSING le 3e.
         def fake_run(cmd, **kwargs):
             result = mock.Mock()
-            if cmd[0] == "git" and cmd[1] == "ls-tree":
+            if _est_git(cmd, "ls-tree"):
                 path_arg = cmd[-1]
                 if "baselines" in path_arg:
                     result.stdout = "100644 blob abc... baselines_zeroshot/results.json"
