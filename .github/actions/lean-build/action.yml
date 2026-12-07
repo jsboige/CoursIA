@@ -23,11 +23,17 @@ inputs:
     description: 'Optional lake job-parallelism cap, applied as LEAN_NUM_THREADS. Empty = default (all cores). Lake 5.0.0 (Lean 4.32.1) has NO -j/--jobs CLI flag (`-J` is JSON output; jobs are BaseIO.asTask tasks on the Lean runtime pool, sized by LEAN_NUM_THREADS). `1` serialises elaboration when sibling modules peak together inside ONE job (knot_lean Conway/Conway_en, #14821).'
     required: false
     default: ''
+  lake-cache:
+    description: 'Politique de quota #27727 : "true" = ce lac demande son archive `.lake` au cache Actions (lecture ici, ecriture sur main par le job appelant) ; toute autre valeur = le lac ne la demande pas et se reconstruit a froid. Defaut "true" : un appelant qui ne pose pas cet input garde le comportement historique. La matrice passe la cle `lake-cache` du manifeste, vide pour un lac sans cache.'
+    required: false
+    default: 'true'
 
 outputs:
   lake-cache-hit:
     description: >
       'true' quand l'archive `.lake` a ete restauree depuis le cache Actions.
+      Vide quand la restauration est sautee par la politique `lake-cache` --
+      le job appelant ne doit alors rien sauvegarder non plus.
       La restauration seule vit dans le composite (#19658) ; le SAVE est un pas
       explicite du job appelant, apres son `Drop Mathlib oleans` -- un post-step
       interne au composite capturerait les oleans Mathlib (2,4 Go).
@@ -217,8 +223,17 @@ runs:
     # post-step sur TOUTE ref qui manquait la cle : mesure du 2026-10-07, la
     # famille `lake-*` comptait 8 entrees de ~650 Mo, 8/8 sur `refs/pull/*`
     # et 0 sur `main` -- la meme cle dupliquee par PR, 5.2 Go du quota de 10 Go.
+    #
+    # #27727 : la restauration elle-meme depend de la politique de quota. Le
+    # quota Actions (10 Go) est plus petit que l'ensemble de travail des lacs :
+    # mesure du 2026-12-06, inventaire a 9,992 Go, 68 `Cache not found` sur
+    # 7 jours dont 57 par eviction, et 87 % du temps perdu sur 4 lacs. Un lac
+    # sans la cle `lake-cache` ne lit donc PAS le cache : sans cette condition
+    # il emettrait une ligne `Cache not found` a chaque run -- un lac qui n'a
+    # pas d'archive ne doit pas en demander une.
     - name: Restore Lake build artifacts
       id: lake-cache
+      if: inputs.lake-cache == 'true'
       uses: actions/cache/restore@v4
       with:
         path: ${{ inputs.project-path }}/.lake
