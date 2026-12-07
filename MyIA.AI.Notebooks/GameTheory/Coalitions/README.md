@@ -1,6 +1,6 @@
 # Coalitions — pouvoir, assistance et affectation
 
-[↑ GameTheory](../README.md) · [Entrée : jeux coopératifs](../GameTheory-15-CooperativeGames-Python.ipynb)
+[↑ GameTheory](../README.md) · [Entrée : capstone 15g](../GameTheory-15g-Capstone-Coalitions-Python.ipynb) · [jeux coopératifs (GT-15)](../GameTheory-15-CooperativeGames-Python.ipynb)
 
 Que vaut un groupe de joueurs, et comment partager sa valeur ou organiser leur coopération ? Cette sous-série de [GameTheory](../README.md) explore le pouvoir dans les votes pondérés, l'assistance entre un humain et un agent, puis l'appariement et l'affectation de ressources. Elle relie des expériences Python à des certificats d'optimalité et à leur formulation en Lean.
 
