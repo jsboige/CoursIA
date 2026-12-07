@@ -4240,7 +4240,7 @@ def _scope_zero_coverage_warning(
         repo_root = os.getcwd()
     try:
         proc = subprocess.run(
-            ["git", "-C", repo_root, "ls-files"],
+            ["git", "-c", "core.quotePath=false", "-C", repo_root, "ls-files"],
             capture_output=True, text=True, timeout=10,
             encoding="utf-8", errors="replace",  # #12811
         )
@@ -4420,7 +4420,7 @@ def _git_tracked_files(repo_root: str | None = None) -> list[str] | None:
         return memo
     try:
         proc = subprocess.run(
-            ["git", "-C", repo_root, "ls-files"],
+            ["git", "-c", "core.quotePath=false", "-C", repo_root, "ls-files"],
             capture_output=True, text=True, timeout=10,
             encoding="utf-8", errors="replace",  # #12811
         )

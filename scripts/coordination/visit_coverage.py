@@ -56,7 +56,8 @@ from coordination import (
     tapis_simple,
 )
 from coordination.tapis_equilibre import FENETRE_J
-from coordination.tapis_marqueurs import _dt, _iso
+from coordination.tapis_marqueurs import VISITE, _dt, _iso, evenements
+from coordination.tapis_visites import evenements_info
 from coordination.tapis_labels import LABEL_LIVRE, LABEL_PAUSE
 from coordination.tapis_rapide import Etat
 
@@ -276,6 +277,42 @@ def atteignable(etats_: list[Etat], lane: str, maintenant: datetime,
             "restantes": sorted(a_zero - servis)}
 
 
+def lectures_anonymes(lecture: gh_bulk.Lecture, depuis: datetime) -> dict:
+    """La part **anonyme** des visites : les lectures sans nom de lane (#31010).
+
+    Une lecture `[INFO] Visite` ecrite sans nom de lane vaut visite (pseudo-lane
+    « ? », #30981) : la mesure des visites la voit, mais **rien ne la nomme**.
+    C'est la cause amont que la mesure avait revelee -- 310 lectures sans lane
+    dans le corpus du 07/12, dont 244 d'un seul passage de triage -- et elle
+    redeviendrait invisible dans la mesure meme qui l'a detectee.
+
+    Cette fonction rend la part visible, sur la **meme lecture** que le bilan
+    et dans la **meme fenetre** (le tour) : combien de lectures anonymes, et
+    combien d'issues dont les **seules** visites sont anonymes -- les seules
+    que la mesure ne peut attribuer a personne.
+
+    Le calcul est fait sur les evenements, pas sur le compteur : il reste donc
+    valable avant comme apres #30981 (la ou l'anonyme compte deja comme
+    visite), et il ne bouge pas le classement des grains.
+    """
+    lectures = 0
+    numeros = []
+    for it in lecture.issues:
+        comments = it.get("comments") or []
+        evts = [ev for ev in evenements(comments) + evenements_info(comments)
+                if ev.quand >= depuis]
+        anonymes = [ev for ev in evts
+                    if ev.marque == "VISITE-INFO" and not ev.lane]
+        if not anonymes:
+            continue
+        lectures += len(anonymes)
+        nommees = [ev for ev in evts if ev.lane and ev.marque in VISITE]
+        if not nommees:
+            numeros.append(it["number"])
+    return {"fenetre_jours": FENETRE_J, "lectures": lectures,
+            "issues": len(numeros), "numeros": sorted(numeros)}
+
+
 def bilan(etats_: list[Etat], lecture: gh_bulk.Lecture, maintenant: datetime,
           par_issue: dict[int, list] | None = None) -> dict:
     """Le bilan par role, l'invariant et les urgences.
@@ -360,6 +397,9 @@ def bilan(etats_: list[Etat], lecture: gh_bulk.Lecture, maintenant: datetime,
         "avancee": {"mesuree": par_issue is not None, "issues_indexees": len(index),
                     "source": "historique.json du tapis (PR effectives fusionnees)"},
         "revue_prs": revue_prs,
+        # Le seau anonyme se mesure sur la fenetre du TOUR (7 j) -- la meme
+        # que celle des visites comptees au-dessus (#31010).
+        "lectures_anonymes": lectures_anonymes(lecture, limite_age),
         "autres": [{"numero": e.numero, "motif": e.motif}
                    for e in sorted(autres, key=_cle_creation)],
     }
@@ -412,6 +452,13 @@ def _texte(r: dict, source: str) -> str:
                       f"-- a 0 : {zero} ; non avancees : {non}")
     lignes.append("Invariant du 16/11 (pool servable, hors claim propre et "
                   f"marathon) : {'VIOLE' if inv['viole'] else 'respecte'}")
+    anon = r.get("lectures_anonymes") or {"fenetre_jours": FENETRE_J, "lectures": 0,
+                                         "issues": 0, "numeros": []}
+    if anon["lectures"]:
+        lignes.append(f"Visites ANONYMES (lecture sans nom de lane, tour de "
+                      f"{anon['fenetre_jours']} j) : {anon['lectures']} lecture(s), "
+                      f"dont {anon['issues']} issue(s) dont ce sont les seules "
+                      f"visites -- {_liste_texte(anon['numeros'])}")
     if inv["viole"]:
         lignes.append("  a 0 visite : " + _liste_texte(inv["a_zero"]))
         lignes.append("  a 2 visites ou plus : " + _liste_texte(inv["a_deux"]))
