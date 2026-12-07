@@ -192,7 +192,7 @@ def compare(base_ref, head_ref, paths, cwd=None, renames=None):
 def all_notebooks(cwd=None):
     """Every tracked deliverable notebook (advisory sweep)."""
     import subprocess
-    out = subprocess.run(["git", "ls-files", "*.ipynb"], cwd=cwd,
+    out = subprocess.run(["git", "-c", "core.quotePath=false", "ls-files", "*.ipynb"], cwd=cwd,
                          capture_output=True, encoding="utf-8", errors="replace")
     if out.returncode != 0:
         return []

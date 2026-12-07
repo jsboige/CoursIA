@@ -1,3 +1,5 @@
+> REFERENCE — vivante — dernière révision 2026-12-07
+
 # Scanner de jetons de chemin cités — `scripts/ci/check_cited_paths.py`
 
 **Tranche T3 de l'issue [#26793](https://github.com/jsboige/CoursIA/issues/26793).**
@@ -54,7 +56,7 @@ Un chemin cité se résout par **deux** règles distinctes.
 
 Cette deuxième règle est ce qui distingue une citation résolue d'une citation
 morte. Sans elle, un chemin cité depuis un paquet Lean comme
-`MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/tests/test_real_geometry_bridge.py`
+`MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/tests/test_real_geometry_bridge.py`
 serait déclaré mort alors qu'il existe dans ce paquet : la mesure l'a montré —
 l'échelle des ancêtres fait passer les non-résolus de 733 à 451.
 

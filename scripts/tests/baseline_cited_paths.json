@@ -1751,11 +1751,6 @@
       "target": "scripts/tests/test_adk_runtime_contracts.py"
     },
     {
-      "source": "scripts/check_testpaths_coverage.py",
-      "surface": "code-comment",
-      "target": "tests/test_real_geometry_bridge.py"
-    },
-    {
       "source": "scripts/check_unaddressed_nits.py",
       "surface": "code-comment",
       "target": "scripts/ci/nit_signal_markers.py"

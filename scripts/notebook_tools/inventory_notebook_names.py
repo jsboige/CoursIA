@@ -148,6 +148,7 @@ _KERNEL_FAMILY_PREFIXES = (
 # par `lean` : le plus long prefixe gagne, il n'est plus range a tort
 # dans la famille Lean.
 _KERNEL_LOCAL = (
+    ("arviz110", "python", "docs/reference/kernels-runtime.md"),
     ("basicpitch-t4", "python", "COURSE_CATALOG.generated.json"),
     ("coursia-drift", "python", "docs/reference/kernels-runtime.md"),
     ("coursia-genai-audio", "python", "COURSE_CATALOG.generated.json"),
@@ -161,6 +162,7 @@ _KERNEL_LOCAL = (
     ("ict-py313", "python", "docs/reference/kernels-runtime.md"),
     ("leandojo-v2", "python", "MyIA.AI.Notebooks/SymbolicAI/Lean/README.md"),
     ("mert2-gpu", "python", "docs/reference/kernels-runtime.md"),
+    ("ml313-cuda", "python", "docs/reference/kernels-runtime.md"),
     ("pipecat-kokoro", "python", "docs/reference/kernels-runtime.md"),
     ("py310-gpu", "python", "docs/reference/launch-buttons.md"),
     ("py311-po2028", "python", "docs/reference/kernels-runtime.md"),

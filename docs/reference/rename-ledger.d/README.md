@@ -1,3 +1,5 @@
+> REFERENCE — vivante — dernière révision 2026-12-07
+
 # Registre des renommages — un fichier par déplacement
 
 Ce répertoire porte le registre des renommages de carnets sous la forme
