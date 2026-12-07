@@ -65,10 +65,12 @@ flowchart BT
 | SW-10 | [SW-10-RDFStar-Python](SW-10-RDFStar-Python.ipynb) | RDF-Star : quoted triples, provenance, confiance — et la réification classique qui la remplace sous rdflib | 45 min | STANDARD |
 | SW-10 (C#) | [SW-10-RDFStar-CSharp](SW-10-RDFStar-CSharp.ipynb) | La réification, les annotations de confiance et les graphes nommés avec dotNetRDF | 40 min | JUMEAU |
 | SW-10 (Rust) | [SW-10-RDFStar-Rust](SW-10-RDFStar-Rust.ipynb) | La même matière avec la famille oxigraph (oxrdf, oxttl, oxrdfxml, oxjsonld) et un moteur SPARQL en mémoire (`oxigraph::Store`) — quoted triples derrière la feature `rdf-12`, réification et graphes nommés en attendant | 45 min | MIROIR |
-| SW-11 | [SW-11-Python-KnowledgeGraphs](SW-11-Python-KnowledgeGraphs.ipynb) | Construire un graphe de connaissances (import CSV, kglab en annexe B) et l'interroger en SPARQL ; les ontologies OWL et le raisonnement se pratiquent dans SW-07 et SW-13 | 45 min | STANDARD |
+| SW-11 | [SW-11-Python-KnowledgeGraphs](SW-11-Python-KnowledgeGraphs.ipynb) | Construire un graphe de connaissances (import CSV), l'interroger en SPARQL et le visualiser ; kglab, l'analyse, la qualité et le graphe du cursus se pratiquent dans les carnets d'accrétion SW-11b à SW-11e | 40 min | STANDARD |
 | SW-11 (C#) | [SW-11-CSharp-KnowledgeGraphs](SW-11-CSharp-KnowledgeGraphs.ipynb) | Le KG côté .NET : construction dotNetRDF, SPARQL, parcours BFS, qualité, centralité | 45 min | JUMEAU |
 | SW-11b | [SW-11b-Analyse-Graphe-Python](SW-11b-Analyse-Graphe-Python.ipynb) | Analyser un graphe de connaissances : conversion RDF vers NetworkX, rendus matplotlib et pyvis, sous-graphe filtré par SPARQL, mesures de centralité | 40 min | STANDARD |
 | SW-11c | [SW-11c-GraphQuality-Python](SW-11c-GraphQuality-Python.ipynb) | Mesurer la qualité d'un graphe : complétude par propriété, contrôles de cohérence, statistiques structurelles — les mesures sont pratiquées sur un graphe de référence, puis sur un graphe volontairement amputé et corrompu | 45 min | STANDARD |
+| SW-11d | [SW-11d-CurriculumGraph-Python](SW-11d-CurriculumGraph-Python.ipynb) | Le cursus du dépôt vu comme graphe de connaissances : le catalogue généré projeté en RDF, hiérarchie des sous-séries et prérequis entre concepts interrogés en SPARQL, qualification sur deux axes, contrat SHACL prouvé par un carnet cassé, graphe exposé comme service HTTP | 30 min | STANDARD |
+| SW-11e | [SW-11e-KGWorkshop-Python](SW-11e-KGWorkshop-Python.ipynb) | L'atelier du Knowledge Graph : construire et interroger un graphe complet sur les jeux vidéo, poser kglab au-dessus d'un graphe rdflib, enrichir un graphe existant, construire son propre graphe sur un domaine libre | 35 min | STANDARD |
 | SW-12 | [SW-12-GraphRAG-Python](SW-12-GraphRAG-Python.ipynb) | GraphRAG : le fil de la série — architecture du pipeline, exemple guidé complet sur un domaine libre et exercices de synthèse | 50 min | STANDARD |
 | SW-12b | [SW-12b-Extraction-LLM-et-Graphe-RDF-Python](SW-12b-Extraction-LLM-et-Graphe-RDF-Python.ipynb) | Extraction d'entités par LLM et construction du graphe RDF : triplets, URI, cache de sérialisation, évaluation contre un gold standard | 50 min | STANDARD |
 | SW-12c | [SW-12c-Interrogation-et-Evaluation-Python](SW-12c-Interrogation-et-Evaluation-Python.ipynb) | Interrogation augmentée par le graphe : sous-graphes, questions multi-hop, baseline TF-IDF et verdict par classe | 50 min | STANDARD |
@@ -115,7 +117,7 @@ Trois standards récents, pile principale Python avec jumeaux C# :
 
 ### Étape 4 : graphes de connaissances et IA (SW-11 à SW-13)
 
-Un **graphe de connaissances** intègre tout ce qui précède : SW-11 construit un KG depuis des données brutes (import CSV, kglab) et l'interroge en SPARQL ; SW-11b en tire l'analyse — conversion du RDF en graphe NetworkX, rendus statique et interactif, sous-graphe filtré par SPARQL, mesures de centralité ; SW-11c en mesure la qualité — complétude par propriété, contrôles de cohérence, statistiques structurelles, chaque mesure étant replacée sur un graphe de référence puis sur un graphe volontairement amputé et corrompu ; le jumeau C# y ajoute parcours BFS, métriques de qualité et centralité de degré.
+Un **graphe de connaissances** intègre tout ce qui précède : SW-11 construit un KG depuis des données brutes (import CSV) et l'interroge en SPARQL ; SW-11b en tire l'analyse — conversion du RDF en graphe NetworkX, rendus statique et interactif, sous-graphe filtré par SPARQL, mesures de centralité ; SW-11c en mesure la qualité — complétude par propriété, contrôles de cohérence, statistiques structurelles, chaque mesure étant replacée sur un graphe de référence puis sur un graphe volontairement amputé et corrompu ; SW-11d applique le geste à une autre échelle — le **cursus du dépôt** lui-même, le catalogue généré projeté en RDF, avec sa hiérarchie de sous-séries, ses prérequis entre concepts et sa qualification sur deux axes, le contrat SHACL prouvé par un carnet volontairement cassé, et le graphe exposé comme service HTTP ; SW-11e change le geste — l'**atelier** : construire un graphe complet sur un domaine de son choix, y poser la couche d'abstraction kglab, enrichir un graphe existant, puis repartir d'un domaine libre ; le jumeau C# y ajoute parcours BFS, métriques de qualité et centralité de degré.
 
 **Figures — sous-graphes RDF interrogés en SPARQL.** `SW-11b-Analyse-Graphe-Python.ipynb` construit un graphe RDF (vocabulaire `schema.org`), l'interroge en SPARQL (`UNION` sur `actor` / `genre` / `director`) et visualise le sous-graphe filtré par réalisateur — la brique élémentaire d'un KG opérationnel :
 
@@ -248,6 +250,8 @@ Le jumeau C# du SW-14 contient une recette Linux de préparation de CPython 3.13
 | **RDF-Star** | Des métadonnées sur les triplets (provenance, confiance, annotations) | SW-10 |
 | **Graphe de connaissances** | Un RDF riche, visualisable, requêtable, ancré dans une ontologie | SW-11 |
 | **Qualité d'un graphe** | Complétude, cohérence et richesse mesurées sur les triplets eux-mêmes, avant d'en interroger le sens | SW-11c |
+| **Graphe du cursus** | Le catalogue généré du dépôt projeté en RDF : séries, sous-séries, carnets et concepts deviennent des ressources, interrogables comme tout graphe de connaissances | SW-11d |
+| **Atelier et kglab** | Construire son propre graphe, l'enrichir et y poser une couche d'abstraction : le geste du Knowledge Graph, appliqué à un domaine choisi | SW-11e |
 | **GraphRAG** | Un KG ancré dans un LLM pour du RAG structuré (anti-hallucination) | SW-12 |
 | **Raisonneurs OWL/RDFS** | Moteurs d'inférence (owlrl, HermiT, reasonable, Growl, StaticRdfsReasoner) — compromis Python/Java/Rust | SW-13 |
 | **Coup ontologique** | Extension de vocabulaire exécutable : triplets ajoutés, verdict pySHACL, delta owlrl, provenance par réification RDF | SW-14 |
@@ -261,10 +265,10 @@ Le jumeau C# du SW-14 contient une recette Linux de préparation de CPython 3.13
 | dotNetRDF | 3.2.1 | SW-1 à SW-7 | Core RDF/SPARQL en .NET |
 | dotNetRDF | 3.4.0 / 3.4.1 | Jumeaux C# SW-8 à SW-13 | Standards modernes en .NET (SW-9 en 3.4.0, les autres en 3.4.1) |
 | rdflib | 7.6.0 | Miroirs, SW-8 à SW-16 | Core RDF/SPARQL en Python (version des sorties commitées) |
-| pySHACL | 0.31.0 à 0.40.1 | SW-8, SW-14, SW-15 | Validation SHACL (version des sorties commitées) |
+| pySHACL | 0.31.0 à 0.40.2 | SW-8, SW-14, SW-15, SW-11d | Validation SHACL (version des sorties commitées) |
 | OWLReady2 | 0.50+ | SW-07-Python | Manipulation ontologies |
 | SPARQLWrapper | 2.0+ | SW-05-Python | Requêtes endpoints distants |
-| kglab | 0.6.1+ | SW-11 | Abstraction graphes de connaissances |
+| kglab | 1.0.1 | SW-11e | Abstraction graphes de connaissances (version imprimée par les sorties commitées) |
 | owlrl | 6.0+ | SW-06-Python, SW-13, SW-14 | Raisonneur OWL 2 RL Python pur |
 | reasonable | 0.1+ | SW-13 | Raisonneur OWL 2 RL Rust |
 

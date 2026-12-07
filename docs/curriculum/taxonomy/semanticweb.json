@@ -194,6 +194,102 @@
       ]
     },
     {
+      "id": "14dc02ff-8aec-5957-86c9-a402827b6ec1",
+      "path": "symbolicai/rdf/chargement",
+      "decimal_path": "1.5",
+      "depth": 1,
+      "label_fr": "Chargement d'un fichier RDF",
+      "label_en": "Loading an RDF file",
+      "definition_fr": "Parser un document existant dans un graphe via `g.parse()` : la sortie annonce le nombre de triplets charges et les enumere. Le format peut etre passe explicitement (`format=\"turtle\"`) ; sans lui, rdflib le deduit de l'extension du fichier.",
+      "definition_en": "Parsing an existing document into a graph via `g.parse()`: the output reports how many triples were loaded and lists them. The format may be passed explicitly (`format=\"turtle\"`); without it, rdflib infers it from the file extension.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-02-RDFBasics-Python.ipynb",
+          "cell_id": "load-example-interpretation"
+        }
+      ],
+      "prerequisites": [
+        "7289cb64-d1ad-4f0d-851e-3f9469bbf756"
+      ]
+    },
+    {
+      "id": "c147c5f2-1bb5-5606-b6f5-fa1327e0a7fc",
+      "path": "symbolicai/rdf/formats",
+      "decimal_path": "1.6",
+      "depth": 1,
+      "label_fr": "Formats de serialisation",
+      "label_en": "Serialization formats",
+      "definition_fr": "Le meme graphe se serialise en Turtle (edition manuelle), N-Triples (une ligne par triplet, echanges bulk), RDF/XML (compatibilite historique) et JSON-LD (integration web). Le choix du format ne change pas le graphe, seulement sa forme textuelle.",
+      "definition_en": "The same graph serializes to Turtle (manual editing), N-Triples (one line per triple, bulk exchange), RDF/XML (legacy compatibility) and JSON-LD (web integration). Choosing a format changes the textual shape, never the graph.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-02-RDFBasics-Python.ipynb",
+          "cell_id": "serialize-comparison"
+        }
+      ],
+      "prerequisites": [
+        "8b663742-5a59-4da0-96a0-86985e9b77e9"
+      ]
+    },
+    {
+      "id": "2f6a8f5d-93d0-5454-8056-dfa0e975dcdf",
+      "path": "symbolicai/rdf/fusion",
+      "decimal_path": "1.7",
+      "depth": 1,
+      "label_fr": "Fusion de graphes",
+      "label_en": "Graph merging",
+      "definition_fr": "L'union de deux graphes (`g1 += g2`) applique la semantique d'ensemble RDF : les triplets identiques ne sont pas dupliques et les blank nodes restent isoles par graphe d'origine. La sortie verifie que le compte fusionne vaut la somme theorique.",
+      "definition_en": "Merging two graphs (`g1 += g2`) applies RDF set semantics: identical triples are not duplicated and blank nodes stay isolated per source graph. The output checks the merged count against the theoretical sum.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-Python.ipynb",
+          "cell_id": "2285ee73b077"
+        }
+      ],
+      "prerequisites": [
+        "7289cb64-d1ad-4f0d-851e-3f9469bbf756"
+      ]
+    },
+    {
+      "id": "20050151-eb6e-58eb-b7ba-b64b87f45392",
+      "path": "symbolicai/rdf/nodes-blancs-serialisation",
+      "decimal_path": "1.8",
+      "depth": 1,
+      "label_fr": "Blank nodes en RDF/XML",
+      "label_en": "Blank nodes in RDF/XML",
+      "definition_fr": "RDF/XML ne sait pas ecrire un noeud blanc en ligne comme Turtle avec `[...]` : il lui faut un identifiant de document (`rdf:nodeID`) et une description separee. Propriete de format visible dans la sortie serialisee, pas seulement dans la specification.",
+      "definition_en": "RDF/XML cannot inline a blank node the way Turtle does with `[...]`: it needs a document-scoped identifier (`rdf:nodeID`) and a separate description. A format property visible in the serialized output, not only in the specification.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-Python.ipynb",
+          "cell_id": "ca6a78313c17"
+        }
+      ],
+      "prerequisites": [
+        "f5948103-bc9c-4124-914a-99c0f8b78b14",
+        "c147c5f2-1bb5-5606-b6f5-fa1327e0a7fc"
+      ]
+    },
+    {
+      "id": "25f0dedf-0c1e-5827-897d-b84e54112d9d",
+      "path": "symbolicai/rdf/lecture-flux",
+      "decimal_path": "1.9",
+      "depth": 1,
+      "label_fr": "Lecture par chemin ou par flux",
+      "label_en": "Reading from path or stream",
+      "definition_fr": "Le meme parser Turtle travaille qu'on passe un chemin (`parse(\"f.ttl\")`) ou un flux d'octets deja lu (`parse(data=..., format=\"turtle\")`) : memes triplets en sortie. La variante bytes achete une source differente (HTTP, memoire), pas un resultat different.",
+      "definition_en": "The same Turtle parser runs whether you pass a path (`parse(\"f.ttl\")`) or an in-memory byte stream (`parse(data=..., format=\"turtle\")`): identical triples out. The bytes variant buys a different source (HTTP, memory), not a different result.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-Python.ipynb",
+          "cell_id": "36bde774aa1b"
+        }
+      ],
+      "prerequisites": [
+        "14dc02ff-8aec-5957-86c9-a402827b6ec1"
+      ]
+    },
+    {
       "id": "601b8590-d0de-4fda-b629-a9e15473d8c3",
       "path": "symbolicai/sparql",
       "decimal_path": "2",
@@ -271,6 +367,82 @@
       ]
     },
     {
+      "id": "df97773a-5448-5342-8afa-d3f6a150398c",
+      "path": "symbolicai/sparql/update",
+      "decimal_path": "2.4",
+      "depth": 1,
+      "label_fr": "SPARQL Update (INSERT/DELETE)",
+      "label_en": "SPARQL Update (INSERT/DELETE)",
+      "definition_fr": "La seconde moitie du langage : `INSERT DATA` ajoute des triplets immediatement interrogeables par SELECT, `DELETE WHERE` supprime par motif avec la meme grammaire que SELECT. Les deux moities se repondent au sein de la meme ressource.",
+      "definition_en": "The second half of the language: `INSERT DATA` adds triples immediately queryable by SELECT, `DELETE WHERE` removes by pattern with the same grammar as SELECT. Both halves answer each other within the same resource.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-04-SPARQL-Python.ipynb",
+          "cell_id": "812df116"
+        }
+      ],
+      "prerequisites": [
+        "601b8590-d0de-4fda-b629-a9e15473d8c3"
+      ]
+    },
+    {
+      "id": "14d1f651-24bb-5992-b13e-b9bb3b752a46",
+      "path": "symbolicai/sparql/construct",
+      "decimal_path": "2.5",
+      "depth": 1,
+      "label_fr": "CONSTRUCT : projection de sous-graphe",
+      "label_en": "CONSTRUCT: subgraph projection",
+      "definition_fr": "CONSTRUCT extrait un sous-graphe : le template ne retient que les variables qu'il cite, le WHERE filtre. Un filtre ET une selection de colonnes, jamais une copie du graphe source ; le graphe construit est un objet interrogeable a son tour.",
+      "definition_en": "CONSTRUCT extracts a subgraph: the template keeps only the variables it cites while the WHERE filters. A filter AND a column selection, never a copy of the source graph; the built graph is an object queryable in turn.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-04-SPARQL-Python.ipynb",
+          "cell_id": "d448be70"
+        }
+      ],
+      "prerequisites": [
+        "601b8590-d0de-4fda-b629-a9e15473d8c3"
+      ]
+    },
+    {
+      "id": "c1654936-2215-545c-a7a2-613aa5d41f49",
+      "path": "symbolicai/sparql/chemins-propriete",
+      "decimal_path": "2.6",
+      "depth": 1,
+      "label_fr": "Chemins de propriete transitifs",
+      "label_en": "Transitive property paths",
+      "definition_fr": "`rdfs:subClassOf*` demande zero, un ou plusieurs sauts de sous-classe : la variable `?type` reste liee au type concret declare, le chemin ne fait que verifier l'ancestre. L'etoile accepte le chemin de longueur nulle, le plus (`+`) l'exclut.",
+      "definition_en": "`rdfs:subClassOf*` means zero, one or more subclass hops: the `?type` variable stays bound to the concrete declared type, the path only verifies the ancestor. Star accepts the zero-length path, plus excludes it.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-04-SPARQL-Python.ipynb",
+          "cell_id": "34f3ad00"
+        }
+      ],
+      "prerequisites": [
+        "601b8590-d0de-4fda-b629-a9e15473d8c3"
+      ]
+    },
+    {
+      "id": "897ed9f2-aa80-5cf9-b866-7b5516692e68",
+      "path": "symbolicai/sparql/agregation",
+      "decimal_path": "2.7",
+      "depth": 1,
+      "label_fr": "Agregation SPARQL (GROUP BY, HAVING)",
+      "label_en": "SPARQL aggregation (GROUP BY, HAVING)",
+      "definition_fr": "COUNT/GROUP BY transforment l'endpoint en base statistique : le compte est un fait exact SUR LE GRAPHE, qui ne devient une affirmation sur le monde qu'a travers les choix de modelisation de la source. Un exercice du carnet ajoute HAVING au filtre d'agregation.",
+      "definition_en": "COUNT/GROUP BY turn the endpoint into a statistical database: the count is an exact fact ABOUT THE GRAPH, becoming a claim about the world only through the source's modelling choices. A notebook exercise adds HAVING to the aggregate filter.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-04-SPARQL-Python.ipynb",
+          "cell_id": "e5b5faf2"
+        }
+      ],
+      "prerequisites": [
+        "601b8590-d0de-4fda-b629-a9e15473d8c3"
+      ]
+    },
+    {
       "id": "618321f0-3b8b-4669-8bd3-797f2d484f5e",
       "path": "symbolicai/donnees-liees",
       "decimal_path": "3",
@@ -308,6 +480,63 @@
       "prerequisites": [
         "601b8590-d0de-4fda-b629-a9e15473d8c3",
         "618321f0-3b8b-4669-8bd3-797f2d484f5e"
+      ]
+    },
+    {
+      "id": "c14d89ad-47c7-5088-8f3c-9ae18b1bd0fd",
+      "path": "symbolicai/donnees-liees/wikidata",
+      "decimal_path": "3.2",
+      "depth": 1,
+      "label_fr": "Modele Wikidata (Q-items, P-properties)",
+      "label_en": "Wikidata model (Q-items, P-properties)",
+      "definition_fr": "Wikidata identifie les entites par Q-items (`wd:Q90` = Paris) et les proprietes par P-properties (`wdt:P1082` = population), contrairement aux URIs lisibles de DBpedia. Le service `wikibase:label` resout les labels dans la langue demandee, et le User-Agent y est obligatoire.",
+      "definition_en": "Wikidata identifies entities by Q-items (`wd:Q90` = Paris) and properties by P-properties (`wdt:P1082` = population), unlike DBpedia's readable URIs. The `wikibase:label` service resolves labels in the requested language, and a User-Agent is mandatory there.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-05-LinkedData-Python.ipynb",
+          "cell_id": "wikidata-interpretation"
+        }
+      ],
+      "prerequisites": [
+        "618321f0-3b8b-4669-8bd3-797f2d484f5e"
+      ]
+    },
+    {
+      "id": "00662c8f-dbac-5e47-85fb-59cb254a38cb",
+      "path": "symbolicai/donnees-liees/sameas",
+      "decimal_path": "3.3",
+      "depth": 1,
+      "label_fr": "owl:sameAs n'est pas une fonction",
+      "label_en": "owl:sameAs is not a function",
+      "definition_fr": "Le pont inter-bases `owl:sameAs` est un-a-plusieurs : une ville DBpedia peut pointer vers plusieurs entites Wikidata (commune, arrondissements). Qui veut une entite canonique par ville doit ajouter un critere de selection ; SPARQL ne convertit jamais IRI en texte implicitement (`STR()` obligatoire).",
+      "definition_en": "The cross-database bridge `owl:sameAs` is one-to-many: a DBpedia city may point to several Wikidata entities (commune, subdivisions). Wanting one canonical entity per city requires an explicit selection criterion; SPARQL never converts IRI to text implicitly (`STR()` required).",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-05-LinkedData-Python.ipynb",
+          "cell_id": "fcbdad63"
+        }
+      ],
+      "prerequisites": [
+        "618321f0-3b8b-4669-8bd3-797f2d484f5e"
+      ]
+    },
+    {
+      "id": "024a453c-a226-5454-935d-9ded9129e630",
+      "path": "symbolicai/donnees-liees/qualificatifs",
+      "decimal_path": "3.4",
+      "depth": 1,
+      "label_fr": "Declaration et qualificatifs Wikidata",
+      "label_en": "Wikidata statement and qualifiers",
+      "definition_fr": "Le parcours `p:P166` / `ps:P166` / `pq:P585` decompose un noeud en trois morceaux : la declaration, sa valeur, ses qualificatifs. L'annee d'une recompense est un qualificatif de la declaration, pas une propriete du lauriat ; un lauriat sans date qualifiee disparait de la liste.",
+      "definition_en": "The path `p:P166` / `ps:P166` / `pq:P585` splits a node into three parts: the statement, its value, its qualifiers. An award year is a qualifier of the statement, not a property of the laureate; a laureate without a qualified date disappears from the list.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-05-LinkedData-Python.ipynb",
+          "cell_id": "sw05-lecture-nobel"
+        }
+      ],
+      "prerequisites": [
+        "c14d89ad-47c7-5088-8f3c-9ae18b1bd0fd"
       ]
     },
     {
@@ -369,6 +598,44 @@
       ]
     },
     {
+      "id": "34463b3c-167d-5dd2-95d7-43490377bba3",
+      "path": "symbolicai/rdfs/point-fixe",
+      "decimal_path": "4.3",
+      "depth": 1,
+      "label_fr": "Point fixe de l'inference",
+      "label_en": "Inference fixed point",
+      "definition_fr": "L'algorithme d'inference manuelle itere jusqu'a ce qu'aucun nouveau triplet ne soit infere : chaque iteration propage les types d'un niveau dans la hierarchie, et le nombre d'iterations depend de la profondeur. owlrl applique la meme logique de point fixe sur les 14 regles W3C.",
+      "definition_en": "The manual inference algorithm iterates until no new triple is inferred: each pass propagates types one level down the hierarchy, and the iteration count depends on hierarchy depth. owlrl applies the same fixed-point logic over the 14 W3C rules.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-06-RDFS-Python.ipynb",
+          "cell_id": "a4624215"
+        }
+      ],
+      "prerequisites": [
+        "0faedbfe-a0ed-45f7-8989-d9c5666cd9c7"
+      ]
+    },
+    {
+      "id": "55362d82-fa83-5d65-ad24-b30c6dd1277b",
+      "path": "symbolicai/rdfs/requetes-inferees",
+      "decimal_path": "4.4",
+      "depth": 1,
+      "label_fr": "Requeter le graphe materialise",
+      "label_en": "Querying the materialized graph",
+      "definition_fr": "Apres materialisation owlrl, `?x rdf:type ex:Animal` retourne tous les animaux, y compris ceux types seulement comme Dog ou Cat : on interroge a un niveau d'abstraction eleve sans enumerer les sous-classes. Un FILTER sur le namespace exclut le typing axiomatique (`rdfs:Resource`).",
+      "definition_en": "After owlrl materialization, `?x rdf:type ex:Animal` returns every animal including those typed only as Dog or Cat: query at a high abstraction level without enumerating subclasses. A namespace FILTER excludes the axiomatic typing (`rdfs:Resource`).",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-06-RDFS-Python.ipynb",
+          "cell_id": "ff8aa2dd"
+        }
+      ],
+      "prerequisites": [
+        "0faedbfe-a0ed-45f7-8989-d9c5666cd9c7"
+      ]
+    },
+    {
       "id": "9cc028e1-5f11-47a4-9abb-ccba06808789",
       "path": "symbolicai/owl",
       "decimal_path": "5",
@@ -427,6 +694,44 @@
       ]
     },
     {
+      "id": "fefaf5c7-db3b-516e-99af-5d935108af4f",
+      "path": "symbolicai/owl/individus",
+      "decimal_path": "5.3",
+      "depth": 1,
+      "label_fr": "Individus et proprietes inverses",
+      "label_en": "Individuals and inverse properties",
+      "definition_fr": "OWLReady2 cree les individus par constructeur Python (`Man(\"John\")` = IRI `#John`) et maintient automatiquement les proprietes inverses : declarer `has_child.inverse_property = has_parent` suffit, aucune assertion separee n'est necessaire pour `has_parent`.",
+      "definition_en": "OWLReady2 creates individuals through Python constructors (`Man(\"John\")` = IRI `#John`) and maintains inverse properties automatically: declaring `has_child.inverse_property = has_parent` suffices, no separate assertion needed for `has_parent`.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb",
+          "cell_id": "individuals-interpretation"
+        }
+      ],
+      "prerequisites": [
+        "9cc028e1-5f11-47a4-9abb-ccba06808789"
+      ]
+    },
+    {
+      "id": "1ab9c429-b85f-5e0d-bfe9-227d0f71ec79",
+      "path": "symbolicai/owl/disjonction",
+      "decimal_path": "5.4",
+      "depth": 1,
+      "label_fr": "Classes disjointes",
+      "label_en": "Disjoint classes",
+      "definition_fr": "`AllDisjoint([Herbivore, Carnivore])` interdit a un individu d'appartenir aux deux classes ; le carnet teste trois situations (type simple, double type, retour) et observe le verdict du raisonneur. L'axiome se pose dans un `World()` isole pour ne pas melanger les ontologies.",
+      "definition_en": "`AllDisjoint([Herbivore, Carnivore])` forbids an individual from belonging to both classes; the notebook tests three situations (single type, double type, revert) and observes the reasoner's verdict. The axiom is posed in an isolated `World()` so ontologies do not mix.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb",
+          "cell_id": "f322477f"
+        }
+      ],
+      "prerequisites": [
+        "9cc028e1-5f11-47a4-9abb-ccba06808789"
+      ]
+    },
+    {
       "id": "b6565a44-d047-4d12-9433-ad7042e349d7",
       "path": "symbolicai/shacl",
       "decimal_path": "6",
@@ -459,6 +764,63 @@
         {
           "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-08-SHACL-Python.ipynb",
           "cell_id": "interpretation-validation"
+        }
+      ],
+      "prerequisites": [
+        "b6565a44-d047-4d12-9433-ad7042e349d7"
+      ]
+    },
+    {
+      "id": "9bfd5a5f-f539-5a9d-97e5-9a74535a9a02",
+      "path": "symbolicai/shacl/severites",
+      "decimal_path": "6.2",
+      "depth": 1,
+      "label_fr": "Severites SHACL (Violation/Warning/Info)",
+      "label_en": "SHACL severities (Violation/Warning/Info)",
+      "definition_fr": "Le booleen `conforms` ne depend que des violations `sh:Violation` : un `sh:Warning` (propriete recommandee) ou un `sh:Info` (suggestion) violes n'empechent pas la conformite. La severite encode le statut normatif de chaque contrainte.",
+      "definition_en": "The `conforms` boolean depends only on `sh:Violation`: violated `sh:Warning` (recommended property) or `sh:Info` (suggestion) constraints do not break conformance. Severity encodes the normative status of each constraint.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-08-SHACL-Python.ipynb",
+          "cell_id": "interpretation-severity"
+        }
+      ],
+      "prerequisites": [
+        "22738503-581b-422c-9c65-2b51fd04a993"
+      ]
+    },
+    {
+      "id": "482b1891-ced5-587d-b800-4cef8d0995de",
+      "path": "symbolicai/shacl/operateurs-logiques",
+      "decimal_path": "6.3",
+      "depth": 1,
+      "label_fr": "Operateurs logiques SHACL (sh:or, sh:xone)",
+      "label_en": "SHACL logical operators (sh:or, sh:xone)",
+      "definition_fr": "`sh:or` a deux branches est un OU inclusif : avoir les deux options satisfaites est aussi valide. Pour exiger exactement une option, `sh:xone`. Le carnet teste les quatre scenarios (email seul, telephone seul, les deux, aucun).",
+      "definition_en": "A two-branch `sh:or` is an inclusive OR: having both options satisfied is also valid. To require exactly one option, use `sh:xone`. The notebook tests all four scenarios (email only, phone only, both, neither).",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-08-SHACL-Python.ipynb",
+          "cell_id": "interpretation-advanced"
+        }
+      ],
+      "prerequisites": [
+        "b6565a44-d047-4d12-9433-ad7042e349d7"
+      ]
+    },
+    {
+      "id": "5c000a1e-9252-52ec-9b17-e0af7bb9e7f8",
+      "path": "symbolicai/shacl/contraintes-propriete",
+      "decimal_path": "6.4",
+      "depth": 1,
+      "label_fr": "Contraintes de propriete (minCount, min/max)",
+      "label_en": "Property constraints (minCount, min/max)",
+      "definition_fr": "Une `PropertyShape` combine plusieurs bornes sur une meme propriete : `schema:headline` obligatoire (`minCount 1`, `minLength 5`), `schema:wordCount` optionnel entre 100 et 50000, `schema:author` obligatoire de classe `schema:Person` (contrainte de classe sur l'objet).",
+      "definition_en": "A `PropertyShape` combines several bounds on one property: `schema:headline` mandatory (`minCount 1`, `minLength 5`), optional `schema:wordCount` between 100 and 50000, mandatory `schema:author` of class `schema:Person` (class constraint on the object).",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-08-SHACL-Python.ipynb",
+          "cell_id": "lecture-article-shape"
         }
       ],
       "prerequisites": [
@@ -541,6 +903,101 @@
       ],
       "prerequisites": [
         "beb1245b-eb67-4dab-a31d-152c5bbe417b",
+        "02448638-51ff-4cca-b2ea-b74a2fadafa8"
+      ]
+    },
+    {
+      "id": "064cdffa-f047-5160-aec4-50a8080a3001",
+      "path": "symbolicai/jsonld/parsing",
+      "decimal_path": "7.4",
+      "depth": 1,
+      "label_fr": "Ce que le parsing produit",
+      "label_en": "What parsing produces",
+      "definition_fr": "Parser un JSON-LD emboite attribue des blank nodes aux valeurs sans `@id` (l'organisateur, le lieu) : identifiants internes non stables d'un parsing a l'autre, poignees locales et non URI. Les dates passees comme chaines sortent nues, sans type.",
+      "definition_en": "Parsing nested JSON-LD assigns blank nodes to values without `@id` (the organizer, the location): internal identifiers not stable across parses, local handles rather than URIs. Dates stored as plain strings come out untyped.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-09-JSONLD-Python.ipynb",
+          "cell_id": "interp-parse-triples"
+        }
+      ],
+      "prerequisites": [
+        "02448638-51ff-4cca-b2ea-b74a2fadafa8"
+      ]
+    },
+    {
+      "id": "bed982f2-6eb1-5127-b320-960bd27aee26",
+      "path": "symbolicai/jsonld/roundtrip",
+      "decimal_path": "7.5",
+      "depth": 1,
+      "label_fr": "Round-trip et isomorphisme",
+      "label_en": "Round-trip and isomorphism",
+      "definition_fr": "JSON-LD -> Turtle -> JSON-LD conserve le compte de triples aux trois etapes, et l'isomorphisme confirme l'equivalence malgre le changement des blank nodes. Un compte egal seul ne suffit pas : le contre-temoin garde le meme nombre mais change une valeur et n'est pas isomorphe.",
+      "definition_en": "JSON-LD -> Turtle -> JSON-LD preserves the triple count at all three steps, and isomorphism confirms equivalence despite blank node churn. Equal counts alone are not enough: the counter-example keeps the count but changes one value and is not isomorphic.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-09-JSONLD-Python.ipynb",
+          "cell_id": "interpretation-roundtrip"
+        }
+      ],
+      "prerequisites": [
+        "064cdffa-f047-5160-aec4-50a8080a3001"
+      ]
+    },
+    {
+      "id": "09d5b8bd-ed91-5f80-9beb-8288cc3dfbb8",
+      "path": "symbolicai/jsonld/listes",
+      "decimal_path": "7.6",
+      "depth": 1,
+      "label_fr": "@list vs ensemble par defaut",
+      "label_en": "@list vs default set",
+      "definition_fr": "Par defaut un tableau JSON-LD produit un ensemble de triples sans ordre ; `@list` le serialise en liste RDF chainee (`rdf:first`/`rdf:rest`/`rdf:nil`) qui preserve l'ordre. Le carnet contraste `recipeIngredient` ordonne et `recipeCategory` non ordonne.",
+      "definition_en": "By default a JSON-LD array yields an unordered set of triples; `@list` serializes it as a chained RDF list (`rdf:first`/`rdf:rest`/`rdf:nil`) preserving order. The notebook contrasts ordered `recipeIngredient` with unordered `recipeCategory`.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-09-JSONLD-Python.ipynb",
+          "cell_id": "exemple-04768456"
+        }
+      ],
+      "prerequisites": [
+        "02448638-51ff-4cca-b2ea-b74a2fadafa8"
+      ]
+    },
+    {
+      "id": "eed7831a-4150-543e-9eef-0f09030e92ac",
+      "path": "symbolicai/jsonld/langues",
+      "decimal_path": "7.7",
+      "depth": 1,
+      "label_fr": "Annotations multilingues (@language)",
+      "label_en": "Multilingual annotations (@language)",
+      "definition_fr": "Un litteral peut porter sa langue : `{\"@value\": ..., \"@language\": \"fr\"}` produit un litteral type RDF, interrogeable en SPARQL par `LANG(?lit)`. Le carnet annote `headline` en fr/en/es sur un meme article.",
+      "definition_en": "A literal can carry its language: `{\"@value\": ..., \"@language\": \"fr\"}` produces a typed RDF literal, queryable in SPARQL via `LANG(?lit)`. The notebook annotates `headline` in fr/en/es on one article.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-09-JSONLD-Python.ipynb",
+          "cell_id": "exemple-981b8c6a"
+        }
+      ],
+      "prerequisites": [
+        "02448638-51ff-4cca-b2ea-b74a2fadafa8"
+      ]
+    },
+    {
+      "id": "d9608734-583c-5e22-95f3-acde8f59cabf",
+      "path": "symbolicai/jsonld/reverse",
+      "decimal_path": "7.8",
+      "depth": 1,
+      "label_fr": "@reverse : propriete inverse",
+      "label_en": "@reverse: inverse property",
+      "definition_fr": "`@reverse` ecrit la relation depuis le cible : modeliser une famille depuis le parent alors qu'en RDF ce sont les enfants qui pointent vers lui (`schema:parent`). Les triples generes sont ceux de la direction canonique, pas une propriete nouvelle.",
+      "definition_en": "`@reverse` writes the relation from the target side: modelling a family from the parent although in RDF children point to the parent (`schema:parent`). The generated triples are those of the canonical direction, not a new property.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-09-JSONLD-Python.ipynb",
+          "cell_id": "exemple-91d35432"
+        }
+      ],
+      "prerequisites": [
         "02448638-51ff-4cca-b2ea-b74a2fadafa8"
       ]
     }

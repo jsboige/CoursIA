@@ -22,7 +22,7 @@ listing:
 
 ::: {.series-banner}
 **En biologie, un modèle n'a pas de solution exacte écrite d'avance : il faut la construire.**
-Cette série reprend la méthode de [Physique](../../Physique/index.qmd) et l'applique au vivant —
+Cette série reprend la méthode de [Physique](../Physique/index.qmd) et l'applique au vivant —
 poser une question, bâtir le calcul qui y répond, puis le soumettre à une voie qui ne
 partage pas son code. Une solution analytique, une quantité conservée, une équation
 résolue sans intégrer le système : autant de juges extérieurs, chacun accompagné d'un
@@ -112,7 +112,7 @@ jupyter lab MyIA.AI.Notebooks/SciencesCalcul/Biologie/
 - **README de série** : [SciencesCalcul/Biologie/README.md](README.md) — présentation, méthode, table des plis, installation.
 - **Catalogue** : `COURSE_CATALOG.generated.md` — inventaire exhaustif de la série avec noyaux, besoins matériels et statuts.
 - **Séries connexes** :
-  - [Physique](../../Physique/index.qmd) — la série jumelle, d'où vient la méthode : vérifier un calcul contre une vérité exacte.
+  - [Physique](../Physique/index.qmd) — la série jumelle, d'où vient la méthode : vérifier un calcul contre une vérité exacte.
   - [Probas](../../Probas/index.qmd) — inférence bayésienne, dont les plis Dynamiques, Séquences et Mesure médicale ont besoin.
   - [GameTheory](../../GameTheory/index.qmd) — la dynamique des réplicateurs, qui est la mécanique de sélection de l'évolution.
 
