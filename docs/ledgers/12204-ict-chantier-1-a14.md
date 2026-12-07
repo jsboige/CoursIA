@@ -37,7 +37,7 @@ Une statuation ne s'appuie pas sur la mesure d'un autre sans relire (G.1). Tout 
 
 | Témoin | Cellules code | `execution_count` | Erreurs | Sorties |
 |---|---|---|---|---|
-| `IIT/ICT-Series/ICT-12-ValenceFieldsAndAnimats/ICT-12d-InhibitedActionAnimat-Python.ipynb` | 9 | `1..9` contigus | 0 | toutes les cellules sauf une ont une sortie ; la dernière est une cellule sans sortie (aucune erreur), pas une cellule non exécutée |
+| `IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-12d-InhibitedActionAnimat-Python.ipynb` | 9 | `1..9` contigus | 0 | toutes les cellules sauf une ont une sortie ; la dernière est une cellule sans sortie (aucune erreur), pas une cellule non exécutée |
 | `IIT/ICT-Series/ICT-30-InhibitedInvention-Python.ipynb` | 8 | `1..8` contigus | 0 | 8 sur 8 |
 
 **Tests des deux modules** — `python -m pytest tests/test_inhibited_action.py tests/test_inhibited_invention.py -q` depuis `MyIA.AI.Notebooks/IIT/ICT-Series/` : **35 passed en 38,24 s**, 0 échec.

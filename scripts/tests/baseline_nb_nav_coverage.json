@@ -34,14 +34,16 @@
       "IIT/ICT-Series/ICT-03b-RobustnessDelayedGratification-Python.ipynb",
       "IIT/ICT-Series/ICT-05-AttractorLandscapesEWS-Python.ipynb",
       "IIT/ICT-Series/ICT-05b-AgencyRegeneration-Python.ipynb",
+      "IIT/ICT-Series/ICT-06-CatastropheGrammar-Python.ipynb",
       "IIT/ICT-Series/ICT-06c-Turing1952-Thom-Morphogenese-Python.ipynb",
+      "IIT/ICT-Series/ICT-09b-DecroisementDynamiqueObservable-Python.ipynb",
       "IIT/ICT-Series/ICT-18-ArrowOfTimeReversibilization-Python.ipynb",
       "IIT/ICT-Series/ICT-30-InhibitedInvention-Python.ipynb",
       "IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb"
     ],
-    "IIT/ICT-Series/ICT-12-ValenceFieldsAndAnimats": [
-      "IIT/ICT-Series/ICT-12-ValenceFieldsAndAnimats/ICT-12-ValenceFieldsAndAnimats-Python.ipynb",
-      "IIT/ICT-Series/ICT-12-ValenceFieldsAndAnimats/ICT-12b-LearnedValence-Python.ipynb"
+    "IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats": [
+      "IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-12-ValenceFieldsAndAnimats-Python.ipynb",
+      "IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-12b-LearnedValence-Python.ipynb"
     ],
     "IIT/ICT-Series/ICT-15-IntegratedComplexity": [
       "IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15b-SensitivityCanonicity-Python.ipynb",
@@ -244,13 +246,6 @@
       "Probas/Applications/Percolation/Percolation-03b-Critique-L128-L256.ipynb",
       "Probas/Applications/Percolation/Percolation-03c-Critique-L512.ipynb",
       "Probas/Applications/Percolation/Percolation-04-Sharpness-Python.ipynb"
-    ],
-    "Probas/Causalite": [
-      "Probas/Causalite/Causalite-02-DoWhy-Estimand-Intervention-Python.ipynb",
-      "Probas/Causalite/Causalite-03-DoWhy-Contrefactuel-Individuel-Python.ipynb",
-      "Probas/Causalite/Causalite-04-DoWhy-Decouverte-Structure-Python.ipynb",
-      "Probas/Causalite/Causalite-05-DoWhy-Sensibilite-Confondeur-Python.ipynb",
-      "Probas/Causalite/Causalite-06-DoWhy-Instrument-Faible-Python.ipynb"
     ],
     "Probas/DecisionTheory/Actuariat": [
       "Probas/DecisionTheory/Actuariat/Actuariat-02-Freq-Sev-Hierarchique.ipynb",
