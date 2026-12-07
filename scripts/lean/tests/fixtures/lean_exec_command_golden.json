@@ -1,0 +1,131 @@
+{
+  "description": "Sortie OBSERVEE de l'organe d'execution Lean sur la matrice des cas enregistres, ecrite depuis le code d'AVANT le deplacement des decisions dans scripts/lean/lean_exec_command.py. Les valeurs mesurees sur la machine sont masquees : identifiant de run, duree, nombre de processus, population native, memoire disponible, commit, espace disque. Le reste -- verdicts, textes de refus, ordre des refus, budget de threads, choix de backend -- est compare au caractere pres.",
+  "scenarios": [
+    {
+      "nom": "run-admis-texte",
+      "rc": 0,
+      "stdout": "bonjour\n",
+      "stderr": "[lean_exec] ok exit=0 duration=<DUREE>s orphans=0\n[lean_exec] child_exit_code: 0\n"
+    },
+    {
+      "nom": "run-admis-json",
+      "rc": 0,
+      "stdout": "bonjour\n{\n  \"run_id\": \"<RUNID>\",\n  \"cmd\": [\n    \"<PY>\",\n    \"-c\",\n    \"print('bonjour')\"\n  ],\n  \"backend\": \"posix\",\n  \"cap\": 2,\n  \"budget\": 2,\n  \"jobs\": 4,\n  \"caller\": \"unknown\",\n  \"lean_backend\": \"native\",\n  \"queue_wait_s\": <ATTENTE>,\n  \"orphans\": [],\n  \"child_exit_code\": 0,\n  \"budget_violation\": null,\n  \"reason\": null,\n  \"duration_s\": <DUREE>,\n  \"population_before\": {\n    \"native\": <POP>,\n    \"wsl\": 0\n  },\n  \"cwd\": \"<TRAVAIL>\",\n  \"tree\": null,\n  \"granted_jobs\": 2,\n  \"budgets\": {\n    \"requested\": 4,\n    \"cpu\": <N>,\n    \"ram\": <N>,\n    \"commit\": <N>,\n    \"commit_binding\": false,\n    \"population\": 0,\n    \"reserve_cores\": 0,\n    \"mem_per_job_mb\": 1,\n    \"commit_per_job_mb\": 1,\n    \"disk_free_gb\": <GO>,\n    \"min_free_gb\": 0.0,\n    \"binding\": \"cpu\"\n  },\n  \"backend_detail\": \"no lake root (pas de lakefile englobant)\",\n  \"cmd_effective\": [\n    \"<PY>\",\n    \"-c\",\n    \"print('bonjour')\"\n  ],\n  \"pid\": <PID>,\n  \"status\": \"ok\",\n  \"killed\": false,\n  \"exit_code\": 0\n}\n",
+      "stderr": ""
+    },
+    {
+      "nom": "run-threads-plafonnes",
+      "rc": 0,
+      "stdout": "THREADS=2\n",
+      "stderr": "[lean_exec] ok exit=0 duration=<DUREE>s orphans=0\n[lean_exec] child_exit_code: 0\n"
+    },
+    {
+      "nom": "run-threads-illisibles",
+      "rc": 0,
+      "stdout": "THREADS=2\n",
+      "stderr": "[lean_exec] ok exit=0 duration=<DUREE>s orphans=0\n[lean_exec] child_exit_code: 0\n"
+    },
+    {
+      "nom": "run-threads-demande-explicite",
+      "rc": 0,
+      "stdout": "THREADS=1\n",
+      "stderr": "[lean_exec] ok exit=0 duration=<DUREE>s orphans=0\n[lean_exec] child_exit_code: 0\n"
+    },
+    {
+      "nom": "run-threads-zero",
+      "rc": 0,
+      "stdout": "THREADS=0\n",
+      "stderr": "[lean_exec] ok exit=0 duration=<DUREE>s orphans=0\n[lean_exec] child_exit_code: 0\n"
+    },
+    {
+      "nom": "run-refus-cap",
+      "rc": 125,
+      "stdout": "{\n  \"run_id\": \"<RUNID>\",\n  \"cmd\": [\n    \"<PY>\",\n    \"-c\",\n    \"print('bonjour')\"\n  ],\n  \"backend\": \"posix\",\n  \"cap\": 0,\n  \"budget\": 2,\n  \"jobs\": 4,\n  \"caller\": \"unknown\",\n  \"lean_backend\": null,\n  \"queue_wait_s\": <ATTENTE>,\n  \"orphans\": [],\n  \"child_exit_code\": null,\n  \"budget_violation\": null,\n  \"reason\": \"machine-wide cap 0: native population <POP> + requested budget 2 > cap\",\n  \"duration_s\": <DUREE>,\n  \"population_before\": {\n    \"native\": <POP>\n  },\n  \"cwd\": \"<TRAVAIL>\",\n  \"tree\": null,\n  \"status\": \"refused\",\n  \"exit_code\": 125,\n  \"granted_jobs\": 2,\n  \"budgets\": {\n    \"requested\": 4,\n    \"cpu\": <N>,\n    \"ram\": <N>,\n    \"commit\": <N>,\n    \"commit_binding\": false,\n    \"population\": 0,\n    \"reserve_cores\": 0,\n    \"mem_per_job_mb\": 1,\n    \"commit_per_job_mb\": 1,\n    \"disk_free_gb\": <GO>,\n    \"min_free_gb\": 0.0,\n    \"binding\": \"cpu\"\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "nom": "run-refus-cap-attente",
+      "rc": 125,
+      "stdout": "",
+      "stderr": "[lean_exec] refused exit=125 duration=<DUREE>s orphans=0\n[lean_exec] reason: wait timeout: 2s elapsed without admission (cap)\n"
+    },
+    {
+      "nom": "run-refus-file-pleine",
+      "rc": 125,
+      "stdout": "",
+      "stderr": "[lean_exec] refused exit=125 duration=<DUREE>s orphans=0\n[lean_exec] reason: queue full: 0 waiters >= queue_max 0\n"
+    },
+    {
+      "nom": "run-refus-budget",
+      "rc": 125,
+      "stdout": "{\n  \"run_id\": \"<RUNID>\",\n  \"cmd\": [\n    \"<PY>\",\n    \"-c\",\n    \"print('bonjour')\"\n  ],\n  \"backend\": \"posix\",\n  \"cap\": 2,\n  \"budget\": 2,\n  \"jobs\": 4,\n  \"caller\": \"unknown\",\n  \"lean_backend\": null,\n  \"queue_wait_s\": <ATTENTE>,\n  \"orphans\": [],\n  \"child_exit_code\": null,\n  \"budget_violation\": null,\n  \"reason\": \"insufficient budget (binding=ram): cpu=<N> ram=<N> commit=<N> disk_free=<GO>GB\",\n  \"duration_s\": <DUREE>,\n  \"population_before\": {\n    \"native\": <POP>\n  },\n  \"cwd\": \"<TRAVAIL>\",\n  \"tree\": null,\n  \"status\": \"refused\",\n  \"exit_code\": 125,\n  \"granted_jobs\": 0,\n  \"budgets\": {\n    \"requested\": 4,\n    \"cpu\": <N>,\n    \"ram\": <N>,\n    \"commit\": <N>,\n    \"commit_binding\": false,\n    \"population\": 0,\n    \"reserve_cores\": 0,\n    \"mem_per_job_mb\": 100000000,\n    \"commit_per_job_mb\": 1,\n    \"disk_free_gb\": <GO>,\n    \"min_free_gb\": 0.0,\n    \"binding\": \"ram\"\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "nom": "dry-run-json-sans-lake",
+      "rc": 0,
+      "stdout": "{\n  \"start_dir\": \"<TRAVAIL>\",\n  \"lake_root\": null,\n  \"backend\": {\n    \"requested\": \"auto\",\n    \"repin\": false,\n    \"pinned\": null,\n    \"available\": [\n      \"native\"\n    ],\n    \"chosen\": \"native\",\n    \"detail\": \"no lake root (pas de lakefile englobant)\",\n    \"would_write_pin\": false\n  },\n  \"registry_error\": null,\n  \"config\": {\n    \"cap\": 2,\n    \"budget\": 2,\n    \"jobs\": 4,\n    \"mem_frac\": 0.8,\n    \"cpu_pct\": 90,\n    \"reserve_cores\": 0,\n    \"mem_per_job_mb\": 1,\n    \"commit_per_job_mb\": 1,\n    \"min_free_gb\": 0.0,\n    \"queue_max\": 4\n  },\n  \"cap\": 2,\n  \"budget\": 2,\n  \"jobs_requested\": 4,\n  \"population\": {\n    \"native\": <POP>,\n    \"native_src\": \"ps\"\n  },\n  \"live_registered_budgets\": 0,\n  \"resources\": {\n    \"cpu\": {\n      \"ok\": true,\n      \"logical_cores\": <CORES>\n    },\n    \"ram\": {\n      \"ok\": true,\n      \"avail_mb\": <MO>\n    },\n    \"commit\": {\n      \"ok\": true,\n      \"avail_mb\": <MO>,\n      \"binding\": false\n    },\n    \"disk\": {\n      \"ok\": true,\n      \"free_gb\": <GO>\n    }\n  },\n  \"telemetry_ok\": true,\n  \"missing_sources\": [],\n  \"granted_jobs\": 2,\n  \"granted_budgets\": {\n    \"requested\": 4,\n    \"cpu\": <N>,\n    \"ram\": <N>,\n    \"commit\": <N>,\n    \"commit_binding\": false,\n    \"population\": 0,\n    \"reserve_cores\": 0,\n    \"mem_per_job_mb\": 1,\n    \"commit_per_job_mb\": 1,\n    \"disk_free_gb\": <GO>,\n    \"min_free_gb\": 0.0,\n    \"binding\": \"cpu\"\n  },\n  \"headroom\": 2,\n  \"verdict\": \"ADMIS (parallelisme accorde=2)\",\n  \"refusal\": null\n}\n",
+      "stderr": ""
+    },
+    {
+      "nom": "dry-run-texte-sans-lake",
+      "rc": 0,
+      "stdout": "start dir: <TRAVAIL>\nlake root: (aucun)\nbackend: demande=auto epingle=None disponibles=['native']\nbackend choisi: native\n  no lake root (pas de lakefile englobant)\npopulation: native=0 (ps) cap=2 budget=2 headroom=2\nressources: {\"cpu\": {\"ok\": true, \"logical_cores\": <CORES>}, \"ram\": {\"ok\": true, \"avail_mb\": <MO>}, \"commit\": {\"ok\": true, \"avail_mb\": <MO>, \"binding\": false}, \"disk\": {\"ok\": true, \"free_gb\": <GO>}}\nparallelisme: demande=4 accorde=2 (binding=cpu)\nverdict: ADMIS (parallelisme accorde=2)\n",
+      "stderr": ""
+    },
+    {
+      "nom": "dry-run-json-lake-neuf",
+      "rc": 0,
+      "stdout": "{\n  \"start_dir\": \"<TRAVAIL>/lake\",\n  \"lake_root\": \"<TRAVAIL>/lake\",\n  \"backend\": {\n    \"requested\": \"auto\",\n    \"repin\": false,\n    \"pinned\": null,\n    \"available\": [\n      \"native\"\n    ],\n    \"chosen\": \"native\",\n    \"detail\": \"default-policy -> native (dry-run : NON epingle)\",\n    \"would_write_pin\": true\n  },\n  \"registry_error\": null,\n  \"config\": {\n    \"cap\": 2,\n    \"budget\": 2,\n    \"jobs\": 4,\n    \"mem_frac\": 0.8,\n    \"cpu_pct\": 90,\n    \"reserve_cores\": 0,\n    \"mem_per_job_mb\": 1,\n    \"commit_per_job_mb\": 1,\n    \"min_free_gb\": 0.0,\n    \"queue_max\": 4\n  },\n  \"cap\": 2,\n  \"budget\": 2,\n  \"jobs_requested\": 4,\n  \"population\": {\n    \"native\": <POP>,\n    \"native_src\": \"ps\"\n  },\n  \"live_registered_budgets\": 0,\n  \"resources\": {\n    \"cpu\": {\n      \"ok\": true,\n      \"logical_cores\": <CORES>\n    },\n    \"ram\": {\n      \"ok\": true,\n      \"avail_mb\": <MO>\n    },\n    \"commit\": {\n      \"ok\": true,\n      \"avail_mb\": <MO>,\n      \"binding\": false\n    },\n    \"disk\": {\n      \"ok\": true,\n      \"free_gb\": <GO>\n    }\n  },\n  \"telemetry_ok\": true,\n  \"missing_sources\": [],\n  \"granted_jobs\": 2,\n  \"granted_budgets\": {\n    \"requested\": 4,\n    \"cpu\": <N>,\n    \"ram\": <N>,\n    \"commit\": <N>,\n    \"commit_binding\": false,\n    \"population\": 0,\n    \"reserve_cores\": 0,\n    \"mem_per_job_mb\": 1,\n    \"commit_per_job_mb\": 1,\n    \"disk_free_gb\": <GO>,\n    \"min_free_gb\": 0.0,\n    \"binding\": \"cpu\"\n  },\n  \"headroom\": 2,\n  \"verdict\": \"ADMIS (parallelisme accorde=2)\",\n  \"refusal\": null\n}\n",
+      "stderr": ""
+    },
+    {
+      "nom": "dry-run-json-lake-cache-seul",
+      "rc": 0,
+      "stdout": "{\n  \"start_dir\": \"<TRAVAIL>/lake\",\n  \"lake_root\": \"<TRAVAIL>/lake\",\n  \"backend\": {\n    \"requested\": \"auto\",\n    \"repin\": false,\n    \"pinned\": null,\n    \"available\": [\n      \"native\"\n    ],\n    \"chosen\": \"native\",\n    \"detail\": \"cache origine inconnue, backend unique native : dry-run : NON epingle\",\n    \"would_write_pin\": true\n  },\n  \"registry_error\": null,\n  \"config\": {\n    \"cap\": 2,\n    \"budget\": 2,\n    \"jobs\": 4,\n    \"mem_frac\": 0.8,\n    \"cpu_pct\": 90,\n    \"reserve_cores\": 0,\n    \"mem_per_job_mb\": 1,\n    \"commit_per_job_mb\": 1,\n    \"min_free_gb\": 0.0,\n    \"queue_max\": 4\n  },\n  \"cap\": 2,\n  \"budget\": 2,\n  \"jobs_requested\": 4,\n  \"population\": {\n    \"native\": <POP>,\n    \"native_src\": \"ps\"\n  },\n  \"live_registered_budgets\": 0,\n  \"resources\": {\n    \"cpu\": {\n      \"ok\": true,\n      \"logical_cores\": <CORES>\n    },\n    \"ram\": {\n      \"ok\": true,\n      \"avail_mb\": <MO>\n    },\n    \"commit\": {\n      \"ok\": true,\n      \"avail_mb\": <MO>,\n      \"binding\": false\n    },\n    \"disk\": {\n      \"ok\": true,\n      \"free_gb\": <GO>\n    }\n  },\n  \"telemetry_ok\": true,\n  \"missing_sources\": [],\n  \"granted_jobs\": 2,\n  \"granted_budgets\": {\n    \"requested\": 4,\n    \"cpu\": <N>,\n    \"ram\": <N>,\n    \"commit\": <N>,\n    \"commit_binding\": false,\n    \"population\": 0,\n    \"reserve_cores\": 0,\n    \"mem_per_job_mb\": 1,\n    \"commit_per_job_mb\": 1,\n    \"disk_free_gb\": <GO>,\n    \"min_free_gb\": 0.0,\n    \"binding\": \"cpu\"\n  },\n  \"headroom\": 2,\n  \"verdict\": \"ADMIS (parallelisme accorde=2)\",\n  \"refusal\": null\n}\n",
+      "stderr": ""
+    },
+    {
+      "nom": "dry-run-json-lake-cache-ambigu",
+      "rc": 0,
+      "stdout": "{\n  \"start_dir\": \"<TRAVAIL>/lake\",\n  \"lake_root\": \"<TRAVAIL>/lake\",\n  \"backend\": {\n    \"requested\": \"auto\",\n    \"repin\": false,\n    \"pinned\": null,\n    \"available\": [\n      \"native\",\n      \"wsl\"\n    ],\n    \"chosen\": null,\n    \"detail\": \"cache .lake/build present sans epingle connue : origine inconnue, l'auto-epinglage ne tranche pas \\u2014 epinglez explicitement --backend (assume la bascule) ou purgez le cache avant l'auto-epinglage\",\n    \"would_write_pin\": false\n  },\n  \"registry_error\": null,\n  \"config\": {\n    \"cap\": 2,\n    \"budget\": 2,\n    \"jobs\": 4,\n    \"mem_frac\": 0.8,\n    \"cpu_pct\": 90,\n    \"reserve_cores\": 0,\n    \"mem_per_job_mb\": 1,\n    \"commit_per_job_mb\": 1,\n    \"min_free_gb\": 0.0,\n    \"queue_max\": 4\n  },\n  \"cap\": 2,\n  \"budget\": 2,\n  \"jobs_requested\": 4,\n  \"population\": {\n    \"native\": <POP>,\n    \"native_src\": \"ps\"\n  },\n  \"live_registered_budgets\": 0,\n  \"resources\": {\n    \"cpu\": {\n      \"ok\": true,\n      \"logical_cores\": <CORES>\n    },\n    \"ram\": {\n      \"ok\": true,\n      \"avail_mb\": <MO>\n    },\n    \"commit\": {\n      \"ok\": true,\n      \"avail_mb\": <MO>,\n      \"binding\": false\n    },\n    \"disk\": {\n      \"ok\": true,\n      \"free_gb\": <GO>\n    }\n  },\n  \"telemetry_ok\": true,\n  \"missing_sources\": [],\n  \"granted_jobs\": 2,\n  \"granted_budgets\": {\n    \"requested\": 4,\n    \"cpu\": <N>,\n    \"ram\": <N>,\n    \"commit\": <N>,\n    \"commit_binding\": false,\n    \"population\": 0,\n    \"reserve_cores\": 0,\n    \"mem_per_job_mb\": 1,\n    \"commit_per_job_mb\": 1,\n    \"disk_free_gb\": <GO>,\n    \"min_free_gb\": 0.0,\n    \"binding\": \"cpu\"\n  },\n  \"headroom\": 2,\n  \"verdict\": \"REFUS (cache .lake/build present sans epingle connue : origine inconnue, l'auto-epinglage ne tranche pas \\u2014 epinglez explicitement --backend (assume la bascule) ou purgez le cache avant l'auto-epinglage)\",\n  \"refusal\": \"cache .lake/build present sans epingle connue : origine inconnue, l'auto-epinglage ne tranche pas \\u2014 epinglez explicitement --backend (assume la bascule) ou purgez le cache avant l'auto-epinglage\"\n}\n",
+      "stderr": ""
+    },
+    {
+      "nom": "dry-run-json-epingle-conforme",
+      "rc": 0,
+      "stdout": "{\n  \"start_dir\": \"<TRAVAIL>/lake\",\n  \"lake_root\": \"<TRAVAIL>/lake\",\n  \"backend\": {\n    \"requested\": \"auto\",\n    \"repin\": false,\n    \"pinned\": \"native\",\n    \"available\": [\n      \"native\",\n      \"wsl\"\n    ],\n    \"chosen\": \"native\",\n    \"detail\": \"epingle=native\",\n    \"would_write_pin\": false\n  },\n  \"registry_error\": null,\n  \"config\": {\n    \"cap\": 2,\n    \"budget\": 2,\n    \"jobs\": 4,\n    \"mem_frac\": 0.8,\n    \"cpu_pct\": 90,\n    \"reserve_cores\": 0,\n    \"mem_per_job_mb\": 1,\n    \"commit_per_job_mb\": 1,\n    \"min_free_gb\": 0.0,\n    \"queue_max\": 4\n  },\n  \"cap\": 2,\n  \"budget\": 2,\n  \"jobs_requested\": 4,\n  \"population\": {\n    \"native\": <POP>,\n    \"native_src\": \"ps\"\n  },\n  \"live_registered_budgets\": 0,\n  \"resources\": {\n    \"cpu\": {\n      \"ok\": true,\n      \"logical_cores\": <CORES>\n    },\n    \"ram\": {\n      \"ok\": true,\n      \"avail_mb\": <MO>\n    },\n    \"commit\": {\n      \"ok\": true,\n      \"avail_mb\": <MO>,\n      \"binding\": false\n    },\n    \"disk\": {\n      \"ok\": true,\n      \"free_gb\": <GO>\n    }\n  },\n  \"telemetry_ok\": true,\n  \"missing_sources\": [],\n  \"granted_jobs\": 2,\n  \"granted_budgets\": {\n    \"requested\": 4,\n    \"cpu\": <N>,\n    \"ram\": <N>,\n    \"commit\": <N>,\n    \"commit_binding\": false,\n    \"population\": 0,\n    \"reserve_cores\": 0,\n    \"mem_per_job_mb\": 1,\n    \"commit_per_job_mb\": 1,\n    \"disk_free_gb\": <GO>,\n    \"min_free_gb\": 0.0,\n    \"binding\": \"cpu\"\n  },\n  \"headroom\": 2,\n  \"verdict\": \"ADMIS (parallelisme accorde=2)\",\n  \"refusal\": null\n}\n",
+      "stderr": ""
+    },
+    {
+      "nom": "dry-run-json-epingle-conflit",
+      "rc": 0,
+      "stdout": "{\n  \"start_dir\": \"<TRAVAIL>/lake\",\n  \"lake_root\": \"<TRAVAIL>/lake\",\n  \"backend\": {\n    \"requested\": \"wsl\",\n    \"repin\": false,\n    \"pinned\": \"native\",\n    \"available\": [\n      \"native\",\n      \"wsl\"\n    ],\n    \"chosen\": null,\n    \"detail\": \"backend epingle=native, demande=wsl : changer exige --repin ET un cache purge (rm -rf .lake/build) \\u2014 bascule implicite = 1-2 h de recompilation Mathlib (lean_server.py:86-89, #15666 decision 2)\",\n    \"would_write_pin\": false\n  },\n  \"registry_error\": null,\n  \"config\": {\n    \"cap\": 2,\n    \"budget\": 2,\n    \"jobs\": 4,\n    \"mem_frac\": 0.8,\n    \"cpu_pct\": 90,\n    \"reserve_cores\": 0,\n    \"mem_per_job_mb\": 1,\n    \"commit_per_job_mb\": 1,\n    \"min_free_gb\": 0.0,\n    \"queue_max\": 4\n  },\n  \"cap\": 2,\n  \"budget\": 2,\n  \"jobs_requested\": 4,\n  \"population\": {\n    \"native\": <POP>,\n    \"native_src\": \"ps\"\n  },\n  \"live_registered_budgets\": 0,\n  \"resources\": {\n    \"cpu\": {\n      \"ok\": true,\n      \"logical_cores\": <CORES>\n    },\n    \"ram\": {\n      \"ok\": true,\n      \"avail_mb\": <MO>\n    },\n    \"commit\": {\n      \"ok\": true,\n      \"avail_mb\": <MO>,\n      \"binding\": false\n    },\n    \"disk\": {\n      \"ok\": true,\n      \"free_gb\": <GO>\n    }\n  },\n  \"telemetry_ok\": true,\n  \"missing_sources\": [],\n  \"granted_jobs\": 2,\n  \"granted_budgets\": {\n    \"requested\": 4,\n    \"cpu\": <N>,\n    \"ram\": <N>,\n    \"commit\": <N>,\n    \"commit_binding\": false,\n    \"population\": 0,\n    \"reserve_cores\": 0,\n    \"mem_per_job_mb\": 1,\n    \"commit_per_job_mb\": 1,\n    \"disk_free_gb\": <GO>,\n    \"min_free_gb\": 0.0,\n    \"binding\": \"cpu\"\n  },\n  \"headroom\": 2,\n  \"verdict\": \"REFUS (backend epingle=native, demande=wsl : changer exige --repin ET un cache purge (rm -rf .lake/build) \\u2014 bascule implicite = 1-2 h de recompilation Mathlib (lean_server.py:86-89, #15666 decision 2))\",\n  \"refusal\": \"backend epingle=native, demande=wsl : changer exige --repin ET un cache purge (rm -rf .lake/build) \\u2014 bascule implicite = 1-2 h de recompilation Mathlib (lean_server.py:86-89, #15666 decision 2)\"\n}\n",
+      "stderr": ""
+    },
+    {
+      "nom": "dry-run-json-repin-cache",
+      "rc": 0,
+      "stdout": "{\n  \"start_dir\": \"<TRAVAIL>/lake\",\n  \"lake_root\": \"<TRAVAIL>/lake\",\n  \"backend\": {\n    \"requested\": \"wsl\",\n    \"repin\": true,\n    \"pinned\": \"native\",\n    \"available\": [\n      \"native\",\n      \"wsl\"\n    ],\n    \"chosen\": null,\n    \"detail\": \"--repin (native -> wsl) refuse : le cache .lake/build existe encore \\u2014 purgez-le d'abord, l'organe ne purge JAMAIS lui-meme\",\n    \"would_write_pin\": false\n  },\n  \"registry_error\": null,\n  \"config\": {\n    \"cap\": 2,\n    \"budget\": 2,\n    \"jobs\": 4,\n    \"mem_frac\": 0.8,\n    \"cpu_pct\": 90,\n    \"reserve_cores\": 0,\n    \"mem_per_job_mb\": 1,\n    \"commit_per_job_mb\": 1,\n    \"min_free_gb\": 0.0,\n    \"queue_max\": 4\n  },\n  \"cap\": 2,\n  \"budget\": 2,\n  \"jobs_requested\": 4,\n  \"population\": {\n    \"native\": <POP>,\n    \"native_src\": \"ps\"\n  },\n  \"live_registered_budgets\": 0,\n  \"resources\": {\n    \"cpu\": {\n      \"ok\": true,\n      \"logical_cores\": <CORES>\n    },\n    \"ram\": {\n      \"ok\": true,\n      \"avail_mb\": <MO>\n    },\n    \"commit\": {\n      \"ok\": true,\n      \"avail_mb\": <MO>,\n      \"binding\": false\n    },\n    \"disk\": {\n      \"ok\": true,\n      \"free_gb\": <GO>\n    }\n  },\n  \"telemetry_ok\": true,\n  \"missing_sources\": [],\n  \"granted_jobs\": 2,\n  \"granted_budgets\": {\n    \"requested\": 4,\n    \"cpu\": <N>,\n    \"ram\": <N>,\n    \"commit\": <N>,\n    \"commit_binding\": false,\n    \"population\": 0,\n    \"reserve_cores\": 0,\n    \"mem_per_job_mb\": 1,\n    \"commit_per_job_mb\": 1,\n    \"disk_free_gb\": <GO>,\n    \"min_free_gb\": 0.0,\n    \"binding\": \"cpu\"\n  },\n  \"headroom\": 2,\n  \"verdict\": \"REFUS (--repin (native -> wsl) refuse : le cache .lake/build existe encore \\u2014 purgez-le d'abord, l'organe ne purge JAMAIS lui-meme)\",\n  \"refusal\": \"--repin (native -> wsl) refuse : le cache .lake/build existe encore \\u2014 purgez-le d'abord, l'organe ne purge JAMAIS lui-meme\"\n}\n",
+      "stderr": ""
+    },
+    {
+      "nom": "dry-run-json-repin-purge",
+      "rc": 0,
+      "stdout": "{\n  \"start_dir\": \"<TRAVAIL>/lake\",\n  \"lake_root\": \"<TRAVAIL>/lake\",\n  \"backend\": {\n    \"requested\": \"wsl\",\n    \"repin\": true,\n    \"pinned\": \"native\",\n    \"available\": [\n      \"native\",\n      \"wsl\"\n    ],\n    \"chosen\": \"wsl\",\n    \"detail\": \"repin native->wsl (dry-run : NON repose)\",\n    \"would_write_pin\": true\n  },\n  \"registry_error\": null,\n  \"config\": {\n    \"cap\": 2,\n    \"budget\": 2,\n    \"jobs\": 4,\n    \"mem_frac\": 0.8,\n    \"cpu_pct\": 90,\n    \"reserve_cores\": 0,\n    \"mem_per_job_mb\": 1,\n    \"commit_per_job_mb\": 1,\n    \"min_free_gb\": 0.0,\n    \"queue_max\": 4\n  },\n  \"cap\": 2,\n  \"budget\": 2,\n  \"jobs_requested\": 4,\n  \"population\": {\n    \"native\": <POP>,\n    \"native_src\": \"ps\"\n  },\n  \"live_registered_budgets\": 0,\n  \"resources\": {\n    \"cpu\": {\n      \"ok\": true,\n      \"logical_cores\": <CORES>\n    },\n    \"ram\": {\n      \"ok\": true,\n      \"avail_mb\": <MO>\n    },\n    \"commit\": {\n      \"ok\": true,\n      \"avail_mb\": <MO>,\n      \"binding\": false\n    },\n    \"disk\": {\n      \"ok\": true,\n      \"free_gb\": <GO>\n    }\n  },\n  \"telemetry_ok\": true,\n  \"missing_sources\": [],\n  \"granted_jobs\": 2,\n  \"granted_budgets\": {\n    \"requested\": 4,\n    \"cpu\": <N>,\n    \"ram\": <N>,\n    \"commit\": <N>,\n    \"commit_binding\": false,\n    \"population\": 0,\n    \"reserve_cores\": 0,\n    \"mem_per_job_mb\": 1,\n    \"commit_per_job_mb\": 1,\n    \"disk_free_gb\": <GO>,\n    \"min_free_gb\": 0.0,\n    \"binding\": \"cpu\"\n  },\n  \"headroom\": 2,\n  \"verdict\": \"ADMIS (parallelisme accorde=2)\",\n  \"refusal\": null\n}\n",
+      "stderr": ""
+    },
+    {
+      "nom": "run-registre-illisible",
+      "rc": 125,
+      "stdout": "{\n  \"run_id\": \"<RUNID>\",\n  \"cmd\": [\n    \"<PY>\",\n    \"-c\",\n    \"print('bonjour')\"\n  ],\n  \"backend\": \"posix\",\n  \"cap\": 2,\n  \"budget\": 2,\n  \"jobs\": 4,\n  \"caller\": \"unknown\",\n  \"lean_backend\": null,\n  \"queue_wait_s\": <ATTENTE>,\n  \"orphans\": [],\n  \"child_exit_code\": null,\n  \"budget_violation\": null,\n  \"reason\": \"registre backends illisible (<ETAT>/backends.json) : Expecting property name enclosed in double quotes: line 1 column 2 (char 1) \\u2014 aucun epinglage n'est decide ni reecrit tant que le registre n'est pas repare (fail-closed, patron #16281)\",\n  \"duration_s\": <DUREE>,\n  \"population_before\": {\n    \"native\": <POP>\n  },\n  \"cwd\": \"<TRAVAIL>/lake\",\n  \"tree\": \"<TRAVAIL>/lake\",\n  \"granted_jobs\": 2,\n  \"budgets\": {\n    \"requested\": 4,\n    \"cpu\": <N>,\n    \"ram\": <N>,\n    \"commit\": <N>,\n    \"commit_binding\": false,\n    \"population\": 0,\n    \"reserve_cores\": 0,\n    \"mem_per_job_mb\": 1,\n    \"commit_per_job_mb\": 1,\n    \"disk_free_gb\": <GO>,\n    \"min_free_gb\": 0.0,\n    \"binding\": \"cpu\"\n  },\n  \"backend_detail\": \"registre backends illisible (<ETAT>/backends.json) : Expecting property name enclosed in double quotes: line 1 column 2 (char 1) \\u2014 aucun epinglage n'est decide ni reecrit tant que le registre n'est pas repare (fail-closed, patron #16281)\",\n  \"status\": \"refused\",\n  \"exit_code\": 125\n}\n",
+      "stderr": ""
+    },
+    {
+      "nom": "run-lake-epingle-natif",
+      "rc": 0,
+      "stdout": "bonjour\n{\n  \"run_id\": \"<RUNID>\",\n  \"cmd\": [\n    \"<PY>\",\n    \"-c\",\n    \"print('bonjour')\"\n  ],\n  \"backend\": \"posix\",\n  \"cap\": 2,\n  \"budget\": 2,\n  \"jobs\": 4,\n  \"caller\": \"unknown\",\n  \"lean_backend\": \"native\",\n  \"queue_wait_s\": <ATTENTE>,\n  \"orphans\": [],\n  \"child_exit_code\": 0,\n  \"budget_violation\": null,\n  \"reason\": null,\n  \"duration_s\": <DUREE>,\n  \"population_before\": {\n    \"native\": <POP>,\n    \"wsl\": 0\n  },\n  \"cwd\": \"<TRAVAIL>/lake\",\n  \"tree\": \"<TRAVAIL>/lake\",\n  \"granted_jobs\": 2,\n  \"budgets\": {\n    \"requested\": 4,\n    \"cpu\": <N>,\n    \"ram\": <N>,\n    \"commit\": <N>,\n    \"commit_binding\": false,\n    \"population\": 0,\n    \"reserve_cores\": 0,\n    \"mem_per_job_mb\": 1,\n    \"commit_per_job_mb\": 1,\n    \"disk_free_gb\": <GO>,\n    \"min_free_gb\": 0.0,\n    \"binding\": \"cpu\"\n  },\n  \"backend_detail\": \"default-policy -> native (epingle posee)\",\n  \"cmd_effective\": [\n    \"<PY>\",\n    \"-c\",\n    \"print('bonjour')\"\n  ],\n  \"pid\": <PID>,\n  \"status\": \"ok\",\n  \"killed\": false,\n  \"exit_code\": 0\n}\n",
+      "stderr": ""
+    }
+  ]
+}
