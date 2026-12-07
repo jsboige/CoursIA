@@ -34,11 +34,16 @@ def test_unreadable_diff_refetches_exact_remote_tracking_ref(monkeypatch):
     monkeypatch.setattr(subprocess, "run", fake_run)
 
     assert fast_lane.changed_files("origin/main") == ["scripts/bad.py"]
+    # #28809 : un diff emet des chemins, il porte donc `-c core.quotePath=false`
+    # -- sinon un chemin non ASCII sort cite et n'existe pas sur le disque. Le
+    # fetch, lui, n'emets pas de chemins : il reste nu.
     assert calls == [
-        ["git", "diff", "--name-only", "origin/main...HEAD"],
+        ["git", "-c", "core.quotePath=false", "diff", "--name-only",
+         "origin/main...HEAD"],
         ["git", "fetch", "--refetch", "--filter=blob:none", "origin",
          "+refs/heads/main:refs/remotes/origin/main"],
-        ["git", "diff", "--name-only", "origin/main...HEAD"],
+        ["git", "-c", "core.quotePath=false", "diff", "--name-only",
+         "origin/main...HEAD"],
     ]
 
 

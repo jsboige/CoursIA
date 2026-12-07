@@ -296,3 +296,155 @@ def test_axiom_anomalies_respects_the_limit():
     out = axiom_lookup_anomalies(capture)
     assert len(out) == 51  # 50 anomalies + 1 truncation marker
     assert "truncated at 50" in out[-1]
+
+
+# ---------------------------------------------------------------------------
+# D17 (#1453, passe 30): a diagnostic is its header AND its body.
+#
+# Forensic replay of `RepeatedGames/Panel.lean:88` (five local roles): of the
+# 8 errors returned to the agent after its first replacement, two `unsolved
+# goals` came without the goal, one `Type mismatch` without the types, one
+# `Tactic \`aesop\` failed` without a goal; the longest message the agent saw
+# in the whole run was 161 characters. `rw`, `exact` and `simpa` put the
+# pattern and the types on the following lines, and those lines were dropped.
+#
+# Provenance of ``REAL_BROKEN_BUILD_4_36``: captured 2026-12-06 on Windows
+# with ``lean`` 4.36.0 (x86_64-w64-windows-gnu, commit 611c117bf), core only
+# -- no import, no lake, no build::
+#
+#     $ lean d17_broken2.lean     # returncode 1
+#
+# Verbatim, with ONE documented normalization: the absolute scratch path of
+# the capturing machine was replaced by ``broken2.lean``. The empty line in
+# the body of the `rewrite` failure is Lean's, not a formatting artefact.
+# ---------------------------------------------------------------------------
+
+REAL_BROKEN_BUILD_4_36 = (
+    "broken2.lean:1:35: error: Type mismatch\n"
+    '  "x"\n'
+    "has type\n"
+    "  String\n"
+    "but is expected to have type\n"
+    "  Nat\n"
+    "broken2.lean:3:29: error(lean.unknownIdentifier): Unknown identifier `undefinedThing`\n"
+    "broken2.lean:3:0: error: type of theorem `bad_unknown` is not a proposition\n"
+    "  Nat\n"
+    "broken2.lean:5:51: error: unsolved goals\n"
+    "case right\n"
+    "p q : Prop\n"
+    "hp : p\n"
+    "⊢ q\n"
+    "broken2.lean:10:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern\n"
+    "  ?n * 1\n"
+    "in the target expression\n"
+    "  a + 0 = b\n"
+    "\n"
+    "a b : Nat\n"
+    "h : a + 0 = b\n"
+    "⊢ a = b\n"
+    "broken2.lean:12:39: error: type class instance expected\n"
+    "  α\n"
+    "broken2.lean:12:0: error: type of theorem `bad_synth` is not a proposition\n"
+    "  (α : Type) → α\n"
+    "broken2.lean:14:8: warning: declaration uses `sorry`\n"
+)
+
+# The seven errors Lean reported, in order: two declarations carry two each.
+EXPECTED_4_36_ERROR_LINES = [1, 3, 3, 5, 10, 12, 12]
+
+_REWRITE_HEADER = "Tactic `rewrite` failed: Did not find an occurrence of the pattern"
+
+
+def _messages_by_position(raw):
+    """Entries keyed by (line, first line of the message)."""
+    return {
+        (entry["line"], entry["message"].split("\n", 1)[0]): entry["message"]
+        for entry in _parse_lean_errors(raw)
+    }
+
+
+def test_body_kept_on_real_type_mismatch():
+    """The two types are the diagnosis; before D17 the agent got neither."""
+    by_position = _messages_by_position(REAL_BROKEN_BUILD_4_36)
+    assert by_position[(1, "Type mismatch")] == (
+        'Type mismatch\n  "x"\nhas type\n  String\n'
+        "but is expected to have type\n  Nat"
+    )
+
+
+def test_body_kept_on_real_unsolved_goals():
+    """`unsolved goals` names no goal: the goal is the body."""
+    by_position = _messages_by_position(REAL_BROKEN_BUILD_4_36)
+    assert by_position[(5, "unsolved goals")] == (
+        "unsolved goals\ncase right\np q : Prop\nhp : p\n⊢ q"
+    )
+
+
+def test_body_survives_a_blank_line():
+    """A goal context starts after an empty line (measured on 4.36.0)."""
+    by_position = _messages_by_position(REAL_BROKEN_BUILD_4_36)
+    body = by_position[(10, _REWRITE_HEADER)]
+    assert body.endswith(
+        "  ?n * 1\nin the target expression\n  a + 0 = b\n\n"
+        "a b : Nat\nh : a + 0 = b\n⊢ a = b"
+    )
+
+
+def test_body_stops_at_the_next_diagnostic_and_at_the_warning():
+    """One entry per header -- the count contract of #6790 is untouched --
+    and the body of the last error does not swallow the warning after it."""
+    found = _parse_lean_errors(REAL_BROKEN_BUILD_4_36)
+    assert [entry["line"] for entry in found] == EXPECTED_4_36_ERROR_LINES
+    assert len(LeanVerifier._extract_errors(REAL_BROKEN_BUILD_4_36)) == len(found)
+    assert "declaration uses `sorry`" not in found[-1]["message"]
+    # A header with nothing after it keeps its exact one-line message.
+    assert found[1]["message"] == "Unknown identifier `undefinedThing`"
+
+
+def test_body_stops_at_lake_status_lines():
+    """Lake's own lines after a diagnostic are not part of its body."""
+    raw = (
+        "Foo.lean:7:2: error: unsolved goals\n"
+        "⊢ Nat\n"
+        "✖ [3/5] Built Foo\n"
+        "Build failed.\n"
+        "error: build failed\n"
+    )
+    assert _parse_lean_errors(raw) == [
+        {"line": 7, "message": "unsolved goals\n⊢ Nat"},
+        {"line": None, "message": "build failed"},
+    ]
+
+
+def test_body_stops_at_a_warning_of_the_same_declaration():
+    raw = (
+        "Foo.lean:9:4: error: failed to synthesize\n"
+        "  DecidableEq α\n"
+        "Foo.lean:9:14: warning: declaration uses `sorry`\n"
+    )
+    assert _parse_lean_errors(raw) == [
+        {"line": 9, "message": "failed to synthesize\n  DecidableEq α"}
+    ]
+
+
+def test_body_is_bounded_and_says_so():
+    """One failed `aesop` prints its whole search tree: the entry stays
+    bounded, and the cut is stated, never silent."""
+    from prover import tools as tools_mod
+
+    goals = "Foo.lean:3:0: error: unsolved goals\n" + "".join(
+        f"case c{i}\n⊢ goal {i}\n" for i in range(40)
+    )
+    found = _parse_lean_errors(goals)
+    assert len(found) == 1
+    message = found[0]["message"]
+    # The body plus one marker line.
+    assert len(message.split("\n")) == tools_mod._ERROR_BODY_MAX_LINES + 1
+    assert message.endswith(f"...[{81 - tools_mod._ERROR_BODY_MAX_LINES} more continuation line(s) truncated]")
+    # 80 body lines follow the header: nine whole goals fit, the tenth is cut.
+    assert "goal 8" in message and "goal 9" not in message
+
+    single_long_line = "Foo.lean:3:0: error: boom " + "x" * 5000 + "\n"
+    cut = _parse_lean_errors(single_long_line)[0]["message"]
+    assert len(cut) == tools_mod._ERROR_BODY_MAX_CHARS + len(" ...[truncated]")
+    assert cut.endswith(" ...[truncated]")

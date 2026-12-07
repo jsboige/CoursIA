@@ -225,9 +225,15 @@ class InstrumentFailure(Exception):
 
 
 def git(*args: str) -> str:
-    """git en mode texte ; toute panne leve (rc=2 en amont)."""
+    """git en mode texte ; toute panne leve (rc=2 en amont).
+
+    `core.quotePath=false` (#28809) : le drapeau est ici pour toute la
+    famille d'appels, y compris ceux qui emettent des chemins -- un chemin
+    accentue sortirait cite, ne correspondrait a aucun consommateur, et la
+    garde rendrait un vert muet.
+    """
     r = subprocess.run(
-        ["git", "-C", REPO_ROOT, *args],
+        ["git", "-c", "core.quotePath=false", "-C", REPO_ROOT, *args],
         capture_output=True, text=True, encoding="utf-8", errors="replace",
     )
     if r.returncode != 0:

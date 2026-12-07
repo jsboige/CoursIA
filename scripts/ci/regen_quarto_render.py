@@ -134,7 +134,7 @@ NOTEBOOK_SUBTREES = (
     "MyIA.AI.Notebooks/SymbolicAI/Tweety/",            # tranche 4 #10923 (32, manipulation arguments)
     "MyIA.AI.Notebooks/SymbolicAI/Planners/",          # tranche 6 #10923 (24)
     "MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/",  # tranche 6 #10923 (23)
-    # SymbolicAI/Lean/ couvre aussi Lean/Geometry/ depuis le re-parenting #18601
+    # SymbolicAI/Lean/ couvre aussi Mathematiques/Geometry/ depuis le re-parenting #18601
     # (ex SymbolicAI/Geometry/, tranche 19 #18423).
     "MyIA.AI.Notebooks/SymbolicAI/Lean/",             # tranche 13 #10923 (33 notebooks .ipynb pedagogique Lean)
     "MyIA.AI.Notebooks/cross-series/",                # tranche 13 #10923 (1)
@@ -205,11 +205,6 @@ NOTEBOOKS_HORS_PERIMETRE = {
     "docker-configurations/notebook-runner/witness/witness-net-powershell.ipynb",
     "docker-configurations/notebook-runner/witness/witness-rust.ipynb",
     "docker-configurations/notebook-runner/witness/witness-lean4.ipynb",
-    # Source du demonstrateur « Agent d'artiste » (#29900) : le livrable de
-    # l'aperçu est le HTML autonome demos/agent-artiste/agent-artiste-demo.html,
-    # ouvert en local (MODE-EMPLOI.md du dossier) ; le carnet n'est qu'une
-    # vue du code pour qui la demande, pas une page du site pedagogique.
-    "demos/agent-artiste/agent-artiste-demo.ipynb",
 }
 
 # Sous-arbres `docs/` dont les `*.md` non-README sont rendus en HTML par

@@ -265,7 +265,15 @@ def _part(lignes: Sequence[str], texte: str | None, present: bool
 
 
 def blobs(depot: Path, rev: str, fichiers: Sequence[str]) -> dict[str, str | None]:
-    """Contenu de chaque fichier a ``rev``, par UN seul ``cat-file --batch``."""
+    """Contenu de chaque fichier a ``rev``, par UN seul ``cat-file --batch``.
+
+    Une entree de type ``submodule`` ne rend **ni taille ni contenu** : l'en-tete
+    est ``<sha> submodule`` et l'objet du gitlink n'est pas dans ce depot. La lire
+    comme un blob faisait tomber ``int("submodule")`` au 306e ligne de la classe C
+    (#14238, 05/12), ce qui refusait la lecture **entiere**. Une entree sans
+    taille numerique rend ``None`` -- absent, jamais un contenu suppose -- et ne
+    consomme rien derriere l'en-tete, puisque la sortie de git n'en porte rien.
+    """
     if not fichiers:
         return {}
     entree = "".join(f"{rev}:{f}\n" for f in fichiers).encode("utf-8")
@@ -279,7 +287,11 @@ def blobs(depot: Path, rev: str, fichiers: Sequence[str]) -> dict[str, str | Non
         if entete.endswith("missing"):
             sortie[f] = None
             continue
-        taille = int(entete.rsplit(" ", 1)[1])
+        champs = entete.rsplit(" ", 1)
+        if len(champs) != 2 or not champs[1].isdigit():
+            sortie[f] = None
+            continue
+        taille = int(champs[1])
         sortie[f] = brut[pos:pos + taille].decode("utf-8", "replace")
         pos += taille + 1
     return sortie

@@ -1,6 +1,6 @@
 # Dynamics — coopération, programmes et institutions
 
-[↑ GameTheory](../README.md) · [Entrée : évolution de la confiance](../GameTheory-06-EvolutionTrust-Python.ipynb)
+[↑ GameTheory](../README.md) · [Entrée : évolution de la confiance](../GameTheory-06-EvolutionTrust-Python.ipynb) · [capstone 06l](../GameTheory-06l-Capstone-Dynamics-Python.ipynb) · [jumeau C#](../GameTheory-06l-Capstone-Dynamics-CSharp.ipynb)
 
 Pourquoi répéter une interaction peut-il rendre la coopération soutenable ? Que change la possibilité de lire le programme de son partenaire, et que reste-t-il de cette transparence lorsque calculer ou raisonner coûte quelque chose ? Cette sous-série de [GameTheory](../README.md) aborde ces questions par des simulations Python, des expériences comparatives et des compagnons formels en Lean.
 

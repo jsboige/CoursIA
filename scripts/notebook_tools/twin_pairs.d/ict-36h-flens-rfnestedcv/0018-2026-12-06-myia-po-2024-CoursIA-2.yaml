@@ -1,0 +1,12 @@
+date: '2026-12-06'
+by: myia-po-2024:CoursIA-2
+python_sha: 1e087ec33d40854e8a39e5a450b09b45a84e7359
+csharp_sha: 1b248431ae698e4cccef39b5e96939ccc83766fb
+content_python_sha: b4aabd76ab46d47a645cbdfc07e5afb9ec3b6a3bb9d2dab633856f4880da1151
+content_csharp_sha: 33c613516ff057469f217e77366c405c4be144496d2a1edc4ea6f699704cc07a
+reason: 'Reliture des deux cotes : le delta Python depuis 0012 (12/05) = contenu du
+  PR 30178 (print version antropy, commentaire + normalize=True sur la binarisation
+  LZC a la moyenne, ligne markdown descripteurs, re-execution 12/04) ; le cote C#
+  est byte-identique a 0012 (blob 1b248431) — asymetrie intentionnelle : le jumeau
+  C# porte ses propres valeurs (known_differences de la paire)'
+audit_kind: manual

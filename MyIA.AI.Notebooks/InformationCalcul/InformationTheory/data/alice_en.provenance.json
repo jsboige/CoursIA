@@ -1,0 +1,29 @@
+{
+  "schema": "coursia_corpus_provenance_v1",
+  "description": "Provenance du corpus anglais mesure par le carnet InformationTheory-01b (bits par caractere).",
+  "sources": [
+    {
+      "source_name": "alice_en_excerpt",
+      "source_type": "literary_excerpt",
+      "tier": "public_clear",
+      "public_domain": true,
+      "path": "data/alice_en.txt",
+      "bibliographie": {
+        "auteur": "Lewis Carroll (Charles Lutwidge Dodgson)",
+        "oeuvre": "Alice's Adventures in Wonderland",
+        "annee_publication": 1865,
+        "edition_source": "Project Gutenberg, ebook 11 (pg11.txt), instantane du 2026-12-05",
+        "transcription": "integralite du recit, chapitres I a XII ; en-tete Gutenberg et licence retires"
+      },
+      "sha256": "7d9cc93f74351b0043331671ca30989068d5338a62810e0ce50ce004ca023196",
+      "mesures": {
+        "octets": 150439,
+        "caracteres": 143952,
+        "lignes": 3287,
+        "caracteres_normalises_27_symboles": 135001
+      },
+      "code_notebook": "InformationTheory-01b-Cout-En-Bits-De-L-Anglais.ipynb",
+      "note": "Domaine public (1865) : la copie est versionnee dans le depot public, avec son empreinte pour que la mesure soit reproductible."
+    }
+  ]
+}

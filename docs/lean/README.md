@@ -67,7 +67,7 @@ Pour la pédagogie Lean (notebooks étudiants), voir [`MyIA.AI.Notebooks/Symboli
 
 | Document | Sujet |
 |---|---|
-| [lean4game-entree.md](lean4game-entree.md) | **Entrer par le jeu officiel** (EPIC #24838, fille #29282) : installation et lancement locaux du Natural Number Game 4 sur le serveur `lean4game`, et la table de correspondance **monde du jeu → chapitre de nos carnets** — 9 mondes, 79 niveaux publiés, mesurés des deux côtés. Accompagne [`scripts/lean/install_lean4game.py`](../../scripts/lean/install_lean4game.py) (installation + lancement + vérification en une commande). |
+| [lean4game-entree.md](lean4game-entree.md) | **Entrer par le jeu officiel** (EPIC #24838, fille #29282) : installation et lancement locaux du Natural Number Game 4 sur le serveur `lean4game`, et la table de correspondance **monde du jeu → chapitre de nos carnets**. Les mondes jouables et leurs niveaux publiés y sont une **mesure datée**, recalculée par la commande de reproduction du §9 : le compte n'est pas recopié ici, où il dériverait. Accompagne [`scripts/lean/install_lean4game.py`](../../scripts/lean/install_lean4game.py) (installation + lancement + vérification en une commande). |
 
 ## Voir aussi
 

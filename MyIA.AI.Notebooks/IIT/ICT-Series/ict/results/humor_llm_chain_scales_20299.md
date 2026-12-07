@@ -3,7 +3,7 @@
 - palier de tete : **qwen3.6-35b-a3b** (`humor_llm_chain_20299_35b_a3b`)
 - protocole identique a chaque palier : meme graine, meme version de prompt, meme temperature, meme `top_p`, meme budget de tokens, meme ensemble d'items
 - aucune moyenne entre paliers : chaque ligne est un palier
-- **une seule graine par palier** dans le tableau (graine 20261116) : la variante de graine mesuree sur le palier 0.8B est en fin de document
+- **une seule graine par palier** dans le tableau (graine 20261116) : la variante de graine mesuree sur le palier 0.8B est en fin de document, et l'ecart mesure entre deux runs du meme palier est quantifie dans `humor_llm_chain_stabilite_20299.md` -- un nombre de ce tableau se lit avec la largeur que ce rapport etablit
 
 | palier | modele | kappa vs reference (n) | auto-accord banc (n) | au-dessus du hasard | rho profil | part label modal | tokens/item | lecture |
 |---|---|---|---|---|---|---|---|---|
@@ -44,31 +44,48 @@ La taille d'un palier se lit au **modele servi** (`trace.model_asked`), jamais a
 
 La campagne ci-dessus est **une graine par palier** (20261116). Ce rejeu
 change **la seule graine** (2), sur le palier le plus faible, avec le meme
-modele, le meme prompt (`humor-chain-v2`), la meme temperature (0) et le
-meme ensemble d'items.
+modele, le meme prompt (`humor-chain-v2`) et la meme temperature (0).
+
+**Ce que le rejeu change aussi : l'echantillon.** La graine de la chaine
+pilote le tirage stratifie de la population heuristique (Argumentum) ;
+changer de graine change donc les instances mesurees sur cette source. Les
+deux runs n'ont pas mesure le meme ensemble d'items : **65 items communs
+sur 75**, et les 10 items exclusifs sont **tous** de la source Argumentum.
+Les 60 items a etiquette humaine (blagues manuelles, declarations
+factuelles, edge cases) sont, eux, rigoureusement les memes dans les deux
+runs. Le bras de controle (passe 2) tire lui aussi 20 items avec la graine
+`seed + 2` : son itemset change donc aussi.
 
 | graine | kappa passe 1 vs reference (n) | kappa passe 2 controle (n) | auto-accord banc (n) | au-dessus du hasard | part label modal | tokens/item |
 |---|---|---|---|---|---|---|
 | 20261116 (campagne) | 0.103 (75) | 0.167 (20) | 0.016 (20) | False | 76% | 604 |
 | 2 (variante) | 0.056 (75) | 0.118 (20) | 0.016 (20) | False | 72% | 603 |
 
-Lecture :
-- l'**accord du palier 0.8B depend de la graine** : kappa passe 1 passe de
-  0.103 a 0.056. Les deux valeurs restent dans la meme lecture (« accord
-  faible »), mais l'ecart (0.047 sur n=75) se lit comme la **largeur** de la
-  mesure, pas comme un nombre ponctuel ;
-- la **structure** du resultat est **stable** entre les deux graines :
-  auto-accord banc = 0.016 (bande du hasard, p95 = 0.016) dans les deux cas,
-  `edge-case-curated` = 0.706 (n=10) dans les deux cas, `blague-manuelle` =
-  0.0 (n=30) et `declaration-factuelle` = 0.0 (n=20) dans les deux cas ;
-- la seule mesure qui **change de signe** est `ArgumentumGames/Argumentum`
-  (+0.083 -> -0.083, n=15) : a cet effectif, le signe n'est pas une
-  information ;
-- le palier 0.8B reste **NATURE** : il n'atteint pas le hasard, quelle que
-  soit la graine.
+Lecture (corrigee par la mesure de stabilite, voir
+`humor_llm_chain_stabilite_20299.md`) :
+- sur les sources dont les items sont **identiques** dans les deux runs
+  (`blague-manuelle` n=30, `declaration-factuelle` n=20,
+  `edge-case-curated` n=10, soit les 60 items a etiquette humaine), les deux
+  runs donnent le kappa **identique au chiffre pres** : 0.000, 0.000 et
+  0.706. La chaine est donc **rejouable a l'identique** a temperature 0 sur
+  une population identique -- ce qu'affirme la trace des artefacts
+  (« temperature 0 : chaque passe est rejouable a l'identique ») et qui se
+  verifie ici ;
+- l'ecart global (kappa 0.103 -> 0.056) vient donc du **tirage**, pas du
+  run : sur la seule source Argumentum, dont 10 instances sur 15 different,
+  le kappa passe de +0.083 a -0.083 (n=15). A cet effectif, le signe n'est
+  pas une information ;
+- l'ecart de la part du label modal (76 % -> 72 %) suit le meme tirage ;
+- le **profil** (rho) est, lui, **identique** dans les deux runs (-0.24) : il
+  est derive des distributions, dont l'ordre des categories sur le support
+  ne change pas ;
+- le palier 0.8B reste **NATURE** dans les deux runs : il n'atteint pas le
+  hasard, quelle que soit la graine.
 
-Le profil (rho) n'est **pas** rejoue dans ce rejeu : le palier profil est un
-autre etage de la chaine, hors du perimetre du rejeu de graine.
+Ce qui n'est **pas** rejoue dans ce rejeu : la chaine elle-meme, sur la
+population Argumentum, puisque la graine y change les instances mesurees.
+Un palier de l'echelle se lit donc avec son itemset -- c'est ce que l'echelle
+a fait (une graine, un itemset, par palier).
 
 
 

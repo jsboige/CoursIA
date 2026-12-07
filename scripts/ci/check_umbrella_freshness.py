@@ -419,7 +419,7 @@ def resolution_hints(absent: list[str], repo_root: Path) -> dict[str, str]:
         return {}
     try:
         completed = subprocess.run(
-            ["git", "-C", str(repo_root), "ls-files"],
+            ["git", "-c", "core.quotePath=false", "-C", str(repo_root), "ls-files"],
             capture_output=True, text=True, encoding="utf-8", errors="replace",
             timeout=60, check=False,
         )
